@@ -2972,22 +2972,93 @@ function surgeLine() {
   return {on: true, text: '현재 ' + items.join(' | ') + extra + ' 할증 적용 시간대입니다.'};
 }
 
-function replyFee(sec, withCrane, risk) {
+/* 고객이 말한 요금 조건(적재·특장차·고속도로·악천후·시간대) 파악 */
+function feeConds(low, sec) {
+  var t = String(low || '');
+  var load = 0;
+  if (/적재중량|과적|만재/.test(t)) load = 2;
+  else if (/적재|짐|화물|실었|싣|적재함/.test(t)) load = 1;
+  var special = /특장|특수용도|윙바디|윙|탑차|냉동|크레인차|사다리차|카고|덤프|버큠|활어/.test(t);
+  var hwy = /고속도로|본선|갓길|터널|\bIC\b/.test(t) || /ic\b/i.test(t);
+  var wxBad = /비가|비와|비\s|우천|폭우|소나기|눈이|눈길|폭설|안개|폭염|한파|태풍|악천후/.test(t);
+  var tc = timeContext();
+  var night = tc.night || /야간|밤|심야|새벽/.test(t);
+  var holiday = tc.holiday || /휴일|공휴일|일요일|주말|토요일/.test(t);
+  return {load: load, special: special, hwy: hwy, wx: wxBad, night: night, holiday: holiday};
+}
+
+/* 적용 할증 목록 (계산기와 같은 규칙: 각각 별건 합산) */
+function feeAdj(cond, sec) {
+  var list = [];
+  if (cond.night) list.push({k: '야간 30%', r: 30});
+  if (cond.holiday) list.push({k: '휴일 30%', r: 30});
+  if (cond.hwy) list.push({k: '고속도로 본선 10%', r: 10});
+  if (cond.wx) list.push({k: '악천후 30%', r: 30});
+  if (cond.load === 2 && sec === 5) list.push({k: '적재중량 30% 이상 30%', r: 30});
+  return list;
+}
+
+function feeTotal(sec, cond) {
+  var base = FEE[sec - 1].d10 + hbFee(sec);
+  var adj = feeAdj(cond, sec), sum = 0, i;
+  for (i = 0; i < adj.length; i++) {
+    adj[i].amt = Math.round(base * adj[i].r / 100 / 100) * 100;  /* 계산기와 같은 100원 단위 */
+    sum += adj[i].amt;
+  }
+  return {base: base, adj: adj, total: base + sum};
+}
+
+/* 1차 답변에 붙일 조건 요약 (시간대 할증은 따로 한 줄로 안내) */
+function feeCondLine(cond) {
+  var parts = [];
+  if (cond.load === 1) parts.push('적재 중(화물·짐)');
+  if (cond.load === 2) parts.push('적재중량 30% 이상(12톤 이상 30% 할증)');
+  if (cond.special) parts.push('특장차 사전 협의');
+  if (cond.hwy) parts.push('고속도로 본선 10%');
+  if (cond.wx) parts.push('악천후 30%');
+  return parts.join(' | ');
+}
+
+function replyFee(sec, withCrane, risk, low) {
   var f = FEE[sec - 1];
-  var hb = HB_FEE[sec - 1];
-  lastDetail = {kind: 'fee', sec: sec, crane: !!withCrane, risk: risk || null};
+  var cond = feeConds(low || (askedLog.length ? askedLog[askedLog.length - 1] : ''), sec);
+  var tot = feeTotal(sec, cond);
+  lastDetail = {kind: 'fee', sec: sec, crane: !!withCrane, risk: risk || null, cond: cond};
   var sl = surgeLine();
-  var s = f.name + '(' + f.range + ') 10km 기본 ' + won0(f.d10) + ' | 하체작업 포함 ' + won0(f.d10 + hb) + '입니다. (부가세 포함)\n';
+  var s = f.name + '(' + f.range + ') 10km 기본 ' + won0(f.d10) + ' | 하체작업 포함 ' + won0(tot.base);
+  if (tot.adj.length) {
+    var names = [], i;
+    for (i = 0; i < tot.adj.length; i++) names.push(tot.adj[i].k);
+    s += ' | ' + names.join(' | ') + ' 적용 시 ' + won0(tot.total);
+  }
+  s += '입니다. (부가세 포함)\n';
+  var cl = feeCondLine(cond);
+  if (cl) s += '적용 조건: ' + cl + '\n';
   if (sl.on) s += sl.text + '\n';
   s += '\n거리별 요금이나 할증 기준 등 더 자세히 안내해 드릴까요?';
   var bub = addBub('ai', s);
   appendDetailButton(bub);
   appendFeeActions(bub, sec, withCrane, risk);
   /* 소리는 같은 내용 2~3문장만 — 5초 안에 끝난다 */
-  var sp = f.name + ' ' + f.range + ', 10킬로 기본 ' + won0(f.d10) + ', 하체작업 포함 ' + won0(f.d10 + hb) + '입니다. ';
+  var sp = f.name + ' ' + f.range + ', 10킬로 기본 ' + won0(f.d10) + ', 하체작업 포함 ' + won0(tot.base);
+  if (tot.adj.length) sp += ', 할증 적용 시 ' + won0(tot.total);
+  sp += '입니다. ';
   if (sl.on) sp += sl.text + ' ';
   sp += '거리별 요금이나 할증 기준은 말씀해 주시면 자세히 안내해 드릴까요?';
   say(sp, null, true);
+}
+
+/* 상세 안내 아래에 붙이는 계산기 열기 버튼 */
+function appendCalcButton(bub, sec) {
+  if (!bub) return;
+  var row = bub.querySelector('.bub-acts');
+  if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'bub-act calc';
+  b.textContent = '🧮 표준요금계산기 열기';
+  b.onclick = function () { try { openCalculator(sec); } catch (e) {} };
+  row.insertBefore(b, row.firstChild);
 }
 
 /* 전문상담(010-8753-4982)으로 내용 문자 보내기 버튼 */
@@ -3781,10 +3852,25 @@ function showDetail() {
   if (!d) return;
   lastDetail = null;
   if (d.kind === 'fee') {
-    var full = feeText(d.sec, d.crane);
+    var f = FEE[d.sec - 1], tc = timeContext(), cond = d.cond || {};
+    var head = '정확한 요금 산정을 위해 아래 조건을 반영합니다\n';
+    head += '· 차량: ' + f.name + '(' + f.range + ')\n';
+    if (cond.load === 1) head += '· 적재: 적재 중(화물·짐) → 작업 난이도 현장 확인\n';
+    else if (cond.load === 2) head += '· 적재: 적재중량 30% 이상' + (d.sec === 5 ? ' → 30% 할증' : ' → 12톤 이상(5구간)만 30% 할증, 이 구간은 현장 협의') + '\n';
+    if (cond.special) head += '· 특장차: 상부 구조물·작업 난이도 사전 협의\n';
+    if (cond.hwy) head += '· 고속도로 본선: 10% 할증\n';
+    if (cond.wx) head += '· 악천후: 30% 할증\n';
+    head += '· 현재 시각: ' + tc.label + ' → ' + surgeNow(tc) + '\n';
+    var miss = [];
+    if (!cond.load) miss.push('적재 여부');
+    if (!cond.special) miss.push('특장차 여부');
+    if (!cond.hwy) miss.push('고속도로 여부');
+    if (miss.length) head += '· 확인: ' + miss.join(' | ') + '를 말씀해 주시면 바로 합산해 드립니다\n';
+    var full = head + '\n' + feeText(d.sec, d.crane);
     if (d.risk && d.risk.length) full += '\n' + d.risk.join('\n');
     var bub = addBub('ai', full);
     appendFeeActions(bub, d.sec, d.crane, d.risk);
+    appendCalcButton(bub, d.sec);
     say('상세 요금표를 화면에 보여 드렸어요. 정확한 금액은 1599-4984로 확인해 주세요.', null, true);
     return;
   }
@@ -4385,7 +4471,16 @@ function shareCalcPng() {
 }
 
 /* 채팅에서 "계산기" → 상세 안내를 열고 계산기로 이동 */
-function openCalculator() {
+function openCalculator(sec) {
+  if (sec) {
+    var sel = calcGet('c-sec');
+    if (sel) sel.value = String(sec);
+    var tc = timeContext();
+    var n = calcGet('c-night'), h = calcGet('c-holi');
+    if (n) n.checked = !!tc.night;
+    if (h) h.checked = !!tc.holiday;
+    try { calcRender(); } catch (e) {}
+  }
   var more = calcGet('more');
   if (more && !more.open) {
     more.open = true;
@@ -4747,22 +4842,22 @@ function respond(text) {
 
   /* 요금 */
   if (/요금|비용|얼마|견적|가격|돈|할증|비싸|싸|요금표/.test(low)) {
-    if (sec) { awaiting = ''; replyFee(sec, crane, risk); return; }
-    if (carTouched) { awaiting = ''; replyFee(CAR_SEC[pickedCar] || 1, crane, risk); return; }
+    if (sec) { awaiting = ''; replyFee(sec, crane, risk, low); return; }
+    if (carTouched) { awaiting = ''; replyFee(CAR_SEC[pickedCar] || 1, crane, risk, low); return; }
     askCar(crane ? ' ' + EQUIP_FEE_NOTE : '', crane);
     return;
   }
 
   if (sec && awaiting === 'price') {
     awaiting = '';
-    replyFee(sec, crane || priceCrane, risk);
+    replyFee(sec, crane || priceCrane, risk, low);
     priceCrane = false;
     return;
   }
 
   if (sec) {
     awaiting = '';
-    replyFee(sec, crane, risk);
+    replyFee(sec, crane, risk, low);
     return;
   }
 
