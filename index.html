@@ -1328,6 +1328,8 @@
     word-break: keep-all;
     text-align: left;
   }
+  .bub-act.speak { background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); border-color: #c7d2fe; color: #3730a3; }
+  .bub-act.speak[data-on="1"] { background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); border-color: #fca5a5; color: #b91c1c; }
   .bub-act.sms { background: linear-gradient(135deg, #fff1f6 0%, #ffe4ee 100%); border-color: #f6a9c6; }
   .bub-act.call { background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); border-color: #be123c; color: #fff; }
   .bub-act.map.naver { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
@@ -2986,8 +2988,64 @@ function addBub(kind, text) {
   if (kind === 'ai') rememberAiReply(d.textContent);
   log.appendChild(d);
   while (log.children.length > 14) log.removeChild(log.firstChild);
+  if (kind === 'ai' && String(text || '').trim()) addListenAction(d);   /* 답변은 조용히 — 원할 때만 읽기 */
   scrollBubIntoRead(log, d);
   return d;
+}
+
+/* ── 말풍선 '🔊 음성으로 듣기' ──
+   답변은 기본으로 조용히 보여 주고, 고객이 이 버튼을 누를 때만 그 말풍선을 읽는다.
+   읽는 동안 버튼은 '⏹️ 음성 멈추기'로 바뀌고, 다시 누르면 즉시 멈춘다. */
+function bubbleSpeechText(bub) {
+  if (!bub) return '';
+  var clone = bub.cloneNode(true);
+  var kill = clone.querySelectorAll('.bub-acts, .ph-strip, .bub-sms');
+  for (var i = 0; i < kill.length; i++) if (kill[i].parentNode) kill[i].parentNode.removeChild(kill[i]);
+  return String(clone.textContent || '').replace(/\s+/g, ' ').trim();
+}
+function resetSpeakButtons() {
+  var bs = document.querySelectorAll('.bub-act.speak');
+  for (var i = 0; i < bs.length; i++) {
+    if (bs[i].getAttribute('data-on') === '1') {
+      bs[i].setAttribute('data-on', '0');
+      bs[i].textContent = '🔊 음성으로 듣기';
+    }
+  }
+}
+function addListenAction(bub, text) {
+  if (!bub) return null;
+  var row = bub.querySelector('.bub-acts');
+  if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'bub-act speak';
+  b.setAttribute('data-on', '0');
+  b.textContent = '🔊 음성으로 듣기';
+  b.onclick = function () {
+    if (b.getAttribute('data-on') === '1') {   /* 읽는 중 → 즉시 멈춤 */
+      stopSpeaking();
+      b.setAttribute('data-on', '0');
+      b.textContent = '🔊 음성으로 듣기';
+      return;
+    }
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+      b.textContent = '이 브라우저는 음성 재생을 지원하지 않아요';
+      setTimeout(function () { b.textContent = '🔊 음성으로 듣기'; }, 2000);
+      return;
+    }
+    resetSpeakButtons();
+    b.setAttribute('data-on', '1');
+    b.textContent = '⏹️ 음성 멈추기';
+    var msg = (text == null ? bubbleSpeechText(bub) : String(text));
+    speak(msg, null, function () {   /* 끝까지 다 읽으면 버튼 원복 */
+      if (b.getAttribute('data-on') === '1') {
+        b.setAttribute('data-on', '0');
+        b.textContent = '🔊 음성으로 듣기';
+      }
+    });
+  };
+  row.appendChild(b);
+  return b;
 }
 
 /* 직전 AI 답변 기억 — 고객이 '다시 알려줘'라고 하면 이 답변을 그대로 다시 보여 주고 읽어 준다 */
@@ -4010,11 +4068,12 @@ function briefSpeech(text) {
   return res || String(text || '');
 }
 
-function speak(text, lang) {
+function speak(text, lang, onDone) {
   try {
     if (!window.speechSynthesis) return;
     stopSpeaking();                      /* 이전 답변 체인을 먼저 확실히 끊는다 */
     var myToken = window._speakToken;
+    var finished = false;
     var code = lang || 'ko-KR';
     var isKo = /^ko/i.test(code);
     var clean = speechFriendly(text);
@@ -4025,6 +4084,10 @@ function speak(text, lang) {
     var stopSpeak = function () {
       if (myToken !== window._speakToken) return;
       if (orb) orb.classList.remove('speaking');
+      if (!finished) {   /* 다 읽었을 때 한 번만 알린다(버튼 원복) */
+        finished = true;
+        if (onDone) { try { onDone(); } catch (e) {} }
+      }
     };
     speakTimer = speakLater(stopSpeak, Math.min(45000, 3000 + clean.length * 100));
     var i = 0;
@@ -4054,8 +4117,8 @@ function speak(text, lang) {
   } catch (e) {}
 }
 
-/* 글로 물었을 때는 소리 없이 말풍선으로만 답한다 */
-var answerQuiet = false;
+/* 답변은 말로 물었든 글로 물었든 기본은 조용히 — 말풍선의 '🔊 음성으로 듣기'를 눌렀을 때만 읽는다 */
+var answerQuiet = true;
 function say(text, lang, noBrief) {
   rememberAiSpeech(text);
   if (answerQuiet) {
@@ -4165,6 +4228,7 @@ function startListening() {
     return;
   }
   stopSpeaking();
+  resetSpeakButtons();
   stopListening();
   cancelPendingAnswer();
   setLiveCaption('', true);   /* 입력 칸을 비우고 '듣는 중' 표시 — 말하는 즉시 자막이 적힌다 */
@@ -4327,6 +4391,7 @@ function showPhotoBubble(list) {
   b.appendChild(strip);
   b.appendChild(note);
   b.appendChild(row);
+  addListenAction(b, note.textContent);   /* 사진 안내도 원하면 음성으로 */
   var log = document.getElementById('v-log');
   if (log) scrollBubIntoRead(log, b);
   say('현장 사진 ' + list.length + '장 준비 완료! 아래 버튼으로 문자나 카톡에 보내 주세요.');
@@ -5286,8 +5351,8 @@ function handleUser(raw, fromVoice) {
   if (!t) return;
   /* 새 질문이 들어오면 이전 답변 음성은 즉시 끊는다 — 고객 말이 우선 */
   stopSpeaking();
-  /* 말로 물었을 때만 음성으로 답한다. 글로 보내면 읽지 않고 말풍선으로만 답한다. */
-  answerQuiet = !fromVoice;
+  resetSpeakButtons();   /* 읽던 말풍선 버튼도 함께 원복 */
+  answerQuiet = true;    /* 자동 낭독 없음 — 🔊 음성으로 듣기를 눌렀을 때만 읽는다 */
   noteAsk(t);
   document.body.classList.add('chatting');
   if (rkView === 'home') rkPush('chat');   /* 첫 화면 → 대화: 뒤로가기 한 번이면 첫 화면으로 복귀 */
