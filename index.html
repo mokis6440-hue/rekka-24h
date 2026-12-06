@@ -1295,8 +1295,8 @@
   body.chatting .orb .orb-badge { width: 18px; height: 18px; }
   body.chatting .orb-cap { display: none; }
   body.chatting .vstate { display: none; }
-  body.chatting .act-row { margin: 3px 0 5px; }
-  body.chatting .act-talk { padding: 5px 12px; font-size: 12px; }
+  body.chatting .act-row { margin: 4px 0 6px; }
+  body.chatting .act-talk { min-height: 42px; padding: 11px 16px; font-size: 14.5px; }
   body.chatting .log { flex: 1 1 auto; max-height: none; min-height: 0; gap: 8px; }
   /* 대화에 집중할 수 있게 홈 화면 저장 줄은 첫 화면에만 둔다 */
   body.chatting .install-row { display: none; }
@@ -1361,7 +1361,7 @@
     40% { transform: translateY(-4px); opacity: 1; }
   }
 
-  .act-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 0 8px; }
+  .act-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; margin: 6px 0 8px; }
   .act-row a, .act-row button {
     display: inline-flex;
     align-items: center;
@@ -1377,8 +1377,19 @@
     border-radius: 999px;
     cursor: pointer;
   }
-  /* 다시 말하기 · 산뜻한 에메랄드 민트 그라데이션 */
+  /* 다시 말하기 · 좌우로 꽉 차는 긴 막대바 · 산뜻한 에메랄드 민트 그라데이션 */
   .act-talk {
+    flex: 1 1 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 13px 20px;
+    border-radius: 14px;
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
     color: #fff !important;
     border: 1px solid rgba(255, 255, 255, 0.45) !important;
     background: linear-gradient(135deg, #34d399 0%, #10b981 100%) !important;
@@ -2776,7 +2787,7 @@ var CAR_SEC = {'소형 | 승용': 1, 'SUV | 승합': 1, '1톤~3.5톤 화물': 2,
                '수입차 | 전기차': 1, '버스 | 특수차': 5};
 var EXPERT = '010-8753-4982';
 var recog = null, listening = false, awaiting = '', priceCrane = false, pendingKm = 0;
-var voiceSeq = 0, silenceTimer = null;   /* 인식 세션 번호·침묵 감지 타이머 */
+var voiceSessionId = 0, silenceTimer = null;   /* 인식 세션 고유 번호 · 침묵 감지 타이머 */
 
 /* 윗줄 캡션은 '실시간 반응형 상담'으로 항상 고정, 상태 문구는 아랫줄(#v-state-txt)에만 표시 */
 var ORB_CAP = '실시간 반응형 상담';
@@ -2879,10 +2890,20 @@ function addBub(kind, text) {
   var d = document.createElement('div');
   d.className = 'bub ' + kind;
   d.textContent = (kind === 'ai') ? paraFormat(text) : text;
+  if (kind === 'ai') rememberAiReply(d.textContent);
   log.appendChild(d);
   while (log.children.length > 14) log.removeChild(log.firstChild);
   scrollBubIntoRead(log, d);
   return d;
+}
+
+/* 직전 AI 답변 기억 — 고객이 '다시 알려줘'라고 하면 이 답변을 그대로 다시 보여 주고 읽어 준다 */
+function rememberAiReply(text) {
+  window._lastAiReply = {text: String(text == null ? '' : text), speech: '', at: Date.now()};
+}
+function rememberAiSpeech(text) {
+  var r = window._lastAiReply;
+  if (r && Date.now() - (r.at || 0) < 5000) r.speech = String(text == null ? '' : text);
 }
 
 /* 긴 답변은 끝이 아니라 처음부터 읽히게 하고, 짧으면 맨 아래로 내린다 */
@@ -3180,6 +3201,54 @@ function kmLabel(km, r) {
   return k + 'km (100km + ' + (r.over * 10) + 'km 가산)';
 }
 
+/* ── 고객이 말한 톤수·차종을 그대로 짚어 주는 첫 문장 ──
+   '3.5톤' → "3.5톤 차량은 2구간(2.5~4톤 미만)에 해당하며, 10km 기본 견인 비용은 100,300원 | 하체작업 포함 148,000원입니다."
+   톤수·차종 없이 '2구간'만 물었을 때만 "2구간(2.5~4톤 미만) 차량의 10km 기본 견인 비용은 …"으로 시작한다. */
+function numTxt(v) { return String(Math.round(Number(v) * 10) / 10); }
+
+/* 받침 유무에 맞춰 '은/는'을 고른다 */
+function josaEun(w) {
+  var t = String(w || '').replace(/\s+$/, '');
+  if (!t) return '은';
+  var code = t.charCodeAt(t.length - 1) - 0xAC00;
+  if (code < 0 || code > 11171) return '은';
+  return (code % 28) ? '은' : '는';
+}
+
+/* 첫 화면·계산기 차종 칩에서 고른 차종의 부름말 */
+var CAR_LABEL = {
+  '소형 | 승용': '승용차량',
+  'SUV | 승합': '승합차량',
+  '1톤~3.5톤 화물': '1톤~3.5톤 화물차량',
+  '5톤 이상 대형트럭': '5톤 이상 대형트럭',
+  '수입차 | 전기차': '수입·전기차량',
+  '버스 | 특수차': '버스·특수차량'
+};
+
+/* 고객이 말한 톤수·차종 → 부름말 ('3.5톤 차량'·'승용차량'·'9.5톤 차량' 등) */
+function carLabel(low) {
+  var t = String(low || '').toLowerCase();
+  var ton = parseTon(t);
+  if (ton !== null) return numTxt(ton) + '톤 차량';
+  if (/승용|세단|suv|경차/.test(t)) return '승용차량';
+  if (/승합|미니\s*버스|밴/.test(t)) return '승합차량';
+  if (/버스/.test(t)) return '버스';
+  if (/특장|윙바디|탑차|냉동|카고|덤프|크레인차/.test(t)) return '특장차량';
+  if (/트랙터/.test(t)) return '트랙터';
+  if (/화물|트럭/.test(t)) return '화물차량';
+  if (/수입/.test(t)) return '수입차량';
+  if (/전기|하이브리드/.test(t)) return '전기차량';
+  return '';
+}
+
+/* 이번 답변에서 부를 차종 — 말한 차종 → 고른 차종 칩 → 직전 견적에서 기억한 차종 */
+function quoteCarLabel(low) {
+  var lbl = carLabel(low);
+  if (!lbl && carTouched) lbl = CAR_LABEL[pickedCar] || carLabel(pickedCar);
+  if (!lbl) lbl = qctx().label || '';
+  return lbl;
+}
+
 /* 거리까지 파악된 요금 — 전체 km·차종·할증·합계를 한 번에 */
 function replyFeeKm(sec, km, low, risk, withCrane) {
   var f = FEE[sec - 1];
@@ -3198,22 +3267,31 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   }
   var total = base + sum;
   window._lastQuoteTier = sec;
-  lastDetail = {kind: 'fee', sec: sec, crane: !!withCrane, risk: risk || null, cond: cond};
+  var lbl = quoteCarLabel(low);
+  if (lbl) c.label = lbl;
+  lastDetail = {kind: 'fee', sec: sec, crane: !!withCrane, risk: risk || null, cond: cond, label: lbl, km: km};
 
-  var s = f.name + '(' + f.range + ') · ' + kmLabel(km, r) + '\n';
-  s += '견인운임 ' + won0(r.fare) + (c.hb ? ' | 하체작업 ' + won0(hb) : ' | 하체작업 제외');
-  if (names.length) s += '\n· 할증: ' + names.join(' | ');
-  s += '\n합계 ' + won0(total) + '입니다. (부가세 포함' + (adj.length ? ' · 할증 포함' : '') + ')';
+  /* 첫 문장: 고객이 말한 차종·톤수 → 구간 → 그 거리의 견인 비용 */
+  var money = '견인운임 ' + won0(r.fare) + (c.hb ? ' | 하체작업 ' + won0(hb) : ' | 하체작업 제외');
+  var head = (lbl
+    ? lbl + josaEun(lbl) + ' ' + f.name + '(' + f.range + ')에 해당하며, '
+    : f.name + '(' + f.range + ') 차량의 ')
+    + '편도 ' + numTxt(km) + 'km 견인 비용은 ' + money + ' | 합계 ' + won0(total) + '입니다.';
+  var s = head + '\n';
+  s += '· 거리 구간: ' + kmLabel(km, r) + '\n';
+  if (names.length) s += '· 할증: ' + names.join(' | ') + '\n';
   var cl = feeCondLine(cond);
-  if (cl) s += '\n적용 조건: ' + cl;
+  if (cl) s += '적용 조건: ' + cl + '\n';
   var wl2 = wxLineText();
-  if (wl2) s += '\n' + wl2;
-  s += '\n\n거리별 요금표나 할증 기준을 더 자세히 안내해 드릴까요?';
+  if (wl2) s += wl2 + '\n';
+  s += '※ 부가세 포함' + (adj.length ? ' · 할증 포함' : '') + ' · 국토교통부 표준요금 기준\n';
+  s += '\n거리별 요금표나 할증 기준을 더 자세히 안내해 드릴까요?';
   var bub = addBub('ai', s);
   appendDetailButton(bub);
   appendFeeActions(bub, sec, withCrane, risk);
 
-  var sp = f.name + ' ' + f.range + ', 편도 ' + (Math.round(km * 10) / 10) + '킬로 기준입니다. 견인운임 ' + won0(r.fare) + (c.hb ? ', 하체작업 ' + won0(hb) : '');
+  var sp = (lbl ? lbl + josaEun(lbl) + ' ' + f.name + '에 해당하며, ' : f.name + ' 차량 기준으로, ')
+    + '편도 ' + numTxt(km) + '킬로 견인운임 ' + won0(r.fare) + (c.hb ? ', 하체작업 ' + won0(hb) : '');
   if (names.length) sp += ', 할증 ' + won0(sum);
   sp += ', 합계 ' + won0(total) + '입니다. 자세한 구간표는 화면에서 확인해 주세요.';
   say(sp, null, true);
@@ -3247,30 +3325,37 @@ function replyFee(sec, withCrane, risk, low) {
   c.km = 0;
   var cond = condCtx(c);
   var tot = feeTotal(sec, cond, c.hb);
-  lastDetail = {kind: 'fee', sec: sec, crane: !!withCrane, risk: risk || null, cond: cond};
+  var lbl = quoteCarLabel(low);
+  if (lbl) c.label = lbl;
+  lastDetail = {kind: 'fee', sec: sec, crane: !!withCrane, risk: risk || null, cond: cond, label: lbl, km: 0};
   window._lastQuoteTier = sec;
   var sl = surgeLine();
-  var s = f.name + '(' + f.range + ') 10km 기본 ' + won0(f.d10);
-  if (c.hb) s += ' | 하체작업 포함 ' + won0(tot.base);
+  /* 첫 문장: 고객이 말한 차종·톤수 → 구간 → 10km 기본 견인 비용 */
+  var money = won0(f.d10) + (c.hb ? ' | 하체작업 포함 ' + won0(tot.base) : '');
+  var head = (lbl
+    ? lbl + josaEun(lbl) + ' ' + f.name + '(' + f.range + ')에 해당하며, '
+    : f.name + '(' + f.range + ') 차량의 ')
+    + '10km 기본 견인 비용은 ' + money + '입니다.';
+  var s = head + '\n';
   if (tot.adj.length) {
     var names = [], i;
     for (i = 0; i < tot.adj.length; i++) names.push(tot.adj[i].k);
-    s += ' | ' + names.join(' | ') + ' 적용 시 ' + won0(tot.total);
+    s += '· 할증 적용 시 ' + names.join(' | ') + ' → ' + won0(tot.total) + '\n';
   }
-  s += '입니다. (부가세 포함)\n';
   var cl = feeCondLine(cond);
   if (cl) s += '적용 조건: ' + cl + '\n';
   if (sl.on) s += sl.text + '\n';
   var wl1 = wxLineText();
   if (wl1) s += wl1 + '\n';
-  s += '\n\n견인 거리는 몇 km인가요? 어디까지 이동 예정인지(거리·적재 여부·특장차·고속도로 여부)를 알려주시면 전체 km와 할증까지 합산해 안내해 드립니다.';
+  s += '※ 부가세 포함 · 국토교통부 표준요금 기준\n';
+  s += '\n견인 거리는 몇 km인가요? 어디까지 이동 예정인지(거리·적재 여부·특장차·고속도로 여부)를 알려주시면 전체 km와 할증까지 합산해 안내해 드립니다.';
   var bub = addBub('ai', s);
   appendDetailButton(bub);
   appendFeeActions(bub, sec, withCrane, risk);
   /* 소리는 같은 내용 2~3문장만 — 5초 안에 끝난다 */
-  var sp = f.name + ' ' + f.range + ', 10킬로 기본 ' + won0(f.d10) + (c.hb ? ', 하체작업 포함 ' + won0(tot.base) : '');
-  if (tot.adj.length) sp += ', 할증 적용 시 ' + won0(tot.total);
-  sp += '입니다. ';
+  var sp = (lbl ? lbl + josaEun(lbl) + ' ' + f.name + '에 해당하며, ' : f.name + ' 차량의 ')
+    + '10km 기본 견인 비용은 ' + won0(f.d10) + (c.hb ? ', 하체작업 포함 ' + won0(tot.base) : '') + '입니다. ';
+  if (tot.adj.length) sp += '할증 적용 시 ' + won0(tot.total) + '입니다. ';
   if (sl.on) sp += sl.text + ' ';
   sp += '견인 거리는 몇 킬로인가요? 어디까지 이동하시는지 알려 주시면 전체 거리와 할증까지 합산해 안내해 드립니다.';
   say(sp, null, true);
@@ -3743,6 +3828,13 @@ function speechFriendly(text) {
   t = t.replace(/\r/g, ' ').replace(/\n+/g, '. ').replace(/\s+/g, ' ').trim();
   /* 금액은 소리로 읽을 때만 한글 금액으로 (154,400원 → 십오만 사천사백 원) */
   t = formatMoneyForSpeech(t);
+  /* 장수는 '일장·이장'이 아니라 '한 장·두 장'으로 읽는다 (화면 글씨 '1장'은 그대로) */
+  var JANG_KO = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+  t = t.replace(/(\d{1,2})\s*장/g, function (m, n) {
+    var v = parseInt(n, 10);
+    if (!v || v > 10 || !JANG_KO[v]) return m;
+    return JANG_KO[v] + ' 장';
+  });
   /* 010-4949-1079 → 010, 4949, 1079 */
   t = t.replace(/(\d{2,4})-(\d{3,4})-(\d{4})/g, '$1, $2, $3');
   /* 1599-4984 → 1599, 4984 */
@@ -3825,22 +3917,24 @@ function briefSpeech(text) {
 function speak(text, lang) {
   try {
     if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    clearTimeout(speakTimer);
+    stopSpeaking();                      /* 이전 답변 체인을 먼저 확실히 끊는다 */
+    var myToken = window._speakToken;
     var code = lang || 'ko-KR';
     var isKo = /^ko/i.test(code);
     var clean = speechFriendly(text);
     if (!clean) return;
     var chunks = splitForSpeech(clean);
-    var mySeq = ++speakSeq;
     var orb = document.getElementById('orb');
-    var stopSpeak = function () { if (mySeq === speakSeq && orb) orb.classList.remove('speaking'); };
     if (orb) orb.classList.add('speaking');
-    speakTimer = setTimeout(stopSpeak, Math.min(45000, 3000 + clean.length * 100));
+    var stopSpeak = function () {
+      if (myToken !== window._speakToken) return;
+      if (orb) orb.classList.remove('speaking');
+    };
+    speakTimer = speakLater(stopSpeak, Math.min(45000, 3000 + clean.length * 100));
     var i = 0;
     var voice = isKo ? pickKoVoice() : pickVoice(code.slice(0, 2));
     var next = function () {
-      if (mySeq !== speakSeq) return;
+      if (myToken !== window._speakToken) return;   /* 새 질문·다시 듣기로 끊겼으면 여기서 끝 */
       if (i >= chunks.length) { stopSpeak(); return; }
       var piece = chunks[i++];
       var u = new SpeechSynthesisUtterance(piece);
@@ -3849,22 +3943,27 @@ function speak(text, lang) {
       u.rate = isKo ? 0.94 : 0.96;    /* 한 글자씩 또박또박 — 조금 느리고 여유 있게 */
       u.volume = 1;
       if (voice) u.voice = voice;
-      u.onend = function () { setTimeout(next, 120); };   /* 문장 사이에 살짝 쉼 */
-      u.onerror = function () { setTimeout(next, 120); };
+      u.onend = function () {
+        if (myToken !== window._speakToken) return;
+        speakLater(next, 120);          /* 문장 사이에 살짝 쉼 */
+      };
+      u.onerror = function () {
+        if (myToken !== window._speakToken) return;
+        speakLater(next, 120);
+      };
       try { window.speechSynthesis.speak(u); } catch (e) { stopSpeak(); }
     };
     /* cancel 직후 바로 speak 하면 무시되는 안드로이드 크롬이 있어 살짝 띄운다 */
-    setTimeout(next, 70);
+    speakLater(next, 70);
   } catch (e) {}
 }
 
 /* 글로 물었을 때는 소리 없이 말풍선으로만 답한다 */
 var answerQuiet = false;
 function say(text, lang, noBrief) {
+  rememberAiSpeech(text);
   if (answerQuiet) {
-    try { window.speechSynthesis.cancel(); } catch (e) {}
-    var orb = document.getElementById('orb');
-    if (orb) orb.classList.remove('speaking');
+    stopSpeaking();
     return;
   }
   speak(noBrief ? text : briefSpeech(text), lang);
@@ -3882,18 +3981,44 @@ function openVoice() {
   startListening();
 }
 
+/* ── 음성 답변 재생 체인 ──
+   speak()는 문장을 하나씩 이어서 읽는다(onend → 다음 문장). '다시 말하기'를 누르면 읽던
+   답변은 끊고 새 질문부터 다시 읽어야 하므로, 재생마다 고유 토큰(window._speakToken)을
+   붙이고 stopSpeaking()이 토큰을 올린다. 옛 체인의 onend·onerror·setTimeout은 첫 줄에서
+   토큰을 확인하고 스스로 멈추므로 다음 문장을 절대 실행하지 못한다. */
+var speakTimers = [];
+function speakClearTimers() {
+  for (var i = 0; i < speakTimers.length; i++) clearTimeout(speakTimers[i]);
+  speakTimers = [];
+  clearTimeout(speakTimer);
+}
+function speakLater(fn, ms) {
+  var id = setTimeout(fn, ms);
+  speakTimers.push(id);
+  return id;
+}
+
 /* 읽고 있던 음성 답변·예약된 타이머·로고 표시를 즉시 멈춘다 */
 function stopSpeaking() {
-  speakSeq++;
-  clearTimeout(speakTimer);
-  try { window.speechSynthesis.cancel(); } catch (e) {}
+  window._speakToken = (window._speakToken || 0) + 1;
+  speakSeq = window._speakToken;
+  speakClearTimers();
+  try {
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.pause(); } catch (e0) {}
+      window.speechSynthesis.cancel();
+      try { window.speechSynthesis.resume(); } catch (e1) {}   /* pause 상태로 굳는 안드로이드 버그 방지 */
+    }
+  } catch (e) {}
   var orb = document.getElementById('orb');
   if (orb) orb.classList.remove('speaking');
 }
 
-/* 진행 중인 인식 세션을 즉시 닫고, 그 세션의 누적 문장은 버린다 */
+/* 진행 중인 인식 세션을 즉시 닫고, 그 세션의 누적 문장은 버린다.
+   세션 번호(voiceSessionId)를 올려 두면 이전 세션의 onresult·onend·침묵 타이머는
+   모두 번호가 달라 스스로 물러난다 — 새 세션 상태를 절대 건드리지 못한다. */
 function stopListening() {
-  voiceSeq++;
+  voiceSessionId++;
   clearTimeout(silenceTimer);
   if (recog) {
     try { recog.onresult = null; recog.onend = null; recog.onerror = null; } catch (e) {}
@@ -3902,6 +4027,16 @@ function stopListening() {
   recog = null;
   listening = false;
   vsState('');
+}
+
+/* 직전 질문의 '답변 준비(450ms)'를 접는다 — 마이크를 다시 눌렀을 때 옛 질문의 답이 끼어들지 않게 */
+function cancelPendingAnswer() {
+  askSeq++;
+  clearTimeout(typingTimer);
+  if (typingBub && typingBub.parentNode) typingBub.parentNode.removeChild(typingBub);
+  typingBub = null;
+  var orb = document.getElementById('orb');
+  if (orb) orb.classList.remove('thinking');
 }
 
 /* 로고·다시 말하기: 읽던 답변과 이전 인식을 먼저 끊고 새 질문을 최우선으로 듣는다 */
@@ -3915,9 +4050,10 @@ function startListening() {
   }
   stopSpeaking();
   stopListening();
+  cancelPendingAnswer();
   vsConnecting('연결하고 있어요…');
   var connAt = Date.now();
-  var seq = voiceSeq;
+  var seq = voiceSessionId;
   var heard = '';          /* 이번 질문의 문장 버퍼 — 시작할 때마다 비운다 */
   var done = false;
   var rec = new SR();
@@ -3928,7 +4064,7 @@ function startListening() {
   rec.maxAlternatives = 1;
 
   function finish(text, msg) {
-    if (done || seq !== voiceSeq) return;
+    if (done || seq !== voiceSessionId) return;
     done = true;
     clearTimeout(silenceTimer);
     listening = false;
@@ -3947,20 +4083,20 @@ function startListening() {
   function armSilence() {
     clearTimeout(silenceTimer);
     silenceTimer = setTimeout(function () {
-      if (done || seq !== voiceSeq) return;
+      if (done || seq !== voiceSessionId) return;
       finish(heard);
     }, 2000);
   }
 
   rec.onstart = function () {
-    if (seq !== voiceSeq) return;
+    if (seq !== voiceSessionId) return;
     listening = true;
     var wait = Math.max(0, 600 - (Date.now() - connAt));
-    setTimeout(function () { if (listening && !done && seq === voiceSeq) vsState('듣고 있어요… 말씀해 주세요', true); }, wait);
+    setTimeout(function () { if (listening && !done && seq === voiceSessionId) vsState('듣고 있어요… 말씀해 주세요', true); }, wait);
   };
 
   rec.onresult = function (e) {
-    if (done || seq !== voiceSeq) return;
+    if (done || seq !== voiceSessionId) return;
     var all = '', fin = false, i, r;
     for (i = 0; i < e.results.length; i++) {
       r = e.results[i];
@@ -3975,20 +4111,22 @@ function startListening() {
   };
 
   rec.onerror = function (e) {
-    if (done || seq !== voiceSeq) return;
+    if (done || seq !== voiceSessionId) return;
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
       finish('', '마이크 권한을 허용해 주세요. 글로 적어도 바로 답해 드려요.');
     } else if (e.error === 'no-speech') {
       finish('', '잘 못 들었어요. 로고를 다시 누르거나 글로 적어 주세요.');
     } else if (e.error === 'aborted') {
+      /* 브라우저가 현재 세션을 임의로 닫은 경우 — 다음 말을 받을 수 있게 대기 상태로 되돌린다 */
       listening = false;
+      vsState('');
     } else {
       finish('', '음성 인식이 잠시 안 돼요. 글로 적어 주시면 바로 답해 드립니다.');
     }
   };
 
   rec.onend = function () {
-    if (done || seq !== voiceSeq) return;
+    if (done || seq !== voiceSessionId) return;
     if (heard) { finish(heard); return; }  /* 말이 끝나 마이크가 닫히면 바로 답한다 */
     listening = false;
     var t = document.getElementById('v-state-txt');
@@ -3996,8 +4134,16 @@ function startListening() {
     if (/연결하고 있어요|듣고 있어요|^“/.test(txt)) vsState('');
   };
 
-  try { rec.start(); }
-  catch (err) { listening = false; vsState('음성 인식을 시작하지 못했어요. 글로 적어 주세요.'); }
+  /* 이전 세션을 abort 한 직후 골바로 start 하면 안드로이드 크롬이 새 세션을 바로 닫아 버린다.
+     한 박자(120ms) 띄운 뒤 시작하고, 그 사이에 새 세션이 열렸으면 시작하지 않는다. */
+  setTimeout(function () {
+    if (seq !== voiceSessionId || done) return;
+    try { rec.start(); }
+    catch (err) {
+      listening = false;
+      if (seq === voiceSessionId) vsState('음성 인식을 시작하지 못했어요. 글로 적어 주세요.');
+    }
+  }, 120);
 }
 
 /* ── 현장 사진 첨부(입력 박스 📷) ── */
@@ -4063,7 +4209,7 @@ function showPhotoBubble(list) {
   b.appendChild(row);
   var log = document.getElementById('v-log');
   if (log) log.scrollTop = log.scrollHeight;
-  say('현장 사진 ' + list.length + '장 준비됐습니다. 아래 버튼으로 문자나 카톡에 보내 주세요.');
+  say('현장 사진 ' + list.length + '장 준비 완료! 아래 버튼으로 문자나 카톡에 보내 주세요.');
 }
 
 function sharePhotos() {
@@ -4134,9 +4280,28 @@ function koNum(s) {
   return has ? v + cur : null;
 }
 
+/* 음성 인식이 돌려주는 톤수 표기를 소수점 표기 하나로 모은다.
+   '삼점 오 톤'·'구점오 톤'·'3점 5톤'·'3,5톤' → '3.5톤'·'9.5 톤'
+   안드로이드 음성 인식은 같은 말을 띄어쓰기·한글·숫자를 섞어 돌려주므로 미리 맞춰 놓는다. */
+function tonNormalize(text) {
+  var s = String(text || '').toLowerCase();
+  s = s.replace(/(\d)\s*,\s*(\d)(?=\s*(?:톤|ton|t(?![a-z])))/g, '$1.$2');   /* '3,5톤' */
+  s = s.replace(/,/g, '');                                                  /* '1,000' 자리 구분 */
+  /* 한글 수사 + 점/쩜: '삼점 오 톤' → '3.5 톤', '십일 점 오 톤' → '11.5 톤' */
+  s = s.replace(/([영공일이삼사오육칠팔구십백]{1,6})\s*[점쩜]\s*([영공일이삼사오육칠팔구십]{1,3})/g,
+    function (all, a, b) {
+      var x = koNum(a), y = koNum(b);
+      if (x === null || y === null || !x || x > 100) return all;
+      return x + '.' + y;
+    });
+  /* 숫자 + 점/쩜: '3점 5톤' → '3.5톤' ('3.5 톤'은 그대로) */
+  s = s.replace(/(\d{1,2})\s*[점쩜]\s*(\d{1,2})(?=\s*(?:톤|ton|t(?![a-z])))/g, '$1.$2');
+  return s;
+}
+
 /* 문장에서 차량 톤수만 뽑는다 — 없으면 null */
 function parseTon(text) {
-  var s = String(text || '').toLowerCase().replace(/,/g, '');
+  var s = tonNormalize(text);
   /* 범위로 말한 경우('1톤~3.5톤'·'5~25톤')는 큰 쪽 톤수로 판단한다 */
   var r = s.match(/(\d{1,2}(?:\.\d{1,2})?)\s*(?:톤)?\s*[~\-–]\s*(\d{1,2}(?:\.\d{1,2})?)\s*(?:톤|ton|t(?![a-z]))/);
   if (r) {
@@ -4331,7 +4496,7 @@ function showDetail() {
   if (d.kind === 'fee') {
     var f = FEE[d.sec - 1], tc = timeContext(), cond = d.cond || {};
     var head = '정확한 요금 산정을 위해 아래 조건을 반영합니다\n';
-    head += '· 차량: ' + f.name + '(' + f.range + ')\n';
+    head += '· 차량: ' + (d.label ? d.label + ' → ' : '') + f.name + '(' + f.range + ')\n';
     if (cond.load === 1) head += '· 적재: 적재 중(화물·짐) → 작업 난이도 현장 확인\n';
     else if (cond.load === 2) head += '· 적재: 적재중량 30% 이상' + (d.sec === 5 ? ' → 30% 할증' : ' → 12톤 이상(5구간)만 30% 할증, 이 구간은 현장 협의') + '\n';
     if (cond.special) head += '· 특장차: 특수용도형 → 30% 할증(상부 구조물·작업 난이도 협의)\n';
@@ -4993,13 +5158,14 @@ function handleUser(raw, fromVoice) {
   noteAsk(t);
   document.body.classList.add('chatting');
   addBub('me', t);
-  showTyping(function () { respond(t); });
+  askSeq++;                        /* 새 질문 번호 — 직전 질문의 답변이 뒤늦게 끼어들지 않게 */
+  showTyping(function () { respond(t); }, askSeq);
 }
 
 /* 답변 전 약 450ms: 점 세 개 말풍선 + 로고 응답 파동 */
-var typingTimer = null, speakTimer = null, speakSeq = 0;
+var typingTimer = null, speakTimer = null, speakSeq = 0, askSeq = 0, typingBub = null;
 
-function showTyping(done) {
+function showTyping(done, turn) {
   var log = document.getElementById('v-log');
   var orb = document.getElementById('orb');
   var bub = null;
@@ -5011,11 +5177,15 @@ function showTyping(done) {
     while (log.children.length > 14) log.removeChild(log.firstChild);
     log.scrollTop = log.scrollHeight;
   }
+  typingBub = bub;
   if (orb) { orb.classList.remove('connecting', 'listening', 'speaking'); orb.classList.add('thinking'); }
   clearTimeout(typingTimer);
+  var myTurn = (turn == null) ? askSeq : turn;
   typingTimer = setTimeout(function () {
+    typingBub = null;
     if (bub && bub.parentNode) bub.parentNode.removeChild(bub);
     if (orb) orb.classList.remove('thinking');
+    if (myTurn !== askSeq) return;   /* 마이크를 다시 눌러 이 질문을 접었으면 옛 답을 하지 않는다 */
     done();
   }, 450);
 }
@@ -5125,8 +5295,56 @@ function replyRepair(low) {
   if (log) log.scrollTop = log.scrollHeight;
 }
 
+/* ── 직전 답변 다시 안내 — '다시 알려줘'·'못 들었어'·'방금 뭐라고' ──
+   고객이 직전 답변을 놓쳤을 때 만능 안내로 빠지지 않고, 방금 보여 준 답변을 그대로 다시
+   보여 주고 음성으로 다시 읽어 준다. 답변이 남아 있지 않으면 직전 견적 문맥으로 다시 계산한다. */
+function lastAiReply() {
+  var r = window._lastAiReply;
+  if (!r || !r.text) return null;
+  if (Date.now() - (r.at || 0) > 30 * 60 * 1000) return null;                     /* 30분 지난 답변은 재안내 대상이 아니다 */
+  if (/확인하고 있습니다|잠시만 기다려|연결하고 있어요/.test(r.text)) return null;   /* 진행 중 안내는 뺀다 */
+  return r;
+}
+
+function replayLastReply() {
+  var r = lastAiReply();
+  if (r) {
+    var bub = addBub('ai', '방금 안내드린 내용입니다.\n\n' + r.text);
+    window._lastAiReply = r;                 /* 재안내가 직전 답변을 덮어쓰지 않게 되돌린다 */
+    say(r.speech && r.speech.length > 10 ? r.speech : briefSpeech(r.text), null, true);
+    return bub;
+  }
+  var c = window._lastQuoteCtx;
+  if (c && c.tier) {                         /* 화면을 새로 열어 답변이 없어도 직전 견적은 다시 계산해 준다 */
+    if (c.km) replyFeeKm(c.tier, c.km, '', null, false);
+    else replyFee(c.tier, false, null, '');
+    return null;
+  }
+  addBub('ai', '아직 다시 알려 드릴 안내가 없어요. 어떤 차량·상황인지 한 번만 말씀해 주시면 바로 안내해 드리겠습니다.');
+  say('아직 다시 알려 드릴 안내가 없어요. 차량과 상황을 말씀해 주시면 바로 안내해 드리겠습니다.');
+  return null;
+}
+
+/* '다시 알려줘'·'다시 말해줘'·'못 들었어'·'방금 뭐라고' — 새 질문이 아니라 직전 답변 재안내 요청인지.
+   차량·요금·출동 같은 새 주제가 섞인 말('3.5톤 견인 비용 알려줘')은 재안내가 아니라 새 질문으로 본다. */
+function isReplayAsk(low) {
+  var t = String(low || '').replace(/[?!.,~…·"'“”‘’()]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t || t.length > 26) return false;
+  if (/(내일|모레|나중|이따|있다가|이후|나서)/.test(t)) return false;   /* '나중에 다시'는 재안내가 아니다 */
+  if (/자세히|상세|풀어서|전체\s*안내/.test(t)) return false;          /* '다시 자세히'는 상세 안내 분기로 */
+  if (/요금|비용|얼마|견적|가격|출동|도착|위치|문자|전화|톤|킬로|km|구간|타이어|배터리|잠금|구난|견인|수리|폐차|보험|계산/.test(t)) return false;
+  return /다시|방금|아까|조금\s*전|금방|한\s*번\s*더|한번\s*더|못\s*들|안\s*들|뭐라/.test(t);
+}
+
 function respond(text) {
   var low = text.toLowerCase().replace(/\s+/g, ' ');
+
+  /* '다시 알려줘'·'못 들었어' — 직전 답변을 그대로 다시 안내 (다른 분기보다 먼저) */
+  if (isReplayAsk(low)) {
+    awaiting = '';
+    replayLastReply();
+    return;
+  }
 
   /* '자세히' 요청 — 직전 답변의 전체 안내를 이어서 보여 준다 */
   if (lastDetail && /자세히|상세히|상세\s*안내|자세한|더\s*알려|풀어서|전체\s*안내|더\s*자세|^네$|^예$|^응$|^어$|^네요$|계산해|계산\s*해|계산\s*좀/.test(low)) {
