@@ -2987,6 +2987,86 @@ function feeConds(low, sec) {
   return {load: load, special: special, hwy: hwy, wx: wxBad, night: night, holiday: holiday};
 }
 
+/* ── 직전 견적 문맥 기억(window._lastQuoteCtx) ──
+   차종·거리·적재·특장·고속도로·하체작업 상태를 이어 받아 꼬리 답변에 바로 합산한다. */
+function qctx() {
+  if (!window._lastQuoteCtx) window._lastQuoteCtx = {tier: 0, km: 0, load: 0, special: false, hwy: false, wx: false, night: false, holiday: false, hb: true};
+  return window._lastQuoteCtx;
+}
+
+/* 시간대 할증은 매번 지금 시각으로 다시 잡는다 */
+function qctxTime(c) {
+  var tc = timeContext();
+  c.night = tc.night;
+  c.holiday = tc.holiday;
+  return c;
+}
+
+/* 짧은 꼬리 답변으로 조건 갱신 */
+function qctxUpd(low) {
+  var c = qctx(), t = String(low || '');
+  if (/빈\s*차|공차/.test(t)) c.load = 0;
+  else if (/적재\s*중량|과적|만재/.test(t)) c.load = 2;
+  else if (/적재|짐|화물|실었|싣|적재함/.test(t)) c.load = 1;
+  if (/국도|일반\s*도로|시내/.test(t)) c.hwy = false;
+  if (/고속도로|본선|갓길|터널/.test(t)) c.hwy = true;
+  if (/특장|특수용도|윙바디|윙|탑차|냉동|카고|덤프|크레인차|사다리차|버큠/.test(t)) c.special = true;
+  if (/비\s*(가|와|오)|우천|폭우|소나기|눈\s*(이|와|길)|폭설|안개|폭염|한파|태풍|악천후/.test(t)) c.wx = true;
+  if (/하체\s*작업\s*(빼|제외|없이|안\s*하고|미포함)/.test(t)) c.hb = false;
+  if (/하체\s*작업\s*(포함|넣|하고|추가|있)/.test(t)) c.hb = true;
+  return qctxTime(c);
+}
+
+/* 조건만 말한 짧은 대답인지 */
+function isCondTalk(low) {
+  var t = String(low || '').trim();
+  if (!t || t.length > 30) return false;
+  return /적재|짐|화물|빈\s*차|공차|특장|윙바디|윙|탑차|냉동|카고|덤프|고속도로|본선|국도|하체\s*작업|과적|만재/.test(t);
+}
+
+/* 문맥 → 요금 계산용 조건 */
+function condCtx(c) {
+  c = c || qctx();
+  return {load: c.load, special: c.special, hwy: c.hwy, wx: c.wx, night: c.night, holiday: c.holiday};
+}
+
+/* 마무리 인사 + 접수 안내 */
+function replyEnd() {
+  var text = '알겠습니다. 출동이나 위치 전송이 필요하시면 아래 버튼이나 로고를 눌러 주세요!';
+  var bub = addBub('ai', text);
+  if (bub) {
+    var row = document.createElement('div');
+    row.className = 'bub-acts';
+    var a = document.createElement('a');
+    a.className = 'bub-act call';
+    a.href = 'tel:15994984';
+    a.textContent = '📞 1599-4984 전화';
+    row.appendChild(a);
+    bub.appendChild(row);
+  }
+  appendSmsAction(bub, '01049491079', '📩 010-4949-1079 위치·차량 접수 문자', smsBody('[렉카연대 출동 요청]'));
+  say(text);
+}
+
+/* 현장 도착 시간 안내 */
+function replyEta() {
+  var text = '요청 시 현장 도착은 30분 이내입니다. 다만 지역이나 야간 | 휴일 | 도로 상황에 따라 일부 변동될 수 있습니다.'
+    + '\n위치와 차량 정보를 보내주시면 가장 가까운 제휴 기사님을 바로 배정해 드립니다. 24시간 출동합니다.';
+  var bub = addBub('ai', text);
+  if (bub) {
+    var row = document.createElement('div');
+    row.className = 'bub-acts';
+    var a = document.createElement('a');
+    a.className = 'bub-act call';
+    a.href = 'tel:15994984';
+    a.textContent = '📞 1599-4984 전화';
+    row.appendChild(a);
+    bub.appendChild(row);
+  }
+  appendSmsAction(bub, '01049491079', '📩 010-4949-1079 위치·차량 접수 문자', smsBody('[렉카연대 출동 요청]'));
+  say(text);
+}
+
 /* 적용 할증 목록 (계산기와 같은 규칙: 각각 별건 합산) */
 function feeAdj(cond, sec) {
   var list = [];
@@ -3035,9 +3115,12 @@ function kmLabel(km, r) {
 /* 거리까지 파악된 요금 — 전체 km·차종·할증·합계를 한 번에 */
 function replyFeeKm(sec, km, low, risk, withCrane) {
   var f = FEE[sec - 1];
-  var cond = feeConds(low, sec);
+  var c = qctxUpd(low || '');
+  c.tier = sec;
+  c.km = km;
+  var cond = condCtx(c);
   var r = feeKm(sec, km);
-  var hb = hbFee(sec);
+  var hb = c.hb ? hbFee(sec) : 0;
   var base = r.fare + hb;
   var adj = feeAdj(cond, sec), sum = 0, i, names = [];
   for (i = 0; i < adj.length; i++) {
@@ -3050,7 +3133,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   lastDetail = {kind: 'fee', sec: sec, crane: !!withCrane, risk: risk || null, cond: cond};
 
   var s = f.name + '(' + f.range + ') · ' + kmLabel(km, r) + '\n';
-  s += '견인운임 ' + won0(r.fare) + ' | 하체작업 ' + won0(hb);
+  s += '견인운임 ' + won0(r.fare) + (c.hb ? ' | 하체작업 ' + won0(hb) : ' | 하체작업 제외');
   if (names.length) s += '\n· 할증: ' + names.join(' | ');
   s += '\n합계 ' + won0(total) + '입니다. (부가세 포함' + (adj.length ? ' · 할증 포함' : '') + ')';
   var cl = feeCondLine(cond);
@@ -3060,14 +3143,14 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   appendDetailButton(bub);
   appendFeeActions(bub, sec, withCrane, risk);
 
-  var sp = f.name + ' ' + f.range + ', 편도 ' + (Math.round(km * 10) / 10) + '킬로 기준입니다. 견인운임 ' + won0(r.fare) + ', 하체작업 ' + won0(hb);
+  var sp = f.name + ' ' + f.range + ', 편도 ' + (Math.round(km * 10) / 10) + '킬로 기준입니다. 견인운임 ' + won0(r.fare) + (c.hb ? ', 하체작업 ' + won0(hb) : '');
   if (names.length) sp += ', 할증 ' + won0(sum);
   sp += ', 합계 ' + won0(total) + '입니다. 자세한 구간표는 화면에서 확인해 주세요.';
   say(sp, null, true);
 }
 
-function feeTotal(sec, cond) {
-  var base = FEE[sec - 1].d10 + hbFee(sec);
+function feeTotal(sec, cond, withHb) {
+  var base = FEE[sec - 1].d10 + (withHb === false ? 0 : hbFee(sec));
   var adj = feeAdj(cond, sec), sum = 0, i;
   for (i = 0; i < adj.length; i++) {
     adj[i].amt = Math.round(base * adj[i].r / 100 / 100) * 100;  /* 계산기와 같은 100원 단위 */
@@ -3089,12 +3172,16 @@ function feeCondLine(cond) {
 
 function replyFee(sec, withCrane, risk, low) {
   var f = FEE[sec - 1];
-  var cond = feeConds(low || (askedLog.length ? askedLog[askedLog.length - 1] : ''), sec);
-  var tot = feeTotal(sec, cond);
+  var c = qctxUpd(low || (askedLog.length ? askedLog[askedLog.length - 1] : ''));
+  c.tier = sec;
+  c.km = 0;
+  var cond = condCtx(c);
+  var tot = feeTotal(sec, cond, c.hb);
   lastDetail = {kind: 'fee', sec: sec, crane: !!withCrane, risk: risk || null, cond: cond};
   window._lastQuoteTier = sec;
   var sl = surgeLine();
-  var s = f.name + '(' + f.range + ') 10km 기본 ' + won0(f.d10) + ' | 하체작업 포함 ' + won0(tot.base);
+  var s = f.name + '(' + f.range + ') 10km 기본 ' + won0(f.d10);
+  if (c.hb) s += ' | 하체작업 포함 ' + won0(tot.base);
   if (tot.adj.length) {
     var names = [], i;
     for (i = 0; i < tot.adj.length; i++) names.push(tot.adj[i].k);
@@ -3109,7 +3196,7 @@ function replyFee(sec, withCrane, risk, low) {
   appendDetailButton(bub);
   appendFeeActions(bub, sec, withCrane, risk);
   /* 소리는 같은 내용 2~3문장만 — 5초 안에 끝난다 */
-  var sp = f.name + ' ' + f.range + ', 10킬로 기본 ' + won0(f.d10) + ', 하체작업 포함 ' + won0(tot.base);
+  var sp = f.name + ' ' + f.range + ', 10킬로 기본 ' + won0(f.d10) + (c.hb ? ', 하체작업 포함 ' + won0(tot.base) : '');
   if (tot.adj.length) sp += ', 할증 적용 시 ' + won0(tot.total);
   sp += '입니다. ';
   if (sl.on) sp += sl.text + ' ';
@@ -4719,7 +4806,7 @@ function respond(text) {
   var low = text.toLowerCase().replace(/\s+/g, ' ');
 
   /* '자세히' 요청 — 직전 답변의 전체 안내를 이어서 보여 준다 */
-  if (lastDetail && /자세히|상세히|상세\s*안내|자세한|더\s*알려|풀어서|전체\s*안내|더\s*자세/.test(low)) {
+  if (lastDetail && /자세히|상세히|상세\s*안내|자세한|더\s*알려|풀어서|전체\s*안내|더\s*자세|^네$|^예$|^응$|^어$|^네요$|계산해|계산\s*해|계산\s*좀/.test(low)) {
     awaiting = '';
     showDetail();
     return;
@@ -4733,6 +4820,30 @@ function respond(text) {
   var sec = sectionFromText(low);
   var crane = /사고|구난|크레인|전복|전도|침수|윈치|특수\s*장비|제작\s*장비/.test(low);
   var risk = riskNotesFor(low);
+
+  /* 부정·마무리 — 더 안내하지 않고 접수 안내로 닫는다 */
+  if (/^(아니|아니오|아뇨|아니요|됐어|됐어요|됐습니다|괜찮아|괜찮아요|괜찮습니다|됐어여)/.test(low)) {
+    awaiting = '';
+    replyEnd();
+    return;
+  }
+
+  /* 현장 도착 시간 문의 */
+  if ((/얼마나\s*걸|몇\s*분|바로\s*(올|오|가|출발)|출동\s*가능|언제\s*(와|올|도착)|도착\s*(해|하|시간|까지|언제|가능)/.test(low))
+      && !/요금|비용|가격|견적|얼마인|얼마예/.test(low)) {
+    awaiting = '';
+    replyEta();
+    return;
+  }
+
+  /* 조건만 덧붙이는 짧은 답변 — 직전 견적 문맥에 이어 붙여 다시 합산 */
+  if (isCondTalk(low) && qctx().tier) {
+    var cq = qctxUpd(low);
+    awaiting = '';
+    if (cq.km) replyFeeKm(cq.tier, cq.km, '', risk, crane);
+    else replyFee(cq.tier, crane, risk, '');
+    return;
+  }
 
   /* 출장정비(이동정비)·타이어 펑크 수리·타이어 교체 */
   if (/출장\s*정비|이동\s*정비|출장\s*수리|출장|타이어|스페어|스패어|펑크|빵구|바람\s*빠/.test(low)) {
