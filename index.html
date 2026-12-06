@@ -3153,10 +3153,18 @@ function setToast(msg) {
   else { t.textContent = ''; t.classList.remove('show'); }
 }
 
+/* 위치 줄(#loc-status)은 좌표 | 진행 문구를 화면에 내보내지 않는다.
+   좌표는 lastLat | lastLng에만 담고, 권한 | GPS 오류처럼 고객이 알아야 하는 안내만 띄운다.
+   (고객이 "내 위치 알려줘"를 물으면 말풍선 쪽에서 좌표 | 지도 링크를 보여 준다) */
 function setLocLine(txt, isErr, mapUrl) {
   var box = document.getElementById('loc-status');
   var t = document.getElementById('loc-status-txt');
   var m = document.getElementById('loc-map');
+  if (!isErr) {
+    if (box) box.hidden = true;      /* 대표번호 위 위치 줄은 띄우지 않는다 */
+    if (m) m.hidden = true;
+    return;
+  }
   if (t) t.textContent = txt;
   if (box) { box.hidden = false; box.classList.toggle('err', !!isErr); }
   if (m) {
@@ -4467,6 +4475,10 @@ function searchKeyword(t) {
     .replace(/[?!.,~]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+  /* 끝에 남은 조사(이 | 가 | 을 | 를 | 은 | 는 | 에서 …)를 떼어
+     '편의점이'가 아니라 '편의점'으로 보여 주고 검색한다 */
+  var bare = q.replace(/(에서|에게|으로|께서|이|가|을|를|은|는|도|만)$/, '').trim();
+  if (bare.length >= 2) q = bare;
   return q.slice(0, 40);
 }
 
