@@ -4121,6 +4121,15 @@ function josaEun(w) {
   return (code % 28) ? '은' : '는';
 }
 
+/* 목적어 조사 — '편의점' + 을, '주유소' + 를 */
+function josaEul(w) {
+  var t = String(w || '').replace(/\s+$/, '');
+  if (!t) return '을';
+  var code = t.charCodeAt(t.length - 1) - 0xAC00;
+  if (code < 0 || code > 11171) return '을';
+  return (code % 28) ? '을' : '를';
+}
+
 /* 첫 화면 | 계산기 차종 칩에서 고른 차종의 부름말 */
 var CAR_LABEL = {
   '소형 | 승용': '승용차량',
@@ -4863,7 +4872,7 @@ function replySearch(ask) {
   var head = kw ? ('요청하신 ‘' + kw + '’ 검색을 바로 열어보실 수 있습니다.')
                 : '요청하신 검색을 바로 열어보실 수 있습니다.';
   var tail = place
-    ? ((hasLoc ? '지금 계신 곳 주변으로 ' : '') + (kw ? kw + '를' : '주변 장소를') + ' 지도에서 바로 보여 드립니다.')
+    ? ((hasLoc ? '지금 계신 곳 주변으로 ' : '') + (kw ? kw + josaEul(kw) : '주변 장소를') + ' 지도에서 바로 보여 드립니다.')
     : (kw ? kw + ' 결과를 바로 보여 드립니다.' : '아래 버튼으로 바로 찾아볼 수 있습니다.');
   var text = head + '\n' + tail;
   var bub = addBub('ai', text);
@@ -6668,6 +6677,9 @@ function handleUser(raw, fromVoice) {
   rkEnterChat();         /* 대화 화면으로 — 제스처 안에서 히스토리 한 칸 */
   addBub('me', t);
   askSeq++;                        /* 새 질문 번호 — 직전 질문의 답변이 뒤늦게 끼어들지 않게 */
+  /* 주변 장소 | 일반 검색은 타이핑 지연 없이 이 클릭(제스처) 안에서 바로 답한다
+     — 그 답이 네이버지도 새 창을 여는 window.open을 팝업 차단에 걸리지 않게 한다 */
+  if (searchAsk(t)) { respond(t); return; }
   showTyping(function () { respond(t); }, askSeq);
 }
 
