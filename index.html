@@ -1210,13 +1210,8 @@
     pointer-events: none;
   }
   .orb-badge svg { width: 16px; height: 16px; display: block; fill: currentColor; }
-  .orb-cap {
-    margin-top: 2px;
-    font-size: 12.5px;
-    font-weight: 900;
-    letter-spacing: -0.3px;
-    color: var(--violet);
-  }
+  /* 로고 아래 상태 줄: 문구가 없으면 자리도 차지하지 않는다 */
+  .vstate.empty { display: none; }
   .vstate {
     display: flex;
     align-items: center;
@@ -1292,8 +1287,8 @@
   body.chatting .center-spacer.tail { flex: 0 0 2px; }
   body.chatting .orb-zone { gap: 2px; }
   body.chatting .orb { width: 56px; height: 56px; }
-  body.chatting .orb .orb-badge { width: 18px; height: 18px; }
-  body.chatting .orb-cap { display: none; }
+  body.chatting .act-talk .talk-badge { width: 26px; height: 26px; right: 8px; }
+  body.chatting .act-talk .talk-badge svg { width: 13px; height: 13px; }
   body.chatting .vstate { display: none; }
   body.chatting .act-row { margin: 4px 0 6px; }
   body.chatting .act-row button.act-talk { min-height: 42px; padding: 11px 16px; font-size: 14.5px; }
@@ -1385,8 +1380,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    position: relative;
+    gap: 7px;
     min-height: 48px;
-    padding: 13px 20px;
+    padding: 13px 48px;
     border-radius: 14px;
     font-size: 15.5px;
     font-weight: 800;
@@ -1401,6 +1398,25 @@
     background: linear-gradient(135deg, #2ec08c 0%, #0ea472 100%) !important;
     box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.18), 0 3px 9px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   }
+  .act-talk .talk-mic { font-size: 15px; line-height: 1; }
+  .act-talk .talk-label { white-space: nowrap; }
+  /* 로고에 붙어 있던 상담 전화 배지를 초록 막대바 오른쪽 끝으로 옮겼다 */
+  .act-talk .talk-badge {
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f472b6, #db2777);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 3px 9px rgba(219, 39, 119, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    pointer-events: none;
+  }
+  .act-talk .talk-badge svg { width: 15px; height: 15px; display: block; fill: currentColor; }
 
   /* 입력 박스 안쪽 오른쪽에 보내기 버튼을 넣은 통합 pill */
   .ask {
@@ -2222,10 +2238,8 @@
       <span class="ring r2"></span>
       <span class="ring r3"></span>
       <img src="assets/logo.png" alt="렉카연대 공식 로고">
-      <span class="orb-badge"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.7 21 3 13.3 3 3.9 3 3.4 3.4 3 4 3h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1l-2.3 2.3z"/></svg></span>
     </button>
-    <div class="orb-cap" id="orb-cap">실시간 반응형 상담</div>
-    <div class="vstate" id="v-state"><span class="dot"></span><span id="v-state-txt">로고를 누르면 바로 말씀하실 수 있어요</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+    <div class="vstate empty" id="v-state"><span class="dot"></span><span id="v-state-txt"></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
     </div>
     <div class="center-spacer" aria-hidden="true"></div>
 
@@ -2234,7 +2248,7 @@
     </div>
 
     <div class="act-row">
-      <button type="button" class="act-talk" onclick="startListening()">🎙️ 다시 말하기</button>
+      <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 상담 · 눌러서 말씀하세요"><span class="talk-mic" aria-hidden="true">🎙️</span><span class="talk-label">실시간 반응형 상담</span><span class="talk-badge" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.7 21 3 13.3 3 3.9 3 3.4 3.4 3 4 3h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1l-2.3 2.3z"/></svg></span></button>
     </div>
 
     <form class="ask" onsubmit="return submitVoiceForm(event)">
@@ -2870,7 +2884,7 @@ function rkDetailsToggle(el) {
 
 /* 윗줄 캡션은 '실시간 반응형 상담'으로 항상 고정, 상태 문구는 아랫줄(#v-state-txt)에만 표시 */
 var ORB_CAP = '실시간 반응형 상담';
-var IDLE_STATE = '로고를 누르면 바로 말씀하실 수 있어요';
+var IDLE_STATE = '';   /* 로고 아래 상시 안내 문구는 두지 않는다 — 말이 있을 때만 상태 줄이 나타난다 */
 function setOrbCap() {
   var cap = document.getElementById('orb-cap');
   if (cap && cap.textContent !== ORB_CAP) cap.textContent = ORB_CAP;
@@ -2881,7 +2895,7 @@ function vsState(txt, on) {
   var box = document.getElementById('v-state');
   var orb = document.getElementById('orb');
   if (t) t.textContent = txt || IDLE_STATE;
-  if (box) { box.classList.toggle('on', !!on); box.classList.remove('connecting'); }
+  if (box) { box.classList.toggle('on', !!on); box.classList.remove('connecting'); box.classList.toggle('empty', !txt); }
   if (orb) { orb.classList.toggle('listening', !!on); orb.classList.remove('connecting'); }
   setOrbCap();
 }
@@ -2892,7 +2906,7 @@ function vsConnecting(txt) {
   var box = document.getElementById('v-state');
   var orb = document.getElementById('orb');
   if (t) t.textContent = txt || '연결하고 있어요…';
-  if (box) { box.classList.add('connecting'); box.classList.remove('on'); }
+  if (box) { box.classList.add('connecting'); box.classList.remove('on', 'empty'); }
   if (orb) {
     orb.classList.remove('listening');
     orb.classList.remove('tapped');
