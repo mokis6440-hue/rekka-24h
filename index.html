@@ -2480,6 +2480,49 @@
   .fv-card .fvc-t { display: block; font-size: 13.5px; font-weight: 800; color: #9d174d; letter-spacing: -0.2px; }
   .fv-card .fvc-s { display: block; margin-top: 3px; font-size: 11px; color: #8c5b6d; line-height: 1.5; }
   .fv-card .fvc-a { flex-shrink: 0; font-size: 17px; font-weight: 800; color: #be185d; line-height: 1; }
+  /* ── 말풍선 안 구글 지도(180px) + '🔍 크게 보기' ── */
+  .bub-map {
+    position: relative;
+    margin-top: 9px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #eef2f7;
+    transition: opacity .26s ease;
+  }
+  .bub-map iframe { display: block; width: 100%; height: 180px; border: 0; }
+  .bub.typing .bub-map { opacity: 0; pointer-events: none; }
+  .bub.typed .bub-map { opacity: 1; }
+  .bub-map-zoom {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    color: #12395f;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(18, 57, 95, 0.16);
+    border-radius: 999px;
+    padding: 6px 10px;
+    box-shadow: 0 2px 8px rgba(12, 40, 70, 0.18);
+    cursor: pointer;
+  }
+  .bub-map-zoom:active { transform: translateY(1px); }
+  /* ── 지도 크게 보기 단독 창 ── */
+  .map-view {
+    position: fixed;
+    left: 0; right: 0; top: 0; bottom: 0;
+    z-index: 75;
+    display: flex;
+    flex-direction: column;
+    background: #eef2f7;
+  }
+  .map-view[hidden] { display: none; }
+  .mv-body { flex: 1; min-height: 0; }
+  .mv-body iframe { display: block; width: 100%; height: 100%; border: 0; }
+  body.map-open { overflow: hidden; }
   .fv-body > .block { border-top: 0; margin-top: 0; padding-top: 0; }
   .fv-body .fold-head { border: 0; background: transparent; box-shadow: none; overflow: visible; }
   .fv-body .fold-head > summary { display: none; }
@@ -3041,6 +3084,16 @@
   <div class="fv-body" id="fv-body" hidden></div>
 </div>
 
+<!-- 말풍선 지도의 '🔍 크게 보기' — 앱 안 전체 화면 지도 창 -->
+<div class="map-view" id="map-view" role="dialog" aria-modal="true" aria-label="지도 크게 보기" hidden>
+  <div class="fv-bar">
+    <button type="button" class="fv-back" onclick="rkInAppBack()" aria-label="이전 화면으로 돌아가기">← 이전으로</button>
+    <span class="fv-title" id="mv-title">지도</span>
+    <button type="button" class="fv-close" onclick="rkCloseAll()" aria-label="지도 닫기">✕ 닫기</button>
+  </div>
+  <div class="mv-body"><iframe id="mv-frame" title="구글 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+</div>
+
 <div class="install-sheet" id="install-sheet" role="dialog" aria-modal="true" aria-labelledby="install-sheet-title" hidden onclick="if (event.target === this) closeInstallGuide()">
   <div class="is-card" role="document">
     <div class="is-grip" aria-hidden="true"></div>
@@ -3297,12 +3350,13 @@ function rkBack() {
   setTimeout(function () { rkBackLock = false; }, 700);   /* popstate가 오지 않아도 잠금이 남지 않게 */
 }
 
-/* 상태 하나로 화면을 정리한다 — home | chat | menu(7개 카드 목차 창) | panel(섹션 단독 창) | install | sheet */
+/* 상태 하나로 화면을 정리한다 — home | chat | menu(7개 카드 목차 창) | panel(섹션 단독 창) | map(지도 크게 보기) | install | sheet */
 function rkApplyView(st) {
   rkView = st || 'home';
   var view = document.getElementById('fold-view');
   var menu = document.getElementById('fv-menu');
   var fbody = document.getElementById('fv-body');
+  var mview = document.getElementById('map-view');
   if (rkView !== 'panel') rkFoldClose();          /* 섹션 단독 창은 원래 자리로 돌려놓는다 */
   if (rkView === 'panel' && fbody && !fbody.firstElementChild) rkView = 'menu';   /* 빈 단독 창은 목차로 */
   if (rkView === 'menu') {
@@ -3316,6 +3370,9 @@ function rkApplyView(st) {
     if (menu) menu.hidden = true;
     if (fbody) fbody.hidden = false;
   }
+  /* 지도 크게 보기 창은 'map' 화면에서만 띄운다 */
+  if (mview) mview.hidden = (rkView !== 'map');
+  document.body.classList.toggle('map-open', rkView === 'map');
   var more = document.getElementById('more');
   if (more && more.open) more.open = false;        /* 목차는 이제 단독 창으로만 연다 */
   document.body.classList.remove('details-open');
@@ -3356,7 +3413,7 @@ function rkOnPopstate(ev) {
   var closing = rkCloseToBase;                   /* ✕ 닫기: 목차까지 한 번에 물러나는 중 */
   rkApplyView(st);
   if (closing) {
-    if (rkView === 'menu' || rkView === 'panel') { rkBack(); return; }   /* 한 칸 더 물러난다 */
+    if (rkView === 'menu' || rkView === 'panel' || rkView === 'map') { rkBack(); return; }   /* 한 칸 더 물러난다 */
     rkCloseToBase = false;
   }
   if (!ev.state || ev.state.rkBase) rkLeaveIfHome();
@@ -3522,13 +3579,13 @@ function rkFoldClose() {
 
 try {
   window.addEventListener('keydown', function (ev) {
-    if (ev && ev.key === 'Escape' && document.body.classList.contains('fold-open')) rkInAppBack();
+    if (ev && ev.key === 'Escape' && (document.body.classList.contains('fold-open') || document.body.classList.contains('map-open'))) rkInAppBack();
   });
 } catch (e) {}
 
-/* 화면의 '← 이전으로' — 폰의 < 와 같은 한 걸음(섹션 → 목차 → 첫 화면) */
+/* 화면의 '← 이전으로' — 폰의 < 와 같은 한 걸음(섹션 → 목차 → 첫 화면 | 지도 → 앞 화면) */
 function rkInAppBack() {
-  if (rkView === 'panel' || rkView === 'menu') { rkBack(); return; }
+  if (rkView === 'panel' || rkView === 'menu' || rkView === 'map') { rkBack(); return; }
   var more = document.getElementById('more');
   if (more && more.open) { more.open = false; return; }
   var ins = document.getElementById('install-sheet');
@@ -3538,11 +3595,61 @@ function rkInAppBack() {
   if (rkView !== 'home') rkBack();
 }
 
-/* 화면의 '✕ 닫기' — 목차 | 섹션 어느 창에서든 한 번에 첫 화면(또는 대화 화면)으로 */
+/* 화면의 '✕ 닫기' — 목차 | 섹션 | 지도 어느 창에서든 한 번에 앞 화면(첫 화면 | 대화)으로 */
 function rkCloseAll() {
-  if (rkView !== 'menu' && rkView !== 'panel') { rkInAppBack(); return; }
+  if (rkView !== 'menu' && rkView !== 'panel' && rkView !== 'map') { rkInAppBack(); return; }
   rkCloseToBase = true;
   rkBack();
+}
+
+/* ── 구글 지도: 말풍선 안 지도(iframe) | '🔍 크게 보기' 단독 창 ──
+   외부 지도는 앱 안(미니앱 iframe)에서는 막히므로 그때는 카드를 만들지 않고
+   말풍선 아래 네이버지도 | 카카오맵 | 네이버 | 구글 버튼만 남긴다. */
+function mapQuery(q) { return String(q || '').replace(/^\s+|\s+$/g, '') || '내 주변'; }
+
+function mapEmbedUrl(q, zoom) {
+  return 'https://maps.google.com/maps?q=' + encodeURIComponent(mapQuery(q))
+    + '&z=' + (zoom || 15) + '&hl=ko&output=embed';
+}
+
+function mapFramed() {
+  try { return window.self !== window.top; } catch (e) { return true; }
+}
+
+function openMapView(q) {
+  var view = document.getElementById('map-view');
+  var frame = document.getElementById('mv-frame');
+  var title = document.getElementById('mv-title');
+  if (!view) return;
+  if (frame) frame.src = mapEmbedUrl(q, 14);
+  if (title) title.textContent = mapQuery(q) + ' 지도';
+  view.hidden = false;
+  document.body.classList.add('map-open');
+  rkPush('map');
+}
+
+/* 말풍선 안 지도 카드 — 높이 180px 구글 지도 + 오른쪽 위 '🔍 크게 보기' */
+function appendMapCard(bub, q) {
+  if (!bub) return null;
+  if (mapFramed()) return null;              /* 앱 안(미니앱)에서는 지도 카드를 건너뛴다 */
+  var row = bub.querySelector('.bub-acts');
+  var box = document.createElement('div');
+  box.className = 'bub-map';
+  var frame = document.createElement('iframe');
+  frame.className = 'bub-map-frame';
+  frame.setAttribute('title', mapQuery(q) + ' 구글 지도');
+  frame.setAttribute('loading', 'lazy');
+  frame.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+  frame.src = mapEmbedUrl(q, 15);
+  box.appendChild(frame);
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'bub-map-zoom';
+  btn.textContent = '🔍 크게 보기';
+  btn.onclick = function () { openMapView(q); };
+  box.appendChild(btn);
+  if (row) bub.insertBefore(box, row); else bub.appendChild(box);
+  return box;
 }
 
 /* 윗줄 캡션은 '실시간 반응형 상담'으로 항상 고정, 상태 문구는 아랫줄(#v-state-txt)에만 표시 */
@@ -3745,7 +3852,7 @@ function bubbleSpeechText(bub) {
   if (!bub) return '';
   if (bub._fullText != null) return String(bub._fullText).replace(/\s+/g, ' ').trim();   /* 타이핑 중에도 완성 원문 */
   var clone = bub.cloneNode(true);
-  var kill = clone.querySelectorAll('.bub-acts, .ph-strip, .bub-sms');
+  var kill = clone.querySelectorAll('.bub-acts, .bub-map, .ph-strip, .bub-sms');
   for (var i = 0; i < kill.length; i++) if (kill[i].parentNode) kill[i].parentNode.removeChild(kill[i]);
   return String(clone.textContent || '').replace(/\s+/g, ' ').trim();
 }
@@ -4877,11 +4984,8 @@ function replySearch(ask) {
   var text = head + '\n' + tail;
   var bub = addBub('ai', text);
   appendSearchActions(bub, kw || (place ? '내 주변' : ''), place ? 'place' : 'general');
-  /* 위치 | 장소 검색은 네이버로 먼저 열어 준다 — 팝업이 막히면 조용히 버튼으로 안내 */
-  try {
-    var u = searchUrls(kw || (place ? '내 주변' : ''));
-    window.open(place ? u.naverMap : u.naver, '_blank', 'noopener');
-  } catch (e) {}
+  /* 위치 | 장소 검색이면 말풍선 안에 구글 지도를 바로 띄운다(크게 보기 → 전체 화면 지도) */
+  if (place) { try { appendMapCard(bub, kw || '내 주변'); } catch (e) {} }
   scrollBubIntoRead(document.getElementById('v-log'), bub);
   say(head);
   /* 주변 장소를 물었으면 실제 이름 | 거리 | 기본 정보까지 채워 준다 */
