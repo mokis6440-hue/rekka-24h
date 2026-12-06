@@ -2749,7 +2749,7 @@ var FEE = [
 var CAR_SEC = {'소형 | 승용': 1, 'SUV | 승합': 1, '1톤~3.5톤 화물': 2, '5톤 이상 대형트럭': 3,
                '수입차 | 전기차': 1, '버스 | 특수차': 5};
 var EXPERT = '010-8753-4982';
-var recog = null, listening = false, awaiting = '', priceCrane = false;
+var recog = null, listening = false, awaiting = '', priceCrane = false, pendingKm = 0;
 var voiceSeq = 0, silenceTimer = null;   /* 인식 세션 번호·침묵 감지 타이머 */
 
 /* 윗줄 캡션은 '실시간 반응형 상담'으로 항상 고정, 상태 문구는 아랫줄(#v-state-txt)에만 표시 */
@@ -2994,8 +2994,76 @@ function feeAdj(cond, sec) {
   if (cond.holiday) list.push({k: '휴일 30%', r: 30});
   if (cond.hwy) list.push({k: '고속도로 본선 10%', r: 10});
   if (cond.wx) list.push({k: '악천후 30%', r: 30});
+  if (cond.special) list.push({k: '특장차 30%', r: 30});
   if (cond.load === 2 && sec === 5) list.push({k: '적재중량 30% 이상 30%', r: 30});
   return list;
+}
+
+/* 말한 견인 거리(편도 km) 읽기 */
+function parseKm(low) {
+  var m = String(low || '').match(/(\d{1,4}(?:\.\d+)?)\s*(?:km|킬로|키로)/i);
+  if (!m) return 0;
+  var v = parseFloat(m[1]);
+  if (!(v > 0) || v > 2000) return 0;
+  return v;
+}
+
+/* 구간·거리 → 견인운임 (계산기와 같은 5km 단위 표·100km 초과 10km당 가산) */
+function feeKm(sec, km) {
+  var i = sec - 1, band = 10, fare = 0, over = 0, bi = 0;
+  if (km <= 10) { band = 10; fare = FEE5[0][1][i]; }
+  else if (km <= 100) {
+    bi = Math.ceil(km / 5) - 2;
+    if (bi < 0) bi = 0;
+    if (bi > FEE5.length - 1) bi = FEE5.length - 1;
+    band = FEE5[bi][0]; fare = FEE5[bi][1][i];
+  } else {
+    over = Math.ceil((km - 100) / 10);
+    band = 100;
+    fare = FEE5[FEE5.length - 1][1][i] + over * FEE[i].add;
+  }
+  return {fare: fare, band: band, over: over};
+}
+
+function kmLabel(km, r) {
+  var k = Math.round(km * 10) / 10;
+  if (km <= 10) return k + 'km (10km 기본)';
+  if (km <= 100) return k + 'km → ' + r.band + 'km 구간';
+  return k + 'km (100km + ' + (r.over * 10) + 'km 가산)';
+}
+
+/* 거리까지 파악된 요금 — 전체 km·차종·할증·합계를 한 번에 */
+function replyFeeKm(sec, km, low, risk, withCrane) {
+  var f = FEE[sec - 1];
+  var cond = feeConds(low, sec);
+  var r = feeKm(sec, km);
+  var hb = hbFee(sec);
+  var base = r.fare + hb;
+  var adj = feeAdj(cond, sec), sum = 0, i, names = [];
+  for (i = 0; i < adj.length; i++) {
+    adj[i].amt = round100(base * adj[i].r / 100);  /* 계산기와 같은 100원 단위 */
+    sum += adj[i].amt;
+    names.push(adj[i].k + ' ' + won0(adj[i].amt));
+  }
+  var total = base + sum;
+  window._lastQuoteTier = sec;
+  lastDetail = {kind: 'fee', sec: sec, crane: !!withCrane, risk: risk || null, cond: cond};
+
+  var s = f.name + '(' + f.range + ') · ' + kmLabel(km, r) + '\n';
+  s += '견인운임 ' + won0(r.fare) + ' | 하체작업 ' + won0(hb);
+  if (names.length) s += '\n· 할증: ' + names.join(' | ');
+  s += '\n합계 ' + won0(total) + '입니다. (부가세 포함' + (adj.length ? ' · 할증 포함' : '') + ')';
+  var cl = feeCondLine(cond);
+  if (cl) s += '\n적용 조건: ' + cl;
+  s += '\n\n거리별 요금표나 할증 기준을 더 자세히 안내해 드릴까요?';
+  var bub = addBub('ai', s);
+  appendDetailButton(bub);
+  appendFeeActions(bub, sec, withCrane, risk);
+
+  var sp = f.name + ' ' + f.range + ', 편도 ' + (Math.round(km * 10) / 10) + '킬로 기준입니다. 견인운임 ' + won0(r.fare) + ', 하체작업 ' + won0(hb);
+  if (names.length) sp += ', 할증 ' + won0(sum);
+  sp += ', 합계 ' + won0(total) + '입니다. 자세한 구간표는 화면에서 확인해 주세요.';
+  say(sp, null, true);
 }
 
 function feeTotal(sec, cond) {
@@ -3013,7 +3081,7 @@ function feeCondLine(cond) {
   var parts = [];
   if (cond.load === 1) parts.push('적재 중(화물·짐)');
   if (cond.load === 2) parts.push('적재중량 30% 이상(12톤 이상 30% 할증)');
-  if (cond.special) parts.push('특장차 사전 협의');
+  if (cond.special) parts.push('특장차 30%(사전 협의)');
   if (cond.hwy) parts.push('고속도로 본선 10%');
   if (cond.wx) parts.push('악천후 30%');
   return parts.join(' | ');
@@ -3024,6 +3092,7 @@ function replyFee(sec, withCrane, risk, low) {
   var cond = feeConds(low || (askedLog.length ? askedLog[askedLog.length - 1] : ''), sec);
   var tot = feeTotal(sec, cond);
   lastDetail = {kind: 'fee', sec: sec, crane: !!withCrane, risk: risk || null, cond: cond};
+  window._lastQuoteTier = sec;
   var sl = surgeLine();
   var s = f.name + '(' + f.range + ') 10km 기본 ' + won0(f.d10) + ' | 하체작업 포함 ' + won0(tot.base);
   if (tot.adj.length) {
@@ -3035,7 +3104,7 @@ function replyFee(sec, withCrane, risk, low) {
   var cl = feeCondLine(cond);
   if (cl) s += '적용 조건: ' + cl + '\n';
   if (sl.on) s += sl.text + '\n';
-  s += '\n거리별 요금이나 할증 기준 등 더 자세히 안내해 드릴까요?';
+  s += '\n\n견인 거리는 몇 km인가요? 어디까지 이동 예정인지(거리·적재 여부·특장차·고속도로 여부)를 알려주시면 전체 km와 할증까지 합산해 안내해 드립니다.';
   var bub = addBub('ai', s);
   appendDetailButton(bub);
   appendFeeActions(bub, sec, withCrane, risk);
@@ -3044,7 +3113,7 @@ function replyFee(sec, withCrane, risk, low) {
   if (tot.adj.length) sp += ', 할증 적용 시 ' + won0(tot.total);
   sp += '입니다. ';
   if (sl.on) sp += sl.text + ' ';
-  sp += '거리별 요금이나 할증 기준은 말씀해 주시면 자세히 안내해 드릴까요?';
+  sp += '견인 거리는 몇 킬로인가요? 어디까지 이동하시는지 알려 주시면 전체 거리와 할증까지 합산해 안내해 드립니다.';
   say(sp, null, true);
 }
 
@@ -3857,7 +3926,7 @@ function showDetail() {
     head += '· 차량: ' + f.name + '(' + f.range + ')\n';
     if (cond.load === 1) head += '· 적재: 적재 중(화물·짐) → 작업 난이도 현장 확인\n';
     else if (cond.load === 2) head += '· 적재: 적재중량 30% 이상' + (d.sec === 5 ? ' → 30% 할증' : ' → 12톤 이상(5구간)만 30% 할증, 이 구간은 현장 협의') + '\n';
-    if (cond.special) head += '· 특장차: 상부 구조물·작업 난이도 사전 협의\n';
+    if (cond.special) head += '· 특장차: 특수용도형 → 30% 할증(상부 구조물·작업 난이도 협의)\n';
     if (cond.hwy) head += '· 고속도로 본선: 10% 할증\n';
     if (cond.wx) head += '· 악천후: 30% 할증\n';
     head += '· 현재 시각: ' + tc.label + ' → ' + surgeNow(tc) + '\n';
@@ -4840,9 +4909,27 @@ function respond(text) {
     return;
   }
 
+  /* 견인 거리(km)를 말하면 직전 차종/구간에 대고 전체 요금을 합산한다 */
+  var distKm = parseKm(low);
+  var tierMem = window._lastQuoteTier || 0;
+  if (distKm) {
+    if (sec || tierMem) {
+      awaiting = '';
+      pendingKm = 0;
+      replyFeeKm(sec || tierMem, distKm, low, risk, crane);
+      return;
+    }
+    if (/견인|요금|비용|얼마|이동|거리|km|킬로/.test(low)) {
+      pendingKm = distKm;
+      awaiting = 'price';
+      reply('견인 거리 ' + (Math.round(distKm * 10) / 10) + 'km로 접수했습니다. 차종(톤수)을 알려 주시면 전체 요금과 할증까지 바로 합산해 안내해 드립니다.');
+      return;
+    }
+  }
+
   /* 요금 */
   if (/요금|비용|얼마|견적|가격|돈|할증|비싸|싸|요금표/.test(low)) {
-    if (sec) { awaiting = ''; replyFee(sec, crane, risk, low); return; }
+    if (sec) { awaiting = ''; var km1 = pendingKm; pendingKm = 0; if (km1) replyFeeKm(sec, km1, low, risk, crane); else replyFee(sec, crane, risk, low); return; }
     if (carTouched) { awaiting = ''; replyFee(CAR_SEC[pickedCar] || 1, crane, risk, low); return; }
     askCar(crane ? ' ' + EQUIP_FEE_NOTE : '', crane);
     return;
@@ -4850,7 +4937,10 @@ function respond(text) {
 
   if (sec && awaiting === 'price') {
     awaiting = '';
-    replyFee(sec, crane || priceCrane, risk, low);
+    var km2 = pendingKm;
+    pendingKm = 0;
+    if (km2) replyFeeKm(sec, km2, low, risk, crane || priceCrane);
+    else replyFee(sec, crane || priceCrane, risk, low);
     priceCrane = false;
     return;
   }
