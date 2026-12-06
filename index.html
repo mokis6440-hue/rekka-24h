@@ -3711,9 +3711,17 @@ function parseMoneyExpr(expr) {
 function formatMoneyForSpeech(text) {
   var U = '십백천만억조';
   var N = '[0-9](?:[0-9,]*[0-9])?(?:\\.[0-9]+)?';
+  var out = String(text == null ? '' : text);
+  /* '10만~20만원'처럼 원 없이 범위 앞에 붙은 금액 (먼저 처리해야 뒤 금액이 한글이 되기 전에 잡힌다) */
+  var range = new RegExp(N + '(?:[' + U + '](?:\\s*' + N + '[' + U + ']*)*)\\s*(?=[~～\\-]\\s*[0-9])', 'g');
+  out = out.replace(range, function (all) {
+    var v = parseMoneyExpr(all.replace(/\s+$/, ''));
+    if (!(v > 0) || v > 1e16) return all;
+    return koReadMoney(v) + ' 원';
+  });
   /* 154,400원 · 5만원 · 15만 4,400원 · 1억 2,000만원 · 1.5만원 · 2만5천원 */
   var main = new RegExp(N + '(?:[' + U + '](?:\\s*' + N + '[' + U + ']*)*)?\\s*원', 'g');
-  var out = String(text == null ? '' : text).replace(main, function (all) {
+  out = out.replace(main, function (all) {
     var v = parseMoneyExpr(all.replace(/\s*원$/, ''));
     if (!(v > 0) || v > 1e16) return all;
     return koReadMoney(v) + ' 원';
