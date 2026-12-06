@@ -2671,7 +2671,7 @@ function infoBlock() {
   var sum = [];
   sum.push('차종 ' + pickedCar);
   sum.push('출동 ' + pickedSvc);
-  if (sec) sum.push(FEE[sec - 1].name + '(' + FEE[sec - 1].range + ')');
+  if (sec) sum.push(FEE[sec - 1].name + ' (' + FEE[sec - 1].range + ')');
   if (tags.length) sum.push('주의 ' + tags.join('·'));
   if (askedLog.length) sum.push('문의 "' + askedLog.slice(-4).join(' | ') + '"');
   out.push('• 요약: ' + sum.join(' · '));
@@ -2988,7 +2988,7 @@ function feeSummary(sec, withCrane, risk) {
   var tc = timeContext();
   var wx = wxText();
   var t = '[렉카연대] 예상비용 안내\n';
-  t += '• ' + f.name + '(' + f.range + ') 국토교통부 표준요금(부가세 포함)\n';
+  t += '• ' + f.name + ' (' + f.range + ') 국토교통부 표준요금(부가세 포함)\n';
   t += '· 10km까지 ' + krw(f.d10) + '\n';
   t += '· 20km까지 ' + krw(f.d20) + '\n';
   t += '· 50km까지 ' + krw(f.d50) + '\n';
@@ -3265,8 +3265,8 @@ function kmLabel(km, r) {
 }
 
 /* ── 고객이 말한 톤수·차종을 그대로 짚어 주는 첫 문장 ──
-   '3.5톤' → "3.5톤 차량은 2구간(2.5~4톤 미만)에 해당하며, 10km 기본 견인 비용은 100,300원 | 하체작업 포함 148,000원입니다."
-   톤수·차종 없이 '2구간'만 물었을 때만 "2구간(2.5~4톤 미만) 차량의 10km 기본 견인 비용은 …"으로 시작한다. */
+   '3.5톤' → "3.5톤 차량은 2구간 (2.5~4톤 미만)에 해당하며, 10km 기본 견인 비용은 100,300원 | 하체작업 포함 148,000원입니다."
+   톤수·차종 없이 '2구간'만 물었을 때만 "2구간 (2.5~4톤 미만) 차량의 10km 기본 견인 비용은 …"으로 시작한다. */
 function numTxt(v) { return String(Math.round(Number(v) * 10) / 10); }
 
 /* 받침 유무에 맞춰 '은/는'을 고른다 */
@@ -3337,8 +3337,8 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   /* 첫 문장: 고객이 말한 차종·톤수 → 구간 → 그 거리의 견인 비용 */
   var money = '견인운임 ' + won0(r.fare) + (c.hb ? ' | 하체작업 ' + won0(hb) : ' | 하체작업 제외');
   var head = (lbl
-    ? lbl + josaEun(lbl) + ' ' + f.name + '(' + f.range + ')에 해당하며, '
-    : f.name + '(' + f.range + ') 차량의 ')
+    ? lbl + josaEun(lbl) + ' ' + f.name + ' (' + f.range + ')에 해당하며, '
+    : f.name + ' (' + f.range + ') 차량의 ')
     + '편도 ' + numTxt(km) + 'km 견인 비용은 ' + money + ' | 합계 ' + won0(total) + '입니다.';
   var s = head + '\n';
   s += '· 거리 구간: ' + kmLabel(km, r) + '\n';
@@ -3396,8 +3396,8 @@ function replyFee(sec, withCrane, risk, low) {
   /* 첫 문장: 고객이 말한 차종·톤수 → 구간 → 10km 기본 견인 비용 */
   var money = won0(f.d10) + (c.hb ? ' | 하체작업 포함 ' + won0(tot.base) : '');
   var head = (lbl
-    ? lbl + josaEun(lbl) + ' ' + f.name + '(' + f.range + ')에 해당하며, '
-    : f.name + '(' + f.range + ') 차량의 ')
+    ? lbl + josaEun(lbl) + ' ' + f.name + ' (' + f.range + ')에 해당하며, '
+    : f.name + ' (' + f.range + ') 차량의 ')
     + '10km 기본 견인 비용은 ' + money + '입니다.';
   var s = head + '\n';
   if (tot.adj.length) {
@@ -4424,7 +4424,7 @@ function feeText(sec, withCrane) {
   var f = FEE[sec - 1];
   var tc = timeContext();
   var wx = wxText();
-  var s = f.name + '(' + f.range + ') 국토교통부 표준요금 (부가세 포함)\n';
+  var s = f.name + ' (' + f.range + ') 국토교통부 표준요금 (부가세 포함)\n';
   s += '· 10km ' + krw(f.d10) + '\n';
   s += '· 20km ' + krw(f.d20) + '\n';
   s += '· 50km ' + krw(f.d50) + '\n';
@@ -4559,7 +4559,7 @@ function showDetail() {
   if (d.kind === 'fee') {
     var f = FEE[d.sec - 1], tc = timeContext(), cond = d.cond || {};
     var head = '정확한 요금 산정을 위해 아래 조건을 반영합니다\n';
-    head += '· 차량: ' + (d.label ? d.label + ' → ' : '') + f.name + '(' + f.range + ')\n';
+    head += '· 차량: ' + (d.label ? d.label + ' → ' : '') + f.name + ' (' + f.range + ')\n';
     if (cond.load === 1) head += '· 적재: 적재 중(화물·짐) → 작업 난이도 현장 확인\n';
     else if (cond.load === 2) head += '· 적재: 적재중량 30% 이상' + (d.sec === 5 ? ' → 30% 할증' : ' → 12톤 이상(5구간)만 30% 할증, 이 구간은 현장 협의') + '\n';
     if (cond.special) head += '· 특장차: 특수용도형 → 30% 할증(상부 구조물·작업 난이도 협의)\n';
@@ -5516,7 +5516,7 @@ function respond(text) {
   if (/셀프|어부바|캐리어|스키드/.test(low)) {
     awaiting = '';
     reply('셀프렉카(어부바카)는 바퀴를 들어 올려 적재하는 방식이라 수입차·전기차·사륜구동·저상차도 손상 없이 옮길 수 있습니다.'
-      + ' 요금은 톤수·구간별 국토교통부 표준요금표 기준이고, 1구간(승용·1톤)은 10km까지 ' + krw(FEE[0].d10) + ', 20km까지 ' + krw(FEE[0].d20) + ', 50km까지 ' + krw(FEE[0].d50) + '입니다.'
+      + ' 요금은 톤수·구간별 국토교통부 표준요금표 기준이고, 1구간 (승용·1톤)은 10km까지 ' + krw(FEE[0].d10) + ', 20km까지 ' + krw(FEE[0].d20) + ', 50km까지 ' + krw(FEE[0].d50) + '입니다.'
       + ' 저상·수입차·고급차·사고차는 적재 방식이 달라 현장 확인 후 협의합니다.'
       + '\n※ 현장 상황에 따른 변동요금은 사전 협의 후 진행됩니다.');
     return;
