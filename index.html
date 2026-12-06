@@ -4819,6 +4819,18 @@ function nearbyStart(bub, cat) {
 }
 
 /* 지도 | 검색 버튼 — place: 지도 중심, general: 검색 중심 */
+function searchUrls(q) {
+  var kw = String(q || '').trim() || '내 주변';
+  var nvMap = 'https://map.naver.com/p/search/' + encodeURIComponent(kw);
+  try { if (lastLat && lastLng) nvMap += '?lng=' + lastLng + '&lat=' + lastLat; } catch (e) {}
+  return {
+    naverMap: nvMap,
+    kakaoMap: 'https://map.kakao.com/link/search/' + encodeURIComponent(kw),
+    naver: 'https://search.naver.com/search.naver?query=' + encodeURIComponent(kw),
+    google: 'https://www.google.com/search?q=' + encodeURIComponent(kw)
+  };
+}
+
 function appendSearchActions(bub, kw, mode) {
   if (!bub) return null;
   var q = String(kw || '').trim() || '내 주변';
@@ -4834,20 +4846,12 @@ function appendSearchActions(bub, kw, mode) {
     row.appendChild(a);
     return a;
   }
-  var nvMap = 'https://map.naver.com/p/search/' + encodeURIComponent(q);
-  try { if (lastLat && lastLng) nvMap += '?lng=' + lastLng + '&lat=' + lastLat; } catch (e) {}
-  var nvSearch = 'https://search.naver.com/search.naver?query=' + encodeURIComponent(q);
-  var ggSearch = 'https://www.google.com/search?q=' + encodeURIComponent(q);
-  var kkMap = 'https://map.kakao.com/link/search/' + encodeURIComponent(q);
-  if (mode === 'place') {
-    link('map naver', '🗺️ 네이버지도 검색', nvMap);
-    link('map kakao', '🗺️ 카카오맵 검색', kkMap);
-    link('search naver', '🔍 네이버 검색', nvSearch);
-  } else {
-    link('search naver', '🔍 네이버 검색', nvSearch);
-    link('search google', '🔍 구글 검색', ggSearch);
-    link('map naver', '🗺️ 네이버지도 검색', nvMap);
-  }
+  var u = searchUrls(q);
+  /* 지도 | 검색 버튼을 모두 깔고, 🔊 음성으로 듣기는 addBub가 맨 오른쪽에 붙인다 */
+  link('map naver', '🗺️ 네이버지도', u.naverMap);
+  link('map kakao', '🗺️ 카카오맵', u.kakaoMap);
+  link('search naver', '🔍 네이버', u.naver);
+  link('search google', '🔍 구글', u.google);
   return row;
 }
 
@@ -4864,6 +4868,11 @@ function replySearch(ask) {
   var text = head + '\n' + tail;
   var bub = addBub('ai', text);
   appendSearchActions(bub, kw || (place ? '내 주변' : ''), place ? 'place' : 'general');
+  /* 위치 | 장소 검색은 네이버로 먼저 열어 준다 — 팝업이 막히면 조용히 버튼으로 안내 */
+  try {
+    var u = searchUrls(kw || (place ? '내 주변' : ''));
+    window.open(place ? u.naverMap : u.naver, '_blank', 'noopener');
+  } catch (e) {}
   scrollBubIntoRead(document.getElementById('v-log'), bub);
   say(head);
   /* 주변 장소를 물었으면 실제 이름 | 거리 | 기본 정보까지 채워 준다 */
