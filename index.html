@@ -1560,6 +1560,41 @@
     box-shadow: 0 0 0 1px rgba(147, 51, 234, 0.16), 0 6px 16px rgba(147, 51, 234, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.34);
   }
 
+  /* 두 상담 버튼 아래 · 상세 안내 막대 위: 표준요금계산서로 바로 가는 버튼 */
+  .calc-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    border: 1.5px solid #f9a8d4;
+    border-radius: 12px;
+    padding: 10px 10px;
+    background: linear-gradient(135deg, #fff7fb 0%, #ffe4f0 52%, #ffd3e6 100%);
+    color: #be123c;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: -0.4px;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(236, 72, 153, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  .calc-cta .cc-ico { font-size: 14px; }
+  .calc-cta .cc-tag {
+    margin-left: 2px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: -0.2px;
+    box-shadow: 0 2px 6px rgba(225, 29, 72, 0.24);
+  }
+  .calc-cta:active { filter: brightness(0.98); transform: translateY(1px); }
+  body.chatting .calc-cta { display: none; }
+
   .toast { text-align: center; font-size: 11px; font-weight: 700; color: var(--green); display: none; }
   .toast.show { display: block; }
 
@@ -1793,6 +1828,7 @@
     letter-spacing: -0.2px;
   }
   .calc-f.calc-wide { grid-column: 1 / -1; }
+  .calc-f.calc-opt input { padding: 8px; font-size: 11px; letter-spacing: -0.1px; }
   .calc-f select,
   .calc-f input {
     width: 100%;
@@ -1899,13 +1935,19 @@
 
   .calc-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
   .calc-btn {
-    padding: 11px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 5px;
     border: 0;
     border-radius: 11px;
     font-family: inherit;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 900;
+    line-height: 1.3;
     letter-spacing: -0.3px;
+    text-align: center;
     cursor: pointer;
     word-break: keep-all;
   }
@@ -1915,6 +1957,15 @@
     color: #fff;
     box-shadow: 0 4px 12px rgba(225, 29, 72, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   }
+  .calc-btn.share {
+    grid-column: 1 / -1;
+    padding: 12px 8px;
+    background: linear-gradient(135deg, #ffe566 0%, #ffd400 100%);
+    color: #3f2d00;
+    box-shadow: 0 4px 12px rgba(214, 170, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+  .calc-btn.sms { background: #ecfdf5; color: #047857; box-shadow: inset 0 0 0 1.5px #a7f3d0; }
+  .calc-btn.mail { background: #eff6ff; color: #1d4ed8; box-shadow: inset 0 0 0 1.5px #bfdbfe; }
   .calc-btn:active { transform: translateY(1px); }
   .calc-state { margin-top: 6px; font-size: 10.5px; font-weight: 700; color: var(--green); text-align: center; word-break: keep-all; }
   .calc-state.err { color: var(--red); }
@@ -2015,18 +2066,37 @@
      '홈 화면에 바로 저장' 줄이 들어가도 스크롤이 생기지 않고 로고 중심도 유지되게 한다. */
   @media (max-height: 700px) {
     .page { padding: 13px 14px calc(14px + env(safe-area-inset-bottom)); }
-    .big-call { padding: 11px 10px; }
-    .btn-call { padding: 9px 4px; }
-    .more > summary { padding: 9px 12px; }
-    .ask { padding: 2px 4px 2px 14px; }
-    .act-row { margin: 5px 0 7px; }
-    .install-row { margin-top: 4px; padding: 10px 12px; }
+    .top { padding: 4px 0 4px; }
+    .top-sub { margin-bottom: 4px; }
+    .center { gap: 4px; }
+    .orb-zone { gap: 3px; }
+    .orb { width: 90px; height: 90px; }
+    .bub { padding: 9px 12px; font-size: 13.5px; line-height: 1.55; }
+    .bottom { gap: 6px; }
+    .big-call { padding: 10px 10px; }
+    .btn-call { padding: 8px 4px; }
+    .calc-cta { padding: 8px 10px; font-size: 12.5px; }
+    .more > summary { padding: 8px 12px; }
+    .ask { padding: 1px 4px 1px 14px; }
+    .act-row { margin: 3px 0 5px; }
+    .install-row { margin-top: 4px; padding: 9px 12px; }
   }
   @media (max-height: 620px) {
     .orb { width: 88px; height: 88px; }
     .log { max-height: 26vh; }
     body.chatting .orb { width: 66px; height: 66px; }
     body.chatting .log { max-height: none; }
+  }
+  /* 360x640처럼 더 짧은 화면: 하단 버튼 줄이 하나 늘어난 만큼 로고·글자를 줄여
+     첫 인사 말풍선이 잘리지 않게 한다. */
+  @media (max-height: 660px) {
+    .orb { width: 80px; height: 80px; }
+    .orb-zone { gap: 2px; }
+    .center { gap: 3px; }
+    .bub { padding: 8px 12px; font-size: 13px; line-height: 1.5; }
+    .act-row { margin: 2px 0 4px; }
+    .ask { padding: 1px 4px 1px 13px; }
+    .lang-line { font-size: 10.5px; }
   }
 </style>
 </head>
@@ -2085,17 +2155,25 @@
       <a class="btn-call amber" href="tel:01087534982" aria-label="010-8753-4982로 전문 분야 상담 연결">010-8753-4982 전문상담</a>
     </div>
 
+    <button type="button" class="calc-cta" id="calc-cta" onclick="openCalculator()" aria-label="표준요금계산서 발행 · 예상 견인요금 계산기 열기"><span class="cc-ico" aria-hidden="true">🧮</span>표준요금계산서 발행<span class="cc-tag">바로 계산</span></button>
+
     <div class="toast" id="sms-toast"></div>
 
     <details class="more" id="more" ontoggle="document.body.classList.toggle('details-open', this.open)">
       <summary><span class="more-ico">📄</span>상세 안내 · FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
 
-        <section class="block" id="calc">
+        <section class="block" id="calc-box">
           <h2>🧮 예상 견인요금 계산기</h2>
           <p class="sub">국토교통부 고시 「구난형 특수자동차 운임·요금표」(2020.10.1 시행, 부가세 포함)의 5km 단위 구간을 그대로 적용해 예상 견인요금과 표준요금표를 바로 만들어 드립니다. 고객·출동 기사 모두 사용할 수 있습니다.</p>
 
           <div class="calc-form">
+            <label class="calc-f calc-opt" for="c-car">차량번호 (선택)
+              <input id="c-car" type="text" autocomplete="off" maxlength="16" placeholder="예) 경기96자1904">
+            </label>
+            <label class="calc-f calc-opt" for="c-route">구간 출발 → 도착 (선택)
+              <input id="c-route" type="text" autocomplete="off" maxlength="60" placeholder="예) 평택 → 수원">
+            </label>
             <label class="calc-f" for="c-sec">차종 구간 (피견인차 공차중량)
               <select id="c-sec">
                 <option value="1">1구간 · 2.5톤 미만</option>
@@ -2125,6 +2203,12 @@
                 <option value="2">윈치만 사용 · 구난장비의 40%</option>
               </select>
             </label>
+            <label class="calc-f" for="c-store-days">보관 일수 (선택)
+              <input id="c-store-days" type="number" inputmode="numeric" min="0" max="60" step="1" placeholder="0">
+            </label>
+            <label class="calc-f" for="c-store-rate">1일 보관료 (원)
+              <input id="c-store-rate" type="number" inputmode="numeric" min="0" step="1000" placeholder="예) 20000">
+            </label>
           </div>
 
           <div class="calc-checks">
@@ -2133,12 +2217,13 @@
             <label><input type="checkbox" id="c-hwy"><span>고속도로 본선</span></label>
             <label><input type="checkbox" id="c-wx"><span>우천·눈·악천후</span></label>
             <label class="calc-wide"><input type="checkbox" id="c-safe"><span>안전조치비 15,000원</span></label>
+            <label class="calc-wide"><input type="checkbox" id="c-dolly"><span>돌리(견인장비) 77,000원 · 할증 없음</span></label>
           </div>
-          <p class="calc-hint">할증: 야간·휴일·악천후 30%, 고속도로 본선 10% · 구난장비 사용료·하체작업비는 별도 합산</p>
+          <p class="calc-hint">할증: 야간·휴일·악천후 30%, 고속도로 본선 10% · 구난장비·하체작업비는 별도 합산 · 돌리·보관료는 할증 없이 합산</p>
 
           <details class="calc-biz">
             <summary><span>🏷️ 기사 본인 사업자 정보 입력</span><span class="cb-note">내 폰에만 저장</span></summary>
-            <p class="calc-biz-why">다른 기사님이 쓰실 때 본인 상호·대표자·사업자등록번호·연락처를 넣으면 표준요금표 하단에 그대로 각인됩니다. 입력값은 이 브라우저(내 폰)에만 저장되고 서버로 보내지 않습니다. 비워 두면 <b>렉카연대 · 1599-4984</b>로 표시됩니다.</p>
+            <p class="calc-biz-why">다른 기사님이 쓰실 때 본인 상호·대표자·사업자등록번호·연락처를 넣으면 표준요금표 이미지와 문자·메일·복사 내역에 그대로 들어갑니다. 입력값은 이 브라우저(내 폰)에만 저장되고 서버로 보내지 않습니다. 비워 두면 <b>렉카연대 · 1599-4984</b>로 표시됩니다.</p>
             <div class="calc-biz-grid">
               <input id="bz-name" type="text" autocomplete="off" placeholder="상호" aria-label="상호">
               <input id="bz-ceo" type="text" autocomplete="off" placeholder="대표자" aria-label="대표자">
@@ -2157,8 +2242,11 @@
           <div class="calc-acts">
             <button type="button" class="calc-btn copy" onclick="copyCalc()">📋 내역 복사</button>
             <button type="button" class="calc-btn png" onclick="saveCalcPng()">🖼️ PNG 저장</button>
+            <button type="button" class="calc-btn share" onclick="shareCalcPng()">📤 공유 (팩스·카톡)</button>
+            <button type="button" class="calc-btn sms" onclick="sendCalcSms()">💬 문자 보내기</button>
+            <button type="button" class="calc-btn mail" onclick="sendCalcMail()">✉️ 메일 보내기</button>
           </div>
-          <p class="calc-hint">내역 복사는 문자·카톡에 붙여 넣기, PNG 저장은 표준요금표 이미지로 저장됩니다.</p>
+          <p class="calc-hint">복사·PNG 저장·공유·문자·메일 모두 지금 계산된 표준요금표로 만들어집니다. 🏷️ 기사 본인 사업자 정보를 저장해 두면 상호·대표자·연락처가 이미지와 문자·메일에 함께 들어갑니다.</p>
           <div class="calc-state" id="c-state" aria-live="polite"></div>
           <div class="calc-shot" id="c-shot" hidden>
             <div class="cs-cap">아래 이미지를 길게 눌러 저장하거나, 뜨는 공유창에서 카카오톡 전송·저장을 고르세요.</div>
@@ -3466,6 +3554,7 @@ var FEE5 = [[10, [72200, 100300, 128000, 154400, 174500]], [15, [84000, 117000, 
 var HB_FEE = [36800, 47700, 66100, 80600, 104000];         /* 하체작업비(건당) */
 var WINCH_FEE = [65300, 97400, 149800, 211200, 321900];   /* 윈치사용료(구난장비의 40%) */
 var CRANE_HOUR = [40800, 60900, 93600, 132000, 201200]; /* 구난장비 4시간 초과 1시간당 */
+var DOLLY_FEE = 77000;          /* 돌리(견인장비) — 할증 미적용 합산 */
 var BIZ_KEY = 'rk_biz_stamp';
 
 function calcGet(id) { return document.getElementById(id); }
@@ -3482,6 +3571,14 @@ function kmTxt(km) { return String(Math.round(km * 10) / 10); }
 /* ── 기사 본인 사업자 정보: 이 브라우저(localStorage)에만 저장 ── */
 function bizLoad() {
   try { var raw = localStorage.getItem(BIZ_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+}
+function bizName() {
+  var b = bizLoad();
+  return (b && b.name) ? b.name : '렉카연대';
+}
+function bizTel() {
+  var b = bizLoad();
+  return (b && b.tel) ? b.tel : '1599-4984 · 010-4949-1079';
 }
 function bizLines() {
   var b = bizLoad();
@@ -3547,6 +3644,16 @@ function calcData() {
   var hwy = !!((calcGet('c-hwy') || {}).checked);
   var wx = !!((calcGet('c-wx') || {}).checked);
   var safe = !!((calcGet('c-safe') || {}).checked);
+  var carNo = String(((calcGet('c-car') || {}).value) || '').replace(/\s+/g, '').slice(0, 16);
+  var route = String(((calcGet('c-route') || {}).value) || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  var dolly = !!((calcGet('c-dolly') || {}).checked) ? DOLLY_FEE : 0;
+  var storeDays = parseInt(((calcGet('c-store-days') || {}).value) || '0', 10);
+  if (!(storeDays >= 0)) storeDays = 0;
+  if (storeDays > 60) storeDays = 60;
+  var storeRate = parseInt(((calcGet('c-store-rate') || {}).value) || '0', 10);
+  if (!(storeRate >= 0)) storeRate = 0;
+  if (storeRate > 1000000) storeRate = 1000000;
+  var store = storeDays * storeRate;
 
   var i = s - 1, band = 10, fare = 0, over = 0, bi = 0;
   if (km <= 10) {
@@ -3579,7 +3686,7 @@ function calcData() {
     adjSum += adjs[j].amt;
   }
 
-  var total = base + adjSum;
+  var total = base + adjSum + dolly + store;
   var loadLabel = load === '1' ? '적재 중(화물·짐)' : (load === '2' ? '적재중량 30% 이상' : '공차(빈 차)');
 
   var notes = [];
@@ -3589,11 +3696,14 @@ function calcData() {
   else if (load !== '0') notes.push('적재 상태·적재물 수습 여부에 따라 작업 난이도와 요금이 달라질 수 있어 현장 확인 후 협의합니다.');
   if (equip) notes.push('구난장비 사용료는 기본 4시간 기준이고, 초과 시 1시간마다 ' + won0(CRANE_HOUR[i]) + '이 가산됩니다. 할증 기준금액에는 포함되지 않습니다.');
   if (night && holi) notes.push('야간과 휴일은 표준요금표상 같은 할증 항목이라 30%만 적용됩니다.');
+  if (dolly || store) notes.push('돌리(견인장비)·보관료는 할증 대상이 아니며 표준요금에 그대로 합산했습니다.');
   notes.push('승용차·12인승 이하 승합차는 공차중량과 관계없이 1구간이 적용됩니다.');
   notes.push('구난·사고·특수장비·위험물·현장 특이사항이 있으면 현장 확인 후 사전 협의로 확정합니다.');
 
   return {s: s, km: km, band: band, over: over, fare: fare, extra: extra, hbN: hbN, hb: hb,
           safeFee: safeFee, equip: equip, equipLabel: equipLabel, adjs: adjs, adjSum: adjSum,
+          dolly: dolly, storeDays: storeDays, storeRate: storeRate, store: store,
+          carNo: carNo, route: route,
           total: total, totalWithEq: total + equip, loadLabel: loadLabel, notes: notes, stamp: calcStampNow()};
 }
 
@@ -3610,6 +3720,8 @@ function calcRows(r) {
   var i = r.s - 1, f = FEE[i];
   var rows = [];
   rows.push({k: '차종 구간', v: f.name + ' · ' + f.range});
+  if (r.carNo) rows.push({k: '차량번호', v: r.carNo});
+  if (r.route) rows.push({k: '구간', v: r.route});
   rows.push({k: '적재 여부', v: r.loadLabel});
   rows.push({k: '편도 거리', v: calcKmLabel(r)});
   rows.push({k: '기본요금(10km까지)', v: won0(FEE5[0][1][i])});
@@ -3618,6 +3730,8 @@ function calcRows(r) {
   rows.push({k: '하체작업', v: r.hbN ? r.hbN + '건 × ' + won0(HB_FEE[i]) : '없음'});
   rows.push({k: '안전조치비', v: r.safeFee ? won0(r.safeFee) : '없음'});
   for (var j = 0; j < r.adjs.length; j++) rows.push({k: r.adjs[j].k, v: won0(r.adjs[j].amt)});
+  if (r.dolly) rows.push({k: '돌리(견인장비)', v: won0(r.dolly)});
+  if (r.store) rows.push({k: '보관료 ' + r.storeDays + '일 × ' + won0(r.storeRate), v: won0(r.store)});
   if (r.equip) rows.push({k: r.equipLabel + ' · 별도', v: won0(r.equip), eq: true});
   return rows;
 }
@@ -3630,7 +3744,7 @@ function calcState(msg, err) {
 }
 
 function calcSyncChecks() {
-  var ids = ['c-night', 'c-holi', 'c-hwy', 'c-wx', 'c-safe'];
+  var ids = ['c-night', 'c-holi', 'c-hwy', 'c-wx', 'c-safe', 'c-dolly'];
   for (var i = 0; i < ids.length; i++) {
     var el = calcGet(ids[i]);
     if (el && el.parentNode && el.parentNode.classList) el.parentNode.classList.toggle('on', !!el.checked);
@@ -3703,8 +3817,10 @@ function calcRender() {
 function calcText() {
   var r = calcData();
   var i = r.s - 1, f = FEE[i];
-  var t = '[렉카연대] 표준 견인요금 산출 내역 (' + r.stamp + ')\n';
+  var t = '[' + bizName() + '] 표준 견인요금 산출 내역 (' + r.stamp + ')\n';
   t += '· 차종: ' + f.name + ' · ' + f.range + '\n';
+  if (r.carNo) t += '· 차량번호: ' + r.carNo + '\n';
+  if (r.route) t += '· 구간: ' + r.route + '\n';
   t += '· 적재: ' + r.loadLabel + '\n';
   t += '· 편도 거리: ' + calcKmLabel(r) + '\n';
   t += '· 기본요금(10km까지): ' + won0(FEE5[0][1][i]) + '\n';
@@ -3713,11 +3829,13 @@ function calcText() {
   if (r.hbN) t += '· 하체작업 ' + r.hbN + '건: ' + won0(r.hb) + '\n';
   if (r.safeFee) t += '· 안전조치비: ' + won0(r.safeFee) + '\n';
   for (var j = 0; j < r.adjs.length; j++) t += '· ' + r.adjs[j].k + ': ' + won0(r.adjs[j].amt) + '\n';
+  if (r.dolly) t += '· 돌리(견인장비): ' + won0(r.dolly) + '\n';
+  if (r.store) t += '· 보관료 ' + r.storeDays + '일 × ' + won0(r.storeRate) + ': ' + won0(r.store) + '\n';
   t += '· 예상 합계: ' + won0(r.total) + '\n';
   if (r.equip) t += '· ' + r.equipLabel + ' 별도: ' + won0(r.equip) + ' (포함 참고 ' + won0(r.totalWithEq) + ')\n';
   for (var n = 0; n < r.notes.length; n++) t += '· ' + r.notes[n] + '\n';
   t += '작성: ' + bizLines().join(' · ') + '\n';
-  t += '문의 1599-4984 · 010-4949-1079';
+  t += '문의 ' + bizTel();
   return t;
 }
 
@@ -3727,6 +3845,30 @@ function copyCalc() {
     calcState(ok ? '내역을 복사했어요. 문자·카톡에 붙여 넣으세요.' : '복사가 안 되면 이미지 저장으로 보내 주세요.', !ok);
     if (ok) setTimeout(function () { calcState(''); }, 4000);
   });
+}
+
+/* 문자 앱에 표준요금표 내역을 채워 바로 열기 (사업자 정보 포함) */
+function calcSmsHref() {
+  var ua = navigator.userAgent || '';
+  var sep = /iPad|iPhone|iPod/.test(ua) ? '&' : '?';
+  return 'sms:' + sep + 'body=' + encodeURIComponent(calcText());
+}
+function sendCalcSms() {
+  try { window.location.href = calcSmsHref(); } catch (e) {}
+  calcState('문자 앱을 열었어요. 받는 분 번호를 넣고 보내 주세요.');
+  if (window.__rkStat) { try { window.__rkStat('calc_sms', '요금'); } catch (e) {} }
+}
+
+/* 메일 앱에 표준요금표 내역을 채워 바로 열기 (사업자 정보 포함) */
+function calcMailHref() {
+  var r = calcData();
+  var subject = '[' + bizName() + '] 표준 견인요금표' + (r.carNo ? ' ' + r.carNo : '') + ' ' + r.stamp + ' (' + won0(r.total) + ')';
+  return 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(calcText());
+}
+function sendCalcMail() {
+  try { window.location.href = calcMailHref(); } catch (e) {}
+  calcState('메일 앱을 열었어요. 받는 분 주소를 넣고 보내 주세요.');
+  if (window.__rkStat) { try { window.__rkStat('calc_mail', '요금'); } catch (e) {} }
 }
 
 /* ── 표준요금표 이미지(PNG) 만들기 ── */
@@ -3847,11 +3989,15 @@ function calcPngCanvas() {
   return c;
 }
 
+function calcPngName() {
+  var d = new Date();
+  return '표준견인요금표_' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '_' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.png';
+}
+
 function saveCalcPng() {
   var c;
   try { c = calcPngCanvas(); } catch (e) { calcState('이미지를 만들지 못했어요. 내역 복사로 보내 주세요.', true); return; }
-  var d = new Date();
-  var name = '표준견인요금표_' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '_' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.png';
+  var name = calcPngName();
   var img = calcGet('c-shot-img'), box = calcGet('c-shot');
   try { if (img) img.src = c.toDataURL('image/png'); if (box) box.hidden = false; } catch (e) {}
   function download(blob) {
@@ -3887,6 +4033,52 @@ function saveCalcPng() {
   if (window.__rkStat) { try { window.__rkStat('calc_png', '요금'); } catch (e) {} }
 }
 
+/* 폰 공유창(모바일팩스·카카오톡·문자·메일)으로 표준요금표 PNG 바로 보내기 */
+function shareCalcPng() {
+  var c;
+  try { c = calcPngCanvas(); } catch (e) { calcState('이미지를 만들지 못했어요. 내역 복사로 보내 주세요.', true); return; }
+  var name = calcPngName();
+  var img = calcGet('c-shot-img'), box = calcGet('c-shot');
+  try { if (img) img.src = c.toDataURL('image/png'); if (box) box.hidden = false; } catch (e) {}
+  function download(blob) {
+    try {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    } catch (e) {}
+  }
+  try {
+    c.toBlob(function (blob) {
+      if (!blob) { calcState('이미지를 만들지 못했어요.', true); return; }
+      var file = null;
+      try { file = new File([blob], name, {type: 'image/png'}); } catch (e) {}
+      var can = false;
+      if (file && navigator.share && navigator.canShare) {
+        try { can = navigator.canShare({files: [file]}); } catch (e) { can = false; }
+      }
+      if (!can) {
+        download(blob);
+        calcState('이 폰에서는 공유창이 안 열려 이미지로 저장했어요. 사진첩에서 모바일팩스·카톡으로 보내 주세요.');
+        return;
+      }
+      calcState('공유창에서 모바일팩스·카카오톡·메일을 골라 보내 주세요.');
+      navigator.share({files: [file], title: '표준견인요금표'}).then(function () {
+        calcState('공유창에서 모바일팩스·카카오톡·메일을 골라 보내 주세요.');
+      }).catch(function (err) {
+        if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) {
+          calcState('공유를 취소했어요. 아래 미리보기를 길게 눌러 저장할 수도 있습니다.');
+          return;
+        }
+        download(blob);
+        calcState('공유창을 열지 못해 이미지로 저장했어요. 사진첩에서 팩스·카톡으로 보내 주세요.');
+      });
+    }, 'image/png');
+  } catch (e) { calcState('이미지를 만들지 못했어요. 내역 복사로 보내 주세요.', true); }
+  if (window.__rkStat) { try { window.__rkStat('calc_share', '요금'); } catch (e) {} }
+}
+
 /* 채팅에서 "계산기" → 상세 안내를 열고 계산기로 이동 */
 function openCalculator() {
   var more = calcGet('more');
@@ -3895,7 +4087,7 @@ function openCalculator() {
     document.body.classList.add('details-open');
   }
   setTimeout(function () {
-    var sec = calcGet('calc');
+    var sec = calcGet('calc-box');
     if (sec && sec.scrollIntoView) {
       try { sec.scrollIntoView({behavior: 'smooth', block: 'start'}); } catch (e) { sec.scrollIntoView(); }
     }
@@ -3903,7 +4095,7 @@ function openCalculator() {
 }
 
 (function calcInit() {
-  var sec = calcGet('calc');
+  var sec = calcGet('calc-box');
   if (!sec) return;
   bizFillForm();
   var evs = ['input', 'change'];
@@ -4242,7 +4434,7 @@ function respond(text) {
   if (/계산기|계산해|계산\s*좀|요금\s*계산|견적\s*계산|직접\s*계산/.test(low)) {
     awaiting = '';
     openCalculator();
-    reply('상세 안내 안의 🧮 예상 견인요금 계산기를 열었어요. 구간·거리·적재·할증 조건만 고르면 국토교통부 표준요금표로 바로 계산되고, 내역 복사와 요금표 이미지 저장도 됩니다.');
+    reply('상세 안내 안의 🧮 예상 견인요금 계산기를 열었어요. 구간·거리·적재·할증 조건만 고르면 국토교통부 표준요금표로 바로 계산되고, 내역 복사·PNG 저장·공유(팩스·카톡)·문자·메일 보내기까지 됩니다.');
     return;
   }
 
