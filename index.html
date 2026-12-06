@@ -3065,6 +3065,35 @@ function wxLineText() {
   return '현재 지역 기상: ' + wx;
 }
 
+/* 구난·인양 1차 문의에서 상황·차종이 아직 없을 때 */
+function needRecoverAsk(low) {
+  var t = String(low || '');
+  if (!/구난|인양|빠졌|빠져|갇혔|고립|전복|전도|추락|침수|화재|끌어내|빼줘|빼주/.test(t)) return false;
+  var situ = /논|밭|도랑|가드레일|전도|전복|침수|화재|추락|빠졌|빠져|빠짐|갇혔|고립|눈길|빙판|진흙|산길|갓길/.test(t);
+  var car = !!sectionFromText(t);
+  return !situ || !car;
+}
+
+/* 구난 상황·차종·적재 여부를 묻는 1차 안내 */
+function replyRecoverAsk() {
+  var text = '차량이 현재 어떤 상황에 처해 있나요? (예: 논·밭·도랑 빠짐 | 가드레일 이탈 | 전도·전복 | 침수 | 화재)'
+    + '\n차량 톤수(차종)와 적재 여부도 함께 알려주시면 필요한 장비와 안내를 바로 드리겠습니다.'
+    + '\n\n📷 어떤 변수든 현장 차량 사고 상태 사진 촬영은 필수입니다. 아래 📷 버튼으로 사진도 준비해 주세요!';
+  var bub = addBub('ai', text);
+  if (bub) {
+    var row = document.createElement('div');
+    row.className = 'bub-acts';
+    var pb = document.createElement('button');
+    pb.type = 'button';
+    pb.className = 'bub-act';
+    pb.textContent = '📷 사진 첨부';
+    pb.onclick = function () { var i = document.getElementById('v-photo'); if (i) i.click(); };
+    row.appendChild(pb);
+    bub.appendChild(row);
+  }
+  say('차량이 지금 어떤 상황인가요? 논·밭·도랑에 빠졌는지, 가드레일을 이탈했는지, 전도·전복·침수·화재인지 알려 주세요. 차량 톤수와 적재 여부도 함께 알려 주시면 장비와 요금을 바로 안내해 드립니다. 현장 사고 상태 사진도 꼭 찍어 두세요.');
+}
+
 /* 마무리 인사 + 접수 안내 */
 function replyEnd() {
   var text = '알겠습니다. 출동이나 위치 전송이 필요하시면 아래 버튼이나 로고를 눌러 주세요!';
@@ -5159,6 +5188,13 @@ function respond(text) {
     awaiting = '';
     openCalculator();
     reply('상세 안내 안의 🧮 예상 견인요금 계산기를 열었어요. 구간·거리·적재·할증 조건만 고르면 국토교통부 표준요금표로 바로 계산되고, 내역 복사·PNG 저장·공유(팩스·카톡)·문자·메일 보내기까지 됩니다.');
+    return;
+  }
+
+  /* 구난·인양 1차 문의 — 상황·차종이 아직 없으면 먼저 묻는다 */
+  if (needRecoverAsk(low)) {
+    awaiting = '';
+    replyRecoverAsk();
     return;
   }
 
