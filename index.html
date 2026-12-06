@@ -1436,6 +1436,8 @@
   }
   /* 요금 답변 말풍선 안의 문자 | 복사 버튼 */
   .bub-acts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; transition: opacity .26s ease, transform .26s ease; }
+  /* 문자 버튼 두 개는 한 줄을 통째로 써서 나란히 앉힌다 */
+  .bub-acts .bub-sms-row { display: flex; flex-wrap: wrap; gap: 5px; flex: 0 0 100%; }
   .bub-act {
     display: inline-flex;
     align-items: center;
@@ -4148,7 +4150,7 @@ function replyEnd() {
     row.appendChild(a);
     bub.appendChild(row);
   }
-  appendSmsAction(bub, '01049491079', '📩 010-4949-1079 위치 | 차량 접수 문자', smsBody('[렉카연대 출동 요청]'));
+  appendSmsAction(bub, '01049491079', '📩 010-4949-1079', smsBody('[렉카연대 출동 요청]'));
   say(text);
 }
 
@@ -4169,7 +4171,7 @@ function replyEta() {
     row.appendChild(a);
     bub.appendChild(row);
   }
-  appendSmsAction(bub, '01049491079', '📩 010-4949-1079 위치 | 차량 접수 문자', smsBody('[렉카연대 출동 요청]'));
+  appendSmsAction(bub, '01049491079', '📩 010-4949-1079', smsBody('[렉카연대 출동 요청]'));
   say(text);
 }
 
@@ -4400,16 +4402,18 @@ function appendCalcButton(bub, sec) {
   row.insertBefore(b, row.firstChild);
 }
 
-/* 전문상담(010-8753-4982)으로 내용 문자 보내기 버튼 */
+/* 전문상담(010-8753-4982)으로 내용 문자 보내기 버튼 — 두 문자 버튼은 한 줄에 나란히 */
 function appendSmsAction(bub, phone, label, body) {
   if (!bub) return;
   var row = bub.querySelector('.bub-acts');
   if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+  var srow = row.querySelector('.bub-sms-row');
+  if (!srow) { srow = document.createElement('div'); srow.className = 'bub-sms-row'; row.appendChild(srow); }
   var a = document.createElement('a');
   a.className = 'bub-act sms';
   a.href = 'sms:' + phone + '?body=' + encodeURIComponent(body);
   a.textContent = label;
-  row.appendChild(a);
+  srow.appendChild(a);
   var log = document.getElementById('v-log');
   if (log) scrollBubIntoRead(log, bub);   /* 버튼이 붙어도 긴 답변 첫 줄이 가려지지 않게 */
   return a;
@@ -4421,7 +4425,7 @@ function replyExpert(text) {
   body += infoBlock() + '\n';
   body += '• 상담: 렉카연대 회장 010-8753-4982 | 대표 1599-4984';
   var bub = addBub('ai', text);
-  appendSmsAction(bub, '01087534982', '📩 렉카연대 회장(010-8753-4982)께 내용 문자 보내기', body);
+  appendSmsAction(bub, '01087534982', '📩 010-8753-4982', body);
   say(text);
 }
 
@@ -4451,8 +4455,8 @@ function replyTire(low) {
     + '\n\n더 자세히 안내해 드릴까요?';
   var bub = addBub('ai', brief);
   appendDetailButton(bub);
-  appendSmsAction(bub, '01049491079', '📩 예상비용 | 출동 문자 보내기(010-4949-1079)', smsBody('[렉카연대 출장정비 출동 요청]'));
-  appendSmsAction(bub, '01087534982', '📩 렉카연대 회장(010-8753-4982)께 내용 문자 보내기', smsBody('[렉카연대 출장정비 상담 접수]'));
+  appendSmsAction(bub, '01049491079', '📩 010-4949-1079', smsBody('[렉카연대 출장정비 출동 요청]'));
+  appendSmsAction(bub, '01087534982', '📩 010-8753-4982', smsBody('[렉카연대 출장정비 상담 접수]'));
   say(brief);
 }
 
@@ -4483,8 +4487,8 @@ function replyPlan(low) {
     call.textContent = '📞 전문상담 010-8753-4982 전화';
     row.appendChild(call);
   }
-  appendSmsAction(bub, '01087534982', '📩 전문상담 문자(010-8753-4982)', smsBody('[렉카연대 폐차 | 사고차 수리 무료견적 접수]') + '\n• 준비: 폐차는 자동차등록증+차량 전 | 후 | 좌 | 우 사진 | 사고차는 자동차등록증+사고 부위 폭넓은 차량 전체 사진 | 사진에 안 보이는 부분(하부 | 내부 | 엔진 | 시동 여부 등)은 별도 설명');
-  appendSmsAction(bub, '01049491079', '📩 010-4949-1079 접수 문자', smsBody('[렉카연대 폐차 | 사고차 수리 무료견적]'));
+  appendSmsAction(bub, '01087534982', '📩 010-8753-4982', smsBody('[렉카연대 폐차 | 사고차 수리 무료견적 접수]') + '\n• 준비: 폐차는 자동차등록증+차량 전 | 후 | 좌 | 우 사진 | 사고차는 자동차등록증+사고 부위 폭넓은 차량 전체 사진 | 사진에 안 보이는 부분(하부 | 내부 | 엔진 | 시동 여부 등)은 별도 설명');
+  appendSmsAction(bub, '01049491079', '📩 010-4949-1079', smsBody('[렉카연대 폐차 | 사고차 수리 무료견적]'));
   say(brief);
 }
 
@@ -4579,7 +4583,7 @@ function replyCall(kind) {
     row.appendChild(a);
   }
   var smsNum = (kind === 'expert') ? '01087534982' : '01049491079';
-  appendSmsAction(bub, smsNum, '📩 ' + (kind === 'expert' ? '010-8753-4982' : '010-4949-1079') + ' 접수 문자', smsBody('[렉카연대 전화 상담 접수]'));
+  appendSmsAction(bub, smsNum, '📩 ' + (kind === 'expert' ? '010-8753-4982' : '010-4949-1079'), smsBody('[렉카연대 전화 상담 접수]'));
   say(head);
 }
 
@@ -5027,8 +5031,8 @@ function replyVersatile(low, lead) {
   text += '\n※ 출장비용과 작업비는 현장 확인 후 출동 기사와 사전 협의로 확정합니다.';
   text += '\n아래 문자 버튼으로 상황을 보내 주시면 접수됩니다.';
   var bub = addBub('ai', text);
-  appendSmsAction(bub, '01049491079', '📩 010-4949-1079 접수 문자', smsBody('[렉카연대 접수]'));
-  appendSmsAction(bub, '01087534982', '📩 렉카연대 회장(010-8753-4982)께 내용 문자 보내기', smsBody('[렉카연대 상담 접수]'));
+  appendSmsAction(bub, '01049491079', '📩 010-4949-1079', smsBody('[렉카연대 접수]'));
+  appendSmsAction(bub, '01087534982', '📩 010-8753-4982', smsBody('[렉카연대 상담 접수]'));
   appendSearchActions(bub, short || said, 'general');   /* 물어본 문구 그대로 바로 찾아보기 */
   say(text);
 }
@@ -5063,8 +5067,8 @@ function replyStuck(low) {
   var brief = briefText(t) + '\n📸 ' + PHOTO_TIP + '\n\n더 자세히 안내해 드릴까요?';
   var bub = addBub('ai', brief);
   appendDetailButton(bub);
-  appendSmsAction(bub, '01049491079', '📩 010-4949-1079 접수 문자', smsBody('[렉카연대 구난 접수]'));
-  appendSmsAction(bub, '01087534982', '📩 렉카연대 회장(010-8753-4982)께 내용 문자 보내기', smsBody('[렉카연대 구난 상담 접수]'));
+  appendSmsAction(bub, '01049491079', '📩 010-4949-1079', smsBody('[렉카연대 구난 접수]'));
+  appendSmsAction(bub, '01087534982', '📩 010-8753-4982', smsBody('[렉카연대 구난 상담 접수]'));
   say(brief);
 }
 
@@ -5128,7 +5132,7 @@ function replyForeign(orig, lang) {
   if (!L) { replyVersatile(orig); return; }
   var text = L.text;
   var bub = addBub('ai', text);
-  var btn = appendSmsAction(bub, '01049491079', '📩 010-4949-1079 SMS', foreignBody(orig, L.label));
+  var btn = appendSmsAction(bub, '01049491079', '📩 010-4949-1079', foreignBody(orig, L.label));
   /* 누를 때 위치를 먼저 확인해 좌표 | 지도 링크까지 한국어 본문에 담아 보낸다 */
   if (btn && btn.addEventListener) {
     btn.addEventListener('click', function (ev) {
@@ -6890,8 +6894,8 @@ function appendRepairActions(bub, query, region) {
   body += '• 희망: 견인부터 협력 공업사 입고까지 원스톱\n';
   body += infoBlock() + '\n';
   body += '• 접수: 1599-4984 | 010-4949-1079 | 010-8753-4982';
-  appendSmsAction(bub, '01049491079', '📩 010-4949-1079 입고 | 견적 상담 문자', body);
-  appendSmsAction(bub, '01087534982', '📩 010-8753-4982 전문상담 문자', body);
+  appendSmsAction(bub, '01049491079', '📩 010-4949-1079', body);
+  appendSmsAction(bub, '01087534982', '📩 010-8753-4982', body);
 }
 
 function replyRepair(low) {
@@ -7122,8 +7126,8 @@ function respond(text) {
       + ' ' + ctxText()
       + '\n※ 출장비용 | 작업비는 현장 확인 후 출동 기사와 사전 협의로 확정합니다.';
     var lockBub = addBub('ai', lockText);
-    appendSmsAction(lockBub, '01049491079', '📩 010-4949-1079 접수 문자', smsBody('[렉카연대 잠금해제 출동 요청]'));
-    appendSmsAction(lockBub, '01087534982', '📩 렉카연대 회장(010-8753-4982)께 내용 문자 보내기', smsBody('[렉카연대 잠금해제 상담 접수]'));
+    appendSmsAction(lockBub, '01049491079', '📩 010-4949-1079', smsBody('[렉카연대 잠금해제 출동 요청]'));
+    appendSmsAction(lockBub, '01087534982', '📩 010-8753-4982', smsBody('[렉카연대 잠금해제 상담 접수]'));
     say(lockText);
     return;
   }
