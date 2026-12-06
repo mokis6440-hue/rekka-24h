@@ -3030,6 +3030,14 @@ function condCtx(c) {
   return {load: c.load, special: c.special, hwy: c.hwy, wx: c.wx, night: c.night, holiday: c.holiday};
 }
 
+/* 현재 지역 기상 한 줄 (기상 정보가 없으면 생략 — 미니앱 포함) */
+function wxLineText() {
+  var wx = wxText();
+  if (!wx) return '';
+  if (window.wxNow && wxNow.bad) return '현재 지역 기상: ' + wx + ' → 눈·비 관측, 안전운행 및 도착시간 변동 참고';
+  return '현재 지역 기상: ' + wx;
+}
+
 /* 마무리 인사 + 접수 안내 */
 function replyEnd() {
   var text = '알겠습니다. 출동이나 위치 전송이 필요하시면 아래 버튼이나 로고를 눌러 주세요!';
@@ -3050,8 +3058,10 @@ function replyEnd() {
 
 /* 현장 도착 시간 안내 */
 function replyEta() {
-  var text = '요청 시 현장 도착은 30분 이내입니다. 다만 지역이나 야간 | 휴일 | 도로 상황에 따라 일부 변동될 수 있습니다.'
+  var text = '요청 시 현장 도착은 30분 이내입니다. 다만 지역 | 야간 | 휴일 | 출퇴근 시간 교통량 혼잡·정체 시에는 일부 변동될 수 있습니다.'
     + '\n위치와 차량 정보를 보내주시면 가장 가까운 제휴 기사님을 바로 배정해 드립니다. 24시간 출동합니다.';
+  var wlE = wxLineText();
+  if (wlE) text += '\n' + wlE;
   var bub = addBub('ai', text);
   if (bub) {
     var row = document.createElement('div');
@@ -3138,6 +3148,8 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   s += '\n합계 ' + won0(total) + '입니다. (부가세 포함' + (adj.length ? ' · 할증 포함' : '') + ')';
   var cl = feeCondLine(cond);
   if (cl) s += '\n적용 조건: ' + cl;
+  var wl2 = wxLineText();
+  if (wl2) s += '\n' + wl2;
   s += '\n\n거리별 요금표나 할증 기준을 더 자세히 안내해 드릴까요?';
   var bub = addBub('ai', s);
   appendDetailButton(bub);
@@ -3191,6 +3203,8 @@ function replyFee(sec, withCrane, risk, low) {
   var cl = feeCondLine(cond);
   if (cl) s += '적용 조건: ' + cl + '\n';
   if (sl.on) s += sl.text + '\n';
+  var wl1 = wxLineText();
+  if (wl1) s += wl1 + '\n';
   s += '\n\n견인 거리는 몇 km인가요? 어디까지 이동 예정인지(거리·적재 여부·특장차·고속도로 여부)를 알려주시면 전체 km와 할증까지 합산해 안내해 드립니다.';
   var bub = addBub('ai', s);
   appendDetailButton(bub);
