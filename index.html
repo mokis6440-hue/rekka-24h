@@ -1296,7 +1296,7 @@
   body.chatting .orb-cap { display: none; }
   body.chatting .vstate { display: none; }
   body.chatting .act-row { margin: 4px 0 6px; }
-  body.chatting .act-talk { min-height: 42px; padding: 11px 16px; font-size: 14.5px; }
+  body.chatting .act-row button.act-talk { min-height: 42px; padding: 11px 16px; font-size: 14.5px; }
   body.chatting .log { flex: 1 1 auto; max-height: none; min-height: 0; gap: 8px; }
   /* 대화에 집중할 수 있게 홈 화면 저장 줄은 첫 화면에만 둔다 */
   body.chatting .install-row { display: none; }
@@ -1377,8 +1377,9 @@
     border-radius: 999px;
     cursor: pointer;
   }
-  /* 다시 말하기 · 좌우로 꽉 차는 긴 막대바 · 산뜻한 에메랄드 민트 그라데이션 */
-  .act-talk {
+  /* 다시 말하기 · 좌우로 꽉 차는 긴 막대바 · 산뜻한 에메랄드 민트 그라데이션
+     (.act-row button 보다 선택자를 높여 알약형 기본 버튼 모양을 덮어쓴다) */
+  .act-row button.act-talk {
     flex: 1 1 100%;
     width: 100%;
     display: flex;
