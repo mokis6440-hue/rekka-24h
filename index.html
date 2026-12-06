@@ -4442,6 +4442,10 @@ function nearbyUrl(kind, p, base) {
     return 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + p.lat + '&lon=' + p.lng
       + '&accept-language=ko&zoom=16';
   }
+  if (kind === 'reverse2') {          /* Nominatim 이 막히거나 느릴 때 동네 이름을 받는 두 번째 창구 */
+    return 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + p.lat
+      + '&longitude=' + p.lng + '&localityLanguage=ko';
+  }
   return (base || 'https://overpass-api.de/api/interpreter') + '?data=' + encodeURIComponent(p.q);
 }
 
@@ -4464,9 +4468,15 @@ function nearbyJson(kind, p, ms, cb, base) {
   } catch (e) { finish(null); }
 }
 
-/* 현위치 동네 이름 (Nominatim 역지오코딩) */
+/* 현위치 동네 이름 — Nominatim 먼저, 막히면 무료 역지오코딩(BigDataCloud)으로 한 번 더 */
 function nearbyReverse(lat, lng, ms, cb) {
-  nearbyJson('reverse', {lat: lat, lng: lng}, ms, cb);
+  var first = 2000, second = Math.max(900, ms - 1500);
+  nearbyJson('reverse', {lat: lat, lng: lng}, first, function (j) {
+    if (j && j.address) { cb(j); return; }
+    nearbyJson('reverse2', {lat: lat, lng: lng}, second, function (k) {
+      cb((k && (k.city || k.locality)) ? k : null);
+    });
+  });
 }
 
 /* 주변 시설(Overpass) — 한 곳이 밑리면 늦어지므로 여러 공개 서버에 동시에 물어
@@ -4523,14 +4533,22 @@ function nearbyPlaceName(a) {
     seen[v] = 1;
     out.push(v);
   }
-  if (a) {
-    add(a.city || a.town || a.municipality || a.province || a.county);
-    add(a.borough || a.city_district || a.district || a.county);
-    add(a.suburb || a.quarter || a.neighbourhood || a.village || a.hamlet);
-  }
-  if (!out.length && a && a.display_name) {
-    var p = String(a.display_name).split(',');
-    for (var i = 0; i < p.length && out.length < 3; i++) add(p[i]);
+  if (!a) return '';
+  if (a.address) {                    /* Nominatim 역지오코딩 */
+    add(a.address.city || a.address.town || a.address.municipality || a.address.province || a.address.county);
+    add(a.address.borough || a.address.city_district || a.address.district || a.address.county);
+    add(a.address.suburb || a.address.quarter || a.address.neighbourhood || a.address.village || a.address.hamlet);
+    if (!out.length && a.display_name) {
+      var p = String(a.display_name).split(',');
+      for (var i = 0; i < p.length && out.length < 3; i++) add(p[i]);
+    }
+  } else {                            /* BigDataCloud 역지오코딩 */
+    add(a.city || a.principalSubdivision);
+    var adm = (a.localityInfo && a.localityInfo.administrative) || [];
+    for (var k = 0; k < adm.length; k++) {
+      if (adm[k] && (adm[k].adminLevel === 7 || adm[k].adminLevel === 6)) add(adm[k].name);
+    }
+    add(a.locality);
   }
   return out.join(' ');
 }
@@ -4629,7 +4647,7 @@ function enrichNearby(bub, cat, lat, lng) {
   }
   timer = setTimeout(function () { left = 0; compose(); }, 4000);
   nearbyReverse(lat, lng, 2500, function (j) {
-    place = nearbyPlaceName(j && j.address);
+    place = nearbyPlaceName(j);
     one();
   });
   if (cat.local) {
