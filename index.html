@@ -4001,17 +4001,17 @@ function speak(text, lang) {
       var piece = chunks[i++];
       var u = new SpeechSynthesisUtterance(piece);
       u.lang = code;
-      u.pitch = isKo ? 1.07 : 1.03;   /* 살짝 밝고 따뜻한 톤 */
-      u.rate = isKo ? 0.94 : 0.96;    /* 한 글자씩 또박또박 — 조금 느리고 여유 있게 */
+      u.pitch = isKo ? 1.05 : 1.02;   /* 살짝 부드럽게 — 높거나 날카롭지 않게 */
+      u.rate = isKo ? 0.92 : 0.95;    /* 차분하게 또박또박 — 억양이 세지 않게 여유 있게 */
       u.volume = 1;
       if (voice) u.voice = voice;
       u.onend = function () {
         if (myToken !== window._speakToken) return;
-        speakLater(next, 120);          /* 문장 사이에 살짝 쉼 */
+        speakLater(next, 140);          /* 문장 사이에 살짝 쉼 — 숨 고르는 여유 */
       };
       u.onerror = function () {
         if (myToken !== window._speakToken) return;
-        speakLater(next, 120);
+        speakLater(next, 140);
       };
       try { window.speechSynthesis.speak(u); } catch (e) { stopSpeak(); }
     };
