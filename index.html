@@ -6457,9 +6457,11 @@ var ASK_HINTS = [
   '예) 내 위치 알려줘',
   '예) 대형 크레인 | 구난 문의',
   '예) 타이어 펑크 | 출장정비',
+  '예) 주변 편의점 | 주유소 | 기사식당',
   '예) 눈길에 빠졌어요',
   '예) 중장비 운반 문의',
-  '🌐 Need help? Ask in English | 中文 | 日本語!',
+  '예) 약국 | 커피숍 | 고속도로 IC',
+  '🌐 English OK | 中文 | 日本語',
   '예) 폐차 | 사고차 수리 무료견적'
 ];
 (function () {
@@ -6476,8 +6478,19 @@ var ASK_HINTS = [
     var inp = document.getElementById('v-input');
     return !inp || document.hidden || inp.value || document.activeElement === inp;
   }
+  /* 긴 예시는 입력창 폭에 맞춰 13 → 12 → 11px로 줄여 말줄임(…) 없이 다 보이게 */
+  function fit() {
+    txt.style.fontSize = '';
+    var size = 13;
+    if (!txt.clientWidth) return;
+    while (txt.scrollWidth > txt.clientWidth && size > 11) {
+      size -= 1;
+      txt.style.fontSize = size + 'px';
+    }
+  }
   function paint() {
     txt.textContent = ASK_HINTS[idx];
+    fit();
     caret.style.visibility = on ? 'visible' : 'hidden';
   }
   paint(); /* 첫 화면부터 깜박이는 커서 */
