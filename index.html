@@ -4851,7 +4851,7 @@ function respond(text) {
   }
 
   /* 조건만 덧붙이는 짧은 답변 — 직전 견적 문맥에 이어 붙여 다시 합산 */
-  if (isCondTalk(low) && qctx().tier) {
+  if (!parseKm(low) && isCondTalk(low) && qctx().tier) {
     var cq = qctxUpd(low);
     awaiting = '';
     if (cq.km) replyFeeKm(cq.tier, cq.km, '', risk, crane);
