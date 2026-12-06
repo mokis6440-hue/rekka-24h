@@ -2448,6 +2448,38 @@
     -webkit-overflow-scrolling: touch;
     padding: 12px 12px calc(30px + env(safe-area-inset-bottom));
   }
+  .fv-body[hidden] { display: none; }
+  /* ── 목차 창: 7개 메뉴 카드 ── */
+  .fv-menu {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 12px calc(30px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .fv-menu[hidden] { display: none; }
+  .fv-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    font-family: inherit;
+    text-align: left;
+    padding: 13px 14px;
+    border: 1px solid #f7c6d8;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ffffff 0%, #fff5fa 100%);
+    box-shadow: 0 4px 14px rgba(190, 24, 93, 0.08);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fv-card:active { background: #ffeef5; transform: translateY(1px); }
+  .fv-card .fvc-tx { display: block; flex: 1; min-width: 0; }
+  .fv-card .fvc-t { display: block; font-size: 13.5px; font-weight: 800; color: #9d174d; letter-spacing: -0.2px; }
+  .fv-card .fvc-s { display: block; margin-top: 3px; font-size: 11px; color: #8c5b6d; line-height: 1.5; }
+  .fv-card .fvc-a { flex-shrink: 0; font-size: 17px; font-weight: 800; color: #be185d; line-height: 1; }
   .fv-body > .block { border-top: 0; margin-top: 0; padding-top: 0; }
   .fv-body .fold-head { border: 0; background: transparent; box-shadow: none; overflow: visible; }
   .fv-body .fold-head > summary { display: none; }
@@ -2600,7 +2632,7 @@
     <div class="toast" id="sms-toast"></div>
 
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
-      <summary onclick="rkDetailsClick(this)"><span class="more-ico">📄</span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
+      <summary onclick="return rkDetailsClick(event)"><span class="more-ico">📄</span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
 
         <section class="block" id="calc-box">
@@ -3003,9 +3035,10 @@
   <div class="fv-bar">
     <button type="button" class="fv-back" onclick="rkInAppBack()" aria-label="이전 화면으로 돌아가기">← 이전으로</button>
     <span class="fv-title" id="fv-title"></span>
-    <button type="button" class="fv-close" onclick="rkInAppBack()" aria-label="창 닫기">✕ 닫기</button>
+    <button type="button" class="fv-close" onclick="rkCloseAll()" aria-label="창 닫기">✕ 닫기</button>
   </div>
-  <div class="fv-body" id="fv-body"></div>
+  <div class="fv-menu" id="fv-menu" hidden></div>
+  <div class="fv-body" id="fv-body" hidden></div>
 </div>
 
 <div class="install-sheet" id="install-sheet" role="dialog" aria-modal="true" aria-labelledby="install-sheet-title" hidden onclick="if (event.target === this) closeInstallGuide()">
@@ -3217,7 +3250,7 @@ var voiceSessionId = 0, silenceTimer = null;   /* 인식 세션 고유 번호 | 
    Intervention) 앱을 곧바로 밖으로 내보낸다. 그래서 ① 모든 화면 전환은 클릭 | 터치 핸들러
    안에서 동기로 쌓고, ② 첫 제스처 때 '첫 화면' 버팀목 칸을 하나 더 쌓아(가드 엔트리)
    음성 인식 콜백처럼 제스처 밖에서 쌓인 칸이 있어도 < 가 앱 밖으로 튀지 않게 한다. */
-var rkView = 'home', rkBackLock = false, rkGuardArmed = false, rkLeaving = false;
+var rkView = 'home', rkBackLock = false, rkGuardArmed = false, rkLeaving = false, rkCloseToBase = false;
 var RK_SHEETS = {install: 'install-sheet', sheet: 'txt-sheet'};   /* 화면 이름 → 시트 요소 id */
 
 function rkNavInit() {
@@ -3256,13 +3289,28 @@ function rkBack() {
   setTimeout(function () { rkBackLock = false; }, 700);   /* popstate가 오지 않아도 잠금이 남지 않게 */
 }
 
-/* 상태 하나로 화면을 정리한다 */
+/* 상태 하나로 화면을 정리한다 — home | chat | menu(7개 카드 목차 창) | panel(섹션 단독 창) | install | sheet */
 function rkApplyView(st) {
   rkView = st || 'home';
-  if (rkView !== 'panel') rkFoldClose();          /* 목차 | 첫 화면으로 돌아오면 단독 창을 닫는다 */
+  var view = document.getElementById('fold-view');
+  var menu = document.getElementById('fv-menu');
+  var fbody = document.getElementById('fv-body');
+  if (rkView !== 'panel') rkFoldClose();          /* 섹션 단독 창은 원래 자리로 돌려놓는다 */
+  if (rkView === 'panel' && fbody && !fbody.firstElementChild) rkView = 'menu';   /* 빈 단독 창은 목차로 */
+  if (rkView === 'menu') {
+    rkMenuShow();                                  /* 목차 창(7개 카드)을 띄운다 */
+  } else if (rkView !== 'panel') {
+    if (menu) menu.hidden = true;
+    if (fbody) fbody.hidden = true;
+    if (view) view.hidden = true;
+    document.body.classList.remove('fold-open');
+  } else {
+    if (menu) menu.hidden = true;
+    if (fbody) fbody.hidden = false;
+  }
   var more = document.getElementById('more');
-  if (more && more.open && rkView !== 'detail' && rkView !== 'panel') more.open = false;
-  document.body.classList.toggle('details-open', !!(more && more.open));
+  if (more && more.open) more.open = false;        /* 목차는 이제 단독 창으로만 연다 */
+  document.body.classList.remove('details-open');
   /* 저장 안내 시트 | 보낼 내용 시트(미니앱)를 상태에 맞춰 닫는다 */
   for (var v in RK_SHEETS) {
     if (v === rkView) continue;
@@ -3297,7 +3345,12 @@ function rkLeaveIfHome() {
 function rkOnPopstate(ev) {
   var st = (ev.state && ev.state.rkView) ? ev.state.rkView : 'home';
   if (rkBackLock) rkBackLock = false;            /* 화면 버튼으로 이미 닫은 경우 */
+  var closing = rkCloseToBase;                   /* ✕ 닫기: 목차까지 한 번에 물러나는 중 */
   rkApplyView(st);
+  if (closing) {
+    if (rkView === 'menu' || rkView === 'panel') { rkBack(); return; }   /* 한 칸 더 물러난다 */
+    rkCloseToBase = false;
+  }
   if (!ev.state || ev.state.rkBase) rkLeaveIfHome();
 }
 try { window.addEventListener('popstate', rkOnPopstate); } catch (e) {}
@@ -3313,67 +3366,138 @@ function rkDropChat() {
   if (rkView === 'chat' && !document.body.classList.contains('chatting')) rkBack();
 }
 
-/* 상세 안내 | FAQ 펼치기/접기 — summary 클릭(제스처) 안에서 히스토리를 맞춘다.
-   <details>의 toggle 이벤트는 비동기로 와서 그 안의 pushState가 제스처 밖이 되므로,
-   여기서 동기로 쌓고 rkDetailsToggle은 화면 클래스만 맡는다. */
-function rkDetailsClick(sum) {
-  var el = sum && sum.parentNode;
-  if (!el) return;
-  if (!el.open) { rkPush('detail'); return; }      /* 펼치기 */
-  if (rkView === 'detail') rkBack();              /* 접기 */
+/* '상세 안내 | FAQ 보기' 한 번에 7개 메뉴 카드 목차가 단독 창으로 열린다.
+   (첫 화면 아래로 펼치지 않는다 — 클릭 제스처 안에서 히스토리를 동기로 쌓는다) */
+function rkDetailsClick(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  var more = document.getElementById('more');
+  if (more) more.open = false;                    /* 펼침은 쓰지 않는다(내용은 SEO를 위해 DOM에 그대로) */
+  document.body.classList.remove('details-open');
+  rkOpenMenu();
+  return false;
 }
 
-/* 상세 안내 | FAQ 패널(+계산기) 열고 닫기 — 화면 클래스만 */
+/* <details>가 열리는 경로가 남아 있어도 화면을 펼치지 않고 접는다 */
 function rkDetailsToggle(el) {
-  document.body.classList.toggle('details-open', !!(el && el.open));
+  if (el && el.open) el.open = false;
+  document.body.classList.remove('details-open');
 }
 
 /* ── 상세 안내 단독 창 ──
-   목차의 색 입힌 카드 하나를 누르면 그 섹션만 전체 화면으로 띄우고,
-   '← 이전으로' | 폰의 < 는 목차로 되돌린다. (DOM 은 원래 자리로 그대로 되돌린다) */
+   '상세 안내 | FAQ 보기' → 7개 메뉴 카드 목차 창(menu)
+   카드 하나 → 그 섹션만 전체 화면 단독 창(panel).
+   '← 이전으로' | 폰의 < 는 한 단계씩(panel → menu → 첫 화면), '✕ 닫기'는 첫 화면까지 한 번에.
+   DOM 은 원래 자리로 그대로 되돌린다. */
 var foldHome = null;
 
-function rkFoldOpen(sum) {
-  var det = sum && sum.parentNode;
-  if (!det) return;
-  var sec = det;
-  while (sec && sec.tagName !== 'SECTION') sec = sec.parentNode;
+function rkBindCard(b, sec) {
+  b.onclick = function () { rkOpenSection(sec); };
+}
+
+/* 목차 창의 카드 7개 — #more 안의 접이식 섹션에서 제목 | 설명을 그대로 가져온다 */
+function rkMenuBuild() {
+  var menu = document.getElementById('fv-menu');
+  if (!menu || menu.firstChild) return;
+  var secs = document.querySelectorAll('#more .more-body > section.block');
+  for (var i = 0; i < secs.length; i++) {
+    var det = secs[i].querySelector('details.fold-head');
+    if (!det) continue;
+    var t = det.querySelector('.fh-title'), s = det.querySelector('.fh-sub');
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'fv-card';
+    var tx = document.createElement('span');
+    tx.className = 'fvc-tx';
+    var sp1 = document.createElement('span');
+    sp1.className = 'fvc-t';
+    sp1.textContent = t ? t.textContent.replace(/^\s+|\s+$/g, '') : '';
+    var sp2 = document.createElement('span');
+    sp2.className = 'fvc-s';
+    sp2.textContent = s ? s.textContent.replace(/^\s+|\s+$/g, '') : '';
+    tx.appendChild(sp1);
+    tx.appendChild(sp2);
+    var ar = document.createElement('span');
+    ar.className = 'fvc-a';
+    ar.setAttribute('aria-hidden', 'true');
+    ar.textContent = '›';
+    b.appendChild(tx);
+    b.appendChild(ar);
+    rkBindCard(b, secs[i]);
+    menu.appendChild(b);
+  }
+}
+
+/* 목차 창 보이기 — 화면 클래스만 (히스토리는 rkOpenMenu | rkApplyView가 맡는다) */
+function rkMenuShow() {
   var view = document.getElementById('fold-view');
+  var menu = document.getElementById('fv-menu');
   var body = document.getElementById('fv-body');
   var title = document.getElementById('fv-title');
-  if (!sec || !view || !body) return;
+  if (!view || !menu) return;
+  rkMenuBuild();
+  if (body) body.hidden = true;
+  menu.hidden = false;
+  if (title) title.textContent = '📄 상세 안내 | FAQ';
+  view.hidden = false;
+  document.body.classList.add('fold-open');
+  menu.scrollTop = 0;
+}
+
+/* 첫 화면의 '상세 안내 | FAQ 보기' — 목차 창을 열고 히스토리 한 칸 */
+function rkOpenMenu() {
+  rkFoldClose();                               /* 열려 있던 섹션 단독 창은 먼저 원래 자리로 */
+  rkMenuShow();
+  rkPush('menu');
+}
+
+/* 섹션 하나를 전체 화면 단독 창으로 (목차 카드 | 계산기 바로가기 공통) */
+function rkOpenSection(sec) {
+  if (!sec) return;
+  var view = document.getElementById('fold-view');
+  var body = document.getElementById('fv-body');
+  var menu = document.getElementById('fv-menu');
+  var title = document.getElementById('fv-title');
+  if (!view || !body) return;
   rkFoldClose();                               /* 이미 열린 단독 창은 먼저 원래 자리로 */
   foldHome = document.createComment('fold-slot');
   sec.parentNode.insertBefore(foldHome, sec);
   while (body.firstChild) body.removeChild(body.firstChild);
   body.appendChild(sec);
-  det.open = true;
-  var t = det.querySelector('.fh-title');
+  var det = sec.querySelector('details.fold-head');
+  if (det) det.open = true;
+  var t = det ? det.querySelector('.fh-title') : null;
   if (title) title.textContent = t ? t.textContent.replace(/^\s+|\s+$/g, '') : '';
+  if (menu) menu.hidden = true;
+  body.hidden = false;
   view.hidden = false;
   document.body.classList.add('fold-open');
   body.scrollTop = 0;
   rkPush('panel');
 }
 
+/* 목차 카드(summary)를 눌렀을 때도 같은 단독 창으로 */
+function rkFoldOpen(sum) {
+  var det = sum && sum.parentNode;
+  if (!det) return;
+  var sec = det;
+  while (sec && sec.tagName !== 'SECTION') sec = sec.parentNode;
+  if (sec) rkOpenSection(sec);
+}
+
+/* 열린 섹션 단독 창을 원래 자리로 되돌린다(화면 표시는 rkApplyView가 정한다) */
 function rkFoldClose() {
-  var view = document.getElementById('fold-view');
   var body = document.getElementById('fv-body');
-  if (!view || view.hidden) return false;
   if (body && foldHome && foldHome.parentNode) {
-    var sec = body.firstChild;
-    while (sec && sec.nodeType !== 1) sec = sec.nextSibling;
+    var sec = body.firstElementChild;
     if (sec) {
       foldHome.parentNode.insertBefore(sec, foldHome);
       var det = sec.querySelector('details.fold-head');
       if (det && det.open) det.open = false;   /* 목차로 돌아오면 카드는 접힌 채 */
     }
     foldHome.parentNode.removeChild(foldHome);
+    foldHome = null;
   }
-  foldHome = null;
   if (body) while (body.firstChild) body.removeChild(body.firstChild);
-  view.hidden = true;
-  document.body.classList.remove('fold-open');
   return true;
 }
 
@@ -3394,16 +3518,23 @@ try {
   });
 } catch (e) {}
 
-/* 화면의 '← 이전으로' — 폰의 < 와 같은 한 걸음 */
+/* 화면의 '← 이전으로' — 폰의 < 와 같은 한 걸음(섹션 → 목차 → 첫 화면) */
 function rkInAppBack() {
-  if (document.body.classList.contains('fold-open')) { rkBack(); return; }   /* 단독 창 → 목차 */
+  if (rkView === 'panel' || rkView === 'menu') { rkBack(); return; }
   var more = document.getElementById('more');
-  if (more && more.open) { more.open = false; if (rkView === 'detail') rkBack(); return; }
+  if (more && more.open) { more.open = false; return; }
   var ins = document.getElementById('install-sheet');
   if (ins && !ins.hidden && window.closeInstallGuide) { window.closeInstallGuide(); return; }
   var sh = document.getElementById('txt-sheet');
   if (sh && !sh.hidden && window.closeTextSheet) { window.closeTextSheet(); return; }
   if (rkView !== 'home') rkBack();
+}
+
+/* 화면의 '✕ 닫기' — 목차 | 섹션 어느 창에서든 한 번에 첫 화면(또는 대화 화면)으로 */
+function rkCloseAll() {
+  if (rkView !== 'menu' && rkView !== 'panel') { rkInAppBack(); return; }
+  rkCloseToBase = true;
+  rkBack();
 }
 
 /* 윗줄 캡션은 '실시간 반응형 상담'으로 항상 고정, 상태 문구는 아랫줄(#v-state-txt)에만 표시 */
@@ -6481,20 +6612,14 @@ function openCalculator(sec) {
     try { calcRender(); } catch (e) {}
   }
   var more = calcGet('more');
-  if (more && !more.open) {
-    more.open = true;                            /* 단독 창 뒤에 목차를 받쳐 둔다 */
-    document.body.classList.add('details-open');
-  }
-  /* '바로 계산'으로 들어오면 계산기 섹션 하나만 단독 창으로 연다 */
+  if (more && more.open) more.open = false;      /* 목차 창은 따로 열린다(펼침 없음) */
+  document.body.classList.remove('details-open');
+  /* '바로 계산'으로 들어오면 계산기 섹션 하나만 단독 창으로 연다(닫으면 첫 화면) */
   var cbox = calcGet('calc-box');
-  var cdet = cbox ? cbox.querySelector('details.fold-head') : null;
-  var csum = cdet ? cdet.querySelector('summary') : null;
-  if (csum) rkFoldOpen(csum);
+  if (cbox) rkOpenSection(cbox);
   setTimeout(function () {
-    var sec = calcGet('calc-box');
-    if (sec && sec.scrollIntoView) {
-      try { sec.scrollIntoView({behavior: 'smooth', block: 'start'}); } catch (e) { sec.scrollIntoView(); }
-    }
+    var fb = document.getElementById('fv-body');
+    if (fb) fb.scrollTop = 0;
   }, 160);
 }
 
