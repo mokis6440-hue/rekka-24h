@@ -3608,8 +3608,12 @@ function rkCloseAll() {
 function mapQuery(q) { return String(q || '').replace(/^\s+|\s+$/g, '') || '내 주변'; }
 
 function mapEmbedUrl(q, zoom) {
-  return 'https://maps.google.com/maps?q=' + encodeURIComponent(mapQuery(q))
+  var url = 'https://maps.google.com/maps?q=' + encodeURIComponent(mapQuery(q))
     + '&z=' + (zoom || 15) + '&hl=ko&output=embed';
+  try {
+    if (lastLat && lastLng) url += '&ll=' + lastLat + ',' + lastLng;   /* 내 위치 주변으로 중심 */
+  } catch (e) {}
+  return url;
 }
 
 function mapFramed() {
@@ -5793,7 +5797,7 @@ function showPhotoBubble(list) {
   }
   var note = document.createElement('div');
   note.className = 'ph-note';
-  note.textContent = '현장 사진 ' + list.length + '장 준비 완료! 아래 버튼으로 문자/카톡에 사진을 바로 전송해 주세요.';
+  note.textContent = '현장 사진 ' + list.length + '장 준비 완료! 아래 버튼으로 문자나 카톡으로 바로 전송해 주세요.';
   var row = document.createElement('div');
   row.className = 'bub-acts';
   var sh = document.createElement('button');
