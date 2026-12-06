@@ -1428,7 +1428,7 @@
   .ask-hint {
     position: absolute;
     left: 17px;
-    right: 76px;
+    right: 112px;
     top: 50%;
     transform: translateY(-50%);
     pointer-events: none;
@@ -1467,6 +1467,29 @@
     background: linear-gradient(135deg, #ef67ad 0%, #db2777 100%);
     box-shadow: 0 0 0 1px rgba(236, 72, 153, 0.16), 0 2px 8px rgba(236, 72, 153, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   }
+  /* 입력 박스 안 사진 첨부(보내기 왼쪽) */
+  .photo-pick {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    background: #fff;
+    border: 1px solid #f2c4d4;
+    color: #be123c;
+    box-shadow: 0 1px 3px rgba(190, 18, 60, 0.10);
+  }
+  .photo-pick:active { transform: translateY(1px); }
+  .ask .photo-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  /* 채팅 현장 사진 썸네일 */
+  .bub .ph-strip { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
+  .bub .ph-strip img { width: 76px; height: 76px; object-fit: cover; border-radius: 10px; border: 1px solid #f2c4d4; background: #fff; }
+  .bub .ph-note { font-weight: 800; }
 
   /* 입력창 아래 한 줄: 외국어 상담 안내(높이 최소) */
   .lang-line {
@@ -2189,6 +2212,8 @@
       <input id="v-input" type="text" autocomplete="off" enterkeyhint="send" aria-label="글로 물어보기" placeholder=" "
              onfocus="document.body.classList.add('typing')" onblur="setTimeout(function(){document.body.classList.remove('typing');}, 150)">
       <span class="ask-hint" id="ask-hint" aria-hidden="true"><span class="hint-txt" id="ask-hint-txt">글로 물어보기 · 예) 5톤 요금</span><span class="hint-caret" id="ask-hint-caret">▏</span></span>
+      <label class="photo-pick" for="v-photo" title="현장 사진 첨부" aria-label="현장 사진 첨부"><span aria-hidden="true">📷</span></label>
+      <input id="v-photo" class="photo-file" type="file" accept="image/*" multiple onchange="pickPhotos(event)" aria-label="현장 사진 파일 선택">
       <button type="submit" aria-label="질문 보내기">보내기</button>
     </form>
     <div class="lang-line">🌐 <b>English · 中文 · 日本語 · Tiếng Việt</b> 상담 가능</div>
@@ -2642,6 +2667,7 @@ function infoBlock() {
 
 function buildReport() {
   var text = '[렉카연대 출동 요청]\n• 차종: ' + pickedCar + '\n• 긴출 | 요청품목: ' + pickedSvc;
+  if (photoFiles.length) text += '\n• ' + photoLine();
   text += '\n' + infoBlock();
   text += '\n※ 고속도로 본선·적재 상태·위험지역 여부에 따라 추가 할증·협의가 적용됩니다.';
   text += '\n• 접수: 1599-4984 | 010-4949-1079 | 010-8753-4982';
@@ -2903,6 +2929,7 @@ function feeSummary(sec, withCrane, risk) {
     t += '• 고속도로 본선·적재 상태·위험지역 여부에 따라 추가 할증·협의가 적용됩니다.\n';
   }
   t += '※ 현장 상황·구난·특수장비·특이사항에 따른 변동요금은 사전 협의 후 진행됩니다.\n';
+  if (photoFiles.length) t += '• ' + photoLine() + '\n';
   t += '— 접수 정보(사장님 전달) —\n' + infoBlock() + '\n';
   t += '문의 1599-4984 · 010-4949-1079 · 010-8753-4982';
   return t;
@@ -3259,6 +3286,7 @@ function replyExpert(text) {
 /* ── 출장정비(이동정비)·타이어 펑크 수리·스페어·대형 타이어 교체 ── */
 function smsBody(head) {
   var t = head + '\n';
+  if (photoFiles.length) t += '• ' + photoLine() + '\n';
   t += '• 문의: ' + (askedLog.slice(-3).join(' | ') || '출장정비·타이어') + '\n';
   t += infoBlock() + '\n';
   t += '• 요금: 출장비용·정비·수리·타이어 작업비 모두 현장 확인 후 출동 기사와 사전 협의\n';
@@ -3845,6 +3873,103 @@ function startListening() {
 
   try { rec.start(); }
   catch (err) { listening = false; vsState('음성 인식을 시작하지 못했어요. 글로 적어 주세요.'); }
+}
+
+/* ── 현장 사진 첨부(입력 박스 📷) ── */
+var photoFiles = [];
+
+function photoLine() {
+  return photoFiles.length ? ('[현장 사진 ' + photoFiles.length + '장 촬영·첨부 예정]') : '';
+}
+
+function photoSmsBody(n) {
+  var t = '[렉카연대 현장 사진 접수]\n';
+  t += '• [현장 사진 ' + n + '장 촬영·첨부 예정]\n';
+  t += infoBlock() + '\n';
+  t += '• 접수: 1599-4984 | 010-4949-1079 | 010-8753-4982';
+  return t;
+}
+
+function pickPhotos(ev) {
+  var inp = (ev && ev.target) ? ev.target : document.getElementById('v-photo');
+  var list = (inp && inp.files) ? Array.prototype.slice.call(inp.files) : [];
+  var imgs = list.filter(function (f) { return /^image\//.test(f.type || ''); });
+  if (inp) inp.value = '';
+  if (!imgs.length) { setToast('사진 파일만 첨부할 수 있어요.'); return; }
+  photoFiles = imgs;
+  showPhotoBubble(imgs);
+}
+
+function showPhotoBubble(list) {
+  document.body.classList.add('chatting');
+  var b = addBub('ai', '');
+  if (!b) return;
+  var strip = document.createElement('div');
+  strip.className = 'ph-strip';
+  for (var i = 0; i < list.length; i++) {
+    var img = document.createElement('img');
+    img.alt = '현장 사진 ' + (i + 1);
+    try { img.src = URL.createObjectURL(list[i]); } catch (e) {}
+    strip.appendChild(img);
+  }
+  var note = document.createElement('div');
+  note.className = 'ph-note';
+  note.textContent = '현장 사진 ' + list.length + '장 준비 완료! 아래 버튼으로 문자/카톡에 사진을 바로 전송해 주세요.';
+  var row = document.createElement('div');
+  row.className = 'bub-acts';
+  var sh = document.createElement('button');
+  sh.type = 'button';
+  sh.className = 'bub-act share';
+  sh.textContent = '📤 현장 사진 공유·전송';
+  sh.onclick = function () { sharePhotos(); };
+  row.appendChild(sh);
+  var cp = document.createElement('button');
+  cp.type = 'button';
+  cp.className = 'bub-act';
+  cp.textContent = '📋 접수 내용 복사';
+  cp.onclick = function () {
+    copyText(photoSmsBody(photoFiles.length), function (ok) {
+      setToast(ok ? '접수 내용을 복사했어요. 문자·카톡에 붙여 넣고 사진을 첨부해 주세요.' : '길게 눌러 복사해 주세요.');
+    });
+  };
+  row.appendChild(cp);
+  b.appendChild(strip);
+  b.appendChild(note);
+  b.appendChild(row);
+  var log = document.getElementById('v-log');
+  if (log) log.scrollTop = log.scrollHeight;
+  say('현장 사진 ' + list.length + '장 준비됐습니다. 아래 버튼으로 문자나 카톡에 보내 주세요.');
+}
+
+function sharePhotos() {
+  var files = photoFiles.slice();
+  if (!files.length) return;
+  var text = photoSmsBody(files.length);
+  if (window.navigator && navigator.share) {
+    var data = {files: files, text: text};
+    try {
+      if (!navigator.canShare || navigator.canShare(data)) {
+        navigator.share(data).then(function () {
+          setToast('공유 창으로 사진과 접수 내용을 넘겼어요.');
+        }).catch(function () { photoFallback(text); });
+        return;
+      }
+    } catch (e) {}
+  }
+  photoFallback(text);
+}
+
+function photoFallback(text) {
+  copyText(text, function (ok) {
+    setToast(ok ? '접수 내용을 복사했어요. 문자 창에서 + 를 눌러 사진을 첨부해 주세요.' : '문자 창에서 + 를 눌러 사진을 첨부해 주세요.');
+  });
+  try {
+    var a = document.createElement('a');
+    a.href = 'sms:01049491079?body=' + encodeURIComponent(text);
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } catch (e) {}
 }
 
 function submitVoiceForm(ev) {
