@@ -5134,6 +5134,7 @@ function respond(text) {
   /* 현장 이탈·고립(눈길·빙판·진흙·논밭·갓길·구난·전복·추락) — 구난 전용 안내 */
   if (isStuckCase(low)) {
     awaiting = '';
+    if (needRecoverAsk(low)) { replyRecoverAsk(); return; }
     replyStuck(low);
     return;
   }
