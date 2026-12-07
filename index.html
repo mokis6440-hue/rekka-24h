@@ -11767,6 +11767,8 @@ var BIZ_KEY = 'rk_biz_stamp';
 var RK_SEAL = false;
 /* 표 이미지 맨 아래 연락처 줄 — 비어 있으면 공개 웹앱 기본 문구(기사님이 넣은 연락처가 있으면 그 번호) */
 var RK_FOOT = '';
+/* 사업자 각인 박스 '연락처' 줄 — 비어 있으면 저장된 연락처를 쓴다(미니앱은 사장님 연락처·메일) */
+var RK_CONTACT = '';
 
 function calcGet(id) { return document.getElementById(id); }
 function won0(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
@@ -12297,21 +12299,16 @@ function renderQuoteTablePng(o) {
     } else if (!b) {
       line('렉카연대 | 1599-4984', {size: 17, bold: 900});
     } else {
-      /* 사업자등록번호 → 상호 → 대표자(옆에 직인) → 업태 · 종목 → 소재지 → 담당자 */
+      /* 사업자등록번호 → 상호 → 대표자(옆에 직인) → 업태 → 종목 → 소재지 → 담당자 → 연락처(맨 아래) */
       line(lab('사업자등록번호', b.no), {size: 16});
       line(lab('상호', b.name || '렉카연대'), {size: 16, bold: 900});
       var ceoRow = model.rows.length;          /* 직인을 이 줄 옆에 둔다 */
       line(lab('대표자', b.ceo), {size: 16});
-      var t1 = b.type ? '업태 ' + b.type : '';
-      var t2 = b.item ? '종목 ' + b.item : '';
-      if (t1 && t2) {
-        var ox = Math.round(txtW(t1, '700 16px ' + FT)) + 34;
-        push([{tx: t1, x: 0, size: 16, w: ox - 16}, {tx: t2, x: ox, size: 16, w: maxW - ox}]);
-      } else {
-        line(t1 || t2, {size: 16});
-      }
+      line(lab('업태', b.type), {size: 16});
+      line(lab('종목', b.item), {size: 16});
       line(lab('소재지', b.addr), {size: 16});
       line(lab('담당자', b.mgr), {size: 16});
+      line(lab('연락처', RK_CONTACT || b.tel), {size: 16});
       model.ceoRow = ceoRow;
     }
     model.h = 40;
