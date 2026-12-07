@@ -5448,6 +5448,182 @@
     color: #a08f97;
     white-space: normal;
   }
+  /* ── 차량 정보 입력 · 8줄 빠른 선택 막대바 (v41 · #23126 · #23136 · #23150) ──
+     미니앱 '렉카연대 청구·견적서'의 8개 줄을 그대로 옮긴다. 줄마다 얇은 구분선을 넣고
+     칩은 줄 안에서 좌우로 밀어 고른다(가로 스크롤 · 끝에 흐림 + › 힌트).
+     왼쪽 라벨 배지 8개는 폭 52 · 높이 30 으로 모두 같게 맞춰
+     한 줄짜리(톤수 · 적재여부 · 출동 유형)와 두 줄짜리가 반듯하게 같은 크기로 선다. */
+  .bub .ph-form .pfq {
+    margin: 0 0 8px;
+    padding: 3px 9px 4px;
+    border: 1px solid #f6d3e0;
+    border-radius: 12px;
+    background-color: transparent; background-image: linear-gradient(#fff8fb, #fff8fb);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .bub .ph-form .pfq-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 1px 0 3px;
+  }
+  .bub .ph-form .pfq-cap {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    color: #a08f97;
+  }
+  .bub .ph-form .pfq-clr {
+    flex: 0 0 auto;
+    padding: 4px 9px;
+    border: 1px solid #f0c3d4;
+    border-radius: 999px;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff);
+    color: #9d174d;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .bub .ph-form .pfq-clr:active { transform: translateY(1px); }
+  .bub .ph-form .pfq-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    padding: 3px 0;
+  }
+  /* 막대 줄 사이 얇은 구분선 */
+  .bub .ph-form .pfq-row + .pfq-row { border-top: 1px solid #f7e3ea; }
+  /* 왼쪽 라벨 배지 — 8개 모두 같은 폭 | 높이, 글자는 가운데 정렬 */
+  .bub .ph-form .pfq-k {
+    flex: none;
+    box-sizing: border-box;
+    width: 52px;
+    height: 30px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0;
+    border-radius: 8px;
+    border: 1px solid #f0c3d4;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff);
+    color: #9d174d;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1.14;
+    letter-spacing: -0.45px;
+    white-space: nowrap;
+  }
+  /* 라벨 배지 8개 구분 색 — 옅은 파스텔 바탕 | 선명한 테두리 | 진한 글자 */
+  .bub .ph-form .pfq-k[data-g="ton"]      { background-color: transparent; background-image: linear-gradient(#e9eef6, #e9eef6); border-color: #64748b; color: #334155; }
+  .bub .ph-form .pfq-k[data-g="carDom"]   { background-color: transparent; background-image: linear-gradient(#e0f2fe, #e0f2fe); border-color: #0ea5e9; color: #075985; }
+  .bub .ph-form .pfq-k[data-g="carImp"]   { background-color: transparent; background-image: linear-gradient(#f3e8ff, #f3e8ff); border-color: #a855f7; color: #6b21a8; }
+  .bub .ph-form .pfq-k[data-g="truckDom"] { background-color: transparent; background-image: linear-gradient(#ccfbf1, #ccfbf1); border-color: #0d9488; color: #115e59; }
+  .bub .ph-form .pfq-k[data-g="truckImp"] { background-color: transparent; background-image: linear-gradient(#d1fae5, #d1fae5); border-color: #10b981; color: #065f46; }
+  .bub .ph-form .pfq-k[data-g="special"]  { background-color: transparent; background-image: linear-gradient(#ffedd5, #ffedd5); border-color: #f97316; color: #9a3412; }
+  .bub .ph-form .pfq-k[data-g="load"]     { background-color: transparent; background-image: linear-gradient(#fef9c3, #fef9c3); border-color: #ca8a04; color: #854d0e; }
+  .bub .ph-form .pfq-k[data-g="type"]     { background-color: transparent; background-image: linear-gradient(#ffe4e6, #ffe4e6); border-color: #f43f5e; color: #9f1239; }
+  .bub .ph-form .pfq-strip {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    min-width: 0;
+    padding: 1px 0 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scroll-snap-type: x proximity;
+  }
+  .bub .ph-form .pfq-strip::-webkit-scrollbar { display: none; }
+  /* 오른쪽에 칩이 더 있다는 표시(끝까지 밀면 사라진다) */
+  .bub .ph-form .pfq-row.more::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    bottom: 3px;
+    right: 0;
+    width: 20px;
+    border-radius: 0 8px 8px 0;
+    pointer-events: none;
+    background: linear-gradient(to right, rgba(255, 248, 251, 0), #fff8fb 65%);
+  }
+  /* 페이드 위에 작은 › 화살표 — 옆으로 밀어 더 볼 수 있다는 힌트 */
+  .bub .ph-form .pfq-row.more::before {
+    content: '›';
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    pointer-events: none;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1;
+    color: #be123c;
+    opacity: 0.75;
+    text-shadow: 0 0 3px #fff8fb, 0 0 2px #fff8fb;
+  }
+  .bub .ph-form .pfq-chip {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    padding: 4px 8px;
+    text-align: center;
+    border-radius: 999px;
+    border: 1px solid #f0c3d4;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff);
+    color: #6b3548;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+  .bub .ph-form .pfq-chip:active { filter: brightness(0.95); }
+  .bub .ph-form .pfq-chip.on {
+    background-color: transparent; background-image: linear-gradient(#e11d48, #e11d48);
+    border-color: #be123c;
+    color: #fff;
+    box-shadow: 0 1px 4px rgba(225, 29, 72, 0.28);
+  }
+  /* 줄마다 라벨 배지와 같은 계열로 칩 색을 맞준다 (#23167) —
+     기본은 같은 색의 더 옅은 파스텔 바탕 + 은은한 같은 계열 테두리 + 진한 글자,
+     선택하면 그 줄의 선명한 포인트 색 바탕 + 흰 글자 */
+  .bub .ph-form .pfq-strip[data-g="ton"] .pfq-chip      { background-color: transparent; background-image: linear-gradient(#f1f5f9, #f1f5f9); border-color: #cbd5e1; color: #334155; }
+  .bub .ph-form .pfq-strip[data-g="carDom"] .pfq-chip   { background-color: transparent; background-image: linear-gradient(#e0f2fe, #e0f2fe); border-color: #bae6fd; color: #075985; }
+  .bub .ph-form .pfq-strip[data-g="carImp"] .pfq-chip   { background-color: transparent; background-image: linear-gradient(#f3e8ff, #f3e8ff); border-color: #e9d5ff; color: #6b21a8; }
+  .bub .ph-form .pfq-strip[data-g="truckDom"] .pfq-chip { background-color: transparent; background-image: linear-gradient(#ccfbf1, #ccfbf1); border-color: #99f6e4; color: #115e59; }
+  .bub .ph-form .pfq-strip[data-g="truckImp"] .pfq-chip { background-color: transparent; background-image: linear-gradient(#d1fae5, #d1fae5); border-color: #a7f3d0; color: #065f46; }
+  .bub .ph-form .pfq-strip[data-g="special"] .pfq-chip  { background-color: transparent; background-image: linear-gradient(#ffedd5, #ffedd5); border-color: #fed7aa; color: #9a3412; }
+  .bub .ph-form .pfq-strip[data-g="load"] .pfq-chip     { background-color: transparent; background-image: linear-gradient(#fef9c3, #fef9c3); border-color: #fde68a; color: #854d0e; }
+  .bub .ph-form .pfq-strip[data-g="type"] .pfq-chip     { background-color: transparent; background-image: linear-gradient(#ffe4e6, #ffe4e6); border-color: #fecdd3; color: #9f1239; }
+  .bub .ph-form .pfq-strip[data-g="ton"] .pfq-chip.on      { background-color: transparent; background-image: linear-gradient(#475569, #475569); border-color: #334155; color: #fff; box-shadow: 0 1px 4px rgba(71, 85, 105, 0.32); }
+  .bub .ph-form .pfq-strip[data-g="carDom"] .pfq-chip.on   { background-color: transparent; background-image: linear-gradient(#0284c7, #0284c7); border-color: #0369a1; color: #fff; box-shadow: 0 1px 4px rgba(2, 132, 199, 0.30); }
+  .bub .ph-form .pfq-strip[data-g="carImp"] .pfq-chip.on   { background-color: transparent; background-image: linear-gradient(#9333ea, #9333ea); border-color: #7e22ce; color: #fff; box-shadow: 0 1px 4px rgba(147, 51, 234, 0.30); }
+  .bub .ph-form .pfq-strip[data-g="truckDom"] .pfq-chip.on { background-color: transparent; background-image: linear-gradient(#0d9488, #0d9488); border-color: #0f766e; color: #fff; box-shadow: 0 1px 4px rgba(13, 148, 136, 0.30); }
+  .bub .ph-form .pfq-strip[data-g="truckImp"] .pfq-chip.on { background-color: transparent; background-image: linear-gradient(#059669, #059669); border-color: #047857; color: #fff; box-shadow: 0 1px 4px rgba(5, 150, 105, 0.30); }
+  .bub .ph-form .pfq-strip[data-g="special"] .pfq-chip.on  { background-color: transparent; background-image: linear-gradient(#ea580c, #ea580c); border-color: #c2410c; color: #fff; box-shadow: 0 1px 4px rgba(234, 88, 12, 0.30); }
+  .bub .ph-form .pfq-strip[data-g="load"] .pfq-chip.on     { background-color: transparent; background-image: linear-gradient(#ca8a04, #ca8a04); border-color: #a16207; color: #fff; box-shadow: 0 1px 4px rgba(202, 138, 4, 0.30); }
+  .bub .ph-form .pfq-strip[data-g="type"] .pfq-chip.on     { background-color: transparent; background-image: linear-gradient(#e11d48, #e11d48); border-color: #be123c; color: #fff; box-shadow: 0 1px 4px rgba(225, 29, 72, 0.28); }
   /* 입력 패널을 연 직후 — 말풍선 맨 위가 아니라 방금 연 입력 칸이 보이게 스크롤한다 */
 /* 입력 패널 머리줄 — 🧹 지우기(한 번에 비우기) | ✕ 닫기(패널 접기) */
   .bub .ph-form .pf-head { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; }
@@ -12193,6 +12369,8 @@ function addVehicleIntake(b) {
   };
   fbody.appendChild(phPanelHead(fbody, closePanel));
   fbody.appendChild(phField('차종 / 차량번호', 'pf-car', '예) 5톤 카고 / 12가3456', false));
+  /* v41 — 8줄 구분색상 빠른 선택 막대바 (고른 값은 위 차종 칸에 바로 조합된다) */
+  fbody.appendChild(phQuickBar(fbody));
   fbody.appendChild(phField('현재 상황 / 위치 메모', 'pf-memo', '예) 갓길 정차, 시동 불량 — ○○IC 부근', true));
   fbody.appendChild(phAskBtn(fbody, closePanel));
   var loc = document.createElement('button');
@@ -12549,6 +12727,218 @@ function phField(label, cls, ph, multi) {
   return wrap;
 }
 
+/* ── 차량 정보 입력 · 8줄 빠른 선택 막대바 (v41 · #23126 · #23136 · #23150) ──
+   미니앱 '렉카연대 청구·견적서'의 8개 줄(톤수 · 국산 승용·RV · 수입 승용 · 국산 화물·버스 ·
+   수입 화물 · 특장·중장비 · 적재여부 · 출동 유형)을 그대로 옮겼다. 왼쪽 라벨 배지는
+   폭 52 · 높이 30 으로 여덟 개가 모두 같다. 고른 값은 '차종 / 차량번호' 칸에 바로 조합된다 —
+   예) 8.5톤 볼보트럭 냉동탑차 (만짐) | 긴급견인 → 고객은 차량번호·위치만 더 적으면 된다. */
+var PFQ_GROUPS = [
+  {key: 'ton', label: ['톤수'], options: ['1톤', '2.5톤', '3.5톤', '5톤', '8.5톤', '11톤', '14톤', '15톤', '25톤', '추레라']},
+  {key: 'carDom', label: ['국산', '승용·RV'], options: ['승용차', 'RV', 'SUV', '승합차', '경차', '현대', '기아', '제네시스', 'KGM', '르노', '쉐보레', '스타리아', '카니발', '봉고', '포터', '리베로']},
+  {key: 'carImp', label: ['수입', '승용'], options: ['벤츠', 'BMW', '아우디', '폭스바겐', '볼보', '렉서스', '테슬라', '포르쉐', '지프', '포드', '링컨', '랜드로버', '미니', '도요타', '혼다', '캐딜락', 'BYD']},
+  {key: 'truckDom', label: ['국산', '화물·버스'], options: ['마이티', '메가트럭', '파비스', '엑시언트', '트라고', '프리마', '더쎈', '구쎈', '맥쎈', '노부스', '카운티', '대형버스', '덤프트럭', '카고트럭']},
+  {key: 'truckImp', label: ['수입', '화물'], options: ['볼보트럭', '스카니아', '만트럭', '벤츠트럭', '이베코', '헤드', '트레일러']},
+  {key: 'special', label: ['특장', '중장비'], options: ['특장차', '윙바디', '탑차', '냉동탑차', '집게차', '스카이', '사다리차', '카고크레인', '크레인', '탱크로리', '레미콘', '지게차', '굴착기', '중장비']},
+  {key: 'load', label: ['적재여부'], options: ['적재 있음', '적재 없음', '만짐']},
+  {key: 'type', label: ['출동 유형'], options: ['긴급견인', '긴급구난', '출장정비', '출장빵구', '긴출', '잠금해제', '비상급유', '배터리충전', '배터리교체', '타이어펑크', '타이어교체']}
+];
+/* 조합 순서: 톤수 → 승용·RV → 수입 승용 → 국산 화물 → 수입 화물 → 특장 (차량 설명), 그다음 '|' 유형 */
+var PFQ_VEH_KEYS = ['ton', 'carDom', 'carImp', 'truckDom', 'truckImp', 'special'];
+var PFQ_BY = {};
+PFQ_GROUPS.forEach(function (g) { PFQ_BY[g.key] = g; });
+/* 적재여부는 '적재 있음'처럼 띄어 쓴 낱말이라 낱말 단위로 나누기 전에 먼저 떼어 낸다 */
+var PFQ_LOAD_RE = /(?:[(（]\s*)?(적재\s*있음|적재\s*없음|적재\s*가득|적재\s*만짐|적재\s*만재|만짐|만재)\s*(?:[)）])?/;
+
+function pfqTakeLoad(text) {
+  var src = String(text || '');
+  var m = src.match(PFQ_LOAD_RE);
+  if (!m) return {text: src, load: ''};
+  var load = m[1].replace(/\s+/g, ' ');
+  /* 예전 표기·비슷한 말은 지금 쓰는 '만짐'으로 맞춘다 */
+  if (load === '적재 만재' || load === '적재 만짐' || load === '적재 가득' || load === '만재' || load === '적재가득') load = '만짐';
+  var rest = src.replace(m[0], ' ').replace(/\s*[·ㆍ,]\s*$/g, ' ').replace(/\s+/g, ' ').trim();
+  return {text: rest, load: load};
+}
+
+/* 칸에 적힌 문구를 그룹별 선택값으로 나누어 읽는다 ('|' 왼쪽이 차량, 오른쪽이 유형 자리) */
+function pfqParse(v) {
+  var parts = String(v || '').split(/[|｜]/).map(function (s) { return s.replace(/\s+/g, ' ').trim(); });
+  var out = {ton: '', carDom: '', carImp: '', truckDom: '', truckImp: '', special: '', load: '', type: '', vehExtra: [], typeExtra: []};
+  parts.forEach(function (part, idx) {
+    if (!part) return;
+    if (idx === 0) {
+      var t = pfqTakeLoad(part);
+      out.load = t.load;
+      part = t.text;
+      if (!part) return;
+    }
+    part.split(' ').filter(Boolean).forEach(function (tok) {
+      var val = tok === '승용' ? '승용차' : (tok === '펑크' ? '타이어펑크' : tok);   /* 예전 표기는 지금 말로 읽는다 */
+      var key = '';
+      for (var i = 0; i < PFQ_GROUPS.length; i++) {
+        if (PFQ_GROUPS[i].options.indexOf(val) >= 0) { key = PFQ_GROUPS[i].key; break; }
+      }
+      var extra = idx === 0 ? out.vehExtra : out.typeExtra;
+      if (!key) extra.push(val);
+      else if (!out[key]) out[key] = val;
+      else extra.push(val);
+    });
+  });
+  return out;
+}
+
+/* 예) 8.5톤 + 볼보트럭 + 냉동탑차 + 만짐 + 긴급견인 → '8.5톤 볼보트럭 냉동탑차 (만짐) | 긴급견인' */
+function pfqCompose(st) {
+  var veh = PFQ_VEH_KEYS.map(function (k) { return st[k]; }).filter(Boolean).concat(st.vehExtra).join(' ').trim();
+  var load = st.load ? '(' + st.load + ')' : '';
+  var vehAll = [veh, load].filter(Boolean).join(' ').trim();
+  var typ = [st.type].concat(st.typeExtra).filter(Boolean).join(' ').trim();
+  return [vehAll, typ].filter(Boolean).join(' | ');
+}
+
+/* 이 막대가 채우는 칸 — 늘 '차종 / 차량번호'(.pf-car) */
+function pfqCar(bar) {
+  if (bar && bar._car && bar._car.parentNode) return bar._car;
+  var f = (bar && bar.parentNode && bar.parentNode.closest) ? bar.parentNode.closest('.ph-form') : null;
+  var inp = f ? f.querySelector('.pf-car') : null;
+  if (bar) bar._car = inp;
+  return inp;
+}
+
+/* 칸에 값을 넣고 기존 입력 처리(보낼 내용 한 줄 · 막대 제목)를 그대로 태운다 */
+function pfqSetValue(inp, v) {
+  inp.value = String(v || '').slice(0, 60);
+  try { inp.dispatchEvent(new Event('input', {bubbles: true})); } catch (e) {}
+}
+
+function pfqHint(strip) {
+  if (!strip) return;
+  var row = strip.parentNode;
+  if (!row || !row.classList || !row.classList.contains('pfq-row')) return;
+  row.classList.toggle('more', strip.scrollWidth - strip.scrollLeft - strip.clientWidth > 4);
+}
+
+function pfqRender(bar) {
+  if (!bar) return;
+  var inp = pfqCar(bar);
+  var st = pfqParse(inp ? inp.value : '');
+  var strips = bar.querySelectorAll('.pfq-strip');
+  for (var i = 0; i < strips.length; i++) {
+    var strip = strips[i];
+    var val = st[strip.getAttribute('data-g')] || '';
+    var chips = strip.querySelectorAll('.pfq-chip');
+    var act = null;
+    for (var j = 0; j < chips.length; j++) {
+      var on = chips[j].getAttribute('data-v') === val;
+      chips[j].classList.toggle('on', on);
+      chips[j].setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) act = chips[j];
+    }
+    /* 고른 칩이 막대 밖에 있으면 막대만 살짝 밀어 보여 준다 */
+    if (act && strip.clientWidth > 0) {
+      var r = act.getBoundingClientRect(), bb = strip.getBoundingClientRect();
+      if (r.left < bb.left) strip.scrollLeft -= (bb.left - r.left) + 6;
+      else if (r.right > bb.right) strip.scrollLeft += (r.right - bb.right) + 6;
+    }
+    pfqHint(strip);
+  }
+}
+
+/* 패널을 열 때(숨김 → 화면) 높이가 잡힌 뒤에 다시 그려 › 힌트를 맞춘다 */
+function pfqRefresh(fbody) {
+  var bars = (fbody && fbody.querySelectorAll) ? fbody.querySelectorAll('.pfq') : [];
+  for (var i = 0; i < bars.length; i++) {
+    try { pfqRender(bars[i]); } catch (e) {}
+  }
+}
+
+/* 같은 칩을 다시 누르면 해제된다 (한 줄에서는 하나만 선택) */
+function pfqToggle(btn) {
+  var bar = (btn && btn.closest) ? btn.closest('.pfq') : null;
+  var inp = bar ? pfqCar(bar) : null;
+  if (!bar || !inp) return;
+  var key = btn.getAttribute('data-k') || '';
+  if (!PFQ_BY[key]) return;
+  var v = btn.getAttribute('data-v') || '';
+  var st = pfqParse(inp.value);
+  st[key] = st[key] === v ? '' : v;
+  /* 방금 고른 말이 직접 적은 자리에 또 남아 있으면 지워 같은 말이 두 번 들어가지 않게 한다 */
+  st.vehExtra = st.vehExtra.filter(function (x) { return x !== v; });
+  st.typeExtra = st.typeExtra.filter(function (x) { return x !== v; });
+  pfqSetValue(inp, pfqCompose(st));
+  pfqRender(bar);
+}
+
+/* ✕ 비우기 — 빠른 선택으로 들어간 값만 지우고 직접 적은 차량번호·메모는 남긴다 */
+function pfqClear(bar) {
+  var inp = pfqCar(bar);
+  if (!inp) return;
+  var st = pfqParse(inp.value);
+  PFQ_GROUPS.forEach(function (g) { st[g.key] = ''; });
+  pfqSetValue(inp, pfqCompose(st));
+  pfqRender(bar);
+  setToast('빠른 선택을 비웠어요.');
+}
+
+/* 8줄 막대바를 만들어 돌려준다 — 부르는 쪽이 '차종 / 차량번호' 칸 바로 뒤에 붙인다 */
+function phQuickBar(fbody) {
+  var bar = document.createElement('div');
+  bar.className = 'pfq';
+  bar.setAttribute('role', 'group');
+  bar.setAttribute('aria-label', '톤수·차종·적재·출동 유형 빠른 선택');
+  var top = document.createElement('div');
+  top.className = 'pfq-top';
+  var cap = document.createElement('span');
+  cap.className = 'pfq-cap';
+  cap.textContent = '빠른 선택 — 톡톡 누르면 차종 칸에 바로 들어가요';
+  top.appendChild(cap);
+  var clr = document.createElement('button');
+  clr.type = 'button';
+  clr.className = 'pfq-clr';
+  clr.textContent = '✕ 비우기';
+  clr.setAttribute('aria-label', '빠른 선택으로 넣은 차종·적재·출동 유형 비우기');
+  clr.onclick = function (ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    pfqClear(bar);
+  };
+  top.appendChild(clr);
+  bar.appendChild(top);
+  PFQ_GROUPS.forEach(function (g) {
+    var row = document.createElement('div');
+    row.className = 'pfq-row';
+    var k = document.createElement('span');
+    k.className = 'pfq-k';
+    k.setAttribute('data-g', g.key);
+    k.innerHTML = g.label.join('<br>');   /* 그룹 이름은 앱이 가진 고정 글자 */
+    row.appendChild(k);
+    var strip = document.createElement('div');
+    strip.className = 'pfq-strip';
+    strip.setAttribute('data-g', g.key);
+    g.options.forEach(function (o) {
+      var c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'pfq-chip';
+      c.setAttribute('data-k', g.key);
+      c.setAttribute('data-v', o);
+      c.setAttribute('aria-pressed', 'false');
+      c.textContent = o;
+      c.onclick = function (ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        pfqToggle(c);
+      };
+      strip.appendChild(c);
+    });
+    strip.addEventListener('scroll', function () { pfqHint(strip); }, {passive: true});
+    row.appendChild(strip);
+    bar.appendChild(row);
+  });
+  var inp = fbody ? fbody.querySelector('.pf-car') : null;
+  bar._car = inp;
+  /* 고객이 칸에 직접 적어도 막대의 선택 표시가 따라간다 */
+  if (inp) inp.addEventListener('input', function () { pfqRender(bar); });
+  return bar;
+}
+
 /* 입력 패널을 연 직후 — 말풍선 맨 위가 아니라 방금 연 입력 칸이 보이게 스크롤한다 */
 function phScrollPanel(fbody) {
   setTimeout(function () {
@@ -12729,6 +13119,8 @@ function rkPhFull(form, on) {
       if (lg) lg.scrollTop = lg.scrollHeight;
       window.scrollTo(0, 0);
     } catch (e) {}
+    /* 화면이 넓어지면 빠른 선택 막대의 › 힌트·선택 칩 위치를 다시 맞는다 (v41) */
+    try { pfqRefresh(form); } catch (e) {}
   }
 }
 function rkPhFullCloseAll() {
@@ -12866,6 +13258,8 @@ function showPhotoBubble(list, stamped, partFail) {
   };
   fbody.appendChild(phPanelHead(fbody, closePanel));
   fbody.appendChild(phField('차종 / 차량번호', 'pf-car', '예) 5톤 카고 / 12가3456', false));
+  /* v41 — 사진 말풍선에도 같은 8줄 빠른 선택 막대바 */
+  fbody.appendChild(phQuickBar(fbody));
   fbody.appendChild(phField('현재 상황 / 위치 메모', 'pf-memo', '예) 갓길 정차, 시동 불량, 바퀴 빠짐 등', true));
   fbody.appendChild(phAskBtn(fbody, closePanel));
   var loc = document.createElement('button');
