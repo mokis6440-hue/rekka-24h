@@ -5093,6 +5093,30 @@
     color: #a08f97;
     white-space: normal;
   }
+  /* 입력 패널을 연 직후 — 말풍선 맨 위가 아니라 방금 연 입력 칸이 보이게 스크롤한다 */
+/* 입력 패널 머리줄 — 🧹 지우기(한 번에 비우기) | ✕ 닫기(패널 접기) */
+  .bub .ph-form .pf-head { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; }
+  .bub .ph-form .pf-head button {
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid #f0c3d4;
+    background: #fff;
+    color: #9d174d;
+    cursor: pointer;
+  }
+  .bub .ph-form .pf-head .pf-close {
+    margin-left: auto;
+    color: #fff;
+    border-color: #f472b6;
+    background: linear-gradient(135deg, #fb7185 0%, #f43f5e 100%);
+    box-shadow: 0 2px 6px rgba(244, 63, 94, .25);
+  }
+  .bub .ph-form .pf-head button:active { transform: translateY(1px); }
   /* 현장 사진 말풍선은 ✕가 맨 위 그림 옆에 있어 오른쪽 여백을 줄여 입력 막대와 버튼을 넓게 쓴다 */
   #v-log .bub.ph-bub { width: 96%; max-width: 96%; padding-right: 16px; }
   /* 공유 | 상황실전송 | 접수 내용 복사 — 입력 막대·음성 막대와 같은 100% 폭 3등분 */
@@ -6173,6 +6197,35 @@
     .ask { padding: 1px 4px 1px 13px; }
     .lang-line { font-size: 10.5px; }
   }
+
+  /* ── 모바일 키보드가 올라온 상태(body.kb-open) ──
+     안드로이드 크롬은 키보드가 뜨면 보이는 높이가 줄어드는데, 높이를 고정한 카드에서는
+     로고 무대와 입력창이 남는 자리를 넘어 하단 전화 버튼 위로 밀려 올라와 서로 겹쳤다.
+     키보드가 올라온 동안만 카드를 세로 흐름 + 스크롤로 바꾸고, 입력 중 필요 없는 장식과
+     전화 블록은 잠시 걷어 입력창과 보내기 버튼이 항상 제자리에 보이게 한다. */
+  body.kb-open { overflow: hidden; overscroll-behavior: none; }
+  body.kb-open .page {
+    height: auto;
+    min-height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.kb-open .center { flex: 0 0 auto; }
+  body.kb-open .center-spacer,
+  body.kb-open .center-spacer.tail { flex: 0 0 2px; }
+  body.kb-open .log { flex: 0 1 auto; max-height: 22dvh; }
+  body.kb-open .wx-stage,
+  body.kb-open .love-stage,
+  body.kb-open .beach { display: none; }
+  body.kb-open .orb-zone { gap: 2px; }
+  body.kb-open .orb { width: 46px; height: 46px; }
+  body.kb-open .act-row { display: none; }
+  body.kb-open .lang-line,
+  body.kb-open .install-row { display: none; }
+  body.kb-open .bottom .big-call,
+  body.kb-open .bottom .call-2 { display: none; }
 </style>
 </head>
 <body>
@@ -6486,8 +6539,9 @@
                 <label class="calc-eq-hour" for="c-eq-cnt"><span>동원 대수</span><input id="c-eq-cnt" type="number" inputmode="numeric" min="1" step="1" value="1"><span>대</span></label>
                 <label class="calc-eq-hour" for="c-eq-hours"><span>추가 사용시간</span><input id="c-eq-hours" type="number" inputmode="numeric" min="0" step="1" value="0"><span>시간</span><b id="c-eq-hour-fee">1시간당 +0원</b></label>
                 <label for="c-eq-win"><input type="checkbox" id="c-eq-win"><span>윈치 사용 (구난장비의 40%)</span></label>
+                <label class="calc-eq-hour" for="c-eq-win-cnt"><span>사용 대수</span><input id="c-eq-win-cnt" type="number" inputmode="numeric" min="1" max="99" step="1" value="1"><span>대</span><b id="c-eq-win-fee">1대 65,300원</b></label>
               </div>
-              <span class="calc-eq-note">구난장비 요금 = (4시간 기본료 + 추가 사용시간 × 1시간당 단가) × 동원 대수. 윈치는 구난장비 1대 기본료의 40%입니다.</span>
+              <span class="calc-eq-note">구난장비 요금 = (4시간 기본료 + 추가 사용시간 × 1시간당 단가) × 동원 대수. 윈치는 구난장비 1대 기본료의 40% × 사용 대수입니다.</span>
             </div>
             <label class="calc-f" for="c-store-days">보관 일수 (선택)
               <input id="c-store-days" type="number" inputmode="numeric" min="0" max="60" step="1" placeholder="0">
@@ -7811,6 +7865,13 @@ function addBub(kind, text) {
   d.className = 'bub ' + kind;
   var full = '';
   if (kind === 'ai') {
+    /* 자동차 관련 문의의 답변에는 현장 출동 접수 안내 한 줄과 차량 정보 입력 막대를 붙인다 */
+    if (rkVehLeft > 0 && String(text == null ? '' : text).trim()) {
+      rkVehLeft = 0;
+      d._veh = 1;
+      text = String(text).replace(/\s+$/, '') + '\n\n' + VEH_LINE;
+      window._vehAt = Date.now();
+    }
     full = paraFormat(text);
     d._fullText = full;                 /* 완성 원문 — 읽기 | 문자 | 복사 | 재안내가 쓰는 원본 */
     rememberAiReply(full);
@@ -7829,9 +7890,13 @@ function addBub(kind, text) {
       addListenActionLater(d);           /* 답변은 조용히 — 🔊 원할 때만 읽기(맨 오른쪽) */
     }
   }
+  if (d._veh) addVehicleIntake(d);   /* 차량 정보 입력(현장 출동 접수) 막대 + 공유 | 상황실전송 | 복사 */
   scrollBubIntoRead(log, d);
   return d;
 }
+
+/* 이번 질문의 답변에 차량 정보 입력 막대를 붙일지 (1이면 다음 AI 답변 하나에만) */
+var rkVehLeft = 0;
 
 /* ── 말풍선 '🔊 음성으로 듣기' ──
    답변은 기본으로 조용히 보여 주고, 고객이 이 버튼을 누를 때만 그 말풍선을 읽는다.
@@ -10465,12 +10530,18 @@ function speak(text, lang, onDone) {
 /* 답변은 말로 물었든 글로 물었든 기본은 조용히 — 말풍선의 '🔊 음성으로 듣기'를 눌렀을 때만 읽는다 */
 var answerQuiet = true;
 function say(text, lang, noBrief) {
-  rememberAiSpeech(text);
+  var spoken = text;
+  /* 자동차 문의 답변을 소리로 안내할 때도 현장 출동 접수 안내를 함께 읽어 준다 */
+  if (text && window._vehAt && (Date.now() - window._vehAt) < 6000 && String(text).length > 60) {
+    window._vehAt = 0;
+    spoken = String(text) + ' ' + VEH_LINE;
+  }
+  rememberAiSpeech(spoken);
   if (answerQuiet) {
     stopSpeaking();
     return;
   }
-  speak(noBrief ? text : briefSpeech(text), lang);
+  speak(noBrief ? spoken : briefSpeech(spoken), lang);
 }
 
 try {
@@ -10791,6 +10862,161 @@ function photoSmsBody(n, info) {
   return t;
 }
 
+/* ── 차량 정보 입력(현장 출동 접수) — 자동차 관련 문의 답변 말풍선에 붙는 접수 막대 ──
+   사진 말풍선의 차량 정보 막대(.pf-toggle)와 세 버튼(공유 | 상황실전송 | 접수 내용 복사)을
+   그대로 다시 쓰되, 사진 없이 차종·상황 + 질문·안내 요약 + 위치를 묶어 보낸다. */
+var VEH_LINE = "현장 출동을 원하시면 아래 '차량 정보 입력'을 눌러 차종·차량번호·상황을 적어 상황실로 보내 주세요.";
+var VEH_TIP = '📩 상황실전송은 상황실(010-4949-1079) 문자 화면을 엽니다. 보내기만 누르면 접수됩니다.';
+
+/* 상황실로 보낼 접수 문구 — 적은 칸만 줄을 만든다 */
+function vehicleSmsBody(info) {
+  var now = new Date();
+  var p = function (x) { return (x < 10 ? '0' : '') + x; };
+  var t = '[렉카연대 현장 출동 접수]\n';
+  if (info && info.car) t += '• 차종/차량번호: ' + info.car + '\n';
+  if (info && info.note) t += '• 현장 상황: ' + info.note + '\n';
+  var ask = String((window._lastAsk && window._lastAsk.text) || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  if (ask) t += '• 문의 내용: ' + ask + '\n';
+  var ans = String((window._lastAiReply && window._lastAiReply.text) || '')
+    .split(VEH_LINE).join(' ').replace(/[\t ]+/g, ' ').replace(/\n{2,}/g, '\n').trim();
+  if (ans) {
+    var shortAns = ans.slice(0, 200) + (ans.length > 200 ? '…' : '');
+    t += '• 안내 요약: ' + shortAns.replace(/\n/g, ' / ') + '\n';
+  }
+  var loc = phLocText();
+  if (loc) {
+    t += '• 위치: ' + loc + '\n';
+    t += '  https://map.kakao.com/link/map/내위치,' + lastLat + ',' + lastLng + '\n';
+  } else {
+    t += '• 위치: 미확인 (아래 위치 줄을 누르면 함께 보내 드립니다)\n';
+  }
+  t += '• 접수 시각: ' + now.getFullYear() + '-' + p(now.getMonth() + 1) + '-' + p(now.getDate()) + ' '
+    + p(now.getHours()) + ':' + p(now.getMinutes()) + ' | ' + timeContext().label + '\n';
+  t += '• 접수: 1599-4984 | 010-4949-1079 | 010-8753-4982';
+  return t;
+}
+
+/* 답변 말풍선에 차량 정보 입력 막대 + 3버튼을 붙인다 */
+function addVehicleIntake(b) {
+  if (!b || !b.querySelector || b.querySelector('.ph-form')) return;
+  var form = document.createElement('div');
+  form.className = 'ph-form vh-form';
+  var tgl = document.createElement('button');
+  tgl.type = 'button';
+  tgl.className = 'pf-toggle';
+  tgl.setAttribute('aria-expanded', 'false');
+  tgl.setAttribute('data-veh', '1');
+  tgl.innerHTML = '<span class="pf-tgl-txt">차량 정보 입력 (현장 출동 접수)</span><span class="pf-caret" aria-hidden="true">▾</span>';
+  var fbody = document.createElement('div');
+  fbody.className = 'pf-body';
+  fbody.hidden = true;
+  fbody.appendChild(phPanelHead(fbody, function () {
+    fbody.hidden = true;
+    tgl.setAttribute('aria-expanded', 'false');
+    form.classList.remove('open');
+    var lg = document.getElementById('v-log');
+    if (lg) setTimeout(function () { scrollBubIntoRead(lg, b); }, 60);
+  }));
+  fbody.appendChild(phField('차종 / 차량번호', 'pf-car', '예) 5톤 카고 / 12가3456', false));
+  fbody.appendChild(phField('현재 상황 / 위치 메모', 'pf-memo', '예) 갓길 정차, 시동 불량 — ○○IC 부근', true));
+  var loc = document.createElement('button');
+  loc.type = 'button';
+  loc.className = 'pf-loc';
+  loc.setAttribute('aria-label', '현재 위치를 함께 보내기');
+  loc.onclick = function () {
+    if (phLocText()) return;
+    loc.textContent = '📍 위치 확인 중…';
+    phAskGeo(function (ok) {
+      phLocAll();
+      if (!ok && loc) loc.textContent = '📍 위치 미확인 — ‘현재 상황’에 주소를 적어 주세요';
+    });
+  };
+  fbody.appendChild(loc);
+  var echo = document.createElement('div');
+  echo.className = 'pf-echo';
+  fbody.appendChild(echo);
+  var tip = document.createElement('div');
+  tip.className = 'pf-tip';
+  tip.textContent = VEH_TIP;
+  fbody.appendChild(tip);
+  tgl.onclick = function () {
+    var open = fbody.hidden;
+    fbody.hidden = !open;
+    tgl.setAttribute('aria-expanded', open ? 'true' : 'false');
+    form.classList.toggle('open', open);
+    if (open) {
+      try { fbody.querySelector('.pf-car').focus(); } catch (e) {}
+      phScrollPanel(fbody);
+    }
+  };
+  fbody.addEventListener('input', function (ev) {
+    var t = ev && ev.target;
+    if (t && t.className === 'pf-car' && phClean(t.value, 60)) photoMemo.car = phClean(t.value, 60);
+    else if (t && t.className === 'pf-memo' && phClean(t.value, 160)) photoMemo.note = phClean(t.value, 160);
+    phEcho(b);
+  });
+  form.appendChild(tgl);
+  form.appendChild(fbody);
+
+  var row = document.createElement('div');
+  row.className = 'bub-acts ph-acts';
+  var sh = document.createElement('button');
+  sh.type = 'button';
+  sh.className = 'bub-act share';
+  sh.textContent = '📤 공유';
+  sh.onclick = function () { shareVehicleIntake(b); };
+  row.appendChild(sh);
+  var snd = document.createElement('button');
+  snd.type = 'button';
+  snd.className = 'bub-act sms';
+  snd.textContent = '📩 상황실전송';
+  snd.onclick = function () { sendVehicleSms(b); };
+  row.appendChild(snd);
+  var cp = document.createElement('button');
+  cp.type = 'button';
+  cp.className = 'bub-act';
+  cp.textContent = '📋 접수 내용 복사';
+  cp.onclick = function () {
+    copyText(vehicleSmsBody(phInfoOf(b)), function (ok) {
+      setToast(ok ? '접수 내용을 복사했어요. 문자 | 카톡에 붙여 넣으세요.' : '길게 눌러 복사해 주세요.');
+    });
+  };
+  row.appendChild(cp);
+  b.appendChild(form);
+  b.appendChild(row);
+  phLocAll();
+  phEcho(b);
+  phGeoQuiet(function () { phLocAll(); });   /* 이미 위치를 허용한 고객이면 조용히 위치를 채운다 */
+}
+
+function sendVehicleSms(b) {
+  var text = vehicleSmsBody(phInfoOf(b));
+  try {
+    var a = document.createElement('a');
+    a.href = 'sms:01049491079?body=' + encodeURIComponent(text);
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } catch (e) {}
+  setToast('상황실 010-4949-1079 문자로 접수 내용을 담았어요. 보내기만 누르면 접수됩니다.');
+  if (window.__rkStat) { try { window.__rkStat('veh_sms', '출동'); } catch (e) {} }
+}
+
+function shareVehicleIntake(b) {
+  var text = vehicleSmsBody(phInfoOf(b));
+  try {
+    if (navigator.share) {
+      navigator.share({title: '렉카연대 현장 출동 접수', text: text}).then(function () {
+        setToast('접수 내용을 공유했어요.');
+      }).catch(function () {
+        copyText(text, function (ok) { setToast(ok ? '공유가 안 열려 접수 내용을 복사했어요.' : '길게 눌러 복사해 주세요.'); });
+      });
+      return;
+    }
+  } catch (e) {}
+  copyText(text, function (ok) { setToast(ok ? '접수 내용을 복사했어요.' : '길게 눌러 복사해 주세요.'); });
+}
+
 /* ── 촬영 사진 타임마크 — 📸 지금 촬영하기로 담은 사진에만 촬영 시각 | 위치 | 브랜드를 새긴다.
    갤러리에서 고른 사진(#v-photo)은 원본 그대로 둔다. EXIF 회전은 <img> 로 읽어
    브라우저가 바로 세운 픽셀을 캔버스에 그린다(캔버스를 거치면 회전 정보가 사라지므로 그림은 바르게 남는다). */
@@ -11002,22 +11228,79 @@ function phField(label, cls, ph, multi) {
   return wrap;
 }
 
+/* 입력 패널을 연 직후 — 말풍선 맨 위가 아니라 방금 연 입력 칸이 보이게 스크롤한다 */
+function phScrollPanel(fbody) {
+  setTimeout(function () {
+    try {
+      var box = document.getElementById('v-log');
+      if (!box || !fbody) return;
+      var r = fbody.getBoundingClientRect(), br = box.getBoundingClientRect();
+      var top = Math.max(0, box.scrollTop + (r.top - br.top) - 8);
+      try { box.scrollTo({top: top, behavior: 'smooth'}); } catch (e) { box.scrollTop = top; }
+      setTimeout(function () { if (Math.abs(box.scrollTop - top) > 60) { try { box.scrollTop = top; } catch (e2) {} } }, 380);
+    } catch (e) {
+      try { fbody.scrollIntoView(); } catch (e3) {}
+    }
+  }, 90);
+}
+
+/* 입력 패널 머리줄 — 🧹 지우기(한 번에 비우기) | ✕ 닫기(언제든 접기) */
+function phPanelHead(fbody, onClose) {
+  var head = document.createElement('div');
+  head.className = 'pf-head';
+  var clr = document.createElement('button');
+  clr.type = 'button';
+  clr.className = 'pf-clear';
+  clr.textContent = '🧹 지우기';
+  clr.setAttribute('aria-label', '적은 차량 정보 모두 지우기');
+  clr.onclick = function (ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var car = fbody.querySelector('.pf-car'), memo = fbody.querySelector('.pf-memo');
+    if (car) car.value = '';
+    if (memo) memo.value = '';
+    photoMemo.car = '';
+    photoMemo.note = '';
+    var b = null;
+    try { b = fbody.closest ? fbody.closest('.bub') : null; } catch (e) {}
+    phEcho(b);
+    setToast('적은 차량 정보를 지웠어요.');
+    try { if (car) car.focus(); } catch (e) {}
+  };
+  var cls = document.createElement('button');
+  cls.type = 'button';
+  cls.className = 'pf-close';
+  cls.textContent = '✕ 닫기';
+  cls.setAttribute('aria-label', '차량 정보 입력 닫기');
+  cls.onclick = function (ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    onClose();
+  };
+  head.appendChild(clr);
+  head.appendChild(cls);
+  return head;
+}
+
 /* 적는 대로 “무엇이 함께 가는지” 한 줄로 보여 준다 */
 function phEcho(b) {
   var e = (b && b.querySelector) ? b.querySelector('.pf-echo') : null;
   if (!e) return;
   var info = phInfoOf(b);
   var n = ((b && b._photoFiles) ? b._photoFiles : photoFiles).length;
-  var parts = ['사진 ' + n + '장'];
+  var parts = [];
+  if (n > 0) parts.push('사진 ' + n + '장');   /* 사진 없는 접수(차량 정보만)에는 사진 줄을 만들지 않는다 */
   if (info.car) parts.push(info.car);
   if (info.note) parts.push(info.note);
   if (phLocText()) parts.push('위치');
   e.textContent = (info.car || info.note)
     ? ('📨 보낼 내용: ' + parts.join(' · '))
     : '선택 입력 — 비워 두고 바로 보내도 됩니다.';
-  /* 입력값이 있으면 막대에도 표시 */
+  /* 입력값이 있으면 막대에도 표시 (🚗 아이콘 없이 깔끔하게) */
   var tgl = (b && b.querySelector) ? b.querySelector('.pf-toggle .pf-tgl-txt') : null;
-  if (tgl) tgl.textContent = (info.car || info.note) ? '🚗 차량 정보 입력 (입력됨)' : '🚗 차량 정보 입력';
+  if (tgl) {
+    var isVeh = !!(tgl.parentNode && tgl.parentNode.getAttribute && tgl.parentNode.getAttribute('data-veh'));
+    tgl.textContent = (info.car || info.note) ? '차량 정보 입력 (입력됨)'
+      : (isVeh ? '차량 정보 입력 (현장 출동 접수)' : '차량 정보 입력');
+  }
 }
 
 /* 위치 줄 — 좌표가 있으면 “함께 전송”, 없으면 눌러서 확인 */
@@ -11059,10 +11342,17 @@ function showPhotoBubble(list, stamped, partFail) {
   tgl.type = 'button';
   tgl.className = 'pf-toggle';
   tgl.setAttribute('aria-expanded', 'false');
-  tgl.innerHTML = '<span class="pf-tgl-txt">🚗 차량 정보 입력</span><span class="pf-caret" aria-hidden="true">▾</span>';
+  tgl.innerHTML = '<span class="pf-tgl-txt">차량 정보 입력</span><span class="pf-caret" aria-hidden="true">▾</span>';
   var fbody = document.createElement('div');
   fbody.className = 'pf-body';
   fbody.hidden = true;
+  fbody.appendChild(phPanelHead(fbody, function () {
+    fbody.hidden = true;
+    tgl.setAttribute('aria-expanded', 'false');
+    form.classList.remove('open');
+    var lg = document.getElementById('v-log');
+    if (lg) setTimeout(function () { scrollBubIntoRead(lg, b); }, 60);
+  }));
   fbody.appendChild(phField('차종 / 차량번호', 'pf-car', '예) 5톤 카고 / 12가3456', false));
   fbody.appendChild(phField('현재 상황 / 위치 메모', 'pf-memo', '예) 갓길 정차, 시동 불량, 바퀴 빠짐 등', true));
   var loc = document.createElement('button');
@@ -11092,8 +11382,7 @@ function showPhotoBubble(list, stamped, partFail) {
     form.classList.toggle('open', open);
     if (open) {
       try { fbody.querySelector('.pf-car').focus(); } catch (e) {}
-      var lg = document.getElementById('v-log');
-      if (lg) setTimeout(function () { scrollBubIntoRead(lg, b); }, 80);
+      phScrollPanel(fbody);
     }
   };
   fbody.addEventListener('input', function (ev) {
@@ -11189,8 +11478,19 @@ function photoFallback(text) {
   } catch (e) {}
 }
 
+/* 보내기 중복 발화 방지 — 터치(click) · 폼 submit · Enter 키가 한 번에 겹쳐 들어와
+   같은 질문이 두 번 쌓이거나 화면이 두 번 그려지는 것을 막는다. */
+var rkAskAt = 0;
+/* 키보드가 내려가며 자리가 바뀐 뒤, 같은 손가락이 그 자리에 새로 드러난 버튼을
+   누르는 '클릭 관통'을 막는 시간 (이 시각 전 클릭은 하단 버튼에서 무시) */
+var rkClickBlockUntil = 0;
+
 function submitVoiceForm(ev) {
   if (ev) ev.preventDefault();
+  var now = Date.now();
+  if (now - rkAskAt < 600) return false;   /* 0.6초 안의 중복 보내기는 버린다 */
+  rkAskAt = now;
+  rkClickBlockUntil = now + 450;
   var inp = document.getElementById('v-input');
   var t = inp ? inp.value : '';   /* 자막을 지우기 전에 보낼 문장을 먼저 읽는다 */
   /* 듣는 중에 보내기를 누르면 인식을 먼저 닫는다 — 같은 말이 두 번 질문되지 않게 */
@@ -11201,6 +11501,72 @@ function submitVoiceForm(ev) {
   handleUser(t, false);
   return false;
 }
+
+/* 키보드가 내려가며 화면이 재배열된 직후의 클릭 관통을 한 번만 막는다. */
+document.addEventListener('click', function (ev) {
+  if (!rkClickBlockUntil || Date.now() > rkClickBlockUntil) return;
+  var el = ev.target;
+  var hit = (el && el.closest) ? el.closest('.bottom a, .bottom button, .calc-cta, #c-out button') : null;
+  if (!hit) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+}, true);
+
+/* ── 모바일 키보드 열림 감지(body.kb-open) ──
+   안드로이드 크롬은 키보드가 올라오면 visualViewport 높이가 줄어든다. 그때 카드를
+   세로 흐름 + 스크롤로 바꾸고(위 CSS) 입력창을 화면 가운데로 올려, 로고 무대 · 입력창 ·
+   전화 버튼이 서로 덮지 않게 한다. 키보드가 닫히면 원래 화면으로 되돌린다. */
+var rkKbMaxH = 0, rkKbChk = null;
+function rkKbViewH() {
+  return window.visualViewport ? window.visualViewport.height : window.innerHeight;
+}
+function rkKbSet(on) {
+  try { document.body.classList.toggle('kb-open', !!on); } catch (e) {}
+}
+function rkKbCheck() {
+  var h = rkKbViewH();
+  if (!rkKbMaxH || h > rkKbMaxH) rkKbMaxH = h;
+  var focused = document.activeElement;
+  var field = !!(focused && (focused.id === 'v-input' || focused.tagName === 'INPUT' ||
+                             focused.tagName === 'TEXTAREA' || focused.tagName === 'SELECT'));
+  /* 키보드가 떠서 보이는 높이가 100px 이상 줄었거나, 입력 칸에 커서가 있고 높이가 줄었으면 */
+  var open = (h < rkKbMaxH - 100) || (field && h < rkKbMaxH - 60);
+  rkKbSet(open);
+}
+function rkKbArm(delay) {
+  clearTimeout(rkKbChk);
+  rkKbChk = setTimeout(rkKbCheck, delay || 320);
+}
+(function rkKbInit() {
+  rkKbMaxH = rkKbViewH();
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', function () { rkKbCheck(); });
+  }
+  window.addEventListener('resize', function () { rkKbArm(120); });
+  window.addEventListener('orientationchange', function () {
+    setTimeout(function () { rkKbMaxH = rkKbViewH(); rkKbSet(false); }, 260);
+  });
+  var inp = document.getElementById('v-input');
+  if (inp) {
+    inp.addEventListener('focus', function () {
+      rkKbArm(300);          /* 키보드가 올라오는 데 걸리는 시간 뒤에 상태를 맞춘다 */
+      /* 시트 | 계산기 안의 다른 입력 칸이 포커스된 경우에는 그 칸만 보이면 된다 */
+      setTimeout(function () {
+        if (document.activeElement !== inp) return;
+        try { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        catch (e) { try { inp.scrollIntoView(); } catch (e2) {} }
+      }, 340);
+    });
+    inp.addEventListener('blur', function () {
+      setTimeout(function () {
+        if (document.activeElement && document.activeElement !== document.body) { rkKbCheck(); return; }
+        rkKbMaxH = rkKbViewH();
+        rkKbSet(false);
+      }, 120);
+    });
+  }
+  rkKbCheck();
+})();
 
 function krw(n) {
   var man = Math.floor(n / 10000), rest = n % 10000;
@@ -12542,6 +12908,10 @@ function calcData() {
   if (hbN > 20) hbN = 20;
   var eqc = !!((calcGet('c-eq-crane') || {}).checked);
   var eqw = !!((calcGet('c-eq-win') || {}).checked);
+  var eqwN = parseInt(((calcGet('c-eq-win-cnt') || {}).value) || '1', 10);
+  if (!(eqwN >= 1)) eqwN = 1;
+  if (eqwN > 99) eqwN = 99;
+  if (eqwN > 1) eqw = true;                 /* 윈치 대수를 적었으면 윈치 사용으로 본다 */
   var eqHours = parseInt(((calcGet('c-eq-hours') || {}).value) || '0', 10);
   if (!(eqHours >= 0)) eqHours = 0;
   if (eqHours > 240) eqHours = 240;
@@ -12593,7 +12963,9 @@ function calcData() {
     eqList.push({k: '구난장비 (' + eqCount + '대 · 4시간' + (eqHours ? ' + 추가 ' + eqHours + '시간' : '') + ')',
                  v: craneUnit * eqCount, hours: eqHours, count: eqCount});
   }
-  if (eqw) eqList.push({k: '윈치 사용료 (구난장비 1대 기본료의 40%)', v: WINCH_FEE[i], hours: 0, count: 1});
+  /* 윈치: 1대분(구난장비 1대 기본료의 40%, 100원 단위 반올림 값) × 사용 대수
+     1대면 '1대 ·', 2대 이상이면 'N대 ·'로 대수를 분명히 적는다 */
+  if (eqw) eqList.push({k: '윈치 사용 (' + eqwN + '대 · 구난장비 40%)', v: WINCH_FEE[i] * eqwN, hours: 0, count: eqwN});
   var equip = 0, eqLabelList = [], ej;
   for (ej = 0; ej < eqList.length; ej++) { equip += eqList[ej].v; eqLabelList.push(eqList[ej].k); }
   var equipLabel = eqLabelList.join(' + ');
@@ -12624,7 +12996,8 @@ function calcData() {
   if (equip) notes.push('구난장비 사용료는 기본 4시간 기준이고, 초과 시 1시간마다 ' + won0(CRANE_HOUR[i]) + '이 가산됩니다. 할증 기준금액에는 포함되지 않습니다.');
   if (eqc && eqHours > 0) notes.push('구난장비 추가 ' + eqHours + '시간 × ' + won0(CRANE_HOUR[i]) + ' × ' + eqCount + '대 = ' + won0(eqHours * CRANE_HOUR[i] * eqCount) + '을 기본 4시간 사용료에 더했습니다.');
   if (eqc && eqCount > 1) notes.push('구난장비 ' + eqCount + '대 동원 기준입니다. 대수는 현장 상황에 따라 조정해 다시 계산하세요.');
-  if (eqw) notes.push('윈치 사용료는 구난장비 1대분 기본료(4시간 기준)의 40%입니다.');
+  if (eqw) notes.push('윈치 사용료는 구난장비 1대분 기본료(4시간 기준)의 40%이고, 사용 대수만큼 합산합니다.');
+  if (eqw && eqwN > 1) notes.push('윈치 ' + eqwN + '대 × ' + won0(WINCH_FEE[i]) + ' = ' + won0(WINCH_FEE[i] * eqwN) + '을 적용했습니다.');
   if (night && holi) notes.push('야간 할증 30%와 휴일 | 공휴일 할증 30%는 각각 별건으로 적용되어 합산 60%가 붙습니다.');
   if (dolly || store) notes.push('돌리(견인장비) | 보관료는 할증 대상이 아니며 표준요금에 그대로 합산했습니다.');
   if (etcSum) notes.push('기타 품목 비용은 할증 없이 입력한 금액 그대로 합산했습니다.');
@@ -12633,7 +13006,7 @@ function calcData() {
 
   return {s: s, km: km, band: band, over: over, fare: fare, extra: extra, hbN: hbN, hb: hb,
           safeFee: safeFee, equip: equip, equipLabel: equipLabel, eqList: eqList,
-          craneOn: eqc, winchOn: eqw, eqHours: eqHours, eqCount: eqCount,
+          craneOn: eqc, winchOn: eqw, winchCount: eqwN, eqHours: eqHours, eqCount: eqCount,
           adjs: adjs, adjSum: adjSum,
           dolly: dolly, storeDays: storeDays, storeRate: storeRate, store: store, etc: etc, etcSum: etcSum,
           carNo: carNo, route: route, note: note,
@@ -12691,17 +13064,26 @@ function calcSyncChecks() {
   }
 }
 
-/* 구난장비 추가 사용시간의 1시간당 단가·합계를 입력 칸 옆에 보여 준다 */
+/* 구난장비 추가 사용시간의 1시간당 단가·합계와 윈치 1대분 금액을 입력 칸 옆에 보여 준다 */
 function calcEqFee() {
-  var el = calcGet('c-eq-hour-fee');
-  if (!el) return;
   var s = parseInt(((calcGet('c-sec') || {}).value) || '1', 10);
   if (!(s >= 1 && s <= 5)) s = 1;
-  var h = parseFloat(((calcGet('c-eq-hours') || {}).value) || '0');
-  if (!(h >= 0)) h = 0;
-  var rate = CRANE_HOUR[s - 1];
-  el.textContent = h > 0 ? ('+' + h + '시간 ' + won0(h * rate)) : ('1시간당 ' + won0(rate));
-  el.setAttribute('data-on', h > 0 ? '1' : '0');
+  var el = calcGet('c-eq-hour-fee');
+  if (el) {
+    var h = parseFloat(((calcGet('c-eq-hours') || {}).value) || '0');
+    if (!(h >= 0)) h = 0;
+    var rate = CRANE_HOUR[s - 1];
+    el.textContent = h > 0 ? ('+' + h + '시간 ' + won0(h * rate)) : ('1시간당 ' + won0(rate));
+    el.setAttribute('data-on', h > 0 ? '1' : '0');
+  }
+  var wel = calcGet('c-eq-win-fee');
+  if (wel) {
+    var wn = parseInt(((calcGet('c-eq-win-cnt') || {}).value) || '1', 10);
+    if (!(wn >= 1)) wn = 1;
+    if (wn > 99) wn = 99;
+    wel.textContent = '1대 ' + won0(WINCH_FEE[s - 1]) + (wn > 1 ? ' × ' + wn : '');
+    wel.setAttribute('data-on', wn > 1 ? '1' : '0');
+  }
 }
 
 /* 산출 내역을 화면에 표로 그린다 */
@@ -13437,13 +13819,20 @@ function openCalculator(sec) {
   var evs = ['input', 'change'];
   for (var i = 0; i < evs.length; i++) {
     sec.addEventListener(evs[i], function (ev) {
-      /* 추가 사용시간을 적으면 구난장비 사용을 함께 켜 준다(시간만 적고 빠지는 일 없게) */
+      /* 추가 사용시간 | 동원 대수를 적으면 구난장비 사용을, 윈치 사용 대수를 적으면 윈치 사용을 함께 켜 준다 */
       if (ev && ev.target && (ev.target.id === 'c-eq-hours' || ev.target.id === 'c-eq-cnt')) {
         var hv = ev.target.id === 'c-eq-hours' ? Number(ev.target.value) : 0;
         var cv = ev.target.id === 'c-eq-cnt' ? Number(ev.target.value) : 1;
         if (hv > 0 || cv > 1) {
           var cb = calcGet('c-eq-crane');
           if (cb && !cb.checked) cb.checked = true;
+        }
+      }
+      if (ev && ev.target && ev.target.id === 'c-eq-win-cnt') {
+        var wv = Number(ev.target.value);
+        if (wv >= 1) {
+          var wcb = calcGet('c-eq-win');
+          if (wcb && !wcb.checked) wcb.checked = true;
         }
       }
       calcSyncChecks(); calcDateHint(); calcEqFee(); calcRender();
@@ -13465,6 +13854,11 @@ function handleUser(raw, fromVoice) {
   resetSpeakButtons();   /* 읽던 말풍선 버튼도 함께 원복 */
   answerQuiet = true;    /* 자동 낭독 없음 — 🔊 음성으로 듣기를 눌렀을 때만 읽는다 */
   noteAsk(t);
+  window._lastAsk = {text: t, at: Date.now()};
+  /* 자동차 관련 문의(견인 | 구난 | 출동 | 요금 | 고장 | 사고 | 폐차 등)에만
+     답변에 '차량 정보 입력(현장 출동 접수)' 막대를 붙인다 — 날씨 | 일반 검색은 빼고 깔끔하게 */
+  var lowQ = String(t).toLowerCase();
+  rkVehLeft = (isBizAsk(lowQ) && !isWeatherAsk(lowQ)) ? 1 : 0;
   rkEnterChat();         /* 대화 화면으로 — 제스처 안에서 히스토리 한 칸 */
   addBub('me', t);
   askSeq++;                        /* 새 질문 번호 — 직전 질문의 답변이 뒤늦게 끼어들지 않게 */
