@@ -11691,6 +11691,10 @@ var WINCH_FEE = [65300, 97400, 149800, 211200, 321900];   /* 윈치사용료(구
 var CRANE_HOUR = [40800, 60900, 93600, 132000, 201200]; /* 구난장비 4시간 초과 1시간당 */
 var DOLLY_FEE = 77000;          /* 돌리(견인장비) — 할증 미적용 합산 */
 var BIZ_KEY = 'rk_biz_stamp';
+/* 빨간 원형 직인 — 사장님 전용 미니앱 표 이미지에만 찍는다(공개 웹앱은 다른 기사님 사업자를 쓰는 곳이라 비움) */
+var RK_SEAL = false;
+/* 표 이미지 맨 아래 연락처 줄 — 비어 있으면 공개 웹앱 기본 문구(기사님이 넣은 연락처가 있으면 그 번호) */
+var RK_FOOT = '';
 
 function calcGet(id) { return document.getElementById(id); }
 function won0(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
@@ -12164,6 +12168,27 @@ function renderQuoteTablePng(o) {
   var meas = document.createElement('canvas').getContext('2d');
   var rows = o.rows || [], notes = o.notes || [], i, j;
 
+  /* 빨간 원형 직인 — 사장님 전용 미니앱 표 이미지에만 (공개 웹앱은 다른 기사님 사업자를 쓰므로 없음) */
+  function drawSeal(x, cx, cy, R) {
+    var red = '#c62828', inner = R - 7;
+    x.save();
+    x.translate(cx, cy);
+    x.rotate(-0.10);
+    x.strokeStyle = red;
+    x.lineWidth = 4;
+    x.beginPath(); x.arc(0, 0, R, 0, Math.PI * 2); x.stroke();
+    x.lineWidth = 1.6;
+    x.beginPath(); x.arc(0, 0, inner, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = red;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.font = '900 ' + Math.round(R * 0.28) + 'px ' + FT;
+    x.fillText('렉카연대', 0, -Math.round(R * 0.42));
+    x.font = '900 ' + Math.round(R * 0.46) + 'px ' + FT;
+    x.fillText('목지수', 0, Math.round(R * 0.12));
+    x.restore();
+  }
+
   /* 작성 박스 모델 — 행마다 [왼쪽 칸, 오른쪽 칸] (칸 하나만 있는 행은 전체 폭) */
   function stampBoxModel(linesOverride) {
     var IW = AW - 44, colGap = 18;
@@ -12178,7 +12203,7 @@ function renderQuoteTablePng(o) {
       for (k = 0; k < cells.length; k++) {
         c = cells[k];
         if (!c.tx) continue;
-        var w = cells.length > 1 ? (k === 0 ? colW : IW - colW - colGap) : IW;
+        var w = c.w || (cells.length > 1 ? (k === 0 ? colW : IW - colW - colGap) : IW);
         var ls = wrap(c.tx, w, (c.bold || 700) + ' ' + c.size + 'px ' + FT);
         if (!ls.length) continue;
         row.cells.push({lines: ls, x: c.x, size: c.size, color: c.color, bold: c.bold || 700});
@@ -12192,15 +12217,15 @@ function renderQuoteTablePng(o) {
     var b = (linesOverride && linesOverride.length) ? null : bizLoad();
     if (linesOverride && linesOverride.length) {
       for (var q0 = 0; q0 < linesOverride.length; q0++) {
-        push([{tx: linesOverride[q0], x: 0, size: 22, color: q0 === 0 ? '#1d4ed8' : '#2a2230', bold: q0 === 0 ? 900 : 700}]);
+        push([{tx: linesOverride[q0], x: 0, size: 22, color: '#0f172a', bold: q0 === 0 ? 900 : 700}]);
       }
     } else if (!b) {
-      push([{tx: '렉카연대 | 1599-4984', x: 0, size: 25, color: '#1d4ed8', bold: 900}]);
+      push([{tx: '렉카연대 | 1599-4984', x: 0, size: 25, color: '#0f172a', bold: 900}]);
     } else {
       push([{tx: labeled('사업자등록번호', b.no), x: 0, size: 20, color: '#5b4a53'}]) ;
-      push([{tx: b.name || '렉카연대', x: 0, size: 27, color: '#1d4ed8', bold: 900}]);
+      push([{tx: b.name || '렉카연대', x: 0, size: 27, color: '#0f172a', bold: 900, w: IW - (RK_SEAL ? 132 : 0)}]);
       push([{tx: labeled('대표', b.ceo), x: 0, size: 20, color: '#2a2230'},
-            {tx: labeled('업태', b.type), x: colW + colGap, size: 20, color: '#2a2230'}]);
+            {tx: labeled('업태', b.type), x: colW + colGap, size: 20, color: '#2a2230', w: IW - colW - colGap - (RK_SEAL ? 132 : 0)}]);
       push([{tx: labeled('담당자', b.mgr), x: 0, size: 20, color: '#2a2230'},
             {tx: labeled('종목', b.item), x: colW + colGap, size: 20, color: '#2a2230'}]);
       /* 연락처는 맨 아래 '렉카연대 1599-4984 …' 줄과 겹치므로 각인에서 빼고, 소재지만 남긴다 */
@@ -12209,6 +12234,8 @@ function renderQuoteTablePng(o) {
     model.h = 44;
     for (i = 0; i < model.rows.length; i++) model.h += model.rows[i].h;
     model.h += 12;
+    /* 직인은 상호 · 대표자 줄 옆(오른쪽)에 — 박스 안쪽 좌상단 기준 좌표 */
+    if (RK_SEAL) model.seal = {cx: IW - 56, cy: 44 + 62, r: 50};
     return model;
   }
 
@@ -12334,13 +12361,16 @@ function renderQuoteTablePng(o) {
     }
     sy += row.h;
   }
+  if (sb.seal) drawSeal(x, P + 22 + sb.seal.cx, y + sb.seal.cy, sb.seal.r);
   y += stampH + 16;
 
-  /* 바닥 */
+  /* 바닥 연락처 — 010-4949-1079는 빼고 렉카연대 대표번호 + 전문상담(기사 입력 시 그 번호) */
   x.fillStyle = '#7b6a72'; x.font = '700 18px ' + FT;
   x.fillText(o.footer || '국토교통부 고시 「구난형 특수자동차 운임 | 요금표」(2020.10.1 시행 | 부가세 포함) 기준', P + 2, y + 18);
+  var footTel = bizGet('tel');
+  var footTx = RK_FOOT || ('렉카연대 1599-4984 | ' + (footTel && footTel.indexOf('1599-4984') !== 0 ? footTel : '010-8753-4982') + ' | 전국 24시간 출동');
   x.fillStyle = '#c2185b'; x.font = '900 21px ' + FT;
-  x.fillText('렉카연대 1599-4984 | 010-4949-1079 | 전국 24시간 출동', P + 2, y + 52);
+  x.fillText(footTx, P + 2, y + 52);
   return c;
 }
 
