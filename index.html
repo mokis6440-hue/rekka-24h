@@ -9760,6 +9760,8 @@ function replyFee(sec, withCrane, risk, low) {
   var s = head + '\n';
   if (hbn) s += '• 하체작업: ' + f.name + ' 건당 ' + won0(hbFee(sec)) + (hbn > 1 ? ' × ' + hbn + '건 = ' + won0(hbn * hbFee(sec)) : '')
     + ' — 추가 작업 시 건별 고정금액 추가 합산\n';
+  /* v43(#23553) — '크레인 쓰면?'처럼 구난장비를 물으면 그 구간 장비 사용료를 같은 답변에 보여 준다 */
+  if (withCrane && f.crane) s += '• 크레인 등 구난장비 (4시간 기준): ' + won0(f.crane) + ' 별도 — 장비 종류 | 현장 여건에 따라 사전 협의\n';
   s += loadLineText(cond, low);
   if (tot.adj.length) {
     var names = [], i;
@@ -12541,6 +12543,33 @@ var VEH_TIP = '📩 상황실전송은 상황실(010-4949-1079) 문자 화면을
    합쳐 해석한다. 차종을 다시 말하면 고객이 말한 쪽을 먼저 본다. */
 var RK_FOLLOW_PH = '추가 질문을 입력 후 보내기를 눌러 주세요 (예: 20키로면?, 크레인 쓰면?)';
 
+/* 세션 기억 — 채팅에 적힌 차종·톤수·적재·출동 유형(rkVehSaid)과 패널에 적은 시각(rkVehPanelAt).
+   둘 중 더 최근 것을 그 세션의 차량 정보로 본다 (#23588 양방향 호환). */
+var rkVehSaid = {car: '', at: 0};
+var rkVehPanelAt = 0;
+
+/* 알아들은 칩 말만 골라 '8.5톤 볼보트럭 냉동탑차 (만짐) | 긴급견인'처럼 정리한다 */
+function rkVehComposeClean(st) {
+  if (!st) return '';
+  var veh = PFQ_VEH_KEYS.map(function (k) { return st[k]; }).filter(Boolean).join(' ');
+  var load = st.load ? '(' + st.load + ')' : '';
+  var out = [veh, load].filter(Boolean).join(' ');
+  if (st.type) out += (out ? ' | ' : '') + st.type;
+  return out.trim();
+}
+
+/* 채팅으로 말한 차량 정보를 세션 기억에 남긴다 — 새 차종을 말하면 그 차종으로 갈아탄다 */
+function rkVehRememberText(text) {
+  var q = String(text || '').trim();
+  if (!q) return;
+  var st = pfqParse(q);
+  /* 차종(톤수·브랜드·화물차 이름)을 말했을 때만 기억을 갈아탄다 —
+     '크레인'처럼 장비 이름만 나온 말이 차종 기억을 덮어쓰지 않게 한다 */
+  if (!st.ton && !st.carDom && !st.carImp && !st.truckDom && !st.truckImp) return;
+  var car = rkVehComposeClean(st);
+  if (car) rkVehSaid = {car: car, at: Date.now()};
+}
+
 /* 지금까지 적은 차량 정보 — 가장 최근 말풍선의 칸 → photoMemo 순서 */
 function rkVehMemText() {
   var car = '', note = '';
@@ -12553,6 +12582,8 @@ function rkVehMemText() {
   } catch (e) {}
   if (!car) car = phClean(photoMemo.car, 60);
   if (!note) note = phClean(photoMemo.note, 160);
+  /* 채팅에서 더 최근에 말한 차량이 있으면 그것을 쓴다 (#23588) */
+  if (rkVehSaid.car && (!car || rkVehSaid.at > rkVehPanelAt)) return {car: rkVehSaid.car, note: note};
   return {car: car, note: note};
 }
 
@@ -12723,6 +12754,7 @@ function addVehicleIntake(b) {
     var t = ev && ev.target;
     if (t && t.className === 'pf-car' && phClean(t.value, 60)) photoMemo.car = phClean(t.value, 60);
     else if (t && t.className === 'pf-memo' && phClean(t.value, 160)) photoMemo.note = phClean(t.value, 160);
+    if (t && (t.className === 'pf-car' || t.className === 'pf-memo')) rkVehPanelAt = Date.now();   /* v43 — 패널이 가장 최근 (#23588) */
     phEcho(b);
   });
   form.appendChild(tgl);
@@ -13311,6 +13343,7 @@ function rkVehFeeReply(info) {
   var car = String((info && info.car) || '').trim();
   var note = String((info && info.note) || '').trim();
   var q = (car + ' ' + note).replace(/\s+/g, ' ').trim();
+  q = rkVehWithContext(q);   /* v43(#23588) — 차종 없이 적은 짧은 문의는 기억한 차량과 합쳐 해석 */
   if (!q) { rkAskMoreBubble(); return true; }
   if (!/요금|비용|얼마|견적|가격|구난|견인|출동|빠짐|빠져|빠진|갇힘|고립|전복|전도|추락|침수|고장|사고|렉카/.test(q)) { rkAskMoreBubble(); return true; }
   if (window._rkVehFeeAt && Date.now() - window._rkVehFeeAt < 1500) return false;   /* 연달아 눌러도 한 번만 */
@@ -13601,6 +13634,7 @@ function showPhotoBubble(list, stamped, partFail) {
     var t = ev && ev.target;
     if (t && t.className === 'pf-car') photoMemo.car = phClean(t.value, 60);
     else if (t && t.className === 'pf-memo') photoMemo.note = phClean(t.value, 160);
+    if (t && (t.className === 'pf-car' || t.className === 'pf-memo')) rkVehPanelAt = Date.now();   /* v43 — 패널이 가장 최근 (#23588) */
     phEcho(b);
   });
   form.appendChild(tgl);
@@ -16394,6 +16428,7 @@ function handleUser(raw, fromVoice) {
   helloStop();
   /* v43(#23553) — 차량 정보 입력에서 고른 차종·톤수·적재·위치를 기억해, 차종을 다시 말하지 않은
      짧은 추가질문은 그 기억과 합쳐 해석한다 (말풍선에 보이는 글은 고객이 쓴 그대로) */
+  rkVehRememberText(t);   /* 이번에 말한 차종·톤수·적재도 세션 기억에 남긴다 (새 차종이면 갈아탄다) */
   var tq = rkVehWithContext(t);
   /* 새 질문이 들어오면 이전 답변 음성은 즉시 끊고, 써지던 타자기도 마저 완성한다 */
   stopSpeaking();
