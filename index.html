@@ -7257,6 +7257,7 @@
   body.kb-open .act-row,
   body.kb-open .lang-line,
   body.kb-open .install-row,
+  body.kb-open .install-bar,
   body.kb-open #v-log .bub.ai.hello { display: none; }
   body.kb-open .center { flex: 1 1 auto; min-height: 0; }
   body.kb-open .center-spacer,
@@ -7270,6 +7271,200 @@
   }
   body.kb-open .log { flex: 1 1 auto; min-height: 0; max-height: none; }
   body.kb-open .bottom > *:not(.toast) { display: none; }
+
+  /* ── v44(#23644 #23657) — 글쓰기 전 가운데 네모 풍선(정사각 카드) ──
+     키보드가 올라와 아직 대화가 없을 때(body.cc-on), '← 이전으로' 아래 넓은 자리에
+     둥근 네모 카드를 띄우고 그 상단 왼쪽 커서에서 바로 글을 쓰게 한다.
+     카드와 아래 입력창은 같은 글을 실시간으로 주고받는다(양방향 동기화).
+     보내기를 누르면 카드는 사라지고 그 자리에 질문·답변 말풍선이 이어진다. */
+  .compose { display: none; }
+  body.cc-on .compose {
+    display: grid;
+    place-items: center;
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+    padding: 2px 0 4px;
+  }
+  /* 글쓰기 화면에서는 인사 카드·대화 칸을 접어 카드가 가운데를 넓게 쓴다 */
+  body.cc-on .log { flex: 0 0 0; min-height: 0; max-height: 0; padding: 0; overflow: hidden; }
+  body.cc-on .top,
+  body.cc-on .wx-stage,
+  body.cc-on .love-stage,
+  body.cc-on .beach,
+  body.cc-on .orb,
+  body.cc-on .vstate,
+  body.cc-on .act-row,
+  body.cc-on .lang-line,
+  body.cc-on .install-row,
+  body.cc-on .install-bar,
+  body.cc-on #v-log .bub.ai.hello { display: none; }
+  body.cc-on .center { flex: 1 1 auto; min-height: 0; }
+  body.cc-on .center-spacer,
+  body.cc-on .center-spacer.tail { flex: 0 0 2px; }
+  body.cc-on .orb-zone { flex: 0 0 auto; min-height: 0; padding: 0; }
+  body.cc-on .rk-back-chip { position: static; transform: none; display: inline-flex; margin: 2px auto 6px; }
+  body.cc-on .bottom > *:not(.toast) { display: none; }
+  .compose-card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    border: 1.5px solid #f2c4d4;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff);
+    box-shadow: 0 10px 24px rgba(190, 18, 60, .10), 0 2px 6px rgba(190, 18, 60, .05);
+    overflow: hidden;
+    transition: border-color .16s ease, box-shadow .16s ease;
+  }
+  .compose-card:focus-within {
+    border-color: #f472b6;
+    box-shadow: 0 0 0 3px rgba(244, 114, 182, .16), 0 10px 24px rgba(190, 18, 60, .10);
+  }
+  .compose-body { position: relative; flex: 1 1 auto; min-height: 0; }
+  .compose-ta {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 14px 14px 6px;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    resize: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.55;
+    letter-spacing: -0.2px;
+    -webkit-appearance: none;
+    appearance: none;
+    caret-color: #e11d6b;
+  }
+  /* 빈 카드에서는 진짜 커서를 감추고 안내줄의 깜빡이는 커서(|)만 보인다 */
+  .compose-ta.is-empty { caret-color: transparent; }
+  .compose-hint {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 3px;
+    pointer-events: none;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: -0.2px;
+    color: #8b93a1;
+    overflow: hidden;
+  }
+  .compose-hint .cc-caret {
+    flex: 0 0 auto;
+    width: 2px;
+    height: 18px;
+    margin-top: 1px;
+    border-radius: 1px;
+    background-color: transparent; background-image: linear-gradient(#e11d6b, #e11d6b);
+    animation: ccBlink 1.05s steps(1, end) infinite;
+  }
+  @keyframes ccBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .compose-card:not(.cc-empty) .compose-hint { display: none; }
+  @media (prefers-reduced-motion: reduce) { .compose-hint .cc-caret { animation: none; } }
+  .compose-foot {
+    position: relative;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 4px 10px 10px;
+  }
+  .compose-foot .cc-photo {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid #f2c4d4;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff);
+    color: #be123c;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(190, 18, 60, .10);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .compose-foot .cc-photo:active { transform: translateY(1px); }
+  .compose-foot .cc-send {
+    flex: 0 0 auto;
+    min-width: 74px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
+    color: #fff;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 12.5px;
+    line-height: 1.2;
+    letter-spacing: -0.2px;
+    text-shadow: 0 1px 1px rgba(157, 23, 77, 0.22);
+    box-shadow: 0 0 0 1px rgba(236, 72, 153, 0.16), 0 4px 12px rgba(236, 72, 153, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    cursor: pointer;
+    transition: background .3s ease, box-shadow .3s ease, transform .15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* 글이 적히면 아래 입력창의 보내기와 같은 로열 블루로 — '이제 보낼 수 있다' */
+  body.cc-on:has(.compose-ta:not(.is-empty)) .compose-foot .cc-send {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.18), 0 4px 12px rgba(37, 99, 235, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    text-shadow: 0 1px 1px rgba(30, 64, 175, 0.28);
+  }
+  .compose-foot .cc-send:active { transform: translateY(1px); }
+  /* 카드 안 📷 — 입력창 위 작은 촬영 | 갤러리 메뉴 */
+  .cc-photo-wrap { position: relative; display: inline-flex; }
+  .cc-photo-menu {
+    position: absolute;
+    right: -4px;
+    bottom: calc(100% + 6px);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 14px;
+    border: 1.5px solid #f2c4d4;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff);
+    box-shadow: 0 10px 22px rgba(190, 18, 60, .16);
+    z-index: 3;
+  }
+  .cc-photo-menu[hidden] { display: none; }
+  .cc-photo-menu button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 10px;
+    background-color: transparent; background-image: linear-gradient(#fff6f9, #fff6f9);
+    color: #7a2c46;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .cc-photo-menu button:active { background-color: transparent; background-image: linear-gradient(#ffe9f1, #ffe9f1); }
 
   /* ── 야간(다크) 모드 브라우저에서도 밝은 흰 바탕·분홍 테마 고정 (#22527 · v38) ──
      삼성 인터넷·크롬의 '웹사이트 어둡게' 가 색을 반전해도 이 화면은 항상 라이트다. */
@@ -7582,13 +7777,36 @@
       <div class="bub ai hello"><div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br>견인 | 구난 | 요금 | 긴급출동 | 대형렉카<br>내위치 | 사고차수리 | 폐차 | 무료견적</div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.<br>가장 가까운 업체에서 빠르게 출동합니다.</div></div></div>
     </div>
 
+    <!-- v44(#23644 #23657) — 글쓰기 전 가운데 네모 풍선: 상단 왼쪽 커서에서 바로 입력,
+         아래 입력창과 같은 글을 실시간으로 주고받는다(어느 쪽 보내기든 같은 길로 전송) -->
+    <div class="compose" id="v-compose">
+      <div class="compose-card cc-empty" id="v-compose-card">
+        <div class="compose-body">
+          <textarea id="v-compose-ta" class="compose-ta is-empty" rows="4" autocomplete="off"
+                    enterkeyhint="send" aria-label="문의 내용 작성"
+                    placeholder=""></textarea>
+          <div class="compose-hint" id="v-compose-hint" aria-hidden="true"><span class="cc-caret"></span><span>차종과 거리만 알려 주세요 · 예) 5톤 견인 20km</span></div>
+        </div>
+        <div class="compose-foot">
+          <span class="cc-photo-wrap">
+            <button type="button" class="cc-photo" onclick="ccPhotoMenu(event)" aria-label="현장 사진 첨부 — 촬영 | 갤러리 선택"><span aria-hidden="true">📷</span></button>
+            <span class="cc-photo-menu" id="cc-photo-menu" hidden>
+              <button type="button" onclick="ccPhoto('cam')"><span aria-hidden="true">📸</span>지금 촬영하기</button>
+              <button type="button" onclick="ccPhoto('gal')"><span aria-hidden="true">🖼️</span>갤러리에서 보내기</button>
+            </span>
+          </span>
+          <button type="button" class="cc-send" id="v-compose-send" onclick="rkCcSend(event)" aria-label="문의 보내기">보내기</button>
+        </div>
+      </div>
+    </div>
+
     <div class="act-row">
       <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 상담 | 눌러서 말씀하세요"><span class="talk-label">실시간 반응형 상담</span><span class="talk-wave" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path class="w1" d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path class="w2" d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg><span class="talk-txt">말하기</span></span></button>
     </div>
 
     <form class="ask" onsubmit="return submitVoiceForm(event)">
       <input id="v-input" type="text" autocomplete="off" enterkeyhint="send" aria-label="글로 물어보기" placeholder=" "
-             onfocus="document.body.classList.add('typing')" onblur="setTimeout(function(){document.body.classList.remove('typing');}, 150)">
+             onfocus="rkTypeFocus()" onblur="rkTypeBlur()">
       <span class="ask-hint" id="ask-hint" aria-hidden="true"><span class="hint-txt" id="ask-hint-txt">글로 물어보기 | 예) 5톤 요금</span><span class="hint-caret" id="ask-hint-caret">▏</span></span>
       <label class="photo-pick" title="현장 사진 첨부" aria-label="현장 사진 첨부 — 촬영 | 갤러리 선택" onclick="togglePhotoMenu(event)"><span aria-hidden="true">📷</span></label>
       <div class="photo-menu" id="photo-menu" hidden>
@@ -9493,16 +9711,6 @@ function replyRecoverAsk() {
 function replyEnd() {
   var text = '알겠습니다. 출동이나 위치 전송이 필요하시면 아래 버튼이나 로고를 눌러 주세요!';
   var bub = addBub('ai', text);
-  if (bub) {
-    var row = document.createElement('div');
-    row.className = 'bub-acts';
-    var a = document.createElement('a');
-    a.className = 'bub-act call';
-    a.href = 'tel:15994984';
-    a.textContent = '📞 1599-4984 전화';
-    row.appendChild(a);
-    bub.appendChild(row);
-  }
   appendSmsAction(bub, '01049491079', '📩 010-4949-1079', smsBody('[렉카연대 출동 요청]'));
   say(text);
 }
@@ -9514,16 +9722,6 @@ function replyEta() {
   var wlE = wxLineText();
   if (wlE) text += '\n' + wlE;
   var bub = addBub('ai', text);
-  if (bub) {
-    var row = document.createElement('div');
-    row.className = 'bub-acts';
-    var a = document.createElement('a');
-    a.className = 'bub-act call';
-    a.href = 'tel:15994984';
-    a.textContent = '📞 1599-4984 전화';
-    row.appendChild(a);
-    bub.appendChild(row);
-  }
   appendSmsAction(bub, '01049491079', '📩 010-4949-1079', smsBody('[렉카연대 출동 요청]'));
   say(text);
 }
@@ -9955,23 +10153,12 @@ function isNearbyShopAsk(low) {
 function replyEmergencyCheck() {
   var text = '해당 긴급출동 작업(배터리·타이어 펑크·비상급유·잠금해제 등)은 차종·규격·현장 위치에 따라 달라 '
     + '출동 기사님과 확인이 필요합니다.'
-    + '\n아래 전화로 연결해 주시면 가장 가까운 출동 기사님과 바로 연결해 드릴게요!';
+    + '\n아래 대표번호 1599-4984 버튼을 누르시면 전문상담 | 상황실 | 대표번호 중에서 골라 가장 가까운 출동 기사님과 바로 연결해 드립니다.';
   rkVehLeft = 1;                     /* 답변 아래 '차량 정보 입력(현장 출동 접수)' 막대 */
   var bub = addBub('ai', text);
   if (!bub) return;
-  /* 전화 두 줄 — 글 아래, 차량 정보 입력 막대 위 */
-  var row = document.createElement('div');
-  row.className = 'bub-acts';
-  var nums = [['15994984', '📞 1599-4984 전화'], ['01049491079', '📞 010-4949-1079 전화']];
-  for (var i = 0; i < nums.length; i++) {
-    var a = document.createElement('a');
-    a.className = 'bub-act call';
-    a.href = 'tel:' + nums[i][0];
-    a.textContent = nums[i][1];
-    row.appendChild(a);
-  }
-  var form = bub.querySelector('.ph-form');
-  if (form) bub.insertBefore(row, form); else bub.appendChild(row);
+  /* v44(#23690) — 말풍선 안 개별 전화 버튼 2개는 걷어냈다.
+     전화는 말풍선 맨 아래 '대표번호 1599-4984' 막대(3개 번호 선택 창)와 첫 화면 버튼으로. */
   say(text);
 }
 
@@ -11058,30 +11245,39 @@ function contactIn(low) {
   return null;
 }
 
-/* 말풍선에 바로 누르는 전화 버튼 */
+/* 말풍선에 바로 누르는 전화 버튼 — v44(#23690) 부터 우리 대표·직통번호는 말풍선에 달지 않는다.
+   (대표번호 1599-4984 | 010-4949-1079 | 010-8753-4982 는 말풍선 맨 아래 큰 막대와 첫 화면 버튼으로)
+   주변 장소 | 업체 번호처럼 그 자리에서 바로 걸 번호만 그대로 단다. */
+var RK_OWN_TEL = {'15994984': 1, '01049491079': 1, '01087534982': 1};
 function appendTelAction(bub, tel, label) {
-  if (!bub) return;
+  if (!bub) return null;
+  var digits = String(tel == null ? '' : tel).replace(/[^0-9]/g, '');
+  if (RK_OWN_TEL[digits]) return null;          /* 우리 번호는 개별 전화 버튼 없이 */
   var row = bub.querySelector('.bub-acts');
   if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
-  /* 접수 말풍선(사진 | 문의 답변)은 출동 접수 전화 대신 010-8753-4982 전문상담 막대 하나로 */
+  /* 접수 말풍선(사진 | 문의 답변)은 출동 접수 전화 대신 대표번호 막대 하나로 */
   if (row.classList && row.classList.contains('vh-acts')) return vhConsultAction(row);
   var a = document.createElement('a');
   a.className = 'bub-act call';
-  a.href = 'tel:' + String(tel).replace(/[^0-9]/g, '');
+  a.href = 'tel:' + digits;
   a.textContent = label || ('📞 ' + tel + ' 전화');
   row.appendChild(a);
   return a;
 }
 
-/* 010-8753-4982 전문상담 — 접수 말풍선 하단 네 번째 100% 막대(전화 아이콘은 넣지 않는다) */
+/* v44(#23690 #23711) — 접수 말풍선 하단 네 번째 100% 막대 = '대표번호 1599-4984'
+   첫 화면 대표번호 버튼과 같은 이름 · 같은 동작 — 바로 걸지 않고 '전문상담이 필요하세요?'
+   3개 번호 선택 창(전문상담 010-8753-4982 | 상황실 010-4949-1079 | 대표번호 1599-4984)을 연다 */
 function vhConsultAction(row) {
   if (!row) return null;
   var ex = row.querySelector('.bub-act.vh-consult');
   if (ex) return ex;
   var a = document.createElement('a');
   a.className = 'bub-act call vh-consult';
-  a.href = 'tel:01087534982';
-  a.textContent = '010-8753-4982 전문상담';
+  a.href = 'tel:15994984';                     /* 창이 없을 때만 그대로 걸린다(openCallAsk가 취소) */
+  a.textContent = '대표번호 1599-4984';
+  a.setAttribute('aria-label', '대표번호 1599-4984 — 전문상담 | 상황실 | 대표번호 중 선택');
+  a.onclick = function (ev) { return openCallAsk(ev); };
   row.appendChild(a);
   return a;
 }
@@ -12602,7 +12798,9 @@ function rkVehWithContext(t) {
   return mem.car + ' ' + q;
 }
 
-/* '💬 추가질문' 줄 — 차량 정보 입력 막대 바로 아래, 누르면 아래 채팅 입력창으로 바로 간다 */
+/* '💬 추가질문' 줄 — v44(#23690) 부터 화면에는 쓰지 않는다.
+   (차량 정보 입력 막대 아래 알약 버튼은 걷어내고, 아래 고정 입력창에서 바로 이어 묻는다)
+   함수는 남겨 둔다 — 예전 화면과 다른 자리에서 부를 수 있다. */
 function vhFollowRow() {
   var wrap = document.createElement('div');
   wrap.className = 'vh-follow';
@@ -12759,7 +12957,7 @@ function addVehicleIntake(b) {
   });
   form.appendChild(tgl);
   form.appendChild(fbody);
-  form.appendChild(vhFollowRow());   /* v43(#23553) — '💬 추가질문' */
+  /* v44(#23690) — 말풍선 안 '💬 추가질문' 알약 버튼은 걷어냈다(아래 고정 입력창으로 바로 쓰면 된다) */
 
   /* ② 상황실전송 → ③ 공유 | 접수 내용 복사(반반) → ④ 010-8753-4982 전문상담 — 모두 100% 폭 */
   var row = document.createElement('div');
@@ -13639,7 +13837,7 @@ function showPhotoBubble(list, stamped, partFail) {
   });
   form.appendChild(tgl);
   form.appendChild(fbody);
-  form.appendChild(vhFollowRow());   /* v43(#23553) — '💬 추가질문' */
+  /* v44(#23690) — 말풍선 안 '💬 추가질문' 알약 버튼은 걷어냈다(아래 고정 입력창으로 바로 쓰면 된다) */
 
   /* ② 상황실전송 → ③ 공유 | 접수 내용 복사(반반) → ④ 010-8753-4982 전문상담 — 모두 100% 폭 */
   var row = document.createElement('div');
@@ -13843,6 +14041,188 @@ function rkKbArm(delay) {
     });
   }
   rkKbCheck();
+})();
+
+/* ── v44(#23644 #23657) — 글쓰기 전 가운데 네모 풍선 ──
+   아직 대화가 없는데 입력칸에 커서가 들어오면(body.typing), 가운데 빈 자리에 정사각 카드를
+   띄우고 커서를 그 카드 상단 왼쪽으로 올린다. 카드 안 글과 아래 입력창(#v-input)의 글은
+   실시간으로 서로 옮겨 적혀 어느 쪽에서 보내기를 눌러도 같은 길로 전송된다. */
+var rkCcLock = false;      /* 값을 서로 옮겨 적을 때 되돌아오는 input 이벤트를 막는다 */
+var rkCcArmed = true;      /* 글쓰기 화면에 새로 들어온 순간 — 커서를 카드로 한 번 올린다 */
+function rkCcCard() { return document.getElementById('v-compose-card'); }
+function rkCcTa() { return document.getElementById('v-compose-ta'); }
+function rkCcBar() { return document.getElementById('v-input'); }
+/* 글쓰기 화면인가 — 입력칸에 커서가 있고(typing), 아직 대화가 없고, 상세 안내도 아닌 때 */
+function rkCcWant() {
+  var b = document.body;
+  return b.classList.contains('typing') && !b.classList.contains('chatting') &&
+         !b.classList.contains('details-open');
+}
+function rkCcPaint() {
+  var ta = rkCcTa(), card = rkCcCard();
+  if (!ta || !card) return;
+  var empty = !ta.value;
+  if (ta.classList.contains('is-empty') !== empty) ta.classList.toggle('is-empty', empty);
+  if (card.classList.contains('cc-empty') !== empty) card.classList.toggle('cc-empty', empty);
+}
+function rkCcUpdate() {
+  var card = rkCcCard();
+  if (!card) return;
+  var on = rkCcWant();
+  var was = document.body.classList.contains('cc-on');
+  if (on !== was) document.body.classList.toggle('cc-on', on);
+  if (!on) {
+    /* 화면을 떠날 때 — 보낸 뒤(아래 입력창이 비었을 때) 카드에 남은 글도 함께 비운다 */
+    var ta0 = rkCcTa(), bar0 = rkCcBar();
+    if (ta0 && bar0 && !String(bar0.value || '') && ta0.value) { ta0.value = ''; rkCcPaint(); }
+    rkCcArmed = true;   /* 다음 들어올 때 다시 커서를 올린다 */
+    return;
+  }
+  var ta = rkCcTa(), bar = rkCcBar();
+  /* 카드가 새로 열리면 아래 입력창의 글을 카드로 가져온다(양방향 동기화의 시작점) */
+  if (ta && bar && !was && ta.value !== bar.value) { ta.value = bar.value; }
+  rkCcPaint();
+  rkCcSize();
+}
+/* 카드는 남는 자리에 맞춘 정사각 — 가로·세로 중 짧은 쪽을 한 변으로 쓴다 */
+function rkCcSize() {
+  var comp = document.getElementById('v-compose'), card = rkCcCard();
+  if (!comp || !card || !document.body.classList.contains('cc-on')) return;
+  var cs = getComputedStyle(comp);
+  var w = comp.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+  var h = comp.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+  if (!(w > 0) || !(h > 0)) return;
+  var side = Math.max(132, Math.floor(Math.min(w, h)));   /* 너무 작아지면 글을 쓸 수 없게 최소 한변을 둔다 */
+  if (side > w) side = Math.floor(w);
+  card.style.width = side + 'px';
+  card.style.height = side + 'px';
+}
+/* 커서를 카드 상단 왼쪽(적힌 글 끝)으로 — 글쓰기 화면에 들어온 첫 순간 한 번만 */
+function rkCcFocus() {
+  var ta = rkCcTa();
+  if (!ta) return;
+  try { ta.focus({preventScroll: true}); } catch (e) { try { ta.focus(); } catch (e2) { return; } }
+  try { var n = ta.value.length; ta.setSelectionRange(n, n); } catch (e) {}
+  rkCcPaint();
+}
+function rkCcFromTa() {
+  var ta = rkCcTa(), bar = rkCcBar();
+  if (!ta || !bar) return;
+  rkCcLock = true;
+  if (bar.value !== ta.value) bar.value = ta.value;   /* 카드에 쓴 글이 아래 입력창에도 그대로 */
+  rkCcLock = false;
+  rkCcPaint();
+}
+function rkCcFromBar() {
+  var ta = rkCcTa(), bar = rkCcBar();
+  if (!ta || !bar) return;
+  if (rkCcLock) return;
+  if (ta.value !== bar.value) {
+    rkCcLock = true;
+    ta.value = bar.value;                             /* 아래 입력창에 쓴 글이 카드에도 그대로 */
+    rkCcLock = false;
+  }
+  rkCcPaint();
+}
+/* 어느 쪽 보내기든 같은 길 — 카드 글을 아래 입력창에 옮겨 적고 그 입력창 값으로 전송한다 */
+function rkCcSend(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  var ta = rkCcTa(), bar = rkCcBar();
+  if (ta && bar) bar.value = ta.value;
+  if (!bar) return false;
+  if (!String(bar.value || '').trim()) { rkCcFocus(); return false; }   /* 빈 글은 보내지 않는다 */
+  rkCcPhotoClose();
+  /* 보내기 전에 커서를 아래 입력창으로 넘겨 — 카드가 사라져도 키보드가 내려가지 않는다 */
+  try { bar.focus({preventScroll: true}); } catch (e) { try { bar.focus(); } catch (e2) {} }
+  submitVoiceForm(null);            /* 아래 입력창 보내기와 같은 함수 */
+  if (ta) { ta.value = ''; }
+  rkCcPaint();
+  return false;
+}
+function rkCcPhotoClose() {
+  var m = document.getElementById('cc-photo-menu');
+  if (m) m.hidden = true;
+}
+function ccPhotoMenu(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  var m = document.getElementById('cc-photo-menu');
+  if (!m) return false;
+  m.hidden = !m.hidden;
+  return false;
+}
+function ccPhoto(kind) {
+  rkCcPhotoClose();
+  try {
+    if (kind === 'cam') { var a = document.getElementById('v-photo-cam'); if (a) a.click(); }
+    else { var b = document.getElementById('v-photo'); if (b) b.click(); }
+  } catch (e) {}
+  return false;
+}
+/* 입력칸(#v-input) 커서 — 글쓰기 화면으로 들어오면 카드에 커서를 올리고,
+   키보드가 내려가 입력칸 밖으로 나갔을 때만 body.typing 을 푼다 */
+function rkTypeFocus() {
+  document.body.classList.add('typing');
+  rkCcUpdate();
+  if (rkCcWant() && rkCcArmed) {
+    var a = document.activeElement;
+    if (a && a.id === 'v-input') { rkCcArmed = false; rkCcFocus(); }
+  }
+}
+function rkTypeBlur() {
+  setTimeout(function () {
+    var a = document.activeElement;
+    if (a && (a.id === 'v-input' || a.id === 'v-compose-ta')) return;   /* 카드 ↔ 입력창 이동은 그대로 */
+    document.body.classList.remove('typing');
+    rkCcUpdate();
+  }, 150);
+}
+(function rkCcInit() {
+  var ta = rkCcTa(), bar = rkCcBar();
+  if (!ta) return;
+  ta.addEventListener('input', rkCcFromTa);
+  ta.addEventListener('compositionend', rkCcFromTa);
+  ta.addEventListener('focus', function () {
+    document.body.classList.add('typing');
+    rkCcUpdate();
+  });
+  ta.addEventListener('blur', rkTypeBlur);
+  ta.addEventListener('keydown', function (e) {
+    /* 키보드의 보내기(Enter) — 한글 조합 중 Enter는 조합 확정이므로 건드리지 않는다 */
+    if (e.key !== 'Enter' && e.keyCode !== 13) return;
+    if (e.shiftKey || e.isComposing || e.keyCode === 229) return;
+    e.preventDefault();
+    rkCcSend(e);
+  });
+  if (bar) bar.addEventListener('input', rkCcFromBar);
+  /* 대화가 시작되거나(chatting) 상세 안내가 열리는 등 화면 상태가 바뀌면 카드를 접는다 */
+  try {
+    new MutationObserver(function () { rkCcUpdate(); })
+      .observe(document.body, {attributes: true, attributeFilter: ['class']});
+  } catch (e) {}
+  /* 키보드가 올라오거나 내려가 남는 높이가 바뀔 때마다 카드를 다시 정사각으로 맞춘다 */
+  try {
+    var comp = document.getElementById('v-compose');
+    if (window.ResizeObserver && comp) {
+      new ResizeObserver(function () { rkCcSize(); }).observe(comp);
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', function () { rkCcSize(); });
+    }
+    window.addEventListener('resize', function () { rkCcSize(); });
+  } catch (e) {}
+  /* 카드 밖을 누르면 📷 메뉴를 접는다 */
+  document.addEventListener('click', function (e) {
+    var m = document.getElementById('cc-photo-menu');
+    if (!m || m.hidden) return;
+    if (e.target && e.target.closest && e.target.closest('.cc-photo-wrap')) return;
+    m.hidden = true;
+  }, true);
+  try {
+    /* 폰이 화면을 복원하며 입력칸에 커서를 넣어 두는 경우에도 글쓰기 화면으로 맞춘다 */
+    if (document.activeElement === bar) rkTypeFocus();
+  } catch (e) {}
+  rkCcUpdate();
 })();
 
 function krw(n) {
