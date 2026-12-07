@@ -1617,14 +1617,30 @@
   .love-fig .c-coat { fill: var(--coat); }
   .love-fig .c-coat2 { fill: var(--coat2); }
   .love-fig .c-scarf { fill: var(--scarf); }
-  .love-fig .c-winter { display: none; }
-  /* 봄(3~5월 | 포근한 14~24℃) — 화사한 파스텔 */
+  .love-fig .c-winter, .love-fig .c-summer { display: none; }
+  /* 봄(3~5월 | 포근한 14~24℃) — 화사한 파스텔, 두 코디 */
   .w-spring .love-man { --shirt: #7ed0e6; --pants: #6f92c4; --shoe: #4b6787; }
   .w-spring .love-woman { --dress: #ff9db4; --hem: #ffd36e; --shoe: #d0909f; }
-  /* 겨울(12~2월 | 10℃ 이하) — 코트 차림 */
+  .w-spring.w-look-b .love-man { --shirt: #8fe0c6; --pants: #7aa8a0; --shoe: #4f7a72; }
+  .w-spring.w-look-b .love-woman { --dress: #ffe08a; --hem: #ffb3c8; --shoe: #d6a06a; }
+  /* 겨울(12~2월 | 10℃ 이하) — 코트 차림, 두 코디 */
   .w-winter .love-man { --coat: #2f3f66; --coat2: #c69a63; }
   .w-winter .love-woman { --coat: #f4e8d6; --coat2: #8d2b43; --scarf: #8d2b43; --hem: #a8344b; }
   .w-winter .love-fig .c-winter { display: block; }
+  .w-winter.w-look-b .love-man { --coat: #b98a55; --coat2: #6b4a2f; }
+  .w-winter.w-look-b .love-woman { --coat: #8d3a4a; --coat2: #f4e8d6; --scarf: #f4e8d6; --hem: #f0dcc8; }
+  /* 가을(9~11월 | 14℃ 미만) — 니트 | 자켓 차림, 두 코디 */
+  .w-autumn .love-fig .c-winter { display: block; }
+  .w-autumn .love-man { --coat: #7a5a3f; --coat2: #d9b382; }
+  .w-autumn .love-woman { --coat: #d9a86c; --coat2: #7a3b2a; --scarf: #b5533a; --hem: #a8552f; }
+  .w-autumn.w-look-b .love-man { --coat: #4f5d4a; --coat2: #cbb98f; }
+  .w-autumn.w-look-b .love-woman { --coat: #a8552f; --coat2: #f0dcc8; --scarf: #d9b382; --hem: #8a3a2a; }
+  /* 여름(6~8월 | 25℃ 이상) — 시원한 반팔 | 원피스에 선글라스, 두 코디 */
+  .w-summer .love-fig .c-summer { display: block; }
+  .w-summer .love-man { --shirt: #a9dcf2; --pants: #7fa3cc; --shoe: #f2f5fa; --sleeve: var(--skin); }
+  .w-summer .love-woman { --dress: #9fe0ea; --hem: #ffffff; --shoe: #e6a9b8; --sleeve: var(--skin); }
+  .w-summer.w-look-b .love-man { --shirt: #ffffff; --pants: #b9c7d6; --shoe: #cfd8e2; --sleeve: var(--skin); }
+  .w-summer.w-look-b .love-woman { --dress: #ffc0cb; --hem: #fff4f7; --shoe: #e2a0ad; --sleeve: var(--skin); }
   .love-man { animation: loveLeanMan 78s ease-in-out infinite; transform-origin: 100% 100%; }
   .love-woman { animation: loveLeanWoman 78s ease-in-out infinite; transform-origin: 0% 100%; }
   .love-bob { animation: loveBob 0.5s steps(2, end) infinite; }
@@ -1738,26 +1754,6 @@
   .love-car svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .love-car { animation: loveCar 78s ease-in-out infinite; }
   .love-car .car-body { animation: carBounce .62s ease-in-out infinite alternate; }
-  /* 맑은 날 — 자전거를 타고 달린다(차 대신 자전거) */
-  .love-bike {
-    position: absolute;
-    bottom: 0;
-    left: -52px;
-    width: 44px;
-    height: 26px;
-    opacity: 0;
-    display: none;
-    z-index: 4;
-  }
-  .love-bike svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .w-clear .love-bike { display: block; animation: loveCar 78s ease-in-out infinite; }
-  .w-clear .love-car { display: none; }
-  .love-bike .bike-wh { transform-box: fill-box; transform-origin: 50% 50%; animation: carWheel .55s linear infinite; }
-  .love-bike .bike-crank { transform-box: fill-box; transform-origin: 50% 50%; animation: carWheel 2.2s linear infinite; }
-  .love-bike .car-body { animation: carBounce .5s ease-in-out infinite alternate; }
-  .love-bike .car-wind { animation: carWind .72s ease-in-out infinite alternate; }
-  .love-bike .car-arm { transform-box: fill-box; transform-origin: 50% 0%; animation-duration: 78s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
-  .love-bike .car-hair { transform-box: fill-box; transform-origin: 100% 50%; animation: carHair .75s ease-in-out infinite alternate; }
   @keyframes carBounce { from { transform: translateY(0); } to { transform: translateY(-.7px); } }
   .love-car .car-wind { animation: carWind .72s ease-in-out infinite alternate; }
   @keyframes carWind { from { opacity: .25; transform: translateX(1.6px); } to { opacity: .85; transform: translateX(-1.6px); } }
