@@ -6914,9 +6914,9 @@
     inset: 0;
     z-index: 95;
     display: flex;
-    align-items: flex-end;
+    align-items: stretch;
     justify-content: center;
-    padding: 0 10px calc(10px + env(safe-area-inset-bottom));
+    padding: calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
     background-color: transparent; background-image: linear-gradient(rgba(17, 24, 39, 0.5), rgba(17, 24, 39, 0.5));
     -webkit-backdrop-filter: blur(2px);
     backdrop-filter: blur(2px);
@@ -6925,7 +6925,8 @@
   .qi-card {
     width: 100%;
     max-width: 460px;
-    max-height: 92vh;
+    height: auto;
+    max-height: 100%;
     display: flex;
     flex-direction: column;
     background-color: transparent; background-image: linear-gradient(var(--card), var(--card));
@@ -7390,95 +7391,6 @@
   @keyframes ccBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
   .compose-card:not(.cc-empty) .compose-hint { display: none; }
   @media (prefers-reduced-motion: reduce) { .compose-hint .cc-caret { animation: none; } }
-  .compose-foot {
-    position: relative;
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    padding: 4px 10px 10px;
-  }
-  .compose-foot .cc-photo {
-    flex: 0 0 auto;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    border-radius: 999px;
-    border: 1px solid #f2c4d4;
-    background-color: transparent; background-image: linear-gradient(#fff, #fff);
-    color: #be123c;
-    font-family: inherit;
-    font-size: 16px;
-    line-height: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 1px 3px rgba(190, 18, 60, .10);
-    -webkit-tap-highlight-color: transparent;
-  }
-  .compose-foot .cc-photo:active { transform: translateY(1px); }
-  .compose-foot .cc-send {
-    flex: 0 0 auto;
-    min-width: 74px;
-    padding: 9px 16px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
-    color: #fff;
-    font-family: inherit;
-    font-weight: 800;
-    font-size: 12.5px;
-    line-height: 1.2;
-    letter-spacing: -0.2px;
-    text-shadow: 0 1px 1px rgba(157, 23, 77, 0.22);
-    box-shadow: 0 0 0 1px rgba(236, 72, 153, 0.16), 0 4px 12px rgba(236, 72, 153, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.38);
-    cursor: pointer;
-    transition: background .3s ease, box-shadow .3s ease, transform .15s ease;
-    -webkit-tap-highlight-color: transparent;
-  }
-  /* 글이 적히면 아래 입력창의 보내기와 같은 로열 블루로 — '이제 보낼 수 있다' */
-  body.cc-on:has(.compose-ta:not(.is-empty)) .compose-foot .cc-send {
-    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.18), 0 4px 12px rgba(37, 99, 235, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.34);
-    text-shadow: 0 1px 1px rgba(30, 64, 175, 0.28);
-  }
-  .compose-foot .cc-send:active { transform: translateY(1px); }
-  /* 카드 안 📷 — 입력창 위 작은 촬영 | 갤러리 메뉴 */
-  .cc-photo-wrap { position: relative; display: inline-flex; }
-  .cc-photo-menu {
-    position: absolute;
-    right: -4px;
-    bottom: calc(100% + 6px);
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 6px;
-    border-radius: 14px;
-    border: 1.5px solid #f2c4d4;
-    background-color: transparent; background-image: linear-gradient(#fff, #fff);
-    box-shadow: 0 10px 22px rgba(190, 18, 60, .16);
-    z-index: 3;
-  }
-  .cc-photo-menu[hidden] { display: none; }
-  .cc-photo-menu button {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 12px;
-    border: 0;
-    border-radius: 10px;
-    background-color: transparent; background-image: linear-gradient(#fff6f9, #fff6f9);
-    color: #7a2c46;
-    font-family: inherit;
-    font-size: 12.5px;
-    font-weight: 800;
-    letter-spacing: -0.2px;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-  .cc-photo-menu button:active { background-color: transparent; background-image: linear-gradient(#ffe9f1, #ffe9f1); }
 
   /* ── 야간(다크) 모드 브라우저에서도 밝은 흰 바탕·분홍 테마 고정 (#22527 · v38) ──
      삼성 인터넷·크롬의 '웹사이트 어둡게' 가 색을 반전해도 이 화면은 항상 라이트다. */
@@ -7800,16 +7712,6 @@
                     enterkeyhint="send" aria-label="문의 내용 작성"
                     placeholder=""></textarea>
           <div class="compose-hint" id="v-compose-hint" aria-hidden="true"><span class="cc-caret"></span><span>차종과 거리만 알려 주세요 · 예) 5톤 견인 20km</span></div>
-        </div>
-        <div class="compose-foot">
-          <span class="cc-photo-wrap">
-            <button type="button" class="cc-photo" onclick="ccPhotoMenu(event)" aria-label="현장 사진 첨부 — 촬영 | 갤러리 선택"><span aria-hidden="true">📷</span></button>
-            <span class="cc-photo-menu" id="cc-photo-menu" hidden>
-              <button type="button" onclick="ccPhoto('cam')"><span aria-hidden="true">📸</span>지금 촬영하기</button>
-              <button type="button" onclick="ccPhoto('gal')"><span aria-hidden="true">🖼️</span>갤러리에서 보내기</button>
-            </span>
-          </span>
-          <button type="button" class="cc-send" id="v-compose-send" onclick="rkCcSend(event)" aria-label="문의 보내기">보내기</button>
         </div>
       </div>
     </div>
@@ -13953,12 +13855,17 @@ var rkClickBlockUntil = 0;
 
 function submitVoiceForm(ev) {
   if (ev) ev.preventDefault();
+  var inp = document.getElementById('v-input');
+  var t = inp ? inp.value : '';   /* 자막을 지우기 전에 보낼 문장을 먼저 읽는다 */
+  /* v44(#23812) — 빈 글에 보내기를 누르면 보내지 않고 커서만 글쓰기 칸으로 돌린다 */
+  if (!String(t || '').trim()) {
+    try { if (document.body.classList.contains('cc-on')) rkCcFocus(); } catch (e) {}
+    return false;
+  }
   var now = Date.now();
   if (now - rkAskAt < 250) return false;   /* 0.25초 안의 중복 보내기만 버린다 — 바로 다음 질문은 즉시 받는다 */
   rkAskAt = now;
   rkClickBlockUntil = now + 450;
-  var inp = document.getElementById('v-input');
-  var t = inp ? inp.value : '';   /* 자막을 지우기 전에 보낼 문장을 먼저 읽는다 */
   /* 듣는 중에 보내기를 누르면 인식을 먼저 닫는다 — 같은 말이 두 번 질문되지 않게 */
   if (listening || recog) stopListening();
   setLiveCaption('', false);
@@ -14147,32 +14054,11 @@ function rkCcSend(ev) {
   if (ta && bar) bar.value = ta.value;
   if (!bar) return false;
   if (!String(bar.value || '').trim()) { rkCcFocus(); return false; }   /* 빈 글은 보내지 않는다 */
-  rkCcPhotoClose();
   /* 보내기 전에 커서를 아래 입력창으로 넘겨 — 카드가 사라져도 키보드가 내려가지 않는다 */
   try { bar.focus({preventScroll: true}); } catch (e) { try { bar.focus(); } catch (e2) {} }
   submitVoiceForm(null);            /* 아래 입력창 보내기와 같은 함수 */
   if (ta) { ta.value = ''; }
   rkCcPaint();
-  return false;
-}
-function rkCcPhotoClose() {
-  var m = document.getElementById('cc-photo-menu');
-  if (m) m.hidden = true;
-}
-function ccPhotoMenu(ev) {
-  if (ev && ev.preventDefault) ev.preventDefault();
-  if (ev && ev.stopPropagation) ev.stopPropagation();
-  var m = document.getElementById('cc-photo-menu');
-  if (!m) return false;
-  m.hidden = !m.hidden;
-  return false;
-}
-function ccPhoto(kind) {
-  rkCcPhotoClose();
-  try {
-    if (kind === 'cam') { var a = document.getElementById('v-photo-cam'); if (a) a.click(); }
-    else { var b = document.getElementById('v-photo'); if (b) b.click(); }
-  } catch (e) {}
   return false;
 }
 /* 입력칸(#v-input) 커서 — 글쓰기 화면으로 들어오면 카드에 커서를 올리고,
@@ -14231,13 +14117,6 @@ function rkTypeBlur() {
     }
     window.addEventListener('resize', function () { rkCcSize(); });
   } catch (e) {}
-  /* 카드 밖을 누르면 📷 메뉴를 접는다 */
-  document.addEventListener('click', function (e) {
-    var m = document.getElementById('cc-photo-menu');
-    if (!m || m.hidden) return;
-    if (e.target && e.target.closest && e.target.closest('.cc-photo-wrap')) return;
-    m.hidden = true;
-  }, true);
   try {
     /* 폰이 화면을 복원하며 입력칸에 커서를 넣어 두는 경우에도 글쓰기 화면으로 맞춘다 */
     if (document.activeElement === bar) rkTypeFocus();
