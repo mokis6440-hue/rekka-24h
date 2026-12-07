@@ -6219,7 +6219,7 @@
             <label class="calc-f calc-opt" for="c-car">차량번호 (선택)
               <input id="c-car" type="text" autocomplete="off" maxlength="16" placeholder="예) 경기96자1904">
             </label>
-            <label class="calc-f calc-opt" for="c-route">구간 출발 → 도착 (선택)
+            <label class="calc-f calc-opt" for="c-route">견인지 (출발 경유 도착) (선택)
               <input id="c-route" type="text" autocomplete="off" maxlength="60" placeholder="예) 평택 → 수원">
             </label>
             <label class="calc-f" for="c-sec">차종 구간 (피견인차 공차중량)
@@ -11951,7 +11951,7 @@ function calcRows(r) {
   var rows = [];
   rows.push({k: '차종 구간', v: f.name + ' | ' + f.range});
   if (r.carNo) rows.push({k: '차량번호', v: r.carNo});
-  if (r.route) rows.push({k: '구간', v: r.route});
+  if (r.route) rows.push({k: '견인지 (출발 경유 도착)', v: r.route});
   rows.push({k: '적재 여부', v: r.loadLabel});
   rows.push({k: '편도 거리', v: calcKmLabel(r)});
   rows.push({k: '기본요금(10km까지)', v: won0(FEE5[0][1][i])});
@@ -12079,7 +12079,7 @@ function calcText() {
   var t = '[' + bizName() + '] 표준 견인요금 산출 내역 (' + r.stamp + ')\n';
   t += '• 차종: ' + f.name + ' | ' + f.range + '\n';
   if (r.carNo) t += '• 차량번호: ' + r.carNo + '\n';
-  if (r.route) t += '• 구간: ' + r.route + '\n';
+  if (r.route) t += '• 견인지: ' + r.route + '\n';
   t += '• 적재: ' + r.loadLabel + '\n';
   t += '• 편도 거리: ' + calcKmLabel(r) + '\n';
   t += '• 기본요금(10km까지): ' + won0(FEE5[0][1][i]) + '\n';
@@ -12307,11 +12307,13 @@ function renderQuoteTablePng(o) {
     x.strokeStyle = '#f3dbe4'; x.lineWidth = 1;
     x.beginPath(); x.moveTo(P, y); x.lineTo(W - P, y); x.stroke();
     x.fillStyle = row.sub ? '#1d4ed8' : '#7b6a72';
-    x.font = (row.sub ? '800 23px ' : '700 21px ') + FT;
+    var kFont = (row.sub ? '800 23px ' : '700 21px ');
+    x.font = kFont + FT;
+    var kw = x.measureText(row.k).width;
+    if (kw > avail * 0.42) { kFont = '700 18px '; x.font = kFont + FT; kw = x.measureText(row.k).width; }
     x.fillText(row.k, P + 18, y + rowH / 2);
     var vFont = row.sub ? '900 25px ' : '800 23px ';
     x.font = vFont + FT;
-    var kw = x.measureText(row.k).width;
     var vw = x.measureText(row.v).width;
     if (kw + vw > avail - 40) { vFont = row.sub ? '900 21px ' : '800 19px '; x.font = vFont + FT; }
     x.fillStyle = row.sub ? '#1d4ed8' : (row.eq ? '#c2185b' : '#211722');
