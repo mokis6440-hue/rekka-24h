@@ -5240,6 +5240,7 @@
   /* 현장 사진 말풍선 — 차량 정보 입력 막대(접이식) + 3버튼 줄 */
   .bub .ph-form { margin: 2px 0 10px; }
   .bub .ph-form .pf-toggle {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -5247,7 +5248,7 @@
     width: 100%;
     box-sizing: border-box;
     margin: 0;
-    padding: 10px 10px;
+    padding: 10px 18px;   /* v43(#23574) — 오른쪽 ▾ 자리를 비워 두어 긴 제목도 한 줄에 앉는다 */
     font-family: inherit;
     font-size: 13px;
     font-weight: 800;
@@ -5260,8 +5261,18 @@
   }
   .bub .ph-form .pf-toggle:active { transform: translateY(1px); }
   .bub .ph-form.open .pf-toggle { border-radius: 12px 12px 0 0; }
-  .bub .ph-form .pf-caret { font-size: 10px; line-height: 1; transition: transform .2s ease; }
-  .bub .ph-form.open .pf-caret { transform: rotate(180deg); }
+  /* v43(#23574) — 제목(차량정보입력 | 현장출동접수 | 추가질문 | 문의작성)이 길어져 ▾는 오른쪽 끝에 세운다 */
+  .bub .ph-form .pf-tgl-txt { font-size: 11.5px; letter-spacing: -0.3px; line-height: 1.3; text-align: center; }
+  .bub .ph-form .pf-caret {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    font-size: 10px;
+    line-height: 1;
+    transform: translateY(-50%);
+    transition: transform .2s ease;
+  }
+  .bub .ph-form.open .pf-caret { transform: translateY(-50%) rotate(180deg); }
   .bub .ph-form .pf-body {
     padding: 9px 10px 8px;
     border: 1px solid #f6d3e0;
@@ -5439,6 +5450,29 @@
     color: #7c6a73;
     white-space: normal;
   }
+  /* v43(#23553) — 차량 정보 입력 막대 바로 아래 '💬 추가질문' — 누르면 아래 채팅 입력창으로 */
+  .bub .ph-form .vh-follow { display: flex; justify-content: flex-end; margin: 5px 0 0; }
+  .bub .ph-form .vh-follow-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border: 1px solid #f6a9c6;
+    border-radius: 999px;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff);
+    color: #be123c;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 900;
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .bub .ph-form .vh-follow-btn:active { transform: translateY(1px); }
+  .bub .ph-form.full .vh-follow { margin: 8px 0 0; }
   .bub .ph-form .pf-tip {
     margin-top: 3px;
     padding: 0 2px;
@@ -12502,6 +12536,67 @@ function photoSmsBody(n, info) {
 var VEH_LINE = "현장 출동을 원하시면 아래 '차량 정보 입력'을 눌러 차종·차량번호·상황을 적어 상황실로 보내 주세요.";
 var VEH_TIP = '📩 상황실전송은 상황실(010-4949-1079) 문자 화면을 엽니다. 보내기만 누르면 접수됩니다.';
 
+/* ── v43(#23553) '💬 추가질문' — 차량 정보 입력에서 적은 차종·톤수·적재·위치를 대화 세션 동안 기억해
+   두고, 아래 채팅창에 짧게 이어 물어도(예: 20키로면 얼마야?, 크레인 쓰면?, 야간이면?) 그 기억과
+   합쳐 해석한다. 차종을 다시 말하면 고객이 말한 쪽을 먼저 본다. */
+var RK_FOLLOW_PH = '추가 질문을 입력 후 보내기를 눌러 주세요 (예: 20키로면?, 크레인 쓰면?)';
+
+/* 지금까지 적은 차량 정보 — 가장 최근 말풍선의 칸 → photoMemo 순서 */
+function rkVehMemText() {
+  var car = '', note = '';
+  try {
+    var log = document.getElementById('v-log');
+    var cars = log ? log.querySelectorAll('.ph-form .pf-car') : [];
+    for (var i = cars.length - 1; i >= 0 && !car; i--) car = phClean(cars[i].value, 60);
+    var memos = log ? log.querySelectorAll('.ph-form .pf-memo') : [];
+    for (var j = memos.length - 1; j >= 0 && !note; j--) note = phClean(memos[j].value, 160);
+  } catch (e) {}
+  if (!car) car = phClean(photoMemo.car, 60);
+  if (!note) note = phClean(photoMemo.note, 160);
+  return {car: car, note: note};
+}
+
+/* 짧은 추가질문이면 기억한 차량 정보를 앞에 붙여 해석한다 (말풍선에 보이는 글은 그대로) */
+function rkVehWithContext(t) {
+  var q = String(t || '').trim();
+  if (!q || q.length > 40) return q;
+  var mem = rkVehMemText();
+  if (!mem.car) return q;
+  /* 차종·톤수를 스스로 말했거나 다른 주제(날씨 | 전화 | 주변 검색)면 그대로 둔다 */
+  if (parseTon(q) !== null || carModelIn(q) || ambModelIn(q) || sectionFromText(q)) return q;
+  if (typeof isWeatherAsk === 'function' && isWeatherAsk(q)) return q;
+  if (/전화|번호|연결해|바꿔\s*줘|날씨|기온/.test(q)) return q;
+  if (!/요금|비용|얼마|견적|가격|키로|km|킬로|거리|크레인|윈치|인양|구난|견인|야간|심야|주말|휴일|적재|특장|고속도로|본선|갓길|추가|그럼|또/.test(q)) return q;
+  /* 차종·톤수·적재·출동 유형만 합친다 — 현재상황 글은 요금 해석을 흔들어 넣지 않는다 */
+  return mem.car + ' ' + q;
+}
+
+/* '💬 추가질문' 줄 — 차량 정보 입력 막대 바로 아래, 누르면 아래 채팅 입력창으로 바로 간다 */
+function vhFollowRow() {
+  var wrap = document.createElement('div');
+  wrap.className = 'vh-follow';
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'vh-follow-btn';
+  btn.textContent = '💬 추가질문';
+  btn.setAttribute('aria-label', '추가질문 — 아래 채팅 입력창에서 이어서 묻기');
+  btn.onclick = function (ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    rkVehFollowAsk();
+  };
+  wrap.appendChild(btn);
+  return wrap;
+}
+
+function rkVehFollowAsk() {
+  var inp = document.getElementById('v-input');
+  if (!inp) return;
+  try { inp.focus({preventScroll: false}); } catch (e) {}
+  inp.setAttribute('placeholder', RK_FOLLOW_PH);
+  setToast(RK_FOLLOW_PH);
+}
+
+
 /* 상황실로 보낼 접수 문구 — 적은 칸만 줄을 만든다 */
 function vehicleSmsBody(info) {
   var now = new Date();
@@ -12548,7 +12643,7 @@ function addVehicleIntake(b) {
   tgl.className = 'pf-toggle';
   tgl.setAttribute('aria-expanded', 'false');
   tgl.setAttribute('data-veh', '1');
-  tgl.innerHTML = '<span class="pf-tgl-txt">차량 정보 입력 (현장 출동 접수)</span><span class="pf-caret" aria-hidden="true">▾</span>';
+  tgl.innerHTML = '<span class="pf-tgl-txt">차량정보입력 | 현장출동접수 | 추가질문 | 문의작성</span><span class="pf-caret" aria-hidden="true">▾</span>';
   var fbody = document.createElement('div');
   fbody.className = 'pf-body';
   fbody.hidden = true;
@@ -12632,6 +12727,7 @@ function addVehicleIntake(b) {
   });
   form.appendChild(tgl);
   form.appendChild(fbody);
+  form.appendChild(vhFollowRow());   /* v43(#23553) — '💬 추가질문' */
 
   /* ② 상황실전송 → ③ 공유 | 접수 내용 복사(반반) → ④ 010-8753-4982 전문상담 — 모두 100% 폭 */
   var row = document.createElement('div');
@@ -13405,9 +13501,8 @@ function phEcho(b) {
   /* 입력값이 있으면 막대에도 표시 (🚗 아이콘 없이 깔끔하게) */
   var tgl = (b && b.querySelector) ? b.querySelector('.pf-toggle .pf-tgl-txt') : null;
   if (tgl) {
-    var isVeh = !!(tgl.parentNode && tgl.parentNode.getAttribute && tgl.parentNode.getAttribute('data-veh'));
-    tgl.textContent = (info.car || info.note) ? '차량 정보 입력 (입력됨)'
-      : (isVeh ? '차량 정보 입력 (현장 출동 접수)' : '차량 정보 입력');
+    /* v43(#23574) — 사장님 지정 문구 한 가지로 고정 (입력 여부는 아래 보낼 내용 줄이 보여 준다) */
+    tgl.textContent = '차량정보입력 | 현장출동접수 | 추가질문 | 문의작성';
   }
 }
 
@@ -13450,7 +13545,7 @@ function showPhotoBubble(list, stamped, partFail) {
   tgl.type = 'button';
   tgl.className = 'pf-toggle';
   tgl.setAttribute('aria-expanded', 'false');
-  tgl.innerHTML = '<span class="pf-tgl-txt">차량 정보 입력</span><span class="pf-caret" aria-hidden="true">▾</span>';
+  tgl.innerHTML = '<span class="pf-tgl-txt">차량정보입력 | 현장출동접수 | 추가질문 | 문의작성</span><span class="pf-caret" aria-hidden="true">▾</span>';
   var fbody = document.createElement('div');
   fbody.className = 'pf-body';
   fbody.hidden = true;
@@ -13510,6 +13605,7 @@ function showPhotoBubble(list, stamped, partFail) {
   });
   form.appendChild(tgl);
   form.appendChild(fbody);
+  form.appendChild(vhFollowRow());   /* v43(#23553) — '💬 추가질문' */
 
   /* ② 상황실전송 → ③ 공유 | 접수 내용 복사(반반) → ④ 010-8753-4982 전문상담 — 모두 100% 폭 */
   var row = document.createElement('div');
@@ -13619,6 +13715,10 @@ function submitVoiceForm(ev) {
   if (listening || recog) stopListening();
   setLiveCaption('', false);
   if (inp) inp.value = '';
+  /* v43(#23553) — '💬 추가질문'으로 띄운 안내 문구는 보낸 뒤 원래대로 되돌린다 */
+  try {
+    if (inp && inp.getAttribute('placeholder') === RK_FOLLOW_PH) inp.setAttribute('placeholder', ' ');
+  } catch (e) {}
   try { window.speechSynthesis.cancel(); } catch (e) {}
   handleUser(t, false);
   return false;
@@ -16292,6 +16392,9 @@ function handleUser(raw, fromVoice) {
   var t = String(raw || '').trim();
   if (!t) return;
   helloStop();
+  /* v43(#23553) — 차량 정보 입력에서 고른 차종·톤수·적재·위치를 기억해, 차종을 다시 말하지 않은
+     짧은 추가질문은 그 기억과 합쳐 해석한다 (말풍선에 보이는 글은 고객이 쓴 그대로) */
+  var tq = rkVehWithContext(t);
   /* 새 질문이 들어오면 이전 답변 음성은 즉시 끊고, 써지던 타자기도 마저 완성한다 */
   stopSpeaking();
   finishAiTyping();
@@ -16315,7 +16418,7 @@ function handleUser(raw, fromVoice) {
   /* 주변 장소 | 일반 검색은 타이핑 지연 없이 이 클릭(제스처) 안에서 바로 답한다
      — 그 답이 네이버지도 새 창을 여는 window.open을 팝업 차단에 걸리지 않게 한다 */
   if (searchAsk(t)) { respond(t); return; }
-  showTyping(function () { respond(t); }, askSeq);
+  showTyping(function () { respond(tq); }, askSeq);
 }
 
 /* 답변 전 약 130ms: 점 세 개 말풍선 + 로고 응답 파동 (즉시 답하는 느낌) */
