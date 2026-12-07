@@ -11817,7 +11817,8 @@ function bizLines() {
   if (b.tel) l.push('연락처 ' + b.tel);
   return l.length ? l : ['렉카연대', '1599-4984'];
 }
-/* 화면 점선 박스·표 이미지와 같은 순서: 사업자등록번호 → 상호 → 대표자 → 업태 → 종목 → 소재지 → 담당자 → 연락처 */
+/* 화면 점선 박스 — 표 이미지와 같은 6줄(사업자등록번호 → 상호 → 대표자 → 업태 → 종목 → 소재지)
+   담당자 | 연락처는 맨 아래 한 줄로 내려 중복 줄을 두지 않는다 */
 function bizBoxLines() {
   var b = bizLoad();
   if (!b) return [];
@@ -11828,8 +11829,6 @@ function bizBoxLines() {
   if (b.type) l.push('업태 ' + b.type);
   if (b.item) l.push('종목 ' + b.item);
   if (b.addr) l.push('소재지 ' + b.addr);
-  if (b.mgr) l.push('담당자 ' + b.mgr);
-  if (b.tel) l.push('연락처 ' + b.tel);
   return l;
 }
 /* 복사 | 문자 | 메일 본문에 넣을 작성자 블록 */
@@ -12292,25 +12291,26 @@ function renderQuoteTablePng(o) {
       opts = opts || {};
       push([{tx: tx, x: 0, size: opts.size || 16, color: opts.color, bold: opts.bold}]);
     }
-    /* 사업자 라벨 — 글자 사이를 띄어 쓰고(상  호 | 대 표 자), 라벨 폭을 하나로 맞춰 값이 세로로 정렬되게 */
-    function spacedLab(l) {
-      var a = String(l).split('');
-      if (a.length === 2) return a[0] + '  ' + a[1];
-      if (a.length === 3) return a.join(' ');
-      return String(l);
+    /* 사업자 라벨 — 청구·견적서(quote.html 최신본)와 같게 14px 회색, 글자를 균등하게 나눠
+       '사업자등록번호' 폭에 꼭 맞춰 오른쪽 끝을 같게 정렬한다 */
+    var LAB_FONT = '600 14px ' + FT;
+    var LAB_W = txtW('사업자등록번호', LAB_FONT);            /* 라벨 칸 폭 */
+    var VAL_X = Math.ceil(LAB_W) + 16;                        /* 값이 시작하는 x */
+    function labelCells(label) {
+      var chars = String(label).split(''), n = chars.length, cells = [], i, cw, x;
+      for (i = 0; i < n; i++) {
+        cw = txtW(chars[i], LAB_FONT);
+        x = n === 1 ? 0 : i * (LAB_W - cw) / (n - 1);         /* 첫 글자 왼쪽 끝 ~ 끝 글자 오른쪽 끝 */
+        cells.push({tx: chars[i], x: x, size: 14, bold: 600, color: '#6b7280'});
+      }
+      return cells;
     }
-    var LAB_ALL = ['사업자등록번호', '상호', '대표자', '업태', '종목', '소재지', '담당자', '연락처'];
-    var labX = 0, li, lw;
-    for (li = 0; li < LAB_ALL.length; li++) {
-      lw = txtW(spacedLab(LAB_ALL[li]), '700 16px ' + FT);
-      if (lw > labX) labX = lw;
-    }
-    labX = Math.ceil(labX) + 14;               /* 라벨 칸 + 라벨·값 사이 여백 */
     function lab(label, val, opts) {
       if (!val) return [];
-      var bold = (opts && opts.bold) || 700;
-      return [{tx: spacedLab(label), x: 0, size: 16, bold: bold, color: opts && opts.color},
-              {tx: String(val), x: labX, size: 16, bold: bold, w: Math.max(80, maxW - labX), color: opts && opts.color}];
+      var out = labelCells(label);
+      out.push({tx: String(val), x: VAL_X, size: 16, bold: (opts && opts.bold) || 700,
+                w: Math.max(80, maxW - VAL_X), color: (opts && opts.color) || '#0f172a'});
+      return out;
     }
     var b = (linesOverride && linesOverride.length) ? null : bizLoad();
     if (linesOverride && linesOverride.length) {
@@ -12320,7 +12320,8 @@ function renderQuoteTablePng(o) {
     } else if (!b) {
       line('렉카연대 | 1599-4984', {size: 17, bold: 900});
     } else {
-      /* 사업자등록번호 → 상호 → 대표자(옆에 직인) → 업태 → 종목 → 소재지 → 담당자 → 연락처(맨 아래) */
+      /* 사업자등록번호 → 상호 → 대표자(옆에 직인) → 업태 → 종목 → 소재지 — 6줄만
+         담당자 | 연락처는 맨 아래 한 줄로 내린다(중복 줄 없이) */
       push(lab('사업자등록번호', b.no));
       push(lab('상호', b.name || '렉카연대', {bold: 900}));
       var ceoRow = model.rows.length;          /* 직인을 이 줄 옆에 둔다 */
@@ -12328,8 +12329,6 @@ function renderQuoteTablePng(o) {
       push(lab('업태', b.type));
       push(lab('종목', b.item));
       push(lab('소재지', b.addr));
-      push(lab('담당자', b.mgr));
-      push(lab('연락처', RK_CONTACT || b.tel));
       model.ceoRow = ceoRow;
     }
     model.h = 20;
@@ -12477,7 +12476,9 @@ function renderQuoteTablePng(o) {
   x.fillText(o.footer || '국토교통부 고시 「구난형 특수자동차 운임 | 요금표」(2020.10.1 시행 | 부가세 포함) 기준', P + 2, y + 18);
   var footTel = bizGet('tel');
   var footTx = RK_FOOT || ('렉카연대 1599-4984 | ' + ((footTel && footTel.indexOf('1599-4984') !== 0) ? (footTel + ' | ') : '') + '전국 24시간 출동');
-  x.fillStyle = '#c2185b'; x.font = '900 17px ' + FT;
+  x.fillStyle = '#c2185b';
+  /* 미니앱(사장님 전용)은 담당 | 연락처 | 메일까지 한 줄에 — 14px 단정하게 */
+  x.font = (RK_FOOT ? '700 14px ' : '900 17px ') + FT;
   x.textAlign = 'center';
   x.fillText(footTx, W / 2, y + 50);
   x.textAlign = 'left';
