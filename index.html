@@ -1829,6 +1829,51 @@
     50% { opacity: 1; }
   }
   @media (prefers-reduced-motion: reduce) { .t-night .love-wrap .acc-lant .lant-glow { animation: none; } }
+  /* 2026-12-07 사장님 지시(#22107) — 남녀 뒤로 강아지 한 마리가 졸졸 따라 걷는다 */
+  .love-dog {
+    position: absolute;
+    bottom: -1px;
+    left: -40px;
+    width: 18px;
+    height: 13px;
+    opacity: 0;
+    z-index: 2;
+    animation: loveDogWalk 78s ease-in-out infinite;
+  }
+  .love-dog svg { display: block; width: 18px; height: 13px; overflow: visible; }
+  .love-dog .dog-bob { animation: dogBob .34s steps(2, end) infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  .love-dog .dog-tail { animation: dogTail .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 100% 100%; }
+  .love-dog .dog-ear { animation: dogEar 1.7s ease-in-out infinite alternate, dogBob .34s steps(2, end) infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+  @keyframes dogBob { 0% { transform: translateY(0); } 100% { transform: translateY(-.7px); } }
+  @keyframes dogTail { from { transform: rotate(-16deg); } to { transform: rotate(14deg); } }
+  @keyframes dogEar { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+  /* 1차(갈 때)에는 남녀보다 앞장서서 신나게, 2차(올 때)에는 뒤에서 졸졸 (#22119) */
+  @keyframes loveDogWalk {
+    0%, 2.6% { left: -40px; opacity: 0; }
+    5% { opacity: 1; }
+    12%, 17% { left: calc(50% + 24px); opacity: 1; }      /* 앞장 */
+    22.5% { left: calc(50% + 66px); opacity: 1; }
+    26% { left: calc(50% + 66px); opacity: 1; }
+    31% { left: calc(100% + 8px); opacity: 1; }
+    33% { left: calc(100% + 8px); opacity: 0; }
+    36% { left: calc(100% + 8px); opacity: 0; }
+    38.5% { opacity: 1; }
+    45% { left: calc(50% + 24px); opacity: 1; }           /* 뒤따라 */
+    47% { left: calc(50% + 16px); opacity: 1; }
+    50% { left: calc(50% + 16px); opacity: 1; }
+    56% { left: calc(50% - 8px); opacity: 1; }
+    60% { left: calc(50% - 8px); opacity: 1; }
+    64.5% { left: -40px; opacity: 1; }
+    66.5%, 100% { left: -40px; opacity: 0; }
+  }
+  /* 도는 방향에 맞춰 강아지도 고개를 돌린다 (2차엔 왼쪽으로) */
+  .love-dog svg { animation: dogFace 78s step-end infinite; }
+  @keyframes dogFace {
+    0%, 32% { transform: scaleX(1); }
+    32.01%, 64.5% { transform: scaleX(-1); }
+    64.51%, 100% { transform: scaleX(1); }
+  }
+  @media (prefers-reduced-motion: reduce) { .love-dog, .love-dog .dog-bob, .love-dog .dog-tail, .love-dog .dog-ear { animation: none; } }
   .w-rain .acc-umb, .w-cloud .acc-umb, .w-snow .acc-umb { display: block; }   /* 비 | 눈 | 흐린 날은 우산 */
   /* 2026-12-07 사장님 지시(#21907) — 바람 불면 우산이 살짝 기울며 흔들린다 (비 | 눈 올 때도 바람에 흔들림) */
   .love-wrap .acc-umb { transform-origin: 47% 88%; }
@@ -6712,6 +6757,21 @@
       <span class="love-heart h1">💕</span>
       <span class="love-heart h2">💖</span>
       <span class="love-heart h3">💕</span>
+
+      <span class="love-dog" aria-hidden="true">
+        <svg viewBox="0 0 20 14" focusable="false">
+          <g class="dog-bob">
+            <g class="dog-tail"><path d="M3.4 6.6c-1.3-.7-1.9-1.9-1.6-3" fill="none" stroke="#cf9a63" stroke-width="1.2" stroke-linecap="round"/></g>
+            <ellipse cx="9.4" cy="8.6" rx="6" ry="3.2" fill="#e8b98a"/>
+            <rect x="5" y="10.6" width="1.5" height="3" rx=".75" fill="#d8a877"/>
+            <rect x="11.4" y="10.6" width="1.5" height="3" rx=".75" fill="#d8a877"/>
+            <circle cx="15.4" cy="6.4" r="3" fill="#f0c79b"/>
+            <path class="dog-ear" d="M13.4 4l-1.2-2.4 2.5 1z" fill="#cf9a63"/>
+            <circle cx="17" cy="6" r=".55" fill="#5b3a22"/>
+            <path d="M17.6 7.5q.7.4 1.4-.1" fill="none" stroke="#5b3a22" stroke-width=".5" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </span>
 
       <div class="love-wrap love-wrap-man">
         <svg class="love-acc acc-umb" viewBox="0 0 34 26">
