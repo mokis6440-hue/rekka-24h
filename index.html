@@ -1315,8 +1315,11 @@
   body.chatting .wx-stage,
   body.details-open .wx-stage,
   body.chatting .wx-chip { display: none; }
+  /* v36 — 첫 화면 가운데 블록(인사 카드 + 상담 + 입력창 + 다국어 안내)을
+     로고 무대에서 살짝(약 15~18px) 내리고, 아래 대표번호 위 여백과 균등하게 나눈다.
+     예전에는 아래 스페이서가 두 배(flex 2)라 블록이 위로 치우쳐 있었다. */
   .center-spacer { flex: 1 1 0; min-height: 0; }
-  .center-spacer.tail { flex: 2 1 0; }
+  .center-spacer.tail { flex: 1 1 0; }
   .orb {
     position: relative;
     width: 104px;
@@ -1596,6 +1599,32 @@
     box-shadow: 0 4px 14px rgba(139, 108, 226, .16);
   }
   .bub.ai { align-self: flex-start; background: var(--card); border: 1.5px solid #f2c4d4; border-bottom-left-radius: 6px; box-shadow: var(--shadow); }
+  /* v36 — 외국인 문의 자동번역 자막: 말풍선 안 구분선 아래 작은 자막 영역
+     질문(고객) = 🇰🇷 한국어 번역 / 답변(렉카연대) = 🇰🇷 한국어 자막 */
+  .bub .rk-sub {
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(124, 58, 237, .30);
+    font-size: 12.5px;
+    line-height: 1.5;
+    letter-spacing: -0.15px;
+    font-weight: 600;
+    color: #463a68;
+    white-space: pre-wrap;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .bub.ai .rk-sub { border-top-color: rgba(219, 39, 119, .26); color: #6d2f4c; }
+  .bub .rk-sub-tag {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: -0.1px;
+    color: #5b21b6;
+  }
+  .bub.ai .rk-sub-tag { color: #be185d; }
+  .bub .rk-sub-tx { display: block; }
   /* 말풍선 오른쪽 위 개별 삭제(✕) — 글자와 겹치지 않게 오른쪽 여백을 넉넉히 */
   #v-log .bub { position: relative; padding-right: 30px; }
   #v-log .bub.me { padding-right: 30px; }
@@ -8376,7 +8405,7 @@ function appendFeeActions(bub, sec, withCrane, risk, customBody, pngModel) {
   var a = document.createElement('a');
   a.className = 'bub-act sms';
   a.href = 'sms:01049491079?body=' + encodeURIComponent(body);
-  a.textContent = '📤 예상비용 문자 보내기';
+  a.textContent = '📤 예상비용 문자 보내기 (회사·보험사)';
 
   var c = document.createElement('button');
   c.type = 'button';
@@ -10432,10 +10461,199 @@ function detectLang(t) {
   return '';
 }
 
+/* ═══ v36 — 외국인 문의 자동번역 자막 ═══════════════════════════════════
+   ① 한글 비율이 낮거나 영문·한자·가나·베트남어 성조가 섞인 문의를 외국어로 감지
+   ② 질문 말풍선: 고객 원문 아래 구분선 + '🇰🇷 한국어 번역: …'
+   ③ 답변 말풍선: 다국어 답변 아래 구분선 + '🇰🇷 한국어 자막: …'
+   ④ 상황실전송 | 내용 복사 본문에도 한국어 번역·자막을 함께 담는다
+   번역은 MyMemory 무료 API → Google gtx → 내장 키워드 사전 순서로 시도해
+   오프라인·차단이어도 항상 한국어 한 줄이 남는다. */
+
+/* 외국어 감지(확장) — 한글이 조금 섞여 있어도 외국어 비중이 크면 외국어 문의로 본다 */
+function rkForeignLang(t) {
+  var s = String(t || '');
+  if (!s.trim()) return '';
+  var hang = (s.match(/[\uac00-\ud7a3]/g) || []).length;
+  var kana = (s.match(/[\u3040-\u309f\u30a0-\u30ff]/g) || []).length;
+  var cjk = (s.match(/[\u4e00-\u9fff]/g) || []).length;
+  var viet = (s.match(/[\u1ea0-\u1ef9\u0103\u00e2\u0111\u00ea\u00f4\u01a1\u01b0\u0102\u00c2\u0110\u00ca\u00d4\u01a0\u01af]/g) || []).length;
+  var lat = (s.match(/[A-Za-z]/g) || []).length;
+  var letters = lat + cjk + kana + viet;
+  if (hang === 0) {
+    if (kana >= 1) return 'ja';
+    if (viet >= 1) return 'vi';
+    if (cjk >= 1) return 'zh';
+    if (lat >= 2) return 'en';
+    return '';
+  }
+  /* 한글과 외국어가 섞인 경우 — 한글 두 배 이상이면 한국어 문의로 둔다 */
+  if (letters >= 4 && hang * 2 < letters) {
+    if (viet >= 2) return 'vi';
+    if (kana >= 2) return 'ja';
+    if (cjk >= 2) return 'zh';
+    if (lat >= 3) return 'en';
+  }
+  return '';
+}
+
+/* 외국어 문의가 렉카·견인 업무인지 — 차량 정보 입력(현장 출동 접수) 막대를 붙일지 결정 */
+function rkBizForeign(low) {
+  return /truck|lorry|trailer|bus|van|car|suv|tow|wrecker|recovery|crane|broke|breakdown|broken|accident|crash|battery|tire|tyre|flat|puncture|highway|expressway|freeway|roadside|engine|stuck|flood|fuel|cost|price|fee|charge|ton|truck|\u62d6\u8f66|\u8d27\u8f66|\u5361\u8f66|\u6545\u969c|\u4e8b\u6545|\u6551\u63f4|\u9ad8\u901f|\u8f6e\u80ce|\u7535\u74f6|\u8d39\u7528|\u4ef7\u683c|\u30ec\u30c3\u30ab\u30fc|\u30c8\u30e9\u30c3\u30af|\u6545\u969c|\u4e8b\u6545|\u6551\u52a9|\u30bf\u30a4\u30e4|\u30d0\u30c3\u30c6\u30ea\u30fc|\u6599\u91d1|\u8cbb\u7528|xe|k\u00e9o|c\u1ee9u h\u1ed9|h\u1ecfng|tai n\u1ea1n|cao t\u1ed1c|l\u1ed1p|\u1eafc quy|gi\u00e1|ph\u00ed/i.test(String(low || ''));
+}
+
+/* 답변 말풍선용 한국어 자막(요약) — 다국어 답변과 같은 내용을 한국어로 */
+var RK_KO_SUB = {
+  en: '영어 고객에게 안내: 전국 24시간 렉카·긴급출동(견인·사고구난·출장정비·타이어·배터리). 차종(톤수)·위치(도로명·IC)·상황을 접수하고, 출동·작업비는 현장에서 기사와 협의(야간·휴일·고속도로 본선·악천후 할증). 접수 1599-4984 · 010-4949-1079.',
+  zh: '중국어 고객에게 안내: 전국 24시간 견인·구난·출장정비·타이어·배터리. 차종(톤수)·위치(도로명·IC)·상황 접수, 요금은 현장에서 기사와 협의(야간·휴일·고속도로 본선·악천후 할증). 접수 1599-4984 · 010-4949-1079.',
+  ja: '일본어 고객에게 안내: 전국 24시간 렉카·긴급출동(견인·사고구난·출장정비·타이어·배터리). 차종(톤수)·위치(도로명·IC)·상황 접수, 요금은 현장에서 기사와 협의(야간·휴일·고속도로 본선·악천후 할증). 접수 1599-4984 · 010-4949-1079.',
+  vi: '베트남어 고객에게 안내: 전국 24시간 견인·구난·출장정비·타이어·배터리. 차종(톤수)·위치(도로명·IC)·상황 접수, 요금은 현장에서 기사와 협의(야간·휴일·고속도로 본선·악천후 할증). 접수 1599-4984 · 010-4949-1079.'
+};
+
+/* 오프라인 폴백 — 핵심 견인·위치·고장·차종 키워드 내장 다국어 사전 */
+var RK_GLOSS = {
+  en: [['broke down', '고장', 'bad'], ['breakdown', '고장', 'bad'], ['broken', '고장', 'bad'], ['accident', '사고', 'bad'], ['crash', '사고', 'bad'], ['collision', '충돌', 'bad'],
+    ['heavy truck', '대형 화물차', 'veh'], ['truck', '화물차', 'veh'], ['lorry', '화물차', 'veh'], ['trailer', '트레일러', 'veh'], ['bus', '버스', 'veh'], ['van', '승합차', 'veh'], ['suv', 'SUV', 'veh'], ['car', '승용차', 'veh'],
+    ['towing', '견인', 'act'], ['tow', '견인', 'act'], ['wrecker', '렉카', 'act'], ['recovery', '구난', 'act'], ['crane', '크레인', 'act'], ['winch', '윈치', 'act'],
+    ['highway', '고속도로', 'place'], ['expressway', '고속도로', 'place'], ['freeway', '고속도로', 'place'], ['parking', '주차장', 'place'], ['road', '도로', 'place'], ['roadside', '도로변', 'place'],
+    ['flat tire', '타이어 펑크', 'bad'], ['puncture', '타이어 펑크', 'bad'], ['tire', '타이어', 'bad'], ['tyre', '타이어', 'bad'], ['battery', '배터리', 'bad'],
+    ['10 ton', '10톤', 'ton'], ['5 ton', '5톤', 'ton'], ['5ton', '5톤', 'ton'], ['1 ton', '1톤', 'ton'], ['ton', '톤', 'ton'],
+    ['stuck', '빠짐', 'bad'], ['flood', '침수', 'bad'], ['engine', '엔진', 'bad'], ['lock', '잠금', 'bad'], ['out of fuel', '연료 없음', 'bad'], ['fuel', '연료', 'bad'],
+    ['cost', '요금', 'money'], ['price', '요금', 'money'], ['fee', '요금', 'money'], ['charge', '요금', 'money'], ['how much', '요금', 'money'], ['dispatch', '출동', 'act'], ['help', '도움 요청', 'act']],
+  zh: [['拖车', '견인', 'act'], ['救援', '구난', 'act'], ['货车', '화물차', 'veh'], ['卡车', '화물차', 'veh'], ['轿车', '승용차', 'veh'], ['大巴', '버스', 'veh'], ['公交', '버스', 'veh'],
+    ['故障', '고장', 'bad'], ['事故', '사고', 'bad'], ['爆胎', '타이어 펑크', 'bad'], ['轮胎', '타이어', 'bad'], ['电瓶', '배터리', 'bad'], ['电池', '배터리', 'bad'],
+    ['高速', '고속도로', 'place'], ['服务区', '휴게소', 'place'], ['停车', '주차장', 'place'], ['费用', '요금', 'money'], ['价格', '요금', 'money'], ['多少钱', '요금', 'money'], ['吨', '톤', 'ton'], ['吊车', '크레인', 'act']],
+  ja: [['レッカー', '견인', 'act'], ['救援', '구난', 'act'], ['トラック', '화물차', 'veh'], ['乗用車', '승용차', 'veh'], ['バス', '버스', 'veh'],
+    ['故障', '고장', 'bad'], ['事故', '사고', 'bad'], ['パンク', '타이어 펑크', 'bad'], ['タイヤ', '타이어', 'bad'], ['バッテリー', '배터리', 'bad'], ['バッテリ', '배터리', 'bad'],
+    ['高速', '고속도로', 'place'], ['サービスエリア', '휴게소', 'place'], ['駐車', '주차장', 'place'], ['料金', '요금', 'money'], ['費用', '요금', 'money'], ['いくら', '요금', 'money'], ['トン', '톤', 'ton'], ['クレーン', '크레인', 'act']],
+  vi: [['kéo xe', '견인', 'act'], ['cứu hộ', '구난', 'act'], ['xe tải', '화물차', 'veh'], ['xe con', '승용차', 'veh'], ['xe khách', '버스', 'veh'],
+    ['hỏng', '고장', 'bad'], ['tai nạn', '사고', 'bad'], ['nổ lốp', '타이어 펑크', 'bad'], ['lốp', '타이어', 'bad'], ['ắc quy', '배터리', 'bad'],
+    ['cao tốc', '고속도로', 'place'], ['trạm dừng', '휴게소', 'place'], ['đỗ xe', '주차장', 'place'], ['giá', '요금', 'money'], ['phí', '요금', 'money'], ['bao nhiêu', '요금', 'money'], ['tấn', '톤', 'ton'], ['cần cẩu', '크레인', 'act']]
+};
+
+/* 문의 키워드를 한국어 한 줄로 — 차종·톤수 / 장소 / 증상 / 요청 / 요금 순서로 자연스럽게 잇는다 */
+function rkKoGloss(lang, text) {
+  var map = RK_GLOSS[lang] || RK_GLOSS.en;
+  var low = String(text || '').toLowerCase();
+  var best = {};
+  for (var i = 0; i < map.length; i++) {
+    var at = low.indexOf(map[i][0]);
+    if (at < 0) continue;
+    var cat = map[i][2];
+    if (!best[cat] || at < best[cat].at) best[cat] = {at: at, ko: map[i][1]};
+  }
+  if (!best.veh && !best.place && !best.bad && !best.act && !best.money) return '외국어 문의 — 원문 확인 필요';
+  var bits = [];
+  if (best.veh) bits.push(best.veh.ko + (best.ton ? ' ' + best.ton.ko : ''));
+  if (best.place) bits.push(best.place.ko + '에서');
+  if (best.bad) bits.push(best.bad.ko);
+  if (best.act) bits.push(best.act.ko);
+  if (best.money) bits.push('요금');
+  return bits.join(' ') + ' 문의';
+}
+
+var rkTrCache = {};
+function rkTrNorm(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+function rkTrKey(s) { return 'k:' + rkTrNorm(s).slice(0, 180); }
+function rkTrCached(s) { return rkTrCache[rkTrKey(s)] || ''; }
+
+/* 화면·문자·복사에 쓸 한국어 번역 — 방금 번역한 값 우선, 없으면 내장 사전 */
+function rkKoKnown(text, lang) {
+  var hit = rkTrCached(text);
+  if (hit) return hit;
+  return rkKoGloss(lang || 'en', text);
+}
+
+function rkTrTimeout(ms) {
+  return new Promise(function (ok, no) { setTimeout(function () { no(new Error('timeout')); }, ms); });
+}
+
+/* 외국어 → 한국어 번역. cb(한국어 문장)은 항상 호출된다 */
+function rkTranslate(text, lang, cb) {
+  var src = rkTrNorm(text);
+  if (!src) { if (cb) cb(''); return; }
+  var hit = rkTrCached(src);
+  if (hit) { if (cb) cb(hit); return; }
+  var done = false;
+  function fin(v, how) {
+    if (done) return;
+    done = true;
+    var out = rkTrNorm(v) || rkKoGloss(lang || 'en', src);
+    rkTrCache[rkTrKey(src)] = out;
+    window._lastKoTr = {src: src, ko: out, lang: lang || 'en', how: how || 'dict', at: Date.now()};
+    if (cb) cb(out);
+  }
+  var pair = {en: 'en|ko', zh: 'zh-CN|ko', ja: 'ja|ko', vi: 'vi|ko'};
+  var mm = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(src.slice(0, 300))
+    + '&langpair=' + (pair[lang] || 'en|ko');
+  function fromMM() {
+    return Promise.race([fetch(mm, {cache: 'no-store'}).then(function (r) { return r.json(); }).then(function (j) {
+      var t = j && j.responseData && j.responseData.translatedText;
+      if (!t || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(t)) throw new Error('bad');
+      return t;
+    }), rkTrTimeout(2200)]);
+  }
+  function fromGT() {
+    var gu = 'https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=' + (lang === 'zh' ? 'zh-CN' : lang)
+      + '&tl=ko&q=' + encodeURIComponent(src.slice(0, 300));
+    return Promise.race([fetch(gu, {cache: 'no-store'}).then(function (r) { return r.json(); }).then(function (j) {
+      var t = ((j && j[0]) || []).map(function (x) { return (x && x[0]) || ''; }).join('');
+      if (!t) throw new Error('bad');
+      return t;
+    }), rkTrTimeout(2200)]);
+  }
+  try {
+    fromMM().catch(fromGT).then(function (t) { fin(t, 'api'); }).catch(function () { fin('', 'dict'); });
+  } catch (e) { fin('', 'dict'); }
+}
+
+/* 말풍선 안 자막 한 줄(구분선 아래). cls: q=질문 한국어 번역 / a=답변 한국어 자막 */
+function rkSubMake(label, text, cls) {
+  var d = document.createElement('div');
+  d.className = 'rk-sub rk-sub-' + (cls || 'q');
+  var tag = document.createElement('span');
+  tag.className = 'rk-sub-tag';
+  tag.textContent = label;
+  var tx = document.createElement('span');
+  tx.className = 'rk-sub-tx';
+  tx.textContent = text || '';
+  d.appendChild(tag);
+  d.appendChild(tx);
+  return d;
+}
+function rkSubSet(bub, ko) {
+  var tx = bub && bub.querySelector ? bub.querySelector('.rk-sub .rk-sub-tx') : null;
+  if (tx) tx.textContent = ko || '';
+}
+
+/* 질문(고객) 말풍선 — 원문 아래 '🇰🇷 한국어 번역' */
+function rkAskSub(bub, text, lang) {
+  if (!bub) return;
+  bub.appendChild(rkSubMake('🇰🇷 한국어 번역', '번역 중…', 'q'));
+  rkTranslate(text, lang, function (ko) {
+    rkSubSet(bub, ko);
+    var log = document.getElementById('v-log');
+    if (log) scrollBubIntoRead(log, bub);
+  });
+}
+
+/* 답변(렉카연대) 말풍선 — 다국어 답변 아래 '🇰🇷 한국어 자막' */
+function rkReplySub(bub, lang) {
+  if (!bub) return;
+  var ko = RK_KO_SUB[lang] || '';
+  if (!ko) return;
+  var d = rkSubMake('🇰🇷 한국어 자막', ko, 'a');
+  var anchor = bub.querySelector ? bub.querySelector('.ph-form, .bub-acts') : null;
+  if (anchor) bub.insertBefore(d, anchor); else bub.appendChild(d);
+  window._lastKoSub = ko;
+}
+
 /* 사장님께 가는 외국인 접수 문자 — 본문은 한국어로 정리 */
-function foreignBody(orig, langLabel) {
+function foreignBody(orig, langLabel, lang) {
   var t = '[렉카연대 외국인 접수 | ' + langLabel + ']\n';
   t += '• 원문: ' + String(orig || '').replace(/\n/g, ' ') + '\n';
+  var ko = rkKoKnown(orig, lang);
+  if (ko) t += '• 한국어 번역: ' + String(ko).replace(/\n/g, ' ') + '\n';
+  if (window._lastKoSub) t += '• 답변 한국어 자막: ' + String(window._lastKoSub).replace(/\n/g, ' ') + '\n';
   t += infoBlock() + '\n';
   t += '• 요금: 출장비용 | 작업비 모두 현장 확인 후 출동 기사와 사전 협의\n';
   t += '• 접수: 1599-4984 | 010-4949-1079 | 010-8753-4982';
@@ -10447,7 +10665,8 @@ function replyForeign(orig, lang) {
   if (!L) { replyVersatile(orig); return; }
   var text = L.text;
   var bub = addBub('ai', text);
-  var btn = appendSmsAction(bub, '01049491079', '📩 010-4949-1079', foreignBody(orig, L.label));
+  rkReplySub(bub, lang);   /* v36 — 답변 아래 '🇰🇷 한국어 자막' */
+  var btn = appendSmsAction(bub, '01049491079', '📩 010-4949-1079', foreignBody(orig, L.label, lang));
   /* 누를 때 위치를 먼저 확인해 좌표 | 지도 링크까지 한국어 본문에 담아 보낸다 */
   if (btn && btn.addEventListener) {
     btn.addEventListener('click', function (ev) {
@@ -10457,7 +10676,7 @@ function replyForeign(orig, lang) {
         if (done) return;
         done = true;
         setToast('');
-        window.location.href = 'sms:01049491079?body=' + encodeURIComponent(foreignBody(orig, L.label));
+        window.location.href = 'sms:01049491079?body=' + encodeURIComponent(foreignBody(orig, L.label, lang));
       };
       if (lastLat && lastLng) { go(); return; }
       setToast('📍 위치를 확인한 뒤 문자 앱으로 넘어갑니다…');
@@ -11217,8 +11436,16 @@ function vehicleSmsBody(info) {
   var t = '[렉카연대 현장 출동 접수]\n';
   if (info && info.car) t += '• 차종/차량번호: ' + info.car + '\n';
   if (info && info.note) t += '• 현장 상황: ' + info.note + '\n';
-  var ask = String((window._lastAsk && window._lastAsk.text) || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  var askRaw = String((window._lastAsk && window._lastAsk.text) || '').replace(/\s+/g, ' ').trim();
+  var ask = askRaw.slice(0, 120);
   if (ask) t += '• 문의 내용: ' + ask + '\n';
+  /* v36 — 외국어 문의는 상황실전송 | 내용 복사에도 한국어 번역을 함께 담는다 */
+  var fAsk = rkForeignLang(askRaw);
+  if (fAsk) {
+    var koAsk = rkKoKnown(askRaw, fAsk);
+    if (koAsk) t += '• 한국어 번역: ' + String(koAsk).replace(/\n/g, ' ') + '\n';
+    if (window._lastKoSub) t += '• 답변 한국어 자막: ' + String(window._lastKoSub).replace(/\n/g, ' ') + '\n';
+  }
   var ans = String((window._lastAiReply && window._lastAiReply.text) || '')
     .split(VEH_LINE).join(' ').replace(/[\t ]+/g, ' ').replace(/\n{2,}/g, '\n').trim();
   if (ans) {
@@ -14314,9 +14541,14 @@ function handleUser(raw, fromVoice) {
   /* 자동차 관련 문의(견인 | 구난 | 출동 | 요금 | 고장 | 사고 | 폐차 등)에만
      답변에 '차량 정보 입력(현장 출동 접수)' 막대를 붙인다 — 날씨 | 일반 검색은 빼고 깔끔하게 */
   var lowQ = String(t).toLowerCase();
-  rkVehLeft = (isBizAsk(lowQ) && !isWeatherAsk(lowQ)) ? 1 : 0;
+  /* v36 — 외국어(영어·중국어·일본어·베트남어) 문의 감지 + 질문 말풍선 한국어 번역 자막 */
+  var fLang = rkForeignLang(t);
+  window._lastKoSub = '';
+  window._lastForeign = fLang ? {text: t, lang: fLang, at: Date.now()} : null;
+  rkVehLeft = ((isBizAsk(lowQ) || (!!fLang && rkBizForeign(lowQ))) && !isWeatherAsk(lowQ)) ? 1 : 0;
   rkEnterChat();         /* 대화 화면으로 — 제스처 안에서 히스토리 한 칸 */
-  addBub('me', t);
+  var qb = addBub('me', t);
+  if (fLang && qb) rkAskSub(qb, t, fLang);
   askSeq++;                        /* 새 질문 번호 — 직전 질문의 답변이 뒤늦게 끼어들지 않게 */
   /* 주변 장소 | 일반 검색은 타이핑 지연 없이 이 클릭(제스처) 안에서 바로 답한다
      — 그 답이 네이버지도 새 창을 여는 window.open을 팝업 차단에 걸리지 않게 한다 */
@@ -14523,7 +14755,7 @@ function respond(text) {
   lastDetail = null;
 
   /* 외국어 입력(영어 | 중국어 | 일본어 | 베트남어) — 해당 언어로 바로 응대 */
-  var flang = detectLang(text);
+  var flang = rkForeignLang(text);
   if (flang) { awaiting = ''; replyForeign(String(text).trim(), flang); return; }
 
   /* 전화번호 일부만 말해도 바로 연결 안내 — 1599 | 4949 | 1079 | 8753 | 4982 */
