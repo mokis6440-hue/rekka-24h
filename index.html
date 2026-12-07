@@ -8319,6 +8319,20 @@
   </div>
 </div>
 
+<!-- v44(#23934) — 예상비용 문자 보내기 선택 창: 표 이미지로 | 깔끔한 문자로 -->
+<div class="call-ask" id="fee-send-sheet" role="dialog" aria-modal="true" aria-labelledby="fs-title" hidden onclick="if (event.target === this) closeFeeSend()">
+  <div class="ca-card" role="document">
+    <button type="button" class="ca-x" onclick="closeFeeSend()" aria-label="닫기">✕</button>
+    <h3 class="ca-title" id="fs-title">어떻게 보낼까요?</h3>
+    <p class="ca-sub" id="fs-sub">요금표를 이미지 한 장으로 보내면 가장 깔끔합니다. 문자로도 보낼 수 있어요.</p>
+    <div class="ca-acts">
+      <button type="button" class="ca-btn ca-yes" onclick="feeSendImage()"><span class="ca-lbl">🖼️ 표 이미지로 보내기</span><span class="ca-tel">카톡 | 문자로 바로</span></button>
+      <button type="button" class="ca-btn ca-mid" onclick="feeSendSms()"><span class="ca-lbl">📩 깔끔한 문자로 보내기</span><span class="ca-tel">항목별로 정돈된 문자</span></button>
+      <button type="button" class="ca-btn ca-no" onclick="closeFeeSend()"><span class="ca-lbl">닫기</span></button>
+    </div>
+  </div>
+</div>
+
 <div class="call-ask" id="call-ask" role="dialog" aria-modal="true" aria-labelledby="call-ask-title" hidden onclick="if (event.target === this) closeCallAsk()">
   <div class="ca-card" role="document">
     <button type="button" class="ca-x" onclick="closeCallAsk()" aria-label="닫기 — 전화하지 않음">✕</button>
@@ -8566,7 +8580,7 @@ var voiceSessionId = 0, silenceTimer = null;   /* 인식 세션 고유 번호 | 
    음성 인식 콜백처럼 제스처 밖에서 쌓인 칸이 있어도 < 가 앱 밖으로 튀지 않게 한다. */
 var rkView = 'home', rkBackLock = false, rkGuardArmed = false, rkLeaving = false, rkCloseToBase = false;
 var rkSheetJustClosed = false;   /* 이번 popstate에서 창(시트)을 닫았는지 — 한 걸음 더 나가기 전에 머문다 */
-var RK_SHEETS = {install: 'install-sheet', sheet: 'txt-sheet', qimg: 'qimg-sheet', callask: 'call-ask'};   /* 화면 이름 → 시트 요소 id */
+var RK_SHEETS = {install: 'install-sheet', sheet: 'txt-sheet', qimg: 'qimg-sheet', callask: 'call-ask', feesend: 'fee-send-sheet'};   /* 화면 이름 → 시트 요소 id */
 
 function rkNavInit() {
   try { history.replaceState({rkView: 'home', rkBase: 1}, ''); } catch (e) {}
@@ -8946,6 +8960,8 @@ function rkInAppBack() {
   if (ins && !ins.hidden && window.closeInstallGuide) { window.closeInstallGuide(); return; }
   var sh = document.getElementById('txt-sheet');
   if (sh && !sh.hidden && window.closeTextSheet) { window.closeTextSheet(); return; }
+  var fs = document.getElementById('fee-send-sheet');
+  if (fs && !fs.hidden) { closeFeeSend(); return; }
   var ca = document.getElementById('call-ask');
   if (ca && !ca.hidden) { closeCallAsk(); return; }
   var ta = document.getElementById('ton-ask');
@@ -9437,8 +9453,8 @@ function resetSpeakButtons() {
 }
 /* 3등분 한 줄(공유 | 내용 복사 | 음성 듣기)에 들어가면 버튼이 좁아 짧은 문구를 쓴다 */
 function speakLabels(host) {
-  var small = !!(host && host.classList && host.classList.contains('vh-trio'));
-  return {idle: small ? '🔊 음성 듣기' : '🔊 음성으로 듣기', busy: small ? '⏹️ 멈추기' : '⏹️ 음성 멈추기'};
+  /* v44(#23934) — 어디서든 같은 문구: '🔊 음성으로 듣기' (3등분 줄도 이제 한 줄을 다 쓴다) */
+  return {idle: '🔊 음성으로 듣기', busy: '⏹️ 음성 멈추기'};
 }
 function addListenAction(bub, text) {
   if (!bub) return null;
@@ -9568,17 +9584,104 @@ function copyText(txt, cb) {
   }
 }
 
+/* v44(#23934) — 회사 | 보험사로 보내는 깔끔한 문자 본문:
+   제목 + 항목별 한 줄 + 구분선(────) — 긴 문장이 한 덩어리로 뭉치지 않게 */
+function feeSmsClean(sec, withCrane, risk, custom) {
+  var LINE = '────────────────';
+  var t = '[렉카연대 ' + (custom ? '구난요금' : '예상 견인요금') + ' 안내]\n' + quoteWhenNow() + '\n\n' + LINE + '\n';
+  if (custom) {
+    t += String(custom).replace(/\n{3,}/g, '\n\n').trim() + '\n';
+  } else {
+    var f = FEE[sec - 1], i;
+    t += '■ 차종 : ' + f.name + ' (' + f.range + ')\n';
+    t += '■ 기준 : 국토교통부 표준요금 (부가세 포함)\n';
+    t += LINE + '\n';
+    t += '· 10km까지 : ' + krw(f.d10) + '\n';
+    t += '· 20km까지 : ' + krw(f.d20) + '\n';
+    t += '· 50km까지 : ' + krw(f.d50) + '\n';
+    t += '· 100km까지 : ' + krw(f.d100) + '\n';
+    t += '· 100km 초과 10km당 : ' + krw(f.add) + '\n';
+    t += LINE + '\n';
+    t += '· 하체작업 (건당) : ' + krw(hbFee(sec)) + ' → 견인운임에 합산\n';
+    if (withCrane) t += '· 크레인 등 구난장비 (4시간) : ' + krw(f.crane) + ' 별도\n';
+    t += LINE + '\n';
+    t += '할증 | 협의\n';
+    t += '· 야간(20~06시) 30% · 휴일 30% (각각 별건, 겹치면 합산 60%)\n';
+    t += '· 고속도로 본선 10% · 악천후 30% · 특장차 30%\n';
+    t += '· 위험물 | 고압가스 적재 100% · 화약류 200% · 방사선 300%\n';
+    var wx = wxText();
+    if (wx) t += '· 기상 : ' + wx + (wxNow.bad ? ' (악천후 할증 대상)' : '') + '\n';
+    if (risk && risk.length) {
+      for (i = 0; i < risk.length; i++) t += '· ' + risk[i] + '\n';
+    }
+  }
+  var info = String(infoBlock() || '').trim();
+  if (info) t += LINE + '\n■ 접수 정보\n' + info + '\n';
+  t += LINE + '\n';
+  t += '※ 현장 상황 | 구난 | 특수장비에 따른 변동요금은 사전 협의 후 진행합니다.\n';
+  t += '렉카연대 1599-4984 | 010-4949-1079';
+  return t;
+}
+
+/* ── v44(#23934) 예상비용 문자 보내기 선택 창 — 이미지로 보낼까요, 문자로 보낼까요 ── */
+var feeSendState = null;
+function openFeeSend(st) {
+  feeSendState = st || null;
+  var box = document.getElementById('fee-send-sheet');
+  if (!box) return;
+  var sub = document.getElementById('fs-sub');
+  if (sub) sub.textContent = '요금표를 이미지 한 장으로 보내면 가장 깔끔합니다. 문자로도 보낼 수 있어요.';
+  box.hidden = false;
+}
+function closeFeeSend() {
+  var box = document.getElementById('fee-send-sheet');
+  if (box) box.hidden = true;
+}
+function feeSendImage() {
+  var st = feeSendState;
+  closeFeeSend();
+  if (!st) return;
+  var model = null;
+  try { model = st.model || null; } catch (e) {}
+  if (!model) { setToast('이미지를 만들지 못했어요. 문자로 보내 주세요.'); return; }
+  shareQuoteTablePng(model, null);      /* 공유창(카톡 | 문자) 우선 → 미리보기 + 저장 */
+  if (window.__rkStat) { try { window.__rkStat('fee_png_send', '요금'); } catch (e) {} }
+}
+function feeSendSms() {
+  var st = feeSendState;
+  closeFeeSend();
+  if (!st) return;
+  var body = st.body || '';
+  try { window.location.href = 'sms:01049491079?body=' + encodeURIComponent(body); } catch (e) {}
+  setToast('문자 앱을 열었어요. 받는 분 번호를 넣고 보내 주세요.');
+  if (window.__rkStat) { try { window.__rkStat('fee_sms', '요금'); } catch (e) {} }
+}
+
 /* 요금 답변 말풍선 안에 문자 보내기 | 요약 복사 버튼 달기 */
 function appendFeeActions(bub, sec, withCrane, risk, customBody, pngModel) {
   if (!bub) return;
   var row = bub.querySelector('.bub-acts');
   if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
   var body = customBody || feeSummary(sec, withCrane, risk);
+  function makeModel() {
+    if (pngModel) return pngModel;
+    return customBody ? quoteRescueModel(sec, '') :
+      quoteFeeModel({sec: sec, km: 0, cond: (lastDetail && lastDetail.cond) || {},
+                     label: (lastDetail && lastDetail.label) || '', withCrane: withCrane, hbn: 1});
+  }
 
-  var a = document.createElement('a');
+  /* v44(#23934) — 바로 문자 앱을 열지 않고 '이미지로 보낼까요, 문자로 보낼까요' 선택 창을 먼저 */
+  var a = document.createElement('button');
+  a.type = 'button';
   a.className = 'bub-act sms';
-  a.href = 'sms:01049491079?body=' + encodeURIComponent(body);
   a.textContent = '📤 예상비용 문자 보내기 (회사·보험사)';
+  a.onclick = function (ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    openFeeSend({
+      model: makeModel(),
+      body: feeSmsClean(sec, withCrane, risk, customBody)
+    });
+  };
 
   var c = document.createElement('button');
   c.type = 'button';
@@ -9598,12 +9701,7 @@ function appendFeeActions(bub, sec, withCrane, risk, customBody, pngModel) {
 
   /* v44(#23737) — 요금 산출 데이터가 있으면 '🖼️ 이미지 저장'도 같은 요금 안내표 PNG를 쓴다.
      (예전의 '🖼️ 표 이미지 보내기' 버튼은 3등분 줄의 '🖼️ 이미지 저장'으로 합쳤다) */
-  bub._imgModelMake = function () {
-    if (pngModel) return pngModel;
-    return customBody ? quoteRescueModel(sec, '') :
-      quoteFeeModel({sec: sec, km: 0, cond: (lastDetail && lastDetail.cond) || {},
-                     label: (lastDetail && lastDetail.label) || '', withCrane: withCrane, hbn: 1});
-  };
+  bub._imgModelMake = makeModel;
 
   bub.appendChild(row);
   var log = document.getElementById('v-log');
