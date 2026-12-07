@@ -1,6 +1,6 @@
 /* 렉카연대 24시 — 홈 화면 앱(PWA) 서비스 워커
    캐시 | 네트워크 중 어느 쪽이 실패해도 페이지는 그대로 열리도록 모든 단계에서 예외를 삼킨다. */
-var CACHE = 'rekka-24h-v39';
+var CACHE = 'rekka-24h-v40';
 var CORE = ['./', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './manifest.webmanifest'];
 
 self.addEventListener('install', function (event) {
@@ -36,7 +36,11 @@ self.addEventListener('fetch', function (event) {
 
   event.respondWith((async function () {
     try {
-      var res = await fetch(req);
+      /* 화면(HTML)은 브라우저 HTTP 캐시를 건너뛰고 항상 새로 받아 온다 (#22699 · v40)
+         — 새 버전을 올려도 예전 화면이 남아 있지 않게 */
+      var res = req.mode === 'navigate'
+        ? await fetch(new Request(req.url, { cache: 'reload', credentials: 'same-origin' }))
+        : await fetch(req);
       if (res && res.ok && res.type === 'basic') {
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { return c.put(req, copy); }).catch(function () {});
