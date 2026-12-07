@@ -1770,6 +1770,9 @@
     text-align: left;
   }
   .bub-act.speak { flex: 0 0 100%; width: 100%; order: 9; margin-left: 0; justify-content: center; text-align: center; padding: 9px 12px; font-size: 12px; border-radius: 12px; background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); border-color: #c7d2fe; color: #3730a3; }
+  /* v44(#23737) — 🖼️ 이미지 저장: 답변을 한 장 PNG로 (말풍선 하단, 음성 듣기와 같은 모양) */
+  .bub-act.saveimg { flex: 0 0 100%; width: 100%; order: 8; margin-left: 0; justify-content: center; text-align: center; padding: 9px 12px; font-size: 12px; border-radius: 12px; background: linear-gradient(135deg, #fff5f9 0%, #ffe8f2 100%); border-color: #f6b8d0; color: #9d174d; }
+  .bub-act.saveimg.done { background-color: transparent; background-image: linear-gradient(#ecfdf5, #ecfdf5); border-color: #34d399; color: #047857; }
   .bub-act.speak[data-on="1"] { background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); border-color: #fca5a5; color: #b91c1c; }
   .bub-act.sms { background: linear-gradient(135deg, #fff1f6 0%, #ffe4ee 100%); border-color: #f6a9c6; }
   .bub-act.call {
@@ -5978,7 +5981,7 @@
   #v-log .bub .bub-acts.vh-acts > .bub-act.vh-sms { order: 2; }
   #v-log .bub .bub-acts.vh-acts > .bub-act.vh-consult { order: 4; }
   #v-log .bub .bub-acts.vh-acts > .bub-act.speak { order: 5; }
-  #v-log .bub .bub-acts.vh-acts > .vh-trio > .bub-act.speak { order: 0; width: auto; grid-column: auto; flex: 0 0 auto; }
+  #v-log .bub .bub-acts.vh-acts > .vh-trio > .bub-act.speak { order: 0; width: auto; grid-column: 1 / -1; flex: 0 0 auto; }
   #v-log .bub .bub-acts.vh-acts > .bub-sms-row { order: 8; display: flex; flex-direction: column; flex: 0 0 auto; width: 100%; gap: 6px; }
 
   /* 입력창 아래 한 줄: 외국어 상담 안내(높이 최소) */
@@ -6935,11 +6938,22 @@
   .qi-grip { width: 40px; height: 4px; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#f3c7d6, #f3c7d6); margin: 0 auto 8px; flex: 0 0 auto; }
   .qi-title { margin: 0 0 4px; font-size: 13.5px; font-weight: 900; letter-spacing: -0.3px; color: var(--text); text-align: center; }
   .qi-sub { margin: 0 0 8px; font-size: 11px; line-height: 1.5; color: var(--muted); text-align: center; word-break: keep-all; }
-  .qi-shot { flex: 1 1 auto; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; background-color: transparent; background-image: linear-gradient(#f4f4f7, #f4f4f7); padding: 6px; }
-  .qi-shot img { display: block; width: 100%; border-radius: 8px; }
+  .qi-shot { flex: 1 1 auto; min-height: 0; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; border-radius: 12px; background-color: transparent; background-image: linear-gradient(#f4f4f7, #f4f4f7); padding: 6px; touch-action: none; }
+  .qi-shot img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: 8px; transform-origin: center center; -webkit-user-select: none; user-select: none; -webkit-touch-callout: default; }
+  /* v44(#23769) — 미리보기 확대 | 축소 버튼 */
+  .qi-zoom { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: 2px 0 6px; flex: 0 0 auto; }
+  .qi-zoom button {
+    font-family: inherit; font-weight: 900; font-size: 12px; line-height: 1.2;
+    padding: 6px 11px; border-radius: 999px; border: 1.5px solid #f2c4d4;
+    background-color: transparent; background-image: linear-gradient(#fff6f9, #fff6f9); color: #9d174d; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .qi-zoom button:active { transform: translateY(1px); }
+  .qi-zoom .qz-lbl { min-width: 58px; border-color: #c7d2fe; background-color: transparent; background-image: linear-gradient(#eef2ff, #eef2ff); color: #3730a3; }
   .qi-acts { display: flex; gap: 6px; margin-top: 9px; flex: 0 0 auto; }
   .qi-acts > * { flex: 1 1 0; padding: 11px 10px; text-align: center; border-radius: 12px; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
   .qi-save { border: 1.5px solid #f9a8c4; background: linear-gradient(135deg, #fff1f6 0%, #ffe4ee 100%); color: #be123c; }
+  .qi-share { border: 1.5px solid #bfdbfe; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); color: #1d4ed8; }
+  .qi-share[hidden] { display: none; }
   .qi-close { border: 1.5px solid var(--border); background-color: transparent; background-image: linear-gradient(var(--bg-2), var(--bg-2)); color: var(--muted); }
   .calc-warn { margin: 8px 0 0; font-size: 10px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
 
@@ -8318,9 +8332,15 @@
     <div class="qi-grip" aria-hidden="true"></div>
     <h3 class="qi-title" id="qi-title">🖼️ 렉카연대 요금 안내표</h3>
     <p class="qi-sub" id="qi-sub">아래 이미지를 길게 눌러 저장하거나, 공유 버튼으로 카톡 | 문자 | 메일에 보내세요.</p>
-    <div class="qi-shot"><img id="qi-img" alt="렉카연대 요금 안내표 이미지"></div>
+    <div class="qi-shot" id="qi-shot"><img id="qi-img" alt="렉카연대 요금 안내표 이미지"></div>
+    <div class="qi-zoom" role="group" aria-label="이미지 확대 | 축소">
+      <button type="button" class="qz-btn" onclick="qzStep(1)" aria-label="확대">🔍+</button>
+      <button type="button" class="qz-btn" onclick="qzStep(-1)" aria-label="축소">🔍−</button>
+      <button type="button" class="qz-lbl" id="qi-zoom-lbl" onclick="qzReset()" aria-label="배율 100%로 되돌리기">100%</button>
+    </div>
     <div class="qi-acts">
-      <button type="button" class="qi-save" onclick="quoteImgDownload()">💾 이미지 저장</button>
+      <button type="button" class="qi-save" onclick="quoteImgDownload()">⬇️ 내 폰에 저장</button>
+      <button type="button" class="qi-share" onclick="quoteImgShare()" hidden>📤 바로 공유</button>
       <button type="button" class="qi-close" onclick="closeQuoteImg()">닫기</button>
     </div>
   </div>
@@ -9376,6 +9396,8 @@ function addBub(kind, text) {
     }
   }
   if (d._veh) addVehicleIntake(d);   /* 차량 정보 입력(현장 출동 접수) 막대 + 공유 | 상황실전송 | 복사 */
+  /* v44(#23737) — 모든 AI 답변에 '🖼️ 이미지 저장' (3등분 줄이 있으면 그 안에) */
+  if (kind === 'ai' && String(text == null ? '' : text).trim()) appendSaveImgAction(d);
   scrollBubIntoRead(log, d);
   return d;
 }
@@ -9564,20 +9586,14 @@ function appendFeeActions(bub, sec, withCrane, risk, customBody, pngModel) {
   row.appendChild(a);
   row.appendChild(c);
 
-  /* 🖼️ 표 이미지 보내기 — 견적·요금·구난 안내를 카톡 | 문자용 요금 안내표 PNG로 즉석 생성 */
-  var q = document.createElement('button');
-  q.type = 'button';
-  q.className = 'bub-act img';
-  q.textContent = '🖼️ 표 이미지 보내기';
-  q.onclick = function () {
-    var model = pngModel;
-    if (!model) {
-      model = (customBody ? quoteRescueModel(sec, '') :
-        quoteFeeModel({sec: sec, km: 0, cond: (lastDetail && lastDetail.cond) || {}, label: (lastDetail && lastDetail.label) || '', withCrane: withCrane, hbn: 1}));
-    }
-    shareQuoteTablePng(model, q);
+  /* v44(#23737) — 요금 산출 데이터가 있으면 '🖼️ 이미지 저장'도 같은 요금 안내표 PNG를 쓴다.
+     (예전의 '🖼️ 표 이미지 보내기' 버튼은 3등분 줄의 '🖼️ 이미지 저장'으로 합쳤다) */
+  bub._imgModelMake = function () {
+    if (pngModel) return pngModel;
+    return customBody ? quoteRescueModel(sec, '') :
+      quoteFeeModel({sec: sec, km: 0, cond: (lastDetail && lastDetail.cond) || {},
+                     label: (lastDetail && lastDetail.label) || '', withCrane: withCrane, hbn: 1});
   };
-  row.appendChild(q);
 
   bub.appendChild(row);
   var log = document.getElementById('v-log');
@@ -16112,6 +16128,171 @@ function calcRoundRect(ctx, X, Y, W, H, R) {
   ctx.closePath();
 }
 
+/* ══ 🖼️ 렉카연대 24시 안내 카드 PNG (v44 · #23737) ══
+   요금 산출 내역이 없는 일반 답변을 카톡 | 문자로 보낼 한 장 —
+   상단 딥 네이비 헤더(렉카연대 24시 긴급출동) + 답변 본문 + 하단 대표번호 1599-4984. */
+function renderAnswerCardPng(o) {
+  o = o || {};
+  var FT = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  var W = 900, P = 48, AW = W - P * 2;
+  var meas = document.createElement('canvas').getContext('2d');
+  var q = String(o.question || '').replace(/\s+/g, ' ').trim();
+  var body = String(o.text || '').replace(/\r/g, '');
+  var raw = body.split('\n');
+  var lines = [], i, j;
+  meas.font = '700 27px ' + FT;
+  var MAXL = 44;                              /* 너무 긴 답변은 44줄까지만 — 아래에 '…' */
+  for (i = 0; i < raw.length; i++) {
+    var para = raw[i].replace(/[ \t]+$/, '');
+    if (!para.trim()) { if (lines.length && lines[lines.length - 1] !== '') lines.push(''); continue; }
+    var ls = calcWrapText(meas, para, AW - 6);
+    for (j = 0; j < ls.length; j++) lines.push(ls[j]);
+  }
+  while (lines.length && lines[0] === '') lines.shift();
+  while (lines.length && lines[lines.length - 1] === '') lines.pop();
+  var cut = false;
+  if (lines.length > MAXL) { lines = lines.slice(0, MAXL); cut = true; }
+  var LH = 44, bodyH = lines.length * LH + (cut ? LH : 0);
+  var qLines = [], qH = 0;
+  if (q) {
+    meas.font = '800 24px ' + FT;
+    qLines = calcWrapText(meas, '문의 · ' + q, AW - 64);
+    if (qLines.length > 2) { qLines = qLines.slice(0, 2); qLines[1] = qLines[1].slice(0, -1) + '…'; }
+    qH = qLines.length * 36 + 34;
+  }
+  var headH = 148, footH = 150;
+  var H = P + headH + (qH ? 20 + qH : 0) + 26 + bodyH + 30 + footH + P;
+
+  var c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  var x = c.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+  x.textBaseline = 'middle'; x.textAlign = 'left';
+
+  /* 헤더 */
+  x.fillStyle = '#0f2744';
+  calcRoundRect(x, P, P, AW, headH, 22); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.74)'; x.font = '700 21px ' + FT;
+  x.fillText('전국 렉카 | 긴급출동 | 24시간', P + 30, P + 44);
+  x.fillStyle = '#ffffff'; x.font = '900 40px ' + FT;
+  x.fillText('렉카연대 24시 긴급출동', P + 30, P + 96);
+  x.textAlign = 'right';
+  x.fillStyle = 'rgba(255,255,255,.82)'; x.font = '700 19px ' + FT;
+  x.fillText(o.when || quoteWhenNow(), W - P - 30, P + 40);
+  x.fillStyle = '#ffc3d5'; x.font = '900 23px ' + FT;
+  x.fillText('1599-4984', W - P - 30, P + 78);
+  x.textAlign = 'left';
+
+  var y = P + headH;
+  /* 문의(질문) 줄 — 있을 때만 */
+  if (qH) {
+    y += 20;
+    x.fillStyle = '#fdf1f5';
+    calcRoundRect(x, P, y, AW, qH, 14); x.fill();
+    x.strokeStyle = '#f6d3e0'; x.lineWidth = 1.5;
+    calcRoundRect(x, P, y, AW, qH, 14); x.stroke();
+    x.fillStyle = '#9d174d'; x.font = '800 24px ' + FT;
+    for (i = 0; i < qLines.length; i++) x.fillText(qLines[i], P + 22, y + 28 + i * 36);
+    y += qH;
+  }
+  /* 본문 */
+  y += 26;
+  x.fillStyle = '#211722'; x.font = '700 27px ' + FT;
+  for (i = 0; i < lines.length; i++) {
+    if (lines[i] === '') continue;
+    x.fillText(lines[i], P + 4, y + 22 + i * LH);
+  }
+  if (cut) x.fillText('…', P + 4, y + 22 + lines.length * LH);
+  y += bodyH + 30;
+
+  /* 하단 대표번호 */
+  x.fillStyle = '#fce7f0';
+  calcRoundRect(x, P, y, AW, footH, 18); x.fill();
+  x.fillStyle = '#c2185b'; x.font = '900 19px ' + FT;
+  x.fillText('전국 24시 | 연중무휴', P + 28, y + 36);
+  x.fillStyle = '#9d174d'; x.font = '900 44px ' + FT;
+  x.fillText('대표번호 1599-4984', P + 28, y + 86);
+  x.fillStyle = '#7b6a72'; x.font = '700 20px ' + FT;
+  x.fillText('문자 010-4949-1079 | 전문상담 010-8753-4982', P + 28, y + 124);
+  return c;
+}
+
+/* 말풍선 → 카드 본문 — 인사·접수 안내 줄과 버튼 글자는 빼고 답변 글만 */
+function bubCardText(bub) {
+  if (!bub) return '';
+  var t = (bub._fullText != null) ? String(bub._fullText) : String(bub.innerText || '');
+  var vi = t.indexOf(VEH_LINE);
+  if (vi > 0) t = t.slice(0, vi);
+  t = t.replace(/\u2715|\u00a0/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  return t;
+}
+/* 이 답변의 질문(바로 앞 고객 말풍선) */
+function bubQuestionOf(bub) {
+  var p = bub ? bub.previousElementSibling : null;
+  while (p && !(p.classList && p.classList.contains('bub'))) p = p.previousElementSibling;
+  if (!p || !p.classList.contains('me')) return '';
+  return String(p.textContent || '').replace(/\u2715/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 70);
+}
+/* 인앱 웹뷰 | 다운로드를 막는 브라우저 — 미리보기로 길게 눌러 저장 */
+function rkNoDownload() {
+  try {
+    var ua = navigator.userAgent || '';
+    if (/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|NAVER\(inapp|Line\/|DaumApps|; wv\)|Pickle/i.test(ua)) return true;
+  } catch (e) {}
+  try { return !('download' in document.createElement('a')); } catch (e) { return true; }
+}
+/* 말풍선의 🖼️ 이미지 저장 — 요금 산출이 있으면 요금 안내표, 없으면 안내 카드 */
+function bubImageSave(bub, btn) {
+  var model = null;
+  try { if (bub && typeof bub._imgModelMake === 'function') model = bub._imgModelMake(); } catch (e) { model = null; }
+  var d = new Date();
+  var stamp = '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '_' + pad2(d.getHours()) + pad2(d.getMinutes());
+  var canvas, name;
+  try {
+    if (model) {
+      canvas = renderQuoteTablePng(model);
+      name = '렉카연대_요금안내표_' + stamp + '.png';
+    } else {
+      canvas = renderAnswerCardPng({text: bubCardText(bub), question: bubQuestionOf(bub), when: quoteWhenNow()});
+      name = '렉카연대_안내_' + stamp + '.png';
+    }
+  } catch (e) { setToast('이미지를 만들지 못했어요. 문자 | 카톡 내용 복사로 보내 주세요.'); return null; }
+  var pack;
+  try { pack = quotePngBytes(canvas); } catch (e) { setToast('이미지를 만들지 못했어요.'); return null; }
+  quoteImgState = {src: pack.url, name: name, blob: pack.blob};
+  /* v44(#23755 #23769) — 바로 내려받지 않고 미리보기 창을 먼저 
+     (크게 보기 | 핀치 줌 | ⬇️ 내 폰에 저장 | 📤 바로 공유 | 닫기) */
+  quoteImgOpen(pack.url,
+    model ? '요금 안내표를 이미지로 만들었어요. 두 손가락으로 확대해 보고 ⬇️ 내 폰에 저장 | 📤 바로 공유하세요.'
+          : '답변을 안내 카드로 만들었어요. 두 손가락으로 확대해 보고 ⬇️ 내 폰에 저장 | 📤 바로 공유하세요.',
+    model ? '🖼️ 렉카연대 요금 안내표' : '🖼️ 렉카연대 24시 안내 카드');
+  if (btn) {
+    btn.classList.add('done'); btn.textContent = '🖼️ 미리보기 열림';
+    setTimeout(function () { btn.classList.remove('done'); btn.textContent = '🖼️ 이미지 저장'; }, 2400);
+  }
+  if (window.__rkStat) { try { window.__rkStat('answer_png', model ? '요금' : '안내'); } catch (e) {} }
+  return canvas;
+}
+/* 모든 AI 답변 말풍선에 이미지 저장 버튼 — 3등분 줄(공유 | 내용 복사 | 음성 듣기)이 있으면 그 안에 */
+function appendSaveImgAction(bub) {
+  if (!bub || bub._imgBtn) return null;
+  var row = bub.querySelector('.bub-acts');
+  if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+  var host = row.querySelector('.vh-trio') || row;
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'bub-act saveimg';
+  b.textContent = '🖼️ 이미지 저장';
+  b.setAttribute('aria-label', '답변을 이미지로 저장');
+  b.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); bubImageSave(bub, b); };
+  if (host.classList && host.classList.contains('vh-trio')) {
+    var sp = host.querySelector('.bub-act.speak');
+    if (sp) host.insertBefore(b, sp); else host.appendChild(b);
+  } else host.appendChild(b);
+  bub._imgBtn = b;
+  return b;
+}
+
 /* ══ 🖼️ 요금 안내표 이미지(PNG) — 말풍선 | 계산기에서 바로 카톡 | 문자로 보내는 카드 ══
    사장님 지정 양식(#19642): 딥 네이비 라운드 헤더 + 연한 핑크/화이트 교차 행 +
    연한 핑크 예상 합계 박스 + 안내 문구 + '작성 (사업자 각인)' 점선 박스 + 렉카연대 1599-4984. */
@@ -16496,12 +16677,26 @@ function quotePngBytes(canvas) {
   return {url: url, blob: new Blob([arr], {type: 'image/png'})};
 }
 
-function quoteImgOpen(src, sub) {
+function quoteImgOpen(src, sub, title) {
   var sheet = document.getElementById('qimg-sheet');
   var img = document.getElementById('qi-img');
   var el = document.getElementById('qi-sub');
-  if (img) img.src = src;
+  var ti = document.getElementById('qi-title');
+  if (ti && title) ti.textContent = title;
+  if (img) { img.src = src; img.alt = (title || '렉카연대 안내 이미지'); }
+  try { qzReset(); } catch (e) {}
   if (el) el.textContent = sub || '아래 이미지를 길게 눌러 저장하거나, 공유 버튼으로 카톡 | 문자 | 메일에 보내세요.';
+  /* v44(#23737) — 공유창을 쓸 수 있는 폰에서만 '카톡 | 문자로 보내기' 버튼을 보인다 */
+  try {
+    var sb = sheet ? sheet.querySelector('.qi-share') : null;
+    if (sb) {
+      var can = false;
+      if (navigator.share && navigator.canShare && window.File) {
+        try { can = navigator.canShare({files: [new File([new Blob(['x'], {type: 'image/png'})], 'a.png', {type: 'image/png'})]}); } catch (e) { can = false; }
+      }
+      sb.hidden = !can;
+    }
+  } catch (e) {}
   if (sheet) sheet.hidden = false;
 }
 function closeQuoteImg() {
@@ -16523,6 +16718,137 @@ function quoteImgDownload() {
     setToast('아래 이미지를 길게 눌러 저장해 주세요.');
   }
 }
+
+/* v44(#23737) — 지금 미리보기 중인 이미지를 폰 공유창(카톡 | 문자 | 메일)으로 바로 보내기 */
+function quoteImgShare() {
+  var st = quoteImgState;
+  if (!st || !st.blob) return;
+  var file = null, name = st.name || '렉카연대_안내.png';
+  try { file = new File([st.blob], name, {type: 'image/png'}); } catch (e) { file = null; }
+  var can = false;
+  if (file && navigator.share && navigator.canShare) {
+    try { can = navigator.canShare({files: [file]}); } catch (e) { can = false; }
+  }
+  if (!can) { quoteImgDownload(); return; }
+  try {
+    navigator.share({files: [file], title: name}).catch(function () {});
+  } catch (e) { quoteImgDownload(); }
+}
+
+/* ── v44(#23769) 미리보기 이미지 줌 — 두 손가락 핀치 | 더블탭 | 🔍+ 🔍− 100% | 확대 시 드래그 이동 ── */
+var qz = {s: 1, x: 0, y: 0, d0: 0, s0: 1, x0: 0, y0: 0, mx: 0, my: 0, lastTap: 0, moved: false, px: 0, py: 0};
+function qzEls() {
+  return {box: document.getElementById('qi-shot'), img: document.getElementById('qi-img'), lbl: document.getElementById('qi-zoom-lbl')};
+}
+function qzApply() {
+  var e = qzEls();
+  if (!e.img) return;
+  e.img.style.transform = 'translate(' + Math.round(qz.x) + 'px,' + Math.round(qz.y) + 'px) scale(' + qz.s.toFixed(3) + ')';
+  if (e.lbl) e.lbl.textContent = Math.round(qz.s * 100) + '%';
+}
+function qzClamp() {
+  var e = qzEls();
+  if (!e.img || !e.box) return;
+  var bw = e.box.clientWidth - 12, bh = e.box.clientHeight - 12;
+  var iw = e.img.offsetWidth * qz.s, ih = e.img.offsetHeight * qz.s;
+  var mx = Math.max(0, (iw - bw) / 2), my = Math.max(0, (ih - bh) / 2);
+  if (qz.x > mx) qz.x = mx;
+  if (qz.x < -mx) qz.x = -mx;
+  if (qz.y > my) qz.y = my;
+  if (qz.y < -my) qz.y = -my;
+}
+/* (px, py) = 컨테이너 중심 기준 좌표 — 그 점이 제자리에 있게 배율을 바꾼다 */
+function qzScaleTo(s, px, py) {
+  if (!(s > 0)) return;
+  if (s < 1) s = 1;
+  if (s > 5) s = 5;
+  var k = s / (qz.s || 1);
+  qz.x = px - (px - qz.x) * k;
+  qz.y = py - (py - qz.y) * k;
+  qz.s = s;
+  qzClamp();
+  qzApply();
+}
+function qzStep(dir) {
+  var e = qzEls();
+  var s = qz.s * (dir > 0 ? 1.35 : 1 / 1.35);
+  qzScaleTo(s, 0, 0);      /* 중심 기준 */
+  if (e.lbl) e.lbl.blur && e.lbl.blur();
+}
+function qzReset() {
+  qz.s = 1; qz.x = 0; qz.y = 0;
+  qzApply();
+}
+function qzTouchDist(t) {
+  var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+  return Math.sqrt(dx * dx + dy * dy) || 1;
+}
+function qzLocal(clientX, clientY) {
+  var e = qzEls();
+  if (!e.box) return {x: 0, y: 0};
+  var r = e.box.getBoundingClientRect();
+  return {x: clientX - (r.left + r.width / 2), y: clientY - (r.top + r.height / 2)};
+}
+(function qzInit() {
+  var e = qzEls();
+  if (!e.box || !e.img) return;
+  e.box.addEventListener('touchstart', function (ev) {
+    if (ev.touches.length === 2) {
+      qz.d0 = qzTouchDist(ev.touches); qz.s0 = qz.s; qz.x0 = qz.x; qz.y0 = qz.y;
+      var m = qzLocal((ev.touches[0].clientX + ev.touches[1].clientX) / 2,
+                      (ev.touches[0].clientY + ev.touches[1].clientY) / 2);
+      qz.mx = m.x; qz.my = m.y; qz.moved = true;
+    } else if (ev.touches.length === 1) {
+      qz.px = ev.touches[0].clientX; qz.py = ev.touches[0].clientY;
+      qz.x0 = qz.x; qz.y0 = qz.y; qz.moved = false;
+    }
+  }, {passive: true});
+  e.box.addEventListener('touchmove', function (ev) {
+    if (ev.touches.length === 2) {
+      ev.preventDefault();
+      var dd = qzTouchDist(ev.touches);
+      var s = qz.s0 * (dd / qz.d0);
+      if (s < 1) s = 1;
+      if (s > 5) s = 5;
+      var k = s / qz.s0;
+      qz.s = s;
+      qz.x = qz.mx - (qz.mx - qz.x0) * k;
+      qz.y = qz.my - (qz.my - qz.y0) * k;
+      qzClamp(); qzApply();
+      qz.moved = true;
+      return;
+    }
+    if (ev.touches.length === 1 && qz.s > 1.01) {
+      ev.preventDefault();
+      var t = ev.touches[0];
+      var dx = t.clientX - qz.px, dy = t.clientY - qz.py;
+      if (Math.abs(dx) > 6 || Math.abs(dy) > 6) qz.moved = true;
+      qz.x = qz.x0 + dx; qz.y = qz.y0 + dy;
+      qzClamp(); qzApply();
+    }
+  }, {passive: false});
+  e.box.addEventListener('touchend', function (ev) {
+    if (ev.touches.length > 0) return;
+    if (qz.moved) { qz.lastTap = 0; return; }
+    /* 더블탭 — 1배율이면 누른 점 기준 2.4배, 확대 중이면 원래대로 */
+    var now = Date.now();
+    if (now - qz.lastTap < 320) {
+      qz.lastTap = 0;
+      if (qz.s > 1.05) qzReset();
+      else {
+        var t = (ev.changedTouches && ev.changedTouches[0]) || null;
+        var p = t ? qzLocal(t.clientX, t.clientY) : {x: 0, y: 0};
+        qzScaleTo(2.4, p.x, p.y);
+      }
+    } else qz.lastTap = now;
+  }, {passive: true});
+  /* 데스크톱 — 마우스 휠로도 확대 | 축소 */
+  e.box.addEventListener('wheel', function (ev) {
+    ev.preventDefault();
+    var p = qzLocal(ev.clientX, ev.clientY);
+    qzScaleTo(qz.s * (ev.deltaY < 0 ? 1.12 : 1 / 1.12), p.x, p.y);
+  }, {passive: false});
+})();
 
 /* 표 이미지를 만들어 (1) 공유창 → (2) 저장 → (3) 미리보기 시트 순서로 내보낸다. */
 function shareQuoteTablePng(o, btn) {
