@@ -1635,7 +1635,11 @@
   body.chatting .orb { width: 56px; height: 56px; }
   body.chatting .act-talk .talk-badge { width: 26px; height: 26px; right: 8px; }
   body.chatting .act-talk .talk-badge svg { width: 13px; height: 13px; }
+  /* 대화 중에는 로고 아래 상태 줄을 숨기되, 음성 상담이 '연결 중 | 듣는 중'일 때는
+     '연결하고 있어요… | 듣고 있어요… 말씀해 주세요'를 그대로 보여 준다 */
   body.chatting .vstate { display: none; }
+  body.chatting .vstate.on,
+  body.chatting .vstate.connecting { display: flex; }
   /* 대화·상세 안내 중에는 장식용 산책 연출을 걷어 말풍선 글자와 겹치지 않게 한다 */
   body.chatting .love-stage, body.chatting .beach,
   body.details-open .love-stage, body.details-open .beach { display: none; }
@@ -5176,6 +5180,39 @@
     word-break: keep-all;
   }
   #v-log .bub .bub-acts.ph-acts .bub-act.speak { grid-column: 1 / -1; }
+  /* ── 접수 말풍선(현장 사진 | 문의 답변) 하단 버튼 — 2026-12-07 사장님 지시 ──
+     한 줄을 통째로 쓰는 100% 폭 막대로 칼각 정렬한다.
+     ① 차량 정보 입력(위 입력 막대) ② 📩 상황실전송
+     ③ 📤 공유 | 📋 접수 내용 복사(정확히 2등분·높이는 조금 슬림)
+     ④ 010-8753-4982 전문상담  ⑤ 🔊 음성으로 듣기 — 그 밖의 도구 버튼은 맨 아래 */
+  #v-log .bub .bub-acts.vh-acts {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 6px;
+  }
+  #v-log .bub .bub-acts.vh-acts > .bub-act,
+  #v-log .bub .bub-acts.vh-acts > .vh-pair > .bub-act,
+  #v-log .bub .bub-acts.vh-acts > .bub-sms-row > .bub-act {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    text-align: center;
+    padding: 9px 12px;
+    font-size: 12px;
+    border-radius: 12px;
+  }
+  /* ③ 공유 | 접수 내용 복사 — 좌우 반반, 높이는 기존보다 슬림하게 */
+  #v-log .bub .bub-acts.vh-acts > .vh-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; order: 3; }
+  #v-log .bub .bub-acts.vh-acts > .vh-pair > .bub-act { padding: 7px 10px; font-size: 11.5px; }
+  #v-log .bub .bub-acts.vh-acts > .bub-act { order: 8; }               /* 도구 버튼은 맨 아래 */
+  #v-log .bub .bub-acts.vh-acts > .bub-act.vh-sms { order: 2; }
+  #v-log .bub .bub-acts.vh-acts > .bub-act.vh-consult { order: 4; }
+  #v-log .bub .bub-acts.vh-acts > .bub-act.speak { order: 5; }
+  #v-log .bub .bub-acts.vh-acts > .bub-sms-row { order: 8; display: flex; flex-direction: column; flex: 0 0 auto; width: 100%; gap: 6px; }
 
   /* 입력창 아래 한 줄: 외국어 상담 안내(높이 최소) */
   .lang-line {
@@ -5244,7 +5281,7 @@
     text-shadow: 0 1px 1px rgba(159, 18, 57, 0.28);
   }
   .big-call:active { filter: brightness(0.97); }
-  .call-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .call-2 { display: grid; grid-template-columns: 1fr; gap: 7px; }
   .btn-call {
     display: flex;
     align-items: center;
@@ -5346,6 +5383,103 @@
   /* 대화 중에는 아래 전화 | 계산서 | 상세 안내 블록을 걷어 말풍선(#v-log)이
      입력창 바로 위까지 길게 펴진다 — 토스트 안내만 남긴다(← 이전으로 돌아오면 다시 다 보인다) */
   body.chatting .bottom > *:not(.toast) { display: none; }
+
+  /* ── 대표번호 1599-4984 — '전문상담이 필요하세요?' 응답형 안내 창 ──
+     어르신도 한눈에 보고 바로 누르실 수 있게 화면 가운데·큰 글씨·큰 버튼·어두운 배경 */
+  .call-ask {
+    position: fixed;
+    inset: 0;
+    z-index: 96;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(17, 24, 39, 0.64);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+  .call-ask[hidden] { display: none; }
+  .ca-card {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    padding: 24px 16px 16px;
+    border: 2px solid #f7c6d8;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 20px 44px rgba(17, 24, 39, 0.4);
+    text-align: center;
+    animation: caPop .2s ease-out;
+  }
+  @keyframes caPop { from { transform: scale(.94); opacity: .5; } to { transform: scale(1); opacity: 1; } }
+  .ca-x {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #f6eef2;
+    color: #9d174d;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 900;
+    line-height: 38px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .ca-x:active { transform: scale(.94); }
+  .ca-title {
+    margin: 2px 0 8px;
+    font-size: 22px;
+    line-height: 1.3;
+    font-weight: 900;
+    letter-spacing: -0.7px;
+    color: #1f2430;
+    word-break: keep-all;
+  }
+  .ca-sub {
+    margin: 0 0 15px;
+    font-size: 13px;
+    line-height: 1.55;
+    font-weight: 700;
+    color: #6b5560;
+    word-break: keep-all;
+  }
+  .ca-sub b { color: #be123c; font-weight: 900; }
+  .ca-acts { display: flex; flex-direction: column; gap: 10px; }
+  .ca-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 64px;
+    padding: 12px 14px;
+    border: 2px solid transparent;
+    border-radius: 15px;
+    font-family: inherit;
+    font-weight: 900;
+    letter-spacing: -0.4px;
+    text-decoration: none;
+  }
+  .ca-btn .ca-lbl { font-size: 17.5px; line-height: 1.25; }
+  .ca-btn .ca-tel { font-size: 12.5px; font-weight: 800; letter-spacing: 0; opacity: .92; }
+  .ca-yes {
+    background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+    border-color: #be123c;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(225, 29, 72, 0.3);
+  }
+  .ca-no {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
+  }
+  .ca-btn:active { transform: translateY(1px); }
+  @media (prefers-reduced-motion: reduce) { .ca-card { animation: none; } }
 
   .toast { text-align: center; font-size: 11px; font-weight: 700; color: var(--green); display: none; }
   .toast.show { display: block; }
@@ -6522,11 +6656,10 @@
       <a class="ll-map" id="loc-map" href="#" target="_blank" rel="noopener" hidden>지도</a>
     </div>
 
-    <a class="big-call" id="main-call" href="tel:15994984" aria-label="대표번호 1599-4984로 전화 연결">대표번호 1599-4984</a>
+    <a class="big-call" id="main-call" href="tel:15994984" onclick="return openCallAsk(event)" aria-label="대표번호 1599-4984 — 전문상담이 필요하신지 먼저 묻습니다">대표번호 1599-4984</a>
 
     <div class="call-2">
       <a class="btn-call navy" href="tel:01049491079" aria-label="010-4949-1079로 상담 연결">010-4949-1079</a>
-      <a class="btn-call amber" href="tel:01087534982" aria-label="010-8753-4982로 전문 분야 상담 연결">010-8753-4982 전문상담</a>
     </div>
 
     <button type="button" class="calc-cta" id="calc-cta" onclick="openCalculator()" aria-label="표준요금계산서 발행 | 예상 견인요금 계산기 열기"><span class="cc-ico" aria-hidden="true">🧮</span>표준요금계산서 발행<span class="cc-tag">바로 계산</span></button>
@@ -7018,6 +7151,18 @@
   </div>
 </div>
 
+<div class="call-ask" id="call-ask" role="dialog" aria-modal="true" aria-labelledby="call-ask-title" hidden onclick="if (event.target === this) closeCallAsk()">
+  <div class="ca-card" role="document">
+    <button type="button" class="ca-x" onclick="closeCallAsk()" aria-label="닫기 — 전화하지 않음">✕</button>
+    <h3 class="ca-title" id="call-ask-title">전문상담이 필요하세요?</h3>
+    <p class="ca-sub"><b>네</b>를 누르면 010-8753-4982 전문상담, <b>아니오</b>를 누르면 1599-4984 대표번호로 바로 연결됩니다.</p>
+    <div class="ca-acts">
+      <a class="ca-btn ca-yes" href="tel:01087534982" onclick="callAskPick()"><span class="ca-lbl">네 · 전문상담 연결</span><span class="ca-tel">010-8753-4982</span></a>
+      <a class="ca-btn ca-no" href="tel:15994984" onclick="callAskPick()"><span class="ca-lbl">아니오 · 대표번호 연결</span><span class="ca-tel">1599-4984</span></a>
+    </div>
+  </div>
+</div>
+
 <script>
 let lastLat = null;
 let lastLng = null;
@@ -7231,7 +7376,7 @@ var voiceSessionId = 0, silenceTimer = null;   /* 인식 세션 고유 번호 | 
    안에서 동기로 쌓고, ② 첫 제스처 때 '첫 화면' 버팀목 칸을 하나 더 쌓아(가드 엔트리)
    음성 인식 콜백처럼 제스처 밖에서 쌓인 칸이 있어도 < 가 앱 밖으로 튀지 않게 한다. */
 var rkView = 'home', rkBackLock = false, rkGuardArmed = false, rkLeaving = false, rkCloseToBase = false;
-var RK_SHEETS = {install: 'install-sheet', sheet: 'txt-sheet', qimg: 'qimg-sheet'};   /* 화면 이름 → 시트 요소 id */
+var RK_SHEETS = {install: 'install-sheet', sheet: 'txt-sheet', qimg: 'qimg-sheet', callask: 'call-ask'};   /* 화면 이름 → 시트 요소 id */
 
 function rkNavInit() {
   try { history.replaceState({rkView: 'home', rkBase: 1}, ''); } catch (e) {}
@@ -7304,6 +7449,9 @@ function rkApplyView(st) {
   if (rkView === 'home' && document.body.classList.contains('chatting')) {
     document.body.classList.remove('chatting', 'typing');
     finishAiTyping();                        /* 대화를 닫으면 써지던 답변도 마저 완성 */
+    /* 음성 상담을 열어 둔 채 첫 화면으로 오면 마이크 | 읽던 답변도 함께 멈춘다 */
+    try { if (listening || recog) stopListening(); } catch (e) {}
+    try { stopSpeaking(); } catch (e) {}
     var inp = document.getElementById('v-input');
     if (inp) { try { inp.blur(); } catch (e) {} }
     /* 첫 화면으로 돌아오면 숨겨 두었던 인사말 카드를 다시 보여 주고 회전도 재개한다 */
@@ -7393,7 +7541,18 @@ function rkEnterChat(keepHome) {
 
 /* 들었지만 질문이 되지 못했을 때(무음·오류) 쌓아 둔 대화 칸을 되돌린다 */
 function rkDropChat() {
-  if (rkView === 'chat' && !document.body.classList.contains('chatting')) rkBack();
+  if (rkView !== 'chat') return;
+  try { if (listening || recog) stopListening(); } catch (e) {}
+  /* 넓힌 음성 상담 화면은 rkApplyView('home')이 chatting·입력 포커스까지 정리한다 */
+  rkBack();
+}
+
+/* 음성 상담만 열린 빈 화면(말풍선 없음)이면 첫 화면으로 되돌린다 — 이미 대화가 있으면 그대로 둔다 */
+function rkDropChatIfEmpty() {
+  var log = document.getElementById('v-log');
+  if (!log) return;
+  if (log.querySelector('.bub:not(.ai.hello)')) return;
+  rkDropChat();
 }
 
 /* '상세 안내 | FAQ 보기' 한 번에 7개 메뉴 카드 목차가 단독 창으로 열린다.
@@ -7544,7 +7703,8 @@ function rkFoldClose() {
 
 try {
   window.addEventListener('keydown', function (ev) {
-    if (ev && ev.key === 'Escape' && (document.body.classList.contains('fold-open') || document.body.classList.contains('map-open'))) rkInAppBack();
+    /* Esc — 열린 창(상세 안내 | 지도 | 대표번호 문의)을 한 단계씩 닫는다 */
+    if (ev && ev.key === 'Escape') rkInAppBack();
   });
 } catch (e) {}
 
@@ -7557,7 +7717,41 @@ function rkInAppBack() {
   if (ins && !ins.hidden && window.closeInstallGuide) { window.closeInstallGuide(); return; }
   var sh = document.getElementById('txt-sheet');
   if (sh && !sh.hidden && window.closeTextSheet) { window.closeTextSheet(); return; }
+  var ca = document.getElementById('call-ask');
+  if (ca && !ca.hidden) { closeCallAsk(); return; }
+  /* ← 이전으로 — 듣던 마이크 | 읽던 답변을 멈추고 첫 화면으로 돌아간다 */
+  if (rkView === 'chat') {
+    try { if (listening || recog) stopListening(); } catch (e) {}
+    try { stopSpeaking(); } catch (e) {}
+  }
   if (rkView !== 'home') rkBack();
+}
+
+/* ── 대표번호 1599-4984 — 바로 걸지 않고 '전문상담이 필요하세요?' 한 번 묻는다 ──
+   네 → 010-8753-4982 전문상담 | 아니오 → 1599-4984 대표번호
+   ✕ | 배경 터치 | 폰의 < 는 전화를 걸지 않고 창만 닫는다. */
+function openCallAsk(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  var box = document.getElementById('call-ask');
+  if (!box) return true;                       /* 창이 없으면 평소대로 대표번호 연결 */
+  box.hidden = false;
+  rkPush('callask');
+  try { box.querySelector('.ca-yes').focus({preventScroll: true}); } catch (e) {}
+  return false;
+}
+function closeCallAsk() {
+  var box = document.getElementById('call-ask');
+  if (!box || box.hidden) return;
+  box.hidden = true;
+  if (rkView === 'callask') rkBack();           /* 히스토리도 한 칸 되돌린다 */
+  var main = document.getElementById('main-call');
+  if (main) { try { main.focus({preventScroll: true}); } catch (e) {} }
+}
+/* 전화 걸기 버튼 — tel: 이동은 링크가 그대로 하고 창만 닫는다 */
+function callAskPick() {
+  var box = document.getElementById('call-ask');
+  if (box) box.hidden = true;
+  if (rkView === 'callask') rkBack();
 }
 
 /* 화면의 '✕ 닫기' — 목차 | 섹션 | 지도 어느 창에서든 한 번에 앞 화면(첫 화면 | 대화)으로 */
@@ -9777,10 +9971,25 @@ function appendTelAction(bub, tel, label) {
   if (!bub) return;
   var row = bub.querySelector('.bub-acts');
   if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+  /* 접수 말풍선(사진 | 문의 답변)은 출동 접수 전화 대신 010-8753-4982 전문상담 막대 하나로 */
+  if (row.classList && row.classList.contains('vh-acts')) return vhConsultAction(row);
   var a = document.createElement('a');
   a.className = 'bub-act call';
   a.href = 'tel:' + String(tel).replace(/[^0-9]/g, '');
   a.textContent = label || ('📞 ' + tel + ' 전화');
+  row.appendChild(a);
+  return a;
+}
+
+/* 010-8753-4982 전문상담 — 접수 말풍선 하단 네 번째 100% 막대(전화 아이콘은 넣지 않는다) */
+function vhConsultAction(row) {
+  if (!row) return null;
+  var ex = row.querySelector('.bub-act.vh-consult');
+  if (ex) return ex;
+  var a = document.createElement('a');
+  a.className = 'bub-act call vh-consult';
+  a.href = 'tel:01087534982';
+  a.textContent = '010-8753-4982 전문상담';
   row.appendChild(a);
   return a;
 }
@@ -10711,7 +10920,7 @@ function startListening() {
   resetSpeakButtons();
   stopListening();
   cancelPendingAnswer();
-  rkEnterChat(true);          /* 마이크를 누른 제스처 안에서 대화 칸을 쌓되 화면은 첫 화면 그대로 */
+  rkEnterChat();              /* 음성 상담 화면으로 — 하단 전화 | 계산서 | 상세 안내를 걷고 대화 칸을 아래까지 넓힌다 */
   setLiveCaption('', true);   /* 입력 칸을 비우고 '듣는 중' 표시 — 말하는 즉시 자막이 적힌다 */
   vsConnecting('연결하고 있어요…');
   var connAt = Date.now();
@@ -10784,6 +10993,7 @@ function startListening() {
       listening = false;
       setLiveCaption('', false);
       vsState('');
+      rkDropChatIfEmpty();   /* 넓힌 음성 화면에 대화가 없으면 첫 화면으로 */
     } else {
       finish('', '음성 인식이 잠시 안 돼요. 글로 적어 주시면 바로 답해 드립니다.');
     }
@@ -11024,30 +11234,35 @@ function addVehicleIntake(b) {
   form.appendChild(tgl);
   form.appendChild(fbody);
 
+  /* ② 상황실전송 → ③ 공유 | 접수 내용 복사(반반) → ④ 010-8753-4982 전문상담 — 모두 100% 폭 */
   var row = document.createElement('div');
-  row.className = 'bub-acts ph-acts';
+  row.className = 'bub-acts ph-acts vh-acts';
+  var snd = document.createElement('button');
+  snd.type = 'button';
+  snd.className = 'bub-act sms vh-sms';
+  snd.textContent = '📩 상황실전송';
+  snd.onclick = function () { sendVehicleSms(b); };
+  row.appendChild(snd);
+  var pair = document.createElement('div');
+  pair.className = 'vh-pair';
   var sh = document.createElement('button');
   sh.type = 'button';
   sh.className = 'bub-act share';
   sh.textContent = '📤 공유';
   sh.onclick = function () { shareVehicleIntake(b); };
-  row.appendChild(sh);
-  var snd = document.createElement('button');
-  snd.type = 'button';
-  snd.className = 'bub-act sms';
-  snd.textContent = '📩 상황실전송';
-  snd.onclick = function () { sendVehicleSms(b); };
-  row.appendChild(snd);
+  pair.appendChild(sh);
   var cp = document.createElement('button');
   cp.type = 'button';
-  cp.className = 'bub-act';
+  cp.className = 'bub-act copy-intake';
   cp.textContent = '📋 접수 내용 복사';
   cp.onclick = function () {
     copyText(vehicleSmsBody(phInfoOf(b)), function (ok) {
       setToast(ok ? '접수 내용을 복사했어요. 문자 | 카톡에 붙여 넣으세요.' : '길게 눌러 복사해 주세요.');
     });
   };
-  row.appendChild(cp);
+  pair.appendChild(cp);
+  row.appendChild(pair);
+  vhConsultAction(row);
   b.appendChild(form);
   b.appendChild(row);
   phLocAll();
@@ -11514,30 +11729,35 @@ function showPhotoBubble(list, stamped, partFail) {
   form.appendChild(tgl);
   form.appendChild(fbody);
 
+  /* ② 상황실전송 → ③ 공유 | 접수 내용 복사(반반) → ④ 010-8753-4982 전문상담 — 모두 100% 폭 */
   var row = document.createElement('div');
-  row.className = 'bub-acts ph-acts';
+  row.className = 'bub-acts ph-acts vh-acts';
+  var snd = document.createElement('button');
+  snd.type = 'button';
+  snd.className = 'bub-act sms vh-sms';
+  snd.textContent = '📩 상황실전송';
+  snd.onclick = function () { sendPhotosSms(b); };
+  row.appendChild(snd);
+  var pair = document.createElement('div');
+  pair.className = 'vh-pair';
   var sh = document.createElement('button');
   sh.type = 'button';
   sh.className = 'bub-act share';
   sh.textContent = '📤 공유';
   sh.onclick = function () { sharePhotos(b); };
-  row.appendChild(sh);
-  var snd = document.createElement('button');
-  snd.type = 'button';
-  snd.className = 'bub-act sms';
-  snd.textContent = '📩 상황실전송';
-  snd.onclick = function () { sendPhotosSms(b); };
-  row.appendChild(snd);
+  pair.appendChild(sh);
   var cp = document.createElement('button');
   cp.type = 'button';
-  cp.className = 'bub-act';
+  cp.className = 'bub-act copy-intake';
   cp.textContent = '📋 접수 내용 복사';
   cp.onclick = function () {
     copyText(photoSmsBody((b._photoFiles || photoFiles).length, phInfoOf(b)), function (ok) {
       setToast(ok ? '접수 내용을 복사했어요. 문자 | 카톡에 붙여 넣고 사진을 첨부해 주세요.' : '길게 눌러 복사해 주세요.');
     });
   };
-  row.appendChild(cp);
+  pair.appendChild(cp);
+  row.appendChild(pair);
+  vhConsultAction(row);
   b.appendChild(strip);
   b.appendChild(note);
   b.appendChild(form);
