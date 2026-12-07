@@ -5579,7 +5579,13 @@ function enrichNearby(bub, cat, lat, lng) {
   } else {
     nearbyOverpass(nearbyQuery(cat, lat, lng), 3500, function (j) {
       items = nearbyItems(cat, lat, lng, j);
-      one();
+      if (items && items.length) { one(); return; }
+      /* 공개 Overpass가 막히거나 비었으면 같은 이름으로 주변(뷰박스) 검색 한 번 더 */
+      var kw = cat.search || cat.named || String(cat.label || '').split('·')[0].replace(/\(.*?\)/g, '').trim();
+      nearbyJson('search', {lat: lat, lng: lng, q: kw}, 3500, function (k) {
+        items = nearbyNamedItems(cat, lat, lng, k);
+        one();
+      });
     });
   }
 }
