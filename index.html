@@ -1875,9 +1875,42 @@
   }
   .love-dog svg { display: block; width: 18px; height: 13px; overflow: visible; }
   .love-dog .dog-bob { animation: dogBob .34s steps(2, end) infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  /* 2026-12-07 사장님 지시(#22579 · #22591) — 걷다가 가끔 폴짝, 반길 때 두 번 껑충 (78초 타임라인 공유) */
+  .love-dog { animation: loveDogWalk 78s ease-in-out infinite, dogHop 78s linear infinite; }
   .love-dog .dog-tail { animation: dogTail .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 100% 100%; }
   .love-dog .dog-ear { animation: dogEar 1.7s ease-in-out infinite alternate, dogBob .34s steps(2, end) infinite; transform-box: fill-box; transform-origin: 50% 0%; }
   @keyframes dogBob { 0% { transform: translateY(0); } 100% { transform: translateY(-.7px); } }
+  /* 강아지 점프 — 걷는 동안 가끔 폴짝, 남녀가 가운데에서 만나 반길 때(10~15% · 43~49%) 두 번 껑충 (#22579 · #22591)
+     걷기(loveDogWalk)와 같은 78초 타임라인이라 두 사람이 만나는 순간에 정확히 맞는다 */
+  @keyframes dogHop {
+    0%, 9.2%  { transform: translateY(0); }
+    10%       { transform: translateY(-2.4px); }
+    10.6%     { transform: translateY(-6.6px); }
+    11.2%     { transform: translateY(-9px); }      /* 첫 번째 껑충 — 정점 */
+    11.8%     { transform: translateY(-6.6px); }
+    12.4%     { transform: translateY(-2.4px); }
+    13%       { transform: translateY(0); }         /* 착지 */
+    13.6%     { transform: translateY(0); }
+    14%       { transform: translateY(-4.2px); }
+    14.6%     { transform: translateY(-1.2px); }
+    15.2%, 19.5% { transform: translateY(0); }
+    20%       { transform: translateY(-3.4px); }     /* 걷다가 폴짝 */
+    20.6%     { transform: translateY(-.8px); }
+    21.2%, 42.6% { transform: translateY(0); }
+    43.6%     { transform: translateY(-2.4px); }
+    44.2%     { transform: translateY(-6.6px); }
+    44.8%     { transform: translateY(-9px); }      /* 두 번째 만남 — 첫 번째 껑충 */
+    45.4%     { transform: translateY(-6.6px); }
+    46%       { transform: translateY(-2.4px); }
+    46.6%     { transform: translateY(0); }
+    47.2%     { transform: translateY(0); }
+    47.6%     { transform: translateY(-4.2px); }
+    48.2%     { transform: translateY(-1.2px); }
+    48.8%, 56.8% { transform: translateY(0); }
+    57.5%     { transform: translateY(-3.2px); }     /* 걷다가 폴짝 */
+    58.1%     { transform: translateY(-.8px); }
+    58.7%, 100% { transform: translateY(0); }
+  }
   @keyframes dogTail { from { transform: rotate(-16deg); } to { transform: rotate(14deg); } }
   @keyframes dogEar { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
   /* 1차(갈 때)에는 남녀보다 앞장서서 신나게, 2차(올 때)에는 뒤에서 졸졸 (#22119) */
@@ -1920,15 +1953,22 @@
   }
   /* 2026-12-07 사장님 지시(#21918) — 가끔 한 번씩 바람에 천이 위로 휙 뒤집혔다가 펴진다 */
   .love-wrap .acc-umb .umb-flip { transform-box: fill-box; transform-origin: 50% 100%; }
-  .w-rain .acc-umb .umb-flip, .w-snow .acc-umb .umb-flip, .w-wind .acc-umb .umb-flip { animation: umbFlip 12s ease-in-out infinite; }
+  .w-rain .acc-umb .umb-flip, .w-snow .acc-umb .umb-flip, .w-wind .acc-umb .umb-flip { animation: umbFlip 12s linear infinite; }
   .love-wrap-woman .acc-umb .umb-flip { animation-delay: 3.4s; }   /* 남녀가 번갈아 뒤집히게 */
   @keyframes umbFlip {
-    0%, 84%   { transform: scaleY(1) translateY(0); }
-    86.5%     { transform: scaleY(-1) translateY(-1.6px); }   /* 휙 뒤집힘 */
-    89%       { transform: scaleY(-1) translateY(-.6px); }
-    91.5%     { transform: scaleY(1) translateY(0); }
-    93%       { transform: scaleY(1) translateY(-.4px); }      /* 퍼지며 살짝 튐 */
-    95%, 100% { transform: scaleY(1) translateY(0); }
+    /* 2026-12-07 사장님 지시(#22566) — 중간 프레임을 촘촘히 넣어 툭 끊기지 않고
+       바람에 스르륵 젖혀졌다가 부드럽게 펴지게 (쭈그러듦 → 뒤집힘 → 펴짐 + 살짝 좌우 기울기) */
+    0%, 83%   { transform: scaleY(1) rotate(0deg) translateY(0); }
+    84.4%     { transform: scaleY(.55) rotate(-1.6deg) translateY(-.3px); }    /* 바람에 천이 쭈그러들며 */
+    85.6%     { transform: scaleY(.08) rotate(-4.2deg) translateY(-.85px); }   /* 팽팽하게 펴졌다가 */
+    86.8%     { transform: scaleY(-.72) rotate(-3.6deg) translateY(-1.45px); } /* 뒤로 접혀 젖혀짐 */
+    88.2%     { transform: scaleY(-1) rotate(-1deg) translateY(-1.7px); }      /* 완전히 뒤집힘 */
+    89.6%     { transform: scaleY(-.84) rotate(1.3deg) translateY(-1.1px); }   /* 다시 펴지기 시작 */
+    91.0%     { transform: scaleY(-.16) rotate(2.5deg) translateY(-.45px); }
+    92.4%     { transform: scaleY(.64) rotate(1deg) translateY(.1px); }
+    94.0%     { transform: scaleY(1.08) rotate(-.7deg) translateY(-.45px); }   /* 퍼지며 살짝 튐 */
+    95.6%     { transform: scaleY(.96) rotate(.35deg) translateY(.12px); }
+    97%, 100% { transform: scaleY(1) rotate(0deg) translateY(0); }
   }
   @media (prefers-reduced-motion: reduce) {
     .w-wind .acc-umb, .w-rain .acc-umb, .w-snow .acc-umb { animation: none; }
