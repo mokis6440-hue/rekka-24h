@@ -11798,6 +11798,21 @@ function bizLines() {
   if (b.tel) l.push('연락처 ' + b.tel);
   return l.length ? l : ['렉카연대', '1599-4984'];
 }
+/* 화면 점선 박스·표 이미지와 같은 순서: 사업자등록번호 → 상호 → 대표자 → 업태 → 종목 → 소재지 → 담당자 → 연락처 */
+function bizBoxLines() {
+  var b = bizLoad();
+  if (!b) return [];
+  var l = [];
+  if (b.no) l.push('사업자등록번호 ' + b.no);
+  l.push('상호 ' + (b.name || '렉카연대'));
+  if (b.ceo) l.push('대표자 ' + b.ceo);
+  if (b.type) l.push('업태 ' + b.type);
+  if (b.item) l.push('종목 ' + b.item);
+  if (b.addr) l.push('소재지 ' + b.addr);
+  if (b.mgr) l.push('담당자 ' + b.mgr);
+  if (b.tel) l.push('연락처 ' + b.tel);
+  return l;
+}
 /* 복사 | 문자 | 메일 본문에 넣을 작성자 블록 */
 function bizTextBlock() {
   var b = bizLoad();
