@@ -1148,6 +1148,47 @@
   body.chatting .rk-back-chip,
   body.details-open .rk-back-chip { display: inline-flex; }
   .rk-back-chip:active { transform: translateY(-50%) scale(.96); }
+  /* ── 로고 주변 날씨 무대 — 레이아웃을 차지하지 않는 캔버스라 1화면 맞춤 그대로 ── */
+  .wx-stage {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -18px;
+    bottom: -30px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .wx-stage canvas { display: block; width: 100%; height: 100%; }
+  /* 날씨 칩 — 로고 오른쪽 위 모서리에 작게 (세로 공간 추가 없음) */
+  .wx-chip {
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    max-width: 47%;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid #f4d3de;
+    background: rgba(255, 255, 255, 0.86);
+    color: #7a4a58;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    white-space: nowrap;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(190, 18, 60, .08);
+    pointer-events: none;
+  }
+  .wx-chip[hidden] { display: none; }
+  .wx-ico { font-size: 11px; line-height: 1; }
+  body.chatting .wx-stage,
+  body.details-open .wx-stage,
+  body.chatting .wx-chip { display: none; }
   .center-spacer { flex: 1 1 0; min-height: 0; }
   .center-spacer.tail { flex: 2 1 0; }
   .orb {
@@ -1448,8 +1489,8 @@
     border-radius: 13px;
     border-bottom-left-radius: 13px;
   }
-  /* 요금 답변 말풍선 안의 문자 | 복사 버튼 */
-  .bub-acts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; transition: opacity .26s ease, transform .26s ease; }
+  /* 요금 답변 말풍선 안의 문자 | 복사 버튼 — 마지막 문장과 버튼 사이에 한 줄 여유(2026-12-07 지시) */
+  .bub-acts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 18px; transition: opacity .26s ease, transform .26s ease; }
   /* 문자 버튼 두 개는 한 줄을 통째로 써서 나란히 앉힌다 */
   .bub-acts .bub-sms-row { display: flex; flex-wrap: wrap; gap: 5px; flex: 0 0 100%; }
   .bub-act {
@@ -1458,11 +1499,11 @@
     gap: 4px;
     max-width: 100%;
     font-family: inherit;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 800;
     letter-spacing: -0.2px;
     line-height: 1.35;
-    padding: 6px 10px;
+    padding: 5px 8px;
     border-radius: 14px;
     border: 1px solid #f2c4d4;
     background: #fff;
@@ -1473,7 +1514,7 @@
     word-break: keep-all;
     text-align: left;
   }
-  .bub-act.speak { margin-left: auto; order: 9; background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); border-color: #c7d2fe; color: #3730a3; }
+  .bub-act.speak { flex: 0 0 100%; width: 100%; order: 9; margin-left: 0; justify-content: center; text-align: center; padding: 9px 12px; font-size: 12px; border-radius: 12px; background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); border-color: #c7d2fe; color: #3730a3; }
   .bub-act.speak[data-on="1"] { background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); border-color: #fca5a5; color: #b91c1c; }
   .bub-act.sms { background: linear-gradient(135deg, #fff1f6 0%, #ffe4ee 100%); border-color: #f6a9c6; }
   .bub-act.call { background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); border-color: #be123c; color: #fff; }
@@ -2639,6 +2680,8 @@
   <main class="center">
     <div class="center-spacer" aria-hidden="true"></div>
     <div class="orb-zone">
+    <div class="wx-stage" aria-hidden="true"><canvas id="wx-canvas"></canvas></div>
+    <div class="wx-chip" id="wx-chip" hidden aria-hidden="true"><span class="wx-ico" id="wx-chip-ico">☀️</span><span id="wx-chip-txt"></span></div>
     <button type="button" class="rk-back-chip" id="rk-back-chip" onclick="rkInAppBack()" aria-label="이전 화면으로 돌아가기">← 이전으로</button>
     <button type="button" class="orb" id="orb" onclick="openVoice()" aria-label="렉카연대 공식 로고 | 눌러서 음성 상담 시작">
       <span class="orb-wave l" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -3259,6 +3302,7 @@ function findMyLocation(cb) {
       var acc = Math.round(pos.coords.accuracy || 0);
       lastAcc = acc;
       fetchWeather(lastLat, lastLng);
+      try { wxHeroWeather(lastLat, lastLng); wxHeroAreaSet(lastLat, lastLng); } catch (e) {}
       var kakao = 'https://map.kakao.com/link/map/내위치,' + lastLat + ',' + lastLng;
       setLocLine('위도 ' + lastLat + ' | 경도 ' + lastLng + ' | 정확도 약 ' + acc + 'm', false, kakao);
       var res = document.getElementById('loc-result');
@@ -3966,7 +4010,7 @@ function feeSummary(sec, withCrane, risk) {
   t += '• 100km 초과 10km당 ' + krw(f.add) + '\n';
   if (withCrane) t += '• 크레인 등 구난장비 4시간 기준 ' + krw(f.crane) + ' 별도\n';
   if (withCrane) t += '• 특수장비 | 제작장비 구난 시 기본 견인 | 구난 요금과 별도로 구난장비 사용료 발생(사전 안내 | 협의)\n';
-  t += '• 하체작업(에어공급 | 챔버해제 등) 건당 ' + krw(hbFee(sec)) + ' 별도 → 기본 요금에 합산 안내 | 청구\n';
+  t += '• 하체작업(에어공급 | 챔버해제 | 프로펠러샤프트 탈착 등) 건당 ' + krw(hbFee(sec)) + ' 별도 → 견인운임에 합산, 추가 작업 시 건별 고정금액 추가 합산\n';
   t += '• 할증 | 협의\n';
   t += '• 야간(20~06시) 30%\n';
   t += '• 휴일 30%(야간과 휴일은 각각 별건으로 합산 60%)\n';
@@ -4071,7 +4115,7 @@ function feeConds(low, sec) {
 /* ── 직전 견적 문맥 기억(window._lastQuoteCtx) ──
    차종 | 거리 | 적재 | 특장 | 고속도로 | 하체작업 상태를 이어 받아 꼬리 답변에 바로 합산한다. */
 function qctx() {
-  if (!window._lastQuoteCtx) window._lastQuoteCtx = {tier: 0, km: 0, load: 0, special: false, hwy: false, wx: false, night: false, holiday: false, hb: true};
+  if (!window._lastQuoteCtx) window._lastQuoteCtx = {tier: 0, km: 0, load: 0, loadTon: 0, special: false, hwy: false, wx: false, night: false, holiday: false, hb: true, hbN: 1};
   return window._lastQuoteCtx;
 }
 
@@ -4095,8 +4139,15 @@ function qctxUpd(low) {
   if (/특장|특수용도|윙바디|윙|탑차|냉동|카고|덤프|크레인차|사다리차|버큠/.test(t)) c.special = true;
   if (/(특장|윙바디|탑차|카고|덤프)\s*(아니|아님|빼|제외|없)/.test(t)) c.special = false;
   if (/비\s*(가|와|오)|우천|폭우|소나기|눈\s*(이|와|길)|폭설|안개|폭염|한파|태풍|악천후/.test(t)) c.wx = true;
-  if (/하체\s*작업\s*(빼|제외|없이|안\s*하고|미포함)/.test(t)) c.hb = false;
+  if (/하체\s*작업\s*(빼|제외|없이|안\s*하고|미포함)/.test(t)) { c.hb = false; c.hbN = 0; }
   if (/하체\s*작업\s*(포함|넣|하고|추가|있)/.test(t)) c.hb = true;
+  /* 하체작업 | 에어공급 | 챔버해제 | 프로펠러샤프트 탈착 N건 — 건별 고정금액 합산 */
+  var hbN = t.match(/(?:하체\s*작업|하체|에어\s*공급|챔버\s*해제|에어\s*빼|프로펠러\s*샤프트|액슬\s*샤프트)[^0-9]{0,8}(\d{1,2})\s*(?:건|번|회)/);
+  if (hbN) { c.hb = true; c.hbN = Math.max(1, Math.min(20, parseInt(hbN[1], 10))); }
+  else if (/(?:하체\s*작업|에어\s*공급|챔버\s*해제|프로펠러\s*샤프트)/.test(t) && !/빼|제외|없이|미포함/.test(t)) c.hb = true;
+  /* 적재물 | 짐의 무게 — 차량 톤수와 따로 기억 (적재 중으로 본다) */
+  var lt = loadTonOf(t);
+  if (lt !== null && lt > 0) { c.loadTon = lt; c.load = 1; }
   return qctxTime(c);
 }
 
@@ -4110,7 +4161,7 @@ function isCondTalk(low) {
 /* 문맥 → 요금 계산용 조건 */
 function condCtx(c) {
   c = c || qctx();
-  return {load: c.load, special: c.special, hwy: c.hwy, wx: c.wx, night: c.night, holiday: c.holiday};
+  return {load: c.load, loadTon: c.loadTon || 0, special: c.special, hwy: c.hwy, wx: c.wx, night: c.night, holiday: c.holiday};
 }
 
 /* 현재 지역 기상 한 줄 (기상 정보가 없으면 생략 — 미니앱 포함) */
@@ -4227,11 +4278,13 @@ function feeKm(sec, km) {
   return {fare: fare, band: band, over: over};
 }
 
+/* 거리 구간 — 거리를 두 번 쓰지 않고 시작은 항상 0부터: '0~20km 구간', 기본 10km는 '0~10km 구간'
+   (2026-12-07 사장님 지시 — 같은 거리가 화살표 양쪽에 겹쳐 보이던 표기를 정리) */
 function kmLabel(km, r) {
   var k = Math.round(km * 10) / 10;
-  if (km <= 10) return k + 'km (10km 기본)';
-  if (km <= 100) return k + 'km → ' + r.band + 'km 구간';
-  return k + 'km (100km + ' + (r.over * 10) + 'km 가산)';
+  if (km <= 10) return '0~10km 구간';
+  if (km <= 100) return '0~' + k + 'km 구간';
+  return '0~' + k + 'km 구간 (100km 초과 ' + (r.over * 10) + 'km 가산)';
 }
 
 /* ── 고객이 말한 톤수 | 차종을 그대로 짚어 주는 첫 문장 ──
@@ -4291,6 +4344,20 @@ function quoteCarLabel(low) {
   return lbl;
 }
 
+/* 하체작업 건수 — 기본 1건, '하체작업 2건'처럼 말하면 그 건수만큼 고정급액 합산 */
+function hbCount(c) {
+  if (!c || !c.hb) return 0;
+  var n = parseInt(c.hbN, 10);
+  return (n >= 1 && n <= 20) ? n : 1;
+}
+
+/* 적재 줄 — 이번에 적재 무게를 말했을 때만 한 줄 (적재 할증 줄과 겹치지 않게) */
+function loadLineText(cond, low) {
+  var lt = loadTonOf(low || '');
+  if (lt === null || cond.load === 2) return '';
+  return '• 적재: 짐 ' + numTxt(lt) + '톤 — 표준요금표 적재 할증 없음(12톤 이상 적재중량 30% 이상일 때 30%)\n';
+}
+
 /* 거리까지 파악된 요금 — 전체 km | 차종 | 할증 | 합계를 한 번에 */
 function replyFeeKm(sec, km, low, risk, withCrane) {
   var f = FEE[sec - 1];
@@ -4299,7 +4366,8 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   c.km = km;
   var cond = condCtx(c);
   var r = feeKm(sec, km);
-  var hb = c.hb ? hbFee(sec) : 0;
+  var hbn = hbCount(c);
+  var hb = hbn * hbFee(sec);
   var base = r.fare + hb;
   var adj = feeAdj(cond, sec), sum = 0, i, names = [];
   for (i = 0; i < adj.length; i++) {
@@ -4314,13 +4382,16 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   lastDetail = {kind: 'fee', sec: sec, crane: !!withCrane, risk: risk || null, cond: cond, label: lbl, km: km};
 
   /* 첫 문장: 고객이 말한 차종 | 톤수 → 구간 → 그 거리의 견인 비용 */
-  var money = '견인운임 ' + won0(r.fare) + (c.hb ? ' | 하체작업 ' + won0(hb) : ' | 하체작업 제외');
+  var money = '견인운임 ' + won0(r.fare) + (hbn ? ' | 하체작업 ' + won0(hb) + (hbn > 1 ? ' (' + hbn + '건)' : '') : ' | 하체작업 제외');
   var head = (lbl
     ? lbl + josaEun(lbl) + ' ' + f.name + ' (' + f.range + ')에 해당하며, '
     : f.name + ' (' + f.range + ') 차량의 ')
     + '편도 ' + numTxt(km) + 'km 견인 비용은 ' + money + ' | 합계 ' + won0(total) + '입니다.';
   var s = head + '\n';
   s += '• 거리 구간: ' + kmLabel(km, r) + '\n';
+  if (hbn) s += '• 하체작업: ' + f.name + ' 건당 ' + won0(hbFee(sec)) + (hbn > 1 ? ' × ' + hbn + '건 = ' + won0(hb) : '')
+    + ' — 추가 작업 시 건별 고정금액 추가 합산\n';
+  s += loadLineText(cond, low);
   if (names.length) s += '• 할증: ' + names.join(' | ') + '\n';
   var cl = feeCondLine(cond);
   if (cl) s += '적용 조건: ' + cl + '\n';
@@ -4333,14 +4404,15 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   appendFeeActions(bub, sec, withCrane, risk);
 
   var sp = (lbl ? lbl + josaEun(lbl) + ' ' + f.name + '에 해당하며, ' : f.name + ' 차량 기준으로, ')
-    + '편도 ' + numTxt(km) + '킬로 견인운임 ' + won0(r.fare) + (c.hb ? ', 하체작업 ' + won0(hb) : '');
+    + '편도 ' + numTxt(km) + '킬로 견인운임 ' + won0(r.fare) + (hbn ? ', 하체작업 ' + won0(hb) : '');
   if (names.length) sp += ', 할증 ' + won0(sum);
   sp += ', 합계 ' + won0(total) + '입니다. 자세한 구간표는 화면에서 확인해 주세요.';
   say(sp, null, true);
 }
 
 function feeTotal(sec, cond, withHb) {
-  var base = FEE[sec - 1].d10 + (withHb === false ? 0 : hbFee(sec));
+  var hbN = (typeof withHb === 'number') ? withHb : (withHb === false ? 0 : 1);
+  var base = FEE[sec - 1].d10 + hbN * hbFee(sec);
   var adj = feeAdj(cond, sec), sum = 0, i;
   for (i = 0; i < adj.length; i++) {
     adj[i].amt = Math.round(base * adj[i].r / 100 / 100) * 100;  /* 계산기와 같은 100원 단위 */
@@ -4352,7 +4424,7 @@ function feeTotal(sec, cond, withHb) {
 /* 1차 답변에 붙일 조건 요약 (시간대 할증은 따로 한 줄로 안내) */
 function feeCondLine(cond) {
   var parts = [];
-  if (cond.load === 1) parts.push('적재 중(화물 | 짐)');
+  if (cond.load === 1) parts.push('적재 중(화물 | 짐' + (cond.loadTon ? ' ' + numTxt(cond.loadTon) + '톤' : '') + ')');
   if (cond.load === 2) parts.push('적재중량 30% 이상(12톤 이상 30% 할증)');
   if (cond.special) parts.push('특장차 30%(사전 협의)');
   if (cond.hwy) parts.push('고속도로 본선 10%');
@@ -4366,19 +4438,23 @@ function replyFee(sec, withCrane, risk, low) {
   c.tier = sec;
   c.km = 0;
   var cond = condCtx(c);
-  var tot = feeTotal(sec, cond, c.hb);
+  var hbn = hbCount(c);
+  var tot = feeTotal(sec, cond, hbn);
   var lbl = quoteCarLabel(low);
   if (lbl) c.label = lbl;
   lastDetail = {kind: 'fee', sec: sec, crane: !!withCrane, risk: risk || null, cond: cond, label: lbl, km: 0};
   window._lastQuoteTier = sec;
   var sl = surgeLine();
   /* 첫 문장: 고객이 말한 차종 | 톤수 → 구간 → 10km 기본 견인 비용 */
-  var money = won0(f.d10) + (c.hb ? ' | 하체작업 포함 ' + won0(tot.base) : '');
+  var money = won0(f.d10) + (hbn ? ' | 하체작업 포함 ' + won0(tot.base) : '');
   var head = (lbl
     ? lbl + josaEun(lbl) + ' ' + f.name + ' (' + f.range + ')에 해당하며, '
     : f.name + ' (' + f.range + ') 차량의 ')
     + '10km 기본 견인 비용은 ' + money + '입니다.';
   var s = head + '\n';
+  if (hbn) s += '• 하체작업: ' + f.name + ' 건당 ' + won0(hbFee(sec)) + (hbn > 1 ? ' × ' + hbn + '건 = ' + won0(hbn * hbFee(sec)) : '')
+    + ' — 추가 작업 시 건별 고정금액 추가 합산\n';
+  s += loadLineText(cond, low);
   if (tot.adj.length) {
     var names = [], i;
     for (i = 0; i < tot.adj.length; i++) names.push(tot.adj[i].k);
@@ -4396,7 +4472,7 @@ function replyFee(sec, withCrane, risk, low) {
   appendFeeActions(bub, sec, withCrane, risk);
   /* 소리는 같은 내용 2~3문장만 — 5초 안에 끝난다 */
   var sp = (lbl ? lbl + josaEun(lbl) + ' ' + f.name + '에 해당하며, ' : f.name + ' 차량의 ')
-    + '10km 기본 견인 비용은 ' + won0(f.d10) + (c.hb ? ', 하체작업 포함 ' + won0(tot.base) : '') + '입니다. ';
+    + '10km 기본 견인 비용은 ' + won0(f.d10) + (hbn ? ', 하체작업 포함 ' + won0(tot.base) : '') + '입니다. ';
   if (tot.adj.length) sp += '할증 적용 시 ' + won0(tot.total) + '입니다. ';
   if (sl.on) sp += sl.text + ' ';
   sp += '견인 거리는 몇 킬로인가요? 어디까지 이동하시는지 알려 주시면 전체 거리와 할증까지 합산해 안내해 드립니다.';
@@ -5272,6 +5348,24 @@ function replyLife(low) {
 }
 
 /* ── 저장된 답이 없어도 질문 표현을 살려 바로 응대하는 만능 답변 ── */
+/* 제휴 탁송업체 — 1순위 | 2순위 순서로 업체명과 연락처만 (개인 성함은 넣지 않는다) */
+var TOSONG = [
+  {name: '더카탁송', tel: '010-4563-1377'},
+  {name: '케이원탁송', tel: '010-6437-1494'}
+];
+function replyTosong() {
+  var s = '렉카연대 제휴업체입니다.\n';
+  var i;
+  for (i = 0; i < TOSONG.length; i++) s += (i + 1) + '. ' + TOSONG[i].name + ': ' + TOSONG[i].tel + '\n';
+  s += '\n차량 | 출발지 | 도착지 | 희망 시간을 알려 주시면 1순위 업체부터 바로 연결해 드립니다.';
+  var bub = addBub('ai', s);
+  for (i = 0; i < TOSONG.length; i++) {
+    appendTelAction(bub, TOSONG[i].tel, '📞 ' + TOSONG[i].name + ' ' + TOSONG[i].tel);
+  }
+  say(s);
+  return bub;
+}
+
 function replyVersatile(low, lead) {
   var said = String(low || '').trim();
   var short = said.length > 40 ? said.slice(0, 40) + '…' : said;
@@ -6190,9 +6284,29 @@ function tonNormalize(text) {
   return s;
 }
 
+/* 적재물 | 짐의 무게로 쓴 톤수('적재 3톤' | '짐 3톤' | '3톤 적재')를 차량 톤수에서 뺀다.
+   '화물 3톤 차량'처럼 바로 뒤에 차 | 차량 | 트럭이 오면 차량 톤수로 본다. */
+function maskLoadTon(s) {
+  var t = String(s || '');
+  t = t.replace(/((?:적재(?:중량|하중)?|짐|화물|무게)\s*(?:은|는|이|가|의|을|를|약|:|,)?\s*)(\d{1,2}(?:\.\d{1,2})?)(\s*(?:톤|ton|t(?![a-z])))(?!\s*(?:짜리)?\s*(?:차|차량|트럭|화물차))/g,
+    function (all, pre) { return pre + '＃'; });
+  t = t.replace(/\d{1,2}(?:\.\d{1,2})?\s*(?:톤|ton)\s*(?:을|를|의|정도|가량)?\s*(?:적재|짐)(?!\s*(?:차|차량|트럭))/g, '＃');
+  return t;
+}
+
+/* 문장에서 적재물 | 짐의 무게(톤)만 따로 읽는다 — 없으면 null */
+function loadTonOf(text) {
+  var s = tonNormalize(text);
+  var m = s.match(/(?:적재(?:중량|하중)?|짐|화물|무게)\s*(?:은|는|이|가|의|을|를|약|:|,)?\s*(\d{1,2}(?:\.\d{1,2})?)\s*(?:톤|ton|t(?![a-z]))(?!\s*(?:짜리)?\s*(?:차|차량|트럭|화물차))/);
+  if (m) return parseFloat(m[1]);
+  m = s.match(/(\d{1,2}(?:\.\d{1,2})?)\s*(?:톤|ton)\s*(?:을|를|의|정도|가량)?\s*(?:적재|짐)(?!\s*(?:차|차량|트럭))/);
+  if (m) return parseFloat(m[1]);
+  return null;
+}
+
 /* 문장에서 차량 톤수만 뽑는다 — 없으면 null */
 function parseTon(text) {
-  var s = tonNormalize(text);
+  var s = maskLoadTon(tonNormalize(text));
   /* 범위로 말한 경우('1톤~3.5톤' | '5~25톤')는 큰 쪽 톤수로 판단한다 */
   var r = s.match(/(\d{1,2}(?:\.\d{1,2})?)\s*(?:톤)?\s*[~\-–]\s*(\d{1,2}(?:\.\d{1,2})?)\s*(?:톤|ton|t(?![a-z]))/);
   if (r) {
@@ -6260,7 +6374,7 @@ function feeText(sec, withCrane) {
   s += '• 100km 초과 10km당 ' + krw(f.add) + ' (10~100km는 5km 단위 요금표)\n';
   if (withCrane) s += '• 크레인 등 구난장비 4시간 ' + krw(f.crane) + ' 별도\n';
   if (withCrane) s += '• 특수장비 | 제작장비 구난 시 기본 견인 | 구난 요금과 별도로 구난장비 사용료 발생(사전 안내 | 협의)\n';
-  s += '• 하체작업(에어공급 | 챔버해제 등) 건당 ' + krw(hbFee(sec)) + ' 별도 → 기본 요금에 합산 안내 | 청구\n';
+  s += '• 하체작업(에어공급 | 챔버해제 | 프로펠러샤프트 탈착 등) 건당 ' + krw(hbFee(sec)) + ' 별도 → 견인운임에 합산, 추가 작업 시 건별 고정금액 추가 합산\n';
   s += '할증 | 사전 협의 대상\n';
   s += '• 야간(20~06시) 30%\n';
   s += '• 휴일 30% (야간과 겹치면 합산 60%)\n';
@@ -6421,6 +6535,285 @@ function wxQuery(lat, lng, cb) {
 
 /* 현 위치 기상 — 요금 안내 문맥용 */
 function fetchWeather(lat, lng) { wxQuery(lat, lng, null); }
+
+/* ══ 로고 주변 날씨 무대 ══
+   홈 화면 로고 둘레(전광판 아래 ~ 인사 카드 위)에 지금 지역 기상대로
+   비 | 눈 | 햇살 | 구름을 은은하게 그린다. 캔버스는 자리(레이아웃)를 차지하지 않는다. */
+var WX_ICON = {0: '☀️', 1: '🌤️', 2: '⛅', 3: '☁️', 45: '🌫️', 48: '🌫️'};
+function wxIcon(code) {
+  if (code >= 95) return '⛈️';
+  if (code >= 85) return '🌨️';
+  if (code >= 80) return '🌦️';
+  if (code >= 71) return '❄️';
+  if (code >= 51) return '🌧️';
+  return WX_ICON[code] || '☀️';
+}
+function wxFxKind(code) {
+  if (code >= 71 && code <= 77) return 'snow';
+  if (code === 85 || code === 86) return 'snow';
+  if (code >= 51 && code <= 67) return 'rain';
+  if (code >= 80 && code <= 82) return 'rain';
+  if (code >= 95) return 'rain';
+  if (code === 2) return 'cloud';
+  if (code === 3 || code === 45 || code === 48) return 'cloud';
+  return 'sun';
+}
+
+var wxHero = {area: '', now: null, kind: '', raf: 0, parts: [], last: 0, cv: null, ctx: null, w: 0, h: 0, dpr: 1};
+
+/* 칩: '안산 🌧️ 11℃ 비' — 지역명 | 아이콘 | 기온 | 날씨 */
+function wxHeroChip() {
+  var chip = document.getElementById('wx-chip');
+  var d = wxHero.now;
+  if (!chip || !d) return;
+  var ic = document.getElementById('wx-chip-ico');
+  var tx = document.getElementById('wx-chip-txt');
+  if (ic) ic.textContent = wxIcon(d.code);
+  if (tx) tx.textContent = (wxHero.area ? wxHero.area + ' ' : '') + d.temp + '℃ ' + d.label;
+  chip.hidden = false;
+  try { wxFxStart(wxFxKind(d.code)); } catch (e) {}
+}
+
+/* 이 지역 날씨로 무대 | 칩 갱신 */
+function wxHeroWeather(lat, lng) {
+  if (!lat || !lng) return;
+  wxQuery(lat, lng, function (d) {
+    if (!d) return;
+    wxHero.now = d;
+    wxHeroChip();
+  });
+}
+
+/* 좌표 → 동네 이름(짧게: 안산시 → 안산) */
+function wxHeroAreaSet(lat, lng) {
+  if (!lat || !lng) return;
+  try {
+    nearbyReverse(lat, lng, 3500, function (j) {
+      var p = String(nearbyPlaceName(j) || '').split(' ');
+      var nm = p[0] || '';
+      if (/도$|특별시$|광역시$/.test(nm) && p[1]) nm = p[1];
+      nm = nm.replace(/(특별시|광역시|특례시|시)$/, '');
+      if (nm) { wxHero.area = nm; wxHeroChip(); }
+    });
+  } catch (e) {}
+}
+
+/* ── 캔버스 그리기 ── */
+function wxFxResize() {
+  var cv = wxHero.cv;
+  if (!cv) return;
+  var r = cv.getBoundingClientRect();
+  wxHero.dpr = Math.min(2, window.devicePixelRatio || 1);
+  wxHero.w = Math.max(1, Math.round(r.width));
+  wxHero.h = Math.max(1, Math.round(r.height));
+  cv.width = Math.round(wxHero.w * wxHero.dpr);
+  cv.height = Math.round(wxHero.h * wxHero.dpr);
+  if (wxHero.ctx) { wxHero.ctx.setTransform(wxHero.dpr, 0, 0, wxHero.dpr, 0, 0); }
+}
+function wxFxMake() {
+  var w = wxHero.w, h = wxHero.h, parts = [], i, n;
+  var k = wxHero.kind;
+  if (k === 'rain') {
+    n = 44;
+    for (i = 0; i < n; i++) parts.push({x: Math.random() * w, y: Math.random() * h,
+      l: 9 + Math.random() * 13, v: 2.2 + Math.random() * 2.4, a: 0.14 + Math.random() * 0.2});
+  } else if (k === 'snow') {
+    n = 58;
+    for (i = 0; i < n; i++) parts.push({x: Math.random() * w, y: Math.random() * h,
+      r: 1.5 + Math.random() * 2.0, v: 0.34 + Math.random() * 0.62, ph: Math.random() * 6.28,
+      a: 0.72 + Math.random() * 0.28});
+  } else if (k === 'sun') {
+    n = 16;
+    for (i = 0; i < n; i++) parts.push({x: Math.random() * w, y: Math.random() * h,
+      r: 0.9 + Math.random() * 1.6, v: 0.12 + Math.random() * 0.22, ph: Math.random() * 6.28});
+  } else if (k === 'cloud') {
+    n = 4;
+    for (i = 0; i < n; i++) parts.push({x: Math.random() * w, y: h * (0.12 + Math.random() * 0.5),
+      s: 34 + Math.random() * 46, v: 0.1 + Math.random() * 0.16, a: 0.1 + Math.random() * 0.08});
+  }
+  wxHero.parts = parts;
+}
+function wxFxStop() {
+  if (wxHero.raf) { try { cancelAnimationFrame(wxHero.raf); } catch (e) {} }
+  wxHero.raf = 0;
+}
+/* 무대 자리 맞춤 — 전광판 아래 ~ 인사 카드 위 (화면 높이가 달라도 겹치지 않게) */
+function wxFxFrame() {
+  var st = document.querySelector('.wx-stage');
+  var hd = document.querySelector('.top');
+  var hello = document.querySelector('.bub.ai.hello');
+  if (!st) return;
+  if (hd && hello && st.parentNode) {
+    var pz = st.parentNode.getBoundingClientRect();
+    var top = Math.round(hd.getBoundingClientRect().bottom + 2);
+    var bot = Math.round(hello.getBoundingClientRect().top - 8);
+    if (bot - top < 64) bot = top + 64;
+    st.style.top = (top - Math.round(pz.top)) + 'px';
+    st.style.bottom = 'auto';
+    st.style.height = (bot - top) + 'px';
+  }
+  wxFxResize();
+  wxFxMake();
+}
+
+function wxFxStart(kind) {
+  var cv = document.getElementById('wx-canvas');
+  if (!cv || !cv.getContext) return;
+  var reduce = false;
+  try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+  wxHero.cv = cv;
+  wxHero.ctx = cv.getContext('2d');
+  wxHero.kind = reduce ? '' : kind;
+  wxFxFrame();
+  wxFxStop();
+  if (!wxHero.kind) { try { wxHero.ctx.clearRect(0, 0, wxHero.w, wxHero.h); } catch (e) {} return; }
+  wxHero.last = 0;
+  wxHero.raf = requestAnimationFrame(wxFxTick);
+}
+function wxFxTick(ts) {
+  wxHero.raf = requestAnimationFrame(wxFxTick);
+  if (ts - wxHero.last < 32) return;                      /* 30fps — 배터리 부담 없이 */
+  wxHero.last = ts;
+  var ctx = wxHero.ctx, w = wxHero.w, h = wxHero.h, i, p, k = wxHero.kind;
+  if (!ctx) return;
+  if (document.body.classList.contains('chatting') || document.body.classList.contains('details-open')) {
+    ctx.clearRect(0, 0, w, h);
+    return;
+  }
+  ctx.clearRect(0, 0, w, h);
+
+  if (k === 'sun') {
+    var g = ctx.createRadialGradient(w * 0.78, h * 0.16, 0, w * 0.78, h * 0.16, Math.max(w, h) * 0.75);
+    g.addColorStop(0, 'rgba(255, 208, 110, 0.26)');
+    g.addColorStop(0.45, 'rgba(255, 214, 130, 0.10)');
+    g.addColorStop(1, 'rgba(255, 214, 130, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    for (i = 0; i < wxHero.parts.length; i++) {
+      p = wxHero.parts[i];
+      p.y -= p.v; p.ph += 0.02;
+      if (p.y < -6) { p.y = h + 6; p.x = Math.random() * w; }
+      var tw = 0.45 + 0.55 * Math.abs(Math.sin(p.ph));
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(255, 196, 92, ' + (0.35 * tw).toFixed(3) + ')';
+      ctx.arc(p.x + Math.sin(p.ph) * 3, p.y, p.r, 0, 6.2832);
+      ctx.fill();
+    }
+    return;
+  }
+
+  if (k === 'cloud') {
+    for (i = 0; i < wxHero.parts.length; i++) {
+      p = wxHero.parts[i];
+      p.x += p.v;
+      if (p.x - p.s > w) p.x = -p.s;
+      var rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s);
+      rg.addColorStop(0, 'rgba(255, 255, 255, ' + p.a.toFixed(3) + ')');
+      rg.addColorStop(0.6, 'rgba(236, 240, 248, ' + (p.a * 0.7).toFixed(3) + ')');
+      rg.addColorStop(1, 'rgba(236, 240, 248, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.s, 0, 6.2832);
+      ctx.fill();
+    }
+    return;
+  }
+
+  if (k === 'rain') {
+    ctx.lineCap = 'round';
+    for (i = 0; i < wxHero.parts.length; i++) {
+      p = wxHero.parts[i];
+      p.y += p.v; p.x -= p.v * 0.12;
+      if (p.y > h + 12) { p.y = -10; p.x = Math.random() * (w + 20); }
+      if (p.x < -10) p.x = w + 8;
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(146, 176, 214, ' + p.a.toFixed(3) + ')';
+      ctx.lineWidth = 1.1;
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + 1.6, p.y - p.l);
+      ctx.stroke();
+    }
+    return;
+  }
+
+  if (k === 'snow') {
+    for (i = 0; i < wxHero.parts.length; i++) {
+      p = wxHero.parts[i];
+      p.y += p.v; p.ph += 0.012;
+      p.x += Math.sin(p.ph) * 0.45;
+      if (p.y > h + 8) { p.y = -8; p.x = Math.random() * w; }
+      if (p.x < -8) p.x = w + 6; else if (p.x > w + 8) p.x = -6;
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(240, 248, 255, ' + p.a.toFixed(3) + ')';
+      ctx.shadowColor = 'rgba(126, 160, 202, ' + (p.a * 0.75).toFixed(3) + ')';
+      ctx.shadowBlur = 4;
+      ctx.arc(p.x, p.y, p.r, 0, 6.2832);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(132, 164, 202, ' + (p.a * 0.8).toFixed(3) + ')';
+      ctx.lineWidth = 0.8;
+      ctx.arc(p.x, p.y, p.r, 0, 6.2832);
+      ctx.stroke();
+    }
+  }
+}
+
+/* 대략 위치(IP) — 위치 권한이 없을 때 한 번만 조용히 시도 */
+function wxIpLocate(cb) {
+  var done = false;
+  function fin(v) { if (done) return; done = true; if (cb) cb(v || null); }
+  setTimeout(function () { fin(null); }, 2500);
+  try {
+    fetch('https://ipwho.is/', {cache: 'no-store'}).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || j.success === false || !j.latitude || !j.longitude) { fin(null); return; }
+        fin({lat: j.latitude, lng: j.longitude, city: String(j.city || '').replace(/\s*(특별시|광역시|특례시|시)$/, '')});
+      }).catch(function () { fin(null); });
+  } catch (e) { fin(null); }
+}
+
+/* 홈 화면이 열리면 기본 지역(안산)으로 먼저 띄우고,
+   위치 권한이 허용돼 있으면 곧바로 그 자리 날씨로 바꾼다. */
+function wxHeroBegin() {
+  if (!document.getElementById('wx-canvas')) return;
+  var DEF = {lat: 37.3217, lng: 126.831, city: '안산'};
+  function apply(lat, lng, city) {
+    if (city) { wxHero.area = city; }
+    wxHeroWeather(lat, lng);
+    if (!city) wxHeroAreaSet(lat, lng);   /* 동네 이름을 모를 때만 역지오코딩 */
+  }
+  apply(DEF.lat, DEF.lng, DEF.city);
+  try {
+    if (!navigator.geolocation) {
+      wxIpLocate(function (v) { if (v) apply(v.lat, v.lng, v.city); });
+      return;
+    }
+    function geo() {
+      navigator.geolocation.getCurrentPosition(function (p) {
+        apply(p.coords.latitude, p.coords.longitude, '');
+      }, function () {
+        wxIpLocate(function (v) { if (v) apply(v.lat, v.lng, v.city); });
+      }, {timeout: 6000, maximumAge: 600000});
+    }
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({name: 'geolocation'}).then(function (st) {
+        if (st && st.state === 'granted') geo();
+        else wxIpLocate(function (v) { if (v) apply(v.lat, v.lng, v.city); });   /* 묻지 않고 대략 위치 */
+      }).catch(function () {
+        wxIpLocate(function (v) { if (v) apply(v.lat, v.lng, v.city); });
+      });
+    } else {
+      geo();
+    }
+  } catch (e) {}
+}
+
+/* 창 크기가 바뀌면 캔버스를 다시 맞춘다 */
+try {
+  window.addEventListener('resize', function () { if (wxHero.kind) wxFxFrame(); });
+} catch (e) {}
+
 
 /* 지역명 → 좌표 (표에 있으면 바로, 없으면 공개 지역 검색) */
 function wxGeoJson(q, ms, cb) {
@@ -6833,6 +7226,7 @@ function calcData() {
   else if (gm(km)) notes.push('5km 단위 요금표라 ' + band + 'km 구간 요금을 적용했습니다.');
   if (load === '2' && s !== 5) notes.push('적재중량 30% 이상 할증은 공차중량 12톤 이상 화물차(5구간)에만 적용됩니다. 이 구간은 적재 상태에 따라 현장 협의합니다.');
   else if (load !== '0') notes.push('적재 상태 | 적재물 수습 여부에 따라 작업 난이도와 요금이 달라질 수 있어 현장 확인 후 협의합니다.');
+  if (hbN) notes.push('하체작업(에어공급 | 챔버해제 | 프로펠러샤프트 탈착 등)은 구간별 건당 고정금액이라, 추가 작업 건마다 같은금액이 더해집니다.');
   if (equip) notes.push('구난장비 사용료는 기본 4시간 기준이고, 초과 시 1시간마다 ' + won0(CRANE_HOUR[i]) + '이 가산됩니다. 할증 기준금액에는 포함되지 않습니다.');
   if (night && holi) notes.push('야간 할증 30%와 휴일 | 공휴일 할증 30%는 각각 별건으로 적용되어 합산 60%가 붙습니다.');
   if (dolly || store) notes.push('돌리(견인장비) | 보관료는 할증 대상이 아니며 표준요금에 그대로 합산했습니다.');
@@ -6849,10 +7243,11 @@ function calcData() {
 /* 5의 배수가 아닌 거리인지 */
 function gm(km) { return Math.round(km) % 5 !== 0; }
 
+/* 계산기 | 표준요금표의 편도 거리 — 앞의 거리 대화와 같은 표기('0~20km 구간') */
 function calcKmLabel(r) {
-  if (r.km <= 10) return kmTxt(r.km) + 'km (10km까지 기본요금)';
-  if (r.km <= 100) return kmTxt(r.km) + 'km → ' + r.band + 'km 구간 적용';
-  return kmTxt(r.km) + 'km (100km + 초과 ' + (r.over * 10) + 'km 가산)';
+  if (r.km <= 10) return '0~10km 구간';
+  if (r.km <= 100) return '0~' + kmTxt(r.km) + 'km 구간';
+  return '0~' + kmTxt(r.km) + 'km 구간 (100km 초과 ' + (r.over * 10) + 'km 가산)';
 }
 
 function calcRows(r) {
@@ -7553,6 +7948,14 @@ function respond(text) {
     return;
   }
 
+  /* 제휴 탁송업체 안내 — 업체명 | 연락처만 순위대로 */
+  if (/탁송/.test(low)
+      && !/적재물|폐기물|환적|수습|안심운송|특약|보험/.test(low)) {
+    awaiting = '';
+    replyTosong();
+    return;
+  }
+
   /* 중장비 | 특수장비 운반 | 탁송 */
   if (/중장비|굴착기|포크레인|지게차|운반|탁송|이송|운송/.test(low)
       && !/적재물|폐기물|환적|수습|사고|구난|안심운송|특약|보험/.test(low)) {
@@ -7936,6 +8339,12 @@ updateReportPreview();
       });
     }
   } catch (e) {}
+})();
+/* 로고 주변 날씨 무대 — 화면 표시를 막지 않게 조금 뒤에 시작 */
+(function () {
+  function go() { try { wxHeroBegin(); } catch (e) {} }
+  if (document.readyState === 'complete') setTimeout(go, 500);
+  else window.addEventListener('load', function () { setTimeout(go, 500); });
 })();
 </script>
 <script>
