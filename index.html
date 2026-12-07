@@ -1159,7 +1159,118 @@
     pointer-events: none;
     z-index: 0;
   }
-  .wx-stage canvas { display: block; width: 100%; height: 100%; }
+  /* 캔버스(비·눈·햇살)는 배경 위에, 밤하늘(달·별·유성)은 그 아래에 깔린다 */
+  .wx-stage canvas { display: block; width: 100%; height: 100%; position: relative; z-index: 1; }
+  /* ── 시간대(낮 | 노을 | 밤) — 해가 지면 로고 주변 무대가 노을빛으로 물들었다가
+     깊은 밤하늘로 어두워진다. 배경은 가장자리로 갈수록 투명해져 카드·테두리와 부드럽게 이어진다. */
+  .wx-stage::before {
+    content: "";
+    position: absolute;
+    inset: -16px;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 0;
+    transition: opacity 1.8s ease;
+  }
+  .wx-stage.t-dusk::before {
+    opacity: 1;
+    background: radial-gradient(76% 64% at 50% 46%,
+      rgba(255, 203, 160, .58) 0%, rgba(255, 162, 148, .40) 36%,
+      rgba(214, 146, 190, .24) 68%, rgba(198, 150, 214, 0) 100%);
+  }
+  .wx-stage.t-night::before {
+    inset: -34px 0;
+    opacity: 1;
+    background: radial-gradient(76% 96% at 50% 50%, rgba(23, 31, 74, .95) 0%, rgba(19, 26, 64, .92) 46%,
+      rgba(15, 21, 52, .55) 76%, rgba(15, 20, 48, 0) 100%);
+  }
+  /* 밤하늘 무대 — 달·별·유성 (날씨 캔버스 아래, 무대 밖으로는 잘린다) */
+  .sky { display: none; position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+  .wx-stage.t-night .sky { display: block; }
+  body.chatting .sky, body.details-open .sky { display: none; }
+  .sky-moon {
+    position: absolute;
+    top: 5px;
+    right: 10px;
+    width: 42px;
+    height: 42px;
+    opacity: .95;
+    filter: drop-shadow(0 0 7px rgba(255, 242, 204, .6));
+    transition: opacity 1.4s ease, filter 1.4s ease;
+  }
+  /* 비·눈·흐린 밤엔 달이 구름에 은은하게 가린다 */
+  .wx-stage.t-night.wx-overcast .sky-moon { opacity: .42; filter: blur(.7px) drop-shadow(0 0 4px rgba(226, 236, 255, .35)); }
+  .wx-stage.t-night.wx-overcast .sky-star { opacity: .45; }
+  .sky-star {
+    position: absolute;
+    border-radius: 50%;
+    background: #fdfbff;
+    box-shadow: 0 0 4px 1px rgba(214, 228, 255, .65);
+    animation: starTwinkle 3.6s ease-in-out infinite;
+  }
+  @keyframes starTwinkle {
+    0%, 100% { opacity: .30; transform: scale(.8); }
+    50% { opacity: 1; transform: scale(1.12); }
+  }
+  /* 유성 — 몇 초에 한 번, 대각선으로 스르륵 (머리 + 꼬리 그라데이션) */
+  .sky-meteor {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 6px 2px rgba(196, 220, 255, .75);
+    opacity: 0;
+    animation: meteorFall 11s linear infinite;
+  }
+  .sky-meteor::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 1px;
+    width: 68px;
+    height: 1.6px;
+    border-radius: 2px;
+    transform-origin: left center;
+    transform: rotate(-27deg);
+    background: linear-gradient(90deg, rgba(255, 255, 255, .85) 0%, rgba(190, 214, 255, .35) 45%, rgba(190, 214, 255, 0) 100%);
+  }
+  .sky-meteor.m1 { animation-duration: 12s; animation-delay: 1.4s; }
+  .sky-meteor.m2 { animation-duration: 16s; animation-delay: 6.5s; }
+  @keyframes meteorFall {
+    0%   { opacity: 0; transform: translate3d(0, 0, 0); }
+    4%   { opacity: 0; }
+    8%   { opacity: 1; }
+    19%  { opacity: 0; transform: translate3d(-62px, 34px, 0); }
+    100% { opacity: 0; transform: translate3d(-62px, 34px, 0); }
+  }
+  /* 밤 — 어두운 배경 위에서도 렉카연대 로고가 또렷하게 빛나도록 달빛 글로우 */
+  .orb-zone.t-night .orb img {
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(8, 12, 36, .34), 0 0 0 4px rgba(255, 255, 255, .86),
+                0 0 30px 5px rgba(216, 231, 255, .60), 0 0 62px 16px rgba(128, 160, 255, .30);
+  }
+  .orb-zone.t-dusk .orb img {
+    box-shadow: 0 10px 24px rgba(140, 70, 60, .18), 0 0 0 4px rgba(255, 255, 255, .80),
+                0 0 28px 5px rgba(255, 202, 156, .46), 0 0 54px 14px rgba(255, 170, 160, .18);
+  }
+  /* 밤 — 바닥 달빛에 실루엣이 묻히지 않게 걷는 두 사람·차를 살짝 밝힌다 */
+  .orb-zone.t-night .love-stage::before {
+    content: "";
+    position: absolute;
+    left: -2%;
+    right: -2%;
+    bottom: -2px;
+    height: 22px;
+    pointer-events: none;
+    background: radial-gradient(52% 100% at 50% 100%, rgba(198, 216, 255, .42) 0%, rgba(198, 216, 255, 0) 74%);
+  }
+  .orb-zone.t-night .love-fig,
+  .orb-zone.t-night .love-bike,
+  .orb-zone.t-night .love-car { filter: brightness(1.24) drop-shadow(0 0 2px rgba(219, 232, 255, .6)); }
+  .orb-zone.t-dusk .love-fig,
+  .orb-zone.t-dusk .love-bike,
+  .orb-zone.t-dusk .love-car { filter: brightness(1.05) sepia(.10); }
   /* 상단 배지 | 날씨 칩 — 한 줄에 나란히 (세로 높이 늘지 않음) */
   .top-row {
     display: flex;
@@ -1438,8 +1549,10 @@
   @keyframes eqBar { 0%, 100% { height: 3px; } 50% { height: 11px; } }
   @media (prefers-reduced-motion: reduce) {
     .orb, .orb.tapped, .orb .ring, .orb .orb-badge, .vstate .dot, .vstate .eq i, .bub .dots i, .bub .bub-cursor { animation: none !important; }
-    /* 움직임 줄이기를 켠 분에게는 장식용 산책 | 해변 연출을 그리지 않는다 */
-    .love-stage, .beach { display: none !important; }
+    /* 움직임 줄이기를 켠 분에게는 장식용 산책 | 해변·밤하늘 연출을 그리지 않는다 */
+    .love-stage, .beach, .sky { display: none !important; }
+    .sky-meteor, .sky-star { animation: none !important; }
+    .wx-stage::before { transition: none; }
     .orb-wave i { animation: none !important; opacity: .16; }
   }
   @keyframes vpulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(0.7); } }
@@ -1480,6 +1593,35 @@
     box-shadow: 0 4px 14px rgba(139, 108, 226, .16);
   }
   .bub.ai { align-self: flex-start; background: var(--card); border: 1.5px solid #f2c4d4; border-bottom-left-radius: 6px; box-shadow: var(--shadow); }
+  /* 말풍선 오른쪽 위 개별 삭제(✕) — 글자와 겹치지 않게 오른쪽 여백을 넉넉히 */
+  #v-log .bub { position: relative; padding-right: 30px; }
+  #v-log .bub.me { padding-right: 30px; }
+  /* 인사말 카드는 가운데 글자 — ✕ 자리만큼 왼쪽도 벌려 대칭을 지킨다 */
+  #v-log .bub.ai.hello { padding-left: 30px; }
+  .bub-x {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(190, 18, 60, .08);
+    color: #b45d75;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 20px;
+    text-align: center;
+    cursor: pointer;
+    opacity: .55;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity .16s ease, transform .16s ease;
+  }
+  .bub.me .bub-x { background: rgba(139, 108, 226, .13); color: #6d5bb8; }
+  .bub-x:active { opacity: 1; transform: scale(.9); }
+  .bub.gone { opacity: 0; transform: scale(.96); transition: opacity .18s ease, transform .18s ease; }
   /* 대화가 시작되면 로고와 위아래 여백을 줄여 말풍선 영역을 크게 확보한다 */
   body.chatting .center { gap: 4px; }
   body.chatting .center-spacer { flex: 0 0 4px; }
@@ -4748,6 +4890,44 @@
   }
   .photo-pick:active { transform: translateY(1px); }
   .ask .photo-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  /* 📷 를 누르면 열리는 촬영 | 갤러리 선택 메뉴 — 입력창 위에 뜬다 */
+  .photo-menu {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 8px;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 196px;
+    padding: 5px;
+    border-radius: 14px;
+    border: 1px solid #f2c4d4;
+    background: var(--card);
+    box-shadow: 0 10px 26px rgba(190, 18, 60, .20);
+  }
+  .photo-menu[hidden] { display: none; }
+  .pm-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    color: #be123c;
+    text-align: left;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pm-btn .pm-ico { font-size: 15px; }
+  .pm-btn:active { background: #fff1f6; }
+  .pm-btn + .pm-btn { border-top: 1px solid #fbe4ee; border-radius: 0 0 10px 10px; }
+  .pm-btn:first-child { border-radius: 10px 10px 0 0; }
   /* 채팅 현장 사진 썸네일 */
   .bub .ph-strip { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
   .bub .ph-strip img { width: 76px; height: 76px; object-fit: cover; border-radius: 10px; border: 1px solid #f2c4d4; background: #fff; }
@@ -4844,6 +5024,45 @@
   .btn-call.amber {
     background: linear-gradient(135deg, #c084fc 0%, #9333ea 100%);
     box-shadow: 0 0 0 1px rgba(147, 51, 234, 0.16), 0 6px 16px rgba(147, 51, 234, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  }
+  /* ── 하단 전화 버튼 — 색이 부드럽게 흐르고 빛이 스치며 살짝 숨 쉬는 생동감 ── */
+  .big-call, .btn-call {
+    position: relative;
+    overflow: hidden;
+    background-size: 230% 230%;
+    animation: callShift 7.5s ease-in-out infinite, callGlow 3.6s ease-in-out infinite;
+  }
+  .big-call::after, .btn-call::after {
+    content: "";
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: -38%;
+    width: 30%;
+    pointer-events: none;
+    background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .46) 50%, rgba(255, 255, 255, 0) 100%);
+    transform: skewX(-18deg);
+    animation: callShine 4.8s ease-in-out infinite;
+  }
+  .btn-call.navy::after { animation-delay: .6s; }
+  .btn-call.amber::after { animation-delay: 1.9s; }
+  @keyframes callShift {
+    0%, 100% { background-position: 0% 40%; }
+    50% { background-position: 100% 60%; }
+  }
+  @keyframes callGlow {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.08); }
+  }
+  @keyframes callShine {
+    0% { left: -38%; opacity: 0; }
+    10% { opacity: 1; }
+    44% { left: 118%; opacity: 0; }
+    100% { left: 118%; opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .big-call, .btn-call, .big-call::after, .btn-call::after { animation: none !important; }
+    .bub.gone { transition: none; }
   }
 
   /* 두 상담 버튼 아래 | 상세 안내 막대 위: 표준요금계산서로 바로 가는 버튼 */
@@ -5646,7 +5865,17 @@
   <main class="center">
     <div class="center-spacer" aria-hidden="true"></div>
     <div class="orb-zone">
-    <div class="wx-stage" aria-hidden="true"><canvas id="wx-canvas"></canvas></div>
+    <div class="wx-stage" aria-hidden="true"><canvas id="wx-canvas"></canvas>
+      <div class="sky" id="sky-night">
+        <svg class="sky-moon" viewBox="0 0 44 44" focusable="false">
+          <circle cx="22" cy="22" r="19" fill="rgba(255, 246, 214, .10)"/>
+          <path d="M27.4 6.2a15.6 15.6 0 1 0 10.2 24.6A13.1 13.1 0 0 1 27.4 6.2z" fill="#fff6d8"/>
+          <path d="M27.4 6.2a15.6 15.6 0 0 1 10.2 24.6 13.1 13.1 0 0 0-10.2-24.6z" fill="rgba(255, 238, 190, .30)"/>
+        </svg>
+        <span class="sky-meteor m1" style="left: 29%; top: 4%"></span>
+        <span class="sky-meteor m2" style="left: 93%; top: 24%"></span>
+      </div>
+    </div>
     <div class="love-stage" id="love-stage" aria-hidden="true">
       <span class="love-heart h1">💕</span>
       <span class="love-heart h2">💖</span>
@@ -5832,7 +6061,7 @@
     <div class="center-spacer" aria-hidden="true"></div>
 
     <div class="log" id="v-log" aria-live="polite">
-      <div class="bub ai hello">안녕하세요, 렉카연대입니다.<br>폐차 | 사고차 수리 무료견적 | 요금 | 출동 | 위치</div>
+      <div class="bub ai hello">안녕하세요, 렉카연대입니다.<br>폐차 | 요금 | 긴급출동 | 대형렉카<br>위치 | 사고차 수리 무료견적<button type="button" class="bub-x" aria-label="이 말풍선 삭제" onclick="deleteBub(this)">✕</button></div>
     </div>
 
     <div class="act-row">
@@ -5843,8 +6072,13 @@
       <input id="v-input" type="text" autocomplete="off" enterkeyhint="send" aria-label="글로 물어보기" placeholder=" "
              onfocus="document.body.classList.add('typing')" onblur="setTimeout(function(){document.body.classList.remove('typing');}, 150)">
       <span class="ask-hint" id="ask-hint" aria-hidden="true"><span class="hint-txt" id="ask-hint-txt">글로 물어보기 | 예) 5톤 요금</span><span class="hint-caret" id="ask-hint-caret">▏</span></span>
-      <label class="photo-pick" for="v-photo" title="현장 사진 첨부" aria-label="현장 사진 첨부"><span aria-hidden="true">📷</span></label>
-      <input id="v-photo" class="photo-file" type="file" accept="image/*" multiple onchange="pickPhotos(event)" aria-label="현장 사진 파일 선택">
+      <label class="photo-pick" title="현장 사진 첨부" aria-label="현장 사진 첨부 — 촬영 | 갤러리 선택" onclick="togglePhotoMenu(event)"><span aria-hidden="true">📷</span></label>
+      <div class="photo-menu" id="photo-menu" hidden>
+        <button type="button" class="pm-btn" onclick="pickFromCam()"><span class="pm-ico" aria-hidden="true">📸</span>지금 촬영하기</button>
+        <button type="button" class="pm-btn" onclick="pickFromGallery()"><span class="pm-ico" aria-hidden="true">🖼️</span>갤러리에서 보내기</button>
+      </div>
+      <input id="v-photo" class="photo-file" type="file" accept="image/*" multiple onchange="pickPhotos(event)" aria-label="갤러리에서 현장 사진 선택">
+      <input id="v-photo-cam" class="photo-file" type="file" accept="image/*" capture="environment" onchange="pickPhotos(event)" aria-label="카메라로 현장 사진 촬영">
       <button type="submit" aria-label="질문 보내기">보내기</button>
     </form>
     <div class="lang-line">🌐 <b>English | 中文 | 日本語 | Tiếng Việt</b> 상담 가능</div>
@@ -6492,10 +6726,17 @@ var FEE = [
   {sec: 4, name: '4구간', range: '8~12톤 미만', d10: 154400, d20: 209600, d50: 357900, d100: 604200, add: 50000, crane: 528000},
   {sec: 5, name: '5구간', range: '12톤 이상', d10: 174500, d20: 242500, d50: 425100, d100: 728200, add: 61500, crane: 804800}
 ];
+/* 국토교통부 구난요금 — 구간별 기본 구난작업 비용(견인과 별개 품목, 부가세 포함)
+   1구간 269,700 | 2구간 370,100 | 3구간 470,500 | 4구간 671,100 | 5구간(12톤 이상) 804,800 */
+var RESCUE_FEE = [269700, 370100, 470500, 671100, 804800];
+/* 크레인 사용료 — 기본 구난요금(구난장비)의 40%, 100원 미만 버림(예: 5구간 804,800×40% → 321,900원) */
+function rescueCraneFee(sec) {
+  return Math.floor(RESCUE_FEE[sec - 1] * 40 / 100 / 100) * 100;
+}
 var CAR_SEC = {'소형 | 승용': 1, 'SUV | 승합': 1, '1톤~3.5톤 화물': 2, '5톤 이상 대형트럭': 3,
                '수입차 | 전기차': 1, '버스 | 특수차': 5};
 var EXPERT = '010-8753-4982';
-var recog = null, listening = false, awaiting = '', priceCrane = false, pendingKm = 0;
+var recog = null, listening = false, awaiting = '', priceCrane = false, priceRescue = false, pendingKm = 0;
 var voiceSessionId = 0, silenceTimer = null;   /* 인식 세션 고유 번호 | 침묵 감지 타이머 */
 
 /* ── 안드로이드 폰의 <(뒤로가기) — 앱을 닫지 않고 열린 화면부터 닫는다 ──
@@ -6954,6 +7195,43 @@ function paraFormat(text) {
    타이핑 중이든 끝난 뒤든 언제나 온전한 문장이 유지된다. */
 var typeState = null;   /* {bub, tx, cur, full, log, timer} — 지금 써 내려가는 답변 */
 
+/* ── 말풍선 개별 삭제(✕) — 오른쪽 위 작은 버튼으로 한 건씩 지운다 ── */
+function appendBubX(bub) {
+  if (!bub) return;
+  var x = document.createElement('button');
+  x.type = 'button';
+  x.className = 'bub-x';
+  x.setAttribute('aria-label', '이 말풍선 삭제');
+  x.textContent = '✕';
+  x.onclick = function () { deleteBub(x); };
+  bub.appendChild(x);
+}
+function deleteBub(btn) {
+  var bub = btn ? btn.parentNode : null;
+  var log = document.getElementById('v-log');
+  if (!bub || !log) return;
+  if (typeState && typeState.bub === bub) { try { finishAiTyping(); } catch (e) {} }
+  bub.classList.add('gone');
+  setTimeout(function () {
+    if (bub.parentNode) bub.parentNode.removeChild(bub);
+    if (!log.querySelector('.bub')) restoreHelloBubble(log);   /* 다 지우면 처음 화면으로 */
+  }, 190);
+}
+/* 모든 말풍선을 지웠을 때 — 첫 화면(인사말 카드) 상태로 되돌린다 */
+function restoreHelloBubble(log) {
+  var hello = document.createElement('div');
+  hello.className = 'bub ai hello';
+  hello.textContent = '안녕하세요, 렉카연대입니다.\n폐차 | 요금 | 긴급출동 | 대형렉카\n위치 | 사고차 수리 무료견적';
+  appendBubX(hello);
+  log.appendChild(hello);
+  document.body.classList.remove('chatting');
+  document.body.classList.remove('typing');
+  document.body.classList.remove('details-open');
+  try { window.speechSynthesis.cancel(); } catch (e) {}
+  try { if (listening || recog) stopListening(); } catch (e) {}
+  resetSpeakButtons();
+}
+
 /* 서로게이트 쌍(이모지 등)을 반토막 내지 않는 자를 위치로 맞춘다 */
 function typeCut(s, i) {
   if (i <= 0) return 0;
@@ -7060,6 +7338,7 @@ function addBub(kind, text) {
   } else {
     d.textContent = text;
   }
+  appendBubX(d);                      /* 말풍선 오른쪽 위 개별 삭제(✕) */
   log.appendChild(d);
   while (log.children.length > 14) {
     if (typeState && typeState.bub === log.firstChild) finishAiTyping();
@@ -7082,7 +7361,7 @@ function bubbleSpeechText(bub) {
   if (!bub) return '';
   if (bub._fullText != null) return String(bub._fullText).replace(/\s+/g, ' ').trim();   /* 타이핑 중에도 완성 원문 */
   var clone = bub.cloneNode(true);
-  var kill = clone.querySelectorAll('.bub-acts, .bub-map, .ph-strip, .bub-sms');
+  var kill = clone.querySelectorAll('.bub-acts, .bub-map, .ph-strip, .bub-sms, .bub-x');
   for (var i = 0; i < kill.length; i++) if (kill[i].parentNode) kill[i].parentNode.removeChild(kill[i]);
   return String(clone.textContent || '').replace(/\s+/g, ' ').trim();
 }
@@ -7222,14 +7501,15 @@ function copyText(txt, cb) {
 }
 
 /* 요금 답변 말풍선 안에 문자 보내기 | 요약 복사 버튼 달기 */
-function appendFeeActions(bub, sec, withCrane, risk) {
+function appendFeeActions(bub, sec, withCrane, risk, customBody) {
   if (!bub) return;
   var row = bub.querySelector('.bub-acts');
   if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+  var body = customBody || feeSummary(sec, withCrane, risk);
 
   var a = document.createElement('a');
   a.className = 'bub-act sms';
-  a.href = 'sms:01049491079?body=' + encodeURIComponent(feeSummary(sec, withCrane, risk));
+  a.href = 'sms:01049491079?body=' + encodeURIComponent(body);
   a.textContent = '📤 예상비용 문자 보내기';
 
   var c = document.createElement('button');
@@ -7237,7 +7517,7 @@ function appendFeeActions(bub, sec, withCrane, risk) {
   c.className = 'bub-act copy';
   c.textContent = '📋 요약 복사';
   c.onclick = function () {
-    copyText(feeSummary(sec, withCrane, risk), function (ok) {
+    copyText(body, function (ok) {
       c.textContent = ok ? '복사했어요 ✓' : '길게 눌러 복사';
       c.classList.toggle('done', !!ok);
       setToast(ok ? '요약을 복사했어요.' : '복사가 안 되면 길게 눌러 복사해 주세요.');
@@ -7342,6 +7622,8 @@ function wxLineText() {
 function needRecoverAsk(low) {
   var t = String(low || '');
   if (!/구난|인양|빠졌|빠져|갇혔|고립|전복|전도|추락|침수|화재|끌어내|빼줘|빼주/.test(t)) return false;
+  /* 요금·비용을 물으며 차종(톤수)까지 말했으면 묻지 않고 바로 구난 요금을 안내한다 */
+  if (/요금|비용|얼마|견적|가격/.test(t) && sectionFromText(t)) return false;
   var situ = /논|밭|도랑|가드레일|전도|전복|침수|화재|추락|빠졌|빠져|빠짐|갇혔|고립|눈길|빙판|진흙|산길|갓길/.test(t);
   var car = !!sectionFromText(t);
   return !situ || !car;
@@ -7642,6 +7924,50 @@ function replyFee(sec, withCrane, risk, low) {
   if (tot.adj.length) sp += '할증 적용 시 ' + won0(tot.total) + '입니다. ';
   if (sl.on) sp += sl.text + ' ';
   sp += '견인 거리는 몇 킬로인가요? 어디까지 이동하시는지 알려 주시면 전체 거리와 할증까지 합산해 안내해 드립니다.';
+  say(sp, null, true);
+}
+
+/* ── 구난 요금 답변 — 견인과 별개 품목(국토교통부 구난요금 기준) ──
+   기본 구난작업 비용 + 크레인 기본(구난비의 40% 고정값)을 안내하고,
+   크레인 추가 시간당 요금·윈치 사용료·이동 견인은 별도 품임을 함께 알린다. */
+function rescueSummary(sec) {
+  var f = FEE[sec - 1];
+  var t = '[렉카연대] 구난 비용 안내\n';
+  t += '• ' + f.name + ' (' + f.range + ') 기본 구난작업 비용: ' + krw(RESCUE_FEE[sec - 1]) + ' (부가세 포함)\n';
+  t += '• 크레인 사용 시 기본: ' + krw(rescueCraneFee(sec)) + ' (기본 구난요금의 40%) — 크레인 추가 시간당 요금은 별도 안내\n';
+  t += '• 윈치 사용료: 현장 윈치 작업 시 별도 안내\n';
+  t += '• 견인과 구난은 별도 품으로 구분 산정 — 구난 후 이동 견인 시 견인 요금 별도\n';
+  t += '• 야간(20~06시)·휴일 30%씩 | 고속도로 본선 10% | 악천후 등 할증과 현장 여건은 사전 협의 후 진행\n';
+  if (photoFiles.length) t += '• ' + photoLine() + '\n';
+  t += '• 접수: 1599-4984 | 010-4949-1079';
+  return t;
+}
+function replyRescueFee(sec, risk, low) {
+  var f = FEE[sec - 1];
+  var base = RESCUE_FEE[sec - 1];
+  var craneFee = rescueCraneFee(sec);
+  var c = qctxUpd(low || (askedLog.length ? askedLog[askedLog.length - 1] : ''));
+  c.tier = sec;
+  c.km = 0;
+  window._lastQuoteTier = sec;
+  var lbl = quoteCarLabel(low);
+  if (lbl) c.label = lbl;
+  var head = (lbl
+    ? lbl + josaEun(lbl) + ' ' + f.name + ' (' + f.range + ')에 해당하며, '
+    : f.name + ' (' + f.range + ') 차량의 ')
+    + '기본 구난작업 비용은 ' + won0(base) + '입니다.';
+  var s = head + '\n';
+  s += '• 크레인 사용 시 기본: ' + won0(craneFee) + ' (기본 구난요금의 40%) — 크레인 추가 시간당 요금은 별도 안내\n';
+  s += '• 윈치 사용료: 현장 윈치 작업 시 별도 안내\n';
+  s += '• 견인과 구난은 별도 품으로 구분 산정 — 구난 후 이동 견인 시 견인 요금 별도\n';
+  s += '※ 부가세 포함 | 국토교통부 구난요금 기준 | 야간·휴일·고속도로 본선·악천후 할증과 현장 여건은 사전 협의 후 진행\n';
+  s += '\n' + BIZ_TAIL;
+  var bub = addBub('ai', s);
+  appendFeeActions(bub, sec, true, risk, rescueSummary(sec));
+  var sp = (lbl ? lbl + josaEun(lbl) + ' ' + f.name + '에 해당하며, ' : f.name + ' 차량의 ')
+    + '기본 구난작업 비용은 ' + won0(base) + '입니다. ';
+  sp += '크레인 사용 시 기본은 ' + won0(craneFee) + '이고, 크레인 추가 시간당 요금과 윈치 사용료는 별도로 안내해 드립니다. ';
+  sp += '견인과 구난은 별도 품으로 구분 산정되어 구난 후 이동 견인 시 견인 요금이 별도입니다.';
   say(sp, null, true);
 }
 
@@ -9232,6 +9558,7 @@ function addBubLoc(lat, lng, acc) {
   if (!log) return;
   var d = document.createElement('div');
   d.className = 'bub ai';
+  appendBubX(d);
   var head = document.createElement('div');
   head.textContent = '📍 현재 위치를 확인했습니다.\n위도 ' + lat + ' | 경도 ' + lng + (acc ? ' | 정확도 약 ' + acc + 'm' : '')
     + '\n연결 시각: ' + timeContext().label + '\n' + LIFE_TAIL;
@@ -9834,6 +10161,36 @@ function photoLine() {
   return photoFiles.length ? ('[현장 사진 ' + photoFiles.length + '장 촬영 | 첨부 예정]') : '';
 }
 
+/* ── 📷 사진 첨부 메뉴 — 촬영 | 갤러리 중에 고른다 ── */
+function togglePhotoMenu(ev) {
+  if (ev) { try { ev.preventDefault(); } catch (e) {} }
+  var m = document.getElementById('photo-menu');
+  if (!m) return;
+  m.hidden = !m.hidden;
+  if (!m.hidden) {
+    setTimeout(function () {
+      try { document.addEventListener('click', closePhotoMenu, true); } catch (e) {}
+    }, 0);
+  }
+}
+function closePhotoMenu(ev) {
+  var m = document.getElementById('photo-menu');
+  if (!m || m.hidden) return;
+  if (ev && m.contains(ev.target)) return;   /* 메뉴 안을 누른 것은 그대로 둔다 */
+  m.hidden = true;
+  try { document.removeEventListener('click', closePhotoMenu, true); } catch (e) {}
+}
+function pickFromCam() {
+  closePhotoMenu();
+  var i = document.getElementById('v-photo-cam');
+  if (i) i.click();
+}
+function pickFromGallery() {
+  closePhotoMenu();
+  var i = document.getElementById('v-photo');
+  if (i) i.click();
+}
+
 function photoSmsBody(n) {
   var t = '[렉카연대 현장 사진 접수]\n';
   t += '• [현장 사진 ' + n + '장 촬영 | 첨부 예정]\n';
@@ -9844,6 +10201,7 @@ function photoSmsBody(n) {
 
 function pickPhotos(ev) {
   var inp = (ev && ev.target) ? ev.target : document.getElementById('v-photo');
+  closePhotoMenu();
   var list = (inp && inp.files) ? Array.prototype.slice.call(inp.files) : [];
   var imgs = list.filter(function (f) { return /^image\//.test(f.type || ''); });
   if (inp) inp.value = '';
@@ -9866,15 +10224,21 @@ function showPhotoBubble(list) {
   }
   var note = document.createElement('div');
   note.className = 'ph-note';
-  note.textContent = '현장 사진 ' + list.length + '장 준비 완료! 아래 버튼으로 문자나 카톡으로 바로 전송해 주세요.';
+  note.textContent = '현장 사진 ' + list.length + '장 준비 완료! 📤 공유는 카톡·메모 등 원하는 앱으로, 📩 상황실전송은 문자로 보내 주세요(문자 창에서 + 로 사진 첨부).';
   var row = document.createElement('div');
   row.className = 'bub-acts';
   var sh = document.createElement('button');
   sh.type = 'button';
   sh.className = 'bub-act share';
-  sh.textContent = '📤 현장 사진 공유 | 전송';
+  sh.textContent = '📤 공유';
   sh.onclick = function () { sharePhotos(); };
   row.appendChild(sh);
+  var snd = document.createElement('button');
+  snd.type = 'button';
+  snd.className = 'bub-act sms';
+  snd.textContent = '📩 상황실전송';
+  snd.onclick = function () { sendPhotosSms(); };
+  row.appendChild(snd);
   var cp = document.createElement('button');
   cp.type = 'button';
   cp.className = 'bub-act';
@@ -9891,7 +10255,22 @@ function showPhotoBubble(list) {
   addListenAction(b, note.textContent);   /* 사진 안내도 원하면 음성으로 */
   var log = document.getElementById('v-log');
   if (log) scrollBubIntoRead(log, b);
-  say('현장 사진 ' + list.length + '장 준비 완료! 아래 버튼으로 문자나 카톡에 보내 주세요.');
+  say('현장 사진 ' + list.length + '장 준비 완료! 공유는 원하는 앱으로, 상황실 전송은 문자 창에서 + 를 눌러 사진을 첨부해 보내 주세요.');
+}
+
+/* 상황실(010-4949-1079)로 바로 문자 화면 — 접수 내용을 담고, 사진은 + 로 첨부 */
+function sendPhotosSms() {
+  var n = photoFiles.length;
+  if (!n) return;
+  var text = photoSmsBody(n);
+  try {
+    var a = document.createElement('a');
+    a.href = 'sms:01049491079?body=' + encodeURIComponent(text);
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } catch (e) {}
+  setToast('문자 창이 열리면 + 를 눌러 현장 사진 ' + n + '장을 첨부해 주세요.');
 }
 
 function sharePhotos() {
@@ -10269,9 +10648,49 @@ function wxFxKind(code) {
   return 'sun';
 }
 
-var wxHero = {area: '', now: null, kind: '', raf: 0, parts: [], splash: [], gust: [], hot: false, windy: false,
+var wxHero = {area: '', now: null, kind: '', part: '', raf: 0, parts: [], splash: [], gust: [], hot: false, windy: false,
   last: 0, cv: null, ctx: null, w: 0, h: 0, dpr: 1};
 var loveLookB = false;      /* 산책 캐릭터 옷 코디 A | B — 26초마다 갈아입는다 */
+
+/* ── 시간대 테마 — 낮(06~16) | 노을(17~18) | 밤(19~05).
+   날씨를 받지 못해도(미니앱·통신 실패) 시각만으로 깔리고, 1분마다 다시 본다. */
+var wxStarSeat = [
+  [8, 6, 2.4, 0], [17, 12, 1.8, 1.6], [26, 4, 2.1, 3.1], [38, 9, 1.6, .8],
+  [52, 3, 2.6, 2.2], [63, 11, 1.9, 4.4], [72, 5, 2.3, 3.7], [88, 10, 1.7, 1.1],
+  [7, 36, 2.0, 2.9], [14, 55, 1.7, 5.2], [9, 74, 2.2, .4],
+  [93, 33, 1.8, 3.4], [86, 52, 2.4, 1.9], [95, 70, 1.6, 4.9]
+];
+function wxSkyBuild() {
+  var sky = document.getElementById('sky-night');
+  if (!sky || sky.getAttribute('data-built')) return;
+  sky.setAttribute('data-built', '1');
+  var html = '';
+  for (var i = 0; i < wxStarSeat.length; i++) {
+    var s = wxStarSeat[i];
+    html += '<i class="sky-star" style="left:' + s[0] + '%;top:' + s[1] + '%;width:' + s[2]
+      + 'px;height:' + s[2] + 'px;animation-delay:' + s[3] + 's"></i>';
+  }
+  sky.insertAdjacentHTML('beforeend', html);
+}
+function wxPartOf(h) {
+  if (h >= 6 && h < 17) return 'day';
+  if (h >= 17 && h < 19) return 'dusk';
+  return 'night';
+}
+function wxThemeApply() {
+  var st = document.querySelector('.wx-stage');
+  if (!st) return;
+  var oz = st.parentNode;
+  var part = 't-' + wxPartOf(new Date().getHours());
+  wxHero.part = part.slice(2);
+  wxSkyBuild();
+  var kinds = ['t-day', 't-dusk', 't-night'];
+  for (var i = 0; i < kinds.length; i++) {
+    var on = (kinds[i] === part);
+    try { st.classList.toggle(kinds[i], on); } catch (e) {}
+    if (oz && oz.classList) { try { oz.classList.toggle(kinds[i], on); } catch (e) {} }
+  }
+}
 
 /* 칩: '안산 🌧️ 11℃ 비' — 지역명 | 아이콘 | 기온 | 날씨 */
 function wxHeroChip() {
@@ -10395,7 +10814,14 @@ function wxFxStart(kind, now) {
   wxHero.hot = !!(now && now.temp >= 28);
   wxHero.windy = !!(now && now.wind >= 7);
   if (kind === 'sun' && wxHero.hot) kind = 'hot';     /* 28℃ 이상은 강렬한 황금빛 햇살 */
+  /* 밤의 맑은[뜨거운] 하늘엔 해가 없다 — 금빛 햇살 대신 달·별이 무대를 맡는다 */
+  if (wxHero.part === 'night' && (kind === 'sun' || kind === 'hot')) kind = '';
   wxHero.kind = reduce ? '' : kind;
+  /* 비·눈·흐린 밤엔 달·별을 구름에 은은하게 가린다(밤하늘 테마 쪽 CSS) */
+  var stg = document.querySelector('.wx-stage');
+  if (stg && stg.classList) {
+    try { stg.classList.toggle('wx-overcast', kind === 'rain' || kind === 'snow' || kind === 'cloud'); } catch (e) {}
+  }
   var beach = document.getElementById('beach');
   if (beach) beach.hidden = !(wxHero.hot && !reduce);  /* 뜨거운 날만 해변 연출 */
   var ls = document.getElementById('love-stage');
@@ -10604,6 +11030,11 @@ function wxIpLocate(cb) {
    위치 권한이 허용돼 있으면 곧바로 그 자리 날씨로 바꾼다. */
 function wxHeroBegin() {
   if (!document.getElementById('wx-canvas')) return;
+  wxThemeApply();                                   /* 시각 테마를 날씨보다 먼저 깔아 둔다 */
+  if (!window.__wxPartT) window.__wxPartT = setInterval(wxThemeApply, 60000);
+  try {
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) wxThemeApply(); });
+  } catch (e) {}
   var DEF = {lat: 37.3217, lng: 126.831, city: '안산'};
   function apply(lat, lng, city) {
     if (city) { wxHero.area = city; }
@@ -11741,6 +12172,8 @@ function respond(text) {
 
   var sec = sectionFromText(low);
   var crane = /사고|구난|크레인|전복|전도|침수|윈치|특수\s*장비|제작\s*장비/.test(low);
+  /* 구난 요금 분기 — 구난·인양·전복·전도·빠짐 등이 말해졌고 '견인'이 없으면 구난 요금으로 답한다 */
+  var rescue = /구난|인양|전복|전도|추락|빠짐|빠진|빠져|고립|침수|구난비용/.test(low) && !/견인/.test(low);
   var risk = riskNotesFor(low);
 
   /* 부정 | 마무리 — 더 안내하지 않고 접수 안내로 닫는다 */
@@ -11789,6 +12222,7 @@ function respond(text) {
   if (!parseKm(low) && isCondTalk(low) && qctx().tier) {
     var cq = qctxUpd(low);
     awaiting = '';
+    if (rescue) { replyRescueFee(cq.tier, risk, low); return; }
     if (cq.km) replyFeeKm(cq.tier, cq.km, '', risk, crane);
     else replyFee(cq.tier, crane, risk, '');
     return;
@@ -12035,8 +12469,9 @@ function respond(text) {
 
   /* 요금 */
   if (/요금|비용|얼마|견적|가격|돈|할증|비싸|싸|요금표/.test(low)) {
-    if (sec) { awaiting = ''; var km1 = pendingKm; pendingKm = 0; if (km1) replyFeeKm(sec, km1, low, risk, crane); else replyFee(sec, crane, risk, low); return; }
-    if (carTouched) { awaiting = ''; replyFee(CAR_SEC[pickedCar] || 1, crane, risk, low); return; }
+    if (sec) { awaiting = ''; var km1 = pendingKm; pendingKm = 0; if (rescue) { replyRescueFee(sec, risk, low); return; } if (km1) replyFeeKm(sec, km1, low, risk, crane); else replyFee(sec, crane, risk, low); return; }
+    if (carTouched) { awaiting = ''; if (rescue) { replyRescueFee(CAR_SEC[pickedCar] || 1, risk, low); return; } replyFee(CAR_SEC[pickedCar] || 1, crane, risk, low); return; }
+    if (rescue) priceRescue = true;   /* 차종을 답하면 구난 요금으로 이어진다 */
     askCar(crane ? ' ' + EQUIP_FEE_NOTE : '', crane);
     return;
   }
@@ -12045,6 +12480,7 @@ function respond(text) {
     awaiting = '';
     var km2 = pendingKm;
     pendingKm = 0;
+    if (rescue || priceRescue) { priceRescue = false; replyRescueFee(sec, risk, low); return; }
     if (km2) replyFeeKm(sec, km2, low, risk, crane || priceCrane);
     else replyFee(sec, crane || priceCrane, risk, low);
     priceCrane = false;
@@ -12053,6 +12489,7 @@ function respond(text) {
 
   if (sec) {
     awaiting = '';
+    if (rescue) { replyRescueFee(sec, risk, low); return; }
     replyFee(sec, crane, risk, low);
     return;
   }
