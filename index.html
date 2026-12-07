@@ -9283,7 +9283,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
     + '편도 ' + numTxt(km) + '킬로 견인운임 ' + won0(r.fare) + (hbn ? ', 하체작업 ' + won0(hb) : '');
   if (names.length) sp += ', 할증 ' + won0(sum);
   sp += ', 합계 ' + won0(total) + '입니다.';
-  if (stwK) sp += ' 셀프렜카(어부바카) 견인은 이 표와 달라 전화·현장 협의가 필요합니다.';
+  if (stwK) sp += ' 셀프렉카(어부바카) 견인은 이 표와 달라 전화·현장 협의가 필요합니다.';
   else sp += ' 자세한 구간표는 화면에서 확인해 주세요.';
   say(sp, null, true);
 }
@@ -9356,7 +9356,7 @@ function replyFee(sec, withCrane, risk, low) {
     + '10km 기본 견인 비용은 ' + won0(f.d10) + (hbn ? ', 하체작업 포함 ' + won0(tot.base) : '') + '입니다. ';
   if (tot.adj.length) sp += '할증 적용 시 ' + won0(tot.total) + '입니다. ';
   if (sl.on) sp += sl.text + ' ';
-  if (stw1) sp += '다만 셀프렜카(어부바카) 견인은 일반 견인 요금표와 달라 전화·현장 협의가 필요합니다. 1599-4984로 전화 주시면 바로 안내해 드리겠습니다.';
+  if (stw1) sp += '다만 셀프렉카(어부바카) 견인은 일반 견인 요금표와 달라 전화·현장 협의가 필요합니다. 1599-4984로 전화 주시면 바로 안내해 드리겠습니다.';
   else sp += '견인 거리는 몇 킬로인가요? 어디까지 이동하시는지 알려 주시면 전체 거리와 할증까지 합산해 안내해 드립니다.';
   say(sp, null, true);
 }
@@ -13315,7 +13315,7 @@ function tonAskNeeded(t) {
   return ambModelIn(s);
 }
 
-/* 셀프렜카(어부바카) 견인 — 국토교통부 일반 견인 요금표와 다르다.
+/* 셀프렉카(어부바카) 견인 — 국토교통부 일반 견인 요금표와 다르다.
    기본요금은 그대로 안내하고, 실제 비용은 전화·현장 협의라는 안내를 함께 붙인다 (#22400 · #22412). */
 var SELF_TOW_RE = /셀프\s*견인|셀프\s*렉카|셀프\s*차|렉카\s*셀프|어부바|캐리어|세이프티\s*로더/;
 function isSelfTowAsk(t) { return SELF_TOW_RE.test(String(t || '').toLowerCase()); }
@@ -13323,9 +13323,8 @@ function selfTowBlock(t) {
   var q = String(t || '');
   if (!q && window._lastAsk && window._lastAsk.text) q = window._lastAsk.text;
   if (!isSelfTowAsk(q)) return '';
-  return '※ 셀프렜카(어부바카) 견인은 국토교통부 일반 견인 요금표와 상이하므로 실제 비용은 전화·현장 협의가 꼭 필요합니다.\n'
-    + '   셀프렜카(어부바카) 견인은 거리·차종·적재 조건에 따라 별도 협의 요금으로 안내됩니다.\n'
-    + '   📞 1599-4984 | 010-4949-1079 로 전화 주시면 바로 정확한 견적을 안내해 드리겠습니다.\n';
+  return '※ 셀프렉카(어부바카) 견인은 국토교통부 일반 견인 요금표와 상이하므로 실제 비용은 전화·현장 협의가 꼭 필요합니다.\n'
+    + '   거리·차종·적재 조건에 따라 별도 협의 요금입니다 — 📞 1599-4984 | 010-4949-1079로 전화 주시면 바로 정확한 견적을 안내해 드리겠습니다.\n';
 }
 function sectionFromText(t) {
   var s = String(t || '').toLowerCase();
@@ -13344,7 +13343,7 @@ function sectionFromText(t) {
   if (mdl) return mdl.sec;
   if (/트랙터|대형\s*버스|시내버스|시외버스|광역버스|관광버스/.test(s)) return 5;
   if (/승용|소형|suv|세단|포터|봉고|수입|전기|승합|경차/.test(s)) return 1;
-  if (isSelfTowAsk(s)) return 1;   /* 셀프렜카 문의는 기본 1구간으로 안내 (#22412) */
+  if (isSelfTowAsk(s)) return 1;   /* 셀프렉카 문의는 기본 1구간으로 안내 (#22412) */
   return null;
 }
 
@@ -15955,6 +15954,14 @@ function respond(text) {
   /* 셀프렉카(어부바 | 캐리어) — 기본요금을 먼저, 이어서 협의·전화 안내를 첫 화면에 함께 (#22400 · #22412) */
   if (/셀프|어부바|캐리어|스키드/.test(low)) {
     awaiting = '';
+    /* 차종(톤수 | 모델)을 함께 말했으면 그 구간 기본요금으로 먼저 안내하고, 협의 안내를 붙인다 (#22412) */
+    var stSec = (parseTon(low) !== null || carModelIn(low)) ? sectionFromText(low) : 0;
+    if (stSec) {
+      var stKm = parseKm(low);
+      if (stKm) replyFeeKm(stSec, stKm, low, risk, crane);
+      else replyFee(stSec, crane, risk, low);
+      return;
+    }
     reply('셀프렉카(어부바카)는 바퀴를 들어 올려 적재해 수입차 | 전기차 | 사륜구동 | 저상차도 손상 없이 옮길 수 있고, 요금은 톤수 | 구간별 국토교통부 표준요금표 기준 1구간(승용 | 1톤)은 10km까지 ' + krw(FEE[0].d10) + ', 20km까지 ' + krw(FEE[0].d20) + ', 50km까지 ' + krw(FEE[0].d50) + '입니다.'
       + ' 다만 셀프렉카(어부바카) 견인은 국토교통부 일반 견인 요금표와 상이하므로 실제 비용은 전화·현장 협의가 꼭 필요합니다.'
       + ' 전화 1599-4984 | 010-4949-1079로 연락 주시면 거리·차종·적재 조건에 맞춰 별도 협의 요금으로 바로 안내해 드리겠습니다.'
