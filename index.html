@@ -6230,6 +6230,12 @@
             </summary>
             <div class="fold-body">
 <div class="calc-form">
+            <label class="calc-f" for="c-date">견인·구난 일자 (기본 오늘)
+              <input id="c-date" type="date" aria-label="견인·구난 일자">
+            </label>
+            <label class="calc-f" for="c-time">견인·구난 시각 (선택)
+              <input id="c-time" type="time" aria-label="견인·구난 시각">
+            </label>
             <label class="calc-f calc-opt" for="c-car">차량번호 (선택)
               <input id="c-car" type="text" autocomplete="off" maxlength="16" placeholder="예) 경기96자1904">
             </label>
@@ -6284,6 +6290,7 @@
             <label class="calc-wide"><input type="checkbox" id="c-safe"><span>안전조치비 15,000원</span></label>
             <label class="calc-wide"><input type="checkbox" id="c-dolly"><span>돌리(견인장비) 77,000원 | 할증 없음</span></label>
           </div>
+          <p class="calc-hint">🗓️ 견인·구난 일자를 비워 두면 지금 일시로, 날짜만 넣으면 날짜만, 시각까지 넣으면 일시로 나옵니다. 지난 출동 건은 일자를 바꿔 그대로 발행하면 됩니다. 야간 | 휴일 할증은 시각과 별개로 직접 체크해 주세요.</p>
           <p class="calc-hint">할증(각각 별건 합산): 야간 30% | 휴일 | 공휴일 30% | 악천후 30%, 고속도로 본선 10% — 야간과 휴일을 함께 고르면 60% | 구난장비 | 하체작업비는 별도 합산 | 돌리 | 보관료는 할증 없이 합산</p>
 
 
@@ -11757,6 +11764,18 @@ function calcStampNow() {
   return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
          ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
 }
+/* 견인·구난 일자 | 시각 입력값 → 표시 문자열
+   둘 다 비면 지금 일시, 날짜만 있으면 날짜만, 시각까지 있으면 '날짜 시각' */
+function calcStampFrom(day, hm) {
+  var d = String(day || '').replace(/^\s+|\s+$/g, '').slice(0, 10);
+  var t = String(hm || '').replace(/^\s+|\s+$/g, '').slice(0, 5);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) d = '';
+  if (!/^\d{2}:\d{2}$/.test(t)) t = '';
+  if (!d && !t) return calcStampNow();
+  if (d && t) return d + ' ' + t;
+  if (d) return d;
+  return calcStampNow().slice(0, 10) + ' ' + t;
+}
 function kmTxt(km) { return String(Math.round(km * 10) / 10); }
 
 /* ── 기사 본인 사업자 정보: 이 브라우저(localStorage)에만 저장 ── */
@@ -11944,6 +11963,7 @@ function calcData() {
   if (storeRate > 1000000) storeRate = 1000000;
   var store = storeDays * storeRate;
   var note = String(((calcGet('c-note') || {}).value) || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  var stamp = calcStampFrom((calcGet('c-date') || {}).value, (calcGet('c-time') || {}).value);
 
   var i = s - 1, band = 10, fare = 0, over = 0, bi = 0;
   if (km <= 10) {
@@ -11996,7 +12016,7 @@ function calcData() {
           safeFee: safeFee, equip: equip, equipLabel: equipLabel, adjs: adjs, adjSum: adjSum,
           dolly: dolly, storeDays: storeDays, storeRate: storeRate, store: store,
           carNo: carNo, route: route, note: note,
-          total: total, totalWithEq: total + equip, loadLabel: loadLabel, notes: notes, stamp: calcStampNow()};
+          total: total, totalWithEq: total + equip, loadLabel: loadLabel, notes: notes, stamp: stamp};
 }
 
 /* 5의 배수가 아닌 거리인지 */
@@ -12012,6 +12032,7 @@ function calcKmLabel(r) {
 function calcRows(r) {
   var i = r.s - 1, f = FEE[i];
   var rows = [];
+  rows.push({k: '견인·구난 일자', v: r.stamp});
   rows.push({k: '차종 구간', v: f.name + ' | ' + f.range});
   if (r.carNo) rows.push({k: '차량번호', v: r.carNo});
   if (r.route) rows.push({k: '견인지 (출발 경유 도착)', v: r.route});
