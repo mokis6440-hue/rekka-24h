@@ -13043,6 +13043,7 @@ function rkVehFeeReply(info) {
     if (c && car) c.value = car;
     if (m && note) m.value = note;
     try { phEcho(b); } catch (e) {}
+    try { pfqRefresh(b); } catch (e) {}   /* 새 말풍선의 빠른 선택 칩도 적힌 값에 맞춘다 (v41) */
   }, 0);
   return true;
 }
@@ -13080,6 +13081,8 @@ function phPanelFoot(fbody, onClose) {
     var b = null;
     try { b = fbody.closest ? fbody.closest('.bub') : null; } catch (e) {}
     phEcho(b);
+    /* '지우기'도 두 칸을 비우므로 빠른 선택 막대의 선택 표시를 함께 지운다 (v41) */
+    try { pfqRefresh(fbody); } catch (e) {}
     setToast('적은 차량 정보를 지웠어요.');
     try { if (car) car.focus(); } catch (e) {}
   };
