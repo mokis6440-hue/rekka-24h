@@ -5117,6 +5117,36 @@
     box-shadow: 0 2px 6px rgba(244, 63, 94, .25);
   }
   .bub .ph-form .pf-head button:active { transform: translateY(1px); }
+  /* 입력 패널 발치줄 — ← 이전 | 지우기 | 다음 → (계산기 사업자 패널과 같은 3등분) */
+  .bub .ph-form .pf-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 9px 0 2px; }
+  .bub .ph-form .pf-foot button {
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+    padding: 9px 4px;
+    border-radius: 10px;
+    border: 1px solid #f0c3d4;
+    background: #fff;
+    color: #9d174d;
+    cursor: pointer;
+  }
+  .bub .ph-form .pf-foot .pf-back { color: #6b5560; border-color: #e7d3dc; }
+  .bub .ph-form .pf-foot .pf-next {
+    color: #fff;
+    border-color: #f472b6;
+    background: linear-gradient(135deg, #fb7185 0%, #f43f5e 100%);
+    box-shadow: 0 2px 6px rgba(244, 63, 94, .25);
+  }
+  .bub .ph-form .pf-foot button:active { transform: translateY(1px); }
+  /* '다음 →' 뒤 아래 3버튼 줄이 어디인지 잠깐 밝혀 준다 */
+  #v-log .bub .bub-acts.ph-acts.pf-hit { animation: pfHit 1.1s ease-out 1; }
+  @keyframes pfHit {
+    0% { filter: brightness(1); }
+    25% { filter: brightness(1.12) drop-shadow(0 0 6px rgba(244, 63, 94, .45)); }
+    100% { filter: brightness(1); }
+  }
   /* 현장 사진 말풍선은 ✕가 맨 위 그림 옆에 있어 오른쪽 여백을 줄여 입력 막대와 버튼을 넓게 쓴다 */
   #v-log .bub.ph-bub { width: 96%; max-width: 96%; padding-right: 16px; }
   /* 공유 | 상황실전송 | 접수 내용 복사 — 입력 막대·음성 막대와 같은 100% 폭 3등분 */
@@ -5300,6 +5330,9 @@
   }
   .calc-cta:active { filter: brightness(0.98); transform: translateY(1px); }
   body.chatting .calc-cta { display: none; }
+  /* 대화 중에는 아래 전화 | 계산서 | 상세 안내 블록을 걷어 말풍선(#v-log)이
+     입력창 바로 위까지 길게 펴진다 — 토스트 안내만 남긴다(← 이전으로 돌아오면 다시 다 보인다) */
+  body.chatting .bottom > *:not(.toast) { display: none; }
 
   .toast { text-align: center; font-size: 11px; font-weight: 700; color: var(--green); display: none; }
   .toast.show { display: block; }
@@ -6199,33 +6232,40 @@
   }
 
   /* ── 모바일 키보드가 올라온 상태(body.kb-open) ──
-     안드로이드 크롬은 키보드가 뜨면 보이는 높이가 줄어드는데, 높이를 고정한 카드에서는
-     로고 무대와 입력창이 남는 자리를 넘어 하단 전화 버튼 위로 밀려 올라와 서로 겹쳤다.
-     키보드가 올라온 동안만 카드를 세로 흐름 + 스크롤로 바꾸고, 입력 중 필요 없는 장식과
-     전화 블록은 잠시 걷어 입력창과 보내기 버튼이 항상 제자리에 보이게 한다. */
-  body.kb-open { overflow: hidden; overscroll-behavior: none; }
+     입력창(#v-input)이나 말풍선 안 입력 칸에 커서가 들어오면, 상단 배지·전광판·로고 무대·
+     고정 인사말 카드·실시간 상담 버튼·하단 전화 | 계산서 | 상세 안내를 모두 걷고
+     '← 이전으로'와 대화 | 입력 영역만 남겨 보이는 높이(--vvh)를 꽉 채워 넓게 쓴다. */
+  body.kb-open { height: var(--vvh, 100dvh); min-height: 0; overflow: hidden; overscroll-behavior: none; }
   body.kb-open .page {
     height: auto;
-    min-height: calc(100dvh - 16px);
-    max-height: calc(100dvh - 16px);
+    min-height: calc(var(--vvh, 100dvh) - 16px);
+    max-height: calc(var(--vvh, 100dvh) - 16px);
     overflow-y: auto;
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
   }
-  body.kb-open .center { flex: 0 0 auto; }
-  body.kb-open .center-spacer,
-  body.kb-open .center-spacer.tail { flex: 0 0 2px; }
-  body.kb-open .log { flex: 0 1 auto; max-height: 22dvh; }
+  body.kb-open .top,
   body.kb-open .wx-stage,
   body.kb-open .love-stage,
-  body.kb-open .beach { display: none; }
-  body.kb-open .orb-zone { gap: 2px; }
-  body.kb-open .orb { width: 46px; height: 46px; }
-  body.kb-open .act-row { display: none; }
+  body.kb-open .beach,
+  body.kb-open .orb,
+  body.kb-open .vstate,
+  body.kb-open .act-row,
   body.kb-open .lang-line,
-  body.kb-open .install-row { display: none; }
-  body.kb-open .bottom .big-call,
-  body.kb-open .bottom .call-2 { display: none; }
+  body.kb-open .install-row,
+  body.kb-open #v-log .bub.ai.hello { display: none; }
+  body.kb-open .center { flex: 1 1 auto; min-height: 0; }
+  body.kb-open .center-spacer,
+  body.kb-open .center-spacer.tail { flex: 0 0 2px; }
+  body.kb-open .orb-zone { flex: 0 0 auto; min-height: 0; padding: 0; }
+  body.kb-open .rk-back-chip {
+    position: static;
+    transform: none;
+    display: inline-flex;
+    margin: 2px auto 6px;
+  }
+  body.kb-open .log { flex: 1 1 auto; min-height: 0; max-height: none; }
+  body.kb-open .bottom > *:not(.toast) { display: none; }
 </style>
 </head>
 <body>
@@ -6529,6 +6569,14 @@
                 <option value="2">적재중량 30% 이상</option>
               </select>
             </label>
+            <label class="calc-f" for="c-haz" title="국토교통부 고시 바.(4)항 — 위험물·유해화학물질·고압가스 100%, 화약류 200%, 방사선 물질 300% 할증. 실제 적재한 상태에서만 적용되고, 적재중량 30% 이상 할증(바.(5)항)과는 중복 가산하지 않습니다. 위험물질(염산·황산·질산·페놀수지류) 운송차량을 견인 없이 단독 구난할 때는 구난장비 사용료의 30%까지 가산될 수 있습니다.">위험물 적재 (해당 시 택1)
+              <select id="c-haz">
+                <option value="0">해당 없음</option>
+                <option value="100">위험물·유해화학·고압가스 +100%</option>
+                <option value="200">화약류 +200%</option>
+                <option value="300">방사선 물질 +300%</option>
+              </select>
+            </label>
             <label class="calc-f" for="c-hb">하체작업 (건)
               <input id="c-hb" type="number" inputmode="numeric" min="0" max="20" step="1" value="0">
             </label>
@@ -6564,11 +6612,13 @@
             <label><input type="checkbox" id="c-holi"><span>휴일 | 법정공휴일</span></label>
             <label><input type="checkbox" id="c-hwy"><span>고속도로 본선</span></label>
             <label><input type="checkbox" id="c-wx"><span>우천 | 눈 | 악천후</span></label>
+            <label class="calc-wide"><input type="checkbox" id="c-special"><span>중·대형 특수차 | 특장차(특수용도형) +30%</span></label>
             <label class="calc-wide"><input type="checkbox" id="c-safe"><span>안전조치비 15,000원</span></label>
             <label class="calc-wide"><input type="checkbox" id="c-dolly"><span>돌리(견인장비) 77,000원 | 할증 없음</span></label>
           </div>
           <p class="calc-hint">🗓️ 견인·구난 일자를 비워 두면 지금 일시로, 날짜만 넣으면 날짜만, 시각까지 넣으면 일시로 나옵니다. 지난 출동 건은 일자를 바꿔 그대로 발행하면 됩니다. 야간 | 휴일 할증은 시각과 별개로 직접 체크해 주세요.</p>
-          <p class="calc-hint">할증(각각 별건 합산): 야간 30% | 휴일 | 공휴일 30% | 악천후 30%, 고속도로 본선 10% — 야간과 휴일을 함께 고르면 60% | 구난장비 | 하체작업비는 별도 합산 | 돌리 | 보관료는 할증 없이 합산</p>
+          <p class="calc-hint">할증(각각 별건 합산): 야간 30% | 휴일 | 공휴일 30% | 악천후(기상특보) 30% | 중·대형 특수차 | 특장차 30% | 고속도로 본선 10% | 위험물·유해화학·고압가스 적재 100%, 화약류 200%, 방사선 물질 300% — 야간과 휴일을 함께 고르면 60% | 위험물 적재 할증은 적재중량 30% 이상 할증(바.(5)항)과 중복 가산하지 않음 | 구난장비 | 하체작업비는 별도 합산 | 돌리 | 보관료는 할증 없이 합산 | 위험물 적재 할증은 실제 적재 상태에서만 적용</p>
+          <p class="calc-hint">⚠️ 위험물질(염산 | 황산 | 질산 | 페놀수지류) 운송차량을 견인 없이 단독 구난할 때는 장비 노출 | 손상 위험으로 구난장비 사용료의 30%까지 가산될 수 있습니다(고시 다.(1)항).</p>
 
 
           <details class="calc-biz calc-biz-bar" id="calc-biz-bar">
@@ -6641,7 +6691,8 @@
           </table>
           <ul class="fee-notes">
             <li>거리는 실제 견인 편도거리 기준, 10~100km는 5km 단위 요금표(예: 1구간 20km 95,600원) 적용</li>
-            <li>야간(20:00~06:00) 30% | 휴일 | 법정공휴일 30% 할증(둘 다 해당하면 각각 별건으로 합산 60%), 중 | 대형 특수차 30% 할증 | 고속도로 본선 작업 10% 할증 | 위험물 적재 차량은 별도 할증</li>
+            <li>야간(20:00~06:00) 30% | 휴일 | 법정공휴일 30% 할증(둘 다 해당하면 각각 별건으로 합산 60%), 중·대형 특수차 | 중·대형 특수용도형(특장차) 30% 할증 | 고속도로 본선 작업 10% 할증</li>
+            <li>위험물 | 유해화학물질 | 고압가스 적재 100% · 화약류 적재 200% · 방사선 물질 적재 300% 할증(적재한 상태에서만 적용, 적재중량 30% 이상 할증과는 중복 가산하지 않음) | 위험물질 운송차량 단독 구난작업 시 구난장비 사용료의 30%까지 가산 가능</li>
             <li>크레인 등 구난장비 사용료(4시간 기준 163,200원~804,800원), 안전조치비 15,000원은 별도</li>
             <li><b>하체작업(에어공급 | 챔버해제 | 기타 하체작업)을 진행하면 작업 건당 별도 추가 요금이 발생하며, 기본 견인 | 구난 요금에 합산해 안내 | 청구합니다.</b></li>
             <li><b>특수장비 | 제작장비로 구난 작업을 진행할 때는 기본 견인 | 구난 요금과 별도로 구난장비 사용료가 발생합니다.</b> 장비 종류 | 현장 여건에 따라 사전에 안내하고 협의합니다.</li>
@@ -8005,8 +8056,8 @@ function feeSummary(sec, withCrane, risk) {
   t += '• 휴일 30%(야간과 휴일은 각각 별건으로 합산 60%)\n';
   t += '• 고속도로 본선 10%\n';
   t += '• 눈 | 비 | 안개 | 폭염 | 한파 등 악천후\n';
-  t += '• 특수용도형 화물차(특장차)\n';
-  t += '• 화물 적재 상태\n';
+  t += '• 특수용도형 화물차(특장차) 30%\n';
+  t += '• 화물 적재(12톤 이상 적재중량 30% 이상 30% · 위험물 | 유해화학 | 고압가스 100% · 화약류 200% · 방사선 300%)\n';
   t += '• 위험 | 협소 지역\n';
   if (wx) t += '• 기상: ' + wx + (wxNow.bad ? ' (악천후 할증 대상)\n' : '\n');
   t += '• 10~100km는 5km 단위 요금표 적용\n';
@@ -10910,13 +10961,14 @@ function addVehicleIntake(b) {
   var fbody = document.createElement('div');
   fbody.className = 'pf-body';
   fbody.hidden = true;
-  fbody.appendChild(phPanelHead(fbody, function () {
+  var closePanel = function () {
     fbody.hidden = true;
     tgl.setAttribute('aria-expanded', 'false');
     form.classList.remove('open');
     var lg = document.getElementById('v-log');
     if (lg) setTimeout(function () { scrollBubIntoRead(lg, b); }, 60);
-  }));
+  };
+  fbody.appendChild(phPanelHead(fbody, closePanel));
   fbody.appendChild(phField('차종 / 차량번호', 'pf-car', '예) 5톤 카고 / 12가3456', false));
   fbody.appendChild(phField('현재 상황 / 위치 메모', 'pf-memo', '예) 갓길 정차, 시동 불량 — ○○IC 부근', true));
   var loc = document.createElement('button');
@@ -10939,6 +10991,7 @@ function addVehicleIntake(b) {
   tip.className = 'pf-tip';
   tip.textContent = VEH_TIP;
   fbody.appendChild(tip);
+  fbody.appendChild(phPanelFoot(fbody, closePanel));
   tgl.onclick = function () {
     var open = fbody.hidden;
     fbody.hidden = !open;
@@ -11244,14 +11297,62 @@ function phScrollPanel(fbody) {
   }, 90);
 }
 
-/* 입력 패널 머리줄 — 🧹 지우기(한 번에 비우기) | ✕ 닫기(언제든 접기) */
+/* 입력 패널 머리줄 — ✕ 닫기(패널 접기)만 오른쪽 위에 */
 function phPanelHead(fbody, onClose) {
   var head = document.createElement('div');
   head.className = 'pf-head';
+  var cls = document.createElement('button');
+  cls.type = 'button';
+  cls.className = 'pf-close';
+  cls.textContent = '✕ 닫기';
+  cls.setAttribute('aria-label', '차량 정보 입력 닫기');
+  cls.onclick = function (ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    onClose();
+  };
+  head.appendChild(cls);
+  return head;
+}
+
+/* '다음 →' — 패널을 접고 바로 아래 📤 공유 | 📩 상황실전송 | 📋 접수 내용 복사 줄로 스크롤 */
+function phScrollToActs(fbody) {
+  var b = null;
+  try { b = fbody.closest ? fbody.closest('.bub') : null; } catch (e) {}
+  var acts = b ? b.querySelector('.ph-acts') : null;
+  var box = document.getElementById('v-log');
+  if (!acts || !box) return;
+  setTimeout(function () {
+    try {
+      var r = acts.getBoundingClientRect(), br = box.getBoundingClientRect();
+      var top = Math.max(0, box.scrollTop + (r.top - br.top) - 10);
+      try { box.scrollTo({top: top, behavior: 'smooth'}); } catch (e) { box.scrollTop = top; }
+      acts.classList.remove('pf-hit');
+      void acts.offsetWidth;            /* 애니메이션 다시 시작 */
+      acts.classList.add('pf-hit');
+      setTimeout(function () { acts.classList.remove('pf-hit'); }, 1300);
+    } catch (e2) {}
+  }, 80);
+}
+
+/* 입력 패널 발치줄 — ← 이전(접기) | 지우기(두 칸 비우기) | 다음 →(접고 아래 3버튼으로) */
+function phPanelFoot(fbody, onClose) {
+  var foot = document.createElement('div');
+  foot.className = 'pf-foot';
+
+  var back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'pf-back';
+  back.textContent = '← 이전';
+  back.setAttribute('aria-label', '차량 정보 입력 접기');
+  back.onclick = function (ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    onClose();
+  };
+
   var clr = document.createElement('button');
   clr.type = 'button';
   clr.className = 'pf-clear';
-  clr.textContent = '🧹 지우기';
+  clr.textContent = '지우기';
   clr.setAttribute('aria-label', '적은 차량 정보 모두 지우기');
   clr.onclick = function (ev) {
     if (ev && ev.preventDefault) ev.preventDefault();
@@ -11266,18 +11367,22 @@ function phPanelHead(fbody, onClose) {
     setToast('적은 차량 정보를 지웠어요.');
     try { if (car) car.focus(); } catch (e) {}
   };
-  var cls = document.createElement('button');
-  cls.type = 'button';
-  cls.className = 'pf-close';
-  cls.textContent = '✕ 닫기';
-  cls.setAttribute('aria-label', '차량 정보 입력 닫기');
-  cls.onclick = function (ev) {
+
+  var nxt = document.createElement('button');
+  nxt.type = 'button';
+  nxt.className = 'pf-next';
+  nxt.textContent = '다음 →';
+  nxt.setAttribute('aria-label', '차량 정보 입력 마치고 공유 | 상황실전송 | 접수 내용 복사로 이동');
+  nxt.onclick = function (ev) {
     if (ev && ev.preventDefault) ev.preventDefault();
-    onClose();
+    onClose();                 /* 입력값은 이미 입력하는 순간 반영돼 있다 */
+    phScrollToActs(fbody);
   };
-  head.appendChild(clr);
-  head.appendChild(cls);
-  return head;
+
+  foot.appendChild(back);
+  foot.appendChild(clr);
+  foot.appendChild(nxt);
+  return foot;
 }
 
 /* 적는 대로 “무엇이 함께 가는지” 한 줄로 보여 준다 */
@@ -11346,13 +11451,14 @@ function showPhotoBubble(list, stamped, partFail) {
   var fbody = document.createElement('div');
   fbody.className = 'pf-body';
   fbody.hidden = true;
-  fbody.appendChild(phPanelHead(fbody, function () {
+  var closePanel = function () {
     fbody.hidden = true;
     tgl.setAttribute('aria-expanded', 'false');
     form.classList.remove('open');
     var lg = document.getElementById('v-log');
     if (lg) setTimeout(function () { scrollBubIntoRead(lg, b); }, 60);
-  }));
+  };
+  fbody.appendChild(phPanelHead(fbody, closePanel));
   fbody.appendChild(phField('차종 / 차량번호', 'pf-car', '예) 5톤 카고 / 12가3456', false));
   fbody.appendChild(phField('현재 상황 / 위치 메모', 'pf-memo', '예) 갓길 정차, 시동 불량, 바퀴 빠짐 등', true));
   var loc = document.createElement('button');
@@ -11375,6 +11481,7 @@ function showPhotoBubble(list, stamped, partFail) {
   tip.className = 'pf-tip';
   tip.textContent = '📩 상황실전송은 문자 창에서 + 로 사진을 첨부해 주세요.';
   fbody.appendChild(tip);
+  fbody.appendChild(phPanelFoot(fbody, closePanel));
   tgl.onclick = function () {
     var open = fbody.hidden;                 /* 지금 닫혀 있으면 연다 */
     fbody.hidden = !open;
@@ -11513,18 +11620,27 @@ document.addEventListener('click', function (ev) {
 }, true);
 
 /* ── 모바일 키보드 열림 감지(body.kb-open) ──
-   안드로이드 크롬은 키보드가 올라오면 visualViewport 높이가 줄어든다. 그때 카드를
-   세로 흐름 + 스크롤로 바꾸고(위 CSS) 입력창을 화면 가운데로 올려, 로고 무대 · 입력창 ·
-   전화 버튼이 서로 덮지 않게 한다. 키보드가 닫히면 원래 화면으로 되돌린다. */
+   안드로이드 크롬은 키보드가 뜬 뒤에야 visualViewport 높이가 줄어들어, 그 사이 카드가
+   화면 위로 밀려 올라간다. 그래서 입력창 포커스 즉시(body.kb-open) 전화 블록·장식을 걷고,
+   보이는 높이(visualViewport)를 --vvh로 실시간 동기화해 .page가 남는 높이 안에 들어가게 한다.
+   키보드가 닫혀 높이가 돌아오고 포커스가 입력창 밖으로 나간 뒤에만 원래 화면으로 되돌린다. */
 var rkKbMaxH = 0, rkKbChk = null;
 function rkKbViewH() {
   return window.visualViewport ? window.visualViewport.height : window.innerHeight;
+}
+/* 보이는 높이를 --vvh 로 동기화 — 100dvh가 키보드를 따라오지 않아도 카드가 딱 맞는다 */
+function rkKbVar() {
+  var h = rkKbViewH();
+  if (h > 0) {
+    try { document.documentElement.style.setProperty('--vvh', Math.round(h) + 'px'); } catch (e) {}
+  }
+  return h;
 }
 function rkKbSet(on) {
   try { document.body.classList.toggle('kb-open', !!on); } catch (e) {}
 }
 function rkKbCheck() {
-  var h = rkKbViewH();
+  var h = rkKbVar();
   if (!rkKbMaxH || h > rkKbMaxH) rkKbMaxH = h;
   var focused = document.activeElement;
   var field = !!(focused && (focused.id === 'v-input' || focused.tagName === 'INPUT' ||
@@ -11538,31 +11654,43 @@ function rkKbArm(delay) {
   rkKbChk = setTimeout(rkKbCheck, delay || 320);
 }
 (function rkKbInit() {
-  rkKbMaxH = rkKbViewH();
+  rkKbMaxH = rkKbVar();
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', function () { rkKbCheck(); });
+    window.visualViewport.addEventListener('resize', function () { rkKbVar(); rkKbCheck(); });
   }
   window.addEventListener('resize', function () { rkKbArm(120); });
   window.addEventListener('orientationchange', function () {
-    setTimeout(function () { rkKbMaxH = rkKbViewH(); rkKbSet(false); }, 260);
+    setTimeout(function () { rkKbMaxH = rkKbVar(); rkKbSet(false); }, 260);
   });
   var inp = document.getElementById('v-input');
   if (inp) {
     inp.addEventListener('focus', function () {
-      rkKbArm(300);          /* 키보드가 올라오는 데 걸리는 시간 뒤에 상태를 맞춘다 */
-      /* 시트 | 계산기 안의 다른 입력 칸이 포커스된 경우에는 그 칸만 보이면 된다 */
+      /* visualViewport 축소를 기다리지 않고 포커스 즉시 키보드 상태로 — 밀려 올라가기 전에 잡는다 */
+      rkKbVar();
+      rkKbSet(true);
+      rkKbArm(320);
       setTimeout(function () {
         if (document.activeElement !== inp) return;
-        try { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-        catch (e) { try { inp.scrollIntoView(); } catch (e2) {} }
+        rkKbVar();
+        /* 카드가 남는 높이 안에 이미 들어가 있으면 scrollIntoView를 부르지 않는다(화면이 위로 밀리는 원인) */
+        try {
+          var pr = inp.getBoundingClientRect();
+          var vh = rkKbViewH();
+          if (pr.bottom > vh || pr.top < 0) inp.scrollIntoView({block: 'nearest'});
+        } catch (e) { try { inp.scrollIntoView(); } catch (e2) {} }
       }, 340);
     });
+    /* 포커스가 빠져나간 뒤(blur | focusout) 180ms — 입력창 밖이고 보이는 높이도 돌아왔을 때만 해제 */
     inp.addEventListener('blur', function () {
       setTimeout(function () {
-        if (document.activeElement && document.activeElement !== document.body) { rkKbCheck(); return; }
+        rkKbVar();
+        var ae = document.activeElement;
+        var outside = !ae || ae === document.body || ae === document.documentElement;
+        if (!outside) { rkKbCheck(); return; }
+        if (rkKbViewH() < rkKbMaxH - 60) { rkKbArm(240); return; }   /* 아직 키보드가 내려가는 중 */
         rkKbMaxH = rkKbViewH();
         rkKbSet(false);
-      }, 120);
+      }, 180);
     });
   }
   rkKbCheck();
@@ -11720,8 +11848,8 @@ function feeText(sec, withCrane) {
   s += '• 휴일 30% (야간과 겹치면 합산 60%)\n';
   s += '• 고속도로 본선 10%\n';
   s += '• 눈 | 비 | 안개 | 폭염 | 한파 등 악천후\n';
-  s += '• 특수용도형 화물차(특장차)\n';
-  s += '• 화물 적재 상태\n';
+  s += '• 중 | 대형 특수차 | 특수용도형 화물차(특장차) 30%\n';
+  s += '• 화물 적재(12톤 이상 적재중량 30% 이상 30% · 위험물 | 유해화학 | 고압가스 100% · 화약류 200% · 방사선 300%)\n';
   s += '• 위험 | 협소 지역\n';
   s += '지금 연결 시각: ' + tc.label + ' → ' + surgeNow(tc) + '\n';
   if (wx) s += '현재 위치 기상: ' + wx + (wxNow.bad ? ' → 악천후 할증 대상' : '') + '\n';
@@ -12923,6 +13051,10 @@ function calcData() {
   var holi = !!((calcGet('c-holi') || {}).checked);
   var hwy = !!((calcGet('c-hwy') || {}).checked);
   var wx = !!((calcGet('c-wx') || {}).checked);
+  var special = !!((calcGet('c-special') || {}).checked);
+  var haz = parseInt(((calcGet('c-haz') || {}).value) || '0', 10);
+  if (haz !== 100 && haz !== 200 && haz !== 300) haz = 0;   /* 고시 바.(4)항 — 한 가지만 택1 */
+  var hazName = haz === 100 ? '위험물·유해화학·고압가스' : (haz === 200 ? '화약류' : (haz === 300 ? '방사선 물질' : ''));
   var safe = !!((calcGet('c-safe') || {}).checked);
   var carNo = String(((calcGet('c-car') || {}).value) || '').replace(/\s+/g, '').slice(0, 16);
   var route = String(((calcGet('c-route') || {}).value) || '').replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -12976,7 +13108,10 @@ function calcData() {
   if (night) adjs.push({k: '야간(20~06) 할증 30%', r: 30});
   if (holi) adjs.push({k: '휴일 | 공휴일 할증 30%', r: 30});
   if (wx) adjs.push({k: '악천후(기상특보) 할증 30%', r: 30});
-  if (load === '2' && s === 5) adjs.push({k: '적재중량 30% 이상 할증 30%', r: 30});
+  if (special) adjs.push({k: '중·대형 특수차 | 특장차 할증 30%', r: 30});
+  /* 바.(4) 위험물 할증과 바.(5) 적재중량 30% 이상 할증은 중복 가산하지 않는다 */
+  if (haz) adjs.push({k: hazName + ' 적재 할증 ' + haz + '%', r: haz});
+  else if (load === '2' && s === 5) adjs.push({k: '적재중량 30% 이상 할증 30%', r: 30});
   if (hwy) adjs.push({k: '고속도로 본선 할증 10%', r: 10});
   var adjSum = 0, j;
   for (j = 0; j < adjs.length; j++) {
@@ -12992,6 +13127,9 @@ function calcData() {
   else if (gm(km)) notes.push('5km 단위 요금표라 ' + band + 'km 구간 요금을 적용했습니다.');
   if (load === '2' && s !== 5) notes.push('적재중량 30% 이상 할증은 공차중량 12톤 이상 화물차(5구간)에만 적용됩니다. 이 구간은 적재 상태에 따라 현장 협의합니다.');
   else if (load !== '0') notes.push('적재 상태 | 적재물 수습 여부에 따라 작업 난이도와 요금이 달라질 수 있어 현장 확인 후 협의합니다.');
+  if (haz && load === '2') notes.push('위험물 적재 할증(고시 바.(4)항)과 적재중량 30% 이상 할증(바.(5)항)은 중복 가산하지 않아 위험물 할증만 적용했습니다.');
+  if (haz) notes.push(hazName + ' 적재 할증은 실제로 적재한 상태에서만 적용되고, 위험물질 운송차량을 견인 없이 단독 구난할 때는 구난장비 사용료의 30%까지 가산될 수 있습니다(고시 다.(1)항).');
+  if (special) notes.push('중·대형 특수용도형 화물자동차 | 중·대형 특수자동차 해당 여부는 자동차관리법 시행규칙 별표 1 규모별 세부기준으로 판단합니다.');
   if (hbN) notes.push('하체작업(에어공급 | 챔버해제 | 프로펠러샤프트 탈착 등)은 구간별 건당 고정금액이라, 추가 작업 건마다 같은금액이 더해집니다.');
   if (equip) notes.push('구난장비 사용료는 기본 4시간 기준이고, 초과 시 1시간마다 ' + won0(CRANE_HOUR[i]) + '이 가산됩니다. 할증 기준금액에는 포함되지 않습니다.');
   if (eqc && eqHours > 0) notes.push('구난장비 추가 ' + eqHours + '시간 × ' + won0(CRANE_HOUR[i]) + ' × ' + eqCount + '대 = ' + won0(eqHours * CRANE_HOUR[i] * eqCount) + '을 기본 4시간 사용료에 더했습니다.');
@@ -13007,7 +13145,7 @@ function calcData() {
   return {s: s, km: km, band: band, over: over, fare: fare, extra: extra, hbN: hbN, hb: hb,
           safeFee: safeFee, equip: equip, equipLabel: equipLabel, eqList: eqList,
           craneOn: eqc, winchOn: eqw, winchCount: eqwN, eqHours: eqHours, eqCount: eqCount,
-          adjs: adjs, adjSum: adjSum,
+          adjs: adjs, adjSum: adjSum, special: special, haz: haz, hazName: hazName,
           dolly: dolly, storeDays: storeDays, storeRate: storeRate, store: store, etc: etc, etcSum: etcSum,
           carNo: carNo, route: route, note: note,
           total: total, totalWithEq: total + equip, loadLabel: loadLabel, notes: notes, stamp: stamp};
@@ -13057,10 +13195,26 @@ function calcState(msg, err) {
 }
 
 function calcSyncChecks() {
-  var ids = ['c-night', 'c-holi', 'c-hwy', 'c-wx', 'c-safe', 'c-dolly', 'c-eq-crane', 'c-eq-win'];
+  var ids = ['c-night', 'c-holi', 'c-hwy', 'c-wx', 'c-special', 'c-safe', 'c-dolly', 'c-eq-crane', 'c-eq-win'];
   for (var i = 0; i < ids.length; i++) {
     var el = calcGet(ids[i]);
     if (el && el.parentNode && el.parentNode.classList) el.parentNode.classList.toggle('on', !!el.checked);
+  }
+}
+
+/* 위험물 적재를 고르면 적재 상태를 '적재 중'으로 맞추고,
+   바.(4)·(5) 중복 가산을 막기 위해 '적재중량 30% 이상' 선택지를 잠근다 */
+function calcHazSync() {
+  var hzEl = calcGet('c-haz');
+  if (!hzEl) return;
+  var hz = parseInt(hzEl.value || '0', 10);
+  if (hz !== 100 && hz !== 200 && hz !== 300) hz = 0;
+  var sel = calcGet('c-load');
+  if (sel) {
+    var opt = null, os = sel.options || [], oi;
+    for (oi = 0; oi < os.length; oi++) { if (os[oi].value === '2') opt = os[oi]; }
+    if (opt) opt.disabled = hz > 0;
+    if (hz > 0 && (sel.value === '2' || sel.value === '0')) sel.value = '1';
   }
 }
 
@@ -13835,10 +13989,11 @@ function openCalculator(sec) {
           if (wcb && !wcb.checked) wcb.checked = true;
         }
       }
-      calcSyncChecks(); calcDateHint(); calcEqFee(); calcRender();
+      calcSyncChecks(); calcHazSync(); calcDateHint(); calcEqFee(); calcRender();
     });
   }
   calcSyncChecks();
+  calcHazSync();
   calcDateHint();
   calcEqFee();
   calcRender();
