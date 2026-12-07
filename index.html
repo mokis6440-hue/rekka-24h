@@ -5919,6 +5919,59 @@
     backdrop-filter: blur(2px);
   }
   .install-sheet[hidden] { display: none; }
+  /* 상단 설치 배너 (#22144) — 브라우저로 처음 온 사람에게만 보인다 */
+  .install-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    margin: 0 0 8px;
+    padding: 8px 8px 8px 10px;
+    border: 1.5px solid #f9a8c9;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #fff1f6 0%, #ffe3ee 100%);
+    box-shadow: 0 6px 16px rgba(225, 29, 72, .14);
+    animation: ibIn .45s ease-out;
+  }
+  .install-bar[hidden] { display: none; }
+  @keyframes ibIn { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .install-bar .ib-go {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 2px 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .install-bar .ib-emoji { flex: 0 0 auto; font-size: 20px; line-height: 1; }
+  .install-bar .ib-body { display: block; min-width: 0; }
+  .install-bar .ib-body b { display: block; font-size: 13px; font-weight: 900; letter-spacing: -0.3px; color: #9d174d; }
+  .install-bar .ib-body i { display: block; margin-top: 1px; font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: -0.2px; color: #a5516d; }
+  .install-bar .ib-x {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(190, 18, 60, .09);
+    color: #9d174d;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 26px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .install-bar .ib-x:active { transform: scale(.94); }
+  body.standalone .install-bar { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .install-bar { animation: none; } }
   .is-card {
     width: 100%;
     max-width: 420px;
@@ -6731,7 +6784,16 @@
 <body>
 <div class="page">
 
-  <header class="top">
+  <!-- 상단 설치 배너 — 홈 화면 앱으로 열지 않은 브라우저 방문자에게만 (#22144) -->
+<div class="install-bar" id="install-bar" hidden role="region" aria-label="내 폰 홈 화면에 앱 설치 안내">
+  <button type="button" class="ib-go" onclick="rkInstallCta()">
+    <span class="ib-emoji" aria-hidden="true">📲</span>
+    <span class="ib-body"><b>내 폰 홈 화면에 앱 설치</b><i>한 번 저장하면 다음부터 바로 열려요 (무료)</i></span>
+  </button>
+  <button type="button" class="ib-x" onclick="rkInstallHide()" aria-label="설치 안내 닫기">✕</button>
+</div>
+
+<header class="top">
     <div class="top-row">
       <div class="top-sub">자동차 관련 모든 업무 처리</div>
       <div class="wx-chip" id="wx-chip" hidden aria-hidden="true"><span class="wx-ico" id="wx-chip-ico">☀️</span><span id="wx-chip-txt"></span></div>
@@ -7484,7 +7546,7 @@
     <div class="is-grip" aria-hidden="true"></div>
     <h3 class="is-title" id="install-sheet-title">📲 렉카연대 24시를 바탕화면에 저장</h3>
     <p class="is-sub">한 번 저장해 두면 다음부터 앱처럼 바로 열립니다. (전화 | 문자는 그대로 1599-4984 | 010-4949-1079)</p>
-    <ul class="is-steps">
+    <ul class="is-steps" id="is-steps">
       <li><span class="is-ico" aria-hidden="true">🍎</span><span><b>아이폰 Safari</b> — 화면 아래 <b>공유(⬆️)</b> 버튼 → <b>‘홈 화면에 추가’</b> 선택</span></li>
       <li><span class="is-ico" aria-hidden="true">🤖</span><span><b>안드로이드 크롬 | 삼성인터넷</b> — 오른쪽 위 <b>⋮</b> 메뉴 → <b>‘홈 화면에 추가(앱 설치)’</b> 선택</span></li>
     </ul>
@@ -16032,8 +16094,41 @@ updateReportPreview();
   function hideInstall() {
     document.body.classList.add('standalone');
   }
+  /* 기기에 맞는 설치 단계 — 카톡 | 네이버 인앱 3단계 · 아이폰 2단계 · 안드로이드 2단계 (#22144) */
+  function uaStr() { return navigator.userAgent || ''; }
+  function isInApp() { return /KAKAOTALK|NAVER|DaumApps|FB_IAB|FBAN|Instagram|Line\/|Snapchat/i.test(uaStr()); }
+  function isiOS() {
+    return /iPhone|iPad|iPod/i.test(uaStr())
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function stepsFor() {
+    if (isInApp()) return [
+      ['💬', '<b>지금은 카톡 | 네이버 안</b>이라 바로 설치는 안 돼요.', '오른쪽 위 <b>⋮</b> → <b>다른 브라우저로 열기</b>를 눌러 주세요.'],
+      ['🌐', '크롬 | 사파리에서 이 주소를 다시 열어 주세요.', 'mokis6440-hue.github.io/rekka-24h'],
+      ['📲', '브라우저 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>', '바탕화면 아이콘으로 바로 열립니다.']
+    ];
+    if (isiOS()) return [
+      ['⬆️', '화면 아래 <b>공유(□↑)</b> 버튼을 누르세요.', ''],
+      ['📲', '<b>‘홈 화면에 추가’</b>를 선택하면 끝!', '바탕화면 아이콘으로 바로 열립니다.']
+    ];
+    return [
+      ['🤖', '오른쪽 위 <b>⋮</b> 메뉴를 누르세요.', ''],
+      ['📲', '<b>‘앱 설치’ | ‘홈 화면에 추가’</b>를 선택하면 끝!', '바탕화면 아이콘으로 바로 열립니다.']
+    ];
+  }
+  function fillSteps() {
+    var ul = document.getElementById('is-steps');
+    if (!ul) return;
+    var rows = stepsFor(), html = '';
+    for (var i = 0; i < rows.length; i++) {
+      html += '<li><span class="is-ico" aria-hidden="true">' + rows[i][0] + '</span><span>' + rows[i][1]
+        + (rows[i][2] ? '<br><small style="opacity:.78;font-weight:600">' + rows[i][2] + '</small>' : '') + '</span></li>';
+    }
+    ul.innerHTML = html;
+  }
   function showSheet() {
     if (!sheet) return;
+    fillSteps();
     sheet.hidden = false;
     if (window.rkPush) window.rkPush('install');
     var ok = sheet.querySelector('.is-ok');
@@ -16071,7 +16166,34 @@ updateReportPreview();
   window.addEventListener('appinstalled', function () {
     deferred = null;
     hideInstall();
+    if (typeof barRefresh === 'function') barRefresh();
   });
+
+  /* ── 상단 설치 배너 — 홈 화면 앱이 아닌 브라우저로 처음 온 사람에게만 (#22144) ── */
+  var bar = document.getElementById('install-bar');
+  var HIDE_KEY = 'rk_install_hide_at';
+  function barSnoozed() {
+    try {
+      var t = parseInt(localStorage.getItem(HIDE_KEY) || '0', 10);
+      return !!t && (Date.now() - t) < 7 * 24 * 3600 * 1000;   /* ✕ 누르면 7일간 숨김 */
+    } catch (e) { return false; }
+  }
+  function barRefresh() {
+    if (!bar) return;
+    bar.hidden = !!(isStandalone() || barSnoozed());
+  }
+  window.rkInstallHide = function () {
+    try { localStorage.setItem(HIDE_KEY, String(Date.now())); } catch (e) {}
+    if (bar) bar.hidden = true;
+    setToast('설치 안내를 잠시 숨겼어요. 아래 ‘홈 화면에 바로 저장’에서 언제든 다시 할 수 있어요.');
+    setTimeout(function () { setToast(''); }, 2800);
+  };
+  window.rkInstallCta = function () {
+    if (deferred) { window.openInstallGuide(); return; }   /* 안드로이드 크롬 — 바로 설치 팝업 */
+    showSheet();                                          /* 카톡 | 네이버 | 아이폰 — 단계 안내 */
+  };
+  barRefresh();
+  window.addEventListener('pageshow', barRefresh);
 
   /* 이미 앱(standalone)으로 열린 경우 설치 버튼을 감춘다 */
   if (isStandalone()) hideInstall();
