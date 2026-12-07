@@ -6172,7 +6172,7 @@
     <div class="center-spacer" aria-hidden="true"></div>
 
     <div class="log" id="v-log" aria-live="polite">
-      <div class="bub ai hello"><div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br>견인 | 구난 | 요금 | 긴급출동 | 대형렉카<br>내위치 | 사고차수리 | 폐차 | 무료견적</div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.<br>가장 가까운 렉카가 빠르게 출동합니다.</div></div><button type="button" class="bub-x" aria-label="이 말풍선 삭제" onclick="deleteBub(this)">✕</button></div>
+      <div class="bub ai hello"><div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br>견인 | 구난 | 요금 | 긴급출동 | 대형렉카<br>내위치 | 사고차수리 | 폐차 | 무료견적</div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.<br>가장 가까운 업체에서 빠르게 출동합니다.</div></div><button type="button" class="bub-x" aria-label="이 말풍선 삭제" onclick="deleteBub(this)">✕</button></div>
     </div>
 
     <div class="act-row">
@@ -7359,7 +7359,7 @@ function deleteBub(btn) {
   }, 190);
 }
 /* ── 첫 인사 카드 — 두 문구를 4초마다 부드럽게 번갈아 안내 ── */
-var HELLO_HTML = '<div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br>견인 | 구난 | 요금 | 긴급출동 | 대형렉카<br>내위치 | 사고차수리 | 폐차 | 무료견적</div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.<br>가장 가까운 렉카가 빠르게 출동합니다.</div></div>';
+var HELLO_HTML = '<div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br>견인 | 구난 | 요금 | 긴급출동 | 대형렉카<br>내위치 | 사고차수리 | 폐차 | 무료견적</div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.<br>가장 가까운 업체에서 빠르게 출동합니다.</div></div>';
 var helloTimer = 0, helloIdx = 0, helloResizeT = 0;
 
 function helloRot() { return document.querySelector('.bub.ai.hello .hello-rot'); }
@@ -12292,7 +12292,26 @@ function renderQuoteTablePng(o) {
       opts = opts || {};
       push([{tx: tx, x: 0, size: opts.size || 16, color: opts.color, bold: opts.bold}]);
     }
-    function lab(label, val) { return val ? label + ' ' + val : ''; }
+    /* 사업자 라벨 — 글자 사이를 띄어 쓰고(상  호 | 대 표 자), 라벨 폭을 하나로 맞춰 값이 세로로 정렬되게 */
+    function spacedLab(l) {
+      var a = String(l).split('');
+      if (a.length === 2) return a[0] + '  ' + a[1];
+      if (a.length === 3) return a.join(' ');
+      return String(l);
+    }
+    var LAB_ALL = ['사업자등록번호', '상호', '대표자', '업태', '종목', '소재지', '담당자', '연락처'];
+    var labX = 0, li, lw;
+    for (li = 0; li < LAB_ALL.length; li++) {
+      lw = txtW(spacedLab(LAB_ALL[li]), '700 16px ' + FT);
+      if (lw > labX) labX = lw;
+    }
+    labX = Math.ceil(labX) + 14;               /* 라벨 칸 + 라벨·값 사이 여백 */
+    function lab(label, val, opts) {
+      if (!val) return [];
+      var bold = (opts && opts.bold) || 700;
+      return [{tx: spacedLab(label), x: 0, size: 16, bold: bold, color: opts && opts.color},
+              {tx: String(val), x: labX, size: 16, bold: bold, w: Math.max(80, maxW - labX), color: opts && opts.color}];
+    }
     var b = (linesOverride && linesOverride.length) ? null : bizLoad();
     if (linesOverride && linesOverride.length) {
       for (var q0 = 0; q0 < linesOverride.length; q0++) {
@@ -12302,15 +12321,15 @@ function renderQuoteTablePng(o) {
       line('렉카연대 | 1599-4984', {size: 17, bold: 900});
     } else {
       /* 사업자등록번호 → 상호 → 대표자(옆에 직인) → 업태 → 종목 → 소재지 → 담당자 → 연락처(맨 아래) */
-      line(lab('사업자등록번호', b.no), {size: 16});
-      line(lab('상호', b.name || '렉카연대'), {size: 16, bold: 900});
+      push(lab('사업자등록번호', b.no));
+      push(lab('상호', b.name || '렉카연대', {bold: 900}));
       var ceoRow = model.rows.length;          /* 직인을 이 줄 옆에 둔다 */
-      line(lab('대표자', b.ceo), {size: 16});
-      line(lab('업태', b.type), {size: 16});
-      line(lab('종목', b.item), {size: 16});
-      line(lab('소재지', b.addr), {size: 16});
-      line(lab('담당자', b.mgr), {size: 16});
-      line(lab('연락처', RK_CONTACT || b.tel), {size: 16});
+      push(lab('대표자', b.ceo));
+      push(lab('업태', b.type));
+      push(lab('종목', b.item));
+      push(lab('소재지', b.addr));
+      push(lab('담당자', b.mgr));
+      push(lab('연락처', RK_CONTACT || b.tel));
       model.ceoRow = ceoRow;
     }
     model.h = 20;
