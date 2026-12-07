@@ -1673,7 +1673,7 @@
   body.chatting .love-stage, body.chatting .beach,
   body.details-open .love-stage, body.details-open .beach { display: none; }
   body.chatting .act-row { margin: 4px 0 6px; }
-  body.chatting .act-row button.act-talk { min-height: 42px; padding: 11px 16px; font-size: 14.5px; }
+  body.chatting .act-row button.act-talk { min-height: 42px; padding: 9px 66px; font-size: 14.5px; }
   body.chatting .log { flex: 1 1 auto; max-height: none; min-height: 0; gap: 8px; overscroll-behavior: contain; }
   /* 대화에 집중할 수 있게 홈 화면 저장 줄은 첫 화면에만 둔다 */
   body.chatting .install-row { display: none; }
@@ -4878,7 +4878,7 @@
     position: relative;
     gap: 7px;
     min-height: 48px;
-    padding: 13px 46px;      /* 글자는 정중앙 — 오른쪽 끝 둥근 아이콘 자리만 비워 둔다 */
+    padding: 13px 76px;      /* 글자는 정중앙 — 오른쪽 끝 흰 알약 자리를 비워 둔다 */
     border-radius: 14px;
     font-size: 15.5px;
     font-weight: 800;
@@ -4897,24 +4897,36 @@
   .act-talk .talk-label { white-space: nowrap; }
   /* 실시간 반응형 상담 — 마이크 | 전화 대신 구글 Gemini 입력창 같은
      사람 옆모습(머리 | 어깨) + 입 앞에서 퍼지는 음파 2줄 라인 아이콘 */
+  /* 2026-12-07 사장님 확정(#22189) — 또렷한 흰 알약 + 진한 초록 말하는 사람 아이콘 + '말하기' */
   .act-talk .talk-wave {
     position: absolute;
-    right: 9px;
+    right: 8px;
     top: 50%;
     transform: translateY(-50%);
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: rgba(255, 255, 255, .16);
-    border: 1px solid rgba(255, 255, 255, .34);
-    color: #fff;
+    height: 32px;
+    padding: 0 11px 0 9px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: #ffffff;
+    border: 1px solid #ffffff;
+    color: #047857;
+    box-shadow: 0 2px 7px rgba(4, 120, 87, .26);
     pointer-events: none;
   }
-  .act-talk .talk-wave svg { width: 19px; height: 19px; display: block; }
-  body.chatting .act-talk .talk-wave { width: 26px; height: 26px; right: 8px; }
-  body.chatting .act-talk .talk-wave svg { width: 16px; height: 16px; }
+  .act-talk .talk-wave svg { width: 17px; height: 17px; display: block; color: #047857; stroke-width: 1.9; }
+  .act-talk .talk-txt {
+    font-size: 11.5px;
+    font-weight: 900;
+    letter-spacing: -0.4px;
+    color: #047857;
+    white-space: nowrap;
+  }
+  body.chatting .act-talk .talk-wave { height: 27px; padding: 0 9px 0 7px; gap: 3px; right: 7px; }
+  body.chatting .act-talk .talk-wave svg { width: 14px; height: 14px; }
+  body.chatting .act-talk .talk-txt { font-size: 10px; }
   /* 입 앞 음파 2줄이 안쪽→바깥쪽 순서로 은은하게 맥동 — 평소에도 살아 숨쉬는 듯 */
   .act-talk .talk-wave svg .w1,
   .act-talk .talk-wave svg .w2 {
@@ -4932,8 +4944,9 @@
   body:has(.orb.listening) .act-talk .talk-wave,
   body:has(.orb.connecting) .act-talk .talk-wave,
   body:has(.orb.speaking) .act-talk .talk-wave {
-    background: rgba(255, 255, 255, .32);
-    border-color: rgba(255, 255, 255, .72);
+    background: #ffffff;
+    border-color: #d1fae5;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, .45), 0 2px 9px rgba(4, 120, 87, .3);
   }
   body:has(.orb.listening) .act-talk .talk-wave svg .w1,
   body:has(.orb.listening) .act-talk .talk-wave svg .w2,
@@ -7049,7 +7062,7 @@
     </div>
 
     <div class="act-row">
-      <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 상담 | 눌러서 말씀하세요"><span class="talk-label">실시간 반응형 상담</span><span class="talk-wave" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path class="w1" d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path class="w2" d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg></span></button>
+      <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 상담 | 눌러서 말씀하세요"><span class="talk-label">실시간 반응형 상담</span><span class="talk-wave" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path class="w1" d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path class="w2" d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg><span class="talk-txt">말하기</span></span></button>
     </div>
 
     <form class="ask" onsubmit="return submitVoiceForm(event)">
