@@ -1661,6 +1661,21 @@
     background-position: 0 calc(100% - 2px);
     background-repeat: no-repeat;
   }
+  /* 인사 카드 — 두 문구가 4초마다 부드럽게 교차 페이드(높이는 JS가 가장 긴 문구에 맞춘다) */
+  .bub.ai.hello .hello-rot { position: relative; display: block; width: 100%; transition: height .2s ease; }
+  .bub.ai.hello .hello-pane {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    opacity: 0;
+    transition: opacity .55s ease;
+    pointer-events: none;
+  }
+  .bub.ai.hello .hello-pane.on { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .bub.ai.hello .hello-pane { transition: none; }
+  }
   /* 요금 답변 말풍선 안의 문자 | 복사 버튼 — 마지막 문장과 버튼 사이에 한 줄 여유(2026-12-07 지시) */
   .bub-acts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 18px; transition: opacity .26s ease, transform .26s ease; }
   /* 문자 버튼 두 개는 한 줄을 통째로 써서 나란히 앉힌다 */
@@ -5026,45 +5041,43 @@
     justify-content: center;
     gap: 6px;
     text-decoration: none;
-    color: #be123c;
-    background: linear-gradient(135deg, #fff1f6 0%, #ffe0ec 100%);
-    border: 1.5px solid #f7a8c4;
-    box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.10), 0 6px 16px rgba(244, 63, 94, 0.16), inset 0 1px 0 #fff;
+    color: #fff;
+    background: linear-gradient(135deg, #fb7185 0%, #f43f5e 100%);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.16), 0 6px 16px rgba(244, 63, 94, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.34);
     border-radius: 13px;
     padding: 13px 10px;
     font-size: 16px;
     font-weight: 900;
     letter-spacing: -0.4px;
     white-space: nowrap;
-    text-shadow: none;
+    text-shadow: 0 1px 1px rgba(159, 18, 57, 0.28);
   }
-  .big-call:active { filter: brightness(0.98); }
-  .call-2 { display: grid; grid-template-columns: 1fr; gap: 7px; }
+  .big-call:active { filter: brightness(0.97); }
+  .call-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .btn-call {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 3px;
     text-decoration: none;
-    border: 1.5px solid #c9b8fb;
+    border: 1px solid rgba(255, 255, 255, 0.45);
     border-radius: 13px;
-    padding: 12px 10px;
-    color: #6d28d9;
-    background: linear-gradient(135deg, #f7f4ff 0%, #ece6ff 100%);
-    font-size: 14.5px;
+    padding: 11px 4px;
+    color: #fff;
+    font-size: 13.5px;
     font-weight: 900;
-    letter-spacing: -0.4px;
+    letter-spacing: -0.5px;
     white-space: nowrap;
-    text-shadow: none;
+    text-shadow: 0 1px 1px rgba(15, 39, 68, 0.22);
   }
   .btn-call.navy {
-    background: linear-gradient(135deg, #f2f7ff 0%, #e3edff 100%);
-    border-color: #b9d4fb;
-    color: #1d4ed8;
-    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.10), 0 6px 16px rgba(59, 130, 246, 0.14), inset 0 1px 0 #fff;
+    background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.16), 0 6px 16px rgba(59, 130, 246, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.34);
   }
   .btn-call.amber {
-    box-shadow: 0 0 0 1px rgba(147, 51, 234, 0.10), 0 6px 16px rgba(147, 51, 234, 0.14), inset 0 1px 0 #fff;
+    background: linear-gradient(135deg, #c084fc 0%, #9333ea 100%);
+    box-shadow: 0 0 0 1px rgba(147, 51, 234, 0.16), 0 6px 16px rgba(147, 51, 234, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.34);
   }
   /* ── 하단 전화 버튼 — 색이 부드럽게 흐르고 빛이 스치며 살짝 숨 쉬는 생동감 ── */
   .big-call, .btn-call {
@@ -6159,7 +6172,7 @@
     <div class="center-spacer" aria-hidden="true"></div>
 
     <div class="log" id="v-log" aria-live="polite">
-      <div class="bub ai hello"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br>견인 | 구난 | 요금 | 긴급출동 | 대형렉카<br>내위치 | 사고차수리 | 폐차 | 무료견적<button type="button" class="bub-x" aria-label="이 말풍선 삭제" onclick="deleteBub(this)">✕</button></div>
+      <div class="bub ai hello"><div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br>견인 | 구난 | 요금 | 긴급출동 | 대형렉카<br>내위치 | 사고차수리 | 폐차 | 무료견적</div><div class="hello-pane"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.<br>가장 가까운 렉카가 빠르게 출동합니다.</div></div><button type="button" class="bub-x" aria-label="이 말풍선 삭제" onclick="deleteBub(this)">✕</button></div>
     </div>
 
     <div class="act-row">
@@ -6193,6 +6206,7 @@
     <a class="big-call" id="main-call" href="tel:15994984" aria-label="대표번호 1599-4984로 전화 연결">대표번호 1599-4984</a>
 
     <div class="call-2">
+      <a class="btn-call navy" href="tel:01049491079" aria-label="010-4949-1079로 상담 연결">010-4949-1079</a>
       <a class="btn-call amber" href="tel:01087534982" aria-label="010-8753-4982로 전문 분야 상담 연결">010-8753-4982 전문상담</a>
     </div>
 
@@ -6999,6 +7013,7 @@ try { window.addEventListener('popstate', rkOnPopstate); } catch (e) {}
 
 /* 대화 화면으로 들어간다 — 마이크 | 로고 클릭이나 보내기(제스처) 안에서 부른다 */
 function rkEnterChat(keepHome) {
+  helloStop();
   if (rkView === 'home') rkPush('chat');   /* 첫 화면 → 대화: 뒤로가기 한 번이면 첫 화면으로 복귀 */
   if (!keepHome) document.body.classList.add('chatting');
 }
@@ -7355,22 +7370,79 @@ function deleteBub(btn) {
   setTimeout(function () {
     if (bub.parentNode) bub.parentNode.removeChild(bub);
     if (!log.querySelector('.bub')) restoreHelloBubble(log);   /* 다 지우면 처음 화면으로 */
+    else if (!log.querySelector('.bub.ai.hello')) helloStop();
   }, 190);
 }
+/* ── 첫 인사 카드 — 두 문구를 4초마다 부드럽게 번갈아 안내 ── */
+var HELLO_HTML = '<div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br>견인 | 구난 | 요금 | 긴급출동 | 대형렉카<br>내위치 | 사고차수리 | 폐차 | 무료견적</div><div class="hello-pane"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.<br>가장 가까운 렉카가 빠르게 출동합니다.</div></div>';
+var helloTimer = 0, helloIdx = 0, helloResizeT = 0;
+
+function helloRot() { return document.querySelector('.bub.ai.hello .hello-rot'); }
+
+/* 가장 긴 문구에 맞춰 카드 높이를 잡는다 — 화면 폭이 달라도 카드가 덜컹이지 않게 */
+function helloFit() {
+  var rot = helloRot();
+  if (!rot) return;
+  var panes = rot.querySelectorAll('.hello-pane'), max = 0, i, h;
+  for (i = 0; i < panes.length; i++) {
+    h = panes[i].scrollHeight || panes[i].offsetHeight || 0;
+    if (h > max) max = h;
+  }
+  if (max > 0) rot.style.height = max + 'px';
+}
+
+function helloSwap() {
+  var rot = helloRot();
+  if (!rot) return;
+  var panes = rot.querySelectorAll('.hello-pane'), i;
+  if (panes.length < 2) return;
+  helloIdx = (helloIdx + 1) % panes.length;
+  for (i = 0; i < panes.length; i++) {
+    if (i === helloIdx) panes[i].classList.add('on');
+    else panes[i].classList.remove('on');
+  }
+}
+
+function helloStart() {
+  var rot = helloRot();
+  if (!rot) return;
+  helloFit();
+  if (!rot.onclick) rot.onclick = function () { helloStop(); };   /* 카드를 누르면 바로 멈춘다 */
+  if (helloTimer) return;
+  helloTimer = setInterval(helloSwap, 4000);
+}
+
+function helloStop() {
+  if (helloTimer) { clearInterval(helloTimer); helloTimer = 0; }
+}
+
+window.addEventListener('resize', function () {
+  if (helloResizeT) clearTimeout(helloResizeT);
+  helloResizeT = setTimeout(function () { helloFit(); }, 120);
+});
+
+(function helloInit() {
+  helloStart();
+  try {
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(function () { helloFit(); }).catch(function () {});
+    }
+  } catch (e) {}
+  var inp = document.getElementById('v-input');
+  if (inp) {
+    inp.addEventListener('focus', helloStop);
+    inp.addEventListener('input', helloStop);
+  }
+})();
+
 /* 모든 말풍선을 지웠을 때 — 첫 화면(인사말 카드) 상태로 되돌린다 */
 function restoreHelloBubble(log) {
   var hello = document.createElement('div');
   hello.className = 'bub ai hello';
-  var ttl = document.createElement('span');
-  ttl.className = 'hello-ttl';
-  ttl.textContent = '안녕하세요, 렉카연대입니다.';
-  hello.appendChild(ttl);
-  hello.appendChild(document.createElement('br'));
-  hello.appendChild(document.createTextNode('견인 | 구난 | 요금 | 긴급출동 | 대형렉카'));
-  hello.appendChild(document.createElement('br'));
-  hello.appendChild(document.createTextNode('내위치 | 사고차수리 | 폐차 | 무료견적'));
+  hello.innerHTML = HELLO_HTML;
   appendBubX(hello);
   log.appendChild(hello);
+  helloStart();
   document.body.classList.remove('chatting');
   document.body.classList.remove('typing');
   document.body.classList.remove('details-open');
@@ -12683,6 +12755,7 @@ function openCalculator(sec) {
 function handleUser(raw, fromVoice) {
   var t = String(raw || '').trim();
   if (!t) return;
+  helloStop();
   /* 새 질문이 들어오면 이전 답변 음성은 즉시 끊고, 써지던 타자기도 마저 완성한다 */
   stopSpeaking();
   finishAiTyping();
