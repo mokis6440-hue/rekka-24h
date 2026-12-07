@@ -9430,6 +9430,7 @@ function addBub(kind, text) {
 
 /* 이번 질문의 답변에 차량 정보 입력 막대를 붙일지 (1이면 다음 AI 답변 하나에만) */
 var rkVehLeft = 0;
+var rkLastDetailPrev = null;   /* v44(#23956) — '자세히 알려줘'에 쓸 직전 답변의 상세 */
 
 /* ── 말풍선 '🔊 음성으로 듣기' ──
    답변은 기본으로 조용히 보여 주고, 고객이 이 버튼을 누를 때만 그 말풍선을 읽는다.
@@ -17215,7 +17216,9 @@ function handleUser(raw, fromVoice) {
   var t = String(raw || '').trim();
   if (!t) return;
   helloStop();
-  /* v44(#23956 #23961) — 지난 질문의 '자세히 보기' 내용(요금 3구간 등)이 이번 답변에 붙지 않게 비운다 */
+  /* v44(#23956 #23961) — 지난 질문의 '자세히 보기' 내용(요금 3구간 등)이 이번 답변에 붙지 않게 비운다.
+     ('자세히 알려줘'라고 되물을 때 쓰도록 직전 것은 따로 들고 있는다) */
+  rkLastDetailPrev = lastDetail;
   lastDetail = null;
   /* v43(#23553) — 차량 정보 입력에서 고른 차종·톤수·적재·위치를 기억해, 차종을 다시 말하지 않은
      짧은 추가질문은 그 기억과 합쳐 해석한다 (말풍선에 보이는 글은 고객이 쓴 그대로) */
@@ -17441,12 +17444,15 @@ function respond(text) {
   }
 
   /* '자세히' 요청 — 직전 답변의 전체 안내를 이어서 보여 준다 */
-  if (lastDetail && /자세히|상세히|상세\s*안내|자세한|더\s*알려|풀어서|전체\s*안내|더\s*자세|^네$|^예$|^응$|^어$|^네요$|계산해|계산\s*해|계산\s*좀/.test(low)) {
+  var rkPrevD = lastDetail || rkLastDetailPrev;
+  if (rkPrevD && /자세히|상세히|상세\s*안내|자세한|더\s*알려|풀어서|전체\s*안내|더\s*자세|^네$|^예$|^응$|^어$|^네요$|계산해|계산\s*해|계산\s*좀/.test(low)) {
     awaiting = '';
-    showDetail();
+    showDetail(rkPrevD);
+    rkLastDetailPrev = null;
     return;
   }
   lastDetail = null;
+  rkLastDetailPrev = null;
 
   /* 외국어 입력(영어 | 중국어 | 일본어 | 베트남어) — 해당 언어로 바로 응대 */
   var flang = rkForeignLang(text);
