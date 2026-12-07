@@ -7432,6 +7432,7 @@ var voiceSessionId = 0, silenceTimer = null;   /* 인식 세션 고유 번호 | 
    안에서 동기로 쌓고, ② 첫 제스처 때 '첫 화면' 버팀목 칸을 하나 더 쌓아(가드 엔트리)
    음성 인식 콜백처럼 제스처 밖에서 쌓인 칸이 있어도 < 가 앱 밖으로 튀지 않게 한다. */
 var rkView = 'home', rkBackLock = false, rkGuardArmed = false, rkLeaving = false, rkCloseToBase = false;
+var rkSheetJustClosed = false;   /* 이번 popstate에서 창(시트)을 닫았는지 — 한 걸음 더 나가기 전에 머문다 */
 var RK_SHEETS = {install: 'install-sheet', sheet: 'txt-sheet', qimg: 'qimg-sheet', callask: 'call-ask'};   /* 화면 이름 → 시트 요소 id */
 
 function rkNavInit() {
@@ -7500,7 +7501,7 @@ function rkApplyView(st) {
   for (var v in RK_SHEETS) {
     if (v === rkView) continue;
     var sh = document.getElementById(RK_SHEETS[v]);
-    if (sh && !sh.hidden) sh.hidden = true;
+    if (sh && !sh.hidden) { sh.hidden = true; rkSheetJustClosed = true; }
   }
   if (rkView === 'home' && document.body.classList.contains('chatting')) {
     document.body.classList.remove('chatting', 'typing');
@@ -7518,6 +7519,8 @@ function rkApplyView(st) {
 /* 바닥 칸까지 닫혔으면 한 칸 더 물러나 정상 종료한다(가드 칸에 머물지 않게) */
 function rkLeaveIfHome() {
   if (rkLeaving) return;
+  /* 방금 폰의 < 로 창(대표번호 문의 | 저장 안내 등)을 닫았으면 앱 밖으로 나가지 않고 여기서 머문다 */
+  if (rkSheetJustClosed) { rkSheetJustClosed = false; return; }
   if (document.body.classList.contains('chatting')) return;
   if (document.body.classList.contains('details-open')) return;
   for (var v in RK_SHEETS) {
