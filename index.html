@@ -1705,9 +1705,9 @@
   .bub-act:active { transform: translateY(1px); }
   .bub-act.done { border-color: #34d399; color: #047857; background: #ecfdf5; }
   .bub-act.detail { background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%); border-color: #a5d8f3; color: #075985; }
-  /* 제휴 탁송 안내 — 머리말 바로 아래 전화 버튼 두 개, 그 아래 안내 문장(번호 중복 없음) */
+  /* 제휴 탁송 안내 — 머리말 · 안내 문장 아래로 전화 버튼 두 개, 맨 끝에 🔊 음성으로 듣기 */
   .bub .tosong-head { font-weight: 800; }
-  .bub .tosong-tel { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .bub .tosong-tel { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
   .bub .tosong-tel .bub-act { width: 100%; justify-content: center; text-align: center; padding: 9px 12px; font-size: 13.5px; }
   /* 1번 | 2번이 번갈아가며 살짝 통통 — 눈에 띄게(누르는 순간엔 멈춤) */
   @keyframes tSonBob {
@@ -1720,7 +1720,7 @@
   .tosong-tel .bub-act.call { animation: tSonBob 2.4s ease-in-out infinite; }
   .tosong-tel .bub-act.call:nth-child(2) { animation-delay: .6s; }
   .tosong-tel .bub-act.call:active { animation: none; }
-  .bub .tosong-tail { margin-top: 10px; }
+  .bub .tosong-tail { margin-top: 6px; }
   .wx-line { margin-top: 2px; font-size: 11.5px; color: var(--muted); }
   /* 본 답변과 렉카연대 꼬리 안내 사이 — 민트 | 코랄 얇은 그라데이션 구분선 */
   .bub-divider {
@@ -9442,20 +9442,21 @@ function replyTosong() {
   head.className = 'tosong-head';
   head.textContent = headTxt;
   b.appendChild(head);
+  /* 순서: 머리말 → 안내 문장 → 전화 버튼 2개 (음성 버튼은 addListenAction이 맨 끝에 붙인다) */
+  var tail = document.createElement('div');
+  tail.className = 'tosong-tail';
+  tail.textContent = tailTxt;
+  b.appendChild(tail);
   var row = document.createElement('div');
   row.className = 'tosong-tel';
   for (var i = 0; i < TOSONG.length; i++) {
     var a = document.createElement('a');
     a.className = 'bub-act call';
     a.href = 'tel:' + String(TOSONG[i].tel).replace(/[^0-9]/g, '');
-    a.textContent = '📞 ' + (i + 1) + '. ' + TOSONG[i].name + ' ' + TOSONG[i].tel;
+    a.textContent = TOSONG[i].name + ' ' + TOSONG[i].tel;   /* 번호 | 전화기 아이콘 없이 업체명 + 연락처만 */
     row.appendChild(a);
   }
   b.appendChild(row);
-  var tail = document.createElement('div');
-  tail.className = 'tosong-tail';
-  tail.textContent = tailTxt;
-  b.appendChild(tail);
   log.appendChild(b);
   while (log.children.length > 14) log.removeChild(log.firstChild);
   addListenAction(b);                          /* 기본은 조용히 — 원할 때만 읽기 */
