@@ -12164,23 +12164,66 @@ function renderQuoteTablePng(o) {
   var meas = document.createElement('canvas').getContext('2d');
   var rows = o.rows || [], notes = o.notes || [], i, j;
 
+  /* 작성 박스 모델 — 행마다 [왼쪽 칸, 오른쪽 칸] (칸 하나만 있는 행은 전체 폭) */
+  function stampBoxModel(linesOverride) {
+    var IW = AW - 44, colGap = 18;
+    var colW = Math.floor((IW - colGap) / 2);
+    var model = {rows: [], h: 0};
+    function wrap(tx, w, font) {
+      meas.font = font;
+      return tx ? calcWrapText(meas, tx, w) : [];
+    }
+    function push(cells) {
+      var row = {cells: []}, maxN = 0, k, c;
+      for (k = 0; k < cells.length; k++) {
+        c = cells[k];
+        if (!c.tx) continue;
+        var w = cells.length > 1 ? (k === 0 ? colW : IW - colW - colGap) : IW;
+        var ls = wrap(c.tx, w, (c.bold || 700) + ' ' + c.size + 'px ' + FT);
+        if (!ls.length) continue;
+        row.cells.push({lines: ls, x: c.x, size: c.size, color: c.color, bold: c.bold || 700});
+        if (ls.length > maxN) maxN = ls.length;
+      }
+      if (!row.cells.length) return;
+      row.h = maxN * 30 + 7;
+      model.rows.push(row);
+    }
+    function labeled(lab, val) { return val ? lab + ' ' + val : ''; }
+    var b = (linesOverride && linesOverride.length) ? null : bizLoad();
+    if (linesOverride && linesOverride.length) {
+      for (var q0 = 0; q0 < linesOverride.length; q0++) {
+        push([{tx: linesOverride[q0], x: 0, size: 22, color: q0 === 0 ? '#1d4ed8' : '#2a2230', bold: q0 === 0 ? 900 : 700}]);
+      }
+    } else if (!b) {
+      push([{tx: '렉카연대 | 1599-4984', x: 0, size: 25, color: '#1d4ed8', bold: 900}]);
+    } else {
+      push([{tx: labeled('사업자등록번호', b.no), x: 0, size: 20, color: '#5b4a53'}]) ;
+      push([{tx: b.name || '렉카연대', x: 0, size: 27, color: '#1d4ed8', bold: 900}]);
+      push([{tx: labeled('대표', b.ceo), x: 0, size: 20, color: '#2a2230'},
+            {tx: labeled('업태', b.type), x: colW + colGap, size: 20, color: '#2a2230'}]);
+      push([{tx: labeled('담당자', b.mgr), x: 0, size: 20, color: '#2a2230'},
+            {tx: labeled('종목', b.item), x: colW + colGap, size: 20, color: '#2a2230'}]);
+      /* 연락처는 맨 아래 '렉카연대 1599-4984 …' 줄과 겹치므로 각인에서 빼고, 소재지만 남긴다 */
+      push([{tx: labeled('소재지', b.addr), x: 0, size: 20, color: '#2a2230'}]);
+    }
+    model.h = 44;
+    for (i = 0; i < model.rows.length; i++) model.h += model.rows[i].h;
+    model.h += 12;
+    return model;
+  }
+
   meas.font = '700 21px ' + FT;
   var noteLines = [];
   for (i = 0; i < notes.length; i++) {
     var ls = calcWrapText(meas, '• ' + notes[i], AW - 20);
     for (j = 0; j < ls.length; j++) noteLines.push(ls[j]);
   }
-  var stamp = (o.stamp && o.stamp.length) ? o.stamp : bizLines();
+  /* 작성 (사업자 각인) 박스 — 표준요금계산서 양식:
+     사업자등록번호(올 첫 줄·왼쪽) → 상호(단독 큰 글씨) → 대표 | 업태 → 담당자 | 종목(아래 오른쪽) → 연락처 → 소재지 */
   var rowH = 62, headH = 156;
   var noteH = noteLines.length * 32 + 22;
-  /* 사업자 각인 줄은 긴 주소도 잘리지 않게 폭에 맞춰 줄바꿈 */
-  meas.font = '900 25px ' + FT;
-  var stampLines = [], stw;
-  for (i = 0; i < stamp.length; i++) {
-    stw = calcWrapText(meas, stamp[i], AW - 44);
-    for (j = 0; j < stw.length; j++) stampLines.push(stw[j]);
-  }
-  var stampH = 52 + stampLines.length * 34;
+  var sb = stampBoxModel(o.stamp);
+  var stampH = sb.h;
   var eqH = o.eqAmount ? 40 : 0;
   /* 비고 | 특이사항 — 예상 합계 바로 아래 안내 문구 위 */
   var remark = o.remark ? String(o.remark) : '';
@@ -12276,8 +12319,21 @@ function renderQuoteTablePng(o) {
   x.setLineDash([]);
   x.fillStyle = '#7b6a72'; x.font = '700 19px ' + FT;
   x.fillText('작성 (사업자 각인)', P + 22, y + 28);
-  x.fillStyle = '#1d4ed8'; x.font = '900 25px ' + FT;
-  for (i = 0; i < stampLines.length; i++) x.fillText(stampLines[i], P + 22, y + 62 + i * 34);
+  /* 행마다 왼쪽 | 오른쪽 칸을 왼쪽 정렬로 — 사업자등록번호 올 맨 윗줄, 담당자 | 종목은 아래 오른쪽 */
+  var sy = y + 44, row, cell, ty, q;
+  for (i = 0; i < sb.rows.length; i++) {
+    row = sb.rows[i];
+    for (j = 0; j < row.cells.length; j++) {
+      cell = row.cells[j];
+      x.fillStyle = cell.color;
+      x.font = cell.bold + ' ' + cell.size + 'px ' + FT;
+      for (q = 0; q < cell.lines.length; q++) {
+        ty = sy + Math.round(cell.size * 0.95) + q * 30;
+        x.fillText(cell.lines[q], P + 22 + cell.x, ty);
+      }
+    }
+    sy += row.h;
+  }
   y += stampH + 16;
 
   /* 바닥 */
