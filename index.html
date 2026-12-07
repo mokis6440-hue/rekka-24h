@@ -6286,33 +6286,11 @@
           </div>
           <p class="calc-hint">할증(각각 별건 합산): 야간 30% | 휴일 | 공휴일 30% | 악천후 30%, 고속도로 본선 10% — 야간과 휴일을 함께 고르면 60% | 구난장비 | 하체작업비는 별도 합산 | 돌리 | 보관료는 할증 없이 합산</p>
 
-          <details class="calc-biz">
-            <summary>
-              <span class="cb-main"><span class="cb-ico" aria-hidden="true">🏷️</span><span class="cb-ttl">기사 본인 사업자 정보 입력</span></span>
-              <span class="cb-note">내 폰에만 저장 <span class="cb-car" aria-hidden="true">▾</span></span>
-            </summary>
-            <p class="calc-biz-why">다른 기사님이 쓰실 때 본인 상호 | 대표자 | 담당자 | 사업자등록번호 | 사업장 소재지 | 업태 | 종목 | 연락처를 넣으면 표준요금표 이미지와 문자 | 메일 | 복사 내역에 그대로 들어갑니다. 입력값은 이 브라우저(내 폰)에만 저장되고 서버로 보내지 않습니다. 모두 비워 두면 <b>렉카연대 | 1599-4984</b>로 표시됩니다.</p>
-            <div class="calc-biz-grid">
-              <label for="bz-name"><span>상호</span><input id="bz-name" type="text" autocomplete="off" maxlength="30" placeholder="예) ○○렉카" aria-label="상호"></label>
-              <label for="bz-ceo"><span>대표자</span><input id="bz-ceo" type="text" autocomplete="off" maxlength="20" placeholder="대표자 성명" aria-label="대표자"></label>
-              <label for="bz-mgr"><span>담당자</span><input id="bz-mgr" type="text" autocomplete="off" maxlength="20" placeholder="담당자 성명" aria-label="담당자"></label>
-              <label for="bz-no"><span>사업자등록번호</span><input id="bz-no" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000-00-00000" aria-label="사업자등록번호"></label>
-              <label for="bz-tel"><span>연락처</span><input id="bz-tel" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="010-0000-0000" aria-label="연락처"></label>
-              <label class="bz-wide" for="bz-addr"><span>사업장 소재지</span><input id="bz-addr" type="text" autocomplete="off" maxlength="80" placeholder="예) 경기도 ○○시 ○○로 00" aria-label="사업장 소재지"></label>
-              <label for="bz-type"><span>업태</span><input id="bz-type" type="text" autocomplete="off" maxlength="20" placeholder="예) 서비스업" aria-label="업태"></label>
-              <label for="bz-item"><span>종목</span><input id="bz-item" type="text" autocomplete="off" maxlength="20" placeholder="예) 자동차 견인" aria-label="종목"></label>
-            </div>
-            <div class="calc-biz-act">
-              <button type="button" class="biz-ok" onclick="saveBiz()">내 폰에 저장</button>
-              <button type="button" class="biz-del" onclick="clearBiz()">공란 비우기</button>
-              <span class="calc-biz-state" id="bz-state"></span>
-            </div>
-          </details>
 
           <details class="calc-biz calc-biz-bar" id="calc-biz-bar">
             <summary>
               <span class="cb-main"><span class="cb-ico" aria-hidden="true">🏷️</span><span class="cb-ttl">기사 본인 사업자 정보 입력 | 수정</span></span>
-              <span class="cb-note"><span id="biz-bar-now">렉카연대</span> <span class="cb-car" aria-hidden="true">▾</span></span>
+              <span class="cb-note">내 폰에 저장 <span class="cb-car" aria-hidden="true">▾</span></span>
             </summary>
             <p class="calc-biz-why">상호 | 대표자 | 담당자 | 사업자등록번호 | 사업장 소재지 | 업태 | 종목 | 연락처를 넣고 <b>내 폰에 저장</b>을 누르면 바로 아래 산출 내역과 표준요금표 이미지 | 문자 | 메일에 그대로 들어갑니다. 이 폰에만 저장되고 서버로 보내지 않습니다.</p>
             <div class="calc-biz-grid">
@@ -11921,11 +11899,7 @@ function openCalcBiz() {
   }
   if (window.__rkStat) { try { window.__rkStat('calc_biz_open', '요금'); } catch (e) {} }
 }
-/* 막대 옆 배지에 지금 각인되는 상호를 보여 준다 */
-function bizBarSync() {
-  var el = calcGet('biz-bar-now');
-  if (el) el.textContent = bizName();
-}
+/* 막대 자체가 열기 | 닫기를 보여 준다 — 상호를 노출하지 않는다 */
 
 /* ── 입력값 → 표준요금표 산출 ── */
 function calcData() {
@@ -12130,7 +12104,6 @@ function calcRender() {
     }
   };
   out.appendChild(stamp);
-  bizBarSync();
 
   /* 계산기 사용 통계 — 실패해도 화면에는 영향 없음 */
   if (window.__rkStat && !window.__rkCalcSent) {
