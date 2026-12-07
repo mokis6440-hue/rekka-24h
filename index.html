@@ -5172,21 +5172,83 @@
   .bub .ph-form .pf-inwrap textarea { flex: 1 1 auto; min-width: 0; width: auto; }
   .bub .ph-form .pf-mic {
     flex: 0 0 auto;
-    display: inline-block;
-    width: 32px;
-    height: 32px;
-    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: 30px;
+    padding: 0 9px;
     border: 1.5px solid #f2c4d4;
-    border-radius: 50%;
+    border-radius: 999px;
     background: #fff6fa;
     color: #be185d;
     font-family: inherit;
-    font-size: 15px;
-    line-height: 29px;
-    text-align: center;
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: -0.3px;
+    line-height: 1;
+    white-space: nowrap;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
+  .bub .ph-form .pf-mic .pm-ico { font-size: 12px; line-height: 1; }
+  /* 2026-12-07 사장님 지시(#22047) — 입력칸을 누르면 말풍선에 갇히지 않고
+     화면 전체(채팅 카드 폭·높이)로 넓게 열린다. ✕ 닫기 | ← 이전 | 위 제목 줄로 닫힘. */
+  .bub .ph-form.full {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 95;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    height: 100vh;
+    height: 100dvh;
+    height: var(--vvh, 100dvh);
+    padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px calc(env(safe-area-inset-bottom, 0px) + 16px);
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 0;
+    background: linear-gradient(180deg, #fff5f9 0%, #ffffff 34%);
+    box-shadow: 0 0 0 100vmax rgba(17, 24, 39, .12);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .bub .ph-form.full .pf-toggle {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #fff;
+    border-radius: 12px;
+    margin-bottom: 8px;
+  }
+  .bub .ph-form.full .pf-body { padding: 4px 2px 0; }
+  .bub .ph-form .pf-shrink { display: none; }
+  .bub .ph-form.open .pf-shrink {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 7px 11px;
+    border: 1.5px solid #f0c3d4;
+    border-radius: 999px;
+    background: #fff;
+    color: #9d174d;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 900;
+    letter-spacing: -0.2px;
+    cursor: pointer;
+  }
+  .bub .ph-form.full .pf-shrink:active { transform: translateY(1px); }
+  .bub .ph-form.full .pf-car,
+  .bub .ph-form.full .pf-memo { font-size: 17px; padding: 11px 12px; }
+  .bub .ph-form.full .pf-memo { height: 84px; min-height: 84px; }
+  .bub .ph-form.full .pf-ask { min-height: 46px; font-size: 13.5px; }
+  .bub .ph-form.full .pf-foot button { padding: 12px 4px; font-size: 12px; }
+  body.ph-full .ask,
+  body.ph-full .act-row,
+  body.ph-full .bottom { pointer-events: none; }
+  body.ph-full { overflow: hidden; }
   .bub .ph-form .pf-mic.on {
     background: #e11d48;
     border-color: #be123c;
@@ -7951,6 +8013,7 @@ function rkInAppBack() {
   if (ca && !ca.hidden) { closeCallAsk(); return; }
   var ta = document.getElementById('ton-ask');
   if (ta && !ta.hidden) { closeTonAsk(); return; }
+  if (document.querySelector('.bub .ph-form.full')) { rkPhFullCloseAll(); return; }
   /* ← 이전으로 — 듣던 마이크 | 읽던 답변을 멈추고 첫 화면으로 돌아간다 */
   if (rkView === 'chat') {
     try { if (listening || recog) stopListening(); } catch (e) {}
@@ -11358,12 +11421,23 @@ function stopSpeaking() {
    엔터 | 보내기와 상관없이 글자만 채우고, 이미 적힌 글이 있으면 이어 붙인다.
    인식 중에는 마이크가 빨갛게 펄스하고, 2.6초 조용하면 스스로 끝난다. ── */
 var dictRec = null, dictInp = null, dictBtn = null, dictBase = '', dictTimer = null;
+var dictPre = '', dictPost = '', dictCaret = 0;
 function rkDictJoin(base, said) {
   var b = String(base || '').replace(/\s+$/, '');
   var t = String(said || '').replace(/\s+/g, ' ').replace(/^\s+/, '');
   if (!b) return t.replace(/\s+$/, '');
   if (!t.trim()) return b;
   return b + (b.slice(-1) === ' ' ? '' : ' ') + t;
+}
+/* 커서 자리에 끼워 넣기 — 앞 | 뒤 글은 그대로 두고 받아쓴 말만 사이에 들어간다 */
+function rkDictCompose(pre, said, post) {
+  var p = String(pre == null ? '' : pre);
+  var q = String(post == null ? '' : post);
+  var t = String(said || '').replace(/\s+/g, ' ').replace(/^\s+/, '');
+  if (!t.trim()) return p + q;
+  if (p && !/\s$/.test(p)) p += ' ';
+  if (q && !/^[\s.,!?)]/.test(q)) q = ' ' + q;
+  return p + t.replace(/\s+$/, '') + q;
 }
 function rkDictStop() {
   clearTimeout(dictTimer);
@@ -11395,6 +11469,17 @@ function rkDictToggle(btn, field) {
   dictInp = inp;
   dictBtn = btn || null;
   dictBase = String(inp.value || '');
+  /* 마이크를 누른 순간의 커서 위치 — 있던 글은 그대로 두고 그 자리에 받아 적는다 */
+  var at = dictBase.length;
+  try {
+    if (typeof inp.selectionStart === 'number' && typeof inp.selectionEnd === 'number') {
+      at = Math.min(inp.selectionStart, inp.selectionEnd);
+      if (at < 0) at = dictBase.length;
+    }
+  } catch (e) {}
+  dictCaret = at;
+  dictPre = dictBase.slice(0, at);
+  dictPost = dictBase.slice(at);
   var rec = new SR();
   dictRec = rec;
   rec.lang = 'ko-KR';
@@ -11404,11 +11489,17 @@ function rkDictToggle(btn, field) {
   if (dictBtn) { dictBtn.classList.add('on'); dictBtn.setAttribute('data-on', '1'); }
   function paint(said) {
     if (dictInp !== inp) return;
-    var v = rkDictJoin(dictBase, said);
+    var v = rkDictCompose(dictPre, said, dictPost);
     if (inp.value !== v) {
       inp.value = v;
       try { inp.dispatchEvent(new Event('input', {bubbles: true})); } catch (e) {}
     }
+    /* 받아쓴 말 끝에 커서를 두어, 이어 말하거나 손으로 고치기 쉽게 */
+    try {
+      var end = (dictPre && !/\s$/.test(dictPre) ? dictPre.length + 1 : dictPre.length)
+        + String(said || '').replace(/\s+/g, ' ').replace(/^\s+/, '').replace(/\s+$/, '').length;
+      if (end >= 0 && end <= v.length) inp.setSelectionRange(end, end);
+    } catch (e) {}
     try { inp.scrollTop = inp.scrollHeight; } catch (e) {}
   }
   function arm() {
@@ -11767,6 +11858,7 @@ function addVehicleIntake(b) {
   fbody.className = 'pf-body';
   fbody.hidden = true;
   var closePanel = function () {
+    rkPhFull(form, false);          /* 전체 화면이었으면 원래 크기로 */
     fbody.hidden = true;
     tgl.setAttribute('aria-expanded', 'false');
     form.classList.remove('open');
@@ -11799,15 +11891,39 @@ function addVehicleIntake(b) {
   fbody.appendChild(tip);
   fbody.appendChild(phPanelFoot(fbody, closePanel));
   tgl.onclick = function () {
-    var open = fbody.hidden;
-    fbody.hidden = !open;
-    tgl.setAttribute('aria-expanded', open ? 'true' : 'false');
-    form.classList.toggle('open', open);
-    if (open) {
-      try { fbody.querySelector('.pf-car').focus(); } catch (e) {}
+    if (fbody.hidden) {
+      /* 처음 열 때는 늘 전체 화면 확장으로 (#22081) */
+      fbody.hidden = false;
+      tgl.setAttribute('aria-expanded', 'true');
+      form.classList.add('open');
+      rkPhFull(form, true);
+      try { fbody.querySelector('.pf-car').focus({preventScroll: true}); } catch (e) {}
       phScrollPanel(fbody);
+    } else {
+      rkPhFull(form, !form.classList.contains('full'));   /* 축소 ↔ 확장 */
     }
   };
+  /* 입력칸을 누르면(포커스) 화면 전체로 넓힌다 (#22047) */
+  fbody.addEventListener('focusin', function (ev) {
+    var t = ev && ev.target;
+    if (!t || (t.className !== 'pf-car' && t.className !== 'pf-memo')) return;
+    if (fbody.hidden) {
+      fbody.hidden = false;
+      tgl.setAttribute('aria-expanded', 'true');
+      form.classList.add('open');
+    }
+    rkPhFull(form, true);
+  });
+  fbody.addEventListener('focusin', function (ev) {
+    var t = ev && ev.target;
+    if (!t || (t.className !== 'pf-car' && t.className !== 'pf-memo')) return;
+    if (fbody.hidden) {
+      fbody.hidden = false;
+      tgl.setAttribute('aria-expanded', 'true');
+      form.classList.add('open');
+    }
+    rkPhFull(form, true);
+  });
   fbody.addEventListener('input', function (ev) {
     var t = ev && ev.target;
     if (t && t.className === 'pf-car' && phClean(t.value, 60)) photoMemo.car = phClean(t.value, 60);
@@ -12096,7 +12212,7 @@ function phField(label, cls, ph, multi) {
   mic.className = 'pf-mic';
   mic.setAttribute('data-on', '0');
   mic.setAttribute('aria-label', label + ' — 말로 입력(받아쓰기)');
-  mic.textContent = '🎤';
+  mic.innerHTML = '<span class="pm-ico" aria-hidden="true">🎤</span>음성으로 작성';
   mic.onclick = function (ev) {
     if (ev && ev.preventDefault) ev.preventDefault();
     if (ev && ev.stopPropagation) ev.stopPropagation();
@@ -12127,6 +12243,18 @@ function phScrollPanel(fbody) {
 function phPanelHead(fbody, onClose) {
   var head = document.createElement('div');
   head.className = 'pf-head';
+  /* 전체 화면으로 넓혔을 때 원래 말풍선 크기로 되돌리는 '⤢ 축소' (#22059) */
+  var sh = document.createElement('button');
+  sh.type = 'button';
+  sh.className = 'pf-shrink';
+  sh.textContent = '⤢ 축소';
+  sh.setAttribute('aria-label', '전체 화면 입력을 원래 말풍선 크기로 축소');
+  sh.onclick = function (ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var f = fbody.closest ? fbody.closest('.ph-form') : null;
+    if (f) rkPhFull(f, !f.classList.contains('full'));   /* 축소 ↔ 확장 번갈아 */
+  };
+  head.appendChild(sh);
   var cls = document.createElement('button');
   cls.type = 'button';
   cls.className = 'pf-close';
@@ -12134,6 +12262,8 @@ function phPanelHead(fbody, onClose) {
   cls.setAttribute('aria-label', '차량 정보 입력 닫기');
   cls.onclick = function (ev) {
     if (ev && ev.preventDefault) ev.preventDefault();
+    var f = fbody.closest ? fbody.closest('.ph-form') : null;
+    rkPhFull(f, false);
     onClose();
   };
   head.appendChild(cls);
@@ -12256,6 +12386,39 @@ function phPanelFoot(fbody, onClose) {
   return wrap;
 }
 
+/* 차량 정보 입력 — 말풍선 안이 아니라 화면 전체로 넓게 (#22047) */
+function rkPhFull(form, on) {
+  if (!form || !form.classList) return;
+  form.classList.toggle('full', !!on);
+  try { document.body.classList.toggle('ph-full', !!on); } catch (e) {}
+  /* 헤더 버튼은 늘 '누르면 반대' — 확장 중엔 ⤢ 축소, 축소 중엔 ⤢ 확장 (#22059 · #22081) */
+  var sh = form.querySelector ? form.querySelector('.pf-shrink') : null;
+  if (sh) {
+    sh.textContent = on ? '⤢ 축소' : '⤢ 확장';
+    sh.setAttribute('aria-label', on ? '원래 말풍선 크기로 축소' : '화면 전체로 확장');
+  }
+  if (on) {
+    try {
+      var lg = document.getElementById('v-log');
+      if (lg) lg.scrollTop = lg.scrollHeight;
+      window.scrollTo(0, 0);
+    } catch (e) {}
+  }
+}
+function rkPhFullCloseAll() {
+  var all = document.querySelectorAll('.bub .ph-form.full');
+  for (var i = 0; i < all.length; i++) {
+    var f = all[i];
+    rkPhFull(f, false);
+    var body = f.querySelector('.pf-body');
+    if (body) body.hidden = true;
+    f.classList.remove('open');
+    var t = f.querySelector('.pf-toggle');
+    if (t) t.setAttribute('aria-expanded', 'false');
+  }
+  try { document.body.classList.remove('ph-full'); } catch (e) {}
+}
+
 /* '💬 답변 듣기' 100% 박스 — 현재 상황/위치 메모 바로 아래(📍 위치 줄 위)에 둔다 (#21852) */
 function phAskBtn(fbody, onClose) {
   var ask = document.createElement('button');
@@ -12369,6 +12532,7 @@ function showPhotoBubble(list, stamped, partFail) {
   fbody.className = 'pf-body';
   fbody.hidden = true;
   var closePanel = function () {
+    rkPhFull(form, false);          /* 전체 화면이었으면 원래 크기로 */
     fbody.hidden = true;
     tgl.setAttribute('aria-expanded', 'false');
     form.classList.remove('open');
@@ -12401,13 +12565,15 @@ function showPhotoBubble(list, stamped, partFail) {
   fbody.appendChild(tip);
   fbody.appendChild(phPanelFoot(fbody, closePanel));
   tgl.onclick = function () {
-    var open = fbody.hidden;                 /* 지금 닫혀 있으면 연다 */
-    fbody.hidden = !open;
-    tgl.setAttribute('aria-expanded', open ? 'true' : 'false');
-    form.classList.toggle('open', open);
-    if (open) {
-      try { fbody.querySelector('.pf-car').focus(); } catch (e) {}
+    if (fbody.hidden) {                     /* 처음 열 때는 늘 전체 화면 확장 (#22081) */
+      fbody.hidden = false;
+      tgl.setAttribute('aria-expanded', 'true');
+      form.classList.add('open');
+      rkPhFull(form, true);
+      try { fbody.querySelector('.pf-car').focus({preventScroll: true}); } catch (e) {}
       phScrollPanel(fbody);
+    } else {
+      rkPhFull(form, !form.classList.contains('full'));   /* 축소 ↔ 확장 */
     }
   };
   fbody.addEventListener('input', function (ev) {
