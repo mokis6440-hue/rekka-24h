@@ -1184,6 +1184,57 @@
     background: radial-gradient(76% 96% at 50% 50%, rgba(23, 31, 74, .95) 0%, rgba(19, 26, 64, .92) 46%,
       rgba(15, 21, 52, .55) 76%, rgba(15, 20, 48, 0) 100%);
   }
+  /* ── v37 — 낮 | 일반 무대 바탕의 파스텔 3색 순환 ──
+     로고를 감싼 옅은 분홍 · 옅은 하늘 · 옅은 민트 색무리가 약 21초에 한 바퀴,
+     한 색에서 다음 색으로 1~2초씩 부드럽게 겹쳐 바뀐다(은은한 순환).
+     가운데가 진하고 가장자리로 갈수록 투명해져 흰 카드·테두리와 어색하지 않게 이어지며,
+     노을(t-dusk) · 밤(t-night)에는 스스로 사라져 그 시간대의 노을빛·밤하늘만 남긴다. */
+  .pastel {
+    position: absolute;
+    inset: -24px -12px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 1.6s ease;
+  }
+  .pastel-pink {
+    background: radial-gradient(96% 68% at 50% 47%,
+      rgba(255, 178, 205, .68) 0%, rgba(255, 178, 205, .44) 48%, rgba(255, 178, 205, 0) 88%);
+    animation: pastelPink 21s ease-in-out infinite;
+  }
+  .pastel-sky {
+    background: radial-gradient(96% 68% at 50% 47%,
+      rgba(150, 202, 242, .66) 0%, rgba(150, 202, 242, .42) 48%, rgba(150, 202, 242, 0) 88%);
+    animation: pastelSky 21s ease-in-out infinite;
+  }
+  .pastel-mint {
+    background: radial-gradient(96% 68% at 50% 47%,
+      rgba(142, 227, 194, .62) 0%, rgba(142, 227, 194, .38) 48%, rgba(142, 227, 194, 0) 88%);
+    animation: pastelMint 21s ease-in-out infinite;
+  }
+  /* 한 색씩 차례로 — 분홍(0~25%) → 하늘(30~58%) → 민트(63~91%) → 분홍 */
+  @keyframes pastelPink {
+    0%, 25% { opacity: 1; }
+    30%, 91% { opacity: 0; }
+    96%, 100% { opacity: 1; }
+  }
+  @keyframes pastelSky {
+    0%, 25% { opacity: 0; }
+    30%, 58% { opacity: 1; }
+    63%, 100% { opacity: 0; }
+  }
+  @keyframes pastelMint {
+    0%, 58% { opacity: 0; }
+    63%, 91% { opacity: 1; }
+    96%, 100% { opacity: 0; }
+  }
+  /* 노을·밤 — 파스텔은 물러나고 그 시간대 배경만 남긴다(밤하늘·달·별·유성·랜턴이 또렷하게) */
+  .wx-stage.t-dusk .pastel,
+  .wx-stage.t-night .pastel { opacity: 0; animation: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .pastel { animation: none !important; }
+    .pastel-pink { opacity: 1; }
+  }
   /* 밤하늘 무대 — 달·별·유성 (날씨 캔버스 아래, 무대 밖으로는 잘린다) */
   .sky { display: none; position: absolute; inset: 0; pointer-events: none; z-index: 0; }
   .wx-stage.t-night .sky { display: block; }
@@ -2236,11 +2287,26 @@
     45.1%, 47.6% { transform: rotate(10deg); }    /* 2차 — 넘어진 남자에게 다가가 일으킨다 */
     49.2%, 100% { transform: rotate(0deg); }
   }
-  /* 바람 — 여자 긴 머리가 크게 휘날린다 */
-  .love-hairflow { display: none; position: absolute; left: -8px; bottom: 15px; width: 12px; height: 3px; border-radius: 3px;
-    background: linear-gradient(90deg, rgba(107, 74, 58, 0), rgba(107, 74, 58, .85)); }
-  .w-wind .love-hairflow { display: block; animation: hairFlow 1.1s ease-in-out infinite alternate; }
-  @keyframes hairFlow { from { transform: rotate(-6deg) scaleX(.7); opacity: .5; } to { transform: rotate(-16deg) scaleX(1.25); opacity: .95; } }
+  /* 바람 — 여자 머리카락은 늘 머리에 붙은 채로만 아주 조금 살랑인다 (#22312)
+     머리카락 두 갈래의 축을 같은 한 점(목덜미 12, 11)에 고정하고,
+     회전은 ±3도, 이동은 넣지 않는다 — 머리에서 떨어져 보이던 예전 머리카락 막대는 걷어냈다. */
+  .love-fig .lv-head .c-hair { transform-box: view-box; transform-origin: 12px 11px; }
+  .w-wind .love-woman .lv-head .c-hair { animation: womHairFlow 2s ease-in-out infinite alternate; }
+  @keyframes womHairFlow {
+    from { transform: rotate(-3deg); }
+    to   { transform: rotate(3deg); }
+  }
+  /* 옆으로 내려오는 한 가닥 — 뿌리(9.6, 7.6)를 축으로 ±4도만 살랑인다 */
+  .love-fig .lv-hair-lock { transform-box: view-box; transform-origin: 9.6px 7.6px; }
+  .w-wind .love-woman .lv-hair-lock { animation: womHairLock 2.4s ease-in-out infinite alternate; }
+  @keyframes womHairLock {
+    from { transform: rotate(-4deg); }
+    to   { transform: rotate(4deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .w-wind .love-woman .lv-head .c-hair,
+    .w-wind .love-woman .lv-hair-lock { animation: none; }
+  }
   .love-heart {
     position: absolute;
     left: 50%;
@@ -5235,31 +5301,43 @@
   .bub .ph-form input::placeholder,
   .bub .ph-form textarea::placeholder { color: #bda7b1; font-weight: 500; }
   /* 🎤 받아쓰기 (#21988) — 입력 칸 오른쪽 작은 마이크, 인식 중엔 빨간 펄스 */
-  .bub .ph-form .pf-inwrap { display: flex; align-items: center; gap: 6px; }
+  /* 받아쓰기 버튼 (#22352·#22364) — 왼쪽 입력칸 높이에 딱 맞춰 네모반듯하게.
+     위칸(차종 | 차량번호)은 가로 '음성으로 작성', 아랫칸(메모)은 좁고 길쭉하게 세로 '음성안내'. */
+  .bub .ph-form .pf-inwrap { display: flex; align-items: stretch; gap: 6px; }
   .bub .ph-form .pf-inwrap input,
   .bub .ph-form .pf-inwrap textarea { flex: 1 1 auto; min-width: 0; width: auto; }
   .bub .ph-form .pf-mic {
     flex: 0 0 auto;
+    align-self: stretch;
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    height: 30px;
-    padding: 0 9px;
-    border: 1.5px solid #f2c4d4;
-    border-radius: 999px;
+    padding: 0 10px;
+    border: 1px solid #f0c3d4;
+    border-radius: 9px;
     background: #fff6fa;
     color: #be185d;
     font-family: inherit;
     font-size: 10.5px;
     font-weight: 900;
     letter-spacing: -0.3px;
-    line-height: 1;
+    line-height: 1.15;
+    text-align: center;
     white-space: nowrap;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  .bub .ph-form .pf-mic .pm-ico { font-size: 12px; line-height: 1; }
+  /* 아랫칸 — 좁고 길쭉한 세로 버튼(글씨 세로쓰기)으로 왼쪽 메모 칸을 넓게 쓴다 */
+  .bub .ph-form .pf-mic.v {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    padding: 3px 3px;
+    min-width: 26px;
+    font-size: 10px;
+    letter-spacing: .2px;
+    line-height: 1;
+  }
   /* 2026-12-07 사장님 지시(#22047) — 입력칸을 누르면 말풍선에 갇히지 않고
      화면 전체(채팅 카드 폭·높이)로 넓게 열린다. ✕ 닫기 | ← 이전 | 위 제목 줄로 닫힘. */
   .bub .ph-form.full {
@@ -6031,6 +6109,21 @@
     box-shadow: 0 6px 16px rgba(225, 29, 72, 0.28);
   }
   .is-ok:active { transform: translateY(1px); }
+  /* 설치 안내 시트 하단 부연 — 이 빨간 버튼은 '설치'가 아니라 '안내 창 닫기'임을 분명히 (#22289) */
+  .is-note {
+    margin: 0 0 9px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: rgba(255, 241, 246, .96);
+    border: 1px dashed #f7b6cd;
+    font-size: 10.5px;
+    line-height: 1.55;
+    font-weight: 700;
+    color: #8a4152;
+    text-align: center;
+    word-break: keep-all;
+  }
+  .is-note b { color: #be123c; font-weight: 900; }
   .block { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
   .block:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
   .block h2 { font-size: 13.5px; font-weight: 800; margin: 0 0 3px; letter-spacing: -0.2px; }
@@ -6817,7 +6910,7 @@
   <main class="center">
     <div class="center-spacer" aria-hidden="true"></div>
     <div class="orb-zone">
-    <div class="wx-stage" aria-hidden="true"><canvas id="wx-canvas"></canvas>
+    <div class="wx-stage" aria-hidden="true"><i class="pastel pastel-pink"></i><i class="pastel pastel-sky"></i><i class="pastel pastel-mint"></i><canvas id="wx-canvas"></canvas>
       <div class="sky" id="sky-night">
         <svg class="sky-moon" viewBox="0 0 44 44" focusable="false">
           <circle cx="22" cy="22" r="19" fill="rgba(255, 246, 214, .10)"/>
@@ -6942,6 +7035,7 @@
                 <g class="lv-limb lv-arm-r"><rect x="13.5" y="11" width="1.9" height="5" rx=".95" class="c-sleeve"/><circle cx="14.45" cy="15.9" r=".95" class="c-skin"/></g>
                 <g class="lv-head">
                   <path class="c-hair" d="M7.9 7.2c0-2.3 1.8-4.1 4.1-4.1s4.1 1.8 4.1 4.1c0 1.9-.4 3.5-.9 4.9H8.8c-.5-1.4-.9-3-.9-4.9z"/>
+                  <path class="c-hair lv-hair-lock" d="M9.6 7.6c-1.4 1.4-2.2 3.1-2.6 5.1l1.7.2c.4-2 1.1-3.5 2-4.6z"/>
                   <circle cx="12" cy="7" r="3.8" class="c-skin"/>
                   <path class="c-hair" d="M8.2 6.4c.5-2.1 1.9-3.3 3.8-3.3s3.3 1.2 3.8 3.3c-1.1-.9-2.4-1.4-3.8-1.4s-2.7.5-3.8 1.4z"/>
                   <g class="c-summer"><rect x="8.4" y="6.6" width="7.2" height="1.8" rx=".9" fill="#242934"/><rect x="9.2" y="6.9" width="2.2" height=".8" rx=".4" fill="#6d7c92"/></g>
@@ -6953,7 +7047,6 @@
             </g>
           </g>
         </svg>
-        <span class="love-hairflow"></span>
       </div>
       <span class="love-bike" aria-hidden="true">
         <svg viewBox="0 0 44 26" width="44" height="24" preserveAspectRatio="xMidYMid meet" focusable="false" style="width:44px;height:24px;max-width:44px;max-height:24px">
@@ -7563,7 +7656,8 @@
       <li><span class="is-ico" aria-hidden="true">🍎</span><span><b>아이폰 Safari</b> — 화면 아래 <b>공유(⬆️)</b> 버튼 → <b>‘홈 화면에 추가’</b> 선택</span></li>
       <li><span class="is-ico" aria-hidden="true">🤖</span><span><b>안드로이드 크롬 | 삼성인터넷</b> — 오른쪽 위 <b>⋮</b> 메뉴 → <b>‘홈 화면에 추가(앱 설치)’</b> 선택</span></li>
     </ul>
-    <button type="button" class="is-ok" onclick="closeInstallGuide()">확인</button>
+    <p class="is-note">이 창은 <b>설치 안내</b>만 보여 드려요. 창을 닫은 뒤 위 안내대로 눌러 주세요.</p>
+    <button type="button" class="is-ok" onclick="closeInstallGuide()" aria-label="설치 안내 창 닫기">닫기</button>
   </div>
 </div>
 
@@ -9176,6 +9270,8 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   var wl2 = wxLineText();
   if (wl2) s += wl2 + '\n';
   s += '※ 부가세 포함' + (adj.length ? ' | 할증 포함' : '') + ' | 국토교통부 표준요금 기준\n';
+  var stwK = selfTowBlock(low);
+  if (stwK) s += stwK;
   s += '\n거리별 요금표나 할증 기준을 더 자세히 안내해 드릴까요?';
   var bub = addBub('ai', s);
   appendDetailButton(bub);
@@ -9186,7 +9282,9 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
                  : f.name + ' 차량 기준으로, ')
     + '편도 ' + numTxt(km) + '킬로 견인운임 ' + won0(r.fare) + (hbn ? ', 하체작업 ' + won0(hb) : '');
   if (names.length) sp += ', 할증 ' + won0(sum);
-  sp += ', 합계 ' + won0(total) + '입니다. 자세한 구간표는 화면에서 확인해 주세요.';
+  sp += ', 합계 ' + won0(total) + '입니다.';
+  if (stwK) sp += ' 셀프렜카(어부바카) 견인은 이 표와 달라 전화·현장 협의가 필요합니다.';
+  else sp += ' 자세한 구간표는 화면에서 확인해 주세요.';
   say(sp, null, true);
 }
 
@@ -9245,7 +9343,9 @@ function replyFee(sec, withCrane, risk, low) {
   var wl1 = wxLineText();
   if (wl1) s += wl1 + '\n';
   s += '※ 부가세 포함 | 국토교통부 표준요금 기준\n';
-  s += '\n견인 거리는 몇 km인가요? 어디까지 이동 예정인지(거리 | 적재 여부 | 특장차 | 고속도로 여부)를 알려주시면 전체 km와 할증까지 합산해 안내해 드립니다.';
+  var stw1 = selfTowBlock(low);
+  if (stw1) s += stw1;
+  else s += '\n견인 거리는 몇 km인가요? 어디까지 이동 예정인지(거리 | 적재 여부 | 특장차 | 고속도로 여부)를 알려주시면 전체 km와 할증까지 합산해 안내해 드립니다.';
   var bub = addBub('ai', s);
   appendDetailButton(bub);
   appendFeeActions(bub, sec, withCrane, risk, null,
@@ -9256,7 +9356,8 @@ function replyFee(sec, withCrane, risk, low) {
     + '10km 기본 견인 비용은 ' + won0(f.d10) + (hbn ? ', 하체작업 포함 ' + won0(tot.base) : '') + '입니다. ';
   if (tot.adj.length) sp += '할증 적용 시 ' + won0(tot.total) + '입니다. ';
   if (sl.on) sp += sl.text + ' ';
-  sp += '견인 거리는 몇 킬로인가요? 어디까지 이동하시는지 알려 주시면 전체 거리와 할증까지 합산해 안내해 드립니다.';
+  if (stw1) sp += '다만 셀프렜카(어부바카) 견인은 일반 견인 요금표와 달라 전화·현장 협의가 필요합니다. 1599-4984로 전화 주시면 바로 안내해 드리겠습니다.';
+  else sp += '견인 거리는 몇 킬로인가요? 어디까지 이동하시는지 알려 주시면 전체 거리와 할증까지 합산해 안내해 드립니다.';
   say(sp, null, true);
 }
 
@@ -12370,10 +12471,10 @@ function phField(label, cls, ph, multi) {
   box.appendChild(inp);
   var mic = document.createElement('button');
   mic.type = 'button';
-  mic.className = 'pf-mic';
+  mic.className = 'pf-mic' + (multi ? ' v' : '');   /* 아랫칸(메모)은 세로 '음성안내' (#22364) */
   mic.setAttribute('data-on', '0');
   mic.setAttribute('aria-label', label + ' — 말로 입력(받아쓰기)');
-  mic.innerHTML = '<span class="pm-ico" aria-hidden="true">🎤</span>음성으로 작성';
+  mic.innerHTML = multi ? '음성안내' : '음성으로 작성';   /* 🎤 아이콘은 뺀다 (#22352) */
   mic.onclick = function (ev) {
     if (ev && ev.preventDefault) ev.preventDefault();
     if (ev && ev.stopPropagation) ev.stopPropagation();
@@ -12493,7 +12594,7 @@ function rkVehFeeReply(info) {
 }
 
 /* 입력 패널 발치줄 — ← 이전(접기) | 지우기(두 칸 비우기) | 다음 →(접고 아래 3버튼으로)
-   그 아래 100% 폭 '💬 답변 듣기' — 적은 차종 | 상황으로 바로 답변 말풍선을 만들고 음성까지 읽는다 (#21809) */
+   그 아래 100% 폭 '💬 답변 보기' — 적은 차종 | 상황으로 바로 글 답변 말풍선을 만든다(자동 음성 없음, #21809 · #22386) */
 function phPanelFoot(fbody, onClose) {
   var wrap = document.createElement('div');
   wrap.className = 'pf-foot-wrap';
@@ -12585,15 +12686,14 @@ function phAskBtn(fbody, onClose) {
   var ask = document.createElement('button');
   ask.type = 'button';
   ask.className = 'pf-ask';
-  ask.textContent = '💬 답변 듣기';
-  ask.setAttribute('aria-label', '입력한 차종과 현재 상황으로 답변을 만들고 음성으로 듣기');
+  ask.textContent = '💬 답변 보기';
+  ask.setAttribute('aria-label', '입력한 차종과 현재 상황으로 답변 보기 (소리 없이 글로 안내하고, 음성은 답변의 음성 듣기 버튼으로 듣을 수 있어요)');
   ask.onclick = function (ev) {
     if (ev && ev.preventDefault) ev.preventDefault();
     var info = null;
     try { var bb = fbody.closest ? fbody.closest('.bub') : null; info = phInfoOf(bb); } catch (e) {}
     onClose();
-    if (rkVehFeeReply(info)) rkVehAskVoice();
-    else setToast('차종이나 현재 상황을 먼저 적어 주세요.');
+    if (!rkVehFeeReply(info)) setToast('차종이나 현재 상황을 먼저 적어 주세요.');
   };
   return ask;
 }
@@ -13108,7 +13208,28 @@ var CAR_MODELS = [
   [/제네시스/, '제네시스', 1],
   [/승용\s*차|승용차|세단|경차/, '승용차', 1],
   [/suv/, 'SUV', 1],
-  [/전기\s*차|전기차/, '전기차', 1]
+  [/전기\s*차|전기차/, '전기차', 1],
+  /* 수입 | 국산 승용 브랜드·모델 — 이름만 말해도 물지 않고 1구간 (#22386) */
+  [/벤츠|벤쪻|메르세데스|benz|mercedes/, '벤츠', 1],
+  [/비엠더블유|비엠뮠|bmw/, 'BMW', 1],
+  [/아우디|audi/, '아우디', 1],
+  [/폭스바겐|폭스\s*바겐|폭스|volkswagen|(^|[^a-z])vw([^a-z]|$)/, '폭스바겐', 1],
+  [/봈보|volvo/, '봈보', 1],
+  [/포르쉬|포르셔|porsche/, '포르쉬', 1],
+  [/렉서스|lexus/, '렉서스', 1],
+  [/테슬라|tesla/, '테슬라', 1],
+  [/스파크|spark/, '스파크', 1],
+  [/셀토스/, '셀토스', 1],
+  [/코나/, '코나', 1],
+  [/아이오닉/, '아이오닉', 1],
+  [/니로/, '니로', 1],
+  [/(^|[^a-z])ev\s*[356](?![0-9])/, 'EV', 1],
+  [/gv\s*7[0-9]|gv\s*8[0-9]|g\s*[789]0(?![0-9])/, '제네시스', 1],
+  [/토레스/, '토레스', 1],
+  [/트랙스/, '트랙스', 1],
+  [/말리부|임팔라/, '쉐보레', 1],
+  [/콜레오스/, '콜레오스', 1],
+  [/티볼리|렉스턴/, '쌍용', 1]
 ];
 
 /* 여러 톤급에 걸친 모호한 차종 — 톤수가 없으면 '몇 톤 차량인가요?' 팝업으로 묻는다 */
@@ -13194,6 +13315,18 @@ function tonAskNeeded(t) {
   return ambModelIn(s);
 }
 
+/* 셀프렜카(어부바카) 견인 — 국토교통부 일반 견인 요금표와 다르다.
+   기본요금은 그대로 안내하고, 실제 비용은 전화·현장 협의라는 안내를 함께 붙인다 (#22400 · #22412). */
+var SELF_TOW_RE = /셀프\s*견인|셀프\s*렉카|셀프\s*차|렉카\s*셀프|어부바|캐리어|세이프티\s*로더/;
+function isSelfTowAsk(t) { return SELF_TOW_RE.test(String(t || '').toLowerCase()); }
+function selfTowBlock(t) {
+  var q = String(t || '');
+  if (!q && window._lastAsk && window._lastAsk.text) q = window._lastAsk.text;
+  if (!isSelfTowAsk(q)) return '';
+  return '※ 셀프렜카(어부바카) 견인은 국토교통부 일반 견인 요금표와 상이하므로 실제 비용은 전화·현장 협의가 꼭 필요합니다.\n'
+    + '   셀프렜카(어부바카) 견인은 거리·차종·적재 조건에 따라 별도 협의 요금으로 안내됩니다.\n'
+    + '   📞 1599-4984 | 010-4949-1079 로 전화 주시면 바로 정확한 견적을 안내해 드리겠습니다.\n';
+}
 function sectionFromText(t) {
   var s = String(t || '').toLowerCase();
   var ton = parseTon(s);
@@ -13211,6 +13344,7 @@ function sectionFromText(t) {
   if (mdl) return mdl.sec;
   if (/트랙터|대형\s*버스|시내버스|시외버스|광역버스|관광버스/.test(s)) return 5;
   if (/승용|소형|suv|세단|포터|봉고|수입|전기|승합|경차/.test(s)) return 1;
+  if (isSelfTowAsk(s)) return 1;   /* 셀프렜카 문의는 기본 1구간으로 안내 (#22412) */
   return null;
 }
 
@@ -13449,7 +13583,11 @@ function wxSkyBuild() {
   sky.insertAdjacentHTML('beforeend', html);
 }
 function wxPartOf(h) {
+  /* 겨울(11~2월)은 해가 일찍 져 17시에 노을, 18시부터 바로 밤이다 (#22434) */
+  var m = new Date().getMonth() + 1;
+  var winter = (m >= 11 || m <= 2);
   if (h >= 6 && h < 17) return 'day';
+  if (winter) return (h === 17) ? 'dusk' : 'night';
   if (h >= 17 && h < 19) return 'dusk';
   return 'night';
 }
@@ -15814,13 +15952,13 @@ function respond(text) {
     return;
   }
 
-  /* 셀프렉카(어부바 | 캐리어) */
+  /* 셀프렉카(어부바 | 캐리어) — 기본요금을 먼저, 이어서 협의·전화 안내를 첫 화면에 함께 (#22400 · #22412) */
   if (/셀프|어부바|캐리어|스키드/.test(low)) {
     awaiting = '';
-    reply('셀프렉카(어부바카)는 바퀴를 들어 올려 적재하는 방식이라 수입차 | 전기차 | 사륜구동 | 저상차도 손상 없이 옮길 수 있습니다.'
-      + ' 요금은 톤수 | 구간별 국토교통부 표준요금표 기준이고, 1구간 (승용 | 1톤)은 10km까지 ' + krw(FEE[0].d10) + ', 20km까지 ' + krw(FEE[0].d20) + ', 50km까지 ' + krw(FEE[0].d50) + '입니다.'
-      + ' 저상 | 수입차 | 고급차 | 사고차는 적재 방식이 달라 현장 확인 후 협의합니다.'
-      + '\n' + BIZ_TAIL);
+    reply('셀프렉카(어부바카)는 바퀴를 들어 올려 적재해 수입차 | 전기차 | 사륜구동 | 저상차도 손상 없이 옮길 수 있고, 요금은 톤수 | 구간별 국토교통부 표준요금표 기준 1구간(승용 | 1톤)은 10km까지 ' + krw(FEE[0].d10) + ', 20km까지 ' + krw(FEE[0].d20) + ', 50km까지 ' + krw(FEE[0].d50) + '입니다.'
+      + ' 다만 셀프렉카(어부바카) 견인은 국토교통부 일반 견인 요금표와 상이하므로 실제 비용은 전화·현장 협의가 꼭 필요합니다.'
+      + ' 전화 1599-4984 | 010-4949-1079로 연락 주시면 거리·차종·적재 조건에 맞춰 별도 협의 요금으로 바로 안내해 드리겠습니다.'
+      + '\n저상 | 수입차 | 고급차 | 사고차는 적재 방식이 달라 현장 확인 후 협의합니다.' + BIZ_TAIL);
     return;
   }
 
@@ -15886,6 +16024,12 @@ function respond(text) {
   /* 주행 불가 | 고장(시동 | 멈춤) */
   if (/고장|시동|멈췄|멈춰|멈춤|주행\s*불가|안\s*움직|움직이지\s*않/.test(low)) {
     awaiting = '';
+    /* 차종·브랜드와 요금을 함께 물으면 일반 안내 대신 그 구간 요금으로 바로 답한다 (#22386) */
+    if (sec && /요금|비용|얼마|견적|가격/.test(low)) {
+      if (rescue) replyRescueFee(sec, risk, low);
+      else replyFee(sec, crane, risk, low);
+      return;
+    }
     replyVersatile(low, '시동이 안 걸리거나 도중에 멈춘 차는 현장 출장정비로 먼저 확인하고, 그 자리에서 해결이 어려우면 견인으로 안전하게 옮깁니다.');
     return;
   }
