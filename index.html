@@ -9586,14 +9586,15 @@ function copyText(txt, cb) {
 
 /* v44(#23934) — 회사 | 보험사로 보내는 깔끔한 문자 본문:
    제목 + 항목별 한 줄 + 구분선(────) — 긴 문장이 한 덩어리로 뭉치지 않게 */
-function feeSmsClean(sec, withCrane, risk, custom) {
+function feeSmsClean(sec, withCrane, risk, custom, lbl, km) {
   var LINE = '────────────────';
   var t = '[렉카연대 ' + (custom ? '구난요금' : '예상 견인요금') + ' 안내]\n' + quoteWhenNow() + '\n\n' + LINE + '\n';
   if (custom) {
     t += String(custom).replace(/\n{3,}/g, '\n\n').trim() + '\n';
   } else {
     var f = FEE[sec - 1], i;
-    t += '■ 차종 : ' + f.name + ' (' + f.range + ')\n';
+    t += '■ 차종 : ' + (lbl ? lbl + ' | ' : '') + f.name + ' (' + f.range + ')\n';
+    if (km > 0) t += '■ 거리 : 편도 ' + numTxt(km) + 'km\n';
     t += '■ 기준 : 국토교통부 표준요금 (부가세 포함)\n';
     t += LINE + '\n';
     t += '· 10km까지 : ' + krw(f.d10) + '\n';
@@ -9663,6 +9664,10 @@ function appendFeeActions(bub, sec, withCrane, risk, customBody, pngModel) {
   var row = bub.querySelector('.bub-acts');
   if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
   var body = customBody || feeSummary(sec, withCrane, risk);
+  /* 이 답변이 방금 만든 요금 상세(차종 라벨 · 편도 거리) — 문자 본문에 그대로 적는다 */
+  var feeD = (lastDetail && lastDetail.kind === 'fee') ? lastDetail : null;
+  var feeLbl = (feeD && feeD.label) ? feeD.label : '';
+  var feeKm = (feeD && feeD.km) ? feeD.km : 0;
   function makeModel() {
     if (pngModel) return pngModel;
     return customBody ? quoteRescueModel(sec, '') :
@@ -9679,7 +9684,7 @@ function appendFeeActions(bub, sec, withCrane, risk, customBody, pngModel) {
     if (ev && ev.preventDefault) ev.preventDefault();
     openFeeSend({
       model: makeModel(),
-      body: feeSmsClean(sec, withCrane, risk, customBody)
+      body: feeSmsClean(sec, withCrane, risk, customBody, feeLbl, feeKm)
     });
   };
 
@@ -10358,14 +10363,7 @@ function replyPlan(low) {
     + '\n\n더 자세히 안내해 드릴까요?';
   var bub = addBub('ai', brief);
   appendDetailButton(bub);
-  if (bub) {
-    var row = bub.querySelector('.bub-acts');
-    var call = document.createElement('a');
-    call.className = 'bub-act call';
-    call.href = 'tel:01087534982';
-    call.textContent = '📞 전문상담 010-8753-4982 전화';
-    row.appendChild(call);
-  }
+  /* v44(#23690) — 말풍선 안 개별 전화 버튼은 걷어냈다(대표번호 막대 | 첫 화면 버튼으로) */
   appendSmsAction(bub, '01087534982', '📩 010-8753-4982', smsBody('[렉카연대 폐차 | 사고차 수리 무료견적 접수]') + '\n• 준비: 폐차는 자동차등록증+차량 전 | 후 | 좌 | 우 사진 | 사고차는 자동차등록증+사고 부위 폭넓은 차량 전체 사진 | 사진에 안 보이는 부분(하부 | 내부 | 엔진 | 시동 여부 등)은 별도 설명');
   appendSmsAction(bub, '01049491079', '📩 010-4949-1079', smsBody('[렉카연대 폐차 | 사고차 수리 무료견적]'));
   say(brief);
@@ -15431,6 +15429,10 @@ function briefText(text) {
 
 function appendDetailButton(bub) {
   if (!bub) return null;
+  /* v44(#23956) — 이 답변이 직접 만든 상세 내용이 있을 때만 버튼을 단다.
+     (지난 질문의 요금 상세를 물려받아 엉뚱한 3구간이 나오던 문제를 막는다) */
+  var d = lastDetail;
+  if (!d || !(d.full || d.kind === 'fee')) return null;
   var row = bub.querySelector('.bub-acts');
   if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
   var b = document.createElement('button');
@@ -15438,7 +15440,7 @@ function appendDetailButton(bub) {
   b.className = 'bub-act detail';
   b.textContent = '📋 자세히 보기';
   b.onclick = function () {
-    showDetail();
+    showDetail(d);
     b.disabled = true;
     b.classList.add('done');
     b.textContent = '📋 자세히 안내함';
@@ -15448,8 +15450,8 @@ function appendDetailButton(bub) {
 }
 
 /* 직전 답변의 전체 안내를 이어서 보여 준다 */
-function showDetail() {
-  var d = lastDetail;
+function showDetail(detail) {
+  var d = detail || lastDetail;
   if (!d) return;
   lastDetail = null;
   if (d.kind === 'fee') {
@@ -17213,6 +17215,8 @@ function handleUser(raw, fromVoice) {
   var t = String(raw || '').trim();
   if (!t) return;
   helloStop();
+  /* v44(#23956 #23961) — 지난 질문의 '자세히 보기' 내용(요금 3구간 등)이 이번 답변에 붙지 않게 비운다 */
+  lastDetail = null;
   /* v43(#23553) — 차량 정보 입력에서 고른 차종·톤수·적재·위치를 기억해, 차종을 다시 말하지 않은
      짧은 추가질문은 그 기억과 합쳐 해석한다 (말풍선에 보이는 글은 고객이 쓴 그대로) */
   rkVehRememberText(t);   /* 이번에 말한 차종·톤수·적재도 세션 기억에 남긴다 (새 차종이면 갈아탄다) */
