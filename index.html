@@ -7438,13 +7438,17 @@ var FEE = [
   {sec: 4, name: '4구간', range: '8~12톤 미만', d10: 154400, d20: 209600, d50: 357900, d100: 604200, add: 50000, crane: 528000},
   {sec: 5, name: '5구간', range: '12톤 이상', d10: 174500, d20: 242500, d50: 425100, d100: 728200, add: 61500, crane: 804800}
 ];
-/* 국토교통부 구난요금 — 구간별 기본 구난작업 비용(견인과 별개 품목, 부가세 포함)
-   1구간 269,700 | 2구간 370,100 | 3구간 470,500 | 4구간 671,100 | 5구간(12톤 이상) 804,800 */
-var RESCUE_FEE = [269700, 370100, 470500, 671100, 804800];
-/* 크레인 사용료 — 기본 구난요금(구난장비)의 40%, 100원 미만 버림(예: 5구간 804,800×40% → 321,900원) */
-function rescueCraneFee(sec) {
-  return Math.floor(RESCUE_FEE[sec - 1] * 40 / 100 / 100) * 100;
-}
+/* 국토교통부 고시 「구난형 특수자동차 운임 | 요금표」 구난 품목 (2026-12-07 사장님 지시 #21623로 정정)
+   · 구난장비(크레인 등) 기본 4시간: 1구간 163,200 | 2구간 243,600 | 3구간 374,400 | 4구간 528,000 | 5구간 804,800
+   · 윈치 사용료: 구난장비의 40% = 65,300 | 97,400 | 149,800 | 211,200 | 321,900
+   · 4시간 초과 1시간당: 40,800 | 60,900 | 93,600 | 132,000 | 201,200
+   · 구난장비 사용료에는 야간 | 휴일 | 고속도로 본선 | 악천후 할증을 붙이지 않는다(견인운임 기준 할증과 별도 품).
+   계산기(calcData)와 같은 표(FEE.crane · WINCH_FEE · CRANE_HOUR)를 그대로 쓴다. */
+function rescueEquipFee(sec) { return FEE[sec - 1].crane; }
+function rescueWinchFee(sec) { return WINCH_FEE[sec - 1]; }
+function rescueHourFee(sec) { return CRANE_HOUR[sec - 1]; }
+/* 옛 이름(다른 곳에서 부르던 곳이 있으면 윈치 = 구난장비의 40%로 답한다) */
+function rescueCraneFee(sec) { return rescueWinchFee(sec); }
 var CAR_SEC = {'소형 | 승용': 1, 'SUV | 승합': 1, '1톤~3.5톤 화물': 2, '5톤 이상 대형트럭': 3,
                '수입차 | 전기차': 1, '버스 | 특수차': 5};
 var EXPERT = '010-8753-4982';
@@ -7965,7 +7969,8 @@ function paraFormat(text) {
   t = t.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+$/gm, '');
   var lines = t.split('\n'), out = [], i, k, s, sents, sent;
   function blank(l) { return !String(l).trim(); }
-  function isList(v) { return /^[ | •]|^\d{1,2}[.)]\s/.test(v); }   /* 총알 | 번호 매김 목록 한 줄 */
+  /* 총알 | 번호 매김 목록 한 줄 — '('로 시작하는 부연 설명(밑칸)도 목록에 이어 붙인다 (#21654) */
+  function isList(v) { return /^[ | •·]|^\d{1,2}[.)]\s|^\(/.test(v); }
   function tailBlank() { return out.length > 0 && blank(out[out.length - 1]); }
   function pushBlank() { if (out.length > 0 && !tailBlank()) out.push(''); }
   function pushLine(v) { out.push(String(v).replace(/\s+$/, '')); }
@@ -7978,7 +7983,8 @@ function paraFormat(text) {
     if (!s) { pushBlank(); continue; }
     if (isList(s)) {                               /* 목록 한 줄은 줄만 바꾼다 */
       if (out.length && !tailBlank() && !isList(lastText())) pushBlank();
-      pushLine(s);
+      /* 밑칸(들여쓴 부연 설명)은 앞 여백을 살려 목록 아래에 붙인다 */
+      pushLine(/^\s+\(/.test(lines[i]) ? lines[i].replace(/\s+$/, '') : s);
       continue;
     }
     if (/^※/.test(s)) { pushBlank(); pushLine(s); continue; }
@@ -8845,20 +8851,24 @@ function replyFee(sec, withCrane, risk, low) {
    크레인 추가 시간당 요금·윈치 사용료·이동 견인은 별도 품임을 함께 알린다. */
 function rescueSummary(sec) {
   var f = FEE[sec - 1];
+  var eq = rescueEquipFee(sec), wn = rescueWinchFee(sec), hr = rescueHourFee(sec);
   var t = '[렉카연대] 구난 비용 안내\n';
-  t += '• ' + f.name + ' (' + f.range + ') 기본 구난작업 비용: ' + krw(RESCUE_FEE[sec - 1]) + ' (부가세 포함)\n';
-  t += '• 크레인 사용 시 기본: ' + krw(rescueCraneFee(sec)) + ' (기본 구난요금의 40%) — 크레인 추가 시간당 요금은 별도 안내\n';
-  t += '• 윈치 사용료: 현장 윈치 작업 시 별도 안내\n';
+  t += '• ' + f.name + ' (' + f.range + ') 크레인 등 구난장비 (4시간 기준): ' + krw(eq) + '\n';
+  t += '  (추가 1시간당 ' + krw(hr) + ' 별도 | 부가세 포함)\n';
+  t += '• 윈치 사용 시: ' + krw(wn) + '\n';
+  t += '  (기본 구난장비의 40%)\n';
+  t += '• 크레인 + 윈치 함께 사용 시: ' + krw(eq + wn) + '\n';
+  t += '  (구난장비 사용료에는 야간 | 휴일 | 고속도로 본선 | 악천후 할증 없음)\n';
   t += '• 견인과 구난은 별도 품으로 구분 산정 — 구난 후 이동 견인 시 견인 요금 별도\n';
-  t += '• 야간(20~06시)·휴일 30%씩 | 고속도로 본선 10% | 악천후 등 할증과 현장 여건은 사전 협의 후 진행\n';
   if (photoFiles.length) t += '• ' + photoLine() + '\n';
   t += '• 접수: 1599-4984 | 010-4949-1079';
   return t;
 }
 function replyRescueFee(sec, risk, low) {
   var f = FEE[sec - 1];
-  var base = RESCUE_FEE[sec - 1];
-  var craneFee = rescueCraneFee(sec);
+  var base = rescueEquipFee(sec);      /* 구난장비(크레인 등) 기본 4시간 */
+  var winchFee = rescueWinchFee(sec);  /* 윈치 = 구난장비의 40% */
+  var hourFee = rescueHourFee(sec);
   var c = qctxUpd(low || (askedLog.length ? askedLog[askedLog.length - 1] : ''));
   c.tier = sec;
   c.km = 0;
@@ -8867,20 +8877,25 @@ function replyRescueFee(sec, risk, low) {
   if (lbl) c.label = lbl;
   var head = (lbl
     ? lbl + josaEun(lbl) + ' ' + f.name + ' (' + f.range + ')에 해당하며, '
-    : f.name + ' (' + f.range + ') 차량의 ')
-    + '기본 구난작업 비용은 ' + won0(base) + '입니다.';
+    : f.name + ' (' + f.range + ') 차량은 ')
+    + '아래와 같습니다.';
+  /* 부연 설명(40% | 추가 시간당)은 줄 중간에서 꺾이지 않게 아랫줄(밑칸)로 내린다 (#21654) */
   var s = head + '\n';
-  s += '• 크레인 사용 시 기본: ' + won0(craneFee) + ' (기본 구난요금의 40%) — 크레인 추가 시간당 요금은 별도 안내\n';
-  s += '• 윈치 사용료: 현장 윈치 작업 시 별도 안내\n';
-  s += '• 견인과 구난은 별도 품으로 구분 산정 — 구난 후 이동 견인 시 견인 요금 별도\n';
-  s += '※ 부가세 포함 | 국토교통부 구난요금 기준 | 야간·휴일·고속도로 본선·악천후 할증과 현장 여건은 사전 협의 후 진행\n';
+  s += '• 크레인 등 구난장비 (4시간 기준): ' + won0(base) + '\n';
+  s += '  (추가 1시간당 ' + won0(hourFee) + ' 별도)\n';
+  s += '• 윈치 사용 시: ' + won0(winchFee) + '\n';
+  s += '  (기본 구난장비의 40%)\n';
+  s += '• 크레인 + 윈치 함께 사용 시: ' + won0(base + winchFee) + '\n';
+  s += '• 견인과 구난은 별도 품목 — 구난 후 이동 견인 시 견인 요금 별도\n';
+  s += '  (구난장비 사용료에는 야간·휴일·고속도로 본선·악천후 할증 없음)\n';
+  s += '※ 부가세 포함 | 국토교통부 구난요금(구난형 특수자동차 운임·요금표) 기준\n';
   s += '\n' + BIZ_TAIL;
   var bub = addBub('ai', s);
   appendFeeActions(bub, sec, true, risk, rescueSummary(sec), quoteRescueModel(sec, lbl));
-  var sp = (lbl ? lbl + josaEun(lbl) + ' ' + f.name + '에 해당하며, ' : f.name + ' 차량의 ')
-    + '기본 구난작업 비용은 ' + won0(base) + '입니다. ';
-  sp += '크레인 사용 시 기본은 ' + won0(craneFee) + '이고, 크레인 추가 시간당 요금과 윈치 사용료는 별도로 안내해 드립니다. ';
-  sp += '견인과 구난은 별도 품으로 구분 산정되어 구난 후 이동 견인 시 견인 요금이 별도입니다.';
+  var sp = (lbl ? lbl + josaEun(lbl) + ' ' + f.name + '에 해당하며, ' : f.name + ' 차량은 ')
+    + '기본 구난장비, 크레인 등 4시간 기준으로 ' + won0(base) + '입니다. ';
+  sp += '윈치를 함께 쓰면 ' + won0(winchFee) + '이 더해져 ' + won0(base + winchFee) + '이고, 4시간을 넘기면 1시간당 ' + won0(hourFee) + '이 추가됩니다. ';
+  sp += '구난장비 사용료에는 야간이나 휴일, 악천후 할증이 붙지 않고, 견인과 구난은 별도 품으로 계산합니다.';
   say(sp, null, true);
 }
 
@@ -14264,22 +14279,22 @@ function quoteFeeModel(o) {
 }
 
 function quoteRescueModel(sec, label) {
-  var f = FEE[sec - 1], base = RESCUE_FEE[sec - 1], crane = rescueCraneFee(sec);
+  var f = FEE[sec - 1], base = rescueEquipFee(sec), winch = rescueWinchFee(sec), hour = rescueHourFee(sec);
   var rows = [
     {k: '차종 구간', v: (label ? label + ' | ' : '') + f.name + ' | ' + f.range},
-    {k: '기본 구난작업 비용', v: won0(base), sub: true},
-    {k: '크레인 사용 시 기본(구난요금 40%)', v: won0(crane)},
-    {k: '크레인 추가 요금', v: '1시간당 별도 안내'},
-    {k: '윈치 사용료', v: '현장 작업 시 별도 안내'},
+    {k: '크레인 등 구난장비 (4시간 기준)', v: won0(base), sub: true},
+    {k: '추가 1시간당 (4시간 초과)', v: won0(hour) + ' 별도'},
+    {k: '윈치 사용 시 (구난장비의 40%)', v: won0(winch)},
+    {k: '크레인 + 윈치 함께 사용 시', v: won0(base + winch)},
     {k: '이동 견인', v: '견인 요금 별도'}
   ];
   return {kind: 'rescue', title: '구난 요금 산출 내역', when: quoteWhenNow(),
-          rows: rows, total: base, totalLabel: '기본 구난 비용',
+          rows: rows, total: base, totalLabel: '기본 구난장비 (4시간)',
           eqLabel: '', eqAmount: 0, eqTotal: 0,
-          notes: ['견인과 구난은 별도 품으로 구분 산정하며, 구난 후 이동 견인이 필요하면 견인 요금이 따로 발생합니다.',
-                  '크레인 추가 시간당 요금과 윈치 사용료는 현장 작업 시간과 여건에 따라 별도로 안내합니다.',
-                  '야간 | 휴일 30%씩, 고속도로 본선 10%, 악천후 할증은 현장 여건과 함께 사전 협의합니다.'],
-          footer: '국토교통부 구난요금 기준 | 부가세 포함 · 구난장비 4시간 기준'};
+          notes: ['구난장비 사용료에는 야간 | 휴일 | 고속도로 본선 | 악천후 할증이 붙지 않습니다(견인운임 기준 할증과 별도 품).',
+                  '견인과 구난은 별도 품으로 구분 산정하며, 구난 후 이동 견인이 필요하면 견인 요금이 따로 발생합니다.',
+                  '크레인 + 윈치 함께 사용 시 합계와 4시간 초과 시간당 단가를 현장 작업 시간에 맞춰 합산합니다.'],
+          footer: '국토교통부 구난요금 기준 | 부가세 포함 · 구난장비 4시간 기준 · 윈치 40%'};
 }
 
 function quoteCalcModel(r) {
