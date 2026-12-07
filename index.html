@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>전국 24시 대형렉카 | 구난 | 견인 | 셀프렉카 | 크레인 | 화물차 긴급출동 | 렉카연대 1599-4984</title>
 <meta name="description" content="전국 24시간 365일 대형렉카 | 구난 | 견인 | 셀프렉카(어부바) | 크레인 | 화물차 긴급출동. 소방서 | 관공서 | 고속도로 긴급상황(화재 | 전복 | 침수 | 도로 통제) 빠른 출동. 1톤~25톤 트럭 | 버스 | 특수차 전국 배차. 대표 1599-4984 | 폰 직통 010-4949-1079.">
 <meta name="keywords" content="렉카연대,대형렉카,24시 렉카,전국 렉카,견인차,견인,구난,긴급출동,셀프렉카,어부바,어부바카,크레인,화물차 긴급출동,대형트럭 견인,고속도로 구난,고속도로 견인,침수차 구난,전복차량 구난,화재차량 구난,탑차 견인,윙바디 견인,버스 견인,수입차 견인,전기차 견인,사륜구동 견인,배터리 충전,타이어 펑크,잠금해제,24시간 렉카,연중무휴 렉카,전국 24시 긴급출동,소방서 긴급출동,관공서 견인,고속도로 통제 구난,재난 현장 출동,폰 전용 직통 010-4949-1079,목인수,목인수 회장,전국네트워크서비스 최초 설립회장,전국연합대형렉카">
@@ -985,9 +985,21 @@
   @media (prefers-reduced-motion: reduce) {
     .page::after { animation: none; }
   }
-  /* 상세 안내를 펼쳤거나 입력 중일 때는 페이지 스크롤 허용(키보드가 올라와도 입력칸이 가리지 않게) */
-  body.details-open .page,
-  body.typing .page { height: auto; min-height: 0; overflow: visible; }
+  /* 상세 안내를 펼쳤을 때만 페이지 스크롤 허용 */
+  body.details-open .page { height: auto; min-height: 0; overflow: visible; }
+  /* 대화 중에는 화면 전체가 움직이지 않는다 — 상단(전광판·로고)과 하단(상담 | 입력창 | 전화 버튼)은
+     제자리에 고정하고, 가운데 말풍선 영역(#v-log)만 안에서 스크롤한다.
+     (입력 중(body.typing)이어도 페이지 높이를 늘리지 않는다) */
+  body.chatting { overflow: hidden; overscroll-behavior: none; }
+  body.chatting .page { height: calc(100dvh - 16px); min-height: 0; overflow: hidden; }
+  body.chatting .log {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
 
   /* ── 상단 헤더 ── */
   .top { text-align: center; padding: 6px 0 6px; flex-shrink: 0; }
@@ -1423,7 +1435,7 @@
   body.chatting .vstate { display: none; }
   body.chatting .act-row { margin: 4px 0 6px; }
   body.chatting .act-row button.act-talk { min-height: 42px; padding: 11px 16px; font-size: 14.5px; }
-  body.chatting .log { flex: 1 1 auto; max-height: none; min-height: 0; gap: 8px; }
+  body.chatting .log { flex: 1 1 auto; max-height: none; min-height: 0; gap: 8px; overscroll-behavior: contain; }
   /* 대화에 집중할 수 있게 홈 화면 저장 줄은 첫 화면에만 둔다 */
   body.chatting .install-row { display: none; }
 
@@ -4497,7 +4509,7 @@ function replyPlan(low) {
 /* ── 연결 시각 | 위치 기상을 한 줄로 짚어 주는 문장 ── */
 function ctxText() {
   var tc = timeContext();
-  var s = '지금 연결 시각은 ' + tc.label + (tc.rush ? '로 ' + surgeNow(tc) + ' 시간대' : ' 주간으로 할증 시간대가 아닙니다') + '입니다.';
+  var s = '지금 연결 시각은 ' + tc.label + '으로 ' + (tc.rush ? surgeNow(tc) + ' 시간대입니다.' : '할증 시간대가 아닙니다.');
   if (wxText()) s += ' 현재 위치 기상은 ' + wxText() + (wxNow.bad ? '로 악천후 할증 대상입니다.' : '입니다.');
   else s += ' 위치를 확인해 주시면 현재 기상과 악천후 할증 여부도 함께 짚어 드립니다.';
   return s;
@@ -4907,7 +4919,7 @@ function enrichNearby(bub, cat, lat, lng) {
       lines.push((i + 1) + '. ' + items[i].name + ' (약 ' + nearbyDistText(items[i].km) + ')'
         + (items[i].info && items[i].info.length ? ' | ' + items[i].info.join(' | ') : ''));
     }
-    setBubText(bub, head + '\n' + lines.join('\n') + '\n아래 지도에서 바로 길안내를 확인하실 수 있어요.');
+    setBubText(bub, head + '\n' + lines.join('\n') + '\n아래 지도에서 바로 길안내를 확인하실 수 있어요.\n' + LIFE_TAIL);
   }
   function one() {
     left--;
@@ -4991,7 +5003,7 @@ function replySearch(ask) {
   var tail = place
     ? ((hasLoc ? '지금 계신 곳 주변으로 ' : '') + (kw ? kw + josaEul(kw) : '주변 장소를') + ' 지도에서 바로 보여 드립니다.')
     : (kw ? kw + ' 결과를 바로 보여 드립니다.' : '아래 버튼으로 바로 찾아볼 수 있습니다.');
-  var text = head + '\n' + tail;
+  var text = head + '\n' + tail + '\n' + LIFE_TAIL;
   var bub = addBub('ai', text);
   appendSearchActions(bub, kw || (place ? '내 주변' : ''), place ? 'place' : 'general');
   /* 위치 | 장소 검색이면 말풍선 안에 구글 지도를 바로 띄운다(크게 보기 → 전체 화면 지도) */
@@ -5001,6 +5013,262 @@ function replySearch(ask) {
   /* 주변 장소를 물었으면 실제 이름 | 거리 | 기본 정보까지 채워 준다 */
   var cat = place ? nearbyCat(String(kw || '') + ' ' + String(ask.raw || '')) : null;
   if (cat) nearbyStart(bub, cat);
+}
+
+/* ── 고객이 자주 찾는 기관 | 보험사 전화번호 — 물으면 번호와 전화 버튼만 바로 ── */
+var CONTACT_LIST = [
+  {re: /삼성\s*화재/, name: '삼성화재', tel: '1588-5114'},
+  {re: /현대\s*해상/, name: '현대해상', tel: '1588-5656'},
+  {re: /DB\s*손해|디비손해|동부\s*화재|동부화재/, name: 'DB손해보험(동부화재)', tel: '1588-0100'},
+  {re: /KB\s*손해|케이비손해/, name: 'KB손해보험', tel: '1544-0114'},
+  {re: /메리츠|메리쯔/, name: '메리츠화재', tel: '1566-7711'},
+  {re: /한화\s*손해/, name: '한화손해보험', tel: '1566-8000'},
+  {re: /롯데\s*손해/, name: '롯데손해보험', tel: '1588-3344'},
+  {re: /흥국\s*화재/, name: '흥국화재', tel: '1688-1688'},
+  {re: /캐롯/, name: '캐롯손해보험', tel: '1566-0300'},
+  {re: /AXA|악사|엑사/i, name: 'AXA손해보험', tel: '1566-1566'},
+  {re: /하나\s*손해/, name: '하나손해보험', tel: '1566-3000'},
+  {re: /MG\s*손해|엠지손해/i, name: 'MG손해보험', tel: '1588-5959'},
+  {re: /119|소방|구급/, name: '119 구급·소방', tel: '119'},
+  {re: /경찰|112|파출소/, name: '경찰(112)', tel: '112'}
+];
+
+function contactIn(low) {
+  var s = String(low || '');
+  for (var i = 0; i < CONTACT_LIST.length; i++) if (CONTACT_LIST[i].re.test(s)) return CONTACT_LIST[i];
+  return null;
+}
+
+/* 말풍선에 바로 누르는 전화 버튼 */
+function appendTelAction(bub, tel, label) {
+  if (!bub) return;
+  var row = bub.querySelector('.bub-acts');
+  if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+  var a = document.createElement('a');
+  a.className = 'bub-act call';
+  a.href = 'tel:' + String(tel).replace(/[^0-9]/g, '');
+  a.textContent = label || ('📞 ' + tel + ' 전화');
+  row.appendChild(a);
+  return a;
+}
+
+/* 말풍선에 바로 누르는 검색 버튼 */
+function appendWebAction(bub, url, label) {
+  if (!bub) return;
+  var row = bub.querySelector('.bub-acts');
+  if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+  var a = document.createElement('a');
+  a.className = 'bub-act search naver';
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.textContent = label;
+  row.appendChild(a);
+  return a;
+}
+
+function replyContact(item, low) {
+  var s = String(low || '');
+  var accident = /사고|출동|견인|긴급|접수|고장/.test(s);
+  var text, label;
+  if (item.tel === '119') {
+    text = '📞 119입니다. 화재 | 구급 | 인명 구조 신고 번호입니다.';
+    label = '📞 119 전화';
+  } else if (item.tel === '112') {
+    text = '📞 경찰 112입니다. 교통사고 | 범죄 신고 번호입니다.';
+    label = '📞 경찰 112 전화';
+  } else {
+    text = '📞 ' + item.name + ' ' + item.tel + '입니다.';
+    label = '📞 ' + item.name + ' ' + item.tel;
+  }
+  if (accident && item.tel !== '119' && item.tel !== '112') {
+    text += '\n보험 접수와 함께 견인 | 긴급출동이 필요하시면 렉카연대 1599-4984로 바로 출동합니다.';
+  }
+  text += '\n' + LIFE_TAIL;
+  var bub = addBub('ai', text);
+  appendTelAction(bub, item.tel, label);
+  say(item.tel === '119' || item.tel === '112' ? item.tel + '입니다.' : item.name + ' ' + item.tel + '입니다.');
+  return bub;
+}
+
+/* ── 한국도로공사 본부 | 지사 상황실 (공식 홈페이지 게시 번호) ── */
+var EX_OFFICES = [
+  ['서울경기본부', '02-2219-6000'], ['대전충남본부', '042-722-6000'], ['광주전남본부', '061-883-6000'],
+  ['대구경북본부', '053-714-6000'], ['부산경남본부', '055-711-6000'], ['강원본부', '033-811-6000'],
+  ['충북본부', '043-721-6000'], ['전북본부', '063-714-6000'], ['수도권본부', ''],
+  ['경기광주지사', '02-2084-1600'], ['동서울지사', '02-2084-1700'], ['대관령지사', '033-811-6300'],
+  ['화성지사', '02-2084-1400'], ['군포지사', '02-2084-1300'], ['시흥지사', '02-2084-1200'],
+  ['인천지사', '02-2084-1100'], ['수원지사', '02-2084-1500'], ['이천지사', '033-811-6800'],
+  ['천안지사', '041-413-6200'], ['대전지사', '042-722-6300'], ['상주지사', '054-711-6700'],
+  ['광주지사', '061-883-6200'], ['담양지사', '061-883-6300'], ['순천지사', '061-883-6400'],
+  ['구미지사', '053-714-6200'], ['대구지사', '053-714-6300'], ['군위지사', '053-714-6400'],
+  ['영천지사', '053-714-6500'], ['고령지사', '053-714-6600'], ['영주지사', '053-714-6700'],
+  ['성주지사', '053-714-6800'], ['청송지사', '053-714-6900'], ['울산지사', '052-701-6200'],
+  ['양산지사', '055-711-6300'], ['창원지사', '055-711-6400'], ['진주지사', '055-711-6500'],
+  ['산청지사', '055-711-6600'], ['경주지사', '054-811-6700'], ['창녕지사', '055-711-6800'],
+  ['고성지사', '055-711-6900'], ['원주지사', '033-811-6200'], ['홍천지사', '033-811-6400'],
+  ['춘천지사', '033-811-6500'], ['강릉지사', '033-811-6600'], ['양양지사', '033-811-6700'],
+  ['진천지사', '043-721-6200'], ['제천지사', '043-721-6300'], ['충주지사', '043-721-6400'],
+  ['보은지사', '043-721-6500'], ['엄정지사', '043-721-6600'], ['부여지사', '042-722-6700'],
+  ['전주지사', '063-714-6200'], ['부안지사', '063-714-6300'], ['무주지사', '063-714-6400'],
+  ['논산지사', '041-435-6500'], ['진안지사', '063-714-6600'],
+  ['용인지사', ''], ['파주지사', ''], ['서울산지사', ''], ['밀양지사', ''], ['합천지사', ''],
+  ['함평지사', ''], ['구례지사', ''], ['보성지사', ''], ['남원지사', ''], ['영동지사', ''],
+  ['당진지사', ''], ['공주지사', '']
+];
+
+function exOfficeIn(low) {
+  var s = String(low || ''), hit = null;
+  for (var i = 0; i < EX_OFFICES.length; i++) {
+    var nm = EX_OFFICES[i][0];
+    if (s.indexOf(nm) >= 0 && (!hit || nm.length > hit[0].length)) hit = EX_OFFICES[i];
+  }
+  if (hit) return hit;
+  /* '화성 도로공사'처럼 지사를 줄여 말할 때 */
+  for (var j = 0; j < EX_OFFICES.length; j++) {
+    var base = EX_OFFICES[j][0].replace(/(지사|본부)$/, '');
+    if (base && base.length >= 2 && s.indexOf(base) >= 0 && (!hit || base.length > hit[0].length)) hit = EX_OFFICES[j];
+  }
+  return hit;
+}
+
+/* 도로공사 전화 — 아는 지사는 번호를, 모르는 지사는 대표 상황실과 검색 버튼을 준다 */
+function replyEx(low) {
+  var s = String(low || '');
+  var hit = exOfficeIn(s);
+  var bub;
+  if (hit && hit[1]) {
+    bub = addBub('ai', '📞 한국도로공사 ' + hit[0] + ' ' + hit[1] + '입니다.\n고속도로 사고 | 고장 신고는 24시간 콜센터 1588-2504에서도 바로 받습니다.\n' + LIFE_TAIL);
+    appendTelAction(bub, hit[1], '📞 ' + hit[0] + ' ' + hit[1]);
+    appendTelAction(bub, '1588-2504', '📞 1588-2504 24시 콜센터');
+    say('한국도로공사 ' + hit[0] + ' ' + hit[1] + '입니다.');
+  } else if (hit) {
+    bub = addBub('ai', '📞 ‘' + hit[0] + '’ 개별 번호는 확인하지 못했어요. 고속도로 통합 콜센터 1588-2504(24시간)로 연결해 드리면 해당 지사 상황을 바로 안내받으실 수 있습니다.\n' + LIFE_TAIL);
+    appendTelAction(bub, '1588-2504', '📞 1588-2504 통합 콜센터');
+    appendWebAction(bub, 'https://search.naver.com/search.naver?query=' + encodeURIComponent(hit[0] + ' 도로공사 전화번호'), '🔍 ' + hit[0] + ' 번호 검색');
+    say('도로공사 통합 콜센터 1588-2504로 연결하시면 됩니다.');
+  } else {
+    bub = addBub('ai', '📞 한국도로공사 통합 콜센터 1588-2504입니다(24시간). 고속도로 사고 | 고장 신고와 긴급견인 접수, 지사 안내를 모두 받으실 수 있습니다.\n' + LIFE_TAIL);
+    appendTelAction(bub, '1588-2504', '📞 1588-2504 24시 콜센터');
+    say('한국도로공사 1588-2504입니다.');
+  }
+  if (!hit) appendWebAction(bub, 'https://search.naver.com/search.naver?query=' + encodeURIComponent('한국도로공사 전화번호'), '🔍 네이버 검색');
+  return bub;
+}
+
+/* ── 고속도로 정체 | 교통상황 — 상습 병목만 짚고, 실시간은 로드플러스로 연결 ── */
+var TRAFFIC_ROUTES = [
+  {re: /경부/, name: '경부고속도로',
+   up: '천안~목천, 안성~오산, 수원신갈~판교, 양재(잠원) 진입',
+   down: '잠원~양재, 수원신갈~오산, 천안~목천, 회덕분기~대전'},
+  {re: /영동/, name: '영동고속도로',
+   up: '여주~이천(덕평), 부곡~군포', down: '대관령~진부, 둔내~횡성'},
+  {re: /서해안/, name: '서해안고속도로',
+   up: '매송~시흥, 서서울~안산', down: '당진~서산, 서산~태안'},
+  {re: /중부내륙/, name: '중부내륙고속도로',
+   up: '충주~여주, 감곡~충주', down: '여주~충주, 괴산~충주'},
+  {re: /서울\s*양양|서울양양/, name: '서울양양고속도로',
+   up: '강일~미사, 남양주~조안', down: '춘천~화천, 인제~양양'},
+  {re: /수도권\s*제?\s*1\s*순환|제1순환|외곽순환/, name: '수도권제1순환고속도로',
+   up: '판교~성남, 청계~학의, 토평~구리', down: '일산~김포, 장수~평촌'},
+  {re: /중부고속도로|중부선|중부/, name: '중부고속도로',
+   up: '하남~곤지암, 대소~진천', down: '음성~증평, 곤지암~하남'},
+  {re: /남해/, name: '남해고속도로',
+   up: '부산~김해, 창원~마산', down: '순천~광양, 진주~사천'},
+  {re: /통영\s*대전|통영대전/, name: '통영대전고속도로',
+   up: '판암~비룡, 무주~장계', down: '고성~통영, 산청~함양'},
+  {re: /당진\s*영덕|당진영덕/, name: '당진영덕고속도로',
+   up: '공주~유성, 고덕~평택', down: '안동~영덕, 의성~안동'},
+  {re: /평택\s*제천|평택제천/, name: '평택제천고속도로',
+   up: '평택~안성, 충주~제천', down: '제천~충주, 금왕~음성'}
+];
+
+var TRAFFIC_WORD = /정체|막히|막혀|교통\s*상황|소통|밀리|밀려|도로\s*상황|서행|병목|원활/;
+
+function isTrafficAsk(low) {
+  var s = String(low || '');
+  return TRAFFIC_WORD.test(s) && !/견인|구난|출동|폐차|요금|비용|얼마|견적|수리|톨게이트\s*요금|통행료/.test(s);
+}
+
+function trafficRouteIn(low) {
+  var s = String(low || '');
+  for (var i = 0; i < TRAFFIC_ROUTES.length; i++) if (TRAFFIC_ROUTES[i].re.test(s)) return TRAFFIC_ROUTES[i];
+  return null;
+}
+
+function appendTrafficActions(bub) {
+  if (!bub) return;
+  var row = bub.querySelector('.bub-acts');
+  if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+  function link(cls, label, url) {
+    var a = document.createElement('a');
+    a.className = 'bub-act ' + cls;
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = label;
+    row.appendChild(a);
+    return a;
+  }
+  link('map naver', '🛣️ 로드플러스 실시간', 'https://www.roadplus.co.kr/main.do');
+  link('map kakao', '🗺️ 카카오맵', 'https://map.kakao.com/');
+  link('search naver', '🔍 네이버지도', 'https://map.naver.com/p/');
+}
+
+function replyTraffic(low) {
+  var s = String(low || '');
+  var r = trafficRouteIn(s);
+  var toSeoul = /서울|상행|올라|들어오|올라가|복귀/.test(s);
+  var toLocal = /부산|하행|내려|가고|가는\s*중|출발/.test(s);
+  var text;
+  if (r) {
+    var spots = (toSeoul && r.up) ? r.up : ((toLocal && r.down) ? r.down : (r.up || ''));
+    var dir = (toLocal && r.down) ? ' 지방 방면' : ' 서울 방면';
+    text = '🛣️ ' + r.name + dir + '에서 평소 자주 막히는 구간은 ' + spots + '입니다.';
+    text += '\n지금 이 시간 실제 정체 구간과 소통 속도는 아래 ‘로드플러스 실시간’에서 바로 확인하실 수 있습니다.';
+  } else {
+    text = '🛣️ 노선을 알려 주시면 그 고속도로에서 평소 자주 막히는 구간을 바로 짚어 드릴게요. (예: 경부고속도로 서울 방면)';
+    text += '\n지금 이 시간 실제 정체와 소통 속도는 아래 ‘로드플러스 실시간’에서 확인하실 수 있습니다.';
+  }
+  text += '\n' + LIFE_TAIL;
+  var bub = addBub('ai', text);
+  appendTrafficActions(bub);
+  say(r ? (r.name + ' 상습 정체 구간을 안내해 드렸어요.') : '노선을 알려 주시면 상습 정체 구간을 안내해 드려요.');
+  return bub;
+}
+
+/* ── 날씨 질문인지 — 띄어쓰기와 무관하게 날씨 낱말이 있으면 날씨 답변으로 ── */
+var WX_WORD = /날씨|날씬|일기\s*예보|기상\s*예보|기상\s*상태|기온|온도|몇\s*도|우천|폭설|폭우|한파|폭염|안개|습도|강수|미세\s*먼지|비\s*와|비\s*오|비\s*온|비\s*올|비\s*내려|비\s*그치|눈\s*와|눈\s*오|눈\s*온|눈\s*올|눈\s*내려|눈\s*쌓|바람\s*불|바람\s*세/;
+var WX_BIZ = /견인|구난|출동|폐차|사고|전복|전도|추락|침수|요금|비용|얼마|견적|수리|공업사|타이어|배터리|잠금|빠졌|빠져|빠짐|갇혔|고립|미끄러|보험|톤|크레인|렉카/;
+function isWeatherAsk(low) { return WX_WORD.test(String(low || '')) && !WX_BIZ.test(String(low || '')); }
+
+/* ── 자동차 업무(본업) 질문인지 — 일상 질문과 갈라 세팅 문구를 붙이지 않는다 ── */
+function isBizAsk(low) {
+  return /견인|구난|긴급\s*출동|출동|폐차|사고\s*차|사고차|수리|견적|요금|비용|톤|렉카|크레인|윈치|타이어|배터리|방전|잠금|열쇠|배차|보험|화물|트럭|버스|차량|자동차|운전|주차|연료|주유|충전|엔진|오일|정비|카센터|공업사|탁송|운반|렌트|중고차|신차|번호판|자동차등록|등록\s*말소|검사|과태료|범칙금|면허/.test(String(low || ''));
+}
+
+/* ── 오늘 날짜 | 현재 시각 — 물어본 시간만 답한다 ── */
+function replyClock() {
+  var n = new Date();
+  var h24 = n.getHours();
+  var ampm = h24 < 12 ? '오전' : '오후';
+  var h = h24 % 12; if (!h) h = 12;
+  var mm = n.getMinutes();
+  var days = ['일', '월', '화', '수', '목', '금', '토'];
+  var s = '🗓️ 지금은 ' + n.getFullYear() + '년 ' + (n.getMonth() + 1) + '월 ' + n.getDate() + '일 (' + days[n.getDay()] + '요일) '
+    + ampm + ' ' + h + '시 ' + (mm ? mm + '분' : '정각') + '입니다.';
+  reply(s + '\n' + LIFE_TAIL);
+}
+
+/* ── 일상 질문(자동차 업무가 아닌 것) — 묻는 것만 짧게 답하고 바로 검색으로 잇는다 ── */
+function replyLife(low) {
+  var said = String(low || '').replace(/\s+/g, ' ').trim();
+  var kw = searchKeyword(said) || said;
+  var short = kw.length > 26 ? kw.slice(0, 26) + '…' : kw;
+  var text = '🔎 ‘' + short + '’ 관련 내용은 아래 네이버 | 구글에서 바로 확인하실 수 있습니다.\n' + LIFE_TAIL;
+  var bub = addBub('ai', text);
+  appendSearchActions(bub, kw, 'general');
+  say('‘' + short + '’ 관련 내용을 검색으로 바로 확인하실 수 있게 준비했어요.');
 }
 
 /* ── 저장된 답이 없어도 질문 표현을 살려 바로 응대하는 만능 답변 ── */
@@ -5025,17 +5293,13 @@ function replyVersatile(low, lead) {
     head = '렉카연대가 바로 도와드릴 수 있습니다.';
   }
   var text = head + (gift ? ' ' + gift : '')
-    + ' 렉카연대는 긴급출동 | 구난 | 견인 | 출장정비 | 타이어 | 폐차 | 탁송 | 운반까지 자동차 관련 모든 일을 전국에서 처리합니다.'
+    + ' 차종(승용 | 화물 톤수)과 현장 상황(도로 | 갓길 | 적재 상태)만 알려 주시면 맞는 장비와 기사를 바로 배차해 드립니다.'
     + ' ' + ctxText()
-    + ' 차종(승용 | 화물 톤수)과 현장 상황(도로 | 갓길 | 진입로 | 적재 상태)을 알려 주시면 맞는 장비와 기사를 바로 배차해 드립니다.';
+    + '\n' + BIZ_TAIL;
   var rk = riskNotesFor(said).filter(function (n) { return n.indexOf(ITEMIZE_NOTE) < 0; });
   if (rk.length) text += '\n' + rk.join('\n');
-  text += '\n※ 출장비용과 작업비는 현장 확인 후 출동 기사와 사전 협의로 확정합니다.';
-  text += '\n아래 문자 버튼으로 상황을 보내 주시면 접수됩니다.';
   var bub = addBub('ai', text);
-  appendSmsAction(bub, '01049491079', '📩 010-4949-1079', smsBody('[렉카연대 접수]'));
-  appendSmsAction(bub, '01087534982', '📩 010-8753-4982', smsBody('[렉카연대 상담 접수]'));
-  appendSearchActions(bub, short || said, 'general');   /* 물어본 문구 그대로 바로 찾아보기 */
+  appendTelAction(bub, '1599-4984', '📞 1599-4984 출동 접수');
   say(text);
 }
 
@@ -5051,26 +5315,21 @@ function isStuckCase(low) {
 }
 
 function replyStuck(low) {
-  var t = '눈길 | 빙판 | 진흙 | 논밭에 빠지거나 갓길에서 움직이지 못하는 차량은 윈치 | 크레인 등 현장에 맞는 장비로 안전하게 빼냅니다.'
-    + ' 전복 | 전도 | 추락처럼 인양이 필요한 차량은 크레인과 윈치로 처리합니다.'
-    + ' 인명 구조가 필요한 상황이면 119 신고가 먼저이고, 그 뒤에 차량 구난을 진행합니다.'
-    + '\n사고 위험이 있으면 비상등을 켜고 삼각대를 세운 뒤 가드레일 밖 안전한 곳으로 대피해 주세요.'
-    + ' 갓길 | 본선에서는 2차 사고를 막기 위해 차 안에 그대로 계시지 마세요.'
-    + '\n구난 요금은 차종(톤수) | 출동 거리 | 작업 난이도 | 시간대에 따라 국토교통부 구난형 특수자동차 운임 | 요금표 기준으로 안내합니다.'
-    + ' 특수장비 | 제작장비를 투입하면 기본 견인 | 구난 요금과 별도로 구난장비 사용료가 발생하며, 장비 종류와 현장 여건을 확인해 사전에 안내하고 협의합니다.'
-    + '\n위치(도로명 | 가까운 IC나 km 표지)와 차종, 바퀴 빠짐 | 전복 여부를 알려 주시면 맞는 장비와 기사를 바로 배차합니다.'
-    + ' ' + ctxText();
+  var t = '눈길 | 빙판 | 진흙 | 논밭에 빠지거나 갓길에서 움직이지 못하는 차량은 윈치 | 크레인으로 빼냅니다.'
+    + ' 전복 | 전도 | 추락처럼 인양이 필요하면 크레인으로 처리합니다.'
+    + ' 인명 구조가 필요하면 119 신고가 먼저입니다.'
+    + '\n사고 위험이 있으면 비상등 | 삼각대를 세우고 가드레일 밖 안전한 곳으로 대피해 주세요.'
+    + '\n위치(도로명 | 가까운 IC)와 차종, 바퀴 빠짐 | 전복 여부를 알려 주시면 맞는 장비로 바로 출동합니다.'
+    + ' ' + ctxText()
+    + '\n' + BIZ_TAIL;
   var rk = riskNotesFor(low).filter(function (n) { return n.indexOf(ITEMIZE_NOTE) < 0; });
   if (rk.length) t += '\n' + rk.join('\n');
   t += '\n📸 ' + PHOTO_TIP;
-  t += '\n※ 출장비용과 작업비는 현장 확인 후 출동 기사와 사전 협의로 확정합니다.';
-  t += '\n아래 문자 버튼으로 상황과 위치를 보내 주시면 바로 접수됩니다.';
   lastDetail = {kind: 'text', full: t};
   var brief = briefText(t) + '\n📸 ' + PHOTO_TIP + '\n\n더 자세히 안내해 드릴까요?';
   var bub = addBub('ai', brief);
   appendDetailButton(bub);
-  appendSmsAction(bub, '01049491079', '📩 010-4949-1079', smsBody('[렉카연대 구난 접수]'));
-  appendSmsAction(bub, '01087534982', '📩 010-8753-4982', smsBody('[렉카연대 구난 상담 접수]'));
+  appendTelAction(bub, '1599-4984', '📞 1599-4984 구난 접수');
   say(brief);
 }
 
@@ -5171,7 +5430,7 @@ function addBubLoc(lat, lng, acc) {
   d.className = 'bub ai';
   var head = document.createElement('div');
   head.textContent = '📍 현재 위치를 확인했습니다.\n위도 ' + lat + ' | 경도 ' + lng + (acc ? ' | 정확도 약 ' + acc + 'm' : '')
-    + '\n연결 시각: ' + timeContext().label;
+    + '\n연결 시각: ' + timeContext().label + '\n' + LIFE_TAIL;
   d.appendChild(head);
   var wxLine = document.createElement('div');
   wxLine.className = 'wx-line';
@@ -6013,7 +6272,7 @@ function feeText(sec, withCrane) {
   s += '지금 연결 시각: ' + tc.label + ' → ' + surgeNow(tc) + '\n';
   if (wx) s += '현재 위치 기상: ' + wx + (wxNow.bad ? ' → 악천후 할증 대상' : '') + '\n';
   s += '※ 현장 상황 | 구난 | 특수장비 | 특이사항에 따른 변동요금은 사전 협의 후 진행됩니다.\n';
-  s += '요금 협의 | 상세 견적은 렉카연대 회장 ' + EXPERT;
+  s += BIZ_TAIL;
   return s;
 }
 
@@ -6039,7 +6298,9 @@ function surgeNow(tc) {
   return '할증 시간대 아님';
 }
 
-/* ── 위치 기상(Open-Meteo | 좌표는 소수 2자리로 반올림) ── */
+/* ── 날씨 조회(Open-Meteo) | 지역명 → 좌표(Photon) ──
+   바깥 주소는 함수 두 개(wxApiUrl | wxGeoUrl)에만 두고, 미니앱 빌드가
+   이 두 함수만 자기 백엔드(api/weather | api/geo)로 바꾼다. */
 var wxNow = null, wxKey = '';
 var WX_CODE = {0:'맑음',1:'대체로 맑음',2:'구름 조금',3:'흐림',45:'안개',48:'안개(서리)',
   51:'이슬비',53:'이슬비',55:'이슬비',56:'언 이슬비',57:'언 이슬비',
@@ -6049,27 +6310,253 @@ function wxLabel(code) { return WX_CODE[code] || '기상 확인 중'; }
 function wxBad(code) { return code >= 51 || code === 45 || code === 48; }
 function wxText() { return wxNow ? (wxNow.temp + '°C ' + wxNow.label) : ''; }
 
-function fetchWeather(lat, lng) {
-  if (!lat || !lng) return;
+/* 기상 API 주소 */
+function wxApiUrl(la, lo) {
+  return 'https://api.open-meteo.com/v1/forecast?latitude=' + la + '&longitude=' + lo
+    + '&current=temperature_2m,apparent_temperature,weather_code,precipitation,wind_speed_10m'
+    + '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code'
+    + '&timezone=auto&forecast_days=2';
+}
+
+/* 지역명 검색 API 주소 */
+function wxGeoUrl(q) {
+  return 'https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=8&bbox=124.0,33.0,132.0,39.5';
+}
+
+/* 시 | 군 | 구 중심 좌표 — 지역명만 말해도 바로 조회한다 */
+var WX_PLACES = {
+  '서울':[37.5667,126.978], '부산':[35.18,129.075], '대구':[35.8713,128.602], '인천':[37.456,126.705],
+  '광주':[35.1595,126.852], '대전':[36.3497,127.385], '울산':[35.5392,129.312], '세종':[36.48,127.289],
+  '경기':[37.2885,127.053], '강원':[37.7725,128.382], '충북':[36.8527,127.715], '충남':[36.6593,126.673],
+  '전북':[35.8199,127.109], '전남':[34.8707,126.913], '경북':[36.5754,128.506], '경남':[35.3878,128.366],
+  '제주':[33.4888,126.499], '수원':[37.2633,127.029], '성남':[37.4202,127.126], '용인':[37.2406,127.179],
+  '화성':[37.1995,126.831], '평택':[36.9925,127.113], '안산':[37.3217,126.831], '시흥':[37.3799,126.803],
+  '고양':[37.6582,126.832], '부천':[37.5014,126.766], '김포':[37.6156,126.716], '이천':[37.2809,127.443],
+  '안성':[37.0078,127.28], '파주':[37.7599,126.78], '의정부':[37.7381,127.034], '분당':[37.3777,127.124],
+  '일산':[37.6588,126.775], '판교':[37.397,127.113], '동탄':[37.1872,127.098], '하남':[37.5392,127.215],
+  '남양주':[37.6359,127.216], '광명':[37.4785,126.864], '군포':[37.3615,126.935], '오산':[37.1499,127.078],
+  '원주':[37.3421,127.92], '춘천':[37.8811,127.73], '강릉':[37.7525,128.876], '속초':[38.207,128.591],
+  '청주':[36.6421,127.489], '충주':[36.9907,127.926], '천안':[36.815,127.114], '아산':[36.7899,127.003],
+  '당진':[36.8904,126.646], '서산':[36.7845,126.45], '논산':[36.1868,127.099], '전주':[35.8238,127.147],
+  '익산':[35.9479,126.958], '군산':[35.968,126.737], '김제':[35.8038,126.881], '목포':[34.7903,126.385],
+  '순천':[34.9505,127.487], '여수':[34.7546,127.66], '광양':[34.9406,127.696], '나주':[35.0159,126.711],
+  '포항':[36.0189,129.343], '경주':[35.8557,129.225], '구미':[36.1196,128.345], '안동':[36.5635,128.726],
+  '김천':[36.1398,128.114], '창원':[35.228,128.682], '김해':[35.2279,128.889], '양산':[35.335,129.037],
+  '거제':[34.8805,128.621], '진주':[35.1803,128.108], '통영':[34.8543,128.433], '마산':[35.197,128.567],
+  '서귀포':[33.2528,126.561], '강남':[37.5177,127.047], '서초':[37.4835,127.032], '송파':[37.5145,127.106],
+  '강동':[37.53,127.124], '영등포':[37.5262,126.896], '마포':[37.5666,126.901], '노원':[37.654,127.057],
+  '강서':[37.5614,126.823], '수성':[35.8584,128.631], '달서':[35.8297,128.533], '유성':[36.3621,127.356],
+  '대덕':[36.3466,127.416], '남동':[37.4469,126.731], '부평':[37.507,126.722], '연수':[37.4098,126.679],
+  '광산':[35.1396,126.794], '울주':[35.5222,129.242], '포천':[37.8948,127.201], '여주':[37.2983,127.637],
+  '제천':[37.1326,128.191], '음성':[36.94,127.691], '홍성':[36.6011,126.661], '보령':[36.334,126.613],
+  '정읍':[35.5698,126.856], '남원':[35.4163,127.39], '상주':[36.4104,128.159], '영주':[36.8057,128.624],
+  '밀양':[35.5038,128.747], '사천':[35.0035,128.065], '거창':[35.6873,127.914], '횡성':[37.4916,127.985],
+  '홍천':[37.6967,127.889], '양양':[38.0751,128.619], '삼척':[37.4499,129.165], '동해':[37.5245,129.115],
+  '태백':[37.1638,128.986], '보은':[36.489,127.729], '옥천':[36.3062,127.572], '영동':[36.1748,127.783],
+  '금산':[36.1087,127.488], '부여':[36.2754,126.91], '서천':[36.0801,126.692], '예산':[36.6809,126.845],
+  '태안':[36.7454,126.298], '완주':[35.9039,127.162], '고창':[35.4355,126.702], '부안':[35.7317,126.733],
+  '담양':[35.3209,126.988], '구례':[35.2024,127.463], '보성':[34.7711,127.08], '장흥':[34.6812,126.907],
+  '강진':[34.6419,126.767], '해남':[34.5734,126.599], '영암':[34.8001,126.697], '무안':[34.9906,126.481],
+  '함평':[35.0657,126.517], '영광':[35.2769,126.513], '진도':[34.4868,126.263], '완도':[34.311,126.755],
+  '신안':[34.8331,126.352], '의성':[36.3524,128.697], '청송':[36.4358,129.057], '영양':[36.6664,129.113],
+  '영덕':[36.4149,129.366], '청도':[35.6473,128.735], '고령':[35.7258,128.263], '성주':[35.919,128.284],
+  '칠곡':[35.995,128.402], '예천':[36.6463,128.438], '봉화':[36.8925,128.732], '울진':[36.993,129.401],
+  '울릉':[37.4845,130.906], '함안':[35.2727,128.406], '창녕':[35.5444,128.492], '합천':[35.5664,128.166],
+  '의령':[35.322,128.262], '함양':[35.5204,127.725], '산청':[35.4155,127.874], '하동':[35.0673,127.751],
+  '남해':[34.8374,127.893],
+};
+
+var wxCache = {};
+
+/* 좌표 → 기상(10분 재사용). cb가 없으면 요금 안내 줄만 갱신한다 */
+function wxQuery(lat, lng, cb) {
+  if (!lat || !lng) { if (cb) cb(null); return; }
   var la = Number(lat).toFixed(2), lo = Number(lng).toFixed(2);
-  var key = la + ',' + lo;
-  if (wxKey === key && wxNow && (Date.now() - wxNow.at) < 600000) return;
-  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + la + '&longitude=' + lo +
-            '&current=temperature_2m,weather_code&timezone=auto';
+  var key = la + ',' + lo, now = Date.now();
+  var hit = wxCache[key] || ((wxKey === key) ? wxNow : null);
+  if (hit && (now - (hit.at || 0)) < 600000) { wxNow = hit; wxKey = key; if (cb) cb(hit); return; }
+  var done = false, timer = null, ctl = null;
+  function finish(v) {
+    if (done) return;
+    done = true;
+    try { clearTimeout(timer); } catch (e) {}
+    if (cb) cb(v || null);
+  }
+  timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} finish(null); }, 7000);
   try {
-    fetch(url, {cache: 'no-store'}).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    var opt = {cache: 'no-store'};
+    if (window.AbortController) { ctl = new AbortController(); opt.signal = ctl.signal; }
+    fetch(wxApiUrl(la, lo), opt).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      try { clearTimeout(timer); } catch (e) {}
       var c = j && j.current;
-      if (!c || typeof c.weather_code === 'undefined' || typeof c.temperature_2m === 'undefined') return;
-      wxNow = {temp: Math.round(c.temperature_2m), code: c.weather_code,
-               label: wxLabel(c.weather_code), bad: wxBad(c.weather_code), at: Date.now()};
+      if (!c || typeof c.weather_code === 'undefined' || typeof c.temperature_2m === 'undefined') { finish(null); return; }
+      var dd = j.daily || {};
+      function at(a, i) { return (a && typeof a[i] === 'number') ? a[i] : null; }
+      var d = {temp: Math.round(c.temperature_2m),
+               feels: Math.round(typeof c.apparent_temperature === 'number' ? c.apparent_temperature : c.temperature_2m),
+               code: c.weather_code, label: wxLabel(c.weather_code), bad: wxBad(c.weather_code),
+               rain: Number(c.precipitation || 0), wind: Math.round(Number(c.wind_speed_10m || 0)),
+               hi: at(dd.temperature_2m_max, 0), lo: at(dd.temperature_2m_min, 0),
+               pop: at(dd.precipitation_probability_max, 0),
+               hi2: at(dd.temperature_2m_max, 1), lo2: at(dd.temperature_2m_min, 1),
+               code2: at(dd.weather_code, 1),
+               at: Date.now()};
+      if (d.hi != null) d.hi = Math.round(d.hi);
+      if (d.lo != null) d.lo = Math.round(d.lo);
+      if (d.hi2 != null) d.hi2 = Math.round(d.hi2);
+      if (d.lo2 != null) d.lo2 = Math.round(d.lo2);
+      if (d.pop != null) d.pop = Math.round(d.pop);
+      wxCache[key] = d;
+      wxNow = d;
       wxKey = key;
-      updateReportPreview();
+      try { updateReportPreview(); } catch (e) {}
       var lines = document.querySelectorAll('.wx-line');
       for (var i = 0; i < lines.length; i++) {
         lines[i].textContent = '기상: ' + wxText() + (wxNow.bad ? ' (악천후 할증 대상)' : '');
       }
-    }).catch(function () {});
-  } catch (e) {}
+      finish(d);
+    }).catch(function () { finish(null); });
+  } catch (e) { finish(null); }
+}
+
+/* 현 위치 기상 — 요금 안내 문맥용 */
+function fetchWeather(lat, lng) { wxQuery(lat, lng, null); }
+
+/* 지역명 → 좌표 (표에 있으면 바로, 없으면 공개 지역 검색) */
+function wxGeoJson(q, ms, cb) {
+  var done = false, timer = null, ctl = null;
+  function finish(v) {
+    if (done) return;
+    done = true;
+    try { clearTimeout(timer); } catch (e) {}
+    if (cb) cb(v || null);
+  }
+  timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} finish(null); }, ms || 5000);
+  try {
+    var opt = {};
+    if (window.AbortController) { ctl = new AbortController(); opt.signal = ctl.signal; }
+    fetch(wxGeoUrl(q), opt).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { finish(j); }).catch(function () { finish(null); });
+  } catch (e) { finish(null); }
+}
+
+function wxFindCoord(name, cb) {
+  var hit = WX_PLACES[name];
+  if (hit) { cb({name: name, lat: hit[0], lng: hit[1]}); return; }
+  wxGeoJson(name, 5000, function (j) {
+    var fs = (j && j.features) || [], pick = null;
+    for (var i = 0; i < fs.length; i++) {
+      var p = fs[i].properties || {};
+      if (p.countrycode && p.countrycode !== 'KR') continue;
+      if (String(p.name || '').indexOf(name) !== 0) continue;
+      if (!pick) pick = fs[i];
+      if (p.type === 'city' || p.type === 'district' || p.type === 'state') { pick = fs[i]; break; }
+    }
+    var c = pick && pick.geometry && pick.geometry.coordinates;
+    if (!c || c.length < 2) { cb(null); return; }
+    cb({name: name, lat: c[1], lng: c[0]});
+  });
+}
+
+/* 질문 안의 지역명 — 긴 이름부터 찾아 '성남시 분당구'도 성남으로 잡는다 */
+var WX_PLACE_KEYS = null;
+function wxPlaceIn(low) {
+  if (!WX_PLACE_KEYS) {
+    WX_PLACE_KEYS = [];
+    for (var k in WX_PLACES) if (Object.prototype.hasOwnProperty.call(WX_PLACES, k)) WX_PLACE_KEYS.push(k);
+    WX_PLACE_KEYS.sort(function (a, b) { return b.length - a.length; });
+  }
+  for (var i = 0; i < WX_PLACE_KEYS.length; i++) {
+    if (low.indexOf(WX_PLACE_KEYS[i]) >= 0) return WX_PLACE_KEYS[i];
+  }
+  return '';
+}
+
+/* 일상 질문 답변 끝에 붙는 마무리 (사장님 지정 문구 그대로) */
+var LIFE_TAIL = '자동차 관련 업무 처리를 안내해 드릴까요?\n어떠한 상황에 처해 계신지요? 필요한 도움을 해결해 드릴게요.';
+var BIZ_TAIL = '자세한 설명이 필요하시면 전화 상담으로 자세하게 안내받으실 수 있습니다.\n전화 연결해 드릴까요?';
+
+/* 물어본 날씨만 또박또박 — 기온 | 상태 | 오늘 최고·최저 | 강수·악천후 여부 */
+function wxSkyWord(code) {
+  if (code >= 95) return '천둥번개';
+  if (code === 45 || code === 48) return '안개';
+  if (code >= 71 && code <= 86) return '눈';
+  return '비';
+}
+function wxAnswerText(place, d, tomorrow) {
+  var head = '🌤️ ' + (place ? '지금 ' + place + '은 ' : '지금 계신 곳은 ') + d.temp + '℃, ' + d.label + '입니다.';
+  if (Math.abs((d.feels == null ? d.temp : d.feels) - d.temp) >= 2) head += ' (체감 ' + d.feels + '℃)';
+  var out = [head];
+  var one = [];
+  if (d.hi != null && d.lo != null) one.push('오늘 최고 ' + d.hi + '℃ / 최저 ' + d.lo + '℃');
+  if (d.pop != null) one.push('강수 확률 ' + d.pop + '%');
+  if (one.length) out.push('• ' + one.join(' · '));
+  if (tomorrow && d.hi2 != null && d.lo2 != null) out.push('• 내일 ' + (d.code2 != null ? wxLabel(d.code2) + ' · ' : '') + '최고 ' + d.hi2 + '℃ / 최저 ' + d.lo2 + '℃');
+  out.push('• ' + (d.bad
+    ? wxSkyWord(d.code) + ' — 악천후 할증(30%) 대상입니다.'
+    : '비·눈·안개 없음 — 악천후 할증 대상 아닙니다.'));
+  out.push(LIFE_TAIL);
+  return out.join('\n');
+}
+
+/* 위치를 모를 때 — 누르면 위치를 확인해 바로 다시 답한다 */
+function appendWxLocAction(bub) {
+  if (!bub) return;
+  var row = bub.querySelector('.bub-acts');
+  if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'bub-act';
+  b.textContent = '📍 현재 위치로 확인';
+  b.onclick = function () {
+    b.disabled = true;
+    b.classList.add('done');
+    b.textContent = '📍 위치 확인함';
+    replyWeather('날씨');
+  };
+  row.appendChild(b);
+}
+
+/* 날씨 질문 — 묻자마자 지역 | 현재 위치 | 위치 안내 순서로 바로 답한다 */
+function replyWeather(low) {
+  var place = wxPlaceIn(String(low || ''));
+  var tomorrow = /내일|모레/.test(String(low || ''));
+  if (place) {
+    var b1 = addBub('ai', '🌤️ ' + place + ' 날씨를 확인하고 있습니다…');
+    wxFindCoord(place, function (g) {
+      if (!g) {
+        setBubText(b1, '🌤️ ‘' + place + '’ 위치를 찾지 못했어요. ‘안산 날씨’처럼 시 | 군 이름으로 다시 말씀해 주시겠어요?\n' + LIFE_TAIL);
+        return;
+      }
+      wxQuery(g.lat, g.lng, function (d) {
+        setBubText(b1, d ? wxAnswerText(place, d, tomorrow)
+          : '🌤️ ' + place + ' 기상 정보를 불러오지 못했어요. 잠시 뒤 다시 여쭤봐 주시겠어요?\n' + LIFE_TAIL);
+      });
+    });
+    return;
+  }
+  if (lastLat && lastLng) {
+    var b2 = addBub('ai', '🌤️ 현재 위치 날씨를 확인하고 있습니다…');
+    wxQuery(lastLat, lastLng, function (d) {
+      setBubText(b2, d ? wxAnswerText('', d, tomorrow)
+        : '🌤️ 기상 정보를 불러오지 못했어요. ‘안산 날씨’처럼 지역명을 말씀해 주시면 확인해 드릴게요.\n' + LIFE_TAIL);
+      if (!d) appendWxLocAction(b2);
+    });
+    return;
+  }
+  var b3 = addBub('ai', '📍 위치를 확인해 날씨를 알려 드릴게요…');
+  findMyLocation(function (ok) {
+    if (ok && lastLat && lastLng) {
+      wxQuery(lastLat, lastLng, function (d) {
+        setBubText(b3, d ? wxAnswerText('', d, tomorrow)
+          : '🌤️ 기상 정보를 불러오지 못했어요. ‘안산 날씨’처럼 지역명을 말씀해 주시면 확인해 드릴게요.\n' + LIFE_TAIL);
+        if (!d) appendWxLocAction(b3);
+      });
+      return;
+    }
+    setBubText(b3, '🌤️ 어느 지역 날씨가 궁금하신가요?\n‘안산 날씨’처럼 지역명을 말씀해 주시면 바로 확인해 드릴게요.\n' + LIFE_TAIL);
+    appendWxLocAction(b3);
+  });
 }
 
 /* ── 고속도로 본선 | 적재 상태 | 위험지역 확인 사항 ── */
@@ -7001,6 +7488,29 @@ function respond(text) {
   var anyNum = phoneAny(low);
   if (anyNum) { awaiting = ''; replyCallAny(anyNum); return; }
 
+  /* 날씨 질문 — 무엇보다 먼저, 묻는 날씨만 답한다 */
+  if (isWeatherAsk(low)) { awaiting = ''; replyWeather(low); return; }
+
+  /* 오늘 날짜 | 지금 시각 */
+  if (/(지금|현재)\s*(몇\s*시|시간)|몇\s*시(야|예요|인가요|지|냐|입니까)|지금\s*시간|오늘\s*(날짜|며칠|몇일|무슨\s*요일|무슨요일)|오늘이\s*며칠|무슨\s*요일|며칠(이야|이에요|입니까|인가요)/.test(low)
+      && !/걸|소요|이내|도착|출동|견인|요금/.test(low)) {
+    awaiting = ''; replyClock(); return;
+  }
+
+  /* 고속도로 정체 | 교통상황 — 노선을 알려 주면 상습 병목만 짚고 실시간은 링크로 */
+  if (isTrafficAsk(low)) { awaiting = ''; replyTraffic(low); return; }
+
+  /* 한국도로공사 본부 | 지사 전화 */
+  if (/도로\s*공사|상황실|지사/.test(low) && /전화|번호|연결|어디|알려|몇\s*번|뭐야/.test(low)) {
+    awaiting = ''; replyEx(low); return;
+  }
+
+  /* 보험사 | 긴급기관 전화번호 — 번호와 바로 거는 버튼만 */
+  var ctc = contactIn(low);
+  if (ctc && (/전화|번호|연결|연락|접수|신고|어디|알려|몇\s*번|뭐야|뭐지|뭐예요|뭔가요/.test(low) || low.replace(/\s/g, '').length <= 12)) {
+    awaiting = ''; replyContact(ctc, low); return;
+  }
+
   var sec = sectionFromText(low);
   var crane = /사고|구난|크레인|전복|전도|침수|윈치|특수\s*장비|제작\s*장비/.test(low);
   var risk = riskNotesFor(low);
@@ -7097,7 +7607,7 @@ function respond(text) {
     reply('셀프렉카(어부바카)는 바퀴를 들어 올려 적재하는 방식이라 수입차 | 전기차 | 사륜구동 | 저상차도 손상 없이 옮길 수 있습니다.'
       + ' 요금은 톤수 | 구간별 국토교통부 표준요금표 기준이고, 1구간 (승용 | 1톤)은 10km까지 ' + krw(FEE[0].d10) + ', 20km까지 ' + krw(FEE[0].d20) + ', 50km까지 ' + krw(FEE[0].d50) + '입니다.'
       + ' 저상 | 수입차 | 고급차 | 사고차는 적재 방식이 달라 현장 확인 후 협의합니다.'
-      + '\n※ 현장 상황에 따른 변동요금은 사전 협의 후 진행됩니다.');
+      + '\n' + BIZ_TAIL);
     return;
   }
 
@@ -7140,7 +7650,7 @@ function respond(text) {
     reply('배터리 방전은 현장 출동 점프(충전)로 처리합니다. 일반 승용 12V는 기본 출동 | 충전비로 진행되고,'
       + ' 대형 화물 | 버스는 24V 배터리라 장비와 작업 시간이 달라져 현장 확인 후 협의합니다.'
       + ' 배터리 교체가 필요하면 차종에 맞는 배터리로 교체해 드립니다.'
-      + '\n※ 현장 상황에 따른 변동요금은 사전 협의 후 진행됩니다.');
+      + '\n' + BIZ_TAIL);
     return;
   }
 
@@ -7164,9 +7674,10 @@ function respond(text) {
   var srch = searchAsk(low);
   if (srch) { awaiting = ''; replySearch(srch); return; }
 
-  /* 내 위치 확인(조회만) — 문자 전송 없이 좌표 | 지도 안내 */
+  /* 내 위치 확인(조회만) — 문자 전송 없이 좌표 | 지도 안내. 다른 시설 위치를 묻는 질문은 검색에 맡긴다 */
   if (/위치|어디야|어디인지|어디에 있|여기 어디/.test(low)
-      && !/문자|전송|보내|발송|접수/.test(low) && !/요금|얼마|비용|견적/.test(low)) {
+      && !/문자|전송|보내|발송|접수/.test(low) && !/요금|얼마|비용|견적/.test(low)
+      && !/시청|구청|주민센터|병원|의원|약국|은행|경찰|소방|공사|공단|학교|식당|카페|매장|가게|업체|호텔|모텔|마트|편의점|주유소|정비소|공업사|관공서/.test(low)) {
     awaiting = '';
     addBub('ai', '현재 위치를 확인하고 있습니다. 잠시만 기다려 주세요.');
     findMyLocation(function (ok) {
@@ -7189,8 +7700,9 @@ function respond(text) {
     return;
   }
 
-  /* 전화 연결 */
-  if (/전화|통화|콜|연결|걸어/.test(low)) {
+  /* 전화 연결 — 렉카연대 상담 전화일 때만. 다른 업체 | 기관 전화번호를 묻는 일상 질문은 가로채지 않는다 */
+  if (/전화|통화|콜|연결|걸어/.test(low)
+      && !/시청|구청|주민센터|병원|의원|약국|은행|경찰|소방|공사|공단|학교|식당|카페|매장|가게|업체|호텔|모텔|마트|편의점|주유소|정비소|공업사|관공서/.test(low)) {
     awaiting = '';
     var direct = /010|직통|휴대폰/.test(low);
     reply(direct
@@ -7287,7 +7799,9 @@ function respond(text) {
   }
 
   awaiting = '';
-  replyVersatile(low);
+  /* 본업(자동차) 질문만 상세 안내, 그 밖의 일상 질문은 묻는 것만 짧게 답한다 */
+  if (isBizAsk(low)) replyVersatile(low);
+  else replyLife(low);
 }
 
 /* 입력창 위로 흐르는 움직이는 안내 자막 */
