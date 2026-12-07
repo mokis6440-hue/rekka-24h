@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>렉카연대 | 구난 | 견인 | 긴급출동서비스</title>
+<!-- 야간(다크) 모드 브라우저에서도 밝은 분홍 테마 그대로 — 강제 반전 클라으로 (#22527 · v38) -->
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
 <meta name="description" content="렉카연대 | 구난 | 견인 | 긴급출동서비스. 전국 24시간 365일 렉카 | 구난 | 견인 | 셀프렉카(어부바) | 크레인 | 화물차 긴급출동. 소방서 | 관공서 | 고속도로 긴급상황(화재 | 전복 | 침수 | 도로 통제) 빠른 출동. 1톤~25톤 트럭 | 버스 | 특수차 전국 배차. 대표 1599-4984 | 폰 직통 010-4949-1079.">
 <meta name="keywords" content="렉카연대,대형렉카,24시 렉카,전국 렉카,견인차,견인,구난,긴급출동,셀프렉카,어부바,어부바카,크레인,화물차 긴급출동,대형트럭 견인,고속도로 구난,고속도로 견인,침수차 구난,전복차량 구난,화재차량 구난,탑차 견인,윙바디 견인,버스 견인,수입차 견인,전기차 견인,사륜구동 견인,배터리 충전,타이어 펑크,잠금해제,24시간 렉카,연중무휴 렉카,전국 24시 긴급출동,소방서 긴급출동,관공서 견인,고속도로 통제 구난,재난 현장 출동,폰 전용 직통 010-4949-1079,목인수,목인수 회장,전국네트워크서비스 최초 설립회장,전국연합대형렉카">
 <meta name="author" content="렉카연대">
@@ -874,6 +877,7 @@
 </script>
 <style>
   :root {
+    color-scheme: light only;
     --bg: #fdf1f5;
     --bg-1: #fff6f8;
     --bg-2: #fdebf1;
@@ -892,31 +896,7 @@
     --violet-soft: #fce7f0;
     --shadow: 0 3px 14px rgba(120, 40, 70, 0.08);
   }
-  @media (prefers-color-scheme: dark) {
-    .fold-head { background: linear-gradient(135deg, #2b1421 0%, #3a1a2a 100%); border-color: #5b2a3c; box-shadow: none; }
-    .fold-head .fh-title { color: #f9c6da; }
-    .fold-head .fh-sub { color: #d7b3c0; }
-    .fold-head .fh-chev { color: #f9c6da; }
-    .fold-head[open] > summary { border-bottom-color: #5b2a3c; }
-    :root {
-      --bg: #170f13;
-      --bg-1: #1b1016;
-      --bg-2: #120b0f;
-      --glow: rgba(244, 114, 182, 0.12);
-      --card: #1f1519;
-      --text: #f7eff2;
-      --muted: #b3a3aa;
-      --border: #35222b;
-      --navy: #1e3a5f;
-      --blue: #60a5fa;
-      --blue-soft: #172554;
-      --green: #34d399;
-      --green-soft: #064e3b;
-      --violet: #f9a8d4;
-      --violet-soft: #2b1620;
-      --shadow: 0 3px 14px rgba(0, 0, 0, 0.4);
-    }
-  }
+  /* 다크 모드용 색 변수는 두지 않는다 — 폰이 야간 모드여도 항상 밝은 분홍 테마 (#22527 · v38) */
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { -webkit-text-size-adjust: 100%; }
   body {
@@ -1747,18 +1727,20 @@
     background-position: 0 calc(100% - 2px);
     background-repeat: no-repeat;
   }
-  /* 인사 카드 — 두 문구가 4초마다 부드럽게 교차 페이드(높이는 JS가 가장 긴 문구에 맞춘다) */
-  .bub.ai.hello .hello-rot { position: relative; display: block; width: 100%; transition: height .2s ease; }
+  /* 인사 카드 — 두 문구가 4초마다 부드럽게 교차 페이드.
+     높이는 CSS 그리드가 가장 긴 문구에 맞춰 잡는다 — 폰 글씨가 커져도 한 줄도 안 잘린다 (#22532 · v38) */
+  .bub.ai.hello .hello-rot { position: relative; display: grid; width: 100%; height: auto !important; }
   .bub.ai.hello .hello-pane {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
+    grid-area: 1 / 1;
+    position: static;
     opacity: 0;
     transition: opacity .55s ease;
     pointer-events: none;
+    padding: 1px 0;
   }
   .bub.ai.hello .hello-pane.on { opacity: 1; }
+  /* 첫 화면에서는 인사 카드가 내용 높이만큼 늘어나도록 — 말풍선 영역이 짜부러져 글씨가 잘리지 않게 */
+  body:not(.chatting) .log { flex: 0 0 auto; max-height: 46vh; overflow-y: visible; }
   @media (prefers-reduced-motion: reduce) {
     .bub.ai.hello .hello-pane { transition: none; }
   }
@@ -6422,17 +6404,6 @@
   .calc-biz-act .biz-del { background: #ffffff; color: #8a5a20; border: 1.5px solid #c48a4b; }
   .calc-biz-act .biz-close { background: #ffffff; color: #4b5563; border: 1.5px solid #d1d5db; }
   .calc-biz-state { flex: 1 1 100%; font-size: 10px; font-weight: 800; line-height: 1.5; color: var(--green); word-break: keep-all; }
-  @media (prefers-color-scheme: dark) {
-    .calc-biz { background: #241608; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
-    .calc-biz-why { color: #e7c9a3; }
-    .calc-biz-why b { color: #fcd34d; }
-    .calc-biz-grid > label > span { color: #f0c98a; }
-    .calc-biz-grid input { border-color: #b45309; }
-    .calc-biz-act .biz-del { background: transparent; color: #fcd34d; border-color: #8a5a20; }
-    .calc-biz-act .biz-close { background: transparent; color: #e5e7eb; border-color: #4b5563; }
-    .calc-biz-state { color: #6ee7b7; }
-  }
-
   /* 🏷️ 결과 카드 바로 위 — 가로 100% 사업자 정보 막대 (누르면 그 자리에서 입력 창이 펼쳐진다) */
   .calc-biz-bar { margin: 13px 0 9px; }
   .calc-biz-bar > summary { min-height: 50px; padding: 12px 13px; gap: 4px 7px; font-size: 12.5px; }
@@ -6515,11 +6486,6 @@
   .calc-shot[hidden] { display: none; }
   .calc-shot .cs-cap { margin-bottom: 4px; font-size: 10px; line-height: 1.5; color: var(--muted); text-align: center; word-break: keep-all; }
   .calc-shot img { display: block; width: 100%; border: 1px solid var(--border); border-radius: 10px; }
-  @media (prefers-color-scheme: dark) {
-    .calc-biz-bar > summary .cb-note { background: #2a1a08; color: #fcd34d; border-color: #b45309; }
-    .co-stamp { background: #2a1a22; border-color: #8a5a20; }
-    .co-stamp:active { background: #35212b; }
-  }
   /* ── 요금 안내표 이미지 미리보기 시트 — 길게 눌러 저장 | 공유 버튼 ── */
   .qimg-sheet {
     position: fixed;
@@ -6885,6 +6851,33 @@
   }
   body.kb-open .log { flex: 1 1 auto; min-height: 0; max-height: none; }
   body.kb-open .bottom > *:not(.toast) { display: none; }
+
+  /* ── 야간(다크) 모드 브라우저에서도 밝은 흰 바탕·분홍 테마 고정 (#22527 · v38) ──
+     삼성 인터넷·크롬의 '웹사이트 어둡게' 가 색을 반전해도 이 화면은 항상 라이트다. */
+  html, body { color-scheme: light only; }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: light only;
+      --bg: #fdf1f5;
+      --bg-1: #fff6f8;
+      --bg-2: #fdebf1;
+      --glow: rgba(244, 114, 182, 0.16);
+      --card: #ffffff;
+      --text: #211722;
+      --muted: #7b6a72;
+      --border: #f4dbe4;
+      --navy: #0f2744;
+      --red: #dc2626;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --green: #047857;
+      --green-soft: #ecfdf5;
+      --violet: #c2185b;
+      --violet-soft: #fce7f0;
+      --shadow: 0 3px 14px rgba(120, 40, 70, 0.08);
+    }
+    html, body { background-color: #fff6f8 !important; }
+  }
 </style>
 </head>
 <body>
@@ -8527,16 +8520,11 @@ var helloTimer = 0, helloIdx = 0, helloResizeT = 0;
 
 function helloRot() { return document.querySelector('.bub.ai.hello .hello-rot'); }
 
-/* 가장 긴 문구에 맞춰 카드 높이를 잡는다 — 화면 폭이 달라도 카드가 덜컹이지 않게 */
+/* 인사 카드 높이는 CSS 그리드가 가장 긴 문구에 맞춰 잡는다 — JS는 예전에 박아 둔 높이만 지운다 (#22532) */
 function helloFit() {
   var rot = helloRot();
   if (!rot) return;
-  var panes = rot.querySelectorAll('.hello-pane'), max = 0, i, h;
-  for (i = 0; i < panes.length; i++) {
-    h = panes[i].scrollHeight || panes[i].offsetHeight || 0;
-    if (h > max) max = h;
-  }
-  if (max > 0) rot.style.height = max + 'px';
+  rot.style.height = '';
 }
 
 function helloSwap() {
@@ -9504,6 +9492,44 @@ function replyBattery() {
   try { appendMapCard(bub, '배터리 전문점'); } catch (e) {}
   if (cat) nearbyStart(bub, cat);
   say(head);
+}
+
+/* ── 현장 긴급출동(배터리·타이어 펑크·비상급유·잠금해제·출장정비) ──
+   비용 | 가능 여부 | 소요시간은 차종·규격·현장 위치에 따라 달라 '출동 기사님 확인'이 필요하다고
+   핵심만 안내하고, 전화(1599-4984 | 010-4949-1079)와 차량 정보 입력으로 바로 잇는다.
+   일반 견인 표준요금으로 단정하지 않는다. (#22477 · v38) */
+var EMERGENCY_RE = /배터리|밧데리|방전|점프|타이어|펑크|빵구|바람\s*빠|스페어|스패어|비상\s*급유|급유|기름\s*(이|가)?\s*(떨어|없|부족|다\s*썼)|연료\s*(가|이)?\s*(떨어|없|부족)|주유|잠금|문\s*잠|차\s*키|차키|열쇠|스마트\s*키|키\s*분실|출장\s*정비|이동\s*정비|출장\s*수리|긴급\s*출동/;
+function isEmergencyAsk(low) { return EMERGENCY_RE.test(low); }
+/* 견인 요금('5톤 견인 요금' 등)을 함께 물으면 기존 견인 요금 안내를 그대로 둔다 */
+function isTowFeeAsk(low) {
+  return /견인|렉카|견인차|구난|크레인|이동/.test(low)
+    && /요금|비용|얼마|견적|가격|톤|km|킬로|구간|거리/.test(low);
+}
+/* 주변 매장 | 전문점을 찾는 질문은 기존 주변 검색 안내를 그대로 둔다 */
+function isNearbyShopAsk(low) {
+  return /주변|근처|가까운|가까이|인근|매장|전문점|업체|파는\s*(곳|데)|어디서\s*(사|파|교체)/.test(low);
+}
+function replyEmergencyCheck() {
+  var text = '해당 긴급출동 작업(배터리·타이어 펑크·비상급유·잠금해제 등)은 차종·규격·현장 위치에 따라 달라 '
+    + '출동 기사님과 확인이 필요합니다.'
+    + '\n아래 전화로 연결해 주시면 가장 가까운 출동 기사님과 바로 연결해 드릴게요!';
+  rkVehLeft = 1;                     /* 답변 아래 '차량 정보 입력(현장 출동 접수)' 막대 */
+  var bub = addBub('ai', text);
+  if (!bub) return;
+  /* 전화 두 줄 — 글 아래, 차량 정보 입력 막대 위 */
+  var row = document.createElement('div');
+  row.className = 'bub-acts';
+  var nums = [['15994984', '📞 1599-4984 전화'], ['01049491079', '📞 010-4949-1079 전화']];
+  for (var i = 0; i < nums.length; i++) {
+    var a = document.createElement('a');
+    a.className = 'bub-act call';
+    a.href = 'tel:' + nums[i][0];
+    a.textContent = nums[i][1];
+    row.appendChild(a);
+  }
+  var form = bub.querySelector('.ph-form');
+  if (form) bub.insertBefore(row, form); else bub.appendChild(row);
+  say(text);
 }
 
 /* ── 타이어 매장 — 승용·소형 | 중·대형 화물차를 먼저 물어보고 주변 매장을 가까운 순으로 ── */
@@ -13679,14 +13705,12 @@ function wxFxMake() {
   }
   wxHero.parts = parts;
 
-  /* 강풍 — 바람결과 꽃잎 | 나뭇잎이 휘이익 */
+  /* 강풍 — 바람결 곡선만. 낙엽 | 꽃잎 파티클은 뺐다 (#22505)
+     → 무대에는 밤하늘(별·달·유성) | 비(빗줄기) | 눈(눈송이)만 남는다 */
   var gust = [];
   if (wxHero.windy) {
     for (i = 0; i < 5; i++) gust.push({x: Math.random() * w, y: 12 + Math.random() * (h - 24),
-      len: 26 + Math.random() * 46, v: 1.6 + Math.random() * 1.6, ph: Math.random() * 6.28, a: 0.1 + Math.random() * 0.12, leaf: false});
-    for (i = 0; i < 6; i++) gust.push({x: Math.random() * w, y: Math.random() * h,
-      len: 0, v: 1.1 + Math.random() * 1.5, ph: Math.random() * 6.28, a: 0.5 + Math.random() * 0.4,
-      leaf: true, r: 1.5 + Math.random() * 1.4, warm: Math.random() < 0.45});
+      len: 26 + Math.random() * 46, v: 1.6 + Math.random() * 1.6, ph: Math.random() * 6.28, a: 0.1 + Math.random() * 0.12});
   }
   wxHero.gust = gust;
 }
@@ -13900,28 +13924,20 @@ function wxFxTick(ts) {
   }
 }
 
-/* 강풍 — 바람결 곡선 + 꽃잎 | 나뭇잎이 왼쪽에서 오른쪽으로 휘이익 */
+/* 강풍 — 바람결 곡선만 왼쪽에서 오른쪽으로 휘이익 (낙엽 | 꽃잎 파티클 없음 · #22505) */
 function wxFxGust(ctx, w, h) {
   var list = wxHero.gust || [], i, p;
   if (!list.length) return;
   for (i = 0; i < list.length; i++) {
     p = list[i];
     p.x += p.v; p.ph += 0.05;
-    if (p.x - p.len > w + 20) { p.x = -p.len - 20; p.y = (p.leaf ? Math.random() * h : 12 + Math.random() * (h - 26)); }
-    if (p.leaf) {
-      p.y += Math.sin(p.ph) * 0.5;
-      ctx.beginPath();
-      ctx.fillStyle = p.warm ? 'rgba(255, 170, 186, ' + p.a.toFixed(3) + ')' : 'rgba(150, 208, 178, ' + p.a.toFixed(3) + ')';
-      ctx.ellipse(p.x, p.y, p.r * 1.5, p.r * 0.8, Math.sin(p.ph) * 0.7, 0, 6.2832);
-      ctx.fill();
-    } else {
-      ctx.beginPath();
-      ctx.strokeStyle = 'rgba(226, 246, 255, ' + p.a.toFixed(3) + ')';
-      ctx.lineWidth = 1.2;
-      ctx.moveTo(p.x - p.len, p.y + Math.sin(p.ph) * 2.4);
-      ctx.quadraticCurveTo(p.x - p.len * 0.45, p.y - 3.2, p.x, p.y + Math.sin(p.ph + 1.4) * 2);
-      ctx.stroke();
-    }
+    if (p.x - p.len > w + 20) { p.x = -p.len - 20; p.y = 12 + Math.random() * (h - 26); }
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(226, 246, 255, ' + p.a.toFixed(3) + ')';
+    ctx.lineWidth = 1.2;
+    ctx.moveTo(p.x - p.len, p.y + Math.sin(p.ph) * 2.4);
+    ctx.quadraticCurveTo(p.x - p.len * 0.45, p.y - 3.2, p.x, p.y + Math.sin(p.ph + 1.4) * 2);
+    ctx.stroke();
   }
 }
 
@@ -15797,6 +15813,14 @@ function respond(text) {
   var ctc = contactIn(low);
   if (ctc && (/전화|번호|연결|연락|접수|신고|어디|알려|몇\s*번|뭐야|뭐지|뭐예요|뭔가요/.test(low) || low.replace(/\s/g, '').length <= 12)) {
     awaiting = ''; replyContact(ctc, low); return;
+  }
+
+  /* 현장 긴급출동(배터리·타이어 펑크·비상급유·잠금해제·출장정비) — 비용 | 가능 여부 | 소요시간은
+     일반 견인 표준요금으로 단정하지 않고 '출동 기사님 확인' 안내로 바로 잇는다 (#22477 · v38) */
+  if (isEmergencyAsk(low) && !isTowFeeAsk(low) && !isNearbyShopAsk(low)) {
+    awaiting = '';
+    replyEmergencyCheck();
+    return;
   }
 
   var sec = forcedSec || sectionFromText(low);
