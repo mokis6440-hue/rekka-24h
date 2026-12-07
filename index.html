@@ -4912,6 +4912,31 @@
   .ask-hint .hint-caret { flex: 0 0 auto; font-weight: 700; color: #ff3b6b; }
   .ask-hint.out { opacity: 0; transform: translateY(-50%) translateX(-8px); }  .ask input:focus ~ .ask-hint,
   .ask input:not(:placeholder-shown) ~ .ask-hint { opacity: 0 !important; transform: translateY(-50%) translateX(-6px); transition-duration: .12s; }
+  /* 보내기 버튼 문구 — 첫 화면 빈 입력창에서는 '보내기 ↔ 문의'가 2.8초마다 부드럽게 번갈아,
+     글자를 입력하거나 대화 모드로 들어가면 파란 '보내기'로 고정된다(버튼 폭은 min-width로 고정) */
+  button.ask-send { position: relative; min-width: 76px; }
+  button.ask-send .sd-b {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  @keyframes sdShow {
+    0%, 44% { opacity: 1; }
+    50%, 94% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  button.ask-send .sd-a { animation: sdShow 5.6s ease-in-out infinite; }
+  button.ask-send .sd-b { animation: sdShow 5.6s ease-in-out infinite; animation-delay: -2.8s; }
+  .ask #v-input:not(:placeholder-shown) ~ button.ask-send .sd-a,
+  body.chatting .ask button.ask-send .sd-a { animation: none; opacity: 1; }
+  .ask #v-input:not(:placeholder-shown) ~ button.ask-send .sd-b,
+  body.chatting .ask button.ask-send .sd-b { animation: none; opacity: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    button.ask-send .sd-a, button.ask-send .sd-b { animation: none; }
+    button.ask-send .sd-b { opacity: 0; }
+  }
   .ask button {
     border: 1px solid rgba(255, 255, 255, 0.45);
     background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
@@ -5183,8 +5208,8 @@
   /* ── 접수 말풍선(현장 사진 | 문의 답변) 하단 버튼 — 2026-12-07 사장님 지시 ──
      한 줄을 통째로 쓰는 100% 폭 막대로 칼각 정렬한다.
      ① 차량 정보 입력(위 입력 막대) ② 📩 상황실전송
-     ③ 📤 공유 | 📋 접수 내용 복사(정확히 2등분·높이는 조금 슬림)
-     ④ 010-8753-4982 전문상담  ⑤ 🔊 음성으로 듣기 — 그 밖의 도구 버튼은 맨 아래 */
+     ③ 📤 공유 | 📋 내용 복사 | 🔊 음성 듣기(3등분·슬림 한 줄)
+     ④ 010-8753-4982 전문상담 — 그 밖의 도구 버튼은 맨 아래 */
   #v-log .bub .bub-acts.vh-acts {
     display: flex;
     flex-direction: column;
@@ -5193,7 +5218,7 @@
     gap: 6px;
   }
   #v-log .bub .bub-acts.vh-acts > .bub-act,
-  #v-log .bub .bub-acts.vh-acts > .vh-pair > .bub-act,
+  #v-log .bub .bub-acts.vh-acts > .vh-trio > .bub-act,
   #v-log .bub .bub-acts.vh-acts > .bub-sms-row > .bub-act {
     display: inline-flex;
     flex: 0 0 auto;
@@ -5205,13 +5230,25 @@
     font-size: 12px;
     border-radius: 12px;
   }
-  /* ③ 공유 | 접수 내용 복사 — 좌우 반반, 높이는 기존보다 슬림하게 */
-  #v-log .bub .bub-acts.vh-acts > .vh-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; order: 3; }
-  #v-log .bub .bub-acts.vh-acts > .vh-pair > .bub-act { padding: 7px 10px; font-size: 11.5px; }
+  /* ③ 공유 | 내용 복사 | 음성 듣기 — 한 줄 3등분, 높이는 기존보다 슬림하게 */
+  #v-log .bub .bub-acts.vh-acts > .vh-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; order: 3; }
+  #v-log .bub .bub-acts.vh-acts > .vh-trio > .bub-act {
+    width: auto;
+    min-width: 0;
+    grid-column: auto;            /* 사진 줄의 '한 줄 차지' 규칙을 풀고 3등분 칸에 앉힌다 */
+    justify-self: stretch;
+    padding: 7px 2px;
+    font-size: 10.5px;
+    line-height: 1.2;
+    border-radius: 10px;
+    white-space: nowrap;
+    order: 0;
+  }
   #v-log .bub .bub-acts.vh-acts > .bub-act { order: 8; }               /* 도구 버튼은 맨 아래 */
   #v-log .bub .bub-acts.vh-acts > .bub-act.vh-sms { order: 2; }
   #v-log .bub .bub-acts.vh-acts > .bub-act.vh-consult { order: 4; }
   #v-log .bub .bub-acts.vh-acts > .bub-act.speak { order: 5; }
+  #v-log .bub .bub-acts.vh-acts > .vh-trio > .bub-act.speak { order: 0; width: auto; grid-column: auto; flex: 0 0 auto; }
   #v-log .bub .bub-acts.vh-acts > .bub-sms-row { order: 8; display: flex; flex-direction: column; flex: 0 0 auto; width: 100%; gap: 6px; }
 
   /* 입력창 아래 한 줄: 외국어 상담 안내(높이 최소) */
@@ -5474,9 +5511,15 @@
     box-shadow: 0 8px 20px rgba(225, 29, 72, 0.3);
   }
   .ca-no {
-    background: #eff6ff;
-    border-color: #bfdbfe;
-    color: #1d4ed8;
+    background: #eef2f7;
+    border-color: #cbd5e1;
+    color: #334155;
+  }
+  .ca-mid {
+    background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
+    border-color: #1d4ed8;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
   }
   .ca-btn:active { transform: translateY(1px); }
   @media (prefers-reduced-motion: reduce) { .ca-card { animation: none; } }
@@ -5502,9 +5545,25 @@
     cursor: pointer;
   }
   .bub-sms.attn { animation: smsPulse 1.3s ease-in-out 4; }
-  /* 위치 안내 액션 줄 — 위치 전송 | 내 위치 복사 */
-  .loc-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
-  .loc-acts .bub-sms { margin-top: 4px; }
+  /* 위치 안내 액션 줄 — 위: 상황실 위치 전송 막대(100%) / 아래: 위치 복사 | 위치 공유(반반) */
+  .loc-acts { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .loc-acts .bub-sms { margin-top: 0; width: 100%; }
+  /* 위줄 번호(굵고 크게) + 아래줄 작은 안내 — 두 줄 막대 */
+  .loc-acts .loc-send {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    line-height: 1.2;
+  }
+  .loc-send .ls-tel { font-size: 15px; font-weight: 900; letter-spacing: -0.1px; }
+  .loc-send .ls-sub { font-size: 11px; font-weight: 800; letter-spacing: -0.2px; opacity: .95; }
+  /* 위치 복사 | 위치 공유 — 위 막대와 같은 폭으로 정확히 반반 */
+  .loc-acts .loc-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .loc-acts .loc-two .bub-copy-loc { width: 100%; margin-top: 0; min-height: 34px; }
   .bub-copy-loc {
     display: inline-flex;
     align-items: center;
@@ -6643,7 +6702,7 @@
       </div>
       <input id="v-photo" class="photo-file" type="file" accept="image/*" multiple onchange="pickPhotos(event)" aria-label="갤러리에서 현장 사진 선택">
       <input id="v-photo-cam" class="photo-file" type="file" accept="image/*" capture="environment" onchange="pickPhotos(event)" aria-label="카메라로 현장 사진 촬영">
-      <button type="submit" id="v-send" class="ask-send" aria-label="질문 보내기">보내기</button>
+      <button type="submit" id="v-send" class="ask-send" aria-label="질문 보내기"><span class="sd-a">보내기</span><span class="sd-b" aria-hidden="true">문의</span></button>
     </form>
     <div class="lang-line">🌐 <b>English | 中文 | 日本語 | Tiếng Việt</b> 상담 가능</div>
     <div class="center-spacer tail" aria-hidden="true"></div>
@@ -6657,10 +6716,6 @@
     </div>
 
     <a class="big-call" id="main-call" href="tel:15994984" onclick="return openCallAsk(event)" aria-label="대표번호 1599-4984 — 전문상담이 필요하신지 먼저 묻습니다">대표번호 1599-4984</a>
-
-    <div class="call-2">
-      <a class="btn-call navy" href="tel:01049491079" aria-label="010-4949-1079로 상담 연결">010-4949-1079</a>
-    </div>
 
     <button type="button" class="calc-cta" id="calc-cta" onclick="openCalculator()" aria-label="표준요금계산서 발행 | 예상 견인요금 계산기 열기"><span class="cc-ico" aria-hidden="true">🧮</span>표준요금계산서 발행<span class="cc-tag">바로 계산</span></button>
 
@@ -7155,9 +7210,10 @@
   <div class="ca-card" role="document">
     <button type="button" class="ca-x" onclick="closeCallAsk()" aria-label="닫기 — 전화하지 않음">✕</button>
     <h3 class="ca-title" id="call-ask-title">전문상담이 필요하세요?</h3>
-    <p class="ca-sub"><b>네</b>를 누르면 010-8753-4982 전문상담, <b>아니오</b>를 누르면 1599-4984 대표번호로 바로 연결됩니다.</p>
+    <p class="ca-sub">전문상담은 <b>네</b>, 지금 바로 출동이 필요하시면 <b>상황실</b>, 대표번호로 거시려면 <b>아니오</b>를 눌러 주세요.</p>
     <div class="ca-acts">
       <a class="ca-btn ca-yes" href="tel:01087534982" onclick="callAskPick()"><span class="ca-lbl">네 · 전문상담 연결</span><span class="ca-tel">010-8753-4982</span></a>
+      <a class="ca-btn ca-mid" href="tel:01049491079" onclick="callAskPick()"><span class="ca-lbl">상황실 · 바로출동요청</span><span class="ca-tel">010-4949-1079</span></a>
       <a class="ca-btn ca-no" href="tel:15994984" onclick="callAskPick()"><span class="ca-lbl">아니오 · 대표번호 연결</span><span class="ca-tel">1599-4984</span></a>
     </div>
   </div>
@@ -7729,13 +7785,13 @@ function rkInAppBack() {
 
 /* ── 대표번호 1599-4984 — 바로 걸지 않고 '전문상담이 필요하세요?' 한 번 묻는다 ──
    네 → 010-8753-4982 전문상담 | 아니오 → 1599-4984 대표번호
-   ✕ | 배경 터치 | 폰의 < 는 전화를 걸지 않고 창만 닫는다. */
+   ✕ | 배경 터치 | 폰의 < 는 전화를 걸지 않고 창만 닫는다.
+   (히스토리는 쌓지 않는다 — 미니앱(앱 안)에서 뒤로가기를 건드리지 않게) */
 function openCallAsk(ev) {
   if (ev && ev.preventDefault) ev.preventDefault();
   var box = document.getElementById('call-ask');
   if (!box) return true;                       /* 창이 없으면 평소대로 대표번호 연결 */
   box.hidden = false;
-  rkPush('callask');
   try { box.querySelector('.ca-yes').focus({preventScroll: true}); } catch (e) {}
   return false;
 }
@@ -7743,7 +7799,6 @@ function closeCallAsk() {
   var box = document.getElementById('call-ask');
   if (!box || box.hidden) return;
   box.hidden = true;
-  if (rkView === 'callask') rkBack();           /* 히스토리도 한 칸 되돌린다 */
   var main = document.getElementById('main-call');
   if (main) { try { main.focus({preventScroll: true}); } catch (e) {} }
 }
@@ -7751,7 +7806,6 @@ function closeCallAsk() {
 function callAskPick() {
   var box = document.getElementById('call-ask');
   if (box) box.hidden = true;
-  if (rkView === 'callask') rkBack();
 }
 
 /* 화면의 '✕ 닫기' — 목차 | 섹션 | 지도 어느 창에서든 한 번에 앞 화면(첫 화면 | 대화)으로 */
@@ -8097,9 +8151,9 @@ function startAiTyping(bub, full, log) {
   try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
   var st = {bub: bub, tx: tx, cur: cur, full: full, log: log, timer: null};
   typeState = st;
-  /* 2~3자씩 16ms 간격 — 일반 요금 안내(200~300자)는 1.0~1.5초에 끝난다.
-     아주 긴 상세 안내도 답답하지 않게 청크만 조금 키워 2초 안팎으로 마친다. */
-  var step = len <= 340 ? 3 : Math.min(9, Math.ceil(len / 150));
+  /* 2~4자씩 12ms 간격 — 200~300자 답변은 약 0.9초, 아주 긴 상세 안내도 1초 안팎에 끝난다.
+     (한 번에 쓰는 글자 수만 늘려 아주 긴 답변도 같은 시간 안에 마치게) */
+  var step = Math.max(2, Math.min(18, Math.ceil(len / 85)));
   var i = 0;
   if (reduce || !len) { finishAiTyping(); return; }
   var orb = document.getElementById('orb');
@@ -8111,9 +8165,9 @@ function startAiTyping(bub, full, log) {
     if (i >= len) { tx.textContent = full; finishAiTyping(); return; }
     tx.textContent = full.slice(0, i);
     scrollBubIntoRead(log, bub);   /* 첫 줄이 위로 날아가지 않게 매 글자마다 위치를 잡는다 */
-    st.timer = setTimeout(tick, 16);
+    st.timer = setTimeout(tick, 12);
   }
-  st.timer = setTimeout(tick, 16);
+  st.timer = setTimeout(tick, 12);
 }
 
 function addBub(kind, text) {
@@ -8172,43 +8226,50 @@ function resetSpeakButtons() {
   for (var i = 0; i < bs.length; i++) {
     if (bs[i].getAttribute('data-on') === '1') {
       bs[i].setAttribute('data-on', '0');
-      bs[i].textContent = '🔊 음성으로 듣기';
+      bs[i].textContent = speakLabels(bs[i].parentNode).idle;
     }
   }
+}
+/* 3등분 한 줄(공유 | 내용 복사 | 음성 듣기)에 들어가면 버튼이 좁아 짧은 문구를 쓴다 */
+function speakLabels(host) {
+  var small = !!(host && host.classList && host.classList.contains('vh-trio'));
+  return {idle: small ? '🔊 음성 듣기' : '🔊 음성으로 듣기', busy: small ? '⏹️ 멈추기' : '⏹️ 음성 멈추기'};
 }
 function addListenAction(bub, text) {
   if (!bub) return null;
   var row = bub.querySelector('.bub-acts');
   if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+  var host = row.querySelector('.vh-trio') || row;   /* 3등분 줄이 있으면 그 오른쪽 끝으로 */
+  var L = speakLabels(host);
   var b = document.createElement('button');
   b.type = 'button';
   b.className = 'bub-act speak';
   b.setAttribute('data-on', '0');
-  b.textContent = '🔊 음성으로 듣기';
+  b.textContent = L.idle;
   b.onclick = function () {
     if (b.getAttribute('data-on') === '1') {   /* 읽는 중 → 즉시 멈춤 */
       stopSpeaking();
       b.setAttribute('data-on', '0');
-      b.textContent = '🔊 음성으로 듣기';
+      b.textContent = L.idle;
       return;
     }
     if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
       b.textContent = '이 브라우저는 음성 재생을 지원하지 않아요';
-      setTimeout(function () { b.textContent = '🔊 음성으로 듣기'; }, 2000);
+      setTimeout(function () { b.textContent = L.idle; }, 2000);
       return;
     }
     resetSpeakButtons();
     b.setAttribute('data-on', '1');
-    b.textContent = '⏹️ 음성 멈추기';
+    b.textContent = L.busy;
     var msg = (text == null ? bubbleSpeechText(bub) : String(text));
     speak(msg, null, function () {   /* 끝까지 다 읽으면 버튼 원복 */
       if (b.getAttribute('data-on') === '1') {
         b.setAttribute('data-on', '0');
-        b.textContent = '🔊 음성으로 듣기';
+        b.textContent = L.idle;
       }
     });
   };
-  row.appendChild(b);
+  host.appendChild(b);
   return b;
 }
 
@@ -10450,9 +10511,12 @@ function addBubLoc(lat, lng, acc) {
   acts.className = 'loc-acts';
   var send = document.createElement('button');
   send.type = 'button';
-  send.className = 'bub-sms';
-  send.textContent = '📤 010-4949-1079로 위치 전송';
+  send.className = 'bub-sms loc-send';
+  send.setAttribute('aria-label', '010-4949-1079 상황실로 내 위치 전송');
+  send.innerHTML = '<span class="ls-tel">010-4949-1079</span><span class="ls-sub">상황실로 내위치 전송</span>';
   send.onclick = function () { sendSmsNow(); };
+  var two = document.createElement('div');
+  two.className = 'loc-two';
   var copy = document.createElement('button');
   copy.type = 'button';
   copy.className = 'bub-copy-loc';
@@ -10466,7 +10530,7 @@ function addBubLoc(lat, lng, acc) {
     });
   };
   acts.appendChild(send);
-  acts.appendChild(copy);
+  two.appendChild(copy);
   /* 지인·가족·회사 동료에게 카톡·문자로 바로 공유 */
   var share = document.createElement('button');
   share.type = 'button';
@@ -10492,7 +10556,8 @@ function addBubLoc(lat, lng, acc) {
     }
     fallback();
   };
-  acts.appendChild(share);
+  two.appendChild(share);
+  acts.appendChild(two);
   d.appendChild(acts);
   var note = document.createElement('div');
   note.style.marginTop = '4px';
@@ -10897,7 +10962,7 @@ function setLiveCaption(txt, on) {
   if (form && form.classList) form.classList.toggle('live', !!on);
 }
 
-/* 직전 질문의 '답변 준비(450ms)'를 접는다 — 마이크를 다시 눌렀을 때 옛 질문의 답이 끼어들지 않게 */
+/* 직전 질문의 '답변 준비(130ms)'를 접는다 — 마이크를 다시 눌렀을 때 옛 질문의 답이 끼어들지 않게 */
 function cancelPendingAnswer() {
   askSeq++;
   clearTimeout(typingTimer);
@@ -10963,7 +11028,7 @@ function startListening() {
   rec.onstart = function () {
     if (seq !== voiceSessionId) return;
     listening = true;
-    var wait = Math.max(0, 600 - (Date.now() - connAt));
+    var wait = Math.max(0, 250 - (Date.now() - connAt));
     setTimeout(function () { if (listening && !done && seq === voiceSessionId) vsState('듣고 있어요… 말씀해 주세요', true); }, wait);
   };
 
@@ -11244,7 +11309,7 @@ function addVehicleIntake(b) {
   snd.onclick = function () { sendVehicleSms(b); };
   row.appendChild(snd);
   var pair = document.createElement('div');
-  pair.className = 'vh-pair';
+  pair.className = 'vh-trio';
   var sh = document.createElement('button');
   sh.type = 'button';
   sh.className = 'bub-act share';
@@ -11254,7 +11319,7 @@ function addVehicleIntake(b) {
   var cp = document.createElement('button');
   cp.type = 'button';
   cp.className = 'bub-act copy-intake';
-  cp.textContent = '📋 접수 내용 복사';
+  cp.textContent = '📋 내용 복사';
   cp.onclick = function () {
     copyText(vehicleSmsBody(phInfoOf(b)), function (ok) {
       setToast(ok ? '접수 내용을 복사했어요. 문자 | 카톡에 붙여 넣으세요.' : '길게 눌러 복사해 주세요.');
@@ -11262,7 +11327,7 @@ function addVehicleIntake(b) {
   };
   pair.appendChild(cp);
   row.appendChild(pair);
-  vhConsultAction(row);
+  vhConsultAction(row);          /* ④ 맨 아래 010-8753-4982 전문상담 (100% 막대) */
   b.appendChild(form);
   b.appendChild(row);
   phLocAll();
@@ -11739,7 +11804,7 @@ function showPhotoBubble(list, stamped, partFail) {
   snd.onclick = function () { sendPhotosSms(b); };
   row.appendChild(snd);
   var pair = document.createElement('div');
-  pair.className = 'vh-pair';
+  pair.className = 'vh-trio';
   var sh = document.createElement('button');
   sh.type = 'button';
   sh.className = 'bub-act share';
@@ -11749,7 +11814,7 @@ function showPhotoBubble(list, stamped, partFail) {
   var cp = document.createElement('button');
   cp.type = 'button';
   cp.className = 'bub-act copy-intake';
-  cp.textContent = '📋 접수 내용 복사';
+  cp.textContent = '📋 내용 복사';
   cp.onclick = function () {
     copyText(photoSmsBody((b._photoFiles || photoFiles).length, phInfoOf(b)), function (ok) {
       setToast(ok ? '접수 내용을 복사했어요. 문자 | 카톡에 붙여 넣고 사진을 첨부해 주세요.' : '길게 눌러 복사해 주세요.');
@@ -11757,7 +11822,7 @@ function showPhotoBubble(list, stamped, partFail) {
   };
   pair.appendChild(cp);
   row.appendChild(pair);
-  vhConsultAction(row);
+  vhConsultAction(row);          /* ④ 맨 아래 010-8753-4982 전문상담 (100% 막대) */
   b.appendChild(strip);
   b.appendChild(note);
   b.appendChild(form);
@@ -11828,7 +11893,7 @@ var rkClickBlockUntil = 0;
 function submitVoiceForm(ev) {
   if (ev) ev.preventDefault();
   var now = Date.now();
-  if (now - rkAskAt < 600) return false;   /* 0.6초 안의 중복 보내기는 버린다 */
+  if (now - rkAskAt < 250) return false;   /* 0.25초 안의 중복 보내기만 버린다 — 바로 다음 질문은 즉시 받는다 */
   rkAskAt = now;
   rkClickBlockUntil = now + 450;
   var inp = document.getElementById('v-input');
@@ -14256,7 +14321,7 @@ function handleUser(raw, fromVoice) {
   showTyping(function () { respond(t); }, askSeq);
 }
 
-/* 답변 전 약 450ms: 점 세 개 말풍선 + 로고 응답 파동 */
+/* 답변 전 약 130ms: 점 세 개 말풍선 + 로고 응답 파동 (즉시 답하는 느낌) */
 var typingTimer = null, speakTimer = null, speakSeq = 0, askSeq = 0, typingBub = null;
 
 function showTyping(done, turn) {
@@ -14281,7 +14346,7 @@ function showTyping(done, turn) {
     if (orb) orb.classList.remove('thinking');
     if (myTurn !== askSeq) return;   /* 마이크를 다시 눌러 이 질문을 접었으면 옛 답을 하지 않는다 */
     done();
-  }, 450);
+  }, 130);
 }
 
 /* ── 주변 수리업체(공업사 | 정비소 | 카센터) 차종별 안내 ──
