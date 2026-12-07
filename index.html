@@ -12194,7 +12194,7 @@ function renderQuoteTablePng(o) {
     var IW = AW - 44;
     var LH = 24;                      /* 한 줄 높이 */
     var model = {rows: [], h: 0};
-    var maxW = IW - (RK_SEAL ? 104 : 0);   /* 직인 자리만큼은 비워 둔다 */
+    var maxW = IW - (RK_SEAL ? 112 : 0);   /* 직인 자리만큼은 비워 둔다 */
     function txtW(t, font) { meas.font = font; return meas.measureText(t).width; }
     function push(cells) {
       var row = {cells: []}, maxN = 0, k, c;
@@ -12251,7 +12251,7 @@ function renderQuoteTablePng(o) {
       if (model.ceoRow != null) {
         for (i = 0; i < model.ceoRow && i < model.rows.length; i++) acc += model.rows[i].h;
       }
-      model.seal = {cx: IW - 46, cy: acc + 16, r: 44};
+      model.seal = {cx: IW - 54, cy: acc + 16, r: 50};
     }
     return model;
   }
