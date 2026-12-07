@@ -1951,28 +1951,10 @@
     45%  { transform: rotate(2deg) translateY(-.6px); }
     100% { transform: rotate(7deg) translateY(0); }
   }
-  /* 2026-12-07 사장님 지시(#21918) — 가끔 한 번씩 바람에 천이 위로 휙 뒤집혔다가 펴진다 */
-  .love-wrap .acc-umb .umb-flip { transform-box: fill-box; transform-origin: 50% 100%; }
-  .w-rain .acc-umb .umb-flip, .w-snow .acc-umb .umb-flip, .w-wind .acc-umb .umb-flip { animation: umbFlip 12s linear infinite; }
-  .love-wrap-woman .acc-umb .umb-flip { animation-delay: 3.4s; }   /* 남녀가 번갈아 뒤집히게 */
-  @keyframes umbFlip {
-    /* 2026-12-07 사장님 지시(#22566) — 중간 프레임을 촘촘히 넣어 툭 끊기지 않고
-       바람에 스르륵 젖혀졌다가 부드럽게 펴지게 (쭈그러듦 → 뒤집힘 → 펴짐 + 살짝 좌우 기울기) */
-    0%, 83%   { transform: scaleY(1) rotate(0deg) translateY(0); }
-    84.4%     { transform: scaleY(.55) rotate(-1.6deg) translateY(-.3px); }    /* 바람에 천이 쭈그러들며 */
-    85.6%     { transform: scaleY(.08) rotate(-4.2deg) translateY(-.85px); }   /* 팽팽하게 펴졌다가 */
-    86.8%     { transform: scaleY(-.72) rotate(-3.6deg) translateY(-1.45px); } /* 뒤로 접혀 젖혀짐 */
-    88.2%     { transform: scaleY(-1) rotate(-1deg) translateY(-1.7px); }      /* 완전히 뒤집힘 */
-    89.6%     { transform: scaleY(-.84) rotate(1.3deg) translateY(-1.1px); }   /* 다시 펴지기 시작 */
-    91.0%     { transform: scaleY(-.16) rotate(2.5deg) translateY(-.45px); }
-    92.4%     { transform: scaleY(.64) rotate(1deg) translateY(.1px); }
-    94.0%     { transform: scaleY(1.08) rotate(-.7deg) translateY(-.45px); }   /* 퍼지며 살짝 튐 */
-    95.6%     { transform: scaleY(.96) rotate(.35deg) translateY(.12px); }
-    97%, 100% { transform: scaleY(1) rotate(0deg) translateY(0); }
-  }
+  /* 2026-12-07 사장님 지시(#22673 "우산 접히는건 빼자") — 우산이 뒤집히거나 접히던 애니메이션(#21918 | #22566)은 없앴다.
+     바람에 살짝 기울며 흔들리는 움직임만 남긴다. */
   @media (prefers-reduced-motion: reduce) {
     .w-wind .acc-umb, .w-rain .acc-umb, .w-snow .acc-umb { animation: none; }
-    .acc-umb .umb-flip { animation: none !important; }
   }
   .w-snow .acc-hat, .w-snow .acc-scarf { display: block; }
   .love-fig {
@@ -6976,7 +6958,7 @@
 
       <div class="love-wrap love-wrap-man">
         <svg class="love-acc acc-umb" viewBox="0 0 34 26">
-          <g class="umb-flip">
+          <g>
             <path d="M17 2.6C9.2 2.6 3 6.6 2 12.4h30C31 6.6 24.8 2.6 17 2.6z" fill="#8fc7e8"/>
             <path d="M17 2.6c3.5 0 6.3 4.3 6.8 9.8H10.2C10.7 6.9 13.5 2.6 17 2.6z" fill="#eaf7ff"/>
             <path d="M2 12.4q2.5 1.5 5 0 2.5 1.5 5 0 2.5 1.5 5 0 2.5 1.5 5 0 2.5 1.5 5 0 2.5 1.5 5 0" fill="#b8dcf3" stroke="#7fb7de" stroke-width=".6"/>
@@ -7025,7 +7007,7 @@
 
       <div class="love-wrap love-wrap-woman">
         <svg class="love-acc acc-umb" viewBox="0 0 34 26">
-          <g class="umb-flip">
+          <g>
             <path d="M17 2.6C9.2 2.6 3 6.6 2 12.4h30C31 6.6 24.8 2.6 17 2.6z" fill="#f7a8c4"/>
             <path d="M17 2.6c3.5 0 6.3 4.3 6.8 9.8H10.2C10.7 6.9 13.5 2.6 17 2.6z" fill="#ffe4ee"/>
             <path d="M2 12.4q2.5 1.5 5 0 2.5 1.5 5 0 2.5 1.5 5 0 2.5 1.5 5 0 2.5 1.5 5 0 2.5 1.5 5 0" fill="#ffc7dc" stroke="#f08bb0" stroke-width=".6"/>
