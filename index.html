@@ -5533,8 +5533,9 @@
     white-space: nowrap;
     cursor: pointer;
   }
-  .calc-biz-act .biz-ok { background: #b45309; color: #fff; box-shadow: 0 2px 6px rgba(180, 83, 9, 0.28); }
+  .calc-biz-act .biz-ok { flex: 1 1 auto; background: #b45309; color: #fff; box-shadow: 0 2px 6px rgba(180, 83, 9, 0.28); }
   .calc-biz-act .biz-del { background: #ffffff; color: #8a5a20; border: 1.5px solid #c48a4b; }
+  .calc-biz-act .biz-close { background: #ffffff; color: #4b5563; border: 1.5px solid #d1d5db; }
   .calc-biz-state { flex: 1 1 100%; font-size: 10px; font-weight: 800; line-height: 1.5; color: var(--green); word-break: keep-all; }
   @media (prefers-color-scheme: dark) {
     .calc-biz { background: #241608; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
@@ -5543,6 +5544,7 @@
     .calc-biz-grid > label > span { color: #f0c98a; }
     .calc-biz-grid input { border-color: #b45309; }
     .calc-biz-act .biz-del { background: transparent; color: #fcd34d; border-color: #8a5a20; }
+    .calc-biz-act .biz-close { background: transparent; color: #e5e7eb; border-color: #4b5563; }
     .calc-biz-state { color: #6ee7b7; }
   }
 
@@ -5617,7 +5619,7 @@
   .calc-btn.sms { background: #ecfdf5; color: #047857; box-shadow: inset 0 0 0 1.5px #a7f3d0; }
   .calc-btn.mail { background: #eff6ff; color: #1d4ed8; box-shadow: inset 0 0 0 1.5px #bfdbfe; }
   .calc-btn.img { grid-column: 1 / -1; padding: 12px 8px; background: linear-gradient(135deg, #fdf2f8 0%, #fbe0ee 100%); color: #9d174d; box-shadow: inset 0 0 0 1.5px #f5b8d3, 0 4px 12px rgba(190, 18, 60, 0.10); }
-  .calc-btn.bizopen { grid-column: 1 / -1; min-height: 46px; padding: 11px 8px; border: 2px solid #b45309; background: linear-gradient(100deg, #fde68a 0%, #fbbf24 46%, #f59e0b 100%); color: #3b1d00; font-size: 12px; box-shadow: 0 4px 12px rgba(180, 83, 9, 0.22); }
+  /* 사업자 정보 입력 버튼은 산출 내역 위 막대(.calc-biz-bar) 하나만 — 아래 큰 버튼은 두지 않는다 */
   .calc-btn:active { transform: translateY(1px); }
   .calc-state { margin-top: 6px; font-size: 10.5px; font-weight: 700; color: var(--green); text-align: center; word-break: keep-all; }
   .calc-state.err { color: var(--red); }
@@ -6295,7 +6297,7 @@
 
 
           <details class="calc-biz calc-biz-bar" id="calc-biz-bar">
-            <summary>
+            <summary onclick="rkBizPushHist()">
               <span class="cb-main"><span class="cb-ico" aria-hidden="true">🏷️</span><span class="cb-ttl">기사 본인 사업자 정보 입력 | 수정</span></span>
               <span class="cb-note">내 폰에 저장 <span class="cb-car" aria-hidden="true">▾</span></span>
             </summary>
@@ -6311,8 +6313,9 @@
               <label for="bz2-item"><span>종목</span><input id="bz2-item" type="text" autocomplete="off" maxlength="20" placeholder="예) 자동차 견인" aria-label="종목"></label>
             </div>
             <div class="calc-biz-act">
-              <button type="button" class="biz-ok" onclick="saveBiz2()">내 폰에 저장</button>
+              <button type="button" class="biz-close" onclick="closeCalcBiz('bar')">← 이전</button>
               <button type="button" class="biz-del" onclick="clearBiz2()">공란 비우기</button>
+              <button type="button" class="biz-ok" onclick="saveBiz2()">저장 후 다음 →</button>
               <span class="calc-biz-state" id="bz2-state"></span>
             </div>
           </details>
@@ -6320,7 +6323,6 @@
           <div class="calc-out" id="c-out" aria-live="polite"></div>
 
           <div class="calc-acts">
-            <button type="button" class="calc-btn bizopen" onclick="openCalcBiz()">🏷️ 기사 사업자 정보 입력 | 수정</button>
             <button type="button" class="calc-btn copy" onclick="copyCalc()">📋 내역 복사</button>
             <button type="button" class="calc-btn png" onclick="saveCalcPng()">🖼️ PNG 저장</button>
             <button type="button" class="calc-btn share" onclick="shareCalcPng()">📤 공유 (팩스 | 카톡)</button>
@@ -6984,6 +6986,14 @@ function rkLeaveIfHome() {
 
 /* 폰의 < — popstate가 오면 그 상태에 맞춰 앱을 닫지 않고 화면만 정리한다 */
 function rkOnPopstate(ev) {
+  /* 사업자 입력 패널이 열려 있으면 먼저 패널만 접는다(계산기는 그대로 — 폰의 < 한 번) */
+  var bizBar = calcGet('calc-biz-bar');
+  if (bizBar && bizBar.open && !(ev.state && ev.state.rkBiz)) {
+    rkBizHist = false;                     /* toggle 핸들러가 또 되돌리지 않게 먼저 내린다 */
+    rkBizPushed = false;
+    bizBar.open = false;
+    return;
+  }
   var st = (ev.state && ev.state.rkView) ? ev.state.rkView : 'home';
   if (rkBackLock) rkBackLock = false;            /* 화면 버튼으로 이미 닫은 경우 */
   var closing = rkCloseToBase;                   /* ✕ 닫기: 목차까지 한 번에 물러나는 중 */
@@ -6995,6 +7005,31 @@ function rkOnPopstate(ev) {
   if (!ev.state || ev.state.rkBase) rkLeaveIfHome();
 }
 try { window.addEventListener('popstate', rkOnPopstate); } catch (e) {}
+
+/* 사업자 입력 패널 — 열면 히스토리 한 칸을 차지하고, 닫으면 그 칸을 되돌린다.
+   그래서 폰의 < 가 계산기를 닫기 전에 열린 패널부터 접는다. */
+var rkBizHist = false, rkBizPushed = false;
+/* 패널을 여는 순간(제스처 안에서) 히스토리 한 칸을 쌓는다 — toggle 이벤트를 기다리지 않는다 */
+function rkBizPushHist() {
+  if (rkBizHist) return;
+  rkBizHist = true;
+  var framed = false;
+  try { framed = window.self !== window.top; } catch (e) { framed = true; }
+  if (framed) return;                       /* 미니앱(앱 안)은 앱의 뒤로가기를 방해하지 않는다 */
+  try { history.pushState({rkView: rkView, rkBiz: 1}, ''); rkBizPushed = true; }
+  catch (e2) { rkBizPushed = false; }
+}
+function rkBizWithdrawHist() {
+  if (!rkBizHist) return;
+  rkBizHist = false;
+  if (rkBizPushed) { rkBizPushed = false; try { history.back(); } catch (e) {} }
+}
+function rkBizToggleHandler() {
+  var d = calcGet('calc-biz-bar');
+  if (!d) return;
+  if (d.open) rkBizPushHist();              /* 이미 쌓였으면 무시 */
+  else rkBizWithdrawHist();
+}
 
 /* 대화 화면으로 들어간다 — 마이크 | 로고 클릭이나 보내기(제스처) 안에서 부른다 */
 function rkEnterChat(keepHome) {
@@ -11883,6 +11918,8 @@ function bizSaveFrom(prefix) {
     bizStateAt(stId, '저장했어요 | 이 폰에만 보관합니다.');
     bizStateAt(other, '저장했어요 | 산출 내역과 표준요금표 이미지에 그대로 들어갑니다.');
     bizFillForm();
+    try { setToast('사업자 정보를 저장했어요. 아래 산출 내역에 바로 반영됐습니다.'); } catch (e) {}
+    closeCalcBiz('out');            /* 저장하면 입력 패널을 접고 산출 내역으로 내려간다 */
   } else {
     bizStateAt(stId, '이 브라우저에서는 저장이 안 돼요. 시크릿 모드를 끄고 다시 해 주세요.', true);
   }
@@ -11907,6 +11944,7 @@ function clearBiz2() { bizClearFrom('bz2-'); }
 function openCalcBiz() {
   var d = calcGet('calc-biz-bar');
   if (!d) return;
+  rkBizPushHist();                        /* 폰의 < 로 먼저 접을 수 있게 히스토리 한 칸 */
   var p = d.parentNode;
   while (p && p.nodeType === 1) {
     if (p.tagName === 'DETAILS' && !p.open) p.open = true;
@@ -11931,6 +11969,34 @@ function openCalcBiz() {
     }, 430);
   }
   if (window.__rkStat) { try { window.__rkStat('calc_biz_open', '요금'); } catch (e) {} }
+}
+/* 계산기 단독 창(.fv-body) 안에서 목표 지점으로 부드럽게 이동.
+   details가 접히며 레이아웃이 바뀌는 중이라 scrollIntoView가 취소되는 경우가 있어
+   스크롤 컨테이너를 직접 계산해 움직이고, 안 움직였으면 바로 점프한다. */
+function calcScrollTo(el, block) {
+  if (!el) return;
+  setTimeout(function () {
+    var box = null;
+    try { box = el.closest ? el.closest('.fv-body') : null; } catch (e) {}
+    if (!box) {
+      try { el.scrollIntoView({behavior: 'smooth', block: block || 'start'}); }
+      catch (e2) { try { el.scrollIntoView(); } catch (e3) {} }
+      return;
+    }
+    var r1 = box.getBoundingClientRect(), r2 = el.getBoundingClientRect();
+    var pad = (block === 'center') ? Math.max(24, (box.clientHeight - r2.height) / 2) : 10;
+    var top = Math.max(0, Math.round(box.scrollTop + (r2.top - r1.top) - pad));
+    try { box.scrollTo({top: top, behavior: 'smooth'}); } catch (e4) { box.scrollTop = top; }
+    setTimeout(function () {                      /* 부드러운 스크롤이 먹히지 않으면 바로 이동 */
+      if (Math.abs(box.scrollTop - top) > 60) { try { box.scrollTop = top; } catch (e5) {} }
+    }, 420);
+  }, 70);
+}
+/* 입력 패널을 접는다 — 저장 후에는 산출 내역으로, ← 이전은 막대 자리로 스크롤 */
+function closeCalcBiz(where) {
+  var d = calcGet('calc-biz-bar');
+  if (d && d.open) d.open = false;              /* toggle 핸들러가 히스토리 한 칸도 정리한다 */
+  calcScrollTo((where === 'bar') ? d : calcGet('c-out'), (where === 'bar') ? 'center' : 'start');
 }
 /* 막대 자체가 열기 | 닫기를 보여 준다 — 상호를 노출하지 않는다 */
 
@@ -12761,6 +12827,8 @@ function openCalculator(sec) {
 (function calcInit() {
   var sec = calcGet('calc-box');
   if (!sec) return;
+  var bar = calcGet('calc-biz-bar');
+  if (bar) bar.addEventListener('toggle', rkBizToggleHandler);
   bizFillForm();
   var evs = ['input', 'change'];
   for (var i = 0; i < evs.length; i++) {
