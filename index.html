@@ -12431,11 +12431,12 @@ function renderQuoteTablePng(o) {
   if (sb.seal) drawSeal(x, P + 22 + sb.seal.cx, y + sb.seal.cy, sb.seal.r);
   y += stampH + 16;
 
-  /* 바닥 연락처 — 010-4949-1079는 빼고 렉카연대 대표번호 + 전문상담(기사 입력 시 그 번호), 가운데 정렬 */
+  /* 바닥 연락처 — 렉카연대 대표번호 (+ 기사님이 입력한 연락처가 있을 때만 그 번호), 가운데 정렬
+     사장님 개인번호(010-8753-4982)는 기사용 출력물에 절대 넣지 않는다 */
   x.fillStyle = '#7b6a72'; x.font = '700 18px ' + FT;
   x.fillText(o.footer || '국토교통부 고시 「구난형 특수자동차 운임 | 요금표」(2020.10.1 시행 | 부가세 포함) 기준', P + 2, y + 18);
   var footTel = bizGet('tel');
-  var footTx = RK_FOOT || ('렉카연대 1599-4984 | ' + (footTel && footTel.indexOf('1599-4984') !== 0 ? footTel : '010-8753-4982') + ' | 전국 24시간 출동');
+  var footTx = RK_FOOT || ('렉카연대 1599-4984 | ' + ((footTel && footTel.indexOf('1599-4984') !== 0) ? (footTel + ' | ') : '') + '전국 24시간 출동');
   x.fillStyle = '#c2185b'; x.font = '900 17px ' + FT;
   x.textAlign = 'center';
   x.fillText(footTx, W / 2, y + 50);
