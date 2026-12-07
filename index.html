@@ -5533,6 +5533,13 @@
     .calc-biz-state { color: #6ee7b7; }
   }
 
+  /* 🏷️ 결과 카드 바로 위 — 가로 100% 사업자 정보 막대 (누르면 그 자리에서 입력 창이 펼쳐진다) */
+  .calc-biz-bar { margin: 13px 0 9px; }
+  .calc-biz-bar > summary { min-height: 50px; padding: 12px 13px; gap: 4px 7px; font-size: 12.5px; }
+  .calc-biz-bar > summary .cb-ico { font-size: 15px; }
+  .calc-biz-bar > summary .cb-note { padding: 4px 8px; font-size: 9.5px; }
+  .calc-biz-bar .calc-biz-grid { padding-top: 3px; }
+
   .calc-out { margin-top: 9px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--card); overflow: hidden; }
   .co-head {
     display: flex;
@@ -5556,7 +5563,11 @@
   .co-total { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; border-top: 1.5px solid #f6a9c6; background: var(--violet-soft); }
   .co-total .k { font-size: 11px; font-weight: 900; color: var(--violet); letter-spacing: -0.2px; }
   .co-total .v { font-size: 16px; font-weight: 900; color: var(--violet); letter-spacing: -0.4px; }
-  .co-stamp { margin: 0 10px 9px; padding: 7px 9px; border: 1px dashed #f2c4d4; border-radius: 8px; background: var(--card); font-size: 10px; line-height: 1.55; color: var(--text); word-break: keep-all; white-space: pre-line; }
+  /* 작성 박스 — 누르면 그 자리에서 사업자 정보 입력 창이 펼쳐진다 */
+  .co-stamp { display: flex; align-items: center; gap: 7px; margin: 0 10px 9px; padding: 8px 9px 8px 10px; border: 1.5px dashed #f2a9c6; border-radius: 8px; background: #fff6fa; font-size: 10px; line-height: 1.55; color: var(--text); word-break: keep-all; cursor: pointer; }
+  .co-stamp .cs-tx { flex: 1 1 auto; min-width: 0; white-space: pre-line; }
+  .co-stamp .cs-edit { flex: 0 0 auto; align-self: center; padding: 5px 8px; border-radius: 999px; background: linear-gradient(135deg, #fcd34d 0%, #f59e0b 100%); color: #442500; font-size: 9px; font-weight: 900; line-height: 1.15; letter-spacing: -0.2px; white-space: nowrap; box-shadow: 0 2px 6px rgba(180, 83, 9, 0.24); }
+  .co-stamp:active { background: #ffe9f3; }
   .co-stamp b { color: var(--blue); }
 
   .calc-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
@@ -5593,6 +5604,7 @@
   .calc-btn.sms { background: #ecfdf5; color: #047857; box-shadow: inset 0 0 0 1.5px #a7f3d0; }
   .calc-btn.mail { background: #eff6ff; color: #1d4ed8; box-shadow: inset 0 0 0 1.5px #bfdbfe; }
   .calc-btn.img { grid-column: 1 / -1; padding: 12px 8px; background: linear-gradient(135deg, #fdf2f8 0%, #fbe0ee 100%); color: #9d174d; box-shadow: inset 0 0 0 1.5px #f5b8d3, 0 4px 12px rgba(190, 18, 60, 0.10); }
+  .calc-btn.bizopen { grid-column: 1 / -1; min-height: 46px; padding: 11px 8px; border: 2px solid #b45309; background: linear-gradient(100deg, #fde68a 0%, #fbbf24 46%, #f59e0b 100%); color: #3b1d00; font-size: 12px; box-shadow: 0 4px 12px rgba(180, 83, 9, 0.22); }
   .calc-btn:active { transform: translateY(1px); }
   .calc-state { margin-top: 6px; font-size: 10.5px; font-weight: 700; color: var(--green); text-align: center; word-break: keep-all; }
   .calc-state.err { color: var(--red); }
@@ -5600,6 +5612,12 @@
   .calc-shot[hidden] { display: none; }
   .calc-shot .cs-cap { margin-bottom: 4px; font-size: 10px; line-height: 1.5; color: var(--muted); text-align: center; word-break: keep-all; }
   .calc-shot img { display: block; width: 100%; border: 1px solid var(--border); border-radius: 10px; }
+  @media (prefers-color-scheme: dark) {
+    .calc-biz-bar > summary .cb-note { background: #2a1a08; color: #fcd34d; border-color: #b45309; }
+    .co-stamp { background: #2a1a22; border-color: #8a5a20; }
+    .co-stamp:active { background: #35212b; }
+    .calc-btn.bizopen { background: linear-gradient(100deg, #92400e 0%, #b45309 46%, #d97706 100%); color: #fff7e0; border-color: #f59e0b; }
+  }
   /* ── 요금 안내표 이미지 미리보기 시트 — 길게 눌러 저장 | 공유 버튼 ── */
   .qimg-sheet {
     position: fixed;
@@ -6277,9 +6295,33 @@
             </div>
           </details>
 
+          <details class="calc-biz calc-biz-bar" id="calc-biz-bar">
+            <summary>
+              <span class="cb-main"><span class="cb-ico" aria-hidden="true">🏷️</span><span class="cb-ttl">기사 본인 사업자 정보 입력 | 수정</span></span>
+              <span class="cb-note"><span id="biz-bar-now">렉카연대</span> <span class="cb-car" aria-hidden="true">▾</span></span>
+            </summary>
+            <p class="calc-biz-why">상호 | 대표자 | 담당자 | 사업자등록번호 | 사업장 소재지 | 업태 | 종목 | 연락처를 넣고 <b>내 폰에 저장</b>을 누르면 바로 아래 산출 내역과 표준요금표 이미지 | 문자 | 메일에 그대로 들어갑니다. 이 폰에만 저장되고 서버로 보내지 않습니다.</p>
+            <div class="calc-biz-grid">
+              <label for="bz2-name"><span>상호</span><input id="bz2-name" type="text" autocomplete="off" maxlength="30" placeholder="예) ○○렉카" aria-label="상호"></label>
+              <label for="bz2-ceo"><span>대표자</span><input id="bz2-ceo" type="text" autocomplete="off" maxlength="20" placeholder="대표자 성명" aria-label="대표자"></label>
+              <label for="bz2-mgr"><span>담당자</span><input id="bz2-mgr" type="text" autocomplete="off" maxlength="20" placeholder="담당자 성명" aria-label="담당자"></label>
+              <label for="bz2-no"><span>사업자등록번호</span><input id="bz2-no" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000-00-00000" aria-label="사업자등록번호"></label>
+              <label for="bz2-tel"><span>연락처</span><input id="bz2-tel" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="010-0000-0000" aria-label="연락처"></label>
+              <label class="bz-wide" for="bz2-addr"><span>사업장 소재지</span><input id="bz2-addr" type="text" autocomplete="off" maxlength="80" placeholder="예) 경기도 ○○시 ○○로 00" aria-label="사업장 소재지"></label>
+              <label for="bz2-type"><span>업태</span><input id="bz2-type" type="text" autocomplete="off" maxlength="20" placeholder="예) 서비스업" aria-label="업태"></label>
+              <label for="bz2-item"><span>종목</span><input id="bz2-item" type="text" autocomplete="off" maxlength="20" placeholder="예) 자동차 견인" aria-label="종목"></label>
+            </div>
+            <div class="calc-biz-act">
+              <button type="button" class="biz-ok" onclick="saveBiz2()">내 폰에 저장</button>
+              <button type="button" class="biz-del" onclick="clearBiz2()">공란 비우기</button>
+              <span class="calc-biz-state" id="bz2-state"></span>
+            </div>
+          </details>
+
           <div class="calc-out" id="c-out" aria-live="polite"></div>
 
           <div class="calc-acts">
+            <button type="button" class="calc-btn bizopen" onclick="openCalcBiz()">🏷️ 기사 사업자 정보 입력 | 수정</button>
             <button type="button" class="calc-btn copy" onclick="copyCalc()">📋 내역 복사</button>
             <button type="button" class="calc-btn png" onclick="saveCalcPng()">🖼️ PNG 저장</button>
             <button type="button" class="calc-btn share" onclick="shareCalcPng()">📤 공유 (팩스 | 카톡)</button>
@@ -11685,14 +11727,15 @@ function bizTradeLine() {
   if (s) return '종목 ' + s;
   return '';
 }
+/* 표준요금계산서 양식 — 상호는 맨 윗줄 단독, 바로 아래 줄에 사업자등록번호, 그 아래에 대표 | 담당자 | 소재지 | 업태·종목 | 연락처 */
 function bizLines() {
   var b = bizLoad();
   if (!b) return ['렉카연대', '1599-4984'];
   var l = [];
   l.push(b.name ? b.name : '렉카연대');
+  if (b.no) l.push('사업자등록번호 ' + b.no);
   if (b.ceo) l.push('대표 ' + b.ceo);
   if (b.mgr) l.push('담당자 ' + b.mgr);
-  if (b.no) l.push('사업자등록번호 ' + b.no);
   if (b.addr) l.push('소재지 ' + b.addr);
   var tr = bizTradeLine();
   if (tr) l.push(tr);
@@ -11708,46 +11751,102 @@ function bizTextBlock() {
   if (!b.tel) out.push('문의 1599-4984 | 010-4949-1079');
   return out;
 }
+var BIZ_FIELDS = ['name', 'ceo', 'mgr', 'no', 'tel', 'addr', 'type', 'item'];
+/* 입력 창은 두 곳(계산기 위 배너 · 결과 카드 위 막대) — 접두어만 다르고 같은 값을 쓴다 */
+function bizFillOne(prefix, b) {
+  for (var i = 0; i < BIZ_FIELDS.length; i++) {
+    var el = calcGet(prefix + BIZ_FIELDS[i]);
+    if (el) el.value = b[BIZ_FIELDS[i]] || '';
+  }
+}
 function bizFillForm() {
   var b = bizLoad() || {};
-  var map = {'bz-name': 'name', 'bz-ceo': 'ceo', 'bz-mgr': 'mgr', 'bz-no': 'no', 'bz-tel': 'tel', 'bz-addr': 'addr', 'bz-type': 'type', 'bz-item': 'item'};
-  for (var id in map) { if (map.hasOwnProperty(id)) { var el = calcGet(id); if (el) el.value = b[map[id]] || ''; } }
+  bizFillOne('bz-', b);
+  bizFillOne('bz2-', b);
 }
-function bizState(msg, err) {
-  var el = calcGet('bz-state');
+function bizCollect(prefix) {
+  var v = {};
+  for (var i = 0; i < BIZ_FIELDS.length; i++) {
+    var el = calcGet(prefix + BIZ_FIELDS[i]);
+    v[BIZ_FIELDS[i]] = el ? String(el.value || '').replace(/^\s+|\s+$/g, '') : '';
+  }
+  return v;
+}
+function bizStateAt(id, msg, err) {
+  var el = calcGet(id);
   if (!el) return;
   el.textContent = msg || '';
   el.style.color = err ? '#dc2626' : '';
 }
-function saveBiz() {
-  var v = {
-    name: ((calcGet('bz-name') || {}).value || '').trim(),
-    ceo: ((calcGet('bz-ceo') || {}).value || '').trim(),
-    mgr: ((calcGet('bz-mgr') || {}).value || '').trim(),
-    no: ((calcGet('bz-no') || {}).value || '').trim(),
-    tel: ((calcGet('bz-tel') || {}).value || '').trim(),
-    addr: ((calcGet('bz-addr') || {}).value || '').trim(),
-    type: ((calcGet('bz-type') || {}).value || '').trim(),
-    item: ((calcGet('bz-item') || {}).value || '').trim()
-  };
-  if (!v.name && !v.ceo && !v.mgr && !v.no && !v.tel && !v.addr && !v.type && !v.item) {
-    bizState('입력한 값이 없습니다. 기본 각인(렉카연대 | 1599-4984)을 씁니다.', true);
+function bizState(msg, err) { bizStateAt('bz-state', msg, err); }
+function bizSaveFrom(prefix) {
+  var stId = prefix + 'state';
+  var other = (prefix === 'bz-') ? 'bz2-state' : 'bz-state';
+  var v = bizCollect(prefix), any = false, k;
+  for (k in v) { if (v.hasOwnProperty(k) && v[k]) { any = true; break; } }
+  if (!any) {
+    bizStateAt(stId, '입력한 값이 없습니다. 기본 각인(렉카연대 | 1599-4984)을 씁니다.', true);
     return;
   }
-  try {
-    localStorage.setItem(BIZ_KEY, JSON.stringify(v));
-    bizState('저장했어요 | 이 폰에만 보관합니다.');
-  } catch (e) {
-    bizState('이 브라우저에서는 저장이 안 돼요. 시크릿 모드를 끄고 다시 해 주세요.', true);
+  var ok = true;
+  try { localStorage.setItem(BIZ_KEY, JSON.stringify(v)); } catch (e) { ok = false; }
+  if (ok) {
+    bizStateAt(stId, '저장했어요 | 이 폰에만 보관합니다.');
+    bizStateAt(other, '저장했어요 | 산출 내역과 표준요금표 이미지에 그대로 들어갑니다.');
+    bizFillForm();
+  } else {
+    bizStateAt(stId, '이 브라우저에서는 저장이 안 돼요. 시크릿 모드를 끄고 다시 해 주세요.', true);
   }
   calcRender();
 }
-function clearBiz() {
+function bizClearFrom(prefix) {
   try { localStorage.removeItem(BIZ_KEY); } catch (e) {}
-  var ids = ['bz-name', 'bz-ceo', 'bz-mgr', 'bz-no', 'bz-tel', 'bz-addr', 'bz-type', 'bz-item'];
-  for (var i = 0; i < ids.length; i++) { var el = calcGet(ids[i]); if (el) el.value = ''; }
-  bizState('비웠어요. 기본 각인(렉카연대 | 1599-4984)으로 돌아갑니다.');
+  var stId = prefix + 'state';
+  var other = (prefix === 'bz-') ? 'bz2-state' : 'bz-state';
+  bizFillOne('bz-', {});
+  bizFillOne('bz2-', {});
+  bizStateAt(stId, '비웠어요. 기본 각인(렉카연대 | 1599-4984)으로 돌아갑니다.');
+  bizStateAt(other, '');
   calcRender();
+}
+function saveBiz() { bizSaveFrom('bz-'); }
+function clearBiz() { bizClearFrom('bz-'); }
+function saveBiz2() { bizSaveFrom('bz2-'); }
+function clearBiz2() { bizClearFrom('bz2-'); }
+
+/* 결과 카드 위 막대 — 누르면 그 자리에서 사업자 정보 입력 창을 펼친다 */
+function openCalcBiz() {
+  var d = calcGet('calc-biz-bar');
+  if (!d) return;
+  var p = d.parentNode;
+  while (p && p.nodeType === 1) {
+    if (p.tagName === 'DETAILS' && !p.open) p.open = true;
+    p = p.parentNode;
+  }
+  bizFillOne('bz2-', bizLoad() || {});
+  d.open = true;
+  var target = null, i, el;
+  for (i = 0; i < BIZ_FIELDS.length; i++) {
+    el = calcGet('bz2-' + BIZ_FIELDS[i]);
+    if (el && !String(el.value || '').replace(/^\s+|\s+$/g, '')) { target = el; break; }
+  }
+  if (!target) target = calcGet('bz2-name');
+  setTimeout(function () {
+    try { d.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    catch (e) { try { d.scrollIntoView(); } catch (e2) {} }
+  }, 30);
+  if (target) {
+    setTimeout(function () {
+      try { target.focus({ preventScroll: true }); }
+      catch (e) { try { target.focus(); } catch (e2) {} }
+    }, 430);
+  }
+  if (window.__rkStat) { try { window.__rkStat('calc_biz_open', '요금'); } catch (e) {} }
+}
+/* 막대 옆 배지에 지금 각인되는 상호를 보여 준다 */
+function bizBarSync() {
+  var el = calcGet('biz-bar-now');
+  if (el) el.textContent = bizName();
 }
 
 /* ── 입력값 → 표준요금표 산출 ── */
@@ -11925,20 +12024,42 @@ function calcRender() {
 
   var stamp = document.createElement('div');
   stamp.className = 'co-stamp';
+  stamp.setAttribute('role', 'button');
+  stamp.setAttribute('tabindex', '0');
+  stamp.setAttribute('aria-label', '기사 사업자 정보 입력 | 수정 — 누르면 입력 칸이 열립니다');
   var sl = bizLines();
   var custom = !!bizLoad();
   var stampTxt;
   if (!custom) {
     stampTxt = '작성: ' + sl.join(' | ');
   } else {
-    stampTxt = '작성: ' + sl[0] + (sl[1] ? ' | ' + sl[1] : '');
-    if (sl.length > 2) stampTxt += '\n' + sl.slice(2).join('\n');
+    /* 상호는 맨 윗줄 단독 — 사업자등록번호 이하 정보는 줄마다 */
+    stampTxt = '작성: ' + sl[0];
+    if (sl.length > 1) stampTxt += '\n' + sl.slice(1).join('\n');
   }
-  stamp.textContent = stampTxt;
-  var last = document.createElement('b');
-  last.textContent = custom ? '  (내 폰에만 저장됨 | 서버 전송 없음)' : '';
-  if (custom) stamp.appendChild(last);
+  var stx = document.createElement('span');
+  stx.className = 'cs-tx';
+  stx.textContent = stampTxt;
+  if (custom) {
+    var last = document.createElement('b');
+    last.textContent = '  (내 폰에만 저장됨 | 서버 전송 없음)';
+    stx.appendChild(last);
+  }
+  var sbtn = document.createElement('span');
+  sbtn.className = 'cs-edit';
+  sbtn.setAttribute('aria-hidden', 'true');
+  sbtn.textContent = '✏️ 입력 | 수정';
+  stamp.appendChild(stx);
+  stamp.appendChild(sbtn);
+  stamp.onclick = function () { openCalcBiz(); };
+  stamp.onkeydown = function (ev) {
+    if (ev.key === 'Enter' || ev.key === ' ') {
+      if (ev.preventDefault) ev.preventDefault();
+      openCalcBiz();
+    }
+  };
   out.appendChild(stamp);
+  bizBarSync();
 
   /* 계산기 사용 통계 — 실패해도 화면에는 영향 없음 */
   if (window.__rkStat && !window.__rkCalcSent) {
