@@ -12105,16 +12105,9 @@ function calcRender() {
   stamp.setAttribute('role', 'button');
   stamp.setAttribute('tabindex', '0');
   stamp.setAttribute('aria-label', '기사 사업자 정보 입력 | 수정 — 누르면 입력 칸이 열립니다');
-  var sl = bizLines();
-  var custom = !!bizLoad();
-  var stampTxt;
-  if (!custom) {
-    stampTxt = '작성: ' + sl.join(' | ');
-  } else {
-    /* 상호는 맨 윗줄 단독 — 사업자등록번호 이하 정보는 줄마다 */
-    stampTxt = '작성: ' + sl[0];
-    if (sl.length > 1) stampTxt += '\n' + sl.slice(1).join('\n');
-  }
+  var sl = bizBoxLines();
+  var custom = sl.length > 0;
+  var stampTxt = custom ? sl.join('\n') : '렉카연대 | 1599-4984';
   var stx = document.createElement('span');
   stx.className = 'cs-tx';
   stx.textContent = stampTxt;
@@ -12311,12 +12304,12 @@ function renderQuoteTablePng(o) {
       line(lab('연락처', RK_CONTACT || b.tel), {size: 16});
       model.ceoRow = ceoRow;
     }
-    model.h = 40;
+    model.h = 20;
     for (i = 0; i < model.rows.length; i++) model.h += model.rows[i].h;
     model.h += 12;
     /* 직인은 대표자 줄 옆(오른쪽)에 — 박스 안쪽 좌상단 기준 좌표 */
     if (RK_SEAL) {
-      var acc = 40;
+      var acc = 20;
       if (model.ceoRow != null) {
         for (i = 0; i < model.ceoRow && i < model.rows.length; i++) acc += model.rows[i].h;
       }
@@ -12432,10 +12425,8 @@ function renderQuoteTablePng(o) {
   x.setLineDash([9, 7]); x.strokeStyle = '#f2c4d4'; x.lineWidth = 2;
   calcRoundRect(x, P, y, avail, stampH, 14); x.stroke();
   x.setLineDash([]);
-  x.fillStyle = '#7b6a72'; x.font = '700 17px ' + FT;
-  x.fillText('작성 (사업자 각인)', P + 22, y + 26);
-  /* 행마다 왼쪽 | 오른쪽 칸을 왼쪽 정렬로 — 사업자등록번호 올 맨 윗줄, 담당자 | 종목은 아래 오른쪽 */
-  var sy = y + 40, row, cell, ty, q;
+  /* 소제목 없이 바로 사업자 정보부터 — 행마다 왼쪽 정렬 */
+  var sy = y + 18, row, cell, ty, q;
   for (i = 0; i < sb.rows.length; i++) {
     row = sb.rows[i];
     for (j = 0; j < row.cells.length; j++) {
