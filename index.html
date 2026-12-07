@@ -1549,6 +1549,7 @@
   @keyframes eqBar { 0%, 100% { height: 3px; } 50% { height: 11px; } }
   @media (prefers-reduced-motion: reduce) {
     .orb, .orb.tapped, .orb .ring, .orb .orb-badge, .vstate .dot, .vstate .eq i, .bub .dots i, .bub .bub-cursor { animation: none !important; }
+    .tosong-tel .bub-act.call { animation: none !important; }
     /* 움직임 줄이기를 켠 분에게는 장식용 산책 | 해변·밤하늘 연출을 그리지 않는다 */
     .love-stage, .beach, .sky { display: none !important; }
     .sky-meteor, .sky-star { animation: none !important; }
@@ -1649,6 +1650,15 @@
     border-radius: 13px;
     border-bottom-left-radius: 13px;
   }
+  /* 인사 제목 줄 밑에 은은한 밑줄 — 아래 두 줄(견인|구난…, 내위치|사고차수리…)과 살짝 가른다 */
+  .bub.ai.hello .hello-ttl {
+    display: inline-block;
+    padding: 0 16px;
+    background-image: linear-gradient(90deg, rgba(190, 18, 60, 0) 0%, rgba(190, 18, 60, .38) 18%, rgba(190, 18, 60, .38) 82%, rgba(190, 18, 60, 0) 100%);
+    background-size: 100% 1px;
+    background-position: 0 calc(100% - 2px);
+    background-repeat: no-repeat;
+  }
   /* 요금 답변 말풍선 안의 문자 | 복사 버튼 — 마지막 문장과 버튼 사이에 한 줄 여유(2026-12-07 지시) */
   .bub-acts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 18px; transition: opacity .26s ease, transform .26s ease; }
   /* 문자 버튼 두 개는 한 줄을 통째로 써서 나란히 앉힌다 */
@@ -1677,7 +1687,15 @@
   .bub-act.speak { flex: 0 0 100%; width: 100%; order: 9; margin-left: 0; justify-content: center; text-align: center; padding: 9px 12px; font-size: 12px; border-radius: 12px; background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); border-color: #c7d2fe; color: #3730a3; }
   .bub-act.speak[data-on="1"] { background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); border-color: #fca5a5; color: #b91c1c; }
   .bub-act.sms { background: linear-gradient(135deg, #fff1f6 0%, #ffe4ee 100%); border-color: #f6a9c6; }
-  .bub-act.call { background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); border-color: #be123c; color: #fff; }
+  .bub-act.call {
+    background: linear-gradient(135deg, #ffa3a3 0%, #ff7f9f 46%, #ff6390 100%);
+    border-color: #ffa9be;
+    color: #fff;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(255, 99, 144, .26), inset 0 1px 0 rgba(255, 255, 255, .5);
+    text-shadow: 0 1px 1px rgba(186, 32, 72, .22);
+  }
+  .bub-act.call:active { box-shadow: 0 2px 7px rgba(255, 99, 144, .22), inset 0 1px 0 rgba(255, 255, 255, .4); }
   .bub-act.map.naver { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
   .bub-act.map.kakao { background: #fefce8; border-color: #fde68a; color: #a16207; }
   .bub-act.search.naver { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
@@ -1685,6 +1703,22 @@
   .bub-act:active { transform: translateY(1px); }
   .bub-act.done { border-color: #34d399; color: #047857; background: #ecfdf5; }
   .bub-act.detail { background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%); border-color: #a5d8f3; color: #075985; }
+  /* 제휴 탁송 안내 — 머리말 바로 아래 전화 버튼 두 개, 그 아래 안내 문장(번호 중복 없음) */
+  .bub .tosong-head { font-weight: 800; }
+  .bub .tosong-tel { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .bub .tosong-tel .bub-act { width: 100%; justify-content: center; text-align: center; padding: 9px 12px; font-size: 13.5px; }
+  /* 1번 | 2번이 번갈아가며 살짝 통통 — 눈에 띄게(누르는 순간엔 멈춤) */
+  @keyframes tSonBob {
+    0%, 62%, 100% { transform: translateY(0); }
+    8% { transform: translateY(-3px); }
+    16% { transform: translateY(0); }
+    24% { transform: translateY(-1.5px); }
+    32% { transform: translateY(0); }
+  }
+  .tosong-tel .bub-act.call { animation: tSonBob 2.4s ease-in-out infinite; }
+  .tosong-tel .bub-act.call:nth-child(2) { animation-delay: .6s; }
+  .tosong-tel .bub-act.call:active { animation: none; }
+  .bub .tosong-tail { margin-top: 10px; }
   .wx-line { margin-top: 2px; font-size: 11.5px; color: var(--muted); }
   /* 본 답변과 렉카연대 꼬리 안내 사이 — 민트 | 코랄 얇은 그라데이션 구분선 */
   .bub-divider {
@@ -6061,7 +6095,7 @@
     <div class="center-spacer" aria-hidden="true"></div>
 
     <div class="log" id="v-log" aria-live="polite">
-      <div class="bub ai hello">안녕하세요, 렉카연대입니다.<br>폐차 | 요금 | 긴급출동 | 대형렉카<br>위치 | 사고차 수리 무료견적<button type="button" class="bub-x" aria-label="이 말풍선 삭제" onclick="deleteBub(this)">✕</button></div>
+      <div class="bub ai hello"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br>견인 | 구난 | 요금 | 긴급출동 | 대형렉카<br>내위치 | 사고차수리 | 폐차 | 무료견적<button type="button" class="bub-x" aria-label="이 말풍선 삭제" onclick="deleteBub(this)">✕</button></div>
     </div>
 
     <div class="act-row">
@@ -7221,7 +7255,14 @@ function deleteBub(btn) {
 function restoreHelloBubble(log) {
   var hello = document.createElement('div');
   hello.className = 'bub ai hello';
-  hello.textContent = '안녕하세요, 렉카연대입니다.\n폐차 | 요금 | 긴급출동 | 대형렉카\n위치 | 사고차 수리 무료견적';
+  var ttl = document.createElement('span');
+  ttl.className = 'hello-ttl';
+  ttl.textContent = '안녕하세요, 렉카연대입니다.';
+  hello.appendChild(ttl);
+  hello.appendChild(document.createElement('br'));
+  hello.appendChild(document.createTextNode('견인 | 구난 | 요금 | 긴급출동 | 대형렉카'));
+  hello.appendChild(document.createElement('br'));
+  hello.appendChild(document.createTextNode('내위치 | 사고차수리 | 폐차 | 무료견적'));
   appendBubX(hello);
   log.appendChild(hello);
   document.body.classList.remove('chatting');
@@ -9385,16 +9426,40 @@ var TOSONG = [
   {name: '케이원탁송', tel: '010-6437-1494'}
 ];
 function replyTosong() {
-  var s = '렉카연대 제휴업체입니다.\n';
-  var i;
-  for (i = 0; i < TOSONG.length; i++) s += (i + 1) + '. ' + TOSONG[i].name + ': ' + TOSONG[i].tel + '\n';
-  s += '\n차량 | 출발지 | 도착지 | 희망 시간을 알려 주시면 1순위 업체부터 바로 연결해 드립니다.';
-  var bub = addBub('ai', s);
-  for (i = 0; i < TOSONG.length; i++) {
-    appendTelAction(bub, TOSONG[i].tel, '📞 ' + TOSONG[i].name + ' ' + TOSONG[i].tel);
+  var log = document.getElementById('v-log');
+  if (!log) return null;
+  var headTxt = '렉카연대 제휴업체입니다.';
+  var tailTxt = '차량 | 출발지 | 도착지 | 희망 시간을 알려 주시면 1순위 업체부터 바로 연결해 드립니다.';
+  document.body.classList.add('chatting');
+  var b = document.createElement('div');
+  b.className = 'bub ai';
+  b._fullText = headTxt + '\n' + tailTxt;      /* 읽기 | 복사는 번호 없이 이 문장만 */
+  rememberAiReply(b._fullText);
+  appendBubX(b);
+  var head = document.createElement('div');
+  head.className = 'tosong-head';
+  head.textContent = headTxt;
+  b.appendChild(head);
+  var row = document.createElement('div');
+  row.className = 'tosong-tel';
+  for (var i = 0; i < TOSONG.length; i++) {
+    var a = document.createElement('a');
+    a.className = 'bub-act call';
+    a.href = 'tel:' + String(TOSONG[i].tel).replace(/[^0-9]/g, '');
+    a.textContent = '📞 ' + (i + 1) + '. ' + TOSONG[i].name + ' ' + TOSONG[i].tel;
+    row.appendChild(a);
   }
-  say(s);
-  return bub;
+  b.appendChild(row);
+  var tail = document.createElement('div');
+  tail.className = 'tosong-tail';
+  tail.textContent = tailTxt;
+  b.appendChild(tail);
+  log.appendChild(b);
+  while (log.children.length > 14) log.removeChild(log.firstChild);
+  addListenAction(b);                          /* 기본은 조용히 — 원할 때만 읽기 */
+  scrollBubIntoRead(log, b);
+  say(headTxt + ' ' + tailTxt);
+  return b;
 }
 
 /* 화물 공차 | 공차 정보 | 화물 연결 — 등록 제휴업체가 없어 주변 검색으로 안내 */
@@ -10199,6 +10264,176 @@ function photoSmsBody(n) {
   return t;
 }
 
+/* ── 촬영 사진 타임마크 — 📸 지금 촬영하기로 담은 사진에만 촬영 시각 | 위치 | 브랜드를 새긴다.
+   갤러리에서 고른 사진(#v-photo)은 원본 그대로 둔다. EXIF 회전은 <img> 로 읽어
+   브라우저가 바로 세운 픽셀을 캔버스에 그린다(캔버스를 거치면 회전 정보가 사라지므로 그림은 바르게 남는다). */
+var wmGeo = {lat: '', lng: '', place: '', t: 0, stamp: 0};
+
+function wmTwo(n) { return (n < 10 ? '0' : '') + n; }
+
+/* 2026-12-07 13:45:02 (월) */
+function wmStampText(d) {
+  var day = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+  return d.getFullYear() + '-' + wmTwo(d.getMonth() + 1) + '-' + wmTwo(d.getDate()) + ' '
+    + wmTwo(d.getHours()) + ':' + wmTwo(d.getMinutes()) + ':' + wmTwo(d.getSeconds()) + ' (' + day + ')';
+}
+
+/* 지금까지 확인된 좌표 — 내 위치 조회 | 날씨 위치로 이미 받아 둔 값이 있으면 그것을 쓴다 */
+function wmKnown() {
+  var lat = (typeof lastLat !== 'undefined' && lastLat) ? String(lastLat) : '';
+  var lng = (typeof lastLng !== 'undefined' && lastLng) ? String(lastLng) : '';
+  if (!lat || !lng) { lat = wmGeo.lat; lng = wmGeo.lng; }
+  return {lat: lat, lng: lng, place: (wmGeo.place && wmGeo.lat === lat && wmGeo.lng === lng) ? wmGeo.place : ''};
+}
+
+/* 좌표 → 동네 이름(예: 시흥시 목감동). 이름을 못 받으면 빈 값으로 끝난다 */
+function wmPlaceName(lat, lng, cb) {
+  var done = false;
+  function fin(v) { if (done) return; done = true; if (cb) cb(String(v || '')); }
+  if (!lat || !lng || typeof nearbyReverse !== 'function' || typeof nearbyPlaceName !== 'function') { fin(''); return; }
+  var k = wmKnown();
+  if (k.place) { fin(k.place); return; }
+  setTimeout(function () { fin(''); }, 1600);          /* 사진 처리가 늦지 않게 — 이름이 늦으면 위치 줄만 생략 */
+  try {
+    nearbyReverse(lat, lng, 1500, function (j) {
+      var nm = String(nearbyPlaceName(j) || '').replace(/\s+/g, ' ').trim();
+      if (nm) { wmGeo.place = nm; wmGeo.lat = lat; wmGeo.lng = lng; wmGeo.t = Date.now(); }
+      fin(nm);
+    });
+  } catch (e) { fin(''); }
+}
+
+/* 둥근 모서리 사각형 경로 */
+function wmRound(ctx, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+/* 사진 한 장에 타임마크를 그려 새 File로 돌려준다(실패하면 null → 원본 사용) */
+function wmDecode(file, cb) {
+  var img = new Image();
+  var url = '';
+  try { url = URL.createObjectURL(file); } catch (e) { cb(null, 0, 0); return; }
+  img.onload = function () { cb(img, img.naturalWidth || img.width, img.naturalHeight || img.height, url); };
+  img.onerror = function () { try { URL.revokeObjectURL(url); } catch (e) {} cb(null, 0, 0); };
+  try { img.src = url; } catch (e) { try { URL.revokeObjectURL(url); } catch (e2) {} cb(null, 0, 0); }
+}
+
+function wmStampOne(file, place, cb) {
+  var done = false, objUrl = '';
+  function fin(f) { if (done) return; done = true; try { if (objUrl) URL.revokeObjectURL(objUrl); } catch (e) {} if (cb) cb(f || null); }
+  setTimeout(function () { fin(null); }, 15000);        /* 15초를 넘기면 원본 그대로 */
+  wmDecode(file, function (img, w, h, url) {
+    objUrl = url || '';
+    if (!img || !w || !h) { fin(null); return; }
+    try {
+      var max = 4096;                                  /* 폰 사진 최대 해상도는 유지, 그 위만 줄인다 */
+      var sc = Math.min(1, max / Math.max(w, h));
+      var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+      var cv = document.createElement('canvas');
+      cv.width = cw; cv.height = ch;
+      var ctx = cv.getContext('2d');
+      if (!ctx) { fin(null); return; }
+      ctx.drawImage(img, 0, 0, cw, ch);
+
+      var fam = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif';
+      var fs = Math.max(15, Math.round(cw * 0.028));   /* 해상도에 비례 — 작은 사진에서도 읽힌다 */
+      var f2 = Math.max(12, Math.round(fs * 0.82));
+      var l1 = wmStampText(new Date());
+      var l2 = place ? (place + ' | 렉카연대 1599-4984') : '렉카연대 1599-4984';
+      var mar = Math.max(8, Math.round(Math.min(cw, ch) * 0.032));
+      var padX = Math.round(fs * 0.72), padY = Math.round(fs * 0.46);
+      var limit = cw - mar * 2 - padX * 2;
+      ctx.font = '700 ' + fs + 'px ' + fam;
+      var t1 = ctx.measureText(l1).width;
+      ctx.font = '500 ' + f2 + 'px ' + fam;
+      var t2 = ctx.measureText(l2).width;
+      var guard = 0;
+      while (Math.max(t1, t2) > limit && fs > 11 && guard < 14) {
+        guard++;
+        fs = Math.round(fs * 0.92); f2 = Math.max(10, Math.round(fs * 0.82));
+        ctx.font = '700 ' + fs + 'px ' + fam; t1 = ctx.measureText(l1).width;
+        ctx.font = '500 ' + f2 + 'px ' + fam; t2 = ctx.measureText(l2).width;
+      }
+      var h1 = Math.round(fs * 1.3), h2 = Math.round(f2 * 1.32), gap = Math.round(fs * 0.16);
+      var bw = Math.round(Math.max(t1, t2) + padX * 2);
+      var bh = padY * 2 + h1 + gap + h2;
+      var bx = mar, by = ch - mar - bh;                /* 좌측 하단 — 엄지·UI 버튼과 덜 겹친다 */
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(16, 10, 16, .56)';
+      wmRound(ctx, bx, by, bw, bh, Math.round(fs * 0.44));
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, .18)';
+      ctx.lineWidth = Math.max(1, Math.round(fs * 0.06));
+      ctx.stroke();
+      /* 브랜드 포인트 — 왼쪽에 얇은 로즈 선 */
+      ctx.fillStyle = 'rgba(255, 77, 109, .95)';
+      wmRound(ctx, bx + Math.round(fs * 0.34), by + Math.round(fs * 0.34),
+              Math.max(2, Math.round(fs * 0.15)), bh - Math.round(fs * 0.68), Math.max(1, Math.round(fs * 0.08)));
+      ctx.fill();
+
+      ctx.shadowColor = 'rgba(0, 0, 0, .45)';
+      ctx.shadowBlur = Math.round(fs * 0.35);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 ' + fs + 'px ' + fam;
+      ctx.fillText(l1, bx + padX + Math.round(fs * 0.3), by + padY);
+      ctx.fillStyle = 'rgba(255, 255, 255, .93)';
+      ctx.font = '500 ' + f2 + 'px ' + fam;
+      ctx.fillText(l2, bx + padX + Math.round(fs * 0.3), by + padY + h1 + gap);
+      ctx.restore();
+
+      var base = String(file.name || 'photo').replace(/\.[A-Za-z0-9]{1,5}$/, '');
+      function out(blob) {
+        if (!blob) { fin(null); return; }
+        var nf = null;
+        try { nf = new File([blob], base + '-stamp.jpg', {type: 'image/jpeg', lastModified: Date.now()}); } catch (e) { nf = null; }
+        if (!nf) {                                   /* File 생성자를 못 쓰는 브라우저 — Blob에 이름을 붙여 둔다 */
+          try { blob.name = base + '-stamp.jpg'; } catch (e) {}
+          nf = blob;
+        }
+        fin(nf);
+      }
+      if (cv.toBlob) cv.toBlob(out, 'image/jpeg', 0.9);
+      else fin(null);
+    } catch (e) { fin(null); }
+  });
+}
+
+/* 여러 장 — 위치 이름은 한 번만 확인하고, 한 장이라도 실패하면 그 사진만 원본을 쓴다 */
+function wmStampPhotos(list, cb) {
+  if (!list || !list.length) { if (cb) cb([]); return; }
+  var out = [], left = list.length;
+  function one(i, f) { out[i] = f || list[i]; left--; if (left <= 0 && cb) cb(out); }
+  var k = wmKnown();
+  wmPlaceName(k.lat, k.lng, function (place) {
+    for (var i = 0; i < list.length; i++) {
+      (function (idx) {
+        wmStampOne(list[idx], place, function (f) { one(idx, f); });
+      })(i);
+    }
+  });
+}
+
+/* 📸 촬영하기로 담은 사진인가 — 방금 찍은 사진(2분 안)만 새긴다 */
+function wmIsFreshShot(inp, f) {
+  if (!inp || inp.id !== 'v-photo-cam') return false;
+  var t = f && f.lastModified ? f.lastModified : 0;
+  return !t || (Date.now() - t) < 120000;
+}
+
 function pickPhotos(ev) {
   var inp = (ev && ev.target) ? ev.target : document.getElementById('v-photo');
   closePhotoMenu();
@@ -10206,11 +10441,19 @@ function pickPhotos(ev) {
   var imgs = list.filter(function (f) { return /^image\//.test(f.type || ''); });
   if (inp) inp.value = '';
   if (!imgs.length) { setToast('사진 파일만 첨부할 수 있어요.'); return; }
-  photoFiles = imgs;
-  showPhotoBubble(imgs);
+  var stamp = imgs.filter(function (f) { return wmIsFreshShot(inp, f); });
+  if (!stamp.length) { photoFiles = imgs; showPhotoBubble(imgs, false); return; }
+  setToast('사진에 촬영 시각·위치를 새기는 중…');
+  wmStampPhotos(imgs, function (out) {
+    var got = 0;
+    for (var i = 0; i < out.length; i++) if (out[i]) got++;
+    photoFiles = out;
+    showPhotoBubble(out, got > 0, got < out.length);
+    setToast('');
+  });
 }
 
-function showPhotoBubble(list) {
+function showPhotoBubble(list, stamped, partFail) {
   document.body.classList.add('chatting');
   var b = addBub('ai', '');
   if (!b) return;
@@ -10224,7 +10467,9 @@ function showPhotoBubble(list) {
   }
   var note = document.createElement('div');
   note.className = 'ph-note';
-  note.textContent = '현장 사진 ' + list.length + '장 준비 완료! 📤 공유는 카톡·메모 등 원하는 앱으로, 📩 상황실전송은 문자로 보내 주세요(문자 창에서 + 로 사진 첨부).';
+  note.textContent = '현장 사진 ' + list.length + '장 준비 완료!'
+    + (stamped ? '\n🕒 촬영 시각' + (partFail ? '(일부 사진 제외)' : '·위치·렉카연대 번호') + '가 사진에 새겨졌어요.' : '')
+    + '\n📤 공유는 카톡·메모 등 원하는 앱으로, 📩 상황실전송은 문자로 보내 주세요(문자 창에서 + 로 사진 첨부).';
   var row = document.createElement('div');
   row.className = 'bub-acts';
   var sh = document.createElement('button');
