@@ -1160,20 +1160,27 @@
     z-index: 0;
   }
   .wx-stage canvas { display: block; width: 100%; height: 100%; }
-  /* 날씨 칩 — 로고 오른쪽 위 모서리에 작게 (세로 공간 추가 없음) */
+  /* 상단 배지 | 날씨 칩 — 한 줄에 나란히 (세로 높이 늘지 않음) */
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+    margin: 0 auto 6px;
+    padding: 0 2px;
+  }
+  .top-row .top-sub { margin: 0; flex: 0 1 auto; min-width: 0; }
   .wx-chip {
-    position: absolute;
-    right: 0;
-    top: 0;
-    z-index: 4;
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    max-width: 47%;
-    padding: 3px 8px;
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 4px 9px;
     border-radius: 999px;
     border: 1px solid #f4d3de;
-    background: rgba(255, 255, 255, 0.86);
+    background: rgba(255, 255, 255, 0.9);
     color: #7a4a58;
     font-family: inherit;
     font-size: 10.5px;
@@ -1181,8 +1188,14 @@
     letter-spacing: -0.3px;
     white-space: nowrap;
     overflow: hidden;
-    box-shadow: 0 2px 8px rgba(190, 18, 60, .08);
+    text-overflow: ellipsis;
+    box-shadow: 0 2px 8px rgba(190, 18, 60, .07);
     pointer-events: none;
+  }
+  @media (max-width: 370px) {
+    .top-row { gap: 4px; }
+    .top-row .top-sub { padding: 4px 9px; font-size: 11px; }
+    .wx-chip { padding: 4px 7px; font-size: 10px; }
   }
   .wx-chip[hidden] { display: none; }
   .wx-ico { font-size: 11px; line-height: 1; }
@@ -1526,6 +1539,181 @@
   .bub-act.done { border-color: #34d399; color: #047857; background: #ecfdf5; }
   .bub-act.detail { background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%); border-color: #a5d8f3; color: #075985; }
   .wx-line { margin-top: 2px; font-size: 11.5px; color: var(--muted); }
+  /* 본 답변과 렉카연대 꼬리 안내 사이 — 민트 | 코랄 얇은 그라데이션 구분선 */
+  .bub-divider {
+    height: 2px;
+    margin: 10px 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #86e6d3 0%, #a9e4f5 46%, #ffb0cb 100%);
+    opacity: 0.9;
+  }
+  .bub-tail { white-space: pre-wrap; color: var(--muted); }
+  /* 주변 장소 결과 — 장소마다 바로 길찾기(네비) 버튼 */
+  /* ── 로고 아래 사랑 산책 — 날씨에 맞춰 소품을 들고 걸어와 뽀뽀 | 하트 | 나란히 걷기 ── */
+  .love-stage {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: -26px;
+    height: 26px;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .love-wrap {
+    position: absolute;
+    bottom: 0;
+    width: 22px;
+    height: 26px;
+    opacity: 0;
+    will-change: left, opacity;
+  }
+  .love-wrap-man { left: -26px; animation: loveWalkMan 20s ease-in-out infinite; }
+  .love-wrap-woman { left: calc(100% + 4px); animation: loveWalkWoman 20s ease-in-out infinite; }
+  .love-wrap .love-acc { position: absolute; display: none; }
+  .love-wrap .acc-umb { left: -3px; bottom: 17px; width: 28px; height: 21px; }
+  .love-wrap .acc-hat { left: 0; bottom: 18px; width: 22px; height: 9px; }
+  .love-wrap .acc-scarf { left: 0; bottom: 12px; width: 22px; height: 9px; }
+  .w-rain .acc-umb, .w-cloud .acc-umb { display: block; }   /* 비 | 흐린 날은 우산 */
+  .w-snow .acc-hat, .w-snow .acc-scarf { display: block; }
+  .love-fig { position: absolute; bottom: 0; left: 0; width: 22px; height: 24px; overflow: visible; }
+  .love-man { animation: loveLeanMan 20s ease-in-out infinite; transform-origin: 100% 100%; }
+  .love-woman { animation: loveLeanWoman 20s ease-in-out infinite; transform-origin: 0% 100%; }
+  .love-bob { animation: loveBob 0.44s steps(2, end) infinite; }
+  /* 맑은 날 — 폴짝폴짝 뛰어서 만난다 */
+  .w-clear .love-bob { animation: loveHop 0.58s ease-in-out infinite; }
+  @keyframes loveHop {
+    0%, 100% { transform: translateY(0) scaleY(1); }
+    32% { transform: translateY(-2.8px) scaleY(1.05); }
+    62% { transform: translateY(0) scaleY(.95); }
+  }
+  /* 비 | 흐림 — 한쪽이 잠깐 쪼그려 앉아 있다가 다가가 우산을 씌우고 포옹 */
+  @keyframes loveWomanRain {
+    0%, 4% { transform: rotate(0deg) scaleY(1); }
+    8%, 17% { transform: rotate(0deg) scaleY(.78); }
+    24%, 100% { transform: rotate(0deg) scaleY(1); }
+  }
+  @keyframes loveWomanRainLean {
+    0%, 30% { transform: rotate(0deg) scaleY(1); }
+    34%, 41% { transform: rotate(-10deg) scaleY(1); }
+    46%, 100% { transform: rotate(0deg) scaleY(1); }
+  }
+  .w-rain .love-woman, .w-cloud .love-woman { animation: loveWomanRainLean 20s ease-in-out infinite; }
+  .w-rain .love-wrap-woman, .w-cloud .love-wrap-woman { animation: loveWalkWoman 20s ease-in-out infinite, loveCrunch 20s linear infinite; }
+  @keyframes loveCrunch {
+    0%, 4% { transform: translateY(0) scaleY(1); }
+    8%, 17% { transform: translateY(5px) scaleY(.78); }
+    24%, 100% { transform: translateY(0) scaleY(1); }
+  }
+  @keyframes loveBob { 0% { transform: translateY(0); } 100% { transform: translateY(-1.1px); } }
+  /* 걷기 → 만나 껴안고 뽀뽀 → 나란히 걷기 → 헤어져 각자 돌아가기 */
+  @keyframes loveWalkMan {
+    0%, 6% { left: -26px; opacity: 0; }
+    11% { opacity: 1; }
+    30%, 46% { left: calc(50% - 25px); opacity: 1; }
+    62% { left: calc(50% + 30px); opacity: 1; }
+    74% { left: calc(50% + 30px); opacity: 1; }
+    88% { left: -26px; opacity: 1; }
+    94%, 100% { left: -26px; opacity: 0; }
+  }
+  @keyframes loveWalkWoman {
+    0%, 6% { left: calc(100% + 4px); opacity: 0; }
+    11% { opacity: 1; }
+    30%, 46% { left: calc(50% + 3px); opacity: 1; }
+    62% { left: calc(50% + 58px); opacity: 1; }
+    74% { left: calc(50% + 58px); opacity: 1; }
+    88% { left: calc(100% + 4px); opacity: 1; }
+    94%, 100% { left: calc(100% + 4px); opacity: 0; }
+  }
+  @keyframes loveLeanMan { 0%, 31% { transform: rotate(0deg); } 36%, 42% { transform: rotate(10deg); } 47%, 100% { transform: rotate(0deg); } }
+  @keyframes loveLeanWoman { 0%, 31% { transform: rotate(0deg); } 36%, 42% { transform: rotate(-10deg); } 47%, 100% { transform: rotate(0deg); } }
+  /* 바람 — 여자 긴 머리가 크게 휘날린다 */
+  .love-hairflow { display: none; position: absolute; left: -8px; bottom: 15px; width: 12px; height: 3px; border-radius: 3px;
+    background: linear-gradient(90deg, rgba(107, 74, 58, 0), rgba(107, 74, 58, .85)); }
+  .w-wind .love-hairflow { display: block; animation: hairFlow 1.1s ease-in-out infinite alternate; }
+  @keyframes hairFlow { from { transform: rotate(-6deg) scaleX(.7); opacity: .5; } to { transform: rotate(-16deg) scaleX(1.25); opacity: .95; } }
+  .love-heart {
+    position: absolute;
+    left: 50%;
+    bottom: 21px;
+    font-size: 11px;
+    line-height: 1;
+    opacity: 0;
+    transform: translate(-50%, 0) scale(.4);
+    filter: drop-shadow(0 1px 2px rgba(240, 120, 160, .35));
+  }
+  .love-heart.h1 { animation: loveHeartA 20s ease-out infinite; }
+  .love-heart.h2 { font-size: 9px; animation: loveHeartB 20s ease-out infinite; }
+  .love-heart.h3 { font-size: 12px; animation: loveHeartC 20s ease-out infinite; }
+  @keyframes loveHeartA {
+    0%, 34% { opacity: 0; transform: translate(-50%, 0) scale(.3); }
+    37% { opacity: 1; transform: translate(-58%, -7px) scale(1.15); }
+    44% { opacity: .95; transform: translate(-62%, -15px) scale(1); }
+    50%, 100% { opacity: 0; transform: translate(-66%, -22px) scale(.85); }
+  }
+  @keyframes loveHeartB {
+    0%, 36% { opacity: 0; transform: translate(-50%, 0) scale(.3); }
+    39% { opacity: 1; transform: translate(-30%, -6px) scale(1.05); }
+    46% { opacity: .9; transform: translate(-24%, -14px) scale(.95); }
+    52%, 100% { opacity: 0; transform: translate(-20%, -21px) scale(.8); }
+  }
+  @keyframes loveHeartC {
+    0%, 38% { opacity: 0; transform: translate(-50%, 0) scale(.3); }
+    41% { opacity: 1; transform: translate(-44%, -9px) scale(1.2); }
+    48% { opacity: .9; transform: translate(-46%, -17px) scale(1); }
+    54%, 100% { opacity: 0; transform: translate(-48%, -24px) scale(.85); }
+  }
+  /* ── 뜨거운 날 — 해변 파도 + 파라솔 | 모자 쓴 여인 ── */
+  .beach {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -30px;
+    height: 26px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .beach[hidden] { display: none; }
+  .beach-wave {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 9px;
+    animation: beachSwell 4.6s ease-in-out infinite alternate;
+  }
+  @keyframes beachSwell { from { transform: translateY(0); opacity: .9; } to { transform: translateY(-1.6px); opacity: .7; } }
+  .beach-parasol { position: absolute; right: 4px; bottom: 3px; width: 22px; height: 24px; animation: beachSway 5.2s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+  .beach-lady { position: absolute; right: 25px; bottom: 3px; width: 16px; height: 22px; }
+  .beach-bob { animation: loveBob .6s steps(2, end) infinite; }
+  @keyframes beachSway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+
+  .nb-list { display: flex; flex-direction: column; gap: 9px; margin-top: 6px; }
+  .nb-item { display: flex; flex-direction: column; gap: 4px; }
+  .nb-line { white-space: normal; }
+  .nb-nav { display: flex; gap: 5px; }
+  .nb-nav-a {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 6px;
+    border-radius: 10px;
+    border: 1px solid #cfe8f7;
+    background: #f1fbff;
+    color: #0b6b8f;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nb-nav-a.kakao { border-color: #fde68a; background: #fffbe8; color: #a16207; }
+  .nb-nav-a.tel { border-color: #bbf7d0; background: #ecfdf5; color: #047857; }
+  .nb-nav-a.telcheck { border-color: #e9d5ff; background: #faf5ff; color: #7e22ce; }
+  .bub-act.share { background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-color: #a7f3d0; color: #047857; }
+  .nb-nav-a:active { transform: translateY(1px); }
+  .nb-note { white-space: pre-wrap; margin-top: 8px; color: var(--muted); }
 
   /* ── 답변 말풍선 타자기(스트리밍) 자막 ──
      전체 문장은 이미 만들어 두고 화면에만 2~3자씩 써 내려간다.
@@ -2673,7 +2861,10 @@
 <div class="page">
 
   <header class="top">
-    <div class="top-sub">자동차 관련 모든 업무 처리</div>
+    <div class="top-row">
+      <div class="top-sub">자동차 관련 모든 업무 처리</div>
+      <div class="wx-chip" id="wx-chip" hidden aria-hidden="true"><span class="wx-ico" id="wx-chip-ico">☀️</span><span id="wx-chip-txt"></span></div>
+    </div>
     <h1 class="sign" aria-label="전국 네트워크 긴급출동 서비스 — 말로 대응하는 24시 고객 서비스 — 견인 | 구난 | 출장정비 | 타이어 펑크 | 잠금해제 | 배터리 | 폐차 | 사고차 수리 무료견적"><span class="sign-track" aria-hidden="true"><span class="sign-text">전국 네트워크 긴급출동 서비스&nbsp;&nbsp;✦&nbsp;&nbsp;<span class="sign-hl">말로 대응하는 24시 고객 서비스</span>&nbsp;&nbsp;✦&nbsp;&nbsp;견인 | 구난 | 출장정비 | 타이어 펑크 | 잠금해제 | 배터리 | 폐차 | 사고차 수리 무료견적&nbsp;&nbsp;✦&nbsp;&nbsp;</span><span class="sign-text" aria-hidden="true">전국 네트워크 긴급출동 서비스&nbsp;&nbsp;✦&nbsp;&nbsp;<span class="sign-hl">말로 대응하는 24시 고객 서비스</span>&nbsp;&nbsp;✦&nbsp;&nbsp;견인 | 구난 | 출장정비 | 타이어 펑크 | 잠금해제 | 배터리 | 폐차 | 사고차 수리 무료견적&nbsp;&nbsp;✦&nbsp;&nbsp;</span></span></h1>
   </header>
 
@@ -2681,7 +2872,89 @@
     <div class="center-spacer" aria-hidden="true"></div>
     <div class="orb-zone">
     <div class="wx-stage" aria-hidden="true"><canvas id="wx-canvas"></canvas></div>
-    <div class="wx-chip" id="wx-chip" hidden aria-hidden="true"><span class="wx-ico" id="wx-chip-ico">☀️</span><span id="wx-chip-txt"></span></div>
+    <div class="love-stage" id="love-stage" aria-hidden="true">
+      <span class="love-heart h1">💕</span>
+      <span class="love-heart h2">💖</span>
+      <span class="love-heart h3">💕</span>
+
+      <div class="love-wrap love-wrap-man">
+        <svg class="love-acc acc-umb" viewBox="0 0 30 22">
+          <path d="M15 3C8.4 3 3.2 6.4 2.4 11h25.2C26.8 6.4 21.6 3 15 3z" fill="#8fc7e8"/>
+          <path d="M15 3c2.9 0 5.2 3.6 5.6 8H9.4C9.8 6.6 12.1 3 15 3z" fill="#e9f6ff"/>
+          <rect x="14.3" y="11" width="1.4" height="9" rx=".7" fill="#7b8f9e"/>
+          <path d="M14.3 20c0 1.5 2.4 1.5 2.4 0" fill="none" stroke="#7b8f9e" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <svg class="love-acc acc-hat" viewBox="0 0 24 10">
+          <path d="M4.6 9.4c.4-4 3.4-6.8 7.4-6.8s7 2.8 7.4 6.8z" fill="#e05a72"/>
+          <rect x="2.6" y="8.6" width="18.8" height="2.6" rx="1.3" fill="#fff4f7"/>
+          <circle cx="12" cy="1.6" r="1.5" fill="#fff4f7"/>
+        </svg>
+        <svg class="love-acc acc-scarf" viewBox="0 0 22 10">
+          <path d="M4 1.4h14v4.2H4z" fill="#f2a65a"/>
+          <path d="M15.4 4.4h3.2v5.2h-3.2z" fill="#e08c3c"/>
+        </svg>
+        <svg class="love-fig love-man" viewBox="0 0 24 26">
+          <g class="love-bob">
+            <circle cx="12" cy="6.4" r="4.1" fill="#ffd9c4"/>
+            <path d="M7.9 5.6c0-2.3 1.8-4.1 4.1-4.1s4.1 1.8 4.1 4.1c-1.2-1.2-2.5-1.7-4.1-1.7s-2.9.5-4.1 1.7z" fill="#3c3733"/>
+            <rect x="8.5" y="10.4" width="7" height="8" rx="3" fill="#6d8cc7"/>
+            <rect x="8.9" y="17.6" width="2.3" height="6.2" rx="1.1" fill="#33405a"/>
+            <rect x="12.8" y="17.6" width="2.3" height="6.2" rx="1.1" fill="#33405a"/>
+            <rect x="6.4" y="11.2" width="2.1" height="5.2" rx="1" fill="#ffd9c4"/>
+            <rect x="15.5" y="11.2" width="2.1" height="5.2" rx="1" fill="#ffd9c4"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="love-wrap love-wrap-woman">
+        <svg class="love-acc acc-hat" viewBox="0 0 24 10">
+          <path d="M4.6 9.4c.4-4 3.4-6.8 7.4-6.8s7 2.8 7.4 6.8z" fill="#f28aa8"/>
+          <rect x="2.6" y="8.6" width="18.8" height="2.6" rx="1.3" fill="#fff4f7"/>
+          <circle cx="12" cy="1.6" r="1.5" fill="#fff4f7"/>
+        </svg>
+        <svg class="love-acc acc-scarf" viewBox="0 0 22 10">
+          <path d="M4 1.4h14v4.2H4z" fill="#f2a65a"/>
+          <path d="M15.4 4.4h3.2v5.2h-3.2z" fill="#e08c3c"/>
+        </svg>
+        <svg class="love-fig love-woman" viewBox="0 0 24 26">
+          <g class="love-bob">
+            <path class="love-hair" d="M6.4 9c-.8 4 .2 7.4.9 9.8h9.4c.7-2.4 1.7-5.8.9-9.8-1.2 1.4-3.1 2-5.6 2s-4.4-.6-5.6-2z" fill="#6b4a3a"/>
+            <circle cx="12" cy="7" r="3.9" fill="#ffe2cd"/>
+            <path d="M7.6 6.2c.4-2.2 2.2-3.6 4.4-3.6s4 1.4 4.4 3.6c-1.3-.9-2.7-1.3-4.4-1.3s-3.1.4-4.4 1.3z" fill="#6b4a3a"/>
+            <path d="M9 11.4h6l2.3 8.6H6.7z" fill="#f08aa8"/>
+            <rect x="9.9" y="19.8" width="1.9" height="4.4" rx=".9" fill="#ffd9c4"/>
+            <rect x="12.6" y="19.8" width="1.9" height="4.4" rx=".9" fill="#ffd9c4"/>
+          </g>
+        </svg>
+        <span class="love-hairflow"></span>
+      </div>
+    </div>
+    <div class="beach" id="beach" hidden aria-hidden="true">
+      <svg class="beach-wave" viewBox="0 0 320 10" preserveAspectRatio="none">
+        <path d="M0 6 q 10 -4 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0
+                 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0"
+              fill="none" stroke="rgba(96,190,214,.5)" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M0 8.4 q 10 -3 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0
+                 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0"
+              fill="none" stroke="rgba(150,220,235,.32)" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+      <svg class="beach-parasol" viewBox="0 0 26 28">
+        <rect x="12.4" y="10" width="1.4" height="17" rx=".7" fill="#c69a7a"/>
+        <path d="M13 3.2c6 0 10.8 3.4 11.4 8H1.6C2.2 6.6 7 3.2 13 3.2z" fill="#ff8fae"/>
+        <path d="M13 3.2c2.4 0 4.4 3.6 4.6 8h-9.2c.2-4.4 2.2-8 4.6-8z" fill="#fff3f7"/>
+        <path d="M1.6 11.2h22.8c-.3 1.5-1.6 2.4-3.3 2.4H4.9c-1.7 0-3-.9-3.3-2.4z" fill="#ffe3ec"/>
+      </svg>
+      <svg class="beach-lady" viewBox="0 0 18 24">
+        <g class="beach-bob">
+          <ellipse cx="9" cy="6.2" rx="6.4" ry="1.9" fill="#ffd27a"/>
+          <path d="M4.8 6.2c.6-2.6 2.2-4 4.2-4s3.6 1.4 4.2 4z" fill="#ffe0a0"/>
+          <circle cx="9" cy="8.6" r="2.4" fill="#ffe2cd"/>
+          <path d="M6.4 11.6h5.2l1.8 7H4.6z" fill="#7ecbe0"/>
+          <rect x="7" y="18.4" width="1.5" height="3.6" rx=".7" fill="#ffe2cd"/>
+          <rect x="9.6" y="18.4" width="1.5" height="3.6" rx=".7" fill="#ffe2cd"/>
+        </g>
+      </svg>
+    </div>
     <button type="button" class="rk-back-chip" id="rk-back-chip" onclick="rkInAppBack()" aria-label="이전 화면으로 돌아가기">← 이전으로</button>
     <button type="button" class="orb" id="orb" onclick="openVoice()" aria-label="렉카연대 공식 로고 | 눌러서 음성 상담 시작">
       <span class="orb-wave l" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -3828,12 +4101,41 @@ function typeCut(s, i) {
 }
 
 /* 진행 중인 타이핑을 즉시 끝낸다 — 새 질문이 오거나 말풍선이 밀려날 때 */
+/* 본 답변과 꼬리 안내(LIFE_TAIL) 사이에 구분선을 넣는다 — 타이핑이 끝난 뒤 한 번 */
+function clearTailDivider(bub) {
+  if (!bub) return;
+  var d = bub.querySelectorAll('.bub-divider, .bub-tail'), i;
+  for (i = 0; i < d.length; i++) if (d[i].parentNode) d[i].parentNode.removeChild(d[i]);
+}
+function applyTailDivider(bub) {
+  if (!bub || !bub._fullText || bub.querySelector('.bub-divider')) return;
+  var full = String(bub._fullText);
+  var mark = '자동차 관련 업무 처리를 안내해 드릴까요?';   /* LIFE_TAIL 첫 문장 — 문단 여백이 달라도 찾는다 */
+  var at = full.lastIndexOf(mark);
+  if (at <= 0) return;
+  var body = full.slice(0, at).replace(/\s+$/, '');
+  var tail = full.slice(at).replace(/\n{2,}/g, '\n');
+  if (!body.trim() || !tail.trim()) return;
+  var tx = bub.querySelector('.bub-tx');
+  if (!tx || bub.querySelector('.bub-tail')) return;
+  tx.textContent = body;
+  var line = document.createElement('div');
+  line.className = 'bub-divider';
+  line.setAttribute('aria-hidden', 'true');
+  var t = document.createElement('div');
+  t.className = 'bub-tail';
+  t.textContent = tail;
+  bub.insertBefore(line, tx.nextSibling);
+  bub.insertBefore(t, line.nextSibling);
+}
+
 function finishAiTyping() {
   var st = typeState;
   if (!st) return;
   typeState = null;
   try { clearTimeout(st.timer); } catch (e) {}
   if (st.tx) st.tx.textContent = st.full;
+  applyTailDivider(st.bub);
   if (st.cur && st.cur.parentNode) st.cur.parentNode.removeChild(st.cur);
   if (st.bub) {
     st.bub.classList.remove('typing');
@@ -3847,6 +4149,7 @@ function finishAiTyping() {
 
 function startAiTyping(bub, full, log) {
   finishAiTyping();                 /* 이전 답변이 아직 써지는 중이면 먼저 마저 완성한다 */
+  clearTailDivider(bub);
   var tx = document.createElement('span');
   tx.className = 'bub-tx';
   var cur = document.createElement('span');
@@ -4550,6 +4853,80 @@ function replyTire(low) {
   say(brief);
 }
 
+/* ── 배터리(밧데리) — 주변 전문점 | 정비소를 가까운 순으로 + 현장 출동 점프 | 교체 안내 ── */
+var BATTERY_CAT = null;
+function batteryCat() {
+  if (BATTERY_CAT) return BATTERY_CAT;
+  for (var i = 0; i < NEARBY_CATS.length; i++) {
+    if (/밧데리|배터리/.test(NEARBY_CATS[i].re.source)) { BATTERY_CAT = NEARBY_CATS[i]; break; }
+  }
+  return BATTERY_CAT;
+}
+function replyBattery() {
+  var cat = batteryCat();
+  var head = '지금 계신 곳 주변 배터리 전문점 | 자동차 정비소를 찾아볼게요.';
+  var bub = addBub('ai', head + '\n방전으로 시동이 안 걸리면 현장 출동 점프(충전) | 배터리 교체도 바로 도와드립니다.\n' + LIFE_TAIL);
+  if (!bub) return;
+  appendSearchActions(bub, '배터리 전문점', 'place');
+  appendTelAction(bub, '010-4949-1079', '📞 010-4949-1079 출동 접수');
+  try { appendMapCard(bub, '배터리 전문점'); } catch (e) {}
+  if (cat) nearbyStart(bub, cat);
+  say(head);
+}
+
+/* ── 타이어 매장 — 승용·소형 | 중·대형 화물차를 먼저 물어보고 주변 매장을 가까운 순으로 ── */
+var TIRE_SMALL = {label: '승용·소형차 타이어 매장·정비소', radius: 7000,
+  q: 'nwr["shop"~"^(tyres|car_repair)$"](around:RADIUS,LAT,LNG);nwr["name"~"타이어"](around:RADIUS,LAT,LNG);'};
+var TIRE_BIG = {label: '중·대형 화물차 타이어·정비소', radius: 18000,
+  q: 'nwr["shop"~"^(tyres|truck_repair|car_repair)$"](around:RADIUS,LAT,LNG);'
+   + 'nwr["name"~"타이어"](around:RADIUS,LAT,LNG);'
+   + 'nwr["service:vehicle:truck"="yes"](around:RADIUS,LAT,LNG);',
+  note: '현장 출장 타이어 교체 | 펑크 수리는 출동기사와 협의해 진행합니다. 010-4949-1079로 바로 연결해 드려요.'};
+
+function replyTireAsk() {
+  awaiting = 'tire';
+  var text = '타이어 매장을 찾아 드릴게요.\n승용·소형 차량이신가요, 아니면 중·대형 화물차이신가요?';
+  lastDetail = {kind: 'text', full: text + '\n승용·소형은 승용차 타이어 매장 | 카센터, 중·대형은 화물차 타이어 | 정비소를 지금 계신 곳 주변에서 가까운 순으로 찾아 드립니다.'};
+  var bub = addBub('ai', text);
+  if (!bub) return;
+  var row = bub.querySelector('.bub-acts');
+  if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+  var pick = [['small', '🚗 승용·소형차'], ['big', '🚛 중·대형 화물차']];
+  for (var i = 0; i < pick.length; i++) {
+    (function (kind, label) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bub-act tire ' + kind;
+      b.textContent = label;
+      b.onclick = function () {
+        var all = row.querySelectorAll('.bub-act.tire'), k;
+        for (k = 0; k < all.length; k++) { all[k].disabled = true; all[k].classList.add('done'); }
+        tirePick(kind);
+      };
+      row.appendChild(b);
+    })(pick[i][0], pick[i][1]);
+  }
+  say(text);
+}
+
+/* 고른 차종으로 주변 타이어 매장 | 정비소를 찾는다 */
+function tirePick(kind) {
+  awaiting = '';
+  var big = (kind === 'big');
+  var cat = big ? TIRE_BIG : TIRE_SMALL;
+  var head = big
+    ? '중·대형 화물차 기준으로 지금 계신 곳 주변 타이어 | 정비소를 찾아볼게요.'
+    : '승용·소형차 기준으로 지금 계신 곳 주변 타이어 매장 | 카센터를 찾아볼게요.';
+  var bub = addBub('ai', head + '\n' + LIFE_TAIL);
+  if (!bub) return;
+  var kw = big ? '화물차 타이어 정비' : '타이어 매장';
+  appendSearchActions(bub, kw, 'place');
+  if (big) appendTelAction(bub, '010-4949-1079', '📞 010-4949-1079 출동 접수');
+  try { appendMapCard(bub, kw); } catch (e) {}
+  nearbyStart(bub, cat);
+  say(head);
+}
+
 /* ── 폐차 | 사고차량 수리 무료견적(견인 | 입고 | 폐차 대행 원스톱) ── */
 function replyPlan(low) {
   var t = '네, 렉카연대는 폐차와 사고차량 수리를 한 번에 도와드립니다.'
@@ -4678,7 +5055,7 @@ function replyCall(kind) {
 }
 
 /* ── 주변 장소 | 일반 검색 ── */
-var PLACE_RE = /주변|근처|가까운|가까이|인근|커피|카페|편의점|식당|맛집|병원|약국|화장실|주유소|충전소|정비소|카센터|주차장|마트|은행|ATM|숙소|모텔|호텔|세차|빨래방|노래방|고속도로|휴게소|나들목|톨게이트|\bIC\b|ic\b/i;
+var PLACE_RE = /주변|근처|가까운|가까이|인근|커피|카페|편의점|식당|맛집|병원|약국|화장실|주유소|충전소|정비소|카센터|주차장|마트|은행|ATM|숙소|모텔|호텔|세차|빨래방|노래방|고속도로|휴게소|나들목|톨게이트|저수지|낚시터|철물점|공구상|공구점|자재|밧데리|배터리|인력|용역|사무실|업체|매장|\bIC\b|ic\b/i;
 
 function searchKeyword(t) {
   var q = String(t || '')
@@ -4702,10 +5079,12 @@ function searchAsk(low) {
   /* 전용 흐름을 가로채지 않는다 — 견인 | 요금 | 출장정비 | 고장 | 날씨 등 */
   if (/견인|구난|요금|비용|얼마|견적|출동|렉카|크레인|타이어|배터리|잠금|폐차|보험|톤|km|킬로|날씨|기상|수리|공업사|고장|시동|멈춰|멈췄|사고|전복|침수|빠졌/.test(t)) return null;
   var place = PLACE_RE.test(t);
-  var askish = /찾아|검색|알려|어디|추천|보여/.test(t);
+  var askish = /찾아|검색|알려|어디|추천|보여|업체|매장|가게|사무실|전문점/.test(t);
   if (!place && !askish) return null;
   /* 순수 '내 위치' 조회는 위치 안내가 맡는다 */
   if (!place && /위치|어디야|어디인지/.test(t) && !/주변|근처|가까운|인근/.test(t)) return null;
+  /* '알려줘 | 찾아줘'처럼 물었으면 장소로 보고 주변에서 먼저 찾는다 */
+  if (!place && askish) place = true;
   return {kw: searchKeyword(t), place: place, raw: t};
 }
 
@@ -4726,7 +5105,7 @@ var NEARBY_CATS = [
    q: 'nwr["amenity"~"^(fuel|charging_station)$"](around:RADIUS,LAT,LNG);'},
   {re: /약국/, label: '약국', radius: 3000,
    q: 'nwr["amenity"="pharmacy"](around:RADIUS,LAT,LNG);'},
-  {re: /카페|커피/, label: '카페', radius: 2000,
+  {re: /카페|커피|커피숍|커피\s*숍/, label: '카페', radius: 3000,
    q: 'nwr["amenity"="cafe"](around:RADIUS,LAT,LNG);'},
   {re: /기사\s*식당|식당|맛집|음식점|국밥|백반/, label: '식당', radius: 3000,
    q: 'nwr["amenity"~"^(restaurant|fast_food)$"](around:RADIUS,LAT,LNG);'},
@@ -4746,8 +5125,19 @@ var NEARBY_CATS = [
    q: 'nwr["amenity"="car_wash"](around:RADIUS,LAT,LNG);'},
   {re: /빨래방|세탁/, label: '빨래방', radius: 2500,
    q: 'nwr["shop"~"^(laundry|dry_cleaning)$"](around:RADIUS,LAT,LNG);'},
-  {re: /숙소|모텔|호텔|여관|펜션/, label: '숙소', radius: 8000,
-   q: 'nwr["tourism"~"^(hotel|motel|guest_house)$"](around:RADIUS,LAT,LNG);'},
+  {re: /숙소|모텔|호텔|여관|펜션|게스트\s*하우스/, label: '숙소·모텔', radius: 8000,
+   q: 'nwr["tourism"~"^(hotel|motel|guest_house|hostel)$"](around:RADIUS,LAT,LNG);'},
+  {re: /철물점|철물|공구상|공구점|자재|목재/, label: '철물점·공구상', radius: 6000,
+   q: 'nwr["shop"~"^(hardware|doityourself|trade)$"](around:RADIUS,LAT,LNG);'
+    + 'nwr["name"~"철물|공구"](around:RADIUS,LAT,LNG);'},
+  {re: /밧데리|배터리/, label: '배터리 전문점·정비소', radius: 7000,
+   q: 'nwr["shop"~"^(car_parts|car_repair|tyres)$"](around:RADIUS,LAT,LNG);'
+    + 'nwr["name"~"밧데리|배터리"](around:RADIUS,LAT,LNG);',
+   note: '배터리 방전 현장 출동 점프(충전) | 교체도 바로 도와드립니다. 010-4949-1079로 연결해 드려요.'},
+  {re: /저수지|소류지|수원지|농업용수|관개/, label: '저수지', radius: 15000,
+   q: 'nwr["natural"="water"]["water"="reservoir"](around:RADIUS,LAT,LNG);'
+    + 'nwr["landuse"="reservoir"](around:RADIUS,LAT,LNG);'
+    + 'nwr["name"~"저수지"](around:RADIUS,LAT,LNG);'},
   {re: /노래방/, label: '노래방', radius: 2500,
    q: 'nwr["amenity"="karaoke_box"](around:RADIUS,LAT,LNG);'}
 ];
@@ -4787,7 +5177,7 @@ function nearbyLocalItems(cat, lat, lng) {
     var d = haversineKm(lat, lng, list[i][1], list[i][2]);
     if (!(d <= cat.radius / 1000)) continue;
     nm = list[i][0];
-    if (!map[nm] || map[nm].km > d) map[nm] = {name: nm, km: d, info: []};
+    if (!map[nm] || map[nm].km > d) map[nm] = {name: nm, km: d, info: [], lat: list[i][1], lng: list[i][2]};
   }
   for (nm in map) { if (Object.prototype.hasOwnProperty.call(map, nm)) out.push(map[nm]); }
   out.sort(function (a, b) { return a.km - b.km; });
@@ -4796,6 +5186,17 @@ function nearbyLocalItems(cat, lat, lng) {
 
 /* 공개 API 주소 — 동네 이름(Nominatim) | 주변 시설(Overpass) */
 function nearbyUrl(kind, p, base) {
+  if (kind === 'search') {              /* 임의 장소 이름 → 현재 위치 주변(뷰박스) 검색 */
+    var d = 0.09;
+    var w = (Number(p.lng) - d).toFixed(5), e = (Number(p.lng) + d).toFixed(5);
+    var so = (Number(p.lat) - d).toFixed(5), no = (Number(p.lat) + d).toFixed(5);
+    return 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=10&accept-language=ko'
+      + '&q=' + encodeURIComponent(p.q) + '&viewbox=' + w + ',' + no + ',' + e + ',' + so + '&bounded=1';
+  }
+  if (kind === 'geocode') {             /* 주소 | 목적지 → 좌표 (국내) */
+    return 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5'
+      + '&accept-language=ko&countrycodes=kr&q=' + encodeURIComponent(p.q);
+  }
   if (kind === 'reverse') {
     return 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + p.lat + '&lon=' + p.lng
       + '&accept-language=ko&zoom=16';
@@ -4952,9 +5353,38 @@ function nearbyItems(cat, lat, lng, j) {
     var km = haversineKm(Number(lat), Number(lng), la, lo);
     if (!(km <= cat.radius / 1000)) continue;
     seen[nm] = 1;
-    out.push({name: nm, km: km, info: nearbyDetails(tg, nm)});
+    out.push({name: nm, km: km, info: nearbyDetails(tg, nm), lat: la, lng: lo,
+              tel: String(tg.phone || tg['contact:phone'] || tg['contact:mobile'] || '').trim()});
   }
   out.sort(function (a, b) { return a.km - b.km; });
+  return out.slice(0, 3);
+}
+
+/* 임의 장소 이름(저수지 | 철물점 | 낚시터 …) 검색 결과 → 이름 | 거리 */
+function nearbyNamedItems(cat, lat, lng, j) {
+  var rows = (j && (j.results || j.elements)) || [], out = [], seen = {};
+  for (var i = 0; i < rows.length; i++) {
+    var e = rows[i] || {}, tg = e.tags || {};
+    var nm = String(tg['name:ko'] || tg.name || e.name
+      || (e.display_name ? String(e.display_name).split(',')[0] : '')).replace(/\s+/g, ' ').trim();
+    if (!nm || seen[nm]) continue;
+    var la = (typeof e.lat === 'number') ? e.lat : (e.center && e.center.lat);
+    var lo = (typeof e.lon === 'number') ? e.lon : (e.center && e.center.lon);
+    if (typeof la !== 'number' || typeof lo !== 'number') continue;
+    var la2 = parseFloat(la), lo2 = parseFloat(lo);
+    if (!isFinite(la2) || !isFinite(lo2)) continue;
+    var km = haversineKm(Number(lat), Number(lng), la2, lo2);
+    if (!(km <= (cat.radius || 12000) / 1000)) continue;
+    seen[nm] = 1;
+    var info = nearbyDetails(tg, nm);
+    if (!info.length && e.display_name) {
+      var parts = String(e.display_name).split(',');
+      info = parts.slice(1, 3).map(function (x) { return x.trim(); }).filter(function (x) { return !!x; });
+    }
+    out.push({name: nm, km: km, info: info, lat: la2, lng: lo2,
+              tel: String(tg.phone || tg['contact:phone'] || '').trim()});
+  }
+  out.sort(function (a, b) { return a.km - b.km; });   /* 가까운 순 */
   return out.slice(0, 3);
 }
 
@@ -4969,6 +5399,7 @@ function nearbyQuery(cat, lat, lng) {
 function setBubText(bub, text) {
   if (!bub || !bub.parentNode) return;
   if (typeState && typeState.bub === bub) finishAiTyping();
+  clearTailDivider(bub);
   var full = paraFormat(text);
   var tx = bub.querySelector('.bub-tx');
   if (!tx) {
@@ -4980,6 +5411,134 @@ function setBubText(bub, text) {
   bub._fullText = full;
   bub.classList.remove('typing');
   bub.classList.add('typed');
+  applyTailDivider(bub);
+  rememberAiReply(full);
+  scrollBubIntoRead(document.getElementById('v-log'), bub);
+}
+
+/* 결과가 없을 때 — 지도 | 검색 버튼 주소를 '지역명 + 키워드'로 바꾼다 */
+function refineSearchActions(bub, kw) {
+  if (!bub || !kw) return;
+  var u = searchUrls(kw);
+  var map = {naver: u.naverMap, kakao: u.kakaoMap, nv: u.naver, gg: u.google};
+  var na = bub.querySelector('.bub-act.map.naver');
+  var ka = bub.querySelector('.bub-act.map.kakao');
+  var ns = bub.querySelector('.bub-act.search.naver');
+  var gs = bub.querySelector('.bub-act.search.google');
+  if (na) na.href = map.naver;
+  if (ka) ka.href = map.kakao;
+  if (ns) ns.href = map.nv;
+  if (gs) gs.href = map.gg;
+}
+
+/* 장소 한 곳의 길찾기(네비) 버튼 */
+function nbNavLink(cls, label, url) {
+  var a = document.createElement('a');
+  a.className = 'nb-nav-a ' + cls;
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.textContent = label;
+  return a;
+}
+
+/* 장소 | 목적지 길찾기 버튼 — 누르면 지도 앱(없으면 웹 지도)으로 바로 */
+function nbNavPlace(kind, label, d) {
+  var a = nbNavLink(kind, label, kind === 'naver' ? navUrlNaver(d) : navUrlKakao(d));
+  a.onclick = function (ev) {
+    try { if (ev && ev.preventDefault) ev.preventDefault(); } catch (e) {}
+    try { rkNavGo(kind, d); } catch (e) {}
+    return false;
+  };
+  return a;
+}
+
+/* 주변 장소 결과 — 제목 → 장소별 줄 + 길찾기 버튼 → 구분선 → 꼬리 안내 */
+function fillNearby(bub, cat, place, items) {
+  if (!bub || !bub.parentNode) return;
+  if (typeState && typeState.bub === bub) finishAiTyping();
+  var head = '현재 위치' + (place ? '(' + place + ')' : '') + ' 기준 가까운 ' + cat.label + '예요.';
+  var lines = [], i;
+  for (i = 0; i < items.length; i++) {
+    lines.push((i + 1) + '. ' + items[i].name + ' (약 ' + nearbyDistText(items[i].km) + ')'
+      + (items[i].info && items[i].info.length ? ' | ' + items[i].info.join(' | ') : ''));
+  }
+  var tail = '아래 지도에서 바로 길안내를 확인하실 수 있어요.';
+  if (cat.note) tail += '\n' + cat.note;
+  var full = paraFormat(head + '\n' + lines.join('\n') + '\n' + tail + '\n' + LIFE_TAIL);
+
+  var kill = bub.querySelectorAll('.bub-tx, .bub-divider, .bub-tail, .nb-list, .nb-note, .bub-cursor');
+  for (i = 0; i < kill.length; i++) if (kill[i].parentNode) kill[i].parentNode.removeChild(kill[i]);
+
+  var tx = document.createElement('span');
+  tx.className = 'bub-tx';
+  tx.textContent = head;
+  bub.insertBefore(tx, bub.firstChild);
+
+  var list = document.createElement('div');
+  list.className = 'nb-list';
+  for (i = 0; i < items.length; i++) {
+    var it = items[i];
+    var row = document.createElement('div');
+    row.className = 'nb-item';
+    var line = document.createElement('div');
+    line.className = 'nb-line';
+    line.textContent = (i + 1) + '. ' + it.name + ' (약 ' + nearbyDistText(it.km) + ')'
+      + (it.info && it.info.length ? ' | ' + it.info.join(' | ') : '');
+    row.appendChild(line);
+    var nav = document.createElement('div');
+    nav.className = 'nb-nav';
+    var q = encodeURIComponent(it.name);
+    var where = (place ? place + ' ' : '') + it.name;
+    if (it.tel) {                              /* 등록된 번호가 있으면 바로 전화 */
+      var telA = nbNavLink('tel', '📞 전화 걸기', 'tel:' + String(it.tel).replace(/[^0-9]/g, ''));
+      nav.appendChild(telA);
+    } else {                                   /* 번호가 없으면 지역명 + 매장명으로 전화번호 확인 */
+      nav.appendChild(nbNavLink('telcheck', '📞 전화번호 확인',
+        'https://search.naver.com/search.naver?query=' + encodeURIComponent(where + ' 전화번호')));
+    }
+    if (it.lat != null && it.lng != null) {
+      var itd = {name: it.name, lat: it.lat, lng: it.lng};
+      nav.appendChild(nbNavPlace('naver', '🧭 네이버 길찾기', itd));
+      nav.appendChild(nbNavPlace('kakao', '🗺️ 카카오 길찾기', itd));
+    } else {
+      nav.appendChild(nbNavLink('naver', '🧭 네이버 길찾기', 'https://map.naver.com/p/search/' + q));
+      nav.appendChild(nbNavLink('kakao', '🗺️ 카카오 길찾기', 'https://map.kakao.com/link/search/' + q));
+    }
+    row.appendChild(nav);
+    list.appendChild(row);
+  }
+  /* 지도 | 검색 | 음성 버튼(.bub-acts)보다 위에 쌓는다 */
+  var acts = bub.querySelector('.bub-acts');
+  function putNode(el) { if (acts) bub.insertBefore(el, acts); else bub.appendChild(el); }
+  putNode(list);
+
+  var note = document.createElement('div');
+  note.className = 'nb-note';
+  note.textContent = tail;
+  putNode(note);
+
+  var line2 = document.createElement('div');
+  line2.className = 'bub-divider';
+  line2.setAttribute('aria-hidden', 'true');
+  putNode(line2);
+
+  var tailEl = document.createElement('div');
+  tailEl.className = 'bub-tail';
+  tailEl.textContent = LIFE_TAIL;
+  putNode(tailEl);
+
+  /* 이어지는 '전화번호 | 전화 연결 | 길안내' 요청에 쓰려고 최근 목록을 기억한다 */
+  window._lastNearby = [];
+  for (i = 0; i < items.length; i++) {
+    window._lastNearby.push({no: i + 1, name: items[i].name, km: items[i].km, tel: items[i].tel || '',
+      lat: items[i].lat, lng: items[i].lng, label: cat.label, area: place || ''});
+  }
+  NAV_DEST = null;   /* 새 주변 목록이 목적지 문맥을 대신한다 */
+
+  bub._fullText = full;
+  bub.classList.remove('typing');
+  bub.classList.add('typed');
   rememberAiReply(full);
   scrollBubIntoRead(document.getElementById('v-log'), bub);
 }
@@ -4988,14 +5547,14 @@ function setBubText(bub, text) {
 function enrichNearby(bub, cat, lat, lng) {
   var left = 2, place = '', items = null, timer = null;
   function compose() {
-    if (!items || !items.length) return;    /* 결과가 없으면 기존 지도 검색 안내 그대로 */
-    var head = '현재 위치' + (place ? '(' + place + ')' : '') + ' 기준 가까운 ' + cat.label + '예요.';
-    var lines = [];
-    for (var i = 0; i < items.length; i++) {
-      lines.push((i + 1) + '. ' + items[i].name + ' (약 ' + nearbyDistText(items[i].km) + ')'
-        + (items[i].info && items[i].info.length ? ' | ' + items[i].info.join(' | ') : ''));
+    if (!items || !items.length) {          /* 결과 없음 — 지역명 붙인 지도 | 검색 버튼으로 이어 준다 */
+      var area = place || '내 주변';
+      setBubText(bub, '지금 계신 곳 주변에서 ‘' + cat.label + '’을(를) 찾지 못했어요.\n'
+        + area + ' 기준으로 아래 지도 | 검색 버튼에서 바로 확인하실 수 있습니다.\n' + LIFE_TAIL);
+      try { refineSearchActions(bub, area + ' ' + cat.label); } catch (e) {}
+      return;
     }
-    setBubText(bub, head + '\n' + lines.join('\n') + '\n아래 지도에서 바로 길안내를 확인하실 수 있어요.\n' + LIFE_TAIL);
+    fillNearby(bub, cat, place, items);
   }
   function one() {
     left--;
@@ -5011,6 +5570,12 @@ function enrichNearby(bub, cat, lat, lng) {
   if (cat.local) {
     items = nearbyLocalItems(cat, lat, lng);   /* IC | 휴게소는 페이지에 넣은 좌표로 바로 */
     one();
+  } else if (cat.named) {
+    /* 사전에 없는 장소 이름 — 현재 위치 뷰박스에서 이름으로 찾는다 */
+    nearbyJson('search', {lat: lat, lng: lng, q: cat.named}, 3500, function (j) {
+      items = nearbyNamedItems(cat, lat, lng, j);
+      one();
+    });
   } else {
     nearbyOverpass(nearbyQuery(cat, lat, lng), 3500, function (j) {
       items = nearbyItems(cat, lat, lng, j);
@@ -5088,7 +5653,278 @@ function replySearch(ask) {
   say(head);
   /* 주변 장소를 물었으면 실제 이름 | 거리 | 기본 정보까지 채워 준다 */
   var cat = place ? nearbyCat(String(kw || '') + ' ' + String(ask.raw || '')) : null;
+  if (!cat && place && kw) {
+    /* 임의 장소 이름도 주변에서 먼저 찾는다 — '내 주변 철물점'은 '철물점'으로 */
+    var nm = String(kw).replace(/(주변|근처|인근|가까운|가까이|내주변)/g, ' ')
+      .replace(/^(내|우리|제)\s+/, '').replace(/\s+/g, ' ').trim();
+    if (nm) cat = {label: nm, named: nm, radius: 12000};
+  }
   if (cat) nearbyStart(bub, cat);
+}
+
+/* 사전에 없는 업종 | 업체도 지금 계신 곳 주변에서 먼저 찾는다 */
+function replyLocalSearch(kw) {
+  var head = '‘' + kw + '’을(를) 지금 계신 곳 주변에서 가까운 순으로 찾아볼게요.';
+  var bub = addBub('ai', head + '\n' + LIFE_TAIL);
+  if (!bub) return null;
+  appendSearchActions(bub, kw, 'place');
+  try { appendMapCard(bub, kw); } catch (e) {}
+  nearbyStart(bub, {label: kw, named: kw, radius: 15000});
+  say(head);
+  return bub;
+}
+
+/* ══ 방금 추천한 주변 장소 이어받기 — 전화번호 | 전화 연결 | 길안내 ══ */
+/* '1번' | '2번째' | 이름으로 고르고, 없으면 1순위 */
+function nearbyPickItem(low) {
+  var list = window._lastNearby || [];
+  if (!list.length) return null;
+  var t = String(low || '');
+  var m = t.match(/(\d{1,2})\s*(번|번째|째)/);
+  if (m) {
+    var no = parseInt(m[1], 10);
+    for (var i = 0; i < list.length; i++) if (list[i].no === no) return list[i];
+  }
+  for (var k = 0; k < list.length; k++) if (t.indexOf(list[k].name) >= 0) return list[k];
+  var last = t.match(/(마지막|막내|끝)/);
+  if (last) return list[list.length - 1];
+  return list[0];
+}
+function nearbyTelText(tel) {
+  var d = String(tel || '').replace(/[^0-9]/g, '');
+  if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+  if (d.length === 9) return d.slice(0, 2) + '-' + d.slice(2, 5) + '-' + d.slice(5);
+  if (d.length === 8) return d.slice(0, 4) + '-' + d.slice(4);
+  return String(tel || '');
+}
+/* 전화번호 안내 — 등록된 번호 + 전화 | 매장 정보 버튼 */
+function replyNearbyTel() {
+  var list = window._lastNearby || [];
+  if (!list.length) return false;
+  var lines = [], i;
+  for (i = 0; i < list.length; i++) {
+    lines.push((i + 1) + '. ' + list[i].name + ' — ' + (list[i].tel ? nearbyTelText(list[i].tel) : '등록된 번호 없음(지도에서 확인)'));
+  }
+  var text = '방금 안내한 주변 장소 전화번호입니다.\n' + lines.join('\n')
+    + '\n등록된 번호가 없는 곳은 아래 매장 정보 버튼으로 확인해 주세요.';
+  var bub = addBub('ai', text + '\n' + LIFE_TAIL);
+  if (!bub) return true;
+  for (i = 0; i < list.length; i++) {
+    if (list[i].tel) appendTelAction(bub, list[i].tel, '📞 ' + list[i].name);
+  }
+  appendSearchActions(bub, list[0].name + ' 매장 전화번호', 'general');
+  say(text);
+  return true;
+}
+/* 전화 연결 — 고른 매장 tel: 바로 열기 + 버튼 */
+function replyNearbyCall(item) {
+  if (!item) return false;
+  if (!item.tel) {
+    var t0 = item.name + '은(는) 등록된 전화번호가 없어 바로 연결이 어려워요. 아래 매장 정보에서 번호를 확인해 바로 걸어 주세요.';
+    var b0 = addBub('ai', t0 + '\n' + LIFE_TAIL);
+    if (b0) appendSearchActions(b0, item.name + ' 전화번호', 'general');
+    say(t0);
+    return true;
+  }
+  var tel = nearbyTelText(item.tel);
+  var text = item.name + ' ' + tel + '로 전화 연결합니다.';
+  var bub = addBub('ai', text);
+  if (bub) appendTelAction(bub, item.tel, '📞 ' + item.name + ' ' + tel);
+  say(text);
+  /* 버튼과 같은 tel: 링크를 눌러 바로 연결 시도 */
+  try {
+    var a = document.createElement('a');
+    a.href = 'tel:' + String(item.tel).replace(/[^0-9]/g, '');
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 800);
+  } catch (e) {}
+  return true;
+}
+/* 길안내 — 고른 매장으로 내 위치 출발 → 도착지 */
+function replyNearbyNav(item) {
+  if (!item) return false;
+  if (item.lat == null || item.lng == null) return false;
+  var d = {name: item.name, lat: item.lat, lng: item.lng};
+  var text = item.name + '(으)로 내 위치에서 출발하는 길안내를 시작합니다.';
+  var bub = addBub('ai', text);
+  if (bub) {
+    var row = bub.querySelector('.bub-acts');
+    if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+    row.appendChild(nbNavPlace('naver', '🧭 네이버지도 길안내', d));
+    row.appendChild(nbNavPlace('kakao', '🗺️ 카카오맵 길안내', d));
+  }
+  say(text);
+  try { rkNavGo('naver', d); } catch (e) {}
+  return true;
+}
+
+/* ══ 음성 | 글로 말한 목적지 → 도착지 설정 | 위치 공유 → 네비 바로 ══ */
+var NAV_DEST = null;
+
+/* 말에서 목적지만 남긴다 ('강남역 가자' → '강남역') */
+function navDestText(low) {
+  var t = String(low || '').trim();
+  if (t.length < 2 || t.length > 40) return '';
+  if (/견인|구난|요금|비용|얼마|출동|렉카|크레인|타이어|밧데리|배터리|잠금|폐차|보험|날씨|기상|주변|근처|가까운|인근|저수지|모텔|편의점|주유소|약국|병원|식당|카페/.test(t)) return '';
+  if (/얼마나|걸려|소요|몇\s*분/.test(t)) return '';
+  var s2 = t
+    .replace(/(으)?로\s*(가자|가줘|갈래|가고\s*싶|가려고)/g, ' ')
+    .replace(/(까지|까지\s*가|까지\s*가줘|까지\s*안내)/g, ' ')
+    .replace(/(도착지|목적지|길\s*안내|경로\s*안내|네비|내비|켜줘|설정해줘|설정|알려줘|안내해줘|안내|해줘|좀|가자|가줘)/g, ' ')
+    .replace(/[?？!~.,]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  s2 = s2.replace(/^['"“‘]|['"”’]$/g, '').trim();
+  s2 = s2.replace(/\s*(으로|로|을|를|은|는|에|에서|까지)$/, '').trim();
+  return s2.length >= 2 ? s2 : '';
+}
+
+/* 이름 | 주소 → 좌표 (Photon 먼저, 안 되면 Nominatim) */
+function navGeocode(q, cb) {
+  wxFindCoord(q, function (r) {
+    if (r && r.lat && r.lng) { cb({name: r.name || q, lat: r.lat, lng: r.lng}); return; }
+    /* 이름이 정확히 같지 않아도(인천공항 → 인천국제공항) 국내 첫 결과를 쓴다 */
+    wxGeoJson(q, 4500, function (pj) {
+      var fs = (pj && pj.features) || [];
+      for (var fi = 0; fi < fs.length; fi++) {
+        var pr = fs[fi].properties || {};
+        if (pr.countrycode && pr.countrycode !== 'KR') continue;
+        var cc = fs[fi].geometry && fs[fi].geometry.coordinates;
+        if (!cc || cc.length < 2) continue;
+        cb({name: String(pr.name || q), lat: cc[1], lng: cc[0]});
+        return;
+      }
+      navGeoNominatim(q, cb);
+    });
+  });
+}
+
+function navGeoNominatim(q, cb) {
+    nearbyJson('geocode', {q: q}, 4500, function (j) {
+      var rows = (j && (j.results || j.elements)) || (Array.isArray(j) ? j : []);
+      for (var i = 0; i < rows.length; i++) {
+        var e = rows[i] || {};
+        var la = parseFloat(e.lat), lo = parseFloat(e.lon);
+        if (!isFinite(la) || !isFinite(lo)) continue;
+        var nm = String(e.name || (e.display_name ? String(e.display_name).split(',')[0] : '') || q).trim();
+        cb({name: nm || q, lat: la, lng: lo});
+        return;
+      }
+      cb(null);
+    });
+}
+
+/* 바깥 주소 열기 — 새 창, 막히면 같은 창 */
+function rkOpenUrl(url) {
+  try { var w = window.open(url, '_blank'); if (w) return true; } catch (e) {}
+  try { window.location.href = url; return true; } catch (e) {}
+  return false;
+}
+/* 내 위치(출발지) — 확보돼 있으면 함께 넣는다 */
+function navOrigin() {
+  var la, lo;
+  try { la = parseFloat(lastLat); lo = parseFloat(lastLng); } catch (e) { return null; }
+  if (!isFinite(la) || !isFinite(lo)) return null;
+  return {lat: la, lng: lo};
+}
+/* 네이버지도 길찾기 — v5 좌표 순서는 lng,lat */
+function navUrlNaver(d) {
+  var o = navOrigin();
+  var dpart = d.lng + ',' + d.lat + ',' + encodeURIComponent(d.name);
+  if (o) {
+    return 'https://map.naver.com/v5/directions/' + o.lng + ',' + o.lat + ',' + encodeURIComponent('내 위치')
+      + '/' + dpart + '/-/car';
+  }
+  return 'https://map.naver.com/v5/directions/-/-/' + dpart + '/-/car';
+}
+function navUrlKakao(d) {
+  return 'https://map.kakao.com/link/to/' + encodeURIComponent(d.name) + ',' + d.lat + ',' + d.lng;
+}
+/* 도착지가 채워진 지도 앱 딥링크 */
+function navAppUrl(kind, d) {
+  var o = navOrigin();
+  var sPart = o ? ('&slat=' + o.lat + '&slng=' + o.lng + '&sname=' + encodeURIComponent('내 위치')) : '';
+  if (kind === 'naver') {
+    return 'nmap://route/car' + (o ? ('?slat=' + o.lat + '&slng=' + o.lng + '&sname=' + encodeURIComponent('내 위치') + '&') : '?')
+      + 'dlat=' + d.lat + '&dlng=' + d.lng + '&dname=' + encodeURIComponent(d.name) + '&appname=rekka24h';
+  }
+  return 'kakaomap://route?' + (o ? ('sp=' + o.lat + ',' + o.lng + '&') : '') + 'ep=' + d.lat + ',' + d.lng + '&by=CAR';
+}
+/* 지도 앱으로 바로 실행 — 앱이 없으면 웹 지도로 */
+function rkNavGo(kind, d) {
+  if (!d || d.lat == null || d.lng == null) return;
+  var web = (kind === 'naver') ? navUrlNaver(d) : navUrlKakao(d);
+  var left = false, onVis = function () { if (document.hidden) left = true; };
+  try { document.addEventListener('visibilitychange', onVis); } catch (e) {}
+  try { window.location.href = navAppUrl(kind, d); } catch (e) {}
+  setTimeout(function () {
+    try { document.removeEventListener('visibilitychange', onVis); } catch (e) {}
+    if (left || document.hidden) return;
+    rkOpenUrl(web);
+  }, 1100);
+}
+
+/* 위치 공유 — 폰 공유 시트, 안 되면 주소 | 링크 복사 */
+function navShareDest(d) {
+  var text = '렉카연대 도착지: ' + d.name + ' (' + d.lat + ',' + d.lng + ')';
+  var url = navUrlKakao(d);
+  try {
+    if (navigator.share) {
+      navigator.share({title: '렉카연대 도착지', text: text, url: url}).catch(function () {});
+      return;
+    }
+  } catch (e) {}
+  copyText(text + '\n' + url, function (ok) {
+    setToast(ok ? '도착지 주소와 카카오맵 링크를 복사했어요.' : '길게 눌러 복사해 주세요.');
+    setTimeout(function () { setToast(''); }, 2600);
+  });
+}
+
+/* 말한 목적지를 확인해 도착지 설정 | 위치 공유를 묻는다 */
+function navDestAsk(q) {
+  var bub = addBub('ai', '‘' + q + '’ 위치를 확인하고 있어요. 잠시만 기다려 주세요.');
+  navGeocode(q, function (d) {
+    if (!d) {
+      if (bub) setBubText(bub, '‘' + q + '’ 위치를 찾지 못했어요.\n도로명 주소(예: 안산시 상록구 수암로 14)나 가까운 큰 건물 이름으로 다시 말씀해 주시면 바로 길안내해 드립니다.');
+      return;
+    }
+    NAV_DEST = d;
+    window._lastNearby = [];
+    var name = d.name || q;
+    var text = '‘' + name + '’을(를) 도착지로 설정해서 네비 길안내를 시작할까요, 아니면 위치를 공유할까요?';
+    var target = bub || addBub('ai', text);
+    if (bub) setBubText(bub, text);
+    var row = target.querySelector('.bub-acts');
+    if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; target.appendChild(row); }
+    row.appendChild(nbNavPlace('naver', '🧭 네이버지도 길안내', d));
+    row.appendChild(nbNavPlace('kakao', '🗺️ 카카오맵 길안내', d));
+    var b3 = document.createElement('button');
+    b3.type = 'button';
+    b3.className = 'bub-act share';
+    b3.textContent = '📤 위치 공유하기';
+    b3.onclick = function () { navShareDest(d); };
+    row.appendChild(b3);
+    lastDetail = {kind: 'text', full: text};
+    try { appendMapCard(target, name); } catch (e) {}
+    say(text);
+  });
+}
+
+/* 직전 목적지로 네비를 바로 연다 */
+function navDestOpen(d) {
+  var text = d.name + ' 도착지로 네비 길안내를 바로 엽니다.';
+  var bub = addBub('ai', text);
+  if (bub) {
+    var row = bub.querySelector('.bub-acts');
+    if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+    row.appendChild(nbNavPlace('naver', '🧭 네이버지도 길안내', d));
+    row.appendChild(nbNavPlace('kakao', '🗺️ 카카오맵 길안내', d));
+  }
+  say(text);
+  try { rkNavGo('naver', d); } catch (e) {}
 }
 
 /* ── 고객이 자주 찾는 기관 | 보험사 전화번호 — 물으면 번호와 전화 버튼만 바로 ── */
@@ -5364,6 +6200,11 @@ function replyTosong() {
   }
   say(s);
   return bub;
+}
+
+/* 화물 공차 | 공차 정보 | 화물 연결 — 등록 제휴업체가 없어 주변 검색으로 안내 */
+function replyFreight() {
+  return replyLocalSearch('화물 공차');
 }
 
 function replyVersatile(low, lead) {
@@ -6559,7 +7400,8 @@ function wxFxKind(code) {
   return 'sun';
 }
 
-var wxHero = {area: '', now: null, kind: '', raf: 0, parts: [], last: 0, cv: null, ctx: null, w: 0, h: 0, dpr: 1};
+var wxHero = {area: '', now: null, kind: '', raf: 0, parts: [], splash: [], gust: [], hot: false, windy: false,
+  last: 0, cv: null, ctx: null, w: 0, h: 0, dpr: 1};
 
 /* 칩: '안산 🌧️ 11℃ 비' — 지역명 | 아이콘 | 기온 | 날씨 */
 function wxHeroChip() {
@@ -6571,7 +7413,7 @@ function wxHeroChip() {
   if (ic) ic.textContent = wxIcon(d.code);
   if (tx) tx.textContent = (wxHero.area ? wxHero.area + ' ' : '') + d.temp + '℃ ' + d.label;
   chip.hidden = false;
-  try { wxFxStart(wxFxKind(d.code)); } catch (e) {}
+  try { wxFxStart(wxFxKind(d.code), d); } catch (e) {}
 }
 
 /* 이 지역 날씨로 무대 | 칩 갱신 */
@@ -6614,24 +7456,37 @@ function wxFxMake() {
   var w = wxHero.w, h = wxHero.h, parts = [], i, n;
   var k = wxHero.kind;
   if (k === 'rain') {
-    n = 44;
-    for (i = 0; i < n; i++) parts.push({x: Math.random() * w, y: Math.random() * h,
-      l: 9 + Math.random() * 13, v: 2.2 + Math.random() * 2.4, a: 0.14 + Math.random() * 0.2});
+    n = 74;
+    for (i = 0; i < n; i++) parts.push({x: Math.random() * (w + 40) - 20, y: Math.random() * h,
+      l: 11 + Math.random() * 17, v: 4.4 + Math.random() * 3.6, a: 0.2 + Math.random() * 0.26,
+      big: Math.random() < 0.3});
   } else if (k === 'snow') {
-    n = 58;
+    n = 54;
     for (i = 0; i < n; i++) parts.push({x: Math.random() * w, y: Math.random() * h,
-      r: 1.5 + Math.random() * 2.0, v: 0.34 + Math.random() * 0.62, ph: Math.random() * 6.28,
-      a: 0.72 + Math.random() * 0.28});
-  } else if (k === 'sun') {
-    n = 16;
+      r: 1.2 + Math.random() * 2.2, v: 0.28 + Math.random() * 0.7, ph: Math.random() * 6.28,
+      sw: 0.5 + Math.random() * 1.3, a: 0.68 + Math.random() * 0.32});
+  } else if (k === 'sun' || k === 'hot') {
+    n = (k === 'hot') ? 26 : 16;
     for (i = 0; i < n; i++) parts.push({x: Math.random() * w, y: Math.random() * h,
-      r: 0.9 + Math.random() * 1.6, v: 0.12 + Math.random() * 0.22, ph: Math.random() * 6.28});
+      r: (k === 'hot' ? 1.1 : 0.9) + Math.random() * (k === 'hot' ? 2.2 : 1.6),
+      v: 0.12 + Math.random() * 0.24, ph: Math.random() * 6.28});
   } else if (k === 'cloud') {
     n = 4;
     for (i = 0; i < n; i++) parts.push({x: Math.random() * w, y: h * (0.12 + Math.random() * 0.5),
       s: 34 + Math.random() * 46, v: 0.1 + Math.random() * 0.16, a: 0.1 + Math.random() * 0.08});
   }
   wxHero.parts = parts;
+
+  /* 강풍 — 바람결과 꽃잎 | 나뭇잎이 휘이익 */
+  var gust = [];
+  if (wxHero.windy) {
+    for (i = 0; i < 5; i++) gust.push({x: Math.random() * w, y: 12 + Math.random() * (h - 24),
+      len: 26 + Math.random() * 46, v: 1.6 + Math.random() * 1.6, ph: Math.random() * 6.28, a: 0.1 + Math.random() * 0.12, leaf: false});
+    for (i = 0; i < 6; i++) gust.push({x: Math.random() * w, y: Math.random() * h,
+      len: 0, v: 1.1 + Math.random() * 1.5, ph: Math.random() * 6.28, a: 0.5 + Math.random() * 0.4,
+      leaf: true, r: 1.5 + Math.random() * 1.4, warm: Math.random() < 0.45});
+  }
+  wxHero.gust = gust;
 }
 function wxFxStop() {
   if (wxHero.raf) { try { cancelAnimationFrame(wxHero.raf); } catch (e) {} }
@@ -6652,18 +7507,38 @@ function wxFxFrame() {
     st.style.bottom = 'auto';
     st.style.height = (bot - top) + 'px';
   }
+  var love = document.querySelector('.love-stage');
+  if (love) love.style.top = (st.offsetTop + st.offsetHeight - 24) + 'px';
+  var beach = document.querySelector('.beach');
+  if (beach) beach.style.top = (st.offsetTop + st.offsetHeight - 24) + 'px';
   wxFxResize();
   wxFxMake();
 }
 
-function wxFxStart(kind) {
+function wxFxStart(kind, now) {
   var cv = document.getElementById('wx-canvas');
   if (!cv || !cv.getContext) return;
   var reduce = false;
   try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
   wxHero.cv = cv;
   wxHero.ctx = cv.getContext('2d');
+  wxHero.hot = !!(now && now.temp >= 28);
+  wxHero.windy = !!(now && now.wind >= 7);
+  if (kind === 'sun' && wxHero.hot) kind = 'hot';     /* 28℃ 이상은 강렬한 황금빛 햇살 */
   wxHero.kind = reduce ? '' : kind;
+  var beach = document.getElementById('beach');
+  if (beach) beach.hidden = !(wxHero.hot && !reduce);  /* 뜨거운 날만 해변 연출 */
+  var ls = document.getElementById('love-stage');
+  if (ls) {                                 /* 산책 캐릭터도 날씨에 맞춰 소품을 바꾼다 */
+    var cls = 'love-stage';
+    if (kind === 'rain') cls += ' w-rain';
+    else if (kind === 'snow') cls += ' w-snow';
+    else if (kind === 'hot') cls += ' w-hot';
+    else if (kind === 'cloud') cls += ' w-cloud';
+    else cls += ' w-clear';
+    if (wxHero.windy) cls += ' w-wind';
+    ls.className = cls;
+  }
   wxFxFrame();
   wxFxStop();
   if (!wxHero.kind) { try { wxHero.ctx.clearRect(0, 0, wxHero.w, wxHero.h); } catch (e) {} return; }
@@ -6682,10 +7557,10 @@ function wxFxTick(ts) {
   }
   ctx.clearRect(0, 0, w, h);
 
-  if (k === 'sun') {
-    var g = ctx.createRadialGradient(w * 0.78, h * 0.16, 0, w * 0.78, h * 0.16, Math.max(w, h) * 0.75);
-    g.addColorStop(0, 'rgba(255, 208, 110, 0.26)');
-    g.addColorStop(0.45, 'rgba(255, 214, 130, 0.10)');
+  if (k === 'sun' || k === 'hot') {
+    var g = ctx.createRadialGradient(w * 0.78, h * 0.12, 0, w * 0.78, h * 0.12, Math.max(w, h) * (k === 'hot' ? 0.95 : 0.78));
+    g.addColorStop(0, k === 'hot' ? 'rgba(255, 190, 70, 0.44)' : 'rgba(255, 208, 110, 0.28)');
+    g.addColorStop(0.42, k === 'hot' ? 'rgba(255, 205, 96, 0.20)' : 'rgba(255, 214, 130, 0.11)');
     g.addColorStop(1, 'rgba(255, 214, 130, 0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
@@ -6695,10 +7570,18 @@ function wxFxTick(ts) {
       if (p.y < -6) { p.y = h + 6; p.x = Math.random() * w; }
       var tw = 0.45 + 0.55 * Math.abs(Math.sin(p.ph));
       ctx.beginPath();
-      ctx.fillStyle = 'rgba(255, 196, 92, ' + (0.35 * tw).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(255, ' + (k === 'hot' ? '168, 54' : '196, 92') + ', '
+        + ((k === 'hot' ? 0.5 : 0.35) * tw).toFixed(3) + ')';
       ctx.arc(p.x + Math.sin(p.ph) * 3, p.y, p.r, 0, 6.2832);
       ctx.fill();
+      if (k === 'hot') {                       /* 뜨거운 날 빛망울 */
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(255, 226, 158, ' + (0.4 * tw).toFixed(3) + ')';
+        ctx.arc(p.x + Math.sin(p.ph) * 3, p.y, p.r * 0.5, 0, 6.2832);
+        ctx.fill();
+      }
     }
+    wxFxGust(ctx, w, h);
     return;
   }
 
@@ -6716,44 +7599,101 @@ function wxFxTick(ts) {
       ctx.arc(p.x, p.y, p.s, 0, 6.2832);
       ctx.fill();
     }
+    wxFxGust(ctx, w, h);
     return;
   }
 
   if (k === 'rain') {
     ctx.lineCap = 'round';
+    /* 카드 윗선 부근 물방울이 튀는 자국 */
+    if (!wxHero.splash) wxHero.splash = [];
     for (i = 0; i < wxHero.parts.length; i++) {
       p = wxHero.parts[i];
-      p.y += p.v; p.x -= p.v * 0.12;
-      if (p.y > h + 12) { p.y = -10; p.x = Math.random() * (w + 20); }
-      if (p.x < -10) p.x = w + 8;
+      p.y += p.v; p.x -= p.v * 0.34;
+      if (p.y > h + 14) {
+        if (Math.random() < 0.5) wxHero.splash.push({x: p.x, y: h - 1, r: 0.6, a: 0.34});
+        p.y = -12; p.x = Math.random() * (w + 80) - 10;
+      }
+      if (p.x < -14) p.x = w + 12;
+      var g2 = ctx.createLinearGradient(p.x, p.y, p.x + p.l * 0.34, p.y - p.l);
+      g2.addColorStop(0, 'rgba(150, 200, 226, 0)');
+      g2.addColorStop(0.45, 'rgba(120, 178, 210, ' + (p.a * 0.9).toFixed(3) + ')');
+      g2.addColorStop(1, 'rgba(196, 235, 245, ' + (p.a * 0.55).toFixed(3) + ')');
       ctx.beginPath();
-      ctx.strokeStyle = 'rgba(146, 176, 214, ' + p.a.toFixed(3) + ')';
-      ctx.lineWidth = 1.1;
-      ctx.moveTo(p.x, p.y);
-      ctx.lineTo(p.x + 1.6, p.y - p.l);
+      ctx.strokeStyle = g2;
+      ctx.lineWidth = p.big ? 1.7 : 1.15;
+      ctx.moveTo(p.x + p.l * 0.34, p.y - p.l);
+      ctx.lineTo(p.x, p.y);
       ctx.stroke();
     }
+    /* 튀는 물방울 — 잠깐 퍼졌다 사라진다 */
+    for (i = wxHero.splash.length - 1; i >= 0; i--) {
+      var sp = wxHero.splash[i];
+      sp.r += 0.45; sp.a -= 0.035;
+      if (sp.a <= 0) { wxHero.splash.splice(i, 1); continue; }
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(120, 178, 210, ' + sp.a.toFixed(3) + ')';
+      ctx.lineWidth = 0.9;
+      ctx.ellipse(sp.x, sp.y, sp.r, sp.r * 0.42, 0, 0, 6.2832);
+      ctx.stroke();
+    }
+    if (wxHero.splash.length > 26) wxHero.splash.splice(0, wxHero.splash.length - 26);
+    wxFxGust(ctx, w, h);
     return;
   }
 
   if (k === 'snow') {
     for (i = 0; i < wxHero.parts.length; i++) {
       p = wxHero.parts[i];
-      p.y += p.v; p.ph += 0.012;
-      p.x += Math.sin(p.ph) * 0.45;
-      if (p.y > h + 8) { p.y = -8; p.x = Math.random() * w; }
-      if (p.x < -8) p.x = w + 6; else if (p.x > w + 8) p.x = -6;
+      p.y += p.v; p.ph += 0.016;
+      p.x += Math.sin(p.ph) * p.sw * 0.5;
+      if (p.y > h + 10) { p.y = -10; p.x = Math.random() * w; }
+      if (p.x < -10) p.x = w + 8; else if (p.x > w + 10) p.x = -8;
+      /* 부드러운 흰 빛무리 + 또렷한 송이 — 연분홍 바탕에서도 눈으로 보이게 */
+      var halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.6);
+      halo.addColorStop(0, 'rgba(255, 255, 255, ' + p.a.toFixed(3) + ')');
+      halo.addColorStop(0.42, 'rgba(242, 249, 255, ' + (p.a * 0.62).toFixed(3) + ')');
+      halo.addColorStop(1, 'rgba(232, 243, 255, 0)');
       ctx.beginPath();
-      ctx.fillStyle = 'rgba(240, 248, 255, ' + p.a.toFixed(3) + ')';
-      ctx.shadowColor = 'rgba(126, 160, 202, ' + (p.a * 0.75).toFixed(3) + ')';
-      ctx.shadowBlur = 4;
-      ctx.arc(p.x, p.y, p.r, 0, 6.2832);
+      ctx.fillStyle = halo;
+      ctx.arc(p.x, p.y, p.r * 2.6, 0, 6.2832);
       ctx.fill();
-      ctx.shadowBlur = 0;
       ctx.beginPath();
-      ctx.strokeStyle = 'rgba(132, 164, 202, ' + (p.a * 0.8).toFixed(3) + ')';
-      ctx.lineWidth = 0.8;
-      ctx.arc(p.x, p.y, p.r, 0, 6.2832);
+      ctx.fillStyle = 'rgba(255, 255, 255, ' + Math.min(1, p.a + 0.1).toFixed(3) + ')';
+      ctx.arc(p.x, p.y, p.r * 0.72, 0, 6.2832);
+      ctx.fill();
+      /* 큰 송이엔 작은 반짝임 */
+      if (p.r > 2.6) {
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(255, 255, 255, ' + (p.a * 0.9).toFixed(3) + ')';
+        ctx.arc(p.x - p.r * 0.3, p.y - p.r * 0.35, p.r * 0.3, 0, 6.2832);
+        ctx.fill();
+      }
+    }
+    wxFxGust(ctx, w, h);
+  }
+}
+
+/* 강풍 — 바람결 곡선 + 꽃잎 | 나뭇잎이 왼쪽에서 오른쪽으로 휘이익 */
+function wxFxGust(ctx, w, h) {
+  var list = wxHero.gust || [], i, p;
+  if (!list.length) return;
+  for (i = 0; i < list.length; i++) {
+    p = list[i];
+    p.x += p.v; p.ph += 0.05;
+    if (p.x - p.len > w + 20) { p.x = -p.len - 20; p.y = (p.leaf ? Math.random() * h : 12 + Math.random() * (h - 26)); }
+    if (p.leaf) {
+      p.y += Math.sin(p.ph) * 0.5;
+      ctx.beginPath();
+      ctx.fillStyle = p.warm ? 'rgba(255, 170, 186, ' + p.a.toFixed(3) + ')' : 'rgba(150, 208, 178, ' + p.a.toFixed(3) + ')';
+      ctx.ellipse(p.x, p.y, p.r * 1.5, p.r * 0.8, Math.sin(p.ph) * 0.7, 0, 6.2832);
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(226, 246, 255, ' + p.a.toFixed(3) + ')';
+      ctx.lineWidth = 1.2;
+      ctx.moveTo(p.x - p.len, p.y + Math.sin(p.ph) * 2.4);
+      ctx.quadraticCurveTo(p.x - p.len * 0.45, p.y - 3.2, p.x, p.y + Math.sin(p.ph + 1.4) * 2);
       ctx.stroke();
     }
   }
@@ -7856,6 +8796,12 @@ function isReplayAsk(low) {
 function respond(text) {
   var low = text.toLowerCase().replace(/\s+/g, ' ');
 
+  /* 타이어 매장 — 승용·소형 | 중·대형 중 무엇인지 기다리는 중 */
+  if (awaiting === 'tire') {
+    if (/중\s*대형|대형|화물|트럭|버스|5톤|덤프|탑차|윙바디/.test(low)) { awaiting = ''; tirePick('big'); return; }
+    if (/승용|소형|경차|suv|세단|1톤|포터|봉고|승합/.test(low)) { awaiting = ''; tirePick('small'); return; }
+  }
+
   /* '다시 알려줘' | '못 들었어' — 직전 답변을 그대로 다시 안내 (다른 분기보다 먼저) */
   if (isReplayAsk(low)) {
     awaiting = '';
@@ -7925,6 +8871,33 @@ function respond(text) {
     return;
   }
 
+  /* 방금 추천한 주변 장소에 이어지는 요청 — 전화번호 | 전화 연결 | 길안내 */
+  if ((window._lastNearby || []).length && /전화|번호|걸어|연결|길\s*안내|경로\s*안내|네비|내비|실행|안내해|가자|데려다/.test(low)) {
+    var npItem = nearbyPickItem(low);
+    if (/전화\s*번호|번호\s*알려|번호\s*뭐|번호\s*좀|번호\s*가르/.test(low)) {
+      if (replyNearbyTel()) { awaiting = ''; return; }
+    } else if (/전화|걸어|연결|콜/.test(low)) {
+      if (replyNearbyCall(npItem)) { awaiting = ''; return; }
+    } else if (/길\s*안내|경로\s*안내|네비|내비|실행|안내해|가자|데려다/.test(low)) {
+      if (replyNearbyNav(npItem)) { awaiting = ''; return; }
+    }
+  }
+
+  /* 목적지 | 길안내 — 새 목적지가 없고 직전 도착지가 있으면 그 목적지로 바로 연다 */
+  var dst = /도착지|길\s*안내|경로\s*안내|네비|내비|가자|가줘|까지|갈래/.test(low) ? navDestText(low) : '';
+  if (!dst && NAV_DEST && /도착지|길\s*안내|경로\s*안내|네비|내비|설정해|출발|켜줘|안내해|시작|열어/.test(low)) {
+    awaiting = '';
+    navDestOpen(NAV_DEST);
+    return;
+  }
+
+  /* 새 목적지 — 말한 주소 | 장소를 확인해 도착지 설정 | 위치 공유를 묻는다 */
+  if (dst) {
+    awaiting = '';
+    navDestAsk(dst);
+    return;
+  }
+
   /* 조건만 덧붙이는 짧은 답변 — 직전 견적 문맥에 이어 붙여 다시 합산 */
   if (!parseKm(low) && isCondTalk(low) && qctx().tier) {
     var cq = qctxUpd(low);
@@ -7934,8 +8907,15 @@ function respond(text) {
     return;
   }
 
-  /* 출장정비(이동정비) | 타이어 펑크 수리 | 타이어 교체 */
-  if (/출장\s*정비|이동\s*정비|출장\s*수리|출장|타이어|스페어|스패어|펑크|빵구|바람\s*빠/.test(low)) {
+  /* 타이어 매장 | 교체 | 펑크 — 승용·소형 | 중·대형을 먼저 물어보고 주변 매장을 찾는다 */
+  if (/타이어|펑크|빵구|바람\s*빠|스페어|스패어/.test(low)) {
+    awaiting = '';
+    replyTireAsk();
+    return;
+  }
+
+  /* 출장정비(이동정비) */
+  if (/출장\s*정비|이동\s*정비|출장\s*수리|출장/.test(low)) {
     awaiting = '';
     replyTire(low);
     return;
@@ -7945,6 +8925,14 @@ function respond(text) {
   if (/폐차|사고\s*차량|사고\s*차|수리\s*견적|무료\s*견적|견적\s*상담/.test(low)) {
     awaiting = '';
     replyPlan(low);
+    return;
+  }
+
+  /* 화물 공차 | 공차 정보 | 공차 업체 | 화물 연결 — 제휴업체 안내 슬롯 */
+  if (/공차|화물\s*연결|공차\s*업체|공차\s*정보/.test(low)
+      && !/요금|비용|얼마|견인|할증|적재|구간|하체/.test(low)) {
+    awaiting = '';
+    replyFreight();
     return;
   }
 
@@ -7965,7 +8953,7 @@ function respond(text) {
   }
 
   /* 전문 상담(담당자 직통) */
-  if (/전문|특수\s*구난|협의|법인|물류|제휴|상세\s*견적|견적서|담당자|상담원|사장님/.test(low)) {
+  if (/전문(?!\s*점)|특수\s*구난|협의|법인|물류|제휴|상세\s*견적|견적서|담당자|상담원|사장님/.test(low)) {   /* '전문점'은 상담이 아니라 주변 매장 */
     awaiting = '';
     replyExpert('전문 상담은 렉카연대 회장 직통 ' + EXPERT + '로 바로 연결해 드립니다. 특수 구난 | 요금 협의 | 법인 물류 제휴 | 상세 견적은 이 번호로 상담받으실 수 있어요.'
       + ' ' + EQUIP_FEE_NOTE);
@@ -8024,7 +9012,8 @@ function respond(text) {
   }
 
   /* 적재물 | 폐기물 수습(크레인 | 인력 | 지게차 | 대차 | 포크레인 | 집게차) */
-  if (/적재물|폐기물|지게차|대차|환적|포크레인|굴삭기|집게차|인력|안심운송/.test(low)) {
+  if (/적재물|폐기물|지게차|대차|환적|포크레인|굴삭기|집게차|인력|안심운송/.test(low)
+      && !/사무실|업체|매장|가게|용역|사무소/.test(low)) {
     awaiting = '';
     reply('네, 적재물 | 대형사고 수습은 현장 상황에 맞는 장비와 인력을 함께 투입해 처리합니다.'
       + ' ' + RECOVER_NOTE + ' ' + ITEMIZE_NOTE + ' ' + EQUIP_FEE_NOTE
@@ -8047,8 +9036,15 @@ function respond(text) {
     return;
   }
 
+  /* 배터리(밧데리) | 방전 — 주변 전문점을 먼저 찾아 주고 출동 | 교체도 함께 안내 */
+  if (/밧데리|배터리/.test(low)) {
+    awaiting = '';
+    replyBattery();
+    return;
+  }
+
   /* 배터리 충전(점프 | 방전) */
-  if (/배터리|방전|점프|시동이\s*안/.test(low)) {
+  if (/방전|점프|시동이\s*안/.test(low)) {
     awaiting = '';
     reply('배터리 방전은 현장 출동 점프(충전)로 처리합니다. 일반 승용 12V는 기본 출동 | 충전비로 진행되고,'
       + ' 대형 화물 | 버스는 24V 배터리라 장비와 작업 시간이 달라져 현장 확인 후 협의합니다.'
@@ -8073,7 +9069,7 @@ function respond(text) {
   }
 
   /* 주변 장소 | 일반 검색 — '내 위치 주변 커피숍', '근처 편의점', 'OO 찾아줘', 'OO 검색해줘'
-     (견인 | 요금 | 출장정비 | 내 위치 조회 같은 전용 흐름은 그대로 두고 그 밖의 검색만 맡는다) */
+     (견인 | 요금 | 출장정비 | 수리업체 | 내 위치 조회 같은 전용 흐름은 그대로 두고 그 밖의 검색만 맡는다) */
   var srch = searchAsk(low);
   if (srch) { awaiting = ''; replySearch(srch); return; }
 
