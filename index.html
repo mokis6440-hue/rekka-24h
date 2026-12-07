@@ -14188,7 +14188,11 @@ function rkTypeFocus() {
 function rkTypeBlur() {
   setTimeout(function () {
     var a = document.activeElement;
-    if (a && (a.id === 'v-input' || a.id === 'v-compose-ta')) return;   /* 카드 ↔ 입력창 이동은 그대로 */
+    if (a && (a.id === 'v-input' || a.id === 'v-compose-ta')) return;   /* 카드 ↔ 입력칸 이동은 그대로 */
+    /* 카드 안 📷 | 보내기, 입력창 안 📷 같은 버튼으로 옮겨 간 것도 글쓰기 화면 그대로 */
+    try {
+      if (a && a.closest && (a.closest('#v-compose') || a.closest('form.ask'))) return;
+    } catch (e) {}
     document.body.classList.remove('typing');
     rkCcUpdate();
   }, 150);
@@ -16232,14 +16236,6 @@ function bubQuestionOf(bub) {
   while (p && !(p.classList && p.classList.contains('bub'))) p = p.previousElementSibling;
   if (!p || !p.classList.contains('me')) return '';
   return String(p.textContent || '').replace(/\u2715/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 70);
-}
-/* 인앱 웹뷰 | 다운로드를 막는 브라우저 — 미리보기로 길게 눌러 저장 */
-function rkNoDownload() {
-  try {
-    var ua = navigator.userAgent || '';
-    if (/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|NAVER\(inapp|Line\/|DaumApps|; wv\)|Pickle/i.test(ua)) return true;
-  } catch (e) {}
-  try { return !('download' in document.createElement('a')); } catch (e) { return true; }
 }
 /* 말풍선의 🖼️ 이미지 저장 — 요금 산출이 있으면 요금 안내표, 없으면 안내 카드 */
 function bubImageSave(bub, btn) {
