@@ -2243,46 +2243,57 @@
     cursor: pointer;
     box-shadow: 0 6px 16px rgba(0, 0, 0, .28);
   }
-  /* v68(#29090 · #29093) — TV 오른쪽 위 '☀️ 하늘' 전환 버튼은 걷었다.
-     그 자리에 위 줄에 있던 날씨 배지(안산 6℃ 흐림)가 반투명 어두운 알약으로 앉는다.
-     (하늘 무대 전환 기능 자체는 rkTvSet('sky')·rkTvToggle() 로 남아 있다) */
+  /* v69(#29335) — 날씨 배지는 영상 안쪽 하단 좌측(오른쪽 아래 볼륨 바 맞은편).
+     한 줄 반투명 어두운 알약 — 볼륨 바와 부딪히지 않게 폭을 묶고 글씨를 아주 작게. */
   .tv-wx {
     position: absolute;
-    top: 10px;
-    left: 10px;                /* v69(#29245) — 오른쪽 위 선바이저를 가리지 않게 왼쪽 위 빈 하늘로 */
+    left: 8px;
+    bottom: 8px;
     right: auto;
-    z-index: 6;
+    top: auto;
+    z-index: 4;
     display: inline-flex;
+    flex-direction: row;
     align-items: center;
-    gap: 4px;
-    max-width: calc(100% - 26px);
-    padding: 4px 10px;
+    gap: 5px;
+    max-width: calc(100% - 168px);      /* 오른쪽 볼륨 dock 자리를 비워 둔다 */
+    padding: 3px 9px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, .26);
-    background-color: transparent; background-image: linear-gradient(rgba(10, 12, 20, .44), rgba(10, 12, 20, .44));
+    border: 1px solid rgba(255, 255, 255, .22);
+    background-color: transparent; background-image: linear-gradient(rgba(10, 12, 20, .46), rgba(10, 12, 20, .46));
     color: #fff;
     font-family: inherit;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 800;
-    letter-spacing: -.2px;
-    line-height: 1.4;
+    letter-spacing: -.3px;
+    line-height: 1.35;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .20);
     -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
     pointer-events: none;
   }
-  .tv-wx { flex-direction: column; align-items: flex-start; gap: 1px; }
-  .tv-wx .wx-main { display: inline-flex; align-items: center; gap: 4px; }
-  .tv-wx .wx-ico { font-size: 12px; line-height: 1; }
-  /* v69(#29124) — 아랫줄: 💧80% · 🟢보통 54 (한 단계 작게, 영상을 가리지 않게) */
+  .tv-wx .wx-main { display: inline-flex; align-items: center; gap: 3px; overflow: hidden; text-overflow: ellipsis; }
+  .tv-wx .wx-ico { font-size: 11px; line-height: 1; }
+  /* v69(#29124 · #29335) — 한 줄 뒤에 ' · 💧86% · 🟢보통 54' */
   .tv-wx .wx-sub {
-    font-size: 9.5px;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    font-size: 10px;
     font-weight: 700;
-    letter-spacing: -.1px;
-    line-height: 1.3;
+    letter-spacing: -.2px;
+    line-height: 1.35;
     opacity: .96;
+  }
+  .tv-wx .wx-sub::before {
+    content: '·';
+    margin-right: 6px;
+    color: #c48a9c;
+    font-weight: 800;
   }
   .tv-wx .wx-sub[hidden] { display: none; }
   /* v67(#29001 · #29002) — 오른쪽 위 '하늘' 칩 아래 6개 장면 글씨 배지(🌆 노을출동 …)는 걷었다.
@@ -6474,11 +6485,57 @@
     pointer-events: none;
   }
   .act-talk .talk-wave img.talk-logo {
+    position: relative;
+    z-index: 1;              /* 글씨(1599-4984 · 렉카연대)는 늘 선명하게 위에 */
     width: 100%;
     height: 100%;
     display: block;
     object-fit: cover;
     border-radius: 50%;
+  }
+  /* v69(#29289) — 로고 둘레로 레드 → 골드 → 오션블루 → 에메랄드 → 바이올렛 빛이
+     9초에 한 바퀴 천천히 돌고, 바깥 글로우도 같은 박자로 색을 바꾼다(로고 알맹이는 그대로). */
+  .act-talk .talk-wave { overflow: visible; }
+  .act-talk .talk-wave::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    z-index: 0;
+    background: conic-gradient(from 0deg,
+      #f43f5e 0deg, #fb7185 40deg, #fbbf24 95deg, #38bdf8 165deg,
+      #10b981 235deg, #a78bfa 300deg, #f43f5e 360deg);
+    filter: blur(2.6px) saturate(1.2);
+    opacity: .92;
+    animation: talkLogoSpin 9s linear infinite;
+    pointer-events: none;
+  }
+  .act-talk .talk-wave::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+    border-radius: 50%;
+    z-index: 0;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0) 58%,
+      rgba(244, 63, 94, .34) 82%, rgba(244, 63, 94, 0) 100%);
+    animation: talkLogoGlow 9s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes talkLogoSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes talkLogoGlow {
+    0%, 100% { filter: hue-rotate(0deg) drop-shadow(0 0 3px rgba(244, 63, 94, .55)); opacity: .95; }
+    20% { filter: hue-rotate(38deg) drop-shadow(0 0 3px rgba(251, 191, 36, .55)); opacity: .8; }
+    40% { filter: hue-rotate(155deg) drop-shadow(0 0 3px rgba(56, 189, 248, .55)); opacity: .95; }
+    60% { filter: hue-rotate(215deg) drop-shadow(0 0 3px rgba(16, 185, 129, .55)); opacity: .8; }
+    80% { filter: hue-rotate(300deg) drop-shadow(0 0 3px rgba(167, 139, 250, .55)); opacity: .95; }
+  }
+  /* 움직임을 줄여 달라고 한 기기에서는 색만 은은히 고정 */
+  @media (prefers-reduced-motion: reduce) {
+    .act-talk .talk-wave::before,
+    .act-talk .talk-wave::after { animation: none; }
   }
   .act-talk .talk-wave svg { width: 18px; height: 18px; display: block; color: #047857; stroke-width: 1.9; }
   body.chatting .act-talk .talk-wave { width: 26px; height: 26px; padding: 0; gap: 0; }
@@ -10010,6 +10067,83 @@
   }
   .cam-vbtn.on { border-color: #34d399; background-color: transparent; background-image: linear-gradient(rgba(52, 211, 153, 0.16), rgba(52, 211, 153, 0.16)); color: #b8f5dc; }
   .cam-vbtn:disabled { opacity: 0.5; }
+  /* v69(#29348 · #29360) — 카메라 타임마크: 화면 안 미리보기 + 상단 ON/OFF 토글 */
+  .cam-wm-btn {
+    flex: 0 0 auto;
+    min-height: 30px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .22);
+    background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, .10), rgba(255, 255, 255, .10));
+    color: #cfe0f5;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: -.2px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .cam-wm-btn.on {
+    border-color: rgba(52, 211, 153, .55);
+    background-color: transparent; background-image: linear-gradient(rgba(16, 185, 129, .20), rgba(16, 185, 129, .20));
+    color: #b8f5dc;
+  }
+  .cam-wm-btn:active { transform: scale(.96); }
+  .cam-wm {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-width: calc(100% - 20px);
+    padding: 5px 9px;
+    border-radius: 11px;
+    background-color: transparent; background-image: linear-gradient(rgba(8, 10, 16, .52), rgba(8, 10, 16, .52));
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -.2px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .55);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    pointer-events: none;
+  }
+  .cam-wm[hidden] { display: none; }
+  /* v69(#29385) — 뷰파인더 위쪽 작은 안내: 타임마크 적용 중 / 해제됨 */
+  .cam-wm-flag {
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    transform: translateX(-50%);
+    z-index: 4;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background-color: transparent; background-image: linear-gradient(rgba(8, 10, 16, .50), rgba(8, 10, 16, .50));
+    border: 1px solid rgba(52, 211, 153, .45);
+    color: #b8f5dc;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: -.2px;
+    line-height: 1.4;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    pointer-events: none;
+  }
+  .cam-wm-flag.off {
+    border-color: rgba(255, 255, 255, .20);
+    color: #c8d3e2;
+    background-color: transparent; background-image: linear-gradient(rgba(8, 10, 16, .38), rgba(8, 10, 16, .38));
+    opacity: .9;
+  }
+  .cam-wm-flag[hidden] { display: none; }
+  .cam-wm b { font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .cam-wm span { font-weight: 600; opacity: .93; }
+  .cam-wm span[hidden] { display: none; }
   .cam-vhint { flex: 1 1 100%; text-align: center; font-size: 11px; line-height: 1.45; color: #8ea3bf; word-break: keep-all; }
   /* v64(#28052) — 방금 들린 말을 작게 흘려 준다(음성 인식이 살아 있는지 눈으로 확인) */
   .cam-hear {
@@ -10125,9 +10259,9 @@
              muted playsinline preload="auto" tabindex="-1"
              aria-label="렉카연대 대형렉카 엑시언트 앞사바리 — 봄·여름·가을·겨울과 날씨가 이어지는 영상(소리 없이 재생)"></video>
       <video class="tv-video" id="tv-vid-b" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
-      <!-- v68(#29090 · #29093) — 위 줄에 있던 날씨 배지(☁️ 안산 6℃ 흐림)를 TV 오른쪽 위 모서리로 -->
       <!-- v69(#29260) — 크게 보기(확대)일 때만 오른쪽 위에 뜨는 닫기 -->
       <button type="button" class="tv-close" id="tv-close" onclick="event.stopPropagation(); rkTvExpandTo(false)" aria-label="영상 작게 보기 — 원래 화면으로">✕</button>
+      <!-- v69(#29335) — 날씨 배지는 영상 안쪽 하단 좌측, 오른쪽 아래 볼륨 바 맞은편 한 줄 알약 -->
       <div class="wx-chip tv-wx" id="wx-chip" hidden aria-hidden="true"><span class="wx-main"><span class="wx-ico" id="wx-chip-ico">☀️</span><span id="wx-chip-txt"></span></span><span class="wx-sub" id="wx-chip-sub" hidden></span></div>
       <div class="tv-vol" id="tv-vol" role="group" aria-label="배경음악 볼륨" onclick="event.stopPropagation()">
         <button type="button" class="tv-snd" id="tv-snd" onclick="rkTvMute()" aria-pressed="false" aria-label="배경음악 끄기">🔉</button>
@@ -11698,12 +11832,18 @@
         <button type="button" class="cam-tab on" id="cam-tab-photo" role="tab" aria-selected="true" onclick="rkCamMode('photo')">📷 사진</button>
         <button type="button" class="cam-tab" id="cam-tab-video" role="tab" aria-selected="false" onclick="rkCamMode('video')">🎥 동영상</button>
       </div>
+      <!-- v69(#29360) — 타임마크 ON/OFF (기본 ON, 꺼 두면 기억한다) -->
+      <button type="button" class="cam-wm-btn on" id="cam-wm-btn" onclick="wmToggle()" aria-pressed="true" aria-label="촬영 타임마크 켜기·끄기">🕒 타임마크 ON</button>
       <button type="button" class="cam-x" onclick="rkCamClose()" aria-label="현장 카메라 닫기">✕ 닫기</button>
     </div>
 
     <div class="cam-stage" id="cam-stage">
       <video id="cam-video" class="cam-video" playsinline autoplay muted aria-label="실시간 카메라 화면"></video>
       <div class="cam-grid" aria-hidden="true"></div>
+      <!-- v69(#29385) — 뷰파인더 위쪽 작은 안내(저장되는 사진·영상에는 안 들어간다) -->
+      <div class="cam-wm-flag" id="cam-wm-flag" hidden aria-hidden="true">🕒 타임마크 적용 중입니다</div>
+      <!-- v69(#29348) — 화면 안 실시간 타임마크(날짜·시각 · 위치 · 날씨) -->
+      <div class="cam-wm" id="cam-wm" hidden aria-hidden="true"><b id="cam-wm-time"></b><span id="cam-wm-info" hidden></span></div>
       <div class="cam-shot-view" id="cam-shot-view" hidden>
         <img id="cam-shot-img" alt="촬영한 현장 사진" hidden>
         <video id="cam-playback" controls playsinline hidden aria-label="촬영한 동영상 미리보기"></video>
@@ -18513,6 +18653,99 @@ function rkCamIdleCheck() {
 }
 
 function rkCamEl(id) { return document.getElementById(id); }
+
+/* ══ v69(#29348 · #29360) 카메라 화면 안 타임마크 미리보기 ══ */
+var rkCamWm = {t: null, place: '', at: 0};
+function rkCamWmPaint() {
+  var box = rkCamEl('cam-wm'), tm = rkCamEl('cam-wm-time'), inf = rkCamEl('cam-wm-info');
+  var flag = rkCamEl('cam-wm-flag');
+  var live = rkCamIsOpen() && !rkCam.shot;
+  if (flag) {
+    /* v69(#29385) — 타임마크가 켜졌는지 화면 위쪽에 작게 알려 준다(저장물에는 안 들어간다) */
+    flag.hidden = !live;
+    flag.textContent = wmOn ? '🕒 타임마크 적용 중입니다' : '🕒 타임마크 해제됨';
+    try { flag.classList.toggle('off', !wmOn); } catch (ef) {}
+  }
+  if (!box) return;
+  var show = live && wmOn;
+  try { box.hidden = !show; } catch (e) {}
+  if (!show) return;
+  if (tm) tm.textContent = wmStampText(new Date());
+  var bits = [];
+  if (rkCamWm.place) bits.push(rkCamWm.place);
+  var ws = wmWeatherText();
+  if (ws) bits.push(ws);
+  if (inf) { inf.textContent = bits.join(' · '); try { inf.hidden = !bits.length; } catch (e2) {} }
+}
+function rkCamWmStart() {
+  rkCamWmStop();
+  try { wmPaintBtn(); } catch (e) {}
+  var k = wmKnown();
+  /* 위치 이름은 한 번만 확인해 두고, 날씨는 그 자리 것으로 한 번 더 조회한다 */
+  try {
+    wmPlaceName(k.lat, k.lng, function (p) {
+      if (p) rkCamWm.place = wmPlaceKo(p);
+      rkCamWmPaint();
+    });
+  } catch (e) {}
+  try {
+    if (k.lat && k.lng) wxHeroWeather(Number(k.lat), Number(k.lng));
+  } catch (e) {}
+  rkCamWmPaint();
+  rkCamWm.t = setInterval(rkCamWmPaint, 1000);
+}
+function rkCamWmStop() {
+  if (rkCamWm.t) { try { clearInterval(rkCamWm.t); } catch (e) {} rkCamWm.t = null; }
+  var box = rkCamEl('cam-wm');
+  if (box) box.hidden = true;
+}
+
+/* ══ v69(#29348) 녹화 영상에 타임마크를 영구히 새긴다 ══
+   #cam-video 를 오프스크린 캔버스에 매 프레임 그리고 그 위에 타임마크를 얹은 뒤
+   canvas.captureStream(24) 에 마이크 소리를 얹어 MediaRecorder 로 넘긴다.
+   (captureStream 이 없는 브라우저는 부르는 쪽이 기존 stream 으로 되돌린다) */
+var rkCamComp = {cv: null, ctx: null, raf: 0, stream: null, w: 0, h: 0, on: false};
+function rkCamCompStart() {
+  rkCamCompStop();
+  var v = rkCamEl('cam-video');
+  if (!v || !v.videoWidth || !v.captureStream) return null;
+  try {
+    var sc = Math.min(1, 1280 / Math.max(1, v.videoWidth));
+    var cw = Math.max(2, Math.round(v.videoWidth * sc)), ch = Math.max(2, Math.round(v.videoHeight * sc));
+    var cv = document.createElement('canvas');
+    cv.width = cw; cv.height = ch;
+    var ctx = cv.getContext('2d');
+    if (!ctx) return null;
+    rkCamComp.cv = cv; rkCamComp.ctx = ctx; rkCamComp.w = cw; rkCamComp.h = ch; rkCamComp.on = true;
+    var draw = function () {
+      if (!rkCamComp.on || !rkCamComp.ctx) return;
+      try {
+        ctx.drawImage(v, 0, 0, cw, ch);
+        if (wmOn) wmDrawMark(ctx, cw, ch, rkCamWm.place);
+      } catch (e) {}
+      try { rkCamComp.raf = requestAnimationFrame(draw); } catch (e2) { rkCamComp.raf = 0; }
+    };
+    draw();
+    var stream = cv.captureStream(24);
+    rkCamComp.stream = stream;
+    try {
+      var auds = rkCam.stream ? rkCam.stream.getAudioTracks() : [];
+      for (var i = 0; i < auds.length; i++) if (auds[i]) stream.addTrack(auds[i]);
+    } catch (e3) {}
+    return stream;
+  } catch (e4) { rkCamCompStop(); return null; }
+}
+function rkCamCompStop() {
+  rkCamComp.on = false;
+  if (rkCamComp.raf) { try { cancelAnimationFrame(rkCamComp.raf); } catch (e) {} rkCamComp.raf = 0; }
+  try {
+    if (rkCamComp.stream) {
+      var ts = rkCamComp.stream.getVideoTracks();
+      for (var i = 0; i < ts.length; i++) { try { ts[i].stop(); } catch (e2) {} }
+    }
+  } catch (e3) {}
+  rkCamComp.cv = null; rkCamComp.ctx = null; rkCamComp.stream = null;
+}
 function rkCamP2(n) { return (n < 10 ? '0' : '') + String(n); }
 function rkCamStamp() {
   var d = new Date();
@@ -18577,6 +18810,7 @@ function rkCamOpen(mode) {
   rkCamPaint();
   rkCamStart();
   rkCamVoiceOn();
+  try { rkCamWmStart(); } catch (eW) {}          /* v69 — 화면 안 타임마크 미리보기 시작 */
   rkCamTouch();                                  /* v64(#28065) — 45초 무반응 자동 닫기 시작 */
   try { if (window.__rkStat) window.__rkStat('cam_open', rkCam.mode === 'video' ? '동영상' : '사진'); } catch (e) {}
   return true;
@@ -18591,6 +18825,8 @@ function rkCamClose() {
   } catch (e) {}
   rkCam.rec = null;
   rkCam.chunks = [];
+  try { rkCamWmStop(); } catch (eW0) {}
+  try { rkCamCompStop(); } catch (eW1) {}        /* v69 — 합성 캔버스·스트림 정리 */
   if (rkCam.recT) { clearInterval(rkCam.recT); rkCam.recT = null; }
   rkCamStopStream();
   rkCamClearShot();
@@ -18838,6 +19074,11 @@ function rkCamShoot() {
   var ctx = cv.getContext('2d');
   if (!ctx) { setToast('사진을 담지 못했어요. 다시 찍어 주세요.'); return; }
   try { ctx.drawImage(v, 0, 0, w, h); } catch (e) { setToast('사진을 담지 못했어요. 다시 찍어 주세요.'); return; }
+  /* v69(#29348) — 타임마크 ON 이면 여기서 바로 새긴다(저장·공유·문자 모두 박힌 채로 나간다) */
+  var stamped = false;
+  if (wmOn) {
+    try { wmDrawMark(ctx, w, h, rkCamWm.place); stamped = true; } catch (eW) { stamped = false; }
+  }
   rkCamFlash();
   try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) {}
   var name = '렉카연대_현장사진_' + rkCamStamp() + '.jpg';
@@ -18846,7 +19087,7 @@ function rkCamShoot() {
     var file = null;
     try { file = new File([blob], name, { type: 'image/jpeg', lastModified: Date.now() }); } catch (e) { file = null; }
     if (!file) { try { blob.name = name; file = blob; } catch (e2) { file = blob; } }
-    rkCamUsePhoto(file, name);
+    rkCamUsePhoto(file, name, stamped);
   };
   if (cv.toBlob) cv.toBlob(take, 'image/jpeg', 0.9);
   else {
@@ -18859,11 +19100,28 @@ function rkCamShoot() {
   }
 }
 
-function rkCamUsePhoto(file, name) {
+function rkCamUsePhoto(file, name, stamped) {
   var url = '';
   try { url = URL.createObjectURL(file); } catch (e) {}
   var seq = ++rkCam.seq;
   rkCamShot({ kind: 'photo', file: file, blob: file, url: url, name: name || '현장사진.jpg' });
+  /* 이미 캔버스에 타임마크를 새겼으면(또는 타임마크 OFF) 다시 새기지 않는다 */
+  if (stamped) {
+    photoFiles = [file];
+    try { rkCam.bub = showPhotoBubble([file], true); } catch (e2) {}
+    try { stopSpeaking(); } catch (e3) {}
+    setToast('📸 타임마크를 새겨 담았어요.');
+    rkCamPaint();
+    return;
+  }
+  if (!wmOn) {
+    photoFiles = [file];
+    try { rkCam.bub = showPhotoBubble([file], false); } catch (e2b) {}
+    try { stopSpeaking(); } catch (e3b) {}
+    setToast('📸 사진을 담았어요.');
+    rkCamPaint();
+    return;
+  }
   setToast('사진에 촬영 시각·위치를 새기는 중…');
   try {
     wmStampPhotos([file], function (out) {
@@ -18907,8 +19165,19 @@ function rkCamRecStart() {
   if (!window.MediaRecorder) { setToast('이 브라우저는 동영상 녹화를 지원하지 않아요. 🎥 기기 카메라로 찍어 주세요.'); return; }
   if (rkCam.shot) rkCamClearShot();
   var mime = rkCamRecMime(), mr = null;
-  try { mr = mime ? new MediaRecorder(rkCam.stream, { mimeType: mime }) : new MediaRecorder(rkCam.stream); }
-  catch (e) { try { mr = new MediaRecorder(rkCam.stream); } catch (e2) { mr = null; } }
+  /* v69(#29348) — 타임마크 ON 이면 합성 캔버스(captureStream)로 녹화해 영상 자체에 새긴다 */
+  var comp = null;
+  try { if (wmOn) comp = rkCamCompStart(); } catch (eC) { comp = null; }
+  var recStream = comp || rkCam.stream;
+  rkCam.stamped = !!comp;
+  try { mr = mime ? new MediaRecorder(recStream, { mimeType: mime }) : new MediaRecorder(recStream); }
+  catch (e) { try { mr = new MediaRecorder(recStream); } catch (e2) { mr = null; } }
+  if (!mr && comp) {                                   /* 합성 스트림이 안 되면 원본으로 되돌린다 */
+    try { rkCamCompStop(); } catch (e3c) {}
+    recStream = rkCam.stream; rkCam.stamped = false;
+    try { mr = mime ? new MediaRecorder(recStream, { mimeType: mime }) : new MediaRecorder(recStream); }
+    catch (e4c) { try { mr = new MediaRecorder(recStream); } catch (e5c) { mr = null; } }
+  }
   if (!mr) { setToast('녹화를 시작하지 못했어요. 🎥 기기 카메라로 찍어 주세요.'); return; }
   rkCam.chunks = [];
   rkCam.rec = mr;
@@ -18970,6 +19239,7 @@ function rkCamRecStop() {
   if (!mr) return;
   if (rkCam.recT) { clearInterval(rkCam.recT); rkCam.recT = null; }
   try { if (mr.state !== 'inactive') mr.stop(); } catch (e) {}
+  setTimeout(function () { try { rkCamCompStop(); } catch (e2) {} }, 400);   /* v69 — 합성 정지 */
 }
 
 function rkCamRecDone() {
@@ -18994,7 +19264,9 @@ function rkCamRecDone() {
   try { url = URL.createObjectURL(blob); } catch (e) {}
   rkCamShot({ kind: 'video', file: file, blob: blob, url: url, name: name, mime: mime, durMs: ms });
   try { if (window.__rkStat) window.__rkStat('cam_video', '동영상'); } catch (e) {}
-  setToast('🎥 촬영 완료 · ' + rkCamDur(ms) + ' — 💾 영상 저장 | 📤 공유로 보내세요.');
+  try { rkCamCompStop(); } catch (eC) {}
+  setToast('🎥 촬영 완료 · ' + rkCamDur(ms) + (rkCam.stamped ? ' · 타임마크 새김' : '')
+    + ' — 💾 영상 저장 | 📤 공유로 보내세요.');
 }
 
 /* ── 촬영 결과 미리보기 ── */
@@ -19234,7 +19506,7 @@ var RK_TV_SCENES = [
   { f: 'xcient-4-summer.mp4', bgm: 'epic',  badge: '🌊 여름 해안' },
   { f: 'xcient-5-autumn.mp4', bgm: 'calm',  badge: '🍁 가을 단풍' },
   { f: 'xcient-6-snow.mp4',   bgm: 'calm',  badge: '❄️ 겨울 눈길' },
-  { f: 'xcient-7-traffic.mp4', bgm: 'tense', badge: '🚨 정체 긴급출동', siren: 1, sirenAt: 0 },
+  { f: 'xcient-7-traffic.mp4', bgm: 'tense', badge: '🚨 정체 긴급출동', siren: 1, sirenAt: 0, horn: 1, hornAt: 1.2 },
   { f: 'xcient-8-reverse.mp4', bgm: 'tense', badge: '🚧 사고현장 후진', siren: 1, sirenAt: 0.5 }
 ];
 var RK_BGM_FILES = { epic: 'bgm-epic.mp3', tense: 'bgm-tense.mp3', calm: 'bgm-calm.mp3' };
@@ -19451,7 +19723,7 @@ function rkBgmDuck(reason, on) {
         return function () { try { if (rkBgm.duck && e) e.pause(); } catch (err) {} };
       })(els[k]));
     }
-    rkSirenHalt();                       /* v69 — 읽기·녹화 중에는 사이렌을 울리지 않는다 */
+    rkSirenHalt(); rkHornHalt();         /* v69 — 읽기·녹화 중에는 사이렌·에어혼을 울리지 않는다 */
   } else if (!rkBgm.off && rkTv.mode === 'tv') {
     rkBgmPlay(rkBgm.mood || 'epic', true);
   }
@@ -19478,7 +19750,7 @@ function rkBgmSetOff(off, quiet) {
         try { el.pause(); } catch (e1) {}
       })(els[k]);
     }
-    rkSirenHalt();                       /* v69 — 음소거하면 사이렌도 함께 걷는다 */
+    rkSirenHalt(); rkHornHalt();         /* v69 — 음소거하면 사이렌·에어혼도 함께 걷는다 */
     if (!quiet) { try { setToast('🔇 배경음악을 껐어요. 🔊 를 누르면 다시 나와요.'); } catch (e) {} }
   } else {
     rkBgmPlay(rkBgm.mood || 'epic', true);
@@ -19640,6 +19912,103 @@ function rkSirenTone(ctx, level) {
   rkSiren.master = master;
   rkSiren.nodes = oscs;
 }
+/* ══ v69(#29301) 🚛 대형 렉카 에어혼 — 7편(정체 긴급출동)이 시작되고 1.2초 뒤에
+   저음 듀얼 톤(185 · 233 · 277Hz)을 로우패스로 눌러 "빵~ 빵~ 빠아앙~" 세 번 울린다.
+   · 사이렌과 같은 잠금 규칙: 음소거 | 볼륨 0 | 읽기·녹화(ducking) | 하늘 무대 | 첫 터치 전이면 무음.
+   · 배경음악 볼륨(rkBgm.vol)에 비례해 그 위로 울리고 스스로 페이드 아웃한다(파일 0KB). */
+var RK_HORN_ON = true;
+var RK_HORN_GAIN = 0.75;     /* 배경음악 볼륨 대비 — 사이렌과 비슷한 세기로 묵직하게 */
+var rkHorn = { timer: 0, master: null, nodes: [], at: 0 };
+function rkHornHalt() {
+  if (rkHorn.timer) { try { clearTimeout(rkHorn.timer); } catch (e) {} rkHorn.timer = 0; }
+  var ctx = rkSiren.ctx, m = rkHorn.master, list = rkHorn.nodes || [];
+  rkHorn.master = null;
+  rkHorn.nodes = [];
+  if (!ctx || !m) return;
+  var t = ctx.currentTime;
+  try { m.gain.cancelScheduledValues(t); } catch (e0) {}
+  try { m.gain.setValueAtTime(Math.max(0.0001, rkTvNum(m.gain.value, 0.04)), t); } catch (e1) {}
+  try { m.gain.setTargetAtTime(0, t, 0.07); } catch (e2) {}
+  setTimeout(function () {
+    for (var i = 0; i < list.length; i++) {
+      try { list[i].stop(0); } catch (e3) {}
+      try { list[i].disconnect(); } catch (e4) {}
+    }
+    try { m.disconnect(); } catch (e5) {}
+  }, 360);
+}
+/* 에어혼 한 벌 — 짧게 · 짧게 · 길게(빵~ 빵~ 빠아앙~) */
+function rkHornTone(ctx, level) {
+  rkHornHalt();
+  level = Math.max(0.01, Math.min(0.55, rkTvNum(level, 0.12)));
+  var t0 = ctx.currentTime + 0.03;
+  var master = ctx.createGain();
+  master.gain.setValueAtTime(level, t0);
+  var lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(1250, t0);         /* 묵직한 트럭 혼 — 높은 쇳소리는 걷는다 */
+  lp.Q.setValueAtTime(0.9, t0);
+  var hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.setValueAtTime(120, t0);
+  lp.connect(hp);
+  hp.connect(master);
+  master.connect(ctx.destination);
+  var oscs = [];
+  /* 빵~ · 빵~ · 빠아앙~  [시작(초), 길이(초), 세기] */
+  var plan = [[0, 0.30, 1], [0.62, 0.34, 1], [1.35, 1.15, 1.05]];
+  var tones = [[185, 1], [233, 0.92], [277, 0.78]];
+  for (var b = 0; b < plan.length; b++) {
+    var start = t0 + plan[b][0], dur = plan[b][1], amp = plan[b][2];
+    var bg = ctx.createGain();
+    bg.gain.setValueAtTime(0.0001, start);
+    bg.gain.linearRampToValueAtTime(0.60 * amp, start + 0.018);      /* 공기 밸브가 확 열리는 순간 */
+    bg.gain.setValueAtTime(0.60 * amp, start + dur - 0.10);
+    bg.gain.linearRampToValueAtTime(0.0001, start + dur);            /* 숨이 끊기듯 짧게 닫힌다 */
+    bg.connect(lp);
+    for (var v = 0; v < tones.length; v++) {
+      for (var d = 0; d < 2; d++) {                                  /* 미세하게 어긋난 두 겹 — 공간감 */
+        var o = ctx.createOscillator();
+        try { o.type = (d === 0) ? 'sawtooth' : 'square'; } catch (eo) {}
+        var base = tones[v][0] * (d === 0 ? 1 : 1.004);
+        o.frequency.setValueAtTime(base, start);
+        if (dur > 0.6) {                                             /* 긴 혼은 살짝 처지며 멀어진다 */
+          o.frequency.linearRampToValueAtTime(base * 0.985, start + dur);
+        }
+        var og = ctx.createGain();
+        og.gain.setValueAtTime(tones[v][1] * (d === 0 ? 0.55 : 0.28), start);
+        o.connect(og);
+        og.connect(bg);
+        try { o.start(start); o.stop(start + dur + 0.03); } catch (e2) {}
+        oscs.push(o);
+      }
+    }
+  }
+  rkHorn.master = master;
+  rkHorn.nodes = oscs;
+}
+/* 7편이 시작되고 1.2초 뒤 — 에어혼 (사이렌과 같은 잠금 규칙) */
+function rkHornPlay(sc, delay) {
+  if (!sc || !sc.horn || !RK_HORN_ON) return false;
+  if (!rkSirenAllow()) return false;
+  var ctx = rkSirenCtx();
+  if (!ctx || ctx.state !== 'running') return false;
+  var now = Date.now();
+  if (now - rkHorn.at < 1000) return false;
+  var turn = rkTv.turn;
+  rkHorn.at = now;
+  var wait = Math.max(0, rkTvNum(delay, 0)) * 1000;
+  var go = function () {
+    rkHorn.timer = 0;
+    if (turn !== rkTv.turn) return;
+    if (!rkSirenAllow()) return;
+    try { rkHornTone(ctx, rkTvNum(rkBgm.vol, 0.25) * RK_HORN_GAIN); } catch (e) {}
+  };
+  if (wait > 0) { try { rkHorn.timer = setTimeout(go, wait); } catch (e) { go(); } }
+  else go();
+  return true;
+}
+
 /* 장면이 바뀔 때 — 7편·8편이면 그 자리에서(8편은 조금 뒤에) 사이렌을 울린다 */
 function rkSirenPlay(sc, delay) {
   if (!sc || !sc.siren) return false;
@@ -19690,6 +20059,7 @@ function rkTvScene(n, autoplay) {
   rkTvPreload();
   rkBgmPlay(sc.bgm, true);
   rkSirenPlay(sc, sc.sirenAt);                 /* v69 — 7편·8편이면 경광등 사이렌 */
+  rkHornPlay(sc, sc.hornAt);                   /* v69 — 7편이면 1.2초 뒤 에어혼 */
   if (autoplay !== false) rkTvPlay();
 }
 function rkTvNext() { rkTvScene(rkTv.i + 1, true); }
@@ -19780,6 +20150,7 @@ function rkTvXfade() {
     rkTv.turn++;
     rkBgmPlay(sc.bgm, true);
     rkSirenPlay(sc, sc.sirenAt);               /* v69 — 새 장면이 7편·8편이면 사이렌 */
+    rkHornPlay(sc, sc.hornAt);                 /* v69 — 7편이면 1.2초 뒤 에어혼 */
     setTimeout(function () {
       /* 크로스페이드가 끝난 뒤 — 이전 레이어를 멈추고 그다음 편(idx+2)을 미리 받아 둔다 */
       try { if (from !== rkTvLayers()[rkTv.act]) from.pause(); } catch (e6) {}
@@ -19824,6 +20195,7 @@ function rkTvEndedFallback() {
   rkTv.turn++;
   rkBgmPlay(sc.bgm, true);
   rkSirenPlay(sc, sc.sirenAt);                 /* v69 — 7편·8편이면 사이렌 */
+  rkHornPlay(sc, sc.hornAt);                   /* v69 — 7편이면 에어혼 */
   setTimeout(function () {
     try { if (from !== rkTvLayers()[rkTv.act]) from.pause(); } catch (e4) {}
     try { if (from !== rkTvLayers()[rkTv.act]) from.currentTime = 0; } catch (e5) {}
@@ -19874,7 +20246,7 @@ function rkTvSet(mode) {
   } else {
     if (ov) ov.hidden = true;
     rkTv.wait = 0;
-    rkSirenHalt();                       /* v69 — 하늘 무대에서는 사이렌을 걷는다 */
+    rkSirenHalt(); rkHornHalt();         /* v69 — 하늘 무대에서는 사이렌·에어혼을 걷는다 */
     try { rkTvExpandTo(false); } catch (e4) {}
     for (var k = 0; k < els.length; k++) { try { els[k].pause(); } catch (e2) {} }
     rkBgmSync();
@@ -20260,6 +20632,11 @@ function rkCamVoiceCmd(txt) {
   var recSt = rkCam.rec ? rkCam.rec.state : '';
   var recOn = (recSt === 'recording');
   var recPause = (recSt === 'paused');
+  /* ⓪-0 v69(#29360 · #29372) 타임마크 켜기 | 끄기 — "타임마크 실행·켜" / "타임마크 취소·해제·꺼" */
+  if (/(타임마크|타임 마크|타임스탬프|워터마크|시간표시|시간 표시)/.test(s)) {
+    if (/(취소|해제|꺼|끄|끄어|빼|빼줘|없애|없에|지워|오프|off)/.test(s)) return 'wm-off';
+    if (/(실행|켜|켜줘|표시|넣|넣어|온|on|보여|나오)/.test(s)) return 'wm-on';
+  }
   /* ⓪ 모드 바꾸기(v64 #28112) — "동영상 전환·동영상 모드·동영상으로 바꿔·영상 모드" /
      "카메라 전환·카메라 모드·카메라로 바꿔·사진 전환·사진 모드·사진으로 바꿔" */
   if (has(/(^|\s)(동영상|영상|비디오)(으로|로)?(\s|$)/)
@@ -20327,6 +20704,8 @@ function rkCamVoiceHeard(txt) {
     else { try { rkCamSendShot(); } catch (e) {} }
     return;
   }
+  if (cmd === 'wm-off') { rkCamVoice.last = now; rkCamVoiceFlash(txt); wmSetOn(false); return; }
+  if (cmd === 'wm-on') { rkCamVoice.last = now; rkCamVoiceFlash(txt); wmSetOn(true); return; }
   if (cmd === 'mode-video') { rkCamVoice.last = now; rkCamMode('video'); rkCamVoiceFlash(txt); return; }
   if (cmd === 'mode-photo') { rkCamVoice.last = now; rkCamMode('photo'); rkCamVoiceFlash(txt); return; }
   if (cmd === 'close') { rkCamClose(); setToast('🎤 음성 명령으로 카메라를 닫았어요.'); return; }
@@ -20831,6 +21210,136 @@ function shareVehicleIntake(b) {
   copyText(text, function (ok) { setToast(ok ? '접수 내용을 복사했어요.' : '길게 눌러 복사해 주세요.'); });
 }
 
+/* ══ v69(#29348 · #29360 · #29372) 촬영 타임마크 ══
+   사진·동영상 모두 왼쪽 아래에 반투명 박스 + 흰 글씨로
+   '2026-12-09 08:41:02 (수)' / '안산시 상록구 부곡동 | 5℃ 이슬비 | 렉카연대 1599-4984' 를 새긴다.
+   🕒 타임마크 ON/OFF 는 카메라 위 버튼·말("타임마크 꺼/켜/해제/실행/취소")로 바꾸고 localStorage 에 기억한다. */
+var RK_WM_KEY = 'rk-cam-wm';
+var wmOn = true;
+try { if (localStorage.getItem(RK_WM_KEY) === '0') wmOn = false; } catch (e0) {}
+
+function wmPaintBtn() {
+  var b = document.getElementById('cam-wm-btn');
+  if (!b) return;
+  b.textContent = '🕒 타임마크 ' + (wmOn ? 'ON' : 'OFF');
+  try { b.classList.toggle('on', !!wmOn); } catch (e) {}
+  b.setAttribute('aria-pressed', wmOn ? 'true' : 'false');
+  b.setAttribute('aria-label', wmOn ? '촬영 타임마크 끄기 (지금 ON)' : '촬영 타임마크 켜기 (지금 OFF)');
+}
+function wmSetOn(on, quiet) {
+  wmOn = !!on;
+  try { localStorage.setItem(RK_WM_KEY, wmOn ? '1' : '0'); } catch (e) {}
+  wmPaintBtn();
+  try { rkCamWmPaint(); } catch (e2) {}
+  if (!quiet) {
+    try {
+      setToast(wmOn ? '🕒 타임마크를 켰어요 — 날짜·시간·위치·날씨가 사진·영상에 새겨져요.'
+                    : '🕒 타임마크를 껐어요 — 깨끗한 원본으로 찍혀요.');
+    } catch (e3) {}
+  }
+  try { if (window.__rkStat) window.__rkStat('cam_wm', wmOn ? 'ON' : 'OFF'); } catch (e4) {}
+  return wmOn;
+}
+function wmToggle() { return wmSetOn(!wmOn); }
+
+/* 지금 날씨 — "5℃ 이슬비" (한글만) */
+function wmWeatherText() {
+  try {
+    var d = (typeof wxHero !== 'undefined' && wxHero.now) ? wxHero.now
+          : (typeof wxNow !== 'undefined' ? wxNow : null);
+    if (!d || d.temp == null || d.temp === '') return '';
+    var lab = String(d.label || '');
+    if (!lab || lab === '기상 확인 중') lab = '';
+    return Math.round(d.temp) + '℃' + (lab ? ' ' + lab : '');
+  } catch (e) { return ''; }
+}
+
+/* 동네 이름은 한글로만 — 영문이 오면 한글 사전, 그래도 모르면 '현재 위치' */
+function wmPlaceKo(v) {
+  var s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  if (/[가-힣]/.test(s)) return s;
+  try { return wxAreaKo(s) || '현재 위치'; } catch (e) { return '현재 위치'; }
+}
+
+/* 두 줄 문구 — 윗줄 날짜·시각, 아랫줄 위치 | 날씨 | 대표번호 */
+function wmMarkLines(place) {
+  var l1 = wmStampText(new Date());
+  var bits = [];
+  var p = wmPlaceKo(place);
+  if (p) bits.push(p);
+  var w = wmWeatherText();
+  if (w) bits.push(w);
+  bits.push('렉카연대 1599-4984');
+  return {l1: l1, l2: bits.join(' | ')};
+}
+
+/* 박스 크기·글씨 크기 — 해상도에 비례하고 화면 폭을 넘지 않게 (한 번 계산해 기억한다) */
+var wmMarkMemo = {key: '', L: null};
+function wmMarkLayout(ctx, cw, ch, place) {
+  var t = wmMarkLines(place);
+  var key = cw + 'x' + ch + '|' + t.l1 + '|' + t.l2;
+  if (wmMarkMemo.key === key && wmMarkMemo.L) return wmMarkMemo.L;
+  var fam = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif';
+  var fs = Math.max(15, Math.round(cw * 0.028));     /* 해상도에 비례 — 작은 사진에서도 읽힌다 */
+  var f2 = Math.max(12, Math.round(fs * 0.82));
+  var mar = Math.max(8, Math.round(Math.min(cw, ch) * 0.032));
+  var padX = Math.round(fs * 0.72), padY = Math.round(fs * 0.46);
+  var limit = cw - mar * 2 - padX * 2;
+  ctx.save();
+  ctx.font = '700 ' + fs + 'px ' + fam;
+  var t1 = ctx.measureText(t.l1).width;
+  ctx.font = '500 ' + f2 + 'px ' + fam;
+  var t2 = ctx.measureText(t.l2).width;
+  var guard = 0;
+  while (Math.max(t1, t2) > limit && fs > 11 && guard < 16) {
+    guard++;
+    fs = Math.round(fs * 0.92);
+    f2 = Math.max(10, Math.round(fs * 0.82));
+    ctx.font = '700 ' + fs + 'px ' + fam; t1 = ctx.measureText(t.l1).width;
+    ctx.font = '500 ' + f2 + 'px ' + fam; t2 = ctx.measureText(t.l2).width;
+  }
+  ctx.restore();
+  var h1 = Math.round(fs * 1.3), h2 = Math.round(f2 * 1.32), gap = Math.round(fs * 0.16);
+  var bw = Math.round(Math.max(t1, t2) + padX * 2);
+  var bh = padY * 2 + h1 + gap + h2;
+  var L = {l1: t.l1, l2: t.l2, fam: fam, fs: fs, f2: f2, mar: mar, padX: padX, padY: padY,
+           h1: h1, h2: h2, gap: gap, bw: bw, bh: bh,
+           bx: mar, by: ch - mar - bh};
+  wmMarkMemo.key = key;
+  wmMarkMemo.L = L;
+  return L;
+}
+
+/* 캔버스에 타임마크를 그린다 — 사진·동영상 미리보기가 같은 모양을 쓴다 */
+function wmDrawMark(ctx, cw, ch, place) {
+  var L = wmMarkLayout(ctx, cw, ch, place);
+  if (!L) return;
+  ctx.save();
+  ctx.fillStyle = 'rgba(16, 10, 16, .56)';
+  wmRound(ctx, L.bx, L.by, L.bw, L.bh, Math.round(L.fs * 0.44));
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, .18)';
+  ctx.lineWidth = Math.max(1, Math.round(L.fs * 0.06));
+  ctx.stroke();
+  /* 브랜드 포인트 — 왼쪽에 얇은 로즈 선 */
+  ctx.fillStyle = 'rgba(255, 77, 109, .95)';
+  wmRound(ctx, L.bx + Math.round(L.fs * 0.34), L.by + Math.round(L.fs * 0.34),
+          Math.max(2, Math.round(L.fs * 0.15)), L.bh - Math.round(L.fs * 0.68), Math.max(1, Math.round(L.fs * 0.08)));
+  ctx.fill();
+  ctx.shadowColor = 'rgba(0, 0, 0, .45)';
+  ctx.shadowBlur = Math.round(L.fs * 0.35);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '700 ' + L.fs + 'px ' + L.fam;
+  ctx.fillText(L.l1, L.bx + L.padX + Math.round(L.fs * 0.3), L.by + L.padY);
+  ctx.fillStyle = 'rgba(255, 255, 255, .93)';
+  ctx.font = '500 ' + L.f2 + 'px ' + L.fam;
+  ctx.fillText(L.l2, L.bx + L.padX + Math.round(L.fs * 0.3), L.by + L.padY + L.h1 + L.gap);
+  ctx.restore();
+}
+
 /* ── 촬영 사진 타임마크 — 📸 지금 촬영하기로 담은 사진에만 촬영 시각 | 위치 | 브랜드를 새긴다.
    갤러리에서 고른 사진(#v-photo)은 원본 그대로 둔다. EXIF 회전은 <img> 로 읽어
    브라우저가 바로 세운 픽셀을 캔버스에 그린다(캔버스를 거치면 회전 정보가 사라지므로 그림은 바르게 남는다). */
@@ -20913,54 +21422,7 @@ function wmStampOne(file, place, cb) {
       if (!ctx) { fin(null); return; }
       ctx.drawImage(img, 0, 0, cw, ch);
 
-      var fam = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif';
-      var fs = Math.max(15, Math.round(cw * 0.028));   /* 해상도에 비례 — 작은 사진에서도 읽힌다 */
-      var f2 = Math.max(12, Math.round(fs * 0.82));
-      var l1 = wmStampText(new Date());
-      var l2 = place ? (place + ' | 렉카연대 1599-4984') : '렉카연대 1599-4984';
-      var mar = Math.max(8, Math.round(Math.min(cw, ch) * 0.032));
-      var padX = Math.round(fs * 0.72), padY = Math.round(fs * 0.46);
-      var limit = cw - mar * 2 - padX * 2;
-      ctx.font = '700 ' + fs + 'px ' + fam;
-      var t1 = ctx.measureText(l1).width;
-      ctx.font = '500 ' + f2 + 'px ' + fam;
-      var t2 = ctx.measureText(l2).width;
-      var guard = 0;
-      while (Math.max(t1, t2) > limit && fs > 11 && guard < 14) {
-        guard++;
-        fs = Math.round(fs * 0.92); f2 = Math.max(10, Math.round(fs * 0.82));
-        ctx.font = '700 ' + fs + 'px ' + fam; t1 = ctx.measureText(l1).width;
-        ctx.font = '500 ' + f2 + 'px ' + fam; t2 = ctx.measureText(l2).width;
-      }
-      var h1 = Math.round(fs * 1.3), h2 = Math.round(f2 * 1.32), gap = Math.round(fs * 0.16);
-      var bw = Math.round(Math.max(t1, t2) + padX * 2);
-      var bh = padY * 2 + h1 + gap + h2;
-      var bx = mar, by = ch - mar - bh;                /* 좌측 하단 — 엄지·UI 버튼과 덜 겹친다 */
-
-      ctx.save();
-      ctx.fillStyle = 'rgba(16, 10, 16, .56)';
-      wmRound(ctx, bx, by, bw, bh, Math.round(fs * 0.44));
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, .18)';
-      ctx.lineWidth = Math.max(1, Math.round(fs * 0.06));
-      ctx.stroke();
-      /* 브랜드 포인트 — 왼쪽에 얇은 로즈 선 */
-      ctx.fillStyle = 'rgba(255, 77, 109, .95)';
-      wmRound(ctx, bx + Math.round(fs * 0.34), by + Math.round(fs * 0.34),
-              Math.max(2, Math.round(fs * 0.15)), bh - Math.round(fs * 0.68), Math.max(1, Math.round(fs * 0.08)));
-      ctx.fill();
-
-      ctx.shadowColor = 'rgba(0, 0, 0, .45)';
-      ctx.shadowBlur = Math.round(fs * 0.35);
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 ' + fs + 'px ' + fam;
-      ctx.fillText(l1, bx + padX + Math.round(fs * 0.3), by + padY);
-      ctx.fillStyle = 'rgba(255, 255, 255, .93)';
-      ctx.font = '500 ' + f2 + 'px ' + fam;
-      ctx.fillText(l2, bx + padX + Math.round(fs * 0.3), by + padY + h1 + gap);
-      ctx.restore();
+      wmDrawMark(ctx, cw, ch, place);
 
       var base = String(file.name || 'photo').replace(/\.[A-Za-z0-9]{1,5}$/, '');
       function out(blob) {
@@ -22897,6 +23359,7 @@ var WX_CITY_KO = {
   gyeongnam: '경남', gyeongsangnam: '경남',
   suwon: '수원', seongnam: '성남', yongin: '용인', hwaseong: '화성', pyeongtaek: '평택',
   ansan: '안산', siheung: '시흥', gimpo: '김포', icheon: '이천', anseong: '안성',
+  goyang: '고양', bucheon: '부천',
   yangpyeong: '양평', paju: '파주', uijeongbu: '의정부', bundang: '분당', ilsan: '일산',
   ilsandong: '일산', ilsanseo: '일산', pangyo: '판교', dongtan: '동탄', hanam: '하남',
   namyangju: '남양주', gwangmyeong: '광명', gunpo: '군포', osan: '오산', anyang: '안양',
@@ -27536,6 +27999,26 @@ function respond(text) {
   var low = text.toLowerCase().replace(/\s+/g, ' ');
   /* v66(#28464 · #28488 · #28493 · #28498 · #28507) — “음악 꺼” · “소리 키워” · “조금 더”처럼
      배경음악 볼륨을 말로 조절한다(띄어쓰기 무관). 다른 명령·검색으로 새어 나가지 않게 가장 먼저 가로챈다. */
+  /* v69(#29372) — 카메라 밖에서도 "타임마크 실행/취소"로 촬영 타임마크를 켜고 끈다 */
+  try {
+    var wmTxt = String(text || '').replace(/\s+/g, '');
+    if (/(타임마크|타임스탬프|워터마크)/.test(wmTxt) && wmTxt.length <= 18) {
+      if (/(취소|해제|꺼|끄|빼|없애|지워|오프|off)/.test(wmTxt)) {
+        awaiting = '';
+        wmSetOn(false);
+        addBub('ai', '🕒 촬영 타임마크를 껐어요.\n이제 카메라로 찍는 사진·영상에 시각·위치가 새겨지지 않아요.');
+        say('촬영 타임마크를 껐습니다.');
+        return;
+      }
+      if (/(실행|켜|표시|넣|온|on|보여|나오)/.test(wmTxt)) {
+        awaiting = '';
+        wmSetOn(true);
+        addBub('ai', '🕒 촬영 타임마크를 켰어요.\n찍는 사진·영상 왼쪽 아래에 날짜·시각·위치·날씨가 새겨져요.');
+        say('촬영 타임마크를 켰습니다.');
+        return;
+      }
+    }
+  } catch (eWm) {}
   try { if (rkTvZoomCmd(text)) { awaiting = ''; return; } } catch (e) {}
   try { if (rkTvMusicCmd(text)) { awaiting = ''; return; } } catch (e) {}
   /* '몇 톤 차량인가요?' 팝업에서 고른 구간 — 이번 답변 한 번만 쓴다 */
