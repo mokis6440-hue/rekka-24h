@@ -18685,6 +18685,13 @@ function respond(text) {
     return;
   }
 
+  /* 적재물 | 화물 수습 비용 — 현장 변수로 상담 안내 (#24340) */
+  if (isRecoverCostAsk(low)) {
+    awaiting = '';
+    replyRecoverCost(low);
+    return;
+  }
+
   /* 적재물 | 폐기물 수습(크레인 | 인력 | 지게차 | 대차 | 포크레인 | 집게차) */
   if (/적재물|폐기물|지게차|대차|환적|포크레인|굴삭기|집게차|인력|안심운송/.test(low)
       && !/사무실|업체|매장|가게|용역|사무소/.test(low)) {
@@ -18734,13 +18741,6 @@ function respond(text) {
     if (rescue && sec) { replyRescueFee(sec, risk, low); return; }
     if (needRecoverAsk(low)) { replyRecoverAsk(); return; }
     replyStuck(low);
-    return;
-  }
-
-  /* 적재물 | 화물 수습 비용 — 현장 변수로 상담 안내 (#24340) */
-  if (isRecoverCostAsk(low)) {
-    awaiting = '';
-    replyRecoverCost(low);
     return;
   }
 
