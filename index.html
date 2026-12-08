@@ -965,6 +965,11 @@
   @media (prefers-reduced-motion: reduce) {
     .page::after { animation: none; }
   }
+  /* v62 — 폰(≤640px)에서는 테두리 빛줄기를 돌리지 않는다. 화면 전체 conic-gradient + mask를
+     매 프레임 다시 그려 로고 주변까지 떨렸다. 테두리 그라데이션은 그대로 두고 회전만 멈춘다. */
+  @media (max-width: 640px) {
+    .page::after { animation: none; }
+  }
   /* 상세 안내를 펼쳤을 때만 페이지 스크롤 허용 */
   body.details-open .page { height: auto; min-height: 0; overflow: visible; }
   /* 대화 중에는 화면 전체가 움직이지 않는다 — 상단(전광판·로고)과 하단(상담 | 입력창 | 전화 버튼)은
@@ -1220,7 +1225,7 @@
     background: radial-gradient(circle at 40% 36%, #fff 0%, rgba(255,255,255,.9) 42%, rgba(228,242,255,.42) 74%, rgba(228,242,255,0) 100%);
     box-shadow: 0 0 4px rgba(228,244,255,.5);
   }
-  .wx-fx .sf-c svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 2px rgba(255,255,255,.75)); }
+  .wx-fx .sf-c svg { display: block; width: 100%; height: 100%; }   /* v62 — 눈송이 drop-shadow 필터 제거(낙하 중 매 프레임 재래스터) */
   @keyframes wSfFall {
     0%   { transform: translate3d(0, -14px, 0) rotate(0deg); opacity: 0; }
     8%   { opacity: var(--o, .92); }
@@ -1237,7 +1242,6 @@
     bottom: -1px;
     width: 104%;
     height: 50px;
-    filter: drop-shadow(0 -2px 3px rgba(110,145,198,.34));
   }
   .wx-fx .sf-bank path {
     transform-box: fill-box;
@@ -1367,6 +1371,72 @@
     95% { opacity: .7; transform: scale(1.03); }
     100% { opacity: 0; transform: scale(.92); }
   }
+  /* ── v62(#27713) 하늘 구름 — 낮 뭉게구름 · 흐린 밤 밤구름 ──
+     모두 translate3d 가속 애니메이션만 쓰고(리페인트 없음), 날씨/시간대에 맞는 것만 display 로 켠다. */
+  /* ── v62(#27749) 태양 — 시각에 맞춰 호를 그리며 움직인다(1분마다 위치만 갱신, 애니메이션 없음) ── */
+  .sky-sun {
+    position: absolute;
+    width: 52px;
+    height: 52px;
+    left: 8%; top: 58%;
+    display: none;
+    pointer-events: none;
+    z-index: 1;
+    transition: left 2.4s ease, top 2.4s ease;
+  }
+  .sky-sun svg { display: block; width: 100%; height: 100%; }
+  .sky-sun .sun-rays { opacity: .62; animation: sunShimmer 3.6s ease-in-out infinite; }
+  /* v62(#27766) — 해 둘레로 따뜻한 금빛이 은은하게 퍼졌다 잦아든다(opacity 만) */
+  .sky-sun .sun-glow { animation: sunBreath 5.2s ease-in-out infinite; }
+  @keyframes sunBreath {
+    0%, 100% { opacity: .62; }
+    50% { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sky-sun .sun-glow { animation: none; opacity: .82; } }
+  @keyframes sunShimmer {
+    0%, 100% { opacity: .5; transform: scale(1); transform-origin: 50% 50%; }
+    50% { opacity: .82; transform: scale(1.05); transform-origin: 50% 50%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sky-sun .sun-rays { animation: none; opacity: .7; } }
+  /* 비·눈 오는 날과 밤·노을에는 태양을 그리지 않는다 */
+  .wx-stage.t-day[data-sky="sun"] .sky-sun,
+  .wx-stage.t-day[data-sky="cloud"] .sky-sun,
+  .wx-stage.t-day[data-sky="hot"] .sky-sun { display: block; }
+  /* 더운 날 — 해가 조금 더 크고 또렷하며 햇살이 따뜻하게 반짝인다 */
+  .wx-stage[data-sky="hot"] .sky-sun { transform: scale(1.12); }
+  .wx-stage[data-sky="hot"] .sky-sun .sun-rays { opacity: .95; stroke: #ffd76a; }
+  .sky-clouds { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+  .sky-clouds .cl { position: absolute; display: none; opacity: 0; will-change: transform; }
+  .sky-clouds .cl svg { display: block; width: 100%; height: 100%; }
+  .sky-clouds .d1 { width: 70px; height: 28px; top: 7%; left: -90px; animation: cloudDrift 118s linear infinite; }
+  .sky-clouds .d2 { width: 46px; height: 19px; top: 30%; left: -70px; animation: cloudDrift 156s linear -48s infinite; }
+  .sky-clouds .d3 { width: 88px; height: 34px; top: 56%; left: -120px; animation: cloudDrift 196s linear -128s infinite; }
+  .sky-clouds .n1 { width: 96px; height: 22px; top: 1%; left: -110px; animation: cloudDriftNight 148s linear infinite; }
+  .sky-clouds .n2 { width: 74px; height: 17px; top: 11%; left: -90px; animation: cloudDriftNight 188s linear -74s infinite; }
+  /* v62(#27737) — 비 오는 날 하늘을 천천히 지나는 짙은 먹구름 */
+  .sky-clouds .r1 { width: 118px; height: 42px; top: 1%; left: -150px; animation: cloudDrift 96s linear infinite; }
+  .sky-clouds .r2 { width: 88px; height: 32px; top: 19%; left: -120px; animation: cloudDrift 132s linear -42s infinite; }
+  .sky-clouds .r3 { width: 140px; height: 48px; top: 40%; left: -180px; animation: cloudDrift 170s linear -96s infinite; }
+  @keyframes cloudDrift {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(760px, 0, 0); }
+  }
+  @keyframes cloudDriftNight {
+    from { transform: translate3d(0, 0, 0); opacity: .16; }
+    50%  { opacity: .34; }
+    to   { transform: translate3d(700px, 0, 0); opacity: .16; }
+  }
+  /* 낮 — 맑음·구름조금에만 뭉게구름(밤에는 걷는다) */
+  .wx-stage:not(.t-night):not(.t-dusk)[data-sky="sun"] .cl-day,
+  .wx-stage:not(.t-night):not(.t-dusk)[data-sky="cloud"] .cl-day { display: block; opacity: .9; }
+  /* 비 오는 날(낮·밤) — 짙은 먹구름이 하늘을 따라 움직인다 */
+  .wx-stage[data-sky="rain"] .cl-rain { display: block; opacity: .82; }
+  .wx-stage.t-night[data-sky="rain"] .cl-rain { opacity: .55; }
+  /* 흐린·비·눈 오는 밤 — 달 곁을 은은한 밤구름이 스친다 */
+  .wx-stage.t-night[data-sky="cloud"] .cl-night,
+  .wx-stage.t-night[data-sky="rain"] .cl-night,
+  .wx-stage.t-night[data-sky="snow"] .cl-night { display: block; }
+  @media (prefers-reduced-motion: reduce) { .sky-clouds { display: none; } }
   /* 밤하늘 무대 — 달·별·유성 (날씨 캔버스 아래, 무대 밖으로는 잘린다) */
   .sky { display: none; position: absolute; inset: 0; pointer-events: none; z-index: 0; }
   .wx-stage.t-night .sky { display: block; }
@@ -1377,12 +1447,18 @@
     right: 10px;
     width: 42px;
     height: 42px;
-    opacity: .95;
-    filter: drop-shadow(0 0 7px rgba(255, 242, 204, .6));
-    transition: opacity 1.4s ease, filter 1.4s ease;
+    opacity: .96;
+    transition: opacity 1.4s ease;
   }
-  /* 비·눈·흐린 밤엔 달이 구름에 은은하게 가린다 */
-  .wx-stage.t-night.wx-overcast .sky-moon { opacity: .42; filter: blur(.7px) drop-shadow(0 0 4px rgba(226, 236, 255, .35)); }
+  /* v62(#27700) — 달빛이 천천히 밝았다 흐렸다 숨 쉰다. 44px 달의 opacity 만 움직여 부담이 없다 */
+  .sky-moon .moon-halo { animation: moonBreath 6.5s ease-in-out infinite; }
+  @keyframes moonBreath {
+    0%, 100% { opacity: .5; }
+    50% { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sky-moon .moon-halo { animation: none; opacity: .8; } }
+  /* 비·눈·흐린 밤엔 달이 구름에 은은하게 가린다(필터 없이 opacity 로만) */
+  .wx-stage.t-night.wx-overcast .sky-moon { opacity: .46; }
   .wx-stage.t-night.wx-overcast .sky-star { opacity: .45; }
   .sky-star {
     position: absolute;
@@ -1448,12 +1524,25 @@
     pointer-events: none;
     background: radial-gradient(52% 100% at 50% 100%, rgba(198, 216, 255, .42) 0%, rgba(198, 216, 255, 0) 74%);
   }
-  .orb-zone.t-night .love-fig,
-  .orb-zone.t-night .love-bike,
-  .orb-zone.t-night .love-car { filter: brightness(1.24) drop-shadow(0 0 2px rgba(219, 232, 255, .6)); }
-  .orb-zone.t-dusk .love-fig,
-  .orb-zone.t-dusk .love-bike,
-  .orb-zone.t-dusk .love-car { filter: brightness(1.05) sepia(.10); }
+  /* v62 — 밤·노을의 brightness()/drop-shadow() 필터는 걷는 몸(팔·다리)이 움직일 때마다
+     무대 전체를 다시 래스터화해 폰에서 버벅였다. 필터 대신 옷 색과 무대 바닥의 달빛으로 밤을 표현한다. */
+  .orb-zone.t-night .love-stage::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(198, 216, 255, 0) 0%, rgba(198, 216, 255, .22) 50%, rgba(198, 216, 255, 0) 100%);
+    pointer-events: none;
+  }
+  /* v62(#27687) — 랜턴 없이도 밤에 잘 보이게: 피부·옷·머리 색만 한 단계 밝게 */
+  .orb-zone.t-night .love-man { --skin: #ffe3d0; --shirt: #8fa9e6; --pants: #4a5c86; --coat: #45608f; --coat2: #d8b07a; --shoe: #4a5470; }
+  .orb-zone.t-night .love-woman { --skin: #ffe9d8; --dress: #ff9cb8; --hem: #ffd0de; --coat: #45608f; --coat2: #d8b07a; --shoe: #d8a2b2; }
+  /* v62(#27663 · #27675) — 밤·해질녘엔 자동차가 켠 전조등 빔이 앞길로 길게 뻗는다.
+     낮에는 opacity 0 (그리지 않음), 밤·노을에만 1 — 애니메이션 없는 정적 SVG라 부담이 없다. */
+  .love-car .car-beam { opacity: 0; }
+  .orb-zone.t-night .love-car .car-beam,
+  .orb-zone.t-dusk .love-car .car-beam { opacity: 1; }
   /* 상단 배지 | 날씨 칩 — 한 줄에 나란히 (세로 높이 늘지 않음) */
   .top-row {
     display: flex;
@@ -1843,6 +1932,22 @@
   .bub.me .bub-x { background-color: transparent; background-image: linear-gradient(rgba(139, 108, 226, .13), rgba(139, 108, 226, .13)); color: #6d5bb8; }
   .bub-x:active { opacity: 1; transform: scale(.9); }
   .bub.gone { opacity: 0; transform: scale(.96); transition: opacity .18s ease, transform .18s ease; }
+  /* v62(#27637 · #27650) — 상담이 끝나고 12초 동안 아무 활동(터치·클릭·스크롤·입력·음성·읽기)이
+     없을 때만 마지막 질문 말풍선이 부드럽게 접혀 사라진다. 활동이 있으면 타이머가 다시 센다. */
+  #v-log .bub.q-fade {
+    opacity: 0;
+    transform: translateY(-3px) scale(.98);
+    max-height: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    border-width: 0 !important;
+    overflow: hidden;
+    transition: opacity .42s ease, transform .42s ease, max-height .42s ease,
+                margin .42s ease, padding .42s ease, border-width .42s ease;
+  }
+  #v-log .bub.q-hide { display: none !important; }
   /* 대화가 시작되면 로고와 위아래 여백을 줄여 말풍선 영역을 크게 확보한다 */
   body.chatting .center { gap: 4px; }
   body.chatting .center-spacer { flex: 0 0 4px; }
@@ -2042,6 +2147,9 @@
      던지고 피하고, 손을 잡았다가 허리를 감싸고, 한 바퀴마다 남녀 좌우 자리를 맞바꾼다.
      (앞 26초는 남자가 왼쪽 → 오른쪽으로, 뒤 26초는 여자가 왼쪽 → 왼쪽으로 걸어간다) */
   .love-stage {
+    /* v62 — 캐릭터가 left/top(레이아웃) 대신 transform 으로만 움직이도록 무대 폭을 CSS 변수로 넘긴다.
+       100vw - 68px = 무대 실제 폭(좌우 페이지 여백 24px + 무대 여백 10px), 넓은 화면은 508px 에서 멈춘다. */
+    --sw: min(calc(100vw - 68px), 508px);
     position: absolute;
     left: 10px;
     right: 10px;
@@ -2050,6 +2158,10 @@
     height: 26px;
     pointer-events: none;
     z-index: 3;
+    /* v62 — 무대 안의 움직임이 페이지 전체 레이아웃을 다시 계산하지 않게 격리(그리기는 그대로) */
+    contain: layout style;
+    opacity: 1;
+    transition: opacity .45s ease;
     /* 2026-12-07 긴급 수정 — 자전거 SVG가 크기 제한 없이 흘러나와 인사말 카드·상담 버튼을 덮던 문제.
        무대 아래·옆으로는 절대 삐져나오지 않게 자르고(카드 위 6px 여유), 우산·하트가 그려지는
        위쪽 -34px만 열어 둔다. 그래서 무대 안의 어떤 요소도 카드·버튼을 덮을 수 없다. */
@@ -2061,30 +2173,26 @@
     width: 22px;
     height: 26px;
     opacity: 0;
-    will-change: left, opacity;
+    will-change: transform, opacity;   /* v62 — left 대신 transform */
   }
-  .love-wrap-man { left: -26px; animation: loveWalkMan 78s ease-in-out infinite; }
-  .love-wrap-woman { left: calc(100% + 4px); animation: loveWalkWoman 78s ease-in-out infinite; }
+  .love-wrap-man { left: 0; animation: loveWalkMan 78s ease-in-out infinite; }
+  .love-wrap-woman { left: 0; animation: loveWalkWoman 78s ease-in-out infinite; }
   .love-wrap .love-acc { position: absolute; display: none; }
+  /* v62 — 첫 화면이 자리를 잡기 전에는 무대를 그리지 않고, 준비되면 부드럽게 페이드인.
+     날씨·계절 클래스가 붙는 순간 옷이 확 바뀌며 '탁' 튀던 깜빡임도 함께 사라진다. */
+  body.booting .love-stage { opacity: 0; visibility: hidden; }
   /* 2026-12-07 사장님 지시(#21883·#21895) — 남녀 모두 우산, 비 | 눈 다 맞지 않게 큼직하게 */
   .love-wrap .acc-umb { left: -9px; bottom: 15px; width: 40px; height: 30px; }
   .love-wrap .acc-hat { left: 0; bottom: 18px; width: 22px; height: 9px; }
   .love-wrap .acc-scarf { left: 4.5px; bottom: 11px; width: 13px; height: 7px; }   /* v47(#24415) — 목에 딱 맞게(예전엔 몸보다 넓게 삐져나왔다) */
   /* 2026-12-07 사장님 지시(#22094) — 밤에는 남녀 모두 손에 작은 랜턴(노란 불빛) */
-  .love-wrap .acc-lant { left: 15.5px; bottom: 6px; width: 10px; height: 14px; }
-  .love-wrap-woman .acc-lant { left: 0.5px; bottom: 6px; }
-  .t-night .love-wrap .acc-lant { display: block; filter: drop-shadow(0 0 5px rgba(255, 214, 102, .9)); }
-  .t-night .love-wrap .acc-lant .lant-glow { animation: lantGlow 2.6s ease-in-out infinite; }
-  @keyframes lantGlow {
-    0%, 100% { opacity: .55; }
-    50% { opacity: 1; }
-  }
-  @media (prefers-reduced-motion: reduce) { .t-night .love-wrap .acc-lant .lant-glow { animation: none; } }
+  /* v62(#27687) — 밤의 랜턴(후래시)·주황 불빛은 없앴다. 대신 밤에도 남녀가 또렷하게 보이도록
+     아래 .t-night 옷색 규칙에서 피부·옷을 한 단계 밝힌다(필터 없이 색만 바꿔 부담 없음). */
   /* 2026-12-07 사장님 지시(#22107) — 남녀 뒤로 강아지 한 마리가 졸졸 따라 걷는다 */
   .love-dog {
     position: absolute;
     bottom: -1px;
-    left: -40px;
+    left: 0;
     width: 18px;
     height: 13px;
     opacity: 0;
@@ -2094,7 +2202,8 @@
   .love-dog svg { display: block; width: 18px; height: 13px; overflow: visible; }
   .love-dog .dog-bob { animation: dogBob .34s steps(2, end) infinite; transform-box: fill-box; transform-origin: 50% 100%; }
   /* 2026-12-07 사장님 지시(#22579 · #22591) — 걷다가 가끔 폴짝, 반길 때 두 번 껑충 (78초 타임라인 공유) */
-  .love-dog { animation: loveDogWalk 78s ease-in-out infinite, dogHop 78s linear infinite; }
+  .love-dog { animation: loveDogWalk 78s ease-in-out infinite; }
+  .love-dog .dog-hop { animation: dogHop 78s linear infinite; transform-box: fill-box; transform-origin: 50% 100%; }
   .love-dog .dog-tail { animation: dogTail .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 100% 100%; }
   .love-dog .dog-ear { animation: dogEar 1.7s ease-in-out infinite alternate, dogBob .34s steps(2, end) infinite; transform-box: fill-box; transform-origin: 50% 0%; }
   @keyframes dogBob { 0% { transform: translateY(0); } 100% { transform: translateY(-.7px); } }
@@ -2133,23 +2242,22 @@
   @keyframes dogEar { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
   /* 1차(갈 때)에는 남녀보다 앞장서서 신나게, 2차(올 때)에는 뒤에서 졸졸 (#22119) */
   @keyframes loveDogWalk {
-    0%, 2.6% { left: -40px; opacity: 0; }
+    0%, 2.6% { transform: translateX(-40px); opacity: 0; }
     5% { opacity: 1; }
-    12%, 17% { left: calc(50% + 24px); opacity: 1; }      /* 앞장 */
-    22.5% { left: calc(50% + 66px); opacity: 1; }
-    26% { left: calc(50% + 66px); opacity: 1; }
-    31% { left: calc(100% + 8px); opacity: 1; }
-    33% { left: calc(100% + 8px); opacity: 0; }
-    36% { left: calc(100% + 8px); opacity: 0; }
+    12%, 17% { transform: translateX(calc(var(--sw) * 0.5 + 24px)); opacity: 1; }      /* 앞장 */
+    22.5% { transform: translateX(calc(var(--sw) * 0.5 + 66px)); opacity: 1; }
+    26% { transform: translateX(calc(var(--sw) * 0.5 + 66px)); opacity: 1; }
+    31% { transform: translateX(calc(var(--sw) * 1 + 8px)); opacity: 1; }
+    33% { transform: translateX(calc(var(--sw) * 1 + 8px)); opacity: 0; }
+    36% { transform: translateX(calc(var(--sw) * 1 + 8px)); opacity: 0; }
     38.5% { opacity: 1; }
-    45% { left: calc(50% + 24px); opacity: 1; }           /* 뒤따라 */
-    47% { left: calc(50% + 16px); opacity: 1; }
-    50% { left: calc(50% + 16px); opacity: 1; }
-    56% { left: calc(50% - 8px); opacity: 1; }
-    60% { left: calc(50% - 8px); opacity: 1; }
-    64.5% { left: -40px; opacity: 1; }
-    66.5%, 100% { left: -40px; opacity: 0; }
-  }
+    45% { transform: translateX(calc(var(--sw) * 0.5 + 24px)); opacity: 1; }           /* 뒤따라 */
+    47% { transform: translateX(calc(var(--sw) * 0.5 + 16px)); opacity: 1; }
+    50% { transform: translateX(calc(var(--sw) * 0.5 + 16px)); opacity: 1; }
+    56% { transform: translateX(calc(var(--sw) * 0.5 - 8px)); opacity: 1; }
+    60% { transform: translateX(calc(var(--sw) * 0.5 - 8px)); opacity: 1; }
+    64.5% { transform: translateX(-40px); opacity: 1; }
+    66.5%, 100% { transform: translateX(-40px); opacity: 0; }}
   /* 도는 방향에 맞춰 강아지도 고개를 돌린다 (2차엔 왼쪽으로) */
   .love-dog svg { animation: dogFace 78s step-end infinite; }
   @keyframes dogFace {
@@ -2158,12 +2266,12 @@
     64.51%, 100% { transform: scaleX(1); }
   }
   @media (prefers-reduced-motion: reduce) { .love-dog, .love-dog .dog-bob, .love-dog .dog-tail, .love-dog .dog-ear { animation: none; } }
-  .w-rain .acc-umb, .w-cloud .acc-umb, .w-snow .acc-umb { display: block; }   /* 비 | 눈 | 흐린 날은 우산 */
+  /* v62(#27610 · #27623) — 우산은 오직 비(w-rain)일 때만 쓴다.
+     구름(w-cloud)·눈(w-snow)·바람(w-wind)에는 절대 세우지 않는다. */
+  .w-rain .acc-umb { display: block; }
   /* 2026-12-07 사장님 지시(#21907) — 바람 불면 우산이 살짝 기울며 흔들린다 (비 | 눈 올 때도 바람에 흔들림) */
   .love-wrap .acc-umb { transform-origin: 47% 88%; }
-  .w-wind .acc-umb { animation: umbWind 1.5s ease-in-out infinite alternate; }
   .w-rain .acc-umb { animation: umbWind 2.6s ease-in-out infinite alternate; }
-  .w-snow .acc-umb { animation: umbWind 3.0s ease-in-out infinite alternate; }
   @keyframes umbWind {
     0%   { transform: rotate(-5deg) translateY(0); }
     45%  { transform: rotate(2deg) translateY(-.6px); }
@@ -2172,7 +2280,7 @@
   /* 2026-12-07 사장님 지시(#22673 "우산 접히는건 빼자") — 우산이 뒤집히거나 접히던 애니메이션(#21918 | #22566)은 없앴다.
      바람에 살짝 기울며 흔들리는 움직임만 남긴다. */
   @media (prefers-reduced-motion: reduce) {
-    .w-wind .acc-umb, .w-rain .acc-umb, .w-snow .acc-umb { animation: none; }
+    .w-rain .acc-umb { animation: none; }
   }
   .w-snow .acc-hat, .w-snow .acc-scarf { display: block; }
   /* v47(#24415 · #24428) — 겨울(11~2월·10℃ 이하)은 비 | 흐림 | 맑음 어느 날씨든
@@ -2359,7 +2467,7 @@
   .love-car {
     position: absolute;
     bottom: 0;
-    left: -52px;
+    left: 0;
     width: 44px;
     height: 26px;
     opacity: 0;
@@ -2380,7 +2488,7 @@
   .love-bike {
     position: absolute;
     bottom: 0;
-    left: -52px;
+    left: 0;
     width: 44px;
     height: 24px;
     max-width: 44px;
@@ -2407,31 +2515,28 @@
   .love-car .car-wind { animation: carWind .72s ease-in-out infinite alternate; }
   @keyframes carWind { from { opacity: .25; transform: translateX(1.6px); } to { opacity: .85; transform: translateX(-1.6px); } }
   .love-car .car-wh { transform-box: fill-box; transform-origin: 50% 50%; animation: carWheel .8s linear infinite; }
-  .w-rain .love-car, .w-cloud .love-car { filter: drop-shadow(0 1px 1px rgba(70, 90, 120, .25)); }
+
   @keyframes carWheel { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   /* 맑은 날 — 오픈카가 52초부터 오른쪽으로 지나가고(자전거는 그 뒤를 이어 반대로), 그다음 함께 걷는 두 사람 차례 */
   @keyframes loveCar {
-    0%, 66.67% { left: -52px; opacity: 0; transform: scaleX(1); }
-    67.95% { left: -44px; opacity: 1; transform: scaleX(1); }
-    74.49% { left: calc(100% + 8px); opacity: 1; transform: scaleX(1); }
-    75%, 100% { left: calc(100% + 8px); opacity: 0; transform: scaleX(1); }
-  }
+    0%, 66.67% { opacity: 0; transform: translateX(-52px) scaleX(1); }
+    67.95% { opacity: 1; transform: translateX(-44px) scaleX(1); }
+    74.49% { opacity: 1; transform: translateX(calc(var(--sw) * 1 + 8px)) scaleX(1); }
+    75%, 100% { opacity: 0; transform: translateX(calc(var(--sw) * 1 + 8px)) scaleX(1); }}
   /* 비 | 눈 — 세단이 한 번 다녀갔다가 되돌아온다 */
   @keyframes loveCarRound {
-    0%, 66.67% { left: -52px; opacity: 0; transform: scaleX(1); }
-    67.95% { left: -44px; opacity: 1; transform: scaleX(1); }
-    73.85% { left: calc(100% + 8px); opacity: 1; transform: scaleX(1); }
-    74.23% { left: calc(100% + 8px); opacity: 1; transform: scaleX(-1); }
-    81.54% { left: -52px; opacity: 1; transform: scaleX(-1); }
-    82.18%, 100% { left: -52px; opacity: 0; transform: scaleX(-1); }
-  }
+    0%, 66.67% { opacity: 0; transform: translateX(-52px) scaleX(1); }
+    67.95% { opacity: 1; transform: translateX(-44px) scaleX(1); }
+    73.85% { opacity: 1; transform: translateX(calc(var(--sw) * 1 + 8px)) scaleX(1); }
+    74.23% { opacity: 1; transform: translateX(calc(var(--sw) * 1 + 8px)) scaleX(-1); }
+    81.54% { opacity: 1; transform: translateX(-52px) scaleX(-1); }
+    82.18%, 100% { opacity: 0; transform: translateX(-52px) scaleX(-1); }}
   /* 자전거 — 오픈카가 빠져나간 74.4%부터 오른쪽에서 왼쪽으로(78초 중 58~64초) */
   @keyframes loveBike {
-    0%, 74.36% { left: calc(100% + 8px); opacity: 0; transform: scaleX(-1); }
-    75% { left: calc(100% - 4px); opacity: 1; transform: scaleX(-1); }
-    82.05% { left: -52px; opacity: 1; transform: scaleX(-1); }
-    82.44%, 100% { left: -52px; opacity: 0; transform: scaleX(-1); }
-  }
+    0%, 74.36% { opacity: 0; transform: translateX(calc(var(--sw) * 1 + 8px)) scaleX(-1); }
+    75% { opacity: 1; transform: translateX(calc(var(--sw) * 1 - 4px)) scaleX(-1); }
+    82.05% { opacity: 1; transform: translateX(-52px) scaleX(-1); }
+    82.44%, 100% { opacity: 0; transform: translateX(-52px) scaleX(-1); }}
   .love-car .car-arm { transform-box: fill-box; transform-origin: 50% 0%; animation-duration: 78s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
   .love-car .car-arm-l { animation-name: carCheerL; }
   .love-car .car-arm-r { animation-name: carCheerR; }
@@ -2462,7 +2567,7 @@
   .love-pair {
     position: absolute;
     bottom: 0;
-    left: -52px;
+    left: 0;
     width: 42px;
     height: 26px;
     opacity: 0;
@@ -2475,7 +2580,6 @@
   .love-pair .love-wrap { opacity: 1; will-change: auto; }
   .love-pair .pv-man { left: 0; }
   .love-pair .pv-woman { left: 16px; }
-  .love-pair .pv-woman .acc-lant { left: .5px; }
   /* 걷는 두 사람과 같은 몸 | 팔 | 다리를 그대로 쓰되, 박자는 함께 걷는 156초 타임라인으로 바꾼다 */
   .love-pair .love-fig.love-man,
   .love-pair .love-fig.love-woman { animation: none; }
@@ -2516,23 +2620,21 @@
     height: 8px;
     opacity: 0;
     transform: translate(-50%, 0) scale(.4);
-    filter: drop-shadow(0 1px 2px rgba(240, 120, 160, .35));
   }
   .pv-heart svg { display: block; width: 100%; height: 100%; }
   .pv-heart.ph1 { animation: pvHeartA 156s ease-out infinite; }
   .pv-heart.ph2 { width: 7px; height: 6px; animation: pvHeartB 156s ease-out infinite; }
   .pv-heart.ph3 { width: 11px; height: 10px; animation: pvHeartC 156s ease-out infinite; }
   @keyframes lovePairWalk {
-    0%, 41.41% { left: -52px; opacity: 0; }
-    42.31% { left: -46px; opacity: 1; }
-    45%, 46.54% { left: calc(50% - 21px); opacity: 1; }
-    49.74% { left: calc(100% + 6px); opacity: 1; }
-    50%, 91.41% { left: calc(100% + 6px); opacity: 0; }
-    92.31% { left: calc(100% + 2px); opacity: 1; }
-    95%, 96.54% { left: calc(50% - 21px); opacity: 1; }
-    99.74% { left: -56px; opacity: 1; }
-    100% { left: -56px; opacity: 0; }
-  }
+    0%, 41.41% { transform: translateX(-52px); opacity: 0; }
+    42.31% { transform: translateX(-46px); opacity: 1; }
+    45%, 46.54% { transform: translateX(calc(var(--sw) * 0.5 - 21px)); opacity: 1; }
+    49.74% { transform: translateX(calc(var(--sw) * 1 + 6px)); opacity: 1; }
+    50%, 91.41% { transform: translateX(calc(var(--sw) * 1 + 6px)); opacity: 0; }
+    92.31% { transform: translateX(calc(var(--sw) * 1 + 2px)); opacity: 1; }
+    95%, 96.54% { transform: translateX(calc(var(--sw) * 0.5 - 21px)); opacity: 1; }
+    99.74% { transform: translateX(-56px); opacity: 1; }
+    100% { transform: translateX(-56px); opacity: 0; }}
   /* 두 바퀴마다 걷는 방향을 바꾼다 — 앞 78초는 왼→오른쪽, 뒤 78초는 오른→왼쪽 */
   @keyframes lovePairDir {
     0%, 49.99% { transform: scaleX(1); }
@@ -3205,7 +3307,7 @@
   .love-dog-run {
     position: absolute;
     bottom: 0;
-    left: -20px;
+    left: 0;
     width: 16px;
     height: 11px;
     opacity: 0;
@@ -3216,16 +3318,15 @@
   .love-stage:not(.w-rain):not(.w-snow):not(.w-hot) .love-dog-run { display: block; }
   .love-dog-run { animation: loveDogRun 156s linear infinite; }
   @keyframes loveDogRun {
-    0%, 41.41% { left: -10px; opacity: 0; }
-    42.31% { left: -4px; opacity: 1; }
-    45%, 46.54% { left: calc(50% + 21px); opacity: 1; }
-    49.74% { left: calc(100% + 48px); opacity: 1; }
-    50%, 91.41% { left: calc(100% + 48px); opacity: 0; }
-    92.31% { left: calc(100% + 44px); opacity: 1; }
-    95%, 96.54% { left: calc(50% - 63px); opacity: 1; }
-    99.74% { left: -58px; opacity: 1; }
-    100% { left: -58px; opacity: 0; }
-  }
+    0%, 41.41% { transform: translateX(-10px); opacity: 0; }
+    42.31% { transform: translateX(-4px); opacity: 1; }
+    45%, 46.54% { transform: translateX(calc(var(--sw) * 0.5 + 21px)); opacity: 1; }
+    49.74% { transform: translateX(calc(var(--sw) * 1 + 48px)); opacity: 1; }
+    50%, 91.41% { transform: translateX(calc(var(--sw) * 1 + 48px)); opacity: 0; }
+    92.31% { transform: translateX(calc(var(--sw) * 1 + 44px)); opacity: 1; }
+    95%, 96.54% { transform: translateX(calc(var(--sw) * 0.5 - 63px)); opacity: 1; }
+    99.74% { transform: translateX(-58px); opacity: 1; }
+    100% { transform: translateX(-58px); opacity: 0; }}
   /* 도는 방향에 맞춰 강아지도 고개를 돌린다 (뒤 78초엔 왼쪽으로) */
   @keyframes pvDogFace {
     0%, 49.99% { transform: scaleX(1); }
@@ -3259,43 +3360,41 @@
   /* 걷기 → 만나 껴안고 뽀뽀 → 손잡고 | 허리 감싸고 걷기 → 헤어져 돌아간다
      앞 26초와 뒤 26초의 남녀 좌우 자리 | 걷는 방향이 서로 반대다 */
   @keyframes loveWalkMan {
-    0%, 2% { left: -26px; opacity: 0; }
+    0%, 2% { transform: translateX(-26px); opacity: 0; }
     3.7% { opacity: 1; }
-    10%, 15.3% { left: calc(50% - 25px); opacity: 1; }
-    20.7% { left: calc(50% + 30px); opacity: 1; }
-    24.7% { left: calc(50% + 30px); opacity: 1; }
-    29.3% { left: -26px; opacity: 1; }
-    31.3% { left: -26px; opacity: 0; }
-    33.3% { left: calc(100% + 4px); opacity: 0; }
-    35.3% { left: calc(100% + 4px); opacity: 0; }
+    10%, 15.3% { transform: translateX(calc(var(--sw) * 0.5 - 25px)); opacity: 1; }
+    20.7% { transform: translateX(calc(var(--sw) * 0.5 + 30px)); opacity: 1; }
+    24.7% { transform: translateX(calc(var(--sw) * 0.5 + 30px)); opacity: 1; }
+    29.3% { transform: translateX(-26px); opacity: 1; }
+    31.3% { transform: translateX(-26px); opacity: 0; }
+    33.3% { transform: translateX(calc(var(--sw) * 1 + 4px)); opacity: 0; }
+    35.3% { transform: translateX(calc(var(--sw) * 1 + 4px)); opacity: 0; }
     37% { opacity: 1; }
-    43.3% { left: calc(50% + 3px); opacity: 1; }
-    45.3% { left: calc(50% - 6px); opacity: 1; }
-    48.7% { left: calc(50% - 6px); opacity: 1; }
-    54% { left: calc(50% - 30px); opacity: 1; }
-    58% { left: calc(50% - 30px); opacity: 1; }
-    62.7% { left: calc(100% + 4px); opacity: 1; }
-    64.7% { left: calc(100% + 4px); opacity: 0; }
-    66.7%, 100% { left: -26px; opacity: 0; }
-  }
+    43.3% { transform: translateX(calc(var(--sw) * 0.5 + 3px)); opacity: 1; }
+    45.3% { transform: translateX(calc(var(--sw) * 0.5 - 6px)); opacity: 1; }
+    48.7% { transform: translateX(calc(var(--sw) * 0.5 - 6px)); opacity: 1; }
+    54% { transform: translateX(calc(var(--sw) * 0.5 - 30px)); opacity: 1; }
+    58% { transform: translateX(calc(var(--sw) * 0.5 - 30px)); opacity: 1; }
+    62.7% { transform: translateX(calc(var(--sw) * 1 + 4px)); opacity: 1; }
+    64.7% { transform: translateX(calc(var(--sw) * 1 + 4px)); opacity: 0; }
+    66.7%, 100% { transform: translateX(-26px); opacity: 0; }}
   @keyframes loveWalkWoman {
-    0%, 2% { left: calc(100% + 4px); opacity: 0; }
+    0%, 2% { transform: translateX(calc(var(--sw) * 1 + 4px)); opacity: 0; }
     3.7% { opacity: 1; }
-    10%, 15.3% { left: calc(50% + 3px); opacity: 1; }
-    20.7% { left: calc(50% + 48px); opacity: 1; }
-    24.7% { left: calc(50% + 48px); opacity: 1; }
-    29.3% { left: calc(100% + 4px); opacity: 1; }
-    31.3% { left: calc(100% + 4px); opacity: 0; }
-    33.3% { left: -26px; opacity: 0; }
-    35.3% { left: -26px; opacity: 0; }
+    10%, 15.3% { transform: translateX(calc(var(--sw) * 0.5 + 3px)); opacity: 1; }
+    20.7% { transform: translateX(calc(var(--sw) * 0.5 + 48px)); opacity: 1; }
+    24.7% { transform: translateX(calc(var(--sw) * 0.5 + 48px)); opacity: 1; }
+    29.3% { transform: translateX(calc(var(--sw) * 1 + 4px)); opacity: 1; }
+    31.3% { transform: translateX(calc(var(--sw) * 1 + 4px)); opacity: 0; }
+    33.3% { transform: translateX(-26px); opacity: 0; }
+    35.3% { transform: translateX(-26px); opacity: 0; }
     37% { opacity: 1; }
-    43.3%, 48.7% { left: calc(50% - 25px); opacity: 1; }
-    54% { left: calc(50% - 48px); opacity: 1; }
-    58% { left: calc(50% - 48px); opacity: 1; }
-    62.7% { left: -26px; opacity: 1; }
-    64.7% { left: -26px; opacity: 0; }
-    66.7%, 100% { left: calc(100% + 4px); opacity: 0; }
-  }
+    43.3%, 48.7% { transform: translateX(calc(var(--sw) * 0.5 - 25px)); opacity: 1; }
+    54% { transform: translateX(calc(var(--sw) * 0.5 - 48px)); opacity: 1; }
+    58% { transform: translateX(calc(var(--sw) * 0.5 - 48px)); opacity: 1; }
+    62.7% { transform: translateX(-26px); opacity: 1; }
+    64.7% { transform: translateX(-26px); opacity: 0; }
+    66.7%, 100% { transform: translateX(calc(var(--sw) * 1 + 4px)); opacity: 0; }}
   @keyframes loveLeanMan {
     0%, 10.3% { transform: rotate(0deg); }
     12%, 14% { transform: rotate(10deg); }
@@ -9469,7 +9568,7 @@
   }
 </style>
 </head>
-<body>
+<body class="booting">
 <div class="page">
 
   <!-- 상단 설치 배너 — 홈 화면 앱으로 열지 않은 브라우저 방문자에게만 (#22144) -->
@@ -9480,6 +9579,24 @@
   </button>
   <button type="button" class="ib-x" onclick="rkInstallHide()" aria-label="설치 안내 닫기">✕</button>
 </div>
+<!-- v62 — 설치 배너를 첫 페인트 전에 결정한다. 본문 끝에서 켜면 배너 높이(58px)만큼 로고·카드가
+     아래로 '툭' 내려앉아 첫 접속이 버벅이는 것처럼 보였다. -->
+<script>
+(function () {
+  try {
+    var bar = document.getElementById('install-bar');
+    if (!bar) return;
+    var st = false;
+    try { st = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); } catch (e) {}
+    if (window.navigator && window.navigator.standalone) st = true;
+    var t = 0;
+    try { t = parseInt(localStorage.getItem('rk_install_hide_at') || '0', 10); } catch (e) {}
+    var snoozed = !!t && (Date.now() - t) < 7 * 24 * 3600 * 1000;
+    if (!st && !snoozed) bar.hidden = false;
+    window.__rkBarEarly = 1;
+  } catch (e) {}
+})();
+</script>
 
 <header class="top">
     <div class="top-row">
@@ -9494,11 +9611,36 @@
     <div class="orb-zone">
     <div class="wx-stage" aria-hidden="true"><i class="pastel pastel-pink"></i><i class="pastel pastel-sky"></i><i class="pastel pastel-mint"></i><canvas id="wx-canvas"></canvas>
       <div class="wx-fx" id="wx-fx" aria-hidden="true"></div>
+      <!-- v62(#27713) — 날씨·시간대별 하늘 구름. 낮 맑음/구름조금엔 뭉게구름이 두둥실,
+           흐린 밤엔 달 곁을 밤구름이 스쳐 지나간다. translate3d 만 쓰는 가벼운 SVG -->
+      <!-- v62(#27749) — 낮에 실제 시각을 따라 하늘을 가로지르는 태양 (07시 왼쪽 아래 → 정오 높은 곳 → 17시 오른쪽 아래) -->
+      <div class="sky-sun" id="sky-sun" aria-hidden="true">
+        <svg viewBox="0 0 48 48" focusable="false"><defs><radialGradient id="rkSunG" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fffbe2" stop-opacity=".9"/><stop offset=".45" stop-color="#ffeda8" stop-opacity=".5"/><stop offset="1" stop-color="#ffd97a" stop-opacity="0"/></radialGradient><radialGradient id="rkSunCore" cx="42%" cy="38%" r="60%"><stop offset="0" stop-color="#fffdf0"/><stop offset=".6" stop-color="#fff0b8"/><stop offset="1" stop-color="#ffd97a"/></radialGradient></defs><circle class="sun-glow" cx="24" cy="24" r="23" fill="url(#rkSunG)"/><g class="sun-rays" stroke="#ffe9a0" stroke-width="1.7" stroke-linecap="round"><path d="M24 2.2v4.4M24 41.4v4.4M2.2 24h4.4M41.4 24h4.4M8.6 8.6l3.1 3.1M36.3 36.3l3.1 3.1M39.4 8.6l-3.1 3.1M11.7 36.3l-3.1 3.1"/></g><circle cx="24" cy="24" r="7.6" fill="url(#rkSunCore)"/><circle cx="24" cy="24" r="7.6" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".8"/></svg>
+      </div>
+      <div class="sky-clouds" aria-hidden="true">
+        <span class="cl cl-day d1"><svg viewBox="0 0 64 26" focusable="false"><path d="M15 24c-6.4 0-11-4-11-9 0-4.6 3.5-8.3 8.1-8.8C13.6 2.4 17.4 0 21.7 0c4.7 0 8.6 3.1 9.9 7.4 1-.4 2.1-.6 3.2-.6 4.5 0 8.2 3.4 8.2 7.7S39.3 24 34.8 24z" fill="#ffffff"/><path d="M15 24c-6.4 0-11-4-11-9 0-4.6 3.5-8.3 8.1-8.8C13.6 2.4 17.4 0 21.7 0c4.7 0 8.6 3.1 9.9 7.4 1-.4 2.1-.6 3.2-.6 4.5 0 8.2 3.4 8.2 7.7S39.3 24 34.8 24z" fill="rgba(255,255,255,.55)" transform="translate(1.4 1.6) scale(.94)"/></svg></span>
+        <span class="cl cl-day d2"><svg viewBox="0 0 64 26" focusable="false"><path d="M15 24c-6.4 0-11-4-11-9 0-4.6 3.5-8.3 8.1-8.8C13.6 2.4 17.4 0 21.7 0c4.7 0 8.6 3.1 9.9 7.4 1-.4 2.1-.6 3.2-.6 4.5 0 8.2 3.4 8.2 7.7S39.3 24 34.8 24z" fill="#ffffff"/><path d="M15 24c-6.4 0-11-4-11-9 0-4.6 3.5-8.3 8.1-8.8C13.6 2.4 17.4 0 21.7 0c4.7 0 8.6 3.1 9.9 7.4 1-.4 2.1-.6 3.2-.6 4.5 0 8.2 3.4 8.2 7.7S39.3 24 34.8 24z" fill="rgba(255,255,255,.55)" transform="translate(1.4 1.6) scale(.94)"/></svg></span>
+        <span class="cl cl-day d3"><svg viewBox="0 0 64 26" focusable="false"><path d="M15 24c-6.4 0-11-4-11-9 0-4.6 3.5-8.3 8.1-8.8C13.6 2.4 17.4 0 21.7 0c4.7 0 8.6 3.1 9.9 7.4 1-.4 2.1-.6 3.2-.6 4.5 0 8.2 3.4 8.2 7.7S39.3 24 34.8 24z" fill="#ffffff"/><path d="M15 24c-6.4 0-11-4-11-9 0-4.6 3.5-8.3 8.1-8.8C13.6 2.4 17.4 0 21.7 0c4.7 0 8.6 3.1 9.9 7.4 1-.4 2.1-.6 3.2-.6 4.5 0 8.2 3.4 8.2 7.7S39.3 24 34.8 24z" fill="rgba(255,255,255,.55)" transform="translate(1.4 1.6) scale(.94)"/></svg></span>
+        <span class="cl cl-night n1"><svg viewBox="0 0 96 22" focusable="false"><ellipse cx="34" cy="13" rx="30" ry="7.4" fill="#b9c8ee" opacity=".5"/><ellipse cx="62" cy="10" rx="27" ry="6.2" fill="#cfd9f4" opacity=".42"/><ellipse cx="46" cy="8" rx="18" ry="5" fill="#e7eeff" opacity=".34"/></svg></span>
+        <span class="cl cl-night n2"><svg viewBox="0 0 96 22" focusable="false"><ellipse cx="34" cy="13" rx="30" ry="7.4" fill="#b9c8ee" opacity=".5"/><ellipse cx="62" cy="10" rx="27" ry="6.2" fill="#cfd9f4" opacity=".42"/><ellipse cx="46" cy="8" rx="18" ry="5" fill="#e7eeff" opacity=".34"/></svg></span>
+        <span class="cl cl-rain r1"><svg viewBox="0 0 64 26" focusable="false"><path d="M15 24c-6.4 0-11-4-11-9 0-4.6 3.5-8.3 8.1-8.8C13.6 2.4 17.4 0 21.7 0c4.7 0 8.6 3.1 9.9 7.4 1-.4 2.1-.6 3.2-.6 4.5 0 8.2 3.4 8.2 7.7S39.3 24 34.8 24z" fill="#5b6478"/><path d="M15 24c-6.4 0-11-4-11-9 0-4.6 3.5-8.3 8.1-8.8C13.6 2.4 17.4 0 21.7 0c4.7 0 8.6 3.1 9.9 7.4 1-.4 2.1-.6 3.2-.6 4.5 0 8.2 3.4 8.2 7.7S39.3 24 34.8 24z" fill="#414a5e" transform="translate(1.6 2.2) scale(.96)"/><path d="M12 9.4c1.4-3.6 4.4-5.6 8.2-5.6 3.1 0 5.8 1.4 7.4 3.6" fill="none" stroke="rgba(180,192,214,.45)" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+        <span class="cl cl-rain r2"><svg viewBox="0 0 64 26" focusable="false"><path d="M15 24c-6.4 0-11-4-11-9 0-4.6 3.5-8.3 8.1-8.8C13.6 2.4 17.4 0 21.7 0c4.7 0 8.6 3.1 9.9 7.4 1-.4 2.1-.6 3.2-.6 4.5 0 8.2 3.4 8.2 7.7S39.3 24 34.8 24z" fill="#5b6478"/><path d="M15 24c-6.4 0-11-4-11-9 0-4.6 3.5-8.3 8.1-8.8C13.6 2.4 17.4 0 21.7 0c4.7 0 8.6 3.1 9.9 7.4 1-.4 2.1-.6 3.2-.6 4.5 0 8.2 3.4 8.2 7.7S39.3 24 34.8 24z" fill="#414a5e" transform="translate(1.6 2.2) scale(.96)"/><path d="M12 9.4c1.4-3.6 4.4-5.6 8.2-5.6 3.1 0 5.8 1.4 7.4 3.6" fill="none" stroke="rgba(180,192,214,.45)" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+        <span class="cl cl-rain r3"><svg viewBox="0 0 64 26" focusable="false"><path d="M15 24c-6.4 0-11-4-11-9 0-4.6 3.5-8.3 8.1-8.8C13.6 2.4 17.4 0 21.7 0c4.7 0 8.6 3.1 9.9 7.4 1-.4 2.1-.6 3.2-.6 4.5 0 8.2 3.4 8.2 7.7S39.3 24 34.8 24z" fill="#5b6478"/><path d="M15 24c-6.4 0-11-4-11-9 0-4.6 3.5-8.3 8.1-8.8C13.6 2.4 17.4 0 21.7 0c4.7 0 8.6 3.1 9.9 7.4 1-.4 2.1-.6 3.2-.6 4.5 0 8.2 3.4 8.2 7.7S39.3 24 34.8 24z" fill="#414a5e" transform="translate(1.6 2.2) scale(.96)"/><path d="M12 9.4c1.4-3.6 4.4-5.6 8.2-5.6 3.1 0 5.8 1.4 7.4 3.6" fill="none" stroke="rgba(180,192,214,.45)" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+      </div>
       <div class="sky" id="sky-night">
         <svg class="sky-moon" viewBox="0 0 44 44" focusable="false">
-          <circle cx="22" cy="22" r="19" fill="rgba(255, 246, 214, .10)"/>
-          <path d="M27.4 6.2a15.6 15.6 0 1 0 10.2 24.6A13.1 13.1 0 0 1 27.4 6.2z" fill="#fff6d8"/>
-          <path d="M27.4 6.2a15.6 15.6 0 0 1 10.2 24.6 13.1 13.1 0 0 0-10.2-24.6z" fill="rgba(255, 238, 190, .30)"/>
+          <!-- v62(#27700) — 그날의 실제 달 모양(삭·초승·상현·보름·하현·그믐)을 JS 가 이 path 에 그린다 -->
+          <defs>
+            <radialGradient id="rkMoonHalo" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#fff6d8" stop-opacity=".26"/>
+              <stop offset=".52" stop-color="#f6ebc4" stop-opacity=".10"/>
+              <stop offset="1" stop-color="#f6ebc4" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle class="moon-halo" cx="22" cy="22" r="22" fill="url(#rkMoonHalo)"/>
+          <circle cx="22" cy="22" r="19" fill="rgba(150,166,205,.16)"/>   <!-- 지구빛(어두운 면) -->
+          <path class="moon-lit" id="sky-moon-lit" d="M22 3 A19 19 0 0 1 22 41 A19 19 0 0 1 22 3 Z" fill="#fff6d8"/>
+          <circle cx="22" cy="22" r="19" fill="none" stroke="rgba(255, 246, 216, .13)" stroke-width=".5"/>
         </svg>
         <span class="sky-meteor m1" style="left: 29%; top: 4%"></span>
         <span class="sky-meteor m2" style="left: 93%; top: 24%"></span>
@@ -9511,7 +9653,7 @@
 
       <span class="love-dog" aria-hidden="true">
         <svg viewBox="0 0 20 14" focusable="false">
-          <g class="dog-bob">
+          <g class="dog-hop"><g class="dog-bob">
             <g class="dog-tail"><path d="M3.4 6.6c-1.3-.7-1.9-1.9-1.6-3" fill="none" stroke="#cf9a63" stroke-width="1.2" stroke-linecap="round"/></g>
             <ellipse cx="9.4" cy="8.6" rx="6" ry="3.2" fill="#e8b98a"/>
             <rect x="5" y="10.6" width="1.5" height="3" rx=".75" fill="#d8a877"/>
@@ -9520,7 +9662,7 @@
             <path class="dog-ear" d="M13.4 4l-1.2-2.4 2.5 1z" fill="#cf9a63"/>
             <circle cx="17" cy="6" r=".55" fill="#5b3a22"/>
             <path d="M17.6 7.5q.7.4 1.4-.1" fill="none" stroke="#5b3a22" stroke-width=".5" stroke-linecap="round"/>
-          </g>
+          </g></g>
         </svg>
       </span>
 
@@ -9542,14 +9684,6 @@
         <svg class="love-acc acc-scarf" viewBox="0 0 22 10">
           <path d="M4 1.4h14v4.2H4z" fill="#f2a65a"/>
           <path d="M15.4 4.4h3.2v5.2h-3.2z" fill="#e08c3c"/>
-        </svg>
-        <svg class="love-acc acc-lant" viewBox="0 0 12 16" aria-hidden="true">
-          <circle class="lant-glow" cx="6" cy="7.4" r="6" fill="rgba(255, 214, 102, .38)"/>
-          <path d="M6 0.4v1.2" stroke="#8a6a3a" stroke-width=".9" stroke-linecap="round"/>
-          <rect x="4.2" y="1.5" width="3.6" height="1.3" rx=".6" fill="#8a6a3a"/>
-          <path d="M3.4 3.4h5.2l.9 7.2H2.5z" fill="#ffd76a" stroke="#c1912f" stroke-width=".7"/>
-          <path d="M5.4 4.4v5.4M6.6 4.4v5.4" stroke="#fff3c4" stroke-width=".6" opacity=".85"/>
-          <rect x="3" y="10.4" width="6" height="1.5" rx=".7" fill="#8a6a3a"/>
         </svg>
         <svg class="love-fig love-man" viewBox="0 0 24 26">
           <g class="love-bob">
@@ -9591,14 +9725,6 @@
         <svg class="love-acc acc-scarf" viewBox="0 0 22 10">
           <path d="M4 1.4h14v4.2H4z" fill="#f2a65a"/>
           <path d="M15.4 4.4h3.2v5.2h-3.2z" fill="#e08c3c"/>
-        </svg>
-        <svg class="love-acc acc-lant" viewBox="0 0 12 16" aria-hidden="true">
-          <circle class="lant-glow" cx="6" cy="7.4" r="6" fill="rgba(255, 214, 102, .38)"/>
-          <path d="M6 0.4v1.2" stroke="#8a6a3a" stroke-width=".9" stroke-linecap="round"/>
-          <rect x="4.2" y="1.5" width="3.6" height="1.3" rx=".6" fill="#8a6a3a"/>
-          <path d="M3.4 3.4h5.2l.9 7.2H2.5z" fill="#ffd76a" stroke="#c1912f" stroke-width=".7"/>
-          <path d="M5.4 4.4v5.4M6.6 4.4v5.4" stroke="#fff3c4" stroke-width=".6" opacity=".85"/>
-          <rect x="3" y="10.4" width="6" height="1.5" rx=".7" fill="#8a6a3a"/>
         </svg>
         <svg class="love-fig love-woman" viewBox="0 0 24 26">
           <g class="love-bob">
@@ -9664,6 +9790,26 @@
           </g>
           <g class="car-wh"><circle cx="12" cy="19.6" r="3.6" fill="#2f3a48"/><circle cx="12" cy="19.6" r="1.2" fill="#cfd8e2"/><rect x="11.4" y="16.8" width="1.2" height="5.6" rx=".6" fill="#93a0af"/></g>
           <g class="car-wh"><circle cx="33" cy="19.6" r="3.6" fill="#2f3a48"/><circle cx="33" cy="19.6" r="1.2" fill="#cfd8e2"/><rect x="32.4" y="16.8" width="1.2" height="5.6" rx=".6" fill="#93a0af"/></g>
+          <!-- v62(#27663 · #27675) — 밤·해질녘 전조등: 차 앞(x≈35)에서 앞길 멀리(x≈155)까지
+               따뜻한 노란빛이 퍼지는 정적 SVG 빔. 낮에는 CSS opacity 0 -->
+          <g class="car-beam" aria-hidden="true">
+            <defs>
+              <linearGradient id="rkBeamG" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#fff8dc" stop-opacity=".92"/>
+                <stop offset=".22" stop-color="#ffe9a0" stop-opacity=".6"/>
+                <stop offset=".62" stop-color="#ffdf86" stop-opacity=".26"/>
+                <stop offset="1" stop-color="#ffe59a" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="rkBeamCore" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#fffdf2" stop-opacity=".85"/>
+                <stop offset=".5" stop-color="#ffeeae" stop-opacity=".3"/>
+                <stop offset="1" stop-color="#fff3c0" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M34.3 12.2 152 0.8 157 11.6 158 15.2 154 26.4 34.3 18.4 Z" fill="url(#rkBeamG)"/>
+            <path d="M34.6 14.4 118 11.4 121 15.4 118 19.2 34.6 17.2 Z" fill="url(#rkBeamCore)"/>
+            <ellipse cx="35.4" cy="15.3" rx="3.2" ry="2" fill="#fffbe0" opacity=".95"/>
+          </g>
           <g class="car-body">
             <path class="car-hair" d="M16.4 10.6c-4.2-.9-7.6.1-10.2 2.2 1.6-3.6 5.6-5.5 10.4-4.6z" fill="#6b4a3a"/>
             <path d="M2.4 18.4c0-2 1.5-3.4 3.5-3.7l7.2-.8 1.9-1.5h14.2l1.9 1.5 7.2.8c2 .3 3.5 1.7 3.5 3.7 0 1.5-1 2.4-2.5 2.4H4.9c-1.5 0-2.5-.9-2.5-2.4z" fill="#f2708a"/>
@@ -9714,14 +9860,6 @@
           <path d="M4 1.4h14v4.2H4z" fill="#f2a65a"/>
           <path d="M15.4 4.4h3.2v5.2h-3.2z" fill="#e08c3c"/>
         </svg>
-        <svg class="love-acc acc-lant" viewBox="0 0 12 16" aria-hidden="true">
-          <circle class="lant-glow" cx="6" cy="7.4" r="6" fill="rgba(255, 214, 102, .38)"/>
-          <path d="M6 0.4v1.2" stroke="#8a6a3a" stroke-width=".9" stroke-linecap="round"/>
-          <rect x="4.2" y="1.5" width="3.6" height="1.3" rx=".6" fill="#8a6a3a"/>
-          <path d="M3.4 3.4h5.2l.9 7.2H2.5z" fill="#ffd76a" stroke="#c1912f" stroke-width=".7"/>
-          <path d="M5.4 4.4v5.4M6.6 4.4v5.4" stroke="#fff3c4" stroke-width=".6" opacity=".85"/>
-          <rect x="3" y="10.4" width="6" height="1.5" rx=".7" fill="#8a6a3a"/>
-        </svg>
         <svg class="love-fig love-man" viewBox="0 0 24 26">
           <g class="love-bob">
             <g class="love-trip">
@@ -9761,14 +9899,6 @@
         <svg class="love-acc acc-scarf" viewBox="0 0 22 10">
           <path d="M4 1.4h14v4.2H4z" fill="#f2a65a"/>
           <path d="M15.4 4.4h3.2v5.2h-3.2z" fill="#e08c3c"/>
-        </svg>
-        <svg class="love-acc acc-lant" viewBox="0 0 12 16" aria-hidden="true">
-          <circle class="lant-glow" cx="6" cy="7.4" r="6" fill="rgba(255, 214, 102, .38)"/>
-          <path d="M6 0.4v1.2" stroke="#8a6a3a" stroke-width=".9" stroke-linecap="round"/>
-          <rect x="4.2" y="1.5" width="3.6" height="1.3" rx=".6" fill="#8a6a3a"/>
-          <path d="M3.4 3.4h5.2l.9 7.2H2.5z" fill="#ffd76a" stroke="#c1912f" stroke-width=".7"/>
-          <path d="M5.4 4.4v5.4M6.6 4.4v5.4" stroke="#fff3c4" stroke-width=".6" opacity=".85"/>
-          <rect x="3" y="10.4" width="6" height="1.5" rx=".7" fill="#8a6a3a"/>
         </svg>
         <svg class="love-fig love-woman" viewBox="0 0 24 26">
           <g class="love-bob">
@@ -9860,7 +9990,7 @@
       <span class="ring r2"></span>
       <span class="ring r3"></span>
       <span class="orb-glow" aria-hidden="true"></span>
-      <img src="assets/logo.png" alt="렉카연대 공식 로고">
+      <img src="assets/logo-orb.png" width="208" height="208" alt="렉카연대 공식 로고">
     </button>
     <div class="vstate empty" id="v-state"><span class="dot"></span><span id="v-state-txt"></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
     </div>
@@ -12019,6 +12149,49 @@ function paraFormat(text) {
    타이핑 중이든 끝난 뒤든 언제나 온전한 문장이 유지된다. */
 var typeState = null;   /* {bub, tx, cur, full, log, timer} — 지금 써 내려가는 답변 */
 
+/* ── v62(#27637 · #27650) — 마지막 질문 말풍선 자동 접기 ──
+   상담 후에도 로고와 상담 버튼 사이에 남아 있던 질문 말풍선(예: '버스 견인 ✕')을
+   아무 활동 없이 12초가 지나면 부드럽게 접어 화면을 비운다.
+   터치·클릭·스크롤·입력·음성 듣기 | 읽기·답변 타자기·열린 창이 있으면 절대 닫지 않고
+   타이머를 처음부터 다시 센다. 새 질문이 들어와도 다시 센다. */
+var rkQIdleMs = 12000, rkQIdleAt = Date.now(), rkQTimer = null;
+function rkQHit() { rkQIdleAt = Date.now(); }
+function rkQBusy() {
+  try {
+    if (document.hidden) return true;
+    if (window.typeState) return true;                       /* 답변 타자기 */
+    if (document.body.classList.contains('listening')) return true;
+    if (document.querySelector('.orb.listening, .orb.speaking, .orb.connecting, .orb.thinking')) return true;
+    if (document.querySelector('body.chatting .sheet, body.kb-open, body.details-open, body.sign-open, body.map-open, body.pc-open, body.loc-open, body.cc-on, body.consent-open')) return true;
+    /* 입력 칸에 커서만 있는 것은 활동이 아니다(글자를 치면 input 이벤트가 타이머를 다시 센다) */
+  } catch (e) {}
+  return false;
+}
+function rkQClose() {
+  var log = document.getElementById('v-log');
+  if (!log) return;
+  var list = log.querySelectorAll('.bub.me'), b = list.length ? list[list.length - 1] : null;
+  if (!b || b.classList.contains('gone') || b.classList.contains('q-fade')) return;
+  if (rkQBusy()) { rkQHit(); return; }
+  try { b.style.maxHeight = b.offsetHeight + 'px'; } catch (e) {}
+  requestAnimationFrame(function () {
+    b.classList.add('q-fade');
+    setTimeout(function () { b.classList.add('q-hide'); }, 480);
+  });
+}
+function rkQWatch() {
+  if (rkQTimer) return;
+  ['pointerdown', 'touchstart', 'mousedown', 'click', 'keydown', 'input', 'wheel', 'scroll', 'focusin']
+    .forEach(function (t) { document.addEventListener(t, rkQHit, {passive: true, capture: true}); });
+  window.addEventListener('speechstart', rkQHit, true);
+  document.addEventListener('visibilitychange', rkQHit);
+  rkQTimer = setInterval(function () {
+    if (rkQBusy()) { rkQIdleAt = Date.now(); return; }
+    if (Date.now() - rkQIdleAt >= rkQIdleMs) rkQClose();
+  }, 1000);
+}
+try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rkQWatch); else rkQWatch(); } catch (e) {}
+
 /* ── 말풍선 개별 삭제(✕) — 오른쪽 위 작은 버튼으로 한 건씩 지운다 ── */
 function appendBubX(bub) {
   if (!bub) return;
@@ -12275,6 +12448,7 @@ function addBub(kind, text) {
   appendBubX(d);                      /* 말풍선 오른쪽 위 개별 삭제(✕) */
   if (loading) { d._loading = 1; d.classList.add('bub-loading'); }
   log.appendChild(d);
+  try { rkQHit(); } catch (e) {}        /* v62 — 새 말풍선이 오면 자동 접기 타이머를 처음부터 */
   while (log.children.length > 14) {
     if (typeState && typeState.bub === log.firstChild) finishAiTyping();
     log.removeChild(log.firstChild);
@@ -18028,6 +18202,9 @@ function pfqSetValue(inp, v) {
 
 function pfqHint(strip) {
   if (!strip) return;
+  /* v62 — 숨어 있는(접힌 시트 안) 계산기 줄은 폭을 읽지 않는다. scrollWidth 를 읽으면
+     강제 동기 레이아웃이 걸려 첫 접속이 수백 ms 멈췄다. */
+  if (!strip.clientWidth) return;
   var row = strip.parentNode;
   if (!row || !row.classList || !row.classList.contains('pfq-row')) return;
   row.classList.toggle('more', strip.scrollWidth - strip.scrollLeft - strip.clientWidth > 4);
@@ -18038,6 +18215,7 @@ function pfqRender(bar) {
   var inp = pfqCar(bar);
   var st = pfqParse(inp ? inp.value : '');
   var strips = bar.querySelectorAll('.pfq-strip');
+  var hintQ = [];   /* v62 — 칩 상태를 다 바꾼 뒤 › 힌트를 한 번에 계산한다(줄마다 레이아웃을 읽던 것 → 1회) */
   for (var i = 0; i < strips.length; i++) {
     var strip = strips[i];
     if (String(strip.getAttribute('data-g') || '').indexOf('rx-') === 0) continue;   /* 구난 설정 줄은 따로 */
@@ -18056,8 +18234,9 @@ function pfqRender(bar) {
       if (r.left < bb.left) strip.scrollLeft -= (bb.left - r.left) + 6;
       else if (r.right > bb.right) strip.scrollLeft += (r.right - bb.right) + 6;
     }
-    pfqHint(strip);
+    hintQ.push(strip);
   }
+  for (var hq = 0; hq < hintQ.length; hq++) pfqHint(hintQ[hq]);
   /* v46(#24216) 긴급구난을 고르면 '구난 설정'(투입·윈치·크레인 대수) 줄이 열린다 */
   var rxRow = bar._rxRow;
   if (rxRow) {
@@ -19844,6 +20023,40 @@ var wxStarSeat = [
   [7, 36, 2.0, 2.9], [14, 55, 1.7, 5.2], [9, 74, 2.2, .4],
   [93, 33, 1.8, 3.4], [86, 52, 2.4, 1.9], [95, 70, 1.6, 4.9]
 ];
+/* v62(#27700) — 오늘 날짜의 실제 달 위상. 삭망월 29.530588일, 기준 신월 2000-01-06 18:14 UTC.
+   0=삭, 0.25=상현, 0.5=보름, 0.75=하현. 밝은 부분의 테두리(터미네이터)를 타원 호로 그린다. */
+/* v62(#27749) — 태양을 지금 시각의 하늘 위치로: 06시 왼쪽 아래 → 12시 정오 높은 곳 → 18시 오른쪽 아래.
+   위치는 1분에 한 번만 바꾸므로 레이아웃 부담이 없다. */
+function wxSunPlace() {
+  var el = document.getElementById('sky-sun');
+  if (!el) return;
+  var d = new Date();
+  var h = d.getHours() + d.getMinutes() / 60;
+  var p = Math.max(0, Math.min(1, (h - 6) / 12));
+  /* 해가 뜨는 06시엔 왼쪽 아래, 정오엔 하늘 맨 위, 18시엔 오른쪽 아래 */
+  el.style.left = (6 + p * 88).toFixed(2) + '%';
+  el.style.top = (58 - Math.sin(Math.PI * p) * 58).toFixed(2) + '%';
+}
+function wxMoonDraw() {
+  var p = document.getElementById('sky-moon-lit');
+  if (!p || !p.setAttribute) return;
+  var SYN = 29.530588853;
+  var days = (Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000;
+  var ph = ((days % SYN) + SYN) % SYN / SYN;
+  var a = 2 * Math.PI * ph, r = 19, k = (1 - Math.cos(a)) / 2;
+  var rx = Math.abs(Math.cos(a)) * r;
+  var waxing = ph < 0.5;
+  var limb = waxing ? 1 : 0;
+  /* v62 — 타원 호의 sweep 방향: top→bottom 은 1=오른쪽, bottom→top 은 0=오른쪽 */
+  var term = waxing ? (k > 0.5 ? 1 : 0) : (k > 0.5 ? 0 : 1);
+  try {
+    p.setAttribute('d', 'M22 ' + (22 - r) + ' A' + r + ' ' + r + ' 0 0 ' + limb + ' 22 ' + (22 + r)
+      + ' A' + rx.toFixed(2) + ' ' + r + ' 0 0 ' + term + ' 22 ' + (22 - r) + ' Z');
+    p.setAttribute('data-phase', ph < 0.03 || ph > 0.97 ? 'new' : ph < 0.22 ? 'waxing-crescent'
+      : ph < 0.28 ? 'first-quarter' : ph < 0.47 ? 'waxing-gibbous' : ph < 0.53 ? 'full'
+      : ph < 0.72 ? 'waning-gibbous' : ph < 0.78 ? 'last-quarter' : 'waning-crescent');
+  } catch (e) {}
+}
 function wxSkyBuild() {
   var sky = document.getElementById('sky-night');
   if (!sky || sky.getAttribute('data-built')) return;
@@ -19855,6 +20068,8 @@ function wxSkyBuild() {
       + 'px;height:' + s[2] + 'px;animation-delay:' + s[3] + 's"></i>';
   }
   sky.insertAdjacentHTML('beforeend', html);
+  try { wxMoonDraw(); } catch (e) {}
+  try { wxSunPlace(); } catch (e) {}
 }
 function wxPartOf(h) {
   /* 겨울(11~2월)은 해가 일찍 져 17시에 노을, 18시부터 바로 밤이다 (#22434) */
@@ -19872,11 +20087,21 @@ function wxThemeApply() {
   var part = 't-' + wxPartOf(new Date().getHours());
   wxHero.part = part.slice(2);
   wxSkyBuild();
+  try { wxMoonDraw(); } catch (e) {}   /* v62 — 시간이 바뀌어도 그날 달 모양은 그대로 */
+  try { wxSunPlace(); } catch (e) {}   /* v62 — 1분마다 태양 위치를 지금 시각에 맞춘다 */
   var kinds = ['t-day', 't-dusk', 't-night'];
   for (var i = 0; i < kinds.length; i++) {
     var on = (kinds[i] === part);
     try { st.classList.toggle(kinds[i], on); } catch (e) {}
     if (oz && oz.classList) { try { oz.classList.toggle(kinds[i], on); } catch (e) {} }
+  }
+  /* v62 — 날씨를 받기 전에도 계절 옷차림을 먼저 입혀, 접속 직후 옷이 확 바뀌는 깜빡임을 없앤다 */
+  var lsv = document.getElementById('love-stage');
+  if (lsv && !/(^|\s)w-(winter|summer|spring|autumn)(\s|$)/.test(lsv.className)) {
+    var mo0 = new Date().getMonth() + 1;
+    var sc = (mo0 === 12 || mo0 <= 2) ? 'w-winter' : (mo0 >= 6 && mo0 <= 8) ? 'w-summer'
+      : (mo0 >= 9 && mo0 <= 11) ? 'w-autumn' : 'w-spring';
+    lsv.className = 'love-stage ' + sc;
   }
 }
 
@@ -20106,6 +20331,8 @@ function wxFxStart(kind, now) {
   var stg = document.querySelector('.wx-stage');
   if (stg && stg.classList) {
     try { stg.classList.toggle('wx-overcast', kind === 'rain' || kind === 'snow' || kind === 'cloud'); } catch (e) {}
+    /* v62(#27713) — 하늘 구름(낮 뭉게구름 · 흐린 밤 밤구름)을 날씨에 맞춰 켠다 */
+    try { stg.setAttribute('data-sky', kind || 'clear'); } catch (e) {}
   }
   var beach = document.getElementById('beach');
   if (beach) beach.hidden = !(wxHero.hot && !reduce);  /* 뜨거운 날만 해변 연출 */
@@ -20139,6 +20366,7 @@ function wxFxStart(kind, now) {
   }
   wxFxFrame();
   wxFxStop();
+  try { rkBootReveal(); } catch (e) {}   /* v62 — 옷·날씨가 다 갖춰진 뒤 무대를 부드럽게 보여 준다 */
   if (!wxHero.kind) { try { wxHero.ctx.clearRect(0, 0, wxHero.w, wxHero.h); } catch (e) {} return; }
   /* 비·눈은 CSS 파티클이 그린다 — 바람결(gust)이 없으면 캔버스 루프도 돌리지 않는다 */
   if ((wxHero.kind === 'rain' || wxHero.kind === 'snow') && !wxHero.windy) { return; }
@@ -20347,6 +20575,18 @@ function wxHeroBegin() {
     }
   } catch (e) {}
 }
+
+/* v62 — 첫 화면 준비가 끝나면 무대를 페이드인. 날씨가 늦거나 실패해도 1.2초 뒤에는 보여 준다 */
+var rkBootDone = false;
+function rkBootReveal() {
+  if (rkBootDone) return;
+  rkBootDone = true;
+  try { document.body.classList.remove('booting'); } catch (e) {}
+}
+try {
+  requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(rkBootReveal, 900); }); });
+  setTimeout(rkBootReveal, 2200);
+} catch (e) {}
 
 /* 창 크기가 바뀌면 캔버스를 다시 맞춘다 */
 try {
@@ -27747,6 +27987,7 @@ try { window.addEventListener('pageshow', function () { try { custSavedView(); }
   }
   function barRefresh() {
     if (!bar) return;
+    if (window.__rkBarEarly && !bar.hidden) return;   /* v62 — 첫 페인트 전에 이미 켰다 */
     bar.hidden = !!(isStandalone() || barSnoozed());
   }
   window.rkInstallHide = function () {
@@ -27795,6 +28036,7 @@ try { window.addEventListener('pageshow', function () { try { custSavedView(); }
 })();
 /* 로고 주변 날씨 무대 — 화면 표시를 막지 않게 조금 뒤에 시작 */
 (function () {
+  try { wxThemeApply(); } catch (e) {}   /* v62 — 밤·계절은 날씨와 무관하므로 즉시 깔아 둔다 */
   function go() { try { wxHeroBegin(); } catch (e) {} }
   if (document.readyState === 'complete') setTimeout(go, 500);
   else window.addEventListener('load', function () { setTimeout(go, 500); });
