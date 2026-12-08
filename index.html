@@ -1236,8 +1236,8 @@
     right: -2%;
     bottom: -1px;
     width: 104%;
-    height: 44px;
-    filter: drop-shadow(0 -1.5px 2px rgba(126,158,205,.28));
+    height: 50px;
+    filter: drop-shadow(0 -2px 3px rgba(110,145,198,.34));
   }
   .wx-fx .sf-bank path {
     transform-box: fill-box;
@@ -10145,7 +10145,7 @@ function copyText(txt, cb) {
 
 /* v44(#23934) — 회사 | 보험사로 보내는 깔끔한 문자 본문:
    제목 + 항목별 한 줄 + 구분선(────) — 긴 문장이 한 덩어리로 뭉치지 않게 */
-function feeSmsClean(sec, withCrane, risk, custom, lbl, km) {
+function feeSmsClean(sec, withCrane, risk, custom, lbl, km, extras) {
   var LINE = '────────────────';
   var t = '[렉카연대 ' + (custom ? '구난요금' : '예상 견인요금') + ' 안내]\n' + quoteWhenNow() + '\n\n' + LINE + '\n';
   if (custom) {
@@ -10174,6 +10174,14 @@ function feeSmsClean(sec, withCrane, risk, custom, lbl, km) {
     if (risk && risk.length) {
       for (i = 0; i < risk.length; i++) t += '· ' + risk[i] + '\n';
     }
+  }
+  /* v47(#24554 · #24578) — 추가한 기타사항도 문자에 그대로 담는다 */
+  var ex = extras || [], exSum = 0, xi;
+  for (xi = 0; xi < ex.length; xi++) exSum += Number(ex[xi].amt) || 0;
+  if (ex.length) {
+    t += LINE + '\n■ 기타사항 (추가)\n';
+    for (xi = 0; xi < ex.length; xi++) t += '· 기타사항 | ' + ex[xi].name + ' : ' + won0(ex[xi].amt) + '\n';
+    t += '· 기타사항 합계 : ' + won0(exSum) + '\n';
   }
   var info = String(infoBlock() || '').trim();
   if (info) t += LINE + '\n■ 접수 정보\n' + info + '\n';
@@ -10229,9 +10237,9 @@ function appendFeeActions(bub, sec, withCrane, risk, customBody, pngModel) {
   var feeKm = (feeD && feeD.km) ? feeD.km : 0;
   function makeModel() {
     if (pngModel) return pngModel;
-    return customBody ? quoteRescueModel(sec, '') :
-      quoteFeeModel({sec: sec, km: 0, cond: (lastDetail && lastDetail.cond) || {},
-                     label: (lastDetail && lastDetail.label) || '', withCrane: withCrane, hbn: 1});
+    return customBody ? quoteRescueModel(sec, '', null, rkExtras) :
+      quoteFeeModel({sec: sec, km: (lastDetail && lastDetail.km) || 0, cond: (lastDetail && lastDetail.cond) || {},
+                     label: (lastDetail && lastDetail.label) || '', withCrane: withCrane, hbn: 1, extras: rkExtras});
   }
 
   /* v44(#23934) — 바로 문자 앱을 열지 않고 '이미지로 보낼까요, 문자로 보낼까요' 선택 창을 먼저 */
@@ -10243,7 +10251,7 @@ function appendFeeActions(bub, sec, withCrane, risk, customBody, pngModel) {
     if (ev && ev.preventDefault) ev.preventDefault();
     openFeeSend({
       model: makeModel(),
-      body: feeSmsClean(sec, withCrane, risk, customBody, feeLbl, feeKm)
+      body: feeSmsClean(sec, withCrane, risk, customBody, feeLbl, feeKm, rkExtras)
     });
   };
 
@@ -10606,6 +10614,8 @@ function loadLineText(cond, low) {
 
 /* 거리까지 파악된 요금 — 전체 km | 차종 | 할증 | 합계를 한 번에 */
 function replyFeeKm(sec, km, low, risk, withCrane) {
+  if (!rkReRendering) rkExtras = [];          /* 새 견적이면 기타사항도 새로 시작 */
+  rkQuoteCtx = {fn: 'km', sec: sec, km: km, crane: !!withCrane, risk: risk || null, low: low};
   var f = FEE[sec - 1];
   var c = qctxUpd(low || '');
   c.tier = sec;
@@ -10642,6 +10652,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   if (cl) s += '적용 조건: ' + cl + '\n';
   var wl2 = wxLineText();
   if (wl2) s += wl2 + '\n';
+  s += rkExtrasBlock(total);
   s += '※ 부가세 포함' + (adj.length ? ' | 할증 포함' : '') + ' | 국토교통부 표준요금 기준\n';
   var stwK = selfTowBlock(low);
   if (stwK) s += stwK;
@@ -10649,7 +10660,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   var bub = addBub('ai', s);
   appendDetailButton(bub);
   appendFeeActions(bub, sec, withCrane, risk, null,
-    quoteFeeModel({sec: sec, km: km, cond: cond, label: lbl, withCrane: withCrane, hbn: hbn}));
+    quoteFeeModel({sec: sec, km: km, cond: cond, label: lbl, withCrane: withCrane, hbn: hbn, extras: rkExtras}));
   appendLoadAsk(bub, low, 'km', {km: km, crane: withCrane});
 
   var sp = (lbl ? (basis ? lbl + ', ' + basis + '입니다. ' : lbl + josaEun(lbl) + ' ' + f.name + '에 해당하며, ')
@@ -10657,6 +10668,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
     + '편도 ' + numTxt(km) + '킬로 견인운임 ' + won0(r.fare) + (hbn ? ', 하체작업 ' + won0(hb) : '');
   if (names.length) sp += ', 할증 ' + won0(sum);
   sp += ', 합계 ' + won0(total) + '입니다.';
+  if (rkExtras.length) sp += rkExtrasSpoken(total);
   if (stwK) sp += ' 셀프렉카(어부바카) 견인은 이 표와 달라 전화·현장 협의가 필요합니다.';
   else sp += ' 자세한 구간표는 화면에서 확인해 주세요.';
   say(sp, null, true);
@@ -10685,6 +10697,8 @@ function feeCondLine(cond) {
 }
 
 function replyFee(sec, withCrane, risk, low) {
+  if (!rkReRendering) rkExtras = [];          /* 새 견적이면 기타사항도 새로 시작 */
+  rkQuoteCtx = {fn: 'fee', sec: sec, crane: !!withCrane, risk: risk || null, low: low};
   var f = FEE[sec - 1];
   var c = qctxUpd(low || (askedLog.length ? askedLog[askedLog.length - 1] : ''));
   c.tier = sec;
@@ -10718,6 +10732,7 @@ function replyFee(sec, withCrane, risk, low) {
   if (sl.on) s += sl.text + '\n';
   var wl1 = wxLineText();
   if (wl1) s += wl1 + '\n';
+  s += rkExtrasBlock(tot.total);
   s += '※ 부가세 포함 | 국토교통부 표준요금 기준\n';
   var stw1 = selfTowBlock(low);
   if (stw1) s += stw1;
@@ -10725,13 +10740,14 @@ function replyFee(sec, withCrane, risk, low) {
   var bub = addBub('ai', s);
   appendDetailButton(bub);
   appendFeeActions(bub, sec, withCrane, risk, null,
-    quoteFeeModel({sec: sec, km: 0, cond: cond, label: lbl, withCrane: withCrane, hbn: hbn}));
+    quoteFeeModel({sec: sec, km: 0, cond: cond, label: lbl, withCrane: withCrane, hbn: hbn, extras: rkExtras}));
   appendLoadAsk(bub, low, 'fee', {crane: withCrane});
   /* 소리는 같은 내용 2~3문장만 — 5초 안에 끝난다 */
   var sp = (lbl ? (basis ? lbl + ', ' + basis + '입니다. ' : lbl + josaEun(lbl) + ' ' + f.name + '에 해당하며, ')
                  : f.name + ' 차량의 ')
     + '10km 기본 견인 비용은 ' + won0(f.d10) + (hbn ? ', 하체작업 포함 ' + won0(tot.base) : '') + '입니다. ';
   if (tot.adj.length) sp += '할증 적용 시 ' + won0(tot.total) + '입니다. ';
+  if (rkExtras.length) sp += rkExtrasSpoken(tot.total);
   if (sl.on) sp += sl.text + ' ';
   if (stw1) sp += '다만 셀프렉카(어부바카) 견인은 일반 견인 요금표와 달라 전화·현장 협의가 필요합니다. 1599-4984로 전화 주시면 바로 안내해 드리겠습니다.';
   else sp += '견인 거리는 몇 킬로인가요? 어디까지 이동하시는지 알려 주시면 전체 거리와 할증까지 합산해 안내해 드립니다.';
@@ -10853,6 +10869,9 @@ function rescueSummary(sec, lbl, low) {
   return t;
 }
 function replyRescueFee(sec, risk, low) {
+  if (!rkReRendering) rkExtras = [];          /* 새 견적이면 기타사항도 새로 시작 */
+  rkQuoteCtx = {fn: 'rescue', sec: sec, crane: true, risk: risk || null,
+                low: String(low || (askedLog.length ? askedLog[askedLog.length - 1] : ''))};
   var f = FEE[sec - 1];
   var q = String(low || (askedLog.length ? askedLog[askedLog.length - 1] : ''));
   var u = rescueUnits(q);
@@ -10891,12 +10910,13 @@ function replyRescueFee(sec, risk, low) {
   s += '  (구난장비 사용료에는 야간·휴일·고속도로 본선·악천후 할증 없음)\n';
   if (/적재|만짐/.test(q)) s += '• 적재 중이면 적재 중량을 합한 총중량으로 구간이 올라갈 수 있습니다(적재중량 30% 이상은 5구간 기준 협의).\n';
   if (isRecoverCostAsk(q)) s += RECOVER_COST_NOTE + '\n';
+  s += rkExtrasBlock(u.multi ? m.total : (m.baseTot + m.craneTot));
   s += '※ 특수한 상황에서는 기능 인력과 특수 장비가 별도로 투입될 수 있어, 현장 사진 확인 후 상담을 통해 별도 협의해야 합니다.\n';
   s += '※ 부가세 포함 | 국토교통부 구난요금(구난형 특수자동차 운임·요금표) 기준\n';
   s += '\n📷 ' + PHOTO_TIP + '\n';
   s += '\n' + BIZ_TAIL;
   var bub = addBub('ai', s);
-  appendFeeActions(bub, sec, true, risk, rescueSummary(sec, lbl, q), quoteRescueModel(sec, lbl, q));
+  appendFeeActions(bub, sec, true, risk, rescueSummary(sec, lbl, q), quoteRescueModel(sec, lbl, q, rkExtras));
   appendLoadAsk(bub, q, 'rescue', {});
   var sp = (lbl ? (basis ? lbl + ', ' + basis + '입니다. ' : lbl + josaEun(lbl) + ' ' + f.name + '에 해당하며, ')
                  : f.name + ' 차량은 ')
@@ -10905,6 +10925,7 @@ function replyRescueFee(sec, risk, low) {
   if (m.winchTot) sp += '윈치 ' + u.w + '대 사용료 ' + won0(m.winchTot) + '이 더해져 합계 ' + won0(m.total) + '이고, ';
   else sp += '윈치까지 쓰면 ' + won0(m.part1) + '이 더해져 합계 ' + won0(m.total) + '이고, ';
   sp += '4시간을 넘기면 1시간당 ' + won0(m.hour1) + '이 추가됩니다. ';
+  if (rkExtras.length) sp += rkExtrasSpoken(u.multi ? m.total : (m.baseTot + m.craneTot));
   sp += '구난장비 사용료에는 야간이나 휴일, 악천후 할증이 붙지 않고, 견인과 구난은 별도 품으로 계산합니다.';
   say(sp, null, true);
 }
@@ -16318,9 +16339,9 @@ function wxFxLayer(w, h) {
     }
     /* 바닥 눈언덕 3겹 — 소복이 쌓여 올라가는 루프 */
     html += '<svg class="sf-bank" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true">'
-      + '<path class="bk1" fill="rgba(255,255,255,.62)" d="M0 17c12-8 26 1 40-6s26-7 40 0 22 10 40 4 30-9 40-2 28 7 40 2v17H0z"/>'
-      + '<path class="bk2" fill="rgba(255,255,255,.85)" d="M0 22c14-7 28 4 44-2s28-7 44-1 24 9 42 4 30-6 40-1 18 4 30 2v10H0z"/>'
-      + '<path class="bk3" fill="#ffffff" d="M0 26c16-6 34 3 54-2s34-4 54 0 30 5 48 1 26-3 44 0v9H0z"/>'
+      + '<path class="bk1" fill="rgba(232,244,255,.8)" d="M0 15c12-9 26 2 40-5s26-8 40 1 22 11 40 5 30-10 40-3 28 8 40 3v19H0z"/>'
+      + '<path class="bk2" fill="rgba(255,255,255,.95)" d="M0 21c14-8 28 5 44-1s28-8 44-2 24 10 42 5 30-7 40-2 18 5 30 3v11H0z"/>'
+      + '<path class="bk3" fill="#ffffff" d="M0 25c16-6 34 4 54-1s34-5 54 1 30 6 48 2 26-4 44-1v9H0z"/>'
       + '</svg>';
   }
   box.innerHTML = html;
@@ -18016,6 +18037,111 @@ function renderQuoteTablePng(o) {
 }
 
 /* ── 말풍선용 모델 ── */
+/* ── v47(#24554 · #24566 · #24578) 견적에 더하는 '기타사항' ──
+   '인력 1명 비용 20만원 추가', '철물공구 깔깔이 삽자루 1개 물품 5만원 견적에 추가'처럼
+   자유로운 품목 이름 + 금액을 받아 직전 견적에 누적 합산한다. */
+var rkExtras = [];          /* [{name:'인력 1명', amt:200000}] */
+var rkQuoteCtx = null;      /* 마지막 기본 견적 — 기타사항이 붙으면 이 값으로 다시 그린다 */
+var rkReRendering = false;
+
+function rkExtraSum() {
+  var sum = 0;
+  for (var i = 0; i < rkExtras.length; i++) sum += (Number(rkExtras[i].amt) || 0);
+  return sum;
+}
+/* 말풍선 | 표에 들어갈 '기타사항 | 품목' 줄들 + 합계 */
+function rkExtrasBlock(baseTotal) {
+  if (!rkExtras.length) return '';
+  var s = '', sum = 0, i;
+  for (i = 0; i < rkExtras.length; i++) {
+    s += '• 기타사항 | ' + rkExtras[i].name + ': ' + won0(rkExtras[i].amt) + '\n';
+    sum += rkExtras[i].amt;
+  }
+  s += '• 기타사항 합계: ' + won0(sum) + ' → 총 합계: ' + won0(baseTotal + sum) + '\n';
+  return s;
+}
+function rkExtrasSpoken(baseTotal) {
+  if (!rkExtras.length) return '';
+  var sum = rkExtraSum();
+  return ' 기타사항 ' + won0(sum) + '을 더해 총 ' + won0(baseTotal + sum) + '입니다.';
+}
+
+/* 문장에서 금액 하나를 원 단위로 읽는다 (20만원 | 20만 | 5만 | 100,000원 | 15만원) */
+function rkMoneyOf(seg) {
+  var t = String(seg || '');
+  var m = t.match(/([\d,]+(?:\.\d+)?)\s*억\s*([\d,]+)?\s*만?\s*원?/);
+  if (m) {
+    var eok = parseFloat(String(m[1]).replace(/,/g, '')) || 0;
+    var man = parseFloat(String(m[2] || '0').replace(/,/g, '')) || 0;
+    return Math.round(eok * 100000000 + man * 10000);
+  }
+  m = t.match(/([\d,]+(?:\.\d+)?)\s*만\s*([\d,]+)?\s*(?:천)?\s*원?/);
+  if (m) {
+    var manV = parseFloat(String(m[1]).replace(/,/g, '')) || 0;
+    var wonV = parseFloat(String(m[2] || '0').replace(/,/g, '')) || 0;
+    return Math.round(manV * 10000 + wonV * (m[2] ? 1000 : 0));
+  }
+  m = t.match(/([\d,]+(?:\.\d+)?)\s*천\s*원/);
+  if (m) return Math.round((parseFloat(String(m[1]).replace(/,/g, '')) || 0) * 1000);
+  m = t.match(/([\d,]{1,})\s*원/);
+  if (m) return Math.round(parseFloat(String(m[1]).replace(/,/g, '')) || 0);
+  return 0;
+}
+
+/* 품목 이름 — 금액 앞의 말에서 '비용 | 금액 | 추가 | 견적에' 같은 꼬리를 떼어 낸다 */
+function rkExtraName(seg) {
+  var t = String(seg || '');
+  t = t.replace(/([\d,]+(?:\.\d+)?)\s*억\s*[\d,]*\s*만?\s*원?.*$/, '');
+  t = t.replace(/([\d,]+(?:\.\d+)?)\s*만\s*[\d,]*\s*(?:천)?\s*원?.*$/, '');
+  t = t.replace(/([\d,]+(?:\.\d+)?)\s*천\s*원?.*$/, '');
+  t = t.replace(/([\d,]+)\s*원.*$/, '');
+  t = t.replace(/[:：]/g, ' ');
+  for (var i = 0; i < 5; i++) {
+    t = t.replace(/\s*(추가|합산|더해|더하|포함|견적에|견적|금액|비용|가격|으로|로|를|을|의|에)\s*$/g, '');
+  }
+  t = t.replace(/^\s*(그리고|그럼|또|거기에|여기에|추가로|추가|기타사항)\s+/g, '');
+  t = t.replace(/\s+/g, ' ').trim();
+  return t;
+}
+
+/* '기타사항 추가' 문장인지 보고, 맞으면 [{name, amt}] 로 돌려준다 */
+function rkParseExtras(text) {
+  var raw = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!raw || raw.length > 90) return null;
+  /* 새 견적 요청(차종·거리·구난)이 섞이면 기타사항이 아니다 */
+  if (/톤|견인|구난|크레인|윈치|인양|\d+\s*(km|킬로|키로)|요금표|구간/.test(raw)) return null;
+  var hasAmt = /\d[\d,\.]*\s*(억|만|천)?\s*원?/.test(raw) && /(원|만)/.test(raw);
+  if (!hasAmt) return null;
+  /* 추가 의사가 분명하거나, 아주 짧은 '품목 금액' 한 마디면 받는다 */
+  if (!/추가|합산|더해|더하|포함|견적|계산/.test(raw) && raw.length > 30) return null;
+  /* '100,000원'의 숫자 쉼표는 품목 구분이 아니다 — 천단위 쉼표를 먼저 붙여 둔다 */
+  var flat = raw.replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
+  var segs = flat.split(/[,，·\/]|\s+및\s+/).map(function (x) { return x.trim(); }).filter(Boolean);
+  var out = [];
+  for (var i = 0; i < segs.length; i++) {
+    var amt = rkMoneyOf(segs[i]);
+    if (!amt || amt < 1000) continue;
+    var nm = rkExtraName(segs[i]);
+    if (!nm) nm = '기타사항';
+    out.push({name: nm.slice(0, 40), amt: amt});
+  }
+  return out.length ? out : null;
+}
+
+/* 기타사항을 붙이고 같은 견적을 다시 그린다 */
+function rkApplyExtras(items) {
+  if (!rkQuoteCtx || !items || !items.length) return false;
+  for (var i = 0; i < items.length; i++) rkExtras.push(items[i]);
+  var c = rkQuoteCtx;
+  rkReRendering = true;
+  try {
+    if (c.fn === 'km') replyFeeKm(c.sec, c.km, c.low, c.risk, c.crane);
+    else if (c.fn === 'rescue') replyRescueFee(c.sec, c.risk, c.low);
+    else replyFee(c.sec, c.crane, c.risk, c.low);
+  } finally { rkReRendering = false; }
+  return true;
+}
+
 function quoteFeeModel(o) {
   o = o || {};
   var sec = o.sec || 1;
@@ -18048,7 +18174,15 @@ function quoteFeeModel(o) {
     eq = f.crane;
     rows.push({k: '크레인 등 구난장비(4시간) | 별도', v: won0(f.crane), eq: true});
   }
+  /* v47(#24554) — 요청하신 추가 품목(기타사항)을 행으로 넣고 합계에 더한다 */
+  var ex = o.extras || [], exSum = 0, ei;
+  for (ei = 0; ei < ex.length; ei++) {
+    rows.push({k: '기타사항 | ' + ex[ei].name, v: won0(ex[ei].amt)});
+    exSum += Number(ex[ei].amt) || 0;
+  }
+  total += exSum;
   var notes = [];
+  if (exSum) notes.push('기타사항은 요청하신 추가 품목으로 표준요금에 합산했습니다.');
   if (km > 100) notes.push('100km 초과분은 10km마다 가산했습니다.');
   else if (km > 10 && Math.round(km) % 5 !== 0) notes.push('5km 단위 요금표라 ' + r.band + 'km 구간 요금을 적용했습니다.');
   if (cond.load === 2 && sec !== 5) notes.push('적재중량 30% 이상 할증은 공차중량 12톤 이상 화물차(5구간)에만 적용됩니다. 이 구간은 현장 협의합니다.');
@@ -18062,7 +18196,7 @@ function quoteFeeModel(o) {
           eqAmount: eq, eqTotal: total + eq, notes: notes};
 }
 
-function quoteRescueModel(sec, label, low) {
+function quoteRescueModel(sec, label, low, extras) {
   var f = FEE[sec - 1], u = rescueUnits(low), m = rescueFeeLines(sec, u);
   var rows = [
     {k: '차종 구간', v: (label ? label + ' | ' : '') + f.name + ' | ' + f.range}
@@ -18082,8 +18216,13 @@ function quoteRescueModel(sec, label, low) {
     rows.push({k: '예상 합계 (구난)', v: won0(m.total)});
   }
   rows.push({k: '이동 견인', v: '별도 품목 — 견인 요금 별도'});
+  var rEx = extras || [], rSum = 0, ri;
+  for (ri = 0; ri < rEx.length; ri++) {
+    rows.push({k: '기타사항 | ' + rEx[ri].name, v: won0(rEx[ri].amt)});
+    rSum += Number(rEx[ri].amt) || 0;
+  }
   return {kind: 'rescue', title: '구난 요금 산출 내역', when: quoteWhenNow(),
-          rows: rows, total: u.multi ? m.total : (m.baseTot + m.craneTot),
+          rows: rows, total: (u.multi ? m.total : (m.baseTot + m.craneTot)) + rSum,
           totalLabel: u.multi ? '예상 합계 (구난)' : '예상 합계 (기본 + 크레인)',
           eqLabel: '', eqAmount: 0, eqTotal: 0,
           notes: ['구난장비 사용료에는 야간 | 휴일 | 고속도로 본선 | 악천후 할증이 붙지 않습니다(견인운임 기준 할증과 별도 품).',
@@ -18818,6 +18957,14 @@ function respond(text) {
     rkLastDetailPrev = null;
     return;
   }
+  /* v47(#24554 · #24566) — 직전 견적에 기타사항(자유 품목 + 금액)을 더한다.
+     (respond 로 넘어온 글은 기억한 차종이 앞에 붙어 있을 수 있어, 고객이 쓴 그대로도 함께 본다) */
+  if (rkQuoteCtx) {
+    var rkRawQ = String((window._lastAsk && window._lastAsk.text) || text || '');
+    var rkEx = rkParseExtras(rkRawQ) || rkParseExtras(text);
+    if (rkEx) { awaiting = ''; rkApplyExtras(rkEx); return; }
+  }
+
   lastDetail = null;
   rkLastDetailPrev = null;
 
