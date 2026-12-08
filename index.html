@@ -17535,15 +17535,15 @@ function rkHfLater(ms) {
   if (rkHfArm) clearTimeout(rkHfArm);
   rkHfArm = setTimeout(function () { rkHfArm = null; rkHfListen(); }, ms || 300);
 }
-/* "그만"·"모드 종료"·"듣기 꺼"·"듣기 종료"·"엔드"·"end"·"종료" — 모드를 끄는 말 */
+/* "그만"·"모드 종료"·"듣기 꺼"·"듣기 종료"·"엔드"·"end"·"종료" — 모드를 끄는 말 (띄어쓰기는 무시) */
 function rkHfOffCmd(txt) {
   var s = String(txt || '')
     .toLowerCase()
-    .replace(/[.!?~,、\u3000"'“”‘’]+/g, ' ')
-    .replace(/\s+/g, ' ')
+    .replace(/[.!?~,、\u3000"'“”‘’]+/g, '')
+    .replace(/\s+/g, '')
     .trim();
   if (!s || s.length > 18) return false;
-  return /^(?:그만|그만해|그만해줘|그만하자|그만둬|그만둘래|이제 그만|이제 그만해|계속 듣기 그만|계속 듣기 그만해|계속 듣기 종료|계속 듣기 꺼|계속 듣기 꺼줘|듣기 그만|듣기 그만해|듣기 종료|듣기 꺼|듣기 꺼줘|듣기 중지|핸즈프리 종료|핸즈프리 그만|모드 종료|모드 그만|모드 꺼|종료|엔드|end|off)$/.test(s);
+  return /^(?:그만|그만해|그만해줘|그만하자|그만둬|그만둘래|이제그만|이제그만해|계속듣기그만|계속듣기그만해|계속듣기종료|계속듣기꺼|계속듣기꺼줘|듣기그만|듣기그만해|듣기종료|듣기꺼|듣기꺼줘|듣기중지|핸즈프리종료|핸즈프리그만|모드종료|모드그만|모드꺼|종료|엔드|end|off)$/.test(s);
 }
 function rkHfSet(on, quiet) {
   rkHfOn = !!on;
@@ -17558,7 +17558,6 @@ function rkHfSet(on, quiet) {
     }
   }
   rkHfPaint();
-  if (!quiet) {}
 }
 function rkHfToggle() {
   if (rkHfOn) {
