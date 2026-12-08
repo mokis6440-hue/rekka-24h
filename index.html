@@ -7497,7 +7497,10 @@
   .cs-sign .cs-sign-hint { display: block; font-size: 13.5px; font-weight: 900; letter-spacing: -0.4px; color: #6d28d9; }
   .cs-sign .cs-sign-sub { display: block; margin-top: 3px; font-size: 10.5px; font-weight: 700; color: #8b7fa3; word-break: keep-all; }
   .cs-sign .cs-sign-x { flex: 0 0 auto; padding: 8px 10px; border-radius: 999px; border: 1.5px solid #e5e7eb; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #6b7280; font-family: inherit; font-size: 11px; font-weight: 900; }
-  .cs-sign.has .cs-sign-copy { flex: 0 0 auto; width: 76px; }
+  .cs-sign.has .cs-sign-copy { flex: 0 0 auto; width: 138px; }
+  .cs-sign.has .cs-sign-hint { font-size: 12px; }
+  .cs-sign.has .cs-sign-sub { font-size: 9.5px; line-height: 1.4; }
+  .cs-sign.has .cs-sign-x { padding: 7px 8px; font-size: 10.5px; }
   .cs-sign.has .cs-sign-hint { font-size: 11.5px; }
   /* 현장 동의 녹음 */
   .cs-rec { margin: 12px 0 4px; padding: 11px 11px 10px; border: 1.5px solid #ffd3e3; border-radius: 16px; background: linear-gradient(135deg, #fff9fc 0%, #fff1f8 100%); }
@@ -7523,6 +7526,8 @@
   .cs-rec-live .dot { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background-color: transparent; background-image: linear-gradient(#ef4444, #ef4444); animation: csPulse 1s infinite; }
   @keyframes csPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.75); } }
   .cs-rec-audio { width: 100%; margin: 8px 0 0; height: 36px; }
+  .cs-rec-cap { display: block; margin: 8px 2px 0; font-size: 11px; font-weight: 900; color: #be123c; }
+  .cs-rec-cap[hidden] { display: none; }
   .cs-rec-audio[hidden] { display: none; }
   .cs-said { margin-top: 8px; }
   .cs-said[hidden] { display: none; }
@@ -8979,6 +8984,7 @@
             <button type="button" class="cs-rec-btn" id="cs-rec-btn" onclick="consentRecToggle()">🎙️ 현장 동의 녹음 시작</button>
             <div class="cs-rec-live" id="cs-rec-live" aria-live="polite"></div>
             <audio class="cs-rec-audio" id="cs-rec-audio" controls playsinline hidden></audio>
+            <span class="cs-rec-cap" id="cs-rec-cap" hidden>▶ 재생 — 방금 받은 현장 동의 녹음</span>
             <div class="cs-said" id="cs-said" hidden>
               <textarea id="cs-said" rows="3" maxlength="600" placeholder="자동 받아쓰기 내용이 여기에 적힙니다. 틀린 글자는 고쳐 쓸 수 있어요." aria-label="현장 동의 녹음 받아쓰기"></textarea>
             </div>
@@ -23445,6 +23451,8 @@ function consentRecSave() {
       if (cnRec.url) URL.revokeObjectURL(cnRec.url);
       cnRec.url = URL.createObjectURL(blob);
       if (audio) { audio.src = cnRec.url; audio.hidden = false; }
+      var cap = cnEl('cs-rec-cap');
+      if (cap) cap.hidden = false;
     } catch (e) {}
   }
   var dur = cnDur(ended - cnRec.startedAt);
