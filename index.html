@@ -13719,6 +13719,9 @@ function rkVehWithContext(t) {
   if (!mem.car) return q;
   /* 차종·톤수를 스스로 말했거나 다른 주제(날씨 | 전화 | 주변 검색)면 그대로 둔다 */
   if (parseTon(q) !== null || carModelIn(q) || ambModelIn(q) || sectionFromText(q)) return q;
+  /* v47(#24340) — 적재물 | 화물 수습 비용은 차종과 무관한 '현장 변수 상담' 안내다.
+     기억한 차종을 앞에 붙이면 견인 요금으로 새므로 그대로 둔다 */
+  if (typeof isRecoverCostAsk === 'function' && isRecoverCostAsk(q)) return q;
   if (typeof isWeatherAsk === 'function' && isWeatherAsk(q)) return q;
   if (/전화|번호|연결해|바꿔\s*줘|날씨|기온/.test(q)) return q;
   if (!/요금|비용|얼마|견적|가격|키로|km|킬로|거리|크레인|윈치|인양|구난|견인|야간|심야|주말|휴일|적재|특장|고속도로|본선|갓길|추가|그럼|또/.test(q)) return q;
@@ -19079,7 +19082,8 @@ function respond(text) {
   }
 
   /* 조건만 덧붙이는 짧은 답변 — 직전 견적 문맥에 이어 붙여 다시 합산 */
-  if (!parseKm(low) && isCondTalk(low) && parseTon(low) === null && !carModelIn(low) && qctx().tier) {
+  if (!parseKm(low) && isCondTalk(low) && parseTon(low) === null && !carModelIn(low) && qctx().tier
+      && !isRecoverCostAsk(low)) {   /* 적재물 수습은 차종 조건과 무관한 현장 변수 상담 (#24340) */
     var cq = qctxUpd(low);
     awaiting = '';
     if (rescue) { replyRescueFee(cq.tier, risk, low); return; }
