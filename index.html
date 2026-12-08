@@ -18591,6 +18591,12 @@ function rkTvPlay() {
 function rkTvSet(mode) {
   rkTv.mode = (mode === 'sky') ? 'sky' : 'tv';
   try { document.body.classList.toggle('tv-mode', rkTv.mode === 'tv'); } catch (e) {}
+  /* 모드를 바꾸면 화면 맨 위부터 다시 보여 준다 */
+  try {
+    var pg = document.querySelector('.page');
+    if (pg) pg.scrollTop = 0;
+    if (window.scrollTo) window.scrollTo(0, 0);
+  } catch (e) {}
   rkTvChip();
   var v = rkTvVideo();
   var ov = document.getElementById('tv-play');
