@@ -5409,10 +5409,10 @@
     align-items: center;
     justify-content: center;
     padding: 0 9px;
-    border: 1px solid #9f1239;
+    border: 1px solid #93c5fd;
     border-radius: 9px;
-    background-color: transparent; background-image: linear-gradient(#be123c, #be123c);
-    color: #fff;
+    background: linear-gradient(#eaf3ff, #d8e9ff);
+    color: #1d4ed8;
     font-family: inherit;
     font-size: 11px;
     font-weight: 900;
@@ -5422,7 +5422,7 @@
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  .bub .ph-form .pf-search:active { filter: brightness(0.94); }
+  .bub .ph-form .pf-search:active { filter: brightness(0.96); }
   .bub .ph-form .pf-mic {
     flex: 0 0 auto;
     align-self: stretch;
@@ -10555,7 +10555,7 @@ function rescueUnits(t) {
   if (!(w ? true : false) && /윈치\s*안\s*함/.test(s)) u.w = 0;
   u.n = Math.max(1, Math.min(5, u.n));
   u.w = Math.max(0, Math.min(5, u.w));
-  u.c = Math.max(0, Math.min(3, u.c));
+  u.c = Math.max(0, Math.min(5, u.c));
   u.multi = (u.n > 1 || u.w > 0 || u.c !== 1);
   return u;
 }
@@ -14209,7 +14209,7 @@ function phQuickBar(fbody, opt) {
   rxBody.className = 'pfq-rx-body';
   [['n', '투입 대수', [1, 2, 3, 4, 5], false],
    ['w', '윈치 사용', [0, 1, 2, 3, 4, 5], true],
-   ['c', '크레인 사용', [0, 1, 2, 3], true]].forEach(function (g) {
+   ['c', '크레인 사용', [0, 1, 2, 3, 4, 5], true]].forEach(function (g) {
     var line = document.createElement('div');
     line.className = 'pfq-rx-line';
     var lab = document.createElement('span');
