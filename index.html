@@ -5719,6 +5719,15 @@
     color: #fff;
     box-shadow: 0 1px 4px rgba(225, 29, 72, 0.28);
   }
+  /* v46(#24216) 긴급구난 추가 설정 줄 — 투입 대수 | 윈치 사용 | 크레인 사용 */
+  .bub .ph-form .pfq-row.pfq-rx { align-items: flex-start; padding: 5px 0 4px; background-color: transparent; background-image: linear-gradient(#fff7f9, #fff7f9); }
+  .bub .ph-form .pfq-row.pfq-rx[hidden] { display: none; }
+  .bub .ph-form .pfq-k[data-g="rx"] { background-color: transparent; background-image: linear-gradient(#ffe4e6, #ffe4e6); border-color: #e11d48; color: #9f1239; }
+  .bub .ph-form .pfq-rx-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .bub .ph-form .pfq-rx-line { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .bub .ph-form .pfq-rx-lab { flex: 0 0 46px; font-size: 9.5px; font-weight: 800; color: #9f1239; letter-spacing: -0.3px; white-space: nowrap; }
+  .bub .ph-form .pfq-strip[data-g^="rx-"] .pfq-chip { padding: 3px 7px; font-size: 10.5px; background-color: transparent; background-image: linear-gradient(#fff, #fff); border-color: #f7c9d7; color: #9f1239; }
+  .bub .ph-form .pfq-strip[data-g^="rx-"] .pfq-chip.on { background-color: transparent; background-image: linear-gradient(#be123c, #be123c); border-color: #9f1239; color: #fff; box-shadow: 0 1px 4px rgba(190, 18, 60, 0.28); }
   /* 줄마다 라벨 배지와 같은 계열로 칩 색을 맞준다 (#23167) —
      기본은 같은 색의 더 옅은 파스텔 바탕 + 은은한 같은 계열 테두리 + 진한 글자,
      선택하면 그 줄의 선명한 포인트 색 바탕 + 흰 글자 */
@@ -10511,6 +10520,32 @@ function isRescueTalk(t) {
   if (/견인/.test(s)) return false;   /* '견인'을 함께 말하면 견인 요금으로 */
   return true;
 }
+/* ── v46(#24216) 투입 | 윈치 | 크레인 대수 — '문의글' 문구에서 읽는다 ── */
+function rescueUnits(t) {
+  var s = String(t || '');
+  var n = (s.match(/투입\s*(\d{1,2})\s*대/) || [])[1];
+  var w = (s.match(/윈치\s*(?:사용)?\s*(\d{1,2})\s*대/) || [])[1];
+  var c = (s.match(/크레인\s*(?:사용)?\s*(\d{1,2})\s*대/) || [])[1];
+  var u = {n: n ? parseInt(n, 10) : 1,
+           w: w ? parseInt(w, 10) : 0,
+           c: /크레인\s*안\s*함/.test(s) ? 0 : (c ? parseInt(c, 10) : 1)};
+  if (!(w ? true : false) && /윈치\s*안\s*함/.test(s)) u.w = 0;
+  u.n = Math.max(1, Math.min(5, u.n));
+  u.w = Math.max(0, Math.min(5, u.w));
+  u.c = Math.max(0, Math.min(3, u.c));
+  u.multi = (u.n > 1 || u.w > 0 || u.c !== 1);
+  return u;
+}
+function rescueFeeLines(sec, u) {
+  var base1 = rescueEquipFee(sec), winch1 = rescueWinchFee(sec), hour1 = rescueHourFee(sec);
+  var baseTot = base1 * u.n;
+  var craneTot = base1 * Math.max(u.n, u.c);
+  var extraCrane = base1 * Math.max(0, u.c - u.n);
+  var winchTot = winch1 * u.w;
+  return {base1: base1, winch1: winch1, hour1: hour1, baseTot: baseTot, craneTot: craneTot,
+          extraCrane: extraCrane, winchTot: winchTot, total: baseTot + extraCrane + winchTot};
+}
+
 /* 현장 표현별 맞춤 안내 — 물 | 전도 위기 | 바퀴 빠짐 | 약한 지반 */
 function rescueSceneText(t) {
   var s = String(t || '').toLowerCase();
@@ -10536,14 +10571,24 @@ function rescueSceneText(t) {
    금액까지 모두 보여 준다 (#24145 · #24176 · #24188). */
 function rescueSummary(sec, lbl, low) {
   var f = FEE[sec - 1];
-  var base = rescueEquipFee(sec), wn = rescueWinchFee(sec), hr = rescueHourFee(sec);
+  var u = rescueUnits(low), m = rescueFeeLines(sec, u);
   var t = '[렉카연대] 구난 비용 안내\n';
   t += '• ' + (lbl ? lbl + ' · ' : '') + f.name + ' (' + f.range + ') 긴급구난\n';
-  t += '• 기본 구난 요금 (구난장비 4시간): ' + krw(base) + '\n';
-  t += '• 크레인 사용료: ' + krw(base) + ' (기본 구난 요금에 포함)\n';
-  t += '  (4시간 초과 1시간당 ' + krw(hr) + ' 추가)\n';
-  t += '• 윈치 사용료: ' + krw(wn) + ' (기본 구난 요금의 40%)\n';
-  t += '• 크레인 + 윈치 함께: ' + krw(base + wn) + '\n';
+  if (!u.multi) {
+    t += '• 기본 구난 요금 (구난장비 4시간): ' + krw(m.baseTot) + '\n';
+    t += '• 크레인 사용료: ' + krw(m.craneTot) + ' (기본 구난 요금에 포함)\n';
+    t += '  (4시간 초과 1시간당 ' + krw(m.hour1) + ' 추가)\n';
+    t += '• 윈치 사용료: ' + krw(m.winch1) + ' (기본 구난 요금의 40%)\n';
+    t += '• 크레인 + 윈치 함께: ' + krw(m.baseTot + m.winch1) + '\n';
+  } else {
+    t += '• 기본 구난 요금 (구난차 ' + u.n + '대 · 4시간): ' + krw(m.baseTot) + '\n';
+    t += '  (1대분 ' + krw(m.base1) + ' × ' + u.n + '대)\n';
+    t += '• 크레인 사용료 (' + Math.max(u.n, u.c) + '대): ' + krw(m.craneTot) + ' (기본 구난 요금에 포함)\n';
+    if (m.extraCrane) t += '  (추가 크레인 ' + Math.max(0, u.c - u.n) + '대분 ' + krw(m.extraCrane) + ' 별도)\n';
+    t += '• 윈치 사용료 (' + u.w + '대): ' + krw(m.winchTot) + (u.w ? ' (1대분 ' + krw(m.winch1) + ' × ' + u.w + '대)' : '') + '\n';
+    t += '  (4시간 초과 1시간당 ' + krw(m.hour1) + '·1대분 별도)\n';
+    t += '• 예상 합계: ' + krw(m.total) + '\n';
+  }
   t += '• 이동 견인: 별도 품목 — 구난 후 이동 시 견인 요금 별도\n';
   t += '  (구난장비 사용료에는 야간 | 휴일 | 고속도로 본선 | 악천후 할증 없음)\n';
   t += '• 특수한 상황은 기능 인력 | 특수 장비가 별도 투입되어 현장 사진 확인 후 상담 협의\n';
@@ -10553,10 +10598,10 @@ function rescueSummary(sec, lbl, low) {
 }
 function replyRescueFee(sec, risk, low) {
   var f = FEE[sec - 1];
-  var base = rescueEquipFee(sec);      /* 기본 구난 요금 = 구난장비(크레인 등) 4시간 */
-  var winchFee = rescueWinchFee(sec);  /* 윈치 = 기본 구난 요금의 40% */
-  var hourFee = rescueHourFee(sec);
   var q = String(low || (askedLog.length ? askedLog[askedLog.length - 1] : ''));
+  var u = rescueUnits(q);
+  var m = rescueFeeLines(sec, u);
+  var base = m.baseTot, winchFee = m.winchTot, hourFee = m.hour1;
   var c = qctxUpd(q);
   c.tier = sec;
   c.km = 0;
@@ -10569,10 +10614,19 @@ function replyRescueFee(sec, risk, low) {
   var s = head + '\n';
   var scene = rescueSceneText(q);
   if (scene) s += scene + '\n';
-  s += '• 기본 구난 요금 (구난장비 4시간 기준): ' + won0(base) + '\n';
-  s += '• 크레인 사용료: ' + won0(base) + ' — 기본 구난 요금에 포함 (4시간 초과 1시간당 ' + won0(hourFee) + ' 추가)\n';
-  s += '• 윈치 사용료: ' + won0(winchFee) + ' (기본 구난 요금의 40%)\n';
-  s += '• 크레인 + 윈치 함께 사용 시: ' + won0(base + winchFee) + '\n';
+  if (!u.multi) {
+    s += '• 기본 구난 요금 (구난장비 4시간 기준): ' + won0(m.baseTot) + '\n';
+    s += '• 크레인 사용료: ' + won0(m.craneTot) + ' — 기본 구난 요금에 포함 (4시간 초과 1시간당 ' + won0(m.hour1) + ' 추가)\n';
+    s += '• 윈치 사용료: ' + won0(m.winch1) + ' (기본 구난 요금의 40%)\n';
+    s += '• 크레인 + 윈치 함께 사용 시: ' + won0(m.baseTot + m.winch1) + '\n';
+  } else {
+    s += '• 기본 구난 요금 (구난차 ' + u.n + '대 투입 · 4시간 기준): ' + won0(m.baseTot) + ' (1대분 ' + won0(m.base1) + ' × ' + u.n + '대)\n';
+    s += '• 크레인 사용료 (' + Math.max(u.n, u.c) + '대): ' + won0(m.craneTot) + ' — 기본 구난 요금에 포함';
+    s += m.extraCrane ? ' (추가 크레인 ' + Math.max(0, u.c - u.n) + '대분 ' + won0(m.extraCrane) + ' 별도)\n' : '\n';
+    s += '• 윈치 사용료 (' + u.w + '대): ' + won0(m.winchTot) + (u.w ? ' (1대분 ' + won0(m.winch1) + ' × ' + u.w + '대)\n' : '\n');
+    s += '• 4시간 초과 1시간당: ' + won0(m.hour1) + ' (1대분 기준) 별도\n';
+    s += '• 예상 합계 (구난): ' + won0(m.total) + '\n';
+  }
   s += '• 견인(이동)은 별도 품목 — 구난 후 이동 견인 시 견인 요금 별도\n';
   s += '  (구난장비 사용료에는 야간·휴일·고속도로 본선·악천후 할증 없음)\n';
   if (/적재|만짐/.test(q)) s += '• 적재 중이면 적재 중량을 합한 총중량으로 구간이 올라갈 수 있습니다(적재중량 30% 이상은 5구간 기준 협의).\n';
@@ -10581,12 +10635,13 @@ function replyRescueFee(sec, risk, low) {
   s += '\n📷 ' + PHOTO_TIP + '\n';
   s += '\n' + BIZ_TAIL;
   var bub = addBub('ai', s);
-  appendFeeActions(bub, sec, true, risk, rescueSummary(sec, lbl, q), quoteRescueModel(sec, lbl));
+  appendFeeActions(bub, sec, true, risk, rescueSummary(sec, lbl, q), quoteRescueModel(sec, lbl, q));
   appendLoadAsk(bub, q, 'rescue', {});
   var sp = (lbl ? (basis ? lbl + ', ' + basis + '입니다. ' : lbl + josaEun(lbl) + ' ' + f.name + '에 해당하며, ')
                  : f.name + ' 차량은 ')
-    + '기본 구난 요금이 4시간 기준 ' + won0(base) + ', 크레인 사용료가 여기에 포함되어 있습니다. ';
-  sp += '윈치를 함께 쓰면 ' + won0(winchFee) + '이 더해져 ' + won0(base + winchFee) + '이고, 4시간을 넘기면 1시간당 ' + won0(hourFee) + '이 추가됩니다. ';
+    + '기본 구난 요금이 4시간 기준 ' + won0(m.baseTot) + (u.n > 1 ? ' (' + u.n + '대 투입)' : '') + ', 크레인 사용료가 여기에 포함되어 있습니다. ';
+  if (winchFee) sp += '윈치 ' + u.w + '대 사용료 ' + won0(winchFee) + '이 더해져 합계 ' + won0(m.total) + '이고, ';
+  sp += '4시간을 넘기면 1시간당 ' + won0(hourFee) + '이 추가됩니다. ';
   sp += '구난장비 사용료에는 야간이나 휴일, 악천후 할증이 붙지 않고, 견인과 구난은 별도 품으로 계산합니다.';
   say(sp, null, true);
 }
@@ -13931,6 +13986,7 @@ function pfqRender(bar) {
   var strips = bar.querySelectorAll('.pfq-strip');
   for (var i = 0; i < strips.length; i++) {
     var strip = strips[i];
+    if (String(strip.getAttribute('data-g') || '').indexOf('rx-') === 0) continue;   /* 구난 설정 줄은 따로 */
     var val = st[strip.getAttribute('data-g')] || '';
     var chips = strip.querySelectorAll('.pfq-chip');
     var act = null;
@@ -13947,6 +14003,22 @@ function pfqRender(bar) {
       else if (r.right > bb.right) strip.scrollLeft += (r.right - bb.right) + 6;
     }
     pfqHint(strip);
+  }
+  /* v46(#24216) 긴급구난을 고르면 '구난 설정'(투입·윈치·크레인 대수) 줄이 열린다 */
+  var rxRow = bar._rxRow;
+  if (rxRow) {
+    var isR = st.type === '긴급구난';
+    rxRow.hidden = !isR;
+    if (isR) {
+      var rx0 = rkRxRead(inp ? inp.value : '');
+      var rch = rxRow.querySelectorAll('.pfq-chip');
+      for (var q0 = 0; q0 < rch.length; q0++) {
+        var kk = rch[q0].getAttribute('data-rx');
+        var onR = Number(rch[q0].getAttribute('data-v')) === rx0[kk];
+        rch[q0].classList.toggle('on', onR);
+        rch[q0].setAttribute('aria-pressed', onR ? 'true' : 'false');
+      }
+    }
   }
 }
 
@@ -13973,6 +14045,15 @@ function pfqToggle(btn) {
   st.typeExtra = st.typeExtra.filter(function (x) { return x !== v; });
   pfqSetValue(inp, pfqCompose(st));
   pfqRender(bar);
+  /* 긴급구난을 고르면 기본 설정(투입 1대 · 윈치 안 함 · 크레인 1대)을 함께 적고, 풀면 설정 글을 뺐다 */
+  if (bar._rxRow) {
+    if (st.type === '긴급구난') {
+      if (!/\(투입/.test(inp.value)) rkRxPick(bar, 'n', 1);
+    } else if (/\(투입/.test(inp.value)) {
+      var cl0 = String(inp.value).replace(/\s*\((?:투입|윈치|크레인)[^)]*\)/g, '').trim();
+      if (cl0 !== inp.value) { pfqSetValue(inp, cl0); pfqRender(bar); }
+    }
+  }
   if (bar._after) { try { bar._after(bar, btn); } catch (e) {} }
 }
 
@@ -13982,7 +14063,7 @@ function pfqClear(bar) {
   if (!inp) return;
   var st = pfqParse(inp.value);
   PFQ_GROUPS.forEach(function (g) { st[g.key] = ''; });
-  pfqSetValue(inp, pfqCompose(st));
+  pfqSetValue(inp, pfqCompose(st).replace(/\s*\((?:투입|윈치|크레인)[^)]*\)/g, '').trim());
   pfqRender(bar);
   setToast('빠른 선택을 비웠어요.');
   if (bar._after) { try { bar._after(bar, null); } catch (e) {} }
@@ -14046,9 +14127,74 @@ function phQuickBar(fbody, opt) {
   });
   var inp = opt.car || (fbody ? fbody.querySelector('.pf-car') : null);
   bar._car = inp;
+  /* v46(#24216) 긴급구난 추가 설정 — 투입 대수 | 윈치 사용 | 크레인 사용
+     '긴급구난' 칩을 고르면 바로 아래에 열리고, 선택 해제하면 닫힌다. */
+  var rxRow = document.createElement('div');
+  rxRow.className = 'pfq-row pfq-rx';
+  rxRow.hidden = true;
+  var rk = document.createElement('span');
+  rk.className = 'pfq-k';
+  rk.setAttribute('data-g', 'rx');
+  rk.innerHTML = '구난<br>설정';
+  rxRow.appendChild(rk);
+  var rxBody = document.createElement('div');
+  rxBody.className = 'pfq-rx-body';
+  [['n', '투입 대수', [1, 2, 3, 4, 5], false],
+   ['w', '윈치 사용', [0, 1, 2, 3, 4, 5], true],
+   ['c', '크레인 사용', [0, 1, 2, 3], true]].forEach(function (g) {
+    var line = document.createElement('div');
+    line.className = 'pfq-rx-line';
+    var lab = document.createElement('span');
+    lab.className = 'pfq-rx-lab';
+    lab.textContent = g[1];
+    line.appendChild(lab);
+    var strip = document.createElement('div');
+    strip.className = 'pfq-strip';
+    strip.setAttribute('data-g', 'rx-' + g[0]);
+    g[2].forEach(function (v) {
+      var c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'pfq-chip';
+      c.setAttribute('data-rx', g[0]);
+      c.setAttribute('data-v', v);
+      c.setAttribute('aria-pressed', 'false');
+      c.textContent = (v === 0 && g[3]) ? '안 함(0대)' : v + '대';
+      c.onclick = function (ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        rkRxPick(bar, g[0], v);
+      };
+      strip.appendChild(c);
+    });
+    line.appendChild(strip);
+    rxBody.appendChild(line);
+  });
+  rxRow.appendChild(rxBody);
+  bar.appendChild(rxRow);
+  bar._rxRow = rxRow;
   /* 고객이 칸에 직접 적어도 막대의 선택 표시가 따라간다 */
   if (inp) inp.addEventListener('input', function () { pfqRender(bar); });
   return bar;
+}
+
+/* 긴급구난 설정 — 지금 값(기본 1대 · 윈치 0대 · 크레인 1대)을 읽는다 */
+function rkRxRead(t) {
+  var u = rescueUnits(t);
+  return {n: u.n, w: u.w, c: u.c};
+}
+function rkRxText(rx) {
+  return '(투입 ' + rx.n + '대 · ' + (rx.w ? '윈치 ' + rx.w + '대' : '윈치 안 함') + ' · ' + (rx.c ? '크레인 ' + rx.c + '대' : '크레인 안 함') + ')';
+}
+/* 설정을 바꾸면 '문의글 작성하기' 칸에 반영한다 — 예) 긴급구난(투입 2대 · 윈치 1대) */
+function rkRxPick(bar, key, val) {
+  var inp = pfqCar(bar);
+  if (!inp) return;
+  var rx = rkRxRead(inp.value);
+  rx[key] = val;
+  var baseVal = String(inp.value).replace(/\s*\((?:투입|윈치|크레인)[^)]*\)/g, '').trim();
+  var v = (baseVal + ' ' + rkRxText(rx)).trim();
+  pfqSetValue(inp, v);
+  pfqRender(bar);
+  if (bar._after) { try { bar._after(bar, null); } catch (e) {} }
 }
 
 /* 입력 패널을 연 직후 — 말풍선 맨 위가 아니라 방금 연 입력 칸이 보이게 스크롤한다 */
@@ -17425,19 +17571,29 @@ function quoteFeeModel(o) {
           eqAmount: eq, eqTotal: total + eq, notes: notes};
 }
 
-function quoteRescueModel(sec, label) {
-  var f = FEE[sec - 1], base = rescueEquipFee(sec), winch = rescueWinchFee(sec), hour = rescueHourFee(sec);
+function quoteRescueModel(sec, label, low) {
+  var f = FEE[sec - 1], u = rescueUnits(low), m = rescueFeeLines(sec, u);
   var rows = [
-    {k: '차종 구간', v: (label ? label + ' | ' : '') + f.name + ' | ' + f.range},
-    {k: '기본 구난 요금 (구난장비 4시간)', v: won0(base), sub: true},
-    {k: '크레인 사용료 (기본 구난 요금에 포함)', v: won0(base)},
-    {k: '크레인 4시간 초과 1시간당', v: won0(hour) + ' 별도'},
-    {k: '윈치 사용료 (기본 구난 요금의 40%)', v: won0(winch)},
-    {k: '크레인 + 윈치 함께 사용 시', v: won0(base + winch)},
-    {k: '이동 견인', v: '별도 품목 — 견인 요금 별도'}
+    {k: '차종 구간', v: (label ? label + ' | ' : '') + f.name + ' | ' + f.range}
   ];
+  if (!u.multi) {
+    rows.push({k: '기본 구난 요금 (구난장비 4시간)', v: won0(m.baseTot), sub: true});
+    rows.push({k: '크레인 사용료 (기본 구난 요금에 포함)', v: won0(m.craneTot)});
+    rows.push({k: '크레인 4시간 초과 1시간당', v: won0(m.hour1) + ' 별도'});
+    rows.push({k: '윈치 사용료 (기본 구난 요금의 40%)', v: won0(m.winch1)});
+    rows.push({k: '크레인 + 윈치 함께 사용 시', v: won0(m.baseTot + m.winch1)});
+  } else {
+    rows.push({k: '기본 구난 요금 (구난차 ' + u.n + '대 · 4시간)', v: won0(m.baseTot), sub: true});
+    rows.push({k: '크레인 사용료 (' + Math.max(u.n, u.c) + '대 · 기본 구난 요금 포함)', v: won0(m.craneTot)});
+    if (m.extraCrane) rows.push({k: '추가 크레인 ' + Math.max(0, u.c - u.n) + '대분', v: won0(m.extraCrane)});
+    rows.push({k: '윈치 사용료 (' + u.w + '대 · 1대분 ' + won0(m.winch1) + ')', v: won0(m.winchTot)});
+    rows.push({k: '4시간 초과 1시간당 (1대분)', v: won0(m.hour1) + ' 별도'});
+    rows.push({k: '예상 합계 (구난)', v: won0(m.total)});
+  }
+  rows.push({k: '이동 견인', v: '별도 품목 — 견인 요금 별도'});
   return {kind: 'rescue', title: '구난 요금 산출 내역', when: quoteWhenNow(),
-          rows: rows, total: base, totalLabel: '기본 구난 요금 (4시간)',
+          rows: rows, total: u.multi ? m.total : m.baseTot,
+          totalLabel: u.multi ? '예상 합계 (구난)' : '기본 구난 요금 (4시간)',
           eqLabel: '', eqAmount: 0, eqTotal: 0,
           notes: ['구난장비 사용료에는 야간 | 휴일 | 고속도로 본선 | 악천후 할증이 붙지 않습니다(견인운임 기준 할증과 별도 품).',
                   '견인과 구난은 별도 품으로 구분 산정하며, 구난 후 이동 견인이 필요하면 견인 요금이 따로 발생합니다.',
