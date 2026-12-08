@@ -19337,7 +19337,7 @@ function rkImgOpenAfter() {
 /* ── v48(#24776) 직전 견적이 있을 때 '저장해 줘 | 보내 줘 | 팩스로 보내'를 바로 실행 ── */
 function rkQuoteFileCmd(low) {
   var t = String(low || '');
-  if (/상황실|차량|접수|문자|문의|위치\s*(보내|전송)/.test(t)) return '';   /* 상황실 접수 · 문자 안내는 그 길로 */
+  if (/상황실|차량|접수|문자|문의|위치/.test(t)) return '';   /* 상황실 접수 · 문자 · 위치 안내는 그 길로 */
   var hasQuote = !!rkQuoteCtx || (typeof quoteImgState !== 'undefined' && quoteImgState && quoteImgState.blob);
   if (!hasQuote) return '';
   if (/팩스/.test(t) && /(보내|전송|보내기|공유)/.test(t)) return 'fax';
