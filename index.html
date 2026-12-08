@@ -10432,54 +10432,94 @@ function replyFee(sec, withCrane, risk, low) {
   say(sp, null, true);
 }
 
+/* ── v46 구난 판별 (사장님 지시 #24136 · #24142 · #24164 · #24176 · #24188) ──
+   '긴급구난'·'구난비용'·'빠짐'·'전복'·'인양'·'윈치'·'크레인' 같은 말이 나오면
+   '견인'을 함께 말하지 않은 한 절대 견인 기본요금으로 새지 않고 구난 요금으로 답한다. */
+var RESCUE_RE = /긴급\s*구난|구난|빠짐|빠졌|빠져|빠진|빠\s*[지져]|전복|전도|추락|인양|도랑|배수로|논밭|논\s*밭|웅덩이|개천|하천|저수지|계곡|침수|수몰|갯벌|진흙|눈길|빙판|미끄|기울|쏠림|넘어질|뒤집|윈치|크레인|물\s*에|물속/;
+function rescueWord(t) {
+  var s = String(t || '').toLowerCase().replace(/카고\s*크레인|카고크레인/g, '카고차');  /* 카고크레인은 구난이 아니라 차종 */
+  return RESCUE_RE.test(s);
+}
+function isRescueTalk(t) {
+  var s = String(t || '').toLowerCase();
+  if (!rescueWord(s)) return false;
+  if (/견인/.test(s)) return false;   /* '견인'을 함께 말하면 견인 요금으로 */
+  return true;
+}
+/* 현장 표현별 맞춤 안내 — 물 | 전도 위기 | 바퀴 빠짐 | 약한 지반 */
+function rescueSceneText(t) {
+  var s = String(t || '').toLowerCase();
+  var out = [];
+  if (/물\s*에|물속|개천|하천|계곡|저수지|침수|수몰/.test(s)) {
+    out.push('• 사람이 먼저입니다. 차가 물에 들어갔으면 시동을 다시 걸지 말고 차에서 바로 나와 안전한 곳으로 대피하세요. 사람이 위급하면 119에 먼저 신고해 주세요.');
+    out.push('• 차량은 수중 인양으로 크레인 작업이 필요합니다. 수심 | 유속 | 진입로를 확인한 뒤 장비를 투입합니다.');
+  }
+  if (/기울|쏠림|넘어질|전도|전복|뒤집|추락/.test(s)) {
+    out.push('• 차가 기울거나 넘어진 상태는 추가 전도 위험이 있습니다. 차에서 나와 안전거리를 두고 기다려 주세요.');
+    out.push('• 차체를 지지(고임목)한 뒤 크레인 | 윈치로 바로 세우는 작업이 필요할 수 있습니다.');
+  } else if (/바퀴|도랑|배수로|갓길|턱|빠짐|빠졌|빠져|빠진/.test(s)) {
+    out.push('• 바퀴가 빠지거나 도랑 | 배수로 | 턱에 걸린 경우는 윈치로 빼내고, 바퀴가 2개 이상 빠졌거나 차체가 걸려 있으면 크레인을 함께 씁니다.');
+  }
+  if (/진흙|갯벌|모래|논|밭|눈길|빙판|미끄/.test(s)) {
+    out.push('• 진흙 | 갯벌 | 모래 | 논밭 | 눈길 | 빙판은 지반이 약해 윈치만으로 되지 않는 경우가 많아, 지반 상태에 따라 장비를 추가 투입합니다.');
+  }
+  return out.join('\n');
+}
+
 /* ── 구난 요금 답변 — 견인과 별개 품목(국토교통부 구난요금 기준) ──
-   기본 구난작업 비용 + 크레인 기본(구난비의 40% 고정값)을 안내하고,
-   크레인 추가 시간당 요금·윈치 사용료·이동 견인은 별도 품임을 함께 알린다. */
-function rescueSummary(sec) {
+   기본 구난 요금(구난장비 4시간) · 크레인 사용료 · 윈치 사용료(40%) · 이동 견인(별도)를
+   금액까지 모두 보여 준다 (#24145 · #24176 · #24188). */
+function rescueSummary(sec, lbl, low) {
   var f = FEE[sec - 1];
-  var eq = rescueEquipFee(sec), wn = rescueWinchFee(sec), hr = rescueHourFee(sec);
+  var base = rescueEquipFee(sec), wn = rescueWinchFee(sec), hr = rescueHourFee(sec);
   var t = '[렉카연대] 구난 비용 안내\n';
-  t += '• ' + f.name + ' (' + f.range + ') 크레인 등 구난장비 (4시간 기준): ' + krw(eq) + '\n';
-  t += '  (추가 1시간당 ' + krw(hr) + ' 별도 | 부가세 포함)\n';
-  t += '• 윈치 사용 시: ' + krw(wn) + '\n';
-  t += '  (기본 구난장비의 40%)\n';
-  t += '• 크레인 + 윈치 함께 사용 시: ' + krw(eq + wn) + '\n';
+  t += '• ' + (lbl ? lbl + ' · ' : '') + f.name + ' (' + f.range + ') 긴급구난\n';
+  t += '• 기본 구난 요금 (구난장비 4시간): ' + krw(base) + '\n';
+  t += '• 크레인 사용료: ' + krw(base) + ' (기본 구난 요금에 포함)\n';
+  t += '  (4시간 초과 1시간당 ' + krw(hr) + ' 추가)\n';
+  t += '• 윈치 사용료: ' + krw(wn) + ' (기본 구난 요금의 40%)\n';
+  t += '• 크레인 + 윈치 함께: ' + krw(base + wn) + '\n';
+  t += '• 이동 견인: 별도 품목 — 구난 후 이동 시 견인 요금 별도\n';
   t += '  (구난장비 사용료에는 야간 | 휴일 | 고속도로 본선 | 악천후 할증 없음)\n';
-  t += '• 견인과 구난은 별도 품으로 구분 산정 — 구난 후 이동 견인 시 견인 요금 별도\n';
+  t += '• 특수한 상황은 기능 인력 | 특수 장비가 별도 투입되어 현장 사진 확인 후 상담 협의\n';
   if (photoFiles.length) t += '• ' + photoLine() + '\n';
   t += '• 접수: 1599-4984 | 010-4949-1079';
   return t;
 }
 function replyRescueFee(sec, risk, low) {
   var f = FEE[sec - 1];
-  var base = rescueEquipFee(sec);      /* 구난장비(크레인 등) 기본 4시간 */
-  var winchFee = rescueWinchFee(sec);  /* 윈치 = 구난장비의 40% */
+  var base = rescueEquipFee(sec);      /* 기본 구난 요금 = 구난장비(크레인 등) 4시간 */
+  var winchFee = rescueWinchFee(sec);  /* 윈치 = 기본 구난 요금의 40% */
   var hourFee = rescueHourFee(sec);
-  var c = qctxUpd(low || (askedLog.length ? askedLog[askedLog.length - 1] : ''));
+  var q = String(low || (askedLog.length ? askedLog[askedLog.length - 1] : ''));
+  var c = qctxUpd(q);
   c.tier = sec;
   c.km = 0;
   window._lastQuoteTier = sec;
-  var lbl = quoteCarLabel(low);
+  var lbl = quoteCarLabel(q);
   if (lbl) c.label = lbl;
-  var basis = carBasisNote(low);
-  var head = (lbl ? feeHeadText(lbl, f, low) : f.name + ' (' + f.range + ') 차량은 ') + '아래와 같습니다.';
-  if (!lbl) head = f.name + ' (' + f.range + ') 차량은 아래와 같습니다.';
-  /* 부연 설명(40% | 추가 시간당)은 줄 중간에서 꺾이지 않게 아랫줄(밑칸)로 내린다 (#21654) */
+  var basis = carBasisNote(q);
+  var head = (lbl ? lbl + ' · ' : '') + '긴급구난 · ' + f.name + ' (' + f.range + ') 구난 비용입니다.';
+  if (basis) head += ' ' + basis + '입니다.';
   var s = head + '\n';
-  s += '• 크레인 등 구난장비 (4시간 기준): ' + won0(base) + '\n';
-  s += '  (추가 1시간당 ' + won0(hourFee) + ' 별도)\n';
-  s += '• 윈치 사용 시: ' + won0(winchFee) + '\n';
-  s += '  (기본 구난장비의 40%)\n';
+  var scene = rescueSceneText(q);
+  if (scene) s += scene + '\n';
+  s += '• 기본 구난 요금 (구난장비 4시간 기준): ' + won0(base) + '\n';
+  s += '• 크레인 사용료: ' + won0(base) + ' — 기본 구난 요금에 포함 (4시간 초과 1시간당 ' + won0(hourFee) + ' 추가)\n';
+  s += '• 윈치 사용료: ' + won0(winchFee) + ' (기본 구난 요금의 40%)\n';
   s += '• 크레인 + 윈치 함께 사용 시: ' + won0(base + winchFee) + '\n';
-  s += '• 견인과 구난은 별도 품목 — 구난 후 이동 견인 시 견인 요금 별도\n';
+  s += '• 견인(이동)은 별도 품목 — 구난 후 이동 견인 시 견인 요금 별도\n';
   s += '  (구난장비 사용료에는 야간·휴일·고속도로 본선·악천후 할증 없음)\n';
+  if (/적재|만짐/.test(q)) s += '• 적재 중이면 적재 중량을 합한 총중량으로 구간이 올라갈 수 있습니다(적재중량 30% 이상은 5구간 기준 협의).\n';
+  s += '※ 특수한 상황에서는 기능 인력과 특수 장비가 별도로 투입될 수 있어, 현장 사진 확인 후 상담을 통해 별도 협의해야 합니다.\n';
   s += '※ 부가세 포함 | 국토교통부 구난요금(구난형 특수자동차 운임·요금표) 기준\n';
+  s += '\n📷 ' + PHOTO_TIP + '\n';
   s += '\n' + BIZ_TAIL;
   var bub = addBub('ai', s);
-  appendFeeActions(bub, sec, true, risk, rescueSummary(sec), quoteRescueModel(sec, lbl));
+  appendFeeActions(bub, sec, true, risk, rescueSummary(sec, lbl, q), quoteRescueModel(sec, lbl));
   var sp = (lbl ? (basis ? lbl + ', ' + basis + '입니다. ' : lbl + josaEun(lbl) + ' ' + f.name + '에 해당하며, ')
                  : f.name + ' 차량은 ')
-    + '기본 구난장비, 크레인 등 4시간 기준으로 ' + won0(base) + '입니다. ';
+    + '기본 구난 요금이 4시간 기준 ' + won0(base) + ', 크레인 사용료가 여기에 포함되어 있습니다. ';
   sp += '윈치를 함께 쓰면 ' + won0(winchFee) + '이 더해져 ' + won0(base + winchFee) + '이고, 4시간을 넘기면 1시간당 ' + won0(hourFee) + '이 추가됩니다. ';
   sp += '구난장비 사용료에는 야간이나 휴일, 악천후 할증이 붙지 않고, 견인과 구난은 별도 품으로 계산합니다.';
   say(sp, null, true);
@@ -12045,10 +12085,10 @@ function replyVersatile(low, lead) {
    "눈길 승용차 구난"처럼 실제 구난 질문은 만능 폴백 문구를 거치지 않고
    구난 내용으로 바로 들어간다. 요금 | 보험 | 계약 문의는 기존 흐름을 그대로 둔다. */
 function isStuckCase(low) {
-  var stuck = /눈길|빙판|빙길|진흙|늪|모래|논\s*밭|논밭|논에|밭에|빠졌|빠져|빠짐|고립|갇혔|꺼졌|갓길|구난|전복|전도|추락/.test(low);
+  var stuck = /눈길|빙판|빙길|진흙|갯벌|늪|모래|논\s*밭|논밭|논에|밭에|빠졌|빠져|빠짐|빠진|고립|갇혔|꺼졌|갓길|구난|전복|전도|추락|인양|기울|쏠림|넘어질|뒤집|도랑|배수로|개천|하천|저수지|계곡|침수|물\s*에|물속/.test(low);
   if (!stuck) return false;
   if (/요금|비용|얼마|견적|가격|요금표|보험|적재물|특약|계약|법인|제휴|상담원/.test(low)
-      && !/빠졌|빠져|빠짐|고립|갇혔/.test(low)) return false;
+      && !/빠졌|빠져|빠짐|빠진|고립|갇혔|기울|전복|전도|침수|물\s*에/.test(low)) return false;
   return true;
 }
 
@@ -12056,9 +12096,12 @@ function replyStuck(low) {
   var t = '눈길 | 빙판 | 진흙 | 논밭에 빠지거나 갓길에서 움직이지 못하는 차량은 윈치 | 크레인으로 빼냅니다.'
     + ' 전복 | 전도 | 추락처럼 인양이 필요하면 크레인으로 처리합니다.'
     + ' 인명 구조가 필요하면 119 신고가 먼저입니다.'
-    + '\n사고 위험이 있으면 비상등 | 삼각대를 세우고 가드레일 밖 안전한 곳으로 대피해 주세요.'
-    + '\n위치(도로명 | 가까운 IC)와 차종, 바퀴 빠짐 | 전복 여부를 알려 주시면 맞는 장비로 바로 출동합니다.'
+    + '\n사고 위험이 있으면 비상등 | 삼각대를 세우고 가드레일 밖 안전한 곳으로 대피해 주세요.';
+  var scene = rescueSceneText(low);
+  if (scene) t += '\n' + scene;
+  t += '\n위치(도로명 | 가까운 IC)와 차종(톤수), 바퀴 빠짐 | 전복 여부를 알려 주시면 그 구간 구난 요금(기본 구난 + 크레인 + 윈치)과 맞는 장비를 바로 안내해 드립니다.'
     + ' ' + ctxText()
+    + '\n※ 특수한 상황에서는 기능 인력과 특수 장비가 별도로 투입될 수 있어, 현장 사진 확인 후 상담을 통해 별도 협의해야 합니다.'
     + '\n' + BIZ_TAIL;
   var rk = riskNotesFor(low).filter(function (n) { return n.indexOf(ITEMIZE_NOTE) < 0; });
   if (rk.length) t += '\n' + rk.join('\n');
@@ -14029,11 +14072,14 @@ function rkVehFeeReply(info) {
   finishAiTyping();
   var sec = sectionFromText(low);
   var feeAsk = /요금|비용|얼마|견적|가격/.test(low);
-  var rescue = /구난|인양|빠짐|빠져|빠진|갇힘|고립|전복|전도|추락|침수/.test(low) && !/견인/.test(low);
-  if (feeAsk && sec) {
+  /* v46(#24136 · #24164 · #24176) — 차종·톤수 + 긴급구난(빠짐·전복·인양·기울림·물)이면
+     '요금'이라는 말이 없어도 바로 그 구간 구난 요금으로 답한다. */
+  var rescue = isRescueTalk(low);
+  if (rescue && sec) {
+    replyRescueFee(sec, riskNotesFor(low), q);
+  } else if (feeAsk && sec) {
     /* 차종(톤수)과 상황이 다 들어 있으면 묻지 않고 바로 그 구간 요금으로 안내 */
-    if (rescue) replyRescueFee(sec, riskNotesFor(low), q);
-    else replyFee(sec, /사고|구난|크레인|전복|전도|침수|윈치/.test(low), riskNotesFor(low), q);
+    replyFee(sec, /사고|구난|크레인|전복|전도|침수|윈치/.test(low), riskNotesFor(low), q);
   } else {
     respond(q);            /* 톤수를 고르거나 더 물어야 하면 평소 대화 흐름으로 */
   }
@@ -17317,18 +17363,19 @@ function quoteRescueModel(sec, label) {
   var f = FEE[sec - 1], base = rescueEquipFee(sec), winch = rescueWinchFee(sec), hour = rescueHourFee(sec);
   var rows = [
     {k: '차종 구간', v: (label ? label + ' | ' : '') + f.name + ' | ' + f.range},
-    {k: '크레인 등 구난장비 (4시간 기준)', v: won0(base), sub: true},
-    {k: '추가 1시간당 (4시간 초과)', v: won0(hour) + ' 별도'},
-    {k: '윈치 사용 시 (구난장비의 40%)', v: won0(winch)},
+    {k: '기본 구난 요금 (구난장비 4시간)', v: won0(base), sub: true},
+    {k: '크레인 사용료 (기본 구난 요금에 포함)', v: won0(base)},
+    {k: '크레인 4시간 초과 1시간당', v: won0(hour) + ' 별도'},
+    {k: '윈치 사용료 (기본 구난 요금의 40%)', v: won0(winch)},
     {k: '크레인 + 윈치 함께 사용 시', v: won0(base + winch)},
-    {k: '이동 견인', v: '견인 요금 별도'}
+    {k: '이동 견인', v: '별도 품목 — 견인 요금 별도'}
   ];
   return {kind: 'rescue', title: '구난 요금 산출 내역', when: quoteWhenNow(),
-          rows: rows, total: base, totalLabel: '기본 구난장비 (4시간)',
+          rows: rows, total: base, totalLabel: '기본 구난 요금 (4시간)',
           eqLabel: '', eqAmount: 0, eqTotal: 0,
           notes: ['구난장비 사용료에는 야간 | 휴일 | 고속도로 본선 | 악천후 할증이 붙지 않습니다(견인운임 기준 할증과 별도 품).',
                   '견인과 구난은 별도 품으로 구분 산정하며, 구난 후 이동 견인이 필요하면 견인 요금이 따로 발생합니다.',
-                  '크레인 + 윈치 함께 사용 시 합계와 4시간 초과 시간당 단가를 현장 작업 시간에 맞춰 합산합니다.'],
+                  '특수한 상황에서는 기능 인력과 특수 장비가 별도로 투입될 수 있어, 현장 사진 확인 후 상담을 통해 별도 협의합니다.'],
           footer: '국토교통부 구난요금 기준 | 부가세 포함 · 구난장비 4시간 기준 · 윈치 40%'};
 }
 
@@ -18124,9 +18171,9 @@ function respond(text) {
       return;
     }
   }
-  var crane = /사고|구난|크레인|전복|전도|침수|윈치|특수\s*장비|제작\s*장비/.test(low);
-  /* 구난 요금 분기 — 구난·인양·전복·전도·빠짐 등이 말해졌고 '견인'이 없으면 구난 요금으로 답한다 */
-  var rescue = /구난|인양|전복|전도|추락|빠짐|빠진|빠져|고립|침수|구난비용/.test(low) && !/견인/.test(low);
+  var crane = /사고|구난|크레인|전복|전도|침수|윈치|빠짐|떨어짐|특수\s*장비|제작\s*장비/.test(low);
+  /* 구난 요금 분기 — 구난·인양·전복·전도·빠짐·기울림·물·진흙 등이 말해졌고 '견인'이 없으면 구난 요금으로 답한다 (#24142 · #24176) */
+  var rescue = isRescueTalk(low);
   var risk = riskNotesFor(low);
 
   /* 부정 | 마무리 — 더 안내하지 않고 접수 안내로 닫는다 */
@@ -18338,6 +18385,8 @@ function respond(text) {
   /* 현장 이탈 | 고립(눈길 | 빙판 | 진흙 | 논밭 | 갓길 | 구난 | 전복 | 추락) — 구난 전용 안내 */
   if (isStuckCase(low)) {
     awaiting = '';
+    /* 차종·톤수까지 말했으면 묻지 않고 그 구간 구난 요금(기본 구난 + 크레인 + 윈치)을 바로 안내 (#24136 · #24164) */
+    if (rescue && sec) { replyRescueFee(sec, risk, low); return; }
     if (needRecoverAsk(low)) { replyRecoverAsk(); return; }
     replyStuck(low);
     return;
@@ -18423,6 +18472,8 @@ function respond(text) {
     if (sec || tierMem) {
       awaiting = '';
       pendingKm = 0;
+      /* 구난은 거리와 무관한 구난장비 요금 — 견인 요금표로 새지 않게 (#24142) */
+      if (rescue || priceRescue) { priceRescue = false; replyRescueFee(sec || tierMem, risk, low); return; }
       replyFeeKm(sec || tierMem, distKm, low, risk, crane);
       return;
     }
