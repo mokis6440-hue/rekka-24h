@@ -1965,7 +1965,7 @@
   body.chatting .love-stage, body.chatting .beach,
   body.details-open .love-stage, body.details-open .beach { display: none; }
   body.chatting .act-row { margin: 4px 0 6px; }
-  body.chatting .act-row button.act-talk { min-height: 42px; padding: 9px 66px; font-size: 14.5px; }
+  body.chatting .act-row button.act-talk { min-height: 68px; gap: 5px; padding: 8px 12px 9px; font-size: 14.5px; }
   body.chatting .log { flex: 1 1 auto; max-height: none; min-height: 0; gap: 8px; overscroll-behavior: contain; }
   /* 대화에 집중할 수 있게 홈 화면 저장 줄은 첫 화면에만 둔다 */
   body.chatting .install-row { display: none; }
@@ -2275,6 +2275,93 @@
     opacity: .9;
     text-shadow: 0 1px 2px rgba(0, 0, 0, .4);
   }
+  /* ── v66(#28426 · #28621) 지금 장면 배지 — 오른쪽 위 '하늘' 칩 바로 아래에 아주 작게 ── */
+  .tv-scene {
+    position: absolute;
+    right: 9px;
+    top: 38px;
+    z-index: 3;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background-color: transparent; background-image: linear-gradient(rgba(10, 12, 20, .42), rgba(10, 12, 20, .42));
+    border: 1px solid rgba(255, 255, 255, .22);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: -.2px;
+    line-height: 1.3;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  /* ── v66(#28464 · #28488 · #28493 · #28498 · #28507) 볼륨 dock — TV 오른쪽 아래 ──
+     🔊 | − | 25% | + 를 한 줄로 묶어 영상을 가리지 않게 아주 작게 둔다 */
+  .tv-vol {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 4px 3px 3px;
+    border-radius: 999px;
+    background-color: transparent; background-image: linear-gradient(rgba(10, 12, 20, .44), rgba(10, 12, 20, .44));
+    border: 1px solid rgba(255, 255, 255, .22);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+  .tv-vol .tv-snd {
+    position: static;
+    right: auto;
+    bottom: auto;
+    width: 26px;
+    height: 26px;
+    background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, .14), rgba(255, 255, 255, .14));
+    border-color: rgba(255, 255, 255, .20);
+    font-size: 12px;
+  }
+  .tv-vbtn {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, .12), rgba(255, 255, 255, .12));
+    border: 1px solid rgba(255, 255, 255, .18);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .tv-vbtn:active { transform: scale(.9); background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, .26), rgba(255, 255, 255, .26)); }
+  .tv-pct {
+    min-width: 30px;
+    text-align: center;
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: -.3px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+    font-variant-numeric: tabular-nums;
+  }
+  .tv-frame.no-bgm .tv-vol { display: none; }
+  /* 다음 편을 미리 받아 두는 숨은 영상(1px) — 전환이 하얗게 비지 않게 */
+  .tv-pre {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
   /* TV 모드에서는 하늘·캐릭터 무대를 걷고, 큰 로고는 영상 왼쪽 아래 작은 워터마크로 */
   body.tv-mode .wx-stage,
   body.tv-mode .love-stage,
@@ -2301,10 +2388,15 @@
   body.cc-on .tv-frame,
   body.details-open .tv-frame { display: none !important; }
   body.chatting .tv-badge,
+  body.chatting .tv-scene,
+  body.chatting .tv-vol,
   body.chatting .tv-snd,
   body.chatting .tv-play,
+  body.kb-open .tv-vol,
   body.kb-open .tv-snd,
+  body.cc-on .tv-vol,
   body.cc-on .tv-snd,
+  body.details-open .tv-vol,
   body.details-open .tv-snd { display: none !important; }
   body.chatting .tv-chip,
   body.kb-open .tv-chip,
@@ -6305,14 +6397,15 @@
     flex: 1 1 100%;
     width: 100%;
     display: flex;
+    flex-direction: column;      /* v66(#28676 · #28677) 윗줄 문구 / 아랫줄 '말하기' 알약의 2단 세로 배치 */
     align-items: center;
     justify-content: center;
     position: relative;
     gap: 7px;
-    min-height: 48px;
-    padding: 13px 76px;      /* 글자는 정중앙 — 오른쪽 끝 흰 알약 자리를 비워 둔다 */
+    min-height: 84px;
+    padding: 12px 14px 11px;     /* 좌우 알약 자리를 비우지 않고 가운데로 모은다 */
     border-radius: 14px;
-    font-size: 15.5px;
+    font-size: 16px;
     font-weight: 800;
     letter-spacing: -0.2px;
     color: #fff !important;
@@ -6326,17 +6419,28 @@
     box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.18), 0 3px 9px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   }
   .act-talk .talk-mic { font-size: 15px; line-height: 1; }
-  .act-talk .talk-label { white-space: nowrap; }
+  .act-talk .talk-label {
+    position: relative;
+    z-index: 2;
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    font-size: 16px;
+    line-height: 1.24;
+    letter-spacing: -.55px;      /* 390px 화면에서도 한 줄로 또렷하게 */
+    text-align: center;
+  }
   /* 실시간 반응형 상담 — 마이크 | 전화 대신 구글 Gemini 입력창 같은
      사람 옆모습(머리 | 어깨) + 입 앞에서 퍼지는 음파 2줄 라인 아이콘 */
   /* 2026-12-07 사장님 확정(#22189) — 또렷한 흰 알약 + 진한 초록 말하는 사람 아이콘 + '말하기' */
   .act-talk .talk-wave {
-    position: absolute;
-    right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    height: 32px;
-    padding: 0 11px 0 9px;
+    position: relative;          /* v66 — 오른쪽 끝에 띄우지 않고 문구 아래 가운데에 */
+    right: auto;
+    top: auto;
+    transform: none;
+    margin: 0 auto;
+    height: 31px;
+    padding: 0 13px 0 10px;
     border-radius: 999px;
     display: inline-flex;
     align-items: center;
@@ -6356,7 +6460,8 @@
     color: #047857;
     white-space: nowrap;
   }
-  body.chatting .act-talk .talk-wave { height: 27px; padding: 0 9px 0 7px; gap: 3px; right: 7px; }
+  body.chatting .act-talk .talk-wave { height: 26px; padding: 0 10px 0 8px; gap: 3px; right: auto; margin: 0 auto; }
+  body.chatting .act-talk .talk-label { font-size: 14.5px; letter-spacing: -.45px; }
   body.chatting .act-talk .talk-wave svg { width: 14px; height: 14px; }
   body.chatting .act-talk .talk-txt { font-size: 10px; }
   /* 입 앞 음파 2줄이 안쪽→바깥쪽 순서로 은은하게 맥동 — 평소에도 살아 숨쉬는 듯 */
@@ -9985,14 +10090,22 @@
   <main class="center">
     <div class="center-spacer" aria-hidden="true"></div>
     <div class="orb-zone">
-    <!-- ══ v64(#27999 · #28006) 📺 TV 영상 화면 모드 — 테스트용 실사 영상(16:9) ══ -->
+    <!-- ══ v66(#28413 · #28426 · #28621) 📺 TV 연속 영상 — 엑시언트 앞사바리 6계절·날씨가 끝없이 이어진다 ══ -->
     <div class="tv-frame" id="tv-frame">
-      <video class="tv-video" id="tv-video" src="assets/tv-test.mp4" poster="assets/tv-poster.jpg"
-             autoplay muted loop playsinline preload="auto" tabindex="-1"
-             aria-label="렉카연대 대형 렉카 홍보 영상 — 소리 없이 반복 재생"></video>
+      <video class="tv-video" id="tv-video" src="assets/xcient-1-dusk.mp4" poster="assets/tv-poster.jpg"
+             autoplay muted playsinline preload="auto" tabindex="-1"
+             aria-label="렉카연대 대형렉카 엑시언트 앞사바리 — 봄·여름·가을·겨울과 날씨가 이어지는 영상(소리 없이 재생)"></video>
+      <video class="tv-pre" id="tv-pre" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
       <span class="tv-badge" aria-hidden="true"><b>렉카연대</b><i>1599-4984</i></span>
-      <button type="button" class="tv-snd" id="tv-snd" onclick="rkTvSound()" aria-label="영상 소리 켜기">🔇</button>
+      <span class="tv-scene" id="tv-scene" aria-hidden="true">🌆 노을출동</span>
+      <div class="tv-vol" id="tv-vol" role="group" aria-label="배경음악 볼륨">
+        <button type="button" class="tv-snd" id="tv-snd" onclick="rkTvMute()" aria-pressed="false" aria-label="배경음악 끄기">🔉</button>
+        <button type="button" class="tv-vbtn" id="tv-vol-dn" onclick="rkTvVolStep(-1)" aria-label="배경음악 볼륨 줄이기">−</button>
+        <span class="tv-pct" id="tv-pct" aria-hidden="true">25%</span>
+        <button type="button" class="tv-vbtn" id="tv-vol-up" onclick="rkTvVolStep(1)" aria-label="배경음악 볼륨 키우기">+</button>
+      </div>
       <div class="tv-play" id="tv-play" hidden><button type="button" onclick="rkTvPlay()">▶ 영상 재생</button></div>
+      <audio id="tv-bgm" loop preload="auto" playsinline></audio>
     </div>
     <button type="button" class="tv-chip" id="tv-chip" onclick="rkTvToggle()" aria-pressed="true">🌤️ 하늘</button>
     <div class="wx-stage" aria-hidden="true"><i class="pastel pastel-pink"></i><i class="pastel pastel-sky"></i><i class="pastel pastel-mint"></i><canvas id="wx-canvas"></canvas>
@@ -10402,7 +10515,8 @@
     <div class="act-row">
       <!-- ══ v65(#28080 · #28085 · #28173 · #28178) 🎙️ 계속 듣기 — 켜 두면 말하기를 누르지 않아도 계속 듣는다 ══ -->
       <button type="button" class="act-handsfree" id="rk-hf-btn" onclick="rkHfToggle()" aria-pressed="false" aria-label="계속 듣기 꺼짐 — 눌러서 켜기"><span class="hf-ic" aria-hidden="true">🎙️</span><span class="hf-tx">계속 듣기</span><span class="hf-st" aria-hidden="true">꺼짐</span><span class="hf-sw" aria-hidden="true"><i></i></span></button>
-      <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 상담 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-label">실시간 반응형 상담</span><span class="talk-wave" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path class="w1" d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path class="w2" d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg><span class="talk-txt">말하기</span></span></button>
+      <!-- ══ v66(#28673 · #28676 · #28677) 🟢 상담 막대 — 윗줄 '실시간 반응형 이제 말로 다한다' / 아랫줄 가운데 흰 '말하기' 알약 ══ -->
+      <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 이제 말로 다한다 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-label">실시간 반응형 이제 말로 다한다</span><span class="talk-wave" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path class="w1" d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path class="w2" d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg><span class="talk-txt">말하기</span></span></button>
     </div>
 
     <form class="ask" onsubmit="return submitVoiceForm(event)">
@@ -17347,11 +17461,13 @@ function speak(text, lang, onDone) {
     var chunks = splitForSpeech(clean);
     var orb = document.getElementById('orb');
     try { rkHfSpeakBegin(); } catch (e) {}   /* v65 — 읽는 동안은 내 목소리를 다시 듣지 않는다 */
+    try { rkBgmDuck('tts', true); } catch (e) {}   /* v66 — 읽는 동안 배경음악은 낮춘다 */
     if (orb) orb.classList.add('speaking');
     var stopSpeak = function () {
       if (myToken !== window._speakToken) return;
       if (orb) orb.classList.remove('speaking');
       try { rkHfSpeakEnd(); } catch (e) {}    /* v65 — 읽기가 끝나면 다시 듣는다 */
+      try { rkBgmDuck('tts', false); } catch (e) {}   /* v66 — 읽기가 끝나면 배경음악 복귀 */
       if (!finished) {   /* 다 읽었을 때 한 번만 알린다(버튼 원복) */
         finished = true;
         if (onDone) { try { onDone(); } catch (e) {} }
@@ -17447,6 +17563,7 @@ function stopSpeaking() {
   var orb = document.getElementById('orb');
   if (orb) orb.classList.remove('speaking');
   try { rkHfSpeakEnd(); } catch (e2) {}   /* v65 — 읽기가 멈추면 계속 듣기 재개 */
+  try { rkBgmDuck('tts', false); } catch (e3) {}   /* v66 — 읽기를 멈춰도 배경음악은 되돌린다 */
 }
 
 /* ══ v65(#28080 · #28085 · #28168 · #28173 · #28178) 🎙️ 핸즈프리 '계속 듣기' + 방금 찍은 사진 말로 보내기 ══
@@ -18453,6 +18570,7 @@ function rkCamClose() {
   rkCam.starting = false;
   rkCam.standby = false;
   rkCamMsg('');
+  try { rkBgmDuck('rec', false); } catch (e0) {}   /* v66 — 카메라를 닫으면 배경음악 복귀 */
   try { rkHfLater(700); } catch (e) {}   /* v65 — 카메라를 닫으면 계속 듣기로 복귀 */
 }
 
@@ -18771,6 +18889,7 @@ function rkCamRecStart() {
   try { mr.start(1000); } catch (e3) { try { mr.start(); } catch (e4) {} }
   rkCamPaint();
   rkCamRecTick();
+  try { rkBgmDuck('rec', true); } catch (e0) {}   /* v66 — 녹화 중에는 배경음악을 낮춘다 */
   try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
   setToast((rkCam.audioOn ? '🔴 녹화를 시작했어요.' : '🔴 소리 없이 녹화를 시작했어요.')
     + ' ⏹️ 정지 · “정지”·“잠깐”·“오케이”로도 조작');
@@ -18832,6 +18951,7 @@ function rkCamRecDone() {
   rkCam.pausedAt = 0;
   rkCam.pausedTotal = 0;
   rkCamPaint();
+  try { rkBgmDuck('rec', false); } catch (e0) {}   /* v66 — 녹화가 끝나면 배경음악 복귀 */
   if (!blob || !blob.size) { setToast('녹화된 영상이 없어요. 다시 찍어 주세요.'); return; }
   var ext = rkCamVideoExt(mime);
   var name = '렉카연대_현장영상_' + rkCamStamp() + ext;
@@ -19062,12 +19182,41 @@ function rkCamPickVideo(ev) {
   setToast('🎥 영상을 담았어요. 💾 영상 저장 | 📤 공유로 보내세요.');
 }
 
-/* ══ v64(#27999 · #28006) 📺 TV 영상 화면 모드 ══
-   테스트용 실사 영상(assets/tv-test.mp4)을 16:9 TV 화면처럼 자동재생 | 무한반복으로 틀고,
-   오른쪽 위 칩으로 TV 영상 ↔ 하늘·캐릭터 무대를 오간다. 기본은 TV 모드. */
-var rkTv = { mode: 'tv', muted: true, fails: 0 };
+/* ══ v66(#28413 · #28426 · #28441 · #28457 · #28464 · #28478 · #28488 · #28493 · #28498 · #28507 · #28621)
+   📺 엑시언트 앞사바리 6계절 연속 TV + 상황별 배경음악 3트랙 + 손·말로 조절하는 볼륨 ══
+   ① TV가 켜져 있는 동안 6편(노을 → 빗길 → 봄 → 여름 → 가을 → 눈)이 끊기지 않고 계속 이어져 재생된다.
+      다음 편은 숨은 <video id="tv-pre">로 미리 받아 두어 전환이 매끄럽고, 오른쪽 위에 지금 장면 배지를 띄운다.
+   ② 영상 무드에 맞춰 배경음악(epic | tense | calm)이 바뀌고, 처음엔 25%로 아주 작게 깔린다.
+      브라우저가 소리를 막으면(첫 터치 전) 화면 아무 데나 한 번 눌리는 순간 조용히 시작한다.
+   ③ AI가 답을 읽거나(TTS) 현장 영상을 녹화하는 동안은 음악을 낮췄다(ducking)가 끝나면 되돌린다.
+   ④ 🔇 | 🔉 | 🔊 단추와 − | + , 그리고 “음악 꺼” · “소리 키워” · “더” 같은 말로 조절한다. */
+var RK_TV_SCENES = [
+  { f: 'xcient-1-dusk.mp4',   bgm: 'epic',  badge: '🌆 노을출동' },
+  { f: 'xcient-2-rain.mp4',   bgm: 'tense', badge: '🌧️ 빗길출동' },
+  { f: 'xcient-3-spring.mp4', bgm: 'calm',  badge: '🌸 봄 벚꽃' },
+  { f: 'xcient-4-summer.mp4', bgm: 'epic',  badge: '🌊 여름 해안' },
+  { f: 'xcient-5-autumn.mp4', bgm: 'calm',  badge: '🍁 가을 단풍' },
+  { f: 'xcient-6-snow.mp4',   bgm: 'calm',  badge: '❄️ 겨울 눈길' }
+];
+var RK_BGM_FILES = { epic: 'bgm-epic.mp3', tense: 'bgm-tense.mp3', calm: 'bgm-calm.mp3' };
+var RK_TV_BASE = 'assets/';
+var RK_TV_STEP = 0.15;        /* 말·손으로 한 번에 올리고 내리는 폭 */
+var RK_TV_VOLMIN = 0.05;
+var RK_BGM_KEY = 'rk-bgm-v1';
+var RK_BGM_ON = true;         /* 미니앱처럼 음악 파일을 함께 담지 못하는 곳은 false (TV 화면만) */
+
+var rkTv = { mode: 'tv', fails: 0, i: 0, bad: 0, dir: '', dirAt: 0, src: '' };
+var rkBgm = { vol: 0.25, off: false, mood: '', el: null, blocked: false, duck: 0, fade: null, ready: false };
 
 function rkTvVideo() { return document.getElementById('tv-video'); }
+function rkTvPreEl() { return document.getElementById('tv-pre'); }
+function rkTvNum(v, d) { v = parseFloat(v); return isFinite(v) ? v : d; }
+/* 파일 이름이면 assets/ 아래에서, 미니앱처럼 페이지 안에 담은 영상(data:)이면 그대로 쓴다 */
+function rkTvSrc(sc) {
+  var f = String((sc && sc.f) || '');
+  if (/^(data:|blob:|https?:|\/)/.test(f)) return f;
+  return RK_TV_BASE + f;
+}
 
 function rkTvChip() {
   var c = document.getElementById('tv-chip');
@@ -19076,6 +19225,205 @@ function rkTvChip() {
   c.textContent = tv ? '🌤️ 하늘' : '📺 TV 영상';
   c.setAttribute('aria-pressed', tv ? 'true' : 'false');
   c.setAttribute('aria-label', tv ? '실제 하늘·캐릭터 무대로 보기' : '실사 영상 TV 화면으로 보기');
+}
+
+/* ── 배경음악 설정 읽기 | 저장 (앱을 다시 열어도 맞춰 둔 볼륨·끔 상태 그대로) ── */
+function rkBgmLoad() {
+  try {
+    var raw = localStorage.getItem(RK_BGM_KEY);
+    if (!raw) return;
+    var o = JSON.parse(raw) || {};
+    if (o.off) rkBgm.off = true;
+    if (o.vol != null) rkBgm.vol = Math.min(1, Math.max(RK_TV_VOLMIN, rkTvNum(o.vol, 0.25)));
+  } catch (e) {}
+}
+function rkBgmSave() {
+  try { localStorage.setItem(RK_BGM_KEY, JSON.stringify({ vol: rkBgm.vol, off: !!rkBgm.off })); } catch (e) {}
+}
+
+/* ── 스피커 단추 모양 | % 표시를 지금 상태에 맞춘다 ── */
+function rkBgmPaint() {
+  var frame = document.getElementById('tv-frame');
+  if (frame) { try { frame.classList.toggle('no-bgm', !RK_BGM_ON); } catch (e) {} }
+  var b = document.getElementById('tv-snd');
+  var p = document.getElementById('tv-pct');
+  if (b) {
+    b.textContent = (rkBgm.off || !RK_BGM_ON) ? '🔇' : (rkBgm.vol <= 0.4 ? '🔉' : '🔊');
+    b.setAttribute('aria-pressed', rkBgm.off ? 'true' : 'false');
+    b.setAttribute('aria-label', rkBgm.off ? '배경음악 켜기' : '배경음악 끄기');
+  }
+  if (p) p.textContent = (!RK_BGM_ON || rkBgm.off) ? 'OFF' : (Math.round(rkBgm.vol * 100) + '%');
+}
+
+function rkBgmTarget() { return rkBgm.duck ? Math.min(rkBgm.vol, 0.04) : rkBgm.vol; }
+
+/* 볼륨을 부드럽게 올리고 내린다 — 갑자기 크게 터지지 않게 */
+function rkBgmFadeTo(v, ms, after) {
+  var el = rkBgm.el;
+  if (!el) { if (after) { try { after(); } catch (e) {} } return; }
+  if (rkBgm.fade) { clearInterval(rkBgm.fade); rkBgm.fade = null; }
+  var from = rkTvNum(el.volume, 0);
+  var to = Math.min(1, Math.max(0, v));
+  var t0 = Date.now();
+  var dur = ms || 500;
+  rkBgm.fade = setInterval(function () {
+    var k = Math.min(1, (Date.now() - t0) / dur);
+    try { el.volume = from + (to - from) * k; } catch (e) {}
+    if (k >= 1) {
+      clearInterval(rkBgm.fade); rkBgm.fade = null;
+      if (after) { try { after(); } catch (e) {} }
+    }
+  }, 40);
+}
+
+/* ── 지금 장면의 무드(epic | tense | calm)로 음악을 바꾸고 아주 작게부터 올린다 ── */
+function rkBgmPlay(mood, soft) {
+  if (!RK_BGM_ON) return;
+  var el = rkBgm.el || document.getElementById('tv-bgm');
+  rkBgm.el = el;
+  if (!el) return;
+  var key = RK_BGM_FILES[mood] ? mood : 'epic';
+  var url = RK_TV_BASE + RK_BGM_FILES[key];
+  var changed = (rkBgm.mood !== key);
+  if (changed || el.getAttribute('src') !== url) {
+    rkBgm.mood = key;
+    try { el.setAttribute('src', url); } catch (e) {}
+    try { el.load(); } catch (e) {}
+    try { el.volume = 0; } catch (e) {}
+  }
+  if (rkBgm.off || rkBgm.duck || rkTv.mode !== 'tv') return;
+  var p = null;
+  try { p = el.play(); } catch (e) { p = null; }
+  if (p && p.then) {
+    p.then(function () {
+      rkBgm.blocked = false;
+      rkBgm.ready = true;
+      rkBgmFadeTo(rkBgmTarget(), changed ? 1100 : 420);
+    })['catch'](function () { rkBgm.blocked = true; });
+  } else {
+    rkBgmFadeTo(rkBgmTarget(), changed ? 1100 : 420);
+  }
+}
+
+/* ── AI가 읽는 동안 | 현장 영상을 녹화하는 동안은 음악을 낮춘다(ducking) ── */
+function rkBgmDuck(reason, on) {
+  if (!RK_BGM_ON) return;
+  var bit = (reason === 'rec') ? 1 : 2;
+  var before = rkBgm.duck;
+  if (on) rkBgm.duck = rkBgm.duck | bit;
+  else rkBgm.duck = rkBgm.duck & ~bit;
+  if (rkBgm.duck === before) return;
+  var el = rkBgm.el;
+  if (rkBgm.duck) {
+    rkBgmFadeTo(0, 240, function () { try { if (rkBgm.duck && el) el.pause(); } catch (e) {} });
+  } else if (!rkBgm.off && rkTv.mode === 'tv') {
+    rkBgmPlay(rkBgm.mood || 'epic', true);
+  }
+}
+
+/* ── 소리 끄기 | 켜기 (손가락 · 말 모두 이 두 함수를 쓴다) ── */
+function rkBgmSetOff(off, quiet) {
+  off = !!off;
+  if (!RK_BGM_ON) { if (!quiet) { try { setToast('🔇 배경음악은 웹 버전에서 들려 드려요.'); } catch (e) {} } return false; }
+  if (rkBgm.off === off) {
+    if (!quiet) { try { setToast(off ? '🔇 배경음악은 이미 꺼져 있어요.' : '🔊 배경음악이 이미 나오고 있어요.'); } catch (e) {} }
+    return !off;
+  }
+  rkBgm.off = off;
+  if (!rkBgm.off && rkBgm.vol < RK_TV_VOLMIN) rkBgm.vol = 0.25;
+  rkBgmSave();
+  rkBgmPaint();
+  var el = rkBgm.el || document.getElementById('tv-bgm');
+  rkBgm.el = el;
+  if (rkBgm.off) {
+    if (rkBgm.fade) { clearInterval(rkBgm.fade); rkBgm.fade = null; }
+    try { if (el) el.pause(); } catch (e) {}
+    if (!quiet) { try { setToast('🔇 배경음악을 껐어요. 🔊 를 누르면 다시 나와요.'); } catch (e) {} }
+  } else {
+    rkBgmPlay(rkBgm.mood || 'epic', true);
+    if (!quiet) { try { setToast('🔊 배경음악 ' + Math.round(rkBgm.vol * 100) + '% 로 켰어요.'); } catch (e) {} }
+  }
+  return !rkBgm.off;
+}
+function rkTvMute(quiet) { return rkBgmSetOff(!rkBgm.off, quiet); }
+
+/* ── 볼륨 맞추기 | 한 단계 올리고 내리기 ── */
+function rkTvVolSet(v, quiet) {
+  if (!RK_BGM_ON) return 0;
+  rkBgm.vol = Math.min(1, Math.max(RK_TV_VOLMIN, Math.round(v * 100) / 100));
+  if (rkBgm.off) rkBgm.off = false;
+  rkBgmSave();
+  rkBgmPaint();
+  rkBgmPlay(rkBgm.mood || 'epic', true);
+  if (!quiet) { try { setToast('🔊 배경음악 ' + Math.round(rkBgm.vol * 100) + '%'); } catch (e) {} }
+  return rkBgm.vol;
+}
+function rkTvVolStep(dir, quiet) {
+  rkTv.dir = dir > 0 ? 'up' : 'down';
+  rkTv.dirAt = Date.now();
+  return rkTvVolSet(rkBgm.vol + (dir > 0 ? RK_TV_STEP : -RK_TV_STEP), quiet);
+}
+
+/* ── 말로 하는 볼륨 조절 — “음악 꺼” · “소리 키워” · “조금 더” (띄어쓰기 무관) ── */
+function rkTvMusicCmd(text) {
+  if (!RK_BGM_ON) return false;
+  var t = String(text == null ? '' : text).toLowerCase().replace(/[\s.,!?~"'“”‘’·…\-_\/]+/g, '');
+  if (!t || t.length > 22) return false;
+  var bareQuiet = /^(무음|음소거|조용히|무음모드|소리없이)$/.test(t);
+  var bareDown = /^(조금|좀|더|한단계|한칸){0,2}(작게|작게해|작게해줘|줄여|줄여줘|낮춰|낮춰줘)$/.test(t);
+  var bareUp = /^(조금|좀|더|한단계|한칸){0,2}(크게|크게해|크게해줘|키워|키워줘|높여|높여줘)$/.test(t);
+  var bareMore = /^(더|조금더|좀더|한단계더|한칸더|더더)$/.test(t);
+  if (bareMore && rkTv.dir && (Date.now() - rkTv.dirAt) < 180000) {
+    rkTvVolStep(rkTv.dir === 'up' ? 1 : -1);
+    return true;
+  }
+  if (bareQuiet) { rkBgmSetOff(true, false); return true; }
+  if (bareDown) { rkTvVolStep(-1); return true; }
+  if (bareUp) { rkTvVolStep(1); return true; }
+  /* 음악을 가리키는 말이 있어야 나머지 명령으로 본다 — “카메라 꺼” 같은 다른 명령을 가로채지 않게 */
+  if (!/(음악|배경음악|브금|뮤직|소리|스피커|볼륨|노래)/.test(t)) return false;
+  if (/(카메라|촬영|녹화|영상|마이크|듣기|벨|전화|문자|알림)/.test(t)) return false;
+  if (/(꺼|끄|끔|정지|중지|멈춰|무음|오프|off)/.test(t)) { rkBgmSetOff(true, false); return true; }
+  if (/(켜|재생|틀어|플레이|play|시작)/.test(t)) { rkBgmSetOff(false, false); return true; }
+  if (/(줄|작게|낮|다운|down)/.test(t)) { rkTvVolStep(-1); return true; }
+  if (/(키|크게|높|업|up)/.test(t)) { rkTvVolStep(1); return true; }
+  return false;
+}
+
+/* ── TV 영상: 6편을 끊기지 않고 이어서 ── */
+function rkTvScene(n, autoplay) {
+  var v = rkTvVideo();
+  if (!v) return;
+  var total = RK_TV_SCENES.length || 1;
+  var i = ((n % total) + total) % total;
+  var sc = RK_TV_SCENES[i] || RK_TV_SCENES[0];
+  if (!sc) return;
+  rkTv.i = i;
+  var url = rkTvSrc(sc);
+  if (rkTv.src !== url) {
+    rkTv.src = url;
+    try { v.setAttribute('src', url); } catch (e) {}
+    try { v.load(); } catch (e) {}
+  }
+  var b = document.getElementById('tv-scene');
+  if (b) b.textContent = sc.badge;
+  var f = document.getElementById('tv-frame');
+  if (f) f.setAttribute('data-scene', String(i + 1));
+  rkTvPreload();
+  rkBgmPlay(sc.bgm, true);
+  if (autoplay !== false) rkTvPlay();
+}
+function rkTvNext() { rkTvScene(rkTv.i + 1, true); }
+
+/* 다음 편을 미리 받아 둔다 — 5초짜리라도 바뀔 때 하얗게 비지 않게 */
+function rkTvPreload() {
+  var p = rkTvPreEl();
+  if (!p || !RK_TV_SCENES.length) return;
+  var nx = RK_TV_SCENES[(rkTv.i + 1) % RK_TV_SCENES.length];
+  var url = rkTvSrc(nx);
+  if (p.getAttribute('src') === url) return;
+  try { p.setAttribute('src', url); } catch (e) {}
+  try { p.load(); } catch (e) {}
 }
 
 function rkTvBlocked() {
@@ -19089,7 +19437,7 @@ function rkTvBlocked() {
 function rkTvPlay() {
   var v = rkTvVideo();
   if (!v || rkTv.mode !== 'tv') return;
-  try { v.muted = rkTv.muted; } catch (e) {}
+  try { v.muted = true; } catch (e) {}   /* 영상 자체는 늘 소리 없음 — 소리는 배경음악이 낸다 */
   var p = null;
   try { p = v.play(); } catch (e) { p = null; }
   if (p && p.then) {
@@ -19097,6 +19445,7 @@ function rkTvPlay() {
       rkTv.fails = 0;
       var ov = document.getElementById('tv-play');
       if (ov) ov.hidden = true;
+      rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'epic', false);
     })['catch'](function () { rkTvBlocked(); });
   }
 }
@@ -19115,9 +19464,12 @@ function rkTvSet(mode) {
   var ov = document.getElementById('tv-play');
   if (rkTv.mode === 'tv') {
     rkTvPlay();
+    rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'epic', false);
   } else {
     if (ov) ov.hidden = true;
     if (v) { try { v.pause(); } catch (e) {} }
+    var el = rkBgm.el;
+    if (el) { try { el.pause(); } catch (e) {} }
   }
   try { if (window.__rkStat) window.__rkStat('tv_mode', rkTv.mode === 'tv' ? 'TV영상' : '하늘'); } catch (e) {}
 }
@@ -19125,39 +19477,45 @@ function rkTvSet(mode) {
 function rkTvToggle() {
   rkTvSet(rkTv.mode === 'tv' ? 'sky' : 'tv');
   setToast(rkTv.mode === 'tv'
-    ? '📺 TV 영상 화면으로 바꿨어요. 오른쪽 아래 스피커로 소리를 켤 수 있어요.'
+    ? '📺 TV 영상 화면으로 바꿨어요. 오른쪽 아래 스피커로 배경음악을 맞출 수 있어요.'
     : '🌤️ 하늘·캐릭터 무대로 돌아왔어요.');
-}
-
-function rkTvSound() {
-  var v = rkTvVideo();
-  if (!v) return;
-  rkTv.muted = !rkTv.muted;
-  try { v.muted = rkTv.muted; if (!rkTv.muted) v.volume = 1; } catch (e) {}
-  var b = document.getElementById('tv-snd');
-  if (b) {
-    b.textContent = rkTv.muted ? '🔇' : '🔊';
-    b.setAttribute('aria-label', rkTv.muted ? '영상 소리 켜기' : '영상 소리 끄기');
-  }
-  /* 소리를 켜는 그 손짓 안에서 재생해야 폰이 허락한다 */
-  if (!rkTv.muted) rkTvPlay();
-  setToast(rkTv.muted ? '🔇 영상 소리를 껐어요.' : '🔊 영상 소리를 켰어요.');
 }
 
 function rkTvBoot() {
   var v = rkTvVideo();
   rkTvChip();
-  if (!v) return;
-  try { v.muted = rkTv.muted; } catch (e) {}
-  try { v.setAttribute('playsinline', ''); } catch (e) {}
-  v.addEventListener('loadeddata', rkTvPlay);
-  v.addEventListener('canplay', rkTvPlay);
-  v.addEventListener('pause', function () {
-    if (rkTv.mode !== 'tv' || document.hidden) return;
-    if (!v.ended && v.readyState > 1) setTimeout(function () { if (rkTv.mode === 'tv' && v.paused) rkTvPlay(); }, 500);
+  rkBgmLoad();
+  rkBgmPaint();
+  if (v) {
+    try { v.muted = true; } catch (e) {}
+    try { v.setAttribute('playsinline', ''); } catch (e) {}
+    rkTvScene(0, true);
+    v.addEventListener('ended', function () { rkTv.bad = 0; rkTvNext(); });
+    v.addEventListener('error', function () {
+      /* 한 편이 안 열리면(전송 오류·미니앱) 조용히 다음 편으로 — 세 번 실패하면 멈춘다 */
+      if (rkTv.mode !== 'tv') return;
+      if (rkTv.bad++ >= RK_TV_SCENES.length) return;
+      setTimeout(function () { if (rkTv.mode === 'tv') rkTvNext(); }, 600);
+    });
+    v.addEventListener('loadeddata', rkTvPlay);
+    v.addEventListener('canplay', rkTvPlay);
+    v.addEventListener('playing', function () { rkTv.bad = 0; });
+    v.addEventListener('pause', function () {
+      if (rkTv.mode !== 'tv' || document.hidden) return;
+      if (!v.ended && v.readyState > 1) setTimeout(function () { if (rkTv.mode === 'tv' && v.paused) rkTvPlay(); }, 500);
+    });
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    if (rkTv.mode === 'tv') { rkTvPlay(); rkBgmPlay(rkBgm.mood || 'epic', false); }
   });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) rkTvPlay(); });
-  document.addEventListener('pointerdown', function () { if (rkTv.mode === 'tv' && v.paused) rkTvPlay(); }, { passive: true });
+  /* 첫 터치(브라우저가 요구하는 손짓) 한 번이면 영상도 음악도 함께 시작한다 */
+  document.addEventListener('pointerdown', function () {
+    if (rkTv.mode !== 'tv') return;
+    if (v && v.paused) rkTvPlay();
+    var el = rkBgm.el;
+    if (!rkBgm.off && (!el || el.paused)) rkBgmPlay(rkBgm.mood || (RK_TV_SCENES[rkTv.i] || {}).bgm || 'epic', false);
+  }, { passive: true });
   if (rkTv.mode === 'tv') rkTvPlay();
 }
 try { rkTvBoot(); } catch (e) {}
@@ -26516,6 +26874,9 @@ function rkQuoteFileRun(kind) {
 
 function respond(text) {
   var low = text.toLowerCase().replace(/\s+/g, ' ');
+  /* v66(#28464 · #28488 · #28493 · #28498 · #28507) — “음악 꺼” · “소리 키워” · “조금 더”처럼
+     배경음악 볼륨을 말로 조절한다(띄어쓰기 무관). 다른 명령·검색으로 새어 나가지 않게 가장 먼저 가로챈다. */
+  try { if (rkTvMusicCmd(text)) { awaiting = ''; return; } } catch (e) {}
   /* '몇 톤 차량인가요?' 팝업에서 고른 구간 — 이번 답변 한 번만 쓴다 */
   var forcedSec = rkTonSec;
   rkTonSec = 0;
