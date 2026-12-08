@@ -12632,6 +12632,29 @@ function naviNameStrict(q) {
   return naviPlaceHead(v).length >= 1;
 }
 
+/* v50(#25286 · #25329) — 같은 이름이 여러 지역에 있으면(부곡동·이마트) 내 위치에서 가장 가까운 곳.
+   이름이 꼭 같은 것을 먼저, 그다음 거리순. */
+function naviPickNearest(fs, q) {
+  var hasMine = false, mla = 0, mlo = 0;
+  try {
+    if (isFinite(parseFloat(lastLat)) && isFinite(parseFloat(lastLng))) { hasMine = true; mla = parseFloat(lastLat); mlo = parseFloat(lastLng); }
+  } catch (e) {}
+  var qn = naviNorm(q), best = null, bk = Infinity, bSame = false;
+  for (var i = 0; i < (fs || []).length; i++) {
+    var pr = fs[i].properties || {};
+    if (pr.countrycode && pr.countrycode !== 'KR') continue;
+    var cc = fs[i].geometry && fs[i].geometry.coordinates;
+    if (!cc || cc.length < 2) continue;
+    if (!pr.name) continue;
+    if (!naviNameAlike(pr.name, q)) continue;
+    var same = naviNorm(pr.name) === qn;
+    var km = 0;
+    if (hasMine) { try { km = haversineKm(mla, mlo, parseFloat(cc[1]), parseFloat(cc[0])); } catch (e) { km = 0; } }
+    if ((same && !bSame) || (same === bSame && km < bk)) { best = fs[i]; bk = km; bSame = same; }
+  }
+  return best;
+}
+
 function naviGeocodeOne(q, cb, ms, strict) {
   var qq = String(q || '').replace(/\s+/g, ' ').trim();
   if (!qq) { cb(null); return; }
@@ -12642,6 +12665,22 @@ function naviGeocodeOne(q, cb, ms, strict) {
     if (done) return;
     var fs = (j && j.features) || [];
     var pick = naviPickFeature(fs, qq);
+    /* v50(#25329) — 관련도 1순위가 아주 먼 동네(부곡동 199km)면 이름이 같은 더 가까운 곳으로 */
+    if (strict) {
+      var altPick = naviPickNearest(fs, qq0);
+      if (!pick) pick = altPick;
+      else if (altPick && altPick !== pick) {
+        try {
+          if (isFinite(parseFloat(lastLat)) && isFinite(parseFloat(lastLng))) {
+            var pcc = pick.geometry && pick.geometry.coordinates;
+            var d1 = pcc ? haversineKm(parseFloat(lastLat), parseFloat(lastLng), parseFloat(pcc[1]), parseFloat(pcc[0])) : 0;
+            var acc = altPick.geometry && altPick.geometry.coordinates;
+            var d2 = acc ? haversineKm(parseFloat(lastLat), parseFloat(lastLng), parseFloat(acc[1]), parseFloat(acc[0])) : 0;
+            if (d1 > 60 && d2 < d1) pick = altPick;
+          }
+        } catch (e) {}
+      }
+    }
     /* v50(#25329) — 이름이 전혀 다른 곳이면 버리고 다음 표기로 다시 묻는다 */
     if (pick && (!strict || naviNameAlike((pick.properties || {}).name, qq0))) {
       var pr0 = pick.properties || {};
@@ -12712,6 +12751,8 @@ function naviPlaceNameOnly(raw) {
   if (m) {
     if (m.index < 1) return null;                      /* '마트' · '역'처럼 종류만 말하면 주변 검색 */
     if (RK_PLACE_BARE.test(flat)) return null;
+    /* v50 — '이마트'처럼 짧은 브랜드+마트는 한 곳을 콕 집기보다 가까운 매장을 찾는 편이 낫다 */
+    if (/마트$/.test(flat) && flat.slice(0, m.index).length <= 2) return null;
     return {q: v, strong: true};
   }
   /* 끝낱말이 없어도 짧은 이름 한두 마디면 지오코딩으로 실제 장소인지 확인한다 */
