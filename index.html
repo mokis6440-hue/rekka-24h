@@ -13983,7 +13983,10 @@ function pfqTakeLoad(text) {
 
 /* 칸에 적힌 문구를 그룹별 선택값으로 나누어 읽는다 ('|' 왼쪽이 차량, 오른쪽이 유형 자리) */
 function pfqParse(v) {
-  var parts = String(v || '').split(/[|｜]/).map(function (s) { return s.replace(/\s+/g, ' ').trim(); });
+  /* v46(#24216) 구난 설정 괄호 '(투입 2대 · 윈치 1대 · 크레인 1대)'는
+     차종·특장·출동유형 낱말로 읽지 않는다(크레인 차종으로 잡히던 것 방지) */
+  var src0 = String(v || '').replace(/\s*\((?:투입|윈치|크레인)[^)]*\)\s*/g, ' ');
+  var parts = src0.split(/[|｜]/).map(function (s) { return s.replace(/\s+/g, ' ').trim(); });
   var out = {ton: '', carDom: '', carImp: '', truckDom: '', truckImp: '', special: '', load: '', type: '', vehExtra: [], typeExtra: []};
   parts.forEach(function (part, idx) {
     if (!part) return;
@@ -14070,7 +14073,7 @@ function pfqRender(bar) {
     var isR = st.type === '긴급구난';
     rxRow.hidden = !isR;
     if (isR) {
-      var rx0 = rkRxRead(inp ? inp.value : '');
+      var rx0 = rkRxRead(bar, inp ? inp.value : '');
       var rch = rxRow.querySelectorAll('.pfq-chip');
       for (var q0 = 0; q0 < rch.length; q0++) {
         var kk = rch[q0].getAttribute('data-rx');
@@ -14098,7 +14101,10 @@ function pfqToggle(btn) {
   var key = btn.getAttribute('data-k') || '';
   if (!PFQ_BY[key]) return;
   var v = btn.getAttribute('data-v') || '';
-  var st = pfqParse(inp.value);
+  var prevVal = String(inp.value || '');
+  var st = pfqParse(prevVal);
+  /* 설정 괄호는 pfqParse가 걸러 내므로, 다시 붙일 값을 먼저 챙긴다 */
+  var keepRx = (bar._rxRow && st.type === '긴급구난') ? rkRxRead(bar, prevVal) : null;
   st[key] = st[key] === v ? '' : v;
   /* 방금 고른 말이 직접 적은 자리에 또 남아 있으면 지워 같은 말이 두 번 들어가지 않게 한다 */
   st.vehExtra = st.vehExtra.filter(function (x) { return x !== v; });
@@ -14107,11 +14113,10 @@ function pfqToggle(btn) {
   pfqRender(bar);
   /* v46(#24231 · #24246) 출동 유형을 고르면 '현재상황 입력' 안내글을 그 유형에 맞춘다 */
   if (key === 'type') rkMemoHint(bar, st.type);
-  /* 긴급구난을 고르면 기본 설정(투입 1대 · 윈치 안 함 · 크레인 1대)을 함께 적고, 풀면 설정 글을 뺐다 */
+  /* 긴급구난을 고르면 설정(투입·윈치·크레인 대수)을 함께 적고, 풀면 설정 글을 뺐다 */
   if (bar._rxRow) {
-    if (st.type === '긴급구난') {
-      if (!/\(투입/.test(inp.value)) rkRxPick(bar, 'n', 1);
-    } else if (/\(투입/.test(inp.value)) {
+    if (st.type === '긴급구난') rkRxApply(bar, keepRx || {n: 1, w: 0, c: 1});
+    else if (/\(투입/.test(inp.value)) {
       var cl0 = String(inp.value).replace(/\s*\((?:투입|윈치|크레인)[^)]*\)/g, '').trim();
       if (cl0 !== inp.value) { pfqSetValue(inp, cl0); pfqRender(bar); }
     }
@@ -14258,24 +14263,31 @@ function rkMemoHint(bar, type) {
   if (ph) { try { memo.focus(); } catch (e) {} }
 }
 /* 긴급구난 설정 — 지금 값(기본 1대 · 윈치 0대 · 크레인 1대)을 읽는다 */
-function rkRxRead(t) {
-  var u = rescueUnits(t);
+function rkRxRead(bar, t) {
+  var s = String(t || '');
+  if (!/\(투입/.test(s) && bar && bar._rx) return {n: bar._rx.n, w: bar._rx.w, c: bar._rx.c};
+  var u = rescueUnits(s);
   return {n: u.n, w: u.w, c: u.c};
 }
 function rkRxText(rx) {
   return '(투입 ' + rx.n + '대 · ' + (rx.w ? '윈치 ' + rx.w + '대' : '윈치 안 함') + ' · ' + (rx.c ? '크레인 ' + rx.c + '대' : '크레인 안 함') + ')';
 }
-/* 설정을 바꾸면 '문의글 작성하기' 칸에 반영한다 — 예) 긴급구난(투입 2대 · 윈치 1대) */
+/* 설정을 '문의글 작성하기' 칸에 반영한다 — 예) 5톤 | 긴급구난 (투입 2대 · 윈치 1대 · 크레인 1대) */
+function rkRxApply(bar, rx) {
+  var inp = pfqCar(bar);
+  if (!inp) return;
+  bar._rx = {n: rx.n, w: rx.w, c: rx.c};
+  var baseVal = String(inp.value).replace(/\s*\((?:투입|윈치|크레인)[^)]*\)/g, '').trim();
+  pfqSetValue(inp, (baseVal + ' ' + rkRxText(rx)).trim());
+  pfqRender(bar);
+  if (bar._after) { try { bar._after(bar, null); } catch (e) {} }
+}
 function rkRxPick(bar, key, val) {
   var inp = pfqCar(bar);
   if (!inp) return;
-  var rx = rkRxRead(inp.value);
+  var rx = rkRxRead(bar, inp.value);
   rx[key] = val;
-  var baseVal = String(inp.value).replace(/\s*\((?:투입|윈치|크레인)[^)]*\)/g, '').trim();
-  var v = (baseVal + ' ' + rkRxText(rx)).trim();
-  pfqSetValue(inp, v);
-  pfqRender(bar);
-  if (bar._after) { try { bar._after(bar, null); } catch (e) {} }
+  rkRxApply(bar, rx);
 }
 
 /* 입력 패널을 연 직후 — 말풍선 맨 위가 아니라 방금 연 입력 칸이 보이게 스크롤한다 */
