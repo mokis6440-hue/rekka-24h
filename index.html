@@ -25617,12 +25617,26 @@ function custHistDel(i) {
   custHistRender();
   try { setToast('이용 기록 한 건을 지웠어요.'); } catch (e) {}
 }
+/* 전체 삭제 — 확인 창(confirm)은 미니앱 화면에서 뜨지 않으므로, 버튼을 한 번 더 누르는 방식으로 확인한다 */
+var custHistArm = 0, custHistArmT = null;
 function custHistClear() {
   var a = custHistLoad();
   if (!a.length) return;
-  var yes = true;
-  try { yes = window.confirm('내 이용 기록 ' + a.length + '건을 모두 지울까요?'); } catch (e) { yes = true; }
-  if (!yes) return;
+  var btn = custE('cr-hist-clear');
+  if (!custHistArm) {
+    custHistArm = 1;
+    if (btn) btn.textContent = '정말 모두 지울까요? (한 번 더)';
+    try { setToast('한 번 더 누르면 내 이용 기록 ' + a.length + '건이 모두 지워집니다.'); } catch (e) {}
+    clearTimeout(custHistArmT);
+    custHistArmT = setTimeout(function () {
+      custHistArm = 0;
+      if (btn) btn.textContent = '전체 삭제';
+    }, 4000);
+    return;
+  }
+  custHistArm = 0;
+  clearTimeout(custHistArmT);
+  if (btn) btn.textContent = '전체 삭제';
   custHistSave([]);
   custHistRender();
   try { setToast('내 이용 기록을 모두 지웠어요.'); } catch (e) {}
