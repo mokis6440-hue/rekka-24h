@@ -17597,7 +17597,7 @@ var rkCam = {
   seq: 0
 };
 
-var rkCamVoice = { on: false, rec: null, sid: 0, timer: null, last: 0, fails: 0 };
+var rkCamVoice = { on: false, rec: null, sid: 0, timer: null, last: 0, fails: 0, note: '' };
 
 function rkCamEl(id) { return document.getElementById(id); }
 function rkCamP2(n) { return (n < 10 ? '0' : '') + String(n); }
@@ -17798,14 +17798,15 @@ function rkCamStart(noAudio) {
     rkCam.starting = false;
     rkCam.stream = null;
     var n = (err && err.name) || '';
+    var ic = (rkCam.mode === 'video') ? '🎥' : '📷';   /* 동영상 모드면 기기 카메라도 🎥 */
     if (n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError') {
-      rkCamFallback('카메라 권한이 꺼져 있어요.', '브라우저 주소창 옆 자물쇠(사이트 설정)에서 카메라를 허용한 뒤 다시 열어 주세요. 바로 찍으시려면 아래 📷 기기 카메라 버튼을 쓰셔도 됩니다.');
+      rkCamFallback('카메라 권한이 꺼져 있어요.', '브라우저 주소창 옆 자물쇠(사이트 설정)에서 카메라를 허용한 뒤 다시 열어 주세요. 바로 찍으시려면 아래 ' + ic + ' 기기 카메라 버튼을 쓰셔도 됩니다.');
     } else if (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'OverconstrainedError') {
-      rkCamFallback('이 기기에서 카메라를 찾지 못했어요.', '아래 📷 기기 카메라 버튼으로 폰 카메라 앱을 열어 찍어 주세요.');
+      rkCamFallback('이 기기에서 카메라를 찾지 못했어요.', '아래 ' + ic + ' 기기 카메라 버튼으로 폰 카메라 앱을 열어 찍어 주세요.');
     } else if (n === 'NotReadableError' || n === 'TrackStartError') {
-      rkCamFallback('카메라를 다른 앱이 쓰고 있어요.', '카메라·영상통화 앱을 닫고 다시 열어 보시거나, 아래 📷 기기 카메라 버튼을 눌러 주세요.');
+      rkCamFallback('카메라를 다른 앱이 쓰고 있어요.', '카메라·영상통화 앱을 닫고 다시 열어 보시거나, 아래 ' + ic + ' 기기 카메라 버튼을 눌러 주세요.');
     } else {
-      rkCamFallback('카메라를 열지 못했어요.', '앱 안(미니앱)에서는 실시간 카메라가 막혀 있을 수 있어요. 아래 📷 기기 카메라 버튼으로 찍어 주세요.');
+      rkCamFallback('카메라를 열지 못했어요.', '앱 안(미니앱)에서는 실시간 카메라가 막혀 있을 수 있어요. 아래 ' + ic + ' 기기 카메라 버튼으로 찍어 주세요.');
     }
   };
   try {
@@ -18262,7 +18263,7 @@ function rkCamVoiceHint(msg) {
   var recOn = (recSt === 'recording');
   var paused = (recSt === 'paused');
   var s = '';
-  if (!rkCamVoice.on) s = '🎤 음성을 켜면 “촬영”·“오케이”·“닫아”로도 조작해요';
+  if (!rkCamVoice.on) s = rkCamVoice.note || '🎤 음성을 켜면 “촬영”·“오케이”·“닫아”로도 조작해요';
   else if (rkCam.shot) s = '“삭제”·“다시 찍어”로 방금 컷을 버리고, “닫아”라고 하면 닫아요';
   else if (paused) s = '“계속”·“이어서”로 이어 찍고, “정지”로 마무리해요';
   else if (recOn) s = '녹화 중 · “정지”·“스톱”·“오케이” 정지 · “잠깐” 일시정지'
@@ -18327,14 +18328,16 @@ function rkCamVoiceStart() {
     if (sid !== rkCamVoice.sid) return;
     var err = (ev && ev.error) || '';
     if (err === 'not-allowed' || err === 'service-not-allowed') {
+      rkCamVoice.note = '마이크 권한이 꺼져 있어 음성 명령을 쓸 수 없어요. 버튼으로 찍어 주세요.';
       rkCamVoiceStop();
-      rkCamVoiceHint('마이크 권한이 꺼져 있어 음성 명령을 쓸 수 없어요. 버튼으로 찍어 주세요.');
+      rkCamVoiceHint(rkCamVoice.note);
       return;
     }
     rkCamVoice.fails++;                       /* 계속 실패하면 배터리·요청을 아끼려고 대기를 광준다 */
     if (rkCamVoice.fails > 6) {
+      rkCamVoice.note = '음성 명령을 쓸 수 없는 환경이에요. 버튼으로 찍어 주세요.';
       rkCamVoiceStop();
-      rkCamVoiceHint('음성 명령을 쓸 수 없는 환경이에요. 버튼으로 찍어 주세요.');
+      rkCamVoiceHint(rkCamVoice.note);
       return;
     }
     rkCamVoiceArm(err === 'no-speech' ? 500 : 700);
@@ -18344,13 +18347,14 @@ function rkCamVoiceStart() {
     rkCamVoice.rec = null;
     if (rkCamVoice.on && rkCamIsOpen()) rkCamVoiceArm(320);
   };
-  try { rec.start(); rkCamVoice.fails = 0; }
+  try { rec.start(); rkCamVoice.fails = 0; rkCamVoice.note = ''; }
   catch (e) {
     rkCamVoice.rec = null;
     rkCamVoice.fails++;
     if (rkCamVoice.fails > 4) {
+      rkCamVoice.note = '음성 명령을 켤 수 없어요. 버튼으로 찍어 주세요.';
       rkCamVoiceStop();
-      rkCamVoiceHint('음성 명령을 켤 수 없어요. 버튼으로 찍어 주세요.');
+      rkCamVoiceHint(rkCamVoice.note);
       return;
     }
     rkCamVoiceArm(1000);
@@ -18360,9 +18364,10 @@ function rkCamVoiceOn() {
   var C = rkCamSpeechCtor();
   if (!C) {
     rkCamVoice.on = false;
+    rkCamVoice.note = '이 브라우저는 음성 명령을 지원하지 않아요. 버튼으로 찍어 주세요.';
     var btn0 = rkCamEl('cam-vbtn');
     if (btn0) { btn0.disabled = true; btn0.classList.remove('on'); btn0.textContent = '🎤 음성 명령 미지원'; }
-    rkCamVoiceHint('이 브라우저는 음성 명령을 지원하지 않아요. 버튼으로 찍어 주세요.');
+    rkCamVoiceHint(rkCamVoice.note);
     return;
   }
   rkCamVoice.on = true;
