@@ -9844,6 +9844,8 @@ function rkApplyView(st) {
   var fbody = document.getElementById('fv-body');
   var mview = document.getElementById('map-view');
   if (rkView !== 'panel') rkFoldClose();          /* 섹션 단독 창은 원래 자리로 돌려놓는다 */
+  /* v54 — 구난동의서 화면을 떠나면 현장 동의 녹음 | 서명 창 | 선택 팝업을 함께 정리한다 */
+  if (rkView !== 'panel') { try { if (window.rkConsentLeave) rkConsentLeave(); } catch (e) {} }
   if (rkView === 'panel' && fbody && !fbody.firstElementChild) rkView = 'menu';   /* 빈 단독 창은 목차로 */
   if (rkView === 'menu') {
     rkMenuShow();                                  /* 목차 창(7개 카드)을 띄운다 */
@@ -10071,6 +10073,8 @@ function rkOpenSection(sec) {
   var menu = document.getElementById('fv-menu');
   var title = document.getElementById('fv-title');
   if (!view || !body) return;
+  /* v54 — 구난동의서 창을 벗어나 다른 창으로 가면 현장 동의 녹음 | 서명 창을 먼저 정리한다 */
+  if (sec.id !== 'consent-box') { try { if (window.rkConsentLeave) rkConsentLeave(); } catch (e) {} }
   rkFoldClose();                               /* 이미 열린 단독 창은 먼저 원래 자리로 */
   foldHome = document.createComment('fold-slot');
   sec.parentNode.insertBefore(foldHome, sec);
@@ -22895,6 +22899,16 @@ var cnRec = {mr: null, chunks: [], mime: '', blob: null, url: '', startedAt: 0, 
              sr: null, srRestart: 0, noteTag: '', cNoteTag: '', timer: null};
 
 function cnEl(id) { return document.getElementById(id); }
+
+/* 구난동의서 화면을 떠날 때 — 녹음 중이면 멈추고, 서명 창 | 선택 팝업도 닫는다 */
+function rkConsentLeave() {
+  try { if (cnRec.mr && cnRec.mr.state !== 'inactive') consentRecStop(); } catch (e) {}
+  var ss = cnEl('sign-sheet');
+  if (ss && !ss.hidden) closeSignPad();
+  var dp = cnEl('doc-pick-sheet');
+  if (dp && !dp.hidden) closeDocPick();
+}
+window.rkConsentLeave = rkConsentLeave;
 function cnVal(id) { var e = cnEl(id); return e ? String(e.value == null ? '' : e.value).trim() : ''; }
 function cnSet(id, v) { var e = cnEl(id); if (e && v != null) e.value = String(v); }
 function cnEsc(s) {
