@@ -19556,9 +19556,21 @@ function bizSaveFrom(prefix) {
     bizStateAt(stId, '입력한 값이 없습니다. 기본 각인(렉카연대 | 1599-4984)을 씁니다.', true);
     return;
   }
+  /* v55 — 출동 업체 등록에서 넣은 구난형 차량번호·활동지역·보유 톤수는
+     계산서 사업자 정보를 고쳐 저장해도 함께 남긴다 (같은 저장소) */
+  var prevBiz = {};
+  try { prevBiz = bizLoad() || {}; } catch (e) { prevBiz = {}; }
+  ['truck', 'area', 'ton'].forEach(function (ek) {
+    if (prevBiz[ek] && !v[ek]) v[ek] = prevBiz[ek];
+  });
   var ok = true;
   try { localStorage.setItem(BIZ_KEY, JSON.stringify(v)); } catch (e) { ok = false; }
   if (ok) {
+    /* 계산서에서 고친 구난형 차량번호는 구난동의서에도 바로 반영 */
+    if (v.truck) {
+      try { localStorage.setItem('rk_consent_truck_v1', String(v.truck).replace(/\s+/g, '').slice(0, 16)); } catch (e) {}
+      try { if (typeof cnSet === 'function') cnSet('cn-truck', v.truck); } catch (e) {}
+    }
     bizStateAt(stId, '저장했어요 | 이 폰에만 보관합니다.');
     bizStateAt(other, '저장했어요 | 산출 내역과 표준요금표 이미지에 그대로 들어갑니다.');
     bizFillForm();
@@ -23550,8 +23562,13 @@ function consentBizSave() {
     if (st) st.textContent = '입력한 값이 없습니다.';
     return;
   }
+  /* v55 — 출동 업체 등록의 구난형 차량번호·활동지역·보유 톤수는 함께 남긴다 */
+  var prevB = {};
+  try { prevB = bizLoad() || {}; } catch (e) { prevB = {}; }
+  ['truck', 'area', 'ton'].forEach(function (ek) { if (prevB[ek] && !v[ek]) v[ek] = prevB[ek]; });
   try {
     localStorage.setItem(BIZ_KEY, JSON.stringify(v));
+    if (v.truck) { try { localStorage.setItem('rk_consent_truck_v1', String(v.truck).replace(/\s+/g, '').slice(0, 16)); } catch (e) {} }
     if (st) st.textContent = '저장했어요 | 이 폰에만 보관합니다.';
   } catch (e) {
     if (st) st.textContent = '이 브라우저에서는 저장이 안 돼요. 시크릿 모드를 끄고 다시 해 주세요.';
