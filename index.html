@@ -18688,6 +18688,8 @@ function respond(text) {
   /* 적재물 | 화물 수습 비용 — 현장 변수로 상담 안내 (#24340) */
   if (isRecoverCostAsk(low)) {
     awaiting = '';
+    /* 전복 | 구난 + 적재물 쏟아짐은 구난 요금과 함께 수습 안내를 붙인다 */
+    if (rescue && sec) { replyRescueFee(sec, risk, low); return; }
     replyRecoverCost(low);
     return;
   }
