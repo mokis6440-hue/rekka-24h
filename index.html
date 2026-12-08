@@ -12209,6 +12209,8 @@ function rkApplyView(st) {
     finishAiTyping();                        /* 대화를 닫으면 써지던 답변도 마저 완성 */
     /* 음성 상담을 열어 둔 채 첫 화면으로 오면 마이크 | 읽던 답변도 함께 멈춘다 */
     try { if (listening || recog) stopListening(); } catch (e) {}
+    /* v69(#29475) — 첫 화면으로 돌아오면 (직접 끈 게 아니면) 배경음악을 다시 켠다 */
+    try { rkBgmDuck('chat', false); } catch (eB) {}
     try { stopSpeaking(); } catch (e) {}
     var inp = document.getElementById('v-input');
     if (inp) { try { inp.blur(); } catch (e) {} }
@@ -12297,6 +12299,8 @@ function rkEnterChat(keepHome) {
   helloStop();
   if (rkView === 'home') rkPush('chat');   /* 첫 화면 → 대화: 뒤로가기 한 번이면 첫 화면으로 복귀 */
   if (!keepHome) document.body.classList.add('chatting');
+  /* v69(#29475) — 대화·음성으로 넘어가면 배경음악·사이렌·에어혼을 곧바로 멈춘다 */
+  try { rkBgmDuck('chat', true); } catch (e) {}
 }
 
 /* 들었지만 질문이 되지 못했을 때(무음·오류) 쌓아 둔 대화 칸을 되돌린다 */
@@ -19710,7 +19714,7 @@ function rkBgmPlay(mood, soft) {
 /* ── AI가 읽는 동안 | 현장 영상을 녹화하는 동안은 음악을 낮춘다(ducking) ── */
 function rkBgmDuck(reason, on) {
   if (!RK_BGM_ON) return;
-  var bit = (reason === 'rec') ? 1 : 2;
+  var bit = (reason === 'rec') ? 1 : (reason === 'chat') ? 4 : 2;   /* v69(#29475) — 대화·음성 중에는 4 */
   var before = rkBgm.duck;
   if (on) rkBgm.duck = rkBgm.duck | bit;
   else rkBgm.duck = rkBgm.duck & ~bit;
