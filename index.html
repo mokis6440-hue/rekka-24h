@@ -2248,8 +2248,9 @@
      (하늘 무대 전환 기능 자체는 rkTvSet('sky')·rkTvToggle() 로 남아 있다) */
   .tv-wx {
     position: absolute;
-    top: 8px;
-    right: 9px;
+    top: 10px;
+    left: 10px;                /* v69(#29245) — 오른쪽 위 선바이저를 가리지 않게 왼쪽 위 빈 하늘로 */
+    right: auto;
     z-index: 6;
     display: inline-flex;
     align-items: center;
@@ -2272,7 +2273,18 @@
     backdrop-filter: blur(4px);
     pointer-events: none;
   }
+  .tv-wx { flex-direction: column; align-items: flex-start; gap: 1px; }
+  .tv-wx .wx-main { display: inline-flex; align-items: center; gap: 4px; }
   .tv-wx .wx-ico { font-size: 12px; line-height: 1; }
+  /* v69(#29124) — 아랫줄: 💧80% · 🟢보통 54 (한 단계 작게, 영상을 가리지 않게) */
+  .tv-wx .wx-sub {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: -.1px;
+    line-height: 1.3;
+    opacity: .96;
+  }
+  .tv-wx .wx-sub[hidden] { display: none; }
   /* v67(#29001 · #29002) — 오른쪽 위 '하늘' 칩 아래 6개 장면 글씨 배지(🌆 노을출동 …)는 걷었다.
      영상을 가리지 않고 더 깔끔하게 보이도록. */
   /* ── v66(#28464 · #28488 · #28493 · #28498 · #28507) 볼륨 dock — TV 오른쪽 아래 ──
@@ -2330,20 +2342,62 @@
     font-variant-numeric: tabular-nums;
   }
   .tv-frame.no-bgm .tv-vol { display: none; }
+  /* ── v69(#29260) 📺 영상 터치 → 화면 가득 크게 | 다시 터치하면 원래대로 ──
+     같은 #tv-frame 과 같은 <video> 를 그대로 두고 CSS 만 바꾸므로 재생·8편 크로스페이드·
+     배경음악·볼륨이 0.01초도 끊기지 않는다. (position:fixed 는 조상에 transform 이 없어 화면 기준) */
+  .tv-frame { cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
+  body.tv-mode .tv-frame.tv-expanded,
+  .tv-frame.tv-expanded {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    aspect-ratio: auto;
+    border-radius: 0;
+    background-color: transparent; background-image: linear-gradient(#000, #000);
+    box-shadow: none;
+    z-index: 9999;
+    display: block;
+    cursor: zoom-out;
+  }
+  .tv-frame.tv-expanded .tv-video { object-fit: contain; }   /* 잘리지 않고 화면에 꽉 차게 */
+  .tv-frame.tv-expanded::after { display: none; }            /* 확대할 땐 위아래 어둡게를 걷는다 */
+  body.tv-zoom { overflow: hidden; }
+  body.tv-zoom .page { z-index: 9998; }                      /* 아래 대표번호 줄 위로 올린다 */
+  .tv-close { display: none; }
+  .tv-frame.tv-expanded .tv-close {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: max(10px, env(safe-area-inset-top));
+    right: 10px;
+    width: 38px;
+    height: 38px;
+    z-index: 12;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .35);
+    background-color: transparent; background-image: linear-gradient(rgba(10, 12, 20, .58), rgba(10, 12, 20, .58));
+    color: #fff;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  .tv-frame.tv-expanded .tv-close:active { transform: scale(.94); }
   /* TV 모드에서는 하늘·캐릭터 무대를 걷고, 큰 로고는 영상 왼쪽 아래 작은 워터마크로 */
   body.tv-mode .wx-stage,
   body.tv-mode .love-stage,
   body.tv-mode .sky,
   body.tv-mode .vstate { display: none !important; }
-  body.tv-mode .orb {
-    position: absolute;
-    left: 9px;
-    bottom: 9px;
-    width: 44px;
-    height: 44px;
-    z-index: 6;
-    opacity: .92;
-  }
+  /* v69(#29245) — TV 왼쪽 아래 워터마크 로고는 걷었다(트럭 바퀴를 가리지 않게).
+     같은 로고를 아래 초록 상담 버튼 오른쪽 끝의 동그란 로고로 옮겼다. */
+  body.tv-mode .orb { display: none !important; }
   body.tv-mode .orb .ring,
   body.tv-mode .orb .orb-wave,
   body.tv-mode .orb .orb-glow { display: none; }
@@ -6400,22 +6454,31 @@
      사람 옆모습(머리 | 어깨) + 입 앞에서 퍼지는 음파 2줄 라인 아이콘,
      v67(#28975 · #28977 · #28980) — 문구 오른쪽 끝 같은 줄에 작고 동그란 흰 아이콘 배지만 */
   .act-talk .talk-label { order: 1; }
+  /* v69(#29245) — 흰 원형 말하는 아이콘 자리에 렉카연대 원형 로고(34px) */
   .act-talk .talk-wave {
     order: 2;
     position: relative;
     flex: 0 0 auto;
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     padding: 0;
     margin: 0;
     border-radius: 50%;
     display: inline-grid;
     place-items: center;
+    overflow: hidden;
     background-color: transparent; background-image: linear-gradient(#ffffff, #ffffff);
-    border: 1px solid #ffffff;
+    border: 2px solid #ffffff;
     color: #047857;
     box-shadow: 0 2px 7px rgba(4, 120, 87, .26);
     pointer-events: none;
+  }
+  .act-talk .talk-wave img.talk-logo {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    border-radius: 50%;
   }
   .act-talk .talk-wave svg { width: 18px; height: 18px; display: block; color: #047857; stroke-width: 1.9; }
   body.chatting .act-talk .talk-wave { width: 26px; height: 26px; padding: 0; gap: 0; }
@@ -10055,7 +10118,7 @@
     <div class="center-spacer" aria-hidden="true"></div>
     <div class="orb-zone">
     <!-- ══ v66(#28413 · #28426 · #28621) 📺 TV 연속 영상 — 엑시언트 앞사바리 6계절·날씨가 끝없이 이어진다 ══ -->
-    <div class="tv-frame" id="tv-frame">
+    <div class="tv-frame" id="tv-frame" onclick="rkTvTap(event)">
       <!-- v68(#29055) — 레이어 A/B 를 겹쳐 두고, 끝나기 0.48초 전에 0.45초 디졸브로 넘긴다.
            뒤 레이어(B)는 다음 편을 미리 받아 첫 프레임까지 준비(readyState 3)해 둔다. -->
       <video class="tv-video on" id="tv-vid-a" src="assets/xcient-1-dusk.mp4" poster="assets/tv-poster.jpg"
@@ -10063,14 +10126,16 @@
              aria-label="렉카연대 대형렉카 엑시언트 앞사바리 — 봄·여름·가을·겨울과 날씨가 이어지는 영상(소리 없이 재생)"></video>
       <video class="tv-video" id="tv-vid-b" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
       <!-- v68(#29090 · #29093) — 위 줄에 있던 날씨 배지(☁️ 안산 6℃ 흐림)를 TV 오른쪽 위 모서리로 -->
-      <div class="wx-chip tv-wx" id="wx-chip" hidden aria-hidden="true"><span class="wx-ico" id="wx-chip-ico">☀️</span><span id="wx-chip-txt"></span></div>
-      <div class="tv-vol" id="tv-vol" role="group" aria-label="배경음악 볼륨">
+      <!-- v69(#29260) — 크게 보기(확대)일 때만 오른쪽 위에 뜨는 닫기 -->
+      <button type="button" class="tv-close" id="tv-close" onclick="event.stopPropagation(); rkTvExpandTo(false)" aria-label="영상 작게 보기 — 원래 화면으로">✕</button>
+      <div class="wx-chip tv-wx" id="wx-chip" hidden aria-hidden="true"><span class="wx-main"><span class="wx-ico" id="wx-chip-ico">☀️</span><span id="wx-chip-txt"></span></span><span class="wx-sub" id="wx-chip-sub" hidden></span></div>
+      <div class="tv-vol" id="tv-vol" role="group" aria-label="배경음악 볼륨" onclick="event.stopPropagation()">
         <button type="button" class="tv-snd" id="tv-snd" onclick="rkTvMute()" aria-pressed="false" aria-label="배경음악 끄기">🔉</button>
         <button type="button" class="tv-vbtn" id="tv-vol-dn" onclick="rkTvVolStep(-1)" aria-label="배경음악 볼륨 줄이기">−</button>
         <span class="tv-pct" id="tv-pct" aria-hidden="true">25%</span>
         <button type="button" class="tv-vbtn" id="tv-vol-up" onclick="rkTvVolStep(1)" aria-label="배경음악 볼륨 키우기">+</button>
       </div>
-      <div class="tv-play" id="tv-play" hidden><button type="button" onclick="rkTvPlay()">▶ 영상 재생</button></div>
+      <div class="tv-play" id="tv-play" hidden onclick="event.stopPropagation()"><button type="button" onclick="rkTvPlay()">▶ 영상 재생</button></div>
       <!-- v68(#29068) — 배경음악도 두 장을 번갈아 쓰며 1.2초 크로스페이드 -->
       <audio id="tv-bgm-a" loop preload="auto" playsinline></audio>
       <audio id="tv-bgm-b" loop preload="auto" playsinline></audio>
@@ -10483,7 +10548,7 @@
       <!-- ══ v65(#28080 · #28085 · #28173 · #28178) 🎙️ 계속 듣기 — 켜 두면 말하기를 누르지 않아도 계속 듣는다 ══ -->
       <button type="button" class="act-handsfree" id="rk-hf-btn" onclick="rkHfToggle()" aria-pressed="false" aria-label="계속 듣기 꺼짐 — 눌러서 켜기"><span class="hf-ic" aria-hidden="true">🎙️</span><span class="hf-tx">계속 듣기</span><span class="hf-st" aria-hidden="true">꺼짐</span><span class="hf-sw" aria-hidden="true"><i></i></span></button>
       <!-- ══ v67(#28975 · #28977 · #28980) 🟢 상담 막대 — '실시간 반응형 이제 말로 다한다' + 오른쪽 끝 동그란 사람 말하는 아이콘 1줄 ══ -->
-      <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 이제 말로 다한다 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-label">실시간 반응형 이제 말로 다한다</span><span class="talk-wave" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path class="w1" d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path class="w2" d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg></span></button>
+      <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 이제 말로 다한다 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-label">실시간 반응형 이제 말로 다한다</span><span class="talk-wave" aria-hidden="true"><img class="talk-logo" src="assets/logo.png" width="36" height="36" alt=""></span></button>
     </div>
 
     <form class="ask" onsubmit="return submitVoiceForm(event)">
@@ -19159,13 +19224,18 @@ function rkCamPickVideo(ev) {
    ③ ducking(TTS·녹화) · 하늘 무대 전환 · 데이터 절약 ▶ 버튼 · 오류 시 다음 편 건너뛰기는
       A/B 두 레이어 모두에서 그대로 동작한다.
    ④ 미니앱처럼 영상 한 편만 담는 곳은 레이어 한 장에 loop 로 계속 돈다. */
+/* v69(#29140 · #29163 · #29173 · #29188) — 7편(고속도로 정체를 뚫는 긴급 출동 6초)과
+   8편(전도된 대형트럭 사고현장 도착 후 후진 구난 자세 10초)을 더해 여덟 편이 끝없이 돈다.
+   두 편 모두 siren: 1 — 장면이 시작되면 경광등 사이렌이 함께 울린다. */
 var RK_TV_SCENES = [
   { f: 'xcient-1-dusk.mp4',   bgm: 'epic',  badge: '🌆 노을출동' },
   { f: 'xcient-2-rain.mp4',   bgm: 'tense', badge: '🌧️ 빗길출동' },
   { f: 'xcient-3-spring.mp4', bgm: 'calm',  badge: '🌸 봄 벚꽃' },
   { f: 'xcient-4-summer.mp4', bgm: 'epic',  badge: '🌊 여름 해안' },
   { f: 'xcient-5-autumn.mp4', bgm: 'calm',  badge: '🍁 가을 단풍' },
-  { f: 'xcient-6-snow.mp4',   bgm: 'calm',  badge: '❄️ 겨울 눈길' }
+  { f: 'xcient-6-snow.mp4',   bgm: 'calm',  badge: '❄️ 겨울 눈길' },
+  { f: 'xcient-7-traffic.mp4', bgm: 'tense', badge: '🚨 정체 긴급출동', siren: 1, sirenAt: 0 },
+  { f: 'xcient-8-reverse.mp4', bgm: 'tense', badge: '🚧 사고현장 후진', siren: 1, sirenAt: 0.5 }
 ];
 var RK_BGM_FILES = { epic: 'bgm-epic.mp3', tense: 'bgm-tense.mp3', calm: 'bgm-calm.mp3' };
 var RK_TV_BASE = 'assets/';
@@ -19177,7 +19247,7 @@ var RK_TV_FADE = 450;         /* 영상 크로스페이드(ms) — CSS .tv-video
 var RK_TV_LEAD = 0.48;        /* 영상이 끝나기 몇 초 전에 다음 편으로 넘어가기 시작할지 */
 var RK_BGM_FADE = 1200;       /* 배경음악 크로스페이드(ms) — 노래 한 곡이 끝나듯 */
 
-var rkTv = { mode: 'tv', fails: 0, i: 0, bad: 0, dir: '', dirAt: 0, act: 0, xfade: 0, wait: 0, preBad: 0 };
+var rkTv = { mode: 'tv', fails: 0, i: 0, bad: 0, dir: '', dirAt: 0, act: 0, xfade: 0, wait: 0, preBad: 0, turn: 0 };
 var rkBgm = { vol: 0.25, off: false, mood: '', el: null, els: [null, null], act: 0, blocked: false, duck: 0, fade: null, ready: false, started: false };
 
 /* ── 영상 레이어 두 장 | 소리 레이어 두 장 ── */
@@ -19381,6 +19451,7 @@ function rkBgmDuck(reason, on) {
         return function () { try { if (rkBgm.duck && e) e.pause(); } catch (err) {} };
       })(els[k]));
     }
+    rkSirenHalt();                       /* v69 — 읽기·녹화 중에는 사이렌을 울리지 않는다 */
   } else if (!rkBgm.off && rkTv.mode === 'tv') {
     rkBgmPlay(rkBgm.mood || 'epic', true);
   }
@@ -19407,6 +19478,7 @@ function rkBgmSetOff(off, quiet) {
         try { el.pause(); } catch (e1) {}
       })(els[k]);
     }
+    rkSirenHalt();                       /* v69 — 음소거하면 사이렌도 함께 걷는다 */
     if (!quiet) { try { setToast('🔇 배경음악을 껐어요. 🔊 를 누르면 다시 나와요.'); } catch (e) {} }
   } else {
     rkBgmPlay(rkBgm.mood || 'epic', true);
@@ -19459,7 +19531,138 @@ function rkTvMusicCmd(text) {
   return false;
 }
 
-/* ── TV 영상: 6편을 두 겹으로 겹쳐 두고 크로스페이드로 이어서 ── */
+/* ══ v69(#29152 · #29173) 🚨 경광등 사이렌 — 7편(정체 긴급출동)이 시작될 때와
+   8편(사고현장 도착·후진) 초반에 짧고 현실감 있는 이중 톤 wail→yelp 사이렌을 그 자리에서 합성한다.
+   · 파일을 받지 않는다(0KB) — Web Audio 오실레이터 | 로우패스 필터만 쓴다.
+   · 음소거(rkBgm.off) | 볼륨 0 | AI 읽기·녹화(ducking) | 하늘 무대 | 첫 터치 전(오디오 잠금)이면
+     절대 울리지 않고 조용히 넘어간다.
+   · 소리가 켜져 있으면 지금 배경음악 볼륨(rkBgm.vol)에 비례해 그 위로 울리고 스스로 페이드 아웃한다. */
+var RK_SIREN_ON = true;
+var RK_SIREN_GAIN = 0.55;      /* 배경음악 볼륨 대비 — 25%면 약 14%로, 음악을 덮지 않게 */
+var RK_SIREN_LEN = 2.5;        /* 울리는 길이(초) — 2.2~2.8초 사이 */
+var rkSiren = { ctx: null, master: null, nodes: [], timer: 0, at: 0 };
+
+function rkSirenCtx() {
+  if (rkSiren.ctx) return rkSiren.ctx;
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;                       /* 아이폰 앱 화면 등 — 조용히 넘어간다 */
+    rkSiren.ctx = new AC();
+  } catch (e) { rkSiren.ctx = null; }
+  return rkSiren.ctx;
+}
+/* 첫 터치에서 오디오 잠금을 풀어 둔다 — 소리는 내지 않는다 */
+function rkSirenUnlock() {
+  var ctx = rkSirenCtx();
+  if (!ctx) return;
+  try { if (ctx.state !== 'running' && ctx.resume) ctx.resume(); } catch (e) {}
+}
+/* 지금 울릴 수 있는 상태인가 — 하나라도 아니면 조용히 넘어간다 */
+function rkSirenAllow() {
+  if (!RK_SIREN_ON || !RK_BGM_ON) return false;
+  if (rkBgm.off || rkBgm.duck) return false;                       /* 음소거 | 읽기·녹화 중 */
+  if (!(rkTvNum(rkBgm.vol, 0) > 0.001)) return false;              /* 볼륨 0 */
+  if (rkTv.mode !== 'tv' || document.hidden) return false;         /* 하늘 무대 | 화면 꺼짐 */
+  return true;
+}
+/* 울리던 소리를 곧바로 걷는다(음소거 | 읽기 시작 | 하늘 무대) */
+function rkSirenHalt() {
+  if (rkSiren.timer) { try { clearTimeout(rkSiren.timer); } catch (e) {} rkSiren.timer = 0; }
+  var ctx = rkSiren.ctx, m = rkSiren.master, list = rkSiren.nodes || [];
+  rkSiren.master = null;
+  rkSiren.nodes = [];
+  if (!ctx || !m) return;
+  var t = ctx.currentTime;
+  try { m.gain.cancelScheduledValues(t); } catch (e0) {}
+  try { m.gain.setValueAtTime(Math.max(0.0001, rkTvNum(m.gain.value, 0.05)), t); } catch (e1) {}
+  try { m.gain.setTargetAtTime(0, t, 0.06); } catch (e2) {}
+  setTimeout(function () {
+    for (var i = 0; i < list.length; i++) {
+      try { list[i].stop(0); } catch (e3) {}
+      try { list[i].disconnect(); } catch (e4) {}
+    }
+    try { m.disconnect(); } catch (e5) {}
+  }, 320);
+}
+/* 사이렌 한 번 — wail 두 번 위에 yelp 세 번. 두 겹 톤을 로우패스로 눌러 귀에 거슬리지 않게. */
+function rkSirenTone(ctx, level) {
+  rkSirenHalt();                                  /* 겹쳐 울리지 않게 이전 소리를 먼저 걷는다 */
+  level = Math.max(0.012, Math.min(0.6, rkTvNum(level, 0.12)));
+  var t0 = ctx.currentTime + 0.04;
+  var len = RK_SIREN_LEN;
+  var master = ctx.createGain();
+  var lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(1650, t0);
+  lp.Q.setValueAtTime(0.6, t0);
+  var hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.setValueAtTime(300, t0);
+  lp.connect(hp);
+  hp.connect(master);
+  master.connect(ctx.destination);
+  master.gain.setValueAtTime(0, t0);
+  master.gain.linearRampToValueAtTime(level, t0 + 0.25);       /* 부드럽게 올라온다 */
+  master.gain.setValueAtTime(level, t0 + len - 0.5);
+  master.gain.linearRampToValueAtTime(0, t0 + len);            /* 스스로 페이드 아웃 */
+  var oscs = [];
+  function voice(mul, g, type) {
+    var o = ctx.createOscillator();
+    try { o.type = type; } catch (e) {}
+    o.__mul = mul;
+    var vg = ctx.createGain();
+    vg.gain.setValueAtTime(g, t0);
+    o.connect(vg);
+    vg.connect(lp);
+    o.frequency.setValueAtTime(640 * mul, t0);
+    try { o.start(t0); o.stop(t0 + len + 0.06); } catch (e2) {}
+    oscs.push(o);
+  }
+  voice(1, 1, 'triangle');        /* 본음 — 부드러운 삼각파 */
+  voice(2, 0.26, 'sine');         /* 한 옥타브 위 — 쌩~ 하는 공기감 */
+  voice(1.5, 0.14, 'sine');       /* 딸림음 — 두 겹 톤 */
+  function sweep(at, dur, f1, f2) {
+    for (var i = 0; i < oscs.length; i++) {
+      var o = oscs[i], mul = o.__mul || 1;
+      try {
+        o.frequency.setValueAtTime(f1 * mul, t0 + at);
+        o.frequency.linearRampToValueAtTime(f2 * mul, t0 + at + dur);
+      } catch (e) {}
+    }
+  }
+  /* wail — 640 ↔ 1180Hz 를 천천히 두 번(0.84초씩) */
+  sweep(0, 0.42, 640, 1180); sweep(0.42, 0.42, 1180, 640);
+  sweep(0.84, 0.42, 640, 1180); sweep(1.26, 0.42, 1180, 640);
+  /* yelp — 820 ↔ 1250Hz 를 빠르게 여섯 번(0.125초씩) */
+  sweep(1.68, 0.125, 820, 1250); sweep(1.805, 0.125, 1250, 820);
+  sweep(1.93, 0.125, 820, 1250); sweep(2.055, 0.125, 1250, 820);
+  sweep(2.18, 0.125, 820, 1250); sweep(2.305, 0.125, 1250, 820);
+  rkSiren.master = master;
+  rkSiren.nodes = oscs;
+}
+/* 장면이 바뀔 때 — 7편·8편이면 그 자리에서(8편은 조금 뒤에) 사이렌을 울린다 */
+function rkSirenPlay(sc, delay) {
+  if (!sc || !sc.siren) return false;
+  if (!rkSirenAllow()) return false;
+  var ctx = rkSirenCtx();
+  if (!ctx || ctx.state !== 'running') return false;       /* 아직 첫 터치 전 — 조용히 넘어간다 */
+  var now = Date.now();
+  if (now - rkSiren.at < 1200) return false;               /* 겹쳐 울리지 않게 */
+  var turn = rkTv.turn;
+  rkSiren.at = now;
+  var wait = Math.max(0, rkTvNum(delay, 0)) * 1000;
+  var go = function () {
+    rkSiren.timer = 0;
+    if (turn !== rkTv.turn) return;                        /* 그 사이 다음 편으로 넘어갔으면 울리지 않는다 */
+    if (!rkSirenAllow()) return;
+    try { rkSirenTone(ctx, rkTvNum(rkBgm.vol, 0.25) * RK_SIREN_GAIN); } catch (e) {}
+  };
+  if (wait > 0) { try { rkSiren.timer = setTimeout(go, wait); } catch (e) { go(); } }
+  else go();
+  return true;
+}
+
+/* ── TV 영상: 8편을 두 겹으로 겹쳐 두고 크로스페이드로 이어서 ── */
 function rkTvNextIdx() { var total = RK_TV_SCENES.length || 1; return (rkTv.i + 1) % total; }
 
 /* 장면을 곧바로(하드 컷으로) 바꾼다 — 첫 재생·오류 건너뛰기에서 쓴다 */
@@ -19483,8 +19686,10 @@ function rkTvScene(n, autoplay) {
   for (var k = 0; k < els.length; k++) { try { els[k].classList.toggle('on', els[k] === v); } catch (e3) {} }
   var f = document.getElementById('tv-frame');
   if (f) f.setAttribute('data-scene', String(i + 1));
+  rkTv.turn++;
   rkTvPreload();
   rkBgmPlay(sc.bgm, true);
+  rkSirenPlay(sc, sc.sirenAt);                 /* v69 — 7편·8편이면 경광등 사이렌 */
   if (autoplay !== false) rkTvPlay();
 }
 function rkTvNext() { rkTvScene(rkTv.i + 1, true); }
@@ -19572,7 +19777,9 @@ function rkTvXfade() {
     try { to.classList.add('on'); } catch (e4) {}
     try { from.classList.remove('on'); } catch (e5) {}
     rkTv.act = (els.indexOf(to) >= 0) ? els.indexOf(to) : rkTv.act;
+    rkTv.turn++;
     rkBgmPlay(sc.bgm, true);
+    rkSirenPlay(sc, sc.sirenAt);               /* v69 — 새 장면이 7편·8편이면 사이렌 */
     setTimeout(function () {
       /* 크로스페이드가 끝난 뒤 — 이전 레이어를 멈추고 그다음 편(idx+2)을 미리 받아 둔다 */
       try { if (from !== rkTvLayers()[rkTv.act]) from.pause(); } catch (e6) {}
@@ -19614,7 +19821,9 @@ function rkTvEndedFallback() {
   var p = null;
   try { p = to.play(); } catch (e3) { p = null; }
   if (p && p.then) p['catch'](function () { rkTvBlocked(); });
+  rkTv.turn++;
   rkBgmPlay(sc.bgm, true);
+  rkSirenPlay(sc, sc.sirenAt);                 /* v69 — 7편·8편이면 사이렌 */
   setTimeout(function () {
     try { if (from !== rkTvLayers()[rkTv.act]) from.pause(); } catch (e4) {}
     try { if (from !== rkTvLayers()[rkTv.act]) from.currentTime = 0; } catch (e5) {}
@@ -19665,12 +19874,79 @@ function rkTvSet(mode) {
   } else {
     if (ov) ov.hidden = true;
     rkTv.wait = 0;
+    rkSirenHalt();                       /* v69 — 하늘 무대에서는 사이렌을 걷는다 */
+    try { rkTvExpandTo(false); } catch (e4) {}
     for (var k = 0; k < els.length; k++) { try { els[k].pause(); } catch (e2) {} }
     rkBgmSync();
     var auds = rkBgm.els || [];
     for (var j = 0; j < auds.length; j++) { try { auds[j].pause(); } catch (e3) {} }
   }
   try { if (window.__rkStat) window.__rkStat('tv_mode', rkTv.mode === 'tv' ? 'TV영상' : '하늘'); } catch (e) {}
+}
+
+/* ── v69(#29260 · #29273) 영상 화면 확대 | 축소 ──
+   #tv-frame 에 tv-expanded 클래스만 붙이고 떼므로 영상이 끊기지 않는다. */
+function rkTvZoomOn() {
+  var f = document.getElementById('tv-frame');
+  if (!f) return false;
+  try { return f.classList.contains('tv-expanded'); } catch (e) { return false; }
+}
+function rkTvExpandTo(on) {
+  var f = document.getElementById('tv-frame');
+  if (!f) return false;
+  var want = (on === undefined) ? !rkTvZoomOn() : !!on;
+  if (want === rkTvZoomOn()) return want;
+  try { f.classList.toggle('tv-expanded', want); } catch (e0) {}
+  try { document.body.classList.toggle('tv-zoom', want); } catch (e1) {}
+  /* 확대해도 그 자리에서 이어서 재생한다(멈춰 있었으면 시작) */
+  try { var v = rkTvVideo(); if (want && v && v.paused) rkTvPlay(); } catch (e2) {}
+  try { if (window.__rkStat) window.__rkStat('tv_zoom', want ? '확대' : '축소'); } catch (e3) {}
+  return want;
+}
+/* 영상 본체를 터치하면 확대 ↔ 축소. 볼륨 dock·▶·✕ 는 건드리지 않는다. */
+function rkTvTap(ev) {
+  var t = ev && ev.target;
+  try {
+    if (t && t.closest && t.closest('.tv-vol, .tv-play, .tv-close')) return;
+  } catch (e) {}
+  rkTvExpandTo();
+}
+/* 말로 하는 확대 | 축소 — "영상 확대·화면 크게·늘려·키워·전체화면 / 영상 축소·작게·줄여·원래대로"
+   · 소리 | 음악 | 볼륨이 들어간 말은 배경음악 쪽(rkTvMusicCmd)으로 보낸다. */
+function rkTvZoomCmd(text) {
+  var t = String(text == null ? '' : text).toLowerCase().replace(/[\s.,!?~"'“”‘’·…\-_\/]+/g, '');
+  if (!t || t.length > 24) return false;
+  if (!document.getElementById('tv-frame')) return false;
+  if (/(소리|음악|볼륨|브금|배경음악|스피커|노래|마이크|카메라|촬영|녹화|벨|전화|문자)/.test(t)) return false;
+  var hasView = /(영상|화면|티비|tv|비디오|동영상)/.test(t);
+  var big = /(확대|크게|늘려|늘리|키워|키우|전체화면|풀화면|넓게|최대)/.test(t);
+  var small = /(축소|작게|줄여|줄이|원래대로|원래|되돌|복귀|돌려)/.test(t);
+  var on = rkTvZoomOn();
+  /* 확대 중의 "닫아 | 닫기 | 축소" — 가장 먼저 */
+  if (on && /^(닫아|닫기|닫아줘|닫어|닫아주세요|축소|줄여)$/.test(t)) {
+    rkTvExpandTo(false);
+    try { setToast('🔍 영상을 원래 크기로 되돌렸어요.'); } catch (e0) {}
+    return true;
+  }
+  if (!hasView) {
+    /* 영상·화면을 말하지 않아도, 확대/축소를 확실히 가리키는 짧은 말만 받는다
+       (예: "크게 해줘" · "늘려" · "원래대로" · "전체화면") — "조금 더" 같은 볼륨 말은 건드리지 않는다 */
+    /* 단 "크게" | "작게" | "키워" | "줄여" 만으로는 볼륨 명령(rkTvMusicCmd)이 먼저 잡도록 남겨 둔다 */
+    var bareBig = /^(조금|좀|더|한번|한단계)?(크게해|크게해줘|크게해주세요|늘려|늘려줘|확대|확대해|확대해줘|전체화면|풀화면)$/.test(t);
+    var bareSmall = /^(조금|좀|더|한번|한단계)?(작게해|작게해줘|작게해주세요|줄여줘|축소|축소해|축소해줘|원래대로|원래|되돌려|복귀)$/.test(t);
+    if (!bareBig && !bareSmall) return false;
+  }
+  if (small && !big) {
+    rkTvExpandTo(false);
+    try { setToast('🔍 영상을 원래 크기로 되돌렸어요.'); } catch (e1) {}
+    return true;
+  }
+  if (big) {
+    rkTvExpandTo(true);
+    try { setToast('🔍 영상을 화면 가득 크게 봐요. 다시 터치하거나 ✕ 를 누르면 원래대로 돌아와요.'); } catch (e2) {}
+    return true;
+  }
+  return false;
 }
 
 function rkTvToggle() {
@@ -19725,8 +20001,15 @@ function rkTvBoot() {
     if (document.hidden) return;
     if (rkTv.mode === 'tv') { rkTvPlay(); rkBgmPlay(rkBgm.mood || 'epic', false); }
   });
+  /* v69(#29260) — 컴퓨터에서 Esc 로도 크게 보기에서 나온다 */
+  try {
+    document.addEventListener('keydown', function (e) {
+      if (e && (e.key === 'Escape' || e.keyCode === 27)) rkTvExpandTo(false);
+    });
+  } catch (e3esc) {}
   /* 첫 터치(브라우저가 요구하는 손짓) 한 번이면 영상도 음악도 함께 시작한다 */
   document.addEventListener('pointerdown', function () {
+    rkSirenUnlock();                     /* v69 — 첫 손짓에 오디오 잠금을 풀어 둔다 */
     if (rkTv.mode !== 'tv') return;
     var v = rkTvVideo();
     if (v && v.paused) rkTvPlay();
@@ -22574,13 +22857,107 @@ function wxText() { return wxNow ? (wxNow.temp + '°C ' + wxNow.label) : ''; }
 function wxApiUrl(la, lo) {
   return 'https://api.open-meteo.com/v1/forecast?latitude=' + la + '&longitude=' + lo
     + '&current=temperature_2m,apparent_temperature,weather_code,precipitation,wind_speed_10m'
+    /* v69(#29124) — 지금 이 시간의 강수확률(hourly)도 함께 받는다 */
+    + '&hourly=precipitation_probability'
     + '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code'
     + '&timezone=auto&forecast_days=2';
+}
+
+/* 대기질 API 주소 (v69 #29124) — 미니앱 빌드가 이 함수만 자기 백엔드(api/air)로 바꾼다 */
+function wxAirUrl(la, lo) {
+  return 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + la + '&longitude=' + lo
+    + '&current=us_aqi,pm10,pm2_5&timezone=auto';
+}
+
+/* 대기질 등급 — 화면에는 한글만 (🔵좋음 · 🟢보통 · 🟡나쁨 · 🔴매우나쁨) */
+function wxAirGrade(a) {
+  a = Number(a);
+  if (!isFinite(a)) return null;
+  if (a <= 50) return { ico: '🔵', label: '좋음' };
+  if (a <= 100) return { ico: '🟢', label: '보통' };
+  if (a <= 200) return { ico: '🟡', label: '나쁨' };
+  return { ico: '🔴', label: '매우나쁨' };
 }
 
 /* 지역명 검색 API 주소 */
 function wxGeoUrl(q) {
   return 'https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=8&bbox=124.0,33.0,132.0,39.5';
+}
+
+/* ══ v69(#29223) 날씨 배지는 전부 한글 — 영문 도시명이 와도 화면에는 한글로만 ══
+   역지오코딩(Nominatim | BigDataCloud)은 한국어(accept-language=ko)로 묻지만, 답에 영문이
+   섞여 오거나(예: Gwangju) 아이피 위치(ipwho.is)가 영문이면 이 사전으로 한글로 바꾼다.
+   사전에 없는 영문(해외 주소)은 '현재 위치'로 — 영문이 화면에 뜨는 일은 없다. */
+var WX_CITY_KO = {
+  seoul: '서울', busan: '부산', daegu: '대구', incheon: '인천', gwangju: '광주', daejeon: '대전',
+  ulsan: '울산', sejong: '세종', jeju: '제주', seogwipo: '서귀포',
+  gyeonggi: '경기', gangwon: '강원', chungbuk: '충북', chungcheongbuk: '충북',
+  chungnam: '충남', chungcheongnam: '충남', jeonbuk: '전북', jeollabuk: '전북',
+  jeonnam: '전남', jeollanam: '전남', gyeongbuk: '경북', gyeongsangbuk: '경북',
+  gyeongnam: '경남', gyeongsangnam: '경남',
+  suwon: '수원', seongnam: '성남', yongin: '용인', hwaseong: '화성', pyeongtaek: '평택',
+  ansan: '안산', siheung: '시흥', gimpo: '김포', icheon: '이천', anseong: '안성',
+  yangpyeong: '양평', paju: '파주', uijeongbu: '의정부', bundang: '분당', ilsan: '일산',
+  ilsandong: '일산', ilsanseo: '일산', pangyo: '판교', dongtan: '동탄', hanam: '하남',
+  namyangju: '남양주', gwangmyeong: '광명', gunpo: '군포', osan: '오산', anyang: '안양',
+  gwacheon: '과천', guri: '구리', pocheon: '포천', yeoju: '여주', gapyeong: '가평',
+  yangpyeonggun: '양평', yeoncheon: '연천', dongducheon: '동두천', gimposi: '김포',
+  wonju: '원주', chuncheon: '춘천', gangneung: '강릉', sokcho: '속초', hoengseong: '횡성',
+  hongcheon: '홍천', yangyang: '양양', samcheok: '삼척', donghae: '동해', taebaek: '태백',
+  jeongseon: '정선', pyeongchang: '평창', yeongwol: '영월', inje: '인제', hwacheon: '화천',
+  yanggu: '양구', goseong: '고성', cheorwon: '철원',
+  cheongju: '청주', chungju: '충주', jecheon: '제천', eumseong: '음성', boeun: '보은',
+  okcheon: '옥천', yeongdong: '영동', jincheon: '진천', goesan: '괴산', danyang: '단양',
+  jeungpyeong: '증평', cheonan: '천안', asan: '아산', dangjin: '당진', seosan: '서산',
+  nonsan: '논산', hongseong: '홍성', boryeong: '보령', buyeo: '부여', seocheon: '서천',
+  yesan: '예산', taean: '태안', geumsan: '금산', gongju: '공주', gyeryong: '계룡',
+  cheongyang: '청양',
+  jeonju: '전주', iksan: '익산', gunsan: '군산', gimje: '김제', jeongeup: '정읍',
+  namwon: '남원', wanju: '완주', gochang: '고창', buan: '부안', imsil: '임실', muju: '무주',
+  jangsu: '장수', jinan: '진안', sunchang: '순창',
+  mokpo: '목포', suncheon: '순천', yeosu: '여수', gwangyang: '광양', naju: '나주',
+  damyang: '담양', gurye: '구례', boseong: '보성', jangheung: '장흥', gangjin: '강진',
+  haenam: '해남', yeongam: '영암', muan: '무안', hampyeong: '함평', yeonggwang: '영광',
+  jindo: '진도', wando: '완도', sinan: '신안', hwasun: '화순', gokseong: '곡성',
+  goheung: '고흥', jangseong: '장성',
+  pohang: '포항', gyeongju: '경주', gumi: '구미', andong: '안동', gimcheon: '김천',
+  changwon: '창원', gimhae: '김해', yangsan: '양산', geoje: '거제', jinju: '진주',
+  tongyeong: '통영', masan: '마산', jinhae: '진해', sacheon: '사천', miryang: '밀양',
+  geochang: '거창', haman: '함안', changnyeong: '창녕', hapcheon: '합천', uiryeong: '의령',
+  hamyang: '함양', sancheong: '산청', hadong: '하동', namhae: '남해',
+  uiseong: '의성', cheongsong: '청송', yeongyang: '영양', yeongdeok: '영덕',
+  cheongdo: '청도', goryeong: '고령', seongju: '성주', chilgok: '칠곡', yecheon: '예천',
+  bonghwa: '봉화', uljin: '울진', ulleung: '울릉', mungyeong: '문경', sangju: '상주',
+  yeongju: '영주', yeongcheon: '영천', gunwi: '군위',
+  gangnam: '강남', seocho: '서초', songpa: '송파', gangdong: '강동',
+  yeongdeungpo: '영등포', mapo: '마포', nowon: '노원', gangseo: '강서', jongno: '종로',
+  yongsan: '용산', seongdong: '성동', gwangjin: '광진', dongdaemun: '동대문',
+  jungnang: '중랑', seongbuk: '성북', gangbuk: '강북', dobong: '도봉', eunpyeong: '은평',
+  seodaemun: '서대문', yangcheon: '양천', guro: '구로', geumcheon: '금천', dongjak: '동작',
+  gwanak: '관악', suseong: '수성', dalseo: '달서', yuseong: '유성', daedeok: '대덕',
+  namdong: '남동', bupyeong: '부평', yeonsu: '연수', gwangsan: '광산', ulju: '울주',
+  sujeong: '수정', jungwon: '중원', bundanggu: '분당'
+};
+
+/* 낱말 → 한글 동네 이름(짧게). 한글이면 그대로 다듬고, 영문이면 사전, 못 찾으면 ''. */
+function wxAreaKo(v) {
+  var s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  if (!/[가-힣]/.test(s)) {
+    /* 영문 — 소문자 알파벳만 남겨 사전에서 찾는다 (Gwangju-si | Ansan City | SEOUL) */
+    var key = s.toLowerCase().replace(/[^a-z]/g, '');
+    var hit = WX_CITY_KO[key];
+    if (!hit) hit = WX_CITY_KO[key.replace(/(si|gun|gu|city|do)$/, '')];
+    if (!hit) hit = WX_CITY_KO[key.replace(/-(si|gun|gu|city|do)$/, '')];
+    return hit || '';
+  }
+  /* 한글 — '경기도 안산시'는 뒤 낱말, '광주광역시'는 앞 낱말을 쓴다 */
+  var p = s.split(' ');
+  var nm = p[0] || '';
+  if (/도$/.test(nm) && p[1]) nm = p[1];
+  nm = nm.replace(/(특별시|광역시|특례시|특별자치시|특별자치도|시|군|구)$/, '');
+  if (!/[가-힣]/.test(nm)) return '';
+  return nm;
 }
 
 /* 시 | 군 | 구 중심 좌표 — 지역명만 말해도 바로 조회한다 */
@@ -22628,6 +23005,50 @@ var WX_PLACES = {
 
 var wxCache = {};
 
+/* ══ v69(#29124) 대기질(US AQI) — 기상과 따로 한 번 더 묻고, 받으면 칩에 붙인다 ══ */
+var wxAirCache = {}, wxAirBusy = {};
+function wxAirQuery(lat, lng, cb) {
+  if (!lat || !lng) { if (cb) cb(null); return; }
+  var la = Number(lat).toFixed(2), lo = Number(lng).toFixed(2);
+  var key = la + ',' + lo, now = Date.now();
+  var hit = wxAirCache[key];
+  if (hit && (now - (hit.at || 0)) < 600000) { wxAirApply(key, hit); if (cb) cb(hit); return; }
+  if (wxAirBusy[key]) return;
+  wxAirBusy[key] = 1;
+  var done = false, timer = null, ctl = null;
+  function fin(v) {
+    if (done) return;
+    done = true;
+    try { delete wxAirBusy[key]; } catch (e0) {}
+    try { clearTimeout(timer); } catch (e1) {}
+    if (v) { wxAirCache[key] = v; wxAirApply(key, v); }
+    if (cb) cb(v || null);
+  }
+  timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e2) {} fin(null); }, 6000);
+  try {
+    var opt = {cache: 'no-store'};
+    if (window.AbortController) { ctl = new AbortController(); opt.signal = ctl.signal; }
+    fetch(wxAirUrl(la, lo), opt).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      var c = j && j.current;
+      if (!c || typeof c.us_aqi !== 'number') { fin(null); return; }
+      fin({aqi: Math.round(c.us_aqi),
+           pm10: (typeof c.pm10 === 'number') ? Math.round(c.pm10) : null,
+           pm25: (typeof c.pm2_5 === 'number') ? Math.round(c.pm2_5) : null,
+           at: Date.now()});
+    }).catch(function () { fin(null); });
+  } catch (e3) { fin(null); }
+}
+/* 받은 대기질을 지금 보이는 그 자리 날씨에만 붙이고 칩을 다시 그린다 */
+function wxAirApply(key, v) {
+  if (!v || !wxHero.now) return;
+  try {
+    if (wxHero.cell && wxHero.cell !== key) return;
+    wxHero.now.aqi = v.aqi;
+    wxHero.now.pm10 = v.pm10;
+    wxHeroChip();
+  } catch (e) {}
+}
+
 /* 좌표 → 기상(10분 재사용). cb가 없으면 요금 안내 줄만 갱신한다 */
 function wxQuery(lat, lng, cb) {
   if (!lat || !lng) { if (cb) cb(null); return; }
@@ -22652,12 +23073,20 @@ function wxQuery(lat, lng, cb) {
       if (!c || typeof c.weather_code === 'undefined' || typeof c.temperature_2m === 'undefined') { finish(null); return; }
       var dd = j.daily || {};
       function at(a, i) { return (a && typeof a[i] === 'number') ? a[i] : null; }
+      /* v69(#29124) — 지금 시각(현지)에 해당하는 시간대의 강수확률 */
+      var hh = j.hourly || {};
+      var ht = hh.time || [], hp = hh.precipitation_probability || [];
+      var hAt = String(c.time || '').slice(0, 13), popNow = null;
+      for (var hi = 0; hi < ht.length; hi++) {
+        if (String(ht[hi]).slice(0, 13) === hAt && typeof hp[hi] === 'number') { popNow = Math.round(hp[hi]); break; }
+      }
       var d = {temp: Math.round(c.temperature_2m),
                feels: Math.round(typeof c.apparent_temperature === 'number' ? c.apparent_temperature : c.temperature_2m),
                code: c.weather_code, label: wxLabel(c.weather_code), bad: wxBad(c.weather_code),
                rain: Number(c.precipitation || 0), wind: Math.round(Number(c.wind_speed_10m || 0)),
                hi: at(dd.temperature_2m_max, 0), lo: at(dd.temperature_2m_min, 0),
                pop: at(dd.precipitation_probability_max, 0),
+               popNow: popNow,
                hi2: at(dd.temperature_2m_max, 1), lo2: at(dd.temperature_2m_min, 1),
                code2: at(dd.weather_code, 1),
                at: Date.now()};
@@ -22669,6 +23098,7 @@ function wxQuery(lat, lng, cb) {
       wxCache[key] = d;
       wxNow = d;
       wxKey = key;
+      try { wxAirQuery(Number(lat), Number(lng)); } catch (eAir) {}   /* v69 — 대기질은 따로 */
       try { updateReportPreview(); } catch (e) {}
       var lines = document.querySelectorAll('.wx-line');
       for (var i = 0; i < lines.length; i++) {
@@ -22705,7 +23135,7 @@ function wxFxKind(code) {
   return 'sun';
 }
 
-var wxHero = {area: '', now: null, kind: '', part: '', raf: 0, parts: [], splash: [], gust: [], hot: false, windy: false,
+var wxHero = {area: '', now: null, cell: '', kind: '', part: '', raf: 0, parts: [], splash: [], gust: [], hot: false, windy: false,
   last: 0, cv: null, ctx: null, w: 0, h: 0, dpr: 1};
 var loveLookB = false;      /* 산책 캐릭터 옷 코디 A | B — 26초마다 갈아입는다 */
 
@@ -22799,22 +23229,35 @@ function wxThemeApply() {
   }
 }
 
-/* 칩: '안산 🌧️ 11℃ 비' — 지역명 | 아이콘 | 기온 | 날씨 */
+/* 칩 (v69 #29124 · #29223) — 두 줄, 전부 한글
+   윗줄: 🌧️ 안산 6℃ 흐림   ·   아랫줄: 💧80% · 🟢보통 54  (강수확률 · 대기질) */
 function wxHeroChip() {
   var chip = document.getElementById('wx-chip');
   var d = wxHero.now;
   if (!chip || !d) return;
+  var area = wxAreaKo(wxHero.area) || wxHero.area || '';
   var ic = document.getElementById('wx-chip-ico');
   var tx = document.getElementById('wx-chip-txt');
+  var sb = document.getElementById('wx-chip-sub');
+  var main = (area ? area + ' ' : '') + d.temp + '℃ ' + d.label;
   if (ic) ic.textContent = wxIcon(d.code);
-  if (tx) tx.textContent = (wxHero.area ? wxHero.area + ' ' : '') + d.temp + '℃ ' + d.label;
+  if (tx) tx.textContent = main;
+  var bits = [], aria = [];
+  var pop = (typeof d.popNow === 'number') ? d.popNow : ((typeof d.pop === 'number') ? d.pop : null);
+  if (pop != null && pop >= 0) { bits.push('💧' + pop + '%'); aria.push('강수확률 ' + pop + '%'); }
+  var g = (typeof d.aqi === 'number') ? wxAirGrade(d.aqi) : null;
+  if (g) { bits.push(g.ico + g.label + ' ' + d.aqi); aria.push('대기질 ' + g.label + ' ' + d.aqi); }
+  if (sb) { sb.textContent = bits.join(' · '); sb.hidden = !bits.length; }
   chip.hidden = false;
+  try { chip.setAttribute('aria-label', main + (aria.length ? ' · ' + aria.join(' · ') : '')); } catch (eA) {}
+  chip.title = main + (aria.length ? ' · ' + aria.join(' · ') : '');
   try { wxFxStart(wxFxKind(d.code), d); } catch (e) {}
 }
 
 /* 이 지역 날씨로 무대 | 칩 갱신 */
 function wxHeroWeather(lat, lng) {
   if (!lat || !lng) return;
+  wxHero.cell = Number(lat).toFixed(2) + ',' + Number(lng).toFixed(2);
   wxQuery(lat, lng, function (d) {
     if (!d) return;
     wxHero.now = d;
@@ -22822,15 +23265,13 @@ function wxHeroWeather(lat, lng) {
   });
 }
 
-/* 좌표 → 동네 이름(짧게: 안산시 → 안산) */
+/* 좌표 → 동네 이름(짧게: 안산시 → 안산) — 영문이 오면 한글로 바꾸고, 못 바꾸면 '현재 위치' */
 function wxHeroAreaSet(lat, lng) {
   if (!lat || !lng) return;
   try {
     nearbyReverse(lat, lng, 3500, function (j) {
-      var p = String(nearbyPlaceName(j) || '').split(' ');
-      var nm = p[0] || '';
-      if (/도$|특별시$|광역시$/.test(nm) && p[1]) nm = p[1];
-      nm = nm.replace(/(특별시|광역시|특례시|시)$/, '');
+      var raw = String(nearbyPlaceName(j) || '').trim();
+      var nm = wxAreaKo(raw) || (raw ? '현재 위치' : '');
       if (nm) { wxHero.area = nm; wxHeroChip(); }
     });
   } catch (e) {}
@@ -23222,7 +23663,7 @@ function wxIpLocate(cb) {
     fetch('https://ipwho.is/', {cache: 'no-store'}).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || j.success === false || !j.latitude || !j.longitude) { fin(null); return; }
-        fin({lat: j.latitude, lng: j.longitude, city: String(j.city || '').replace(/\s*(특별시|광역시|특례시|시)$/, '')});
+        fin({lat: j.latitude, lng: j.longitude, city: wxAreaKo(j.city) || '현재 위치'});
       }).catch(function () { fin(null); });
   } catch (e) { fin(null); }
 }
@@ -27095,6 +27536,7 @@ function respond(text) {
   var low = text.toLowerCase().replace(/\s+/g, ' ');
   /* v66(#28464 · #28488 · #28493 · #28498 · #28507) — “음악 꺼” · “소리 키워” · “조금 더”처럼
      배경음악 볼륨을 말로 조절한다(띄어쓰기 무관). 다른 명령·검색으로 새어 나가지 않게 가장 먼저 가로챈다. */
+  try { if (rkTvZoomCmd(text)) { awaiting = ''; return; } } catch (e) {}
   try { if (rkTvMusicCmd(text)) { awaiting = ''; return; } } catch (e) {}
   /* '몇 톤 차량인가요?' 팝업에서 고른 구간 — 이번 답변 한 번만 쓴다 */
   var forcedSec = rkTonSec;
