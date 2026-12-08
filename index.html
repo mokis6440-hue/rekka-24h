@@ -7365,6 +7365,220 @@
   .qi-share { border: 1.5px solid #bfdbfe; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); color: #1d4ed8; }
   .qi-share[hidden] { display: none; }
   .qi-close { border: 1.5px solid var(--border); background-color: transparent; background-image: linear-gradient(var(--bg-2), var(--bg-2)); color: var(--muted); }
+  /* ══ v54(#25852·#25859·#25864·#25869·#25874·#25879·#25884·#25889·#25894·#25899·#25904·#25909·#25914·#25919·#25952)
+     ✍️ 구난동의서 — '표준요금계산서 | 구난동의서' 선택 팝업 · 법정 [별지 제15호서식] 서식 ·
+     큰 화면 전자서명 · 현장 동의 녹음 · 완제품 PNG ══ */
+  /* 첫 화면 버튼 — 계산서와 동의서를 함께 여는 버튼 */
+  .calc-cta .cc-tag.doc { background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%); box-shadow: 0 2px 6px rgba(109, 40, 217, 0.24); }
+  .calc-cta .cc-split { padding: 0 1px; color: #7c3aed; font-weight: 900; }
+  /* ── 무엇을 열까요? 선택 팝업 ── */
+  .docpick-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 128;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 10px calc(12px + env(safe-area-inset-bottom, 0px));
+    background-color: transparent; background-image: linear-gradient(rgba(17, 24, 39, 0.62), rgba(17, 24, 39, 0.62));
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+  .docpick-sheet[hidden] { display: none; }
+  .dp-card { max-width: 400px; border-color: #ddd6fe; }
+  .dp-card .ca-title { font-size: 19px; letter-spacing: -0.6px; }
+  .dp-card .ca-btn { width: 100%; text-align: center; }
+  .dp-card .ca-btn .ca-lbl { font-size: 16.5px; }
+  .dp-card .dp-calc {
+    background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+    border-color: #be123c; color: #fff;
+    box-shadow: 0 8px 20px rgba(225, 29, 72, 0.28);
+  }
+  .dp-card .dp-consent {
+    background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 56%, #6d28d9 100%);
+    border-color: #6d28d9; color: #fff;
+    box-shadow: 0 8px 20px rgba(109, 40, 217, 0.28);
+  }
+  .dp-card .dp-consent .ca-tel { color: #f3e8ff; }
+  .dp-card .dp-note { margin: 10px 2px 0; font-size: 11px; line-height: 1.55; font-weight: 700; color: #6b7280; word-break: keep-all; }
+  /* ── 구난동의서 시트 ── */
+  .cs-lead {
+    margin: 8px 0 10px;
+    padding: 10px 12px;
+    border: 1.5px solid #ddd6fe;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #faf7ff 0%, #f3eeff 100%);
+    color: #4c1d95;
+    font-size: 11.5px;
+    line-height: 1.6;
+    font-weight: 800;
+    word-break: keep-all;
+  }
+  .cs-lead b { color: #6d28d9; }
+  .cs-pull { display: flex; gap: 6px; margin: 0 0 9px; }
+  .cs-pull button {
+    flex: 1 1 0;
+    padding: 11px 8px;
+    border-radius: 12px;
+    border: 1.5px solid #c7d2fe;
+    background: linear-gradient(135deg, #f5f7ff 0%, #eef2ff 100%);
+    color: #3730a3;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: -0.3px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cs-pull button:active { transform: translateY(1px); }
+  .cs-pull button.to-calc { flex: 0 0 auto; border-color: #f9a8d4; background: linear-gradient(135deg, #fff7fb 0%, #ffe4f0 100%); color: #be123c; }
+  .cs-loc-act { grid-column: 1 / -1; display: flex; justify-content: flex-end; margin-top: -2px; }
+  .cs-loc-act button {
+    padding: 7px 11px; border-radius: 999px; border: 1.5px solid #bfdbfe;
+    background-color: transparent; background-image: linear-gradient(#eff6ff, #eff6ff); color: #1d4ed8; font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer;
+  }
+  /* 업체 정보 박스 */
+  .cs-biz { grid-column: 1 / -1; border: 1.5px dashed #f2c4d4; border-radius: 13px; padding: 9px 10px 10px; background-color: transparent; background-image: linear-gradient(#fffdfe, #fffdfe); }
+  .cs-biz-ttl { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10.5px; font-weight: 900; color: #9d174d; letter-spacing: -0.2px; }
+  .cs-biz-ttl em { font-style: normal; font-size: 9.5px; font-weight: 800; color: #a78bfa; }
+  .cs-biz-view { margin: 5px 0 7px; font-size: 11px; line-height: 1.65; font-weight: 700; color: #3f3a46; word-break: keep-all; }
+  .cs-biz-view b { font-size: 12px; font-weight: 900; color: #1f2430; }
+  .cs-biz-view span { display: block; }
+  .cs-biz-view .cs-biz-empty { color: #9ca3af; font-size: 10.5px; }
+  .cs-biz-edit {
+    width: 100%; padding: 9px; border-radius: 10px; border: 1.5px solid #f9a8d4;
+    background-color: transparent; background-image: linear-gradient(#fff6fa, #fff6fa); color: #be123c; font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer;
+  }
+  .cs-biz-edit:active { transform: translateY(1px); }
+  .cs-biz-form[hidden] { display: none; }
+  .cs-biz-form .calc-f { margin-top: 6px; }
+  .cs-biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 7px; }
+  .cs-biz-grid label { display: flex; flex-direction: column; gap: 2px; font-size: 10px; font-weight: 800; color: var(--muted); }
+  .cs-biz-grid label.wide { grid-column: 1 / -1; }
+  .cs-biz-grid input {
+    width: 100%; padding: 8px; border: 1.5px solid var(--border); border-radius: 9px;
+    background-color: transparent; background-image: linear-gradient(var(--card), var(--card)); color: var(--text); font-family: inherit; font-size: 11.5px; font-weight: 700;
+  }
+  .cs-biz-act { display: flex; gap: 6px; margin-top: 7px; }
+  .cs-biz-act button { flex: 1 1 0; padding: 9px; border-radius: 10px; font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer; border: 1.5px solid #e5e7eb; background-color: transparent; background-image: linear-gradient(#f8fafc, #f8fafc); color: #475569; }
+  .cs-biz-act button.ok { border-color: #a78bfa; background: linear-gradient(135deg, #c4b5fd 0%, #8b5cf6 100%); color: #fff; }
+  .cs-biz-state { display: block; margin-top: 5px; font-size: 10.5px; font-weight: 800; color: #7c3aed; }
+  /* 요금 */
+  .cs-fee-total { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; margin-top: -2px; }
+  .cs-fee-total span { flex: 0 0 auto; font-size: 11px; font-weight: 900; color: #be123c; }
+  .cs-fee-total input {
+    flex: 1 1 auto; padding: 10px; border: 1.5px solid #f9a8d4; border-radius: 10px;
+    background-color: transparent; background-image: linear-gradient(#fff8fb, #fff8fb); color: #9d174d; font-family: inherit; font-size: 15px; font-weight: 900; text-align: right;
+  }
+  /* 동의 문구 */
+  .cs-agree {
+    margin: 10px 0;
+    padding: 12px 13px;
+    border: 2px solid #d8ccff;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #fbf9ff 0%, #f6f1ff 100%);
+    box-shadow: inset 0 1px 0 #fff;
+  }
+  .cs-agree .cs-agree-ttl { display: block; margin-bottom: 6px; font-size: 11.5px; font-weight: 900; color: #6d28d9; letter-spacing: -0.3px; }
+  .cs-agree p { margin: 0; font-size: 12px; line-height: 1.75; font-weight: 700; color: #2b2440; word-break: keep-all; }
+  .cs-agree b { color: #6d28d9; font-weight: 900; }
+  /* 서명 */
+  .cs-sign {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    margin: 10px 0 6px; padding: 12px; border: 2px dashed #c4b5fd; border-radius: 15px;
+    background: linear-gradient(135deg, #ffffff 0%, #faf7ff 100%); font-family: inherit; text-align: left; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cs-sign:active { transform: translateY(1px); }
+  .cs-sign.has { border-style: solid; border-color: #8b5cf6; background-color: transparent; background-image: linear-gradient(#fff, #fff); }
+  .cs-sign .cs-sign-img { display: block; flex: 1 1 auto; min-width: 0; height: 86px; object-fit: contain; background-color: transparent; background-image: linear-gradient(#fff, #fff); border-radius: 8px; }
+  .cs-sign .cs-sign-img[hidden] { display: none; }
+  .cs-sign .cs-sign-copy { flex: 1 1 auto; min-width: 0; }
+  .cs-sign .cs-sign-hint { display: block; font-size: 13.5px; font-weight: 900; letter-spacing: -0.4px; color: #6d28d9; }
+  .cs-sign .cs-sign-sub { display: block; margin-top: 3px; font-size: 10.5px; font-weight: 700; color: #8b7fa3; word-break: keep-all; }
+  .cs-sign .cs-sign-x { flex: 0 0 auto; padding: 8px 10px; border-radius: 999px; border: 1.5px solid #e5e7eb; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #6b7280; font-family: inherit; font-size: 11px; font-weight: 900; }
+  .cs-sign.has .cs-sign-copy { flex: 0 0 auto; width: 76px; }
+  .cs-sign.has .cs-sign-hint { font-size: 11.5px; }
+  /* 현장 동의 녹음 */
+  .cs-rec { margin: 12px 0 4px; padding: 11px 11px 10px; border: 1.5px solid #ffd3e3; border-radius: 16px; background: linear-gradient(135deg, #fff9fc 0%, #fff1f8 100%); }
+  .cs-rec-ttl { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 900; color: #be123c; letter-spacing: -0.3px; }
+  .cs-notice {
+    margin: 0 0 8px; padding: 11px 12px; border: 1.5px solid #fbcfe8; border-radius: 12px;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #831843; font-size: 13px; line-height: 1.7; font-weight: 900;
+    letter-spacing: -0.3px; word-break: keep-all;
+  }
+  .cs-notice b { color: #e11d48; font-weight: 900; }
+  .cs-rec-btn {
+    display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%;
+    padding: 14px 12px; border: 1.5px solid #ff9ec2; border-radius: 13px;
+    background: linear-gradient(135deg, #ffc6d8 0%, #ff9dc0 34%, #ff75aa 68%, #ff5498 100%);
+    color: #fff; font-family: inherit; font-size: 15px; font-weight: 900; letter-spacing: -0.4px;
+    text-shadow: 0 1px 2px rgba(157, 23, 77, 0.4); cursor: pointer; -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 10px 22px rgba(255, 117, 170, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  }
+  .cs-rec-btn.on { border-color: #fca5a5; background: linear-gradient(135deg, #fecaca 0%, #f87171 60%, #ef4444 100%); }
+  .cs-rec-btn:active { transform: translateY(1px); }
+  .cs-rec-live { margin: 7px 2px 0; font-size: 11.5px; font-weight: 800; color: #be123c; text-align: center; word-break: keep-all; }
+  .cs-rec-live:empty { display: none; }
+  .cs-rec-live .dot { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background-color: transparent; background-image: linear-gradient(#ef4444, #ef4444); animation: csPulse 1s infinite; }
+  @keyframes csPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.75); } }
+  .cs-rec-audio { width: 100%; margin: 8px 0 0; height: 36px; }
+  .cs-rec-audio[hidden] { display: none; }
+  .cs-said { margin-top: 8px; }
+  .cs-said[hidden] { display: none; }
+  .cs-said textarea {
+    width: 100%; box-sizing: border-box; min-height: 58px; padding: 9px 10px; border: 1.5px solid #f0c3d4;
+    border-radius: 11px; font-family: inherit; font-size: 12px; line-height: 1.5; color: var(--text); background-color: transparent; background-image: linear-gradient(#fff, #fff); resize: vertical;
+  }
+  .cs-rec-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .cs-rec-acts button {
+    flex: 1 1 0; padding: 11px 8px; border-radius: 12px; font-family: inherit; font-size: 12px; font-weight: 900;
+    letter-spacing: -0.3px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .cs-rec-acts button:disabled { opacity: 0.45; }
+  .cs-rec-acts .save { border: 1.5px solid #f9a8c4; background: linear-gradient(135deg, #fff1f6 0%, #ffe4ee 100%); color: #be123c; }
+  .cs-rec-acts .share { border: 1.5px solid #bfdbfe; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); color: #1d4ed8; }
+  .cs-rec-acts .say { grid-column: 1 / -1; border: 1.5px solid #ddd6fe; background: linear-gradient(135deg, #f7f3ff 0%, #ede9fe 100%); color: #6d28d9; }
+  .cs-acts { display: flex; flex-direction: column; gap: 7px; margin: 12px 0 4px; }
+  .cs-png {
+    display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%;
+    padding: 15px 12px; border: 2px solid #8b5cf6; border-radius: 14px;
+    background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 60%, #c4b5fd 100%);
+    color: #4c1d95; font-family: inherit; font-size: 14.5px; font-weight: 900; letter-spacing: -0.4px;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: 0 8px 20px rgba(139, 92, 246, 0.22);
+  }
+  .cs-png:active { transform: translateY(1px); }
+  .cs-status { margin: 6px 0 0; font-size: 10.5px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
+  /* ── 큰 화면 전자서명 — 화면 전체 서명 전용 창 ── */
+  .sign-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    display: flex;
+    flex-direction: column;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    background-color: transparent; background-image: linear-gradient(#f6f4fb, #f6f4fb);
+  }
+  .sign-sheet[hidden] { display: none; }
+  .sign-head { display: flex; align-items: center; gap: 8px; padding: 2px 4px 8px; }
+  .sign-head b { flex: 1 1 auto; font-size: 16px; font-weight: 900; letter-spacing: -0.5px; color: #3b2170; }
+  .sign-head .sign-close {
+    flex: 0 0 auto; width: 38px; height: 38px; border-radius: 999px; border: 1.5px solid #ddd6fe;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #6d28d9; font-family: inherit; font-size: 16px; font-weight: 900; cursor: pointer;
+  }
+  .sign-guide { margin: 0 4px 7px; font-size: 12px; line-height: 1.55; font-weight: 800; color: #6b5b8a; word-break: keep-all; }
+  .sign-stage { position: relative; flex: 1 1 auto; min-height: 0; border: 2px dashed #c4b5fd; border-radius: 18px; background-color: transparent; background-image: linear-gradient(#fff, #fff); overflow: hidden; }
+  .sign-stage .sign-baseline { position: absolute; left: 8%; right: 8%; bottom: 18%; border-bottom: 1.5px dashed #e5dcff; pointer-events: none; }
+  .sign-stage .sign-watermark { position: absolute; left: 0; right: 0; top: 42%; text-align: center; font-size: 13px; font-weight: 900; color: #ece7fb; letter-spacing: 0.5px; pointer-events: none; }
+  .sign-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; -webkit-user-select: none; user-select: none; }
+  .sign-acts { display: flex; gap: 8px; margin-top: 9px; }
+  .sign-acts button { flex: 1 1 0; padding: 15px 10px; border-radius: 14px; font-family: inherit; font-size: 15px; font-weight: 900; letter-spacing: -0.4px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .sign-acts .clr { flex: 0 0 108px; border: 1.5px solid #e5e7eb; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #475569; }
+  .sign-acts .ok { border: 2px solid #6d28d9; background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%); color: #fff; box-shadow: 0 10px 22px rgba(109, 40, 217, 0.3); }
+  .sign-acts button:active { transform: translateY(1px); }
+  /* 계산서에서 구난동의서로 넘기기 */
+  .calc-btn.consent { border-color: #8b5cf6; background: linear-gradient(135deg, #f7f3ff 0%, #ede9fe 100%); color: #5b21b6; }
+
   /* ── v49(#24844 · #24864) 표준요금계산서 맨 위 '🎤 음성으로 전체 작성' ── */
   /* v50(#25317) — '칙칙하다'는 말씀대로 진한 버건디 → 밝고 화사한 코랄-로즈에 은은한 광택 */
   .calc-voice { margin: 10px 0 12px; padding: 10px 10px 9px; border: 1.5px solid #ffd3e3; border-radius: 16px; background: linear-gradient(135deg, #fff9fc 0%, #fff1f8 52%, #fff0fb 100%); box-shadow: inset 0 1px 0 #fff; }
@@ -8478,7 +8692,7 @@
 
     <a class="big-call" id="main-call" href="tel:15994984" onclick="return openCallAsk(event)" aria-label="대표번호 1599-4984 — 전문상담이 필요하신지 먼저 묻습니다">대표번호 1599-4984</a>
 
-    <button type="button" class="calc-cta" id="calc-cta" onclick="openCalculator()" aria-label="표준요금계산서 발행 | 예상 견인요금 계산기 열기"><span class="cc-ico" aria-hidden="true">🧮</span>표준요금계산서 발행<span class="cc-tag">바로 계산</span></button>
+    <button type="button" class="calc-cta" id="calc-cta" onclick="openDocPick()" aria-label="표준요금계산서 | 구난동의서 — 계산서와 구난동의서 중 무엇을 열지 고르기"><span class="cc-ico" aria-hidden="true">🧮</span>표준요금계산서<span class="cc-split">|</span>구난동의서<span class="cc-tag doc">바로 열기</span></button>
 
     <div class="toast" id="sms-toast"></div>
 
@@ -8658,6 +8872,7 @@
             <button type="button" class="calc-btn img" onclick="shareCalcTablePng()">🖼️ 표 이미지 보내기</button>
             <button type="button" class="calc-btn sms" onclick="sendCalcSms()">💬 메세지 보내기</button>
             <button type="button" class="calc-btn mail" onclick="sendCalcMail()">✉️ 메일 보내기</button>
+            <button type="button" class="calc-btn consent" onclick="consentFromCalc()">✍️ 구난동의서로 넘기기</button>
           </div>
           <p class="calc-hint">복사 | PNG 저장 | 공유 | 문자 | 메일 모두 지금 계산된 표준요금표로 만들어집니다. 🏷️ 기사 본인 사업자 정보를 저장해 두면 상호 | 대표자 | 사업자등록번호 | 사업장 소재지 | 업태 | 종목 | 연락처가 이미지와 문자 | 메일에 함께 들어갑니다.</p>
           <p class="calc-hint">🖼️ 표 이미지 보내기는 카톡 | 문자로 바로 보내는 요금 안내표 카드입니다. 공유창이 안 열리면 아래 미리보기를 길게 눌러 저장하거나 💾 이미지 저장을 누르세요.</p>
@@ -8670,6 +8885,116 @@
             </div>
           </details></section>
 
+        <!-- ══ v54(#25914 · #25919 · #25952) ✍️ 구난동의서 — 법정 [별지 제15호서식] 서식 ══ -->
+        <section class="block" id="consent-box">
+          <h2>✍️ 구난동의서 <span style="font-size:11px;font-weight:800;color:#7c3aed">[별지 제15호서식]</span></h2>
+          <p class="sub">차주(운전자)에게 구난 내용과 요금을 안내하고, 현장에서 큰 화면 전자서명과 음성 동의를 받아 완제품 PNG로 저장 | 공유합니다. 표준요금계산서에서 계산한 내역이 그대로 이어집니다.</p>
+
+          <div class="cs-lead">
+            <b>법정 서식 [별지 제15호서식] 구난동의서</b><br>
+            사고 차량·차주·구난 일시·업체·요금·특이사항을 적고, 아래 동의 문구를 안내한 뒤 차주 서명을 받습니다. 서명과 녹음은 이 폰 안에서만 만들어지고 서버로 보내지 않습니다.
+          </div>
+
+          <div class="cs-pull">
+            <button type="button" onclick="consentPullCalc(false, true)">🧮 표준요금계산서 내역 그대로 이어받기</button>
+            <button type="button" class="to-calc" onclick="openCalculator()">🧮 계산서로</button>
+          </div>
+
+          <div class="calc-form">
+            <label class="calc-f" for="cn-car">사고 차량 번호
+              <input id="cn-car" type="text" autocomplete="off" maxlength="16" placeholder="예) 경기96자1904">
+            </label>
+            <label class="calc-f" for="cn-owner">차주(운전자) 성명
+              <input id="cn-owner" type="text" autocomplete="off" maxlength="20" placeholder="예) 김철수">
+            </label>
+            <label class="calc-f calc-wide" for="cn-place">사고 장소 (현재 위치 | 견인지 자동)
+              <input id="cn-place" type="text" autocomplete="off" maxlength="80" placeholder="예) 평택 → 수원 (경부고속도로 본선)">
+            </label>
+            <div class="cs-loc-act">
+              <button type="button" onclick="consentLocFill()">📍 현재 위치 넣기</button>
+            </div>
+            <label class="calc-f calc-dt" for="cn-date">구난 일자 (기본 오늘)
+              <input id="cn-date" type="date" aria-label="구난 일자">
+            </label>
+            <label class="calc-f calc-dt" for="cn-time">구난 시각 (기본 지금)
+              <input id="cn-time" type="time" aria-label="구난 시각">
+            </label>
+            <label class="calc-f" for="cn-truck">구난형 차량 번호 (기사님 차량)
+              <input id="cn-truck" type="text" autocomplete="off" maxlength="16" placeholder="예) 경기88바8195">
+            </label>
+
+            <div class="cs-biz">
+              <div class="cs-biz-ttl"><span>🏷️ 구난 업체 정보</span><em>계산서 사업자 정보 자동</em></div>
+              <div class="cs-biz-view" id="cs-biz-view"></div>
+              <button type="button" class="cs-biz-edit" id="cs-biz-edit" onclick="consentBizToggle()">🏷️ 업체 정보 입력 | 수정</button>
+              <div class="cs-biz-form" id="cs-biz-form" hidden>
+                <div class="cs-biz-grid">
+                  <label for="bz3-name">상호<input id="bz3-name" type="text" autocomplete="off" maxlength="30" placeholder="예) ○○렉카"></label>
+                  <label for="bz3-ceo">대표자<input id="bz3-ceo" type="text" autocomplete="off" maxlength="20" placeholder="대표자 성명"></label>
+                  <label for="bz3-no">사업자등록번호<input id="bz3-no" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000-00-00000"></label>
+                  <label for="bz3-mgr">담당자<input id="bz3-mgr" type="text" autocomplete="off" maxlength="20" placeholder="담당자 성명"></label>
+                  <label for="bz3-tel">연락처<input id="bz3-tel" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="010-0000-0000"></label>
+                  <label for="bz3-type">업태<input id="bz3-type" type="text" autocomplete="off" maxlength="20" placeholder="예) 서비스업"></label>
+                  <label for="bz3-item">종목<input id="bz3-item" type="text" autocomplete="off" maxlength="20" placeholder="예) 자동차 견인"></label>
+                  <label class="wide" for="bz3-addr">사업장 소재지<input id="bz3-addr" type="text" autocomplete="off" maxlength="80" placeholder="예) 경기도 ○○시 ○○로 00"></label>
+                </div>
+                <div class="cs-biz-act">
+                  <button type="button" onclick="consentBizToggle()">← 닫기</button>
+                  <button type="button" class="ok" onclick="consentBizSave()">저장 (내 폰에만)</button>
+                </div>
+                <span class="cs-biz-state" id="bz3-state" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <label class="calc-f calc-wide" for="cs-fee">구난 요금 총액 및 세부 내역 (고칠 수 있어요)
+              <textarea id="cs-fee" rows="6" maxlength="800" placeholder="표준요금계산서에서 계산한 내역이 그대로 들어옵니다. 현장에서 더한 품목은 여기에 적어 주세요."></textarea>
+            </label>
+            <div class="cs-fee-total">
+              <span>총액(원)</span>
+              <input id="cs-total" type="number" inputmode="numeric" min="0" step="1000" value="0" aria-label="구난 요금 총액">
+            </div>
+
+            <label class="calc-f calc-wide" for="cn-note">특이사항 / 현장 동의 기록
+              <textarea id="cn-note" rows="4" maxlength="600" placeholder="예) 적재물 철물 수습, 신호수 2명, 현장 통제 후 크레인 인양 | 현장 동의 녹음은 아래에서 받습니다."></textarea>
+            </label>
+          </div>
+
+          <div class="cs-agree">
+            <span class="cs-agree-ttl">📜 구난 동의 문구 (차주에게 안내)</span>
+            <p id="cs-consent-text">상기인은 위 차량의 구난을 위해 <b>렉카연대</b> 업체에서 구난하는 것에 동의하며, 현장 여건(특수작업·장비·대기·적재물 수습 등)에 따라 국토교통부 표준요금 외에 추가적인 요금이 발생될 수 있음을 안내받았고, 이 추가 요금에 대해 동의합니다.</p>
+          </div>
+
+          <button type="button" class="cs-sign" id="cs-sign" onclick="openSignPad()" aria-label="차주(운전자) 서명 — 눌러서 큰 서명판 열기">
+            <img class="cs-sign-img" id="cs-sign-img" alt="차주(운전자) 서명" hidden>
+            <span class="cs-sign-copy">
+              <span class="cs-sign-hint" id="cs-sign-hint">✍️ 차주(운전자) 서명하기</span>
+              <span class="cs-sign-sub" id="cs-sign-sub">누르면 화면 가득 큰 서명판이 열립니다. 손가락으로 크게 서명해 주세요.</span>
+            </span>
+            <span class="cs-sign-x" id="cs-sign-x" role="button" tabindex="0" hidden onclick="event.stopPropagation(); consentSignClear()" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();consentSignClear();}">지우기</span>
+          </button>
+
+          <div class="cs-rec">
+            <span class="cs-rec-ttl">🎙️ 현장 동의 녹음</span>
+            <div class="cs-notice" id="cs-notice">“구난 작업 및 견인 총 비용 0원에 동의하십니까?”</div>
+            <button type="button" class="cs-rec-btn" id="cs-rec-btn" onclick="consentRecToggle()">🎙️ 현장 동의 녹음 시작</button>
+            <div class="cs-rec-live" id="cs-rec-live" aria-live="polite"></div>
+            <audio class="cs-rec-audio" id="cs-rec-audio" controls playsinline hidden></audio>
+            <div class="cs-said" id="cs-said" hidden>
+              <textarea id="cs-said" rows="3" maxlength="600" placeholder="자동 받아쓰기 내용이 여기에 적힙니다. 틀린 글자는 고쳐 쓸 수 있어요." aria-label="현장 동의 녹음 받아쓰기"></textarea>
+            </div>
+            <div class="cs-rec-acts">
+              <button type="button" class="save" onclick="consentRecDownload()">💾 녹음 파일 저장</button>
+              <button type="button" class="share" onclick="consentRecShare()">📤 녹음 공유</button>
+              <button type="button" class="say" onclick="consentDictate()">🎤 말한 내용 받아쓰기</button>
+            </div>
+          </div>
+
+          <div class="cs-acts">
+            <button type="button" class="cs-png" onclick="consentPngOpen('save')">🖼️ 구난동의서 이미지 보기 / 저장 / 공유</button>
+          </div>
+          <div class="calc-state" id="cs-state" aria-live="polite"></div>
+          <p class="cs-status">📄 완제품 PNG에는 차주 서명·사업자 정보(직인)·요금 세부내역·동의 문구·특이사항·현장 동의 녹음 완료 시각이 함께 들어갑니다. 보험사 | 공업사 | 관공서에 그대로 보내실 수 있습니다.</p>
+        </section>
         <section class="block" id="fee">
           
           <details class="fold-head">
@@ -9011,6 +9336,39 @@
       <button type="button" class="qi-share" onclick="quoteImgShare()">📤 바로 공유</button>
       <button type="button" class="qi-close" onclick="closeQuoteImg()">닫기</button>
     </div>
+  </div>
+</div>
+
+<!-- ══ v54(#25852 · #25859 · #25864) 첫 화면 버튼 → 무엇을 열까요? 선택 팝업 ══ -->
+<div class="docpick-sheet" id="doc-pick-sheet" role="dialog" aria-modal="true" aria-labelledby="dp-title" hidden onclick="if (event.target === this) closeDocPick()">
+  <div class="ca-card dp-card" role="document">
+    <button type="button" class="ca-x" onclick="closeDocPick()" aria-label="닫기">✕</button>
+    <h3 class="ca-title" id="dp-title">무엇을 열까요?</h3>
+    <p class="ca-sub">계산서와 구난동의서 모두 차량·요금 내역이 그대로 이어집니다.</p>
+    <div class="ca-acts">
+      <button type="button" class="ca-btn dp-calc" onclick="docPickRun('calc')"><span class="ca-lbl">🧮 표준요금계산서 발행</span><span class="ca-tel">차종·거리로 요금 계산 · 계산서 이미지</span></button>
+      <button type="button" class="ca-btn dp-consent" onclick="docPickRun('consent')"><span class="ca-lbl">✍️ 구난동의서 (차주 서명·녹음)</span><span class="ca-tel">별지 제15호서식 · 전자서명 · 현장 동의 녹음 · PNG</span></button>
+      <button type="button" class="ca-btn ca-no" onclick="closeDocPick()"><span class="ca-lbl">닫기</span></button>
+    </div>
+    <p class="dp-note">💡 “구난동의서 열어줘”라고 말씀하시면 이 팝업 없이 바로 열립니다.</p>
+  </div>
+</div>
+
+<!-- ══ v54(#25879 · #25904) 큰 화면 전자서명 — 화면 전체 서명 전용 창 ══ -->
+<div class="sign-sheet" id="sign-sheet" role="dialog" aria-modal="true" aria-labelledby="sign-title" hidden>
+  <div class="sign-head">
+    <b id="sign-title">✍️ 차주(운전자) 서명</b>
+    <button type="button" class="sign-close" onclick="closeSignPad()" aria-label="서명 창 닫기">✕</button>
+  </div>
+  <p class="sign-guide" id="sign-guide">손가락으로 크게 서명해 주세요. 서명판 안에서만 그려지고, 페이지는 움직이지 않습니다.</p>
+  <div class="sign-stage" id="sign-stage">
+    <span class="sign-watermark" aria-hidden="true">구난 내용과 요금을 안내한 뒤 서명받습니다</span>
+    <span class="sign-baseline" aria-hidden="true"></span>
+    <canvas id="sign-canvas" aria-label="차주 서명 입력판"></canvas>
+  </div>
+  <div class="sign-acts">
+    <button type="button" class="clr" onclick="signClear()">지우기</button>
+    <button type="button" class="ok" onclick="signDone()">✅ 서명 완료</button>
   </div>
 </div>
 
@@ -9783,6 +10141,10 @@ function rkInAppBack() {
   if (ca && !ca.hidden) { closeCallAsk(); return; }
   var ta = document.getElementById('ton-ask');
   if (ta && !ta.hidden) { closeTonAsk(); return; }
+  var ss = document.getElementById('sign-sheet');
+  if (ss && !ss.hidden && window.closeSignPad) { closeSignPad(); return; }
+  var dps = document.getElementById('doc-pick-sheet');
+  if (dps && !dps.hidden && window.closeDocPick) { closeDocPick(); return; }
   var lc = document.getElementById('loc-sheet');
   if (lc && !lc.hidden) { closeLocPicker(); return; }
   if (document.querySelector('.bub .ph-form.full')) { rkPhFullCloseAll(); return; }
@@ -9850,6 +10212,8 @@ function rkCloseWindowsNow(noHist) {
   try { if (rkShown('fee-send-sheet')) { closeFeeSend(); closed = true; } } catch (e) {}
   try { if (rkShown('sms-to-sheet')) { closeSmsTo(); closed = true; } } catch (e) {}
   try { if (rkShown('qimg-sheet')) { closeQuoteImg(); closed = true; } } catch (e) {}
+  try { if (rkShown('sign-sheet') && window.closeSignPad) { closeSignPad(); closed = true; } } catch (e) {}
+  try { if (rkShown('doc-pick-sheet') && window.closeDocPick) { closeDocPick(); closed = true; } } catch (e) {}
   try {
     if (rkShown('txt-sheet')) {
       if (window.closeTextSheet) window.closeTextSheet(); else document.getElementById('txt-sheet').hidden = true;
@@ -21520,6 +21884,11 @@ function rkPanelOf(s) {
   var t = String(s || '');
   var quoteAsk = /(\d+(?:\.\d+)?\s*(?:톤|t(?![a-z])|km|킬로|키로|kg))/i.test(t) && /요금|견적|견인|구난|이미지|표/.test(t);
   if (quoteAsk) return '';
+  /* v54(#25864) — '구난동의서'는 계산서와 따로 연다. '구난동의서 이미지'는 동의서를 열고 PNG 미리보기까지 */
+  if (/구난\s*동의서|구난\s*동의\s*서|동의서/.test(t)) {
+    if (/이미지|그림|사진|png|저장|공유/i.test(t)) return 'consentimg';
+    return 'consent';
+  }
   /* v48(#24718) — 비고 | 특이사항 | 기타사항을 덧붙이는 말이면 창을 열지 않고 견적을 다시 그린다 */
   if (/(비고|특이\s*사항|참고\s*사항|기타\s*사항|메모)/.test(t) && rkQuoteCtx) return '';
   if (/이미지|그림|사진|png/i.test(t) && /(띄워|띄우|보여|열어|저장|다시|미리보기|모달)/.test(t)) return 'image';
@@ -21557,7 +21926,9 @@ var RK_PANEL_LABEL = {
   loc:     {ask: '위치 추가 창을 열어 드릴까요?', btn: '📍 위치 추가 바로 열기'},
   image:   {ask: '요금 안내표 이미지를 열어 드릴까요?', btn: '🖼️ 요금 이미지 바로 열기'},
   install: {ask: '홈 화면에 앱 저장하는 방법을 열어 드릴까요?', btn: '📲 설치 안내 바로 열기'},
-  call:    {ask: '전화 연결 창을 열어 드릴까요?', btn: '📞 전화 연결 바로 열기'}
+  call:    {ask: '전화 연결 창을 열어 드릴까요?', btn: '📞 전화 연결 바로 열기'},
+  consent: {ask: '구난동의서를 열어 드릴까요?', btn: '✍️ 구난동의서 바로 열기'},
+  consentimg: {ask: '구난동의서를 열어 드릴까요?', btn: '✍️ 구난동의서 바로 열기'}
 };
 
 /* 가장 최근 요금 산출 말풍선(표 이미지를 만들 수 있는 답변) */
@@ -21596,6 +21967,8 @@ function rkCloseOtherSheets(keep) {
   } catch (e) {}
   try { if (keep !== 'install') { var ii = document.getElementById('install-sheet'); if (ii) ii.hidden = true; } } catch (e) {}
   try { if (keep !== 'txt') { var ts = document.getElementById('txt-sheet'); if (ts) ts.hidden = true; } } catch (e) {}
+  try { if (keep !== 'sign' && window.closeSignPad) closeSignPad(); } catch (e) {}
+  try { if (keep !== 'docpick' && window.closeDocPick) closeDocPick(); } catch (e) {}
 }
 
 /* 창을 실제로 연다 — 채팅에는 무엇을 열었는지 한 줄 남긴다 */
@@ -21648,6 +22021,17 @@ function rkPanelRun(kind) {
     bub = addBub('ai', '📞 전화 연결 창을 열어 드렸습니다.\n네 · 전문상담 010-8753-4982 | 상담원 연결 | 아니오 · 대표번호 1599-4984 중에서 골라 주세요.');
     say('전화 연결 창을 열어 드렸습니다.');
     setTimeout(function () { try { openCallAsk(); } catch (e) {} }, 40);
+    return bub;
+  }
+  if (kind === 'consent' || kind === 'consentimg') {
+    rkCloseOtherSheets('');
+    bub = addBub('ai', '✍️ 구난동의서 작성 화면을 열어 드렸습니다.\n'
+      + '사고 차량·차주·사고 장소·구난 일시와 사업자 정보·요금 내역이 그대로 들어가고, 큰 화면 서명과 현장 동의 녹음을 받아 🖼️ 구난동의서 이미지로 저장 | 공유할 수 있습니다.');
+    say('구난동의서 작성 화면을 열어 드렸습니다.');
+    setTimeout(function () {
+      try { openConsent(); } catch (e) {}
+      if (kind === 'consentimg') setTimeout(function () { try { consentPngOpen('save'); } catch (e) {} }, 800);
+    }, 60);
     return bub;
   }
   if (kind === 'image') {
@@ -22486,6 +22870,1091 @@ var ASK_HINTS = [
 })();
 
 updateReportPreview();
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   v54(#25852 · #25859 · #25864 · #25869 · #25874 · #25879 · #25884 · #25889 ·
+       #25894 · #25899 · #25904 · #25909 · #25914 · #25919 · #25952)
+   ✍️ 구난동의서 — 법정 [별지 제15호서식]
+   · 첫 화면 버튼 → '표준요금계산서 | 구난동의서' 선택 팝업, 음성 '구난동의서 열어줘'는 바로 열기
+   · 사업자 정보 · 계산서 요금 내역 자동 연동
+   · 큰 화면 전자서명 (터치 | 포인터, 스크롤 간섭 없이)
+   · 현장 동의 녹음 (MediaRecorder + SpeechRecognition) → 특이사항 | 계산서 비고 자동 기록
+   · 차주 서명 + 사업자 직인 + 요금 + 동의 문구 + 녹음 완료 시각이 들어간 완제품 PNG
+   ══════════════════════════════════════════════════════════════════════════ */
+var CN_TRUCK_KEY = 'rk_consent_truck_v1';
+var cnSigCanvas = null;          /* 잘라 낸 서명 캔버스 (PNG에 그대로 그린다) */
+var cnSigAt = '';                /* 서명 완료 시각 */
+var cnRec = {mr: null, chunks: [], mime: '', blob: null, url: '', startedAt: 0, endedAt: '', said: '',
+             sr: null, srRestart: 0, noteTag: '', cNoteTag: '', timer: null};
+
+function cnEl(id) { return document.getElementById(id); }
+function cnVal(id) { var e = cnEl(id); return e ? String(e.value == null ? '' : e.value).trim() : ''; }
+function cnSet(id, v) { var e = cnEl(id); if (e && v != null) e.value = String(v); }
+function cnEsc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function cnP2(n) { return (n < 10 ? '0' : '') + n; }
+function cnStamp(d) {
+  d = d || new Date();
+  return d.getFullYear() + '-' + cnP2(d.getMonth() + 1) + '-' + cnP2(d.getDate()) +
+         ' ' + cnP2(d.getHours()) + ':' + cnP2(d.getMinutes());
+}
+function cnStampSec(d) {
+  d = d || new Date();
+  return cnStamp(d) + ':' + cnP2(d.getSeconds());
+}
+function cnDur(ms) {
+  var s = Math.max(0, Math.round(ms / 1000));
+  return Math.floor(s / 60) + ':' + cnP2(s % 60);
+}
+
+function consentState(msg, err) {
+  var el = cnEl('cs-state');
+  if (!el) return;
+  el.textContent = msg || '';
+  el.className = 'calc-state' + (err ? ' err' : '');
+  if (msg) {
+    if (el._t) { clearTimeout(el._t); el._t = 0; }
+    el._t = setTimeout(function () { el.textContent = ''; el._t = 0; }, 7000);
+  }
+}
+
+/* ── 선택 팝업: 첫 화면 버튼 ── */
+function openDocPick() {
+  var box = cnEl('doc-pick-sheet');
+  if (!box) return;
+  try { rkCloseOtherSheets(''); } catch (e) {}
+  box.hidden = false;
+  if (window.__rkStat) { try { window.__rkStat('docpick_open', '문서'); } catch (e) {} }
+}
+function closeDocPick() {
+  var box = cnEl('doc-pick-sheet');
+  if (box) box.hidden = true;
+}
+function docPickRun(kind) {
+  closeDocPick();
+  if (kind === 'consent') { openConsent(); return; }
+  try { openCalculator(); } catch (e) {}
+  if (window.__rkStat) { try { window.__rkStat('docpick_calc', '요금'); } catch (e) {} }
+}
+
+/* ── 구난동의서 열기 ── */
+function openConsent() {
+  var box = cnEl('consent-box');
+  if (!box) return false;
+  /* 기본값 — 날짜·시각은 오늘·지금, 구난형 차량 번호는 이 폰에 저장해 둔 값 */
+  if (!cnVal('cn-date')) {
+    var now = new Date();
+    cnSet('cn-date', now.getFullYear() + '-' + cnP2(now.getMonth() + 1) + '-' + cnP2(now.getDate()));
+  }
+  if (!cnVal('cn-time')) {
+    var n2 = new Date();
+    cnSet('cn-time', cnP2(n2.getHours()) + ':' + cnP2(n2.getMinutes()));
+  }
+  var tk = '';
+  try { tk = localStorage.getItem(CN_TRUCK_KEY) || ''; } catch (e) { tk = ''; }
+  if (tk && !cnVal('cn-truck')) cnSet('cn-truck', tk);
+  try { bizFillOne('bz3-', bizLoad() || {}); } catch (e) {}
+  consentBizView();
+  consentPullCalc(true);              /* 빈 칸만 계산서 내역으로 채운다 */
+  consentRefresh();
+  try { rkCloseOtherSheets(''); } catch (e) {}
+  try { rkOpenSection(box); } catch (e) {}
+  var ti = document.getElementById('fv-title');
+  if (ti) ti.textContent = '✍️ 구난동의서';
+  setTimeout(function () {
+    var fb = document.getElementById('fv-body');
+    if (fb) fb.scrollTop = 0;
+  }, 140);
+  if (window.__rkStat) { try { window.__rkStat('consent_open', '구난동의서'); } catch (e) {} }
+  return true;
+}
+
+/* 표준요금계산서 시트의 '✍️ 구난동의서로 넘기기' */
+function consentFromCalc() {
+  consentPullCalc(false, true);
+  openConsent();
+  consentState('계산서 내역을 그대로 넣었습니다. 차주 서명과 현장 동의 녹음을 받아 주세요.');
+}
+
+/* 계산서에 실제로 뭔가 적혔는지 — 기본값(1구간 · 10km · 공차)만 있으면 동의서로 옮기지 않는다 */
+function cnCalcTouched() {
+  var ids = ['c-model', 'c-car', 'c-route', 'c-note', 'c-etc-cost', 'c-store-days', 'c-hb'], i;
+  for (i = 0; i < ids.length; i++) {
+    var el = calcGet(ids[i]);
+    var v = el ? String(el.value || '').trim() : '';
+    if (v && v !== '0') return true;
+  }
+  var km = calcGet('c-km');
+  if (km && String(km.value || '').trim() !== '' && String(km.value).trim() !== '10') return true;
+  var sec = calcGet('c-sec');
+  if (sec && String(sec.value) !== '1') return true;
+  var load = calcGet('c-load');
+  if (load && String(load.value) !== '0') return true;
+  var chk = ['c-night', 'c-holi', 'c-hwy', 'c-wx', 'c-special', 'c-safe', 'c-dolly', 'c-eq-crane', 'c-eq-win'];
+  for (i = 0; i < chk.length; i++) {
+    var c = calcGet(chk[i]);
+    if (c && c.checked) return true;
+  }
+  return false;
+}
+
+/* 계산서 → 구난동의서 (overwrite 면 덮어쓰고, 아니면 빈 칸만) */
+function consentPullCalc(onlyEmpty, force) {
+  var r = null, filled = [];
+  try { r = calcData(); } catch (e) { return false; }
+  if (!r) return false;
+  /* 계산서를 아직 쓰지 않았으면(기본값뿐) 동의서를 72,200원 같은 기본값으로 채우지 않는다 */
+  if (!force && !cnCalcTouched()) { consentRefresh(); return false; }
+  function put(id, v, label) {
+    if (!v) return;
+    if (onlyEmpty && cnVal(id)) return;
+    if (String(cnVal(id)) === String(v)) return;
+    cnSet(id, v);
+    filled.push(label);
+  }
+  put('cn-car', r.carNo, '차량번호');
+  put('cn-place', r.route, '사고 장소');
+  /* 일자 | 시각 */
+  var dEl = calcGet('c-date'), tEl = calcGet('c-time');
+  if (dEl && dEl.value) put('cn-date', dEl.value, '구난 일자');
+  if (tEl && tEl.value) put('cn-time', tEl.value, '구난 시각');
+  /* 요금 세부 내역 */
+  var lines = [], rows = calcRows(r), i;
+  for (i = 0; i < rows.length; i++) {
+    var row = rows[i];
+    if (row.k === '견인·구난 일자' || row.k === '차량번호') continue;
+    if (/없음/.test(String(row.v))) continue;
+    lines.push(row.k + ': ' + row.v);
+  }
+  for (i = 0; i < (r.eqList || []).length; i++) {
+    lines.push(r.eqList[i].k + ': ' + won0(r.eqList[i].v) + ' (별도 합산)');
+  }
+  if (lines.length) put('cs-fee', lines.join('\n'), '요금 내역');
+  if (r.totalWithEq > 0) put('cs-total', r.totalWithEq, '총액');
+  put('cn-note', r.note, '비고');
+  consentRefresh();
+  return filled.length > 0;
+}
+
+/* ── 업체 정보 (계산서와 같은 localStorage — 이 폰에만) ── */
+function consentBizView() {
+  var el = cnEl('cs-biz-view');
+  if (!el) return;
+  var b = null;
+  try { b = bizLoad(); } catch (e) { b = null; }
+  var out = [];
+  if (b && (b.name || b.no || b.ceo || b.addr || b.tel)) {
+    var head = '<b>' + cnEsc(b.name || '렉카연대') + '</b>' + (b.ceo ? ' · 대표 ' + cnEsc(b.ceo) : '');
+    out.push('<span>' + head + '</span>');
+    if (b.no) out.push('<span>사업자등록번호 ' + cnEsc(b.no) + '</span>');
+    var tr = [];
+    if (b.type) tr.push('업태 ' + cnEsc(b.type));
+    if (b.item) tr.push('종목 ' + cnEsc(b.item));
+    if (tr.length) out.push('<span>' + tr.join(' | ') + '</span>');
+    if (b.addr) out.push('<span>소재지 ' + cnEsc(b.addr) + '</span>');
+    var tail = [];
+    if (b.mgr) tail.push('담당 ' + cnEsc(b.mgr));
+    if (b.tel) tail.push(cnEsc(b.tel));
+    if (tail.length) out.push('<span>' + tail.join(' · ') + '</span>');
+  } else {
+    out.push('<span class="cs-biz-empty">아직 입력한 사업자 정보가 없습니다. 아래에서 입력하면 이 동의서와 PNG에 상호·대표자·사업자등록번호·직인이 그대로 들어갑니다. (이 폰에만 저장)</span>');
+  }
+  el.innerHTML = out.join('');
+}
+function consentBizToggle() {
+  var f = cnEl('cs-biz-form');
+  var btn = cnEl('cs-biz-edit');
+  if (!f) return;
+  if (f.hidden) {
+    try { bizFillOne('bz3-', bizLoad() || {}); } catch (e) {}
+    f.hidden = false;
+    if (btn) btn.textContent = '🏷️ 업체 정보 접기';
+    setTimeout(function () { try { f.scrollIntoView({block: 'center'}); } catch (e) {} }, 40);
+  } else {
+    f.hidden = true;
+    if (btn) btn.textContent = '🏷️ 업체 정보 입력 | 수정';
+  }
+}
+function consentBizSave() {
+  var v = bizCollect('bz3-'), any = false, k;
+  for (k in v) { if (v.hasOwnProperty(k) && v[k]) { any = true; break; } }
+  var st = cnEl('bz3-state');
+  if (!any) {
+    if (st) st.textContent = '입력한 값이 없습니다.';
+    return;
+  }
+  try {
+    localStorage.setItem(BIZ_KEY, JSON.stringify(v));
+    if (st) st.textContent = '저장했어요 | 이 폰에만 보관합니다.';
+  } catch (e) {
+    if (st) st.textContent = '이 브라우저에서는 저장이 안 돼요. 시크릿 모드를 끄고 다시 해 주세요.';
+    return;
+  }
+  try { bizFillForm(); } catch (e) {}
+  consentBizView();
+  consentRefresh();
+  try { calcRender(); } catch (e) {}
+  setToast('사업자 정보를 저장했어요. 동의서와 PNG에 바로 반영됩니다.');
+}
+
+/* ── 동의 문구 · 고지 문구 ── */
+function consentBizName() {
+  var n = '';
+  try { n = bizGet('name'); } catch (e) { n = ''; }
+  return n || '렉카연대';
+}
+function consentAgreeText() {
+  return '상기인은 위 차량의 구난을 위해 ' + consentBizName()
+    + ' 업체에서 구난하는 것에 동의하며, 현장 여건(특수작업·장비·대기·적재물 수습 등)에 따라 '
+    + '국토교통부 표준요금 외에 추가적인 요금이 발생될 수 있음을 안내받았고, 이 추가 요금에 대해 동의합니다.';
+}
+function cnTotalNum() {
+  var n = Number(String(cnVal('cs-total')).replace(/[^\d]/g, ''));
+  if (!(n > 0) && cnVal('cs-fee')) {
+    try { var r = calcData(); n = r.totalWithEq || r.total || 0; } catch (e) { n = 0; }
+  }
+  return n;
+}
+/* 고지 문구에 넣을 짧은 세부 내역 — 차종 · 거리 · 하체 · 할증 · 장비 */
+function consentBrief() {
+  var bits = [], i;
+  try {
+    var r = calcData();
+    if (r.carModel) bits.push(r.carModel);
+    if (r.km > 0) bits.push('편도 ' + kmTxt(r.km) + 'km 견인');
+    if (r.hbN) bits.push('하체작업 ' + r.hbN + '건');
+    for (i = 0; i < (r.adjs || []).length; i++) {
+      bits.push(String(r.adjs[i].k).replace(/\s*할증\s*\d+%/g, '').replace(/\s+/g, ' ').trim());
+    }
+    if (r.equip) bits.push('구난장비');
+  } catch (e) {}
+  if (!bits.length) {
+    var lines = String(cnVal('cs-fee') || '').split('\n');
+    for (i = 0; i < lines.length && bits.length < 3; i++) {
+      var ln = String(lines[i] || '').trim();
+      if (!ln) continue;
+      var m = ln.match(/^([^:：]{2,24})[:：]/);
+      if (m) bits.push(String(m[1]).replace(/\(.*?\)/g, '').trim());
+    }
+  }
+  var tx = bits.length ? bits.join(' · ') : '현장 구난 작업';
+  return tx.length > 58 ? tx.slice(0, 56) + '…' : tx;
+}
+function consentNoticeHtml() {
+  var total = cnTotalNum();
+  var tot = total ? won0(total) : '○○원';
+  var brief = cnEsc(consentBrief());
+  return '“구난 작업 및 ' + brief + ' 총 비용 <b>' + tot + '</b>에 동의하십니까?”<br>'
+    + '“국토교통부 표준요금 외에 현장 여건(특수작업·장비·대기·적재물 수습 등)에 따라 '
+    + '추가 요금이 발생할 수 있으며, 총 비용 <b>' + tot + '</b>에 동의하십니까?”';
+}
+function consentRefresh() {
+  var nt = cnEl('cs-notice');
+  if (nt) nt.innerHTML = consentNoticeHtml();
+  var ag = cnEl('cs-consent-text');
+  if (ag) ag.innerHTML = cnEsc(consentAgreeText()).replace(cnEsc(consentBizName()), '<b>' + cnEsc(consentBizName()) + '</b>');
+}
+
+/* 현재 위치 넣기 */
+function consentLocFill() {
+  var t = '';
+  try { t = phLocText(); } catch (e) { t = ''; }
+  if (t) {
+    cnSet('cn-place', t);
+    consentState('현재 위치를 사고 장소에 넣었습니다.');
+    return;
+  }
+  consentState('현재 위치를 확인하고 있어요…');
+  try {
+    phAskGeo(function (ok) {
+      var v = '';
+      try { v = phLocText(); } catch (e) {}
+      if (ok && v) { cnSet('cn-place', v); consentState('현재 위치를 사고 장소에 넣었습니다.'); }
+      else consentState('위치를 확인하지 못했어요. 사고 장소를 직접 적어 주세요.', true);
+    });
+  } catch (e) {
+    consentState('위치를 확인하지 못했어요. 사고 장소를 직접 적어 주세요.', true);
+  }
+}
+
+/* ── 큰 화면 전자서명 ── */
+var sg = {drawing: false, dirty: false, last: null, w: 0, h: 0, bound: false};
+
+function openSignPad() {
+  var box = cnEl('sign-sheet');
+  if (!box) return;
+  box.hidden = false;
+  document.body.classList.add('sign-open');
+  var g = cnEl('sign-guide');
+  if (g) g.textContent = '손가락으로 크게 서명해 주세요. 서명판 안에서만 그려지고, 페이지는 움직이지 않습니다.';
+  setTimeout(function () { signSetup(); }, 70);
+}
+function closeSignPad() {
+  var box = cnEl('sign-sheet');
+  if (box) box.hidden = true;
+  document.body.classList.remove('sign-open');
+}
+function signSetup() {
+  var cv = cnEl('sign-canvas'), stage = cnEl('sign-stage');
+  if (!cv || !stage) return;
+  var w = stage.clientWidth, h = stage.clientHeight;
+  if (!(w > 0 && h > 0)) { setTimeout(signSetup, 120); return; }
+  var dpr = Math.min(window.devicePixelRatio || 1, 3);
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  var x = cv.getContext('2d');
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.clearRect(0, 0, w, h);
+  x.lineCap = 'round';
+  x.lineJoin = 'round';
+  x.strokeStyle = '#14121c';
+  x.lineWidth = 3.4;
+  sg.w = w; sg.h = h; sg.dirty = false; sg.last = null; sg.drawing = false;
+  if (cnSigCanvas) {                    /* 앞서 받은 서명이 있으면 그대로 다시 그려 둔다 */
+    var iw = cnSigCanvas.width, ih = cnSigCanvas.height;
+    var k = Math.min((w * 0.86) / iw, (h * 0.62) / ih);
+    var dw = iw * k, dh = ih * k;
+    x.drawImage(cnSigCanvas, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    sg.dirty = true;
+  }
+  signBind(cv);
+}
+function signBind(cv) {
+  if (sg.bound) return;
+  sg.bound = true;
+  function pt(ev) {
+    var r = cv.getBoundingClientRect();
+    var t = (ev.touches && ev.touches[0]) || (ev.changedTouches && ev.changedTouches[0]) || ev;
+    return {x: (t.clientX - r.left) * (sg.w / (r.width || 1)),
+            y: (t.clientY - r.top) * (sg.h / (r.height || 1))};
+  }
+  function down(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    if (ev && ev.pointerId != null && cv.setPointerCapture) { try { cv.setPointerCapture(ev.pointerId); } catch (e) {} }
+    sg.drawing = true;
+    sg.last = pt(ev);
+    var x = cv.getContext('2d'), p = sg.last;
+    x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x + 0.6, p.y + 0.6); x.stroke();
+    sg.dirty = true;
+  }
+  function move(ev) {
+    if (!sg.drawing) return;
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var p = pt(ev), l = sg.last || p;
+    var x = cv.getContext('2d');
+    x.beginPath();
+    x.moveTo(l.x, l.y);
+    x.quadraticCurveTo(l.x, l.y, (l.x + p.x) / 2, (l.y + p.y) / 2);
+    x.lineTo(p.x, p.y);
+    x.stroke();
+    sg.last = p;
+  }
+  function up(ev) {
+    if (!sg.drawing) return;
+    if (ev && ev.preventDefault) ev.preventDefault();
+    sg.drawing = false;
+    sg.last = null;
+  }
+  if (window.PointerEvent) {
+    cv.addEventListener('pointerdown', down);
+    cv.addEventListener('pointermove', move);
+    cv.addEventListener('pointerup', up);
+    cv.addEventListener('pointercancel', up);
+    cv.addEventListener('pointerleave', up);
+  } else {
+    cv.addEventListener('touchstart', down, {passive: false});
+    cv.addEventListener('touchmove', move, {passive: false});
+    cv.addEventListener('touchend', up, {passive: false});
+    cv.addEventListener('touchcancel', up, {passive: false});
+    cv.addEventListener('mousedown', down);
+    cv.addEventListener('mousemove', move);
+    cv.addEventListener('mouseup', up);
+  }
+}
+function signClear() {
+  var cv = cnEl('sign-canvas');
+  if (!cv) return;
+  var x = cv.getContext('2d');
+  x.save();
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.clearRect(0, 0, cv.width, cv.height);
+  x.restore();
+  sg.dirty = false;
+  sg.last = null;
+  setToast('서명을 지웠어요. 다시 서명해 주세요.');
+}
+function signDone() {
+  var cv = cnEl('sign-canvas');
+  if (!cv || !sg.dirty) { setToast('먼저 서명을 해 주세요.'); return; }
+  var x = cv.getContext('2d');
+  var img;
+  try { img = x.getImageData(0, 0, cv.width, cv.height); } catch (e) { setToast('서명을 저장하지 못했어요.'); return; }
+  var d = img.data, W = cv.width, H = cv.height;
+  var minX = W, minY = H, maxX = -1, maxY = -1, px, py;
+  for (py = 0; py < H; py++) {
+    for (px = 0; px < W; px++) {
+      if (d[(py * W + px) * 4 + 3] > 12) {
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+      }
+    }
+  }
+  if (maxX < 0) { setToast('먼저 서명을 해 주세요.'); return; }
+  var pad = 14;
+  minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
+  maxX = Math.min(W - 1, maxX + pad); maxY = Math.min(H - 1, maxY + pad);
+  var w = maxX - minX + 1, h = maxY - minY + 1;
+  var out = document.createElement('canvas');
+  out.width = w; out.height = h;
+  out.getContext('2d').drawImage(cv, minX, minY, w, h, 0, 0, w, h);
+  cnSigCanvas = out;
+  cnSigAt = cnStampSec();
+  var url = '';
+  try { url = out.toDataURL('image/png'); } catch (e) { url = ''; }
+  var im = cnEl('cs-sign-img');
+  if (im && url) { im.src = url; im.hidden = false; }
+  var hint = cnEl('cs-sign-hint');
+  if (hint) hint.textContent = '✅ 서명 완료';
+  var sub = cnEl('cs-sign-sub');
+  if (sub) sub.textContent = cnSigAt + ' · 다시 눌러 고칠 수 있어요';
+  var xb = cnEl('cs-sign-x');
+  if (xb) xb.hidden = false;
+  var box = cnEl('cs-sign');
+  if (box) box.classList.add('has');
+  closeSignPad();
+  consentState('차주 서명을 받았습니다. 이제 구난동의서 이미지로 만들 수 있어요.');
+  if (window.__rkStat) { try { window.__rkStat('consent_sign', '구난동의서'); } catch (e) {} }
+}
+function consentSignClear() {
+  cnSigCanvas = null;
+  cnSigAt = '';
+  var im = cnEl('cs-sign-img');
+  if (im) { im.hidden = true; im.removeAttribute('src'); }
+  var hint = cnEl('cs-sign-hint');
+  if (hint) hint.textContent = '✍️ 차주(운전자) 서명하기';
+  var sub = cnEl('cs-sign-sub');
+  if (sub) sub.textContent = '누르면 화면 가득 큰 서명판이 열립니다. 손가락으로 크게 서명해 주세요.';
+  var xb = cnEl('cs-sign-x');
+  if (xb) xb.hidden = true;
+  var box = cnEl('cs-sign');
+  if (box) box.classList.remove('has');
+  consentState('서명을 지웠습니다. 다시 서명받아 주세요.');
+}
+
+/* ── 현장 동의 녹음 ── */
+function cnSpeechCtor() {
+  return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+}
+function cnRecSupported() {
+  return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+}
+function cnRecMime() {
+  var list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/aac'];
+  if (!window.MediaRecorder) return '';
+  if (!window.MediaRecorder.isTypeSupported) return '';
+  for (var i = 0; i < list.length; i++) {
+    try { if (window.MediaRecorder.isTypeSupported(list[i])) return list[i]; } catch (e) {}
+  }
+  return '';
+}
+function cnRecLive(html) {
+  var el = cnEl('cs-rec-live');
+  if (el) el.innerHTML = html || '';
+}
+function consentRecToggle() {
+  if (cnRec.mr && (cnRec.mr.state === 'recording' || cnRec.mr.state === 'paused')) { consentRecStop(); return; }
+  consentRecStart();
+}
+function consentRecStart() {
+  var btn = cnEl('cs-rec-btn');
+  if (!cnRecSupported()) {
+    consentState('이 브라우저에서는 녹음이 안 돼요. 핸드폰 기본 녹음 앱으로 녹음하시고, 특이사항 칸에 적어 주세요.', true);
+    return;
+  }
+  consentState('마이크를 열고 있어요…');
+  var stream = null;
+  navigator.mediaDevices.getUserMedia({audio: true}).then(function (s) {
+    stream = s;
+    var mime = cnRecMime(), opt = mime ? {mimeType: mime} : null, mr = null;
+    try { mr = opt ? new MediaRecorder(stream, opt) : new MediaRecorder(stream); }
+    catch (e) {
+      try { mr = new MediaRecorder(stream); } catch (e2) { mr = null; }
+    }
+    if (!mr) {
+      try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e3) {}
+      consentState('녹음을 시작하지 못했어요. 핸드폰 기본 녹음 앱을 써 주세요.', true);
+      return;
+    }
+    cnRec.chunks = [];
+    cnRec.mr = mr;
+    cnRec.mime = mr.mimeType || mime || '';
+    cnRec.startedAt = Date.now();
+    cnRec.endedAt = '';
+    cnRec.blob = null;
+    cnRec.url = '';
+    mr.ondataavailable = function (ev) {
+      if (ev && ev.data && ev.data.size) cnRec.chunks.push(ev.data);
+    };
+    mr.onstop = function () {
+      try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      consentRecSave();
+    };
+    try { mr.start(1000); } catch (e4) { try { mr.start(); } catch (e5) {} }
+    if (btn) { btn.classList.add('on'); btn.textContent = '⏹️ 녹음 중… (누르면 멈춤)'; }
+    cnRecLive('<span class="dot"></span>녹음 중 · <span class="cs-elapsed">0:00</span> · 아래 고지 문구를 읽어 주세요');
+    cnRecTick();
+    consentState('현장 동의를 녹음하고 있어요. 아래 고지 문구를 차주에게 읽어 주세요.');
+    consentRecSpeechStart();
+  }).catch(function () {
+    consentState('마이크를 열 수 없어요. 주소창의 마이크 허용을 켜고 다시 눌러 주세요.', true);
+    if (btn) { btn.classList.remove('on'); btn.textContent = '🎙️ 현장 동의 녹음 시작'; }
+  });
+}
+function cnRecTick() {
+  if (cnRec.timer) clearInterval(cnRec.timer);
+  cnRec.timer = setInterval(function () {
+    if (!cnRec.mr || cnRec.mr.state !== 'recording') return;
+    var el = cnEl('cs-rec-live');
+    var t = cnDur(Date.now() - cnRec.startedAt);
+    if (el && el.innerHTML.indexOf('cs-elapsed') < 0) return;
+    cnRecLive('<span class="dot"></span>녹음 중 · <span class="cs-elapsed">' + t + '</span> · 아래 고지 문구를 읽어 주세요');
+  }, 1000);
+}
+function consentRecStop() {
+  var btn = cnEl('cs-rec-btn');
+  if (btn) { btn.classList.remove('on'); btn.textContent = '🎙️ 현장 동의 녹음 시작'; }
+  if (cnRec.timer) { clearInterval(cnRec.timer); cnRec.timer = null; }
+  try { if (cnRec.sr) { cnRec.sr.onend = null; cnRec.sr.stop(); } } catch (e) {}
+  cnRec.sr = null;
+  try { if (cnRec.mr && cnRec.mr.state !== 'inactive') cnRec.mr.stop(); } catch (e) {}
+}
+function consentRecSave() {
+  var ended = Date.now();
+  cnRec.endedAt = cnStampSec();
+  var blob = null;
+  try { blob = new Blob(cnRec.chunks, {type: cnRec.mime || 'audio/webm'}); } catch (e) { blob = null; }
+  cnRec.blob = blob;
+  var audio = cnEl('cs-rec-audio');
+  if (blob && blob.size) {
+    try {
+      if (cnRec.url) URL.revokeObjectURL(cnRec.url);
+      cnRec.url = URL.createObjectURL(blob);
+      if (audio) { audio.src = cnRec.url; audio.hidden = false; }
+    } catch (e) {}
+  }
+  var dur = cnDur(ended - cnRec.startedAt);
+  cnRec.durMs = Math.max(0, ended - cnRec.startedAt);
+  cnRecLive('✅ 녹음 완료 · ' + dur + ' · ' + cnRec.endedAt + (blob ? '' : ' (파일 없음)'));
+  var said = cnVal('cs-said');
+  if (!said) {
+    cnRecLive('✅ 녹음 완료 · ' + dur + ' · ' + cnRec.endedAt
+      + '<br>말씀 내용을 받아쓰지 못했어요. 아래 🎤 받아쓰기를 누르거나 특이사항 칸에 적어 주세요.');
+  } else {
+    consentNoteApply();
+  }
+  var saidBox = cnEl('cs-said');
+  if (saidBox) saidBox.hidden = false;
+  consentState('현장 동의 녹음을 저장했습니다. 💾 녹음 파일 저장 | 📤 녹음 공유로 내보내세요.');
+  if (window.__rkStat) { try { window.__rkStat('consent_rec', '구난동의서'); } catch (e) {} }
+}
+/* 받아쓰기 — 녹음 중 동시 실행, 안 되면 녹음 후 따로 받아쓴다 */
+function consentRecSpeechStart() {
+  var C = cnSpeechCtor();
+  if (!C) {
+    cnRecLive('🎙️ 녹음 중… (이 폰은 받아쓰기를 지원하지 않아 녹음만 저장합니다. 말씀 내용은 특이사항 칸에 적어 주세요.)');
+    return;
+  }
+  var sr = null;
+  try {
+    sr = new C();
+    sr.lang = 'ko-KR';
+    sr.continuous = true;
+    sr.interimResults = true;
+    sr.maxAlternatives = 1;
+    sr.onresult = function (ev) {
+      var fin = '', itr = '', i;
+      for (i = 0; i < ev.results.length; i++) {
+        var res = ev.results[i];
+        if (res.isFinal) fin += res[0].transcript + ' ';
+        else itr += res[0].transcript;
+      }
+      cnRec.said = (fin + itr).replace(/\s+/g, ' ').trim();
+      var ta = cnEl('cs-said');
+      if (ta) ta.value = cnRec.said;
+      var box = cnEl('cs-said');
+      if (box) box.hidden = false;
+    };
+    sr.onerror = function (ev) {
+      var code = ev && ev.error ? ev.error : '';
+      if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture') {
+        cnRec.saidOff = true;
+        cnRecLive('🎙️ 녹음 중… 받아쓰기는 막혀서 녹음만 저장합니다. 말씀 내용은 특이사항 칸에 적어 주세요.');
+      }
+    };
+    sr.onend = function () {
+      cnRec.sr = null;
+      if (cnRec.saidOff) return;
+      if (cnRec.mr && cnRec.mr.state === 'recording' && cnRec.srRestart < 6) {
+        cnRec.srRestart++;
+        try { sr.start(); cnRec.sr = sr; } catch (e) {}
+      }
+    };
+    cnRec.srRestart = 0;
+    cnRec.sr = sr;
+    sr.start();
+  } catch (e) {
+    try { if (sr) sr.abort(); } catch (e2) {}
+    cnRec.sr = null;
+  }
+}
+/* 녹음 후 따로 받아쓰기 */
+function consentDictate() {
+  var C = cnSpeechCtor();
+  if (!C) { consentState('이 폰에서는 받아쓰기가 안 돼요. 말씀 내용을 특이사항 칸에 적어 주세요.', true); return; }
+  if (cnRec.mr && cnRec.mr.state === 'recording') { consentState('녹음을 멈춘 뒤 받아쓰기를 눌러 주세요.'); return; }
+  var sr = null;
+  try {
+    sr = new C();
+    sr.lang = 'ko-KR';
+    sr.continuous = false;
+    sr.interimResults = true;
+    var base = cnVal('cs-said');
+    sr.onresult = function (ev) {
+      var fin = '', itr = '', i;
+      for (i = 0; i < ev.results.length; i++) {
+        var res = ev.results[i];
+        if (res.isFinal) fin += res[0].transcript + ' ';
+        else itr += res[0].transcript;
+      }
+      var ta = cnEl('cs-said');
+      if (ta) ta.value = ((base ? base + ' ' : '') + fin + itr).replace(/\s+/g, ' ').trim();
+      var box = cnEl('cs-said');
+      if (box) box.hidden = false;
+      cnRecLive('<span class="dot"></span>받아쓰는 중… 말씀해 주세요');
+    };
+    sr.onend = function () {
+      cnRecLive('✅ 받아쓰기를 마쳤습니다. 틀린 글자는 고쳐 주세요.');
+      consentNoteApply();
+    };
+    sr.onerror = function () {
+      cnRecLive('받아쓰기를 못 했어요. 특이사항 칸에 직접 적어 주세요.');
+    };
+    cnRecLive('<span class="dot"></span>받아쓰는 중… 말씀해 주세요');
+    sr.start();
+  } catch (e) {
+    consentState('받아쓰기를 시작하지 못했어요. 특이사항 칸에 직접 적어 주세요.', true);
+  }
+}
+/* 말한 내용을 구난동의서 특이사항 + 표준요금계산서 비고에 함께 기록 */
+function consentNoteApply() {
+  var said = String(cnVal('cs-said') || '').replace(/\s+/g, ' ').trim();
+  if (!said) return;
+  var stamp = cnRec.endedAt || cnStampSec();
+  var tag = '현장 동의 녹음(' + stamp + '): ' + said;
+  var note = cnVal('cn-note');
+  if (cnRec.noteTag && note.indexOf(cnRec.noteTag) >= 0) note = note.replace(cnRec.noteTag, tag);
+  else note = (note ? note + ' ' : '') + tag;
+  cnSet('cn-note', note.replace(/\s+/g, ' ').trim().slice(0, 600));
+  cnRec.noteTag = tag;
+  /* 표준요금계산서 비고 | 특이사항에도 같은 문구 */
+  var cEl = calcGet('c-note');
+  if (cEl) {
+    var cv = String(cEl.value || '');
+    if (cnRec.cNoteTag && cv.indexOf(cnRec.cNoteTag) >= 0) cv = cv.replace(cnRec.cNoteTag, tag);
+    else cv = (cv.trim() ? cv.trim() + ' · ' : '') + tag;
+    cEl.value = cv.replace(/\s+/g, ' ').trim().slice(0, 300);
+    try { calcRender(); } catch (e) {}
+  }
+  cnRec.cNoteTag = tag;
+  consentRefresh();
+}
+function consentRecName() {
+  var d = new Date();
+  var ext = 'webm';
+  if (/mp4|aac/.test(cnRec.mime)) ext = 'm4a';
+  else if (/ogg/.test(cnRec.mime)) ext = 'ogg';
+  return '구난동의서_현장동의녹음_' + d.getFullYear() + cnP2(d.getMonth() + 1) + cnP2(d.getDate())
+    + '_' + cnP2(d.getHours()) + cnP2(d.getMinutes()) + '.' + ext;
+}
+function consentRecDownload() {
+  if (!cnRec.blob) { consentState('아직 저장된 녹음이 없어요. 먼저 🎙️ 현장 동의 녹음을 해 주세요.', true); return; }
+  var name = consentRecName();
+  try {
+    var url = cnRec.url || URL.createObjectURL(cnRec.blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { if (!cnRec.url) URL.revokeObjectURL(url); }, 8000);
+    setToast('녹음 파일을 저장했어요. 사진첩 | 파일에서 확인하세요.');
+  } catch (e) {
+    consentState('이 브라우저에서는 저장이 안 돼요. 📤 녹음 공유를 눌러 주세요.', true);
+  }
+}
+function consentRecShare() {
+  if (!cnRec.blob) { consentState('아직 저장된 녹음이 없어요. 먼저 🎙️ 현장 동의 녹음을 해 주세요.', true); return; }
+  var name = consentRecName(), file = null;
+  try { file = new File([cnRec.blob], name, {type: cnRec.blob.type || 'audio/webm'}); } catch (e) { file = null; }
+  var can = false;
+  if (file && navigator.share && navigator.canShare) {
+    try { can = navigator.canShare({files: [file]}); } catch (e) { can = false; }
+  }
+  if (!can) { consentRecDownload(); return; }
+  try {
+    navigator.share({files: [file], title: '구난동의서 현장 동의 녹음'}).catch(function () {});
+  } catch (e) { consentRecDownload(); }
+}
+
+/* ── 완제품 PNG ── */
+function consentPngName() {
+  var d = new Date();
+  return '구난동의서_' + d.getFullYear() + cnP2(d.getMonth() + 1) + cnP2(d.getDate())
+    + '_' + cnP2(d.getHours()) + cnP2(d.getMinutes()) + '.png';
+}
+function cnDrawSeal(x, cx, cy, R, nm, ceo, FT) {
+  var red = '#c62828', inner = R - 7;
+  x.save();
+  x.translate(cx, cy);
+  x.rotate(-0.1);
+  x.strokeStyle = red;
+  x.lineWidth = 4;
+  x.beginPath(); x.arc(0, 0, R, 0, Math.PI * 2); x.stroke();
+  x.lineWidth = 1.6;
+  x.beginPath(); x.arc(0, 0, inner, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = red;
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  if (ceo) {
+    x.font = '900 ' + Math.round(R * 0.24) + 'px ' + FT;
+    x.fillText(String(nm || '').slice(0, 5), 0, -Math.round(R * 0.3));
+    x.font = '900 ' + Math.round(R * 0.4) + 'px ' + FT;
+    x.fillText(String(ceo).slice(0, 5), 0, Math.round(R * 0.14));
+  } else {
+    x.font = '900 ' + Math.round(R * 0.3) + 'px ' + FT;
+    x.fillText(String(nm || '').slice(0, 5), 0, 0);
+  }
+  x.restore();
+}
+function renderConsentPng() {
+  var FT = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  var W = 1080, P = 56, AW = W - P * 2;
+  var meas = document.createElement('canvas').getContext('2d');
+  var tmp = document.createElement('canvas');
+  tmp.width = W; tmp.height = 6000;
+  var x = tmp.getContext('2d');
+  x.fillStyle = '#ffffff';
+  x.fillRect(0, 0, W, 6000);
+  x.textBaseline = 'middle';
+  x.textAlign = 'left';
+
+  function wrap(text, maxW, font) {
+    meas.font = font;
+    var out = [], parts = String(text == null ? '' : text).split('\n'), i, j;
+    for (i = 0; i < parts.length; i++) {
+      var ls = calcWrapText(meas, parts[i], maxW);
+      for (j = 0; j < ls.length; j++) out.push(ls[j]);
+      if (!ls.length) out.push('');
+    }
+    return out;
+  }
+  function box(bx, by, bw, bh, fill, stroke, dash) {
+    if (fill) { x.fillStyle = fill; calcRoundRect(x, bx, by, bw, bh, 16); x.fill(); }
+    if (stroke) {
+      x.strokeStyle = stroke;
+      x.lineWidth = 1.6;
+      if (dash) x.setLineDash(dash);
+      calcRoundRect(x, bx, by, bw, bh, 16); x.stroke();
+      if (dash) x.setLineDash([]);
+    }
+  }
+
+  var total = cnTotalNum();
+  var when = (cnVal('cn-date') || '') + (cnVal('cn-time') ? ' ' + cnVal('cn-time') : '');
+  if (!when) when = cnStamp(new Date());
+
+  /* 헤더 */
+  var headH = 152;
+  x.fillStyle = '#241642';
+  calcRoundRect(x, P, P, AW, headH, 22); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.72)'; x.font = '700 21px ' + FT;
+  x.fillText('국토교통부 표준요금 기준 · 차량 구난', P + 30, P + 44);
+  x.fillStyle = '#ffffff'; x.font = '900 46px ' + FT;
+  x.fillText('구 난 동 의 서', P + 30, P + 102);
+  x.textAlign = 'right';
+  x.fillStyle = '#d8c9ff'; x.font = '800 22px ' + FT;
+  x.fillText('[별지 제15호서식]', W - P - 30, P + 42);
+  x.fillStyle = 'rgba(255,255,255,.86)'; x.font = '700 19px ' + FT;
+  x.fillText(consentBizName() + ' ' + (bizGet('tel') || '1599-4984'), W - P - 30, P + 78);
+  x.fillStyle = '#ffc3d5'; x.font = '900 21px ' + FT;
+  x.fillText(when, W - P - 30, P + 112);
+  x.textAlign = 'left';
+
+  var y = P + headH + 26;
+
+  /* 차량 | 차주 | 장소 | 일시 | 구난차 */
+  var infoRows = [
+    ['사고 차량 번호', cnVal('cn-car') || '—'],
+    ['차주(운전자) 성명', cnVal('cn-owner') || '—'],
+    ['사고 장소', cnVal('cn-place') || '—'],
+    ['구난 일시', when],
+    ['구난형 차량 번호', cnVal('cn-truck') || '—']
+  ];
+  var labelW = 246, vx = P + labelW + 22, vw = AW - labelW - 46;
+  var rowHs = [], i, j;
+  for (i = 0; i < infoRows.length; i++) {
+    var ls = wrap(infoRows[i][1], vw, '800 23px ' + FT);
+    rowHs.push(Math.max(60, ls.length * 32 + 26));
+  }
+  var tblH = 0;
+  for (i = 0; i < rowHs.length; i++) tblH += rowHs[i];
+  box(P, y, AW, tblH, '#fbfaff', '#e4d9f7');
+  var ry = y;
+  for (i = 0; i < infoRows.length; i++) {
+    if (i > 0) {
+      x.strokeStyle = '#eee5fb'; x.lineWidth = 1.4;
+      x.beginPath(); x.moveTo(P + 16, ry); x.lineTo(W - P - 16, ry); x.stroke();
+    }
+    x.fillStyle = '#6b5b8a'; x.font = '800 20px ' + FT;
+    x.fillText(infoRows[i][0], P + 22, ry + rowHs[i] / 2);
+    x.fillStyle = '#171122'; x.font = '800 23px ' + FT;
+    var vs = wrap(infoRows[i][1], vw, '800 23px ' + FT);
+    for (j = 0; j < vs.length; j++) {
+      x.fillText(vs[j], vx, ry + rowHs[i] / 2 + (j - (vs.length - 1) / 2) * 32);
+    }
+    ry += rowHs[i];
+  }
+  y += tblH + 20;
+
+  /* 구난 업체 정보 + 직인 */
+  var b = null;
+  try { b = bizLoad(); } catch (e) { b = null; }
+  var bizLines = [];
+  if (b && (b.name || b.no || b.ceo || b.addr || b.tel)) {
+    bizLines.push((b.name || '렉카연대') + (b.ceo ? ' · 대표 ' + b.ceo : ''));
+    if (b.no) bizLines.push('사업자등록번호 ' + b.no);
+    var tr2 = [];
+    if (b.type) tr2.push('업태 ' + b.type);
+    if (b.item) tr2.push('종목 ' + b.item);
+    if (tr2.length) bizLines.push(tr2.join(' | '));
+    if (b.addr) bizLines.push('소재지 ' + b.addr);
+    var tl2 = [];
+    if (b.mgr) tl2.push('담당자 ' + b.mgr);
+    if (b.tel) tl2.push('연락처 ' + b.tel);
+    if (tl2.length) bizLines.push(tl2.join(' · '));
+  } else {
+    bizLines.push('구난 업체: ' + consentBizName());
+    bizLines.push('사업자 정보를 입력하면 상호·대표자·사업자등록번호·직인이 그대로 들어갑니다.');
+  }
+  var bizWrapped = [];
+  for (i = 0; i < bizLines.length; i++) {
+    var bl = wrap(bizLines[i], AW - 190, (i === 0 ? '900 24px ' : '700 19px ') + FT);
+    for (j = 0; j < bl.length; j++) bizWrapped.push({t: bl[j], first: (i === 0), k: i});
+  }
+  var bizH = 26 + bizWrapped.length * 32 + 16;
+  box(P, y, AW, bizH, '#fffdfe', '#f0c9d9', [9, 7]);
+  x.fillStyle = '#9d174d'; x.font = '900 18px ' + FT;
+  x.fillText('구난 업체 정보', P + 22, y + 24);
+  var by = y + 46;
+  for (i = 0; i < bizWrapped.length; i++) {
+    x.fillStyle = bizWrapped[i].first ? '#171122' : '#3f3a46';
+    x.font = (bizWrapped[i].first ? '900 24px ' : '700 19px ') + FT;
+    x.fillText(bizWrapped[i].t, P + 22, by);
+    by += 32;
+  }
+  var seal = null;
+  if (b && (b.ceo || b.name)) seal = {nm: b.name || '렉카연대', ceo: b.ceo || ''};
+  else if (RK_SEAL) seal = {nm: '렉카연대', ceo: '목인수'};
+  if (seal) cnDrawSeal(x, W - P - 86, y + bizH / 2, 54, seal.nm, seal.ceo, FT);
+  y += bizH + 24;
+
+  /* 구난 요금 및 세부 내역 */
+  x.fillStyle = '#4c1d95'; x.font = '900 24px ' + FT;
+  x.fillText('구난 요금 및 세부 내역', P + 2, y + 12);
+  y += 34;
+  var feeText = cnVal('cs-fee') || '';
+  var feeRows = [], fl = feeText.split('\n');
+  for (i = 0; i < fl.length; i++) {
+    var ln = String(fl[i] || '').replace(/\s+/g, ' ').trim();
+    if (!ln) continue;
+    if (/^총액|^합계/.test(ln) && /[:：]/.test(ln)) continue;
+    var m = ln.match(/^([^:：]{2,30})[:：]\s*(.+)$/);
+    if (m) feeRows.push({k: m[1].trim(), v: m[2].trim()});
+    else feeRows.push({k: ln, v: ''});
+  }
+  if (!feeRows.length) feeRows.push({k: '요금 내역이 아직 없습니다. 표준요금계산서에서 계산한 뒤 [이어받기]를 눌러 주세요.', v: ''});
+  var feeHs = [], feeKs = [];
+  for (i = 0; i < feeRows.length; i++) {
+    var vw2 = meas.measureText ? 0 : 0;
+    meas.font = '800 22px ' + FT;
+    var kw = meas.measureText(feeRows[i].v || '').width;
+    var maxK = Math.max(220, AW - 40 - kw - 24);
+    meas.font = '700 20px ' + FT;
+    var kls = null;
+    if (meas.measureText(feeRows[i].k).width > maxK) {
+      kls = calcWrapText(meas, feeRows[i].k, maxK);
+    }
+    feeKs.push(kls);
+    feeHs.push(Math.max(52, (kls ? kls.length : 1) * 26 + 24));
+  }
+  var feeH = 0;
+  for (i = 0; i < feeHs.length; i++) feeH += feeHs[i];
+  box(P, y, AW, feeH, '#ffffff', '#ece3f9');
+  var fy = y;
+  for (i = 0; i < feeRows.length; i++) {
+    if (i % 2 === 1) { x.fillStyle = '#fcfaff'; x.fillRect(P + 2, fy, AW - 4, feeHs[i]); }
+    if (i > 0) {
+      x.strokeStyle = '#f1eafa'; x.lineWidth = 1.2;
+      x.beginPath(); x.moveTo(P + 16, fy); x.lineTo(W - P - 16, fy); x.stroke();
+    }
+    x.fillStyle = '#5c5370'; x.font = '700 20px ' + FT;
+    if (feeKs[i]) {
+      for (j = 0; j < feeKs[i].length; j++) x.fillText(feeKs[i][j], P + 22, fy + 16 + j * 26);
+    } else {
+      x.fillText(feeRows[i].k, P + 22, fy + feeHs[i] / 2);
+    }
+    if (feeRows[i].v) {
+      x.fillStyle = '#171122'; x.font = '800 22px ' + FT; x.textAlign = 'right';
+      x.fillText(feeRows[i].v, W - P - 22, fy + feeHs[i] / 2);
+      x.textAlign = 'left';
+    }
+    fy += feeHs[i];
+  }
+  y += feeH + 14;
+
+  /* 총액 */
+  x.fillStyle = '#fce7f0';
+  calcRoundRect(x, P, y, AW, 96, 16); x.fill();
+  x.fillStyle = '#c2185b'; x.font = '900 25px ' + FT;
+  x.fillText('구난 요금 총액', P + 24, y + 48);
+  x.textAlign = 'right'; x.font = '900 40px ' + FT;
+  x.fillText(total ? won0(total) : '—', W - P - 24, y + 48);
+  x.textAlign = 'left';
+  y += 96 + 20;
+
+  /* 특이사항 */
+  var note = cnVal('cn-note') || '—';
+  var noteLines = wrap(note, AW - 44, '700 21px ' + FT);
+  var noteH = 44 + noteLines.length * 30 + 14;
+  box(P, y, AW, noteH, '#f7f9ff', '#dbe4fb');
+  x.fillStyle = '#1d4ed8'; x.font = '900 19px ' + FT;
+  x.fillText('특이사항 | 현장 동의 기록', P + 22, y + 24);
+  x.fillStyle = '#2a2230'; x.font = '700 21px ' + FT;
+  for (i = 0; i < noteLines.length; i++) x.fillText(noteLines[i], P + 22, y + 52 + i * 30);
+  y += noteH + 18;
+
+  /* 동의 문구 */
+  var agree = consentAgreeText();
+  var agLines = wrap(agree, AW - 44, '700 21px ' + FT);
+  var agH = 46 + agLines.length * 32 + 16;
+  box(P, y, AW, agH, '#faf7ff', '#d8ccff');
+  x.fillStyle = '#6d28d9'; x.font = '900 19px ' + FT;
+  x.fillText('구 난 동 의', P + 22, y + 26);
+  x.fillStyle = '#2b2440'; x.font = '700 21px ' + FT;
+  for (i = 0; i < agLines.length; i++) x.fillText(agLines[i], P + 22, y + 60 + i * 32);
+  y += agH + 20;
+
+  /* 서명 */
+  var signH = 212;
+  box(P, y, AW, signH, '#ffffff', '#d8ccff', [8, 6]);
+  x.fillStyle = '#5b21b6'; x.font = '900 20px ' + FT;
+  x.fillText('차주(운전자) 서명', P + 24, y + 30);
+  var sigBoxX = P + 24, sigBoxY = y + 52, sigBoxW = 560, sigBoxH = 128;
+  if (cnSigCanvas) {
+    var iw = cnSigCanvas.width, ih = cnSigCanvas.height;
+    var k2 = Math.min(sigBoxW / iw, sigBoxH / ih);
+    var dw2 = iw * k2, dh2 = ih * k2;
+    x.drawImage(cnSigCanvas, sigBoxX + (sigBoxW - dw2) / 2, sigBoxY + (sigBoxH - dh2) / 2, dw2, dh2);
+    x.fillStyle = '#4c1d95'; x.font = '800 17px ' + FT;
+    x.fillText('서명 완료 ' + (cnSigAt || ''), sigBoxX, y + signH - 22);
+  } else {
+    x.strokeStyle = '#c4b5fd'; x.lineWidth = 1.4;
+    x.beginPath(); x.moveTo(sigBoxX + 10, sigBoxY + sigBoxH - 18); x.lineTo(sigBoxX + sigBoxW - 10, sigBoxY + sigBoxH - 18); x.stroke();
+    x.fillStyle = '#a79bc4'; x.font = '800 19px ' + FT;
+    x.fillText('서명 미완료 — 서명판에서 차주 서명을 받아 주세요', sigBoxX + 10, sigBoxY + sigBoxH - 44);
+  }
+  x.textAlign = 'right';
+  x.fillStyle = '#6b5b8a'; x.font = '700 18px ' + FT;
+  x.fillText('구난 일시 ' + when, W - P - 24, y + 82);
+  x.fillText('차주(운전자) ' + (cnVal('cn-owner') || '________'), W - P - 24, y + 112);
+  x.fillText(consentBizName() + ' 귀중', W - P - 24, y + 142);
+  x.textAlign = 'left';
+  y += signH + 18;
+
+  /* 현장 동의 녹음 */
+  var recDone = !!(cnRec.blob || cnRec.endedAt);
+  var recTxt = recDone
+    ? ('현장 동의 녹음 완료 · ' + cnRec.endedAt + (cnRec.blob ? ' · ' + cnDur(cnRec.durMs || 0) : ''))
+    : '현장 동의 녹음 — 미녹음 (아래 🎙️ 현장 동의 녹음으로 받아 주세요)';
+  var recLines = wrap(recTxt, AW - 44, '800 20px ' + FT);
+  var recH = 26 + recLines.length * 30 + 14;
+  box(P, y, AW, recH, recDone ? '#f0fdf4' : '#f8fafc', recDone ? '#bbf7d0' : '#e5e7eb');
+  x.fillStyle = recDone ? '#15803d' : '#64748b'; x.font = '800 20px ' + FT;
+  for (i = 0; i < recLines.length; i++) x.fillText(recLines[i], P + 22, y + 30 + i * 30);
+  y += recH + 20;
+
+  /* 바닥 */
+  x.fillStyle = '#7b6a72'; x.font = '700 18px ' + FT;
+  x.fillText('본 동의서는 국토교통부 고시 「구난형 특수자동차 운임 | 요금표」(2020.10.1 시행 · 부가세 포함) 기준으로 작성했습니다.', P + 2, y + 6);
+  x.fillStyle = '#c2185b'; x.font = '900 18px ' + FT;
+  x.textAlign = 'center';
+  x.fillText((bizGet('tel') || '1599-4984') + ' · ' + consentBizName() + ' · 전국 24시간 구난 | 견인', W / 2, y + 40);
+  x.textAlign = 'left';
+  y += 40;
+
+  /* 잘라 내기 */
+  var FH = Math.min(6000, Math.round(y + P));
+  var out = document.createElement('canvas');
+  out.width = W; out.height = FH;
+  var ox = out.getContext('2d');
+  ox.fillStyle = '#ffffff'; ox.fillRect(0, 0, W, FH);
+  ox.drawImage(tmp, 0, 0, W, FH, 0, 0, W, FH);
+  return out;
+}
+function consentPngOpen(mode) {
+  var c;
+  try { c = renderConsentPng(); } catch (e) { consentState('이미지를 만들지 못했어요. 다시 눌러 주세요.', true); return null; }
+  var pack;
+  try { pack = quotePngBytes(c); } catch (e) { consentState('이미지를 만들지 못했어요.', true); return null; }
+  var name = consentPngName();
+  quoteImgState = {src: pack.url, name: name, blob: pack.blob};
+  var sub = '두 손가락으로 확대해 보고 ⬇️ 내 폰에 저장 · 📤 바로 공유하세요.';
+  if (mode === 'share') sub = '⬇️ 내 폰에 저장하거나 📤 바로 공유로 보험사 | 공업사 | 관공서에 보내세요.';
+  try { quoteImgOpen(pack.url, sub, '🖼️ 구난동의서 이미지'); } catch (e) { return null; }
+  if (!cnSigCanvas) consentState('서명 없이 이미지를 만들었어요. 차주 서명을 받은 뒤 다시 만들어 주세요.', true);
+  else consentState('구난동의서 이미지를 만들었어요. 미리보기에서 저장 | 공유하세요.');
+  if (window.__rkStat) { try { window.__rkStat('consent_png', '구난동의서'); } catch (e) {} }
+  return c;
+}
+
+/* ── 입력값 변화 → 고지 문구 · 동의 문구 · PNG 다시 반영 ── */
+(function consentInit() {
+  var box = cnEl('consent-box');
+  if (!box) return;
+  function onEdit(ev) {
+    var id = ev && ev.target ? ev.target.id : '';
+    if (id === 'cs-said') { consentNoteApply(); return; }
+    if (id === 'cs-fee' || id === 'cs-total' || id === 'cn-car' || id === 'cn-owner'
+        || id === 'cn-place' || id === 'cn-date' || id === 'cn-time') {
+      consentRefresh();
+    }
+    if (id === 'cn-truck') {
+      var v = String((ev.target.value || '')).replace(/\s+/g, '').trim().slice(0, 16);
+      try { if (v) localStorage.setItem(CN_TRUCK_KEY, v); } catch (e) {}
+    }
+  }
+  box.addEventListener('input', onEdit);
+  box.addEventListener('change', onEdit);
+  var said = cnEl('cs-said');
+  if (said) said.addEventListener('change', function () { consentNoteApply(); });
+  var agree = cnEl('cs-consent-text');
+  if (agree) agree.innerHTML = cnEsc(consentAgreeText()).replace(cnEsc(consentBizName()), '<b>' + cnEsc(consentBizName()) + '</b>');
+  var nt = cnEl('cs-notice');
+  if (nt) nt.innerHTML = consentNoticeHtml();
+})();
 </script>
 <script>
 /* ── 홈 화면(바탕화면) 앱 저장(PWA) ── */
