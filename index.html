@@ -7857,6 +7857,8 @@
     display: block; margin-top: 2px; font-size: 11.5px; font-weight: 800;
     letter-spacing: 0.2px; opacity: 0.94; text-shadow: 0 1px 2px rgba(136, 19, 55, 0.35);
   }
+  /* 아주 좁은 폰(320px)에서도 윗줄이 한 줄로 들어가게 살짝 줄인다 */
+  @media (max-width: 340px) { .rg-send .rs-main { font-size: 12.5px; } }
   .rg-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
   .rg-acts button { padding: 10px 8px; border: 1.5px solid #e2c9d2; border-radius: 11px; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #7f1d3a; font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer; }
   .rg-tip { margin: 8px 2px 0; font-size: 10px; line-height: 1.5; font-weight: 700; color: #8a6a75; word-break: keep-all; }
