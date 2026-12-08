@@ -7273,6 +7273,49 @@
   .co-stamp:active { background-color: transparent; background-image: linear-gradient(#ffe9f3, #ffe9f3); }
   .co-stamp b { color: var(--blue); }
 
+  /* ══ v56(#26341 · #26346) 🧾 홈택스 전자세금계산서 — 공급가액 | 세액 역산 카드 ══ */
+  .htx-card { margin-top: 12px; padding: 12px 12px 11px; border: 1.5px solid #bfdbfe; border-radius: 13px; background: linear-gradient(160deg, #f8fbff 0%, #eef6ff 100%); }
+  .htx-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .htx-head b { font-size: 12.5px; font-weight: 900; color: var(--navy); letter-spacing: -0.3px; }
+  .htx-ico { font-size: 15px; }
+  .htx-badge { margin-left: auto; padding: 3px 8px; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#dbeafe, #dbeafe); color: #1d4ed8; font-size: 9px; font-weight: 900; white-space: nowrap; }
+  .htx-sub { margin: 6px 0 8px; font-size: 10.5px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
+  .htx-sub b { color: var(--text); }
+  .htx-grid { border: 1px solid #dbeafe; border-radius: 10px; background-color: transparent; background-image: linear-gradient(#fff, #fff); overflow: hidden; }
+  .htx-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 6px 9px; border-top: 1px solid #eef2f7; font-size: 11px; line-height: 1.5; }
+  .htx-row:first-child { border-top: 0; }
+  .htx-row .hk { flex: 0 0 auto; color: var(--muted); font-weight: 800; white-space: nowrap; }
+  .htx-row .hv { flex: 1 1 auto; min-width: 0; text-align: right; color: var(--text); font-weight: 800; word-break: keep-all; white-space: pre-line; }
+  .htx-row.htx-money .hv { font-weight: 900; color: #0f172a; font-variant-numeric: tabular-nums; }
+  .htx-row.htx-sum { background-color: transparent; background-image: linear-gradient(#eff6ff, #eff6ff); border-top: 1.5px solid #bfdbfe; }
+  .htx-row.htx-sum .hk { color: #1d4ed8; font-weight: 900; }
+  .htx-row.htx-sum .hv { color: #1d4ed8; font-size: 14px; letter-spacing: -0.3px; }
+  .htx-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .htx-btn { display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 9px 6px; border: 0; border-radius: 11px; font-family: inherit; font-size: 10.5px; font-weight: 900; line-height: 1.3; letter-spacing: -0.3px; text-align: center; text-decoration: none; cursor: pointer; }
+  .htx-btn.copy { background-color: transparent; background-image: linear-gradient(var(--navy), var(--navy)); color: #fff; box-shadow: 0 3px 9px rgba(15, 23, 42, 0.18); }
+  .htx-btn.open { background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%); color: #fff; box-shadow: 0 3px 9px rgba(29, 78, 216, 0.26); }
+  .htx-btn:active { transform: translateY(1px); }
+  .htx-hint { margin: 7px 0 0; font-size: 9.5px; line-height: 1.55; color: var(--muted); word-break: keep-all; }
+  .htx-note { display: block; margin-top: 2px; color: #b45309; font-weight: 800; }
+  .htx-state { display: block; margin-top: 5px; font-size: 10px; font-weight: 800; line-height: 1.5; color: var(--green); word-break: keep-all; }
+
+  /* ══ v56(#26393 · #26405) 📊 내 이용 기록 ══ */
+  .rg-hist { margin-top: 12px; padding: 11px 12px; border: 1.5px solid #fde68a; border-radius: 12px; background-color: transparent; background-image: linear-gradient(#fffbeb, #fffbeb); }
+  .rg-hist-head { display: flex; align-items: center; gap: 6px; }
+  .rg-hist-head b { font-size: 12px; font-weight: 900; color: #92400e; letter-spacing: -0.2px; }
+  .rh-ico { font-size: 14px; }
+  .rh-badge { margin-left: auto; padding: 3px 8px; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#fde68a, #fde68a); color: #78350f; font-size: 9.5px; font-weight: 900; white-space: nowrap; }
+  .rh-clear { border: 0; background: transparent; color: #b91c1c; font-family: inherit; font-size: 9.5px; font-weight: 900; text-decoration: underline; cursor: pointer; padding: 2px; }
+  .rg-hist-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .rh-item { display: flex; align-items: flex-start; gap: 7px; padding: 8px 9px; border-radius: 9px; background-color: transparent; background-image: linear-gradient(#fff, #fff); border: 1px solid #fde68a; }
+  .rh-num { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#f59e0b, #f59e0b); color: #fff; font-size: 9.5px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .rh-body { flex: 1 1 auto; min-width: 0; font-size: 10.5px; line-height: 1.5; color: var(--text); word-break: keep-all; }
+  .rh-body b { display: block; font-size: 10.5px; font-weight: 900; }
+  .rh-line { display: block; font-size: 9.5px; color: var(--muted); font-weight: 700; }
+  .rh-when { display: block; font-size: 9px; color: var(--muted); font-weight: 700; }
+  .rh-del { flex: 0 0 auto; padding: 0; border: 0; background-color: transparent; background-image: linear-gradient(#fef2f2, #fef2f2); color: #b91c1c; border-radius: 8px; width: 26px; height: 26px; font-size: 11px; font-weight: 900; line-height: 26px; text-align: center; cursor: pointer; }
+  .rg-hist-empty { margin: 7px 0 0; font-size: 10px; line-height: 1.55; color: #92400e; word-break: keep-all; }
+
   .calc-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
   .calc-btn {
     display: flex;
@@ -7674,6 +7717,37 @@
   }
   .prt-card .rg-x { background-color: transparent; background-image: linear-gradient(#fdf1dd, #fdf1dd); color: #8a4a08; }
   .rg-x:active { transform: scale(.94); }
+  /* v56(#26452) — 상단 작은 빠른 저장 버튼 | 하단 고정 저장 바 */
+  .rg-qsave {
+    flex: 0 0 auto; padding: 6px 10px; border: 1.5px solid #0e7490; border-radius: 999px;
+    background-color: transparent; background-image: linear-gradient(#ecfeff, #ecfeff); color: #0e7490; font-family: inherit; font-size: 10.5px; font-weight: 900;
+    letter-spacing: -0.3px; white-space: nowrap; cursor: pointer;
+  }
+  .prt-card .rg-qsave { border-color: #b45309; background-color: transparent; background-image: linear-gradient(#fffbeb, #fffbeb); color: #a1490a; }
+  .rg-qsave:active { transform: scale(.95); }
+  .rg-sticky {
+    position: sticky; bottom: 0; z-index: 4;
+    margin: 10px -12px 0; padding: 8px 12px calc(9px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(to top, #ffffff 60%, rgba(255, 255, 255, .93) 100%);
+    border-top: 1.5px solid #d9edf6;
+    box-shadow: 0 -8px 18px rgba(15, 23, 42, .07);
+  }
+  .prt-card .rg-sticky { border-top-color: #f7e3c3; }
+  .rg-sticky-btn {
+    display: block; width: 100%; padding: 13px 10px; border: 1.5px solid #0e7490; border-radius: 13px;
+    background: linear-gradient(135deg, #67e8f9 0%, #22d3ee 42%, #0e9488 100%);
+    color: #fff; font-family: inherit; font-size: 14.5px; font-weight: 900; letter-spacing: -0.4px;
+    text-shadow: 0 1px 2px rgba(8, 51, 68, .35);
+    box-shadow: 0 8px 18px rgba(14, 148, 136, .28), inset 0 1px 0 rgba(255, 255, 255, .6);
+    cursor: pointer;
+  }
+  .prt-card .rg-sticky-btn {
+    border-color: #b45309;
+    background: linear-gradient(135deg, #fcd34d 0%, #fbbf24 42%, #f59e0b 100%);
+    color: #4a2503; text-shadow: 0 1px 0 rgba(255, 255, 255, .45);
+    box-shadow: 0 8px 18px rgba(245, 158, 11, .3), inset 0 1px 0 rgba(255, 255, 255, .7);
+  }
+  .rg-sticky-btn:active { transform: translateY(1px); }
   .rg-sub { margin: 0 0 9px; font-size: 11.5px; line-height: 1.5; font-weight: 700; color: #5b7382; word-break: keep-all; }
   .rg-sub b { color: #0e7490; font-weight: 900; }
   .prt-card .rg-sub b { color: #b45309; }
@@ -8910,10 +8984,10 @@
     <!-- ══ v55(#26116 · #26122 · #26127) 🚗 고객용 · 내 차 등록 | 🚚 출동 업체 등록 — 2열 ══ -->
     <div class="reg-row">
       <button type="button" class="reg-btn cust" id="cust-reg-btn" onclick="openCustReg()" aria-label="고객용 · 내 차 등록 — 내 차량 정보를 이 폰에 저장하고 바로 출동 요청">
-        <span class="rb-ico" aria-hidden="true">🚗</span>고객용 · 내 차 등록<span class="rb-badge" id="cust-reg-badge" hidden>내 차 등록됨 · 바로 출동접수</span>
+        고객용 · 내 차 등록<span class="rb-badge" id="cust-reg-badge" hidden>내 차 등록됨 · 바로 출동접수</span>
       </button>
       <button type="button" class="reg-btn partner" id="partner-reg-btn" onclick="openPartnerReg()" aria-label="출동 업체 등록 — 사업자 정보와 구난형 차량 번호를 저장해 표준요금계산서·구난동의서에 그대로 반영">
-        <span class="rb-ico" aria-hidden="true">🚚</span>출동 업체 등록
+        출동 업체 등록
       </button>
     </div>
 
@@ -9097,6 +9171,29 @@
             <button type="button" class="calc-btn sms" onclick="sendCalcSms()">💬 메세지 보내기</button>
             <button type="button" class="calc-btn mail" onclick="sendCalcMail()">✉️ 메일 보내기</button>
             <button type="button" class="calc-btn consent" onclick="consentFromCalc()">✍️ 구난동의서로 넘기기</button>
+          </div>
+
+          <!-- ══ v56(#26341 · #26346) 🧾 홈택스 전자세금계산서 — 합계에서 부가세 10% 역산 + 복사 + 바로 열기 ══ -->
+          <div class="htx-card" id="c-htx">
+            <div class="htx-head">
+              <span class="htx-ico" aria-hidden="true">🧾</span>
+              <b>홈택스 전자세금계산서</b>
+              <span class="htx-badge" id="c-htx-badge">부가세 10% 역산</span>
+            </div>
+            <p class="htx-sub">위 계산서 <b>합계</b>에서 부가세 10%를 역산했습니다. 홈택스는 보안 정책상 외부 앱이 금액을 자동으로 넣을 수 없어, <b>복사한 뒤 로그인해서 붙여 넣고 발행</b>하시면 됩니다.</p>
+            <div class="htx-grid">
+              <div class="htx-row"><span class="hk">공급자</span><span class="hv" id="c-htx-sup">…</span></div>
+              <div class="htx-row"><span class="hk">품목</span><span class="hv" id="c-htx-item">…</span></div>
+              <div class="htx-row htx-money"><span class="hk">공급가액</span><span class="hv" id="c-htx-supply">…</span></div>
+              <div class="htx-row htx-money"><span class="hk">세액 (10%)</span><span class="hv" id="c-htx-tax">…</span></div>
+              <div class="htx-row htx-money htx-sum"><span class="hk">합계 (부가세 포함)</span><span class="hv" id="c-htx-total">…</span></div>
+            </div>
+            <div class="htx-acts">
+              <button type="button" class="htx-btn copy" onclick="hometaxCopy('calc')">📋 공급가액·세액·내역 복사</button>
+              <a class="htx-btn open" href="https://www.hometax.go.kr" target="_blank" rel="noopener" onclick="hometaxOpened('calc')">🧾 홈택스 바로 열기</a>
+            </div>
+            <p class="htx-hint">📱 손택스(국세청 모바일 앱)에서도 발행할 수 있어요. 로그인 후 복사한 공급가액·세액을 붙여 넣어 발행하세요.<span class="htx-note" id="c-htx-note"></span></p>
+            <span class="htx-state" id="c-htx-state" aria-live="polite"></span>
           </div>
           <p class="calc-hint">복사 | PNG 저장 | 공유 | 문자 | 메일 모두 지금 계산된 표준요금표로 만들어집니다. 🏷️ 기사 본인 사업자 정보를 저장해 두면 상호 | 대표자 | 사업자등록번호 | 사업장 소재지 | 업태 | 종목 | 연락처가 이미지와 문자 | 메일에 함께 들어갑니다.</p>
           <p class="calc-hint">🖼️ 표 이미지 보내기는 카톡 | 문자로 바로 보내는 요금 안내표 카드입니다. 공유창이 안 열리면 아래 미리보기를 길게 눌러 저장하거나 💾 이미지 저장을 누르세요.</p>
@@ -9624,8 +9721,8 @@
   <div class="rg-card cust-card" role="document">
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
-      <span class="rg-ico" aria-hidden="true">🚗</span>
       <h3 class="rg-title" id="cr-title">고객용 · 내 차 등록</h3>
+      <button type="button" class="rg-qsave" onclick="custSave()" aria-label="내 차 정보 바로 등록·저장">💾 저장</button>
       <button type="button" class="rg-x" onclick="closeCustReg()" aria-label="내 차 등록 창 닫기">✕</button>
     </div>
     <p class="rg-sub">한 번 등록해 두면 다음부터 차량번호·연락처를 다시 적지 않고 <b>바로 출동 요청</b>만 누르면 됩니다. 입력한 정보는 <b>이 폰에만</b> 저장되고 서버로 보내지 않습니다.</p>
@@ -9636,7 +9733,7 @@
     </div>
 
     <div class="calc-voice" id="cr-voice">
-      <button type="button" class="cv-btn" id="cr-btn" onclick="custVoiceStart()" aria-label="음성으로 내 차 정보 전체 작성 — 성함·연락처·차량번호·차종·운행지역과 이상 증상을 한 번에">🎤 음성으로 전체 작성</button>
+      <button type="button" class="cv-btn" id="cr-btn" onclick="custVoiceStart()" aria-label="음성으로 내 차 정보 입력·등록 — 성함·연락처·차량번호·차종·운행지역과 이상 증상, 끝에 '저장'까지 한 번에">🎤 음성으로 내 차 정보 입력·등록</button>
       <div class="cv-live" id="cr-live" aria-live="polite"></div>
       <p class="cv-hint">예) “고객 홍길동 010-1234-5678 12가3456 5톤 메가트럭 운행지역 안산 타이어 펑크”<br>“차량번호 34나5678로 수정”처럼 말하면 그 항목만 정정합니다.</p>
       <div class="cv-manual" id="cr-manual" hidden>
@@ -9662,7 +9759,7 @@
     <label class="rg-f rg-wide" for="cr-memo">메모 (선택)<input id="cr-memo" type="text" autocomplete="off" maxlength="60" placeholder="예) 적재 있음 · 지하주차장 진입 어려움"></label>
 
     <div class="rg-save-row">
-      <button type="button" class="rg-save" onclick="custSave()">💾 내 차 정보 저장</button>
+      <button type="button" class="rg-save" onclick="custSave()">💾 내 차 정보 등록·저장</button>
       <button type="button" class="rg-clear" onclick="custFormClear()">비우기</button>
     </div>
     <span class="rg-state" id="cr-state" aria-live="polite"></span>
@@ -9680,6 +9777,23 @@
       </div>
       <span class="rg-state" id="cr-sym-state" aria-live="polite"></span>
       <p class="rg-tip">보내기만 누르면 상황실로 접수됩니다. 위치는 휴대폰 GPS로 확인해 지도 링크까지 함께 담습니다.</p>
+
+      <!-- ══ v56(#26393 · #26405 · #26410) 📊 내 이용 기록 — 출동 요청 | 공유 때마다 일시·위치·기상·증상·차량번호를 이 폰에 ══ -->
+      <div class="rg-hist" id="cr-hist">
+        <div class="rg-hist-head">
+          <span class="rh-ico" aria-hidden="true">📊</span>
+          <b>내 이용 기록</b>
+          <span class="rh-badge" id="cr-hist-badge">총 0회</span>
+          <button type="button" class="rh-clear" id="cr-hist-clear" onclick="custHistClear()" hidden>전체 삭제</button>
+        </div>
+        <div class="rg-hist-list" id="cr-hist-list"></div>
+        <p class="rg-hist-empty" id="cr-hist-empty">아직 이용 기록이 없습니다. 🚨 이상 증상을 고르고 상황실로 출동 요청하시면 일시 · 위치 · 기상 · 증상 · 차량번호가 여기에 한 건씩 쌓입니다.</p>
+      </div>
+    </div>
+
+    <!-- v56(#26452) — 스크롤해도 항상 보이는 하단 고정 저장 바 -->
+    <div class="rg-sticky">
+      <button type="button" class="rg-sticky-btn" onclick="custSave()">💾 내 차 정보 등록·저장</button>
     </div>
   </div>
 </div>
@@ -9689,8 +9803,8 @@
   <div class="rg-card prt-card" role="document">
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
-      <span class="rg-ico" aria-hidden="true">🚚</span>
       <h3 class="rg-title" id="prt-title">출동 업체 등록</h3>
+      <button type="button" class="rg-qsave" onclick="prtSave()" aria-label="출동 업체 정보 바로 등록·저장">💾 저장</button>
       <button type="button" class="rg-x" onclick="closePartnerReg()" aria-label="출동 업체 등록 창 닫기">✕</button>
     </div>
     <p class="rg-sub">여기에 적은 사업자 정보와 구난형 차량 번호는 <b>표준요금계산서</b>와 <b>구난동의서</b>에 그대로 들어갑니다. 저장은 <b>이 폰에만</b> 되고 서버로 보내지 않습니다.</p>
@@ -9701,7 +9815,7 @@
     </div>
 
     <div class="calc-voice" id="pt-voice">
-      <button type="button" class="cv-btn" id="pt-btn" onclick="prtVoiceStart()" aria-label="음성으로 업체 정보 전체 작성 — 상호·대표자·사업자등록번호·연락처·구난형 차량 번호·활동 지역·톤수">🎤 음성으로 업체 정보 입력</button>
+      <button type="button" class="cv-btn" id="pt-btn" onclick="prtVoiceStart()" aria-label="음성으로 업체 정보 입력·등록 — 상호·대표자·사업자등록번호·연락처·구난형 차량 번호·활동 지역·톤수, 끝에 '저장'까지 한 번에">🎤 음성으로 업체 정보 입력·등록</button>
       <div class="cv-live" id="pt-live" aria-live="polite"></div>
       <p class="cv-hint">예) “상호 렉카연대 대표자 목인수 사업자등록번호 133-57-00925 연락처 010-8753-4982 구난차량 경기88바8195 활동지역 경기 안산 시흥 화성 톤수 5톤 대형”</p>
       <div class="cv-manual" id="pt-manual" hidden>
@@ -9732,11 +9846,39 @@
     <div class="rg-quick" id="pt-tons"></div>
 
     <div class="rg-save-row">
-      <button type="button" class="rg-save" onclick="prtSave()">💾 업체 정보 저장 · 계산서·구난동의서에 반영</button>
+      <button type="button" class="rg-save" onclick="prtSave()">💾 출동 업체 등록·저장</button>
       <button type="button" class="rg-clear" onclick="prtFormClear()">비우기</button>
     </div>
     <span class="rg-state" id="pt-state" aria-live="polite"></span>
+
+    <!-- ══ v56(#26341 · #26346) 🧾 홈택스 전자세금계산서 — 이 업체 정보 + 계산서 합계로 바로 발행 준비 ══ -->
+    <div class="htx-card" id="pt-htx">
+      <div class="htx-head">
+        <span class="htx-ico" aria-hidden="true">🧾</span>
+        <b>홈택스 전자세금계산서</b>
+        <span class="htx-badge" id="pt-htx-badge">부가세 10% 역산</span>
+      </div>
+      <p class="htx-sub">표준요금계산서 <b>합계</b>에서 부가세 10%를 역산한 금액입니다. 홈택스는 보안 정책상 외부 앱이 금액을 자동으로 넣을 수 없어, <b>복사한 뒤 로그인해서 붙여 넣고 발행</b>하시면 됩니다.</p>
+      <div class="htx-grid">
+        <div class="htx-row"><span class="hk">공급자</span><span class="hv" id="pt-htx-sup">…</span></div>
+        <div class="htx-row"><span class="hk">품목</span><span class="hv" id="pt-htx-item">…</span></div>
+        <div class="htx-row htx-money"><span class="hk">공급가액</span><span class="hv" id="pt-htx-supply">…</span></div>
+        <div class="htx-row htx-money"><span class="hk">세액 (10%)</span><span class="hv" id="pt-htx-tax">…</span></div>
+        <div class="htx-row htx-money htx-sum"><span class="hk">합계 (부가세 포함)</span><span class="hv" id="pt-htx-total">…</span></div>
+      </div>
+      <div class="htx-acts">
+        <button type="button" class="htx-btn copy" onclick="hometaxCopy('partner')">📋 공급가액·세액·내역 복사</button>
+        <a class="htx-btn open" href="https://www.hometax.go.kr" target="_blank" rel="noopener" onclick="hometaxOpened('partner')">🧾 홈택스 바로 열기</a>
+      </div>
+      <p class="htx-hint">📱 손택스(국세청 모바일 앱)에서도 발행할 수 있어요. 로그인 후 복사한 공급가액·세액을 붙여 넣어 발행하세요.<span class="htx-note" id="pt-htx-note"></span></p>
+      <span class="htx-state" id="pt-htx-state" aria-live="polite"></span>
+    </div>
     <p class="rg-tip">공용 웹앱에서는 처음에 모두 비어 있습니다. 이 폰에서 저장한 값만 그대로 남고, 다른 사람의 휴대폰에는 보이지 않습니다.</p>
+
+    <!-- v56(#26452) — 스크롤해도 항상 보이는 하단 고정 저장 바 -->
+    <div class="rg-sticky">
+      <button type="button" class="rg-sticky-btn" onclick="prtSave()">💾 출동 업체 등록·저장</button>
+    </div>
   </div>
 </div>
 
@@ -9829,7 +9971,7 @@
     <div class="ca-acts">
       <button type="button" class="ca-btn ca-yes" onclick="quoteOpenPick('calc')"><span class="ca-lbl">🧮 표준요금계산서로 열기</span><span class="ca-tel">방금 산출한 내역이 그대로 채워진 계산서</span></button>
       <button type="button" class="ca-btn ca-mid" onclick="quoteOpenPick('image')"><span class="ca-lbl">🖼️ 요금표 이미지로 열기</span><span class="ca-tel">지금 보신 요금 안내표 그대로</span></button>
-      <button type="button" class="ca-btn ca-no" onclick="closeQuoteOpenAsk()"><span class="ca-lbl">닫기</span><span class="ca-tel">그냥 계속 채팅하기</span></button>
+      <button type="button" class="ca-btn ca-no" onclick="closeQuoteOpenAsk()"><span class="ca-lbl">닫기</span><span class="ca-tel">그냥 계속 채팅하기 · 음성으로 이어서 말하기</span></button>
     </div>
   </div>
 </div>
@@ -10607,6 +10749,7 @@ function rkCloseWindowsNow(noHist) {
   try { if (rkShown('qimg-sheet')) { closeQuoteImg(); closed = true; } } catch (e) {}
   try { if (rkShown('sign-sheet') && window.closeSignPad) { closeSignPad(); closed = true; } } catch (e) {}
   try { if (rkShown('doc-pick-sheet') && window.closeDocPick) { closeDocPick(); closed = true; } } catch (e) {}
+  try { if (rkShown('quote-open-sheet')) { closeQuoteOpenAsk(); closed = true; } } catch (e) {}
   try { if (rkShown('voice-fix-sheet')) { closeVoiceFix(); closed = true; } } catch (e) {}
   try { if (rkShown('customer-reg-sheet')) { closeCustReg(); closed = true; } } catch (e) {}
   try { if (rkShown('partner-reg-sheet')) { closePartnerReg(); closed = true; } } catch (e) {}
@@ -20046,6 +20189,8 @@ function calcRender() {
     window.__rkCalcSent = 1;
     try { window.__rkStat('calc', '요금'); } catch (e) {}
   }
+  /* v56 — 계산 내용이 바뀔 때마다 🧾 홈택스 공급가액 | 세액도 같이 맞춘다 */
+  try { htxRender(); } catch (e) {}
 }
 
 /* 문자 | 카톡에 붙여 넣을 내역 */
@@ -20801,6 +20946,7 @@ function rkCalcFillAsk(t) {
   var s = String(t || '');
   if (!RK_CALC_FILL_WORD.test(s)) return false;
   if (/견적서|이미지|사진|png|그림|팩스|문자|메일/.test(s)) return false;
+  if (/세금\s*계산서|홈\s*택스/.test(s)) return false;   /* v56 — 전자세금계산서는 홈택스 길로 */
   return RK_CALC_FILL_VERB.test(s);
 }
 
@@ -21311,6 +21457,153 @@ function openCalculator(sec) {
     /* 숨김 → 화면으로 바뀐 뒤 막대 높이가 잡히면 › 힌트·선택 칩 위치를 다시 맞는다 */
     try { pfqRefresh(calcGet('calc-box')); } catch (e2) {}
   }, 160);
+}
+
+/* ══ v56(#26341 · #26346) 🧾 홈택스 전자세금계산서 — 부가세 포함 합계에서 공급가액 | 세액 역산
+   · 홈택스는 보안 정책상 외부 앱이 금액을 자동 입력할 수 없어 복사 → 로그인 → 붙여넣기 순서를 안내한다
+   · 계산서(#c-htx)와 출동 업체 등록(#pt-htx) 두 곳에 같은 금액을 그리고, 공급자만 그 창의 값으로 쓴다 */
+var HTX_URL = 'https://www.hometax.go.kr';
+function htxField(src, id) {
+  return document.getElementById((src === 'partner' ? 'pt-' : 'c-') + 'htx-' + id);
+}
+function htxSet(src, id, v) {
+  var e = htxField(src, id);
+  if (e) e.textContent = (v == null ? '' : String(v));
+}
+/* 출동 업체 등록 창에 지금 적혀 있는 값(저장 전이어도 그 값으로 미리 보여 준다) */
+function htxLive(k) {
+  try { if (typeof prtVal === 'function') return prtVal(k); } catch (e) {}
+  return '';
+}
+function htxBiz(src) {
+  var b = null, out = {}, k;
+  try { b = bizLoad(); } catch (e) { b = null; }
+  if (b) { for (k in b) if (Object.prototype.hasOwnProperty.call(b, k)) out[k] = b[k]; }
+  if (src === 'partner') {
+    var K = ['name', 'ceo', 'no', 'addr', 'tel', 'mgr', 'type', 'item'], i, v;
+    for (i = 0; i < K.length; i++) {
+      v = htxLive(K[i]);
+      if (v) out[K[i]] = v;
+    }
+  }
+  return out;
+}
+function htxCalc() { try { return calcData(); } catch (e) { return null; } }
+function htxTotal(r) {
+  if (!r) return 0;
+  var t = Math.round(r.totalWithEq || r.total || 0);
+  return t > 0 ? t : 0;
+}
+/* 공급가액 = 합계 ÷ 1.1 반올림, 세액 = 합계 − 공급가액 (둘을 더하면 합계와 딱 맞는다) */
+function htxSplit(total) {
+  var supply = Math.round(total / 1.1);
+  if (supply > total) supply = total;
+  if (supply < 0) supply = 0;
+  return {supply: supply, tax: total - supply, total: total};
+}
+function htxItem(r) {
+  var inner = [];
+  if (r) {
+    if (r.carModel) inner.push(String(r.carModel).replace(/\s+/g, ' ').trim().slice(0, 24));
+    if (r.km > 0) inner.push('편도 ' + kmTxt(r.km) + 'km');
+    if (FEE[(r.s || 1) - 1]) inner.push(FEE[(r.s || 1) - 1].range);
+  }
+  return '견인·구난 운임' + (inner.length ? ' (' + inner.join(' · ') + ')' : '');
+}
+function htxSupLine(b) {
+  var L = [(b.name || '렉카연대') + (b.ceo ? ' · 대표 ' + b.ceo : '')];
+  var l2 = [];
+  if (b.no) l2.push('사업자등록번호 ' + b.no);
+  if (b.addr) l2.push(b.addr);
+  if (l2.length) L.push(l2.join('\n'));
+  return L.join('\n');
+}
+function htxTouched() {
+  try { if (typeof cnCalcTouched === 'function') return !!cnCalcTouched(); } catch (e) {}
+  return false;
+}
+function htxRender() {
+  var r = htxCalc(), total = htxTotal(r), sp = htxSplit(total), item = htxItem(r);
+  var opts = ['calc', 'partner'], i, src, b, badge, note, nt;
+  for (i = 0; i < opts.length; i++) {
+    src = opts[i];
+    b = htxBiz(src);
+    htxSet(src, 'sup', htxSupLine(b));
+    htxSet(src, 'item', total > 0 ? item : '—');
+    htxSet(src, 'supply', total > 0 ? won0(sp.supply) : '—');
+    htxSet(src, 'tax', total > 0 ? won0(sp.tax) : '—');
+    htxSet(src, 'total', total > 0 ? won0(sp.total) : '—');
+    badge = htxField(src, 'badge');
+    if (badge) badge.textContent = total > 0 ? '부가세 10% 역산' : '금액 없음';
+    note = htxField(src, 'note');
+    if (note) {
+      nt = [];
+      if (total <= 0) nt.push('표준요금계산서에서 요금을 산출하면 자동으로 채워집니다.');
+      else {
+        if (r && r.equip) nt.push('구난장비 ' + won0(r.equip) + ' 포함 총액 기준입니다.');
+        if (!htxTouched()) nt.push('계산서 기본값(10km · 1구간) 기준 — 차종·거리를 넣으면 바로 바뀝니다.');
+      }
+      note.textContent = nt.join(' ');
+    }
+  }
+}
+/* 홈택스에 붙여 넣을 내역 — 금액이 없으면 공급자 정보만 */
+function htxText(src) {
+  var r = htxCalc(), total = htxTotal(r), b = htxBiz(src), sp = htxSplit(total);
+  var L = ['🧾 홈택스 전자세금계산서' + (total > 0 ? ' 발행 내역' : ' — 공급자 정보')];
+  if (r && r.stamp) L.push('작성일: ' + r.stamp);
+  L.push('공급자: ' + (b.name || '렉카연대'));
+  if (b.no) L.push('사업자등록번호: ' + b.no);
+  if (b.ceo) L.push('대표자: ' + b.ceo);
+  if (b.addr) L.push('소재지: ' + b.addr);
+  if (b.tel) L.push('연락처: ' + b.tel);
+  if (total > 0) {
+    L.push('품목: ' + htxItem(r));
+    L.push('공급가액: ' + won0(sp.supply));
+    L.push('세액(10%): ' + won0(sp.tax));
+    L.push('합계(부가세 포함): ' + won0(sp.total));
+    L.push('※ 홈택스(hometax.go.kr) 로그인 후 위 금액을 붙여 넣어 발행하세요. 외부 앱 자동 입력은 홈택스 보안 정책상 지원되지 않습니다.');
+  } else {
+    L.push('※ 아직 계산서 금액이 없습니다. 표준요금계산서에서 요금을 산출한 뒤 다시 복사해 주세요.');
+  }
+  return L.join('\n');
+}
+function htxState(src, msg, err) {
+  var e = htxField(src === 'partner' ? 'partner' : 'calc', 'state');
+  if (!e) return;
+  e.textContent = msg || '';
+  e.style.color = err ? '#b91c1c' : '';
+  if (e._t) { clearTimeout(e._t); e._t = 0; }
+  if (msg) e._t = setTimeout(function () { e.textContent = ''; e._t = 0; }, 8000);
+}
+function hometaxCopy(src) {
+  src = (src === 'partner') ? 'partner' : 'calc';
+  var txt = htxText(src);
+  if (window.__rkStat) { try { window.__rkStat('hometax_copy', '세금계산서'); } catch (e) {} }
+  /* 미니앱은 클립보드 대신 '보낼 내용' 시트로 띄운다(copyText 가 바뀌어 있다) */
+  if (typeof showTextSheet === 'function') {
+    try {
+      showTextSheet(txt, {title: '🧾 홈택스 세금계산서', sub: '아래 내용을 길게 눌러 복사한 뒤 홈택스에 붙여 넣어 발행하세요.'});
+      htxState(src, '복사할 내용을 열었어요. 길게 눌러 복사한 뒤 홈택스에 붙여 넣으세요.');
+      return;
+    } catch (e) {}
+  }
+  copyText(txt, function (ok) {
+    htxState(src, ok ? '공급가액·세액·내역을 복사했어요. 홈택스 로그인 후 붙여 넣어 발행하세요.' : '복사가 안 되면 내용을 길게 눌러 복사해 주세요.', !ok);
+    if (ok) { try { setToast('복사했어요. 홈택스에서 붙여 넣어 발행하세요.'); } catch (e) {} }
+  });
+}
+/* 출동 업체 등록 창에 글자를 넣을 때마다 공급자 줄을 바로 맞춘다 */
+(function htxBind() {
+  var box = document.getElementById('partner-reg-sheet');
+  if (!box || !box.addEventListener) return;
+  var f = function () { try { htxRender(); } catch (e) {} };
+  box.addEventListener('input', f);
+  box.addEventListener('change', f);
+})();
+function hometaxOpened(src) {
+  htxState(src, '홈택스로 이동합니다. 로그인 후 복사한 공급가액·세액을 붙여 넣어 발행하세요.');
+  if (window.__rkStat) { try { window.__rkStat('hometax_open', '세금계산서'); } catch (e) {} }
 }
 
 (function calcInit() {
@@ -22315,6 +22608,8 @@ function rkPanelOf(s) {
   /* v55(#26116 · #26127) — '내 차 등록 · 고객 등록 · 출동 업체 등록 · 업체 등록' */
   if (/내\s*차\s*등록|내차\s*등록|내\s*차량\s*등록|고객\s*등록|고객용\s*등록|고객\s*차량\s*등록/.test(t)) return 'custreg';
   if (/출동\s*업체\s*등록|업체\s*등록|사업자\s*등록|렉카\s*업체\s*등록|협력\s*업체\s*등록/.test(t)) return 'partnerreg';
+  /* v56(#26341 · #26346) — '홈택스 · 세금계산서'는 전자세금계산서 발행 준비(공급가액 | 세액 역산) */
+  if (/홈\s*택스|hometax|전자\s*세금\s*계산서|세금\s*계산서/.test(t)) return 'hometax';
   /* v54(#25864) — '구난동의서'는 계산서와 따로 연다. '구난동의서 이미지'는 동의서를 열고 PNG 미리보기까지 */
   if (/구난\s*동의서|구난\s*동의\s*서|동의서/.test(t)) {
     if (/이미지|그림|사진|png|저장|공유/i.test(t)) return 'consentimg';
@@ -22361,7 +22656,8 @@ var RK_PANEL_LABEL = {
   consent: {ask: '구난동의서를 열어 드릴까요?', btn: '✍️ 구난동의서 바로 열기'},
   consentimg: {ask: '구난동의서를 열어 드릴까요?', btn: '✍️ 구난동의서 바로 열기'},
   custreg: {ask: '🚗 내 차 등록 창을 열어 드릴까요?', btn: '🚗 내 차 등록 바로 열기'},
-  partnerreg: {ask: '🚚 출동 업체 등록 창을 열어 드릴까요?', btn: '🚚 출동 업체 등록 바로 열기'}
+  partnerreg: {ask: '🚚 출동 업체 등록 창을 열어 드릴까요?', btn: '🚚 출동 업체 등록 바로 열기'},
+  hometax: {ask: '🧾 홈택스 전자세금계산서 발행 준비를 열어 드릴까요?', btn: '🧾 홈택스 세금계산서 열기'}
 };
 
 /* 가장 최근 요금 산출 말풍선(표 이미지를 만들 수 있는 답변) */
@@ -22486,6 +22782,43 @@ function rkPanelRun(kind) {
     setTimeout(function () { try { openPartnerReg(); } catch (e) {} }, 50);
     return bub;
   }
+  if (kind === 'hometax') {
+    rkCloseOtherSheets('');
+    var hr = null;
+    try { hr = calcData(); } catch (e) { hr = null; }
+    var htot = hr ? Math.round(hr.totalWithEq || hr.total || 0) : 0;
+    var hmsg = '🧾 홈택스 전자세금계산서 발행 준비를 열어 드렸습니다.\n';
+    if (htot > 0) {
+      var hsp = Math.round(htot / 1.1);
+      hmsg += '공급가액 ' + won0(hsp) + ' · 세액 ' + won0(htot - hsp) + ' · 합계 ' + won0(htot) + '으로 계산해 두었습니다.\n';
+    }
+    hmsg += '홈택스는 보안 정책상 외부 앱이 금액을 자동으로 넣을 수 없어요. 📋 복사한 뒤 🧾 홈택스에서 로그인해 붙여 넣어 발행하시면 됩니다.';
+    bub = addBub('ai', hmsg);
+    if (bub) {
+      var hrow = bub.querySelector('.bub-acts');
+      if (!hrow) { hrow = document.createElement('div'); hrow.className = 'bub-acts'; bub.appendChild(hrow); }
+      var hb1 = document.createElement('button');
+      hb1.type = 'button';
+      hb1.className = 'bub-act';
+      hb1.textContent = '📋 공급가액·세액 복사';
+      hb1.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); try { hometaxCopy('calc'); } catch (e) {} };
+      hrow.appendChild(hb1);
+      var hb2 = document.createElement('a');
+      hb2.className = 'bub-act';
+      hb2.href = HTX_URL;
+      hb2.target = '_blank';
+      hb2.rel = 'noopener';
+      hb2.textContent = '🧾 홈택스 바로 열기';
+      hb2.onclick = function () { try { hometaxOpened('calc'); } catch (e) {} };
+      hrow.appendChild(hb2);
+    }
+    say('홈택스 전자세금계산서 발행 준비를 열었습니다. 공급가액과 세액을 복사해 홈택스에서 발행하세요.');
+    setTimeout(function () {
+      try { openCalculator(); } catch (e) {}
+      setTimeout(function () { try { calcScrollTo(document.getElementById('c-htx'), 'center'); } catch (e) {} }, 460);
+    }, 40);
+    return bub;
+  }
   if (kind === 'image') {
     rkCloseOtherSheets('qimg');
     var q = rkLastQuoteBub();
@@ -22591,6 +22924,7 @@ function rkImgOpenAfter() {
 function rkQuoteFileCmd(low) {
   var t = String(low || '');
   if (/상황실|차량|접수|문자|문의|위치/.test(t)) return '';   /* 상황실 접수 · 문자 · 위치 안내는 그 길로 */
+  if (/세금\s*계산서|홈\s*택스/.test(t)) return '';            /* v56 — 전자세금계산서는 홈택스 길로 */
   var hasQuote = !!rkQuoteCtx || (typeof quoteImgState !== 'undefined' && quoteImgState && quoteImgState.blob);
   if (!hasQuote) return '';
   if (/팩스/.test(t) && /(보내|전송|보내기|공유)/.test(t)) return 'fax';
@@ -22716,6 +23050,34 @@ function respond(text) {
      직전 견적이 있으면 요금 안내표 이미지로 바로 실행한다.
      (respond 로 넘어온 글에는 기억한 차종이 붙어 있을 수 있어, 고객이 쓴 그대로로 본다) */
   var rkRawAsk = String((window._lastAsk && window._lastAsk.text) || text || '').toLowerCase().replace(/\s+/g, ' ');
+  /* v56(#26376) — 내 차 등록 · 출동 업체 등록 창이 열려 있을 때 '저장해 줘'는
+     PNG 저장이 아니라 그 창의 💾 저장 버튼을 실행한다 */
+  var rkSaveAsk = /저장|보관/.test(rkRawAsk) && !/이미지|사진|png|그림|팩스|공유/.test(rkRawAsk)
+    && rkRawAsk.replace(/[^가-힣]/g, '').length <= 14;
+  if (rkSaveAsk && rkShown('customer-reg-sheet')) {
+    awaiting = '';
+    if (!custVal('cr-name') && !custVal('cr-tel') && !custVal('cr-car') && !custVal('cr-model')) {
+      addBub('ai', '성함 · 연락처 · 차량번호 중 하나를 먼저 말씀하시거나 적어 주세요. 그다음 💾 저장해 드릴게요.');
+      say('성함이나 차량번호를 먼저 말씀해 주세요.');
+      return;
+    }
+    custSave();
+    addBub('ai', '🚗 내 차 정보를 저장했어요. 이 폰에만 보관되고, 다음부터는 🚨 이상 증상만 골라 바로 출동 요청하시면 됩니다.');
+    say('내 차 정보를 저장했습니다.');
+    return;
+  }
+  if (rkSaveAsk && rkShown('partner-reg-sheet')) {
+    awaiting = '';
+    if (!prtVal('name') && !prtVal('no') && !prtVal('tel') && !prtVal('truck')) {
+      addBub('ai', '상호 · 사업자등록번호 · 연락처 · 구난형 차량 번호 중 하나를 먼저 적어 주세요. 그다음 💾 저장해 드릴게요.');
+      say('상호나 사업자등록번호를 먼저 적어 주세요.');
+      return;
+    }
+    prtSave();
+    addBub('ai', '🚚 업체 정보를 저장했어요. 표준요금계산서와 구난동의서에 바로 반영했습니다.');
+    say('업체 정보를 저장했습니다.');
+    return;
+  }
   /* v48(#24788 · #24814) — '다른 사람한테 문자 보내 줘'는 받는 분 번호를 먼저 묻는다.
      (상황실 접수 · 내 위치 문자는 기존 길로) */
   if (/(다른\s*(사람|분|번호)|문자로\s*보내|문자\s*보내|문자\s*전송|문자로\s*전송)/.test(rkRawAsk)
@@ -22742,6 +23104,8 @@ function respond(text) {
   var rkPk = rkPanelOf(rkRawAsk);
   /* v55(#26116 · #26127) — '내 차 등록 · 고객 등록 · 출동 업체 등록 · 업체 등록'은 되묻지 않고 바로 연다 */
   if (rkPk === 'custreg' || rkPk === 'partnerreg') { awaiting = ''; rkPanelRun(rkPk); return; }
+  /* v56(#26341 · #26346) — '홈택스 · 세금계산서'는 되묻지 않고 바로 발행 준비(공급가액 | 세액)를 연다 */
+  if (rkPk === 'hometax') { awaiting = ''; rkPanelRun('hometax'); return; }
   if (rkPk === 'asks') { awaiting = ''; rkShowMyAsks(); return; }
   if (rkPk && RK_OPEN_VERB.test(rkRawAsk)) {
     awaiting = '';
@@ -25123,6 +25487,7 @@ function custSendNow() {
   custState('cr-sym-state', '📍 현재 위치를 확인하고 있어요…');
   var done = function () {
     custRenderMsg();
+    custHistRecord('상황실 출동 요청');
     var text = custMsgBody(), opened = false;
     try {
       var a = document.createElement('a');
@@ -25142,6 +25507,7 @@ function custSendNow() {
 }
 function custShareNow() {
   var text = custMsgBody();
+  custHistRecord('카톡·문자 공유');
   try {
     if (navigator.share) {
       navigator.share({title: '렉카연대 긴급 출동 요청', text: text}).then(function () {
@@ -25162,6 +25528,146 @@ function custCopyNow() {
   });
 }
 
+/* ══ v56(#26393 · #26405 · #26410) 📊 내 이용 기록 — 상황실 출동 요청 | 카톡·문자 공유 때마다
+   일시 · 위치 · 기상 상태 · 이상 증상 · 차량번호를 이 폰(localStorage)에만 한 건씩 남긴다.
+   서버로 보내지 않고, 개별/전체 삭제도 이 폰에서 바로 된다. ══ */
+var CUST_HIST_KEY = 'rk_cust_history_v1';
+function custHistLoad() {
+  try {
+    var r = localStorage.getItem(CUST_HIST_KEY);
+    var a = r ? JSON.parse(r) : [];
+    return Object.prototype.toString.call(a) === '[object Array]' ? a : [];
+  } catch (e) { return []; }
+}
+function custHistSave(a) {
+  try { localStorage.setItem(CUST_HIST_KEY, JSON.stringify(a)); return true; } catch (e) { return false; }
+}
+/* 현재 기상 — 이미 받아 둔 값이 있으면 그대로, 없으면 좌표로 한 번 더 확인한다 */
+function custHistWx(cb) {
+  var t = '';
+  try { t = (typeof wxText === 'function') ? (wxText() || '') : ''; } catch (e) { t = ''; }
+  if (t) { if (cb) cb(t); return; }
+  var k = {lat: '', lng: ''};
+  try { k = wmKnown() || k; } catch (e) {}
+  if ((!k.lat || !k.lng)) {
+    try { var c = phLocCoords(); if (c) k = {lat: c.lat, lng: c.lng}; } catch (e) {}
+  }
+  if (!k.lat || !k.lng) { if (cb) cb(''); return; }
+  try {
+    wxQuery(k.lat, k.lng, function (w) {
+      var v = '';
+      try { v = (typeof wxText === 'function') ? (wxText() || '') : ''; } catch (e) { v = ''; }
+      if (!v && w) v = String((w.temp == null ? '' : w.temp + '°C')) + ' ' + (w.label || '');
+      if (cb) cb(v.replace(/\s+/g, ' ').trim());
+    });
+  } catch (e) { if (cb) cb(''); }
+}
+function custHistAdd(o) {
+  o = o || {};
+  var a = custHistLoad();
+  var loc = String(o.loc || '');
+  if (!loc) { try { loc = custLocBit().line || ''; } catch (e) { loc = ''; } }
+  var e = {id: 'h' + (new Date().getTime()) + Math.floor(Math.random() * 1000),
+           at: custStamp(),
+           sym: String(o.sym || ''), car: String(o.car || ''), model: String(o.model || ''),
+           memo: String(o.memo || ''), via: String(o.via || ''),
+           loc: loc, wx: String(o.wx || '')};
+  a.unshift(e);
+  while (a.length > 50) a.pop();
+  custHistSave(a);
+  custHistRender();
+  /* 위치가 좌표만 있으면 동네 이름(예: 시흥시 목감동)을 받아 함께 남긴다 */
+  if (loc && !/[가-힣]/.test(loc)) {
+    try {
+      var pc = phLocCoords();
+      if (pc && typeof wmPlaceName === 'function') {
+        wmPlaceName(pc.lat, pc.lng, function (nm) {
+          if (!nm) return;
+          var b2 = custHistLoad(), j;
+          for (j = 0; j < b2.length; j++) {
+            if (b2[j] && b2[j].id === e.id) {
+              b2[j].loc = nm + ' (' + pc.lat + ', ' + pc.lng + ')';
+              custHistSave(b2);
+              break;
+            }
+          }
+          custHistRender();
+        });
+      }
+    } catch (er) {}
+  }
+  if (!e.wx) {
+    custHistWx(function (w) {
+      if (!w) return;
+      var b = custHistLoad(), i;
+      for (i = 0; i < b.length; i++) {
+        if (b[i] && b[i].id === e.id) { b[i].wx = w; custHistSave(b); break; }
+      }
+      custHistRender();
+    });
+  }
+  return a.length;
+}
+function custHistDel(i) {
+  var a = custHistLoad();
+  i = parseInt(i, 10);
+  if (!(i >= 0) || i >= a.length) return;
+  a.splice(i, 1);
+  custHistSave(a);
+  custHistRender();
+  try { setToast('이용 기록 한 건을 지웠어요.'); } catch (e) {}
+}
+function custHistClear() {
+  var a = custHistLoad();
+  if (!a.length) return;
+  var yes = true;
+  try { yes = window.confirm('내 이용 기록 ' + a.length + '건을 모두 지울까요?'); } catch (e) { yes = true; }
+  if (!yes) return;
+  custHistSave([]);
+  custHistRender();
+  try { setToast('내 이용 기록을 모두 지웠어요.'); } catch (e) {}
+}
+function custHistRender() {
+  var a = custHistLoad();
+  var badge = custE('cr-hist-badge'), list = custE('cr-hist-list');
+  var empty = custE('cr-hist-empty'), clr = custE('cr-hist-clear');
+  if (badge) badge.textContent = '총 ' + a.length + '회';
+  if (clr) clr.hidden = !a.length;
+  if (empty) empty.hidden = !!a.length;
+  if (!list) return;
+  var out = [], n = Math.min(a.length, 10), i, e, head, lines;
+  for (i = 0; i < n; i++) {
+    e = a[i] || {};
+    head = [];
+    if (e.sym) head.push(e.sym);
+    if (e.car) head.push(e.car);
+    if (e.model) head.push(e.model);
+    lines = [];
+    lines.push('📍 ' + (e.loc || '위치 미확인'));
+    lines.push('🌤️ ' + (e.wx || '기상 미확인'));
+    if (e.via || e.memo) lines.push((e.via ? e.via : '') + (e.memo ? (e.via ? ' · ' : '') + e.memo : ''));
+    lines.push('🕒 ' + (e.at || ''));
+    out.push('<div class="rh-item"><span class="rh-num">' + (i + 1) + '</span>'
+      + '<span class="rh-body"><b>' + custEsc(head.join(' · ') || '출동 요청') + '</b>'
+      + '<span class="rh-line">' + custEsc(lines[0]) + '</span>'
+      + '<span class="rh-line">' + custEsc(lines[1]) + '</span>'
+      + (lines[2] ? '<span class="rh-line">' + custEsc(lines[2]) + '</span>' : '')
+      + '<span class="rh-when">' + custEsc(lines[3]) + '</span></span>'
+      + '<button type="button" class="rh-del" onclick="custHistDel(' + i + ')" aria-label="이 기록 지우기">✕</button></div>');
+  }
+  if (a.length > n) {
+    out.push('<p class="rg-hist-empty">최근 ' + n + '건만 보입니다. 모두 ' + a.length + '회 이용하셨어요.</p>');
+  }
+  list.innerHTML = out.join('');
+}
+function custHistRecord(via) {
+  try {
+    custHistAdd({sym: custSymText(), car: custVal('cr-car') || (custLoad() || {}).car || '',
+                 model: custVal('cr-model') || (custLoad() || {}).model || '',
+                 memo: custVal('cr-sym-note'), via: via || ''});
+  } catch (e) {}
+}
+
 function openCustReg() {
   var box = custE('customer-reg-sheet');
   if (!box) return false;
@@ -25172,6 +25678,7 @@ function openCustReg() {
   custFillForm();
   custSymSync();
   custRenderMsg();
+  try { custHistRender(); } catch (e) {}
   box.hidden = false;
   try { box.querySelector('.rg-card').scrollTop = 0; } catch (e) {}
   try { phGeoQuiet(function () { custRenderMsg(); }); } catch (e) {}
@@ -25298,22 +25805,48 @@ function custVoiceFill(p) {
   custRenderMsg();
   rkVfBanner('cust', '✅ 음성 입력 내용을 반영했습니다. 혹시라도 빠진 부분이 있으면 확인하세요!',
     filled.length ? '채운 항목: <b>' + filled.join('</b> · <b>') + '</b>' : '채운 항목이 없어요. 성함·차량번호를 함께 말씀해 주세요.',
-    missing.length ? '아직 비어 있어요: <b>' + missing.join('</b> · <b>') + '</b> — 직접 적어 주세요.' : '내 차 정보가 모두 채워졌어요. 💾 저장을 눌러 주세요.');
+    missing.length ? '아직 비어 있어요: <b>' + missing.join('</b> · <b>') + '</b> — 직접 적어 주세요.' : '내 차 정보가 모두 채워졌어요. 💾 등록·저장을 눌러 주세요.');
   return filled.length;
 }
+/* ══ v56(#26376) — 음성으로 채우다가 말 끝에 '저장'이 오면 그대로 저장까지 ══ */
+function rkVoiceWantSave(t) {
+  var s = String(t || '').replace(/\s+/g, ' ').trim();
+  return /(?:저장|보관)\s*(?:해\s*줘|해줘|해\s*주세요|해\s*주십시오|해|좀|하자|합니다|해라|해요)?\s*[.!~]*$/.test(s);
+}
+function rkVoiceStripSave(t) {
+  return String(t || '')
+    .replace(/(?:그리고|그럼|그다음|이제|마지막으로)?\s*(?:저장|보관)\s*(?:해\s*줘|해줘|해\s*주세요|해\s*주십시오|해|좀|하자|합니다|해라|해요)?\s*[.!~]*$/, '')
+    .replace(/\s+/g, ' ').trim();
+}
+
 function custVoiceApplyText(text) {
   var raw = String(text || '').replace(/\s+/g, ' ').trim();
   if (!raw) return null;
-  if (rkVoiceApplyGuard(raw, 'cust')) return null;
+  var wantSave = rkVoiceWantSave(raw);
+  var body = wantSave ? rkVoiceStripSave(raw) : raw;
+  if (!body) {                       /* '저장' 한 마디만 — 지금 적힌 값 그대로 저장 */
+    if (wantSave) { custSave(); return 1; }
+    return null;
+  }
+  if (rkVoiceApplyGuard(body, 'cust')) return null;
   rkVfSnap('cust');
-  var p = custVoiceParse(raw);
-  custSymSelect(raw);
+  var p = custVoiceParse(body);
+  custSymSelect(body);
   var n = custVoiceFill(p);
-  if (!n && !custSymText()) {
+  if (!n && !custSymText() && !wantSave) {
     try { setToast('채울 내용을 찾지 못했어요. 예) “고객 홍길동 010-1234-5678 12가3456 5톤”'); } catch (e) {}
     return 0;
   }
-  try { setToast('음성 내용을 내 차 정보에 채웠어요. 💾 저장을 누르면 이 폰에 보관합니다.'); } catch (e) {}
+  if (wantSave) {
+    if (custVal('cr-name') || custVal('cr-tel') || custVal('cr-car') || custVal('cr-model')) {
+      custSave();
+      try { setToast('음성으로 채우고 내 차 정보까지 저장했어요. 이 폰에만 보관합니다.'); } catch (e) {}
+    } else {
+      try { setToast('저장할 성함 · 연락처 · 차량번호가 없어요. 함께 말씀해 주세요.'); } catch (e) {}
+    }
+  } else {
+    try { setToast('음성 내용을 내 차 정보에 채웠어요. 💾 저장을 누르면 이 폰에 보관합니다.'); } catch (e) {}
+  }
   if (window.__rkStat) { try { window.__rkStat('cust_voice', '등록'); } catch (e) {} }
   return n;
 }
@@ -25337,7 +25870,7 @@ function custVoiceSetBtn(on) {
   var btn = custE('cr-btn');
   if (!btn) return;
   btn.classList.toggle('on', !!on);
-  btn.textContent = on ? '🎙️ 듣는 중… (다시 누르면 멈춤)' : '🎤 음성으로 전체 작성';
+  btn.textContent = on ? '🎙️ 듣는 중… (다시 누르면 멈춤)' : '🎤 음성으로 내 차 정보 입력·등록';
 }
 function custVoiceStop(err, msg) {
   custVoiceSession++;
@@ -25523,6 +26056,7 @@ function openPartnerReg() {
   try { rkCloseOtherSheets(''); } catch (e) {}
   prtBuildTons();
   prtFillForm();
+  try { htxRender(); } catch (e) {}
   box.hidden = false;
   try { box.querySelector('.rg-card').scrollTop = 0; } catch (e) {}
   custState('pt-state', '');
@@ -25575,23 +26109,39 @@ function prtVoiceFill(p) {
     }
   }
   prtTonsSync();
+  try { htxRender(); } catch (e) {}
   rkVfBanner('partner', '✅ 음성 입력 내용을 반영했습니다. 혹시라도 빠진 부분이 있으면 확인하세요!',
     filled.length ? '채운 항목: <b>' + filled.join('</b> · <b>') + '</b>' : '채운 항목이 없어요. 상호·사업자등록번호를 함께 말씀해 주세요.',
-    missing.length ? '아직 비어 있어요: <b>' + missing.join('</b> · <b>') + '</b> — 직접 적어 주세요.' : '업체 정보가 모두 채워졌어요. 💾 저장을 눌러 주세요.');
+    missing.length ? '아직 비어 있어요: <b>' + missing.join('</b> · <b>') + '</b> — 직접 적어 주세요.' : '업체 정보가 모두 채워졌어요. 💾 등록·저장을 눌러 주세요.');
   return filled.length;
 }
 function prtVoiceApplyText(text) {
   var raw = String(text || '').replace(/\s+/g, ' ').trim();
   if (!raw) return null;
-  if (rkVoiceApplyGuard(raw, 'partner')) return null;
+  var wantSave = rkVoiceWantSave(raw);
+  var body = wantSave ? rkVoiceStripSave(raw) : raw;
+  if (!body) {
+    if (wantSave) { prtSave(); return 1; }
+    return null;
+  }
+  if (rkVoiceApplyGuard(body, 'partner')) return null;
   rkVfSnap('partner');
-  var p = prtVoiceParse(raw);
+  var p = prtVoiceParse(body);
   var n = prtVoiceFill(p);
-  if (!n) {
+  if (!n && !wantSave) {
     try { setToast('채울 업체 정보를 찾지 못했어요. 예) “상호 렉카연대 대표자 목인수 구난차량 경기88바8195”'); } catch (e) {}
     return 0;
   }
-  try { setToast('음성 내용을 업체 정보에 채웠어요. 💾 저장을 누르면 계산서·구난동의서에 들어갑니다.'); } catch (e) {}
+  if (wantSave) {
+    if (prtVal('name') || prtVal('no') || prtVal('tel') || prtVal('truck')) {
+      prtSave();
+      try { setToast('음성으로 채우고 업체 정보까지 저장했어요. 계산서·구난동의서에 바로 들어갑니다.'); } catch (e) {}
+    } else {
+      try { setToast('저장할 상호 · 사업자등록번호 · 구난형 차량번호가 없어요. 함께 말씀해 주세요.'); } catch (e) {}
+    }
+  } else {
+    try { setToast('음성 내용을 업체 정보에 채웠어요. 💾 저장을 누르면 계산서·구난동의서에 들어갑니다.'); } catch (e) {}
+  }
   if (window.__rkStat) { try { window.__rkStat('partner_voice', '등록'); } catch (e) {} }
   return n;
 }
@@ -25615,7 +26165,7 @@ function prtVoiceSetBtn(on) {
   var btn = custE('pt-btn');
   if (!btn) return;
   btn.classList.toggle('on', !!on);
-  btn.textContent = on ? '🎙️ 듣는 중… (다시 누르면 멈춤)' : '🎤 음성으로 업체 정보 입력';
+  btn.textContent = on ? '🎙️ 듣는 중… (다시 누르면 멈춤)' : '🎤 음성으로 업체 정보 입력·등록';
 }
 function prtVoiceStop(err, msg) {
   prtVoiceSession++;
