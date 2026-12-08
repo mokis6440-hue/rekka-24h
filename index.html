@@ -17565,6 +17565,11 @@ function rkHfToggle() {
     setToast('🎙️ 계속 듣기를 껐어요. 말할 때는 말하기 버튼을 눌러 주세요.');
     return;
   }
+  if (!rkHfSpeech()) {
+    /* 미니앱 화면처럼 마이크를 쓸 수 없는 곳 — 켜다 꺼졌다 하지 않고 바로 안내 */
+    setToast('이 화면은 음성 인식을 지원하지 않아 계속 듣기를 켤 수 없어요. 글로 적어 주세요.');
+    return;
+  }
   rkHfSet(true);
   setToast('🎙️ 계속 듣기를 켰어요. 말하기를 누르지 않아도 계속 듣습니다. “그만”이라고 하면 꺼져요.');
   rkHfListen();
