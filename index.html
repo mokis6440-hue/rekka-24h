@@ -1587,6 +1587,11 @@
     box-shadow: 0 2px 8px rgba(190, 18, 60, .07);
     pointer-events: none;
   }
+  /* v69(#29335) — 폭 370 이하 폰에서도 날씨 알약과 볼륨 dock 이 겹치지 않게 */
+  @media (max-width: 370px) {
+    .wx-chip.tv-wx { font-size: 9px; max-width: calc(100% - 118px); padding: 3px 7px; }
+    .tv-wx .wx-sub { font-size: 8.5px; }
+  }
   @media (max-width: 370px) {
     /* 폭 360 안팎 폰: 세로 여유가 적어 인사 카드 아래 테두리가 잘리지 않게 줄 간격을 1px씩 줄인다 */
     .center { gap: 4px; }
@@ -2255,17 +2260,17 @@
     display: inline-flex;
     flex-direction: row;
     align-items: center;
-    gap: 5px;
-    max-width: calc(100% - 168px);      /* 오른쪽 볼륨 dock 자리를 비워 둔다 */
-    padding: 3px 9px;
+    gap: 4px;
+    max-width: calc(100% - 122px);      /* 오른쪽 볼륨 dock 자리를 비워 둔다 */
+    padding: 3px 8px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, .22);
     background-color: transparent; background-image: linear-gradient(rgba(10, 12, 20, .46), rgba(10, 12, 20, .46));
     color: #fff;
     font-family: inherit;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 800;
-    letter-spacing: -.3px;
+    letter-spacing: -.35px;
     line-height: 1.35;
     white-space: nowrap;
     overflow: hidden;
@@ -2283,9 +2288,9 @@
     display: inline-flex;
     align-items: center;
     flex: 0 0 auto;
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 700;
-    letter-spacing: -.2px;
+    letter-spacing: -.3px;
     line-height: 1.35;
     opacity: .96;
   }
@@ -2307,8 +2312,8 @@
     z-index: 4;
     display: inline-flex;
     align-items: center;
-    gap: 3px;
-    padding: 3px 4px 3px 3px;
+    gap: 2px;
+    padding: 2px 3px 2px 2px;
     border-radius: 999px;
     background-color: transparent; background-image: linear-gradient(rgba(10, 12, 20, .44), rgba(10, 12, 20, .44));
     border: 1px solid rgba(255, 255, 255, .22);
@@ -2319,15 +2324,15 @@
     position: static;
     right: auto;
     bottom: auto;
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, .14), rgba(255, 255, 255, .14));
     border-color: rgba(255, 255, 255, .20);
     font-size: 12px;
   }
   .tv-vbtn {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     padding: 0;
     border-radius: 50%;
     display: grid;
@@ -28827,7 +28832,14 @@ var ASK_HINTS = [
   '예) 중장비 운반 문의',
   '예) 약국 | 커피숍 | 고속도로 IC',
   '🌐 English OK | 中文 | 日本語',
-  '예) 폐차 | 사고차 수리 무료견적'
+  '예) 폐차 | 사고차 수리 무료견적',
+  /* v69(#29529) — 새 기능(포털·지도 열기 · 카메라 · 영상 확대) 예시도 함께 돈다 */
+  '예) 네이버 열어줘 | 유튜브 실행',
+  '예) 네이버에서 맛집 검색해 줘',
+  '예) 유튜브에서 실시간 사고 틀어줘',
+  '예) 카메라 열어줘 | 영상 확대',
+  '예) 카메라 실행 | 동영상 촬영',
+  '예) 무엇이든 말로 실행해 보세요'
 ];
 (function () {
   var hint = document.getElementById('ask-hint');
