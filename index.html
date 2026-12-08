@@ -1965,7 +1965,7 @@
   body.chatting .love-stage, body.chatting .beach,
   body.details-open .love-stage, body.details-open .beach { display: none; }
   body.chatting .act-row { margin: 4px 0 6px; }
-  body.chatting .act-row button.act-talk { min-height: 68px; gap: 5px; padding: 8px 12px 9px; font-size: 14.5px; }
+  body.chatting .act-row button.act-talk { min-height: 0; gap: 7px; padding: 8px 12px; font-size: 14.5px; }
   body.chatting .log { flex: 1 1 auto; max-height: none; min-height: 0; gap: 8px; overscroll-behavior: contain; }
   /* 대화에 집중할 수 있게 홈 화면 저장 줄은 첫 화면에만 둔다 */
   body.chatting .install-row { display: none; }
@@ -2174,30 +2174,8 @@
     background: linear-gradient(180deg, rgba(6, 8, 14, .32) 0%, rgba(6, 8, 14, 0) 26%,
                 rgba(6, 8, 14, 0) 64%, rgba(6, 8, 14, .40) 100%);
   }
-  .tv-badge {
-    position: absolute;
-    left: 9px;
-    top: 8px;
-    z-index: 3;
-    display: inline-flex;
-    align-items: baseline;
-    gap: 4px;
-    padding: 3px 9px 3px 8px;
-    border-radius: 999px;
-    background-color: transparent; background-image: linear-gradient(rgba(10, 12, 20, .40), rgba(10, 12, 20, .40));
-    border: 1px solid rgba(255, 255, 255, .22);
-    color: #fff;
-    font-size: 9.5px;
-    font-weight: 800;
-    letter-spacing: -.2px;
-    line-height: 1.3;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
-    -webkit-backdrop-filter: blur(3px);
-    backdrop-filter: blur(3px);
-    pointer-events: none;
-  }
-  .tv-badge b { font-size: 10px; }
-  .tv-badge i { font-style: normal; font-weight: 700; font-size: 9.5px; opacity: .92; }
+  /* v67(#29023) — 왼쪽 위 '렉카연대 1599-4984' 배지는 걷었다.
+     트럭 자체에 로고·글씨·번호판이 다 들어 있어 영상만 시원하게 보이게 한다. */
   .tv-snd {
     position: absolute;
     right: 9px;
@@ -2275,27 +2253,8 @@
     opacity: .9;
     text-shadow: 0 1px 2px rgba(0, 0, 0, .4);
   }
-  /* ── v66(#28426 · #28621) 지금 장면 배지 — 오른쪽 위 '하늘' 칩 바로 아래에 아주 작게 ── */
-  .tv-scene {
-    position: absolute;
-    right: 9px;
-    top: 38px;
-    z-index: 3;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background-color: transparent; background-image: linear-gradient(rgba(10, 12, 20, .42), rgba(10, 12, 20, .42));
-    border: 1px solid rgba(255, 255, 255, .22);
-    color: #fff;
-    font-size: 9.5px;
-    font-weight: 800;
-    letter-spacing: -.2px;
-    line-height: 1.3;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
-    -webkit-backdrop-filter: blur(3px);
-    backdrop-filter: blur(3px);
-    pointer-events: none;
-    white-space: nowrap;
-  }
+  /* v67(#29001 · #29002) — 오른쪽 위 '하늘' 칩 아래 6개 장면 글씨 배지(🌆 노을출동 …)는 걷었다.
+     영상을 가리지 않고 더 깔끔하게 보이도록. */
   /* ── v66(#28464 · #28488 · #28493 · #28498 · #28507) 볼륨 dock — TV 오른쪽 아래 ──
      🔊 | − | 25% | + 를 한 줄로 묶어 영상을 가리지 않게 아주 작게 둔다 */
   .tv-vol {
@@ -2387,8 +2346,6 @@
   body.kb-open .tv-frame,
   body.cc-on .tv-frame,
   body.details-open .tv-frame { display: none !important; }
-  body.chatting .tv-badge,
-  body.chatting .tv-scene,
   body.chatting .tv-vol,
   body.chatting .tv-snd,
   body.chatting .tv-play,
@@ -6397,13 +6354,13 @@
     flex: 1 1 100%;
     width: 100%;
     display: flex;
-    flex-direction: column;      /* v66(#28676 · #28677) 윗줄 문구 / 아랫줄 '말하기' 알약의 2단 세로 배치 */
+    flex-direction: row;         /* v67(#28975 · #28977 · #28980) 문구 + 아이콘 배지를 1줄 가로로 */
     align-items: center;
     justify-content: center;
     position: relative;
-    gap: 7px;
-    min-height: 84px;
-    padding: 12px 14px 11px;     /* 좌우 알약 자리를 비우지 않고 가운데로 모은다 */
+    gap: 9px;
+    min-height: 0;
+    padding: 11px 14px;
     border-radius: 14px;
     font-size: 16px;
     font-weight: 800;
@@ -6430,40 +6387,37 @@
     letter-spacing: -.55px;      /* 390px 화면에서도 한 줄로 또렷하게 */
     text-align: center;
   }
-  /* 실시간 반응형 상담 — 마이크 | 전화 대신 구글 Gemini 입력창 같은
-     사람 옆모습(머리 | 어깨) + 입 앞에서 퍼지는 음파 2줄 라인 아이콘 */
-  /* 2026-12-07 사장님 확정(#22189) — 또렷한 흰 알약 + 진한 초록 말하는 사람 아이콘 + '말하기' */
+  /* 실시간 반응형 상담 — 마이크 대신 구글 Gemini 입력창 같은
+     사람 옆모습(머리 | 어깨) + 입 앞에서 퍼지는 음파 2줄 라인 아이콘,
+     v67(#28975 · #28977 · #28980) — 문구 오른쪽 끝 같은 줄에 작고 동그란 흰 아이콘 배지만 */
+  .act-talk .talk-label { order: 1; }
   .act-talk .talk-wave {
-    position: relative;          /* v66 — 오른쪽 끝에 띄우지 않고 문구 아래 가운데에 */
-    right: auto;
-    top: auto;
-    transform: none;
-    margin: 0 auto;
-    height: 31px;
-    padding: 0 13px 0 10px;
-    border-radius: 999px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
+    order: 2;
+    position: relative;
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
     background-color: transparent; background-image: linear-gradient(#ffffff, #ffffff);
     border: 1px solid #ffffff;
     color: #047857;
     box-shadow: 0 2px 7px rgba(4, 120, 87, .26);
     pointer-events: none;
   }
-  .act-talk .talk-wave svg { width: 17px; height: 17px; display: block; color: #047857; stroke-width: 1.9; }
-  .act-talk .talk-txt {
-    font-size: 11.5px;
-    font-weight: 900;
-    letter-spacing: -0.4px;
-    color: #047857;
-    white-space: nowrap;
-  }
-  body.chatting .act-talk .talk-wave { height: 26px; padding: 0 10px 0 8px; gap: 3px; right: auto; margin: 0 auto; }
+  .act-talk .talk-wave svg { width: 18px; height: 18px; display: block; color: #047857; stroke-width: 1.9; }
+  body.chatting .act-talk .talk-wave { width: 26px; height: 26px; padding: 0; gap: 0; }
   body.chatting .act-talk .talk-label { font-size: 14.5px; letter-spacing: -.45px; }
-  body.chatting .act-talk .talk-wave svg { width: 14px; height: 14px; }
-  body.chatting .act-talk .talk-txt { font-size: 10px; }
+  body.chatting .act-talk .talk-wave svg { width: 15px; height: 15px; }
+  /* 아주 좀은 퐐(320~340px)에서도 문구가 잘리지 않게 글자와 배지만 살짝 줄인다 */
+  @media (max-width: 355px) {
+    .act-talk .talk-label { font-size: 14.5px; letter-spacing: -.55px; }
+    .act-talk .talk-wave { width: 27px; height: 27px; }
+    .act-talk .talk-wave svg { width: 16px; height: 16px; }
+  }
   /* 입 앞 음파 2줄이 안쪽→바깥쪽 순서로 은은하게 맥동 — 평소에도 살아 숨쉬는 듯 */
   .act-talk .talk-wave svg .w1,
   .act-talk .talk-wave svg .w2 {
@@ -6567,7 +6521,7 @@
     58%       { transform: translateX(430%) skewX(-16deg); opacity: .68; }
     68%, 100% { transform: translateX(430%) skewX(-16deg); opacity: 0; }
   }
-  .act-talk .talk-label { position: relative; z-index: 2; }
+  .act-talk .talk-label { flex: 0 0 auto; }
   .act-talk .talk-wave, .act-talk .talk-badge { z-index: 2; }
   @media (prefers-reduced-motion: reduce) {
     .act-talk .talk-holo i { animation: none !important; }
@@ -9677,7 +9631,7 @@
     .center { gap: 3px; }
     .bub { padding: 8px 12px; font-size: 13px; line-height: 1.5; }
     .act-row { margin: 2px 0 4px; }
-    .act-row button.act-talk { min-height: 44px; padding: 10px 16px; font-size: 14px; }
+    .act-row button.act-talk { min-height: 0; padding: 8px 12px; font-size: 14px; }
     .ask { padding: 1px 4px 1px 13px; }
     .lang-line { font-size: 10.5px; }
   }
@@ -10096,8 +10050,6 @@
              autoplay muted playsinline preload="auto" tabindex="-1"
              aria-label="렉카연대 대형렉카 엑시언트 앞사바리 — 봄·여름·가을·겨울과 날씨가 이어지는 영상(소리 없이 재생)"></video>
       <video class="tv-pre" id="tv-pre" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
-      <span class="tv-badge" aria-hidden="true"><b>렉카연대</b><i>1599-4984</i></span>
-      <span class="tv-scene" id="tv-scene" aria-hidden="true">🌆 노을출동</span>
       <div class="tv-vol" id="tv-vol" role="group" aria-label="배경음악 볼륨">
         <button type="button" class="tv-snd" id="tv-snd" onclick="rkTvMute()" aria-pressed="false" aria-label="배경음악 끄기">🔉</button>
         <button type="button" class="tv-vbtn" id="tv-vol-dn" onclick="rkTvVolStep(-1)" aria-label="배경음악 볼륨 줄이기">−</button>
@@ -10515,8 +10467,8 @@
     <div class="act-row">
       <!-- ══ v65(#28080 · #28085 · #28173 · #28178) 🎙️ 계속 듣기 — 켜 두면 말하기를 누르지 않아도 계속 듣는다 ══ -->
       <button type="button" class="act-handsfree" id="rk-hf-btn" onclick="rkHfToggle()" aria-pressed="false" aria-label="계속 듣기 꺼짐 — 눌러서 켜기"><span class="hf-ic" aria-hidden="true">🎙️</span><span class="hf-tx">계속 듣기</span><span class="hf-st" aria-hidden="true">꺼짐</span><span class="hf-sw" aria-hidden="true"><i></i></span></button>
-      <!-- ══ v66(#28673 · #28676 · #28677) 🟢 상담 막대 — 윗줄 '실시간 반응형 이제 말로 다한다' / 아랫줄 가운데 흰 '말하기' 알약 ══ -->
-      <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 이제 말로 다한다 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-label">실시간 반응형 이제 말로 다한다</span><span class="talk-wave" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path class="w1" d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path class="w2" d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg><span class="talk-txt">말하기</span></span></button>
+      <!-- ══ v67(#28975 · #28977 · #28980) 🟢 상담 막대 — '실시간 반응형 이제 말로 다한다' + 오른쪽 끝 동그란 사람 말하는 아이콘 1줄 ══ -->
+      <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 이제 말로 다한다 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-label">실시간 반응형 이제 말로 다한다</span><span class="talk-wave" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path class="w1" d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path class="w2" d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg></span></button>
     </div>
 
     <form class="ask" onsubmit="return submitVoiceForm(event)">
@@ -19405,8 +19357,6 @@ function rkTvScene(n, autoplay) {
     try { v.setAttribute('src', url); } catch (e) {}
     try { v.load(); } catch (e) {}
   }
-  var b = document.getElementById('tv-scene');
-  if (b) b.textContent = sc.badge;
   var f = document.getElementById('tv-frame');
   if (f) f.setAttribute('data-scene', String(i + 1));
   rkTvPreload();
