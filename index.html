@@ -2409,134 +2409,799 @@
   .love-car .car-wh { transform-box: fill-box; transform-origin: 50% 50%; animation: carWheel .8s linear infinite; }
   .w-rain .love-car, .w-cloud .love-car { filter: drop-shadow(0 1px 1px rgba(70, 90, 120, .25)); }
   @keyframes carWheel { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-  /* 맑은 날 — 오픈카가 52초부터 오른쪽으로 지나가고(자전거는 그 뒤를 이어 반대로), 걷는 캐릭터는 숨는다 */
+  /* 맑은 날 — 오픈카가 52초부터 오른쪽으로 지나가고(자전거는 그 뒤를 이어 반대로), 그다음 함께 걷는 두 사람 차례 */
   @keyframes loveCar {
-    0%, 66.7% { left: -52px; opacity: 0; transform: scaleX(1); }
-    68.4% { left: -52px; opacity: 0; transform: scaleX(1); }
-    69% { left: -40px; opacity: 1; transform: scaleX(1); }
-    78.5% { left: calc(100% + 8px); opacity: 1; transform: scaleX(1); }
-    79.2%, 100% { left: calc(100% + 8px); opacity: 0; transform: scaleX(1); }
+    0%, 66.67% { left: -52px; opacity: 0; transform: scaleX(1); }
+    67.95% { left: -44px; opacity: 1; transform: scaleX(1); }
+    74.49% { left: calc(100% + 8px); opacity: 1; transform: scaleX(1); }
+    75%, 100% { left: calc(100% + 8px); opacity: 0; transform: scaleX(1); }
   }
   /* 비 | 눈 — 세단이 한 번 다녀갔다가 되돌아온다 */
   @keyframes loveCarRound {
-    0%, 66.7% { left: -52px; opacity: 0; transform: scaleX(1); }
-    68.4% { left: -52px; opacity: 0; transform: scaleX(1); }
-    69% { left: -40px; opacity: 1; transform: scaleX(1); }
-    78.5% { left: calc(100% + 8px); opacity: 1; transform: scaleX(1); }
-    79.2% { left: calc(100% + 8px); opacity: 1; transform: scaleX(-1); }
-    88.6% { left: -52px; opacity: 1; transform: scaleX(-1); }
-    89.6%, 100% { left: -52px; opacity: 0; transform: scaleX(-1); }
+    0%, 66.67% { left: -52px; opacity: 0; transform: scaleX(1); }
+    67.95% { left: -44px; opacity: 1; transform: scaleX(1); }
+    73.85% { left: calc(100% + 8px); opacity: 1; transform: scaleX(1); }
+    74.23% { left: calc(100% + 8px); opacity: 1; transform: scaleX(-1); }
+    81.54% { left: -52px; opacity: 1; transform: scaleX(-1); }
+    82.18%, 100% { left: -52px; opacity: 0; transform: scaleX(-1); }
   }
-  /* 자전거 — 오픈카가 빠져나간 79.2%부터 오른쪽에서 왼쪽으로(78초 중 62~70초) */
+  /* 자전거 — 오픈카가 빠져나간 74.4%부터 오른쪽에서 왼쪽으로(78초 중 58~64초) */
   @keyframes loveBike {
-    0%, 79.2% { left: calc(100% + 8px); opacity: 0; transform: scaleX(-1); }
-    80.6% { left: calc(100% + 8px); opacity: 0; transform: scaleX(-1); }
-    81.4% { left: calc(100% - 4px); opacity: 1; transform: scaleX(-1); }
-    89.6% { left: -52px; opacity: 1; transform: scaleX(-1); }
-    90.6%, 100% { left: -52px; opacity: 0; transform: scaleX(-1); }
+    0%, 74.36% { left: calc(100% + 8px); opacity: 0; transform: scaleX(-1); }
+    75% { left: calc(100% - 4px); opacity: 1; transform: scaleX(-1); }
+    82.05% { left: -52px; opacity: 1; transform: scaleX(-1); }
+    82.44%, 100% { left: -52px; opacity: 0; transform: scaleX(-1); }
   }
   .love-car .car-arm { transform-box: fill-box; transform-origin: 50% 0%; animation-duration: 78s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
   .love-car .car-arm-l { animation-name: carCheerL; }
   .love-car .car-arm-r { animation-name: carCheerR; }
   @keyframes carCheerL {
-    0%, 72.2% { transform: rotate(0deg); }
+    0%, 70.8% { transform: rotate(0deg); }
+    72.2% { transform: rotate(-125deg); }
+    72.9% { transform: rotate(-106deg); }
     73.6% { transform: rotate(-125deg); }
-    75.2% { transform: rotate(-106deg); }
-    76.8% { transform: rotate(-125deg); }
-    78.4%, 100% { transform: rotate(0deg); }
+    74.3%, 100% { transform: rotate(0deg); }
   }
   @keyframes carCheerR {
-    0%, 72.2% { transform: rotate(0deg); }
+    0%, 70.8% { transform: rotate(0deg); }
+    72.2% { transform: rotate(125deg); }
+    72.9% { transform: rotate(106deg); }
     73.6% { transform: rotate(125deg); }
-    75.2% { transform: rotate(106deg); }
-    76.8% { transform: rotate(125deg); }
-    78.4%, 100% { transform: rotate(0deg); }
+    74.3%, 100% { transform: rotate(0deg); }
   }
   .love-car .car-hair { transform-box: fill-box; transform-origin: 100% 50%; animation: carHair .9s ease-in-out infinite alternate; }
   @keyframes carHair { from { transform: rotate(-9deg) scaleX(.88); } to { transform: rotate(11deg) scaleX(1.14); } }
-  /* ── v60(#27028 · #27033) — 맑은 날 무대: 남자는 흑마, 여자는 백마를 타고 나란히 달린다.
-     걷기(0~66.7%) → 오픈카(69~79.2%) → 자전거(81.4~90.6%) 다음, 78초 타임라인의 마지막
-     91~99.8%(약 6.8초)에 두 말이 왼쪽에서 오른쪽으로 달려 지나간다. 비 | 눈 | 뜨거운 해변 날은
-     기존 연출 그대로 두고 말은 나오지 않는다. 높이 30px·바닥선(bottom:0)에 붙여 상단 전광판과
-     중앙 로고를 가리지 않는다. */
-  .love-horse {
+  /* ── v61(#27255 · #27266 · #27280 · #27297) — 로고 무대 마지막 장면.
+     v60의 말 타기(남자 흑마 · 여자 백마)는 사장님 지시(#27266 "말타는거 빼")로 CSS·SVG까지 걷어냈다.
+     대신 오픈카(66.7~75%) · 자전거(75.3~82.1%)가 지나간 뒤 83~99.7%(64.6~77.6초)에
+     남녀가 손을 잡고 나란히 걸어 지나간다(#27255). 걷는 방향은 두 바퀴(156초)마다 바뀐다 —
+     첫 바퀴는 왼쪽→오른쪽, 다음 바퀴는 오른쪽→왼쪽. 가운데에 이르면 둘이 손을 마주 잡고
+     빙글빙글 두 바퀴 돈다(#27280). 비 | 눈엔 우산, 밤엔 랜턴, 겨울엔 코트·목도리 — 걷는 두 사람과
+     같은 규칙을 그대로 쓰고, 여자는 빨간 원피스(#27297)를 입어 돌 때 치맛자락이 살랑인다.
+     높이 26px·바닥선(bottom:0)에 붙여 상단 전광판과 중앙 로고를 가리지 않는다. */
+  .love-pair {
     position: absolute;
     bottom: 0;
-    left: -60px;
-    width: 36px;
-    height: 24px;
-    max-width: 36px;
-    max-height: 24px;
+    left: -52px;
+    width: 42px;
+    height: 26px;
     opacity: 0;
-    display: none;
     z-index: 4;
+    animation: lovePairWalk 156s linear infinite;
   }
-  .love-horse svg { display: block; width: 36px; height: 24px; max-width: 36px; max-height: 24px; overflow: visible; }
-  .love-stage:not(.w-rain):not(.w-snow):not(.w-hot) .love-horse { display: block; }
-  /* 밤·해질녘에도 달빛 아래로 달린다 — 어두운 흑마가 묻히지 않게 살짝 밝힌다(차·자전거와 같은 방식) */
-  .orb-zone.t-night .love-horse,
-  .orb-zone.t-night .love-dog-run { filter: brightness(1.3) drop-shadow(0 0 2px rgba(219, 232, 255, .6)); }
-  .orb-zone.t-dusk .love-horse,
-  .orb-zone.t-dusk .love-dog-run { filter: brightness(1.06) sepia(.08); }
-  .love-horse-m { animation: loveHorseM 78s linear infinite; }
-  .love-horse-w { animation: loveHorseW 78s linear infinite; }
-  @keyframes loveHorseM {
-    0%, 91.2% { left: -56px; opacity: 0; }
-    91.9%   { left: -50px; opacity: 1; }
-    99.0%   { left: calc(100% + 4px); opacity: 1; }
-    99.5%, 100% { left: calc(100% + 4px); opacity: 0; }
+  .love-pair-dir, .love-pair-spin { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+  .love-pair-dir { transform-origin: 50% 100%; animation: lovePairDir 156s step-end infinite; }
+  .love-pair-spin { transform-origin: 50% 100%; animation: lovePairSpin 156s linear infinite; }
+  .love-pair .love-wrap { opacity: 1; will-change: auto; }
+  .love-pair .pv-man { left: 0; }
+  .love-pair .pv-woman { left: 16px; }
+  .love-pair .pv-woman .acc-lant { left: .5px; }
+  /* 걷는 두 사람과 같은 몸 | 팔 | 다리를 그대로 쓰되, 박자는 함께 걷는 156초 타임라인으로 바꾼다 */
+  .love-pair .love-fig.love-man,
+  .love-pair .love-fig.love-woman { animation: none; }
+  .love-pair .love-fig .love-dodge,
+  .love-pair .love-fig .love-trip,
+  .love-pair .love-fig .love-pose { animation: none; }
+  .love-pair .love-bob { animation: pvBob .46s steps(2, end) infinite; }
+  @keyframes pvBob { 0% { transform: translateY(0); } 100% { transform: translateY(-.9px); } }
+  .love-pair .lv-limb, .love-pair .lv-head, .love-pair .lv-skirt {
+    animation-duration: 156s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
   }
-  @keyframes loveHorseW {
-    0%, 91.6% { left: -90px; opacity: 0; }
-    92.3%   { left: -84px; opacity: 1; }
-    99.4%   { left: calc(100% - 30px); opacity: 1; }
-    99.9%, 100% { left: calc(100% - 30px); opacity: 0; }
+  .love-pair .love-man .lv-leg-l { animation-name: pvManLegL; }
+  .love-pair .love-man .lv-leg-r { animation-name: pvManLegR; }
+  .love-pair .love-man .lv-arm-l { animation-name: pvManArmOut; }
+  .love-pair .love-man .lv-arm-r { animation-name: pvManArmIn; }
+  .love-pair .love-woman .lv-leg-l { animation-name: pvWomLegL; }
+  .love-pair .love-woman .lv-leg-r { animation-name: pvWomLegR; }
+  .love-pair .love-woman .lv-arm-l { animation-name: pvWomArmIn; }
+  .love-pair .love-woman .lv-arm-r { animation-name: pvWomArmOut; }
+  .love-pair .love-woman .lv-skirt { animation-name: pvSkirt; }
+  .love-pair .lv-head { animation: none; }
+  /* #27297 — 여자는 빨간 원피스. 계절 규칙(.w-spring .love-woman 등)보다 세게 잡아
+     어느 계절에나 빨간 치맛자락이 살아 있게 하고, 겨울 코트는 벗고 목도리만 두른다. */
+  .love-pair .love-fig.love-woman { --dress: #e23a56; --hem: #ffe1e7; --shoe: #b3202f; --sleeve: var(--skin); }
+  .love-pair .love-fig.love-woman .c-winter.c-coat,
+  .love-pair .love-fig.love-woman .c-winter.c-coat2 { display: none; }
+  .love-pair .love-fig.love-woman .c-winter.c-scarf { display: none; }
+  .w-winter .love-pair .love-fig.love-woman .c-winter.c-scarf,
+  .w-autumn .love-pair .love-fig.love-woman .c-winter.c-scarf { display: block; }
+  /* 빙글빙글 — 두 사람이 가운데에서 손을 마주 잡고 두 바퀴 돈다(치맛자락이 크게 살랑) */
+  .pv-heart {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    width: 9px;
+    height: 8px;
+    opacity: 0;
+    transform: translate(-50%, 0) scale(.4);
+    filter: drop-shadow(0 1px 2px rgba(240, 120, 160, .35));
   }
-  /* 말 몸통이 달리는 박자에 맞춰 살짝 튄다(다리는 바닥에 남는다) */
-  .love-horse .hs-bob { animation: hsBob .44s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
-  @keyframes hsBob {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    25% { transform: translateY(-.9px) rotate(-1.1deg); }
-    55% { transform: translateY(.4px) rotate(.8deg); }
-    78% { transform: translateY(-.4px) rotate(-.5deg); }
+  .pv-heart svg { display: block; width: 100%; height: 100%; }
+  .pv-heart.ph1 { animation: pvHeartA 156s ease-out infinite; }
+  .pv-heart.ph2 { width: 7px; height: 6px; animation: pvHeartB 156s ease-out infinite; }
+  .pv-heart.ph3 { width: 11px; height: 10px; animation: pvHeartC 156s ease-out infinite; }
+  @keyframes lovePairWalk {
+    0%, 41.41% { left: -52px; opacity: 0; }
+    42.31% { left: -46px; opacity: 1; }
+    45%, 46.54% { left: calc(50% - 21px); opacity: 1; }
+    49.74% { left: calc(100% + 6px); opacity: 1; }
+    50%, 91.41% { left: calc(100% + 6px); opacity: 0; }
+    92.31% { left: calc(100% + 2px); opacity: 1; }
+    95%, 96.54% { left: calc(50% - 21px); opacity: 1; }
+    99.74% { left: -56px; opacity: 1; }
+    100% { left: -56px; opacity: 0; }
   }
-  /* 갈기 · 꼬리 흔들림 */
-  .love-horse .hs-mane { animation: hsMane .56s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 78% 88%; }
-  @keyframes hsMane { from { transform: rotate(-4deg); } to { transform: rotate(3deg) translateX(-.3px); } }
-  .love-horse .hs-tail { animation: hsTail .64s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 96% 16%; }
-  @keyframes hsTail { from { transform: rotate(-8deg); } to { transform: rotate(7deg); } }
-  /* 네 다리 — 앞뒤 대각선끼리 같은 박자로 굽혔다 펴며 달린다 */
-  .love-horse .hs-leg { transform-box: fill-box; transform-origin: 50% 6%; }
-  .love-horse .hs-fore-near, .love-horse .hs-hind-far { animation: hsLegFore .44s ease-in-out infinite; }
-  .love-horse .hs-fore-far, .love-horse .hs-hind-near { animation: hsLegHind .44s ease-in-out infinite; }
-  @keyframes hsLegFore {
-    0%, 100% { transform: rotate(-15deg); }
-    50% { transform: rotate(13deg); }
+  /* 두 바퀴마다 걷는 방향을 바꾼다 — 앞 78초는 왼→오른쪽, 뒤 78초는 오른→왼쪽 */
+  @keyframes lovePairDir {
+    0%, 49.99% { transform: scaleX(1); }
+    50%, 100% { transform: scaleX(-1); }
   }
-  @keyframes hsLegHind {
-    0%, 100% { transform: rotate(12deg); }
-    50% { transform: rotate(-13deg); }
+  /* 손 마주 잡고 두 바퀴 — 반 바퀴씩 네 번 돌아 제자리로 돌아온다 */
+  @keyframes lovePairSpin {
+    0%, 45% { transform: perspective(90px) rotateY(0deg) translateY(0); }
+    45.3% { transform: perspective(90px) rotateY(180deg) translateY(-1.2px); }
+    45.6% { transform: perspective(90px) rotateY(360deg) translateY(-2px); }
+    45.9% { transform: perspective(90px) rotateY(540deg) translateY(-1.2px); }
+    46.2%, 46.54% { transform: perspective(90px) rotateY(720deg) translateY(0); }
+    95% { transform: perspective(90px) rotateY(720deg) translateY(0); }
+    95.3% { transform: perspective(90px) rotateY(900deg) translateY(-1.2px); }
+    95.6% { transform: perspective(90px) rotateY(1080deg) translateY(-2px); }
+    95.9% { transform: perspective(90px) rotateY(1260deg) translateY(-1.2px); }
+    96.2%, 100% { transform: perspective(90px) rotateY(1440deg) translateY(0); }
   }
-  /* 달릴 때 뒤에서 일어나는 흙먼지 */
-  .love-horse .hs-dust ellipse { animation: hsDust .44s ease-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
-  .love-horse .hs-dust ellipse:nth-child(2) { animation-delay: .16s; }
-  @keyframes hsDust {
-    0% { opacity: 0; transform: translateX(1px) scale(.5); }
-    35% { opacity: .5; }
-    100% { opacity: 0; transform: translateX(-3.4px) scale(1.25); }
+  @keyframes pvHeartA {
+    0%, 44.9% { opacity: 0; transform: translate(-50%, 0) scale(.3); }
+    45.6% { opacity: 1; transform: translate(-62%, -3px) scale(1.1); }
+    46.5% { opacity: .95; transform: translate(-68%, -7px) scale(1); }
+    47.3% { opacity: 0; transform: translate(-72%, -10px) scale(.85); }
+    94.9% { opacity: 0; transform: translate(-50%, 0) scale(.3); }
+    95.6% { opacity: 1; transform: translate(-38%, -3px) scale(1.1); }
+    96.5% { opacity: .95; transform: translate(-32%, -7px) scale(1); }
+    97.3%, 100% { opacity: 0; transform: translate(-28%, -10px) scale(.85); }
   }
-  /* 기수 — 말이 튀는 박자에 몸이 살짝 따라 움직이고, 여자는 긴 생머리와 스카프가 바람에 나부낀다 */
-  .love-horse .hs-rider { animation: hsRider .44s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
-  @keyframes hsRider {
-    0%, 100% { transform: translateY(0); }
-    28% { transform: translateY(-.5px); }
-    62% { transform: translateY(.25px); }
+  @keyframes pvHeartB {
+    0%, 45.2% { opacity: 0; transform: translate(-50%, 0) scale(.3); }
+    45.9% { opacity: .95; transform: translate(-28%, -2px) scale(1.05); }
+    46.8% { opacity: .9; transform: translate(-22%, -6px) scale(.95); }
+    47.6% { opacity: 0; transform: translate(-18%, -9px) scale(.8); }
+    95.2% { opacity: 0; transform: translate(-50%, 0) scale(.3); }
+    95.9% { opacity: .95; transform: translate(-72%, -2px) scale(1.05); }
+    96.8% { opacity: .9; transform: translate(-78%, -6px) scale(.95); }
+    97.6%, 100% { opacity: 0; transform: translate(-82%, -9px) scale(.8); }
   }
-  .love-horse .hs-hair { animation: hsHair 1.5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 88% 6%; }
-  @keyframes hsHair { from { transform: rotate(-2.6deg); } to { transform: rotate(3.2deg) translateX(-.4px); } }
-  .love-horse .hs-scarf { animation: hsScarf .62s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 96% 30%; }
-  @keyframes hsScarf { from { transform: rotate(-5deg); } to { transform: rotate(7deg); } }
-  /* 흑마를 따라 앞장서서 달리는 강아지 — 말과 같은 78초 타임라인 */
+  @keyframes pvHeartC {
+    0%, 45.4% { opacity: 0; transform: translate(-50%, 0) scale(.3); }
+    46.1% { opacity: 1; transform: translate(-46%, -4px) scale(1.2); }
+    47% { opacity: .9; transform: translate(-48%, -8px) scale(1); }
+    47.8% { opacity: 0; transform: translate(-50%, -10px) scale(.85); }
+    95.4% { opacity: 0; transform: translate(-50%, 0) scale(.3); }
+    96.1% { opacity: 1; transform: translate(-54%, -4px) scale(1.2); }
+    97% { opacity: .9; transform: translate(-52%, -8px) scale(1); }
+    97.8%, 100% { opacity: 0; transform: translate(-50%, -10px) scale(.85); }
+  }
+  /* 함께 걷는 두 사람의 팔 | 다리 | 치맛자락 — 156초 타임라인(초 단위로 계산해 넣는다) */
+  @keyframes pvManLegL{
+  0.00%{transform:rotate(0deg)}
+  41.09%{transform:rotate(0deg)}
+  41.41%{transform:rotate(0deg)}
+  41.71%{transform:rotate(14deg)}
+  42.00%{transform:rotate(-14deg)}
+  42.29%{transform:rotate(14deg)}
+  42.59%{transform:rotate(-14deg)}
+  42.88%{transform:rotate(14deg)}
+  43.18%{transform:rotate(-14deg)}
+  43.47%{transform:rotate(14deg)}
+  43.77%{transform:rotate(-14deg)}
+  44.06%{transform:rotate(14deg)}
+  44.36%{transform:rotate(-14deg)}
+  44.65%{transform:rotate(14deg)}
+  45.00%{transform:rotate(0deg)}
+  45.13%{transform:rotate(0deg)}
+  46.41%{transform:rotate(0deg)}
+  46.86%{transform:rotate(0deg)}
+  47.15%{transform:rotate(14deg)}
+  47.45%{transform:rotate(-14deg)}
+  47.74%{transform:rotate(14deg)}
+  48.04%{transform:rotate(-14deg)}
+  48.33%{transform:rotate(14deg)}
+  48.63%{transform:rotate(-14deg)}
+  48.92%{transform:rotate(14deg)}
+  49.22%{transform:rotate(-14deg)}
+  49.51%{transform:rotate(14deg)}
+  49.74%{transform:rotate(0deg)}
+  50.00%{transform:rotate(0deg)}
+  91.09%{transform:rotate(0deg)}
+  91.41%{transform:rotate(0deg)}
+  91.71%{transform:rotate(14deg)}
+  92.00%{transform:rotate(-14deg)}
+  92.29%{transform:rotate(14deg)}
+  92.59%{transform:rotate(-14deg)}
+  92.88%{transform:rotate(14deg)}
+  93.18%{transform:rotate(-14deg)}
+  93.47%{transform:rotate(14deg)}
+  93.77%{transform:rotate(-14deg)}
+  94.06%{transform:rotate(14deg)}
+  94.36%{transform:rotate(-14deg)}
+  94.65%{transform:rotate(14deg)}
+  95.00%{transform:rotate(0deg)}
+  95.13%{transform:rotate(0deg)}
+  96.41%{transform:rotate(0deg)}
+  96.86%{transform:rotate(0deg)}
+  97.15%{transform:rotate(14deg)}
+  97.45%{transform:rotate(-14deg)}
+  97.74%{transform:rotate(14deg)}
+  98.04%{transform:rotate(-14deg)}
+  98.33%{transform:rotate(14deg)}
+  98.63%{transform:rotate(-14deg)}
+  98.92%{transform:rotate(14deg)}
+  99.22%{transform:rotate(-14deg)}
+  99.51%{transform:rotate(14deg)}
+  99.74%{transform:rotate(0deg)}
+  100.00%{transform:rotate(0deg)}
+  }
+  @keyframes pvManLegR{
+  0.00%{transform:rotate(0deg)}
+  41.09%{transform:rotate(0deg)}
+  41.41%{transform:rotate(0deg)}
+  41.71%{transform:rotate(-14deg)}
+  42.00%{transform:rotate(14deg)}
+  42.29%{transform:rotate(-14deg)}
+  42.59%{transform:rotate(14deg)}
+  42.88%{transform:rotate(-14deg)}
+  43.18%{transform:rotate(14deg)}
+  43.47%{transform:rotate(-14deg)}
+  43.77%{transform:rotate(14deg)}
+  44.06%{transform:rotate(-14deg)}
+  44.36%{transform:rotate(14deg)}
+  44.65%{transform:rotate(-14deg)}
+  45.00%{transform:rotate(0deg)}
+  45.13%{transform:rotate(0deg)}
+  46.41%{transform:rotate(0deg)}
+  46.86%{transform:rotate(0deg)}
+  47.15%{transform:rotate(-14deg)}
+  47.45%{transform:rotate(14deg)}
+  47.74%{transform:rotate(-14deg)}
+  48.04%{transform:rotate(14deg)}
+  48.33%{transform:rotate(-14deg)}
+  48.63%{transform:rotate(14deg)}
+  48.92%{transform:rotate(-14deg)}
+  49.22%{transform:rotate(14deg)}
+  49.51%{transform:rotate(-14deg)}
+  49.74%{transform:rotate(0deg)}
+  50.00%{transform:rotate(0deg)}
+  91.09%{transform:rotate(0deg)}
+  91.41%{transform:rotate(0deg)}
+  91.71%{transform:rotate(-14deg)}
+  92.00%{transform:rotate(14deg)}
+  92.29%{transform:rotate(-14deg)}
+  92.59%{transform:rotate(14deg)}
+  92.88%{transform:rotate(-14deg)}
+  93.18%{transform:rotate(14deg)}
+  93.47%{transform:rotate(-14deg)}
+  93.77%{transform:rotate(14deg)}
+  94.06%{transform:rotate(-14deg)}
+  94.36%{transform:rotate(14deg)}
+  94.65%{transform:rotate(-14deg)}
+  95.00%{transform:rotate(0deg)}
+  95.13%{transform:rotate(0deg)}
+  96.41%{transform:rotate(0deg)}
+  96.86%{transform:rotate(0deg)}
+  97.15%{transform:rotate(-14deg)}
+  97.45%{transform:rotate(14deg)}
+  97.74%{transform:rotate(-14deg)}
+  98.04%{transform:rotate(14deg)}
+  98.33%{transform:rotate(-14deg)}
+  98.63%{transform:rotate(14deg)}
+  98.92%{transform:rotate(-14deg)}
+  99.22%{transform:rotate(14deg)}
+  99.51%{transform:rotate(-14deg)}
+  99.74%{transform:rotate(0deg)}
+  100.00%{transform:rotate(0deg)}
+  }
+  @keyframes pvWomLegL{
+  0.00%{transform:rotate(0deg)}
+  41.09%{transform:rotate(0deg)}
+  41.41%{transform:rotate(0deg)}
+  41.71%{transform:rotate(13deg)}
+  42.00%{transform:rotate(-13deg)}
+  42.29%{transform:rotate(13deg)}
+  42.59%{transform:rotate(-13deg)}
+  42.88%{transform:rotate(13deg)}
+  43.18%{transform:rotate(-13deg)}
+  43.47%{transform:rotate(13deg)}
+  43.77%{transform:rotate(-13deg)}
+  44.06%{transform:rotate(13deg)}
+  44.36%{transform:rotate(-13deg)}
+  44.65%{transform:rotate(13deg)}
+  45.00%{transform:rotate(0deg)}
+  45.13%{transform:rotate(0deg)}
+  46.41%{transform:rotate(0deg)}
+  46.86%{transform:rotate(0deg)}
+  47.15%{transform:rotate(13deg)}
+  47.45%{transform:rotate(-13deg)}
+  47.74%{transform:rotate(13deg)}
+  48.04%{transform:rotate(-13deg)}
+  48.33%{transform:rotate(13deg)}
+  48.63%{transform:rotate(-13deg)}
+  48.92%{transform:rotate(13deg)}
+  49.22%{transform:rotate(-13deg)}
+  49.51%{transform:rotate(13deg)}
+  49.74%{transform:rotate(0deg)}
+  50.00%{transform:rotate(0deg)}
+  91.09%{transform:rotate(0deg)}
+  91.41%{transform:rotate(0deg)}
+  91.71%{transform:rotate(13deg)}
+  92.00%{transform:rotate(-13deg)}
+  92.29%{transform:rotate(13deg)}
+  92.59%{transform:rotate(-13deg)}
+  92.88%{transform:rotate(13deg)}
+  93.18%{transform:rotate(-13deg)}
+  93.47%{transform:rotate(13deg)}
+  93.77%{transform:rotate(-13deg)}
+  94.06%{transform:rotate(13deg)}
+  94.36%{transform:rotate(-13deg)}
+  94.65%{transform:rotate(13deg)}
+  95.00%{transform:rotate(0deg)}
+  95.13%{transform:rotate(0deg)}
+  96.41%{transform:rotate(0deg)}
+  96.86%{transform:rotate(0deg)}
+  97.15%{transform:rotate(13deg)}
+  97.45%{transform:rotate(-13deg)}
+  97.74%{transform:rotate(13deg)}
+  98.04%{transform:rotate(-13deg)}
+  98.33%{transform:rotate(13deg)}
+  98.63%{transform:rotate(-13deg)}
+  98.92%{transform:rotate(13deg)}
+  99.22%{transform:rotate(-13deg)}
+  99.51%{transform:rotate(13deg)}
+  99.74%{transform:rotate(0deg)}
+  100.00%{transform:rotate(0deg)}
+  }
+  @keyframes pvWomLegR{
+  0.00%{transform:rotate(0deg)}
+  41.09%{transform:rotate(0deg)}
+  41.41%{transform:rotate(0deg)}
+  41.71%{transform:rotate(-13deg)}
+  42.00%{transform:rotate(13deg)}
+  42.29%{transform:rotate(-13deg)}
+  42.59%{transform:rotate(13deg)}
+  42.88%{transform:rotate(-13deg)}
+  43.18%{transform:rotate(13deg)}
+  43.47%{transform:rotate(-13deg)}
+  43.77%{transform:rotate(13deg)}
+  44.06%{transform:rotate(-13deg)}
+  44.36%{transform:rotate(13deg)}
+  44.65%{transform:rotate(-13deg)}
+  45.00%{transform:rotate(0deg)}
+  45.13%{transform:rotate(0deg)}
+  46.41%{transform:rotate(0deg)}
+  46.86%{transform:rotate(0deg)}
+  47.15%{transform:rotate(-13deg)}
+  47.45%{transform:rotate(13deg)}
+  47.74%{transform:rotate(-13deg)}
+  48.04%{transform:rotate(13deg)}
+  48.33%{transform:rotate(-13deg)}
+  48.63%{transform:rotate(13deg)}
+  48.92%{transform:rotate(-13deg)}
+  49.22%{transform:rotate(13deg)}
+  49.51%{transform:rotate(-13deg)}
+  49.74%{transform:rotate(0deg)}
+  50.00%{transform:rotate(0deg)}
+  91.09%{transform:rotate(0deg)}
+  91.41%{transform:rotate(0deg)}
+  91.71%{transform:rotate(-13deg)}
+  92.00%{transform:rotate(13deg)}
+  92.29%{transform:rotate(-13deg)}
+  92.59%{transform:rotate(13deg)}
+  92.88%{transform:rotate(-13deg)}
+  93.18%{transform:rotate(13deg)}
+  93.47%{transform:rotate(-13deg)}
+  93.77%{transform:rotate(13deg)}
+  94.06%{transform:rotate(-13deg)}
+  94.36%{transform:rotate(13deg)}
+  94.65%{transform:rotate(-13deg)}
+  95.00%{transform:rotate(0deg)}
+  95.13%{transform:rotate(0deg)}
+  96.41%{transform:rotate(0deg)}
+  96.86%{transform:rotate(0deg)}
+  97.15%{transform:rotate(-13deg)}
+  97.45%{transform:rotate(13deg)}
+  97.74%{transform:rotate(-13deg)}
+  98.04%{transform:rotate(13deg)}
+  98.33%{transform:rotate(-13deg)}
+  98.63%{transform:rotate(13deg)}
+  98.92%{transform:rotate(-13deg)}
+  99.22%{transform:rotate(13deg)}
+  99.51%{transform:rotate(-13deg)}
+  99.74%{transform:rotate(0deg)}
+  100.00%{transform:rotate(0deg)}
+  }
+  @keyframes pvManArmIn{
+  0.00%{transform:rotate(0deg)}
+  41.03%{transform:rotate(0deg)}
+  41.60%{transform:rotate(-60deg)}
+  41.75%{transform:rotate(-57deg)}
+  41.90%{transform:rotate(-60deg)}
+  42.04%{transform:rotate(-63deg)}
+  42.19%{transform:rotate(-60deg)}
+  42.34%{transform:rotate(-57deg)}
+  42.49%{transform:rotate(-60deg)}
+  42.63%{transform:rotate(-63deg)}
+  42.78%{transform:rotate(-60deg)}
+  42.93%{transform:rotate(-57deg)}
+  43.08%{transform:rotate(-60deg)}
+  43.22%{transform:rotate(-63deg)}
+  43.37%{transform:rotate(-60deg)}
+  43.52%{transform:rotate(-57deg)}
+  43.67%{transform:rotate(-60deg)}
+  43.81%{transform:rotate(-63deg)}
+  43.96%{transform:rotate(-60deg)}
+  44.11%{transform:rotate(-57deg)}
+  44.26%{transform:rotate(-60deg)}
+  44.40%{transform:rotate(-63deg)}
+  44.55%{transform:rotate(-60deg)}
+  44.70%{transform:rotate(-57deg)}
+  44.85%{transform:rotate(-60deg)}
+  45.00%{transform:rotate(-60deg)}
+  45.16%{transform:rotate(-78deg)}
+  46.41%{transform:rotate(-78deg)}
+  46.92%{transform:rotate(-60deg)}
+  47.07%{transform:rotate(-57deg)}
+  47.22%{transform:rotate(-60deg)}
+  47.37%{transform:rotate(-63deg)}
+  47.51%{transform:rotate(-60deg)}
+  47.66%{transform:rotate(-57deg)}
+  47.81%{transform:rotate(-60deg)}
+  47.96%{transform:rotate(-63deg)}
+  48.10%{transform:rotate(-60deg)}
+  48.25%{transform:rotate(-57deg)}
+  48.40%{transform:rotate(-60deg)}
+  48.54%{transform:rotate(-63deg)}
+  48.69%{transform:rotate(-60deg)}
+  48.84%{transform:rotate(-57deg)}
+  48.99%{transform:rotate(-60deg)}
+  49.13%{transform:rotate(-63deg)}
+  49.28%{transform:rotate(-60deg)}
+  49.43%{transform:rotate(-57deg)}
+  49.58%{transform:rotate(-60deg)}
+  49.72%{transform:rotate(-63deg)}
+  49.74%{transform:rotate(-60deg)}
+  50.00%{transform:rotate(0deg)}
+  91.03%{transform:rotate(0deg)}
+  91.60%{transform:rotate(-60deg)}
+  91.75%{transform:rotate(-57deg)}
+  91.90%{transform:rotate(-60deg)}
+  92.04%{transform:rotate(-63deg)}
+  92.19%{transform:rotate(-60deg)}
+  92.34%{transform:rotate(-57deg)}
+  92.49%{transform:rotate(-60deg)}
+  92.63%{transform:rotate(-63deg)}
+  92.78%{transform:rotate(-60deg)}
+  92.93%{transform:rotate(-57deg)}
+  93.08%{transform:rotate(-60deg)}
+  93.22%{transform:rotate(-63deg)}
+  93.37%{transform:rotate(-60deg)}
+  93.52%{transform:rotate(-57deg)}
+  93.67%{transform:rotate(-60deg)}
+  93.81%{transform:rotate(-63deg)}
+  93.96%{transform:rotate(-60deg)}
+  94.11%{transform:rotate(-57deg)}
+  94.26%{transform:rotate(-60deg)}
+  94.40%{transform:rotate(-63deg)}
+  94.55%{transform:rotate(-60deg)}
+  94.70%{transform:rotate(-57deg)}
+  94.85%{transform:rotate(-60deg)}
+  95.00%{transform:rotate(-60deg)}
+  95.16%{transform:rotate(-78deg)}
+  96.41%{transform:rotate(-78deg)}
+  96.92%{transform:rotate(-60deg)}
+  97.07%{transform:rotate(-57deg)}
+  97.22%{transform:rotate(-60deg)}
+  97.37%{transform:rotate(-63deg)}
+  97.51%{transform:rotate(-60deg)}
+  97.66%{transform:rotate(-57deg)}
+  97.81%{transform:rotate(-60deg)}
+  97.96%{transform:rotate(-63deg)}
+  98.10%{transform:rotate(-60deg)}
+  98.25%{transform:rotate(-57deg)}
+  98.40%{transform:rotate(-60deg)}
+  98.54%{transform:rotate(-63deg)}
+  98.69%{transform:rotate(-60deg)}
+  98.84%{transform:rotate(-57deg)}
+  98.99%{transform:rotate(-60deg)}
+  99.13%{transform:rotate(-63deg)}
+  99.28%{transform:rotate(-60deg)}
+  99.43%{transform:rotate(-57deg)}
+  99.58%{transform:rotate(-60deg)}
+  99.72%{transform:rotate(-63deg)}
+  99.74%{transform:rotate(-60deg)}
+  100.00%{transform:rotate(0deg)}
+  }
+  @keyframes pvManArmOut{
+  0.00%{transform:rotate(0deg)}
+  41.03%{transform:rotate(0deg)}
+  41.41%{transform:rotate(0deg)}
+  41.71%{transform:rotate(-11deg)}
+  42.00%{transform:rotate(11deg)}
+  42.29%{transform:rotate(-11deg)}
+  42.59%{transform:rotate(11deg)}
+  42.88%{transform:rotate(-11deg)}
+  43.18%{transform:rotate(11deg)}
+  43.47%{transform:rotate(-11deg)}
+  43.77%{transform:rotate(11deg)}
+  44.06%{transform:rotate(-11deg)}
+  44.36%{transform:rotate(11deg)}
+  44.81%{transform:rotate(0deg)}
+  45.16%{transform:rotate(24deg)}
+  46.41%{transform:rotate(24deg)}
+  46.86%{transform:rotate(0deg)}
+  47.15%{transform:rotate(-11deg)}
+  47.45%{transform:rotate(11deg)}
+  47.74%{transform:rotate(-11deg)}
+  48.04%{transform:rotate(11deg)}
+  48.33%{transform:rotate(-11deg)}
+  48.63%{transform:rotate(11deg)}
+  48.92%{transform:rotate(-11deg)}
+  49.22%{transform:rotate(11deg)}
+  49.51%{transform:rotate(-11deg)}
+  49.74%{transform:rotate(0deg)}
+  50.00%{transform:rotate(0deg)}
+  91.03%{transform:rotate(0deg)}
+  91.41%{transform:rotate(0deg)}
+  91.71%{transform:rotate(-11deg)}
+  92.00%{transform:rotate(11deg)}
+  92.29%{transform:rotate(-11deg)}
+  92.59%{transform:rotate(11deg)}
+  92.88%{transform:rotate(-11deg)}
+  93.18%{transform:rotate(11deg)}
+  93.47%{transform:rotate(-11deg)}
+  93.77%{transform:rotate(11deg)}
+  94.06%{transform:rotate(-11deg)}
+  94.36%{transform:rotate(11deg)}
+  94.81%{transform:rotate(0deg)}
+  95.16%{transform:rotate(24deg)}
+  96.41%{transform:rotate(24deg)}
+  96.86%{transform:rotate(0deg)}
+  97.15%{transform:rotate(-11deg)}
+  97.45%{transform:rotate(11deg)}
+  97.74%{transform:rotate(-11deg)}
+  98.04%{transform:rotate(11deg)}
+  98.33%{transform:rotate(-11deg)}
+  98.63%{transform:rotate(11deg)}
+  98.92%{transform:rotate(-11deg)}
+  99.22%{transform:rotate(11deg)}
+  99.51%{transform:rotate(-11deg)}
+  99.74%{transform:rotate(0deg)}
+  100.00%{transform:rotate(0deg)}
+  }
+  @keyframes pvWomArmIn{
+  0.00%{transform:rotate(0deg)}
+  41.03%{transform:rotate(0deg)}
+  41.60%{transform:rotate(60deg)}
+  41.75%{transform:rotate(63deg)}
+  41.90%{transform:rotate(60deg)}
+  42.04%{transform:rotate(57deg)}
+  42.19%{transform:rotate(60deg)}
+  42.34%{transform:rotate(63deg)}
+  42.49%{transform:rotate(60deg)}
+  42.63%{transform:rotate(57deg)}
+  42.78%{transform:rotate(60deg)}
+  42.93%{transform:rotate(63deg)}
+  43.08%{transform:rotate(60deg)}
+  43.22%{transform:rotate(57deg)}
+  43.37%{transform:rotate(60deg)}
+  43.52%{transform:rotate(63deg)}
+  43.67%{transform:rotate(60deg)}
+  43.81%{transform:rotate(57deg)}
+  43.96%{transform:rotate(60deg)}
+  44.11%{transform:rotate(63deg)}
+  44.26%{transform:rotate(60deg)}
+  44.40%{transform:rotate(57deg)}
+  44.55%{transform:rotate(60deg)}
+  44.70%{transform:rotate(63deg)}
+  44.85%{transform:rotate(60deg)}
+  45.00%{transform:rotate(60deg)}
+  45.16%{transform:rotate(78deg)}
+  46.41%{transform:rotate(78deg)}
+  46.92%{transform:rotate(60deg)}
+  47.07%{transform:rotate(63deg)}
+  47.22%{transform:rotate(60deg)}
+  47.37%{transform:rotate(57deg)}
+  47.51%{transform:rotate(60deg)}
+  47.66%{transform:rotate(63deg)}
+  47.81%{transform:rotate(60deg)}
+  47.96%{transform:rotate(57deg)}
+  48.10%{transform:rotate(60deg)}
+  48.25%{transform:rotate(63deg)}
+  48.40%{transform:rotate(60deg)}
+  48.54%{transform:rotate(57deg)}
+  48.69%{transform:rotate(60deg)}
+  48.84%{transform:rotate(63deg)}
+  48.99%{transform:rotate(60deg)}
+  49.13%{transform:rotate(57deg)}
+  49.28%{transform:rotate(60deg)}
+  49.43%{transform:rotate(63deg)}
+  49.58%{transform:rotate(60deg)}
+  49.72%{transform:rotate(57deg)}
+  49.74%{transform:rotate(60deg)}
+  50.00%{transform:rotate(0deg)}
+  91.03%{transform:rotate(0deg)}
+  91.60%{transform:rotate(60deg)}
+  91.75%{transform:rotate(63deg)}
+  91.90%{transform:rotate(60deg)}
+  92.04%{transform:rotate(57deg)}
+  92.19%{transform:rotate(60deg)}
+  92.34%{transform:rotate(63deg)}
+  92.49%{transform:rotate(60deg)}
+  92.63%{transform:rotate(57deg)}
+  92.78%{transform:rotate(60deg)}
+  92.93%{transform:rotate(63deg)}
+  93.08%{transform:rotate(60deg)}
+  93.22%{transform:rotate(57deg)}
+  93.37%{transform:rotate(60deg)}
+  93.52%{transform:rotate(63deg)}
+  93.67%{transform:rotate(60deg)}
+  93.81%{transform:rotate(57deg)}
+  93.96%{transform:rotate(60deg)}
+  94.11%{transform:rotate(63deg)}
+  94.26%{transform:rotate(60deg)}
+  94.40%{transform:rotate(57deg)}
+  94.55%{transform:rotate(60deg)}
+  94.70%{transform:rotate(63deg)}
+  94.85%{transform:rotate(60deg)}
+  95.00%{transform:rotate(60deg)}
+  95.16%{transform:rotate(78deg)}
+  96.41%{transform:rotate(78deg)}
+  96.92%{transform:rotate(60deg)}
+  97.07%{transform:rotate(63deg)}
+  97.22%{transform:rotate(60deg)}
+  97.37%{transform:rotate(57deg)}
+  97.51%{transform:rotate(60deg)}
+  97.66%{transform:rotate(63deg)}
+  97.81%{transform:rotate(60deg)}
+  97.96%{transform:rotate(57deg)}
+  98.10%{transform:rotate(60deg)}
+  98.25%{transform:rotate(63deg)}
+  98.40%{transform:rotate(60deg)}
+  98.54%{transform:rotate(57deg)}
+  98.69%{transform:rotate(60deg)}
+  98.84%{transform:rotate(63deg)}
+  98.99%{transform:rotate(60deg)}
+  99.13%{transform:rotate(57deg)}
+  99.28%{transform:rotate(60deg)}
+  99.43%{transform:rotate(63deg)}
+  99.58%{transform:rotate(60deg)}
+  99.72%{transform:rotate(57deg)}
+  99.74%{transform:rotate(60deg)}
+  100.00%{transform:rotate(0deg)}
+  }
+  @keyframes pvWomArmOut{
+  0.00%{transform:rotate(0deg)}
+  41.03%{transform:rotate(0deg)}
+  41.41%{transform:rotate(0deg)}
+  41.71%{transform:rotate(10deg)}
+  42.00%{transform:rotate(-10deg)}
+  42.29%{transform:rotate(10deg)}
+  42.59%{transform:rotate(-10deg)}
+  42.88%{transform:rotate(10deg)}
+  43.18%{transform:rotate(-10deg)}
+  43.47%{transform:rotate(10deg)}
+  43.77%{transform:rotate(-10deg)}
+  44.06%{transform:rotate(10deg)}
+  44.36%{transform:rotate(-10deg)}
+  44.81%{transform:rotate(0deg)}
+  45.16%{transform:rotate(-24deg)}
+  46.41%{transform:rotate(-24deg)}
+  46.86%{transform:rotate(0deg)}
+  47.15%{transform:rotate(10deg)}
+  47.45%{transform:rotate(-10deg)}
+  47.74%{transform:rotate(10deg)}
+  48.04%{transform:rotate(-10deg)}
+  48.33%{transform:rotate(10deg)}
+  48.63%{transform:rotate(-10deg)}
+  48.92%{transform:rotate(10deg)}
+  49.22%{transform:rotate(-10deg)}
+  49.51%{transform:rotate(10deg)}
+  49.74%{transform:rotate(0deg)}
+  50.00%{transform:rotate(0deg)}
+  91.03%{transform:rotate(0deg)}
+  91.41%{transform:rotate(0deg)}
+  91.71%{transform:rotate(10deg)}
+  92.00%{transform:rotate(-10deg)}
+  92.29%{transform:rotate(10deg)}
+  92.59%{transform:rotate(-10deg)}
+  92.88%{transform:rotate(10deg)}
+  93.18%{transform:rotate(-10deg)}
+  93.47%{transform:rotate(10deg)}
+  93.77%{transform:rotate(-10deg)}
+  94.06%{transform:rotate(10deg)}
+  94.36%{transform:rotate(-10deg)}
+  94.81%{transform:rotate(0deg)}
+  95.16%{transform:rotate(-24deg)}
+  96.41%{transform:rotate(-24deg)}
+  96.86%{transform:rotate(0deg)}
+  97.15%{transform:rotate(10deg)}
+  97.45%{transform:rotate(-10deg)}
+  97.74%{transform:rotate(10deg)}
+  98.04%{transform:rotate(-10deg)}
+  98.33%{transform:rotate(10deg)}
+  98.63%{transform:rotate(-10deg)}
+  98.92%{transform:rotate(10deg)}
+  99.22%{transform:rotate(-10deg)}
+  99.51%{transform:rotate(10deg)}
+  99.74%{transform:rotate(0deg)}
+  100.00%{transform:rotate(0deg)}
+  }
+  @keyframes pvSkirt{
+  0.00%{transform:rotate(0deg)}
+  41.09%{transform:rotate(0deg)}
+  41.41%{transform:rotate(0deg)}
+  41.71%{transform:rotate(5deg)}
+  42.00%{transform:rotate(-5deg)}
+  42.29%{transform:rotate(5deg)}
+  42.59%{transform:rotate(-5deg)}
+  42.88%{transform:rotate(5deg)}
+  43.18%{transform:rotate(-5deg)}
+  43.47%{transform:rotate(5deg)}
+  43.77%{transform:rotate(-5deg)}
+  44.06%{transform:rotate(5deg)}
+  44.36%{transform:rotate(-5deg)}
+  44.81%{transform:rotate(0deg)}
+  45.06%{transform:rotate(4deg) scaleX(1.06)}
+  45.22%{transform:rotate(-7deg) scaleX(1.22)}
+  45.42%{transform:rotate(6deg) scaleX(1.24)}
+  45.61%{transform:rotate(-6deg) scaleX(1.2)}
+  45.80%{transform:rotate(5deg) scaleX(1.22)}
+  45.99%{transform:rotate(-4deg) scaleX(1.12)}
+  46.47%{transform:rotate(0deg)}
+  46.86%{transform:rotate(0deg)}
+  47.15%{transform:rotate(5deg)}
+  47.45%{transform:rotate(-5deg)}
+  47.74%{transform:rotate(5deg)}
+  48.04%{transform:rotate(-5deg)}
+  48.33%{transform:rotate(5deg)}
+  48.63%{transform:rotate(-5deg)}
+  48.92%{transform:rotate(5deg)}
+  49.22%{transform:rotate(-5deg)}
+  49.51%{transform:rotate(5deg)}
+  49.74%{transform:rotate(0deg)}
+  50.00%{transform:rotate(0deg)}
+  91.09%{transform:rotate(0deg)}
+  91.41%{transform:rotate(0deg)}
+  91.71%{transform:rotate(5deg)}
+  92.00%{transform:rotate(-5deg)}
+  92.29%{transform:rotate(5deg)}
+  92.59%{transform:rotate(-5deg)}
+  92.88%{transform:rotate(5deg)}
+  93.18%{transform:rotate(-5deg)}
+  93.47%{transform:rotate(5deg)}
+  93.77%{transform:rotate(-5deg)}
+  94.06%{transform:rotate(5deg)}
+  94.36%{transform:rotate(-5deg)}
+  94.81%{transform:rotate(0deg)}
+  95.06%{transform:rotate(4deg) scaleX(1.06)}
+  95.22%{transform:rotate(-7deg) scaleX(1.22)}
+  95.42%{transform:rotate(6deg) scaleX(1.24)}
+  95.61%{transform:rotate(-6deg) scaleX(1.2)}
+  95.80%{transform:rotate(5deg) scaleX(1.22)}
+  95.99%{transform:rotate(-4deg) scaleX(1.12)}
+  96.47%{transform:rotate(0deg)}
+  96.86%{transform:rotate(0deg)}
+  97.15%{transform:rotate(5deg)}
+  97.45%{transform:rotate(-5deg)}
+  97.74%{transform:rotate(5deg)}
+  98.04%{transform:rotate(-5deg)}
+  98.33%{transform:rotate(5deg)}
+  98.63%{transform:rotate(-5deg)}
+  98.92%{transform:rotate(5deg)}
+  99.22%{transform:rotate(-5deg)}
+  99.51%{transform:rotate(5deg)}
+  99.74%{transform:rotate(0deg)}
+  100.00%{transform:rotate(0deg)}
+  }
+  /* 두 사람보다 앞장서서 신나게 달리는 강아지 — 함께 걷는 156초 타임라인에 맞춘다 */
   .love-dog-run {
     position: absolute;
     bottom: 0;
@@ -2547,58 +3212,32 @@
     display: none;
     z-index: 4;
   }
-  .love-dog-run svg { display: block; width: 16px; height: 11px; overflow: visible; }
+  .love-dog-run svg { display: block; width: 16px; height: 11px; overflow: visible; animation: pvDogFace 156s step-end infinite; }
   .love-stage:not(.w-rain):not(.w-snow):not(.w-hot) .love-dog-run { display: block; }
-  .love-dog-run { animation: loveDogRun 78s linear infinite; }
+  .love-dog-run { animation: loveDogRun 156s linear infinite; }
   @keyframes loveDogRun {
-    0%, 91.2% { left: -18px; opacity: 0; }
-    91.9%   { left: -14px; opacity: 1; }
-    99.0%   { left: calc(100% + 44px); opacity: 1; }
-    99.4%, 100% { left: calc(100% + 44px); opacity: 0; }
+    0%, 41.41% { left: -10px; opacity: 0; }
+    42.31% { left: -4px; opacity: 1; }
+    45%, 46.54% { left: calc(50% + 21px); opacity: 1; }
+    49.74% { left: calc(100% + 48px); opacity: 1; }
+    50%, 91.41% { left: calc(100% + 48px); opacity: 0; }
+    92.31% { left: calc(100% + 44px); opacity: 1; }
+    95%, 96.54% { left: calc(50% - 63px); opacity: 1; }
+    99.74% { left: -58px; opacity: 1; }
+    100% { left: -58px; opacity: 0; }
+  }
+  /* 도는 방향에 맞춰 강아지도 고개를 돌린다 (뒤 78초엔 왼쪽으로) */
+  @keyframes pvDogFace {
+    0%, 49.99% { transform: scaleX(1); }
+    50%, 100% { transform: scaleX(-1); }
   }
   .love-dog-run .dog-bob { animation: dogBob .3s steps(2, end) infinite; transform-box: fill-box; transform-origin: 50% 100%; }
   .love-dog-run .dog-tail { animation: dogTail .34s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 100% 100%; }
   .love-dog-run .dog-ear { animation: dogEar .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0%; }
   @media (prefers-reduced-motion: reduce) {
-    .love-horse, .love-dog-run { display: none !important; }
-    .love-horse .hs-bob, .love-horse .hs-mane, .love-horse .hs-tail, .love-horse .hs-leg,
-    .love-horse .hs-rider, .love-horse .hs-hair, .love-horse .hs-scarf, .love-horse .hs-dust ellipse,
+    .love-pair, .love-dog-run { display: none !important; }
     .love-dog-run .dog-bob, .love-dog-run .dog-tail, .love-dog-run .dog-ear { animation: none !important; }
   }
-  /* 기수 옷 — 걷는 두 사람과 같은 계절 옷 색(봄 파스텔 · 여름 반팔 · 가을 니트 · 겨울 코트) */
-  .love-horse .hs-rider-m { --skin: #ffd9c4; --shirt: #6d8cc7; --pants: #33405a; --shoe: #2a3348; --sleeve: #ffd9c4; --hair: #3c3733; --coat: #2f3f66; --coat2: #c69a63; --scarf: #e05a72; }
-  .love-horse .hs-rider-w { --skin: #ffe2cd; --sleeve: #ffe2cd; --hair: #6b4a3a; --shoe: #c98a9b; --dress: #f08aa8; --hem: #e07a98; --scarf: #d92b4b; }
-  .love-horse .c-skin { fill: var(--skin); }
-  .love-horse .c-shirt { fill: var(--shirt); }
-  .love-horse .c-pants { fill: var(--pants); }
-  .love-horse .c-shoe { fill: var(--shoe); }
-  .love-horse .c-sleeve { fill: var(--sleeve); }
-  .love-horse .c-dress { fill: var(--dress); }
-  .love-horse .c-hem { fill: var(--hem); }
-  .love-horse .c-hair { fill: var(--hair); }
-  .love-horse .c-coat { fill: var(--coat); }
-  .love-horse .c-coat2 { fill: var(--coat2); }
-  .love-horse .c-scarf { fill: var(--scarf); }
-  .love-horse .c-winter, .love-horse .c-summer { display: none; }
-  .w-spring .hs-rider-m { --shirt: #7ed0e6; --pants: #6f92c4; --shoe: #4b6787; }
-  .w-spring.w-look-b .hs-rider-m { --shirt: #8fe0c6; --pants: #7aa8a0; --shoe: #4f7a72; }
-  .w-spring .hs-rider-w { --dress: #ff9db4; --hem: #ffd36e; --shoe: #d0909f; }
-  .w-spring.w-look-b .hs-rider-w { --dress: #ffe08a; --hem: #ffb3c8; --shoe: #d6a06a; }
-  .w-summer .hs-rider-m { --shirt: #a9dcf2; --pants: #7fa3cc; --shoe: #f2f5fa; }
-  .w-summer.w-look-b .hs-rider-m { --shirt: #ffffff; --pants: #b9c7d6; --shoe: #cfd8e2; }
-  .w-summer .hs-rider-w { --dress: #9fe0ea; --hem: #ffffff; --shoe: #e6a9b8; }
-  .w-summer.w-look-b .hs-rider-w { --dress: #ffc0cb; --hem: #fff4f7; --shoe: #e2a0ad; }
-  .w-winter .hs-rider-m { --coat: #2f3f66; --coat2: #c69a63; --scarf: #f2a65a; }
-  .w-winter.w-look-b .hs-rider-m { --coat: #b98a55; --coat2: #6b4a2f; --scarf: #eef1f6; }
-  .w-winter .hs-rider-w { --scarf: #d92b4b; --hem: #a8344b; }
-  .w-winter.w-look-b .hs-rider-w { --scarf: #f4e8d6; --hem: #f0dcc8; }
-  .w-autumn .hs-rider-m { --coat: #7a5a3f; --coat2: #d9b382; }
-  .w-autumn.w-look-b .hs-rider-m { --coat: #4f5d4a; --coat2: #cbb98f; }
-  .w-autumn .hs-rider-w { --scarf: #b5533a; --hem: #a8552f; }
-  .w-autumn.w-look-b .hs-rider-w { --scarf: #d9b382; --hem: #8a3a2a; }
-  .w-winter .hs-rider-m .c-winter, .w-autumn .hs-rider-m .c-winter { display: block; }
-  .love-horse .hs-scarf { display: none; }
-  .w-winter .love-horse .hs-scarf, .w-autumn .love-horse .hs-scarf { display: block; }
   /* 맑은 날 — 폴짝폴짝 뛰어서 만난다 */
   .w-clear .love-bob { animation: loveHop 0.62s ease-in-out infinite; }
   @keyframes loveHop {
@@ -2707,7 +3346,7 @@
   @keyframes loveHeartA {
     0%, 11.3% { opacity: 0; transform: translate(-50%, 0) scale(.3); }
     12.3% { opacity: 1; transform: translate(-58%, -7px) scale(1.15); }
-    14.7% { opacity: .95; transform: translate(-62%, -15px) scale(1); }
+    14.7% { opacity: .95; transform: translate(-62%, -9px) scale(1); }
     16.7%, 44.7% { opacity: 0; transform: translate(-66%, -22px) scale(.85); }
     45.7% { opacity: 1; transform: translate(-42%, -7px) scale(1.15); }
     48% { opacity: .95; transform: translate(-38%, -15px) scale(1); }
@@ -9053,65 +9692,121 @@
           </g>
         </svg>
       </span>
-      <span class="love-horse love-horse-m" aria-hidden="true">
-        <svg viewBox="6.5 3 45.5 31" width="36" height="24" preserveAspectRatio="xMidYMid meet" focusable="false" style="width:36px;height:24px;max-width:36px;max-height:24px">
-          <g class="hs-dust" fill="#e3d5c6"><ellipse cx="16.6" cy="31.6" rx="2.2" ry="1.1"/><ellipse cx="14.2" cy="30.9" rx="1.4" ry=".8"/></g>
-          <g class="hs-bob">
-            <g class="hs-tail">
-              <path d="M16.4 18c-3.1-.1-5.4 1.6-6.4 4.6 2.3-.9 4.4-.7 6.3.5z" fill="#15171d"/>
-              <path d="M16.3 19.1c-2.3 1.3-3.7 3.1-4.2 5.5 1.8-1.6 3.6-2.2 5.5-1.9z" fill="#262a35"/>
-            </g>
-            <path d="M15.2 20.6c0-3.3 4.6-5.6 11.8-5.6s11.8 2.3 11.8 5.6c0 3.4-4.4 5.9-11.8 5.9s-11.8-2.5-11.8-5.9z" fill="#2b2e38"/>
-            <path d="M18.8 25c3.2 1.4 12.8 1.5 16.2-.4" fill="none" stroke="#3e4250" stroke-width="1" stroke-linecap="round" opacity=".6"/>
-            <path d="M33.4 22.4c.6-3.4 1.6-6.6 3-9.4l6.2 3.4c-1.6 2.6-2.8 5.4-3.4 8.4z" fill="#2b2e38"/>
-            <g class="hs-mane">
-              <path d="M38.2 13.6c-1.2 2-2.2 4.2-2.8 6.5.9-.4 1.8-.4 2.6 0-.4 1.3-.4 2.5 0 3.7.8-2.2 2-4 3.8-5.4z" fill="#131519"/>
-              <path d="M40.4 11.4c1.4.2 2.6.8 3.6 1.9-1.1.1-2 .6-2.7 1.4.3-1.2.1-2.3-.9-3.3z" fill="#131519"/>
-              <path d="M37.6 16.4c-1.9.9-3.3 2.3-4.2 4.2 1.6-.7 3.1-.7 4.5-.1" fill="none" stroke="#40465a" stroke-width=".7" stroke-linecap="round" opacity=".8"/>
-            </g>
-            <g class="hs-head">
-              <path d="M39.4 12.8c-1.8-2.5-1.4-5.7.9-7.5 2.1-1.6 5-1.2 6.5.8l3.5 4.6c.9 1.2.4 3.1-1.1 3.5l-4.9 1.4c-1.9.6-3.9-.3-4.9-2.8z" fill="#31353f"/>
-              <ellipse cx="46.2" cy="13.4" rx="3" ry="1.95" fill="#363a46" transform="rotate(15 46.2 13.4)"/>
-              <ellipse cx="47.9" cy="13.9" rx="1.4" ry="1.05" fill="#22252e"/>
-              <circle cx="48.7" cy="14.1" r=".42" fill="#0b0c10"/>
-              <path class="hs-ear" d="M41.2 8.2l-.5-2.9 2.7 2.1z" fill="#31353f"/>
-              <path class="hs-ear" d="M43.2 7.2l.3-2.7 2.2 2.4z" fill="#282b34"/>
-              <path d="M41.1 7c1.6-2.1 4.4-2.4 6.2-.5" fill="none" stroke="#565c6e" stroke-width="1" stroke-linecap="round" opacity=".8"/>
-              <circle cx="43.7" cy="9.9" r=".82" fill="#0b0c10"/>
-              <circle cx="43.95" cy="9.68" r=".27" fill="#fff" opacity=".9"/>
-              <path d="M48.9 12.6c-1.2.5-2.5.5-3.8.1" fill="none" stroke="#1a1c24" stroke-width=".7" stroke-linecap="round"/>
-              <path d="M40.6 11.4c.8 1.3 2.2 2 3.8 1.8" fill="none" stroke="#4a4f60" stroke-width=".65" stroke-linecap="round" opacity=".65"/>
-            </g>
-            <path d="M47.6 14.6c-4.4.7-9.2.2-14.2-1.4" fill="none" stroke="#6b4a3a" stroke-width=".75" stroke-linecap="round"/>
-            <path d="M21.4 15.6h11.4c1.3 0 2.2 1 2 2.2l-.3 1.8H19.7l-.3-1.8c-.2-1.2.7-2.2 2-2.2z" fill="#8d2b43"/>
-            <path d="M19.7 18.8h15.1" stroke="#d9b382" stroke-width=".8" fill="none" stroke-linecap="round"/>
-            <path d="M32.6 19.4c1.4.9 2.2 2.4 2.4 4.4" fill="none" stroke="#6b4a3a" stroke-width=".7" stroke-linecap="round" opacity=".85"/>
-            <g class="hs-rider hs-rider-m">
-              <rect x="24.9" y="10.6" width="4.9" height="5.9" rx="2.2" class="c-shirt"/>
-              <path class="c-winter c-coat" d="M24.6 10.8h5.6l.7 6.2c-1.1.3-2.3.5-3.5.5s-2.3-.2-3.4-.5z"/>
-              <path class="c-winter c-coat2" d="M26.3 10.6l1 2.3 1-2.3.9.2-1.9 3.4-1.9-3.4z"/>
-              <g class="hs-rider-leg">
-                <rect x="25.6" y="15.0" width="5.6" height="2.9" rx="1.45" class="c-pants" transform="rotate(28 25.6 16.4)"/>
-                <rect x="29.3" y="16.6" width="2.3" height="4.6" rx="1.15" class="c-pants" transform="rotate(7 30.4 17.2)"/>
-                <path class="c-shoe" d="M29.2 21h2.7c.6 0 1.1.5 1.1 1.1 0 .5-.4.9-.9.9h-2.2c-.5 0-.9-.4-.9-.9z"/>
+      <span class="love-pair" aria-hidden="true">
+        <span class="love-pair-dir">
+          <span class="love-pair-spin">
+      <div class="love-wrap pv-man">
+        <svg class="love-acc acc-umb" viewBox="0 0 34 26">
+          <g>
+            <path d="M17 2.6C9.2 2.6 3 6.6 2 12.4h30C31 6.6 24.8 2.6 17 2.6z" fill="#8fc7e8"/>
+            <path d="M17 2.6c3.5 0 6.3 4.3 6.8 9.8H10.2C10.7 6.9 13.5 2.6 17 2.6z" fill="#eaf7ff"/>
+            <path d="M2 12.4q2.5 1.5 5 0 2.5 1.5 5 0 2.5 1.5 5 0 2.5 1.5 5 0 2.5 1.5 5 0 2.5 1.5 5 0" fill="#b8dcf3" stroke="#7fb7de" stroke-width=".6"/>
+          </g>
+          <rect x="16.2" y="12.6" width="1.6" height="11" rx=".8" fill="#7b8f9e"/>
+          <path d="M16.2 23.4c0 1.7 2.8 1.7 2.8 0" fill="none" stroke="#7b8f9e" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <svg class="love-acc acc-hat" viewBox="0 0 24 10">
+          <path d="M4.6 9.4c.4-4 3.4-6.8 7.4-6.8s7 2.8 7.4 6.8z" fill="#e05a72"/>
+          <rect x="2.6" y="8.6" width="18.8" height="2.6" rx="1.3" fill="#fff4f7"/>
+          <circle cx="12" cy="1.6" r="1.5" fill="#fff4f7"/>
+        </svg>
+        <svg class="love-acc acc-scarf" viewBox="0 0 22 10">
+          <path d="M4 1.4h14v4.2H4z" fill="#f2a65a"/>
+          <path d="M15.4 4.4h3.2v5.2h-3.2z" fill="#e08c3c"/>
+        </svg>
+        <svg class="love-acc acc-lant" viewBox="0 0 12 16" aria-hidden="true">
+          <circle class="lant-glow" cx="6" cy="7.4" r="6" fill="rgba(255, 214, 102, .38)"/>
+          <path d="M6 0.4v1.2" stroke="#8a6a3a" stroke-width=".9" stroke-linecap="round"/>
+          <rect x="4.2" y="1.5" width="3.6" height="1.3" rx=".6" fill="#8a6a3a"/>
+          <path d="M3.4 3.4h5.2l.9 7.2H2.5z" fill="#ffd76a" stroke="#c1912f" stroke-width=".7"/>
+          <path d="M5.4 4.4v5.4M6.6 4.4v5.4" stroke="#fff3c4" stroke-width=".6" opacity=".85"/>
+          <rect x="3" y="10.4" width="6" height="1.5" rx=".7" fill="#8a6a3a"/>
+        </svg>
+        <svg class="love-fig love-man" viewBox="0 0 24 26">
+          <g class="love-bob">
+            <g class="love-trip">
+            <g class="love-pose">
+              <g class="lv-limb lv-leg-l"><rect x="8.9" y="17.6" width="2.3" height="6.2" rx="1.1" class="c-pants"/><rect class="c-summer" x="8.92" y="20.5" width="2.26" height="3.2" rx="1.05" fill="var(--skin)"/><rect x="8.55" y="22.7" width="3" height="1.4" rx=".7" class="c-shoe"/></g>
+              <g class="lv-limb lv-leg-r"><rect x="12.8" y="17.6" width="2.3" height="6.2" rx="1.1" class="c-pants"/><rect class="c-summer" x="12.82" y="20.5" width="2.26" height="3.2" rx="1.05" fill="var(--skin)"/><rect x="12.45" y="22.7" width="3" height="1.4" rx=".7" class="c-shoe"/></g>
+              <rect x="8.5" y="10.4" width="7" height="8" rx="3" class="c-shirt"/>
+              <path class="c-winter c-coat" d="M8.4 10.6h7.2l.9 8.9c-1.5.5-3 .8-4.5.8s-3-.3-4.5-.8z"/>
+              <path class="c-winter c-coat2" d="M10.1 10.5l1.9 3.6 1.9-3.6 1.3.2-3.2 5-3.2-5z"/>
+              <g class="lv-limb lv-arm-l"><rect x="6.5" y="11.2" width="2.1" height="5" rx="1" class="c-sleeve"/><circle cx="7.55" cy="16.1" r="1" class="c-skin"/></g>
+              <g class="lv-limb lv-arm-r"><rect x="15.4" y="11.2" width="2.1" height="5" rx="1" class="c-sleeve"/><circle cx="16.45" cy="16.1" r="1" class="c-skin"/></g>
+              <g class="lv-head">
+                <circle cx="12" cy="6.3" r="4" class="c-skin"/>
+                <path class="c-hair" d="M7.9 5.5c0-2.3 1.8-4.1 4.1-4.1s4.1 1.8 4.1 4.1c-1.2-1.2-2.5-1.7-4.1-1.7s-2.9.5-4.1 1.7z"/>
+                <g class="c-summer"><rect x="8.2" y="5.9" width="7.6" height="1.9" rx=".95" fill="#242934"/><rect x="9" y="6.25" width="2.3" height=".9" rx=".45" fill="#6d7c92"/></g>
               </g>
-              <g class="hs-scarf">
-                <path class="c-scarf" d="M25.4 10.4c-1.3 0-2.5.5-3.4 1.5 1-.1 1.9 0 2.7.4z" opacity=".95"/>
-                <path class="c-scarf" d="M25 10.7c-1.7 1-2.8 2.4-3.3 4.2.9-1.1 1.9-1.8 3-2.1z" opacity=".85"/>
-              </g>
-              <rect x="27.9" y="11.8" width="1.7" height="3.4" rx=".85" class="c-sleeve" transform="rotate(-62 28.8 12)"/>
-              <circle cx="32.3" cy="13.7" r=".9" class="c-skin"/>
-              <circle cx="27.1" cy="7.9" r="2.95" class="c-skin"/>
-              <path class="c-hair" d="M24.1 7.4c0-1.8 1.3-3.2 3-3.2s3 1.4 3 3.2c-.8-.9-1.8-1.4-3-1.4s-2.2.5-3 1.4z"/>
-              <circle cx="26.2" cy="8.3" r=".31" fill="#3b2a22"/>
-              <circle cx="28" cy="8.3" r=".31" fill="#3b2a22"/>
+            </g>
             </g>
           </g>
-          <g class="hs-leg hs-hind-far"><rect x="17.2" y="23.2" width="2.6" height="8.4" rx="1.3" fill="#181a21"/><rect x="16.8" y="30.2" width="3.4" height="2.4" rx="1.1" fill="#0c0d11"/></g>
-          <g class="hs-leg hs-fore-far"><rect x="35.2" y="23.2" width="2.6" height="8.4" rx="1.3" fill="#181a21"/><rect x="34.8" y="30.2" width="3.4" height="2.4" rx="1.1" fill="#0c0d11"/></g>
-          <g class="hs-leg hs-hind-near"><rect x="19.4" y="23.2" width="2.8" height="8.4" rx="1.4" fill="#343846"/><rect x="19" y="30.2" width="3.6" height="2.4" rx="1.15" fill="#15171d"/></g>
-          <g class="hs-leg hs-fore-near"><rect x="37.2" y="23.2" width="2.8" height="8.4" rx="1.4" fill="#343846"/><rect x="36.8" y="30.2" width="3.6" height="2.4" rx="1.15" fill="#15171d"/></g>
         </svg>
+      </div>
+      <div class="love-wrap pv-woman">
+        <svg class="love-acc acc-umb" viewBox="0 0 34 26">
+          <g>
+            <path d="M17 2.6C9.2 2.6 3 6.6 2 12.4h30C31 6.6 24.8 2.6 17 2.6z" fill="#f7a8c4"/>
+            <path d="M17 2.6c3.5 0 6.3 4.3 6.8 9.8H10.2C10.7 6.9 13.5 2.6 17 2.6z" fill="#ffe4ee"/>
+            <path d="M2 12.4q2.5 1.5 5 0 2.5 1.5 5 0 2.5 1.5 5 0 2.5 1.5 5 0 2.5 1.5 5 0 2.5 1.5 5 0" fill="#ffc7dc" stroke="#f08bb0" stroke-width=".6"/>
+          </g>
+          <rect x="16.2" y="12.6" width="1.6" height="11" rx=".8" fill="#b06a86"/>
+          <path d="M16.2 23.4c0 1.7 2.8 1.7 2.8 0" fill="none" stroke="#b06a86" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <svg class="love-acc acc-hat" viewBox="0 0 24 10">
+          <path d="M4.6 9.4c.4-4 3.4-6.8 7.4-6.8s7 2.8 7.4 6.8z" fill="#f28aa8"/>
+          <rect x="2.6" y="8.6" width="18.8" height="2.6" rx="1.3" fill="#fff4f7"/>
+          <circle cx="12" cy="1.6" r="1.5" fill="#fff4f7"/>
+        </svg>
+        <svg class="love-acc acc-scarf" viewBox="0 0 22 10">
+          <path d="M4 1.4h14v4.2H4z" fill="#f2a65a"/>
+          <path d="M15.4 4.4h3.2v5.2h-3.2z" fill="#e08c3c"/>
+        </svg>
+        <svg class="love-acc acc-lant" viewBox="0 0 12 16" aria-hidden="true">
+          <circle class="lant-glow" cx="6" cy="7.4" r="6" fill="rgba(255, 214, 102, .38)"/>
+          <path d="M6 0.4v1.2" stroke="#8a6a3a" stroke-width=".9" stroke-linecap="round"/>
+          <rect x="4.2" y="1.5" width="3.6" height="1.3" rx=".6" fill="#8a6a3a"/>
+          <path d="M3.4 3.4h5.2l.9 7.2H2.5z" fill="#ffd76a" stroke="#c1912f" stroke-width=".7"/>
+          <path d="M5.4 4.4v5.4M6.6 4.4v5.4" stroke="#fff3c4" stroke-width=".6" opacity=".85"/>
+          <rect x="3" y="10.4" width="6" height="1.5" rx=".7" fill="#8a6a3a"/>
+        </svg>
+        <svg class="love-fig love-woman" viewBox="0 0 24 26">
+          <g class="love-bob">
+            <g class="love-dodge">
+              <g class="love-trip">
+              <g class="love-pose">
+                <g class="lv-limb lv-leg-l"><rect x="9.9" y="19.4" width="1.9" height="4.8" rx=".9" class="c-skin"/><rect x="9.55" y="23" width="2.6" height="1.3" rx=".65" class="c-shoe"/></g>
+                <g class="lv-limb lv-leg-r"><rect x="12.2" y="19.4" width="1.9" height="4.8" rx=".9" class="c-skin"/><rect x="11.85" y="23" width="2.6" height="1.3" rx=".65" class="c-shoe"/></g>
+                <g class="lv-skirt">
+                  <path class="c-dress c-long" d="M9.1 14.3h5.8l2.9 6.2c-1.8.5-3.7.7-5.8.7s-4-.2-5.8-.7z"/>
+                  <path class="c-hem c-long" d="M6.2 20.5c1.8.5 3.7.7 5.8.7s4-.2 5.8-.7l.2.9c-1.9.5-3.8.7-6 .7s-4.1-.2-6-.7z"/>
+                  <path class="c-summer c-dress" d="M9.1 14.3h5.8l1.7 4.1c-1.5.5-3.1.7-4.6.7s-3.1-.2-4.6-.7z"/>
+                </g>
+                <path class="c-dress" d="M9.5 10.5h5l.4 4h-5.8z"/>
+                <path class="c-winter c-coat" d="M9.2 10.4h5.6l.5 3 2.4 5.6c-1.5.8-3.3 1.2-5.7 1.2s-4.2-.4-5.7-1.2l2.4-5.6z"/>
+                <path class="c-winter c-coat2" d="M10.2 10.3l1.8 2.7 1.8-2.7 1.2.2-3 3.8-3-3.8z"/>
+                <g class="lv-limb lv-arm-l"><rect x="8.6" y="11" width="1.9" height="5" rx=".95" class="c-sleeve"/><circle cx="9.55" cy="15.9" r=".95" class="c-skin"/></g>
+                <g class="lv-limb lv-arm-r"><rect x="13.5" y="11" width="1.9" height="5" rx=".95" class="c-sleeve"/><circle cx="14.45" cy="15.9" r=".95" class="c-skin"/></g>
+                <g class="lv-head">
+                  <path class="c-hair" d="M7.9 7.2c0-2.3 1.8-4.1 4.1-4.1s4.1 1.8 4.1 4.1c0 1.9-.4 3.5-.9 4.9H8.8c-.5-1.4-.9-3-.9-4.9z"/>
+                  <path class="c-hair lv-hair-lock" d="M9.6 7.6c-1.4 1.4-2.2 3.1-2.6 5.1l1.7.2c.4-2 1.1-3.5 2-4.6z"/>
+                  <circle cx="12" cy="7" r="3.8" class="c-skin"/>
+                  <path class="c-hair" d="M8.2 6.4c.5-2.1 1.9-3.3 3.8-3.3s3.3 1.2 3.8 3.3c-1.1-.9-2.4-1.4-3.8-1.4s-2.7.5-3.8 1.4z"/>
+                  <g class="c-summer"><rect x="8.4" y="6.6" width="7.2" height="1.8" rx=".9" fill="#242934"/><rect x="9.2" y="6.9" width="2.2" height=".8" rx=".4" fill="#6d7c92"/></g>
+                </g>
+                <path class="c-winter c-scarf" d="M9.6 10.2h4.8l.1 1.4c-.8.3-1.7.4-2.5.4s-1.7-.1-2.5-.4z"/>
+                <path class="c-winter c-scarf" d="M14 11.2l1.5.2-.5 3-1.5-.2z"/>
+              </g>
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+          </span>
+          <span class="pv-heart ph1"><svg viewBox="0 0 12 11" aria-hidden="true"><path d="M6 10.6C2.1 7.8 0 5.6 0 3.4 0 1.5 1.4 0 3.2 0 4.3 0 5.3.6 6 1.6 6.7.6 7.7 0 8.8 0 10.6 0 12 1.5 12 3.4c0 2.2-2.1 4.4-6 7.2z" fill="#f4718f"/></svg></span>
+          <span class="pv-heart ph2"><svg viewBox="0 0 12 11" aria-hidden="true"><path d="M6 10.6C2.1 7.8 0 5.6 0 3.4 0 1.5 1.4 0 3.2 0 4.3 0 5.3.6 6 1.6 6.7.6 7.7 0 8.8 0 10.6 0 12 1.5 12 3.4c0 2.2-2.1 4.4-6 7.2z" fill="#ff9fbe"/></svg></span>
+          <span class="pv-heart ph3"><svg viewBox="0 0 12 11" aria-hidden="true"><path d="M6 10.6C2.1 7.8 0 5.6 0 3.4 0 1.5 1.4 0 3.2 0 4.3 0 5.3.6 6 1.6 6.7.6 7.7 0 8.8 0 10.6 0 12 1.5 12 3.4c0 2.2-2.1 4.4-6 7.2z" fill="#ef5d84"/></svg></span>
+        </span>
       </span>
       <span class="love-dog-run" aria-hidden="true">
         <svg viewBox="0 0 20 14" focusable="false">
@@ -9125,69 +9820,6 @@
             <circle cx="17" cy="6" r=".55" fill="#5b3a22"/>
             <path d="M17.6 7.5q.7.4 1.4-.1" fill="none" stroke="#5b3a22" stroke-width=".5" stroke-linecap="round"/>
           </g>
-        </svg>
-      </span>
-      <span class="love-horse love-horse-w" aria-hidden="true">
-        <svg viewBox="6.5 3 45.5 31" width="36" height="24" preserveAspectRatio="xMidYMid meet" focusable="false" style="width:36px;height:24px;max-width:36px;max-height:24px">
-          <g class="hs-dust" fill="#efe4d8"><ellipse cx="16.6" cy="31.6" rx="2.2" ry="1.1"/><ellipse cx="14.2" cy="30.9" rx="1.4" ry=".8"/></g>
-          <g class="hs-bob">
-            <g class="hs-tail">
-              <path d="M16.4 18c-3.1-.1-5.4 1.6-6.4 4.6 2.3-.9 4.4-.7 6.3.5z" fill="#f2c3d7"/>
-              <path d="M16.3 19.1c-2.3 1.3-3.7 3.1-4.2 5.5 1.8-1.6 3.6-2.2 5.5-1.9z" fill="#e8b0c8"/>
-            </g>
-            <path d="M15.2 20.6c0-3.3 4.6-5.6 11.8-5.6s11.8 2.3 11.8 5.6c0 3.4-4.4 5.9-11.8 5.9s-11.8-2.5-11.8-5.9z" fill="#faf5ee" stroke="#e7d8c9" stroke-width=".45"/>
-            <path d="M18.8 25c3.2 1.4 12.8 1.5 16.2-.4" fill="none" stroke="#eddfd1" stroke-width="1" stroke-linecap="round" opacity=".95"/>
-            <path d="M33.4 22.4c.6-3.4 1.6-6.6 3-9.4l6.2 3.4c-1.6 2.6-2.8 5.4-3.4 8.4z" fill="#faf5ee" stroke="#e7d8c9" stroke-width=".45"/>
-            <g class="hs-mane">
-              <path d="M38.2 13.6c-1.2 2-2.2 4.2-2.8 6.5.9-.4 1.8-.4 2.6 0-.4 1.3-.4 2.5 0 3.7.8-2.2 2-4 3.8-5.4z" fill="#f2c3d7"/>
-              <path d="M40.4 11.4c1.4.2 2.6.8 3.6 1.9-1.1.1-2 .6-2.7 1.4.3-1.2.1-2.3-.9-3.3z" fill="#f2c3d7"/>
-              <path d="M37.6 16.4c-1.9.9-3.3 2.3-4.2 4.2 1.6-.7 3.1-.7 4.5-.1" fill="none" stroke="#f9dfea" stroke-width=".7" stroke-linecap="round" opacity=".95"/>
-            </g>
-            <g class="hs-head">
-              <path d="M39.4 12.8c-1.8-2.5-1.4-5.7.9-7.5 2.1-1.6 5-1.2 6.5.8l3.5 4.6c.9 1.2.4 3.1-1.1 3.5l-4.9 1.4c-1.9.6-3.9-.3-4.9-2.8z" fill="#fdfaf4" stroke="#e7d8c9" stroke-width=".45"/>
-              <ellipse cx="46.2" cy="13.4" rx="3" ry="1.95" fill="#f6ede2" transform="rotate(15 46.2 13.4)"/>
-              <ellipse cx="47.9" cy="13.9" rx="1.4" ry="1.05" fill="#efe3d5"/>
-              <circle cx="48.7" cy="14.1" r=".42" fill="#bda997"/>
-              <path class="hs-ear" d="M41.2 8.2l-.5-2.9 2.7 2.1z" fill="#fdfaf4" stroke="#e7d8c9" stroke-width=".4"/>
-              <path class="hs-ear" d="M43.2 7.2l.3-2.7 2.2 2.4z" fill="#f4e9dc"/>
-              <circle cx="43.7" cy="9.9" r=".82" fill="#5a463c"/>
-              <circle cx="43.95" cy="9.68" r=".27" fill="#fff" opacity=".95"/>
-              <path d="M48.9 12.6c-1.2.5-2.5.5-3.8.1" fill="none" stroke="#cdb7a4" stroke-width=".7" stroke-linecap="round"/>
-              <path d="M40.6 11.4c.8 1.3 2.2 2 3.8 1.8" fill="none" stroke="#e8dbcc" stroke-width=".65" stroke-linecap="round"/>
-            </g>
-            <path d="M47.6 14.6c-4.4.7-9.2.2-14.2-1.4" fill="none" stroke="#dd93ad" stroke-width=".75" stroke-linecap="round"/>
-            <path d="M21.4 15.6h11.4c1.3 0 2.2 1 2 2.2l-.3 1.8H19.7l-.3-1.8c-.2-1.2.7-2.2 2-2.2z" fill="#ffe0ea"/>
-            <path d="M19.7 18.8h15.1" stroke="#f28aa8" stroke-width=".8" fill="none" stroke-linecap="round"/>
-            <path d="M32.6 19.4c1.4.9 2.2 2.4 2.4 4.4" fill="none" stroke="#dd93ad" stroke-width=".7" stroke-linecap="round" opacity=".85"/>
-            <g class="hs-rider hs-rider-w">
-              <path class="c-dress" d="M24.5 14.9h5.9l2.3 4.2c-1.8.7-3.6 1-5.3 1s-3.5-.3-5.3-1z"/>
-              <path class="c-hem" d="M22.1 19.1c1.8.7 3.6 1 5.3 1s3.5-.3 5.3-1l.2.8c-1.9.7-3.8 1-5.5 1s-3.6-.3-5.5-1z"/>
-              <rect x="24.9" y="10.6" width="4.9" height="5.2" rx="2.2" class="c-dress"/>
-              <g class="hs-hair">
-                <path class="c-hair" d="M23.9 7.4c0-2 1.4-3.5 3.1-3.5s3 1.5 3 3.5c0 3-.1 6.4-.3 9.3-.7 1-1.6 1.5-2.7 1.5s-2-.5-2.7-1.5c-.2-2.9-.4-6.3-.4-9.3z"/>
-                <path class="c-hair" d="M23.8 8.2c-2.2.6-3.8 2.1-4.6 4.4 1.7-.8 3.3-.8 4.8 0z" opacity=".95"/>
-                <path class="c-hair" d="M24.1 10.4c-1.9.9-3.1 2.6-3.6 4.9 1.4-1.1 2.9-1.4 4.3-.9z" opacity=".8"/>
-              </g>
-              <g class="hs-rider-leg">
-                <rect x="28.4" y="18.2" width="1.8" height="3.4" rx=".9" class="c-skin" transform="rotate(6 29.3 18.4)"/>
-                <path class="c-shoe" d="M28.2 21.2h2.4c.5 0 .9.4.9.9 0 .5-.4.9-.9.9h-1.9c-.5 0-.9-.4-.9-.9z"/>
-              </g>
-              <g class="hs-scarf">
-                <path class="c-scarf" d="M25.2 10.5c-1.3 0-2.5.5-3.4 1.5 1-.1 1.9 0 2.7.4z" opacity=".95"/>
-                <path class="c-scarf" d="M24.8 10.8c-1.7 1-2.8 2.4-3.3 4.2.9-1.1 1.9-1.8 3-2.1z" opacity=".85"/>
-              </g>
-              <rect x="27.9" y="11.8" width="1.7" height="3.4" rx=".85" class="c-sleeve" transform="rotate(-62 28.8 12)"/>
-              <circle cx="32.3" cy="13.7" r=".9" class="c-skin"/>
-              <circle cx="27.1" cy="7.9" r="2.95" class="c-skin"/>
-              <path class="c-hair" d="M24.1 7.4c0-1.8 1.3-3.2 3-3.2s3 1.4 3 3.2c-.8-.9-1.8-1.4-3-1.4s-2.2.5-3 1.4z"/>
-              <circle cx="26.2" cy="8.3" r=".31" fill="#4a332a"/>
-              <circle cx="28" cy="8.3" r=".31" fill="#4a332a"/>
-            </g>
-          </g>
-          <g class="hs-leg hs-hind-far"><rect x="17.2" y="23.2" width="2.6" height="8.4" rx="1.3" fill="#efe6dc" stroke="#e7d8c9" stroke-width=".35"/><rect x="16.8" y="30.2" width="3.4" height="2.4" rx="1.1" fill="#cfc1b3"/></g>
-          <g class="hs-leg hs-fore-far"><rect x="35.2" y="23.2" width="2.6" height="8.4" rx="1.3" fill="#efe6dc" stroke="#e7d8c9" stroke-width=".35"/><rect x="34.8" y="30.2" width="3.4" height="2.4" rx="1.1" fill="#cfc1b3"/></g>
-          <g class="hs-leg hs-hind-near"><rect x="19.4" y="23.2" width="2.8" height="8.4" rx="1.4" fill="#fdfaf4" stroke="#e7d8c9" stroke-width=".4"/><rect x="19" y="30.2" width="3.6" height="2.4" rx="1.15" fill="#d9cbbd"/></g>
-          <g class="hs-leg hs-fore-near"><rect x="37.2" y="23.2" width="2.8" height="8.4" rx="1.4" fill="#fdfaf4" stroke="#e7d8c9" stroke-width=".4"/><rect x="36.8" y="30.2" width="3.6" height="2.4" rx="1.15" fill="#d9cbbd"/></g>
         </svg>
       </span>
       <span class="love-snowball"></span>
