@@ -2351,6 +2351,12 @@
     z-index: 4;
   }
   .love-bike svg { display: block; width: 100%; height: 100%; max-width: 44px; max-height: 24px; overflow: visible; }
+  /* v47(#24513) — 상황실전송에 필요한 칸이 비었을 때 그 줄을 살짝 반짝여 알린다 */
+  .ph-form .pf-loc.pf-need { animation: pfNeed 1.1s ease-in-out 2; }
+  @keyframes pfNeed {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 138, 61, 0); }
+    50%      { box-shadow: 0 0 0 3px rgba(255, 138, 61, .45); }
+  }
   .love-stage:not(.w-rain):not(.w-snow) .love-bike { display: block; animation: loveBike 78s ease-in-out infinite; }
   .love-bike .bike-wh { transform-box: fill-box; transform-origin: 50% 50%; animation: carWheel .55s linear infinite; }
   .love-bike .bike-crank { transform-box: fill-box; transform-origin: 50% 50%; animation: carWheel 2.2s linear infinite; }
@@ -6208,6 +6214,33 @@
     color: #047857;
   }
   .bub .ph-form .pf-loc-add[data-on="1"] { border-color: #34d399; background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); }
+  /* v47(#24526) — '✅ 확인 · 상황실 전송' — 차량정보 + 현재상황 + 위치 + 요금 요약을 한 번에 */
+  .bub .ph-form .pf-send-now {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    padding: 11px 10px;
+    border: 1.5px solid #0f9f74;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 900;
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 3px 10px rgba(16, 185, 129, .26), inset 0 1px 0 rgba(255, 255, 255, .35);
+  }
+  .bub .ph-form .pf-send-now:active { transform: translateY(1px); filter: brightness(.96); }
+  .bub .ph-form.full .pf-send-now { min-height: 50px; font-size: 14.5px; }
   .bub .ph-form .pf-ask:active { transform: translateY(1px); background-color: transparent; background-image: linear-gradient(#dbe4ff, #dbe4ff); }
   .bub .ph-form .pf-loc-add:active { transform: translateY(1px); background-color: transparent; background-image: linear-gradient(#bbf7d0, #bbf7d0); }
   .bub .ph-form .pf-foot .pf-next {
@@ -13851,7 +13884,7 @@ function addVehicleIntake(b) {
   cp.className = 'bub-act copy-intake';
   cp.textContent = '📋 내용 복사';
   cp.onclick = function () {
-    copyText(vehicleSmsBody(phInfoOf(b)), function (ok) {
+    copyText(vehicleSmsBody(rkIntakeInfo(b)), function (ok) {
       setToast(ok ? '접수 내용을 복사했어요. 문자 | 카톡에 붙여 넣으세요.' : '길게 눌러 복사해 주세요.');
     });
   };
@@ -13865,8 +13898,69 @@ function addVehicleIntake(b) {
   phGeoQuiet(function () { phLocAll(); });   /* 이미 위치를 허용한 고객이면 조용히 위치를 채운다 */
 }
 
+/* v47(#24513) — 상황실전송에 실을 차량 정보. 패널에 적은 값이 비면 채팅에서 기억한
+   차종 | 톤수(rkVehMemText)까지 끌어와 빠짐없이 담는다. */
+function rkIntakeInfo(b) {
+  var info = phInfoOf(b) || {car: '', note: ''};
+  var mem = {};
+  try { mem = rkVehMemText() || {}; } catch (e) {}
+  if (!info.car && mem.car) info.car = mem.car;
+  if (!info.note && mem.note) info.note = mem.note;
+  return info;
+}
+
+/* 차량 정보 입력 패널을 열고 원하는 칸으로 커서를 옮긴다 */
+function rkOpenVehPanel(b, sel) {
+  var f = null;
+  try { f = (b && b.querySelector) ? b.querySelector('.ph-form') : null; } catch (e) {}
+  if (!f) { try { openLocPicker(); } catch (e) {} return; }
+  try {
+    var body = f.querySelector('.pf-body'), tgl = f.querySelector('.pf-toggle');
+    if (body) body.hidden = false;
+    f.classList.add('open');
+    if (tgl) tgl.setAttribute('aria-expanded', 'true');
+    rkPhFull(f, true);
+    var t = sel ? f.querySelector(sel) : null;
+    if (t && t.focus) { try { t.focus({preventScroll: true}); } catch (e) {} }
+    try { phScrollPanel(body || f); } catch (e) {}
+  } catch (e) {}
+}
+
+/* 상황실전송 전 확인 — 차량정보와 위치가 모두 있어야 보낸다.
+   비어 있으면 빈 접수를 보내지 않고 그 자리(패널 | 위치)로 이끈다. */
+function rkIntakeGate(b, info, go) {
+  var car = !!(info && (info.car || info.note));
+  var loc = !!phLocText();
+  if (car && loc) { go(); return true; }
+  if (!car) {
+    setToast('📍 정확한 출동을 위해 차종·현재 상황을 먼저 적어 주세요!');
+    rkOpenVehPanel(b, '.pf-car');
+    try { var f = b && b.querySelector ? b.querySelector('.ph-form .pf-loc') : null; if (f) f.classList.add('pf-need'); } catch (e) {}
+    return false;
+  }
+  /* 차량정보는 있는데 위치가 비었다 — 먼저 GPS를 한 번 확인하고, 안 되면 위치 고르기로 */
+  setToast('📍 정확한 출동을 위해 위치를 먼저 확인해 주세요!');
+  var moved = false;
+  try {
+    phAskGeo(function (ok) {
+      moved = true;
+      if (ok) { try { phLocAll(); } catch (e) {} go(); }
+      else { try { openLocPicker(); } catch (e) {} }
+    });
+  } catch (e) {}
+  setTimeout(function () {
+    if (!moved) { try { openLocPicker(); } catch (e) {} }
+  }, 9500);
+  return false;
+}
+
 function sendVehicleSms(b) {
-  var text = vehicleSmsBody(phInfoOf(b));
+  var info = rkIntakeInfo(b);
+  if (!rkIntakeGate(b, info, function () { rkSendVehicleSmsNow(b, info); })) return;
+  return;
+}
+function rkSendVehicleSmsNow(b, info) {
+  var text = vehicleSmsBody(info);
   try {
     var a = document.createElement('a');
     a.href = 'sms:01049491079?body=' + encodeURIComponent(text);
@@ -13879,7 +13973,7 @@ function sendVehicleSms(b) {
 }
 
 function shareVehicleIntake(b) {
-  var text = vehicleSmsBody(phInfoOf(b));
+  var text = vehicleSmsBody(rkIntakeInfo(b));
   try {
     if (navigator.share) {
       navigator.share({title: '렉카연대 현장 출동 접수', text: text}).then(function () {
@@ -14740,6 +14834,25 @@ function phAskBtn(fbody, onClose) {
     openLocPicker();
   };
   row.appendChild(locAdd);
+  /* v47(#24526) — 확인하고 바로 상황실 전송. 값이 비면 그 칸으로 이끌고, 다 채워졌으면
+     차량정보 + 현재상황 + 위치(주소·좌표·카카오맵) + 요금 요약을 한 문자로 보낸다. */
+  var now = document.createElement('button');
+  now.type = 'button';
+  now.className = 'pf-send-now';
+  now.textContent = '✅ 확인 · 상황실 전송';
+  now.setAttribute('aria-label', '입력한 차량정보·현재상황·위치와 요금 요약을 상황실 010-4949-1079로 문자 전송');
+  now.onclick = function (ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var b = null;
+    try { b = fbody.closest ? fbody.closest('.bub') : null; } catch (e) {}
+    var info = null;
+    try { info = rkIntakeInfo(b); } catch (e) { info = {car: '', note: ''}; }
+    rkIntakeGate(b, info, function () {
+      try { onClose(); } catch (e) {}
+      rkSendVehicleSmsNow(b, info);
+    });
+  };
+  row.appendChild(now);
   return row;
 }
 
@@ -15158,7 +15271,7 @@ function showPhotoBubble(list, stamped, partFail) {
   cp.className = 'bub-act copy-intake';
   cp.textContent = '📋 내용 복사';
   cp.onclick = function () {
-    copyText(photoSmsBody((b._photoFiles || photoFiles).length, phInfoOf(b)), function (ok) {
+    copyText(photoSmsBody((b._photoFiles || photoFiles).length, rkIntakeInfo(b)), function (ok) {
       setToast(ok ? '접수 내용을 복사했어요. 문자 | 카톡에 붙여 넣고 사진을 첨부해 주세요.' : '길게 눌러 복사해 주세요.');
     });
   };
@@ -15180,10 +15293,17 @@ function showPhotoBubble(list, stamped, partFail) {
 
 /* 상황실(010-4949-1079)로 바로 문자 화면 — 접수 문구를 담고, 사진은 + 로 첨부 */
 function sendPhotosSms(b) {
+  var info = rkIntakeInfo(b);
+  var files0 = (b && b._photoFiles && b._photoFiles.length) ? b._photoFiles : photoFiles;
+  if (!files0.length) return;
+  if (!rkIntakeGate(b, info, function () { rkSendPhotosSmsNow(b, info); })) return;
+  return;
+}
+function rkSendPhotosSmsNow(b, info) {
   var files = (b && b._photoFiles && b._photoFiles.length) ? b._photoFiles : photoFiles;
   var n = files.length;
   if (!n) return;
-  var text = photoSmsBody(n, phInfoOf(b));
+  var text = photoSmsBody(n, info);
   try {
     var a = document.createElement('a');
     a.href = 'sms:01049491079?body=' + encodeURIComponent(text);
@@ -15197,7 +15317,7 @@ function sendPhotosSms(b) {
 function sharePhotos(b) {
   var files = ((b && b._photoFiles && b._photoFiles.length) ? b._photoFiles : photoFiles).slice();
   if (!files.length) return;
-  var text = photoSmsBody(files.length, phInfoOf(b));
+  var text = photoSmsBody(files.length, rkIntakeInfo(b));
   if (window.navigator && navigator.share) {
     var data = {files: files, text: text, title: '렉카연대 현장 사진 접수'};
     try {
