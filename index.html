@@ -1983,6 +1983,9 @@
   .bub-acts.bub-load .bub-act { font-size: 11px; font-weight: 800; padding: 5px 9px; }
   .bub-acts.bub-load .bub-act.on { border-color: #be123c; background-color: transparent; background-image: linear-gradient(#be123c, #be123c); color: #fff; }
   .bub-act.detail { background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%); border-color: #a5d8f3; color: #075985; }
+  /* v49(#24997) — 확인한 주소에서 바로 내비게이션 창 열기 */
+  .bub-act.navi { flex: 0 0 100%; width: 100%; justify-content: center; text-align: center; padding: 9px 12px; font-size: 12.5px; border-radius: 12px; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-color: #93c5fd; color: #1d4ed8; }
+  .nv-main.rec { box-shadow: inset 0 0 0 3px #4ade80, 0 6px 16px rgba(22, 163, 74, .22); }
   /* v45(#24011) — '상황실로 전화 연결' 답변: 상황실 바로 걸기 | 대표번호(3개 번호) 두 줄 큰 버튼 */
   #v-log .bub .bub-acts.dispatch-acts { flex-direction: column; gap: 6px; }
   #v-log .bub .bub-acts.dispatch-acts .bub-act {
@@ -7330,8 +7333,9 @@
   .qi-card {
     width: 100%;
     max-width: 560px;
-    height: auto;
-    max-height: 100%;
+    /* v49(#24869) — 계산서 | 채팅 어디서 열어도 화면을 꽉 채우는 전체화면 미리보기 */
+    height: calc(var(--vvh, 100dvh) - 8px);
+    max-height: calc(var(--vvh, 100dvh) - 8px);
     display: flex;
     flex-direction: column;
     background-color: transparent; background-image: linear-gradient(var(--card), var(--card));
@@ -7361,6 +7365,66 @@
   .qi-share { border: 1.5px solid #bfdbfe; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); color: #1d4ed8; }
   .qi-share[hidden] { display: none; }
   .qi-close { border: 1.5px solid var(--border); background-color: transparent; background-image: linear-gradient(var(--bg-2), var(--bg-2)); color: var(--muted); }
+  /* ── v49(#24844 · #24864) 표준요금계산서 맨 위 '🎤 음성으로 전체 작성' ── */
+  .calc-voice { margin: 10px 0 12px; padding: 10px 10px 9px; border: 1.5px solid #f3bcd0; border-radius: 16px; background: linear-gradient(135deg, #fff6fa 0%, #ffe9f2 100%); }
+  .cv-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px 12px; border: none; border-radius: 13px; background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); color: #fff; font-family: inherit; font-size: 15.5px; font-weight: 900; letter-spacing: -0.4px; box-shadow: 0 8px 18px rgba(190, 18, 60, .28); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .cv-btn:active { transform: translateY(1px); }
+  .cv-btn.on { background: linear-gradient(135deg, #0f172a 0%, #334155 100%); box-shadow: 0 8px 18px rgba(15, 23, 42, .3); }
+  .cv-hint { margin: 7px 2px 0; font-size: 11px; line-height: 1.5; color: #9d174d; text-align: center; word-break: keep-all; }
+  .cv-live { margin: 6px 2px 0; font-size: 11.5px; font-weight: 700; color: #1d4ed8; text-align: center; word-break: keep-all; }
+  .cv-live:empty { display: none; }
+  .cv-manual { margin-top: 8px; }
+  .cv-manual[hidden] { display: none; }
+  .cv-manual textarea { width: 100%; box-sizing: border-box; min-height: 64px; padding: 9px 10px; border: 1.5px solid #f0c3d4; border-radius: 11px; font-family: inherit; font-size: 12.5px; line-height: 1.5; color: var(--text); background-color: transparent; background-image: linear-gradient(#fff, #fff); resize: vertical; }
+  .cv-apply { margin-top: 6px; width: 100%; padding: 11px; border: none; border-radius: 11px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #fff; font-family: inherit; font-size: 13px; font-weight: 900; cursor: pointer; }
+  /* v49(#24864) 음성 반영 직후 '추가 사항 확인' 안내 배너 */
+  .cvbanner { position: relative; margin: 10px 0 12px; padding: 12px 36px 12px 12px; border: 2px solid #16a34a; border-radius: 14px; background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); box-shadow: 0 8px 18px rgba(22, 163, 74, .16); }
+  .cvbanner[hidden] { display: none; }
+  .cvbanner .cvb-ttl { display: block; font-size: 13px; font-weight: 900; line-height: 1.45; color: #166534; letter-spacing: -.3px; word-break: keep-all; }
+  .cvbanner .cvb-line { display: block; margin-top: 6px; font-size: 11.5px; line-height: 1.55; color: #14532d; word-break: keep-all; }
+  .cvbanner .cvb-line:empty { display: none; }
+  .cvbanner .cvb-line b { color: #065f46; }
+  .cvbanner .cvb-x { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 999px; border: 1.5px solid #86efac; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #166534; font-family: inherit; font-weight: 900; cursor: pointer; }
+  /* v49(#25065) — 차량 정보 입력 패널 안 음성 작성 */
+  .bub .ph-form .phvoice { margin: 2px 0 8px; }
+  .bub .ph-form .phvoice .calc-voice { margin: 0 0 6px; padding: 8px; }
+  .bub .ph-form .phvoice .cv-btn { padding: 12px 10px; font-size: 14.5px; }
+  .bub .ph-form .phvoice .cvbanner { margin: 0 0 6px; padding: 10px 32px 10px 10px; }
+  .bub .ph-form .phvoice .cvbanner .cvb-ttl { font-size: 12px; }
+  .bub .ph-form .phvoice .cvbanner .cvb-line { font-size: 10.5px; }
+  .bub .ph-form .phvoice textarea { height: auto; min-height: 56px; font-size: 12.5px; padding: 8px 9px; border-radius: 11px; }
+  /* ── v49(#24901 · #24875 · #24889 · #24914) 🧭 내비게이션 실행 창 ── */
+  .navi-sheet { position: fixed; inset: 0; z-index: 130; display: flex; align-items: flex-end; justify-content: center; padding: 10px 8px calc(10px + env(safe-area-inset-bottom, 0px)); background-color: transparent; background-image: linear-gradient(rgba(15, 23, 42, .62), rgba(15, 23, 42, .62)); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+  .navi-sheet[hidden] { display: none; }
+  .nv-card { position: relative; width: 100%; max-width: 420px; max-height: calc(var(--vvh, 100dvh) - 20px); overflow-y: auto; -webkit-overflow-scrolling: touch; background-color: transparent; background-image: linear-gradient(#fff, #fff); border: 2px solid #bfdbfe; border-radius: 20px; box-shadow: 0 22px 48px rgba(15, 23, 42, .42); padding: 14px 13px calc(13px + env(safe-area-inset-bottom, 0px)); animation: isUp .22s ease-out; }
+  .nv-grip { width: 40px; height: 4px; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#c7d2fe, #c7d2fe); margin: 0 auto 8px; }
+  .nv-head { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
+  .nv-head .nv-ico { font-size: 19px; }
+  .nv-head h3 { flex: 1; margin: 0; font-size: 16px; font-weight: 900; letter-spacing: -.4px; color: #1e3a8a; }
+  .nv-x { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 999px; border: 1.5px solid #dbeafe; background-color: transparent; background-image: linear-gradient(#eff6ff, #eff6ff); color: #1d4ed8; font-family: inherit; font-weight: 900; cursor: pointer; }
+  .nv-dest { border: 1.5px solid #dbeafe; border-radius: 14px; background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%); padding: 11px 12px; }
+  .nv-name { font-size: 16px; font-weight: 900; line-height: 1.35; color: #0f172a; letter-spacing: -.4px; word-break: keep-all; }
+  .nv-addr { margin-top: 4px; font-size: 11.5px; line-height: 1.5; color: #334155; word-break: keep-all; }
+  .nv-meta { margin-top: 6px; display: inline-block; padding: 3px 9px; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#1d4ed8, #1d4ed8); color: #fff; font-size: 11px; font-weight: 900; }
+  .nv-meta:empty { display: none; }
+  .nv-main { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; margin-top: 12px; padding: 15px 10px; border-radius: 15px; border: 2px solid #86efac; background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); color: #166534; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .nv-main b { font-size: 15.5px; font-weight: 900; letter-spacing: -.4px; }
+  .nv-main span { font-size: 10px; font-weight: 700; opacity: .8; }
+  .nv-main:active { transform: translateY(1px); }
+  .nv-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .nv-act.next { border-color: #e2e8f0; background-color: transparent; background-image: linear-gradient(#f8fafc, #f8fafc); color: #475569; }
+  .navi-ask { z-index: 140; }
+  .nv-act { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 13px 6px 11px; border-radius: 14px; border: 1.5px solid #dbeafe; background-color: transparent; background-image: linear-gradient(#f8fbff, #f8fbff); font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .nv-act b { font-size: 14.5px; font-weight: 900; letter-spacing: -.3px; }
+  .nv-act span { font-size: 10px; font-weight: 700; opacity: .75; }
+  .nv-act:active { transform: translateY(1px); }
+  .nv-act.kakao { border-color: #fde68a; background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); color: #92400e; }
+  .nv-act.tmap { border-color: #bfdbfe; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); color: #1d4ed8; }
+  .nv-act.naver { border-color: #bbf7d0; background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); color: #15803d; }
+  .nv-act.google { border-color: #e5e7eb; background: linear-gradient(135deg, #f8fafc 0%, #eef2f7 100%); color: #334155; }
+  .nv-alt { margin-top: 10px; font-size: 11px; line-height: 1.6; color: #475569; word-break: keep-all; }
+  .nv-alt[hidden] { display: none; }
+  .nv-close { margin-top: 10px; width: 100%; padding: 12px; border-radius: 13px; border: 1.5px solid #e2e8f0; background-color: transparent; background-image: linear-gradient(#f8fafc, #f8fafc); color: #475569; font-family: inherit; font-size: 13px; font-weight: 900; cursor: pointer; }
   /* ── v45(#23981) 📍 위치 추가 — 화면을 꽉 채우는 전체화면 확장형 위치 선택 창 ──
      내 위치(주소 | 좌표 | 지도 핀)를 보고, 다른 출발지를 검색하거나 다시 잡은 뒤
      '이 위치 함께 보내기'를 누르면 차량 정보 패널의 📍 위치 줄에 잡혀
@@ -8413,7 +8477,25 @@
               <span class="fh-chev" aria-hidden="true">▾</span>
             </summary>
             <div class="fold-body">
-<div class="calc-form">
+<!-- v49(#24864) — 음성 반영 직후 계산서 맨 위에 뜨는 '추가 사항 확인' 배너 -->
+          <div class="cvbanner" id="cv-banner" hidden role="status" aria-live="polite">
+            <button type="button" class="cvb-x" onclick="calcVoiceBannerClose()" aria-label="안내 닫기">✕</button>
+            <b class="cvb-ttl" id="cvb-ttl"></b>
+            <span class="cvb-line" id="cvb-filled"></span>
+            <span class="cvb-line" id="cvb-missing"></span>
+          </div>
+          <!-- v49(#24844) — 말로 한 번에 계산서 채우기 -->
+          <div class="calc-voice" id="calc-voice">
+            <button type="button" class="cv-btn" id="cv-btn" onclick="calcVoiceStart()" aria-label="음성으로 계산서 전체 작성 — 말하면 차종·차량번호·구간·거리·할증·비고를 한 번에 채웁니다">🎤 음성으로 전체 작성</button>
+            <div class="cv-live" id="cv-live" aria-live="polite"></div>
+            <p class="cv-hint" id="cv-hint">예) “5톤 메가트럭 경기88바8195 마도에서 부천 45km 야간 하체작업 1건 비고 차주 협의 30만원”<br>차종·차량번호·출발→도착·거리·적재·할증·구난·비고를 한 번에 채웁니다.</p>
+            <div class="cv-manual" id="cv-manual" hidden>
+              <textarea id="cv-text" rows="2" placeholder="음성 대신 여기에 붙여넣거나 적어 주세요. 예) 5톤 메가트럭 경기88바8195 마도에서 부천 45km 야간 하체작업 1건"></textarea>
+              <button type="button" class="cv-apply" onclick="calcVoiceApplyManual()">이 내용으로 계산서 채우기</button>
+            </div>
+          </div>
+
+          <div class="calc-form">
             <label class="calc-f calc-dt" for="c-date">견인·구난 일자 (기본 오늘)
               <input id="c-date" type="date" aria-label="견인·구난 일자">
               <span class="dt-now" id="c-date-now">오늘 기준</span>
@@ -8890,9 +8972,44 @@
     </div>
     <div class="qi-acts">
       <button type="button" class="qi-save" onclick="quoteImgDownload()">⬇️ 내 폰에 저장</button>
-      <button type="button" class="qi-share" onclick="quoteImgShare()" hidden>📤 바로 공유</button>
+      <button type="button" class="qi-share" onclick="quoteImgShare()">📤 바로 공유</button>
       <button type="button" class="qi-close" onclick="closeQuoteImg()">닫기</button>
     </div>
+  </div>
+</div>
+
+<!-- v49(#24901 · #24875 · #24889 · #24914) — 🧭 내비게이션 실행 창 (장소 | 주소 → 카카오내비 · 티맵 · 네이버지도 · 구글지도) -->
+<!-- v49(#25024 · #25029) — 티맵 → 카카오 → 네이버지도 3단 폴백 확인창 -->
+<div class="call-ask navi-ask" id="navi-ask" role="dialog" aria-modal="true" aria-labelledby="na-title" hidden onclick="if (event.target === this) closeNaviAsk()">
+  <div class="ca-card" role="document">
+    <button type="button" class="ca-x" onclick="closeNaviAsk()" aria-label="닫기">✕</button>
+    <h3 class="ca-title" id="na-title">티맵이 열리지 않았나요?</h3>
+    <p class="ca-sub" id="na-sub">카카오내비(카카오맵)로 연결할까요?</p>
+    <div class="ca-acts">
+      <button type="button" class="ca-btn ca-yes" onclick="naviAskYes()"><span class="ca-lbl" id="na-yes">네, 카카오로 연결</span><span class="ca-tel" id="na-tel">카카오내비 · 카카오맵</span></button>
+      <button type="button" class="ca-btn ca-no" onclick="closeNaviAsk()"><span class="ca-lbl">아니오</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="navi-sheet" id="navi-sheet" role="dialog" aria-modal="true" aria-labelledby="nv-title" hidden onclick="if (event.target === this) closeNavi()">
+  <div class="nv-card" role="document">
+    <div class="nv-grip" aria-hidden="true"></div>
+    <div class="nv-head"><span class="nv-ico" aria-hidden="true">🧭</span><h3 id="nv-title">내비게이션 실행</h3><button type="button" class="nv-x" onclick="closeNavi()" aria-label="내비게이션 창 닫기">✕</button></div>
+    <div class="nv-dest">
+      <div class="nv-name" id="nv-name">목적지</div>
+      <div class="nv-addr" id="nv-addr">주소를 확인하고 있어요…</div>
+      <div class="nv-meta" id="nv-meta"></div>
+    </div>
+    <button type="button" class="nv-act tmap nv-main" onclick="naviLaunch('tmap')"><b>🟢 티맵(TMAP)으로 바로 안내</b><span>티맵이 안 열리면 카카오 → 네이버지도로 이어서 안내해 드려요</span></button>
+    <div class="nv-acts" role="group" aria-label="다른 내비 앱으로 바로 실행">
+      <button type="button" class="nv-act kakao" onclick="naviLaunch('kakao')"><b>카카오내비</b><span>카카오맵 길안내</span></button>
+      <button type="button" class="nv-act naver" onclick="naviLaunch('naver')"><b>네이버지도</b><span>자동차 길찾기</span></button>
+      <button type="button" class="nv-act google" onclick="naviLaunch('google')"><b>구글지도</b><span>자동차 길찾기</span></button>
+      <button type="button" class="nv-act next" onclick="naviNext()"><b>안 열렸나요?</b><span>다음 내비로 연결</span></button>
+    </div>
+    <div class="nv-alt" id="nv-alt" hidden></div>
+    <button type="button" class="nv-close" onclick="closeNavi()">닫기</button>
   </div>
 </div>
 
@@ -9212,7 +9329,7 @@ var voiceSessionId = 0, silenceTimer = null;   /* 인식 세션 고유 번호 | 
    음성 인식 콜백처럼 제스처 밖에서 쌓인 칸이 있어도 < 가 앱 밖으로 튀지 않게 한다. */
 var rkView = 'home', rkBackLock = false, rkGuardArmed = false, rkLeaving = false, rkCloseToBase = false;
 var rkSheetJustClosed = false;   /* 이번 popstate에서 창(시트)을 닫았는지 — 한 걸음 더 나가기 전에 머문다 */
-var RK_SHEETS = {install: 'install-sheet', sheet: 'txt-sheet', qimg: 'qimg-sheet', callask: 'call-ask', feesend: 'fee-send-sheet', loc: 'loc-sheet', smsto: 'sms-to-sheet'};   /* 화면 이름 → 시트 요소 id */
+var RK_SHEETS = {install: 'install-sheet', sheet: 'txt-sheet', qimg: 'qimg-sheet', callask: 'call-ask', feesend: 'fee-send-sheet', loc: 'loc-sheet', smsto: 'sms-to-sheet', navi: 'navi-sheet', naviask: 'navi-ask'};   /* 화면 이름 → 시트 요소 id */
 
 function rkNavInit() {
   try { history.replaceState({rkView: 'home', rkBase: 1}, ''); } catch (e) {}
@@ -10768,7 +10885,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   var basis = carBasisNote(low);
   var head = feeHeadText(lbl, f, low)
     + '편도 ' + numTxt(km) + 'km 견인 비용은 ' + money + ' | 합계 ' + won0(total) + '입니다.';
-  var s = head + '\n';
+  var s = (RKDIST_PREFIX ? RKDIST_PREFIX + '\n' : '') + head + '\n';
   s += '• 거리 구간: ' + kmLabel(km, r) + '\n';
   if (hbn) s += '• 하체작업: ' + f.name + ' 건당 ' + won0(hbFee(sec)) + (hbn > 1 ? ' × ' + hbn + '건 = ' + won0(hb) : '')
     + ' — 추가 작업 시 건별 고정금액 추가 합산\n';
@@ -10781,6 +10898,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   s += rkExtrasBlock(total);
   s += rkNoteBlock();
   s += '※ 부가세 포함' + (adj.length ? ' | 할증 포함' : '') + ' | 국토교통부 표준요금 기준\n';
+  s += '※ 추가사항(적재 여부·특장차·야간·현장 상황 등)을 포함해 차량 정보를 상세하고 정확히 알려 주셔야 최종 견적 산출이 됩니다.\n';
   var stwK = selfTowBlock(low);
   if (stwK) s += stwK;
   s += '\n거리별 요금표나 할증 기준을 더 자세히 안내해 드릴까요?';
@@ -10789,6 +10907,18 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   appendFeeActions(bub, sec, withCrane, risk, null,
     quoteFeeModel({sec: sec, km: km, cond: cond, label: lbl, withCrane: withCrane, hbn: hbn, extras: rkExtras}));
   appendLoadAsk(bub, low, 'km', {km: km, crane: withCrane});
+  /* v49(#25098) — 목적지까지 잰 거리로 낸 견적은 🧭 내비 실행과 함께 */
+  if (RKDIST_TARGET && bub) {
+    var dnRow = bub.querySelector('.bub-acts');
+    if (!dnRow) { dnRow = document.createElement('div'); dnRow.className = 'bub-acts'; bub.appendChild(dnRow); }
+    var dnB = document.createElement('button');
+    dnB.type = 'button';
+    dnB.className = 'bub-act navi';
+    dnB.textContent = '🧭 내비 실행 — ' + RKDIST_TARGET.name;
+    dnB.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); openNaviSheet(RKDIST_TARGET); };
+    dnRow.appendChild(dnB);
+    try { appendMapCard(bub, RKDIST_TARGET.name); } catch (e) {}
+  }
 
   var sp = (lbl ? (basis ? lbl + ', ' + basis + '입니다. ' : lbl + josaEun(lbl) + ' ' + f.name + '에 해당하며, ')
                  : f.name + ' 차량 기준으로, ')
@@ -10798,6 +10928,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   if (rkExtras.length) sp += rkExtrasSpoken(total);
   if (stwK) sp += ' 셀프렉카(어부바카) 견인은 이 표와 달라 전화·현장 협의가 필요합니다.';
   else sp += ' 자세한 구간표는 화면에서 확인해 주세요.';
+  if (RKDIST_PREFIX) sp = '목적지까지 예상 거리 ' + numTxt(km) + '킬로 기준입니다. ' + sp;
   say(sp, null, true);
 }
 
@@ -10863,6 +10994,7 @@ function replyFee(sec, withCrane, risk, low) {
   s += rkExtrasBlock(tot.total);
   s += rkNoteBlock();
   s += '※ 부가세 포함 | 국토교통부 표준요금 기준\n';
+  s += '※ 추가사항(적재 여부·특장차·야간·현장 상황 등)을 포함해 차량 정보를 상세하고 정확히 알려 주셔야 최종 견적 산출이 됩니다.\n';
   var stw1 = selfTowBlock(low);
   if (stw1) s += stw1;
   else s += '\n견인 거리는 몇 km인가요? 어디까지 이동 예정인지(거리 | 적재 여부 | 특장차 | 고속도로 여부)를 알려주시면 전체 km와 할증까지 합산해 안내해 드립니다.';
@@ -11505,6 +11637,10 @@ function nearbyUrl(kind, p, base) {
     return 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + p.lat
       + '&longitude=' + p.lng + '&localityLanguage=ko';
   }
+  if (kind === 'route') {             /* v49(#25085 · #25098) 도로 경로 거리 | 시간 (OSRM) */
+    return 'https://router.project-osrm.org/route/v1/driving/' + p.fromLng + ',' + p.fromLat
+      + ';' + p.toLng + ',' + p.toLat + '?overview=false&alternatives=false&steps=false';
+  }
   return (base || 'https://overpass-api.de/api/interpreter') + '?data=' + encodeURIComponent(p.q);
 }
 
@@ -12049,21 +12185,14 @@ function replyNearbyCall(item) {
   } catch (e) {}
   return true;
 }
-/* 길안내 — 고른 매장으로 내 위치 출발 → 도착지 */
+/* 길안내 — 고른 매장으로 내 위치 출발 → 🧭 내비게이션 실행 창 */
 function replyNearbyNav(item) {
   if (!item) return false;
   if (item.lat == null || item.lng == null) return false;
-  var d = {name: item.name, lat: item.lat, lng: item.lng};
-  var text = item.name + '(으)로 내 위치에서 출발하는 길안내를 시작합니다.';
-  var bub = addBub('ai', text);
-  if (bub) {
-    var row = bub.querySelector('.bub-acts');
-    if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
-    row.appendChild(nbNavPlace('naver', '🧭 네이버지도 길안내', d));
-    row.appendChild(nbNavPlace('kakao', '🗺️ 카카오맵 길안내', d));
-  }
+  var text = item.name + '(으)로 내 위치에서 출발하는 내비게이션 창을 열었습니다.';
+  var bub = addBub('ai', text + '\n아래 🧭 내비게이션 실행 창에서 카카오내비 · 티맵 · 네이버지도 · 구글지도를 눌러 바로 출발하세요.');
   say(text);
-  try { rkNavGo('naver', d); } catch (e) {}
+  openNaviSheet({name: item.name, address: '', lat: item.lat, lng: item.lng});
   return true;
 }
 
@@ -12200,13 +12329,12 @@ function navDestAsk(q) {
     NAV_DEST = d;
     window._lastNearby = [];
     var name = d.name || q;
-    var text = '‘' + name + '’을(를) 도착지로 설정해서 네비 길안내를 시작할까요, 아니면 위치를 공유할까요?';
+    var text = '‘' + name + '’을(를) 도착지로 잡고 내비게이션 실행 창을 열었습니다.'
+      + '\n아래 창에서 카카오내비 · 티맵 · 네이버지도 · 구글지도를 눌러 바로 출발하세요.';
     var target = bub || addBub('ai', text);
     if (bub) setBubText(bub, text);
     var row = target.querySelector('.bub-acts');
     if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; target.appendChild(row); }
-    row.appendChild(nbNavPlace('naver', '🧭 네이버지도 길안내', d));
-    row.appendChild(nbNavPlace('kakao', '🗺️ 카카오맵 길안내', d));
     var b3 = document.createElement('button');
     b3.type = 'button';
     b3.className = 'bub-act share';
@@ -12216,21 +12344,763 @@ function navDestAsk(q) {
     lastDetail = {kind: 'text', full: text};
     try { appendMapCard(target, name); } catch (e) {}
     say(text);
+    openNaviSheet({name: name, address: '', lat: d.lat, lng: d.lng});
   });
 }
 
-/* 직전 목적지로 네비를 바로 연다 */
+/* 직전 목적지로 🧭 내비게이션 실행 창을 연다 */
 function navDestOpen(d) {
-  var text = d.name + ' 도착지로 네비 길안내를 바로 엽니다.';
-  var bub = addBub('ai', text);
-  if (bub) {
-    var row = bub.querySelector('.bub-acts');
-    if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
-    row.appendChild(nbNavPlace('naver', '🧭 네이버지도 길안내', d));
-    row.appendChild(nbNavPlace('kakao', '🗺️ 카카오맵 길안내', d));
-  }
+  var text = d.name + ' 도착지로 내비게이션 실행 창을 열었습니다.';
+  var bub = addBub('ai', text + '\n카카오내비 · 티맵 · 네이버지도 · 구글지도 중에서 눌러 바로 출발하세요.');
   say(text);
-  try { rkNavGo('naver', d); } catch (e) {}
+  openNaviSheet({name: d.name, address: '', lat: d.lat, lng: d.lng});
+}
+
+/* ══ v49(#24901 · #24875 · #24889 · #24914) 🧭 내비게이션 실행 창 ══
+   "안산 약국 갈 건데, 내비 실행해 줘" / "목감동 204-8, 길 안내 해줘"처럼
+   장소나 주소 + 내비 | 길안내를 말하면 가장 가까운 곳을 찾아 창을 바로 연다. */
+var NAVI_RE = /내비|네비|내비게이션|길\s*안내|길안내|경로\s*안내|경로안내|길\s*가르|길\s*알려|티\s*맵|카카오\s*내비|가는\s*길|가는\s*법/;
+var NAVI_ACT_RE = /실행|켜|열|시작|출발|안내|가자|가줘|가\s*줘|갈\s*건데|갈건데|가야|부탁|해\s*줘|해줘|줘|보내|데려다|가는\s*길|가는\s*법/;
+var NAVI_STRIP = /내비게이션|내비|네비|카카오\s*내비|티\s*맵|길\s*안내|길안내|경로\s*안내|경로안내|길\s*가르|길\s*알려|가는\s*길|가는\s*법/g;
+var NAVI_VERB = /(?:실행\s*해?\s*줘|실행|켜\s*줘|켜줘|켜|열\s*어?\s*줘|열어줘|열어|열|시작\s*해?\s*줘|시작|안내\s*해?\s*줘|안내해|안내|가자|가\s*줘|가줘|갈\s*건데|갈건데|가야|부탁해|부탁|해\s*줘|해줘|좀|줘)/g;
+var naviCur = null, naviPrefer = '', lastNavTarget = null;   /* lastNavTarget — 직전에 확인한 목적지 */
+
+/* 말에서 목적지 글만 남긴다 ('안산 약국 갈 건데, 내비 실행해 줘' → '안산 약국') */
+function naviTargetText(t) {
+  var s = String(t || '').replace(NAVI_STRIP, ' ').replace(NAVI_VERB, ' ')
+    .replace(/[?!.,~…]+/g, ' ').replace(/\s+/g, ' ').trim();
+  /* '티맵으로 안산 약국' → 티맵을 떼고 남은 '으로'도 뗀다 */
+  s = s.replace(/^(?:나|내가|우리)\s+/, '').replace(/^(?:으로|로|에|에서|까지)\s*/, '')
+    .replace(/(?:으로|로|에|에서|까지)$/, '').trim();
+  return s;
+}
+
+/* 말 속의 지번 | 도로명 주소 ('목감동 204-8', '경기도 안산시 상록구 부곡동 123') */
+function naviAddressIn(t) {
+  var s = String(t || '');
+  var m = s.match(/((?:[가-힣]{2,}\s+){0,4}[가-힣]{1,10}(?:동|읍|면|리)\s*\d+(?:-\d+)?)/);
+  if (m) return m[1].trim();
+  m = s.match(/((?:[가-힣]{2,}\s+){0,4}[가-힣]{1,10}(?:로|길)\s*\d+(?:-\d+)?)/);
+  if (m) return m[1].trim();
+  return '';
+}
+
+/* 말 → 목적지 종류 (주소 | 업종+지역 | 장소 이름) */
+function naviIntent(raw) {
+  var t = String(raw || '');
+  var low = t.toLowerCase();
+  if (!NAVI_RE.test(low)) {
+    /* v49(#25189) — '안산IC 가자 | 시작 | 출발'처럼 목적지 + 출발 동사만 있어도 내비 실행 */
+    var mv = t.match(/^(.{1,30}?)\s*(?:까지)?\s*(?:가자|가줘|가\s*줘|출발|출발해|출발하자|시작|시작해|가볼까)\s*[.!~]*$/);
+    if (!mv) return null;
+    var cand = naviCleanDest(mv[1]);
+    if (!cand || cand.length < 2 || /^(?:그렇게|이렇게|저렇게|다시|지금|빨리|그냥|먼저|일단)$/.test(cand)) return null;
+    if (/견인|요금|견적|구난|출발지|계산|상담|문의|전화|날씨|질문|대화|작업|운행|출동|배터리|타이어/.test(cand)) return null;
+    return {kind: 'place', q: cand, prefer: /티\s*맵|tmap/i.test(t) ? 'tmap' : ''};
+  }
+  if (!NAVI_ACT_RE.test(low)) return null;
+  if (/(뭐가|무엇|추천|어떤|차이|설치|업데이트|사용법|어때)/.test(low) && !/(갈\s*건데|가자|가줘)/.test(low)) return null;
+  var prefer = /티\s*맵|tmap/i.test(t) ? 'tmap' : '';
+  var body = naviTargetText(t);
+  if (!body) return {kind: 'reuse', prefer: prefer};
+  var addr = naviAddressIn(t);
+  if (addr) return {kind: 'address', addr: addr, label: addr, prefer: prefer};
+  var it = naviPlaceIntent(t, body);
+  it.prefer = prefer;
+  return it;
+}
+
+/* 주소만 단독으로 말한 경우 ('목감동 204-8', '수암로 14') — 일반 검색으로 빠지지 않게 */
+function naviAddressOnly(t) {
+  var s = String(t || '').replace(/[?!.,~]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!s || s.length > 40) return '';
+  if (/요금|견적|견인|구난|출동|렉카|날씨|전화|문의|알려|찾아|검색|어때|뭐|주변|근처|가까운|배달|택배|예약|내비|네비|길\s*안내|티\s*맵/.test(s)) return '';
+  var a = naviAddressIn(s);
+  if (!a) return '';
+  var rest = s.replace(a, ' ').replace(/(?:주소|입니다|이에요|이요|까지|으로|로|에|은|는|이|가|좀)/g, ' ').replace(/\s+/g, ' ').trim();
+  if (rest.length > 2) return '';
+  return a;
+}
+
+/* 주소만 말했을 때 — 좌표 확인 → 지도 카드 + 🧭 내비 실행 버튼 + 직전 목적지로 기억 */
+function naviAddressAsk(addr) {
+  var a = String(addr || '').trim();
+  if (!a) return;
+  var bub = addBub('ai', '📍 ‘' + a + '’ 주소를 확인하고 있어요. 잠시만 기다려 주세요.');
+  say('주소를 확인하고 있습니다.');
+  naviGeocode(a, function (d) {
+    if (!d) {
+      if (bub && bub.parentNode) {
+        setBubText(bub, '‘' + a + '’ 주소를 찾지 못했어요.\n도로명 주소(예: 안산시 상록구 수암로 14)로 다시 말씀해 주시거나 아래 지도 | 검색에서 확인해 주세요.');
+        try { appendSearchActions(bub, a, 'place'); } catch (e) {}
+        try { appendMapCard(bub, a); } catch (e) {}
+      }
+      return;
+    }
+    var target = {name: a, address: d.address || '', lat: d.lat, lng: d.lng};
+    lastNavTarget = target;
+    var text = '📍 ‘' + a + '’ 주소를 확인했습니다.' + (d.address ? '\n' + d.address : '')
+      + '\n🧭 내비 실행을 누르면 카카오내비 · 티맵 · 네이버지도 · 구글지도로 바로 길안내를 시작합니다.';
+    if (bub && bub.parentNode) setBubText(bub, text); else { bub = addBub('ai', text); }
+    if (bub) {
+      var row = bub.querySelector('.bub-acts');
+      if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bub-act navi';
+      btn.textContent = '🧭 내비 실행';
+      btn.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); openNaviSheet(target); };
+      row.appendChild(btn);
+    }
+    try { appendMapCard(bub, a); } catch (e) {}
+    say('주소를 확인했습니다. 내비 실행을 누르면 길안내 창이 열립니다.');
+  });
+}
+
+function naviPlaceIntent(raw, body) {
+  /* '안산 IC' · '서안산IC' · '대전 터미널'처럼 이름이 붙은 거점은 업종 검색이 아니라
+     그 이름 그대로 좌표를 찾는다 (#25147) */
+  var b0 = String(body || '').trim();
+  if (!/^(?:가까운|주변|근처|인근|내\s*위치|현재\s*위치)/.test(b0)
+      && /(IC|JC|나들목|인터체인지|휴게소|터미널|공항|역)$/i.test(b0)) {
+    return {kind: 'place', q: b0};
+  }
+  var cat = null, m = null;
+  for (var i = 0; i < NEARBY_CATS.length; i++) {
+    m = String(raw).match(NEARBY_CATS[i].re);
+    if (m) { cat = NEARBY_CATS[i]; break; }
+  }
+  if (!cat) return {kind: 'place', q: body};
+  var before = String(raw).slice(0, m.index);
+  var area = before.replace(NAVI_STRIP, ' ').replace(NAVI_VERB, ' ')
+    .replace(/주변|근처|가까운|가까이|인근|내\s*위치|현재\s*위치|여기|우리|내|제/g, ' ')
+    .replace(/[?!.,~]+/g, ' ').replace(/\s+/g, ' ').trim();
+  var regionish = !!WX_PLACES[area] || /(?:시|군|구|동|읍|면|리)$/.test(area) || /(?:로|길)$/.test(area);
+  if (area && !regionish) return {kind: 'place', q: body, cat: cat};
+  return {kind: 'cat', cat: cat, area: regionish ? area : '', label: cat.label};
+}
+
+/* 주소 | 장소 이름 → 좌표 (Photon 먼저, 안 되면 Nominatim) */
+function naviAddrFromProps(pr) {
+  /* 동 이름은 법정동(locality)을 먼저, 없으면 행정동(district) — 둘 다 넣으면 겹쳐 보인다 */
+  var parts = [pr.state, pr.city, pr.locality || pr.district || pr.suburb, pr.street, pr.housenumber];
+  var out = [], seen = {};
+  for (var i = 0; i < parts.length; i++) {
+    var v = String(parts[i] == null ? '' : parts[i]).replace(/\s+/g, ' ').trim();
+    if (!v || seen[v]) continue;
+    seen[v] = 1;
+    out.push(v);
+  }
+  return out.join(' ');
+}
+/* 같은 이름을 여러 표기로 다시 물어본다 — '안산 IC' ↔ '안산IC' ↔ '안산나들목' (#25147) */
+function naviGeoVariants(q) {
+  var s = String(q || '').replace(/\s+/g, ' ').trim();
+  var out = [s], seen = {};
+  seen[s] = 1;
+  function add(v) {
+    v = String(v || '').replace(/\s+/g, ' ').trim();
+    if (!v || seen[v]) return;
+    seen[v] = 1; out.push(v);
+  }
+  add(s.replace(/\s+/g, ''));                          /* 안산IC */
+  if (/나들목/.test(s)) add(s.replace(/나들목/g, 'IC'));
+  if (/인터체인지/.test(s)) add(s.replace(/인터체인지/g, 'IC'));
+  if (/\bIC\b/i.test(s)) add(s.replace(/\bIC\b/ig, '나들목'));
+  if (/\bJC\b/i.test(s)) add(s.replace(/\bJC\b/ig, '분기점'));
+  /* '청주터미널' → '청주고속버스터미널' · '청주시외버스터미널' (#25189) */
+  if (/터미널$/.test(s)) {
+    add(s.replace(/터미널$/, '고속버스터미널'));
+    add(s.replace(/터미널$/, '시외버스터미널'));
+    add(s.replace(/터미널$/, '버스터미널'));
+  }
+  return out;
+}
+
+/* Photon 결과 중 이름이 말한 곳과 가장 잘 맞는 하나 — '안산 IC'가 '안산'(산봉우리)로
+   새지 않게 IC | 터미널 같은 끝낱말을 꼭 확인한다 (#25147) */
+function naviNorm(s) { return String(s || '').toLowerCase().replace(/[\s()\-_.]/g, ''); }
+function naviPickFeature(fs, q) {
+  var qs = String(q || '').trim();
+  var qn = naviNorm(q);
+  var sm = /(IC|JC|나들목|인터체인지|휴게소|터미널|공항|역)$/i.exec(qs);
+  var need = sm ? sm[1].toUpperCase().replace('나들목', 'IC').replace('인터체인지', 'IC') : '';
+  var head = sm ? naviNorm(qs.slice(0, sm.index)) : '';   /* '안산IC' → '안산' */
+  var best = null, bestScore = -1;
+  for (var i = 0; i < (fs || []).length; i++) {
+    var pr = fs[i].properties || {};
+    if (pr.countrycode && pr.countrycode !== 'KR') continue;
+    var cc = fs[i].geometry && fs[i].geometry.coordinates;
+    if (!cc || cc.length < 2) continue;
+    var nm = naviNorm(pr.name);
+    if (!nm) continue;
+    var up = nm.toUpperCase();
+    if (need) {
+      var ok = (need === 'IC') ? (up.indexOf('IC') >= 0 || up.indexOf('JC') >= 0) : (up.indexOf(need) >= 0);
+      if (!ok) continue;
+      if (head && nm.indexOf(head) !== 0) continue;    /* '남안산IC'가 '안산 IC'로 새지 않게 */
+    }
+    var sc = 0;
+    if (nm === qn) sc += 6;
+    if (nm.indexOf(qn) >= 0 || qn.indexOf(nm) >= 0) sc += 2;
+    if (pr.osm_value === 'motorway_junction') sc += 2;
+    if (pr.osm_value === 'bus_station' || pr.osm_value === 'station') sc += 1;
+    if (sc > bestScore) { bestScore = sc; best = fs[i]; }
+  }
+  return best;
+}
+
+function naviGeocodeOne(q, cb, ms) {
+  var qq = String(q || '').replace(/\s+/g, ' ').trim();
+  if (!qq) { cb(null); return; }
+  var qq0 = qq;
+  var done = false, wait = ms || 4500;
+  function fin(v) { if (done) return; done = true; cb(v || null); }
+  wxGeoJson(qq, wait, function (j) {
+    if (done) return;
+    var fs = (j && j.features) || [];
+    var pick = naviPickFeature(fs, qq);
+    if (pick) {
+      var pr0 = pick.properties || {};
+      var cc0 = pick.geometry && pick.geometry.coordinates;
+      fin({name: String(pr0.name || qq), address: naviAddrFromProps(pr0), lat: cc0[1], lng: cc0[0]});
+      return;
+    }
+    nearbyJson('geocode', {q: qq}, wait, function (n) {
+      var rows = (n && (n.results || n.elements)) || (Array.isArray(n) ? n : []);
+      var sm2 = /(IC|JC|나들목|인터체인지|휴게소|터미널|공항|역)$/i.exec(qq0);
+      var need2 = sm2 ? naviNorm(sm2[1]).replace('나들목', 'ic').replace('인터체인지', 'ic') : '';
+      var head2 = sm2 ? naviNorm(qq0.slice(0, sm2.index)) : '';
+      for (var k = 0; k < rows.length; k++) {
+        var e = rows[k] || {};
+        var la = parseFloat(e.lat), lo = parseFloat(e.lon);
+        if (!isFinite(la) || !isFinite(lo)) continue;
+        var nm = String(e.name || (e.display_name ? String(e.display_name).split(',')[0] : '') || qq).replace(/\s+/g, ' ').trim();
+        var nmn = naviNorm(nm), dn = naviNorm(e.display_name || '');
+        if (need2 && nmn.indexOf(need2) < 0 && dn.indexOf(need2) < 0) continue;
+        if (head2 && nmn.indexOf(head2) !== 0) continue;   /* '남안산IC'(도시명만 같음)는 건너뛴다 */
+        fin({name: nm || qq, address: String(e.display_name || '').replace(/,?\s*대한민국\s*$/, '').trim(), lat: la, lng: lo});
+        return;
+      }
+      fin(null);
+    });
+  });
+}
+
+function naviGeocode(q, cb) {
+  var vars = naviGeoVariants(q);
+  var i = 0;
+  function next() {
+    if (i >= vars.length) { cb(null); return; }
+    var v = vars[i];
+    var quick = i === 0 ? 4500 : 3000;
+    i++;
+    naviGeocodeOne(v, function (d) {
+      if (d) {
+        if (!d.name || d.name === v) d.name = String(q || v).trim();
+        cb(d);
+        return;
+      }
+      next();
+    }, quick);
+  }
+  next();
+}
+
+/* 내 위치 — 있으면 바로, 없으면 한 번 잡아 본다(3초까지만 기다린다) */
+function naviHere(cb) {
+  var done = false;
+  function fin(c) { if (done) return; done = true; cb(c || null); }
+  try {
+    if (isFinite(parseFloat(lastLat)) && isFinite(parseFloat(lastLng))) {
+      fin({lat: parseFloat(lastLat), lng: parseFloat(lastLng)});
+      return;
+    }
+  } catch (e) {}
+  setTimeout(function () { fin(null); }, 3200);
+  try {
+    findMyLocation(function (ok) {
+      if (ok && isFinite(parseFloat(lastLat)) && isFinite(parseFloat(lastLng))) fin({lat: parseFloat(lastLat), lng: parseFloat(lastLng)});
+      else fin(null);
+    });
+  } catch (e) { fin(null); }
+}
+
+/* 업종 표에서 OpenStreetMap 태그(amenity=pharmacy 등)를 뽑아 Photon 결과를 걸러 낸다 */
+function naviCatSpec(cat) {
+  var q = String((cat && cat.q) || ''), keys = {}, names = [], m;
+  var re = /\["([^"]+)"(?:=|~)"\^?\(?([^"\]]+?)\)?\$?"\]/g;
+  while ((m = re.exec(q))) {
+    var k = m[1];
+    if (k === 'name') { names = names.concat(m[2].split('|')); continue; }
+    keys[k] = (keys[k] || []).concat(m[2].replace(/[()]/g, '').split('|'));
+  }
+  return {keys: keys, names: names};
+}
+function naviFeatureFits(pr, spec) {
+  for (var k in spec.keys) {
+    if (!Object.prototype.hasOwnProperty.call(spec.keys, k)) continue;
+    if (pr.osm_key === k && spec.keys[k].indexOf(pr.osm_value) >= 0) return true;
+  }
+  var nm = String(pr.name || '');
+  for (var i = 0; i < spec.names.length; i++) { if (spec.names[i] && nm.indexOf(spec.names[i]) >= 0) return true; }
+  return false;
+}
+
+/* 주변 조회 → 가장 가까운 곳 → 창
+   Photon(지역명+업종) 먼저 → Overpass → Nominatim 순서로 물어 첫 결과를 쓴다. */
+function naviCategorySearch(cat, area, bub, label) {
+  var kw = String(cat.label || '').split('·')[0].replace(/\(.*?\)/g, '').trim();
+  var spec = naviCatSpec(cat);
+  function pick(items) {
+    if (!items || !items.length) {
+      naviOpenTarget({name: label, address: '', lat: null, lng: null}, bub, label);
+      return;
+    }
+    var best = items[0];
+    try {
+      if (isFinite(parseFloat(lastLat)) && isFinite(parseFloat(lastLng))) {
+        var bk = haversineKm(parseFloat(lastLat), parseFloat(lastLng), best.lat, best.lng);
+        for (var i = 1; i < items.length; i++) {
+          var km = haversineKm(parseFloat(lastLat), parseFloat(lastLng), items[i].lat, items[i].lng);
+          if (km < bk) { bk = km; best = items[i]; }
+        }
+      }
+    } catch (e) {}
+    naviOpenTarget({name: best.name, address: (best.info || []).join(' · '), lat: best.lat, lng: best.lng, alt: items}, bub, label);
+  }
+  function overpass(center) {
+    var c2 = {label: cat.label, radius: Math.max(Number(cat.radius) || 3000, 12000), q: cat.q, named: cat.named, search: cat.search, local: cat.local};
+    nearbyOverpass(nearbyQuery(c2, center.lat, center.lng), 5500, function (j) {
+      var items = j ? nearbyItems(c2, center.lat, center.lng, j) : [];
+      if (items && items.length) { pick(items); return; }
+      nearbyJson('search', {lat: center.lat, lng: center.lng, q: kw}, 3500, function (k) {
+        pick(k ? nearbyNamedItems(c2, center.lat, center.lng, k) : []);
+      });
+    });
+  }
+  function photon(center, spot) {
+    var q = ((spot || '') + ' ' + kw).replace(/\s+/g, ' ').trim();
+    wxGeoJson(q, 4500, function (j) {
+      var fs = (j && j.features) || [], out = [], i;
+      for (i = 0; i < fs.length; i++) {
+        var pr = fs[i].properties || {};
+        if (pr.countrycode && pr.countrycode !== 'KR') continue;
+        if (!naviFeatureFits(pr, spec)) continue;
+        var cc = fs[i].geometry && fs[i].geometry.coordinates;
+        if (!cc || cc.length < 2) continue;
+        var la = parseFloat(cc[1]), lo = parseFloat(cc[0]);
+        if (!isFinite(la) || !isFinite(lo)) continue;
+        var km = haversineKm(center.lat, center.lng, la, lo);
+        if (km > 25) continue;
+        var nm = String(pr.name || '').replace(/\s+/g, ' ').trim();
+        if (!nm) continue;
+        out.push({name: nm, km: km, info: [naviAddrFromProps(pr)], lat: la, lng: lo});
+      }
+      out.sort(function (a, b) { return a.km - b.km; });
+      if (out.length) { pick(out); return; }
+      overpass(center);
+    });
+  }
+  function go(center, spot) {
+    if (!center) { naviOpenTarget({name: label, address: '', lat: null, lng: null}, bub, label); return; }
+    photon(center, spot || area || '');
+  }
+  if (area) {
+    naviGeocode(area, function (d) {
+      if (d) { go({lat: d.lat, lng: d.lng}, area); return; }
+      naviHere(function (c) { go(c, ''); });
+    });
+  } else {
+    naviHere(function (c) {
+      if (!c) { go(null); return; }
+      /* 지금 있는 동네 이름을 먼저 알아내 '상록구 부곡동 약국'처럼 묻는다 */
+      nearbyReverse(c.lat, c.lng, 2000, function (r) {
+        go(c, nearbyPlaceName(r) || '');
+      });
+    });
+  }
+}
+
+/* 결과를 말풍선에 적고 창을 연다 */
+function naviOpenTarget(d, bub, label) {
+  var text;
+  if (d.lat != null) {
+    text = '🧭 ‘' + label + '’에서 가장 가까운 ‘' + d.name + '’을 도착지로 잡았어요.\n'
+      + '아래 🧭 내비게이션 실행 창에서 카카오내비 · 티맵 · 네이버지도 · 구글지도를 눌러 바로 출발하세요.';
+  } else {
+    text = '🧭 ‘' + label + '’의 좌표를 찾지 못했어요.\n아래 🧭 내비게이션 실행 창의 지도 앱에서 이름으로 검색해 길안내를 시작할 수 있습니다.';
+  }
+  if (bub && bub.parentNode) { try { setBubText(bub, text); } catch (e) { addBub('ai', text); } }
+  else addBub('ai', text);
+  var altText = '';
+  if (d.alt && d.alt.length > 1) {
+    var names = [];
+    for (var i = 1; i < d.alt.length && i < 3; i++) { if (d.alt[i] && d.alt[i].name) names.push(d.alt[i].name); }
+    if (names.length) altText = '다른 후보: ' + names.join(' · ') + ' — 다른 곳이면 말씀해 주세요.';
+  }
+  lastNavTarget = {name: d.name, address: d.address || '', lat: d.lat, lng: d.lng};
+  openNaviSheet({name: d.name, address: d.address || '', lat: d.lat, lng: d.lng, altText: altText});
+  say('내비게이션 실행 창을 열었습니다. 카카오내비나 티맵을 눌러 주세요.');
+}
+
+/* 지번 주소 역지오코딩 — 주소 줄을 채운다 */
+function naviAddrText(j) {
+  if (!j) return '';
+  if (j.display_name) return String(j.display_name).replace(/,?\s*대한민국\s*$/, '').replace(/,\s*/g, ' ').trim();
+  var a = j.address || {};
+  var parts = [a.province, a.city, a.county, a.borough || a.city_district, a.suburb || a.town || a.village || a.quarter, a.road || a.pedestrian, a.house_number];
+  var out = [], seen = {};
+  for (var i = 0; i < parts.length; i++) {
+    var v = String(parts[i] == null ? '' : parts[i]).trim();
+    if (!v || seen[v]) continue;
+    seen[v] = 1; out.push(v);
+  }
+  return out.join(' ');
+}
+
+function openNaviSheet(d) {
+  if (!d) return;
+  naviCur = d;
+  if (d.lat != null) lastNavTarget = {name: d.name, address: d.address || '', lat: d.lat, lng: d.lng};
+  var sheet = document.getElementById('navi-sheet');
+  if (!sheet) return;
+  try { rkCloseOtherSheets('navi'); } catch (e) {}
+  var nm = document.getElementById('nv-name');
+  var ad = document.getElementById('nv-addr');
+  var me = document.getElementById('nv-meta');
+  var alt = document.getElementById('nv-alt');
+  if (nm) nm.textContent = d.name || '목적지';
+  if (ad) ad.textContent = d.address ? d.address
+    : (d.lat == null ? '지도 앱에서 ‘' + (d.name || '목적지') + '’ 이름으로 검색해 길안내를 시작합니다.' : '주소 확인 중…');
+  if (alt) { alt.hidden = !d.altText; alt.textContent = d.altText || ''; }
+  var dist = '';
+  if (d.lat != null) {
+    try {
+      if (isFinite(parseFloat(lastLat)) && isFinite(parseFloat(lastLng))) {
+        dist = '내 위치에서 약 ' + nearbyDistText(haversineKm(parseFloat(lastLat), parseFloat(lastLng), d.lat, d.lng)) + ' (직선)';
+      }
+    } catch (e) {}
+  }
+  if (me) me.textContent = dist;
+  /* 티맵을 직접 말했으면 티맵 버튼을 맨 앞·강조하고 바로 연결해 본다 */
+  var tb = sheet.querySelector('.nv-main');
+  if (tb) tb.classList.toggle('rec', naviPrefer === 'tmap');
+  sheet.hidden = false;
+  /* v49(#25041) — 목적지가 잡히면 창을 띄움과 동시에 1순위 티맵을 자동으로 실행 시도한다.
+     티맵이 안 열리면(1.8초 뒤에도 이 화면) 카카오 → 네이버지도 확인으로 이어진다. */
+  setTimeout(function () { try { if (!sheet.hidden) naviLaunch('tmap'); } catch (e) {} }, 420);
+  if (!d.address && d.lat != null) {
+    nearbyReverse(d.lat, d.lng, 2800, function (j) {
+      if (naviCur !== d) return;
+      var s = naviAddrText(j);
+      var el = document.getElementById('nv-addr');
+      if (s) { d.address = s; if (el) el.textContent = s; }
+      else if (el && el.textContent === '주소 확인 중…') el.textContent = '지도 앱에서 정확한 위치를 확인해 주세요.';
+    });
+  }
+  try { if (window.__rkStat) window.__rkStat('navi_sheet', label0(d.name)); } catch (e) {}
+}
+function label0(s) { return String(s || '').slice(0, 30); }
+function closeNavi() {
+  var sheet = document.getElementById('navi-sheet');
+  if (sheet) sheet.hidden = true;
+  closeNaviAsk();
+  naviWatchId++;
+}
+
+/* 창의 앱 버튼 — 앱이 없으면 지도 웹으로 */
+/* 앱 스킴 열기 — 숨은 <a> 로 누른 뒤, 스킴을 모르는 브라우저에서도 화면이 깨지지 않게 iframe | location 순서 */
+function naviOpenApp(url) {
+  if (!url) return false;
+  try {
+    var a = document.createElement('a');
+    a.href = url; a.rel = 'noopener';
+    a.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 700);
+    return true;
+  } catch (e) {}
+  try {
+    var f = document.createElement('iframe');
+    f.style.cssText = 'display:none;width:0;height:0;border:0;';
+    f.src = url;
+    document.body.appendChild(f);
+    setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 1500);
+    return true;
+  } catch (e) {}
+  return false;
+}
+
+/* 1.8초 안에 앱으로 넘어가지 않았으면 다음 내비를 물어본다 (티맵 → 카카오 → 네이버지도) */
+var naviLastTry = '', naviAskPending = '', naviWatchId = 0;
+function naviWatch(kind, id) {
+  setTimeout(function () {
+    if (id !== naviWatchId) return;
+    if (document.visibilityState !== 'visible' || document.hidden) return;
+    if (kind === 'tmap') { naviAsk('kakao'); return; }
+    if (kind === 'kakao') { naviAsk('naver'); return; }
+    if (kind === 'naver') {
+      var d = naviCur;
+      if (d && d.lat != null && d.lng != null) { try { rkOpenUrl(navUrlNaver(d)); } catch (e) {} }
+    }
+  }, 1800);
+}
+
+function naviAsk(kind) {
+  var box = document.getElementById('navi-ask');
+  if (!box) return;
+  naviAskPending = kind;
+  var ti = document.getElementById('na-title');
+  var su = document.getElementById('na-sub');
+  var ye = document.getElementById('na-yes');
+  var te = document.getElementById('na-tel');
+  if (kind === 'naver') {
+    if (ti) ti.textContent = '카카오도 열리지 않았나요?';
+    if (su) su.textContent = '네이버지도로 연결할까요? 네버지도 앱이 없으면 웹 길안내로 바로 열어 드립니다.';
+    if (ye) ye.textContent = '네, 네이버지도로 연결';
+    if (te) te.textContent = '네이버지도 앱 · 웹 길안내';
+  } else {
+    if (ti) ti.textContent = '티맵이 열리지 않았나요?';
+    if (su) su.textContent = '카카오내비(카카오맵)로 연결할까요?';
+    if (ye) ye.textContent = '네, 카카오로 연결';
+    if (te) te.textContent = '카카오내비 · 카카오맵';
+  }
+  box.hidden = false;
+  try { say((ti ? ti.textContent : '') + ' ' + (su ? su.textContent : '')); } catch (e) {}
+}
+function naviAskYes() {
+  var k = naviAskPending;
+  closeNaviAsk();
+  if (k) naviLaunch(k);
+}
+function closeNaviAsk() {
+  var box = document.getElementById('navi-ask');
+  if (box) box.hidden = true;
+  naviAskPending = '';
+}
+/* 팝업의 '안 열렸나요? 다음 내비' — 직전에 시도한 다음 단계로 */
+function naviNext() {
+  var last = naviLastTry || 'tmap';
+  if (last === 'tmap') naviAsk('kakao');
+  else if (last === 'kakao') naviAsk('naver');
+  else naviAsk('kakao');
+}
+
+function naviLaunch(kind) {
+  var d = naviCur;
+  if (!d) return;
+  var name = d.name || '도착지';
+  naviLastTry = kind;
+  closeNaviAsk();
+  var dd = {name: name, lat: d.lat, lng: d.lng};
+  if (d.lat == null || d.lng == null) {
+    var q = encodeURIComponent(name);
+    if (kind === 'kakao') rkOpenUrl('https://map.kakao.com/link/search/' + q);
+    else if (kind === 'google') rkOpenUrl('https://www.google.com/maps/search/?api=1&query=' + q);
+    else rkOpenUrl('https://map.naver.com/p/search/' + q);
+    return;
+  }
+  if (kind === 'google') {
+    rkOpenUrl('https://www.google.com/maps/dir/?api=1&destination=' + d.lat + ',' + d.lng + '&travelmode=driving');
+    return;
+  }
+  var app = '';
+  if (kind === 'kakao') {
+    app = 'kakaonavi://navigate?name=' + encodeURIComponent(name) + '&x=' + d.lng + '&y=' + d.lat + '&coord_type=wgs84';
+  } else if (kind === 'tmap') {
+    /* TMAP 안드로이드 딥링크 — 목적지 이름 + 좌표 (출발지가 있으면 함께) */
+    var o = navOrigin();
+    if (o) {
+      app = 'tmap://route?startname=' + encodeURIComponent('내 위치') + '&startx=' + o.lng + '&starty=' + o.lat
+        + '&goalname=' + encodeURIComponent(name) + '&goalx=' + d.lng + '&goaly=' + d.lat;
+    } else {
+      app = 'tmap://route?goalname=' + encodeURIComponent(name) + '&goalx=' + d.lng + '&goaly=' + d.lat;
+    }
+  } else {
+    app = navAppUrl('naver', dd);
+  }
+  naviWatchId++;
+  var id = naviWatchId;
+  naviOpenApp(app);
+  naviWatch(kind, id);
+}
+
+/* 요청 → 찾기 → 창 */
+function naviRun(intent, raw) {
+  if (!intent) return;
+  naviPrefer = intent.prefer || '';
+  if (intent.kind === 'reuse') {
+    /* 직전에 확인한 목적지(주소 포함)를 가장 먼저 쓴다 */
+    if (lastNavTarget && lastNavTarget.lat != null) {
+      addBub('ai', '🧭 ‘' + lastNavTarget.name + '’ 도착지로 내비게이션 실행 창을 열었습니다.');
+      say('직전 목적지로 내비게이션 창을 열었습니다.');
+      openNaviSheet(lastNavTarget);
+      return;
+    }
+    var it = (window._lastNearby || [])[0] || null;
+    if (it && it.lat != null && it.lng != null) {
+      addBub('ai', '🧭 ‘' + it.name + '’을 도착지로 잡고 내비게이션 실행 창을 열었습니다.');
+      openNaviSheet({name: it.name, address: '', lat: it.lat, lng: it.lng});
+      return;
+    }
+    if (NAV_DEST && NAV_DEST.lat != null) {
+      addBub('ai', '🧭 ‘' + NAV_DEST.name + '’ 도착지로 내비게이션 실행 창을 열었습니다.');
+      openNaviSheet({name: NAV_DEST.name, address: '', lat: NAV_DEST.lat, lng: NAV_DEST.lng});
+      return;
+    }
+    addBub('ai', '어디로 길안내를 해 드릴까요?\n예) “안산 약국”, “목감동 204-8”');
+    say('어디로 길안내를 해 드릴까요?');
+    return;
+  }
+  var label = intent.kind === 'address' ? intent.addr
+    : (intent.kind === 'cat' ? ((intent.area ? intent.area + ' ' : '') + intent.label) : intent.q);
+  var bub = addBub('ai', '🧭 ‘' + label + '’ 가장 가까운 곳을 찾아 내비게이션 창을 열어 드릴게요. 잠시만 기다려 주세요.');
+  say('내비게이션 창을 준비하고 있습니다.');
+  if (intent.kind === 'address') {
+    naviGeocode(intent.addr, function (d) {
+      if (d) { naviOpenTarget({name: intent.addr, address: d.address || '', lat: d.lat, lng: d.lng}, bub, intent.addr); return; }
+      naviOpenTarget({name: intent.addr, address: '', lat: null, lng: null}, bub, intent.addr);
+    });
+    return;
+  }
+  if (intent.kind === 'place') {
+    naviGeocode(intent.q, function (d) {
+      if (d) { naviOpenTarget({name: intent.q, address: d.address || '', lat: d.lat, lng: d.lng}, bub, intent.q); return; }
+      if (intent.cat) { naviCategorySearch(intent.cat, '', bub, intent.q); return; }
+      naviOpenTarget({name: intent.q, address: '', lat: null, lng: null}, bub, intent.q);
+    });
+    return;
+  }
+  naviCategorySearch(intent.cat, intent.area, bub, label);
+}
+
+/* ══ v49(#25085 · #25098 · #25110) '[목적지]까지 거리' · '[목적지]까지 5톤 견인' ══
+   어순(목적지 먼저 | 차종 먼저)과 관계없이 목적지 좌표 → OSRM 도로 거리(km)를 재서
+   거리·시간 안내와 그 거리 그대로의 견인 요금까지 한 번에 낸다. */
+var RKDIST_PREFIX = '', RKDIST_TARGET = null;
+
+function rkMinText(min) {
+  var m = Math.max(1, Math.round(Number(min) || 0));
+  var h = Math.floor(m / 60), mm = m % 60;
+  return (h ? h + '시간 ' : '') + (mm || !h ? mm + '분' : '');
+}
+function naviCleanDest(s) {
+  return String(s || '')
+    .replace(/\d+(?:\.\d+)?\s*톤/g, ' ')
+    .replace(/견인|구난|렉카|요금|비용|견적|가격|거리|몇\s*km|몇\s*킬로|키로|킬로|km/gi, ' ')
+    .replace(/^(?:나|내|우리|제)\s+/, '')
+    .replace(/(?:으로|로|에|에서|부터|까지|은|는|이|가)$/, '')
+    .replace(/\s+/g, ' ').replace(/^[·,.\s]+|[·,.\s]+$/g, '').trim();
+}
+/* 'A에서 B까지' | 'B까지' → {from, to} (주소·여러 낱말 목적지도) */
+function naviDestFromText(t) {
+  var s = String(t || '').replace(/\s+/g, ' ').trim();
+  if (!/까지/.test(s)) return null;
+  var tok = '[가-힣A-Za-z0-9()\\-]+';
+  var m = s.match(new RegExp('(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*에서\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*까지'));
+  if (m) {
+    var from = naviCleanDest(m[1]), to = naviCleanDest(m[2]);
+    if (to) return {from: from, to: to};
+  }
+  m = s.match(new RegExp('(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*까지'));
+  if (m) {
+    var to2 = naviCleanDest(m[1]);
+    if (to2) return {from: '', to: to2};
+  }
+  return null;
+}
+function openCalcWithKm(km) {
+  try { openCalculator(); } catch (e) {}
+  setTimeout(function () {
+    var k = calcGet('c-km');
+    if (k) { k.value = String(km); try { k.dispatchEvent(new Event('input', {bubbles: true})); } catch (e) {} }
+    try { calcRender(); } catch (e) {}
+  }, 420);
+}
+
+function naviDistanceRun(dd, opt) {
+  if (!dd || !dd.to) return;
+  opt = opt || {};
+  var to = dd.to, from = dd.from || '';
+  var bub = addBub('ai', '📍 ' + (from ? from + ' → ' : '현재 위치 → ') + to + ' 도로 거리를 확인하고 있어요. 잠시만 기다려 주세요.');
+  say('도로 거리를 확인하고 있습니다.');
+  function fail(msg) {
+    if (bub && bub.parentNode) setBubText(bub, msg);
+    else addBub('ai', msg);
+  }
+  function origin(cb) {
+    if (from) {
+      naviGeocode(from, function (d) { cb(d ? {lat: d.lat, lng: d.lng, name: from} : null); });
+      return;
+    }
+    naviHere(cb);
+  }
+  origin(function (o) {
+    naviGeocode(to, function (d) {
+      if (!d) {
+        fail('‘' + to + '’ 위치를 찾지 못했어요.\n도로명 주소나 가까운 큰 건물 이름으로 다시 말씀해 주세요. 예) “대전복합터미널까지 5톤 견인”');
+        return;
+      }
+      var dest = {name: to, address: d.address || '', lat: d.lat, lng: d.lng};
+      lastNavTarget = dest;
+      var baseNote = '';
+      if (!o) {
+        var a = WX_PLACES['안산'] || [37.3217, 126.831];
+        o = {lat: a[0], lng: a[1], name: '안산'};
+        baseNote = '현재 위치를 확인하지 못해 안산 기준으로 계산했습니다. ';
+      }
+      var straight = Math.round(haversineKm(o.lat, o.lng, d.lat, d.lng) * 1.28);
+      nearbyJson('route', {lat: o.lat, lng: o.lng, fromLat: o.lat, fromLng: o.lng, toLat: d.lat, toLng: d.lng}, 6000, function (j) {
+        var rt = j && j.routes && j.routes[0];
+        var km = 0, mins = 0, how = 'road';
+        if (rt && rt.distance > 0) { km = Math.round(rt.distance / 100) / 10; mins = Math.round(rt.duration / 60); }
+        else { km = straight; mins = Math.round(straight / 55 * 60); how = 'straight'; }
+        if (!(km > 0)) { fail('거리를 계산하지 못했어요. 잠시 뒤 다시 말씀해 주세요.'); return; }
+        var head = '📍 ' + (from ? from + ' → ' : '현재 위치 → ') + to + ' 예상 거리 약 ' + km + 'km'
+          + (mins ? ' · 차로 약 ' + rkMinText(mins) : '') + '입니다.';
+        var note = baseNote + (how === 'straight' ? '직선거리에 도로 보정(×1.28)을 적용한 값이라 ' : '')
+          + '실제 운행 도로 | IC | 정체에 따라 거리·시간이 달라질 수 있어요.';
+        var tier = opt.sec || window._lastQuoteTier || 0;
+        if (opt.fee && tier) {
+          RKDIST_PREFIX = head + '\n' + note;
+          RKDIST_TARGET = dest;
+          try { replyFeeKm(tier, km, opt.low, opt.risk, opt.crane); }
+          finally { RKDIST_PREFIX = ''; RKDIST_TARGET = null; }
+          return;
+        }
+        var text = head + '\n' + note
+          + '\n\n이 거리로 견인 요금을 계산해 드릴까요? 차량 정보(차종·톤수·적재 여부 등)를 상세히 알려 주셔야 정확한 견적 산출이 됩니다.'
+          + '\n※ 추가사항(적재 여부·특장차·야간·현장 상황 등)을 포함해 차량 정보를 상세하고 정확히 알려 주셔야 최종 견적 산출이 됩니다.';
+        if (bub && bub.parentNode) setBubText(bub, text); else bub = addBub('ai', text);
+        if (bub) {
+          var row = bub.querySelector('.bub-acts');
+          if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+          var nb = document.createElement('button');
+          nb.type = 'button';
+          nb.className = 'bub-act navi';
+          nb.textContent = '🧭 내비 실행 — ' + dest.name;
+          nb.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); openNaviSheet(dest); };
+          row.appendChild(nb);
+          var cb2 = document.createElement('button');
+          cb2.type = 'button';
+          cb2.className = 'bub-act detail';
+          cb2.textContent = '🧮 이 거리로 견인 요금 계산';
+          cb2.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); openCalcWithKm(km); };
+          row.appendChild(cb2);
+          var vb = document.createElement('button');
+          vb.type = 'button';
+          vb.className = 'bub-act detail';
+          vb.textContent = '🚚 차량 정보 입력 — 정확한 견적';
+          vb.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); try { rkPanelRun('veh'); } catch (e) {} };
+          row.appendChild(vb);
+        }
+        try { appendMapCard(bub, dest.name); } catch (e) {}
+        say(head);
+      });
+    });
+  });
 }
 
 /* ── 고객이 자주 찾는 기관 | 보험사 전화번호 — 물으면 번호와 전화 버튼만 바로 ── */
@@ -13948,6 +14818,8 @@ function addVehicleIntake(b) {
     if (lg) setTimeout(function () { scrollBubIntoRead(lg, b); }, 60);
   };
   fbody.appendChild(phPanelHead(fbody, closePanel));
+  /* v49(#25065) — 차량 정보 입력 패널도 음성으로 전체 작성 + 추가 사항 확인 배너 */
+  fbody.appendChild(phVoiceBlock(fbody));
   /* v43 — 사장님 손글씨(#23465 · #23486) 순서: ① 8줄 빠른 선택 막대바(맨 위 '빠른 선택 —
      톡톡 누르면 아래에 들어가요' + ✕ 비우기) → ② 문의글 작성하기(작은 라벨) + 입력칸
      '예) 5톤견인 | 20키로견인' + 음성으로 작성 → ③ 현재상황 입력 → ④ 문의글 답변보기 */
@@ -15359,6 +16231,8 @@ function showPhotoBubble(list, stamped, partFail) {
     if (lg) setTimeout(function () { scrollBubIntoRead(lg, b); }, 60);
   };
   fbody.appendChild(phPanelHead(fbody, closePanel));
+  /* v49(#25065) — 차량 정보 입력 패널도 음성으로 전체 작성 + 추가 사항 확인 배너 */
+  fbody.appendChild(phVoiceBlock(fbody));
   /* v43 — 사진 말풍선도 같은 순서(막대바 → 문의글 작성하기 → 현재상황 입력 → 문의글 답변보기) */
   var carRow = phField('문의글 작성하기', 'pf-car', '예) 5톤견인 | 20키로견인', false);
   fbody.appendChild(phQuickBar(fbody, {car: carRow.querySelector('.pf-car')}));
@@ -18461,16 +19335,10 @@ function quoteImgOpen(src, sub, title) {
   if (img) { img.src = src; img.alt = (title || '렉카연대 안내 이미지'); }
   try { qzReset(); } catch (e) {}
   if (el) el.textContent = sub || '아래 이미지를 길게 눌러 저장하거나, 공유 버튼으로 카톡 | 문자 | 메일에 보내세요.';
-  /* v44(#23737) — 공유창을 쓸 수 있는 폰에서만 '카톡 | 문자로 보내기' 버튼을 보인다 */
+  /* v49(#24869) — 📤 바로 공유는 늘 보이고, 공유창을 못 쓰는 폰에서는 저장으로 대신한다 */
   try {
     var sb = sheet ? sheet.querySelector('.qi-share') : null;
-    if (sb) {
-      var can = false;
-      if (navigator.share && navigator.canShare && window.File) {
-        try { can = navigator.canShare({files: [new File([new Blob(['x'], {type: 'image/png'})], 'a.png', {type: 'image/png'})]}); } catch (e) { can = false; }
-      }
-      sb.hidden = !can;
-    }
+    if (sb) sb.hidden = false;
   } catch (e) {}
   if (sheet) sheet.hidden = false;
 }
@@ -18654,96 +19522,46 @@ function shareQuoteTablePng(o, btn) {
 }
 
 /* 계산기 결과 → 요금 안내표 이미지 (말풍선과 같은 양식) */
+/* v49(#24869) — 계산서 창의 PNG 저장 | 공유 | 표 이미지 보내기도
+   채팅의 🖼️ 이미지 저장과 똑같은 전체화면 미리보기(핀치 줌 · 🔍+ 🔍− 100% ·
+   ⬇️ 내 폰에 저장 · 📤 바로 공유 · 닫기)를 먼저 연다. */
+function calcShowPreview(mode) {
+  var c;
+  try { c = calcPngCanvas(); } catch (e) { calcState('이미지를 만들지 못했어요. 내역 복사로 보내 주세요.', true); return null; }
+  var pack;
+  try { pack = quotePngBytes(c); } catch (e) { calcState('이미지를 만들지 못했어요.', true); return null; }
+  var name = calcPngName();
+  quoteImgState = {src: pack.url, name: name, blob: pack.blob};
+  try {
+    var img = calcGet('c-shot-img'), box = calcGet('c-shot');
+    if (img) img.src = pack.url;
+    if (box) box.hidden = false;
+  } catch (e) {}
+  var sub = '두 손가락으로 확대해 보고 ⬇️ 내 폰에 저장 · 📤 바로 공유하세요.';
+  if (mode === 'share') sub = '⬇️ 내 폰에 저장하거나 📤 바로 공유를 누르면 팩스 | 카톡 | 메일로 바로 보낼 수 있어요.';
+  try { quoteImgOpen(pack.url, sub, '🖼️ 표준요금계산서 이미지'); } catch (e) { return null; }
+  calcState('표준요금계산서 이미지를 만들었어요. 미리보기에서 저장 | 공유하세요.');
+  setTimeout(function () { calcState(''); }, 6000);
+  return c;
+}
+
+/* 🖼️ 표 이미지 보내기 — 미리보기를 먼저 열고, 공유는 미리보기의 📤 바로 공유로 */
 function shareCalcTablePng() {
   var ok = false;
-  try { ok = !!shareQuoteTablePng(quoteCalcModel(calcData()), null); } catch (e) { ok = false; }
-  calcState(ok ? '요금 안내표 이미지를 만들었어요. 공유창에서 카톡 | 문자를 고르거나 아래 미리보기를 길게 눌러 저장하세요.' : '이미지를 만들지 못했어요. PNG 저장을 눌러 주세요.', !ok);
-  if (ok) setTimeout(function () { calcState(''); }, 6000);
+  try { ok = !!calcShowPreview('share'); } catch (e) { ok = false; }
+  if (!ok) calcState('이미지를 만들지 못했어요. PNG 저장을 눌러 주세요.', true);
   if (window.__rkStat) { try { window.__rkStat('calc_table_png', '요금'); } catch (e) {} }
 }
 
+/* 🖼️ PNG 저장 — 바로 저장하지 않고 전체화면 미리보기에서 ⬇️ 내 폰에 저장 */
 function saveCalcPng() {
-  var c;
-  try { c = calcPngCanvas(); } catch (e) { calcState('이미지를 만들지 못했어요. 내역 복사로 보내 주세요.', true); return; }
-  var name = calcPngName();
-  var img = calcGet('c-shot-img'), box = calcGet('c-shot');
-  try { if (img) img.src = c.toDataURL('image/png'); if (box) box.hidden = false; } catch (e) {}
-  function download(blob) {
-    try {
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url; a.download = name;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
-    } catch (e) {}
-  }
-  try {
-    c.toBlob(function (blob) {
-      if (!blob) { calcState('이미지를 만들지 못했어요.', true); return; }
-      var file = null;
-      try { file = new File([blob], name, {type: 'image/png'}); } catch (e) {}
-      var shared = false;
-      if (file && navigator.canShare && navigator.share) {
-        try { shared = navigator.canShare({files: [file]}); } catch (e) { shared = false; }
-      }
-      if (shared) {
-        calcState('공유창에서 카카오톡 전송이나 저장을 고르세요.');
-        navigator.share({files: [file], title: name}).catch(function () {
-          download(blob);
-          calcState('이미지를 저장했어요. 아래 미리보기를 길게 눌러도 저장됩니다.');
-        });
-        return;
-      }
-      download(blob);
-      calcState('이미지를 저장했어요. 아래 미리보기를 길게 눌러도 저장됩니다.');
-    }, 'image/png');
-  } catch (e) { calcState('이미지를 만들지 못했어요. 내역 복사로 보내 주세요.', true); }
+  calcShowPreview('save');
   if (window.__rkStat) { try { window.__rkStat('calc_png', '요금'); } catch (e) {} }
 }
 
-/* 폰 공유창(모바일팩스 | 카카오톡 | 문자 | 메일)으로 표준요금표 PNG 바로 보내기 */
+/* 📤 공유 (팩스 | 카톡) — 같은 미리보기에서 📤 바로 공유를 누르게 한다 */
 function shareCalcPng() {
-  var c;
-  try { c = calcPngCanvas(); } catch (e) { calcState('이미지를 만들지 못했어요. 내역 복사로 보내 주세요.', true); return; }
-  var name = calcPngName();
-  var img = calcGet('c-shot-img'), box = calcGet('c-shot');
-  try { if (img) img.src = c.toDataURL('image/png'); if (box) box.hidden = false; } catch (e) {}
-  function download(blob) {
-    try {
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url; a.download = name;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
-    } catch (e) {}
-  }
-  try {
-    c.toBlob(function (blob) {
-      if (!blob) { calcState('이미지를 만들지 못했어요.', true); return; }
-      var file = null;
-      try { file = new File([blob], name, {type: 'image/png'}); } catch (e) {}
-      var can = false;
-      if (file && navigator.share && navigator.canShare) {
-        try { can = navigator.canShare({files: [file]}); } catch (e) { can = false; }
-      }
-      if (!can) {
-        download(blob);
-        calcState('이 폰에서는 공유창이 안 열려 이미지로 저장했어요. 사진첩에서 모바일팩스 | 카톡으로 보내 주세요.');
-        return;
-      }
-      calcState('공유창에서 모바일팩스 | 카카오톡 | 메일을 골라 보내 주세요.');
-      navigator.share({files: [file], title: '표준견인요금표'}).then(function () {
-        calcState('공유창에서 모바일팩스 | 카카오톡 | 메일을 골라 보내 주세요.');
-      }).catch(function (err) {
-        if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) {
-          calcState('공유를 취소했어요. 아래 미리보기를 길게 눌러 저장할 수도 있습니다.');
-          return;
-        }
-        download(blob);
-        calcState('공유창을 열지 못해 이미지로 저장했어요. 사진첩에서 팩스 | 카톡으로 보내 주세요.');
-      });
-    }, 'image/png');
-  } catch (e) { calcState('이미지를 만들지 못했어요. 내역 복사로 보내 주세요.', true); }
+  calcShowPreview('share');
   if (window.__rkStat) { try { window.__rkStat('calc_share', '요금'); } catch (e) {} }
 }
 
@@ -18902,6 +19720,462 @@ function openCalculator(sec) {
   calcEqFee();
   calcRender();
 })();
+
+/* ══ v49(#24844 · #24864) 표준요금계산서 — 🎤 음성으로 전체 작성 ══
+   한 문장을 읽어 차종·구간·차량번호·출발→도착·거리·적재·할증·구난·비고를
+   계산서 칸에 모두 넣고 합계를 다시 계산한 뒤, '추가 사항 확인' 배너를 띄운다. */
+var calcVoiceRec = null, calcVoiceSaid = '', calcVoiceTimer = null, calcVoiceSession = 0;
+
+function calcVoiceSetBtn(on) {
+  var btn = document.getElementById('cv-btn');
+  if (!btn) return;
+  btn.classList.toggle('on', !!on);
+  btn.textContent = on ? '🎙️ 듣는 중… (다시 누르면 멈춤)' : '🎤 음성으로 전체 작성';
+}
+function calcVoiceManual(show) {
+  var box = document.getElementById('cv-manual');
+  if (!box) return;
+  box.hidden = !show;
+  if (show) {
+    var ta = document.getElementById('cv-text');
+    if (ta) { try { ta.focus(); } catch (e) {} }
+  }
+}
+function calcVoiceStop(err, msg) {
+  calcVoiceSession++;
+  clearTimeout(calcVoiceTimer);
+  calcVoiceTimer = null;
+  var rec = calcVoiceRec;
+  calcVoiceRec = null;
+  if (rec) {
+    try { rec.onresult = null; rec.onend = null; rec.onerror = null; } catch (e) {}
+    try { rec.stop(); } catch (e) {}
+    try { rec.abort(); } catch (e) {}
+  }
+  calcVoiceSetBtn(false);
+  var live = document.getElementById('cv-live');
+  if (live) live.textContent = '';
+  if (msg) setToast(msg);
+  if (err) calcVoiceManual(true);
+  return !!err;
+}
+function calcVoiceStart() {
+  if (calcVoiceRec) { calcVoiceStop(false, ''); return; }
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    calcVoiceManual(true);
+    setToast('이 브라우저는 음성 인식을 지원하지 않아요. 아래에 글로 붙여넣어 주세요.');
+    return;
+  }
+  calcVoiceManual(false);
+  try { if (listening || recog) stopListening(); } catch (e) {}
+  try { stopSpeaking(); } catch (e) {}
+  var rec = new SR();
+  calcVoiceRec = rec;
+  calcVoiceSaid = '';
+  var sid = ++calcVoiceSession;
+  rec.lang = 'ko-KR';
+  rec.interimResults = true;
+  rec.continuous = true;
+  rec.maxAlternatives = 1;
+  calcVoiceSetBtn(true);
+  var live = document.getElementById('cv-live');
+  if (live) live.textContent = '듣고 있어요… 말씀해 주세요.';
+  function arm() {
+    clearTimeout(calcVoiceTimer);
+    calcVoiceTimer = setTimeout(function () {
+      if (calcVoiceSession === sid && calcVoiceRec === rec) { try { rec.stop(); } catch (e) {} }
+    }, 3200);
+  }
+  rec.onresult = function (ev) {
+    if (calcVoiceSession !== sid || calcVoiceRec !== rec) return;
+    var fin = '', mid = '';
+    for (var i = 0; i < ev.results.length; i++) {
+      var r = ev.results[i];
+      var tx = (r && r[0] && r[0].transcript) || '';
+      if (r && r.isFinal) fin += tx; else mid += tx;
+    }
+    if (fin) calcVoiceSaid += fin + ' ';
+    if (live) live.textContent = (calcVoiceSaid + mid).replace(/\s+/g, ' ').trim();
+    arm();
+  };
+  rec.onerror = function () { calcVoiceStop(true, '마이크를 켜지 못했어요. 마이크 권한을 확인하거나 아래에 글로 적어 주세요.'); };
+  rec.onend = function () {
+    if (calcVoiceSession !== sid) return;
+    var txt = String(calcVoiceSaid || '').trim();
+    calcVoiceStop(false, '');
+    if (txt) calcVoiceApplyText(txt);
+    else calcVoiceManual(true);
+  };
+  try { rec.start(); arm(); } catch (e) { calcVoiceStop(true, '마이크를 켜지 못했어요.'); }
+}
+function calcVoiceApplyManual() {
+  var ta = document.getElementById('cv-text');
+  var v = ta ? String(ta.value || '').trim() : '';
+  if (!v) { setToast('먼저 채울 내용을 적어 주세요. 예) 5톤 메가트럭 경기88바8195 마도에서 부천 45km 야간'); return; }
+  calcVoiceApplyText(v);
+  calcVoiceManual(false);
+}
+
+/* 문장 속 금액 — 30만원 | 3만 5천원 | 300000원 */
+function calcVoiceWon(seg) {
+  var t = String(seg || '');
+  var m = t.match(/([\d,]+(?:\.\d+)?)\s*만\s*([\d,]+)?\s*(천)?\s*원?/);
+  if (m) {
+    var man = parseFloat(String(m[1]).replace(/,/g, '')) || 0;
+    var won = parseFloat(String(m[2] || '0').replace(/,/g, '')) || 0;
+    return Math.round(man * 10000 + (m[3] ? won * 100 : (m[2] ? won * 1000 : 0)));
+  }
+  m = t.match(/([\d,]+(?:\.\d+)?)\s*천\s*원/);
+  if (m) return Math.round((parseFloat(String(m[1]).replace(/,/g, '')) || 0) * 1000);
+  m = t.match(/([\d,]{4,})\s*원/);
+  if (m) return Math.round(parseFloat(String(m[1]).replace(/,/g, '')) || 0);
+  return 0;
+}
+
+/* 문장 → 계산서 칸 값 */
+function calcVoiceParse(raw) {
+  var t = String(raw || '').replace(/\s+/g, ' ').trim();
+  var p = {model: '', carNo: '', route: '', km: 0, load: '', hbN: 0,
+           night: false, holi: false, hwy: false, wx: false, special: false, safe: false, dolly: false,
+           haz: 0, crane: false, craneN: 0, winch: false, winchN: 0, note: '', etcCost: 0};
+
+  /* 차량번호 — 경기88바8195 | 82가0291 */
+  var carM = t.match(/((?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)?\s?\d{2,3}\s?[가-힣]\s?\d{4})/);
+  if (carM) p.carNo = carM[1].replace(/\s+/g, '');
+
+  /* 편도 거리 — 45km | 45키로 | 45킬로 */
+  var kmM = t.match(/(\d+(?:\.\d+)?)\s*(?:km|키로|킬로|킬로미터|케이엠)/i);
+  if (kmM) p.km = parseFloat(kmM[1]);
+
+  /* 차종 — 톤수 + 차 이름 */
+  var tonM = t.match(/(\d+(?:\.\d+)?)\s*톤/);
+  var ton = tonM ? (tonM[1] + '톤') : '';
+  var MODELS = ['메가트럭', '파비스', '구쎈', '노부스', '엑시언트', '트라고', '프리마', '맥쎈',
+                '볼보트럭', '스카니아', '만트럭', '벤츠트럭', '이베코', '마이티', '더쎈', '카운티',
+                '포터', '봉고', '리베로', '스타리아', '카니발', '덤프트럭', '카고트럭', '윙바디',
+                '냉동탑차', '탑차', '레미콘', '탱크로리', '추레라', '트레일러'];
+  var modelName = '';
+  for (var mi = 0; mi < MODELS.length; mi++) { if (t.indexOf(MODELS[mi]) >= 0) { modelName = MODELS[mi]; break; } }
+  p.model = [ton, modelName].filter(Boolean).join(' ');
+
+  /* 구간 — 마도에서 부천 | 평택에서 수원까지 */
+  var rM = t.match(/([가-힣]{1,10}(?:\s[가-힣]{1,10})?)\s*(?:에서|부터)\s*([가-힣]{1,10}(?:\s[가-힣]{1,10})?)/);
+  if (rM) {
+    var from = rM[1].replace(/\s*(?:에서|부터)$/, '').trim();
+    var to = rM[2].replace(/\s*(?:까지|으로|로|에)$/, '').trim();
+    if (from && to) p.route = from + ' → ' + to;
+  }
+
+  /* 적재 여부 */
+  if (/만짐|만재|가득/.test(t)) p.load = '2';
+  else if (/(?:적재|짐|화물)\s*(?:있|중|됨|했|실음|만재|가득)/.test(t)) p.load = '1';
+  else if (/(?:적재|짐|화물)\s*(?:없|안)|공차|빈\s*차|빈차/.test(t)) p.load = '0';
+
+  /* 하체작업 건수 */
+  var hbM = t.match(/하체\s*(?:작업)?\s*(\d+)\s*건/);
+  if (hbM) p.hbN = parseInt(hbM[1], 10);
+  else if (/하체/.test(t)) p.hbN = 1;
+  if (p.hbN > 20) p.hbN = 20;
+
+  /* 할증 */
+  if (/야간|심야|밤|새벽|20\s*시|22\s*시/.test(t)) p.night = true;
+  if (/휴일|공휴일|일요일|명절|연휴/.test(t)) p.holi = true;
+  if (/고속도로|고속\s*본선|본선/.test(t)) p.hwy = true;
+  if (/우천|폭우|소나기|폭설|눈길|눈이|악천후|기상특보|태풍|강풍|(?:^|\s)비(?:\s|,|$)/.test(t)) p.wx = true;
+  if (/특장차|특수차|특수용도|중대형\s*특수/.test(t)) p.special = true;
+  if (/안전조치/.test(t)) p.safe = true;
+  if (/돌리/.test(t)) p.dolly = true;
+  if (/방사선/.test(t)) p.haz = 300;
+  else if (/화약/.test(t)) p.haz = 200;
+  else if (/위험물|유해화학|고압가스/.test(t)) p.haz = 100;
+
+  /* 구난 | 구난장비 — '크레인 2대', '윈치 1대', '구난' */
+  var crM = t.match(/크레인\s*(\d+)\s*대/);
+  var wnM = t.match(/윈치\s*(\d+)\s*대/);
+  if (crM) { p.crane = true; p.craneN = parseInt(crM[1], 10) || 1; }
+  else if (/구난|인양|전복|전도/.test(t)) { p.crane = true; p.craneN = 1; }
+  if (wnM) { p.winch = true; p.winchN = parseInt(wnM[1], 10) || 1; }
+  else if (/윈치/.test(t)) { p.winch = true; p.winchN = 1; }
+
+  /* 비고 | 특이사항 | 기타사항 + 금액 */
+  var noteM = t.match(/(?:비고|특이\s*사항|특이사항|참고\s*사항|기타\s*사항|메모)\s*[:：]?\s*(.+)$/);
+  if (noteM) {
+    var ntxt = String(noteM[1] || '');
+    p.etcCost = calcVoiceWon(ntxt);
+    p.note = ntxt.replace(/[\d,]+(?:\.\d+)?\s*(?:만|천)?\s*(?:\d+\s*천)?\s*원/g, ' ')
+      .replace(/\s+/g, ' ').replace(/^[\s:：·,-]+|[\s:：·,-]+$/g, '').trim().slice(0, 60);
+    if (!p.note) p.note = '차주 협의';
+  } else {
+    var exM = t.match(/(인력|장비|수리|부품|신고|폐기물|수습|기타)[^0-9]{0,8}([\d,]+(?:\.\d+)?\s*(?:만|천)?\s*(?:\d+\s*천)?\s*원)/);
+    if (exM) { p.etcCost = calcVoiceWon(exM[2]); p.note = exM[1]; }
+  }
+  return p;
+}
+
+/* 계산서 칸에 채우고 합계를 다시 계산한다 */
+function calcVoiceFill(p) {
+  function set(id, v) { var el = calcGet(id); if (el && v != null && v !== '') el.value = String(v); }
+  function chk(id, on) { var el = calcGet(id); if (el) el.checked = !!on; }
+  if (p.model) set('c-model', p.model);
+  if (p.carNo) set('c-car', p.carNo);
+  if (p.route) set('c-route', p.route);
+  if (p.km) set('c-km', p.km);
+  if (p.load !== '') set('c-load', p.load);
+  if (p.hbN) set('c-hb', p.hbN);
+  if (p.note) set('c-note', p.note);
+  if (p.etcCost) set('c-etc-cost', p.etcCost);
+  if (p.haz) set('c-haz', p.haz);
+  if (p.crane) { chk('c-eq-crane', true); if (p.craneN) set('c-eq-cnt', p.craneN); }
+  if (p.winch) { chk('c-eq-win', true); if (p.winchN) set('c-eq-win-cnt', p.winchN); }
+  /* 차종 글에서 구간·적재·특장을 먼저 맞추고, 말한 할증을 그 위에 얹는다 */
+  try { calcQuickLock.sec = false; calcQuickLock.load = false; calcQuickLock.special = false; } catch (e) {}
+  try { calcQuickSync(true); } catch (e) {}
+  chk('c-night', p.night); chk('c-holi', p.holi); chk('c-hwy', p.hwy); chk('c-wx', p.wx);
+  chk('c-special', p.special); chk('c-safe', p.safe); chk('c-dolly', p.dolly);
+  try { calcSyncChecks(); } catch (e) {}
+  try { calcHazSync(); } catch (e) {}
+  try { calcEqFee(); } catch (e) {}
+  try { calcDateHint(); } catch (e) {}
+  try { calcRender(); } catch (e) {}
+  try { pfqRefresh(calcGet('calc-box')); } catch (e) {}
+}
+
+/* '추가 사항 확인' 배너 — 채운 항목과 비어 있는 주요 칸을 함께 짚어 준다 */
+function calcVoiceBanner(p, raw) {
+  var box = calcGet('cv-banner');
+  if (!box) return;
+  var filled = [], i;
+  if (p.model) filled.push('차종 ' + p.model);
+  if (p.carNo) filled.push('차량번호 ' + p.carNo);
+  if (p.route) filled.push('구간 ' + p.route);
+  if (p.km) filled.push('편도 ' + p.km + 'km');
+  var loads = {'0': '적재 없음', '1': '적재 있음', '2': '만짐'}, ld = loads[p.load] || '';
+  if (ld) filled.push(ld);
+  if (p.hbN) filled.push('하체작업 ' + p.hbN + '건');
+  var adj = [];
+  if (p.night) adj.push('야간');
+  if (p.holi) adj.push('휴일');
+  if (p.hwy) adj.push('고속도로');
+  if (p.wx) adj.push('악천후');
+  if (p.special) adj.push('특장차');
+  if (adj.length) filled.push('할증 ' + adj.join('·'));
+  if (p.crane) filled.push('구난장비' + (p.craneN ? ' ' + p.craneN + '대' : ''));
+  if (p.winch) filled.push('윈치' + (p.winchN ? ' ' + p.winchN + '대' : ''));
+  if (p.note) filled.push('비고 ' + p.note);
+  if (p.etcCost) filled.push('기타비용 ' + won0(p.etcCost));
+  var missing = [];
+  if (!p.carNo) missing.push('차량번호');
+  if (!p.route) missing.push('출발·도착지');
+  if (!p.km) missing.push('편도 거리');
+  if (p.load === '') missing.push('적재 여부');
+  if (!p.hbN) missing.push('하체작업');
+  var ttl = calcGet('cvb-ttl');
+  if (ttl) ttl.textContent = '✅ 음성 입력 내용을 반영했습니다. 혹시라도 빠진 부분이 있으면 추가 사항을 확인하세요!';
+  var f = calcGet('cvb-filled');
+  if (f) {
+    f.innerHTML = filled.length
+      ? '채운 항목: <b>' + filled.join('</b> · <b>') + '</b>'
+      : '채운 항목이 없어요. 차종·거리를 함께 말씀해 주세요.';
+  }
+  var ms = calcGet('cvb-missing');
+  if (ms) {
+    ms.innerHTML = missing.length
+      ? '아직 비어 있어요: <b>' + missing.join('</b> · <b>') + '</b> — 계산서에서 직접 확인해 주세요.'
+      : '차량번호 · 구간 · 거리까지 모두 채워졌어요. 합계를 확인해 주세요.';
+  }
+  box.hidden = false;
+  /* 배너 바로 아래의 🎤 버튼까지 함께 보이게 계산서 맨 위로 */
+  try {
+    var sec = calcGet('calc-box');
+    (sec || box).scrollIntoView({block: 'start', behavior: 'smooth'});
+  } catch (e) { try { (calcGet('calc-box') || box).scrollIntoView(); } catch (e2) {} }
+}
+function calcVoiceBannerClose() {
+  var box = calcGet('cv-banner');
+  if (box) box.hidden = true;
+}
+function calcVoiceApplyText(text) {
+  var raw = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!raw) return null;
+  var p = calcVoiceParse(raw);
+  calcVoiceFill(p);
+  calcVoiceBanner(p, raw);
+  try { calcState('음성 입력을 계산서에 반영했어요. 빠진 칸은 직접 채워 주세요.'); } catch (e) {}
+  setTimeout(function () { try { calcState(''); } catch (e) {} }, 6000);
+  try { setToast('음성 내용을 계산서에 채웠어요.'); } catch (e) {}
+  try { if (window.__rkStat) window.__rkStat('calc_voice', '요금'); } catch (e) {}
+  return p;
+}
+
+/* ══ v49(#25065) 차량 정보 입력 패널 — 🎤 음성으로 전체 작성 (일반 대화 · 사진 전송 공통) ══
+   "5톤 메가트럭 적재 있음 긴급구난 투입 2대 우측으로 빠짐"을 8줄 빠른 선택 칩과
+   문의글 작성하기 · 현재상황 입력에 한 번에 채우고, '추가 사항 확인' 배너를 띄운다. */
+var phVoiceRec = null, phVoiceSaid = '', phVoiceTimer = null, phVoiceSession = 0, phVoiceUI = null;
+
+function phVoiceStopPanel() {
+  phVoiceSession++;
+  clearTimeout(phVoiceTimer);
+  phVoiceTimer = null;
+  var rec = phVoiceRec;
+  phVoiceRec = null;
+  if (rec) {
+    try { rec.onresult = null; rec.onend = null; rec.onerror = null; } catch (e) {}
+    try { rec.stop(); } catch (e) {}
+    try { rec.abort(); } catch (e) {}
+  }
+  if (phVoiceUI) {
+    try { phVoiceUI.btn.classList.remove('on'); phVoiceUI.btn.textContent = '🎤 음성으로 전체 작성'; } catch (e) {}
+    try { if (phVoiceUI.live) phVoiceUI.live.textContent = ''; } catch (e) {}
+  }
+  phVoiceUI = null;
+}
+
+function phVoiceParse(raw) {
+  var t = String(raw || '').replace(/\s+/g, ' ').trim();
+  var st = pfqParse(t);
+  var rx = {n: 0, w: 0, c: 0}, m;
+  m = t.match(/투입\s*(\d+)\s*대/); if (m) rx.n = parseInt(m[1], 10) || 0;
+  m = t.match(/윈치\s*(\d+)\s*대/); if (m) rx.w = parseInt(m[1], 10) || 0;
+  m = t.match(/크레인\s*(\d+)\s*대/); if (m) rx.c = parseInt(m[1], 10) || 0;
+  if (!rx.n && !rx.w && !rx.c && /긴급구난/.test(t)) { rx.n = 1; rx.c = 1; }
+  var car = pfqCompose({ton: st.ton, carDom: st.carDom, carImp: st.carImp, truckDom: st.truckDom,
+                       truckImp: st.truckImp, special: st.special, load: st.load, type: st.type,
+                       vehExtra: [], typeExtra: []});
+  var memo = t;
+  var drop = [st.ton, st.carDom, st.carImp, st.truckDom, st.truckImp, st.special, st.type].filter(Boolean);
+  for (var i = 0; i < drop.length; i++) memo = memo.replace(drop[i], ' ');
+  memo = memo.replace(/(적재\s*(?:있음|없음|만짐|만재|가득)|공차|빈\s*차)/g, ' ')
+    .replace(/(투입|윈치|크레인)\s*\d+\s*대/g, ' ')
+    .replace(/\s+/g, ' ').replace(/^[·,.\s]+|[·,.\s]+$/g, '').trim();
+  return {car: car, memo: memo.slice(0, 160), rx: rx, st: st};
+}
+
+function phVoiceBanner(fbody, p) {
+  var box = fbody.querySelector('.phvoice-banner');
+  if (!box) return;
+  var st = p.st, filled = [], missing = [];
+  if (st.ton) filled.push('톤수 ' + st.ton);
+  var veh = [st.carDom, st.carImp, st.truckDom, st.truckImp, st.special].filter(Boolean);
+  if (veh.length) filled.push('차종 ' + veh.join(' '));
+  if (st.load) filled.push(st.load.indexOf('적재') === 0 ? st.load : '적재 ' + st.load);
+  if (st.type) filled.push('출동유형 ' + st.type);
+  var rx = [];
+  if (p.rx.n) rx.push('투입 ' + p.rx.n + '대');
+  if (p.rx.w) rx.push('윈치 ' + p.rx.w + '대');
+  if (p.rx.c) rx.push('크레인 ' + p.rx.c + '대');
+  if (rx.length) filled.push(rx.join(' · '));
+  if (p.memo) filled.push('현재상황 ' + p.memo);
+  if (!st.ton && !veh.length) missing.push('톤수·차종');
+  if (!st.type) missing.push('출동 유형');
+  if (!p.memo) missing.push('현재상황 설명');
+  var ttl = box.querySelector('.cvb-ttl');
+  if (ttl) ttl.textContent = '✅ 음성 입력 내용을 반영했습니다. 혹시라도 빠진 부분이 있으면 추가 사항을 확인하세요!';
+  var f = box.querySelector('.phv-filled');
+  if (f) f.innerHTML = filled.length ? '채운 항목: <b>' + filled.join('</b> · <b>') + '</b>' : '채운 항목이 없어요. 톤수·차종을 함께 말씀해 주세요.';
+  var ms = box.querySelector('.phv-missing');
+  if (ms) ms.innerHTML = missing.length ? '아직 비어 있어요: <b>' + missing.join('</b> · <b>') + '</b> — 직접 확인해 주세요.' : '빠른 선택 칸과 입력칸이 모두 채워졌어요.';
+  box.hidden = false;
+  try { box.scrollIntoView({block: 'start', behavior: 'smooth'}); } catch (e) { try { box.scrollIntoView(); } catch (e2) {} }
+}
+
+function phVoiceApply(fbody, raw) {
+  var t = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!t || !fbody) return null;
+  var p = phVoiceParse(t);
+  var car = fbody.querySelector('.pf-car'), memo = fbody.querySelector('.pf-memo');
+  var bar = fbody.querySelector('.pfq');
+  if (car && p.car) {
+    car.value = p.car;
+    try { car.dispatchEvent(new Event('input', {bubbles: true})); } catch (e) {}
+  }
+  if (memo && p.memo) {
+    memo.value = p.memo;
+    try { memo.dispatchEvent(new Event('input', {bubbles: true})); } catch (e) {}
+  }
+  if (bar && (p.rx.n || p.rx.w || p.rx.c)) {
+    try { rkRxApply(bar, {n: p.rx.n || 1, w: p.rx.w || 0, c: p.rx.c || 0}); } catch (e) {}
+  }
+  try { pfqRender(bar); } catch (e) {}
+  phVoiceBanner(fbody, p);
+  try { setToast('음성 내용을 차량 정보에 채웠어요.'); } catch (e) {}
+  try { if (window.__rkStat) window.__rkStat('veh_voice', '차량'); } catch (e) {}
+  return p;
+}
+
+function phVoiceBlock(fbody) {
+  var wrap = document.createElement('div');
+  wrap.className = 'phvoice';
+  wrap.innerHTML = '<div class="cvbanner phvoice-banner" role="status" aria-live="polite" hidden>'
+    + '<button type="button" class="cvb-x" aria-label="안내 닫기">✕</button>'
+    + '<b class="cvb-ttl"></b><span class="cvb-line phv-filled"></span><span class="cvb-line phv-missing"></span></div>'
+    + '<div class="calc-voice"><button type="button" class="cv-btn phv-btn">🎤 음성으로 전체 작성</button>'
+    + '<div class="cv-live phv-live" aria-live="polite"></div>'
+    + '<p class="cv-hint">예) “5톤 메가트럭 적재 있음 긴급구난 투입 2대 우측으로 빠짐”<br>톤수·차종·적재·출동유형·투입/윈치/크레인 대수·현재상황을 한 번에 채웁니다.</p>'
+    + '<div class="cv-manual" hidden><textarea rows="2" placeholder="음성 대신 여기에 붙여넣거나 적어 주세요."></textarea>'
+    + '<button type="button" class="cv-apply">이 내용으로 채우기</button></div></div>';
+  var btn = wrap.querySelector('.phv-btn');
+  var live = wrap.querySelector('.phv-live');
+  var manual = wrap.querySelector('.cv-manual');
+  var ta = wrap.querySelector('textarea');
+  var banner = wrap.querySelector('.phvoice-banner');
+  banner.querySelector('.cvb-x').onclick = function () { banner.hidden = true; };
+  wrap.querySelector('.cv-apply').onclick = function () {
+    var v = String(ta.value || '').trim();
+    if (!v) { setToast('먼저 채울 내용을 적어 주세요.'); return; }
+    phVoiceApply(fbody, v);
+    manual.hidden = true;
+  };
+  btn.onclick = function () {
+    if (phVoiceRec) { phVoiceStopPanel(); return; }
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      manual.hidden = false;
+      setToast('이 브라우저는 음성 인식을 지원하지 않아요. 아래에 글로 적어 주세요.');
+      return;
+    }
+    manual.hidden = true;
+    try { if (listening || recog) stopListening(); } catch (e) {}
+    try { stopSpeaking(); } catch (e) {}
+    var rec = new SR();
+    phVoiceRec = rec;
+    phVoiceSaid = '';
+    phVoiceUI = {btn: btn, live: live};
+    var sid = ++phVoiceSession;
+    rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    btn.classList.add('on');
+    btn.textContent = '🎙️ 듣는 중… (다시 누르면 멈춤)';
+    live.textContent = '듣고 있어요… 말씀해 주세요.';
+    function arm() {
+      clearTimeout(phVoiceTimer);
+      phVoiceTimer = setTimeout(function () {
+        if (phVoiceSession === sid && phVoiceRec === rec) { try { rec.stop(); } catch (e) {} }
+      }, 3200);
+    }
+    rec.onresult = function (ev) {
+      if (phVoiceSession !== sid || phVoiceRec !== rec) return;
+      var fin = '', mid = '';
+      for (var i = 0; i < ev.results.length; i++) {
+        var r = ev.results[i];
+        var tx = (r && r[0] && r[0].transcript) || '';
+        if (r && r.isFinal) fin += tx; else mid += tx;
+      }
+      if (fin) phVoiceSaid += fin + ' ';
+      live.textContent = (phVoiceSaid + mid).replace(/\s+/g, ' ').trim();
+      arm();
+    };
+    rec.onerror = function () { phVoiceStopPanel(); manual.hidden = false; setToast('마이크를 켜지 못했어요. 마이크 권한을 확인해 주세요.'); };
+    rec.onend = function () {
+      if (phVoiceSession !== sid) return;
+      var txt = String(phVoiceSaid || '').trim();
+      phVoiceStopPanel();
+      if (txt) phVoiceApply(fbody, txt);
+      else manual.hidden = false;
+    };
+    try { rec.start(); arm(); } catch (e) { phVoiceStopPanel(); manual.hidden = false; }
+  };
+  return wrap;
+}
 
 function handleUser(raw, fromVoice) {
   var t = String(raw || '').trim();
@@ -19127,8 +20401,10 @@ function isReplayAsk(low) {
 var rkPendingOpen = '';        /* 이름만 말해 둔 창 — 다음 '네 | 확인 | ㅇㅇ' 한 번에 연다 */
 var rkImgWant = false;         /* 요금 계산 + '이미지로 띄워 줘' — 답변 뒤 요금 안내표 미리보기까지 연다 */
 var rkNoteMemo = '';           /* v48(#24718) — 견적 비고 | 특이사항 (표 · 말풍선 · PNG에 함께 적는다) */
-var RK_OPEN_VERB = /열어|열람|열기|켜|띄|보여|보자|보기|봐|볼래|보고|넘겨|알려|가르쳐|실행|이동|연결|발행|작성|접속|꺼내|가\s*줘|확인/;
-var RK_YES_WORD = /^(네|예|응|어|그래|좋아|맞아|확인|확인요|오케이|ok|okay|ㅇ|ㅇㅇ|당연|콜|고고|열어|연결|해줘|해|네네|어어|그래요|맞습니다|그렇지|좋습니다)/;
+var RK_OPEN_VERB = /열어|열람|열기|켜|띄|보여|보자|보기|봐|볼래|보고|넘겨|알려|가르쳐|실행|이동|연결|발행|작성|만들|뽑아|생성|접속|꺼내|가\s*줘|확인/;
+/* v49(#25053) — 모든 확인 팝업(계산서 열기 · 카카오 · 네이버지도 연결)의 긍정 답변을 넓게 받는다
+   네 · 예 · 응 · 어 · 그래 · 좋아 · 알았어 · 알겠습니다 · 그렇게 해 · 확인 · 오케이 · ㅇㅇ · 콜 · 연결 · 가자 … */
+var RK_YES_WORD = /^(네|예|응|어|그래|그래요|좋아|좋아요|맞아|맞습니다|그렇지|좋습니다|확인|확인요|오케이|ok|okay|ㅇ|ㅇㅇ|당연|콜|고고|열어|열어줘|연결|연결해|연결해줘|해|해줘|해주세요|알았어|알았습니다|알았|알겠어|알겠습니다|았어|았습니다|그렇게|그렇게해|그렇게해줘|가자|가줘|네네|어어)/;
 var RK_NO_WORD = /^(아니|아니오|아뇨|아니요|됐어|됐어요|됐습니다|괜찮아|괜찮아요|괜찮습니다|싫어|안\s*해|안해|노)/;
 
 /* 짧은 긍정 답변인지 — '예를 들어 확인.' 같은 말도 '확인'으로 본다 */
@@ -19154,8 +20430,13 @@ function rkPanelOf(s) {
   if (/이미지|그림|사진|png/i.test(t) && /(띄워|띄우|보여|열어|저장|다시|미리보기|모달)/.test(t)) return 'image';
   /* v48(#24764) — '견적서 | 요금표 | 산출내역 | 내역서 보여 줘'도 이미 산출된 견적이 있으면
      그 요금 안내표 이미지를 바로 띄운다. (산출된 견적이 없으면 아래 표준요금계산서로 이어진다) */
-  if (/(견적서|견적\s*내역|산출\s*내역|내역서|요금표|요금\s*안내표)/.test(t)
-      && /(보여|열어|띄워|띄우|보자|봐|볼래|확인)/.test(t) && rkQuoteCtx) return 'image';
+  /* v49(#24939 · #24945) — '견적서 만들어 줘 | 작성해 줘 | 뽑아 줘'도
+     직전 산출 요금이 있으면 요금 안내표 이미지, 없으면 표준요금계산서로 바로 간다.
+     (예전에는 '상세 견적' · '견적' 낱말에 걸려 전문 상담 전화로 빠졌다) */
+  if (/(견적서|견적서\s*양식|견적\s*내역|산출\s*내역|내역서|요금표|요금\s*안내표)/.test(t)
+      && /(만들|만들어|작성|뽑아|생성|보여|열어|띄워|띄우|보자|봐|볼래|확인|줘|주세요)/.test(t)) {
+    return (rkQuoteCtx || rkLastQuoteBub()) ? 'image' : 'calc';
+  }
   if (/표준\s*요금\s*계산서|표준\s*요금\s*표|요금\s*표|요금\s*계산서|계산서\s*(발행|작성)|요금\s*계산기|견적\s*계산기|계산기/.test(t)) return 'calc';
   if (/상세\s*안내|faq|에프에이큐|자주\s*묻는|문의\s*목록|메뉴\s*목차|요금표\s*안내|안내\s*목차/.test(t)) return 'faq';
   if (/차량\s*정보\s*입력|차량정보\s*입력|차량\s*정보\s*창|출동\s*접수\s*창|현장\s*출동\s*접수\s*(창|패널|열)/.test(t)) return 'veh';
@@ -19208,6 +20489,7 @@ function rkLastFormBub() {
 /* 다른 창(시트)이 열려 있어도 요청한 창이 그 위로 바로 뜨도록 먼저 정리한다 */
 function rkCloseOtherSheets(keep) {
   try { if (keep !== 'qimg') closeQuoteImg(); } catch (e) {}
+  try { if (keep !== 'navi') closeNavi(); } catch (e) { closeNaviAsk(); }
   try { if (keep !== 'call') closeCallAsk(); } catch (e) {}
   try { closeTonAsk(); } catch (e) {}
   try {
@@ -19280,12 +20562,31 @@ function rkPanelRun(kind) {
       say('먼저 차종과 거리를 말씀해 주시면 요금표 이미지를 바로 만들어 드릴게요.');
       return bub;
     }
-    bub = addBub('ai', '🖼️ 작성된 요금 안내표 이미지를 열어 드렸습니다.\n두 손가락으로 확대해 보고 ⬇️ 내 폰에 저장 · 📤 바로 공유하세요.');
-    say('작성된 요금 안내표 이미지를 열어 드렸습니다.');
+    bub = addBub('ai', '🖼️ 견적서(요금 안내표) 이미지를 띄워 드렸습니다.\n두 손가락으로 확대해 보고 ⬇️ 내 폰에 저장 · 📤 바로 공유하세요.');
+    say('견적서 요금 안내표 이미지를 띄워 드렸습니다.');
     setTimeout(function () { try { bubImageSave(q, q._imgBtn); } catch (e) {} }, 80);
     return bub;
   }
   return bub;
+}
+
+/* v49(#24939 · #24945) — '견적서 만들어 줘': 직전 산출 요금이 있으면 요금 안내표 이미지,
+   아직 없으면 표준요금계산서 작성 화면을 바로 연다. */
+function rkQuoteDocRun(kind) {
+  rkPendingOpen = '';
+  rkVehLeft = 0;
+  var q = (kind === 'image') ? rkLastQuoteBub() : null;
+  if (q) {
+    rkCloseOtherSheets('qimg');
+    addBub('ai', '🖼️ 견적서(요금 안내표) 이미지를 띄워 드렸습니다.\n두 손가락으로 확대해 보고 ⬇️ 내 폰에 저장 · 📤 바로 공유하세요.');
+    say('견적서 요금 안내표 이미지를 띄워 드렸습니다.');
+    setTimeout(function () { try { bubImageSave(q, q._imgBtn); } catch (e) {} }, 80);
+    return;
+  }
+  rkCloseOtherSheets('');
+  addBub('ai', '🧮 견적서 작성을 위해 표준요금계산서를 바로 열어 드렸습니다.\n차종·거리·적재·할증을 고르면 견적서(요금 안내표) 이미지까지 바로 만들어 드립니다.');
+  say('견적서 작성을 위해 표준요금계산서를 열었습니다.');
+  setTimeout(function () { try { openCalculator(); } catch (e) {} }, 40);
 }
 
 /* 창 이름만 말했을 때 — "… 열어 드릴까요?" 하고 바로 열기 버튼을 띄운다 */
@@ -19410,6 +20711,12 @@ function respond(text) {
     if (/승용|소형|경차|suv|세단|1톤|포터|봉고|승합/.test(low)) { awaiting = ''; tirePick('small'); return; }
   }
 
+  /* v49(#25029) — 내비 폴백 확인창이 떠 있으면 '네 | 응 | 확인' 한 마디로 바로 연결 */
+  if (naviAskPending) {
+    if (rkIsYes(low)) { awaiting = ''; naviAskYes(); return; }
+    if (rkIsNo(low)) { awaiting = ''; closeNaviAsk(); addBub('ai', '알겠습니다. 필요한 내비 앱을 직접 눌러 주세요.'); return; }
+  }
+
   /* '다시 알려줘' | '못 들었어' — 직전 답변을 그대로 다시 안내 (다른 분기보다 먼저) */
   if (isReplayAsk(low)) {
     awaiting = '';
@@ -19451,7 +20758,13 @@ function respond(text) {
       요금 이미지 · 문의했던 글 · 설치 안내 · 전화 연결 선택 창) */
   var rkPk = rkPanelOf(rkRawAsk);
   if (rkPk === 'asks') { awaiting = ''; rkShowMyAsks(); return; }
-  if (rkPk && RK_OPEN_VERB.test(rkRawAsk)) { awaiting = ''; rkPanelRun(rkPk); return; }
+  if (rkPk && RK_OPEN_VERB.test(rkRawAsk)) {
+    awaiting = '';
+    /* v49(#24939 · #24945) '견적서 만들어 줘'는 전문 상담이 아니라 견적서(요금 안내표) | 계산서로 */
+    if (/견적서/.test(rkRawAsk) && !/이미지|팩스|문자|메일|저장|공유/.test(rkRawAsk)) { rkQuoteDocRun(rkPk); return; }
+    rkPanelRun(rkPk);
+    return;
+  }
   if (rkPk && rkPanelBare(rkRawAsk)) { awaiting = ''; rkAskPanel(rkPk); return; }
 
   /* v48(#24706 · #24718) — 요금 계산과 '이미지로 띄워 줘'를 한 문장에 받았으면
@@ -19539,7 +20852,11 @@ function respond(text) {
   /* 톤수 없이 여러 톤급에 걸친 차종만 말했으면 '몇 톤 차량인가요?' 팝업으로 묻는다 (#21716 · #21728) */
   if (!forcedSec) {
     var ambQ = tonAskNeeded(low);
-    if (ambQ && /요금|비용|얼마|견적|가격|견인|구난|출동|렉카|수리|정비|고장|사고/.test(low)) {
+    /* v49(#25217) — '윙바디 수리 업체 알려 줘'처럼 업체 | 매장을 찾는 말은 톤수 팝업을 띄우지 않는다.
+       (요금 | 견적 | 금액을 함께 물을 때만 톤수를 묻는다) */
+    var rkShopAsk = /업체|매장|가게|카\s*센터|카센터|공업사|정비소|수리점|부품|폐차|타이어\s*(?:교체|매장)|어디|알려\s*줘|찾아/.test(low)
+      && !/요금|비용|얼마|견적|가격|금액|출동비/.test(low);
+    if (ambQ && !rkShopAsk && /요금|비용|얼마|견적|가격|견인|구난|출동|렉카|수리|정비|고장|사고/.test(low)) {
       awaiting = '';
       askTonQ(text, ambQ.name);
       return;
@@ -19564,6 +20881,29 @@ function respond(text) {
     replyEta();
     return;
   }
+
+  /* v49(#24901 · #24875 · #24889 · #24914) — 장소 | 주소 + 내비 | 길안내 실행 요청은
+     주변 조회로 가장 가까운 곳을 찾아 🧭 내비게이션 실행 창을 바로 연다.
+     ("안산 약국 갈 건데, 내비 실행해 줘" · "목감동 204-8, 길 안내 해줘") */
+  var rkNavAsk = String((window._lastAsk && window._lastAsk.text) || '');
+  /* v49(#25085 · #25098 · #25110) — '[목적지]까지 거리' | '[목적지]까지 5톤 견인'은
+     도로 거리를 먼저 재서 거리·시간 안내와 그 거리 그대로의 견인 요금까지 낸다. */
+  var rkDistReq = naviDestFromText(rkNavAsk) || naviDestFromText(String(text || ''));
+  if (rkDistReq && rkDistReq.to) {
+    var rkWantFee = /견인|요금|비용|얼마|견적|가격|렉카/.test(low);
+    var rkWantDist = /거리|몇\s*(?:km|킬로)|얼마나|소요|시간/.test(low);
+    if (rkWantFee || rkWantDist) {
+      awaiting = '';
+      naviDistanceRun(rkDistReq, {fee: rkWantFee, sec: sec, crane: crane, risk: risk, low: low});
+      return;
+    }
+  }
+  /* v49(#24997) — 주소만 단독으로 말했으면 일반 검색이 아니라 주소 확인 + 🧭 내비 실행 */
+  var rkAddrOnly = naviAddressOnly(rkNavAsk) || naviAddressOnly(String(text || ''));
+  if (rkAddrOnly) { awaiting = ''; naviAddressAsk(rkAddrOnly); return; }
+  var rkNvi = naviIntent(rkNavAsk);
+  if (!rkNvi) rkNvi = naviIntent(String(text || ''));
+  if (rkNvi) { awaiting = ''; naviRun(rkNvi, rkNavAsk || String(text || '')); return; }
 
   /* 방금 추천한 주변 장소에 이어지는 요청 — 전화번호 | 전화 연결 | 길안내 */
   if ((window._lastNearby || []).length && /전화|번호|걸어|연결|길\s*안내|경로\s*안내|네비|내비|실행|안내해|가자|데려다/.test(low)) {
