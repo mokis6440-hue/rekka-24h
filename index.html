@@ -1937,6 +1937,26 @@
     text-align: left;
   }
   .bub-act.speak { flex: 0 0 100%; width: 100%; order: 9; margin-left: 0; justify-content: center; text-align: center; padding: 9px 12px; font-size: 12px; border-radius: 12px; background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); border-color: #c7d2fe; color: #3730a3; }
+  /* v48(#24652) — '표준요금계산서 바로 열기' 같은 창 열기 버튼은 크게 한 줄로 (어르신도 한눈에) */
+  .bub-act.panelopen {
+    flex: 0 0 100%;
+    width: 100%;
+    order: 8;
+    justify-content: center;
+    text-align: center;
+    margin-top: 4px;
+    padding: 13px 12px;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: -0.3px;
+    border-radius: 13px;
+    border: 1.5px solid #f472b6;
+    background: linear-gradient(135deg, #fff7fb 0%, #ffe4f0 100%);
+    color: #be123c;
+    box-shadow: 0 2px 10px rgba(236, 72, 153, .16);
+  }
+  .bub-act.panelopen:active { filter: brightness(.98); transform: translateY(1px); }
+  .bub-act.panelopen.done { opacity: .6; }
   /* v44(#23737) — 🖼️ 이미지 저장: 답변을 한 장 PNG로 (말풍선 하단, 음성 듣기와 같은 모양) */
   .bub-act.saveimg { flex: 0 0 100%; width: 100%; order: 8; margin-left: 0; justify-content: center; text-align: center; padding: 9px 12px; font-size: 12px; border-radius: 12px; background: linear-gradient(135deg, #fff5f9 0%, #ffe8f2 100%); border-color: #f6b8d0; color: #9d174d; }
   .bub-act.saveimg.done { background-color: transparent; background-image: linear-gradient(#ecfdf5, #ecfdf5); border-color: #34d399; color: #047857; }
