@@ -8613,6 +8613,22 @@
               <span class="cb-note">내 폰에 저장 <span class="cb-car" aria-hidden="true">▾</span></span>
             </summary>
             <p class="calc-biz-why">상호 | 대표자 | 담당자 | 사업자등록번호 | 사업장 소재지 | 업태 | 종목 | 연락처를 넣고 <b>내 폰에 저장</b>을 누르면 바로 아래 산출 내역과 표준요금표 이미지 | 문자 | 메일에 그대로 들어갑니다. 이 폰에만 저장되고 서버로 보내지 않습니다.</p>
+            <!-- v53(#25813) — 사업자 정보도 말로 한 번에 (상호 · 대표자 · 사업자등록번호 · 업태 · 종목 · 주소 · 담당자 · 연락처) -->
+            <div class="calc-voice" id="bz-voice">
+              <button type="button" class="cv-btn" id="bz-btn" onclick="bizVoiceStart()" aria-label="음성으로 사업자 정보 입력 — 상호·대표자·사업자등록번호·업태·종목·주소·담당자·연락처를 한 번에 채웁니다">🎤 음성으로 사업자 정보 입력</button>
+              <div class="cv-live" id="bz-live" aria-live="polite"></div>
+              <p class="cv-hint" id="bz-hint">예) “상호 렉카연대 대표자 목인수 사업자등록번호 123-45-67890 업태 서비스업 종목 자동차 견인 주소 경기도 안산시 단원구 원곡로 12 담당자 김철수 연락처 010-1234-5678”</p>
+              <div class="cv-manual" id="bz-manual" hidden>
+                <textarea id="bz-text" rows="2" placeholder="음성 대신 여기에 붙여넣거나 적어 주세요. 예) 상호 렉카연대 대표자 목인수 사업자등록번호 123-45-67890 주소 경기도 안산시 단원구 원곡로 12"></textarea>
+                <button type="button" class="cv-apply" onclick="bizVoiceApplyManual()">이 내용으로 사업자 정보 채우기</button>
+              </div>
+              <div class="cvbanner" id="bz-banner" hidden role="status" aria-live="polite">
+                <button type="button" class="cvb-x" onclick="bizVoiceBannerClose()" aria-label="안내 닫기">✕</button>
+                <b class="cvb-ttl" id="bzb-ttl"></b>
+                <span class="cvb-line" id="bzb-filled"></span>
+                <span class="cvb-line" id="bzb-missing"></span>
+              </div>
+            </div>
             <div class="calc-biz-grid">
               <label for="bz2-name"><span>상호</span><input id="bz2-name" type="text" autocomplete="off" maxlength="30" placeholder="예) ○○렉카" aria-label="상호"></label>
               <label for="bz2-ceo"><span>대표자</span><input id="bz2-ceo" type="text" autocomplete="off" maxlength="20" placeholder="대표자 성명" aria-label="대표자"></label>
@@ -9059,6 +9075,20 @@
       <button type="button" class="ca-btn ca-yes" onclick="feeSendImage()"><span class="ca-lbl">🖼️ 표 이미지로 보내기</span><span class="ca-tel">카톡 | 문자로 바로</span></button>
       <button type="button" class="ca-btn ca-mid" onclick="feeSendSms()"><span class="ca-lbl">📩 깔끔한 문자로 보내기</span><span class="ca-tel">항목별로 정돈된 문자</span></button>
       <button type="button" class="ca-btn ca-no" onclick="closeFeeSend()"><span class="ca-lbl">닫기</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- v53(#25801) — 요금 산출 직후: 표준요금계산서로 열까요, 요금표 이미지로 열까요? -->
+<div class="call-ask" id="quote-open-sheet" role="dialog" aria-modal="true" aria-labelledby="qo-title" hidden onclick="if (event.target === this) closeQuoteOpenAsk()">
+  <div class="ca-card" role="document">
+    <button type="button" class="ca-x" onclick="closeQuoteOpenAsk()" aria-label="닫기">✕</button>
+    <h3 class="ca-title" id="qo-title">요금을 산출했습니다</h3>
+    <p class="ca-sub" id="qo-sub">어떻게 열어 드릴까요?</p>
+    <div class="ca-acts">
+      <button type="button" class="ca-btn ca-yes" onclick="quoteOpenPick('calc')"><span class="ca-lbl">🧮 표준요금계산서로 열기</span><span class="ca-tel">방금 산출한 내역이 그대로 채워진 계산서</span></button>
+      <button type="button" class="ca-btn ca-mid" onclick="quoteOpenPick('image')"><span class="ca-lbl">🖼️ 요금표 이미지로 열기</span><span class="ca-tel">지금 보신 요금 안내표 그대로</span></button>
+      <button type="button" class="ca-btn ca-no" onclick="closeQuoteOpenAsk()"><span class="ca-lbl">닫기</span><span class="ca-tel">그냥 계속 채팅하기</span></button>
     </div>
   </div>
 </div>
@@ -11109,6 +11139,10 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   var r = feeKm(sec, km);
   var hbn = hbCount(c);
   var hb = hbn * hbFee(sec);
+  /* v53(#25767 · #25772 · #25782) — 산출한 그대로 표준요금계산서 칸에 기록해 둔다 */
+  rkQuoteCtx.cond = cond;
+  rkQuoteCtx.hbN = hbn;
+  rkQuoteCtx.route = RKDIST_ROUTE || '';
   var base = r.fare + hb;
   var adj = feeAdj(cond, sec), sum = 0, i, names = [];
   for (i = 0; i < adj.length; i++) {
@@ -11120,6 +11154,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   window._lastQuoteTier = sec;
   var lbl = quoteCarLabel(low);
   if (lbl) c.label = lbl;
+  if (rkQuoteCtx) rkQuoteCtx.label = lbl || c.label || '';
   lastDetail = {kind: 'fee', sec: sec, crane: !!withCrane, risk: risk || null, cond: cond, label: lbl, km: km};
 
   /* 첫 문장: 고객이 말한 차종 | 톤수 → 구간 → 그 거리의 견인 비용 */
@@ -11146,6 +11181,8 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   var stwK = selfTowBlock(low);
   if (stwK) s += stwK;
   s += '\n거리별 요금표나 할증 기준을 더 자세히 안내해 드릴까요?';
+  rkQuoteTotal = total;
+  try { rkCalcSyncFromQuote(); } catch (e) {}
   var bub = addBub('ai', s);
   appendDetailButton(bub);
   appendFeeActions(bub, sec, withCrane, risk, null,
@@ -11174,6 +11211,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   else sp += ' 자세한 구간표는 화면에서 확인해 주세요.';
   if (RKDIST_PREFIX) sp = '목적지까지 예상 거리 ' + numTxt(km) + '킬로 기준입니다. ' + sp;
   say(sp, null, true);
+  try { rkQuoteOpenAskLater(); } catch (e) {}
 }
 
 function feeTotal(sec, cond, withHb) {
@@ -11211,6 +11249,7 @@ function replyFee(sec, withCrane, risk, low) {
   var tot = feeTotal(sec, cond, hbn);
   var lbl = quoteCarLabel(low);
   if (lbl) c.label = lbl;
+  if (rkQuoteCtx) rkQuoteCtx.label = lbl || c.label || '';
   lastDetail = {kind: 'fee', sec: sec, crane: !!withCrane, risk: risk || null, cond: cond, label: lbl, km: 0};
   window._lastQuoteTier = sec;
   var sl = surgeLine();
@@ -11242,6 +11281,8 @@ function replyFee(sec, withCrane, risk, low) {
   var stw1 = selfTowBlock(low);
   if (stw1) s += stw1;
   else s += '\n견인 거리는 몇 km인가요? 어디까지 이동 예정인지(거리 | 적재 여부 | 특장차 | 고속도로 여부)를 알려주시면 전체 km와 할증까지 합산해 안내해 드립니다.';
+  rkQuoteTotal = tot.total;
+  try { rkCalcSyncFromQuote(); } catch (e) {}
   var bub = addBub('ai', s);
   appendDetailButton(bub);
   appendFeeActions(bub, sec, withCrane, risk, null,
@@ -11257,6 +11298,7 @@ function replyFee(sec, withCrane, risk, low) {
   if (stw1) sp += '다만 셀프렉카(어부바카) 견인은 일반 견인 요금표와 달라 전화·현장 협의가 필요합니다. 1599-4984로 전화 주시면 바로 안내해 드리겠습니다.';
   else sp += '견인 거리는 몇 킬로인가요? 어디까지 이동하시는지 알려 주시면 전체 거리와 할증까지 합산해 안내해 드립니다.';
   say(sp, null, true);
+  try { rkQuoteOpenAskLater(); } catch (e) {}
 }
 
 /* ── v46 구난 판별 (사장님 지시 #24136 · #24142 · #24164 · #24176 · #24188) ──
@@ -11388,6 +11430,14 @@ function replyRescueFee(sec, risk, low) {
   window._lastQuoteTier = sec;
   var lbl = quoteCarLabel(q);
   if (lbl) c.label = lbl;
+  /* v53(#25782) — 구난 요금도 표준요금계산서에 그대로 기록 (구난차 · 크레인 · 윈치 대수) */
+  if (rkQuoteCtx) {
+    rkQuoteCtx.label = lbl || c.label || '';
+    rkQuoteCtx.cond = {};
+    rkQuoteCtx.hbN = 0;
+    rkQuoteCtx.craneN = u.c || u.n || 1;
+    rkQuoteCtx.winchN = u.w || 0;
+  }
   var basis = carBasisNote(q);
   var head = (lbl ? lbl + ' · ' : '') + '긴급구난 · ' + f.name + ' (' + f.range + ') 구난 비용입니다.';
   if (basis) head += ' ' + basis + '입니다.';
@@ -11420,6 +11470,8 @@ function replyRescueFee(sec, risk, low) {
   s += '※ 부가세 포함 | 국토교통부 구난요금(구난형 특수자동차 운임·요금표) 기준\n';
   s += '\n📷 ' + PHOTO_TIP + '\n';
   s += '\n' + BIZ_TAIL;
+  rkQuoteTotal = u.multi ? m.total : (m.baseTot + m.craneTot);
+  try { rkCalcSyncFromQuote(); } catch (e) {}
   var bub = addBub('ai', s);
   appendFeeActions(bub, sec, true, risk, rescueSummary(sec, lbl, q), quoteRescueModel(sec, lbl, q, rkExtras));
   appendLoadAsk(bub, q, 'rescue', {});
@@ -11433,6 +11485,7 @@ function replyRescueFee(sec, risk, low) {
   if (rkExtras.length) sp += rkExtrasSpoken(u.multi ? m.total : (m.baseTot + m.craneTot));
   sp += '구난장비 사용료에는 야간이나 휴일, 악천후 할증이 붙지 않고, 견인과 구난은 별도 품으로 계산합니다.';
   say(sp, null, true);
+  try { rkQuoteOpenAskLater(); } catch (e) {}
 }
 
 /* 상세 안내 아래에 붙이는 계산기 열기 버튼 */
@@ -13601,7 +13654,7 @@ function naviRun(intent, raw) {
 /* ══ v49(#25085 · #25098 · #25110) '[목적지]까지 거리' · '[목적지]까지 5톤 견인' ══
    어순(목적지 먼저 | 차종 먼저)과 관계없이 목적지 좌표 → OSRM 도로 거리(km)를 재서
    거리·시간 안내와 그 거리 그대로의 견인 요금까지 한 번에 낸다. */
-var RKDIST_PREFIX = '', RKDIST_TARGET = null;
+var RKDIST_PREFIX = '', RKDIST_TARGET = null, RKDIST_ROUTE = '';
 
 function rkMinText(min) {
   var m = Math.max(1, Math.round(Number(min) || 0));
@@ -13690,8 +13743,9 @@ function naviDistanceRun(dd, opt) {
         if (opt.fee && tier) {
           RKDIST_PREFIX = head + '\n' + note;
           RKDIST_TARGET = dest;
+          RKDIST_ROUTE = (from ? from + ' → ' : '') + to;
           try { replyFeeKm(tier, km, opt.low, opt.risk, opt.crane); }
-          finally { RKDIST_PREFIX = ''; RKDIST_TARGET = null; }
+          finally { RKDIST_PREFIX = ''; RKDIST_TARGET = null; RKDIST_ROUTE = ''; }
           /* v51(#25633) — 거리 안내가 요금 답변으로 이어지면 임시 로딩 말풍선은 지운다 */
           try { if (bub && bub.parentNode) bub.parentNode.removeChild(bub); } catch (e) {}
           return;
@@ -19747,6 +19801,7 @@ function renderQuoteTablePng(o) {
    자유로운 품목 이름 + 금액을 받아 직전 견적에 누적 합산한다. */
 var rkExtras = [];          /* [{name:'인력 1명', amt:200000}] */
 var rkQuoteCtx = null;      /* 마지막 기본 견적 — 기타사항이 붙으면 이 값으로 다시 그린다 */
+var rkQuoteTotal = 0;       /* 그 견적의 합계 — '계산서로 열까요 | 이미지로 열까요' 창에 보여 준다 */
 var rkReRendering = false;
 
 function rkExtraSum() {
@@ -19882,6 +19937,141 @@ function rkApplyNote(v) {
     else replyFee(c.sec, c.crane, c.risk, c.low);
   } finally { rkReRendering = false; }
   return true;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   v53(#25767 · #25772 · #25782) 표준요금계산서 자동 기록
+   · 채팅(음성 | 글)에서 견적 · 구난 요금이 나오거나 거리·적재·기타사항·비고로
+     수정되면, 그 내역을 계산서 칸(#calc-box)에 그대로 적어 둔다.
+   · '표준요금계산서에 작성해 줘 | 표준 요금표에 작성해서 저장해 | 계산서에 옮겨 줘'는
+     '저장' 낱말에 걸려 이미지 저장으로 새지 않고, 채운 계산서를 바로 연다.
+   ══════════════════════════════════════════════════════════════════════ */
+function rkCalcPFromQuote() {
+  var c = rkQuoteCtx;
+  if (!c || !c.sec) return null;
+  var cond = c.cond || {};
+  var p = {
+    sec: c.sec,
+    model: c.label || '', carNo: '', route: c.route || '',
+    km: c.km || 0,
+    load: (cond.load == null ? '' : String(cond.load)),
+    hbN: (c.hbN == null ? 1 : c.hbN),
+    note: rkNoteMemo || '', etcCost: 0, extras: [],
+    night: !!cond.night, holi: !!cond.holiday, hwy: !!cond.hwy, wx: !!cond.wx,
+    special: !!cond.special,
+    crane: (c.fn === 'rescue') || !!c.crane, craneN: c.craneN || 0,
+    winch: (c.winchN || 0) > 0, winchN: c.winchN || 0
+  };
+  for (var i = 0; i < rkExtras.length; i++) {
+    p.extras.push(rkExtras[i].name + ' ' + won0(rkExtras[i].amt));
+    p.etcCost += rkExtras[i].amt;
+  }
+  return p;
+}
+
+/* 계산서 입력칸에 채우고 합계를 다시 계산한다 */
+function rkCalcFillSheet(p) {
+  if (!p) return false;
+  function set(id, v) { var el = calcGet(id); if (el && v != null && v !== '') el.value = String(v); }
+  function chk(id, on) { var el = calcGet(id); if (el) el.checked = !!on; }
+  if (p.model) set('c-model', p.model);
+  if (p.route) set('c-route', p.route);
+  set('c-sec', p.sec);
+  if (p.km > 0) set('c-km', p.km);
+  if (p.load !== '') set('c-load', p.load);
+  set('c-hb', p.hbN);
+  var bits = [];
+  if (p.note) bits.push(p.note);
+  for (var i = 0; i < p.extras.length; i++) bits.push(p.extras[i]);
+  if (bits.length) set('c-note', bits.join(' · ').slice(0, 300));
+  if (p.etcCost) set('c-etc-cost', p.etcCost);
+  chk('c-night', p.night); chk('c-holi', p.holi); chk('c-hwy', p.hwy); chk('c-wx', p.wx);
+  chk('c-special', p.special);
+  if (p.crane) { chk('c-eq-crane', true); if (p.craneN > 1) set('c-eq-cnt', p.craneN); }
+  if (p.winch) { chk('c-eq-win', true); if (p.winchN) set('c-eq-win-cnt', p.winchN); }
+  try { calcSyncChecks(); } catch (e) {}
+  try { calcHazSync(); } catch (e) {}
+  try { calcEqFee(); } catch (e) {}
+  try { calcDateHint(); } catch (e) {}
+  try { calcRender(); } catch (e) {}
+  return true;
+}
+
+/* 견적이 나올 때마다 조용히 계산서 칸에 적어 둔다 (화면은 그대로) */
+function rkCalcSyncFromQuote() {
+  return rkCalcFillSheet(rkCalcPFromQuote());
+}
+
+/* '표준요금계산서에 작성해 줘' — 방금 산출한 내역을 채운 계산서를 열고 안내를 띄운다 */
+function rkCalcFillOpen() {
+  var p = rkCalcPFromQuote();
+  if (!p) {
+    addBub('ai', '아직 방금 산출한 견적이 없어요.\n차종과 거리를 말씀해 주시면 그 값 그대로 표준요금계산서를 채워 드릴게요. 예) “5톤 20km 견인”');
+    say('아직 방금 산출한 견적이 없어요. 차종과 거리를 말씀해 주시면 계산서를 채워 드릴게요.');
+    return;
+  }
+  rkCalcFillSheet(p);
+  try { rkCloseOtherSheets(''); } catch (e) {}
+  try { openCalculator(); } catch (e) {}
+  var ttl = '🧮 방금 산출한 내역을 표준요금계산서에 채워 열었습니다. 차량번호나 비고를 마저 확인해 주세요!';
+  try { calcVoiceBanner(p, '', ttl); } catch (e) {}
+  addBub('ai', ttl);
+  say('방금 산출한 내역을 표준요금계산서에 채워 열었습니다. 차량번호나 비고를 확인해 주세요.');
+}
+
+/* 계산서 칸에 '적어 달라'는 말인지 — 견적서(이미지) · 팩스 · 문자 길은 건드리지 않는다 */
+var RK_CALC_FILL_WORD = /표준\s*요금\s*계산서|표준\s*요금\s*표|표준\s*요금\s*계산표|요금\s*계산서|계산서|계산표/;
+var RK_CALC_FILL_VERB = /작성|기록|기입|옮겨|옮기|넣어|채워|적어|저|만들|발행|뽑아|올려|써/;
+function rkCalcFillAsk(t) {
+  var s = String(t || '');
+  if (!RK_CALC_FILL_WORD.test(s)) return false;
+  if (/견적서|이미지|사진|png|그림|팩스|문자|메일/.test(s)) return false;
+  return RK_CALC_FILL_VERB.test(s);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   v53(#25801) 요금을 산출하면 '표준요금계산서로 열까요, 요금표 이미지로 열까요?'
+   — 요금 금액을 보여 주고 두 가지로 여는 선택 창. '닫기'는 계속 채팅.
+   ══════════════════════════════════════════════════════════════════════ */
+var quoteOpenPending = false;
+function openQuoteOpenAsk() {
+  var box = document.getElementById('quote-open-sheet');
+  if (!box) return false;
+  var sub = document.getElementById('qo-sub');
+  if (sub) {
+    var who = (rkQuoteCtx && rkQuoteCtx.label) ? rkQuoteCtx.label + ' · ' : '';
+    var km = (rkQuoteCtx && rkQuoteCtx.km > 0) ? '편도 ' + numTxt(rkQuoteCtx.km) + 'km · ' : '';
+    sub.innerHTML = (rkQuoteTotal ? '💵 <b>' + who + km + '합계 ' + won0(rkQuoteTotal) + '</b><br>' : '')
+      + '표준요금계산서로 열까요, 요금표 이미지로 열까요?';
+  }
+  try { rkCloseOtherSheets(''); } catch (e) {}
+  box.hidden = false;
+  quoteOpenPending = true;
+  return true;
+}
+function closeQuoteOpenAsk() {
+  var box = document.getElementById('quote-open-sheet');
+  if (box) box.hidden = true;
+  quoteOpenPending = false;
+}
+function quoteOpenPick(kind) {
+  closeQuoteOpenAsk();
+  if (kind === 'calc') { rkCalcFillOpen(); return; }
+  rkPanelRun('image');
+}
+/* 요금 답변이 화면에 올라온 뒤에 선택 창을 띄운다 (다시 그리기·이미지 요청 때는 띄우지 않는다) */
+function rkQuoteOpenAskLater() {
+  if (rkReRendering) return;
+  if (rkImgWant) return;                       /* '이미지로 띄워 줘'라고 했으면 그림으로 바로 */
+  if (quoteOpenPending) return;
+  setTimeout(function () {
+    if (quoteOpenPending) return;
+    try {
+      var img = document.getElementById('qimg-sheet');
+      if (img && !img.hidden) return;           /* 이미 요금표 이미지가 열려 있으면 */
+    } catch (e) {}
+    try { openQuoteOpenAsk(); } catch (e) {}
+  }, 560);
 }
 
 function quoteFeeModel(o) {
@@ -20627,8 +20817,8 @@ function calcVoiceFill(p) {
   try { pfqRefresh(calcGet('calc-box')); } catch (e) {}
 }
 
-/* '추가 사항 확인' 배너 — 채운 항목과 비어 있는 주요 칸을 함께 짚어 준다 */
-function calcVoiceBanner(p, raw) {
+/* '추가 사항 확인' 배너 — 채운 항목과 비어 있는 주요 칸을 함께 짚어 준다 (ttl을 주면 안내 문구를 바꿔 쓴다) */
+function calcVoiceBanner(p, raw, ttlText) {
   var box = calcGet('cv-banner');
   if (!box) return;
   var filled = [], i;
@@ -20657,7 +20847,7 @@ function calcVoiceBanner(p, raw) {
   if (p.load === '') missing.push('적재 여부');
   if (!p.hbN) missing.push('하체작업');
   var ttl = calcGet('cvb-ttl');
-  if (ttl) ttl.textContent = '✅ 음성 입력 내용을 반영했습니다. 혹시라도 빠진 부분이 있으면 추가 사항을 확인하세요!';
+  if (ttl) ttl.textContent = ttlText || '✅ 음성 입력 내용을 반영했습니다. 혹시라도 빠진 부분이 있으면 추가 사항을 확인하세요!';
   var f = calcGet('cvb-filled');
   if (f) {
     f.innerHTML = filled.length
@@ -20681,6 +20871,224 @@ function calcVoiceBannerClose() {
   var box = calcGet('cv-banner');
   if (box) box.hidden = true;
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v53(#25813) 사업자 정보도 음성으로 — 상호 · 대표자 · 사업자등록번호 ·
+   업태 · 종목 · 사업장 소재지 · 담당자 · 연락처를 한 문장에서 나누어 채운다.
+   ══════════════════════════════════════════════════════════════════════ */
+var BIZ_VOICE_LABELS = [
+  ['no',   /(?:사업자\s*등록\s*번호|사업자\s*번호|사업자등록|등록번호|사업자)/],
+  ['name', /(?:상호명|상호|업체명|회사명|가게\s*이름|상호는)/],
+  ['ceo',  /(?:대표자명|대표자|대표|사장님|사장)/],
+  ['mgr',  /(?:담당자|담당)/],
+  ['tel',  /(?:연락처|전화번호|휴대폰|휴대전화|전화|폰\s*번호)/],
+  ['addr', /(?:사업장\s*소재지|사업장\s*주소|소재지|주소|사업장)/],
+  ['type', /(?:업태|업종)/],
+  ['item', /(?:종목|품목)/]
+];
+function bizVoiceDigits(v) { return String(v || '').replace(/[^0-9]/g, ''); }
+/* 말한 값의 꼬리(…이고 | …입니다 | …예요)를 떼어 낸다 */
+function bizVoiceTrim(v) {
+  return String(v || '')
+    .replace(/[\s,·]+$/, '')
+    .replace(/(?:이고|이며|이고요|이구요|입니다|이에요|예요|입니다만|이지요|지요)$/, '')
+    .replace(/[\s,·]+$/, '')
+    .trim();
+}
+
+/* 한 문장 → {name, ceo, mgr, no, tel, addr, type, item} */
+function bizVoiceParse(text) {
+  var t = String(text || '').replace(/[\n\r]+/g, ' ').replace(/\s+/g, ' ').trim();
+  var out = {};
+  if (!t) return out;
+  /* 라벨 위치를 모두 찾아 라벨 사이 글을 그 항목의 값으로 */
+  var hits = [];
+  for (var li = 0; li < BIZ_VOICE_LABELS.length; li++) {
+    var key = BIZ_VOICE_LABELS[li][0], re = new RegExp(BIZ_VOICE_LABELS[li][1].source, 'g'), m;
+    while ((m = re.exec(t)) !== null) hits.push({key: key, at: m.index, end: m.index + m[0].length});
+    if (!re.global) break;
+  }
+  hits.sort(function (a, b) { return a.at - b.at; });
+  /* 겹친 라벨(예: '사업자등록번호' 안의 '사업자')은 긴 쪽만 남긴다 */
+  var keep = [];
+  for (var hi = 0; hi < hits.length; hi++) {
+    var prev = keep.length ? keep[keep.length - 1] : null;
+    if (prev && hits[hi].at < prev.end) {
+      if (hits[hi].end - hits[hi].at > prev.end - prev.at) keep[keep.length - 1] = hits[hi];
+      continue;
+    }
+    keep.push(hits[hi]);
+  }
+  for (var ki = 0; ki < keep.length; ki++) {
+    var h = keep[ki];
+    var stop = (ki + 1 < keep.length) ? keep[ki + 1].at : t.length;
+    var v = t.slice(h.end, stop)
+      .replace(/^[\s:：,·\-은는이가을를의로에]*/, '')
+      .replace(/[\s:：,·\-]+$/, '')
+      .trim();
+    if (v) out[h.key] = v;
+  }
+  for (var k2 in out) if (Object.prototype.hasOwnProperty.call(out, k2)) out[k2] = bizVoiceTrim(out[k2]);
+  /* 라벨 없이 말한 사업자등록번호 · 전화번호도 줍는다 */
+  if (!out.no) {
+    var n = t.match(/(\d{3})\s*[-\s]?\s*(\d{2})\s*[-\s]?\s*(\d{5})/);
+    if (n) out.no = n[1] + '-' + n[2] + '-' + n[3];
+    else {
+      var d10 = t.match(/(?:^|\D)(\d{10})(?:\D|$)/);
+      if (d10) out.no = d10[1].slice(0, 3) + '-' + d10[1].slice(3, 5) + '-' + d10[1].slice(5);
+    }
+  }
+  if (!out.tel) {
+    var ph = t.match(/(01[016789]|02|0[3-6]\d)\s*[-\s]?\s*(\d{3,4})\s*[-\s]?\s*(\d{4})/);
+    if (ph) out.tel = ph[1] + '-' + ph[2] + '-' + ph[3];
+  }
+  /* 사업자등록번호 · 연락처는 숫자만 남기고 다시 맞춘다 */
+  if (out.no) {
+    var nd = bizVoiceDigits(out.no);
+    if (nd.length === 10) out.no = nd.slice(0, 3) + '-' + nd.slice(3, 5) + '-' + nd.slice(5);
+  }
+  if (out.tel) {
+    var td = bizVoiceDigits(out.tel);
+    if (td.length === 11) out.tel = td.slice(0, 3) + '-' + td.slice(3, 7) + '-' + td.slice(7);
+    else if (td.length === 10 && td.slice(0, 2) === '02') out.tel = td.slice(0, 2) + '-' + td.slice(2, 6) + '-' + td.slice(6);
+    else if (td.length === 10) out.tel = td.slice(0, 3) + '-' + td.slice(3, 6) + '-' + td.slice(6);
+  }
+  if (out.ceo) out.ceo = out.ceo.replace(/\s*(님|씨)$/, '').replace(/\s+/g, '').slice(0, 20);
+  if (out.mgr) out.mgr = out.mgr.replace(/\s*(님|씨)$/, '').replace(/\s+/g, '').slice(0, 20);
+  if (out.name) out.name = out.name.slice(0, 30);
+  if (out.addr) out.addr = out.addr.slice(0, 80);
+  if (out.type) out.type = out.type.slice(0, 20);
+  if (out.item) out.item = out.item.slice(0, 20);
+  return out;
+}
+
+var BIZ_VOICE_FIELDS = [
+  ['name', 'bz2-name', '상호'], ['ceo', 'bz2-ceo', '대표자'], ['mgr', 'bz2-mgr', '담당자'],
+  ['no', 'bz2-no', '사업자등록번호'], ['tel', 'bz2-tel', '연락처'], ['addr', 'bz2-addr', '사업장 소재지'],
+  ['type', 'bz2-type', '업태'], ['item', 'bz2-item', '종목']
+];
+
+/* 사업자 정보칸에 채우고 안내 배너를 띄운다 */
+function bizVoiceFill(p) {
+  var filled = [], missing = [], i;
+  for (i = 0; i < BIZ_VOICE_FIELDS.length; i++) {
+    var key = BIZ_VOICE_FIELDS[i][0], id = BIZ_VOICE_FIELDS[i][1], lbl = BIZ_VOICE_FIELDS[i][2];
+    var el = document.getElementById(id);
+    if (p && p[key]) {
+      if (el) { el.value = String(p[key]); try { el.dispatchEvent(new Event('input', {bubbles: true})); } catch (e) {} }
+      filled.push(lbl + ' ' + p[key]);
+    } else {
+      missing.push(lbl);
+    }
+  }
+  var box = document.getElementById('bz-banner');
+  var ttl = document.getElementById('bzb-ttl');
+  var f = document.getElementById('bzb-filled');
+  var ms = document.getElementById('bzb-missing');
+  if (ttl) ttl.textContent = '✅ 음성 입력 내용을 반영했습니다. 혹시라도 빠진 부분이 있으면 확인하세요!';
+  if (f) f.innerHTML = filled.length ? '채운 항목: <b>' + filled.join('</b> · <b>') + '</b>' : '채운 항목이 없어요. 상호·대표자·사업자등록번호를 함께 말씀해 주세요.';
+  if (ms) ms.innerHTML = missing.length ? '아직 비어 있어요: <b>' + missing.join('</b> · <b>') + '</b> — 직접 적어 주세요.' : '사업자 정보가 모두 채워졌어요. 내 폰에 저장을 눌러 주세요.';
+  if (box) { box.hidden = false; try { box.scrollIntoView({block: 'nearest'}); } catch (e) {} }
+  return filled.length;
+}
+function bizVoiceBannerClose() {
+  var box = document.getElementById('bz-banner');
+  if (box) box.hidden = true;
+}
+function bizVoiceApplyText(text) {
+  var p = bizVoiceParse(text);
+  var n = bizVoiceFill(p);
+  if (!n) {
+    setToast('채울 사업자 정보를 찾지 못했어요. 예) “상호 렉카연대 대표자 목인수 사업자등록번호 123-45-67890”');
+    return 0;
+  }
+  setToast('음성 내용을 사업자 정보에 채웠어요.');
+  return n;
+}
+function bizVoiceManual(show) {
+  var box = document.getElementById('bz-manual');
+  if (!box) return;
+  box.hidden = !show;
+  if (show) { var ta = document.getElementById('bz-text'); if (ta) { try { ta.focus(); } catch (e) {} } }
+}
+function bizVoiceApplyManual() {
+  var ta = document.getElementById('bz-text');
+  var v = ta ? String(ta.value || '').trim() : '';
+  if (!v) { setToast('먼저 채울 내용을 적어 주세요. 예) 상호 렉카연대 대표자 목인수 사업자등록번호 123-45-67890'); return; }
+  bizVoiceApplyText(v);
+  bizVoiceManual(false);
+}
+
+var bizVoiceRec = null, bizVoiceSaid = '', bizVoiceTimer = null, bizVoiceSession = 0;
+function bizVoiceSetBtn(on) {
+  var btn = document.getElementById('bz-btn');
+  if (!btn) return;
+  btn.classList.toggle('on', !!on);
+  btn.textContent = on ? '🎙️ 듣는 중… (다시 누르면 멈춤)' : '🎤 음성으로 사업자 정보 입력';
+}
+function bizVoiceStop(err, msg) {
+  bizVoiceSession++;
+  clearTimeout(bizVoiceTimer);
+  bizVoiceTimer = null;
+  if (bizVoiceRec) { try { bizVoiceRec.onend = null; bizVoiceRec.stop(); } catch (e) {} }
+  bizVoiceRec = null;
+  bizVoiceSetBtn(false);
+  var live = document.getElementById('bz-live');
+  if (msg) setToast(msg);
+  else if (live && !err) live.textContent = '';
+}
+function bizVoiceStart() {
+  if (bizVoiceRec) { bizVoiceStop(false, ''); return; }
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    bizVoiceManual(true);
+    setToast('이 브라우저는 음성 인식을 지원하지 않아요. 아래에 글로 붙여넣어 주세요.');
+    return;
+  }
+  bizVoiceManual(false);
+  try { if (listening || recog) stopListening(); } catch (e) {}
+  try { stopSpeaking(); } catch (e) {}
+  try { if (calcVoiceRec) calcVoiceStop(false, ''); } catch (e) {}
+  var rec = new SR();
+  bizVoiceRec = rec;
+  bizVoiceSaid = '';
+  var sid = ++bizVoiceSession;
+  rec.lang = 'ko-KR';
+  rec.interimResults = true;
+  rec.continuous = true;
+  rec.maxAlternatives = 1;
+  bizVoiceSetBtn(true);
+  var live = document.getElementById('bz-live');
+  if (live) live.textContent = '듣고 있어요… 상호 · 대표자 · 사업자등록번호 · 주소 · 연락처를 말씀해 주세요.';
+  function arm() {
+    clearTimeout(bizVoiceTimer);
+    bizVoiceTimer = setTimeout(function () {
+      if (bizVoiceSession === sid && bizVoiceRec === rec) { try { rec.stop(); } catch (e) {} }
+    }, 3400);
+  }
+  rec.onresult = function (ev) {
+    if (bizVoiceSession !== sid || bizVoiceRec !== rec) return;
+    var fin = '', mid = '';
+    for (var i = 0; i < ev.results.length; i++) {
+      var r = ev.results[i];
+      var tx = (r && r[0] && r[0].transcript) || '';
+      if (r && r.isFinal) fin += tx; else mid += tx;
+    }
+    if (fin) bizVoiceSaid += fin + ' ';
+    if (live) live.textContent = (bizVoiceSaid + mid).replace(/\s+/g, ' ').trim();
+    arm();
+  };
+  rec.onerror = function () { bizVoiceStop(true, '마이크를 켜지 못했어요. 마이크 권한을 확인하거나 아래에 글로 적어 주세요.'); };
+  rec.onend = function () {
+    if (bizVoiceSession !== sid) return;
+    var txt = String(bizVoiceSaid || '').trim();
+    bizVoiceStop(false, '');
+    if (txt) bizVoiceApplyText(txt);
+    else bizVoiceManual(true);
+  };
+  try { rec.start(); arm(); } catch (e) { bizVoiceStop(true, '마이크를 켜지 못했어요.'); }
+}
+
 function calcVoiceApplyText(text) {
   var raw = String(text || '').replace(/\s+/g, ' ').trim();
   if (!raw) return null;
@@ -21431,6 +21839,20 @@ function respond(text) {
     if (rkIsNo(low)) { awaiting = ''; placeAskNo(); return; }
   }
 
+  /* v53(#25801) — '표준요금계산서로 열까요, 요금표 이미지로 열까요?' 창이 떠 있으면
+     '계산서' | '이미지' 한 마디로 바로 열고, '닫아' | '아니'면 닫는다 */
+  if (quoteOpenPending) {
+    var rkQo = String(low || '').replace(/\s+/g, ' ').trim();
+    if (/닫|그만|취소|아니|됐|괜찮|나중/.test(rkQo) && rkQo.length <= 16) {
+      closeQuoteOpenAsk(); awaiting = '';
+      addBub('ai', '알겠습니다. 필요하실 때 말씀해 주세요.');
+      return;
+    }
+    if (/계산서|계산표/.test(rkQo)) { awaiting = ''; quoteOpenPick('calc'); return; }
+    if (/이미지|그림|사진|png|요금표/.test(rkQo)) { awaiting = ''; quoteOpenPick('image'); return; }
+    closeQuoteOpenAsk();
+  }
+
   /* '다시 알려줘' | '못 들었어' — 직전 답변을 그대로 다시 안내 (다른 분기보다 먼저) */
   if (isReplayAsk(low)) {
     awaiting = '';
@@ -21464,6 +21886,10 @@ function respond(text) {
       return;
     }
   }
+  /* v53(#25767 · #25772) — '표준요금계산서에 작성해 줘 | 표준 요금표에 작성해서 저장해 |
+     계산서에 옮겨 줘'는 '저장'에 걸려 이미지 저장으로 새지 않고,
+     방금 산출한 견적을 채운 계산서를 열어 준다. */
+  if (rkCalcFillAsk(rkRawAsk)) { awaiting = ''; rkCalcFillOpen(); return; }
   var rkFile = rkQuoteFileCmd(rkRawAsk);
   if (rkFile) { awaiting = ''; rkQuoteFileRun(rkFile); return; }
 
