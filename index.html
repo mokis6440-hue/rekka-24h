@@ -1842,6 +1842,11 @@
   .bub-act.search.google { background-color: transparent; background-image: linear-gradient(#eff6ff, #eff6ff); border-color: #bfdbfe; color: #1d4ed8; }
   .bub-act:active { transform: translateY(1px); }
   .bub-act.done { border-color: #34d399; color: #047857; background-color: transparent; background-image: linear-gradient(#ecfdf5, #ecfdf5); }
+  /* v46(#24200) 적재 중량 빠른 선택 — 물음 한 줄 + 톤수 버튼들 */
+  .bub-acts.bub-load { margin-top: 8px; gap: 5px; }
+  .bub-acts.bub-load .bub-load-q { flex: 0 0 100%; font-size: 10.5px; font-weight: 800; color: #9f1239; line-height: 1.45; }
+  .bub-acts.bub-load .bub-act { font-size: 11px; font-weight: 800; padding: 5px 9px; }
+  .bub-acts.bub-load .bub-act.on { border-color: #be123c; background-color: transparent; background-image: linear-gradient(#be123c, #be123c); color: #fff; }
   .bub-act.detail { background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%); border-color: #a5d8f3; color: #075985; }
   /* v45(#24011) — '상황실로 전화 연결' 답변: 상황실 바로 걸기 | 대표번호(3개 번호) 두 줄 큰 버튼 */
   #v-log .bub .bub-acts.dispatch-acts { flex-direction: column; gap: 6px; }
@@ -10026,6 +10031,64 @@ function appendFeeActions(bub, sec, withCrane, risk, customBody, pngModel) {
   if (log) scrollBubIntoRead(log, bub);   /* 긴 요금 답변은 첫 줄(구간 | 금액)이 보이게 유지 */
 }
 
+/* ── v46(#24200) 적재 중량 빠른 선택 — 화물 | 특장차에서 적재량이 숫자로 없을 때 ──
+   물어본 차량의 기본 톤수에 맞춰 고를 것을 내놓고, 고르면 공차 + 적재 중량으로
+   구간을 다시 계산해 견인 | 구난 요금을 새 답변으로 안내한다. */
+function loadAskOpts(t) {
+  var ton = Number(t) || 0;
+  if (ton < 1.5) return [['공차(빈 차)', 0], ['0.5톤', 0.5], ['1톤(만짐)', 1, '만재'], ['1.5톤 이상(과적)', 1.5, '과적']];
+  if (ton <= 3.5) return [['공차(빈 차)', 0], ['1톤', 1], ['2톤', 2], ['3톤', 3], ['4톤 이상', 4]];
+  if (ton <= 5) return [['공차(빈 차)', 0], ['1톤', 1], ['2톤', 2], ['3톤', 3], ['4톤', 4], ['5톤(만짐)', 5, '만재'], ['6톤 이상', 6, '과적']];
+  return [['공차(빈 차)', 0], ['3톤', 3], ['5톤', 5], ['8톤', 8], ['10톤', 10], ['15톤', 15], ['만짐', ton, '만재']];
+}
+function loadAskGo(btn, ctx, o) {
+  var row = btn && btn.parentNode;
+  if (row) {
+    var chips = row.querySelectorAll('.bub-act');
+    for (var i = 0; i < chips.length; i++) chips[i].classList.remove('on');
+  }
+  btn.classList.add('on');
+  var q2 = ctx.q + ' 적재 ' + numTxt(o[1]) + '톤' + (o[2] ? ' ' + o[2] : '');
+  var sec = sectionFromText(q2) || ctx.tier || 1;
+  if (ctx.kind === 'rescue') { replyRescueFee(sec, null, q2); return; }
+  if (ctx.kind === 'km' && ctx.km) { replyFeeKm(sec, ctx.km, q2, null, ctx.crane); return; }
+  replyFee(sec, ctx.crane, null, q2);
+}
+function appendLoadAsk(bub, q, kind, extra) {
+  if (!bub) return;
+  var t = String(q || '');
+  var ton = parseTon(t);
+  if (ton === null || ton < 1) return;               /* 톤수가 있는 화물 | 특장차만 */
+  if (/승용|세단|suv|경차|승합/.test(t.toLowerCase())) return;
+  if (loadTonOf(t) !== null) return;                 /* 적재량을 숫자로 말했으면 묻지 않는다 */
+  if (/적재\s*없음|공차|빈\s*차/.test(t)) return;      /* 비었다고 했으면 묻지 않는다 */
+  var row = document.createElement('div');
+  row.className = 'bub-acts bub-load';
+  var ttl = document.createElement('span');
+  ttl.className = 'bub-load-q';
+  ttl.textContent = '📦 적재는 얼마나 실렸나요? 골라 주시면 공차중량에 합산해 구간과 요금을 다시 안내해 드립니다.';
+  row.appendChild(ttl);
+  var ctx = {q: t, kind: kind, km: (extra && extra.km) || 0, crane: !!(extra && extra.crane), tier: sectionFromText(t) || 0};
+  var opts = loadAskOpts(ton);
+  for (var i = 0; i < opts.length; i++) {
+    (function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bub-act';
+      b.textContent = o[0];
+      b.setAttribute('aria-label', '적재 ' + o[0] + ' — 골라서 요금 다시 계산');
+      b.onclick = function (ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        loadAskGo(b, ctx, o);
+      };
+      row.appendChild(b);
+    })(opts[i]);
+  }
+  bub.appendChild(row);
+  var log = document.getElementById('v-log');
+  if (log) scrollBubIntoRead(log, bub);
+}
+
 /* 지금 시각 할증 문장 — 야간 | 휴일은 각각 별건(겹치면 합산 60%) */
 function surgeLine() {
   var tc = timeContext();
@@ -10346,6 +10409,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   appendDetailButton(bub);
   appendFeeActions(bub, sec, withCrane, risk, null,
     quoteFeeModel({sec: sec, km: km, cond: cond, label: lbl, withCrane: withCrane, hbn: hbn}));
+  appendLoadAsk(bub, low, 'km', {km: km, crane: withCrane});
 
   var sp = (lbl ? (basis ? lbl + ', ' + basis + '입니다. ' : lbl + josaEun(lbl) + ' ' + f.name + '에 해당하며, ')
                  : f.name + ' 차량 기준으로, ')
@@ -10421,6 +10485,7 @@ function replyFee(sec, withCrane, risk, low) {
   appendDetailButton(bub);
   appendFeeActions(bub, sec, withCrane, risk, null,
     quoteFeeModel({sec: sec, km: 0, cond: cond, label: lbl, withCrane: withCrane, hbn: hbn}));
+  appendLoadAsk(bub, low, 'fee', {crane: withCrane});
   /* 소리는 같은 내용 2~3문장만 — 5초 안에 끝난다 */
   var sp = (lbl ? (basis ? lbl + ', ' + basis + '입니다. ' : lbl + josaEun(lbl) + ' ' + f.name + '에 해당하며, ')
                  : f.name + ' 차량의 ')
@@ -10457,7 +10522,7 @@ function rescueSceneText(t) {
   if (/기울|쏠림|넘어질|전도|전복|뒤집|추락/.test(s)) {
     out.push('• 차가 기울거나 넘어진 상태는 추가 전도 위험이 있습니다. 차에서 나와 안전거리를 두고 기다려 주세요.');
     out.push('• 차체를 지지(고임목)한 뒤 크레인 | 윈치로 바로 세우는 작업이 필요할 수 있습니다.');
-  } else if (/바퀴|도랑|배수로|갓길|턱|빠짐|빠졌|빠져|빠진/.test(s)) {
+  } else if (/바퀴|도랑|배수로|갓길|턱|빠짐|빠졌|빠져|빠진/.test(s) && !/물\s*에|물속|개천|하천|계곡|저수지|침수|수만/.test(s)) {
     out.push('• 바퀴가 빠지거나 도랑 | 배수로 | 턱에 걸린 경우는 윈치로 빼내고, 바퀴가 2개 이상 빠졌거나 차체가 걸려 있으면 크레인을 함께 씁니다.');
   }
   if (/진흙|갯벌|모래|논|밭|눈길|빙판|미끄/.test(s)) {
@@ -10517,6 +10582,7 @@ function replyRescueFee(sec, risk, low) {
   s += '\n' + BIZ_TAIL;
   var bub = addBub('ai', s);
   appendFeeActions(bub, sec, true, risk, rescueSummary(sec, lbl, q), quoteRescueModel(sec, lbl));
+  appendLoadAsk(bub, q, 'rescue', {});
   var sp = (lbl ? (basis ? lbl + ', ' + basis + '입니다. ' : lbl + josaEun(lbl) + ' ' + f.name + '에 해당하며, ')
                  : f.name + ' 차량은 ')
     + '기본 구난 요금이 4시간 기준 ' + won0(base) + ', 크레인 사용료가 여기에 포함되어 있습니다. ';
