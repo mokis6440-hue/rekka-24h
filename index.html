@@ -9764,6 +9764,146 @@ function rkInAppBack() {
   if (rkView !== 'home') rkBack();
 }
 
+/* ══ v51(#25501 · #25523) '닫아 줘' | '창 닫아 줘' | '이전 단계' | '처음으로' ══
+   말로 창을 닫으라고 하면(또는 이전 단계로 가 달라고 하면) 일반 웹검색 안내로 빠지지 않고
+   열려 있는 확인 | 내비 | 이미지 | 계산서 | FAQ | 위치 | 설치 | 전화 | 문자 창과 시트 | 입력 패널을 닫는다.
+   '창문'·'창고'·'시청 창구'처럼 다른 뜻의 '창'이나 '예약 취소' 같은 문장을 명령으로 오인하지
+   않도록, 말한 전체가 짧은 명령문 그 자체일 때만 인정한다(문장 속 낱말로는 절대 걸리지 않게). */
+function rkCmdNorm(text) {
+  var s = String(text || '').toLowerCase();
+  s = s.replace(/[\s.,!?~'"“”‘’·…ㆍ‥\-]+/g, '');
+  /* 말머리 | 말끝 군더더기 — '이제', '좀', '빨리', '줘', '주세요' */
+  s = s.replace(/^(?:이제|그럼|그러면|아니|자|좀|빨리|얼른|어서|제발|지금|다시|음|어|아|저기)+/, '');
+  s = s.replace(/(?:좀|요|줘|줘요|주세요|주십시오|주시죠|주라|주게|주렴|줄래|줄래요|주실래|주실래요|줘라|봐|봐요|라|라고|해줘|해|하자|합시다|하세요|세요)+$/, '');
+  return s;
+}
+/* 말한 글이 무슨 명령인지 — '' 이면 명령이 아니다 */
+function rkCmdOf(text) {
+  var s = rkCmdNorm(text);
+  if (!s || s.length > 14) return '';
+  /* ① 처음으로 | 홈으로 | 메인으로 — 첫 화면(홈)으로 */
+  if (/^(?:처음|처음부터|처음화면|첫화면|초기화면|첫페이지|홈|홈화면|홈페이지|메인|메인화면)(?:으로|로|화면으로|페이지로)?(?:가기|가|돌아가기|돌아가|돌려|보내|열어)?$/.test(s)) return 'home';
+  /* ② 이전 단계 | 이전으로 | 뒤로 | 뒤로 가기 — 한 화면(한 단계) 뒤로 */
+  if (/^(?:한|한칸|한단계|한걸음)?(?:이전|뒤|뒤로)(?:로|으로|단계|화면|페이지|창|칸|걸음)?(?:로|으로|가기|가|돌아가기|돌아가|돌려|보내)?$/.test(s)) return 'back';
+  /* ③ 닫아 줘 | 창 닫아 줘 | 팝업 닫아 줘 | 창닫아줘 — '창'은 앞에 붙은 목적어일 때만 */
+  if (/^(?:이|그|요|저|현재|열린|열려있는|떠있는|뜬|모든|전체)?(?:창|팝업|팝업창|화면|모달|시트|패널|안내창|확인창|알림창|질문창|창들)?(?:좀|빨리|얼른|다|전부|모두|싹|그냥|하나|만)?(?:닫으세요|닫아라|닫아|닫어|닫기|닫을|닫자|닫는|닫습니다|닫)$/.test(s)) return 'close';
+  /* ④ 그만 | 취소 — 말한 전체가 이 한 마디일 때만 */
+  if (/^(?:그만|취소|됐어|됐다|이제그만|그만둬|그만할래)$/.test(s)) return 'close';
+  return '';
+}
+function rkShown(id) {
+  var el = document.getElementById(id);
+  return !!(el && !el.hidden);
+}
+/* 열려 있는 창(확인 | 내비 | 이미지 | 계산서 | FAQ | 위치 | 설치 | 전화 | 문자 | 입력 패널)을 모두 닫는다.
+   하나라도 닫았으면 true. noHist 면 히스토리는 건드리지 않고 화면만 정리한다. */
+function rkCloseWindowsNow(noHist) {
+  var closed = false;
+  try {
+    if (rkShown('postcode-layer')) {
+      document.getElementById('postcode-layer').hidden = true;
+      document.body.classList.remove('pc-open');
+      var pe = document.getElementById('postcode-embed');
+      if (pe) pe.innerHTML = '';
+      closed = true;
+    }
+  } catch (e) {}
+  try {
+    var bz = calcGet('calc-biz-bar');
+    if (bz && bz.open) { rkBizHist = false; rkBizPushed = false; bz.open = false; closed = true; }
+  } catch (e) {}
+  try { if (rkShown('place-ask')) { closePlaceAsk(); closed = true; } } catch (e) {}
+  try { if (rkShown('ton-ask')) { closeTonAsk(); closed = true; } } catch (e) {}
+  try { if (rkShown('call-ask')) { closeCallAsk(); closed = true; } } catch (e) {}
+  try { if (rkShown('navi-ask')) { closeNaviAsk(); closed = true; } } catch (e) {}
+  try { if (rkShown('navi-sheet')) { closeNavi(); closed = true; } } catch (e) {}
+  try { if (rkShown('fee-send-sheet')) { closeFeeSend(); closed = true; } } catch (e) {}
+  try { if (rkShown('sms-to-sheet')) { closeSmsTo(); closed = true; } } catch (e) {}
+  try { if (rkShown('qimg-sheet')) { closeQuoteImg(); closed = true; } } catch (e) {}
+  try {
+    if (rkShown('txt-sheet')) {
+      if (window.closeTextSheet) window.closeTextSheet(); else document.getElementById('txt-sheet').hidden = true;
+      closed = true;
+    }
+  } catch (e) {}
+  try {
+    if (rkShown('install-sheet')) {
+      if (window.closeInstallGuide) window.closeInstallGuide(); else document.getElementById('install-sheet').hidden = true;
+      closed = true;
+    }
+  } catch (e) {}
+  try { if (rkShown('loc-sheet')) { closeLocPicker(); closed = true; } } catch (e) {}
+  try {
+    var ofs = document.querySelectorAll('.bub .ph-form.full, .bub .ph-form.open');
+    if (ofs.length) {
+      try { rkPhFullCloseAll(); } catch (e2) {}
+      for (var oi = 0; oi < ofs.length; oi++) {
+        var ob = ofs[oi].querySelector('.pf-body');
+        if (ob) ob.hidden = true;
+        ofs[oi].classList.remove('open');
+        var ot = ofs[oi].querySelector('.pf-toggle');
+        if (ot) ot.setAttribute('aria-expanded', 'false');
+      }
+      closed = true;
+    }
+  } catch (e) {}
+  try { var cvb = document.querySelector('.phvoice-banner'); if (cvb && !cvb.hidden) { cvb.hidden = true; closed = true; } } catch (e) {}
+  /* 상세 안내 | FAQ 목차·섹션 | 지도 크게 보기 — 화면(히스토리) 하나 */
+  try {
+    if (rkView === 'menu' || rkView === 'panel' || rkView === 'map') {
+      closed = true;
+      if (noHist) { rkCloseToBase = false; }
+      else { rkCloseToBase = true; rkBack(); }
+    }
+  } catch (e) {}
+  return closed;
+}
+/* 첫 화면(홈)으로 — 앱 밖으로 나가지 않게 히스토리를 되감지 않고 화면만 정리한다 */
+function rkGoFirstScreen() {
+  try { rkCloseWindowsNow(true); } catch (e) {}
+  try { rkFoldClose(); } catch (e) {}
+  try {
+    var fv = document.getElementById('fold-view'); if (fv) fv.hidden = true;
+    var fm = document.getElementById('fv-menu'); if (fm) fm.hidden = true;
+    var fb = document.getElementById('fv-body'); if (fb) fb.hidden = true;
+    var mv = document.getElementById('map-view'); if (mv) mv.hidden = true;
+    document.body.classList.remove('fold-open', 'map-open', 'details-open', 'pc-open', 'loc-open');
+  } catch (e) {}
+  try { if (listening || recog) stopListening(); } catch (e) {}
+  try { stopSpeaking(); } catch (e) {}
+  try { finishAiTyping(); } catch (e) {}
+  try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+  rkView = 'home';
+  try { rkApplyView('home'); } catch (e) {}
+  rkView = 'home';
+  /* 지금 히스토리 칸을 '첫 화면'으로 바꿔 둔다 — 폰의 < 가 엉뚱한 창을 다시 열지 않게 */
+  try { history.replaceState({rkView: 'home', rkBase: 1}, ''); } catch (e) {}
+}
+/* 명령 실행 — close(창 닫기) | back(한 단계 뒤로) | home(첫 화면) */
+function rkCmdRun(kind) {
+  var closed = false;
+  try { closed = rkCloseWindowsNow(false); } catch (e) {}
+  var msg = '네, 창을 닫았습니다!';
+  var toFirst = (kind === 'home');
+  if (kind === 'back') {
+    msg = '네, 이전 화면으로 돌아갔습니다!';
+    /* 열린 창이 없으면 대화 화면에서 한 걸음 뒤(첫 화면)로 */
+    if (!closed && rkView !== 'home') toFirst = true;
+  }
+  if (toFirst) {
+    if (kind === 'home') msg = '네, 처음 화면으로 돌아왔습니다!';
+    try { rkGoFirstScreen(); } catch (e) {}
+  }
+  /* 대화 화면에는 말풍선으로, 첫 화면에는 토스트로 알리고 짧게 음성 안내도 한다 */
+  if (rkView === 'home') { try { setToast(msg); } catch (e) {} }
+  else { try { addBub('ai', msg); } catch (e) { try { setToast(msg); } catch (e2) {} } }
+  /* 패널을 히스토리로 닫는 중이면 잠시 뒤 첫 화면으로 내려오기도 한다 — 그때도 안내가 보이게 */
+  setTimeout(function () {
+    try { if (rkView === 'home') setToast(msg); } catch (e) {}
+  }, 420);
+  try { stopSpeaking(); speak(msg); } catch (e) {}
+}
+
 /* ── 대표번호 1599-4984 — 바로 걸지 않고 '전문상담이 필요하세요?' 한 번 묻는다 ──
    네 → 010-8753-4982 전문상담 | 아니오 → 1599-4984 대표번호
    ✕ | 배경 터치 | 폰의 < 는 전화를 걸지 않고 창만 닫는다.
@@ -10003,6 +10143,8 @@ function deleteBub(btn) {
   bub.classList.add('gone');
   setTimeout(function () {
     if (bub.parentNode) bub.parentNode.removeChild(bub);
+    /* v51(#25656 · #25663) — 지운 말풍선이 마지막 답변이었으면 남은 마지막 답변의 버튼 박스를 다시 보인다 */
+    try { refreshLastBotActions(); } catch (e) {}
     /* 대화 말풍선을 다 지우면 처음 화면으로 — 숨겨 둔 인사말 카드는 그대로 다시 보인다 */
     if (!log.querySelector('.bub:not(.ai.hello)')) restoreHelloBubble(log);
     else if (!log.querySelector('.bub.ai.hello')) helloStop();
@@ -10178,15 +10320,52 @@ function startAiTyping(bub, full, log) {
   st.timer = setTimeout(tick, 12);
 }
 
+/* ══ v51(#25633 · #25645 · #25656 · #25663) 말풍선 하단 액션 박스 ══
+   · '확인하고 있어요 | 잠시만 기다려 주세요' 로딩 안내에는 버튼을 붙이지 않는다.
+   · 액션 박스(차량정보입력 | 상황실전송 | 공유 | 복사 | 이미지저장 | 음성듣기 | 대표번호)는
+     가장 마지막 봇 답변에만 보이고, 이전 답변 것은 숨긴다. 지우지 않고 display만 바꾸므로
+     마지막 말풍선을 ✕로 지우면 그 앞 답변의 박스가 다시 보인다. */
+function rkIsLoadingText(t) {
+  var s = String(t || '').trim();
+  if (!s || s.length > 70) return false;
+  return /(?:확인하고\s*있(?:어요|습니다)|잠시만\s*기다려\s*주세요|불러오고\s*있)/.test(s);
+}
+function refreshLastBotActions() {
+  var log = document.getElementById('v-log');
+  if (!log) return;
+  var bubs = log.querySelectorAll('.bub.ai');
+  var last = null;
+  for (var i = 0; i < bubs.length; i++) {
+    if (bubs[i].querySelector('.bub-acts')) last = bubs[i];
+  }
+  for (var k = 0; k < bubs.length; k++) {
+    var rows = bubs[k].querySelectorAll('.bub-acts');
+    var on = (bubs[k] === last);          /* 말풍선 하나에 버튼 줄이 둘일 수도 있다 — 함께 처리 */
+    for (var j = 0; j < rows.length; j++) {
+      if (on) {
+        rows[j].classList.remove('acts-old');
+        rows[j].style.display = '';
+        rows[j].setAttribute('aria-hidden', 'false');
+      } else {
+        rows[j].classList.add('acts-old');
+        rows[j].style.display = 'none';
+        rows[j].setAttribute('aria-hidden', 'true');
+      }
+    }
+  }
+}
+
 function addBub(kind, text) {
   var log = document.getElementById('v-log');
   if (!log) return null;
   var d = document.createElement('div');
   d.className = 'bub ' + kind;
+  var loading = (kind === 'ai') && rkIsLoadingText(text);
   var full = '';
   if (kind === 'ai') {
-    /* 자동차 관련 문의의 답변에는 현장 출동 접수 안내 한 줄과 차량 정보 입력 막대를 붙인다 */
-    if (rkVehLeft > 0 && String(text == null ? '' : text).trim()) {
+    /* 자동차 관련 문의의 답변에는 현장 출동 접수 안내 한 줄과 차량 정보 입력 막대를 붙인다
+       (로딩 안내에는 붙이지 않고, 진짜 답변이 나올 때 붙인다) */
+    if (!loading && rkVehLeft > 0 && String(text == null ? '' : text).trim()) {
       rkVehLeft = 0;
       d._veh = 1;
       text = String(text).replace(/\s+$/, '') + '\n\n' + VEH_LINE;
@@ -10199,20 +10378,29 @@ function addBub(kind, text) {
     d.textContent = text;
   }
   appendBubX(d);                      /* 말풍선 오른쪽 위 개별 삭제(✕) */
+  if (loading) { d._loading = 1; d.classList.add('bub-loading'); }
   log.appendChild(d);
   while (log.children.length > 14) {
     if (typeState && typeState.bub === log.firstChild) finishAiTyping();
     log.removeChild(log.firstChild);
   }
-  if (kind === 'ai') {
+  if (kind === 'ai' && !loading) {
     if (String(text || '').trim()) {
       startAiTyping(d, full, log);       /* 타자기 자막 */
       addListenActionLater(d);           /* 답변은 조용히 — 🔊 원할 때만 읽기(맨 오른쪽) */
     }
+  } else if (loading) {
+    /* 로딩 안내는 타자기 없이 그대로 보여 주고, 버튼은 붙이지 않는다 */
+    var ltx = document.createElement('span');
+    ltx.className = 'bub-tx';
+    ltx.textContent = full;
+    d.insertBefore(ltx, d.firstChild);
+    d.classList.add('typed');
   }
   if (d._veh) addVehicleIntake(d);   /* 차량 정보 입력(현장 출동 접수) 막대 + 공유 | 상황실전송 | 복사 */
   /* v44(#23737) — 모든 AI 답변에 '🖼️ 이미지 저장' (3등분 줄이 있으면 그 안에) */
-  if (kind === 'ai' && String(text == null ? '' : text).trim()) appendSaveImgAction(d);
+  if (d._veh || (kind === 'ai' && !loading && String(text == null ? '' : text).trim())) appendSaveImgAction(d);
+  try { refreshLastBotActions(); } catch (e) {}
   scrollBubIntoRead(log, d);
   return d;
 }
@@ -11872,6 +12060,7 @@ function setBubText(bub, text) {
   if (!bub || !bub.parentNode) return;
   if (typeState && typeState.bub === bub) finishAiTyping();
   clearTailDivider(bub);
+  var wasLoading = !!bub._loading;
   var full = paraFormat(text);
   var tx = bub.querySelector('.bub-tx');
   if (!tx) {
@@ -11885,6 +12074,16 @@ function setBubText(bub, text) {
   bub.classList.add('typed');
   applyTailDivider(bub);
   rememberAiReply(full);
+  /* v51(#25633) — 로딩 안내가 진짜 답변으로 바뀌면 그때 버튼을 붙인다 */
+  if (wasLoading && !rkIsLoadingText(text)) {
+    bub._loading = 0;
+    bub.classList.remove('bub-loading');
+    if (rkVehLeft > 0) { rkVehLeft = 0; bub._veh = 1; }
+    try { addListenAction(bub); } catch (e) {}
+    try { appendSaveImgAction(bub); } catch (e) {}
+    try { if (bub._veh) addVehicleIntake(bub); } catch (e) {}
+  }
+  try { refreshLastBotActions(); } catch (e) {}
   scrollBubIntoRead(document.getElementById('v-log'), bub);
 }
 
@@ -12124,6 +12323,7 @@ function replySearch(ask) {
     : (kw ? kw + ' 결과를 바로 보여 드립니다.' : '아래 버튼으로 바로 찾아볼 수 있습니다.');
   var text = head + '\n' + tail + '\n' + LIFE_TAIL;
   var bub = addBub('ai', text);
+  if (kw) { try { window._lastSearchKw = kw; window._lastSearchAt = Date.now(); } catch (e) {} }   /* v51(#25561) — '추천해 줘'가 이어받는다 */
   appendSearchActions(bub, kw || (place ? '내 주변' : ''), place ? 'place' : 'general');
   /* 위치 | 장소 검색이면 말풍선 안에 구글 지도를 바로 띄운다(크게 보기 → 전체 화면 지도) */
   if (place) { try { appendMapCard(bub, kw || '내 주변'); } catch (e) {} }
@@ -12145,6 +12345,7 @@ function replyLocalSearch(kw) {
   var head = '‘' + kw + '’을(를) 지금 계신 곳 주변에서 가까운 순으로 찾아볼게요.';
   var bub = addBub('ai', head + '\n' + LIFE_TAIL);
   if (!bub) return null;
+  try { window._lastSearchKw = String(kw || '').trim(); window._lastSearchAt = Date.now(); } catch (e) {}
   appendSearchActions(bub, kw, 'place');
   try { appendMapCard(bub, kw); } catch (e) {}
   nearbyStart(bub, {label: kw, named: kw, radius: 15000});
@@ -12572,7 +12773,19 @@ function naviGeoVariants(q) {
   }
   /* ③ 비슷한 발음 보정 — '정제초등학교' | '정지초등학교' → '정재초등학교' (#25329) */
   addSound(out.slice());
-  return out.slice(0, 14);
+  /* ④ v51(#25603) — 'OO IC | 나들목'이 이름으로 안 잡히면 'OO'만으로 다시 찾아
+     대략 위치(시 | 군 | 읍)라도 잡는다. ('양평 ic' → '양평')
+     다른 표기로 먼저 다 찾아 본 뒤 마지막에만 쓰도록 뒤에 붙인다. */
+  var bases = out.slice();
+  for (var bi = 0; bi < bases.length; bi++) {
+    var mt = /^(.+?)\s*(?:ic|jc|나들목|인터체인지|분기점)$/i.exec(bases[bi]);
+    if (!mt) continue;
+    var base = String(mt[1]).replace(/\s+/g, ' ').trim();
+    if (base.length < 2 || seen[base]) continue;
+    seen[base] = 1;
+    out.push(base);                    /* 14개 제한에 걸리지 않게 직접 넣는다 */
+  }
+  return out.slice(0, 20);
 }
 
 /* Photon 결과 중 이름이 말한 곳과 가장 잘 맞는 하나 — '안산 IC'가 '안산'(산봉우리)로
@@ -12721,6 +12934,14 @@ function naviGeocode(q, cb, strict, fast) {
     naviGeocodeOne(v, function (d) {
       if (d) {
         if (!d.name) d.name = String(q || v).trim();
+        /* v51(#25603) — 'OO IC'가 아니라 'OO'만으로 찾은 대략 위치면 그렇게 알린다 */
+        try {
+          if (i > 1 && /(?:ic|jc|나들목|인터체인지|분기점)$/i.test(String(q || '').trim())
+              && !/(?:ic|jc|나들목|인터체인지|분기점)/i.test(String(v))) {
+            d.approx = true;
+            d.approxName = String(v).trim();
+          }
+        } catch (e) {}
         cb(d);
         return;
       }
@@ -13429,6 +13650,8 @@ function naviDistanceRun(dd, opt) {
       var dest = {name: to, address: d.address || '', lat: d.lat, lng: d.lng};
       lastNavTarget = dest;
       var baseNote = '';
+      /* v51(#25603) — '양평 ic'를 IC 이름으로는 못 찾고 '양평' 시 | 군 | 읍 위치로 잡았을 때 */
+      if (d.approx) baseNote = '‘' + to + '’ 정확한 지점을 찾지 못해 ' + (d.approxName || '주변') + ' 위치 기준 대략 거리로 계산했습니다. ';
       if (!o) {
         var a = WX_PLACES['안산'] || [37.3217, 126.831];
         o = {lat: a[0], lng: a[1], name: '안산'};
@@ -13451,6 +13674,8 @@ function naviDistanceRun(dd, opt) {
           RKDIST_TARGET = dest;
           try { replyFeeKm(tier, km, opt.low, opt.risk, opt.crane); }
           finally { RKDIST_PREFIX = ''; RKDIST_TARGET = null; }
+          /* v51(#25633) — 거리 안내가 요금 답변으로 이어지면 임시 로딩 말풍선은 지운다 */
+          try { if (bub && bub.parentNode) bub.parentNode.removeChild(bub); } catch (e) {}
           return;
         }
         var text = head + '\n' + note
@@ -13778,6 +14003,38 @@ function replyClock() {
   var s = '🗓️ 지금은 ' + n.getFullYear() + '년 ' + (n.getMonth() + 1) + '월 ' + n.getDate() + '일 (' + days[n.getDay()] + '요일) '
     + ampm + ' ' + h + '시 ' + (mm ? mm + '분' : '정각') + '입니다.';
   reply(s + '\n' + LIFE_TAIL);
+}
+
+/* ══ v51(#25561) '추천해 줘' 한 마디 ══
+   '돈가스전문점'처럼 직전에 검색한 업종 | 장소가 있으면 그 키워드로 지도(리뷰·평점 순) 확인을
+   안내하고, 직전 키워드가 없으면 어떤 업종을 추천할 것인지 되묻는다.
+   (아무 '주변 장소'나 찾아 버리지 않게 일반 검색 | 주변 장소보다 먼저 본다) */
+function rkRecommendOnly(text) {
+  var s = String(text || '').toLowerCase().replace(/[\s.,!?~'"“”‘’·…]+/g, '');
+  if (!s) return null;
+  var core = s.replace(/(?:추천해줘요|추천해주세요|추천해줄래|추천해줘|추천해주라|추천좀|추천해|추천|맛집|좋은곳|괜찮은곳|어디가|뭐가|먹을까|뭐먹|뭐를|뭐을|어떤|가게|업체|업종|음식|좋은|좋아|갈만한|가볼만한|먹을|먹지|곳|좀|한|하나|몇|다시|그냥|해|줘|요|주세요|부탁해|부탁)+/g, '');
+  if (core) return null;                        /* 추천할 대상(업종 | 장소)이 함께 있으면 일반 검색 | 길안내로 */
+  if (!/추천|맛집|좋은곳|뭐먹|어디가|뭐가좋/.test(s)) return null;
+  var kw = '';
+  try { if (window._lastSearchKw) kw = String(window._lastSearchKw).trim(); } catch (e) {}
+  return {kw: kw};
+}
+function replyRecommend(kw) {
+  kw = String(kw || '').trim();
+  if (!kw) {
+    awaiting = 'reco';                          /* 다음 한 마디(업종)를 받아 추천으로 잇는다 */
+    var askTxt = '어떤 업종을 추천해 드릴까요?\n예) 돈가스, 한식, 공업사, 타이어';
+    addBub('ai', askTxt);
+    say('어떤 업종을 추천해 드릴까요? 돈가스, 한식, 공업사처럼 말씀해 주세요.');
+    return;
+  }
+  try { window._lastSearchKw = kw; window._lastSearchAt = Date.now(); } catch (e) {}
+  var text = '‘' + kw + '’ 추천은 아래 네이버지도 | 카카오맵에서 리뷰 · 평점 순으로 바로 확인하실 수 있습니다.\n'
+    + '지금 계신 곳 주변으로 찾아 드리니, 별점 높은 곳부터 보시면 됩니다.\n' + LIFE_TAIL;
+  var bub = addBub('ai', text);
+  appendSearchActions(bub, kw, 'place');
+  say('‘' + kw + '’ 추천을 지도에서 리뷰 순으로 확인하실 수 있게 준비했어요.');
+  return bub;
 }
 
 /* ── 일상 질문(자동차 업무가 아닌 것) — 묻는 것만 짧게 답하고 바로 검색으로 잇는다 ── */
@@ -17742,15 +17999,28 @@ function wxFxStop() {
   wxHero.raf = 0;
 }
 /* 무대 자리 맞춤 — 전광판 아래 ~ 인사 카드 위 (화면 높이가 달라도 겹치지 않게) */
+/* 인사말 카드의 '보이는' 위쪽 경계(화면 좌표) — 로그 안에서 위로 스크롤돼 화면 밖으로
+   나갔으면 로그 위쪽 경계를 쓴다. 스크롤된 rect는 실제 보이는 자리와 달라
+   캐릭터를 로고 | 전광판 위로 밀어 올렸다(v51 #25535). */
+function rkHelloVisTop() {
+  var lg = document.getElementById('v-log');
+  if (!lg) return null;
+  var hi = lg.querySelector('.bub.ai.hello');
+  if (!hi) return null;
+  var hr = hi.getBoundingClientRect();
+  var lr = lg.getBoundingClientRect();
+  if (!lr.height) return null;
+  return Math.max(hr.top, lr.top);
+}
 function wxFxFrame() {
   var st = document.querySelector('.wx-stage');
   var hd = document.querySelector('.top');
-  var hello = document.querySelector('.bub.ai.hello');
+  var helloTop = rkHelloVisTop();
   if (!st) return;
-  if (hd && hello && st.parentNode) {
+  if (hd && helloTop !== null && st.parentNode) {
     var pz = st.parentNode.getBoundingClientRect();
     var top = Math.round(hd.getBoundingClientRect().bottom + 2);
-    var bot = Math.round(hello.getBoundingClientRect().top - 8);
+    var bot = Math.round(helloTop - 8);
     if (bot - top < 64) bot = top + 64;
     st.style.top = (top - Math.round(pz.top)) + 'px';
     st.style.bottom = 'auto';
@@ -17759,14 +18029,29 @@ function wxFxFrame() {
   var love = document.querySelector('.love-stage');
   if (love) {
     /* v48(#24622) — 무대 바닥선이 인사말 카드 위로 내려오면 우산 쓴 두 사람이 카드 글씨를 덮었다.
-       화면 높이 | 글씨 크기에 따라 무대가 내려가도 캐릭터는 늘 카드 위 6px 위에서만 걷게 잡아 준다. */
-    var lt = st.offsetTop + st.offsetHeight - 24;
-    var lg = document.getElementById('v-log');
-    var hi = lg ? lg.querySelector('.bub.ai.hello') : null;
-    if (hi && st.parentNode) {
-      var cardTop = hi.getBoundingClientRect().top - st.parentNode.getBoundingClientRect().top;
+       화면 높이 | 글씨 크기에 따라 무대가 내려가도 캐릭터는 늘 카드 위 6px 위에서만 걷게 잡아 준다.
+       v51(#25535) — 대화가 몇 줄 쌓여 로그를 스크롤하면 인사 카드가 로그 밖으로 올라가는데,
+       그때의 rect(화면 밖 좌표)로 자리를 잡아 캐릭터가 로고 위 전광판까지 떠오르던 문제.
+       ① 로그 밖으로 스크롤된 카드는 계산에서 빼고(보이는 로그 위쪽 경계를 쓴다)
+       ② 위로는 로고(orb)·전광판 아래, 아래로는 무대 바닥선까지만 오르게 가둔다. */
+    var baseLt = st.offsetTop + st.offsetHeight - 24;   /* 무대 바닥선(기본 자리) */
+    var minLt = st.offsetTop + 2;
+    try {
+      var orbEl = st.parentNode ? st.parentNode.querySelector('.orb') : null;
+      if (orbEl && st.parentNode) {
+        var orbBot = Math.round(orbEl.getBoundingClientRect().bottom - st.parentNode.getBoundingClientRect().top + 2);
+        if (orbBot > minLt) minLt = orbBot;
+      }
+    } catch (e) {}
+    var lt = baseLt;
+    if (helloTop !== null && st.parentNode) {
+      var cardTop = helloTop - st.parentNode.getBoundingClientRect().top;
       if (cardTop > 0 && lt + 26 > cardTop - 6) lt = Math.round(cardTop - 32);
     }
+    if (minLt > baseLt) minLt = baseLt;                  /* 무대가 짧아도 바닥선 밖으로는 */
+
+    if (lt < minLt) lt = minLt;                          /* 로고·전광판 위로는 절대 */
+    if (lt > baseLt) lt = baseLt;                        /* 무대 바닥선 아래로도 절대 */
     love.style.top = lt + 'px';
   }
   var beach = document.querySelector('.beach');
@@ -21090,6 +21375,26 @@ function respond(text) {
   var forcedSec = rkTonSec;
   rkTonSec = 0;
 
+  /* v51(#25501 · #25523) — '닫아 줘' | '창 닫아 줘' | '이전 단계' | '뒤로' | '처음으로'는
+     일반 웹검색(네이버 | 구글 안내)으로 보내지 않고 열린 창을 닫거나 한 화면 뒤로 간다.
+     (고객이 쓴 그대로 | 기억한 차종이 붙기 전 문장 둘 다 본다) */
+  var rkCmd = rkCmdOf(text);
+  if (!rkCmd) {
+    try { if (window._lastAsk && (Date.now() - window._lastAsk.at) < 4000) rkCmd = rkCmdOf(window._lastAsk.text); } catch (e) {}
+  }
+  if (rkCmd) { awaiting = ''; rkCmdRun(rkCmd); return; }
+
+  /* v51(#25561) — 추천을 되물었으면 다음 한 마디(업종 | 장소)를 받아 그 키워드로 추천한다 */
+  if (awaiting === 'reco') {
+    var rkRecKw = searchKeyword(String(text || '')) || String(text || '').replace(/\s+/g, ' ').trim();
+    if (rkRecKw && rkRecKw.length <= 24 && !/견인|구난|요금|비용|얼마|출동|렉카/.test(String(text || ''))) {
+      awaiting = '';
+      replyRecommend(rkRecKw);
+      return;
+    }
+    awaiting = '';
+  }
+
   /* 타이어 매장 — 승용·소형 | 중·대형 중 무엇인지 기다리는 중 */
   if (awaiting === 'tire') {
     if (/중\s*대형|대형|화물|트럭|버스|5톤|덤프|탑차|윙바디/.test(low)) { awaiting = ''; tirePick('big'); return; }
@@ -21525,6 +21830,11 @@ function respond(text) {
   var rkPlaceAsk = naviPlaceNameOnly(String(text || ''));
   if (rkPlaceAsk && rkPlaceAsk.strong) { awaiting = ''; naviPlaceConfirm(rkPlaceAsk); return; }
 
+  /* v51(#25561) — '추천해 줘' 한 마디: 직전에 검색한 업종 | 장소로 지도(리뷰순) 안내,
+     직전 키워드가 없으면 어떤 업종을 추천할지 되묻는다. (아무 주변 장소로 새지 않게) */
+  var rkRec = rkRecommendOnly(String(text || ''));
+  if (rkRec) { awaiting = ''; replyRecommend(rkRec.kw); return; }
+
   /* 주변 장소 | 일반 검색 — '내 위치 주변 커피숍', '근처 편의점', 'OO 찾아줘', 'OO 검색해줘'
      (견인 | 요금 | 출장정비 | 수리업체 | 내 위치 조회 같은 전용 흐름은 그대로 두고 그 밖의 검색만 맡는다) */
   var srch = searchAsk(low);
@@ -21535,9 +21845,11 @@ function respond(text) {
       && !/문자|전송|보내|발송|접수/.test(low) && !/요금|얼마|비용|견적/.test(low)
       && !/시청|구청|주민센터|병원|의원|약국|은행|경찰|소방|공사|공단|학교|식당|카페|매장|가게|업체|호텔|모텔|마트|편의점|주유소|정비소|공업사|관공서/.test(low)) {
     awaiting = '';
-    addBub('ai', '현재 위치를 확인하고 있습니다. 잠시만 기다려 주세요.');
+    var rkLocBub = addBub('ai', '현재 위치를 확인하고 있습니다. 잠시만 기다려 주세요.');
     findMyLocation(function (ok) {
       if (ok) {
+        /* v51(#25633) — 로딩 안내는 위치 카드로 바뀌면 지운다 */
+        try { if (rkLocBub && rkLocBub.parentNode) rkLocBub.parentNode.removeChild(rkLocBub); } catch (e) {}
         addBubLoc(lastLat, lastLng, lastAcc);
         say('현재 위치를 확인했습니다. 안내에 있는 전송 버튼을 누르면 010-4949-1079로 위치 문자를 보내실 수 있습니다.');
         highlightSms(6000);
