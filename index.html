@@ -1758,6 +1758,10 @@
     /* 입력 박스(.ask) | 하단 버튼과 같은 좌우 폭: 좌우 여백 0으로 일직선 정렬 */
     padding: 2px 0 0;
     -webkit-overflow-scrolling: touch;
+    /* v48(#24622) — 말풍선은 언제나 무대 캐릭터(.love-stage, z-index 3)보다 위에 그린다.
+       캐릭터가 인사말 카드 글씨를 덮는 일이 없게 층을 고정한다. */
+    position: relative;
+    z-index: 4;
   }
   .bub {
     max-width: 96%;
@@ -1891,8 +1895,19 @@
     padding: 1px 0;
   }
   .bub.ai.hello .hello-pane.on { opacity: 1; }
-  /* 첫 화면에서는 인사 카드가 내용 높이만큼 늘어나도록 — 말풍선 영역이 짜부러져 글씨가 잘리지 않게 */
-  body:not(.chatting) .log { flex: 0 0 auto; max-height: 46vh; overflow-y: visible; }
+  /* 첫 화면에서는 인사 카드가 내용 높이만큼 늘어나도록 — 말풍선 영역이 짜부러져 글씨가 잘리지 않게
+     v48(#24622) — 예전에는 overflow-y:visible 이라, 긴 답변 말풍선이 46vh 칸을 넘어 아래
+     '실시간 반응형 상담' 막대·입력창·대표번호 버튼 위로 흘러내려 글씨가 겹쳐 보였다.
+     이제는 칸 안에서만 보이고(넘치면 그 안에서 스크롤) 줄어들 수 있게 해 어떤 상태에서도 겹치지 않는다. */
+  body:not(.chatting) .log {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 46vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
   @media (prefers-reduced-motion: reduce) {
     .bub.ai.hello .hello-pane { transition: none; }
   }
@@ -2007,7 +2022,8 @@
     position: absolute;
     left: 10px;
     right: 10px;
-    bottom: -18px;      /* 미니앱처럼 날씨 JS 없이 그리는 경우에도 무대 아래끝이 인사말 카드 위에 앉게 */
+    bottom: 2px;        /* v48(#24622) — 무대 바닥선을 인사말 카드 위로 올려, 우산 쓴 두 사람이
+                           '무엇을 도와 드릴까요?' 글씨를 덮지 않고 무대 안쪽에서만 걷게 한다 */
     height: 26px;
     pointer-events: none;
     z-index: 3;
@@ -6559,6 +6575,32 @@
   }
   .ca-sub b { color: #be123c; font-weight: 900; }
   .ca-acts { display: flex; flex-direction: column; gap: 10px; }
+  /* v48(#24788 · #24814) — 문자 보낼 때 받는 분 번호 입력칸 */
+  .st-label {
+    display: block;
+    margin: 12px 2px 6px;
+    text-align: left;
+    font-size: 13.5px;
+    font-weight: 900;
+    letter-spacing: -0.3px;
+    color: #7f1d3a;
+  }
+  .st-input {
+    width: 100%;
+    padding: 14px 14px;
+    border: 2px solid #f7c6d8;
+    border-radius: 14px;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff);
+    color: #211722;
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: .5px;
+  }
+  .st-input::placeholder { color: #b9a6ae; font-weight: 700; letter-spacing: 0; }
+  .st-input:focus { outline: none; border-color: #f472b6; box-shadow: 0 0 0 3px rgba(244, 114, 182, .18); }
+  #sms-to-sheet .ca-acts { margin-top: 14px; }
+  #sms-to-sheet .st-send { min-height: 70px; }
   .ca-btn {
     display: flex;
     flex-direction: column;
@@ -8848,6 +8890,22 @@
   </div>
 </div>
 
+<!-- v48(#24788 · #24814) — 문자 보낼 때 먼저 '받는 분 전화번호'를 적는 창 -->
+<div class="call-ask" id="sms-to-sheet" role="dialog" aria-modal="true" aria-labelledby="st-title" hidden onclick="if (event.target === this) closeSmsTo()">
+  <div class="ca-card" role="document">
+    <button type="button" class="ca-x" onclick="closeSmsTo()" aria-label="닫기">✕</button>
+    <h3 class="ca-title" id="st-title">📩 어디로 보낼까요?</h3>
+    <p class="ca-sub">받는 분 전화번호를 적고 <b>📩 전송</b>을 누르면 그 번호가 채워진 문자 앱이 열립니다. 번호를 모르시면 <b>문자 앱에서 직접 고르기</b>를 눌러 주세요.</p>
+    <label class="st-label" for="sms-to-num">받는 분 전화번호</label>
+    <input id="sms-to-num" class="st-input" type="tel" inputmode="tel" autocomplete="off" enterkeyhint="send" onkeydown="if(event.key==='Enter'){event.preventDefault();smsToSend();}" placeholder="예) 010-1234-5678">
+    <div class="ca-acts">
+      <button type="button" class="ca-btn ca-yes st-send" onclick="smsToSend()"><span class="ca-lbl">📩 전송</span><span class="ca-tel">이 번호로 문자 보내기</span></button>
+      <button type="button" class="ca-btn ca-mid" onclick="smsToDirect()"><span class="ca-lbl">문자 앱에서 직접 고르기</span><span class="ca-tel">번호 없이 열기</span></button>
+      <button type="button" class="ca-btn ca-no" onclick="closeSmsTo()"><span class="ca-lbl">닫기</span></button>
+    </div>
+  </div>
+</div>
+
 <div class="call-ask" id="call-ask" role="dialog" aria-modal="true" aria-labelledby="call-ask-title" hidden onclick="if (event.target === this) closeCallAsk()">
   <div class="ca-card" role="document">
     <button type="button" class="ca-x" onclick="closeCallAsk()" aria-label="닫기 — 전화하지 않음">✕</button>
@@ -9134,7 +9192,7 @@ var voiceSessionId = 0, silenceTimer = null;   /* 인식 세션 고유 번호 | 
    음성 인식 콜백처럼 제스처 밖에서 쌓인 칸이 있어도 < 가 앱 밖으로 튀지 않게 한다. */
 var rkView = 'home', rkBackLock = false, rkGuardArmed = false, rkLeaving = false, rkCloseToBase = false;
 var rkSheetJustClosed = false;   /* 이번 popstate에서 창(시트)을 닫았는지 — 한 걸음 더 나가기 전에 머문다 */
-var RK_SHEETS = {install: 'install-sheet', sheet: 'txt-sheet', qimg: 'qimg-sheet', callask: 'call-ask', feesend: 'fee-send-sheet', loc: 'loc-sheet'};   /* 화면 이름 → 시트 요소 id */
+var RK_SHEETS = {install: 'install-sheet', sheet: 'txt-sheet', qimg: 'qimg-sheet', callask: 'call-ask', feesend: 'fee-send-sheet', loc: 'loc-sheet', smsto: 'sms-to-sheet'};   /* 화면 이름 → 시트 요소 id */
 
 function rkNavInit() {
   try { history.replaceState({rkView: 'home', rkBase: 1}, ''); } catch (e) {}
@@ -10219,10 +10277,48 @@ function feeSendSms() {
   var st = feeSendState;
   closeFeeSend();
   if (!st) return;
-  var body = st.body || '';
-  try { window.location.href = 'sms:01049491079?body=' + encodeURIComponent(body); } catch (e) {}
-  setToast('문자 앱을 열었어요. 받는 분 번호를 넣고 보내 주세요.');
+  /* v48(#24788) — 바로 문자 앱으로 넘기지 않고 먼저 '받는 분 전화번호'를 적는 창을 띄운다 */
+  openSmsTo(st.body || '');
   if (window.__rkStat) { try { window.__rkStat('fee_sms', '요금'); } catch (e) {} }
+}
+
+/* ── v48(#24788 · #24814) 문자 보낼 때 받는 분 번호를 먼저 적는 창 ──
+   번호를 적고 '📩 전송' → 그 번호가 채워진 문자 앱 / '문자 앱에서 직접 고르기' → 번호 없이 문자 앱 */
+var smsToBody = '';
+function openSmsTo(body) {
+  smsToBody = String(body || '');
+  var box = document.getElementById('sms-to-sheet');
+  if (!box) { try { window.location.href = 'sms:?body=' + encodeURIComponent(smsToBody); } catch (e) {} return; }
+  var inp = document.getElementById('sms-to-num');
+  if (inp) inp.value = '';
+  box.hidden = false;
+  setTimeout(function () { try { if (inp) inp.focus({ preventScroll: true }); } catch (e) {} }, 80);
+}
+function closeSmsTo() {
+  var box = document.getElementById('sms-to-sheet');
+  if (box) box.hidden = true;
+}
+function smsToDigits() {
+  var inp = document.getElementById('sms-to-num');
+  return String((inp && inp.value) || '').replace(/[^0-9]/g, '');
+}
+function smsToSend() {
+  var d = smsToDigits();
+  if (d.length < 8 || d.length > 11) {
+    setToast('받는 분 전화번호를 정확히 적어 주세요. (예) 010-1234-5678');
+    try { document.getElementById('sms-to-num').focus(); } catch (e) {}
+    return;
+  }
+  var body = encodeURIComponent(smsToBody || '');
+  try { window.location.href = 'sms:' + d + '?body=' + body; } catch (e) {}
+  closeSmsTo();
+  setToast('문자 앱을 열었어요. ' + d + ' 번호로 보내 주세요.');
+}
+function smsToDirect() {
+  var body = encodeURIComponent(smsToBody || '');
+  try { window.location.href = 'sms:?body=' + body; } catch (e) {}
+  closeSmsTo();
+  setToast('문자 앱에서 받는 분을 직접 골라 주세요.');
 }
 
 /* 요금 답변 말풍선 안에 문자 보내기 | 요약 복사 버튼 달기 */
@@ -10494,7 +10590,16 @@ function feeAdj(cond, sec) {
 
 /* 말한 견인 거리(편도 km) 읽기 */
 function parseKm(low) {
-  var m = String(low || '').match(/(\d{1,4}(?:\.\d+)?)\s*(?:km|킬로|키로)/i);
+  var s = String(low || '');
+  var m = s.match(/(\d{1,4}(?:\.\d+)?)\s*(?:km|킬로|키로)/i);
+  /* v48(#24706) — 음성 인식이 '20키로'를 '20kg'으로 적는 일이 많다.
+     적재 | 짐 | 화물 | 무게 맥락이 없고 견인 | 이동 | 거리 이야기면 kg을 km로 읽는다.
+     ('적재 3톤' | '화물 500kg'처럼 적재 맥락이 있으면 그대로 적재량이다) */
+  if (!m) {
+    var g = s.match(/(\d{1,4}(?:\.\d+)?)\s*(?:kg|킬로그램|키로그램)/i);
+    if (g && !/적재|짐|화물|무게|중량|하중/.test(s)
+        && /견인|이동|거리|출발|도착|구간|출동|구난|km|킬로|키로/.test(s)) m = g;
+  }
   if (!m) return 0;
   var v = parseFloat(m[1]);
   if (!(v > 0) || v > 2000) return 0;
@@ -10615,6 +10720,7 @@ function loadLineText(cond, low) {
 /* 거리까지 파악된 요금 — 전체 km | 차종 | 할증 | 합계를 한 번에 */
 function replyFeeKm(sec, km, low, risk, withCrane) {
   if (!rkReRendering) rkExtras = [];          /* 새 견적이면 기타사항도 새로 시작 */
+  if (!rkReRendering) rkNoteMemo = '';        /* v48(#24718) — 새 견적이면 비고도 새로 시작 */
   rkQuoteCtx = {fn: 'km', sec: sec, km: km, crane: !!withCrane, risk: risk || null, low: low};
   var f = FEE[sec - 1];
   var c = qctxUpd(low || '');
@@ -10653,6 +10759,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   var wl2 = wxLineText();
   if (wl2) s += wl2 + '\n';
   s += rkExtrasBlock(total);
+  s += rkNoteBlock();
   s += '※ 부가세 포함' + (adj.length ? ' | 할증 포함' : '') + ' | 국토교통부 표준요금 기준\n';
   var stwK = selfTowBlock(low);
   if (stwK) s += stwK;
@@ -10698,6 +10805,7 @@ function feeCondLine(cond) {
 
 function replyFee(sec, withCrane, risk, low) {
   if (!rkReRendering) rkExtras = [];          /* 새 견적이면 기타사항도 새로 시작 */
+  if (!rkReRendering) rkNoteMemo = '';        /* v48(#24718) — 새 견적이면 비고도 새로 시작 */
   rkQuoteCtx = {fn: 'fee', sec: sec, crane: !!withCrane, risk: risk || null, low: low};
   var f = FEE[sec - 1];
   var c = qctxUpd(low || (askedLog.length ? askedLog[askedLog.length - 1] : ''));
@@ -10733,6 +10841,7 @@ function replyFee(sec, withCrane, risk, low) {
   var wl1 = wxLineText();
   if (wl1) s += wl1 + '\n';
   s += rkExtrasBlock(tot.total);
+  s += rkNoteBlock();
   s += '※ 부가세 포함 | 국토교통부 표준요금 기준\n';
   var stw1 = selfTowBlock(low);
   if (stw1) s += stw1;
@@ -10870,6 +10979,7 @@ function rescueSummary(sec, lbl, low) {
 }
 function replyRescueFee(sec, risk, low) {
   if (!rkReRendering) rkExtras = [];          /* 새 견적이면 기타사항도 새로 시작 */
+  if (!rkReRendering) rkNoteMemo = '';        /* v48(#24718) — 새 견적이면 비고도 새로 시작 */
   rkQuoteCtx = {fn: 'rescue', sec: sec, crane: true, risk: risk || null,
                 low: String(low || (askedLog.length ? askedLog[askedLog.length - 1] : ''))};
   var f = FEE[sec - 1];
@@ -10911,6 +11021,7 @@ function replyRescueFee(sec, risk, low) {
   if (/적재|만짐/.test(q)) s += '• 적재 중이면 적재 중량을 합한 총중량으로 구간이 올라갈 수 있습니다(적재중량 30% 이상은 5구간 기준 협의).\n';
   if (isRecoverCostAsk(q)) s += RECOVER_COST_NOTE + '\n';
   s += rkExtrasBlock(u.multi ? m.total : (m.baseTot + m.craneTot));
+  s += rkNoteBlock();
   s += '※ 특수한 상황에서는 기능 인력과 특수 장비가 별도로 투입될 수 있어, 현장 사진 확인 후 상담을 통해 별도 협의해야 합니다.\n';
   s += '※ 부가세 포함 | 국토교통부 구난요금(구난형 특수자동차 운임·요금표) 기준\n';
   s += '\n📷 ' + PHOTO_TIP + '\n';
@@ -16369,7 +16480,18 @@ function wxFxFrame() {
     st.style.height = (bot - top) + 'px';
   }
   var love = document.querySelector('.love-stage');
-  if (love) love.style.top = (st.offsetTop + st.offsetHeight - 24) + 'px';
+  if (love) {
+    /* v48(#24622) — 무대 바닥선이 인사말 카드 위로 내려오면 우산 쓴 두 사람이 카드 글씨를 덮었다.
+       화면 높이 | 글씨 크기에 따라 무대가 내려가도 캐릭터는 늘 카드 위 6px 위에서만 걷게 잡아 준다. */
+    var lt = st.offsetTop + st.offsetHeight - 24;
+    var lg = document.getElementById('v-log');
+    var hi = lg ? lg.querySelector('.bub.ai.hello') : null;
+    if (hi && st.parentNode) {
+      var cardTop = hi.getBoundingClientRect().top - st.parentNode.getBoundingClientRect().top;
+      if (cardTop > 0 && lt + 26 > cardTop - 6) lt = Math.round(cardTop - 32);
+    }
+    love.style.top = lt + 'px';
+  }
   var beach = document.querySelector('.beach');
   if (beach) beach.style.top = (st.offsetTop + st.offsetHeight - 24) + 'px';
   wxFxResize();
@@ -18145,6 +18267,43 @@ function rkApplyExtras(items) {
   return true;
 }
 
+/* ── v48(#24718) 비고 | 특이사항 ──
+   '비고에 ○○ 추가', '특이사항 ○○ 넣어줘'처럼 금액 없이 덧붙이는 말도 직전 견적의
+   비고란에 누적하고, 같은 견적을 다시 그려 표 이미지에도 함께 적는다. */
+function rkParseNote(text) {
+  var raw = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!raw || raw.length > 90) return '';
+  /* 새 견적 요청(차종·거리·이미지)이 섞이면 비고 추가가 아니다 */
+  if (/톤|견인|구난|크레인|인양|요금표|계산서/.test(raw)) return '';
+  var m = raw.match(/(?:비고|특이\s*사항|참고\s*사항|메모)\s*(?:란|항목|칸|에는|에|:|은|는|를|을|좀)?\s*(.*)$/);
+  if (!m) return '';
+  var v = m[1]
+    .replace(/이미지로\s*(다시\s*)?(띄워|띄우|보여|열어|만들|저장|올려)\S*\s*/g, ' ')
+    .replace(/다시\s*(띄워|보여|열어|저장|올려)\S*\s*/g, ' ')
+    .replace(/\s*(추가|추가해|넣어\s*줘|넣어|삽입|삽입해|기재|기재해|적어|적어\s*줘|써|반영|반영해|기입|기입해|표시|표시해)\s*/g, ' ')
+    .replace(/\s*(해\s*줘|해줘|해\s*주세요|해주세요|주세요|줘|으로|로|좀)\s*$/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  if (!v || v.length < 1) return '';
+  return v.slice(0, 60);
+}
+
+function rkNoteBlock() {
+  return rkNoteMemo ? '• 비고: ' + rkNoteMemo + '\n' : '';
+}
+
+function rkApplyNote(v) {
+  if (!rkQuoteCtx || !v) return false;
+  rkNoteMemo = String(v).slice(0, 60);
+  var c = rkQuoteCtx;
+  rkReRendering = true;
+  try {
+    if (c.fn === 'km') replyFeeKm(c.sec, c.km, c.low, c.risk, c.crane);
+    else if (c.fn === 'rescue') replyRescueFee(c.sec, c.risk, c.low);
+    else replyFee(c.sec, c.crane, c.risk, c.low);
+  } finally { rkReRendering = false; }
+  return true;
+}
+
 function quoteFeeModel(o) {
   o = o || {};
   var sec = o.sec || 1;
@@ -18184,6 +18343,8 @@ function quoteFeeModel(o) {
     exSum += Number(ex[ei].amt) || 0;
   }
   total += exSum;
+  /* v48(#24718) — '비고에 ○○'로 받은 특이사항도 표에 한 줄로 함께 적는다 */
+  if (rkNoteMemo) rows.push({k: '비고', v: rkNoteMemo});
   var notes = [];
   if (exSum) notes.push('기타사항은 요청하신 추가 품목으로 표준요금에 합산했습니다.');
   if (km > 100) notes.push('100km 초과분은 10km마다 가산했습니다.');
@@ -18224,6 +18385,7 @@ function quoteRescueModel(sec, label, low, extras) {
     rows.push({k: '기타사항 | ' + rEx[ri].name, v: won0(rEx[ri].amt)});
     rSum += Number(rEx[ri].amt) || 0;
   }
+  if (rkNoteMemo) rows.push({k: '비고', v: rkNoteMemo});   /* v48(#24718) */
   return {kind: 'rescue', title: '구난 요금 산출 내역', when: quoteWhenNow(),
           rows: rows, total: (u.multi ? m.total : (m.baseTot + m.craneTot)) + rSum,
           totalLabel: u.multi ? '예상 합계 (구난)' : '예상 합계 (기본 + 크레인)',
@@ -18756,7 +18918,7 @@ function handleUser(raw, fromVoice) {
   /* 주변 장소 | 일반 검색은 타이핑 지연 없이 이 클릭(제스처) 안에서 바로 답한다
      — 그 답이 네이버지도 새 창을 여는 window.open을 팝업 차단에 걸리지 않게 한다 */
   if (searchAsk(t)) { respond(t); return; }
-  showTyping(function () { respond(tq); }, askSeq);
+  showTyping(function () { respond(tq); try { rkImgOpenAfter(); } catch (e) {} }, askSeq);
 }
 
 /* 답변 전 약 130ms: 점 세 개 말풍선 + 로고 응답 파동 (즉시 답하는 느낌) */
@@ -18929,8 +19091,291 @@ function isReplayAsk(low) {
   if (!t || t.length > 26) return false;
   if (/(내일|모레|나중|이따|있다가|이후|나서)/.test(t)) return false;   /* '나중에 다시'는 재안내가 아니다 */
   if (/자세히|상세|풀어서|전체\s*안내/.test(t)) return false;          /* '다시 자세히'는 상세 안내 분기로 */
+  if (/비고|특이\s*사항|기타\s*사항|이미지|사진|넣어|추가|견적서|요금표/.test(t)) return false;   /* v48(#24718) — 견적 보강 · 이미지 요청은 재안내가 아니다 */
   if (/요금|비용|얼마|견적|가격|출동|도착|위치|문자|전화|톤|킬로|km|구간|타이어|배터리|잠금|구난|견인|수리|폐차|보험|계산/.test(t)) return false;
   return /다시|방금|아까|조금\s*전|금방|한\s*번\s*더|한번\s*더|못\s*들|안\s*들|뭐라/.test(t);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v48(#24622 · #24647 · #24652 · #24682 · #24694 · #24706 · #24718 · #24730)
+   "표준요금계산서 발행 탭으로 연결해 줘"처럼 '그 창을 열어 달라'는 말이
+   '연결' 한 단어 때문에 '대표 접수 1599-4984로 바로 연결합니다' 전화 안내로
+   새어 버리던 문제를 막는다. 열기 요청을 전화 안내보다 먼저 알아본다.
+   - 열기 동사(열어 | 보여 | 연결 | 이동 | 실행 | 띄워 | 켜 | 발행 …)가 함께 오면 → 바로 그 창을 연다
+   - 창 이름만 말했으면 → "… 열어 드릴까요?" 하고 버튼을 띄운 뒤 '네 | 확인 | ㅇㅇ'에 연다
+   ══════════════════════════════════════════════════════════════════════════ */
+var rkPendingOpen = '';        /* 이름만 말해 둔 창 — 다음 '네 | 확인 | ㅇㅇ' 한 번에 연다 */
+var rkImgWant = false;         /* 요금 계산 + '이미지로 띄워 줘' — 답변 뒤 요금 안내표 미리보기까지 연다 */
+var rkNoteMemo = '';           /* v48(#24718) — 견적 비고 | 특이사항 (표 · 말풍선 · PNG에 함께 적는다) */
+var RK_OPEN_VERB = /열어|열람|열기|켜|띄|보여|보자|보기|봐|볼래|보고|넘겨|알려|가르쳐|실행|이동|연결|발행|작성|접속|꺼내|가\s*줘|확인/;
+var RK_YES_WORD = /^(네|예|응|어|그래|좋아|맞아|확인|확인요|오케이|ok|okay|ㅇ|ㅇㅇ|당연|콜|고고|열어|연결|해줘|해|네네|어어|그래요|맞습니다|그렇지|좋습니다)/;
+var RK_NO_WORD = /^(아니|아니오|아뇨|아니요|됐어|됐어요|됐습니다|괜찮아|괜찮아요|괜찮습니다|싫어|안\s*해|안해|노)/;
+
+/* 짧은 긍정 답변인지 — '예를 들어 확인.' 같은 말도 '확인'으로 본다 */
+function rkIsYes(low) {
+  var t = String(low || '').replace(/[\s?!.,~…"'“”‘’()\[\]]/g, '');
+  if (!t || t.length > 6) return false;
+  return RK_YES_WORD.test(t);
+}
+function rkIsNo(low) {
+  var t = String(low || '').replace(/[\s?!.,~…"'“”‘’()\[\]]/g, '');
+  if (!t || t.length > 8) return false;
+  return RK_NO_WORD.test(t);
+}
+
+/* 어떤 창을 열어 달라는 말인지 — 없으면 ''
+   (차종 | 거리까지 말한 '요금 계산 + 이미지' 요청은 창 열기가 아니라 요금 흐름에 맡긴다) */
+function rkPanelOf(s) {
+  var t = String(s || '');
+  var quoteAsk = /(\d+(?:\.\d+)?\s*(?:톤|t(?![a-z])|km|킬로|키로|kg))/i.test(t) && /요금|견적|견인|구난|이미지|표/.test(t);
+  if (quoteAsk) return '';
+  /* v48(#24718) — 비고 | 특이사항 | 기타사항을 덧붙이는 말이면 창을 열지 않고 견적을 다시 그린다 */
+  if (/(비고|특이\s*사항|참고\s*사항|기타\s*사항|메모)/.test(t) && rkQuoteCtx) return '';
+  if (/이미지|그림|사진|png/i.test(t) && /(띄워|띄우|보여|열어|저장|다시|미리보기|모달)/.test(t)) return 'image';
+  /* v48(#24764) — '견적서 | 요금표 | 산출내역 | 내역서 보여 줘'도 이미 산출된 견적이 있으면
+     그 요금 안내표 이미지를 바로 띄운다. (산출된 견적이 없으면 아래 표준요금계산서로 이어진다) */
+  if (/(견적서|견적\s*내역|산출\s*내역|내역서|요금표|요금\s*안내표)/.test(t)
+      && /(보여|열어|띄워|띄우|보자|봐|볼래|확인)/.test(t) && rkQuoteCtx) return 'image';
+  if (/표준\s*요금\s*계산서|표준\s*요금\s*표|요금\s*표|요금\s*계산서|계산서\s*(발행|작성)|요금\s*계산기|견적\s*계산기|계산기/.test(t)) return 'calc';
+  if (/상세\s*안내|faq|에프에이큐|자주\s*묻는|문의\s*목록|메뉴\s*목차|요금표\s*안내|안내\s*목차/.test(t)) return 'faq';
+  if (/차량\s*정보\s*입력|차량정보\s*입력|차량\s*정보\s*창|출동\s*접수\s*창|현장\s*출동\s*접수\s*(창|패널|열)/.test(t)) return 'veh';
+  if (/위치\s*추가|위치\s*고르기|위치\s*선택\s*창|지도\s*보기|지도\s*창/.test(t)) return 'loc';
+  if (/문의했던\s*글|문의한\s*글|문의\s*내역|물어본\s*(거|것|글)|이전\s*질문|지난\s*질문|내가\s*문의|내\s*문의|내가\s*쓴\s*글|질문\s*목록|이전\s*문의|내\s*질문/.test(t)) return 'asks';
+  if (/홈\s*화면\s*(설치|저장|추가)|홈화면\s*(설치|저장|추가)|앱\s*설치|바탕화면\s*(설치|저장)|설치\s*안내\s*(창|열)/.test(t)) return 'install';
+  if (!/\d/.test(t) && !/상황실/.test(t) && /대표번호|전문상담\s*연결|전화\s*(연결|거는|걸기)|번호\s*(선택|골라|3개)|3개\s*번호/.test(t)) return 'call';
+  return '';
+}
+
+/* 창 이름만 말했는지 — 열기 동사도 없고, 묻는 말(뭐야 | 얼마 | 어떻게)도 아닌 짧은 한 마디 */
+function rkPanelBare(s) {
+  var t = String(s || '').replace(/[?!.,~…"'“”‘’()\[\]\s]/g, '');
+  if (!t || t.length > 16) return false;
+  if (/뭐|무엇|어떻게|왜|언제|얼마|비용|차이|뜻|이란|인가|맞나|있어|알려|되나|돼|싶어/.test(t)) return false;
+  return true;
+}
+
+var RK_PANEL_LABEL = {
+  calc:    {ask: '표준요금계산서 작성 화면을 열어 드릴까요?', btn: '🧮 표준요금계산서 바로 열기'},
+  faq:     {ask: '상세 안내 | FAQ 목차를 열어 드릴까요?', btn: '📄 상세 안내 바로 열기'},
+  veh:     {ask: '차량 정보 입력 창을 열어 드릴까요?', btn: '🚚 차량 정보 입력 바로 열기'},
+  loc:     {ask: '위치 추가 창을 열어 드릴까요?', btn: '📍 위치 추가 바로 열기'},
+  image:   {ask: '요금 안내표 이미지를 열어 드릴까요?', btn: '🖼️ 요금 이미지 바로 열기'},
+  install: {ask: '홈 화면에 앱 저장하는 방법을 열어 드릴까요?', btn: '📲 설치 안내 바로 열기'},
+  call:    {ask: '전화 연결 창을 열어 드릴까요?', btn: '📞 전화 연결 바로 열기'}
+};
+
+/* 가장 최근 요금 산출 말풍선(표 이미지를 만들 수 있는 답변) */
+function rkLastQuoteBub() {
+  var log = document.getElementById('v-log');
+  if (!log) return null;
+  var bs = log.querySelectorAll('.bub.ai');
+  for (var i = bs.length - 1; i >= 0; i--) {
+    if (typeof bs[i]._imgModelMake === 'function') return bs[i];
+  }
+  return null;
+}
+/* 가장 최근 차량 정보 입력 패널이 붙은 말풍선 */
+function rkLastFormBub() {
+  var log = document.getElementById('v-log');
+  if (!log) return null;
+  var bs = log.querySelectorAll('.bub.ai');
+  for (var i = bs.length - 1; i >= 0; i--) {
+    if (bs[i].querySelector('.ph-form')) return bs[i];
+  }
+  return null;
+}
+
+/* 다른 창(시트)이 열려 있어도 요청한 창이 그 위로 바로 뜨도록 먼저 정리한다 */
+function rkCloseOtherSheets(keep) {
+  try { if (keep !== 'qimg') closeQuoteImg(); } catch (e) {}
+  try { if (keep !== 'call') closeCallAsk(); } catch (e) {}
+  try { closeTonAsk(); } catch (e) {}
+  try {
+    if (keep !== 'loc') {
+      var lc = document.getElementById('loc-sheet');
+      if (lc && !lc.hidden) { lc.hidden = true; document.body.classList.remove('loc-open'); }
+    }
+  } catch (e) {}
+  try { if (keep !== 'install') { var ii = document.getElementById('install-sheet'); if (ii) ii.hidden = true; } } catch (e) {}
+  try { if (keep !== 'txt') { var ts = document.getElementById('txt-sheet'); if (ts) ts.hidden = true; } } catch (e) {}
+}
+
+/* 창을 실제로 연다 — 채팅에는 무엇을 열었는지 한 줄 남긴다 */
+function rkPanelRun(kind) {
+  rkPendingOpen = '';
+  rkVehLeft = 0;                 /* 창 열기 안내에는 '차량 정보 입력' 막대를 덧붙이지 않는다 */
+  if (kind === 'asks') { rkShowMyAsks(); return null; }
+  var lb = RK_PANEL_LABEL[kind] || { ask: '' };
+  var bub = null;
+  if (kind === 'calc') {
+    rkCloseOtherSheets('');
+    bub = addBub('ai', '🧮 표준요금계산서 작성 화면을 열어 드렸습니다.\n'
+      + '차종 구간 · 편도 거리 · 적재 · 할증만 고르면 국토교통부 표준요금표로 바로 계산되고, 내역 복사 · 🖼️ 이미지 저장 · 문자 · 공유까지 됩니다.');
+    say('표준요금계산서 작성 화면을 열어 드렸습니다.');
+    setTimeout(function () { try { openCalculator(); } catch (e) {} }, 40);
+    return bub;
+  }
+  if (kind === 'faq') {
+    rkCloseOtherSheets('');
+    bub = addBub('ai', '📄 상세 안내 | FAQ 목차를 열어 드렸습니다.\n보고 싶은 항목(표준요금표 · 긴급출동 · 폐차 | 사고차 · 보험 | 보증 · 회원 안내)을 눌러 주세요.');
+    say('상세 안내 목차를 열어 드렸습니다.');
+    setTimeout(function () { try { rkOpenMenu(); } catch (e) {} }, 40);
+    return bub;
+  }
+  if (kind === 'veh') {
+    var tgt = rkLastFormBub();
+    var msg = '🚚 차량 정보 입력 창을 열어 드렸습니다.\n차종 · 차량번호 · 현재 상황만 적어 주시면 상황실로 바로 보내 드립니다.';
+    if (tgt) { bub = addBub('ai', msg); }
+    else { rkVehLeft = 1; bub = addBub('ai', msg); tgt = bub; }
+    say('차량 정보 입력 창을 열어 드렸습니다.');
+    setTimeout(function () { try { rkOpenVehPanel(tgt, '.pf-car'); } catch (e) {} }, 60);
+    return bub;
+  }
+  if (kind === 'loc') {
+    rkCloseOtherSheets('');
+    bub = addBub('ai', '📍 위치 추가 창을 열어 드렸습니다.\n지도에서 위치를 고르거나 주소를 검색해 주세요. 고른 위치는 접수 문자에 함께 실립니다.');
+    say('위치 추가 창을 열어 드렸습니다.');
+    setTimeout(function () { try { openLocPicker(); } catch (e) {} }, 40);
+    return bub;
+  }
+  if (kind === 'install') {
+    rkCloseOtherSheets('');
+    bub = addBub('ai', '📲 홈 화면(바탕화면)에 앱 저장하는 방법을 열어 드렸습니다.\n안내대로 두세 번만 누르면 바탕화면 아이콘으로 바로 열립니다.');
+    say('설치 안내를 열어 드렸습니다.');
+    setTimeout(function () { try { if (window.openInstallGuide) window.openInstallGuide(); } catch (e) {} }, 40);
+    return bub;
+  }
+  if (kind === 'call') {
+    rkCloseOtherSheets('call');
+    bub = addBub('ai', '📞 전화 연결 창을 열어 드렸습니다.\n네 · 전문상담 010-8753-4982 | 상담원 연결 | 아니오 · 대표번호 1599-4984 중에서 골라 주세요.');
+    say('전화 연결 창을 열어 드렸습니다.');
+    setTimeout(function () { try { openCallAsk(); } catch (e) {} }, 40);
+    return bub;
+  }
+  if (kind === 'image') {
+    rkCloseOtherSheets('qimg');
+    var q = rkLastQuoteBub();
+    if (!q) {
+      bub = addBub('ai', '먼저 차종과 거리를 말씀해 주시면 요금표 이미지를 바로 만들어 드릴게요!\n예) 5톤 20km 견인');
+      say('먼저 차종과 거리를 말씀해 주시면 요금표 이미지를 바로 만들어 드릴게요.');
+      return bub;
+    }
+    bub = addBub('ai', '🖼️ 작성된 요금 안내표 이미지를 열어 드렸습니다.\n두 손가락으로 확대해 보고 ⬇️ 내 폰에 저장 · 📤 바로 공유하세요.');
+    say('작성된 요금 안내표 이미지를 열어 드렸습니다.');
+    setTimeout(function () { try { bubImageSave(q, q._imgBtn); } catch (e) {} }, 80);
+    return bub;
+  }
+  return bub;
+}
+
+/* 창 이름만 말했을 때 — "… 열어 드릴까요?" 하고 바로 열기 버튼을 띄운다 */
+function rkAskPanel(kind) {
+  var lb = RK_PANEL_LABEL[kind];
+  if (!lb) return null;
+  rkPendingOpen = kind;
+  rkVehLeft = 0;
+  var bub = addBub('ai', lb.ask);
+  if (bub) {
+    var row = bub.querySelector('.bub-acts');
+    if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+    var bt = document.createElement('button');
+    bt.type = 'button';
+    bt.className = 'bub-act panelopen';
+    bt.textContent = lb.btn;
+    bt.onclick = function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      try { rkPanelRun(kind); } catch (e) {}
+      bt.disabled = true; bt.classList.add('done'); bt.textContent = '열었어요 ✓';
+    };
+    row.appendChild(bt);
+  }
+  say(lb.ask);
+  return bub;
+}
+
+/* v48(#24694) — '내가 문의했던 글 보기': 열린 창을 닫고 대화 화면으로. 최근 3건을 한 줄씩 짚어 준다. */
+function rkShowMyAsks() {
+  rkCloseOtherSheets('');
+  try { if (rkView === 'menu' || rkView === 'panel') rkApplyView('chat'); } catch (e) {}
+  var log0 = document.getElementById('v-log');
+  rkEnterChat();
+  var mine = log0 ? log0.querySelectorAll('.bub.me') : [];
+  if (!askedLog.length && !mine.length) {
+    var b0 = addBub('ai', '아직 문의하신 글이 없습니다. 차량 정보나 궁금한 점을 말씀해 주세요!');
+    say('아직 문의하신 글이 없습니다. 차량 정보나 궁금한 점을 말씀해 주세요.');
+    return b0;
+  }
+  var pool2 = askedLog.filter(function (q) { return !/문의했던\s*글|문의한\s*글|문의\s*내역|이전\s*질문|지난\s*질문|물어본\s*(거|것|글)|이전\s*문의/.test(q); });
+  var last = pool2.slice(-3);
+  if (!last.length) last = askedLog.slice(-3);
+  var txt = '📝 지금까지 문의하신 글입니다. (최근 ' + last.length + '건)\n';  for (var i = 0; i < last.length; i++) txt += '• ' + last[i] + '\n';
+  txt += '바로 아래로 내리면 그때의 답변까지 그대로 볼 수 있습니다.';
+  var bub = addBub('ai', txt);
+  say('문의하신 글을 보여 드렸습니다.');
+  setTimeout(function () {
+    var log = document.getElementById('v-log');
+    if (!log) return;
+    var me = log.querySelectorAll('.bub.me');
+    var pool = [].slice.call(log.children).filter(function (x) { return x.classList && x.classList.contains('bub'); });
+    var idx = pool.length ? Math.max(0, pool.length - (Math.min(askedLog.length, 3) * 2) - 1) : 0;
+    var tgt = pool[idx] || me[me.length - 1] || bub;
+    try { log.scrollTop = Math.max(0, tgt.offsetTop - 10); } catch (e) {}
+  }, 240);
+  return bub;
+}
+
+/* 요금 답변이 끝난 뒤 '이미지로 띄워 줘'까지 함께 요청받았으면 미리보기를 연다 */
+function rkImgOpenAfter() {
+  var want = rkImgWant;
+  rkImgWant = false;
+  if (!want) return;
+  var q = rkLastQuoteBub();
+  if (!q) return;
+  setTimeout(function () { try { bubImageSave(q, q._imgBtn); } catch (e) {} }, 320);
+}
+
+/* ── v48(#24776) 직전 견적이 있을 때 '저장해 줘 | 보내 줘 | 팩스로 보내'를 바로 실행 ── */
+function rkQuoteFileCmd(low) {
+  var t = String(low || '');
+  if (/상황실|차량|접수|문자|문의|위치\s*(보내|전송)/.test(t)) return '';   /* 상황실 접수 · 문자 안내는 그 길로 */
+  var hasQuote = !!rkQuoteCtx || (typeof quoteImgState !== 'undefined' && quoteImgState && quoteImgState.blob);
+  if (!hasQuote) return '';
+  if (/팩스/.test(t) && /(보내|전송|보내기|공유)/.test(t)) return 'fax';
+  if (/(저장|다운로드|내려받|폰에\s*저장|사진첩|갤러리)/.test(t)) return 'save';
+  if (/(보내|보내기|공유|전송|전달)/.test(t)) return 'share';
+  return '';
+}
+
+function rkQuoteImgReady() {
+  if (typeof quoteImgState !== 'undefined' && quoteImgState && quoteImgState.blob) return true;
+  var q = rkLastQuoteBub();
+  if (!q) return false;
+  try { bubImageSave(q, q._imgBtn); } catch (e) { return false; }
+  return !!(typeof quoteImgState !== 'undefined' && quoteImgState && quoteImgState.blob);
+}
+
+function rkQuoteFileRun(kind) {
+  rkCloseOtherSheets('qimg');
+  if (!rkQuoteImgReady()) {
+    addBub('ai', '먼저 차종과 거리를 말씀해 주시면 요금표 이미지를 바로 만들어 드릴게요!\n예) 5톤 20km 견인');
+    say('먼저 차종과 거리를 말씀해 주시면 요금표 이미지를 바로 만들어 드릴게요.');
+    return;
+  }
+  if (kind === 'save') {
+    addBub('ai', '💾 요금 안내표 이미지를 저장했습니다!\n사진첩(다운로드)에서 보시고 카톡 · 문자로 바로 보내실 수 있습니다.');
+    say('요금 안내표 이미지를 저장했습니다.');
+    setTimeout(function () { try { quoteImgDownload(); } catch (e) {} }, 260);
+    return;
+  }
+  if (kind === 'fax') {
+    addBub('ai', '📠 팩스로 보내 드립니다.\n공유창이 열리면 팩스 앱(모바일 팩스 | 모바일 팩스 보내기)을 골라 주세요. 공유창이 안 열리면 미리보기의 ⬇️ 내 폰에 저장 후 팩스 앱에서 사진을 불러오시면 됩니다.');
+    say('팩스로 보내실 수 있게 공유창을 열었습니다. 팩스 앱을 골라 주세요.');
+    setTimeout(function () { try { quoteImgShare(); } catch (e) {} }, 260);
+    return;
+  }
+  addBub('ai', '📤 요금 안내표 이미지를 보내 드립니다.\n공유창에서 카톡 · 문자 · 메일 중 고르시면 됩니다.');
+  say('요금 안내표 이미지를 보냅니다.');
+  setTimeout(function () { try { quoteImgShare(); } catch (e) {} }, 260);
 }
 
 function respond(text) {
@@ -18952,6 +19397,49 @@ function respond(text) {
     return;
   }
 
+  /* v48(#24647 · #24652 · #24662) — '표준요금계산서'처럼 창 이름만 말해 두고 물어본 것이 있으면
+     '네 | 예 | 응 | 어 | 그래 | 좋아 | 맞아 | 확인 | 확인요 | 오케이 | ㅇ | ㅇㅇ' 같은 긍정 한 마디에 바로 연다.
+     다른 질문이 오면 대기 상태를 풀고 새 질문으로 자연스럽게 넘긴다. */
+  if (rkPendingOpen) {
+    if (rkIsYes(low)) { awaiting = ''; rkPanelRun(rkPendingOpen); return; }
+    if (rkIsNo(low)) { rkPendingOpen = ''; awaiting = ''; addBub('ai', '알겠습니다. 필요하실 때 다시 말씀해 주세요.'); return; }
+    rkPendingOpen = '';
+  }
+
+  /* v48(#24776) — '저장해 줘 | 폰에 저장 | 보내 줘 | 카톡 · 팩스로 보내'는
+     직전 견적이 있으면 요금 안내표 이미지로 바로 실행한다.
+     (respond 로 넘어온 글에는 기억한 차종이 붙어 있을 수 있어, 고객이 쓴 그대로로 본다) */
+  var rkRawAsk = String((window._lastAsk && window._lastAsk.text) || text || '').toLowerCase().replace(/\s+/g, ' ');
+  /* v48(#24788 · #24814) — '다른 사람한테 문자 보내 줘'는 받는 분 번호를 먼저 묻는다.
+     (상황실 접수 · 내 위치 문자는 기존 길로) */
+  if (/(다른\s*(사람|분|번호)|문자로\s*보내|문자\s*보내|문자\s*전송|문자로\s*전송)/.test(rkRawAsk)
+      && !/상황실|위치|접수|차량/.test(rkRawAsk)) {
+    var rkQb = rkLastQuoteBub();
+    if (rkQb) {
+      awaiting = '';
+      addBub('ai', '📩 받는 분 전화번호를 적어 주시면 그 번호로 요금 안내 문자를 바로 보내 드릴게요.\n아래 창에 번호를 적고 📩 전송을 누르시면 됩니다.');
+      say('받는 분 전화번호를 적어 주세요.') ;
+      setTimeout(function () { try { openSmsTo(bubbleSpeechText(rkQb)); } catch (e) {} }, 60);
+      return;
+    }
+  }
+  var rkFile = rkQuoteFileCmd(rkRawAsk);
+  if (rkFile) { awaiting = ''; rkQuoteFileRun(rkFile); return; }
+
+  /* v48(#24622 · #24730) — '… 탭으로 연결해 줘' | '… 열어 줘' | '… 띄워 줘'는 전화 연결이 아니라
+     그 창을 바로 연다. (표준요금계산서 · 상세 안내 | FAQ · 차량 정보 입력 · 위치 추가 ·
+      요금 이미지 · 문의했던 글 · 설치 안내 · 전화 연결 선택 창) */
+  var rkPk = rkPanelOf(rkRawAsk);
+  if (rkPk === 'asks') { awaiting = ''; rkShowMyAsks(); return; }
+  if (rkPk && RK_OPEN_VERB.test(rkRawAsk)) { awaiting = ''; rkPanelRun(rkPk); return; }
+  if (rkPk && rkPanelBare(rkRawAsk)) { awaiting = ''; rkAskPanel(rkPk); return; }
+
+  /* v48(#24706 · #24718) — 요금 계산과 '이미지로 띄워 줘'를 한 문장에 받았으면
+     답변을 만든 뒤 그 요금 안내표 PNG 미리보기까지 이어서 연다. */
+  rkImgWant = false;
+  if (/이미지|그림|png|사진/i.test(low) && /(띄워|띄우|보여|열어|만들|저장|다시|올려|보내)/.test(low)
+      && (rkQuoteCtx || parseTon(text) !== null || parseKm(text) > 0 || carModelIn(low))) rkImgWant = true;
+
   /* '자세히' 요청 — 직전 답변의 전체 안내를 이어서 보여 준다 */
   var rkPrevD = lastDetail || rkLastDetailPrev;
   if (rkPrevD && /자세히|상세히|상세\s*안내|자세한|더\s*알려|풀어서|전체\s*안내|더\s*자세|^네$|^예$|^응$|^어$|^네요$|계산해|계산\s*해|계산\s*좀/.test(low)) {
@@ -18964,6 +19452,9 @@ function respond(text) {
      (respond 로 넘어온 글은 기억한 차종이 앞에 붙어 있을 수 있어, 고객이 쓴 그대로도 함께 본다) */
   if (rkQuoteCtx) {
     var rkRawQ = String((window._lastAsk && window._lastAsk.text) || text || '');
+    /* v48(#24718) — '비고에 ○○ 추가' | '특이사항 ○○ 넣어줘'는 금액이 없어도 비고란에 누적한다 */
+    var rkNt = rkParseNote(rkRawQ) || rkParseNote(text);
+    if (rkNt) { awaiting = ''; rkApplyNote(rkNt); return; }
     var rkEx = rkParseExtras(rkRawQ) || rkParseExtras(text);
     if (rkEx) { awaiting = ''; rkApplyExtras(rkEx); return; }
   }
