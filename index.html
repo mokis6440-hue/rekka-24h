@@ -10537,13 +10537,18 @@ function rescueUnits(t) {
   return u;
 }
 function rescueFeeLines(sec, u) {
-  var base1 = rescueEquipFee(sec), winch1 = rescueWinchFee(sec), hour1 = rescueHourFee(sec);
+  /* 사장님 확정 기준(12/07 · #24145 · #24216):
+     기본 구난 운임(구난장비 4시간) + 크레인 사용료(기본의 40% 고정) + 윈치 사용료(기본의 40%)
+     + 크레인 추가 시간당 요금 별도 — 전 차종 공통. */
+  var base1 = rescueEquipFee(sec);       /* 기본 구난 운임 (구난장비 4시간) */
+  var part1 = rescueWinchFee(sec);       /* 크레인 | 윈치 사용료 = 기본의 40% */
+  var hour1 = rescueHourFee(sec);
   var baseTot = base1 * u.n;
-  var craneTot = base1 * Math.max(u.n, u.c);
-  var extraCrane = base1 * Math.max(0, u.c - u.n);
-  var winchTot = winch1 * u.w;
-  return {base1: base1, winch1: winch1, hour1: hour1, baseTot: baseTot, craneTot: craneTot,
-          extraCrane: extraCrane, winchTot: winchTot, total: baseTot + extraCrane + winchTot};
+  var craneTot = part1 * u.c;
+  var winchTot = part1 * u.w;
+  return {base1: base1, part1: part1, crane1: part1, winch1: part1, hour1: hour1,
+          baseTot: baseTot, craneTot: craneTot, winchTot: winchTot,
+          total: baseTot + craneTot + winchTot};
 }
 
 /* 현장 표현별 맞춤 안내 — 물 | 전도 위기 | 바퀴 빠짐 | 약한 지반 */
@@ -10574,21 +10579,16 @@ function rescueSummary(sec, lbl, low) {
   var u = rescueUnits(low), m = rescueFeeLines(sec, u);
   var t = '[렉카연대] 구난 비용 안내\n';
   t += '• ' + (lbl ? lbl + ' · ' : '') + f.name + ' (' + f.range + ') 긴급구난\n';
-  if (!u.multi) {
-    t += '• 기본 구난 요금 (구난장비 4시간): ' + krw(m.baseTot) + '\n';
-    t += '• 크레인 사용료: ' + krw(m.craneTot) + ' (기본 구난 요금에 포함)\n';
-    t += '  (4시간 초과 1시간당 ' + krw(m.hour1) + ' 추가)\n';
-    t += '• 윈치 사용료: ' + krw(m.winch1) + ' (기본 구난 요금의 40%)\n';
-    t += '• 크레인 + 윈치 함께: ' + krw(m.baseTot + m.winch1) + '\n';
+  t += '• 기본 구난 운임 (4시간): ' + krw(m.baseTot) + '\n';
+  if (u.n > 1) t += '  (1대분 ' + krw(m.base1) + ' × ' + u.n + '대)\n';
+  if (u.c) {
+    t += '• 크레인 사용료 (구난 운임의 40%' + (u.c > 1 ? ' · ' + u.c + '대' : '') + '): ' + krw(m.craneTot) + '\n';
+    t += '  (4시간 초과 1시간당 ' + krw(m.hour1) + ' 별도)\n';
   } else {
-    t += '• 기본 구난 요금 (구난차 ' + u.n + '대 · 4시간): ' + krw(m.baseTot) + '\n';
-    t += '  (1대분 ' + krw(m.base1) + ' × ' + u.n + '대)\n';
-    t += '• 크레인 사용료 (' + Math.max(u.n, u.c) + '대): ' + krw(m.craneTot) + ' (기본 구난 요금에 포함)\n';
-    if (m.extraCrane) t += '  (추가 크레인 ' + Math.max(0, u.c - u.n) + '대분 ' + krw(m.extraCrane) + ' 별도)\n';
-    t += '• 윈치 사용료 (' + u.w + '대): ' + krw(m.winchTot) + (u.w ? ' (1대분 ' + krw(m.winch1) + ' × ' + u.w + '대)' : '') + '\n';
-    t += '  (4시간 초과 1시간당 ' + krw(m.hour1) + '·1대분 별도)\n';
-    t += '• 예상 합계: ' + krw(m.total) + '\n';
+    t += '• 크레인 사용료: 없음 (윈치만 사용)\n';
   }
+  t += '• 윈치 사용료 (구난 운임의 40%' + (u.w > 1 ? ' · ' + u.w + '대' : '') + '): ' + krw(m.winchTot) + '\n';
+  t += '• 예상 합계: ' + krw(m.total) + '\n';
   t += '• 이동 견인: 별도 품목 — 구난 후 이동 시 견인 요금 별도\n';
   t += '  (구난장비 사용료에는 야간 | 휴일 | 고속도로 본선 | 악천후 할증 없음)\n';
   t += '• 특수한 상황은 기능 인력 | 특수 장비가 별도 투입되어 현장 사진 확인 후 상담 협의\n';
@@ -10601,7 +10601,6 @@ function replyRescueFee(sec, risk, low) {
   var q = String(low || (askedLog.length ? askedLog[askedLog.length - 1] : ''));
   var u = rescueUnits(q);
   var m = rescueFeeLines(sec, u);
-  var base = m.baseTot, winchFee = m.winchTot, hourFee = m.hour1;
   var c = qctxUpd(q);
   c.tier = sec;
   c.km = 0;
@@ -10615,16 +10614,21 @@ function replyRescueFee(sec, risk, low) {
   var scene = rescueSceneText(q);
   if (scene) s += scene + '\n';
   if (!u.multi) {
-    s += '• 기본 구난 요금 (구난장비 4시간 기준): ' + won0(m.baseTot) + '\n';
-    s += '• 크레인 사용료: ' + won0(m.craneTot) + ' — 기본 구난 요금에 포함 (4시간 초과 1시간당 ' + won0(m.hour1) + ' 추가)\n';
-    s += '• 윈치 사용료: ' + won0(m.winch1) + ' (기본 구난 요금의 40%)\n';
-    s += '• 크레인 + 윈치 함께 사용 시: ' + won0(m.baseTot + m.winch1) + '\n';
+    s += '• 기본 구난 운임 (4시간 기준): ' + won0(m.baseTot) + '\n';
+    s += '• 크레인 사용료 (구난 운임의 40% 고정): ' + won0(m.craneTot) + '\n';
+    s += '  (4시간 초과 1시간당 ' + won0(m.hour1) + ' 별도)\n';
+    s += '• 윈치 사용료 (구난 운임의 40%): ' + won0(m.part1) + '\n';
+    s += '• 예상 합계 (기본 + 크레인): ' + won0(m.baseTot + m.craneTot) + '\n';
+    s += '• 크레인 + 윈치 함께 사용 시: ' + won0(m.baseTot + m.craneTot + m.part1) + '\n';
   } else {
-    s += '• 기본 구난 요금 (구난차 ' + u.n + '대 투입 · 4시간 기준): ' + won0(m.baseTot) + ' (1대분 ' + won0(m.base1) + ' × ' + u.n + '대)\n';
-    s += '• 크레인 사용료 (' + Math.max(u.n, u.c) + '대): ' + won0(m.craneTot) + ' — 기본 구난 요금에 포함';
-    s += m.extraCrane ? ' (추가 크레인 ' + Math.max(0, u.c - u.n) + '대분 ' + won0(m.extraCrane) + ' 별도)\n' : '\n';
-    s += '• 윈치 사용료 (' + u.w + '대): ' + won0(m.winchTot) + (u.w ? ' (1대분 ' + won0(m.winch1) + ' × ' + u.w + '대)\n' : '\n');
-    s += '• 4시간 초과 1시간당: ' + won0(m.hour1) + ' (1대분 기준) 별도\n';
+    s += '• 기본 구난 운임 (구난차 ' + u.n + '대 투입 · 4시간): ' + won0(m.baseTot) + (u.n > 1 ? ' (1대분 ' + won0(m.base1) + ' × ' + u.n + '대)' : '') + '\n';
+    if (u.c) {
+      s += '• 크레인 사용료 (구난 운임의 40% 고정' + (u.c > 1 ? ' · ' + u.c + '대' : '') + '): ' + won0(m.craneTot) + '\n';
+      s += '  (4시간 초과 1시간당 ' + won0(m.hour1) + ' 별도)\n';
+    } else {
+      s += '• 크레인 사용료: 없음 (윈치만 사용)\n';
+    }
+    s += '• 윈치 사용료 (구난 운임의 40%' + (u.w > 1 ? ' · ' + u.w + '대' : '') + '): ' + won0(m.winchTot) + '\n';
     s += '• 예상 합계 (구난): ' + won0(m.total) + '\n';
   }
   s += '• 견인(이동)은 별도 품목 — 구난 후 이동 견인 시 견인 요금 별도\n';
@@ -10639,9 +10643,11 @@ function replyRescueFee(sec, risk, low) {
   appendLoadAsk(bub, q, 'rescue', {});
   var sp = (lbl ? (basis ? lbl + ', ' + basis + '입니다. ' : lbl + josaEun(lbl) + ' ' + f.name + '에 해당하며, ')
                  : f.name + ' 차량은 ')
-    + '기본 구난 요금이 4시간 기준 ' + won0(m.baseTot) + (u.n > 1 ? ' (' + u.n + '대 투입)' : '') + ', 크레인 사용료가 여기에 포함되어 있습니다. ';
-  if (winchFee) sp += '윈치 ' + u.w + '대 사용료 ' + won0(winchFee) + '이 더해져 합계 ' + won0(m.total) + '이고, ';
-  sp += '4시간을 넘기면 1시간당 ' + won0(hourFee) + '이 추가됩니다. ';
+    + '기본 구난 운임이 4시간 기준 ' + won0(m.baseTot) + (u.n > 1 ? ' (' + u.n + '대 투입)' : '') + ', ';
+  sp += '크레인 사용료가 구난 운임의 40%로 ' + won0(m.craneTot) + '입니다. ';
+  if (m.winchTot) sp += '윈치 ' + u.w + '대 사용료 ' + won0(m.winchTot) + '이 더해져 합계 ' + won0(m.total) + '이고, ';
+  else sp += '윈치까지 쓰면 ' + won0(m.part1) + '이 더해져 합계 ' + won0(m.total) + '이고, ';
+  sp += '4시간을 넘기면 1시간당 ' + won0(m.hour1) + '이 추가됩니다. ';
   sp += '구난장비 사용료에는 야간이나 휴일, 악천후 할증이 붙지 않고, 견인과 구난은 별도 품으로 계산합니다.';
   say(sp, null, true);
 }
@@ -14045,6 +14051,8 @@ function pfqToggle(btn) {
   st.typeExtra = st.typeExtra.filter(function (x) { return x !== v; });
   pfqSetValue(inp, pfqCompose(st));
   pfqRender(bar);
+  /* v46(#24231 · #24246) 출동 유형을 고르면 '현재상황 입력' 안내글을 그 유형에 맞춘다 */
+  if (key === 'type') rkMemoHint(bar, st.type);
   /* 긴급구난을 고르면 기본 설정(투입 1대 · 윈치 안 함 · 크레인 1대)을 함께 적고, 풀면 설정 글을 뺐다 */
   if (bar._rxRow) {
     if (st.type === '긴급구난') {
@@ -14171,11 +14179,30 @@ function phQuickBar(fbody, opt) {
   rxRow.appendChild(rxBody);
   bar.appendChild(rxRow);
   bar._rxRow = rxRow;
+  /* v46(#24231 · #24246) 출동 유형에 맞춰 '현재상황 입력' 안내글을 바꾸고 커서를 옮긴다 */
+  var memoEl = null;
+  try { memoEl = fbody ? fbody.querySelector('.pf-memo') : null; } catch (e) {}
+  bar._memo = memoEl;
+  if (memoEl) bar._memoPh = memoEl.getAttribute('placeholder') || '';
   /* 고객이 칸에 직접 적어도 막대의 선택 표시가 따라간다 */
   if (inp) inp.addEventListener('input', function () { pfqRender(bar); });
   return bar;
 }
 
+/* 출동 유형별 '현재상황 입력' 예시 문구 — 출장정비 | 출장빵구는 바로 입력하게 커서까지 옮긴다 */
+var PFQ_TYPE_MEMO = {
+  '출장정비': '고장 여부를 적어 주세요 (예: 시동 불량, 배터리 방전, 에어/브레이크 이상, 냉각수 누수 등)',
+  '출장빵구': '타이어 교체, 펑크 수리, 휠 파손 등 타이어 상태를 적어 주세요 (예: 뒷바퀴 펑크, 타이어 찢어짐)'
+};
+function rkMemoHint(bar, type) {
+  if (!bar) return;
+  var memo = bar._memo;
+  if (!memo) { try { memo = bar._memo = (bar.closest ? bar.closest('.ph-form') : null).querySelector('.pf-memo'); } catch (e) { memo = null; } }
+  if (!memo) return;
+  var ph = PFQ_TYPE_MEMO[type];
+  memo.setAttribute('placeholder', ph || bar._memoPh || '예) 갓길 정차, 시동 불량, 바퀴 빠짐 등');
+  if (ph) { try { memo.focus(); } catch (e) {} }
+}
 /* 긴급구난 설정 — 지금 값(기본 1대 · 윈치 0대 · 크레인 1대)을 읽는다 */
 function rkRxRead(t) {
   var u = rescueUnits(t);
@@ -17577,23 +17604,23 @@ function quoteRescueModel(sec, label, low) {
     {k: '차종 구간', v: (label ? label + ' | ' : '') + f.name + ' | ' + f.range}
   ];
   if (!u.multi) {
-    rows.push({k: '기본 구난 요금 (구난장비 4시간)', v: won0(m.baseTot), sub: true});
-    rows.push({k: '크레인 사용료 (기본 구난 요금에 포함)', v: won0(m.craneTot)});
+    rows.push({k: '기본 구난 운임 (4시간)', v: won0(m.baseTot), sub: true});
+    rows.push({k: '크레인 사용료 (운임의 40% 고정)', v: won0(m.craneTot)});
     rows.push({k: '크레인 4시간 초과 1시간당', v: won0(m.hour1) + ' 별도'});
-    rows.push({k: '윈치 사용료 (기본 구난 요금의 40%)', v: won0(m.winch1)});
-    rows.push({k: '크레인 + 윈치 함께 사용 시', v: won0(m.baseTot + m.winch1)});
+    rows.push({k: '윈치 사용료 (운임의 40%)', v: won0(m.part1)});
+    rows.push({k: '예상 합계 (기본 + 크레인)', v: won0(m.baseTot + m.craneTot)});
+    rows.push({k: '크레인 + 윈치 함께 사용 시', v: won0(m.baseTot + m.craneTot + m.part1)});
   } else {
-    rows.push({k: '기본 구난 요금 (구난차 ' + u.n + '대 · 4시간)', v: won0(m.baseTot), sub: true});
-    rows.push({k: '크레인 사용료 (' + Math.max(u.n, u.c) + '대 · 기본 구난 요금 포함)', v: won0(m.craneTot)});
-    if (m.extraCrane) rows.push({k: '추가 크레인 ' + Math.max(0, u.c - u.n) + '대분', v: won0(m.extraCrane)});
-    rows.push({k: '윈치 사용료 (' + u.w + '대 · 1대분 ' + won0(m.winch1) + ')', v: won0(m.winchTot)});
-    rows.push({k: '4시간 초과 1시간당 (1대분)', v: won0(m.hour1) + ' 별도'});
+    rows.push({k: '기본 구난 운임 (구난차 ' + u.n + '대 · 4시간)', v: won0(m.baseTot), sub: true});
+    rows.push({k: '크레인 사용료 (운임의 40% · ' + u.c + '대)', v: won0(m.craneTot)});
+    rows.push({k: '윈치 사용료 (운임의 40% · ' + u.w + '대)', v: won0(m.winchTot)});
+    rows.push({k: '크레인 4시간 초과 1시간당', v: won0(m.hour1) + ' 별도'});
     rows.push({k: '예상 합계 (구난)', v: won0(m.total)});
   }
   rows.push({k: '이동 견인', v: '별도 품목 — 견인 요금 별도'});
   return {kind: 'rescue', title: '구난 요금 산출 내역', when: quoteWhenNow(),
-          rows: rows, total: u.multi ? m.total : m.baseTot,
-          totalLabel: u.multi ? '예상 합계 (구난)' : '기본 구난 요금 (4시간)',
+          rows: rows, total: u.multi ? m.total : (m.baseTot + m.craneTot),
+          totalLabel: u.multi ? '예상 합계 (구난)' : '예상 합계 (기본 + 크레인)',
           eqLabel: '', eqAmount: 0, eqTotal: 0,
           notes: ['구난장비 사용료에는 야간 | 휴일 | 고속도로 본선 | 악천후 할증이 붙지 않습니다(견인운임 기준 할증과 별도 품).',
                   '견인과 구난은 별도 품으로 구분 산정하며, 구난 후 이동 견인이 필요하면 견인 요금이 따로 발생합니다.',
