@@ -8156,6 +8156,18 @@
     color: var(--text);
   }
   .map-links { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  /* v59(#26855) — 상세 안내 > 협력 공업사 카드 */
+  .pshop-list { display: grid; gap: 8px; margin-top: 8px; }
+  .pshop-card { border: 1px solid var(--border); background-color: transparent; background-image: linear-gradient(var(--card), var(--card)); border-radius: 12px; padding: 11px 12px; }
+  .pshop-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pshop-name { font-size: 13px; font-weight: 800; color: var(--text); letter-spacing: -0.2px; }
+  .pshop-badge { font-size: 9.5px; font-weight: 800; color: #9d174d; background-color: transparent; background-image: linear-gradient(#fff1f6, #fff1f6); border: 1px solid #f7c6d8; border-radius: 999px; padding: 2px 7px; }
+  .pshop-meta { margin-top: 4px; font-size: 11.5px; line-height: 1.55; color: var(--text); word-break: keep-all; }
+  .pshop-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 9px; }
+  .pshop-acts .map-btn { padding: 9px 6px; }
+  .pshop-acts .map-btn.pshop-tel { grid-column: 1 / -1; background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); border-color: #be123c; color: #fff; font-weight: 800; }
+  .pshop-quote { margin-top: 8px; font-size: 11px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
+  .pshop-quote a { color: #9d174d; font-weight: 800; text-decoration: none; }
   .map-btn {
     display: flex;
     align-items: center;
@@ -9478,6 +9490,34 @@
           <div class="name">전국 탁송 | 폐차</div>
           <div class="desc">장거리 안전 탁송 및 폐차 | 사고차 수리 무료견적</div>
         </div>
+          </div>
+            </div>
+          </details></section>
+
+        <section class="block" id="partner-shops">
+          
+          <details class="fold-head">
+            <summary>
+              <span class="fh-tx">
+                <span class="fh-title">🏭 협력 공업사</span>
+                <span class="fh-sub">렉카연대가 견인 후 수리 입고까지 연결하는 협력 공업사입니다. 특장차 | 윙바디 수리·제작, 판금·도색, 1급 자동차종합정비, 타이어까지 한 곳에서 처리합니다.</span>
+              </span>
+              <span class="fh-chev" aria-hidden="true">▾</span>
+            </summary>
+            <div class="fold-body">
+<div class="pshop-list">
+            <article class="pshop-card">
+              <div class="pshop-top"><b class="pshop-name">(주)금호1급자동차정비공장</b><span class="pshop-badge">렉카연대 협력 공업사</span></div>
+              <div class="pshop-meta">📍 경기도 화성시 팔탄면 무하로 234 (하저리 1016-3)</div>
+              <div class="pshop-meta">🔧 1급 자동차종합정비 · 특장차/윙바디 수리·제작 · 판금·도색 · 타이어(금호타이어 대리점)</div>
+              <div class="pshop-meta">📞 대표전화 031-357-7025 · 팩스 031-357-7052</div>
+              <div class="pshop-acts">
+                <a class="map-btn pshop-tel" href="tel:0313577025" aria-label="(주)금호1급자동차정비공장 전화 연결 031-357-7025">📞 전화 연결 (031-357-7025)</a>
+                <a class="map-btn" href="https://map.kakao.com/link/map/%28%EC%A3%BC%29%EA%B8%88%ED%98%B81%EA%B8%89%EC%9E%90%EB%8F%99%EC%B0%A8%EC%A0%95%EB%B9%84%EA%B3%B5%EC%9E%A5,37.180064,126.865943" target="_blank" rel="noopener">🗺️ 카카오맵</a>
+                <a class="map-btn" href="https://map.kakao.com/link/to/%28%EC%A3%BC%29%EA%B8%88%ED%98%B81%EA%B8%89%EC%9E%90%EB%8F%99%EC%B0%A8%EC%A0%95%EB%B9%84%EA%B3%B5%EC%9E%A5,37.180064,126.865943" target="_blank" rel="noopener">🧭 내비 바로 연결</a>
+              </div>
+              <div class="pshop-quote">특장차 · 윙바디 · 사고차 수리 무료견적 | 견인 입고 상담 <a href="tel:01087534982">010-8753-4982</a></div>
+            </article>
           </div>
             </div>
           </details></section>
@@ -15041,7 +15081,9 @@ function replyTosong() {
   var log = document.getElementById('v-log');
   if (!log) return null;
   var headTxt = '렉카연대 제휴업체입니다.';
-  var tailTxt = '차량 | 출발지 | 도착지 | 희망 시간을 알려 주시면 1순위 업체부터 바로 연결해 드립니다.';
+  /* v59(#26900) — 업체명과 전화번호를 본문 글자로 남긴다(자막 | 복사 | 읽기에도 같은 문장) */
+  var tailTxt = '1순위 더카탁송 010-4563-1377, 2순위 케이원탁송 010-6437-1494로 바로 연결해 드립니다.'
+    + '\n차량 | 출발지 | 도착지 | 희망 시간을 알려 주시면 1순위 업체부터 바로 연결해 드립니다.';
   document.body.classList.add('chatting');
   var b = document.createElement('div');
   b.className = 'bub ai';
@@ -16014,12 +16056,97 @@ function setLiveCaption(txt, on) {
   var form = inp.form || document.querySelector('.ask');
   var v = String(txt == null ? '' : txt);
   if (inp.value !== v) inp.value = v;
+  if (on) rkVoiceEcho = '';                                /* 새로 듣기 시작하면 남겨 둔 자막은 지운다 */
   try { inp.scrollLeft = inp.scrollWidth; } catch (e) {}   /* 말이 이어지면 끝부분이 보이게 */
   if (vIdlePlaceholder === null) {
     try { vIdlePlaceholder = inp.getAttribute('placeholder') || ' '; } catch (e) { vIdlePlaceholder = ' '; }
   }
   try { inp.setAttribute('placeholder', on ? '🎙️ 듣는 중…' : vIdlePlaceholder); } catch (e) {}
   if (form && form.classList) form.classList.toggle('live', !!on);
+}
+
+/* v59(#26918) — 음성 인식이 끝나 질문이 전송된 뒤에도, 방금 말한 문장이 하단 입력 칸(키판)에
+   자막처럼 남아 있게 한다. 입력 칸을 누르면 그 문장이 통째로 선택돼 바로 덮어쓸 수 있고,
+   새로 듣기를 시작하거나 글로 보내면 지워진다. */
+var rkVoiceEcho = '';
+function rkAskEcho(txt) {
+  var inp = document.getElementById('v-input');
+  var v = String(txt == null ? '' : txt).replace(/\s+/g, ' ').trim();
+  if (!inp || !v) return;
+  inp.value = v;
+  rkVoiceEcho = v;
+  var form = inp.form || document.querySelector('.ask');
+  if (form && form.classList) form.classList.remove('live');
+  if (vIdlePlaceholder === null) {
+    try { vIdlePlaceholder = inp.getAttribute('placeholder') || ' '; } catch (e) { vIdlePlaceholder = ' '; }
+  }
+  try { inp.setAttribute('placeholder', vIdlePlaceholder); } catch (e) {}
+  try { inp.scrollLeft = 0; } catch (e) {}
+}
+/* 남겨 둔 자막을 눌러 고치려 할 때 — 통째로 선택해 다음 타자로 바로 바뀌게 */
+function rkEchoSelect() {
+  var inp = document.getElementById('v-input');
+  if (!inp || !rkVoiceEcho || inp.value !== rkVoiceEcho) return;
+  setTimeout(function () { try { inp.select(); } catch (e) {} }, 0);
+}
+
+(function () {
+  function bindEcho() {
+    var inp = document.getElementById('v-input');
+    if (!inp || inp._rkEchoBound) return;
+    inp._rkEchoBound = 1;
+    inp.addEventListener('focus', rkEchoSelect);
+    inp.addEventListener('click', rkEchoSelect);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindEcho);
+  else bindEcho();
+})();
+
+/* v59(#26930 · #26942 · #26954 · #26957) — 일반 음성 상담 중 '다시 말할게' | '다시' | '아 다시' |
+   '다시 시작' | '처음부터' | '정정'(단독) | '틀렸음' | '틀렸어' | '잘못 말했어' | '잘못 말함'이면
+   입력 | 인식 버퍼를 비우고 듣기를 처음부터 다시 시작한다.
+   계산서 | 구난동의서 | 내 차 등록 | 출동 업체 등록 창이 열려 있으면 기존 정정 팝업을 그대로 쓰고,
+   '다시 녹음하기'(구난동의서 현장 녹음)와는 겹치지 않게 한다. */
+var RK_RESTART_RE = /^(?:아|아니|아니야|아까)?\s*(?:다시|다시\s*말할게|다시\s*말할께|다시\s*말할래|다시\s*말씀(?:해|해요)?|다시\s*시작|다시\s*해(?:줘|주세요)?|다시\s*한번|처음부터(?:\s*다시)?|정정(?:해|해\s*줘)?|틀렸(?:음|어|다|네|습니다)|틀림|잘못\s*(?:말했|말함|얘기했|말씀했|입력했|적었)(?:어|네|음|다|요)?)$/;
+function rkRestartAsk(text) {
+  var t = String(text || '').replace(/[.!?~,、"'“”]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t || t.length > 24) return false;
+  if (/녹음|동의서|구난\s*동의|계산서로|이미지로/.test(t)) return false;   /* 구난동의서 녹음 명령과 분리 */
+  if (!RK_RESTART_RE.test(t)) return false;
+  if (rkFormSheetOpen()) return false;   /* 계산서 | 구난동의서 | 등록 시트가 열려 있으면 기존 정정 팝업 유지 */
+  return true;
+}
+/* v59(#26942) — 계산서 | 구난동의서 | 내 차 등록 | 출동 업체 등록 창이 '실제로' 열려 있는지
+   (rkVfTarget 은 접힌 #more 안의 계산기까지 열린 것으로 보아 쓰지 않는다) */
+function rkFormSheetOpen() {
+  function shown(id) {
+    var e = document.getElementById(id);
+    if (!e || e.hidden) return false;
+    var r = e.getBoundingClientRect();
+    return r.width > 8 && r.height > 8;
+  }
+  if (shown('customer-reg-sheet') || shown('partner-reg-sheet') || shown('voice-fix-sheet')) return true;
+  var fb = document.getElementById('fv-body');
+  if (fb && !fb.hidden) {
+    var sec = fb.querySelector('#calc-box, #consent-box');
+    if (sec) { var r2 = sec.getBoundingClientRect(); if (r2.width > 8 && r2.height > 8) return true; }
+  }
+  return false;
+}
+function rkRestartListening() {
+  awaiting = '';
+  try { stopSpeaking(); } catch (e) {}
+  try { stopListening(); } catch (e) {}
+  setLiveCaption('', false);
+  rkVoiceEcho = '';
+  var inp = document.getElementById('v-input');
+  if (inp) inp.value = '';
+  addBub('ai', '네, 다시 말씀해 주세요!');
+  say('네, 다시 말씀해 주세요!');
+  rkEnterChat();
+  setTimeout(function () {
+    try { if (typeof startListening === 'function') startListening(); } catch (e) {}
+  }, 320);
 }
 
 /* 직전 질문의 '답변 준비(130ms)'를 접는다 — 마이크를 다시 눌렀을 때 옛 질문의 답이 끼어들지 않게 */
@@ -16073,6 +16200,8 @@ function startListening() {
     if (msg) { vsState(msg); rkDropChat(); return; }
     if (!q) { vsState('잘 못 들었어요. 로고를 다시 누르거나 글로 적어 주세요.'); rkDropChat(); return; }
     vsState('');
+    /* v59(#26918) — 방금 말한 문장을 하단 입력 칸(키판)에 자막으로 남긴다 */
+    rkAskEcho(q);
     handleUser(q, true);
   }
 
@@ -22535,6 +22664,139 @@ function replyRepair(low) {
   if (log) scrollBubIntoRead(log, bub);
 }
 
+/* ── v59(#26855 · #26858) 협력 공업사(RK_PARTNER_SHOPS) ──
+   고객이 채팅 | 음성으로 "금호공업사" "화성 공업사" "특장차 수리" "윙바디 수리"
+   "1급 공업사 추천" "사고차 수리 업체"를 물으면 협력 공업사 정보를 카드로 답하고,
+   "금호공업사 전화" "금호1급 전화 연결"처럼 전화를 말하면 그 업체 대표번호로 바로 건다.
+   데이터는 build.py 의 PARTNER_SHOPS 하나에서 온다(상세 안내 카드와 같은 값). */
+var RK_PARTNER_SHOPS = [{"id": "kumho1", "name": "(주)금호1급자동차정비공장", "addr": "경기도 화성시 팔탄면 무하로 234", "addr2": "하저리 1016-3", "tel": "031-357-7025", "fax": "031-357-7052", "lat": 37.180064, "lng": 126.865943, "fields": "1급 자동차종합정비 · 특장차/윙바디 수리·제작 · 판금·도색 · 타이어(금호타이어 대리점)", "keys": ["금호공업사", "금호 공업사", "금호1급", "금호 1급", "금호일급", "금호자동차", "금호자동차정비", "금호정비", "금호 정비", "금호타이어"], "re": "특장차\\s*(?:수리|제작|정비|공업사)|윙\\s*바디\\s*(?:수리|제작|정비|공업사)|1\\s*급\\s*(?:자동차\\s*)?(?:공업사|정비)|사고\\s*차\\s*(?:수리|정비)\\s*(?:업체|공업사)|화성\\s*(?:공업사|정비|수리|특장)"}];
+
+function rkPartnerShopIn(low) {
+  var t = String(low || '').replace(/\s+/g, ' ').trim();
+  if (!t) return null;
+  var i, j, s, hit;
+  for (i = 0; i < RK_PARTNER_SHOPS.length; i++) {
+    s = RK_PARTNER_SHOPS[i];
+    hit = false;
+    for (j = 0; j < (s.keys || []).length; j++) {
+      if (t.indexOf(s.keys[j]) >= 0) { hit = true; break; }
+    }
+    if (!hit && s.re) { try { hit = new RegExp(s.re).test(t); } catch (e) { hit = false; } }
+    if (hit) return s;
+  }
+  /* 이름 없이 분야 | 지역만 말했을 때 — '특장차 수리', '윙바디 수리 업체', '화성 공업사' */
+  var field = /특장차\s*(?:수리|제작|정비|공업사)|윙\s*바디\s*(?:수리|제작|정비|공업사)|1\s*급\s*(?:자동차\s*)?(?:공업사|정비)|사고\s*차\s*(?:수리|정비)\s*(?:업체|공업사)|화성\s*(?:공업사|정비|수리|특장)/.test(t);
+  var shopWord = /업체|공업사|정비|수리|추천|어디|알려|소개|전화|연결|위치|주소|찾|있나|있어/.test(t);
+  if (field && shopWord) return RK_PARTNER_SHOPS[0] || null;
+  return null;
+}
+
+/* 이 질문이 협력 공업사 안내인지 — {shop, call} 또는 null */
+function rkPartnerShopAsk(low) {
+  var t = String(low || '').replace(/\s+/g, ' ').trim();
+  var s = rkPartnerShopIn(t);
+  if (!s) return null;
+  if (/요금|비용|얼마|금액|가격/.test(t)) return null;      /* 금액 | 견적은 기존 요금 안내로 */
+  /* 전화를 말했으면 바로 건다. '번호 알려 줘' | '주소' | '추천'은 정보 안내로 */
+  var call = /전화|콜|통화|걸어|걸까|연결|걸/.test(t)
+    && !/번호|알려|어디|위치|주소|추천|소개|뭐|무엇/.test(t);
+  return {shop: s, call: call};
+}
+
+function replyPartnerShop(s, call) {
+  if (!s) s = RK_PARTNER_SHOPS[0];
+  if (!s) return;
+  var log = document.getElementById('v-log');
+  if (!log) return;
+  var tel = s.tel;
+  var shortName = String(s.name).replace(/^\(주\)\s*/, '');
+  var dest = {name: s.name, lat: s.lat, lng: s.lng, address: s.addr};
+  var headTxt = call ? ('📞 ' + shortName + ' ' + tel + '로 전화 연결합니다.')
+                     : '🏭 렉카연대 제휴 공업사입니다.';
+  /* 본문 글자로 상호 | 주소 | 전화번호가 모두 남는다(자막 | 복사 | 읽기에도 같은 문장) */
+  var tailTxt = [
+    s.name + '입니다.',
+    '주소는 ' + s.addr + ' (' + s.addr2 + '), 대표전화는 ' + tel + ', 팩스는 ' + s.fax + '입니다.',
+    s.fields + '를 합니다.',
+    '수리 무료견적과 견인 입고 상담은 010-8753-4982로 받으실 수 있습니다.'
+  ].join('\n');
+  var full = headTxt + '\n' + tailTxt;
+  document.body.classList.add('chatting');
+  var b = document.createElement('div');
+  b.className = 'bub ai';
+  b._fullText = full;                 /* 읽기 | 복사는 이 문장 그대로 */
+  rememberAiReply(full);
+  appendBubX(b);
+  var head = document.createElement('div');
+  head.className = 'tosong-head';
+  head.textContent = headTxt;
+  b.appendChild(head);
+  var tail = document.createElement('div');
+  tail.className = 'tosong-tail';
+  tail.textContent = tailTxt;
+  b.appendChild(tail);
+  /* 제휴 탁송업체 카드와 같은 모양 — 분홍 전화 버튼 + 카카오맵 | 내비 | 수리 무료견적 버튼을
+     같은 폭으로 세로로 세운다(업체명 + 대표번호가 버튼 글자로도 남는다). */
+  var telRow = document.createElement('div');
+  telRow.className = 'tosong-tel';
+  var a = document.createElement('a');
+  a.className = 'bub-act call';
+  a.href = 'tel:' + String(tel).replace(/[^0-9]/g, '');
+  a.textContent = '📞 ' + shortName + ' ' + tel;
+  a.setAttribute('aria-label', '전화 연결 (' + tel + ')');
+  telRow.appendChild(a);
+  var kk = document.createElement('a');
+  kk.className = 'bub-act map kakao';
+  kk.href = 'https://map.kakao.com/link/map/' + encodeURIComponent(s.name) + ',' + s.lat + ',' + s.lng;
+  kk.target = '_blank';
+  kk.rel = 'noopener';
+  kk.textContent = '🗺️ 카카오맵 위치';
+  telRow.appendChild(kk);
+  var nv = document.createElement('a');
+  nv.className = 'bub-act map navi';
+  nv.href = navUrlKakao(dest);
+  nv.setAttribute('aria-label', s.name + ' 내비게이션 바로 연결');
+  nv.textContent = '🧭 내비게이션 바로 연결';
+  nv.onclick = function (ev) {
+    try { if (ev && ev.preventDefault) ev.preventDefault(); } catch (e) {}
+    try { openNaviSheet(dest); } catch (e) {}
+    return false;
+  };
+  telRow.appendChild(nv);
+  b.appendChild(telRow);
+  log.appendChild(b);
+  while (log.children.length > 14) log.removeChild(log.firstChild);
+  /* 수리 무료견적 접수 — 웹은 문자 앱, 미니앱은 접수 내용 복사(appendSmsAction 이 둘을 갈라 준다).
+     만든 버튼은 같은 폭 버튼 줄(telRow)로 옮겨 다른 버튼과 나란히 세운다. */
+  appendSmsAction(b, '01087534982', '📩 수리 무료견적 010-8753-4982',
+    ['[렉카연대 협력 공업사 수리 무료견적]',
+     '• 업체: ' + s.name + ' (' + tel + ')',
+     '• 주소: ' + s.addr,
+     '• 문의: ' + (askedLog.slice(-3).join(' | ') || '수리 무료견적'),
+     infoBlock(),
+     '• 접수: 1599-4984 | 010-4949-1079 | 010-8753-4982'].join('\n'));
+  var smsAct = b.querySelector('.bub-sms-row .bub-act.sms') || b.querySelector('.bub-act.sms');
+  if (smsAct) {
+    telRow.appendChild(smsAct);
+    var emptyActs = b.querySelector('.bub-acts');
+    if (emptyActs && !emptyActs.children.length) b.removeChild(emptyActs);
+  }
+  addListenAction(b);
+  scrollBubIntoRead(log, b);
+  say(headTxt + ' ' + tailTxt);
+  if (call) {
+    /* 버튼과 같은 tel: 을 눌러 바로 연결을 시도한다(말로 요청했을 때만) */
+    try {
+      var ca = document.createElement('a');
+      ca.href = 'tel:' + String(tel).replace(/[^0-9]/g, '');
+      ca.style.display = 'none';
+      document.body.appendChild(ca);
+      ca.click();
+      setTimeout(function () { if (ca.parentNode) ca.parentNode.removeChild(ca); }, 800);
+    } catch (e) {}
+  }
+}
+
 /* ── 직전 답변 다시 안내 — '다시 알려줘' | '못 들었어' | '방금 뭐라고' ──
    고객이 직전 답변을 놓쳤을 때 만능 안내로 빠지지 않고, 방금 보여 준 답변을 그대로 다시
    보여 주고 음성으로 다시 읽어 준다. 답변이 남아 있지 않으면 직전 견적 문맥으로 다시 계산한다. */
@@ -22777,7 +23039,7 @@ function rkPanelRun(kind) {
   if (kind === 'custreg') {
     rkCloseOtherSheets('');
     bub = addBub('ai', '🚗 고객용 · 내 차 등록 창을 열어 드렸습니다.\n'
-      + '성함 · 연락처 · 차량번호 · 차종을 한 번 저장해 두면, 다음부터는 🚨 이상 증상만 고르고 📍 상황실 바로 출동 요청을 누르면 됩니다.');
+      + '성함 · 연락처 · 차량번호 · 차종을 한 번 저장해 두면, 다음부터는 🚨 이상 증상만 고르고 📍 현재 위치 자동 첨부 + 상황실 출동 요청을 누르면 됩니다.');
     say('내 차 등록 창을 열어 드렸습니다.');
     setTimeout(function () { try { openCustReg(); } catch (e) {} }, 50);
     return bub;
@@ -22995,6 +23257,14 @@ function respond(text) {
   }
   if (rkCmd) { awaiting = ''; rkCmdRun(rkCmd); return; }
 
+  /* v59(#26930 · #26942 · #26954 · #26957) — '다시 말할게' | '아 다시' | '틀렸음' | '잘못 말했어' |
+     '정정'(단독) | '처음부터'는 입력 | 인식 버퍼를 비우고 듣기를 처음부터 다시 시작한다. */
+  var rkRstTxt = text;
+  try {
+    if (window._lastAsk && (Date.now() - window._lastAsk.at) < 5000) rkRstTxt = window._lastAsk.text;
+  } catch (e) {}
+  if (rkRestartAsk(text) || rkRestartAsk(rkRstTxt)) { rkRestartListening(); return; }
+
   /* v51(#25561) — 추천을 되물었으면 다음 한 마디(업종 | 장소)를 받아 그 키워드로 추천한다 */
   if (awaiting === 'reco') {
     var rkRecKw = searchKeyword(String(text || '')) || String(text || '').replace(/\s+/g, ' ').trim();
@@ -23105,6 +23375,11 @@ function respond(text) {
   if (rkCalcFillAsk(rkRawAsk)) { awaiting = ''; rkCalcFillOpen(); return; }
   var rkFile = rkQuoteFileCmd(rkRawAsk);
   if (rkFile) { awaiting = ''; rkQuoteFileRun(rkFile); return; }
+
+  /* v59(#26855 · #26858) — 협력 공업사(금호1급자동차정비공장) 안내 | 바로 전화 연결.
+     '금호공업사 전화' | '금호1급 전화 연결'이 렉카연대 번호 선택 창(call)으로 빠지지 않게 먼저 본다. */
+  var rkPs = rkPartnerShopAsk(rkRawAsk || low);
+  if (rkPs) { awaiting = ''; replyPartnerShop(rkPs.shop, rkPs.call); return; }
 
   /* v48(#24622 · #24730) — '… 탭으로 연결해 줘' | '… 열어 줘' | '… 띄워 줘'는 전화 연결이 아니라
      그 창을 바로 연다. (표준요금계산서 · 상세 안내 | FAQ · 차량 정보 입력 · 위치 추가 ·
