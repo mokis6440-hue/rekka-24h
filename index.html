@@ -2473,8 +2473,11 @@
   }
   .love-horse svg { display: block; width: 36px; height: 24px; max-width: 36px; max-height: 24px; overflow: visible; }
   .love-stage:not(.w-rain):not(.w-snow):not(.w-hot) .love-horse { display: block; }
-  /* 밤에는 검은 말이 어둠에 묻히므로 낮 | 파스텔 연출에만 보인다 */
-  .orb-zone.t-night .love-stage:not(.w-rain) .love-horse { display: none; }
+  /* 밤·해질녘에도 달빛 아래로 달린다 — 어두운 흑마가 묻히지 않게 살짝 밝힌다(차·자전거와 같은 방식) */
+  .orb-zone.t-night .love-horse,
+  .orb-zone.t-night .love-dog-run { filter: brightness(1.3) drop-shadow(0 0 2px rgba(219, 232, 255, .6)); }
+  .orb-zone.t-dusk .love-horse,
+  .orb-zone.t-dusk .love-dog-run { filter: brightness(1.06) sepia(.08); }
   .love-horse-m { animation: loveHorseM 78s linear infinite; }
   .love-horse-w { animation: loveHorseW 78s linear infinite; }
   @keyframes loveHorseM {
@@ -2546,7 +2549,6 @@
   }
   .love-dog-run svg { display: block; width: 16px; height: 11px; overflow: visible; }
   .love-stage:not(.w-rain):not(.w-snow):not(.w-hot) .love-dog-run { display: block; }
-  .orb-zone.t-night .love-stage:not(.w-rain) .love-dog-run { display: none; }
   .love-dog-run { animation: loveDogRun 78s linear infinite; }
   @keyframes loveDogRun {
     0%, 91.2% { left: -18px; opacity: 0; }
