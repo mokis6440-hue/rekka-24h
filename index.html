@@ -1162,6 +1162,106 @@
   }
   /* 캔버스(비·눈·햇살)는 배경 위에, 밤하늘(달·별·유성)은 그 아래에 깔린다 */
   .wx-stage canvas { display: block; width: 100%; height: 100%; position: relative; z-index: 1; }
+  /* ── v47(#24378 · #24389 · #24401) 비·눈은 캔버스 대신 가벼운 DOM/SVG —
+     transform · opacity 애니메이션만 쓴다(폰에서도 버벅임 없음) ── */
+  .wx-stage .wx-fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+  .wx-fx i, .wx-fx span { position: absolute; display: block; pointer-events: none; will-change: transform, opacity; }
+  /* 실제 빗방울 — 위는 가늘고 아래는 둥글게 맺힌 물방울(티어드롭) + 물빛 광택 */
+  .wx-fx .rd {
+    top: 0;
+    left: var(--x, 50%);
+    width: var(--s, 1.4px);
+    height: calc(var(--s, 1.4px) * 3.4);
+    border-radius: 50% 50% 52% 52% / 68% 68% 34% 34%;
+    background:
+      radial-gradient(ellipse 58% 40% at 38% 22%, rgba(255,255,255,1) 0%, rgba(232,250,255,.96) 40%, rgba(158,212,240,.72) 76%, rgba(138,198,232,.22) 100%),
+      linear-gradient(180deg, rgba(208,240,255,.45) 0%, rgba(118,180,220,.62) 100%);
+    box-shadow: 0 0 4px rgba(184,236,255,.75), inset 0 -1.6px 1.6px rgba(255,255,255,.72);
+    opacity: 0;
+    animation: wRdFall var(--t, 2.2s) linear infinite var(--d, 0s);
+  }
+  @keyframes wRdFall {
+    0%   { transform: translate3d(0, calc(var(--s, 1.4px) * -4), 0) rotate(7deg); opacity: 0; }
+    7%   { opacity: var(--o, .62); }
+    84%  { opacity: var(--o, .62); }
+    100% { transform: translate3d(calc(var(--h, 320px) * -0.07), var(--h, 320px), 0) rotate(7deg); opacity: 0; }
+  }
+  /* 바닥에 물방울이 톡 튀는 자국 — 작은 동심원 3~4군데 */
+  .wx-fx .rsp {
+    bottom: 6%;
+    left: var(--x, 50%);
+    width: 13px;
+    height: 13px;
+    margin: 0 0 -6.5px -6.5px;
+    border: 1.4px solid rgba(214,246,255,1);
+    border-radius: 50%;
+    box-shadow: 0 0 4px rgba(186,234,255,.7);
+    opacity: 0;
+    animation: wRsp 3.4s ease-out infinite var(--d, 0s);
+  }
+  .wx-fx .rsp2 { width: 7px; height: 7px; margin: 0 0 -3.5px -3.5px; border-color: rgba(220,246,255,.8); }
+  @keyframes wRsp {
+    0%        { transform: scale(.22) scaleY(.5); opacity: 0; }
+    12%       { opacity: .72; }
+    46%       { transform: scale(1.75) scaleY(.46); opacity: 0; }
+    100%      { transform: scale(1.75) scaleY(.46); opacity: 0; }
+  }
+  /* 실제 눈 — 성긴 함박눈 송이 + 또렷한 6각 눈결정이 섞여 좌우로 살랑살랑 흩날린다 */
+  .wx-fx .sf {
+    top: 0;
+    left: var(--x, 50%);
+    width: var(--s, 8px);
+    height: var(--s, 8px);
+    opacity: 0;
+    animation: wSfFall var(--t, 11s) linear infinite var(--d, 0s);
+  }
+  .wx-fx .sf-s {
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 36%, #fff 0%, rgba(255,255,255,.9) 42%, rgba(228,242,255,.42) 74%, rgba(228,242,255,0) 100%);
+    box-shadow: 0 0 4px rgba(228,244,255,.5);
+  }
+  .wx-fx .sf-c svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 2px rgba(255,255,255,.75)); }
+  @keyframes wSfFall {
+    0%   { transform: translate3d(0, -14px, 0) rotate(0deg); opacity: 0; }
+    8%   { opacity: var(--o, .92); }
+    30%  { transform: translate3d(var(--sw, 12px), calc(var(--h, 320px) * .3), 0) rotate(110deg); }
+    56%  { transform: translate3d(calc(var(--sw, 12px) * -0.8), calc(var(--h, 320px) * .56), 0) rotate(215deg); }
+    82%  { transform: translate3d(calc(var(--sw, 12px) * .9), calc(var(--h, 320px) * .82), 0) rotate(300deg); opacity: var(--o, .92); }
+    100% { transform: translate3d(0, var(--h, 320px), 0) rotate(360deg); opacity: 0; }
+  }
+  /* 바닥에 눈이 소복이 쌓여 올라간다 — 몽글몽글한 눈언덕 3겹이 얇음↔도톰함을 오간다 */
+  .wx-fx .sf-bank {
+    position: absolute;
+    left: -2%;
+    right: -2%;
+    bottom: -1px;
+    width: 104%;
+    height: 44px;
+    filter: drop-shadow(0 -1.5px 2px rgba(126,158,205,.28));
+  }
+  .wx-fx .sf-bank path {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    will-change: transform, opacity;
+  }
+  .wx-fx .sf-bank .bk1 { animation: wBank1 13s ease-in-out infinite; }
+  .wx-fx .sf-bank .bk2 { animation: wBank2 13s ease-in-out infinite; }
+  .wx-fx .sf-bank .bk3 { animation: wBank3 13s ease-in-out infinite; }
+  @keyframes wBank1 {
+    0%, 100% { transform: translateY(9px) scaleY(.34); opacity: .3; }
+    42%, 74% { transform: translateY(0) scaleY(1); opacity: .8; }
+  }
+  @keyframes wBank2 {
+    0%, 100% { transform: translateY(7px) scaleY(.42); opacity: .4; }
+    38%, 78% { transform: translateY(0) scaleY(1); opacity: .92; }
+  }
+  @keyframes wBank3 {
+    0%, 100% { transform: translateY(5px) scaleY(.55); opacity: .55; }
+    46%, 82% { transform: translateY(0) scaleY(1); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wx-fx { display: none; }
+  }
   /* ── 시간대(낮 | 노을 | 밤) — 해가 지면 로고 주변 무대가 노을빛으로 물들었다가
      깊은 밤하늘로 어두워진다. 배경은 가장자리로 갈수록 투명해져 카드·테두리와 부드럽게 이어진다. */
   .wx-stage::before {
@@ -1930,7 +2030,7 @@
   /* 2026-12-07 사장님 지시(#21883·#21895) — 남녀 모두 우산, 비 | 눈 다 맞지 않게 큼직하게 */
   .love-wrap .acc-umb { left: -9px; bottom: 15px; width: 40px; height: 30px; }
   .love-wrap .acc-hat { left: 0; bottom: 18px; width: 22px; height: 9px; }
-  .love-wrap .acc-scarf { left: 0; bottom: 12px; width: 22px; height: 9px; }
+  .love-wrap .acc-scarf { left: 4.5px; bottom: 11px; width: 13px; height: 7px; }   /* v47(#24415) — 목에 딱 맞게(예전엔 몸보다 넓게 삐져나왔다) */
   /* 2026-12-07 사장님 지시(#22094) — 밤에는 남녀 모두 손에 작은 랜턴(노란 불빛) */
   .love-wrap .acc-lant { left: 15.5px; bottom: 6px; width: 10px; height: 14px; }
   .love-wrap-woman .acc-lant { left: 0.5px; bottom: 6px; }
@@ -2036,6 +2136,15 @@
     .w-wind .acc-umb, .w-rain .acc-umb, .w-snow .acc-umb { animation: none; }
   }
   .w-snow .acc-hat, .w-snow .acc-scarf { display: block; }
+  /* v47(#24415 · #24428) — 겨울(11~2월·10℃ 이하)은 비 | 흐림 | 맑음 어느 날씨든
+     남녀 모두 도톰한 겨울 코트 + 목도리 차림 (눈 올 때는 털모자까지) */
+  .w-winter .love-man { --coat: #24345c; --coat2: #e8c08a; --scarf: #e0603f; }
+  .w-winter .love-woman { --coat: #f6ecdd; --coat2: #a52a45; --scarf: #d92b4b; --hem: #b83a52; }
+  .w-winter .love-wrap-man .acc-scarf { display: block; }
+  .w-winter .acc-scarf path { fill: #f2a65a !important; }
+  .w-winter .acc-scarf path + path { fill: #da7f35 !important; }
+  .w-winter.w-look-b .acc-scarf path { fill: #eef1f6 !important; }
+  .w-winter.w-look-b .acc-scarf path + path { fill: #c9d3e2 !important; }
   .love-fig {
     position: absolute;
     bottom: 0;
@@ -2088,6 +2197,8 @@
   .w-autumn.w-look-b .love-woman { --coat: #a8552f; --coat2: #f0dcc8; --scarf: #d9b382; --hem: #8a3a2a; }
   /* 여름(6~8월 | 25℃ 이상) — 시원한 반팔 | 원피스에 선글라스, 두 코디 */
   .w-summer .love-fig .c-summer { display: block; }
+  /* v47(#24431) — 여름은 반팔 + 반바지 | 짧은 치마 (남자는 종아리, 여자는 다리가 드러난다) */
+  .w-summer .love-woman .c-long { display: none; }
   .w-summer .love-man { --shirt: #a9dcf2; --pants: #7fa3cc; --shoe: #f2f5fa; --sleeve: var(--skin); }
   .w-summer .love-woman { --dress: #9fe0ea; --hem: #ffffff; --shoe: #e6a9b8; --sleeve: var(--skin); }
   .w-summer.w-look-b .love-man { --shirt: #ffffff; --pants: #b9c7d6; --shoe: #cfd8e2; --sleeve: var(--skin); }
@@ -5123,6 +5234,69 @@
     pointer-events: none;
   }
   .act-talk .talk-badge svg { width: 15px; height: 15px; display: block; fill: currentColor; }
+  /* ── v47(#24355) 실시간 반응형 상담 — 좌우측 홀로그램/프리즘 빛이 은은하게 스쳐 지나간다.
+     transform · opacity 만 움직여 GPU로 가볍게 (blur 값은 고정, 애니메이션 없음) ── */
+  .act-row button.act-talk { overflow: hidden; }
+  .act-talk .talk-holo {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .act-talk .talk-holo i { position: absolute; display: block; pointer-events: none; }
+  .act-talk .holo-l,
+  .act-talk .holo-r {
+    top: -46%;
+    width: 44%;
+    height: 192%;
+    filter: blur(6px);
+    opacity: .5;
+    will-change: transform, opacity;
+  }
+  .act-talk .holo-l {
+    left: -22%;
+    background: linear-gradient(100deg, rgba(255,255,255,0) 6%, rgba(150,255,250,.62) 44%, rgba(255,255,255,.92) 52%, rgba(255,255,255,0) 92%);
+    animation: talkHoloL 5.4s ease-in-out infinite;
+  }
+  .act-talk .holo-r {
+    right: -22%;
+    background: linear-gradient(80deg, rgba(255,255,255,0) 8%, rgba(255,255,255,.9) 46%, rgba(255,178,255,.6) 56%, rgba(255,255,255,0) 94%);
+    animation: talkHoloR 5.4s ease-in-out infinite;
+  }
+  .act-talk .holo-sheen {
+    top: -42%;
+    left: 0;
+    width: 20%;
+    height: 184%;
+    background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.72) 46%, rgba(214,255,252,.6) 58%, rgba(255,255,255,0) 100%);
+    filter: blur(3px);
+    opacity: 0;
+    transform: translateX(-160%) skewX(-16deg);
+    animation: talkHoloSweep 6.6s cubic-bezier(.5,.05,.5,.95) infinite;
+  }
+  @keyframes talkHoloL {
+    0%, 100% { transform: translateX(-16%) scaleX(.86); opacity: .32; }
+    50%      { transform: translateX(24%) scaleX(1.14); opacity: .74; }
+  }
+  @keyframes talkHoloR {
+    0%, 100% { transform: translateX(16%) scaleX(.86); opacity: .32; }
+    50%      { transform: translateX(-24%) scaleX(1.14); opacity: .74; }
+  }
+  @keyframes talkHoloSweep {
+    0%        { transform: translateX(-160%) skewX(-16deg); opacity: 0; }
+    10%       { opacity: .68; }
+    58%       { transform: translateX(430%) skewX(-16deg); opacity: .68; }
+    68%, 100% { transform: translateX(430%) skewX(-16deg); opacity: 0; }
+  }
+  .act-talk .talk-label { position: relative; z-index: 2; }
+  .act-talk .talk-wave, .act-talk .talk-badge { z-index: 2; }
+  @media (prefers-reduced-motion: reduce) {
+    .act-talk .talk-holo i { animation: none !important; }
+    .act-talk .holo-sheen { opacity: 0; }
+    .act-talk .holo-l, .act-talk .holo-r { opacity: .3; }
+  }
 
   /* 입력 박스 안쪽 오른쪽에 보내기 버튼을 넣은 통합 pill */
   .ask {
@@ -7835,6 +8009,7 @@
     <div class="center-spacer" aria-hidden="true"></div>
     <div class="orb-zone">
     <div class="wx-stage" aria-hidden="true"><i class="pastel pastel-pink"></i><i class="pastel pastel-sky"></i><i class="pastel pastel-mint"></i><canvas id="wx-canvas"></canvas>
+      <div class="wx-fx" id="wx-fx" aria-hidden="true"></div>
       <div class="sky" id="sky-night">
         <svg class="sky-moon" viewBox="0 0 44 44" focusable="false">
           <circle cx="22" cy="22" r="19" fill="rgba(255, 246, 214, .10)"/>
@@ -7896,8 +8071,8 @@
           <g class="love-bob">
             <g class="love-trip">
             <g class="love-pose">
-              <g class="lv-limb lv-leg-l"><rect x="8.9" y="17.6" width="2.3" height="6.2" rx="1.1" class="c-pants"/><rect x="8.55" y="22.7" width="3" height="1.4" rx=".7" class="c-shoe"/></g>
-              <g class="lv-limb lv-leg-r"><rect x="12.8" y="17.6" width="2.3" height="6.2" rx="1.1" class="c-pants"/><rect x="12.45" y="22.7" width="3" height="1.4" rx=".7" class="c-shoe"/></g>
+              <g class="lv-limb lv-leg-l"><rect x="8.9" y="17.6" width="2.3" height="6.2" rx="1.1" class="c-pants"/><rect class="c-summer" x="8.92" y="20.5" width="2.26" height="3.2" rx="1.05" fill="var(--skin)"/><rect x="8.55" y="22.7" width="3" height="1.4" rx=".7" class="c-shoe"/></g>
+              <g class="lv-limb lv-leg-r"><rect x="12.8" y="17.6" width="2.3" height="6.2" rx="1.1" class="c-pants"/><rect class="c-summer" x="12.82" y="20.5" width="2.26" height="3.2" rx="1.05" fill="var(--skin)"/><rect x="12.45" y="22.7" width="3" height="1.4" rx=".7" class="c-shoe"/></g>
               <rect x="8.5" y="10.4" width="7" height="8" rx="3" class="c-shirt"/>
               <path class="c-winter c-coat" d="M8.4 10.6h7.2l.9 8.9c-1.5.5-3 .8-4.5.8s-3-.3-4.5-.8z"/>
               <path class="c-winter c-coat2" d="M10.1 10.5l1.9 3.6 1.9-3.6 1.3.2-3.2 5-3.2-5z"/>
@@ -7949,8 +8124,9 @@
                 <g class="lv-limb lv-leg-l"><rect x="9.9" y="19.4" width="1.9" height="4.8" rx=".9" class="c-skin"/><rect x="9.55" y="23" width="2.6" height="1.3" rx=".65" class="c-shoe"/></g>
                 <g class="lv-limb lv-leg-r"><rect x="12.2" y="19.4" width="1.9" height="4.8" rx=".9" class="c-skin"/><rect x="11.85" y="23" width="2.6" height="1.3" rx=".65" class="c-shoe"/></g>
                 <g class="lv-skirt">
-                  <path class="c-dress" d="M9.1 14.3h5.8l2.9 6.2c-1.8.5-3.7.7-5.8.7s-4-.2-5.8-.7z"/>
-                  <path class="c-hem" d="M6.2 20.5c1.8.5 3.7.7 5.8.7s4-.2 5.8-.7l.2.9c-1.9.5-3.8.7-6 .7s-4.1-.2-6-.7z"/>
+                  <path class="c-dress c-long" d="M9.1 14.3h5.8l2.9 6.2c-1.8.5-3.7.7-5.8.7s-4-.2-5.8-.7z"/>
+                  <path class="c-hem c-long" d="M6.2 20.5c1.8.5 3.7.7 5.8.7s4-.2 5.8-.7l.2.9c-1.9.5-3.8.7-6 .7s-4.1-.2-6-.7z"/>
+                  <path class="c-summer c-dress" d="M9.1 14.3h5.8l1.7 4.1c-1.5.5-3.1.7-4.6.7s-3.1-.2-4.6-.7z"/>
                 </g>
                 <path class="c-dress" d="M9.5 10.5h5l.4 4h-5.8z"/>
                 <path class="c-winter c-coat" d="M9.2 10.4h5.6l.5 3 2.4 5.6c-1.5.8-3.3 1.2-5.7 1.2s-4.2-.4-5.7-1.2l2.4-5.6z"/>
@@ -8094,7 +8270,7 @@
     </div>
 
     <div class="act-row">
-      <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 상담 | 눌러서 말씀하세요"><span class="talk-label">실시간 반응형 상담</span><span class="talk-wave" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path class="w1" d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path class="w2" d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg><span class="talk-txt">말하기</span></span></button>
+      <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 상담 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-label">실시간 반응형 상담</span><span class="talk-wave" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path class="w1" d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path class="w2" d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg><span class="talk-txt">말하기</span></span></button>
     </div>
 
     <form class="ask" onsubmit="return submitVoiceForm(event)">
@@ -10808,8 +10984,9 @@ function isNearbyShopAsk(low) {
   return /주변|근처|가까운|가까이|인근|매장|전문점|업체|파는\s*(곳|데)|어디서\s*(사|파|교체)/.test(low);
 }
 function replyEmergencyCheck() {
-  var text = '해당 긴급출동 작업(배터리·타이어 펑크·비상급유·잠금해제 등)은 차종·규격·현장 위치에 따라 달라 '
+  var text = '해당 긴급출동 작업(배터리·타이어 펑크·비상급유·잠금해제·출장정비 등)은 차종·규격·현장 위치에 따라 달라 '
     + '출동 기사님과 확인이 필요합니다.'
+    + '\n📷 타이어 | 펑크 부위와 계기판, 차량 주변 여건을 사진으로 함께 보내 주시면 기사님이 규격과 장비를 미리 맞춰 바로 출동합니다.'
     + '\n아래 대표번호 1599-4984 버튼을 누르시면 전문상담 | 상황실 | 대표번호 중에서 골라 가장 가까운 출동 기사님과 바로 연결해 드립니다.';
   rkVehLeft = 1;                     /* 답변 아래 '차량 정보 입력(현장 출동 접수)' 막대 */
   var bub = addBub('ai', text);
@@ -13948,10 +14125,8 @@ function phField(label, cls, ph, multi) {
     sb.onclick = function (ev) {
       if (ev && ev.preventDefault) ev.preventDefault();
       if (ev && ev.stopPropagation) ev.stopPropagation();
-      var b = null, f = null;
-      try { b = sb.closest ? sb.closest('.bub') : null; f = sb.closest ? sb.closest('.ph-form') : null; } catch (e) {}
-      var info = null;
-      try { info = phInfoOf(b); } catch (e) {}
+      var f = null;
+      try { f = sb.closest ? sb.closest('.ph-form') : null; } catch (e) {}
       try { if (inp) inp.blur(); } catch (e) {}
       try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
       /* 입력 패널을 접어 답변이 보이게 (문의글 답변보기와 같게) */
@@ -13965,7 +14140,9 @@ function phField(label, cls, ph, multi) {
           rkPhFull(f, false);
         }
       } catch (e) {}
-      if (!rkVehFeeReply(info)) setToast('차종이나 현재 상황을 먼저 적어 주세요.');
+      /* v47(#24473) — 문의글 작성하기 + 현재상황 입력 + 고른 위치를 '문의글 답변보기'와
+         똑같이 한 길로 보낸다(같은 함수 rkAskFromPanel) */
+      rkAskFromPanel(sb);
     };
     box.appendChild(sb);
   }
@@ -14391,7 +14568,9 @@ function rkVehFeeReply(info) {
   var q = (car + ' ' + note).replace(/\s+/g, ' ').trim();
   q = rkVehWithContext(q);   /* v43(#23588) — 차종 없이 적은 짧은 문의는 기억한 차량과 합쳐 해석 */
   if (!q) { rkAskMoreBubble(); return true; }
-  if (!/요금|비용|얼마|견적|가격|구난|견인|출동|빠짐|빠져|빠진|갇힘|고립|전복|전도|추락|침수|고장|사고|렉카/.test(q)) { rkAskMoreBubble(); return true; }
+  /* v47(#24483) — 출장정비 | 타이어 펑크 | 비상급유 | 잠금해제 | 배터리 같은 현장 출동 요청은
+     글자가 짧아도 '더 자세히 적어 주세요'로 보내지 않고 바로 그 출동 안내로 답한다 */
+  if (!/요금|비용|얼마|견적|가격|구난|견인|출동|빠짐|빠져|빠진|갇힘|고립|전복|전도|추락|침수|고장|사고|렉카|출장|정비|타이어|펑크|빵구|펑크|잠금|열쇠|급유|주유|연료|기름|배터리|방전|시동|점프|폐차|수리|엔진|오일|브레이크|전조등|라이트|타이어교체/.test(q)) { rkAskMoreBubble(); return true; }
   if (window._rkVehFeeAt && Date.now() - window._rkVehFeeAt < 1500) return false;   /* 연달아 눌러도 한 번만 */
   window._rkVehFeeAt = Date.now();
   window._lastAsk = {text: q, at: Date.now()};
@@ -14431,6 +14610,15 @@ function rkVehFeeReply(info) {
     try { if (log) log.scrollTop = log.scrollHeight; } catch (e) {}
   }, 0);
   return true;
+}
+
+/* v47(#24473) — '🔍 검색'과 '문의글 답변보기'가 함께 쓰는 한 길.
+   패널에 적은 문의글 작성하기 + 현재상황 입력 + 고른 위치를 모두 합쳐 답변한다. */
+function rkAskFromPanel(scope) {
+  var b = null, info = null;
+  try { b = scope && scope.closest ? scope.closest('.bub') : null; } catch (e) {}
+  try { info = phInfoOf(b); } catch (e) {}
+  if (!rkVehFeeReply(info)) setToast('차종이나 현재 상황을 먼저 적어 주세요.');
 }
 
 /* 입력 패널 발치줄 — ← 이전(접기) | 지우기(두 칸 비우기) | 다음 →(접고 아래 3버튼으로)
@@ -14538,10 +14726,8 @@ function phAskBtn(fbody, onClose) {
   ask.setAttribute('aria-label', '입력한 문의글로 답변 보기 (소리 없이 글로 안내하고, 음성은 답변의 음성 듣기 버튼으로 듣을 수 있어요)');
   ask.onclick = function (ev) {
     if (ev && ev.preventDefault) ev.preventDefault();
-    var info = null;
-    try { var bb = fbody.closest ? fbody.closest('.bub') : null; info = phInfoOf(bb); } catch (e) {}
     onClose();
-    if (!rkVehFeeReply(info)) setToast('차종이나 현재 상황을 먼저 적어 주세요.');
+    rkAskFromPanel(fbody);
   };
   row.appendChild(ask);
   var locAdd = document.createElement('button');
@@ -15958,6 +16144,66 @@ function wxFxMake() {
       len: 26 + Math.random() * 46, v: 1.6 + Math.random() * 1.6, ph: Math.random() * 6.28, a: 0.1 + Math.random() * 0.12});
   }
   wxHero.gust = gust;
+  wxFxLayer(w, h);
+}
+
+/* ── v47(#24378 · #24389 · #24401) 비·눈 파티클을 DOM/SVG로 만든다.
+   CSS transform · opacity 애니메이션만 쓰므로 폰에서도 가볍다. ── */
+var WX_SF_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round">'
+  + '<path d="M12 2.4v19.2"/><path d="M3.7 7.2l16.6 9.6"/><path d="M20.3 7.2L3.7 16.8"/>'
+  + '<path d="M12 6.2L9.4 3.9M12 6.2l2.6-2.3M12 17.8l-2.6 2.3M12 17.8l2.6 2.3"/>'
+  + '<path d="M6.1 8.6L5.4 5.6M17.9 15.4l.7 3M6.1 15.4l-.7 3M17.9 8.6l.7-3"/></svg>';
+function wxFxLayer(w, h) {
+  var box = document.getElementById('wx-fx');
+  if (!box) return;
+  var k = wxHero.kind, html = '', i, x, sZ, t, d, o, sw;
+  try { box.style.setProperty('--h', (h + 26) + 'px'); } catch (e) {}
+  var rnd = function (a, b) { return a + Math.random() * (b - a); };
+  if (k === 'rain') {
+    /* 실제 빗방울 38개 — 크기·속도·투명도를 달리해 자연스러운 시차 낙하 */
+    for (i = 0; i < 46; i++) {
+      x = rnd(-4, 104).toFixed(1);
+      sZ = rnd(1.1, 2.9).toFixed(2);
+      t = rnd(1.5, 3.4).toFixed(2);
+      d = (-rnd(0, 3.4)).toFixed(2);
+      o = rnd(0.34, 0.82).toFixed(2);
+      html += '<i class="rd" style="--x:' + x + '%;--s:' + sZ + 'px;--t:' + t + 's;--d:' + d + 's;--o:' + o + '"></i>';
+    }
+    /* 바닥 물튀김 — 4군데에 작은 동심원 2겹씩 */
+    var spots = [11, 34, 61, 84];
+    for (i = 0; i < spots.length; i++) {
+      html += '<i class="rsp" style="--x:' + spots[i] + '%;--d:' + (-(i * 0.8 + 0.2)).toFixed(1) + 's"></i>';
+      html += '<i class="rsp rsp2" style="--x:' + (spots[i] + 2) + '%;--d:' + (-(i * 0.8 + 1.3)).toFixed(1) + 's"></i>';
+    }
+  } else if (k === 'snow') {
+    /* 6각 눈결정 11개 */
+    for (i = 0; i < 14; i++) {
+      x = rnd(0, 100).toFixed(1);
+      sZ = rnd(6.5, 12.5).toFixed(1);
+      t = rnd(9, 17).toFixed(1);
+      d = (-rnd(0, 14)).toFixed(1);
+      o = rnd(0.62, 0.95).toFixed(2);
+      sw = rnd(8, 20).toFixed(0);
+      html += '<i class="sf sf-c" style="--x:' + x + '%;--s:' + sZ + 'px;--t:' + t + 's;--d:' + d + 's;--o:' + o + ';--sw:' + sw + 'px">' + WX_SF_SVG + '</i>';
+    }
+    /* 함박눈 송이 26개 — 부드럽게 퍼진 흰 송이, 크기·투명도 제각각 */
+    for (i = 0; i < 30; i++) {
+      x = rnd(0, 100).toFixed(1);
+      sZ = rnd(2.6, 9).toFixed(1);
+      t = rnd(7, 15).toFixed(1);
+      d = (-rnd(0, 13)).toFixed(1);
+      o = rnd(0.5, 0.95).toFixed(2);
+      sw = rnd(6, 22).toFixed(0);
+      html += '<i class="sf sf-s" style="--x:' + x + '%;--s:' + sZ + 'px;--t:' + t + 's;--d:' + d + 's;--o:' + o + ';--sw:' + sw + 'px"></i>';
+    }
+    /* 바닥 눈언덕 3겹 — 소복이 쌓여 올라가는 루프 */
+    html += '<svg class="sf-bank" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true">'
+      + '<path class="bk1" fill="rgba(255,255,255,.62)" d="M0 17c12-8 26 1 40-6s26-7 40 0 22 10 40 4 30-9 40-2 28 7 40 2v17H0z"/>'
+      + '<path class="bk2" fill="rgba(255,255,255,.85)" d="M0 22c14-7 28 4 44-2s28-7 44-1 24 9 42 4 30-6 40-1 18 4 30 2v10H0z"/>'
+      + '<path class="bk3" fill="#ffffff" d="M0 26c16-6 34 3 54-2s34-4 54 0 30 5 48 1 26-3 44 0v9H0z"/>'
+      + '</svg>';
+  }
+  box.innerHTML = html;
 }
 function wxFxStop() {
   if (wxHero.raf) { try { cancelAnimationFrame(wxHero.raf); } catch (e) {} }
@@ -16037,6 +16283,8 @@ function wxFxStart(kind, now) {
   wxFxFrame();
   wxFxStop();
   if (!wxHero.kind) { try { wxHero.ctx.clearRect(0, 0, wxHero.w, wxHero.h); } catch (e) {} return; }
+  /* 비·눈은 CSS 파티클이 그린다 — 바람결(gust)이 없으면 캔버스 루프도 돌리지 않는다 */
+  if ((wxHero.kind === 'rain' || wxHero.kind === 'snow') && !wxHero.windy) { return; }
   wxHero.last = 0;
   wxHero.raf = requestAnimationFrame(wxFxTick);
 }
