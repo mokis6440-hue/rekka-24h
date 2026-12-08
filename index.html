@@ -6470,8 +6470,8 @@
     order: 2;
     position: relative;
     flex: 0 0 auto;
-    width: 34px;
-    height: 34px;
+    width: 36px;               /* v69 — 로고 알맹이 34px + 흰 테두리 1px */
+    height: 36px;
     padding: 0;
     margin: 0;
     border-radius: 50%;
@@ -6479,7 +6479,7 @@
     place-items: center;
     overflow: hidden;
     background-color: transparent; background-image: linear-gradient(#ffffff, #ffffff);
-    border: 2px solid #ffffff;
+    border: 1px solid #ffffff;
     color: #047857;
     box-shadow: 0 2px 7px rgba(4, 120, 87, .26);
     pointer-events: none;
@@ -27995,6 +27995,95 @@ function rkQuoteFileRun(kind) {
   setTimeout(function () { try { quoteImgShare(); } catch (e) {} }, 260);
 }
 
+/* ══ v69(#29407 · #29420) 포털·지도 바로 열기 ══
+   "네이버 창 열어줘" · "유튜브 틀어" · "카카오맵 열어" · "네이버에서 강남 렉카 검색해줘"
+   · 열기/켜기/실행/검색 같은 동작말이 있을 때만 사이트를 연다
+     ("네이버 스마트플레이스"·"네이버 블로그"처럼 설명을 묻는 말은 건드리지 않는다)
+   · 팝업이 막히면 말풍선 안의 '바로 열기' 버튼으로도 열 수 있게 함께 보여 준다. */
+var RK_OPEN_SITES = [
+  {key: /(네이버\s?지도|네이버\s?맵)/, name: '네이버 지도', url: 'https://m.map.naver.com'},
+  {key: /(카카오\s?맵|카카오\s?지도|카톡\s?지도)/, name: '카카오맵', url: 'https://map.kakao.com'},
+  {key: /(네이버|naver)/, name: '네이버', url: 'https://m.naver.com'},
+  {key: /(구글|google)/, name: '구글', url: 'https://www.google.com'},
+  {key: /(유튜브|youtube)/, name: '유튜브', url: 'https://m.youtube.com'},
+  {key: /(다음|daum)/, name: '다음', url: 'https://m.daum.net'}
+];
+
+function rkOpenSite(label, url) {
+  var blocked = false;
+  try { var w = window.open(url, '_blank'); if (!w) blocked = true; } catch (e) { blocked = true; }
+  var log = document.getElementById('v-log');
+  if (log) {
+    try {
+      var d = document.createElement('div');
+      d.className = 'bub ai';
+      var tx = document.createElement('span');
+      tx.className = 'bub-tx';
+      tx.textContent = '🟢 ' + label + (blocked
+        ? ' — 창이 막혔어요. 아래 버튼을 한 번 눌러 주세요.'
+        : ' 바로 열었어요. 안 열렸으면 아래 버튼을 눌러 주세요.');
+      d.appendChild(tx);
+      var a = document.createElement('a');
+      a.className = 'bub-act';
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = '🟢 ' + label + ' 바로 열기';
+      d.appendChild(a);
+      try { appendBubX(d); } catch (e2) {}
+      log.appendChild(d);
+      try { log.scrollTop = log.scrollHeight; } catch (e3) {}
+    } catch (e4) {}
+  }
+  try { setToast('🟢 ' + label + ' 바로 열기 — 안 열리면 말풍선 버튼을 눌러 주세요.'); } catch (e5) {}
+  try { if (window.__rkStat) window.__rkStat('open_site', label); } catch (e6) {}
+  return true;
+}
+
+function rkSiteOpenCmd(text) {
+  var raw = String(text || '');
+  var t = raw.toLowerCase().replace(/\s+/g, ' ').trim();
+  if (!t || t.length > 40) return false;
+  if (/(스마트플레이스|플레이스|블로그|리뷰|후기|순위|노출|광고|가입|로그인|아이디|비밀번호|견적|청구|계정|환율|주가|날씨)/.test(t)) return false;
+  var site = null, i;
+  for (i = 0; i < RK_OPEN_SITES.length; i++) {
+    if (RK_OPEN_SITES[i].key.test(t)) { site = RK_OPEN_SITES[i]; break; }
+  }
+  if (!site) return false;
+  /* v69(#29432) — 동작말(열어·켜·실행·틀어·검색·창·앱·화면)이 있으면 바로 열고,
+     동작말이 없어도 "네이버"·"네이버 화면"처럼 사이트 이름만 말하면 연다.
+     (다른 말이 남아 있으면 — "네이버에 뭐 올려" — 넘긴다) */
+  var act = /(열어|열|켜줘|켜 |실행|틀어|띄워|접속|검색해|검색|찾아|창|앱|화면|보여)/.test(t);
+  if (!act) {
+    var core = t.replace(/(네이버\s?지도|네이버\s?맵|카카오\s?맵|카톡\s?지도|네이버|구글|유튜브|다음|naver|google|youtube|daum)/gi, ' ')
+      .replace(/(좀|그|이|저|지금|빨리|바로|으로|로|를|을|은|는|가|의)/g, ' ')
+      .replace(/(열어줘|열어|열기|켜줘|켜|실행|틀어|띄워|접속|검색해줘|검색|찾아줘|찾아|창|앱|화면|보여줘|보여|주세요|줘)/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    if (core) return false;
+  }
+  /* "네이버에서 ○○○ 검색해줘 · 찾아줘 · 틀어줘" — 검색어를 뽑아 바로 검색 결과로 간다 */
+  var q = '';
+  /* v69(#29444) — 사이트 이름과 '에서|로' 를 떼고, 끝 꼬리말(검색해줘·찾아줘·띄워줘·열어줘·틀어줘·봐줘)을 지운다 */
+  q = String(raw).replace(/[?!.,~"'“”‘’]/g, ' ');
+  q = q.replace(/(네이버\s?지도|네이버\s?맵|카카오\s?맵|카톡\s?지도|네이버|구글|유튜브|다음|naver|google|youtube|daum)/gi, ' ');
+  q = q.replace(/^\s*(에서|에|으로|로|은|는|이|가|을|를)\s*/, ' ');
+  q = q.replace(/(검색해\s?줘|검색해\s?봐|검색해|검색|찾아\s?줘|찾아\s?봐|찾아|띄워\s?줘|띄워|열어\s?줘|열어|틀어\s?줘|틀어|보여\s?줘|보여|봐\s?줘|화면|창|앱|해\s?줘|줘|좀)/g, ' ');
+  q = q.replace(/\s+/g, ' ').trim();
+  /* 검색어가 남고, 검색·찾기·틀기 같은 동작말이 있을 때만 검색 결과로 */
+  if (q && !/(검색|찾아|틀어|띄워|열어|보여|봐|해)/.test(t)) q = '';
+  var url = site.url, label = site.name;
+  if (q) {
+    label = site.name + ' 검색';
+    if (site.name === '유튜브') url = 'https://m.youtube.com/results?search_query=' + encodeURIComponent(q);
+    else if (site.name === '구글') url = 'https://www.google.com/search?q=' + encodeURIComponent(q);
+    else if (site.name === '다음') url = 'https://search.daum.net/search?q=' + encodeURIComponent(q);
+    else if (site.name === '네이버 지도') url = 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(q);
+    else if (site.name === '카카오맵') url = 'https://map.kakao.com/?q=' + encodeURIComponent(q);
+    else url = 'https://search.naver.com/search.naver?query=' + encodeURIComponent(q);
+  }
+  return rkOpenSite(label, url);
+}
+
 function respond(text) {
   var low = text.toLowerCase().replace(/\s+/g, ' ');
   /* v66(#28464 · #28488 · #28493 · #28498 · #28507) — “음악 꺼” · “소리 키워” · “조금 더”처럼
@@ -28019,6 +28108,8 @@ function respond(text) {
       }
     }
   } catch (eWm) {}
+  /* v69(#29407 · #29420) — "네이버 창 열어줘"·"유튜브 틀어"·"네이버에서 ○○ 검색해줘" */
+  try { if (rkSiteOpenCmd(text)) { awaiting = ''; return; } } catch (e) {}
   try { if (rkTvZoomCmd(text)) { awaiting = ''; return; } } catch (e) {}
   try { if (rkTvMusicCmd(text)) { awaiting = ''; return; } } catch (e) {}
   /* '몇 톤 차량인가요?' 팝업에서 고른 구간 — 이번 답변 한 번만 쓴다 */
