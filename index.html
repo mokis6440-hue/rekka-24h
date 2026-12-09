@@ -11262,6 +11262,25 @@
   .fl-tab { padding: 9px 6px; border: 1.5px solid #d3e2f2; border-radius: 11px; background-color: transparent; background-image: linear-gradient(#f7fbff, #f7fbff); color: #3f628a; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
   .fl-tab.on { border-color: #1d4ed8; background: linear-gradient(135deg, #e8f1ff 0%, #dbeaff 100%); color: #123a63; box-shadow: inset 0 0 0 1px rgba(29, 78, 216, 0.15); }
   .fl-pane[hidden] { display: none; }
+  /* ══ v112 🚨 고객용 · 내 차 등록 안의 '사고 목격 제보' 탭 ══ */
+  .cr-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 10px; }
+  .cr-tab { padding: 9px 6px; border: 1.5px solid #cbd5e1; border-radius: 11px; background-color: transparent; background-image: linear-gradient(#f8fafc, #f8fafc); color: #334155; font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
+  .cr-tab.on { border-color: #0d9488; background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); color: #065f46; box-shadow: inset 0 0 0 1px rgba(13, 148, 136, 0.18); }
+  .cr-tab.tip.on { border-color: #dc2626; background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%); color: #9f1239; box-shadow: inset 0 0 0 1px rgba(220, 38, 38, 0.18); }
+  .cr-pane[hidden] { display: none; }
+  .tip-box { display: flex; flex-direction: column; gap: 10px; }
+  .tip-sec { padding: 11px 12px; border: 1.5px solid #fecdd3; border-radius: 13px; background-color: transparent; background-image: linear-gradient(#fffafb, #fffafb); }
+  .tip-lbl { font-size: 12px; font-weight: 900; color: #9f1239; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .tip-loc-btn { padding: 6px 10px; border: 1.5px solid #fb7185; border-radius: 9px; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #be123c; font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer; }
+  .tip-inp { width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1.5px solid #e2e8f0; border-radius: 10px; background-color: transparent; background-image: linear-gradient(#fff, #fff); font-family: inherit; font-size: 13px; font-weight: 700; color: #0f172a; }
+  .tip-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tip-chip { padding: 7px 10px; border: 1.5px solid #e2e8f0; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #334155; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .tip-chip.on { border-color: #e11d48; background-color: transparent; background-image: linear-gradient(#ffe4e6, #ffe4e6); color: #9f1239; }
+  .tip-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
+  .tip-send { grid-column: 1 / -1; padding: 14px 12px; border: none; border-radius: 13px; background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); color: #fff; font-family: inherit; font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 16px rgba(225, 29, 72, 0.28); }
+  .tip-call { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 12px; border: 1.5px solid #fca5a5; border-radius: 12px; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #b91c1c; font-family: inherit; font-size: 13.5px; font-weight: 900; text-decoration: none; }
+  .tip-thumbs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .tip-thumbs img { width: 58px; height: 58px; object-fit: cover; border-radius: 9px; border: 1px solid #fecdd3; }
   .fl-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .fl-f { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 900; color: #4a6d92; letter-spacing: -0.2px; }
   .fl-f.wide { grid-column: 1 / -1; }
@@ -12864,9 +12883,14 @@
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
       <h3 class="rg-title" id="cr-title">고객용 · 내 차 등록</h3>
-      <button type="button" class="rg-qsave" onclick="custSave()" aria-label="내 차 정보 바로 등록·저장">💾 저장</button>
+      <button type="button" class="rg-qsave" id="cr-qsave-btn" onclick="custSave()" aria-label="내 차 정보 바로 등록·저장">💾 저장</button>
       <button type="button" class="rg-x" onclick="closeCustReg()" aria-label="내 차 등록 창 닫기">✕</button>
     </div>
+    <div class="cr-tabs" role="tablist">
+      <button type="button" class="cr-tab on" id="cr-tab-car" role="tab" aria-selected="true" onclick="crSwitchTab('car')">🚗 내 차 등록</button>
+      <button type="button" class="cr-tab tip" id="cr-tab-tip" role="tab" aria-selected="false" onclick="crSwitchTab('tip')">🚨 사고 목격 제보</button>
+    </div>
+    <div class="cr-pane" id="cr-pane-car">
     <p class="rg-sub">한 번 등록해 두면 다음부터 차량번호·연락처를 다시 적지 않고 <b>바로 출동 요청</b>만 누르면 됩니다. <b>등록증 사진 한 장</b>이면 자동으로 채워 드려요. 입력한 정보는 <b>이 폰에만</b> 저장되고 서버로 보내지 않습니다.</p>
 
     <div class="rg-saved" id="cr-saved" hidden>
@@ -12983,6 +13007,48 @@
     <div class="rg-sticky">
       <button type="button" class="rg-sticky-btn" onclick="custSave()">💾 내 차 정보 등록·저장</button>
     </div>
+  </div>
+  <!-- ══ v112 🚨 사고 목격 제보 탭 ══ -->
+  <div class="cr-pane" id="cr-pane-tip" hidden>
+    <p class="rg-sub">고속도로·국도에서 <b>사고·전복·정차 차량</b>을 목격하셨나요? 위치와 상황만 눌러 주시면 <b>렉카연대 24시 상황실</b>로 바로 제보됩니다.</p>
+    <div class="tip-box">
+      <div class="tip-sec">
+        <div class="tip-lbl"><span>📍 사고 목격 위치</span><button type="button" class="tip-loc-btn" id="tip-loc-btn" onclick="tipLocGet()">📍 현재 위치 자동 첨부</button></div>
+        <input type="text" class="tip-inp" id="tip-loc" placeholder="예) 경부선 하행 천안IC 2km 전 / GPS 버튼 누르면 자동 입력">
+        <div id="tip-loc-msg" style="margin-top:5px;font-size:11px;font-weight:800;color:#64748b;"></div>
+      </div>
+      <div class="tip-sec">
+        <div class="tip-lbl"><span>🚙 사고 차량 · 상황 (중복 선택 가능)</span></div>
+        <div class="tip-chips" id="tip-chips">
+          <button type="button" class="tip-chip" onclick="tipChipToggle(this)">승용 · SUV</button>
+          <button type="button" class="tip-chip" onclick="tipChipToggle(this)">화물 · 대형트럭</button>
+          <button type="button" class="tip-chip" onclick="tipChipToggle(this)">전복 · 추락</button>
+          <button type="button" class="tip-chip" onclick="tipChipToggle(this)">다중추돌</button>
+          <button type="button" class="tip-chip" onclick="tipChipToggle(this)">갓길 정차 · 고장</button>
+          <button type="button" class="tip-chip" onclick="tipChipToggle(this)">낙하물 · 파편</button>
+        </div>
+      </div>
+      <div class="tip-sec">
+        <div class="tip-lbl"><span>📸 현장 사진 첨부 (선택 · 최대 3장)</span><span id="tip-photo-cnt" style="font-size:11px;color:#64748b;">0/3</span></div>
+        <div class="rg-photo-btns">
+          <button type="button" class="rg-photo-btn" onclick="tipPhotoPick('cam')">📷 카메라로 촬영</button>
+          <button type="button" class="rg-photo-btn gal" onclick="tipPhotoPick('gal')">🖼️ 갤러리에서 찾기</button>
+        </div>
+        <input type="file" class="rg-file" id="tip-cam" accept="image/*" capture="environment" onchange="tipPhotoFile(this)">
+        <input type="file" class="rg-file" id="tip-gal" accept="image/*" multiple onchange="tipPhotoFile(this)">
+        <div class="tip-thumbs" id="tip-thumbs"></div>
+      </div>
+      <div class="tip-sec">
+        <div class="tip-lbl"><span>📝 상황 메모 · 제보자 연락처 (선택)</span></div>
+        <textarea class="tip-inp" id="tip-memo" rows="2" placeholder="예) 1차선 화물차 전복, 정체 심함"></textarea>
+        <input type="tel" class="tip-inp" id="tip-tel" placeholder="제보자 연락처 (선택 · 내 차 등록 번호 자동 채움)" style="margin-top:6px;">
+      </div>
+      <div class="tip-acts">
+        <button type="button" class="tip-send" onclick="tipSend()">🚨 렉카연대 상황실에 사고 제보 보내기</button>
+        <a class="tip-call" href="tel:15994984">📞 1599-4984 바로 전화 제보</a>
+      </div>
+    </div>
+  </div>
   </div>
 </div>
 
@@ -37178,6 +37244,109 @@ function custHistRecord(via) {
                  memo: custVal('cr-sym-note'), via: via || '',
                  photos: rkPhotoLoad('cust').length});
   } catch (e) {}
+}
+
+/* ══ v112 🚨 사고 목격 제보 탭 ══ */
+var tipState = { lat: 0, lon: 0, photos: [] };
+function crSwitchTab(which) {
+  var isTip = (which === 'tip');
+  var tc = custE('cr-tab-car'), tt = custE('cr-tab-tip');
+  var pc = custE('cr-pane-car'), pt = custE('cr-pane-tip');
+  var qs = custE('cr-qsave-btn');
+  if (tc) { tc.classList.toggle('on', !isTip); tc.setAttribute('aria-selected', !isTip ? 'true' : 'false'); }
+  if (tt) { tt.classList.toggle('on', isTip); tt.setAttribute('aria-selected', isTip ? 'true' : 'false'); }
+  if (pc) pc.hidden = isTip;
+  if (pt) pt.hidden = !isTip;
+  if (qs) qs.hidden = isTip;
+  if (isTip) {
+    try {
+      var saved = custLoad();
+      var tel = custE('tip-tel');
+      if (tel && !tel.value && saved && saved.tel) tel.value = saved.tel;
+    } catch (e) {}
+  }
+}
+function tipChipToggle(btn) {
+  if (btn) btn.classList.toggle('on');
+}
+function tipLocGet() {
+  var msg = custE('tip-loc-msg'), inp = custE('tip-loc');
+  if (!navigator.geolocation) {
+    if (msg) msg.textContent = '이 기기에서는 위치 자동 읽기를 지원하지 않아요. 직접 적어 주세요.';
+    return;
+  }
+  if (msg) msg.textContent = '📍 현재 위치를 확인하고 있어요…';
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    tipState.lat = pos.coords.latitude;
+    tipState.lon = pos.coords.longitude;
+    var mapUrl = 'https://map.naver.com/?lat=' + tipState.lat.toFixed(6) + '&lng=' + tipState.lon.toFixed(6);
+    if (inp && !inp.value.trim()) inp.value = 'GPS(' + tipState.lat.toFixed(5) + ', ' + tipState.lon.toFixed(5) + ')';
+    if (msg) msg.innerHTML = '✅ 위치 첨부됨 · <a href="' + mapUrl + '" target="_blank" rel="noopener" style="color:#be123c;font-weight:900;">지도 확인</a>';
+  }, function () {
+    if (msg) msg.textContent = '위치 권한이 꺼져 있어요. 도로명·IC 이름을 직접 적어 주세요.';
+  }, { enableHighAccuracy: true, timeout: 7000 });
+}
+function tipPhotoPick(kind) {
+  var el = custE(kind === 'cam' ? 'tip-cam' : 'tip-gal');
+  if (el) { el.value = ''; el.click(); }
+}
+function tipPhotoFile(inp) {
+  var files = inp && inp.files;
+  if (!files || !files.length) return;
+  for (var i = 0; i < files.length; i++) {
+    if (tipState.photos.length >= 3) break;
+    (function (f) {
+      var rd = new FileReader();
+      rd.onload = function (ev) {
+        if (tipState.photos.length >= 3) return;
+        tipState.photos.push(String(ev.target.result || ''));
+        tipPhotoRender();
+      };
+      rd.readAsDataURL(f);
+    })(files[i]);
+  }
+}
+function tipPhotoRender() {
+  var box = custE('tip-thumbs'), cnt = custE('tip-photo-cnt');
+  if (cnt) cnt.textContent = tipState.photos.length + '/3';
+  if (!box) return;
+  box.innerHTML = '';
+  for (var i = 0; i < tipState.photos.length; i++) {
+    var im = document.createElement('img');
+    im.src = tipState.photos[i];
+    im.alt = '사고 현장 사진 ' + (i + 1);
+    box.appendChild(im);
+  }
+}
+function tipSend() {
+  var loc = (custE('tip-loc') && custE('tip-loc').value || '').trim();
+  var memo = (custE('tip-memo') && custE('tip-memo').value || '').trim();
+  var tel = (custE('tip-tel') && custE('tip-tel').value || '').trim();
+  var chips = document.querySelectorAll('#tip-chips .tip-chip.on');
+  var tags = [];
+  for (var i = 0; i < chips.length; i++) tags.push(chips[i].textContent.trim());
+  if (!loc && !tags.length && !memo) {
+    setToast('📍 사고 위치나 상황을 한 가지만 입력해 주세요!');
+    return;
+  }
+  var mapUrl = (tipState.lat && tipState.lon) ? ('https://map.naver.com/?lat=' + tipState.lat.toFixed(6) + '&lng=' + tipState.lon.toFixed(6)) : '';
+  var summary = '[렉카연대 사고목격 제보]\n'
+    + (tags.length ? ('상황: ' + tags.join(', ') + '\n') : '')
+    + (loc ? ('위치: ' + loc + '\n') : '')
+    + (mapUrl ? ('지도: ' + mapUrl + '\n') : '')
+    + (memo ? ('메모: ' + memo + '\n') : '')
+    + (tel ? ('제보자: ' + tel + '\n') : '')
+    + (tipState.photos.length ? ('현장사진 ' + tipState.photos.length + '장 첨부됨(문자로 직접 첨부 가능)') : '');
+  try {
+    if (typeof rkLearnLog === 'function') {
+      rkLearnLog('accident_tip', summary, { tags: tags, loc: loc, lat: tipState.lat, lon: tipState.lon, photoCount: tipState.photos.length });
+    }
+  } catch (e) {}
+  setToast('🚨 사고 목격 제보를 상황실에 접수했어요!');
+  try {
+    var smsHref = 'sms:01087534982' + (/iPad|iPhone|iPod/.test(navigator.userAgent || '') ? '&' : '?') + 'body=' + encodeURIComponent(summary);
+    setTimeout(function () { location.href = smsHref; }, 250);
+  } catch (e2) {}
 }
 
 function openCustReg(voice) {
