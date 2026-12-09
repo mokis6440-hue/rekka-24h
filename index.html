@@ -12833,7 +12833,8 @@
         글 입력칸 오른쪽 <b>📷 아이콘</b>을 누르면 3가지 중 고를 수 있습니다.<br>
         • <b>📷 카메라 열기</b>: 앱 전용 현장 카메라가 열립니다. <b>사진/동영상</b> 전환, <b>🕒 타임마크(시간·위치 각인) ON/OFF</b>, <b>🎤 음성 촬영 대기</b>(말로 촬영·정지) 지원.<br>
         • <b>📸 지금 촬영하기</b>: 휴대폰 기본 카메라로 찍어 대화창에 바로 첨부.<br>
-        • <b>🖼️ 갤러리에서 보내기</b>: 이미 찍어 둔 사진을 골라 첨부.
+        • <b>🖼️ 갤러리에서 보내기</b>: 이미 찍어 둔 사진을 골라 첨부.<br>
+        • <b>📌 AI 사진 판독 잘 되는 촬영 기준</b>: ① 사고차량 전체가 렉카에 가리지 않게 대각선·측면 1장 ② 투입된 대형 렉카(최고 5대)가 모두 보이게 ③ 브레이크 챔버·에어라인·액슬/프로펠러 샤프트 하체작업은 따로 근접 1장 ④ 야간엔 라이트 켜고 흔들림 없이 촬영.
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>2. 📍 실시간 출동 위치 &amp; 🧭 음성 내비 바로 실행</b><br>
@@ -14142,6 +14143,9 @@ function closeGuideSheet() {
       <!-- v69(#29360) — 타임마크 ON/OFF (기본 ON, 꺼 두면 기억한다) -->
       <button type="button" class="cam-wm-btn on" id="cam-wm-btn" onclick="wmToggle()" aria-pressed="true" aria-label="촬영 타임마크 켜기·끄기">🕒 타임마크 ON</button>
       <button type="button" class="cam-x" onclick="rkCamClose()" aria-label="현장 카메라 닫기">✕ 닫기</button>
+    </div>
+    <div style="padding:6px 12px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:11.5px;line-height:1.45;color:#334155;">
+      <b>📌 AI 판독 잘 되는 촬영 기준</b> · ① <b>사고차 전체</b>가 렉카에 가리지 않게 대각선·측면 1장 ② <b>투입 렉카 대수</b>(최고 5대)가 다 보이게 ③ <b>챔버·에어·샤프트</b> 하체작업은 따로 근접 1장 ④ 야간엔 불 켜고 흔들림 없이
     </div>
 
     <div class="cam-stage" id="cam-stage">
@@ -24034,7 +24038,7 @@ window.rkAnalyzeLastPhoto = function (srcOpt) {
   }
   if (!src) {
     try { if (typeof enterChat === 'function') enterChat(); } catch (e0) {}
-    var msgNo = '📷 현장 사진을 찍거나 갤러리에서 불러와 주시면 바로 차종·렉카 대수·하체작업을 판독해 드릴게요!';
+    var msgNo = '📷 현장 사진을 찍거나 갤러리에서 불러와 주시면 바로 차종·렉카 대수·하체작업을 판독해 드릴게요!\n\n📌 AI 판독 잘 되는 촬영 기준 (행동지침)\n① 사고 차량 전체가 렉카에 가리지 않게 대각선·측면에서 1장\n② 현장에 투입된 대형 렉카(최고 5대)가 모두 한 컷에 들어오게\n③ 챔버·에어라인·액슬/프로펠러 샤프트 하체작업은 따로 근접 1장\n④ 어두운 야간엔 라이트 켜고 흔들림 없이 선명하게';
     try {
       var bNo = addBub('ai', msgNo);
       if (bNo) {
