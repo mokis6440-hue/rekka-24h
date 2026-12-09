@@ -6427,6 +6427,51 @@
     0%, 100% { transform: scale(1); opacity: 1; }
     50% { transform: scale(1.18); opacity: .68; }
   }
+  /* v70(#29769) — '음성으로 실행' 알약에서 전파 파장이 바깥으로 퍼져 나간다.
+     평소(꺼짐)는 회색으로 아주 은은하게, 켜짐(.on)·듣는 중(.live)은 민트·에메랄드로 또렷하게. */
+  .act-row button.act-handsfree { position: relative; overflow: visible; }
+  .act-handsfree .hf-ic { position: relative; z-index: 2; }
+  .act-handsfree .hf-tx, .act-handsfree .hf-st, .act-handsfree .hf-sw { position: relative; z-index: 2; }
+  .act-handsfree::before,
+  .act-handsfree::after {
+    content: '';
+    position: absolute;
+    left: 15px; top: 50%;
+    width: 14px; height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(148, 163, 184, .5);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+    animation: hfWave 3.6s ease-out infinite;
+  }
+  .act-handsfree::after { animation-delay: 1.8s; }
+  .act-handsfree.on::before,
+  .act-handsfree.on::after,
+  .act-handsfree.live::before,
+  .act-handsfree.live::after {
+    border-color: rgba(16, 185, 129, .92);
+    border-width: 2px;
+    animation-duration: 2s;
+  }
+  .act-handsfree.live::before,
+  .act-handsfree.live::after { animation-duration: 1.25s; }
+  @keyframes hfWave {
+    0%   { transform: scale(.55); opacity: 0; }
+    14%  { opacity: .6; }
+    72%  { opacity: .12; }
+    100% { transform: scale(3.6); opacity: 0; }
+  }
+  .act-handsfree.on { animation: hfGlow 2.6s ease-in-out infinite; }
+  @keyframes hfGlow {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(16, 185, 129, .16), 0 2px 8px rgba(16, 185, 129, .22); }
+    50%      { box-shadow: 0 0 0 1px rgba(16, 185, 129, .22), 0 2px 14px rgba(16, 185, 129, .5); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .act-handsfree::before, .act-handsfree::after { animation: none; opacity: 0; }
+    .act-handsfree.on { animation: none; }
+  }
   /* 다시 말하기 | 좌우로 꽉 차는 긴 막대바 | 산뜻한 에메랄드 민트 그라데이션
      (.act-row button 보다 선택자를 높여 알약형 기본 버튼 모양을 덮어쓴다) */
   .act-row button.act-talk {
@@ -6439,7 +6484,7 @@
     position: relative;
     gap: 9px;
     min-height: 52px;
-    padding: 9px 62px 9px 50px;      /* 왼쪽 아이콘 32px · 오른쪽 로고 42px 자리를 비워 둔다 */
+    padding: 9px 50px;      /* v70(#29718) — 양쪽 같은 여백으로 글씨는 가운데, 오른쪽 끝에 말하는 아이콘 32px */
     border-radius: 14px;
     font-size: 16px;
     font-weight: 800;
@@ -6470,10 +6515,11 @@
      사람 옆모습(머리 | 어깨) + 입 앞에서 퍼지는 음파 2줄 라인 아이콘,
      v67(#28975 · #28977 · #28980) — 문구 오른쪽 끝 같은 줄에 작고 동그란 흰 아이콘 배지만 */
   .act-talk .talk-label { order: 1; }
-  /* v69(#29583) — 버튼 왼쪽 끝: 연하늘 원 안의 말하는(입·음파) 아이콘 */
+  /* v70(#29718 · #29721) — 버튼 오른쪽 끝으로 옮긴 연하늘 원 안의 말하는(입·음파) 아이콘 */
   .act-talk .talk-mic-ico {
     position: absolute;
-    left: 10px;
+    right: 10px;
+    left: auto;
     top: 50%;
     transform: translateY(-50%);
     width: 32px;
@@ -6490,22 +6536,22 @@
   }
   .act-talk .talk-mic-ico svg { width: 19px; height: 19px; display: block; }
   body.chattting .act-talk .talk-mic-ico,
-  body.chatting .act-talk .talk-mic-ico { width: 28px; height: 28px; left: 9px; }
+  body.chatting .act-talk .talk-mic-ico { width: 28px; height: 28px; right: 9px; left: auto; }
   @media (max-width: 355px) {
-    .act-talk .talk-mic-ico { width: 28px; height: 28px; left: 8px; }
+    .act-talk .talk-mic-ico { width: 28px; height: 28px; right: 8px; left: auto; }
     .act-talk .talk-mic-ico svg { width: 16px; height: 16px; }
   }
-  /* v69(#29245 · #29558 · #29571) — 흰 원형 말하는 아이콘 자리에 렉카연대 원형 로고.
-     v69(2) — 버튼 오른쪽 끝(right 10px)에 42px 로 큼직하게 앉힌다. */
-  .act-talk .talk-wave {
+  /* v70(#29718 · #29721) — 색 링 도는 렉카연대 원형 로고는 빨간 '대표번호 1599-4984' 버튼 오른쪽 끝으로 */
+  .act-talk .talk-wave,
+  .big-call .talk-wave {
     order: 2;
     position: absolute;
-    right: 10px;
+    right: 8px;
     top: 50%;
     transform: translateY(-50%);
     flex: 0 0 auto;
-    width: 42px;               /* 로고 알맹이 40px + 흰 테두리 1px */
-    height: 42px;
+    width: 30px;               /* 로고 알맹이 28px + 흰 테두리 1px */
+    height: 30px;
     padding: 0;
     margin: 0;
     border-radius: 50%;
@@ -6518,7 +6564,10 @@
     box-shadow: 0 2px 7px rgba(4, 120, 87, .26);
     pointer-events: none;
   }
-  .act-talk .talk-wave img.talk-logo {
+  .big-call .talk-wave { z-index: 3; }
+  .big-call .call-tx { position: relative; z-index: 2; }
+  .act-talk .talk-wave img.talk-logo,
+  .big-call .talk-wave img.talk-logo {
     position: relative;
     z-index: 1;              /* 글씨(1599-4984 · 렉카연대)는 늘 선명하게 위에 */
     width: 100%;
@@ -6529,8 +6578,10 @@
   }
   /* v69(#29289) — 로고 둘레로 레드 → 골드 → 오션블루 → 에메랄드 → 바이올렛 빛이
      9초에 한 바퀴 천천히 돌고, 바깥 글로우도 같은 박자로 색을 바꾼다(로고 알맹이는 그대로). */
-  .act-talk .talk-wave { overflow: visible; }
-  .act-talk .talk-wave::before {
+  .act-talk .talk-wave,
+  .big-call .talk-wave { overflow: visible; }
+  .act-talk .talk-wave::before,
+  .big-call .talk-wave::before {
     content: '';
     position: absolute;
     inset: -4px;
@@ -6544,7 +6595,8 @@
     animation: talkLogoSpin 9s linear infinite;
     pointer-events: none;
   }
-  .act-talk .talk-wave::after {
+  .act-talk .talk-wave::after,
+  .big-call .talk-wave::after {
     content: '';
     position: absolute;
     inset: -7px;
@@ -6569,18 +6621,23 @@
   /* 움직임을 줄여 달라고 한 기기에서는 색만 은은히 고정 */
   @media (prefers-reduced-motion: reduce) {
     .act-talk .talk-wave::before,
-    .act-talk .talk-wave::after { animation: none; }
+    .act-talk .talk-wave::after,
+    .big-call .talk-wave::before,
+    .big-call .talk-wave::after { animation: none; }
   }
   .act-talk .talk-wave svg { width: 18px; height: 18px; display: block; color: #047857; stroke-width: 1.9; }
-  body.chatting .act-talk .talk-wave { width: 34px; height: 34px; right: 9px; padding: 0; gap: 0; }
-  body.chatting .act-row button.act-talk { padding-right: 54px; }
+  body.chatting .act-row button.act-talk { padding: 8px 46px; }
   body.chatting .act-talk .talk-label { font-size: 14.5px; letter-spacing: -.45px; }
-  body.chatting .act-talk .talk-wave svg { width: 15px; height: 15px; }
   /* 아주 좀은 퐐(320~340px)에서도 문구가 잘리지 않게 글자와 배지만 살짝 줄인다 */
   @media (max-width: 355px) {
     .act-talk .talk-label { font-size: 14.5px; letter-spacing: -.55px; }
-    .act-talk .talk-wave { width: 38px; height: 38px; right: 8px; }
-    .act-talk .talk-wave svg { width: 16px; height: 16px; }
+    .big-call .talk-wave { width: 26px; height: 26px; right: 7px; }
+  }
+  /* v70(#29718) — 320px 처럼 아주 좁은 폰에서도 문구가 잘리지 않게 */
+  @media (max-width: 330px) {
+    .act-row button.act-talk { padding: 9px 42px; }
+    .act-talk .talk-label { font-size: 13px; letter-spacing: -.7px; }
+    .act-talk .talk-mic-ico { width: 26px; height: 26px; right: 7px; }
   }
   /* 입 앞 음파 2줄이 안쪽→바깥쪽 순서로 은은하게 맥동 — 평소에도 살아 숨쉬는 듯 */
   .act-talk .talk-wave svg .w1,
@@ -7767,7 +7824,7 @@
     border: 1px solid rgba(255, 255, 255, 0.45);
     box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.16), 0 6px 16px rgba(244, 63, 94, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.34);
     border-radius: 13px;
-    padding: 13px 10px;
+    padding: 13px 46px;      /* v70(#29718 · #29721) — 오른쪽 끝 색 링 로고 30px 자리, 글씨는 가운데 */
     font-size: 16px;
     font-weight: 900;
     letter-spacing: -0.4px;
@@ -9773,7 +9830,7 @@
     .orb { width: 90px; height: 90px; }
     .bub { padding: 9px 12px; font-size: 13.5px; line-height: 1.55; }
     .bottom { gap: 6px; }
-    .big-call { padding: 10px 10px; }
+    .big-call { padding: 10px 44px; }
     .btn-call { padding: 8px 4px; }
     .calc-cta { padding: 8px 10px; font-size: 12.5px; }
     .more > summary { padding: 8px 12px; }
@@ -10715,9 +10772,9 @@
 
     <div class="act-row">
       <!-- ══ v65(#28080 · #28085 · #28173 · #28178) 🎙️ 계속 듣기 — 켜 두면 말하기를 누르지 않아도 계속 듣는다 ══ -->
-      <button type="button" class="act-handsfree" id="rk-hf-btn" onclick="rkHfToggle()" aria-pressed="false" aria-label="계속 듣기 꺼짐 — 눌러서 켜기"><span class="hf-ic" aria-hidden="true">🎙️</span><span class="hf-tx">계속 듣기</span><span class="hf-st" aria-hidden="true">꺼짐</span><span class="hf-sw" aria-hidden="true"><i></i></span></button>
+      <button type="button" class="act-handsfree" id="rk-hf-btn" onclick="rkHfToggle()" aria-pressed="false" aria-label="음성으로 실행 꺼짐 — 눌러서 켜기"><span class="hf-ic" aria-hidden="true">🎙️</span><span class="hf-tx">음성으로 실행</span><span class="hf-st" aria-hidden="true">꺼짐</span><span class="hf-sw" aria-hidden="true"><i></i></span></button>
       <!-- ══ v67(#28975 · #28977 · #28980) 🟢 상담 막대 — '실시간 반응형 이제 말로 다한다' + 오른쪽 끝 동그란 사람 말하는 아이콘 1줄 ══ -->
-      <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 이제 말로 다한다 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-mic-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg></span><span class="talk-label">실시간 반응형 이제 말로 다한다</span><span class="talk-wave" aria-hidden="true"><img class="talk-logo" src="assets/logo.png" width="36" height="36" alt=""></span></button>
+      <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 이제 말로 다한다 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-label">실시간 반응형 이제 말로 다한다</span><span class="talk-mic-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg></span></button>
     </div>
 
     <form class="ask" onsubmit="return submitVoiceForm(event)">
@@ -10745,7 +10802,7 @@
       <a class="ll-map" id="loc-map" href="#" target="_blank" rel="noopener" hidden>지도</a>
     </div>
 
-    <a class="big-call" id="main-call" href="tel:15994984" onclick="return openCallAsk(event)" aria-label="대표번호 1599-4984 — 전문상담이 필요하신지 먼저 묻습니다">대표번호 1599-4984</a>
+    <a class="big-call" id="main-call" href="tel:15994984" onclick="return openCallAsk(event)" aria-label="대표번호 1599-4984 — 전문상담이 필요하신지 먼저 묻습니다"><span class="call-tx">대표번호 1599-4984</span><span class="talk-wave call-logo" aria-hidden="true"><img class="talk-logo" src="assets/logo.png" width="30" height="30" alt=""></span></a>
 
     <button type="button" class="calc-cta" id="calc-cta" onclick="openDocPick()" aria-label="표준요금계산서 | 구난동의서 — 계산서와 구난동의서 중 무엇을 열지 고르기"><span class="cc-ico" aria-hidden="true">🧮</span>표준요금계산서<span class="cc-split">|</span>구난동의서<span class="cc-tag doc">바로 열기</span></button>
 
@@ -17805,7 +17862,7 @@ function rkHfPaint() {
   if (!b) return;
   b.classList.toggle('on', !!rkHfOn);
   b.setAttribute('aria-pressed', rkHfOn ? 'true' : 'false');
-  b.setAttribute('aria-label', rkHfOn ? '계속 듣기 켜짐 — 눌러서 끄기' : '계속 듣기 꺼짐 — 눌러서 켜기');
+  b.setAttribute('aria-label', rkHfOn ? '음성으로 실행 켜짐 — 눌러서 끄기' : '음성으로 실행 꺼짐 — 눌러서 켜기');
   var s = b.querySelector('.hf-st');
   if (s) s.textContent = rkHfOn ? '켜짐' : '꺼짐';
 }
@@ -17873,6 +17930,16 @@ function rkHfOffCmd(txt) {
   if (!s || s.length > 18) return false;
   return /^(?:그만|그만해|그만해줘|그만하자|그만둬|그만둘래|이제그만|이제그만해|계속듣기그만|계속듣기그만해|계속듣기종료|계속듣기꺼|계속듣기꺼줘|듣기그만|듣기그만해|듣기종료|듣기꺼|듣기꺼줘|듣기중지|핸즈프리종료|핸즈프리그만|모드종료|모드그만|모드꺼|종료|엔드|end|off)$/.test(s);
 }
+/* v70(#29734 · #29751) — "계속 듣기"·"계속 듣기 실행"·"음성으로 실행"·"핸즈프리 켜" — 모드를 켜는 말(띄어쓰기 무시) */
+function rkHfOnCmd(txt) {
+  var s = String(txt || '')
+    .toLowerCase()
+    .replace(/[.!?~,、\u3000"'“”‘’]+/g, '')
+    .replace(/\s+/g, '')
+    .trim();
+  if (!s || s.length > 20) return false;
+  return /^(?:음성으로실행|음성실행|음성으로켜|음성으로켜줘|음성으로시작|음성켜|음성시작|계속듣기|계속듣기실행|계속듣기켜|계속듣기켜줘|계속듣기시작|계속듣기시작해|계속듣기온|계속듣기on|듣기켜|듣기시작|핸즈프리|핸즈프리켜|핸즈프리켜줘|핸즈프리실행|핸즈프리시작|핸즈프리온|핸즈프리on)$/.test(s);
+}
 function rkHfSet(on, quiet) {
   rkHfOn = !!on;
   try { localStorage.setItem(RK_HF_KEY, rkHfOn ? '1' : '0'); } catch (e) {}
@@ -17890,16 +17957,16 @@ function rkHfSet(on, quiet) {
 function rkHfToggle() {
   if (rkHfOn) {
     rkHfSet(false);
-    setToast('🎙️ 계속 듣기를 껐어요. 말할 때는 말하기 버튼을 눌러 주세요.');
+    setToast('🎙️ 음성으로 실행을 껐어요. 말할 때는 말하기 버튼을 눌러 주세요.');
     return;
   }
   if (!rkHfSpeech()) {
     /* 미니앱 화면처럼 마이크를 쓸 수 없는 곳 — 켜다 꺼졌다 하지 않고 바로 안내 */
-    setToast('이 화면은 음성 인식을 지원하지 않아 계속 듣기를 켤 수 없어요. 글로 적어 주세요.');
+    setToast('이 화면은 음성 인식을 지원하지 않아 음성으로 실행을 켤 수 없어요. 글로 적어 주세요.');
     return;
   }
   rkHfSet(true);
-  setToast('🎙️ 계속 듣기를 켰어요. 말하기를 누르지 않아도 계속 듣습니다. “그만”이라고 하면 꺼져요.');
+  setToast('🎙️ 음성으로 실행을 켰어요. 말하기를 누르지 않아도 계속 듣습니다. “그만”이라고 하면 꺼져요.');
   rkHfListen();
   rkHfAfterAsk();
 }
@@ -17922,8 +17989,8 @@ function rkHfFinish(text) {
   /* ④ 모드 종료 명령 — 다른 해석보다 먼저 */
   if (rkHfOffCmd(q)) {
     rkHfSet(false);
-    try { rkEnterChat(); addBub('ai', '🎙️ 계속 듣기를 껐어요.\n다시 켜시려면 대화 창 위의 ‘계속 듣기’를 눌러 주세요.'); } catch (e) {}
-    setToast('🎙️ 계속 듣기를 껐어요.');
+    try { rkEnterChat(); addBub('ai', '🎙️ 음성으로 실행을 껐어요.\n다시 켜시려면 대화 창 위의 ‘음성으로 실행’을 눌러 주세요.'); } catch (e) {}
+    setToast('🎙️ 음성으로 실행을 껐어요.');
     try { window._lastAsk = null; } catch (e) {}
     return;
   }
@@ -17939,7 +18006,7 @@ function rkHfListen() {
   var SR = rkHfSpeech();
   if (!SR) {
     rkHfSet(false);
-    setToast('이 브라우저는 음성 인식을 지원하지 않아 계속 듣기를 켤 수 없어요. 글로 적어 주세요.');
+    setToast('이 브라우저는 음성 인식을 지원하지 않아 음성으로 실행을 켤 수 없어요. 글로 적어 주세요.');
     return false;
   }
   var rec = null;
@@ -17995,7 +18062,7 @@ function rkHfListen() {
     rkHfLive(false);
     if (err === 'not-allowed' || err === 'service-not-allowed') {
       rkHfSet(false);
-      setToast('마이크 권한이 꺼져 있어 계속 듣기를 켤 수 없어요. 주소창 옆 마이크를 허용해 주세요.');
+      setToast('마이크 권한이 꺼져 있어 음성으로 실행을 켤 수 없어요. 주소창 옆 마이크를 허용해 주세요.');
       return;
     }
     if (err === 'aborted') { rkHfLater(300); return; }   /* 브라우저가 잠시 닫은 것 — 곧 다시 */
@@ -18634,7 +18701,8 @@ var rkCam = {
   starting: false,
   noStream: false,
   standby: false,                        /* 사진 모드 '잠깐' 대기 */
-  shot: null,                            /* {kind, file, blob, url, name, mime, durMs, stamp} */
+  shot: null,                            /* {kind, file, blob, url, name, stamped, mime, durMs, stamp} */
+  rawShot: null,                         /* v70 — 타임마크 없는 원본 사본 {url(dataURL), w, h} */
   rec: null,
   chunks: [],
   recT: null,
@@ -19113,6 +19181,9 @@ function rkCamShoot() {
   var ctx = cv.getContext('2d');
   if (!ctx) { setToast('사진을 담지 못했어요. 다시 찍어 주세요.'); return; }
   try { ctx.drawImage(v, 0, 0, w, h); } catch (e) { setToast('사진을 담지 못했어요. 다시 찍어 주세요.'); return; }
+  /* v70(#29681 보너스) — 타임마크가 없는 깨끗한 원본도 함께 담아 둔다.
+     미리보기에서 타임마크를 켜고 끄면 다시 찍지 않고 이 원본에서 바로 다시 만든다. */
+  try { rkCam.rawShot = { url: cv.toDataURL('image/jpeg', 0.92), w: w, h: h }; } catch (eRaw) { rkCam.rawShot = null; }
   /* v69(#29348) — 타임마크 ON 이면 여기서 바로 새긴다(저장·공유·문자 모두 박힌 채로 나간다) */
   var stamped = false;
   if (wmOn) {
@@ -19143,7 +19214,7 @@ function rkCamUsePhoto(file, name, stamped) {
   var url = '';
   try { url = URL.createObjectURL(file); } catch (e) {}
   var seq = ++rkCam.seq;
-  rkCamShot({ kind: 'photo', file: file, blob: file, url: url, name: name || '현장사진.jpg' });
+  rkCamShot({ kind: 'photo', file: file, blob: file, url: url, name: name || '현장사진.jpg', stamped: !!stamped });
   /* 이미 캔버스에 타임마크를 새겼으면(또는 타임마크 OFF) 다시 새기지 않는다 */
   if (stamped) {
     photoFiles = [file];
@@ -19167,6 +19238,7 @@ function rkCamUsePhoto(file, name, stamped) {
       if (seq !== rkCam.seq) return;                /* 그사이 삭제·다시 찍기 — 말풍선을 만들지 않는다 */
       var got = 0;
       for (var i = 0; i < out.length; i++) if (out[i]) got++;
+      try { if (rkCam.shot) rkCam.shot.stamped = got > 0; } catch (eSt) {}
       photoFiles = out;
       try { rkCam.bub = showPhotoBubble(out, got > 0, got < out.length); } catch (e) {}
       try { stopSpeaking(); } catch (e) {}          /* 창이 떠 있으니 읽지 않는다 */
@@ -19178,6 +19250,71 @@ function rkCamUsePhoto(file, name, stamped) {
     try { rkCam.bub = showPhotoBubble([file], false); } catch (e2) {}
     setToast('📸 사진을 담았어요.');
   }
+}
+
+/* ══ v70(#29681 보너스) 미리보기 사진의 타임마크 다시 새기기 ══
+   rkCamShoot 이 담아 둔 깨끗한 원본(rkCam.rawShot)에서 다시 만들어,
+   미리보기 상태에서 타임마크를 켜거나 꺼도 다시 찍지 않고 바로 반영한다.
+   말("타임마크 켜/꺼")·버튼(wmToggle) 모두 wmSetOn → 여기로 온다. */
+var rkCamWmSeq = 0;
+function rkCamWmRestamp() {
+  var shot = rkCam.shot, raw = rkCam.rawShot;
+  if (!shot || shot.kind !== 'photo' || !raw || !raw.url) return false;
+  if (!!shot.stamped === !!wmOn) return false;         /* 이미 그 상태 — 다시 만들지 않는다 */
+  var id = ++rkCamWmSeq;
+  var img = new Image();
+  img.onload = function () {
+    if (id !== rkCamWmSeq || rkCam.shot !== shot) return;
+    var cvs = document.createElement('canvas');
+    cvs.width = Math.max(1, raw.w); cvs.height = Math.max(1, raw.h);
+    var ctx = cvs.getContext('2d');
+    if (!ctx) return;
+    try { ctx.drawImage(img, 0, 0, cvs.width, cvs.height); } catch (e) { return; }
+    if (wmOn) { try { wmDrawMark(ctx, cvs.width, cvs.height, rkCamWm.place); } catch (e2) {} }
+    var done = function (blob) {
+      if (!blob || id !== rkCamWmSeq || rkCam.shot !== shot) return;
+      var name = shot.name || ('렉카연대_현장사진_' + rkCamStamp() + '.jpg');
+      var file = null;
+      try { file = new File([blob], name, { type: 'image/jpeg', lastModified: Date.now() }); } catch (e3) { file = blob; }
+      var oldUrl = shot.url, url = '';
+      try { url = URL.createObjectURL(file); } catch (e4) {}
+      shot.file = file; shot.blob = file; shot.stamped = !!wmOn;
+      if (url) shot.url = url;
+      var pi = rkCamEl('cam-shot-img');
+      if (pi && url) pi.src = url;
+      photoFiles = [file];
+      var b = rkCam.bub;
+      if (b) {
+        try { b._photoFiles = [file]; } catch (e5) {}
+        var im = b.querySelector ? b.querySelector('.ph-strip img') : null;
+        if (im && url) im.src = url;
+        var nt = b.querySelector ? b.querySelector('.ph-note') : null;
+        if (nt) {
+          nt.textContent = '현장 사진 1장 준비 완료!\n'
+            + (wmOn ? '🕒 촬영 시각·위치·렉카연대 번호를 사진에 새겼어요.'
+                    : '🕒 타임마크 없이 깨끗한 원본 그대로 담았어요.')
+            + '\n차종·현장 상황을 적으면 사진과 함께 전송돼요.';
+        }
+        try { rkMediaRemember({ kind: 'photo', file: file, name: name, bub: b }); } catch (e6) {}
+      }
+      if (oldUrl && url && oldUrl !== url) {
+        setTimeout(function () { try { URL.revokeObjectURL(oldUrl); } catch (e7) {} }, 5000);
+      }
+      try { rkCamTouch(); } catch (e8) {}
+      setToast(wmOn ? '🕒 타임마크를 켜서 사진을 다시 담았어요 — 다시 찍지 않아도 돼요.'
+                    : '🕒 타임마크를 꺼서 깨끗한 원본으로 바꿨어요 — 다시 찍지 않아도 돼요.');
+    };
+    if (cvs.toBlob) cvs.toBlob(done, 'image/jpeg', 0.9);
+    else {
+      try {
+        var d = cvs.toDataURL('image/jpeg', 0.9), bin = atob(d.split(',')[1]), arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        done(new Blob([arr], { type: 'image/jpeg' }));
+      } catch (e9) {}
+    }
+  };
+  img.src = raw.url;
+  return true;
 }
 
 /* ── 동영상 녹화 (MediaRecorder) ── */
@@ -19335,6 +19472,7 @@ function rkCamShot(shot) {
 function rkCamClearShot() {
   var shot = rkCam.shot;
   rkCam.shot = null;
+  rkCam.rawShot = null;                 /* v70 — 원본 사본도 함께 버린다 */
   var wrap = rkCamEl('cam-shot-view');
   var img = rkCamEl('cam-shot-img');
   var vid = rkCamEl('cam-playback');
@@ -20672,6 +20810,23 @@ function rkCamSendShot() {
   rkCamSendRoom();
 }
 
+/* ══ v70(#29681 · #29696) 촬영 타임마크 말 판별 — 카메라 안·밖이 같은 규칙을 쓴다 ══
+   음성 인식이 '타임마크'를 '타임마커'·'타임 마커'로도 적기 때문에 /타임\s*마[크커]/ 로 함께 받는다.
+   끄기: 꺼져 · 꺼 · 꺼줘 · 끄 · 취소 · 해제 · 중지 · 정지 · 없애 · 빼 · 지워 · 오프 · off
+   켜기: 실행 · 동작 · 시작 · 켜 · 적용 · 표시 · 넣 · 보여 · 나오 · 온 · on
+   어느 쪽인지 모르겠으면 'wm-keep' — 아무것도 바꾸지 않고 카메라도 닫지 않는다. */
+function rkWmSay(t) {
+  return /타임\s*마[크커]|타임\s*스탬프|타임\s*스템프|워터\s*마크|시간\s*표시/.test(String(t || ''));
+}
+function rkWmCmd(t) {
+  var s = String(t || '').toLowerCase();
+  if (!rkWmSay(s)) return '';
+  /* 끄기 말을 먼저 본다 — "꺼"가 "켜"와 헷갈리는 인식에도 꺼짐 쪽을 놓치지 않게 */
+  if (/꺼져|꺼줘|꺼|끄어|끄|취소|해제|중지|정지|없애|없에|빼|지워|오프|off/.test(s)) return 'wm-off';
+  if (/실행|동작|시작|켜|적용|표시|넣|보여|나오|온|on/.test(s)) return 'wm-on';
+  return 'wm-keep';
+}
+
 /* 들은 말 → 동작 */
 function rkCamVoiceCmd(txt) {
   var s = String(txt || '').toLowerCase().replace(/[^가-힣a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -20681,11 +20836,12 @@ function rkCamVoiceCmd(txt) {
   var recSt = rkCam.rec ? rkCam.rec.state : '';
   var recOn = (recSt === 'recording');
   var recPause = (recSt === 'paused');
-  /* ⓪-0 v69(#29360 · #29372) 타임마크 켜기 | 끄기 — "타임마크 실행·켜" / "타임마크 취소·해제·꺼" */
-  if (/(타임마크|타임 마크|타임스탬프|워터마크|시간표시|시간 표시)/.test(s)) {
-    if (/(취소|해제|꺼|끄|끄어|빼|빼줘|없애|없에|지워|오프|off)/.test(s)) return 'wm-off';
-    if (/(실행|켜|켜줘|표시|넣|넣어|온|on|보여|나오)/.test(s)) return 'wm-on';
-  }
+  /* ⓪-0 v70(#29681 · #29696) 타임마크 켜기 | 끄기 — 최상단에서 무조건 결정한다.
+     "타임마커 꺼져·꺼·취소·해제·중지·정지·없애" / "타임마커 실행·동작·시작·켜·적용·표시".
+     타임마크 말이 한 글자라도 들어 있으면 닫기(RK_CAM_CLOSE_RX)·셔터·모드 판별로 새지 않고
+     여기서 return 한다 — "타임마크 꺼줘"에 카메라가 닫히던 버그(#29681)의 재발 방지. */
+  var wmC = rkWmCmd(s);
+  if (wmC) return wmC;
   /* ⓪ 모드 바꾸기(v64 #28112) — "동영상 전환·동영상 모드·동영상으로 바꿔·영상 모드" /
      "카메라 전환·카메라 모드·카메라로 바꿔·사진 전환·사진 모드·사진으로 바꿔" */
   if (has(/(^|\s)(동영상|영상|비디오)(으로|로)?(\s|$)/)
@@ -20755,6 +20911,13 @@ function rkCamVoiceHeard(txt) {
   }
   if (cmd === 'wm-off') { rkCamVoice.last = now; rkCamVoiceFlash(txt); wmSetOn(false); return; }
   if (cmd === 'wm-on') { rkCamVoice.last = now; rkCamVoiceFlash(txt); wmSetOn(true); return; }
+  /* v70(#29696) — "타임마크"라고만 했거나 켜기/끄기를 못 알아들었을 때: 카메라는 그대로 두고 한 번만 안내 */
+  if (cmd === 'wm-keep') {
+    rkCamVoice.last = now;
+    rkCamVoiceFlash(txt);
+    rkCamVoiceHint('🕒 “타임마크 켜” 또는 “타임마크 꺼”라고 말해 주세요 — 카메라는 그대로 둘게요.');
+    return;
+  }
   if (cmd === 'mode-video') { rkCamVoice.last = now; rkCamMode('video'); rkCamVoiceFlash(txt); return; }
   if (cmd === 'mode-photo') { rkCamVoice.last = now; rkCamMode('photo'); rkCamVoiceFlash(txt); return; }
   if (cmd === 'close') { rkCamClose(); setToast('🎤 음성 명령으로 카메라를 닫았어요.'); return; }
@@ -21280,6 +21443,7 @@ function wmSetOn(on, quiet) {
   try { localStorage.setItem(RK_WM_KEY, wmOn ? '1' : '0'); } catch (e) {}
   wmPaintBtn();
   try { rkCamWmPaint(); } catch (e2) {}
+  try { rkCamWmRestamp(); } catch (eWm2) {}   /* v70 — 미리보기 사진은 다시 찍지 않고 바로 갱신 */
   if (!quiet) {
     try {
       setToast(wmOn ? '🕒 타임마크를 켰어요 — 날짜·시간·위치·날씨가 사진·영상에 새겨져요.'
@@ -28151,26 +28315,63 @@ function respond(text) {
   var low = text.toLowerCase().replace(/\s+/g, ' ');
   /* v66(#28464 · #28488 · #28493 · #28498 · #28507) — “음악 꺼” · “소리 키워” · “조금 더”처럼
      배경음악 볼륨을 말로 조절한다(띄어쓰기 무관). 다른 명령·검색으로 새어 나가지 않게 가장 먼저 가로챈다. */
-  /* v69(#29372) — 카메라 밖에서도 "타임마크 실행/취소"로 촬영 타임마크를 켜고 끈다 */
+  /* v70(#29681 · #29696) — 카메라 밖에서도 "타임마크/타임마커 실행·동작·시작·켜·적용·표시" /
+     "꺼져·꺼·취소·해제·중지·정지·없애"로 촬영 타임마크를 켜고 끈다. 타임마크 말이면 다른 명령
+     (카메라 닫기·웹 검색)으로 새지 않게 여기서 끝낸다 — "타임마크 꺼줘"에 카메라가 닫히던 버그(#29681). */
   try {
     var wmTxt = String(text || '').replace(/\s+/g, '');
-    if (/(타임마크|타임스탬프|워터마크)/.test(wmTxt) && wmTxt.length <= 18) {
-      if (/(취소|해제|꺼|끄|빼|없애|지워|오프|off)/.test(wmTxt)) {
-        awaiting = '';
-        wmSetOn(false);
-        addBub('ai', '🕒 촬영 타임마크를 껐어요.\n이제 카메라로 찍는 사진·영상에 시각·위치가 새겨지지 않아요.');
-        say('촬영 타임마크를 껐습니다.');
-        return;
-      }
-      if (/(실행|켜|표시|넣|온|on|보여|나오)/.test(wmTxt)) {
-        awaiting = '';
-        wmSetOn(true);
-        addBub('ai', '🕒 촬영 타임마크를 켰어요.\n찍는 사진·영상 왼쪽 아래에 날짜·시각·위치·날씨가 새겨져요.');
-        say('촬영 타임마크를 켰습니다.');
-        return;
-      }
+    var wmCmd = (wmTxt.length <= 24 ? rkWmCmd(text) : '');
+    if (!wmCmd) {
+      try {
+        if (window._lastAsk && (Date.now() - window._lastAsk.at) < 5000) {
+          var wmLast = String(window._lastAsk.text || '').replace(/\s+/g, '');
+          if (wmLast.length <= 24) wmCmd = rkWmCmd(window._lastAsk.text);
+        }
+      } catch (eL) {}
     }
+    if (wmCmd === 'wm-off') {
+      awaiting = '';
+      wmSetOn(false);
+      addBub('ai', '🕒 촬영 타임마크를 껐어요.\n이제 카메라로 찍는 사진·영상에 시각·위치가 새겨지지 않아요.');
+      say('촬영 타임마크를 껐습니다.');
+      return;
+    }
+    if (wmCmd === 'wm-on') {
+      awaiting = '';
+      wmSetOn(true);
+      addBub('ai', '🕒 촬영 타임마크를 켰어요.\n찍는 사진·영상 왼쪽 아래에 날짜·시각·위치·날씨가 새겨져요.');
+      say('촬영 타임마크를 켰습니다.');
+      return;
+    }
+    /* 'wm-keep' — 타임마크 말은 했지만 켜기/끄기를 못 알아들었을 때: 아무것도 바꾸지 않고,
+       카메라는 닫지 않는다(아래 카메라 닫기 판별이 rkWmSay 로 막는다). 물어본 질문은 그대로 답한다. */
   } catch (eWm) {}
+  /* v70(#29734 · #29751) — "계속 듣기"·"계속 듣기 실행"·"음성으로 실행"·"핸즈프리 켜"로
+     핸즈프리 모드를 켠다(끄기는 rkHfOffCmd 가 따로 한다). 이미 켜져 있으면 안내만. */
+  try {
+    var hfOn = rkHfOnCmd(text);
+    if (!hfOn) {
+      try {
+        if (window._lastAsk && (Date.now() - window._lastAsk.at) < 5000) hfOn = rkHfOnCmd(window._lastAsk.text);
+      } catch (eL2) {}
+    }
+    if (hfOn) {
+      awaiting = '';
+      if (rkHfOn) {
+        setToast('🎙️ 음성으로 실행이 이미 켜져 있어요 — 말씀하시면 계속 듣습니다.');
+        return;
+      }
+      if (!rkHfSpeech()) {
+        setToast('이 화면은 음성 인식을 지원하지 않아 음성으로 실행을 켤 수 없어요. 글로 적어 주세요.');
+        return;
+      }
+      rkHfSet(true);
+      setToast('🎙️ 음성으로 실행을 켰어요 — 말하기를 누르지 않아도 말씀하시면 됩니다. “그만”이라고 하면 꺼져요.');
+      try { rkHfListen(); } catch (eHf8) {}
+      try { rkHfAfterAsk(); } catch (eHf9) {}
+      return;
+    }
+  } catch (eHf) {}
   /* v69(#29407 · #29420) — "네이버 창 열어줘"·"유튜브 틀어"·"네이버에서 ○○ 검색해줘" */
   try { if (rkSiteOpenCmd(text)) { awaiting = ''; return; } } catch (e) {}
   try { if (rkTvZoomCmd(text)) { awaiting = ''; return; } } catch (e) {}
@@ -28198,8 +28399,8 @@ function respond(text) {
     if (!rkCamCmd && window._lastAsk && (Date.now() - window._lastAsk.at) < 5000) {
       rkCamCmd = rkCamIntent(window._lastAsk.text);
     }
-    /* 창이 열려 있는 동안의 "카메라 꺼" | "닫아" | "취소" */
-    if (!rkCamCmd && rkCamIsOpen()
+    /* 창이 열려 있는 동안의 "카메라 꺼" | "닫아" | "취소" — v70(#29681) 타임마크 말이면 절대 닫지 않는다 */
+    if (!rkCamCmd && rkCamIsOpen() && !rkWmSay(rkCamTxt)
         && /(카메라|캠|촬영|영상)/.test(rkCamTxt)
         && /(꺼|끄|닫|그만|취소|종료)/.test(rkCamTxt)) {
       awaiting = '';
