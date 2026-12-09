@@ -34666,9 +34666,11 @@ function respond(text) {
 function rkEmergCmd(text) {
   var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
   if (!t || t.length > 40) return false;
-  /* 요금·서류·사용법을 묻는 말은 긴급 접수가 아니다 */
-  if (/요금|비용|얼마|견적|계산|할증|요금표|규정|기준|보험|청구|서류|발급|등록증|사용법|방법|어떻게|왜|차이|뜻/.test(t)) return false;
-  var crash = /(사고|추돌|충돌|접촉|전복|전도|빠졌|빠짐|침수|화재|들이받)/.test(t);
+  /* 요금·서류·사용법·전화번호 문의는 긴급 접수가 아니다 (v159: 삼성화재 '화재' 오인식 차단) */
+  if (/요금|비용|얼마|견적|계산|할증|요금표|규정|기준|보험|청구|서류|발급|등록증|사용법|방법|어떻게|왜|차이|뜻|전화|번호|연락처|몇\s*번|고객센터|콜센터/.test(t)) return false;
+  try { if (typeof contactIn === 'function' && contactIn(t)) return false; } catch (eCtc) {}
+  var tSafe = t.replace(/(삼성|한화|메리츠|흥국|롯데|현대|DB|KB|MG|농협)\s*화재/gi, '');
+  var crash = /(사고|추돌|충돌|접촉|전복|전도|빠졌|빠짐|침수|화재|들이받)/.test(tSafe);
   var broken = /(고장|멈췄|멈춰\s*있|안\s*움직|못\s*움직|시동이?\s*안|시동이?\s*걸리지|방전|밧데리|배터리\s*나갔|펑크|타이어\s*(터|빠|찢)|잠겨|잠김|기름\s*떨어|연료\s*떨어|오일\s*떨어)/.test(t);
   var call = /(렉카|견인|구난|출동|긴급|구조|토우|레카|렉카연대)/.test(t)
     && /(불러|불러줘|불러주세요|불러라|와줘|와\s*주세요|와라|보내|보내줘|연결|출발|출동해|시켜|당겨|끌어|구해|살려|좀\s*와)/.test(t);
