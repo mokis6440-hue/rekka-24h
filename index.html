@@ -12722,6 +12722,8 @@
       <a href="https://mokis6440-hue.github.io/rekka-24h/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
       <i aria-hidden="true">·</i>
       <button type="button" onclick="openAdminSheet()" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;opacity:0.7;">관리자</button>
+      <i aria-hidden="true">·</i>
+      <button type="button" id="rk-refresh-btn" onclick="rkHardRefresh()" style="background:none;border:none;padding:0;margin:0;font:inherit;color:#2563eb;font-weight:700;cursor:pointer;">🔄 새로고침</button>
     </div>
   </section>
 </div>
@@ -32653,6 +32655,7 @@ function rkPanelOf(s) {
   var t = String(s || '');
   var quoteAsk = /(\d+(?:\.\d+)?\s*(?:톤|t(?![a-z])|km|킬로|키로|kg))/i.test(t) && /요금|견적|견인|구난|이미지|표/.test(t);
   if (quoteAsk) return '';
+  if (/새로\s*고침|리로드|다시\s*불러|최신\s*버전/.test(t)) return 'refresh';
   if (/(?:채팅\s*창|대화\s*창|창)\s*(?:을\s*)?(?:닫|끄|꺼|종료|나|내려)|^(?:닫기|창\s*닫기|뒤로|뒤로\s*가|뒤로\s*가기|나가|나가기)$|이전\s*단계|뒤로\s*가기|첫\s*화면|홈\s*화면|메인\s*화면|전체\s*(?:창|화면)/.test(t)) return 'chatexit';
   if (/채팅\s*창\s*(열|보|켜)|대화\s*창\s*(열|보|켜)/.test(t)) return 'chatopen';
   /* v144 — '이용방법 · 사용법 · 사용설명서 · 매뉴얼 · 도움말' 음성/텍스트 즉시 연결 */
@@ -32831,6 +32834,12 @@ function rkPanelRun(kind) {
       try { openConsent(); } catch (e) {}
       if (kind === 'consentimg') setTimeout(function () { try { consentPngOpen('save'); } catch (e) {} }, 800);
     }, 60);
+    return bub;
+  }
+  if (kind === 'refresh') {
+    bub = addBub('ai', '🔄 최신 버전으로 새로고침합니다…');
+    try { say('최신 버전으로 새로고침할게요.'); } catch (e) {}
+    setTimeout(function () { try { rkHardRefresh(); } catch (e2) { location.reload(); } }, 450);
     return bub;
   }
   if (kind === 'chatexit') {
@@ -35862,6 +35871,28 @@ updateReportPreview();
 
 /* ── v164 — ⏱️ 90초 무반응 시 초기화면(첫 화면) 자동 복귀 + 💬 상담·대화 기록 자동 저장/복원 ── */
 (function () {
+  window.rkHardRefresh = async function () {
+    try { if (typeof setToast === 'function') setToast('🔄 최신 버전으로 새로고침 중…'); } catch (e) {}
+    try {
+      if ('caches' in window) {
+        var keys = await caches.keys();
+        await Promise.all(keys.map(function (k) { return caches.delete(k); }));
+      }
+    } catch (e1) {}
+    try {
+      if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+        var regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(function (r) { return r.update(); }));
+      }
+    } catch (e2) {}
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('v', String(Date.now()));
+      location.replace(u.toString());
+    } catch (e3) {
+      location.reload();
+    }
+  };
   var RK_HIST_KEY = 'rk-chat-hist-v1';
   var RK_HIST_TTL = 24 * 60 * 60 * 1000;
   var RK_IDLE_HOME_MS = 90000;
