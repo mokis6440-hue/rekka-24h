@@ -23310,16 +23310,16 @@ function rkCamPickVideo(ev) {
 /* v73(#30883) — beam: [왼쪽 전조등 x%, 오른쪽 전조등 x%, 높이 y%] / beamAt: 몇 초 뒤에 번쩍
    v73(#30904) — sirenAt · hornAt 에 여러 시각을 적으면 그때마다 다시 울린다 */
 var RK_TV_SCENES = [
-  { f: 'xcient-0-orbit.mp4?v=100',  bgm: 'heavy', badge: '🔄 360° · 드론뷰', beam: [58, 72, 74], beamAt: 0.25 },
-  { f: 'xcient-1-dusk.mp4?v=85',    bgm: 'drive', badge: '🌆 노을출동', beam: [60, 67, 74], beamAt: 0.3 },
-  { f: 'xcient-2-rain.mp4?v=85',    bgm: 'rain',  badge: '🌧️ 빗길출동', drama: 1, beam: [61, 68, 73], beamAt: 0.4 },
-  { f: 'xcient-3-spring.mp4?v=85',  bgm: 'drive', badge: '🌸 봄 벚꽃',  beam: [62, 69, 70], beamAt: 0.4 },
-  { f: 'xcient-4-summer.mp4?v=85',  bgm: 'drive', badge: '🌊 여름 해안 · 드론뷰', siren: 1, sirenAt: [2.6], beam: [37, 45, 68], beamAt: 0.4 },
-  { f: 'xcient-5-autumn.mp4?v=85',  bgm: 'drive', badge: '🍁 가을 단풍', beam: [62, 69, 75], beamAt: 0.4 },
-  { f: 'xcient-6-winter.mp4?v=85',  bgm: 'drive', badge: '❄️ 겨울 눈길', siren: 1, sirenAt: [2.6], beam: [64, 71, 72], beamAt: 0.4 },
-  { f: 'xcient-7-traffic.mp4?v=85', bgm: 'drive', badge: '🚨 정체 긴급출동', drama: 1, horn: 1, hornAt: [1.2], beam: [65, 72, 72], beamAt: 0.3 },
-  { f: 'xcient-8-reverse.mp4?v=108', bgm: 'idle',  badge: '🚧 현장 도착 · 후진 위치잡기', drama: 1, siren: 1, sirenAt: [0.6] },
-  { f: 'xcient-9-crane.mp4?v=99',   bgm: 'idle',  badge: '🏗️ 크레인 구난 · 드론뷰', drama: 1 }
+  { f: 'xcient-0-orbit.mp4?v=100',  bgm: 'heavy', badge: '🔄 360° · 드론뷰', beam: [58, 72, 74], beamAt: [0.25, 6.8] },
+  { f: 'xcient-1-dusk.mp4?v=85',    bgm: 'drive', badge: '🌆 노을출동', beam: [60, 67, 74], beamAt: [0.3, 3.3, 6.3] },
+  { f: 'xcient-2-rain.mp4?v=85',    bgm: 'rain',  badge: '🌧️ 빗길출동', drama: 1, beam: [61, 68, 73], beamAt: [0.3, 3.3, 6.3] },
+  { f: 'xcient-3-spring.mp4?v=85',  bgm: 'drive', badge: '🌸 봄 벚꽃',  beam: [62, 69, 70], beamAt: [0.3, 3.3, 6.3] },
+  { f: 'xcient-4-summer.mp4?v=85',  bgm: 'drive', badge: '🌊 여름 해안 · 드론뷰', siren: 1, sirenAt: [2.6], beam: [37, 45, 68], beamAt: [0.3, 3.3, 6.3] },
+  { f: 'xcient-5-autumn.mp4?v=85',  bgm: 'drive', badge: '🍁 가을 단풍', beam: [62, 69, 75], beamAt: [0.3, 3.3, 6.3] },
+  { f: 'xcient-6-winter.mp4?v=85',  bgm: 'drive', badge: '❄️ 겨울 눈길', siren: 1, sirenAt: [2.6], beam: [64, 71, 72], beamAt: [0.3, 3.3, 6.3] },
+  { f: 'xcient-7-traffic.mp4?v=85', bgm: 'drive', badge: '🚨 정체 긴급출동', drama: 1, horn: 1, hornAt: [1.2], beam: [65, 72, 72], beamAt: [0.3, 3.3, 6.3] },
+  { f: 'xcient-8-reverse.mp4?v=108', bgm: 'idle',  badge: '🚧 현장 도착 · 후진 위치잡기', drama: 1, siren: 1, sirenAt: [0.6], beam: [23, 27, 57], beamAt: [0.4, 3.8, 7.2] },
+  { f: 'xcient-9-crane.mp4?v=99',   bgm: 'idle',  badge: '🏗️ 크레인 구난 · 드론뷰', drama: 1, beam: [76, 80, 63], beamAt: [0.4, 4.2, 8.2] }
 ];
 var RK_BGM_FILES = { heavy: 'bgm-heavy-engine.mp3?v=106', drive: 'bgm-drive.mp3?v=106', rain: 'bgm-rain.mp3?v=106', idle: 'bgm-idle.mp3?v=106' };
 var RK_TV_BASE = 'assets/';
@@ -23935,9 +23935,15 @@ function rkBeamTick() {
   if (!sc || !sc.beamAt) return;
   var ct = rkTvNum(v.currentTime, 0);
   var key = rkTv.turn + '|' + String(sc.f || '');
-  if (rkBeam.key !== key) { rkBeam.key = key; rkBeam.done = false; }
-  if (rkBeam.lastCt > 1 && ct < 0.4) rkBeam.done = false;    /* 한 편이 처음으로 돌아갔을 때 */
-  if (!rkBeam.done && ct >= rkTvNum(sc.beamAt, 2.2)) { rkBeam.done = true; rkBeamFire(sc); }
+  if (rkBeam.key !== key) { rkBeam.key = key; rkBeam.idx = 0; }
+  if (rkBeam.lastCt > 1 && ct < 0.4) rkBeam.idx = 0;         /* 한 편이 처음으로 돌아갔을 때 */
+  var list = Object.prototype.toString.call(sc.beamAt) === '[object Array]' ? sc.beamAt : [rkTvNum(sc.beamAt, 2.2)];
+  var idx = rkBeam.idx || 0;
+  if (idx < list.length && ct >= rkTvNum(list[idx], 0)) {
+    while (idx < list.length && ct >= rkTvNum(list[idx], 0)) idx++;
+    rkBeam.idx = idx;
+    rkBeamFire(sc);
+  }
   rkBeam.lastCt = ct;
 }
 
