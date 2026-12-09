@@ -17760,6 +17760,7 @@ var RK_CTX_NAVI_MS = 30 * 60000;
 function rkCtxSetPlace(p, name) {
   if (!p && !name) return null;
   var nm = String((p && p.name) || name || '').replace(/\s+/g, ' ').trim();
+  try { nm = rkStripOrdinal(nm); } catch (eOr) {}
   if (!nm) return null;
   rkCtx.place = {
     name: nm,
@@ -17972,7 +17973,7 @@ function rkOpenNaviToPlace(p, prefer) {
     try { openNaviSheet(dest); } catch (e) {}
   }
   if (p.lat != null && p.lng != null) { go({name: p.name, lat: p.lat, lng: p.lng, address: p.address}); return true; }
-  naviGeocode(p.name, function (d) {
+  naviGeocode(rkStripOrdinal(p.name), function (d) {
     if (!d) {
       addBub('ai', '‘' + p.name + '’ 위치를 찾지 못했어요.\n도로명 주소나 가까운 큰 건물 이름으로 다시 말씀해 주시면 바로 길안내해 드립니다.');
       return;
@@ -18652,6 +18653,9 @@ function placeAskSearch(q, bub) {
 function placeAskShow(d, bub) {
   placeAskCur = d;
   placeAskPending = true;
+  /* v80 — "네, '정재초등학교'로 길안내 해 드릴까요?" 때도 그 장소를 기억해 둔다
+     (이어서 '티맵'·'길안내해줘'라고 하면 다시 묻지 않는다) */
+  try { rkCtxSetPlace(d, d && (d.name || d.ask)); } catch (eCp) {}
   var box = document.getElementById('place-ask');
   if (!box) { openNaviSheet({name: d.name, address: d.address || '', lat: d.lat, lng: d.lng}); return; }
   try { rkCloseOtherSheets('place'); } catch (e) {}
