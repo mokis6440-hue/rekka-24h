@@ -25880,6 +25880,7 @@ function rkVehWithContext(t) {
   if (typeof isRecoverCostAsk === 'function' && isRecoverCostAsk(q)) return q;
   if (typeof isWeatherAsk === 'function' && isWeatherAsk(q)) return q;
   if (/전화|번호|연결해|바꿔\s*줘|날씨|기온/.test(q)) return q;
+  if (/(?:에서|부터)\s*\S+.*까지/.test(q)) return mem.car + ' ' + q + ' 견인 요금';
   if (!/요금|비용|얼마|견적|가격|키로|km|킬로|거리|크레인|윈치|인양|구난|견인|야간|심야|주말|휴일|적재|특장|고속도로|본선|갓길|추가|그럼|또/.test(q)) return q;
   /* 차종·톤수·적재·출동 유형만 합친다 — 현재상황 글은 요금 해석을 흔들어 넣지 않는다 */
   return mem.car + ' ' + q;
