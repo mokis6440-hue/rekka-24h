@@ -35915,6 +35915,61 @@ updateReportPreview();
   }
   setTimeout(rkRestoreChatHist, 120);
 
+  var RK_DRAFT_KEY = 'rk-form-draft-v1';
+  var RK_DRAFT_SHEETS = ['consent-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'rk-fleet-sheet', 'rk-fb-sheet'];
+
+  function rkSaveFormDrafts() {
+    try {
+      var out = {};
+      for (var i = 0; i < RK_DRAFT_SHEETS.length; i++) {
+        var box = document.getElementById(RK_DRAFT_SHEETS[i]);
+        if (!box) continue;
+        var fields = box.querySelectorAll('input[id], textarea[id], select[id]');
+        for (var j = 0; j < fields.length; j++) {
+          var f = fields[j];
+          var tp = String(f.type || '').toLowerCase();
+          if (tp === 'file' || tp === 'password' || tp === 'hidden') continue;
+          if (tp === 'checkbox' || tp === 'radio') out[f.id] = !!f.checked;
+          else if (String(f.value || '').length > 0) out[f.id] = String(f.value);
+        }
+      }
+      localStorage.setItem(RK_DRAFT_KEY, JSON.stringify({ at: Date.now(), data: out }));
+    } catch (e) {}
+  }
+
+  function rkRestoreFormDrafts() {
+    try {
+      var raw = localStorage.getItem(RK_DRAFT_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (!parsed || !parsed.data) return;
+      if (parsed.at && (Date.now() - parsed.at > RK_HIST_TTL)) return;
+      var d = parsed.data;
+      Object.keys(d).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var tp = String(el.type || '').toLowerCase();
+        if (tp === 'file' || tp === 'password' || tp === 'hidden') return;
+        if (tp === 'checkbox' || tp === 'radio') el.checked = !!d[id];
+        else if (!String(el.value || '').trim()) el.value = String(d[id]);
+      });
+    } catch (e) {}
+  }
+
+  document.addEventListener('input', function (ev) {
+    var t = ev && ev.target;
+    if (t && t.closest && t.closest('#consent-sheet, #customer-reg-sheet, #partner-reg-sheet, #rk-fleet-sheet, #rk-fb-sheet')) {
+      rkSaveFormDrafts();
+    }
+  }, { passive: true, capture: true });
+  document.addEventListener('change', function (ev) {
+    var t = ev && ev.target;
+    if (t && t.closest && t.closest('#consent-sheet, #customer-reg-sheet, #partner-reg-sheet, #rk-fleet-sheet, #rk-fb-sheet')) {
+      rkSaveFormDrafts();
+    }
+  }, { passive: true, capture: true });
+  setTimeout(rkRestoreFormDrafts, 180);
+
   function rkIdleLimitMs() {
     try {
       var longIds = ['cam-sheet', 'sign-sheet', 'doc-pick-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'rk-fleet-sheet', 'admin-sheet', 'rk-fb-sheet', 'guide-sheet', 'qimg-sheet', 'loc-sheet'];
@@ -35945,6 +36000,7 @@ updateReportPreview();
           return;
         }
         rkSaveChatHist();
+        rkSaveFormDrafts();
         try { if (typeof stopSpeaking === 'function') stopSpeaking(); } catch (e0) {}
         try { if (typeof rkCloseOtherSheets === 'function') rkCloseOtherSheets(''); } catch (e1) {}
         try {
