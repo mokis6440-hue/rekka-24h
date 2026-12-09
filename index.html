@@ -2464,6 +2464,121 @@
   @media (prefers-reduced-motion: reduce) {
     .tv-beam.on i, .tv-beam.on .bg-wash { animation: none; opacity: 0; }
   }
+  /* ── v74(#31040) 🚨 항시 비상등 — 달리는 내내 주황 램프가 깜빡인다 ──
+     장면마다 트럭의 앞 방향지시등·측면 램프 자리를 0.5초 간격으로 재어 두고(#tv-haz 의 i),
+     지금 재생 시각에 맞춰 그 자리로 옮긴다. 영상 위에 빛만 얹으므로 영상 파일은 그대로다. */
+  .tv-haz {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: 18px;
+  }
+  .tv-haz i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    transform: translate3d(-240px, -240px, 0) translate(-50%, -50%);
+    background: radial-gradient(circle at 50% 50%,
+                #fffdf3 0%, #ffedb4 13%, #ffbc57 30%, rgba(255, 142, 0, .58) 52%,
+                rgba(255, 126, 0, .16) 71%, rgba(255, 116, 0, 0) 86%);
+    mix-blend-mode: screen;
+    filter: drop-shadow(0 0 6px rgba(255, 152, 32, .92));
+    opacity: 0;
+    will-change: transform, opacity;
+    animation: rkTvHazBlink .96s linear infinite;
+  }
+  /* 비상등은 한꺼번에 — 0.46초 켜지고 0.5초 꺼진다 */
+  @keyframes rkTvHazBlink {
+    0%   { opacity: 0; }
+    3%   { opacity: 1; }
+    46%  { opacity: 1; }
+    50%  { opacity: 0; }
+    100% { opacity: 0; }
+  }
+  /* 앞 바깥 램프에서 번지는 옅은 불빛 — 작은 화면에서도 깜빡임이 또렷하게 */
+  .tv-haz i b {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 480%;
+    height: 480%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 172, 52, .32) 0%,
+                rgba(255, 152, 32, .13) 34%, rgba(255, 140, 0, 0) 68%);
+    pointer-events: none;
+  }
+  .tv-haz.paused i { animation-play-state: paused; opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .tv-haz i { animation: none; opacity: 0; } }
+  .tv-frame.tv-expanded .tv-haz { border-radius: 0; }
+
+  /* ── v74(#31040) 📣 영상 위를 흐르는 대표글 — '말로만 모두 다하는 출동앱' ──
+     오른쪽 위 🔊 스피커 자리는 비워 두고(오른쪽 46px), 왼쪽부터 부드럽게 흐른다. */
+  .tv-marq {
+    position: absolute;
+    left: 0;
+    top: 10px;
+    right: 46px;
+    height: 30px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    pointer-events: none;
+    border-radius: 18px 0 0 18px;
+    background: linear-gradient(90deg, rgba(8, 10, 18, .66) 0%, rgba(8, 10, 18, .50) 60%,
+                rgba(8, 10, 18, .20) 86%, rgba(8, 10, 18, 0) 100%);
+    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 88%, rgba(0, 0, 0, 0) 100%);
+    mask-image: linear-gradient(90deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 88%, rgba(0, 0, 0, 0) 100%);
+  }
+  .tv-marq-track {
+    display: flex;
+    flex: 0 0 auto;
+    width: max-content;
+    will-change: transform;
+    animation: rkTvMarq 15s linear infinite;
+  }
+  .tv-marq-t {
+    display: block;
+    flex: 0 0 auto;
+    padding: 0 28px 0 12px;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: -0.2px;
+    line-height: 1;
+    white-space: nowrap;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .58), 0 0 10px rgba(255, 214, 130, .45);
+  }
+  .tv-marq-t .mq-gold {
+    color: #ffe7a8;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .58), 0 0 12px rgba(255, 196, 80, .85);
+  }
+  /* 한 벌을 두 번 이어 붙여 -50% 이동 = 끊김 없는 루프 */
+  @keyframes rkTvMarq {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-50%, 0, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tv-marq-track { animation: none; }
+    .tv-marq-t[aria-hidden="true"] { display: none; }
+  }
+  /* 크게 보기 — ✕(오른쪽 10px·38px)와 🔊(오른쪽 56px) 사이를 비워 둔다 */
+  .tv-frame.tv-expanded .tv-marq {
+    top: max(14px, calc(env(safe-area-inset-top, 0px) + 4px));
+    right: 102px;
+    height: 38px;
+    border-radius: 0;
+  }
+  .tv-frame.tv-expanded .tv-marq-t { font-size: 15px; padding: 0 34px 0 16px; }
   /* ── v69(#29260) 📺 영상 터치 → 화면 가득 크게 | 다시 터치하면 원래대로 ──
      같은 #tv-frame 과 같은 <video> 를 그대로 두고 CSS 만 바꾸므로 재생·8편 크로스페이드·
      배경음악·볼륨이 0.01초도 끊기지 않는다. (position:fixed 는 조상에 transform 이 없어 화면 기준) */
@@ -10710,6 +10825,15 @@
       <video class="tv-video" id="tv-vid-b" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
       <!-- v73(#30883) — 🚨 쌍라이트(상향등) 번쩍: 영상 속 전조등 자리에 밝은 빔을 얹는다 -->
       <div class="tv-beam" id="tv-beam" aria-hidden="true"><i class="bg-l"></i><i class="bg-r"></i><span class="bg-wash"></span></div>
+      <!-- v74(#31040) 🚨 항시 비상등 — 트럭을 따라가며 주황 램프 5개가 계속 깜빡인다(첫 램프에 번짐 b) -->
+      <div class="tv-haz" id="tv-haz" aria-hidden="true"><i><b></b></i><i></i><i></i><i></i><i></i></div>
+      <!-- v74(#31040) 📣 영상 위를 흐르는 대표글 — 오른쪽 위 🔊 자리는 비워 둔다 -->
+      <div class="tv-marq" id="tv-marq" role="note" aria-label="말로만 모두 다하는 출동앱">
+        <span class="tv-marq-track">
+          <span class="tv-marq-t">말로만 <span class="mq-gold">모두 다하는 출동앱</span>&nbsp;&nbsp;✦&nbsp;&nbsp;</span>
+          <span class="tv-marq-t" aria-hidden="true">말로만 <span class="mq-gold">모두 다하는 출동앱</span>&nbsp;&nbsp;✦&nbsp;&nbsp;</span>
+        </span>
+      </div>
       <!-- v69(#29260) — 크게 보기(확대)일 때만 오른쪽 위에 뜨는 닫기 -->
       <button type="button" class="tv-close" id="tv-close" onclick="event.stopPropagation(); rkTvExpandTo(false)" aria-label="영상 작게 보기 — 원래 화면으로">✕</button>
       <!-- v69(#29335) — 날씨 배지는 영상 안쪽 하단 좌측, 오른쪽 아래 볼륨 바 맞은편 한 줄 알약 -->
@@ -13142,8 +13266,11 @@ function rkCmdNorm(text) {
 function rkCmdOf(text) {
   var s = rkCmdNorm(text);
   if (!s || s.length > 14) return '';
-  /* ① 처음으로 | 홈으로 | 메인으로 — 첫 화면(홈)으로 */
-  if (/^(?:처음|처음부터|처음화면|첫화면|초기화면|첫페이지|홈|홈화면|홈페이지|메인|메인화면)(?:으로|로|화면으로|페이지로)?(?:가기|가|돌아가기|돌아가|돌려|보내|열어)?$/.test(s)) return 'home';
+  /* ① 처음으로 | 홈으로 | 메인으로 | 첫화면 이동 — 첫 화면(홈)으로
+     v74 — '첫화면 이동'·'첫 화면으로 이동'처럼 '이동'이 붙은 말도 알아듣는다 */
+  if (/^(?:처음|처음부터|처음화면|첫화면|초기화면|첫페이지|홈|홈화면|홈페이지|메인|메인화면)(?:으로|로|화면으로|페이지로)?(?:가기|가|이동|이동해|이동해줘|이동하기|이동시키|이동시켜|옮겨|옮기|돌아가기|돌아가|돌려|보내|열어)?$/.test(s)) return 'home';
+  /* ①-1 v74 — 전체닫기 | 모두 닫기 | 다 닫아 | 전부 닫아 — 열린 창·답변 카드까지 한 번에 닫고 첫 화면 */
+  if (/^(?:전체|전부|모두|모든|다|싹|한번에)(?:창|팝업|팝업창|모달|시트|패널|안내창|화면)?(?:좀|빨리|얼른|다|전부|모두|싹|그냥|한번에)?(?:닫으세요|닫아라|닫아|닫어|닫기|닫을|닫자|닫)$/.test(s)) return 'closeall';
   /* ② 이전 단계 | 이전으로 | 뒤로 | 뒤로 가기 — 한 화면(한 단계) 뒤로 */
   if (/^(?:한|한칸|한단계|한걸음)?(?:이전|뒤|뒤로)(?:로|으로|단계|화면|페이지|창|칸|걸음)?(?:로|으로|가기|가|돌아가기|돌아가|돌려|보내)?$/.test(s)) return 'back';
   /* ③ 닫아 줘 | 창 닫아 줘 | 팝업 닫아 줘 | 창닫아줘 — '창'은 앞에 붙은 목적어일 때만 */
@@ -13247,20 +13374,82 @@ function rkGoFirstScreen() {
   /* 지금 히스토리 칸을 '첫 화면'으로 바꿔 둔다 — 폰의 < 가 엉뚱한 창을 다시 열지 않게 */
   try { history.replaceState({rkView: 'home', rkBase: 1}, ''); } catch (e) {}
 }
-/* 명령 실행 — close(창 닫기) | back(한 단계 뒤로) | home(첫 화면) */
+/* ══ v74 — 첫 화면 완전 복귀: 열린 창·카드·칩을 모두 걷고 TV 영상·배경음악을 되살린다 ══ */
+function rkTvRestore() {
+  try { rkTvForceShow = false; } catch (e0) {}
+  try { if (typeof rkStageSync === 'function') rkStageSync(); } catch (e1) {}
+  try {
+    if (rkTv.mode !== 'tv') rkTvSet('tv');
+    else rkTvPlay();
+  } catch (e2) {}
+  try { if (!rkBgm.off) rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'epic', false); } catch (e3) {}
+  try { rkHazKick(); } catch (e4) {}
+}
+function rkHomeReset() {
+  /* ① 크게 보기(전체화면)부터 해제 — ✕ 없이도 원래 화면으로 */
+  try { if (typeof rkTvZoomOn === 'function' && rkTvZoomOn()) rkTvExpandTo(false); } catch (e0) {}
+  /* ② 듣기·읽기·타이핑을 멈추고 입력칸의 커서를 뺀다 */
+  try { if (listening || recog) stopListening(); } catch (e1) {}
+  try { stopSpeaking(); } catch (e2) {}
+  try { finishAiTyping(); } catch (e3) {}
+  try { resetSpeakButtons(); } catch (e4) {}
+  try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e5) {}
+  try { document.body.classList.remove('typing'); } catch (e6) {}
+  try { var ta0 = document.getElementById('v-compose-ta'); if (ta0) ta0.value = ''; } catch (e7) {}
+  try { var in0 = document.getElementById('v-input'); if (in0) in0.value = ''; } catch (e8) {}
+  /* ③ 카메라·사진·등록·요금계산서·구난동의서·이용기록·피드백 같은 창과 시트를 한 번에 닫는다
+     (히스토리를 되감지 않는 noHist 로 — 앱 밖으로 나가지 않는다) */
+  try { rkCloseWindowsNow(true); } catch (e9) {}
+  try { closeCallAsk(); closeTonAsk(); } catch (e10) {}
+  try {
+    var lcBox = document.getElementById('loc-sheet');
+    if (lcBox && !lcBox.hidden) { lcBox.hidden = true; document.body.classList.remove('loc-open'); }
+  } catch (e11) {}
+  /* ④ 답변 카드·말풍선·질문 칩을 모두 걷고 인사 카드만 남긴다 */
+  try {
+    var log0 = document.getElementById('v-log');
+    if (log0) {
+      var kids0 = [].slice.call(log0.children);
+      for (var i0 = 0; i0 < kids0.length; i0++) {
+        if (!(kids0[i0].classList && kids0[i0].classList.contains('hello'))) log0.removeChild(kids0[i0]);
+      }
+      restoreHelloBubble(log0);
+      log0.scrollTop = 0;
+    }
+  } catch (e12) {}
+  try { rkCcPaint(); } catch (e13) {}
+  try { rkCcUpdate(); } catch (e14) {}
+  /* ⑤ 화면(히스토리)을 첫 화면으로 — 앱 밖으로 나가지 않는다 */
+  try { rkGoFirstScreen(); } catch (e15) {}
+  try { awaiting = ''; } catch (e16) {}
+  try { window._lastDetail = null; lastDetail = null; } catch (e17) {}
+  /* ⑥ TV 영상·배경음악 복구 */
+  try { rkTvRestore(); } catch (e18) {}
+}
+/* v74 — 상담·계속 듣기 중에도 가장 먼저 알아들을 이동 명령만 골라낸다 */
+function rkNavCmdOf(text) {
+  var k = rkCmdOf(text);
+  return (k === 'home' || k === 'closeall' || k === 'back') ? k : '';
+}
+
+/* 명령 실행 — close(창 닫기) | closeall(모두 닫고 첫 화면) | back(한 단계 뒤로) | home(첫 화면) */
 function rkCmdRun(kind) {
   var closed = false;
   try { closed = rkCloseWindowsNow(false); } catch (e) {}
   var msg = '네, 창을 닫았습니다!';
-  var toFirst = (kind === 'home');
+  var toFirst = (kind === 'home' || kind === 'closeall');
   if (kind === 'back') {
     msg = '네, 이전 화면으로 돌아갔습니다!';
     /* 열린 창이 없으면 대화 화면에서 한 걸음 뒤(첫 화면)로 */
     if (!closed && rkView !== 'home') toFirst = true;
   }
-  if (toFirst) {
-    if (kind === 'home') msg = '네, 처음 화면으로 돌아왔습니다!';
+  if (kind === 'home' || kind === 'closeall') {
+    /* v74 — 말풍선·카드·칩까지 한 번에 걷고 TV 영상·배경음악까지 되살린다 */
+    msg = (kind === 'closeall') ? '네, 모두 닫고 처음 화면으로 돌아왔습니다!' : '네, 처음 화면으로 돌아왔습니다!';
+    try { rkHomeReset(); } catch (eH0) {}
+  } else if (toFirst) {
     try { rkGoFirstScreen(); } catch (e) {}
+    try { rkTvRestore(); } catch (eT) {}
   }
   /* 대화 화면에는 말풍선으로, 첫 화면에는 토스트로 알리고 짧게 음성 안내도 한다 */
   if (rkView === 'home') { try { setToast(msg); } catch (e) {} }
@@ -18418,6 +18607,35 @@ function speak(text, lang, onDone) {
 /* 답변은 말로 물었든 글로 물었든 기본은 조용히 — 말풍선의 '🔊 음성으로 듣기'를 눌렀을 때만 읽는다.
    v65 — 🎙️ 계속 듣기 모드에서는 대화가 이어지도록 답을 소리로 읽는다. */
 var answerQuiet = true;
+/* ══ v74 — 자동 음성안내(답변을 저절로 읽어 주는 TTS)는 기본 '꺼짐' ══
+   고객이 "음성안내 켜"라고 하거나 말풍선의 '🔊 음성으로 듣기'를 누를 때만 읽는다.
+   '계속 듣기(음성으로 실행)'는 말로 입력하는 기능일 뿐이라, 그것만으로는 읽지 않는다. */
+var RK_AVOICE_KEY = 'rk-auto-voice';
+var rkAutoVoice = false;                 /* 기본: 자동 음성안내 꺼짐 */
+try { rkAutoVoice = (localStorage.getItem(RK_AVOICE_KEY) === '1'); } catch (eAv0) {}
+function rkAutoVoiceSet(on, quiet) {
+  rkAutoVoice = !!on;
+  answerQuiet = !rkAutoVoice;
+  try { localStorage.setItem(RK_AVOICE_KEY, rkAutoVoice ? '1' : '0'); } catch (eAv1) {}
+  if (!rkAutoVoice && !quiet) { try { stopSpeaking(); } catch (eAv2) {} }
+}
+/* "음성안내 자동은 꺼" · "음성안내 켜" · "자동 읽기 꺼" · "읽어줘" */
+function rkAutoVoiceCmd(text) {
+  var s0 = String(text || '').toLowerCase().replace(/[\s.,!?~'"“”‘’·…ㆍ‥\-]+/g, '');
+  if (!s0 || s0.length > 26) return '';
+  var said = /음성안내|음성안내방송|자동읽기|자동낭독|자동안내|읽어주기|읽어줘|읽어|소리안내|음성으로읽|tts/.test(s0);
+  if (!said) return '';
+  if (/(꺼|끄|끄기|끄어|멈춰|멈춰줘|중지|정지|안들|안읽|읽지마|하지마|필요없|싫|오프|off)/.test(s0)) return 'off';
+  if (/(켜|켜줘|켜기|켜어|온|on|재생|읽어|다시읽|시작)/.test(s0)) return 'on';
+  return '';
+}
+function rkSpeakLastAnswer() {
+  var r = window._lastAiReply || null;
+  var t = r ? String(r.speech || r.text || '') : '';
+  if (!t) return false;
+  try { speak(briefSpeech(t)); return true; } catch (e) { return false; }
+}
+
 function say(text, lang, noBrief) {
   var spoken = text;
   /* 자동차 문의 답변을 소리로 안내할 때도 현장 출동 접수 안내를 함께 읽어 준다 */
@@ -18808,7 +19026,7 @@ function rkMediaBody(isVid) {
 }
 function rkPendSay(txt) {
   var prev = answerQuiet;
-  answerQuiet = !rkHfOn;              /* 계속 듣기 중이면 소리로도 안내한다 */
+  answerQuiet = !rkAutoVoice;         /* v74 — 자동 음성안내를 켰을 때만 소리로 안내한다 */
   try { say(txt, null, true); } catch (e) {}
   answerQuiet = prev;
 }
@@ -20935,6 +21153,128 @@ function rkBeamTick() {
   rkBeam.lastCt = ct;
 }
 
+/* ══ v74(#31040) 🚨 항시 비상등 — 8편 모두, 달리는 내내 ──
+   RK_TV_HAZ 는 장면마다 0.5초 간격 키프레임의 ('x% y%' 다섯 쌍 = 램프 5개) 목록이다.
+   앞 바깥 램프 · 앞 안쪽 램프 · 측면 램프 3개 자리를 실제 영상 프레임에서 재어 두었고,
+   지금 재생 시각에 맞춰 키프레임 사이를 선형으로 이어 붙여 트럭을 따라가게 한다. */
+var RK_HAZ_SIZE = [7.4, 6.4, 3.6, 3.4, 3.2];      /* 화면 폭 대비 램프 지름(%) */
+var RK_HAZ_N = RK_HAZ_SIZE.length;
+var RK_HAZ_PER = RK_HAZ_N * 2;                    /* 키프레임 하나에 담긴 숫자 개수 */
+var RK_TV_HAZ = [
+  '93.8 60.9 69.4 73.3 22.3 79.2 33.6 79.6 45.0 80.0 92.5 60.9 68.5 73.3 22.1 79.2 33.3 79.6 44.5 80.0 90.1 58.3 66.5 70.1 20.8 75.7 31.8 76.0 42.8 76.4 87.7 57.3 64.2 68.9 18.8 74.3 29.8 74.6 40.7 75.0 85.3 54.7 62.5 65.7 18.5 70.8 29.1 71.1 39.8 71.5 82.9 53.8 60.8 64.5 18.2 69.5 28.5 69.8 38.8 70.1 80.5 53.1 59.2 64.1 17.9 69.2 27.9 69.6 37.8 69.9 78.1 51.8 57.5 63.4 17.6 68.8 27.3 69.1 36.9 69.5 75.7 52.5 55.8 63.8 17.4 69.0 26.6 69.4 35.9 69.7 78.1 53.8 57.5 64.5 17.6 69.5 27.3 69.8 36.9 70.1 79.3 53.8 58.7 64.5 18.8 69.5 28.5 69.8 38.1 70.1',
+  '92.2 65.6 68.3 74.9 17.3 78.4 28.4 78.8 39.6 79.2 90.6 65.6 67.2 74.9 17.2 78.4 28.1 78.8 39.1 79.2 90.6 65.6 67.2 74.9 17.2 78.4 28.1 78.8 39.1 79.2 89.4 65.6 66.3 74.9 17.1 78.4 27.9 78.8 38.6 79.2 87.5 65.6 65.0 74.9 17.0 78.4 27.5 78.8 38.0 79.2 85.1 64.0 64.0 72.3 19.1 75.5 28.9 75.8 38.8 76.2 82.7 62.5 62.9 70.0 20.8 72.8 30.0 73.2 39.2 73.5 80.3 61.3 61.8 67.9 22.5 70.4 31.1 70.6 39.7 70.9 77.9 62.5 60.2 68.6 22.3 70.9 30.6 71.2 38.9 71.4 75.5 62.8 58.5 68.8 22.2 71.0 30.1 71.3 38.1 71.5 74.3 62.8 57.6 68.8 22.1 71.0 29.9 71.3 37.7 71.5',
+  '90.6 71.8 65.6 76.5 17.2 78.8 28.1 79.2 39.1 79.6 90.6 72.2 65.6 76.8 17.2 79.0 28.1 79.4 39.1 79.8 88.2 73.1 64.4 77.4 18.2 79.6 28.6 79.9 39.0 80.3 87.5 72.4 64.7 76.4 20.4 78.3 30.4 78.7 40.4 79.0 85.1 70.3 62.9 73.8 19.8 75.6 29.5 75.9 39.2 76.2 84.4 71.1 62.4 74.4 19.7 76.1 29.4 76.4 39.0 76.6 83.2 70.2 62.3 73.8 21.9 75.6 31.0 75.9 40.2 76.2 80.8 70.3 61.0 73.8 22.5 75.6 31.2 75.9 39.9 76.2 78.4 71.1 59.3 74.4 22.4 76.1 30.7 76.4 39.1 76.6 76.0 72.0 58.4 75.1 24.4 76.6 32.1 76.9 39.8 77.1 76.6 72.4 59.2 75.4 25.6 76.9 33.2 77.1 40.8 77.4',
+  '17.4 73.3 41.8 78.0 64.5 82.7 75.9 81.9 87.3 81.1 18.4 73.7 42.1 78.3 64.1 82.8 75.2 82.1 86.2 81.3 20.5 71.3 42.7 75.4 63.5 79.4 73.8 78.8 84.2 78.1 22.7 70.0 43.4 74.0 62.8 78.0 72.5 77.3 82.2 76.6 24.9 70.0 44.9 74.0 63.5 78.0 72.8 77.3 82.2 76.6 27.2 70.0 46.4 74.0 64.4 78.0 73.4 77.3 82.4 76.6 29.3 70.0 47.1 74.0 63.7 78.0 72.0 77.3 80.3 76.6 31.4 70.0 47.9 74.0 63.4 78.0 71.1 77.3 78.8 76.6 33.5 68.8 48.8 72.5 62.9 76.3 70.0 75.7 77.1 75.0 35.4 66.7 50.0 70.0 63.7 73.4 70.5 72.8 77.3 72.2 36.6 66.7 50.8 70.0 64.1 73.4 70.8 72.8 77.4 72.2',
+  '92.2 68.7 68.3 74.9 18.9 78.8 30.0 79.2 41.2 79.6 90.6 68.7 67.2 74.9 18.7 78.8 29.7 79.2 40.6 79.6 90.6 68.7 67.2 74.9 18.7 78.8 29.7 79.2 40.6 79.6 89.4 68.2 66.7 74.0 19.8 77.6 30.4 77.9 41.0 78.3 87.0 66.0 65.6 71.3 21.3 74.6 31.3 75.0 41.3 75.3 84.6 66.5 63.9 71.7 21.1 74.9 30.8 75.2 40.4 75.5 82.2 67.4 62.9 72.3 23.1 75.4 32.1 75.7 41.1 76.0 79.8 67.4 62.0 72.3 25.2 75.4 33.5 75.7 41.8 76.0 77.4 67.4 61.0 72.3 27.2 75.4 34.8 75.7 42.5 76.0 75.0 66.9 60.1 71.9 29.2 75.1 36.2 75.4 43.1 75.7 73.8 66.4 58.9 71.6 28.0 74.8 35.0 75.2 41.9 75.5',
+  '92.2 68.7 68.3 74.9 18.9 78.8 30.0 79.2 41.2 79.6 90.6 68.7 67.2 74.9 18.7 78.8 29.7 79.2 40.6 79.6 89.4 69.2 66.3 75.3 18.7 79.0 29.4 79.4 40.2 79.8 87.5 70.2 64.3 76.0 16.3 79.6 27.1 79.9 38.0 80.3 85.1 71.3 62.4 76.7 15.5 80.1 26.1 80.4 36.7 80.8 82.7 70.1 60.7 75.3 15.3 78.5 25.5 78.8 35.8 79.1 81.2 67.4 60.0 72.3 16.2 75.4 26.1 75.7 36.0 76.0 78.8 66.9 58.3 71.9 16.1 75.1 25.6 75.4 35.2 75.7 78.1 66.9 57.5 71.9 14.9 75.1 24.5 75.4 34.1 75.7 76.9 67.9 56.6 72.7 14.8 75.6 24.2 75.9 33.7 76.2 75.7 68.5 56.2 73.0 15.8 75.9 24.9 76.2 34.0 76.4',
+  '92.2 65.6 69.9 76.5 20.5 78.8 33.2 78.8 46.0 78.8 90.6 65.6 68.7 76.5 20.3 78.8 32.8 78.8 45.3 78.8 90.6 65.6 68.7 76.5 20.3 78.8 32.8 78.8 45.3 78.8 89.4 64.2 68.2 74.8 21.3 77.0 33.4 77.0 45.5 77.0 87.5 62.8 67.5 72.4 23.2 74.4 34.7 74.4 46.1 74.4 87.5 63.3 68.2 72.6 25.4 74.6 36.4 74.6 47.5 74.6 85.1 61.1 67.1 69.6 27.3 71.4 37.6 71.4 47.9 71.4 82.7 61.1 66.1 68.9 29.2 70.6 38.7 70.6 48.2 70.6 84.4 61.1 68.0 68.9 31.6 70.6 41.0 70.6 50.4 70.6 84.4 61.1 68.6 68.9 33.7 70.6 42.7 70.6 51.7 70.6 84.4 61.1 69.3 68.9 35.9 70.6 44.5 70.6 53.1 70.6 83.2 59.7 69.1 67.2 37.9 68.8 46.0 68.8 54.0 68.8 82.0 59.2 68.6 66.6 38.9 68.1 46.6 68.1 54.2 68.1',
+  '93.8 71.0 73.1 72.6 58.7 77.2 65.1 78.0 81.0 78.8 92.5 71.5 72.7 73.0 59.1 77.5 65.1 78.3 80.3 79.0 90.6 69.3 72.0 70.7 59.1 74.7 64.8 75.4 79.1 76.1 90.6 69.0 72.6 70.2 60.1 74.0 65.7 74.6 79.5 75.2 90.6 69.9 73.2 71.1 61.2 74.6 66.5 75.2 79.9 75.7 90.6 67.5 73.8 68.5 62.2 71.6 67.4 72.1 80.3 72.6 88.2 66.3 72.7 67.3 61.9 70.3 66.7 70.8 78.6 71.3 86.3 66.3 71.9 67.3 61.9 70.3 66.4 70.8 77.4 71.3 83.9 67.2 70.7 68.1 61.6 70.9 65.7 71.4 75.8 71.8 81.5 64.5 69.6 65.3 61.3 67.7 65.0 68.1 74.2 68.5 82.5 63.3 71.0 64.0 63.0 66.4 66.5 66.8 75.4 67.1 84.4 64.2 73.0 64.9 65.1 67.0 68.6 67.3 77.4 67.7 84.4 66.3 73.0 67.2 65.1 69.8 68.6 70.2 77.4 70.6 82.0 66.6 71.2 67.6 63.8 70.5 67.1 71.0 75.4 71.5 81.2 66.3 70.3 67.3 62.8 70.3 66.2 70.8 74.5 71.3 82.5 65.4 70.8 66.5 62.7 69.7 66.3 70.2 75.3 70.8 84.4 68.1 72.2 69.3 63.8 72.9 67.5 73.5 76.9 74.1 84.4 69.7 72.2 70.9 63.8 74.4 67.5 75.0 76.9 75.6 84.4 70.6 72.2 71.7 63.8 75.0 67.5 75.6 76.9 76.1 84.4 71.5 72.2 72.6 63.8 75.6 67.5 76.1 76.9 76.7 84.4 71.8 72.2 72.8 63.8 75.8 67.5 76.3 76.9 76.8',
+];
+var rkHaz = { raf: 0, key: '', data: null, w: 0, h: 0, iw: 0, ih: 0 };
+
+function rkHazEls() {
+  var box = document.getElementById('tv-haz');
+  return box ? box.getElementsByTagName('i') : [];
+}
+function rkHazData() {
+  var idx = rkTv.i % (RK_TV_HAZ.length || 1);
+  var key = String(idx);
+  if (rkHaz.key === key && rkHaz.data) return rkHaz.data;
+  var txt = RK_TV_HAZ[idx] || RK_TV_HAZ[0] || '';
+  var parts = txt ? String(txt).split(' ') : [];
+  var nums = [];
+  for (var k = 0; k < parts.length; k++) nums.push(rkTvNum(parts[k], 0));
+  rkHaz.key = key;
+  rkHaz.data = nums;
+  return nums;
+}
+/* 영상이 실제로 그려지는 상자 — 확대(전체화면)에서 위아래(또는 좌우) 여백은 뺀다 */
+function rkHazBox() {
+  var box = document.getElementById('tv-haz');
+  var f = document.getElementById('tv-frame');
+  if (!box || !f) return false;
+  var cw = f.clientWidth || 1, ch = f.clientHeight || 1;
+  var v = rkTvLayers()[rkTv.act];
+  var ar = (v && v.videoWidth && v.videoHeight) ? (v.videoWidth / v.videoHeight) : (16 / 9);
+  var w = cw, h = cw / ar;
+  if (h > ch) { h = ch; w = ch * ar; }
+  rkHaz.w = w; rkHaz.h = h; rkHaz.iw = cw; rkHaz.ih = ch;
+  try {
+    box.style.width = w + 'px';
+    box.style.height = h + 'px';
+    box.style.left = ((cw - w) / 2) + 'px';
+    box.style.top = ((ch - h) / 2) + 'px';
+    var els = rkHazEls();
+    for (var k = 0; k < els.length; k++) {
+      var d = (w * (RK_HAZ_SIZE[k] || 3.4) / 100);
+      els[k].style.width = d + 'px';
+      els[k].style.height = d + 'px';
+    }
+  } catch (e) { return false; }
+  return true;
+}
+/* 지금 이 순간의 트럭 자리로 램프 다섯 개를 옮긴다 */
+function rkHazDraw() {
+  var els = rkHazEls();
+  if (!els.length) return;
+  var v = rkTvLayers()[rkTv.act];
+  if (!v) return;
+  var d = rkHazData();
+  var n = Math.floor(d.length / RK_HAZ_PER);
+  if (n < 2) return;
+  var dur = rkTvNum(v.duration, 0);
+  if (!(dur > 0)) dur = 5;
+  var ct = rkTvNum(v.currentTime, 0);
+  if (ct < 0) ct = 0;
+  if (ct > dur - 0.05) ct = dur - 0.05;
+  var p = (ct / dur) * (n - 1);
+  var i = Math.floor(p);
+  if (i < 0) i = 0;
+  if (i > n - 2) i = n - 2;
+  var u = p - i;
+  var a0 = i * RK_HAZ_PER, a1 = (i + 1) * RK_HAZ_PER;
+  for (var k = 0; k < els.length && k < RK_HAZ_N; k++) {
+    var o = k * 2;
+    var x = d[a0 + o] * (1 - u) + d[a1 + o] * u;
+    var y = d[a0 + o + 1] * (1 - u) + d[a1 + o + 1] * u;
+    var px = x / 100 * rkHaz.w, py = y / 100 * rkHaz.h;
+    els[k].style.transform = 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0) translate(-50%,-50%)';
+  }
+}
+/* 영상이 보이고 돌아가는 동안에만 — 멈추면 깜빡임도 멈춘다 */
+function rkHazLive() {
+  if (rkTv.mode !== 'tv') return false;
+  try { if (document.hidden) return false; } catch (e0) {}
+  try {
+    var b = document.body;
+    if (b.classList.contains('stage-off') || b.classList.contains('chatting') ||
+        b.classList.contains('kb-open') || b.classList.contains('cc-on') ||
+        b.classList.contains('details-open')) return false;
+  } catch (e1) {}
+  var v = rkTvLayers()[rkTv.act];
+  if (!v || v.paused) return false;
+  return true;
+}
+function rkHazLoop() {
+  rkHaz.raf = 0;
+  var box = document.getElementById('tv-haz');
+  if (!rkHazLive()) { if (box) box.classList.add('paused'); return; }
+  if (box) box.classList.remove('paused');
+  var f = document.getElementById('tv-frame');
+  if (f && (f.clientWidth !== rkHaz.iw || f.clientHeight !== rkHaz.ih)) rkHazBox();
+  if (!rkHaz.w) rkHazBox();
+  try { rkHazDraw(); } catch (e2) {}
+  try { rkHaz.raf = requestAnimationFrame(rkHazLoop); } catch (e3) { rkHaz.raf = 0; }
+}
+function rkHazKick() {
+  if (rkHaz.raf) return;
+  try { rkHaz.raf = requestAnimationFrame(rkHazLoop); } catch (e) { rkHaz.raf = 0; }
+}
+try {
+  window.addEventListener('resize', function () { try { rkHazBox(); } catch (e0) {} });
+  window.addEventListener('orientationchange', function () { try { rkHazBox(); } catch (e1) {} });
+} catch (eWin) {}
+
 /* ── TV 영상: 8편을 두 겹으로 겹쳐 두고 크로스페이드로 이어서 ── */
 function rkTvNextIdx() { var total = RK_TV_SCENES.length || 1; return (rkTv.i + 1) % total; }
 
@@ -21130,6 +21470,7 @@ function rkTvPlay() {
       rkTv.fails = 0;
       var ov = document.getElementById('tv-play');
       if (ov) ov.hidden = true;
+      try { rkHazKick(); } catch (eHz) {}          /* v74 — 비상등 깜빡임 시작 */
       rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'epic', false);
     })['catch'](function () { rkTvBlocked(); });
   }
@@ -21177,6 +21518,7 @@ function rkTvExpandTo(on) {
   if (want === rkTvZoomOn()) return want;
   try { f.classList.toggle('tv-expanded', want); } catch (e0) {}
   try { document.body.classList.toggle('tv-zoom', want); } catch (e1) {}
+  setTimeout(function () { try { rkHazBox(); rkHazKick(); } catch (e4) {} }, 60);   /* v74 — 확대하면 영상 상자가 바뀐다 */
   /* 확대해도 그 자리에서 이어서 재생한다(멈춰 있었으면 시작) */
   try { var v = rkTvVideo(); if (want && v && v.paused) rkTvPlay(); } catch (e2) {}
   try { if (window.__rkStat) window.__rkStat('tv_zoom', want ? '확대' : '축소'); } catch (e3) {}
@@ -21279,7 +21621,12 @@ function rkTvBoot() {
     })(els[k], k);
   }
   /* timeupdate 는 1초에 몇 번뿐이라 — 0.1초마다 한 번씩 끝자락을 살핀다 */
-  try { setInterval(rkTvMaybeXfade, 100); } catch (e2) {}
+  try {
+    setInterval(function () {
+      rkTvMaybeXfade();
+      try { rkHazKick(); } catch (eHz) {}          /* v74 — 멈췄다 돌아왔을 때 다시 깜빡이게 */
+    }, 100);
+  } catch (e2) {}
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
     if (rkTv.mode === 'tv') { rkTvPlay(); rkBgmPlay(rkBgm.mood || 'epic', false); }
@@ -28221,7 +28568,7 @@ function handleUser(raw, fromVoice) {
   stopSpeaking();
   finishAiTyping();
   resetSpeakButtons();   /* 읽던 말풍선 버튼도 함께 원복 */
-  answerQuiet = !rkHfOn;   /* v65 — 계속 듣기 중이면 답을 소리로 읽는다(그동안 인식은 멈춘다) */
+  answerQuiet = !rkAutoVoice;   /* v74 — 자동 음성안내는 기본 꺼짐(켠 경우에만 답을 소리로 읽는다) */
   noteAsk(t);
   window._lastAsk = {text: t, at: Date.now()};
   /* 자동차 관련 문의(견인 | 구난 | 출동 | 요금 | 고장 | 사고 | 폐차 등)에만
@@ -29533,6 +29880,39 @@ function rkSiteOpenCmd(text) {
 
 function respond(text) {
   var low = text.toLowerCase().replace(/\s+/g, ' ');
+  /* v74 — "첫화면"·"첫화면 이동"·"전체닫기"·"이전"은 상담·계속 듣기 중에도
+     맨 먼저 알아듣는다(열린 창·카드·칩을 모두 걷고 첫 화면·TV 영상으로 돌아간다). */
+  /* v74 — "음성안내 자동은 꺼" · "음성안내 켜" · "읽어줘" */
+  try {
+    var rkAv = rkAutoVoiceCmd(text);
+    if (!rkAv) {
+      try { if (window._lastAsk && (Date.now() - window._lastAsk.at) < 4000) rkAv = rkAutoVoiceCmd(window._lastAsk.text); } catch (eAvL) {}
+    }
+    if (rkAv === 'off') {
+      awaiting = '';
+      rkAutoVoiceSet(false);
+      try { setToast('🔇 자동 음성안내를 껐어요. 답변은 화면으로만 보여 드리고, 필요하면 말풍선의 🔊 음성으로 듣기를 눌러 주세요.'); } catch (eAv3) {}
+      return;
+    }
+    if (rkAv === 'on') {
+      awaiting = '';
+      var rkSpoken = rkSpeakLastAnswer();
+      rkAutoVoiceSet(true);
+      try {
+        setToast(rkSpoken
+          ? '🔊 자동 음성안내를 켰어요. 방금 답변을 읽어 드릴게요.'
+          : '🔊 자동 음성안내를 켰어요. 이제 답변을 소리로도 읽어 드려요.');
+      } catch (eAv4) {}
+      return;
+    }
+  } catch (eAv) {}
+  try {
+    var rkNav = rkNavCmdOf(text);
+    if (!rkNav) {
+      try { if (window._lastAsk && (Date.now() - window._lastAsk.at) < 4000) rkNav = rkNavCmdOf(window._lastAsk.text); } catch (eL0) {}
+    }
+    if (rkNav) { awaiting = ''; rkCmdRun(rkNav); return; }
+  } catch (eNav) {}
   /* v66(#28464 · #28488 · #28493 · #28498 · #28507) — “음악 꺼” · “소리 키워” · “조금 더”처럼
      배경음악 볼륨을 말로 조절한다(띄어쓰기 무관). 다른 명령·검색으로 새어 나가지 않게 가장 먼저 가로챈다. */
   /* v70(#29681 · #29696) — 카메라 밖에서도 "타임마크/타임마커 실행·동작·시작·켜·적용·표시" /
