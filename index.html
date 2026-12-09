@@ -2502,7 +2502,7 @@
     100% { opacity: 0; }
   }
   .tv-frame.tv-expanded .tv-beam { border-radius: 0; }
-  .tv-beam, .tv-haz { display: none !important; }
+  .tv-beam { display: none !important; }
   @media (prefers-reduced-motion: reduce) {
     .tv-beam.on i, .tv-beam.on .bg-wash { animation: none; opacity: 0; }
   }
@@ -2558,8 +2558,6 @@
                 rgba(255, 152, 32, .13) 34%, rgba(255, 140, 0, 0) 68%);
     pointer-events: none;
   }
-  .tv-haz.paused i { animation: none; opacity: 0; }
-  @media (prefers-reduced-motion: reduce) { .tv-haz i { animation: none; opacity: 0; } }
   .tv-frame.tv-expanded .tv-haz { border-radius: 0; }
 
   /* ── v74(#31040) 📣 영상 위를 흐르는 대표글 — '말로만 모두 다하는 출동앱' ──
