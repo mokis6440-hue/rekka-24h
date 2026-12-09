@@ -23300,17 +23300,17 @@ function rkCamPickVideo(ev) {
 /* v73(#30883) — beam: [왼쪽 전조등 x%, 오른쪽 전조등 x%, 높이 y%] / beamAt: 몇 초 뒤에 번쩍
    v73(#30904) — sirenAt · hornAt 에 여러 시각을 적으면 그때마다 다시 울린다 */
 var RK_TV_SCENES = [
-  { f: 'xcient-0-orbit.mp4?v=83',   bgm: 'epic', badge: '🔄 360° 전체보기', beam: [58, 72, 74], beamAt: 0.25 },
-  { f: 'xcient-1-dusk.mp4?v=83',    bgm: 'epic', badge: '🌆 노을출동', beam: [60, 67, 74], beamAt: 0.3 },
-  { f: 'xcient-2-rain.mp4?v=83',    bgm: 'epic', badge: '🌧️ 빗길출동', drama: 1, beam: [61, 68, 73], beamAt: 0.4 },
-  { f: 'xcient-3-spring.mp4?v=83',  bgm: 'epic', badge: '🌸 봄 벚꽃',  beam: [62, 69, 70], beamAt: 0.4 },
-  { f: 'xcient-4-summer.mp4?v=83',  bgm: 'epic', badge: '🌊 여름 해안', beam: [37, 45, 68], beamAt: 0.4 },
-  { f: 'xcient-5-autumn.mp4?v=83',  bgm: 'epic', badge: '🍁 가을 단풍', beam: [62, 69, 75], beamAt: 0.4 },
-  { f: 'xcient-6-winter.mp4?v=83',  bgm: 'epic', badge: '❄️ 겨울 눈길', beam: [64, 71, 72], beamAt: 0.4 },
-  { f: 'xcient-7-traffic.mp4?v=83', bgm: 'epic', badge: '🚨 정체 긴급출동', drama: 1, horn: 1, hornAt: [1.2, 4.1], beam: [65, 72, 72], beamAt: 0.3 },
-  { f: 'xcient-8-reverse.mp4?v=83', bgm: 'epic', badge: '🚧 사고현장 후진', drama: 1, siren: 1, sirenAt: [0.4, 3.2], beam: [64, 71, 71], beamAt: 0.4 }
+  { f: 'xcient-0-orbit.mp4?v=83',   bgm: 'drive', badge: '🔄 360° 전체보기', beam: [58, 72, 74], beamAt: 0.25 },
+  { f: 'xcient-1-dusk.mp4?v=83',    bgm: 'drive', badge: '🌆 노을출동', beam: [60, 67, 74], beamAt: 0.3 },
+  { f: 'xcient-2-rain.mp4?v=83',    bgm: 'rain',  badge: '🌧️ 빗길출동', drama: 1, beam: [61, 68, 73], beamAt: 0.4 },
+  { f: 'xcient-3-spring.mp4?v=83',  bgm: 'drive', badge: '🌸 봄 벚꽃',  beam: [62, 69, 70], beamAt: 0.4 },
+  { f: 'xcient-4-summer.mp4?v=83',  bgm: 'drive', badge: '🌊 여름 해안', beam: [37, 45, 68], beamAt: 0.4 },
+  { f: 'xcient-5-autumn.mp4?v=83',  bgm: 'drive', badge: '🍁 가을 단풍', beam: [62, 69, 75], beamAt: 0.4 },
+  { f: 'xcient-6-winter.mp4?v=83',  bgm: 'drive', badge: '❄️ 겨울 눈길', beam: [64, 71, 72], beamAt: 0.4 },
+  { f: 'xcient-7-traffic.mp4?v=83', bgm: 'drive', badge: '🚨 정체 긴급출동', drama: 1, horn: 1, hornAt: [1.2, 4.1], beam: [65, 72, 72], beamAt: 0.3 },
+  { f: 'xcient-8-reverse.mp4?v=83', bgm: 'idle',  badge: '🚧 사고현장 후진', drama: 1, siren: 1, sirenAt: [0.4, 3.2], beam: [64, 71, 71], beamAt: 0.4 }
 ];
-var RK_BGM_FILES = { epic: 'bgm-epic.mp3', tense: 'bgm-tense.mp3', calm: 'bgm-calm.mp3' };
+var RK_BGM_FILES = { drive: 'bgm-drive.mp3', rain: 'bgm-rain.mp3', idle: 'bgm-idle.mp3' };
 var RK_TV_BASE = 'assets/';
 var RK_TV_STEP = 0.01;        /* v69(#29611 · #29623) — 10% 아래는 1%씩 미세 조절 */
 var RK_TV_VOLMIN = 0.01;      /* 최소 1% */
