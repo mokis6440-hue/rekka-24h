@@ -12730,7 +12730,7 @@
       <h3 class="rg-title" id="gd-title">📖 렉카연대 24시 앱 이용방법</h3>
       <button type="button" class="rg-x" onclick="closeGuideSheet()" aria-label="이용방법 창 닫기">✕</button>
     </div>
-    <p class="rg-sub" style="margin:0 0 8px;">원하는 탭을 누르거나 아래 검색창에 키워드를 입력하면 <b>105가지 실전 사용법</b> 중 바로 찾아 실행해 드립니다.</p>
+    <p class="rg-sub" style="margin:0 0 8px;">원하는 탭을 누르거나 아래 검색창에 키워드를 입력하면 <b>106가지 실전 사용법</b> 중 바로 찾아 실행해 드립니다.</p>
     <div style="display:flex;gap:6px;margin-bottom:10px;">
       <input type="search" id="gd-q" class="tip-inp" placeholder="🔍 예: 타임마크, 야간 할증, 윙바디, 전화, 구난동의서, 정체..." autocomplete="off" oninput="guideSearch(this.value)" style="flex:1;">
       <button type="button" onclick="document.getElementById('gd-q').value='';guideSearch('');" style="padding:0 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">초기화</button>
@@ -12742,7 +12742,7 @@
       <button type="button" class="cr-tab" id="gd-t-photo" role="tab" aria-selected="false" onclick="guideTab('photo')">📷 사진·위치</button>
       <button type="button" class="cr-tab" id="gd-t-fee" role="tab" aria-selected="false" onclick="guideTab('fee')">🧮 요금·비용안내</button>
       <button type="button" class="cr-tab" id="gd-t-role" role="tab" aria-selected="false" onclick="guideTab('role')">👤 고객·출동자</button>
-      <button type="button" class="cr-tab" id="gd-t-all" role="tab" aria-selected="false" onclick="guideTab('all')" style="grid-column:1/-1;background:#eff6ff;border-color:#93c5fd;color:#1e40af;">💯 전체 105가지 실전 사용법 (검색 · 터치 시 바로 실행)</button>
+      <button type="button" class="cr-tab" id="gd-t-all" role="tab" aria-selected="false" onclick="guideTab('all')" style="grid-column:1/-1;background:#eff6ff;border-color:#93c5fd;color:#1e40af;">💯 전체 106가지 실전 사용법 (검색 · 터치 시 바로 실행)</button>
     </div>
 
     <div id="gd-p-install" class="gd-pane" style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
@@ -12772,9 +12772,10 @@
         <b>실시간 반응형 이제 말로 다한다</b> 버튼을 한 번 누르고 말씀하시면 바로 음성으로 답변·실행합니다.
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
-        <b>3. 💬 대화창(글로 물어보기)</b><br>
+        <b>3. 💬 대화창(글로 물어보기) · 양방향 통역</b><br>
         아래 입력칸에 궁금한 점을 직접 적고 <b>보내기</b>를 누르세요. (예: <code>5톤 45km 야간 요금</code>, <code>구난동의서 열어줘</code>)<br>
-        • <b>English · 中文 · 日本語 · Tiếng Việt</b> 외국어 질문도 그대로 답합니다.<br>
+        • <b>English · 中文 · 日本語 · Tiếng Việt</b> 외국어 질문은 <b>자동 한국어 번역 자막</b>이 붙어 문자로 전달됩니다.<br>
+        • 반대로 답할 때는 <code>"10분 뒤 도착합니다 영어로 번역해줘"</code>처럼 말하거나 적으면 <b>원어 읽어주기 · 복사 · 문자 보내기</b>까지 바로 뜹니다.<br>
         • <b>"내가 문의한 글"</b>이라고 말하거나 입력하면 이전 질문 내역을 다시 볼 수 있습니다.
       </div>
     </div>
@@ -12873,6 +12874,7 @@ var RK_GUIDE_105 = [
   ['대화·음성', '음성으로 실행(계속 듣기) 켜기', '🎙️ 스위치를 켜면 누르지 않아도 말할 때마다 자동 응답', 'fn:rkHfToggle'],
   ['대화·음성', '실시간 반응형 한 번 눌러 말하기', '가운데 녹색 막대를 누르고 바로 말씀하시면 음성 답변', 'fn:startListening'],
   ['대화·음성', '글로 질문 입력해 물어보기', '아래 입력칸에 궁금한 내용을 적고 보내기 클릭', ''],
+  ['대화·음성', '한국어 → 영어·외국어 번역 후 답장 보내기', '"10분 뒤 도착합니다 영어로 번역해줘" → 읽어주기·복사·문자', 'ask:10분 뒤 도착합니다 영어로 번역해줘'],
   ['대화·음성', '영어(English)로 견적·출동 상담', '영어로 질문하면 영어로 바로 안내합니다', 'ask:How much is 5 ton towing for 30km?'],
   ['대화·음성', '중국어(中文)로 견적·출동 상담', '중국어로 질문하면 중국어로 바로 안내합니다', 'ask:5吨拖车30公里多少钱？'],
   ['대화·음성', '일본어(日本語)로 견적·출동 상담', '일본어로 질문하면 일본어로 바로 안내합니다', 'ask:5トンレッカー30kmはいくらですか？'],
