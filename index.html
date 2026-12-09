@@ -38792,10 +38792,10 @@ function flRegionTokens(t) {
   return out;
 }
 function flMatchPartners(loc, svc) {
-  var kinds = [];
-  if (/펑크|타이어/.test(svc)) kinds = ['출장빵꾸', '타이어 매장'];
-  else if (/배터리|에어|시동|잠금/.test(svc)) kinds = ['출장정비', '카센터'];
-  else if (/견인|구난/.test(svc)) kinds = ['렉카·견인'];
+  /* 렉카·견인 업체는 어떤 고장이든 출동할 수 있어 항상 후보에 넣고, 업종별 전문 업체를 함께 본다 */
+  var kinds = ['렉카·견인'];
+  if (/펑크|타이어/.test(svc)) kinds = kinds.concat(['출장빵꾸', '타이어 매장']);
+  else if (/배터리|에어|시동|잠금/.test(svc)) kinds = kinds.concat(['출장정비', '카센터']);
   var toks = flRegionTokens(loc);
   var all = [];
   try { all = rkRegsSorted(rkRegsLoad()); } catch (e) { all = []; }
