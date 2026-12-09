@@ -23856,7 +23856,7 @@ function rkHornPlay(sc, delay) {
         var now = Date.now();
         if (now - rkHorn.at < 1000) return;
         rkHorn.at = now;
-        try { rkHornTone(ctx, Math.max(0.24, rkTvNum(rkBgm.vol, 0.25)) * RK_HORN_GAIN); } catch (e) {}
+        try { rkHornTone(ctx, Math.max(0.09, rkTvNum(rkBgm.vol, 0.25)) * RK_HORN_GAIN); } catch (e) {}
       };
       var tid = 0;
       if (wait > 0) { try { tid = setTimeout(go, wait); } catch (e) { tid = 0; } }
@@ -23886,7 +23886,7 @@ function rkSirenPlay(sc, delay) {
         var now = Date.now();
         if (now - rkSiren.at < 1000) return;               /* 겹쳐 울리지 않게 */
         rkSiren.at = now;
-        try { rkSirenTone(ctx, Math.max(0.24, rkTvNum(rkBgm.vol, 0.25)) * RK_SIREN_GAIN); } catch (e) {}
+        try { rkSirenTone(ctx, Math.max(0.09, rkTvNum(rkBgm.vol, 0.25)) * RK_SIREN_GAIN); } catch (e) {}
       };
       var tid = 0;
       if (wait > 0) { try { tid = setTimeout(go, wait); } catch (e) { tid = 0; } }
