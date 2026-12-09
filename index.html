@@ -21885,8 +21885,22 @@ function rkStandbyStop() {
     try { r.abort(); } catch (e3) {}
   }
 }
+function rkStandbyRelevant(txt, conf) {
+  var s = String(txt || '').replace(/\s+/g, ' ').trim();
+  if (!s || s.length < 2) return false;
+  /* 멀리서 들린 주변 사람 말소리(낮은 인식 신뢰도)는 걸러낸다 */
+  if (typeof conf === 'number' && conf > 0 && conf < 0.70) return false;
+  /* 짧은 감탄사·혼잣말·주변 잡담 무시 */
+  if (/^(?:어|아|음|그|저|이|뭐|왜|응|아니|잠깐|잠시|있잖아|진짜|아이고|어머|세상에|저기|여기|글쎄|몰라|됐어|그냥|허허|하하|ㅋㅋ|ㅎㅎ)+$/.test(s.replace(/\s+/g, ''))) return false;
+  if (typeof rkNavCmdOf === 'function' && rkNavCmdOf(s)) return true;
+  if (typeof rkChatYesCmd === 'function' && rkChatYesCmd(s)) return true;
+  /* 앱 기능·업무·질문 표현이면 바로 통과, 그 외는 5글자 이상 또렷한 문장(conf >= 0.80)만 통과 */
+  if (/렉카|견인|구난|출동|요금|비용|얼마|견적|사고|고장|방전|배터리|밧데리|타이어|펑크|잠금|기름|연료|보험|화재|해상|손해|전화|문자|연결|위치|주소|내비|네비|티맵|카카오|날씨|정체|고속도로|공업사|정비|카센터|맛집|검색|네이버|유튜브|구글|카메라|사진|동의서|계산서|등록|제보|피드백|이용방법|관리자|새로고침|알려|찾아|열어|보여|해\s*줘|해줘|주세요|갈까|어디|몇\s*번|뭐야|무엇/.test(s)) return true;
+  return s.length >= 5 && (!conf || conf >= 0.80);
+}
 function rkStandbyListen() {
   if (rkHfOn || rkChatAskWait || rkChatAskBlocked || document.hidden) return;
+  if (typeof rkTts !== 'undefined' && rkTts && rkTts.on) return;
   if (Date.now() > rkStandbyEndAt) { rkStandbyStop(); return; }
   var SR = rkHfSpeech();
   if (!SR) return;
@@ -21900,17 +21914,19 @@ function rkStandbyListen() {
   rec.maxAlternatives = 1;
   rec.onresult = function (ev) {
     if (sid !== rkStandbySid) return;
-    var heard = '';
+    var heard = '', bestConf = 0;
     try {
       for (var i = ev.resultIndex; i < ev.results.length; i++) {
         if (ev.results[i] && ev.results[i][0] && ev.results[i][0].transcript) {
           heard += ev.results[i][0].transcript;
+          if (typeof ev.results[i][0].confidence === 'number') bestConf = Math.max(bestConf, ev.results[i][0].confidence);
         }
       }
     } catch (e1) {}
     heard = String(heard || '').trim();
     if (!heard || heard.length < 2) return;
     if (rkHfQuietCmd(heard) || rkHfOffCmd(heard)) { rkStandbyStop(); return; }
+    if (!rkStandbyRelevant(heard, bestConf)) return;
     rkStandbyStop();
     try {
       var navCmd = (typeof rkNavCmdOf === 'function') ? rkNavCmdOf(heard) : '';
