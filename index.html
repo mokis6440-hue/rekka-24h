@@ -15417,6 +15417,7 @@ function rkAiAsk(text, low) {
   if (!q || q.length > 200) return false;
 
   var ctx = rkAiCtxText();
+  var lctx = rkLearnCtx();            /* v81 — 학습 로그에 남길 직전 맥락 */
   var hist = rkAiHist.slice(-8);
   /* 지금 말한 것과 같은 마지막 발언은 중복이니 뺀다 */
   try {
@@ -15434,6 +15435,7 @@ function rkAiAsk(text, low) {
     rkAiBusy = false;
     try { if (timer) clearTimeout(timer); } catch (eT) {}
     try { console.warn('[RK-AI] 폴백:', reason); } catch (eW) {}
+    try { rkLearnLog('fallback', q, reason, lctx); } catch (eLg1) {}
     if (reason === 'quota_exhausted' || reason === 'unauthorized' || reason === 'forbidden'
         || reason === 'payment_required' || reason === 'no_api_key') {
       rkAiDownUntil = Date.now() + 10 * 60 * 1000;        /* 잔액 0원·키 문제 — 10분은 조용히 v75 로만 */
@@ -15467,6 +15469,10 @@ function rkAiAsk(text, low) {
       done = true;
       rkAiBusy = false;
       try { if (timer) clearTimeout(timer); } catch (eT2) {}
+      try {
+        rkLearnLog('unmatched', q, 'ai:' + String(j.intent || 'chat')
+          + (j.command ? ':' + String(j.command).slice(0, 24) : ''), lctx);
+      } catch (eLg2) {}
       rkAiShow(j);
     }).catch(function (e) {
       finFail(/abort/i.test(String((e && e.message) || '')) ? 'timeout' : 'network');
@@ -17958,8 +17964,128 @@ function rkMemFixLearn(text) {
   if (o.fixes.length > 30) o.fixes = o.fixes.slice(-30);
   rkMemSave(o);
   rkMemBump('place', b);
+  /* v81 — 정정한 표현은 서버 학습 로그에도 남긴다(모든 사용자에게 적용할 재료) */
+  try { rkLearnLog('correction', t, b, 'from:' + a); } catch (eLc) {}
   return true;
 }
+
+/* ══ v81 오타·미인식 자동 습득 — 서버 학습 로그 ══════════════════════════════
+   · 이 폰에만 쌓이는 자동 기억(rk-auto-memory-v1)과 달리, 알아듣지 못한 말·정정·오인식·
+     AI 폴백을 조용히 모아 서버(/api/learn/log)로 보낸다. 다음 업데이트에서 오인식 사전과
+     의도 매칭을 넓혀 모든 사용자에게 한꺼번에 적용하는 재료가 된다.
+   · 보내기 전에 이 폰에서 개인정보(휴대폰·일반전화·주민번호·카드·이메일·긴 숫자)를 가린다.
+   · 서버·네트워크가 안 되면 조용히 버린다 — 앱 동작에는 영향이 없다(에러 표시 없음). */
+var RK_LEARN_URL = RK_AI_URL + '/api/learn/log';
+var RK_LEARN_QKEY = 'rk-learn-q-v1';
+var RK_LEARN_MAXQ = 40;        /* 이 폰에 쌓아 두는 최대 건수 */
+var RK_LEARN_BATCH = 12;       /* 한 번에 보내는 최대 건수 */
+var RK_LEARN_GAP = 30000;      /* 두 번 보내는 최소 간격(ms) */
+var rkLearnTimer = null, rkLearnLastTry = 0, rkLearnBusy = false;
+
+function rkLearnMask(v, max) {
+  var t = String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  t = t.replace(/\d{6}[-\s]?[1-4]\d{6}/g, '******-*******');
+  t = t.replace(/\d{4}[-\s]\d{4}[-\s]\d{4}[-\s]\d{4}/g, '****-****-****-****');
+  t = t.replace(/(?:\+?82[-\s]?)?0?1[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/g, '***-****-****');
+  t = t.replace(/(^|[^0-9])0\d{1,2}[-.\s]\d{3,4}[-.\s]\d{4}(?![0-9])/g, '$1***-****-****');
+  t = t.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '***@***');
+  t = t.replace(/\d{6,}/g, '******');
+  return t.slice(0, max || 160);
+}
+
+/* 지금 맥락(장소·인물·직전 발화) 한 줄 — 학습 기록의 문맥 칸 */
+function rkLearnCtx() {
+  var out = [];
+  try { var p = rkCtxGetPlace(20 * 60000); if (p && p.name) out.push('장소:' + p.name); } catch (e1) {}
+  try { var pr = rkCtxGetPerson(); if (pr && pr.name) out.push('인물:' + pr.name); } catch (e2) {}
+  try {
+    for (var i = rkAiHist.length - 1; i >= 0; i--) {
+      var h = rkAiHist[i];
+      if (h && h.role === 'user' && h.content) { out.push('직전:' + String(h.content).slice(0, 40)); break; }
+    }
+  } catch (e3) {}
+  return rkLearnMask(out.join(' / '), 120);
+}
+function rkLearnQueue() {
+  try {
+    var q = JSON.parse(localStorage.getItem(RK_LEARN_QKEY) || '[]');
+    return Object.prototype.toString.call(q) === '[object Array]' ? q : [];
+  } catch (e) { return []; }
+}
+function rkLearnQueueSave(q) {
+  try { localStorage.setItem(RK_LEARN_QKEY, JSON.stringify(q.slice(-RK_LEARN_MAXQ))); } catch (e) {}
+}
+function rkLearnLog(kind, raw, fixed, ctx) {
+  try {
+    var k = String(kind || '');
+    if (!/^(misheard|correction|unmatched|fallback)$/.test(k)) return false;
+    var r = rkLearnMask(raw, 160);
+    if (!r) return false;
+    var ev = {ts: Date.now(), kind: k, raw: r, fixed: rkLearnMask(fixed, 80),
+              context: (ctx != null && ctx !== '') ? rkLearnMask(ctx, 120) : rkLearnCtx(), ver: 'v81'};
+    var q = rkLearnQueue(), last = q[q.length - 1];
+    if (last && last.kind === ev.kind && last.raw === ev.raw && last.fixed === ev.fixed) return true;
+    q.push(ev);
+    rkLearnQueueSave(q);
+    rkLearnSchedule(q.length >= 8 ? 2500 : 20000);
+    return true;
+  } catch (e) { return false; }
+}
+function rkLearnSchedule(ms) {
+  try { clearTimeout(rkLearnTimer); } catch (e) {}
+  rkLearnTimer = setTimeout(function () { rkLearnFlush(); }, ms || 20000);
+}
+function rkLearnFlush(force) {
+  if (!RK_LEARN_URL || rkLearnBusy) return false;
+  var q = rkLearnQueue();
+  if (!q.length) return false;
+  var now = Date.now();
+  if (!force && now - rkLearnLastTry < RK_LEARN_GAP) { rkLearnSchedule(RK_LEARN_GAP); return false; }
+  rkLearnLastTry = now;
+  var batch = q.slice(0, RK_LEARN_BATCH);
+  rkLearnBusy = true;
+  try {
+    fetch(RK_LEARN_URL, {
+      method: 'POST', mode: 'cors', keepalive: true,
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ver: 'v81', events: batch})
+    }).then(function (r) {
+      return (r && r.ok) ? r.json() : null;
+    }).then(function (j) {
+      rkLearnBusy = false;
+      if (!j || j.ok !== true) { rkLearnSchedule(60000); return; }
+      var left = rkLearnQueue();
+      for (var i = 0; i < batch.length; i++) {
+        for (var x = 0; x < left.length; x++) {
+          if (left[x] && left[x].ts === batch[i].ts && left[x].kind === batch[i].kind
+              && left[x].raw === batch[i].raw) { left.splice(x, 1); break; }
+        }
+      }
+      rkLearnQueueSave(left);
+      if (left.length) {
+        /* 남은 것이 있으면 간격을 기다리지 않고 이어서 비운다(한 번에 12건까지) */
+        try { clearTimeout(rkLearnTimer); } catch (eT3) {}
+        rkLearnTimer = setTimeout(function () { rkLearnFlush(true); }, 5000);
+      }
+    }).catch(function () {
+      rkLearnBusy = false;
+      rkLearnSchedule(120000);
+    });
+  } catch (e) { rkLearnBusy = false; return false; }
+  return true;
+}
+(function () {
+  try {
+    if (rkLearnQueue().length) setTimeout(function () { rkLearnFlush(true); }, 6000);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { try { rkLearnFlush(true); } catch (e) {} }
+    });
+    window.addEventListener('pagehide', function () {
+      try { rkLearnFlush(true); } catch (e) {}
+    });
+  } catch (e) {}
+})();
 
 
 /* '1티맵'·'2번 정재초등학교'처럼 항목 번호를 붙여 말해도 내용만 남긴다 */
@@ -31300,7 +31426,10 @@ function rkFixPlaceSpeech(t) {
 }
 
 function handleUser(raw, fromVoice) {
-  var t = rkFixPlaceSpeech(String(raw || '').trim());
+  var rawT = String(raw || '').trim();
+  var t = rkFixPlaceSpeech(rawT);
+  /* v81 — 음성인식이 비틀어 놓은 것을 바로잡았으면 서버 학습 로그에 남긴다 */
+  if (t && t !== rawT) { try { rkLearnLog('misheard', rawT, t, rkLearnCtx()); } catch (eLg0) {} }
   if (!t) return;
   try { window.__rkLastVoice = fromVoice ? Date.now() : 0; } catch (eLv) {}   /* v70(#29858) — 말로 물었는지 */
   helloStop();
@@ -34905,6 +35034,8 @@ function rkEmergRun(text) {
   /* v76 — 규칙으로 잡히지 않은 자유로운 대화·복합 맥락·모호한 표현은 AI 두뇌가 답한다.
      Worker 가 실패·타임아웃·잔액소진이면 그 안에서 조용히 아래 v75 답변으로 넘어간다(에러 표시 없음). */
   if (rkAiAsk(text, low)) return;
+  /* v81 — AI 가 꺼져 있거나 못 쓸 때도 '못 알아들은 말'로 남긴다 */
+  try { rkLearnLog('unmatched', text, 'rule', rkLearnCtx()); } catch (eLg3) {}
   /* 본업(자동차) 질문만 상세 안내, 그 밖의 일상 질문은 묻는 것만 짧게 답한다 */
   if (isBizAsk(low)) replyVersatile(low);
   else replyLife(low);
