@@ -24143,12 +24143,21 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
       if (camBox) {
         camBox.hidden = false;
         camBox.textContent = outTxt;
+        var btnRow = document.createElement('div');
+        btnRow.style.cssText = 'display:flex;gap:6px;margin-top:8px;';
         var nextBtn = document.createElement('button');
         nextBtn.type = 'button';
-        nextBtn.textContent = '📷 다음 사진 계속 찍기';
-        nextBtn.style.cssText = 'display:block;width:100%;margin-top:8px;padding:8px 10px;border-radius:10px;border:none;background:#0284c7;color:#fff;font-size:13px;font-weight:700;cursor:pointer;';
+        nextBtn.textContent = '📷 다음 사진 찍기';
+        nextBtn.style.cssText = 'flex:1;padding:8px 8px;border-radius:10px;border:none;background:#0284c7;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;';
         nextBtn.onclick = function () { try { rkCamRetake(); } catch (e) {} };
-        camBox.appendChild(nextBtn);
+        var galBtn = document.createElement('button');
+        galBtn.type = 'button';
+        galBtn.textContent = '🖼️ 갤러리 사진 추가';
+        galBtn.style.cssText = 'flex:1;padding:8px 8px;border-radius:10px;border:1px solid #94a3b8;background:#fff;color:#0f172a;font-size:12.5px;font-weight:700;cursor:pointer;';
+        galBtn.onclick = function () { try { if (typeof rkCamDeviceGallery === 'function') rkCamDeviceGallery(); else if (typeof pickFromGallery === 'function') pickFromGallery(); } catch (e) {} };
+        btnRow.appendChild(nextBtn);
+        btnRow.appendChild(galBtn);
+        camBox.appendChild(btnRow);
       }
       try { say((res.carType ? res.carType + '으로 보이며, ' : '') + (cranes > 0 ? '렉카 ' + cranes + '대, ' : '') + (under ? '하체작업 부위가 확인됐어요.' : '판독 결과를 화면에 띄웠어요.')); } catch (eSay) {}
     }).catch(function () {
