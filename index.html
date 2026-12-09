@@ -38640,7 +38640,7 @@ function flBulkFile(input) {
   };
   try { fr.readAsArrayBuffer(f); } catch (e) { fr.readAsText(f, 'utf-8'); }
 }
-/* 두 번 눌러 확인 — 미니앱 화면에는 confirm() 창이 없어서 어디서나 같은 방식으로 확인한다 */
+/* 두 번 눌러 확인 — 미니앱 화면에는 확인 창이 뜨지 않아서 어디서나 같은 방식으로 확인한다 */
 function flConfirmTwice(btn, key, msg, fn) {
   if (rkFl.askKey === key && Date.now() - rkFl.askAt < 6000) {
     rkFl.askKey = ''; rkFl.askAt = 0;
