@@ -23315,14 +23315,14 @@ var RK_BGM_FILES = { heavy: 'bgm-heavy-engine.mp3?v=91', drive: 'bgm-drive.mp3?v
 var RK_TV_BASE = 'assets/';
 var RK_TV_STEP = 0.01;        /* v69(#29611 · #29623) — 10% 아래는 1%씩 미세 조절 */
 var RK_TV_VOLMIN = 0.01;      /* 최소 1% */
-var RK_BGM_KEY = 'rk-bgm-v4'; /* v91 — 기본 볼륨 1% 고정 (파일 자체 음량 보강) */
+var RK_BGM_KEY = 'rk-bgm-v5'; /* v92 — 기본 볼륨 3% 적용 */
 var RK_BGM_ON = true;         /* 미니앱처럼 음악 파일을 함께 담지 못하는 곳은 false (TV 화면만) */
 var RK_TV_FADE = 220;         /* 영상 크로스페이드(ms) — 전환 잔상 최소화 */
 var RK_TV_LEAD = 0.25;        /* 영상이 끝나기 몇 초 전에 다음 편으로 넘어가기 시작할지 */
 var RK_BGM_FADE = 1200;       /* 배경음악 크로스페이드(ms) — 노래 한 곡이 끝나듯 */
 
 var rkTv = { mode: 'tv', fails: 0, i: 0, bad: 0, dir: '', dirAt: 0, act: 0, xfade: 0, wait: 0, preBad: 0, turn: 0 };
-var rkBgm = { vol: 0.01, off: false, mood: '', el: null, els: [null, null], act: 0, blocked: false, duck: 0, fade: null, ready: false, started: false };
+var rkBgm = { vol: 0.03, off: false, mood: '', el: null, els: [null, null], act: 0, blocked: false, duck: 0, fade: null, ready: false, started: false };
 
 /* ── 영상 레이어 두 장 | 소리 레이어 두 장 ── */
 function rkTvLayers() {
@@ -23375,7 +23375,7 @@ function rkBgmLoad() {
     if (!raw) return;
     var o = JSON.parse(raw) || {};
     if (o.off) rkBgm.off = true;
-    if (o.vol != null) rkBgm.vol = Math.min(1, Math.max(RK_TV_VOLMIN, rkTvNum(o.vol, 0.01)));
+    if (o.vol != null) rkBgm.vol = Math.min(1, Math.max(RK_TV_VOLMIN, rkTvNum(o.vol, 0.03)));
   } catch (e) {}
 }
 function rkBgmSave() {
@@ -23700,7 +23700,7 @@ function rkSirenStopSound() {
 /* 사이렌 한 번 — wail 두 번 위에 yelp 세 번. 두 겹 톤을 로우패스로 눌러 귀에 거슬리지 않게. */
 function rkSirenTone(ctx, level) {
   rkSirenStopSound();                             /* 겹쳐 울리지 않게 이전 소리만 걷는다(반복 예약은 유지) */
-  level = Math.max(0.006, Math.min(0.6, rkTvNum(level, 0.12)));
+  level = Math.max(0.003, Math.min(0.3, rkTvNum(level, 0.12) * 0.5));
   var t0 = ctx.currentTime + 0.04;
   var len = RK_SIREN_LEN;
   var master = ctx.createGain();
