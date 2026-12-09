@@ -9136,13 +9136,13 @@
   /* v75 — 원스톱: 지정 번호로 바로 문자 보내기 */
   .qi-smsrow { flex: 0 0 auto; margin-top: 8px; }
   .qi-smsrow[hidden] { display: none; }
-  .qi-sms {
+  .qi-smsend {
     display: block; padding: 12px 10px; text-align: center; border-radius: 12px;
     border: 1.5px solid #86efac; background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
     color: #166534; font-family: inherit; font-size: 13px; font-weight: 900;
     letter-spacing: -0.3px; text-decoration: none; -webkit-tap-highlight-color: transparent;
   }
-  .qi-sms:active { transform: translateY(1px); }
+  .qi-smsend:active { transform: translateY(1px); }
   /* ══ v54(#25852·#25859·#25864·#25869·#25874·#25879·#25884·#25889·#25894·#25899·#25904·#25909·#25914·#25919·#25952)
      ✍️ 구난동의서 — '표준요금계산서 | 구난동의서' 선택 팝업 · 법정 [별지 제15호서식] 서식 ·
      큰 화면 전자서명 · 현장 동의 녹음 · 완제품 PNG ══ */
@@ -12065,7 +12065,7 @@
       <button type="button" class="qz-lbl" id="qi-zoom-lbl" onclick="qzReset()" aria-label="배율 100%로 되돌리기">100%</button>
     </div>
     <div class="qi-smsrow" id="qi-smsrow" hidden>
-      <a class="qi-sms" id="qi-sms" href="sms:">📩 문자 보내기</a>
+      <a class="qi-smsend" id="qi-sms" onclick="return rkQuoteSmsTap(event)">📩 문자 보내기</a>
     </div>
     <div class="qi-acts">
       <button type="button" class="qi-save" onclick="quoteImgDownload()">⬇️ 내 폰에 저장</button>
@@ -16196,7 +16196,7 @@ function replyNearbyNav(item) {
 /* ══ v75 — 원스톱: 차종·장비 + 목적지 + 견인요금 + 번호 + '표 보내줘' 한 문장 ══
    "4륜 RV차량 셀프로더 매송ic까지 견인요금 01000000000번호로 표 보내줘"
    ① 현재 위치 → 목적지 도로 거리  ② 차종·장비를 반영한 국토부 표준요금
-   ③ 표준요금표 PNG 생성(미리보기)  ④ 지정 번호 문자(sms:) + 저장 | 공유 버튼 */
+   ③ 표준요금표 PNG 생성(미리보기)  ④ 지정 번호 문자 + 저장 | 공유 버튼 */
 var RK_OS_NUM1 = /(?:^|[^0-9])(01[016789]|02|0[3-9]\d)[-.\s]?(\d{3,4})[-.\s]?(\d{4})(?![0-9])/;
 var RK_OS_NUM2 = /(?:^|[^0-9])(1[5-9]\d{2})[-.\s]?(\d{4})(?![0-9])/;
 function rkOsNumText(d) {
@@ -16363,7 +16363,7 @@ function rkOneStopRun(o) {
         if (bub) { try { bub._imgModelMake = function () { return model; }; } catch (eIM) {} }
         try {
           quoteImgOpen(pack.url,
-            '⬇️ 내 폰에 저장 | 📤 바로 공유로 표를 보내고, 아래 📩 버튼을 누르면 ' + o.num.text + ' 번호로 요금 요약 문자가 열립니다.',
+            '⬇️ 내 폰에 저장 | 📤 바로 공유로 표를 보내고, 아래 📩 버튼으로 ' + o.num.text + ' 번호에 보낼 요금 요약 문자를 준비하세요.',
             '🖼️ ' + o.dest + ' 표준요금표', {smsTo: o.num.digits, smsBody: body});
         } catch (eO) {}
         /* 답변 말풍선 — 요약 + 문자 | 표 | 내비 버튼 */
@@ -16374,7 +16374,7 @@ function rkOneStopRun(o) {
               + '\n· 거리: 현재 위치 → ' + o.dest + ' 약 ' + r.km + 'km'
               + (r.mins ? ' (차로 약 ' + rkMinText(r.mins) + ')' : '')
               + '\n· 합계: ' + won0(model.total) + ' (부가세 포함 · 국토교통부 표준요금)';
-        lines += '\n\n표는 위 미리보기에서 저장·공유하시고, 아래 📩 버튼을 누르면 ' + o.num.text + ' 번호로 요금 요약 문자가 바로 열립니다.';
+        lines += '\n\n표는 위 미리보기에서 저장·공유하시고, 아래 버튼을 누르면 ' + o.num.text + ' 번호로 보낼 요금 요약 문자가 준비됩니다.';
         if (r.how === 'straight') lines += '\n※ 지도 경로를 받지 못해 직선거리에 도로 보정(×1.28)을 적용한 값입니다.';
         if (bub && bub.parentNode) { try { setBubText(bub, lines); } catch (eB) { bub = addBub('ai', lines); } }
         else bub = addBub('ai', lines);
@@ -16394,7 +16394,7 @@ function rkOneStopRun(o) {
             if (ev && ev.preventDefault) ev.preventDefault();
             try {
               quoteImgOpen(quoteImgState.src,
-                '⬇️ 내 폰에 저장 | 📤 바로 공유로 표를 보내고, 아래 📩 버튼을 누르면 ' + o.num.text + ' 번호로 요금 요약 문자가 열립니다.',
+                '⬇️ 내 폰에 저장 | 📤 바로 공유로 표를 보내고, 아래 📩 버튼으로 ' + o.num.text + ' 번호에 보낼 요금 요약 문자를 준비하세요.',
                 '🖼️ ' + o.dest + ' 표준요금표', {smsTo: o.num.digits, smsBody: body});
             } catch (e3) {}
           };
@@ -27854,6 +27854,20 @@ function quoteImgOpen(src, sub, title, opt) {
 function closeQuoteImg() {
   var sheet = document.getElementById('qimg-sheet');
   if (sheet) sheet.hidden = true;
+}
+/* v75 — 문자 버튼: 웹은 문자 링크, 문자 앱을 열 수 없는 곳(미니앱)은 내용 복사 */
+function rkQuoteSmsTap(ev) {
+  var a = document.getElementById('qi-sms');
+  if (!a) return true;
+  if (a.getAttribute('href')) return true;          /* 문자 링크 — 그대로 문자 앱을 연다 */
+  if (ev && ev.preventDefault) ev.preventDefault();
+  var body = a.getAttribute('data-body') || '';
+  try {
+    copyText(body, function (ok) {
+      setToast(ok ? '📋 문자 내용을 복사했어요. 문자·카톡에 붙여 넣어 보내 주세요.' : '길게 눌러 복사해 주세요.');
+    });
+  } catch (e) {}
+  return false;
 }
 function quoteImgDownload() {
   var st = quoteImgState;
