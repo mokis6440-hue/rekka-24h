@@ -30416,20 +30416,24 @@ function respond(text) {
   /* v48(#24622 · #24730) — '… 탭으로 연결해 줘' | '… 열어 줘' | '… 띄워 줘'는 전화 연결이 아니라
      그 창을 바로 연다. (표준요금계산서 · 상세 안내 | FAQ · 차량 정보 입력 · 위치 추가 ·
       요금 이미지 · 문의했던 글 · 설치 안내 · 전화 연결 선택 창) */
+  /* v74 — 바로 앞 질문(_lastAsk)에 창 이름이 없으면 이번에 말한 글로도 본다
+     ('견인 요금' 다음에 '표로 보여줘' → 요금표 이미지) */
   var rkPk = rkPanelOf(rkRawAsk);
+  var rkPkSrc = rkRawAsk;
+  if (!rkPk) { rkPkSrc = String(text || ''); rkPk = rkPanelOf(rkPkSrc); }
   /* v55(#26116 · #26127) — '내 차 등록 · 고객 등록 · 출동 업체 등록 · 업체 등록'은 되묻지 않고 바로 연다 */
   if (rkPk === 'custreg' || rkPk === 'partnerreg') { awaiting = ''; rkPanelRun(rkPk); return; }
   /* v56(#26341 · #26346) — '홈택스 · 세금계산서'는 되묻지 않고 바로 발행 준비(공급가액 | 세액)를 연다 */
   if (rkPk === 'hometax') { awaiting = ''; rkPanelRun('hometax'); return; }
   if (rkPk === 'asks') { awaiting = ''; rkShowMyAsks(); return; }
-  if (rkPk && RK_OPEN_VERB.test(rkRawAsk)) {
+  if (rkPk && RK_OPEN_VERB.test(rkPkSrc)) {
     awaiting = '';
     /* v49(#24939 · #24945) '견적서 만들어 줘'는 전문 상담이 아니라 견적서(요금 안내표) | 계산서로 */
-    if (/견적서/.test(rkRawAsk) && !/이미지|팩스|문자|메일|저장|공유/.test(rkRawAsk)) { rkQuoteDocRun(rkPk); return; }
+    if (/견적서/.test(rkPkSrc) && !/이미지|팩스|문자|메일|저장|공유/.test(rkPkSrc)) { rkQuoteDocRun(rkPk); return; }
     rkPanelRun(rkPk);
     return;
   }
-  if (rkPk && rkPanelBare(rkRawAsk)) { awaiting = ''; rkAskPanel(rkPk); return; }
+  if (rkPk && rkPanelBare(rkPkSrc)) { awaiting = ''; rkAskPanel(rkPk); return; }
 
   /* v48(#24706 · #24718) — 요금 계산과 '이미지로 띄워 줘'를 한 문장에 받았으면
      답변을 만든 뒤 그 요금 안내표 PNG 미리보기까지 이어서 연다. */
