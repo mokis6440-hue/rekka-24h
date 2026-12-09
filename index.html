@@ -23318,7 +23318,7 @@ var RK_TV_SCENES = [
   { f: 'xcient-6-winter.mp4?v=85',  bgm: 'drive', badge: '❄️ 겨울 눈길', siren: 1, sirenAt: [2.6], beam: [64, 71, 72], beamAt: 0.4 },
   { f: 'xcient-7-traffic.mp4?v=85', bgm: 'drive', badge: '🚨 정체 긴급출동', drama: 1, horn: 1, hornAt: [1.2, 4.1], beam: [65, 72, 72], beamAt: 0.3 },
   { f: 'xcient-8-reverse.mp4?v=99', bgm: 'idle',  badge: '🚧 대형트럭 구난 · 드론뷰', drama: 1, siren: 1, sirenAt: [0.6], beam: [64, 71, 71], beamAt: 0.4 },
-  { f: 'xcient-9-crane.mp4?v=99',   bgm: 'idle',  badge: '🏗️ 크레인 구난 · 드론뷰', drama: 1, siren: 1, sirenAt: [2.8], beam: [64, 71, 71], beamAt: 0.4 }
+  { f: 'xcient-9-crane.mp4?v=99',   bgm: 'idle',  badge: '🏗️ 크레인 구난 · 드론뷰', drama: 1, beam: [64, 71, 71], beamAt: 0.4 }
 ];
 var RK_BGM_FILES = { heavy: 'bgm-heavy-engine.mp3?v=95', drive: 'bgm-drive.mp3?v=91', rain: 'bgm-rain.mp3?v=91', idle: 'bgm-idle.mp3?v=91' };
 var RK_TV_BASE = 'assets/';
@@ -24111,6 +24111,7 @@ function rkTvScene(n, autoplay) {
   if (f) { f.setAttribute('data-scene', String(i + 1)); f.classList.toggle('tv-drama', !!sc.drama); }
   rkTv.turn++;
   rkBeam.key = '';
+  rkSirenHalt(); rkHornHalt();
   rkTvPreload();
   rkBgmPlay(sc.bgm, true);
   rkSirenPlay(sc, sc.sirenAt);                 /* v69 — 7편·8편이면 경광등 사이렌 */
@@ -24204,6 +24205,7 @@ function rkTvXfade() {
     rkTv.act = (els.indexOf(to) >= 0) ? els.indexOf(to) : rkTv.act;
     rkTv.turn++;
     rkBeam.key = '';
+    rkSirenHalt(); rkHornHalt();
     rkBgmPlay(sc.bgm, true);
     rkSirenPlay(sc, sc.sirenAt);               /* v69 — 새 장면이 7편·8편이면 사이렌 */
     rkHornPlay(sc, sc.hornAt);                 /* v69 — 7편이면 1.2초 뒤 에어혼 */
@@ -24250,6 +24252,7 @@ function rkTvEndedFallback() {
   if (p && p.then) p['catch'](function () { rkTvBlocked(); });
   rkTv.turn++;
   rkBeam.key = '';
+  rkSirenHalt(); rkHornHalt();
   rkBgmPlay(sc.bgm, true);
   rkSirenPlay(sc, sc.sirenAt);                 /* v69 — 7편·8편이면 사이렌 */
   rkHornPlay(sc, sc.hornAt);                   /* v69 — 7편이면 에어혼 */
