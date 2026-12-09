@@ -14200,12 +14200,12 @@ function closeGuideSheet() {
         <button type="button" id="vs-note-mic" onclick="vsNoteVoice()" style="padding:7px 9px;border-radius:8px;border:1px solid #94a3b8;background:#f1f5f9;font-size:12px;font-weight:700;color:#0f172a;cursor:pointer;white-space:nowrap;">🎤 말로</button>
       </div>
     </div>
-    <div style="padding:8px 12px 12px;display:flex;flex-direction:column;gap:8px;">
+    <div style="padding:8px 12px 24px;display:flex;flex-direction:column;gap:8px;">
       <button type="button" onclick="vsRunAnalysis()" style="width:100%;padding:11px;border-radius:12px;border:none;background:#1d4ed8;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">🔍 등록된 사진 AI 판독 · 견적 계산</button>
       <div id="vs-result-box" hidden style="padding:10px 12px;border-radius:12px;background:#f0f9ff;border:1px solid #bae6fd;font-size:12.5px;line-height:1.55;color:#0f172a;white-space:pre-line;"></div>
       <div style="display:flex;gap:6px;">
-        <button type="button" onclick="closeVisionSheet(); if(typeof openCalculator==='function') openCalculator(window._vsLastTier||0);" style="flex:1;padding:10px 8px;border-radius:10px;border:none;background:#0f172a;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">🧾 표준요금계산서</button>
-        <button type="button" onclick="closeVisionSheet(); if(typeof ask==='function') ask('표로 보여줘');" style="flex:1;padding:10px 8px;border-radius:10px;border:1px solid #94a3b8;background:#fff;color:#0f172a;font-size:13px;font-weight:700;cursor:pointer;">📊 간단요금표</button>
+        <button type="button" onclick="vsOpenCalc()" style="flex:1;padding:11px 8px;border-radius:10px;border:none;background:#0f172a;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">🧾 표준요금계산서</button>
+        <button type="button" onclick="vsOpenTable()" style="flex:1;padding:11px 8px;border-radius:10px;border:1px solid #94a3b8;background:#fff;color:#0f172a;font-size:13px;font-weight:700;cursor:pointer;">📊 간단요금표</button>
       </div>
     </div>
   </div>
@@ -24179,16 +24179,120 @@ window.vsRenderThumbs = function () {
     box.appendChild(wrap);
   });
 };
+window.vsOpenCalc = function () {
+  closeVisionSheet();
+  try {
+    if (typeof window.openCalculator === 'function') window.openCalculator(window._vsLastTier || 0);
+    else {
+      var cbtn = document.getElementById('calc-open-btn');
+      if (cbtn) cbtn.click();
+    }
+  } catch (e) {}
+};
+window.vsOpenTable = function () {
+  closeVisionSheet();
+  try {
+    if (typeof window.ask === 'function') { window.ask('표로 보여줘'); return; }
+    var qi = document.getElementById('q');
+    var sb = document.getElementById('send');
+    if (qi && sb) { qi.value = '표로 보여줘'; sb.click(); }
+  } catch (e) {}
+};
 window.vsRunAnalysis = function () {
   var shots = window._rkSceneShots || [];
   if (!shots.length) {
     setToast('먼저 📷 사진 찍기 또는 🖼️ 갤러리 추가로 사진을 1장 이상 등록해 주세요.');
     return;
   }
-  var latest = shots[shots.length - 1];
   var rbox = document.getElementById('vs-result-box');
-  if (rbox) { rbox.hidden = false; rbox.textContent = '🔍 등록된 사진(' + shots.length + '장 중 최신)을 AI로 판독하고 있어요…'; }
-  rkAnalyzeLastPhoto(latest, { keepCamera: true, resultBoxId: 'vs-result-box' });
+  if (shots.length === 1) {
+    if (rbox) { rbox.hidden = false; rbox.textContent = '🔍 등록된 사진(1장)을 AI로 판독하고 있어요…'; }
+    rkAnalyzeLastPhoto(shots[0], { keepCamera: true, resultBoxId: 'vs-result-box', hideButtons: true });
+    return;
+  }
+  var targets = shots.slice(0, 8);
+  if (rbox) { rbox.hidden = false; rbox.textContent = '🔍 등록된 사진 ' + shots.length + '장을 종합 판독하고 있어요… (차종·하체·계기판 거리)'; }
+  var tasks = targets.map(function (f) {
+    return new Promise(function (resolve) {
+      rkImgToDataUrl(f, function (dataUrl) {
+        if (!dataUrl) { resolve(null); return; }
+        fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/vision', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ image: dataUrl })
+        }).then(function (r) { return r.json(); }).then(function (j) {
+          resolve(j && j.ok && j.result ? j.result : null);
+        }).catch(function () { resolve(null); });
+      });
+    });
+  });
+  Promise.all(tasks).then(function (arr) {
+    var bestTier = 0, bestCar = '', maxCranes = 0, anyUnder = false, underDetails = [], sums = [], odos = [];
+    for (var i = 0; i < arr.length; i++) {
+      var res = arr[i];
+      if (!res) continue;
+      var t = parseInt(res.tier, 10) || 0;
+      var cr = parseInt(res.cranes, 10) || 0;
+      var odo = parseInt(res.odometerKm, 10) || 0;
+      if (odo > 100 && odo < 9999999) odos.push(odo);
+      if (t > bestTier) { bestTier = t; bestCar = res.carType || bestCar; }
+      else if (t === bestTier && !bestCar && res.carType) { bestCar = res.carType; }
+      if (cr > maxCranes) maxCranes = cr;
+      if (res.undercar) {
+        anyUnder = true;
+        if (res.undercarDetail && underDetails.indexOf(res.undercarDetail) < 0) underDetails.push(res.undercarDetail);
+      }
+      if (res.summary && sums.length < 4) sums.push('[' + (i + 1) + '] ' + res.summary);
+    }
+    var driveKm = 0;
+    if (odos.length >= 2) {
+      var minOdo = Math.min.apply(null, odos), maxOdo = Math.max.apply(null, odos);
+      if (maxOdo > minOdo && (maxOdo - minOdo) <= 1500) driveKm = maxOdo - minOdo;
+    }
+    var vn = document.getElementById('vs-note-inp');
+    var camNoteEl = document.getElementById('cam-note-input');
+    var camNote = (vn && vn.value.trim()) || (camNoteEl && camNoteEl.value.trim()) || '';
+    var lines = ['🔍 현장 사진 ' + shots.length + '장 종합 판독 결과'];
+    if (bestCar || bestTier) lines.push('• 추정 차종·톤수: ' + (bestCar || (bestTier + '구간')) + (bestTier >= 1 && bestTier <= 5 ? ' (' + bestTier + '구간)' : ''));
+    else lines.push('• 추정 차종·톤수: 확인된 사고차 없음');
+    lines.push('• 작업 형태: ' + (maxCranes > 1 ? ('대형 렉카 ' + maxCranes + '대 확인') : '일반 견인 작업 (구난 없음)'));
+    lines.push('• 하체작업(챔버·에어·샤프트): ' + (anyUnder ? ('필요/감지 — ' + (underDetails.join(', ') || '샤프트/하체작업')) : '특이 부위 미감지'));
+    if (driveKm > 0) lines.push('• 🧭 계기판 이동거리: ' + driveKm + 'km (ODO ' + Math.min.apply(null, odos).toLocaleString() + ' → ' + Math.max.apply(null, odos).toLocaleString() + 'km)');
+    else if (odos.length === 1) lines.push('• 🧭 계기판 ODO: ' + odos[0].toLocaleString() + 'km (전·후 2장 시 자동 거리 산출)');
+    if (sums.length) lines.push('• 현장 요약:\n  ' + sums.join('\n  '));
+    if (camNote) {
+      lines.push('• 📝 특이사항: ' + camNote);
+      var extraWon = 0;
+      camNote.replace(/(\d+(?:\.\d+)?)\s*만\s*원/g, function (_, n) { extraWon += Math.round(parseFloat(n) * 10000); return _; });
+      camNote.replace(/(\d{1,3}(?:,\d{3})+|\d{4,})\s*원/g, function (_, n) { extraWon += parseInt(String(n).replace(/,/g, ''), 10) || 0; return _; });
+      if (extraWon > 0 && typeof krw === 'function') lines.push('  ↳ 별도 정산 비용 합계: ' + krw(extraWon));
+    }
+    if (bestTier >= 1 && bestTier <= 5 && typeof TOW_BASE !== 'undefined' && typeof TOW_PER_KM !== 'undefined' && typeof hbFee === 'function') {
+      try {
+        var useKm = driveKm > 0 ? driveKm : 10;
+        var base10 = TOW_BASE[bestTier - 1] || 0;
+        var addKmFee = useKm > 10 ? (useKm - 10) * (TOW_PER_KM[bestTier - 1] || 0) : 0;
+        var hb1 = anyUnder ? hbFee(bestTier) : 0;
+        var tot = base10 + addKmFee + hb1;
+        lines.push('');
+        lines.push('💰 국토부 표준 견적 (' + bestTier + '구간 · ' + useKm + 'km 견인): ' + krw(tot) + (anyUnder ? ' (하체작업 1건 ' + krw(hb1) + ' 포함)' : ''));
+        var c = qctx();
+        c.tier = bestTier; c.km = useKm; c.hb = anyUnder; c.hbN = anyUnder ? 1 : 0;
+        window._vsLastTier = bestTier;
+        if (typeof rkVehSaid !== 'undefined' && bestCar) { rkVehSaid.car = bestCar + (anyUnder ? ' 하체작업 1건' : ''); rkVehSaid.at = Date.now(); }
+      } catch (eCalc) {}
+    }
+    var outTxt = lines.join('\n');
+    try {
+      localStorage.setItem('rk-vision-ctx-v1', JSON.stringify({
+        tier: bestTier, km: (driveKm || 10), carType: bestCar || '', cranes: maxCranes, under: anyUnder,
+        undercarDetail: underDetails.join(', '), note: camNote, summary: outTxt, at: Date.now()
+      }));
+    } catch (eSt) {}
+    if (camNote) { try { var cn = document.getElementById('c-note'); if (cn && !cn.value) cn.value = camNote; } catch (eCn) {} }
+    if (rbox) { rbox.hidden = false; rbox.textContent = outTxt; }
+    try { say(bestCar ? (bestCar + (driveKm > 0 ? (', ' + driveKm + '킬로미터 ') : ' ') + '종합 판독을 마쳤습니다.') : '사진 종합 판독을 마쳤습니다.'); } catch (eSay) {}
+  });
 };
 
 window.rkCamNoteVoice = function () {
@@ -24423,37 +24527,39 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
       if (camBox) {
         camBox.hidden = false;
         camBox.textContent = outTxt;
-        var btnRow = document.createElement('div');
-        btnRow.style.cssText = 'display:flex;gap:6px;margin-top:8px;';
-        var nextBtn = document.createElement('button');
-        nextBtn.type = 'button';
-        nextBtn.textContent = '📷 다음 사진 찍기';
-        nextBtn.style.cssText = 'flex:1;padding:8px 8px;border-radius:10px;border:none;background:#0284c7;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;';
-        nextBtn.onclick = function () { try { rkCamRetake(); } catch (e) {} };
-        var galBtn = document.createElement('button');
-        galBtn.type = 'button';
-        galBtn.textContent = '🖼️ 갤러리 사진 추가';
-        galBtn.style.cssText = 'flex:1;padding:8px 8px;border-radius:10px;border:1px solid #94a3b8;background:#fff;color:#0f172a;font-size:12.5px;font-weight:700;cursor:pointer;';
-        galBtn.onclick = function () { try { if (typeof rkCamDeviceGallery === 'function') rkCamDeviceGallery(); else if (typeof pickFromGallery === 'function') pickFromGallery(); } catch (e) {} };
-        btnRow.appendChild(nextBtn);
-        btnRow.appendChild(galBtn);
-        camBox.appendChild(btnRow);
+        if (!opts.hideButtons) {
+          var btnRow = document.createElement('div');
+          btnRow.style.cssText = 'display:flex;gap:6px;margin-top:8px;';
+          var nextBtn = document.createElement('button');
+          nextBtn.type = 'button';
+          nextBtn.textContent = '📷 다음 사진 찍기';
+          nextBtn.style.cssText = 'flex:1;padding:8px 8px;border-radius:10px;border:none;background:#0284c7;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;';
+          nextBtn.onclick = function () { try { rkCamRetake(); } catch (e) {} };
+          var galBtn = document.createElement('button');
+          galBtn.type = 'button';
+          galBtn.textContent = '🖼️ 갤러리 사진 추가';
+          galBtn.style.cssText = 'flex:1;padding:8px 8px;border-radius:10px;border:1px solid #94a3b8;background:#fff;color:#0f172a;font-size:12.5px;font-weight:700;cursor:pointer;';
+          galBtn.onclick = function () { try { if (typeof rkCamDeviceGallery === 'function') rkCamDeviceGallery(); else if (typeof pickFromGallery === 'function') pickFromGallery(); } catch (e) {} };
+          btnRow.appendChild(nextBtn);
+          btnRow.appendChild(galBtn);
+          camBox.appendChild(btnRow);
 
-        var outRow = document.createElement('div');
-        outRow.style.cssText = 'display:flex;gap:6px;margin-top:6px;';
-        var cBtn1 = document.createElement('button');
-        cBtn1.type = 'button';
-        cBtn1.textContent = '🧾 표준요금계산서';
-        cBtn1.style.cssText = 'flex:1;padding:8px 8px;border-radius:10px;border:none;background:#0f172a;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;';
-        cBtn1.onclick = function () { try { rkCamClose(); if (typeof openCalculator === 'function') openCalculator(tier || 0); } catch (e) {} };
-        var cBtn2 = document.createElement('button');
-        cBtn2.type = 'button';
-        cBtn2.textContent = '📊 간단요금표';
-        cBtn2.style.cssText = 'flex:1;padding:8px 8px;border-radius:10px;border:1px solid #94a3b8;background:#fff;color:#0f172a;font-size:12.5px;font-weight:700;cursor:pointer;';
-        cBtn2.onclick = function () { try { rkCamClose(); if (typeof ask === 'function') ask('표로 보여줘'); } catch (e) {} };
-        outRow.appendChild(cBtn1);
-        outRow.appendChild(cBtn2);
-        camBox.appendChild(outRow);
+          var outRow = document.createElement('div');
+          outRow.style.cssText = 'display:flex;gap:6px;margin-top:6px;';
+          var cBtn1 = document.createElement('button');
+          cBtn1.type = 'button';
+          cBtn1.textContent = '🧾 표준요금계산서';
+          cBtn1.style.cssText = 'flex:1;padding:8px 8px;border-radius:10px;border:none;background:#0f172a;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;';
+          cBtn1.onclick = function () { try { rkCamClose(); if (typeof window.openCalculator === 'function') window.openCalculator(tier || 0); } catch (e) {} };
+          var cBtn2 = document.createElement('button');
+          cBtn2.type = 'button';
+          cBtn2.textContent = '📊 간단요금표';
+          cBtn2.style.cssText = 'flex:1;padding:8px 8px;border-radius:10px;border:1px solid #94a3b8;background:#fff;color:#0f172a;font-size:12.5px;font-weight:700;cursor:pointer;';
+          cBtn2.onclick = function () { try { rkCamClose(); if (typeof window.ask === 'function') window.ask('표로 보여줘'); } catch (e) {} };
+          outRow.appendChild(cBtn1);
+          outRow.appendChild(cBtn2);
+          camBox.appendChild(outRow);
+        }
       }
       try { say((res.carType ? res.carType + '으로 보이며, ' : '') + (cranes > 0 ? '렉카 ' + cranes + '대, ' : '') + (under ? '하체작업 부위가 확인됐어요. ' : '') + '표준요금계산서로 뽑을까요, 간단요금표로 뽑을까요?'); } catch (eSay) {}
     }).catch(function () {
@@ -31848,6 +31954,8 @@ function calcQuickAfter(bar, chip) {
 }
 
 function openCalculator(sec) {
+  window.openCalculator = openCalculator;
+  var c = qctx();
   if (sec) {
     var sel = calcGet('c-sec');
     if (sel) sel.value = String(sec);
