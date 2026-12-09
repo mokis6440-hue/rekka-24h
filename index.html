@@ -24030,14 +24030,16 @@ function rkImgToDataUrl(imgOrFile, cb) {
   cb('');
 }
 
-window.rkAnalyzeLastPhoto = function (srcOpt) {
+window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
+  opts = opts || {};
+  var keepCam = !!opts.keepCamera;
   var src = srcOpt || (rkCam && rkCam.shot && rkCam.shot.file) || null;
   if (!src) {
     var imgs = document.querySelectorAll('#v-log .ph-bub img');
     if (imgs && imgs.length) src = imgs[imgs.length - 1];
   }
   if (!src) {
-    try { if (typeof enterChat === 'function') enterChat(); } catch (e0) {}
+    try { if (!keepCam && typeof enterChat === 'function') enterChat(); } catch (e0) {}
     var msgNo = '📷 현장 사진을 찍거나 갤러리에서 불러와 주시면 바로 차종·렉카 대수·하체작업을 판독해 드릴게요!\n\n📌 AI 판독 잘 되는 촬영 기준 (행동지침)\n① 사고 차량 전체가 렉카에 가리지 않게 대각선·측면에서 1장\n② 현장에 투입된 대형 렉카(최고 5대)가 모두 한 컷에 들어오게\n③ 챔버·에어라인·액슬/프로펠러 샤프트 하체작업은 따로 근접 1장\n④ 어두운 야간엔 라이트 켜고 흔들림 없이 선명하게';
     try {
       var bNo = addBub('ai', msgNo);
@@ -24069,13 +24071,28 @@ window.rkAnalyzeLastPhoto = function (srcOpt) {
     }, 200);
     return;
   }
-  try { if (typeof enterChat === 'function') enterChat(); } catch (e2) {}
+  try { if (!keepCam && typeof enterChat === 'function') enterChat(); } catch (e2) {}
   setToast('🔍 AI가 현장 사진(차종·렉카 대수·하체작업)을 판독 중이에요…');
+  var camBox = null;
+  if (keepCam) {
+    camBox = document.getElementById('cam-vision-box');
+    if (!camBox) {
+      var acts = document.getElementById('cam-acts');
+      if (acts && acts.parentNode) {
+        camBox = document.createElement('div');
+        camBox.id = 'cam-vision-box';
+        camBox.style.cssText = 'margin:8px 12px 4px;padding:10px 12px;border-radius:12px;background:#f0f9ff;border:1px solid #bae6fd;font-size:12.5px;line-height:1.5;color:#0f172a;white-space:pre-line;';
+        acts.parentNode.insertBefore(camBox, acts);
+      }
+    }
+    if (camBox) { camBox.hidden = false; camBox.textContent = '🔍 AI가 현장 사진을 판독하고 있어요… (카메라는 닫히지 않으니 계속 이어서 찍으실 수 있어요)'; }
+  }
   var waitB = null;
   try { waitB = addBub('ai', '🔍 현장 사진을 AI로 판독하고 있어요… 잠시만 기다려 주세요.'); } catch (e3) {}
   rkImgToDataUrl(src, function (dataUrl) {
     if (!dataUrl) {
       if (waitB && waitB.parentNode) waitB.parentNode.removeChild(waitB);
+      if (camBox) camBox.textContent = '사진을 읽지 못했어요. 다시 한 번 찍어 주세요.';
       addBub('ai', '사진을 읽지 못했어요. 다시 한 번 찍어 올려 주세요.');
       return;
     }
@@ -24086,6 +24103,7 @@ window.rkAnalyzeLastPhoto = function (srcOpt) {
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (waitB && waitB.parentNode) waitB.parentNode.removeChild(waitB);
       if (!j || !j.ok || !j.result) {
+        if (camBox) camBox.textContent = '판독 응답이 잠시 지연됐어요. 한 번 더 눌러 주세요.';
         addBub('ai', '사진 판독 서버 응답이 잠시 지연됐어요. 차종이나 상황을 말씀해 주시면 바로 계산해 드릴게요.');
         return;
       }
@@ -24116,9 +24134,20 @@ window.rkAnalyzeLastPhoto = function (srcOpt) {
       lines.push('이어서 "발안에서 팔탄까지"처럼 구간이나 추가 조건을 말씀하시면 바로 다시 계산해 드려요!');
       var outTxt = lines.join('\n');
       addBub('ai', outTxt);
+      if (camBox) {
+        camBox.hidden = false;
+        camBox.textContent = outTxt;
+        var nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.textContent = '📷 다음 사진 계속 찍기';
+        nextBtn.style.cssText = 'display:block;width:100%;margin-top:8px;padding:8px 10px;border-radius:10px;border:none;background:#0284c7;color:#fff;font-size:13px;font-weight:700;cursor:pointer;';
+        nextBtn.onclick = function () { try { rkCamRetake(); } catch (e) {} };
+        camBox.appendChild(nextBtn);
+      }
       try { say((res.carType ? res.carType + '으로 보이며, ' : '') + (cranes > 0 ? '렉카 ' + cranes + '대, ' : '') + (under ? '하체작업 부위가 확인됐어요.' : '판독 결과를 화면에 띄웠어요.')); } catch (eSay) {}
     }).catch(function () {
       if (waitB && waitB.parentNode) waitB.parentNode.removeChild(waitB);
+      if (camBox) camBox.textContent = '네트워크 연결이 원활하지 않아 판독하지 못했어요. 다시 시도해 주세요.';
       addBub('ai', '네트워크 연결이 원활하지 않아 판독하지 못했어요. 다시 시도해 주세요.');
     });
   });
@@ -24126,8 +24155,8 @@ window.rkAnalyzeLastPhoto = function (srcOpt) {
 
 function rkCamAskPhoto() {
   var shotFile = (rkCam && rkCam.shot && rkCam.shot.file) || null;
-  rkCamClose();
-  rkAnalyzeLastPhoto(shotFile);
+  /* v195 — 카메라 창을 닫지 않고 그 자리에서 판독하고 계속 이어서 추가 촬영할 수 있게 한다 */
+  rkAnalyzeLastPhoto(shotFile, { keepCamera: true });
 }
 
 function rkCamSendRoom() {
@@ -33153,7 +33182,7 @@ function rkPanelRun(kind) {
     return bub;
   }
   if (kind === 'vision') {
-    try { if (typeof window.rkAnalyzeLastPhoto === 'function') window.rkAnalyzeLastPhoto(); } catch (e) {}
+    try { if (typeof window.rkAnalyzeLastPhoto === 'function') window.rkAnalyzeLastPhoto(null, { keepCamera: (typeof rkCamIsOpen === 'function' && rkCamIsOpen()) }); } catch (e) {}
     return null;
   }
   if (kind === 'clearhist') {
