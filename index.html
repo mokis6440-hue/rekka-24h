@@ -2502,7 +2502,7 @@
     100% { opacity: 0; }
   }
   .tv-frame.tv-expanded .tv-beam { border-radius: 0; }
-  .tv-beam { display: none !important; }
+  .tv-beam, .tv-haz { display: none !important; }
   @media (prefers-reduced-motion: reduce) {
     .tv-beam.on i, .tv-beam.on .bg-wash { animation: none; opacity: 0; }
   }
@@ -24435,7 +24435,11 @@ function rkTvBoot() {
       el.addEventListener('loadeddata', function () { if (rkTvLayers()[rkTv.act] === el) rkTvPlay(); });
       el.addEventListener('canplay', function () { if (rkTvLayers()[rkTv.act] === el) rkTvPlay(); });
       el.addEventListener('playing', function () {
-        if (rkTvLayers()[rkTv.act] === el) { rkTv.bad = 0; return; }
+        if (rkTvLayers()[rkTv.act] === el) {
+          rkTv.bad = 0;
+          try { if (rkTv.i === 0 && !rkTv._pre0) { rkTv._pre0 = 1; setTimeout(rkTvPreload, 400); } } catch (ePre) {}
+          return;
+        }
         /* v68 — 뒤에서 미리 받는 레이어가 저절로 재생되면(autoplay) 조용히 멈춘다.
            크로스페이드 중에는 두 레이어가 함께 재생되어야 하므로 건드리지 않는다. */
         if (!rkTv.xfade) { try { el.pause(); } catch (e3) {} }
