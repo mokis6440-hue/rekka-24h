@@ -12784,7 +12784,7 @@
       <div style="padding:11px 12px;border-radius:12px;background:#fff1f2;border:1px solid #fecdd3;">
         <b>1. 📞 전화걸기 이용방법 (터치 · 음성 · 이름검색)</b><br>
         • <b>대표번호 1599-4984</b> 버튼을 누르면 전문상담 연결 창이 뜨며, <b>1599-4984</b>(상황실) · <b>010-8753-4982</b>(직통) · <b>010-4949-1079</b>(보조) 중 원하는 번호로 바로 걸 수 있습니다.<br>
-        • <b>말로 지인·연락처 전화걸기</b>: 내 폰 주소록(<code>.vcf</code>)을 한 번 불러오거나 <code>"홍길동 번호 010-1234-5678 저장해줘"</code> 해 두면, 이후엔 <b>"홍길동 전화걸어"</b>·<b>"김태훈 문자 보내줘"</b>처럼 말만으로 바로 연결됩니다.<br>
+        • <b>말로 지인·연락처 전화걸기</b>: 내 폰 주소록(<code>.vcf</code>)을 불러오거나 <b>"홍길동 설정해"</b>·<code>"홍길동 010-1234-5678 저장해줘"</code>로 등록하면 <b>"홍길동 전화걸어"</b>·<b>"김태훈 문자 보내줘"</b>처럼 말만으로 연결됩니다. (체험용 <b>홍길동 → 1599-4984</b> 기본 탑재)<br>
         • 음성·글로 <b>"전화연결"</b>, <b>"전화걸어줘"</b>, <b>"상황실 전화 연결"</b>처럼 말해도 전화 연결 창이 바로 뜹니다.
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
@@ -12972,7 +12972,7 @@ var RK_GUIDE_105 = [
   ['법인·관리', '관리자 창에서 사고 목격 제보 현황 보기', '접수된 제보 목록과 1·2·3단계 지령 상태 실시간 확인', 'fn:openAdminSheet'],
   ['법인·관리', '관리자 창에서 등록 출동 업체 DB 조회', '가입된 회원사의 상호·사업자번호·이메일·차량 한눈에 확인', 'fn:openAdminSheet'],
   ['법인·관리', '톤수만 물어볼 때 자동 톤수 선택 창', '톤수를 빼고 견적을 물으면 몇 톤인지 선택 창이 뜹니다', 'ask:40km 견인 요금 얼마야?'],
-  ['전화·출동', '말로 "전화연결 · 전화걸어줘" 바로 통화', '"전화연결" · "전화걸어줘" 말하면 즉시 전화 창 오픈', 'ask:전화연결'],
+  ['전화·출동', '말로 "홍길동 설정해 · 홍길동 전화걸어"', '체험용 홍길동(1599-4984) 기본 탑재 · 이름+설정해로 연락처 등록', 'ask:홍길동 전화걸어'],
   ['전화·출동', '등록된 업체·담당자 이름 검색 후 전화', '상호·이름·지역으로 등록 업체를 찾아 바로 통화 연결', 'fn:openPartnerReg'],
   ['설치·화면', '앱 다운로드 (홈 화면 저장 · 스토어)', '하단 저장 버튼 또는 크롬/사파리 홈 화면 추가로 즉시 다운로드', 'fn:openInstallGuide'],
   ['법인·관리', '전문상담 연결 여부 먼저 확인해 오작동 방지', '단순 문의와 실제 전화 연결을 구분해 실수 발신을 막습니다', '']
@@ -33343,8 +33343,10 @@ var RK_MY_RESERVED = /공업사|보험사|도로공사|한국도로공사|상황
 function rkMyContacts() {
   try {
     var o = JSON.parse(localStorage.getItem(RK_MY_CONTACTS_KEY) || '{}');
-    return (o && typeof o === 'object') ? o : {};
-  } catch (e) { return {}; }
+    if (!o || typeof o !== 'object') o = {};
+    if (!o['홍길동']) o['홍길동'] = '15994984';
+    return o;
+  } catch (e) { return {'홍길동': '15994984'}; }
 }
 function rkMyNameKey(name) {
   return String(name || '').replace(/\s+/g, '').replace(/(?:님|씨|군|양)$/g, '').trim();
@@ -33416,15 +33418,20 @@ function rkMyContactCmd(text) {
   if (RK_MY_RESERVED.test(t)) return null;              /* 공용 안내가 먼저 */
   if (rkPlaceNameLike(t)) return null;                  /* v80 — 지명·장소는 사람 이름 검색이 아니다 */
   var num = rkCamPhoneIn(t) || rkPhoneLoose(t);
-  var saved = /저장|기억|등록|추가해|넣어/.test(t);
+  var saved = /저장|기억|등록|추가해|넣어|설정/.test(t);
   var wantSms = /문자|메시지|sms/i.test(t);
   var wantTel = /전화|전학|다이얼|콜|통화/.test(t);
   /* ① 저장 — "김태훈 010-1234-5678 연락처 저장" */
   if (num && saved) {
     var nmSave = t.replace(/[0-9][0-9\-\s,]*/g, ' ')
-      .replace(/(연락처|전화번호|번호|전화|문자|메시지|저장|기억|등록|추가|해줘|해|줘|좀|으로|로|에|는|은|이|가|을|를|내|폰|에)/g, ' ')
+      .replace(/(연락처|전화번호|번호|전화|문자|메시지|저장|기억|등록|추가|설정|해줘|해|줘|좀|으로|로|에|는|은|이|가|을|를|내|폰|에)/g, ' ')
       .replace(/\s+/g, ' ').trim();
     if (nmSave && nmSave.length >= 2) return {kind: 'save', name: nmSave, num: num};
+  }
+  /* v151 — "홍길동 설정해" · "김철수 등록해줘" (번호 없이 이름만 말할 때) */
+  var mSet = t.match(/^([가-힣]{2,8})\s*(?:님|씨)?\s*(?:연락처|번호|전화번호)?\s*(?:설정|등록|저장)\s*(?:해\s*줘|해줘|해|할게|할래|줘|주세요)?$/);
+  if (mSet && !RK_MY_NAME_STOP.test(mSet[1]) && !RK_MY_RESERVED.test(mSet[1])) {
+    return {kind: 'ask_save', name: mSet[1]};
   }
   /* v75 — "지민맘 전화창 열어줘" · "대성이한테 전화해 줘" · "태훈이 전화걸기" · "지민맘 통화하기"
      이름 뒤의 '전화창 열어줘 | 전화창 | 전화 열어줘 | 문자창 열어줘 | 문자창 | 한테 | 에게 | 전화걸기 | 통화하기 | 콜'을 뗀다 */
@@ -34760,6 +34767,12 @@ function rkEmergRun(text) {
         var rkWnName = rkSmsWaitName, rkWnWant = rkSmsWaitWant;
         rkSmsWaitUntil = 0; rkSmsWaitName = ''; awaiting = '';
         if (rkWnName) rkMyContactSave(rkWnName, rkSmsNum);   /* v70(#30004) 말한 번호를 내 폰에 저장 */
+        if (rkWnWant === 'save') {
+          var sTxt = String(rkSmsNum || '').replace(/\D/g, '').replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3');
+          addBub('ai', '📒 ‘' + rkWnName + '’ 님 번호 ' + sTxt + ' 를 저장했어요. 이제 “' + rkWnName + ' 전화걸어”라고 말하면 바로 연결합니다.');
+          say(rkWnName + ' 님 번호를 저장했습니다.');
+          return;
+        }
         if (rkWnWant === 'tel') rkTelOpenTo(rkSmsNum); else rkSmsOpenTo(rkSmsNum);
         return;
       }
@@ -34808,6 +34821,14 @@ function rkEmergRun(text) {
     var rkMy = rkMyContactCmd(String(text || ''));
     if (rkMy) {
       awaiting = '';
+      if (rkMy.kind === 'ask_save') {
+        rkSmsWaitName = rkMy.name;
+        rkSmsWaitWant = 'save';
+        rkSmsWaitUntil = Date.now() + 90000;
+        addBub('ai', '📒 ‘' + rkMy.name + '’ 님 연락처를 저장할게요.\n전화번호를 말씀하시거나 입력해 주세요! (예: 010-1234-5678)');
+        say(rkMy.name + ' 님 전화번호를 말씀해 주세요.');
+        return;
+      }
       if (rkMy.kind === 'save') {
         var okSave = rkMyContactSave(rkMy.name, rkMy.num);
         var numTxt = String(rkMy.num).replace(/\D/g, '').replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3');
