@@ -2463,46 +2463,34 @@
     background: radial-gradient(ellipse at center, rgba(255, 255, 255, .92) 0%,
                 rgba(255, 248, 215, .45) 38%, rgba(255, 244, 190, 0) 74%);
   }
-  .tv-beam i::before { width: 360%; height: 46%; }
-  .tv-beam i::after { width: 150%; height: 260%; }
+  .tv-beam i::before { width: 145%; height: 28%; }
+  .tv-beam i::after { width: 70%; height: 115%; }
   .tv-beam i.bg-r { left: var(--x2, 67%); }
   .tv-beam .bg-wash {
     position: absolute;
     inset: 0;
     opacity: 0;
-    background: radial-gradient(ellipse 58% 62% at var(--x2, 67%) var(--y, 74%),
-                rgba(255, 251, 230, .34) 0%, rgba(255, 250, 220, .10) 45%, rgba(255, 250, 220, 0) 72%);
+    background: radial-gradient(ellipse 26% 28% at var(--x2, 67%) var(--y, 74%),
+                rgba(255, 251, 230, .14) 0%, rgba(255, 250, 220, .04) 45%, rgba(255, 250, 220, 0) 72%);
   }
   .tv-beam.on { opacity: 1; }
-  .tv-beam.on i, .tv-beam.on .bg-wash { animation: rkTvBeamFlash 2.6s ease-out both; }
-  .tv-beam.on .bg-wash { animation-duration: 2.6s; }
+  .tv-beam.on i, .tv-beam.on .bg-wash { animation: rkTvBeamFlash 1.1s ease-out both; }
+  .tv-beam.on .bg-wash { animation-duration: 1.1s; }
   @keyframes rkTvBeamFlash {
     0%   { opacity: 0; transform: translate(-50%, -50%) scale(.72); }
-    6%   { opacity: 1; transform: translate(-50%, -50%) scale(1.16); }
-    13%  { opacity: .15; transform: translate(-50%, -50%) scale(1); }
-    21%  { opacity: 1; transform: translate(-50%, -50%) scale(1.22); }
-    29%  { opacity: .12; transform: translate(-50%, -50%) scale(1); }
-    38%  { opacity: 1; transform: translate(-50%, -50%) scale(1.24); }
-    47%  { opacity: .12; transform: translate(-50%, -50%) scale(1); }
-    57%  { opacity: .96; transform: translate(-50%, -50%) scale(1.20); }
-    72%  { opacity: 0; transform: translate(-50%, -50%) scale(1.24); }
-    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.26); }
+    18%  { opacity: .72; transform: translate(-50%, -50%) scale(.92); }
+    62%  { opacity: 0; transform: translate(-50%, -50%) scale(.96); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(.96); }
   }
   .tv-beam.on .bg-wash { animation-name: rkTvBeamWash; }
   @keyframes rkTvBeamWash {
     0%   { opacity: 0; }
-    6%   { opacity: 1; }
-    13%  { opacity: .12; }
-    21%  { opacity: .95; }
-    29%  { opacity: .10; }
-    38%  { opacity: .95; }
-    47%  { opacity: .10; }
-    57%  { opacity: .88; }
-    72%  { opacity: 0; }
+    18%  { opacity: .65; }
+    62%  { opacity: 0; }
     100% { opacity: 0; }
   }
   .tv-frame.tv-expanded .tv-beam { border-radius: 0; }
-  .tv-beam, .tv-haz { display: none !important; }
+  .tv-haz { display: none !important; }
   @media (prefers-reduced-motion: reduce) {
     .tv-beam.on i, .tv-beam.on .bg-wash { animation: none; opacity: 0; }
   }
@@ -23408,15 +23396,15 @@ function rkCamPickVideo(ev) {
    v73(#30904) — sirenAt · hornAt 에 여러 시각을 적으면 그때마다 다시 울린다 */
 var RK_TV_SCENES = [
   { f: 'xcient-0-orbit.mp4?v=100',  bgm: 'heavy', badge: '🔄 360° · 드론뷰' },
-  { f: 'xcient-1-dusk.mp4?v=85',    bgm: 'drive', badge: '🌆 노을출동', beam: [60, 67, 74], beamAt: [0.3, 3.3, 6.3] },
-  { f: 'xcient-2-rain.mp4?v=85',    bgm: 'rain',  badge: '🌧️ 빗길출동', drama: 1, beam: [61, 68, 73], beamAt: [0.3, 3.3, 6.3] },
-  { f: 'xcient-3-spring.mp4?v=85',  bgm: 'drive', badge: '🌸 봄 벚꽃',  beam: [62, 69, 70], beamAt: [0.3, 3.3, 6.3] },
-  { f: 'xcient-4-summer.mp4?v=85',  bgm: 'drive', badge: '🌊 여름 해안 · 드론뷰', siren: 1, sirenAt: [2.6], beam: [37, 45, 68], beamAt: [0.3, 3.3, 6.3] },
-  { f: 'xcient-5-autumn.mp4?v=85',  bgm: 'drive', badge: '🍁 가을 단풍', beam: [62, 69, 75], beamAt: [0.3, 3.3, 6.3] },
-  { f: 'xcient-6-winter.mp4?v=85',  bgm: 'drive', badge: '❄️ 겨울 눈길', siren: 1, sirenAt: [2.6], beam: [64, 71, 72], beamAt: [0.3, 3.3, 6.3] },
-  { f: 'xcient-7-traffic.mp4?v=85', bgm: 'drive', badge: '🚨 정체 긴급출동', drama: 1, horn: 1, hornAt: [1.2], beam: [65, 72, 72], beamAt: [0.3, 3.3, 6.3] },
-  { f: 'xcient-8-reverse.mp4?v=108', bgm: 'idle',  badge: '🚧 현장 도착 · 후진 위치잡기', drama: 1, siren: 1, sirenAt: [0.6], beam: [23, 27, 57], beamAt: [0.4, 3.8, 7.2] },
-  { f: 'xcient-9-crane.mp4?v=99',   bgm: 'idle',  badge: '🏗️ 크레인 구난 · 드론뷰', drama: 1, beam: [76, 80, 63], beamAt: [0.4, 4.2, 8.2] }
+  { f: 'xcient-1-dusk.mp4?v=85',    bgm: 'drive', badge: '🌆 노을출동' },
+  { f: 'xcient-2-rain.mp4?v=85',    bgm: 'rain',  badge: '🌧️ 빗길출동', drama: 1 },
+  { f: 'xcient-3-spring.mp4?v=85',  bgm: 'drive', badge: '🌸 봄 벚꽃' },
+  { f: 'xcient-4-summer.mp4?v=85',  bgm: 'drive', badge: '🌊 여름 해안 · 드론뷰', siren: 1, sirenAt: [2.6] },
+  { f: 'xcient-5-autumn.mp4?v=85',  bgm: 'drive', badge: '🍁 가을 단풍' },
+  { f: 'xcient-6-winter.mp4?v=85',  bgm: 'drive', badge: '❄️ 겨울 눈길', siren: 1, sirenAt: [2.6] },
+  { f: 'xcient-7-traffic.mp4?v=85', bgm: 'drive', badge: '🚨 정체 긴급출동', drama: 1, horn: 1, hornAt: [1.2], beam: [65, 72, 72], beamAt: [1.2] },
+  { f: 'xcient-8-reverse.mp4?v=108', bgm: 'idle',  badge: '🚧 현장 도착 · 후진 위치잡기', drama: 1, siren: 1, sirenAt: [0.6] },
+  { f: 'xcient-9-crane.mp4?v=99',   bgm: 'idle',  badge: '🏗️ 크레인 구난 · 드론뷰', drama: 1 }
 ];
 var RK_BGM_FILES = { heavy: 'bgm-heavy-engine.mp3?v=106', drive: 'bgm-drive.mp3?v=106', rain: 'bgm-rain.mp3?v=106', idle: 'bgm-idle.mp3?v=106' };
 var RK_TV_BASE = 'assets/';
