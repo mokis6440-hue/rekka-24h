@@ -37422,13 +37422,30 @@ function tipSend() {
     }).then(function (r) { return r.json(); }).then(function (d) {
       var m = (d && d.matched && d.matched.length) ? d.matched[0] : null;
       var line = m
-        ? ('✅ <b>자동지령 접수 완료</b> · 매칭 업체: <b>' + m.name + '</b> (' + (m.area || '해당 지역') + (m.tel ? ' · ' + m.tel : '') + ')')
-        : '✅ <b>상황실 긴급지령 접수 완료</b> (해당 지역 등록 업체 대기 · 1599-4984 직통 배차)';
+        ? ('✅ <b>1단계 자동지령 완료</b> (1분 간격 확장 대기) · 매칭: <b>' + m.name + '</b> (' + (m.area || '해당 지역') + (m.tel ? ' · ' + m.tel : '') + ')')
+        : '✅ <b>상황실 긴급지령 접수</b> (1분 간격 자동 반경 확장 · 1599-4984 직통)';
       if (box) {
         var extra = (m && m.tel)
           ? '<div style="margin-top:6px;display:flex;gap:6px;"><a href="tel:' + m.tel.replace(/[^0-9]/g, '') + '" style="flex:1;text-align:center;padding:8px;border-radius:9px;background:#be123c;color:#fff;font-weight:900;text-decoration:none;">📞 매칭업체 통화</a><a href="sms:' + m.tel.replace(/[^0-9]/g, '') + '?body=' + encodeURIComponent(summary) + '" style="flex:1;text-align:center;padding:8px;border-radius:9px;border:1.5px solid #be123c;color:#be123c;font-weight:900;text-decoration:none;">📩 위치 문자</a></div>'
           : '';
         box.innerHTML = line + extra;
+      }
+      if (d && d.tip_id) {
+        if (tipState.poll) { clearInterval(tipState.poll); tipState.poll = 0; }
+        tipState.poll = setInterval(function () {
+          fetch('https://rekka-fleet.mokis6440.workers.dev/api/tip/status?id=' + encodeURIComponent(d.tip_id))
+            .then(function (r2) { return r2.json(); })
+            .then(function (d2) {
+              if (!d2 || !d2.ok) return;
+              if (box && d2.stage > 1) {
+                var listHtml = (d2.matched || []).slice(0, 4).map(function (x) {
+                  return '• <b>' + x.name + '</b> (' + (x.area || '전국') + (x.tel ? ' · <a href="tel:' + x.tel.replace(/[^0-9]/g, '') + '" style="color:#be123c;font-weight:900;">' + x.tel + '</a>' : '') + ')';
+                }).join('<br>');
+                box.innerHTML = '🚨 <b>' + d2.stage + '단계 반경 자동 확장 완료</b> (1분 간격)<br>' + (listHtml || '상황실 직통 배차 진행 중 (1599-4984)');
+              }
+              if (d2.stage >= 3 && tipState.poll) { clearInterval(tipState.poll); tipState.poll = 0; }
+            })['catch'](function () {});
+        }, 60000);
       }
       var finalBody = summary + (m ? ('\n[자동지령 매칭: ' + m.name + (m.tel ? ' / ' + m.tel : '') + ']') : '');
       var smsHref = 'sms:01087534982' + (/iPad|iPhone|iPod/.test(navigator.userAgent || '') ? '&' : '?') + 'body=' + encodeURIComponent(finalBody);
