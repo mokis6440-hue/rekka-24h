@@ -13172,7 +13172,7 @@
         <span class="fr-line" id="fl-res-saved"></span>
         <div class="fr-acts">
           <a id="fl-res-tel" href="tel:15994984">📞 1599-4984 전화 접수</a>
-          <a id="fl-res-sms" href="sms:01049491079">📩 문자 접수</a>
+          <button type="button" id="fl-res-sms" onclick="flSmsAsk()">📩 문자 접수</button>
           <button type="button" onclick="flResLoc()">📍 실시간 출동 위치</button>
         </div>
         <div class="fr-acts">
@@ -38274,6 +38274,8 @@ try { window.addEventListener('pageshow', function () { try { custSavedView(); }
     };
   }
 })();
+</script>
+<script>
 
 /* ══════════════════════════════════════════════════════════════════════════
    v79 🏢 법인·물류 차량 관리
@@ -38833,12 +38835,17 @@ function flDispatch() {
       ? ('⭐ ' + custEsc(mats[0].name || '등록 업체') + (mats[0].tel ? ' (' + custEsc(mats[0].tel) + ')' : '') + ' — MOU·등록 1순위 안내' + (mats[1] ? ' / ' + custEsc(mats[1].name || '') : ''))
       : ('⭐ 렉카연대 상황실 <b>1599-4984</b>에서 배차합니다' + (flRegionTokens(loc).length ? ' (' + custEsc(flRegionTokens(loc)[0]) + ' 지역)' : ''));
     flE('fl-res-saved').innerHTML = '☁️ 우리 서버에 접수 저장됨 · 실시간 위치 코드 <b>' + custEsc(rkFl.req.code || '—') + '</b>';
-    var tel = flE('fl-res-tel'), sms = flE('fl-res-sms');
+    var tel = flE('fl-res-tel');
     if (tel) tel.href = 'tel:15994984';
-    if (sms) sms.href = 'sms:01049491079?body=' + encodeURIComponent(flSmsBody(v, svc, loc, memo, res.data.id));
     try { setToast('🚨 ' + v.no + ' 출동 요청 접수 — ' + res.data.id); } catch (e) {}
     try { if (window.__rkStat) window.__rkStat('fleet_dispatch', svc); } catch (e2) {}
   });
+}
+function flSmsAsk() {
+  var v = rkFl.cur;
+  if (!v) return;
+  var body = flSmsBody(v, (rkFl.req && rkFl.req.svc) || '', (rkFl.req && rkFl.req.loc) || '', (rkFl.req && rkFl.req.memo) || '', (rkFl.req && rkFl.req.id) || '');
+  try { rkSmsOpenBlank(body); } catch (e) { try { setToast('문자 문구를 복사하지 못했습니다.'); } catch (e2) {} }
 }
 function flResLoc() {
   try { openLocTrack(false, 'cust'); } catch (e) { setToast('실시간 출동 위치 창을 열지 못했습니다.'); }
