@@ -23300,7 +23300,7 @@ function rkCamPickVideo(ev) {
 /* v73(#30883) — beam: [왼쪽 전조등 x%, 오른쪽 전조등 x%, 높이 y%] / beamAt: 몇 초 뒤에 번쩍
    v73(#30904) — sirenAt · hornAt 에 여러 시각을 적으면 그때마다 다시 울린다 */
 var RK_TV_SCENES = [
-  { f: 'xcient-0-orbit.mp4?v=91',   bgm: 'heavy', badge: '🔄 360° · 드론뷰', beam: [58, 72, 74], beamAt: 0.25 },
+  { f: 'xcient-0-orbit.mp4?v=96',   bgm: 'heavy', badge: '🔄 360° · 드론뷰', beam: [58, 72, 74], beamAt: 0.25 },
   { f: 'xcient-1-dusk.mp4?v=85',    bgm: 'drive', badge: '🌆 노을출동', beam: [60, 67, 74], beamAt: 0.3 },
   { f: 'xcient-2-rain.mp4?v=85',    bgm: 'rain',  badge: '🌧️ 빗길출동', drama: 1, beam: [61, 68, 73], beamAt: 0.4 },
   { f: 'xcient-3-spring.mp4?v=85',  bgm: 'drive', badge: '🌸 봄 벚꽃',  siren: 1, sirenAt: [2.6], beam: [62, 69, 70], beamAt: 0.4 },
@@ -24444,7 +24444,7 @@ function rkTvBoot() {
       el.addEventListener('playing', function () {
         if (rkTvLayers()[rkTv.act] === el) {
           rkTv.bad = 0;
-          try { if (rkTv.i === 0 && !rkTv._pre0) { rkTv._pre0 = 1; setTimeout(rkTvPreload, 400); } } catch (ePre) {}
+          try { if (rkTv.i === 0 && !rkTv._pre0) { rkTv._pre0 = 1; setTimeout(rkTvPreload, 2000); } } catch (ePre) {}
           return;
         }
         /* v68 — 뒤에서 미리 받는 레이어가 저절로 재생되면(autoplay) 조용히 멈춘다.
@@ -24460,7 +24460,7 @@ function rkTvBoot() {
         if (rkStageHold) return;            /* v75 — 우리가 멈춘 것은 스스로 되감지 않는다 */
         if (rkTv.mode !== 'tv' || document.hidden) return;
         if (rkTvLayers()[rkTv.act] !== el) return;
-        if (!el.ended && el.readyState > 1) setTimeout(function () { if (rkTv.mode === 'tv' && el.paused) rkTvPlay(); }, 500);
+        if (!el.ended && el.readyState > 1) setTimeout(function () { if (rkTv.mode === 'tv' && el.paused) rkTvPlay(); }, 150);
       });
     })(els[k], k);
   }
