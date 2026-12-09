@@ -2168,7 +2168,9 @@
     width: 100%;
     aspect-ratio: 16 / 9;
     border-radius: 18px;
-    overflow: hidden;
+    /* v72(#30526) — 오른쪽 위 스피커의 파장 링이 프레임 모서리에서 잘리지 않도록
+       프레임은 열어 두고, 영상·그라데이션·재생 버튼만 각자 둥글게 잘라 낸다. */
+    overflow: visible;
     background-color: transparent; background-image: linear-gradient(#0d1018, #0d1018);
     z-index: 1;
     isolation: isolate;
@@ -2189,6 +2191,7 @@
     background-color: transparent; background-image: linear-gradient(#0d1018, #0d1018);
     opacity: 0;
     transition: opacity 0.45s ease;
+    border-radius: inherit;
     z-index: 1;
     will-change: opacity;
     -webkit-backface-visibility: hidden;
@@ -2201,24 +2204,28 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
+    border-radius: 18px;
     background: linear-gradient(180deg, rgba(6, 8, 14, .32) 0%, rgba(6, 8, 14, 0) 26%,
                 rgba(6, 8, 14, 0) 64%, rgba(6, 8, 14, .40) 100%);
   }
   /* v67(#29023) — 왼쪽 위 '렉카연대 1599-4984' 배지는 걷었다.
      트럭 자체에 로고·글씨·번호판이 다 들어 있어 영상만 시원하게 보이게 한다. */
+  /* v72(#30526) — 🔊 스피커는 볼륨 조절과 떼어 TV 오른쪽 위에 단독 고정.
+     소리가 켜져 있으면 동그라미 바깥으로 파장 링이 크게 퍼지므로 위·오른쪽에 10px 여백을 둔다. */
   .tv-snd {
     position: absolute;
-    right: 9px;
-    bottom: 9px;
-    z-index: 4;
+    top: 10px;
+    right: 10px;
+    bottom: auto;
+    z-index: 6;
     width: 30px;
     height: 30px;
     padding: 0;
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background-color: transparent; background-image: linear-gradient(rgba(10, 12, 20, .44), rgba(10, 12, 20, .44));
-    border: 1px solid rgba(255, 255, 255, .24);
+    background-color: transparent; background-image: linear-gradient(rgba(10, 12, 20, .50), rgba(10, 12, 20, .50));
+    border: 1px solid rgba(255, 255, 255, .26);
     color: #fff;
     font-size: 13px;
     line-height: 1;
@@ -2231,6 +2238,8 @@
     position: absolute;
     inset: 0;
     z-index: 5;
+    border-radius: 18px;
+    overflow: hidden;
     display: grid;
     place-items: center;
     background-color: transparent; background-image: linear-gradient(rgba(8, 10, 16, .30), rgba(8, 10, 16, .30));
@@ -2303,34 +2312,23 @@
   .tv-wx .wx-sub[hidden] { display: none; }
   /* v67(#29001 · #29002) — 오른쪽 위 '하늘' 칩 아래 6개 장면 글씨 배지(🌆 노을출동 …)는 걷었다.
      영상을 가리지 않고 더 깔끔하게 보이도록. */
-  /* ── v66(#28464 · #28488 · #28493 · #28498 · #28507) 볼륨 dock — TV 오른쪽 아래 ──
-     🔊 | − | 25% | + 를 한 줄로 묶어 영상을 가리지 않게 아주 작게 둔다
-     v71(#30316) — 트럭 번호판·하단부를 가리지 않도록 오른쪽 위로 올린다 */
+  /* ── v72(#30526) 볼륨 조절 — TV 오른쪽 아래(왼쪽 아래 날씨 배지와 나란히) ──
+     🔊 스피커는 위에서 단독으로 떼어 내고, − | 25% | + 만 아주 작게 남긴다. */
   .tv-vol {
     position: absolute;
-    right: 8px;
-    bottom: auto;
-    top: 8px;
+    right: 10px;
+    bottom: 8px;
+    top: auto;
     z-index: 4;
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    padding: 2px 3px 2px 2px;
+    padding: 2px 3px;
     border-radius: 999px;
     background-color: transparent; background-image: linear-gradient(rgba(10, 12, 20, .44), rgba(10, 12, 20, .44));
     border: 1px solid rgba(255, 255, 255, .22);
     -webkit-backdrop-filter: blur(3px);
     backdrop-filter: blur(3px);
-  }
-  .tv-vol .tv-snd {
-    position: relative;
-    right: auto;
-    bottom: auto;
-    width: 24px;
-    height: 24px;
-    background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, .14), rgba(255, 255, 255, .14));
-    border-color: rgba(255, 255, 255, .20);
-    font-size: 12px;
   }
   .tv-vbtn {
     width: 20px;
@@ -2359,7 +2357,8 @@
     text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
     font-variant-numeric: tabular-nums;
   }
-  .tv-frame.no-bgm .tv-vol { display: none; }
+  .tv-frame.no-bgm .tv-vol,
+  .tv-frame.no-bgm .tv-snd { display: none; }
   /* v71(#30329) — 소리가 켜져 있으면 스피커 둘레로 파장 링이 크게 퍼져 나간다 (끄면 정지) */
   .tv-snd.snd-on::before,
   .tv-snd.snd-on::after {
@@ -2374,10 +2373,11 @@
   }
   .tv-snd.snd-on::after { animation-delay: 0.95s; }
   .tv-snd.snd-on { animation: rkTvSndBeat 1.9s ease-in-out infinite; }
+  /* v72(#30526) — 단독 스피커(30px+테두리)에 맞춰 파장의 끝 크기를 v71의 81px 그대로 맞춘다 */
   @keyframes rkTvSndWave {
     0% { transform: scale(1); opacity: 0.9; }
     65% { opacity: 0.22; }
-    100% { transform: scale(2.7); opacity: 0; }
+    100% { transform: scale(2.25); opacity: 0; }
   }
   @keyframes rkTvSndBeat {
     0%, 100% { transform: scale(1); }
@@ -2407,7 +2407,10 @@
     display: block;
     cursor: zoom-out;
   }
-  .tv-frame.tv-expanded .tv-video { object-fit: contain; }   /* 잘리지 않고 화면에 꽉 차게 */
+  .tv-frame.tv-expanded .tv-video { object-fit: contain; border-radius: 0; }   /* 잘리지 않고 화면에 꽉 차게 */
+  .tv-frame.tv-expanded .tv-play { border-radius: 0; }
+  /* v72(#30526) — 크게 보기에서는 ✕ 닫기 바로 왼쪽으로 비켜서 겹치지 않게 */
+  .tv-frame.tv-expanded .tv-snd { right: 56px; top: max(14px, calc(env(safe-area-inset-top, 0px) + 4px)); }
   .tv-frame.tv-expanded::after { display: none; }            /* 확대할 땐 위아래 어둡게를 걷는다 */
   body.tv-zoom { overflow: hidden; }
   body.tv-zoom .page { z-index: 9998; }                      /* 아래 대표번호 줄 위로 올린다 */
@@ -2480,6 +2483,7 @@
   /* v71(#30466) — 사용자가 “영상 켜”라고 하면 채팅 중에도 예외로 다시 보인다 */
   body.stage-forced .tv-frame { display: block !important; }
   body.stage-forced .tv-vol { display: inline-flex !important; }
+  body.stage-forced .tv-snd { display: grid !important; }
   body.stage-forced .bub.ai.hello { display: none !important; }
   /* TV 화면이 차지한 만큼 위아래 여백(spacer)을 걷고, 인사말 카드는 눌리지 않게 고정한다 */
   body.tv-mode .center-spacer { flex: 0 0 2px; }
@@ -10631,8 +10635,9 @@
       <button type="button" class="tv-close" id="tv-close" onclick="event.stopPropagation(); rkTvExpandTo(false)" aria-label="영상 작게 보기 — 원래 화면으로">✕</button>
       <!-- v69(#29335) — 날씨 배지는 영상 안쪽 하단 좌측, 오른쪽 아래 볼륨 바 맞은편 한 줄 알약 -->
       <div class="wx-chip tv-wx" id="wx-chip" hidden aria-hidden="true"><span class="wx-main"><span class="wx-ico" id="wx-chip-ico">☀️</span><span id="wx-chip-txt"></span></span><span class="wx-sub" id="wx-chip-sub" hidden></span></div>
+      <!-- v72(#30526) — 🔊 스피커만 따로 영상 오른쪽 위에 고정(볼륨 조절은 아래) -->
+      <button type="button" class="tv-snd" id="tv-snd" onclick="event.stopPropagation(); rkTvMute()" aria-pressed="false" aria-label="배경음악 끄기">🔉</button>
       <div class="tv-vol" id="tv-vol" role="group" aria-label="배경음악 볼륨" onclick="event.stopPropagation()">
-        <button type="button" class="tv-snd" id="tv-snd" onclick="rkTvMute()" aria-pressed="false" aria-label="배경음악 끄기">🔉</button>
         <button type="button" class="tv-vbtn" id="tv-vol-dn" onclick="rkTvVolStep(-1)" aria-label="배경음악 볼륨 줄이기">−</button>
         <span class="tv-pct" id="tv-pct" aria-hidden="true">25%</span>
         <button type="button" class="tv-vbtn" id="tv-vol-up" onclick="rkTvVolStep(1)" aria-label="배경음악 볼륨 키우기">+</button>
@@ -12007,7 +12012,7 @@
     <div class="rg-regs" id="pt-regs" hidden>
       <div class="rg-regs-head"><span aria-hidden="true">🏢</span><b>등록된 출동 업체</b><span class="rg-regs-n" id="pt-regs-n">0곳</span></div>
       <div class="rg-regs-list" id="pt-regs-list"></div>
-      <p class="rg-regs-tip">고객이 “부산 윙바디 업체”처럼 물으면 등록한 업체를 업종·지역으로 찾아 안내합니다. (회원 배차 서버가 붙으면 전국 DB로 이어집니다)</p>
+      <p class="rg-regs-tip">고객이 “부산 윙바디 업체”·“타이어 펑크 업체”처럼 물으면 등록한 업체를 업종·지역으로 찾아 안내합니다. (회원 배차 서버가 붙으면 전국 DB로 이어집니다)</p>
     </div>
 
     <!-- v71 — 📷 사업자·차량등록증 사진 자동 입력 -->
@@ -21030,7 +21035,7 @@ function rkTvExpandTo(on) {
 function rkTvTap(ev) {
   var t = ev && ev.target;
   try {
-    if (t && t.closest && t.closest('.tv-vol, .tv-play, .tv-close')) return;
+    if (t && t.closest && t.closest('.tv-vol, .tv-snd, .tv-play, .tv-close')) return;
   } catch (e) {}
   rkTvExpandTo();
 }
@@ -28250,6 +28255,7 @@ function rkRegsKindMatches(t) {
   var out = [], seen = {};
   function put(k) { if (!seen[k]) { seen[k] = 1; out.push(k); } }
   if (/폐차/.test(t)) put('폐차장');
+  if (/빵꾸|빵구|펑크|타이어/.test(t)) { put('출장빵꾸'); put('타이어 매장'); }   /* v72(#30549 · #30561) */
   if (/출장\s*정비|방문\s*정비/.test(t)) put('출장정비');
   if (/윙\s*바디|리프트|특장/.test(t)) put('윙바디·리프트');
   if (/대형/.test(t)) put('대형 정비');
@@ -28263,7 +28269,7 @@ function rkRegsAsk(text) {
   var t = String(text || '').replace(/\s+/g, ' ').trim();
   if (!t) return null;
   if (/요금|비용|얼마|금액|가격|견적/.test(t)) return null;
-  var intent = /업체|공업사|정비|수리|카\s*센터|카센타|폐차|윙\s*바디|리프트|특장|알려|추천|소개|어디|찾|있어|있나/.test(t);
+  var intent = /업체|공업사|정비|수리|카\s*센터|카센타|폐차|윙\s*바디|리프트|특장|타이어|빵꾸|빵구|펑크|매장|알려|추천|소개|어디|찾|있어|있나/.test(t);
   if (!intent) return null;
   /* 이름을 콕 집어 물은 내장 협력 공업사는 기존 안내가 맡는다 */
   var i, j, ks;
@@ -28277,11 +28283,13 @@ function rkRegsAsk(text) {
   var region = '';
   for (i = 0; i < REPAIR_AREAS.length; i++) { if (t.indexOf(REPAIR_AREAS[i]) >= 0) { region = REPAIR_AREAS[i]; break; } }
   var wantWing = /윙\s*바디|리프트|특장/.test(t);
+  var wantTire = /타이어|빵꾸|빵구|펑크/.test(t);   /* v72 — 상호·종목에 타이어·빵꾸가 있으면 함께 */
   var list = all.filter(function (r) {
     var hay = [r.kind, r.name, r.type, r.item].join(' ').replace(/\s+/g, '');
     var kindOk = !kinds.length;
     for (var k = 0; k < kinds.length; k++) { if (r.kind === kinds[k]) { kindOk = true; break; } }
     if (!kindOk && wantWing && /윙바디|리프트|특장/.test(hay)) kindOk = true;
+    if (!kindOk && wantTire && /타이어|빵꾸|빵구|펑크/.test(hay)) kindOk = true;
     if (!kindOk) return false;
     if (region) {
       var hay2 = [r.area, r.addr, r.name].join(' ').replace(/\s+/g, '');
@@ -33335,7 +33343,7 @@ function prtLoadAll() {
   return out;
 }
 /* ══ v71(#30347) 🏷️ 업체 구분(업종) — 폐차장·공업사·카센터·출장정비까지 ══ */
-var RK_PRT_KINDS = ['렉카·견인', '대형 정비', '소형 정비', '윙바디·리프트', '카센터', '폐차장', '출장정비', '기타'];
+var RK_PRT_KINDS = ['렉카·견인', '대형 정비', '소형 정비', '윙바디·리프트', '카센터', '출장빵꾸', '타이어 매장', '폐차장', '출장정비', '기타'];
 var rkPrtKind = '';
 function prtKindBuild() {
   var host = custE('pt-kind-row');
@@ -33367,12 +33375,14 @@ function prtKindSet(v) { rkPrtKind = (RK_PRT_KINDS.indexOf(v) >= 0) ? v : ''; pr
 function prtKindFrom(text) {
   var t = String(text || '');
   if (/폐차/.test(t)) return '폐차장';
+  if (/빵꾸|빵구|펑크/.test(t)) return '출장빵꾸';            /* v72(#30549) 출장 빵꾸 */
   if (/출장\s*정비|방문\s*정비|출장\s*수리/.test(t)) return '출장정비';
   if (/윙\s*바디|리프트|특장/.test(t)) return '윙바디·리프트';
   if (/대형/.test(t) && /정비|공업사|트럭|화물|중장비/.test(t)) return '대형 정비';
   if (/소형/.test(t) && /정비|공업사|승용/.test(t)) return '소형 정비';
   if (/공업사|1\s*급\s*(?:자동차|정비)|종합\s*정비/.test(t)) return '대형 정비';
   if (/카\s*센터|카센타|정비소|정비\s*공장|자동차\s*정비/.test(t)) return '카센터';
+  if (/타이어/.test(t)) return '타이어 매장';                 /* v72(#30561) 타이어 매장 */
   if (/렉카|견인|구난|긴급\s*출동/.test(t)) return '렉카·견인';
   return '';
 }
