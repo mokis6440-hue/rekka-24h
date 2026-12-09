@@ -13091,6 +13091,7 @@
       <label class="rg-f" for="pt-mgr">담당자<input id="pt-mgr" type="text" autocomplete="off" maxlength="20" placeholder="담당자 성명"></label>
       <label class="rg-f" for="pt-no">사업자등록번호<input id="pt-no" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000-00-00000"></label>
       <label class="rg-f" for="pt-tel">연락처<input id="pt-tel" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="010-0000-0000"></label>
+      <label class="rg-f rg-wide" for="pt-email">이메일 (세금계산서 수신)<input id="pt-email" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="예) example@naver.com"></label>
       <label class="rg-f" for="pt-truck">구난형 차량 번호<input id="pt-truck" type="text" autocomplete="off" maxlength="16" placeholder="예) 경기88바8195"></label>
       <label class="rg-f rg-wide" for="pt-area">주 활동 지역<input id="pt-area" type="text" autocomplete="off" maxlength="50" placeholder="예) 경기 안산 · 시흥 · 화성"></label>
       <label class="rg-f rg-wide" for="pt-ton">보유 렉카 톤수<input id="pt-ton" type="text" autocomplete="off" maxlength="40" placeholder="예) 1톤 · 5톤 · 대형"></label>
@@ -38151,7 +38152,7 @@ function custVoiceStart() {
 }
 
 /* ══ 🚚 출동 업체 등록 (계산서 · 구난동의서 사업자 정보와 같은 저장소) ══ */
-var PRT_KEYS = ['name', 'ceo', 'mgr', 'no', 'tel', 'truck', 'area', 'ton', 'addr', 'type', 'item'];
+var PRT_KEYS = ['name', 'ceo', 'mgr', 'no', 'tel', 'email', 'truck', 'area', 'ton', 'addr', 'type', 'item'];
 function prtVal(k) { var e = custE('pt-' + k); return e ? String(e.value == null ? '' : e.value).trim() : ''; }
 function prtSet(k, v) { var e = custE('pt-' + k); if (e) e.value = (v == null ? '' : String(v)); }
 function prtLoadAll() {
