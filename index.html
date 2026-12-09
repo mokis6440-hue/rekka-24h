@@ -24124,10 +24124,16 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
           lines.push('');
           lines.push('💰 국토부 표준 10km 기본 견적 (' + tier + '구간): ' + krw(tot) + (under ? ' (하체작업 1건 ' + krw(hb1) + ' 포함)' : ''));
           if (cranes > 1) lines.push('※ 대형 렉카 ' + cranes + '대 투입 시 크레인·구난장비 사용료가 별도 협의됩니다.');
-          /* 다음 질문("발안에서 팔탄까지")과 이어지도록 문맥 반영 */
+          /* 다음 질문("발안에서 팔탄까지")과 이어지도록 문맥 반영 + 별도 삭제 전까지 영구 저장 */
           var c = qctx();
           c.tier = tier; c.km = c.km || 10; c.hb = under; c.hbN = under ? 1 : 0;
           if (typeof rkVehSaid !== 'undefined' && res.carType) { rkVehSaid.car = res.carType + (under ? ' 하체작업 1건' : ''); rkVehSaid.at = Date.now(); }
+          try {
+            localStorage.setItem('rk-vision-ctx-v1', JSON.stringify({
+              tier: tier, carType: res.carType || '', cranes: cranes, under: under,
+              undercarDetail: res.undercarDetail || '', at: Date.now()
+            }));
+          } catch (eSt) {}
         } catch (eCalc) {}
       }
       lines.push('');
@@ -36241,8 +36247,24 @@ updateReportPreview();
     } catch (e3) {}
     try { if (typeof rkAiHist !== 'undefined' && Array.isArray(rkAiHist)) rkAiHist.length = 0; } catch (e4) {}
     try { if (typeof rkVehMem !== 'undefined') rkVehMem = {}; } catch (e5) {}
-    try { window._rkLastRoute = null; window._lastQuoteCtx = null; } catch (e6) {}
+    try { window._rkLastRoute = null; window._lastQuoteCtx = null; localStorage.removeItem('rk-vision-ctx-v1'); } catch (e6) {}
   };
+
+  /* v196 — 별도 삭제 명령 전까지 사진 판독 문맥 복원 */
+  try {
+    var vRaw = localStorage.getItem('rk-vision-ctx-v1');
+    if (vRaw) {
+      var vObj = JSON.parse(vRaw);
+      if (vObj && vObj.tier >= 1 && vObj.tier <= 5 && typeof qctx === 'function') {
+        var vc = qctx();
+        if (!vc.tier) { vc.tier = vObj.tier; vc.km = vc.km || 10; vc.hb = !!vObj.under; vc.hbN = vObj.under ? 1 : 0; }
+        if (typeof rkVehSaid !== 'undefined' && !rkVehSaid.car && vObj.carType) {
+          rkVehSaid.car = vObj.carType + (vObj.under ? ' 하체작업 1건' : '');
+          rkVehSaid.at = vObj.at || Date.now();
+        }
+      }
+    }
+  } catch (eV) {}
 
   window.rkHardRefresh = async function () {
     try { if (typeof setToast === 'function') setToast('🔄 최신 버전으로 새로고침 중…'); } catch (e) {}
