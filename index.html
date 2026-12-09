@@ -12781,14 +12781,15 @@
 
     <div id="gd-p-call" class="gd-pane" hidden style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
       <div style="padding:11px 12px;border-radius:12px;background:#fff1f2;border:1px solid #fecdd3;">
-        <b>1. 📞 전화걸기 이용방법</b><br>
-        • <b>대표번호 1599-4984</b> 버튼을 누르면 먼저 전문상담 연결 창이 뜨며, <b>1599-4984</b>(상황실) · <b>010-8753-4982</b>(직통) · <b>010-4949-1079</b>(보조) 중 원하는 번호로 바로 걸 수 있습니다.<br>
-        • 음성·글로 <b>"상황실 전화 연결"</b> 또는 <b>"전문상담 연결"</b>이라고 말해도 전화 선택 창이 바로 뜹니다.
+        <b>1. 📞 전화걸기 이용방법 (터치 · 음성)</b><br>
+        • <b>대표번호 1599-4984</b> 버튼을 누르면 전문상담 연결 창이 뜨며, <b>1599-4984</b>(상황실) · <b>010-8753-4982</b>(직통) · <b>010-4949-1079</b>(보조) 중 원하는 번호로 바로 걸 수 있습니다.<br>
+        • 음성·글로 <b>"전화연결"</b>, <b>"전화걸어줘"</b>, <b>"상황실 전화 연결"</b>처럼 말해도 전화 연결 창이 바로 뜹니다.
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
-        <b>2. 🔍 검색 이용방법 (말이나 글로 바로 검색)</b><br>
-        • <b>출동업체 찾기</b>: <code>부산 윙바디 업체</code>, <code>안산 대형렉카</code>처럼 지역+업종으로 물어보면 등록된 업체를 찾아 줍니다.<br>
-        • <b>도로·보험·생활 검색</b>: <code>경부고속도로 정체</code>, <code>삼성화재 긴급출동 번호</code>, <code>주변 편의점</code>, <code>오늘 날씨</code>를 그대로 물어보세요.
+        <b>2. 🔍 이름·업체·도로 검색 이용방법</b><br>
+        • <b>업체·이름 검색</b>: <code>출동 업체 등록</code> 목록이나 대화창에서 <code>부산 윙바디 업체</code>, <code>수원특수렉카</code>처럼 상호·지역·업종으로 바로 찾아 전화 연결할 수 있습니다.<br>
+        • <b>도로·보험·생활 검색</b>: <code>경부고속도로 정체</code>, <code>삼성화재 긴급출동 번호</code>, <code>주변 편의점</code>, <code>오늘 날씨</code>를 그대로 물어보세요.<br>
+        • <b>앱 다운로드</b>: 하단 <b>📲 홈 화면에 바로 저장</b>으로 10초 만에 바탕화면 설치가 됩니다.
       </div>
       <button type="button" onclick="closeGuideSheet();openCallAsk();" style="padding:11px;border:none;border-radius:11px;background:#be123c;color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;">📞 전화 연결 창 열어보기</button>
     </div>
@@ -12968,6 +12969,9 @@ var RK_GUIDE_105 = [
   ['법인·관리', '관리자 창에서 사고 목격 제보 현황 보기', '접수된 제보 목록과 1·2·3단계 지령 상태 실시간 확인', 'fn:openAdminSheet'],
   ['법인·관리', '관리자 창에서 등록 출동 업체 DB 조회', '가입된 회원사의 상호·사업자번호·이메일·차량 한눈에 확인', 'fn:openAdminSheet'],
   ['법인·관리', '톤수만 물어볼 때 자동 톤수 선택 창', '톤수를 빼고 견적을 물으면 몇 톤인지 선택 창이 뜹니다', 'ask:40km 견인 요금 얼마야?'],
+  ['전화·출동', '말로 "전화연결 · 전화걸어줘" 바로 통화', '"전화연결" · "전화걸어줘" 말하면 즉시 전화 창 오픈', 'ask:전화연결'],
+  ['전화·출동', '등록된 업체·담당자 이름 검색 후 전화', '상호·이름·지역으로 등록 업체를 찾아 바로 통화 연결', 'fn:openPartnerReg'],
+  ['설치·화면', '앱 다운로드 (홈 화면 저장 · 스토어)', '하단 저장 버튼 또는 크롬/사파리 홈 화면 추가로 즉시 다운로드', 'fn:openInstallGuide'],
   ['법인·관리', '전문상담 연결 여부 먼저 확인해 오작동 방지', '단순 문의와 실제 전화 연결을 구분해 실수 발신을 막습니다', '']
 ];
 function rkGuideRender(q) {
@@ -32517,7 +32521,7 @@ function rkPanelOf(s) {
   if (/위치\s*추가|위치\s*고르기|위치\s*선택\s*창|지도\s*보기|지도\s*창/.test(t)) return 'loc';
   if (/문의했던\s*글|문의한\s*글|문의\s*내역|물어본\s*(거|것|글)|이전\s*질문|지난\s*질문|내가\s*문의|내\s*문의|내가\s*쓴\s*글|질문\s*목록|이전\s*문의|내\s*질문/.test(t)) return 'asks';
   if (/홈\s*화면\s*(설치|저장|추가)|홈화면\s*(설치|저장|추가)|앱\s*설치|바탕화면\s*(설치|저장)|설치\s*안내\s*(창|열)/.test(t)) return 'install';
-  if (!/\d/.test(t) && !/상황실/.test(t) && /대표번호|전문상담\s*연결|전화\s*(연결|거는|걸기)|번호\s*(선택|골라|3개)|3개\s*번호/.test(t)) return 'call';
+  if (!/\d/.test(t) && !/상황실/.test(t) && /대표번호|전문상담\s*연결|전화\s*(연결|걸어\s*줘|거는|걸기)|번호\s*(선택|골라|3개)|3개\s*번호/.test(t)) return 'call';
   return '';
 }
 
