@@ -23048,78 +23048,104 @@ function rkRtStart() {
     rkRtStop(true);
     startListeningLegacy();
   };
-  fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/realtime-session', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: '{}'
-  }).then(function (r) { return r.json(); }).then(function (j) {
-    if (!j || !j.ok || !j.client_secret) { fallback(); return; }
-    var tok = j.client_secret;
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-      if (!rkRtActive) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} return; }
-      rkRtStream = stream;
-      var pc = new RTCPeerConnection();
-      rkRtPc = pc;
-      var aud = new Audio();
-      aud.autoplay = true;
-      rkRtAudio = aud;
-      pc.ontrack = function (ev) {
-        if (ev && ev.streams && ev.streams[0]) aud.srcObject = ev.streams[0];
-      };
-      stream.getTracks().forEach(function (tr) { pc.addTrack(tr, stream); });
-      var dc = pc.createDataChannel('oai-events');
-      var curAiText = '';
-      dc.onmessage = function (ev) {
-        try {
-          var m = JSON.parse(ev.data || '{}');
-          if (m.type === 'conversation.item.input_audio_transcription.completed' && m.transcript) {
-            var ut = String(m.transcript || '').trim();
-            if (ut) {
-              try { if (typeof enterChat === 'function') enterChat(); } catch (eEn) {}
-              addBub('user', ut);
-              if (/^(?:그만|종료|닫아|닫기|취소)$/.test(ut.replace(/\s+/g, ''))) { rkRtStop(false); }
+  var sendSession = function () {
+    var locNm = (typeof lastPlace !== 'undefined' && lastPlace) ? lastPlace : '';
+    var wTxt = '';
+    try { var wel = document.getElementById('tv-wx-t'); if (wel) wTxt = wel.textContent || ''; } catch (ew) {}
+    fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/realtime-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        locationName: locNm,
+        lat: (typeof lastLat !== 'undefined' && lastLat) ? lastLat : '',
+        lng: (typeof lastLng !== 'undefined' && lastLng) ? lastLng : '',
+        weatherText: wTxt
+      })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok || !j.client_secret) { fallback(); return; }
+      var tok = j.client_secret;
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        if (!rkRtActive) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} return; }
+        rkRtStream = stream;
+        var pc = new RTCPeerConnection();
+        rkRtPc = pc;
+        var aud = new Audio();
+        aud.autoplay = true;
+        rkRtAudio = aud;
+        pc.ontrack = function (ev) {
+          if (ev && ev.streams && ev.streams[0]) aud.srcObject = ev.streams[0];
+        };
+        stream.getTracks().forEach(function (tr) { pc.addTrack(tr, stream); });
+        var dc = pc.createDataChannel('oai-events');
+        var curAiText = '';
+        dc.onmessage = function (ev) {
+          try {
+            var m = JSON.parse(ev.data || '{}');
+            if (m.type === 'conversation.item.input_audio_transcription.completed' && m.transcript) {
+              var ut = String(m.transcript || '').trim();
+              if (ut) {
+                try { if (typeof enterChat === 'function') enterChat(); } catch (eEn) {}
+                addBub('user', ut);
+                if (/^(?:그만|종료|닫아|닫기|취소)$/.test(ut.replace(/\s+/g, ''))) { rkRtStop(false); return; }
+                try {
+                  var pKind = typeof rkPanelOf === 'function' ? rkPanelOf(ut) : '';
+                  if (pKind && typeof rkPanelOpen === 'function') rkPanelOpen(pKind);
+                  else if (/내\s*위치|지금\s*어디|여기\s*어디/.test(ut) && typeof openLocSheet === 'function') openLocSheet();
+                } catch (eAct) {}
+              }
+            } else if (m.type === 'response.audio_transcript.delta' && m.delta) {
+              curAiText += m.delta;
+            } else if (m.type === 'response.audio_transcript.done') {
+              var at = String(m.transcript || curAiText || '').trim();
+              curAiText = '';
+              if (at) {
+                try { if (typeof enterChat === 'function') enterChat(); } catch (eEn2) {}
+                addBub('ai', at);
+              }
+            } else if (m.type === 'error') {
+              var em = String((m.error && m.error.message) || '');
+              if (/quota|billing|limit|insufficient/i.test(em)) fallback();
             }
-          } else if (m.type === 'response.audio_transcript.delta' && m.delta) {
-            curAiText += m.delta;
-          } else if (m.type === 'response.audio_transcript.done') {
-            var at = String(m.transcript || curAiText || '').trim();
-            curAiText = '';
-            if (at) {
-              try { if (typeof enterChat === 'function') enterChat(); } catch (eEn2) {}
-              addBub('ai', at);
-            }
-          } else if (m.type === 'error') {
-            var em = String((m.error && m.error.message) || '');
-            if (/quota|billing|limit|insufficient/i.test(em)) fallback();
-          }
-        } catch (eDc) {}
-      };
-      pc.createOffer().then(function (offer) {
-        return pc.setLocalDescription(offer).then(function () { return offer; });
-      }).then(function (offer) {
-        return fetch('https://api.openai.com/v1/realtime/calls', {
-          method: 'POST',
-          headers: {
-            'Authorization': 'Bearer ' + tok,
-            'Content-Type': 'application/sdp'
-          },
-          body: offer.sdp
-        });
-      }).then(function (ansRes) {
-        if (!ansRes.ok) throw new Error('sdp_' + ansRes.status);
-        return ansRes.text();
-      }).then(function (ansSdp) {
-        if (!rkRtActive) return;
-        return pc.setRemoteDescription({ type: 'answer', sdp: ansSdp });
-      }).then(function () {
-        if (!rkRtActive) return;
-        try {
-          var tl2 = document.querySelector('.talk-label');
-          if (tl2) tl2.textContent = '🟢 실시간 대화 중… (누르면 종료)';
-        } catch (eL) {}
+          } catch (eDc) {}
+        };
+        pc.createOffer().then(function (offer) {
+          return pc.setLocalDescription(offer).then(function () { return offer; });
+        }).then(function (offer) {
+          return fetch('https://api.openai.com/v1/realtime/calls', {
+            method: 'POST',
+            headers: {
+              'Authorization': 'Bearer ' + tok,
+              'Content-Type': 'application/sdp'
+            },
+            body: offer.sdp
+          });
+        }).then(function (ansRes) {
+          if (!ansRes.ok) throw new Error('sdp_' + ansRes.status);
+          return ansRes.text();
+        }).then(function (ansSdp) {
+          if (!rkRtActive) return;
+          return pc.setRemoteDescription({ type: 'answer', sdp: ansSdp });
+        }).then(function () {
+          if (!rkRtActive) return;
+          try {
+            var tl2 = document.querySelector('.talk-label');
+            if (tl2) tl2.textContent = '🟢 실시간 대화 중… (누르면 종료)';
+          } catch (eL) {}
+        }).catch(function () { fallback(); });
       }).catch(function () { fallback(); });
     }).catch(function () { fallback(); });
-  }).catch(function () { fallback(); });
+  };
+  if (typeof lastLat !== 'undefined' && lastLat && typeof lastPlace !== 'undefined' && lastPlace) {
+    sendSession();
+  } else if (typeof findMyLocation === 'function') {
+    var doneLoc = false;
+    var locT = setTimeout(function () { if (!doneLoc) { doneLoc = true; sendSession(); } }, 1600);
+    try {
+      findMyLocation(function () { if (!doneLoc) { doneLoc = true; clearTimeout(locT); sendSession(); } });
+    } catch (eFL) { if (!doneLoc) { doneLoc = true; clearTimeout(locT); sendSession(); } }
+  } else {
+    sendSession();
+  }
 }
 function startListening() {
   rkRtStart();
