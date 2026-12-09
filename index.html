@@ -2030,7 +2030,7 @@
     border-radius: 13px;
     border-bottom-left-radius: 13px;
   }
-  /* 인사 제목 줄 밑에 은은한 밑줄 — 아래 두 줄(견인|구난…, 내위치|사고차수리…)과 살짝 가른다 */
+  /* 인사 제목 줄 밑에 은은한 밑줄 — 아래 한 줄(필요한 순간! …)과 살짝 가른다 */
   .bub.ai.hello .hello-ttl {
     display: inline-block;
     padding: 0 16px;
@@ -2051,6 +2051,7 @@
     padding: 1px 0;
   }
   .bub.ai.hello .hello-pane.on { opacity: 1; }
+  .bub.ai.hello .hello-line { display: inline-block; margin-top: 3px; font-weight: 900; color: #9f1239; letter-spacing: -0.3px; }
   /* 첫 화면에서는 인사 카드가 내용 높이만큼 늘어나도록 — 말풍선 영역이 짜부러져 글씨가 잘리지 않게
      v48(#24622) — 예전에는 overflow-y:visible 이라, 긴 답변 말풍선이 46vh 칸을 넘어 아래
      '실시간 반응형 상담' 막대·입력창·대표번호 버튼 위로 흘러내려 글씨가 겹쳐 보였다.
@@ -9863,7 +9864,11 @@
   .nv-main span { font-size: 10px; font-weight: 700; opacity: .8; }
   .nv-main:active { transform: translateY(1px); }
   .nv-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .nv-act.next { border-color: #e2e8f0; background-color: transparent; background-image: linear-gradient(#f8fafc, #f8fafc); color: #475569; }
+  .nv-act.next { border-color: #e2e8f0; background-color: transparent; background-image: linear-gradient(#f8fafc, #f8fafc); color: #475569; grid-column: 1 / -1; }
+  /* v79 — 구글지도는 국내 3대 내비 뒤쪽의 보조 버튼(외국인·예비용)으로 작게 */
+  .nv-acts .nv-act.google.sub { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 7px; padding: 9px 8px; }
+  .nv-acts .nv-act.google.sub b { font-size: 12.5px; }
+  .nv-acts .nv-act.google.sub span { font-size: 9.5px; }
   .navi-ask { z-index: 140; }
   .nv-act { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 13px 6px 11px; border-radius: 14px; border: 1.5px solid #dbeafe; background-color: transparent; background-image: linear-gradient(#f8fbff, #f8fbff); font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .nv-act b { font-size: 14.5px; font-weight: 900; letter-spacing: -.3px; }
@@ -10254,6 +10259,11 @@
   .bub-map iframe { display: block; width: 100%; height: 180px; border: 0; }
   .bub.typing .bub-map { opacity: 0; pointer-events: none; }
   .bub.typed .bub-map { opacity: 1; }
+  /* v79 — 지도 앱 링크 한 줄(카카오맵 · 네이버지도 · 구글지도) */
+  .bub-map.bub-map-links { display: flex; flex-wrap: wrap; gap: 5px; padding: 7px 8px; background-color: transparent; background-image: linear-gradient(#f7fbff, #f7fbff); border-color: #d6e6f7; }
+  .bub-map .bub-map-link { flex: 1 1 auto; padding: 7px 9px; border: 1.5px solid #cfe2f5; border-radius: 9px; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #1d4ed8; font-size: 11px; font-weight: 800; letter-spacing: -0.2px; text-align: center; text-decoration: none; white-space: nowrap; }
+  .bub-map .bub-map-link.sub { flex: 0 1 auto; color: #64748b; border-color: #e2e8f0; background-color: transparent; background-image: linear-gradient(#f8fafc, #f8fafc); }
+  .bub-map .bub-map-link:active { transform: translateY(1px); }
   .bub-map-zoom {
     position: absolute;
     right: 8px;
@@ -11168,14 +11178,173 @@
   }
   /* 폰 화면 — 새 버튼까지 한 화면에 들어오게 영상 높이와 간격을 살짝 줄인다 */
   @media (max-width: 899px) {
-    .bottom { gap: 3px; }
-    .loc-cta { min-height: 46px; margin-top: 3px; }
-    body:not(.chatting) .tv-frame { max-height: 18.5vh; }
+    .bottom { gap: 2px; }
+    .loc-cta { min-height: 44px; margin-top: 2px; }
+    body:not(.chatting) .tv-frame { max-height: 16vh; }
   }
   /* 넓은 화면에서도 폰과 같은 여백 감각을 유지하는 중간 구간(900~1100px) */
   @media (min-width: 900px) and (max-width: 1100px) {
     .page { grid-template-columns: minmax(0, 1fr) 360px; column-gap: 22px; padding: 16px 20px 18px; }
   }
+
+  /* ══ v79 🏢 법인·물류 차량 관리 — 첫 화면 버튼 · 회사 공간 · 수백 대 목록 · 출동 요청 · 현장 완료 ══ */
+  .fleet-cta {
+    display: flex; align-items: center; gap: 8px; width: 100%;
+    min-height: 52px; margin-top: 4px; padding: 7px 12px;
+    border: 1.5px solid #9cc3e8; border-radius: 13px;
+    background: linear-gradient(120deg, #f2f8ff 0%, #e7f1ff 42%, #e4f6ff 100%);
+    color: #123a63; font-family: inherit; text-align: left; cursor: pointer;
+    box-shadow: 0 2px 12px rgba(29, 78, 216, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+  .fleet-cta:active { transform: translateY(1px); }
+  .fleet-cta .fc-ico { font-size: 21px; line-height: 1; }
+  .fleet-cta .fc-tx { flex: 1; display: flex; flex-direction: column; gap: 1px; word-break: keep-all; }
+  .fleet-cta .fc-tx b { font-size: 14.5px; font-weight: 900; letter-spacing: -0.5px; }
+  .fleet-cta .fc-tx i { font-style: normal; font-size: 10.5px; font-weight: 700; color: #4a6d92; letter-spacing: -0.2px; }
+  .fleet-cta .fc-arw { font-size: 20px; font-weight: 900; color: #7ba2c9; }
+  @media (max-width: 899px) { .fleet-cta { min-height: 42px; margin-top: 2px; padding: 3px 10px; } .fleet-cta .fc-ico { font-size: 17px; } .fleet-cta .fc-tx b { font-size: 13px; } .fleet-cta .fc-tx i { font-size: 9.5px; } }
+
+  .rg-card.fl-card { max-width: 640px; border-color: #a9c9ea; }
+  .fl-card .rg-grip { background-color: transparent; background-image: linear-gradient(#cfe0f2, #cfe0f2); }
+  .fl-card .rg-title { color: #123a63; }
+  .fl-card .rg-x { background-color: transparent; background-image: linear-gradient(#eaf2fb, #eaf2fb); color: #123a63; }
+  .fl-card .rg-sub b { color: #1d4ed8; }
+
+  .fl-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 9px; }
+  .fl-tab { padding: 9px 6px; border: 1.5px solid #d3e2f2; border-radius: 11px; background-color: transparent; background-image: linear-gradient(#f7fbff, #f7fbff); color: #3f628a; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
+  .fl-tab.on { border-color: #1d4ed8; background: linear-gradient(135deg, #e8f1ff 0%, #dbeaff 100%); color: #123a63; box-shadow: inset 0 0 0 1px rgba(29, 78, 216, 0.15); }
+  .fl-pane[hidden] { display: none; }
+  .fl-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .fl-f { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 900; color: #4a6d92; letter-spacing: -0.2px; }
+  .fl-f.wide { grid-column: 1 / -1; }
+  .fl-f input, .fl-f select, .fl-f textarea {
+    width: 100%; padding: 10px 10px; border: 1.5px solid #d3e2f2; border-radius: 10px;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #123a63; font-family: inherit; font-size: 14px; font-weight: 800;
+    letter-spacing: -0.3px; -webkit-appearance: none; appearance: none;
+  }
+  .fl-f textarea { min-height: 66px; resize: vertical; font-size: 13px; line-height: 1.5; }
+  .fl-f input:focus, .fl-f textarea:focus, .fl-f select:focus { outline: 2px solid #93c5fd; border-color: #60a5fa; }
+  .fl-f input::placeholder, .fl-f textarea::placeholder { color: #a4b8cc; font-weight: 700; }
+  .fl-f .fl-hint { font-size: 10px; font-weight: 700; color: #7d94a9; letter-spacing: -0.1px; }
+  .fl-go {
+    display: block; width: 100%; margin-top: 10px; padding: 13px 10px;
+    border: 1.5px solid #1e40af; border-radius: 12px;
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 55%, #1e3a8a 100%);
+    color: #fff; font-family: inherit; font-size: 15px; font-weight: 900; letter-spacing: -0.4px;
+    box-shadow: 0 8px 20px rgba(29, 78, 216, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    cursor: pointer;
+  }
+  .fl-go:active { transform: translateY(1px); }
+  .fl-go.small { padding: 10px; font-size: 13px; margin-top: 7px; }
+  .fl-go.ghost { border-color: #c7d9ec; background-color: transparent; background-image: linear-gradient(#f5faff, #f5faff); color: #1d4ed8; box-shadow: none; }
+  .fl-note { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background-color: transparent; background-image: linear-gradient(#f4f9ff, #f4f9ff); border: 1px dashed #c7dcf3; font-size: 10.5px; line-height: 1.55; font-weight: 700; color: #54718f; word-break: keep-all; }
+  .fl-state { display: block; margin-top: 7px; font-size: 11.5px; font-weight: 800; line-height: 1.5; color: #1d4ed8; word-break: keep-all; }
+  .fl-state.err { color: #dc2626; }
+
+  .fl-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 2px 0 6px; padding: 8px 10px; border-radius: 12px; background: linear-gradient(120deg, #eef6ff 0%, #e8f1ff 100%); border: 1px solid #cfe1f5; }
+  .fl-head .fh-co { flex: 1; min-width: 130px; display: flex; flex-direction: column; gap: 1px; }
+  .fl-head .fh-co b { font-size: 14px; font-weight: 900; color: #123a63; letter-spacing: -0.4px; }
+  .fl-head .fh-co span { font-size: 10.5px; font-weight: 800; color: #54718f; }
+  .fl-mini { padding: 6px 9px; border: 1.5px solid #c7d9ec; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #1d4ed8; font-family: inherit; font-size: 10.5px; font-weight: 900; letter-spacing: -0.2px; cursor: pointer; white-space: nowrap; }
+  .fl-mini.warn { color: #b91c1c; border-color: #f3c3c3; background-color: transparent; background-image: linear-gradient(#fff7f7, #fff7f7); }
+  .fl-mini:active { transform: scale(0.97); }
+
+  .fl-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 8px; }
+  .fl-stat { padding: 8px 10px; border: 1px solid #d9e8f7; border-radius: 10px; background-color: transparent; background-image: linear-gradient(#fbfdff, #fbfdff); }
+  .fl-stat b { display: block; font-size: 15px; font-weight: 900; color: #123a63; letter-spacing: -0.4px; }
+  .fl-stat span { font-size: 10px; font-weight: 800; color: #6a8299; }
+
+  .fl-search { position: relative; margin: 0 0 7px; }
+  .fl-search input { width: 100%; padding: 11px 40px 11px 34px; border: 1.5px solid #bcd4ec; border-radius: 12px; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #123a63; font-family: inherit; font-size: 13.5px; font-weight: 800; letter-spacing: -0.3px; }
+  .fl-search .fs-ico { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 14px; }
+  .fl-search .fs-x { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border: 0; border-radius: 50%; background-color: transparent; background-image: linear-gradient(#eef5fd, #eef5fd); color: #54718f; font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer; }
+  .fl-acts { display: flex; gap: 5px; flex-wrap: wrap; margin: 0 0 8px; }
+  .fl-act { flex: 1 1 auto; padding: 8px 9px; border: 1.5px solid #c7d9ec; border-radius: 10px; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #1d4ed8; font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: -0.2px; cursor: pointer; white-space: nowrap; }
+  .fl-act.on { border-color: #1d4ed8; background-color: transparent; background-image: linear-gradient(#eaf2ff, #eaf2ff); color: #123a63; }
+  .fl-act:active { transform: translateY(1px); }
+
+  .fl-panel { margin: 0 0 9px; padding: 9px 10px; border: 1.5px solid #cfe1f5; border-radius: 12px; background-color: transparent; background-image: linear-gradient(#f8fcff, #f8fcff); }
+  .fl-panel[hidden] { display: none; }
+  .fl-panel .fp-ttl { display: block; margin-bottom: 5px; font-size: 12px; font-weight: 900; color: #123a63; letter-spacing: -0.3px; }
+  .fl-panel .fp-sub { display: block; margin: 4px 0 6px; font-size: 10.5px; font-weight: 700; line-height: 1.5; color: #5b7894; word-break: keep-all; }
+  .fl-file { display: block; width: 100%; margin-top: 6px; padding: 9px; border: 1.5px dashed #a9c9ea; border-radius: 10px; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #4a6d92; font-family: inherit; font-size: 11px; font-weight: 800; }
+  .fl-row2 { display: flex; gap: 5px; margin-top: 6px; }
+  .fl-row2 > * { flex: 1 1 0; }
+  .fl-chiprow { display: flex; flex-wrap: wrap; gap: 5px; margin: 3px 0 6px; }
+  .fl-chip { padding: 7px 10px; border: 1.5px solid #c7d9ec; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #3f628a; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
+  .fl-chip.on { border-color: #1d4ed8; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25); }
+  .fl-chip:active { transform: scale(0.97); }
+  .fl-h { display: flex; align-items: center; gap: 5px; margin: 10px 0 4px; }
+  .fl-h b { flex: 1; font-size: 11.5px; font-weight: 900; color: #3f628a; letter-spacing: -0.2px; }
+  .fl-h span { font-size: 10px; font-weight: 800; color: #7d94a9; }
+
+  .fl-list { display: flex; flex-direction: column; gap: 4px; max-height: 44vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 1px 1px 3px; }
+  .fl-v { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 9px; border: 1px solid #dfeaf6; border-radius: 10px; background-color: transparent; background-image: linear-gradient(#fff, #fff); text-align: left; font-family: inherit; cursor: pointer; }
+  .fl-v:active { background-color: transparent; background-image: linear-gradient(#f2f8ff, #f2f8ff); }
+  .fl-v .fv-no { flex: 0 0 auto; min-width: 96px; font-size: 13.5px; font-weight: 900; color: #123a63; letter-spacing: -0.3px; }
+  .fl-v .fv-info { flex: 1; min-width: 0; font-size: 10.5px; font-weight: 700; color: #5b7894; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fl-v .fv-arw { font-size: 15px; color: #9db8cf; }
+  .fl-empty { padding: 14px 10px; border: 1px dashed #c7d9ec; border-radius: 11px; background-color: transparent; background-image: linear-gradient(#f8fcff, #f8fcff); text-align: center; font-size: 11.5px; font-weight: 800; line-height: 1.6; color: #5b7894; word-break: keep-all; }
+  .fl-more { margin-top: 6px; width: 100%; padding: 9px; border: 1.5px solid #c7d9ec; border-radius: 10px; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #1d4ed8; font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer; }
+
+  .fl-veh-top { display: flex; align-items: center; gap: 6px; margin: 0 0 7px; }
+  .fl-veh-top .fvt-no { flex: 1; font-size: 19px; font-weight: 900; color: #123a63; letter-spacing: -0.8px; }
+  .fl-veh-top .fvt-model { font-size: 11px; font-weight: 800; color: #54718f; }
+  .fl-res { margin: 8px 0 0; padding: 10px; border: 1.5px solid #86e0c4; border-radius: 12px; background: linear-gradient(140deg, #f0fffb 0%, #eef9ff 100%); }
+  .fl-res[hidden] { display: none; }
+  .fl-res .fr-ttl { font-size: 12.5px; font-weight: 900; color: #0b6b57; letter-spacing: -0.3px; }
+  .fl-res .fr-id { display: block; margin: 2px 0 5px; font-size: 11px; font-weight: 800; color: #2b7a67; }
+  .fl-res .fr-line { display: block; font-size: 11px; font-weight: 800; line-height: 1.55; color: #1f5f6f; word-break: keep-all; }
+  .fl-res .fr-line b { color: #0b4f63; }
+  .fl-res .fr-acts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .fl-res .fr-acts a, .fl-res .fr-acts button { flex: 1 1 auto; padding: 8px 9px; border: 1.5px solid #7fd6c0; border-radius: 9px; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #0b6b57; font-family: inherit; font-size: 11px; font-weight: 900; text-align: center; text-decoration: none; cursor: pointer; }
+  .fl-photos { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+  .fl-photos img { width: 62px; height: 62px; object-fit: cover; border-radius: 8px; border: 1px solid #c7d9ec; }
+  .fl-photos .fl-ph-del { position: relative; }
+  .fl-photos .fl-ph-del button { position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background-color: transparent; background-image: linear-gradient(#ef4444, #ef4444); color: #fff; font-size: 10px; line-height: 18px; font-weight: 900; cursor: pointer; }
+  .fl-badge { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#e0f2fe, #e0f2fe); color: #0369a1; font-size: 9.5px; font-weight: 900; }
+  .fl-badge.mou { background-color: transparent; background-image: linear-gradient(#fef3c7, #fef3c7); color: #92400e; }
+  .fl-badge.server { background-color: transparent; background-image: linear-gradient(#dcfce7, #dcfce7); color: #166534; }
+  @media (max-width: 899px) {
+    .fl-list { max-height: 38vh; }
+    .fl-fields { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ══ v79 🚚 출동 업체 수백 개 대량 등록 (출동 업체 등록 시트 안) ══ */
+  .rg-bulk { margin: 0 0 9px; }
+  .rg-bulk-toggle {
+    display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%;
+    padding: 10px 9px; border: 1.5px solid #f3d6a6; border-radius: 12px;
+    background: linear-gradient(135deg, #fffdf7 0%, #fff6e6 100%); color: #8a4a08;
+    font-family: inherit; font-size: 12px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer;
+  }
+  .rg-bulk-toggle.on { border-color: #d97706; background-color: transparent; background-image: linear-gradient(#fff3dc, #fff3dc); }
+  .rg-bulk-body { margin-top: 6px; padding: 9px 10px; border: 1.5px solid #f3d6a6; border-radius: 12px; background-color: transparent; background-image: linear-gradient(#fffdf8, #fffdf8); }
+  .rg-bulk-body[hidden] { display: none; }
+  .rg-bulk-sub { margin: 0 0 6px; font-size: 10.5px; line-height: 1.55; font-weight: 700; color: #9a6a2c; word-break: keep-all; }
+  .rg-bulk-sub b { color: #b45309; }
+  .rg-bulk-body textarea {
+    width: 100%; padding: 9px 10px; border: 1.5px solid #f0dcbc; border-radius: 10px; background-color: transparent; background-image: linear-gradient(#fff, #fff);
+    color: #7c3f06; font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.55; resize: vertical;
+  }
+  .rg-bulk-acts { display: flex; gap: 5px; margin-top: 6px; }
+  .rg-bulk-acts > * { flex: 1 1 0; }
+  .rg-bulk-go {
+    padding: 10px 8px; border: 1.5px solid #b45309; border-radius: 10px;
+    background: linear-gradient(135deg, #fcd34d 0%, #f59e0b 100%); color: #4a2503;
+    font-family: inherit; font-size: 12px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer;
+    box-shadow: 0 5px 12px rgba(245, 158, 11, 0.24);
+  }
+  .rg-bulk-clear {
+    flex: 0 0 auto !important; padding: 10px 8px; border: 1.5px solid #f0dcbc; border-radius: 10px;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #9a6a2c; font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer;
+  }
+  .rg-regs-q { position: relative; margin-top: 5px; }
+  .rg-regs-q input {
+    width: 100%; padding: 8px 10px; border: 1.5px solid #f3d6a6; border-radius: 9px; background-color: transparent; background-image: linear-gradient(#fff, #fff);
+    color: #7c3f06; font-family: inherit; font-size: 11.5px; font-weight: 800;
+  }
+  .rg-regs-list { max-height: 200px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 
   /* ── 삼성 인터넷 '웹사이트 어둡게'(강제 다크) 완전 차단 (#22699 · v40) ──
      위 규칙들이 단색 배경마다 같은 색 gradient 이미지를 한 겹 깔았고, 여기서는
@@ -11661,7 +11830,7 @@
     <div class="center-spacer" aria-hidden="true"></div>
 
     <div class="log" id="v-log" aria-live="polite">
-      <div class="bub ai hello"><div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br>견인 | 구난 | 요금 | 긴급출동 | 대형렉카<br>내위치 | 사고차수리 | 폐차 | 무료견적</div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.<br>위치 기반 실시간 출동 서비스입니다.</div></div></div>
+      <div class="bub ai hello"><div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br><span class="hello-line">필요한 순간! 당신과 함께 하겠습니다</span></div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.</div></div></div>
     </div>
 
     <!-- v44(#23644 #23657) — 글쓰기 전 가운데 네모 풍선: 상단 왼쪽 커서에서 바로 입력,
@@ -11722,6 +11891,12 @@
         출동 업체 등록
       </button>
     </div>
+    <!-- ══ v79 🏢 법인·물류 차량 관리 — 첫 화면 (수백 대 · 회사별 분리) ══ -->
+    <button type="button" class="fleet-cta" id="fleet-cta" onclick="openFleet()" aria-label="법인·물류 차량 관리 — 회사 코드로 들어가 수백 대 차량을 한 번에 등록하고 고장·출동 요청">
+      <span class="fc-ico" aria-hidden="true">🏢</span>
+      <span class="fc-tx"><b>법인·물류 차량 관리</b><i>회사별 분리 · 수백 대 한 번에 등록 · 출동 요청</i></span>
+      <span class="fc-arw" aria-hidden="true">›</span>
+    </button>
 
     <!-- ══ v78 📍 실시간 출동 위치 — 기사님 위치 보기 | 내 위치 보내기 (첫 화면 한 줄) ══ -->
     <button type="button" class="loc-cta" id="loc-cta" onclick="openLocTrack()" aria-label="실시간 출동 위치 — 기사님 위치 보기 | 내 위치 보내기">
@@ -12715,6 +12890,24 @@
       <button type="button" class="rg-saved-notify" onclick="rkRegsSmsNotify(true)">📩 가입 정보 사장님께 문자 전송 (010-8753-4982)</button>
     </div>
 
+    <!-- ══ v79 🚚 출동 업체 수백 개 한 번에 등록 (엑셀/CSV · 붙여넣기) ══ -->
+    <div class="rg-bulk" id="pt-bulk">
+      <button type="button" class="rg-bulk-toggle" id="pt-bulk-toggle" onclick="prtBulkToggle()" aria-expanded="false" aria-controls="pt-bulk-body">
+        <span aria-hidden="true">📋</span> 여러 업체 한 번에 등록 (엑셀/CSV · 붙여넣기)
+      </button>
+      <div class="rg-bulk-body" id="pt-bulk-body" hidden>
+        <p class="rg-bulk-sub">한 줄에 한 업체 — <b>상호, 업종, 지역, 연락처, MOU(⭐), 차량번호</b> 순서입니다. 엑셀에서 그대로 복사해 붙여넣거나 CSV 파일을 고르세요. 머리글 줄이 있어도 됩니다.</p>
+        <textarea id="pt-bulk-text" rows="4" placeholder="렉카강남, 렉카·견인, 서울 강남, 010-1234-5678, ⭐, 서울88바1234&#10;강남1급공업사, 대형 정비, 서울 강남, 02-555-1234"></textarea>
+        <input type="file" class="fl-file" id="pt-bulk-file" accept=".csv,.txt,text/csv,text/plain" onchange="prtBulkFile(this)" aria-label="출동 업체 CSV 파일 고르기">
+        <div class="rg-bulk-acts">
+          <button type="button" class="rg-bulk-go" onclick="prtBulkRun()">📥 일괄 등록</button>
+          <button type="button" class="rg-bulk-clear" onclick="prtBulkClear()">비우기</button>
+          <button type="button" class="rg-bulk-clear" onclick="prtBulkTemplate()">⬇️ 양식 CSV</button>
+        </div>
+        <span class="fl-state" id="pt-bulk-state" aria-live="polite"></span>
+      </div>
+    </div>
+
     <!-- v71(#30347) — 🏷️ 업체 구분(업종) — 렉카·견인 | 공업사 | 카센터 | 폐차장 | 출장정비 | 기타 -->
     <div class="rg-kinds" id="pt-kinds">
       <div class="rg-kinds-head"><span class="rk-ico" aria-hidden="true">🏷️</span><b>업체 구분</b><span class="rg-kinds-sub">하나만 골라 주세요</span></div>
@@ -12724,6 +12917,7 @@
     <!-- v71(#30400 · #30410) — 🏢 이 폰에 등록된 출동 업체들 (고객 상담 검색에 그대로 쓰인다) -->
     <div class="rg-regs" id="pt-regs" hidden>
       <div class="rg-regs-head"><span aria-hidden="true">🏢</span><b>등록된 출동 업체</b><span class="rg-regs-n" id="pt-regs-n">0곳</span></div>
+      <div class="rg-regs-q"><input id="pt-regs-q" type="search" autocomplete="off" placeholder="상호 · 지역 · 업종으로 찾기 (예: 부산 윙바디)" aria-label="등록된 출동 업체 찾기" oninput="rkRegsRender()"></div>
       <div class="rg-regs-list" id="pt-regs-list"></div>
       <p class="rg-regs-tip">고객이 “부산 윙바디 업체”·“타이어 펑크 업체”처럼 물으면 등록한 업체를 업종·지역으로 찾아 안내합니다. (회원 배차 서버가 붙으면 전국 DB로 이어집니다)</p>
     </div>
@@ -12841,6 +13035,182 @@
   </div>
 </div>
 
+<!-- ══ v79 🏢 법인·물류 차량 관리 — 회사 코드로 자기 회사 차량만 · 수백 대 일괄 등록 · 출동 요청 · 현장 완료 백업 ══ -->
+<div class="reg-sheet" id="rk-fleet-sheet" role="dialog" aria-modal="true" aria-labelledby="fl-title" hidden onclick="if (event.target === this) closeFleet()">
+  <div class="rg-card fl-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="fl-title">🏢 법인·물류 차량 관리</h3>
+      <button type="button" class="rg-x" onclick="closeFleet()" aria-label="법인·물류 차량 관리 창 닫기">✕</button>
+    </div>
+
+    <!-- ① 회사 공간 열기 / 새 회사 만들기 -->
+    <div id="fl-login">
+      <p class="rg-sub">회사 코드와 PIN만 있으면 <b>어느 폰·PC에서든</b> 우리 회사 차량을 함께 보고 고칩니다. 다른 회사 코드로는 그 회사 차량이 보이지 않고, 회사마다 <b>수백 대</b>까지 등록됩니다.</p>
+      <div class="fl-tabs">
+        <button type="button" class="fl-tab on" id="fl-tab-join" onclick="flTab('join')">🔑 회사 공간 열기</button>
+        <button type="button" class="fl-tab" id="fl-tab-new" onclick="flTab('new')">➕ 새 회사 만들기</button>
+      </div>
+
+      <div class="fl-pane" id="fl-pane-join">
+        <div class="fl-fields">
+          <label class="fl-f wide" for="fl-code">회사 코드<input id="fl-code" type="text" autocomplete="organization" maxlength="24" placeholder="예) HANJIN01" aria-label="회사 코드"><span class="fl-hint">회사에서 정한 코드 (영문·숫자 2~24자)</span></label>
+          <label class="fl-f" for="fl-pin">PIN 비밀번호<input id="fl-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="숫자 4~12자리" aria-label="회사 PIN 비밀번호"><span class="fl-hint">회사에서 정한 숫자</span></label>
+          <label class="fl-f" for="fl-pin2" hidden>확인<input id="fl-pin2" type="password" inputmode="numeric" maxlength="12" placeholder="한 번 더"></label>
+        </div>
+        <label class="fl-check"><input type="checkbox" id="fl-remember" checked> <span>이 폰에 회사 코드 저장 (다음에 바로 열기)</span></label>
+        <button type="button" class="fl-go" onclick="flJoin()">🔑 회사 공간 열기</button>
+        <span class="fl-state" id="fl-state" aria-live="polite"></span>
+      </div>
+
+      <div class="fl-pane" id="fl-pane-new" hidden>
+        <div class="fl-fields">
+          <label class="fl-f wide" for="fl-new-name">회사명<input id="fl-new-name" type="text" maxlength="40" placeholder="예) 한진물류" aria-label="회사명"></label>
+          <label class="fl-f" for="fl-new-code">회사 코드<input id="fl-new-code" type="text" maxlength="24" placeholder="예) HANJIN01" aria-label="새 회사 코드"><span class="fl-hint">직원에게 알려 줄 코드</span></label>
+          <label class="fl-f" for="fl-new-pin">PIN 비밀번호<input id="fl-new-pin" type="password" inputmode="numeric" maxlength="12" placeholder="숫자 4~12자리" aria-label="새 회사 PIN"></label>
+          <label class="fl-f" for="fl-new-pin2">PIN 확인<input id="fl-new-pin2" type="password" inputmode="numeric" maxlength="12" placeholder="한 번 더" aria-label="새 회사 PIN 확인"></label>
+        </div>
+        <button type="button" class="fl-go" onclick="flCreate()">➕ 새 회사 만들기 (무료)</button>
+        <span class="fl-state" id="fl-state-new" aria-live="polite"></span>
+      </div>
+
+      <p class="fl-note">🔒 PIN은 되돌릴 수 없는 해시로만 저장하고, 차량번호·운전자 이름·연락처는 <b>우리 회사 공간</b>에만 보관합니다. 고객 화면·외부에는 나가지 않습니다.</p>
+    </div>
+
+    <!-- ② 회사 공간 — 차량 목록 -->
+    <div id="fl-main" hidden>
+      <div class="fl-head">
+        <span class="fh-co"><b id="fl-co-name">회사</b><span id="fl-co-code">코드</span></span>
+        <button type="button" class="fl-mini" onclick="flRefresh(true)">🔄 새로고침</button>
+        <button type="button" class="fl-mini warn" onclick="flLogout()">🚪 나가기</button>
+      </div>
+      <div class="fl-stats">
+        <div class="fl-stat"><b id="fl-stat-n">0대</b><span>등록 차량</span></div>
+        <div class="fl-stat"><b id="fl-stat-at">—</b><span>서버 저장 시각</span></div>
+      </div>
+      <div class="fl-search">
+        <span class="fs-ico" aria-hidden="true">🔎</span>
+        <input id="fl-q" type="search" autocomplete="off" placeholder="뒷 4자리 · 차량번호 · 운전자 이름" aria-label="차량 검색 — 차량번호 뒷 4자리, 차량번호, 운전자 이름" oninput="flRender()">
+        <button type="button" class="fs-x" onclick="flQClear()" aria-label="검색 지우기">✕</button>
+      </div>
+      <div class="fl-acts">
+        <button type="button" class="fl-act" id="fl-bulk-btn" onclick="flBulkToggle()">📋 여러 대 한 번에 등록</button>
+        <button type="button" class="fl-act" id="fl-add-btn" onclick="flAddToggle()">➕ 한 대 추가</button>
+      </div>
+
+      <div class="fl-panel" id="fl-bulk" hidden>
+        <span class="fp-ttl">📋 여러 대 한 번에 등록</span>
+        <span class="fp-sub">엑셀에서 복사해 붙여넣거나 CSV 파일을 고르세요. 한 줄에 한 대 — <b>차량번호, 차종/톤수, 운전자명, 연락처</b> 순서입니다. (머리글 줄이 있어도 됩니다)</span>
+        <textarea id="fl-bulk-text" rows="5" placeholder="경기88바8195, 5톤 메가트럭, 김기사, 010-1234-5678&#10;서울01가1234, 11톤 카고, 이기사, 010-2222-3333"></textarea>
+        <input type="file" class="fl-file" id="fl-bulk-file" accept=".csv,.txt,text/csv,text/plain" onchange="flBulkFile(this)" aria-label="CSV 파일 고르기">
+        <div class="fl-chiprow" style="margin-top:6px">
+          <button type="button" class="fl-chip on" id="fl-mode-merge" onclick="flMode('merge')">합치기 (권장)</button>
+          <button type="button" class="fl-chip" id="fl-mode-replace" onclick="flMode('replace')">전부 교체</button>
+        </div>
+        <div class="fl-row2">
+          <button type="button" class="fl-go small" onclick="flBulkRun()">📥 일괄 등록</button>
+          <button type="button" class="fl-go small ghost" onclick="flBulkClear()">비우기</button>
+          <button type="button" class="fl-go small ghost" onclick="flTemplate()">⬇️ 양식 CSV</button>
+        </div>
+        <span class="fl-state" id="fl-bulk-state" aria-live="polite"></span>
+      </div>
+
+      <div class="fl-panel" id="fl-add" hidden>
+        <span class="fp-ttl">➕ 차량 한 대 추가</span>
+        <div class="fl-fields">
+          <label class="fl-f" for="fl-add-no">차량번호<input id="fl-add-no" type="text" maxlength="16" placeholder="예) 경기88바8195"></label>
+          <label class="fl-f" for="fl-add-model">차종 / 톤수<input id="fl-add-model" type="text" maxlength="40" placeholder="예) 5톤 메가트럭"></label>
+          <label class="fl-f" for="fl-add-driver">운전자명<input id="fl-add-driver" type="text" maxlength="20" placeholder="예) 김기사"></label>
+          <label class="fl-f" for="fl-add-phone">연락처<input id="fl-add-phone" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000"></label>
+        </div>
+        <button type="button" class="fl-go small" onclick="flAddSave()">💾 차량 저장</button>
+        <span class="fl-state" id="fl-add-state" aria-live="polite"></span>
+      </div>
+
+      <div class="fl-h"><b>차량 목록</b><span id="fl-count"></span></div>
+      <div class="fl-list" id="fl-list"></div>
+      <button type="button" class="fl-more" id="fl-more" onclick="flMore()" hidden>더 보기</button>
+      <span class="fl-state" id="fl-state2" aria-live="polite"></span>
+    </div>
+
+    <!-- ③ 차량 선택 → 고장·출동 요청 -->
+    <div id="fl-veh" hidden>
+      <div class="fl-acts" style="margin-bottom:6px">
+        <button type="button" class="fl-act" onclick="flView('main')">← 차량 목록</button>
+        <button type="button" class="fl-act" onclick="flVehDelete()">🗑 이 차 삭제</button>
+      </div>
+      <div class="fl-veh-top">
+        <span class="fvt-no" id="fl-v-no">차량번호</span>
+        <span class="fvt-model" id="fl-v-model"></span>
+      </div>
+      <div class="fl-search" style="margin-bottom:6px">
+        <span class="fs-ico" aria-hidden="true">👤</span>
+        <input id="fl-v-driver" type="text" readonly aria-label="운전자·연락처">
+      </div>
+      <div class="fl-h"><b>고장 내용</b><span>하나만 골라 주세요</span></div>
+      <div class="fl-chiprow" id="fl-svc"></div>
+      <div class="fl-h"><b>지금 있는 곳</b><span id="fl-geo-state"></span></div>
+      <div class="fl-fields">
+        <label class="fl-f wide" for="fl-loc"><input id="fl-loc" type="text" maxlength="120" placeholder="예) 경기 시흥시 목감동 123 · 고속도로 IC 이름"></label>
+      </div>
+      <div class="fl-row2">
+        <button type="button" class="fl-go small ghost" onclick="flGeo()">📍 내 위치 넣기</button>
+        <button type="button" class="fl-go small ghost" onclick="flCallDesk()">📞 상황실 1599-4984</button>
+      </div>
+      <div class="fl-h"><b>메모 (선택)</b><span>적재물·특이사항</span></div>
+      <div class="fl-fields">
+        <label class="fl-f wide" for="fl-memo"><textarea id="fl-memo" maxlength="200" placeholder="예) 3톤 적재 · 고속도로 갓길 · 시동 꺼짐"></textarea></label>
+      </div>
+      <button type="button" class="fl-go" onclick="flDispatch()">🚨 이 차로 출동 요청</button>
+      <span class="fl-state" id="fl-veh-state" aria-live="polite"></span>
+
+      <div class="fl-res" id="fl-res" hidden>
+        <div class="fr-ttl">✅ 출동 요청이 접수됐습니다</div>
+        <span class="fr-id" id="fl-res-id"></span>
+        <span class="fr-line" id="fl-res-veh"></span>
+        <span class="fr-line" id="fl-res-partner"></span>
+        <span class="fr-line" id="fl-res-saved"></span>
+        <div class="fr-acts">
+          <a id="fl-res-tel" href="tel:15994984">📞 1599-4984 전화 접수</a>
+          <a id="fl-res-sms" href="sms:01049491079">📩 문자 접수</a>
+          <button type="button" onclick="flResLoc()">📍 실시간 출동 위치</button>
+        </div>
+        <div class="fr-acts">
+          <button type="button" onclick="flDoneOpen()">✅ 현장 완료 등록 (사진·키로스)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ④ 현장 완료 → 우리 Cloudflare 서버 자동 백업 -->
+    <div id="fl-done" hidden>
+      <div class="fl-acts" style="margin-bottom:6px">
+        <button type="button" class="fl-act" onclick="flView('veh')">← 출동 요청으로</button>
+      </div>
+      <div class="fl-veh-top"><span class="fvt-no" id="fl-d-no">차량번호</span><span class="fvt-model" id="fl-d-req"></span></div>
+      <div class="fl-h"><b>현장 사진</b><span id="fl-d-phn">0/3</span></div>
+      <div class="fl-photos" id="fl-d-photos"></div>
+      <div class="fl-row2">
+        <button type="button" class="fl-go small ghost" onclick="flDonePick('cam')">📷 카메라로 촬영</button>
+        <button type="button" class="fl-go small ghost" onclick="flDonePick('gal')">🖼️ 갤러리에서</button>
+      </div>
+      <input type="file" class="fl-file" id="fl-d-cam" accept="image/*" capture="environment" hidden onchange="flDonePhoto(this)" aria-label="현장 사진 촬영">
+      <input type="file" class="fl-file" id="fl-d-gal" accept="image/*" multiple hidden onchange="flDonePhoto(this)" aria-label="현장 사진 선택">
+      <div class="fl-h"><b>작업 내용</b><span>하나만 골라 주세요</span></div>
+      <div class="fl-chiprow" id="fl-d-svc"></div>
+      <div class="fl-h"><b>열쇠(키로스) 확인</b><span>현장 확인 내용</span></div>
+      <div class="fl-chiprow" id="fl-d-keys"></div>
+      <div class="fl-fields">
+        <label class="fl-f" for="fl-d-model">차종<input id="fl-d-model" type="text" maxlength="40" placeholder="예) 5톤 메가트럭"></label>
+        <label class="fl-f" for="fl-d-driver">기사명<input id="fl-d-driver" type="text" maxlength="20" placeholder="현장 기사 이름"></label>
+        <label class="fl-f wide" for="fl-d-amount">금액 메모<input id="fl-d-amount" type="text" maxlength="200" placeholder="예) 타이어 1짝 교체 · 9만원 현장 결제"></label>
+      </div>
+      <button type="button" class="fl-go" onclick="flDoneSend()">☁️ 서버에 자동 백업하며 완료 등록</button>
+      <span class="fl-state" id="fl-d-state" aria-live="polite"></span>
+      <p class="fl-note">사진·키로스·차종·금액 메모는 <b>우리 Cloudflare 서버의 회사 공간</b>에 자동 백업됩니다. 금액 메모는 회사 공간에만 저장되고 고객 화면·외부로는 나가지 않습니다.</p>
+    </div>
+  </div>
+</div>
+
 <!-- ══ v71(#30281 · #30294) 💬 개선할 부분 · 피드백 — 사장님 010-8753-4982 문자로 보내기 ══ -->
 <div class="reg-sheet fb-sheet" id="rk-fb-sheet" role="dialog" aria-modal="true" aria-labelledby="fb-title" hidden onclick="if (event.target === this) closeFeedback()">
   <div class="rg-card fb-card" role="document">
@@ -12906,7 +13276,7 @@
   </div>
 </div>
 
-<!-- v49(#24901 · #24875 · #24889 · #24914) — 🧭 내비게이션 실행 창 (장소 | 주소 → 카카오내비 · 티맵 · 네이버지도 · 구글지도) -->
+<!-- v49(#24901 · #24875 · #24889 · #24914) — 🧭 내비게이션 실행 창 (장소 | 주소 → 티맵 · 카카오내비 · 네이버지도 · 구글지도(보조)) -->
 <!-- v49(#25024 · #25029) — 티맵 → 카카오 → 네이버지도 3단 폴백 확인창 -->
 <div class="call-ask navi-ask" id="navi-ask" role="dialog" aria-modal="true" aria-labelledby="na-title" hidden onclick="if (event.target === this) closeNaviAsk()">
   <div class="ca-card" role="document">
@@ -12933,7 +13303,7 @@
     <div class="nv-acts" role="group" aria-label="다른 내비 앱으로 바로 실행">
       <button type="button" class="nv-act kakao" onclick="naviLaunch('kakao')"><b>카카오내비</b><span>카카오맵 길안내</span></button>
       <button type="button" class="nv-act naver" onclick="naviLaunch('naver')"><b>네이버지도</b><span>자동차 길찾기</span></button>
-      <button type="button" class="nv-act google" onclick="naviLaunch('google')"><b>구글지도</b><span>자동차 길찾기</span></button>
+      <button type="button" class="nv-act google sub" onclick="naviLaunch('google')"><b>구글지도</b><span>외국인 · 예비용</span></button>
       <button type="button" class="nv-act next" onclick="naviNext()"><b>안 열렸나요?</b><span>다음 내비로 연결</span></button>
     </div>
     <div class="nv-alt" id="nv-alt" hidden></div>
@@ -14174,25 +14544,28 @@ function openMapView(q) {
 }
 
 /* 말풍선 안 지도 카드 — 높이 180px 구글 지도 + 오른쪽 위 '🔍 크게 보기' */
+/* v79 — 말풍선 안 구글 지도 iframe 을 걷어내고, 카카오맵 · 네이버지도 · 구글지도 링크 한 줄로 간결하게.
+   (도착지 이름이 'Gwanak IC'처럼 영어로 보이던 것도 이 지도 카드였다 — 이제 말한 한글 지명 그대로) */
 function appendMapCard(bub, q) {
   if (!bub) return null;
-  if (mapFramed()) return null;              /* 앱 안(미니앱)에서는 지도 카드를 건너뛴다 */
+  var query = mapQuery(q);
   var row = bub.querySelector('.bub-acts');
   var box = document.createElement('div');
-  box.className = 'bub-map';
-  var frame = document.createElement('iframe');
-  frame.className = 'bub-map-frame';
-  frame.setAttribute('title', mapQuery(q) + ' 구글 지도');
-  frame.setAttribute('loading', 'lazy');
-  frame.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
-  frame.src = mapEmbedUrl(q, 15);
-  box.appendChild(frame);
-  var btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'bub-map-zoom';
-  btn.textContent = '🔍 크게 보기';
-  btn.onclick = function () { openMapView(q); };
-  box.appendChild(btn);
+  box.className = 'bub-map bub-map-links';
+  var links = [
+    ['카카오맵', 'https://map.kakao.com/link/search/' + encodeURIComponent(query)],
+    ['네이버지도', 'https://map.naver.com/p/search/' + encodeURIComponent(query)],
+    ['구글지도', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query)]
+  ];
+  for (var i = 0; i < links.length; i++) {
+    var a = document.createElement('a');
+    a.className = 'bub-map-link' + (links[i][0] === '구글지도' ? ' sub' : '');
+    a.href = links[i][1];
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = '🗺 ' + links[i][0] + ' — ' + query;
+    box.appendChild(a);
+  }
   if (row) bub.insertBefore(box, row); else bub.appendChild(box);
   return box;
 }
@@ -14371,7 +14744,7 @@ function deleteBub(btn) {
   }, 190);
 }
 /* ── 첫 인사 카드 — 두 문구를 4초마다 부드럽게 번갈아 안내 ── */
-var HELLO_HTML = '<div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br>견인 | 구난 | 요금 | 긴급출동 | 대형렉카<br>내위치 | 사고차수리 | 폐차 | 무료견적</div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.<br>위치 기반 실시간 출동 서비스입니다.</div></div>';
+var HELLO_HTML = '<div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br><span class="hello-line">필요한 순간! 당신과 함께 하겠습니다</span></div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.</div></div>';
 var helloTimer = 0, helloIdx = 0, helloResizeT = 0;
 
 function helloRot() { return document.querySelector('.bub.ai.hello .hello-rot'); }
@@ -17341,6 +17714,8 @@ function naviAddressIn(t) {
 function naviIntent(raw) {
   var t = String(raw || '');
   var low = t.toLowerCase();
+  /* v79 — '견인'·'요금'·'렉카'가 들어간 말은 길안내가 아니라 견적·출동 상담이다 */
+  if (/견인|구난|렉카|레카|요금|비용|얼마|견적|가격|톤\s*(?:짐|적재)|짐\s*\d/.test(t)) return null;
   if (!NAVI_RE.test(low)) {
     /* v49(#25189) — '안산IC 가자 | 시작 | 출발'처럼 목적지 + 출발 동사만 있어도 내비 실행 */
     var mv = t.match(/^(.{1,30}?)\s*(?:까지)?\s*(?:가자|가줘|가\s*줘|출발|출발해|출발하자|시작|시작해|가볼까)\s*[.!~]*$/);
@@ -17615,7 +17990,7 @@ function naviGeocodeOne(q, cb, ms, strict) {
     if (pick && (!strict || naviNameAlike((pick.properties || {}).name, qq0))) {
       var pr0 = pick.properties || {};
       var cc0 = pick.geometry && pick.geometry.coordinates;
-      fin({name: String(pr0.name || qq), address: naviAddrFromProps(pr0), lat: cc0[1], lng: cc0[0]});
+      fin({name: naviKoName(qq0, pr0.name || qq), address: naviAddrFromProps(pr0), lat: cc0[1], lng: cc0[0]});
       return;
     }
     nearbyJson('geocode', {q: qq}, wait, function (n) {
@@ -17632,7 +18007,7 @@ function naviGeocodeOne(q, cb, ms, strict) {
         if (need2 && nmn.indexOf(need2) < 0 && dn.indexOf(need2) < 0) continue;
         if (head2 && nmn.indexOf(head2) !== 0) continue;   /* '남안산IC'(도시명만 같음)는 건너뛴다 */
         if (strict && !naviNameAlike(nm || e.display_name, qq0)) continue;
-        fin({name: nm || qq, address: String(e.display_name || '').replace(/,?\s*대한민국\s*$/, '').trim(), lat: la, lng: lo});
+        fin({name: naviKoName(qq0, nm || qq), address: String(e.display_name || '').replace(/,?\s*대한민국\s*$/, '').trim(), lat: la, lng: lo});
         return;
       }
       fin(null);
@@ -17640,6 +18015,14 @@ function naviGeocodeOne(q, cb, ms, strict) {
   });
 }
 
+/* v79 — '관악IC'라고 말했는데 지오코더가 'Gwanak IC'를 주면 말한 이름을 그대로 쓴다 */
+function naviKoName(spoken, got) {
+  var s = String(spoken || '').replace(/\s+/g, ' ').trim();
+  var g = String(got || '').replace(/\s+/g, ' ').trim();
+  if (!g) return s;
+  if (/[가-힣]/.test(s) && !/[가-힣]/.test(g)) return s;
+  return g;
+}
 function naviGeocode(q, cb, strict, fast) {
   var vars = naviGeoVariants(q);
   var i = 0, cap = fast ? Math.min(3, vars.length) : vars.length;
@@ -18126,7 +18509,7 @@ function openNaviSheet(d) {
   var ad = document.getElementById('nv-addr');
   var me = document.getElementById('nv-meta');
   var alt = document.getElementById('nv-alt');
-  if (nm) nm.textContent = d.name || '목적지';
+  if (nm) nm.textContent = naviKoName(d.spoken || d.name, d.name) || '목적지';
   if (ad) ad.textContent = d.address ? d.address
     : (d.lat == null ? '지도 앱에서 ‘' + (d.name || '목적지') + '’ 이름으로 검색해 길안내를 시작합니다.' : '주소 확인 중…');
   if (alt) { alt.hidden = !d.altText; alt.textContent = d.altText || ''; }
@@ -18481,7 +18864,7 @@ function naviCleanDest(s) {
     /* v74 — 차량·적재·할증을 말한 낱말은 목적지 이름이 아니다
        ('적재 삼톤 특장차 안산 IC' → '안산 IC') */
     .replace(/[일이삼사오육칠팔구십백공]\s*톤/g, ' ')
-    .replace(/적재|적재중량|특장차|특장|특수장비|특수용도형|특수용도|만재|공차|편도|왕복|대수/g, ' ')
+    .replace(/적재물|적재중량|적재량|적재|짐|화물|무게|중량|특장차|특장|특수장비|특수용도형|특수용도|만재|공차|편도|왕복|대수/g, ' ')
     /* v75 — 차종 낱말은 목적지가 아니다('승용차 견인 매송까지' → '매송') */
     .replace(/승용차|승용|세단|SUV|경차|승합차|승합|버스|화물차|화물|트럭|윙바디|탑차|냉동탑차|냉동|카고|덤프|포터|봉고|마이티|트랙터|RV|캠핑카|카라반|셀프로더|셀프렉카|어부바카?|렉카|견인차/gi, ' ')
     .replace(/견인|구난|렉카|요금|비용|견적|가격|거리|몇\s*km|몇\s*킬로|키로|킬로|km/gi, ' ')
@@ -20075,7 +20458,7 @@ function rkChatYesCmd(txt) {
     .replace(/\s+/g, '')
     .trim();
   if (!s || s.length > 12) return false;
-  return /^(?:응|응응|응응응|네|네네|네넵|넵|네에|예|예스|yes|그래|그래요|그래그래|그렇지|좋아|좋아요|좋지|좋습니다|오케이|오케|오키|ok|okay|ㅇㅋ|콜|어|어어|음|음음|흠|대화|대화하자|대화해|대화할래|대화로|대화로하자|말로하자|말로대화|그럼|물론|당연하지)$/.test(s);
+  return /^(?:응|응응|응응응|어|어어|어어어|으응|음|음음|흠|네|네네|네넵|넵|네에|넹|예|예예|예에|얘|얘요|예스|옙|넵넵|yes|그래|그래요|그래그래|그랴|그렇지|좋아|좋아요|좋지|좋습니다|오케이|오케|오키|ok|okay|ㅇㅋ|콜|고고|해줘|해주세요|해|부탁해|그렇게해|바꿔|바꿔줘|켜|켜줘|전환|대화|대화하자|대화해|대화할래|대화로|대화로하자|말로하자|말로대화|그럼|물론|당연하지)$/.test(s);
 }
 function rkChatAskStop() {
   rkChatAskWait = false;
@@ -20132,7 +20515,11 @@ function rkChatAskBegin() {
   /* 7초가 지나면 알아서 닫는다(마이크 세션이 열려 있든 말든) */
   setTimeout(function () { if (rkChatAskWait) rkChatAskTimeout(); }, RK_CHAT_ASK_MS + 60);
   try { addBub('ai', '🗣️ 서로 대화할까요?\n“네”라고 하시면 이제 말로 주고받으며 대화해요. 지금처럼 글자로만 보셔도 됩니다.'); } catch (eB) {}
-  try { speak('서로 대화할까요? 네라고 하시면 말로 주고받는 대화로 바꿔 드려요.', null, function () { try { rkChatAskListen(); } catch (eL) {} }); } catch (eS) { rkChatAskStop(); }
+  try {
+    speak('서로 대화할까요? 네라고 하시면 말로 주고받는 대화로 바꿔 드려요.', null, function () { try { rkChatAskListen(); } catch (eL) {} });
+    /* v79 — 읽기(TTS)가 끝났다는 신호가 오지 않는 폰에서도 1.3초 뒤에는 대답을 듣는다 */
+    setTimeout(function () { if (rkChatAskWait && !rkChatAskRec) { try { rkChatAskListen(); } catch (eL2) {} } }, 1300);
+  } catch (eS) { rkChatAskStop(); }
 }
 function rkChatAskListen() {
   if (!rkChatAskWait || rkHfOn) return;
@@ -20208,12 +20595,18 @@ function rkTalkHello() {
 /* 첫마디를 말하고(말할 수 없는 화면이면 곧바로) 마이크를 연다 */
 function rkHfGreetThenListen(line) {
   var sayIt = String(line || '') || rkTalkHello();
-  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+  var opened = false;
+  function open() {
+    if (opened) return;
+    opened = true;
+    try { rkHfSpeaking = false; } catch (e0) {}   /* 읽기가 멈춘 채 남아 있어도 듣기를 막지 않는다 */
     try { rkHfListen(); } catch (e1) {}
-    return;
   }
-  try { speak(sayIt, null, function () { try { rkHfListen(); } catch (e2) {} }); }
-  catch (e3) { try { rkHfListen(); } catch (e4) {} }
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { open(); return; }
+  try { speak(sayIt, null, open); } catch (e3) { open(); return; }
+  /* v79 — 안드로이드 크롬에서 TTS onend 가 오지 않아 '네' 다음에 마이크가 안 열리던 문제.
+     1.2초 안에 열리지 않으면 목소리와 상관없이 듣기를 연다(되들은 말은 rkHfEcho가 거른다). */
+  setTimeout(open, 1200);
 }
 /* "나랑 상담하자"·"얘기 좀 해"·"대화하자"·"같이 얘기해"·"상담할래" — 말로 대화를 청하는 말(띄어쓰기 무시) */
 function rkTalkInviteCmd(txt) {
@@ -30789,7 +31182,7 @@ var RK_OPEN_VERB = /열어|열람|열기|켜|띄|보여|보자|보기|봐|볼래
 /* v49(#25053) — 모든 확인 팝업(계산서 열기 · 카카오 · 네이버지도 연결)의 긍정 답변을 넓게 받는다
    네 · 예 · 응 · 어 · 그래 · 좋아 · 알았어 · 알겠습니다 · 그렇게 해 · 확인 · 오케이 · ㅇㅇ · 콜 · 연결 · 가자 … */
 /* v50(#25389) — '음' · '으응' · '그래' · '알겠어' · '그렇게 해줘' · '확인'까지 모든 확인 팝업의 긍정 답변으로 */
-var RK_YES_WORD = /^(네|예|응|어|음|으응|응응|음음|넹|그래|그래요|그래그래|좋아|좋아요|맞아|맞습니다|그렇지|좋습니다|확인|확인요|오케이|ok|okay|ㅇ|ㅇㅇ|당연|콜|고고|열어|열어줘|연결|연결해|연결해줘|해|해줘|해주세요|알았어|알았습니다|알았|알겠어|알겠습니다|알겠|았어|았습니다|그렇게|그렇게해|그렇게해줘|그래줘|가자|가줘|네네|어어|어어어|예예)/;
+var RK_YES_WORD = /^(네|예|얘|예에|네에|넵|넵넵|옙|예스|응|어|음|으응|응응|음음|넹|그래|그랴|그래요|그래그래|좋아|좋아요|맞아|맞습니다|그렇지|좋습니다|확인|확인요|오케이|ok|okay|ㅇ|ㅇㅇ|당연|콜|고고|열어|열어줘|연결|연결해|연결해줘|해|해줘|해주세요|알았어|알았습니다|알았|알겠어|알겠습니다|알겠|았어|았습니다|그렇게|그렇게해|그렇게해줘|그래줘|가자|가줘|네네|어어|어어어|예예)/;
 var RK_NO_WORD = /^(아니|아니오|아뇨|아니요|됐어|됐어요|됐습니다|괜찮아|괜찮아요|괜찮습니다|싫어|안\s*해|안해|노)/;
 
 /* 짧은 긍정 답변인지 — '예를 들어 확인.' 같은 말도 '확인'으로 본다 */
@@ -30916,6 +31309,7 @@ function rkCloseOtherSheets(keep) {
   try { if (keep !== 'partnerreg') { var prs = document.getElementById('partner-reg-sheet'); if (prs) prs.hidden = true; } } catch (e) {}
   try { if (keep !== 'rkl' && window.rkLocHide) rkLocHide(); } catch (e) {}
   try { if (keep !== 'feedback') { var fbs = document.getElementById('rk-fb-sheet'); if (fbs) fbs.hidden = true; } } catch (e) {}
+  try { if (keep !== 'fleet') { var fls = document.getElementById('rk-fleet-sheet'); if (fls) fls.hidden = true; } } catch (e) {}
 }
 
 /* 창을 실제로 연다 — 채팅에는 무엇을 열었는지 한 줄 남긴다 */
@@ -32049,11 +32443,19 @@ function rkQuoteSendRun(o) {
 /* '발안이 아니고 평택IC까지야' · '평택IC로' · '목적지 평택IC' — 목적지만 바꿔 다시 계산 */
 function rkQuoteDestCmd(t) {
   var s2 = String(t || '').replace(/\s+/g, ' ').trim();
-  if (!s2 || s2.length > 32) return '';
-  if (!rkQuoteAlive() || !(Number(rkQuoteCtx.km) > 0)) return '';
-  if (/요금|얼마|비용|견적|가격|계산/.test(s2)) return '';
+  if (!s2 || s2.length > 40) return '';
+  if (!rkQuoteAlive() && !(Number(window._lastQuoteTier) > 0)) return '';
   if (RK_QC_CONDW.test(s2.replace(/\s/g, ''))) return '';    /* '고속도로'·'야간' 같은 조건 낱말 */
-  var x = s2;
+  /* v79 — "시흥IC까지 견인 비용"처럼 목적지 + 요금 낱말이면 직전 견적의 차종 그대로 다시 계산한다.
+     ('마이티 견인 비용'을 물은 뒤 창을 닫고 이어서 물어도 대답이 없던 문제) */
+  var hadMoney = /요금|비용|얼마|견적|가격|금액|계산/.test(s2);
+  var kmKnown = !!(rkQuoteCtx && Number(rkQuoteCtx.km) > 0);
+  if (!kmKnown && !hadMoney) return '';
+  var x = s2
+    .replace(/\s*(?:의\s*)?(?:견인|구난|출동|렉카|레카)?\s*(?:요금|비용|얼마|얼마예요|얼마인가요|견적|가격|금액|계산)\s*(?:알려\s*줘|알려\s*주세요|알려|주세요|줘|인가요|인지|이에요|예요|입니까|이야|야|요|좀)?\s*$/g, '')
+    .trim();
+  if (!x) return '';
+  if (/^(?:요금|비용|얼마|견적|가격|금액|계산)$/.test(x.replace(/\s/g, ''))) return '';
   var m = x.match(/(?:아니고|아니라|말고|아니)\s*(.+)$/);
   if (m) x = m[1];
   x = x.replace(/^(?:목적지|도착지)\s*[:]?\s*/, '').replace(/[?!.,~]+$/g, '').trim();
@@ -32070,6 +32472,51 @@ function rkQuoteDestCmd(t) {
   if (RK_QC_CONDW.test(to.replace(/\s/g, ''))) return '';     /* 조건 낱말은 목적지가 아니다 */
   return to;
 }
+/* ══ v79 — '짐 3톤 시흥까지' · '시흥까지 견인'처럼 적재·목적지만 이어 말할 때 ══
+   직전 견적(예: 마이티 2구간)이 살아 있으면 내비게이션을 실행하지 않고,
+   적재 3톤을 더한 요금을 목적지까지 거리로 다시 계산한다.
+   (실기기: '마이티 견인' 한참 뒤 '짐3톤 시흥까지견인'에 시흥IC 내비가 실행되던 문제) */
+function rkQuoteLoadDestCmd(t) {
+  var t0 = String(t || '').replace(/\s+/g, ' ').trim();
+  if (!t0 || t0.length > 44) return null;
+  if (!(qctx().tier || window._lastQuoteTier)) return null;
+  /* 명시적인 길안내 요청은 내비가 우선 */
+  if (/길\s*안내|길안내|경로\s*안내|내비|네비|티\s*맵|팀\s*앱|tmap|카카오\s*내비|네이버\s*지도|가는\s*길|가는\s*법/.test(t0)) return null;
+  /* '발안이 아니고 평택IC까지야' 같은 목적지 정정은 기존 rkQuoteDestCmd 가 맡는다 */
+  if (/(?:아니고|아니라|말고|아니)\s/.test(t0)) return null;
+  var load = loadTonOf(t0);
+  var truck = /견인|구난|렉카|레카|출동/.test(t0);
+  /* '시흥까지'처럼 목적지만 짧게 이어 말해도, 직전 견적이 살아 있으면 요금을 다시 계산한다 */
+  var bare = /^(.{1,20}?)\s*까지\s*(?:야|이야|예요|이에요|입니다|입니까|요)?\s*[.!~]*$/.test(t0);
+  if (load === null && !truck && !bare) return null;
+  /* 차종 톤수까지 새로 말했으면(예: '5톤 시흥까지 견인') 새 견적으로 넘긴다 */
+  if (parseTon(t0) !== null && load === null) return null;
+  var dd = null;
+  try { dd = naviDestFromText(t0); } catch (e) { dd = null; }
+  if (!dd || !dd.to) return null;
+  var to = dd.to;
+  if (!to || to.replace(/\s/g, '').length < 2) return null;
+  if (/요금|얼마|비용|견적|가격|계산/.test(to)) return null;
+  return {dest: to, load: load, low: t0};
+}
+function rkQuoteLoadDestRun(o) {
+  if (!o || !o.dest) return;
+  var c = qctx();
+  var sec = c.tier || window._lastQuoteTier || 1;
+  var lbl = c.label || '';
+  var low = (lbl ? lbl + ' ' : '') + o.dest + '까지' + (o.load ? ' 적재 ' + o.load + '톤' : '');
+  try { speak('수정 계산 중입니다.'); } catch (e0) {}
+  try {
+    naviDistanceRun({from: '', to: o.dest}, {
+      fee: true, sec: sec,
+      crane: !!(rkQuoteCtx && rkQuoteCtx.crane),
+      risk: null, low: low
+    });
+  } catch (e) {
+    try { addBub('ai', '목적지까지 요금을 계산하지 못했어요. 잠시 뒤 다시 말씀해 주세요.'); } catch (e2) {}
+  }
+}
+
 /* v75 — '버스 부산까지'처럼 차종·톤수 + 목적지가 함께 오면 앞 견적을 덮어쓰는 새 견적 */
 function rkNewQuoteCmd(t) {
   var s2 = String(t || '').replace(/\s+/g, ' ').trim();
@@ -32088,7 +32535,11 @@ function rkNewQuoteCmd(t) {
 function rkQuoteDestRun(to) {
   try { speak('수정 계산 중입니다.'); } catch (eSD) {}
   var dd = {from: '', to: to};
-  try { naviDistanceRun(dd, {fee: true, sec: rkQuoteCtx.sec, crane: !!rkQuoteCtx.crane, risk: rkQuoteCtx.risk || null, low: to}); }
+  var sec = (rkQuoteCtx && rkQuoteCtx.sec) || window._lastQuoteTier || 0;
+  var lbl = (rkQuoteCtx && rkQuoteCtx.label) || (qctx().label || '');
+  /* v79 — 직전 견적의 차종(마이티 등)을 함께 넘겨 '마이티 · 2구간' 그대로 계산·안내한다 */
+  var low = (lbl ? lbl + ' ' : '') + to + '까지';
+  try { naviDistanceRun(dd, {fee: true, sec: sec, crane: !!(rkQuoteCtx && rkQuoteCtx.crane), risk: (rkQuoteCtx && rkQuoteCtx.risk) || null, low: low}); }
   catch (e) { addBub('ai', '목적지를 다시 계산하지 못했어요. 잠시 뒤 다시 말씀해 주세요.'); }
 }
 
@@ -32765,6 +33216,9 @@ function rkEmergRun(text) {
   return true;
 }
 
+  /* v79 — "8195 렉카 불러줘"처럼 등록된 법인·물류 차량 번호(뒷 4자리)를 말하면
+     그 차로 바로 출동 요청 화면을 연다. (등록된 차가 없으면 아래 긴급 안내로 넘어간다) */
+  try { if (rkFleetVoiceAsk(text)) { awaiting = ''; return; } } catch (eFl79) {}
   /* v78 — "사고 났어요"·"고장 났어요"·"차 멈췄어요"·"내 차 렉카 불러줘"는
      안전 확보를 목소리로 안내하고 바로 출동 접수(전화·실시간 위치)로 이어 준다. */
   try { if (rkEmergCmd(text)) { awaiting = ''; return; } } catch (eEmg78) {}
@@ -33054,6 +33508,9 @@ function rkEmergRun(text) {
   try {
     var rkQs0 = rkQuoteSendCmd(text);
     if (rkQs0) { awaiting = ''; rkPendingOpen = ''; try { closeQuoteOpenAsk(); } catch (eCQ) {} rkQuoteSendRun(rkQs0); return; }
+    /* v79 — '짐 3톤 시흥까지'·'시흥까지 견인'은 내비가 아니라 직전 견적에 적재를 더해 계산 */
+    var rkLD0 = rkQuoteLoadDestCmd(text);
+    if (rkLD0) { awaiting = ''; rkPendingOpen = ''; try { closeQuoteOpenAsk(); } catch (eLDc) {} rkQuoteLoadDestRun(rkLD0); return; }
     var rkQn0 = rkNewQuoteCmd(text);
     if (rkQn0) {
       awaiting = ''; rkPendingOpen = '';
@@ -33379,8 +33836,14 @@ function rkEmergRun(text) {
     }
   }
 
-  /* 목적지 | 길안내 — 새 목적지가 없고 직전 도착지가 있으면 그 목적지로 바로 연다 */
-  var dst = /도착지|길\s*안내|경로\s*안내|네비|내비|가자|가줘|까지|갈래/.test(low) ? navDestText(low) : '';
+  /* 목적지 | 길안내 — 새 목적지가 없고 직전 도착지가 있으면 그 목적지로 바로 연다.
+     v79 — '까지'만으로는 내비를 열지 않는다. 길안내를 분명히 말했거나, 견적 문맥이 없을 때만. */
+  var rkExplicitNavi = /도착지|길\s*안내|경로\s*안내|네비|내비|티\s*맵|팀\s*앱|tmap|카카오\s*내비|네이버\s*지도|가는\s*길|가는\s*법|가자|가줘|갈래|출발|데려다/.test(low);
+  if (!rkExplicitNavi && qctx().tier) {
+    var rkLD1 = rkQuoteLoadDestCmd(text);
+    if (rkLD1) { awaiting = ''; rkQuoteLoadDestRun(rkLD1); return; }
+  }
+  var dst = rkExplicitNavi ? navDestText(low) : '';
   if (!dst && NAV_DEST && /도착지|길\s*안내|경로\s*안내|네비|내비|설정해|출발|켜줘|안내해|시작|열어/.test(low)) {
     awaiting = '';
     navDestOpen(NAV_DEST);
@@ -36906,7 +37369,7 @@ try { setInterval(function () { try { rkStageSync(); } catch (e) {} }, 700); } c
    고객이 업종·지역으로 물으면 상담 답변에 그대로 쓴다. (나중에 회원 배차 서버가 붙으면
    rkRegsLoad / rkRegsSave 두 함수만 서버 호출로 바꾸면 전국 DB로 그대로 확장된다.) ══ */
 var RK_REGS_KEY = 'rk-partner-regs-v1';
-var RK_REGS_MAX = 30;
+var RK_REGS_MAX = 2000;   /* v79 — 협력업체 수백 곳을 한 번에 등록한다 */
 function rkRegsLoad() {
   try {
     var a = JSON.parse(localStorage.getItem(RK_REGS_KEY) || '[]');
@@ -36958,18 +37421,27 @@ function rkRegsMou(i) {
 function rkRegsRender() {
   var a = rkRegsSorted(rkRegsLoad());
   var box = custE('pt-regs'), list = custE('pt-regs-list'), n = custE('pt-regs-n');
-  if (n) n.textContent = a.length + '곳';
+  var qEl = custE('pt-regs-q');
+  var q = qEl ? String(qEl.value || '').replace(/\s+/g, '') : '';
+  var shown = a.filter(function (r) {
+    if (!q) return true;
+    var hay = [r.name, r.kind, r.area, r.addr, r.tel, r.truck].join('').replace(/\s+/g, '');
+    return hay.toUpperCase().indexOf(q.toUpperCase()) >= 0;
+  });
+  if (n) n.textContent = q ? (shown.length + '/' + a.length + '곳') : (a.length + '곳');
   if (box) box.hidden = !a.length;
   if (!list) return;
-  var raw = rkRegsLoad();
-  list.innerHTML = a.slice(0, 6).map(function (r) {
+  var raw = rkRegsLoad(), MAX = 40;
+  list.innerHTML = shown.slice(0, MAX).map(function (r) {
     var i = raw.indexOf(r);
     return '<div class="rg-regs-item">'
       + '<button type="button" class="ri-mou' + (r.mou ? ' on' : '') + '" onclick="rkRegsMou(' + i + ')" aria-label="MOU 공식 협력업체 1순위로 표시" title="MOU 공식 협력업체 1순위">⭐</button>'
       + '<span class="ri-name">' + custEsc(r.name || '(상호 없음)') + '</span>'
       + (r.kind ? '<span class="ri-kind">' + custEsc(r.kind) + '</span>' : '')
+      + (r.area ? '<span class="ri-kind">' + custEsc(r.area) + '</span>' : '')
       + (r.tel ? '<span class="ri-tel">' + custEsc(r.tel) + '</span>' : '') + '</div>';
-  }).join('') + (a.length > 6 ? '<div class="rg-regs-item"><span class="ri-name">외 ' + (a.length - 6) + '곳</span></div>' : '');
+  }).join('') + (shown.length > MAX
+    ? '<div class="rg-regs-item"><span class="ri-name">외 ' + (shown.length - MAX) + '곳 — 위 찾기 칸에 지역·업종을 넣어 좁혀 주세요</span></div>' : '');
 }
 /* 저장할 때 — 지금 적힌 값 + 회사 대표 사진(최대 2장)을 목록에 남긴다 */
 function rkRegsRemember(v) {
@@ -37802,6 +38274,914 @@ try { window.addEventListener('pageshow', function () { try { custSavedView(); }
     };
   }
 })();
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v79 🏢 법인·물류 차량 관리
+   · 회사 코드 + PIN 으로 회사 공간을 나눈다 — 다른 회사 차량은 보이지 않고,
+     같은 회사 직원은 다른 폰·PC 에서도 같은 목록을 함께 본다(Cloudflare KV).
+   · 엑셀(CSV)·붙여넣기로 수백 대를 한 번에 등록하고, 뒷 4자리·차량번호·운전자로 찾는다.
+   · 차를 골라 고장 내용·위치를 넣으면 우리 서버에 출동 요청이 접수되고,
+     1599-4984 전화·문자 접수와 실시간 출동 위치로 바로 이어진다.
+   · 현장 완료(사진·키로스·차종·금액 메모)는 POST /api/dispatch/complete 로
+     우리 Cloudflare 서버에 자동 백업된다. 금액 메모는 회사 공간에만 남는다.
+   ══════════════════════════════════════════════════════════════════════════ */
+var RK_FLEET_API = 'https://rekka-fleet.mokis6440.workers.dev';   /* 미니앱은 백엔드(api/fleet)가 중계 */
+var RK_FL_SESS = 'rk_fleet_sess_v1';
+var RK_FL_CACHE = 'rk_fleet_cache_v1';
+var RK_FL_DONE = 'rk_fleet_done_v1';
+var RK_FL_MAX = 2000;
+var RK_FL_SHOW = 60;
+var RK_FL_SVC = ['타이어 펑크', '배터리 방전', '에어공급', '잠금해제(키로스)', '견인', '구난', '시동 불가', '기타'];
+var RK_FL_KEYS = ['키로스 (키 분실)', '키 있음', '키 차량 안', '확인 못 함'];
+var rkFl = {
+  code: '', name: '', token: '', vehicles: [], updated: '', q: '',
+  cur: null, req: null, svc: '', mode: 'merge', show: RK_FL_SHOW,
+  donePhotos: [], doneSvc: '', doneKeys: '', busy: false, pane: 'login', tab: 'join'
+};
+
+function flE(id) { return document.getElementById(id); }
+function flSet(id, txt, err) {
+  var e = flE(id);
+  if (!e) return;
+  e.textContent = txt || '';
+  e.classList.toggle('err', !!err);
+}
+function flPlate(v) { return String(v == null ? '' : v).replace(/[\s.\-]/g, '').slice(0, 16); }
+function flCodeOf(v) { return String(v == null ? '' : v).replace(/\s+/g, '').toUpperCase().slice(0, 24); }
+function flNorm(v) { return String(v == null ? '' : v).replace(/[\s\-_.()]/g, '').toUpperCase(); }
+function flDigits(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, ''); }
+function flNow() {
+  var d = new Date(Date.now() + 9 * 3600 * 1000);
+  return d.toISOString().replace('T', ' ').slice(0, 16);
+}
+function flJson(key, fallback) {
+  try { var v = JSON.parse(localStorage.getItem(key) || 'null'); return v == null ? fallback : v; }
+  catch (e) { return fallback; }
+}
+function flSaveJson(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; } }
+
+/* ── 서버 호출 ─────────────────────────────────────────────────────────── */
+function flApi(path, body) {
+  var opt = { method: body ? 'POST' : 'GET', cache: 'no-store', headers: {} };
+  var ctl = null;
+  if (body) {
+    opt.headers['Content-Type'] = 'application/json';
+    opt.body = JSON.stringify(body);
+  }
+  if (window.AbortController) { ctl = new AbortController(); opt.signal = ctl.signal; }
+  var timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} }, 15000);
+  return fetch(RK_FLEET_API + path, opt).then(function (r) {
+    return r.json().then(function (j) { return { status: r.status, ok: r.ok && j && j.ok !== false, data: j || {} }; })
+      .catch(function () { return { status: r.status, ok: false, data: { error: 'bad_body' } }; });
+  }).catch(function () { return { status: 0, ok: false, data: { error: 'network' } }; })
+    .then(function (res) { clearTimeout(timer); return res; });
+}
+function flErrMsg(code) {
+  var m = {
+    bad_code: '회사 코드를 확인해 주세요. 영문·숫자 2~24자입니다.',
+    bad_pin: 'PIN이 맞지 않습니다. 회사에서 정한 숫자를 확인해 주세요.',
+    bad_pin_format: 'PIN은 숫자 4~12자리입니다.',
+    locked: 'PIN을 여러 번 틀렸습니다. 10분 뒤에 다시 시도해 주세요.',
+    exists: '이미 있는 회사 코드입니다. [회사 공간 열기]로 들어가 주세요.',
+    bad_session: '회사 공간 연결이 끝났습니다. PIN을 다시 넣어 주세요.',
+    network: '서버에 연결하지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.',
+    no_rows: '등록할 차량이 없습니다. 차량번호가 들어 있는지 확인해 주세요.',
+    bad_vehicle: '차량번호를 먼저 골라 주세요.'
+  };
+  return m[code] || ('처리하지 못했습니다 (' + code + ')');
+}
+
+/* ── 회사 세션·차량 캐시(이 폰) ────────────────────────────────────────── */
+function flSessLoad() { return flJson(RK_FL_SESS, {}); }
+function flSessSave() {
+  flSaveJson(RK_FL_SESS, { code: rkFl.code, name: rkFl.name, token: rkFl.token, at: flNow() });
+}
+function flSessClear() {
+  var s = flSessLoad();
+  try { delete s.token; localStorage.setItem(RK_FL_SESS, JSON.stringify(s)); } catch (e) {}
+}
+function flCacheAll() { var a = flJson(RK_FL_CACHE, {}); return (a && typeof a === 'object') ? a : {}; }
+function flCachePut() {
+  if (!rkFl.code) return;
+  var all = flCacheAll();
+  all[rkFl.code] = { name: rkFl.name, vehicles: rkFl.vehicles.slice(0, RK_FL_MAX), updated: rkFl.updated, at: flNow() };
+  flSaveJson(RK_FL_CACHE, all);
+}
+function flCachedVehicles() {
+  var all = flCacheAll(), out = [], k, oi, row, order = [];
+  try { var ss = flSessLoad(); if (ss && ss.code) order.push(ss.code); } catch (e) {}
+  for (k in all) { if (Object.prototype.hasOwnProperty.call(all, k) && order.indexOf(k) < 0) order.push(k); }
+  for (oi = 0; oi < order.length; oi++) {
+    k = order[oi];
+    row = all[k] || {};
+    (function (code, rw) {
+      (rw.vehicles || []).forEach(function (v) {
+        out.push({ no: v.no, model: v.model, driver: v.driver, phone: v.phone, code: code, cname: rw.name || '' });
+      });
+    })(k, row);
+  }
+  return out;
+}
+
+/* ── 창 열기·닫기 ─────────────────────────────────────────────────────── */
+function openFleet(voice) {
+  var box = flE('rk-fleet-sheet');
+  if (!box) return false;
+  try { rkCloseOtherSheets('fleet'); } catch (e) {}
+  box.hidden = false;
+  try { document.body.classList.add('fl-open'); } catch (e2) {}
+  var s = flSessLoad();
+  if (s && s.code && flE('fl-code') && !flE('fl-code').value) flE('fl-code').value = s.code;
+  if (s && s.token) {
+    rkFl.code = s.code || '';
+    rkFl.name = s.name || '';
+    rkFl.token = s.token || '';
+    var cached = flCacheAll()[rkFl.code];
+    if (cached) {
+      rkFl.vehicles = cached.vehicles || [];
+      rkFl.updated = cached.updated || '';
+    }
+    flView('main');
+    flPaintHead();
+    flRender();
+    flRefresh(false);
+    flDoneFlush();
+  } else {
+    flView('login');
+    if (s && s.code) flSet('fl-state', '마지막 회사 코드 ' + s.code + ' — PIN을 넣고 [회사 공간 열기]를 눌러 주세요.');
+  }
+  if (voice) {
+    try { if (window.__rkStat) window.__rkStat('fleet_open', '음성'); } catch (e3) {}
+  }
+  return true;
+}
+function closeFleet() {
+  var box = flE('rk-fleet-sheet');
+  if (box) box.hidden = true;
+  try { document.body.classList.remove('fl-open'); } catch (e) {}
+}
+function flView(name) {
+  rkFl.pane = name || 'login';
+  ['login', 'main', 'veh', 'done'].forEach(function (k) {
+    var el = flE('fl-' + k);
+    if (el) el.hidden = (k !== rkFl.pane);
+  });
+  var card = document.querySelector('#rk-fleet-sheet .fl-card');
+  if (card) card.scrollTop = 0;
+}
+function flTab(t) {
+  rkFl.tab = (t === 'new') ? 'new' : 'join';
+  flE('fl-tab-join').classList.toggle('on', rkFl.tab === 'join');
+  flE('fl-tab-new').classList.toggle('on', rkFl.tab === 'new');
+  flE('fl-pane-join').hidden = rkFl.tab !== 'join';
+  flE('fl-pane-new').hidden = rkFl.tab !== 'new';
+}
+
+/* ── 회사 공간 열기 / 만들기 / 나가기 ─────────────────────────────────── */
+function flJoin() {
+  if (rkFl.busy) return;
+  var code = flCodeOf(flE('fl-code').value);
+  var pin = flDigits(flE('fl-pin').value);
+  if (!code) { flSet('fl-state', '회사 코드를 먼저 넣어 주세요.', true); return; }
+  if (!/^[0-9]{4,12}$/.test(pin)) { flSet('fl-state', 'PIN은 숫자 4~12자리입니다.', true); return; }
+  rkFl.busy = true;
+  flSet('fl-state', '회사 공간을 여는 중…');
+  flApi('/api/fleet/company', { action: 'join', code: code, pin: pin }).then(function (res) {
+    rkFl.busy = false;
+    if (!res.ok) { flSet('fl-state', flErrMsg(res.data.error), true); return; }
+    rkFl.code = res.data.company.code || code;
+    rkFl.name = res.data.company.name || code;
+    rkFl.token = res.data.token || '';
+    if (flE('fl-remember') && !flE('fl-remember').checked) { flSessClear(); } else { flSessSave(); }
+    flSet('fl-state', '');
+    if (flE('fl-pin')) flE('fl-pin').value = '';
+    flView('main');
+    flPaintHead();
+    flRefresh(true);
+    try { setToast('🏢 ' + rkFl.name + ' 회사 공간을 열었습니다.'); } catch (e) {}
+  });
+}
+function flCreate() {
+  if (rkFl.busy) return;
+  var name = String(flE('fl-new-name').value || '').trim();
+  var code = flCodeOf(flE('fl-new-code').value);
+  var pin = flDigits(flE('fl-new-pin').value);
+  var pin2 = flDigits(flE('fl-new-pin2').value);
+  if (!name) { flSet('fl-state-new', '회사명을 넣어 주세요.', true); return; }
+  if (!code) { flSet('fl-state-new', '회사 코드를 넣어 주세요. (영문·숫자 2~24자)', true); return; }
+  if (!/^[0-9]{4,12}$/.test(pin)) { flSet('fl-state-new', 'PIN은 숫자 4~12자리입니다.', true); return; }
+  if (pin !== pin2) { flSet('fl-state-new', 'PIN 확인이 서로 다릅니다.', true); return; }
+  rkFl.busy = true;
+  flSet('fl-state-new', '회사를 만드는 중…');
+  flApi('/api/fleet/company', { action: 'create', code: code, pin: pin, name: name }).then(function (res) {
+    rkFl.busy = false;
+    if (!res.ok) { flSet('fl-state-new', flErrMsg(res.data.error), true); return; }
+    rkFl.code = res.data.company.code || code;
+    rkFl.name = res.data.company.name || name;
+    rkFl.token = res.data.token || '';
+    rkFl.vehicles = [];
+    rkFl.updated = res.data.company.updated || '';
+    flSessSave();
+    flSet('fl-state-new', '');
+    flView('main');
+    flPaintHead();
+    flRender();
+    try { setToast('🏢 ' + rkFl.name + ' 회사 공간을 만들었습니다. 직원에게 코드 ' + rkFl.code + ' 를 알려 주세요.'); } catch (e) {}
+  });
+}
+function flLogout() {
+  flSessClear();
+  rkFl.token = '';
+  rkFl.vehicles = [];
+  rkFl.cur = null;
+  rkFl.req = null;
+  if (flE('fl-code')) flE('fl-code').value = rkFl.code || '';
+  flView('login');
+  flSet('fl-state', '회사 공간에서 나왔습니다. 차량 목록은 서버에 그대로 있습니다.');
+}
+
+/* ── 서버에서 목록 받기 ───────────────────────────────────────────────── */
+function flRefresh(loud) {
+  if (!rkFl.token) return;
+  if (rkFl.busy) return;
+  rkFl.busy = true;
+  if (loud) flSet('fl-state2', '서버에서 차량 목록을 받는 중…');
+  flApi('/api/fleet/vehicles', { token: rkFl.token, action: 'list' }).then(function (res) {
+    rkFl.busy = false;
+    if (!res.ok) {
+      if (res.data.error === 'bad_session') {
+        flSessClear();
+        rkFl.token = '';
+        flView('login');
+        flSet('fl-state', '회사 공간 연결이 끝났습니다. PIN을 다시 넣어 주세요.', true);
+      } else if (loud) {
+        flSet('fl-state2', flErrMsg(res.data.error), true);
+      }
+      return;
+    }
+    rkFl.name = (res.data.company && res.data.company.name) || rkFl.name;
+    rkFl.code = (res.data.company && res.data.company.code) || rkFl.code;
+    rkFl.vehicles = res.data.vehicles || [];
+    rkFl.updated = res.data.updated || flNow();
+    flCachePut();
+    flPaintHead();
+    flRender();
+    if (loud) flSet('fl-state2', '☁️ 서버에서 ' + rkFl.vehicles.length + '대를 받았습니다 · ' + rkFl.updated);
+  });
+}
+function flPaintHead() {
+  if (flE('fl-co-name')) flE('fl-co-name').textContent = rkFl.name || '회사';
+  if (flE('fl-co-code')) flE('fl-co-code').textContent = '회사 코드 ' + (rkFl.code || '—');
+  if (flE('fl-stat-n')) flE('fl-stat-n').textContent = (rkFl.vehicles.length || 0) + '대';
+  if (flE('fl-stat-at')) flE('fl-stat-at').textContent = rkFl.updated || '—';
+}
+
+/* ── 목록·검색 ────────────────────────────────────────────────────────── */
+function flRender() {
+  var q = flNorm(flE('fl-q') ? flE('fl-q').value : '');
+  rkFl.q = q;
+  var all = rkFl.vehicles || [];
+  var list = all.filter(function (v) {
+    if (!q) return true;
+    if (flNorm(v.no).indexOf(q) >= 0) return true;
+    if (v.driver && flNorm(v.driver).indexOf(q) >= 0) return true;
+    if (v.phone && flNorm(v.phone).indexOf(q) >= 0) return true;
+    if (v.model && flNorm(v.model).indexOf(q) >= 0) return true;
+    return false;
+  });
+  if (flE('fl-count')) {
+    flE('fl-count').textContent = q
+      ? ('검색 ' + list.length + '대 · 전체 ' + all.length + '대')
+      : (all.length + '대');
+  }
+  var host = flE('fl-list');
+  if (!host) return;
+  if (!list.length) {
+    host.innerHTML = '<div class="fl-empty">' + (all.length
+      ? '🔎 <b>' + custEsc(q) + '</b>로 찾은 차량이 없습니다.<br>뒷 4자리(예: 8195)나 운전자 이름으로 다시 찾아 보세요.'
+      : '아직 등록된 차량이 없습니다.<br><b>📋 여러 대 한 번에 등록</b>을 눌러 엑셀(CSV)을 붙여넣거나 파일을 고르세요.') + '</div>';
+    if (flE('fl-more')) flE('fl-more').hidden = true;
+    return;
+  }
+  var show = Math.min(list.length, rkFl.show);
+  var html = '', i, v, info;
+  for (i = 0; i < show; i++) {
+    v = list[i];
+    info = [v.model, v.driver, v.phone].filter(Boolean).join(' · ');
+    html += '<button type="button" class="fl-v" onclick="flOpenVeh(\'' + custEsc(String(v.no).replace(/'/g, '')) + '\')">'
+      + '<span class="fv-no">' + custEsc(v.no) + '</span>'
+      + '<span class="fv-info">' + custEsc(info || '운전자·차종 미등록') + '</span>'
+      + '<span class="fv-arw" aria-hidden="true">›</span></button>';
+  }
+  host.innerHTML = html;
+  if (flE('fl-more')) {
+    flE('fl-more').hidden = (list.length <= show);
+    flE('fl-more').textContent = '더 보기 (' + (list.length - show) + '대 남음)';
+  }
+}
+function flMore() { rkFl.show += RK_FL_SHOW; flRender(); }
+function flQClear() {
+  if (flE('fl-q')) flE('fl-q').value = '';
+  rkFl.show = RK_FL_SHOW;
+  flRender();
+}
+
+/* ── 여러 대 한 번에 등록 ─────────────────────────────────────────────── */
+function flBulkToggle() {
+  var p = flE('fl-bulk');
+  if (!p) return;
+  p.hidden = !p.hidden;
+  if (flE('fl-add')) flE('fl-add').hidden = true;
+  flE('fl-bulk-btn').classList.toggle('on', !p.hidden);
+  if (!p.hidden) setTimeout(function () { try { flE('fl-bulk-text').focus(); } catch (e) {} }, 80);
+}
+function flAddToggle() {
+  var p = flE('fl-add');
+  if (!p) return;
+  p.hidden = !p.hidden;
+  if (flE('fl-bulk')) flE('fl-bulk').hidden = true;
+  flE('fl-add-btn').classList.toggle('on', !p.hidden);
+}
+function flMode(m) {
+  rkFl.mode = (m === 'replace') ? 'replace' : 'merge';
+  flE('fl-mode-merge').classList.toggle('on', rkFl.mode === 'merge');
+  flE('fl-mode-replace').classList.toggle('on', rkFl.mode === 'replace');
+}
+/* 한 줄 → 차량 4칸. 쉼표·탭·세미콜론 모두 받는다 */
+function flParseRows(text) {
+  var out = [], lines = String(text || '').replace(/\r/g, '').split('\n'), i;
+  for (i = 0; i < lines.length; i++) {
+    var line = lines[i].trim();
+    if (!line) continue;
+    if (/^(#|\/\/)/.test(line)) continue;
+    if (i === 0 && /차량\s*번호|차번|plate|vehicle/i.test(line) && /운전|기사|driver/i.test(line)) continue;
+    var cells = line.split(/\t|,|;/).map(function (s) { return String(s).replace(/^"|"$/g, '').trim(); });
+    var no = flPlate(String(cells[0] || '').replace(/^\uFEFF/, ''));
+    if (!no || /^차량/.test(cells[0] || '')) continue;
+    out.push({ no: no, model: (cells[1] || '').slice(0, 40), driver: (cells[2] || '').slice(0, 20), phone: (cells[3] || '').replace(/[^0-9+\-]/g, '').slice(0, 20), memo: (cells[4] || '').slice(0, 80) });
+  }
+  return out;
+}
+function flBulkFile(input) {
+  var f = input && input.files && input.files[0];
+  if (!f) return;
+  var fr = new FileReader();
+  fr.onload = function () {
+    var buf = fr.result, txt = '';
+    try { txt = new TextDecoder('utf-8', { fatal: false }).decode(buf); } catch (e) { txt = ''; }
+    if (!txt || txt.indexOf('\uFFFD') >= 0) {
+      try { txt = new TextDecoder('euc-kr').decode(buf); } catch (e2) {}
+    }
+    if (flE('fl-bulk-text')) flE('fl-bulk-text').value = txt;
+    var n = flParseRows(txt).length;
+    flSet('fl-bulk-state', '📄 ' + f.name + ' — ' + n + '대를 읽었습니다. [📥 일괄 등록]을 눌러 주세요.');
+  };
+  try { fr.readAsArrayBuffer(f); } catch (e) { fr.readAsText(f, 'utf-8'); }
+}
+function flBulkRun() {
+  if (!rkFl.token) { flSet('fl-bulk-state', '회사 공간을 먼저 열어 주세요.', true); return; }
+  var rows = flParseRows(flE('fl-bulk-text') ? flE('fl-bulk-text').value : '');
+  if (!rows.length) { flSet('fl-bulk-state', '차량번호가 들어 있는 줄이 없습니다. 예) 경기88바8195, 5톤 메가트럭, 김기사, 010-1234-5678', true); return; }
+  if (rows.length > RK_FL_MAX) { rows = rows.slice(0, RK_FL_MAX); }
+  if (rkFl.mode === 'replace' && !window.confirm('서버에 있는 차량 목록을 이 ' + rows.length + '대로 전부 바꿉니다. 계속할까요?')) return;
+  if (rkFl.busy) return;
+  rkFl.busy = true;
+  var t0 = Date.now();
+  flSet('fl-bulk-state', '☁️ ' + rows.length + '대를 서버에 올리는 중…');
+  flApi('/api/fleet/vehicles', { token: rkFl.token, action: 'import', rows: rows, mode: rkFl.mode }).then(function (res) {
+    rkFl.busy = false;
+    if (!res.ok) { flSet('fl-bulk-state', flErrMsg(res.data.error), true); return; }
+    rkFl.vehicles = res.data.vehicles || [];
+    rkFl.updated = res.data.updated_at || flNow();
+    flCachePut();
+    flPaintHead();
+    flRender();
+    var sec = ((Date.now() - t0) / 1000).toFixed(1);
+    flSet('fl-bulk-state', '✅ ' + res.data.count + '대 저장 완료 — 새로 ' + res.data.added + '대 · 갱신 ' + res.data.updated + '대 (' + sec + '초)');
+    if (flE('fl-bulk-text')) flE('fl-bulk-text').value = '';
+    try { setToast('🚚 차량 ' + res.data.count + '대를 서버에 저장했습니다.'); } catch (e) {}
+  });
+}
+function flBulkClear() {
+  if (flE('fl-bulk-text')) flE('fl-bulk-text').value = '';
+  if (flE('fl-bulk-file')) flE('fl-bulk-file').value = '';
+  flSet('fl-bulk-state', '');
+}
+function flTemplate() {
+  var csv = '\uFEFF차량번호,차종/톤수,운전자명,연락처\n경기88바8195,5톤 메가트럭,김기사,010-1234-5678\n서울01가1234,11톤 카고,이기사,010-2222-3333\n';
+  try {
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '렉카연대_법인차량_등록양식.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 3000);
+    flSet('fl-bulk-state', '⬇️ 양식 CSV를 내려받았습니다. 엑셀에서 채워 다시 올려 주세요.');
+  } catch (e) { flSet('fl-bulk-state', '이 브라우저에서는 파일 저장이 안 됩니다. 위 칸에 직접 붙여넣어 주세요.', true); }
+}
+function flAddSave() {
+  if (!rkFl.token) return;
+  var no = flPlate(flE('fl-add-no').value);
+  if (!no) { flSet('fl-add-state', '차량번호를 넣어 주세요.', true); return; }
+  var rows = [{ no: no, model: flE('fl-add-model').value, driver: flE('fl-add-driver').value, phone: flE('fl-add-phone').value }];
+  if (rkFl.busy) return;
+  rkFl.busy = true;
+  flSet('fl-add-state', '저장 중…');
+  flApi('/api/fleet/vehicles', { token: rkFl.token, action: 'import', rows: rows, mode: 'merge' }).then(function (res) {
+    rkFl.busy = false;
+    if (!res.ok) { flSet('fl-add-state', flErrMsg(res.data.error), true); return; }
+    rkFl.vehicles = res.data.vehicles || [];
+    rkFl.updated = res.data.updated_at || flNow();
+    flCachePut(); flPaintHead(); flRender();
+    ['fl-add-no', 'fl-add-model', 'fl-add-driver', 'fl-add-phone'].forEach(function (id) { if (flE(id)) flE(id).value = ''; });
+    flSet('fl-add-state', '✅ ' + no + ' 저장했습니다. (전체 ' + res.data.count + '대)');
+  });
+}
+
+/* ── 차량 선택 → 고장·출동 요청 ───────────────────────────────────────── */
+function flOpenVeh(no) {
+  var key = flPlate(no), i, v = null;
+  for (i = 0; i < rkFl.vehicles.length; i++) { if (flPlate(rkFl.vehicles[i].no) === key) { v = rkFl.vehicles[i]; break; } }
+  if (!v) return;
+  rkFl.cur = v;
+  rkFl.svc = '';
+  rkFl.req = null;
+  flE('fl-v-no').textContent = v.no;
+  flE('fl-v-model').textContent = v.model || '';
+  flE('fl-v-driver').value = [v.driver, v.phone].filter(Boolean).join(' · ') || '운전자·연락처 미등록';
+  flE('fl-loc').value = '';
+  flE('fl-memo').value = '';
+  flE('fl-res').hidden = true;
+  flSet('fl-veh-state', '');
+  flSet('fl-geo-state', '');
+  flSvcBuild('fl-svc', RK_FL_SVC, '', 'flPickSvc');
+  flView('veh');
+}
+function flSvcBuild(id, list, cur, fn) {
+  var host = flE(id);
+  if (!host) return;
+  host.innerHTML = list.map(function (s) {
+    return '<button type="button" class="fl-chip' + (s === cur ? ' on' : '') + '" onclick="' + fn + '(this)" data-v="' + custEsc(s) + '">' + custEsc(s) + '</button>';
+  }).join('');
+}
+function flPickSvc(btn) {
+  var host = btn.parentNode, cs = host.querySelectorAll('.fl-chip'), i;
+  for (i = 0; i < cs.length; i++) cs[i].classList.remove('on');
+  btn.classList.add('on');
+  var v = btn.getAttribute('data-v') || '';
+  if (host.id === 'fl-svc') rkFl.svc = v;
+  if (host.id === 'fl-d-svc') rkFl.doneSvc = v;
+}
+function flPickKeys(btn) {
+  var host = btn.parentNode, cs = host.querySelectorAll('.fl-chip'), i;
+  for (i = 0; i < cs.length; i++) cs[i].classList.remove('on');
+  btn.classList.add('on');
+  rkFl.doneKeys = btn.getAttribute('data-v') || '';
+}
+function flGeo() {
+  if (!navigator.geolocation) { flSet('fl-geo-state', '이 브라우저에서는 위치를 못 가져옵니다. 주소를 직접 적어 주세요.', true); return; }
+  flSet('fl-geo-state', '위치 확인 중…');
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    var la = pos.coords.latitude, lo = pos.coords.longitude;
+    try { lastLat = la.toFixed(6); lastLng = lo.toFixed(6); } catch (e) {}
+    rkFl.lat = la; rkFl.lng = lo;
+    if (flE('fl-loc')) flE('fl-loc').value = '위도 ' + la.toFixed(5) + ' · 경도 ' + lo.toFixed(5);
+    try {
+      nearbyReverse(la, lo, 3500, function (j) {
+        if (!j) { flSet('fl-geo-state', '위치를 넣었습니다. 지번·도로명을 함께 적으면 배차가 빨라집니다.'); return; }
+        var a = j.address || {};
+        var parts = [j.city || a.city || a.province || '', j.town || a.town || a.county || a.suburb || a.borough || '', a.road || a.village || a.neighbourhood || ''];
+        var txt = parts.filter(Boolean).join(' ').trim();
+        if (txt && flE('fl-loc')) flE('fl-loc').value = txt;
+        flSet('fl-geo-state', '📍 현재 위치를 넣었습니다.');
+      });
+    } catch (e) {}
+  }, function () {
+    flSet('fl-geo-state', '위치 권한을 허용해 주세요. 주소를 직접 적어도 됩니다.', true);
+  }, { enableHighAccuracy: true, timeout: 9000, maximumAge: 20000 });
+}
+function flRegionTokens(t) {
+  var out = [], src = String(t || ''), i;
+  var areas = (typeof REPAIR_AREAS !== 'undefined' && REPAIR_AREAS) ? REPAIR_AREAS : [];
+  for (i = 0; i < areas.length; i++) { if (src.indexOf(areas[i]) >= 0) out.push(areas[i]); }
+  var m = src.match(/[가-힣]{2,}(?:특별시|광역시|시|군|구)/g) || [];
+  for (i = 0; i < m.length; i++) { if (out.indexOf(m[i]) < 0) out.push(m[i]); }
+  return out;
+}
+function flMatchPartners(loc, svc) {
+  var kinds = [];
+  if (/펑크|타이어/.test(svc)) kinds = ['출장빵꾸', '타이어 매장'];
+  else if (/배터리|에어|시동|잠금/.test(svc)) kinds = ['출장정비', '카센터'];
+  else if (/견인|구난/.test(svc)) kinds = ['렉카·견인'];
+  var toks = flRegionTokens(loc);
+  var all = [];
+  try { all = rkRegsSorted(rkRegsLoad()); } catch (e) { all = []; }
+  var hit = all.filter(function (r) {
+    var kOk = !kinds.length;
+    if (!kOk) { for (var k = 0; k < kinds.length; k++) { if (r.kind === kinds[k]) { kOk = true; break; } } }
+    if (!kOk) return false;
+    if (!toks.length) return false;
+    var hay = [r.area, r.addr, r.name].join(' ');
+    for (var j = 0; j < toks.length; j++) { if (hay.indexOf(toks[j]) >= 0) return true; }
+    return false;
+  });
+  if (!hit.length && typeof RK_PARTNER_SHOPS !== 'undefined') {
+    hit = RK_PARTNER_SHOPS.filter(function (s) {
+      if (!toks.length) return false;
+      var hay = [s.addr, s.area, s.name].join(' ');
+      for (var j = 0; j < toks.length; j++) { if (hay.indexOf(toks[j]) >= 0) return true; }
+      return false;
+    }).slice(0, 2);
+  }
+  return hit.slice(0, 2);
+}
+function flSmsBody(v, svc, loc, memo, id) {
+  var L = ['[렉카연대 법인차량 출동 요청]'];
+  L.push('• 차량: ' + (v ? v.no + (v.model ? ' ' + v.model : '') : ''));
+  if (v && v.driver) L.push('• 운전자: ' + v.driver + (v.phone ? ' ' + v.phone : ''));
+  L.push('• 고장: ' + (svc || '미정'));
+  L.push('• 위치: ' + (loc || '미정'));
+  if (memo) L.push('• 메모: ' + memo);
+  if (id) L.push('• 접수번호: ' + id);
+  L.push('• 회사: ' + (rkFl.name || '') + ' (' + (rkFl.code || '') + ')');
+  return L.join(String.fromCharCode(10));
+}
+function flDispatch() {
+  if (!rkFl.cur) { flView('main'); return; }
+  var svc = rkFl.svc, loc = String(flE('fl-loc').value || '').trim(), memo = String(flE('fl-memo').value || '').trim();
+  if (!svc) { flSet('fl-veh-state', '고장 내용을 하나 골라 주세요.', true); return; }
+  if (!loc) { flSet('fl-veh-state', '지금 있는 곳을 적거나 [📍 내 위치 넣기]를 눌러 주세요.', true); return; }
+  if (rkFl.busy) return;
+  rkFl.busy = true;
+  flSet('fl-veh-state', '🚨 출동 요청을 접수하는 중…');
+  var code = '';
+  try { code = (typeof rkLocCodeAuto === 'function') ? rkLocCodeAuto() : ''; } catch (e) { code = ''; }
+  var v = rkFl.cur;
+  flApi('/api/fleet/dispatch', {
+    token: rkFl.token, vehicle_no: v.no, vehicle_model: v.model, driver: v.driver, phone: v.phone,
+    service: svc, symptom: memo, location: loc, lat: rkFl.lat || null, lng: rkFl.lng || null, loc_code: code
+  }).then(function (res) {
+    rkFl.busy = false;
+    if (!res.ok) { flSet('fl-veh-state', flErrMsg(res.data.error), true); return; }
+    rkFl.req = { id: res.data.id, at: res.data.at, svc: svc, loc: loc, memo: memo, code: res.data.loc_code || code };
+    flSet('fl-veh-state', '');
+    var mats = flMatchPartners(loc, svc);
+    flE('fl-res').hidden = false;
+    flE('fl-res-id').textContent = '접수번호 ' + res.data.id + ' · ' + (res.data.at || flNow());
+    flE('fl-res-veh').innerHTML = '<b>' + custEsc(v.no + (v.model ? ' ' + v.model : '')) + '</b> · ' + custEsc(svc) + ' · ' + custEsc(loc);
+    flE('fl-res-partner').innerHTML = mats.length
+      ? ('⭐ ' + custEsc(mats[0].name || '등록 업체') + (mats[0].tel ? ' (' + custEsc(mats[0].tel) + ')' : '') + ' — MOU·등록 1순위 안내' + (mats[1] ? ' / ' + custEsc(mats[1].name || '') : ''))
+      : ('⭐ 렉카연대 상황실 <b>1599-4984</b>에서 배차합니다' + (flRegionTokens(loc).length ? ' (' + custEsc(flRegionTokens(loc)[0]) + ' 지역)' : ''));
+    flE('fl-res-saved').innerHTML = '☁️ 우리 서버에 접수 저장됨 · 실시간 위치 코드 <b>' + custEsc(rkFl.req.code || '—') + '</b>';
+    var tel = flE('fl-res-tel'), sms = flE('fl-res-sms');
+    if (tel) tel.href = 'tel:15994984';
+    if (sms) sms.href = 'sms:01049491079?body=' + encodeURIComponent(flSmsBody(v, svc, loc, memo, res.data.id));
+    try { setToast('🚨 ' + v.no + ' 출동 요청 접수 — ' + res.data.id); } catch (e) {}
+    try { if (window.__rkStat) window.__rkStat('fleet_dispatch', svc); } catch (e2) {}
+  });
+}
+function flResLoc() {
+  try { openLocTrack(false, 'cust'); } catch (e) { setToast('실시간 출동 위치 창을 열지 못했습니다.'); }
+}
+function flCallDesk() { try { location.href = 'tel:15994984'; } catch (e) {} }
+function flVehDelete() {
+  if (!rkFl.cur || !rkFl.token) return;
+  var no = rkFl.cur.no;
+  if (!window.confirm(no + ' 차량을 목록에서 지울까요? (서버에서도 지워집니다)')) return;
+  if (rkFl.busy) return;
+  rkFl.busy = true;
+  flApi('/api/fleet/vehicles', { token: rkFl.token, action: 'delete', no: no }).then(function (res) {
+    rkFl.busy = false;
+    if (!res.ok) { flSet('fl-veh-state', flErrMsg(res.data.error), true); return; }
+    rkFl.vehicles = res.data.vehicles || [];
+    rkFl.updated = res.data.updated_at || flNow();
+    flCachePut(); flPaintHead(); flRender();
+    flView('main');
+    try { setToast('🗑 ' + no + ' 차량을 지웠습니다.'); } catch (e) {}
+  });
+}
+
+/* ── 현장 완료 → 서버 자동 백업 ───────────────────────────────────────── */
+function flDoneOpen() {
+  if (!rkFl.cur || !rkFl.req) return;
+  rkFl.donePhotos = [];
+  rkFl.doneSvc = rkFl.req.svc || '';
+  rkFl.doneKeys = '';
+  flE('fl-d-no').textContent = rkFl.cur.no;
+  flE('fl-d-req').textContent = rkFl.req.id + ' · ' + (rkFl.req.svc || '');
+  flE('fl-d-model').value = rkFl.cur.model || '';
+  flE('fl-d-driver').value = rkFl.cur.driver || '';
+  flE('fl-d-amount').value = '';
+  flSvcBuild('fl-d-svc', RK_FL_SVC, rkFl.doneSvc, 'flPickSvc');
+  var host = flE('fl-d-keys');
+  if (host) host.innerHTML = RK_FL_KEYS.map(function (s) {
+    return '<button type="button" class="fl-chip" onclick="flPickKeys(this)" data-v="' + custEsc(s) + '">' + custEsc(s) + '</button>';
+  }).join('');
+  flDonePaint();
+  flSet('fl-d-state', '');
+  flView('done');
+}
+function flDonePaint() {
+  var host = flE('fl-d-photos');
+  if (host) {
+    host.innerHTML = rkFl.donePhotos.map(function (u, i) {
+      return '<span class="fl-ph-del"><img src="' + u + '" alt="현장 사진 ' + (i + 1) + '"><button type="button" onclick="flDoneDel(' + i + ')" aria-label="사진 빼기">✕</button></span>';
+    }).join('');
+  }
+  if (flE('fl-d-phn')) flE('fl-d-phn').textContent = rkFl.donePhotos.length + '/3';
+}
+function flDoneDel(i) {
+  rkFl.donePhotos.splice(i, 1);
+  flDonePaint();
+}
+function flDonePick(kind) {
+  var el = flE(kind === 'cam' ? 'fl-d-cam' : 'fl-d-gal');
+  if (el) el.click();
+}
+function flDonePhoto(input) {
+  var files = input && input.files ? Array.prototype.slice.call(input.files) : [];
+  if (!files.length) return;
+  var room = 3 - rkFl.donePhotos.length;
+  files = files.slice(0, Math.max(0, room));
+  if (!files.length) { flSet('fl-d-state', '사진은 3장까지 넣을 수 있습니다.', true); return; }
+  var left = files.length;
+  files.forEach(function (f) {
+    flPhotoShrink(f, function (url) {
+      if (url && rkFl.donePhotos.length < 3) rkFl.donePhotos.push(url);
+      else if (!url) flSet('fl-d-state', '사진 한 장이 너무 커서 넣지 못했습니다. 다른 사진으로 해 주세요.', true);
+      left--;
+      if (left <= 0) {
+        flDonePaint();
+        if (input) { try { input.value = ''; } catch (e) {} }
+      }
+    });
+  });
+}
+function flPhotoShrink(file, cb) {
+  var fr = new FileReader();
+  fr.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var edge = 640, w = img.width, h = img.height;
+      if (Math.max(w, h) > edge) { var r = edge / Math.max(w, h); w = Math.round(w * r); h = Math.round(h * r); }
+      try {
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        var u = c.toDataURL('image/jpeg', 0.6);
+        cb(u.length <= 150000 ? u : null);
+      } catch (e) { cb(null); }
+    };
+    img.onerror = function () { cb(null); };
+    img.src = fr.result;
+  };
+  fr.onerror = function () { cb(null); };
+  try { fr.readAsDataURL(file); } catch (e) { cb(null); }
+}
+function flDoneRecord() {
+  return {
+    id: (rkFl.req && rkFl.req.id) || '', at: flNow(),
+    vehicle_no: rkFl.cur ? rkFl.cur.no : '', vehicle_model: flE('fl-d-model').value,
+    driver: flE('fl-d-driver').value, service: rkFl.doneSvc || (rkFl.req && rkFl.req.svc) || '',
+    keys: rkFl.doneKeys, amount_memo: flE('fl-d-amount').value,
+    location: (rkFl.req && rkFl.req.loc) || '', photos: rkFl.donePhotos.slice(), code: rkFl.code
+  };
+}
+function flQueueSave(rec) {
+  var a = flJson(RK_FL_DONE, []);
+  if (!a || a.length === undefined) a = [];
+  a.unshift(rec);
+  flSaveJson(RK_FL_DONE, a.slice(0, 40));
+}
+function flDoneSend() {
+  if (!rkFl.cur) return;
+  if (rkFl.busy) return;
+  var rec = flDoneRecord();
+  if (!rkFl.doneSvc) { flSet('fl-d-state', '작업 내용을 하나 골라 주세요.', true); return; }
+  rkFl.busy = true;
+  flSet('fl-d-state', '☁️ 우리 서버에 백업하는 중…');
+  flApi('/api/dispatch/complete', {
+    token: rkFl.token, dispatch_id: rec.id, vehicle_no: rec.vehicle_no, vehicle_model: rec.vehicle_model,
+    driver: rec.driver, service: rec.service, keys: rec.keys, amount_memo: rec.amount_memo,
+    location: rec.location, photos: rec.photos
+  }).then(function (res) {
+    rkFl.busy = false;
+    if (!res.ok) {
+      flQueueSave(rec);
+      flSet('fl-d-state', flErrMsg(res.data.error) + ' — 이 폰에 보관했고, 회사 공간을 다시 열면 저절로 다시 보냅니다.', true);
+      return;
+    }
+    flSet('fl-d-state', '✅ 서버 백업 완료 · ' + res.data.id + ' · 사진 ' + (res.data.photo_count || 0) + '장 · ' + (res.data.at || flNow()));
+    flQueueSave({ id: res.data.id, at: res.data.at, vehicle_no: rec.vehicle_no, service: rec.service, keys: rec.keys, saved: true });
+    try { setToast('☁️ 현장 완료를 서버에 백업했습니다.'); } catch (e) {}
+    try { if (window.__rkStat) window.__rkStat('fleet_done', rec.service); } catch (e2) {}
+  });
+}
+function flDoneFlush() {
+  if (!rkFl.token) return;
+  var a = flJson(RK_FL_DONE, []);
+  if (!a || !a.length) return;
+  var pend = a.filter(function (r) { return r && !r.saved; });
+  if (!pend.length) return;
+  pend.forEach(function (r) {
+    flApi('/api/dispatch/complete', {
+      token: rkFl.token, dispatch_id: r.id, vehicle_no: r.vehicle_no, vehicle_model: r.vehicle_model,
+      driver: r.driver, service: r.service, keys: r.keys, amount_memo: r.amount_memo,
+      location: r.location, photos: r.photos || []
+    }).then(function (res) {
+      if (res.ok) { r.saved = true; flSaveJson(RK_FL_DONE, a.slice(0, 40)); }
+    });
+  });
+}
+
+/* ── 말로: "8195 렉카 불러줘" · "법인 차량 관리" ────────────────────────── */
+function rkFleetVoiceAsk(text) {
+  var t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!t || t.length > 40) return false;
+  if (/법인\s*차량|물류\s*차량|법인·물류|회사\s*차량\s*관리|차량\s*관리\s*탭|법인\s*관리/.test(t) && !/[0-9]{3,4}/.test(t)) {
+    openFleet(true);
+    try { addBub('ai', '🏢 법인·물류 차량 관리를 열었습니다. 회사 코드와 PIN으로 들어가면 우리 회사 차량만 보이고, 수백 대를 한 번에 등록할 수 있습니다.'); } catch (e) {}
+    try { say('법인 물류 차량 관리를 열었습니다. 회사 코드와 핀으로 들어가 주세요.'); } catch (e2) {}
+    return true;
+  }
+  var m = t.match(/([0-9]{3,4})\s*(?:번)?\s*(?:렉카|레카|출동|견인|구난|긴급|불러|차량|차)/);
+  if (!m) return false;
+  var tail = m[1];
+  var all = flCachedVehicles();
+  if (!all.length) return false;
+  var hit = all.filter(function (v) { return flDigits(v.no).slice(-4) === tail; });
+  if (!hit.length) return false;
+  var v = hit[0];
+  var s = flSessLoad();
+  if (!rkFl.token || !s.token) {
+    rkFl.code = s.code || v.code || '';
+    rkFl.name = s.name || v.cname || '';
+    rkFl.token = s.token || '';
+  }
+  openFleet(false);
+  if (!rkFl.token) {
+    if (flE('fl-code')) flE('fl-code').value = v.code || '';
+    flView('login');
+    try { addBub('ai', '🏢 ' + v.no + ' 차량을 찾았습니다. 회사 코드 ' + (v.code || '') + ' 로 들어가면 바로 출동 요청할 수 있습니다. PIN을 넣어 주세요.'); } catch (e) {}
+    try { say('등록된 법인 차량입니다. 회사 핀을 넣어 주세요.'); } catch (e2) {}
+    return true;
+  }
+  if (!rkFl.vehicles.length) {
+    rkFl.vehicles = flCacheAll()[rkFl.code] ? (flCacheAll()[rkFl.code].vehicles || []) : [];
+  }
+  flView('main');
+  flPaintHead();
+  flRender();
+  flOpenVeh(v.no);
+  try { addBub('ai', '🚨 ' + v.no + (v.model ? ' ' + v.model : '') + (v.driver ? ' · ' + v.driver : '') + ' 차량입니다.\n고장 내용과 지금 있는 곳을 골라 [🚨 이 차로 출동 요청]을 눌러 주세요.'); } catch (e) {}
+  try { say('등록된 법인 차량 ' + v.no + ' 입니다. 고장 내용과 위치를 넣어 주세요.'); } catch (e3) {}
+  try { if (window.__rkStat) window.__rkStat('fleet_voice', tail); } catch (e4) {}
+  return true;
+}
+
+/* ══ v79 🚚 출동 업체 수백 개 대량 등록 (출동 업체 등록 시트 안) ═════════ */
+var RK_REG_KIND_BY_WORD = [
+  ['렉카·견인', /렉카|견인|구난|레카/], ['폐차장', /폐차/], ['출장빵꾸', /빵꾸|빵구|펑크|타이어\s*출장/],
+  ['타이어 매장', /타이어/], ['출장정비', /출장\s*정비|방문\s*정비|배터리|에어|잠금/], ['카센터', /카\s*센터|카센타/],
+  ['윙바디·리프트', /윙\s*바디|리프트|특장/], ['대형 정비', /대형/], ['소형 정비', /소형/], ['기타', /기타|정비|공업사/]
+];
+function prtKindFromText(t) {
+  var s = String(t || '').replace(/\s+/g, '');
+  if (!s) return '';
+  if (typeof RK_PRT_KINDS !== 'undefined' && RK_PRT_KINDS.indexOf(t) >= 0) return t;
+  for (var i = 0; i < RK_REG_KIND_BY_WORD.length; i++) {
+    if (RK_REG_KIND_BY_WORD[i][1].test(s)) return RK_REG_KIND_BY_WORD[i][0];
+  }
+  return '';
+}
+function rkCsvParsePartner(text) {
+  var lines = String(text || '').replace(/\r/g, '').split('\n');
+  var rows = [], i, j;
+  for (i = 0; i < lines.length; i++) {
+    var ln = lines[i].trim();
+    if (!ln || /^(#|\/\/)/.test(ln)) continue;
+    var cells = ln.split(/\t|,|;/).map(function (x) { return String(x).replace(/^"|"$/g, '').trim(); });
+    rows.push(cells);
+  }
+  if (!rows.length) return [];
+  var head = rows[0].map(function (x) { return x.replace(/\s+/g, ''); });
+  var idx = { name: -1, kind: -1, area: -1, tel: -1, mou: -1, truck: -1, addr: -1, ton: -1 };
+  var header = false;
+  for (j = 0; j < head.length; j++) {
+    var h = head[j];
+    if (/상호|업체명|회사명|name/i.test(h) && idx.name < 0) { idx.name = j; header = true; }
+    else if (/업종|구분|종류|kind/i.test(h) && idx.kind < 0) { idx.kind = j; header = true; }
+    else if (/지역|활동|area/i.test(h) && idx.area < 0) { idx.area = j; header = true; }
+    else if (/연락|전화|번호|tel|phone/i.test(h) && idx.tel < 0) { idx.tel = j; header = true; }
+    else if (/mou|1순위|우선|협력/i.test(h) && idx.mou < 0) { idx.mou = j; header = true; }
+    else if (/차량|차번|truck|plate/i.test(h) && idx.truck < 0) { idx.truck = j; header = true; }
+    else if (/주소|addr/i.test(h) && idx.addr < 0) { idx.addr = j; header = true; }
+    else if (/톤수|ton/i.test(h) && idx.ton < 0) { idx.ton = j; header = true; }
+  }
+  if (!header) { idx.name = 0; idx.kind = 1; idx.area = 2; idx.tel = 3; idx.mou = 4; idx.truck = 5; }
+  var out = [], seen = {};
+  for (i = header ? 1 : 0; i < rows.length; i++) {
+    var c = rows[i];
+    var name = (idx.name >= 0 ? c[idx.name] : '') || '';
+    var tel = (idx.tel >= 0 ? c[idx.tel] : '') || '';
+    if (!name) continue;
+    if (/업체명|상호/.test(name)) continue;
+    var mouRaw = (idx.mou >= 0 ? c[idx.mou] : '') || '';
+    var rec = {
+      name: name.slice(0, 30),
+      kind: prtKindFromText((idx.kind >= 0 ? c[idx.kind] : '') || ''),
+      area: ((idx.area >= 0 ? c[idx.area] : '') || '').slice(0, 50),
+      tel: tel.replace(/[^0-9+\-]/g, '').slice(0, 20),
+      addr: ((idx.addr >= 0 ? c[idx.addr] : '') || '').slice(0, 80),
+      ton: ((idx.ton >= 0 ? c[idx.ton] : '') || '').slice(0, 40),
+      truck: ((idx.truck >= 0 ? c[idx.truck] : '') || '').replace(/\s+/g, '').slice(0, 16),
+      mou: /^(1|y|yes|o|on|⭐|★|체결|1순위)$/i.test(String(mouRaw).replace(/\s+/g, '')),
+      savedAt: (typeof custStamp === 'function') ? custStamp() : flNow()
+    };
+    var key = (rec.name + '|' + rec.tel).replace(/\s+/g, '');
+    if (seen[key]) continue;
+    seen[key] = 1;
+    out.push(rec);
+  }
+  return out;
+}
+function rkRegsUpsertMany(recs) {
+  var a = rkRegsLoad(), added = 0, upd = 0, i, j;
+  for (i = 0; i < recs.length; i++) {
+    var r = recs[i], key = String(r.name || r.tel || r.truck || '').replace(/\s+/g, '');
+    if (!key) continue;
+    var hit = -1;
+    for (j = 0; j < a.length; j++) {
+      var k2 = String(a[j].name || a[j].tel || a[j].truck || '').replace(/\s+/g, '');
+      if (k2 && (k2 === key || (r.tel && a[j].tel && r.tel === a[j].tel))) { hit = j; break; }
+    }
+    if (hit >= 0) { a[hit] = r; upd++; }
+    else { a.push(r); added++; }
+    if (a.length >= RK_REGS_MAX) break;
+  }
+  rkRegsSave(a);
+  rkRegsRender();
+  return { added: added, updated: upd, total: a.length };
+}
+function prtBulkToggle() {
+  var b = custE('pt-bulk-body');
+  if (!b) return;
+  b.hidden = !b.hidden;
+  var t = custE('pt-bulk-toggle');
+  if (t) t.classList.toggle('on', !b.hidden);
+}
+function prtBulkFile(input) {
+  var f = input && input.files && input.files[0];
+  if (!f) return;
+  var fr = new FileReader();
+  prtBulkState('📄 ' + f.name + ' 읽는 중…');
+  fr.onload = function () {
+    var buf = fr.result, txt = '';
+    try { txt = new TextDecoder('utf-8', { fatal: false }).decode(buf); } catch (e) { txt = ''; }
+    if (!txt || txt.indexOf('\uFFFD') >= 0) { try { txt = new TextDecoder('euc-kr').decode(buf); } catch (e2) {} }
+    var ta = custE('pt-bulk-text');
+    if (ta) ta.value = txt;
+    var n = rkCsvParsePartner(txt).length;
+    prtBulkState('📄 ' + f.name + ' — ' + n + '곳을 읽었습니다. [📥 일괄 등록]을 눌러 주세요.');
+  };
+  try { fr.readAsArrayBuffer(f); } catch (e) { fr.readAsText(f, 'utf-8'); }
+}
+function prtBulkState(msg, err) {
+  var e = custE('pt-bulk-state');
+  if (!e) return;
+  e.textContent = msg || '';
+  e.classList.toggle('err', !!err);
+}
+function prtBulkRun() {
+  var ta = custE('pt-bulk-text');
+  var recs = rkCsvParsePartner(ta ? ta.value : '');
+  if (!recs.length) { prtBulkState('업체 줄이 없습니다. 예) 렉카강남, 렉카·견인, 서울 강남, 010-1234-5678, ⭐, 서울88바1234', true); return; }
+  var res = rkRegsUpsertMany(recs);
+  prtBulkState('✅ ' + res.total + '곳 저장 — 새로 ' + res.added + '곳 · 갱신 ' + res.updated + '곳');
+  if (ta) ta.value = '';
+  try { setToast('🚚 출동 업체 ' + res.total + '곳을 이 폰에 등록했습니다.'); } catch (e) {}
+  try { if (window.__rkStat) window.__rkStat('partner_bulk', String(res.added)); } catch (e2) {}
+}
+function prtBulkClear() {
+  var ta = custE('pt-bulk-text');
+  if (ta) ta.value = '';
+  var f = custE('pt-bulk-file');
+  if (f) f.value = '';
+  prtBulkState('');
+}
+function prtBulkTemplate() {
+  var csv = '\uFEFF상호,업종,지역,연락처,MOU,차량번호\n렉카강남,렉카·견인,서울 강남,010-1234-5678,⭐,서울88바1234\n강남1급공업사,대형 정비,서울 강남,02-555-1234,,';
+  try {
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '렉카연대_출동업체_등록양식.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 3000);
+    prtBulkState('⬇️ 양식 CSV를 내려받았습니다. 엑셀에서 채워 다시 올려 주세요.');
+  } catch (e) { prtBulkState('이 브라우저에서는 파일 저장이 안 됩니다. 위 칸에 붙여넣어 주세요.', true); }
+}
+
 </script>
 <div class="postcode-layer" id="postcode-layer" hidden>
   <div class="pc-head"><b>🔍 사업장 주소 검색</b><button type="button" onclick="closePostcode()">✕ 닫기</button></div>
