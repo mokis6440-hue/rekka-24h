@@ -13010,8 +13010,10 @@
   </div>
   <!-- ══ v112 🚨 사고 목격 제보 탭 ══ -->
   <div class="cr-pane" id="cr-pane-tip" hidden>
-    <p class="rg-sub">고속도로·국도에서 <b>사고·전복·정차 차량</b>을 목격하셨나요? 위치와 상황만 눌러 주시면 <b>렉카연대 24시 상황실</b>로 바로 제보됩니다.</p>
+    <p class="rg-sub">고속도로·국도에서 <b>사고·전복·정차 차량</b>을 목격하셨나요? <b>말로 한마디</b>만 하시거나 위치·상황을 누르면 <b>렉카연대 24시 상황실</b>로 바로 제보됩니다.</p>
     <div class="tip-box">
+      <button type="button" class="cv-btn" id="tip-voice-btn" onclick="tipVoiceStart()" style="background:linear-gradient(135deg,#e11d48 0%,#be123c 100%);color:#fff;border:none;box-shadow:0 4px 12px rgba(225,29,72,0.22);">🎤 말로 바로 사고 제보하기</button>
+      <div id="tip-voice-live" style="font-size:12px;font-weight:800;color:#be123c;min-height:16px;" aria-live="polite"></div>
       <div class="tip-sec">
         <div class="tip-lbl"><span>📍 사고 목격 위치</span><button type="button" class="tip-loc-btn" id="tip-loc-btn" onclick="tipLocGet()">📍 현재 위치 자동 첨부</button></div>
         <input type="text" class="tip-inp" id="tip-loc" placeholder="예) 경부선 하행 천안IC 2km 전 / GPS 버튼 누르면 자동 입력">
@@ -37247,7 +37249,76 @@ function custHistRecord(via) {
 }
 
 /* ══ v112 🚨 사고 목격 제보 탭 ══ */
-var tipState = { lat: 0, lon: 0, photos: [] };
+var tipState = { lat: 0, lon: 0, photos: [], rec: null };
+function tipVoiceApply(txt) {
+  var t = String(txt || '').trim();
+  if (!t) return;
+  var memo = custE('tip-memo'), loc = custE('tip-loc');
+  if (memo) memo.value = memo.value ? (memo.value + '\n' + t) : t;
+  if (loc && !loc.value.trim()) {
+    var m = t.match(/([가-힣0-9]+(?:IC|JC|휴게소|터널|대교|교차로|고속도로|국도|시|구|동|읍|면)[^\s,]*)/i);
+    if (m) loc.value = m[1];
+  }
+  var rules = [
+    ['승용 · SUV', /승용|세단|SUV|경차|쏘나타|아반떼|그랜저|카니발/i],
+    ['화물 · 대형트럭', /화물|트럭|카고|윙바디|덤프|트레일러|추레라|탱크로리|대형/i],
+    ['전복 · 추락', /전복|뒤집|넘어|추락|빠졌|빠짐/i],
+    ['다중추돌', /추돌|박았|연쇄|충돌/i],
+    ['갓길 정차 · 고장', /갓길|정차|고장|퍼졌|시동|타이어|펑크/i],
+    ['낙하물 · 파편', /낙하물|파편|떨어|장애물/i]
+  ];
+  var chips = document.querySelectorAll('#tip-chips .tip-chip');
+  for (var i = 0; i < rules.length; i++) {
+    if (rules[i][1].test(t)) {
+      for (var j = 0; j < chips.length; j++) {
+        if (chips[j].textContent.trim() === rules[i][0]) chips[j].classList.add('on');
+      }
+    }
+  }
+  if (!tipState.lat) { try { tipLocGet(); } catch (e) {} }
+  if (/(보내|전송|제보해|바로\s*접수)/.test(t)) tipSend();
+}
+function tipVoiceStart() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var live = custE('tip-voice-live'), btn = custE('tip-voice-btn');
+  if (!SR) {
+    if (live) live.textContent = '이 브라우저는 음성 인식을 지원하지 않아 아래 칸에 적어 주세요.';
+    return;
+  }
+  if (tipState.rec) { try { tipState.rec.stop(); } catch (e) {} tipState.rec = null; return; }
+  if (!tipState.lat) { try { tipLocGet(); } catch (e2) {} }
+  var rec = new SR();
+  rec.lang = 'ko-KR';
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  tipState.rec = rec;
+  if (btn) btn.textContent = '🔴 말씀하세요… (예: 경부선 천안IC 화물차 전복 보내줘)';
+  if (live) live.textContent = '듣고 있어요… 위치와 상황을 말씀해 주세요.';
+  var finalTxt = '';
+  rec.onresult = function (ev) {
+    var mid = '';
+    for (var i = ev.resultIndex; i < ev.results.length; i++) {
+      var str = ev.results[i][0].transcript;
+      if (ev.results[i].isFinal) finalTxt += ' ' + str;
+      else mid += str;
+    }
+    if (live) live.textContent = '🎤 ' + (finalTxt + ' ' + mid).trim();
+  };
+  rec.onend = function () {
+    tipState.rec = null;
+    if (btn) btn.textContent = '🎤 말로 바로 사고 제보하기';
+    if (finalTxt.trim()) {
+      tipVoiceApply(finalTxt.trim());
+      if (live) live.textContent = '✅ 입력됐어요: "' + finalTxt.trim() + '" (아래 전송 버튼을 눌러 주세요)';
+    }
+  };
+  rec.onerror = function () {
+    tipState.rec = null;
+    if (btn) btn.textContent = '🎤 말로 바로 사고 제보하기';
+    if (live) live.textContent = '음성을 인식하지 못했어요. 다시 눌러 말씀해 주세요.';
+  };
+  try { rec.start(); } catch (e3) {}
+}
 function crSwitchTab(which) {
   var isTip = (which === 'tip');
   var tc = custE('cr-tab-car'), tt = custE('cr-tab-tip');
