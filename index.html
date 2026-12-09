@@ -13108,7 +13108,7 @@
           <button type="button" class="fl-chip" id="fl-mode-replace" onclick="flMode('replace')">전부 교체</button>
         </div>
         <div class="fl-row2">
-          <button type="button" class="fl-go small" onclick="flBulkRun()">📥 일괄 등록</button>
+          <button type="button" class="fl-go small" onclick="flBulkRun(this)">📥 일괄 등록</button>
           <button type="button" class="fl-go small ghost" onclick="flBulkClear()">비우기</button>
           <button type="button" class="fl-go small ghost" onclick="flTemplate()">⬇️ 양식 CSV</button>
         </div>
@@ -13137,7 +13137,7 @@
     <div id="fl-veh" hidden>
       <div class="fl-acts" style="margin-bottom:6px">
         <button type="button" class="fl-act" onclick="flView('main')">← 차량 목록</button>
-        <button type="button" class="fl-act" onclick="flVehDelete()">🗑 이 차 삭제</button>
+        <button type="button" class="fl-act" onclick="flVehDelete(this)">🗑 이 차 삭제</button>
       </div>
       <div class="fl-veh-top">
         <span class="fvt-no" id="fl-v-no">차량번호</span>
@@ -38640,12 +38640,33 @@ function flBulkFile(input) {
   };
   try { fr.readAsArrayBuffer(f); } catch (e) { fr.readAsText(f, 'utf-8'); }
 }
-function flBulkRun() {
+/* 두 번 눌러 확인 — 미니앱 화면에는 confirm() 창이 없어서 어디서나 같은 방식으로 확인한다 */
+function flConfirmTwice(btn, key, msg, fn) {
+  if (rkFl.askKey === key && Date.now() - rkFl.askAt < 6000) {
+    rkFl.askKey = ''; rkFl.askAt = 0;
+    if (btn && btn._lbl) btn.textContent = btn._lbl;
+    fn();
+    return;
+  }
+  rkFl.askKey = key; rkFl.askAt = Date.now();
+  if (btn) { if (!btn._lbl) btn._lbl = btn.textContent; btn.textContent = '⚠️ 한 번 더 누르면 실행'; }
+  try { setToast(msg); } catch (e) {}
+  setTimeout(function () {
+    if (rkFl.askKey === key) { rkFl.askKey = ''; rkFl.askAt = 0; if (btn && btn._lbl) btn.textContent = btn._lbl; }
+  }, 6000);
+}
+function flBulkRun(btn) {
   if (!rkFl.token) { flSet('fl-bulk-state', '회사 공간을 먼저 열어 주세요.', true); return; }
   var rows = flParseRows(flE('fl-bulk-text') ? flE('fl-bulk-text').value : '');
   if (!rows.length) { flSet('fl-bulk-state', '차량번호가 들어 있는 줄이 없습니다. 예) 경기88바8195, 5톤 메가트럭, 김기사, 010-1234-5678', true); return; }
   if (rows.length > RK_FL_MAX) { rows = rows.slice(0, RK_FL_MAX); }
-  if (rkFl.mode === 'replace' && !window.confirm('서버에 있는 차량 목록을 이 ' + rows.length + '대로 전부 바꿉니다. 계속할까요?')) return;
+  if (rkFl.mode === 'replace') {
+    flConfirmTwice(btn, 'bulk-replace', '서버 목록을 이 ' + rows.length + '대로 전부 바꿉니다. 한 번 더 누르면 실행됩니다.', function () { flBulkGo(rows); });
+    return;
+  }
+  flBulkGo(rows);
+}
+function flBulkGo(rows) {
   if (rkFl.busy) return;
   rkFl.busy = true;
   var t0 = Date.now();
@@ -38851,10 +38872,12 @@ function flResLoc() {
   try { openLocTrack(false, 'cust'); } catch (e) { setToast('실시간 출동 위치 창을 열지 못했습니다.'); }
 }
 function flCallDesk() { try { location.href = 'tel:15994984'; } catch (e) {} }
-function flVehDelete() {
+function flVehDelete(btn) {
   if (!rkFl.cur || !rkFl.token) return;
   var no = rkFl.cur.no;
-  if (!window.confirm(no + ' 차량을 목록에서 지울까요? (서버에서도 지워집니다)')) return;
+  flConfirmTwice(btn, 'del-' + no, no + ' 차량을 서버에서 지웁니다. 한 번 더 누르면 실행됩니다.', function () { flVehDeleteGo(no); });
+}
+function flVehDeleteGo(no) {
   if (rkFl.busy) return;
   rkFl.busy = true;
   flApi('/api/fleet/vehicles', { token: rkFl.token, action: 'delete', no: no }).then(function (res) {
