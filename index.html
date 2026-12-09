@@ -23548,11 +23548,12 @@ function rkBgmCross(key, url) {
   try { to.volume = 0; } catch (e6) {}
   try { to.currentTime = 0; } catch (e7) {}
   var go = function () {
+    var first = !rkBgm.started;
     rkBgm.el = to;
     rkBgm.act = (els.indexOf(to) >= 0) ? els.indexOf(to) : rkBgm.act;
     rkBgm.blocked = false; rkBgm.ready = true; rkBgm.started = true;
-    rkBgmElFade(to, rkBgmTarget(), RK_BGM_FADE);
-    rkBgmElFade(from, 0, RK_BGM_FADE, function () {
+    rkBgmElFade(to, rkBgmTarget(), first ? 0 : RK_BGM_FADE);
+    rkBgmElFade(from, 0, first ? 0 : RK_BGM_FADE, function () {
       try { if (from && from !== rkBgm.el) from.pause(); } catch (e8) {}
       try { if (from && from !== rkBgm.el) from.currentTime = 0; } catch (e9) {}
     });
@@ -23593,7 +23594,7 @@ function rkBgmPlay(mood, soft) {
     return;
   }
   if (rkBgm.mood !== key) { rkBgmCross(key, url); return; }
-  var ms = rkBgm.started ? 220 : 120;
+  var ms = rkBgm.started ? 220 : 0;
   if (!el.paused) { rkBgmElFade(el, rkBgmTarget(), ms); return; }
   var p = null;
   try { p = el.play(); } catch (e) { p = null; }
