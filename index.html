@@ -23300,7 +23300,7 @@ function rkCamPickVideo(ev) {
 /* v73(#30883) — beam: [왼쪽 전조등 x%, 오른쪽 전조등 x%, 높이 y%] / beamAt: 몇 초 뒤에 번쩍
    v73(#30904) — sirenAt · hornAt 에 여러 시각을 적으면 그때마다 다시 울린다 */
 var RK_TV_SCENES = [
-  { f: 'xcient-0-orbit.mp4?v=87',   bgm: 'heavy', badge: '🔄 360° · 드론뷰', beam: [58, 72, 74], beamAt: 0.25 },
+  { f: 'xcient-0-orbit.mp4?v=90',   bgm: 'heavy', badge: '🔄 360° · 드론뷰', beam: [58, 72, 74], beamAt: 0.25 },
   { f: 'xcient-1-dusk.mp4?v=85',    bgm: 'drive', badge: '🌆 노을출동', beam: [60, 67, 74], beamAt: 0.3 },
   { f: 'xcient-2-rain.mp4?v=85',    bgm: 'rain',  badge: '🌧️ 빗길출동', drama: 1, beam: [61, 68, 73], beamAt: 0.4 },
   { f: 'xcient-3-spring.mp4?v=85',  bgm: 'drive', badge: '🌸 봄 벚꽃',  siren: 1, sirenAt: [2.6], beam: [62, 69, 70], beamAt: 0.4 },
@@ -23315,14 +23315,14 @@ var RK_BGM_FILES = { heavy: 'bgm-heavy-engine.mp3?v=86', drive: 'bgm-drive.mp3?v
 var RK_TV_BASE = 'assets/';
 var RK_TV_STEP = 0.01;        /* v69(#29611 · #29623) — 10% 아래는 1%씩 미세 조절 */
 var RK_TV_VOLMIN = 0.01;      /* 최소 1% */
-var RK_BGM_KEY = 'rk-bgm-v2'; /* v69 — 예전 25% 기본값을 물려받지 않게 키를 한 번 올린다 */
+var RK_BGM_KEY = 'rk-bgm-v3'; /* v90 — 디젤 엔진음 기본 볼륨 35%로 시작 */
 var RK_BGM_ON = true;         /* 미니앱처럼 음악 파일을 함께 담지 못하는 곳은 false (TV 화면만) */
-var RK_TV_FADE = 450;         /* 영상 크로스페이드(ms) — CSS .tv-video transition 과 같은 값 */
-var RK_TV_LEAD = 0.48;        /* 영상이 끝나기 몇 초 전에 다음 편으로 넘어가기 시작할지 */
+var RK_TV_FADE = 220;         /* 영상 크로스페이드(ms) — 전환 잔상 최소화 */
+var RK_TV_LEAD = 0.25;        /* 영상이 끝나기 몇 초 전에 다음 편으로 넘어가기 시작할지 */
 var RK_BGM_FADE = 1200;       /* 배경음악 크로스페이드(ms) — 노래 한 곡이 끝나듯 */
 
 var rkTv = { mode: 'tv', fails: 0, i: 0, bad: 0, dir: '', dirAt: 0, act: 0, xfade: 0, wait: 0, preBad: 0, turn: 0 };
-var rkBgm = { vol: 0.01, off: false, mood: '', el: null, els: [null, null], act: 0, blocked: false, duck: 0, fade: null, ready: false, started: false };
+var rkBgm = { vol: 0.35, off: false, mood: '', el: null, els: [null, null], act: 0, blocked: false, duck: 0, fade: null, ready: false, started: false };
 
 /* ── 영상 레이어 두 장 | 소리 레이어 두 장 ── */
 function rkTvLayers() {
