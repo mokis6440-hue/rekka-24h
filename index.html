@@ -24278,14 +24278,7 @@ function rkTvMaybeXfade() {
   var from = els[rkTv.act];
   try {
     var cap = document.getElementById('tv-end-cap');
-    var capOn = (rkTv.i === 8 && !!from && rkTvNum(from.currentTime, 0) >= 4.5);
-    if (cap) cap.classList.toggle('on', capOn);
-    if (capOn && window._rkEndCapTurn !== rkTv.turn) {
-      window._rkEndCapTurn = rkTv.turn;
-      if (!rkBgm.off && !rkBgm.blocked && !rkStageHold && typeof say === 'function') {
-        say('필요한 순간, 당신과 함께하겠습니다.');
-      }
-    }
+    if (cap) cap.classList.toggle('on', rkTv.i === 8 && !!from && rkTvNum(from.currentTime, 0) >= 4.5);
   } catch (eCap) {}
   if (rkTv.xfade) return;
   if (!from || from.paused || from.ended) return;
