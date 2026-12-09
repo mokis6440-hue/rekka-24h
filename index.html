@@ -21710,11 +21710,12 @@ function rkHfAutoClear() {
    답변이 뜬 뒤 1.5초쯤 있다가 한 번만 말로 물어보고, "응·네·그래·좋아·오케이·ㅇㅋ·콜" 같은
    짧은 대답을 7초 동안 기다린다. 그러면 곧바로 '음성으로 실행' 대화형으로 바꿔 서로 말로 주고받는다.
    대답이 없으면 10분 동안은 다시 묻지 않는다(잔소리 방지). */
-var RK_CHAT_ASK_MS = 7000;                    /* 대답을 기다리는 시간 */
+var RK_CHAT_ASK_MS = 12000;                   /* 대답을 기다리는 시간 (TTS 포함 12초) */
 var RK_CHAT_ASK_SNOOZE = 10 * 60 * 1000;      /* 대답이 없으면 이만큼은 다시 묻지 않는다 */
 var rkChatAskTimer = 0;
 var rkChatAskAsked = false;                   /* 이번 화면에서 이미 물어봤는지(한 번만) */
 var rkChatAskWait = false;
+var rkChatAskPending = false;                 /* v163 — '서로 대화할까요?' 말풍선 직후 글/음성 '네' 응답 대기 */
 var rkChatAskTries = 0;                       /* 창이 떠 있어 미룬 횟수 */
 var rkChatAskBlocked = false;                 /* 마이크를 쓸 수 없는 곳(권한 거부 등) — 다시는 묻지 않는다 */
 var rkChatAskRec = null, rkChatAskSid = 0, rkChatAskEndAt = 0;
@@ -21782,11 +21783,24 @@ function rkChatAskBegin() {
   if (noAt && Date.now() - noAt < RK_CHAT_ASK_SNOOZE) return;
   rkChatAskAsked = true;
   rkChatAskWait = true;
+  rkChatAskPending = true;
   rkChatAskTries = 0;
   rkChatAskEndAt = Date.now() + RK_CHAT_ASK_MS;
-  /* 7초가 지나면 알아서 닫는다(마이크 세션이 열려 있든 말든) */
+  /* 12초가 지나면 자동 마이크 대기는 닫되, 말풍선 직후 '네' 텍스트/버튼 응답은 유효 */
   setTimeout(function () { if (rkChatAskWait) rkChatAskTimeout(); }, RK_CHAT_ASK_MS + 60);
-  try { addBub('ai', '🗣️ 서로 대화할까요?\n“네”라고 하시면 이제 말로 주고받으며 대화해요. 지금처럼 글자로만 보셔도 됩니다.'); } catch (eB) {}
+  try {
+    var askBub = addBub('ai', '🗣️ 서로 대화할까요?\n“네”라고 하시면 이제 말로 주고받으며 대화해요. 지금처럼 글자로만 보셔도 됩니다.');
+    if (askBub) {
+      var rowAsk = askBub.querySelector('.bub-acts');
+      if (!rowAsk) { rowAsk = document.createElement('div'); rowAsk.className = 'bub-acts'; askBub.appendChild(rowAsk); }
+      var bYes = document.createElement('button');
+      bYes.type = 'button';
+      bYes.className = 'bub-act full';
+      bYes.textContent = '🎙️ 네, 말로 대화할게요';
+      bYes.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); rkChatAskYes(); };
+      rowAsk.appendChild(bYes);
+    }
+  } catch (eB) {}
   try {
     speak('서로 대화할까요? 네라고 하시면 말로 주고받는 대화로 바꿔 드려요.', null, function () { try { rkChatAskListen(); } catch (eL) {} });
     /* v79 — 읽기(TTS)가 끝났다는 신호가 오지 않는 폰에서도 1.3초 뒤에는 대답을 듣는다 */
@@ -21846,6 +21860,7 @@ function rkChatAskTimeout() {
 }
 /* "응/네/그래…" — 곧바로 '음성으로 실행' 대화형으로 바꾼다 */
 function rkChatAskYes() {
+  rkChatAskPending = false;
   rkChatAskStop();
   try { localStorage.setItem('rk-chat-ask-no-at', '0'); } catch (e) {}
   rkHfSet(true);
@@ -32091,6 +32106,14 @@ function handleUser(raw, fromVoice) {
   var tq = rkVehWithContext(t);
   /* 새 질문이 들어오면 이전 답변 음성은 즉시 끊고, 써지던 타자기도 마저 완성한다 */
   stopSpeaking();
+  if (typeof rkChatAskPending !== 'undefined' && rkChatAskPending) {
+    var wasPending = true;
+    rkChatAskPending = false;
+    if (typeof rkChatYesCmd === 'function' && rkChatYesCmd(t)) {
+      try { rkChatAskYes(); } catch (eY) {}
+      return;
+    }
+  }
   try { rkChatAskStop(); } catch (eC77) {}   /* v77 — '서로 대화할까요?' 대기 중이었으면 그만 */
   finishAiTyping();
   resetSpeakButtons();   /* 읽던 말풍선 버튼도 함께 원복 */
