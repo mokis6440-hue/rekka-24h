@@ -24136,10 +24136,53 @@ window.vsPickCamera = function () { var el = document.getElementById('vs-cam-inp
 window.vsPickGallery = function () { var el = document.getElementById('vs-gal-inp'); if (el) { el.value = ''; el.click(); } };
 window.vsClearShots = function () {
   window._rkSceneShots = [];
+  try { rkSaveSceneShotsToDb([]); } catch (e) {}
+  try { localStorage.removeItem('rk-vision-ctx-v1'); } catch (e2) {}
   vsRenderThumbs();
   var box = document.getElementById('vs-result-box');
   if (box) { box.hidden = true; box.textContent = ''; }
 };
+function rkOpenShotDb(cb) {
+  try {
+    if (!window.indexedDB) { cb(null); return; }
+    var req = indexedDB.open('rk-vision-shots-db', 1);
+    req.onupgradeneeded = function (ev) {
+      var db = ev.target.result;
+      if (!db.objectStoreNames.contains('shots')) db.createObjectStore('shots');
+    };
+    req.onsuccess = function (ev) { cb(ev.target.result); };
+    req.onerror = function () { cb(null); };
+  } catch (e) { cb(null); }
+}
+function rkSaveSceneShotsToDb(list) {
+  rkOpenShotDb(function (db) {
+    if (!db) return;
+    try {
+      var tx = db.transaction('shots', 'readwrite');
+      tx.objectStore('shots').put(list || [], 'latest');
+    } catch (e) {}
+  });
+}
+function rkLoadSceneShotsFromDb(cb) {
+  rkOpenShotDb(function (db) {
+    if (!db) { if (cb) cb([]); return; }
+    try {
+      var tx = db.transaction('shots', 'readonly');
+      var req = tx.objectStore('shots').get('latest');
+      req.onsuccess = function () {
+        var arr = Array.isArray(req.result) ? req.result : [];
+        if (arr.length) window._rkSceneShots = arr.slice(0, 20);
+        if (cb) cb(window._rkSceneShots || []);
+      };
+      req.onerror = function () { if (cb) cb([]); };
+    } catch (e) { if (cb) cb([]); }
+  });
+}
+setTimeout(function () {
+  if (!window._rkSceneShots || !window._rkSceneShots.length) {
+    rkLoadSceneShotsFromDb(function () { try { vsRenderThumbs(); } catch (e) {} });
+  }
+}, 250);
 window.vsFilesAdded = function (fileList) {
   if (!fileList || !fileList.length) return;
   window._rkSceneShots = window._rkSceneShots || [];
@@ -24147,6 +24190,7 @@ window.vsFilesAdded = function (fileList) {
     if (window._rkSceneShots.length >= 20) break;
     window._rkSceneShots.push(fileList[i]);
   }
+  try { rkSaveSceneShotsToDb(window._rkSceneShots); } catch (e) {}
   vsRenderThumbs();
 };
 window.vsRenderThumbs = function () {
@@ -24173,6 +24217,7 @@ window.vsRenderThumbs = function () {
     del.style.cssText = 'position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;border:none;background:rgba(15,23,42,.75);color:#fff;font-size:12px;line-height:18px;padding:0;cursor:pointer;';
     del.onclick = function () {
       window._rkSceneShots.splice(idx, 1);
+      try { rkSaveSceneShotsToDb(window._rkSceneShots); } catch (e) {}
       vsRenderThumbs();
     };
     wrap.appendChild(im); wrap.appendChild(del);
