@@ -35915,12 +35915,26 @@ updateReportPreview();
   }
   setTimeout(rkRestoreChatHist, 120);
 
+  function rkIdleLimitMs() {
+    try {
+      var longIds = ['cam-sheet', 'sign-sheet', 'doc-pick-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'rk-fleet-sheet', 'admin-sheet', 'rk-fb-sheet', 'guide-sheet', 'qimg-sheet', 'loc-sheet'];
+      for (var i = 0; i < longIds.length; i++) {
+        var el = document.getElementById(longIds[i]);
+        if (el && !el.hidden) return 60000;
+      }
+      var consentEl = document.getElementById('consent-sheet');
+      if (consentEl && !consentEl.hidden) return 60000;
+    } catch (e) {}
+    return 15000;
+  }
+
   function rkResetIdleHome() {
     if (rkIdleTimer) clearTimeout(rkIdleTimer);
+    var ms = rkIdleLimitMs();
     rkIdleTimer = setTimeout(function () {
       try {
         var inChat = (typeof rkView !== 'undefined' && rkView === 'chat') || document.body.classList.contains('chatting');
-        var hasSheet = !!document.querySelector('.sheet.open, .modal.open, .call-ask:not([hidden])');
+        var hasSheet = !!document.querySelector('[role="dialog"]:not([hidden]), .call-ask:not([hidden])');
         if (!inChat && !hasSheet) return;
         var busyTts = (typeof rkTts !== 'undefined' && rkTts && rkTts.on);
         var busyMic = (typeof listening !== 'undefined' && listening) || (typeof rkChatAskWait !== 'undefined' && rkChatAskWait);
@@ -35933,10 +35947,13 @@ updateReportPreview();
         rkSaveChatHist();
         try { if (typeof stopSpeaking === 'function') stopSpeaking(); } catch (e0) {}
         try { if (typeof rkCloseOtherSheets === 'function') rkCloseOtherSheets(''); } catch (e1) {}
+        try {
+          document.querySelectorAll('[role="dialog"]:not([hidden])').forEach(function (d) { d.hidden = true; });
+        } catch (e1b) {}
         try { if (typeof rkDropChat === 'function') rkDropChat(); } catch (e2) {}
         try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e3) { window.scrollTo(0, 0); }
       } catch (eAll) {}
-    }, RK_IDLE_HOME_MS);
+    }, ms);
   }
   ['pointerdown', 'touchstart', 'keydown', 'input', 'scroll'].forEach(function (ev) {
     try { document.addEventListener(ev, rkResetIdleHome, { passive: true, capture: true }); } catch (e) {}
