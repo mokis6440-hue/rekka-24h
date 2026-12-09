@@ -21875,6 +21875,19 @@ function rkChatAskListen() {
   try { rec.start(); } catch (e2) { rkChatAskRec = null; rkChatAskStop(); }
 }
 var rkStandbyRec = null, rkStandbySid = 0, rkStandbyEndAt = 0;
+var rkStandbyNoiseHits = 0, rkStandbyNoiseAt = 0, rkStandbyWarnAt = 0;
+function rkStandbyMultiVoiceNotice() {
+  var now = Date.now();
+  if (now - rkStandbyNoiseAt > 15000) rkStandbyNoiseHits = 0;
+  rkStandbyNoiseAt = now;
+  rkStandbyNoiseHits++;
+  if (rkStandbyNoiseHits >= 2 && (now - rkStandbyWarnAt > 45000)) {
+    rkStandbyWarnAt = now;
+    rkStandbyNoiseHits = 0;
+    try { setToast('🗣️ 여러 사람 목소리가 겹쳐요. 한 분씩 또렷하게 말씀해 주세요.'); } catch (e0) {}
+    try { if (typeof speak === 'function') speak('주변에 여러 사람 목소리가 함께 들려 잘 구분되지 않아요. 한 분씩 또렷하게 말씀하시거나 글자로 입력해 주세요.'); } catch (e1) {}
+  }
+}
 function rkStandbyStop() {
   rkStandbySid++;
   var r = rkStandbyRec;
@@ -21926,7 +21939,10 @@ function rkStandbyListen() {
     heard = String(heard || '').trim();
     if (!heard || heard.length < 2) return;
     if (rkHfQuietCmd(heard) || rkHfOffCmd(heard)) { rkStandbyStop(); return; }
-    if (!rkStandbyRelevant(heard, bestConf)) return;
+    if (!rkStandbyRelevant(heard, bestConf)) {
+      if (heard.length >= 2) rkStandbyMultiVoiceNotice();
+      return;
+    }
     rkStandbyStop();
     try {
       var navCmd = (typeof rkNavCmdOf === 'function') ? rkNavCmdOf(heard) : '';
