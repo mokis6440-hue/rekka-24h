@@ -23021,9 +23021,10 @@ function rkHoldImmediate(t) {
 }
 
 /* ══ v223 — OpenAI gpt-realtime-mini WebRTC 실시간 부드러운 음성 대화 (잔액 소진·오류 시 0.1초 무료 버전 자동 전환) ══ */
-var rkRtPc = null, rkRtStream = null, rkRtAudio = null, rkRtActive = false;
+var rkRtPc = null, rkRtStream = null, rkRtAudio = null, rkRtActive = false, rkRtDc = null;
 function rkRtStop(silent) {
   rkRtActive = false;
+  rkRtDc = null;
   try { if (rkRtPc) { rkRtPc.close(); rkRtPc = null; } } catch (e) {}
   try { if (rkRtStream) { rkRtStream.getTracks().forEach(function (t) { t.stop(); }); rkRtStream = null; } } catch (e2) {}
   try { if (rkRtAudio) { rkRtAudio.srcObject = null; rkRtAudio = null; } } catch (e3) {}
@@ -23078,6 +23079,7 @@ function rkRtStart() {
         };
         stream.getTracks().forEach(function (tr) { pc.addTrack(tr, stream); });
         var dc = pc.createDataChannel('oai-events');
+        rkRtDc = dc;
         var curAiText = '';
         dc.onmessage = function (ev) {
           try {
@@ -24739,7 +24741,18 @@ window.rkTranslateLastPhoto = function (srcOpt) {
         + (res.originalText ? '\n\n📝 원문:\n' + res.originalText : '')
         + '\n\n🇰🇷 번역:\n' + (res.translatedText || '번역할 글자를 찾지 못했어요.');
       addBub('ai', msg);
-      try { if (res.translatedText) say(res.translatedText); } catch (eS) {}
+      try {
+        if (res.translatedText) {
+          if (typeof rkRtActive !== 'undefined' && rkRtActive && rkRtDc && rkRtDc.readyState === 'open') {
+            rkRtDc.send(JSON.stringify({
+              type: 'response.create',
+              response: { instructions: '다음 한국어 번역 내용을 자연스럽고 또렷한 한국어 목소리로 그대로 읽어 주세요: ' + res.translatedText }
+            }));
+          } else {
+            say(res.translatedText);
+          }
+        }
+      } catch (eS) {}
     }).catch(function () {
       if (waitB && waitB.parentNode) waitB.parentNode.removeChild(waitB);
       addBub('ai', '네트워크 오류로 사진 번역을 하지 못했어요.');
