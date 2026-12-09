@@ -22206,6 +22206,7 @@ function rkHfShutUp() {
 }
 
 function say(text, lang, noBrief) {
+  if (typeof rkRtActive !== 'undefined' && rkRtActive) return;
   var spoken = text;
   /* 자동차 문의 답변을 소리로 안내할 때도 현장 출동 접수 안내를 함께 읽어 준다 */
   if (text && window._vehAt && (Date.now() - window._vehAt) < 6000 && String(text).length > 60) {
@@ -23088,10 +23089,14 @@ function rkRtStart() {
                 addBub('user', ut);
                 if (/^(?:그만|종료|닫아|닫기|취소)$/.test(ut.replace(/\s+/g, ''))) { rkRtStop(false); return; }
                 try {
+                  var navK = typeof rkNavCmdOf === 'function' ? rkNavCmdOf(ut) : '';
+                  if (navK && typeof rkCmdRun === 'function') { rkCmdRun(navK); return; }
                   var pKind = typeof rkPanelOf === 'function' ? rkPanelOf(ut) : '';
-                  if (pKind && typeof rkPanelOpen === 'function') rkPanelOpen(pKind);
-                  else if (/내\s*위치|지금\s*어디|여기\s*어디/.test(ut) && typeof openLocSheet === 'function') openLocSheet();
-                  else if (/주유소|충전소|편의점|카센터|정비소|타이어|병원|약국|주차장|맛집|식당|화장실/.test(ut) && typeof reply === 'function') reply(ut);
+                  if (pKind && typeof rkPanelOpen === 'function') { rkPanelOpen(pKind); return; }
+                  if (/내\s*위치|지금\s*어디|여기\s*어디/.test(ut) && typeof openLocSheet === 'function') { openLocSheet(); return; }
+                  if (/요금|견적|계산|표로|톤|km|킬로|키로|티맵|카카오내비|네이버|유튜브|주유소|충전소|편의점|카센터|정비소|타이어|병원|약국|주차장|맛집|식당|화장실|전화|문자|연결|번역|영어|중국어|일본어|베트남|설정해|이력|지워|새로고침|공유|전송/.test(ut) && typeof reply === 'function') {
+                    reply(ut);
+                  }
                 } catch (eAct) {}
               }
             } else if (m.type === 'response.audio_transcript.delta' && m.delta) {
