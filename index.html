@@ -24034,8 +24034,9 @@ window.rkAnalyzeLastPhoto = function (srcOpt) {
   }
   if (!src) {
     try { if (typeof enterChat === 'function') enterChat(); } catch (e0) {}
-    var msgNo = '📷 아직 올린 현장 사진이 없어요. 아래 📷 카메라 버튼을 눌러 사고 차량이나 하체(챔버·에어·샤프트) 사진을 올려 주시면 바로 판독해 드릴게요!';
+    var msgNo = '📷 현장 사진을 찍거나 올려 주시면 바로 차종·렉카 대수·하체작업을 판독해 드릴게요!';
     try { addBub('ai', msgNo); say(msgNo); } catch (e1) {}
+    setTimeout(function () { try { if (typeof pickFromCam === 'function') pickFromCam(); } catch (e2) {} }, 250);
     return;
   }
   try { if (typeof enterChat === 'function') enterChat(); } catch (e2) {}
