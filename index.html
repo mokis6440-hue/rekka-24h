@@ -2657,6 +2657,21 @@
   /* v72(#30526) — 크게 보기에서는 ✕ 닫기 바로 왼쪽으로 비켜서 겹치지 않게 */
   .tv-frame.tv-expanded .tv-snd { right: 56px; top: max(14px, calc(env(safe-area-inset-top, 0px) + 4px)); }
   .tv-frame.tv-expanded::after { display: none; }            /* 확대할 땐 위아래 어둡게를 걷는다 */
+  /* v80 — 폰의 `body:not(.chatting) .tv-frame { max-height: 16vh }`(v79)가 확대보다 세서
+     영상이 135px 높이로만 커지던 문제. 확대일 때는 높이를 화면 전체로 못 박는다. */
+  body .tv-frame.tv-expanded,
+  body:not(.chatting) .tv-frame.tv-expanded,
+  body.tv-mode .tv-frame.tv-expanded {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none !important;
+    aspect-ratio: auto;
+  }
+  /* 가로로 돌리면 화면 비율에 맞춰 영상만 가운데 꽉 차게(object-fit: contain) */
+  @media (orientation: landscape) {
+    body .tv-frame.tv-expanded { height: 100vh; height: 100dvh; }
+  }
   body.tv-zoom { overflow: hidden; }
   body.tv-zoom .page { z-index: 9998; }                      /* 아래 대표번호 줄 위로 올린다 */
   .tv-close { display: none; }
@@ -24144,18 +24159,58 @@ function rkTvExpandTo(on) {
   if (want === rkTvZoomOn()) return want;
   try { f.classList.toggle('tv-expanded', want); } catch (e0) {}
   try { document.body.classList.toggle('tv-zoom', want); } catch (e1) {}
+  /* v80 — 폰이 허락하면 브라우저 전체화면으로(회전도 자동), 안 되면 CSS 전체화면으로 */
+  try {
+    if (want) {
+      if (f.requestFullscreen && !document.fullscreenElement) {
+        var pr = f.requestFullscreen({ navigationUI: 'hide' });
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    } else if (document.fullscreenElement && document.exitFullscreen) {
+      var ex = document.exitFullscreen();
+      if (ex && ex.catch) ex.catch(function () {});
+    }
+  } catch (eFs) {}
   setTimeout(function () { try { rkHazBox(); rkHazKick(); } catch (e4) {} }, 60);   /* v74 — 확대하면 영상 상자가 바뀐다 */
   /* 확대해도 그 자리에서 이어서 재생한다(멈춰 있었으면 시작) */
   try { var v = rkTvVideo(); if (want && v && v.paused) rkTvPlay(); } catch (e2) {}
   try { if (window.__rkStat) window.__rkStat('tv_zoom', want ? '확대' : '축소'); } catch (e3) {}
   return want;
 }
+/* v80 — 브라우저 전체화면이 풀리면(뒤로가기·시스템 제스처) 화면도 함께 원래대로 */
+try {
+  document.addEventListener('fullscreenchange', function () {
+    try {
+      var f0 = document.getElementById('tv-frame');
+      if (!f0) return;
+      if (!document.fullscreenElement && f0.classList.contains('tv-expanded')) {
+        f0.classList.remove('tv-expanded');
+        document.body.classList.remove('tv-zoom');
+        rkTvStopIfHidden();
+      }
+    } catch (eFc) {}
+  });
+  document.addEventListener('webkitfullscreenchange', function () {
+    try {
+      var f1 = document.getElementById('tv-frame');
+      if (!f1) return;
+      if (!document.webkitFullscreenElement && f1.classList.contains('tv-expanded')) {
+        f1.classList.remove('tv-expanded');
+        document.body.classList.remove('tv-zoom');
+      }
+    } catch (eFc2) {}
+  });
+} catch (eFc0) {}
+function rkTvStopIfHidden() { try { rkJunkNoop(); } catch (e) {} }
+function rkJunkNoop() {}
+
 /* 영상 본체를 터치하면 확대 ↔ 축소. 볼륨 dock·▶·✕ 는 건드리지 않는다. */
 function rkTvTap(ev) {
   var t = ev && ev.target;
   try {
     if (t && t.closest && t.closest('.tv-vol, .tv-snd, .tv-play, .tv-close')) return;
   } catch (e) {}
+  /* v80 — 한 번 누르면 크게, 다시 누르면 원래대로(토글) */
   rkTvExpandTo();
 }
 /* 말로 하는 확대 | 축소 — "영상 확대·화면 크게·늘려·키워·전체화면 / 영상 축소·작게·줄여·원래대로"
