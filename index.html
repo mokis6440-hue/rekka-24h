@@ -2387,6 +2387,83 @@
     .tv-snd.snd-on::before, .tv-snd.snd-on::after, .tv-snd.snd-on { animation: none; }
     .tv-snd.snd-on::before { opacity: 0.45; }
   }
+  /* ── v73(#30883) 🚨 쌍라이트(상향등) 번쩍 — 영상 속 전조등 자리에서 3번 ──
+     좌·우 전조등 자리(장면마다 --x1 · --x2 · --y 로 잡는다)에 밝은 빔을 얹고,
+     화면 전체에 옅은 불빛 번짐(--wash)을 함께 깔아 실제로 상향등을 켠 것처럼 보이게 한다.
+     영상 위에만 얹으므로 영상 파일은 그대로이고, 끝나면 스스로 사라진다. */
+  .tv-beam {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    border-radius: 18px;
+    overflow: hidden;
+    opacity: 0;
+  }
+  .tv-beam i {
+    position: absolute;
+    left: var(--x1, 60%);
+    top: var(--y, 74%);
+    width: 13%;
+    height: 15%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(.7);
+    background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fffdf2 24%, rgba(255, 246, 200, .88) 44%,
+                rgba(255, 238, 170, .30) 64%, rgba(255, 236, 170, 0) 82%);
+    opacity: 0;
+    mix-blend-mode: screen;
+    filter: drop-shadow(0 0 7px rgba(255, 248, 220, .95));
+  }
+  /* 상향등 번짐 — 가로로 길게, 세로로 짧게 퍼지는 십자 불빛 */
+  .tv-beam i::before,
+  .tv-beam i::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(255, 255, 255, .92) 0%,
+                rgba(255, 248, 215, .45) 38%, rgba(255, 244, 190, 0) 74%);
+  }
+  .tv-beam i::before { width: 360%; height: 46%; }
+  .tv-beam i::after { width: 150%; height: 260%; }
+  .tv-beam i.bg-r { left: var(--x2, 67%); }
+  .tv-beam .bg-wash {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: radial-gradient(ellipse 58% 62% at var(--x2, 67%) var(--y, 74%),
+                rgba(255, 251, 230, .34) 0%, rgba(255, 250, 220, .10) 45%, rgba(255, 250, 220, 0) 72%);
+  }
+  .tv-beam.on { opacity: 1; }
+  .tv-beam.on i, .tv-beam.on .bg-wash { animation: rkTvBeamFlash 2.6s ease-out both; }
+  .tv-beam.on .bg-wash { animation-duration: 2.6s; }
+  @keyframes rkTvBeamFlash {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(.72); }
+    5%   { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+    11%  { opacity: .12; transform: translate(-50%, -50%) scale(1); }
+    19%  { opacity: .98; transform: translate(-50%, -50%) scale(1.08); }
+    25%  { opacity: .10; transform: translate(-50%, -50%) scale(1); }
+    33%  { opacity: .92; transform: translate(-50%, -50%) scale(1.10); }
+    46%  { opacity: 0; transform: translate(-50%, -50%) scale(1.16); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.18); }
+  }
+  .tv-beam.on .bg-wash { animation-name: rkTvBeamWash; }
+  @keyframes rkTvBeamWash {
+    0%   { opacity: 0; }
+    6%   { opacity: .95; }
+    12%  { opacity: .10; }
+    20%  { opacity: .82; }
+    27%  { opacity: .08; }
+    34%  { opacity: .72; }
+    48%  { opacity: 0; }
+    100% { opacity: 0; }
+  }
+  .tv-frame.tv-expanded .tv-beam { border-radius: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .tv-beam.on i, .tv-beam.on .bg-wash { animation: none; opacity: 0; }
+  }
   /* ── v69(#29260) 📺 영상 터치 → 화면 가득 크게 | 다시 터치하면 원래대로 ──
      같은 #tv-frame 과 같은 <video> 를 그대로 두고 CSS 만 바꾸므로 재생·8편 크로스페이드·
      배경음악·볼륨이 0.01초도 끊기지 않는다. (position:fixed 는 조상에 transform 이 없어 화면 기준) */
@@ -10631,6 +10708,8 @@
              muted playsinline preload="auto" tabindex="-1"
              aria-label="렉카연대 대형렉카 엑시언트 앞사바리 — 봄·여름·가을·겨울과 날씨가 이어지는 영상(소리 없이 재생)"></video>
       <video class="tv-video" id="tv-vid-b" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+      <!-- v73(#30883) — 🚨 쌍라이트(상향등) 번쩍: 영상 속 전조등 자리에 밝은 빔을 얹는다 -->
+      <div class="tv-beam" id="tv-beam" aria-hidden="true"><i class="bg-l"></i><i class="bg-r"></i><span class="bg-wash"></span></div>
       <!-- v69(#29260) — 크게 보기(확대)일 때만 오른쪽 위에 뜨는 닫기 -->
       <button type="button" class="tv-close" id="tv-close" onclick="event.stopPropagation(); rkTvExpandTo(false)" aria-label="영상 작게 보기 — 원래 화면으로">✕</button>
       <!-- v69(#29335) — 날씨 배지는 영상 안쪽 하단 좌측, 오른쪽 아래 볼륨 바 맞은편 한 줄 알약 -->
@@ -20243,15 +20322,17 @@ function rkCamPickVideo(ev) {
 /* v69(#29140 · #29163 · #29173 · #29188) — 7편(고속도로 정체를 뚫는 긴급 출동 6초)과
    8편(전도된 대형트럭 사고현장 도착 후 후진 구난 자세 10초)을 더해 여덟 편이 끝없이 돈다.
    두 편 모두 siren: 1 — 장면이 시작되면 경광등 사이렌이 함께 울린다. */
+/* v73(#30883) — beam: [왼쪽 전조등 x%, 오른쪽 전조등 x%, 높이 y%] / beamAt: 몇 초 뒤에 번쩍
+   v73(#30904) — sirenAt · hornAt 에 여러 시각을 적으면 그때마다 다시 울린다 */
 var RK_TV_SCENES = [
-  { f: 'xcient-1-dusk.mp4',   bgm: 'epic',  badge: '🌆 노을출동' },
-  { f: 'xcient-2-rain.mp4',   bgm: 'tense', badge: '🌧️ 빗길출동' },
-  { f: 'xcient-3-spring.mp4', bgm: 'calm',  badge: '🌸 봄 벚꽃' },
-  { f: 'xcient-4-summer.mp4', bgm: 'epic',  badge: '🌊 여름 해안' },
-  { f: 'xcient-5-autumn.mp4', bgm: 'calm',  badge: '🍁 가을 단풍' },
-  { f: 'xcient-6-snow.mp4',   bgm: 'calm',  badge: '❄️ 겨울 눈길' },
-  { f: 'xcient-7-traffic.mp4', bgm: 'tense', badge: '🚨 정체 긴급출동', siren: 1, sirenAt: 0, horn: 1, hornAt: 1.2 },
-  { f: 'xcient-8-reverse.mp4', bgm: 'tense', badge: '🚧 사고현장 후진', siren: 1, sirenAt: 0.5 }
+  { f: 'xcient-1-dusk.mp4',   bgm: 'epic',  badge: '🌆 노을출동', beam: [60, 67, 74], beamAt: 2.2 },
+  { f: 'xcient-2-rain.mp4',   bgm: 'tense', badge: '🌧️ 빗길출동', beam: [61, 68, 73], beamAt: 2.4 },
+  { f: 'xcient-3-spring.mp4', bgm: 'calm',  badge: '🌸 봄 벚꽃', beam: [62, 69, 70], beamAt: 2.3 },
+  { f: 'xcient-4-summer.mp4', bgm: 'epic',  badge: '🌊 여름 해안', beam: [37, 45, 68], beamAt: 2.2 },
+  { f: 'xcient-5-autumn.mp4', bgm: 'calm',  badge: '🍁 가을 단풍', beam: [62, 69, 75], beamAt: 2.2 },
+  { f: 'xcient-6-snow.mp4',   bgm: 'calm',  badge: '❄️ 겨울 눈길', beam: [64, 71, 72], beamAt: 2.3 },
+  { f: 'xcient-7-traffic.mp4', bgm: 'tense', badge: '🚨 정체 긴급출동', siren: 1, sirenAt: [0, 3.2], horn: 1, hornAt: [1.2, 4.1], beam: [65, 72, 72], beamAt: 2.6 },
+  { f: 'xcient-8-reverse.mp4', bgm: 'tense', badge: '🚧 사고현장 후진', siren: 1, sirenAt: [0.5, 4.0, 7.4], beam: [64, 71, 71], beamAt: 5.4 }
 ];
 var RK_BGM_FILES = { epic: 'bgm-epic.mp3', tense: 'bgm-tense.mp3', calm: 'bgm-calm.mp3' };
 var RK_TV_BASE = 'assets/';
@@ -20568,7 +20649,7 @@ function rkTvMusicCmd(text) {
 var RK_SIREN_ON = true;
 var RK_SIREN_GAIN = 0.55;      /* 배경음악 볼륨 대비 — 25%면 약 14%로, 음악을 덮지 않게 */
 var RK_SIREN_LEN = 2.5;        /* 울리는 길이(초) — 2.2~2.8초 사이 */
-var rkSiren = { ctx: null, master: null, nodes: [], timer: 0, at: 0 };
+var rkSiren = { ctx: null, master: null, nodes: [], timers: [], at: 0 };
 
 function rkSirenCtx() {
   if (rkSiren.ctx) return rkSiren.ctx;
@@ -20595,7 +20676,13 @@ function rkSirenAllow() {
 }
 /* 울리던 소리를 곧바로 걷는다(음소거 | 읽기 시작 | 하늘 무대) */
 function rkSirenHalt() {
-  if (rkSiren.timer) { try { clearTimeout(rkSiren.timer); } catch (e) {} rkSiren.timer = 0; }
+  var ts = rkSiren.timers || [], i0;
+  for (i0 = 0; i0 < ts.length; i0++) { try { clearTimeout(ts[i0]); } catch (e0t) {} }
+  rkSiren.timers = [];
+  rkSirenStopSound();
+}
+/* 울리던 소리만 걷는다 — 예약해 둔 다음 사이렌(반복)은 그대로 둔다 */
+function rkSirenStopSound() {
   var ctx = rkSiren.ctx, m = rkSiren.master, list = rkSiren.nodes || [];
   rkSiren.master = null;
   rkSiren.nodes = [];
@@ -20614,7 +20701,7 @@ function rkSirenHalt() {
 }
 /* 사이렌 한 번 — wail 두 번 위에 yelp 세 번. 두 겹 톤을 로우패스로 눌러 귀에 거슬리지 않게. */
 function rkSirenTone(ctx, level) {
-  rkSirenHalt();                                  /* 겹쳐 울리지 않게 이전 소리를 먼저 걷는다 */
+  rkSirenStopSound();                             /* 겹쳐 울리지 않게 이전 소리만 걷는다(반복 예약은 유지) */
   level = Math.max(0.006, Math.min(0.6, rkTvNum(level, 0.12)));
   var t0 = ctx.currentTime + 0.04;
   var len = RK_SIREN_LEN;
@@ -20674,9 +20761,15 @@ function rkSirenTone(ctx, level) {
    · 배경음악 볼륨(rkBgm.vol)에 비례해 그 위로 울리고 스스로 페이드 아웃한다(파일 0KB). */
 var RK_HORN_ON = true;
 var RK_HORN_GAIN = 0.75;     /* 배경음악 볼륨 대비 — 사이렌과 비슷한 세기로 묵직하게 */
-var rkHorn = { timer: 0, master: null, nodes: [], at: 0 };
+var rkHorn = { timers: [], master: null, nodes: [], at: 0 };
 function rkHornHalt() {
-  if (rkHorn.timer) { try { clearTimeout(rkHorn.timer); } catch (e) {} rkHorn.timer = 0; }
+  var ts = rkHorn.timers || [], i0;
+  for (i0 = 0; i0 < ts.length; i0++) { try { clearTimeout(ts[i0]); } catch (e0t) {} }
+  rkHorn.timers = [];
+  rkHornStopSound();
+}
+/* 울리던 혼만 걷는다 — 예약해 둔 다음 혼(반복)은 그대로 둔다 */
+function rkHornStopSound() {
   var ctx = rkSiren.ctx, m = rkHorn.master, list = rkHorn.nodes || [];
   rkHorn.master = null;
   rkHorn.nodes = [];
@@ -20695,7 +20788,7 @@ function rkHornHalt() {
 }
 /* 에어혼 한 벌 — 짧게 · 짧게 · 길게(빵~ 빵~ 빠아앙~) */
 function rkHornTone(ctx, level) {
-  rkHornHalt();
+  rkHornStopSound();
   level = Math.max(0.005, Math.min(0.55, rkTvNum(level, 0.12)));
   var t0 = ctx.currentTime + 0.03;
   var master = ctx.createGain();
@@ -20743,48 +20836,103 @@ function rkHornTone(ctx, level) {
   rkHorn.master = master;
   rkHorn.nodes = oscs;
 }
-/* 7편이 시작되고 1.2초 뒤 — 에어혼 (사이렌과 같은 잠금 규칙) */
+/* 7편이 시작되고 1.2초 뒤 — 에어혼 (사이렌과 같은 잠금 규칙)
+   v73(#30904) — hornAt 이 [1.2, 4.1] 처럼 여럿이면 그 시각마다 다시 울린다. */
 function rkHornPlay(sc, delay) {
   if (!sc || !sc.horn || !RK_HORN_ON) return false;
   if (!rkSirenAllow()) return false;
   var ctx = rkSirenCtx();
   if (!ctx || ctx.state !== 'running') return false;
-  var now = Date.now();
-  if (now - rkHorn.at < 1000) return false;
   var turn = rkTv.turn;
-  rkHorn.at = now;
-  var wait = Math.max(0, rkTvNum(delay, 0)) * 1000;
-  var go = function () {
-    rkHorn.timer = 0;
-    if (turn !== rkTv.turn) return;
-    if (!rkSirenAllow()) return;
-    try { rkHornTone(ctx, rkTvNum(rkBgm.vol, 0.25) * RK_HORN_GAIN); } catch (e) {}
-  };
-  if (wait > 0) { try { rkHorn.timer = setTimeout(go, wait); } catch (e) { go(); } }
-  else go();
+  var list = Object.prototype.toString.call(delay) === '[object Array]' ? delay : [delay];
+  for (var n = 0; n < list.length; n++) {
+    (function (d) {
+      var wait = Math.max(0, rkTvNum(d, 0)) * 1000;
+      var go = function () {
+        var k = rkHorn.timers.indexOf(tid);
+        if (k >= 0) rkHorn.timers.splice(k, 1);
+        if (turn !== rkTv.turn) return;
+        if (!rkSirenAllow()) return;
+        var now = Date.now();
+        if (now - rkHorn.at < 1000) return;
+        rkHorn.at = now;
+        try { rkHornTone(ctx, rkTvNum(rkBgm.vol, 0.25) * RK_HORN_GAIN); } catch (e) {}
+      };
+      var tid = 0;
+      if (wait > 0) { try { tid = setTimeout(go, wait); } catch (e) { tid = 0; } }
+      if (tid) rkHorn.timers.push(tid); else go();
+    })(list[n]);
+  }
   return true;
 }
 
-/* 장면이 바뀔 때 — 7편·8편이면 그 자리에서(8편은 조금 뒤에) 사이렌을 울린다 */
+/* 장면이 바뀔 때 — 7편·8편이면 그 자리에서(8편은 조금 뒤에) 사이렌을 울린다.
+   v73(#30904) — sirenAt 이 [0, 3.2] 처럼 여럿이면 그 시각마다 다시 울려 한 번으로 끝나지 않게 한다. */
 function rkSirenPlay(sc, delay) {
-  if (!sc || !sc.siren) return false;
+  if (!sc || !sc.siren || !RK_SIREN_ON) return false;
   if (!rkSirenAllow()) return false;
   var ctx = rkSirenCtx();
   if (!ctx || ctx.state !== 'running') return false;       /* 아직 첫 터치 전 — 조용히 넘어간다 */
-  var now = Date.now();
-  if (now - rkSiren.at < 1200) return false;               /* 겹쳐 울리지 않게 */
   var turn = rkTv.turn;
-  rkSiren.at = now;
-  var wait = Math.max(0, rkTvNum(delay, 0)) * 1000;
-  var go = function () {
-    rkSiren.timer = 0;
-    if (turn !== rkTv.turn) return;                        /* 그 사이 다음 편으로 넘어갔으면 울리지 않는다 */
-    if (!rkSirenAllow()) return;
-    try { rkSirenTone(ctx, rkTvNum(rkBgm.vol, 0.25) * RK_SIREN_GAIN); } catch (e) {}
-  };
-  if (wait > 0) { try { rkSiren.timer = setTimeout(go, wait); } catch (e) { go(); } }
-  else go();
+  var list = Object.prototype.toString.call(delay) === '[object Array]' ? delay : [delay];
+  for (var n = 0; n < list.length; n++) {
+    (function (d) {
+      var wait = Math.max(0, rkTvNum(d, 0)) * 1000;
+      var go = function () {
+        var k = rkSiren.timers.indexOf(tid);
+        if (k >= 0) rkSiren.timers.splice(k, 1);
+        if (turn !== rkTv.turn) return;                    /* 그 사이 다음 편으로 넘어갔으면 울리지 않는다 */
+        if (!rkSirenAllow()) return;
+        var now = Date.now();
+        if (now - rkSiren.at < 1000) return;               /* 겹쳐 울리지 않게 */
+        rkSiren.at = now;
+        try { rkSirenTone(ctx, rkTvNum(rkBgm.vol, 0.25) * RK_SIREN_GAIN); } catch (e) {}
+      };
+      var tid = 0;
+      if (wait > 0) { try { tid = setTimeout(go, wait); } catch (e) { tid = 0; } }
+      if (tid) rkSiren.timers.push(tid); else go();
+    })(list[n]);
+  }
   return true;
+}
+
+/* ══ v73(#30883) 🚨 쌍라이트(상향등) 번쩍 — 장면마다 정해 둔 시각(beamAt)에
+   실제 전조등 자리에서 3번 번쩍인다. 영상 위에 얹는 빛이라 영상은 끊기지 않고,
+   영상이 다시 돌면(미니앱 한 편 loop) 또 한 번 번쩍인다. ══ */
+var RK_BEAM_DEFAULT = [60, 67, 74];
+var rkBeam = { key: '', done: false, timer: 0, lastCt: 0 };
+function rkBeamFire(sc) {
+  var el = document.getElementById('tv-beam');
+  if (!el) return false;
+  var p = (sc && sc.beam) || RK_BEAM_DEFAULT;
+  try {
+    el.style.setProperty('--x1', rkTvNum(p[0], 60) + '%');
+    el.style.setProperty('--x2', rkTvNum(p[1], 67) + '%');
+    el.style.setProperty('--y', rkTvNum(p[2], 74) + '%');
+    el.classList.remove('on');
+    void el.offsetWidth;                          /* 애니메이션을 처음부터 다시 */
+    el.classList.add('on');
+  } catch (e) { return false; }
+  if (rkBeam.timer) { try { clearTimeout(rkBeam.timer); } catch (e2) {} }
+  rkBeam.timer = setTimeout(function () {
+    rkBeam.timer = 0;
+    try { el.classList.remove('on'); } catch (e3) {}
+  }, 2700);
+  return true;
+}
+function rkBeamTick() {
+  if (rkTv.mode !== 'tv') return;
+  try { if (document.body.classList.contains('stage-off')) return; } catch (e0) {}
+  var els = rkTvLayers(), v = els[rkTv.act];
+  if (!v) return;
+  var sc = RK_TV_SCENES[rkTv.i];
+  if (!sc || !sc.beamAt) return;
+  var ct = rkTvNum(v.currentTime, 0);
+  var key = rkTv.turn + '|' + String(sc.f || '');
+  if (rkBeam.key !== key) { rkBeam.key = key; rkBeam.done = false; }
+  if (rkBeam.lastCt > 1 && ct < 0.4) rkBeam.done = false;    /* 한 편이 처음으로 돌아갔을 때 */
+  if (!rkBeam.done && ct >= rkTvNum(sc.beamAt, 2.2)) { rkBeam.done = true; rkBeamFire(sc); }
+  rkBeam.lastCt = ct;
 }
 
 /* ── TV 영상: 8편을 두 겹으로 겹쳐 두고 크로스페이드로 이어서 ── */
@@ -20812,6 +20960,7 @@ function rkTvScene(n, autoplay) {
   var f = document.getElementById('tv-frame');
   if (f) f.setAttribute('data-scene', String(i + 1));
   rkTv.turn++;
+  rkBeam.key = '';
   rkTvPreload();
   rkBgmPlay(sc.bgm, true);
   rkSirenPlay(sc, sc.sirenAt);                 /* v69 — 7편·8편이면 경광등 사이렌 */
@@ -20904,6 +21053,7 @@ function rkTvXfade() {
     try { from.classList.remove('on'); } catch (e5) {}
     rkTv.act = (els.indexOf(to) >= 0) ? els.indexOf(to) : rkTv.act;
     rkTv.turn++;
+    rkBeam.key = '';
     rkBgmPlay(sc.bgm, true);
     rkSirenPlay(sc, sc.sirenAt);               /* v69 — 새 장면이 7편·8편이면 사이렌 */
     rkHornPlay(sc, sc.hornAt);                 /* v69 — 7편이면 1.2초 뒤 에어혼 */
@@ -20949,6 +21099,7 @@ function rkTvEndedFallback() {
   try { p = to.play(); } catch (e3) { p = null; }
   if (p && p.then) p['catch'](function () { rkTvBlocked(); });
   rkTv.turn++;
+  rkBeam.key = '';
   rkBgmPlay(sc.bgm, true);
   rkSirenPlay(sc, sc.sirenAt);                 /* v69 — 7편·8편이면 사이렌 */
   rkHornPlay(sc, sc.hornAt);                   /* v69 — 7편이면 에어혼 */
@@ -21115,7 +21266,11 @@ function rkTvBoot() {
            크로스페이드 중에는 두 레이어가 함께 재생되어야 하므로 건드리지 않는다. */
         if (!rkTv.xfade) { try { el.pause(); } catch (e3) {} }
       });
-      el.addEventListener('timeupdate', function () { if (rkTvLayers()[rkTv.act] === el) rkTvMaybeXfade(); });
+      el.addEventListener('timeupdate', function () {
+        if (rkTvLayers()[rkTv.act] !== el) return;
+        rkTvMaybeXfade();
+        try { rkBeamTick(); } catch (eBeam) {}          /* v73(#30883) 쌍라이트 번쩍 */
+      });
       el.addEventListener('pause', function () {
         if (rkTv.mode !== 'tv' || document.hidden) return;
         if (rkTvLayers()[rkTv.act] !== el) return;
