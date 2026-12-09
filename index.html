@@ -14475,7 +14475,7 @@ function rkTvRestore() {
     if (rkTv.mode !== 'tv') rkTvSet('tv');
     else rkTvPlay();
   } catch (e2) {}
-  try { if (!rkBgm.off) rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'epic', false); } catch (e3) {}
+  try { if (!rkBgm.off) rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'heavy', false); } catch (e3) {}
   try { rkHazKick(); } catch (e4) {}
 }
 
@@ -14528,7 +14528,7 @@ function rkStageResumeAll() {
   /* 창이 스스로 닫히며 남긴 대화(4) | 창(8) 비트는 걷는다 — 읽기(2)·녹화(1) 비트는 그대로 */
   try { rkBgm.duck = rkBgm.duck & 3; } catch (eD) {}
   try { if (rkTv.mode === 'tv') { var v = rkTvVideo(); if (v && v.paused) rkTvPlay(); } } catch (e0) {}
-  try { if (!rkBgm.off && !rkBgm.duck) rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'epic', true); } catch (e1) {}
+  try { if (!rkBgm.off && !rkBgm.duck) rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'heavy', true); } catch (e1) {}
   try { rkHazKick(); } catch (e2) {}
 }
 function rkStageGate() {
@@ -23485,7 +23485,7 @@ function rkBgmPlay(mood, soft) {
   var el = rkBgm.el || document.getElementById('tv-bgm-a') || document.getElementById('tv-bgm');
   if (!el) return;
   rkBgm.el = el;
-  var key = RK_BGM_FILES[mood] ? mood : 'epic';
+  var key = RK_BGM_FILES[mood] ? mood : 'heavy';
   var url = RK_TV_BASE + RK_BGM_FILES[key];
 
   /* 꺼 두었거나, 읽기·녹화로 낮춘 동안이거나, 하늘 무대일 때는
@@ -23531,7 +23531,7 @@ function rkBgmDuck(reason, on) {
     }
     rkSirenHalt(); rkHornHalt();         /* v69 — 읽기·녹화 중에는 사이렌·에어혼을 울리지 않는다 */
   } else if (!rkBgm.off && rkTv.mode === 'tv') {
-    rkBgmPlay(rkBgm.mood || 'epic', true);
+    rkBgmPlay(rkBgm.mood || 'heavy', true);
   }
 }
 
@@ -23560,7 +23560,7 @@ function rkBgmSetOff(off, quiet) {
     rkSirenHalt(); rkHornHalt();         /* v69 — 음소거하면 사이렌·에어혼도 함께 걷는다 */
     if (!quiet) { try { setToast('🔇 배경음악을 껐어요. 🔊 를 누르면 다시 나와요.'); } catch (e) {} }
   } else {
-    rkBgmPlay(rkBgm.mood || 'epic', true);
+    rkBgmPlay(rkBgm.mood || 'heavy', true);
     if (!quiet) { try { setToast('🔊 배경음악 ' + Math.round(rkBgm.vol * 100) + '% 로 켰어요.'); } catch (e) {} }
   }
   return !rkBgm.off;
@@ -23575,7 +23575,7 @@ function rkTvVolSet(v, quiet) {
   try { rkBgm.userOff = false; } catch (eU2) {}                   /* v75 — 볼륨을 직접 올리면 다시 낸다 */
   rkBgmSave();
   rkBgmPaint();
-  rkBgmPlay(rkBgm.mood || 'epic', true);
+  rkBgmPlay(rkBgm.mood || 'heavy', true);
   if (!quiet) { try { setToast('🔊 배경음악 ' + Math.round(rkBgm.vol * 100) + '%'); } catch (e) {} }
   return rkBgm.vol;
 }
@@ -24280,7 +24280,7 @@ function rkTvPlay() {
       var ov = document.getElementById('tv-play');
       if (ov) ov.hidden = true;
       try { rkHazKick(); } catch (eHz) {}          /* v74 — 비상등 깜빡임 시작 */
-      rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'epic', false);
+      rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'heavy', false);
     })['catch'](function () { rkTvBlocked(); });
   }
 }
@@ -24299,7 +24299,7 @@ function rkTvSet(mode) {
   var ov = document.getElementById('tv-play');
   if (rkTv.mode === 'tv') {
     rkTvPlay();
-    rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'epic', false);
+    rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'heavy', false);
   } else {
     if (ov) ov.hidden = true;
     rkTv.wait = 0;
@@ -24487,7 +24487,7 @@ function rkTvBoot() {
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
     if (rkStageHold) return;               /* v75 — 다음 화면을 보던 중 돌아와도 영상·음악은 그대로 멈춤 */
-    if (rkTv.mode === 'tv') { rkTvPlay(); rkBgmPlay(rkBgm.mood || 'epic', false); }
+    if (rkTv.mode === 'tv') { rkTvPlay(); rkBgmPlay(rkBgm.mood || 'heavy', false); }
   });
   /* v69(#29260) — 컴퓨터에서 Esc 로도 크게 보기에서 나온다 */
   try {
@@ -24515,7 +24515,7 @@ function rkTvBoot() {
       }, 60);
     }
     var el = rkBgm.el;
-    if (!rkBgm.off && (!el || el.paused)) rkBgmPlay(rkBgm.mood || (RK_TV_SCENES[rkTv.i] || {}).bgm || 'epic', false);
+    if (!rkBgm.off && (!el || el.paused)) rkBgmPlay(rkBgm.mood || (RK_TV_SCENES[rkTv.i] || {}).bgm || 'heavy', false);
   }, { passive: true });
   rkTvScene(0, true);
 }
