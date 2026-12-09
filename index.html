@@ -32137,6 +32137,9 @@ function rkPanelOf(s) {
   var t = String(s || '');
   var quoteAsk = /(\d+(?:\.\d+)?\s*(?:톤|t(?![a-z])|km|킬로|키로|kg))/i.test(t) && /요금|견적|견인|구난|이미지|표/.test(t);
   if (quoteAsk) return '';
+  /* v119 — '관리자 · 관리자페이지 · 사고 목격 제보' 음성/텍스트 즉시 연결 */
+  if (/관리자(\s*페이지|\s*창|\s*탭|\s*화면)?/.test(t)) return 'admin';
+  if (/사고\s*목격(\s*제보)?|사고\s*제보|목격\s*제보/.test(t)) return 'tip';
   /* v55(#26116 · #26127) — '내 차 등록 · 고객 등록 · 출동 업체 등록 · 업체 등록' */
   if (/내\s*차\s*등록|내차\s*등록|내\s*차량\s*등록|고객\s*등록|고객용\s*등록|고객\s*차량\s*등록/.test(t)) return 'custreg';
   if (/출동\s*업체\s*등록|업체\s*등록|사업자\s*등록|렉카\s*업체\s*등록|협력\s*업체\s*등록/.test(t)) return 'partnerreg';
@@ -32244,6 +32247,7 @@ function rkCloseOtherSheets(keep) {
   try { if (keep !== 'rkl' && window.rkLocHide) rkLocHide(); } catch (e) {}
   try { if (keep !== 'feedback') { var fbs = document.getElementById('rk-fb-sheet'); if (fbs) fbs.hidden = true; } } catch (e) {}
   try { if (keep !== 'fleet') { var fls = document.getElementById('rk-fleet-sheet'); if (fls) fls.hidden = true; } } catch (e) {}
+  try { if (keep !== 'admin') { var ads = document.getElementById('admin-sheet'); if (ads) ads.hidden = true; } } catch (e) {}
 }
 
 /* 창을 실제로 연다 — 채팅에는 무엇을 열었는지 한 줄 남긴다 */
@@ -32307,6 +32311,20 @@ function rkPanelRun(kind) {
       try { openConsent(); } catch (e) {}
       if (kind === 'consentimg') setTimeout(function () { try { consentPngOpen('save'); } catch (e) {} }, 800);
     }, 60);
+    return bub;
+  }
+  if (kind === 'admin') {
+    rkCloseOtherSheets('admin');
+    bub = addBub('ai', '🔐 관리자 전용 창을 열어 드렸습니다. 관리자 키를 입력하시면 사고 제보·출동 업체·배차 내역을 보실 수 있어요.');
+    say('관리자 전용 창을 열어 드렸습니다.');
+    setTimeout(function () { try { openAdminSheet(); } catch (e) {} }, 50);
+    return bub;
+  }
+  if (kind === 'tip') {
+    rkCloseOtherSheets('');
+    bub = addBub('ai', '🚨 사고 목격 제보 창을 열어 드렸습니다. 음성이나 위치 버튼으로 바로 제보하실 수 있어요.');
+    say('사고 목격 제보 창을 열어 드렸습니다.');
+    setTimeout(function () { try { openCustReg(false); crSwitchTab('tip'); } catch (e) {} }, 50);
     return bub;
   }
   if (kind === 'custreg') {
