@@ -24019,8 +24019,7 @@ function rkHazLive() {
         b.classList.contains('kb-open') || b.classList.contains('cc-on') ||
         b.classList.contains('details-open')) return false;
   } catch (e1) {}
-  var v = rkTvLayers()[rkTv.act];
-  if (!v || v.paused) return false;
+  /* 영상이 보이는 동안은 시작 전·장면 전환·일시정지 순간에도 끊기지 않고 계속 깜빡인다 */
   return true;
 }
 function rkHazLoop() {
@@ -24056,6 +24055,7 @@ function rkHazHook() {
     })(vs[i]);
   }
 }
+try { setTimeout(function () { try { rkHazBox(); rkHazDraw(); rkHazKick(); } catch (e) {} }, 80); } catch (eBoot) {}
 function rkHazKick() {
   try { rkHazHook(); } catch (e1) {}
   if (rkHaz.raf) return;
