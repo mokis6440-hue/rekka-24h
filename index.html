@@ -24703,6 +24703,50 @@ function rkImgToDataUrl(imgOrFile, cb) {
   cb('');
 }
 
+window.rkTranslateLastPhoto = function (srcOpt) {
+  var src = srcOpt || (rkCam && rkCam.shot && rkCam.shot.file) || null;
+  if (!src && window._rkSceneShots && window._rkSceneShots.length) src = window._rkSceneShots[window._rkSceneShots.length - 1];
+  if (!src) {
+    var imgs = document.querySelectorAll('#v-log .ph-bub img');
+    if (imgs && imgs.length) src = imgs[imgs.length - 1];
+  }
+  if (!src) {
+    try { if (typeof enterChat === 'function') enterChat(); } catch (e0) {}
+    addBub('ai', '🌐 번역할 간판·문장·메뉴판 사진을 먼저 찍거나 갤러리에서 올려 주세요!');
+    try { togglePhotoMenu(); } catch (eM) {}
+    return;
+  }
+  try { if (typeof enterChat === 'function') enterChat(); } catch (e1) {}
+  var waitB = addBub('ai', '🌐 사진 속 글자를 읽어서 한국어로 번역하고 있어요…');
+  rkImgToDataUrl(src, function (dataUrl) {
+    if (!dataUrl) {
+      if (waitB && waitB.parentNode) waitB.parentNode.removeChild(waitB);
+      addBub('ai', '사진을 읽지 못했어요. 다시 올려 주세요.');
+      return;
+    }
+    fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/vision', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: dataUrl, mode: 'translate' })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (waitB && waitB.parentNode) waitB.parentNode.removeChild(waitB);
+      if (!j || !j.ok || !j.result) {
+        addBub('ai', '사진 번역에 실패했어요. 글자가 잘 보이게 한 번 더 찍어 주세요.');
+        return;
+      }
+      var res = j.result;
+      var msg = '🌐 사진 글자 번역' + (res.language ? ' (' + res.language + ' → 한국어)' : '')
+        + (res.originalText ? '\n\n📝 원문:\n' + res.originalText : '')
+        + '\n\n🇰🇷 번역:\n' + (res.translatedText || '번역할 글자를 찾지 못했어요.');
+      addBub('ai', msg);
+      try { if (res.translatedText) say(res.translatedText); } catch (eS) {}
+    }).catch(function () {
+      if (waitB && waitB.parentNode) waitB.parentNode.removeChild(waitB);
+      addBub('ai', '네트워크 오류로 사진 번역을 하지 못했어요.');
+    });
+  });
+};
+
 window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
   opts = opts || {};
   var keepCam = !!opts.keepCamera;
@@ -26981,6 +27025,16 @@ function addVehicleIntake(b) {
     if (typeof rkAnalyzeLastPhoto === 'function') rkAnalyzeLastPhoto(im || null);
   };
   row.appendChild(vai);
+  var vtr = document.createElement('button');
+  vtr.type = 'button';
+  vtr.className = 'bub-act';
+  vtr.style.cssText = 'grid-column:1/-1;background:#ecfdf5;border-color:#86efac;color:#15803d;font-weight:800;';
+  vtr.textContent = '🌐 사진 글자 번역';
+  vtr.onclick = function () {
+    var im = b ? b.querySelector('img') : null;
+    if (typeof rkTranslateLastPhoto === 'function') rkTranslateLastPhoto(im || null);
+  };
+  row.appendChild(vtr);
   var snd = document.createElement('button');
   snd.type = 'button';
   snd.className = 'bub-act sms vh-sms';
@@ -33782,6 +33836,7 @@ function rkPanelOf(s) {
   } catch (eVs) {}
   var quoteAsk = /(\d+(?:\.\d+)?\s*(?:톤|t(?![a-z])|km|킬로|키로|kg))/i.test(t) && /요금|견적|견인|구난|이미지|표/.test(t);
   if (quoteAsk) return '';
+  if (/사진\s*(?:글자\s*)?번역|간판\s*번역|메뉴판\s*번역|영문\s*사진\s*번역|이\s*사진\s*번역/.test(t)) return 'phototrans';
   if (/사진(?:으로|로|을)?\s*(?:분석|판독|문의|견적|상담|확인|해석)|현장\s*사진\s*(?:분석|판독|문의|견적|상담)|이\s*사진\s*(?:봐|분석|판독|견적|문의)|사진\s*찍은\s*거\s*(?:봐|분석|판독|견적)/.test(t)) return 'vision';
   if (/(?:전체\s*이력|대화\s*이력|사용\s*이력|대화\s*내용|상담\s*내용|문의\s*내용|문의했던\s*내용|문의한\s*내용|상담\s*이력|대화\s*기록|채팅\s*기록|상담\s*기록|이전\s*대화|내\s*이력|기록\s*전부|이력\s*전부|기록\s*모두|이력\s*모두|상담한\s*거|문의한\s*거|물어봤던|내용\s*다|내용\s*전부|내용\s*모두).*(?:지워|삭제|초기화|비워|없애|리셋)/.test(t)) return 'clearhist';
   if (/새로\s*고침|리로드|다시\s*불러|최신\s*버전/.test(t)) return 'refresh';
@@ -33964,6 +34019,10 @@ function rkPanelRun(kind) {
       if (kind === 'consentimg') setTimeout(function () { try { consentPngOpen('save'); } catch (e) {} }, 800);
     }, 60);
     return bub;
+  }
+  if (kind === 'phototrans') {
+    try { if (typeof window.rkTranslateLastPhoto === 'function') window.rkTranslateLastPhoto(); } catch (e) {}
+    return null;
   }
   if (kind === 'vision') {
     try {
