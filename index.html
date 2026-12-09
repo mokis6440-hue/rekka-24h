@@ -2723,9 +2723,13 @@
   body.stage-off .center { flex: 0 0 auto; }
   body.stage-off .log { flex: 1 1 auto; }
   body.chatting .tv-frame,
+  body.chatting .tv-ticker,
   body.kb-open .tv-frame,
+  body.kb-open .tv-ticker,
   body.cc-on .tv-frame,
-  body.details-open .tv-frame { display: none !important; }
+  body.cc-on .tv-ticker,
+  body.details-open .tv-frame,
+  body.details-open .tv-ticker { display: none !important; }
   body.chatting .tv-vol,
   body.chatting .tv-snd,
   body.chatting .tv-play,
@@ -15732,6 +15736,13 @@ function addBub(kind, text) {
   try { refreshLastBotActions(); } catch (e) {}
   /* v77 — 자막으로 답한 뒤 '음성으로 실행'이 꺼져 있으면 한 번 '서로 대화할까요?' 하고 물어본다 */
   try { if (kind === 'ai' && !loading && String(text == null ? '' : text).trim()) rkChatAskSchedule(); } catch (eCA) {}
+  /* v168 — 첫 화면이 아닌 대화·안내 상황에서는 영상 탭을 숨기고 화면을 확장한다 */
+  try {
+    if (String(kind || '').indexOf('hello') < 0 && !d.classList.contains('hello')) {
+      document.body.classList.remove('stage-forced');
+      if (typeof rkEnterChat === 'function' && typeof rkView !== 'undefined' && rkView !== 'chat') rkEnterChat();
+    }
+  } catch (eEC) {}
   scrollBubIntoRead(log, d);
   return d;
 }
