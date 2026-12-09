@@ -23401,7 +23401,7 @@ var RK_TV_SCENES = [
   { f: 'xcient-3-spring.mp4?v=85',  bgm: 'drive', badge: '🌸 봄 벚꽃', beam: [62, 69, 70], beamAt: [0.6, 3.4, 6.0] },
   { f: 'xcient-4-summer.mp4?v=85',  bgm: 'drive', badge: '🌊 여름 해안 · 드론뷰', beam: [37, 45, 68], beamAt: [0.6, 3.4] },
   { f: 'xcient-5-autumn.mp4?v=85',  bgm: 'drive', badge: '🍁 가을 단풍', beam: [62, 69, 75], beamAt: [0.6, 3.4, 6.0] },
-  { f: 'xcient-6-winter.mp4?v=85',  bgm: 'drive', badge: '❄️ 겨울 눈길', beam: [64, 71, 72], beamAt: [0.6, 3.4, 6.0] },
+  { f: 'xcient-6-winter.mp4?v=85',  bgm: 'drive', badge: '❄️ 겨울 눈길', siren: 1, sirenAt: [1.8], beam: [62, 69, 75], beamAt: [0.6, 3.4, 6.0] },
   { f: 'xcient-7-traffic.mp4?v=85', bgm: 'drive', badge: '🚨 정체 긴급출동', drama: 1, horn: 1, hornAt: [1.2], beam: [65, 72, 72], beamAt: [1.2, 4.2] },
   { f: 'xcient-8-reverse.mp4?v=130', bgm: 'idle',  badge: '🚧 현장 도착 · 드론뷰 마무리', drama: 1 }
 ];
@@ -23722,7 +23722,7 @@ function rkTvMusicCmd(text) {
    · 음소거(rkBgm.off) | 볼륨 0 | AI 읽기·녹화(ducking) | 하늘 무대 | 첫 터치 전(오디오 잠금)이면
      절대 울리지 않고 조용히 넘어간다.
    · 소리가 켜져 있으면 지금 배경음악 볼륨(rkBgm.vol)에 비례해 그 위로 울리고 스스로 페이드 아웃한다. */
-var RK_SIREN_ON = false;
+var RK_SIREN_ON = true;
 var RK_SIREN_GAIN = 0.55;      /* 배경음악 볼륨 대비 — 25%면 약 14%로, 음악을 덮지 않게 */
 var RK_SIREN_LEN = 2.5;        /* 울리는 길이(초) — 2.2~2.8초 사이 */
 var rkSiren = { ctx: null, master: null, nodes: [], timers: [], at: 0 };
@@ -23811,8 +23811,8 @@ function rkSirenTone(ctx, level) {
   master.connect(ctx.destination);
   master.gain.setValueAtTime(0, t0);
   master.gain.linearRampToValueAtTime(level, t0 + 0.02);       /* 뾱 첫 타부터 바로 또렷하게 */
-  master.gain.setValueAtTime(level, t0 + 0.46);
-  master.gain.linearRampToValueAtTime(0, t0 + 0.54);           /* 뾱뾱뾱 3번 후 깔끔히 종료 */
+  master.gain.setValueAtTime(level, t0 + 0.78);
+  master.gain.linearRampToValueAtTime(0, t0 + 0.86);           /* 뾱뾱뾱뾱뾱 5번 후 깔끔히 종료 */
   var oscs = [];
   function voice(mul, g, type) {
     var o = ctx.createOscillator();
@@ -23823,7 +23823,7 @@ function rkSirenTone(ctx, level) {
     o.connect(vg);
     vg.connect(lp);
     o.frequency.setValueAtTime(920 * mul, t0);
-    try { o.start(t0); o.stop(t0 + 0.58); } catch (e2) {}
+    try { o.start(t0); o.stop(t0 + 0.90); } catch (e2) {}
     oscs.push(o);
   }
   voice(1, 1, 'triangle');        /* 본음 — 부드러운 삼각파 */
@@ -23837,10 +23837,12 @@ function rkSirenTone(ctx, level) {
       } catch (e) {}
     }
   }
-  /* 뾱! 뾱! 뾱! — 경쾌한 경찰 싸이렌 3연타 chirp (삐용삐용 제거) */
+  /* 뾱! 뾱! 뾱! 뾱! 뾱! — 눈길 주행 시 경쾌한 경찰 싸이렌 5연타 chirp */
   sweep(0.00, 0.11, 920, 1580);
   sweep(0.16, 0.11, 920, 1580);
   sweep(0.32, 0.11, 920, 1580);
+  sweep(0.48, 0.11, 920, 1580);
+  sweep(0.64, 0.11, 920, 1580);
   rkSiren.master = master;
   rkSiren.nodes = oscs;
 }
