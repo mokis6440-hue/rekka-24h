@@ -18658,6 +18658,17 @@ function placeAskShow(d, bub) {
   /* v80 — "네, '정재초등학교'로 길안내 해 드릴까요?" 때도 그 장소를 기억해 둔다
      (이어서 '티맵'·'길안내해줘'라고 하면 다시 묻지 않는다) */
   try { rkCtxSetPlace(d, d && (d.name || d.ask)); } catch (eCp) {}
+  /* 좌표가 아직 없으면 미리 찾아 둔다 — 이어서 '티맵'·'길안내'라고 하면 곧바로 열린다 */
+  try {
+    if (d && d.lat == null && d.name && !d._geoAsk) {
+      d._geoAsk = 1;
+      naviGeocode(d.name, function (g) {
+        if (!g || g.lat == null) return;
+        d.lat = g.lat; d.lng = g.lng; d.address = d.address || g.address || '';
+        try { rkCtxSetPlace(d, d.name); } catch (eG) {}
+      });
+    }
+  } catch (eGa) {}
   var box = document.getElementById('place-ask');
   if (!box) { openNaviSheet({name: d.name, address: d.address || '', lat: d.lat, lng: d.lng}); return; }
   try { rkCloseOtherSheets('place'); } catch (e) {}
