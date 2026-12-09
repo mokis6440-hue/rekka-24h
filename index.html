@@ -11236,7 +11236,7 @@
   /* 폰 화면 — 동영상을 더 시원하게 키우고, 외곽 프레임(.page)이 스크롤 콘텐츠까지 깔끔하게 감싸 중간 잔상선 제거 */
   @media (max-width: 899px) {
     body:not(.chatting) .page { height: auto; min-height: calc(100dvh - 16px); }
-    body:not(.chatting) .tv-frame { max-height: none; aspect-ratio: 16 / 11.2; }
+    body:not(.chatting) .tv-frame { max-height: none; aspect-ratio: 16 / 9; }
     body:not(.chatting) .tv-frame .tv-video { object-fit: contain; clip-path: inset(0 round 18px); transition: opacity 0.65s ease, transform 1.4s ease; }
     body:not(.chatting) .tv-frame.tv-drama .tv-video { object-fit: cover; transform: scale(1.08); transition: opacity 0.65s ease, transform 2.2s ease; }
     body:not(.chatting) .bottom { gap: 10px; padding-bottom: 6px; }
