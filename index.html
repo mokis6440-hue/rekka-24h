@@ -14608,12 +14608,19 @@ function rkEnterChat(keepHome) {
   try { rkBgmDuck('chat', true); } catch (e) {}
 }
 
-/* 들었지만 질문이 되지 못했을 때(무음·오류) 쌓아 둔 대화 칸을 되돌린다 */
+/* 들었지만 질문이 되지 못했을 때(무음·오류) 또는 닫기 명령 시 첫 화면으로 확실히 되돌린다 */
 function rkDropChat() {
-  if (rkView !== 'chat') return;
   try { if (listening || recog) stopListening(); } catch (e) {}
-  /* 넓힌 음성 상담 화면은 rkApplyView('home')이 chatting·입력 포커스까지 정리한다 */
-  rkBack();
+  try { if (typeof stopSpeaking === 'function') stopSpeaking(); } catch (eS) {}
+  document.body.classList.remove('chatting', 'kb-open', 'cc-on', 'typing');
+  if (rkView === 'chat') {
+    rkBack();
+    setTimeout(function () {
+      try { if (rkView !== 'home' && typeof rkApplyView === 'function') rkApplyView('home'); } catch (eA) {}
+    }, 180);
+  } else {
+    try { if (typeof rkApplyView === 'function') rkApplyView('home'); } catch (eB) {}
+  }
 }
 
 /* 음성 상담만 열린 빈 화면(말풍선 없음)이면 첫 화면으로 되돌린다 — 이미 대화가 있으면 그대로 둔다 */
@@ -32646,7 +32653,7 @@ function rkPanelOf(s) {
   var t = String(s || '');
   var quoteAsk = /(\d+(?:\.\d+)?\s*(?:톤|t(?![a-z])|km|킬로|키로|kg))/i.test(t) && /요금|견적|견인|구난|이미지|표/.test(t);
   if (quoteAsk) return '';
-  if (/(?:채팅\s*창|대화\s*창|창)\s*(?:을\s*)?(?:닫|끄|꺼|종료|나|내려)|이전\s*단계|첫\s*화면|홈\s*화면|메인\s*화면|전체\s*(?:창|화면)/.test(t)) return 'chatexit';
+  if (/(?:채팅\s*창|대화\s*창|창)\s*(?:을\s*)?(?:닫|끄|꺼|종료|나|내려)|^(?:닫기|창\s*닫기|뒤로|뒤로\s*가|뒤로\s*가기|나가|나가기)$|이전\s*단계|뒤로\s*가기|첫\s*화면|홈\s*화면|메인\s*화면|전체\s*(?:창|화면)/.test(t)) return 'chatexit';
   if (/채팅\s*창\s*(열|보|켜)|대화\s*창\s*(열|보|켜)/.test(t)) return 'chatopen';
   /* v144 — '이용방법 · 사용법 · 사용설명서 · 매뉴얼 · 도움말' 음성/텍스트 즉시 연결 */
   if (/이용\s*방법|사용\s*방법|사용\s*법|사용\s*설명서|매뉴얼|메뉴얼|도움말/.test(t)) return 'guide';
