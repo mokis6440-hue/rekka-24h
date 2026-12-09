@@ -20731,6 +20731,100 @@ function rkTrTimeout(ms) {
   return new Promise(function (ok, no) { setTimeout(function () { no(new Error('timeout')); }, ms); });
 }
 
+/* v148 — 한국어 → 외국어(영어·중국어·일본어·베트남어) 양방향 번역 */
+function rkTranslateToForeign(src, toLang, cb) {
+  var q = String(src || '').trim();
+  if (!q) { if (cb) cb(''); return; }
+  var tl = (toLang === 'zh' ? 'zh-CN' : (toLang || 'en'));
+  var pair = 'ko|' + tl;
+  var gu = 'https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=ko&tl=' + tl + '&q=' + encodeURIComponent(q.slice(0, 350));
+  var mm = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q.slice(0, 350)) + '&langpair=' + pair;
+  function fromGT() {
+    return Promise.race([fetch(gu, {cache: 'no-store'}).then(function (r) { return r.json(); }).then(function (j) {
+      var t = ((j && j[0]) || []).map(function (x) { return (x && x[0]) || ''; }).join('');
+      if (!t) throw new Error('bad');
+      return t;
+    }), rkTrTimeout(2500)]);
+  }
+  function fromMM() {
+    return Promise.race([fetch(mm, {cache: 'no-store'}).then(function (r) { return r.json(); }).then(function (j) {
+      var t = j && j.responseData && j.responseData.translatedText;
+      if (!t || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(t)) throw new Error('bad');
+      return t;
+    }), rkTrTimeout(2500)]);
+  }
+  fromGT().catch(fromMM).then(function (t) { if (cb) cb(String(t || '').trim()); }).catch(function () { if (cb) cb(''); });
+}
+function rkSpeakLang(txt, bcp) {
+  try {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(String(txt || ''));
+    u.lang = bcp || 'en-US';
+    u.rate = 0.96;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function rkKoToForeignCmd(raw) {
+  var s = String(raw || '').trim();
+  if (!/(영어|중국어|일본어|베트남어)(?:로|루)?\s*(?:번역|통역|바꿔|바꾸|말해|읽어|해\s*줘|해줘)/.test(s)
+      && !/(?:번역|통역)\s*(?:해\s*줘|해줘|부탁)/.test(s)) return false;
+  var lang = 'en', label = '🇺🇸 영어', bcp = 'en-US';
+  if (/중국어/.test(s)) { lang = 'zh'; label = '🇨🇳 중국어'; bcp = 'zh-CN'; }
+  else if (/일본어/.test(s)) { lang = 'ja'; label = '🇯🇵 일본어'; bcp = 'ja-JP'; }
+  else if (/베트남어/.test(s)) { lang = 'vi'; label = '🇻🇳 베트남어'; bcp = 'vi-VN'; }
+  var body = s
+    .replace(/(?:이거|이\s*말|이\s*문장|지금\s*말|방금\s*말)?\s*(?:영어|중국어|일본어|베트남어)(?:로|루)?\s*(?:번역|통역|바꿔|바꾸|말해|읽어)?(?:\s*해\s*줘|\s*해줘|\s*줘|\s*주세요|\s*좀|\s*해)?/g, ' ')
+    .replace(/(?:번역|통역)(?:\s*해\s*줘|\s*해줘|\s*부탁|\s*줘|\s*주세요)?/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  if (!body || body.length < 2) {
+    addBub('ai', label + '로 번역할 한국어 문장을 함께 말씀하거나 입력해 주세요.\n예) "10분 뒤 도착합니다 영어로 번역해줘"');
+    say('번역할 문장을 함께 말씀해 주세요.');
+    return true;
+  }
+  var bub = addBub('ai', '🌐 ' + label + ' 번역 중…\n• 원문: ' + body);
+  rkTranslateToForeign(body, lang, function (tr) {
+    if (!tr) {
+      if (bub) bub.textContent = '⚠️ 번역 연결이 잠시 원활하지 않습니다. 다시 한 번 시도해 주세요.';
+      return;
+    }
+    if (bub) {
+      bub.innerHTML = '';
+      var hdr = document.createElement('div');
+      hdr.style.cssText = 'font-size:12px;font-weight:900;color:#1d4ed8;margin-bottom:4px;';
+      hdr.textContent = label + ' 번역 완료';
+      var out = document.createElement('div');
+      out.style.cssText = 'font-size:15px;font-weight:800;color:#0f172a;line-height:1.45;margin-bottom:6px;';
+      out.textContent = tr;
+      var org = document.createElement('div');
+      org.style.cssText = 'font-size:12px;color:#475569;border-top:1px dashed #cbd5e1;padding-top:5px;margin-bottom:8px;';
+      org.textContent = '🇰🇷 원문: ' + body;
+      var row = document.createElement('div');
+      row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;';
+      var b1 = document.createElement('button');
+      b1.type = 'button';
+      b1.textContent = '🔊 원어 읽어주기';
+      b1.style.cssText = 'padding:6px 10px;border:none;border-radius:8px;background:#1d4ed8;color:#fff;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;';
+      b1.onclick = function () { rkSpeakLang(tr, bcp); };
+      var b2 = document.createElement('button');
+      b2.type = 'button';
+      b2.textContent = '📋 복사';
+      b2.style.cssText = 'padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f172a;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;';
+      b2.onclick = function () {
+        try { navigator.clipboard.writeText(tr); b2.textContent = '✓ 복사됨'; setTimeout(function () { b2.textContent = '📋 복사'; }, 1400); } catch (e) {}
+      };
+      var b3 = document.createElement('a');
+      b3.href = 'sms:?body=' + encodeURIComponent(tr);
+      b3.textContent = '✉️ 문자로 보내기';
+      b3.style.cssText = 'padding:6px 10px;border:none;border-radius:8px;background:#0f766e;color:#fff;font-family:inherit;font-size:12px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;';
+      row.appendChild(b1); row.appendChild(b2); row.appendChild(b3);
+      bub.appendChild(hdr); bub.appendChild(out); bub.appendChild(org); bub.appendChild(row);
+    }
+    rkSpeakLang(tr, bcp);
+  });
+  return true;
+}
+
 /* 외국어 → 한국어 번역. cb(한국어 문장)은 항상 호출된다 */
 function rkTranslate(text, lang, cb) {
   var src = rkTrNorm(text);
@@ -31983,6 +32077,8 @@ function handleUser(raw, fromVoice) {
   var qb = addBub('me', t);
   /* v80 — "기억해 둬 …"·"기억 지워"·"잊어 버려"·"기억 초기화" */
   try { if (rkMemCmd(t)) return; } catch (eMem) {}
+  /* v148 — 한국어 → 영어·중국어·일본어·베트남어 번역 요청 */
+  try { if (rkKoToForeignCmd(t)) return; } catch (eTr) {}
   /* v80 — "발안이 아니고 평택IC" 같은 정정을 학습 */
   try { rkMemFixLearn(t); } catch (eFix) {}
   try { rkMemLearnPlace(t); } catch (ePl) {}
