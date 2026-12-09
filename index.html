@@ -16386,12 +16386,12 @@ function qctxUpd(low) {
   if (/특장|특수용도|윙바디|윙|탑차|냉동|카고|덤프|크레인차|사다리차|버큠/.test(t)) c.special = true;
   if (/(특장|윙바디|탑차|카고|덤프)\s*(아니|아님|빼|제외|없)/.test(t)) c.special = false;
   if (/비\s*(가|와|오)|우천|폭우|소나기|눈\s*(이|와|길)|폭설|안개|폭염|한파|태풍|악천후/.test(t)) c.wx = true;
-  if (/하체\s*작업\s*(빼|제외|없이|안\s*하고|미포함)/.test(t)) { c.hb = false; c.hbN = 0; }
-  if (/하체\s*작업\s*(포함|넣|하고|추가|있)/.test(t)) c.hb = true;
+  if (/하체\s*(?:작업)?\s*(빼|제외|없이|안\s*하고|안\s*했|안\s*함|하지\s*않|미포함)/.test(t)) { c.hb = false; c.hbN = 0; }
+  if (/하체\s*(?:작업)?\s*(포함|넣|하고|추가|있)/.test(t) && !/안\s*했|안\s*함|안\s*하|하지\s*않|없/.test(t)) c.hb = true;
   /* 하체작업 | 에어공급 | 챔버해제 | 프로펠러샤프트 탈착 N건 — 건별 고정금액 합산 */
   var hbN = t.match(/(?:하체\s*작업|하체|에어\s*공급|챔버\s*해제|에어\s*빼|프로펠러\s*샤프트|액슬\s*샤프트)[^0-9]{0,8}(\d{1,2})\s*(?:건|번|회)/);
   if (hbN) { c.hb = true; c.hbN = Math.max(1, Math.min(20, parseInt(hbN[1], 10))); }
-  else if (/(?:하체\s*작업|에어\s*공급|챔버\s*해제|프로펠러\s*샤프트)/.test(t) && !/빼|제외|없이|미포함/.test(t)) c.hb = true;
+  else if (/(?:하체\s*작업|에어\s*공급|챔버\s*해제|프로펠러\s*샤프트)/.test(t) && !/빼|제외|없이|미포함|안\s*했|안\s*함|안\s*하|하지\s*않/.test(t)) c.hb = true;
   /* 적재물 | 짐의 무게 — 차량 톤수와 따로 기억 (적재 중으로 본다) */
   var lt = loadTonOf(t);
   if (lt !== null && lt > 0) {
@@ -25875,14 +25875,16 @@ function rkVehWithContext(t) {
   if (/(?:에서|부터)\s*\S+.*까지/.test(q) && !/전화|번호|날씨/.test(q)) {
     window._rkLastRoute = { text: q, at: Date.now() };
   }
-  /* v186 — 위치를 먼저 말하고 차종/요금을 뒤에 말하면 직전 구간과 합친다 */
-  var hasCar = (parseTon(q) !== null || carModelIn(q) || ambModelIn(q));
+  /* v187 — 직전 견적(차종/구간)에 조건만 추가/변경("특장차", "적재 3톤", "하체 작업 안 했음")하는 짧은 말이면 qctx 꼬리 갱신으로 바로 넘긴다 */
+  if (typeof isCondTalk === 'function' && isCondTalk(q) && window._lastQuoteCtx && window._lastQuoteCtx.tier > 0) return q;
+  /* v186 — 위치를 먼저 말하고 차종/요금을 뒤에 말하면 직전 구간과 합친다 (적재 N톤은 차종이 아님) */
+  var isLoadOnly = /^(?:적재|짐|화물)\s*\d/.test(q);
+  var hasCar = (!isLoadOnly && parseTon(q) !== null) || carModelIn(q) || ambModelIn(q);
   if (hasCar && !/(?:에서|부터)\s*\S+.*까지/.test(q) && !/\d+\s*(?:km|킬로|키로)/i.test(q)
       && window._rkLastRoute && (Date.now() - window._rkLastRoute.at < 180000)
       && /요금|비용|얼마|견적|가격|견인|구난/.test(q)) {
-    var combined = window._rkLastRoute.text + ' ' + q;
-    window._rkLastRoute = null;
-    return combined;
+    window._rkLastRoute.at = Date.now();
+    return window._rkLastRoute.text + ' ' + q;
   }
   var mem = rkVehMemText();
   if (!mem.car) return q;
@@ -36077,6 +36079,7 @@ updateReportPreview();
     } catch (e3) {}
     try { if (typeof rkAiHist !== 'undefined' && Array.isArray(rkAiHist)) rkAiHist.length = 0; } catch (e4) {}
     try { if (typeof rkVehMem !== 'undefined') rkVehMem = {}; } catch (e5) {}
+    try { window._rkLastRoute = null; window._lastQuoteCtx = null; } catch (e6) {}
   };
 
   window.rkHardRefresh = async function () {
