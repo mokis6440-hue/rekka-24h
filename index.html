@@ -12778,6 +12778,11 @@
         • 반대로 답할 때는 <code>"10분 뒤 도착합니다 영어로 번역해줘"</code>처럼 말하거나 적으면 <b>원어 읽어주기 · 복사 · 문자 보내기</b>까지 바로 뜹니다.<br>
         • <b>"내가 문의한 글"</b>이라고 말하거나 입력하면 이전 질문 내역을 다시 볼 수 있습니다.
       </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;">
+        <b>4. 🔄 채팅창 열기 · 닫기 (수동 · 말 둘 다 가능)</b><br>
+        • <b>열기</b>: <b>수동</b>은 아래 입력칸 터치나 상담 막대 누르기 / <b>말</b>은 <b>"채팅창 열기"</b><br>
+        • <b>닫기 (이전단계)</b>: <b>수동</b>은 휴대폰 <b>뒤로가기(이전단계) 버튼</b> 한 번 / <b>말</b>은 <b>"채팅창 닫기"</b> 또는 <b>"이전단계"</b>
+      </div>
     </div>
 
     <div id="gd-p-call" class="gd-pane" hidden style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
@@ -32579,6 +32584,8 @@ function rkPanelOf(s) {
   var t = String(s || '');
   var quoteAsk = /(\d+(?:\.\d+)?\s*(?:톤|t(?![a-z])|km|킬로|키로|kg))/i.test(t) && /요금|견적|견인|구난|이미지|표/.test(t);
   if (quoteAsk) return '';
+  if (/채팅\s*창\s*(닫|끄|종료|나)|대화\s*창\s*(닫|끄|종료|나)|이전\s*단계|첫\s*화면|홈\s*화면/.test(t)) return 'chatexit';
+  if (/채팅\s*창\s*(열|보|켜)|대화\s*창\s*(열|보|켜)/.test(t)) return 'chatopen';
   /* v144 — '이용방법 · 사용법 · 사용설명서 · 매뉴얼 · 도움말' 음성/텍스트 즉시 연결 */
   if (/이용\s*방법|사용\s*방법|사용\s*법|사용\s*설명서|매뉴얼|메뉴얼|도움말/.test(t)) return 'guide';
   /* v119 — '관리자 · 관리자페이지 · 사고 목격 제보' 음성/텍스트 즉시 연결 */
@@ -32755,6 +32762,17 @@ function rkPanelRun(kind) {
       try { openConsent(); } catch (e) {}
       if (kind === 'consentimg') setTimeout(function () { try { consentPngOpen('save'); } catch (e) {} }, 800);
     }, 60);
+    return bub;
+  }
+  if (kind === 'chatexit') {
+    rkCloseOtherSheets('');
+    try { rkDropChat(); } catch (e) {}
+    return null;
+  }
+  if (kind === 'chatopen') {
+    rkCloseOtherSheets('');
+    try { rkEnterChat(); } catch (e) {}
+    bub = addBub('ai', '💬 채팅창을 열었습니다. 아래에 말씀하시거나 글을 입력해 주세요.');
     return bub;
   }
   if (kind === 'guide') {
