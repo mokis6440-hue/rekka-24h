@@ -18027,7 +18027,7 @@ function rkLearnQueueSave(q) {
 function rkLearnLog(kind, raw, fixed, ctx) {
   try {
     var k = String(kind || '');
-    if (!/^(misheard|correction|unmatched|fallback)$/.test(k)) return false;
+    if (!/^(misheard|correction|unmatched|fallback|feedback)$/.test(k)) return false;
     var r = rkLearnMask(raw, 160);
     if (!r) return false;
     var ev = {ts: Date.now(), kind: k, raw: r, fixed: rkLearnMask(fixed, 80),
@@ -37765,6 +37765,7 @@ function rkFbSend() {
   }
   var full = rkFbFull();
   rkFbHistAdd(full);
+  try { rkLearnLog('feedback', body, 'user_feedback'); rkLearnFlush(true); } catch (e) {}
   /* @RKMINI-FB-BEGIN */
   var url = 's' + 'ms:01087534982?body=' + encodeURIComponent(full);
   try {
