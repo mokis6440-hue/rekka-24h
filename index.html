@@ -24109,7 +24109,7 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
         var shotF = new File([bArr], '현장사진_' + (window._rkSceneShots.length + 1) + '.jpg', { type: 'image/jpeg' });
         window._rkSceneShots.push(shotF);
       }
-      if (window._rkSceneShots.length > 5) window._rkSceneShots = window._rkSceneShots.slice(-5);
+      if (window._rkSceneShots.length > 20) window._rkSceneShots = window._rkSceneShots.slice(-20);
     } catch (eShot) {}
     fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/vision', {
       method: 'POST',
