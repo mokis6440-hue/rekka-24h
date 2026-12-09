@@ -23434,8 +23434,8 @@ var RK_TV_STEP = 0.01;        /* v69(#29611 · #29623) — 10% 아래는 1%씩 �
 var RK_TV_VOLMIN = 0.01;      /* 최소 1% */
 var RK_BGM_KEY = 'rk-bgm-v6'; /* v105 — 기본 볼륨 3% 강제 초기화 적용 */
 var RK_BGM_ON = true;         /* 미니앱처럼 음악 파일을 함께 담지 못하는 곳은 false (TV 화면만) */
-var RK_TV_FADE = 220;         /* 영상 크로스페이드(ms) — 전환 잔상 최소화 */
-var RK_TV_LEAD = 0.25;        /* 영상이 끝나기 몇 초 전에 다음 편으로 넘어가기 시작할지 */
+var RK_TV_FADE = 450;         /* 영상 크로스페이드(ms) — 전환 끊김 방지 */
+var RK_TV_LEAD = 0.65;        /* timeupdate 간격(0.25s)보다 넉넉하게 잡아 끝단 끊김 원천 차단 */
 var RK_BGM_FADE = 250;        /* 배경음악 크로스페이드(ms) — 첫 시작·전환 시 즉시 들리게 */
 
 var rkTv = { mode: 'tv', fails: 0, i: 0, bad: 0, dir: '', dirAt: 0, act: 0, xfade: 0, wait: 0, preBad: 0, turn: 0 };
