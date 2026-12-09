@@ -13338,6 +13338,7 @@
           </div>
           <span class="st-note" id="fl-st-note">반경 15km 안 출동기사님께 알림 — 3분 안에 수락이 없으면 25km로 넓힙니다.</span>
           <span class="fl-alert ok" id="fl-alert">출동기사 수락을 기다리고 있어요. 수락되면 사장님 알림은 울리지 않습니다.</span>
+          <button type="button" class="fl-go small ghost" style="margin-top:6px" onclick="flStatusSms()">📩 담당자님께 진행 상황 알림</button>
         </div>
         <div class="fl-notify">
           <a id="fl-n-driver" href="#">📩 기사님께 접수 문자</a>
@@ -39051,6 +39052,7 @@ function openFleet(voice) {
   return true;
 }
 function closeFleet() {
+  try { flStageStop(); } catch (eSt) {}
   var box = flE('rk-fleet-sheet');
   if (box) box.hidden = true;
   try { document.body.classList.remove('fl-open'); } catch (e) {}
@@ -39727,7 +39729,7 @@ function flVehDeleteGo(no) {
    · 출동기사(실제 운전자)에게 접수 문자 + 차량 현재 위치 전송 링크 + 출동기사 이동 위치 링크.
    · 물류 담당자에게 접수·진행·완료 알림 + 이동 위치 링크.
    · 사장님(010-8753-4982)은 전체 상황판에서 관제만 하고, 수락이 없을 때만 3·6·9분 텀으로 알림.
-   ※ 문자는 폰의 문자 앱을 여는 방식(sms:)이다. 자동 발송 서버는 쓰지 않는다. */
+   ※ 문자는 폰의 문자 앱을 여는 방식(문자 링크)이다. 자동 발송 서버는 쓰지 않는다. */
 function flTrackUrl(code) {
   var base = String(location.origin || '') + String(location.pathname || '/');
   return base + '?track=' + encodeURIComponent(code || '');
@@ -39884,6 +39886,22 @@ function flAccept(btn) {
     flStageStop();
     try { setToast('✅ 출동기사 수락으로 기록했습니다. 사장님 알림은 멈춥니다.'); } catch (e2) {}
   });
+}
+/* 진행·완료를 담당자에게 문자로 — 접수번호·현재 단계·경과·이동 위치 링크 */
+function flStatusSms() {
+  var r = rkFl.req || {}, v = rkFl.cur || {}, st = rkFl.stage || {};
+  var to = String(v.manager_phone || rkFl.managerPhone || '').replace(/[^0-9]/g, '');
+  var stateTxt = st.state === 'completed' ? '완료' : (st.state === 'accepted' ? '출동기사 수락·이동 중' : '배차 진행 중');
+  var L = [];
+  L.push('[렉카연대 법인차량 진행 알림]');
+  L.push('• 접수번호: ' + (r.id || ''));
+  L.push('• 상태: ' + stateTxt + ' (' + (st.stage || 1) + '단계 ' + (st.radius_km || 15) + 'km · ' + (st.elapsed_min || 0) + '분 경과)');
+  L.push('• 차량: ' + (v.no || '') + (v.model ? ' ' + v.model : ''));
+  L.push('• 고장: ' + (r.svc || '') + ' · 위치: ' + (r.loc || ''));
+  L.push('• 출동기사 실시간 이동 위치: ' + flTrackUrl(r.code));
+  L.push('• 회사: ' + (rkFl.name || ''));
+  if (!to) { try { setToast('담당자 연락처가 없습니다. [← 차량 목록]의 🏢 회사 정보에 넣어 주세요.'); } catch (e) {} return; }
+  flSmsOpen(to, L.join(String.fromCharCode(10)));
 }
 function flAdminAlert(btn) {
   var st = rkFl.stage || {};
