@@ -32642,6 +32642,8 @@ function respond(text) {
     if (rkAv === 'read') { awaiting = ''; try { rkTtsRead(); } catch (eAvR) {} return; }
     if (rkAv === 'stop') {
       awaiting = '';
+      /* v78 — 실시간 출동 위치 창이 열려 있으면 '멈춰'·'그만'에 위치 전송까지 멈춘다 */
+      try { if (rkShown('rkl-sheet')) rkLocClose(); } catch (eLoc78s) {}
       /* v77 — '음성으로 실행' 중 저절로 읽던 소리면 소리만 멈추고 계속 듣는다(티키타카 유지) */
       if (rkHfAutoSpeak) { rkHfShutUp(); return; }
       /* v74 — 읽던 소리를 멈추고, '음성으로 실행(계속 듣기)'도 함께 끈다(말했으면 확실히) */
