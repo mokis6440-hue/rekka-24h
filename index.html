@@ -13569,6 +13569,15 @@ function rkHomeReset() {
   try { window._lastDetail = null; lastDetail = null; } catch (e17) {}
   /* ⑥ TV 영상·배경음악 복구 */
   try { rkTvRestore(); } catch (e18) {}
+  /* ⑦ v75 — 직전 견적·목적지 맥락을 비운다(첫 화면으로 완전히 돌아왔을 때만) */
+  try {
+    rkQuoteCtx = null;
+    window._lastQuoteTier = 0;
+    window._lastQuoteCtx = null;
+    RKDIST_PREFIX = ''; RKDIST_TARGET = null; RKDIST_ROUTE = '';
+    lastNavTarget = null; NAV_DEST = null;
+    try { rkNaviWaitUntil = 0; } catch (eNW) {}
+  } catch (eCtx) {}
 }
 /* v74 — 상담·계속 듣기 중에도 가장 먼저 알아들을 이동 명령만 골라낸다 */
 function rkNavCmdOf(text) {
@@ -14613,14 +14622,20 @@ function qctxUpd(low) {
     var bt = parseTon(t);
     if (bt !== null && bt + lt >= 12) c.load = 2;
   }
-  return qctxTime(c);
+  c = qctxTime(c);
+  /* v75 — '야간'·'심야'·'휴일'처럼 말로 붙인 할증은 지금 시각과 상관없이 그대로 적용한다 */
+  if (/야간|심야|새벽|밤/.test(t) && !/주간|낮/.test(t)) c.night = true;
+  if (/주간|낮에|낮이|낮은/.test(t)) c.night = false;
+  if (/휴일|공휴일|일요일|주말/.test(t)) c.holiday = true;
+  if (/평일|월요일|화요일|수요일|목요일|금요일/.test(t)) c.holiday = false;
+  return c;
 }
 
 /* 조건만 말한 짧은 대답인지 */
 function isCondTalk(low) {
   var t = String(low || '').trim();
   if (!t || t.length > 30) return false;
-  return /적재|짐|화물|빈\s*차|공차|특장|윙바디|윙|탑차|냉동|카고|덤프|고속도로|본선|국도|하체\s*작업|과적|만재/.test(t);
+  return /적재|짐|화물|빈\s*차|공차|특장|윙바디|윙|탑차|냉동|카고|덤프|고속도로|본선|국도|하체\s*작업|과적|만재|야간|심야|휴일|공휴일|주말|크레인|윈치|구난장비|셀프로더|셀프렉카|어부바/.test(t);
 }
 
 /* 문맥 → 요금 계산용 조건 */
@@ -14865,6 +14880,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   rkQuoteCtx.cond = cond;
   rkQuoteCtx.hbN = hbn;
   rkQuoteCtx.route = RKDIST_ROUTE || '';
+  rkQuoteCtx.target = RKDIST_TARGET || null;     /* v75 — '평택IC까지야'처럼 목적지만 바꿀 때 */
   var base = r.fare + hb;
   var adj = feeAdj(cond, sec), sum = 0, i, names = [];
   for (i = 0; i < adj.length; i++) {
@@ -17700,6 +17716,14 @@ function rkAutoListenOnce(msg) {
 
 /* 목적지 없는 "티맵 실행" — 안내 말풍선 + 🧭 티맵 바로 열기 버튼(누르면 그때 앱을 연다) */
 function rkTmapAskBare() {
+  /* v75 — 방금 견적(또는 직전 안내)의 목적지가 있으면 묻지 않고 그리로 안내한다 */
+  var prev = lastNavTarget || (rkQuoteCtx && rkQuoteCtx.target) || null;
+  if (prev && prev.lat != null && prev.lng != null) {
+    addBub('ai', '🧭 ‘' + (prev.name || '직전 목적지') + '’로 길 안내를 엽니다. 티맵을 먼저 실행할게요.');
+    say('직전 목적지로 길 안내를 엽니다.');
+    try { openNaviSheet({name: prev.name, address: prev.address || '', lat: prev.lat, lng: prev.lng}); } catch (e0) {}
+    return;
+  }
   var bub = addBub('ai', '어디로 길안내를 해 드릴까요?' + '\n예) “안산 약국”, “목감동 204-8”'
     + '\n목적지를 말씀하시면 티맵으로 바로 안내해 드리고, 티맵만 먼저 열려면 아래 버튼을 눌러 주세요.');
   say('어디로 길안내를 해 드릴까요?');
@@ -17813,6 +17837,8 @@ function naviCleanDest(s) {
        ('적재 삼톤 특장차 안산 IC' → '안산 IC') */
     .replace(/[일이삼사오육칠팔구십백공]\s*톤/g, ' ')
     .replace(/적재|적재중량|특장차|특장|특수장비|특수용도형|특수용도|만재|공차|편도|왕복|대수/g, ' ')
+    /* v75 — 차종 낱말은 목적지가 아니다('승용차 견인 매송까지' → '매송') */
+    .replace(/승용차|승용|세단|SUV|경차|승합차|승합|버스|화물차|화물|트럭|윙바디|탑차|냉동탑차|냉동|카고|덤프|포터|봉고|마이티|트랙터|RV|캠핑카|카라반|셀프로더|셀프렉카|어부바카?|렉카|견인차/gi, ' ')
     .replace(/견인|구난|렉카|요금|비용|견적|가격|거리|몇\s*km|몇\s*킬로|키로|킬로|km/gi, ' ')
     .replace(/^(?:나|내|우리|제)\s+/, '')
     .replace(/(?:으로|로|에|에서|부터|까지|은|는|이|가)$/, '')
@@ -29693,7 +29719,7 @@ function rkPanelOf(s) {
   /* v56(#26341 · #26346) — '홈택스 · 세금계산서'는 전자세금계산서 발행 준비(공급가액 | 세액 역산) */
   if (/홈\s*택스|hometax|전자\s*세금\s*계산서|세금\s*계산서/.test(t)) return 'hometax';
   /* v54(#25864) — '구난동의서'는 계산서와 따로 연다. '구난동의서 이미지'는 동의서를 열고 PNG 미리보기까지 */
-  if (/구난\s*동의서|구난\s*동의\s*서|동의서/.test(t)) {
+  if (/구난\s*동의|군안\s*동의|군안동|구난동|고난\s*동의|동의서/.test(t)) {
     if (/이미지|그림|사진|png|저장|공유/i.test(t)) return 'consentimg';
     return 'consent';
   }
@@ -30299,6 +30325,34 @@ function rkSmsOpenTo(num) {
   return true;
 }
 
+/* v75 — 요금/견적 요약 문자: 웹은 문자 링크, 문자 앱을 못 여는 곳은 복사 버튼 */
+function rkSmsBtnInto(row, to, body, label) {
+  if (!row) return null;
+  var d = String(to || '').replace(/\D/g, '');
+  var a = document.createElement('a');
+  a.className = 'bub-act sms';
+  a.rel = 'noopener';
+  if (d) a.href = 'sms:' + d + (body ? '?body=' + encodeURIComponent(body) : '');
+  else a.href = 'sms:' + (body ? '?body=' + encodeURIComponent(body) : '');
+  a.textContent = label || (d ? '📩 ' + d.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3') + '으로 문자 보내기' : '📩 문자 앱 열기');
+  row.appendChild(a);
+  return a;
+}
+/* 문자 앱을 바로 열어 본다(본문이 있으면 요약을 담아) */
+function rkSmsOpenBlank(body) {
+  var d = String(body || '');
+  var url = 'sms:' + (d ? '?body=' + encodeURIComponent(d) : '');
+  try {
+    var el = document.createElement('a');
+    el.href = url; el.rel = 'noopener';
+    el.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;';
+    document.body.appendChild(el);
+    el.click();
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 800);
+    return true;
+  } catch (e) { return false; }
+}
+
 /* v70(#29979) — 번호가 있는 "전화 열어·전화 걸어·다이얼"은 그 번호로 tel: (회사 대표·전문상담 번호는 기존 흐름) */
 var RK_COMPANY_TELS = {'01049491079': 1, '15994984': 1, '01087534982': 1, '18554983': 1, '15994906': 1};
 function rkTelNumberIn(text) {
@@ -30766,6 +30820,212 @@ function rkSiteOpenCmd(text) {
   return rkOpenSite(label, url);
 }
 
+/* ══ v75 — 직전 견적 맥락 이어받기 ══
+   ① '특장차'·'고속도로'·'야간'·'비 와'… → 직전 견적에 그대로 합산
+   ② '표로 보여줘'·'010-1234-5678로 표 보내줘'·'대성이한테 보내줘' → 그 견적 표 + 문자
+   ③ '발안이 아니고 평택IC까지야' → 차량·적재는 그대로, 목적지만 다시 재어 재계산
+   ④ '길 안내해 줘'·'티맵 실행' → 직전 목적지로
+   ('첫화면'·'전체닫기'·'초기화'에서만 맥락을 비운다) */
+var RK_QC_STOP = /요금|얼마|비용|견적서?|가격|계산|알려|뭐|무엇|왜|언제|어디|날씨|기상|예보|기온|온도|비용|비교|비싸/;
+/* 목적지 자리에 올 수 없는 조건 낱말 — '고속도로'를 '고속도'라는 목적지로 재던 버그 방지 */
+var RK_QC_CONDW = /^(?:고속도로|고속도로본선|본선|국도|일반도로|야간|심야|새벽|밤|주간|낮|휴일|공휴일|주말|평일|적재|공차|빈차|과적|만재|특장|특장차|특수용도|특수용도형|윙바디|윙|탑차|냉동|카고|덤프|크레인|윈치|구난장비|하체|하체작업|셀프로더|셀프렉카|어부바|비|눈|우천|폭우|폭설|안개|악천후|한파|폭염|견인|구난|요금|요금표|표|전송|보내|보내줘)$/;
+function rkQuoteAlive() { return !!(rkQuoteCtx && rkQuoteCtx.sec); }
+function rkQuoteCondCmd(t) {
+  var s2 = String(t || '').replace(/\s+/g, ' ').trim();
+  if (!s2 || s2.length > 26) return '';
+  if (!rkQuoteAlive()) return '';
+  if (RK_QC_STOP.test(s2)) return '';
+  var hit = /특장|특수용도|윙|탑차|냉동|카고|덤프|적재|짐|화물|공차|빈\s*차|과적|만재|고속도로|본선|국도|야간|심야|새벽|밤|주간|낮|휴일|공휴일|주말|평일|크레인|윈치|구난장비|하체|셀프로더|셀프렉카|어부바|비\s*(?:가|는|와|왔|오|올|옴|내려)|눈\s*(?:이|와|왔|오|올|옴)|우천|폭우|폭설|안개|악천후|한파|폭염/.test(s2);
+  if (!hit) return '';
+  return s2;
+}
+function rkQuoteCondRun(cond) {
+  try { speak('수정 계산 중입니다.'); } catch (eSC) {}
+  var sec = rkQuoteCtx.sec, km = Number(rkQuoteCtx.km) || 0;
+  var risk = rkQuoteCtx.risk || null;
+  var crane = /크레인|윈치|구난장비/.test(cond) || !!rkQuoteCtx.crane;
+  var tgt = rkQuoteCtx.target || null;
+  RKDIST_PREFIX = tgt ? ('📍 ' + (rkQuoteCtx.route || tgt.name) + ' 예상 거리 약 ' + km + 'km 기준입니다.') : '';
+  RKDIST_TARGET = tgt;
+  RKDIST_ROUTE = rkQuoteCtx.route || '';
+  try {
+    if (km > 0) replyFeeKm(sec, km, cond, risk, crane);
+    else replyFee(sec, crane, risk, cond);
+  } finally { RKDIST_PREFIX = ''; RKDIST_TARGET = null; RKDIST_ROUTE = ''; }
+}
+
+/* 직전 견적을 표 + 문자로 — 번호 또는 저장된 연락처 이름 */
+function rkQuoteBody(model) {
+  if (!model) return '';
+  var L = ['[렉카연대 ' + (model.title || '요금 안내') + ']'];
+  var rows = model.rows || [];
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i] || {};
+    if (!r.k) continue;
+    L.push(r.k + ': ' + (r.v == null ? '' : r.v));
+  }
+  if (model.total != null) L.push('합계: ' + won0(model.total) + ' (부가세 포함)');
+  L.push('문의 1599-4984');
+  return L.join('\n');
+}
+function rkQuoteSendCmd(t) {
+  var s2 = String(t || '').replace(/\s+/g, ' ').trim();
+  if (!s2 || s2.length > 40) return null;
+  if (!rkQuoteAlive()) return null;
+  if (!/(보내|전송|문자|sms|카톡|전달|공유)/i.test(s2)) return null;
+  var num = rkOsNum(s2), nm = '';
+  var m = s2.match(/([가-힣]{2,8})\s*(?:한테|에게|께)?\s*(?:전송|보내|보내줘|보내기|보냄)/);
+  if (m) nm = m[1];
+  if (nm && RK_QC_CONDW.test(nm)) nm = '';
+  var hasTable = /(표|요금표|견적서|요약|안내표|이미지)/.test(s2);
+  /* v75 — '아무개에게전송' · '00000000전송'처럼 표라는 말이 없어도 이름·번호가 있으면 방금 견적으로 보낸다 */
+  if (!num && !nm) return hasTable ? {num: null, name: ''} : null;
+  return {num: num, name: nm, table: hasTable};
+}
+function rkQuoteSendRun(o) {
+  if (!o) return;
+  var qb = (typeof rkLastQuoteBub === 'function') ? rkLastQuoteBub() : null;
+  var model = null;
+  try { if (qb && typeof qb._imgModelMake === 'function') model = qb._imgModelMake(); } catch (e0) {}
+  if (!model) { addBub('ai', '먼저 차종과 거리를 말씀해 주시면 그 견적으로 표를 만들어 드릴게요.\n예) “5톤 적재 3톤 발안IC까지 견인요금”'); return; }
+  var pack = null;
+  try { pack = quotePngBytes(renderQuoteTablePng(model)); } catch (e1) { pack = null; }
+  if (!pack) { addBub('ai', '요금표 이미지를 만들지 못했어요. 잠시 뒤 다시 말씀해 주세요.'); return; }
+  quoteImgState = {src: pack.url, name: quotePngName(), blob: pack.blob};
+  var to = o.num ? o.num.digits : '', toLabel = o.num ? o.num.text : '';
+  if (!to && o.name && typeof rkMyContactFind === 'function') {
+    var hits = rkMyContactFind(o.name);
+    if (hits.length > 1) {
+      addBub('ai', '📒 ‘' + o.name + '’로 찾은 연락처가 ' + hits.length + '명이에요. 어느 분께 보낼까요?');
+      if (typeof rkMyContactPick === 'function') rkMyContactPick(o.name, hits, 'sms');
+      return;
+    }
+    if (hits.length === 1) { to = hits[0].num; toLabel = rkTel8To010(hits[0].num); }
+    else {
+      var bb = addBub('ai', '📒 내 폰에 ‘' + o.name + '’ 님 번호가 없어요. 번호를 말씀하시거나 아래에서 연락처를 불러와 주세요.');
+      if (typeof rkVcfButton === 'function') rkVcfButton(bb);
+      return;
+    }
+  }
+  var body = rkQuoteBody(model);
+  try {
+    quoteImgOpen(pack.url,
+      to ? ('⬇️ 저장 | 📤 공유로 표를 보내고, 아래 📩 버튼으로 ' + rkOsNumText(to) + ' 번호에 보낼 요금 요약을 준비하세요.')
+         : '⬇️ 내 폰에 저장 | 📤 바로 공유로 표를 보내세요.',
+      '🖼️ 렉카연대 요금 안내표', to ? {smsTo: to, smsBody: body} : null);
+  } catch (e2) {}
+  var msg = to ? ('🧾 방금 계산한 견적 표를 만들었어요.\n· ' + (model.title || '요금 안내') + ' · 합계 ' + won0(model.total)
+                  + '\n· ' + rkOsNumText(to) + ' 번호로 보낼 문자 요약도 준비했습니다.')
+                : '🧾 방금 계산한 견적 표를 만들었어요. 아래에서 저장하거나 공유해 주세요.';
+  var bub = addBub('ai', msg);
+  if (bub) {
+    var row = bub.querySelector('.bub-acts');
+    if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+    var vb = document.createElement('button');
+    vb.type = 'button';
+    vb.className = 'bub-act detail';
+    vb.textContent = '🖼️ 표 크게 보기';
+    vb.onclick = function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      try { quoteImgOpen(pack.url, '', '🖼️ 렉카연대 요금 안내표', to ? {smsTo: to, smsBody: body} : null); } catch (e3) {}
+    };
+    row.appendChild(vb);
+    if (to) {
+      rkSmsBtnInto(row, to, body, '📩 ' + rkOsNumText(to) + '으로 문자 보내기');
+      /* 문자 앱이 열리면 그대로, 안 열리면 위 버튼 — 화면은 그대로 둔다 */
+      setTimeout(function () {
+        try {
+          if (rkOsSmsTried === String(to)) return;
+          rkOsSmsTried = String(to);
+          if (window.self !== window.top) return;
+          if (document.hidden) return;
+          rkOsSmsGo({num: {digits: String(to).replace(/\D/g, ''), text: rkOsNumText(to)}}, body);
+        } catch (eAS) {}
+      }, 1500);
+    }
+  }
+  say('방금 견적의 요금표를 만들어 ' + (to ? rkOsNumText(to) + ' 번호로 보낼 준비를 했습니다.' : '저장·공유할 수 있게 했습니다.'));
+}
+
+/* '발안이 아니고 평택IC까지야' · '평택IC로' · '목적지 평택IC' — 목적지만 바꿔 다시 계산 */
+function rkQuoteDestCmd(t) {
+  var s2 = String(t || '').replace(/\s+/g, ' ').trim();
+  if (!s2 || s2.length > 32) return '';
+  if (!rkQuoteAlive() || !(Number(rkQuoteCtx.km) > 0)) return '';
+  if (/요금|얼마|비용|견적|가격|계산/.test(s2)) return '';
+  if (RK_QC_CONDW.test(s2.replace(/\s/g, ''))) return '';    /* '고속도로'·'야간' 같은 조건 낱말 */
+  var x = s2;
+  var m = x.match(/(?:아니고|아니라|말고|아니)\s*(.+)$/);
+  if (m) x = m[1];
+  x = x.replace(/^(?:목적지|도착지)\s*[:]?\s*/, '').replace(/[?!.,~]+$/g, '').trim();
+  var to = '';
+  m = x.match(/^(.{1,20}?)\s*까지\s*(?:야|이야|이에요|예요|입니다|입니까|다|요)?$/);
+  if (m) to = m[1];
+  if (!to) {
+    m = x.match(/^(.{1,20}?)\s*(?:으로|로)\s*(?:가|가줘|가자|해|해줘|줘|야|이야|예요|입니다)?$/);
+    if (m) to = m[1];
+  }
+  if (!to) return '';
+  to = naviCleanDest(to);
+  if (!to || to.replace(/\s/g, '').length < 2) return '';
+  if (RK_QC_CONDW.test(to.replace(/\s/g, ''))) return '';     /* 조건 낱말은 목적지가 아니다 */
+  return to;
+}
+/* v75 — '버스 부산까지'처럼 차종·톤수 + 목적지가 함께 오면 앞 견적을 덮어쓰는 새 견적 */
+function rkNewQuoteCmd(t) {
+  var s2 = String(t || '').replace(/\s+/g, ' ').trim();
+  if (!s2 || s2.length > 44) return null;
+  if (/길\s*안내|내비|네비|티\s*맵|팀\s*앱|경로\s*안내|가는\s*길|가는\s*법/.test(s2)) return null;
+  if (/몇\s*시간|소요|걸려|걸리|언제\s*도착|도착\s*시간/.test(s2)) return null;
+  var veh = /(?:\d+(?:\.\d+)?|[일이삼사오육칠팔구십])\s*톤|승용|세단|SUV|경차|승합|버스|화물|트럭|특장|윙바디|탑차|냉동|카고|덤프|포터|봉고|마이티|트랙터|RV|캠핑|카라반|구난차|렉카/i.test(s2);
+  if (!veh) return null;
+  var sec = sectionFromText(s2);
+  if (!sec) { if (/버스/.test(s2)) sec = 5; else { try { sec = rkOsVehicle(s2).sec; } catch (eV) { sec = 1; } } }
+  if (!sec) return null;
+  var dd = naviDestFromText(s2);
+  if (!dd || !dd.to) return null;
+  return {sec: sec, dd: dd, low: s2};
+}
+function rkQuoteDestRun(to) {
+  try { speak('수정 계산 중입니다.'); } catch (eSD) {}
+  var dd = {from: '', to: to};
+  try { naviDistanceRun(dd, {fee: true, sec: rkQuoteCtx.sec, crane: !!rkQuoteCtx.crane, risk: rkQuoteCtx.risk || null, low: to}); }
+  catch (e) { addBub('ai', '목적지를 다시 계산하지 못했어요. 잠시 뒤 다시 말씀해 주세요.'); }
+}
+
+/* 대상 없이 '메세지 보내줘' · '문자창 열어줘' — 빈 문자 창(견적이 있으면 요약 포함) */
+function rkSmsBlankCmd(t) {
+  var s2 = String(t || '').replace(/\s+/g, ' ').trim();
+  if (!s2 || s2.length > 18) return false;
+  if (!/메세지|메시지|문자|sms/i.test(s2)) return false;
+  if (!/(보내|전송|열어|열|열기|창|띄워|켜|작성|쓸|새로)/.test(s2)) return false;
+  if (/(위치|상황실|접수|차량|요금|견적|표|청구|피드백|가입|등록|인증|번호|연락처)/.test(s2)) return false;
+  if (/한테|에게|께/.test(s2)) return false;
+  if (/\d{4,}/.test(s2)) return false;
+  return true;
+}
+function rkSmsBlankRun() {
+  var body = '';
+  try {
+    if (rkQuoteAlive()) {
+      var qb = (typeof rkLastQuoteBub === 'function') ? rkLastQuoteBub() : null;
+      var m = (qb && typeof qb._imgModelMake === 'function') ? qb._imgModelMake() : null;
+      body = rkQuoteBody(m);
+    }
+  } catch (e0) {}
+  var bub = addBub('ai', body
+    ? '✉️ 문자 창을 열고 있어요. 방금 견적 요약을 넣어 두었습니다. 안 열렸으면 아래 버튼을 눌러 주세요.'
+    : '✉️ 문자 창을 열고 있어요. 안 열렸으면 아래 버튼을 눌러 주세요.');
+  if (bub) {
+    var row = bub.querySelector('.bub-acts');
+    if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+    rkSmsBtnInto(row, '', body, '📩 문자 앱 열기');
+  }
+  try { rkSmsOpenBlank(body); } catch (e1) {}
+  try { setToast('✉️ 문자 앱을 열었어요.'); } catch (e2) {}
+  say('문자 창을 열었습니다.');
+}
+
 function respond(text) {
   var low = text.toLowerCase().replace(/\s+/g, ' ');
   /* v74 — "첫화면"·"첫화면 이동"·"전체닫기"·"이전"은 상담·계속 듣기 중에도
@@ -30906,6 +31166,8 @@ function respond(text) {
       say('상황실 번호는 010-4949-1079 입니다.');
       return;
     }
+    /* v75 — 대상 없는 "메세지 보내줘" · "문자창 열어줘" → 문자 앱(견적이 있으면 요약 포함) */
+    if (rkSmsBlankCmd(String(text || ''))) { awaiting = ''; rkSmsBlankRun(); return; }
     /* v75 — "연락처 불러오기" · "주소록 가져와" · "vcf" → 내 폰 연락처 파일 고르기 */
     if (/(연락처|주소록|전화번호부)/.test(String(text || ''))
         && /(불러|가져|올려|옮겨|넣어|추가|import|vcf)/i.test(String(text || ''))
@@ -31072,11 +31334,30 @@ function respond(text) {
     if (rkIsNo(low)) { awaiting = ''; placeAskNo(); return; }
   }
 
+  /* v75 — 직전 견적 맥락(조건·목적지 정정·표/문자)은 '열까요?' 대기 창보다 먼저 본다
+     ('발안이 아니고 평택IC까지야'가 '닫기·아니오'로 새지 않게) */
+  try {
+    var rkQs0 = rkQuoteSendCmd(text);
+    if (rkQs0) { awaiting = ''; rkPendingOpen = ''; try { closeQuoteOpenAsk(); } catch (eCQ) {} rkQuoteSendRun(rkQs0); return; }
+    var rkQn0 = rkNewQuoteCmd(text);
+    if (rkQn0) {
+      awaiting = ''; rkPendingOpen = '';
+      try { closeQuoteOpenAsk(); } catch (eCQ2) {}
+      try { naviDistanceRun(rkQn0.dd, {fee: true, sec: rkQn0.sec, crane: /구난|크레인|전복|전도|침수|윈치/.test(rkQn0.low), risk: riskNotesFor(rkQn0.low), low: rkQn0.low}); }
+      catch (eNQ) { addBub('ai', '새 견적을 계산하지 못했어요. 잠시 뒤 다시 말씀해 주세요.'); }
+      return;
+    }
+    var rkQd0 = rkQuoteDestCmd(text);
+    if (rkQd0) { awaiting = ''; rkPendingOpen = ''; try { closeQuoteOpenAsk(); } catch (eCQ2b) {} rkQuoteDestRun(rkQd0); return; }
+    var rkQc0 = rkQuoteCondCmd(text);
+    if (rkQc0) { awaiting = ''; rkPendingOpen = ''; try { closeQuoteOpenAsk(); } catch (eCQ3) {} rkQuoteCondRun(rkQc0); return; }
+  } catch (eQ0) {}
+
   /* v53(#25801) — '표준요금계산서로 열까요, 요금표 이미지로 열까요?' 창이 떠 있으면
      '계산서' | '이미지' 한 마디로 바로 열고, '닫아' | '아니'면 닫는다 */
   if (quoteOpenPending) {
     var rkQo = String(low || '').replace(/\s+/g, ' ').trim();
-    if (/닫|그만|취소|아니|됐|괜찮|나중/.test(rkQo) && rkQo.length <= 16) {
+    if (/^(?:닫|그만|취소|됐|괜찮|나중|아니오|아뇨|그냥)/.test(rkQo) && rkQo.length <= 12) {
       closeQuoteOpenAsk(); awaiting = '';
       addBub('ai', '알겠습니다. 필요하실 때 말씀해 주세요.');
       return;
@@ -31085,6 +31366,15 @@ function respond(text) {
     if (/이미지|그림|사진|png|요금표/.test(rkQo)) { awaiting = ''; quoteOpenPick('image'); return; }
     closeQuoteOpenAsk();
   }
+
+  /* v75 — '다시 요금표' · '요금표 다시' · '다시 표준요금표'는 재시작이 아니라 요금표(이미지 | 계산기) */
+  try {
+    if (/(?:다시|또|한\s*번\s*더)\s*(?:표준\s*)?요금표|요금표\s*(?:다시|또|한\s*번\s*더|보여|열어|봐|볼래|확인)|표준\s*요금표\s*(?:다시|또|보여|열어|봐|확인)/.test(low)) {
+      awaiting = ''; try { rkPendingOpen = ''; } catch (ePO) {}
+      if (rkQuoteCtx || rkLastQuoteBub()) rkPanelRun('image'); else rkPanelRun('calc');
+      return;
+    }
+  } catch (eFeeTable) {}
 
   /* '다시 알려줘' | '못 들었어' — 직전 답변을 그대로 다시 안내 (다른 분기보다 먼저) */
   if (isReplayAsk(low)) {
@@ -31108,6 +31398,15 @@ function respond(text) {
     var rkOs1 = rkOneStopAsk(text);
     if (rkOs1) { awaiting = ''; rkOneStopRun(rkOs1); return; }
   } catch (eOs1) {}
+  /* v75 — 직전 견적 맥락: 조건 추가 · 표/문자 · 목적지 정정 */
+  try {
+    var rkQs = rkQuoteSendCmd(text);
+    if (rkQs) { awaiting = ''; rkQuoteSendRun(rkQs); return; }
+    var rkQd = rkQuoteDestCmd(text);
+    if (rkQd) { awaiting = ''; rkQuoteDestRun(rkQd); return; }
+    var rkQc = rkQuoteCondCmd(text);
+    if (rkQc) { awaiting = ''; rkQuoteCondRun(rkQc); return; }
+  } catch (eQc) {}
 
   /* v48(#24776) — '저장해 줘 | 폰에 저장 | 보내 줘 | 카톡 · 팩스로 보내'는
      직전 견적이 있으면 요금 안내표 이미지로 바로 실행한다.
