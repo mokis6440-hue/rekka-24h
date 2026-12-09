@@ -17975,7 +17975,9 @@ function rkOpenNaviToPlace(p, prefer) {
   if (p.lat != null && p.lng != null) { go({name: p.name, lat: p.lat, lng: p.lng, address: p.address}); return true; }
   naviGeocode(rkStripOrdinal(p.name), function (d) {
     if (!d) {
-      addBub('ai', '‘' + p.name + '’ 위치를 찾지 못했어요.\n도로명 주소나 가까운 큰 건물 이름으로 다시 말씀해 주시면 바로 길안내해 드립니다.');
+      /* 좌표를 못 찾아도 멈추지 않는다 — 지도 앱이 이름으로 검색해 길안내를 시작한다 */
+      addBub('ai', '‘' + p.name + '’ 정확한 좌표는 찾지 못했어요.\n지도 앱에서 이름으로 바로 검색해 길안내를 시작합니다.');
+      go({name: p.name, lat: null, lng: null, address: ''});
       return;
     }
     go(d);
