@@ -23294,14 +23294,14 @@ function rkCamPickVideo(ev) {
 /* v73(#30883) — beam: [왼쪽 전조등 x%, 오른쪽 전조등 x%, 높이 y%] / beamAt: 몇 초 뒤에 번쩍
    v73(#30904) — sirenAt · hornAt 에 여러 시각을 적으면 그때마다 다시 울린다 */
 var RK_TV_SCENES = [
-  { f: 'xcient-1-dusk.mp4',   bgm: 'epic',  badge: '🌆 노을출동', beam: [60, 67, 74], beamAt: 2.2 },
-  { f: 'xcient-2-rain.mp4',   bgm: 'tense', badge: '🌧️ 빗길출동', beam: [61, 68, 73], beamAt: 2.4 },
-  { f: 'xcient-3-spring.mp4', bgm: 'calm',  badge: '🌸 봄 벚꽃', beam: [62, 69, 70], beamAt: 2.3 },
-  { f: 'xcient-4-summer.mp4', bgm: 'epic',  badge: '🌊 여름 해안', beam: [37, 45, 68], beamAt: 2.2 },
-  { f: 'xcient-5-autumn.mp4', bgm: 'calm',  badge: '🍁 가을 단풍', beam: [62, 69, 75], beamAt: 2.2 },
-  { f: 'xcient-6-snow.mp4',   bgm: 'calm',  badge: '❄️ 겨울 눈길', beam: [64, 71, 72], beamAt: 2.3 },
-  { f: 'xcient-7-traffic.mp4', bgm: 'tense', badge: '🚨 정체 긴급출동', siren: 1, sirenAt: [0, 3.2], horn: 1, hornAt: [1.2, 4.1], beam: [65, 72, 72], beamAt: 2.6 },
-  { f: 'xcient-8-reverse.mp4', bgm: 'tense', badge: '🚧 사고현장 후진', siren: 1, sirenAt: [0.5, 4.0, 7.4], beam: [64, 71, 71], beamAt: 5.4 }
+  { f: 'xcient-1-dusk.mp4',    bgm: 'epic', badge: '🌆 노을출동', siren: 1, sirenAt: [0], horn: 1, hornAt: [0.9], beam: [60, 67, 74], beamAt: 0.25 },
+  { f: 'xcient-2-rain.mp4',    bgm: 'epic', badge: '🌧️ 빗길출동', siren: 1, sirenAt: [0.2], beam: [61, 68, 73], beamAt: 0.4 },
+  { f: 'xcient-3-spring.mp4',  bgm: 'epic', badge: '🌸 봄 벚꽃',  beam: [62, 69, 70], beamAt: 0.4 },
+  { f: 'xcient-4-summer.mp4',  bgm: 'epic', badge: '🌊 여름 해안', beam: [37, 45, 68], beamAt: 0.4 },
+  { f: 'xcient-5-autumn.mp4',  bgm: 'epic', badge: '🍁 가을 단풍', beam: [62, 69, 75], beamAt: 0.4 },
+  { f: 'xcient-6-snow.mp4',    bgm: 'epic', badge: '❄️ 겨울 눈길', beam: [64, 71, 72], beamAt: 0.4 },
+  { f: 'xcient-7-traffic.mp4', bgm: 'epic', badge: '🚨 정체 긴급출동', siren: 1, sirenAt: [0, 3.2], horn: 1, hornAt: [1.2, 4.1], beam: [65, 72, 72], beamAt: 0.3 },
+  { f: 'xcient-8-reverse.mp4', bgm: 'epic', badge: '🚧 사고현장 후진', siren: 1, sirenAt: [0.5, 4.0, 7.4], horn: 1, hornAt: [1.6], beam: [64, 71, 71], beamAt: 0.4 }
 ];
 var RK_BGM_FILES = { epic: 'bgm-epic.mp3', tense: 'bgm-tense.mp3', calm: 'bgm-calm.mp3' };
 var RK_TV_BASE = 'assets/';
@@ -23719,13 +23719,16 @@ function rkSirenTone(ctx, level) {
       } catch (e) {}
     }
   }
-  /* wail — 640 ↔ 1180Hz 를 천천히 두 번(0.84초씩) */
-  sweep(0, 0.42, 640, 1180); sweep(0.42, 0.42, 1180, 640);
-  sweep(0.84, 0.42, 640, 1180); sweep(1.26, 0.42, 1180, 640);
-  /* yelp — 820 ↔ 1250Hz 를 빠르게 여섯 번(0.125초씩) */
-  sweep(1.68, 0.125, 820, 1250); sweep(1.805, 0.125, 1250, 820);
-  sweep(1.93, 0.125, 820, 1250); sweep(2.055, 0.125, 1250, 820);
-  sweep(2.18, 0.125, 820, 1250); sweep(2.305, 0.125, 1250, 820);
+  /* 뾱! 뾱! — 경쾌한 경찰 싸이렌 2연타 chirp (0 ~ 0.34초) */
+  sweep(0.00, 0.11, 920, 1580);
+  sweep(0.16, 0.11, 920, 1580);
+  /* 경찰 삐용삐용(Hi-Lo / Yelp) — 0.36초부터 선명하게 */
+  sweep(0.36, 0.22, 680, 1280); sweep(0.58, 0.22, 1280, 680);
+  sweep(0.80, 0.22, 680, 1280); sweep(1.02, 0.22, 1280, 680);
+  /* yelp — 860 ↔ 1340Hz 빠르게 마무리 */
+  sweep(1.26, 0.14, 860, 1340); sweep(1.40, 0.14, 1340, 860);
+  sweep(1.54, 0.14, 860, 1340); sweep(1.68, 0.14, 1340, 860);
+  sweep(1.82, 0.16, 860, 1340); sweep(1.98, 0.28, 1340, 740);
   rkSiren.master = master;
   rkSiren.nodes = oscs;
 }
@@ -24463,12 +24466,24 @@ function rkTvBoot() {
     });
   } catch (e3esc) {}
   /* 첫 터치(브라우저가 요구하는 손짓) 한 번이면 영상도 음악도 함께 시작한다 */
+  var rkBootSirenFired = false;
   document.addEventListener('pointerdown', function () {
     rkSirenUnlock();                     /* v69 — 첫 손짓에 오디오 잠금을 풀어 둔다 */
     if (rkTv.mode !== 'tv') return;
     var v = rkTvVideo();
     if (v && v.paused) rkTvPlay();
     rkBgmSync();
+    if (!rkBootSirenFired) {
+      rkBootSirenFired = true;
+      setTimeout(function () {
+        try {
+          var sc0 = RK_TV_SCENES[rkTv.i] || RK_TV_SCENES[0];
+          if (sc0 && sc0.siren) rkSirenPlay(sc0, 0);
+          if (sc0 && sc0.horn) rkHornPlay(sc0, 0.9);
+          if (sc0) rkBeamFire(sc0);
+        } catch (eSb) {}
+      }, 60);
+    }
     var el = rkBgm.el;
     if (!rkBgm.off && (!el || el.paused)) rkBgmPlay(rkBgm.mood || (RK_TV_SCENES[rkTv.i] || {}).bgm || 'epic', false);
   }, { passive: true });
