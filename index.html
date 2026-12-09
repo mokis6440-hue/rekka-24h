@@ -21892,9 +21892,15 @@ function rkStandbyMultiVoiceNotice() {
     try { if (typeof stopSpeaking === 'function') stopSpeaking(); } catch (eS) {}
     try { if (typeof rkEnterChat === 'function') rkEnterChat(false); } catch (eC) {}
     try {
-      addBub('ai', '🤫 주변에 여러 사람 목소리가 함께 들려 **무음(글자 전용)**으로 바꿨어요.\n회의 중이나 여럿이 계실 땐 글자로 입력해 주시면 소리 없이 말풍선으로만 조용히 답해 드릴게요.');
+      var warnBub = addBub('ai', '🤫 혼선이 있어 한 분씩 또렷하게 말씀하시거나, 글자로 입력해 주세요.');
+      if (warnBub) {
+        setTimeout(function () {
+          try { warnBub.style.transition = 'opacity .25s'; warnBub.style.opacity = '0'; } catch (e0) {}
+          setTimeout(function () { try { if (warnBub && warnBub.parentNode) warnBub.parentNode.removeChild(warnBub); } catch (e1) {} }, 260);
+        }, 3000);
+      }
     } catch (eB) {}
-    try { setToast('🤫 무음(글자 전용) 모드 — 글자로 물어보시면 조용히 답해요.'); } catch (e0) {}
+    try { setToast('🤫 혼선이 있어 한 분씩 또렷하게 말씀하시거나, 글자로 입력해 주세요.'); } catch (e0) {}
   }
 }
 function rkStandbyStop() {
