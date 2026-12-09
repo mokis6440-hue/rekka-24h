@@ -11223,7 +11223,8 @@
     .bottom { gap: 7px; }
     .loc-cta { min-height: 50px; margin-top: 2px; }
     body:not(.chatting) .tv-frame { max-height: none; aspect-ratio: 16 / 10; }
-    body:not(.chatting) .tv-frame .tv-video { object-fit: contain; }
+    body:not(.chatting) .tv-frame .tv-video { object-fit: contain; clip-path: inset(0 round 18px); transition: opacity 0.45s ease, transform 1.4s ease; }
+    body:not(.chatting) .tv-frame.tv-drama .tv-video { object-fit: cover; transform: scale(1.08); transition: opacity 0.45s ease, transform 2.2s ease; }
     .fleet-cta { margin-top: 12px; position: relative; }
     .fleet-cta::before {
       content: ""; position: absolute; left: 4px; right: 4px; top: -8px;
@@ -23303,13 +23304,13 @@ function rkCamPickVideo(ev) {
 var RK_TV_SCENES = [
   { f: 'xcient-0-orbit.mp4',   bgm: 'epic', badge: '🔄 360° 전체보기', siren: 1, sirenAt: [0], horn: 1, hornAt: [0.9], beam: [58, 72, 74], beamAt: 0.25 },
   { f: 'xcient-1-dusk.mp4',    bgm: 'epic', badge: '🌆 노을출동', siren: 1, sirenAt: [0.2], beam: [60, 67, 74], beamAt: 0.3 },
-  { f: 'xcient-2-rain.mp4',    bgm: 'epic', badge: '🌧️ 빗길출동', siren: 1, sirenAt: [0.2], horn: 1, hornAt: [1.0], beam: [61, 68, 73], beamAt: 0.4 },
+  { f: 'xcient-2-rain.mp4',    bgm: 'epic', badge: '🌧️ 빗길출동', drama: 1, siren: 1, sirenAt: [0.2], horn: 1, hornAt: [1.0], beam: [61, 68, 73], beamAt: 0.4 },
   { f: 'xcient-3-spring.mp4',  bgm: 'epic', badge: '🌸 봄 벚꽃',  beam: [62, 69, 70], beamAt: 0.4 },
   { f: 'xcient-4-summer.mp4',  bgm: 'epic', badge: '🌊 여름 해안', beam: [37, 45, 68], beamAt: 0.4 },
   { f: 'xcient-5-autumn.mp4',  bgm: 'epic', badge: '🍁 가을 단풍', beam: [62, 69, 75], beamAt: 0.4 },
   { f: 'xcient-6-snow.mp4',    bgm: 'epic', badge: '❄️ 겨울 눈길', beam: [64, 71, 72], beamAt: 0.4 },
-  { f: 'xcient-7-traffic.mp4', bgm: 'epic', badge: '🚨 정체 긴급출동', siren: 1, sirenAt: [0, 3.2], horn: 1, hornAt: [1.2, 4.1], beam: [65, 72, 72], beamAt: 0.3 },
-  { f: 'xcient-8-reverse.mp4', bgm: 'epic', badge: '🚧 사고현장 후진', siren: 1, sirenAt: [0.5, 4.0, 7.4], horn: 1, hornAt: [1.6], beam: [64, 71, 71], beamAt: 0.4 }
+  { f: 'xcient-7-traffic.mp4', bgm: 'epic', badge: '🚨 정체 긴급출동', drama: 1, siren: 1, sirenAt: [0, 3.2], horn: 1, hornAt: [1.2, 4.1], beam: [65, 72, 72], beamAt: 0.3 },
+  { f: 'xcient-8-reverse.mp4', bgm: 'epic', badge: '🚧 사고현장 후진', drama: 1, siren: 1, sirenAt: [0.5, 4.0, 7.4], horn: 1, hornAt: [1.6], beam: [64, 71, 71], beamAt: 0.4 }
 ];
 var RK_BGM_FILES = { epic: 'bgm-epic.mp3', tense: 'bgm-tense.mp3', calm: 'bgm-calm.mp3' };
 var RK_TV_BASE = 'assets/';
@@ -24090,7 +24091,7 @@ function rkTvScene(n, autoplay) {
   }
   for (var k = 0; k < els.length; k++) { try { els[k].classList.toggle('on', els[k] === v); } catch (e3) {} }
   var f = document.getElementById('tv-frame');
-  if (f) f.setAttribute('data-scene', String(i + 1));
+  if (f) { f.setAttribute('data-scene', String(i + 1)); f.classList.toggle('tv-drama', !!sc.drama); }
   rkTv.turn++;
   rkBeam.key = '';
   rkTvPreload();
@@ -24179,7 +24180,7 @@ function rkTvXfade() {
   try { to.currentTime = 0; } catch (e2) {}
   try { to.muted = true; } catch (e3) {}
   var f = document.getElementById('tv-frame');
-  if (f) f.setAttribute('data-scene', String(i + 1));
+  if (f) { f.setAttribute('data-scene', String(i + 1)); f.classList.toggle('tv-drama', !!sc.drama); }
   var go = function () {
     try { to.classList.add('on'); } catch (e4) {}
     try { from.classList.remove('on'); } catch (e5) {}
@@ -24226,7 +24227,7 @@ function rkTvEndedFallback() {
   try { from.classList.remove('on'); } catch (e1) {}
   try { to.classList.add('on'); } catch (e2) {}
   var f = document.getElementById('tv-frame');
-  if (f) f.setAttribute('data-scene', String(i + 1));
+  if (f) { f.setAttribute('data-scene', String(i + 1)); f.classList.toggle('tv-drama', !!sc.drama); }
   var p = null;
   try { p = to.play(); } catch (e3) { p = null; }
   if (p && p.then) p['catch'](function () { rkTvBlocked(); });
