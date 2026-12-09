@@ -35841,6 +35841,108 @@ var ASK_HINTS = [
 })();
 
 updateReportPreview();
+
+/* ── v164 — ⏱️ 90초 무반응 시 초기화면(첫 화면) 자동 복귀 + 💬 상담·대화 기록 자동 저장/복원 ── */
+(function () {
+  var RK_HIST_KEY = 'rk-chat-hist-v1';
+  var RK_HIST_TTL = 24 * 60 * 60 * 1000;
+  var RK_IDLE_HOME_MS = 90000;
+  var rkIdleTimer = 0;
+
+  function rkSaveChatHist() {
+    try {
+      var log = document.getElementById('v-log');
+      if (!log) return;
+      var items = [];
+      var bubs = log.querySelectorAll('.bub');
+      for (var i = 0; i < bubs.length; i++) {
+        var b = bubs[i];
+        if (b.classList.contains('hello')) continue;
+        var kind = b.classList.contains('me') ? 'me' : (b.classList.contains('ai') ? 'ai' : '');
+        if (!kind) continue;
+        var txt = '';
+        if (kind === 'me') {
+          var clone = b.cloneNode(true);
+          var xbtn = clone.querySelector('.bub-x');
+          if (xbtn) xbtn.remove();
+          txt = String(clone.textContent || '').trim();
+        } else {
+          txt = String(b._fullText || b.innerText || b.textContent || '').trim();
+        }
+        if (!txt || (typeof rkIsLoadingText === 'function' && rkIsLoadingText(txt))) continue;
+        items.push({ k: kind, t: txt.slice(0, 1200) });
+      }
+      if (items.length > 30) items = items.slice(items.length - 30);
+      localStorage.setItem(RK_HIST_KEY, JSON.stringify({ at: Date.now(), items: items }));
+    } catch (e) {}
+  }
+
+  function rkRestoreChatHist() {
+    try {
+      var raw = localStorage.getItem(RK_HIST_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.items) || !parsed.items.length) return;
+      if (parsed.at && (Date.now() - parsed.at > RK_HIST_TTL)) return;
+      var log = document.getElementById('v-log');
+      if (!log) return;
+      for (var i = 0; i < parsed.items.length; i++) {
+        var it = parsed.items[i];
+        if (!it || !it.t) continue;
+        var d = document.createElement('div');
+        d.className = 'bub ' + (it.k === 'me' ? 'me' : 'ai');
+        if (it.k === 'me') {
+          d.textContent = it.t;
+          if (typeof rkVehRememberText === 'function') rkVehRememberText(it.t);
+          if (typeof rkAiHistPush === 'function') rkAiHistPush('user', it.t);
+        } else {
+          d._fullText = it.t;
+          d.textContent = it.t;
+          if (typeof rkAiHistPush === 'function') rkAiHistPush('assistant', it.t);
+        }
+        log.appendChild(d);
+      }
+    } catch (e) {}
+  }
+
+  var logEl = document.getElementById('v-log');
+  if (logEl && typeof MutationObserver !== 'undefined') {
+    var saveT = 0;
+    new MutationObserver(function () {
+      if (saveT) clearTimeout(saveT);
+      saveT = setTimeout(rkSaveChatHist, 400);
+    }).observe(logEl, { childList: true, subtree: true, characterData: true });
+  }
+  setTimeout(rkRestoreChatHist, 120);
+
+  function rkResetIdleHome() {
+    if (rkIdleTimer) clearTimeout(rkIdleTimer);
+    rkIdleTimer = setTimeout(function () {
+      try {
+        var inChat = (typeof rkView !== 'undefined' && rkView === 'chat') || document.body.classList.contains('chatting');
+        var hasSheet = !!document.querySelector('.sheet.open, .modal.open, .call-ask:not([hidden])');
+        if (!inChat && !hasSheet) return;
+        var busyTts = (typeof rkTts !== 'undefined' && rkTts && rkTts.on);
+        var busyMic = (typeof listening !== 'undefined' && listening) || (typeof rkChatAskWait !== 'undefined' && rkChatAskWait);
+        var ae = document.activeElement;
+        var typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && String(ae.value || '').trim().length > 0;
+        if (busyTts || busyMic || typing) {
+          rkResetIdleHome();
+          return;
+        }
+        rkSaveChatHist();
+        try { if (typeof stopSpeaking === 'function') stopSpeaking(); } catch (e0) {}
+        try { if (typeof rkCloseOtherSheets === 'function') rkCloseOtherSheets(''); } catch (e1) {}
+        try { if (typeof rkDropChat === 'function') rkDropChat(); } catch (e2) {}
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e3) { window.scrollTo(0, 0); }
+      } catch (eAll) {}
+    }, RK_IDLE_HOME_MS);
+  }
+  ['pointerdown', 'touchstart', 'keydown', 'input', 'scroll'].forEach(function (ev) {
+    try { document.addEventListener(ev, rkResetIdleHome, { passive: true, capture: true }); } catch (e) {}
+  });
+  rkResetIdleHome();
+})();
 </script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════════
