@@ -19550,16 +19550,16 @@ var RK_TV_SCENES = [
 ];
 var RK_BGM_FILES = { epic: 'bgm-epic.mp3', tense: 'bgm-tense.mp3', calm: 'bgm-calm.mp3' };
 var RK_TV_BASE = 'assets/';
-var RK_TV_STEP = 0.15;        /* 말·손으로 한 번에 올리고 내리는 폭 */
-var RK_TV_VOLMIN = 0.05;
-var RK_BGM_KEY = 'rk-bgm-v1';
+var RK_TV_STEP = 0.01;        /* v69(#29611 · #29623) — 10% 아래는 1%씩 미세 조절 */
+var RK_TV_VOLMIN = 0.01;      /* 최소 1% */
+var RK_BGM_KEY = 'rk-bgm-v2'; /* v69 — 예전 25% 기본값을 물려받지 않게 키를 한 번 올린다 */
 var RK_BGM_ON = true;         /* 미니앱처럼 음악 파일을 함께 담지 못하는 곳은 false (TV 화면만) */
 var RK_TV_FADE = 450;         /* 영상 크로스페이드(ms) — CSS .tv-video transition 과 같은 값 */
 var RK_TV_LEAD = 0.48;        /* 영상이 끝나기 몇 초 전에 다음 편으로 넘어가기 시작할지 */
 var RK_BGM_FADE = 1200;       /* 배경음악 크로스페이드(ms) — 노래 한 곡이 끝나듯 */
 
 var rkTv = { mode: 'tv', fails: 0, i: 0, bad: 0, dir: '', dirAt: 0, act: 0, xfade: 0, wait: 0, preBad: 0, turn: 0 };
-var rkBgm = { vol: 0.25, off: false, mood: '', el: null, els: [null, null], act: 0, blocked: false, duck: 0, fade: null, ready: false, started: false };
+var rkBgm = { vol: 0.01, off: false, mood: '', el: null, els: [null, null], act: 0, blocked: false, duck: 0, fade: null, ready: false, started: false };
 
 /* ── 영상 레이어 두 장 | 소리 레이어 두 장 ── */
 function rkTvLayers() {
@@ -19612,7 +19612,7 @@ function rkBgmLoad() {
     if (!raw) return;
     var o = JSON.parse(raw) || {};
     if (o.off) rkBgm.off = true;
-    if (o.vol != null) rkBgm.vol = Math.min(1, Math.max(RK_TV_VOLMIN, rkTvNum(o.vol, 0.25)));
+    if (o.vol != null) rkBgm.vol = Math.min(1, Math.max(RK_TV_VOLMIN, rkTvNum(o.vol, 0.01)));
   } catch (e) {}
 }
 function rkBgmSave() {
@@ -19777,7 +19777,7 @@ function rkBgmSetOff(off, quiet) {
     return !off;
   }
   rkBgm.off = off;
-  if (!rkBgm.off && rkBgm.vol < RK_TV_VOLMIN) rkBgm.vol = 0.25;
+  if (!rkBgm.off && rkBgm.vol < RK_TV_VOLMIN) rkBgm.vol = 0.02;   /* v69 — 다시 켤 때 아주 작게부터 */
   rkBgmSave();
   rkBgmPaint();
   rkBgmSync();
@@ -19810,10 +19810,20 @@ function rkTvVolSet(v, quiet) {
   if (!quiet) { try { setToast('🔊 배경음악 ' + Math.round(rkBgm.vol * 100) + '%'); } catch (e) {} }
   return rkBgm.vol;
 }
+/* v69(#29611 · #29623) — 10% 아래는 1%씩, 그 위는 2%·5%·10%씩 (폰 스피커에서 너무 크지 않게) */
+function rkTvStepSize(vol) {
+  if (vol < 0.10) return 0.01;
+  if (vol < 0.30) return 0.02;
+  if (vol < 0.60) return 0.05;
+  return 0.10;
+}
 function rkTvVolStep(dir, quiet) {
   rkTv.dir = dir > 0 ? 'up' : 'down';
   rkTv.dirAt = Date.now();
-  return rkTvVolSet(rkBgm.vol + (dir > 0 ? RK_TV_STEP : -RK_TV_STEP), quiet);
+  var step = rkTvStepSize(rkBgm.vol);
+  var next = rkBgm.vol + (dir > 0 ? step : -step);
+  next = Math.round(next * 100) / 100;          /* 1% 단위로 딱 떨어지게 */
+  return rkTvVolSet(next, quiet);
 }
 
 /* ── 말로 하는 볼륨 조절 — “음악 꺼” · “소리 키워” · “조금 더” (띄어쓰기 무관) ── */
@@ -19898,7 +19908,7 @@ function rkSirenHalt() {
 /* 사이렌 한 번 — wail 두 번 위에 yelp 세 번. 두 겹 톤을 로우패스로 눌러 귀에 거슬리지 않게. */
 function rkSirenTone(ctx, level) {
   rkSirenHalt();                                  /* 겹쳐 울리지 않게 이전 소리를 먼저 걷는다 */
-  level = Math.max(0.012, Math.min(0.6, rkTvNum(level, 0.12)));
+  level = Math.max(0.006, Math.min(0.6, rkTvNum(level, 0.12)));
   var t0 = ctx.currentTime + 0.04;
   var len = RK_SIREN_LEN;
   var master = ctx.createGain();
@@ -19979,7 +19989,7 @@ function rkHornHalt() {
 /* 에어혼 한 벌 — 짧게 · 짧게 · 길게(빵~ 빵~ 빠아앙~) */
 function rkHornTone(ctx, level) {
   rkHornHalt();
-  level = Math.max(0.01, Math.min(0.55, rkTvNum(level, 0.12)));
+  level = Math.max(0.005, Math.min(0.55, rkTvNum(level, 0.12)));
   var t0 = ctx.currentTime + 0.03;
   var master = ctx.createGain();
   master.gain.setValueAtTime(level, t0);
