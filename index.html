@@ -24256,6 +24256,7 @@ window.vsRunAnalysis = function () {
     if (bestCar || bestTier) lines.push('• 추정 차종·톤수: ' + (bestCar || (bestTier + '구간')) + (bestTier >= 1 && bestTier <= 5 ? ' (' + bestTier + '구간)' : ''));
     else lines.push('• 추정 차종·톤수: 확인된 사고차 없음');
     lines.push('• 작업 형태: ' + (maxCranes > 1 ? ('대형 렉카 ' + maxCranes + '대 확인') : '일반 견인 작업 (구난 없음)'));
+    lines.push('• 적재 여부: 공차 (적재 없음)');
     lines.push('• 하체작업(챔버·에어·샤프트): ' + (anyUnder ? ('필요/감지 — ' + (underDetails.join(', ') || '샤프트/하체작업')) : '특이 부위 미감지'));
     if (driveKm > 0) lines.push('• 🧭 계기판 이동거리: ' + driveKm + 'km (ODO ' + Math.min.apply(null, odos).toLocaleString() + ' → ' + Math.max.apply(null, odos).toLocaleString() + 'km)');
     else if (odos.length === 1) lines.push('• 🧭 계기판 ODO: ' + odos[0].toLocaleString() + 'km (전·후 2장 시 자동 거리 산출)');
@@ -24277,7 +24278,7 @@ window.vsRunAnalysis = function () {
         lines.push('');
         lines.push('💰 국토부 표준 견적 (' + bestTier + '구간 · ' + useKm + 'km 견인): ' + krw(tot) + (anyUnder ? ' (하체작업 1건 ' + krw(hb1) + ' 포함)' : ''));
         var c = qctx();
-        c.tier = bestTier; c.km = useKm; c.hb = anyUnder; c.hbN = anyUnder ? 1 : 0;
+        c.tier = bestTier; c.km = useKm; c.hb = anyUnder; c.hbN = anyUnder ? 1 : 0; c.load = 0;
         window._vsLastTier = bestTier;
         if (typeof rkVehSaid !== 'undefined' && bestCar) { rkVehSaid.car = bestCar + (anyUnder ? ' 하체작업 1건' : ''); rkVehSaid.at = Date.now(); }
       } catch (eCalc) {}
