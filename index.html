@@ -11998,6 +11998,7 @@
         <button type="button" class="pm-btn" onclick="rkCamOpen('photo')"><span class="pm-ico" aria-hidden="true">📷</span>카메라 열기 (사진·동영상)</button>
         <button type="button" class="pm-btn" onclick="pickFromCam()"><span class="pm-ico" aria-hidden="true">📸</span>지금 촬영하기</button>
         <button type="button" class="pm-btn" onclick="pickFromGallery()"><span class="pm-ico" aria-hidden="true">🖼️</span>갤러리에서 보내기</button>
+        <button type="button" class="pm-btn" onclick="try{togglePhotoMenu();}catch(e){}try{rkAnalyzeLastPhoto();}catch(e2){}"><span class="pm-ico" aria-hidden="true">🔍</span>사진 분석 · 견적 문의</button>
       </div>
       <input id="v-photo" class="photo-file" type="file" accept="image/*" multiple onchange="pickPhotos(event)" aria-label="갤러리에서 현장 사진 선택">
       <input id="v-photo-cam" class="photo-file" type="file" accept="image/*" capture="environment" onchange="pickPhotos(event)" aria-label="카메라로 현장 사진 촬영">
@@ -26338,6 +26339,16 @@ function addVehicleIntake(b) {
   /* ② 상황실전송 → ③ 공유 | 접수 내용 복사(반반) → ④ 010-8753-4982 전문상담 — 모두 100% 폭 */
   var row = document.createElement('div');
   row.className = 'bub-acts ph-acts vh-acts';
+  var vai = document.createElement('button');
+  vai.type = 'button';
+  vai.className = 'bub-act';
+  vai.style.cssText = 'grid-column:1/-1;background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:800;';
+  vai.textContent = '🔍 AI 사진 판독 · 견적';
+  vai.onclick = function () {
+    var im = b ? b.querySelector('img') : null;
+    if (typeof rkAnalyzeLastPhoto === 'function') rkAnalyzeLastPhoto(im || null);
+  };
+  row.appendChild(vai);
   var snd = document.createElement('button');
   snd.type = 'button';
   snd.className = 'bub-act sms vh-sms';
