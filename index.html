@@ -13382,6 +13382,16 @@ function closeGuideSheet() {
     </div><!-- /#cr-mpanel 수동 입력 -->
 
     <div class="rg-save-row">
+      <div style="margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#0f172a;cursor:pointer;">
+          <input type="checkbox" id="cr-contact-autobackup" checked onchange="try{localStorage.setItem('rk-contact-autobackup',this.checked?'1':'0');}catch(e){}" />
+          📇 가입·등록 시 연락처 자동백업 내려받기 (전화·문자용 기본설정)
+        </label>
+        <div style="display:flex;gap:6px;margin-top:7px;">
+          <button type="button" onclick="try{if(typeof rkPickVcfFile==='function')rkPickVcfFile();}catch(e){}" style="flex:1;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">📂 연락처(.vcf) 불러오기</button>
+          <button type="button" onclick="try{if(typeof rkExportContactsVcf==='function')rkExportContactsVcf(true);}catch(e){}" style="flex:1;padding:6px 8px;border-radius:8px;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;">📥 지금 백업 내려받기</button>
+        </div>
+      </div>
       <button type="button" class="rg-save" onclick="custSave()">💾 내 차 정보 등록·저장</button>
       <button type="button" class="rg-clear" onclick="custFormClear()">비우기</button>
     </div>
@@ -34298,6 +34308,36 @@ function rkVcfMerge(list) {
   catch (e) { return {added: 0, same: same, diff: diff, total: Object.keys(rkMyContacts()).length, fail: true}; }
   return {added: added, same: same, diff: diff, total: Object.keys(o).length, fail: false};
 }
+function rkContactAutoBackupOn() {
+  try { return localStorage.getItem('rk-contact-autobackup') !== '0'; } catch (e) { return true; }
+}
+window.rkExportContactsVcf = function (manual) {
+  var o = rkMyContacts(), keys = Object.keys(o || {});
+  if (!keys.length) {
+    if (manual) setToast('아직 저장된 연락처가 없어요. 먼저 .vcf 파일을 불러와 주세요.');
+    return false;
+  }
+  var lines = [];
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i], num = String(o[k] || '').trim();
+    if (!k || !num) continue;
+    lines.push('BEGIN:VCARD', 'VERSION:3.0', 'FN:' + k, 'TEL;TYPE=CELL:' + num, 'END:VCARD');
+  }
+  if (!lines.length) return false;
+  try {
+    var blob = new Blob([lines.join('\r\n') + '\r\n'], {type: 'text/vcard;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '렉카연대_연락처백업.vcf';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 2500);
+    setToast('📥 연락처 ' + keys.length + '명 자동백업 파일(렉카연대_연락처백업.vcf)을 내려받았어요.');
+    return true;
+  } catch (e) { return false; }
+};
 function rkVcfDone(list) {
   if (!list || !list.length) {
     addBub('ai', '📇 연락처 파일에서 이름·번호를 읽지 못했어요.\n연락처 앱에서 내보낸 .vcf 파일인지 확인해 주세요.\n(안드로이드: 연락처 → 설정 → 내보내기 · 아이폰: 연락처 → 모든 연락처 → 공유 → .vcf)');
@@ -34309,11 +34349,15 @@ function rkVcfDone(list) {
     addBub('ai', '📇 연락처를 저장하지 못했어요. 이 브라우저의 저장 공간이 가득 찼는지 확인해 주세요.');
     return;
   }
+  if (r.added > 0 && rkContactAutoBackupOn()) {
+    setTimeout(function () { try { window.rkExportContactsVcf(false); } catch (e) {} }, 350);
+  }
   addBub('ai', '📇 내 폰 연락처를 불러왔어요.'
     + '\n· 파일에서 읽은 연락처: ' + list.length + '명'
     + '\n· 새로 저장: ' + r.added + '명'
     + '\n· 이미 있던 연락처: ' + (r.same + r.diff) + '명'
     + '\n· 이 폰에 저장된 연락처: 모두 ' + r.total + '명'
+    + (r.added > 0 && rkContactAutoBackupOn() ? '\n· 📥 자동백업 내려받기: 완료 (렉카연대_연락처백업.vcf)' : '')
     + '\n\n이제 “김철수 전화 걸어줘”·“철수”처럼 이름만 말해도 전화·문자 버튼이 바로 나옵니다.');
   say('연락처 ' + r.added + '명을 저장했습니다.');
 }
