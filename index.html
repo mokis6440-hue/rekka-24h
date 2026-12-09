@@ -16256,6 +16256,21 @@ function rkOsVehicle(t) {
   return v;
 }
 /* 말 안의 번호 | 목적지 | 차종이 한 문장에 다 있는지 */
+/* 말한 금액 — '15만원' · '15만' · '150,000원' · '15만 5천' */
+function rkOsPrice(t) {
+  var s = String(t || '');
+  var m = s.match(/(\d+(?:\.\d+)?)\s*만\s*(?:(\d+)\s*천)?\s*원?/);
+  if (m) {
+    var v1 = Math.round(parseFloat(m[1]) * 10000 + (m[2] ? parseInt(m[2], 10) * 1000 : 0));
+    if (v1 >= 10000 && v1 <= 10000000) return v1;
+  }
+  m = s.match(/(\d{1,3}(?:,\d{3})+|\d{4,8})\s*원/);
+  if (m) {
+    var v2 = parseInt(String(m[1]).replace(/,/g, ''), 10);
+    if (v2 >= 10000 && v2 <= 10000000) return v2;
+  }
+  return 0;
+}
 function rkOneStopAsk(t) {
   var s = String(t || '');
   var num = rkOsNum(s);
@@ -16264,7 +16279,7 @@ function rkOneStopAsk(t) {
   if (!/(견인|구난|요금|견적|비용|가격|금액|단가|요금표|안내표|표)/.test(s)) return null;
   var dest = rkOsDest(s);
   if (!dest || dest.replace(/\s/g, '').length < 2) return null;
-  return {num: num, dest: dest, veh: rkOsVehicle(s)};
+  return {num: num, dest: dest, veh: rkOsVehicle(s), price: rkOsPrice(s)};
 }
 /* 전국 IC · 휴게소 이름은 앱 안 좌표에서 바로 찾는다 */
 function rkOsLocalSpot(name) {
@@ -16302,7 +16317,7 @@ function rkOsSmsBody(o, km, model) {
   lines.push(o.veh.label + (o.veh.equip ? ' · ' + o.veh.equip + ' 견인' : ' 견인'));
   lines.push('현재 위치 → ' + o.dest + ' 약 ' + km + 'km');
   lines.push('예상 합계 ' + won0(model.total) + ' (부가세 포함)');
-  lines.push('국토교통부 표준요금 기준 · 실제 운행 경로에 따라 달라질 수 있습니다.');
+  lines.push((o.price > 0 ? '협의 운임' : '국토교통부 표준요금') + ' 기준 · 실제 운행 경로에 따라 달라질 수 있습니다.');
   lines.push('문의 1599-4984');
   return lines.join('\n');
 }
@@ -16352,6 +16367,16 @@ function rkOneStopRun(o) {
         /* 표에 목적지 | 작업 방식을 한 줄씩 더한다 */
         model.rows.splice(1, 0, {k: '운행 구간', v: '현재 위치 → ' + o.dest + ' (약 ' + r.km + 'km' + (r.mins ? ' · 차로 약 ' + rkMinText(r.mins) : '') + ')'});
         if (o.veh.equip) model.rows.splice(2, 0, {k: '작업 방식', v: o.veh.equip + ' 견인'});
+        /* 말로 정한 금액('15만원')이 있으면 그 금액으로 — 표준요금과 다르면 협의 운임으로 적는다 */
+        if (o.price > 0) {
+          var stdTot = model.total;
+          var headRows = model.rows.slice(0, o.veh.equip ? 3 : 2);
+          headRows.push({k: '협의 운임(말씀하신 금액)', v: won0(o.price), sub: true});
+          headRows.push({k: '예상 합계', v: won0(o.price)});
+          model.rows = headRows;
+          model.total = o.price;
+          model.notes.push('말씀하신 금액으로 표를 만들었습니다. 국토교통부 표준요금은 ' + won0(stdTot) + '입니다.');
+        }
         model.notes.push('거리는 도로 경로 기준 예상 거리라 실제 운행 경로 | IC | 정체에 따라 달라질 수 있습니다.');
         if (o.veh.equip) model.notes.push(o.veh.equip + ' 작업은 국토교통부 일반 견인 요금표와 다를 수 있어 현장 확인 후 확정합니다.');
         var canvas;
@@ -16373,7 +16398,7 @@ function rkOneStopRun(o) {
               + (o.veh.equip ? '\n· 작업: ' + o.veh.equip + ' 견인' : '')
               + '\n· 거리: 현재 위치 → ' + o.dest + ' 약 ' + r.km + 'km'
               + (r.mins ? ' (차로 약 ' + rkMinText(r.mins) + ')' : '')
-              + '\n· 합계: ' + won0(model.total) + ' (부가세 포함 · 국토교통부 표준요금)';
+              + '\n· 합계: ' + won0(model.total) + (o.price > 0 ? ' (부가세 포함 · 협의 운임)' : ' (부가세 포함 · 국토교통부 표준요금)');
         lines += '\n\n표는 위 미리보기에서 저장·공유하시고, 아래 버튼을 누르면 ' + o.num.text + ' 번호로 보낼 요금 요약 문자가 준비됩니다.';
         if (r.how === 'straight') lines += '\n※ 지도 경로를 받지 못해 직선거리에 도로 보정(×1.28)을 적용한 값입니다.';
         if (bub && bub.parentNode) { try { setBubText(bub, lines); } catch (eB) { bub = addBub('ai', lines); } }
