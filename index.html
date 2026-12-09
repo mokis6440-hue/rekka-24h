@@ -14149,7 +14149,8 @@ function closeGuideSheet() {
     </div>
     <div style="padding:6px 12px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:6px;">
       <label for="cam-note-input" style="font-size:12px;font-weight:700;color:#334155;white-space:nowrap;">📝 특이사항</label>
-      <input id="cam-note-input" type="text" placeholder="별도 적기 (예: 가드레일 파손, 적재물 전도, 2차선 통제)" style="flex:1;min-width:0;padding:6px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;color:#0f172a;background:#f8fafc;" />
+      <input id="cam-note-input" type="text" placeholder="예: 출장빵구 15만원, 산소절단, 추가인력 2명" style="flex:1;min-width:0;padding:6px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;color:#0f172a;background:#f8fafc;" />
+      <button type="button" id="cam-note-mic" onclick="rkCamNoteVoice()" title="말로 특이사항·비용 정산 적기" style="padding:6px 9px;border-radius:8px;border:1px solid #94a3b8;background:#f1f5f9;font-size:12px;font-weight:700;color:#0f172a;cursor:pointer;white-space:nowrap;">🎤 말로</button>
     </div>
 
     <div class="cam-stage" id="cam-stage">
@@ -23994,6 +23995,41 @@ function rkCamShare() {
   } else fell();
 }
 
+window.rkCamNoteVoice = function () {
+  var inp = document.getElementById('cam-note-input');
+  var btn = document.getElementById('cam-note-mic');
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { setToast('이 브라우저는 음성 입력을 지원하지 않아요. 직접 입력해 주세요.'); return; }
+  try {
+    var rec = new SR();
+    rec.lang = 'ko-KR';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    if (btn) { btn.textContent = '🔴 듣는중'; btn.style.background = '#fee2e2'; }
+    setToast('🎤 출장빵구·산소절단·추가인력·비용 등 특이사항을 말씀하세요.');
+    rec.onresult = function (ev) {
+      var txt = (ev && ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
+      txt = String(txt).trim();
+      if (txt && inp) {
+        inp.value = inp.value ? (inp.value + ', ' + txt) : txt;
+        try {
+          var cn = document.getElementById('c-note');
+          if (cn) cn.value = inp.value;
+        } catch (eCn) {}
+        setToast('📝 특이사항에 추가했어요: ' + txt);
+      }
+    };
+    rec.onerror = function () { setToast('음성을 듣지 못했어요. 다시 눌러 주세요.'); };
+    rec.onend = function () {
+      if (btn) { btn.textContent = '🎤 말로'; btn.style.background = '#f1f5f9'; }
+    };
+    rec.start();
+  } catch (e) {
+    if (btn) { btn.textContent = '🎤 말로'; btn.style.background = '#f1f5f9'; }
+    setToast('음성 입력을 시작하지 못했어요.');
+  }
+};
+
 function rkImgToDataUrl(imgOrFile, cb) {
   var MAX = 768;
   var finishImg = function (im) {
@@ -24137,7 +24173,13 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
       if (cranes > 0) lines.push('• 현장 대형 렉카(크레인): ' + cranes + '대 확인');
       lines.push('• 하체작업(챔버·에어·샤프트): ' + (under ? ('필요/감지 — ' + (res.undercarDetail || '하체작업')) : '특이 부위 미감지'));
       if (res.summary) lines.push('• 현장 요약: ' + res.summary);
-      if (camNote) lines.push('• 📝 특이사항: ' + camNote);
+      if (camNote) {
+        lines.push('• 📝 특이사항: ' + camNote);
+        var extraWon = 0;
+        camNote.replace(/(\d+(?:\.\d+)?)\s*만\s*원/g, function (_, n) { extraWon += Math.round(parseFloat(n) * 10000); return _; });
+        camNote.replace(/(\d{1,3}(?:,\d{3})+|\d{4,})\s*원/g, function (_, n) { extraWon += parseInt(String(n).replace(/,/g, ''), 10) || 0; return _; });
+        if (extraWon > 0 && typeof krw === 'function') lines.push('  ↳ 별도 정산 비용 합계: ' + krw(extraWon));
+      }
       if (tier >= 1 && tier <= 5 && typeof TOW_BASE !== 'undefined' && typeof hbFee === 'function') {
         try {
           var base10 = TOW_BASE[tier - 1] || 0;
