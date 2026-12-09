@@ -25867,14 +25867,27 @@ function rkVehMemText() {
   return {car: car, note: note};
 }
 
-/* 짧은 추가질문이면 기억한 차량 정보를 앞에 붙여 해석한다 (말풍선에 보이는 글은 그대로) */
+/* 짧은 추가질문이면 기억한 차량 정보 또는 직전 구간(A에서 B까지)을 합쳐 해석한다 (말풍선에 보이는 글은 그대로) */
 function rkVehWithContext(t) {
   var q = String(t || '').trim();
   if (!q || q.length > 40) return q;
+  /* v186 — 출발→도착 구간(A에서 B까지)을 먼저 말한 경우 기억해 둔다 */
+  if (/(?:에서|부터)\s*\S+.*까지/.test(q) && !/전화|번호|날씨/.test(q)) {
+    window._rkLastRoute = { text: q, at: Date.now() };
+  }
+  /* v186 — 위치를 먼저 말하고 차종/요금을 뒤에 말하면 직전 구간과 합친다 */
+  var hasCar = (parseTon(q) !== null || carModelIn(q) || ambModelIn(q));
+  if (hasCar && !/(?:에서|부터)\s*\S+.*까지/.test(q) && !/\d+\s*(?:km|킬로|키로)/i.test(q)
+      && window._rkLastRoute && (Date.now() - window._rkLastRoute.at < 180000)
+      && /요금|비용|얼마|견적|가격|견인|구난/.test(q)) {
+    var combined = window._rkLastRoute.text + ' ' + q;
+    window._rkLastRoute = null;
+    return combined;
+  }
   var mem = rkVehMemText();
   if (!mem.car) return q;
   /* 차종·톤수를 스스로 말했거나 다른 주제(날씨 | 전화 | 주변 검색)면 그대로 둔다 */
-  if (parseTon(q) !== null || carModelIn(q) || ambModelIn(q) || sectionFromText(q)) return q;
+  if (hasCar || sectionFromText(q)) return q;
   /* v47(#24340) — 적재물 | 화물 수습 비용은 차종과 무관한 '현장 변수 상담' 안내다.
      기억한 차종을 앞에 붙이면 견인 요금으로 새므로 그대로 둔다 */
   if (typeof isRecoverCostAsk === 'function' && isRecoverCostAsk(q)) return q;
