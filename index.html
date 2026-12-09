@@ -24096,6 +24096,21 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
       addBub('ai', '사진을 읽지 못했어요. 다시 한 번 찍어 올려 주세요.');
       return;
     }
+    /* v199 — 견적서·계산서 공유 시 현장 사진도 한 번에 같이 보낼 수 있도록 보관 */
+    try {
+      window._rkSceneShots = window._rkSceneShots || [];
+      if (src instanceof File) {
+        if (window._rkSceneShots.indexOf(src) < 0) window._rkSceneShots.push(src);
+      } else {
+        var bParts = dataUrl.split(',');
+        var bBin = atob(bParts[1] || '');
+        var bArr = new Uint8Array(bBin.length);
+        for (var bi = 0; bi < bBin.length; bi++) bArr[bi] = bBin.charCodeAt(bi);
+        var shotF = new File([bArr], '현장사진_' + (window._rkSceneShots.length + 1) + '.jpg', { type: 'image/jpeg' });
+        window._rkSceneShots.push(shotF);
+      }
+      if (window._rkSceneShots.length > 5) window._rkSceneShots = window._rkSceneShots.slice(-5);
+    } catch (eShot) {}
     fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/vision', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -31282,18 +31297,35 @@ function quoteImgDownload() {
 }
 
 /* v44(#23737) — 지금 미리보기 중인 이미지를 폰 공유창(카톡 | 문자 | 메일)으로 바로 보내기 */
+function rkBundleShareFiles(mainFile) {
+  var list = mainFile ? [mainFile] : [];
+  try {
+    var shots = window._rkSceneShots;
+    if (shots && shots.length) {
+      for (var i = 0; i < shots.length; i++) {
+        if (shots[i] && list.indexOf(shots[i]) < 0) list.push(shots[i]);
+      }
+    }
+  } catch (e) {}
+  if (list.length > 1 && navigator.canShare) {
+    try { if (navigator.canShare({files: list})) return list; } catch (e2) {}
+  }
+  return mainFile ? [mainFile] : list;
+}
+
 function quoteImgShare() {
   var st = quoteImgState;
   if (!st || !st.blob) return;
   var file = null, name = st.name || '렉카연대_안내.png';
   try { file = new File([st.blob], name, {type: 'image/png'}); } catch (e) { file = null; }
+  var files = rkBundleShareFiles(file);
   var can = false;
-  if (file && navigator.share && navigator.canShare) {
-    try { can = navigator.canShare({files: [file]}); } catch (e) { can = false; }
+  if (files.length && navigator.share && navigator.canShare) {
+    try { can = navigator.canShare({files: files}); } catch (e) { can = false; }
   }
   if (!can) { quoteImgDownload(); return; }
   try {
-    navigator.share({files: [file], title: name}).catch(function () {});
+    navigator.share({files: files, title: files.length > 1 ? '렉카연대 견적서·현장사진' : name}).catch(function () {});
   } catch (e) { quoteImgDownload(); }
 }
 
@@ -31421,13 +31453,14 @@ function shareQuoteTablePng(o, btn) {
   try { file = new File([pack.blob], name, {type: 'image/png'}); } catch (e) { file = null; }
   quoteImgState = {src: pack.url, name: name, blob: pack.blob};
   quoteImgOpen(pack.url);
+  var files = rkBundleShareFiles(file);
   var can = false;
-  if (file && navigator.share && navigator.canShare) {
-    try { can = navigator.canShare({files: [file]}); } catch (e) { can = false; }
+  if (files.length && navigator.share && navigator.canShare) {
+    try { can = navigator.canShare({files: files}); } catch (e) { can = false; }
   }
   if (can) {
     try {
-      navigator.share({files: [file], title: '렉카연대 요금 안내표'}).then(function () {
+      navigator.share({files: files, title: files.length > 1 ? '렉카연대 견적서·현장사진' : '렉카연대 요금 안내표'}).then(function () {
         if (btn) { btn.classList.add('done'); btn.textContent = '🖼️ 이미지 보냄 ✓'; }
       }).catch(function (err) {
         if (!err || (err.name !== 'AbortError' && err.name !== 'NotAllowedError')) quoteImgDownload();
@@ -36289,7 +36322,7 @@ updateReportPreview();
     } catch (e3) {}
     try { if (typeof rkAiHist !== 'undefined' && Array.isArray(rkAiHist)) rkAiHist.length = 0; } catch (e4) {}
     try { if (typeof rkVehMem !== 'undefined') rkVehMem = {}; } catch (e5) {}
-    try { window._rkLastRoute = null; window._lastQuoteCtx = null; localStorage.removeItem('rk-vision-ctx-v1'); } catch (e6) {}
+    try { window._rkLastRoute = null; window._lastQuoteCtx = null; window._rkSceneShots = []; localStorage.removeItem('rk-vision-ctx-v1'); } catch (e6) {}
   };
 
   /* v196 — 별도 삭제 명령 전까지 사진 판독 문맥 복원 */
