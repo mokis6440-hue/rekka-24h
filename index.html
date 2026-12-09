@@ -11213,11 +11213,16 @@
     body.details-open .page { height: auto; min-height: calc(100dvh - 28px); }
     body.details-open .page > section.bottom { overflow-y: visible; }
   }
-  /* 폰 화면 — 새 버튼까지 한 화면에 들어오게 영상 높이와 간격을 살짝 줄인다 */
+  /* 폰 화면 — 첫 화면은 고객용·출동업체 등록까지만 꽉 차게, 동영상은 원래 16:9로 시원하게 키우고 나머지는 스크롤 */
   @media (max-width: 899px) {
-    .bottom { gap: 2px; }
-    .loc-cta { min-height: 44px; margin-top: 2px; }
-    body:not(.chatting) .tv-frame { max-height: 16vh; }
+    .bottom { gap: 7px; }
+    .loc-cta { min-height: 50px; margin-top: 2px; }
+    body:not(.chatting) .tv-frame { max-height: none; }
+    .fleet-cta { margin-top: 12px; position: relative; }
+    .fleet-cta::before {
+      content: ""; position: absolute; left: 4px; right: 4px; top: -8px;
+      height: 1.5px; background: linear-gradient(90deg, transparent, #d5dfec 15%, #d5dfec 85%, transparent);
+    }
   }
   /* 넓은 화면에서도 폰과 같은 여백 감각을 유지하는 중간 구간(900~1100px) */
   @media (min-width: 900px) and (max-width: 1100px) {
