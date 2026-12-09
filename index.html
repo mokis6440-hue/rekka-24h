@@ -1153,6 +1153,39 @@
     -webkit-tap-highlight-color: transparent;
   }
   .rk-close-chip:active { transform: scale(.96); }
+  /* ── v74 — 상단 가운데 '🔊 음성으로 듣기 | ⏹️ 음성 멈추기' ──
+     '← 이전으로'·'✕ 닫기' 사이에 한 줄로 들어간다(좁은 화면에서는 글씨를 줄인다) */
+  .rk-tts-chip {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 32px;
+    min-width: 0;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid #f2c4d4;
+    background-color: transparent; background-image: linear-gradient(var(--card), var(--card));
+    color: #9f1239;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    flex: 0 1 auto;
+    box-shadow: 0 2px 8px rgba(190, 18, 60, .08);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body.chatting .rk-tts-chip,
+  body.details-open .rk-tts-chip { display: inline-flex; }
+  .rk-tts-chip.on { background-color: transparent; background-image: linear-gradient(#9f1239, #9f1239); border-color: #9f1239; color: #fff; }
+  .rk-tts-chip:active { transform: scale(.96); }
+  @media (max-width: 360px) {
+    .rk-tts-chip { font-size: 10.5px; padding: 6px 8px; letter-spacing: -0.5px; }
+  }
   .rk-back-chip:active { transform: translateY(-50%) scale(.96); }
   /* ── 로고 주변 날씨 무대 — 레이아웃을 차지하지 않는 캔버스라 1화면 맞춤 그대로 ── */
   .wx-stage {
@@ -11223,6 +11256,8 @@
       </svg>
     </div>
     <button type="button" class="rk-back-chip" id="rk-back-chip" onclick="rkInAppBack()" aria-label="이전 화면으로 돌아가기">← 이전으로</button>
+    <!-- v74 — 상단 가운데: 최근 답변 읽기/멈추기 -->
+    <button type="button" class="rk-tts-chip" id="rk-tts-chip" onclick="rkTtsToggle()" aria-pressed="false" aria-label="음성으로 듣기 — 최근 답변을 읽어 줍니다">🔊 음성으로 듣기</button>
     <button type="button" class="rk-close-chip" id="rk-close-chip" onclick="return rkTopClose(event)" aria-label="닫기 — 대화를 비우고 첫 화면으로">✕ 닫기</button>
     <button type="button" class="orb" id="orb" onclick="openVoice()" aria-label="렉카연대 공식 로고 | 눌러서 음성 상담 시작">
       <span class="orb-wave l" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -17365,6 +17400,10 @@ function rkMinText(min) {
 function naviCleanDest(s) {
   return String(s || '')
     .replace(/\d+(?:\.\d+)?\s*톤/g, ' ')
+    /* v74 — 차량·적재·할증을 말한 낱말은 목적지 이름이 아니다
+       ('적재 삼톤 특장차 안산 IC' → '안산 IC') */
+    .replace(/[일이삼사오육칠팔구십백공]\s*톤/g, ' ')
+    .replace(/적재|적재중량|특장차|특장|특수장비|특수용도형|특수용도|만재|공차|편도|왕복|대수/g, ' ')
     .replace(/견인|구난|렉카|요금|비용|견적|가격|거리|몇\s*km|몇\s*킬로|키로|킬로|km/gi, ' ')
     .replace(/^(?:나|내|우리|제)\s+/, '')
     .replace(/(?:으로|로|에|에서|부터|까지|은|는|이|가)$/, '')
@@ -18618,29 +18657,84 @@ var answerQuiet = true;
    고객이 "음성안내 켜"라고 하거나 말풍선의 '🔊 음성으로 듣기'를 누를 때만 읽는다.
    '계속 듣기(음성으로 실행)'는 말로 입력하는 기능일 뿐이라, 그것만으로는 읽지 않는다. */
 var RK_AVOICE_KEY = 'rk-auto-voice';
-var rkAutoVoice = false;                 /* 기본: 자동 음성안내 꺼짐 */
-try { rkAutoVoice = (localStorage.getItem(RK_AVOICE_KEY) === '1'); } catch (eAv0) {}
+var rkAutoVoice = false;                 /* 기본: 자동 음성안내 꺼짐 — 저장값과 무관하게 늘 꺼짐 */
+try { localStorage.setItem('rk-auto-voice', '0'); } catch (eAv0) {}
 function rkAutoVoiceSet(on, quiet) {
   rkAutoVoice = !!on;
   answerQuiet = !rkAutoVoice;
   try { localStorage.setItem(RK_AVOICE_KEY, rkAutoVoice ? '1' : '0'); } catch (eAv1) {}
   if (!rkAutoVoice && !quiet) { try { stopSpeaking(); } catch (eAv2) {} }
 }
-/* "음성안내 자동은 꺼" · "음성안내 켜" · "자동 읽기 꺼" · "읽어줘" */
-function rkAutoVoiceCmd(text) {
+/* 말로 하는 음성 안내 — '음성으로 듣기|음성듣기|읽어줘|답변 읽어줘|다시 읽어줘' → read,
+   '음성 멈추기|음성멈추기|읽기 멈춰' → stop, '음성안내 자동은 꺼/켜' → auto-off/auto-on */
+function rkSpeakCmd(text) {
   var s0 = String(text || '').toLowerCase().replace(/[\s.,!?~'"“”‘’·…ㆍ‥\-]+/g, '');
   if (!s0 || s0.length > 26) return '';
-  var said = /음성안내|음성안내방송|자동읽기|자동낭독|자동안내|읽어주기|읽어줘|읽어|소리안내|음성으로읽|tts/.test(s0);
-  if (!said) return '';
-  if (/(꺼|끄|끄기|끄어|멈춰|멈춰줘|중지|정지|안들|안읽|읽지마|하지마|필요없|싫|오프|off)/.test(s0)) return 'off';
-  if (/(켜|켜줘|켜기|켜어|온|on|재생|읽어|다시읽|시작)/.test(s0)) return 'on';
+  if (/음성안내|자동읽기|자동낭독|자동안내/.test(s0)) {
+    if (/(꺼|끄|끄기|끄어|오프|off)/.test(s0)) return 'auto-off';
+    if (/(켜|켜줘|켜기|켜어|온|on)/.test(s0)) return 'auto-on';
+  }
+  if (/음성.*(멈|중지|정지|그만|꺼|끄|취소|닫)|읽기.*(멈|중지|그만)|읽지\s*마|말하지\s*마/.test(s0)) return 'stop';
+  if (/음성으로듣|음성듣기|음성으로읽|읽어줘|읽어주세요|답변읽|다시읽|들려줘|음성재생/.test(s0)) return 'read';
   return '';
 }
-function rkSpeakLastAnswer() {
+function rkSpeakLastAnswer(onDone) {
   var r = window._lastAiReply || null;
   var t = r ? String(r.speech || r.text || '') : '';
   if (!t) return false;
-  try { speak(briefSpeech(t)); return true; } catch (e) { return false; }
+  try { speak(briefSpeech(t), null, onDone); return true; } catch (e) { return false; }
+}
+/* ── v74 — 상단 고정 '🔊 음성으로 듣기 | ⏹️ 음성 멈추기' ──
+   누르면 마지막 AI 답변을 읽고, 읽는 동안 ⏹️ 로 바뀐다. 다시 누르면 즉시 멈춘다.
+   말풍선의 🔊 버튼(data-on)과도 상태를 맞춘다. */
+var rkTts = { on: false, timer: 0 };
+function rkTtsPaint(on) {
+  rkTts.on = !!on;
+  var b = document.getElementById('rk-tts-chip');
+  if (!b) return;
+  b.textContent = rkTts.on ? '⏹️ 음성 멈추기' : '🔊 음성으로 듣기';
+  b.classList.toggle('on', rkTts.on);
+  b.setAttribute('aria-pressed', rkTts.on ? 'true' : 'false');
+  b.setAttribute('aria-label', rkTts.on ? '음성 멈추기 — 읽던 답변을 멈춥니다' : '음성으로 듣기 — 최근 답변을 읽어 줍니다');
+}
+function rkTtsBubSync(on) {
+  try {
+    var bs = document.querySelectorAll('.bub-act.speak');
+    if (!bs.length) return;
+    var b = bs[bs.length - 1];
+    b.setAttribute('data-on', on ? '1' : '0');
+    b.textContent = on ? '⏹️ 음성 멈추기' : '🔊 음성으로 듣기';
+  } catch (e) {}
+}
+function rkTtsWatch() {
+  if (rkTts.timer) { clearInterval(rkTts.timer); rkTts.timer = 0; }
+  rkTts.timer = setInterval(function () {
+    var sp = false;
+    try { sp = !!(window.speechSynthesis && window.speechSynthesis.speaking); } catch (e) {}
+    if (!sp) {
+      clearInterval(rkTts.timer); rkTts.timer = 0;
+      rkTtsPaint(false); rkTtsBubSync(false);
+    }
+  }, 350);
+}
+function rkTtsStop(quiet) {
+  try { stopSpeaking(); } catch (e) {}
+  try { resetSpeakButtons(); } catch (e2) {}
+  if (rkTts.timer) { clearInterval(rkTts.timer); rkTts.timer = 0; }
+  rkTtsPaint(false);
+  if (!quiet) { try { setToast('⏹️ 음성 안내를 멈췄어요.'); } catch (e3) {} }
+}
+function rkTtsRead() {
+  var ok = rkSpeakLastAnswer(function () { rkTtsPaint(false); rkTtsBubSync(false); });
+  if (!ok) { try { setToast('먼저 궁금한 점을 물어봐 주세요. 답변을 읽어 드릴게요.'); } catch (e) {} return false; }
+  rkTtsPaint(true);
+  rkTtsBubSync(true);
+  rkTtsWatch();
+  return true;
+}
+function rkTtsToggle() {
+  if (rkTts.on) { rkTtsStop(); return; }
+  rkTtsRead();
 }
 
 function say(text, lang, noBrief) {
@@ -18651,10 +18745,15 @@ function say(text, lang, noBrief) {
     spoken = String(text) + ' ' + VEH_LINE;
   }
   rememberAiSpeech(spoken);
-  if (answerQuiet) {
+  /* v74 — 짧은 진행·확인 안내("도로 거리를 확인하고 있습니다." · "내비를 실행할까요?")는
+     늘 소리로 말해 주고, 긴 답변 본문은 자동으로 읽지 않는다(버튼·말로 요청할 때만). */
+  var oneLine = String(spoken || '').replace(/\s+$/, '');
+  var shortStatus = oneLine.length > 0 && oneLine.length <= 60 && oneLine.indexOf('\n') < 0;
+  if (answerQuiet && !shortStatus) {
     stopSpeaking();
     return;
   }
+  if (shortStatus) { speak(oneLine, lang); return; }
   speak(noBrief ? spoken : briefSpeech(spoken), lang);
 }
 
@@ -18910,20 +19009,28 @@ function rkHfListen() {
       }
     } catch (e) {}
     rkHfLive(true);
-    if (fin) {                       /* 한 문장이 확정되면 바로 질문으로 넘긴다 */
+    if (fin) {                       /* v74 — 확정돼도 2.5초 더 기다렸다 이어 말한 문장까지 붙여 넘긴다 */
       rkHfBuf = fin;
-      rkHfFinish(fin);
+      if (rkHfSil) clearTimeout(rkHfSil);
+      if (rkHoldImmediate(fin)) { rkHfSil = null; rkHfFinish(fin); return; }
+      if (itr) { try { setLiveCaption((fin + ' ' + itr).replace(/\s+/g, ' ').trim(), true); } catch (e0) {} }
+      rkHfSil = setTimeout(function () {
+        rkHfSil = null;
+        if (sid !== rkHfSid || rkHfDone) return;
+        rkHfFinish(rkHfBuf);
+      }, RK_HOLD_MS);
       return;
     }
     if (itr) {
-      try { setLiveCaption(itr, true); } catch (e) {}
+      var shown = rkHfBuf ? (rkHfBuf + ' ' + itr) : itr;
+      try { setLiveCaption(shown, true); } catch (e) {}
       try { vsState('🎙️ 계속 듣고 있어요… 말씀하세요', true); } catch (e) {}
       if (rkHfSil) clearTimeout(rkHfSil);
       rkHfSil = setTimeout(function () {
         rkHfSil = null;
         if (sid !== rkHfSid || rkHfDone) return;
-        rkHfFinish(itr);              /* 확정 없이 멈춘 말도 들은 대로 넘긴다 */
-      }, 1600);
+        rkHfFinish(rkHfBuf ? (rkHfBuf + ' ' + itr) : itr);   /* 확정 없이 멈춘 말도 들은 대로 넘긴다 */
+      }, RK_HOLD_MS);
     }
   };
   rec.onerror = function (ev) {
@@ -19404,6 +19511,17 @@ function cancelPendingAnswer() {
 }
 
 /* 로고 | 다시 말하기: 읽던 답변과 이전 인식을 먼저 끊고 새 질문을 최우선으로 듣는다 */
+/* ══ v74 — "한 마디 끝나면 곧바로 보내지 말고 1.9초 더 기다린다" ══
+   '5톤 견인 요금' → (2초 안에) '적재 3톤 특장차' → '안산 IC까지 요금'처럼 이어 말하는
+   문장을 한 번에 붙여서 알아듣는다. 창닫기·첫화면·이전·그만·찍어 같은 짧은 제어 명령만
+   기다리지 않고 바로 실행한다. */
+var RK_HOLD_MS = 2500;   /* v74 — 숨 고를 틈을 넉넉히 2.5초 */
+function rkHoldImmediate(t) {
+  var s0 = String(t || '').replace(/[\s.,!?~'"“”‘’·…ㆍ‥\-]+/g, '');
+  if (!s0 || s0.length > 14) return false;
+  return /^(창닫기|창닫아|전체닫기|전체창닫기|모든창닫기|모두닫기|다닫아|다닫기|첫화면|첫화면이동|처음으로|홈으로|메인으로|초기화면|이전|이전단계|이전화면|뒤로|뒤로가기|그만|그만해|스톱|멈춰|중지|찍어|찰칵|촬영|닫아|닫기)$/.test(s0);
+}
+
 function startListening() {
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
@@ -19428,7 +19546,7 @@ function startListening() {
   recog = rec;
   rec.lang = 'ko-KR';
   rec.interimResults = true;
-  rec.continuous = false;
+  rec.continuous = true;              /* v74 — 이어 말하는 문장을 붙여 듣는다 */
   rec.maxAlternatives = 1;
 
   function finish(text, msg) {
@@ -19450,13 +19568,13 @@ function startListening() {
     handleUser(q, true);
   }
 
-  /* 마지막 발화 뒤 2초 조용하면 마이크를 닫고 답한다 — 말을 이어갈 여유를 준다 */
+  /* v74 — 마지막 말 뒤 2.5초 조용하면 그때 답한다. 그 사이 말이 이어지면 타이머를 다시 감는다 */
   function armSilence() {
     clearTimeout(silenceTimer);
     silenceTimer = setTimeout(function () {
       if (done || seq !== voiceSessionId) return;
       finish(heard);
-    }, 2000);
+    }, RK_HOLD_MS);
   }
 
   rec.onstart = function () {
@@ -19476,8 +19594,10 @@ function startListening() {
     }
     heard = all;
     setLiveCaption(all, true);           /* 말하는 즉시 입력 칸에 자막 */
-    if (fin) { finish(heard); return; }   /* 확정되면 즉시 답변 */
     vsState('듣고 있어요… 말씀해 주세요', true);   /* 자막은 입력 칸에만 — 같은 문장을 두 번 보이지 않게 */
+    /* v74 — 확정돼도 곧바로 보내지 않는다. 짧은 제어 명령만 바로, 나머지는 2.5초 더 기다린다.
+       (그 사이 다음 어절이 들어오면 heard 에 이어 붙고 타이머가 다시 1.9초로 늘어난다) */
+    if (fin && rkHoldImmediate(heard)) { finish(heard); return; }
     armSilence();
   };
 
@@ -19500,7 +19620,15 @@ function startListening() {
 
   rec.onend = function () {
     if (done || seq !== voiceSessionId) return;
-    if (heard) { finish(heard); return; }  /* 말이 끝나 마이크가 닫히면 바로 답한다 */
+    if (heard) {
+      /* v74 — 마이크가 닫혀도 0.6초만 더 기다렸다가 답한다(이어 말하는 말을 놓치지 않게) */
+      clearTimeout(silenceTimer);
+      silenceTimer = setTimeout(function () {
+        if (done || seq !== voiceSessionId) return;
+        finish(heard);
+      }, 600);
+      return;
+    }
     listening = false;
     setLiveCaption('', false);   /* 무음으로 닫히면 자막도 함께 정리 */
     var t = document.getElementById('v-state-txt');
@@ -29118,6 +29246,14 @@ function rkPanelOf(s) {
   }
   /* v48(#24718) — 비고 | 특이사항 | 기타사항을 덧붙이는 말이면 창을 열지 않고 견적을 다시 그린다 */
   if (/(비고|특이\s*사항|참고\s*사항|기타\s*사항|메모)/.test(t) && rkQuoteCtx) return '';
+  /* v74 — '표로 보여줘'·'표 보여줘'·'표로'·'요금표'·'표준요금표'·'이미지로 보여줘'
+     직전에 낸 견적이 있으면 그 요금 안내표 이미지, 없으면 표준요금표(계산기)로 바로 */
+  if (/(?:^|\s)표(?:로|를|는|가)?(?:\s|$)|표\s*보여|표로\s*보여|요금\s*표|표준\s*요금\s*표|이미지로\s*(?:보여|띄워|띄우|열어|보내)/.test(t)
+      && /(보여|띄워|띄우|열어|봐|볼래|확인|줘|주세요|보자|로|를)?/.test(t)) {
+    if (/(보여|띄워|띄우|열어|봐|볼래|확인|보자|줘|주세요)/.test(t) || /요금\s*표|표준\s*요금\s*표/.test(t)) {
+      return (rkQuoteCtx || rkLastQuoteBub()) ? 'image' : 'calc';
+    }
+  }
   if (/이미지|그림|사진|png/i.test(t) && /(띄워|띄우|보여|열어|저장|다시|미리보기|모달)/.test(t)) return 'image';
   /* v48(#24764) — '견적서 | 요금표 | 산출내역 | 내역서 보여 줘'도 이미 산출된 견적이 있으면
      그 요금 안내표 이미지를 바로 띄운다. (산출된 견적이 없으면 아래 표준요금계산서로 이어진다) */
@@ -29914,25 +30050,34 @@ function respond(text) {
      맨 먼저 알아듣는다(열린 창·카드·칩을 모두 걷고 첫 화면·TV 영상으로 돌아간다). */
   /* v74 — "음성안내 자동은 꺼" · "음성안내 켜" · "읽어줘" */
   try {
-    var rkAv = rkAutoVoiceCmd(text);
+    var rkAv = rkSpeakCmd(text);
     if (!rkAv) {
-      try { if (window._lastAsk && (Date.now() - window._lastAsk.at) < 4000) rkAv = rkAutoVoiceCmd(window._lastAsk.text); } catch (eAvL) {}
+      try { if (window._lastAsk && (Date.now() - window._lastAsk.at) < 4000) rkAv = rkSpeakCmd(window._lastAsk.text); } catch (eAvL) {}
     }
-    if (rkAv === 'off') {
+    if (rkAv === 'read') { awaiting = ''; try { rkTtsRead(); } catch (eAvR) {} return; }
+    if (rkAv === 'stop') {
       awaiting = '';
-      rkAutoVoiceSet(false);
-      try { setToast('🔇 자동 음성안내를 껐어요. 답변은 화면으로만 보여 드리고, 필요하면 말풍선의 🔊 음성으로 듣기를 눌러 주세요.'); } catch (eAv3) {}
+      /* v74 — 읽던 소리가 있으면 멈추고, 아무것도 읽지 않는 중이면 '음성으로 실행'을 끈다 */
+      var rkWasSpeak = false;
+      try { rkWasSpeak = !!(window.speechSynthesis && window.speechSynthesis.speaking); } catch (eSp0) {}
+      rkTtsStop(true);
+      if (!rkWasSpeak && rkHfOn) {
+        try { rkHfSet(false); } catch (eHf0) {}
+        try { setToast('🎙️ 음성으로 실행을 껐어요. 다시 켜려면 “계속 듣기”라고 하세요.'); } catch (eHf1) {}
+      } else {
+        try { setToast('⏹️ 음성 안내를 멈췄어요.'); } catch (eHf2) {}
+      }
       return;
     }
-    if (rkAv === 'on') {
+    if (rkAv === 'auto-off') {
       awaiting = '';
-      var rkSpoken = rkSpeakLastAnswer();
-      rkAutoVoiceSet(true);
-      try {
-        setToast(rkSpoken
-          ? '🔊 자동 음성안내를 켰어요. 방금 답변을 읽어 드릴게요.'
-          : '🔊 자동 음성안내를 켰어요. 이제 답변을 소리로도 읽어 드려요.');
-      } catch (eAv4) {}
+      rkAutoVoiceSet(false);
+      try { setToast('🔇 자동 음성안내는 꺼져 있어요. 답변은 화면으로만 보여 드리고, “음성으로 듣기”라고 하시면 읽어 드려요.'); } catch (eAv3) {}
+      return;
+    }
+    if (rkAv === 'auto-on') {
+      awaiting = '';
+      try { setToast('자동 음성안내는 쓰지 않아요. “음성으로 듣기”라고 하실 때만 읽어 드립니다.'); } catch (eAv4) {}
       return;
     }
   } catch (eAv) {}
@@ -30438,8 +30583,11 @@ function respond(text) {
       return;
     }
   }
-  var rkNvi = naviIntent(rkNavAsk);
-  if (!rkNvi) rkNvi = naviIntent(String(text || ''));
+  /* v74 — '~까지 요금'·'견인 요금'처럼 요금을 묻는 말은 길안내로 새지 않는다
+     (목적지까지 거리로 낸 견적은 위 naviDistanceRun 이 이미 처리한다) */
+  var rkFeeTalk = /요금|비용|얼마|견적|가격|렉카|견인/.test(low);
+  var rkNvi = rkFeeTalk ? null : naviIntent(rkNavAsk);
+  if (!rkNvi && !rkFeeTalk) rkNvi = naviIntent(String(text || ''));
   if (rkNvi) { awaiting = ''; naviRun(rkNvi, rkNavAsk || String(text || '')); return; }
 
   /* 방금 추천한 주변 장소에 이어지는 요청 — 전화번호 | 전화 연결 | 길안내 */
