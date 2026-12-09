@@ -6578,10 +6578,12 @@
   }
   /* v69(#29289) — 로고 둘레로 레드 → 골드 → 오션블루 → 에메랄드 → 바이올렛 빛이
      9초에 한 바퀴 천천히 돌고, 바깥 글로우도 같은 박자로 색을 바꾼다(로고 알맹이는 그대로). */
-  .act-talk .talk-wave,
-  .big-call .talk-wave { overflow: visible; }
-  .act-talk .talk-wave::before,
-  .big-call .talk-wave::before {
+  .act-talk .talk-wave { overflow: visible; }
+  /* v70(#29820) — 빨간 '대표번호 1599-4984' 버튼의 렉카연대 로고는 색 링·글로우 없이
+     깔끔한 고정 원형으로 둔다(움직임·색 변화 없음). 파장 애니메이션은 '음성으로 실행' 알약에만. */
+  .big-call .talk-wave::before,
+  .big-call .talk-wave::after { content: none; animation: none; background: none; }
+  .act-talk .talk-wave::before {
     content: '';
     position: absolute;
     inset: -4px;
@@ -6595,8 +6597,7 @@
     animation: talkLogoSpin 9s linear infinite;
     pointer-events: none;
   }
-  .act-talk .talk-wave::after,
-  .big-call .talk-wave::after {
+  .act-talk .talk-wave::after {
     content: '';
     position: absolute;
     inset: -7px;
@@ -6621,9 +6622,7 @@
   /* 움직임을 줄여 달라고 한 기기에서는 색만 은은히 고정 */
   @media (prefers-reduced-motion: reduce) {
     .act-talk .talk-wave::before,
-    .act-talk .talk-wave::after,
-    .big-call .talk-wave::before,
-    .big-call .talk-wave::after { animation: none; }
+    .act-talk .talk-wave::after { animation: none; }
   }
   .act-talk .talk-wave svg { width: 18px; height: 18px; display: block; color: #047857; stroke-width: 1.9; }
   body.chatting .act-row button.act-talk { padding: 8px 46px; }
