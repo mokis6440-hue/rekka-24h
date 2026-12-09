@@ -39521,6 +39521,10 @@ function flPhotoFile(input, slot) {
     rkFl.addPhotos[slot] = url;
     flPaintAddPhotos();
     flSet('fl-add-state', '📷 ' + (slot === 'front' ? '전면(번호판)' : '측면(차체)') + ' 사진을 넣었어요. [💾 차량 저장]을 누르면 서버에 함께 보관합니다.');
+    /* 전면(번호판) 사진이면 차량번호를 저절로 한 번 읽어 본다 */
+    if (slot === 'front' && flE('fl-add-no') && !String(flE('fl-add-no').value || '').trim()) {
+      try { flOcrRunFile(f); } catch (eOc) {}
+    }
   });
 }
 function flPaintAddPhotos() {
@@ -39556,6 +39560,11 @@ function flOcrProg(pct, msg) {
 function flOcrFile(input) {
   var f = input && input.files && input.files[0];
   try { if (input) input.value = ''; } catch (e) {}
+  if (!f) return;
+  flOcrRunFile(f);
+}
+/* 사진 파일 하나로 차량번호 읽기 — 전면(번호판) 사진을 넣으면 저절로도 한 번 읽는다 */
+function flOcrRunFile(f) {
   if (!f) return;
   if (rkFl.ocrBusy) { try { setToast('지금 번호를 읽고 있어요. 잠시만 기다려 주세요.'); } catch (e) {} return; }
   rkFl.ocrBusy = true;
