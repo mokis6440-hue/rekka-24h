@@ -14132,6 +14132,8 @@ function addBub(kind, text) {
     full = paraFormat(text);
     d._fullText = full;                 /* 완성 원문 — 읽기 | 문자 | 복사 | 재안내가 쓰는 원본 */
     rememberAiReply(full);
+    /* v76 — AI 두뇌가 앞선 답변까지 기억하고 이어 갈 수 있게 대화에 남긴다(로딩 안내는 뺀다) */
+    if (!loading) { try { if (typeof rkAiHistPush === 'function') rkAiHistPush('assistant', text); } catch (eAh76) {} }
   } else {
     d.textContent = text;
   }
@@ -14244,6 +14246,158 @@ function rememberAiReply(text) {
 function rememberAiSpeech(text) {
   var r = window._lastAiReply;
   if (r && Date.now() - (r.at || 0) < 5000) r.speech = String(text == null ? '' : text);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v76 — 🧠 AI 두뇌 (Cloudflare Worker 중계 + OpenAI gpt-4o-mini)
+   · 화면·길안내·전화·문자·카메라·계산·원스톱 표처럼 확실한 명령은 v75 규칙이 먼저 즉시 실행한다.
+   · 규칙으로 잡히지 않는 자유로운 대화·복합 맥락·모호한 표현만 Worker 에 묻는다
+     (최근 대화 8턴 + 직전 견적 + 현재 위치·날씨를 함께 보낸다).
+   · Worker 호출이 실패하거나 5초를 넘기거나 잔액이 0원({fallback:true})이면
+     에러를 보여 주지 않고 곧바로 100% 기존 v75 답변으로 자동 전환한다.
+   · OpenAI 키는 Worker 의 Secret 에만 있다 — 이 앱(공개 코드)에는 절대 들어가지 않는다.
+   ══════════════════════════════════════════════════════════════════════════ */
+var RK_AI_URL = 'https://rekka-ai-proxy.mokis6440.workers.dev';
+var RK_AI_TIMEOUT = 5000;          /* 5초 안에 답이 없으면 바로 v75 답변으로 (끊김 없이) */
+var rkAiHist = [];                 /* 최근 대화 [{role, content}] — 최대 16개(8턴) 보관 */
+var rkAiBusy = false;              /* 한 번에 한 요청만 */
+var rkAiInner = false;             /* AI 가 넘긴 명령을 규칙 엔진으로 실행하는 중 — 다시 AI 로 가지 않는다 */
+var rkAiDownUntil = 0;             /* 잔액 소진·키 오류 뒤에는 잠시 조용히 v75 로만 답한다 */
+
+/* 대화 기억 — 고객이 한 말과 AI 답변을 최근 8턴까지 남긴다 */
+function rkAiHistPush(role, text) {
+  try {
+    var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    if (role === 'assistant') {
+      if (/확인하고 있습니다|잠시만 기다려|연결하고 있어요/.test(t)) return;   /* 진행 중 안내는 맥락에서 뺀다 */
+      t = t.slice(0, 300);
+    } else {
+      t = t.slice(0, 200);
+    }
+    rkAiHist.push({role: role, content: t});
+    while (rkAiHist.length > 16) rkAiHist.shift();
+  } catch (e) {}
+}
+
+/* Worker 에 함께 보낼 참고 정보 — 현재 위치 · 날씨 · 직전 견적 */
+function rkAiCtxText() {
+  var out = {locationName: '', weatherText: '', lastQuote: ''};
+  try { out.locationName = String((wxHero && wxHero.area) || ''); } catch (e1) {}
+  try { if (!out.locationName && wmGeo && wmGeo.place) out.locationName = String(wmGeo.place); } catch (e2) {}
+  try { out.weatherText = (typeof wxText === 'function') ? String(wxText() || '') : ''; } catch (e3) {}
+  try {
+    var c = window._lastQuoteCtx;
+    if (c && c.tier) {
+      var f = FEE[c.tier - 1] || null;
+      var s = (f ? f.name + '(' + f.range + ')' : c.tier + '구간');
+      s += ' · ' + (c.km ? (Math.round(c.km * 10) / 10) + 'km' : '거리 미입력');
+      if (c.hwy) s += ' · 고속도로 본선';
+      if (c.night) s += ' · 야간';
+      if (c.holiday) s += ' · 휴일';
+      if (c.wx) s += ' · 악천후';
+      out.lastQuote = s;
+    }
+  } catch (e4) {}
+  return out;
+}
+
+/* AI 없이(또는 AI 가 실패했을 때) 답하는 v75 그대로의 답변 */
+function rkAiRuleFallback(low) {
+  try {
+    if (isBizAsk(low)) replyVersatile(low);
+    else replyLife(low);
+  } catch (e) {}
+}
+
+/* AI 가 알아들은 실행 명령을 v75 규칙 엔진에 그대로 넘긴다(요금·화면은 규칙이 계산한다) */
+function rkAiRun(cmd) {
+  rkAiInner = true;
+  try { respond(String(cmd || '')); } catch (e) {}
+  rkAiInner = false;
+}
+
+/* AI 답변 처리 — 실행 명령이면 규칙으로 넘기고, 일반 대화면 그대로 보여 주고 읽어 준다 */
+function rkAiShow(j) {
+  var reply = String(j.reply || '').trim();
+  var intent = String(j.intent || 'chat');
+  var cmd = String(j.command || '').trim();
+  var act = (intent === 'navi' || intent === 'call' || intent === 'sms' || intent === 'quote'
+          || intent === 'consent' || intent === 'calc' || intent === 'camera' || intent === 'close');
+  if (act && cmd) { rkAiRun(cmd); return; }               /* 확실한 실행 — v75 가 화면·요금을 만든다 */
+  if (intent === 'quote') { rkAiRun('견적'); return; }    /* 차종·거리가 없으면 규칙이 차종을 여쭌다 */
+  if (!reply) return;
+  addBub('ai', reply);                                   /* addBub 이 대화 기억에도 남긴다 */
+  try { say(reply); } catch (eS) {}
+}
+
+/* 규칙에 안 잡힌 말 → AI 두뇌. true 를 돌려주면 응답은 비동기로 이어진다 */
+function rkAiAsk(text, low) {
+  if (!RK_AI_URL || rkAiInner) return false;
+  if (Date.now() < rkAiDownUntil) return false;           /* 잔액 소진 뒤 — 곧바로 v75 로 */
+  if (rkAiBusy) return false;
+  var q = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+  if (!q || q.length > 200) return false;
+
+  var ctx = rkAiCtxText();
+  var hist = rkAiHist.slice(-8);
+  /* 지금 말한 것과 같은 마지막 발언은 중복이니 뺀다 */
+  try {
+    var lastH = hist[hist.length - 1];
+    if (lastH && lastH.role === 'user' && String(lastH.content || '').trim() === q) hist = hist.slice(0, -1);
+  } catch (eH) {}
+
+  var done = false, ctl = null, timer = null;
+  try { if (window.AbortController) ctl = new AbortController(); } catch (eC) { ctl = null; }
+  rkAiBusy = true;
+
+  function finFail(reason) {
+    if (done) return;
+    done = true;
+    rkAiBusy = false;
+    try { if (timer) clearTimeout(timer); } catch (eT) {}
+    try { console.warn('[RK-AI] 폴백:', reason); } catch (eW) {}
+    if (reason === 'quota_exhausted' || reason === 'unauthorized' || reason === 'forbidden'
+        || reason === 'payment_required' || reason === 'no_api_key') {
+      rkAiDownUntil = Date.now() + 10 * 60 * 1000;        /* 잔액 0원·키 문제 — 10분은 조용히 v75 로만 */
+    } else {
+      rkAiDownUntil = Date.now() + 30 * 1000;             /* 그 밖의 실패는 30초 쉬었다 다시 시도 */
+    }
+    rkAiRuleFallback(low);                                /* 에러 표시 없이 기존 답변으로 */
+  }
+
+  try {
+    timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (eA) {} }, RK_AI_TIMEOUT);
+    fetch(RK_AI_URL, {
+      method: 'POST',
+      mode: 'cors',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        query: q,
+        history: hist,
+        lastQuote: ctx.lastQuote,
+        locationName: ctx.locationName,
+        weatherText: ctx.weatherText
+      }),
+      signal: ctl ? ctl.signal : undefined
+    }).then(function (r) {
+      if (!r || !r.ok) throw new Error('http_' + (r ? r.status : 0));
+      return r.json();
+    }).then(function (j) {
+      if (done) return;
+      if (!j || j.fallback === true || !j.reply) { finFail((j && j.reason) || 'fallback'); return; }
+      done = true;
+      rkAiBusy = false;
+      try { if (timer) clearTimeout(timer); } catch (eT2) {}
+      rkAiShow(j);
+    }).catch(function (e) {
+      finFail(/abort/i.test(String((e && e.message) || '')) ? 'timeout' : 'network');
+    });
+  } catch (eX) {
+    finFail('exception');
+    return false;
+  }
+  return true;
 }
 
 /* 긴 답변은 끝이 아니라 처음부터 읽히게 하고, 짧으면 맨 아래로 내린다.
@@ -31028,6 +31182,8 @@ function rkSmsBlankRun() {
 }
 
 function respond(text) {
+  /* v76 — AI 두뇌가 대화 맥락을 이어 갈 수 있게 고객이 한 말을 남긴다(AI 가 넘긴 명령 실행 중은 뺀다) */
+  try { if (typeof rkAiHistPush === 'function' && !rkAiInner) rkAiHistPush('user', text); } catch (eUh76) {}
   var low = text.toLowerCase().replace(/\s+/g, ' ');
   /* v74 — "첫화면"·"첫화면 이동"·"전체닫기"·"이전"은 상담·계속 듣기 중에도
      맨 먼저 알아듣는다(열린 창·카드·칩을 모두 걷고 첫 화면·TV 영상으로 돌아간다). */
@@ -32027,6 +32183,9 @@ function respond(text) {
   }
 
   awaiting = '';
+  /* v76 — 규칙으로 잡히지 않은 자유로운 대화·복합 맥락·모호한 표현은 AI 두뇌가 답한다.
+     Worker 가 실패·타임아웃·잔액소진이면 그 안에서 조용히 아래 v75 답변으로 넘어간다(에러 표시 없음). */
+  if (rkAiAsk(text, low)) return;
   /* 본업(자동차) 질문만 상세 안내, 그 밖의 일상 질문은 묻는 것만 짧게 답한다 */
   if (isBizAsk(low)) replyVersatile(low);
   else replyLife(low);
