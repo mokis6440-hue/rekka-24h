@@ -23795,7 +23795,7 @@ function rkSirenStopSound() {
 /* 사이렌 한 번 — wail 두 번 위에 yelp 세 번. 두 겹 톤을 로우패스로 눌러 귀에 거슬리지 않게. */
 function rkSirenTone(ctx, level) {
   rkSirenStopSound();                             /* 겹쳐 울리지 않게 이전 소리만 걷는다(반복 예약은 유지) */
-  level = Math.max(0.0015, Math.min(0.15, rkTvNum(level, 0.12) * 0.25));
+  level = Math.max(0.045, Math.min(0.28, rkTvNum(level, 0.12) * 1.4));
   var t0 = ctx.currentTime + 0.04;
   var len = RK_SIREN_LEN;
   var master = ctx.createGain();
