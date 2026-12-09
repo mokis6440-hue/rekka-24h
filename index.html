@@ -2056,6 +2056,7 @@
      v48(#24622) — 예전에는 overflow-y:visible 이라, 긴 답변 말풍선이 46vh 칸을 넘어 아래
      '실시간 반응형 상담' 막대·입력창·대표번호 버튼 위로 흘러내려 글씨가 겹쳐 보였다.
      이제는 칸 안에서만 보이고(넘치면 그 안에서 스크롤) 줄어들 수 있게 해 어떤 상태에서도 겹치지 않는다. */
+  body:not(.chatting) .log .bub:not(.hello) { display: none !important; }
   body:not(.chatting) .log {
     flex: 0 1 auto;
     min-height: 0;
@@ -15745,11 +15746,12 @@ function addBub(kind, text) {
   try { refreshLastBotActions(); } catch (e) {}
   /* v77 — 자막으로 답한 뒤 '음성으로 실행'이 꺼져 있으면 한 번 '서로 대화할까요?' 하고 물어본다 */
   try { if (kind === 'ai' && !loading && String(text == null ? '' : text).trim()) rkChatAskSchedule(); } catch (eCA) {}
-  /* v168 — 첫 화면이 아닌 대화·안내 상황에서는 영상 탭을 숨기고 화면을 확장한다 */
+  /* v168·v171 — 첫 화면이 아닌 대화·안내 상황에서는 영상 탭을 무조건 숨기고 화면을 확장한다 */
   try {
     if (String(kind || '').indexOf('hello') < 0 && !d.classList.contains('hello')) {
       document.body.classList.remove('stage-forced');
-      if (typeof rkEnterChat === 'function' && typeof rkView !== 'undefined' && rkView !== 'chat') rkEnterChat();
+      document.body.classList.add('chatting');
+      if (typeof rkEnterChat === 'function') rkEnterChat(false);
     }
   } catch (eEC) {}
   scrollBubIntoRead(log, d);
@@ -35939,7 +35941,7 @@ updateReportPreview();
         var it = parsed.items[i];
         if (!it || !it.t) continue;
         var d = document.createElement('div');
-        d.className = 'bub ' + (it.k === 'me' ? 'me' : 'ai');
+        d.className = 'bub ' + (it.k === 'me' ? 'me' : 'ai') + ' rk-restored';
         if (it.k === 'me') {
           d.textContent = it.t;
           if (typeof rkVehRememberText === 'function') rkVehRememberText(it.t);
