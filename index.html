@@ -24247,10 +24247,15 @@ function rkTvPreload() {
 
 /* 0.48초 남았는지 살피다가, 다음 레이어가 준비되면 크로스페이드로 넘어간다 */
 function rkTvMaybeXfade() {
-  if (rkTv.mode !== 'tv' || rkTv.xfade) return;
+  if (rkTv.mode !== 'tv') return;
   var els = rkTvLayers();
   if (els.length < 2 || RK_TV_SCENES.length <= 1) return;
   var from = els[rkTv.act];
+  try {
+    var cap = document.getElementById('tv-end-cap');
+    if (cap) cap.classList.toggle('on', rkTv.i === 8 && !!from && rkTvNum(from.currentTime, 0) >= 4.8);
+  } catch (eCap) {}
+  if (rkTv.xfade) return;
   if (!from || from.paused || from.ended) return;
   var d = rkTvNum(from.duration, 0);
   if (!(d > 0)) return;
