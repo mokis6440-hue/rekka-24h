@@ -23706,11 +23706,11 @@ function rkSirenTone(ctx, level) {
   var master = ctx.createGain();
   var lp = ctx.createBiquadFilter();
   lp.type = 'lowpass';
-  lp.frequency.setValueAtTime(980, t0);
-  lp.Q.setValueAtTime(0.5, t0);
+  lp.frequency.setValueAtTime(1650, t0);
+  lp.Q.setValueAtTime(0.6, t0);
   var hp = ctx.createBiquadFilter();
   hp.type = 'highpass';
-  hp.frequency.setValueAtTime(220, t0);
+  hp.frequency.setValueAtTime(300, t0);
   lp.connect(hp);
   hp.connect(master);
   master.connect(ctx.destination);
@@ -23727,22 +23727,32 @@ function rkSirenTone(ctx, level) {
     vg.gain.setValueAtTime(g, t0);
     o.connect(vg);
     vg.connect(lp);
-    o.frequency.setValueAtTime(520 * mul, t0);
+    o.frequency.setValueAtTime(640 * mul, t0);
     try { o.start(t0); o.stop(t0 + len + 0.06); } catch (e2) {}
     oscs.push(o);
   }
-  voice(1, 1, 'sine');            /* 본음 — 부드럽고 묵직한 사인파 */
-  voice(1.5, 0.18, 'sine');       /* 5도 배음 — 유럽식 투톤 깊이감 */
-  function stepTone(at, f) {
+  voice(1, 1, 'triangle');        /* 본음 — 부드러운 삼각파 */
+  voice(2, 0.26, 'sine');         /* 한 옥타브 위 — 쌩~ 하는 공기감 */
+  voice(1.5, 0.14, 'sine');       /* 딸림음 — 두 겹 톤 */
+  function sweep(at, dur, f1, f2) {
     for (var i = 0; i < oscs.length; i++) {
       var o = oscs[i], mul = o.__mul || 1;
-      try { o.frequency.setTargetAtTime(f * mul, t0 + at, 0.03); } catch (e) {}
+      try {
+        o.frequency.setValueAtTime(f1 * mul, t0 + at);
+        o.frequency.linearRampToValueAtTime(f2 * mul, t0 + at + dur);
+      } catch (e) {}
     }
   }
-  /* 묵직한 유럽식 Hi-Lo 투톤 ("빠~오~ 빠~오~", 520Hz ↔ 390Hz) */
-  stepTone(0.00, 520); stepTone(0.45, 390);
-  stepTone(0.90, 520); stepTone(1.35, 390);
-  stepTone(1.80, 520); stepTone(2.15, 390);
+  /* 뾱! 뾱! — 경찰 싸이렌 2연타 chirp (0 ~ 0.34초) */
+  sweep(0.00, 0.11, 920, 1580);
+  sweep(0.16, 0.11, 920, 1580);
+  /* 경찰 삐용삐용(Hi-Lo / Yelp) — 0.36초부터 */
+  sweep(0.36, 0.22, 680, 1280); sweep(0.58, 0.22, 1280, 680);
+  sweep(0.80, 0.22, 680, 1280); sweep(1.02, 0.22, 1280, 680);
+  /* yelp — 860 ↔ 1340Hz 빠르게 마무리 */
+  sweep(1.26, 0.14, 860, 1340); sweep(1.40, 0.14, 1340, 860);
+  sweep(1.54, 0.14, 860, 1340); sweep(1.68, 0.14, 1340, 860);
+  sweep(1.82, 0.16, 860, 1340); sweep(1.98, 0.28, 1340, 740);
   rkSiren.master = master;
   rkSiren.nodes = oscs;
 }
