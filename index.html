@@ -6392,6 +6392,27 @@
   }
   .act-handsfree .hf-ic { font-size: 12.5px; line-height: 1; filter: grayscale(1); opacity: .72; }
   .act-handsfree .hf-tx { white-space: nowrap; }
+  /* v70(#30050) — '음성으로 실행' 글씨에 색이 시간차로 부드럽게 흐른다 */
+  .act-handsfree .hf-tx {
+    background: linear-gradient(90deg, #0f172a, #0284c7, #059669, #7c3aed, #0f172a);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: hfTextFlow 6s linear infinite;
+  }
+  @keyframes hfTextFlow {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+  .act-handsfree.on .hf-tx { animation-duration: 3.4s; }
+  @media (prefers-reduced-motion: reduce) {
+    .act-handsfree .hf-tx {
+      animation: none; background: none; color: #64748b; -webkit-text-fill-color: currentColor;
+    }
+    .act-handsfree.on .hf-tx { color: #047857; }
+  }
   .act-handsfree .hf-st { font-size: 10.5px; font-weight: 900; color: #94a3b8; }
   .act-handsfree .hf-sw {
     position: relative;
@@ -6463,6 +6484,28 @@
     72%  { opacity: .12; }
     100% { transform: scale(3.6); opacity: 0; }
   }
+  /* v70(#30041 · #30044) — 오른쪽 스위치 동그라미에도 같은 전파 파장 (왼쪽 마이크와 좌우 대칭) */
+  .act-handsfree .hf-sw::after {
+    content: '';
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 11px; height: 11px;
+    margin: -5.5px 0 0 -5.5px;      /* 스위치 가운데에서 사방으로 퍼진다 */
+    border-radius: 50%;
+    border: 1.5px solid rgba(100, 116, 139, .6);
+    opacity: 0;
+    pointer-events: none;
+    animation: hfWave 3.6s ease-out infinite;
+    animation-delay: 1.8s;
+  }
+  .act-handsfree.on .hf-sw::after,
+  .act-handsfree.live .hf-sw::after {
+    border-color: rgba(5, 150, 105, .95);
+    border-width: 2px;
+    box-shadow: 0 0 7px rgba(16, 185, 129, .55);
+    animation-duration: 2s;
+    animation-delay: .9s;
+  }
   .act-handsfree.on { animation: hfGlow 2.6s ease-in-out infinite; }
   @keyframes hfGlow {
     0%, 100% { box-shadow: 0 0 0 1px rgba(16, 185, 129, .16), 0 2px 8px rgba(16, 185, 129, .22); }
@@ -6470,6 +6513,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .act-handsfree::before, .act-handsfree::after { animation: none; opacity: 0; }
+    .act-handsfree .hf-sw::after { animation: none; opacity: 0; }
     .act-handsfree.on { animation: none; }
   }
   /* 다시 말하기 | 좌우로 꽉 차는 긴 막대바 | 산뜻한 에메랄드 민트 그라데이션
@@ -15525,10 +15569,10 @@ function navDestOpen(d) {
 /* ══ v49(#24901 · #24875 · #24889 · #24914) 🧭 내비게이션 실행 창 ══
    "안산 약국 갈 건데, 내비 실행해 줘" / "목감동 204-8, 길 안내 해줘"처럼
    장소나 주소 + 내비 | 길안내를 말하면 가장 가까운 곳을 찾아 창을 바로 연다. */
-var NAVI_RE = /내비|네비|내비게이션|길\s*안내|길안내|경로\s*안내|경로안내|길\s*가르|길\s*알려|티\s*맵|카카오\s*내비|가는\s*길|가는\s*법/;
+var NAVI_RE = /내비|네비|내비게이션|길\s*안내|길안내|경로\s*안내|경로안내|길\s*가르|길\s*알려|티\s*맵|팀\s*앱|tmap|카카오\s*내비|가는\s*길|가는\s*법/i;
 /* v50(#25377) — '안산 약국 내비'처럼 내비 | 네비만 붙여도 길안내 요청으로 본다 */
-var NAVI_ACT_RE = /실행|켜|열|시작|출발|안내|가자|가줘|가\s*줘|갈\s*건데|갈건데|가야|부탁|해\s*줘|해줘|줘|보내|데려다|가는\s*길|가는\s*법|내비|네비|내비게이션/;
-var NAVI_STRIP = /내비게이션|내비|네비|카카오\s*내비|티\s*맵|길\s*안내|길안내|경로\s*안내|경로안내|길\s*가르|길\s*알려|가는\s*길|가는\s*법/g;
+var NAVI_ACT_RE = /실행|켜|열|시작|출발|안내|가자|가줘|가\s*줘|갈\s*건데|갈건데|가야|부탁|해\s*줘|해줘|줘|보내|데려다|가는\s*길|가는\s*법|내비|네비|내비게이션|티\s*맵|팀\s*앱|tmap/i;
+var NAVI_STRIP = /내비게이션|내비|네비|카카오\s*내비|티\s*맵|팀\s*앱|tmap|길\s*안내|길안내|경로\s*안내|경로안내|길\s*가르|길\s*알려|가는\s*길|가는\s*법/gi;
 var NAVI_VERB = /(?:실행\s*해?\s*줘|실행|켜\s*줘|켜줘|켜|열\s*어?\s*줘|열어줘|열어|열|시작\s*해?\s*줘|시작|안내\s*해?\s*줘|안내해|안내|가자|가\s*줘|가줘|갈\s*건데|갈건데|가야|부탁해|부탁|해\s*줘|해줘|좀|줘)/g;
 var naviCur = null, naviPrefer = '', lastNavTarget = null;   /* lastNavTarget — 직전에 확인한 목적지 */
 
@@ -15563,11 +15607,11 @@ function naviIntent(raw) {
     var cand = naviCleanDest(mv[1]);
     if (!cand || cand.length < 2 || /^(?:그렇게|이렇게|저렇게|다시|지금|빨리|그냥|먼저|일단)$/.test(cand)) return null;
     if (/견인|요금|견적|구난|출발지|계산|상담|문의|전화|날씨|질문|대화|작업|운행|출동|배터리|타이어/.test(cand)) return null;
-    return {kind: 'place', q: cand, prefer: /티\s*맵|tmap/i.test(t) ? 'tmap' : ''};
+    return {kind: 'place', q: cand, prefer: /티\s*맵|팀\s*앱|tmap/i.test(t) ? 'tmap' : ''};
   }
   if (!NAVI_ACT_RE.test(low)) return null;
   if (/(뭐가|무엇|추천|어떤|차이|설치|업데이트|사용법|어때)/.test(low) && !/(갈\s*건데|가자|가줘)/.test(low)) return null;
-  var prefer = /티\s*맵|tmap/i.test(t) ? 'tmap' : '';
+  var prefer = /티\s*맵|팀\s*앱|tmap/i.test(t) ? 'tmap' : '';
   var body = naviTargetText(t);
   if (!body) return {kind: 'reuse', prefer: prefer};
   var addr = naviAddressIn(t);
@@ -15885,7 +15929,7 @@ function naviGeocode(q, cb, strict, fast) {
    일반 네이버·구글 검색으로 보내지 않고 위치를 찾아 '📍 … 길 안내 해 드릴까요?' [예 | 아니오] 창을 띄운다. */
 var RK_PLACE_TAIL_RE = /(?:초등학교|중학교|고등학교|대학교|초등|중등|고등|시청|구청|군청|도청|주민센터|터미널|휴게소|공항|백화점|아울렛|아웃렛|프라자|플라자|병원|의원|공원|마트|시장|대교|교차로|로터리|로타리|나들목|인터체인지|학교|IC|JC|역|항|초|중|고)$/i;
 var RK_PLACE_BARE = /^(?:초|중|고|역|항|학교|초등학교|중학교|고등학교|마트|시장|공원|병원|의원|공항|터미널|휴게소|시청|구청|군청|도청|주민센터|대교|교차로|로터리|로타리|나들목|인터체인지|백화점|아울렛|아웃렛|프라자|플라자|ic|jc)$/i;
-var RK_PLACE_STOP_RE = /견인|구난|요금|비용|얼마|견적|출동|렉카|크레인|타이어|배터리|밧데리|잠금|폐차|보험|수리|정비|공업사|고장|시동|사고|전복|침수|빠졌|날씨|기상|전화|번호|상담|문의|예약|배달|택배|알려|찾아|검색|추천|어때|뭐|무엇|왜|어떻게|언제|누구|몇|어디|가자|가줘|갈래|출발|도착|내비|네비|길\s*안내|티\s*맵|해\s*줘|해줘|주세요|합니다|입니다|이에요|예요|싶어|있어|없어|할래|줄래|고마워|고맙|감사|안녕|반가|수고|잘가|축하|미안|괜찮|네네|오케이|알겠/;
+var RK_PLACE_STOP_RE = /견인|구난|요금|비용|얼마|견적|출동|렉카|크레인|타이어|배터리|밧데리|잠금|폐차|보험|수리|정비|공업사|고장|시동|사고|전복|침수|빠졌|날씨|기상|전화|번호|상담|문의|예약|배달|택배|알려|찾아|검색|추천|어때|뭐|무엇|왜|어떻게|언제|누구|몇|어디|가자|가줘|갈래|출발|도착|내비|네비|길\s*안내|티\s*맵|팀\s*앱|tmap|해\s*줘|해줘|주세요|합니다|입니다|이에요|예요|싶어|있어|없어|할래|줄래|고마워|고맙|감사|안녕|반가|수고|잘가|축하|미안|괜찮|네네|오케이|알겠/;
 
 /* 장소 이름만 단독으로 말했는지 — strong: 학교·역·시청처럼 끝낱말로 분명한 경우 */
 function naviPlaceNameOnly(raw) {
@@ -16258,7 +16302,10 @@ function naviOpenTarget(d, bub, label, ask) {
   }
   var text;
   if (d.lat != null) {
-    text = '🧭 ‘' + label + '’에서 가장 가까운 ‘' + d.name + '’을 도착지로 잡았어요.\n'
+    var sameName = false;
+    try { sameName = naviNorm(d.name) === naviNorm(label); } catch (eSn) {}
+    text = (sameName ? '🧭 ‘' + d.name + '’을 도착지로 잡았어요.\n'
+                     : '🧭 ‘' + label + '’에서 가장 가까운 ‘' + d.name + '’을 도착지로 잡았어요.\n')
       + '아래 🧭 내비게이션 실행 창에서 카카오내비 · 티맵 · 네이버지도 · 구글지도를 눌러 바로 출발하세요.';
   } else {
     text = '🧭 ‘' + label + '’의 좌표를 찾지 못했어요.\n아래 🧭 내비게이션 실행 창의 지도 앱에서 이름으로 검색해 길안내를 시작할 수 있습니다.';
@@ -16459,6 +16506,113 @@ function naviLaunch(kind) {
   naviWatch(kind, id);
 }
 
+/* ══ v70(#29833 · #29844 · #29858 · #29870 · #29882) 목적지 없는 "티맵 실행" → 안내 문구 + 🧭 티맵 바로 열기 + 60초 이어 듣기 ══
+   ① "티맵 실행·열어줘·화면·켜줘·티맵"(음성 인식이 '팀 앱'·'티 맵'으로 적어도)처럼 목적지가 없으면
+      앱을 강제로 띄우지 않고 "어디로 길안내를 해 드릴까요?" 말풍선 + [🧭 티맵 바로 열기] 버튼을 띄운다.
+   ② 그때부터 60초 동안(rkNaviWaitUntil) 다음 한 마디를 기억해, 텀을 두고 "정재초등학교"처럼
+      장소만 말해도 곧바로 지오코딩 → 티맵으로 이어진다.
+   ③ 목적지를 묻는 순간, '음성으로 실행'이 꺼져 있어도 이번 한 번은 자동으로 다시 듣는다(rkAutoListenOnce). */
+var RK_TMAP_WORD = /티\s*맵|팀\s*앱|tmap/i;
+var rkNaviWaitUntil = 0, rkNaviWaitPrefer = '';
+function rkTmapWord(t) { return RK_TMAP_WORD.test(String(t || '')); }
+
+/* 목적지 없이 티맵만 말했는지 — "티맵 실행" · "팀 앱 열어줘" · "티맵 화면" · "티맵" (목적지가 붙으면 false) */
+function rkTmapBareOnly(raw) {
+  var v = String(raw || '').replace(/[?!.,~…"'“”‘’]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!v) return false;
+  if (!rkTmapWord(v)) return false;
+  /* 티맵 이야기지만 실행 요청이 아닌 말(설치 | 업데이트 | 사용법 | 유료 | 꺼)은 건드리지 않는다 */
+  if (/설치|업데이트|버전|사용법|뭐야|뭐지|뭐예요|어때|차이|유료|요금|광고|삭제|지워|꺼|끄|종료|닫|노선|경로\s*저장/.test(v)) return false;
+  var rest = v.replace(RK_TMAP_WORD, ' ')
+    .replace(/실행해줘|실행해|실행|열어줘|열어|열|켜줘|켜|시작해|시작|띄워줘|띄워|띄우|보여줘|보여|화면|앱|좀|빨리|바로|부탁해|부탁|해줘|해|줘|가자|on/gi, ' ')
+    .replace(/으로|로|을|를|이|가|은|는|에|에서/g, ' ')
+    .replace(/\s+/g, '').trim();
+  return rest.length === 0;
+}
+
+/* 목적지를 물은 뒤 60초 안에 들어온 한 마디가 '장소 이름'인지 — 명령·질문·다른 용무는 흘려보낸다 */
+var RK_NAVI_WAIT_SKIP = /^(?:아니|아뇨|아니오|아니요|그만|그만해|취소|됐어|됐다|닫아|닫기|응|네|예|어|오케이|오케|좋아|그래|알겠어|시작|실행|출발|열어|켜|고마워|고맙|감사|안녕|잘가|수고|뭐|무엇|왜|어떻게|언제|누구|몇|어디)/;
+function rkNaviWaitDest(raw) {
+  var v = String(raw || '').replace(/[?!.,~…"'“”‘’]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!v) return null;
+  var flat = v.replace(/\s+/g, '');
+  if (flat.length < 2 || flat.length > 30) return null;
+  if (!/[가-힣]/.test(flat)) return null;
+  if (RK_NAVI_WAIT_SKIP.test(flat)) return null;
+  if (RK_PLACE_STOP_RE.test(v)) return null;                 /* 요금·견인·전화·날씨 같은 다른 용무 */
+  if (/내비|네비|카카오|구글|네이버지도|티맵|팀앱|tmap|설치|업데이트|요금|얼마|비용|견적|거리|톤|문자|보내|청구|정산|카메라|타임|음악|볼륨|소리|확대|축소/.test(v)) return null;
+  var q = v.replace(/(?:까지|으로|로|에|에서|부터)$/, '')
+           .replace(/\s*(?:길\s*안내해줘|길\s*안내|안내해줘|안내해|안내|가줘|가자|가|출발|찾아줘|찾아|검색해줘|검색|열어줘|띄워줘|보내줘|해줘|줘)$/, '')
+           .replace(/[?!.,~…]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!q || q.replace(/\s+/g, '').length < 2) return null;
+  var addr = naviAddressIn(q);
+  if (addr) return {kind: 'address', q: addr};
+  return {kind: 'place', q: q};
+}
+
+/* 목적지를 묻기 시작 — 60초 기억 + 이번 한 번만 자동으로 이어 듣기 */
+function rkNaviWaitOpen(prefer) {
+  rkNaviWaitUntil = Date.now() + 60000;
+  rkNaviWaitPrefer = prefer || '';
+  rkAutoListenOnce();
+}
+
+/* '음성으로 실행'이 꺼져 있어도, 방금 말로 물어온 후속 질문이면 한 번만 자동으로 듣는다 */
+var rkAutoListenArm = 0;
+function rkAutoListenOnce() {
+  if (rkHfOn) return;                                  /* 이미 계속 듣는 중 */
+  if (!(Date.now() - (window.__rkLastVoice || 0) < 5000)) return;   /* 글로 물었으면 자동 듣기 없음 */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  var my = ++rkAutoListenArm;
+  setTimeout(function () {
+    if (my !== rkAutoListenArm) return;
+    if (rkHfOn) return;
+    if (document.hidden) return;
+    if (typeof listening !== 'undefined' && listening) return;
+    if (typeof recog !== 'undefined' && recog) return;
+    try { if (rkCamIsOpen()) return; } catch (e) {}
+    try { setToast('🎙️ 이어서 목적지를 말씀해 주세요…'); } catch (e2) {}
+    try { vsState('🎙️ 이어서 목적지를 말씀해 주세요…', true); } catch (e3) {}
+    try { startListening(); } catch (e4) {}
+  }, 1200);
+}
+
+/* 목적지 없는 "티맵 실행" — 안내 말풍선 + 🧭 티맵 바로 열기 버튼(누르면 그때 앱을 연다) */
+function rkTmapAskBare() {
+  var bub = addBub('ai', '어디로 길안내를 해 드릴까요?' + '\n예) “안산 약국”, “목감동 204-8”'
+    + '\n목적지를 말씀하시면 티맵으로 바로 안내해 드리고, 티맵만 먼저 열려면 아래 버튼을 눌러 주세요.');
+  say('어디로 길안내를 해 드릴까요?');
+  if (bub) {
+    var row = bub.querySelector('.bub-acts');
+    if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'bub-act navi';
+    btn.textContent = '🧭 티맵 바로 열기';
+    btn.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); rkTmapOpenApp(); };
+    row.appendChild(btn);
+  }
+  rkNaviWaitOpen('tmap');
+}
+
+/* 티맵 앱만 실행 (목적지 없이) — 안드로이드 딥링크, 출발지를 알면 함께 넘긴다 */
+function rkTmapOpenApp() {
+  var o = navOrigin();
+  var url = o ? ('tmap://route?startname=' + encodeURIComponent('내 위치') + '&startx=' + o.lng + '&starty=' + o.lat)
+              : 'tmap://';
+  naviLastTry = 'tmap';
+  naviWatchId++;
+  var id = naviWatchId;
+  naviOpenApp(url);
+  setTimeout(function () {
+    if (id !== naviWatchId) return;
+    if (document.hidden) return;
+    setToast('티맵이 열리지 않았어요 — 아래 🧭 티맵 바로 열기 버튼을 한 번 더 눌러 주세요.');
+  }, 2600);
+  return true;
+}
+
 /* 요청 → 찾기 → 창 */
 function naviRun(intent, raw) {
   if (!intent) return;
@@ -16482,8 +16636,19 @@ function naviRun(intent, raw) {
       openNaviSheet({name: NAV_DEST.name, address: '', lat: NAV_DEST.lat, lng: NAV_DEST.lng});
       return;
     }
-    addBub('ai', '어디로 길안내를 해 드릴까요?\n예) “안산 약국”, “목감동 204-8”');
+    var rkNvBub = addBub('ai', '어디로 길안내를 해 드릴까요?\n예) “안산 약국”, “목감동 204-8”');
     say('어디로 길안내를 해 드릴까요?');
+    if (rkNvBub && intent.prefer === 'tmap') {
+      var rkNvRow = rkNvBub.querySelector('.bub-acts');
+      if (!rkNvRow) { rkNvRow = document.createElement('div'); rkNvRow.className = 'bub-acts'; rkNvBub.appendChild(rkNvRow); }
+      var rkNvBtn = document.createElement('button');
+      rkNvBtn.type = 'button';
+      rkNvBtn.className = 'bub-act navi';
+      rkNvBtn.textContent = '🧭 티맵 바로 열기';
+      rkNvBtn.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); rkTmapOpenApp(); };
+      rkNvRow.appendChild(rkNvBtn);
+    }
+    rkNaviWaitOpen(intent.prefer || '');     /* v70(#29844 · #29858) 60초 기억 + 이어 듣기 */
     return;
   }
   var label = intent.kind === 'address' ? intent.addr
@@ -16500,7 +16665,9 @@ function naviRun(intent, raw) {
   if (intent.kind === 'place') {
     /* v50(#25329) — '정지의 초등학교 길 안내'처럼 STT가 비틀어 적어도 공백·조사·발음 보정으로 다시 찾는다 */
     naviPlaceFind(intent.q, function (d) {
-      if (d) { naviOpenTarget({name: d.name || intent.q, address: d.address || '', lat: d.lat, lng: d.lng, alt: d.alt || []}, bub, intent.q, true); return; }
+      /* v70(#29882) — 티맵을 직접 말해 물어온 목적지면 [예 | 아니오]로 한 번 더 묻지 않고
+         바로 내비 창(티맵 자동 실행)으로 넘긴다. 그 밖의 장소는 지금처럼 확인 창을 먼저 띄운다. */
+      if (d) { naviOpenTarget({name: d.name || intent.q, address: d.address || '', lat: d.lat, lng: d.lng, alt: d.alt || []}, bub, intent.q, intent.prefer !== 'tmap'); return; }
       if (intent.cat) { naviCategorySearch(intent.cat, '', bub, intent.q); return; }
       naviOpenTarget({name: intent.q, address: '', lat: null, lng: null}, bub, intent.q, true);
     });
@@ -27474,6 +27641,7 @@ function phVoiceBlock(fbody) {
 function handleUser(raw, fromVoice) {
   var t = String(raw || '').trim();
   if (!t) return;
+  try { window.__rkLastVoice = fromVoice ? Date.now() : 0; } catch (eLv) {}   /* v70(#29858) — 말로 물었는지 */
   helloStop();
   /* v65(#28168) — 방금 찍은 사진·영상은 "보내줘" 한 마디로 번호 | 상황실로 바로 보낸다.
      ("어느 번호나 상황실?" 하고 기다리는 중이면 "010-…"·"상황실" 한 마디로 끝난다) */
@@ -28266,6 +28434,356 @@ function rkOpenSite(label, url) {
   return true;
 }
 
+/* ══ v70(#29899 · #29904 · #29907 · #29925 · #29938) 📱 앱 바로 열기 ══
+   "토스 열어줘" · "카톡 켜줘" · "쿠팡 실행" · "키움증권 화면" · "메시지 열어줘" · "연락처 열어줘"처럼
+   '열어·켜·실행·화면' 같은 동작말이 있을 때만 그 앱을 연다.
+   ("쿠팡 청구"·"카톡 전송"·"문자 보내"·"삼천당제약" 같은 기존 기능·질문 문장은 절대 가로채지 않는다)
+   크롬이 자동 이동을 막는 경우가 있어 말풍선에 [📱 ○○ 바로 열기] 버튼을 함께 둔다. */
+var RK_OPEN_APPS = [
+  /* ── 생활·금융·쇼핑 ── */
+  {key: /토스|toss/i, name: '토스', url: 'intent://launch#Intent;scheme=supertoss;package=viva.republica.toss;S.browser_fallback_url=https%3A%2F%2Ftoss.im;end'},
+  {key: /카카오\s?뱅크|카뱅/, name: '카카오뱅크', url: 'intent://launch#Intent;scheme=kakaobank;package=com.kakaobank.channel;end'},
+  {key: /카카오\s?톡|카톡|kakaotalk/i, name: '카카오톡', url: 'intent://launch#Intent;scheme=kakaotalk;package=com.kakao.talk;end'},
+  {key: /쿠팡|coupang/i, name: '쿠팡', url: 'intent://launch#Intent;scheme=coupang;package=com.coupang.mobile;S.browser_fallback_url=https%3A%2F%2Fm.coupang.com;end'},
+  {key: /배달의\s?민족|배민|baemin/i, name: '배달의민족', url: 'intent://launch#Intent;scheme=baemin;package=com.sampleapp;end'},
+  {key: /당근\s?마켓|당근|karrot/i, name: '당근', url: 'intent://launch#Intent;scheme=karrot;package=com.towneers.www;end'},
+  {key: /인스타\s?그램|인스타|instagram/i, name: '인스타그램', url: 'https://www.instagram.com'},
+  {key: /네이버\s?밴드|밴드|bandapp/i, name: '밴드', url: 'intent://launch#Intent;scheme=bandapp;package=com.nhn.android.band;S.browser_fallback_url=https%3A%2F%2Fband.us;end'},
+  /* ── 은행 ── */
+  {key: /kb\s?스타\s?뱅킹|스타\s?뱅킹|국민\s?은행|kb\s?뱅크/i, name: 'KB스타뱅킹', url: 'intent://launch#Intent;scheme=kBbank;package=com.kbstar.kbbank;end'},
+  {key: /신한\s?투자|신한\s?알파/, name: '신한투자증권', url: 'intent://launch#Intent;package=com.shinhaninvest.nsmts;end'},
+  {key: /신한\s?은행|쏠|신한\s?뱅크/i, name: '신한은행', url: 'intent://launch#Intent;scheme=shinhansbank;package=com.shinhan.sbanking;end'},
+  {key: /기업\s?은행|ibk|아이비케이/i, name: '기업은행', url: 'intent://launch#Intent;package=com.ibk.android.ionebank;end'},
+  /* ── 증권 ── */
+  {key: /키움|영웅문|kiwoom/i, name: '키움증권', url: 'intent://launch#Intent;package=com.kiwoom.heromts;end'},
+  {key: /미래에셋/, name: '미래에셋증권', url: 'intent://launch#Intent;package=com.miraeasset.trade;end'},
+  {key: /삼성\s?증권|엠팝/, name: '삼성증권', url: 'intent://launch#Intent;package=com.samsungpop.android.mpop;end'},
+  {key: /한국\s?투자|한투/, name: '한국투자증권', url: 'intent://launch#Intent;package=com.truefriend.neosmartarenewal;end'},
+  {key: /nh\s?투자|나무\s?증권/, name: 'NH투자증권', url: 'intent://launch#Intent;package=com.wooriwm.txsmart;end'},
+  {key: /kb\s?증권|마블\s?증권/, name: 'KB증권', url: 'intent://launch#Intent;package=com.kbsec.mts.iplustarngm2;end'},
+  {key: /하나\s?증권|원큐\s?프로/, name: '하나증권', url: 'intent://launch#Intent;package=com.hanaw.hts;end'},
+  /* ── 폰 기본 앱 (이름만 단독으로는 열지 않는다 — '열어/켜/화면'이 있을 때만) ── */
+  {key: /통화\s?기록|최근\s?통화|통화\s?목록|통화\s?내역/, name: '전화', url: 'tel:', bare: false,
+   note: '📞 전화 앱을 열게요. 보안상 최근 통화 목록은 전화 앱에서 ‘최근 기록’을 눌러 확인해 주세요.'},
+  {key: /메시지|문자|sms/i, name: '메시지', url: 'sms:', bare: false},
+  {key: /연락처|주소록|전화\s?번호부|contacts/i, name: '연락처',
+   url: 'intent://contacts/people#Intent;action=android.intent.action.VIEW;type=vnd.android.cursor.dir/contact;end', bare: false,
+   note: '📱 연락처 앱을 열게요. 안 열리면 폰의 기본 연락처 앱을 직접 눌러 주세요.'},
+  {key: /갤러리|사진첩|앨범/, name: '갤러리',
+   url: 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_GALLERY;end', bare: false,
+   note: '📱 갤러리(사진첩) 앱을 열게요. 안 열리면 폰의 기본 사진 앱을 직접 눌러 주세요.'},
+  {key: /캘린더|일정\s?앱|달력/, name: '캘린더',
+   url: 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_CALENDAR;end', bare: false,
+   note: '📱 캘린더 앱을 열게요. 안 열리면 폰의 기본 일정 앱을 직접 눌러 주세요.'},
+  {key: /전화\s?앱|다이얼|전화\s?열|전화\s?켜/, name: '전화', url: 'tel:', bare: false,
+   note: '📞 전화 앱을 열게요. 최근 통화 기록은 전화 앱에서 ‘최근 기록’을 눌러 확인해 주세요.'}
+];
+
+function rkOpenApp(app) {
+  var url = app.url, note = app.note || ('📱 ' + app.name + ' 앱을 열고 있어요. 안 열렸으면 아래 버튼을 한 번 눌러 주세요.');
+  var log = document.getElementById('v-log');
+  if (log) {
+    try {
+      var d = document.createElement('div');
+      d.className = 'bub ai';
+      var tx = document.createElement('span');
+      tx.className = 'bub-tx';
+      tx.textContent = note;
+      d.appendChild(tx);
+      var a = document.createElement('a');
+      a.className = 'bub-act';
+      a.href = url;
+      a.rel = 'noopener';
+      if (/^https?:/i.test(url)) a.target = '_blank';   /* 웹 주소는 새 탭으로 — 앱 화면이 넘어가지 않게 */
+      a.textContent = '📱 ' + app.name + ' 바로 열기';
+      d.appendChild(a);
+      try { appendBubX(d); } catch (e2) {}
+      log.appendChild(d);
+      try { log.scrollTop = log.scrollHeight; } catch (e3) {}
+    } catch (e4) {}
+  }
+  /* 자동 이동 시도 — 크롬이 막아도 위 버튼으로 한 번에 열린다 */
+  if (/^https?:/i.test(url)) {
+    try { if (window.open(url, '_blank')) { try { setToast('📱 ' + app.name + ' 를 새 탭에서 열었어요.'); } catch (eW) {} return true; } } catch (e0) {}
+  }
+  try {
+    var el = document.createElement('a');
+    el.href = url; el.rel = 'noopener';
+    el.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;';
+    document.body.appendChild(el);
+    el.click();
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 800);
+  } catch (e5) {}
+  try { setToast('📱 ' + app.name + ' 앱을 열었어요 — 안 열리면 말풍선 버튼을 눌러 주세요.'); } catch (e6) {}
+  try { if (window.__rkStat) window.__rkStat('open_app', app.name); } catch (e7) {}
+  return true;
+}
+
+function rkAppOpenCmd(text) {
+  var t = String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (!t || t.length > 30) return false;
+  /* 기존 기능·질문 문장은 그대로 둔다 (쿠팡 청구 · 카톡 전송 · 문자 보내 · 삼천당제약 …) */
+  if (/청구|견적|요금|정산|입금|출금|잔액|거래|이체|송금|내역|전송|보내|받아|충전|결제|주문|배송|조회|알림|설정|가입|로그인|비밀번호|주가|시세|종목|삼천당|렉카|견인|구난|요금표|청구서|세금계산서|전화\s?번호|전화\s?걸|걸어|연결해/.test(t)) return false;
+  if (/(뭐야|뭐지|뭐예요|어때|설치|업데이트|사용법|차이|유료|광고|삭제|지워|종료|닫아|꺼줘|꺼|끄)/.test(t)) return false;
+  var app = null;
+  for (var i = 0; i < RK_OPEN_APPS.length; i++) {
+    if (RK_OPEN_APPS[i].key.test(t)) { app = RK_OPEN_APPS[i]; break; }
+  }
+  if (!app) return false;
+  var act = /(열어|열|켜줘|켜|실행|틀어|띄워|접속|화면|앱|보여)/.test(t);
+  if (!act) {
+    if (app.bare === false) return false;
+    /* 동작말이 없어도 앱 이름만 단독으로 말했으면 연다 */
+    var core = t.replace(app.key, ' ')
+      .replace(/(좀|그|이|저|지금|빨리|바로|으로|로|를|을|은|는|가|의|앱|화면|열어줘|열어|열기|켜줘|켜|실행|틀어|띄워|접속|보여줘|보여|주세요|줘)/g, ' ')
+      .replace(/\s+/g, '').trim();
+    if (core) return false;
+  }
+  return rkOpenApp(app);
+}
+
+/* ══ v70(#29955 · #29967) ✉️ 문자(메시지) 창 — 번호가 있으면 그 번호로, 이름만 있으면 번호를 여쭙는다 ══
+   "010-1234-5678에게 문자 창 열어줘" → sms:01012345678 바로 열기
+   "김태훈 메시지 보낼 거야, 메시지창 열어줘" → "✉️ 김태훈님 번호를 말씀해 주시면…" + 1회 이어 듣기
+   (웹앱은 폰 주소록을 읽을 수 없어 이름만으로는 번호를 알 수 없다) */
+var rkSmsWaitUntil = 0, rkSmsWaitName = '', rkSmsWaitWant = 'sms';
+var RK_SMS_NAME_STOP = /^(?:오늘|내일|어제|지금|아까|나|내|저|제|너|니|우리|그|이|저기|좀|빨리|바로|일단|다시|하나|문자|메시지|카톡|전화|사진|파일|위치|상황실|전송|보내|보낼|찍은|방금|길게|짧게|답장|안내|접수|사장|기사|고객|회원|현장)$/;
+
+/* v70(#29979) — 음성 인식이 "1, 2, 3, 4, 5, 6, 7, 8"처럼 쉼표·공백을 넣어도 숫자만 뽑아 번호로 본다(4자리 이상) */
+function rkPhoneLoose(t) {
+  var d = String(t || '').replace(/[^0-9]/g, '');
+  if (d.length < 4 || d.length > 15) return '';
+  return d;
+}
+
+function rkSmsNameIn(t) {
+  var s2 = String(t || '').replace(/\s+/g, ' ').trim();
+  /* ① "김태훈한테" · "김태훈에게" (+ 메시지·문자·보낼 거야 어느 쪽이든) */
+  var m = s2.match(/([가-힣]{2,10})\s*(?:님)?\s*(?:에게|한테)/);
+  if (m && !RK_SMS_NAME_STOP.test(m[1])) return m[1];
+  /* ② "김태훈 메시지 보낼 거야" · "김태훈 문자 쓸래" · "김태훈 메시지" */
+  m = s2.match(/([가-힣]{2,10})\s*(?:님)?\s*(?:에게|한테)?\s*(?:문자|메시지)\s*(?:를|을|로|는|은)?\s*(?:보낼|보내|보냄|쓸|쓸래|작성|창|열어|열|띄워|줘|$)/);
+  if (m && !RK_SMS_NAME_STOP.test(m[1])) return m[1];
+  return '';
+}
+
+/* 문자 | 메시지 요청인지 — 번호·이름별로 갈라서 돌려준다 */
+function rkSmsCmd(text) {
+  var t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!t) return null;
+  if (!/문자|메시지|sms/i.test(t)) return null;
+  if (/청구|견적|요금|정산|전송|상황실|타임|알림|설정|가입/.test(t)) return null;
+  var num = rkCamPhoneIn(t);
+  if (!num) num = rkPhoneLoose(t);                                     /* v70(#29979) "1, 2, 3, 4" */
+  if (num && num.replace(/\D/g, '') === '01049491079') return null;   /* 회사 접수 번호는 기존 위치 문자 흐름 */
+  if (num) return {kind: 'num', num: num};
+  var nm = rkSmsNameIn(t);
+  if (nm) return {kind: 'name', name: nm};
+  if (/(창|열어|열|띄워|켜|작성|쓸)/.test(t)) return {kind: 'open'};
+  return null;
+}
+
+/* 문자 창 열기 — sms:번호 (없으면 sms:) */
+function rkSmsOpenTo(num) {
+  var digits = String(num || '').replace(/\D/g, '');
+  var url = 'sms:' + digits;
+  var label = digits ? digits.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3') : '';
+  var log = document.getElementById('v-log');
+  if (log) {
+    try {
+      var d = document.createElement('div');
+      d.className = 'bub ai';
+      var tx = document.createElement('span');
+      tx.className = 'bub-tx';
+      tx.textContent = digits
+        ? ('✉️ ' + label + ' 님께 보낼 문자 창을 열고 있어요. 안 열렸으면 아래 버튼을 한 번 눌러 주세요.')
+        : '✉️ 문자 창을 열고 있어요. 안 열렸으면 아래 버튼을 한 번 눌러 주세요.';
+      d.appendChild(tx);
+      var a = document.createElement('a');
+      a.className = 'bub-act';
+      a.href = url;
+      a.rel = 'noopener';
+      a.textContent = '✉️ 문자 창 열기';
+      d.appendChild(a);
+      try { appendBubX(d); } catch (e2) {}
+      log.appendChild(d);
+      try { log.scrollTop = log.scrollHeight; } catch (e3) {}
+    } catch (e4) {}
+  }
+  try {
+    var el = document.createElement('a');
+    el.href = url; el.rel = 'noopener';
+    el.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;';
+    document.body.appendChild(el);
+    el.click();
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 800);
+  } catch (e5) {}
+  try { setToast(digits ? ('✉️ ' + label + ' 님께 문자 창을 열었어요.') : '✉️ 문자 창을 열었어요.'); } catch (e6) {}
+  return true;
+}
+
+/* v70(#29979) — 번호가 있는 "전화 열어·전화 걸어·다이얼"은 그 번호로 tel: (회사 대표·전문상담 번호는 기존 흐름) */
+var RK_COMPANY_TELS = {'01049491079': 1, '15994984': 1, '01087534982': 1, '18554983': 1, '15994906': 1};
+function rkTelNumberIn(text) {
+  var t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  if (!/전화|다이얼|통화|tel/i.test(t)) return '';
+  if (/문자|메시지|sms/i.test(t)) return '';
+  var num = rkCamPhoneIn(t) || rkPhoneLoose(t);
+  if (!num) return '';
+  if (RK_COMPANY_TELS[num.replace(/\D/g, '')]) return '';
+  return num;
+}
+function rkTelOpenTo(num) {
+  var digits = String(num || '').replace(/\D/g, '');
+  var label = digits.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3');
+  var log = document.getElementById('v-log');
+  if (log) {
+    try {
+      var d = document.createElement('div');
+      d.className = 'bub ai';
+      var tx = document.createElement('span');
+      tx.className = 'bub-tx';
+      tx.textContent = '📞 ' + label + ' 로 전화를 걸 수 있게 전화 앱을 열게요. 안 열렸으면 아래 버튼을 눌러 주세요.';
+      d.appendChild(tx);
+      var a = document.createElement('a');
+      a.className = 'bub-act';
+      a.href = 'tel:' + digits;
+      a.rel = 'noopener';
+      a.textContent = '📞 ' + label + ' 전화 앱 열기';
+      d.appendChild(a);
+      try { appendBubX(d); } catch (e2) {}
+      log.appendChild(d);
+      try { log.scrollTop = log.scrollHeight; } catch (e3) {}
+    } catch (e4) {}
+  }
+  try {
+    var el = document.createElement('a');
+    el.href = 'tel:' + digits; el.rel = 'noopener';
+    el.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;';
+    document.body.appendChild(el);
+    el.click();
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 800);
+  } catch (e5) {}
+  try { setToast('📞 ' + label + ' 전화 앱을 열었어요.'); } catch (e6) {}
+  return true;
+}
+
+/* 이름만 말했을 때 — 번호를 여쭙고 60초 동안 다음 한 마디(번호)를 기다린다 */
+function rkSmsAskName(name) {
+  addBub('ai', '✉️ ' + name + '님 번호를 말씀해 주시면 바로 문자 창을 열어 드릴게요!'
+    + '\n예) “010-1234-5678”');
+  say(name + '님 번호를 말씀해 주시면 바로 문자 창을 열어 드릴게요.');
+  rkSmsWaitUntil = Date.now() + 60000;
+  rkSmsWaitName = name || '';
+  rkAutoListenOnce();
+}
+
+/* ══ v70(#30004 · #30014) 📒 내 폰에 저장하는 단축 연락처 (localStorage 'rk-my-contacts-v1') ══
+   "김태훈 010-1234-5678 연락처 저장" → { 김태훈: '01012345678' } 을 이 폰 브라우저에만 저장
+   "김태훈 연락처" · "김태훈 번호" · "김태훈한테 전화" · "김태훈에게 문자" → 저장된 번호로 바로 연결
+   공용 안내(공업사·보험사·도로공사·상황실·대표번호)가 먼저이고, 주소록을 서버로 보내지 않는다. */
+var RK_MY_CONTACTS_KEY = 'rk-my-contacts-v1';
+var RK_MY_RESERVED = /공업사|보험사|도로공사|한국도로공사|상황실|렉카연대|정비소|카센터|업체|대표번호|전문상담|접수|회원|삼성화재|현대해상|kb손해|db손해|롯데손해|한화손해|메리츠|교보|흥국|캐롯|하나손해|악사|롯데렌터카|그린카|쏘카/;
+
+function rkMyContacts() {
+  try {
+    var o = JSON.parse(localStorage.getItem(RK_MY_CONTACTS_KEY) || '{}');
+    return (o && typeof o === 'object') ? o : {};
+  } catch (e) { return {}; }
+}
+function rkMyNameKey(name) {
+  return String(name || '').replace(/\s+/g, '').replace(/(?:님|씨|군|양)$/g, '').trim();
+}
+function rkMyContactSave(name, num) {
+  var k = rkMyNameKey(name), d = String(num || '').replace(/[^0-9]/g, '');
+  if (!k || k.length < 2 || d.length < 4) return false;
+  var o = rkMyContacts();
+  o[k] = d;
+  try { localStorage.setItem(RK_MY_CONTACTS_KEY, JSON.stringify(o)); } catch (e) { return false; }
+  return true;
+}
+function rkMyContactGet(name) {
+  var o = rkMyContacts(), k = rkMyNameKey(name);
+  if (!k) return '';
+  if (o[k]) return String(o[k]);
+  var ks = Object.keys(o);
+  for (var i = 0; i < ks.length; i++) {           /* 띄어쓰기·조사 차이만 보정 */
+    if (ks[i] === k || ks[i].replace(/\s+/g, '') === k) return String(o[ks[i]]);
+  }
+  return '';
+}
+
+/* 저장된 번호 → [📞 전화하기] [✉️ 문자 창 열기] 말풍선 */
+function rkMyContactShow(name, num, wantSms, wantTel) {
+  var d = String(num || '').replace(/[^0-9]/g, '');
+  var label = d.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3');
+  if (wantSms) { rkSmsOpenTo(d); return true; }
+  if (wantTel) { rkTelOpenTo(d); return true; }
+  var bub = addBub('ai', '📒 ‘' + name + '’ 님 번호는 ' + label + ' 입니다.\n전화하거나 문자를 보내실 수 있어요.');
+  say(name + ' 님 번호는 ' + label + ' 입니다.');
+  if (bub) {
+    var row = bub.querySelector('.bub-acts');
+    if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+    var b1 = document.createElement('a');
+    b1.className = 'bub-act';
+    b1.href = 'tel:' + d;
+    b1.textContent = '📞 ' + label + ' 전화하기';
+    row.appendChild(b1);
+    var b2 = document.createElement('button');
+    b2.type = 'button';
+    b2.className = 'bub-act';
+    b2.textContent = '✉️ 문자 창 열기';
+    b2.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); rkSmsOpenTo(d); };
+    row.appendChild(b2);
+  }
+  return true;
+}
+
+/* 이름만 아직 저장돼 있지 않을 때 — 번호를 여쭙고 60초 동안 다음 한 마디를 기다린다(답하면 자동 저장) */
+function rkMyContactAsk(name, want) {
+  addBub('ai', '📒 내 폰에 아직 ‘' + name + '’ 님 번호가 없어요. 번호를 말씀해 주시면 바로 저장하고 연결해 드릴게요!'
+    + '\n예) “010-1234-5678”');
+  say('내 폰에 아직 ' + name + ' 님 번호가 없어요. 번호를 말씀해 주시면 바로 저장하고 연결해 드릴게요.');
+  rkSmsWaitUntil = Date.now() + 60000;
+  rkSmsWaitName = name || '';
+  rkSmsWaitWant = want || 'sms';
+  rkAutoListenOnce();
+}
+
+/* 말 → { 저장 | 조회 | 이름+번호 } */
+function rkMyContactCmd(text) {
+  var t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!t || t.length > 40) return null;
+  if (RK_MY_RESERVED.test(t)) return null;              /* 공용 안내가 먼저 */
+  var num = rkCamPhoneIn(t) || rkPhoneLoose(t);
+  var saved = /저장|기억|등록|추가해|넣어/.test(t);
+  var wantSms = /문자|메시지|sms/i.test(t);
+  var wantTel = /전화|전학|다이얼|콜|통화/.test(t);
+  /* ① 저장 — "김태훈 010-1234-5678 연락처 저장" */
+  if (num && saved) {
+    var nmSave = t.replace(/[0-9][0-9\-\s,]*/g, ' ')
+      .replace(/(연락처|전화번호|번호|전화|문자|메시지|저장|기억|등록|추가|해줘|해|줘|좀|으로|로|에|는|은|이|가|을|를|내|폰|에)/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    if (nmSave && nmSave.length >= 2) return {kind: 'save', name: nmSave, num: num};
+  }
+  /* ② 조회·연결 — "김태훈 연락처" · "김태훈 번호" · "김태훈한테 전화" · "김태훈에게 문자" */
+  var m = t.match(/^([가-힣]{2,10})\s*(?:님|씨)?\s*(?:의)?\s*(연락처|전화번호|번호)$/);
+  if (m) return {kind: 'lookup', name: m[1], want: '', saved: rkMyContactGet(m[1])};
+  m = t.match(/([가-힣]{2,10})\s*(?:님|씨)?\s*(?:에게|한테)\s*(?:문자|메시지|sms)/i);
+  if (m) return {kind: 'lookup', name: m[1], want: wantSms ? 'sms' : '', saved: rkMyContactGet(m[1])};
+  m = t.match(/([가-힣]{2,10})\s*(?:님|씨)?\s*(?:에게|한테)\s*(?:전화|전학|콜|통화)/);
+  if (m) return {kind: 'lookup', name: m[1], want: wantTel ? 'tel' : '', saved: rkMyContactGet(m[1])};
+  m = t.match(/^([가-힣]{2,10})\s*(?:님|씨)?\s*(?:에게|한테)?\s*(?:전화|전학|콜)(?:\s*(?:걸어|걸|연결|해줘|해|줘|켜|열어|앱|다이얼))?$/);
+  if (m) return {kind: 'lookup', name: m[1], want: wantTel ? 'tel' : '', saved: rkMyContactGet(m[1])};
+  /* ③ "김태훈 메시지 보낼 거야"처럼 이미 문자 흐름인데 이름이 잡힌 경우 */
+  if (wantSms) {
+    var nm3 = rkSmsNameIn(t);
+    if (nm3) return {kind: 'lookup', name: nm3, want: 'sms', saved: rkMyContactGet(nm3)};
+  }
+  return null;
+}
+
 function rkSiteOpenCmd(text) {
   var raw = String(text || '');
   var t = raw.toLowerCase().replace(/\s+/g, ' ').trim();
@@ -28372,7 +28890,73 @@ function respond(text) {
     }
   } catch (eHf) {}
   /* v69(#29407 · #29420) — "네이버 창 열어줘"·"유튜브 틀어"·"네이버에서 ○○ 검색해줘" */
+  /* v70(#29955 · #29967) — "010-1234-5678에게 문자 창 열어줘"·"김태훈 메시지창 열어줘".
+     번호가 있으면 그 번호로 sms:, 이름만 있으면 번호를 여쭙고 1회 이어 듣는다. */
+  try {
+    if (rkSmsWaitUntil && Date.now() < rkSmsWaitUntil) {
+      var rkSmsNum = rkCamPhoneIn(String(text || '')) || rkPhoneLoose(String(text || ''));
+      if (rkSmsNum) {
+        var rkWnName = rkSmsWaitName, rkWnWant = rkSmsWaitWant;
+        rkSmsWaitUntil = 0; rkSmsWaitName = ''; awaiting = '';
+        if (rkWnName) rkMyContactSave(rkWnName, rkSmsNum);   /* v70(#30004) 말한 번호를 내 폰에 저장 */
+        if (rkWnWant === 'tel') rkTelOpenTo(rkSmsNum); else rkSmsOpenTo(rkSmsNum);
+        return;
+      }
+    }
+    /* v70 — "상황실 연락처"는 장소 조회로 새지 않고 상황실 번호로 바로 */
+    if (/상황실/.test(String(text || '')) && /연락처|번호|전화|연결/.test(String(text || ''))
+        && !/사진|전송|보내|찍/.test(String(text || ''))) {
+      awaiting = '';
+      var rkSpBub = addBub('ai', '📞 상황실 010-4949-1079 입니다. 지금 바로 출동이 필요하시면 아래 번호를 눌러 주세요.'
+        + '\n대표 1599-4984 · 전문상담 010-8753-4982');
+      if (rkSpBub) {
+        var rkSpRow = rkSpBub.querySelector('.bub-acts');
+        if (!rkSpRow) { rkSpRow = document.createElement('div'); rkSpRow.className = 'bub-acts'; rkSpBub.appendChild(rkSpRow); }
+        var rkSpA = document.createElement('a');
+        rkSpA.className = 'bub-act';
+        rkSpA.href = 'tel:01049491079';
+        rkSpA.textContent = '📞 상황실 010-4949-1079';
+        rkSpRow.appendChild(rkSpA);
+      }
+      say('상황실 번호는 010-4949-1079 입니다.');
+      return;
+    }
+    /* v70(#30004 · #30014) — 내 폰에 저장한 단축 연락처 조회·저장이 먼저 */
+    var rkMy = rkMyContactCmd(String(text || ''));
+    if (rkMy) {
+      awaiting = '';
+      if (rkMy.kind === 'save') {
+        var okSave = rkMyContactSave(rkMy.name, rkMy.num);
+        var numTxt = String(rkMy.num).replace(/\D/g, '').replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3');
+        addBub('ai', okSave
+          ? ('📒 ‘' + rkMy.name + '’ 님 번호 ' + numTxt + ' 를 이 폰에 저장했어요.\n이제 “' + rkMy.name + ' 연락처”·“' + rkMy.name + '한테 전화”라고 말하면 바로 연결합니다.')
+          : ('📒 번호를 저장하지 못했어요. 이름과 번호를 다시 말씀해 주세요. (예: “' + rkMy.name + ' 010-1234-5678 연락처 저장”)'));
+        say(okSave ? (rkMy.name + ' 님 번호를 저장했습니다.') : '번호를 저장하지 못했습니다.');
+        return;
+      }
+      if (rkMy.saved) { rkMyContactShow(rkMy.name, rkMy.saved, rkMy.want === 'sms', rkMy.want === 'tel'); return; }
+      rkMyContactAsk(rkMy.name, rkMy.want || 'sms');
+      return;
+    }
+    var rkTelNum = rkTelNumberIn(String(text || ''));
+    if (rkTelNum) { awaiting = ''; rkTelOpenTo(rkTelNum); return; }
+    var rkSms = rkSmsCmd(String(text || ''));
+    if (rkSms) {
+      awaiting = '';
+      if (rkSms.kind === 'num') { rkSmsWaitUntil = 0; rkSmsOpenTo(rkSms.num); return; }
+      if (rkSms.kind === 'name') {
+        rkSmsWaitUntil = 0;
+        var rkSavedNum = rkMyContactGet(rkSms.name);
+        if (rkSavedNum) { rkSmsOpenTo(rkSavedNum); return; }
+        rkSmsAskName(rkSms.name); return;
+      }
+      rkSmsWaitUntil = 0; rkSmsOpenTo(''); return;
+    }
+  } catch (eSms) {}
   try { if (rkSiteOpenCmd(text)) { awaiting = ''; return; } } catch (e) {}
+  /* v70(#29899 · #29904 · #29907 · #29925 · #29938) — "토스 열어줘"·"카톡 켜줘"·"연락처 열어줘"처럼
+     앱 이름 + 열어/켜/실행/화면이면 그 앱을 바로 연다(내부 기능 문장은 건드리지 않는다) */
+  try { if (rkAppOpenCmd(text)) { awaiting = ''; return; } } catch (eApp) {}
   try { if (rkTvZoomCmd(text)) { awaiting = ''; return; } } catch (e) {}
   try { if (rkTvMusicCmd(text)) { awaiting = ''; return; } } catch (e) {}
   /* '몇 톤 차량인가요?' 팝업에서 고른 구간 — 이번 답변 한 번만 쓴다 */
@@ -28692,6 +29276,25 @@ function respond(text) {
   /* v49(#24997) — 주소만 단독으로 말했으면 일반 검색이 아니라 주소 확인 + 🧭 내비 실행 */
   var rkAddrOnly = naviAddressOnly(rkNavAsk) || naviAddressOnly(String(text || ''));
   if (rkAddrOnly) { awaiting = ''; naviAddressAsk(rkAddrOnly); return; }
+  /* v70(#29833 · #29844 · #29882) — 목적지 없는 "티맵 실행·열어줘·화면·켜줘·티맵"(팀 앱·티 맵 포함)은
+     앱을 강제로 띄우지 않고 "어디로 길안내를 해 드릴까요?" + [🧭 티맵 바로 열기]를 띄운 뒤 이어 듣는다. */
+  var rkTmapTxt = String(text || '');
+  var rkTmapBare = rkTmapBareOnly(rkTmapTxt);
+  if (!rkTmapBare) { try { if (window._lastAsk && (Date.now() - window._lastAsk.at) < 5000) rkTmapBare = rkTmapBareOnly(window._lastAsk.text); } catch (eTb) {} }
+  if (rkTmapBare) { awaiting = ''; rkTmapAskBare(); return; }
+  /* v70(#29844) — 방금 "어디로 길안내를 해 드릴까요?" 하고 물은 뒤 60초 안에 장소만 말하면
+     (텀을 두어도) 그 이름으로 바로 길안내를 연다. */
+  if (rkNaviWaitUntil && Date.now() < rkNaviWaitUntil) {
+    var rkNw = rkNaviWaitDest(rkTmapTxt);
+    if (!rkNw) { try { if (window._lastAsk && (Date.now() - window._lastAsk.at) < 5000) rkNw = rkNaviWaitDest(window._lastAsk.text); } catch (eNw) {} }
+    if (rkNw) {
+      rkNaviWaitUntil = 0;
+      awaiting = '';
+      if (rkNw.kind === 'address') naviRun({kind: 'address', addr: rkNw.q, label: rkNw.q, prefer: rkNaviWaitPrefer}, rkNw.q);
+      else naviRun({kind: 'place', q: rkNw.q, prefer: rkNaviWaitPrefer}, rkNw.q);
+      return;
+    }
+  }
   var rkNvi = naviIntent(rkNavAsk);
   if (!rkNvi) rkNvi = naviIntent(String(text || ''));
   if (rkNvi) { awaiting = ''; naviRun(rkNvi, rkNavAsk || String(text || '')); return; }
