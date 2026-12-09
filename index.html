@@ -12855,7 +12855,8 @@
         • <b>🚨 사고 목격 제보 (위치 기반 1분 자동지령)</b>: <b>내 차 등록 → 🚨 사고 목격 제보</b>에서 현재 위치와 현장 사진 3장을 보내면 주변 출동업체에 1분 간격으로 자동 지령됩니다.<br>
         • <b>📝 구난동의서 · 현장 동의 녹음</b>: 구난 전 차주 서명·현장 녹음까지 마쳐 PNG 이미지로 저장·공유합니다.<br>
         • <b>📇 폰 연락처(.vcf) 불러오기 &amp; 자동백업 (기본 ON)</b>: 불러온 연락처는 <code>렉카연대_연락처백업.vcf</code>로 자동 백업되며, <b>"OOO한테 표 보내줘"</b> 하면 견적서+현장사진(최대 20장)을 바로 보낼 수 있습니다.<br>
-        • <b>🧹 이력 유지 &amp; 삭제</b>: 사진 판독·특이사항·대화 이력은 창을 닫아도 유지되며, <code>"전체 이력 지워줘"</code>라고 말할 때만 삭제됩니다.
+        • <b>🧹 이력 유지 &amp; 삭제</b>: 사진 판독·특이사항·대화 이력은 창을 닫아도 유지되며, <code>"전체 이력 지워줘"</code>라고 말할 때만 삭제됩니다.<br>
+        • <b>🌐 외국어 간판·메뉴판 사진 번역</b>: 사진 카드 아래 <b>🌐 사진 글자 번역</b> 버튼을 누르거나 말로 <code>"사진 번역"</code>, <code>"간판 번역"</code> 하면 사진 속 영어·중국어·일본어·베트남어 글자를 읽어 한국어로 번역하고 음성으로도 읽어 줍니다.
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
           <button type="button" class="gd-act" onclick="guideClose();openVisionSheet();">🔍 사진 분석 열기</button>
           <button type="button" class="gd-act" onclick="guideClose();rkCamOpen('photo');">📷 현장 카메라</button>
@@ -12977,6 +12978,7 @@ var RK_GUIDE_105 = [
   ['사진·카메라', '현장 사진에 시간·위치 타임마크 찍기', '카메라 상단 🕒 타임마크 ON 켜고 촬영 시 자동 각인', 'fn:rkCamOpen'],
   ['사진·판독·위치', '🔍 AI 사진 판독 · 견적 문의 (최대 20장)', '사고차 톤수·렉카 대수·하체작업 판독 & 요금표 일괄 전송', 'fn:openVisionSheet'],
   ['사진·판독·위치', '📝 특이사항·별도 비용 말로 적기 (출장빵구·산소절단 등)', '사진 분석 창 상단 🎤 말로 버튼으로 비용 누적·합산', 'fn:openVisionSheet'],
+  ['사진·판독·위치', '🌐 사진 글자·간판 번역 (영어·중국어·일본어)', '간판·메뉴판·문서 사진 찍고 "사진 번역" 말하면 한국어 번역·음성 안내', 'fn:rkTranslateLastPhoto'],
   ['사진·카메라', '현장 동영상 녹화 (사고 전후 기록)', '카메라 상단 🎥 동영상 탭 전환 후 현장 영상 촬영', 'fn:rkCamOpen'],
   ['사진·카메라', '손 안 대고 음성으로 촬영·정지하기', '🎤 음성 촬영 대기 켜고 "촬영", "정지", "닫기" 말하기', 'fn:rkCamOpen'],
   ['사진·카메라', '기본 카메라로 지금 바로 찍어 보내기', '입력칸 📷 → 📸 지금 촬영하기 눌러 대화창에 첨부', ''],
@@ -14205,7 +14207,10 @@ function closeGuideSheet() {
       </div>
     </div>
     <div style="padding:8px 12px 24px;display:flex;flex-direction:column;gap:8px;">
-      <button type="button" onclick="vsRunAnalysis()" style="width:100%;padding:11px;border-radius:12px;border:none;background:#1d4ed8;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">🔍 등록된 사진 AI 판독 · 견적 계산</button>
+      <div style="display:flex;gap:6px;">
+        <button type="button" onclick="vsRunAnalysis()" style="flex:2;padding:11px 8px;border-radius:12px;border:none;background:#1d4ed8;color:#fff;font-size:13.5px;font-weight:800;cursor:pointer;">🔍 등록된 사진 AI 판독 · 견적</button>
+        <button type="button" onclick="closeVisionSheet();if(typeof rkTranslateLastPhoto==='function')rkTranslateLastPhoto();" style="flex:1;padding:11px 8px;border-radius:12px;border:1px solid #86efac;background:#ecfdf5;color:#15803d;font-size:13px;font-weight:800;cursor:pointer;">🌐 사진 번역</button>
+      </div>
       <div id="vs-result-box" hidden style="padding:10px 12px;border-radius:12px;background:#f0f9ff;border:1px solid #bae6fd;font-size:12.5px;line-height:1.55;color:#0f172a;white-space:pre-line;"></div>
       <div style="display:flex;gap:6px;">
         <button type="button" onclick="vsOpenCalc()" style="flex:1;padding:11px 8px;border-radius:10px;border:none;background:#0f172a;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">🧾 표준요금계산서</button>
