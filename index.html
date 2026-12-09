@@ -24137,9 +24137,26 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
         } catch (eCalc) {}
       }
       lines.push('');
-      lines.push('이어서 "발안에서 팔탄까지"처럼 구간이나 추가 조건을 말씀하시면 바로 다시 계산해 드려요!');
+      lines.push('사진 등록을 마치셨으면, 표준요금계산서로 뽑을까요, 아니면 간단요금표로 뽑을까요?');
       var outTxt = lines.join('\n');
-      addBub('ai', outTxt);
+      var bRes = addBub('ai', outTxt);
+      if (bRes) {
+        var docRow = document.createElement('div');
+        docRow.style.cssText = 'display:flex;gap:6px;margin-top:8px;';
+        var b1 = document.createElement('button');
+        b1.type = 'button';
+        b1.textContent = '🧾 표준요금계산서 뽑기';
+        b1.style.cssText = 'flex:1;padding:8px 8px;border-radius:10px;border:none;background:#0f172a;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;';
+        b1.onclick = function () { try { if (typeof openCalculator === 'function') openCalculator(tier || 0); } catch (e) {} };
+        var b2 = document.createElement('button');
+        b2.type = 'button';
+        b2.textContent = '📊 간단요금표 뽑기';
+        b2.style.cssText = 'flex:1;padding:8px 8px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:12.5px;font-weight:700;cursor:pointer;';
+        b2.onclick = function () { try { if (typeof ask === 'function') ask('표로 보여줘'); } catch (e) {} };
+        docRow.appendChild(b1);
+        docRow.appendChild(b2);
+        bRes.appendChild(docRow);
+      }
       if (camBox) {
         camBox.hidden = false;
         camBox.textContent = outTxt;
@@ -24158,8 +24175,24 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
         btnRow.appendChild(nextBtn);
         btnRow.appendChild(galBtn);
         camBox.appendChild(btnRow);
+
+        var outRow = document.createElement('div');
+        outRow.style.cssText = 'display:flex;gap:6px;margin-top:6px;';
+        var cBtn1 = document.createElement('button');
+        cBtn1.type = 'button';
+        cBtn1.textContent = '🧾 표준요금계산서';
+        cBtn1.style.cssText = 'flex:1;padding:8px 8px;border-radius:10px;border:none;background:#0f172a;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;';
+        cBtn1.onclick = function () { try { rkCamClose(); if (typeof openCalculator === 'function') openCalculator(tier || 0); } catch (e) {} };
+        var cBtn2 = document.createElement('button');
+        cBtn2.type = 'button';
+        cBtn2.textContent = '📊 간단요금표';
+        cBtn2.style.cssText = 'flex:1;padding:8px 8px;border-radius:10px;border:1px solid #94a3b8;background:#fff;color:#0f172a;font-size:12.5px;font-weight:700;cursor:pointer;';
+        cBtn2.onclick = function () { try { rkCamClose(); if (typeof ask === 'function') ask('표로 보여줘'); } catch (e) {} };
+        outRow.appendChild(cBtn1);
+        outRow.appendChild(cBtn2);
+        camBox.appendChild(outRow);
       }
-      try { say((res.carType ? res.carType + '으로 보이며, ' : '') + (cranes > 0 ? '렉카 ' + cranes + '대, ' : '') + (under ? '하체작업 부위가 확인됐어요.' : '판독 결과를 화면에 띄웠어요.')); } catch (eSay) {}
+      try { say((res.carType ? res.carType + '으로 보이며, ' : '') + (cranes > 0 ? '렉카 ' + cranes + '대, ' : '') + (under ? '하체작업 부위가 확인됐어요. ' : '') + '표준요금계산서로 뽑을까요, 간단요금표로 뽑을까요?'); } catch (eSay) {}
     }).catch(function () {
       if (waitB && waitB.parentNode) waitB.parentNode.removeChild(waitB);
       if (camBox) camBox.textContent = '네트워크 연결이 원활하지 않아 판독하지 못했어요. 다시 시도해 주세요.';
