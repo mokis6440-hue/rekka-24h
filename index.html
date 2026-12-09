@@ -24109,7 +24109,7 @@ window.rkAnalyzeLastPhoto = function (srcOpt) {
           /* 다음 질문("발안에서 팔탄까지")과 이어지도록 문맥 반영 */
           var c = qctx();
           c.tier = tier; c.km = c.km || 10; c.hb = under; c.hbN = under ? 1 : 0;
-          if (typeof rkVehSaid !== 'undefined' && res.carType) { rkVehSaid.car = res.carType; rkVehSaid.at = Date.now(); }
+          if (typeof rkVehSaid !== 'undefined' && res.carType) { rkVehSaid.car = res.carType + (under ? ' 하체작업 1건' : ''); rkVehSaid.at = Date.now(); }
         } catch (eCalc) {}
       }
       lines.push('');
