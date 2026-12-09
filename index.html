@@ -15745,6 +15745,17 @@ function addBub(kind, text) {
   try { refreshLastBotActions(); } catch (e) {}
   /* v77 — 자막으로 답한 뒤 '음성으로 실행'이 꺼져 있으면 한 번 '서로 대화할까요?' 하고 물어본다 */
   try { if (kind === 'ai' && !loading && String(text == null ? '' : text).trim()) rkChatAskSchedule(); } catch (eCA) {}
+  /* v180 — 무음/텍스트 대화 중에도 음성이 가능해지면 말로 할 수 있다고 작은 글씨 팝업으로 조용히 안내한다 */
+  try {
+    if (kind === 'ai' && !loading && !rkHfOn && !d.classList.contains('hello')
+        && (!window._rkVoiceHintAt || Date.now() - window._rkVoiceHintAt > 120000)
+        && ((typeof rkQuietMeetingUntil !== 'undefined' && Date.now() < rkQuietMeetingUntil) || rkChatAskAsked)) {
+      window._rkVoiceHintAt = Date.now();
+      setTimeout(function () {
+        try { if (!rkHfOn) setToast('🎙️ 음성이 가능해지면 말씀하시거나 위 버튼을 눌러 주세요.'); } catch (eT) {}
+      }, 1600);
+    }
+  } catch (eVH) {}
   /* v168·v171 — 첫 화면이 아닌 대화·안내 상황에서는 영상 탭을 무조건 숨기고 화면을 확장한다 */
   try {
     if (String(kind || '').indexOf('hello') < 0 && !d.classList.contains('hello')) {
