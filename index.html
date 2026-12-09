@@ -23986,20 +23986,117 @@ function rkCamShare() {
   } else fell();
 }
 
-function rkCamAskPhoto() {
-  var b = rkCam.bub;
-  rkCamClose();
-  setToast('차종·거리·현장 상황을 적으면 사진과 함께 분석·접수해 드려요.');
-  setTimeout(function () {
+function rkImgToDataUrl(imgOrFile, cb) {
+  var MAX = 768;
+  var finishImg = function (im) {
     try {
-      if (!b) b = document.querySelector('#v-log .ph-bub:last-of-type');
-      if (b && b.scrollIntoView) b.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      var body = b && b.querySelector ? b.querySelector('.ph-form .pf-body') : null;
-      var tgl = b && b.querySelector ? b.querySelector('.ph-form .pf-toggle') : null;
-      if (body && body.hidden && tgl) tgl.click();
-      else if (b) rkOpenVehPanel(b, '.pf-car');
-    } catch (e) {}
-  }, 160);
+      var w = im.naturalWidth || im.width || 640;
+      var h = im.naturalHeight || im.height || 480;
+      if (w > MAX || h > MAX) {
+        if (w >= h) { h = Math.round(h * MAX / w); w = MAX; }
+        else { w = Math.round(w * MAX / h); h = MAX; }
+      }
+      var cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      var ctx = cv.getContext('2d');
+      ctx.drawImage(im, 0, 0, w, h);
+      cb(cv.toDataURL('image/jpeg', 0.82));
+    } catch (e) { cb(''); }
+  };
+  if (imgOrFile && imgOrFile instanceof Blob) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var im = new Image();
+      im.onload = function () { finishImg(im); };
+      im.onerror = function () { cb(''); };
+      im.src = fr.result;
+    };
+    fr.onerror = function () { cb(''); };
+    fr.readAsDataURL(imgOrFile);
+    return;
+  }
+  if (imgOrFile && imgOrFile.src) {
+    if (imgOrFile.complete && imgOrFile.naturalWidth) finishImg(imgOrFile);
+    else {
+      imgOrFile.onload = function () { finishImg(imgOrFile); };
+      imgOrFile.onerror = function () { cb(''); };
+    }
+    return;
+  }
+  cb('');
+}
+
+window.rkAnalyzeLastPhoto = function (srcOpt) {
+  var src = srcOpt || (rkCam && rkCam.shot && rkCam.shot.file) || null;
+  if (!src) {
+    var imgs = document.querySelectorAll('#v-log .ph-bub img');
+    if (imgs && imgs.length) src = imgs[imgs.length - 1];
+  }
+  if (!src) {
+    try { if (typeof enterChat === 'function') enterChat(); } catch (e0) {}
+    var msgNo = '📷 아직 올린 현장 사진이 없어요. 아래 📷 카메라 버튼을 눌러 사고 차량이나 하체(챔버·에어·샤프트) 사진을 올려 주시면 바로 판독해 드릴게요!';
+    try { addBub('ai', msgNo); say(msgNo); } catch (e1) {}
+    return;
+  }
+  try { if (typeof enterChat === 'function') enterChat(); } catch (e2) {}
+  setToast('🔍 AI가 현장 사진(차종·렉카 대수·하체작업)을 판독 중이에요…');
+  var waitB = null;
+  try { waitB = addBub('ai', '🔍 현장 사진을 AI로 판독하고 있어요… 잠시만 기다려 주세요.'); } catch (e3) {}
+  rkImgToDataUrl(src, function (dataUrl) {
+    if (!dataUrl) {
+      if (waitB && waitB.parentNode) waitB.parentNode.removeChild(waitB);
+      addBub('ai', '사진을 읽지 못했어요. 다시 한 번 찍어 올려 주세요.');
+      return;
+    }
+    fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/vision', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: dataUrl })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (waitB && waitB.parentNode) waitB.parentNode.removeChild(waitB);
+      if (!j || !j.ok || !j.result) {
+        addBub('ai', '사진 판독 서버 응답이 잠시 지연됐어요. 차종이나 상황을 말씀해 주시면 바로 계산해 드릴게요.');
+        return;
+      }
+      var res = j.result;
+      var tier = parseInt(res.tier, 10) || 0;
+      var cranes = parseInt(res.cranes, 10) || 0;
+      var under = !!res.undercar;
+      var lines = ['🔍 현장 사진 AI 판독 결과'];
+      if (res.carType) lines.push('• 추정 차종·톤수: ' + res.carType + (tier >= 1 && tier <= 5 ? ' (' + tier + '구간)' : ''));
+      if (cranes > 0) lines.push('• 현장 대형 렉카(크레인): ' + cranes + '대 확인');
+      lines.push('• 하체작업(챔버·에어·샤프트): ' + (under ? ('필요/감지 — ' + (res.undercarDetail || '하체작업')) : '특이 부위 미감지'));
+      if (res.summary) lines.push('• 현장 요약: ' + res.summary);
+      if (tier >= 1 && tier <= 5 && typeof TOW_BASE !== 'undefined' && typeof hbFee === 'function') {
+        try {
+          var base10 = TOW_BASE[tier - 1] || 0;
+          var hb1 = under ? hbFee(tier) : 0;
+          var tot = base10 + hb1;
+          lines.push('');
+          lines.push('💰 국토부 표준 10km 기본 견적 (' + tier + '구간): ' + krw(tot) + (under ? ' (하체작업 1건 ' + krw(hb1) + ' 포함)' : ''));
+          if (cranes > 1) lines.push('※ 대형 렉카 ' + cranes + '대 투입 시 크레인·구난장비 사용료가 별도 협의됩니다.');
+          /* 다음 질문("발안에서 팔탄까지")과 이어지도록 문맥 반영 */
+          var c = qctx();
+          c.tier = tier; c.km = c.km || 10; c.hb = under; c.hbN = under ? 1 : 0;
+          if (typeof rkVehSaid !== 'undefined' && res.carType) { rkVehSaid.car = res.carType; rkVehSaid.at = Date.now(); }
+        } catch (eCalc) {}
+      }
+      lines.push('');
+      lines.push('이어서 "발안에서 팔탄까지"처럼 구간이나 추가 조건을 말씀하시면 바로 다시 계산해 드려요!');
+      var outTxt = lines.join('\n');
+      addBub('ai', outTxt);
+      try { say((res.carType ? res.carType + '으로 보이며, ' : '') + (cranes > 0 ? '렉카 ' + cranes + '대, ' : '') + (under ? '하체작업 부위가 확인됐어요.' : '판독 결과를 화면에 띄웠어요.')); } catch (eSay) {}
+    }).catch(function () {
+      if (waitB && waitB.parentNode) waitB.parentNode.removeChild(waitB);
+      addBub('ai', '네트워크 연결이 원활하지 않아 판독하지 못했어요. 다시 시도해 주세요.');
+    });
+  });
+};
+
+function rkCamAskPhoto() {
+  var shotFile = (rkCam && rkCam.shot && rkCam.shot.file) || null;
+  rkCamClose();
+  rkAnalyzeLastPhoto(shotFile);
 }
 
 function rkCamSendRoom() {
@@ -32841,6 +32938,7 @@ function rkPanelOf(s) {
   var t = String(s || '');
   var quoteAsk = /(\d+(?:\.\d+)?\s*(?:톤|t(?![a-z])|km|킬로|키로|kg))/i.test(t) && /요금|견적|견인|구난|이미지|표/.test(t);
   if (quoteAsk) return '';
+  if (/사진\s*(?:분석|판독)|현장\s*사진\s*(?:분석|판독)|이\s*사진\s*(?:봐|분석|판독)/.test(t)) return 'vision';
   if (/(?:전체\s*이력|대화\s*이력|사용\s*이력|대화\s*내용|상담\s*내용|문의\s*내용|문의했던\s*내용|문의한\s*내용|상담\s*이력|대화\s*기록|채팅\s*기록|상담\s*기록|이전\s*대화|내\s*이력|기록\s*전부|이력\s*전부|기록\s*모두|이력\s*모두|상담한\s*거|문의한\s*거|물어봤던|내용\s*다|내용\s*전부|내용\s*모두).*(?:지워|삭제|초기화|비워|없애|리셋)/.test(t)) return 'clearhist';
   if (/새로\s*고침|리로드|다시\s*불러|최신\s*버전/.test(t)) return 'refresh';
   if (/(?:채팅\s*창|대화\s*창|창)\s*(?:을\s*)?(?:닫|끄|꺼|종료|나|내려)|^(?:닫기|창\s*닫기|뒤로|뒤로\s*가|뒤로\s*가기|나가|나가기)$|이전\s*단계|뒤로\s*가기|첫\s*화면|홈\s*화면|메인\s*화면|전체\s*(?:창|화면)/.test(t)) return 'chatexit';
@@ -33022,6 +33120,10 @@ function rkPanelRun(kind) {
       if (kind === 'consentimg') setTimeout(function () { try { consentPngOpen('save'); } catch (e) {} }, 800);
     }, 60);
     return bub;
+  }
+  if (kind === 'vision') {
+    try { if (typeof window.rkAnalyzeLastPhoto === 'function') window.rkAnalyzeLastPhoto(); } catch (e) {}
+    return null;
   }
   if (kind === 'clearhist') {
     try { if (typeof window.rkClearAllHistory === 'function') window.rkClearAllHistory(); } catch (e) {}
