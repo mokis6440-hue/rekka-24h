@@ -15119,29 +15119,28 @@ function rkCmdRun(kind) {
   var closed = false;
   try { closed = rkCloseWindowsNow(false); } catch (e) {}
   var msg = '네, 창을 닫았습니다!';
+  var inChatNow = (rkView !== 'home') || document.body.classList.contains('chatting');
   var toFirst = (kind === 'home' || kind === 'closeall');
   if (kind === 'closewin') {
-    /* v74 — 닫을 창이 이미 없으면 첫 화면으로 (말이 헛돌지 않게) */
     msg = '네, 창을 닫았습니다!';
-    if (!closed && rkView !== 'home') toFirst = true;
+    if (!closed && inChatNow) toFirst = true;
   }
   if (kind === 'back') {
     msg = '네, 이전 화면으로 돌아갔습니다!';
-    /* 열린 창이 없으면 대화 화면에서 한 걸음 뒤(첫 화면)로 */
-    if (!closed && rkView !== 'home') toFirst = true;
+    if (!closed && inChatNow) toFirst = true;
   }
   if (kind === 'home' || kind === 'closeall') {
-    /* v74 — 말풍선·카드·칩까지 한 번에 걷고 TV 영상·배경음악까지 되살린다 */
     msg = (kind === 'closeall') ? '네, 모두 닫고 처음 화면으로 돌아왔습니다!' : '네, 처음 화면으로 돌아왔습니다!';
     try { rkHomeReset(); } catch (eH0) {}
+    try { rkDropChat(); } catch (eD0) {}
   } else if (toFirst) {
+    try { rkDropChat(); } catch (eD1) {}
     try { rkGoFirstScreen(); } catch (e) {}
     try { rkTvRestore(); } catch (eT) {}
   }
-  /* 대화 화면에는 말풍선으로, 첫 화면에는 토스트로 알리고 짧게 음성 안내도 한다 */
-  if (rkView === 'home') { try { setToast(msg); } catch (e) {} }
+  /* 첫 화면으로 돌아갔을 때는 addBub을 부르지 않아 다시 대화창이 열리지 않게 한다 */
+  if (toFirst || !inChatNow || rkView === 'home') { try { setToast(msg); } catch (e) {} }
   else { try { addBub('ai', msg); } catch (e) { try { setToast(msg); } catch (e2) {} } }
-  /* 패널을 히스토리로 닫는 중이면 잠시 뒤 첫 화면으로 내려오기도 한다 — 그때도 안내가 보이게 */
   setTimeout(function () {
     try { if (rkView === 'home') setToast(msg); } catch (e) {}
   }, 420);
