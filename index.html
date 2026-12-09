@@ -10799,6 +10799,378 @@
     html, body { background-color: transparent !important; background-image: linear-gradient(#fff6f8, #fff6f8) !important; }
   }
 
+  /* ══════════════════════════════════════════════════════════════════════
+     v78 — 📍 실시간 출동 위치 (첫 화면 버튼 · 시트 · 지도 · 도착 시간)
+     ══════════════════════════════════════════════════════════════════════ */
+  .loc-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 50px;
+    margin-top: 7px;
+    padding: 9px 12px;
+    border: 1.5px solid #a9e6cd;
+    border-radius: 13px;
+    background: linear-gradient(150deg, #f3fffb 0%, #e4fbf1 46%, #d8f6ff 100%);
+    color: #0a6b4f;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 900;
+    letter-spacing: -0.4px;
+    line-height: 1.2;
+    word-break: keep-all;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(16, 185, 129, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+  .loc-cta .lc-ico { font-size: 17px; line-height: 1; }
+  .loc-cta .lc-tag {
+    margin-left: 2px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #10b981 0%, #0ea5e9 100%);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: -0.2px;
+  }
+  .loc-cta:active { transform: translateY(1px); }
+
+  .rkl-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 130;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background-color: transparent; background-image: linear-gradient(rgba(15, 23, 42, 0.62), rgba(15, 23, 42, 0.62));
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+  .rkl-sheet[hidden] { display: none; }
+  .rkl-card {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    max-height: calc(var(--vvh, 100dvh) - 6px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 9px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+    border: 2px solid #a9e6cd;
+    border-radius: 22px 22px 0 0;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff);
+    box-shadow: 0 -16px 44px rgba(15, 23, 42, 0.4);
+    animation: rgUp .24s ease-out;
+  }
+  .rkl-sub { margin: 2px 0 10px; font-size: 12.5px; line-height: 1.55; color: #4b5563; word-break: keep-all; }
+  .lt-big {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 10px;
+    width: 100%;
+    margin: 0 0 9px;
+    padding: 13px 12px;
+    border-radius: 16px;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .lt-big.cust { border: 1.5px solid #b9e6f7; background: linear-gradient(150deg, #f4fcff 0%, #e6f8ff 52%, #dcfaf1 100%); color: #0b5570; }
+  .lt-big.drv { border: 1.5px solid #fbdcae; background: linear-gradient(150deg, #fffcf5 0%, #fff3e0 52%, #ffe8d0 100%); color: #8a4a08; }
+  .lt-big .lb-ico { grid-row: 1 / span 2; align-self: center; font-size: 24px; line-height: 1; }
+  .lt-big .lb-t { font-size: 15px; font-weight: 900; letter-spacing: -0.5px; }
+  .lt-big .lb-s { font-size: 11.5px; font-weight: 700; line-height: 1.45; opacity: .84; word-break: keep-all; }
+  .lt-big:active { transform: translateY(1px); }
+
+  .rkl-codebar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 2px 0 9px;
+    padding: 7px 8px;
+    border: 1.5px solid #cfe9f7;
+    border-radius: 13px;
+    background-color: transparent; background-image: linear-gradient(#f7fdff, #f7fdff);
+  }
+  .rkl-codebar label { font-size: 11px; font-weight: 900; color: #0b5570; white-space: nowrap; }
+  .rkl-codebar input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 38px;
+    padding: 0 10px;
+    border: 1.5px solid #cfe9f7;
+    border-radius: 10px;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff);
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: #0b5570;
+    text-align: center;
+  }
+  .rkl-conn {
+    flex: 0 0 auto;
+    height: 38px;
+    padding: 0 15px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .rkl-codebox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 2px 0 9px;
+    padding: 8px 10px;
+    border: 1.5px solid #f6d7a8;
+    border-radius: 13px;
+    background-color: transparent; background-image: linear-gradient(#fffaf1, #fffaf1);
+  }
+  .rkc-lb { font-size: 11px; font-weight: 900; color: #8a4a08; }
+  .rkc-no { flex: 1; font-size: 22px; font-weight: 900; letter-spacing: 5px; color: #b45309; }
+  .rkc-copy {
+    padding: 6px 10px;
+    border: 1.5px solid #f6d7a8;
+    border-radius: 9px;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff);
+    color: #8a4a08;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .lt-map {
+    position: relative;
+    height: 228px;
+    margin: 0 0 8px;
+    border: 1.5px solid #cfe3f2;
+    border-radius: 16px;
+    background-color: transparent; background-image: linear-gradient(#eef3ea, #eef3ea);
+    overflow: hidden;
+  }
+  .lt-map .lt-tiles { position: absolute; inset: 0; }
+  .lt-map .lt-tiles img {
+    position: absolute;
+    width: 256px;
+    height: 256px;
+    max-width: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+  .lt-map .lt-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .lt-map .lt-line line { stroke: #0ea5e9; stroke-width: 3; stroke-dasharray: 7 6; stroke-linecap: round; opacity: .85; }
+  .lt-map .lt-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 18px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #64748b;
+    background: repeating-linear-gradient(45deg, #f1f6f2 0 12px, #e9f1ec 12px 24px);
+  }
+  .lt-map .lt-empty[hidden] { display: none; }
+  .lt-map .lt-attr {
+    position: absolute;
+    right: 6px;
+    bottom: 4px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, .78), rgba(255, 255, 255, .78));
+    color: #64748b;
+    font-size: 9px;
+    font-weight: 700;
+  }
+  .lt-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+    transition: left .9s linear, top .9s linear;
+  }
+  .lt-pin.me {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: transparent; background-image: linear-gradient(#0ea5e9, #0ea5e9);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 6px rgba(14, 165, 233, .22), 0 2px 6px rgba(0, 0, 0, .3);
+  }
+  .lt-pin.peer {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff);
+    box-shadow: 0 3px 10px rgba(15, 23, 42, .28);
+    font-size: 22px;
+    line-height: 1;
+  }
+  .lt-pin.peer::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 18px;
+    border: 2px solid rgba(16, 185, 129, .5);
+    animation: ltPulse 1.8s ease-out infinite;
+  }
+  @keyframes ltPulse {
+    0% { opacity: .9; transform: scale(.86); }
+    70% { opacity: 0; transform: scale(1.14); }
+    100% { opacity: 0; transform: scale(1.14); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lt-pin { transition: none; }
+    .lt-pin.peer::after { animation: none; }
+  }
+  .lt-eta {
+    margin: 0 0 4px;
+    padding: 9px 10px;
+    border-radius: 12px;
+    background-color: transparent; background-image: linear-gradient(#f1fbf6, #f1fbf6);
+    border: 1.5px solid #c6efdb;
+    color: #065f46;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.45;
+    word-break: keep-all;
+  }
+  .lt-eta b { color: #047857; font-size: 14.5px; font-weight: 900; }
+  .lt-status { min-height: 15px; margin: 0 0 8px; font-size: 11px; font-weight: 700; color: #64748b; }
+  .lt-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lt-btn {
+    flex: 1 1 46%;
+    min-height: 44px;
+    padding: 9px 10px;
+    border: 1.5px solid #cfe3f2;
+    border-radius: 12px;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff);
+    color: #0b5570;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 900;
+    letter-spacing: -0.3px;
+    cursor: pointer;
+    word-break: keep-all;
+  }
+  .lt-btn.go { border-color: #10b981; background: linear-gradient(135deg, #10b981 0%, #0ea5e9 100%); color: #fff; }
+  .lt-btn.stop { border-color: #fca5a5; background-color: transparent; background-image: linear-gradient(#fef2f2, #fef2f2); color: #b91c1c; }
+  .lt-btn.ghost { flex: 1 1 100%; border-style: dashed; color: #64748b; }
+  a.lt-btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+  .lt-btn[hidden] { display: none; }
+  .rkl-note { margin: 8px 0 0; font-size: 10.5px; line-height: 1.5; color: #8a94a6; word-break: keep-all; }
+
+  /* 하단 푸터 — 대표 표기 대신 관리자 한 줄 */
+  .foot-admin { margin-top: 3px; font-size: 10px; font-weight: 700; color: #7b6a72; letter-spacing: -0.2px; }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     v78 — PC · 태블릿 와이드 화면 (900px 이상)
+     폰 화면(≤899px)은 손대지 않는다. 넓은 화면에서는
+       왼쪽 = TV 영상 · 로고 · 대화,  오른쪽 = 전화 · 계산서 · 등록 · 실시간 위치 · 상세 안내
+     를 나란히 놓아 좁은 모바일 기둥으로 보이지 않게 한다.
+     ══════════════════════════════════════════════════════════════════════ */
+  @media (min-width: 900px) {
+    body { padding: 14px 20px; }
+    .page {
+      max-width: 1180px;
+      height: calc(100dvh - 28px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 396px;
+      grid-template-rows: auto minmax(0, 1fr);
+      column-gap: 30px;
+      padding: 18px 26px 22px;
+    }
+    .install-bar { display: none !important; }   /* PC 에서는 홈 화면 저장 안내를 띄우지 않는다 */
+    .page > header.top { grid-column: 1 / -1; grid-row: 1; }
+    .page > main.center { grid-column: 1; grid-row: 2; min-height: 0; }
+    .page > section.bottom {
+      grid-column: 2;
+      grid-row: 2;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 4px;
+    }
+    .page > section.bottom::-webkit-scrollbar { width: 6px; }
+    .page > section.bottom::-webkit-scrollbar-thumb { background-color: transparent; background-image: linear-gradient(#f0c8d6, #f0c8d6); border-radius: 99px; }
+
+    /* 왼쪽 — 영상은 비율 그대로(16:9) 키우되 높이에 맞춰 폭을 제한해 흐려지지 않게 */
+    .center { gap: 6px; }
+    .tv-frame { width: 100%; max-width: 620px; margin: 0 auto; }
+    .orb-zone { max-width: 620px; margin: 0 auto; }
+    .center-spacer { flex: 0 0 6px; }
+    .center-spacer.tail { flex: 0 0 4px; }
+    .log { max-height: none; }
+    .ask { max-width: 640px; margin-left: auto; margin-right: auto; }
+    .compose { max-width: 640px; margin-left: auto; margin-right: auto; }
+    .act-row { max-width: 640px; margin-left: auto; margin-right: auto; }
+    .lang-line { text-align: center; }
+
+    /* 오른쪽 — 버튼·안내를 시원하게 */
+    .bottom { gap: 9px; }
+    .big-call { min-height: 54px; font-size: 17px; }
+    .calc-cta { min-height: 50px; font-size: 13.5px; }
+    .reg-row { gap: 9px; }
+    .reg-btn { min-height: 62px; font-size: 13.5px; }
+    .loc-cta { min-height: 58px; font-size: 15px; }
+    .loc-cta .lc-ico { font-size: 19px; }
+    .loc-cta .lc-tag { font-size: 10.5px; padding: 3px 8px; }
+    .fb-cta { font-size: 13px; }
+    .more > summary { font-size: 13.5px; }
+    .install-row { font-size: 13.5px; }
+
+    /* 실시간 출동 위치 창 — PC 에서는 가운데 큰 창으로 */
+    .rkl-sheet { align-items: center; padding: 24px; }
+    .rkl-card {
+      max-width: 760px;
+      max-height: calc(100dvh - 56px);
+      border-radius: 22px;
+      padding: 14px 18px 20px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.45);
+    }
+    .rkl-sub { font-size: 13.5px; }
+    .lt-big { padding: 16px 16px; }
+    .lt-big .lb-t { font-size: 16.5px; }
+    .lt-big .lb-s { font-size: 12.5px; }
+    .lt-map { height: 340px; }
+    .lt-eta { font-size: 14px; padding: 11px 12px; }
+    .lt-eta b { font-size: 16px; }
+    .lt-btn { font-size: 13.5px; min-height: 48px; }
+    .rkl-note { font-size: 11.5px; }
+
+    /* 대화 중에는 오른쪽 기둥을 접고 대화에 집중(가운데 정렬) */
+    body.chatting .page { grid-template-columns: minmax(0, 1fr); height: calc(100dvh - 28px); }
+    body.chatting .page > main.center { grid-column: 1; max-width: 780px; margin: 0 auto; width: 100%; }
+    body.chatting .page > section.bottom { display: none; }
+
+    /* 상세 안내를 펼치면 세로로 길게 — 오른쪽 기둥의 스크롤을 풀어 준다 */
+    body.details-open .page { height: auto; min-height: calc(100dvh - 28px); }
+    body.details-open .page > section.bottom { overflow-y: visible; }
+  }
+  /* 폰 화면 — 새 버튼까지 한 화면에 들어오게 영상 높이와 간격을 살짝 줄인다 */
+  @media (max-width: 899px) {
+    .bottom { gap: 4px; }
+    .loc-cta { min-height: 46px; margin-top: 4px; }
+    body:not(.chatting) .tv-frame { max-height: 19vh; }
+  }
+  /* 넓은 화면에서도 폰과 같은 여백 감각을 유지하는 중간 구간(900~1100px) */
+  @media (min-width: 900px) and (max-width: 1100px) {
+    .page { grid-template-columns: minmax(0, 1fr) 360px; column-gap: 22px; padding: 16px 20px 18px; }
+  }
+
   /* ── 삼성 인터넷 '웹사이트 어둡게'(강제 다크) 완전 차단 (#22699 · v40) ──
      위 규칙들이 단색 배경마다 같은 색 gradient 이미지를 한 겹 깔았고, 여기서는
      브라우저의 강제 색 변환 자체를 끈다. 폰이 야간 모드여도 이 화면은 항상 라이트. */
@@ -10871,10 +11243,10 @@
       <!-- v74(#31040) 🚨 항시 비상등 — 트럭을 따라가며 주황 램프 5개가 계속 깜빡인다(첫 램프에 번짐 b) -->
       <div class="tv-haz" id="tv-haz" aria-hidden="true"><i><b></b></i><i></i><i></i><i></i><i></i></div>
       <!-- v74(#31040) 📣 영상 위를 흐르는 대표글 — 오른쪽 위 🔊 자리는 비워 둔다 -->
-      <div class="tv-marq" id="tv-marq" role="note" aria-label="말로만 모두 다하는 출동앱">
+      <div class="tv-marq" id="tv-marq" role="note" aria-label="위치 기반 · 말로만 모두 다하는 출동앱">
         <span class="tv-marq-track">
-          <span class="tv-marq-t">말로만 <span class="mq-gold">모두 다하는 출동앱</span>&nbsp;&nbsp;✦&nbsp;&nbsp;</span>
-          <span class="tv-marq-t" aria-hidden="true">말로만 <span class="mq-gold">모두 다하는 출동앱</span>&nbsp;&nbsp;✦&nbsp;&nbsp;</span>
+          <span class="tv-marq-t">위치 기반 · 말로만 <span class="mq-gold">모두 다하는 출동앱</span>&nbsp;&nbsp;✦&nbsp;&nbsp;</span>
+          <span class="tv-marq-t" aria-hidden="true">위치 기반 · 말로만 <span class="mq-gold">모두 다하는 출동앱</span>&nbsp;&nbsp;✦&nbsp;&nbsp;</span>
         </span>
       </div>
       <!-- v69(#29260) — 크게 보기(확대)일 때만 오른쪽 위에 뜨는 닫기 -->
@@ -11283,7 +11655,7 @@
     <div class="center-spacer" aria-hidden="true"></div>
 
     <div class="log" id="v-log" aria-live="polite">
-      <div class="bub ai hello"><div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br>견인 | 구난 | 요금 | 긴급출동 | 대형렉카<br>내위치 | 사고차수리 | 폐차 | 무료견적</div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.<br>가장 가까운 업체에서 빠르게 출동합니다.</div></div></div>
+      <div class="bub ai hello"><div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br>견인 | 구난 | 요금 | 긴급출동 | 대형렉카<br>내위치 | 사고차수리 | 폐차 | 무료견적</div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.<br>위치 기반 실시간 출동 서비스입니다.</div></div></div>
     </div>
 
     <!-- v44(#23644 #23657) — 글쓰기 전 가운데 네모 풍선: 상단 왼쪽 커서에서 바로 입력,
@@ -11344,6 +11716,11 @@
         출동 업체 등록
       </button>
     </div>
+
+    <!-- ══ v78 📍 실시간 출동 위치 — 기사님 위치 보기 | 내 위치 보내기 (첫 화면 한 줄) ══ -->
+    <button type="button" class="loc-cta" id="loc-cta" onclick="openLocTrack()" aria-label="실시간 출동 위치 — 기사님 위치 보기 | 내 위치 보내기">
+      <span class="lc-ico" aria-hidden="true">📍</span>실시간 출동 위치<span class="lc-tag">기사님 위치 · 도착 시간</span>
+    </button>
 
     <!-- ══ v71(#30281) 💬 개선할 부분 · 피드백 — 누르거나 "피드백"이라고 말하면 열린다 ══ -->
     <button type="button" class="fb-cta" id="fb-cta" onclick="openFeedback()" aria-label="개선할 부분·피드백 보내기 — 불편한 점과 필요한 기능을 알려 주세요">
@@ -12011,12 +12388,88 @@
         <footer class="site-foot">
           <div><a href="https://wreckcar.uriweb.kr">홈페이지</a> | <a href="https://blog.naver.com/mokis4984">네이버 블로그</a></div>
           <div class="foot-copy">© 2026 렉카연대. 전국 24시 대형렉카 | 구난 | 견인 | 긴급출동.<br>대표 접수 1599-4984 | 위치 문자 010-4949-1079 | 전문 상담 010-8753-4982</div>
+          <div class="foot-admin">관리자: 목인수</div>
         </footer>
       </div>
     </details>
 
     <button type="button" class="install-row" id="install-btn" onclick="openInstallGuide()" aria-label="렉카연대 24시를 홈 화면(바탕화면)에 바로 저장"><span class="ib-ico" aria-hidden="true">📲</span>홈 화면에 바로 저장</button>
   </section>
+</div>
+
+<!-- ══ v78 📍 실시간 출동 위치 — 고객님은 기사님 위치·도착 시간, 기사님은 고객님께 내 위치 전송 ══ -->
+<div class="rkl-sheet" id="rkl-sheet" role="dialog" aria-modal="true" aria-labelledby="rkl-title" hidden onclick="if (event.target === this) rkLocHide()">
+  <div class="rkl-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="rkl-title">📍 실시간 출동 위치</h3>
+      <button type="button" class="rg-x" onclick="rkLocClose()" aria-label="실시간 출동 위치 창 닫기 — 위치 전송도 함께 멈춥니다">✕</button>
+    </div>
+
+    <!-- ① 처음 열면: 누구용인지 큰 버튼 두 개로 고른다 -->
+    <div class="rkl-choose" id="rkl-choose">
+      <p class="rkl-sub">기사님과 고객님이 <b>같은 출동 코드</b>로 연결되면, 지도에서 렉카가 오는 위치와 도착 시간을 실시간으로 확인할 수 있습니다.</p>
+      <button type="button" class="lt-big cust" onclick="rkLocPick('cust')" aria-label="고객용 · 기사님 위치 보기">
+        <span class="lb-ico" aria-hidden="true">🚗</span>
+        <span class="lb-t">고객용 · 기사님 위치 보기</span>
+        <span class="lb-s">출동 코드를 넣으면 기사님이 어디쯤 오는지 지도와 도착 시간으로 보여 드립니다</span>
+      </button>
+      <button type="button" class="lt-big drv" onclick="rkLocPick('driver')" aria-label="기사님용 · 내 위치 보내기">
+        <span class="lb-ico" aria-hidden="true">🚚</span>
+        <span class="lb-t">기사님용 · 내 위치 보내기</span>
+        <span class="lb-s">출동 출발을 누르면 5초마다 내 위치가 고객님께 전송됩니다</span>
+      </button>
+    </div>
+
+    <!-- ② 고객용 화면 -->
+    <div class="rkl-pane" id="rkl-pane-cust" hidden>
+      <div class="rkl-codebar">
+        <label for="rkl-cust-code">출동 코드</label>
+        <input id="rkl-cust-code" type="tel" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="4~6자리 숫자" aria-label="출동 코드 4~6자리 숫자">
+        <button type="button" class="rkl-conn" onclick="rkLocConnectCust(false)">연결</button>
+      </div>
+      <div class="lt-map" id="rkl-map-c">
+        <div class="lt-tiles" aria-hidden="true"></div>
+        <svg class="lt-line" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0"></line></svg>
+        <div class="lt-empty">기사님 신호를 기다리고 있습니다</div>
+        <span class="lt-attr">© OpenStreetMap</span>
+      </div>
+      <div class="lt-eta" id="rkl-eta-c">출동 코드를 넣고 <b>연결</b>을 눌러 주세요. 기사님이 보낸 링크로 들어오셨다면 자동으로 연결됩니다.</div>
+      <div class="lt-status" id="rkl-stat-c" aria-live="polite"></div>
+      <div class="lt-acts">
+        <button type="button" class="lt-btn go" id="rkl-c-share" onclick="rkLocToggleShare()">📍 내 위치도 보내기</button>
+        <a class="lt-btn" href="tel:15994984" aria-label="대표번호 1599-4984로 출동 접수 전화">📞 1599-4984 출동 접수</a>
+        <button type="button" class="lt-btn" id="rkl-c-tmap" onclick="rkLocTmap()" hidden>🧭 티맵으로 안내</button>
+        <button type="button" class="lt-btn ghost" onclick="rkLocPick('')">← 처음으로</button>
+      </div>
+      <p class="rkl-note">기사님 위치는 출동이 끝나면 자동으로 사라집니다. 내 위치는 <b>내 위치도 보내기</b>를 켤 때만 기사님께 전달됩니다.</p>
+    </div>
+
+    <!-- ③ 기사님용 화면 -->
+    <div class="rkl-pane" id="rkl-pane-driver" hidden>
+      <div class="rkl-codebox">
+        <span class="rkc-lb">출동 코드</span>
+        <b class="rkc-no" id="rkl-drv-code">----</b>
+        <button type="button" class="rkc-copy" onclick="rkLocCopyCode()">복사</button>
+      </div>
+      <div class="lt-map" id="rkl-map-d">
+        <div class="lt-tiles" aria-hidden="true"></div>
+        <svg class="lt-line" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0"></line></svg>
+        <div class="lt-empty">출동 출발을 누르면 내 위치가 표시됩니다</div>
+        <span class="lt-attr">© OpenStreetMap</span>
+      </div>
+      <div class="lt-eta" id="rkl-eta-d">‘출동 출발’을 누르면 5초마다 내 위치가 고객님께 전송됩니다.</div>
+      <div class="lt-status" id="rkl-stat-d" aria-live="polite"></div>
+      <div class="lt-acts">
+        <button type="button" class="lt-btn go" id="rkl-d-start" onclick="rkLocDrive(true)">🚀 출동 출발 · 위치 전송 시작</button>
+        <button type="button" class="lt-btn stop" id="rkl-d-stop" onclick="rkLocDrive(false)" hidden>■ 위치 전송 멈추기</button>
+        <button type="button" class="lt-btn" onclick="rkLocShareLink()">🔗 고객에게 링크 보내기</button>
+        <button type="button" class="lt-btn" id="rkl-d-tmap" onclick="rkLocTmap()" hidden>🧭 티맵으로 고객 위치 안내</button>
+        <button type="button" class="lt-btn ghost" onclick="rkLocPick('')">← 처음으로</button>
+      </div>
+      <p class="rkl-note">고객님께 링크를 보내면 고객님은 코드를 넣지 않아도 바로 연결됩니다. 출동이 끝나면 <b>위치 전송 멈추기</b>를 눌러 주세요.</p>
+    </div>
+  </div>
 </div>
 
 <div class="fold-view" id="fold-view" role="dialog" aria-modal="true" aria-label="상세 안내" hidden>
@@ -13289,6 +13742,8 @@ function rkInAppBack() {
   if (crs && !crs.hidden) { closeCustReg(); return; }
   var prs = document.getElementById('partner-reg-sheet');
   if (prs && !prs.hidden) { closePartnerReg(); return; }
+  var rkls = document.getElementById('rkl-sheet');
+  if (rkls && !rkls.hidden) { rkLocHide(); return; }
   var lc = document.getElementById('loc-sheet');
   if (lc && !lc.hidden) { closeLocPicker(); return; }
   if (document.querySelector('.bub .ph-form.full')) { rkPhFullCloseAll(); return; }
@@ -13383,6 +13838,7 @@ function rkCloseWindowsNow(noHist) {
     }
   } catch (e) {}
   try { if (rkShown('loc-sheet')) { closeLocPicker(); closed = true; } } catch (e) {}
+  try { if (rkShown('rkl-sheet')) { rkLocHide(); closed = true; } } catch (e) {}
   try { if (rkCamIsOpen()) { rkCamClose(); closed = true; } } catch (e) {}
   try {
     var ofs = document.querySelectorAll('.bub .ph-form.full, .bub .ph-form.open');
@@ -13852,7 +14308,7 @@ function rkQBusy() {
     if (window.typeState) return true;                       /* 답변 타자기 */
     if (document.body.classList.contains('listening')) return true;
     if (document.querySelector('.orb.listening, .orb.speaking, .orb.connecting, .orb.thinking')) return true;
-    if (document.querySelector('body.chatting .sheet, body.kb-open, body.details-open, body.sign-open, body.map-open, body.pc-open, body.loc-open, body.cc-on, body.consent-open')) return true;
+    if (document.querySelector('body.chatting .sheet, body.kb-open, body.details-open, body.sign-open, body.map-open, body.pc-open, body.loc-open, body.cc-on, body.consent-open, body.rkl-open')) return true;
     /* 입력 칸에 커서만 있는 것은 활동이 아니다(글자를 치면 input 이벤트가 타이머를 다시 센다) */
   } catch (e) {}
   return false;
@@ -13909,7 +14365,7 @@ function deleteBub(btn) {
   }, 190);
 }
 /* ── 첫 인사 카드 — 두 문구를 4초마다 부드럽게 번갈아 안내 ── */
-var HELLO_HTML = '<div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br>견인 | 구난 | 요금 | 긴급출동 | 대형렉카<br>내위치 | 사고차수리 | 폐차 | 무료견적</div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.<br>가장 가까운 업체에서 빠르게 출동합니다.</div></div>';
+var HELLO_HTML = '<div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br>견인 | 구난 | 요금 | 긴급출동 | 대형렉카<br>내위치 | 사고차수리 | 폐차 | 무료견적</div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.<br>위치 기반 실시간 출동 서비스입니다.</div></div>';
 var helloTimer = 0, helloIdx = 0, helloResizeT = 0;
 
 function helloRot() { return document.querySelector('.bub.ai.hello .hello-rot'); }
@@ -14325,9 +14781,14 @@ function rkAiShow(j) {
   var intent = String(j.intent || 'chat');
   var cmd = String(j.command || '').trim();
   var act = (intent === 'navi' || intent === 'call' || intent === 'sms' || intent === 'quote'
-          || intent === 'consent' || intent === 'calc' || intent === 'camera' || intent === 'close');
+          || intent === 'consent' || intent === 'calc' || intent === 'camera' || intent === 'close'
+          || intent === 'track' || intent === 'mycar' || intent === 'partner' || intent === 'search');
   if (act && cmd) { rkAiRun(cmd); return; }               /* 확실한 실행 — v75 가 화면·요금을 만든다 */
   if (intent === 'quote') { rkAiRun('견적'); return; }    /* 차종·거리가 없으면 규칙이 차종을 여쭌다 */
+  if (intent === 'track') { rkAiRun(cmd || '실시간 위치'); return; }
+  if (intent === 'mycar') { rkAiRun(cmd || '내 차 등록'); return; }
+  if (intent === 'partner') { rkAiRun(cmd || '출동 업체 등록'); return; }
+  if (intent === 'search') { rkAiRun(cmd || '검색'); return; }
   if (!reply) return;
   addBub('ai', reply);                                   /* addBub 이 대화 기억에도 남긴다 */
   try { say(reply); } catch (eS) {}
@@ -30447,6 +30908,7 @@ function rkCloseOtherSheets(keep) {
   try { if (keep !== 'vfix') closeVoiceFix(); } catch (e) {}
   try { if (keep !== 'custreg') { var crs = document.getElementById('customer-reg-sheet'); if (crs) crs.hidden = true; } } catch (e) {}
   try { if (keep !== 'partnerreg') { var prs = document.getElementById('partner-reg-sheet'); if (prs) prs.hidden = true; } } catch (e) {}
+  try { if (keep !== 'rkl' && window.rkLocHide) rkLocHide(); } catch (e) {}
   try { if (keep !== 'feedback') { var fbs = document.getElementById('rk-fb-sheet'); if (fbs) fbs.hidden = true; } } catch (e) {}
 }
 
@@ -31657,6 +32119,500 @@ function rkSmsBlankRun() {
   say('문자 창을 열었습니다.');
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   v78 — 📍 실시간 출동 위치 (기사님 ↔ 고객님)
+   · 기사님이 '출동 출발'을 누르면 5초마다 GPS 좌표를 위치 서버(rekka-loc Worker)로 보낸다.
+   · 고객님은 출동 코드(4~6자리)나 기사님이 보낸 ?track=링크로 연결해,
+     지도에서 움직이는 렉카와 '약 O.O km · 약 O분 뒤 도착 예정'을 실시간으로 본다.
+   · 고객님도 '내 위치도 보내기'를 켜면 기사님 화면에 고객님 위치가 떠서
+     거리 계산과 티맵 길안내로 바로 이어진다. 주고받는 것은 위도·경도뿐이다.
+   · 말로 "출동기사 위치"·"기사님 어디쯤 오셨어요"·"실시간 위치"라고 하면 창을 열고
+     현재 거리와 도착 예정 시간을 목소리로도 알려 준다.
+   ══════════════════════════════════════════════════════════════════════════ */
+var RK_LOC_API = 'https://rekka-loc.mokis6440.workers.dev/api/loc';   /* + /update · /get (미니앱은 백엔드가 중계) */
+var RK_LOC_KEY = 'rk_loc_code_v1';
+var RK_LOC_SEND_MS = 5000;      /* 기사님 위치 전송 간격 */
+var RK_LOC_POLL_MS = 5000;      /* 상대 위치 확인 간격 */
+var rkLocSt = {
+  role: '', code: '', me: null, peer: null, peerAt: 0,
+  watch: 0, poll: 0, sendTimer: 0, lastSend: 0, sending: false, shareMe: false,
+  connected: false, msg: '', msgAt: 0, tileErr: 0, voiceAt: 0
+};
+function rkLocEl(id) { return document.getElementById(id); }
+function rkLocDigits(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, '').slice(0, 6); }
+function rkLocCodeOk(v) { return /^[0-9]{4,6}$/.test(String(v || '')); }
+function rkLocCodeLoad() {
+  try { var c = rkLocDigits(localStorage.getItem(RK_LOC_KEY) || ''); if (rkLocCodeOk(c)) return c; } catch (e) {}
+  return '';
+}
+function rkLocCodeSave(c) { try { localStorage.setItem(RK_LOC_KEY, String(c || '')); } catch (e) {} }
+function rkLocCodeAuto() {
+  var c = rkLocCodeLoad();
+  if (c) return c;
+  c = '';
+  for (var i = 0; i < 5; i++) c += String(Math.floor(Math.random() * 10));
+  rkLocCodeSave(c);
+  return c;
+}
+function rkLocUrlCode() {
+  try {
+    var q = new URLSearchParams(location.search || '');
+    var c = rkLocDigits(q.get('track') || q.get('code') || '');
+    if (rkLocCodeOk(c)) return c;
+  } catch (e) {}
+  return '';
+}
+function rkLocLink() {
+  var base = String(location.origin || '') + String(location.pathname || '/');
+  return base + '?track=' + encodeURIComponent(rkLocSt.code || rkLocCodeAuto());
+}
+function rkLocKmText(km) {
+  if (km == null) return '';
+  if (km < 1) return Math.max(10, Math.round(km * 1000 / 10) * 10) + '미터';
+  if (km < 10) return (Math.round(km * 10) / 10).toFixed(1) + '킬로미터';
+  return Math.round(km) + '킬로미터';
+}
+function rkLocEtaMin(km) { return Math.max(1, Math.round(km / 0.55)); }   /* 평균 33km/h 기준 */
+
+/* ── 창 열기 · 닫기 ───────────────────────────────────────────────────── */
+function openLocTrack(voice, role) {
+  var sheet = rkLocEl('rkl-sheet');
+  if (!sheet) return false;
+  try { rkCloseOtherSheets('rkl'); } catch (e) {}
+  sheet.hidden = false;
+  try { document.body.classList.add('rkl-open'); } catch (e2) {}
+  var r = role || rkLocSt.role || '';
+  var auto = rkLocUrlCode();
+  if (!r && auto) r = 'cust';
+  rkLocPick(r, true);
+  if (r === 'cust' && auto) {
+    var inp = rkLocEl('rkl-cust-code');
+    if (inp) inp.value = auto;
+    rkLocConnectCust(true);
+  }
+  if (voice) {
+    try { if (window.__rkStat) window.__rkStat('loctrack_open', '위치'); } catch (e3) {}
+    setTimeout(function () { rkLocVoiceStatus(); }, 1100);
+  }
+  return true;
+}
+function rkLocPick(role, quiet) {
+  var ch = rkLocEl('rkl-choose'), pc = rkLocEl('rkl-pane-cust'), pd = rkLocEl('rkl-pane-driver');
+  if (!ch || !pc || !pd) return false;
+  var r = (role === 'cust' || role === 'driver') ? role : '';
+  ch.hidden = !!r;
+  pc.hidden = r !== 'cust';
+  pd.hidden = r !== 'driver';
+  if (!r) { rkLocSt.role = ''; return true; }
+  rkLocSt.role = r;
+  if (r === 'cust') {
+    var inp = rkLocEl('rkl-cust-code');
+    var code = rkLocUrlCode() || rkLocCodeLoad();
+    if (inp && !rkLocDigits(inp.value) && code) inp.value = code;
+    if (!rkLocSt.watch) rkLocGeoStart();
+    var cur = rkLocDigits(inp ? inp.value : '');
+    if (rkLocCodeOk(cur)) rkLocConnectCust(true);
+    else { rkLocPaint(); if (!quiet) setToast('출동 코드를 넣고 연결을 눌러 주세요. 기사님이 보낸 링크로 들어오셨다면 자동으로 연결됩니다.'); }
+  } else {
+    if (!rkLocCodeOk(rkLocSt.code)) rkLocSt.code = rkLocCodeAuto();
+    var cd = rkLocEl('rkl-drv-code');
+    if (cd) cd.textContent = rkLocSt.code;
+    rkLocGeoStart();
+    rkLocPollStart();
+    rkLocPaint();
+    if (!quiet) setToast('출동 코드 ' + rkLocSt.code + ' — 고객님께 링크를 보내면 바로 연결됩니다.');
+  }
+  return true;
+}
+function rkLocHide() {
+  var sheet = rkLocEl('rkl-sheet');
+  if (sheet) sheet.hidden = true;
+  try { document.body.classList.remove('rkl-open'); } catch (e) {}
+  if (rkLocSt.role === 'cust') rkLocPollStop();
+}
+function rkLocClose() {
+  rkLocSt.sending = false;
+  rkLocSt.shareMe = false;
+  rkLocSt.connected = false;
+  rkLocPollStop();
+  if (rkLocSt.sendTimer) { try { clearTimeout(rkLocSt.sendTimer); } catch (e) {} rkLocSt.sendTimer = 0; }
+  if (rkLocSt.watch) { try { navigator.geolocation.clearWatch(rkLocSt.watch); } catch (e2) {} rkLocSt.watch = 0; }
+  var s = rkLocEl('rkl-c-share');
+  if (s) { s.textContent = '📍 내 위치도 보내기'; s.classList.add('go'); }
+  var ds = rkLocEl('rkl-d-start'), de = rkLocEl('rkl-d-stop');
+  if (ds) ds.hidden = false;
+  if (de) de.hidden = true;
+  rkLocSt.role = '';
+  rkLocSt.peer = null;
+  rkLocHide();
+}
+
+/* ── 위치 잡기 ─────────────────────────────────────────────────────────── */
+function rkLocGeoStart() {
+  if (!navigator.geolocation) { rkLocMsg('이 기기에서는 위치 기능을 사용할 수 없습니다.'); return false; }
+  if (rkLocSt.watch) return true;
+  try {
+    rkLocSt.watch = navigator.geolocation.watchPosition(function (pos) {
+      var c = (pos && pos.coords) || {};
+      rkLocSt.me = { lat: Number(c.latitude), lng: Number(c.longitude), acc: Number(c.accuracy || 0), at: Date.now() };
+      if (rkLocSt.role === 'driver' && rkLocSt.sending) rkLocSendSoon();
+      else if (rkLocSt.role === 'cust' && rkLocSt.shareMe) rkLocSendSoon();
+      rkLocPaint();
+    }, function (err) {
+      var m = '위치를 가져오지 못했습니다.';
+      if (err && err.code === 1) m = '위치 권한이 꺼져 있습니다. 주소창 옆 자물쇠에서 위치를 허용해 주세요.';
+      else if (err && err.code === 3) m = '위치를 잡는 데 시간이 걸립니다. 잠시 뒤 다시 시도합니다.';
+      rkLocMsg(m);
+    }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 });
+  } catch (e) { rkLocMsg('위치 기능을 시작하지 못했습니다.'); return false; }
+  return true;
+}
+
+/* ── 서버로 보내기 · 받아 오기 ────────────────────────────────────────── */
+function rkLocSendSoon() {
+  if (!rkLocSt.me || !rkLocCodeOk(rkLocSt.code)) return;
+  var wait = RK_LOC_SEND_MS - (Date.now() - rkLocSt.lastSend);
+  if (wait <= 0) { rkLocSendNow(); return; }
+  if (rkLocSt.sendTimer) return;
+  rkLocSt.sendTimer = setTimeout(function () { rkLocSt.sendTimer = 0; rkLocSendNow(); }, wait);
+}
+function rkLocSendNow() {
+  if (!rkLocSt.me || !rkLocCodeOk(rkLocSt.code)) return;
+  var role = (rkLocSt.role === 'driver') ? 'driver' : 'customer';
+  if (role === 'customer' && !rkLocSt.shareMe) return;
+  rkLocSt.lastSend = Date.now();
+  var body = JSON.stringify({
+    code: rkLocSt.code, role: role,
+    lat: rkLocSt.me.lat, lng: rkLocSt.me.lng,
+    acc: Math.round(rkLocSt.me.acc || 0), ts: Date.now()
+  });
+  try {
+    fetch(RK_LOC_API + '/update', {
+      method: 'POST', mode: 'cors', keepalive: true,
+      headers: { 'Content-Type': 'application/json' }, body: body
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || j.ok !== true) throw new Error('bad');
+      rkLocMsg('');
+    }).catch(function () {
+      rkLocMsg('위치를 보내지 못했습니다. 전화·문자 신호를 확인해 주세요.');
+    });
+  } catch (e) {}
+}
+function rkLocPollStart() {
+  if (!rkLocCodeOk(rkLocSt.code)) return;
+  if (!rkLocSt.poll) rkLocSt.poll = setInterval(function () { rkLocFetch(false); }, RK_LOC_POLL_MS);
+  rkLocFetch(true);
+}
+function rkLocPollStop() {
+  if (rkLocSt.poll) { try { clearInterval(rkLocSt.poll); } catch (e) {} rkLocSt.poll = 0; }
+}
+function rkLocFetch(loud) {
+  if (!RK_LOC_API || !rkLocCodeOk(rkLocSt.code)) return;
+  try {
+    fetch(RK_LOC_API + '/get?code=' + encodeURIComponent(rkLocSt.code) + '&t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
+      .then(function (j) {
+        if (!j || j.ok !== true) throw new Error('bad');
+        var peer = (rkLocSt.role === 'driver') ? j.customer : j.driver;
+        if (peer && peer.lat != null && peer.lng != null) {
+          rkLocSt.peer = { lat: Number(peer.lat), lng: Number(peer.lng), acc: Number(peer.acc || 0) };
+          rkLocSt.peerAt = Number(peer.wt || peer.ts || 0);
+        } else {
+          rkLocSt.peer = null;
+          rkLocSt.peerAt = 0;
+        }
+        if (loud) rkLocMsg('');
+        rkLocPaint();
+      })
+      .catch(function () {
+        if (loud) rkLocMsg('위치 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도합니다.');
+      });
+  } catch (e) {}
+}
+function rkLocMsg(m) {
+  rkLocSt.msg = String(m || '');
+  rkLocSt.msgAt = Date.now();
+  rkLocPaint();
+}
+
+/* ── 기사님: 전송 시작/멈춤 · 링크 보내기 · 도착 시간 말하기 ──────────── */
+function rkLocDrive(on) {
+  if (on) {
+    if (!rkLocCodeOk(rkLocSt.code)) rkLocSt.code = rkLocCodeAuto();
+    rkLocSt.sending = true;
+    var b = rkLocEl('rkl-d-start'), s = rkLocEl('rkl-d-stop');
+    if (b) b.hidden = true;
+    if (s) s.hidden = false;
+    rkLocGeoStart();
+    rkLocSendSoon();
+    rkLocPollStart();
+    rkLocMsg('위치 전송 중 — 5초마다 고객님께 내 위치를 보냅니다.');
+    setToast('🚚 출동 출발 — 5초마다 위치를 보냅니다. 창을 닫아도 계속 전송됩니다.');
+    try { say('출동 출발. 지금부터 오 초마다 제 위치를 고객님께 보내 드립니다.'); } catch (e1) {}
+    try { if (window.__rkStat) window.__rkStat('loctrack_drive', '위치'); } catch (e2) {}
+  } else {
+    rkLocSt.sending = false;
+    var b2 = rkLocEl('rkl-d-start'), s2 = rkLocEl('rkl-d-stop');
+    if (b2) b2.hidden = false;
+    if (s2) s2.hidden = true;
+    rkLocMsg('위치 전송을 멈췄습니다.');
+    setToast('■ 위치 전송을 멈췄습니다.');
+    try { say('위치 전송을 멈췄습니다.'); } catch (e3) {}
+  }
+}
+function rkLocToggleShare() {
+  var btn = rkLocEl('rkl-c-share');
+  rkLocSt.shareMe = !rkLocSt.shareMe;
+  if (rkLocSt.shareMe) {
+    if (!rkLocCodeOk(rkLocSt.code)) { rkLocSt.shareMe = false; setToast('먼저 출동 코드로 연결해 주세요.'); return; }
+    rkLocGeoStart();
+    rkLocSendSoon();
+    rkLocPollStart();
+    if (btn) { btn.textContent = '📍 내 위치 보내는 중 · 끄기'; btn.classList.remove('go'); }
+    rkLocMsg('내 위치를 기사님께 보내고 있습니다.');
+    setToast('📍 내 위치를 기사님께 보냅니다. 거리와 도착 시간이 더 정확해집니다.');
+  } else {
+    if (btn) { btn.textContent = '📍 내 위치도 보내기'; btn.classList.add('go'); }
+    rkLocMsg('내 위치 보내기를 껐습니다.');
+  }
+  rkLocPaint();
+}
+function rkLocCopyCode() {
+  var code = rkLocSt.code || rkLocCodeAuto();
+  copyText(code, function (ok) {
+    setToast(ok ? ('출동 코드 ' + code + ' 를 복사했습니다.') : ('출동 코드: ' + code));
+  });
+}
+function rkLocShareLink() {
+  if (!rkLocCodeOk(rkLocSt.code)) rkLocSt.code = rkLocCodeAuto();
+  var url = rkLocLink();
+  var title = '렉카연대 실시간 출동 위치';
+  var text = '기사님 위치가 지도로 보입니다. 아래 링크를 누르면 바로 연결됩니다. (출동 코드 ' + rkLocSt.code + ')';
+  try {
+    if (navigator.share) {
+      navigator.share({ title: title, text: text, url: url }).catch(function () {});
+      return;
+    }
+  } catch (e) {}
+  copyText(text + ' ' + url, function (ok) {
+    setToast(ok ? '🔗 고객님께 보낼 링크를 복사했습니다 — 문자·카톡에 붙여 넣어 주세요.' : ('링크: ' + url));
+  });
+}
+function rkLocTmap() {
+  var p = rkLocSt.peer;
+  if (!p) { setToast('아직 상대방 위치를 받지 못했습니다.'); return; }
+  var name = (rkLocSt.role === 'driver') ? '고객님 위치' : '기사님 위치';
+  var me = rkLocSt.me;
+  var url = 'tmap://route?goalname=' + encodeURIComponent(name) + '&goalx=' + p.lng + '&goaly=' + p.lat;
+  if (me) {
+    url = 'tmap://route?startname=' + encodeURIComponent('내 위치') + '&startx=' + me.lng + '&starty=' + me.lat
+        + '&goalname=' + encodeURIComponent(name) + '&goalx=' + p.lng + '&goaly=' + p.lat;
+  }
+  try { naviOpenApp(url); } catch (e) { try { location.href = url; } catch (e2) {} }
+  setToast('🧭 티맵으로 길안내를 엽니다.');
+}
+
+/* ── 화면 그리기 ──────────────────────────────────────────────────────── */
+function rkLocPaint() {
+  var role = rkLocSt.role;
+  if (role !== 'cust' && role !== 'driver') return;
+  var suf = (role === 'driver') ? 'd' : 'c';
+  var me = rkLocSt.me, peer = rkLocSt.peer;
+  var km = (me && peer) ? haversineKm(me.lat, me.lng, peer.lat, peer.lng) : null;
+  rkLocMapDraw(role);
+  var etaEl = rkLocEl('rkl-eta-' + suf);
+  if (etaEl) {
+    if (km != null) {
+      var who = (role === 'driver') ? '고객님' : '기사님';
+      var dist = (km < 10) ? (Math.round(km * 10) / 10).toFixed(1) : String(Math.round(km));
+      etaEl.innerHTML = who + '까지 <b>약 ' + dist + ' km</b> · <b>약 ' + rkLocEtaMin(km) + '분 뒤 도착 예정</b>';
+    } else if (peer) {
+      etaEl.innerHTML = (role === 'driver')
+        ? '고객님 위치를 받았습니다. 내 위치를 켜면 거리·도착 시간을 계산합니다.'
+        : '기사님 위치를 지도에 표시하고 있습니다. <b>내 위치도 보내기</b>를 켜면 도착 시간까지 알려 드립니다.';
+    } else if (role === 'driver') {
+      etaEl.innerHTML = rkLocSt.sending
+        ? '내 위치를 보내고 있습니다. 고객님 위치를 기다리는 중입니다.'
+        : '‘출동 출발’을 누르면 5초마다 내 위치가 고객님께 전송됩니다.';
+    } else {
+      etaEl.innerHTML = rkLocCodeOk(rkLocSt.code)
+        ? '연결됨 · 기사님 위치를 기다리는 중입니다. 기사님이 ‘출동 출발’을 누르면 표시됩니다.'
+        : '출동 코드를 넣고 <b>연결</b>을 눌러 주세요. 기사님이 보낸 링크로 들어오셨다면 자동으로 연결됩니다.';
+    }
+  }
+  var st = rkLocEl('rkl-stat-' + suf);
+  if (st) {
+    if (rkLocSt.msg && (Date.now() - rkLocSt.msgAt) < 8000) {
+      st.textContent = rkLocSt.msg;
+    } else if (peer && rkLocSt.peerAt) {
+      var age = Math.max(0, Math.round((Date.now() - rkLocSt.peerAt) / 1000));
+      st.textContent = (age <= 12) ? '방금 받은 위치입니다 · 5초마다 새로 받습니다'
+        : ('마지막 위치 ' + age + '초 전' + (age > 90 ? ' · 신호가 잠시 끊겼습니다' : ''));
+    } else if (role === 'cust' && rkLocSt.connected) {
+      st.textContent = '연결됨 · 기사님 신호를 기다리고 있습니다';
+    } else {
+      st.textContent = '';
+    }
+  }
+  var tm = rkLocEl('rkl-d-tmap'), tc = rkLocEl('rkl-c-tmap');
+  if (tm) tm.hidden = !(role === 'driver' && !!peer);
+  if (tc) tc.hidden = !(role === 'cust' && !!peer);
+}
+
+function rkLocMapPx(lat, lng, z) {
+  var s = 256 * Math.pow(2, z);
+  var x = (lng + 180) / 360 * s;
+  var sr = Math.sin(lat * Math.PI / 180);
+  if (sr > 0.9999) sr = 0.9999;
+  if (sr < -0.9999) sr = -0.9999;
+  var y = (0.5 - Math.log((1 + sr) / (1 - sr)) / (4 * Math.PI)) * s;
+  return { x: x, y: y };
+}
+function rkLocPin(box, cls, txt) {
+  var el = box.querySelector('.lt-pin.' + cls);
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'lt-pin ' + cls;
+    if (txt != null) el.textContent = txt;
+    box.appendChild(el);
+  }
+  return el;
+}
+function rkLocMapDraw(role) {
+  var box = rkLocEl(role === 'driver' ? 'rkl-map-d' : 'rkl-map-c');
+  if (!box) return;
+  var tiles = box.querySelector('.lt-tiles');
+  var line = box.querySelector('.lt-line line');
+  var empty = box.querySelector('.lt-empty');
+  var me = rkLocSt.me, peer = rkLocSt.peer;
+  var pinMe = rkLocPin(box, 'me', '');
+  var pinPeer = rkLocPin(box, 'peer', role === 'driver' ? '🧍' : '🚚');
+  if (!me && !peer) {
+    if (tiles) tiles.innerHTML = '';
+    if (line) { line.setAttribute('x1', 0); line.setAttribute('y1', 0); line.setAttribute('x2', 0); line.setAttribute('y2', 0); }
+    if (empty) empty.hidden = false;
+    pinMe.style.display = 'none';
+    pinPeer.style.display = 'none';
+    return;
+  }
+  if (empty) empty.hidden = true;
+  var w = box.clientWidth || 320, h = box.clientHeight || 228;
+  var center = (me && peer) ? { lat: (me.lat + peer.lat) / 2, lng: (me.lng + peer.lng) / 2 } : (me || peer);
+  /* 두 지점이 지도 안에 다 들어오는 배율을 고른다(멀면 축소, 가까우면 확대) */
+  var z = 16;
+  if (me && peer) {
+    z = 17;
+    while (z > 9) {
+      var za = rkLocMapPx(me.lat, me.lng, z), zb = rkLocMapPx(peer.lat, peer.lng, z);
+      if (Math.abs(za.x - zb.x) <= w * 0.62 && Math.abs(za.y - zb.y) <= h * 0.66) break;
+      z--;
+    }
+  }
+  var c = rkLocMapPx(center.lat, center.lng, z);
+  var left0 = c.x - w / 2, top0 = c.y - h / 2;
+  var n = Math.pow(2, z);
+  var x0 = Math.floor(left0 / 256), x1 = Math.floor((left0 + w) / 256);
+  var y0 = Math.floor(top0 / 256), y1 = Math.floor((top0 + h) / 256);
+  var html = '', tx, ty, wx;
+  for (ty = y0; ty <= y1; ty++) {
+    if (ty < 0 || ty >= n) continue;
+    for (tx = x0; tx <= x1; tx++) {
+      wx = ((tx % n) + n) % n;
+      html += '<img src="https://tile.openstreetmap.org/' + z + '/' + wx + '/' + ty + '.png" alt="" loading="lazy"'
+        + ' referrerpolicy="no-referrer" style="left:' + Math.round(tx * 256 - left0) + 'px;top:' + Math.round(ty * 256 - top0) + 'px"'
+        + ' onerror="this.style.visibility=\'hidden\'">';
+    }
+  }
+  if (tiles && tiles.innerHTML !== html) tiles.innerHTML = html;
+  function place(el, p) {
+    if (!p) { el.style.display = 'none'; return; }
+    var px = rkLocMapPx(p.lat, p.lng, z);
+    el.style.display = '';
+    el.style.left = Math.round(px.x - left0) + 'px';
+    el.style.top = Math.round(px.y - top0) + 'px';
+  }
+  place(pinMe, me);
+  place(pinPeer, peer);
+  if (line && me && peer) {
+    var a = rkLocMapPx(me.lat, me.lng, z), b = rkLocMapPx(peer.lat, peer.lng, z);
+    line.setAttribute('x1', Math.round(a.x - left0));
+    line.setAttribute('y1', Math.round(a.y - top0));
+    line.setAttribute('x2', Math.round(b.x - left0));
+    line.setAttribute('y2', Math.round(b.y - top0));
+  } else if (line) {
+    line.setAttribute('x1', 0); line.setAttribute('y1', 0); line.setAttribute('x2', 0); line.setAttribute('y2', 0);
+  }
+}
+
+/* ── 목소리 안내 ──────────────────────────────────────────────────────── */
+function rkLocVoiceStatus() {
+  var role = rkLocSt.role;
+  if (role !== 'cust' && role !== 'driver') return false;
+  var me = rkLocSt.me, peer = rkLocSt.peer;
+  var km = (me && peer) ? haversineKm(me.lat, me.lng, peer.lat, peer.lng) : null;
+  var msg = '';
+  if (role === 'cust') {
+    if (peer && km != null) msg = '기사님이 지금 약 ' + rkLocKmText(km) + ' 떨어져 있고, 약 ' + rkLocEtaMin(km) + '분 뒤 도착 예정입니다.';
+    else if (peer) msg = '기사님 위치를 지도에 표시하고 있습니다. 내 위치를 함께 보내시면 도착 시간까지 알려 드릴게요.';
+    else msg = '기사님 위치를 보려면 출동 코드를 넣어 주세요. 기사님이 보내 드린 링크로 들어오시면 바로 연결됩니다.';
+  } else {
+    if (peer && km != null) msg = '고객님이 지금 약 ' + rkLocKmText(km) + ' 떨어져 있습니다. 티맵으로 바로 안내해 드릴까요?';
+    else msg = '고객님 위치를 아직 받지 못했습니다. 출동 출발을 누르고 고객님께 링크를 보내 주세요.';
+  }
+  rkLocSt.voiceAt = Date.now();
+  try { addBub('ai', '📍 ' + msg); } catch (e) {}
+  try { say(msg); } catch (e2) {}
+  return true;
+}
+
+/* ── 말로 시키기 ──────────────────────────────────────────────────────── */
+function rkLocSayCmd(text) {
+  var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+  if (!t || t.length > 40) return false;
+  /* "실시간 위치 그만/멈춰" — 전송·표시를 멈춘다 */
+  if (/(실시간\s*위치|위치\s*전송)/.test(t) && /(그만|멈춰|멈춤|중지|꺼|꺼줘|종료)/.test(t)) {
+    if (rkLocSt.sending) rkLocDrive(false);
+    rkLocClose();
+    try { addBub('ai', '📍 실시간 위치를 닫았습니다.'); } catch (e) {}
+    return true;
+  }
+  if (!/(위치|어디|어디쯤|어디야|어딨어|얼마나\s*왔|오셨|왔어|오고\s*있|도착)/.test(t)) return false;
+  var role = '';
+  if (/고객/.test(t) && !/(기사|렉카)/.test(t)) role = 'driver';
+  else if (/(기사|렉카|견인차|출동|트럭|차량)/.test(t)) role = 'cust';
+  else if (/(실시간\s*위치|위치\s*추적|위치\s*공유|위치\s*확인|위치\s*보기)/.test(t)) role = 'cust';
+  if (!role) return false;
+  /* 등록·서류·요금 이야기는 실시간 위치가 아니다 */
+  if (/등록|계산서|동의서|견적|요금|보험/.test(t)) return false;
+  openLocTrack(false, role);
+  if (role === 'cust') {
+    var inp = rkLocEl('rkl-cust-code');
+    var code = rkLocDigits(inp ? inp.value : '') || rkLocUrlCode() || rkLocCodeLoad();
+    if (rkLocCodeOk(code)) { if (inp) inp.value = code; rkLocConnectCust(true); }
+  }
+  setTimeout(function () { rkLocVoiceStatus(); }, 1200);
+  if (role === 'driver' && /(티\s*맵|팀\s*앱|tmap|내비|길\s*안내)/.test(t)) {
+    setTimeout(function () { rkLocTmap(); }, 1600);
+  }
+  return true;
+}
+function rkLocConnectCust(auto) {
+  var inp = rkLocEl('rkl-cust-code');
+  var code = rkLocDigits(inp ? inp.value : '');
+  if (!rkLocCodeOk(code)) {
+    if (!auto) setToast('출동 코드 4~6자리 숫자를 넣어 주세요.');
+    return false;
+  }
+  rkLocSt.code = code;
+  rkLocCodeSave(code);
+  rkLocSt.connected = true;
+  if (inp) inp.value = code;
+  if (!rkLocSt.watch) rkLocGeoStart();
+  rkLocPollStart();
+  rkLocMsg('연결됨 · 기사님 위치를 확인하고 있습니다.');
+  return true;
+}
+
 function respond(text) {
   /* v76 — AI 두뇌가 대화 맥락을 이어 갈 수 있게 고객이 한 말을 남긴다(AI 가 넘긴 명령 실행 중은 뺀다) */
   try { if (typeof rkAiHistPush === 'function' && !rkAiInner) rkAiHistPush('user', text); } catch (eUh76) {}
@@ -31743,6 +32699,70 @@ function respond(text) {
       return;
     }
   } catch (eVg) {}
+/* ── 🚨 긴급출동 · 사고 — 말로 하면 목소리로 먼저 안내하고 바로 연결 ─────
+   "내 차 렉카 불러줘" · "내차 출동" · "사고 났어요" · "고장 났어요" · "차 멈췄어요"
+   · "내 카 불러줘"(음성 오인식) 처럼 긴급 상황을 말하면
+   ① 안전 확보를 목소리로 안내하고 ② 저장된 내 차(차량번호·차종)를 함께 읽어 주며
+   ③ 📍 실시간 출동 위치 · 📞 1599-4984 출동 접수 버튼을 바로 띄운다. */
+function rkEmergCmd(text) {
+  var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+  if (!t || t.length > 40) return false;
+  /* 요금·서류·사용법을 묻는 말은 긴급 접수가 아니다 */
+  if (/요금|비용|얼마|견적|계산|할증|요금표|규정|기준|보험|청구|서류|발급|등록증|사용법|방법|어떻게|왜|차이|뜻/.test(t)) return false;
+  var crash = /(사고|추돌|충돌|접촉|전복|전도|빠졌|빠짐|침수|화재|들이받)/.test(t);
+  var broken = /(고장|멈췄|멈춰\s*있|안\s*움직|못\s*움직|시동이?\s*안|시동이?\s*걸리지|방전|밧데리|배터리\s*나갔|펑크|타이어\s*(터|빠|찢)|잠겨|잠김|기름\s*떨어|연료\s*떨어|오일\s*떨어)/.test(t);
+  var call = /(렉카|견인|구난|출동|긴급|구조|토우|레카|렉카연대)/.test(t)
+    && /(불러|불러줘|불러주세요|불러라|와줘|와\s*주세요|와라|보내|보내줘|연결|출발|출동해|시켜|당겨|끌어|구해|살려|좀\s*와)/.test(t);
+  var mycar = /(내\s*차|내차|내\s*카|내카|차가\s|차\s*좀)/.test(t)
+    && /(불러|불러줘|출동|와줘|보내|구해|살려|도와)/.test(t);
+  if (!(crash || broken || call || mycar)) return false;
+  rkEmergRun(t);
+  return true;
+}
+function rkEmergRun(text) {
+  var c = {};
+  try { c = custLoad() || {}; } catch (eC) {}
+  var car = String(c.car || '').trim();
+  var model = String(c.model || '').trim();
+  var crash = /(사고|추돌|충돌|접촉|전복|전도|빠졌|빠짐|침수|화재|들이받)/.test(text);
+  var safe = crash
+    ? '먼저 비상등을 켜시고, 안전삼각대를 세운 뒤 가드레일 밖 안전한 곳으로 대피하세요. 다치셨으면 119에 먼저 신고해 주세요.'
+    : '먼저 비상등을 켜시고 갓길처럼 안전한 곳으로 차를 옮겨 주세요.';
+  var carLine = car ? ('등록하신 ' + car + (model ? ' ' + model : '') + ' 차량 기준으로 ') : '';
+  var ask = (car || model)
+    ? (carLine + '지금 위치를 확인해서 바로 출동 연결해 드릴까요?')
+    : '차량번호와 지금 계신 곳을 알려 주시면 바로 출동 접수해 드리겠습니다.';
+  var bub = null;
+  try { bub = addBub('ai', '🚨 ' + safe + ' ' + ask); } catch (e1) {}
+  if (bub) {
+    try {
+      var row = bub.querySelector('.bub-acts');
+      if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+      var b1 = document.createElement('button');
+      b1.type = 'button'; b1.className = 'bub-act'; b1.textContent = '📍 실시간 출동 위치';
+      b1.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); openLocTrack(false, 'cust'); };
+      row.appendChild(b1);
+      var a1 = document.createElement('a');
+      a1.className = 'bub-act'; a1.href = 'tel:15994984'; a1.textContent = '📞 1599-4984 출동 접수';
+      row.appendChild(a1);
+      var b2 = document.createElement('button');
+      b2.type = 'button'; b2.className = 'bub-act'; b2.textContent = (car || model) ? '🚗 내 차 정보 수정' : '🚗 내 차 등록';
+      b2.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); try { openCustReg(); } catch (eO) {} };
+      row.appendChild(b2);
+    } catch (e2) {}
+  }
+  /* 이런 말은 '음성으로 실행'이 꺼져 있어도 이번 한 번은 반드시 목소리로 안내한다 */
+  try { speak(safe + ' ' + ask); } catch (e3) {}
+  try { if (window.__rkStat) window.__rkStat('emerg', '출동'); } catch (e4) {}
+  return true;
+}
+
+  /* v78 — "사고 났어요"·"고장 났어요"·"차 멈췄어요"·"내 차 렉카 불러줘"는
+     안전 확보를 목소리로 안내하고 바로 출동 접수(전화·실시간 위치)로 이어 준다. */
+  try { if (rkEmergCmd(text)) { awaiting = ''; return; } } catch (eEmg78) {}
+  /* v78 — "출동기사 위치"·"기사님 어디쯤 오셨어요"·"실시간 위치"·"고객님 위치"는
+     실시간 출동 위치 창을 열고 거리·도착 예정 시간을 목소리로도 알려 준다. */
+  try { if (rkLocSayCmd(text)) { awaiting = ''; return; } } catch (eLoc78) {}
   try {
     var rkNav = rkNavCmdOf(text);
     if (!rkNav) {
@@ -35861,7 +36881,7 @@ function rkStageBusyNow() {
   if (!b) return false;
   if (b.classList.contains('chatting') || b.classList.contains('cc-on') || b.classList.contains('details-open')) return true;
   try {
-    return !!document.querySelector('.reg-sheet:not([hidden]), .navi-sheet:not([hidden]), .loc-sheet:not([hidden]), .call-ask:not([hidden]), .vfix-ask:not([hidden]), .place-ask:not([hidden]), #rk-ph-view:not([hidden])');
+    return !!document.querySelector('.reg-sheet:not([hidden]), .navi-sheet:not([hidden]), .loc-sheet:not([hidden]), .call-ask:not([hidden]), .vfix-ask:not([hidden]), .place-ask:not([hidden]), .rkl-sheet:not([hidden]), #rk-ph-view:not([hidden])');
   } catch (e) { return false; }
 }
 function rkStageSync() {
