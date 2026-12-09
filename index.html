@@ -23311,7 +23311,7 @@ var RK_TV_SCENES = [
   { f: 'xcient-8-reverse.mp4?v=88', bgm: 'idle',  badge: '🚧 대형트럭 구난 · 드론뷰', drama: 1, siren: 1, sirenAt: [0.4, 3.2], beam: [64, 71, 71], beamAt: 0.4 },
   { f: 'xcient-9-crane.mp4?v=93',   bgm: 'idle',  badge: '🏗️ 크레인 구난 · 드론뷰', drama: 1, siren: 1, sirenAt: [2.2], beam: [64, 71, 71], beamAt: 0.4 }
 ];
-var RK_BGM_FILES = { heavy: 'bgm-heavy-engine.mp3?v=91', drive: 'bgm-drive.mp3?v=91', rain: 'bgm-rain.mp3?v=91', idle: 'bgm-idle.mp3?v=91' };
+var RK_BGM_FILES = { heavy: 'bgm-heavy-engine.mp3?v=95', drive: 'bgm-drive.mp3?v=91', rain: 'bgm-rain.mp3?v=91', idle: 'bgm-idle.mp3?v=91' };
 var RK_TV_BASE = 'assets/';
 var RK_TV_STEP = 0.01;        /* v69(#29611 · #29623) — 10% 아래는 1%씩 미세 조절 */
 var RK_TV_VOLMIN = 0.01;      /* 최소 1% */
@@ -23319,7 +23319,7 @@ var RK_BGM_KEY = 'rk-bgm-v5'; /* v92 — 기본 볼륨 3% 적용 */
 var RK_BGM_ON = true;         /* 미니앱처럼 음악 파일을 함께 담지 못하는 곳은 false (TV 화면만) */
 var RK_TV_FADE = 220;         /* 영상 크로스페이드(ms) — 전환 잔상 최소화 */
 var RK_TV_LEAD = 0.25;        /* 영상이 끝나기 몇 초 전에 다음 편으로 넘어가기 시작할지 */
-var RK_BGM_FADE = 1200;       /* 배경음악 크로스페이드(ms) — 노래 한 곡이 끝나듯 */
+var RK_BGM_FADE = 250;        /* 배경음악 크로스페이드(ms) — 첫 시작·전환 시 즉시 들리게 */
 
 var rkTv = { mode: 'tv', fails: 0, i: 0, bad: 0, dir: '', dirAt: 0, act: 0, xfade: 0, wait: 0, preBad: 0, turn: 0 };
 var rkBgm = { vol: 0.03, off: false, mood: '', el: null, els: [null, null], act: 0, blocked: false, duck: 0, fade: null, ready: false, started: false };
@@ -23498,7 +23498,7 @@ function rkBgmPlay(mood, soft) {
     return;
   }
   if (rkBgm.mood !== key) { rkBgmCross(key, url); return; }
-  var ms = rkBgm.started ? 420 : 1100;
+  var ms = rkBgm.started ? 220 : 120;
   if (!el.paused) { rkBgmElFade(el, rkBgmTarget(), ms); return; }
   var p = null;
   try { p = el.play(); } catch (e) { p = null; }
