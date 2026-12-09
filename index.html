@@ -6905,7 +6905,7 @@
     box-shadow: 0 2px 7px rgba(4, 120, 87, .26);
     pointer-events: none;
   }
-  .big-call .talk-wave { z-index: 3; }
+  .big-call .talk-wave { z-index: 3; width: 40px; height: 40px; flex: 0 0 40px; }
   .big-call .call-tx { position: relative; z-index: 2; }
   .act-talk .talk-wave img.talk-logo,
   .big-call .talk-wave img.talk-logo {
@@ -23644,7 +23644,23 @@ function rkSirenCtx() {
 function rkSirenUnlock() {
   var ctx = rkSirenCtx();
   if (!ctx) return;
-  try { if (ctx.state !== 'running' && ctx.resume) ctx.resume(); } catch (e) {}
+  try {
+    if (ctx.state !== 'running' && ctx.resume) {
+      var p = ctx.resume();
+      if (p && p.then) {
+        p.then(function () {
+          try {
+            var sc0 = RK_TV_SCENES[rkTv.i] || RK_TV_SCENES[0];
+            if (sc0 && !rkHorn._bootPlayed) {
+              rkHorn._bootPlayed = 1;
+              if (sc0.siren) rkSirenPlay(sc0, [0]);
+              if (sc0.horn) rkHornPlay(sc0, [0.8]);
+            }
+          } catch (eU) {}
+        })['catch'](function () {});
+      }
+    }
+  } catch (e) {}
 }
 /* 지금 울릴 수 있는 상태인가 — 하나라도 아니면 조용히 넘어간다 */
 function rkSirenAllow() {
@@ -23842,7 +23858,7 @@ function rkHornPlay(sc, delay) {
         var now = Date.now();
         if (now - rkHorn.at < 1000) return;
         rkHorn.at = now;
-        try { rkHornTone(ctx, rkTvNum(rkBgm.vol, 0.25) * RK_HORN_GAIN); } catch (e) {}
+        try { rkHornTone(ctx, Math.max(0.24, rkTvNum(rkBgm.vol, 0.25)) * RK_HORN_GAIN); } catch (e) {}
       };
       var tid = 0;
       if (wait > 0) { try { tid = setTimeout(go, wait); } catch (e) { tid = 0; } }
