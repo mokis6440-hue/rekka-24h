@@ -1589,7 +1589,7 @@
   }
   /* v69(#29335) — 폭 370 이하 폰에서도 날씨 알약과 볼륨 dock 이 겹치지 않게 */
   @media (max-width: 370px) {
-    .wx-chip.tv-wx { font-size: 9px; max-width: calc(100% - 118px); padding: 3px 7px; }
+    .wx-chip.tv-wx { font-size: 9px; max-width: calc(100% - 128px); padding: 3px 7px; }
     .tv-wx .wx-sub { font-size: 8.5px; }
   }
   @media (max-width: 370px) {
@@ -2261,7 +2261,7 @@
     flex-direction: row;
     align-items: center;
     gap: 4px;
-    max-width: calc(100% - 122px);      /* 오른쪽 볼륨 dock 자리를 비워 둔다 */
+    max-width: calc(100% - 128px);      /* 오른쪽 볼륨 dock(107px) + 좌우 여백을 비워 둔다 */
     padding: 3px 8px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, .22);
@@ -6438,8 +6438,8 @@
     justify-content: center;
     position: relative;
     gap: 9px;
-    min-height: 0;
-    padding: 11px 14px;
+    min-height: 52px;
+    padding: 9px 62px 9px 50px;      /* 왼쪽 아이콘 32px · 오른쪽 로고 42px 자리를 비워 둔다 */
     border-radius: 14px;
     font-size: 16px;
     font-weight: 800;
@@ -6461,22 +6461,51 @@
     display: block;
     max-width: 100%;
     white-space: nowrap;
-    font-size: 16px;
+    font-size: 15.5px;
     line-height: 1.24;
-    letter-spacing: -.55px;      /* 390px 화면에서도 한 줄로 또렷하게 */
+    letter-spacing: -.6px;      /* 390px 화면에서도 한 줄로 또렷하게(#29583) */
     text-align: center;
   }
   /* 실시간 반응형 상담 — 마이크 대신 구글 Gemini 입력창 같은
      사람 옆모습(머리 | 어깨) + 입 앞에서 퍼지는 음파 2줄 라인 아이콘,
      v67(#28975 · #28977 · #28980) — 문구 오른쪽 끝 같은 줄에 작고 동그란 흰 아이콘 배지만 */
   .act-talk .talk-label { order: 1; }
-  /* v69(#29245) — 흰 원형 말하는 아이콘 자리에 렉카연대 원형 로고(34px) */
+  /* v69(#29583) — 버튼 왼쪽 끝: 연하늘 원 안의 말하는(입·음파) 아이콘 */
+  .act-talk .talk-mic-ico {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background-color: transparent; background-image: linear-gradient(#e0f2fe, #e0f2fe);
+    border: 1px solid #bae6fd;
+    color: #0369a1;
+    box-shadow: 0 1px 4px rgba(3, 105, 161, .18);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .act-talk .talk-mic-ico svg { width: 19px; height: 19px; display: block; }
+  body.chattting .act-talk .talk-mic-ico,
+  body.chatting .act-talk .talk-mic-ico { width: 28px; height: 28px; left: 9px; }
+  @media (max-width: 355px) {
+    .act-talk .talk-mic-ico { width: 28px; height: 28px; left: 8px; }
+    .act-talk .talk-mic-ico svg { width: 16px; height: 16px; }
+  }
+  /* v69(#29245 · #29558 · #29571) — 흰 원형 말하는 아이콘 자리에 렉카연대 원형 로고.
+     v69(2) — 버튼 오른쪽 끝(right 10px)에 42px 로 큼직하게 앉힌다. */
   .act-talk .talk-wave {
     order: 2;
-    position: relative;
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
     flex: 0 0 auto;
-    width: 36px;               /* v69 — 로고 알맹이 34px + 흰 테두리 1px */
-    height: 36px;
+    width: 42px;               /* 로고 알맹이 40px + 흰 테두리 1px */
+    height: 42px;
     padding: 0;
     margin: 0;
     border-radius: 50%;
@@ -6543,13 +6572,14 @@
     .act-talk .talk-wave::after { animation: none; }
   }
   .act-talk .talk-wave svg { width: 18px; height: 18px; display: block; color: #047857; stroke-width: 1.9; }
-  body.chatting .act-talk .talk-wave { width: 26px; height: 26px; padding: 0; gap: 0; }
+  body.chatting .act-talk .talk-wave { width: 34px; height: 34px; right: 9px; padding: 0; gap: 0; }
+  body.chatting .act-row button.act-talk { padding-right: 54px; }
   body.chatting .act-talk .talk-label { font-size: 14.5px; letter-spacing: -.45px; }
   body.chatting .act-talk .talk-wave svg { width: 15px; height: 15px; }
   /* 아주 좀은 퐐(320~340px)에서도 문구가 잘리지 않게 글자와 배지만 살짝 줄인다 */
   @media (max-width: 355px) {
     .act-talk .talk-label { font-size: 14.5px; letter-spacing: -.55px; }
-    .act-talk .talk-wave { width: 27px; height: 27px; }
+    .act-talk .talk-wave { width: 38px; height: 38px; right: 8px; }
     .act-talk .talk-wave svg { width: 16px; height: 16px; }
   }
   /* 입 앞 음파 2줄이 안쪽→바깥쪽 순서로 은은하게 맥동 — 평소에도 살아 숨쉬는 듯 */
@@ -10687,7 +10717,7 @@
       <!-- ══ v65(#28080 · #28085 · #28173 · #28178) 🎙️ 계속 듣기 — 켜 두면 말하기를 누르지 않아도 계속 듣는다 ══ -->
       <button type="button" class="act-handsfree" id="rk-hf-btn" onclick="rkHfToggle()" aria-pressed="false" aria-label="계속 듣기 꺼짐 — 눌러서 켜기"><span class="hf-ic" aria-hidden="true">🎙️</span><span class="hf-tx">계속 듣기</span><span class="hf-st" aria-hidden="true">꺼짐</span><span class="hf-sw" aria-hidden="true"><i></i></span></button>
       <!-- ══ v67(#28975 · #28977 · #28980) 🟢 상담 막대 — '실시간 반응형 이제 말로 다한다' + 오른쪽 끝 동그란 사람 말하는 아이콘 1줄 ══ -->
-      <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 이제 말로 다한다 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-label">실시간 반응형 이제 말로 다한다</span><span class="talk-wave" aria-hidden="true"><img class="talk-logo" src="assets/logo.png" width="36" height="36" alt=""></span></button>
+      <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 이제 말로 다한다 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-mic-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg></span><span class="talk-label">실시간 반응형 이제 말로 다한다</span><span class="talk-wave" aria-hidden="true"><img class="talk-logo" src="assets/logo.png" width="36" height="36" alt=""></span></button>
     </div>
 
     <form class="ask" onsubmit="return submitVoiceForm(event)">
@@ -23721,9 +23751,23 @@ function wxHeroChip() {
   if (g) { bits.push(g.ico + g.label + ' ' + d.aqi); aria.push('대기질 ' + g.label + ' ' + d.aqi); }
   if (sb) { sb.textContent = bits.join(' · '); sb.hidden = !bits.length; }
   chip.hidden = false;
+  try { wxChipFit(); } catch (eF) {}     /* v69(#29558) — 어떤 날씨 문구도 잘리지 않게 폰트를 맞춘다 */
   try { chip.setAttribute('aria-label', main + (aria.length ? ' · ' + aria.join(' · ') : '')); } catch (eA) {}
   chip.title = main + (aria.length ? ' · ' + aria.join(' · ') : '');
   try { wxFxStart(wxFxKind(d.code), d); } catch (e) {}
+}
+
+/* v69(#29558) — 알약 폭 안에 다 들어갈 때까지 글씨를 한 단계씩 줄인다(잘림·말줄임 없음) */
+function wxChipFit() {
+  var c = document.getElementById('wx-chip');
+  if (!c || c.hidden) return;
+  var sub = document.getElementById('wx-chip-sub');
+  var sizes = [[10, 9.5], [9.5, 9], [9, 8.5], [8.5, 8], [8, 7.5], [7.5, 7]];
+  for (var i = 0; i < sizes.length; i++) {
+    try { c.style.fontSize = sizes[i][0] + 'px'; } catch (e0) {}
+    try { if (sub) sub.style.fontSize = sizes[i][1] + 'px'; } catch (e1) {}
+    if (c.scrollWidth <= c.clientWidth + 1) return;
+  }
 }
 
 /* 이 지역 날씨로 무대 | 칩 갱신 */
