@@ -9,6 +9,16 @@
   "orientation": "any",
   "background_color": "#FFF6F8",
   "theme_color": "#FF3B6B",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://mokis6440-hue.github.io/rekka-24h/manifest.webmanifest"
+    },
+    {
+      "platform": "play",
+      "id": "kr.rekka24h.app"
+    }
+  ],
   "icons": [
     {
       "src": "./icon-192.png",

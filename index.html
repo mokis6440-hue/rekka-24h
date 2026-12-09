@@ -11480,11 +11480,20 @@
     var bar = document.getElementById('install-bar');
     if (!bar) return;
     var st = false;
-    try { st = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); } catch (e) {}
+    try {
+      st = !!(window.matchMedia && (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.matchMedia('(display-mode: minimal-ui)').matches
+      ));
+    } catch (e) {}
     if (window.navigator && window.navigator.standalone) st = true;
+    try { if (document.referrer && document.referrer.indexOf('android-app://') === 0) st = true; } catch (e) {}
+    try { if (localStorage.getItem('rk_installed') === '1') st = true; } catch (e) {}
     var t = 0;
     try { t = parseInt(localStorage.getItem('rk_install_hide_at') || '0', 10); } catch (e) {}
     var snoozed = !!t && (Date.now() - t) < 7 * 24 * 3600 * 1000;
+    if (st) document.body.classList.add('standalone');
     if (!st && !snoozed) bar.hidden = false;
     window.__rkBarEarly = 1;
   } catch (e) {}
@@ -38890,14 +38899,24 @@ try { window.addEventListener('pageshow', function () { try { custSavedView(); }
   var btn = document.getElementById('install-btn');
   var sheet = document.getElementById('install-sheet');
 
+  var INSTALLED_KEY = 'rk_installed';
   function isStandalone() {
     try {
-      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+      if (window.matchMedia && (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.matchMedia('(display-mode: minimal-ui)').matches
+      )) return true;
     } catch (e) {}
-    return window.navigator.standalone === true;
+    if (window.navigator && window.navigator.standalone === true) return true;
+    try { if (document.referrer && document.referrer.indexOf('android-app://') === 0) return true; } catch (e) {}
+    try { if (localStorage.getItem(INSTALLED_KEY) === '1') return true; } catch (e) {}
+    return false;
   }
   function hideInstall() {
     document.body.classList.add('standalone');
+    var b = document.getElementById('install-bar');
+    if (b) b.hidden = true;
   }
   /* 기기에 맞는 설치 단계 — 카톡 | 네이버 인앱 3단계 · 아이폰 2단계 · 안드로이드 2단계 (#22144) */
   function uaStr() { return navigator.userAgent || ''; }
@@ -38970,6 +38989,7 @@ try { window.addEventListener('pageshow', function () { try { custSavedView(); }
   });
   window.addEventListener('appinstalled', function () {
     deferred = null;
+    try { localStorage.setItem(INSTALLED_KEY, '1'); } catch (e) {}
     hideInstall();
     if (typeof barRefresh === 'function') barRefresh();
   });
@@ -39003,6 +39023,18 @@ try { window.addEventListener('pageshow', function () { try { custSavedView(); }
 
   /* 이미 앱(standalone)으로 열린 경우 설치 버튼을 감춘다 */
   if (isStandalone()) hideInstall();
+  /* 브라우저로 열었더라도 기기에 이미 홈 화면 앱/플레이 스토어 앱이 설치돼 있으면 팝업 숨김 */
+  try {
+    if (typeof navigator.getInstalledRelatedApps === 'function') {
+      navigator.getInstalledRelatedApps().then(function (apps) {
+        if (apps && apps.length > 0) {
+          try { localStorage.setItem(INSTALLED_KEY, '1'); } catch (e) {}
+          hideInstall();
+          if (typeof barRefresh === 'function') barRefresh();
+        }
+      }).catch(function () {});
+    }
+  } catch (eRel) {}
 
   /* 서비스 워커 등록 — 실패해도 화면 동작에는 영향이 없다.
      새 버전이 올라오면 곰바로 바꿔 끼운다(#22699 · v40):
