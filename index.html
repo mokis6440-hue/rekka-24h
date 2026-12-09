@@ -30876,6 +30876,7 @@ function rkQuoteSendCmd(t) {
   var num = rkOsNum(s2), nm = '';
   var m = s2.match(/([가-힣]{2,8})\s*(?:한테|에게|께)?\s*(?:전송|보내|보내줘|보내기|보냄)/);
   if (m) nm = m[1];
+  nm = String(nm || '').replace(/(?:한테|에게|께)$/, '').trim();   /* '아무개에게전송' → '아무개' */
   if (nm && RK_QC_CONDW.test(nm)) nm = '';
   var hasTable = /(표|요금표|견적서|요약|안내표|이미지)/.test(s2);
   /* v75 — '아무개에게전송' · '00000000전송'처럼 표라는 말이 없어도 이름·번호가 있으면 방금 견적으로 보낸다 */
