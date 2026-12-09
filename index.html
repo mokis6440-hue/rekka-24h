@@ -2304,11 +2304,13 @@
   /* v67(#29001 · #29002) — 오른쪽 위 '하늘' 칩 아래 6개 장면 글씨 배지(🌆 노을출동 …)는 걷었다.
      영상을 가리지 않고 더 깔끔하게 보이도록. */
   /* ── v66(#28464 · #28488 · #28493 · #28498 · #28507) 볼륨 dock — TV 오른쪽 아래 ──
-     🔊 | − | 25% | + 를 한 줄로 묶어 영상을 가리지 않게 아주 작게 둔다 */
+     🔊 | − | 25% | + 를 한 줄로 묶어 영상을 가리지 않게 아주 작게 둔다
+     v71(#30316) — 트럭 번호판·하단부를 가리지 않도록 오른쪽 위로 올린다 */
   .tv-vol {
     position: absolute;
     right: 8px;
-    bottom: 8px;
+    bottom: auto;
+    top: 8px;
     z-index: 4;
     display: inline-flex;
     align-items: center;
@@ -2321,7 +2323,7 @@
     backdrop-filter: blur(3px);
   }
   .tv-vol .tv-snd {
-    position: static;
+    position: relative;
     right: auto;
     bottom: auto;
     width: 24px;
@@ -2358,6 +2360,33 @@
     font-variant-numeric: tabular-nums;
   }
   .tv-frame.no-bgm .tv-vol { display: none; }
+  /* v71(#30329) — 소리가 켜져 있으면 스피커 둘레로 파장 링이 크게 퍼져 나간다 (끄면 정지) */
+  .tv-snd.snd-on::before,
+  .tv-snd.snd-on::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 2px solid rgba(140, 240, 255, 0.85);
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
+    pointer-events: none;
+    animation: rkTvSndWave 1.9s ease-out infinite;
+  }
+  .tv-snd.snd-on::after { animation-delay: 0.95s; }
+  .tv-snd.snd-on { animation: rkTvSndBeat 1.9s ease-in-out infinite; }
+  @keyframes rkTvSndWave {
+    0% { transform: scale(1); opacity: 0.9; }
+    65% { opacity: 0.22; }
+    100% { transform: scale(2.7); opacity: 0; }
+  }
+  @keyframes rkTvSndBeat {
+    0%, 100% { transform: scale(1); }
+    45% { transform: scale(1.09); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tv-snd.snd-on::before, .tv-snd.snd-on::after, .tv-snd.snd-on { animation: none; }
+    .tv-snd.snd-on::before { opacity: 0.45; }
+  }
   /* ── v69(#29260) 📺 영상 터치 → 화면 가득 크게 | 다시 터치하면 원래대로 ──
      같은 #tv-frame 과 같은 <video> 를 그대로 두고 CSS 만 바꾸므로 재생·8편 크로스페이드·
      배경음악·볼륨이 0.01초도 끊기지 않는다. (position:fixed 는 조상에 transform 이 없어 화면 기준) */
@@ -2421,6 +2450,16 @@
     box-shadow: 0 3px 10px rgba(0, 0, 0, .35), 0 0 0 2px rgba(255, 255, 255, .70);
   }
   /* 대화·글쓰기·통화·상세 안내 중에는 TV 화면을 걷고 원래(작은 로고) 화면으로 */
+  /* v71(#30454 · #30466) — 채팅 답변·모달이 열리면 영상·인사말 카드를 걷는다 (홈으로 돌아오면 다시) */
+  body.stage-off .tv-frame,
+  body.stage-off .tv-vol,
+  body.stage-off .tv-snd,
+  body.stage-off .tv-play,
+  body.stage-off .tv-chip,
+  body.stage-off .bub.ai.hello { display: none !important; }
+  body.stage-off .center-spacer { flex: 0 0 2px; }
+  body.stage-off .center { flex: 0 0 auto; }
+  body.stage-off .log { flex: 1 1 auto; }
   body.chatting .tv-frame,
   body.kb-open .tv-frame,
   body.cc-on .tv-frame,
@@ -2438,6 +2477,10 @@
   body.kb-open .tv-chip,
   body.cc-on .tv-chip,
   body.details-open .tv-chip { display: none !important; }
+  /* v71(#30466) — 사용자가 “영상 켜”라고 하면 채팅 중에도 예외로 다시 보인다 */
+  body.stage-forced .tv-frame { display: block !important; }
+  body.stage-forced .tv-vol { display: inline-flex !important; }
+  body.stage-forced .bub.ai.hello { display: none !important; }
   /* TV 화면이 차지한 만큼 위아래 여백(spacer)을 걷고, 인사말 카드는 눌리지 않게 고정한다 */
   body.tv-mode .center-spacer { flex: 0 0 2px; }
   body.tv-mode .center { flex: 0 0 auto; }
@@ -9213,6 +9256,9 @@
   .rg-saved-edit { padding: 4px 9px; border: 1.5px solid #7dd3fc; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #0369a1; font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; }
   .rg-saved-body { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; font-weight: 800; color: #155e75; word-break: keep-all; }
   .rg-saved-body .rs-car { font-size: 13px; font-weight: 900; color: #0b5570; }
+  .rg-saved-notify { display: block; width: 100%; margin-top: 7px; padding: 9px 10px; border: 1.5px solid #fbd08a; border-radius: 10px;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #8a4a08; font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
+  .rg-saved-notify:active { transform: translateY(1px); }
   .prt-card .rg-saved { border-color: #f8e0b6; background: linear-gradient(135deg, #fffaf0 0%, #fff6e6 100%); }
   .prt-card .rg-saved-ttl { color: #b45309; }
   .prt-card .rg-saved-edit { border-color: #fbd08a; color: #b45309; }
@@ -9315,6 +9361,190 @@
   .rg-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
   .rg-acts button { padding: 10px 8px; border: 1.5px solid #e2c9d2; border-radius: 11px; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #7f1d3a; font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer; }
   .rg-tip { margin: 8px 2px 0; font-size: 10px; line-height: 1.5; font-weight: 700; color: #8a6a75; word-break: keep-all; }
+
+  /* ══ v71(#30111 · #30134 · #30141 · #30144 · #30161 · #30166 · #30175 · #30194 · #30206)
+     📷 등록증 사진 자동 입력(OCR) | 🚗 차량 사진 1~4장 | ✏️ 수동으로 입력하기 접기 ══ */
+  .rg-file { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); pointer-events: none; }
+  .rg-ocr { margin: 0 0 9px; padding: 11px 10px 10px; border: 2px solid #a5e4f3; border-radius: 16px;
+    background: linear-gradient(150deg, #f1fdff 0%, #eef8ff 56%, #f5f1ff 100%); box-shadow: inset 0 1px 0 #fff; }
+  .prt-card .rg-ocr { border-color: #f6ddb4; background: linear-gradient(150deg, #fffaf0 0%, #fff7ea 58%, #fff3f8 100%); }
+  .rg-ocr-top { display: flex; gap: 7px; align-items: flex-start; margin-bottom: 8px; }
+  .rg-ocr-ico { flex: 0 0 auto; font-size: 22px; line-height: 1.05; }
+  .rg-ocr-ttl { font-size: 13px; font-weight: 900; letter-spacing: -0.4px; color: #0b5570; word-break: keep-all; }
+  .prt-card .rg-ocr-ttl { color: #7c3f06; }
+  .rg-ocr-sub { margin-top: 3px; font-size: 10.8px; line-height: 1.52; font-weight: 700; color: #4d7284; word-break: keep-all; }
+  .rg-ocr-sub b { color: #0e7490; font-weight: 900; }
+  .prt-card .rg-ocr-sub { color: #8a6540; }
+  .prt-card .rg-ocr-sub b { color: #b45309; }
+  .rg-ocr-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .rg-ocr-btn { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 52px;
+    padding: 9px 6px; border: 1.5px solid #0e7490; border-radius: 13px;
+    background: linear-gradient(135deg, #67e8f9 0%, #22d3ee 45%, #0e9488 100%);
+    color: #fff; font-family: inherit; font-size: 12.3px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.25;
+    text-shadow: 0 1px 2px rgba(8, 51, 68, 0.35);
+    box-shadow: 0 8px 16px rgba(14, 148, 136, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.6); cursor: pointer; }
+  .rg-ocr-btn.gal { border-color: #7c3aed; background: linear-gradient(135deg, #c4b5fd 0%, #a78bfa 45%, #7c3aed 100%);
+    box-shadow: 0 8px 16px rgba(124, 58, 237, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+  .prt-card .rg-ocr-btn { border-color: #b45309; background: linear-gradient(135deg, #fcd34d 0%, #fbbf24 45%, #f59e0b 100%);
+    color: #4a2503; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45); }
+  .prt-card .rg-ocr-btn.gal { border-color: #7c3aed; background: linear-gradient(135deg, #c4b5fd 0%, #a78bfa 45%, #7c3aed 100%);
+    color: #fff; text-shadow: 0 1px 2px rgba(49, 20, 96, 0.35); }
+  .rg-ocr-btn:active, .rg-photo-btn:active, .rg-ph-add:active { transform: translateY(1px); }
+  /* 말로 "갤러리/카메라"를 시켰을 때 — 폰이 창을 안 열어 주면 이 버튼을 한 번 누르면 된다 */
+  @keyframes rkFlashPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0); } 50% { box-shadow: 0 0 0 6px rgba(236, 72, 153, 0.35); } }
+  .rg-ocr-btn.rk-flash, .rg-photo-btn.rk-flash { animation: rkFlashPulse 0.75s ease-in-out 3; border-color: #ec4899 !important; }
+  @media (max-width: 340px) { .rg-ocr-btn { font-size: 11.2px; } }
+  .rg-ocr-prog { margin-top: 8px; padding: 8px 9px 7px; border: 1.5px solid #bae6fd; border-radius: 11px; background-color: transparent; background-image: linear-gradient(#fff, #fff); }
+  .rg-ocr-prog[hidden] { display: none; }
+  .rg-ocr-bar { height: 8px; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#e0f2fe, #e0f2fe); overflow: hidden; }
+  .rg-ocr-bar i { display: block; height: 100%; width: 0; border-radius: 999px;
+    background: linear-gradient(90deg, #22d3ee 0%, #0e9488 100%); transition: width 0.25s ease; }
+  .rg-ocr-ptxt { margin-top: 5px; font-size: 11px; font-weight: 900; color: #0e7490; text-align: center; letter-spacing: -0.2px; }
+  .prt-card .rg-ocr-ptxt { color: #b45309; }
+  .rg-ocr-sum { margin-top: 8px; padding: 8px 9px; border: 1.5px solid #86efac; border-radius: 11px; background-color: transparent; background-image: linear-gradient(#f0fdf4, #f0fdf4); }
+  .rg-ocr-sum[hidden] { display: none; }
+  .rg-ocr-sum .os-ttl { display: block; font-size: 11.5px; font-weight: 900; color: #15803d; letter-spacing: -0.2px; word-break: keep-all; }
+  .rg-ocr-sum .os-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .rg-ocr-sum .os-chip { padding: 4px 7px; border: 1.2px solid #bbf7d0; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#fff, #fff);
+    font-size: 10.5px; font-weight: 800; color: #166534; word-break: keep-all; }
+  .rg-ocr-sum .os-chip b { font-weight: 900; color: #15803d; }
+  .rg-ocr-sum .os-hint { display: block; margin-top: 6px; font-size: 10.5px; font-weight: 800; color: #15803d; word-break: keep-all; }
+  /* 🚗 차량 사진 1~4장 */
+  .rg-photo { margin: 0 0 9px; padding: 10px 10px 9px; border: 1.5px solid #dbeafe; border-radius: 15px;
+    background: linear-gradient(150deg, #f7fbff 0%, #ffffff 100%); }
+  .prt-card .rg-photo { border-color: #f3e2c4; background: linear-gradient(150deg, #fffdf7 0%, #ffffff 100%); }
+  .rg-photo-head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 7px; }
+  .rg-photo-ttl { font-size: 12.5px; font-weight: 900; color: #0b5570; letter-spacing: -0.3px; }
+  .prt-card .rg-photo-ttl { color: #7c3f06; }
+  .rg-photo-n { padding: 2px 7px; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#e0f2fe, #e0f2fe); color: #0369a1; font-size: 10px; font-weight: 900; }
+  .prt-card .rg-photo-n { background-color: transparent; background-image: linear-gradient(#fef3c7, #fef3c7); color: #b45309; }
+  .rg-photo-sub { flex: 1; font-size: 9.8px; font-weight: 700; color: #7b93a2; text-align: right; word-break: keep-all; }
+  .rg-photo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .rg-ph-item { position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; border: 1.5px solid #bae6fd; background-color: transparent; background-image: linear-gradient(#eef8ff, #eef8ff); }
+  .rg-ph-item img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; }
+  .rg-ph-del { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; padding: 0; border-radius: 50%;
+    border: 1.5px solid #fff; background-color: transparent; background-image: linear-gradient(rgba(15, 23, 42, 0.66), rgba(15, 23, 42, 0.66)); color: #fff; font-family: inherit;
+    font-size: 10.5px; font-weight: 900; line-height: 19px; text-align: center; cursor: pointer; }
+  .rg-ph-add { aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    border: 1.5px dashed #93c5fd; border-radius: 10px; background-color: transparent; background-image: linear-gradient(#f5faff, #f5faff); color: #1d4ed8;
+    font-family: inherit; font-size: 15px; font-weight: 900; cursor: pointer; }
+  .rg-ph-add span { font-size: 8.5px; font-weight: 900; letter-spacing: -0.2px; }
+  .rg-ph-empty { aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
+    border-radius: 10px; border: 1.5px dashed #e2eef7; background-color: transparent; background-image: linear-gradient(#fbfdff, #fbfdff); color: #dbeafe; font-size: 15px; font-weight: 900; }
+  .rg-photo-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 7px; }
+  .rg-photo-btn { min-height: 42px; padding: 8px 6px; border: 1.5px solid #7dd3fc; border-radius: 11px;
+    background-color: transparent; background-image: linear-gradient(#f2fbff, #f2fbff); color: #0b5570; font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer; }
+  .rg-photo-btn.gal { border-color: #c4b5fd; background-color: transparent; background-image: linear-gradient(#f8f5ff, #f8f5ff); color: #5b21b6; }
+  .prt-card .rg-photo-btn { border-color: #fbd08a; background-color: transparent; background-image: linear-gradient(#fffaf0, #fffaf0); color: #8a4a08; }
+  .prt-card .rg-photo-btn.gal { border-color: #c4b5fd; background-color: transparent; background-image: linear-gradient(#f8f5ff, #f8f5ff); color: #5b21b6; }
+  .rg-photo-btn[disabled] { opacity: 0.45; cursor: default; }
+  .rg-photo-tip { display: block; margin-top: 6px; font-size: 9.3px; line-height: 1.45; font-weight: 700; color: #8ba3b2; word-break: keep-all; }
+  .prt-card .rg-photo-tip { color: #a98a63; }
+  /* v71(#30400 · #30410) — 🏢 등록된 출동 업체 목록(이 폰에 저장 · 고객 상담 검색에 그대로 쓰임) */
+  .rg-regs { margin: 0 0 9px; padding: 9px 10px; border: 1.5px solid #f8d7a6; border-radius: 14px;
+    background: linear-gradient(135deg, #fffaf1 0%, #fff5e6 100%); }
+  .rg-regs[hidden] { display: none; }
+  .rg-regs-head { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 900; color: #8a4a08; }
+  .rg-regs-head b { flex: 1; letter-spacing: -0.3px; }
+  .rg-regs-n { padding: 2px 8px; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#fde7c4, #fde7c4); color: #b45309; font-size: 10px; font-weight: 900; }
+  .rg-regs-list { display: flex; flex-direction: column; gap: 3px; margin-top: 5px; }
+  .rg-regs-item { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; color: #7c4a12; }
+  .rg-regs-item .ri-kind { padding: 1px 6px; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#fff, #fff); border: 1.2px solid #f3d6a6; font-size: 9.5px; color: #b45309; }
+  .rg-regs-item .ri-tel { margin-left: auto; color: #a16207; font-size: 10px; }
+  .rg-regs-item .ri-mou { flex: 0 0 auto; width: 20px; height: 20px; padding: 0; border-radius: 50%;
+    border: 1.2px solid #f0d9b0; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #d6c3a3; font-size: 10px; line-height: 1; cursor: pointer; }
+  .rg-regs-item .ri-mou.on { border-color: #f59e0b; background: linear-gradient(135deg, #fde68a 0%, #fbbf24 100%); color: #7c3f06; }
+  .prg-mou { padding: 2px 8px; border-radius: 999px; background: linear-gradient(135deg, #fde68a 0%, #fbbf24 100%);
+    color: #7c3f06; font-size: 9.5px; font-weight: 900; white-space: nowrap; }
+  .rg-regs-tip { margin: 6px 0 0; font-size: 9.6px; line-height: 1.45; font-weight: 700; color: #a98a63; word-break: keep-all; }
+  /* 상담 답변 — 등록 업체 카드 */
+  .prg-wrap { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
+  .prg-card { padding: 9px 10px; border: 1.5px solid #f3d6a6; border-radius: 12px; background: linear-gradient(135deg, #fffdf7 0%, #fff7ea 100%); }
+  .prg-top { display: flex; align-items: center; gap: 6px; }
+  .prg-name { flex: 1; font-size: 13px; font-weight: 900; color: #7c3f06; letter-spacing: -0.3px; word-break: keep-all; }
+  .prg-kind { padding: 2px 8px; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#fde7c4, #fde7c4); color: #b45309; font-size: 9.5px; font-weight: 900; white-space: nowrap; }
+  .prg-line { margin-top: 4px; font-size: 10.8px; line-height: 1.45; font-weight: 700; color: #8a6540; word-break: keep-all; }
+  .prg-photos { display: flex; gap: 4px; margin-top: 6px; }
+  .prg-photos img { width: 46px; height: 46px; object-fit: cover; border-radius: 7px; border: 1.2px solid #f0d9b0; }
+  .prg-acts { display: flex; gap: 5px; margin-top: 7px; }
+  .prg-acts a, .prg-acts button { flex: 1; text-align: center; padding: 8px 6px; border-radius: 9px; border: 1.5px solid #fbd08a;
+    background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #8a4a08; font-family: inherit; font-size: 11px; font-weight: 900; text-decoration: none; cursor: pointer; }
+  /* v71(#30347) — 🏷️ 업체 구분(업종) 칩 — 기본 화면에서 한눈에 */
+  .rg-kinds { margin: 0 0 9px; padding: 10px 10px 9px; border: 1.5px solid #fde3b8; border-radius: 15px;
+    background: linear-gradient(150deg, #fffdf6 0%, #fffaf0 100%); }
+  .rg-kinds-head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 7px; }
+  .rg-kinds-head b { font-size: 12.5px; font-weight: 900; color: #7c3f06; letter-spacing: -0.3px; }
+  .rg-kinds-head .rk-ico { font-size: 14px; }
+  .rg-kinds-sub { flex: 1; text-align: right; font-size: 9.8px; font-weight: 700; color: #b08a55; }
+  .rg-kinds-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .rg-kind { padding: 8px 11px; border: 1.5px solid #f5dfb9; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#fff, #fff);
+    color: #8a4a08; font-family: inherit; font-size: 11.8px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
+  .rg-kind.on { border-color: #b45309; background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: #3f2003;
+    box-shadow: 0 6px 14px rgba(245, 158, 11, 0.28); }
+  .rg-kind:active { transform: translateY(1px); }
+  /* ✏️ 수동으로 입력하기 */
+  .rg-mtoggle { display: flex; align-items: center; gap: 7px; width: 100%; margin: 0 0 2px; padding: 11px 12px;
+    border: 1.5px dashed #a5c9dc; border-radius: 13px; background-color: transparent; background-image: linear-gradient(#f7fcff, #f7fcff); color: #0b5570;
+    font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
+  .rg-mtoggle .mt-ico { font-size: 14px; }
+  .rg-mtoggle .mt-txt { flex: 1; text-align: left; }
+  .rg-mtoggle .mt-arw { font-size: 9.5px; color: #5b8ba3; transition: transform 0.2s ease; }
+  .rg-mtoggle[aria-expanded="true"] { border-style: solid; border-color: #7dd3fc; background-color: transparent; background-image: linear-gradient(#eef8ff, #eef8ff); }
+  .rg-mtoggle[aria-expanded="true"] .mt-arw { transform: rotate(180deg); }
+  .prt-card .rg-mtoggle { border-color: #e8cf9f; background-color: transparent; background-image: linear-gradient(#fffaf0, #fffaf0); color: #7c3f06; }
+  .prt-card .rg-mtoggle .mt-arw { color: #b08a55; }
+  .prt-card .rg-mtoggle[aria-expanded="true"] { border-color: #fbbf24; background-color: transparent; background-image: linear-gradient(#fff7e6, #fff7e6); }
+  .rg-mpanel { margin: 8px 0 0; padding: 9px 9px 2px; border: 1.5px solid #dbeafe; border-radius: 14px; background-color: transparent; background-image: linear-gradient(#fbfdff, #fbfdff); }
+  .rg-mpanel[hidden] { display: none; }
+  .prt-card .rg-mpanel { border-color: #f3e2c4; background-color: transparent; background-image: linear-gradient(#fffdf7, #fffdf7); }
+  .rg-mpanel .rg-fields { margin-top: 2px; }
+  .rg-mpanel .calc-voice { margin: 0 0 9px; }
+  .rg-f input.ocr-hit { border-color: #34d399 !important; background-color: transparent !important; background-image: linear-gradient(#f0fdf4, #f0fdf4) !important;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.24) !important; }
+  .rg-saved-photos { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .rg-saved-photos img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; border: 1.5px solid #bae6fd; cursor: pointer; }
+  .prt-card .rg-saved-photos img { border-color: #fbd08a; }
+  .rs-ph-n { font-size: 11px; font-weight: 900; color: #0369a1; }
+  .prt-card .rs-ph-n { color: #b45309; }
+  /* 사진 크게 보기 */
+  .rg-ph-view { position: fixed; inset: 0; z-index: 172; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; padding: 16px; background-color: transparent; background-image: linear-gradient(rgba(8, 15, 28, 0.93), rgba(8, 15, 28, 0.93)); }
+  .rg-ph-view[hidden] { display: none; }
+  .rg-ph-view img { max-width: 100%; max-height: 78vh; border-radius: 12px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); background-color: transparent; background-image: linear-gradient(#0b1220, #0b1220); }
+  .rg-ph-view .pv-top { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: 12px; display: flex; gap: 8px; }
+  .rg-ph-view .pv-x, .rg-ph-view .pv-nav { padding: 9px 14px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.5);
+    background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.14)); color: #fff; font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer; }
+  .rg-ph-view .pv-nav { position: absolute; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .rg-ph-view .pv-prev { left: 16px; }
+  .rg-ph-view .pv-next { right: 16px; }
+  .rg-ph-view .pv-cnt { font-size: 12px; font-weight: 900; color: #e2e8f0; letter-spacing: 0.5px; }
+  /* ══ v71(#30281 · #30294) 💬 개선할 부분 · 피드백 — 010-8753-4982 문자로 보내기 ══ */
+  .fb-cta { display: flex; align-items: center; gap: 8px; width: 100%; margin: 7px 0 0; padding: 10px 12px;
+    border: 1.5px dashed #b8c6f5; border-radius: 12px; background: linear-gradient(135deg, #f6f8ff 0%, #eef4ff 100%);
+    color: #1e3a8a; font-family: inherit; text-align: left; cursor: pointer; }
+  .fb-cta:active { transform: translateY(1px); }
+  .fb-cta .fb-ico { flex: 0 0 auto; font-size: 17px; }
+  .fb-cta .fb-tx { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .fb-cta .fb-tx b { font-size: 12.5px; font-weight: 900; letter-spacing: -0.3px; color: #1e3a8a; }
+  .fb-cta .fb-tx span { font-size: 9.8px; font-weight: 700; color: #5b76a8; word-break: keep-all; }
+  .fb-cta .fb-arw { flex: 0 0 auto; font-size: 15px; font-weight: 900; color: #93a9d8; }
+  .fb-card { border-color: #c7d7fb; }
+  .fb-card .rg-title { color: #1e3a8a; }
+  .fb-card .rg-x { background-color: transparent; background-image: linear-gradient(#eef2ff, #eef2ff); color: #1e3a8a; }
+  .fb-card .rg-grip { background-color: transparent; background-image: linear-gradient(#dbe4ff, #dbe4ff); }
+  .fb-card textarea { width: 100%; box-sizing: border-box; min-height: 104px; padding: 10px 11px; border: 1.5px solid #cfd9f4;
+    border-radius: 11px; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #16232b; font-family: inherit; font-size: 13.5px; line-height: 1.55;
+    font-weight: 700; resize: vertical; }
+  .fb-card textarea:focus { outline: none; border-color: #818cf8; box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.18); }
+  .fb-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 9px; }
+  .fb-chip { padding: 6px 9px; border: 1.5px solid #c7d2fe; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#f6f8ff, #f6f8ff); color: #3746a8;
+    font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; }
+  .fb-chip:active { transform: translateY(1px); }
+  .fb-card .rg-save { border-color: #4338ca; background: linear-gradient(135deg, #a5b4fc 0%, #818cf8 45%, #4f46e5 100%);
+    box-shadow: 0 8px 18px rgba(79, 70, 229, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.55); }
+  .fb-card .rg-sticky { border-top-color: #dbe4ff; }
+  .fb-card .rg-sticky-btn { border-color: #4338ca; background: linear-gradient(135deg, #a5b4fc 0%, #818cf8 45%, #4f46e5 100%);
+    box-shadow: 0 8px 18px rgba(79, 70, 229, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.55); }
 
   /* 정정 선택 팝업 (정정하기 · 수정 · 다시 정정) — 등록 시트(128)보다 위에 뜬다 */
   .vfix-ask { z-index: 152; }
@@ -10862,6 +11092,13 @@
       </button>
     </div>
 
+    <!-- ══ v71(#30281) 💬 개선할 부분 · 피드백 — 누르거나 "피드백"이라고 말하면 열린다 ══ -->
+    <button type="button" class="fb-cta" id="fb-cta" onclick="openFeedback()" aria-label="개선할 부분·피드백 보내기 — 불편한 점과 필요한 기능을 알려 주세요">
+      <span class="fb-ico" aria-hidden="true">💬</span>
+      <span class="fb-tx"><b>개선할 부분 · 피드백 해주세요</b><span>불편한 점·틀린 안내·필요한 기능을 알려 주시면 바로 고치겠습니다</span></span>
+      <span class="fb-arw" aria-hidden="true">›</span>
+    </button>
+
 
     <div class="toast" id="sms-toast"></div>
 
@@ -11624,12 +11861,57 @@
       <button type="button" class="rg-qsave" onclick="custSave()" aria-label="내 차 정보 바로 등록·저장">💾 저장</button>
       <button type="button" class="rg-x" onclick="closeCustReg()" aria-label="내 차 등록 창 닫기">✕</button>
     </div>
-    <p class="rg-sub">한 번 등록해 두면 다음부터 차량번호·연락처를 다시 적지 않고 <b>바로 출동 요청</b>만 누르면 됩니다. 입력한 정보는 <b>이 폰에만</b> 저장되고 서버로 보내지 않습니다.</p>
+    <p class="rg-sub">한 번 등록해 두면 다음부터 차량번호·연락처를 다시 적지 않고 <b>바로 출동 요청</b>만 누르면 됩니다. <b>등록증 사진 한 장</b>이면 자동으로 채워 드려요. 입력한 정보는 <b>이 폰에만</b> 저장되고 서버로 보내지 않습니다.</p>
 
     <div class="rg-saved" id="cr-saved" hidden>
       <div class="rg-saved-top"><span class="rg-saved-ttl">🚗 내 차 등록됨</span><button type="button" class="rg-saved-edit" onclick="custEditScroll()">✏️ 수정</button></div>
       <div class="rg-saved-body" id="cr-saved-body"></div>
     </div>
+
+    <!-- v71 — 📷 등록증 사진 자동 입력 (웹앱: 무료 OCR Tesseract.js를 필요할 때만 불러온다) -->
+    <div class="rg-ocr" id="cr-ocr">
+      <div class="rg-ocr-top">
+        <span class="rg-ocr-ico" aria-hidden="true">📷</span>
+        <div>
+          <div class="rg-ocr-ttl">등록증 사진 한 장이면 자동으로 채워 드려요</div>
+          <div class="rg-ocr-sub"><b>차량등록증</b>(또는 사업자등록증)을 준비해 주세요. <b>카메라로 바로 찍으시거나, 갤러리(앨범)에서 등록증 사진을 선택</b>해 주세요. 차량번호·차명·소유자·연식이 자동으로 들어갑니다.</div>
+        </div>
+      </div>
+      <div class="rg-ocr-btns">
+        <button type="button" class="rg-ocr-btn" id="cr-ocr-cambtn" onclick="rkOcrPick('cust','cam')">📷 카메라로 촬영</button>
+        <button type="button" class="rg-ocr-btn gal" id="cr-ocr-galbtn" onclick="rkOcrPick('cust','gal')">🖼️ 갤러리에서 찾기</button>
+      </div>
+      <input type="file" class="rg-file" id="cr-ocr-cam" accept="image/*" capture="environment" onchange="rkOcrFile(this,'cust')" aria-label="등록증 카메라 촬영">
+      <input type="file" class="rg-file" id="cr-ocr-gal" accept="image/*" onchange="rkOcrFile(this,'cust')" aria-label="갤러리에서 등록증 사진 선택">
+      <div class="rg-ocr-prog" id="cr-ocr-prog" hidden>
+        <div class="rg-ocr-bar"><i id="cr-ocr-bar"></i></div>
+        <div class="rg-ocr-ptxt" id="cr-ocr-txt">등록증 읽는 중… 0%</div>
+      </div>
+      <div class="rg-ocr-sum" id="cr-ocr-sum" hidden></div>
+    </div>
+
+    <!-- v71(#30144) — 🚗 차량 사진 1~4장 (캔버스로 압축해 이 폰에만 저장) -->
+    <div class="rg-photo" id="cr-photo">
+      <div class="rg-photo-head">
+        <span class="rg-photo-ttl">🚗 차량 사진</span>
+        <span class="rg-photo-n" id="cr-photo-n">0/4</span>
+        <span class="rg-photo-sub">앞·뒤·번호판 등 1~4장</span>
+      </div>
+      <div class="rg-photo-grid" id="cr-photo-grid"></div>
+      <div class="rg-photo-btns">
+        <button type="button" class="rg-photo-btn" id="cr-photo-cambtn" onclick="rkPhotoPick('cust','cam')">📷 카메라로 촬영</button>
+        <button type="button" class="rg-photo-btn gal" id="cr-photo-galbtn" onclick="rkPhotoPick('cust','gal')">🖼️ 갤러리에서 찾기</button>
+      </div>
+      <input type="file" class="rg-file" id="cr-photo-cam" accept="image/*" capture="environment" onchange="rkPhotoFile(this,'cust')" aria-label="차량 사진 카메라 촬영">
+      <input type="file" class="rg-file" id="cr-photo-gal" accept="image/*" multiple onchange="rkPhotoFile(this,'cust')" aria-label="갤러리에서 차량 사진 선택">
+      <span class="rg-photo-tip">사진은 이 폰에만 저장되고 서버로 보내지 않습니다 · 압축해 보관(긴 변 640px)</span>
+    </div>
+
+    <!-- v71(#30161 · #30166) — 처음에는 입력칸을 접어 두고, 필요할 때 ✏️ 수동으로 입력하기로 편다 -->
+    <button type="button" class="rg-mtoggle" id="cr-mtoggle" onclick="rkManualToggle('cust')" aria-expanded="false" aria-controls="cr-mpanel">
+      <span class="mt-ico" aria-hidden="true">✏️</span><span class="mt-txt">수동으로 입력하기</span><span class="mt-arw" aria-hidden="true">▼</span>
+    </button>
+    <div class="rg-mpanel" id="cr-mpanel" hidden>
 
     <div class="calc-voice" id="cr-voice">
       <button type="button" class="cv-btn" id="cr-btn" onclick="custVoiceStart()" aria-label="음성으로 내 차 정보 입력·등록 — 성함·연락처·차량번호·차종·운행지역과 이상 증상, 끝에 '저장'까지 한 번에">🎤 음성으로 내 차 정보 입력·등록</button>
@@ -11656,6 +11938,7 @@
     </div>
     <div class="rg-quick" id="cr-quick"></div>
     <label class="rg-f rg-wide" for="cr-memo">메모 (선택)<input id="cr-memo" type="text" autocomplete="off" maxlength="60" placeholder="예) 적재 있음 · 지하주차장 진입 어려움"></label>
+    </div><!-- /#cr-mpanel 수동 입력 -->
 
     <div class="rg-save-row">
       <button type="button" class="rg-save" onclick="custSave()">💾 내 차 정보 등록·저장</button>
@@ -11706,12 +11989,70 @@
       <button type="button" class="rg-qsave" onclick="prtSave()" aria-label="출동 업체 정보 바로 등록·저장">💾 저장</button>
       <button type="button" class="rg-x" onclick="closePartnerReg()" aria-label="출동 업체 등록 창 닫기">✕</button>
     </div>
-    <p class="rg-sub">여기에 적은 사업자 정보와 구난형 차량 번호는 <b>표준요금계산서</b>와 <b>구난동의서</b>에 그대로 들어갑니다. 저장은 <b>이 폰에만</b> 되고 서버로 보내지 않습니다.</p>
+    <p class="rg-sub">여기에 적은 사업자 정보와 구난형 차량 번호는 <b>표준요금계산서</b>와 <b>구난동의서</b>에 그대로 들어갑니다. <b>사업자·차량등록증 사진 한 장</b>이면 자동으로 채워 드려요. 저장은 <b>이 폰에만</b> 되고 서버로 보내지 않습니다.</p>
 
     <div class="rg-saved" id="pt-saved" hidden>
       <div class="rg-saved-top"><span class="rg-saved-ttl">🚚 등록된 출동 업체</span><button type="button" class="rg-saved-edit" onclick="prtEditScroll()">✏️ 수정</button></div>
       <div class="rg-saved-body" id="pt-saved-body"></div>
+      <button type="button" class="rg-saved-notify" onclick="rkRegsSmsNotify(true)">📩 가입 정보 사장님께 문자 전송 (010-8753-4982)</button>
     </div>
+
+    <!-- v71(#30347) — 🏷️ 업체 구분(업종) — 렉카·견인 | 공업사 | 카센터 | 폐차장 | 출장정비 | 기타 -->
+    <div class="rg-kinds" id="pt-kinds">
+      <div class="rg-kinds-head"><span class="rk-ico" aria-hidden="true">🏷️</span><b>업체 구분</b><span class="rg-kinds-sub">하나만 골라 주세요</span></div>
+      <div class="rg-kinds-row" id="pt-kind-row" role="group" aria-label="업체 구분 — 하나만 고를 수 있어요"></div>
+    </div>
+
+    <!-- v71(#30400 · #30410) — 🏢 이 폰에 등록된 출동 업체들 (고객 상담 검색에 그대로 쓰인다) -->
+    <div class="rg-regs" id="pt-regs" hidden>
+      <div class="rg-regs-head"><span aria-hidden="true">🏢</span><b>등록된 출동 업체</b><span class="rg-regs-n" id="pt-regs-n">0곳</span></div>
+      <div class="rg-regs-list" id="pt-regs-list"></div>
+      <p class="rg-regs-tip">고객이 “부산 윙바디 업체”처럼 물으면 등록한 업체를 업종·지역으로 찾아 안내합니다. (회원 배차 서버가 붙으면 전국 DB로 이어집니다)</p>
+    </div>
+
+    <!-- v71 — 📷 사업자·차량등록증 사진 자동 입력 -->
+    <div class="rg-ocr" id="pt-ocr">
+      <div class="rg-ocr-top">
+        <span class="rg-ocr-ico" aria-hidden="true">📷</span>
+        <div>
+          <div class="rg-ocr-ttl">등록증 사진 한 장이면 사업자 정보를 채워 드려요</div>
+          <div class="rg-ocr-sub"><b>사업자등록증(또는 차량등록증)</b>을 준비해 주세요. <b>카메라로 바로 찍으시거나, 갤러리(앨범)에서 등록증 사진을 선택</b>해 주세요. 상호·사업자등록번호·대표자·소재지·업태·종목이 자동으로 들어갑니다.</div>
+        </div>
+      </div>
+      <div class="rg-ocr-btns">
+        <button type="button" class="rg-ocr-btn" id="pt-ocr-cambtn" onclick="rkOcrPick('partner','cam')">📷 카메라로 촬영</button>
+        <button type="button" class="rg-ocr-btn gal" id="pt-ocr-galbtn" onclick="rkOcrPick('partner','gal')">🖼️ 갤러리에서 찾기</button>
+      </div>
+      <input type="file" class="rg-file" id="pt-ocr-cam" accept="image/*" capture="environment" onchange="rkOcrFile(this,'partner')" aria-label="사업자등록증 카메라 촬영">
+      <input type="file" class="rg-file" id="pt-ocr-gal" accept="image/*" onchange="rkOcrFile(this,'partner')" aria-label="갤러리에서 사업자등록증 사진 선택">
+      <div class="rg-ocr-prog" id="pt-ocr-prog" hidden>
+        <div class="rg-ocr-bar"><i id="pt-ocr-bar"></i></div>
+        <div class="rg-ocr-ptxt" id="pt-ocr-txt">등록증 읽는 중… 0%</div>
+      </div>
+      <div class="rg-ocr-sum" id="pt-ocr-sum" hidden></div>
+    </div>
+
+    <!-- v71(#30144 · #30166) — 🚚 출동 차량 사진 1~4장 -->
+    <div class="rg-photo" id="pt-photo">
+      <div class="rg-photo-head">
+        <span class="rg-photo-ttl">🏢 회사 대표 사진</span>
+        <span class="rg-photo-n" id="pt-photo-n">0/4</span>
+        <span class="rg-photo-sub">사무실·작업장·구난차 등 1~4장</span>
+      </div>
+      <div class="rg-photo-grid" id="pt-photo-grid"></div>
+      <div class="rg-photo-btns">
+        <button type="button" class="rg-photo-btn" id="pt-photo-cambtn" onclick="rkPhotoPick('partner','cam')">📷 카메라로 촬영</button>
+        <button type="button" class="rg-photo-btn gal" id="pt-photo-galbtn" onclick="rkPhotoPick('partner','gal')">🖼️ 갤러리에서 찾기</button>
+      </div>
+      <input type="file" class="rg-file" id="pt-photo-cam" accept="image/*" capture="environment" onchange="rkPhotoFile(this,'partner')" aria-label="회사 대표 사진 카메라 촬영">
+      <input type="file" class="rg-file" id="pt-photo-gal" accept="image/*" multiple onchange="rkPhotoFile(this,'partner')" aria-label="갤러리에서 회사 대표 사진 선택">
+      <span class="rg-photo-tip">회사·작업장·구난차 사진을 넣어 두면 나중에 확인할 수 있어요 · 이 폰에만 저장(긴 변 640px 압축)</span>
+    </div>
+
+    <button type="button" class="rg-mtoggle" id="pt-mtoggle" onclick="rkManualToggle('partner')" aria-expanded="false" aria-controls="pt-mpanel">
+      <span class="mt-ico" aria-hidden="true">✏️</span><span class="mt-txt">수동으로 입력하기</span><span class="mt-arw" aria-hidden="true">▼</span>
+    </button>
+    <div class="rg-mpanel" id="pt-mpanel" hidden>
 
     <div class="calc-voice" id="pt-voice">
       <button type="button" class="cv-btn" id="pt-btn" onclick="prtVoiceStart()" aria-label="음성으로 업체 정보 입력·등록 — 상호·대표자·사업자등록번호·연락처·구난형 차량 번호·활동 지역·톤수, 끝에 '저장'까지 한 번에">🎤 음성으로 업체 정보 입력·등록</button>
@@ -11743,6 +12084,7 @@
       <label class="rg-f" for="pt-item">종목<input id="pt-item" type="text" autocomplete="off" maxlength="20" placeholder="예) 자동차 견인"></label>
     </div>
     <div class="rg-quick" id="pt-tons"></div>
+    </div><!-- /#pt-mpanel 수동 입력 -->
 
     <div class="rg-save-row">
       <button type="button" class="rg-save" onclick="prtSave()">💾 출동 업체 등록·저장</button>
@@ -11779,6 +12121,56 @@
       <button type="button" class="rg-sticky-btn" onclick="prtSave()">💾 출동 업체 등록·저장</button>
     </div>
   </div>
+</div>
+
+<!-- ══ v71(#30281 · #30294) 💬 개선할 부분 · 피드백 — 사장님 010-8753-4982 문자로 보내기 ══ -->
+<div class="reg-sheet fb-sheet" id="rk-fb-sheet" role="dialog" aria-modal="true" aria-labelledby="fb-title" hidden onclick="if (event.target === this) closeFeedback()">
+  <div class="rg-card fb-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="fb-title">💬 개선할 부분 · 피드백</h3>
+      <button type="button" class="rg-qsave" onclick="rkFbSend()" aria-label="피드백 바로 보내기">📩 보내기</button>
+      <button type="button" class="rg-x" onclick="closeFeedback()" aria-label="피드백 창 닫기">✕</button>
+    </div>
+    <p class="rg-sub">불편한 점 · 틀린 안내 · 새로 있으면 하는 기능을 적어 주세요. <b>010-8753-4982</b> 문자로 바로 보내 드립니다.</p>
+    <div class="fb-chips" id="fb-chips"></div>
+    <div class="calc-voice" id="fb-voice">
+      <button type="button" class="cv-btn" id="fb-btn" onclick="fbVoiceStart()" aria-label="음성으로 피드백 적기 — 말한 내용이 아래 칸에 그대로 적힙니다">🎤 음성으로 말해서 적기</button>
+      <div class="cv-live" id="fb-live" aria-live="polite"></div>
+      <p class="cv-hint">예) “내 차 등록에서 차량 사진이 두 장만 보여요. 네 장까지 보고 싶어요.”</p>
+    </div>
+    <label class="rg-f rg-wide" for="fb-text">피드백 내용
+      <textarea id="fb-text" rows="4" maxlength="600" placeholder="예) 차량 사진이 두 장만 보여요. 네 장까지 보고 싶어요."></textarea>
+    </label>
+    <div class="rg-save-row">
+      <button type="button" class="rg-save" onclick="rkFbSend()">📩 피드백 보내기</button>
+      <button type="button" class="rg-clear" onclick="rkFbCopy()">📋 복사</button>
+    </div>
+    <span class="rg-state" id="fb-state" aria-live="polite"></span>
+    <div class="rg-hist" id="fb-hist">
+      <div class="rg-hist-head">
+        <span class="rh-ico" aria-hidden="true">🗂️</span>
+        <b>최근 보낸 피드백</b>
+        <span class="rh-badge" id="fb-hist-badge">0건</span>
+        <button type="button" class="rh-clear" id="fb-hist-clear" onclick="rkFbHistClear()" hidden>전체 삭제</button>
+      </div>
+      <div class="rg-hist-list" id="fb-hist-list"></div>
+      <p class="rg-hist-empty" id="fb-hist-empty">아직 보낸 피드백이 없습니다. 위에 적고 📩 피드백 보내기를 누르면 이 폰에 기록이 남습니다.</p>
+    </div>
+    <p class="rg-tip">보내기를 누르면 문자 앱에 내용이 담깁니다. 전송은 문자 앱에서 한 번 더 눌러 주세요. 보낸 내용은 이 폰에만 기록됩니다.</p>
+    <div class="rg-sticky"><button type="button" class="rg-sticky-btn" onclick="rkFbSend()">📩 피드백 보내기</button></div>
+  </div>
+</div>
+
+<!-- ══ v71(#30144) — 저장한 차량 사진 크게 보기 ══ -->
+<div class="rg-ph-view" id="rk-ph-view" role="dialog" aria-modal="true" aria-label="차량 사진 크게 보기" hidden onclick="if (event.target === this) rkPhotoViewClose()">
+  <div class="pv-top">
+    <button type="button" class="pv-x" onclick="rkPhotoViewClose()" aria-label="사진 닫기">✕</button>
+  </div>
+  <img id="rk-ph-view-img" alt="차량 사진">
+  <span class="pv-cnt" id="rk-ph-view-n">1 / 1</span>
+  <button type="button" class="pv-nav pv-prev" onclick="rkPhotoViewMove(-1)" aria-label="이전 사진">‹ 이전</button>
+  <button type="button" class="pv-nav pv-next" onclick="rkPhotoViewMove(1)" aria-label="다음 사진">다음 ›</button>
 </div>
 
 <!-- ══ v55(#26163 · #26175) 🎤 정정 선택 팝업 — 전체 지우기 | 바꿀 부분만 말로 정정 | 이전 단계 ══ -->
@@ -12435,6 +12827,7 @@ function rkBizToggleHandler() {
 /* 대화 화면으로 들어간다 — 마이크 | 로고 클릭이나 보내기(제스처) 안에서 부른다 */
 function rkEnterChat(keepHome) {
   helloStop();
+  setTimeout(function () { try { rkStageSync(); } catch (e) {} }, 0);
   if (rkView === 'home') rkPush('chat');   /* 첫 화면 → 대화: 뒤로가기 한 번이면 첫 화면으로 복귀 */
   if (!keepHome) document.body.classList.add('chatting');
   /* v69(#29475) — 대화·음성으로 넘어가면 배경음악·사이렌·에어혼을 곧바로 멈춘다 */
@@ -18126,7 +18519,7 @@ function rkHfSet(on, quiet) {
 function rkHfToggle() {
   if (rkHfOn) {
     rkHfSet(false);
-    setToast('🎙️ 음성으로 실행을 껐어요. 말할 때는 말하기 버튼을 눌러 주세요.');
+    setToast('🎙️ 음성으로 실행을 껐어요. 말할 때는 위 초록 버튼을 눌러 주세요.');
     return;
   }
   if (!rkHfSpeech()) {
@@ -18135,7 +18528,7 @@ function rkHfToggle() {
     return;
   }
   rkHfSet(true);
-  setToast('🎙️ 음성으로 실행을 켰어요. 말하기를 누르지 않아도 계속 듣습니다. “그만”이라고 하면 꺼져요.');
+  setToast('🎙️ 음성으로 실행을 켰어요. 위 초록 버튼을 누르지 않아도 계속 듣습니다. “그만”이라고 하면 꺼져요.');
   rkHfListen();
   rkHfAfterAsk();
 }
@@ -19936,6 +20329,8 @@ function rkBgmPaint() {
     b.textContent = (rkBgm.off || !RK_BGM_ON) ? '🔇' : (rkBgm.vol <= 0.4 ? '🔉' : '🔊');
     b.setAttribute('aria-pressed', rkBgm.off ? 'true' : 'false');
     b.setAttribute('aria-label', rkBgm.off ? '배경음악 켜기' : '배경음악 끄기');
+    /* v71(#30329) — 소리가 나고 있을 때만 파장 링이 퍼진다 */
+    try { b.classList.toggle('snd-on', !!RK_BGM_ON && !rkBgm.off); } catch (eWave) {}
   }
   if (p) p.textContent = (!RK_BGM_ON || rkBgm.off) ? 'OFF' : (Math.round(rkBgm.vol * 100) + '%');
 }
@@ -20056,7 +20451,7 @@ function rkBgmPlay(mood, soft) {
 /* ── AI가 읽는 동안 | 현장 영상을 녹화하는 동안은 음악을 낮춘다(ducking) ── */
 function rkBgmDuck(reason, on) {
   if (!RK_BGM_ON) return;
-  var bit = (reason === 'rec') ? 1 : (reason === 'chat') ? 4 : 2;   /* v69(#29475) — 대화·음성 중에는 4 */
+  var bit = (reason === 'rec') ? 1 : (reason === 'chat') ? 4 : (reason === 'sheet') ? 8 : 2;   /* v69(#29475) 대화·음성 4 | v71(#30466) 창 열림 8 */
   var before = rkBgm.duck;
   if (on) rkBgm.duck = rkBgm.duck | bit;
   else rkBgm.duck = rkBgm.duck & ~bit;
@@ -27848,6 +28243,143 @@ function rkPartnerShopIn(low) {
   return null;
 }
 
+/* ══ v71(#30400 · #30410 · #30424) 등록 출동 업체를 고객 상담 검색에 연결 ══
+   "부산 윙바디 업체 알려줘" · "대형 정비 공업사" · "폐차장 어디 있어"처럼
+   업종 + 지역을 함께 보면 이 폰에 등록된 업체 중 맞는 곳을 MOU 1순위로 안내한다. */
+function rkRegsKindMatches(t) {
+  var out = [], seen = {};
+  function put(k) { if (!seen[k]) { seen[k] = 1; out.push(k); } }
+  if (/폐차/.test(t)) put('폐차장');
+  if (/출장\s*정비|방문\s*정비/.test(t)) put('출장정비');
+  if (/윙\s*바디|리프트|특장/.test(t)) put('윙바디·리프트');
+  if (/대형/.test(t)) put('대형 정비');
+  if (/소형/.test(t)) put('소형 정비');
+  if (/카\s*센터|카센타/.test(t)) put('카센터');
+  if (/공업사|1\s*급|종합\s*정비|정비소|정비/.test(t)) { put('대형 정비'); put('소형 정비'); put('카센터'); }
+  if (/렉카|견인|구난/.test(t)) put('렉카·견인');
+  return out;
+}
+function rkRegsAsk(text) {
+  var t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!t) return null;
+  if (/요금|비용|얼마|금액|가격|견적/.test(t)) return null;
+  var intent = /업체|공업사|정비|수리|카\s*센터|카센타|폐차|윙\s*바디|리프트|특장|알려|추천|소개|어디|찾|있어|있나/.test(t);
+  if (!intent) return null;
+  /* 이름을 콕 집어 물은 내장 협력 공업사는 기존 안내가 맡는다 */
+  var i, j, ks;
+  for (i = 0; i < RK_PARTNER_SHOPS.length; i++) {
+    ks = RK_PARTNER_SHOPS[i].keys || [];
+    for (j = 0; j < ks.length; j++) { if (t.indexOf(ks[j]) >= 0) return null; }
+  }
+  var all = rkRegsLoad();
+  if (!all.length) return null;
+  var kinds = rkRegsKindMatches(t);
+  var region = '';
+  for (i = 0; i < REPAIR_AREAS.length; i++) { if (t.indexOf(REPAIR_AREAS[i]) >= 0) { region = REPAIR_AREAS[i]; break; } }
+  var wantWing = /윙\s*바디|리프트|특장/.test(t);
+  var list = all.filter(function (r) {
+    var hay = [r.kind, r.name, r.type, r.item].join(' ').replace(/\s+/g, '');
+    var kindOk = !kinds.length;
+    for (var k = 0; k < kinds.length; k++) { if (r.kind === kinds[k]) { kindOk = true; break; } }
+    if (!kindOk && wantWing && /윙바디|리프트|특장/.test(hay)) kindOk = true;
+    if (!kindOk) return false;
+    if (region) {
+      var hay2 = [r.area, r.addr, r.name].join(' ').replace(/\s+/g, '');
+      if (hay2.indexOf(region) < 0) return false;
+    }
+    return true;
+  });
+  if (!list.length) return null;
+  list = rkRegsSorted(list);
+  return {list: list.slice(0, 3), region: region, total: list.length};
+}
+function rkRegsCard(r) {
+  var card = document.createElement('div');
+  card.className = 'prg-card';
+  var top = document.createElement('div');
+  top.className = 'prg-top';
+  var nm = document.createElement('span');
+  nm.className = 'prg-name';
+  nm.textContent = (r.mou ? '⭐ ' : '') + (r.name || '등록 업체');
+  top.appendChild(nm);
+  if (r.kind) {
+    var kd = document.createElement('span');
+    kd.className = 'prg-kind';
+    kd.textContent = r.kind;
+    top.appendChild(kd);
+  }
+  if (r.mou) {
+    var mb = document.createElement('span');
+    mb.className = 'prg-mou';
+    mb.textContent = '⭐ MOU 공식 협력업체';
+    top.appendChild(mb);
+  }
+  card.appendChild(top);
+  if (r.addr || r.area) {
+    var ad = document.createElement('div');
+    ad.className = 'prg-line';
+    ad.textContent = '📍 ' + (r.addr || r.area) + (r.area && r.addr ? ' (' + r.area + ')' : '');
+    card.appendChild(ad);
+  }
+  var extra = [r.type, r.item, r.ton, r.truck ? '구난차 ' + r.truck : ''].filter(Boolean).join(' · ');
+  if (extra) {
+    var ex = document.createElement('div');
+    ex.className = 'prg-line';
+    ex.textContent = '🔧 ' + extra;
+    card.appendChild(ex);
+  }
+  if (r.photos && r.photos.length) {
+    var ph = document.createElement('div');
+    ph.className = 'prg-photos';
+    r.photos.slice(0, 2).forEach(function (u, i) {
+      var im = document.createElement('img');
+      im.src = u;
+      im.alt = (r.name || '업체') + ' 사진 ' + (i + 1);
+      ph.appendChild(im);
+    });
+    card.appendChild(ph);
+  }
+  var acts = document.createElement('div');
+  acts.className = 'prg-acts';
+  if (r.tel) {
+    var a1 = document.createElement('a');
+    a1.href = 'tel:' + String(r.tel).replace(/[^0-9]/g, '');
+    a1.textContent = '📞 ' + r.tel;
+    acts.appendChild(a1);
+  }
+  if (r.addr || r.name) {
+    var a2 = document.createElement('a');
+    a2.href = 'https://map.kakao.com/link/search/' + encodeURIComponent([r.name, r.addr].filter(Boolean).join(' '));
+    a2.target = '_blank';
+    a2.rel = 'noopener';
+    a2.textContent = '🗺️ 지도에서 보기';
+    acts.appendChild(a2);
+  }
+  if (acts.children.length) card.appendChild(acts);
+  return card;
+}
+function replyPartnerRegs(res) {
+  var list = (res && res.list) || [];
+  if (!list.length) return;
+  var head = (res.region ? res.region + ' ' : '') + '등록된 출동 업체 ' + (res.total > list.length ? list.length + '곳(전체 ' + res.total + '곳)' : list.length + '곳') + '을 안내해 드립니다.'
+    + (list[0] && list[0].mou ? ' ⭐ MOU 공식 협력업체를 먼저 모셨습니다.' : '');
+  var lines = list.map(function (r) {
+    return '• ' + (r.mou ? '⭐ ' : '') + (r.name || '') + (r.kind ? ' (' + r.kind + ')' : '')
+      + (r.addr ? ' — ' + r.addr : '') + (r.tel ? ' · ' + r.tel : '');
+  });
+  var b = addBub('ai', head + '\n' + lines.join('\n'));
+  if (b) {
+    var wrap = document.createElement('div');
+    wrap.className = 'prg-wrap';
+    list.forEach(function (r) { try { wrap.appendChild(rkRegsCard(r)); } catch (e) {} });
+    b.appendChild(wrap);
+    var log = document.getElementById('v-log');
+    if (log) scrollBubIntoRead(log, b);
+  }
+  say(head);
+  if (window.__rkStat) { try { window.__rkStat('regs_ask', (res.region || '') + ' ' + list.length); } catch (e) {} }
+}
+
 /* 이 질문이 협력 공업사 안내인지 — {shop, call} 또는 null */
 function rkPartnerShopAsk(low) {
   var t = String(low || '').replace(/\s+/g, ' ').trim();
@@ -27869,7 +28401,7 @@ function replyPartnerShop(s, call) {
   var shortName = String(s.name).replace(/^\(주\)\s*/, '');
   var dest = {name: s.name, lat: s.lat, lng: s.lng, address: s.addr};
   var headTxt = call ? ('📞 ' + shortName + ' ' + tel + '로 전화 연결합니다.')
-                     : '🏭 렉카연대 제휴 공업사입니다.';
+                     : '🏭 렉카연대 제휴 공업사입니다. ⭐ MOU 공식 협력업체';
   /* 본문 글자로 상호 | 주소 | 전화번호가 모두 남는다(자막 | 복사 | 읽기에도 같은 문장) */
   var tailTxt = [
     s.name + '입니다.',
@@ -28128,6 +28660,7 @@ function rkCloseOtherSheets(keep) {
   try { if (keep !== 'vfix') closeVoiceFix(); } catch (e) {}
   try { if (keep !== 'custreg') { var crs = document.getElementById('customer-reg-sheet'); if (crs) crs.hidden = true; } } catch (e) {}
   try { if (keep !== 'partnerreg') { var prs = document.getElementById('partner-reg-sheet'); if (prs) prs.hidden = true; } } catch (e) {}
+  try { if (keep !== 'feedback') { var fbs = document.getElementById('rk-fb-sheet'); if (fbs) fbs.hidden = true; } } catch (e) {}
 }
 
 /* 창을 실제로 연다 — 채팅에는 무엇을 열었는지 한 줄 남긴다 */
@@ -28197,16 +28730,16 @@ function rkPanelRun(kind) {
     rkCloseOtherSheets('');
     bub = addBub('ai', '🚗 고객용 · 내 차 등록 창을 열어 드렸습니다.\n'
       + '성함 · 연락처 · 차량번호 · 차종을 한 번 저장해 두면, 다음부터는 🚨 이상 증상만 고르고 📍 현재 위치 자동 첨부 + 상황실 출동 요청을 누르면 됩니다.');
-    say('내 차 등록 창을 열어 드렸습니다.');
-    setTimeout(function () { try { openCustReg(); } catch (e) {} }, 50);
+    say('내 차 등록 창을 열어 드렸습니다. 차량등록증을 준비해 주세요. 카메라로 찍으시거나 갤러리에서 사진을 골라 주시면 자동으로 입력됩니다.');
+    setTimeout(function () { try { openCustReg(true); } catch (e) {} }, 50);
     return bub;
   }
   if (kind === 'partnerreg') {
     rkCloseOtherSheets('');
     bub = addBub('ai', '🚚 출동 업체 등록 창을 열어 드렸습니다.\n'
       + '상호 · 대표자 · 사업자등록번호 · 구난형 차량 번호를 저장하면 표준요금계산서와 구난동의서에 그대로 들어갑니다.');
-    say('출동 업체 등록 창을 열어 드렸습니다.');
-    setTimeout(function () { try { openPartnerReg(); } catch (e) {} }, 50);
+    say('출동 업체 등록 창을 열어 드렸습니다. 사업자등록증과 차량등록증을 준비해 주세요. 카메라로 찍으시거나 갤러리에서 사진을 골라 주시면 자동으로 입력됩니다.');
+    setTimeout(function () { try { openPartnerReg(true); } catch (e) {} }, 50);
     return bub;
   }
   if (kind === 'hometax') {
@@ -28888,12 +29421,17 @@ function respond(text) {
         return;
       }
       rkHfSet(true);
-      setToast('🎙️ 음성으로 실행을 켰어요 — 말하기를 누르지 않아도 말씀하시면 됩니다. “그만”이라고 하면 꺼져요.');
+      setToast('🎙️ 음성으로 실행을 켰어요 — 위 초록 버튼을 누르지 않아도 말씀하시면 됩니다. “그만”이라고 하면 꺼져요.');
       try { rkHfListen(); } catch (eHf8) {}
       try { rkHfAfterAsk(); } catch (eHf9) {}
       return;
     }
   } catch (eHf) {}
+  /* v71(#30194 · #30206) — 내 차 등록 | 출동 업체 등록 창이 열려 있을 때 "카메라 촬영"·"갤러리에서 찾기"·
+     "차량 사진 추가"·"수동 입력"은 그 창의 사진·입력칸으로 바로 연결한다. */
+  try { if (rkRegSheetCmd(text)) { awaiting = ''; return; } } catch (eReg) {}
+  /* v71(#30281) — "피드백"·"개선할 부분"·"의견 보내기"는 개선·피드백 창을 연다 */
+  try { if (rkFbCmd(text)) { awaiting = ''; return; } } catch (eFb) {}
   /* v69(#29407 · #29420) — "네이버 창 열어줘"·"유튜브 틀어"·"네이버에서 ○○ 검색해줘" */
   /* v70(#29955 · #29967) — "010-1234-5678에게 문자 창 열어줘"·"김태훈 메시지창 열어줘".
      번호가 있으면 그 번호로 문자 창, 이름만 있으면 번호를 여쭙고 1회 이어 듣는다. */
@@ -28962,6 +29500,26 @@ function respond(text) {
   /* v70(#29899 · #29904 · #29907 · #29925 · #29938) — "토스 열어줘"·"카톡 켜줘"·"연락처 열어줘"처럼
      앱 이름 + 열어/켜/실행/화면이면 그 앱을 바로 연다(내부 기능 문장은 건드리지 않는다) */
   try { if (rkAppOpenCmd(text)) { awaiting = ''; return; } } catch (eApp) {}
+  /* v71(#30454 · #30466) — "영상 켜" · "TV 보여줘"는 채팅·모달 중에도 영상을 다시 띄운다 */
+  try {
+    var rkTvSay = String(text || '').replace(/\s+/g, ' ');
+    if (/(영상|티비|tv|비디오)/i.test(rkTvSay) && /켜|보여|틀어|띄워|다시/.test(rkTvSay) && !/크게|줌|확대|끄|꺼|숨겨/.test(rkTvSay)) {
+      awaiting = '';
+      rkTvForceShow = true;
+      rkStageSync();
+      addBub('ai', '📺 영상을 다시 띄웠어요. 대화를 마치고 처음으로 돌아가면 원래 화면으로 돌아갑니다.');
+      say('영상을 다시 띄웠습니다.');
+      return;
+    }
+    if (/(영상|티비|tv|비디오)/i.test(rkTvSay) && /꺼|꺼줘|숨겨|가려|없애/.test(rkTvSay)) {
+      awaiting = '';
+      rkTvForceShow = false;
+      rkStageSync();
+      addBub('ai', '📺 영상을 접었어요. “영상 켜”라고 하면 다시 보여 드립니다.');
+      say('영상을 접었습니다.');
+      return;
+    }
+  } catch (eTvSay) {}
   try { if (rkTvZoomCmd(text)) { awaiting = ''; return; } } catch (e) {}
   try { if (rkTvMusicCmd(text)) { awaiting = ''; return; } } catch (e) {}
   /* '몇 톤 차량인가요?' 팝업에서 고른 구간 — 이번 답변 한 번만 쓴다 */
@@ -29126,6 +29684,11 @@ function respond(text) {
 
   /* v59(#26855 · #26858) — 협력 공업사(금호1급자동차정비공장) 안내 | 바로 전화 연결.
      '금호공업사 전화' | '금호1급 전화 연결'이 렉카연대 번호 선택 창(call)으로 빠지지 않게 먼저 본다. */
+  /* v71(#30400 · #30410 · #30424) — 등록 출동 업체를 업종·지역으로 먼저 찾는다 (MOU 1순위) */
+  try {
+    var rkRegsQ = rkRegsAsk(rkRawAsk || low);
+    if (rkRegsQ) { awaiting = ''; replyPartnerRegs(rkRegsQ); return; }
+  } catch (eRegs) {}
   var rkPs = rkPartnerShopAsk(rkRawAsk || low);
   if (rkPs) { awaiting = ''; replyPartnerShop(rkPs.shop, rkPs.call); return; }
 
@@ -31346,6 +31909,13 @@ function custSavedView() {
   var who = [c.name ? '고객 ' + c.name : '', c.tel || '', c.area ? '운행 ' + c.area : ''].filter(Boolean).join(' · ');
   if (who) L.push('<span>' + custEsc(who) + '</span>');
   if (c.memo) L.push('<span>메모 ' + custEsc(c.memo) + '</span>');
+  var cphs = rkPhotoLoad('cust');
+  if (cphs.length) {
+    L.push('<span class="rs-ph-n">📷 차량 사진 ' + cphs.length + '장</span>');
+    L.push('<div class="rg-saved-photos">' + cphs.map(function (u, i) {
+      return '<img src="' + u + '" alt="차량 사진 ' + (i + 1) + '" onclick="rkPhotoView(\'cust\',' + i + ')">';
+    }).join('') + '</div>');
+  }
   body.innerHTML = L.join('');
 }
 
@@ -31628,6 +32198,7 @@ function custHistAdd(o) {
            at: custStamp(),
            sym: String(o.sym || ''), car: String(o.car || ''), model: String(o.model || ''),
            memo: String(o.memo || ''), via: String(o.via || ''),
+           photos: parseInt(o.photos, 10) || 0,
            loc: loc, wx: String(o.wx || '')};
   a.unshift(e);
   while (a.length > 50) a.pop();
@@ -31716,7 +32287,11 @@ function custHistRender() {
     lines = [];
     lines.push('📍 ' + (e.loc || '위치 미확인'));
     lines.push('🌤️ ' + (e.wx || '기상 미확인'));
-    if (e.via || e.memo) lines.push((e.via ? e.via : '') + (e.memo ? (e.via ? ' · ' : '') + e.memo : ''));
+    var rhMeta = [];
+    if (e.via) rhMeta.push(e.via);
+    if (e.memo) rhMeta.push(e.memo);
+    if (e.photos) rhMeta.push('📷 사진 ' + e.photos + '장');
+    if (rhMeta.length) lines.push(rhMeta.join(' · '));
     lines.push('🕒 ' + (e.at || ''));
     out.push('<div class="rh-item"><span class="rh-num">' + (i + 1) + '</span>'
       + '<span class="rh-body"><b>' + custEsc(head.join(' · ') || '출동 요청') + '</b>'
@@ -31735,17 +32310,22 @@ function custHistRecord(via) {
   try {
     custHistAdd({sym: custSymText(), car: custVal('cr-car') || (custLoad() || {}).car || '',
                  model: custVal('cr-model') || (custLoad() || {}).model || '',
-                 memo: custVal('cr-sym-note'), via: via || ''});
+                 memo: custVal('cr-sym-note'), via: via || '',
+                 photos: rkPhotoLoad('cust').length});
   } catch (e) {}
 }
 
-function openCustReg() {
+function openCustReg(voice) {
   var box = custE('customer-reg-sheet');
   if (!box) return false;
   rkVoiceTarget = 'cust';
   try { rkCloseOtherSheets(''); } catch (e) {}
   custBuildQuick();
   custBuildSyms();
+  rkManualSet('cust', false);
+  rkPhotoRender('cust');
+  rkOcrShow('cust', false);
+  var crs = custE('cr-ocr-sum'); if (crs) { crs.hidden = true; crs.innerHTML = ''; }
   custFillForm();
   custSymSync();
   custRenderMsg();
@@ -31756,11 +32336,738 @@ function openCustReg() {
   custState('cr-state', '');
   custState('cr-sym-state', '');
   if (window.__rkStat) { try { window.__rkStat('custreg_open', '등록'); } catch (e) {} }
+  if (voice) say('차량등록증을 준비해 주세요. 카메라로 찍으시거나 갤러리에서 사진을 골라 주시면 자동으로 입력됩니다.');
   return true;
 }
 function closeCustReg() {
   var box = custE('customer-reg-sheet');
   if (box) box.hidden = true;
+}
+
+/* ══ v71(#30111 · #30134 · #30141 · #30144 · #30161 · #30166 · #30175 · #30194 · #30206)
+   📷 등록증 사진 자동 입력 — 무료 브라우저 OCR(Tesseract.js)을 '필요할 때만' CDN에서 불러온다.
+   🚗 차량 사진 1~4장 — 캔버스로 긴 변 640px · JPEG 0.72로 압축해 이 폰(localStorage)에만 저장.
+   ✏️ 수동으로 입력하기 — 처음에는 입력칸을 접어 두고, 누르거나 말하면 편다. ══ */
+var RK_OCR_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+var rkOcrWait = null, rkOcrBusy = false, rkOcrJob = 0, rkOcrTimer = null;
+var RK_PH_KEY = {cust: 'rk_cust_photos_v1', partner: 'rk_prt_photos_v1'};
+var RK_PH_MAX = 4, RK_PH_EDGE = 640, RK_PH_Q = 0.72;
+var rkPhView = {kind: 'cust', i: 0};
+
+function rkRegEl(kind, suf) { return custE((kind === 'partner' ? 'pt-' : 'cr-') + suf); }
+function rkRegKindNow() {
+  try { if (rkShown('customer-reg-sheet')) return 'cust'; } catch (e) {}
+  try { if (rkShown('partner-reg-sheet')) return 'partner'; } catch (e) {}
+  return '';
+}
+function rkRegState(kind, msg, err) { custState(kind === 'partner' ? 'pt-state' : 'cr-state', msg, err); }
+
+/* ── ✏️ 수동 입력 접기/펴기 ─────────────────────────────────────────── */
+function rkManualSet(kind, open) {
+  var box = rkRegEl(kind, 'mpanel'), btn = rkRegEl(kind, 'mtoggle');
+  if (!box || !btn) return;
+  box.hidden = !open;
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  var t = btn.querySelector('.mt-txt');
+  if (t) t.textContent = open ? '수동 입력 접기' : '수동으로 입력하기';
+}
+function rkManualToggle(kind) {
+  var box = rkRegEl(kind, 'mpanel');
+  if (!box) return;
+  var open = !!box.hidden;
+  rkManualSet(kind, open);
+  try { setToast(open ? '✏️ 입력칸을 펼쳤어요. 직접 적으시면 됩니다.' : '✏️ 입력칸을 접었어요.'); } catch (e) {}
+  if (window.__rkStat) { try { window.__rkStat('reg_manual', open ? '펼치기' : '접기'); } catch (e) {} }
+}
+
+/* ── 📷 등록증 OCR ──────────────────────────────────────────────────── */
+function rkOcrShow(kind, on) {
+  var box = rkRegEl(kind, 'ocr-prog');
+  if (box) box.hidden = !on;
+}
+function rkOcrProg(kind, pct, msg) {
+  var bar = rkRegEl(kind, 'ocr-bar'), txt = rkRegEl(kind, 'ocr-txt');
+  pct = Math.max(0, Math.min(100, Math.round(pct || 0)));
+  if (bar) bar.style.width = pct + '%';
+  if (txt) txt.textContent = msg || ('등록증 읽는 중… ' + pct + '%');
+}
+/* CDN 스크립트는 처음 한 번만 — 앱 처음 열 때는 내려받지 않는다(로딩 속도 그대로) */
+function rkOcrLoad(cb) {
+  if (window.Tesseract) { cb(null); return; }
+  /* @RKMINI-OCR-BEGIN */
+  if (rkOcrWait) { rkOcrWait.push(cb); return; }
+  rkOcrWait = [cb];
+  var done = function (err) {
+    clearTimeout(rkOcrTimer);
+    rkOcrTimer = null;
+    var q = rkOcrWait || [];
+    rkOcrWait = null;
+    for (var i = 0; i < q.length; i++) { try { q[i](err); } catch (e) {} }
+  };
+  var sc = document.createElement('script');
+  sc.src = RK_OCR_CDN;
+  sc.async = true;
+  sc.onload = function () { done(window.Tesseract ? null : 'load'); };
+  sc.onerror = function () { done('net'); };
+  rkOcrTimer = setTimeout(function () { if (rkOcrWait) done('net'); }, 25000);
+  try { document.head.appendChild(sc); } catch (e) { done('net'); }
+  /* @RKMINI-OCR-END */
+}
+function rkRegFlash(kind, from, photo) {
+  var id = (photo ? 'photo-' : 'ocr-') + (from === 'gal' ? 'galbtn' : 'cambtn');
+  var b = rkRegEl(kind, id);
+  if (!b) return;
+  try {
+    b.classList.remove('rk-flash');
+    void b.offsetWidth;
+    b.classList.add('rk-flash');
+    setTimeout(function () { try { b.classList.remove('rk-flash'); } catch (e) {} }, 2600);
+  } catch (e) {}
+}
+function rkOcrPick(kind, from) {
+  kind = kind || rkRegKindNow() || 'cust';
+  var f = rkRegEl(kind, from === 'gal' ? 'ocr-gal' : 'ocr-cam');
+  if (!f) return false;
+  try { f.value = ''; } catch (e) {}
+  try { f.click(); } catch (e) { try { f.dispatchEvent(new MouseEvent('click')); } catch (e2) {} }
+  rkRegFlash(kind, from, false);
+  try { setToast(from === 'gal' ? '🖼️ 갤러리(앨범)에서 등록증 사진을 골라 주세요. 창이 안 열리면 깜빡이는 🖼️ 갤러리에서 찾기 버튼을 한 번 눌러 주세요.' : '📷 등록증을 카메라로 찍어 주세요. 창이 안 열리면 깜빡이는 📷 카메라로 촬영 버튼을 한 번 눌러 주세요.'); } catch (e) {}
+  return true;
+}
+function rkOcrFile(input, kind) {
+  if (!input || !input.files || !input.files.length) return;
+  var file = input.files[0];
+  try { input.value = ''; } catch (e) {}
+  rkOcrRun(file, kind);
+}
+/* 폰 사진은 너무 커서 느리다 — 긴 변 1600px까지만 줄여 읽는다(등록증 글자는 그대로 읽힌다) */
+function rkOcrShrink(file, cb) {
+  try {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      if (!w || !h) { URL.revokeObjectURL(url); cb(file); return; }
+      var sc2 = Math.min(1, 1600 / Math.max(w, h));
+      if (sc2 >= 1 && file.size < 1200000) { URL.revokeObjectURL(url); cb(file); return; }
+      var cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(w * sc2));
+      cv.height = Math.max(1, Math.round(h * sc2));
+      var cx = cv.getContext('2d');
+      cx.drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      cv.toBlob(function (b) { cb(b || file); }, 'image/jpeg', 0.92);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); cb(file); };
+    img.src = url;
+  } catch (e) { cb(file); }
+}
+function rkOcrRun(file, kind) {
+  kind = kind || rkRegKindNow() || 'cust';
+  if (rkOcrBusy) { try { setToast('지금 등록증을 읽고 있어요. 잠시만 기다려 주세요.'); } catch (e) {} return; }
+  rkOcrBusy = true;
+  var job = ++rkOcrJob;
+  var sum = rkRegEl(kind, 'ocr-sum');
+  if (sum) { sum.hidden = true; sum.innerHTML = ''; }
+  rkRegState(kind, '', false);
+  rkOcrShow(kind, true);
+  rkOcrProg(kind, 2, '📷 사진을 준비하고 있어요… 2%');
+  var end = function () { if (job === rkOcrJob) rkOcrBusy = false; };
+  var fail = function (err) {
+    if (job !== rkOcrJob) { end(); return; }
+    rkOcrShow(kind, false);
+    rkManualSet(kind, true);
+    end();
+    rkRegState(kind, err === 'mini'
+      ? '이 화면(미니앱)에서는 등록증 자동 읽기가 막혀 있어요. ✏️ 수동으로 입력하기에 적어 주세요.'
+      : '등록증을 읽는 프로그램을 불러오지 못했어요. 인터넷 연결을 확인하고 한 번 더 눌러 주세요. (✏️ 수동으로 입력해도 됩니다)', true);
+    try { setToast(err === 'mini' ? '이 화면에서는 자동 읽기가 안 돼요. 수동으로 입력해 주세요.' : '등록증 읽기 프로그램을 불러오지 못했어요. 다시 시도해 주세요.'); } catch (e) {}
+  };
+  rkOcrShrink(file, function (img) {
+    rkOcrProg(kind, 6, '등록증 읽는 프로그램을 불러오고 있어요…');
+    rkOcrLoad(function (err) {
+      if (job !== rkOcrJob) { end(); return; }
+      if (err) { fail(err); return; }
+      var run = null;
+      try {
+        run = Tesseract.recognize(img, 'kor+eng', {
+          logger: function (m) {
+            if (job !== rkOcrJob) return;
+            var st = String((m && m.status) || ''), pr = (m && typeof m.progress === 'number') ? m.progress : 0;
+            if (/recognizing/i.test(st)) rkOcrProg(kind, 26 + pr * 71, '등록증 글자를 읽는 중… ' + Math.round(26 + pr * 71) + '%');
+            else if (/traineddata|language/i.test(st)) rkOcrProg(kind, 16, '한글 인식 자료를 준비하고 있어요…');
+            else if (/initializing|loading|core/i.test(st)) rkOcrProg(kind, 9, '등록증 읽는 프로그램을 준비하고 있어요…');
+          }
+        });
+      } catch (e) { fail('net'); return; }
+      if (!run || !run.then) { fail('net'); return; }
+      run.then(function (r) {
+        if (job !== rkOcrJob) { end(); return; }
+        rkOcrProg(kind, 100, '✅ 등록증을 다 읽었어요 (100%)');
+        setTimeout(function () { if (job === rkOcrJob) rkOcrShow(kind, false); }, 900);
+        end();
+        rkOcrApplyText((r && r.data && r.data.text) || '', kind);
+      }).catch(function () { fail('net'); });
+    });
+  });
+}
+/* ── OCR 글자 → 입력칸 ──────────────────────────────────────────────── */
+function rkOcrLines(t) {
+  return String(t || '').replace(/\r/g, '').split(/\n+/).map(function (x) {
+    return x.replace(/[ \t]+/g, ' ').replace(/^[\s|:·•\-_=]+/, '').replace(/[\s|:·]+$/, '').trim();
+  }).filter(function (x) { return x.length > 0; });
+}
+var RK_OCR_STOP = /등록번호|등록일자|최초등록|차대번호|차\s*명|차\s*종|연\s*식|소유자|주\s*소|전화번호|법인명|대\s*표\s*자|개업일자|사업장|업\s*태|종\s*목|상\s*호|성\s*명|사용본거지|제원/;
+function rkOcrClean(v) {
+  var x = String(v || '').replace(/^[:\s|·•\-_=()]+/, '').trim();
+  var m = x.match(RK_OCR_STOP);
+  if (m && m.index > 1) x = x.slice(0, m.index).trim();
+  return x.replace(/[|｜]+/g, ' ').replace(/\s{2,}/g, ' ').replace(/[()]+$/g, '').trim();
+}
+function rkOcrFind(lines, labels) {
+  for (var i = 0; i < lines.length; i++) {
+    for (var j = 0; j < labels.length; j++) {
+      var re = null;
+      try { re = new RegExp('(?:^|[\\s(\\[])(' + labels[j] + ')\\s*[:：]?\\s*(.+)$'); } catch (e) { continue; }
+      var m = lines[i].match(re);
+      if (m && m[2] && m[2].trim()) return rkOcrClean(m[2]);
+    }
+  }
+  return '';
+}
+function rkPlateOf(t) {
+  var m = String(t || '').match(/(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)?\s*([0-9Oo]{2,3})\s*([가-힣])\s*([0-9Oo]{4})/);
+  if (!m) return '';
+  return (m[1] || '') + m[2].replace(/[Oo]/g, '0') + m[3] + m[4].replace(/[Oo]/g, '0');
+}
+function rkYearOf(t) {
+  var x = String(t || '');
+  var m = x.match(/(20\d{2})\s*년\s*식/) || x.match(/(?:최초\s*등록일?|등록일자)[^\n]{0,14}?(20\d{2})/) || x.match(/연\s*식[^\n]{0,10}?(20\d{2})/);
+  return m ? m[1] : '';
+}
+/* 사진이 흐리거나 비뚤어 라벨을 못 읽었을 때 — 글 안의 차 이름·주소로 한 번 더 찾는다 */
+var RK_CAR_WORDS = ['포터', '봉고', '마이티', '메가트럭', '파비스', '엑시언트', '트라고', '노브스', '데코',
+  '윙바디', '냉동탑차', '탑차', '덤프', '카고', '트랙터', '볼보', '스카니아', '벤츠', '아우디',
+  '제네시스', '그랜저', '소나타', '쏘나타', '아반떼', '스포티지', '싼타페', '카니발', '스타렉스',
+  '승용', 'SUV', '세단', '승합', '경차', '버스', '렉카', '구난'];
+function rkCarWordOf(t) {
+  var x = String(t || ''), i;
+  for (i = 0; i < RK_CAR_WORDS.length; i++) {
+    if (x.indexOf(RK_CAR_WORDS[i]) >= 0) return RK_CAR_WORDS[i];
+  }
+  return '';
+}
+function rkAddrFallback(lines) {
+  for (var i = 0; i < lines.length; i++) {
+    var x = lines[i];
+    if (/(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)/.test(x)
+        && /\d/.test(x) && !/등록번호|전화번호|차대번호/.test(x)) {
+      var m = x.match(/(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주).{4,60}$/);
+      if (m) return m[0];
+    }
+  }
+  return '';
+}
+function rkAreaOf(addr) {
+  var x = String(addr || '').replace(/\s+/g, ' ').trim();
+  var m = x.match(/^(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)(?:특별시|광역시|특별자치시|특별자치도|도)?\s*(\S+?(?:시|군|구))/);
+  if (!m) return '';
+  return m[1] + ' ' + m[2].replace(/(시|군|구)$/, '');
+}
+function rkBizNoOf(t) {
+  var x = String(t || '');
+  var m = x.match(/(\d{3})\s*[-–—.]\s*(\d{2})\s*[-–—.]\s*(\d{5})/);
+  if (m) return m[1] + '-' + m[2] + '-' + m[3];
+  var lines = rkOcrLines(x);
+  for (var i = 0; i < lines.length; i++) {
+    if (!/등록번호|사업자/.test(lines[i])) continue;
+    var d = lines[i].replace(/[^0-9]/g, '');
+    if (d.length >= 10 && d.length <= 12) return d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5, 10);
+  }
+  return '';
+}
+function rkOcrTelOf(t) {
+  var m = String(t || '').match(/0(?:1[016789]|[2-6][0-9])[\s.\-]?\d{3,4}[\s.\-]?\d{4}/);
+  return m ? custNormTel(m[0]) : '';
+}
+function rkOcrPut(kind, list) {
+  var filled = [], i;
+  for (i = 0; i < list.length; i++) {
+    var f = list[i][0], v = String(list[i][1] || '').trim();
+    if (!v) continue;
+    var el = custE((kind === 'partner' ? 'pt-' : 'cr-') + f);
+    if (!el) continue;
+    el.value = v;
+    try {
+      el.classList.add('ocr-hit');
+      (function (e) { setTimeout(function () { try { e.classList.remove('ocr-hit'); } catch (x) {} }, 9000); })(el);
+    } catch (e) {}
+    filled.push([list[i][2] || f, v]);
+  }
+  return filled;
+}
+function rkOcrApplyCar(t) {
+  var lines = rkOcrLines(t);
+  var regLines = lines.filter(function (x) { return /등록번호|차량번호|차\s*번|번호판/.test(x); }).join(' ');
+  var plate = rkPlateOf(regLines) || rkPlateOf(t);
+  var owner = rkOcrFind(lines, ['소유자\\s*성\\s*명', '소유자\\s*명', '소유자', '성\\s*명', '이\\s*름']);
+  owner = (String(owner).match(/[가-힣]{2,5}/) || [''])[0];
+  var model = rkOcrFind(lines, ['차\\s*명\\s*/?\\s*차\\s*종', '차\\s*명', '차\\s*종', '모델명']);
+  model = String(model).replace(/[!|]+$/, '').replace(/\s{2,}/g, ' ').trim();
+  if (/^\d{4}\s*년식$/.test(model)) model = '';
+  if (!model) model = rkCarWordOf(t);
+  var year = rkYearOf(t);
+  var addr = rkOcrFind(lines, ['소유자\\s*주\\s*소', '주\\s*소', '사용본거지']) || rkAddrFallback(lines);
+  var modelTxt = [model, (year && model.indexOf(year) < 0) ? (year + '년식') : ''].filter(Boolean).join(' ');
+  var filled = rkOcrPut('cust', [
+    ['car', plate, '차량번호'],
+    ['name', owner, '소유자'],
+    ['tel', rkOcrTelOf(t), '연락처'],
+    ['model', modelTxt, '차명·연식'],
+    ['area', rkAreaOf(addr), '운행지역']
+  ]);
+  return {filled: filled, note: plate ? '' : '차량번호는 못 찾았어요 — 확인해 주세요'};
+}
+function rkOcrApplyBiz(t) {
+  var lines = rkOcrLines(t);
+  var no = rkBizNoOf(t);
+  var name = rkOcrFind(lines, ['법인명\\s*\\(?\\s*단체명\\s*\\)?', '법인\\s*명', '상\\s*호', '업체명', '상호명']);
+  var ceo = rkOcrFind(lines, ['대\\s*표\\s*자\\s*성\\s*명', '대\\s*표\\s*자', '대\\s*표']);
+  ceo = (String(ceo).match(/[가-힣]{2,5}/) || [''])[0];
+  var addr = rkOcrFind(lines, ['사업장\\s*소\\s*재\\s*지', '사업장\\s*주\\s*소', '소\\s*재\\s*지', '주\\s*소']);
+  var regLines = lines.filter(function (x) { return /차량번호|차\s*번|번호판/.test(x); }).join(' ');
+  var plate = rkPlateOf(regLines) || rkPlateOf(t);
+  var kd = prtKindFrom(t);
+  if (kd) prtKindSet(kd);
+  var filled = rkOcrPut('partner', [
+    ['name', name, '상호'],
+    ['no', no, '사업자등록번호'],
+    ['ceo', ceo, '대표자'],
+    ['addr', addr, '소재지'],
+    ['type', rkOcrFind(lines, ['업\\s*태']), '업태'],
+    ['item', rkOcrFind(lines, ['종\\s*목']), '종목'],
+    ['tel', rkOcrTelOf(t), '연락처'],
+    ['truck', plate, '차량번호']
+  ]);
+  if (kd) filled.push(['업종', kd]);
+  return {filled: filled, note: no ? '' : '사업자등록번호는 못 찾았어요 — 확인해 주세요'};
+}
+function rkOcrSum(kind, res) {
+  var box = rkRegEl(kind, 'ocr-sum');
+  if (!box) return;
+  var filled = (res && res.filled) || [];
+  if (!filled.length) { box.hidden = true; box.innerHTML = ''; return; }
+  var chips = filled.map(function (p) {
+    return '<span class="os-chip"><b>' + custEsc(p[0]) + '</b> ' + custEsc(p[1]) + '</span>';
+  }).join('');
+  box.innerHTML = '<span class="os-ttl">✅ ' + (kind === 'partner' ? '사업자 정보를' : '등록증 내용을') + ' 채웠습니다</span>'
+    + '<span class="os-chips">' + chips + '</span>'
+    + (res && res.note ? '<span class="os-hint">⚠️ ' + custEsc(res.note) + '</span>' : '')
+    + '<span class="os-hint">확인 후 💾 저장을 누르거나 “저장”이라고 말씀해 주세요.</span>';
+  box.hidden = false;
+}
+function rkOcrApplyText(text, kind) {
+  var t = String(text || '');
+  if (!t.replace(/[^가-힣0-9A-Za-z]/g, '')) {
+    rkRegState(kind, '사진에서 글자를 찾지 못했어요. 등록증이 잘 보이게 밝은 곳에서 다시 찍어 주세요. (✏️ 수동으로 입력해도 됩니다)', true);
+    rkManualSet(kind, true);
+    try { setToast('글자를 찾지 못했어요. 밝은 곳에서 다시 찍어 주세요.'); } catch (e) {}
+    return 0;
+  }
+  var res = (kind === 'partner') ? rkOcrApplyBiz(t) : rkOcrApplyCar(t);
+  rkOcrSum(kind, res);
+  rkManualSet(kind, true);
+  if (kind === 'cust') { try { custQuickSync(); custRenderMsg(); } catch (e) {} }
+  else { try { prtTonsSync(); htxRender(); } catch (e) {} }
+  if (res.filled.length) {
+    rkRegState(kind, '✅ 등록증 내용을 채웠습니다. 확인 후 저장 버튼을 누르거나 ‘저장’이라고 말씀해 주세요.', false);
+    try { setToast('등록증 내용을 채웠어요. 확인 후 저장해 주세요.'); } catch (e) {}
+    say('등록증 내용을 채웠습니다. 확인 후 저장해 주세요.');
+    if (window.__rkStat) { try { window.__rkStat('reg_ocr', (kind === 'partner' ? '업체' : '내차') + ' ' + res.filled.length + '항목'); } catch (e) {} }
+  } else {
+    rkRegState(kind, '등록증으로 채울 항목을 찾지 못했어요. ✏️ 수동으로 입력하기에 적어 주세요.', true);
+    try { setToast('채울 항목을 찾지 못했어요. 수동으로 입력해 주세요.'); } catch (e) {}
+  }
+  return res.filled.length;
+}
+
+/* ── 🚗 차량 사진 1~4장 (압축해 이 폰에만) ──────────────────────────── */
+function rkPhotoLoad(kind) {
+  try {
+    var a = JSON.parse(localStorage.getItem(RK_PH_KEY[kind] || '') || '[]');
+    return Object.prototype.toString.call(a) === '[object Array]' ? a.slice(0, RK_PH_MAX) : [];
+  } catch (e) { return []; }
+}
+function rkPhotoStore(kind, arr) {
+  try { localStorage.setItem(RK_PH_KEY[kind] || '', JSON.stringify(arr.slice(0, RK_PH_MAX))); return true; }
+  catch (e) { return false; }
+}
+function rkPhotoCompress(file, cb) {
+  try {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      if (!w || !h) { URL.revokeObjectURL(url); cb(''); return; }
+      var sc2 = Math.min(1, RK_PH_EDGE / Math.max(w, h));
+      var cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(w * sc2));
+      cv.height = Math.max(1, Math.round(h * sc2));
+      var cx = cv.getContext('2d');
+      cx.drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      var out = '';
+      try { out = cv.toDataURL('image/jpeg', RK_PH_Q); } catch (e) { out = ''; }
+      cb(out);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); cb(''); };
+    img.src = url;
+  } catch (e) { cb(''); }
+}
+function rkPhotoPick(kind, from) {
+  kind = kind || rkRegKindNow() || 'cust';
+  if (rkPhotoLoad(kind).length >= RK_PH_MAX) {
+    try { setToast('차량 사진은 4장까지 넣을 수 있어요. 한 장을 지우고 다시 넣어 주세요.'); } catch (e) {}
+    return false;
+  }
+  var f = rkRegEl(kind, from === 'gal' ? 'photo-gal' : 'photo-cam');
+  if (!f) return false;
+  try { f.value = ''; } catch (e) {}
+  try { f.click(); } catch (e) { try { f.dispatchEvent(new MouseEvent('click')); } catch (e2) {} }
+  rkRegFlash(kind, from, true);
+  try { setToast(from === 'gal' ? ('🖼️ 갤러리(앨범)에서 ' + (kind === 'partner' ? '회사 대표 사진' : '차량 사진') + '을 골라 주세요. (최대 4장) 창이 안 열리면 깜빡이는 🖼️ 버튼을 한 번 눌러 주세요.') : ('📷 ' + (kind === 'partner' ? '회사 대표 사진' : '차량 사진') + '을 카메라로 찍어 주세요. 창이 안 열리면 깜빡이는 📷 버튼을 한 번 눌러 주세요.')); } catch (e) {}
+  return true;
+}
+function rkPhotoFile(input, kind) {
+  if (!input || !input.files || !input.files.length) return;
+  var files = Array.prototype.slice.call(input.files, 0, RK_PH_MAX);
+  try { input.value = ''; } catch (e) {}
+  var cur = rkPhotoLoad(kind), room = RK_PH_MAX - cur.length;
+  if (room <= 0) { try { setToast('차량 사진은 4장까지 넣을 수 있어요.'); } catch (e) {} return; }
+  files = files.slice(0, room);
+  var pending = files.length, done = 0, added = 0;
+  if (!pending) return;
+  var finish = function () {
+    done++;
+    if (done < pending) return;
+    rkPhotoRender(kind);
+    rkPhotoSaved(kind);
+    try {
+      setToast(added ? ('🚗 차량 사진 ' + added + '장을 넣었어요. (' + rkPhotoLoad(kind).length + '/4)')
+                     : '사진을 넣지 못했어요. 다른 사진으로 다시 해 주세요.');
+    } catch (e) {}
+    if (added) say('차량 사진을 넣었습니다.');
+  };
+  files.forEach(function (f) {
+    rkPhotoCompress(f, function (dataUrl) {
+      if (dataUrl) {
+        var a = rkPhotoLoad(kind);
+        if (a.length < RK_PH_MAX) {
+          a.push(dataUrl);
+          if (rkPhotoStore(kind, a)) added++;
+        }
+      }
+      finish();
+    });
+  });
+}
+function rkPhotoRender(kind) {
+  var grid = rkRegEl(kind, 'photo-grid'), n = rkRegEl(kind, 'photo-n');
+  var a = rkPhotoLoad(kind), html = '', i;
+  if (n) n.textContent = a.length + '/' + RK_PH_MAX;
+  if (grid) {
+    for (i = 0; i < a.length; i++) {
+      html += '<div class="rg-ph-item"><img src="' + a[i] + '" alt="차량 사진 ' + (i + 1) + '" onclick="rkPhotoView(\'' + kind + '\',' + i + ')">'
+        + '<button type="button" class="rg-ph-del" onclick="rkPhotoDel(\'' + kind + '\',' + i + ')" aria-label="사진 ' + (i + 1) + ' 삭제">✕</button></div>';
+    }
+    if (a.length < RK_PH_MAX) {
+      html += '<button type="button" class="rg-ph-add" onclick="rkPhotoPick(\'' + kind + '\',\'cam\')" aria-label="차량 사진 찍기">📷<span>추가</span></button>';
+      for (i = a.length + 1; i < RK_PH_MAX; i++) html += '<span class="rg-ph-empty">＋</span>';
+    }
+    grid.innerHTML = html;
+  }
+  var full = a.length >= RK_PH_MAX;
+  ['photo-cambtn', 'photo-galbtn'].forEach(function (id) {
+    var b = rkRegEl(kind, id);
+    if (b) { b.disabled = full; b.style.opacity = full ? '0.5' : ''; }
+  });
+}
+function rkPhotoSaved(kind) { try { if (kind === 'partner') prtSavedView(); else custSavedView(); } catch (e) {} }
+function rkPhotoDel(kind, i) {
+  var a = rkPhotoLoad(kind);
+  if (!(i >= 0) || i >= a.length) return;
+  a.splice(i, 1);
+  rkPhotoStore(kind, a);
+  rkPhotoRender(kind);
+  rkPhotoSaved(kind);
+  try { setToast('차량 사진 한 장을 지웠어요.'); } catch (e) {}
+}
+function rkPhotoView(kind, i) {
+  var a = rkPhotoLoad(kind);
+  if (!a.length) return;
+  rkPhView = {kind: kind, i: Math.max(0, Math.min(a.length - 1, i))};
+  var box = custE('rk-ph-view'), img = custE('rk-ph-view-img'), cnt = custE('rk-ph-view-n');
+  if (img) img.src = a[rkPhView.i];
+  if (cnt) cnt.textContent = (rkPhView.i + 1) + ' / ' + a.length;
+  if (box) box.hidden = false;
+}
+function rkPhotoViewMove(d) {
+  var a = rkPhotoLoad(rkPhView.kind);
+  if (!a.length) { rkPhotoViewClose(); return; }
+  rkPhView.i = (rkPhView.i + d + a.length) % a.length;
+  var img = custE('rk-ph-view-img'), cnt = custE('rk-ph-view-n');
+  if (img) img.src = a[rkPhView.i];
+  if (cnt) cnt.textContent = (rkPhView.i + 1) + ' / ' + a.length;
+}
+function rkPhotoViewClose() { var box = custE('rk-ph-view'); if (box) box.hidden = true; }
+
+/* 등록·업체 등록 창이 열려 있을 때의 음성 명령 — 사진/갤러리/카메라/수동 입력 */
+function rkRegSheetCmd(text) {
+  var kind = rkRegKindNow();
+  if (!kind) return false;
+  var t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!t) return false;
+  var gal = /갤러리|앨범|사진\s*첨부|사진\s*선택|사진\s*고르|불러오기|불러와|파일\s*선택/.test(t);
+  var cam = /카메라|촬영|찍/.test(t);
+  var doc = /등록증|등록\s*증|자동차등록|사업자등록/.test(t);
+  var ph = /(차|차량|트럭|렉카|구난|내차)\s*사진|(회사|업체|사무실|작업장|대표)\s*사진|사진\s*(추가|넣|올|등록|첨부)/.test(t);
+  var manual = /수동|직접\s*입력|직접\s*적|손으로|키보드|입력\s*창|칸을\s*열|펼쳐|펼치/.test(t);
+  if (manual) {
+    rkManualSet(kind, true);
+    try { setToast('✏️ 입력칸을 펼쳤어요. 직접 적으시면 됩니다.'); } catch (e) {}
+    say('수동 입력칸을 펼쳤습니다.');
+    return true;
+  }
+  if (doc) {
+    rkOcrPick(kind, gal && !cam ? 'gal' : 'cam');
+    say(gal ? '갤러리에서 등록증 사진을 골라 주세요.' : '등록증을 카메라로 찍어 주세요.');
+    return true;
+  }
+  if (ph) {
+    rkPhotoPick(kind, gal && !cam ? 'gal' : 'cam');
+    say(gal ? '갤러리에서 차량 사진을 골라 주세요.' : '차량 사진을 카메라로 찍어 주세요.');
+    return true;
+  }
+  if (gal) {
+    rkOcrPick(kind, 'gal');
+    say('갤러리에서 등록증 사진을 골라 주세요. 차량 사진은 “차량 사진 갤러리”라고 말씀해 주세요.');
+    return true;
+  }
+  if (cam) {
+    rkOcrPick(kind, 'cam');
+    say('등록증을 카메라로 찍어 주세요.');
+    return true;
+  }
+  return false;
+}
+
+/* ══ v71(#30281 · #30294) 💬 개선할 부분 · 피드백 — 사장님 010-8753-4982 문자로 ══ */
+var RK_FB_KEY = 'rk_fb_hist_v1';
+var FB_TOPICS = ['화면이 불편해요', '글자가 잘 안 보여요', '안내가 틀려요', '기능을 추가해 주세요', '출동 접수가 안 돼요', '그 밖의 의견'];
+function rkFbState(msg, err) { custState('fb-state', msg, err); }
+function rkFbHistLoad() {
+  try {
+    var a = JSON.parse(localStorage.getItem(RK_FB_KEY) || '[]');
+    return Object.prototype.toString.call(a) === '[object Array]' ? a : [];
+  } catch (e) { return []; }
+}
+function rkFbHistSave(a) { try { localStorage.setItem(RK_FB_KEY, JSON.stringify(a.slice(0, 20))); return true; } catch (e) { return false; } }
+function rkFbHistAdd(text) {
+  var a = rkFbHistLoad();
+  a.unshift({at: custStamp(), text: String(text || '')});
+  rkFbHistSave(a);
+  rkFbRender();
+}
+function rkFbHistDel(i) {
+  var a = rkFbHistLoad();
+  i = parseInt(i, 10);
+  if (!(i >= 0) || i >= a.length) return;
+  a.splice(i, 1);
+  rkFbHistSave(a);
+  rkFbRender();
+}
+function rkFbHistClear() {
+  var a = rkFbHistLoad();
+  if (!a.length) return;
+  rkFbHistSave([]);
+  rkFbRender();
+  try { setToast('보낸 피드백 기록을 모두 지웠어요.'); } catch (e) {}
+}
+function rkFbRender() {
+  var a = rkFbHistLoad();
+  var badge = custE('fb-hist-badge'), list = custE('fb-hist-list');
+  var empty = custE('fb-hist-empty'), clr = custE('fb-hist-clear');
+  if (badge) badge.textContent = a.length + '건';
+  if (clr) clr.hidden = !a.length;
+  if (empty) empty.hidden = !!a.length;
+  if (!list) return;
+  var out = [], n = Math.min(a.length, 6), i, e, body;
+  for (i = 0; i < n; i++) {
+    e = a[i] || {};
+    body = String(e.text || '').split('\n').filter(function (x) { return x && x.indexOf('보낸 시각') < 0; }).join(' ').slice(0, 120);
+    out.push('<div class="rh-item"><span class="rh-num">' + (i + 1) + '</span>'
+      + '<span class="rh-body"><b>' + custEsc(body || '(내용 없음)') + '</b>'
+      + '<span class="rh-when">🕒 ' + custEsc(e.at || '') + '</span></span>'
+      + '<button type="button" class="rh-del" onclick="rkFbHistDel(' + i + ')" aria-label="이 기록 지우기">✕</button></div>');
+  }
+  list.innerHTML = out.join('');
+}
+function rkFbChips() {
+  var host = custE('fb-chips');
+  if (!host || host._built) return;
+  host._built = true;
+  host.innerHTML = FB_TOPICS.map(function (t) {
+    return '<button type="button" class="fb-chip" onclick="rkFbChip(this)">' + custEsc(t) + '</button>';
+  }).join('');
+}
+function rkFbChip(btn) {
+  var ta = custE('fb-text');
+  if (!ta || !btn) return;
+  var add = String(btn.textContent || '').trim();
+  var cur = String(ta.value || '').replace(/\s+$/, '');
+  ta.value = (cur ? cur + '\n' : '') + '· ' + add + ' — ';
+  try { ta.focus(); } catch (e) {}
+}
+function openFeedback(voice) {
+  var box = custE('rk-fb-sheet');
+  if (!box) return false;
+  try { rkCloseOtherSheets(''); } catch (e) {}
+  rkFbChips();
+  rkFbRender();
+  rkFbState('');
+  box.hidden = false;
+  try { box.querySelector('.rg-card').scrollTop = 0; } catch (e) {}
+  if (window.__rkStat) { try { window.__rkStat('feedback_open', '피드백'); } catch (e) {} }
+  if (voice) say('개선할 부분과 피드백을 적어 주세요. 다 적으시면 피드백 보내기를 누르면 사장님께 문자가 갑니다.');
+  return true;
+}
+function closeFeedback() {
+  var box = custE('rk-fb-sheet');
+  if (box) box.hidden = true;
+  try { fbVoiceStop(false, ''); } catch (e) {}
+}
+function rkFbBody() {
+  var ta = custE('fb-text');
+  return ta ? String(ta.value || '').replace(/\s+$/, '') : '';
+}
+function rkFbFull() {
+  var body = rkFbBody();
+  if (!body) return '';
+  return '[렉카연대 24시 앱 피드백]\n' + body + '\n\n보낸 시각: ' + custStamp();
+}
+function rkFbSend() {
+  var body = rkFbBody();
+  if (!body) {
+    rkFbState('보낼 내용을 먼저 적거나 “🎤 음성으로 말해서 적기”로 말씀해 주세요.', true);
+    try { setToast('보낼 내용을 먼저 적어 주세요.'); } catch (e) {}
+    return false;
+  }
+  var full = rkFbFull();
+  rkFbHistAdd(full);
+  /* @RKMINI-FB-BEGIN */
+  var url = 's' + 'ms:01087534982?body=' + encodeURIComponent(full);
+  try {
+    var a = document.createElement('a');
+    a.href = url;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } catch (e) {}
+  rkFbState('📩 사장님 010-8753-4982 문자로 피드백을 담았어요. 보내기만 누르면 접수됩니다.');
+  try { setToast('📩 010-8753-4982 문자로 담았어요. 보내기만 누르세요.'); } catch (e) {}
+  /* @RKMINI-FB-END */
+  if (window.__rkStat) { try { window.__rkStat('feedback_send', '피드백'); } catch (e) {} }
+  return true;
+}
+function rkFbCopy() {
+  var full = rkFbFull();
+  if (!full) { rkFbState('복사할 내용을 먼저 적어 주세요.', true); return; }
+  copyText(full, function (ok) {
+    rkFbState(ok ? '📋 피드백 내용을 복사했어요. 문자·카톡에 붙여 넣어 010-8753-4982로 보내 주세요.' : '길게 눌러 복사해 주세요.', !ok);
+  });
+}
+/* 음성으로 적기 — 말한 내용을 아래 칸에 이어 적는다 */
+var fbRec = null, fbSaid = '', fbTimer = null, fbSession = 0;
+function fbVoiceBtn(on) {
+  var b = custE('fb-btn');
+  if (!b) return;
+  b.classList.toggle('on', !!on);
+  b.textContent = on ? '🎙️ 듣는 중… (다시 누르면 멈춤)' : '🎤 음성으로 말해서 적기';
+}
+function fbVoiceStop(err, msg) {
+  fbSession++;
+  clearTimeout(fbTimer);
+  fbTimer = null;
+  var r = fbRec;
+  fbRec = null;
+  if (r) { try { r.onresult = null; r.onend = null; r.onerror = null; } catch (e) {} try { r.stop(); } catch (e) {} try { r.abort(); } catch (e) {} }
+  fbVoiceBtn(false);
+  var live = custE('fb-live');
+  if (live && !err) live.textContent = '';
+  if (msg) { try { setToast(msg); } catch (e) {} }
+}
+function fbVoiceStart() {
+  if (fbRec) { fbVoiceStop(false, ''); return; }
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    try { setToast('이 브라우저는 음성 인식을 지원하지 않아요. 글로 적어 주세요.'); } catch (e) {}
+    return;
+  }
+  try { if (listening || recog) stopListening(); } catch (e) {}
+  try { if (custVoiceRec) custVoiceStop(false, ''); } catch (e) {}
+  try { if (prtVoiceRec) prtVoiceStop(false, ''); } catch (e) {}
+  var rec = new SR();
+  fbRec = rec;
+  fbSaid = '';
+  var sid = ++fbSession;
+  rec.lang = 'ko-KR';
+  rec.interimResults = true;
+  rec.continuous = true;
+  rec.maxAlternatives = 1;
+  fbVoiceBtn(true);
+  var live = custE('fb-live');
+  if (live) live.textContent = '듣고 있어요… 불편한 점을 말씀해 주세요.';
+  function arm() {
+    clearTimeout(fbTimer);
+    fbTimer = setTimeout(function () { if (fbSession === sid && fbRec === rec) { try { rec.stop(); } catch (e) {} } }, 4000);
+  }
+  rec.onresult = function (ev) {
+    if (fbSession !== sid || fbRec !== rec) return;
+    var fin = '', mid = '', i;
+    for (i = 0; i < ev.results.length; i++) {
+      var r2 = ev.results[i], tx = (r2 && r2[0] && r2[0].transcript) || '';
+      if (r2 && r2.isFinal) fin += tx; else mid += tx;
+    }
+    if (fin) fbSaid += fin + ' ';
+    if (live) live.textContent = (fbSaid + mid).replace(/\s+/g, ' ').trim();
+    arm();
+  };
+  rec.onerror = function () { fbVoiceStop(true, '마이크를 켜지 못했어요. 마이크 권한을 확인하거나 글로 적어 주세요.'); };
+  rec.onend = function () {
+    if (fbSession !== sid) return;
+    var txt = String(fbSaid || '').trim();
+    fbVoiceStop(false, '');
+    if (!txt) return;
+    var ta = custE('fb-text');
+    if (ta) {
+      var cur = String(ta.value || '').replace(/\s+$/, '');
+      ta.value = (cur ? cur + ' ' : '') + txt;
+    }
+    rkFbState('🎤 말한 내용을 아래 칸에 적었어요. 확인하고 📩 피드백 보내기를 눌러 주세요.');
+    try { setToast('🎤 말한 내용을 피드백 칸에 적었어요.'); } catch (e) {}
+  };
+  try { rec.start(); arm(); } catch (e) { fbVoiceStop(true, '마이크를 켜지 못했어요.'); }
+}
+/* 음성 명령 — "피드백" · "개선할 부분" · "의견 보내기" */
+function rkFbCmd(text) {
+  var t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!t) return false;
+  var want = /피드백|건의|의견\s*(보내|남기|주|내|쓰)|개선\s*(할\s*부분|사항|요청|의견)|불편\s*사항|앱\s*개선/.test(t);
+  if (rkShown('rk-fb-sheet')) {
+    if (/보내|전송|접수|전달/.test(t) && !/닫|취소|지워/.test(t)) { rkFbSend(); return true; }
+    if (/복사/.test(t)) { rkFbCopy(); return true; }
+    if (want) return true;
+  }
+  if (want) { openFeedback(true); return true; }
+  return false;
 }
 
 /* 고객 음성 — 성함 · 연락처 · 차량번호 · 차종 · 운행지역 · 메모 + 이상 증상 */
@@ -31893,6 +33200,7 @@ function rkVoiceStripSave(t) {
 function custVoiceApplyText(text) {
   var raw = String(text || '').replace(/\s+/g, ' ').trim();
   if (!raw) return null;
+  if (rkRegSheetCmd(raw)) return null;   /* v71 — 사진 찍기 | 갤러리 | 수동 입력 */
   var wantSave = rkVoiceWantSave(raw);
   var body = wantSave ? rkVoiceStripSave(raw) : raw;
   if (!body) {                       /* '저장' 한 마디만 — 지금 적힌 값 그대로 저장 */
@@ -32020,11 +33328,191 @@ function prtLoadAll() {
   var b = {};
   try { b = bizLoad() || {}; } catch (e) { b = {}; }
   var out = {};
-  ['name', 'ceo', 'mgr', 'no', 'tel', 'addr', 'type', 'item', 'area', 'ton', 'truck'].forEach(function (k) {
+  ['name', 'ceo', 'mgr', 'no', 'tel', 'addr', 'type', 'item', 'area', 'ton', 'truck', 'kind'].forEach(function (k) {
     out[k] = b[k] ? String(b[k]) : '';
   });
   if (!out.truck) { try { out.truck = localStorage.getItem(CN_TRUCK_KEY) || ''; } catch (e) {} }
   return out;
+}
+/* ══ v71(#30347) 🏷️ 업체 구분(업종) — 폐차장·공업사·카센터·출장정비까지 ══ */
+var RK_PRT_KINDS = ['렉카·견인', '대형 정비', '소형 정비', '윙바디·리프트', '카센터', '폐차장', '출장정비', '기타'];
+var rkPrtKind = '';
+function prtKindBuild() {
+  var host = custE('pt-kind-row');
+  if (!host || host._built) return;
+  host._built = true;
+  host.innerHTML = RK_PRT_KINDS.map(function (k) {
+    return '<button type="button" class="rg-kind" data-v="' + k + '" aria-pressed="false" onclick="prtKindPick(this)">' + k + '</button>';
+  }).join('');
+  prtKindSync();
+}
+function prtKindSync() {
+  var host = custE('pt-kind-row');
+  if (!host) return;
+  var cs = host.querySelectorAll('.rg-kind'), i;
+  for (i = 0; i < cs.length; i++) {
+    var on = cs[i].getAttribute('data-v') === rkPrtKind;
+    cs[i].classList.toggle('on', on);
+    cs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
+function prtKindPick(btn) {
+  var v = btn ? btn.getAttribute('data-v') : '';
+  rkPrtKind = (rkPrtKind === v) ? '' : v;
+  prtKindSync();
+  try { setToast(rkPrtKind ? ('🏷️ 업체 구분을 ‘' + rkPrtKind + '’(으)로 골랐어요. 저장하면 함께 기록됩니다.') : '업체 구분을 비웠어요.'); } catch (e) {}
+}
+function prtKindSet(v) { rkPrtKind = (RK_PRT_KINDS.indexOf(v) >= 0) ? v : ''; prtKindSync(); return rkPrtKind; }
+/* 글자에서 업종을 알아본다 — 사업자등록증 OCR · 음성 입력에 함께 쓴다 */
+function prtKindFrom(text) {
+  var t = String(text || '');
+  if (/폐차/.test(t)) return '폐차장';
+  if (/출장\s*정비|방문\s*정비|출장\s*수리/.test(t)) return '출장정비';
+  if (/윙\s*바디|리프트|특장/.test(t)) return '윙바디·리프트';
+  if (/대형/.test(t) && /정비|공업사|트럭|화물|중장비/.test(t)) return '대형 정비';
+  if (/소형/.test(t) && /정비|공업사|승용/.test(t)) return '소형 정비';
+  if (/공업사|1\s*급\s*(?:자동차|정비)|종합\s*정비/.test(t)) return '대형 정비';
+  if (/카\s*센터|카센타|정비소|정비\s*공장|자동차\s*정비/.test(t)) return '카센터';
+  if (/렉카|견인|구난|긴급\s*출동/.test(t)) return '렉카·견인';
+  return '';
+}
+/* v71(#30454 · #30466) — 채팅·모달이 열리면 TV 영상·인사말을 걷고 배경음악도 멈춘다.
+   홈으로 돌아오면(대화 닫기) 다시 나타나고 음악도 이어서 나온다. "영상 켜"라고 하면 예외. */
+var rkTvForceShow = false;
+function rkStageBusyNow() {
+  var b = document.body;
+  if (!b) return false;
+  if (b.classList.contains('chatting') || b.classList.contains('cc-on') || b.classList.contains('details-open')) return true;
+  try {
+    return !!document.querySelector('.reg-sheet:not([hidden]), .navi-sheet:not([hidden]), .loc-sheet:not([hidden]), .call-ask:not([hidden]), .vfix-ask:not([hidden]), .place-ask:not([hidden]), #rk-ph-view:not([hidden])');
+  } catch (e) { return false; }
+}
+function rkStageSync() {
+  var busy = rkStageBusyNow();
+  var off = busy && !rkTvForceShow;
+  try { document.body.classList.toggle('stage-off', off); } catch (e) {}
+  try { document.body.classList.toggle('stage-forced', busy && rkTvForceShow); } catch (eF) {}
+  try { rkBgmDuck('sheet', off); } catch (e2) {}
+  try { rkBgmDuck('chat', document.body.classList.contains('chatting')); } catch (e3) {}
+}
+try { setInterval(function () { try { rkStageSync(); } catch (e) {} }, 700); } catch (eStage) {}
+
+/* ══ v71(#30400 · #30410) 🏢 등록 출동 업체 DB — 이 폰(localStorage)에 쌓아 두고
+   고객이 업종·지역으로 물으면 상담 답변에 그대로 쓴다. (나중에 회원 배차 서버가 붙으면
+   rkRegsLoad / rkRegsSave 두 함수만 서버 호출로 바꾸면 전국 DB로 그대로 확장된다.) ══ */
+var RK_REGS_KEY = 'rk-partner-regs-v1';
+var RK_REGS_MAX = 30;
+function rkRegsLoad() {
+  try {
+    var a = JSON.parse(localStorage.getItem(RK_REGS_KEY) || '[]');
+    return Object.prototype.toString.call(a) === '[object Array]' ? a : [];
+  } catch (e) { return []; }
+}
+function rkRegsSave(a) {
+  try { localStorage.setItem(RK_REGS_KEY, JSON.stringify((a || []).slice(0, RK_REGS_MAX))); return true; }
+  catch (e) { return false; }
+}
+/* 같은 업체(사업자등록번호 → 상호 → 구난차량번호)면 덮어쓰고, 아니면 새로 넣는다 */
+function rkRegsUpsert(rec) {
+  if (!rec) return;
+  var key = String(rec.no || rec.name || rec.truck || '').replace(/\s+/g, '');
+  if (!key) return;
+  var a = rkRegsLoad(), i, k2;
+  for (i = 0; i < a.length; i++) {
+    k2 = String(a[i].no || a[i].name || a[i].truck || '').replace(/\s+/g, '');
+    if (k2 && k2 === key) {
+      a[i] = rec;
+      rkRegsSave(a);
+      rkRegsRender();
+      return;
+    }
+  }
+  a.unshift(rec);
+  rkRegsSave(a);
+  rkRegsRender();
+}
+/* MOU 체결 업체를 언제나 1순위로 — 서버 관리자가 mou 값만 바꿔도 그대로 반영된다 */
+function rkRegsSorted(a) {
+  var b = (a || []).slice();
+  b.sort(function (x, y) {
+    var mx = x && x.mou ? 1 : 0, my = y && y.mou ? 1 : 0;
+    if (mx !== my) return my - mx;
+    return String((y && y.savedAt) || '').localeCompare(String((x && x.savedAt) || ''));
+  });
+  return b;
+}
+function rkRegsMou(i) {
+  var a = rkRegsLoad();
+  i = parseInt(i, 10);
+  if (!(i >= 0) || i >= a.length) return;
+  a[i].mou = !a[i].mou;
+  rkRegsSave(a);
+  rkRegsRender();
+  try { setToast(a[i].mou ? ('⭐ ' + (a[i].name || '업체') + '를 MOU 공식 협력업체 1순위로 표시했어요.') : ('⭐ ' + (a[i].name || '업체') + ' MOU 표시를 풀었어요.')); } catch (e) {}
+}
+function rkRegsRender() {
+  var a = rkRegsSorted(rkRegsLoad());
+  var box = custE('pt-regs'), list = custE('pt-regs-list'), n = custE('pt-regs-n');
+  if (n) n.textContent = a.length + '곳';
+  if (box) box.hidden = !a.length;
+  if (!list) return;
+  var raw = rkRegsLoad();
+  list.innerHTML = a.slice(0, 6).map(function (r) {
+    var i = raw.indexOf(r);
+    return '<div class="rg-regs-item">'
+      + '<button type="button" class="ri-mou' + (r.mou ? ' on' : '') + '" onclick="rkRegsMou(' + i + ')" aria-label="MOU 공식 협력업체 1순위로 표시" title="MOU 공식 협력업체 1순위">⭐</button>'
+      + '<span class="ri-name">' + custEsc(r.name || '(상호 없음)') + '</span>'
+      + (r.kind ? '<span class="ri-kind">' + custEsc(r.kind) + '</span>' : '')
+      + (r.tel ? '<span class="ri-tel">' + custEsc(r.tel) + '</span>' : '') + '</div>';
+  }).join('') + (a.length > 6 ? '<div class="rg-regs-item"><span class="ri-name">외 ' + (a.length - 6) + '곳</span></div>' : '');
+}
+/* 저장할 때 — 지금 적힌 값 + 회사 대표 사진(최대 2장)을 목록에 남긴다 */
+function rkRegsRemember(v) {
+  try {
+    var rec = {
+      name: v.name || '', kind: rkPrtKind || '', ceo: v.ceo || '', no: v.no || '', tel: v.tel || '',
+      addr: v.addr || '', area: v.area || '', type: v.type || '', item: v.item || '',
+      truck: v.truck || '', ton: v.ton || '',
+      photos: rkPhotoLoad('partner').slice(0, 2),
+      savedAt: custStamp()
+    };
+    rkRegsUpsert(rec);
+  } catch (e) {}
+}
+/* ══ v71(#30438) 가입 정보를 사장님 010-8753-4982 문자로 — 승인 대기 없이 바로 등록 ══ */
+function rkRegsSmsBody() {
+  var v = {};
+  try { v = prtLoadAll(); } catch (e) {}
+  var kinds = rkPrtKind || v.kind || '';
+  var L = ['[렉카연대 출동 업체 등록]'];
+  if (kinds) L.push('• 업종: ' + kinds);
+  L.push('• 상호: ' + (v.name || (custVal('pt-name') || '(없음)')));
+  if (v.no) L.push('• 사업자등록번호: ' + v.no);
+  if (v.ceo) L.push('• 대표자: ' + v.ceo);
+  if (v.tel) L.push('• 연락처: ' + v.tel);
+  if (v.addr) L.push('• 주소: ' + v.addr + (v.area ? ' (활동 ' + v.area + ')' : ''));
+  if (v.type || v.item) L.push('• 업태·종목: ' + [v.type, v.item].filter(Boolean).join(' · '));
+  if (v.truck) L.push('• 구난차량: ' + v.truck);
+  L.push('• 등록시각: ' + custStamp());
+  L.push('• 등록 방법: 24시 앱 출동 업체 등록 (승인 없이 바로 등록)');
+  return L.join(String.fromCharCode(10));
+}
+function rkRegsSmsNotify(manual) {
+  var body = rkRegsSmsBody();
+  /* @RKMINI-REGSMS-BEGIN */
+  try {
+    var a = document.createElement('a');
+    a.href = 's' + 'ms:01087534982?body=' + encodeURIComponent(body);
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } catch (e) {}
+  /* @RKMINI-REGSMS-END */
+  if (manual) {
+    try { setToast('📩 사장님 010-8753-4982 문자로 가입 정보를 담았어요. 보내기만 누르세요.'); } catch (e) {}
+  }
+  if (window.__rkStat) { try { window.__rkStat('partner_reg_sms', manual ? '직접' : '저장'); } catch (e) {} }
+  return true;
 }
 function prtSavedView() {
   var b = prtLoadAll();
@@ -32034,16 +33522,28 @@ function prtSavedView() {
   if (!any || !body) { if (body) body.innerHTML = ''; return; }
   var L = [];
   if (b.name) L.push('<span class="rs-car">🚚 ' + custEsc(b.name) + (b.ceo ? ' · 대표 ' + custEsc(b.ceo) : '') + '</span>');
+  if (b.kind) L.push('<span>🏷️ 업종 ' + custEsc(b.kind) + '</span>');
   if (b.truck) L.push('<span>구난형 차량 ' + custEsc(b.truck) + '</span>');
   if (b.no) L.push('<span>사업자등록번호 ' + custEsc(b.no) + '</span>');
   var t = [];
   if (b.area) t.push('활동 ' + b.area);
   if (b.ton) t.push('톤수 ' + b.ton);
   if (t.length) L.push('<span>' + custEsc(t.join(' · ')) + '</span>');
+  var pphs = rkPhotoLoad('partner');
+  if (pphs.length) {
+    L.push('<span class="rs-ph-n">🏢 회사 대표 사진 ' + pphs.length + '장</span>');
+    L.push('<div class="rg-saved-photos">' + pphs.map(function (u, i) {
+      return '<img src="' + u + '" alt="회사 대표 사진 ' + (i + 1) + '" onclick="rkPhotoView(\'partner\',' + i + ')">';
+    }).join('') + '</div>');
+  }
   body.innerHTML = L.join('');
 }
 function prtFillForm() {
   PRT_KEYS.forEach(function (k) { prtSet(k, prtLoadAll()[k] || ''); });
+  var bk = {};
+  try { bk = bizLoad() || {}; } catch (e) { bk = {}; }
+  rkPrtKind = bk.kind && RK_PRT_KINDS.indexOf(String(bk.kind)) >= 0 ? String(bk.kind) : '';
+  prtKindSync();
   prtSavedView();
   prtTonsSync();
 }
@@ -32093,6 +33593,7 @@ function prtSave() {
     if (nd.length === 10) { v.no = nd.slice(0, 3) + '-' + nd.slice(3, 5) + '-' + nd.slice(5); prtSet('no', v.no); }
   }
   if (v.truck) { v.truck = v.truck.replace(/\s+/g, '').slice(0, 16); prtSet('truck', v.truck); }
+  if (rkPrtKind) v.kind = rkPrtKind;   /* v71(#30347) 업체 구분도 함께 저장 */
   try { localStorage.setItem(BIZ_KEY, JSON.stringify(v)); } catch (e) {
     custState('pt-state', '이 브라우저에서는 저장이 안 돼요. 시크릿 모드를 끄고 다시 해 주세요.', true);
     return;
@@ -32106,13 +33607,17 @@ function prtSave() {
   if (v.truck) { try { cnSet('cn-truck', v.truck); } catch (e) {} }
   try { calcRender(); } catch (e) {}
   try { consentBizView(); consentRefresh(); } catch (e) {}
+  try { rkRegsRemember(v); } catch (e) {}
   prtSavedView();
-  custState('pt-state', '저장했어요 · 이 폰에만 보관합니다. 표준요금계산서와 구난동의서에 바로 반영했습니다.');
+  custState('pt-state', '✅ 승인 없이 바로 등록됐어요 · 이 폰에 보관하고, 사장님 010-8753-4982로 가입 정보 문자를 담았습니다. 표준요금계산서·구난동의서에도 바로 반영됩니다.');
+  try { rkRegsSmsNotify(false); } catch (eSms) {}
   try { setToast('업체 정보를 저장했어요. 계산서 · 구난동의서에 바로 반영됐습니다.'); } catch (e) {}
   if (window.__rkStat) { try { window.__rkStat('partner_save', '등록'); } catch (e) {} }
 }
 function prtFormClear() {
   PRT_KEYS.forEach(function (k) { prtSet(k, ''); });
+  rkPrtKind = '';
+  prtKindSync();
   prtTonsSync();
   custState('pt-state', '입력칸을 비웠어요. 저장된 업체 정보는 그대로 남아 있습니다.');
 }
@@ -32120,18 +33625,25 @@ function prtEditScroll() {
   var e = custE('pt-name');
   if (e) { try { e.scrollIntoView({block: 'center'}); e.focus({preventScroll: true}); } catch (ex) {} }
 }
-function openPartnerReg() {
+function openPartnerReg(voice) {
   var box = custE('partner-reg-sheet');
   if (!box) return false;
   rkVoiceTarget = 'partner';
   try { rkCloseOtherSheets(''); } catch (e) {}
   prtBuildTons();
+  prtKindBuild();
+  rkRegsRender();
+  rkManualSet('partner', false);
+  rkPhotoRender('partner');
+  rkOcrShow('partner', false);
+  var prs = custE('pt-ocr-sum'); if (prs) { prs.hidden = true; prs.innerHTML = ''; }
   prtFillForm();
   try { htxRender(); } catch (e) {}
   box.hidden = false;
   try { box.querySelector('.rg-card').scrollTop = 0; } catch (e) {}
   custState('pt-state', '');
   if (window.__rkStat) { try { window.__rkStat('partnerreg_open', '등록'); } catch (e) {} }
+  if (voice) say('사업자등록증과 차량등록증을 준비해 주세요. 카메라로 찍으시거나 갤러리에서 사진을 골라 주시면 사업자 정보를 자동으로 입력합니다.');
   return true;
 }
 function closePartnerReg() {
@@ -32189,6 +33701,7 @@ function prtVoiceFill(p) {
 function prtVoiceApplyText(text) {
   var raw = String(text || '').replace(/\s+/g, ' ').trim();
   if (!raw) return null;
+  if (rkRegSheetCmd(raw)) return null;   /* v71 — 사진 찍기 | 갤러리 | 수동 입력 */
   var wantSave = rkVoiceWantSave(raw);
   var body = wantSave ? rkVoiceStripSave(raw) : raw;
   if (!body) {
