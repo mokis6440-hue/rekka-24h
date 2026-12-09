@@ -21877,7 +21877,8 @@ function rkChatAskListen() {
 function rkChatAskTimeout() {
   rkChatAskStop();
   try { localStorage.setItem('rk-chat-ask-no-at', String(Date.now())); } catch (e) {}
-  try { setToast(''); } catch (e2) {}
+  try { setToast('💬 대기 상태로 있을게요. 필요하시면 말씀해 주세요.'); } catch (e2) {}
+  try { if (typeof speak === 'function') speak('대기 상태로 있을게요. 필요하시면 언제든 말씀해 주세요.'); } catch (e3) {}
 }
 /* "응/네/그래…" — 곧바로 '음성으로 실행' 대화형으로 바꾼다 */
 function rkChatAskYes() {
