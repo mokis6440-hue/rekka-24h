@@ -28434,6 +28434,7 @@ function rkOpenSite(label, url) {
   return true;
 }
 
+/* @RKAPP-BEGIN — build_miniapp.py 가 이 구간을 미니앱용 스텁으로 바꾼다(샌드박스는 외부 앱을 열 수 없다) */
 /* ══ v70(#29899 · #29904 · #29907 · #29925 · #29938) 📱 앱 바로 열기 ══
    "토스 열어줘" · "카톡 켜줘" · "쿠팡 실행" · "키움증권 화면" · "메시지 열어줘" · "연락처 열어줘"처럼
    '열어·켜·실행·화면' 같은 동작말이 있을 때만 그 앱을 연다.
@@ -28784,6 +28785,7 @@ function rkMyContactCmd(text) {
   return null;
 }
 
+/* @RKAPP-END */
 function rkSiteOpenCmd(text) {
   var raw = String(text || '');
   var t = raw.toLowerCase().replace(/\s+/g, ' ').trim();
@@ -28891,7 +28893,7 @@ function respond(text) {
   } catch (eHf) {}
   /* v69(#29407 · #29420) — "네이버 창 열어줘"·"유튜브 틀어"·"네이버에서 ○○ 검색해줘" */
   /* v70(#29955 · #29967) — "010-1234-5678에게 문자 창 열어줘"·"김태훈 메시지창 열어줘".
-     번호가 있으면 그 번호로 sms:, 이름만 있으면 번호를 여쭙고 1회 이어 듣는다. */
+     번호가 있으면 그 번호로 문자 창, 이름만 있으면 번호를 여쭙고 1회 이어 듣는다. */
   try {
     if (rkSmsWaitUntil && Date.now() < rkSmsWaitUntil) {
       var rkSmsNum = rkCamPhoneIn(String(text || '')) || rkPhoneLoose(String(text || ''));
