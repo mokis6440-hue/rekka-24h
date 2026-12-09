@@ -14147,6 +14147,10 @@ function closeGuideSheet() {
     <div style="padding:6px 12px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:11.5px;line-height:1.45;color:#334155;">
       <b>📌 AI 판독 잘 되는 촬영 기준</b> · ① <b>사고차 전체</b>가 렉카에 가리지 않게 대각선·측면 1장 ② <b>투입 렉카 대수</b>(최고 5대)가 다 보이게 ③ <b>챔버·에어·샤프트</b> 하체작업은 따로 근접 1장 ④ 야간엔 불 켜고 흔들림 없이
     </div>
+    <div style="padding:6px 12px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:6px;">
+      <label for="cam-note-input" style="font-size:12px;font-weight:700;color:#334155;white-space:nowrap;">📝 특이사항</label>
+      <input id="cam-note-input" type="text" placeholder="별도 적기 (예: 가드레일 파손, 적재물 전도, 2차선 통제)" style="flex:1;min-width:0;padding:6px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;color:#0f172a;background:#f8fafc;" />
+    </div>
 
     <div class="cam-stage" id="cam-stage">
       <video id="cam-video" class="cam-video" playsinline autoplay muted aria-label="실시간 카메라 화면"></video>
@@ -24126,11 +24130,14 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
       var tier = parseInt(res.tier, 10) || 0;
       var cranes = parseInt(res.cranes, 10) || 0;
       var under = !!res.undercar;
+      var camNoteEl = document.getElementById('cam-note-input');
+      var camNote = camNoteEl ? String(camNoteEl.value || '').trim() : '';
       var lines = ['🔍 현장 사진 AI 판독 결과'];
       if (res.carType) lines.push('• 추정 차종·톤수: ' + res.carType + (tier >= 1 && tier <= 5 ? ' (' + tier + '구간)' : ''));
       if (cranes > 0) lines.push('• 현장 대형 렉카(크레인): ' + cranes + '대 확인');
       lines.push('• 하체작업(챔버·에어·샤프트): ' + (under ? ('필요/감지 — ' + (res.undercarDetail || '하체작업')) : '특이 부위 미감지'));
       if (res.summary) lines.push('• 현장 요약: ' + res.summary);
+      if (camNote) lines.push('• 📝 특이사항: ' + camNote);
       if (tier >= 1 && tier <= 5 && typeof TOW_BASE !== 'undefined' && typeof hbFee === 'function') {
         try {
           var base10 = TOW_BASE[tier - 1] || 0;
@@ -24146,9 +24153,12 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
           try {
             localStorage.setItem('rk-vision-ctx-v1', JSON.stringify({
               tier: tier, carType: res.carType || '', cranes: cranes, under: under,
-              undercarDetail: res.undercarDetail || '', at: Date.now()
+              undercarDetail: res.undercarDetail || '', note: camNote, at: Date.now()
             }));
           } catch (eSt) {}
+          if (camNote) {
+            try { var cn = document.getElementById('c-note'); if (cn && !cn.value) cn.value = camNote; } catch (eCn) {}
+          }
         } catch (eCalc) {}
       }
       lines.push('');
@@ -36322,7 +36332,7 @@ updateReportPreview();
     } catch (e3) {}
     try { if (typeof rkAiHist !== 'undefined' && Array.isArray(rkAiHist)) rkAiHist.length = 0; } catch (e4) {}
     try { if (typeof rkVehMem !== 'undefined') rkVehMem = {}; } catch (e5) {}
-    try { window._rkLastRoute = null; window._lastQuoteCtx = null; window._rkSceneShots = []; localStorage.removeItem('rk-vision-ctx-v1'); } catch (e6) {}
+    try { window._rkLastRoute = null; window._lastQuoteCtx = null; window._rkSceneShots = []; localStorage.removeItem('rk-vision-ctx-v1'); var cnEl = document.getElementById('cam-note-input'); if (cnEl) cnEl.value = ''; } catch (e6) {}
   };
 
   /* v196 — 별도 삭제 명령 전까지 사진 판독 문맥 복원 */
