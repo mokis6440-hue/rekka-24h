@@ -32612,7 +32612,7 @@ function rkPanelOf(s) {
   var t = String(s || '');
   var quoteAsk = /(\d+(?:\.\d+)?\s*(?:톤|t(?![a-z])|km|킬로|키로|kg))/i.test(t) && /요금|견적|견인|구난|이미지|표/.test(t);
   if (quoteAsk) return '';
-  if (/채팅\s*창\s*(닫|끄|종료|나)|대화\s*창\s*(닫|끄|종료|나)|이전\s*단계|첫\s*화면|홈\s*화면/.test(t)) return 'chatexit';
+  if (/(?:채팅\s*창|대화\s*창|창)\s*(?:을\s*)?(?:닫|끄|꺼|종료|나|내려)|이전\s*단계|첫\s*화면|홈\s*화면|메인\s*화면|전체\s*(?:창|화면)/.test(t)) return 'chatexit';
   if (/채팅\s*창\s*(열|보|켜)|대화\s*창\s*(열|보|켜)/.test(t)) return 'chatopen';
   /* v144 — '이용방법 · 사용법 · 사용설명서 · 매뉴얼 · 도움말' 음성/텍스트 즉시 연결 */
   if (/이용\s*방법|사용\s*방법|사용\s*법|사용\s*설명서|매뉴얼|메뉴얼|도움말/.test(t)) return 'guide';
