@@ -2441,15 +2441,15 @@
     position: absolute;
     left: var(--x1, 60%);
     top: var(--y, 74%);
-    width: 13%;
-    height: 15%;
+    width: 22%;
+    height: 26%;
     border-radius: 50%;
     transform: translate(-50%, -50%) scale(.7);
-    background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fffdf2 24%, rgba(255, 246, 200, .88) 44%,
-                rgba(255, 238, 170, .30) 64%, rgba(255, 236, 170, 0) 82%);
+    background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fffef5 30%, rgba(255, 246, 200, .94) 50%,
+                rgba(255, 238, 170, .42) 70%, rgba(255, 236, 170, 0) 88%);
     opacity: 0;
     mix-blend-mode: screen;
-    filter: drop-shadow(0 0 7px rgba(255, 248, 220, .95));
+    filter: drop-shadow(0 0 12px rgba(255, 250, 225, 1));
   }
   /* 상향등 번짐 — 가로로 길게, 세로로 짧게 퍼지는 십자 불빛 */
   .tv-beam i::before,
@@ -2478,23 +2478,27 @@
   .tv-beam.on .bg-wash { animation-duration: 2.6s; }
   @keyframes rkTvBeamFlash {
     0%   { opacity: 0; transform: translate(-50%, -50%) scale(.72); }
-    5%   { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
-    11%  { opacity: .12; transform: translate(-50%, -50%) scale(1); }
-    19%  { opacity: .98; transform: translate(-50%, -50%) scale(1.08); }
-    25%  { opacity: .10; transform: translate(-50%, -50%) scale(1); }
-    33%  { opacity: .92; transform: translate(-50%, -50%) scale(1.10); }
-    46%  { opacity: 0; transform: translate(-50%, -50%) scale(1.16); }
-    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.18); }
+    6%   { opacity: 1; transform: translate(-50%, -50%) scale(1.16); }
+    13%  { opacity: .15; transform: translate(-50%, -50%) scale(1); }
+    21%  { opacity: 1; transform: translate(-50%, -50%) scale(1.22); }
+    29%  { opacity: .12; transform: translate(-50%, -50%) scale(1); }
+    38%  { opacity: 1; transform: translate(-50%, -50%) scale(1.24); }
+    47%  { opacity: .12; transform: translate(-50%, -50%) scale(1); }
+    57%  { opacity: .96; transform: translate(-50%, -50%) scale(1.20); }
+    72%  { opacity: 0; transform: translate(-50%, -50%) scale(1.24); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.26); }
   }
   .tv-beam.on .bg-wash { animation-name: rkTvBeamWash; }
   @keyframes rkTvBeamWash {
     0%   { opacity: 0; }
-    6%   { opacity: .95; }
-    12%  { opacity: .10; }
-    20%  { opacity: .82; }
-    27%  { opacity: .08; }
-    34%  { opacity: .72; }
-    48%  { opacity: 0; }
+    6%   { opacity: 1; }
+    13%  { opacity: .12; }
+    21%  { opacity: .95; }
+    29%  { opacity: .10; }
+    38%  { opacity: .95; }
+    47%  { opacity: .10; }
+    57%  { opacity: .88; }
+    72%  { opacity: 0; }
     100% { opacity: 0; }
   }
   .tv-frame.tv-expanded .tv-beam { border-radius: 0; }
