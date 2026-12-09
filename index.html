@@ -24083,6 +24083,18 @@ window.openVisionSheet = function () {
     var cn = document.getElementById('cam-note-input');
     var vn = document.getElementById('vs-note-inp');
     if (cn && vn && cn.value && !vn.value) vn.value = cn.value;
+    var rbox = document.getElementById('vs-result-box');
+    var raw = localStorage.getItem('rk-vision-ctx-v1');
+    if (raw) {
+      var st = JSON.parse(raw);
+      if (vn && !vn.value && st && st.note) vn.value = st.note;
+      if (rbox && st && st.summary && !(window._rkSceneShots && window._rkSceneShots.length === 0 && !rbox.textContent)) {
+        rbox.hidden = false; rbox.textContent = st.summary;
+      } else if (rbox && st && st.summary) {
+        rbox.hidden = false; rbox.textContent = st.summary;
+      }
+      if (st && st.tier) window._vsLastTier = st.tier;
+    }
   } catch (e1) {}
 };
 window.closeVisionSheet = function () {
@@ -36812,7 +36824,9 @@ updateReportPreview();
 
   function rkIdleLimitMs() {
     try {
-      var longIds = ['vision-sheet', 'cam-sheet', 'sign-sheet', 'doc-pick-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'rk-fleet-sheet', 'admin-sheet', 'rk-fb-sheet', 'guide-sheet', 'qimg-sheet', 'loc-sheet'];
+      var vsEl = document.getElementById('vision-sheet');
+      if (vsEl && !vsEl.hidden) return 300000;
+      var longIds = ['cam-sheet', 'sign-sheet', 'doc-pick-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'rk-fleet-sheet', 'admin-sheet', 'rk-fb-sheet', 'guide-sheet', 'qimg-sheet', 'loc-sheet'];
       for (var i = 0; i < longIds.length; i++) {
         var el = document.getElementById(longIds[i]);
         if (el && !el.hidden) return 60000;
