@@ -35916,7 +35916,32 @@ updateReportPreview();
   setTimeout(rkRestoreChatHist, 120);
 
   var RK_DRAFT_KEY = 'rk-form-draft-v1';
+  var RK_DRAFT_TTL = 3 * 60 * 1000; /* v167 — 3분 무반응 시 문서 임시저장 내용까지 완전 초기화 */
   var RK_DRAFT_SHEETS = ['consent-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'rk-fleet-sheet', 'rk-fb-sheet'];
+  var rkDraftExpireTimer = 0;
+
+  function rkClearFormDrafts() {
+    try { localStorage.removeItem(RK_DRAFT_KEY); } catch (e) {}
+    try {
+      for (var i = 0; i < RK_DRAFT_SHEETS.length; i++) {
+        var box = document.getElementById(RK_DRAFT_SHEETS[i]);
+        if (!box) continue;
+        var fields = box.querySelectorAll('input[id], textarea[id], select[id]');
+        for (var j = 0; j < fields.length; j++) {
+          var f = fields[j];
+          var tp = String(f.type || '').toLowerCase();
+          if (tp === 'file' || tp === 'password' || tp === 'hidden') continue;
+          if (tp === 'checkbox' || tp === 'radio') f.checked = false;
+          else f.value = '';
+        }
+      }
+    } catch (e2) {}
+  }
+
+  function rkBumpDraftExpire() {
+    if (rkDraftExpireTimer) clearTimeout(rkDraftExpireTimer);
+    rkDraftExpireTimer = setTimeout(rkClearFormDrafts, RK_DRAFT_TTL);
+  }
 
   function rkSaveFormDrafts() {
     try {
@@ -35934,6 +35959,7 @@ updateReportPreview();
         }
       }
       localStorage.setItem(RK_DRAFT_KEY, JSON.stringify({ at: Date.now(), data: out }));
+      rkBumpDraftExpire();
     } catch (e) {}
   }
 
@@ -35943,7 +35969,10 @@ updateReportPreview();
       if (!raw) return;
       var parsed = JSON.parse(raw);
       if (!parsed || !parsed.data) return;
-      if (parsed.at && (Date.now() - parsed.at > RK_HIST_TTL)) return;
+      if (parsed.at && (Date.now() - parsed.at > RK_DRAFT_TTL)) {
+        rkClearFormDrafts();
+        return;
+      }
       var d = parsed.data;
       Object.keys(d).forEach(function (id) {
         var el = document.getElementById(id);
@@ -35953,6 +35982,9 @@ updateReportPreview();
         if (tp === 'checkbox' || tp === 'radio') el.checked = !!d[id];
         else if (!String(el.value || '').trim()) el.value = String(d[id]);
       });
+      var left = parsed.at ? Math.max(1000, RK_DRAFT_TTL - (Date.now() - parsed.at)) : RK_DRAFT_TTL;
+      if (rkDraftExpireTimer) clearTimeout(rkDraftExpireTimer);
+      rkDraftExpireTimer = setTimeout(rkClearFormDrafts, left);
     } catch (e) {}
   }
 
