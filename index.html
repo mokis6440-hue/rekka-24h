@@ -23303,12 +23303,12 @@ var RK_TV_SCENES = [
   { f: 'xcient-0-orbit.mp4?v=96',   bgm: 'heavy', badge: '🔄 360° · 드론뷰', beam: [58, 72, 74], beamAt: 0.25 },
   { f: 'xcient-1-dusk.mp4?v=85',    bgm: 'drive', badge: '🌆 노을출동', beam: [60, 67, 74], beamAt: 0.3 },
   { f: 'xcient-2-rain.mp4?v=85',    bgm: 'rain',  badge: '🌧️ 빗길출동', drama: 1, beam: [61, 68, 73], beamAt: 0.4 },
-  { f: 'xcient-3-spring.mp4?v=85',  bgm: 'drive', badge: '🌸 봄 벚꽃',  siren: 1, sirenAt: [2.6], beam: [62, 69, 70], beamAt: 0.4 },
-  { f: 'xcient-4-summer.mp4?v=85',  bgm: 'drive', badge: '🌊 여름 해안 · 드론뷰', siren: 1, sirenAt: [2.6], beam: [37, 45, 68], beamAt: 0.4 },
-  { f: 'xcient-5-autumn.mp4?v=85',  bgm: 'drive', badge: '🍁 가을 단풍', siren: 1, sirenAt: [2.6], beam: [62, 69, 75], beamAt: 0.4 },
-  { f: 'xcient-6-winter.mp4?v=85',  bgm: 'drive', badge: '❄️ 겨울 눈길', siren: 1, sirenAt: [2.6], beam: [64, 71, 72], beamAt: 0.4 },
+  { f: 'xcient-3-spring.mp4?v=85',  bgm: 'drive', badge: '🌸 봄 벚꽃',  beam: [62, 69, 70], beamAt: 0.4 },
+  { f: 'xcient-4-summer.mp4?v=85',  bgm: 'drive', badge: '🌊 여름 해안 · 드론뷰', beam: [37, 45, 68], beamAt: 0.4 },
+  { f: 'xcient-5-autumn.mp4?v=85',  bgm: 'drive', badge: '🍁 가을 단풍', beam: [62, 69, 75], beamAt: 0.4 },
+  { f: 'xcient-6-winter.mp4?v=85',  bgm: 'drive', badge: '❄️ 겨울 눈길', beam: [64, 71, 72], beamAt: 0.4 },
   { f: 'xcient-7-traffic.mp4?v=85', bgm: 'drive', badge: '🚨 정체 긴급출동', drama: 1, horn: 1, hornAt: [1.2, 4.1], beam: [65, 72, 72], beamAt: 0.3 },
-  { f: 'xcient-8-reverse.mp4?v=88', bgm: 'idle',  badge: '🚧 대형트럭 구난 · 드론뷰', drama: 1, siren: 1, sirenAt: [0.4, 3.2], beam: [64, 71, 71], beamAt: 0.4 },
+  { f: 'xcient-8-reverse.mp4?v=88', bgm: 'idle',  badge: '🚧 대형트럭 구난 · 드론뷰', drama: 1, siren: 1, sirenAt: [0.6], beam: [64, 71, 71], beamAt: 0.4 },
   { f: 'xcient-9-crane.mp4?v=93',   bgm: 'idle',  badge: '🏗️ 크레인 구난 · 드론뷰', drama: 1, siren: 1, sirenAt: [2.2], beam: [64, 71, 71], beamAt: 0.4 }
 ];
 var RK_BGM_FILES = { heavy: 'bgm-heavy-engine.mp3?v=95', drive: 'bgm-drive.mp3?v=91', rain: 'bgm-rain.mp3?v=91', idle: 'bgm-idle.mp3?v=91' };
@@ -23715,9 +23715,9 @@ function rkSirenTone(ctx, level) {
   hp.connect(master);
   master.connect(ctx.destination);
   master.gain.setValueAtTime(0, t0);
-  master.gain.linearRampToValueAtTime(level, t0 + 0.25);       /* 부드럽게 올라온다 */
-  master.gain.setValueAtTime(level, t0 + len - 0.5);
-  master.gain.linearRampToValueAtTime(0, t0 + len);            /* 스스로 페이드 아웃 */
+  master.gain.linearRampToValueAtTime(level, t0 + 0.02);       /* 뾱 첫 타부터 바로 또렷하게 */
+  master.gain.setValueAtTime(level, t0 + 0.46);
+  master.gain.linearRampToValueAtTime(0, t0 + 0.54);           /* 뾱뾱뾱 3번 후 깔끔히 종료 */
   var oscs = [];
   function voice(mul, g, type) {
     var o = ctx.createOscillator();
@@ -23727,13 +23727,12 @@ function rkSirenTone(ctx, level) {
     vg.gain.setValueAtTime(g, t0);
     o.connect(vg);
     vg.connect(lp);
-    o.frequency.setValueAtTime(640 * mul, t0);
-    try { o.start(t0); o.stop(t0 + len + 0.06); } catch (e2) {}
+    o.frequency.setValueAtTime(920 * mul, t0);
+    try { o.start(t0); o.stop(t0 + 0.58); } catch (e2) {}
     oscs.push(o);
   }
   voice(1, 1, 'triangle');        /* 본음 — 부드러운 삼각파 */
-  voice(2, 0.26, 'sine');         /* 한 옥타브 위 — 쌩~ 하는 공기감 */
-  voice(1.5, 0.14, 'sine');       /* 딸림음 — 두 겹 톤 */
+  voice(2, 0.22, 'sine');         /* 한 옥타브 위 — 뾱! 공기감 */
   function sweep(at, dur, f1, f2) {
     for (var i = 0; i < oscs.length; i++) {
       var o = oscs[i], mul = o.__mul || 1;
@@ -23743,16 +23742,10 @@ function rkSirenTone(ctx, level) {
       } catch (e) {}
     }
   }
-  /* 뾱! 뾱! — 경찰 싸이렌 2연타 chirp (0 ~ 0.34초) */
+  /* 뾱! 뾱! 뾱! — 경쾌한 경찰 싸이렌 3연타 chirp (삐용삐용 제거) */
   sweep(0.00, 0.11, 920, 1580);
   sweep(0.16, 0.11, 920, 1580);
-  /* 경찰 삐용삐용(Hi-Lo / Yelp) — 0.36초부터 */
-  sweep(0.36, 0.22, 680, 1280); sweep(0.58, 0.22, 1280, 680);
-  sweep(0.80, 0.22, 680, 1280); sweep(1.02, 0.22, 1280, 680);
-  /* yelp — 860 ↔ 1340Hz 빠르게 마무리 */
-  sweep(1.26, 0.14, 860, 1340); sweep(1.40, 0.14, 1340, 860);
-  sweep(1.54, 0.14, 860, 1340); sweep(1.68, 0.14, 1340, 860);
-  sweep(1.82, 0.16, 860, 1340); sweep(1.98, 0.28, 1340, 740);
+  sweep(0.32, 0.11, 920, 1580);
   rkSiren.master = master;
   rkSiren.nodes = oscs;
 }
