@@ -14183,7 +14183,10 @@ function closeGuideSheet() {
     <div style="padding:10px 12px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
         <b style="font-size:13px;color:#0f172a;">📸 등록된 현장 사진 (<span id="vs-cnt">0</span> / 20장)</b>
-        <button type="button" onclick="vsClearShots()" style="padding:4px 8px;border-radius:6px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;font-size:11.5px;font-weight:700;cursor:pointer;">비우기</button>
+        <div style="display:flex;gap:5px;">
+          <button type="button" onclick="vsClearShots()" style="padding:4px 8px;border-radius:6px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:11.5px;font-weight:700;cursor:pointer;">사진 비우기</button>
+          <button type="button" onclick="vsClearAll()" style="padding:4px 8px;border-radius:6px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;font-size:11.5px;font-weight:700;cursor:pointer;">🗑️ 전체삭제</button>
+        </div>
       </div>
       <div id="vs-thumbs" style="display:flex;flex-wrap:wrap;gap:6px;min-height:54px;padding:8px;border:1px dashed #cbd5e1;border-radius:10px;background:#f8fafc;align-items:center;justify-content:center;font-size:12px;color:#64748b;">아직 등록된 사진이 없어요. 아래 버튼으로 찍거나 불러와 주세요.</div>
       <div style="display:flex;gap:6px;margin-top:8px;">
@@ -14206,6 +14209,13 @@ function closeGuideSheet() {
       <div style="display:flex;gap:6px;">
         <button type="button" onclick="vsOpenCalc()" style="flex:1;padding:11px 8px;border-radius:10px;border:none;background:#0f172a;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">🧾 표준요금계산서</button>
         <button type="button" onclick="vsOpenTable()" style="flex:1;padding:11px 8px;border-radius:10px;border:1px solid #94a3b8;background:#fff;color:#0f172a;font-size:13px;font-weight:700;cursor:pointer;">📊 간단요금표</button>
+      </div>
+      <div id="vs-history-wrap" style="margin-top:4px;border-top:1px solid #e2e8f0;padding-top:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <b style="font-size:12.5px;color:#0f172a;">📋 자동 누적 기록 (<span id="vs-hist-cnt">0</span>건)</b>
+          <button type="button" onclick="vsClearAll()" style="padding:3px 8px;border-radius:6px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;font-size:11px;font-weight:700;cursor:pointer;">🗑️ 싹 지우기</button>
+        </div>
+        <div id="vs-hist-list" style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#475569;">아직 누적된 판독 기록이 없어요.</div>
       </div>
     </div>
   </div>
@@ -24090,13 +24100,12 @@ window.openVisionSheet = function () {
     if (raw) {
       var st = JSON.parse(raw);
       if (vn && !vn.value && st && st.note) vn.value = st.note;
-      if (rbox && st && st.summary && !(window._rkSceneShots && window._rkSceneShots.length === 0 && !rbox.textContent)) {
-        rbox.hidden = false; rbox.textContent = st.summary;
-      } else if (rbox && st && st.summary) {
+      if (rbox && st && st.summary) {
         rbox.hidden = false; rbox.textContent = st.summary;
       }
       if (st && st.tier) window._vsLastTier = st.tier;
     }
+    vsRenderHistory();
   } catch (e1) {}
 };
 window.closeVisionSheet = function () {
@@ -24137,10 +24146,101 @@ window.vsPickGallery = function () { var el = document.getElementById('vs-gal-in
 window.vsClearShots = function () {
   window._rkSceneShots = [];
   try { rkSaveSceneShotsToDb([]); } catch (e) {}
-  try { localStorage.removeItem('rk-vision-ctx-v1'); } catch (e2) {}
   vsRenderThumbs();
   var box = document.getElementById('vs-result-box');
   if (box) { box.hidden = true; box.textContent = ''; }
+};
+window.vsGetHist = function () {
+  try {
+    var arr = JSON.parse(localStorage.getItem('rk-vision-hist-v1') || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+};
+window.vsPushHist = function (entry) {
+  try {
+    var arr = vsGetHist();
+    arr.unshift(entry);
+    if (arr.length > 50) arr = arr.slice(0, 50);
+    localStorage.setItem('rk-vision-hist-v1', JSON.stringify(arr));
+    vsRenderHistory();
+  } catch (e) {}
+};
+window.vsDeleteHistItem = function (idx) {
+  try {
+    var arr = vsGetHist();
+    arr.splice(idx, 1);
+    localStorage.setItem('rk-vision-hist-v1', JSON.stringify(arr));
+    vsRenderHistory();
+    setToast('선택한 기록 1건을 지웠어요.');
+  } catch (e) {}
+};
+window.vsResumeHistItem = function (idx) {
+  try {
+    var arr = vsGetHist();
+    var it = arr[idx];
+    if (!it) return;
+    var rbox = document.getElementById('vs-result-box');
+    if (rbox) { rbox.hidden = false; rbox.textContent = it.summary || ''; }
+    var vn = document.getElementById('vs-note-inp');
+    if (vn && it.note !== undefined) { vn.value = it.note || ''; vsSyncNote(vn.value); }
+    window._vsLastTier = it.tier || 0;
+    try {
+      var c = qctx();
+      if (it.tier) c.tier = it.tier;
+      if (it.km) c.km = it.km;
+      c.hb = !!it.under; c.hbN = it.under ? 1 : 0; c.load = 0;
+    } catch (eC) {}
+    setToast('🔄 선택한 기록을 불러왔어요. 바로 계산서/요금표를 열 수 있습니다.');
+  } catch (e) {}
+};
+window.vsRenderHistory = function () {
+  var list = document.getElementById('vs-hist-list');
+  var cnt = document.getElementById('vs-hist-cnt');
+  var arr = vsGetHist();
+  if (cnt) cnt.textContent = String(arr.length);
+  if (!list) return;
+  list.innerHTML = '';
+  if (!arr.length) { list.textContent = '아직 누적된 판독 기록이 없어요.'; return; }
+  arr.forEach(function (it, idx) {
+    var card = document.createElement('div');
+    card.style.cssText = 'padding:8px 10px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;display:flex;flex-direction:column;gap:5px;';
+    var top = document.createElement('div');
+    top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px;';
+    var title = document.createElement('b');
+    title.style.cssText = 'font-size:12px;color:#0f172a;';
+    title.textContent = (it.time || '') + ' · ' + (it.carType || (it.tier ? (it.tier + '구간') : '현장 사진')) + (it.km ? (' · ' + it.km + 'km') : '');
+    var acts = document.createElement('div');
+    acts.style.cssText = 'display:flex;gap:4px;flex-shrink:0;';
+    var bRes = document.createElement('button');
+    bRes.type = 'button'; bRes.textContent = '🔄 이어하기';
+    bRes.style.cssText = 'padding:3px 7px;border-radius:6px;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:700;cursor:pointer;';
+    bRes.onclick = function () { vsResumeHistItem(idx); };
+    var bDel = document.createElement('button');
+    bDel.type = 'button'; bDel.textContent = '× 삭제';
+    bDel.style.cssText = 'padding:3px 7px;border-radius:6px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;font-size:11px;font-weight:700;cursor:pointer;';
+    bDel.onclick = function () { vsDeleteHistItem(idx); };
+    acts.appendChild(bRes); acts.appendChild(bDel);
+    top.appendChild(title); top.appendChild(acts);
+    var sub = document.createElement('div');
+    sub.style.cssText = 'font-size:11.5px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+    sub.textContent = (it.under ? '하체작업 포함' : '하체 없음') + (it.note ? (' · 📝 ' + it.note) : '') + (it.shotsCount ? (' · 📸 ' + it.shotsCount + '장') : '');
+    card.appendChild(top); card.appendChild(sub);
+    list.appendChild(card);
+  });
+};
+window.vsClearAll = function () {
+  window._rkSceneShots = [];
+  window._vsLastTier = 0;
+  try { rkSaveSceneShotsToDb([]); } catch (e) {}
+  try { localStorage.removeItem('rk-vision-ctx-v1'); } catch (e2) {}
+  try { localStorage.removeItem('rk-vision-hist-v1'); } catch (e3) {}
+  try { var vn = document.getElementById('vs-note-inp'); if (vn) vn.value = ''; } catch (e4) {}
+  try { var cn = document.getElementById('cam-note-input'); if (cn) cn.value = ''; } catch (e5) {}
+  var box = document.getElementById('vs-result-box');
+  if (box) { box.hidden = true; box.textContent = ''; }
+  vsRenderThumbs();
+  vsRenderHistory();
+  setToast('🗑️ 사진·특이사항·누적 기록을 모두 싹 지웠어요.');
 };
 function rkOpenShotDb(cb) {
   try {
@@ -24334,6 +24434,12 @@ window.vsRunAnalysis = function () {
         tier: bestTier, km: (driveKm || 10), carType: bestCar || '', cranes: maxCranes, under: anyUnder,
         undercarDetail: underDetails.join(', '), note: camNote, summary: outTxt, at: Date.now()
       }));
+      var dNow = new Date();
+      var tm = String(dNow.getMonth() + 1).padStart(2, '0') + '-' + String(dNow.getDate()).padStart(2, '0') + ' ' + String(dNow.getHours()).padStart(2, '0') + ':' + String(dNow.getMinutes()).padStart(2, '0');
+      vsPushHist({
+        time: tm, tier: bestTier, km: (driveKm || 10), carType: bestCar || '', cranes: maxCranes,
+        under: anyUnder, note: camNote, shotsCount: shots.length, summary: outTxt
+      });
     } catch (eSt) {}
     if (camNote) { try { var cn = document.getElementById('c-note'); if (cn && !cn.value) cn.value = camNote; } catch (eCn) {} }
     if (rbox) { rbox.hidden = false; rbox.textContent = outTxt; }
