@@ -9133,6 +9133,16 @@
   .qi-share { border: 1.5px solid #bfdbfe; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); color: #1d4ed8; }
   .qi-share[hidden] { display: none; }
   .qi-close { border: 1.5px solid var(--border); background-color: transparent; background-image: linear-gradient(var(--bg-2), var(--bg-2)); color: var(--muted); }
+  /* v75 — 원스톱: 지정 번호로 바로 문자 보내기 */
+  .qi-smsrow { flex: 0 0 auto; margin-top: 8px; }
+  .qi-smsrow[hidden] { display: none; }
+  .qi-sms {
+    display: block; padding: 12px 10px; text-align: center; border-radius: 12px;
+    border: 1.5px solid #86efac; background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+    color: #166534; font-family: inherit; font-size: 13px; font-weight: 900;
+    letter-spacing: -0.3px; text-decoration: none; -webkit-tap-highlight-color: transparent;
+  }
+  .qi-sms:active { transform: translateY(1px); }
   /* ══ v54(#25852·#25859·#25864·#25869·#25874·#25879·#25884·#25889·#25894·#25899·#25904·#25909·#25914·#25919·#25952)
      ✍️ 구난동의서 — '표준요금계산서 | 구난동의서' 선택 팝업 · 법정 [별지 제15호서식] 서식 ·
      큰 화면 전자서명 · 현장 동의 녹음 · 완제품 PNG ══ */
@@ -12054,6 +12064,9 @@
       <button type="button" class="qz-btn" onclick="qzStep(-1)" aria-label="축소">🔍−</button>
       <button type="button" class="qz-lbl" id="qi-zoom-lbl" onclick="qzReset()" aria-label="배율 100%로 되돌리기">100%</button>
     </div>
+    <div class="qi-smsrow" id="qi-smsrow" hidden>
+      <a class="qi-sms" id="qi-sms" href="sms:">📩 문자 보내기</a>
+    </div>
     <div class="qi-acts">
       <button type="button" class="qi-save" onclick="quoteImgDownload()">⬇️ 내 폰에 저장</button>
       <button type="button" class="qi-share" onclick="quoteImgShare()">📤 바로 공유</button>
@@ -13303,10 +13316,13 @@ function rkCmdOf(text) {
   if (!s || s.length > 14) return '';
   /* ① 처음으로 | 홈으로 | 메인으로 | 첫화면 이동 — 첫 화면(홈)으로
      v74 — '첫화면 이동'·'첫 화면으로 이동'처럼 '이동'이 붙은 말도 알아듣는다 */
-  if (/^(?:처음|처음부터|처음화면|첫화면|첫화면을|차화면|첫화명|차타면|첫타면|초기화면|초기|첫페이지|홈|홈화면|홈페이지|메인|메인화면)(?:으로|로|화면으로|페이지로)?(?:가기|가|가자|이동|이동해|이동해줘|이동하기|이동시키|이동시켜|전환|전환해|전환해줘|전환하기|전환시켜|전화|옮겨|옮기|돌아가기|돌아가|돌려|보내|열어|해줘|해)?$/.test(s)) return 'home';
+  if (/^(?:처음|처음부터|처음화면|첫화면|첫화면을|첫하면|첫하명|첫하년|첫하묜|첫화명|첫화연|첫화먼|차화면|차화명|차하면|차타면|첫타면|첫타명|초기화면|초기|첫페이지|홈|홈화면|홈페이지|메인|메인화면)(?:으로|로|화면으로|페이지로)?(?:가기|가|가자|이동|이동해|이동해줘|이동하기|이동시키|이동시켜|전환|전환해|전환해줘|전환하기|전환시켜|전화|옮겨|옮기|돌아가기|돌아가|돌려|보내|열어|해줘|해)?$/.test(s)) return 'home';
   /* ①-1 v74 — 전체닫기 | 모두 닫기 | 다 닫아 | 전부 닫아 — 열린 창·답변 카드까지 한 번에 닫고 첫 화면 */
   if (/^(?:전체|전부|모두|모든|다|싹|한번에)(?:창|창들|팝업|팝업창|모달|시트|패널|안내창|화면)?(?:좀|빨리|얼른|다|전부|모두|싹|그냥|한번에)?(?:닫으세요|닫아라|닫아|닫어|닫기|닫을|닫자|닫)$/.test(s)) return 'closeall';
-  /* ② 이전 단계 | 이전으로 | 뒤로 | 뒤로 가기 — 한 화면(한 단계) 뒤로 */
+  /* ② 이전 단계 | 이전으로 | 뒤로 | 뒤로 가기 — 한 화면(한 단계) 뒤로
+     v75 — 음성인식이 '이전'을 비틀어 적어도('이전하면'·'이전하명'·'이전화면'·'이전화명'·
+     '이전에'·'이전으로가') 검색으로 새지 않고 그대로 한 단계 돌아간다(사장님 제보). */
+  if (/^(?:이전\s*하(?:면|명|년|묜|몀|무|먼)|이전\s*화(?:면|명|연|먼)|이전\s*에|이전\s*으로\s*가|이전\s*으로\s*가기|이전\s*화면\s*으로|이전\s*단계(?:로|로\s*가)?|이전\s*화면(?:으로|로)?)$/.test(s)) return 'back';
   if (/^(?:한|한칸|한단계|한걸음)?(?:이전|뒤|뒤로)(?:로|으로|단계|모드|화면|페이지|창|칸|걸음)?(?:로|으로|가기|가|돌아가기|돌아가|돌려|보내)?$/.test(s)) return 'back';
   /* ②-1 v74 — 창닫기 | 창 닫기 | 팝업 닫기 — 창을 닫되, 닫을 창이 없으면 첫 화면으로 */
   if (/^(?:그|이|저|현재|열린|열려있는|떠있는|뜬)?(?:창|창들|팝업|팝업창|모달|시트|패널|안내창)(?:좀|빨리|그냥|다)?(?:닫으세요|닫아라|닫아|닫어|닫기|닫을|닫자|닫)$/.test(s)) return 'closewin';
@@ -13413,6 +13429,7 @@ function rkGoFirstScreen() {
 }
 /* ══ v74 — 첫 화면 완전 복귀: 열린 창·카드·칩을 모두 걷고 TV 영상·배경음악을 되살린다 ══ */
 function rkTvRestore() {
+  try { rkStageHold = false; } catch (eH) {}      /* v75 — 첫 화면 복귀: 다시 켤 수 있게 풀어 둔다 */
   try { rkTvForceShow = false; } catch (e0) {}
   try { if (typeof rkStageSync === 'function') rkStageSync(); } catch (e1) {}
   try {
@@ -13421,6 +13438,63 @@ function rkTvRestore() {
   } catch (e2) {}
   try { if (!rkBgm.off) rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'epic', false); } catch (e3) {}
   try { rkHazKick(); } catch (e4) {}
+}
+
+/* ══ v75 — 첫 화면을 떠나면 TV 영상 | 배경음악 | 사이렌 | 에어혼을 즉시 완전히 멈춘다 ══
+   · 답변을 보거나(채팅 로그) 상세 안내 · 표준요금계산기 · 동의서 · 요금표 · 차량 등록 ·
+     카메라 · 지도 · 각종 창(시트)으로 넘어가면 그 자리에서 멈춘다.
+   · '첫화면' | '전체닫기' | '✕ 닫기'로 첫 화면에 완전히 돌아왔을 때만 다시 켠다.
+     (음악은 음소거 상태였으면 켜지 않는다 — 영상만 이어서)
+   · 어떤 경로로 창을 열고 닫아도 새지 않게 0.25초마다 화면 상태를 한 번씩 살핀다. */
+var rkStageHold = false;
+function rkFirstScreenOn() {
+  try {
+    if (rkView !== 'home') return false;
+    var b = document.body.classList;
+    if (b.contains('chatting') || b.contains('details-open') || b.contains('fold-open') ||
+        b.contains('map-open') || b.contains('pc-open') || b.contains('loc-open') ||
+        b.contains('cc-on') || b.contains('stage-off') || b.contains('typing') ||
+        b.contains('kb-open')) return false;
+    var ds = document.querySelectorAll('[role="dialog"]'), i;
+    for (i = 0; i < ds.length; i++) {
+      var d = ds[i];
+      if (!d || d.hidden) continue;
+      try { if (d.getClientRects().length) return false; } catch (eR) {}
+    }
+    try { if (typeof rkCamIsOpen === 'function' && rkCamIsOpen()) return false; } catch (eC) {}
+    return true;
+  } catch (e) { return false; }
+}
+function rkStagePauseAll() {
+  if (rkStageHold) return;
+  rkStageHold = true;
+  try { rkSirenHalt(); rkHornHalt(); } catch (e0) {}
+  var vs = rkTvLayers(), i;
+  for (i = 0; i < vs.length; i++) { try { if (vs[i] && !vs[i].paused) vs[i].pause(); } catch (e1) {} }
+  var as = [];
+  try { rkBgmSync(); as = (rkBgm.els && rkBgm.els.length) ? rkBgm.els : rkBgmEls(); } catch (e2) { as = []; }
+  for (i = 0; i < as.length; i++) {
+    (function (a) {
+      if (!a) return;
+      try { if (a.__rkFade) { clearInterval(a.__rkFade); a.__rkFade = null; } } catch (e3) {}
+      try { if (!a.paused) a.pause(); } catch (e4) {}
+      try { a.volume = 0; } catch (e5) {}
+    })(as[i]);
+  }
+}
+function rkStageResumeAll() {
+  if (!rkStageHold) return;
+  rkStageHold = false;
+  /* 창이 스스로 닫히며 남긴 대화(4) | 창(8) 비트는 걷는다 — 읽기(2)·녹화(1) 비트는 그대로 */
+  try { rkBgm.duck = rkBgm.duck & 3; } catch (eD) {}
+  try { if (rkTv.mode === 'tv') { var v = rkTvVideo(); if (v && v.paused) rkTvPlay(); } } catch (e0) {}
+  try { if (!rkBgm.off && !rkBgm.duck) rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'epic', true); } catch (e1) {}
+  try { rkHazKick(); } catch (e2) {}
+}
+function rkStageGate() {
+  var on = rkFirstScreenOn();
+  if (!on && !rkStageHold) rkStagePauseAll();
+  else if (on && rkStageHold) rkStageResumeAll();
 }
 function rkHomeReset() {
   /* ① 크게 보기(전체화면)부터 해제 — ✕ 없이도 원래 화면으로 */
@@ -14679,6 +14753,8 @@ function carLabel(low) {
   if (mdl) return mdl.name;
   var amb = ambModelIn(t);
   if (amb) return amb.name;
+  if (/4\s*륜/.test(t) && /rv|캠핑|카라반/.test(t)) return '4륜 RV차량';   /* v75 */
+  if (/rv|캠핑\s*카|카라반/.test(t)) return 'RV(캠핑카) 차량';
   if (/승용|세단|suv|경차/.test(t)) return '승용차량';
   if (/승합|미니\s*버스|밴/.test(t)) return '승합차량';
   if (/버스/.test(t)) return '버스';
@@ -16117,6 +16193,235 @@ function replyNearbyNav(item) {
   return true;
 }
 
+/* ══ v75 — 원스톱: 차종·장비 + 목적지 + 견인요금 + 번호 + '표 보내줘' 한 문장 ══
+   "4륜 RV차량 셀프로더 매송ic까지 견인요금 01000000000번호로 표 보내줘"
+   ① 현재 위치 → 목적지 도로 거리  ② 차종·장비를 반영한 국토부 표준요금
+   ③ 표준요금표 PNG 생성(미리보기)  ④ 지정 번호 문자(sms:) + 저장 | 공유 버튼 */
+var RK_OS_NUM1 = /(?:^|[^0-9])(01[016789]|02|0[3-9]\d)[-.\s]?(\d{3,4})[-.\s]?(\d{4})(?![0-9])/;
+var RK_OS_NUM2 = /(?:^|[^0-9])(1[5-9]\d{2})[-.\s]?(\d{4})(?![0-9])/;
+function rkOsNumText(d) {
+  d = String(d || '').replace(/[^0-9]/g, '');
+  if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  if (d.length === 10) {
+    if (d.slice(0, 2) === '02') return '02-' + d.slice(2, 6) + '-' + d.slice(6);
+    return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+  }
+  if (d.length === 9) return d.slice(0, 2) + '-' + d.slice(2, 5) + '-' + d.slice(5);
+  return d.slice(0, 4) + '-' + d.slice(4);
+}
+function rkOsNum(t) {
+  var s = String(t || ''), d = '', m = s.match(RK_OS_NUM1);
+  if (m) d = m[1] + m[2] + m[3];
+  else {
+    m = s.match(RK_OS_NUM2);
+    if (m) d = m[1] + m[2];
+  }
+  if (!d) return null;
+  if (d.length < 8 || d.length > 11) return null;
+  if (/^(15994984|01049491079|01087534982)$/.test(d)) return null;   /* 렉카연대 번호는 문자 대상이 아니다 */
+  return {digits: d, text: rkOsNumText(d)};
+}
+var RK_OS_DESC = /^(?:4륜|사륜|사륜구동|4wd|rv|rv차량|알브이|캠핑카|카라반|승용|승용차|차량|차|화물|화물차|트럭|버스|셀프로더|셀프로우더|셀프렉카|셀프견인|렉카셀프|어부바|어부바카|캐리어|세이프티로더|로더|렉카|견인차|견인|구난|요금|비용|견적|가격|금액|단가|표|안내표|표준요금표|요금표|보내|보내줘|보내기|전송|전달|발송|문자|카톡|팩스|sms|번호|번호로|전화|전화로|으로|로|을|를|은|는|이|가|좀|까지|현재위치|현위치)$/;
+function rkOsFlat(w) { return String(w || '').toLowerCase().replace(/[\s()[\]{}.,'"“”‘’·…~!?]/g, ''); }
+function rkOsDest(t) {
+  var s = String(t || '');
+  var m = s.match(/([^,;!?]+?)\s*까지/);
+  if (!m) return '';
+  var seg = m[1];
+  seg = seg.replace(/(?:01[016789]|02|0[3-9]\d)[-.\s]?\d{3,4}[-.\s]?\d{4}/g, ' ');
+  seg = seg.replace(/\d+(?:\.\d+)?\s*(?:톤|t\b|kg|대)/gi, ' ');
+  var toks = seg.split(/\s+/), out = [], i;
+  for (i = toks.length - 1; i >= 0 && out.length < 3; i--) {
+    var w = toks[i].replace(/^[\[\](){}'"“”‘’]+|[\[\](){}'"“”‘’]+$/g, '').trim();
+    if (!w) continue;
+    var f = rkOsFlat(w);
+    if (!f) continue;
+    if (/^\d{9,11}$/.test(f)) break;
+    if (RK_OS_DESC.test(f)) break;
+    out.unshift(w);
+  }
+  return out.join(' ').trim();
+}
+function rkOsVehicle(t) {
+  var s = String(t || ''), v = {label: '', equip: '', sec: 0};
+  if (/셀프\s*로[더우]|셀프\s*로우더|어부바/.test(s)) v.equip = '셀프로더(어부바카)';
+  else if (/셀프\s*렉카|셀프\s*견인|렉카\s*셀프|캐리어|세이프티\s*로더/.test(s)) v.equip = '셀프렉카(어부바카)';
+  if (/4\s*륜|사륜|4wd/i.test(s) && /rv|캠핑|카라반|알\s*브이/i.test(s)) v.label = '4륜 RV차량';
+  else if (/rv|캠핑\s*카|카라반/i.test(s)) v.label = 'RV(캠핑카) 차량';
+  else if (/승용|세단|suv|경차/i.test(s)) v.label = '승용차량';
+  if (!v.label) { var ton = parseTon(s); if (ton !== null) v.label = numTxt(ton) + '톤 차량'; }
+  if (!v.label) { var mdl = carModelIn(s); if (mdl) v.label = mdl.name; }
+  v.sec = sectionFromText(s) || 1;
+  if (!v.label) v.label = FEE[v.sec - 1].name + ' 차량';
+  return v;
+}
+/* 말 안의 번호 | 목적지 | 차종이 한 문장에 다 있는지 */
+function rkOneStopAsk(t) {
+  var s = String(t || '');
+  var num = rkOsNum(s);
+  if (!num) return null;
+  if (!/(보내|전송|전달|발송|문자|sms|카톡|팩스)/i.test(s)) return null;
+  if (!/(견인|구난|요금|견적|비용|가격|금액|단가|요금표|안내표|표)/.test(s)) return null;
+  var dest = rkOsDest(s);
+  if (!dest || dest.replace(/\s/g, '').length < 2) return null;
+  return {num: num, dest: dest, veh: rkOsVehicle(s)};
+}
+/* 전국 IC · 휴게소 이름은 앱 안 좌표에서 바로 찾는다 */
+function rkOsLocalSpot(name) {
+  var want = rkOsFlat(name);
+  if (!want) return null;
+  var keys = ['ic', 'rest'], k, i;
+  for (k = 0; k < keys.length; k++) {
+    var list = nearbyLocalList(keys[k]);
+    for (i = 0; i < list.length; i++) {
+      var nm = rkOsFlat(list[i][0]);
+      if (!nm) continue;
+      if (nm !== want && nm.indexOf(want) !== 0 && want.indexOf(nm) !== 0) continue;
+      if (Math.abs(nm.length - want.length) > 3) continue;
+      return {name: list[i][0], lat: list[i][1], lng: list[i][2], proper: true};
+    }
+  }
+  return null;
+}
+function rkOsPlace(name, cb) {
+  var local = rkOsLocalSpot(name);
+  if (local) { cb(local); return; }
+  naviGeocode(name, function (d) { cb(d ? {name: d.name || name, lat: d.lat, lng: d.lng} : null); });
+}
+function rkOsKm(o, d, cb) {
+  var straight = Math.round(haversineKm(o.lat, o.lng, d.lat, d.lng) * 1.28);
+  nearbyJson('route', {lat: o.lat, lng: o.lng, fromLat: o.lat, fromLng: o.lng, toLat: d.lat, toLng: d.lng}, 7000, function (j) {
+    var rt = j && j.routes && j.routes[0];
+    if (rt && rt.distance > 0) { cb({km: Math.round(rt.distance / 100) / 10, mins: Math.round(rt.duration / 60), how: 'road'}); return; }
+    cb({km: straight, mins: Math.round(straight / 55 * 60), how: 'straight'});
+  });
+}
+function rkOsSmsBody(o, km, model) {
+  var lines = [];
+  lines.push('[렉카연대 견인요금 안내]');
+  lines.push(o.veh.label + (o.veh.equip ? ' · ' + o.veh.equip + ' 견인' : ' 견인'));
+  lines.push('현재 위치 → ' + o.dest + ' 약 ' + km + 'km');
+  lines.push('예상 합계 ' + won0(model.total) + ' (부가세 포함)');
+  lines.push('국토교통부 표준요금 기준 · 실제 운행 경로에 따라 달라질 수 있습니다.');
+  lines.push('문의 1599-4984');
+  return lines.join('\n');
+}
+var rkOsSmsTried = '';
+function rkOsSmsGo(o, body) {
+  var url = 'sms:' + o.num.digits + '?body=' + encodeURIComponent(body);
+  try { window.location.href = url; } catch (e) {}
+  try { setToast('📩 ' + o.num.text + ' 번호로 문자 앱을 열었어요. 내용을 확인하고 보내 주세요.'); } catch (e2) {}
+}
+function rkOneStopRun(o) {
+  if (!o) return;
+  var bub = addBub('ai', '🧾 ‘' + o.dest + '’까지 거리와 ' + o.veh.label + ' 견인요금을 계산해 '
+    + o.num.text + ' 번호로 보낼 표를 만들고 있어요. 잠시만 기다려 주세요.');
+  say('목적지까지 거리와 견인요금을 계산해 표를 만들고 있습니다.');
+  function fail(msg) {
+    if (bub && bub.parentNode) { try { setBubText(bub, msg); return; } catch (e) {} }
+    addBub('ai', msg);
+  }
+  naviHere(function (origin) {
+    if (!origin) {
+      fail('현재 위치를 확인하지 못했어요.\n휴대폰 설정에서 이 페이지의 위치 권한을 허용해 주시면 ‘'
+        + o.dest + '’까지 거리와 요금을 바로 계산해 표로 만들어 드립니다.');
+      return;
+    }
+    rkOsPlace(o.dest, function (d) {
+      if (d && d.proper && d.name) o.dest = d.name;   /* '매송ic' → '매송IC' */
+      if (!d || d.lat == null) {
+        fail('‘' + o.dest + '’ 위치를 찾지 못했어요.\n도로명 주소나 IC 이름(예: 매송IC)으로 다시 말씀해 주시면 거리·요금·표를 한 번에 만들어 드립니다.');
+        return;
+      }
+      var dest = {name: o.dest, address: '', lat: d.lat, lng: d.lng};
+      lastNavTarget = dest;
+      rkOsKm(origin, dest, function (r) {
+        if (!r || !(r.km > 0)) {
+          fail('거리를 계산하지 못했어요. 잠시 뒤 다시 말씀해 주세요.');
+          return;
+        }
+        var tc = timeContext();
+        var cond = {load: 0, loadTon: 0, special: false, hwy: false, wx: false, night: tc.night, holiday: tc.holiday};
+        try { rkNoteMemo = ''; } catch (eN) {}
+        var model;
+        try {
+          model = quoteFeeModel({sec: o.veh.sec, km: r.km, cond: cond, label: o.veh.label,
+                                 withCrane: false, hbn: 0, extras: []});
+        } catch (eM) { model = null; }
+        if (!model) { fail('요금표를 만들지 못했어요. 잠시 뒤 다시 말씀해 주세요.'); return; }
+        /* 표에 목적지 | 작업 방식을 한 줄씩 더한다 */
+        model.rows.splice(1, 0, {k: '운행 구간', v: '현재 위치 → ' + o.dest + ' (약 ' + r.km + 'km' + (r.mins ? ' · 차로 약 ' + rkMinText(r.mins) : '') + ')'});
+        if (o.veh.equip) model.rows.splice(2, 0, {k: '작업 방식', v: o.veh.equip + ' 견인'});
+        model.notes.push('거리는 도로 경로 기준 예상 거리라 실제 운행 경로 | IC | 정체에 따라 달라질 수 있습니다.');
+        if (o.veh.equip) model.notes.push(o.veh.equip + ' 작업은 국토교통부 일반 견인 요금표와 다를 수 있어 현장 확인 후 확정합니다.');
+        var canvas;
+        try { canvas = renderQuoteTablePng(model); } catch (eR2) { fail('요금표 이미지를 만들지 못했어요.'); return; }
+        var pack;
+        try { pack = quotePngBytes(canvas); } catch (eP) { fail('요금표 이미지를 만들지 못했어요.'); return; }
+        var body = rkOsSmsBody(o, r.km, model);
+        quoteImgState = {src: pack.url, name: quotePngName(), blob: pack.blob};
+        if (bub) { try { bub._imgModelMake = function () { return model; }; } catch (eIM) {} }
+        try {
+          quoteImgOpen(pack.url,
+            '⬇️ 내 폰에 저장 | 📤 바로 공유로 표를 보내고, 아래 📩 버튼을 누르면 ' + o.num.text + ' 번호로 요금 요약 문자가 열립니다.',
+            '🖼️ ' + o.dest + ' 표준요금표', {smsTo: o.num.digits, smsBody: body});
+        } catch (eO) {}
+        /* 답변 말풍선 — 요약 + 문자 | 표 | 내비 버튼 */
+        var f = FEE[o.veh.sec - 1];
+        var lines = '🧾 ‘' + o.dest + '’까지 견인요금 표를 만들었어요.';
+        lines += '\n· 차종: ' + o.veh.label + ' (' + f.name + ' · ' + f.range + ')'
+              + (o.veh.equip ? '\n· 작업: ' + o.veh.equip + ' 견인' : '')
+              + '\n· 거리: 현재 위치 → ' + o.dest + ' 약 ' + r.km + 'km'
+              + (r.mins ? ' (차로 약 ' + rkMinText(r.mins) + ')' : '')
+              + '\n· 합계: ' + won0(model.total) + ' (부가세 포함 · 국토교통부 표준요금)';
+        lines += '\n\n표는 위 미리보기에서 저장·공유하시고, 아래 📩 버튼을 누르면 ' + o.num.text + ' 번호로 요금 요약 문자가 바로 열립니다.';
+        if (r.how === 'straight') lines += '\n※ 지도 경로를 받지 못해 직선거리에 도로 보정(×1.28)을 적용한 값입니다.';
+        if (bub && bub.parentNode) { try { setBubText(bub, lines); } catch (eB) { bub = addBub('ai', lines); } }
+        else bub = addBub('ai', lines);
+        if (bub) {
+          var row = bub.querySelector('.bub-acts');
+          if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+          var sb = document.createElement('a');
+          sb.className = 'bub-act sms';
+          sb.href = 'sms:' + o.num.digits + '?body=' + encodeURIComponent(body);
+          sb.textContent = '📩 ' + o.num.text + '으로 문자 보내기';
+          row.appendChild(sb);
+          var vb = document.createElement('button');
+          vb.type = 'button';
+          vb.className = 'bub-act detail';
+          vb.textContent = '🖼️ 표 크게 보기';
+          vb.onclick = function (ev) {
+            if (ev && ev.preventDefault) ev.preventDefault();
+            try {
+              quoteImgOpen(quoteImgState.src,
+                '⬇️ 내 폰에 저장 | 📤 바로 공유로 표를 보내고, 아래 📩 버튼을 누르면 ' + o.num.text + ' 번호로 요금 요약 문자가 열립니다.',
+                '🖼️ ' + o.dest + ' 표준요금표', {smsTo: o.num.digits, smsBody: body});
+            } catch (e3) {}
+          };
+          row.appendChild(vb);
+          var nb = document.createElement('button');
+          nb.type = 'button';
+          nb.className = 'bub-act navi';
+          nb.textContent = '🧭 내비 실행 — ' + o.dest;
+          nb.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); openNaviSheet(dest); };
+          row.appendChild(nb);
+        }
+        say('목적지까지 ' + r.km + '킬로, 합계 ' + won0(model.total) + '입니다. 표를 만들어 문자 보내기 버튼도 준비했습니다.');
+        /* 브라우저에서 문자 앱 연결을 한 번 시도한다(앱 안 미니앱 화면에서는 넘어가지 않게) */
+        setTimeout(function () {
+          try {
+            if (rkOsSmsTried === o.num.digits) return;
+            rkOsSmsTried = o.num.digits;
+            if (window.self !== window.top) return;
+            if (document.hidden) return;
+            rkOsSmsGo(o, body);
+          } catch (eSms0) {}
+        }, 1500);
+      });
+    });
+  });
+}
+
 /* ══ 음성 | 글로 말한 목적지 → 도착지 설정 | 위치 공유 → 네비 바로 ══ */
 var NAV_DEST = null;
 
@@ -16329,6 +16634,9 @@ function naviIntent(raw) {
   if (addr) return {kind: 'address', addr: addr, label: addr, prefer: prefer};
   var it = naviPlaceIntent(t, body);
   it.prefer = prefer;
+  /* v75 — '정재초등학교까지 길 안내해 줘'처럼 길안내를 분명히 말한 요청은
+     [예 | 아니오] 확인 창을 띄우지 않고 티맵 실행 + 보조 버튼으로 바로 간다 */
+  it.force = true;
   return it;
 }
 
@@ -17021,8 +17329,8 @@ function naviOpenTarget(d, bub, label, ask) {
   } else {
     text = '🧭 ‘' + label + '’의 좌표를 찾지 못했어요.\n아래 🧭 내비게이션 실행 창의 지도 앱에서 이름으로 검색해 길안내를 시작할 수 있습니다.';
   }
-  if (bub && bub.parentNode) { try { setBubText(bub, text); } catch (e) { addBub('ai', text); } }
-  else addBub('ai', text);
+  if (bub && bub.parentNode) { try { setBubText(bub, text); } catch (e) { bub = addBub('ai', text); } }
+  else bub = addBub('ai', text);
   var altText = '';
   if (d.alt && d.alt.length > 1) {
     var names = [];
@@ -17030,8 +17338,41 @@ function naviOpenTarget(d, bub, label, ask) {
     if (names.length) altText = '다른 후보: ' + names.join(' · ') + ' — 다른 곳이면 말씀해 주세요.';
   }
   lastNavTarget = {name: d.name, address: d.address || '', lat: d.lat, lng: d.lng};
+  /* v75 — 창을 띄우면서 말풍선에도 티맵 | 카카오내비 | 네이버지도 버튼을 함께 남긴다 */
+  try { rkNavQuickButtons(bub, d, label); } catch (eQB) {}
   openNaviSheet({name: d.name, address: d.address || '', lat: d.lat, lng: d.lng, altText: altText});
   say('내비게이션 실행 창을 열었습니다. 카카오내비나 티맵을 눌러 주세요.');
+}
+
+/* ══ v75 — 말풍선 안 🟢 티맵 · 카카오내비 · 네이버지도 보조 버튼 ══
+   목적지가 분명한 요청에서 창을 띄움과 동시에 이 버튼들도 남겨,
+   창을 닫았거나 티맵이 안 열렸을 때 한 번 더 누를 수 있게 한다. */
+function rkNavBtnRun(d, kind) {
+  var dd = d || naviCur || lastNavTarget;
+  if (!dd) { try { rkTmapOpenApp(); } catch (e) {} return; }
+  naviCur = dd;
+  naviLaunch(kind);
+}
+function rkNavQuickButtons(bub, d, label) {
+  if (!bub || !bub.appendChild) return;
+  var row = bub.querySelector('.bub-acts');
+  if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+  var runs = [
+    ['🟢 티맵', 'tmap'],
+    ['카카오내비', 'kakao'],
+    ['네이버지도', 'naver']
+  ];
+  for (var i = 0; i < runs.length; i++) {
+    (function (name, kind) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bub-act navi' + (kind === 'tmap' ? ' on' : '');
+      b.textContent = name;
+      b.setAttribute('aria-label', name + '로 길 안내');
+      b.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); rkNavBtnRun(d, kind); };
+      row.appendChild(b);
+    })(runs[i][0], runs[i][1]);
+  }
 }
 
 /* 지번 주소 역지오코딩 — 주소 줄을 채운다 */
@@ -17378,7 +17719,7 @@ function naviRun(intent, raw) {
     naviPlaceFind(intent.q, function (d) {
       /* v70(#29882) — 티맵을 직접 말해 물어온 목적지면 [예 | 아니오]로 한 번 더 묻지 않고
          바로 내비 창(티맵 자동 실행)으로 넘긴다. 그 밖의 장소는 지금처럼 확인 창을 먼저 띄운다. */
-      if (d) { naviOpenTarget({name: d.name || intent.q, address: d.address || '', lat: d.lat, lng: d.lng, alt: d.alt || []}, bub, intent.q, intent.prefer !== 'tmap'); return; }
+      if (d) { naviOpenTarget({name: d.name || intent.q, address: d.address || '', lat: d.lat, lng: d.lng, alt: d.alt || []}, bub, intent.q, intent.prefer !== 'tmap' && !intent.force); return; }
       if (intent.cat) { naviCategorySearch(intent.cat, '', bub, intent.q); return; }
       naviOpenTarget({name: intent.q, address: '', lat: null, lng: null}, bub, intent.q, true);
     });
@@ -20856,6 +21197,7 @@ function rkBgmCross(key, url) {
 /* ── 지금 장면의 무드(epic | tense | calm)로 음악을 바꾸고 아주 작게부터 올린다 ── */
 function rkBgmPlay(mood, soft) {
   if (!RK_BGM_ON) return;
+  if (rkStageHold) return;                   /* v75 — 첫 화면을 떠나 있으면 배경음악도 내지 않는다 */
   rkBgmSync();
   var el = rkBgm.el || document.getElementById('tv-bgm-a') || document.getElementById('tv-bgm');
   if (!el) return;
@@ -21023,6 +21365,7 @@ function rkSirenUnlock() {
 /* 지금 울릴 수 있는 상태인가 — 하나라도 아니면 조용히 넘어간다 */
 function rkSirenAllow() {
   if (!RK_SIREN_ON || !RK_BGM_ON) return false;
+  if (rkStageHold) return false;             /* v75 — 다음 화면에서는 사이렌·에어혼을 울리지 않는다 */
   if (rkBgm.off || rkBgm.duck) return false;                       /* 음소거 | 읽기·녹화 중 */
   if (!(rkTvNum(rkBgm.vol, 0) > 0.001)) return false;              /* 볼륨 0 */
   if (rkTv.mode !== 'tv' || document.hidden) return false;         /* 하늘 무대 | 화면 꺼짐 */
@@ -21618,6 +21961,7 @@ function rkTvBlocked() {
 }
 
 function rkTvPlay() {
+  if (rkStageHold) return;                   /* v75 — 첫 화면을 떠나 있으면 다시 켜지 않는다 */
   var els = rkTvLayers();
   var v = els[rkTv.act] || els[0];
   if (!v || rkTv.mode !== 'tv') return;
@@ -21773,6 +22117,7 @@ function rkTvBoot() {
         try { rkBeamTick(); } catch (eBeam) {}          /* v73(#30883) 쌍라이트 번쩍 */
       });
       el.addEventListener('pause', function () {
+        if (rkStageHold) return;            /* v75 — 우리가 멈춘 것은 스스로 되감지 않는다 */
         if (rkTv.mode !== 'tv' || document.hidden) return;
         if (rkTvLayers()[rkTv.act] !== el) return;
         if (!el.ended && el.readyState > 1) setTimeout(function () { if (rkTv.mode === 'tv' && el.paused) rkTvPlay(); }, 500);
@@ -21783,11 +22128,15 @@ function rkTvBoot() {
   try {
     setInterval(function () {
       rkTvMaybeXfade();
-      try { rkHazKick(); } catch (eHz) {}          /* v74 — 멈췄다 돌아왔을 때 다시 깜빡이게 */
+      if (!rkStageHold) { try { rkHazKick(); } catch (eHz) {} }   /* v74 — 멈췄다 돌아왔을 때 다시 깜빡이게 */
     }, 100);
   } catch (e2) {}
+  /* v75 — 첫 화면을 떠나면 영상·음악·사이렌을 멈추고, 첫 화면에 완전히 돌아오면 다시 켠다 */
+  try { setInterval(rkStageGate, 250); } catch (e75) {}
+  try { rkStageGate(); } catch (e75b) {}
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
+    if (rkStageHold) return;               /* v75 — 다음 화면을 보던 중 돌아와도 영상·음악은 그대로 멈춤 */
     if (rkTv.mode === 'tv') { rkTvPlay(); rkBgmPlay(rkBgm.mood || 'epic', false); }
   });
   /* v69(#29260) — 컴퓨터에서 Esc 로도 크게 보기에서 나온다 */
@@ -24679,6 +25028,8 @@ function sectionFromText(t) {
   if (mdl) return mdl.sec;
   if (/트랙터|대형\s*버스|시내버스|시외버스|광역버스|관광버스/.test(s)) return 5;
   if (/승용|소형|suv|세단|포터|봉고|수입|전기|승합|경차/.test(s)) return 1;
+  /* v75 — '4륜 RV차량' · 캠핑카 · 카라반은 승용과 같은 1구간(2.5톤 미만)으로 본다 */
+  if (/rv|알\s*브이|캠핑\s*카|카라반|4\s*륜|사륜/.test(s)) return 1;
   if (isSelfTowAsk(s)) return 1;   /* 셀프렉카 문의는 기본 1구간으로 안내 (#22412) */
   return null;
 }
@@ -27469,7 +27820,7 @@ function quotePngBytes(canvas) {
   return {url: url, blob: new Blob([arr], {type: 'image/png'})};
 }
 
-function quoteImgOpen(src, sub, title) {
+function quoteImgOpen(src, sub, title, opt) {
   var sheet = document.getElementById('qimg-sheet');
   var img = document.getElementById('qi-img');
   var el = document.getElementById('qi-sub');
@@ -27483,6 +27834,21 @@ function quoteImgOpen(src, sub, title) {
     var sb = sheet ? sheet.querySelector('.qi-share') : null;
     if (sb) sb.hidden = false;
   } catch (e) {}
+  /* v75 — 원스톱이면 '📩 010-0000-0000으로 문자 보내기' 버튼을 함께 */
+  try {
+    var srow = document.getElementById('qi-smsrow'), sl = document.getElementById('qi-sms');
+    if (srow && sl) {
+      var to = (opt && opt.smsTo) ? String(opt.smsTo).replace(/[^0-9]/g, '') : '';
+      if (to) {
+        sl.textContent = '📩 ' + rkOsNumText(to) + '으로 문자 보내기';
+        sl.href = 'sms:' + to + '?body=' + encodeURIComponent(String((opt && opt.smsBody) || ''));
+        srow.hidden = false;
+      } else {
+        srow.hidden = true;
+        sl.removeAttribute('href');
+      }
+    }
+  } catch (eSms) {}
   if (sheet) sheet.hidden = false;
 }
 function closeQuoteImg() {
@@ -30350,6 +30716,13 @@ function respond(text) {
     if (rkIsNo(low)) { rkPendingOpen = ''; awaiting = ''; addBub('ai', '알겠습니다. 필요하실 때 다시 말씀해 주세요.'); return; }
     rkPendingOpen = '';
   }
+
+  /* v75 — 원스톱: 차종·장비 + 목적지 + 견인요금 + 번호 + '표 보내줘'가 한 문장이면
+     거리 → 요금 → 표 이미지 → 그 번호 문자까지 한 번에(전화 연결 갈래로 새지 않게 가장 먼저) */
+  try {
+    var rkOs1 = rkOneStopAsk(text);
+    if (rkOs1) { awaiting = ''; rkOneStopRun(rkOs1); return; }
+  } catch (eOs1) {}
 
   /* v48(#24776) — '저장해 줘 | 폰에 저장 | 보내 줘 | 카톡 · 팩스로 보내'는
      직전 견적이 있으면 요금 안내표 이미지로 바로 실행한다.
