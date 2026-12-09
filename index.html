@@ -12703,8 +12703,39 @@
       <a href="https://mokis6440-hue.github.io/rekka-24h/terms.html" target="_blank" rel="noopener">이용약관</a>
       <i aria-hidden="true">·</i>
       <a href="https://mokis6440-hue.github.io/rekka-24h/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
+      <i aria-hidden="true">·</i>
+      <button type="button" onclick="openAdminSheet()" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;opacity:0.7;">관리자</button>
     </div>
   </section>
+</div>
+
+<!-- ══ v118 🔐 관리자 전용 창 (키 인증 후 나만 보기: 사고 제보 · 출동 업체 · 배차 내역) ══ -->
+<div class="reg-sheet" id="admin-sheet" role="dialog" aria-modal="true" aria-labelledby="adm-title" hidden onclick="if (event.target === this) closeAdminSheet()">
+  <div class="rg-card" role="document" style="max-width:640px;">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="adm-title">🔐 렉카연대 관리자</h3>
+      <button type="button" class="rg-qsave" id="adm-ref-btn" onclick="admLoad()" hidden>🔄 새로고침</button>
+      <button type="button" class="rg-x" onclick="closeAdminSheet()" aria-label="관리자 창 닫기">✕</button>
+    </div>
+    <div id="adm-lock" style="display:flex;flex-direction:column;gap:8px;padding:6px 0;">
+      <p class="rg-sub" style="margin:0;">관리자 전용 공간입니다. <b>관리자 키</b>를 입력해 주세요. (이 폰에만 기억되어 다음엔 바로 열립니다)</p>
+      <div style="display:flex;gap:6px;">
+        <input type="password" id="adm-key-inp" class="tip-inp" placeholder="관리자 키 입력" autocomplete="off">
+        <button type="button" onclick="admUnlock()" style="padding:0 16px;border:none;border-radius:10px;background:#0f172a;color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;">열기</button>
+      </div>
+      <div id="adm-lock-msg" style="font-size:12px;font-weight:800;color:#be123c;"></div>
+    </div>
+    <div id="adm-body" hidden>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:4px 0 10px;">
+        <button type="button" class="cr-tab on" id="adm-t-tip" onclick="admTab('tip')">🚨 사고제보</button>
+        <button type="button" class="cr-tab" id="adm-t-prt" onclick="admTab('prt')">🚚 출동업체</button>
+        <button type="button" class="cr-tab" id="adm-t-dsp" onclick="admTab('dsp')">🏢 배차내역</button>
+      </div>
+      <div id="adm-list" style="display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;padding-bottom:6px;"></div>
+      <button type="button" onclick="admLogout()" style="margin-top:8px;width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">🔒 잠그기 (키 지우기)</button>
+    </div>
+  </div>
 </div>
 
 <!-- ══ v78 📍 실시간 출동 위치 — 고객님은 기사님 위치·도착 시간, 기사님은 고객님께 내 위치 전송 ══ -->
@@ -37455,6 +37486,108 @@ function tipSend() {
       try { location.href = smsHref; } catch (e2) {}
     });
   } catch (e3) {}
+}
+
+/* ══ v118 🔐 관리자 전용 시트 (나만 보기) ══ */
+var ADM_KEY_LS = 'rk_admin_key_v1';
+var admState = { tab: 'tip' };
+function admKey() { try { return localStorage.getItem(ADM_KEY_LS) || ''; } catch (e) { return ''; } }
+function openAdminSheet() {
+  var box = custE('admin-sheet');
+  if (!box) return;
+  try { rkCloseOtherSheets(''); } catch (e) {}
+  box.hidden = false;
+  var k = admKey();
+  var lock = custE('adm-lock'), body = custE('adm-body'), ref = custE('adm-ref-btn');
+  if (lock) lock.hidden = !!k;
+  if (body) body.hidden = !k;
+  if (ref) ref.hidden = !k;
+  if (k) admLoad();
+}
+function closeAdminSheet() {
+  var box = custE('admin-sheet');
+  if (box) box.hidden = true;
+}
+function admLogout() {
+  try { localStorage.removeItem(ADM_KEY_LS); } catch (e) {}
+  openAdminSheet();
+}
+function admUnlock() {
+  var inp = custE('adm-key-inp'), msg = custE('adm-lock-msg');
+  var val = String(inp && inp.value || '').trim();
+  if (!val) { if (msg) msg.textContent = '관리자 키를 입력해 주세요.'; return; }
+  if (msg) msg.textContent = '확인 중…';
+  fetch('https://rekka-fleet.mokis6440.workers.dev/api/tip/list?key=' + encodeURIComponent(val))
+    .then(function (r) {
+      if (!r.ok) throw new Error('unauthorized');
+      return r.json();
+    })
+    .then(function () {
+      try { localStorage.setItem(ADM_KEY_LS, val); } catch (e) {}
+      if (msg) msg.textContent = '';
+      if (inp) inp.value = '';
+      openAdminSheet();
+    })['catch'](function () {
+      if (msg) msg.textContent = '❌ 관리자 키가 맞지 않습니다.';
+    });
+}
+function admTab(which) {
+  admState.tab = which || 'tip';
+  var ts = ['tip', 'prt', 'dsp'];
+  for (var i = 0; i < ts.length; i++) {
+    var b = custE('adm-t-' + ts[i]);
+    if (b) b.classList.toggle('on', ts[i] === admState.tab);
+  }
+  admLoad();
+}
+function admEsc(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function admLoad() {
+  var k = admKey(), list = custE('adm-list');
+  if (!k || !list) return;
+  list.innerHTML = '<div style="padding:16px;text-align:center;color:#64748b;font-weight:800;">불러오는 중…</div>';
+  var ep = admState.tab === 'prt' ? '/api/partner/list'
+         : (admState.tab === 'dsp' ? '/api/fleet/history?kind=dsp&limit=50' : '/api/tip/list');
+  var sep = ep.indexOf('?') >= 0 ? '&' : '?';
+  fetch('https://rekka-fleet.mokis6440.workers.dev' + ep + sep + 'key=' + encodeURIComponent(k))
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var items = (d && d.items) ? d.items : [];
+      if (!items.length) {
+        list.innerHTML = '<div style="padding:18px;text-align:center;color:#94a3b8;font-weight:800;">아직 접수된 내역이 없습니다.</div>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        if (admState.tab === 'tip') {
+          var m = (it.matched && it.matched[0]) ? it.matched[0] : null;
+          html += '<div style="padding:11px 12px;border:1.5px solid #fecdd3;border-radius:12px;background:#fff;">'
+            + '<div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:900;color:#be123c;"><span>🚨 ' + admEsc((it.tags || []).join(', ') || '사고 제보') + ' (' + (it.stage || 1) + '단계)</span><span>' + admEsc(it.at) + '</span></div>'
+            + '<div style="margin-top:4px;font-size:13px;font-weight:900;color:#0f172a;">📍 ' + admEsc(it.loc || '위치 미입력') + '</div>'
+            + (it.memo ? '<div style="margin-top:3px;font-size:12px;color:#334155;">' + admEsc(it.memo) + '</div>' : '')
+            + (m ? '<div style="margin-top:4px;font-size:12px;font-weight:800;color:#0369a1;">매칭: ' + admEsc(m.name) + ' (' + admEsc(m.tel) + ')</div>' : '')
+            + (it.reporter_tel ? '<div style="margin-top:5px;"><a href="tel:' + admEsc(it.reporter_tel).replace(/[^0-9]/g, '') + '" style="display:inline-block;padding:5px 10px;border-radius:8px;background:#be123c;color:#fff;font-size:11.5px;font-weight:900;text-decoration:none;">📞 제보자 ' + admEsc(it.reporter_tel) + '</a></div>' : '')
+            + '</div>';
+        } else if (admState.tab === 'prt') {
+          html += '<div style="padding:11px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:#fff;">'
+            + '<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:900;color:#0f172a;"><span>🚚 ' + admEsc(it.name || '업체명 없음') + '</span><span style="font-size:11px;color:#64748b;">' + admEsc(it.truck) + '</span></div>'
+            + '<div style="margin-top:3px;font-size:12px;color:#334155;">지역: ' + admEsc(it.area || it.addr || '-') + (it.tons ? ' · ' + admEsc(it.tons) : '') + '</div>'
+            + (it.email ? '<div style="margin-top:2px;font-size:11.5px;color:#64748b;">이메일: ' + admEsc(it.email) + '</div>' : '')
+            + (it.tel ? '<div style="margin-top:5px;"><a href="tel:' + admEsc(it.tel).replace(/[^0-9]/g, '') + '" style="display:inline-block;padding:5px 10px;border-radius:8px;background:#0f172a;color:#fff;font-size:11.5px;font-weight:900;text-decoration:none;">📞 ' + admEsc(it.tel) + '</a></div>' : '')
+            + '</div>';
+        } else {
+          html += '<div style="padding:11px 12px;border:1.5px solid #bfdbfe;border-radius:12px;background:#fff;">'
+            + '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:#1d4ed8;"><span>🏢 ' + admEsc(it.company || it.code || '') + ' · ' + admEsc(it.no || '') + '</span><span>' + admEsc(it.at || it.saved_at || '') + '</span></div>'
+            + '<div style="margin-top:3px;font-size:12.5px;color:#0f172a;">' + admEsc(it.loc || it.place || '') + ' ' + admEsc(it.memo || '') + '</div>'
+            + '</div>';
+        }
+      }
+      list.innerHTML = html;
+    })['catch'](function () {
+      list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">불러오기에 실패했습니다.</div>';
+    });
 }
 
 function openCustReg(voice) {
