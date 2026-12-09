@@ -14957,6 +14957,7 @@ function rkShown(id) {
    하나라도 닫았으면 true. noHist 면 히스토리는 건드리지 않고 화면만 정리한다. */
 function rkCloseWindowsNow(noHist) {
   var closed = false;
+  try { if (rkShown('vision-sheet')) { if (typeof closeVisionSheet === 'function') closeVisionSheet(); else document.getElementById('vision-sheet').hidden = true; closed = true; } } catch (e0) {}
   try {
     if (rkShown('postcode-layer')) {
       document.getElementById('postcode-layer').hidden = true;
