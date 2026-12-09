@@ -12053,6 +12053,9 @@
   </div>
 </div>
 
+<!-- v75 — 📇 내 폰 연락처(.vcf) 불러오기용 파일 칸 (화면에는 버튼만 보인다) -->
+<input type="file" id="rk-vcf-input" accept=".vcf,text/vcard,text/x-vcard" multiple style="position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0" onchange="rkVcfFiles(this.files)">
+
 <div class="qimg-sheet" id="qimg-sheet" role="dialog" aria-modal="true" aria-labelledby="qi-title" hidden onclick="if (event.target === this) closeQuoteImg()">
   <div class="qi-card" role="document">
     <div class="qi-grip" aria-hidden="true"></div>
@@ -13316,7 +13319,7 @@ function rkCmdOf(text) {
   if (!s || s.length > 14) return '';
   /* ① 처음으로 | 홈으로 | 메인으로 | 첫화면 이동 — 첫 화면(홈)으로
      v74 — '첫화면 이동'·'첫 화면으로 이동'처럼 '이동'이 붙은 말도 알아듣는다 */
-  if (/^(?:처음|처음부터|처음화면|첫화면|첫화면을|첫하면|첫하명|첫하년|첫하묜|첫화명|첫화연|첫화먼|차화면|차화명|차하면|차타면|첫타면|첫타명|초기화면|초기|첫페이지|홈|홈화면|홈페이지|메인|메인화면)(?:으로|로|화면으로|페이지로)?(?:가기|가|가자|이동|이동해|이동해줘|이동하기|이동시키|이동시켜|전환|전환해|전환해줘|전환하기|전환시켜|전화|옮겨|옮기|돌아가기|돌아가|돌려|보내|열어|해줘|해)?$/.test(s)) return 'home';
+  if (/^(?:처음|처음부터|처음화면|첫화면|첫화면을|첫하면|첫하명|첫하년|첫하묜|첫화명|첫화연|첫화먼|차화면|차화명|차하면|차타면|첫타면|첫타명|초기화면|초기|첫페이지|홈|홈화면|홈페이지|메인|메인화면|메인화명|메인화면이|메인하면|메인하명|메인화연)(?:으로|로|화면으로|페이지로)?(?:가기|가|가자|이동|이동해|이동해줘|이동하기|이동시키|이동시켜|전환|전환해|전환해줘|전환하기|전환시켜|전화|옮겨|옮기|돌아가기|돌아가|돌려|보내|열어|해줘|해|하면|하명|하니|하믄|할래|할게|주세요)?$/.test(s)) return 'home';
   /* ①-1 v74 — 전체닫기 | 모두 닫기 | 다 닫아 | 전부 닫아 — 열린 창·답변 카드까지 한 번에 닫고 첫 화면 */
   if (/^(?:전체|전부|모두|모든|다|싹|한번에)(?:창|창들|팝업|팝업창|모달|시트|패널|안내창|화면)?(?:좀|빨리|얼른|다|전부|모두|싹|그냥|한번에)?(?:닫으세요|닫아라|닫아|닫어|닫기|닫을|닫자|닫)$/.test(s)) return 'closeall';
   /* ② 이전 단계 | 이전으로 | 뒤로 | 뒤로 가기 — 한 화면(한 단계) 뒤로
@@ -13430,6 +13433,7 @@ function rkGoFirstScreen() {
 /* ══ v74 — 첫 화면 완전 복귀: 열린 창·카드·칩을 모두 걷고 TV 영상·배경음악을 되살린다 ══ */
 function rkTvRestore() {
   try { rkStageHold = false; } catch (eH) {}      /* v75 — 첫 화면 복귀: 다시 켤 수 있게 풀어 둔다 */
+  try { rkBgm.userOff = false; } catch (eH2) {}
   try { rkTvForceShow = false; } catch (e0) {}
   try { if (typeof rkStageSync === 'function') rkStageSync(); } catch (e1) {}
   try {
@@ -13485,6 +13489,7 @@ function rkStagePauseAll() {
 function rkStageResumeAll() {
   if (!rkStageHold) return;
   rkStageHold = false;
+  try { rkBgm.userOff = false; } catch (eU0) {}   /* 첫 화면으로 완전히 돌아오면 다시 켠다 */
   /* 창이 스스로 닫히며 남긴 대화(4) | 창(8) 비트는 걷는다 — 읽기(2)·녹화(1) 비트는 그대로 */
   try { rkBgm.duck = rkBgm.duck & 3; } catch (eD) {}
   try { if (rkTv.mode === 'tv') { var v = rkTvVideo(); if (v && v.paused) rkTvPlay(); } } catch (e0) {}
@@ -13496,6 +13501,34 @@ function rkStageGate() {
   if (!on && !rkStageHold) rkStagePauseAll();
   else if (on && rkStageHold) rkStageResumeAll();
 }
+/* v75 — 어떤 버튼을 누르거나 음성 인식이 시작되면 TV 소리(배경음악·사이렌·에어혼)를 즉시 걷는다.
+   TV 자체의 🔊 스피커 · − ·＋ 볼륨 · 확대(영상)는 예외 — 첫 화면으로 완전히 돌아오면 다시 켠다. */
+function rkAudioKill() {
+  try { rkBgm.userOff = true; } catch (e0) {}
+  try { rkSirenHalt(); rkHornHalt(); } catch (e1) {}
+  var as = [];
+  try { rkBgmSync(); as = (rkBgm.els && rkBgm.els.length) ? rkBgm.els : rkBgmEls(); } catch (e2) { as = []; }
+  for (var i = 0; i < as.length; i++) {
+    (function (a) {
+      if (!a) return;
+      try { if (a.__rkFade) { clearInterval(a.__rkFade); a.__rkFade = null; } } catch (e3) {}
+      try { if (!a.paused) a.pause(); } catch (e4) {}
+      try { a.volume = 0; } catch (e5) {}
+    })(as[i]);
+  }
+}
+function rkAudioOn() { try { rkBgm.userOff = false; } catch (e) {} }
+try {
+  var RKAudKeep = function (t) {
+    try { return !!(t && t.closest && t.closest('#tv-frame')); } catch (e) { return false; }
+  };
+  var rkAudKillEv = function (ev) {
+    try { if (RKAudKeep(ev && ev.target)) return; } catch (e) {}
+    try { rkAudioKill(); } catch (e2) {}
+  };
+  var RK_AUD_EV = ['pointerdown', 'touchstart', 'click', 'keydown'];
+  for (var rkAe = 0; rkAe < RK_AUD_EV.length; rkAe++) window.addEventListener(RK_AUD_EV[rkAe], rkAudKillEv, true);
+} catch (eAud) {}
 function rkHomeReset() {
   /* ① 크게 보기(전체화면)부터 해제 — ✕ 없이도 원래 화면으로 */
   try { if (typeof rkTvZoomOn === 'function' && rkTvZoomOn()) rkTvExpandTo(false); } catch (e0) {}
@@ -15414,6 +15447,7 @@ function phoneAny(low) {
   if (!m) return '';
   var d = m[1].replace(/[^0-9]/g, '') + (m[2] ? m[2] : '');
   if (d.length < 8 || d.length > 11) return '';
+  d = rkTel8To010(d);                    /* v75 — '4949-1079'처럼 8자리면 010-4949-1079 */
   if (/^(15994984|01049491079|01087534982)$/.test(d)) return '';   /* 렉카연대 자체 번호 */
   var num;
   if (d.length === 11) num = d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
@@ -16215,10 +16249,15 @@ function rkOsNum(t) {
   else {
     m = s.match(RK_OS_NUM2);
     if (m) d = m[1] + m[2];
+    else {
+      /* v75 — 8자리 숫자만 말해도('49491079' · '4748 5115') 010을 붙인다 */
+      m = s.match(/(?:^|[^0-9])(\d{4})[-.\s]?(\d{4})(?![0-9])/);
+      if (m) d = rkTel8To010(m[1] + m[2]);
+    }
   }
   if (!d) return null;
+  d = rkTel8To010(d);
   if (d.length < 8 || d.length > 11) return null;
-  if (/^(15994984|01049491079|01087534982)$/.test(d)) return null;   /* 렉카연대 번호는 문자 대상이 아니다 */
   return {digits: d, text: rkOsNumText(d)};
 }
 var RK_OS_DESC = /^(?:4륜|사륜|사륜구동|4wd|rv|rv차량|알브이|캠핑카|카라반|승용|승용차|차량|차|화물|화물차|트럭|버스|셀프로더|셀프로우더|셀프렉카|셀프견인|렉카셀프|어부바|어부바카|캐리어|세이프티로더|로더|렉카|견인차|견인|구난|요금|비용|견적|가격|금액|단가|표|안내표|표준요금표|요금표|보내|보내줘|보내기|전송|전달|발송|문자|카톡|팩스|sms|번호|번호로|전화|전화로|으로|로|을|를|은|는|이|가|좀|까지|현재위치|현위치)$/;
@@ -17631,12 +17670,13 @@ function rkNaviWaitDest(raw) {
 function rkNaviWaitOpen(prefer) {
   rkNaviWaitUntil = Date.now() + 60000;
   rkNaviWaitPrefer = prefer || '';
-  rkAutoListenOnce();
+  rkAutoListenOnce('🎙️ 이어서 목적지를 말씀해 주세요…');
 }
 
-/* '음성으로 실행'이 꺼져 있어도, 방금 말로 물어온 후속 질문이면 한 번만 자동으로 듣는다 */
+/* '음성으로 실행'이 꺼져 있어도, 방금 말로 물어온 후속 질문이면 한 번만 자동으로 듣는다
+   v75 — 부르는 곳이 무엇을 기다리는지에 맞는 안내만 띄운다(연락처를 묻는데 '목적지'가 뜨던 버그) */
 var rkAutoListenArm = 0;
-function rkAutoListenOnce() {
+function rkAutoListenOnce(msg) {
   if (rkHfOn) return;                                  /* 이미 계속 듣는 중 */
   if (!(Date.now() - (window.__rkLastVoice || 0) < 5000)) return;   /* 글로 물었으면 자동 듣기 없음 */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -17649,8 +17689,11 @@ function rkAutoListenOnce() {
     if (typeof listening !== 'undefined' && listening) return;
     if (typeof recog !== 'undefined' && recog) return;
     try { if (rkCamIsOpen()) return; } catch (e) {}
-    try { setToast('🎙️ 이어서 목적지를 말씀해 주세요…'); } catch (e2) {}
-    try { vsState('🎙️ 이어서 목적지를 말씀해 주세요…', true); } catch (e3) {}
+    /* 목적지를 기다리는 중이 아니면 '목적지'라는 말을 쓰지 않는다 */
+    var say2 = msg || (rkNaviWaitUntil && Date.now() < rkNaviWaitUntil
+      ? '🎙️ 이어서 목적지를 말씀해 주세요…' : '🎙️ 이어서 말씀해 주세요…');
+    try { setToast(say2); } catch (e2) {}
+    try { vsState(say2, true); } catch (e3) {}
     try { startListening(); } catch (e4) {}
   }, 1200);
 }
@@ -19890,6 +19933,7 @@ function rkHoldImmediate(t) {
 }
 
 function startListening() {
+  try { rkAudioKill(); } catch (eAK) {}    /* v75 — 말하기 시작하면 TV 소리부터 걷는다 */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
     vsState('이 브라우저는 음성 인식을 지원하지 않아요. 아래에 글로 적어 주세요.');
@@ -21223,6 +21267,7 @@ function rkBgmCross(key, url) {
 function rkBgmPlay(mood, soft) {
   if (!RK_BGM_ON) return;
   if (rkStageHold) return;                   /* v75 — 첫 화면을 떠나 있으면 배경음악도 내지 않는다 */
+  if (rkBgm.userOff) return;                 /* v75 — 버튼·음성으로 걷어 둔 뒤에는 첫 화면 복귀 전까지 조용히 */
   rkBgmSync();
   var el = rkBgm.el || document.getElementById('tv-bgm-a') || document.getElementById('tv-bgm');
   if (!el) return;
@@ -21286,6 +21331,7 @@ function rkBgmSetOff(off, quiet) {
     return !off;
   }
   rkBgm.off = off;
+  if (!off) { try { rkBgm.userOff = false; } catch (eU1) {} }     /* v75 — 🔊 로 직접 켜면 다시 낸다 */
   if (!rkBgm.off && rkBgm.vol < RK_TV_VOLMIN) rkBgm.vol = 0.02;   /* v69 — 다시 켤 때 아주 작게부터 */
   rkBgmSave();
   rkBgmPaint();
@@ -21313,6 +21359,7 @@ function rkTvVolSet(v, quiet) {
   if (!RK_BGM_ON) return 0;
   rkBgm.vol = Math.min(1, Math.max(RK_TV_VOLMIN, Math.round(v * 100) / 100));
   if (rkBgm.off) rkBgm.off = false;
+  try { rkBgm.userOff = false; } catch (eU2) {}                   /* v75 — 볼륨을 직접 올리면 다시 낸다 */
   rkBgmSave();
   rkBgmPaint();
   rkBgmPlay(rkBgm.mood || 'epic', true);
@@ -30054,6 +30101,15 @@ function rkOpenSite(label, url) {
   return true;
 }
 
+/* v75 — 8자리 숫자만 말해도('49491079' · '4748 5115') 앞에 010을 붙여 준다.
+   대표번호 15xx·16xx·18xx(1588-1234 등)는 그대로 둔다. */
+function rkTel8To010(d) {
+  d = String(d || '').replace(/[^0-9]/g, '');
+  /* 0으로 시작하는 번호(010 · 02 · 031·043 … · 070 · 050)와 대표번호 15xx|16xx|18xx는 그대로,
+     그 밖의 8자리('49491079' · '47485115')만 010을 앞에 붙인다. */
+  if (d.length === 8 && d.charAt(0) !== '0' && !/^(?:15|16|18)/.test(d)) return '010' + d;
+  return d;
+}
 /* @RKAPP-BEGIN — build_miniapp.py 가 이 구간을 미니앱용 스텁으로 바꾼다(샌드박스는 외부 앱을 열 수 없다) */
 /* ══ v70(#29899 · #29904 · #29907 · #29925 · #29938) 📱 앱 바로 열기 ══
    "토스 열어줘" · "카톡 켜줘" · "쿠팡 실행" · "키움증권 화면" · "메시지 열어줘" · "연락처 열어줘"처럼
@@ -30174,7 +30230,7 @@ var RK_SMS_NAME_STOP = /^(?:오늘|내일|어제|지금|아까|나|내|저|제|�
 function rkPhoneLoose(t) {
   var d = String(t || '').replace(/[^0-9]/g, '');
   if (d.length < 4 || d.length > 15) return '';
-  return d;
+  return rkTel8To010(d);                 /* v75 — 8자리는 010을 붙인다 */
 }
 
 function rkSmsNameIn(t) {
@@ -30208,7 +30264,7 @@ function rkSmsCmd(text) {
 function rkSmsOpenTo(num) {
   var digits = String(num || '').replace(/\D/g, '');
   var url = 'sms:' + digits;
-  var label = digits ? digits.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3') : '';
+  var label = digits ? rkTelLabel(digits) : '';
   var log = document.getElementById('v-log');
   if (log) {
     try {
@@ -30257,7 +30313,7 @@ function rkTelNumberIn(text) {
 }
 function rkTelOpenTo(num) {
   var digits = String(num || '').replace(/\D/g, '');
-  var label = digits.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3');
+  var label = rkTelLabel(digits);
   var log = document.getElementById('v-log');
   if (log) {
     try {
@@ -30297,7 +30353,7 @@ function rkSmsAskName(name) {
   say(name + '님 번호를 말씀해 주시면 바로 문자 창을 열어 드릴게요.');
   rkSmsWaitUntil = Date.now() + 60000;
   rkSmsWaitName = name || '';
-  rkAutoListenOnce();
+  rkAutoListenOnce('🎙️ 이어서 번호를 말씀해 주세요…');
 }
 
 /* ══ v70(#30004 · #30014) 📒 내 폰에 저장하는 단축 연락처 (localStorage 'rk-my-contacts-v1') ══
@@ -30317,7 +30373,7 @@ function rkMyNameKey(name) {
   return String(name || '').replace(/\s+/g, '').replace(/(?:님|씨|군|양)$/g, '').trim();
 }
 function rkMyContactSave(name, num) {
-  var k = rkMyNameKey(name), d = String(num || '').replace(/[^0-9]/g, '');
+  var k = rkMyNameKey(name), d = rkTel8To010(String(num || '').replace(/[^0-9]/g, ''));
   if (!k || k.length < 2 || d.length < 4) return false;
   var o = rkMyContacts();
   o[k] = d;
@@ -30338,7 +30394,7 @@ function rkMyContactGet(name) {
 /* 저장된 번호 → [📞 전화하기] [✉️ 문자 창 열기] 말풍선 */
 function rkMyContactShow(name, num, wantSms, wantTel) {
   var d = String(num || '').replace(/[^0-9]/g, '');
-  var label = d.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3');
+  var label = rkTelLabel(d);
   if (wantSms) { rkSmsOpenTo(d); return true; }
   if (wantTel) { rkTelOpenTo(d); return true; }
   var bub = addBub('ai', '📒 ‘' + name + '’ 님 번호는 ' + label + ' 입니다.\n전화하거나 문자를 보내실 수 있어요.');
@@ -30363,13 +30419,15 @@ function rkMyContactShow(name, num, wantSms, wantTel) {
 
 /* 이름만 아직 저장돼 있지 않을 때 — 번호를 여쭙고 60초 동안 다음 한 마디를 기다린다(답하면 자동 저장) */
 function rkMyContactAsk(name, want) {
-  addBub('ai', '📒 내 폰에 아직 ‘' + name + '’ 님 번호가 없어요. 번호를 말씀해 주시면 바로 저장하고 연결해 드릴게요!'
-    + '\n예) “010-1234-5678”');
+  var bub = addBub('ai', '📒 내 폰에 아직 ‘' + name + '’ 님 번호가 없어요. 번호를 말씀해 주시면 바로 저장하고 연결해 드릴게요!'
+    + '\n예) “010-1234-5678”'
+    + '\n\n📇 내 폰 연락처를 .vcf 파일로 한 번에 불러오면, 이름만 말해도 바로 전화·문자로 이어 드려요.');
   say('내 폰에 아직 ' + name + ' 님 번호가 없어요. 번호를 말씀해 주시면 바로 저장하고 연결해 드릴게요.');
   rkSmsWaitUntil = Date.now() + 60000;
   rkSmsWaitName = name || '';
   rkSmsWaitWant = want || 'sms';
-  rkAutoListenOnce();
+  try { rkVcfButton(bub); } catch (eV) {}
+  rkAutoListenOnce('🎙️ 이어서 번호를 말씀해 주세요…');
 }
 
 /* 말 → { 저장 | 조회 | 이름+번호 } */
@@ -30388,6 +30446,22 @@ function rkMyContactCmd(text) {
       .replace(/\s+/g, ' ').trim();
     if (nmSave && nmSave.length >= 2) return {kind: 'save', name: nmSave, num: num};
   }
+  /* v75 — "지민맘 전화창 열어줘" · "대성이한테 전화해 줘" · "태훈이 전화걸기" · "지민맘 통화하기"
+     이름 뒤의 '전화창 열어줘 | 전화창 | 전화 열어줘 | 문자창 열어줘 | 문자창 | 한테 | 에게 | 전화걸기 | 통화하기 | 콜'을 뗀다 */
+  var mName = t.match(/^([가-힣]{2,8})\s*(?:님|씨)?\s*(?:한테|에게|께)?\s*(?:전화\s*창|문자\s*창|메시지\s*창)\s*(?:좀|빨리|바로)?\s*(?:열어|열|띄워|띄우|켜|보여|줘|주세요|열어줘|열어\s*줘)?$/);
+  if (mName && !RK_MY_NAME_STOP.test(mName[1]) && !RK_MY_RESERVED.test(mName[1])) {
+    var wName = /문자|메시지/.test(t) ? 'sms' : 'tel';
+    return {kind: 'lookup', name: mName[1], want: wantSms ? 'sms' : (wantTel ? 'tel' : wName), saved: rkMyContactGet(mName[1])};
+  }
+  mName = t.match(/^([가-힣]{2,8})\s*(?:님|씨)?\s*(?:한테|에게|께)\s*(?:전화|전학|통화|콜|문자|메시지|sms)(?:\s*(?:좀|빨리|바로)?\s*(?:걸어|걸|걸기|해\s*줘|해줘|해|줘|보내|보내줘|보내기|연결|켜|열어|열|다이얼|하기|할래|할게|주세요))?$/i);
+  if (mName && !RK_MY_NAME_STOP.test(mName[1]) && !RK_MY_RESERVED.test(mName[1])) {
+    var wWant = /문자|메시지|sms/i.test(t) ? 'sms' : 'tel';
+    return {kind: 'lookup', name: mName[1], want: wWant, saved: rkMyContactGet(mName[1])};
+  }
+  mName = t.match(/^([가-힣]{2,8})\s*(?:님|씨)?\s*(?:전화\s*걸기|전화걸기|전화\s*걸어\s*줘|전화\s*걸어|전화걸어|전화\s*해\s*줘|전화해|전화\s*하기|전화하기|통화하기|통화\s*걸기|통화|콜|다이얼)(?:\s*(?:좀|빨리|바로|줘|해|해줘|걸어|걸기))?$/);
+  if (mName && !RK_MY_NAME_STOP.test(mName[1]) && !RK_MY_RESERVED.test(mName[1])) {
+    return {kind: 'lookup', name: mName[1], want: wantSms ? 'sms' : 'tel', saved: rkMyContactGet(mName[1])};
+  }
   /* ② 조회·연결 — "김태훈 연락처" · "김태훈 번호" · "김태훈한테 전화" · "김태훈에게 문자" */
   var m = t.match(/^([가-힣]{2,10})\s*(?:님|씨)?\s*(?:의)?\s*(연락처|전화번호|번호)$/);
   if (m) return {kind: 'lookup', name: m[1], want: '', saved: rkMyContactGet(m[1])};
@@ -30403,6 +30477,248 @@ function rkMyContactCmd(text) {
     if (nm3) return {kind: 'lookup', name: nm3, want: 'sms', saved: rkMyContactGet(nm3)};
   }
   return null;
+}
+
+/* ══ v75 — 📇 내 폰 연락처(.vcf) 일괄 불러오기 ══
+   안드로이드·아이폰 연락처 내보내기 파일(vCard 2.1 | 3.0 | 4.0)을 브라우저에서 읽어
+   localStorage 'rk-my-contacts-v1' 에 병합한다. 주소록은 이 폰 밖으로 나가지 않는다. */
+function rkVcfUnfold(s) {
+  return String(s || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\n[ \t]/g, '');
+}
+function rkVcfQP(v, charset) {
+  var bytes = [], i = 0;
+  while (i < v.length) {
+    var ch = v.charAt(i);
+    if (ch === '=') {
+      var h = v.substr(i + 1, 2);
+      if (/^[0-9A-Fa-f]{2}$/.test(h)) { bytes.push(parseInt(h, 16)); i += 3; continue; }
+      if (h === '\n') { i += 3; continue; }
+      if (h === '\r') { i += 4; continue; }
+    }
+    bytes.push(ch.charCodeAt(0) & 0xff); i++;
+  }
+  var cs = String(charset || 'utf-8').toLowerCase().replace(/[^a-z0-9\-]/g, '');
+  if (cs === 'ks_c_5601-1987' || cs === 'ksc5601' || cs === 'euckr') cs = 'euc-kr';
+  try { return new TextDecoder(cs).decode(new Uint8Array(bytes)); } catch (e) {}
+  try { return new TextDecoder('utf-8').decode(new Uint8Array(bytes)); } catch (e2) {}
+  return v;
+}
+function rkVcfNum(v) {
+  var d = String(v || '').replace(/[^0-9+]/g, '');
+  if (/^\+?82/.test(d)) d = '0' + d.replace(/^\+?82/, '');
+  d = d.replace(/\D/g, '');
+  if (d.length < 8 || d.length > 11) return '';
+  return rkTel8To010(d);                 /* 8자리면 010을 붙인다 */
+}
+function rkVcfParse(text) {
+  var s = rkVcfUnfold(text), out = [], blocks = s.split(/BEGIN:VCARD/i);
+  for (var b = 1; b < blocks.length; b++) {
+    var body = blocks[b].split(/END:VCARD/i)[0];
+    var lines = body.split('\n'), name = '', fam = '', giv = '', tels = [], cell = '';
+    for (var j = 0; j < lines.length; j++) {
+      var ln = String(lines[j] || '').replace(/^[\s\uFEFF]+|[\s]+$/g, '');
+      if (!ln) continue;
+      var c = ln.indexOf(':');
+      if (c < 0) continue;
+      var meta = ln.slice(0, c).toUpperCase(), val = ln.slice(c + 1);
+      var cs = (meta.match(/CHARSET=([^;:]+)/) || [])[1] || 'utf-8';
+      if (/ENCODING=QUOTED-PRINTABLE/.test(meta)) val = rkVcfQP(val, cs);
+      val = val.replace(/\\n/gi, ' ').replace(/\\,/g, ',').replace(/\s+/g, ' ').trim();
+      var key = meta.replace(/^ITEM\d+\./, '').replace(/^[A-Z]+\./, '').split(';')[0];
+      if (key === 'FN') { if (!name) name = val; }
+      else if (key === 'N') {
+        if (!fam && !giv) { var p2 = val.split(';'); fam = (p2[0] || '').trim(); giv = (p2[1] || '').trim(); }
+      } else if (key === 'TEL') {
+        var dn = rkVcfNum(val);
+        if (dn) { tels.push(dn); if (/CELL|MOBILE|휴대/i.test(meta) && !cell) cell = dn; }
+      }
+    }
+    if (!name && (fam || giv)) name = (fam + giv).trim();
+    name = String(name || '').replace(/\s+/g, ' ').trim();
+    var num = cell || tels[0] || '';
+    if (name && num) out.push({name: name, num: num});
+  }
+  return out;
+}
+function rkVcfMerge(list) {
+  var o = rkMyContacts(), added = 0, same = 0, diff = 0;
+  for (var i = 0; i < list.length; i++) {
+    var nm = String(list[i].name || '').replace(/\s+/g, ' ').trim();
+    var k = rkMyNameKey(nm), d = String(list[i].num || '').replace(/\D/g, '');
+    if (!k || !d) continue;
+    if (o[k]) { if (String(o[k]).replace(/\D/g, '') === d) same++; else diff++; continue; }
+    o[k] = d; added++;
+  }
+  try { localStorage.setItem(RK_MY_CONTACTS_KEY, JSON.stringify(o)); }
+  catch (e) { return {added: 0, same: same, diff: diff, total: Object.keys(rkMyContacts()).length, fail: true}; }
+  return {added: added, same: same, diff: diff, total: Object.keys(o).length, fail: false};
+}
+function rkVcfDone(list) {
+  if (!list || !list.length) {
+    addBub('ai', '📇 연락처 파일에서 이름·번호를 읽지 못했어요.\n연락처 앱에서 내보낸 .vcf 파일인지 확인해 주세요.\n(안드로이드: 연락처 → 설정 → 내보내기 · 아이폰: 연락처 → 모든 연락처 → 공유 → .vcf)');
+    say('연락처 파일을 읽지 못했습니다.');
+    return;
+  }
+  var r = rkVcfMerge(list);
+  if (r.fail) {
+    addBub('ai', '📇 연락처를 저장하지 못했어요. 이 브라우저의 저장 공간이 가득 찼는지 확인해 주세요.');
+    return;
+  }
+  addBub('ai', '📇 내 폰 연락처를 불러왔어요.'
+    + '\n· 파일에서 읽은 연락처: ' + list.length + '명'
+    + '\n· 새로 저장: ' + r.added + '명'
+    + '\n· 이미 있던 연락처: ' + (r.same + r.diff) + '명'
+    + '\n· 이 폰에 저장된 연락처: 모두 ' + r.total + '명'
+    + '\n\n이제 “지민맘 전화 걸어줘”·“태훈이”처럼 이름만 말해도 전화·문자 버튼이 바로 나옵니다.');
+  say('연락처 ' + r.added + '명을 저장했습니다.');
+}
+function rkVcfFiles(files) {
+  if (!files || !files.length) return;
+  var left = files.length, all = [];
+  for (var i = 0; i < files.length; i++) {
+    (function (f) {
+      try {
+        var rd = new FileReader();
+        rd.onload = function () {
+          try { all = all.concat(rkVcfParse(String(rd.result || ''))); } catch (e) {}
+          if (--left === 0) rkVcfDone(all);
+        };
+        rd.onerror = function () { if (--left === 0) rkVcfDone(all); };
+        rd.readAsText(f, 'utf-8');
+      } catch (e) { if (--left === 0) rkVcfDone(all); }
+    })(files[i]);
+  }
+}
+function rkVcfPick() {
+  var i = document.getElementById('rk-vcf-input');
+  if (!i) { setToast('이 화면에서는 연락처 파일을 열 수 없어요. 웹 버전(24시 앱)에서 불러와 주세요.'); return false; }
+  try { i.value = ''; i.click(); return true; } catch (e) { return false; }
+}
+/* 말풍선에 '📇 내 폰 연락처(.vcf) 한 번에 불러오기' 버튼 */
+function rkVcfButton(bub) {
+  if (!bub) return null;
+  var row = bub.querySelector('.bub-acts');
+  if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'bub-act';
+  b.textContent = '📇 내 폰 연락처(.vcf) 한 번에 불러오기';
+  b.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); rkVcfPick(); };
+  row.appendChild(b);
+  return b;
+}
+function rkVcfIntro() {
+  var bub = addBub('ai', '📇 내 폰 연락처를 한 번에 불러오면, “지민맘 전화 걸어줘”·“대성이”처럼 이름만 말해도 바로 전화·문자로 이어 드려요.'
+    + '\n\n① 안드로이드: 연락처 앱 → 설정 → 내보내기(.vcf)   아이폰: 연락처 → 모든 연락처 → 공유 → .vcf'
+    + '\n② 아래 버튼을 눌러 그 파일을 골라 주세요.'
+    + '\n\n연락처는 이 폰 브라우저에만 저장되고 서버로 보내지 않습니다.');
+  say('내 폰 연락처 파일을 골라 주세요.');
+  rkVcfButton(bub);
+  return bub;
+}
+
+/* 이름만 말했는지 — 2~6글자 한글 이름·호칭(동사·업무 낱말 제외) */
+var RK_MY_NAME_STOP = /^(?:전화|전화창|전화걸기|문자|문자창|메시지|통화|콜|연락|연락처|번호|전화번호|다이얼|지금|빨리|바로|폰|앱|창|열어|켜|줘|해줘|그|이|저|나|내|너|우리|사장|기사|고객|회원|현장|상황실|렉카|배차|걸어|걸기|해|줌|네|예|응|아니|고마워|감사|안녕)$/;
+function rkMyNameNorm(w) {
+  return String(w || '').replace(/[\s.,!?~'"“”‘’()\[\]·…]/g, '')
+    .replace(/(?:한테|에게|께|님|씨)$/, '')
+    .replace(/이$/, '')
+    .trim();
+}
+function rkMyNameOnly(t) {
+  var s = String(t || '').replace(/\s+/g, ' ').trim();
+  var flat = s.replace(/[?!.,~'"“”‘’()\[\]·…]/g, '').replace(/\s/g, '');
+  if (flat.length < 2 || flat.length > 6) return '';
+  if (!/^[가-힣]+$/.test(flat)) return '';
+  if (RK_MY_NAME_STOP.test(flat)) return '';
+  if (RK_MY_RESERVED.test(flat)) return '';
+  if (/전화|문자|메시지|통화|콜|연락|요금|견인|구난|날씨|주변|근처|어디|뭐|왜|언제|누구|몇|학교|시청|병원|약국|편의점|주유소|식당|카페|마트|공항|터미널|휴게소|나들목|견적|배차|출동|정비|보험|폐차|타이어|배터리/.test(flat)) return '';
+  return s;
+}
+/* 저장된 연락처에서 완전 일치 → 부분 일치 순서로 찾는다 */
+function rkMyContactFind(q) {
+  var o = rkMyContacts(), key = rkMyNameNorm(q), out = [], seen = {}, i;
+  if (!key) return out;
+  var ks = Object.keys(o);
+  for (i = 0; i < ks.length; i++) {
+    var nm = String(ks[i] || ''), kn = rkMyNameNorm(nm);
+    if (!kn || seen[nm]) continue;
+    var rank = (kn === key) ? 2 : ((kn.indexOf(key) >= 0 || key.indexOf(kn) >= 0) ? 1 : 0);
+    if (!rank) continue;
+    seen[nm] = 1;
+    out.push({name: nm, num: String(o[nm] || ''), rank: rank});
+  }
+  out.sort(function (a, b) { return (b.rank - a.rank) || (a.name.length - b.name.length); });
+  return out.slice(0, 4);
+}
+function rkTelLabel(num) {
+  var d = String(num || '').replace(/\D/g, '');
+  if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  if (d.length === 10) {
+    if (d.slice(0, 2) === '02') return '02-' + d.slice(2, 6) + '-' + d.slice(6);   /* 02-1234-5678 */
+    return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);                 /* 031-123-4567 */
+  }
+  if (d.length === 9) {
+    if (d.slice(0, 2) === '02') return '02-' + d.slice(2, 5) + '-' + d.slice(5);   /* 02-123-4567 */
+    return d.slice(0, 2) + '-' + d.slice(2, 5) + '-' + d.slice(5);
+  }
+  if (d.length === 8) return d.slice(0, 4) + '-' + d.slice(4);                     /* 1599-4984 */
+  return d;
+}
+/* 번화 걸기 | 문자 창 — 말풍선 없이 조용히 앱만 연다(자동 실행용) */
+function rkDialQuiet(num, kind) {
+  var d = String(num || '').replace(/\D/g, '');
+  if (!d) return false;
+  var url = (kind === 'sms' ? 'sms:' : 'tel:') + d;
+  try {
+    var a = document.createElement('a');
+    a.href = url; a.rel = 'noopener';
+    a.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 900);
+    return true;
+  } catch (e) { return false; }
+}
+/* 이름만 말했을 때 — 저장된 번호와 함께 📞 전화 · 📩 문자 버튼(여러 명이면 후보별로)
+   v75 — 한 사람으로 매칭되면 곧바로 전화(문자 키워드가 있으면 문자) 앱도 함께 연다. */
+function rkMyContactPick(q, hits, want) {
+  var one = (hits.length === 1) ? hits[0] : null;
+  var smsWant = (want === 'sms');
+  var head = one
+    ? '📒 ‘' + one.name + '’ 님 번호는 ' + rkTelLabel(one.num) + ' 입니다.\n'
+      + (smsWant ? '문자 창을 열고 있어요. 안 열렸으면 아래 📩 버튼을 눌러 주세요.'
+                 : '전화 앱을 열고 있어요. 안 열렸으면 아래 📞 버튼을 눌러 주세요.')
+    : '📒 ‘' + q + '’로 찾은 연락처가 ' + hits.length + '명이에요. 맞는 분의 번호를 눌러 주세요.';
+  var bub = addBub('ai', head);
+  say(one ? (one.name + ' 님 번호는 ' + rkTelLabel(one.num) + ' 입니다.') : (q + '로 찾은 연락처가 ' + hits.length + '명입니다.'));
+  if (one) {
+    setTimeout(function () { try { rkDialQuiet(one.num, smsWant ? 'sms' : 'tel'); } catch (e0) {} }, 240);
+  }
+  if (!bub) return;
+  var row = bub.querySelector('.bub-acts');
+  if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+  for (var i = 0; i < hits.length; i++) {
+    (function (h) {
+      var a = document.createElement('a');
+      a.className = 'bub-act';
+      a.href = 'tel:' + String(h.num).replace(/\D/g, '');
+      a.textContent = '📞 ' + h.name + ' 전화 걸기';
+      row.appendChild(a);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bub-act';
+      b.textContent = '📩 ' + h.name + ' 문자';
+      b.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); rkSmsOpenTo(h.num); };
+      row.appendChild(b);
+    })(hits[i]);
+  }
+  var more = document.createElement('button');
+  more.type = 'button';
+  more.className = 'bub-act detail';
+  more.textContent = '📇 연락처 더 불러오기';
+  more.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); rkVcfPick(); };
+  row.appendChild(more);
 }
 
 /* @RKAPP-END */
@@ -30590,6 +30906,14 @@ function respond(text) {
       say('상황실 번호는 010-4949-1079 입니다.');
       return;
     }
+    /* v75 — "연락처 불러오기" · "주소록 가져와" · "vcf" → 내 폰 연락처 파일 고르기 */
+    if (/(연락처|주소록|전화번호부)/.test(String(text || ''))
+        && /(불러|가져|올려|옮겨|넣어|추가|import|vcf)/i.test(String(text || ''))
+        && !/저장했|이미\s*저장/.test(String(text || ''))) {
+      awaiting = '';
+      rkVcfIntro();
+      return;
+    }
     /* v70(#30004 · #30014) — 내 폰에 저장한 단축 연락처 조회·저장이 먼저 */
     var rkMy = rkMyContactCmd(String(text || ''));
     if (rkMy) {
@@ -30603,9 +30927,31 @@ function respond(text) {
         say(okSave ? (rkMy.name + ' 님 번호를 저장했습니다.') : '번호를 저장하지 못했습니다.');
         return;
       }
+      /* v75 — 저장된 이름과 정확히 같지 않아도('대성이' ↔ '김대성' · '태훈이' ↔ '김태훈')
+         부분 일치로 찾는다. 한 사람이면 바로 연결, 여럿이면 후보 버튼. */
+      var rkLook = rkMyContactFind(rkMy.name);
+      var rkExact = [];
+      for (var rkLi = 0; rkLi < rkLook.length; rkLi++) { if (rkLook[rkLi].rank === 2) rkExact.push(rkLook[rkLi]); }
+      if (rkExact.length) {
+        rkMyContactShow(rkExact[0].name, rkExact[0].num, rkMy.want === 'sms', rkMy.want === 'tel');
+        return;
+      }
+      if (rkLook.length) {
+        rkMyContactPick(rkMy.name, rkLook, rkMy.want === 'sms' ? 'sms' : 'tel');
+        return;
+      }
       if (rkMy.saved) { rkMyContactShow(rkMy.name, rkMy.saved, rkMy.want === 'sms', rkMy.want === 'tel'); return; }
       rkMyContactAsk(rkMy.name, rkMy.want || 'sms');
       return;
+    }
+    /* v75 — 이름만 말해도(동사 없이) 저장된 연락처면 전화·문자 버튼 */
+    var rkNmOnly = rkMyNameOnly(String(text || ''));
+    if (rkNmOnly) {
+      var rkHits = rkMyContactFind(rkNmOnly);
+      if (rkHits.length) { awaiting = ''; rkMyContactPick(rkNmOnly, rkHits, 'tel'); return; }
+      if (/(?:이|님|씨|맘|형|누나|오빠|언니|동생|엄마|아빠|아들|딸)$/.test(rkNmOnly)) {
+        awaiting = ''; rkMyContactAsk(rkNmOnly, 'tel'); return;
+      }
     }
     var rkTelNum = rkTelNumberIn(String(text || ''));
     if (rkTelNum) { awaiting = ''; rkTelOpenTo(rkTelNum); return; }
