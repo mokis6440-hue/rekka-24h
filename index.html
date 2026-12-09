@@ -24189,6 +24189,7 @@ window.vsResumeHistItem = function (idx) {
       if (it.tier) c.tier = it.tier;
       if (it.km) c.km = it.km;
       c.hb = !!it.under; c.hbN = it.under ? 1 : 0; c.load = 0;
+      if (it.plate) { var cc = document.getElementById('c-car'); if (cc) cc.value = it.plate; }
     } catch (eC) {}
     setToast('🔄 선택한 기록을 불러왔어요. 바로 계산서/요금표를 열 수 있습니다.');
   } catch (e) {}
@@ -24372,13 +24373,15 @@ window.vsRunAnalysis = function () {
     });
   });
   Promise.all(tasks).then(function (arr) {
-    var bestTier = 0, bestCar = '', maxCranes = 0, anyUnder = false, underDetails = [], sums = [], odos = [];
+    var bestTier = 0, bestCar = '', maxCranes = 0, anyUnder = false, underDetails = [], sums = [], odos = [], bestPlate = '';
     for (var i = 0; i < arr.length; i++) {
       var res = arr[i];
       if (!res) continue;
       var t = parseInt(res.tier, 10) || 0;
       var cr = parseInt(res.cranes, 10) || 0;
       var odo = parseInt(res.odometerKm, 10) || 0;
+      var pl = String(res.plateNumber || '').replace(/\s+/g, '').trim();
+      if (pl && !bestPlate) bestPlate = pl;
       if (odo > 100 && odo < 9999999) odos.push(odo);
       if (t > bestTier) { bestTier = t; bestCar = res.carType || bestCar; }
       else if (t === bestTier && !bestCar && res.carType) { bestCar = res.carType; }
@@ -24400,6 +24403,7 @@ window.vsRunAnalysis = function () {
     var lines = ['🔍 현장 사진 ' + shots.length + '장 종합 판독 결과'];
     if (bestCar || bestTier) lines.push('• 추정 차종·톤수: ' + (bestCar || (bestTier + '구간')) + (bestTier >= 1 && bestTier <= 5 ? ' (' + bestTier + '구간)' : ''));
     else lines.push('• 추정 차종·톤수: 확인된 사고차 없음');
+    if (bestPlate) lines.push('• 피견인차 차량번호: ' + bestPlate + ' (계산서 자동 입력)');
     lines.push('• 작업 형태: ' + (maxCranes > 1 ? ('대형 렉카 ' + maxCranes + '대 확인') : '일반 견인 작업 (구난 없음)'));
     lines.push('• 적재 여부: 공차 (적재 없음)');
     lines.push('• 하체작업(챔버·에어·샤프트): ' + (anyUnder ? ('필요/감지 — ' + (underDetails.join(', ') || '샤프트/하체작업')) : '특이 부위 미감지'));
@@ -24429,15 +24433,16 @@ window.vsRunAnalysis = function () {
       } catch (eCalc) {}
     }
     var outTxt = lines.join('\n');
+    if (bestPlate) { try { var cCar = document.getElementById('c-car'); if (cCar) cCar.value = bestPlate; } catch (ePl) {} }
     try {
       localStorage.setItem('rk-vision-ctx-v1', JSON.stringify({
-        tier: bestTier, km: (driveKm || 10), carType: bestCar || '', cranes: maxCranes, under: anyUnder,
+        tier: bestTier, km: (driveKm || 10), carType: bestCar || '', plate: bestPlate, cranes: maxCranes, under: anyUnder,
         undercarDetail: underDetails.join(', '), note: camNote, summary: outTxt, at: Date.now()
       }));
       var dNow = new Date();
       var tm = String(dNow.getMonth() + 1).padStart(2, '0') + '-' + String(dNow.getDate()).padStart(2, '0') + ' ' + String(dNow.getHours()).padStart(2, '0') + ':' + String(dNow.getMinutes()).padStart(2, '0');
       vsPushHist({
-        time: tm, tier: bestTier, km: (driveKm || 10), carType: bestCar || '', cranes: maxCranes,
+        time: tm, tier: bestTier, km: (driveKm || 10), carType: bestCar || '', plate: bestPlate, cranes: maxCranes,
         under: anyUnder, note: camNote, shotsCount: shots.length, summary: outTxt
       });
     } catch (eSt) {}
