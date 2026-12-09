@@ -23115,7 +23115,7 @@ function rkRtStart() {
         if (!rkRtActive) return;
         try {
           var tl2 = document.querySelector('.talk-label');
-          if (tl2) tl2.textContent = '🟢 실시간 대화 중… 말씀하세요 (누르면 종료)';
+          if (tl2) tl2.textContent = '🟢 실시간 대화 중… (누르면 종료)';
         } catch (eL) {}
       }).catch(function () { fallback(); });
     }).catch(function () { fallback(); });
