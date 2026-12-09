@@ -21874,16 +21874,83 @@ function rkChatAskListen() {
   };
   try { rec.start(); } catch (e2) { rkChatAskRec = null; rkChatAskStop(); }
 }
+var rkStandbyRec = null, rkStandbySid = 0, rkStandbyEndAt = 0;
+function rkStandbyStop() {
+  rkStandbySid++;
+  var r = rkStandbyRec;
+  rkStandbyRec = null;
+  if (r) {
+    try { r.onresult = null; r.onend = null; r.onerror = null; } catch (e) {}
+    try { r.stop(); } catch (e2) {}
+    try { r.abort(); } catch (e3) {}
+  }
+}
+function rkStandbyListen() {
+  if (rkHfOn || rkChatAskWait || rkChatAskBlocked || document.hidden) return;
+  if (Date.now() > rkStandbyEndAt) { rkStandbyStop(); return; }
+  var SR = rkHfSpeech();
+  if (!SR) return;
+  var sid = ++rkStandbySid;
+  var rec = null;
+  try { rec = new SR(); } catch (e) { return; }
+  rkStandbyRec = rec;
+  rec.lang = 'ko-KR';
+  rec.interimResults = false;
+  rec.continuous = false;
+  rec.maxAlternatives = 1;
+  rec.onresult = function (ev) {
+    if (sid !== rkStandbySid) return;
+    var heard = '';
+    try {
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        if (ev.results[i] && ev.results[i][0] && ev.results[i][0].transcript) {
+          heard += ev.results[i][0].transcript;
+        }
+      }
+    } catch (e1) {}
+    heard = String(heard || '').trim();
+    if (!heard || heard.length < 2) return;
+    if (rkHfQuietCmd(heard) || rkHfOffCmd(heard)) { rkStandbyStop(); return; }
+    rkStandbyStop();
+    if (rkChatYesCmd(heard)) { rkChatAskYes(); return; }
+    rkHfSet(true);
+    try { rkEnterChat(false); } catch (e2) {}
+    try { if (typeof sendQuery === 'function') sendQuery(heard, true); } catch (e3) {}
+  };
+  rec.onerror = function (ev) {
+    if (sid !== rkStandbySid) return;
+    rkStandbyRec = null;
+    var err = (ev && ev.error) || '';
+    if (err === 'not-allowed' || err === 'service-not-allowed') { rkChatAskBlocked = true; rkStandbyStop(); return; }
+    setTimeout(function () { if (sid === rkStandbySid) rkStandbyListen(); }, 500);
+  };
+  rec.onend = function () {
+    if (sid !== rkStandbySid) return;
+    rkStandbyRec = null;
+    setTimeout(function () { if (sid === rkStandbySid) rkStandbyListen(); }, 350);
+  };
+  try { rec.start(); } catch (e4) { rkStandbyRec = null; }
+}
 function rkChatAskTimeout() {
   rkChatAskStop();
   try { localStorage.setItem('rk-chat-ask-no-at', String(Date.now())); } catch (e) {}
   try { setToast('💬 대기 상태로 있을게요. 필요하시면 말씀해 주세요.'); } catch (e2) {}
-  try { if (typeof speak === 'function') speak('대기 상태로 있을게요. 필요하시면 언제든 말씀해 주세요.'); } catch (e3) {}
+  rkStandbyEndAt = Date.now() + 180000;
+  try {
+    if (typeof speak === 'function') {
+      speak('대기 상태로 있을게요. 필요하시면 언제든 말씀해 주세요.', null, function () {
+        setTimeout(rkStandbyListen, 200);
+      });
+    } else {
+      rkStandbyListen();
+    }
+  } catch (e3) {}
 }
 /* "응/네/그래…" — 곧바로 '음성으로 실행' 대화형으로 바꾼다 */
 function rkChatAskYes() {
   rkChatAskPending = false;
   rkChatAskStop();
+  try { if (typeof rkStandbyStop === 'function') rkStandbyStop(); } catch (eS0) {}
   try { localStorage.setItem('rk-chat-ask-no-at', '0'); } catch (e) {}
   rkHfSet(true);
   try { rkEnterChat(); } catch (e1) {}
@@ -32137,6 +32204,7 @@ function handleUser(raw, fromVoice) {
     }
   }
   try { rkChatAskStop(); } catch (eC77) {}   /* v77 — '서로 대화할까요?' 대기 중이었으면 그만 */
+  try { if (typeof rkStandbyStop === 'function') rkStandbyStop(); } catch (eS1) {}
   finishAiTyping();
   resetSpeakButtons();   /* 읽던 말풍선 버튼도 함께 원복 */
   answerQuiet = !rkAutoVoice;   /* v74 — 자동 음성안내는 기본 꺼짐(켠 경우에만 답을 소리로 읽는다) */
