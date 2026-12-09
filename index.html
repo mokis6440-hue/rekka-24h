@@ -39543,13 +39543,19 @@ function flVehPhotos(no) {
   if (!host) return;
   host.innerHTML = '';
   if (!rkFl.token || !no) return;
-  flApi('/api/fleet/vehicles', { token: rkFl.token, action: 'photo_get', no: no }).then(function (res) {
-    if (!res.ok) return;
-    var html = '';
-    if (res.data.front) html += '<img src="' + res.data.front + '" alt="전면(번호판) 사진" title="전면 (번호판)">';
-    if (res.data.side) html += '<img src="' + res.data.side + '" alt="측면(차체) 사진" title="측면 (차체·특장)">';
-    host.innerHTML = html;
-  });
+  var tries = 0;
+  function load() {
+    flApi('/api/fleet/vehicles', { token: rkFl.token, action: 'photo_get', no: no }).then(function (res) {
+      if (!res.ok) return;
+      var html = '';
+      if (res.data.front) html += '<img src="' + res.data.front + '" alt="전면(번호판) 사진" title="전면 (번호판)">';
+      if (res.data.side) html += '<img src="' + res.data.side + '" alt="측면(차체) 사진" title="측면 (차체·특장)">';
+      host.innerHTML = html;
+      /* 서버 저장 직후에는 사진이 늦게 보일 수 있어 한 번 더 확인한다 */
+      if (!html && tries++ < 1) setTimeout(load, 1500);
+    });
+  }
+  load();
 }
 
 /* ── 차량 선택 → 고장·출동 요청 ───────────────────────────────────────── */
