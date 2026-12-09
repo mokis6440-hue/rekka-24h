@@ -21912,8 +21912,13 @@ function rkStandbyListen() {
     if (!heard || heard.length < 2) return;
     if (rkHfQuietCmd(heard) || rkHfOffCmd(heard)) { rkStandbyStop(); return; }
     rkStandbyStop();
+    try {
+      var navCmd = (typeof rkNavCmdOf === 'function') ? rkNavCmdOf(heard) : '';
+      if (navCmd && typeof rkCmdRun === 'function') { rkCmdRun(navCmd); return; }
+    } catch (eNav) {}
     if (rkChatYesCmd(heard)) { rkChatAskYes(); return; }
     rkHfSet(true);
+    try { if (typeof rkCloseOtherSheets === 'function') rkCloseOtherSheets(''); } catch (eSh) {}
     try { rkEnterChat(false); } catch (e2) {}
     try { if (typeof sendQuery === 'function') sendQuery(heard, true); } catch (e3) {}
   };
@@ -21931,6 +21936,28 @@ function rkStandbyListen() {
   };
   try { rec.start(); } catch (e4) { rkStandbyRec = null; }
 }
+/* v175 — 첫 화면에서 어떤 다음 단계 화면(대화·시트·팝업)으로든 넘어가면 자동으로 대기 청취 켜기 */
+function rkIsNextStepOpen() {
+  try {
+    if ((typeof rkView !== 'undefined' && rkView !== 'home') || document.body.classList.contains('chatting')) return true;
+    if (document.querySelector('[role="dialog"]:not([hidden]), .call-ask:not([hidden])')) return true;
+  } catch (e) {}
+  return false;
+}
+function rkSyncNextStepStandby() {
+  try {
+    if (rkIsNextStepOpen()) {
+      if (!rkHfOn && !rkChatAskWait && !rkChatAskBlocked && !rkStandbyRec && !(typeof listening !== 'undefined' && listening) && !(typeof rkTts !== 'undefined' && rkTts && rkTts.on)) {
+        rkStandbyEndAt = Date.now() + 180000;
+        rkStandbyListen();
+      }
+    } else {
+      if (typeof rkStandbyStop === 'function') rkStandbyStop();
+    }
+  } catch (e) {}
+}
+setInterval(rkSyncNextStepStandby, 900);
+
 function rkChatAskTimeout() {
   rkChatAskStop();
   try { localStorage.setItem('rk-chat-ask-no-at', String(Date.now())); } catch (e) {}
