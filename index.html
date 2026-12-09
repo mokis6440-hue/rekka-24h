@@ -23,6 +23,9 @@
 <link rel="alternate" type="text/markdown" title="LLM용 사이트 요약" href="https://mokis6440-hue.github.io/rekka-24h/llms.txt">
 <link rel="alternate" hreflang="ko-KR" href="https://mokis6440-hue.github.io/rekka-24h/">
 <link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Nanum+Brush+Script&display=swap">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2051,7 +2054,21 @@
     padding: 1px 0;
   }
   .bub.ai.hello .hello-pane.on { opacity: 1; }
-  .bub.ai.hello .hello-line { display: inline-block; margin-top: 3px; font-weight: 900; color: #9f1239; letter-spacing: -0.3px; }
+  .bub.ai.hello .hello-line {
+    display: inline-block;
+    margin-top: 5px;
+    font-family: 'Nanum Pen Script', 'Nanum Brush Script', 'Segoe Script', 'Comic Sans MS', cursive;
+    font-weight: 400;
+    font-size: clamp(19px, 5.6vw, 23px);
+    line-height: 1.5;
+    letter-spacing: 0.1px;
+    color: #9f1239;
+    word-break: keep-all;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .7);
+  }
+  @media (min-width: 900px) {
+    .bub.ai.hello .hello-line { font-size: 26px; line-height: 1.45; margin-top: 6px; }
+  }
   /* 첫 화면에서는 인사 카드가 내용 높이만큼 늘어나도록 — 말풍선 영역이 짜부러져 글씨가 잘리지 않게
      v48(#24622) — 예전에는 overflow-y:visible 이라, 긴 답변 말풍선이 46vh 칸을 넘어 아래
      '실시간 반응형 상담' 막대·입력창·대표번호 버튼 위로 흘러내려 글씨가 겹쳐 보였다.
@@ -2093,6 +2110,8 @@
     word-break: keep-all;
     text-align: left;
   }
+  .bub-act.full { flex: 0 0 100%; width: 100%; margin-left: 0; justify-content: center; text-align: center; padding: 9px 12px; font-size: 12px; border-radius: 12px; background: linear-gradient(135deg, #eef7ff 0%, #e3f0ff 100%); border-color: #bcd4ec; color: #1d4ed8; }
+  .bub-act.full:active { transform: translateY(1px); }
   .bub-act.speak { flex: 0 0 100%; width: 100%; order: 9; margin-left: 0; justify-content: center; text-align: center; padding: 9px 12px; font-size: 12px; border-radius: 12px; background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); border-color: #c7d2fe; color: #3730a3; }
   /* v48(#24652) — '표준요금계산서 바로 열기' 같은 창 열기 버튼은 크게 한 줄로 (어르신도 한눈에) */
   .bub-act.panelopen {
@@ -11310,6 +11329,57 @@
     .fl-fields { grid-template-columns: 1fr 1fr; }
   }
 
+  /* ══ v80 🏢 법인 차량 등록 — 회사 정보 · 실제 운전 기사 · 전면/측면 사진 · 번호 자동 인식 ══ */
+  .fl-sec { margin: 8px 0 0; padding: 9px 10px; border: 1.5px solid #d8e7f6; border-radius: 12px; background-color: transparent; background-image: linear-gradient(#fbfdff, #fbfdff); }
+  .fl-sec .fsec-ttl { display: block; margin-bottom: 6px; font-size: 11.5px; font-weight: 900; color: #123a63; letter-spacing: -0.3px; }
+  .fl-sec .fsec-ttl span { font-weight: 800; color: #7d94a9; font-size: 10px; }
+  .fl-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .fl-slot { border: 1.5px dashed #bcd4ec; border-radius: 11px; background-color: transparent; background-image: linear-gradient(#fff, #fff); padding: 7px; }
+  .fl-slot .fsl-ttl { display: block; font-size: 10.5px; font-weight: 900; color: #4a6d92; text-align: center; }
+  .fl-slot .fsl-img { position: relative; display: flex; align-items: center; justify-content: center; height: 76px; margin: 5px 0; border-radius: 8px; background-color: transparent; background-image: linear-gradient(#f2f8ff, #f2f8ff); color: #9db8cf; font-size: 9.5px; font-weight: 800; overflow: hidden; }
+  .fl-slot .fsl-img img { width: 100%; height: 100%; object-fit: cover; }
+  .fl-slot .fsl-img .fsl-del { position: absolute; top: 2px; right: 2px; width: 19px; height: 19px; border: 0; border-radius: 50%; background-color: transparent; background-image: linear-gradient(rgba(239, 68, 68, .94), rgba(239, 68, 68, .94)); color: #fff; font-size: 10px; font-weight: 900; cursor: pointer; }
+  .fl-slot .fsl-btns { display: flex; gap: 4px; }
+  .fl-slot .fsl-btns button { flex: 1 1 0; padding: 7px 3px; border: 1.5px solid #c7d9ec; border-radius: 8px; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #1d4ed8; font-family: inherit; font-size: 9.5px; font-weight: 900; cursor: pointer; }
+  .fl-ocrrow { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .fl-ocrrow > * { flex: 1 1 130px; }
+  .fl-ocrprog { margin-top: 7px; }
+  .fl-ocrprog[hidden] { display: none; }
+  .fl-ocrbar { height: 7px; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#e0f2fe, #e0f2fe); overflow: hidden; }
+  .fl-ocrbar i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #1d4ed8); transition: width .2s ease; }
+  .fl-ocrprog span { display: block; margin-top: 4px; font-size: 10.5px; font-weight: 800; color: #1d4ed8; }
+  .fl-prof { margin: 0 0 8px; padding: 0 10px; border: 1.5px solid #cfe1f5; border-radius: 12px; background-color: transparent; background-image: linear-gradient(#f8fcff, #f8fcff); }
+  .fl-prof summary { padding: 9px 0; font-size: 11.5px; font-weight: 900; color: #123a63; cursor: pointer; list-style: none; }
+  .fl-prof summary::-webkit-details-marker { display: none; }
+  .fl-prof[open] { padding-bottom: 9px; }
+  .fl-v .fv-ph { flex: 0 0 auto; font-size: 9.5px; font-weight: 900; color: #1d4ed8; }
+
+  /* ══ v80 3단계 반경 배차 · 3자 알림 (15km → 25km → 35km · 관리자 3분 텀) ══ */
+  .fl-stage { margin: 8px 0 0; padding: 9px 10px; border: 1.5px solid #cfe1f5; border-radius: 12px; background-color: transparent; background-image: linear-gradient(#fff, #fff); }
+  .fl-stage .st-top { display: flex; align-items: center; gap: 6px; }
+  .fl-stage .st-top b { flex: 1; font-size: 12px; font-weight: 900; color: #123a63; }
+  .fl-stage .st-now { font-size: 10.5px; font-weight: 900; color: #1d4ed8; }
+  .fl-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 7px 0 5px; }
+  .fl-step { padding: 6px 3px; border: 1.5px solid #dbe7f4; border-radius: 9px; background-color: transparent; background-image: linear-gradient(#f7fbff, #f7fbff); text-align: center; font-size: 9.5px; font-weight: 900; color: #6a8299; line-height: 1.35; }
+  .fl-step.on { border-color: #1d4ed8; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; box-shadow: 0 3px 9px rgba(29, 78, 216, .24); }
+  .fl-step.done { border-color: #93c5fd; background-color: transparent; background-image: linear-gradient(#eaf2ff, #eaf2ff); color: #1e40af; }
+  .fl-stage .st-note { display: block; font-size: 10px; font-weight: 800; line-height: 1.5; color: #54718f; word-break: keep-all; }
+  .fl-alert { display: block; margin: 7px 0 0; padding: 8px 9px; border: 1.5px solid #fecaca; border-radius: 10px; background-color: transparent; background-image: linear-gradient(#fff7f7, #fff7f7); color: #b91c1c; font-size: 10.5px; font-weight: 900; line-height: 1.5; word-break: keep-all; }
+  .fl-alert[hidden] { display: none; }
+  .fl-alert.ok { border-color: #bbf7d0; background-color: transparent; background-image: linear-gradient(#f0fdf4, #f0fdf4); color: #15803d; }
+  .fl-notify { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
+  .fl-notify button, .fl-notify a { display: block; padding: 9px 6px; border: 1.5px solid #7fd6c0; border-radius: 9px; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #0b6b57; font-family: inherit; font-size: 10.5px; font-weight: 900; text-align: center; text-decoration: none; cursor: pointer; }
+  .fl-notify .wide { grid-column: 1 / -1; }
+  .fl-notify button.off { opacity: .45; }
+  .fl-board { margin: 0 0 9px; padding: 9px 10px; border: 1.5px solid #fde68a; border-radius: 12px; background-color: transparent; background-image: linear-gradient(#fffdf5, #fffdf5); }
+  .fl-board[hidden] { display: none; }
+  .fl-board .bd-ttl { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 900; color: #92400e; }
+  .fl-board .bd-ttl span { margin-left: auto; font-size: 10px; font-weight: 900; color: #b45309; }
+  .fl-board .bd-item { display: block; width: 100%; margin-top: 5px; padding: 7px 8px; border: 1px solid #f3e2b8; border-radius: 9px; background-color: transparent; background-image: linear-gradient(#fff, #fff); font-family: inherit; text-align: left; cursor: pointer; }
+  .fl-board .bd-item.need { border-color: #fca5a5; background-color: transparent; background-image: linear-gradient(#fff5f5, #fff5f5); }
+  .fl-board .bd-l1 { font-size: 11px; font-weight: 900; color: #7c2d12; }
+  .fl-board .bd-l2 { display: block; margin-top: 2px; font-size: 10px; font-weight: 800; color: #8a6a3c; word-break: keep-all; }
+
   /* ══ v79 🚚 출동 업체 수백 개 대량 등록 (출동 업체 등록 시트 안) ══ */
   .rg-bulk { margin: 0 0 9px; }
   .rg-bulk-toggle {
@@ -11830,7 +11900,7 @@
     <div class="center-spacer" aria-hidden="true"></div>
 
     <div class="log" id="v-log" aria-live="polite">
-      <div class="bub ai hello"><div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br><span class="hello-line">필요한 순간! 당신과 함께 하겠습니다</span></div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.</div></div></div>
+      <div class="bub ai hello"><div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br><span class="hello-line">필요한 순간, 당신과 함께하겠습니다.</span></div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.</div></div></div>
     </div>
 
     <!-- v44(#23644 #23657) — 글쓰기 전 가운데 네모 풍선: 상단 왼쪽 커서에서 바로 입력,
@@ -12670,7 +12740,7 @@
     <span class="fv-title" id="mv-title">지도</span>
     <button type="button" class="fv-close" onclick="rkCloseAll()" aria-label="지도 닫기">✕ 닫기</button>
   </div>
-  <div class="mv-body"><iframe id="mv-frame" title="구글 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+  <div class="mv-body"><iframe id="mv-frame" title="현재 위치 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
 </div>
 
 <div class="install-sheet" id="install-sheet" role="dialog" aria-modal="true" aria-labelledby="install-sheet-title" hidden onclick="if (event.target === this) closeInstallGuide()">
@@ -13084,6 +13154,16 @@
         <button type="button" class="fl-mini" onclick="flRefresh(true)">🔄 새로고침</button>
         <button type="button" class="fl-mini warn" onclick="flLogout()">🚪 나가기</button>
       </div>
+      <details class="fl-prof" id="fl-prof">
+        <summary>🏢 회사 정보 · 물류 차량 담당자</summary>
+        <div class="fl-fields">
+          <label class="fl-f wide" for="fl-co-nm">회사명<input id="fl-co-nm" type="text" maxlength="40" placeholder="예) 한진물류"></label>
+          <label class="fl-f" for="fl-co-mgr">담당자 이름<input id="fl-co-mgr" type="text" maxlength="20" placeholder="예) 박담당"></label>
+          <label class="fl-f" for="fl-co-mgrp">담당자 연락처<input id="fl-co-mgrp" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000"></label>
+        </div>
+        <button type="button" class="fl-go small" onclick="flSaveProfile()">💾 회사 정보 저장</button>
+        <span class="fl-state" id="fl-prof-state" aria-live="polite"></span>
+      </details>
       <div class="fl-stats">
         <div class="fl-stat"><b id="fl-stat-n">0대</b><span>등록 차량</span></div>
         <div class="fl-stat"><b id="fl-stat-at">—</b><span>서버 저장 시각</span></div>
@@ -13096,6 +13176,15 @@
       <div class="fl-acts">
         <button type="button" class="fl-act" id="fl-bulk-btn" onclick="flBulkToggle()">📋 여러 대 한 번에 등록</button>
         <button type="button" class="fl-act" id="fl-add-btn" onclick="flAddToggle()">➕ 한 대 추가</button>
+      </div>
+      <div class="fl-acts">
+        <button type="button" class="fl-act" id="fl-board-btn" onclick="flBoardToggle()">🛡️ 관리자 상황판 <span id="fl-board-badge" class="fl-badge" hidden>0</span></button>
+      </div>
+      <div class="fl-board" id="fl-board" hidden>
+        <div class="bd-ttl">🛡️ 관리자 상황판 <span id="fl-board-sum">출동 0건</span></div>
+        <span class="fp-sub">출동자 수락이 없거나 3분 넘게 지연된 건만 빨갛게 강조합니다. 나머지는 여기서 조용히 확인만 하세요.</span>
+        <div id="fl-board-list"></div>
+        <span class="fl-state" id="fl-board-state" aria-live="polite"></span>
       </div>
 
       <div class="fl-panel" id="fl-bulk" hidden>
@@ -13117,14 +13206,72 @@
 
       <div class="fl-panel" id="fl-add" hidden>
         <span class="fp-ttl">➕ 차량 한 대 추가</span>
-        <div class="fl-fields">
-          <label class="fl-f" for="fl-add-no">차량번호<input id="fl-add-no" type="text" maxlength="16" placeholder="예) 경기88바8195"></label>
-          <label class="fl-f" for="fl-add-model">차종 / 톤수<input id="fl-add-model" type="text" maxlength="40" placeholder="예) 5톤 메가트럭"></label>
-          <label class="fl-f" for="fl-add-driver">운전자명<input id="fl-add-driver" type="text" maxlength="20" placeholder="예) 김기사"></label>
-          <label class="fl-f" for="fl-add-phone">연락처<input id="fl-add-phone" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000"></label>
+
+        <div class="fl-sec">
+          <b class="fsec-ttl">🏢 회사 정보 <span>회사 공간에 저장됩니다</span></b>
+          <div class="fl-fields">
+            <label class="fl-f wide" for="fl-add-co">회사명<input id="fl-add-co" type="text" readonly placeholder="회사 공간 이름"></label>
+            <label class="fl-f" for="fl-add-mgr">담당자 이름<input id="fl-add-mgr" type="text" maxlength="20" placeholder="예) 박담당"></label>
+            <label class="fl-f" for="fl-add-mgrp">담당자 연락처<input id="fl-add-mgrp" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000"></label>
+          </div>
         </div>
-        <button type="button" class="fl-go small" onclick="flAddSave()">💾 차량 저장</button>
+
+        <div class="fl-sec">
+          <b class="fsec-ttl">👤 실제 운전 기사 <span>현장에서 운전하는 분</span></b>
+          <div class="fl-fields">
+            <label class="fl-f" for="fl-add-driver">성함<input id="fl-add-driver" type="text" maxlength="20" placeholder="예) 김기사"></label>
+            <label class="fl-f" for="fl-add-phone">연락처<input id="fl-add-phone" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000"></label>
+          </div>
+        </div>
+
+        <div class="fl-sec">
+          <b class="fsec-ttl">🚚 차량 <span>번호판이 잘 보이게</span></b>
+          <div class="fl-fields">
+            <label class="fl-f wide" for="fl-add-no">차량번호<input id="fl-add-no" type="text" maxlength="16" placeholder="예) 경기88바8195"></label>
+            <label class="fl-f" for="fl-add-model">차종 / 톤수<input id="fl-add-model" type="text" maxlength="40" placeholder="예) 5톤 메가트럭"></label>
+            <label class="fl-f" for="fl-add-memo">비고<input id="fl-add-memo" type="text" maxlength="80" placeholder="예) 윙바디 · 냉동"></label>
+          </div>
+        </div>
+
+        <div class="fl-sec">
+          <b class="fsec-ttl">📷 차량 사진 <span id="fl-add-phn">0/2</span></b>
+          <div class="fl-slots">
+            <div class="fl-slot">
+              <span class="fsl-ttl">전면 (번호판)</span>
+              <div class="fsl-img" id="fl-slot-front"><span>사진 없음</span></div>
+              <div class="fsl-btns">
+                <button type="button" onclick="flPhotoPick('front','cam')">📷 바로 찍기</button>
+                <button type="button" onclick="flPhotoPick('front','gal')">🖼️ 갤러리</button>
+              </div>
+            </div>
+            <div class="fl-slot">
+              <span class="fsl-ttl">측면 (차체·특장)</span>
+              <div class="fsl-img" id="fl-slot-side"><span>사진 없음</span></div>
+              <div class="fsl-btns">
+                <button type="button" onclick="flPhotoPick('side','cam')">📷 바로 찍기</button>
+                <button type="button" onclick="flPhotoPick('side','gal')">🖼️ 갤러리</button>
+              </div>
+            </div>
+          </div>
+          <div class="fl-ocrrow">
+            <button type="button" class="fl-go small ghost" onclick="flOcrPick('cam')">📷 등록증·번호판으로 번호 자동 입력</button>
+            <button type="button" class="fl-go small ghost" onclick="flOcrPick('gal')">🖼️ 등록증 사진 고르기</button>
+          </div>
+          <div class="fl-ocrprog" id="fl-ocr-prog" hidden>
+            <div class="fl-ocrbar"><i id="fl-ocr-bar"></i></div>
+            <span id="fl-ocr-txt">번호판을 읽는 중…</span>
+          </div>
+        </div>
+
+        <button type="button" class="fl-go small" onclick="flAddSave()">💾 차량 저장 (사진도 함께)</button>
         <span class="fl-state" id="fl-add-state" aria-live="polite"></span>
+
+        <input type="file" id="fl-ph-front-cam" accept="image/*" capture="environment" hidden onchange="flPhotoFile(this,'front')" aria-label="전면 사진 촬영">
+        <input type="file" id="fl-ph-front-gal" accept="image/*" hidden onchange="flPhotoFile(this,'front')" aria-label="전면 사진 선택">
+        <input type="file" id="fl-ph-side-cam" accept="image/*" capture="environment" hidden onchange="flPhotoFile(this,'side')" aria-label="측면 사진 촬영">
+        <input type="file" id="fl-ph-side-gal" accept="image/*" hidden onchange="flPhotoFile(this,'side')" aria-label="측면 사진 선택">
+        <input type="file" id="fl-ocr-cam" accept="image/*" capture="environment" hidden onchange="flOcrFile(this)" aria-label="등록증·번호판 사진 촬영">
+        <input type="file" id="fl-ocr-gal" accept="image/*" hidden onchange="flOcrFile(this)" aria-label="등록증 사진 선택">
       </div>
 
       <div class="fl-h"><b>차량 목록</b><span id="fl-count"></span></div>
@@ -13147,6 +13294,8 @@
         <span class="fs-ico" aria-hidden="true">👤</span>
         <input id="fl-v-driver" type="text" readonly aria-label="운전자·연락처">
       </div>
+      <span class="fr-line" id="fl-v-mgr" style="display:block;margin:-2px 0 6px;font-size:10.5px;font-weight:800;color:#54718f"></span>
+      <div class="fl-photos" id="fl-v-photos"></div>
       <div class="fl-h"><b>고장 내용</b><span>하나만 골라 주세요</span></div>
       <div class="fl-chiprow" id="fl-svc"></div>
       <div class="fl-h"><b>지금 있는 곳</b><span id="fl-geo-state"></span></div>
@@ -13177,6 +13326,25 @@
         </div>
         <div class="fr-acts">
           <button type="button" onclick="flDoneOpen()">✅ 현장 완료 등록 (사진·키로스)</button>
+        </div>
+
+        <!-- v80 — 3단계 반경 배차(15→25→35km) · 관리자 3분 텀 알림 -->
+        <div class="fl-stage" id="fl-stage">
+          <div class="st-top"><b>🚚 배차 진행</b><span class="st-now" id="fl-st-now">1단계 · 15km</span></div>
+          <div class="fl-steps" id="fl-steps">
+            <span class="fl-step on">1차<br>15km<br>0~3분</span>
+            <span class="fl-step">2차<br>25km<br>3~6분</span>
+            <span class="fl-step">3차<br>35km<br>6분~</span>
+          </div>
+          <span class="st-note" id="fl-st-note">반경 15km 안 출동기사님께 알림 — 3분 안에 수락이 없으면 25km로 넓힙니다.</span>
+          <span class="fl-alert ok" id="fl-alert">출동기사 수락을 기다리고 있어요. 수락되면 사장님 알림은 울리지 않습니다.</span>
+        </div>
+        <div class="fl-notify">
+          <a id="fl-n-driver" href="#">📩 기사님께 접수 문자</a>
+          <a id="fl-n-mgr" href="#">📩 담당자님께 알림</a>
+          <button type="button" id="fl-n-accept" onclick="flAccept(this)">✅ 출동기사 수락</button>
+          <button type="button" id="fl-n-admin" class="off" onclick="flAdminAlert(this)">🔔 사장님 알림</button>
+          <a id="fl-n-track" class="wide" href="#" target="_blank" rel="noopener">📍 출동기사 실시간 이동 위치</a>
         </div>
       </div>
     </div>
@@ -14150,7 +14318,7 @@ function rkCmdOf(text) {
   if (!s || s.length > 14) return '';
   /* ① 처음으로 | 홈으로 | 메인으로 | 첫화면 이동 — 첫 화면(홈)으로
      v74 — '첫화면 이동'·'첫 화면으로 이동'처럼 '이동'이 붙은 말도 알아듣는다 */
-  if (/^(?:처음|처음부터|처음화면|첫화면|첫화면을|첫하면|첫하명|첫하년|첫하묜|첫화명|첫화연|첫화먼|차화면|차화명|차하면|차타면|첫타면|첫타명|초기화면|초기|첫페이지|홈|홈화면|홈페이지|메인|메인화면|메인화명|메인화면이|메인하면|메인하명|메인화연)(?:으로|로|화면으로|페이지로)?(?:가기|가|가자|이동|이동해|이동해줘|이동하기|이동시키|이동시켜|전환|전환해|전환해줘|전환하기|전환시켜|전화|옮겨|옮기|돌아가기|돌아가|돌려|보내|열어|해줘|해|하면|하명|하니|하믄|할래|할게|주세요)?$/.test(s)) return 'home';
+  if (/^(?:처음|처음부터|처음화면|첫화면|첫화면을|첫하면|첫하명|첫하년|첫하묜|첫화명|첫화연|첫화먼|차화면|차화명|차하면|차타면|첫타면|첫타명|초기화면|초기화|초기화해|초기상태|리셋|리셋해|초기|첫페이지|홈|홈화면|홈페이지|메인|메인화면|메인화명|메인화면이|메인하면|메인하명|메인화연)(?:으로|로|화면으로|페이지로)?(?:가기|가|가자|이동|이동해|이동해줘|이동하기|이동시키|이동시켜|전환|전환해|전환해줘|전환하기|전환시켜|전화|옮겨|옮기|돌아가기|돌아가|돌려|보내|열어|해줘|해|하면|하명|하니|하믄|할래|할게|주세요)?$/.test(s)) return 'home';
   /* ①-1 v74 — 전체닫기 | 모두 닫기 | 다 닫아 | 전부 닫아 — 열린 창·답변 카드까지 한 번에 닫고 첫 화면 */
   if (/^(?:전체|전부|모두|모든|다|싹|한번에)(?:창|창들|팝업|팝업창|모달|시트|패널|안내창|화면)?(?:좀|빨리|얼른|다|전부|모두|싹|그냥|한번에)?(?:닫으세요|닫아라|닫아|닫어|닫기|닫을|닫자|닫)$/.test(s)) return 'closeall';
   /* ② 이전 단계 | 이전으로 | 뒤로 | 뒤로 가기 — 한 화면(한 단계) 뒤로
@@ -14397,6 +14565,7 @@ function rkHomeReset() {
   try { rkCcUpdate(); } catch (e14) {}
   /* ⑤ 화면(히스토리)을 첫 화면으로 — 앱 밖으로 나가지 않는다 */
   try { rkGoFirstScreen(); } catch (e15) {}
+  try { rkCtxClear(); } catch (eCtx0) {}          /* v80 — 초기화·첫화면에서 대화 맥락도 비운다 */
   try { awaiting = ''; } catch (e16) {}
   try { window._lastDetail = null; lastDetail = null; } catch (e17) {}
   /* ⑥ TV 영상·배경음악 복구 */
@@ -14518,26 +14687,38 @@ function rkCloseAll() {
    말풍선 아래 네이버지도 | 카카오맵 | 네이버 | 구글 버튼만 남긴다. */
 function mapQuery(q) { return String(q || '').replace(/^\s+|\s+$/g, '') || '내 주변'; }
 
-function mapEmbedUrl(q, zoom) {
-  var url = 'https://maps.google.com/maps?q=' + encodeURIComponent(mapQuery(q))
+/* v80 — 이름으로 구글 지도에 물으면 '목감약국'이 엉뚱한 곳(모동목장·반계리)으로 잡혔다.
+   그래서 지도는 지금 GPS 좌표(또는 정확히 찾은 좌표)를 중심으로만 그린다. */
+function mapEmbedUrl(q, zoom, lat, lng) {
+  var la = parseFloat(lat), lo = parseFloat(lng);
+  if (!isFinite(la) || !isFinite(lo)) {
+    try { la = parseFloat(lastLat); lo = parseFloat(lastLng); } catch (e) { la = lo = NaN; }
+  }
+  if (isFinite(la) && isFinite(lo)) {
+    var d = zoom >= 16 ? 0.004 : (zoom >= 15 ? 0.008 : 0.015);
+    var dy = d * 0.72;   /* 화면이 세로로 길어 위아래를 조금 더 넓게 */
+    return 'https://www.openstreetmap.org/export/embed.html?bbox='
+      + (lo - d).toFixed(5) + ',' + (la - dy).toFixed(5) + ',' + (lo + d).toFixed(5) + ',' + (la + dy).toFixed(5)
+      + '&layer=mapnik&marker=' + la.toFixed(5) + ',' + lo.toFixed(5);
+  }
+  /* 좌표를 아직 모를 때만 이름으로 (지도 앱 검색 링크가 정확하다) */
+  return 'https://maps.google.com/maps?q=' + encodeURIComponent(mapQuery(q))
     + '&z=' + (zoom || 15) + '&hl=ko&output=embed';
-  try {
-    if (lastLat && lastLng) url += '&ll=' + lastLat + ',' + lastLng;   /* 내 위치 주변으로 중심 */
-  } catch (e) {}
-  return url;
 }
 
 function mapFramed() {
   try { return window.self !== window.top; } catch (e) { return true; }
 }
 
-function openMapView(q) {
+function openMapView(q, lat, lng) {
   var view = document.getElementById('map-view');
   var frame = document.getElementById('mv-frame');
   var title = document.getElementById('mv-title');
   if (!view) return;
-  if (frame) frame.src = mapEmbedUrl(q, 14);
-  if (title) title.textContent = mapQuery(q) + ' 지도';
+  var la = lat, lo = lng;
+  if (la == null || lo == null) { try { la = lastLat; lo = lastLng; } catch (e) {} }
+  if (frame) frame.src = mapEmbedUrl(q, 15, la, lo);
+  if (title) title.textContent = mapQuery(q) + ' 지도' + (la && lo ? ' · 현재 위치 기준' : '');
   view.hidden = false;
   document.body.classList.add('map-open');
   rkPush('map');
@@ -14549,13 +14730,19 @@ function openMapView(q) {
 function appendMapCard(bub, q) {
   if (!bub) return null;
   var query = mapQuery(q);
+  var la = '', lo = '';
+  try { if (lastLat && lastLng) { la = lastLat; lo = lastLng; } } catch (e) {}
+  /* v80 — 말한 그 이름으로, 지금 내 위치 좌표를 함께 넘겨 지도 앱이 엉뚱한 곳을 열지 않게 한다 */
+  var nv = 'https://map.naver.com/p/search/' + encodeURIComponent(query);
+  if (la && lo) nv += '?lng=' + lo + '&lat=' + la;
   var row = bub.querySelector('.bub-acts');
   var box = document.createElement('div');
   box.className = 'bub-map bub-map-links';
   var links = [
+    ['네이버지도', nv],
     ['카카오맵', 'https://map.kakao.com/link/search/' + encodeURIComponent(query)],
-    ['네이버지도', 'https://map.naver.com/p/search/' + encodeURIComponent(query)],
-    ['구글지도', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query)]
+    ['구글지도', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query)
+      + (la && lo ? '&center=' + la + ',' + lo : '')]
   ];
   for (var i = 0; i < links.length; i++) {
     var a = document.createElement('a');
@@ -14566,7 +14753,39 @@ function appendMapCard(bub, q) {
     a.textContent = '🗺 ' + links[i][0] + ' — ' + query;
     box.appendChild(a);
   }
+  /* 좌표 기준 지도를 앱 안에서 크게 — 이름으로 구글에 물어 엉뚱한 장소가 뜨던 문제를 없앤다 */
+  var big = document.createElement('button');
+  big.type = 'button';
+  big.className = 'bub-map-link big';
+  big.textContent = '🔍 지도 크게 보기' + (la && lo ? ' (현재 위치 기준)' : '');
+  big.onclick = function (ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    try { openMapView(query, la, lo); } catch (e) {}
+  };
+  box.appendChild(big);
   if (row) bub.insertBefore(box, row); else bub.appendChild(box);
+  return box;
+}
+
+/* v80 — 위치를 확인한 뒤(또는 말한 이름이 바뀐 뒤) 지도 카드 링크를 현재 좌표로 다시 맞춘다 */
+function refreshMapCard(bub, q) {
+  if (!bub) return null;
+  var box = bub.querySelector('.bub-map');
+  if (!box) return appendMapCard(bub, q);
+  var query = mapQuery(q);
+  var la = '', lo = '';
+  try { if (lastLat && lastLng) { la = lastLat; lo = lastLng; } } catch (e) {}
+  var nv = 'https://map.naver.com/p/search/' + encodeURIComponent(query);
+  if (la && lo) nv += '?lng=' + lo + '&lat=' + la;
+  var links = box.querySelectorAll('a.bub-map-link');
+  if (links[0]) links[0].href = nv;
+  if (links[1]) links[1].href = 'https://map.kakao.com/link/search/' + encodeURIComponent(query);
+  if (links[2]) {
+    links[2].href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query)
+      + (la && lo ? '&center=' + la + ',' + lo : '');
+  }
+  var big = box.querySelector('button.bub-map-link.big');
+  if (big) big.textContent = '🔍 지도 크게 보기' + (la && lo ? ' (현재 위치 기준)' : '');
   return box;
 }
 
@@ -14744,7 +14963,7 @@ function deleteBub(btn) {
   }, 190);
 }
 /* ── 첫 인사 카드 — 두 문구를 4초마다 부드럽게 번갈아 안내 ── */
-var HELLO_HTML = '<div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br><span class="hello-line">필요한 순간! 당신과 함께 하겠습니다</span></div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.</div></div>';
+var HELLO_HTML = '<div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br><span class="hello-line">필요한 순간, 당신과 함께하겠습니다.</span></div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.</div></div>';
 var helloTimer = 0, helloIdx = 0, helloResizeT = 0;
 
 function helloRot() { return document.querySelector('.bub.ai.hello .hello-rot'); }
@@ -15219,7 +15438,8 @@ function rkAiAsk(text, low) {
         history: hist,
         lastQuote: ctx.lastQuote,
         locationName: ctx.locationName,
-        weatherText: ctx.weatherText
+        weatherText: ctx.weatherText,
+        memorySummary: (function () { try { return rkMemSummary(); } catch (e) { return ''; } })()
       }),
       signal: ctl ? ctl.signal : undefined
     }).then(function (r) {
@@ -16583,20 +16803,25 @@ var NEARBY_CATS = [
    q: 'nwr["highway"~"^(services|rest_area)$"](around:RADIUS,LAT,LNG);'},
   {re: /고속도로|나들목|인터체인지|톨게이트|\bIC\b|아이씨|하이패스/i, label: '고속도로·IC', radius: 25000, local: 'ic',
    q: 'nwr["highway"="motorway_junction"](around:RADIUS,LAT,LNG);'},
-  {re: /편의점|CU|GS25|세븐일레븐|이마트\s*24|미니스톱/i, label: '편의점', radius: 2000,
-   q: 'nwr["shop"="convenience"](around:RADIUS,LAT,LNG);'},
+  {re: /편의점|CU|GS25|세븐일레븐|이마트\s*24|미니스톱/i, label: '편의점', radius: 2500,
+   q: 'nwr["shop"="convenience"](around:RADIUS,LAT,LNG);'
+    + 'nwr["name"~"편의점|CU|GS25|세븐일레븐"](around:RADIUS,LAT,LNG);'},
   {re: /주유소|주유|기름|충전소|LPG/i, label: '주유소·충전소', radius: 4000,
    q: 'nwr["amenity"~"^(fuel|charging_station)$"](around:RADIUS,LAT,LNG);'},
-  {re: /약국/, label: '약국', radius: 3000,
-   q: 'nwr["amenity"="pharmacy"](around:RADIUS,LAT,LNG);'},
+  {re: /약국/, label: '약국', radius: 5000,
+   q: 'nwr["amenity"="pharmacy"](around:RADIUS,LAT,LNG);'
+    + 'nwr["name"~"약국"](around:RADIUS,LAT,LNG);'
+    + 'nwr["healthcare"="pharmacy"](around:RADIUS,LAT,LNG);'},
   {re: /카페|커피|커피숍|커피\s*숍/, label: '카페', radius: 3000,
    q: 'nwr["amenity"="cafe"](around:RADIUS,LAT,LNG);'},
   {re: /기사\s*식당|식당|맛집|음식점|국밥|백반/, label: '식당', radius: 3000,
-   q: 'nwr["amenity"~"^(restaurant|fast_food)$"](around:RADIUS,LAT,LNG);'},
+   q: 'nwr["amenity"~"^(restaurant|fast_food)$"](around:RADIUS,LAT,LNG);'
+    + 'nwr["name"~"식당|국밥|백반|분식"](around:RADIUS,LAT,LNG);'},
   {re: /정비소|카\s*센터|공업사|정비/, label: '카센터·정비소', radius: 6000,
    q: 'nwr["shop"~"^(car_repair|tyres)$"](around:RADIUS,LAT,LNG);'},
   {re: /병원|의원|응급실/, label: '병원', radius: 5000,
-   q: 'nwr["amenity"~"^(hospital|clinic|doctors)$"](around:RADIUS,LAT,LNG);'},
+   q: 'nwr["amenity"~"^(hospital|clinic|doctors)$"](around:RADIUS,LAT,LNG);'
+    + 'nwr["name"~"병원|의원|한의원"](around:RADIUS,LAT,LNG);'},
   {re: /주차장|주차/, label: '주차장', radius: 2500,
    q: 'nwr["amenity"="parking"](around:RADIUS,LAT,LNG);'},
   {re: /마트|슈퍼/, label: '마트', radius: 3000,
@@ -16964,7 +17189,7 @@ function fillNearby(bub, cat, place, items) {
   }
   var tail = '아래 지도에서 바로 길안내를 확인하실 수 있어요.';
   if (cat.note) tail += '\n' + cat.note;
-  var full = paraFormat(head + '\n' + lines.join('\n') + '\n' + tail + '\n' + LIFE_TAIL);
+  var full = paraFormat(head + '\n' + lines.join('\n') + '\n' + tail);
 
   var kill = bub.querySelectorAll('.bub-tx, .bub-divider, .bub-tail, .nb-list, .nb-note, .bub-cursor');
   for (i = 0; i < kill.length; i++) if (kill[i].parentNode) kill[i].parentNode.removeChild(kill[i]);
@@ -17017,16 +17242,8 @@ function fillNearby(bub, cat, place, items) {
   note.textContent = tail;
   putNode(note);
 
-  var line2 = document.createElement('div');
-  line2.className = 'bub-divider';
-  line2.setAttribute('aria-hidden', 'true');
-  putNode(line2);
-
-  var tailEl = document.createElement('div');
-  tailEl.className = 'bub-tail';
-  tailEl.textContent = LIFE_TAIL;
-  putNode(tailEl);
-
+  /* v80 — 방금 찾은 첫 장소도 대화 맥락에 남긴다(이어지는 '길안내'가 바로 쓴다) */
+  try { if (items && items[0] && items[0].lat != null) rkCtxSetPlace(items[0], items[0].name); } catch (eCtx4) {}
   /* 이어지는 '전화번호 | 전화 연결 | 길안내' 요청에 쓰려고 최근 목록을 기억한다 */
   window._lastNearby = [];
   for (i = 0; i < items.length; i++) {
@@ -17046,11 +17263,15 @@ function fillNearby(bub, cat, place, items) {
 function enrichNearby(bub, cat, lat, lng) {
   var left = 2, place = '', items = null, timer = null;
   function compose() {
-    if (!items || !items.length) {          /* 결과 없음 — 지역명 붙인 지도 | 검색 버튼으로 이어 준다 */
+    /* 위치·이름이 정해진 뒤 지도 카드 링크를 현재 좌표로 다시 맞춘다 */
+    try { refreshMapCard(bub, String(cat.query || cat.named || cat.label || '').trim() || (place ? place + ' ' + cat.label : '')); } catch (eRm) {}
+    if (!items || !items.length) {          /* 결과 없음 — 지역명·현재 위치 기준 지도 검색으로 바로 이어 준다 */
       var area = place || '내 주변';
-      setBubText(bub, '지금 계신 곳 주변에서 ‘' + cat.label + '’을(를) 찾지 못했어요.\n'
-        + area + ' 기준으로 아래 지도 | 검색 버튼에서 바로 확인하실 수 있습니다.\n' + LIFE_TAIL);
-      try { refineSearchActions(bub, area + ' ' + cat.label); } catch (e) {}
+      var qfull = String(cat.query || cat.named || cat.label || '').trim();
+      setBubText(bub, '지금 계신 곳 주변에서 ‘' + (qfull || cat.label) + '’을(를) 바로 찾아 드릴게요.\n'
+        + area + ' 기준으로 아래 네이버지도 | 카카오맵에서 ‘' + (qfull || cat.label) + '’을 그대로 검색하실 수 있습니다.\n'
+        + '(지도 앱에 등록된 정보가 앱 안 목록보다 자세합니다)');
+      try { refineSearchActions(bub, qfull || (area + ' ' + cat.label)); } catch (e) {}
       return;
     }
     fillNearby(bub, cat, place, items);
@@ -17149,7 +17370,7 @@ function replySearch(ask) {
   var tail = place
     ? ((hasLoc ? '지금 계신 곳 주변으로 ' : '') + (kw ? kw + josaEul(kw) : '주변 장소를') + ' 지도에서 바로 보여 드립니다.')
     : (kw ? kw + ' 결과를 바로 보여 드립니다.' : '아래 버튼으로 바로 찾아볼 수 있습니다.');
-  var text = head + '\n' + tail + '\n' + LIFE_TAIL;
+  var text = head + '\n' + tail;
   var bub = addBub('ai', text);
   if (kw) { try { window._lastSearchKw = kw; window._lastSearchAt = Date.now(); } catch (e) {} }   /* v51(#25561) — '추천해 줘'가 이어받는다 */
   appendSearchActions(bub, kw || (place ? '내 주변' : ''), place ? 'place' : 'general');
@@ -17158,6 +17379,7 @@ function replySearch(ask) {
   scrollBubIntoRead(document.getElementById('v-log'), bub);
   say(head);
   /* 주변 장소를 물었으면 실제 이름 | 거리 | 기본 정보까지 채워 준다 */
+  try { if (place && kw) rkCtxSetPlace({name: String(kw).trim()}, String(kw).trim()); } catch (eCtx3) {}
   var cat = place ? nearbyCat(String(kw || '') + ' ' + String(ask.raw || '')) : null;
   if (!cat && place && kw) {
     /* 임의 장소 이름도 주변에서 먼저 찾는다 — '내 주변 철물점'은 '철물점'으로 */
@@ -17165,18 +17387,19 @@ function replySearch(ask) {
       .replace(/^(내|우리|제)\s+/, '').replace(/\s+/g, ' ').trim();
     if (nm) cat = {label: nm, named: nm, radius: 12000};
   }
-  if (cat) nearbyStart(bub, cat);
+  /* v80 — 말한 그 장소 이름(예: '목감약국')을 그대로 지도 검색에 쓴다 */
+  if (cat) { cat = Object.assign({}, cat, {query: String(kw || '').trim()}); nearbyStart(bub, cat); }
 }
 
 /* 사전에 없는 업종 | 업체도 지금 계신 곳 주변에서 먼저 찾는다 */
 function replyLocalSearch(kw) {
   var head = '‘' + kw + '’을(를) 지금 계신 곳 주변에서 가까운 순으로 찾아볼게요.';
-  var bub = addBub('ai', head + '\n' + LIFE_TAIL);
+  var bub = addBub('ai', head);
   if (!bub) return null;
   try { window._lastSearchKw = String(kw || '').trim(); window._lastSearchAt = Date.now(); } catch (e) {}
   appendSearchActions(bub, kw, 'place');
   try { appendMapCard(bub, kw); } catch (e) {}
-  nearbyStart(bub, {label: kw, named: kw, radius: 15000});
+  nearbyStart(bub, {label: kw, named: kw, radius: 15000, query: kw});
   say(head);
   return bub;
 }
@@ -17523,6 +17746,241 @@ function rkOneStopRun(o) {
 /* ══ 음성 | 글로 말한 목적지 → 도착지 설정 | 위치 공유 → 네비 바로 ══ */
 var NAV_DEST = null;
 
+/* ══ v80 대화 맥락(lastContext) — 앞뒤 발화를 자동으로 잇는다 ══════════════
+   한 번 말한 것을 다시 묻지 않는다는 원칙으로, 최근에 나온 것들을 한곳에 모아 둔다.
+     · place  : 최근 말한 장소·목적지 {name, lat, lng, address, at}
+     · naviApp: 최근 고른 내비 앱 'tmap' | 'kakao' | 'naver' | 'google'
+     · person : 최근 안내한 인물 {name, phone, at}   (연락처 → 전화/문자)
+     · 차량·견적은 기존 rkQuoteCtx / lastQuote 가 그대로 맡는다 (견적 → 적재·목적지·표·문자).
+   '첫화면'·'전체닫기'·'초기화'에서만 비운다. */
+var rkCtx = {place: null, naviApp: '', naviAt: 0, person: null, at: 0};
+var RK_CTX_PLACE_MS = 30 * 60000;      /* 30분 — 대화가 이어지는 동안 장소를 기억한다 */
+var RK_CTX_NAVI_MS = 30 * 60000;
+function rkCtxSetPlace(p, name) {
+  if (!p && !name) return null;
+  var nm = String((p && p.name) || name || '').replace(/\s+/g, ' ').trim();
+  if (!nm) return null;
+  rkCtx.place = {
+    name: nm,
+    lat: (p && p.lat != null) ? p.lat : null,
+    lng: (p && p.lng != null) ? p.lng : null,
+    address: (p && p.address) || '',
+    at: Date.now()
+  };
+  rkCtx.at = Date.now();
+  try { rkMemBump('place', nm); } catch (eMm) {}
+  return rkCtx.place;
+}
+function rkCtxGetPlace(maxAge) {
+  var p = rkCtx.place;
+  if (!p || !p.name) return null;
+  if (Date.now() - (p.at || 0) > (maxAge || RK_CTX_PLACE_MS)) return null;
+  return p;
+}
+function rkCtxSetNaviApp(app) {
+  if (!app) return;
+  rkCtx.naviApp = String(app);
+  rkCtx.naviAt = Date.now();
+  try { rkMemBump('navi', String(app)); } catch (eMn) {}
+}
+function rkCtxGetNaviApp(maxAge) {
+  if (!rkCtx.naviApp) return '';
+  if (Date.now() - (rkCtx.naviAt || 0) > (maxAge || RK_CTX_NAVI_MS)) return '';
+  return rkCtx.naviApp;
+}
+function rkCtxSetPerson(name, phone) {
+  var nm = String(name || '').trim();
+  if (!nm) return;
+  rkCtx.person = {name: nm, phone: String(phone || '').replace(/[^0-9]/g, ''), at: Date.now()};
+}
+function rkCtxGetPerson(maxAge) {
+  var p = rkCtx.person;
+  if (!p || !p.name) return null;
+  if (Date.now() - (p.at || 0) > (maxAge || 30 * 60000)) return null;
+  return p;
+}
+function rkCtxClear() { rkCtx = {place: null, naviApp: '', naviAt: 0, person: null, at: 0}; }
+
+/* ══ v80 자동 기억·습득 (이 폰에만 저장 · 무료 · 서버 전송 없음) ════════════
+   · 자주 조회한 차량·톤수 / 목적지·장소 / 선호 내비 앱 / 알려 준 이름·연락처 /
+     정정한 표현("발안이 아니고 평택IC")을 조용히 쌓아 둔다.
+   · AI 상담(rekka-ai-proxy)에 memorySummary 로 함께 보내 "지난번 말씀하신 마이티 기준으로
+     계산할까요?"처럼 이어 말할 수 있게 한다.
+   · "기억해 둬 …" 는 메모, "기억 지워"·"잊어 버려"·"기억 초기화"는 정리. */
+var RK_MEM_KEY = 'rk-auto-memory-v1';
+function rkMemLoad() {
+  var o = null;
+  try { o = JSON.parse(localStorage.getItem(RK_MEM_KEY) || 'null'); } catch (e) { o = null; }
+  if (!o || typeof o !== 'object') o = {};
+  ['vehicle', 'place', 'navi', 'people'].forEach(function (c) { if (!o[c] || typeof o[c] !== 'object') o[c] = {}; });
+  if (Object.prototype.toString.call(o.fixes) !== '[object Array]') o.fixes = [];
+  if (Object.prototype.toString.call(o.notes) !== '[object Array]') o.notes = [];
+  return o;
+}
+function rkMemSave(o) { try { localStorage.setItem(RK_MEM_KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
+function rkMemBump(cat, key, extra) {
+  var k = String(key || '').replace(/\s+/g, ' ').trim();
+  if (!k || k.length > 30) return;
+  if (!/^(vehicle|place|navi|people)$/.test(cat)) return;
+  var o = rkMemLoad(), box = o[cat], cur = box[k] || {n: 0};
+  cur.n = (cur.n || 0) + 1;
+  cur.at = Date.now();
+  if (extra && typeof extra === 'object') {
+    for (var kk in extra) { if (Object.prototype.hasOwnProperty.call(extra, kk) && extra[kk] != null && extra[kk] !== '') cur[kk] = extra[kk]; }
+  }
+  box[k] = cur;
+  var keys = Object.keys(box);
+  if (keys.length > 40) {
+    keys.sort(function (a, b) { return (box[a].at || 0) - (box[b].at || 0); });
+    while (keys.length > 40) { delete box[keys.shift()]; }
+  }
+  rkMemSave(o);
+}
+function rkMemTop(cat, num) {
+  var o = rkMemLoad(), box = o[cat] || {};
+  var arr = Object.keys(box).map(function (k) { return {k: k, n: box[k].n || 0, at: box[k].at || 0, v: box[k]}; });
+  arr.sort(function (a, b) { return (b.n - a.n) || (b.at - a.at); });
+  return arr.slice(0, num || 3);
+}
+function rkMemSummary() {
+  var o = rkMemLoad(), out = [];
+  var vh = rkMemTop('vehicle', 3).map(function (x) { return x.k; });
+  if (vh.length) out.push('자주 찾는 차량: ' + vh.join(', '));
+  var pl = rkMemTop('place', 3).map(function (x) { return x.k; });
+  if (pl.length) out.push('자주 말한 목적지: ' + pl.join(', '));
+  var nv = rkMemTop('navi', 1).map(function (x) { return x.k; });
+  if (nv.length) out.push('선호 내비: ' + nv[0]);
+  var pp = rkMemTop('people', 3).map(function (x) { return x.k + (x.v && x.v.phone ? '(' + x.v.phone + ')' : ''); });
+  if (pp.length) out.push('자주 찾는 연락처: ' + pp.join(', '));
+  if (o.fixes.length) out.push('정정한 표현: ' + o.fixes.slice(-3).map(function (f) { return (f.from || '') + '→' + (f.to || ''); }).join(', '));
+  if (o.notes.length) out.push('사용자 메모: ' + o.notes.slice(-4).map(function (x) { return x.text; }).join(' / '));
+  return out.join('\n').slice(0, 600);
+}
+function rkMemNote(text) {
+  var t = String(text || '').replace(/^[\s,·:：-]+/, '').trim();
+  if (!t) return false;
+  var o = rkMemLoad();
+  o.notes.push({text: t.slice(0, 300), at: Date.now()});
+  if (o.notes.length > 50) o.notes = o.notes.slice(-50);
+  rkMemSave(o);
+  return true;
+}
+function rkMemForget(what) {
+  var w = String(what || '').trim();
+  if (!w) { try { localStorage.removeItem(RK_MEM_KEY); } catch (e) {} return 'all'; }
+  var o = rkMemLoad(), hit = 0;
+  ['vehicle', 'place', 'navi', 'people'].forEach(function (cat) {
+    var box = o[cat] || {};
+    Object.keys(box).forEach(function (k) {
+      if (k === w || k.indexOf(w) >= 0 || w.indexOf(k) >= 0) { delete box[k]; hit++; }
+    });
+  });
+  o.notes = o.notes.filter(function (x) { if (String(x.text).indexOf(w) >= 0) { hit++; return false; } return true; });
+  o.fixes = o.fixes.filter(function (x) { if (String((x.from || '') + (x.to || '')).indexOf(w) >= 0) { hit++; return false; } return true; });
+  rkMemSave(o);
+  return hit;
+}
+/* "기억해 둬 …" | "메모해 둬 …" | "기억 지워" | "잊어 버려" | "기억 초기화" */
+function rkMemCmd(text) {
+  var t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!t || t.length > 300) return false;
+  var mNote = t.match(/^(?:기억|메모)\s*(?:해\s*둬|해둬|해\s*놔|해놔|해\s*줘|해줘|해|해라|해놓아|해놓을게|해 둘게)?\s*(?:줘|주세요|좀)?\s*[:,]?\s*(.+)$/);
+  if (mNote && !/지워|잊어|초기화|삭제|비워/.test(t)) {
+    var body = String(mNote[1] || '').trim();
+    if (body.length >= 2 && !/^(?:해|해줘|줘|주세요)$/.test(body)) {
+      rkMemNote(body);
+      addBub('ai', '🧠 기억해 뒀어요: “' + body + '”\n‘기억 지워’·‘기억 초기화’라고 하면 지울 수 있어요.');
+      say('기억해 뒀습니다.');
+      return true;
+    }
+  }
+  if (/^(?:기억|메모)\s*(?:을|를)?\s*(?:지워|지워줘|지우|삭제|삭제해|비워|비워줘|초기화|초기화해|모두\s*지워|전부\s*지워|다\s*지워)/.test(t)
+      || /^잊어\s*(?:버려|줘|버려줘|버리기)?/.test(t)) {
+    var mm = t.match(/^(?:기억|메모)\s*(?:을|를)?\s*(?:지워|지워줘|지우|삭제|삭제해|비워|비워줘|초기화|초기화해)\s*(.*)$/)
+          || t.match(/^잊어\s*(?:버려|줘|버려줘|버리기)?\s*(.*)$/);
+    var what = String((mm && mm[1]) || '').trim();
+    if (!what || /전부|모두|다|싹|초기화|전체/.test(what)) {
+      rkMemForget('');
+      addBub('ai', '🧠 저장해 둔 기억(학습·메모)을 모두 지웠어요.');
+      say('기억을 모두 지웠습니다.');
+    } else {
+      var h = rkMemForget(what);
+      addBub('ai', h ? ('🧠 “' + what + '” 관련 기억 ' + h + '개를 지웠어요.') : ('🧠 “' + what + '” 관련 기억을 찾지 못했어요.'));
+      say(h ? '기억을 지웠습니다.' : '찾지 못했습니다.');
+    }
+    return true;
+  }
+  return false;
+}
+/* 장소 이름만 말해도 '자주 말한 장소'로 학습 — 정재초등학교 · 목감약국 · 안산IC 등 */
+function rkMemLearnPlace(t) {
+  var v = String(t || '').replace(/[?!.,~…]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!v || v.length > 24) return false;
+  if (/전화|문자|메시지|요금|견적|비용|출동|배차|정산|청구|카메라|설정|열어|켜줘|닫아|기억|메모|날씨|검색/.test(v)) return false;
+  if (/아니고|아니라|말고|아니에|아니야/.test(v)) return false;   /* 정정 문장은 '장소'가 아니다 */
+  if (!/[가-힣]/.test(v)) return false;
+  var flat = v.replace(/\s+/g, '');
+  if (!/(?:학교|역|IC|아이씨|동|읍|면|시|군|구|약국|병원|마트|센터|공원|아파트|빌딩|터미널|공항|휴게소|나들목|저수지|낚시터)$/i.test(flat)) return false;
+  rkMemBump('place', v);
+  return true;
+}
+
+/* 표현 정정 학습 — "발안이 아니고 평택IC" */
+function rkMemFixLearn(text) {
+  var t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (t.length < 6 || t.length > 60) return false;
+  if (/요금|얼마|비용|계산|알려|뭐|어떻게|왜/.test(t)) return false;
+  var m = t.match(/^(.{2,20}?)(?:이|가|은|는)?\s*아니(?:고|라|에|야|지)\s*(?:.{0,8}?)(.{2,20})$/)
+       || t.match(/^(.{2,20}?)\s*(?:아니고|아니라|말고)\s*(.{2,20})$/);
+  if (!m) return false;
+  var a = String(m[1] || '').replace(/^(?:발음이|말이|그게|이게|저게|내가|제가)\s*/, '').trim();
+  var b = String(m[2] || '').replace(/\s*(?:이야|이에요|예요|야|입니다|요)$/, '').trim();
+  if (!a || !b || a === b) return false;
+  var o = rkMemLoad();
+  o.fixes.push({from: a.slice(0, 20), to: b.slice(0, 20), at: Date.now()});
+  if (o.fixes.length > 30) o.fixes = o.fixes.slice(-30);
+  rkMemSave(o);
+  rkMemBump('place', b);
+  return true;
+}
+
+
+/* '1티맵'·'2번 정재초등학교'처럼 항목 번호를 붙여 말해도 내용만 남긴다 */
+function rkStripOrdinal(t) {
+  var v = String(t || '').trim();
+  var m = v.match(/^\s*([1-9]|[일이삼사오육칠팔구십])\s*(?:번째|번|째)?\s*[.,)]?\s*(.+)$/);
+  if (!m) return v;
+  var rest = String(m[2] || '').trim();
+  if (rest.length < 2) return v;
+  if (/^(톤|호|차|시|분|개|명|km|키로|미터|%|번지|층|살|월|일|년)/.test(rest)) return v;
+  return rest;
+}
+
+/* 최근 장소로 바로 길안내 실행 (좌표가 없으면 지오코딩) */
+function rkOpenNaviToPlace(p, prefer) {
+  if (!p || !p.name) return false;
+  function go(d) {
+    var nm = (d && d.name) || p.name;
+    var dest = {name: nm, address: (d && d.address) || p.address || '',
+                lat: d ? d.lat : null, lng: d ? d.lng : null};
+    if (d && d.lat != null) { NAV_DEST = {name: nm, lat: d.lat, lng: d.lng}; rkCtxSetPlace(dest, nm); }
+    naviPrefer = prefer || '';
+    addBub('ai', '🧭 ‘' + nm + '’ 도착지로 내비게이션 실행 창을 열었습니다.'
+      + '\n아래 창에서 카카오내비 · 티맵 · 네이버지도 · 구글지도를 눌러 바로 출발하세요.');
+    say('‘' + nm + '’ 길 안내를 엽니다.');
+    try { openNaviSheet(dest); } catch (e) {}
+  }
+  if (p.lat != null && p.lng != null) { go({name: p.name, lat: p.lat, lng: p.lng, address: p.address}); return true; }
+  naviGeocode(p.name, function (d) {
+    if (!d) {
+      addBub('ai', '‘' + p.name + '’ 위치를 찾지 못했어요.\n도로명 주소나 가까운 큰 건물 이름으로 다시 말씀해 주시면 바로 길안내해 드립니다.');
+      return;
+    }
+    go(d);
+  });
+  return true;
+}
+
 /* 말에서 목적지만 남긴다 ('강남역 가자' → '강남역') */
 function navDestText(low) {
   var t = String(low || '').trim();
@@ -17651,6 +18109,7 @@ function navDestAsk(q) {
       return;
     }
     NAV_DEST = d;
+    try { rkCtxSetPlace(d, q); } catch (eCp) {}
     window._lastNearby = [];
     var name = d.name || q;
     var text = '‘' + name + '’을(를) 도착지로 잡고 내비게이션 실행 창을 열었습니다.'
@@ -17683,7 +18142,7 @@ function navDestOpen(d) {
 /* ══ v49(#24901 · #24875 · #24889 · #24914) 🧭 내비게이션 실행 창 ══
    "안산 약국 갈 건데, 내비 실행해 줘" / "목감동 204-8, 길 안내 해줘"처럼
    장소나 주소 + 내비 | 길안내를 말하면 가장 가까운 곳을 찾아 창을 바로 연다. */
-var NAVI_RE = /내비|네비|내비게이션|길\s*안내|길안내|경로\s*안내|경로안내|길\s*가르|길\s*알려|티\s*맵|팀\s*앱|tmap|카카오\s*내비|가는\s*길|가는\s*법/i;
+var NAVI_RE = /내비|네비|내비게이션|길\s*안내|길안내|경로\s*안내|경로안내|길\s*가르|길\s*알려|티\s*맵|팀\s*앱|tmap|카카오\s*내비|카카오\s*맵|네이버\s*지도|네이버\s*맵|가는\s*길|가는\s*법/i;
 /* v50(#25377) — '안산 약국 내비'처럼 내비 | 네비만 붙여도 길안내 요청으로 본다 */
 var NAVI_ACT_RE = /실행|켜|열|시작|출발|안내|가자|가줘|가\s*줘|갈\s*건데|갈건데|가야|부탁|해\s*줘|해줘|줘|보내|데려다|가는\s*길|가는\s*법|내비|네비|내비게이션|티\s*맵|팀\s*앱|tmap/i;
 var NAVI_STRIP = /내비게이션|내비|네비|카카오\s*내비|티\s*맵|팀\s*앱|tmap|길\s*안내|길안내|경로\s*안내|경로안내|길\s*가르|길\s*알려|가는\s*길|가는\s*법/gi;
@@ -17725,9 +18184,15 @@ function naviIntent(raw) {
     if (/견인|요금|견적|구난|출발지|계산|상담|문의|전화|날씨|질문|대화|작업|운행|출동|배터리|타이어/.test(cand)) return null;
     return {kind: 'place', q: cand, prefer: /티\s*맵|팀\s*앱|tmap/i.test(t) ? 'tmap' : ''};
   }
-  if (!NAVI_ACT_RE.test(low)) return null;
+  /* v80 — "네이버지도에서 정재초등학교"·"카카오내비로 정재초등학교"처럼 앱을 지정하면
+     동작말(안내·실행)이 없어도 그 앱으로 길안내한다 */
+  var rkAppOnly = /(?:네이버\s*지도|네이버\s*맵|카카오\s*맵|카카오\s*내비|카카오\s*네비|티\s*맵|팀\s*앱)\s*(?:에서|으로|로|에)\s*\S/.test(t);
+  if (!NAVI_ACT_RE.test(low) && !rkAppOnly) return null;
   if (/(뭐가|무엇|추천|어떤|차이|설치|업데이트|사용법|어때)/.test(low) && !/(갈\s*건데|가자|가줘)/.test(low)) return null;
-  var prefer = /티\s*맵|팀\s*앱|tmap/i.test(t) ? 'tmap' : '';
+  /* v80 — 지정한 내비가 있으면 그 앱, 없으면 티맵(1순위) */
+  var prefer = /티\s*맵|팀\s*앱|tmap/i.test(t) ? 'tmap'
+    : (/카카오\s*내비|카카오\s*네비|카카오\s*맵/i.test(t) ? 'kakao'
+      : (/네이버\s*지도|네이버\s*맵/i.test(t) ? 'naver' : ''));
   var body = naviTargetText(t);
   if (!body) return {kind: 'reuse', prefer: prefer};
   var addr = naviAddressIn(t);
@@ -18502,6 +18967,7 @@ function openNaviSheet(d) {
   if (!d) return;
   naviCur = d;
   if (d.lat != null) lastNavTarget = {name: d.name, address: d.address || '', lat: d.lat, lng: d.lng};
+  try { if (d.name) rkCtxSetPlace(d, d.name); if (naviPrefer) rkCtxSetNaviApp(naviPrefer); } catch (eCtx) {}
   var sheet = document.getElementById('navi-sheet');
   if (!sheet) return;
   try { rkCloseOtherSheets('navi'); } catch (e) {}
@@ -18528,7 +18994,8 @@ function openNaviSheet(d) {
   sheet.hidden = false;
   /* v49(#25041) — 목적지가 잡히면 창을 띄움과 동시에 1순위 티맵을 자동으로 실행 시도한다.
      티맵이 안 열리면(1.8초 뒤에도 이 화면) 카카오 → 네이버지도 확인으로 이어진다. */
-  setTimeout(function () { try { if (!sheet.hidden) naviLaunch('tmap'); } catch (e) {} }, 420);
+  /* v80 — 앱을 지정했으면 그 앱, 지정이 없으면 1순위 티맵을 자동 실행 */
+  setTimeout(function () { try { if (!sheet.hidden) naviLaunch(naviPrefer || 'tmap'); } catch (e) {} }, 420);
   if (!d.address && d.lat != null) {
     nearbyReverse(d.lat, d.lng, 2800, function (j) {
       if (naviCur !== d) return;
@@ -18678,7 +19145,7 @@ function rkTmapWord(t) { return RK_TMAP_WORD.test(String(t || '')); }
 
 /* 목적지 없이 티맵만 말했는지 — "티맵 실행" · "팀 앱 열어줘" · "티맵 화면" · "티맵" (목적지가 붙으면 false) */
 function rkTmapBareOnly(raw) {
-  var v = String(raw || '').replace(/[?!.,~…"'“”‘’]+/g, ' ').replace(/\s+/g, ' ').trim();
+  var v = rkStripOrdinal(String(raw || '')).replace(/[?!.,~…"'“”‘’]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!v) return false;
   if (!rkTmapWord(v)) return false;
   /* 티맵 이야기지만 실행 요청이 아닌 말(설치 | 업데이트 | 사용법 | 유료 | 꺼)은 건드리지 않는다 */
@@ -18693,7 +19160,7 @@ function rkTmapBareOnly(raw) {
 /* 목적지를 물은 뒤 60초 안에 들어온 한 마디가 '장소 이름'인지 — 명령·질문·다른 용무는 흘려보낸다 */
 var RK_NAVI_WAIT_SKIP = /^(?:아니|아뇨|아니오|아니요|그만|그만해|취소|됐어|됐다|닫아|닫기|응|네|예|어|오케이|오케|좋아|그래|알겠어|시작|실행|출발|열어|켜|고마워|고맙|감사|안녕|잘가|수고|뭐|무엇|왜|어떻게|언제|누구|몇|어디)/;
 function rkNaviWaitDest(raw) {
-  var v = String(raw || '').replace(/[?!.,~…"'“”‘’]+/g, ' ').replace(/\s+/g, ' ').trim();
+  var v = rkStripOrdinal(String(raw || '')).replace(/[?!.,~…"'“”‘’]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!v) return null;
   var flat = v.replace(/\s+/g, '');
   if (flat.length < 2 || flat.length > 30) return null;
@@ -18744,6 +19211,13 @@ function rkAutoListenOnce(msg) {
 
 /* 목적지 없는 "티맵 실행" — 안내 말풍선 + 🧭 티맵 바로 열기 버튼(누르면 그때 앱을 연다) */
 function rkTmapAskBare() {
+  rkCtxSetNaviApp('tmap');
+  /* v80 — 방금 말한 장소(정재초등학교 등)가 있으면 '어디로' 묻지 않고 그리로 연다 */
+  var ctxp = rkCtxGetPlace(15 * 60000);
+  var prevNow = lastNavTarget || (rkQuoteCtx && rkQuoteCtx.target) || null;
+  if (ctxp && !(prevNow && prevNow.lat != null)) {
+    if (rkOpenNaviToPlace(ctxp, 'tmap')) return;
+  }
   /* v75 — 방금 견적(또는 직전 안내)의 목적지가 있으면 묻지 않고 그리로 안내한다 */
   var prev = lastNavTarget || (rkQuoteCtx && rkQuoteCtx.target) || null;
   if (prev && prev.lat != null && prev.lng != null) {
@@ -18752,9 +19226,10 @@ function rkTmapAskBare() {
     try { openNaviSheet({name: prev.name, address: prev.address || '', lat: prev.lat, lng: prev.lng}); } catch (e0) {}
     return;
   }
-  var bub = addBub('ai', '어디로 길안내를 해 드릴까요?' + '\n예) “안산 약국”, “목감동 204-8”'
-    + '\n목적지를 말씀하시면 티맵으로 바로 안내해 드리고, 티맵만 먼저 열려면 아래 버튼을 눌러 주세요.');
-  say('어디로 길안내를 해 드릴까요?');
+  /* v80 — 목적지가 없으면 되묻지 않고 티맵을 바로 연다(목적지를 함께 말하면 그때 바로 안내) */
+  var bub = addBub('ai', '🧭 티맵을 열었습니다.\n목적지를 함께 말하면 바로 길안내합니다. 예) “티맵 정재초등학교”');
+  say('티맵을 열었습니다.');
+  rkTmapOpenApp();
   if (bub) {
     var row = bub.querySelector('.bub-acts');
     if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
@@ -18765,7 +19240,49 @@ function rkTmapAskBare() {
     btn.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); rkTmapOpenApp(); };
     row.appendChild(btn);
   }
+  /* 바로 뒤에 장소만 말해도 그리로 이어지도록 60초 기억 */
   rkNaviWaitOpen('tmap');
+}
+
+/* v80 — "카카오내비"·"카카오맵"·"네이버지도"만 단독으로 말했는지 (목적지 없이) */
+function rkBareNaviApp(raw) {
+  var v = rkStripOrdinal(String(raw || '')).replace(/[?!.,~…"'“”‘’]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!v || v.length > 14) return '';
+  var acts = '실행|열어줘|열어|열|켜줘|켜|시작|띄워줘|띄워|띄우|보여줘|보여|화면|앱|좀|빨리|바로|부탁해|부탁|해줘|해|줘|으로|로|을|를|은|는|이|가|에';
+  var rest = v.replace(new RegExp('(?:' + acts + ')', 'g'), ' ').replace(/\s+/g, ' ').trim();
+  if (/카카오\s*내비|카카오\s*네비|카카오내비|카카오네비/.test(rest) && rest.replace(/카카오\s*내비|카카오\s*네비|카카오내비|카카오네비/g, '').replace(/\s+/g, '').length === 0) return 'kakao';
+  return '';
+}
+
+/* 지도 | 내비 앱만 열기 — 앱이 없으면 웹 지도로 */
+function rkOpenMapAppBare(kind) {
+  var apps = {kakao: 'kakaonavi://', kakaoMap: 'kakaomap://', naver: 'nmap://', tmap: 'tmap://'};
+  var webs = {kakao: 'https://map.kakao.com', kakaoMap: 'https://map.kakao.com', naver: 'https://m.map.naver.com', tmap: 'https://www.tmap.co.kr'};
+  var names = {kakao: '카카오내비', kakaoMap: '카카오맵', naver: '네이버지도', tmap: '티맵'};
+  var nm = names[kind] || '지도 앱';
+  rkCtxSetNaviApp(kind === 'kakaoMap' ? 'kakao' : kind);
+  var left = false, onVis = function () { if (document.hidden) left = true; };
+  try { document.addEventListener('visibilitychange', onVis); } catch (e) {}
+  try { window.location.href = apps[kind]; } catch (e2) {}
+  setTimeout(function () {
+    try { document.removeEventListener('visibilitychange', onVis); } catch (e3) {}
+    if (left || document.hidden) return;
+    try { rkOpenUrl(webs[kind]); } catch (e4) {}
+  }, 1200);
+  var bub = addBub('ai', '🧭 ' + nm + '을 열었습니다.\n목적지를 함께 말하면 바로 길안내합니다. 예) “' + nm + ' 정재초등학교”');
+  say(nm + '을 열었습니다.');
+  if (bub) {
+    var row = bub.querySelector('.bub-acts');
+    if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+    var a = document.createElement('a');
+    a.className = 'bub-act';
+    a.href = webs[kind];
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = '🧭 ' + nm + ' 바로 열기';
+    row.appendChild(a);
+  }
+  return true;
 }
 
 /* 티맵 앱만 실행 (목적지 없이) — 안드로이드 딥링크, 출발지를 알면 함께 넘긴다 */
@@ -18789,6 +19306,7 @@ function rkTmapOpenApp() {
 function naviRun(intent, raw) {
   if (!intent) return;
   naviPrefer = intent.prefer || '';
+  try { if (naviPrefer) rkCtxSetNaviApp(naviPrefer); } catch (eCtx2) {}
   if (intent.kind === 'reuse') {
     /* 직전에 확인한 목적지(주소 포함)를 가장 먼저 쓴다 */
     if (lastNavTarget && lastNavTarget.lat != null) {
@@ -18808,6 +19326,9 @@ function naviRun(intent, raw) {
       openNaviSheet({name: NAV_DEST.name, address: '', lat: NAV_DEST.lat, lng: NAV_DEST.lng});
       return;
     }
+    /* v80 — 앞서 말한 장소가 있으면 '어디로' 묻지 않고 곧바로 그 목적지로 */
+    var rkCp = rkCtxGetPlace();
+    if (rkCp && rkOpenNaviToPlace(rkCp, intent.prefer || rkCtxGetNaviApp())) return;
     var rkNvBub = addBub('ai', '어디로 길안내를 해 드릴까요?\n예) “안산 약국”, “목감동 204-8”');
     say('어디로 길안내를 해 드릴까요?');
     if (rkNvBub && intent.prefer === 'tmap') {
@@ -18839,7 +19360,7 @@ function naviRun(intent, raw) {
     naviPlaceFind(intent.q, function (d) {
       /* v70(#29882) — 티맵을 직접 말해 물어온 목적지면 [예 | 아니오]로 한 번 더 묻지 않고
          바로 내비 창(티맵 자동 실행)으로 넘긴다. 그 밖의 장소는 지금처럼 확인 창을 먼저 띄운다. */
-      if (d) { naviOpenTarget({name: d.name || intent.q, address: d.address || '', lat: d.lat, lng: d.lng, alt: d.alt || []}, bub, intent.q, intent.prefer !== 'tmap' && !intent.force); return; }
+      if (d) { naviOpenTarget({name: d.name || intent.q, address: d.address || '', lat: d.lat, lng: d.lng, alt: d.alt || []}, bub, intent.q, !intent.prefer && !intent.force); return; }
       if (intent.cat) { naviCategorySearch(intent.cat, '', bub, intent.q); return; }
       naviOpenTarget({name: intent.q, address: '', lat: null, lng: null}, bub, intent.q, true);
     });
@@ -24005,6 +24526,11 @@ function rkCamVoiceCmd(txt) {
      여기서 return 한다 — "타임마크 꺼줘"에 카메라가 닫히던 버그(#29681)의 재발 방지. */
   var wmC = rkWmCmd(s);
   if (wmC) return wmC;
+  /* v80(#음성 첫화면) — "첫 화면"·"초기화면"·"메인화면"·"전체 닫기"는 카메라를 닫고 첫 화면으로.
+     음성인식이 비틀어 놓은 "차타면"·"첫타면"도 같은 뜻으로 받는다(공백 제거 후 비교). */
+  var camFlat = s.replace(/\s+/g, '');
+  if (/(첫화면|첫화명|첫화연|첫하면|촛화면|첬화면|초기화면|초기화명|초기화|초기상태|리셋|메인화면|메인화명|홈화면|홈화명|첫페이지|차타면|첫타면|첫면|처음화면)/.test(camFlat)) return 'home';
+  if (/(전체닫기|전부닫기|모두닫기|다닫기|싹닫기|전체닫아|모두닫아|이전화면|이전화명|이전으로|뒤로가기|뒤로가)/.test(camFlat)) return 'home';
   /* ⓪ 모드 바꾸기(v64 #28112) — "동영상 전환·동영상 모드·동영상으로 바꿔·영상 모드" /
      "카메라 전환·카메라 모드·카메라로 바꿔·사진 전환·사진 모드·사진으로 바꿔" */
   if (has(/(^|\s)(동영상|영상|비디오)(으로|로)?(\s|$)/)
@@ -24083,7 +24609,23 @@ function rkCamVoiceHeard(txt) {
   }
   if (cmd === 'mode-video') { rkCamVoice.last = now; rkCamMode('video'); rkCamVoiceFlash(txt); return; }
   if (cmd === 'mode-photo') { rkCamVoice.last = now; rkCamMode('photo'); rkCamVoiceFlash(txt); return; }
-  if (cmd === 'close') { rkCamClose(); setToast('🎤 음성 명령으로 카메라를 닫았어요.'); return; }
+  if (cmd === 'home') {
+    rkCamVoice.last = now;
+    rkCamVoiceFlash(txt);
+    try { rkCamClose(); } catch (e) {}                 /* 카메라 스트림·녹화·음성 대기 모두 정지 */
+    try { rkHomeReset(); } catch (e2) {}               /* 첫 화면으로 복귀(다른 창도 닫는다) */
+    try { setToast('🎤 음성 명령으로 카메라를 닫고 첫 화면으로 왔어요.'); } catch (e3) {}
+    return;
+  }
+  if (cmd === 'close') {
+    /* v80 — 음성으로 닫으면 카메라 스트림을 멈추고 첫 화면(홈)으로 복귀한다 */
+    rkCamVoice.last = now;
+    rkCamVoiceFlash(txt);
+    try { rkCamClose(); } catch (e) {}
+    try { rkHomeReset(); } catch (e2) {}
+    try { setToast('🎤 음성 명령으로 카메라를 닫고 첫 화면으로 왔어요.'); } catch (e3) {}
+    return;
+  }
   if (cmd === 'retake' && rkCam.shot) {
     rkCamVoice.last = now;
     rkCamVoiceFlash(txt);
@@ -24262,6 +24804,7 @@ function rkVehRememberText(text) {
   if (!st.ton && !st.carDom && !st.carImp && !st.truckDom && !st.truckImp) return;
   var car = rkVehComposeClean(st);
   if (car) rkVehSaid = {car: car, at: Date.now()};
+  try { if (car) rkMemBump('vehicle', car); } catch (eMv) {}
 }
 
 /* 지금까지 적은 차량 정보 — 가장 최근 말풍선의 칸 → photoMemo 순서 */
@@ -27636,6 +28179,11 @@ function wxPlaceIn(low) {
 
 /* 일상 질문 답변 끝에 붙는 마무리 (사장님 지정 문구 그대로) */
 var LIFE_TAIL = '자동차 관련 업무 처리를 안내해 드릴까요?\n어떠한 상황에 처해 계신지요? 필요한 도움을 해결해 드릴게요.';
+/* v80 — 약국·병원·편의점·식당처럼 생활 장소를 묻는 답변에는 자동차 업무 문구를 붙이지 않는다 */
+var LIFE_CLOSE = '더 필요한 게 있으면 편하게 말씀해 주세요.';
+
+/* v80 — 생활 장소(약국·병원·편의점 등) 질문인지 — 이런 답변에는 자동차 안내를 붙이지 않는다 */
+var RK_LIFE_PLACE_RE = /약국|병원|의원|응급실|편의점|주유소|충전소|카페|커피|식당|맛집|음식점|마트|슈퍼|은행|ATM|화장실|세차|빨래방|세탁|숙소|모텔|호텔|여관|펜션|철물점|공구상|노래방|주차장|휴게소|나들목|IC\b|저수지|낚시터|약사|처방/i;
 var BIZ_TAIL = '자세한 설명이 필요하시면 전화 상담으로 자세하게 안내받으실 수 있습니다.\n전화 연결해 드릴까요?';
 
 /* 물어본 날씨만 또박또박 — 기온 | 상태 | 오늘 최고·최저 | 강수·악천후 여부 */
@@ -30666,8 +31214,20 @@ function phVoiceBlock(fbody) {
   return wrap;
 }
 
+/* v80 — 음성인식이 지명을 비틀어 놓은 것 보정: '안산아이씨' → '안산IC' */
+function rkFixPlaceSpeech(t) {
+  var s = String(t || '');
+  if (!s) return s;
+  if (/아이\s*씨/i.test(s) && !/(전화|문자|연락처|주소록|저장)/.test(s)) {
+    s = s.replace(/^아이\s*씨\s*/, 'IC ')
+         .replace(/([가-힣]{1,6})\s*아이\s*씨/g, '$1IC')
+         .replace(/아이\s*씨/g, 'IC');
+  }
+  return s;
+}
+
 function handleUser(raw, fromVoice) {
-  var t = String(raw || '').trim();
+  var t = rkFixPlaceSpeech(String(raw || '').trim());
   if (!t) return;
   try { window.__rkLastVoice = fromVoice ? Date.now() : 0; } catch (eLv) {}   /* v70(#29858) — 말로 물었는지 */
   helloStop();
@@ -30709,6 +31269,11 @@ function handleUser(raw, fromVoice) {
   rkVehLeft = ((isBizAsk(lowQ) || (!!fLang && rkBizForeign(lowQ))) && !isWeatherAsk(lowQ)) ? 1 : 0;
   rkEnterChat();         /* 대화 화면으로 — 제스처 안에서 히스토리 한 칸 */
   var qb = addBub('me', t);
+  /* v80 — "기억해 둬 …"·"기억 지워"·"잊어 버려"·"기억 초기화" */
+  try { if (rkMemCmd(t)) return; } catch (eMem) {}
+  /* v80 — "발안이 아니고 평택IC" 같은 정정을 학습 */
+  try { rkMemFixLearn(t); } catch (eFix) {}
+  try { rkMemLearnPlace(t); } catch (ePl) {}
   if (fLang && qb) rkAskSub(qb, t, fLang);
   askSeq++;                        /* 새 질문 번호 — 직전 질문의 답변이 뒤늦게 끼어들지 않게 */
   /* 주변 장소 | 일반 검색은 타이핑 지연 없이 이 클릭(제스처) 안에서 바로 답한다
@@ -31588,6 +32153,34 @@ var RK_OPEN_SITES = [
   {key: /(다음|daum)/, name: '다음', url: 'https://m.daum.net'}
 ];
 
+/* v80 — "네이버"처럼 앱 | 포털 이름만 말했을 때: 검색창·바로 열기 카드만 보여 준다 */
+function rkSiteCard(site) {
+  if (!site) return false;
+  var bub = addBub('ai', '🔎 ' + site.name + ' 검색창을 열 수 있어요.\n'
+    + '검색어를 함께 말하면 바로 검색합니다. 예) “' + site.name + '에서 안산 맛집 검색해줘”');
+  say(site.name + ' 검색창을 열려면 검색어를 함께 말씀해 주세요.');
+  if (bub) {
+    var row = bub.querySelector('.bub-acts');
+    if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
+    var a = document.createElement('a');
+    a.className = 'bub-act';
+    a.href = site.url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = '🟢 ' + site.name + ' 바로 열기';
+    row.appendChild(a);
+    var b = document.createElement('a');
+    b.className = 'bub-act';
+    b.href = site.name === '네이버' ? 'https://m.search.naver.com' : site.url;
+    b.target = '_blank';
+    b.rel = 'noopener';
+    b.textContent = '🔎 ' + site.name + ' 검색창';
+    row.appendChild(b);
+  }
+  try { if (window.__rkStat) window.__rkStat('open_site_card', site.name); } catch (e) {}
+  return true;
+}
+
 function rkOpenSite(label, url) {
   var blocked = false;
   try { var w = window.open(url, '_blank'); if (!w) blocked = true; } catch (e) { blocked = true; }
@@ -31923,6 +32516,7 @@ function rkMyContactSave(name, num) {
   if (!k || k.length < 2 || d.length < 4) return false;
   var o = rkMyContacts();
   o[k] = d;
+  try { rkMemBump('people', k, {phone: d}); } catch (eMp) {}
   try { localStorage.setItem(RK_MY_CONTACTS_KEY, JSON.stringify(o)); } catch (e) { return false; }
   return true;
 }
@@ -31940,6 +32534,7 @@ function rkMyContactGet(name) {
 /* 저장된 번호 → [📞 전화하기] [✉️ 문자 창 열기] 말풍선 */
 function rkMyContactShow(name, num, wantSms, wantTel) {
   var d = String(num || '').replace(/[^0-9]/g, '');
+  try { rkCtxSetPerson(name, d); } catch (eP) {}
   var label = rkTelLabel(d);
   if (wantSms) { rkSmsOpenTo(d); return true; }
   if (wantTel) { rkTelOpenTo(d); return true; }
@@ -31981,6 +32576,7 @@ function rkMyContactCmd(text) {
   var t = String(text || '').replace(/\s+/g, ' ').trim();
   if (!t || t.length > 40) return null;
   if (RK_MY_RESERVED.test(t)) return null;              /* 공용 안내가 먼저 */
+  if (rkPlaceNameLike(t)) return null;                  /* v80 — 지명·장소는 사람 이름 검색이 아니다 */
   var num = rkCamPhoneIn(t) || rkPhoneLoose(t);
   var saved = /저장|기억|등록|추가해|넣어/.test(t);
   var wantSms = /문자|메시지|sms/i.test(t);
@@ -32147,7 +32743,7 @@ function rkVcfButton(bub) {
   if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
   var b = document.createElement('button');
   b.type = 'button';
-  b.className = 'bub-act';
+  b.className = 'bub-act full';   /* v80 — 아래 🖼️ 이미지 저장 · 🔊 음성으로 듣기와 같은 가로 폭 */
   b.textContent = '📇 내 폰 연락처(.vcf) 한 번에 불러오기';
   b.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); rkVcfPick(); };
   row.appendChild(b);
@@ -32161,6 +32757,19 @@ function rkVcfIntro() {
   say('내 폰 연락처 파일을 골라 주세요.');
   rkVcfButton(bub);
   return bub;
+}
+
+/* v80 — 지명·장소·시설은 연락처(사람 이름) 검색으로 절대 빠지지 않게 막는다.
+   '안산아이씨'·'목감동'·'시흥시'·'안산IC'·'반월역'·'○○약국' 같은 말은 사람 이름이 아니다. */
+var RK_PLACE_NAME_RE = /(?:아이씨|IC|JC|나들목|인터체인지|분기점|휴게소|터미널|공항|역|동|읍|면|시|군|구|로|길|대로|약국|병원|의원|한의원|식당|맛집|마트|편의점|주유소|충전소|카페|커피숍|센터|공원|아파트|빌딩|학교|시청|구청|군청|도청|주민센터|성당|교회|은행|공업사|정비소|세차장|주차장)$/i;
+function rkPlaceNameLike(t) {
+  var s = String(t || '').replace(/\s+/g, '').replace(/[?!.,~'"“”‘’()\[\]·…]/g, '');
+  if (!s || s.length < 2) return false;
+  /* 전화·문자·연락처를 분명히 말했으면 사람으로 본다 */
+  if (/^(?:전화|문자|메시지|통화|콜|연락|다이얼)/.test(s)) return false;
+  if (/(?:한테|에게|께)\s*(?:전화|문자|메시지)/.test(s)) return false;
+  if (/연락처|전화번호|번호$/.test(s) && !RK_PLACE_NAME_RE.test(s)) return false;
+  return RK_PLACE_NAME_RE.test(s);
 }
 
 /* 이름만 말했는지 — 2~6글자 한글 이름·호칭(동사·업무 낱말 제외) */
@@ -32178,6 +32787,7 @@ function rkMyNameOnly(t) {
   if (!/^[가-힣]+$/.test(flat)) return '';
   if (RK_MY_NAME_STOP.test(flat)) return '';
   if (RK_MY_RESERVED.test(flat)) return '';
+  if (rkPlaceNameLike(flat)) return '';                 /* v80 — '안산아이씨'·'목감동'은 연락처가 아니다 */
   if (/전화|문자|메시지|통화|콜|연락|요금|견인|구난|날씨|주변|근처|어디|뭐|왜|언제|누구|몇|학교|시청|병원|약국|편의점|주유소|식당|카페|마트|공항|터미널|휴게소|나들목|견적|배차|출동|정비|보험|폐차|타이어|배터리/.test(flat)) return '';
   return s;
 }
@@ -32299,16 +32909,15 @@ function rkSiteOpenCmd(text) {
   q = q.replace(/\s+/g, ' ').trim();
   /* 검색어가 남고, 검색·찾기·틀기 같은 동작말이 있을 때만 검색 결과로 */
   if (q && !/(검색|찾아|틀어|띄워|열어|보여|봐|해)/.test(t)) q = '';
-  var url = site.url, label = site.name;
-  if (q) {
-    label = site.name + ' 검색';
-    if (site.name === '유튜브') url = 'https://m.youtube.com/results?search_query=' + encodeURIComponent(q);
-    else if (site.name === '구글') url = 'https://www.google.com/search?q=' + encodeURIComponent(q);
-    else if (site.name === '다음') url = 'https://search.daum.net/search?q=' + encodeURIComponent(q);
-    else if (site.name === '네이버 지도') url = 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(q);
-    else if (site.name === '카카오맵') url = 'https://map.kakao.com/?q=' + encodeURIComponent(q);
-    else url = 'https://search.naver.com/search.naver?query=' + encodeURIComponent(q);
-  }
+  /* v80 — 앱 | 포털 이름만 말하면 검색창·바로 열기 카드만 띄우고 창은 열지 않는다 */
+  if (!q) return rkSiteCard(site);
+  var url = site.url, label = site.name + ' 검색';
+  if (site.name === '유튜브') url = 'https://m.youtube.com/results?search_query=' + encodeURIComponent(q);
+  else if (site.name === '구글') url = 'https://www.google.com/search?q=' + encodeURIComponent(q);
+  else if (site.name === '다음') url = 'https://search.daum.net/search?q=' + encodeURIComponent(q);
+  else if (site.name === '네이버 지도') url = 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(q);
+  else if (site.name === '카카오맵') url = 'https://map.kakao.com/?q=' + encodeURIComponent(q);
+  else url = 'https://m.search.naver.com/search.naver?query=' + encodeURIComponent(q);
   return rkOpenSite(label, url);
 }
 
@@ -33335,6 +33944,18 @@ function rkEmergRun(text) {
       say('상황실 번호는 010-4949-1079 입니다.');
       return;
     }
+    /* v80 — 방금 안내한 인물이 있으면 이름 없이 '전화해줘'·'문자 보내줘'도 그 사람에게 */
+    try {
+      var rkWho = String(text || '').replace(/\s+/g, '');
+      if (/^(?:전화|전화해|전화해줘|전화걸어|전화걸어줘|걸어|걸어줘|문자|문자해|문자해줘|문자보내|문자보내줘|보내줘|메시지|메시지보내|연락해|연락해줘|통화|통화해|통화해줘|콜)$/.test(rkWho)) {
+        var rkCpP = rkCtxGetPerson();
+        if (rkCpP && rkCpP.phone) {
+          awaiting = '';
+          rkMyContactShow(rkCpP.name, rkCpP.phone, /문자|메시지/.test(rkWho), !/문자|메시지/.test(rkWho));
+          return;
+        }
+      }
+    } catch (eWho) {}
     /* v75 — 대상 없는 "메세지 보내줘" · "문자창 열어줘" → 문자 앱(견적이 있으면 요약 포함) */
     if (rkSmsBlankCmd(String(text || ''))) { awaiting = ''; rkSmsBlankRun(); return; }
     /* v75 — "연락처 불러오기" · "주소록 가져와" · "vcf" → 내 폰 연락처 파일 고르기 */
@@ -33819,6 +34440,10 @@ function rkEmergRun(text) {
   }
   /* v74 — '~까지 요금'·'견인 요금'처럼 요금을 묻는 말은 길안내로 새지 않는다
      (목적지까지 거리로 낸 견적은 위 naviDistanceRun 이 이미 처리한다) */
+  /* v80 — "카카오내비"만 말하면 목적지를 묻지 않고 앱만 연다 */
+  var rkBareK = rkBareNaviApp(rkTmapTxt);
+  if (!rkBareK) { try { if (window._lastAsk && (Date.now() - window._lastAsk.at) < 5000) rkBareK = rkBareNaviApp(window._lastAsk.text); } catch (eBk) {} }
+  if (rkBareK) { awaiting = ''; rkOpenMapAppBare(rkBareK); return; }
   var rkFeeTalk = /요금|비용|얼마|견적|가격|렉카|견인/.test(low);
   var rkNvi = rkFeeTalk ? null : naviIntent(rkNavAsk);
   if (!rkNvi && !rkFeeTalk) rkNvi = naviIntent(String(text || ''));
@@ -38298,8 +38923,16 @@ var RK_FL_KEYS = ['키로스 (키 분실)', '키 있음', '키 차량 안', '확
 var rkFl = {
   code: '', name: '', token: '', vehicles: [], updated: '', q: '',
   cur: null, req: null, svc: '', mode: 'merge', show: RK_FL_SHOW,
-  donePhotos: [], doneSvc: '', doneKeys: '', busy: false, pane: 'login', tab: 'join'
+  donePhotos: [], doneSvc: '', doneKeys: '', busy: false, pane: 'login', tab: 'join',
+  manager: '', managerPhone: '',                       /* v80 회사 담당자 */
+  addPhotos: {front: '', side: ''},                    /* v80 차량 전면·측면 사진 */
+  ocrBusy: false, stageTimer: 0, stage: null, board: [], boardOpen: false,
+  lastAdminAt: 0, adminSent: 0
 };
+var FL_STAGE_RULE = [{stage: 1, km: 15, label: '1차 · 15km · 0~3분'},
+                     {stage: 2, km: 25, label: '2차 · 25km · 3~6분'},
+                     {stage: 3, km: 35, label: '3차 · 35km · 6분~'}];
+var FL_ADMIN_PHONE = '010-8753-4982';   /* 사장님 — 미수락·지연 시에만, 3분 텀 */
 
 function flE(id) { return document.getElementById(id); }
 function flSet(id, txt, err) {
@@ -38423,6 +39056,7 @@ function closeFleet() {
   try { document.body.classList.remove('fl-open'); } catch (e) {}
 }
 function flView(name) {
+  if (name !== 'veh') { try { flStageStop(); } catch (eSv) {} }
   rkFl.pane = name || 'login';
   ['login', 'main', 'veh', 'done'].forEach(function (k) {
     var el = flE('fl-' + k);
@@ -38460,6 +39094,7 @@ function flJoin() {
     flView('main');
     flPaintHead();
     flRefresh(true);
+    try { flBoardLoad(true); } catch (eBd) {}
     try { setToast('🏢 ' + rkFl.name + ' 회사 공간을 열었습니다.'); } catch (e) {}
   });
 }
@@ -38523,6 +39158,8 @@ function flRefresh(loud) {
     }
     rkFl.name = (res.data.company && res.data.company.name) || rkFl.name;
     rkFl.code = (res.data.company && res.data.company.code) || rkFl.code;
+    rkFl.manager = (res.data.company && res.data.company.manager) || rkFl.manager || '';
+    rkFl.managerPhone = (res.data.company && res.data.company.manager_phone) || rkFl.managerPhone || '';
     rkFl.vehicles = res.data.vehicles || [];
     rkFl.updated = res.data.updated || flNow();
     flCachePut();
@@ -38531,7 +39168,35 @@ function flRefresh(loud) {
     if (loud) flSet('fl-state2', '☁️ 서버에서 ' + rkFl.vehicles.length + '대를 받았습니다 · ' + rkFl.updated);
   });
 }
+/* v80 — 회사 정보(회사명 · 담당자 이름 · 연락처) 저장 */
+function flSaveProfile() {
+  if (!rkFl.token) { flSet('fl-prof-state', '회사 공간을 먼저 열어 주세요.', true); return; }
+  var nm = String((flE('fl-co-nm') || {}).value || '').trim();
+  var mg = String((flE('fl-co-mgr') || {}).value || '').trim();
+  var mp = String((flE('fl-co-mgrp') || {}).value || '').replace(/[^0-9+\-]/g, '');
+  if (!nm) { flSet('fl-prof-state', '회사명을 넣어 주세요.', true); return; }
+  flSet('fl-prof-state', '저장 중…');
+  flApi('/api/fleet/company', { action: 'profile', token: rkFl.token, name: nm, manager: mg, manager_phone: mp })
+    .then(function (res) {
+      if (!res.ok) { flSet('fl-prof-state', flErrMsg(res.data.error), true); return; }
+      rkFl.name = (res.data.company && res.data.company.name) || nm;
+      rkFl.manager = (res.data.company && res.data.company.manager) || mg;
+      rkFl.managerPhone = (res.data.company && res.data.company.manager_phone) || mp;
+      flPaintHead();
+      flSet('fl-prof-state', '✅ 회사 정보를 저장했습니다. 이 회사 차량 출동 알림이 담당자님께도 갑니다.');
+      try { setToast('🏢 회사 정보를 저장했습니다.'); } catch (e) {}
+    });
+}
+function flPaintProfile() {
+  if (flE('fl-co-nm')) flE('fl-co-nm').value = rkFl.name || '';
+  if (flE('fl-co-mgr')) flE('fl-co-mgr').value = rkFl.manager || '';
+  if (flE('fl-co-mgrp')) flE('fl-co-mgrp').value = rkFl.managerPhone || '';
+  if (flE('fl-add-co')) flE('fl-add-co').value = rkFl.name || '';
+  if (flE('fl-add-mgr') && !flE('fl-add-mgr').value) flE('fl-add-mgr').value = rkFl.manager || '';
+  if (flE('fl-add-mgrp') && !flE('fl-add-mgrp').value) flE('fl-add-mgrp').value = rkFl.managerPhone || '';
+}
 function flPaintHead() {
+  flPaintProfile();
   if (flE('fl-co-name')) flE('fl-co-name').textContent = rkFl.name || '회사';
   if (flE('fl-co-code')) flE('fl-co-code').textContent = '회사 코드 ' + (rkFl.code || '—');
   if (flE('fl-stat-n')) flE('fl-stat-n').textContent = (rkFl.vehicles.length || 0) + '대';
@@ -38573,6 +39238,7 @@ function flRender() {
     html += '<button type="button" class="fl-v" onclick="flOpenVeh(\'' + custEsc(String(v.no).replace(/'/g, '')) + '\')">'
       + '<span class="fv-no">' + custEsc(v.no) + '</span>'
       + '<span class="fv-info">' + custEsc(info || '운전자·차종 미등록') + '</span>'
+      + ((v.photo_front || v.photo_side) ? '<span class="fv-ph">📷</span>' : '')
       + '<span class="fv-arw" aria-hidden="true">›</span></button>';
   }
   host.innerHTML = html;
@@ -38603,6 +39269,12 @@ function flAddToggle() {
   p.hidden = !p.hidden;
   if (flE('fl-bulk')) flE('fl-bulk').hidden = true;
   flE('fl-add-btn').classList.toggle('on', !p.hidden);
+  if (!p.hidden) {
+    flPaintProfile();
+    flPaintAddPhotos();
+    if (flE('fl-ocr-prog')) flE('fl-ocr-prog').hidden = true;
+    flSet('fl-add-state', '');
+  }
 }
 function flMode(m) {
   rkFl.mode = (m === 'replace') ? 'replace' : 'merge';
@@ -38705,19 +39377,170 @@ function flTemplate() {
 function flAddSave() {
   if (!rkFl.token) return;
   var no = flPlate(flE('fl-add-no').value);
-  if (!no) { flSet('fl-add-state', '차량번호를 넣어 주세요.', true); return; }
-  var rows = [{ no: no, model: flE('fl-add-model').value, driver: flE('fl-add-driver').value, phone: flE('fl-add-phone').value }];
+  if (!no) { flSet('fl-add-state', '차량번호를 넣어 주세요. (📷 등록증·번호판 사진으로 자동 입력할 수도 있어요)', true); return; }
+  var row = {
+    no: no,
+    model: String(flE('fl-add-model').value || '').trim(),
+    driver: String(flE('fl-add-driver').value || '').trim(),
+    phone: String(flE('fl-add-phone').value || '').trim(),
+    manager: String((flE('fl-add-mgr') || {}).value || '').trim() || rkFl.manager,
+    manager_phone: String((flE('fl-add-mgrp') || {}).value || '').trim() || rkFl.managerPhone,
+    memo: String((flE('fl-add-memo') || {}).value || '').trim()
+  };
   if (rkFl.busy) return;
   rkFl.busy = true;
   flSet('fl-add-state', '저장 중…');
-  flApi('/api/fleet/vehicles', { token: rkFl.token, action: 'import', rows: rows, mode: 'merge' }).then(function (res) {
-    rkFl.busy = false;
-    if (!res.ok) { flSet('fl-add-state', flErrMsg(res.data.error), true); return; }
+  flApi('/api/fleet/vehicles', { token: rkFl.token, action: 'import', rows: [row], mode: 'merge' }).then(function (res) {
+    if (!res.ok) { rkFl.busy = false; flSet('fl-add-state', flErrMsg(res.data.error), true); return; }
     rkFl.vehicles = res.data.vehicles || [];
     rkFl.updated = res.data.updated_at || flNow();
     flCachePut(); flPaintHead(); flRender();
-    ['fl-add-no', 'fl-add-model', 'fl-add-driver', 'fl-add-phone'].forEach(function (id) { if (flE(id)) flE(id).value = ''; });
-    flSet('fl-add-state', '✅ ' + no + ' 저장했습니다. (전체 ' + res.data.count + '대)');
+    /* 사진 두 장을 서버에 따로 올린다 */
+    var up = [];
+    if (rkFl.addPhotos.front) up.push({slot: 'front', data: rkFl.addPhotos.front});
+    if (rkFl.addPhotos.side) up.push({slot: 'side', data: rkFl.addPhotos.side});
+    var i = 0;
+    function next() {
+      if (i >= up.length) {
+        rkFl.busy = false;
+        flSet('fl-add-state', '✅ ' + no + ' 저장했습니다.' + (up.length ? ' 사진 ' + up.length + '장도 함께 보관했습니다.' : '') + ' (전체 ' + res.data.count + '대)');
+        try { setToast('🚚 ' + no + ' 차량을 저장했습니다.'); } catch (e) {}
+        flAddReset();
+        return;
+      }
+      var p = up[i++];
+      flSet('fl-add-state', '📷 사진 ' + i + '/' + up.length + ' 올리는 중…');
+      var body = { token: rkFl.token, action: 'photo', no: no };
+      body[p.slot] = p.data;
+      flApi('/api/fleet/vehicles', body).then(function (pr) {
+        if (!pr.ok) flSet('fl-add-state', '사진은 올리지 못했습니다 (' + (pr.data.error || '') + ') — 차량 정보는 저장됐습니다.', true);
+        next();
+      });
+    }
+    next();
+  });
+}
+function flAddReset() {
+  ['fl-add-no', 'fl-add-model', 'fl-add-driver', 'fl-add-phone', 'fl-add-memo',
+   'fl-add-mgr', 'fl-add-mgrp'].forEach(function (id) { if (flE(id)) flE(id).value = ''; });
+  rkFl.addPhotos = {front: '', side: ''};
+  flPaintAddPhotos();
+  flPaintProfile();
+}
+
+/* ── 📷 차량 사진(전면·측면) — 카메라 · 갤러리 ─────────────────────── */
+function flPhotoPick(slot, from) {
+  var el = flE('fl-ph-' + slot + '-' + (from === 'gal' ? 'gal' : 'cam'));
+  if (!el) return;
+  try { el.value = ''; } catch (e) {}
+  try { el.click(); } catch (e) { try { el.dispatchEvent(new MouseEvent('click')); } catch (e2) {} }
+  try { setToast(from === 'gal' ? '🖼️ 갤러리에서 ' + (slot === 'front' ? '전면(번호판)' : '측면(차체)') + ' 사진을 골라 주세요.'
+                              : '📷 카메라로 ' + (slot === 'front' ? '전면(번호판)' : '측면(차체)') + ' 사진을 찍어 주세요.'); } catch (e) {}
+}
+function flPhotoFile(input, slot) {
+  var f = input && input.files && input.files[0];
+  try { if (input) input.value = ''; } catch (e) {}
+  if (!f) return;
+  flSet('fl-add-state', '📷 사진을 준비하는 중…');
+  flPhotoShrink(f, function (url) {
+    if (!url) { flSet('fl-add-state', '사진을 넣지 못했습니다. 다른 사진으로 다시 해 주세요.', true); return; }
+    rkFl.addPhotos[slot] = url;
+    flPaintAddPhotos();
+    flSet('fl-add-state', '📷 ' + (slot === 'front' ? '전면(번호판)' : '측면(차체)') + ' 사진을 넣었어요. [💾 차량 저장]을 누르면 서버에 함께 보관합니다.');
+  });
+}
+function flPaintAddPhotos() {
+  ['front', 'side'].forEach(function (slot) {
+    var host = flE('fl-slot-' + slot);
+    if (!host) return;
+    var u = rkFl.addPhotos[slot];
+    host.innerHTML = u
+      ? ('<img src="' + u + '" alt="' + (slot === 'front' ? '전면' : '측면') + ' 차량 사진"><button type="button" class="fsl-del" onclick="flPhotoDel(\'' + slot + '\')" aria-label="사진 빼기">✕</button>')
+      : '<span>사진 없음</span>';
+  });
+  var cnt = (rkFl.addPhotos.front ? 1 : 0) + (rkFl.addPhotos.side ? 1 : 0);
+  if (flE('fl-add-phn')) flE('fl-add-phn').textContent = cnt + '/2';
+}
+function flPhotoDel(slot) {
+  rkFl.addPhotos[slot] = '';
+  flPaintAddPhotos();
+}
+/* 등록증·번호판 사진 → 차량번호 자동 인식 (Tesseract, 필요할 때만) */
+function flOcrPick(from) {
+  var el = flE(from === 'gal' ? 'fl-ocr-gal' : 'fl-ocr-cam');
+  if (!el) return;
+  try { el.value = ''; } catch (e) {}
+  try { el.click(); } catch (e) { try { el.dispatchEvent(new MouseEvent('click')); } catch (e2) {} }
+  try { setToast(from === 'gal' ? '🖼️ 갤러리에서 자동차등록증이나 번호판 사진을 골라 주세요.' : '📷 자동차등록증이나 번호판이 잘 보이게 찍어 주세요.'); } catch (e) {}
+}
+function flOcrProg(pct, msg) {
+  var box = flE('fl-ocr-prog'), bar = flE('fl-ocr-bar'), tx = flE('fl-ocr-txt');
+  if (box) box.hidden = false;
+  if (bar) bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  if (tx) tx.textContent = msg || ('번호판 읽는 중… ' + Math.round(pct) + '%');
+}
+function flOcrFile(input) {
+  var f = input && input.files && input.files[0];
+  try { if (input) input.value = ''; } catch (e) {}
+  if (!f) return;
+  if (rkFl.ocrBusy) { try { setToast('지금 번호를 읽고 있어요. 잠시만 기다려 주세요.'); } catch (e) {} return; }
+  rkFl.ocrBusy = true;
+  flOcrProg(3, '📷 사진을 준비하고 있어요… 3%');
+  var end = function () { rkFl.ocrBusy = false; };
+  var fail = function (why) {
+    end();
+    if (flE('fl-ocr-prog')) flE('fl-ocr-prog').hidden = true;
+    flSet('fl-add-state', why === 'mini'
+      ? '이 화면(미니앱)에서는 사진 자동 읽기가 막혀 있어요. 차량번호를 직접 넣어 주세요.'
+      : '번호를 읽지 못했어요. 번호판이 크게 보이게 다시 찍거나 직접 입력해 주세요. (등록증 사진도 됩니다)', true);
+  };
+  rkOcrShrink(f, function (img) {
+    flOcrProg(8, '번호 읽는 프로그램을 준비하고 있어요…');
+    rkOcrLoad(function (err) {
+      if (err) { fail(err); return; }
+      var run = null;
+      try {
+        run = Tesseract.recognize(img, 'kor+eng', {
+          logger: function (m) {
+            var st = String((m && m.status) || ''), pr = (m && typeof m.progress === 'number') ? m.progress : 0;
+            if (/recognizing/i.test(st)) flOcrProg(26 + pr * 71, '번호판 글자를 읽는 중… ' + Math.round(26 + pr * 71) + '%');
+            else if (/traineddata|language/i.test(st)) flOcrProg(16, '한글 인식 자료를 준비하고 있어요…');
+          }
+        });
+      } catch (e) { fail('net'); return; }
+      if (!run || !run.then) { fail('net'); return; }
+      run.then(function (r) {
+        end();
+        var text = (r && r.data && r.data.text) || '';
+        var lines = String(text).replace(/\r/g, '').split(/\n+/)
+          .filter(function (x) { return /등록번호|차량번호|차\s*번|번호판/.test(x); }).join(' ');
+        var plate = flPlate(rkPlateOf(lines) || rkPlateOf(text));
+        flOcrProg(100, '✅ 다 읽었어요');
+        setTimeout(function () { if (flE('fl-ocr-prog')) flE('fl-ocr-prog').hidden = true; }, 900);
+        if (plate) {
+          if (flE('fl-add-no')) flE('fl-add-no').value = plate;
+          var model = rkCarWordOf(text);
+          if (model && flE('fl-add-model') && !flE('fl-add-model').value) flE('fl-add-model').value = model;
+          flSet('fl-add-state', '✅ 차량번호 ‘' + plate + '’를 읽어 채웠습니다. 확인하고 [💾 차량 저장]을 눌러 주세요.');
+          try { setToast('📷 번호판에서 ‘' + plate + '’를 읽었습니다.'); } catch (e) {}
+        } else {
+          flSet('fl-add-state', '번호판 글자를 찾지 못했어요. 번호판이 크게 보이게 다시 찍거나 직접 입력해 주세요.', true);
+        }
+      }).catch(function () { fail('net'); });
+    });
+  });
+}
+function flVehPhotos(no) {
+  var host = flE('fl-v-photos');
+  if (!host) return;
+  host.innerHTML = '';
+  if (!rkFl.token || !no) return;
+  flApi('/api/fleet/vehicles', { token: rkFl.token, action: 'photo_get', no: no }).then(function (res) {
+    if (!res.ok) return;
+    var html = '';
+    if (res.data.front) html += '<img src="' + res.data.front + '" alt="전면(번호판) 사진" title="전면 (번호판)">';
+    if (res.data.side) html += '<img src="' + res.data.side + '" alt="측면(차체) 사진" title="측면 (차체·특장)">';
+    host.innerHTML = html;
   });
 }
 
@@ -38732,6 +39555,13 @@ function flOpenVeh(no) {
   flE('fl-v-no').textContent = v.no;
   flE('fl-v-model').textContent = v.model || '';
   flE('fl-v-driver').value = [v.driver, v.phone].filter(Boolean).join(' · ') || '운전자·연락처 미등록';
+  if (flE('fl-v-mgr')) {
+    var mgName = v.manager || rkFl.manager || '', mgTel = v.manager_phone || rkFl.managerPhone || '';
+    flE('fl-v-mgr').textContent = (mgName || mgTel)
+      ? ('🏢 담당자 ' + mgName + (mgTel ? ' · ' + mgTel : '') + ' — 접수·진행·완료를 함께 알립니다')
+      : '🏢 담당자 정보가 없습니다. [← 차량 목록]의 🏢 회사 정보에서 넣어 주세요.';
+  }
+  flVehPhotos(v.no);
   flE('fl-loc').value = '';
   flE('fl-memo').value = '';
   flE('fl-res').hidden = true;
@@ -38850,6 +39680,7 @@ function flDispatch() {
     flSet('fl-veh-state', '');
     var mats = flMatchPartners(loc, svc);
     flE('fl-res').hidden = false;
+    flStageStart();          /* v80 — 1차 15km 부터 3분 텀으로 단계·알림을 센다 */
     flE('fl-res-id').textContent = '접수번호 ' + res.data.id + ' · ' + (res.data.at || flNow());
     flE('fl-res-veh').innerHTML = '<b>' + custEsc(v.no + (v.model ? ' ' + v.model : '')) + '</b> · ' + custEsc(svc) + ' · ' + custEsc(loc);
     flE('fl-res-partner').innerHTML = mats.length
@@ -38889,6 +39720,257 @@ function flVehDeleteGo(no) {
     flView('main');
     try { setToast('🗑 ' + no + ' 차량을 지웠습니다.'); } catch (e) {}
   });
+}
+
+/* ── v80 3단계 반경 배차 · 3자 알림 ──────────────────────────────────
+   · 1차(0~3분) 15km → 2차(3분) 25km → 3차(6분) 35km 로 알림 반경이 넓어진다.
+   · 출동기사(실제 운전자)에게 접수 문자 + 차량 현재 위치 전송 링크 + 출동기사 이동 위치 링크.
+   · 물류 담당자에게 접수·진행·완료 알림 + 이동 위치 링크.
+   · 사장님(010-8753-4982)은 전체 상황판에서 관제만 하고, 수락이 없을 때만 3·6·9분 텀으로 알림.
+   ※ 문자는 폰의 문자 앱을 여는 방식(sms:)이다. 자동 발송 서버는 쓰지 않는다. */
+function flTrackUrl(code) {
+  var base = String(location.origin || '') + String(location.pathname || '/');
+  return base + '?track=' + encodeURIComponent(code || '');
+}
+function flSmsOpen(to, body) {
+  var d = String(to || '').replace(/[^0-9]/g, '');
+  var url = 'sms:' + d + (body ? '?body=' + encodeURIComponent(body) : '');
+  try {
+    var a = document.createElement('a');
+    a.href = url; a.rel = 'noopener';
+    a.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 900);
+  } catch (e) {}
+  try { setToast(d ? ('✉️ ' + rkTelLabel(d) + ' 님께 문자 창을 열었어요.') : '✉️ 문자 창을 열었어요.'); } catch (e2) {}
+  return true;
+}
+function flDispatchBody(who) {
+  var r = rkFl.req || {}, v = rkFl.cur || {};
+  var L = [];
+  L.push('[렉카연대 ' + (who === 'driver' ? '출동 접수' : '법인차량 접수') + ']');
+  L.push('• 접수번호: ' + (r.id || ''));
+  L.push('• 차량: ' + (v.no || '') + (v.model ? ' ' + v.model : ''));
+  L.push('• 고장: ' + (r.svc || ''));
+  L.push('• 위치: ' + (r.loc || ''));
+  if (r.memo) L.push('• 메모: ' + r.memo);
+  if (who === 'driver') {
+    L.push('• 차량 현재 위치 전송: ' + flTrackUrl(r.code) + ' (링크를 열면 지금 위치가 상황실에 전송됩니다)');
+    L.push('• 출동기사 실시간 이동 위치: ' + flTrackUrl(r.code));
+  } else {
+    L.push('• 출동기사 실시간 이동 위치: ' + flTrackUrl(r.code));
+    L.push('• 접수·출동·완료 때마다 다시 알려 드립니다.');
+  }
+  L.push('• 회사: ' + (rkFl.name || '') + ' (' + (rkFl.code || '') + ')');
+  L.push('• 상황실 1599-4984 · 전문상담 010-8753-4982');
+  return L.join(String.fromCharCode(10));
+}
+function flAdminBody() {
+  var r = rkFl.req || {}, v = rkFl.cur || {}, st = rkFl.stage || {};
+  var L = [];
+  L.push('[렉카연대 관리자 알림]');
+  L.push('• ' + (st.needs_admin ? '⚠️ 출동기사 수락이 없습니다' : '출동 진행 알림'));
+  L.push('• 경과: ' + (st.elapsed_min == null ? 0 : st.elapsed_min) + '분 · ' + (st.stage || 1) + '단계 (' + (st.radius_km || 15) + 'km)');
+  L.push('• 접수번호: ' + (r.id || ''));
+  L.push('• 회사: ' + (rkFl.name || '') + ' (' + (rkFl.code || '') + ')');
+  L.push('• 차량: ' + (v.no || '') + (v.model ? ' ' + v.model : ''));
+  L.push('• 기사: ' + ((v.driver || '') + ' ' + (v.phone || '')).trim());
+  L.push('• 담당자: ' + ((v.manager || rkFl.manager || '') + ' ' + (v.manager_phone || rkFl.managerPhone || '')).trim());
+  L.push('• 고장: ' + (r.svc || '') + ' · 위치: ' + (r.loc || ''));
+  L.push('• 이동 위치: ' + flTrackUrl(r.code));
+  return L.join(String.fromCharCode(10));
+}
+function flPaintNotify() {
+  var r = rkFl.req || {}, v = rkFl.cur || {};
+  var drv = String(v.phone || '').replace(/[^0-9]/g, '');
+  var mgr = String(v.manager_phone || rkFl.managerPhone || '').replace(/[^0-9]/g, '');
+  var dA = flE('fl-n-driver'), mA = flE('fl-n-mgr'), tA = flE('fl-n-track');
+  if (dA) {
+    dA.href = 'sms:' + drv + '?body=' + encodeURIComponent(flDispatchBody('driver'));
+    dA.textContent = drv ? '📩 기사님께 접수 문자' : '📩 기사님 연락처가 없어요';
+  }
+  if (mA) {
+    mA.href = 'sms:' + mgr + '?body=' + encodeURIComponent(flDispatchBody('manager'));
+    mA.textContent = mgr ? '📩 담당자님께 알림' : '📩 담당자 연락처가 없어요';
+  }
+  if (tA) tA.href = flTrackUrl(r.code);
+}
+
+/* 배차 단계 — 서버가 계산한 15/25/35km 를 그대로 보여 준다 */
+function flStagePaint(st) {
+  rkFl.stage = st || null;
+  var state = st ? (st.state || 'waiting') : 'waiting';
+  var stage = st ? (st.stage || 1) : 1;
+  var km = st ? (st.radius_km || 15) : 15;
+  var el = st && st.elapsed_min != null ? st.elapsed_min : 0;
+  var steps = document.querySelectorAll('#fl-steps .fl-step');
+  for (var i = 0; i < steps.length; i++) {
+    var isNow = (state === 'waiting' && (i + 1) === stage);
+    var isDone = (state === 'accepted' || state === 'completed') ? true : ((i + 1) < stage);
+    steps[i].className = 'fl-step' + (isNow ? ' on' : (isDone ? ' done' : ''));
+  }
+  if (flE('fl-st-now')) {
+    flE('fl-st-now').textContent = (state === 'accepted' ? '✅ 출동기사 수락 · ' : (state === 'completed' ? '🏁 완료 · ' : (el + '분 · ')))
+      + (stage + '단계 ' + km + 'km');
+  }
+  if (flE('fl-st-note')) {
+    flE('fl-st-note').textContent = state === 'accepted'
+      ? '출동기사님이 수락했습니다. 이제 이동 위치만 확인하면 됩니다.'
+      : (state === 'completed' ? '출동이 완료됐습니다. 현장 완료를 등록해 주세요.'
+        : (stage === 1
+          ? '반경 15km 안 출동기사님께 알림 — 3분 안에 수락이 없으면 25km로 넓힙니다.'
+          : (stage === 2
+            ? '반경 25km로 넓혔습니다 — 6분이 되면 35km로 한 번 더 넓힙니다.'
+            : '반경 35km까지 넓혔습니다 — 수락 전까지 3분 텀으로 사장님께 알립니다.')));
+  }
+  var al = flE('fl-alert');
+  if (al) {
+    if (state === 'accepted' || state === 'completed') {
+      al.className = 'fl-alert ok';
+      al.textContent = state === 'completed' ? '🏁 출동 완료 — 사장님 알림은 울리지 않습니다.' : '✅ 출동기사 수락 완료 — 사장님 알림은 울리지 않습니다.';
+    } else if (st && st.needs_admin) {
+      al.className = 'fl-alert';
+      al.textContent = '⚠️ ' + (st.elapsed_min || 0) + '분째 수락이 없습니다 — 반경 ' + km + 'km로 넓혔고, 사장님(010-8753-4982) 알림 대상입니다.';
+    } else {
+      al.className = 'fl-alert ok';
+      al.textContent = '출동기사 수락을 기다리고 있어요. 수락되면 사장님 알림은 울리지 않습니다.';
+    }
+  }
+  var ab = flE('fl-n-admin');
+  if (ab) {
+    var on = !!(st && st.needs_admin);
+    ab.classList.toggle('off', !on);
+    ab.textContent = on
+      ? ('🔔 사장님 알림' + (st.next_alert_min ? ' (' + (st.elapsed_min || 0) + '/' + st.next_alert_min + '분)' : ''))
+      : '🔔 사장님 알림';
+  }
+  var ac = flE('fl-n-accept');
+  if (ac) {
+    var acc = !!(st && (st.accepted_at || st.accepted_at === '0' || st.state === 'accepted'));
+    ac.textContent = acc ? '✅ 수락 완료' : '✅ 출동기사 수락';
+    ac.disabled = !!acc;
+  }
+}
+function flStageStart() {
+  flStageStop();
+  rkFl.lastAdminAt = 0;
+  flStagePaint(null);
+  flPaintNotify();
+  flStageTick();
+  rkFl.stageTimer = setInterval(flStageTick, 15000);
+}
+function flStageStop() {
+  if (rkFl.stageTimer) { clearInterval(rkFl.stageTimer); rkFl.stageTimer = 0; }
+}
+function flStageTick() {
+  if (!rkFl.token || !rkFl.req || !rkFl.req.id) return;
+  flApi('/api/fleet/dispatch/status', { token: rkFl.token, id: rkFl.req.id }).then(function (res) {
+    if (!res.ok) return;
+    flStagePaint(res.data);
+    if (res.data.new_alerts && res.data.new_alerts.length) {
+      try { setToast('🔔 ' + res.data.new_alerts[res.data.new_alerts.length - 1] + '분 — 출동기사 수락이 없어 사장님 알림 시간입니다.'); } catch (e) {}
+    }
+    if (res.data.state === 'accepted' || res.data.state === 'completed') flStageStop();
+    flBoardLoad(true);
+  });
+}
+function flAccept(btn) {
+  if (!rkFl.token || !rkFl.req || !rkFl.req.id) return;
+  if (btn && btn.disabled) return;
+  var who = (rkFl.cur && rkFl.cur.driver) || '';
+  flApi('/api/fleet/dispatch/accept', { token: rkFl.token, id: rkFl.req.id, by: who, phone: (rkFl.cur && rkFl.cur.phone) || '' }).then(function (res) {
+    if (!res.ok) { try { setToast(flErrMsg(res.data.error)); } catch (e) {} return; }
+    flStagePaint(res.data);
+    flStageStop();
+    try { setToast('✅ 출동기사 수락으로 기록했습니다. 사장님 알림은 멈춥니다.'); } catch (e2) {}
+  });
+}
+function flAdminAlert(btn) {
+  var st = rkFl.stage || {};
+  if (!st.needs_admin) {
+    try { setToast('아직 3분이 지나지 않았습니다. 수락이 없으면 3분 뒤부터 사장님 알림을 보냅니다.'); } catch (e) {}
+    return;
+  }
+  var now = Date.now();
+  if (rkFl.lastAdminAt && now - rkFl.lastAdminAt < 170000) {
+    var left = Math.ceil((170000 - (now - rkFl.lastAdminAt)) / 1000);
+    try { setToast('사장님 알림은 3분 텀입니다. ' + left + '초 뒤에 다시 보낼 수 있어요.'); } catch (e2) {}
+    return;
+  }
+  rkFl.lastAdminAt = now;
+  rkFl.adminSent = (rkFl.adminSent || 0) + 1;
+  flSmsOpen(FL_ADMIN_PHONE, flAdminBody());
+}
+
+/* ── 🛡️ 관리자 상황판 — 전체 출동을 조용히 관제, 미수락·지연만 강조 ── */
+function flBoardToggle() {
+  var box = flE('fl-board');
+  if (!box) return;
+  rkFl.boardOpen = box.hidden;
+  box.hidden = !rkFl.boardOpen;
+  var b = flE('fl-board-btn');
+  if (b) b.classList.toggle('on', rkFl.boardOpen);
+  if (rkFl.boardOpen) flBoardLoad(false);
+}
+function flBoardLoad(quiet) {
+  if (!rkFl.token) return;
+  flApi('/api/fleet/dispatch/board', { token: rkFl.token }).then(function (res) {
+    if (!res.ok) { if (!quiet) flSet('fl-board-state', flErrMsg(res.data.error), true); return; }
+    rkFl.board = res.data.items || [];
+    flBoardPaint(res.data);
+  });
+}
+function flBoardPaint(d) {
+  var badge = flE('fl-board-badge'), sum = flE('fl-board-sum'), list = flE('fl-board-list');
+  var need = (d && d.needs_admin) || 0;
+  if (badge) { badge.hidden = !need; badge.textContent = String(need); }
+  if (sum) sum.textContent = '출동 ' + ((d && d.count) || 0) + '건 · 미수락/지연 ' + need + '건';
+  if (!list) return;
+  var items = rkFl.board || [];
+  if (!items.length) {
+    list.innerHTML = '<div class="fl-empty">지금 진행 중인 법인 출동이 없습니다. 접수된 출동은 여기에서 단계·경과를 조용히 확인하실 수 있습니다.</div>';
+    return;
+  }
+  list.innerHTML = items.map(function (it) {
+    var st = it.state === 'accepted' ? '✅ 수락 ' + (it.accepted_by || '')
+      : (it.state === 'completed' ? '🏁 완료' : (it.elapsed_min + '분 · ' + it.stage + '단계 ' + it.radius_km + 'km'));
+    return '<button type="button" class="bd-item' + (it.needs_admin ? ' need' : '') + '" onclick="flBoardPick(\'' + custEsc(String(it.id).replace(/'/g, '')) + '\')">'
+      + '<span class="bd-l1">' + (it.needs_admin ? '⚠️ ' : '') + custEsc(it.vehicle_no || '') + ' · ' + custEsc(it.service || '') + '</span>'
+      + '<span class="bd-l2">' + custEsc(it.company || '') + ' · ' + custEsc(it.driver || '') + ' · ' + st
+      + (it.needs_admin ? ' · 사장님 알림 대상' : '') + '</span></button>';
+  }).join('');
+}
+function flBoardPick(id) {
+  var items = rkFl.board || [], it = null, i;
+  for (i = 0; i < items.length; i++) { if (items[i].id === id) { it = items[i]; break; } }
+  if (!it) return;
+  var v = null;
+  for (i = 0; i < rkFl.vehicles.length; i++) { if (flPlate(rkFl.vehicles[i].no) === flPlate(it.vehicle_no)) { v = rkFl.vehicles[i]; break; } }
+  rkFl.cur = v || {no: it.vehicle_no, model: it.vehicle_model, driver: it.driver, phone: it.phone,
+                   manager: it.manager, manager_phone: it.manager_phone};
+  rkFl.req = {id: it.id, at: it.at, svc: it.service, loc: it.location, memo: it.symptom, code: it.loc_code};
+  rkFl.svc = it.service || '';
+  flE('fl-v-no').textContent = it.vehicle_no || '';
+  flE('fl-v-model').textContent = it.vehicle_model || '';
+  flE('fl-v-driver').value = [it.driver, it.phone].filter(Boolean).join(' · ') || '운전자·연락처 미등록';
+  if (flE('fl-v-mgr')) {
+    flE('fl-v-mgr').textContent = '🏢 담당자 ' + (it.manager || rkFl.manager || '')
+      + (it.manager_phone ? ' · ' + it.manager_phone : '') + ' — 접수·진행·완료를 함께 알립니다';
+  }
+  flVehPhotos(it.vehicle_no);
+  flSvcBuild('fl-svc', RK_FL_SVC, it.service || '', 'flPickSvc');
+  flE('fl-loc').value = it.location || '';
+  flE('fl-memo').value = it.symptom || '';
+  flSet('fl-veh-state', '');
+  flSet('fl-geo-state', '');
+  flE('fl-res').hidden = false;
+  flE('fl-res-id').textContent = '접수번호 ' + it.id + ' · ' + (it.at || '');
+  flE('fl-res-veh').innerHTML = '<b>' + custEsc(it.vehicle_no || '') + '</b> · ' + custEsc(it.service || '') + ' · ' + custEsc(it.location || '');
+  flE('fl-res-partner').innerHTML = '⭐ 렉카연대 상황실 <b>1599-4984</b>에서 배차합니다';
+  flE('fl-res-saved').innerHTML = '☁️ 서버에 접수 저장됨 · 실시간 위치 코드 <b>' + custEsc(it.loc_code || '—') + '</b>';
+  flView('veh');
+  flStageStart();
+  flStagePaint(it);
 }
 
 /* ── 현장 완료 → 서버 자동 백업 ───────────────────────────────────────── */
@@ -39002,6 +40084,9 @@ function flDoneSend() {
       return;
     }
     flSet('fl-d-state', '✅ 서버 백업 완료 · ' + res.data.id + ' · 사진 ' + (res.data.photo_count || 0) + '장 · ' + (res.data.at || flNow()));
+    flStageStop();
+    try { flStagePaint({state: 'completed', stage: 3, radius_km: 35, elapsed_min: (rkFl.stage && rkFl.stage.elapsed_min) || 0}); } catch (eSc) {}
+    try { flBoardLoad(true); } catch (eBl) {}
     flQueueSave({ id: res.data.id, at: res.data.at, vehicle_no: rec.vehicle_no, service: rec.service, keys: rec.keys, saved: true });
     try { setToast('☁️ 현장 완료를 서버에 백업했습니다.'); } catch (e) {}
     try { if (window.__rkStat) window.__rkStat('fleet_done', rec.service); } catch (e2) {}
