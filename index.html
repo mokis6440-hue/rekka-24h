@@ -23788,16 +23788,17 @@ function rkHornTone(ctx, level) {
   hp.connect(master);
   master.connect(ctx.destination);
   var oscs = [];
-  /* 빵~ · 빵~ · 빠아앙~  [시작(초), 길이(초), 세기] */
-  var plan = [[0, 0.30, 1], [0.62, 0.34, 1], [1.35, 1.15, 1.05]];
+  /* 빠~~~~앙 여운 있게 길게 울리고 서서히 사라진다 [시작(초), 길이(초), 세기] */
+  var plan = [[0, 2.35, 1.08]];
   var tones = [[185, 1], [233, 0.92], [277, 0.78]];
   for (var b = 0; b < plan.length; b++) {
     var start = t0 + plan[b][0], dur = plan[b][1], amp = plan[b][2];
+    var tail = Math.min(0.95, dur * 0.42);
     var bg = ctx.createGain();
     bg.gain.setValueAtTime(0.0001, start);
-    bg.gain.linearRampToValueAtTime(0.60 * amp, start + 0.018);      /* 공기 밸브가 확 열리는 순간 */
-    bg.gain.setValueAtTime(0.60 * amp, start + dur - 0.10);
-    bg.gain.linearRampToValueAtTime(0.0001, start + dur);            /* 숨이 끊기듯 짧게 닫힌다 */
+    bg.gain.linearRampToValueAtTime(0.65 * amp, start + 0.025);      /* 공기 밸브가 확 열리는 순간 */
+    bg.gain.setValueAtTime(0.65 * amp, start + dur - tail);
+    bg.gain.exponentialRampToValueAtTime(0.0001, start + dur);       /* 여운 있게 서서히 사라진다 */
     bg.connect(lp);
     for (var v = 0; v < tones.length; v++) {
       for (var d = 0; d < 2; d++) {                                  /* 미세하게 어긋난 두 겹 — 공간감 */
@@ -23805,8 +23806,9 @@ function rkHornTone(ctx, level) {
         try { o.type = (d === 0) ? 'sawtooth' : 'square'; } catch (eo) {}
         var base = tones[v][0] * (d === 0 ? 1 : 1.004);
         o.frequency.setValueAtTime(base, start);
-        if (dur > 0.6) {                                             /* 긴 혼은 살짝 처지며 멀어진다 */
-          o.frequency.linearRampToValueAtTime(base * 0.985, start + dur);
+        if (dur > 0.6) {                                             /* 끝 여운에서 살짝 처지며 멀어진다 */
+          o.frequency.setValueAtTime(base, start + dur - tail);
+          o.frequency.linearRampToValueAtTime(base * 0.978, start + dur);
         }
         var og = ctx.createGain();
         og.gain.setValueAtTime(tones[v][1] * (d === 0 ? 0.55 : 0.28), start);
