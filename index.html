@@ -13043,7 +13043,8 @@
         <input type="tel" class="tip-inp" id="tip-tel" placeholder="제보자 연락처 (선택 · 내 차 등록 번호 자동 채움)" style="margin-top:6px;">
       </div>
       <div class="tip-acts">
-        <button type="button" class="tip-send" onclick="tipSend()">🚨 렉카연대 상황실에 사고 제보 보내기</button>
+        <button type="button" class="tip-send" onclick="tipSend()">🚨 위치기반 지역 업체 자동지령 · 상황실 제보</button>
+        <div id="tip-dsp-res" hidden style="grid-column:1/-1;padding:10px 12px;border:1.5px solid #fda4af;border-radius:12px;background:#fff;font-size:12.5px;line-height:1.45;color:#0f172a;"></div>
         <a class="tip-call" href="tel:15994984">📞 1599-4984 바로 전화 제보</a>
       </div>
     </div>
@@ -37410,11 +37411,33 @@ function tipSend() {
       rkLearnLog('accident_tip', summary, { tags: tags, loc: loc, lat: tipState.lat, lon: tipState.lon, photoCount: tipState.photos.length });
     }
   } catch (e) {}
-  setToast('🚨 사고 목격 제보를 상황실에 접수했어요!');
+  setToast('🚨 위치 기반 지역 출동업체 자동지령 중…');
+  var box = custE('tip-dsp-res');
+  if (box) { box.hidden = false; box.innerHTML = '⏳ 해당 지역 출동 업체를 자동으로 찾고 있어요…'; }
   try {
-    var smsHref = 'sms:01087534982' + (/iPad|iPhone|iPod/.test(navigator.userAgent || '') ? '&' : '?') + 'body=' + encodeURIComponent(summary);
-    setTimeout(function () { location.href = smsHref; }, 250);
-  } catch (e2) {}
+    fetch('https://rekka-fleet.mokis6440.workers.dev/api/tip/dispatch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ loc: loc, lat: tipState.lat, lon: tipState.lon, tags: tags, memo: memo, tel: tel })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      var m = (d && d.matched && d.matched.length) ? d.matched[0] : null;
+      var line = m
+        ? ('✅ <b>자동지령 접수 완료</b> · 매칭 업체: <b>' + m.name + '</b> (' + (m.area || '해당 지역') + (m.tel ? ' · ' + m.tel : '') + ')')
+        : '✅ <b>상황실 긴급지령 접수 완료</b> (해당 지역 등록 업체 대기 · 1599-4984 직통 배차)';
+      if (box) {
+        var extra = (m && m.tel)
+          ? '<div style="margin-top:6px;display:flex;gap:6px;"><a href="tel:' + m.tel.replace(/[^0-9]/g, '') + '" style="flex:1;text-align:center;padding:8px;border-radius:9px;background:#be123c;color:#fff;font-weight:900;text-decoration:none;">📞 매칭업체 통화</a><a href="sms:' + m.tel.replace(/[^0-9]/g, '') + '?body=' + encodeURIComponent(summary) + '" style="flex:1;text-align:center;padding:8px;border-radius:9px;border:1.5px solid #be123c;color:#be123c;font-weight:900;text-decoration:none;">📩 위치 문자</a></div>'
+          : '';
+        box.innerHTML = line + extra;
+      }
+      var finalBody = summary + (m ? ('\n[자동지령 매칭: ' + m.name + (m.tel ? ' / ' + m.tel : '') + ']') : '');
+      var smsHref = 'sms:01087534982' + (/iPad|iPhone|iPod/.test(navigator.userAgent || '') ? '&' : '?') + 'body=' + encodeURIComponent(finalBody);
+      try { location.href = smsHref; } catch (e2) {}
+    })['catch'](function () {
+      var smsHref = 'sms:01087534982' + (/iPad|iPhone|iPod/.test(navigator.userAgent || '') ? '&' : '?') + 'body=' + encodeURIComponent(summary);
+      try { location.href = smsHref; } catch (e2) {}
+    });
+  } catch (e3) {}
 }
 
 function openCustReg(voice) {
