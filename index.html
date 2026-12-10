@@ -15410,7 +15410,7 @@ function rkHomeReset() {
 /* v74 — 상담·계속 듣기 중에도 가장 먼저 알아들을 이동 명령만 골라낸다 */
 function rkNavCmdOf(text) {
   var k = rkCmdOf(text);
-  return (k === 'home' || k === 'closeall' || k === 'back') ? k : '';
+  return (k === 'home' || k === 'closeall' || k === 'back' || k === 'closewin') ? k : '';
 }
 
 /* 명령 실행 — close(창 닫기) | closeall(모두 닫고 첫 화면) | back(한 단계 뒤로) | home(첫 화면) */
@@ -23503,7 +23503,7 @@ function rkRtStart() {
                 setRtSub('🗣️ ' + ut);
                 try { if (typeof enterChat === 'function') enterChat(); } catch (eEn) {}
                 addBub('user', ut);
-                if (/^(?:그만|종료|닫아|닫기|취소)$/.test(ut.replace(/\s+/g, ''))) { rkRtStop(false); return; }
+                if (/^(?:그만|종료|취소)$/.test(ut.replace(/\s+/g, ''))) { rkRtStop(false); return; }
                 try {
                   var navK = typeof rkNavCmdOf === 'function' ? rkNavCmdOf(ut) : '';
                   if (navK && typeof rkCmdRun === 'function') { rkCmdRun(navK); return; }
@@ -23617,7 +23617,7 @@ function rkRtStart() {
                     say('카메라 실행했습니다. 필요한 것이 있으면 말씀해 주세요.');
                     return;
                   }
-                  if (/^(?:표준요금계산서|요금계산서|계산서\s*(?:열어|열기|실행|페이지)?)$/.test(ut.replace(/[.!?]/g, '').trim())) {
+                  if (/^(?:표준\s*요금\s*계산서|요금\s*계산서|계산서)\s*(?:열어|열기|실행|페이지)?(?:\s*줘|\s*주세요)?$/.test(ut.replace(/[.!?,\s]+/g, ' ').trim())) {
                     if (typeof openCalc === 'function') openCalc();
                     say('표준요금계산서 페이지를 열어 드렸습니다. 필요한 것이 있으면 말씀해 주세요.');
                     return;
@@ -37831,7 +37831,7 @@ function rkEmergRun(text) {
   }
 
   /* v303 — '표준요금계산서' 말하면 계산서 페이지 열고 간결히 안내 */
-  if (/^(?:표준요금계산서|요금계산서|계산서\s*(?:열어|열기|실행|페이지)?)$/.test(low.replace(/[.!?]/g, '').trim())) {
+  if (/^(?:표준\s*요금\s*계산서|요금\s*계산서|계산서)\s*(?:열어|열기|실행|페이지)?(?:\s*줘|\s*주세요)?$/.test(low.replace(/[.!?,\s]+/g, ' ').trim())) {
     awaiting = '';
     if (typeof openCalc === 'function') openCalc();
     say('표준요금계산서 페이지를 열어 드렸습니다. 필요한 것이 있으면 말씀해 주세요.');
