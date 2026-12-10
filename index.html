@@ -16119,10 +16119,10 @@ function addBub(kind, text) {
   if (d._veh || (kind === 'ai' && !loading && String(text == null ? '' : text).trim())) appendSaveImgAction(d);
   try { refreshLastBotActions(); } catch (e) {}
   /* v77 — 자막으로 답한 뒤 '음성으로 실행'이 꺼져 있으면 한 번 '서로 대화할까요?' 하고 물어본다 */
-  try { if (kind === 'ai' && !loading && String(text == null ? '' : text).trim()) rkChatAskSchedule(); } catch (eCA) {}
+  try { if (kind === 'ai' && !loading && !(typeof rkRtActive !== 'undefined' && rkRtActive) && String(text == null ? '' : text).trim()) rkChatAskSchedule(); } catch (eCA) {}
   /* v180·v181 — 무음/텍스트 대화 중에도 음성이 가능해지면 말로 할 수 있다고 작은 글씨 팝업으로 조용히 안내하고, 떠 있는 동안 '네/응/그래' 들으면 음성 전환 */
   try {
-    if (kind === 'ai' && !loading && !rkHfOn && !d.classList.contains('hello')
+    if (kind === 'ai' && !loading && !rkHfOn && !(typeof rkRtActive !== 'undefined' && rkRtActive) && !d.classList.contains('hello')
         && (!window._rkVoiceHintAt || Date.now() - window._rkVoiceHintAt > 120000)
         && ((typeof rkQuietMeetingUntil !== 'undefined' && Date.now() < rkQuietMeetingUntil) || rkChatAskAsked)) {
       window._rkVoiceHintAt = Date.now();
@@ -22339,7 +22339,7 @@ function rkChatAskBegin() {
   } catch (eS) { rkChatAskStop(); }
 }
 function rkChatAskListen() {
-  if (!rkChatAskWait || rkHfOn) return;
+  if ((typeof rkRtActive !== 'undefined' && rkRtActive) || !rkChatAskWait || rkHfOn) return;
   if (Date.now() > rkChatAskEndAt) { rkChatAskTimeout(); return; }
   var SR = rkHfSpeech();
   if (!SR) { rkChatAskStop(); return; }
@@ -23494,7 +23494,7 @@ function rkRtFixHeard(s) {
     .replace(/아이시|아이씨/g, 'IC')
     .replace(/보통\s*(?:처리하는|차량)/g, '1톤 차량')
     .replace(/오\s*톤/g, '5톤').replace(/삼\s*톤/g, '3톤').replace(/일\s*톤/g, '1톤')
-    .replace(/이\s*톤/g, '2톤').replace(/사\s*톤/g, '4톤').replace(/십\s*톤/g, '10톤');
+    .replace(/이\s*톤/g, '2톤').replace(/(?:사\s*톤|사\s*턴)/g, '4톤').replace(/육\s*톤/g, '6톤').replace(/팔\s*톤/g, '8톤').replace(/십\s*톤/g, '10톤');
 }
 /* OpenAI 목소리 하나로만 읽는다 — 지금 문장을 그대로 읽으라는 단일 요청 */
 function rkRtSpeakNow(text) {
@@ -23552,6 +23552,7 @@ function rkRtRunJob(job) {
   try { args = job.args ? (typeof job.args === 'string' ? JSON.parse(job.args) : job.args) : {}; } catch (eA) { args = {}; }
   var q = String((args && (args.query || args.q || args.command)) || '').trim();
   if (!q) q = String((args && args.action) || '').trim();
+  try { if (typeof rkRtFixHeard === 'function') q = rkRtFixHeard(q); } catch (eFixQ) {}
   if (!q) { rkRtToolOutput(cid, '무엇을 실행할지 알아듣지 못했습니다. 고객에게 한 번 더 짧게 물어보세요.'); return; }
   try {
     var cmdQ = (typeof rkCmdOf === 'function') ? rkCmdOf(q) : '';
@@ -23656,7 +23657,7 @@ function rkRtStart() {
     return;
   }
   rkRtActive = true;
-  try { if (rkHfOn) rkHfSet(false); rkHfStopRec(); rkHfBargeStop(); rkHfPaint(); } catch (ehf2) {}
+  try { if (rkHfOn) rkHfSet(false); rkHfStopRec(); rkHfBargeStop(); if (typeof rkChatAskStop === 'function') rkChatAskStop(); if (typeof rkStandbyStop === 'function') rkStandbyStop(); rkHfPaint(); } catch (ehf2) {}
   try { if (typeof enterChat === 'function') enterChat(); } catch (eEc0) {}
   try {
     var tl = document.querySelector('.talk-label');
