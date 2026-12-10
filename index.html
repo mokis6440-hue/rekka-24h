@@ -38524,7 +38524,7 @@ updateReportPreview();
         var hasSheet = !!document.querySelector('[role="dialog"]:not([hidden]), .call-ask:not([hidden])');
         if (!inChat && !hasSheet) return;
         var busyTts = (typeof rkTts !== 'undefined' && rkTts && rkTts.on);
-        var busyMic = (typeof listening !== 'undefined' && listening) || (typeof rkChatAskWait !== 'undefined' && rkChatAskWait);
+        var busyMic = (typeof rkRtActive !== 'undefined' && rkRtActive) || (typeof rkRtInAction !== 'undefined' && rkRtInAction) || (typeof window._rkRtPending !== 'undefined' && window._rkRtPending > 0) || (typeof listening !== 'undefined' && listening) || (typeof rkChatAskWait !== 'undefined' && rkChatAskWait);
         var ae = document.activeElement;
         var typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && String(ae.value || '').trim().length > 0;
         if (busyTts || busyMic || typing) {
