@@ -8133,7 +8133,8 @@
 
   /* 입력창 아래 한 줄: 외국어 상담 안내(작은 글씨 깔끔한 막대바) */
   .lang-line {
-    margin-top: 6px;
+    box-sizing: border-box;
+    margin-top: 4px;
     width: 100%;
     padding: 7px 12px;
     border-radius: 999px;
@@ -8157,9 +8158,8 @@
   .toast:empty { display: none; }
   @media (max-width: 899px) {
     body:not(.chatting):not(.kb-open) .page { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
-    body:not(.chatting):not(.kb-open) .center { justify-content: space-between; padding: 2px 0 6px; }
-    body:not(.chatting):not(.kb-open) .center-spacer { flex: 0.35 1 4px; }
-    body:not(.chatting):not(.kb-open) .center-spacer.tail { flex: 0.5 1 6px; }
+    body:not(.chatting):not(.kb-open) .center { flex: 1 0 auto; justify-content: space-evenly; gap: 4px; padding: 2px 0; }
+    body:not(.chatting):not(.kb-open) .center-spacer { display: none; }
   }
   .below-toggle {
     width: 100%;
@@ -11314,7 +11314,7 @@
     body:not(.chatting) .tv-frame { max-height: none; aspect-ratio: 16 / 9; }
     body:not(.chatting) .tv-frame .tv-video { object-fit: contain; clip-path: inset(0 round 18px); transition: opacity 0.65s ease, transform 1.4s ease; }
     body:not(.chatting) .tv-frame.tv-drama .tv-video { object-fit: cover; transform: scale(1.08); transition: opacity 0.65s ease, transform 2.2s ease; }
-    body:not(.chatting) .bottom { gap: 10px; padding-bottom: 6px; }
+    body:not(.chatting) .bottom { margin-top: 4px; gap: 8px; padding-bottom: 4px; }
     body:not(.chatting) .live-cta { margin-top: 14px; }
     .loc-cta { min-height: 50px; margin-top: 2px; }
     .fleet-cta { margin-top: 18px; position: relative; }
@@ -12094,7 +12094,7 @@
     <a class="big-call" id="main-call" href="tel:15994984" onclick="return openCallAsk(event)" aria-label="대표번호 1599-4984 — 전문상담이 필요하신지 먼저 묻습니다"><span class="call-tx">대표번호 1599-4984</span><span class="talk-wave call-logo" aria-hidden="true"><img class="talk-logo" src="assets/logo.png" width="30" height="30" alt=""></span></a>
 
     <button type="button" class="below-toggle" id="below-toggle" onclick="toggleBelowFold()" aria-expanded="false" aria-controls="below-fold">
-      <span class="bt-list">내 차 등록 · 출동 업체 · 법인·물류 · 실시간 위치 · 계산서·동의서 · 피드백 · FAQ · 이용방법</span>
+      <span class="bt-list">내 차 등록 · 출동 업체 · 법인·물류 · 실시간 위치 · 계산서·동의서 · 피드백 · 카메라 · 전화 · 음성대화 · FAQ · 이용방법</span>
     </button>
 
     <div class="toast" id="sms-toast"></div>
@@ -12129,6 +12129,12 @@
       <span class="fb-tx"><b>개선할 부분 · 피드백 해주세요</b><span>매일 밤 23:30 지정된 시간에 자동 업데이트 · 불편한 점·필요한 기능을 알려 주시면 바로 반영합니다</span></span>
       <span class="fb-arw" aria-hidden="true">›</span>
     </button>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+      <button type="button" class="reg-btn" onclick="openVisionSheet()" style="padding:10px 6px;font-size:12px;">📷 카메라</button>
+      <button type="button" class="reg-btn" onclick="return openCallAsk(event)" style="padding:10px 6px;font-size:12px;">📞 전화</button>
+      <button type="button" class="reg-btn" onclick="startListening()" style="padding:10px 6px;font-size:12px;">🎙️ 음성대화</button>
+    </div>
 
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico">📄</span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
@@ -12823,19 +12829,19 @@
       <h3 class="rg-title" id="gd-title">📖 렉카연대 24시 앱 이용방법</h3>
       <button type="button" class="rg-x" onclick="closeGuideSheet()" aria-label="이용방법 창 닫기">✕</button>
     </div>
-    <p class="rg-sub" style="margin:0 0 8px;">원하는 탭을 누르거나 아래 검색창에 키워드를 입력하면 <b>106가지 실전 사용법</b> 중 바로 찾아 실행해 드립니다.</p>
+    <p class="rg-sub" style="margin:0 0 8px;">원하는 탭을 누르거나 아래 검색창에 키워드를 입력하면 <b>109가지 실전 사용법</b> 중 바로 찾아 실행해 드립니다.</p>
     <div style="display:flex;gap:6px;margin-bottom:10px;">
-      <input type="search" id="gd-q" class="tip-inp" placeholder="🔍 예: 타임마크, 야간 할증, 윙바디, 전화, 구난동의서, 정체..." autocomplete="off" oninput="guideSearch(this.value)" style="flex:1;">
+      <input type="search" id="gd-q" class="tip-inp" placeholder="🔍 예: 음성대화, 카메라, 전화, 타임마크, 야간 할증, 구난동의서..." autocomplete="off" oninput="guideSearch(this.value)" style="flex:1;">
       <button type="button" onclick="document.getElementById('gd-q').value='';guideSearch('');" style="padding:0 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">초기화</button>
     </div>
     <div class="cr-tabs" role="tablist" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;">
       <button type="button" class="cr-tab on" id="gd-t-install" role="tab" aria-selected="true" onclick="guideTab('install')">📲 설치·시작</button>
-      <button type="button" class="cr-tab" id="gd-t-talk" role="tab" aria-selected="false" onclick="guideTab('talk')">🎙️ 대화·물어보기</button>
+      <button type="button" class="cr-tab" id="gd-t-talk" role="tab" aria-selected="false" onclick="guideTab('talk')">🎙️ 음성대화</button>
       <button type="button" class="cr-tab" id="gd-t-call" role="tab" aria-selected="false" onclick="guideTab('call')">📞 전화·검색</button>
-      <button type="button" class="cr-tab" id="gd-t-photo" role="tab" aria-selected="false" onclick="guideTab('photo')" style="line-height:1.15;padding-top:6px;padding-bottom:6px;">📷 사진·판독<br><span style="font-size:10px;font-weight:600;opacity:.85;">카메라·위치·번역</span></button>
+      <button type="button" class="cr-tab" id="gd-t-photo" role="tab" aria-selected="false" onclick="guideTab('photo')" style="line-height:1.15;padding-top:6px;padding-bottom:6px;">📷 카메라·사진<br><span style="font-size:10px;font-weight:600;opacity:.85;">판독·위치·번역</span></button>
       <button type="button" class="cr-tab" id="gd-t-fee" role="tab" aria-selected="false" onclick="guideTab('fee')">🧮 요금·비용안내</button>
       <button type="button" class="cr-tab" id="gd-t-role" role="tab" aria-selected="false" onclick="guideTab('role')">👤 고객·출동자</button>
-      <button type="button" class="cr-tab" id="gd-t-all" role="tab" aria-selected="false" onclick="guideTab('all')" style="grid-column:1/-1;background:#eff6ff;border-color:#93c5fd;color:#1e40af;">💯 전체 106가지 실전 사용법 (검색 · 터치 시 바로 실행)</button>
+      <button type="button" class="cr-tab" id="gd-t-all" role="tab" aria-selected="false" onclick="guideTab('all')" style="grid-column:1/-1;background:#eff6ff;border-color:#93c5fd;color:#1e40af;">💯 전체 109가지 실전 사용법 (검색 · 터치 시 바로 실행)</button>
     </div>
 
     <div id="gd-p-install" class="gd-pane" style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
@@ -12866,10 +12872,13 @@
         <b>1. 🎙️ 음성으로 실행 (계속 듣기)</b><br>
         가운데 <b>🎙️ 음성으로 실행</b> 스위치를 켜 두면 매번 누르지 않아도 말할 때마다 바로 듣고 답합니다.
       </div>
-      <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
-        <b>2. 실시간 반응형 상담 막대</b><br>
-        <b>실시간 반응형 이제 말로 다한다</b> 버튼을 한 번 누르고 말씀하시면 바로 음성으로 답변·실행합니다.
+      <div style="padding:11px 12px;border-radius:12px;background:#ecfdf5;border:1px solid #86efac;">
+        <b>2. 🎙️ 실시간 음성대화 사용법 (사람처럼 자연스러운 대화)</b><br>
+        • <b>실시간 반응형 이제 말로 다한다</b> 막대를 한 번 누르면 AI와 통화하듯 바로 음성대화가 시작됩니다.<br>
+        • <b>말로 다 되는 기능</b>: 현재 GPS 위치 기반 <b>주변 주유소·맛집·병원·날씨·도로 정체</b> 질문은 물론, <b>"티맵 켜줘"</b>, <b>"사진 분석"</b>, <b>"외국어 번역"</b>, <b>"구난동의서 열어"</b>, <b>"전화 연결"</b>까지 앱의 모든 화면과 실행을 말만으로 처리합니다.<br>
+        • <b>주변 소음·회의 무음 모드</b>: 여러 사람 목소리가 겹치면 <b>자동 무음(글자 전용)</b>으로 전환해 방해하지 않으며, 끝내려면 <b>"대화 종료"</b>·<b>"창 닫기"</b>라고 말하거나 버튼을 누르세요.
       </div>
+      <button type="button" onclick="closeGuideSheet();startListening();" style="padding:11px;border:none;border-radius:11px;background:#059669;color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;">🎙️ 실시간 음성대화 바로 시작</button>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>3. 💬 대화창(글로 물어보기) · 양방향 통역</b><br>
         아래 입력칸에 궁금한 점을 직접 적고 <b>보내기</b>를 누르세요. (예: <code>5톤 45km 야간 요금</code>, <code>구난동의서 열어줘</code>)<br>
@@ -13029,6 +13038,9 @@ var RK_GUIDE_105 = [
   ['설치·화면', '바탕화면 아이콘으로 원터치 실행', '홈 화면 아이콘 터치 시 주소 입력 없이 전체화면 실행', ''],
   ['설치·화면', '이미 설치된 폰 팝업 숨김', '앱이 설치된 기기에서는 설치 안내 배너가 자동으로 숨겨집니다', ''],
 
+  ['대화·음성', '실시간 음성대화 사용법 (AI 통화형 상담)', '실시간 반응형 버튼으로 끊김 없이 대화 · GPS 위치·주유소·맛집·네비·창 열기 모두 말로 실행', 'fn:startListening'],
+  ['사진·위치', '카메라 사용법 (촬영 · AI 판독 · 번역)', '📷 현장 카메라 · 최대 20장 AI 사진 판독 · 타임마크 · 외국어 간판·부품 사진 번역', 'fn:openVisionSheet'],
+  ['전화·검색', '전화 이용방법 (대표번호 · 상황실 · 음성)', '1599-4984 대표번호 · 010-4949-1079 상황실 · 010-8753-4982 관리자 · 말로 전화걸기', 'fn:openCallAsk'],
   ['대화·음성', '음성으로 실행(계속 듣기) 켜기', '🎙️ 스위치를 켜면 누르지 않아도 말할 때마다 자동 응답', 'fn:rkHfToggle'],
   ['대화·음성', '실시간 반응형 한 번 눌러 말하기', '가운데 녹색 막대를 누르고 바로 말씀하시면 음성 답변', 'fn:startListening'],
   ['대화·음성', '글로 질문 입력해 물어보기', '아래 입력칸에 궁금한 내용을 적고 보내기 클릭', ''],
