@@ -12164,6 +12164,7 @@
       <input id="v-input" type="text" autocomplete="off" enterkeyhint="send" aria-label="직접 입력 문의" placeholder=" "
              onfocus="rkTypeFocus()" onblur="rkTypeBlur()" oninput="var ab=document.getElementById('ask-box');if(ab)ab.classList.toggle('has-text',!!this.value.trim());">
       <span class="ask-hint" id="ask-hint" aria-hidden="true"><span class="hint-txt" id="ask-hint-txt">직접 입력 문의 | 예) 5톤 요금</span><span class="hint-caret" id="ask-hint-caret">▏</span></span>
+      <span id="rk-rt-eq" aria-hidden="true" style="display:none;align-items:center;gap:2.5px;height:20px;margin-right:4px;flex-shrink:0;"><i style="display:block;width:3px;height:6px;border-radius:2px;background:#3b82f6;transition:height .09s"></i><i style="display:block;width:3px;height:10px;border-radius:2px;background:#10b981;transition:height .09s"></i><i style="display:block;width:3px;height:14px;border-radius:2px;background:#f59e0b;transition:height .09s"></i><i style="display:block;width:3px;height:10px;border-radius:2px;background:#ef4444;transition:height .09s"></i><i style="display:block;width:3px;height:6px;border-radius:2px;background:#8b5cf6;transition:height .09s"></i></span>
       <label class="photo-pick" title="현장 사진 첨부" aria-label="현장 사진 첨부 — 촬영 | 갤러리 선택" onclick="togglePhotoMenu(event)"><span aria-hidden="true">📷</span></label>
       <div class="photo-menu" id="photo-menu" hidden>
         <button type="button" class="pm-btn" onclick="rkCamOpen('photo')"><span class="pm-ico" aria-hidden="true">📷</span>카메라 열기 (사진·동영상)</button>
@@ -23700,6 +23701,8 @@ function rkRtStop(silent) {
     if (tl) tl.textContent = '실시간 반응형 이제 말로 다한다';
     var vi = document.getElementById('v-input');
     if (vi) vi.value = '';
+    var eq0 = document.getElementById('rk-rt-eq');
+    if (eq0) eq0.style.display = 'none';
   } catch (e4) {}
   if (!silent) try { setToast('실시간 음성 대화를 마쳤어요.'); } catch (e5) {}
 }
@@ -23778,9 +23781,18 @@ function rkRtStart() {
                 var sum = 0;
                 for (var mi = 0; mi < bufM.length; mi++) { var dv = (bufM[mi] - 128) / 128; sum += dv * dv; }
                 var rms = Math.sqrt(sum / bufM.length);
-                var lv = Math.min(5, Math.max(1, Math.round(rms * 28)));
-                var bars = ["▁","▂","▃","▅","▇"].slice(0, lv).join("");
-                setRtSub("🎙️ 녹음 중 " + bars + " (말씀하세요)");
+                var eq = document.getElementById("rk-rt-eq");
+                if (eq) {
+                  eq.style.display = "inline-flex";
+                  var hs = eq.children;
+                  var amp = Math.min(1, Math.max(0.15, rms * 8));
+                  var pat = [0.55, 0.9, 1.0, 0.85, 0.6];
+                  for (var bi = 0; bi < hs.length; bi++) {
+                    var j = 0.7 + ((Date.now() + bi * 73) % 5) * 0.12;
+                    hs[bi].style.height = Math.round(4 + 14 * amp * pat[bi] * j) + "px";
+                  }
+                }
+                setRtSub("🎙️ 녹음 중… (말씀하세요)");
               } catch (eM) {}
             }, 120);
           }
@@ -23804,6 +23816,7 @@ function rkRtStart() {
               setRtSub('🎙️ 듣는 중…');
             } else if (m.type === 'input_audio_buffer.speech_stopped') {
               rkRtSpeakingNow = false;
+              try { var eq1 = document.getElementById("rk-rt-eq"); if (eq1) eq1.style.display = "none"; } catch (eEq1) {}
               if (!curUserText) setRtSub('⏳ 알아듣는 중…');
             } else if (m.type === 'conversation.item.input_audio_transcription.delta' && m.delta) {
               curUserText += String(m.delta);
