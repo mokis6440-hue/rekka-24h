@@ -23543,6 +23543,9 @@ function rkRtRunJob(job) {
   rkRtInAction = true;
   rkRtCapStart();
   try { window._rkRtPending = 0; rkRtFetchN = 0; } catch (eP0) {}
+  /* '내 위치 알려줘'만 말했으면 지도·날씨·공유·문자 버튼이 붙은 위치 카드를 연다 */
+  var locOnly = /(?:내|현재|지금)\s*위치|지금\s*어디|여기\s*어디/.test(q)
+    && !/공유|보내|전송|문자|메시지|메세지|0\d{2,}/.test(q);
   var finished = false;
   var finish = function () {
     if (finished) return;
@@ -23556,7 +23559,10 @@ function rkRtRunJob(job) {
       setTimeout(function () { rkRtRunJob(nx); }, 80);
     }
   };
-  try { respond(q); } catch (eR) { rkRtCapAdd('요청을 실행하지 못했습니다.'); }
+  try {
+    if (locOnly && typeof rkShowMyLocationChat === 'function') rkShowMyLocationChat();
+    else respond(q);
+  } catch (eR) { rkRtCapAdd('요청을 실행하지 못했습니다.'); }
   /* 위치·날씨·주변 장소처럼 잠깐 뒤에 글이 붙는 안내를 기다렸다가 결과로 넘긴다 */
   var waited = 0;
   var poll = function () {
