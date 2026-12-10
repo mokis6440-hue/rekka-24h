@@ -11718,7 +11718,7 @@
     <div class="tv-frame" id="tv-frame" onclick="rkTvTap(event)">
       <!-- v68(#29055) — 레이어 A/B 를 겹쳐 두고, 끝나기 0.48초 전에 0.45초 디졸브로 넘긴다.
            뒤 레이어(B)는 다음 편을 미리 받아 첫 프레임까지 준비(readyState 3)해 둔다. -->
-      <video class="tv-video on" id="tv-vid-a" src="assets/xcient-0-orbit-blue.mp4?v=339" poster="assets/tv-poster-night.jpg"
+      <video class="tv-video on" id="tv-vid-a" src="assets/xcient-0-orbit-blue.mp4?v=340" poster="assets/tv-poster-night.jpg"
              autoplay muted playsinline preload="auto" tabindex="-1"
              aria-label="렉카연대 대형렉카 엑시언트 앞사바리 — 봄·여름·가을·겨울과 날씨가 이어지는 영상(소리 없이 재생)"></video>
       <video class="tv-video" id="tv-vid-b" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
@@ -25860,17 +25860,17 @@ function rkCamPickVideo(ev) {
 /* v73(#30883) — beam: [왼쪽 전조등 x%, 오른쪽 전조등 x%, 높이 y%] / beamAt: 몇 초 뒤에 번쩍
    v73(#30904) — sirenAt · hornAt 에 여러 시각을 적으면 그때마다 다시 울린다 */
 var RK_TV_SCENES = [
-  { f: 'xcient-0-orbit-blue.mp4?v=339',   bgm: 'heavy', badge: '🔄 360° · 드론뷰' },
-  { f: 'xcient-1-dusk-blue.mp4?v=339',    bgm: 'drive', badge: '🌆 노을출동' },
-  { f: 'xcient-2-rain-blue.mp4?v=339',    bgm: 'rain',  badge: '🌧️ 빗길출동', beam: [10, 26, 67], beamAt: [1.5, 4.5] },
-  { f: 'xcient-3-spring-blue.mp4?v=339',  bgm: 'drive', badge: '🌸 봄 벚꽃' },
-  { f: 'xcient-4-summer-blue.mp4?v=339',  bgm: 'drive', badge: '🌊 여름 해안 · 드론뷰' },
-  { f: 'xcient-5-autumn-blue.mp4?v=339',  bgm: 'drive', badge: '🍁 가을 단풍' },
-  { f: 'xcient-6-winter-blue.mp4?v=339',  bgm: 'drive', badge: '❄️ 겨울 눈길', siren: 1, sirenAt: [1.8] },
-  { f: 'xcient-7-traffic-blue.mp4?v=339', bgm: 'drive', badge: '🚨 정체 긴급출동', horn: 1, hornAt: [1.2] },
-  { f: 'xcient-blue-2-crane.mp4?v=339',   bgm: 'idle',  badge: '🚧 현장 도착 · 크레인 합류' },
-  { f: 'xcient-blue-4-wingbody.mp4?v=339',  bgm: 'heavy', badge: '🏗️ 대형 구난 · 크레인 인양 작업' },
-  { f: 'xcient-blue-5-dawn-rain.mp4?v=339', bgm: 'rain',  badge: '🌙 새벽 빗길 · 대형 크레인 구난' }
+  { f: 'xcient-0-orbit-blue.mp4?v=340',   bgm: 'heavy', badge: '🔄 360° · 드론뷰' },
+  { f: 'xcient-1-dusk-blue.mp4?v=340',    bgm: 'drive', badge: '🌆 노을출동' },
+  { f: 'xcient-2-rain-blue.mp4?v=340',    bgm: 'rain',  badge: '🌧️ 빗길출동', beam: [10, 26, 67], beamAt: [1.5, 4.5] },
+  { f: 'xcient-3-spring-blue.mp4?v=340',  bgm: 'drive', badge: '🌸 봄 벚꽃' },
+  { f: 'xcient-4-summer-blue.mp4?v=340',  bgm: 'drive', badge: '🌊 여름 해안 · 드론뷰' },
+  { f: 'xcient-5-autumn-blue.mp4?v=340',  bgm: 'drive', badge: '🍁 가을 단풍' },
+  { f: 'xcient-6-winter-blue.mp4?v=340',  bgm: 'drive', badge: '❄️ 겨울 눈길', siren: 1, sirenAt: [1.8] },
+  { f: 'xcient-7-traffic-blue.mp4?v=340', bgm: 'drive', badge: '🚨 정체 긴급출동', horn: 1, hornAt: [1.2] },
+  { f: 'xcient-blue-2-crane.mp4?v=340',   bgm: 'idle',  badge: '🚧 현장 도착 · 크레인 합류' },
+  { f: 'xcient-blue-4-wingbody.mp4?v=340',  bgm: 'heavy', badge: '🏗️ 대형 구난 · 크레인 인양 작업' },
+  { f: 'xcient-blue-5-dawn-rain.mp4?v=340', bgm: 'rain',  badge: '🌙 새벽 빗길 · 대형 크레인 구난' }
 ];
 var RK_BGM_FILES = { heavy: 'bgm-heavy-engine.mp3?v=106', drive: 'bgm-drive.mp3?v=106', rain: 'bgm-rain.mp3?v=106', idle: 'bgm-idle.mp3?v=106' };
 var RK_TV_BASE = 'assets/';
