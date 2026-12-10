@@ -37544,6 +37544,26 @@ function rkEmergRun(text) {
     return;
   }
 
+  /* v293 — 연락처·전화번호 질문은 길안내가 아니라 렉카연대 연락처·저장 안내로 바로 응답 */
+  if (/^(?:연락처|전화번호|번호|대표번호|상황실\s*번호|내\s*연락처|연락처\s*(?:알려|보여|저장|백업))/.test(low.replace(/[.!?]/g, '').trim())) {
+    awaiting = '';
+    var bCt = addBub('ai', '📞 렉카연대 연락처 안내\n• 대표번호: 1599-4984\n• 콜센터 · 상황실: 010-4949-1079\n• 관리자 직통: 010-8753-4982');
+    if (bCt) {
+      var barCt = document.createElement('div');
+      barCt.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;';
+      var a1 = document.createElement('a'); a1.href = 'tel:15994984'; a1.textContent = '📞 1599-4984 전화';
+      a1.style.cssText = 'padding:8px 12px;border-radius:10px;background:#ef4444;color:#fff;font-weight:800;font-size:12.5px;text-decoration:none;';
+      var a2 = document.createElement('a'); a2.href = 'tel:01049491079'; a2.textContent = '🚨 상황실 010-4949-1079';
+      a2.style.cssText = 'padding:8px 12px;border-radius:10px;background:#0f766e;color:#fff;font-weight:800;font-size:12.5px;text-decoration:none;';
+      var bVcf = document.createElement('button'); bVcf.type = 'button'; bVcf.textContent = '💾 연락처 저장(.vcf)';
+      bVcf.style.cssText = 'padding:8px 12px;border:none;border-radius:10px;background:#1d4ed8;color:#fff;font-weight:800;font-size:12.5px;cursor:pointer;';
+      bVcf.onclick = function () { try { if (typeof rkDownloadContactVcf === 'function') rkDownloadContactVcf(); } catch (ev) {} };
+      barCt.appendChild(a1); barCt.appendChild(a2); barCt.appendChild(bVcf);
+      bCt.appendChild(barCt);
+    }
+    return;
+  }
+
   /* v50(#25286 · #25289 · #25290 · #25302) — 견인·요금 같은 기존 의도가 없이 장소 이름만
      단독으로 말했으면(학교·역·시청·터미널·병원·공원 …) 일반 검색 대신 '길 안내 해 드릴까요?' 창 */
   var rkPlaceAsk = naviPlaceNameOnly(String(text || ''));
@@ -37727,8 +37747,7 @@ function rkEmergRun(text) {
     return;
   }
 
-  /* v50 — 끝낱말이 없어도 지오코딩에서 실제 장소가 찾아지면 확인 창(아니면 원래 검색 안내) */
-  if (rkPlaceAsk) { awaiting = ''; naviPlaceConfirm(rkPlaceAsk); return; }
+  /* v293 — 끝낱말(역·병원·학교·공원 등)이 없는 일반 단어는 길 안내 확인 창으로 넘기지 않는다 */
 
   if (/안녕|반가|하이/.test(low)) {
     awaiting = '';
