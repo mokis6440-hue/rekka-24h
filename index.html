@@ -23474,6 +23474,7 @@ function rkRtCapAdd(t) {
   if (!rkRtCap) return;
   var s = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
   if (!s) return;
+  if (/확인하고 있어요|잠시만 기다려|조회하고 있어요|계산하고 있어요|불러오는 중/.test(s) && s.length < 90) return;
   if (s.length > 400) s = s.slice(0, 400);
   if (rkRtCap.text.indexOf(s) >= 0) return;
   rkRtCap.text = rkRtCap.text ? (rkRtCap.text + ' ' + s) : s;
@@ -23509,6 +23510,7 @@ function rkRtFixHeard(s) {
     .replace(/타야|타이아/g, '타이어')
     .replace(/잠금\s*해재|잠금\s*헤제/g, '잠금해제')
     .replace(/군안|고난/g, '구난')
+    .replace(/특정\s*차/g, '특장차')
     .replace(/견\s*인\s*비\s*용/g, '견인 비용')
     .replace(/유투브|유튜부/g, '유튜브')
     .replace(/네이바/g, '네이버')
