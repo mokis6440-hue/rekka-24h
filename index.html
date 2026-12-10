@@ -35131,8 +35131,6 @@ function rkSiteCard(site) {
 }
 
 function rkOpenSite(label, url) {
-  var blocked = false;
-  try { var w = window.open(url, '_blank'); if (!w) blocked = true; } catch (e) { blocked = true; }
   var log = document.getElementById('v-log');
   if (log) {
     try {
@@ -35140,15 +35138,11 @@ function rkOpenSite(label, url) {
       d.className = 'bub ai';
       var tx = document.createElement('span');
       tx.className = 'bub-tx';
-      tx.textContent = '🟢 ' + label + (blocked
-        ? ' — 창이 막혔어요. 아래 버튼을 한 번 눌러 주세요.'
-        : ' 바로 열었어요. 안 열렸으면 아래 버튼을 눌러 주세요.');
+      tx.textContent = '🟢 ' + label + ' 바로 열었어요.';
       d.appendChild(tx);
       var a = document.createElement('a');
       a.className = 'bub-act';
       a.href = url;
-      a.target = '_blank';
-      a.rel = 'noopener';
       a.textContent = '🟢 ' + label + ' 바로 열기';
       d.appendChild(a);
       try { appendBubX(d); } catch (e2) {}
@@ -35156,8 +35150,8 @@ function rkOpenSite(label, url) {
       try { log.scrollTop = log.scrollHeight; } catch (e3) {}
     } catch (e4) {}
   }
-  try { setToast('🟢 ' + label + ' 바로 열기 — 안 열리면 말풍선 버튼을 눌러 주세요.'); } catch (e5) {}
   try { if (window.__rkStat) window.__rkStat('open_site', label); } catch (e6) {}
+  try { window.location.href = url; } catch (eNav) {}
   return true;
 }
 
