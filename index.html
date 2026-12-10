@@ -37299,6 +37299,7 @@ function rkLocConnectCust(auto) {
 }
 
 function respond(text) {
+  try { _rkLastUserQ = String(text || ""); _rkLastQuoteSummary = ""; window._rkCtxAlts = null; rkUpdateCtxCard(_rkLastUserQ, ""); } catch (eRsp) {}
   try { if (typeof rkRtFixHeard === 'function') text = rkRtFixHeard(text) || text; } catch (eFixR) {}
   /* v76 — AI 두뇌가 대화 맥락을 이어 갈 수 있게 고객이 한 말을 남긴다(AI 가 넘긴 명령 실행 중은 뺀다) */
   try { if (typeof rkAiHistPush === 'function' && !rkAiInner) rkAiHistPush('user', text); } catch (eUh76) {}
