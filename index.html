@@ -20716,6 +20716,11 @@ function naviCleanDest(s) {
 function naviDestFromText(t) {
   var s = String(t || '').replace(/\s+/g, ' ').trim();
   if (!/까지/.test(s)) {
+    var m2 = s.match(/([가-힣A-Za-z0-9()\-]+)\s*에서\s*([가-힣A-Za-z0-9()\-]+)\s*(?:이동\s*거리|키로\s*수|킬로\s*수|거리|몇\s*(?:km|킬로|키로)|km|얼마나|소요|시간)/i);
+    if (m2) {
+      var f2 = naviCleanDest(m2[1]), t2 = naviCleanDest(m2[2]);
+      if (t2) return {from: f2, to: t2};
+    }
     if (/(?:거리|몇\s*km|몇\s*킬로|킬로|키로|km|얼마나\s*걸려)\s*[?.!]*$/i.test(s) && !/^(?:내\s*위치|현재\s*위치|지금\s*위치|여기)/.test(s)) {
       var to3 = naviCleanDest(s);
       if (to3 && to3.length >= 2 && !/^(?:거리|어디|얼마)$/.test(to3)) return {from: '', to: to3};
@@ -38023,7 +38028,7 @@ function rkEmergRun(text) {
   var rkDistReq = naviDestFromText(String(text || '')) || naviDestFromText(rkNavAsk);
   if (rkDistReq && rkDistReq.to) {
     var rkWantFee = /견인|요금|비용|얼마|견적|가격|렉카/.test(low);
-    var rkWantDist = /거리|몇\s*(?:km|킬로)|얼마나|소요|시간/.test(low);
+    var rkWantDist = /이동\s*거리|키로\s*수|킬로\s*수|거리|몇\s*(?:km|킬로|키로)|km|킬로|키로|얼마나|소요|시간/.test(low);
     if (rkWantFee || rkWantDist) {
       awaiting = '';
       naviDistanceRun(rkDistReq, {fee: rkWantFee, sec: sec, crane: crane, risk: risk, low: low});
@@ -38119,6 +38124,26 @@ function rkEmergRun(text) {
     try { appendMapCard(_gb, '주유소'); } catch(e) {}
     try { nearbyStart(_gb, {label: '주유소', named: '주유소', radius: 10000, query: '주유소'}); } catch(e) {}
     say('주변 주유소와 오늘 실시간 유가를 안내해 드렸습니다.');
+    return;
+  }
+
+  /* 구체적 차종 부품가격·교체비·고장코드·증상 문의는 AI 두뇌 + 주변 부품상/공업사로 즉시 연결 */
+  if (/부품\s*가격|부품\s*값|부품\s*비|교체\s*비|수리\s*비|공임|고장\s*코드|경고등/.test(low) && !/견인|구난|까지/.test(low)) {
+    awaiting = '';
+    var _pb = addBub('ai', '차종과 부품 예상 가격·정비 내용을 확인하고 있어요. 잠시만 기다려 주세요.');
+    fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({query: String(text || '')})
+    }).then(function(r){ return r.json(); }).then(function(aj){
+      var ans = (aj && !aj.fallback && aj.reply) ? aj.reply : '차종·연식·앞뒤 축(또는 부품 종류)을 알려 주시면 정품/OEM 예상 부품가와 공임을 바로 안내해 드립니다.';
+      setBubText(_pb, ans);
+      try { nearbyStart(_pb, '자동차 부품 공업사'); } catch(e) {}
+      try { say(ans); } catch(e) {}
+    }).catch(function(){
+      setBubText(_pb, '차종·연식·앞뒤 축을 알려 주시면 부품가와 공임을 확인해 드립니다.');
+      try { nearbyStart(_pb, '자동차 부품 공업사'); } catch(e) {}
+    });
     return;
   }
 
