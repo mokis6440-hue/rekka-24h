@@ -11718,7 +11718,7 @@
     <div class="tv-frame" id="tv-frame" onclick="rkTvTap(event)">
       <!-- v68(#29055) — 레이어 A/B 를 겹쳐 두고, 끝나기 0.48초 전에 0.45초 디졸브로 넘긴다.
            뒤 레이어(B)는 다음 편을 미리 받아 첫 프레임까지 준비(readyState 3)해 둔다. -->
-      <video class="tv-video on" id="tv-vid-a" src="assets/xcient-0-orbit-blue.mp4?v=335" poster="assets/tv-poster-night.jpg"
+      <video class="tv-video on" id="tv-vid-a" src="assets/xcient-0-orbit-blue.mp4?v=336" poster="assets/tv-poster-night.jpg"
              autoplay muted playsinline preload="auto" tabindex="-1"
              aria-label="렉카연대 대형렉카 엑시언트 앞사바리 — 봄·여름·가을·겨울과 날씨가 이어지는 영상(소리 없이 재생)"></video>
       <video class="tv-video" id="tv-vid-b" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
@@ -23566,7 +23566,7 @@ function rkRtStart() {
                   if (navK && typeof rkCmdRun === 'function') { rkCmdRun(navK); return; }
                   var pKind = typeof rkPanelOf === 'function' ? rkPanelOf(ut) : '';
                   if (pKind && typeof rkPanelOpen === 'function') { rkPanelOpen(pKind); return; }
-                  /* v335 — 적재·할증·이어말하기(qctx/rkQuoteCtx/_lastQuoteTier 포함) 전부 respond()로 직행 */
+                  /* v336 — 적재·할증·이어말하기(qctx/rkQuoteCtx/_lastQuoteTier 포함) 전부 respond()로 직행 */
                   var hasPrevQuote = (typeof qctx === 'function' && !!(qctx().tier)) || !!(window._lastQuoteTier) || (typeof rkQuoteCtx !== 'undefined' && !!(rkQuoteCtx && rkQuoteCtx.sec)) || (typeof mem !== 'undefined' && mem && (mem.car || mem.dist || mem.from || mem.to));
                   var isQuoteFollow = (typeof awaiting !== 'undefined' && !!awaiting) || (hasPrevQuote && (/^(?:그럼|그러면|거기서|그거|방금|여기에|거기에|거기다|거기)/.test(ut) || /(?:이면|라면|할증|야간|심야|휴일|적재|톤|킬로|km|까지|계산서|견적서|요금표|이미지로|표로)/i.test(ut)));
                   var isYesterdaySkill = /견인|구난|요금|비용|견적|할증|적재|표준요금|셀프렉카|어부바카|구난동의서|동의서|홈택스|세금계산서|업체\s*등록|출동\s*업체|고객\s*등록|회원\s*등록|날씨|비\s*오|눈\s*오|기온|미세먼지|고속도로|정체|막히|교통|보험사|주유소|충전소|편의점|정비소|카센터|공업사|타이어|병원|약국|맛집|식당|카페|주차장|폐차|이용방법|사용법|표준표|요금표|내비|길안내|티맵|카카오내비|네이버지도|번역/.test(ut);
@@ -25860,16 +25860,17 @@ function rkCamPickVideo(ev) {
 /* v73(#30883) — beam: [왼쪽 전조등 x%, 오른쪽 전조등 x%, 높이 y%] / beamAt: 몇 초 뒤에 번쩍
    v73(#30904) — sirenAt · hornAt 에 여러 시각을 적으면 그때마다 다시 울린다 */
 var RK_TV_SCENES = [
-  { f: 'xcient-0-orbit-blue.mp4?v=335',   bgm: 'heavy', badge: '🔄 360° · 드론뷰' },
-  { f: 'xcient-1-dusk-blue.mp4?v=335',    bgm: 'drive', badge: '🌆 노을출동' },
-  { f: 'xcient-2-rain-blue.mp4?v=335',    bgm: 'rain',  badge: '🌧️ 빗길출동', beam: [10, 26, 67], beamAt: [1.5, 4.5] },
-  { f: 'xcient-3-spring-blue.mp4?v=335',  bgm: 'drive', badge: '🌸 봄 벚꽃' },
-  { f: 'xcient-4-summer-blue.mp4?v=335',  bgm: 'drive', badge: '🌊 여름 해안 · 드론뷰' },
-  { f: 'xcient-5-autumn-blue.mp4?v=335',  bgm: 'drive', badge: '🍁 가을 단풍' },
-  { f: 'xcient-6-winter-blue.mp4?v=335',  bgm: 'drive', badge: '❄️ 겨울 눈길', siren: 1, sirenAt: [1.8] },
-  { f: 'xcient-7-traffic-blue.mp4?v=335', bgm: 'drive', badge: '🚨 정체 긴급출동', horn: 1, hornAt: [1.2] },
-  { f: 'xcient-blue-2-crane.mp4?v=335',   bgm: 'idle',  badge: '🚧 현장 도착 · 크레인 합류' },
-  { f: 'xcient-blue-4-wingbody.mp4?v=335',  bgm: 'heavy', badge: '🏗️ 대형 구난 · 크레인 인양 작업' }
+  { f: 'xcient-0-orbit-blue.mp4?v=336',   bgm: 'heavy', badge: '🔄 360° · 드론뷰' },
+  { f: 'xcient-1-dusk-blue.mp4?v=336',    bgm: 'drive', badge: '🌆 노을출동' },
+  { f: 'xcient-2-rain-blue.mp4?v=336',    bgm: 'rain',  badge: '🌧️ 빗길출동', beam: [10, 26, 67], beamAt: [1.5, 4.5] },
+  { f: 'xcient-3-spring-blue.mp4?v=336',  bgm: 'drive', badge: '🌸 봄 벚꽃' },
+  { f: 'xcient-4-summer-blue.mp4?v=336',  bgm: 'drive', badge: '🌊 여름 해안 · 드론뷰' },
+  { f: 'xcient-5-autumn-blue.mp4?v=336',  bgm: 'drive', badge: '🍁 가을 단풍' },
+  { f: 'xcient-6-winter-blue.mp4?v=336',  bgm: 'drive', badge: '❄️ 겨울 눈길', siren: 1, sirenAt: [1.8] },
+  { f: 'xcient-7-traffic-blue.mp4?v=336', bgm: 'drive', badge: '🚨 정체 긴급출동', horn: 1, hornAt: [1.2] },
+  { f: 'xcient-blue-2-crane.mp4?v=336',   bgm: 'idle',  badge: '🚧 현장 도착 · 크레인 합류' },
+  { f: 'xcient-blue-4-wingbody.mp4?v=336',  bgm: 'heavy', badge: '🏗️ 대형 구난 · 크레인 인양 작업' },
+  { f: 'xcient-blue-5-dawn-rain.mp4?v=336', bgm: 'rain',  badge: '🌙 새벽 빗길 · 대형 크레인 구난' }
 ];
 var RK_BGM_FILES = { heavy: 'bgm-heavy-engine.mp3?v=106', drive: 'bgm-drive.mp3?v=106', rain: 'bgm-rain.mp3?v=106', idle: 'bgm-idle.mp3?v=106' };
 var RK_TV_BASE = 'assets/';
