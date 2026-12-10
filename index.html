@@ -11431,6 +11431,70 @@ body.chatting #v-log {
   background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.94));
   box-shadow: 0 10px 24px rgba(190, 18, 60, 0.08);
 }
+/* v377 — 채팅 답변 창 아래 인사말 / 상황별 안내 버튼 카드 */
+#rk-ctx-card {
+  display: none;
+  width: 100%;
+  margin: 4px 0 2px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1.5px solid #f2c4d4;
+  background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.96));
+  box-shadow: 0 6px 18px rgba(190, 18, 60, 0.07);
+  text-align: center;
+  flex: 0 0 auto;
+}
+body.chatting #rk-ctx-card { display: block; }
+#rk-ctx-card .ctx-hello-ttl {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #1f2937;
+  line-height: 1.35;
+}
+#rk-ctx-card .ctx-hello-sub {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #be123c;
+  font-family: "Nanum Pen Script", "Noto Sans KR", sans-serif;
+}
+#rk-ctx-card .ctx-ttl {
+  font-size: 12px;
+  font-weight: 800;
+  color: #6b7280;
+  margin-bottom: 6px;
+  text-align: left;
+}
+#rk-ctx-card .ctx-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#rk-ctx-card .ctx-btn {
+  flex: 1 1 calc(50% - 6px);
+  min-width: 112px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid #e5e7eb;
+  background-color: transparent; background-image: linear-gradient(#f8fafc, #f8fafc);
+  color: #1e293b;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+#rk-ctx-card .ctx-btn.pri {
+  border-color: #fda4af;
+  background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+  color: #be123c;
+}
+#rk-ctx-card .ctx-btn:active { transform: scale(0.97); }
+
 
     /* 상세 안내를 펼치면 세로로 길게 — 오른쪽 기둥의 스크롤을 풀어 준다 */
     body.details-open .page { height: auto; min-height: calc(100dvh - 28px); }
@@ -12167,6 +12231,11 @@ body.chatting #v-log {
 
     <div class="log" id="v-log" aria-live="polite">
       <div class="bub ai hello"><div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br><span class="hello-line">필요한 순간, 당신과 함께하겠습니다.</span></div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.</div></div></div>
+    </div>
+
+    <div id="rk-ctx-card" aria-live="polite">
+      <div class="ctx-hello-ttl">안녕하세요, 렉카연대입니다.</div>
+      <div class="ctx-hello-sub">필요한 순간, 당신과 함께하겠습니다.</div>
     </div>
 
     <!-- v44(#23644 #23657) — 글쓰기 전 가운데 네모 풍선: 상단 왼쪽 커서에서 바로 입력,
@@ -14970,6 +15039,7 @@ function rkEnterChat(keepHome) {
 
 /* 들었지만 질문이 되지 못했을 때(무음·오류) 또는 닫기 명령 시 첫 화면으로 확실히 되돌린다 */
 function rkDropChat() {
+  try { rkResetCtxCard(); } catch (eCtx0) {}
   try { if (listening || recog) stopListening(); } catch (e) {}
   try { if (typeof stopSpeaking === 'function') stopSpeaking(); } catch (eS) {}
   document.body.classList.remove('chatting', 'kb-open', 'cc-on', 'typing');
@@ -16139,6 +16209,47 @@ function refreshLastBotActions() {
   }
 }
 
+var _rkLastUserQ = "";
+function rkResetCtxCard() {
+  var c = document.getElementById("rk-ctx-card");
+  if (!c) return;
+  c.innerHTML = "<div class=\"ctx-hello-ttl\">안녕하세요, 렉카연대입니다.</div><div class=\"ctx-hello-sub\">필요한 순간, 당신과 함께하겠습니다.</div>";
+}
+function rkUpdateCtxCard(userText, aiText) {
+  var c = document.getElementById("rk-ctx-card");
+  if (!c) return;
+  var q = String(userText || _rkLastUserQ || "");
+  var a = String(aiText || "");
+  var mix = q + " " + a;
+  if (!mix.trim()) { rkResetCtxCard(); return; }
+  var isPrice = /(견적|요금|비용|얼마|거리|km|킬로|톤|특장|충전|배터리|타이어|펑크|잠금|구난|견인|ic|아이씨|톨게이트)/i.test(mix);
+  var isLoc = /(위치|어디|주변|가까운|지도|카센타|카센터|정비|주유소|길찾기)/i.test(mix);
+  var isEmer = /(사고|고장|출동|보험|동의서|계산서|멈췄|시동|빠졌|전복)/i.test(mix);
+  var btns = [];
+  var ttl = "";
+  if (isPrice) {
+    ttl = "⚡ 이 문의에 바로 쓸 수 있는 메뉴";
+    btns.push("<button type=\"button\" class=\"ctx-btn pri\" onclick=\"openLocPicker()\">📍 내 위치 보내기</button>");
+    btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"rkSmsOpenBlank()\">📩 문자 접수</button>");
+    btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"quoteImgOpen()\">📋 요금표 보기</button>");
+    btns.push("<a class=\"ctx-btn\" href=\"tel:15994984\" onclick=\"return openCallAsk(event)\">📞 전화 연결</a>");
+  } else if (isLoc) {
+    ttl = "📍 위치 · 주변 안내";
+    btns.push("<button type=\"button\" class=\"ctx-btn pri\" onclick=\"openLocPicker()\">📍 내 위치 전송</button>");
+    btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"openLocTrack()\">🗺️ 실시간 출동 위치</button>");
+    btns.push("<a class=\"ctx-btn\" href=\"tel:15994984\" onclick=\"return openCallAsk(event)\">📞 전화 연결</a>");
+  } else if (isEmer) {
+    ttl = "🚨 긴급 출동 · 서류 바로가기";
+    btns.push("<a class=\"ctx-btn pri\" href=\"tel:15994984\" onclick=\"return openCallAsk(event)\">📞 바로 전화 연결</a>");
+    btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"openLocPicker()\">📍 내 위치 전송</button>");
+    btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"openDocPick()\">🧮 계산서·동의서</button>");
+    btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"rkSmsOpenBlank()\">📩 문자 접수</button>");
+  } else {
+    rkResetCtxCard();
+    return;
+  }
+  c.innerHTML = "<div class=\"ctx-ttl\">" + ttl + "</div><div class=\"ctx-btns\">" + btns.join("") + "</div>";
+}
 function addBub(kind, text) {
   var log = document.getElementById('v-log');
   if (!log) return null;
@@ -16146,7 +16257,13 @@ function addBub(kind, text) {
   d.className = 'bub ' + kind;
   var loading = (kind === 'ai') && rkIsLoadingText(text);
   var full = '';
+  if (kind === 'user') {
+    _rkLastUserQ = String(text == null ? '' : text);
+  }
   if (kind === 'ai') {
+    if (!loading && String(text == null ? '' : text).trim()) {
+      try { rkUpdateCtxCard(_rkLastUserQ, text); } catch (eCtx) {}
+    }
     /* 자동차 관련 문의의 답변에는 현장 출동 접수 안내 한 줄과 차량 정보 입력 막대를 붙인다
        (로딩 안내에는 붙이지 않고, 진짜 답변이 나올 때 붙인다) */
     if (!loading && rkVehLeft > 0 && String(text == null ? '' : text).trim()) {
