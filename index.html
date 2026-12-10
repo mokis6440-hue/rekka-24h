@@ -1946,7 +1946,9 @@
   #v-log .bub.ai.hello { padding-left: 14px; padding-right: 14px; }
   /* 대화 | 사진 첨부 화면에서는 인사말 카드를 숨겨 말풍선(대화·사진) 자리를 넓게 쓴다 */
   body.chatting #v-log .bub.ai.hello { display: none; }
-  .bub-x {
+  .bub-ts { display: block; margin-top: 5px; font-size: 10px; line-height: 1.2; color: #94a3b8; text-align: right; user-select: none; }
+.bub.me .bub-ts { color: #64748b; }
+.bub-x {
     position: absolute;
     top: 5px;
     right: 5px;
@@ -15847,8 +15849,30 @@ function rkQWatch() {
 try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rkQWatch); else rkQWatch(); } catch (e) {}
 
 /* ── 말풍선 개별 삭제(✕) — 오른쪽 위 작은 버튼으로 한 건씩 지운다 ── */
+function rkBubNowStr() {
+  try {
+    var d = new Date();
+    var mm = String(d.getMonth() + 1).padStart(2, '0');
+    var dd = String(d.getDate()).padStart(2, '0');
+    var hh = String(d.getHours()).padStart(2, '0');
+    var mi = String(d.getMinutes()).padStart(2, '0');
+    return mm + '/' + dd + ' ' + hh + ':' + mi;
+  } catch (e) { return ''; }
+}
+function appendBubTs(bub, tsStr) {
+  if (!bub || bub.classList.contains('hello') || bub.classList.contains('typing-bub')) return;
+  if (bub.querySelector('.bub-ts')) return;
+  var t = tsStr || bub._ts || rkBubNowStr();
+  if (!t) return;
+  bub._ts = t;
+  var el = document.createElement('span');
+  el.className = 'bub-ts';
+  el.textContent = t;
+  bub.appendChild(el);
+}
 function appendBubX(bub) {
   if (!bub) return;
+  try { appendBubTs(bub); } catch (eTs) {}
   var x = document.createElement('button');
   x.type = 'button';
   x.className = 'bub-x';
@@ -15910,6 +15934,7 @@ function rkRestoreDeletedBubs() {
     var item = list[i];
     var d = document.createElement('div');
     d.className = item.className || ('bub ' + (item.isMe ? 'me' : 'ai'));
+    if (item.ts) d._ts = item.ts;
     if (item.isMe) {
       d.textContent = item.text || '';
     } else {
@@ -15930,14 +15955,15 @@ function deleteBub(btn) {
   try {
     if (!bub.classList.contains('hello') && !bub.classList.contains('typing-bub')) {
       var cl = bub.cloneNode(true);
-      var xb = cl.querySelector('.bub-x');
-      if (xb) xb.remove();
+      var xb = cl.querySelector('.bub-x'); if (xb) xb.remove();
+      var tsb = cl.querySelector('.bub-ts'); if (tsb) tsb.remove();
       var txt = String(bub._fullText || cl.innerText || cl.textContent || '').trim();
       if (txt) {
         window._rkDeletedBubs.push({
           isMe: bub.classList.contains('me'),
           className: bub.className.replace(/gone/g, '').trim(),
-          text: txt
+          text: txt,
+          ts: bub._ts || ''
         });
         if (window._rkDeletedBubs.length > 30) window._rkDeletedBubs.shift();
       }
@@ -38683,14 +38709,14 @@ updateReportPreview();
         var txt = '';
         if (kind === 'me') {
           var clone = b.cloneNode(true);
-          var xbtn = clone.querySelector('.bub-x');
-          if (xbtn) xbtn.remove();
+          var xbtn = clone.querySelector('.bub-x'); if (xbtn) xbtn.remove();
+          var tsEl = clone.querySelector('.bub-ts'); if (tsEl) tsEl.remove();
           txt = String(clone.textContent || '').trim();
         } else {
           txt = String(b._fullText || b.innerText || b.textContent || '').trim();
         }
         if (!txt || (typeof rkIsLoadingText === 'function' && rkIsLoadingText(txt))) continue;
-        items.push({ k: kind, t: txt.slice(0, 1200) });
+        items.push({ k: kind, t: txt.slice(0, 1200), ts: b._ts || '' });
       }
       if (items.length > 30) items = items.slice(items.length - 30);
       localStorage.setItem(RK_HIST_KEY, JSON.stringify({ at: Date.now(), items: items }));
@@ -38711,6 +38737,7 @@ updateReportPreview();
         if (!it || !it.t) continue;
         var d = document.createElement('div');
         d.className = 'bub ' + (it.k === 'me' ? 'me' : 'ai') + ' rk-restored';
+        if (it.ts) d._ts = it.ts;
         if (it.k === 'me') {
           d.textContent = it.t;
           if (typeof rkVehRememberText === 'function') rkVehRememberText(it.t);
