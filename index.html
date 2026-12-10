@@ -23555,6 +23555,7 @@ function rkRtStart() {
                   }
                   if (/^(?:사진|카메라|사진\s*(?:찍기|찍어|열어|열기|실행|판독|분석)|카메라\s*(?:열어|열기|실행|켜|켜줘|화면))$/.test(ut.replace(/[.!?]/g, '').trim())) {
                     if (typeof window.openVisionSheet === 'function') window.openVisionSheet();
+                    say('카메라 실행했습니다. 필요한 것이 있으면 말씀해 주세요.');
                     return;
                   }
                   if (/유튜브/.test(ut) && (/화면|창|열어|열기|실행|켜|검색|사이트|들어가|틀어|보여/.test(ut) || /^유튜브[.!?]?$/.test(ut.trim()))) {
@@ -37696,10 +37697,11 @@ function rkEmergRun(text) {
   var rkRec = rkRecommendOnly(String(text || ''));
   if (rkRec) { awaiting = ''; replyRecommend(rkRec.kw); return; }
 
-  /* v291 — 모든 음성·텍스트 경로 공통: '사진 / 카메라' 말하면 카메라·사진 판독 창 바로 열기 */
+  /* v291·v302 — 모든 음성·텍스트 경로 공통: '사진 / 카메라' 말하면 카메라·사진 판독 창 바로 열기 */
   if (/^(?:사진|카메라|사진\s*(?:찍기|찍어|열어|열기|실행|판독|분석)|카메라\s*(?:열어|열기|실행|켜|켜줘|화면))$/.test(low.replace(/[.!?]/g, '').trim())) {
     awaiting = '';
     if (typeof window.openVisionSheet === 'function') window.openVisionSheet();
+    say('카메라 실행했습니다. 필요한 것이 있으면 말씀해 주세요.');
     return;
   }
 
