@@ -37107,6 +37107,18 @@ function rkLocConnectCust(auto) {
 function respond(text) {
   try {
     var _rkCleanQ = String(text || '').replace(/\s+/g, '');
+    if (/^(취소|그만|종료|음성꺼|음성꺼줘|음성종료|음성취소|대화취소|말하기취소|마이크꺼|마이크꺼줘)$/.test(_rkCleanQ)) {
+      var _hasModal = !!document.querySelector('.sheet.on, .modal.on, .reg-sheet.on, .quote-sheet.on, #nav-sheet.on');
+      var _voiceOn = (typeof rkRtActive !== 'undefined' && rkRtActive) || (typeof rkRtConnecting !== 'undefined' && rkRtConnecting) || (typeof rkHfOn !== 'undefined' && rkHfOn) || (typeof rkChatAskWait !== 'undefined' && rkChatAskWait) || (typeof listening !== 'undefined' && listening);
+      if (_voiceOn && !_hasModal) {
+        try { if (typeof rkRtStop === 'function') rkRtStop(); } catch (e0) {}
+        try { if (typeof rkHfSet === 'function') rkHfSet(false); } catch (e1) {}
+        try { if (typeof rkChatAskStop === 'function') rkChatAskStop(); } catch (e2) {}
+        try { if (typeof stopListening === 'function') stopListening(); } catch (e3) {}
+        addBub('ai', '네, 음성 대화를 껐습니다.');
+        return;
+      }
+    }
     if (/^(삭제|지운|채팅|대화|이전|기록)(내용|내역|채팅|대화|기록|거)?(복원|되돌리|살려|취소)/.test(_rkCleanQ) || /^(내용복원|기록복원|복원해|되돌려줘)/.test(_rkCleanQ)) {
       var _restCnt = (typeof rkRestoreDeletedBubs === 'function') ? rkRestoreDeletedBubs() : 0;
       if (_restCnt > 0) {
