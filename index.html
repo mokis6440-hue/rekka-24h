@@ -16934,7 +16934,7 @@ function wxLineText() {
 /* 구난 | 인양 1차 문의에서 상황 | 차종이 아직 없을 때 */
 function needRecoverAsk(low) {
   var t = String(low || '');
-  if (!/구난|인양|빠졌|빠져|갇혔|고립|전복|전도|추락|침수|화재|끌어내|빼줘|빼주/.test(t)) return false;
+  if (!/구난|인양|꺼내|꺼낸|끄집|끄잡|건져|건진|빼내|빼낸|빠졌|빠져|빠진|박힌|박혀|처박|쳐박|갇혔|고립|전복|전도|추락|침수|뒤집|엎어|화재|끌어내|빼줘|빼주/.test(t)) return false;
   /* 요금·비용을 물으며 차종(톤수)까지 말했으면 묻지 않고 바로 구난 요금을 안내한다 */
   if (/요금|비용|얼마|견적|가격/.test(t) && sectionFromText(t)) return false;
   var situ = /논|밭|도랑|가드레일|전도|전복|침수|화재|추락|빠졌|빠져|빠짐|갇혔|고립|눈길|빙판|진흙|산길|갓길/.test(t);
@@ -17160,7 +17160,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   rkQuoteCtx.hbN = hbn;
   rkQuoteCtx.route = RKDIST_ROUTE || '';
   rkQuoteCtx.target = RKDIST_TARGET || null;     /* v75 — '평택IC까지야'처럼 목적지만 바꿀 때 */
-  var hasRecover = !!withCrane || /구난|인양|꺼내|빼내|빼줘|빠진|빠져|침수|전복|추락|전도|고립|크레인|윈치/.test(String(low || ''));
+  var hasRecover = !!withCrane || /구난|인양|꺼내|꺼낸|끄집|끄잡|끌어|건져|건진|빼내|빼낸|빼줘|빠진|빠져|빠트|빠뜨|박힌|박혀|처박|쳐박|걸린|걸렸|침수|전복|추락|전도|고립|뒤집|엎어|굴렀|구른|떨어|크레인|윈치/.test(String(low || ''));
   var recFee = hasRecover ? (f.crane || 0) : 0;
   var base = r.fare + hb;
   var adj = feeAdj(cond, sec), sum = 0, i, names = [];
