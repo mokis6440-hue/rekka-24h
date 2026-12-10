@@ -11713,25 +11713,38 @@ body.chatting #v-log {
   box-shadow: 0 10px 24px rgba(190, 18, 60, 0.08);
 }
 body.chatting #v-log .bub-acts { display: none !important; }
-/* v382 — 채팅쓰기 누르는 순간(kb-open, 아직 chatting 전)에도 영상 창이 가로 꽉 차고 텅 비지 않게 유지 */
-body.kb-open:not(.chatting) .orb-zone {
-  flex-direction: column !important;
-  align-items: stretch !important;
-  width: 100% !important;
+/* v392 — 입력칸 터치(kb-open/typing) 순간에도 홈 화면 레이아웃 그대로 100% 유지 (아무것도 숨기지 않음) */
+body.kb-open, body.typing { overflow-y: auto !important; }
+body.kb-open .page, body.typing .page { height: auto !important; min-height: calc(100dvh - 16px) !important; overflow: visible !important; }
+body.kb-open .tv-ticker, body.typing .tv-ticker,
+body.kb-open .tv-frame, body.typing .tv-frame,
+body.kb-open .tv-vol, body.typing .tv-vol,
+body.kb-open .tv-snd, body.typing .tv-snd,
+body.kb-open .tv-chip, body.typing .tv-chip,
+body.kb-open .act-row, body.typing .act-row,
+body.kb-open .vstate, body.typing .vstate,
+body.kb-open .lang-line, body.typing .lang-line,
+body.kb-open .page > section.bottom, body.typing .page > section.bottom,
+body.kb-open .bottom > .big-call, body.typing .bottom > .big-call,
+body.kb-open .bottom > .below-toggle, body.typing .bottom > .below-toggle {
+  display: revert !important;
 }
+body.kb-open .tv-ticker, body.typing .tv-ticker,
+body.kb-open .act-row, body.typing .act-row,
+body.kb-open .lang-line, body.typing .lang-line,
+body.kb-open .bottom > .big-call, body.typing .bottom > .big-call,
+body.kb-open .bottom > .below-toggle, body.typing .bottom > .below-toggle {
+  display: flex !important;
+}
+body.kb-open .tv-frame, body.typing .tv-frame { display: block !important; }
 body.kb-open:not(.chatting) .rk-back-chip,
-body.kb-open:not(.chatting) .rk-close-chip { display: none !important; }
-body.kb-open:not(.chatting) .tv-frame video { object-fit: cover !important; width: 100% !important; height: 100% !important; }
-body.kb-open:not(.chatting) .tv-frame {
-  display: block !important;
-  width: 100% !important;
-  height: 138px !important;
-  min-height: 120px !important;
-  aspect-ratio: auto !important;
-  margin-bottom: 4px;
-}
-body.kb-open:not(.chatting) .tv-ticker { display: none !important; }
-body.kb-open:not(.chatting) #v-log { flex: 0 0 auto !important; }
+body.kb-open:not(.chatting) .rk-close-chip,
+body.typing:not(.chatting) .rk-back-chip,
+body.typing:not(.chatting) .rk-close-chip { display: none !important; }
+body.kb-open:not(.chatting) #v-log .bub.ai.hello,
+body.typing:not(.chatting) #v-log .bub.ai.hello { display: block !important; }
+body.kb-open .ask-box, body.typing .ask-box { padding: 8px 10px !important; border-radius: 22px !important; }
+body.kb-open .ask-box .ask, body.typing .ask-box .ask { padding: 2px 4px 6px 8px !important; }
 
 /* 채팅 답변 창 아래 인사말 / 상황별 안내 버튼 카드 */
 #rk-ctx-card {
