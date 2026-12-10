@@ -23738,6 +23738,15 @@ function rkRtCapTake() {
 }
 /* 음성 인식이 자주 틀리는 렉카 현장 용어를 자막·앱 실행 전에 바로잡는다 */
 function rkRtFixHeard(s) {
+  s = String(s || '')
+    .replace(/([가-힣0-9.]+)\s+\1(\s+\1)*/g, '$1')
+    .replace(/(견인|구난|요금|비용|출동|윈치|크레인|특장차|위험물)\1+/g, '$1')
+    .replace(/건인|경인(?=\s*비|\s*요금|\s*차|$)/g, '견인')
+    .replace(/구단(?=\s*비|\s*요금|\s*작업|$)/g, '구난')
+    .replace(/윈지|운치/g, '윈치')
+    .replace(/탱크로니/g, '탱크로리')
+    .replace(/위엄물|위헌물/g, '위험물')
+    .replace(/특자차/g, '특장차');
   var ut = String(s == null ? '' : s).trim();
   if (!ut) return '';
   ut = ut
