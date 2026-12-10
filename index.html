@@ -37098,7 +37098,7 @@ function rkLocConnectCust(auto) {
 function respond(text) {
   try {
     var _rkCleanQ = String(text || '').replace(/\s+/g, '');
-    if (/^(삭제|지운)(내용|내역|채팅|대화|거)?(복원|되돌리|살려|취소)/.test(_rkCleanQ) || /^(복원해|되돌려줘)/.test(_rkCleanQ)) {
+    if (/^(삭제|지운|채팅|대화|이전|기록)(내용|내역|채팅|대화|기록|거)?(복원|되돌리|살려|취소)/.test(_rkCleanQ) || /^(내용복원|기록복원|복원해|되돌려줘)/.test(_rkCleanQ)) {
       var _restCnt = (typeof rkRestoreDeletedBubs === 'function') ? rkRestoreDeletedBubs() : 0;
       if (_restCnt > 0) {
         addBub('ai', '↩️ 방금 삭제한 말풍선 ' + _restCnt + '건을 다시 복원했어요.');
