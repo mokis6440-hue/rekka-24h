@@ -17187,6 +17187,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
     hbn ? rkBulletRow('하체작업', f.name + ' 건당 ' + won0(hbFee(sec)) + (hbn > 1 ? ' × ' + hbn + '건 = ' + won0(hb) : ''),
                       '추가 작업 시 건별 고정금액 추가 합산') : '',
     recFee ? rkBulletRow('구난 작업', f.name + ' 기본 ' + won0(recFee), '침수·인양·특수장비 사용 시 현장 여건에 따라 추가 협의') : '',
+    recFee ? rkBulletRow('윈치 사용 여부', '현장에서 윈치 작업이 필요한지(필요 여부·작업 여건) 알려 주시면 함께 안내해 드립니다') : '',
     loadLineText(cond, low),
     names.length ? rkBulletRow('할증', names.join(' | ')) : ''
   ]);
