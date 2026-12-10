@@ -20654,6 +20654,8 @@ function rkMinText(min) {
 }
 function naviCleanDest(s) {
   return String(s || '')
+    .replace(/\d{2,3}\s*마력/g, ' ')
+    .replace(/(메가|메가트럭|파비스|마이티|포터|봉고|노부스|노브스|프리마|프라마|트라고|엑시언트|뉴파워트럭|구쎈|더쎈|맥쎈|볼보|스카니아|벤츠|만|이베코)\s*\d{2,3}\b/g, '$1')
     .replace(/\d+(?:\.\d+)?\s*톤/g, ' ')
     /* v74 — 차량·적재·할증을 말한 낱말은 목적지 이름이 아니다
        ('적재 삼톤 특장차 안산 IC' → '안산 IC') */
@@ -23747,7 +23749,9 @@ function rkRtFixHeard(s) {
     .replace(/탱크로니/g, '탱크로리')
     .replace(/위엄물|위헌물/g, '위험물')
     .replace(/특자차/g, '특장차')
-    .replace(/(\d+(?:\.\d+)?)\s*(?:ton|to|t)\b/gi, '$1톤');
+    .replace(/(\d+(?:\.\d+)?)\s*(?:ton|to|t)\b/gi, '$1톤')
+    .replace(/(메가|메가트럭)\s*\d{2,3}\s*(?:마력)?/g, '메가트럭')
+    .replace(/\d{2,3}\s*마력/g, ' ');
   var ut = String(s == null ? '' : s).trim();
   if (!ut) return '';
   ut = ut
