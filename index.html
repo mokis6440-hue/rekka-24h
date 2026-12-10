@@ -2048,27 +2048,15 @@
   @keyframes helloPaneIn { from { opacity: 0; } to { opacity: 1; } }
   .bub.ai.hello .hello-line {
     display: inline-block;
-    margin-top: 0;
-    font-family: inherit;
-    font-weight: 900;
-    font-size: clamp(16px, 4.8vw, 19px);
-    line-height: 1.35;
-    letter-spacing: -0.4px;
-    background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 28%, #a855f7 56%, #ec4899 82%, #06b6d4 100%);
-    background-size: 220% 100%;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.50)) drop-shadow(0 2px 10px rgba(236, 72, 153, 0.38));
-    animation: holoFlow 3.6s linear infinite, holoAfterglow 2.4s ease-in-out infinite alternate;
+    margin-top: 5px;
+    font-family: 'Nanum Pen Script', 'Nanum Brush Script', 'Segoe Script', 'Comic Sans MS', cursive;
+    font-weight: 400;
+    font-size: clamp(19px, 5.6vw, 23px);
+    line-height: 1.5;
+    letter-spacing: 0.1px;
+    color: #9f1239;
     word-break: keep-all;
-  }
-  @keyframes holoFlow {
-    0% { background-position: 0% 50%; }
-    100% { background-position: 220% 50%; }
-  }
-  @keyframes holoAfterglow {
-    0% { filter: drop-shadow(0 0 4px rgba(6, 182, 212, 0.40)) drop-shadow(0 1px 6px rgba(168, 85, 247, 0.30)); }
-    100% { filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.72)) drop-shadow(0 3px 16px rgba(236, 72, 153, 0.58)); }
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .7);
   }
   @media (min-width: 900px) {
     .bub.ai.hello .hello-line { font-size: 26px; line-height: 1.45; margin-top: 6px; }
@@ -12123,7 +12111,7 @@
     <div class="center-spacer" aria-hidden="true"></div>
 
     <div class="log" id="v-log" aria-live="polite">
-      <div class="bub ai hello"><div class="hello-rot"><div class="hello-pane on" style="font-size: 15.5px; font-weight: 800; letter-spacing: -0.4px; color: #1e293b; padding: 4px 0;"><span class="hello-line">필요한 순간 당신과 함께 하겠습니다</span></div></div></div>
+      <div class="bub ai hello"><div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br><span class="hello-line">필요한 순간, 당신과 함께하겠습니다.</span></div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.</div></div></div>
     </div>
 
     <!-- v44(#23644 #23657) — 글쓰기 전 가운데 네모 풍선: 상단 왼쪽 커서에서 바로 입력,
@@ -15802,7 +15790,7 @@ function deleteBub(btn) {
   }, 190);
 }
 /* ── 첫 인사 카드 — 두 문구를 4초마다 부드럽게 번갈아 안내 ── */
-var HELLO_HTML = '<div class="hello-rot"><div class="hello-pane on" style="font-size: 15.5px; font-weight: 800; letter-spacing: -0.4px; color: #1e293b; padding: 4px 0;"><span class="hello-line">필요한 순간 당신과 함께 하겠습니다</span></div></div>';
+var HELLO_HTML = '<div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br><span class="hello-line">필요한 순간, 당신과 함께하겠습니다.</span></div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.</div></div>';
 var helloTimer = 0, helloIdx = 0, helloResizeT = 0;
 
 function helloRot() { return document.querySelector('.bub.ai.hello .hello-rot'); }
