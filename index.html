@@ -15901,11 +15901,48 @@ function appendBubX(bub) {
     bub.addEventListener('touchcancel', endSwipe, { passive: true });
   }
 }
+window._rkDeletedBubs = window._rkDeletedBubs || [];
+function rkRestoreDeletedBubs() {
+  var log = document.getElementById('v-log');
+  if (!log || !window._rkDeletedBubs || !window._rkDeletedBubs.length) return 0;
+  var list = window._rkDeletedBubs.splice(0, window._rkDeletedBubs.length);
+  for (var i = 0; i < list.length; i++) {
+    var item = list[i];
+    var d = document.createElement('div');
+    d.className = item.className || ('bub ' + (item.isMe ? 'me' : 'ai'));
+    if (item.isMe) {
+      d.textContent = item.text || '';
+    } else {
+      d._fullText = item.text || '';
+      d.textContent = item.text || '';
+    }
+    try { if (typeof appendBubX === 'function') appendBubX(d); } catch (eBx) {}
+    log.appendChild(d);
+  }
+  try { log.scrollTop = log.scrollHeight; } catch (eS) {}
+  return list.length;
+}
 function deleteBub(btn) {
   var bub = btn ? btn.parentNode : null;
   var log = document.getElementById('v-log');
   if (!bub || !log) return;
   if (typeState && typeState.bub === bub) { try { finishAiTyping(); } catch (e) {} }
+  try {
+    if (!bub.classList.contains('hello') && !bub.classList.contains('typing-bub')) {
+      var cl = bub.cloneNode(true);
+      var xb = cl.querySelector('.bub-x');
+      if (xb) xb.remove();
+      var txt = String(bub._fullText || cl.innerText || cl.textContent || '').trim();
+      if (txt) {
+        window._rkDeletedBubs.push({
+          isMe: bub.classList.contains('me'),
+          className: bub.className.replace(/gone/g, '').trim(),
+          text: txt
+        });
+        if (window._rkDeletedBubs.length > 30) window._rkDeletedBubs.shift();
+      }
+    }
+  } catch (eSv) {}
   bub.classList.add('gone');
   setTimeout(function () {
     if (bub.parentNode) bub.parentNode.removeChild(bub);
@@ -37055,6 +37092,18 @@ function rkLocConnectCust(auto) {
 }
 
 function respond(text) {
+  try {
+    var _rkCleanQ = String(text || '').replace(/\s+/g, '');
+    if (/^(삭제|지운)(내용|내역|채팅|대화|거)?(복원|되돌리|살려|취소)/.test(_rkCleanQ) || /^(복원해|되돌려줘)/.test(_rkCleanQ)) {
+      var _restCnt = (typeof rkRestoreDeletedBubs === 'function') ? rkRestoreDeletedBubs() : 0;
+      if (_restCnt > 0) {
+        addBub('ai', '↩️ 방금 삭제한 말풍선 ' + _restCnt + '건을 다시 복원했어요.');
+      } else {
+        addBub('ai', '복원할 삭제 내역이 아직 없어요. (현재 화면에서 지운 말풍선만 바로 되살릴 수 있어요)');
+      }
+      return;
+    }
+  } catch (eRst) {}
   try { if (typeof rkRtFixHeard === 'function') text = rkRtFixHeard(text) || text; } catch (eFixR) {}
   /* v76 — AI 두뇌가 대화 맥락을 이어 갈 수 있게 고객이 한 말을 남긴다(AI 가 넘긴 명령 실행 중은 뺀다) */
   try { if (typeof rkAiHistPush === 'function' && !rkAiInner) rkAiHistPush('user', text); } catch (eUh76) {}
