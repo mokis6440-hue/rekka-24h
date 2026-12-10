@@ -22538,7 +22538,36 @@ function rkHfShutUp() {
 }
 
 function say(text, lang, noBrief) {
-  if (typeof rkRtActive !== 'undefined' && rkRtActive) return;
+  if (typeof rkRtActive !== 'undefined' && rkRtActive) {
+    try {
+      if (typeof rkRtDc !== 'undefined' && rkRtDc && rkRtDc.readyState === 'open') {
+        var rtTxt = String(noBrief ? text : briefSpeech(text) || text || '').trim();
+        rtTxt = speechFriendly(rtTxt);
+        if (rtTxt) {
+          rtTxt = rtTxt.replace(/010[-\s]?4949[-\s]?1079/g, '상황실');
+          var koD2 = ['공','일','이','삼','사','오','육','칠','팔','구'];
+          rtTxt = rtTxt.replace(/(0\d{1,2}|1\d{3})[-\s]?(\d{3,4})(?:[-\s]?(\d{4}))?/g, function (_, a, b, c) {
+            var conv2 = function (s) { return String(s).split('').map(function (ch) { return koD2[Number(ch)] || ch; }).join(''); };
+            return conv2(a) + ', ' + conv2(b) + (c ? ', ' + conv2(c) : '');
+          });
+          clearTimeout(window._rtSayT);
+          window._rtSayT = setTimeout(function () {
+            try {
+              if (!rkRtActive || !rkRtDc || rkRtDc.readyState !== 'open') return;
+              rkRtDc.send(JSON.stringify({ type: 'response.cancel' }));
+              rkRtDc.send(JSON.stringify({
+                type: 'response.create',
+                response: {
+                  instructions: '아래 문장 내용만 그대로 친절하고 또렷한 한국어로 읽어 주세요. 전화번호·연속 숫자는 한글 한 자씩 읽고 다른 말이나 질문은 절대 덧붙이지 마세요:\n' + rtTxt
+                }
+              }));
+            } catch (eRs2) {}
+          }, 120);
+        }
+      }
+    } catch (eRs) {}
+    return;
+  }
   var spoken = text;
   /* 자동차 문의 답변을 소리로 안내할 때도 현장 출동 접수 안내를 함께 읽어 준다 */
   if (text && window._vehAt && (Date.now() - window._vehAt) < 6000 && String(text).length > 60) {
