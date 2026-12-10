@@ -34968,31 +34968,21 @@ var RK_OPEN_SITES = [
   {key: /(다음|daum)/, name: '다음', url: 'https://m.daum.net'}
 ];
 
-/* v80 — "네이버"처럼 앱 | 포털 이름만 말했을 때: 검색창·바로 열기 카드만 보여 준다 */
+/* v292 — "네이버" / "유튜브"처럼 포털 이름만 말해도 즉시 해당 사이트로 이동 */
 function rkSiteCard(site) {
   if (!site) return false;
-  var bub = addBub('ai', '🔎 ' + site.name + ' 검색창을 열 수 있어요.\n'
-    + '검색어를 함께 말하면 바로 검색합니다. 예) “' + site.name + '에서 안산 맛집 검색해줘”');
-  say(site.name + ' 검색창을 열려면 검색어를 함께 말씀해 주세요.');
+  var bub = addBub('ai', '🟢 ' + site.name + '을(를) 바로 열어요.');
   if (bub) {
     var row = bub.querySelector('.bub-acts');
     if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
     var a = document.createElement('a');
     a.className = 'bub-act';
     a.href = site.url;
-    a.target = '_blank';
-    a.rel = 'noopener';
     a.textContent = '🟢 ' + site.name + ' 바로 열기';
     row.appendChild(a);
-    var b = document.createElement('a');
-    b.className = 'bub-act';
-    b.href = site.name === '네이버' ? 'https://m.search.naver.com' : site.url;
-    b.target = '_blank';
-    b.rel = 'noopener';
-    b.textContent = '🔎 ' + site.name + ' 검색창';
-    row.appendChild(b);
   }
   try { if (window.__rkStat) window.__rkStat('open_site_card', site.name); } catch (e) {}
+  try { window.location.href = site.url; } catch (eLoc) {}
   return true;
 }
 
