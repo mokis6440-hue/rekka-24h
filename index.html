@@ -12155,9 +12155,9 @@
 
     <div class="ask-box" id="ask-box">
     <form class="ask" onsubmit="return submitVoiceForm(event)">
-      <input id="v-input" type="text" autocomplete="off" enterkeyhint="send" aria-label="글로 물어보기" placeholder=" "
+      <input id="v-input" type="text" autocomplete="off" enterkeyhint="send" aria-label="직접 입력 문의" placeholder=" "
              onfocus="rkTypeFocus()" onblur="rkTypeBlur()" oninput="var ab=document.getElementById('ask-box');if(ab)ab.classList.toggle('has-text',!!this.value.trim());">
-      <span class="ask-hint" id="ask-hint" aria-hidden="true"><span class="hint-txt" id="ask-hint-txt">글로 물어보기 | 예) 5톤 요금</span><span class="hint-caret" id="ask-hint-caret">▏</span></span>
+      <span class="ask-hint" id="ask-hint" aria-hidden="true"><span class="hint-txt" id="ask-hint-txt">직접 입력 문의 | 예) 5톤 요금</span><span class="hint-caret" id="ask-hint-caret">▏</span></span>
       <label class="photo-pick" title="현장 사진 첨부" aria-label="현장 사진 첨부 — 촬영 | 갤러리 선택" onclick="togglePhotoMenu(event)"><span aria-hidden="true">📷</span></label>
       <div class="photo-menu" id="photo-menu" hidden>
         <button type="button" class="pm-btn" onclick="rkCamOpen('photo')"><span class="pm-ico" aria-hidden="true">📷</span>카메라 열기 (사진·동영상)</button>
@@ -37412,7 +37412,7 @@ function rkEmergRun(text) {
 
 /* 입력창 위로 흐르는 움직이는 안내 자막 */
 var ASK_HINTS = [
-  '글로 물어보기 | 예) 5톤 요금',
+  '직접 입력 문의 | 예) 5톤 요금',
   '예) 내 위치 알려줘',
   '예) 대형 크레인 | 구난 문의',
   '예) 타이어 펑크 | 출장정비',
