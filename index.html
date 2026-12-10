@@ -23286,6 +23286,38 @@ function rkHoldImmediate(t) {
 
 /* ══ v223 — OpenAI gpt-realtime-mini WebRTC 실시간 부드러운 음성 대화 (잔액 소진·오류 시 0.1초 무료 버전 자동 전환) ══ */
 var rkRtPc = null, rkRtStream = null, rkRtAudio = null, rkRtActive = false, rkRtDc = null;
+var rkRtPrefetch = { tok: '', at: 0, promise: null };
+function rkRtFetchSecret() {
+  if (rkRtPrefetch.tok && (Date.now() - rkRtPrefetch.at) < 420000) {
+    return Promise.resolve({ ok: true, client_secret: rkRtPrefetch.tok });
+  }
+  if (rkRtPrefetch.promise) return rkRtPrefetch.promise;
+  var locNm = (typeof lastPlace !== 'undefined' && lastPlace) ? lastPlace : '';
+  var wTxt = '';
+  try { var wel = document.getElementById('tv-wx-t'); if (wel) wTxt = wel.textContent || ''; } catch (ew) {}
+  rkRtPrefetch.promise = fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/realtime-session', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      locationName: locNm,
+      lat: (typeof lastLat !== 'undefined' && lastLat) ? lastLat : '',
+      lng: (typeof lastLng !== 'undefined' && lastLng) ? lastLng : '',
+      weatherText: wTxt
+    })
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    rkRtPrefetch.promise = null;
+    if (j && j.ok && j.client_secret) {
+      rkRtPrefetch.tok = j.client_secret;
+      rkRtPrefetch.at = Date.now();
+    }
+    return j;
+  }).catch(function (err) {
+    rkRtPrefetch.promise = null;
+    return { ok: false };
+  });
+  return rkRtPrefetch.promise;
+}
+try { setTimeout(function () { if (window.RTCPeerConnection) rkRtFetchSecret(); }, 800); } catch (ePf) {}
 function rkRtStop(silent) {
   rkRtActive = false;
   rkRtDc = null;
@@ -23334,19 +23366,8 @@ function rkRtStart() {
     startListeningLegacy();
   };
   var sendSession = function () {
-    var locNm = (typeof lastPlace !== 'undefined' && lastPlace) ? lastPlace : '';
-    var wTxt = '';
-    try { var wel = document.getElementById('tv-wx-t'); if (wel) wTxt = wel.textContent || ''; } catch (ew) {}
-    var sessP = fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/realtime-session', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        locationName: locNm,
-        lat: (typeof lastLat !== 'undefined' && lastLat) ? lastLat : '',
-        lng: (typeof lastLng !== 'undefined' && lastLng) ? lastLng : '',
-        weatherText: wTxt
-      })
-    }).then(function (r) { return r.json(); });
+    var sessP = rkRtFetchSecret();
+    rkRtPrefetch.tok = ''; rkRtPrefetch.at = 0;
     var micP = navigator.mediaDevices.getUserMedia({ audio: true });
     Promise.all([sessP, micP]).then(function (pair) {
       var j = pair[0], stream = pair[1];
