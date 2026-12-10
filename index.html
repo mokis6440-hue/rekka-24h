@@ -20507,12 +20507,20 @@ function openCalcWithKm(km) {
 function naviDistanceRun(dd, opt) {
   if (!dd || !dd.to) return;
   opt = opt || {};
+  var _rkPendDone = false;
+  function _rkEndPend() {
+    if (_rkPendDone) return;
+    _rkPendDone = true;
+    try { window._rkRtPending = Math.max(0, (window._rkRtPending || 1) - 1); } catch (ePe) {}
+  }
+  try { window._rkRtPending = (window._rkRtPending || 0) + 1; } catch (ePs) {}
   var to = dd.to, from = dd.from || '';
   var bub = addBub('ai', '📍 ' + (from ? from + ' → ' : '현재 위치 → ') + to + ' 도로 거리를 확인하고 있어요. 잠시만 기다려 주세요.');
   say('도로 거리를 확인하고 있습니다.');
   function fail(msg) {
     if (bub && bub.parentNode) setBubText(bub, msg);
     else addBub('ai', msg);
+    _rkEndPend();
   }
   function origin(cb) {
     if (from) {
@@ -20557,12 +20565,14 @@ function naviDistanceRun(dd, opt) {
           finally { RKDIST_PREFIX = ''; RKDIST_TARGET = null; RKDIST_ROUTE = ''; }
           /* v51(#25633) — 거리 안내가 요금 답변으로 이어지면 임시 로딩 말풍선은 지운다 */
           try { if (bub && bub.parentNode) bub.parentNode.removeChild(bub); } catch (e) {}
+          _rkEndPend();
           return;
         }
         var text = head + '\n' + note
           + '\n\n이 거리로 견인 요금을 계산해 드릴까요? 차량 정보(차종·톤수·적재 여부 등)를 상세히 알려 주셔야 정확한 견적 산출이 됩니다.'
           + '\n※ 추가사항(적재 여부·특장차·야간·현장 상황 등)을 포함해 차량 정보를 상세하고 정확히 알려 주셔야 최종 견적 산출이 됩니다.';
         if (bub && bub.parentNode) setBubText(bub, text); else bub = addBub('ai', text);
+        _rkEndPend();
         if (bub) {
           var row = bub.querySelector('.bub-acts');
           if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
