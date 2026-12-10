@@ -37513,8 +37513,9 @@ function rkEmergRun(text) {
   /* v56(#26341 · #26346) — '홈택스 · 세금계산서'는 되묻지 않고 바로 발행 준비(공급가액 | 세액)를 연다 */
   if (rkPk === 'hometax') { awaiting = ''; rkPanelRun('hometax'); return; }
   /* v359 — "문의했던 내용 다 지워 줘"처럼 이력 정리는 '열어' 동사 없이도 바로 실행한다
-     (예전에는 창 열기 동사가 없어 규칙에 안 걸리고 AI 대화로 새 버렸다) */
-  if (rkPk === 'clearhist') { awaiting = ''; rkPanelRun('clearhist'); return; }
+     (예전에는 창 열기 동사가 없어 규칙에 안 걸리고 AI 대화로 새 버렸다)
+     이력 삭제는 되돌릴 수 없어 **이번에 쓴 말**이 그 요청일 때만 실행한다 */
+  if (rkPk === 'clearhist' && rkPanelOf(String(text || '')) === 'clearhist') { awaiting = ''; rkPanelRun('clearhist'); return; }
   if (rkPk === 'asks') { awaiting = ''; rkShowMyAsks(); return; }
   if (rkPk && RK_OPEN_VERB.test(rkPkSrc)) {
     awaiting = '';
