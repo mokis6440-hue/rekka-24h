@@ -19604,7 +19604,7 @@ function naviGeocodeOne(q, cb, ms, strict) {
             var d1 = pcc ? haversineKm(parseFloat(lastLat), parseFloat(lastLng), parseFloat(pcc[1]), parseFloat(pcc[0])) : 0;
             var acc = altPick.geometry && altPick.geometry.coordinates;
             var d2 = acc ? haversineKm(parseFloat(lastLat), parseFloat(lastLng), parseFloat(acc[1]), parseFloat(acc[0])) : 0;
-            if (d1 > 60 && d2 < d1) pick = altPick;
+            if (d1 > 12 && d2 < d1 * 0.7) pick = altPick;
           }
         } catch (e) {}
       }
@@ -19613,7 +19613,29 @@ function naviGeocodeOne(q, cb, ms, strict) {
     if (pick && (!strict || naviNameAlike((pick.properties || {}).name, qq0))) {
       var pr0 = pick.properties || {};
       var cc0 = pick.geometry && pick.geometry.coordinates;
-      fin({name: naviKoName(qq0, pr0.name || qq), address: naviAddrFromProps(pr0), lat: cc0[1], lng: cc0[0]});
+      var alts = [];
+      try {
+        var hasM = isFinite(parseFloat(lastLat)) && isFinite(parseFloat(lastLng));
+        var mla = hasM ? parseFloat(lastLat) : 37.3217;
+        var mlo = hasM ? parseFloat(lastLng) : 126.831;
+        var seenA = {};
+        for (var ai = 0; ai < (fs || []).length; ai++) {
+          var fpr = fs[ai].properties || {};
+          if (fpr.countrycode && fpr.countrycode !== 'KR') continue;
+          var fcc = fs[ai].geometry && fs[ai].geometry.coordinates;
+          if (!fcc || fcc.length < 2) continue;
+          if (!naviNameAlike(fpr.name, qq0)) continue;
+          var faddr = naviAddrFromProps(fpr) || (fpr.state || fpr.city || fpr.county || '');
+          var fkey = String(faddr || fpr.name || '').replace(/\s+/g, '');
+          if (!fkey || seenA[fkey]) continue;
+          seenA[fkey] = 1;
+          var dk = Math.round(haversineKm(mla, mlo, parseFloat(fcc[1]), parseFloat(fcc[0])));
+          alts.push({name: naviKoName(qq0, fpr.name || qq), address: faddr, lat: fcc[1], lng: fcc[0], distKm: dk});
+        }
+        alts.sort(function (a, b) { return a.distKm - b.distKm; });
+        if (alts.length > 4) alts = alts.slice(0, 4);
+      } catch (eAlt) {}
+      fin({name: naviKoName(qq0, pr0.name || qq), address: naviAddrFromProps(pr0), lat: cc0[1], lng: cc0[0], alts: alts});
       return;
     }
     nearbyJson('geocode', {q: qq}, wait, function (n) {
@@ -20623,8 +20645,33 @@ function naviDistanceRun(dd, opt) {
     }
     naviHere(cb);
   }
+  function attachAltButtons(targetBub, alts, curDest) {
+    if (!targetBub || !alts || alts.length < 2) return;
+    var row = targetBub.querySelector('.bub-acts');
+    if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; targetBub.appendChild(row); }
+    for (var ai = 0; ai < alts.length; ai++) {
+      (function (alt) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'bub-act';
+        var same = curDest && Math.abs(alt.lat - curDest.lat) < 0.002 && Math.abs(alt.lng - curDest.lng) < 0.002;
+        var lbl = (alt.address || alt.name) + (isFinite(alt.distKm) ? ' (' + alt.distKm + 'km)' : '');
+        b.textContent = (same ? '✓ ' : '📍 ') + lbl;
+        if (same) { b.style.borderColor = '#2563eb'; b.style.fontWeight = '700'; }
+        b.onclick = function (ev) {
+          if (ev && ev.preventDefault) ev.preventDefault();
+          var nextOpt = {};
+          for (var k in opt) { if (Object.prototype.hasOwnProperty.call(opt, k)) nextOpt[k] = opt[k]; }
+          nextOpt.fixedDest = {name: alt.address || alt.name, address: alt.address, lat: alt.lat, lng: alt.lng, alts: alts};
+          naviDistanceRun({from: from, to: alt.address || to}, nextOpt);
+        };
+        row.appendChild(b);
+      })(alts[ai]);
+    }
+  }
   origin(function (o) {
-    naviGeocode(to, function (d) {
+    var resolveDest = opt.fixedDest ? function (q, cb) { cb(opt.fixedDest); } : naviGeocode;
+    resolveDest(to, function (d) {
       if (!d) {
         fail('‘' + to + '’ 위치를 찾지 못했어요.\n도로명 주소나 가까운 큰 건물 이름으로 다시 말씀해 주세요. 예) “대전복합터미널까지 5톤 견인”');
         return;
@@ -20659,6 +20706,15 @@ function naviDistanceRun(dd, opt) {
           finally { RKDIST_PREFIX = ''; RKDIST_TARGET = null; RKDIST_ROUTE = ''; }
           /* v51(#25633) — 거리 안내가 요금 답변으로 이어지면 임시 로딩 말풍선은 지운다 */
           try { if (bub && bub.parentNode) bub.parentNode.removeChild(bub); } catch (e) {}
+          try {
+            var lg = document.getElementById('v-log');
+            var lastAi = lg ? lg.querySelector('.bub.ai:last-of-type') : null;
+            if (!lastAi && lg) {
+              var bs = lg.querySelectorAll('.bub.ai');
+              lastAi = bs.length ? bs[bs.length - 1] : null;
+            }
+            if (lastAi && d.alts && d.alts.length >= 2) attachAltButtons(lastAi, d.alts, dest);
+          } catch (eAb) {}
           _rkEndPend();
           return;
         }
@@ -20682,6 +20738,7 @@ function naviDistanceRun(dd, opt) {
           cb2.textContent = '🧮 이 거리로 견인 요금 계산';
           cb2.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); openCalcWithKm(km); };
           row.appendChild(cb2);
+          try { if (d.alts && d.alts.length >= 2) attachAltButtons(bub, d.alts, dest); } catch (eAb2) {}
           var vb = document.createElement('button');
           vb.type = 'button';
           vb.className = 'bub-act detail';
