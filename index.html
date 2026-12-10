@@ -23542,7 +23542,8 @@ function rkRtToolRun(name, callId, rawArgs) {
     waited += 200;
     var pend = false, busy = 0;
     try { pend = !!window._rkRtPending; busy = rkRtFetchN || 0; } catch (eP) {}
-    if (rkRtCap && rkRtCap.text && !pend && !busy && (Date.now() - rkRtCap.at) >= 200) { finish(); return; }
+    /* 답이 이미 잡혔으면 바로 넘긴다(배경 네트워크는 상관없음) — 늦게 오는 답만 기다린다 */
+    if (rkRtCap && rkRtCap.text && !pend && (Date.now() - rkRtCap.at) >= 200) { finish(); return; }
     /* 짧은 기능은 1.6초면 끝, 날씨·주변장소·IC 거리처럼 네트워크를 타면 답이 올 때까지 최대 9초 */
     if (waited >= ((pend || busy) ? 9000 : 1600)) { finish(); return; }
     setTimeout(poll, 200);
