@@ -23801,7 +23801,11 @@ function rkRtStart() {
           if (!rtSubEl) rtSubEl = document.getElementById('v-input');
           if (rtSubEl) {
             rtSubEl.value = txt;
-            try { rtSubEl.scrollLeft = rtSubEl.scrollWidth; } catch (eSc) {}
+            try {
+              var ab = document.getElementById('ask-box');
+              if (ab) ab.classList.toggle('has-text', !!String(txt || '').trim());
+              rtSubEl.scrollLeft = rtSubEl.scrollWidth;
+            } catch (eSc) {}
           }
         }
         dc.onmessage = function (ev) {
@@ -23844,15 +23848,15 @@ function rkRtStart() {
             } else if (/^response\.(?:output_)?(?:audio_)?transcript\.delta$/.test(m.type) && m.delta) {
               /* GA 는 response.output_audio_transcript.delta, 옛 베타는 response.audio_transcript.delta */
               curAiText += m.delta;
-              setRtSub(curAiText.trim());
+              setRtSub('🔊 ' + curAiText.trim());
             } else if (m.type === 'response.output_text.delta' && m.delta) {
               curAiText += m.delta;
-              setRtSub(curAiText.trim());
+              setRtSub('🔊 ' + curAiText.trim());
             } else if (/^response\.(?:output_)?(?:audio_)?transcript\.done$/.test(m.type) || m.type === 'response.output_text.done') {
               var at = String(m.transcript || m.text || curAiText || '').trim();
               curAiText = '';
               if (at) {
-                setRtSub(at);
+                setRtSub('🔊 ' + at);
                 var keepHome = false;
                 try { keepHome = !!window._rkRtKeepHome; window._rkRtKeepHome = false; } catch (eKh1) {}
                 if (!keepHome) {
