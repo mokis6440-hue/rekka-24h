@@ -23183,6 +23183,8 @@ function rkRtStop(silent) {
   try {
     var tl = document.querySelector('.talk-label');
     if (tl) tl.textContent = '실시간 반응형 이제 말로 다한다';
+    var vi = document.getElementById('v-input');
+    if (vi) vi.value = '';
   } catch (e4) {}
   if (!silent) try { setToast('실시간 음성 대화를 마쳤어요.'); } catch (e5) {}
 }
@@ -23233,12 +23235,26 @@ function rkRtStart() {
         var dc = pc.createDataChannel('oai-events');
         rkRtDc = dc;
         var curAiText = '';
+        var rtSubEl = document.getElementById('v-input');
+        function setRtSub(txt) {
+          if (!rtSubEl) rtSubEl = document.getElementById('v-input');
+          if (rtSubEl) {
+            rtSubEl.value = txt;
+            try { rtSubEl.scrollLeft = rtSubEl.scrollWidth; } catch (eSc) {}
+          }
+        }
         dc.onmessage = function (ev) {
           try {
             var m = JSON.parse(ev.data || '{}');
-            if (m.type === 'conversation.item.input_audio_transcription.completed' && m.transcript) {
+            if (m.type === 'input_audio_buffer.speech_started') {
+              curAiText = '';
+              setRtSub('🎙️ 듣는 중…');
+            } else if (m.type === 'conversation.item.input_audio_transcription.delta' && m.delta) {
+              setRtSub('🗣️ ' + String(m.delta));
+            } else if (m.type === 'conversation.item.input_audio_transcription.completed' && m.transcript) {
               var ut = String(m.transcript || '').trim();
               if (ut) {
+                setRtSub('🗣️ ' + ut);
                 try { if (typeof enterChat === 'function') enterChat(); } catch (eEn) {}
                 addBub('user', ut);
                 if (/^(?:그만|종료|닫아|닫기|취소)$/.test(ut.replace(/\s+/g, ''))) { rkRtStop(false); return; }
@@ -23255,10 +23271,12 @@ function rkRtStart() {
               }
             } else if (m.type === 'response.audio_transcript.delta' && m.delta) {
               curAiText += m.delta;
+              setRtSub(curAiText.trim());
             } else if (m.type === 'response.audio_transcript.done') {
               var at = String(m.transcript || curAiText || '').trim();
               curAiText = '';
               if (at) {
+                setRtSub(at);
                 try { if (typeof enterChat === 'function') enterChat(); } catch (eEn2) {}
                 addBub('ai', at);
               }
