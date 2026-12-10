@@ -22070,6 +22070,7 @@ function rkHfBargeStop() {
   }
 }
 function rkHfBargeStart() {
+  if (typeof rkRtActive !== 'undefined' && rkRtActive) return;
   if (!RK_HF_BARGE || !rkHfOn || rkHfGuardFails > 2) return;
   if (rkHfGuardOn || rkHfGuardRec) return;
   var SR = rkHfSpeech();
@@ -22702,11 +22703,12 @@ function rkHfSpeech() {
 function rkHfPaint() {
   var b = document.getElementById('rk-hf-btn');
   if (!b) return;
-  b.classList.toggle('on', !!rkHfOn);
-  b.setAttribute('aria-pressed', rkHfOn ? 'true' : 'false');
-  b.setAttribute('aria-label', rkHfOn ? '음성으로 실행 켜짐 — 눌러서 끄기' : '음성으로 실행 꺼짐 — 눌러서 켜기');
+  var on = !!(rkHfOn || (typeof rkRtActive !== 'undefined' && rkRtActive));
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.setAttribute('aria-label', on ? '음성으로 실행 켜짐 — 눌러서 끄기' : '음성으로 실행 꺼짐 — 눌러서 켜기');
   var s = b.querySelector('.hf-st');
-  if (s) s.textContent = rkHfOn ? '켜짐' : '꺼짐';
+  if (s) s.textContent = on ? '켜짐' : '꺼짐';
 }
 function rkHfLive(on) {
   var b = document.getElementById('rk-hf-btn');
@@ -22817,9 +22819,14 @@ function rkHfToggle() {
     setToast('이 화면은 음성 인식을 지원하지 않아 음성으로 실행을 켤 수 없어요. 글로 적어 주세요.');
     return;
   }
+  if (window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    setToast('🎙️ 실시간 부드러운 음성 대화를 시작합니다. “그만”이라고 하거나 버튼을 다시 누르면 꺼져요.');
+    rkRtStart();
+    return;
+  }
   rkHfSet(true);
-  setToast('🎙️ 실시간 부드러운 음성 대화를 시작합니다. “그만”이라고 하거나 버튼을 다시 누르면 꺼져요.');
-  rkRtStart();
+  setToast('🎙️ 음성으로 실행을 켰어요.');
+  rkHfListen();
 }
 /* 방금 발화를 질문으로 넘긴 뒤 — 답을 읽기 시작하면 읽기가 끝날 때 다시 듣고, 아니면 잠깐 뒤 다시 듣는다 */
 function rkHfAfterAsk() {
@@ -23628,6 +23635,7 @@ try { setTimeout(function () { if (window.RTCPeerConnection) rkRtFetchSecret(); 
 function rkRtStop(silent) {
   rkRtActive = false;
   rkRtDc = null;
+  try { rkHfPaint(); } catch (ehfp) {}
   try { if (rkHfOn) rkHfSet(false); } catch (ehf) {}
   try { if (rkRtPc) { rkRtPc.close(); rkRtPc = null; } } catch (e) {}
   try { if (rkRtStream) { rkRtStream.getTracks().forEach(function (t) { t.stop(); }); rkRtStream = null; } } catch (e2) {}
@@ -23648,7 +23656,7 @@ function rkRtStart() {
     return;
   }
   rkRtActive = true;
-  try { if (!rkHfOn) rkHfSet(true); } catch (ehf2) {}
+  try { if (rkHfOn) rkHfSet(false); rkHfStopRec(); rkHfBargeStop(); rkHfPaint(); } catch (ehf2) {}
   try { if (typeof enterChat === 'function') enterChat(); } catch (eEc0) {}
   try {
     var tl = document.querySelector('.talk-label');
