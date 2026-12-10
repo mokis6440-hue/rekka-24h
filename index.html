@@ -16072,6 +16072,7 @@ function addBub(kind, text) {
       text = String(text).replace(/\s+$/, '') + '\n\n' + VEH_LINE;
       window._vehAt = Date.now();
     }
+    if (!loading) { try { rkRtCapAdd(text); } catch (eCap) {} }   /* v344 — 도구 결과로 넘길 답변 */
     full = paraFormat(text);
     d._fullText = full;                 /* 완성 원문 — 읽기 | 문자 | 복사 | 재안내가 쓰는 원본 */
     rememberAiReply(full);
@@ -16314,6 +16315,7 @@ function rkAiShow(j) {
 /* 규칙에 안 잡힌 말 → AI 두뇌. true 를 돌려주면 응답은 비동기로 이어진다 */
 function rkAiAsk(text, low) {
   if (!RK_AI_URL || rkAiInner) return false;
+  if (typeof rkRtInAction !== 'undefined' && rkRtInAction) return false;   /* v344 — 도구 실행 중 중복 AI 호출 금지 */
   if (Date.now() < rkAiDownUntil) return false;           /* 잔액 소진 뒤 — 곧바로 v75 로 */
   if (rkAiBusy) return false;
   var q = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
@@ -21919,6 +21921,15 @@ function rkSpeakLastAnswer(onDone) {
   var r = window._lastAiReply || null;
   var t = r ? String(r.speech || r.text || '') : '';
   if (!t) return false;
+  /* v344 — 실시간 대화 중에는 같은 OpenAI 목소리로 한 번만 읽는다(브라우저 TTS 금지) */
+  try {
+    if (typeof rkRtActive !== 'undefined' && rkRtActive && typeof rkRtSpeakNow === 'function') {
+      if (rkRtSpeakNow(briefSpeech(t))) {
+        if (typeof onDone === 'function') { try { setTimeout(onDone, 400); } catch (e0) {} }
+        return true;
+      }
+    }
+  } catch (eRt) {}
   try { speak(briefSpeech(t), null, onDone); return true; } catch (e) { return false; }
 }
 /* ── v74 — 상단 고정 '🔊 음성으로 듣기 | ⏹️ 음성 멈추기' ──
@@ -22565,34 +22576,11 @@ function rkHfShutUp() {
 
 function say(text, lang, noBrief) {
   if (typeof rkRtActive !== 'undefined' && rkRtActive) {
+    /* v344 — 실시간 모드: 브라우저 TTS·별도 response.create 를 쓰지 않는다.
+       화면 글만 남기고, run_app_action 실행 중이면 그 글이 도구 결과(function_call_output)로
+       OpenAI 에 돌아가 한 목소리로만 답한다(speechSynthesis 절대 실행 금지). */
     try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (eSc0) {}
-    try {
-      if (typeof rkRtDc !== 'undefined' && rkRtDc && rkRtDc.readyState === 'open') {
-        var rtTxt = String(noBrief ? text : briefSpeech(text) || text || '').trim();
-        rtTxt = speechFriendly(rtTxt);
-        if (rtTxt) {
-          rtTxt = rtTxt.replace(/010[-\s]?4949[-\s]?1079/g, '상황실');
-          var koD2 = ['공','일','이','삼','사','오','육','칠','팔','구'];
-          rtTxt = rtTxt.replace(/(0\d{1,2}|1\d{3})[-\s]?(\d{3,4})(?:[-\s]?(\d{4}))?/g, function (_, a, b, c) {
-            var conv2 = function (s) { return String(s).split('').map(function (ch) { return koD2[Number(ch)] || ch; }).join(''); };
-            return conv2(a) + ', ' + conv2(b) + (c ? ', ' + conv2(c) : '');
-          });
-          clearTimeout(window._rtSayT);
-          window._rtSayT = setTimeout(function () {
-            try {
-              if (!rkRtActive || !rkRtDc || rkRtDc.readyState !== 'open') return;
-              rkRtDc.send(JSON.stringify({ type: 'response.cancel' }));
-              rkRtDc.send(JSON.stringify({
-                type: 'response.create',
-                response: {
-                  instructions: '아래 문장 내용만 그대로 친절하고 또렷한 한국어로 읽어 주세요. 전화번호·연속 숫자는 한글 한 자씩 읽고 다른 말이나 질문은 절대 덧붙이지 마세요:\n' + rtTxt
-                }
-              }));
-            } catch (eRs2) {}
-          }, 120);
-        }
-      }
-    } catch (eRs) {}
+    try { rkRtCapAdd(noBrief ? text : (briefSpeech(text) || text)); } catch (eRs) {}
     return;
   }
   var spoken = text;
@@ -23428,6 +23416,104 @@ function rkVoiceClickVisible(ut) {
   } catch (eVc) {}
   return false;
 }
+/* ══ v344 — 실시간 음성 ↔ 앱 기능 단일 Function Calling 구조 ══════════════════
+   OpenAI Realtime 이 create_response:true 로 스스로 응답을 만들고, 앱 기능·화면 제어는
+   run_app_action 도구 하나만 실행한다. dc.onmessage 의 정규식 가로채기와 이중
+   response.create 를 없애 한 번에 하나의 목소리(OpenAI)만 나게 한다.
+   · 도구 실행 중 화면에 쌓이는 답변 글 → rkRtCap 이 모아 function_call_output 으로 반환
+   · 브라우저 speechSynthesis(옛 기계음)는 실시간 모드에서 절대 쓰지 않는다 */
+var rkRtInAction = false;      /* run_app_action 실행 중 — 중복 AI 호출·중복 목소리 차단 */
+var rkRtCap = null;            /* {text, at} — 실행 중 쌓인 답변 글 */
+var rkRtToolDone = {};         /* 같은 call_id 를 두 번 실행하지 않는다 */
+function rkRtCapStart() { rkRtCap = { text: '', at: Date.now() }; }
+function rkRtCapAdd(t) {
+  if (!rkRtCap) return;
+  var s = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+  if (!s) return;
+  if (s.length > 400) s = s.slice(0, 400);
+  if (rkRtCap.text.indexOf(s) >= 0) return;
+  rkRtCap.text = rkRtCap.text ? (rkRtCap.text + ' ' + s) : s;
+  rkRtCap.at = Date.now();
+}
+function rkRtCapTake() {
+  var t = rkRtCap ? String(rkRtCap.text || '').trim() : '';
+  rkRtCap = null;
+  return t.slice(0, 700);
+}
+/* 음성 인식이 자주 틀리는 렉카 현장 용어를 자막·앱 실행 전에 바로잡는다 */
+function rkRtFixHeard(s) {
+  var ut = String(s == null ? '' : s).trim();
+  if (!ut) return '';
+  return ut.replace(/배송\s*(?:IC|아이시|아이씨)/gi, '매송IC')
+    .replace(/매송\s*(?:IC|아이시|아이씨)/gi, '매송IC')
+    .replace(/켜는\s*(?:요금|비용|견적)/g, '견인 요금')
+    .replace(/아이시|아이씨/g, 'IC')
+    .replace(/보통\s*(?:처리하는|차량)/g, '1톤 차량')
+    .replace(/오\s*톤/g, '5톤').replace(/삼\s*톤/g, '3톤').replace(/일\s*톤/g, '1톤')
+    .replace(/이\s*톤/g, '2톤').replace(/사\s*톤/g, '4톤').replace(/십\s*톤/g, '10톤');
+}
+/* OpenAI 목소리 하나로만 읽는다 — 지금 문장을 그대로 읽으라는 단일 요청 */
+function rkRtSpeakNow(text) {
+  try {
+    var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!t || typeof rkRtDc === 'undefined' || !rkRtDc || rkRtDc.readyState !== 'open') return false;
+    rkRtDc.send(JSON.stringify({
+      type: 'response.create',
+      response: { instructions: '다음 내용만 그대로 친절하고 또렷한 한국어로 읽어 주세요. 다른 말이나 질문은 덧붙이지 마세요: ' + t.slice(0, 500) }
+    }));
+    return true;
+  } catch (e) { return false; }
+}
+/* 도구 실행 결과를 OpenAI 에 돌려주고 응답을 1회만 만들게 한다 */
+function rkRtToolOutput(callId, text) {
+  try {
+    if (typeof rkRtDc === 'undefined' || !rkRtDc || rkRtDc.readyState !== 'open') return;
+    var out = String(text == null ? '' : text).replace(/\s+/g, ' ').trim().slice(0, 700) || '화면에서 실행했습니다.';
+    rkRtDc.send(JSON.stringify({
+      type: 'conversation.item.create',
+      item: { type: 'function_call_output', call_id: String(callId), output: out }
+    }));
+    rkRtDc.send(JSON.stringify({ type: 'response.create' }));
+  } catch (e) {}
+}
+/* run_app_action 실행 — respond() 를 정확히 1회 부르고 쌓인 답변 글을 도구 결과로 돌려준다 */
+function rkRtToolRun(name, callId, rawArgs) {
+  var cid = String(callId || '');
+  if (!cid) return;
+  if (name && name !== 'run_app_action') {
+    if (rkRtToolDone[cid]) return;
+    rkRtToolDone[cid] = 1;
+    rkRtToolOutput(cid, '이 앱에서는 그 기능을 실행할 수 없습니다.');
+    return;
+  }
+  if (rkRtToolDone[cid]) return;      /* arguments.done 과 output_item.done 이 겹쳐 와도 1회만 */
+  rkRtToolDone[cid] = 1;
+  var args = {};
+  try { args = rawArgs ? (typeof rawArgs === 'string' ? JSON.parse(rawArgs) : rawArgs) : {}; } catch (eA) { args = {}; }
+  var q = String((args && (args.query || args.q || args.command)) || '').trim();
+  if (!q) q = String((args && args.action) || '').trim();
+  if (!q) { rkRtToolOutput(cid, '무엇을 실행할지 알아듣지 못했습니다. 고객에게 한 번 더 짧게 물어보세요.'); return; }
+  rkRtInAction = true;
+  rkRtCapStart();
+  var finished = false;
+  var finish = function () {
+    if (finished) return;
+    finished = true;
+    var txt = rkRtCapTake();
+    rkRtInAction = false;
+    rkRtToolOutput(cid, txt || '화면에서 실행했습니다.');
+  };
+  try { respond(q); } catch (eR) { rkRtCapAdd('요청을 실행하지 못했습니다.'); }
+  /* 위치·날씨·주변 장소처럼 잠깐 뒤에 글이 붙는 안내를 기다렸다가 결과로 넘긴다 */
+  var waited = 0;
+  var poll = function () {
+    waited += 250;
+    if (rkRtCap && rkRtCap.text && (Date.now() - rkRtCap.at) >= 200) { finish(); return; }
+    if (waited >= 2600) { finish(); return; }
+    setTimeout(poll, 250);
+  };
+  setTimeout(poll, 250);
+}
 var rkRtPc = null, rkRtStream = null, rkRtAudio = null, rkRtActive = false, rkRtDc = null;
 var rkRtPrefetch = { tok: '', at: 0, promise: null };
 function rkRtFetchSecret() {
@@ -23547,6 +23633,7 @@ function rkRtStart() {
             var m = JSON.parse(ev.data || '{}');
             if (m.type === 'input_audio_buffer.speech_started') {
               curAiText = '';
+              /* v344 — 고객이 말을 시작하면 만들던 응답만 끊는다(이중 응답·목소리 겹침 방지) */
               try { dc.send(JSON.stringify({ type: 'response.cancel' })); } catch (eC1) {}
               try { dc.send(JSON.stringify({ type: 'output_audio_buffer.clear' })); } catch (eC2) {}
               try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (eC3) {}
@@ -23554,184 +23641,21 @@ function rkRtStart() {
             } else if (m.type === 'conversation.item.input_audio_transcription.delta' && m.delta) {
               setRtSub('🗣️ ' + String(m.delta));
             } else if (m.type === 'conversation.item.input_audio_transcription.completed' && m.transcript) {
-              var ut = String(m.transcript || '').trim();
+              /* v344 — 자막·기록만 남긴다. 앱 기능은 run_app_action 도구가 불렀을 때만 1회 실행한다 */
+              var ut = rkRtFixHeard(m.transcript);
               if (ut) {
-                ut = ut.replace(/배송\s*(?:IC|아이시|아이씨)/gi, '매송IC').replace(/매송\s*(?:IC|아이시|아이씨)/gi, '매송IC').replace(/켜는\s*(?:요금|비용|견적)/g, '견인 요금').replace(/아이시|아이씨/g, 'IC').replace(/보통\s*(?:처리하는|차량)/g, '1톤 차량').replace(/오\s*톤/g, '5톤').replace(/삼\s*톤/g, '3톤').replace(/일\s*톤/g, '1톤').replace(/이\s*톤/g, '2톤').replace(/사\s*톤/g, '4톤').replace(/십\s*톤/g, '10톤');
                 setRtSub('🗣️ ' + ut);
                 try { if (typeof enterChat === 'function') enterChat(); } catch (eEn) {}
                 addBub('user', ut);
+                try { if (typeof rkAiHistPush === 'function') rkAiHistPush('user', ut); } catch (eHst) {}
                 if (/^(?:그만|종료|취소)$/.test(ut.replace(/\s+/g, ''))) { rkRtStop(false); return; }
-                try {
-                  var navK = typeof rkNavCmdOf === 'function' ? rkNavCmdOf(ut) : '';
-                  if (navK && typeof rkCmdRun === 'function') { rkCmdRun(navK); return; }
-                  var pKind = typeof rkPanelOf === 'function' ? rkPanelOf(ut) : '';
-                  if (pKind && typeof rkPanelOpen === 'function') { rkPanelOpen(pKind); return; }
-                  /* v338 — 적재·할증·이어말하기(qctx/rkQuoteCtx/_lastQuoteTier 포함) 전부 respond()로 직행 */
-                  var hasPrevQuote = (typeof qctx === 'function' && !!(qctx().tier)) || !!(window._lastQuoteTier) || (typeof rkQuoteCtx !== 'undefined' && !!(rkQuoteCtx && rkQuoteCtx.sec)) || (typeof mem !== 'undefined' && mem && (mem.car || mem.dist || mem.from || mem.to));
-                  var isQuoteFollow = (typeof awaiting !== 'undefined' && !!awaiting) || (hasPrevQuote && (/^(?:그럼|그러면|거기서|그거|방금|여기에|거기에|거기다|거기)/.test(ut) || /(?:이면|라면|할증|야간|심야|휴일|적재|톤|킬로|km|까지|계산서|견적서|요금표|이미지로|표로)/i.test(ut)));
-                  var isYesterdaySkill = /견인|구난|요금|비용|견적|할증|적재|표준요금|셀프렉카|어부바카|구난동의서|동의서|홈택스|세금계산서|업체\s*등록|출동\s*업체|고객\s*등록|회원\s*등록|날씨|비\s*오|눈\s*오|기온|미세먼지|고속도로|정체|막히|교통|보험사|주유소|충전소|편의점|정비소|카센터|공업사|타이어|병원|약국|맛집|식당|카페|주차장|폐차|이용방법|사용법|표준표|요금표|내비|길안내|티맵|카카오내비|네이버지도|번역/.test(ut);
-                  if (isYesterdaySkill || (/\d+\s*톤/.test(ut) && /까지|에서|부터|km|킬로|얼마/i.test(ut)) || isQuoteFollow) {
-                    try { dc.send(JSON.stringify({ type: 'response.cancel' })); } catch (eQc1) {}
-                    try { dc.send(JSON.stringify({ type: 'output_audio_buffer.clear' })); } catch (eQc2) {}
-                    if (typeof respond === 'function') { respond(ut); return; }
-                  }
-                  var didLoc = false;
-                  if (/내\s*위치|현재\s*위치|지금\s*어디|여기\s*어디|위치\s*안내|위치\s*알려/.test(ut)) {
-                    try { rkShowMyLocationChat(); didLoc = true; } catch (eLc0) {}
-                  }
-                  /* v298 — '상황실로 연결해 줘' 또는 '010-xxxx-xxxx 연결해 줘' 즉시 전화 연결 */
-                  /* v306 — 번호 없이 '내 위치 공유' / '내 위치 보내줘' / '내 위치 전송' 한 마디로 즉시 공유·전송 */
-                  if ((/^(?:현재\s*)?(?:내\s*)?위치\s*(?:공유|보내|전송)(?:해\s*줘|하기|줘)?$/.test(ut.replace(/[.!?,\s]/g, '').trim()) || /^(?:내\s*)?위치\s*(?:공유|보내|전송)/.test(ut.trim())) && !/0\d{7,}/.test(ut)) {
-                    var isShareOnly = /공유/.test(ut);
-                    var runOneTapLoc = function (addr, la, lo) {
-                      var cleanA = String(addr || '').trim();
-                      var mUrl = cleanA ? ('https://map.naver.com/v5/search/' + encodeURIComponent(cleanA)) : ((la && lo) ? ('https://map.naver.com/?lat=' + la + '&lng=' + lo) : '');
-                      var bodyTxt = '[렉카연대 현재 위치]\n' + (cleanA ? ('주소: ' + cleanA + '\n') : '') + (mUrl ? ('지도: ' + mUrl) : '');
-                      if (isShareOnly) {
-                        addBub('ai', '📤 현재 위치 공유 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
-                        say('현재 위치 공유 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
-                        if (navigator.share) { navigator.share({ title: '렉카연대 현재 위치', text: bodyTxt }).catch(function () {}); }
-                        else if (navigator.clipboard) { navigator.clipboard.writeText(bodyTxt).catch(function () {}); }
-                      } else {
-                        var smsCtrl = 'sms:01049491079?body=' + encodeURIComponent(bodyTxt);
-                        var bLc = addBub('ai', '🚨 상황실로 현재 위치 전송 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
-                        if (bLc) {
-                          var aLc = document.createElement('a'); aLc.href = smsCtrl; aLc.textContent = '📩 상황실 위치 문자 보내기';
-                          aLc.style.cssText = 'display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#16a34a;color:#fff;font-weight:800;font-size:14px;text-decoration:none;';
-                          bLc.appendChild(document.createElement('br')); bLc.appendChild(aLc);
-                        }
-                        say('상황실로 현재 위치 전송 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
-                        try { window.location.href = smsCtrl; } catch (eLc) {}
-                      }
-                    };
-                    if (typeof lastLat !== 'undefined' && lastLat && typeof lastLng !== 'undefined' && lastLng) {
-                      runOneTapLoc(typeof lastPlace !== 'undefined' ? lastPlace : '', lastLat, lastLng);
-                    } else if (typeof findMyLocation === 'function') {
-                      findMyLocation(function () { runOneTapLoc(typeof lastPlace !== 'undefined' ? lastPlace : '', typeof lastLat !== 'undefined' ? lastLat : '', typeof lastLng !== 'undefined' ? lastLng : ''); });
-                    }
-                    return;
-                  }
-                  /* v304 — '현재 내 위치 010-xxxx-xxxx로 메시지 보내줘' 한 문장 즉시 문자 전송 */
-                  var locSmsNum = ut.replace(/[^0-9]/g, '');
-                  if (/위치/.test(ut) && /보내|전송|문자|메시지|메세지/.test(ut) && /^0\d{8,11}$/.test(locSmsNum)) {
-                    var sendLocSmsNow = function (addr, la, lo) {
-                      var fmtN = locSmsNum.replace(/^(01\d)(\d{3,4})(\d{4})$/, '$1-$2-$3');
-                      var cleanA = String(addr || '').trim();
-                      var mUrl = cleanA ? ('https://map.naver.com/v5/search/' + encodeURIComponent(cleanA)) : ((la && lo) ? ('https://map.naver.com/?lat=' + la + '&lng=' + lo) : '');
-                      var bodyTxt = '[렉카연대 현재 위치]\n' + (cleanA ? ('주소: ' + cleanA + '\n') : '') + (mUrl ? ('지도: ' + mUrl) : '');
-                      var smsHref = 'sms:' + locSmsNum + '?body=' + encodeURIComponent(bodyTxt);
-                      var bSm = addBub('ai', '📩 ' + fmtN + '로 현재 위치 문자 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
-                      if (bSm) {
-                        var aSm = document.createElement('a'); aSm.href = smsHref; aSm.textContent = '📩 ' + fmtN + ' 문자 보내기';
-                        aSm.style.cssText = 'display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#0284c7;color:#fff;font-weight:800;font-size:14px;text-decoration:none;';
-                        bSm.appendChild(document.createElement('br')); bSm.appendChild(aSm);
-                      }
-                      say('현재 위치 문자 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
-                      try { window.location.href = smsHref; } catch (eSm) {}
-                    };
-                    if (typeof lastLat !== 'undefined' && lastLat && typeof lastLng !== 'undefined' && lastLng) {
-                      sendLocSmsNow(typeof lastPlace !== 'undefined' ? lastPlace : '', lastLat, lastLng);
-                    } else if (typeof findMyLocation === 'function') {
-                      findMyLocation(function (ok) { sendLocSmsNow(typeof lastPlace !== 'undefined' ? lastPlace : '', typeof lastLat !== 'undefined' ? lastLat : '', typeof lastLng !== 'undefined' ? lastLng : ''); });
-                    }
-                    return;
-                  }
-                  if (typeof rkVoiceClickVisible === 'function' && rkVoiceClickVisible(ut)) { return; }
-                  if (/상황실/.test(ut) && /연결|전화|통화|걸어/.test(ut) && !/위치|문자|사진|보내|전송/.test(ut)) {
-                    var bCtrlC = addBub('ai', '🚨 상황실로 바로 연결합니다.');
-                    if (bCtrlC) {
-                      var aCtrlC = document.createElement('a'); aCtrlC.href = 'tel:01049491079'; aCtrlC.textContent = '📞 상황실 바로 전화';
-                      aCtrlC.style.cssText = 'display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#0f766e;color:#fff;font-weight:800;font-size:14px;text-decoration:none;';
-                      bCtrlC.appendChild(document.createElement('br')); bCtrlC.appendChild(aCtrlC);
-                    }
-                    try { window.location.href = 'tel:01049491079'; } catch (eCc) {}
-                    return;
-                  }
-                  if (/연결|전화|통화|걸어/.test(ut) && /(0\d{1,2}|1\d{3})[-\s]?\d{3,4}[-\s]?\d{4}/.test(ut)) {
-                    var callDigits = ut.replace(/[^0-9]/g, '');
-                    var callFmt = callDigits.replace(/^(01\d)(\d{3,4})(\d{4})$/, '$1-$2-$3').replace(/^(1\d{3})(\d{4})$/, '$1-$2');
-                    var bNumC = addBub('ai', '📞 ' + callFmt + '로 바로 연결합니다.');
-                    if (bNumC) {
-                      var aNumC = document.createElement('a'); aNumC.href = 'tel:' + callDigits; aNumC.textContent = '📞 ' + callFmt + ' 전화 걸기';
-                      aNumC.style.cssText = 'display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#1d4ed8;color:#fff;font-weight:800;font-size:14px;text-decoration:none;';
-                      bNumC.appendChild(document.createElement('br')); bNumC.appendChild(aNumC);
-                    }
-                    try { window.location.href = 'tel:' + callDigits; } catch (eNc) {}
-                    return;
-                  }
-                  /* v295·v296 — 위치 카드가 떠 있을 때 전화번호 또는 'OO한테 보내' 말하면 직접 입력 칸에 넣고 즉시 전송 */
-                  var locInputs = document.querySelectorAll('input[name^="rk_loc_recipient_"]');
-                  if (locInputs && locInputs.length) {
-                    var spokenNum = ut.replace(/[^0-9]/g, '');
-                    var nameM = ut.match(/^([가-힣a-zA-Z0-9\s]{1,12}?)(?:한테|에게|께|으로|로)\s*(?:내\s*위치|위치)?\s*(?:보내|전송|문자)/);
-                    if (/^0\d{8,10}$/.test(spokenNum)) {
-                      var lastInp = locInputs[locInputs.length - 1];
-                      lastInp.value = spokenNum.replace(/^(01\d)(\d{3,4})(\d{4})$/, '$1-$2-$3');
-                      var sendBtn = lastInp.nextElementSibling;
-                      if (sendBtn && sendBtn.tagName === 'BUTTON') { sendBtn.click(); }
-                      return;
-                    } else if (nameM && nameM[1]) {
-                      var lastInpN = locInputs[locInputs.length - 1];
-                      lastInpN.value = nameM[1].trim();
-                      var sendBtnN = lastInpN.nextElementSibling;
-                      if (sendBtnN && sendBtnN.tagName === 'BUTTON') { sendBtnN.click(); }
-                      return;
-                    }
-                  }
-                  if (/^(?:사진|카메라|사진\s*(?:찍기|찍어|열어|열기|실행|판독|분석)|카메라\s*(?:열어|열기|실행|켜|켜줘|화면))$/.test(ut.replace(/[.!?]/g, '').trim())) {
-                    if (typeof window.openVisionSheet === 'function') window.openVisionSheet();
-                    say('카메라 실행했습니다. 필요한 것이 있으면 말씀해 주세요.');
-                    return;
-                  }
-                  if (/^(?:표준\s*요금\s*계산서|요금\s*계산서|계산서)\s*(?:열어|열기|실행|페이지)?(?:\s*줘|\s*주세요)?$/.test(ut.replace(/[.!?,\s]+/g, ' ').trim())) {
-                    if (typeof openCalc === 'function') openCalc();
-                    say('표준요금계산서 페이지를 열어 드렸습니다. 필요한 것이 있으면 말씀해 주세요.');
-                    return;
-                  }
-                  if (/유튜브/.test(ut) && (/화면|창|열어|열기|실행|켜|검색|사이트|들어가|틀어|보여/.test(ut) || /^유튜브[.!?]?$/.test(ut.trim()))) {
-                    var ytQ = ut.replace(/유튜브(에|에서|를|을)?|화면을?|창을?|사이트를?|페이지를?|앱을?|열어\s*줘?|열기|실행(해\s*줘?)?|켜\s*줘?|들어가\s*줘?|틀어\s*줘?|보여\s*줘?|검색창|검색(해\s*줘?)?|바로|좀|[.!?]/g, ' ').replace(/\s+/g, ' ').trim();
-                    var ytUrl = ytQ ? ('https://m.youtube.com/results?search_query=' + encodeURIComponent(ytQ)) : 'https://m.youtube.com';
-                    var bYt = addBub('ai', ytQ ? ('▶️ 유튜브에서 “' + ytQ + '” 검색을 바로 열어요.') : '▶️ 유튜브 영상을 확인하세요. 필요한 것이 있으면 말씀해 주세요.');
-                    if (bYt) {
-                      var aYt = document.createElement('a');
-                      aYt.href = ytUrl;
-                      aYt.textContent = ytQ ? ('▶️ 유튜브 “' + ytQ + '” 열기') : '▶️ 유튜브 바로 열기';
-                      aYt.style.cssText = 'display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#dc2626;color:#fff;font-weight:800;font-size:14px;text-decoration:none;';
-                      bYt.appendChild(document.createElement('br'));
-                      bYt.appendChild(aYt);
-                    }
-                    say('유튜브 영상을 확인하세요. 필요한 것이 있으면 말씀해 주세요.');
-                    try { window.location.href = ytUrl; } catch (eYtOp) {}
-                    return;
-                  }
-                  if (/네이버/.test(ut) && !/지도/.test(ut) && (/화면|창|열어|열기|실행|켜|검색|사이트|들어가/.test(ut) || /^네이버[.!?]?$/.test(ut.trim()))) {
-                    var nvQ = ut.replace(/네이버(에|에서|를|을)?|화면을?|창을?|사이트를?|페이지를?|열어\s*줘?|열기|실행(해\s*줘?)?|켜\s*줘?|들어가\s*줘?|검색창|검색(해\s*줘?)?|바로|좀|[.!?]/g, ' ').replace(/\s+/g, ' ').trim();
-                    var nvUrl = nvQ ? ('https://search.naver.com/search.naver?query=' + encodeURIComponent(nvQ)) : 'https://m.naver.com';
-                    var bNv = addBub('ai', nvQ ? ('🟢 네이버에서 “' + nvQ + '” 검색을 바로 열어요.') : '🟢 네이버를 바로 열어요.');
-                    if (bNv) {
-                      var aNv = document.createElement('a');
-                      aNv.href = nvUrl;
-                      aNv.textContent = nvQ ? ('🌐 네이버 “' + nvQ + '” 열기') : '🌐 네이버 바로 열기';
-                      aNv.style.cssText = 'display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#03c75a;color:#fff;font-weight:800;font-size:14px;text-decoration:none;';
-                      bNv.appendChild(document.createElement('br'));
-                      bNv.appendChild(aNv);
-                    }
-                    try { window.location.href = nvUrl; } catch (eNvOp) {}
-                    return;
-                  }
-                  if (/내비|길안내|길찾기|도보|걸어서|티맵|카카오내비|네이버\s*지도/.test(ut)) {
-                    if (typeof openNaviSheet === 'function' && /내비\s*실행|내비\s*열어|내비게이션/.test(ut) && !/어디까지|까지/.test(ut)) {
-                      try { openNaviSheet({}); return; } catch (eNv0) {}
-                    }
-                    if (typeof reply === 'function') { reply(ut); return; }
-                  }
-                  if (didLoc) return;
-                  if (/요금|견적|계산|표로|톤|km|킬로|키로|티맵|카카오내비|네이버|유튜브|주유소|충전소|편의점|카센터|정비소|타이어|병원|약국|주차장|맛집|식당|화장실|전화|문자|연결|번역|영어|중국어|일본어|베트남|설정해|이력|지워|새로고침|공유|전송/.test(ut) && typeof reply === 'function') {
-                    reply(ut); return;
-                  }
-                  try { dc.send(JSON.stringify({ type: 'response.create' })); } catch (eRc) {}
-                } catch (eAct) {}
               }
+            } else if (m.type === 'response.function_call_arguments.done') {
+              /* 도구 인자가 완성된 순간 정확히 1회 실행 */
+              rkRtToolRun(m.name, m.call_id, m.arguments);
+            } else if (m.type === 'response.output_item.done' && m.item && m.item.type === 'function_call') {
+              /* 인자 이벤트를 놓쳤을 때만 — call_id 로 중복 실행을 막는다 */
+              rkRtToolRun(m.item.name, m.item.call_id, m.item.arguments);
             } else if (m.type === 'response.audio_transcript.delta' && m.delta) {
               curAiText += m.delta;
               setRtSub(curAiText.trim());
@@ -25562,11 +25486,8 @@ window.rkTranslateLastPhoto = function (srcOpt) {
       }
       try {
         if (res.translatedText) {
-          if (typeof rkRtActive !== 'undefined' && rkRtActive && rkRtDc && rkRtDc.readyState === 'open') {
-            rkRtDc.send(JSON.stringify({
-              type: 'response.create',
-              response: { instructions: '다음 한국어 번역 내용을 자연스럽고 또렷한 한국어 목소리로 그대로 읽어 주세요: ' + res.translatedText }
-            }));
+          if (typeof rkRtActive !== 'undefined' && rkRtActive) {
+            rkRtSpeakNow('다음 한국어 번역 내용을 자연스럽고 또렷한 한국어 목소리로 그대로 읽어 주세요: ' + res.translatedText);
           } else {
             say(res.translatedText);
           }
