@@ -21388,6 +21388,53 @@ function addBubLoc(lat, lng, acc) {
     });
   };
   acts.appendChild(send);
+  /* v279 — 상황실 전송 바로 아래 직접 입력·연락처 위치 전송 박스 */
+  var dirBox = document.createElement('div');
+  dirBox.style.cssText = 'display:flex;gap:6px;width:100%;margin-top:6px;';
+  var dirInp = document.createElement('input');
+  dirInp.type = 'text';
+  dirInp.placeholder = '이름(홍길동) 또는 번호 직접 입력';
+  dirInp.setAttribute('aria-label', '위치 보낼 이름 또는 전화번호 직접 입력');
+  dirInp.style.cssText = 'flex:1;min-width:0;padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:700;background:#fff;color:#0f172a;';
+  var dirBtn = document.createElement('button');
+  dirBtn.type = 'button';
+  dirBtn.textContent = '📩 보내기';
+  dirBtn.style.cssText = 'padding:9px 12px;border:none;border-radius:10px;background:#db2777;color:#fff;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer;';
+  var doDirSend = function () {
+    var q = String(dirInp.value || '').trim();
+    var body = locCopyText(lat, lng, acc);
+    if (!q) {
+      if (typeof openSmsTo === 'function') openSmsTo(body);
+      else try { window.location.href = 'sms:?body=' + encodeURIComponent(body); } catch (e0) {}
+      return;
+    }
+    var digits = q.replace(/[^0-9]/g, '');
+    if (digits.length >= 8) {
+      try { window.location.href = 'sms:' + digits + '?body=' + encodeURIComponent(body); } catch (e1) {}
+      return;
+    }
+    var found = null;
+    try {
+      if (typeof rkContactFind === 'function') {
+        var arr = rkContactFind(q);
+        if (arr && arr.length) found = arr[0];
+      }
+    } catch (eCf) {}
+    if (found && (found.tel || found.phone)) {
+      var tel = String(found.tel || found.phone).replace(/[^0-9]/g, '');
+      if (tel) {
+        try { window.location.href = 'sms:' + tel + '?body=' + encodeURIComponent(body); } catch (e2) {}
+        return;
+      }
+    }
+    if (typeof openSmsTo === 'function') openSmsTo(body);
+    else try { window.location.href = 'sms:?body=' + encodeURIComponent(body); } catch (e3) {}
+  };
+  dirBtn.onclick = doDirSend;
+  dirInp.onkeydown = function (ev) { if (ev && ev.key === 'Enter') { ev.preventDefault(); doDirSend(); } };
+  dirBox.appendChild(dirInp);
+  dirBox.appendChild(dirBtn);
+  acts.appendChild(dirBox);
   two.appendChild(copy);
   /* 지인·가족·회사 동료에게 카톡·문자로 바로 공유 */
   var share = document.createElement('button');
@@ -23404,15 +23451,15 @@ function rkRtStart() {
 }
 function rkShowMyLocationChat() {
   try { if (typeof enterChat === 'function') enterChat(); } catch (e) {}
-  var renderLoc = function () {
-    var addr = (typeof lastPlace !== 'undefined' && lastPlace) ? String(lastPlace).trim() : '';
-    var lat = (typeof lastLat !== 'undefined' && lastLat) ? String(lastLat).trim() : '';
-    var lng = (typeof lastLng !== 'undefined' && lastLng) ? String(lastLng).trim() : '';
-    var mapUrl = (lat && lng) ? ('https://map.naver.com/v5/search/' + encodeURIComponent(addr || (lat + ',' + lng))) : '';
-    var smsText = '[렉카연대 현재 위치]\n' + (addr ? ('주소: ' + addr + '\n') : '') + (mapUrl ? ('지도: ' + mapUrl) : '');
-    var msg = addr
-      ? ('📍 현재 위치: ' + addr + '\n\n아래 버튼으로 지도를 바로 보거나 연락처(홍길동 등)로 위치를 전송할 수 있어요.')
-      : '📍 현재 GPS 위치를 확인했습니다. 아래 버튼으로 지도 확인 및 위치 문자 전송을 이용해 주세요.';
+  var showCard = function (addr, lat, lng) {
+    var cleanAddr = String(addr || '').trim();
+    var mapUrl = cleanAddr
+      ? ('https://map.naver.com/v5/search/' + encodeURIComponent(cleanAddr))
+      : ((lat && lng) ? ('https://map.naver.com/v5/search/' + encodeURIComponent(lat + ',' + lng)) : '');
+    var smsText = '[렉카연대 현재 위치]\n' + (cleanAddr ? ('주소: ' + cleanAddr + '\n') : '') + (mapUrl ? ('지도: ' + mapUrl) : '');
+    var msg = cleanAddr
+      ? ('📍 현재 위치: ' + cleanAddr + '\n\n아래에서 지도·도보 길안내를 열거나, 원하는 분께 바로 위치를 보낼 수 있어요.')
+      : '📍 현재 GPS 위치를 확인했습니다. 아래에서 지도·도보 길안내 또는 위치 전송을 이용해 주세요.';
     var bub = addBub('ai', msg);
     if (bub) {
       var bar = document.createElement('div');
@@ -23425,21 +23472,6 @@ function rkShowMyLocationChat() {
         if (typeof openLocTrack === 'function') openLocTrack();
         else if (mapUrl) window.open(mapUrl, '_blank');
       };
-      var bSend = document.createElement('button');
-      bSend.type = 'button';
-      bSend.textContent = '✉️ 연락처로 위치 보내기';
-      bSend.style.cssText = 'padding:8px 11px;border:none;border-radius:10px;background:#db2777;color:#fff;font-weight:800;font-size:12px;cursor:pointer;';
-      bSend.onclick = function () {
-        if (typeof openSmsTo === 'function') openSmsTo(smsText);
-        else if (typeof openLocPicker === 'function') openLocPicker();
-      };
-      var bCtrl = document.createElement('button');
-      bCtrl.type = 'button';
-      bCtrl.textContent = '🚨 상황실 전송';
-      bCtrl.style.cssText = 'padding:8px 11px;border:none;border-radius:10px;background:#dc2626;color:#fff;font-weight:800;font-size:12px;cursor:pointer;';
-      bCtrl.onclick = function () {
-        try { window.location.href = 'sms:01049491079?body=' + encodeURIComponent(smsText); } catch (eS) {}
-      };
       var bWalk = document.createElement('button');
       bWalk.type = 'button';
       bWalk.textContent = '🚶 도보·내비 길안내';
@@ -23448,14 +23480,70 @@ function rkShowMyLocationChat() {
         if (typeof openNaviSheet === 'function') openNaviSheet({});
         else if (mapUrl) window.open(mapUrl, '_blank');
       };
+      var bCtrl = document.createElement('button');
+      bCtrl.type = 'button';
+      bCtrl.textContent = '🚨 010-4949-1079 상황실 전송';
+      bCtrl.style.cssText = 'width:100%;padding:10px 12px;border:1.5px solid #16a34a;border-radius:10px;background:#f0fdf4;color:#15803d;font-weight:900;font-size:13px;cursor:pointer;';
+      bCtrl.onclick = function () {
+        try { window.location.href = 'sms:01049491079?body=' + encodeURIComponent(smsText); } catch (eS) {}
+      };
+      var dirRow = document.createElement('div');
+      dirRow.style.cssText = 'display:flex;gap:6px;width:100%;margin-top:2px;';
+      var dInp = document.createElement('input');
+      dInp.type = 'text';
+      dInp.placeholder = '이름(홍길동) 또는 번호 직접 입력';
+      dInp.style.cssText = 'flex:1;min-width:0;padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:700;background:#fff;color:#0f172a;';
+      var dBtn = document.createElement('button');
+      dBtn.type = 'button';
+      dBtn.textContent = '📩 보내기';
+      dBtn.style.cssText = 'padding:9px 12px;border:none;border-radius:10px;background:#db2777;color:#fff;font-weight:800;font-size:13px;white-space:nowrap;cursor:pointer;';
+      var sendDir = function () {
+        var q = String(dInp.value || '').trim();
+        if (!q) { if (typeof openSmsTo === 'function') openSmsTo(smsText); return; }
+        var dg = q.replace(/[^0-9]/g, '');
+        if (dg.length >= 8) { try { window.location.href = 'sms:' + dg + '?body=' + encodeURIComponent(smsText); } catch (e1) {} return; }
+        try {
+          if (typeof rkContactFind === 'function') {
+            var arr = rkContactFind(q);
+            if (arr && arr.length && (arr[0].tel || arr[0].phone)) {
+              var tl = String(arr[0].tel || arr[0].phone).replace(/[^0-9]/g, '');
+              if (tl) { window.location.href = 'sms:' + tl + '?body=' + encodeURIComponent(smsText); return; }
+            }
+          }
+        } catch (e2) {}
+        if (typeof openSmsTo === 'function') openSmsTo(smsText);
+      };
+      dBtn.onclick = sendDir;
+      dInp.onkeydown = function (ev) { if (ev && ev.key === 'Enter') { ev.preventDefault(); sendDir(); } };
+      dirRow.appendChild(dInp);
+      dirRow.appendChild(dBtn);
       bar.appendChild(bMap);
       bar.appendChild(bWalk);
-      bar.appendChild(bSend);
       bar.appendChild(bCtrl);
+      bar.appendChild(dirRow);
       bub.appendChild(bar);
     }
   };
-  if ((typeof lastPlace === 'undefined' || !lastPlace) && typeof findMyLocation === 'function') {
+  var renderLoc = function () {
+    var addr = (typeof lastPlace !== 'undefined' && lastPlace) ? String(lastPlace).trim() : '';
+    var lat = (typeof lastLat !== 'undefined' && lastLat) ? String(lastLat).trim() : '';
+    var lng = (typeof lastLng !== 'undefined' && lastLng) ? String(lastLng).trim() : '';
+    if (!addr && lat && lng) {
+      fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng) + '&accept-language=ko')
+        .then(function (r) { return r.json(); })
+        .then(function (gj) {
+          var ad = (gj && gj.address) || {};
+          var parts = [ad.province || ad.city || '', ad.borough || ad.county || ad.city_district || '', ad.quarter || ad.suburb || ad.neighbourhood || ad.village || ad.town || '', ad.road || ''].filter(Boolean);
+          var resAddr = parts.length ? parts.join(' ') : (gj && gj.display_name ? String(gj.display_name).split(',').slice(0, 3).reverse().join(' ').trim() : '');
+          if (resAddr) try { lastPlace = resAddr; } catch (eP) {}
+          showCard(resAddr, lat, lng);
+        })
+        .catch(function () { showCard('', lat, lng); });
+      return;
+    }
+    showCard(addr, lat, lng);
+  };
+  if ((typeof lastLat === 'undefined' || !lastLat) && typeof findMyLocation === 'function') {
     try { findMyLocation(function () { renderLoc(); }); return; } catch (eF) {}
   }
   renderLoc();
