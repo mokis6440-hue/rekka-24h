@@ -11751,14 +11751,20 @@ body.kb-open .ask-box .ask, body.typing .ask-box .ask { padding: 2px 4px 6px 8px
   display: none;
   width: 100%;
   margin: 4px 0 2px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-radius: 16px;
   border: 1.5px solid #f2c4d4;
   background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.96));
   box-shadow: 0 6px 18px rgba(190, 18, 60, 0.07);
   text-align: center;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: #1f2937;
   flex: 0 0 auto;
 }
+body.chatting .ask-box .lang-line,
+body.kb-open .ask-box .lang-line,
+body.typing .ask-box .lang-line { display: flex !important; }
 body.chatting #rk-ctx-card { display: block; }
 #rk-ctx-card .ctx-hello-ttl {
   font-size: 14.5px;
@@ -12329,8 +12335,7 @@ body.chatting #rk-ctx-card { display: block; }
     </div>
 
     <div id="rk-ctx-card" aria-live="polite">
-      <div class="ctx-hello-ttl">안녕하세요, 렉카연대입니다.</div>
-      <div class="ctx-hello-sub">필요한 순간, 당신과 함께하겠습니다.</div>
+      <span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br><span class="hello-line">필요한 순간, 당신과 함께하겠습니다.</span>
     </div>
 
     <!-- v44(#23644 #23657) — 글쓰기 전 가운데 네모 풍선: 상단 왼쪽 커서에서 바로 입력,
@@ -16311,7 +16316,7 @@ function rkResetCtxCard() {
   window._rkCtxAlts = null;
   var c = document.getElementById("rk-ctx-card");
   if (!c) return;
-  c.innerHTML = "<div class=\"ctx-hello-ttl\">안녕하세요, 렉카연대입니다.</div><div class=\"ctx-hello-sub\">필요한 순간, 당신과 함께하겠습니다.</div>";
+  c.innerHTML = "<span class=\"hello-ttl\">안녕하세요, 렉카연대입니다.</span><br><span class=\"hello-line\">필요한 순간, 당신과 함께하겠습니다.</span>";
 }
 function rkUpdateCtxCard(userText, aiText) {
   var c = document.getElementById("rk-ctx-card");
