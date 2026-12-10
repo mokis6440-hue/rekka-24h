@@ -38020,7 +38020,7 @@ function rkEmergRun(text) {
   var rkNavAsk = String((window._lastAsk && window._lastAsk.text) || '');
   /* v49(#25085 · #25098 · #25110) — '[목적지]까지 거리' | '[목적지]까지 5톤 견인'은
      도로 거리를 먼저 재서 거리·시간 안내와 그 거리 그대로의 견인 요금까지 낸다. */
-  var rkDistReq = naviDestFromText(rkNavAsk) || naviDestFromText(String(text || ''));
+  var rkDistReq = naviDestFromText(String(text || '')) || naviDestFromText(rkNavAsk);
   if (rkDistReq && rkDistReq.to) {
     var rkWantFee = /견인|요금|비용|얼마|견적|가격|렉카/.test(low);
     var rkWantDist = /거리|몇\s*(?:km|킬로)|얼마나|소요|시간/.test(low);
@@ -38031,7 +38031,7 @@ function rkEmergRun(text) {
     }
   }
   /* v49(#24997) — 주소만 단독으로 말했으면 일반 검색이 아니라 주소 확인 + 🧭 내비 실행 */
-  var rkAddrOnly = naviAddressOnly(rkNavAsk) || naviAddressOnly(String(text || ''));
+  var rkAddrOnly = naviAddressOnly(String(text || '')) || naviAddressOnly(rkNavAsk);
   if (rkAddrOnly) { awaiting = ''; naviAddressAsk(rkAddrOnly); return; }
   /* v70(#29833 · #29844 · #29882) — 목적지 없는 "티맵 실행·열어줘·화면·켜줘·티맵"(팀 앱·티 맵 포함)은
      앱을 강제로 띄우지 않고 "어디로 길안내를 해 드릴까요?" + [🧭 티맵 바로 열기]를 띄운 뒤 이어 듣는다. */
