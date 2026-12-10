@@ -23814,18 +23814,7 @@ function rkRtStart() {
   } catch (e0) {}
   try { if (typeof rkStandbyStop === 'function') rkStandbyStop(); } catch (eSb) {}
   try { if (typeof stopListening === 'function') stopListening(); } catch (eSl) {}
-  try {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) {
-      var ac0 = new AC();
-      var osc0 = ac0.createOscillator(), g0 = ac0.createGain();
-      osc0.type = 'sine'; osc0.frequency.value = 660;
-      g0.gain.setValueAtTime(0.08, ac0.currentTime);
-      g0.gain.exponentialRampToValueAtTime(0.001, ac0.currentTime + 0.12);
-      osc0.connect(g0); g0.connect(ac0.destination);
-      osc0.start(); osc0.stop(ac0.currentTime + 0.13);
-    }
-  } catch (eBeep) {}
+  /* v366 — 실시간 음성 시작 시 앱 자체 비프음(660Hz) 제거 */
   var fallback = function () {
     rkRtStop(true);
     startListeningLegacy();
