@@ -23489,15 +23489,22 @@ function rkRtStart() {
                   if (/내\s*위치|현재\s*위치|지금\s*어디|여기\s*어디|위치\s*안내|위치\s*알려/.test(ut)) {
                     try { rkShowMyLocationChat(); didLoc = true; } catch (eLc0) {}
                   }
-                  /* v295 — 위치 카드가 떠 있을 때 전화번호를 말하면 직접 입력 칸에 넣고 즉시 전송 */
+                  /* v295·v296 — 위치 카드가 떠 있을 때 전화번호 또는 'OO한테 보내' 말하면 직접 입력 칸에 넣고 즉시 전송 */
                   var locInputs = document.querySelectorAll('input[name^="rk_loc_recipient_"]');
                   if (locInputs && locInputs.length) {
                     var spokenNum = ut.replace(/[^0-9]/g, '');
+                    var nameM = ut.match(/^([가-힣a-zA-Z0-9\s]{1,12}?)(?:한테|에게|께|으로|로)\s*(?:내\s*위치|위치)?\s*(?:보내|전송|문자)/);
                     if (/^0\d{8,10}$/.test(spokenNum)) {
                       var lastInp = locInputs[locInputs.length - 1];
                       lastInp.value = spokenNum.replace(/^(01\d)(\d{3,4})(\d{4})$/, '$1-$2-$3');
                       var sendBtn = lastInp.nextElementSibling;
                       if (sendBtn && sendBtn.tagName === 'BUTTON') { sendBtn.click(); }
+                      return;
+                    } else if (nameM && nameM[1]) {
+                      var lastInpN = locInputs[locInputs.length - 1];
+                      lastInpN.value = nameM[1].trim();
+                      var sendBtnN = lastInpN.nextElementSibling;
+                      if (sendBtnN && sendBtnN.tagName === 'BUTTON') { sendBtnN.click(); }
                       return;
                     }
                   }
@@ -37563,16 +37570,24 @@ function rkEmergRun(text) {
     return;
   }
 
-  /* v295 — 위치 카드가 떠 있을 때 전화번호만 말하면 직접 입력 칸에 넣고 즉시 전송 */
+  /* v295·v296 — 위치 카드가 떠 있을 때 전화번호 또는 'OO한테 보내' 말하면 직접 입력 칸에 넣고 즉시 전송 */
   var locInputs2 = document.querySelectorAll('input[name^="rk_loc_recipient_"]');
   if (locInputs2 && locInputs2.length) {
     var spokenNum2 = String(text || '').replace(/[^0-9]/g, '');
+    var nameM2 = String(text || '').trim().match(/^([가-힣a-zA-Z0-9\s]{1,12}?)(?:한테|에게|께|으로|로)\s*(?:내\s*위치|위치)?\s*(?:보내|전송|문자)/);
     if (/^0\d{8,10}$/.test(spokenNum2)) {
       awaiting = '';
       var lastInp2 = locInputs2[locInputs2.length - 1];
       lastInp2.value = spokenNum2.replace(/^(01\d)(\d{3,4})(\d{4})$/, '$1-$2-$3');
       var sendBtn2 = lastInp2.nextElementSibling;
       if (sendBtn2 && sendBtn2.tagName === 'BUTTON') { sendBtn2.click(); }
+      return;
+    } else if (nameM2 && nameM2[1]) {
+      awaiting = '';
+      var lastInpN2 = locInputs2[locInputs2.length - 1];
+      lastInpN2.value = nameM2[1].trim();
+      var sendBtnN2 = lastInpN2.nextElementSibling;
+      if (sendBtnN2 && sendBtnN2.tagName === 'BUTTON') { sendBtnN2.click(); }
       return;
     }
   }
