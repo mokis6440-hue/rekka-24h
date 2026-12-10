@@ -23426,19 +23426,19 @@ function rkRtStart() {
                   if (/내\s*위치|현재\s*위치|지금\s*어디|여기\s*어디|위치\s*안내|위치\s*알려/.test(ut)) {
                     try { rkShowMyLocationChat(); didLoc = true; } catch (eLc0) {}
                   }
-                  if (/^(?:네이버|네이버\s*(?:실행|열어|열기|켜|켜줘|창|검색))$/i.test(ut.replace(/[.!?]/g, '').trim())) {
-                    var bNv = addBub('ai', '🟢 네이버를 바로 열 수 있어요.');
+                  if (/네이버/.test(ut) && !/지도/.test(ut) && (/열어|열기|실행|켜|검색창|검색/.test(ut) || /^네이버[.!?]?$/.test(ut.trim()))) {
+                    var nvQ = ut.replace(/네이버(에|에서)?|열어\s*줘?|열기|실행(해\s*줘?)?|켜\s*줘?|검색창|검색(해\s*줘?)?|창|[.!?]/g, ' ').replace(/\s+/g, ' ').trim();
+                    var nvUrl = nvQ ? ('https://search.naver.com/search.naver?query=' + encodeURIComponent(nvQ)) : 'https://m.naver.com';
+                    var bNv = addBub('ai', nvQ ? ('🟢 네이버에서 “' + nvQ + '” 검색을 바로 열어요.') : '🟢 네이버를 바로 열어요.');
                     if (bNv) {
                       var aNv = document.createElement('a');
-                      aNv.href = 'https://m.naver.com';
-                      aNv.target = '_blank';
-                      aNv.rel = 'noopener';
-                      aNv.textContent = '🌐 네이버 바로 열기';
-                      aNv.style.cssText = 'display:inline-block;margin-top:8px;padding:9px 14px;border-radius:10px;background:#03c75a;color:#fff;font-weight:800;font-size:13px;text-decoration:none;';
+                      aNv.href = nvUrl;
+                      aNv.textContent = nvQ ? ('🌐 네이버 “' + nvQ + '” 열기') : '🌐 네이버 바로 열기';
+                      aNv.style.cssText = 'display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#03c75a;color:#fff;font-weight:800;font-size:14px;text-decoration:none;';
                       bNv.appendChild(document.createElement('br'));
                       bNv.appendChild(aNv);
                     }
-                    try { window.open('https://m.naver.com', '_blank'); } catch (eNvOp) {}
+                    setTimeout(function () { try { window.location.href = nvUrl; } catch (eNvOp) {} }, 250);
                     return;
                   }
                   if (/내비|길안내|길찾기|도보|걸어서|티맵|카카오내비|네이버\s*지도/.test(ut)) {
