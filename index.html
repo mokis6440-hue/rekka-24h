@@ -16072,7 +16072,13 @@ function addBub(kind, text) {
       text = String(text).replace(/\s+$/, '') + '\n\n' + VEH_LINE;
       window._vehAt = Date.now();
     }
-    if (!loading) { try { rkRtCapAdd(text); } catch (eCap) {} }   /* v344 — 도구 결과로 넘길 답변 */
+    /* v344 — 도구 결과로 넘길 답변. '확인하고 있습니다' 로딩이면 실제 답이 올 때까지 기다린다 */
+    try {
+      if (typeof rkRtCap !== 'undefined' && rkRtCap) {
+        if (loading) window._rkRtPending = 1;
+        else { window._rkRtPending = 0; rkRtCapAdd(text); }
+      }
+    } catch (eCap) {}
     full = paraFormat(text);
     d._fullText = full;                 /* 완성 원문 — 읽기 | 문자 | 복사 | 재안내가 쓰는 원본 */
     rememberAiReply(full);
@@ -23495,6 +23501,7 @@ function rkRtToolRun(name, callId, rawArgs) {
   if (!q) { rkRtToolOutput(cid, '무엇을 실행할지 알아듣지 못했습니다. 고객에게 한 번 더 짧게 물어보세요.'); return; }
   rkRtInAction = true;
   rkRtCapStart();
+  try { window._rkRtPending = 0; } catch (eP0) {}
   var finished = false;
   var finish = function () {
     if (finished) return;
@@ -23507,12 +23514,15 @@ function rkRtToolRun(name, callId, rawArgs) {
   /* 위치·날씨·주변 장소처럼 잠깐 뒤에 글이 붙는 안내를 기다렸다가 결과로 넘긴다 */
   var waited = 0;
   var poll = function () {
-    waited += 250;
-    if (rkRtCap && rkRtCap.text && (Date.now() - rkRtCap.at) >= 200) { finish(); return; }
-    if (waited >= 2600) { finish(); return; }
-    setTimeout(poll, 250);
+    waited += 200;
+    var pend = false;
+    try { pend = !!window._rkRtPending; } catch (eP) {}
+    if (rkRtCap && rkRtCap.text && !pend && (Date.now() - rkRtCap.at) >= 200) { finish(); return; }
+    /* 짧은 기능은 1.6초면 끝, 날씨·주변장소·IC 거리처럼 네트워크를 타면 답이 올 때까지 최대 9초 */
+    if (waited >= (pend ? 9000 : 1600)) { finish(); return; }
+    setTimeout(poll, 200);
   };
-  setTimeout(poll, 250);
+  setTimeout(poll, 200);
 }
 var rkRtPc = null, rkRtStream = null, rkRtAudio = null, rkRtActive = false, rkRtDc = null;
 var rkRtPrefetch = { tok: '', at: 0, promise: null };
