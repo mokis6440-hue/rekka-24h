@@ -29876,10 +29876,8 @@ function rkCcSize() {
   var w = comp.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
   var h = comp.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
   if (!(w > 0) || !(h > 0)) return;
-  var side = Math.max(132, Math.floor(Math.min(w, h)));   /* 너무 작아지면 글을 쓸 수 없게 최소 한변을 둔다 */
-  if (side > w) side = Math.floor(w);
-  card.style.width = side + 'px';
-  card.style.height = side + 'px';
+  card.style.width = Math.floor(w) + 'px';
+  card.style.height = Math.max(110, Math.floor(h)) + 'px';
 }
 /* 커서를 카드 상단 왼쪽(적힌 글 끝)으로 — 글쓰기 화면에 들어온 첫 순간 한 번만 */
 function rkCcFocus() {
