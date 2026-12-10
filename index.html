@@ -21810,6 +21810,9 @@ function speak(text, lang, onDone) {
         var conv = function (s) { return String(s).split('').map(function (ch) { return koD[Number(ch)] || ch; }).join(''); };
         return conv(a) + ', ' + conv(b) + (c ? ', ' + conv(c) : '');
       });
+      clean = clean.replace(/\d{3,}/g, function (m) {
+        return String(m).split('').map(function (ch) { return koD[Number(ch)] || ch; }).join('');
+      });
     }
     if (!clean) return;
     try { window._speakAll = clean; } catch (eSa77) {}   /* v77 — 에코 판별용 '이번에 읽은 전체 문장' */
@@ -23519,9 +23522,15 @@ function rkRtStart() {
                       var cleanA = String(addr || '').trim();
                       var mUrl = cleanA ? ('https://map.naver.com/v5/search/' + encodeURIComponent(cleanA)) : ((la && lo) ? ('https://map.naver.com/?lat=' + la + '&lng=' + lo) : '');
                       var bodyTxt = '[렉카연대 현재 위치]\n' + (cleanA ? ('주소: ' + cleanA + '\n') : '') + (mUrl ? ('지도: ' + mUrl) : '');
-                      addBub('ai', '📩 ' + fmtN + '로 현재 위치 문자 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
+                      var smsHref = 'sms:' + locSmsNum + '?body=' + encodeURIComponent(bodyTxt);
+                      var bSm = addBub('ai', '📩 ' + fmtN + '로 현재 위치 문자 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
+                      if (bSm) {
+                        var aSm = document.createElement('a'); aSm.href = smsHref; aSm.textContent = '📩 ' + fmtN + ' 문자 보내기';
+                        aSm.style.cssText = 'display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#0284c7;color:#fff;font-weight:800;font-size:14px;text-decoration:none;';
+                        bSm.appendChild(document.createElement('br')); bSm.appendChild(aSm);
+                      }
                       say('현재 위치 문자 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
-                      try { window.location.href = 'sms:' + locSmsNum + '?body=' + encodeURIComponent(bodyTxt); } catch (eSm) {}
+                      try { window.location.href = smsHref; } catch (eSm) {}
                     };
                     if (typeof lastLat !== 'undefined' && lastLat && typeof lastLng !== 'undefined' && lastLng) {
                       sendLocSmsNow(typeof lastPlace !== 'undefined' ? lastPlace : '', lastLat, lastLng);
@@ -37650,9 +37659,15 @@ function rkEmergRun(text) {
       var cleanA2 = String(addr || '').trim();
       var mUrl2 = cleanA2 ? ('https://map.naver.com/v5/search/' + encodeURIComponent(cleanA2)) : ((la && lo) ? ('https://map.naver.com/?lat=' + la + '&lng=' + lo) : '');
       var bodyTxt2 = '[렉카연대 현재 위치]\n' + (cleanA2 ? ('주소: ' + cleanA2 + '\n') : '') + (mUrl2 ? ('지도: ' + mUrl2) : '');
-      addBub('ai', '📩 ' + fmtN2 + '로 현재 위치 문자 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
+      var smsHref2 = 'sms:' + locSmsNum2 + '?body=' + encodeURIComponent(bodyTxt2);
+      var bSm2 = addBub('ai', '📩 ' + fmtN2 + '로 현재 위치 문자 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
+      if (bSm2) {
+        var aSm2 = document.createElement('a'); aSm2.href = smsHref2; aSm2.textContent = '📩 ' + fmtN2 + ' 문자 보내기';
+        aSm2.style.cssText = 'display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#0284c7;color:#fff;font-weight:800;font-size:14px;text-decoration:none;';
+        bSm2.appendChild(document.createElement('br')); bSm2.appendChild(aSm2);
+      }
       say('현재 위치 문자 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
-      try { window.location.href = 'sms:' + locSmsNum2 + '?body=' + encodeURIComponent(bodyTxt2); } catch (eSm2) {}
+      try { window.location.href = smsHref2; } catch (eSm2) {}
     };
     if (typeof lastLat !== 'undefined' && lastLat && typeof lastLng !== 'undefined' && lastLng) {
       sendLocSmsNow2(typeof lastPlace !== 'undefined' ? lastPlace : '', lastLat, lastLng);
