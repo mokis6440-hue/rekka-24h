@@ -16381,6 +16381,7 @@ function addBub(kind, text) {
   if (kind === 'user') {
     _rkLastUserQ = String(text == null ? '' : text);
     _rkLastQuoteSummary = "";
+      try { rkUpdateCtxCard(_rkLastUserQ, ""); } catch (eCu) {}
   }
   if (kind === 'ai') {
     if (!loading && String(text == null ? '' : text).trim()) {
