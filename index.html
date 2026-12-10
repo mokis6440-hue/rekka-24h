@@ -18349,6 +18349,9 @@ function rkMapFollowCmd(text) {
   var kw = '', at = 0;
   try { kw = String(window._lastSearchKw || '').trim(); at = Number(window._lastSearchAt || 0); } catch (e0) { return false; }
   if (!kw || !at || (Date.now() - at) > 10 * 60 * 1000) return false;
+  /* 내비·지도 앱을 지정했거나 길안내를 말했으면 그쪽 분기에 맡긴다
+     ('네이버지도 열어 줘'·'카카오맵으로 안내해 줘'를 직전 검색 지도로 가로채지 않게) */
+  if (/네이버|카카오|티\s*맵|팀\s*앱|tmap|구글|내비|네비|길\s*안내|경로|도착|목적지/.test(t)) return false;
   /* '지도로 보여 줘'·'지도에서 알려 줘'·'맵으로 열어 줘' */
   var mapAsk = /(?:지도|맵)\s*(?:로|에서|에|를|좀)?\s*(?:알려|보여|열어|띄워|띄우|켜|확인)/.test(t);
   /* 바로 '열어 줘'·'그거 열어' — 방금 찾은 검색 결과를 그대로 연다 */
