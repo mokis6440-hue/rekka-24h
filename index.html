@@ -15803,7 +15803,8 @@ function paraFormat(text) {
    답변 문장(paraFormat 결과)은 처음부터 전부 만들어 두고 화면에는 2~3자씩 빠르게 써 내려간다.
    말로 읽기 | 문자 | 복사 | '다시 알려줘'는 말풍선의 완성 원문(bub._fullText)을 쓰므로
    타이핑 중이든 끝난 뒤든 언제나 온전한 문장이 유지된다. */
-var typeState = null;   /* {bub, tx, cur, full, log, timer} — 지금 써 내려가는 답변 */
+var typeState = null;
+  try { if (typeof rkMoveTsBottom === 'function' && _rkTyB) rkMoveTsBottom(_rkTyB); } catch (eTsB) {}   /* {bub, tx, cur, full, log, timer} — 지금 써 내려가는 답변 */
 
 /* ── v62(#27637 · #27650) — 마지막 질문 말풍선 자동 접기 ──
    상담 후에도 로고와 상담 버튼 사이에 남아 있던 질문 말풍선(예: '버스 견인 ✕')을
@@ -15975,6 +15976,7 @@ function deleteBub(btn) {
     if (bub.parentNode) bub.parentNode.removeChild(bub);
     /* v51(#25656 · #25663) — 지운 말풍선이 마지막 답변이었으면 남은 마지막 답변의 버튼 박스를 다시 보인다 */
     try { refreshLastBotActions(); } catch (e) {}
+  try { if (typeof rkMoveTsBottom === 'function') rkMoveTsBottom(d); } catch (eTsD) {}
     /* 대화 말풍선을 다 지우면 처음 화면으로 — 숨겨 둔 인사말 카드는 그대로 다시 보인다 */
     if (!log.querySelector('.bub:not(.ai.hello)')) restoreHelloBubble(log);
     else if (!log.querySelector('.bub.ai.hello')) helloStop();
@@ -16096,6 +16098,7 @@ function applyTailDivider(bub) {
 }
 
 function finishAiTyping() {
+  var _rkTyB = typeState && typeState.bub;
   var st = typeState;
   if (!st) return;
   typeState = null;
@@ -16241,6 +16244,7 @@ function addBub(kind, text) {
   /* v44(#23737) — 모든 AI 답변에 '🖼️ 이미지 저장' (3등분 줄이 있으면 그 안에) */
   if (d._veh || (kind === 'ai' && !loading && String(text == null ? '' : text).trim())) appendSaveImgAction(d); rkMoveTsBottom(d);
   try { refreshLastBotActions(); } catch (e) {}
+  try { if (typeof rkMoveTsBottom === 'function') rkMoveTsBottom(d); } catch (eTsD) {}
   /* v77 — 자막으로 답한 뒤 '음성으로 실행'이 꺼져 있으면 한 번 '서로 대화할까요?' 하고 물어본다 */
   try { if (kind === 'ai' && !loading && !(typeof rkRtActive !== 'undefined' && rkRtActive) && String(text == null ? '' : text).trim()) rkChatAskSchedule(); } catch (eCA) {}
   /* v180·v181 — 무음/텍스트 대화 중에도 음성이 가능해지면 말로 할 수 있다고 작은 글씨 팝업으로 조용히 안내하고, 떠 있는 동안 '네/응/그래' 들으면 음성 전환 */
@@ -18215,6 +18219,7 @@ function setBubText(bub, text) {
     try { if (bub._veh) addVehicleIntake(bub); } catch (e) {}
   }
   try { refreshLastBotActions(); } catch (e) {}
+  try { if (typeof rkMoveTsBottom === 'function') rkMoveTsBottom(d); } catch (eTsD) {}
   scrollBubIntoRead(document.getElementById('v-log'), bub);
 }
 
