@@ -23511,6 +23511,25 @@ function rkRtStart() {
                     try { rkShowMyLocationChat(); didLoc = true; } catch (eLc0) {}
                   }
                   /* v298 — '상황실로 연결해 줘' 또는 '010-xxxx-xxxx 연결해 줘' 즉시 전화 연결 */
+                  /* v304 — '현재 내 위치 010-xxxx-xxxx로 메시지 보내줘' 한 문장 즉시 문자 전송 */
+                  var locSmsNum = ut.replace(/[^0-9]/g, '');
+                  if (/위치/.test(ut) && /보내|전송|문자|메시지|메세지/.test(ut) && /^0\d{8,11}$/.test(locSmsNum)) {
+                    var sendLocSmsNow = function (addr, la, lo) {
+                      var fmtN = locSmsNum.replace(/^(01\d)(\d{3,4})(\d{4})$/, '$1-$2-$3');
+                      var cleanA = String(addr || '').trim();
+                      var mUrl = cleanA ? ('https://map.naver.com/v5/search/' + encodeURIComponent(cleanA)) : ((la && lo) ? ('https://map.naver.com/?lat=' + la + '&lng=' + lo) : '');
+                      var bodyTxt = '[렉카연대 현재 위치]\n' + (cleanA ? ('주소: ' + cleanA + '\n') : '') + (mUrl ? ('지도: ' + mUrl) : '');
+                      addBub('ai', '📩 ' + fmtN + '로 현재 위치 문자 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
+                      say('현재 위치 문자 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
+                      try { window.location.href = 'sms:' + locSmsNum + '?body=' + encodeURIComponent(bodyTxt); } catch (eSm) {}
+                    };
+                    if (typeof lastLat !== 'undefined' && lastLat && typeof lastLng !== 'undefined' && lastLng) {
+                      sendLocSmsNow(typeof lastPlace !== 'undefined' ? lastPlace : '', lastLat, lastLng);
+                    } else if (typeof findMyLocation === 'function') {
+                      findMyLocation(function (ok) { sendLocSmsNow(typeof lastPlace !== 'undefined' ? lastPlace : '', typeof lastLat !== 'undefined' ? lastLat : '', typeof lastLng !== 'undefined' ? lastLng : ''); });
+                    }
+                    return;
+                  }
                   if (typeof rkVoiceClickVisible === 'function' && rkVoiceClickVisible(ut)) { return; }
                   if (/상황실/.test(ut) && /연결|전화|통화|걸어/.test(ut) && !/위치|문자|사진|보내|전송/.test(ut)) {
                     var bCtrlC = addBub('ai', '🚨 상황실로 바로 연결합니다.');
@@ -37619,6 +37638,27 @@ function rkEmergRun(text) {
       return;
     }
     replyVersatile(low, '시동이 안 걸리거나 도중에 멈춘 차는 현장 출장정비로 먼저 확인하고, 그 자리에서 해결이 어려우면 견인으로 안전하게 옮깁니다.');
+    return;
+  }
+
+  /* v304 — '현재 내 위치 010-xxxx-xxxx로 메시지 보내줘' 한 문장 즉시 문자 전송 */
+  var locSmsNum2 = String(text || '').replace(/[^0-9]/g, '');
+  if (/위치/.test(low) && /보내|전송|문자|메시지|메세지/.test(low) && /^0\d{8,11}$/.test(locSmsNum2)) {
+    awaiting = '';
+    var sendLocSmsNow2 = function (addr, la, lo) {
+      var fmtN2 = locSmsNum2.replace(/^(01\d)(\d{3,4})(\d{4})$/, '$1-$2-$3');
+      var cleanA2 = String(addr || '').trim();
+      var mUrl2 = cleanA2 ? ('https://map.naver.com/v5/search/' + encodeURIComponent(cleanA2)) : ((la && lo) ? ('https://map.naver.com/?lat=' + la + '&lng=' + lo) : '');
+      var bodyTxt2 = '[렉카연대 현재 위치]\n' + (cleanA2 ? ('주소: ' + cleanA2 + '\n') : '') + (mUrl2 ? ('지도: ' + mUrl2) : '');
+      addBub('ai', '📩 ' + fmtN2 + '로 현재 위치 문자 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
+      say('현재 위치 문자 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
+      try { window.location.href = 'sms:' + locSmsNum2 + '?body=' + encodeURIComponent(bodyTxt2); } catch (eSm2) {}
+    };
+    if (typeof lastLat !== 'undefined' && lastLat && typeof lastLng !== 'undefined' && lastLng) {
+      sendLocSmsNow2(typeof lastPlace !== 'undefined' ? lastPlace : '', lastLat, lastLng);
+    } else if (typeof findMyLocation === 'function') {
+      findMyLocation(function (ok) { sendLocSmsNow2(typeof lastPlace !== 'undefined' ? lastPlace : '', typeof lastLat !== 'undefined' ? lastLat : '', typeof lastLng !== 'undefined' ? lastLng : ''); });
+    }
     return;
   }
 
