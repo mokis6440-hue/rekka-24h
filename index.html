@@ -8131,34 +8131,72 @@
   #v-log .bub .bub-acts.vh-acts > .vh-trio > .bub-act.speak { order: 0; width: auto; grid-column: 1 / -1; flex: 0 0 auto; }
   #v-log .bub .bub-acts.vh-acts > .bub-sms-row { order: 8; display: flex; flex-direction: column; flex: 0 0 auto; width: 100%; gap: 6px; }
 
-  /* 입력창 아래 한 줄: 외국어 상담 안내(위 입력창 .ask와 동일한 흰 알약바 + 오른쪽 핑크 '상담 가능' 버튼) */
+  /* 입력창 + 하단 외국어 막대바 통합 카드 */
+  .ask-box {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 3px 4px 4px;
+    border-radius: 22px;
+    border: 1.5px solid rgba(255, 255, 255, 0.95);
+    background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.94));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    box-sizing: border-box;
+  }
+  .ask-box .ask {
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 0 0 9px !important;
+  }
+  .ask-box.has-text,
+  .ask-box:has(#v-input:not(:placeholder-shown)),
+  body.chatting .ask-box,
+  body.kb-open .ask-box {
+    border-radius: 999px;
+    padding: 2px 4px 2px 13px;
+    gap: 0;
+  }
+  .ask-box.has-text .ask,
+  .ask-box:has(#v-input:not(:placeholder-shown)) .ask,
+  body.chatting .ask-box .ask,
+  body.kb-open .ask-box .ask {
+    padding: 0 !important;
+  }
+  .ask-box.has-text .lang-line,
+  .ask-box:has(#v-input:not(:placeholder-shown)) .lang-line {
+    display: none !important;
+  }
+
+  /* 입력창 안쪽 하단: 작고 긴 외국어 상담 막대바 + 다른 색(인디고 블루) '상담하기' 버튼 */
   .lang-line {
     box-sizing: border-box;
-    margin-top: 4px;
+    margin-top: 0 !important;
     width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    padding: 3px 4px 3px 13px;
+    padding: 2px 3px 2px 11px;
     border-radius: 999px;
-    border: 1.5px solid rgba(255, 255, 255, 0.92);
-    background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.94));
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    border: 1px solid rgba(99, 102, 241, 0.16);
+    background-color: transparent; background-image: linear-gradient(#f8fafc, #f8fafc);
     font: inherit;
     color: #64748b;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: transform .12s ease, background .15s ease;
   }
-  .lang-line:active { transform: scale(0.988); background-color: transparent; background-image: linear-gradient(#fff, #fff); }
+  .lang-line:active { transform: scale(0.988); background-color: transparent; background-image: linear-gradient(#eef2ff, #eef2ff); }
   .lang-line .lang-tx {
     min-width: 0;
     flex: 1 1 auto;
-    font-size: 10.5px;
-    line-height: 1.25;
+    font-size: 10px;
+    line-height: 1.2;
     font-weight: 800;
     letter-spacing: -0.25px;
     color: #64748b;
@@ -8167,21 +8205,20 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .lang-line b { color: var(--violet); font-weight: 900; }
+  .lang-line b { color: #4f46e5; font-weight: 900; }
   .lang-line .lang-pill {
     flex-shrink: 0;
-    min-width: 76px;
-    padding: 9px 10px;
+    min-width: 68px;
+    padding: 5px 10px;
     border-radius: 999px;
-    background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
     color: #fff;
-    font-size: 12px;
+    font-size: 10.5px;
     font-weight: 800;
     line-height: 1.2;
     text-align: center;
     white-space: nowrap;
-    box-shadow: 0 0 0 1px rgba(236, 72, 153, 0.16), 0 4px 12px rgba(236, 72, 153, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.38);
-    text-shadow: 0 1px 1px rgba(157, 23, 77, 0.22);
+    box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   }
 
   /* ── 하단: 위치 | 전화 ── */
@@ -11293,7 +11330,7 @@
     .center-spacer { flex: 0 0 6px; }
     .center-spacer.tail { flex: 0 0 4px; }
     .log { max-height: none; }
-    .ask { max-width: 640px; margin-left: auto; margin-right: auto; }
+    .ask, .ask-box { max-width: 640px; margin-left: auto; margin-right: auto; }
     .compose { max-width: 640px; margin-left: auto; margin-right: auto; }
     .act-row { max-width: 640px; margin-left: auto; margin-right: auto; }
     .lang-line { text-align: center; }
@@ -12095,9 +12132,10 @@
       <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 이제 말로 다한다 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-label">실시간 반응형 이제 말로 다한다</span><span class="talk-mic-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg></span></button>
     </div>
 
+    <div class="ask-box" id="ask-box">
     <form class="ask" onsubmit="return submitVoiceForm(event)">
       <input id="v-input" type="text" autocomplete="off" enterkeyhint="send" aria-label="글로 물어보기" placeholder=" "
-             onfocus="rkTypeFocus()" onblur="rkTypeBlur()">
+             onfocus="rkTypeFocus()" onblur="rkTypeBlur()" oninput="var ab=document.getElementById('ask-box');if(ab)ab.classList.toggle('has-text',!!this.value.trim());">
       <span class="ask-hint" id="ask-hint" aria-hidden="true"><span class="hint-txt" id="ask-hint-txt">글로 물어보기 | 예) 5톤 요금</span><span class="hint-caret" id="ask-hint-caret">▏</span></span>
       <label class="photo-pick" title="현장 사진 첨부" aria-label="현장 사진 첨부 — 촬영 | 갤러리 선택" onclick="togglePhotoMenu(event)"><span aria-hidden="true">📷</span></label>
       <div class="photo-menu" id="photo-menu" hidden>
@@ -12111,7 +12149,8 @@
       <input id="v-photo-cam" class="photo-file" type="file" accept="image/*" capture="environment" onchange="pickPhotos(event)" aria-label="카메라로 현장 사진 촬영">
       <button type="submit" id="v-send" class="ask-send" aria-label="질문 보내기"><span class="sd-a">보내기</span><span class="sd-b" aria-hidden="true">문의</span></button>
     </form>
-    <button type="button" class="lang-line" onclick="openGuideSheet('talk')" aria-label="외국어 상담 및 실시간 음성대화·텍스트 입력 상세 이용방법 열기"><span class="lang-tx">🌐 <b>English | 中文 | 日本語 | Tiếng Việt</b></span><span class="lang-pill">상담 가능</span></button>
+    <button type="button" class="lang-line" onclick="openGuideSheet('talk')" aria-label="외국어 상담 및 실시간 음성대화·텍스트 입력 상세 이용방법 열기"><span class="lang-tx">🌐 <b>English | 中文 | 日本語 | Tiếng Việt</b></span><span class="lang-pill">상담하기</span></button>
+    </div>
     <div class="center-spacer tail" aria-hidden="true"></div>
   </main>
 
