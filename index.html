@@ -23558,10 +23558,15 @@ function rkRtStart() {
                     say('카메라 실행했습니다. 필요한 것이 있으면 말씀해 주세요.');
                     return;
                   }
+                  if (/^(?:표준요금계산서|요금계산서|계산서\s*(?:열어|열기|실행|페이지)?)$/.test(ut.replace(/[.!?]/g, '').trim())) {
+                    if (typeof openCalc === 'function') openCalc();
+                    say('표준요금계산서 페이지를 열어 드렸습니다. 필요한 것이 있으면 말씀해 주세요.');
+                    return;
+                  }
                   if (/유튜브/.test(ut) && (/화면|창|열어|열기|실행|켜|검색|사이트|들어가|틀어|보여/.test(ut) || /^유튜브[.!?]?$/.test(ut.trim()))) {
                     var ytQ = ut.replace(/유튜브(에|에서|를|을)?|화면을?|창을?|사이트를?|페이지를?|앱을?|열어\s*줘?|열기|실행(해\s*줘?)?|켜\s*줘?|들어가\s*줘?|틀어\s*줘?|보여\s*줘?|검색창|검색(해\s*줘?)?|바로|좀|[.!?]/g, ' ').replace(/\s+/g, ' ').trim();
                     var ytUrl = ytQ ? ('https://m.youtube.com/results?search_query=' + encodeURIComponent(ytQ)) : 'https://m.youtube.com';
-                    var bYt = addBub('ai', ytQ ? ('▶️ 유튜브에서 “' + ytQ + '” 검색을 바로 열어요.') : '▶️ 유튜브를 바로 열어요.');
+                    var bYt = addBub('ai', ytQ ? ('▶️ 유튜브에서 “' + ytQ + '” 검색을 바로 열어요.') : '▶️ 유튜브 영상을 확인하세요. 필요한 것이 있으면 말씀해 주세요.');
                     if (bYt) {
                       var aYt = document.createElement('a');
                       aYt.href = ytUrl;
@@ -23570,6 +23575,7 @@ function rkRtStart() {
                       bYt.appendChild(document.createElement('br'));
                       bYt.appendChild(aYt);
                     }
+                    say('유튜브 영상을 확인하세요. 필요한 것이 있으면 말씀해 주세요.');
                     try { window.location.href = ytUrl; } catch (eYtOp) {}
                     return;
                   }
@@ -37705,12 +37711,20 @@ function rkEmergRun(text) {
     return;
   }
 
-  /* v290 — 모든 음성·텍스트 경로 공통: '유튜브 / 유튜브 열어 / 유튜브에서 OO 검색' 즉시 이동 */
+  /* v303 — '표준요금계산서' 말하면 계산서 페이지 열고 간결히 안내 */
+  if (/^(?:표준요금계산서|요금계산서|계산서\s*(?:열어|열기|실행|페이지)?)$/.test(low.replace(/[.!?]/g, '').trim())) {
+    awaiting = '';
+    if (typeof openCalc === 'function') openCalc();
+    say('표준요금계산서 페이지를 열어 드렸습니다. 필요한 것이 있으면 말씀해 주세요.');
+    return;
+  }
+
+  /* v290·v303 — 모든 음성·텍스트 경로 공통: '유튜브 / 유튜브 열어 / 유튜브에서 OO 검색' 즉시 이동 */
   if (/유튜브/.test(low) && (/화면|창|열어|열기|실행|켜|검색|사이트|들어가|틀어|보여/.test(low) || /^유튜브[.!?]?$/.test(low.trim()))) {
     awaiting = '';
     var ytQ2 = String(text || '').replace(/유튜브(에|에서|를|을)?|화면을?|창을?|사이트를?|페이지를?|앱을?|열어\s*줘?|열기|실행(해\s*줘?)?|켜\s*줘?|들어가\s*줘?|틀어\s*줘?|보여\s*줘?|검색창|검색(해\s*줘?)?|바로|좀|[.!?]/g, ' ').replace(/\s+/g, ' ').trim();
     var ytUrl2 = ytQ2 ? ('https://m.youtube.com/results?search_query=' + encodeURIComponent(ytQ2)) : 'https://m.youtube.com';
-    var bYt2 = addBub('ai', ytQ2 ? ('▶️ 유튜브에서 “' + ytQ2 + '” 검색을 바로 열어요.') : '▶️ 유튜브를 바로 열어요.');
+    var bYt2 = addBub('ai', ytQ2 ? ('▶️ 유튜브에서 “' + ytQ2 + '” 검색을 바로 열어요.') : '▶️ 유튜브 영상을 확인하세요. 필요한 것이 있으면 말씀해 주세요.');
     if (bYt2) {
       var aYt2 = document.createElement('a');
       aYt2.href = ytUrl2;
@@ -37719,6 +37733,7 @@ function rkEmergRun(text) {
       bYt2.appendChild(document.createElement('br'));
       bYt2.appendChild(aYt2);
     }
+    say('유튜브 영상을 확인하세요. 필요한 것이 있으면 말씀해 주세요.');
     try { window.location.href = ytUrl2; } catch (eYtOp2) {}
     return;
   }
