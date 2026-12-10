@@ -982,7 +982,8 @@
     .page::after { animation: none; }
   }
   /* 상세 안내를 펼쳤을 때만 페이지 스크롤 허용 */
-  body.details-open .page { height: auto; min-height: 0; overflow: visible; }
+  body.details-open .page,
+  body.below-open .page { height: auto; min-height: calc(100dvh - 16px); overflow: visible; }
   /* 대화 중에는 화면 전체가 움직이지 않는다 — 상단(전광판·로고)과 하단(상담 | 입력창 | 전화 버튼)은
      제자리에 고정하고, 가운데 말풍선 영역(#v-log)만 안에서 스크롤한다.
      (입력 중(body.typing)이어도 페이지 높이를 늘리지 않는다) */
@@ -8144,7 +8145,14 @@
   .lang-line b { color: var(--violet); font-weight: 900; }
 
   /* ── 하단: 위치 | 전화 ── */
-  .bottom { flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; padding-bottom: 4px; }
+  .bottom { flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-bottom: 0; }
+  .toast:empty { display: none; }
+  @media (max-width: 899px) {
+    body:not(.chatting):not(.kb-open) .page { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+    body:not(.chatting):not(.kb-open) .center { justify-content: space-between; padding: 2px 0 6px; }
+    body:not(.chatting):not(.kb-open) .center-spacer { flex: 0.35 1 4px; }
+    body:not(.chatting):not(.kb-open) .center-spacer.tail { flex: 0.5 1 6px; }
+  }
   .below-toggle {
     width: 100%;
     display: flex;
@@ -25460,11 +25468,13 @@ function toggleBelowFold(forceOpen) {
   var open = (typeof forceOpen === 'boolean') ? forceOpen : fold.hasAttribute('hidden');
   if (open) {
     fold.removeAttribute('hidden');
+    document.body.classList.add('below-open');
     btn.setAttribute('aria-expanded', 'true');
     btn.querySelector('.bt-tx').textContent = '등록 · 위치 · 계산서 접기';
     btn.querySelector('.bt-arw').textContent = '▴';
   } else {
     fold.setAttribute('hidden', '');
+    document.body.classList.remove('below-open');
     btn.setAttribute('aria-expanded', 'false');
     btn.querySelector('.bt-tx').textContent = '내 차·업체 등록 · 위치 · 계산서 · 더보기';
     btn.querySelector('.bt-arw').textContent = '▾';
