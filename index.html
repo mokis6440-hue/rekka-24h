@@ -23636,8 +23636,8 @@ function rkShowMyLocationChat() {
       : ((lat && lng) ? ('https://map.naver.com/v5/search/' + encodeURIComponent(lat + ',' + lng)) : '');
     var smsText = '[렉카연대 현재 위치]\n' + (cleanAddr ? ('주소: ' + cleanAddr + '\n') : '') + (mapUrl ? ('지도: ' + mapUrl) : '');
     var msg = cleanAddr
-      ? ('📍 현재 위치: ' + cleanAddr + '\n\n아래에서 지도·도보 길안내를 열거나, 원하는 분께 바로 위치를 보낼 수 있어요.')
-      : '📍 현재 GPS 위치를 확인했습니다. 아래에서 지도·도보 길안내 또는 위치 전송을 이용해 주세요.';
+      ? ('📍 현재 위치: ' + cleanAddr + '\n필요한 항목을 선택해 주세요.')
+      : '📍 현재 위치 확인 완료 · 필요한 항목을 선택해 주세요.';
     var bub = addBub('ai', msg);
     if (bub) {
       if (lat && lng) {
@@ -30928,7 +30928,7 @@ function wxPlaceIn(low) {
 }
 
 /* 일상 질문 답변 끝에 붙는 마무리 (사장님 지정 문구 그대로) */
-var LIFE_TAIL = '자동차 관련 업무 처리를 안내해 드릴까요?\n어떠한 상황에 처해 계신지요? 필요한 도움을 해결해 드릴게요.';
+var LIFE_TAIL = '필요한 것이 있으면 말씀해 주세요.';
 /* v80 — 약국·병원·편의점·식당처럼 생활 장소를 묻는 답변에는 자동차 업무 문구를 붙이지 않는다 */
 var LIFE_CLOSE = '더 필요한 게 있으면 편하게 말씀해 주세요.';
 
