@@ -21804,6 +21804,7 @@ function speak(text, lang, onDone) {
     var isKo = /^ko/i.test(code);
     var clean = speechFriendly(text);
     if (isKo && clean) {
+      clean = clean.replace(/010[-\s]?4949[-\s]?1079/g, '상황실');
       var koD = ['공','일','이','삼','사','오','육','칠','팔','구'];
       clean = clean.replace(/(0\d{1,2}|1\d{3})[-\s]?(\d{3,4})(?:[-\s]?(\d{4}))?/g, function (_, a, b, c) {
         var conv = function (s) { return String(s).split('').map(function (ch) { return koD[Number(ch)] || ch; }).join(''); };
