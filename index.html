@@ -23495,7 +23495,8 @@ function rkRtSpeakNow(text) {
     return true;
   } catch (e) { return false; }
 }
-/* 도구 실행 결과를 OpenAI 에 돌려주고 응답을 1회만 만들게 한다 */
+/* 도구 실행 결과를 OpenAI 에 돌려주고 응답을 1회만 만들게 한다.
+   도구가 한 응답에서 여러 번 불리면 결과를 모아 response.create 는 한 번만 보낸다. */
 function rkRtToolOutput(callId, text) {
   try {
     if (typeof rkRtDc === 'undefined' || !rkRtDc || rkRtDc.readyState !== 'open') return;
@@ -23504,23 +23505,36 @@ function rkRtToolOutput(callId, text) {
       type: 'conversation.item.create',
       item: { type: 'function_call_output', call_id: String(callId), output: out }
     }));
-    rkRtDc.send(JSON.stringify({ type: 'response.create' }));
+    clearTimeout(window._rkRtOutT);
+    window._rkRtOutT = setTimeout(function () {
+      try {
+        if (rkRtDc && rkRtDc.readyState === 'open') rkRtDc.send(JSON.stringify({ type: 'response.create' }));
+      } catch (eC) {}
+    }, 300);
   } catch (e) {}
 }
 /* run_app_action 실행 — respond() 를 정확히 1회 부르고 쌓인 답변 글을 도구 결과로 돌려준다 */
 function rkRtToolRun(name, callId, rawArgs) {
   var cid = String(callId || '');
   if (!cid) return;
+  if (rkRtToolDone[cid]) return;      /* arguments.done 과 output_item.done 이 겹쳐 와도 1회만 */
+  rkRtToolDone[cid] = 1;
   if (name && name !== 'run_app_action') {
-    if (rkRtToolDone[cid]) return;
-    rkRtToolDone[cid] = 1;
     rkRtToolOutput(cid, '이 앱에서는 그 기능을 실행할 수 없습니다.');
     return;
   }
-  if (rkRtToolDone[cid]) return;      /* arguments.done 과 output_item.done 이 겹쳐 와도 1회만 */
-  rkRtToolDone[cid] = 1;
+  var job = { cid: cid, args: rawArgs };
+  if (rkRtInAction) {                 /* 앞 기능이 아직 실행 중이면 차례로 실행 */
+    window._rkRtQ = window._rkRtQ || [];
+    window._rkRtQ.push(job);
+    return;
+  }
+  rkRtRunJob(job);
+}
+function rkRtRunJob(job) {
+  var cid = job.cid;
   var args = {};
-  try { args = rawArgs ? (typeof rawArgs === 'string' ? JSON.parse(rawArgs) : rawArgs) : {}; } catch (eA) { args = {}; }
+  try { args = job.args ? (typeof job.args === 'string' ? JSON.parse(job.args) : job.args) : {}; } catch (eA) { args = {}; }
   var q = String((args && (args.query || args.q || args.command)) || '').trim();
   if (!q) q = String((args && args.action) || '').trim();
   if (!q) { rkRtToolOutput(cid, '무엇을 실행할지 알아듣지 못했습니다. 고객에게 한 번 더 짧게 물어보세요.'); return; }
@@ -23534,6 +23548,11 @@ function rkRtToolRun(name, callId, rawArgs) {
     var txt = rkRtCapTake();
     rkRtInAction = false;
     rkRtToolOutput(cid, txt || '화면에서 실행했습니다.');
+    var q2 = window._rkRtQ || [];
+    if (q2.length) {
+      var nx = q2.shift();
+      setTimeout(function () { rkRtRunJob(nx); }, 80);
+    }
   };
   try { respond(q); } catch (eR) { rkRtCapAdd('요청을 실행하지 못했습니다.'); }
   /* 위치·날씨·주변 장소처럼 잠깐 뒤에 글이 붙는 안내를 기다렸다가 결과로 넘긴다 */
@@ -23692,11 +23711,15 @@ function rkRtStart() {
             } else if (m.type === 'response.output_item.done' && m.item && m.item.type === 'function_call') {
               /* 인자 이벤트를 놓쳤을 때만 — call_id 로 중복 실행을 막는다 */
               rkRtToolRun(m.item.name, m.item.call_id, m.item.arguments);
-            } else if (m.type === 'response.audio_transcript.delta' && m.delta) {
+            } else if (/^response\.(?:output_)?(?:audio_)?transcript\.delta$/.test(m.type) && m.delta) {
+              /* GA 는 response.output_audio_transcript.delta, 옛 베타는 response.audio_transcript.delta */
               curAiText += m.delta;
               setRtSub(curAiText.trim());
-            } else if (m.type === 'response.audio_transcript.done') {
-              var at = String(m.transcript || curAiText || '').trim();
+            } else if (m.type === 'response.output_text.delta' && m.delta) {
+              curAiText += m.delta;
+              setRtSub(curAiText.trim());
+            } else if (/^response\.(?:output_)?(?:audio_)?transcript\.done$/.test(m.type) || m.type === 'response.output_text.done') {
+              var at = String(m.transcript || m.text || curAiText || '').trim();
               curAiText = '';
               if (at) {
                 setRtSub(at);
