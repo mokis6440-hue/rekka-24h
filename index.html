@@ -7222,7 +7222,8 @@
   .ask-hint.out { opacity: 0; transform: translateY(-50%) translateX(-8px); }  .ask input:focus ~ .ask-hint,
   .ask input:not(:placeholder-shown) ~ .ask-hint { opacity: 0 !important; transform: translateY(-50%) translateX(-6px); transition-duration: .12s; }
   /* 문의 버튼 — '직접입력문의'로 고정 */
-  button.ask-send { position: relative; min-width: 88px; padding: 9px 11px !important; font-size: 11.5px !important; letter-spacing: -0.35px; white-space: nowrap; }
+  button.ask-send { position: relative; min-width: 88px; padding: 6px 11px !important; font-size: 11.5px !important; letter-spacing: -0.35px; white-space: nowrap; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+  .ask-send-sub { font-size: 8.8px; font-weight: 700; opacity: .88; letter-spacing: .3px; margin-top: 1px; }
   .ask button {
     border: 1px solid rgba(255, 255, 255, 0.45);
     background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
@@ -12184,7 +12185,7 @@
       </div>
       <input id="v-photo" class="photo-file" type="file" accept="image/*" multiple onchange="pickPhotos(event)" aria-label="갤러리에서 현장 사진 선택">
       <input id="v-photo-cam" class="photo-file" type="file" accept="image/*" capture="environment" onchange="pickPhotos(event)" aria-label="카메라로 현장 사진 촬영">
-      <button type="submit" id="v-send" class="ask-send" aria-label="직접입력문의">직접입력문의</button>
+      <button type="submit" id="v-send" class="ask-send" aria-label="직접입력문의"><span>직접입력문의</span><span class="ask-send-sub">Enter</span></button>
     </form>
     <button type="button" class="lang-line" onclick="openGuideSheet('talk')" aria-label="외국어 자동번역 글·음성·사진 상세 이용방법 열기"><span class="lang-tx">🌐 <b>English | 中文 | 日本語 | Tiếng Việt</b></span><span class="lang-pill">Auto Translate</span></button>
     </div>
