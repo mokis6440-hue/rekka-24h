@@ -22734,7 +22734,7 @@ function rkHfToggle() {
 }
 /* 방금 발화를 질문으로 넘긴 뒤 — 답을 읽기 시작하면 읽기가 끝날 때 다시 듣고, 아니면 잠깐 뒤 다시 듣는다 */
 function rkHfAfterAsk() {
-  if (!rkHfOn) return;
+  if (!rkHfOn || (typeof rkRtActive !== 'undefined' && rkRtActive)) return;
   setTimeout(function () {
     if (!rkHfOn || rkHfSpeaking) return;
     if (rkHfBlocked()) return;          /* 창이 열렸으면 닫힐 때 감시견이 돌려놓는다 */
@@ -22771,7 +22771,7 @@ function rkHfFinish(text) {
   rkHfAfterAsk();
 }
 function rkHfListen() {
-  if (!rkHfOn) return false;
+  if (!rkHfOn || (typeof rkRtActive !== 'undefined' && rkRtActive)) return false;
   if (rkHfCaptureOn) return true;          /* v77 — 끼어든 말을 받아 적는 중 — 다른 마이크는 열지 않는다 */
   if (rkHfRec || rkHfArm) return true;
   if (rkHfBlocked()) return false;
