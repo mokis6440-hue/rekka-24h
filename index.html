@@ -21128,6 +21128,7 @@ function replyTosong() {
     row.appendChild(a);
   }
   b.appendChild(row);
+  appendBubX(b);
   log.appendChild(b);
   while (log.children.length > 14) log.removeChild(log.firstChild);
   addListenAction(b);                          /* 기본은 조용히 — 원할 때만 읽기 */
@@ -21749,6 +21750,7 @@ function addBubLoc(lat, lng, acc) {
   note.style.color = 'var(--muted)';
   note.textContent = '문자 앱이 열리면 그대로 보내기만 누르시면 됩니다. 위치 복사는 본인 카톡 | 메모에 붙여 넣을 수 있어요.';
   d.appendChild(note);
+  appendBubX(d);
   log.appendChild(d);
   while (log.children.length > 14) log.removeChild(log.firstChild);
   scrollBubIntoRead(log, d);
@@ -34915,6 +34917,7 @@ function replyPartnerShop(s, call) {
   };
   telRow.appendChild(nv);
   b.appendChild(telRow);
+  appendBubX(b);
   log.appendChild(b);
   while (log.children.length > 14) log.removeChild(log.firstChild);
   /* 수리 무료견적 접수 — 웹은 문자 앱, 미니앱은 접수 내용 복사(appendSmsAction 이 둘을 갈라 준다).
