@@ -18056,6 +18056,13 @@ function setBubText(bub, text) {
   }
   tx.textContent = full;
   bub._fullText = full;
+  /* v344 — 로딩 말풍선이 실제 답으로 바뀌면(run_app_action 실행 중) 도구 결과로 넘긴다 */
+  try {
+    if (typeof rkRtCap !== 'undefined' && rkRtCap) {
+      if (rkIsLoadingText(text)) window._rkRtPending = 1;
+      else { window._rkRtPending = 0; rkRtCapAdd(text); }
+    }
+  } catch (eCap2) {}
   bub.classList.remove('typing');
   bub.classList.add('typed');
   applyTailDivider(bub);
@@ -23429,6 +23436,24 @@ function rkVoiceClickVisible(ut) {
    · 도구 실행 중 화면에 쌓이는 답변 글 → rkRtCap 이 모아 function_call_output 으로 반환
    · 브라우저 speechSynthesis(옛 기계음)는 실시간 모드에서 절대 쓰지 않는다 */
 var rkRtInAction = false;      /* run_app_action 실행 중 — 중복 AI 호출·중복 목소리 차단 */
+/* 실행 중 남아 있는 네트워크 요청 수 — 날씨·주변장소·IC 거리처럼 늦게 오는 답을 기다리는 신호 */
+var rkRtFetchN = 0;
+(function () {
+  try {
+    if (window._rkRtFetchHooked || typeof window.fetch !== 'function') return;
+    window._rkRtFetchHooked = 1;
+    var origFetch = window.fetch;
+    window.fetch = function () {
+      rkRtFetchN++;
+      var pr;
+      try { pr = origFetch.apply(this, arguments); }
+      catch (eF) { rkRtFetchN = Math.max(0, rkRtFetchN - 1); throw eF; }
+      var done = function () { rkRtFetchN = Math.max(0, rkRtFetchN - 1); };
+      try { pr.then(done, done); } catch (eT) { done(); }
+      return pr;
+    };
+  } catch (eHook) {}
+})();
 var rkRtCap = null;            /* {text, at} — 실행 중 쌓인 답변 글 */
 var rkRtToolDone = {};         /* 같은 call_id 를 두 번 실행하지 않는다 */
 function rkRtCapStart() { rkRtCap = { text: '', at: Date.now() }; }
@@ -23501,7 +23526,7 @@ function rkRtToolRun(name, callId, rawArgs) {
   if (!q) { rkRtToolOutput(cid, '무엇을 실행할지 알아듣지 못했습니다. 고객에게 한 번 더 짧게 물어보세요.'); return; }
   rkRtInAction = true;
   rkRtCapStart();
-  try { window._rkRtPending = 0; } catch (eP0) {}
+  try { window._rkRtPending = 0; rkRtFetchN = 0; } catch (eP0) {}
   var finished = false;
   var finish = function () {
     if (finished) return;
@@ -23515,11 +23540,11 @@ function rkRtToolRun(name, callId, rawArgs) {
   var waited = 0;
   var poll = function () {
     waited += 200;
-    var pend = false;
-    try { pend = !!window._rkRtPending; } catch (eP) {}
-    if (rkRtCap && rkRtCap.text && !pend && (Date.now() - rkRtCap.at) >= 200) { finish(); return; }
+    var pend = false, busy = 0;
+    try { pend = !!window._rkRtPending; busy = rkRtFetchN || 0; } catch (eP) {}
+    if (rkRtCap && rkRtCap.text && !pend && !busy && (Date.now() - rkRtCap.at) >= 200) { finish(); return; }
     /* 짧은 기능은 1.6초면 끝, 날씨·주변장소·IC 거리처럼 네트워크를 타면 답이 올 때까지 최대 9초 */
-    if (waited >= (pend ? 9000 : 1600)) { finish(); return; }
+    if (waited >= ((pend || busy) ? 9000 : 1600)) { finish(); return; }
     setTimeout(poll, 200);
   };
   setTimeout(poll, 200);
