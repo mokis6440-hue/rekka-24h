@@ -20346,14 +20346,14 @@ function rkNaviWaitOpen(prefer) {
    v75 — 부르는 곳이 무엇을 기다리는지에 맞는 안내만 띄운다(연락처를 묻는데 '목적지'가 뜨던 버그) */
 var rkAutoListenArm = 0;
 function rkAutoListenOnce(msg) {
-  if (rkHfOn) return;                                  /* 이미 계속 듣는 중 */
+  if (rkHfOn || (typeof rkRtActive !== 'undefined' && rkRtActive)) return;                                  /* 이미 계속 듣는 중 */
   if (!(Date.now() - (window.__rkLastVoice || 0) < 5000)) return;   /* 글로 물었으면 자동 듣기 없음 */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return;
   var my = ++rkAutoListenArm;
   setTimeout(function () {
     if (my !== rkAutoListenArm) return;
-    if (rkHfOn) return;
+    if (rkHfOn || (typeof rkRtActive !== 'undefined' && rkRtActive)) return;
     if (document.hidden) return;
     if (typeof listening !== 'undefined' && listening) return;
     if (typeof recog !== 'undefined' && recog) return;
@@ -23812,6 +23812,8 @@ function rkRtStart() {
     var vi0 = document.getElementById('v-input');
     if (vi0) vi0.value = '🎙️ 바로 듣고 있어요…';
   } catch (e0) {}
+  try { if (typeof rkStandbyStop === 'function') rkStandbyStop(); } catch (eSb) {}
+  try { if (typeof stopListening === 'function') stopListening(); } catch (eSl) {}
   try {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (AC) {
@@ -24115,6 +24117,7 @@ function startListening() {
   rkRtStart();
 }
 function startListeningLegacy() {
+  if (typeof rkRtActive !== 'undefined' && rkRtActive) return;
   try { rkAudioKill(); } catch (eAK) {}    /* v75 — 말하기 시작하면 TV 소리부터 걷는다 */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
