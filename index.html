@@ -39500,6 +39500,21 @@ function custSave() {
   custState('cr-state', '저장했어요 · 이 폰에만 보관합니다. 아래 🚨 이상 여부를 고르면 바로 출동 요청됩니다.');
   try { setToast('내 차 정보를 저장했어요. 다음부터 바로 출동 요청만 누르면 됩니다.'); } catch (e) {}
   if (window.__rkStat) { try { window.__rkStat('cust_save', '등록'); } catch (e) {} }
+  try {
+    fetch(RK_AI_URL + '/api/reg/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'customer',
+        name: v.name || '',
+        phone: v.tel || '',
+        car: v.car || '',
+        area: v.area || '',
+        model: v.model || '',
+        savedAt: v.savedAt || ''
+      })
+    }).catch(function () {});
+  } catch (eReg) {}
 }
 function custFormClear() {
   ['cr-name', 'cr-tel', 'cr-car', 'cr-area', 'cr-model', 'cr-memo', 'cr-sym-note'].forEach(function (id) { custSet(id, ''); });
@@ -41359,6 +41374,21 @@ function prtSave() {
   try { rkRegsSmsNotify(false); } catch (eSms) {}
   try { setToast('업체 정보를 저장했어요. 계산서 · 구난동의서에 바로 반영됐습니다.'); } catch (e) {}
   if (window.__rkStat) { try { window.__rkStat('partner_save', '등록'); } catch (e) {} }
+  try {
+    fetch(RK_AI_URL + '/api/reg/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'partner',
+        name: v.ceo || '',
+        phone: v.tel || '',
+        company: v.name || '',
+        area: v.addr || '',
+        kind: v.kind || '',
+        truck: v.truck || ''
+      })
+    }).catch(function () {});
+  } catch (eReg2) {}
 }
 function prtFormClear() {
   PRT_KEYS.forEach(function (k) { prtSet(k, ''); });
