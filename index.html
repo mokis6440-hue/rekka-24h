@@ -11379,8 +11379,8 @@
   @media (max-width: 899px) {
     body:not(.chatting) .page { height: auto; min-height: calc(100dvh - 16px); }
     body:not(.chatting) .tv-frame { max-height: none; aspect-ratio: 16 / 9; }
-    body:not(.chatting) .tv-frame .tv-video { object-fit: contain; clip-path: inset(0 round 18px); transition: opacity 0.65s ease, transform 1.4s ease; }
-    body:not(.chatting) .tv-frame.tv-drama .tv-video { object-fit: cover; transform: scale(1.08); transition: opacity 0.65s ease, transform 2.2s ease; }
+    body:not(.chatting) .tv-frame .tv-video { object-fit: cover; transform: none !important; transition: opacity 0.65s ease; }
+    body:not(.chatting) .tv-frame.tv-drama .tv-video { object-fit: cover; transform: none !important; transition: opacity 0.65s ease; }
     body:not(.chatting) .bottom { margin-top: 4px; gap: 8px; padding-bottom: 4px; }
     body:not(.chatting) .live-cta { margin-top: 14px; }
     .loc-cta { min-height: 50px; margin-top: 2px; }
