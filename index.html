@@ -10699,12 +10699,14 @@
 
   .compose { display: none; }
   body.cc-on .compose {
-    display: grid;
-    place-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
     flex: 1 1 0;
     width: 100%;
     min-height: 0;
-    padding: 0;
+    padding: 2px 0;
   }
   /* 글쓰기 화면에서는 인사 카드·대화 칸을 접어 카드가 가운데를 넓게 쓴다 */
   body.cc-on .log { flex: 0 0 0; min-height: 0; max-height: 0; padding: 0; overflow: hidden; }
@@ -10760,7 +10762,8 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    padding: 14px 14px 6px;
+    padding: 14px 44px 10px 14px;
+    box-sizing: border-box;
     border: 0;
     border-radius: 0;
     outline: none;
@@ -10780,7 +10783,7 @@
   .compose-hint {
     position: absolute;
     left: 14px;
-    right: 14px;
+    right: 44px;
     top: 13px;
     display: flex;
     align-items: flex-start;
