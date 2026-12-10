@@ -23505,6 +23505,8 @@ function rkRtToolOutput(callId, text) {
       type: 'conversation.item.create',
       item: { type: 'function_call_output', call_id: String(callId), output: out }
     }));
+    /* 이 응답에서 아직 실행할 도구가 남아 있으면 마지막 결과까지 모은 뒤 한 번만 응답을 만든다 */
+    if (window._rkRtQ && window._rkRtQ.length) return;
     clearTimeout(window._rkRtOutT);
     window._rkRtOutT = setTimeout(function () {
       try {
