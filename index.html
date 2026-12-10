@@ -17624,7 +17624,7 @@ function isTowFeeAsk(low) {
 }
 /* 주변 매장 | 전문점을 찾는 질문은 기존 주변 검색 안내를 그대로 둔다 */
 function isNearbyShopAsk(low) {
-  return /주변|근처|가까운|가까이|인근|매장|전문점|업체|파는\s*(곳|데)|어디서\s*(사|파|교체)/.test(low);
+  return /주변|내주변|근처|가까운|가까이|제일가까운|젤가까운|인근|인접한|인접|빠른곳|빠른\s*곳|빠른\s*데|매장|전문점|업체|파는\s*(곳|데)|어디서\s*(사|파|교체)/.test(low);
 }
 function replyEmergencyCheck() {
   var text = '해당 긴급출동 작업(배터리·타이어 펑크·비상급유·잠금해제·출장정비 등)은 차종·규격·현장 위치에 따라 달라 '
@@ -17816,7 +17816,7 @@ function replyCall(kind) {
 }
 
 /* ── 주변 장소 | 일반 검색 ── */
-var PLACE_RE = /주변|근처|가까운|가까이|인근|커피|카페|편의점|식당|맛집|병원|약국|화장실|주유소|충전소|정비소|카센터|카센타|주차장|마트|은행|ATM|숙소|모텔|호텔|세차|빨래방|노래방|고속도로|휴게소|나들목|톨게이트|저수지|낚시터|철물점|공구상|공구점|자재|밧데리|배터리|인력|용역|사무실|업체|매장|\bIC\b|ic\b/i;
+var PLACE_RE = /주변|내주변|근처|가까운|가까이|제일가까운|젤가까운|인근|인접한|인접|빠른곳|빠른\s*곳|빠른\s*데|커피|카페|편의점|식당|맛집|병원|약국|화장실|주유소|충전소|정비소|카센터|카센타|주차장|마트|은행|ATM|숙소|모텔|호텔|세차|빨래방|노래방|고속도로|휴게소|나들목|톨게이트|저수지|낚시터|철물점|공구상|공구점|자재|밧데리|배터리|인력|용역|사무실|업체|매장|\bIC\b|ic\b/i;
 
 /* ══ v77 — "맛집 검색할 건데"·"검색할 건데"·"노래 틀 건데" ══
    무엇을 | 어디서 찾을지 없이 '~할 건데'라고 의사만 말했는지 살핀다.
@@ -17840,7 +17840,7 @@ function searchKeyword(t) {
   /* v359 — '카센타'는 '카센터'로 맞춰 지도 검색어를 깔끔하게 */
   var q = String(t || '')
     .replace(/카\s*센타/g, '카센터')
-    .replace(/내\s*위치|현재\s*위치|이\s*근처|여기|주변|근처|가까운|가까이|인근/g, ' ')
+    .replace(/내\s*위치|현재\s*위치|이\s*근처|여기|주변|내주변|근처|가까운|가까이|제일가까운|젤가까운|인근|인접한|인접|빠른곳|빠른\s*곳|빠른\s*데/g, ' ')
     .replace(/찾아\s*줘|찾아\s*봐|찾아|검색해\s*줘|검색해|검색|알려\s*줘|알려줘|알려|보여\s*줘|보여줘|보여|추천해\s*줘|추천해|추천|해\s*줘|해줘|주세요|부탁해|좀/g, ' ')
     .replace(/어디(에|서|에선)?\s*(있|계)\S*/g, ' ')
     .replace(/어디(야|예요|인가요)?/g, ' ')
@@ -17866,7 +17866,7 @@ function searchAsk(low) {
   var askish = /찾아|검색|알려|어디|추천|보여|업체|매장|가게|사무실|전문점/.test(t);
   if (!place && !askish) return null;
   /* 순수 '내 위치' 조회는 위치 안내가 맡는다 */
-  if (!place && /위치|어디야|어디인지/.test(t) && !/주변|근처|가까운|인근/.test(t)) return null;
+  if (!place && /위치|어디야|어디인지/.test(t) && !/주변|내주변|근처|가까운|제일가까운|인근|인접한|인접|빠른곳|빠른\s*곳/.test(t)) return null;
   /* v77 — 장소 | 업종 낱말이 하나도 없는 '알려줘'가지 일반 질문은 주변 검색으로 새지 않고
      AI 두뇌 | 일반 안내로 넘긴다('라면 끓이는 법 알려줘' 같은 일상 질문). */
   if (!place && askish) return null;
@@ -19264,7 +19264,7 @@ function rkOpenNaviToPlace(p, prefer) {
 function navDestText(low) {
   var t = String(low || '').trim();
   if (t.length < 2 || t.length > 40) return '';
-  if (/견인|구난|요금|비용|얼마|출동|렉카|크레인|타이어|밧데리|배터리|잠금|폐차|보험|날씨|기상|주변|근처|가까운|인근|저수지|모텔|편의점|주유소|약국|병원|식당|카페/.test(t)) return '';
+  if (/견인|구난|요금|비용|얼마|출동|렉카|크레인|타이어|밧데리|배터리|잠금|폐차|보험|날씨|기상|주변|내주변|근처|가까운|제일가까운|인근|인접한|인접|빠른곳|빠른\s*곳|저수지|모텔|편의점|주유소|약국|병원|식당|카페/.test(t)) return '';
   if (/얼마나|걸려|소요|몇\s*분/.test(t)) return '';
   var s2 = t
     .replace(/(으)?로\s*(가자|가줘|갈래|가고\s*싶|가려고)/g, ' ')
@@ -19547,7 +19547,7 @@ function naviPlaceIntent(raw, body) {
   if (!cat) return {kind: 'place', q: body};
   var before = String(raw).slice(0, m.index);
   var area = before.replace(NAVI_STRIP, ' ').replace(NAVI_VERB, ' ')
-    .replace(/주변|근처|가까운|가까이|인근|내\s*위치|현재\s*위치|여기|우리|내|제/g, ' ')
+    .replace(/주변|내주변|근처|가까운|가까이|제일가까운|젤가까운|인근|인접한|인접|빠른곳|빠른\s*곳|빠른\s*데|내\s*위치|현재\s*위치|여기|우리|내|제/g, ' ')
     .replace(/[?!.,~]+/g, ' ').replace(/\s+/g, ' ').trim();
   var regionish = !!WX_PLACES[area] || /(?:시|군|구|동|읍|면|리)$/.test(area) || /(?:로|길)$/.test(area);
   if (area && !regionish) return {kind: 'place', q: body, cat: cat};
@@ -19832,7 +19832,7 @@ function naviPlaceNameOnly(raw) {
   if (flat.length < 3 || flat.length > 20) return null;
   if (!/[가-힣]/.test(flat)) return null;
   if (/\d/.test(flat)) return null;                    /* 주소·숫자는 주소 흐름이 맡는다 */
-  if (/주변|근처|가까운|가까이|인근|여기|내\s*위치|현재\s*위치/.test(v)) return null;
+  if (/주변|내주변|근처|가까운|가까이|제일가까운|젤가까운|인근|인접한|인접|빠른곳|빠른\s*곳|빠른\s*데|여기|내\s*위치|현재\s*위치/.test(v)) return null;
   if (RK_PLACE_STOP_RE.test(v)) return null;
   var m = RK_PLACE_TAIL_RE.exec(flat);
   if (m) {
