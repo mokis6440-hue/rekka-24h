@@ -22493,8 +22493,13 @@ function rkChatAskBegin() {
       bYes.type = 'button';
       bYes.className = 'bub-act full';
       bYes.textContent = '🎙️ 네, 말로 대화할게요';
-      bYes.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); rkChatAskYes(); };
+      bYes.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); if (ev && ev.stopPropagation) ev.stopPropagation(); rkChatAskYes(); };
       rowAsk.appendChild(bYes);
+      askBub.style.cursor = 'pointer';
+      askBub.addEventListener('click', function (ev) {
+        if (ev && ev.target && ev.target.closest && ev.target.closest('.bub-x, button, a')) return;
+        rkChatAskYes();
+      });
     }
   } catch (eB) {}
   try {
@@ -38599,6 +38604,13 @@ updateReportPreview();
           if (typeof rkAiHistPush === 'function') rkAiHistPush('assistant', it.t);
         }
         try { if (typeof appendBubX === 'function') appendBubX(d); } catch (eBx) {}
+        if (it.k !== 'me' && String(it.t).indexOf('서로 대화할까요?') !== -1) {
+          d.style.cursor = 'pointer';
+          d.addEventListener('click', function (ev) {
+            if (ev && ev.target && ev.target.closest && ev.target.closest('.bub-x, button, a')) return;
+            try { if (typeof rkChatAskYes === 'function') rkChatAskYes(); else if (typeof rkRtStart === 'function') rkRtStart(); } catch (eV) {}
+          });
+        }
         log.appendChild(d);
       }
     } catch (e) {}
