@@ -23482,6 +23482,21 @@ function rkRtStart() {
                   if (/내\s*위치|현재\s*위치|지금\s*어디|여기\s*어디|위치\s*안내|위치\s*알려/.test(ut)) {
                     try { rkShowMyLocationChat(); didLoc = true; } catch (eLc0) {}
                   }
+                  if (/유튜브/.test(ut) && (/화면|창|열어|열기|실행|켜|검색|사이트|들어가|틀어|보여/.test(ut) || /^유튜브[.!?]?$/.test(ut.trim()))) {
+                    var ytQ = ut.replace(/유튜브(에|에서|를|을)?|화면을?|창을?|사이트를?|페이지를?|앱을?|열어\s*줘?|열기|실행(해\s*줘?)?|켜\s*줘?|들어가\s*줘?|틀어\s*줘?|보여\s*줘?|검색창|검색(해\s*줘?)?|바로|좀|[.!?]/g, ' ').replace(/\s+/g, ' ').trim();
+                    var ytUrl = ytQ ? ('https://m.youtube.com/results?search_query=' + encodeURIComponent(ytQ)) : 'https://m.youtube.com';
+                    var bYt = addBub('ai', ytQ ? ('▶️ 유튜브에서 “' + ytQ + '” 검색을 바로 열어요.') : '▶️ 유튜브를 바로 열어요.');
+                    if (bYt) {
+                      var aYt = document.createElement('a');
+                      aYt.href = ytUrl;
+                      aYt.textContent = ytQ ? ('▶️ 유튜브 “' + ytQ + '” 열기') : '▶️ 유튜브 바로 열기';
+                      aYt.style.cssText = 'display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#dc2626;color:#fff;font-weight:800;font-size:14px;text-decoration:none;';
+                      bYt.appendChild(document.createElement('br'));
+                      bYt.appendChild(aYt);
+                    }
+                    try { window.location.href = ytUrl; } catch (eYtOp) {}
+                    return;
+                  }
                   if (/네이버/.test(ut) && !/지도/.test(ut) && (/화면|창|열어|열기|실행|켜|검색|사이트|들어가/.test(ut) || /^네이버[.!?]?$/.test(ut.trim()))) {
                     var nvQ = ut.replace(/네이버(에|에서|를|을)?|화면을?|창을?|사이트를?|페이지를?|열어\s*줘?|열기|실행(해\s*줘?)?|켜\s*줘?|들어가\s*줘?|검색창|검색(해\s*줘?)?|바로|좀|[.!?]/g, ' ').replace(/\s+/g, ' ').trim();
                     var nvUrl = nvQ ? ('https://search.naver.com/search.naver?query=' + encodeURIComponent(nvQ)) : 'https://m.naver.com';
@@ -37544,6 +37559,24 @@ function rkEmergRun(text) {
      직전 키워드가 없으면 어떤 업종을 추천할지 되묻는다. (아무 주변 장소로 새지 않게) */
   var rkRec = rkRecommendOnly(String(text || ''));
   if (rkRec) { awaiting = ''; replyRecommend(rkRec.kw); return; }
+
+  /* v290 — 모든 음성·텍스트 경로 공통: '유튜브 / 유튜브 열어 / 유튜브에서 OO 검색' 즉시 이동 */
+  if (/유튜브/.test(low) && (/화면|창|열어|열기|실행|켜|검색|사이트|들어가|틀어|보여/.test(low) || /^유튜브[.!?]?$/.test(low.trim()))) {
+    awaiting = '';
+    var ytQ2 = String(text || '').replace(/유튜브(에|에서|를|을)?|화면을?|창을?|사이트를?|페이지를?|앱을?|열어\s*줘?|열기|실행(해\s*줘?)?|켜\s*줘?|들어가\s*줘?|틀어\s*줘?|보여\s*줘?|검색창|검색(해\s*줘?)?|바로|좀|[.!?]/g, ' ').replace(/\s+/g, ' ').trim();
+    var ytUrl2 = ytQ2 ? ('https://m.youtube.com/results?search_query=' + encodeURIComponent(ytQ2)) : 'https://m.youtube.com';
+    var bYt2 = addBub('ai', ytQ2 ? ('▶️ 유튜브에서 “' + ytQ2 + '” 검색을 바로 열어요.') : '▶️ 유튜브를 바로 열어요.');
+    if (bYt2) {
+      var aYt2 = document.createElement('a');
+      aYt2.href = ytUrl2;
+      aYt2.textContent = ytQ2 ? ('▶️ 유튜브 “' + ytQ2 + '” 열기') : '▶️ 유튜브 바로 열기';
+      aYt2.style.cssText = 'display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#dc2626;color:#fff;font-weight:800;font-size:14px;text-decoration:none;';
+      bYt2.appendChild(document.createElement('br'));
+      bYt2.appendChild(aYt2);
+    }
+    try { window.location.href = ytUrl2; } catch (eYtOp2) {}
+    return;
+  }
 
   /* v289 — 모든 음성·텍스트 경로 공통: '네이버 화면 열어 / 네이버 검색 / 네이버에서 OO 검색' 즉시 이동 */
   if (/네이버/.test(low) && !/지도/.test(low) && (/화면|창|열어|열기|실행|켜|검색|사이트|들어가/.test(low) || /^네이버[.!?]?$/.test(low.trim()))) {
