@@ -12087,7 +12087,6 @@
 
     <button type="button" class="below-toggle" id="below-toggle" onclick="toggleBelowFold()" aria-expanded="false" aria-controls="below-fold">
       <span class="bt-list">내 차 등록 · 출동 업체 · 법인·물류 · 실시간 위치 · 계산서·동의서 · 피드백 · FAQ · 이용방법</span>
-      <span class="bt-more"><span class="bt-tx">더보기</span> <span class="bt-arw" aria-hidden="true">▾</span></span>
     </button>
 
     <div class="toast" id="sms-toast"></div>
@@ -25486,14 +25485,10 @@ function toggleBelowFold(forceOpen) {
     fold.removeAttribute('hidden');
     document.body.classList.add('below-open');
     btn.setAttribute('aria-expanded', 'true');
-    btn.querySelector('.bt-tx').textContent = '접기';
-    btn.querySelector('.bt-arw').textContent = '▴';
   } else {
     fold.setAttribute('hidden', '');
     document.body.classList.remove('below-open');
     btn.setAttribute('aria-expanded', 'false');
-    btn.querySelector('.bt-tx').textContent = '더보기';
-    btn.querySelector('.bt-arw').textContent = '▾';
   }
 }
 
