@@ -15859,6 +15859,7 @@ function rkBubNowStr() {
     return mm + '/' + dd + ' ' + hh + ':' + mi;
   } catch (e) { return ''; }
 }
+function rkMoveTsBottom(bub) { try { var el = bub && bub.querySelector('.bub-ts'); if (el) bub.appendChild(el); } catch (e) {} }
 function appendBubTs(bub, tsStr) {
   if (!bub || bub.classList.contains('hello') || bub.classList.contains('typing-bub')) return;
   if (bub.querySelector('.bub-ts')) return;
@@ -16238,7 +16239,7 @@ function addBub(kind, text) {
   }
   if (d._veh) addVehicleIntake(d);   /* 차량 정보 입력(현장 출동 접수) 막대 + 공유 | 상황실전송 | 복사 */
   /* v44(#23737) — 모든 AI 답변에 '🖼️ 이미지 저장' (3등분 줄이 있으면 그 안에) */
-  if (d._veh || (kind === 'ai' && !loading && String(text == null ? '' : text).trim())) appendSaveImgAction(d);
+  if (d._veh || (kind === 'ai' && !loading && String(text == null ? '' : text).trim())) appendSaveImgAction(d); rkMoveTsBottom(d);
   try { refreshLastBotActions(); } catch (e) {}
   /* v77 — 자막으로 답한 뒤 '음성으로 실행'이 꺼져 있으면 한 번 '서로 대화할까요?' 하고 물어본다 */
   try { if (kind === 'ai' && !loading && !(typeof rkRtActive !== 'undefined' && rkRtActive) && String(text == null ? '' : text).trim()) rkChatAskSchedule(); } catch (eCA) {}
@@ -17159,6 +17160,8 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   rkQuoteCtx.hbN = hbn;
   rkQuoteCtx.route = RKDIST_ROUTE || '';
   rkQuoteCtx.target = RKDIST_TARGET || null;     /* v75 — '평택IC까지야'처럼 목적지만 바꿀 때 */
+  var hasRecover = !!withCrane || /구난|인양|꺼내|빼내|빼줘|빠진|빠져|침수|전복|추락|전도|고립|크레인|윈치/.test(String(low || ''));
+  var recFee = hasRecover ? (f.crane || 0) : 0;
   var base = r.fare + hb;
   var adj = feeAdj(cond, sec), sum = 0, i, names = [];
   for (i = 0; i < adj.length; i++) {
@@ -17166,7 +17169,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
     sum += adj[i].amt;
     names.push(adj[i].k + ' ' + won0(adj[i].amt));
   }
-  var total = base + sum;
+  var total = base + sum + recFee;
   window._lastQuoteTier = sec;
   var lbl = quoteCarLabel(low);
   if (lbl) c.label = lbl;
@@ -17174,7 +17177,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   lastDetail = {kind: 'fee', sec: sec, crane: !!withCrane, risk: risk || null, cond: cond, label: lbl, km: km};
 
   /* 첫 문장: 고객이 말한 차종 | 톤수 → 구간 → 그 거리의 견인 비용 */
-  var money = '견인운임 ' + won0(r.fare) + (hbn ? ' | 하체작업 ' + won0(hb) + (hbn > 1 ? ' (' + hbn + '건)' : '') : ' | 하체작업 제외');
+  var money = '견인운임 ' + won0(r.fare) + (hbn ? ' | 하체작업 ' + won0(hb) + (hbn > 1 ? ' (' + hbn + '건)' : '') : ' | 하체작업 제외') + (recFee ? ' | 구난 기본 ' + won0(recFee) : '');
   var basis = carBasisNote(low);
   var head = feeHeadText(lbl, f, low)
     + '편도 ' + numTxt(km) + 'km 견인 비용은 ' + money + ' | 합계 ' + won0(total) + '입니다.';
@@ -17183,6 +17186,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
     rkBulletRow('거리 구간', kmLabel(km, r)),
     hbn ? rkBulletRow('하체작업', f.name + ' 건당 ' + won0(hbFee(sec)) + (hbn > 1 ? ' × ' + hbn + '건 = ' + won0(hb) : ''),
                       '추가 작업 시 건별 고정금액 추가 합산') : '',
+    recFee ? rkBulletRow('구난 작업', f.name + ' 기본 ' + won0(recFee), '침수·인양·특수장비 사용 시 현장 여건에 따라 추가 협의') : '',
     loadLineText(cond, low),
     names.length ? rkBulletRow('할증', names.join(' | ')) : ''
   ]);
