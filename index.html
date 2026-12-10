@@ -23349,6 +23349,26 @@ function rkHoldImmediate(t) {
 }
 
 /* ══ v223 — OpenAI gpt-realtime-mini WebRTC 실시간 부드러운 음성 대화 (잔액 소진·오류 시 0.1초 무료 버전 자동 전환) ══ */
+function rkVoiceClickVisible(ut) {
+  try {
+    var clean = String(ut || '').replace(/(?:해\s*줘|눌러\s*줘|열어\s*줘|실행해\s*줘|보여\s*줘|줘|좀|[.!?,\s])/g, '').trim();
+    if (!clean || clean.length < 2) return false;
+    var els = document.querySelectorAll('button, a[href]');
+    for (var i = els.length - 1; i >= 0; i--) {
+      var el = els[i];
+      if (!el || el.offsetParent === null) continue;
+      if (el.closest && el.closest('#v-log')) {
+        var txt = String(el.textContent || '').replace(/[^\uAC00-\uD7A3a-zA-Z0-9]/g, '').trim();
+        if (!txt || txt === '이미지저장' || txt === '음성으로듣기' || txt === '음성멈추기') continue;
+        if (txt === clean || (clean.length >= 3 && txt.indexOf(clean) !== -1)) {
+          el.click();
+          return true;
+        }
+      }
+    }
+  } catch (eVc) {}
+  return false;
+}
 var rkRtPc = null, rkRtStream = null, rkRtAudio = null, rkRtActive = false, rkRtDc = null;
 var rkRtPrefetch = { tok: '', at: 0, promise: null };
 function rkRtFetchSecret() {
@@ -23491,6 +23511,7 @@ function rkRtStart() {
                     try { rkShowMyLocationChat(); didLoc = true; } catch (eLc0) {}
                   }
                   /* v298 — '상황실로 연결해 줘' 또는 '010-xxxx-xxxx 연결해 줘' 즉시 전화 연결 */
+                  if (typeof rkVoiceClickVisible === 'function' && rkVoiceClickVisible(ut)) { return; }
                   if (/상황실/.test(ut) && /연결|전화|통화|걸어/.test(ut) && !/위치|문자|사진|보내|전송/.test(ut)) {
                     var bCtrlC = addBub('ai', '🚨 상황실로 바로 연결합니다.');
                     if (bCtrlC) {
@@ -37593,6 +37614,9 @@ function rkEmergRun(text) {
     replyVersatile(low, '시동이 안 걸리거나 도중에 멈춘 차는 현장 출장정비로 먼저 확인하고, 그 자리에서 해결이 어려우면 견인으로 안전하게 옮깁니다.');
     return;
   }
+
+  /* v300 — 바탕(채팅창)에 띄워진 버튼·링크 이름을 말하면 바로 눌러서 실행 */
+  if (typeof rkVoiceClickVisible === 'function' && rkVoiceClickVisible(text)) { awaiting = ''; return; }
 
   /* v298 — '상황실로 연결해 줘' 또는 '010-xxxx-xxxx 연결해 줘' 즉시 전화 연결 */
   if (/상황실/.test(low) && /연결|전화|통화|걸어/.test(low) && !/위치|문자|사진|보내|전송/.test(low)) {
