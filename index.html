@@ -2048,15 +2048,22 @@
   @keyframes helloPaneIn { from { opacity: 0; } to { opacity: 1; } }
   .bub.ai.hello .hello-line {
     display: inline-block;
-    margin-top: 5px;
-    font-family: 'Nanum Pen Script', 'Nanum Brush Script', 'Segoe Script', 'Comic Sans MS', cursive;
-    font-weight: 400;
-    font-size: clamp(19px, 5.6vw, 23px);
-    line-height: 1.5;
-    letter-spacing: 0.1px;
-    color: #9f1239;
+    margin-top: 0;
+    font-family: inherit;
+    font-weight: 900;
+    font-size: clamp(16px, 4.8vw, 19px);
+    line-height: 1.35;
+    letter-spacing: -0.4px;
+    background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 50%, #3b82f6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 8px rgba(139, 92, 246, 0.35));
+    animation: helloGlow 2.8s ease-in-out infinite alternate;
     word-break: keep-all;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, .7);
+  }
+  @keyframes helloGlow {
+    0% { filter: drop-shadow(0 1px 4px rgba(236, 72, 153, 0.28)); }
+    100% { filter: drop-shadow(0 3px 12px rgba(59, 130, 246, 0.55)) drop-shadow(0 0 18px rgba(236, 72, 153, 0.45)); }
   }
   @media (min-width: 900px) {
     .bub.ai.hello .hello-line { font-size: 26px; line-height: 1.45; margin-top: 6px; }
