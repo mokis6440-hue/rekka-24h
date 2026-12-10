@@ -23488,13 +23488,32 @@ function rkRtCapTake() {
 function rkRtFixHeard(s) {
   var ut = String(s == null ? '' : s).trim();
   if (!ut) return '';
-  return ut.replace(/배송\s*(?:IC|아이시|아이씨)/gi, '매송IC')
+  return ut
+    .replace(/배송\s*(?:IC|아이시|아이씨)/gi, '매송IC')
+    .replace(/메송\s*(?:IC|아이시|아이씨)?/gi, '매송IC')
     .replace(/매송\s*(?:IC|아이시|아이씨)/gi, '매송IC')
     .replace(/켜는\s*(?:요금|비용|견적)/g, '견인 요금')
     .replace(/아이시|아이씨/g, 'IC')
     .replace(/보통\s*(?:처리하는|차량)/g, '1톤 차량')
-    .replace(/오\s*톤/g, '5톤').replace(/삼\s*톤/g, '3톤').replace(/일\s*톤/g, '1톤')
-    .replace(/이\s*톤/g, '2톤').replace(/(?:사\s*톤|사\s*턴)/g, '4톤').replace(/육\s*톤/g, '6톤').replace(/팔\s*톤/g, '8톤').replace(/십\s*톤/g, '10톤');
+    .replace(/(?:일\s*톤|일\s*턴)/g, '1톤')
+    .replace(/(?:이\s*톤|이\s*턴)/g, '2톤')
+    .replace(/(?:삼\s*톤|삼\s*턴)/g, '3톤')
+    .replace(/(?:사\s*톤|사\s*턴)/g, '4톤')
+    .replace(/(?:오\s*톤|오\s*턴)/g, '5톤')
+    .replace(/(?:육\s*톤|육\s*턴)/g, '6톤')
+    .replace(/(?:칠\s*톤|칠\s*턴)/g, '7톤')
+    .replace(/(?:팔\s*톤|팔\s*턴)/g, '8톤')
+    .replace(/(?:구\s*톤|구\s*턴)/g, '9톤')
+    .replace(/(?:십\s*톤|십\s*턴)/g, '10톤')
+    .replace(/베터리|배처리|밧데리|빠떼리/g, '배터리')
+    .replace(/타야|타이아/g, '타이어')
+    .replace(/잠금\s*해재|잠금\s*헤제/g, '잠금해제')
+    .replace(/군안|고난/g, '구난')
+    .replace(/견\s*인\s*비\s*용/g, '견인 비용')
+    .replace(/유투브|유튜부/g, '유튜브')
+    .replace(/네이바/g, '네이버')
+    .replace(/첫\s*하\s*면|처\s*음\s*하\s*면/g, '첫화면')
+    .replace(/창\s*닷\s*아|창\s*닷\s*기/g, '창닫아');
 }
 /* OpenAI 목소리 하나로만 읽는다 — 지금 문장을 그대로 읽으라는 단일 요청 */
 function rkRtSpeakNow(text) {
@@ -36748,6 +36767,7 @@ function rkLocConnectCust(auto) {
 }
 
 function respond(text) {
+  try { if (typeof rkRtFixHeard === 'function') text = rkRtFixHeard(text) || text; } catch (eFixR) {}
   /* v76 — AI 두뇌가 대화 맥락을 이어 갈 수 있게 고객이 한 말을 남긴다(AI 가 넘긴 명령 실행 중은 뺀다) */
   try { if (typeof rkAiHistPush === 'function' && !rkAiInner) rkAiHistPush('user', text); } catch (eUh76) {}
   var low = text.toLowerCase().replace(/\s+/g, ' ');
