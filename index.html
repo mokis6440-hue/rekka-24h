@@ -23829,6 +23829,7 @@ function rkRtStart() {
               rkRtSpeakingNow = false; curUserText = '';
               /* v344 — 자막·기록만 남긴다. 앱 기능은 run_app_action 도구가 불렀을 때만 1회 실행한다 */
               var ut = rkRtFixHeard(m.transcript);
+              if (ut && ((ut.split(',').length >= 5 && /IC|톤|요금/.test(ut)) || /표준요금계산서.*구난동의서.*매송IC/.test(ut))) { ut = ''; }
               if (ut) {
                 setRtSub('🗣️ ' + ut);
                 var heardCmd = (typeof rkCmdOf === 'function') ? rkCmdOf(ut) : '';
