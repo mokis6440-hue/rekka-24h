@@ -22612,21 +22612,20 @@ function rkHfSet(on, quiet) {
   rkHfPaint();
 }
 function rkHfToggle() {
-  if (rkHfOn) {
+  if (rkHfOn || rkRtActive) {
     rkHfSet(false);
-    setToast('🎙️ 음성으로 실행을 껐어요. 말할 때는 위 초록 버튼을 눌러 주세요.');
+    if (rkRtActive) rkRtStop(true);
+    setToast('🎙️ 음성으로 실행을 껐어요. 말할 때는 아래 초록 버튼을 눌러 주세요.');
     return;
   }
-  if (!rkHfSpeech()) {
+  if (!rkHfSpeech() && !window.RTCPeerConnection) {
     /* 미니앱 화면처럼 마이크를 쓸 수 없는 곳 — 켜다 꺼졌다 하지 않고 바로 안내 */
     setToast('이 화면은 음성 인식을 지원하지 않아 음성으로 실행을 켤 수 없어요. 글로 적어 주세요.');
     return;
   }
   rkHfSet(true);
-  setToast('🎙️ 음성으로 실행을 켰어요. 위 초록 버튼을 누르지 않아도 계속 듣습니다. “그만”이라고 하면 꺼져요.');
-  /* v77 — 켜자마자 "네, 말씀하세요!" 하고 첫마디를 건네고 마이크를 연다 */
-  try { rkHfGreetThenListen(); } catch (eGh) { try { rkHfListen(); } catch (eGh2) {} }
-  rkHfAfterAsk();
+  setToast('🎙️ 실시간 부드러운 음성 대화를 시작합니다. “그만”이라고 하거나 버튼을 다시 누르면 꺼져요.');
+  rkRtStart();
 }
 /* 방금 발화를 질문으로 넘긴 뒤 — 답을 읽기 시작하면 읽기가 끝날 때 다시 듣고, 아니면 잠깐 뒤 다시 듣는다 */
 function rkHfAfterAsk() {
@@ -23226,6 +23225,7 @@ var rkRtPc = null, rkRtStream = null, rkRtAudio = null, rkRtActive = false, rkRt
 function rkRtStop(silent) {
   rkRtActive = false;
   rkRtDc = null;
+  try { if (rkHfOn) rkHfSet(false); } catch (ehf) {}
   try { if (rkRtPc) { rkRtPc.close(); rkRtPc = null; } } catch (e) {}
   try { if (rkRtStream) { rkRtStream.getTracks().forEach(function (t) { t.stop(); }); rkRtStream = null; } } catch (e2) {}
   try { if (rkRtAudio) { rkRtAudio.srcObject = null; rkRtAudio = null; } } catch (e3) {}
@@ -23245,6 +23245,7 @@ function rkRtStart() {
     return;
   }
   rkRtActive = true;
+  try { if (!rkHfOn) rkHfSet(true); } catch (ehf2) {}
   try {
     var tl = document.querySelector('.talk-label');
     if (tl) tl.textContent = '🔴 실시간 음성 연결 중… (누르면 종료)';
