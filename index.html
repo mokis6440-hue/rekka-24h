@@ -23509,6 +23509,13 @@ function rkRtStart() {
                   if (navK && typeof rkCmdRun === 'function') { rkCmdRun(navK); return; }
                   var pKind = typeof rkPanelOf === 'function' ? rkPanelOf(ut) : '';
                   if (pKind && typeof rkPanelOpen === 'function') { rkPanelOpen(pKind); return; }
+                  /* v308 — 견인·구난·요금·비용·견적·톤수·출발~도착·이어말하기는 OpenAI 일반응답을 끊고 앱 표준요금·거리계산기(respond)로 직행 */
+                  var isQuoteFollow = (typeof mem !== 'undefined' && mem && (mem.car || mem.dist || mem.from || mem.to)) && (/^(?:그럼|그러면|거기서|그거|방금|여기에|거기에)/.test(ut) || /(?:이면|라면|할증|야간|심야|휴일|적재|톤|킬로|km|까지|계산서|견적서|요금표|이미지로|표로)/i.test(ut));
+                  if (/견인|구난|요금|비용|견적|할증|표준요금|셀프렉카|어부바카/.test(ut) || (/\d+\s*톤/.test(ut) && /까지|에서|부터|km|킬로|얼마/i.test(ut)) || isQuoteFollow) {
+                    try { dc.send(JSON.stringify({ type: 'response.cancel' })); } catch (eQc1) {}
+                    try { dc.send(JSON.stringify({ type: 'output_audio_buffer.clear' })); } catch (eQc2) {}
+                    if (typeof respond === 'function') { respond(ut); return; }
+                  }
                   var didLoc = false;
                   if (/내\s*위치|현재\s*위치|지금\s*어디|여기\s*어디|위치\s*안내|위치\s*알려/.test(ut)) {
                     try { rkShowMyLocationChat(); didLoc = true; } catch (eLc0) {}
