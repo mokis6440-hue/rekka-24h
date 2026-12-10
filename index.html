@@ -24092,6 +24092,10 @@ function rkCamRecDone() {
 function rkCamShot(shot) {
   rkCam.shot = shot;
   try { rkMediaRemember(shot); } catch (e) {}   /* v65 — 방금 찍은 사진·영상을 기억해 둔다 */
+  if (window._rkCamAutoTranslate && shot && shot.kind === 'photo' && shot.file) {
+    window._rkCamAutoTranslate = false;
+    setTimeout(function () { try { rkCamClose(); rkTranslateLastPhoto(shot.file); } catch (eTr) {} }, 250);
+  }
   var wrap = rkCamEl('cam-shot-view');
   var img = rkCamEl('cam-shot-img');
   var vid = rkCamEl('cam-playback');
@@ -24719,7 +24723,15 @@ window.rkTranslateLastPhoto = function (srcOpt) {
     if (imgs && imgs.length) src = imgs[imgs.length - 1];
   }
   if (!src) {
-    try { if (typeof enterChat === 'function') enterChat(); } catch (e0) {}
+    window._rkCamAutoTranslate = true;
+    try {
+      if (typeof rkCamOpen === 'function') {
+        rkCamOpen('photo');
+        setToast('🌐 번역할 간판·문장을 비추고 촬영해 주세요! 찍으면 바로 번역해 드릴게요.');
+        return;
+      }
+    } catch (e0) {}
+    try { if (typeof enterChat === 'function') enterChat(); } catch (e1) {}
     addBub('ai', '🌐 번역할 간판·문장·메뉴판 사진을 먼저 찍거나 갤러리에서 올려 주세요!');
     try { togglePhotoMenu(); } catch (eM) {}
     return;
@@ -33855,7 +33867,7 @@ function rkPanelOf(s) {
   } catch (eVs) {}
   var quoteAsk = /(\d+(?:\.\d+)?\s*(?:톤|t(?![a-z])|km|킬로|키로|kg))/i.test(t) && /요금|견적|견인|구난|이미지|표/.test(t);
   if (quoteAsk) return '';
-  if (/사진\s*(?:글자\s*)?번역|간판\s*번역|메뉴판\s*번역|영문\s*사진\s*번역|이\s*사진\s*번역/.test(t)) return 'phototrans';
+  if (/사진\s*(?:글자\s*)?번역|간판\s*번역|메뉴판\s*번역|영문\s*사진\s*번역|외국어\s*사진\s*번역|외국어\s*번역|이\s*사진\s*번역/.test(t)) return 'phototrans';
   if (/사진(?:으로|로|을)?\s*(?:분석|판독|문의|견적|상담|확인|해석)|현장\s*사진\s*(?:분석|판독|문의|견적|상담)|이\s*사진\s*(?:봐|분석|판독|견적|문의)|사진\s*찍은\s*거\s*(?:봐|분석|판독|견적)/.test(t)) return 'vision';
   if (/(?:전체\s*이력|대화\s*이력|사용\s*이력|대화\s*내용|상담\s*내용|문의\s*내용|문의했던\s*내용|문의한\s*내용|상담\s*이력|대화\s*기록|채팅\s*기록|상담\s*기록|이전\s*대화|내\s*이력|기록\s*전부|이력\s*전부|기록\s*모두|이력\s*모두|상담한\s*거|문의한\s*거|물어봤던|내용\s*다|내용\s*전부|내용\s*모두).*(?:지워|삭제|초기화|비워|없애|리셋)/.test(t)) return 'clearhist';
   if (/새로\s*고침|리로드|다시\s*불러|최신\s*버전/.test(t)) return 'refresh';
