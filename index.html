@@ -23760,8 +23760,31 @@ function rkRtStart() {
         stream.getTracks().forEach(function (tr) { pc.addTrack(tr, stream); });
         var dc = pc.createDataChannel('oai-events');
         rkRtDc = dc;
-        var curAiText = '';
+        var curAiText = '', curUserText = '', rkRtSpeakingNow = false;
         var rtSubEl = document.getElementById('v-input');
+        var rkRtMeterT = 0;
+        try {
+          var ACm = window.AudioContext || window.webkitAudioContext;
+          if (ACm) {
+            var acM = new ACm(), srcM = acM.createMediaStreamSource(stream), anM = acM.createAnalyser();
+            anM.fftSize = 256;
+            srcM.connect(anM);
+            var bufM = new Uint8Array(anM.frequencyBinCount);
+            rkRtMeterT = setInterval(function () {
+              if (!rkRtActive) { clearInterval(rkRtMeterT); try { acM.close(); } catch (eAc) {} return; }
+              if (!rkRtSpeakingNow || curUserText) return;
+              try {
+                anM.getByteTimeDomainData(bufM);
+                var sum = 0;
+                for (var mi = 0; mi < bufM.length; mi++) { var dv = (bufM[mi] - 128) / 128; sum += dv * dv; }
+                var rms = Math.sqrt(sum / bufM.length);
+                var lv = Math.min(5, Math.max(1, Math.round(rms * 28)));
+                var bars = ["▁","▂","▃","▅","▇"].slice(0, lv).join("");
+                setRtSub("🎙️ 녹음 중 " + bars + " (말씀하세요)");
+              } catch (eM) {}
+            }, 120);
+          }
+        } catch (eM0) {}
         function setRtSub(txt) {
           if (!rtSubEl) rtSubEl = document.getElementById('v-input');
           if (rtSubEl) {
@@ -23773,15 +23796,20 @@ function rkRtStart() {
           try {
             var m = JSON.parse(ev.data || '{}');
             if (m.type === 'input_audio_buffer.speech_started') {
-              curAiText = '';
+              curAiText = ''; curUserText = ''; rkRtSpeakingNow = true;
               /* v344 — 고객이 말을 시작하면 만들던 응답만 끊는다(이중 응답·목소리 겹침 방지) */
               try { dc.send(JSON.stringify({ type: 'response.cancel' })); } catch (eC1) {}
               try { dc.send(JSON.stringify({ type: 'output_audio_buffer.clear' })); } catch (eC2) {}
               try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (eC3) {}
               setRtSub('🎙️ 듣는 중…');
+            } else if (m.type === 'input_audio_buffer.speech_stopped') {
+              rkRtSpeakingNow = false;
+              if (!curUserText) setRtSub('⏳ 알아듣는 중…');
             } else if (m.type === 'conversation.item.input_audio_transcription.delta' && m.delta) {
-              setRtSub('🗣️ ' + String(m.delta));
+              curUserText += String(m.delta);
+              setRtSub('🗣️ ' + curUserText);
             } else if (m.type === 'conversation.item.input_audio_transcription.completed' && m.transcript) {
+              rkRtSpeakingNow = false; curUserText = '';
               /* v344 — 자막·기록만 남긴다. 앱 기능은 run_app_action 도구가 불렀을 때만 1회 실행한다 */
               var ut = rkRtFixHeard(m.transcript);
               if (ut) {
