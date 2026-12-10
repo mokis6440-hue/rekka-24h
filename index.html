@@ -11381,8 +11381,8 @@
   @media (max-width: 899px) {
     body:not(.chatting) .page { height: auto; min-height: calc(100dvh - 16px); }
     body:not(.chatting) .tv-frame { max-height: none; aspect-ratio: 16 / 9; }
-    body:not(.chatting) .tv-frame .tv-video { object-fit: cover; transform: none !important; transition: opacity 0.65s ease; }
-    body:not(.chatting) .tv-frame.tv-drama .tv-video { object-fit: cover; transform: none !important; transition: opacity 0.65s ease; }
+    body:not(.chatting) .tv-frame .tv-video { object-fit: contain; clip-path: inset(0 round 18px); transform: none !important; transition: opacity 0.65s ease; }
+    body:not(.chatting) .tv-frame.tv-drama .tv-video { object-fit: contain; clip-path: inset(0 round 18px); transform: none !important; transition: opacity 0.65s ease; }
     body:not(.chatting) .bottom { margin-top: 4px; gap: 8px; padding-bottom: 4px; }
     body:not(.chatting) .live-cta { margin-top: 14px; }
     .loc-cta { min-height: 50px; margin-top: 2px; }
@@ -11697,7 +11697,6 @@
       <div class="tv-beam" id="tv-beam" aria-hidden="true"><i class="bg-l"></i><i class="bg-r"></i><span class="bg-wash"></span></div>
       <!-- v74(#31040) 🚨 항시 비상등 — 트럭을 따라가며 주황 램프 5개가 계속 깜빡인다(첫 램프에 번짐 b) -->
       <div class="tv-haz" id="tv-haz" aria-hidden="true"><i><b></b></i><i></i><i></i><i></i><i></i></div>
-      <div class="tv-end-cap" id="tv-end-cap" aria-hidden="true">필요한 순간 당신과 함께 하겠습니다</div>
       <!-- v74(#31040) 📣 영상 위를 흐르는 대표글 — 오른쪽 위 🔊 자리는 비워 둔다 -->
       <div class="tv-marq" id="tv-marq" role="note" aria-label="위치 기반 · 말로만 모두 다하는 출동앱">
         <span class="tv-marq-track">
