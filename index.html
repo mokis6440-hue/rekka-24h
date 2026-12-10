@@ -23566,7 +23566,7 @@ function rkRtToolOutput(callId, text) {
     var outRaw = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
     outRaw = outRaw.replace(/(\d{1,3}(?:,\d{3})+|\d{4,})원/g, function (m, numStr) {
       var ko = rkNumToKoMoney(numStr);
-      return ko ? (m + "(" + ko + ")") : m;
+      return ko || m;
     });
     var out = outRaw.slice(0, 900) || '화면에서 실행했습니다.';
     rkRtDc.send(JSON.stringify({
