@@ -24758,7 +24758,72 @@ window.rkTranslateLastPhoto = function (srcOpt) {
       var msg = '🌐 사진 글자 번역' + (res.language ? ' (' + res.language + ' → 한국어)' : '')
         + (res.originalText ? '\n\n📝 원문:\n' + res.originalText : '')
         + '\n\n🇰🇷 번역:\n' + (res.translatedText || '번역할 글자를 찾지 못했어요.');
-      addBub('ai', msg);
+      var bTr = addBub('ai', msg);
+      if (bTr) {
+        var trRow = document.createElement('div');
+        trRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;';
+        var bImg = document.createElement('button');
+        bImg.type = 'button'; bImg.textContent = '🖼️ 번역 이미지 저장';
+        bImg.style.cssText = 'flex:1;min-width:110px;padding:8px 8px;border-radius:10px;border:none;background:#0f172a;color:#fff;font-size:12px;font-weight:700;cursor:pointer;';
+        bImg.onclick = function () {
+          try {
+            var cv = document.createElement('canvas'); cv.width = 900; cv.height = 680;
+            var ctx = cv.getContext('2d');
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 900, 680);
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 900, 88);
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 30px sans-serif';
+            ctx.fillText('🌐 사진 글자 번역' + (res.language ? ' (' + res.language + ' → 한국어)' : ''), 34, 55);
+            var wrapText = function (txt, x, y, maxW, lh, maxL) {
+              var words = String(txt || '').split(/\n/);
+              var drawn = 0;
+              for (var wi = 0; wi < words.length && drawn < maxL; wi++) {
+                var line = '', chars = words[wi].split('');
+                for (var ci = 0; ci < chars.length; ci++) {
+                  var test = line + chars[ci];
+                  if (ctx.measureText(test).width > maxW && line) {
+                    ctx.fillText(line, x, y); y += lh; line = chars[ci]; drawn++;
+                    if (drawn >= maxL) break;
+                  } else line = test;
+                }
+                if (line && drawn < maxL) { ctx.fillText(line, x, y); y += lh; drawn++; }
+              }
+              return y;
+            };
+            ctx.fillStyle = '#64748b'; ctx.font = 'bold 22px sans-serif';
+            ctx.fillText('📝 원문', 36, 136);
+            ctx.fillStyle = '#334155'; ctx.font = '22px sans-serif';
+            var y2 = wrapText(res.originalText || '-', 36, 174, 828, 32, 6);
+            ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(36, y2 + 12); ctx.lineTo(864, y2 + 12); ctx.stroke();
+            ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 24px sans-serif';
+            ctx.fillText('🇰🇷 한국어 번역', 36, y2 + 54);
+            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 26px sans-serif';
+            wrapText(res.translatedText || '', 36, y2 + 96, 828, 38, 8);
+            ctx.fillStyle = '#94a3b8'; ctx.font = '18px sans-serif';
+            ctx.fillText('렉카연대 24시 · 1599-4984', 36, 650);
+            var u = cv.toDataURL('image/png');
+            var a = document.createElement('a'); a.href = u; a.download = '사진번역_' + Date.now() + '.png';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setToast('🖼️ 번역 이미지를 저장했어요!');
+          } catch (eImg) {}
+        };
+        var bSms = document.createElement('button');
+        bSms.type = 'button'; bSms.textContent = '📩 문자 보내기';
+        bSms.style.cssText = 'flex:1;min-width:100px;padding:8px 8px;border-radius:10px;border:none;background:#1d4ed8;color:#fff;font-size:12px;font-weight:700;cursor:pointer;';
+        bSms.onclick = function () {
+          try {
+            var bodyTxt = '[사진 번역]\n' + (res.translatedText || '') + (res.originalText ? ('\n\n(원문: ' + res.originalText + ')') : '');
+            location.href = 'sms:?body=' + encodeURIComponent(bodyTxt);
+          } catch (eSm) {}
+        };
+        var bCp = document.createElement('button');
+        bCp.type = 'button'; bCp.textContent = '📋 복사';
+        bCp.style.cssText = 'padding:8px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:12px;font-weight:700;cursor:pointer;';
+        bCp.onclick = function () {
+          try { navigator.clipboard.writeText(res.translatedText || msg); setToast('📋 번역글을 복사했어요!'); } catch (eCp) {}
+        };
+        trRow.appendChild(bImg); trRow.appendChild(bSms); trRow.appendChild(bCp);
+        bTr.appendChild(trRow);
+      }
       try {
         if (res.translatedText) {
           if (typeof rkRtActive !== 'undefined' && rkRtActive && rkRtDc && rkRtDc.readyState === 'open') {
