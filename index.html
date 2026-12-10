@@ -15167,7 +15167,7 @@ function rkCmdNorm(text) {
 /* 말한 글이 무슨 명령인지 — '' 이면 명령이 아니다 */
 function rkCmdOf(text) {
   var s = rkCmdNorm(text);
-  if (!s || s.length > 14) return '';
+  if (!s || s.length > 24) return '';
   /* ① 처음으로 | 홈으로 | 메인으로 | 첫화면 이동 — 첫 화면(홈)으로
      v74 — '첫화면 이동'·'첫 화면으로 이동'처럼 '이동'이 붙은 말도 알아듣는다 */
   if (/^(?:처음|처음부터|처음화면|첫화면|첫화면을|첫하면|첫하명|첫하년|첫하묜|첫화명|첫화연|첫화먼|차화면|차화명|차하면|차타면|첫타면|첫타명|초기화면|초기화|초기화해|초기상태|리셋|리셋해|초기|첫페이지|홈|홈화면|홈페이지|메인|메인화면|메인화명|메인화면이|메인하면|메인하명|메인화연)(?:으로|로|화면으로|페이지로)?(?:가기|가|가자|이동|이동해|이동해줘|이동하기|이동시키|이동시켜|전환|전환해|전환해줘|전환하기|전환시켜|전화|옮겨|옮기|돌아가기|돌아가|돌려|보내|열어|해줘|해|하면|하명|하니|하믄|할래|할게|주세요)?$/.test(s)) return 'home';
@@ -15463,6 +15463,12 @@ function rkCmdRun(kind) {
     try { rkGoFirstScreen(); } catch (e) {}
     try { rkTvRestore(); } catch (eT) {}
   }
+  try { if (typeof rkRtCapAdd === 'function') rkRtCapAdd(msg); } catch (eCapCmd) {}
+  try {
+    if (toFirst || rkView === 'home' || !document.body.classList.contains('chatting')) {
+      window._rkRtKeepHome = true;
+    }
+  } catch (eKh0) {}
   /* 첫 화면으로 돌아갔을 때는 addBub을 부르지 않아 다시 대화창이 열리지 않게 한다 */
   if (toFirst || !inChatNow || rkView === 'home') { try { setToast(msg); } catch (e) {} }
   else { try { addBub('ai', msg); } catch (e) { try { setToast(msg); } catch (e2) {} } }
@@ -23540,6 +23546,15 @@ function rkRtRunJob(job) {
   var q = String((args && (args.query || args.q || args.command)) || '').trim();
   if (!q) q = String((args && args.action) || '').trim();
   if (!q) { rkRtToolOutput(cid, '무엇을 실행할지 알아듣지 못했습니다. 고객에게 한 번 더 짧게 물어보세요.'); return; }
+  try {
+    var cmdQ = (typeof rkCmdOf === 'function') ? rkCmdOf(q) : '';
+    if (!cmdQ) {
+      if (args && args.action === 'home') q = '첫화면';
+      else if (/(?:첫\s*화면|처음\s*화면|처음으로|초기\s*화면|홈\s*화면|메인\s*화면)/.test(q)) q = '첫화면';
+      else if (args && args.action === 'close') q = '창닫아';
+      else if (/(?:창\s*닫|팝업\s*닫)/.test(q)) q = '창닫아';
+    }
+  } catch (eCmdNorm) {}
   rkRtInAction = true;
   rkRtCapStart();
   try { window._rkRtPending = 0; rkRtFetchN = 0; } catch (eP0) {}
@@ -23708,8 +23723,11 @@ function rkRtStart() {
               var ut = rkRtFixHeard(m.transcript);
               if (ut) {
                 setRtSub('🗣️ ' + ut);
-                try { if (typeof enterChat === 'function') enterChat(); } catch (eEn) {}
-                addBub('user', ut);
+                var heardCmd = (typeof rkCmdOf === 'function') ? rkCmdOf(ut) : '';
+                if (!heardCmd) {
+                  try { if (typeof enterChat === 'function') enterChat(); } catch (eEn) {}
+                  addBub('user', ut);
+                }
                 try { if (typeof rkAiHistPush === 'function') rkAiHistPush('user', ut); } catch (eHst) {}
                 if (/^(?:그만|종료|취소)$/.test(ut.replace(/\s+/g, ''))) { rkRtStop(false); return; }
               }
@@ -23731,8 +23749,14 @@ function rkRtStart() {
               curAiText = '';
               if (at) {
                 setRtSub(at);
-                try { if (typeof enterChat === 'function') enterChat(); } catch (eEn2) {}
-                addBub('ai', at);
+                var keepHome = false;
+                try { keepHome = !!window._rkRtKeepHome; window._rkRtKeepHome = false; } catch (eKh1) {}
+                if (!keepHome) {
+                  try { if (typeof enterChat === 'function') enterChat(); } catch (eEn2) {}
+                  addBub('ai', at);
+                } else {
+                  try { setToast(at); } catch (eTsKh) {}
+                }
               }
             } else if (m.type === 'error') {
               var em = String((m.error && m.error.message) || '');

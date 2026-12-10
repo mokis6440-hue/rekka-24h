@@ -1,6 +1,6 @@
 /* 렉카연대 24시 — 홈 화면 앱(PWA) 서비스 워커
    캐시 | 네트워크 중 어느 쪽이 실패해도 페이지는 그대로 열리도록 모든 단계에서 예외를 삼킨다. */
-var CACHE = 'rekka-24h-v344';
+var CACHE = 'rekka-24h-v345';
 var CORE = ['./', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './manifest.webmanifest'];
 
 self.addEventListener('install', function (event) {
