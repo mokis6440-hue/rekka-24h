@@ -34311,7 +34311,11 @@ function rkFixPlaceSpeech(t) {
   if (!s) return s;
   if (/아이\s*씨/i.test(s) && !/(전화|문자|연락처|주소록|저장)/.test(s)) {
     s = s.replace(/^아이\s*씨\s*/, 'IC ')
-         .replace(/([가-힣]{1,6})\s*아이\s*씨/g, '$1IC');
+         .replace(/([가-힣]{1,6})(\s*)아이\s*씨/g, function (m0, w, sp) {
+           /* '없네 아이씨'·'하네 아이씨'처럼 동사·감탄 끝에 붙은 것은 지명이 아니다 */
+           if (sp && /(네|요|다|까|죠|지|냐|래|게|면|고|며|해|줘|워|와|러|려|라|자|든|던|함|임|음|슴|쇼|랑|당|잖|거든)$/.test(w)) return m0;
+           return w + 'IC';
+         });
   }
   return s;
 }
