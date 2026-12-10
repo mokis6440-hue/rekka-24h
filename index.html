@@ -21805,7 +21805,7 @@ function speak(text, lang, onDone) {
     var clean = speechFriendly(text);
     if (isKo && clean) {
       var koD = ['공','일','이','삼','사','오','육','칠','팔','구'];
-      clean = clean.replace(/\b(0\d{1,2}|1\d{3})[-\s](\d{3,4})(?:[-\s](\d{4}))?\b/g, function (_, a, b, c) {
+      clean = clean.replace(/(0\d{1,2}|1\d{3})[-\s]?(\d{3,4})(?:[-\s]?(\d{4}))?/g, function (_, a, b, c) {
         var conv = function (s) { return String(s).split('').map(function (ch) { return koD[Number(ch)] || ch; }).join(''); };
         return conv(a) + ', ' + conv(b) + (c ? ', ' + conv(c) : '');
       });
@@ -23488,6 +23488,18 @@ function rkRtStart() {
                   var didLoc = false;
                   if (/내\s*위치|현재\s*위치|지금\s*어디|여기\s*어디|위치\s*안내|위치\s*알려/.test(ut)) {
                     try { rkShowMyLocationChat(); didLoc = true; } catch (eLc0) {}
+                  }
+                  /* v295 — 위치 카드가 떠 있을 때 전화번호를 말하면 직접 입력 칸에 넣고 즉시 전송 */
+                  var locInputs = document.querySelectorAll('input[name^="rk_loc_recipient_"]');
+                  if (locInputs && locInputs.length) {
+                    var spokenNum = ut.replace(/[^0-9]/g, '');
+                    if (/^0\d{8,10}$/.test(spokenNum)) {
+                      var lastInp = locInputs[locInputs.length - 1];
+                      lastInp.value = spokenNum.replace(/^(01\d)(\d{3,4})(\d{4})$/, '$1-$2-$3');
+                      var sendBtn = lastInp.nextElementSibling;
+                      if (sendBtn && sendBtn.tagName === 'BUTTON') { sendBtn.click(); }
+                      return;
+                    }
                   }
                   if (/^(?:사진|카메라|사진\s*(?:찍기|찍어|열어|열기|실행|판독|분석)|카메라\s*(?:열어|열기|실행|켜|켜줘|화면))$/.test(ut.replace(/[.!?]/g, '').trim())) {
                     if (typeof window.openVisionSheet === 'function') window.openVisionSheet();
@@ -37549,6 +37561,20 @@ function rkEmergRun(text) {
     }
     replyVersatile(low, '시동이 안 걸리거나 도중에 멈춘 차는 현장 출장정비로 먼저 확인하고, 그 자리에서 해결이 어려우면 견인으로 안전하게 옮깁니다.');
     return;
+  }
+
+  /* v295 — 위치 카드가 떠 있을 때 전화번호만 말하면 직접 입력 칸에 넣고 즉시 전송 */
+  var locInputs2 = document.querySelectorAll('input[name^="rk_loc_recipient_"]');
+  if (locInputs2 && locInputs2.length) {
+    var spokenNum2 = String(text || '').replace(/[^0-9]/g, '');
+    if (/^0\d{8,10}$/.test(spokenNum2)) {
+      awaiting = '';
+      var lastInp2 = locInputs2[locInputs2.length - 1];
+      lastInp2.value = spokenNum2.replace(/^(01\d)(\d{3,4})(\d{4})$/, '$1-$2-$3');
+      var sendBtn2 = lastInp2.nextElementSibling;
+      if (sendBtn2 && sendBtn2.tagName === 'BUTTON') { sendBtn2.click(); }
+      return;
+    }
   }
 
   /* v293 — 연락처·전화번호 질문은 길안내가 아니라 렉카연대 연락처·저장 안내로 바로 응답 */
