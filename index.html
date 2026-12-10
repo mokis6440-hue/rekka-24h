@@ -30052,6 +30052,8 @@ function rkCcTa() { return document.getElementById('v-compose-ta'); }
 function rkCcBar() { return document.getElementById('v-input'); }
 /* 글쓰기 화면인가 — 입력칸에 커서가 있고(typing), 아직 대화가 없고, 상세 안내도 아닌 때 */
 function rkCcWant() {
+  /* v378 — 질문은 아래 한 줄 입력칸에 바로 쓰고, 전송 시 위 영상 창이 채팅 답변 창으로 전환 */
+  return false;
   var b = document.body;
   return b.classList.contains('typing') && !b.classList.contains('chatting') &&
          !b.classList.contains('details-open');
@@ -30064,9 +30066,6 @@ function rkCcPaint() {
   if (card.classList.contains('cc-empty') !== empty) card.classList.toggle('cc-empty', empty);
 }
 function rkCcUpdate() {
-  /* v376 — 질문은 아래 한 줄 입력칸으로 바로 작성하고, 전송 시 영상 창이 채팅 답변 창으로 바뀐다 */
-  try { document.body.classList.remove('cc-on'); } catch (e0) {}
-  return;
   var card = rkCcCard();
   if (!card) return;
   var on = rkCcWant();
