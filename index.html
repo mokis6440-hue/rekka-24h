@@ -15842,6 +15842,50 @@ function appendBubX(bub) {
   x.textContent = '✕';
   x.onclick = function () { deleteBub(x); };
   bub.appendChild(x);
+  /* v364 — 말풍선 좌우 쓸어(스와이프) 넘기면 삭제 (✕ 탭과 함께 동작) */
+  if (!bub._swBound && !bub.classList.contains('hello')) {
+    bub._swBound = 1;
+    var sx = 0, sy = 0, dx = 0, mode = 0;
+    bub.addEventListener('touchstart', function (ev) {
+      if (!ev.touches || ev.touches.length !== 1) return;
+      var tg = ev.target;
+      if (tg && tg.closest && tg.closest('input,textarea,select,button,a')) return;
+      sx = ev.touches[0].clientX;
+      sy = ev.touches[0].clientY;
+      dx = 0; mode = 0;
+    }, { passive: true });
+    bub.addEventListener('touchmove', function (ev) {
+      if (!sx || !ev.touches || ev.touches.length !== 1) return;
+      var mx = ev.touches[0].clientX - sx;
+      var my = ev.touches[0].clientY - sy;
+      if (!mode) {
+        if (Math.abs(mx) > 12 && Math.abs(mx) > Math.abs(my) * 1.4) mode = 1;
+        else if (Math.abs(my) > 10) { sx = 0; return; }
+        else return;
+      }
+      dx = mx;
+      bub.style.transition = 'none';
+      bub.style.transform = 'translateX(' + dx + 'px)';
+      bub.style.opacity = String(Math.max(0.25, 1 - Math.abs(dx) / 180));
+    }, { passive: true });
+    function endSwipe() {
+      if (!sx) return;
+      sx = 0;
+      if (mode === 1 && Math.abs(dx) >= 72) {
+        bub.style.transition = 'transform .18s ease, opacity .18s ease';
+        bub.style.transform = 'translateX(' + (dx > 0 ? 260 : -260) + 'px)';
+        bub.style.opacity = '0';
+        setTimeout(function () { deleteBub(x); }, 150);
+      } else if (mode === 1) {
+        bub.style.transition = 'transform .18s ease, opacity .18s ease';
+        bub.style.transform = '';
+        bub.style.opacity = '';
+      }
+      mode = 0; dx = 0;
+    }
+    bub.addEventListener('touchend', endSwipe, { passive: true });
+    bub.addEventListener('touchcancel', endSwipe, { passive: true });
+  }
 }
 function deleteBub(btn) {
   var bub = btn ? btn.parentNode : null;
