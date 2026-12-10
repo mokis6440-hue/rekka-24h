@@ -11695,9 +11695,17 @@ body.chatting #v-log {
   flex: 0 0 auto;
 }
 body.chatting #rk-ctx-card { display: block; }
-/* v380 — 채팅쓰기 누르는 순간(kb-open, 아직 chatting 전)에도 영상 창이 텅 비지 않게 컴팩트 유지 */
+/* v382 — 채팅쓰기 누르는 순간(kb-open, 아직 chatting 전)에도 영상 창이 가로 꽉 차고 텅 비지 않게 유지 */
+body.kb-open:not(.chatting) .orb-zone {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+}
+body.kb-open:not(.chatting) .rk-back-chip,
+body.kb-open:not(.chatting) .rk-close-chip { display: none !important; }
 body.kb-open:not(.chatting) .tv-frame {
   display: block !important;
+  width: 100% !important;
   height: 138px !important;
   min-height: 120px !important;
   aspect-ratio: auto !important;
