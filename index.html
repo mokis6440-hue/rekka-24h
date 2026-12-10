@@ -23248,6 +23248,9 @@ function rkRtStart() {
             var m = JSON.parse(ev.data || '{}');
             if (m.type === 'input_audio_buffer.speech_started') {
               curAiText = '';
+              try { dc.send(JSON.stringify({ type: 'response.cancel' })); } catch (eC1) {}
+              try { dc.send(JSON.stringify({ type: 'output_audio_buffer.clear' })); } catch (eC2) {}
+              try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (eC3) {}
               setRtSub('🎙️ 듣는 중…');
             } else if (m.type === 'conversation.item.input_audio_transcription.delta' && m.delta) {
               setRtSub('🗣️ ' + String(m.delta));
