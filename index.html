@@ -12175,7 +12175,7 @@
     <div class="ask-box" id="ask-box">
     <form class="ask" onsubmit="return submitVoiceForm(event)">
       <input id="v-input" type="text" autocomplete="off" enterkeyhint="send" aria-label="직접 입력 문의" placeholder=" "
-             onfocus="rkTypeFocus()" onblur="rkTypeBlur()" oninput="var ab=document.getElementById('ask-box');if(ab)ab.classList.toggle('has-text',!!this.value.trim());">
+             onfocus="rkTypeFocus()" onblur="rkTypeBlur()" oninput="var ab=document.getElementById('ask-box');if(ab)ab.classList.toggle('has-text',!!this.value.trim());try{this.scrollLeft=this.scrollWidth;}catch(e){}">
       <span class="ask-hint" id="ask-hint" aria-hidden="true"><span class="hint-txt" id="ask-hint-txt">직접 입력 문의 | 예) 5톤 요금</span><span class="hint-caret" id="ask-hint-caret">▏</span></span>
       <span id="rk-rt-eq" aria-hidden="true" style="display:none;align-items:center;gap:2.5px;height:20px;margin-right:4px;flex-shrink:0;"><i style="display:block;width:3px;height:6px;border-radius:2px;background:#3b82f6;transition:height .09s"></i><i style="display:block;width:3px;height:10px;border-radius:2px;background:#10b981;transition:height .09s"></i><i style="display:block;width:3px;height:14px;border-radius:2px;background:#f59e0b;transition:height .09s"></i><i style="display:block;width:3px;height:10px;border-radius:2px;background:#ef4444;transition:height .09s"></i><i style="display:block;width:3px;height:6px;border-radius:2px;background:#8b5cf6;transition:height .09s"></i></span>
       <label class="photo-pick" title="현장 사진 첨부" aria-label="현장 사진 첨부 — 촬영 | 갤러리 선택" onclick="togglePhotoMenu(event)"><span aria-hidden="true">📷</span></label>
@@ -30021,6 +30021,10 @@ function rkCcFromTa() {
   if (!ta || !bar) return;
   rkCcLock = true;
   if (bar.value !== ta.value) bar.value = ta.value;   /* 카드에 쓴 글이 아래 입력창에도 그대로 */
+  try {
+    bar.scrollLeft = bar.scrollWidth;
+    requestAnimationFrame(function () { try { bar.scrollLeft = bar.scrollWidth; } catch (e0) {} });
+  } catch (eSc) {}
   rkCcLock = false;
   rkCcPaint();
 }
