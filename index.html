@@ -24045,7 +24045,34 @@ function rkRtStart() {
                   addBub('user', ut);
                 }
                 try { if (typeof rkAiHistPush === 'function') rkAiHistPush('user', ut); } catch (eHst) {}
-                if (/^(?:그만|종료|취소)$/.test(ut.replace(/\s+/g, ''))) { rkRtStop(false); return; }
+                var _utClean = ut.replace(/[\s.,!?]/g, '');
+                if (/^(?:그만|종료|취소|완전종료|음성꺼|음성꺼줘)$/.test(_utClean)) {
+                  window._rkVoiceStandby = false;
+                  rkRtStop(false);
+                  try { if (typeof rkHfSet === 'function') rkHfSet(false); } catch (eHf0) {}
+                  return;
+                }
+                if (!window._rkVoiceStandby && /^(?:대기|음성대기|잠깐|잠깐만|잠시만|조용히|조용)$/.test(_utClean)) {
+                  window._rkVoiceStandby = true;
+                  try {
+                    dc.send(JSON.stringify({ type: 'response.cancel' }));
+                    dc.send(JSON.stringify({ type: 'session.update', session: { type: 'realtime', audio: { input: { turn_detection: { type: 'server_vad', threshold: 0.55, prefix_padding_ms: 300, silence_duration_ms: 1400, create_response: false, interrupt_response: true } } } } }));
+                  } catch (eSb1) {}
+                  addBub('ai', '⏸️ 조용히 대기 중이에요. "말하자" · "다시실행"이라고 말씀하시면 바로 다시 대답할게요.');
+                  try { setToast('⏸️ 음성 대기 모드 — "말하자"라고 하시면 다시 시작해요'); } catch (eTb1) {}
+                  return;
+                }
+                if (window._rkVoiceStandby) {
+                  if (/^(?:다시실행|다시시작|말하자|대화하자|대화해|얘기하자|얘기해|이야기하자|이야기해|음성나와|음성켜|말로하자|말로해|말해|응|네)$/.test(_utClean)) {
+                    window._rkVoiceStandby = false;
+                    try {
+                      dc.send(JSON.stringify({ type: 'session.update', session: { type: 'realtime', audio: { input: { turn_detection: { type: 'server_vad', threshold: 0.55, prefix_padding_ms: 300, silence_duration_ms: 1400, create_response: true, interrupt_response: true } } } } }));
+                      dc.send(JSON.stringify({ type: 'response.create', response: { instructions: '고객이 다시 말하자고 불렀습니다. "네, 말씀하세요!"라고 밝고 짧게 한 마디만 대답하세요.' } }));
+                    } catch (eSb2) {}
+                    try { setToast('🎙️ 음성 대화를 다시 시작합니다'); } catch (eTb2) {}
+                  }
+                  return;
+                }
               }
             } else if (m.type === 'response.function_call_arguments.done') {
               /* 도구 인자가 완성된 순간 정확히 1회 실행 */
