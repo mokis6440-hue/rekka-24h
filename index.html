@@ -21407,7 +21407,9 @@ function addBubLoc(lat, lng, acc) {
   var dirBox = document.createElement('div');
   dirBox.style.cssText = 'display:flex;gap:6px;width:100%;margin-top:6px;';
   var dirInp = document.createElement('input');
-  dirInp.type = 'text';
+  dirInp.type = 'search';
+  dirInp.autocomplete = 'off';
+  dirInp.name = 'rk_loc_recipient_' + Date.now();
   dirInp.placeholder = '이름(홍길동) · 번호 입력';
   dirInp.setAttribute('aria-label', '위치 보낼 이름 또는 전화번호 직접 입력');
   dirInp.style.cssText = 'flex:1;min-width:0;padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:700;background:#fff;color:#0f172a;';
@@ -23520,7 +23522,9 @@ function rkShowMyLocationChat() {
       var dirRow = document.createElement('div');
       dirRow.style.cssText = 'display:flex;gap:6px;width:100%;margin-top:2px;';
       var dInp = document.createElement('input');
-      dInp.type = 'text';
+      dInp.type = 'search';
+      dInp.autocomplete = 'off';
+      dInp.name = 'rk_loc_recipient_' + Date.now();
       dInp.placeholder = '이름(홍길동) · 번호 입력';
       dInp.style.cssText = 'flex:1;min-width:0;padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:700;background:#fff;color:#0f172a;';
       var dBtn = document.createElement('button');
