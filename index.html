@@ -23746,7 +23746,8 @@ function rkRtFixHeard(s) {
     .replace(/윈지|운치/g, '윈치')
     .replace(/탱크로니/g, '탱크로리')
     .replace(/위엄물|위헌물/g, '위험물')
-    .replace(/특자차/g, '특장차');
+    .replace(/특자차/g, '특장차')
+    .replace(/(\d+(?:\.\d+)?)\s*(?:ton|to|t)\b/gi, '$1톤');
   var ut = String(s == null ? '' : s).trim();
   if (!ut) return '';
   ut = ut
