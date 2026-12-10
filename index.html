@@ -11662,191 +11662,6 @@
     color: #7c3f06; font-family: inherit; font-size: 11.5px; font-weight: 800;
   }
   .rg-regs-list { max-height: 200px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-/* v386 — 표시한 두 영역(영상 창 -> 채팅 답변 / 인사말 카드 -> 보조자료·실행)만 내용 전환, 나머지 100% 유지 */
-body.chatting { overflow-y: auto !important; }
-body.chatting .page { height: auto !important; min-height: calc(100dvh - 16px) !important; overflow: visible !important; }
-body.chatting .top,
-body.chatting .tv-ticker,
-body.chatting .lang-line,
-body.chatting .page > section.bottom,
-body.chatting .bottom > .big-call,
-body.chatting .bottom > #main-call,
-body.chatting .bottom > .below-toggle { display: flex !important; }
-body.chatting .ask-box { padding: 8px 10px !important; border-radius: 22px !important; }
-body.chatting .ask-box .ask { padding: 2px 4px 6px 8px !important; }
-body.chatting .bottom .below-toggle,
-body.chatting .bottom .call-btn,
-body.chatting .bottom .call-wrap { display: flex !important; }
-body.chatting .orb-zone {
-  position: relative;
-  flex-direction: column !important;
-  align-items: stretch !important;
-  width: 100% !important;
-  margin: 0 !important;
-}
-body.chatting .rk-back-chip,
-body.chatting .rk-tts-chip { display: none !important; }
-body.chatting .rk-close-chip {
-  position: absolute !important;
-  top: 8px;
-  right: 8px;
-  z-index: 25;
-  display: inline-flex !important;
-  padding: 4px 9px !important;
-  font-size: 11px !important;
-  border-radius: 999px !important;
-  background-color: transparent !important; background-image: linear-gradient(rgba(255,255,255,0.92), rgba(255,255,255,0.92)) !important;
-  border: 1px solid #f2c4d4 !important;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-}
-body.chatting #v-log {
-  width: 100%;
-  height: 225px;
-  min-height: 210px;
-  max-height: 245px;
-  flex: 0 0 auto !important;
-  overflow-y: auto;
-  padding: 34px 10px 10px;
-  border-radius: 18px;
-  border: 1.5px solid #f2c4d4;
-  background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.96));
-  box-shadow: 0 10px 24px rgba(190, 18, 60, 0.08);
-}
-body.chatting #v-log .bub-acts { display: none !important; }
-/* v394 — 입력칸 터치(kb-open/typing) 순간에도 홈 화면 레이아웃 그대로 100% 유지 (절대 찌그러지거나 겹치지 않음) */
-body.kb-open, body.typing { height: auto !important; min-height: 100dvh !important; overflow-y: auto !important; }
-body.kb-open .page, body.typing .page { height: auto !important; min-height: calc(100dvh - 16px) !important; max-height: none !important; overflow: visible !important; }
-body.kb-open .center, body.typing .center { flex: 0 0 auto !important; }
-body.kb-open:not(.chatting) .orb-zone, body.typing:not(.chatting) .orb-zone { flex-direction: column !important; align-items: stretch !important; width: 100% !important; margin: 0 !important; }
-body.kb-open .tv-ticker, body.typing .tv-ticker,
-body.kb-open .tv-frame, body.typing .tv-frame,
-body.kb-open .tv-vol, body.typing .tv-vol,
-body.kb-open .tv-snd, body.typing .tv-snd,
-body.kb-open .tv-chip, body.typing .tv-chip,
-body.kb-open .act-row, body.typing .act-row,
-body.kb-open .vstate, body.typing .vstate,
-body.kb-open .lang-line, body.typing .lang-line,
-body.kb-open .page > section.bottom, body.typing .page > section.bottom,
-body.kb-open .bottom > .big-call, body.typing .bottom > .big-call,
-body.kb-open .bottom > .below-toggle, body.typing .bottom > .below-toggle {
-  display: revert !important;
-}
-body.kb-open .tv-ticker, body.typing .tv-ticker,
-body.kb-open .act-row, body.typing .act-row,
-body.kb-open .lang-line, body.typing .lang-line,
-body.kb-open .bottom > .big-call, body.typing .bottom > .big-call,
-body.kb-open .bottom > .below-toggle, body.typing .bottom > .below-toggle {
-  display: flex !important;
-}
-body.kb-open .tv-frame, body.typing .tv-frame { display: block !important; }
-body.kb-open:not(.chatting) .rk-back-chip,
-body.kb-open:not(.chatting) .rk-close-chip,
-body.typing:not(.chatting) .rk-back-chip,
-body.typing:not(.chatting) .rk-close-chip { display: none !important; }
-body.kb-open:not(.chatting) #v-log .bub.ai.hello,
-body.typing:not(.chatting) #v-log .bub.ai.hello { display: block !important; }
-body.kb-open .ask-box, body.typing .ask-box { padding: 8px 10px !important; border-radius: 22px !important; }
-body.kb-open .ask-box .ask, body.typing .ask-box .ask { padding: 2px 4px 6px 8px !important; }
-
-/* 채팅 답변 창 아래 인사말 / 상황별 안내 버튼 카드 */
-#rk-ctx-card {
-  display: none;
-  width: 100%;
-  margin: 4px 0 2px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  border: 1.5px solid #f2c4d4;
-  background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.96));
-  box-shadow: 0 6px 18px rgba(190, 18, 60, 0.07);
-  text-align: center;
-  font-size: 14.5px;
-  line-height: 1.45;
-  color: #1f2937;
-  flex: 0 0 auto;
-}
-body.chatting .ask-box .lang-line,
-body.kb-open .ask-box .lang-line,
-body.typing .ask-box .lang-line { display: flex !important; }
-body.chatting #rk-ctx-card { display: block; }
-#rk-ctx-card .ctx-hello-ttl {
-  font-size: 14.5px;
-  font-weight: 800;
-  color: #1f2937;
-  line-height: 1.35;
-}
-#rk-ctx-card .ctx-hello-sub {
-  margin-top: 2px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #be123c;
-  font-family: "Nanum Pen Script", "Noto Sans KR", sans-serif;
-}
-#rk-ctx-card .ctx-ttl {
-  font-size: 12px;
-  font-weight: 800;
-  color: #6b7280;
-  margin-bottom: 6px;
-  text-align: left;
-}
-#rk-ctx-card .ctx-btns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-#rk-ctx-card .ctx-btn {
-  flex: 1 1 calc(50% - 6px);
-  min-width: 112px;
-  padding: 8px 10px;
-  border-radius: 12px;
-  border: 1.5px solid #e5e7eb;
-  background-color: transparent; background-image: linear-gradient(#f8fafc, #f8fafc);
-  color: #1e293b;
-  font-size: 12.5px;
-  font-weight: 800;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  text-decoration: none;
-  white-space: nowrap;
-}
-#rk-ctx-card .ctx-btn.pri {
-  border-color: #fda4af;
-  background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
-  color: #be123c;
-}
-#rk-ctx-card .ctx-btn:active { transform: scale(0.97); }
-#rk-ctx-card .ctx-alts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 7px;
-  padding-top: 7px;
-  border-top: 1px dashed #f2c4d4;
-}
-#rk-ctx-card .ctx-alt-btn {
-  flex: 1 1 auto;
-  padding: 6px 9px;
-  border-radius: 10px;
-  border: 1.5px solid #e5e7eb;
-  background-color: transparent; background-image: linear-gradient(#ffffff, #ffffff);
-  color: #1e293b;
-  font-size: 11.5px;
-  font-weight: 700;
-  cursor: pointer;
-  text-align: left;
-}
-#rk-ctx-card .ctx-alt-btn.on {
-  border-color: #2563eb;
-  background-color: transparent; background-image: linear-gradient(#eff6ff, #eff6ff);
-  color: #1d4ed8;
-}
-#rk-ctx-card .ctx-map-slot { margin-top: 7px; }
-#rk-ctx-card .ctx-map-slot .navi-card,
-#rk-ctx-card .ctx-map-slot .map-card { margin: 0 !important; }
-
-
 
   /* ── 삼성 인터넷 '웹사이트 어둡게'(강제 다크) 완전 차단 (#22699 · v40) ──
      위 규칙들이 단색 배경마다 같은 색 gradient 이미지를 한 겹 깔았고, 여기서는
@@ -12334,10 +12149,6 @@ body.chatting #rk-ctx-card { display: block; }
 
     <div class="log" id="v-log" aria-live="polite">
       <div class="bub ai hello"><div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br><span class="hello-line">필요한 순간, 당신과 함께하겠습니다.</span></div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글자로 궁금한 점을 물어보세요.</div></div></div>
-    </div>
-
-    <div id="rk-ctx-card" aria-live="polite">
-      <span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br><span class="hello-line">필요한 순간, 당신과 함께하겠습니다.</span>
     </div>
 
     <!-- v44(#23644 #23657) — 글쓰기 전 가운데 네모 풍선: 상단 왼쪽 커서에서 바로 입력,
@@ -15141,7 +14952,6 @@ function rkEnterChat(keepHome) {
 
 /* 들었지만 질문이 되지 못했을 때(무음·오류) 또는 닫기 명령 시 첫 화면으로 확실히 되돌린다 */
 function rkDropChat() {
-  try { rkResetCtxCard(); } catch (eCtx0) {}
   try { if (listening || recog) stopListening(); } catch (e) {}
   try { if (typeof stopSpeaking === 'function') stopSpeaking(); } catch (eS) {}
   document.body.classList.remove('chatting', 'kb-open', 'cc-on', 'typing');
@@ -16311,86 +16121,6 @@ function refreshLastBotActions() {
   }
 }
 
-var _rkLastUserQ = "";
-function rkResetCtxCard() {
-  _rkLastQuoteSummary = "";
-    window._rkCtxAlts = null;
-  window._rkCtxAlts = null;
-  var c = document.getElementById("rk-ctx-card");
-  if (!c) return;
-  c.innerHTML = "<span class=\"hello-ttl\">안녕하세요, 렉카연대입니다.</span><br><span class=\"hello-line\">필요한 순간, 당신과 함께하겠습니다.</span>";
-}
-function rkUpdateCtxCard(userText, aiText) {
-  var c = document.getElementById("rk-ctx-card");
-  if (!c) return;
-  var q = String(userText || _rkLastUserQ || "");
-  if (!q.trim()) { rkResetCtxCard(); return; }
-  var isGreeting = /^(안녕|하이|헬로|반가워|누구|뭐해|고마워|감사)$/i.test(q.replace(/[!?.,\s]+/g, ""));
-  if (isGreeting) { rkResetCtxCard(); return; }
-  var isPrice = /(견적|요금|비용|얼마|거리|km|킬로|톤|특장|충전|배터리|타이어|펑크|잠금|구난|견인|ic|아이씨|톨게이트)/i.test(q);
-  var isLoc = /(위치|어디|주변|가까운|지도|카센타|카센터|정비|주유소|길찾기)/i.test(q);
-  var isEmer = /(사고|고장|출동|보험|동의서|계산서|멈췄|시동|빠졌|전복)/i.test(q);
-  var btns = [];
-  var ttl = "";
-  if (isPrice) {
-    ttl = _rkLastQuoteSummary || "💵 요금·견적 바로가기";
-    btns.push("<button type=\"button\" class=\"ctx-btn pri\" onclick=\"quoteOpenPick('calc')\">🧮 표준요금계산서</button>");
-    btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"quoteImgOpen()\">🖼️ 요금표 이미지</button>");
-    btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"openLocPicker()\">📍 내 위치 보내기</button>");
-    btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"rkSmsOpenBlank()\">📩 문자 접수</button>");
-  } else if (isLoc) {
-    ttl = "📍 위치 · 주변 안내";
-    btns.push("<button type=\"button\" class=\"ctx-btn pri\" onclick=\"openLocPicker()\">📍 내 위치 전송</button>");
-    btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"openLocTrack()\">🗺️ 실시간 출동 위치</button>");
-    btns.push("<a class=\"ctx-btn\" href=\"tel:15994984\" onclick=\"return openCallAsk(event)\">📞 전화 연결</a>");
-  } else if (isEmer) {
-    ttl = "🚨 긴급 출동 · 서류 바로가기";
-    btns.push("<a class=\"ctx-btn pri\" href=\"tel:15994984\" onclick=\"return openCallAsk(event)\">📞 바로 전화 연결</a>");
-    btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"openLocPicker()\">📍 내 위치 전송</button>");
-    btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"openDocPick()\">🧮 계산서·동의서</button>");
-    btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"rkSmsOpenBlank()\">📩 문자 접수</button>");
-  } else {
-    rkResetCtxCard();
-    return;
-  }
-  c.innerHTML = "<div class=\"ctx-ttl\">" + ttl + "</div><div class=\"ctx-btns\">" + btns.join("") + "</div><div class=\"ctx-alts\" id=\"rk-ctx-alts\" style=\"display:none\"></div><div class=\"ctx-map-slot\" id=\"rk-ctx-map\"></div>";
-  /* 동명 지역 버튼이 있으면 아래 카드에 붙이기 */
-  try {
-    var altInfo = window._rkCtxAlts;
-    var altBox = document.getElementById("rk-ctx-alts");
-    if (altInfo && altInfo.alts && altInfo.alts.length > 1 && altBox) {
-      altBox.style.display = "flex";
-      for (var ai2 = 0; ai2 < altInfo.alts.length; ai2++) {
-        (function (alt) {
-          var b = document.createElement("button");
-          b.type = "button";
-          var same = altInfo.curDest && Math.abs(alt.lat - altInfo.curDest.lat) < 0.002 && Math.abs(alt.lng - altInfo.curDest.lng) < 0.002;
-          b.className = "ctx-alt-btn" + (same ? " on" : "");
-          b.textContent = (same ? "✓ " : "📍 ") + (alt.address || alt.name) + (isFinite(alt.distKm) ? " (" + alt.distKm + "km)" : "");
-          b.onclick = function (ev) {
-            if (ev && ev.preventDefault) ev.preventDefault();
-            var nextOpt = {};
-            for (var k in altInfo.opt) { if (Object.prototype.hasOwnProperty.call(altInfo.opt, k)) nextOpt[k] = altInfo.opt[k]; }
-            nextOpt.fixedDest = { name: alt.address || alt.name, address: alt.address, lat: alt.lat, lng: alt.lng, alts: altInfo.alts };
-            naviDistanceRun({ from: altInfo.from, to: alt.address || altInfo.to }, nextOpt);
-          };
-          altBox.appendChild(b);
-        })(altInfo.alts[ai2]);
-      }
-    }
-  } catch (eA2) {}
-  /* 위 답변 창(#v-log)에 지도 카드(.navi-card/.map-card)가 있으면 아래 카드로 옮기기 */
-  try {
-    var logEl = document.getElementById("v-log");
-    var mapSlot = document.getElementById("rk-ctx-map");
-    if (logEl && mapSlot) {
-      var cards = logEl.querySelectorAll(".navi-card, .map-card");
-      if (cards && cards.length) {
-        mapSlot.appendChild(cards[cards.length - 1]);
-      }
-    }
-  } catch (eM2) {}
-}
 function addBub(kind, text) {
   var log = document.getElementById('v-log');
   if (!log) return null;
@@ -16398,15 +16128,7 @@ function addBub(kind, text) {
   d.className = 'bub ' + kind;
   var loading = (kind === 'ai') && rkIsLoadingText(text);
   var full = '';
-  if (kind === 'user') {
-    _rkLastUserQ = String(text == null ? '' : text);
-    _rkLastQuoteSummary = "";
-      try { rkUpdateCtxCard(_rkLastUserQ, ""); } catch (eCu) {}
-  }
   if (kind === 'ai') {
-    if (!loading && String(text == null ? '' : text).trim()) {
-      try { rkUpdateCtxCard(_rkLastUserQ, text); setTimeout(function(){ try { rkUpdateCtxCard(_rkLastUserQ, text); } catch(eC2){} }, 180); } catch (eCtx) {}
-    }
     /* 자동차 관련 문의의 답변에는 현장 출동 접수 안내 한 줄과 차량 정보 입력 막대를 붙인다
        (로딩 안내에는 붙이지 않고, 진짜 답변이 나올 때 붙인다) */
     if (!loading && rkVehLeft > 0 && String(text == null ? '' : text).trim()) {
@@ -20925,9 +20647,27 @@ function naviDistanceRun(dd, opt) {
   }
   function attachAltButtons(targetBub, alts, curDest) {
     if (!targetBub || !alts || alts.length < 2) return;
-    /* v385 — 동명 지역 선택 버튼은 위 답변 창이 아니라 아래 인사말/안내 카드에 표시 */
-    window._rkCtxAlts = { alts: alts, curDest: curDest, from: from, to: to, opt: opt };
-    try { rkUpdateCtxCard(_rkLastUserQ, _rkLastQuoteSummary || ""); } catch (eAlt) {}
+    var row = targetBub.querySelector('.bub-acts');
+    if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; targetBub.appendChild(row); }
+    for (var ai = 0; ai < alts.length; ai++) {
+      (function (alt) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'bub-act';
+        var same = curDest && Math.abs(alt.lat - curDest.lat) < 0.002 && Math.abs(alt.lng - curDest.lng) < 0.002;
+        var lbl = (alt.address || alt.name) + (isFinite(alt.distKm) ? ' (' + alt.distKm + 'km)' : '');
+        b.textContent = (same ? '✓ ' : '📍 ') + lbl;
+        if (same) { b.style.borderColor = '#2563eb'; b.style.fontWeight = '700'; }
+        b.onclick = function (ev) {
+          if (ev && ev.preventDefault) ev.preventDefault();
+          var nextOpt = {};
+          for (var k in opt) { if (Object.prototype.hasOwnProperty.call(opt, k)) nextOpt[k] = opt[k]; }
+          nextOpt.fixedDest = {name: alt.address || alt.name, address: alt.address, lat: alt.lat, lng: alt.lng, alts: alts};
+          naviDistanceRun({from: from, to: alt.address || to}, nextOpt);
+        };
+        row.appendChild(b);
+      })(alts[ai]);
+    }
   }
   origin(function (o) {
     var resolveDest = opt.fixedDest ? function (q, cb) { cb(opt.fixedDest); } : naviGeocode;
@@ -30177,8 +29917,6 @@ function rkCcTa() { return document.getElementById('v-compose-ta'); }
 function rkCcBar() { return document.getElementById('v-input'); }
 /* 글쓰기 화면인가 — 입력칸에 커서가 있고(typing), 아직 대화가 없고, 상세 안내도 아닌 때 */
 function rkCcWant() {
-  /* v378 — 질문은 아래 한 줄 입력칸에 바로 쓰고, 전송 시 위 영상 창이 채팅 답변 창으로 전환 */
-  return false;
   var b = document.body;
   return b.classList.contains('typing') && !b.classList.contains('chatting') &&
          !b.classList.contains('details-open');
@@ -33262,17 +33000,7 @@ function rkCalcFillAsk(t) {
    — 요금 금액을 보여 주고 두 가지로 여는 선택 창. '닫기'는 계속 채팅.
    ══════════════════════════════════════════════════════════════════════ */
 var quoteOpenPending = false;
-var _rkLastQuoteSummary = "";
 function openQuoteOpenAsk() {
-  /* v384 — 팝업 대신 산출 요약 문구를 아래 인사말/버튼 카드 맨 윗줄에 표시 */
-  try {
-    var who = (rkQuoteCtx && rkQuoteCtx.label) ? rkQuoteCtx.label + " · " : "";
-    var km = (rkQuoteCtx && rkQuoteCtx.km > 0) ? "편도 " + numTxt(rkQuoteCtx.km) + "km · " : "";
-    var tot = rkQuoteTotal ? ("합계 " + krw(rkQuoteTotal)) : "";
-    _rkLastQuoteSummary = "💵 요금을 산출했습니다" + ((who || km || tot) ? (" · " + who + km + tot) : "");
-    rkUpdateCtxCard(_rkLastUserQ, _rkLastQuoteSummary);
-  } catch (eQo) {}
-  return false;
   var box = document.getElementById('quote-open-sheet');
   if (!box) return false;
   var sub = document.getElementById('qo-sub');
@@ -37319,7 +37047,6 @@ function rkLocConnectCust(auto) {
 }
 
 function respond(text) {
-  try { _rkLastUserQ = String(text || ""); _rkLastQuoteSummary = ""; window._rkCtxAlts = null; rkUpdateCtxCard(_rkLastUserQ, ""); } catch (eRsp) {}
   try { if (typeof rkRtFixHeard === 'function') text = rkRtFixHeard(text) || text; } catch (eFixR) {}
   /* v76 — AI 두뇌가 대화 맥락을 이어 갈 수 있게 고객이 한 말을 남긴다(AI 가 넘긴 명령 실행 중은 뺀다) */
   try { if (typeof rkAiHistPush === 'function' && !rkAiInner) rkAiHistPush('user', text); } catch (eUh76) {}
