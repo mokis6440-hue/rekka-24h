@@ -38595,6 +38595,7 @@ updateReportPreview();
           d.textContent = it.t;
           if (typeof rkAiHistPush === 'function') rkAiHistPush('assistant', it.t);
         }
+        try { if (typeof appendBubX === 'function') appendBubX(d); } catch (eBx) {}
         log.appendChild(d);
       }
     } catch (e) {}
