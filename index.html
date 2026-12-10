@@ -18403,7 +18403,7 @@ function enrichNearby(bub, cat, lat, lng) {
 
 /* 제휴 업체 우선 노출 목록 (체결 시 여기에 등록하면 네이버 검색 상단처럼 1순위로 먼저 노출) */
 var PARTNER_SHOPS = [
-  /* { priority: 1, category: "공업사·부품", name: "상호명", phone: "010-0000-0000", address: "주소", note: "24시간 긴급정비·부품수급" } */
+  /* { priority: 1, region: "전국|시도|시군구", category: "견인·구난|공업사·부품|타이어|폐차", name: "상호명", phone: "010-0000-0000", address: "주소", note: "우선 배차 제휴업체" } */
 ];
 function appendPartnerShops(bub, cat) {
   try {
