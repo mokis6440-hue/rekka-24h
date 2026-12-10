@@ -23246,10 +23246,25 @@ function rkRtStart() {
   }
   rkRtActive = true;
   try { if (!rkHfOn) rkHfSet(true); } catch (ehf2) {}
+  try { if (typeof enterChat === 'function') enterChat(); } catch (eEc0) {}
   try {
     var tl = document.querySelector('.talk-label');
     if (tl) tl.textContent = '🔴 실시간 음성 연결 중… (누르면 종료)';
+    var vi0 = document.getElementById('v-input');
+    if (vi0) vi0.value = '🎙️ 바로 듣고 있어요…';
   } catch (e0) {}
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      var ac0 = new AC();
+      var osc0 = ac0.createOscillator(), g0 = ac0.createGain();
+      osc0.type = 'sine'; osc0.frequency.value = 660;
+      g0.gain.setValueAtTime(0.08, ac0.currentTime);
+      g0.gain.exponentialRampToValueAtTime(0.001, ac0.currentTime + 0.12);
+      osc0.connect(g0); g0.connect(ac0.destination);
+      osc0.start(); osc0.stop(ac0.currentTime + 0.13);
+    }
+  } catch (eBeep) {}
   var fallback = function () {
     rkRtStop(true);
     startListeningLegacy();
@@ -23258,7 +23273,7 @@ function rkRtStart() {
     var locNm = (typeof lastPlace !== 'undefined' && lastPlace) ? lastPlace : '';
     var wTxt = '';
     try { var wel = document.getElementById('tv-wx-t'); if (wel) wTxt = wel.textContent || ''; } catch (ew) {}
-    fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/realtime-session', {
+    var sessP = fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/realtime-session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -23267,11 +23282,17 @@ function rkRtStart() {
         lng: (typeof lastLng !== 'undefined' && lastLng) ? lastLng : '',
         weatherText: wTxt
       })
-    }).then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || !j.ok || !j.client_secret) { fallback(); return; }
+    }).then(function (r) { return r.json(); });
+    var micP = navigator.mediaDevices.getUserMedia({ audio: true });
+    Promise.all([sessP, micP]).then(function (pair) {
+      var j = pair[0], stream = pair[1];
+      if (!j || !j.ok || !j.client_secret) {
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        fallback(); return;
+      }
       var tok = j.client_secret;
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-        if (!rkRtActive) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} return; }
+      if (!rkRtActive) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} return; }
+      (function (stream) {
         rkRtStream = stream;
         var pc = new RTCPeerConnection();
         rkRtPc = pc;
@@ -23316,7 +23337,10 @@ function rkRtStart() {
                   if (navK && typeof rkCmdRun === 'function') { rkCmdRun(navK); return; }
                   var pKind = typeof rkPanelOf === 'function' ? rkPanelOf(ut) : '';
                   if (pKind && typeof rkPanelOpen === 'function') { rkPanelOpen(pKind); return; }
-                  if (/내\s*위치|지금\s*어디|여기\s*어디/.test(ut) && typeof openLocSheet === 'function') { openLocSheet(); return; }
+                  if (/내\s*위치|현재\s*위치|지금\s*어디|여기\s*어디|위치\s*안내|위치\s*알려/.test(ut)) {
+                    try { rkShowMyLocationChat(); } catch (eLc0) {}
+                    return;
+                  }
                   if (/요금|견적|계산|표로|톤|km|킬로|키로|티맵|카카오내비|네이버|유튜브|주유소|충전소|편의점|카센터|정비소|타이어|병원|약국|주차장|맛집|식당|화장실|전화|문자|연결|번역|영어|중국어|일본어|베트남|설정해|이력|지워|새로고침|공유|전송/.test(ut) && typeof reply === 'function') {
                     reply(ut);
                   }
@@ -23363,20 +23387,62 @@ function rkRtStart() {
             if (tl2) tl2.textContent = '🟢 실시간 대화 중… (누르면 종료)';
           } catch (eL) {}
         }).catch(function () { fallback(); });
-      }).catch(function () { fallback(); });
+      })(stream);
     }).catch(function () { fallback(); });
   };
-  if (typeof lastLat !== 'undefined' && lastLat && typeof lastPlace !== 'undefined' && lastPlace) {
-    sendSession();
-  } else if (typeof findMyLocation === 'function') {
-    var doneLoc = false;
-    var locT = setTimeout(function () { if (!doneLoc) { doneLoc = true; sendSession(); } }, 1600);
-    try {
-      findMyLocation(function () { if (!doneLoc) { doneLoc = true; clearTimeout(locT); sendSession(); } });
-    } catch (eFL) { if (!doneLoc) { doneLoc = true; clearTimeout(locT); sendSession(); } }
-  } else {
-    sendSession();
+  if (typeof lastLat === 'undefined' || !lastLat || typeof lastPlace === 'undefined' || !lastPlace) {
+    try { if (typeof findMyLocation === 'function') findMyLocation(function () {}); } catch (eFL) {}
   }
+  sendSession();
+}
+function rkShowMyLocationChat() {
+  try { if (typeof enterChat === 'function') enterChat(); } catch (e) {}
+  var renderLoc = function () {
+    var addr = (typeof lastPlace !== 'undefined' && lastPlace) ? String(lastPlace).trim() : '';
+    var lat = (typeof lastLat !== 'undefined' && lastLat) ? String(lastLat).trim() : '';
+    var lng = (typeof lastLng !== 'undefined' && lastLng) ? String(lastLng).trim() : '';
+    var mapUrl = (lat && lng) ? ('https://map.naver.com/v5/search/' + encodeURIComponent(addr || (lat + ',' + lng))) : '';
+    var smsText = '[렉카연대 현재 위치]\n' + (addr ? ('주소: ' + addr + '\n') : '') + (mapUrl ? ('지도: ' + mapUrl) : '');
+    var msg = addr
+      ? ('📍 현재 위치: ' + addr + '\n\n아래 버튼으로 지도를 바로 보거나 연락처(홍길동 등)로 위치를 전송할 수 있어요.')
+      : '📍 현재 GPS 위치를 확인했습니다. 아래 버튼으로 지도 확인 및 위치 문자 전송을 이용해 주세요.';
+    var bub = addBub('ai', msg);
+    if (bub) {
+      var bar = document.createElement('div');
+      bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;';
+      var bMap = document.createElement('button');
+      bMap.type = 'button';
+      bMap.textContent = '🗺️ 지도 바로 열기';
+      bMap.style.cssText = 'padding:8px 11px;border:none;border-radius:10px;background:#0284c7;color:#fff;font-weight:800;font-size:12px;cursor:pointer;';
+      bMap.onclick = function () {
+        if (typeof openLocTrack === 'function') openLocTrack();
+        else if (mapUrl) window.open(mapUrl, '_blank');
+      };
+      var bSend = document.createElement('button');
+      bSend.type = 'button';
+      bSend.textContent = '✉️ 연락처로 위치 보내기';
+      bSend.style.cssText = 'padding:8px 11px;border:none;border-radius:10px;background:#db2777;color:#fff;font-weight:800;font-size:12px;cursor:pointer;';
+      bSend.onclick = function () {
+        if (typeof openSmsTo === 'function') openSmsTo(smsText);
+        else if (typeof openLocPicker === 'function') openLocPicker();
+      };
+      var bCtrl = document.createElement('button');
+      bCtrl.type = 'button';
+      bCtrl.textContent = '🚨 상황실 전송';
+      bCtrl.style.cssText = 'padding:8px 11px;border:none;border-radius:10px;background:#dc2626;color:#fff;font-weight:800;font-size:12px;cursor:pointer;';
+      bCtrl.onclick = function () {
+        try { window.location.href = 'sms:01049491079?body=' + encodeURIComponent(smsText); } catch (eS) {}
+      };
+      bar.appendChild(bMap);
+      bar.appendChild(bSend);
+      bar.appendChild(bCtrl);
+      bub.appendChild(bar);
+    }
+  };
+  if ((typeof lastPlace === 'undefined' || !lastPlace) && typeof findMyLocation === 'function') {
+    try { findMyLocation(function () { renderLoc(); }); return; } catch (eF) {}
+  }
+  renderLoc();
 }
 function startListening() {
   rkRtStart();
