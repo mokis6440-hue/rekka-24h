@@ -22502,6 +22502,8 @@ function rkChatAskBegin() {
   } catch (eS) { rkChatAskStop(); }
 }
 function rkChatAskListen() {
+  /* v375 — 안드로이드 크롬 음성인식 자동 반복 시 띠용띠용 OS 비프음 방지 */
+  return;
   if ((typeof rkRtActive !== 'undefined' && rkRtActive) || !rkChatAskWait || rkHfOn) return;
   if (Date.now() > rkChatAskEndAt) { rkChatAskTimeout(); return; }
   var SR = rkHfSpeech();
@@ -33167,6 +33169,8 @@ function quotePngBytes(canvas) {
 }
 
 function quoteImgOpen(src, sub, title, opt) {
+  try { if (typeof rkChatAskStop === 'function') rkChatAskStop(); } catch (eQ0) {}
+  try { if (typeof rkStandbyStop === 'function') rkStandbyStop(); } catch (eQ1) {}
   var sheet = document.getElementById('qimg-sheet');
   var img = document.getElementById('qi-img');
   var el = document.getElementById('qi-sub');
