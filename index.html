@@ -16232,6 +16232,7 @@ function refreshLastBotActions() {
 
 var _rkLastUserQ = "";
 function rkResetCtxCard() {
+  _rkLastQuoteSummary = "";
   var c = document.getElementById("rk-ctx-card");
   if (!c) return;
   c.innerHTML = "<div class=\"ctx-hello-ttl\">안녕하세요, 렉카연대입니다.</div><div class=\"ctx-hello-sub\">필요한 순간, 당신과 함께하겠습니다.</div>";
@@ -16249,7 +16250,7 @@ function rkUpdateCtxCard(userText, aiText) {
   var btns = [];
   var ttl = "";
   if (isPrice) {
-    ttl = "⚡ 이 문의에 바로 쓸 수 있는 메뉴";
+    ttl = _rkLastQuoteSummary || "💵 요금·견적 바로가기";
     btns.push("<button type=\"button\" class=\"ctx-btn pri\" onclick=\"quoteOpenPick('calc')\">🧮 표준요금계산서</button>");
     btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"quoteImgOpen()\">🖼️ 요금표 이미지</button>");
     btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"openLocPicker()\">📍 내 위치 보내기</button>");
@@ -16280,6 +16281,7 @@ function addBub(kind, text) {
   var full = '';
   if (kind === 'user') {
     _rkLastUserQ = String(text == null ? '' : text);
+    _rkLastQuoteSummary = "";
   }
   if (kind === 'ai') {
     if (!loading && String(text == null ? '' : text).trim()) {
@@ -33158,9 +33160,17 @@ function rkCalcFillAsk(t) {
    — 요금 금액을 보여 주고 두 가지로 여는 선택 창. '닫기'는 계속 채팅.
    ══════════════════════════════════════════════════════════════════════ */
 var quoteOpenPending = false;
+var _rkLastQuoteSummary = "";
 function openQuoteOpenAsk() {
-  /* v383 — 화면 가리는 팝업 대신 아래 인사말/버튼 카드에서 계산서·요금표 바로 열기 */
-  return;
+  /* v384 — 팝업 대신 산출 요약 문구를 아래 인사말/버튼 카드 맨 윗줄에 표시 */
+  try {
+    var who = (rkQuoteCtx && rkQuoteCtx.label) ? rkQuoteCtx.label + " · " : "";
+    var km = (rkQuoteCtx && rkQuoteCtx.km > 0) ? "편도 " + numTxt(rkQuoteCtx.km) + "km · " : "";
+    var tot = rkQuoteTotal ? ("합계 " + krw(rkQuoteTotal)) : "";
+    _rkLastQuoteSummary = "💵 요금을 산출했습니다" + ((who || km || tot) ? (" · " + who + km + tot) : "");
+    rkUpdateCtxCard(_rkLastUserQ, _rkLastQuoteSummary);
+  } catch (eQo) {}
+  return false;
   var box = document.getElementById('quote-open-sheet');
   if (!box) return false;
   var sub = document.getElementById('qo-sub');
