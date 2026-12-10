@@ -19594,7 +19594,7 @@ function naviGeocodeOne(q, cb, ms, strict) {
     var fs = (j && j.features) || [];
     var pick = naviPickFeature(fs, qq);
     /* v50(#25329) — 관련도 1순위가 아주 먼 동네(부곡동 199km)면 이름이 같은 더 가까운 곳으로 */
-    if (strict) {
+    if (strict || (typeof lastLat !== 'undefined' && isFinite(parseFloat(lastLat)) && isFinite(parseFloat(lastLng)))) {
       var altPick = naviPickNearest(fs, qq0);
       if (!pick) pick = altPick;
       else if (altPick && altPick !== pick) {
@@ -30415,7 +30415,13 @@ function wxAirGrade(a) {
 
 /* 지역명 검색 API 주소 */
 function wxGeoUrl(q) {
-  return 'https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=8&bbox=124.0,33.0,132.0,39.5';
+  var bias = '';
+  try {
+    if (isFinite(parseFloat(lastLat)) && isFinite(parseFloat(lastLng))) {
+      bias = '&lat=' + encodeURIComponent(lastLat) + '&lon=' + encodeURIComponent(lastLng);
+    }
+  } catch (e) {}
+  return 'https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=10&bbox=124.0,33.0,132.0,39.5' + bias;
 }
 
 /* ══ v69(#29223) 날씨 배지는 전부 한글 — 영문 도시명이 와도 화면에는 한글로만 ══
