@@ -23514,6 +23514,37 @@ function rkRtStart() {
                     try { rkShowMyLocationChat(); didLoc = true; } catch (eLc0) {}
                   }
                   /* v298 — '상황실로 연결해 줘' 또는 '010-xxxx-xxxx 연결해 줘' 즉시 전화 연결 */
+                  /* v306 — 번호 없이 '내 위치 공유' / '내 위치 보내줘' / '내 위치 전송' 한 마디로 즉시 공유·전송 */
+                  if ((/^(?:현재\s*)?(?:내\s*)?위치\s*(?:공유|보내|전송)(?:해\s*줘|하기|줘)?$/.test(ut.replace(/[.!?,\s]/g, '').trim()) || /^(?:내\s*)?위치\s*(?:공유|보내|전송)/.test(ut.trim())) && !/0\d{7,}/.test(ut)) {
+                    var isShareOnly = /공유/.test(ut);
+                    var runOneTapLoc = function (addr, la, lo) {
+                      var cleanA = String(addr || '').trim();
+                      var mUrl = cleanA ? ('https://map.naver.com/v5/search/' + encodeURIComponent(cleanA)) : ((la && lo) ? ('https://map.naver.com/?lat=' + la + '&lng=' + lo) : '');
+                      var bodyTxt = '[렉카연대 현재 위치]\n' + (cleanA ? ('주소: ' + cleanA + '\n') : '') + (mUrl ? ('지도: ' + mUrl) : '');
+                      if (isShareOnly) {
+                        addBub('ai', '📤 현재 위치 공유 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
+                        say('현재 위치 공유 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
+                        if (navigator.share) { navigator.share({ title: '렉카연대 현재 위치', text: bodyTxt }).catch(function () {}); }
+                        else if (navigator.clipboard) { navigator.clipboard.writeText(bodyTxt).catch(function () {}); }
+                      } else {
+                        var smsCtrl = 'sms:01049491079?body=' + encodeURIComponent(bodyTxt);
+                        var bLc = addBub('ai', '🚨 상황실로 현재 위치 전송 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
+                        if (bLc) {
+                          var aLc = document.createElement('a'); aLc.href = smsCtrl; aLc.textContent = '📩 상황실 위치 문자 보내기';
+                          aLc.style.cssText = 'display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#16a34a;color:#fff;font-weight:800;font-size:14px;text-decoration:none;';
+                          bLc.appendChild(document.createElement('br')); bLc.appendChild(aLc);
+                        }
+                        say('상황실로 현재 위치 전송 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
+                        try { window.location.href = smsCtrl; } catch (eLc) {}
+                      }
+                    };
+                    if (typeof lastLat !== 'undefined' && lastLat && typeof lastLng !== 'undefined' && lastLng) {
+                      runOneTapLoc(typeof lastPlace !== 'undefined' ? lastPlace : '', lastLat, lastLng);
+                    } else if (typeof findMyLocation === 'function') {
+                      findMyLocation(function () { runOneTapLoc(typeof lastPlace !== 'undefined' ? lastPlace : '', typeof lastLat !== 'undefined' ? lastLat : '', typeof lastLng !== 'undefined' ? lastLng : ''); });
+                    }
+                    return;
+                  }
                   /* v304 — '현재 내 위치 010-xxxx-xxxx로 메시지 보내줘' 한 문장 즉시 문자 전송 */
                   var locSmsNum = ut.replace(/[^0-9]/g, '');
                   if (/위치/.test(ut) && /보내|전송|문자|메시지|메세지/.test(ut) && /^0\d{8,11}$/.test(locSmsNum)) {
@@ -37647,6 +37678,39 @@ function rkEmergRun(text) {
       return;
     }
     replyVersatile(low, '시동이 안 걸리거나 도중에 멈춘 차는 현장 출장정비로 먼저 확인하고, 그 자리에서 해결이 어려우면 견인으로 안전하게 옮깁니다.');
+    return;
+  }
+
+  /* v306 — 번호 없이 '내 위치 공유' / '내 위치 보내줘' / '내 위치 전송' 한 마디로 즉시 공유·전송 */
+  if ((/^(?:현재\s*)?(?:내\s*)?위치\s*(?:공유|보내|전송)(?:해\s*줘|하기|줘)?$/.test(low.replace(/[.!?,\s]/g, '').trim()) || /^(?:내\s*)?위치\s*(?:공유|보내|전송)/.test(low.trim())) && !/0\d{7,}/.test(low)) {
+    awaiting = '';
+    var isShareOnly2 = /공유/.test(low);
+    var runOneTapLoc2 = function (addr, la, lo) {
+      var cleanA2 = String(addr || '').trim();
+      var mUrl2 = cleanA2 ? ('https://map.naver.com/v5/search/' + encodeURIComponent(cleanA2)) : ((la && lo) ? ('https://map.naver.com/?lat=' + la + '&lng=' + lo) : '');
+      var bodyTxt2 = '[렉카연대 현재 위치]\n' + (cleanA2 ? ('주소: ' + cleanA2 + '\n') : '') + (mUrl2 ? ('지도: ' + mUrl2) : '');
+      if (isShareOnly2) {
+        addBub('ai', '📤 현재 위치 공유 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
+        say('현재 위치 공유 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
+        if (navigator.share) { navigator.share({ title: '렉카연대 현재 위치', text: bodyTxt2 }).catch(function () {}); }
+        else if (navigator.clipboard) { navigator.clipboard.writeText(bodyTxt2).catch(function () {}); }
+      } else {
+        var smsCtrl2 = 'sms:01049491079?body=' + encodeURIComponent(bodyTxt2);
+        var bLc2 = addBub('ai', '🚨 상황실로 현재 위치 전송 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
+        if (bLc2) {
+          var aLc2 = document.createElement('a'); aLc2.href = smsCtrl2; aLc2.textContent = '📩 상황실 위치 문자 보내기';
+          aLc2.style.cssText = 'display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#16a34a;color:#fff;font-weight:800;font-size:14px;text-decoration:none;';
+          bLc2.appendChild(document.createElement('br')); bLc2.appendChild(aLc2);
+        }
+        say('상황실로 현재 위치 전송 창을 열었습니다. 필요한 것이 있으면 말씀해 주세요.');
+        try { window.location.href = smsCtrl2; } catch (eLc2) {}
+      }
+    };
+    if (typeof lastLat !== 'undefined' && lastLat && typeof lastLng !== 'undefined' && lastLng) {
+      runOneTapLoc2(typeof lastPlace !== 'undefined' ? lastPlace : '', lastLat, lastLng);
+    } else if (typeof findMyLocation === 'function') {
+      findMyLocation(function () { runOneTapLoc2(typeof lastPlace !== 'undefined' ? lastPlace : '', typeof lastLat !== 'undefined' ? lastLat : '', typeof lastLng !== 'undefined' ? lastLng : ''); });
+    }
     return;
   }
 
