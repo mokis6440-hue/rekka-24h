@@ -11672,8 +11672,8 @@ body.chatting .bottom .legal-row,
 body.chatting .bottom .install-row { display: none !important; }
 body.chatting #v-log {
   flex: 1 1 auto;
-  min-height: 210px;
-  max-height: none;
+  min-height: 195px;
+  max-height: 255px;
   overflow-y: auto;
   padding: 10px 10px 12px;
   border-radius: 18px;
@@ -11703,6 +11703,7 @@ body.kb-open:not(.chatting) .orb-zone {
 }
 body.kb-open:not(.chatting) .rk-back-chip,
 body.kb-open:not(.chatting) .rk-close-chip { display: none !important; }
+body.kb-open:not(.chatting) .tv-frame video { object-fit: cover !important; width: 100% !important; height: 100% !important; }
 body.kb-open:not(.chatting) .tv-frame {
   display: block !important;
   width: 100% !important;
@@ -16249,10 +16250,10 @@ function rkUpdateCtxCard(userText, aiText) {
   var ttl = "";
   if (isPrice) {
     ttl = "⚡ 이 문의에 바로 쓸 수 있는 메뉴";
-    btns.push("<button type=\"button\" class=\"ctx-btn pri\" onclick=\"openLocPicker()\">📍 내 위치 보내기</button>");
+    btns.push("<button type=\"button\" class=\"ctx-btn pri\" onclick=\"quoteOpenPick('calc')\">🧮 표준요금계산서</button>");
+    btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"quoteImgOpen()\">🖼️ 요금표 이미지</button>");
+    btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"openLocPicker()\">📍 내 위치 보내기</button>");
     btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"rkSmsOpenBlank()\">📩 문자 접수</button>");
-    btns.push("<button type=\"button\" class=\"ctx-btn\" onclick=\"quoteImgOpen()\">📋 요금표 보기</button>");
-    btns.push("<a class=\"ctx-btn\" href=\"tel:15994984\" onclick=\"return openCallAsk(event)\">📞 전화 연결</a>");
   } else if (isLoc) {
     ttl = "📍 위치 · 주변 안내";
     btns.push("<button type=\"button\" class=\"ctx-btn pri\" onclick=\"openLocPicker()\">📍 내 위치 전송</button>");
@@ -33158,6 +33159,8 @@ function rkCalcFillAsk(t) {
    ══════════════════════════════════════════════════════════════════════ */
 var quoteOpenPending = false;
 function openQuoteOpenAsk() {
+  /* v383 — 화면 가리는 팝업 대신 아래 인사말/버튼 카드에서 계산서·요금표 바로 열기 */
+  return;
   var box = document.getElementById('quote-open-sheet');
   if (!box) return false;
   var sub = document.getElementById('qo-sub');
