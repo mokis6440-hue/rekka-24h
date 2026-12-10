@@ -37107,6 +37107,19 @@ function rkLocConnectCust(auto) {
 function respond(text) {
   try {
     var _rkCleanQ = String(text || '').replace(/\s+/g, '');
+    if (/^(다시실행|다시시작|말하자|대화하자|대화해|얘기하자|얘기해|이야기하자|이야기해|음성나와|음성켜|음성켜줘|음성대화|음성실행|음성으로실행|말로하자|말로해|말해|응|네)$/.test(_rkCleanQ)) {
+      var _vAlready = (typeof rkRtActive !== 'undefined' && rkRtActive) || (typeof rkRtConnecting !== 'undefined' && rkRtConnecting) || (typeof rkHfOn !== 'undefined' && rkHfOn);
+      if (!_vAlready) {
+        try {
+          if (typeof rkChatAskYes === 'function') rkChatAskYes();
+          else {
+            if (typeof rkHfSet === 'function') rkHfSet(true);
+            if (typeof rkRtStart === 'function') rkRtStart();
+          }
+        } catch (eVon) {}
+        return;
+      }
+    }
     if (/^(취소|그만|종료|음성꺼|음성꺼줘|음성종료|음성취소|대화취소|말하기취소|마이크꺼|마이크꺼줘)$/.test(_rkCleanQ)) {
       var _hasModal = !!document.querySelector('.sheet.on, .modal.on, .reg-sheet.on, .quote-sheet.on, #nav-sheet.on');
       var _voiceOn = (typeof rkRtActive !== 'undefined' && rkRtActive) || (typeof rkRtConnecting !== 'undefined' && rkRtConnecting) || (typeof rkHfOn !== 'undefined' && rkHfOn) || (typeof rkChatAskWait !== 'undefined' && rkChatAskWait) || (typeof listening !== 'undefined' && listening);
