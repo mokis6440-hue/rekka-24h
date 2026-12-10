@@ -18400,6 +18400,23 @@ function enrichNearby(bub, cat, lat, lng) {
 
 /* 현위치를 확보한 뒤 주변 안내로 잇는다 (위치를 못 받아도 지도 버튼은 이미 떠 있다) */
 function nearbyStart(bub, cat) {
+  if (/주유소|경유|휘발유|유가|기름값/.test(String(cat || ''))) {
+    try {
+      fetch(AI_WORKER_URL + '/api/fuel').then(function(r){ return r.json(); }).then(function(fj){
+        if (fj && fj.ok && (fj.gasoline || fj.diesel)) {
+          var fp = document.createElement('div');
+          fp.style.cssText = 'margin-top:8px;padding:8px 10px;border-radius:10px;background:#fefce8;border:1px solid #fde047;font-size:12px;line-height:1.5;color:#713f12;';
+          var parts = [];
+          if (fj.gasoline) parts.push('휘발유 ' + fj.gasoline + '원');
+          if (fj.diesel) parts.push('경유 ' + fj.diesel + '원');
+          if (fj.premium) parts.push('고급 ' + fj.premium + '원');
+          if (fj.lpg) parts.push('LPG ' + fj.lpg + '원');
+          fp.innerHTML = '⛽ <b>실시간 오늘 평균 유가</b> (L당): ' + parts.join(' · ') + '<br><a href="https://www.opinet.co.kr/searRgSelect.do" target="_blank" rel="noopener" style="color:#92400e;font-weight:700;text-decoration:underline;">오피넷 개별 주유소 최저가 보기 →</a>';
+          if (bub) bub.appendChild(fp);
+        }
+      }).catch(function(){});
+    } catch(e){}
+  }
   if (!bub || !cat) return;
   try {
     if (lastLat && lastLng) { enrichNearby(bub, cat, lastLat, lastLng); return; }
