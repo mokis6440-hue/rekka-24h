@@ -16304,12 +16304,12 @@ function rkUpdateCtxCard(userText, aiText) {
   var c = document.getElementById("rk-ctx-card");
   if (!c) return;
   var q = String(userText || _rkLastUserQ || "");
-  var a = String(aiText || "");
-  var mix = q + " " + a;
-  if (!mix.trim()) { rkResetCtxCard(); return; }
-  var isPrice = /(견적|요금|비용|얼마|거리|km|킬로|톤|특장|충전|배터리|타이어|펑크|잠금|구난|견인|ic|아이씨|톨게이트)/i.test(mix);
-  var isLoc = /(위치|어디|주변|가까운|지도|카센타|카센터|정비|주유소|길찾기)/i.test(mix);
-  var isEmer = /(사고|고장|출동|보험|동의서|계산서|멈췄|시동|빠졌|전복)/i.test(mix);
+  if (!q.trim()) { rkResetCtxCard(); return; }
+  var isGreeting = /^(안녕|하이|헬로|반가워|누구|뭐해|고마워|감사)$/i.test(q.replace(/[!?.,\s]+/g, ""));
+  if (isGreeting) { rkResetCtxCard(); return; }
+  var isPrice = /(견적|요금|비용|얼마|거리|km|킬로|톤|특장|충전|배터리|타이어|펑크|잠금|구난|견인|ic|아이씨|톨게이트)/i.test(q);
+  var isLoc = /(위치|어디|주변|가까운|지도|카센타|카센터|정비|주유소|길찾기)/i.test(q);
+  var isEmer = /(사고|고장|출동|보험|동의서|계산서|멈췄|시동|빠졌|전복)/i.test(q);
   var btns = [];
   var ttl = "";
   if (isPrice) {
