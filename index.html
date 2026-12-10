@@ -17715,6 +17715,7 @@ function replyPlan(low) {
   /* v44(#23690) — 말풍선 안 개별 전화 버튼은 걷어냈다(대표번호 막대 | 첫 화면 버튼으로) */
   appendSmsAction(bub, '01087534982', '📩 010-8753-4982', smsBody('[렉카연대 폐차 | 사고차 수리 무료견적 접수]') + '\n• 준비: 폐차는 자동차등록증+차량 전 | 후 | 좌 | 우 사진 | 사고차는 자동차등록증+사고 부위 폭넓은 차량 전체 사진 | 사진에 안 보이는 부분(하부 | 내부 | 엔진 | 시동 여부 등)은 별도 설명');
   appendSmsAction(bub, '01049491079', '📩 010-4949-1079', smsBody('[렉카연대 폐차 | 사고차 수리 무료견적]'));
+  try { nearbyStart(bub, '자동차 부품 공업사'); } catch(e) {}
   say(brief);
 }
 
@@ -18399,10 +18400,30 @@ function enrichNearby(bub, cat, lat, lng) {
 }
 
 /* 현위치를 확보한 뒤 주변 안내로 잇는다 (위치를 못 받아도 지도 버튼은 이미 떠 있다) */
+
+/* 제휴 업체 우선 노출 목록 (체결 시 여기에 등록하면 네이버 검색 상단처럼 1순위로 먼저 노출) */
+var PARTNER_SHOPS = [
+  /* { priority: 1, category: "공업사·부품", name: "상호명", phone: "010-0000-0000", address: "주소", note: "24시간 긴급정비·부품수급" } */
+];
+function appendPartnerShops(bub, cat) {
+  try {
+    var list = (PARTNER_SHOPS || []).filter(function(p){ return !cat || !p.category || p.category.indexOf(cat) !== -1 || cat.indexOf(p.category) !== -1; });
+    if (!list.length || !bub) return;
+    list.sort(function(a,b){ return (a.priority||99) - (b.priority||99); });
+    var box = document.createElement('div');
+    box.style.cssText = 'margin-top:8px;padding:8px 10px;border-radius:10px;background:#eff6ff;border:1px solid #93c5fd;font-size:12px;line-height:1.5;color:#1e3a8a;';
+    box.innerHTML = '⭐ <b>렉카연대 우선 제휴 업체</b><br>' + list.map(function(p){
+      return '• <b>' + p.name + '</b> (' + p.address + ') <a href="tel:' + p.phone.replace(/[^0-9]/g,'') + '" style="color:#1d4ed8;font-weight:700;">📞 ' + p.phone + '</a>';
+    }).join('<br>');
+    bub.appendChild(box);
+  } catch(e) {}
+}
+
 function nearbyStart(bub, cat) {
+  appendPartnerShops(bub, cat);
   if (/주유소|경유|휘발유|유가|기름값/.test(String(cat || ''))) {
     try {
-      fetch(AI_WORKER_URL + '/api/fuel').then(function(r){ return r.json(); }).then(function(fj){
+      fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/fuel').then(function(r){ return r.json(); }).then(function(fj){
         if (fj && fj.ok && (fj.gasoline || fj.diesel)) {
           var fp = document.createElement('div');
           fp.style.cssText = 'margin-top:8px;padding:8px 10px;border-radius:10px;background:#fefce8;border:1px solid #fde047;font-size:12px;line-height:1.5;color:#713f12;';
