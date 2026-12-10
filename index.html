@@ -8279,10 +8279,12 @@
     word-break: keep-all;
   }
   .below-toggle .bt-more {
+    align-self: flex-end;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    font-size: 12px;
+    gap: 3px;
+    margin-top: 2px;
+    font-size: 11px;
     font-weight: 900;
     color: #334155;
     letter-spacing: -0.2px;
@@ -12184,6 +12186,7 @@
 
     <button type="button" class="below-toggle" id="below-toggle" onclick="toggleBelowFold()" aria-expanded="false" aria-controls="below-fold">
       <span class="bt-list">내 차 등록 · 출동 업체 · 법인·물류 · 실시간 위치 · 계산서·동의서 · 피드백 · 카메라 · 전화 · 음성대화 · FAQ · 이용방법</span>
+      <span class="bt-more"><span class="bt-tx">더보기</span> <span class="bt-arw" aria-hidden="true">▾</span></span>
     </button>
 
     <div class="toast" id="sms-toast"></div>
@@ -25625,10 +25628,14 @@ function toggleBelowFold(forceOpen) {
     fold.removeAttribute('hidden');
     document.body.classList.add('below-open');
     btn.setAttribute('aria-expanded', 'true');
+    var tx1 = btn.querySelector('.bt-tx'); if (tx1) tx1.textContent = '접기';
+    var ar1 = btn.querySelector('.bt-arw'); if (ar1) ar1.textContent = '▴';
   } else {
     fold.setAttribute('hidden', '');
     document.body.classList.remove('below-open');
     btn.setAttribute('aria-expanded', 'false');
+    var tx2 = btn.querySelector('.bt-tx'); if (tx2) tx2.textContent = '더보기';
+    var ar2 = btn.querySelector('.bt-arw'); if (ar2) ar2.textContent = '▾';
   }
 }
 
