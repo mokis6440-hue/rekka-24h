@@ -23337,10 +23337,17 @@ function rkRtStart() {
                   if (navK && typeof rkCmdRun === 'function') { rkCmdRun(navK); return; }
                   var pKind = typeof rkPanelOf === 'function' ? rkPanelOf(ut) : '';
                   if (pKind && typeof rkPanelOpen === 'function') { rkPanelOpen(pKind); return; }
+                  var didLoc = false;
                   if (/내\s*위치|현재\s*위치|지금\s*어디|여기\s*어디|위치\s*안내|위치\s*알려/.test(ut)) {
-                    try { rkShowMyLocationChat(); } catch (eLc0) {}
-                    return;
+                    try { rkShowMyLocationChat(); didLoc = true; } catch (eLc0) {}
                   }
+                  if (/내비|길안내|길찾기|도보|걸어서|티맵|카카오내비|네이버\s*지도/.test(ut)) {
+                    if (typeof openNaviSheet === 'function' && /내비\s*실행|내비\s*열어|내비게이션/.test(ut) && !/어디까지|까지/.test(ut)) {
+                      try { openNaviSheet({}); return; } catch (eNv0) {}
+                    }
+                    if (typeof reply === 'function') { reply(ut); return; }
+                  }
+                  if (didLoc) return;
                   if (/요금|견적|계산|표로|톤|km|킬로|키로|티맵|카카오내비|네이버|유튜브|주유소|충전소|편의점|카센터|정비소|타이어|병원|약국|주차장|맛집|식당|화장실|전화|문자|연결|번역|영어|중국어|일본어|베트남|설정해|이력|지워|새로고침|공유|전송/.test(ut) && typeof reply === 'function') {
                     reply(ut);
                   }
@@ -23433,7 +23440,16 @@ function rkShowMyLocationChat() {
       bCtrl.onclick = function () {
         try { window.location.href = 'sms:01049491079?body=' + encodeURIComponent(smsText); } catch (eS) {}
       };
+      var bWalk = document.createElement('button');
+      bWalk.type = 'button';
+      bWalk.textContent = '🚶 도보·내비 길안내';
+      bWalk.style.cssText = 'padding:8px 11px;border:none;border-radius:10px;background:#0f766e;color:#fff;font-weight:800;font-size:12px;cursor:pointer;';
+      bWalk.onclick = function () {
+        if (typeof openNaviSheet === 'function') openNaviSheet({});
+        else if (mapUrl) window.open(mapUrl, '_blank');
+      };
       bar.appendChild(bMap);
+      bar.appendChild(bWalk);
       bar.appendChild(bSend);
       bar.appendChild(bCtrl);
       bub.appendChild(bar);
