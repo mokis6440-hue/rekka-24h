@@ -17677,7 +17677,7 @@ function replyCall(kind) {
 }
 
 /* ── 주변 장소 | 일반 검색 ── */
-var PLACE_RE = /주변|근처|가까운|가까이|인근|커피|카페|편의점|식당|맛집|병원|약국|화장실|주유소|충전소|정비소|카센터|주차장|마트|은행|ATM|숙소|모텔|호텔|세차|빨래방|노래방|고속도로|휴게소|나들목|톨게이트|저수지|낚시터|철물점|공구상|공구점|자재|밧데리|배터리|인력|용역|사무실|업체|매장|\bIC\b|ic\b/i;
+var PLACE_RE = /주변|근처|가까운|가까이|인근|커피|카페|편의점|식당|맛집|병원|약국|화장실|주유소|충전소|정비소|카센터|카센타|주차장|마트|은행|ATM|숙소|모텔|호텔|세차|빨래방|노래방|고속도로|휴게소|나들목|톨게이트|저수지|낚시터|철물점|공구상|공구점|자재|밧데리|배터리|인력|용역|사무실|업체|매장|\bIC\b|ic\b/i;
 
 /* ══ v77 — "맛집 검색할 건데"·"검색할 건데"·"노래 틀 건데" ══
    무엇을 | 어디서 찾을지 없이 '~할 건데'라고 의사만 말했는지 살핀다.
@@ -17698,7 +17698,9 @@ function rkVagueWant(txt) {
 }
 
 function searchKeyword(t) {
+  /* v359 — '카센타'는 '카센터'로 맞춰 지도 검색어를 깔끔하게 */
   var q = String(t || '')
+    .replace(/카\s*센타/g, '카센터')
     .replace(/내\s*위치|현재\s*위치|이\s*근처|여기|주변|근처|가까운|가까이|인근/g, ' ')
     .replace(/찾아\s*줘|찾아\s*봐|찾아|검색해\s*줘|검색해|검색|알려\s*줘|알려줘|알려|보여\s*줘|보여줘|보여|추천해\s*줘|추천해|추천|해\s*줘|해줘|주세요|부탁해|좀/g, ' ')
     .replace(/어디(에|서|에선)?\s*(있|계)\S*/g, ' ')
@@ -17757,7 +17759,7 @@ var NEARBY_CATS = [
   {re: /기사\s*식당|식당|맛집|음식점|국밥|백반/, label: '식당', radius: 3000,
    q: 'nwr["amenity"~"^(restaurant|fast_food)$"](around:RADIUS,LAT,LNG);'
     + 'nwr["name"~"식당|국밥|백반|분식"](around:RADIUS,LAT,LNG);'},
-  {re: /정비소|카\s*센터|공업사|정비/, label: '카센터·정비소', radius: 6000,
+  {re: /정비소|카\s*센[터타]|공업사|정비/, label: '카센터·정비소', radius: 6000,
    q: 'nwr["shop"~"^(car_repair|tyres)$"](around:RADIUS,LAT,LNG);'},
   {re: /병원|의원|응급실/, label: '병원', radius: 5000,
    q: 'nwr["amenity"~"^(hospital|clinic|doctors)$"](around:RADIUS,LAT,LNG);'
@@ -18336,6 +18338,31 @@ function replySearch(ask) {
   }
   /* v80 — 말한 그 장소 이름(예: '목감약국')을 그대로 지도 검색에 쓴다 */
   if (cat) { cat = Object.assign({}, cat, {query: String(kw || '').trim()}); nearbyStart(bub, cat); }
+}
+
+/* ══ v359 — 방금 찾은 장소를 "지도로 알려 줘"·"열어 줘" 한 마디로 이어 받는다 ══
+   ('안산 맛집' 검색 뒤 "지도로 알려 줘"가 AI 잡담으로, "열어 줘"가 미인식으로 새던 것을 막는다)
+   · 직전 검색(_lastSearchKw)이 10분 안에 있고, 이번 말이 짧은 이어받기일 때만 */
+function rkMapFollowCmd(text) {
+  var t = String(text || '').replace(/[?!.,~…]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t || t.length > 18) return false;
+  var kw = '', at = 0;
+  try { kw = String(window._lastSearchKw || '').trim(); at = Number(window._lastSearchAt || 0); } catch (e0) { return false; }
+  if (!kw || !at || (Date.now() - at) > 10 * 60 * 1000) return false;
+  /* '지도로 보여 줘'·'지도에서 알려 줘'·'맵으로 열어 줘' */
+  var mapAsk = /(?:지도|맵)\s*(?:로|에서|에|를|좀)?\s*(?:알려|보여|열어|띄워|띄우|켜|확인)/.test(t);
+  /* 바로 '열어 줘'·'그거 열어' — 방금 찾은 검색 결과를 그대로 연다 */
+  var openAsk = /^(?:그거|그것|그곳|그\s*장소|방금\s*그거|1번|첫\s*번째|첫번째|아까\s*그거)?\s*(?:바로\s*|좀\s*)?(?:열어\s*줘|열어줘|열어|띄워\s*줘|띄워줘)$/.test(t);
+  if (!mapAsk && !openAsk) return false;
+  var head = '🗺️ 방금 찾은 ‘' + kw + '’을(를) 지도에서 보여 드릴게요.';
+  var bub = addBub('ai', head + '\n아래 지도에서 위치를 확인하시고, 크게 보시려면 네이버지도 | 카카오맵 버튼을 눌러 주세요.');
+  if (bub) {
+    appendSearchActions(bub, kw, 'place');
+    try { appendMapCard(bub, kw); } catch (eM) {}
+    try { scrollBubIntoRead(document.getElementById('v-log'), bub); } catch (eS) {}
+  }
+  say('방금 찾으신 ' + kw + ' 지도를 보여 드릴게요.');
+  return true;
 }
 
 /* 사전에 없는 업종 | 업체도 지금 계신 곳 주변에서 먼저 찾는다 */
@@ -20481,7 +20508,13 @@ function naviCleanDest(s) {
 /* 'A에서 B까지' | 'B까지' → {from, to} (주소·여러 낱말 목적지도) */
 function naviDestFromText(t) {
   var s = String(t || '').replace(/\s+/g, ' ').trim();
-  if (!/까지/.test(s)) return null;
+  if (!/까지/.test(s)) {
+    if (/(?:거리|몇\s*km|몇\s*킬로|킬로|키로|km|얼마나\s*걸려)\s*[?.!]*$/i.test(s) && !/^(?:내\s*위치|현재\s*위치|지금\s*위치|여기)/.test(s)) {
+      var to3 = naviCleanDest(s);
+      if (to3 && to3.length >= 2 && !/^(?:거리|어디|얼마)$/.test(to3)) return {from: '', to: to3};
+    }
+    return null;
+  }
   var tok = '[가-힣A-Za-z0-9()\\-]+';
   var m = s.match(new RegExp('(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*에서\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*까지'));
   if (m) {
@@ -20880,7 +20913,7 @@ function isWeatherAsk(low) { return WX_WORD.test(String(low || '')) && !WX_BIZ.t
 
 /* ── 자동차 업무(본업) 질문인지 — 일상 질문과 갈라 세팅 문구를 붙이지 않는다 ── */
 function isBizAsk(low) {
-  return /견인|구난|긴급\s*출동|출동|폐차|사고\s*차|사고차|수리|견적|요금|비용|톤|렉카|크레인|윈치|타이어|배터리|방전|잠금|열쇠|배차|보험|화물|트럭|버스|차량|자동차|운전|주차|연료|주유|충전|엔진|오일|정비|카센터|공업사|탁송|운반|렌트|중고차|신차|번호판|자동차등록|등록\s*말소|검사|과태료|범칙금|면허/.test(String(low || ''));
+  return /견인|구난|긴급\s*출동|출동|폐차|사고\s*차|사고차|수리|견적|요금|비용|톤|렉카|크레인|윈치|타이어|배터리|방전|잠금|열쇠|배차|보험|화물|트럭|버스|차량|자동차|운전|주차|연료|주유|충전|엔진|오일|정비|카센터|카센타|공업사|탁송|운반|렌트|중고차|신차|번호판|자동차등록|등록\s*말소|검사|과태료|범칙금|면허/.test(String(low || ''));
 }
 
 /* ── 오늘 날짜 | 현재 시각 — 물어본 시간만 답한다 ── */
@@ -34269,14 +34302,16 @@ function phVoiceBlock(fbody) {
   return wrap;
 }
 
-/* v80 — 음성인식이 지명을 비틀어 놓은 것 보정: '안산아이씨' → '안산IC' */
+/* v80 — 음성인식이 지명을 비틀어 놓은 것 보정: '안산아이씨' → '안산IC'
+   v359 — 지명 없이 문장 끝에 붙은 '아이씨'(감정 표현)까지 'IC'로 바꾸지 않는다
+   ('너 혼자 떠들어… 정신은 없네 아이씨' → '…정신은 없네IC' 오인식 방지).
+   지명에 붙었거나(안산아이씨→안산IC) 맨 앞에 온 '아이씨'만 IC로 본다. */
 function rkFixPlaceSpeech(t) {
   var s = String(t || '');
   if (!s) return s;
   if (/아이\s*씨/i.test(s) && !/(전화|문자|연락처|주소록|저장)/.test(s)) {
     s = s.replace(/^아이\s*씨\s*/, 'IC ')
-         .replace(/([가-힣]{1,6})\s*아이\s*씨/g, '$1IC')
-         .replace(/아이\s*씨/g, 'IC');
+         .replace(/([가-힣]{1,6})\s*아이\s*씨/g, '$1IC');
   }
   return s;
 }
@@ -37470,6 +37505,9 @@ function rkEmergRun(text) {
   if (rkPk === 'custreg' || rkPk === 'partnerreg') { awaiting = ''; rkPanelRun(rkPk); return; }
   /* v56(#26341 · #26346) — '홈택스 · 세금계산서'는 되묻지 않고 바로 발행 준비(공급가액 | 세액)를 연다 */
   if (rkPk === 'hometax') { awaiting = ''; rkPanelRun('hometax'); return; }
+  /* v359 — "문의했던 내용 다 지워 줘"처럼 이력 정리는 '열어' 동사 없이도 바로 실행한다
+     (예전에는 창 열기 동사가 없어 규칙에 안 걸리고 AI 대화로 새 버렸다) */
+  if (rkPk === 'clearhist') { awaiting = ''; rkPanelRun('clearhist'); return; }
   if (rkPk === 'asks') { awaiting = ''; rkShowMyAsks(); return; }
   if (rkPk && RK_OPEN_VERB.test(rkPkSrc)) {
     awaiting = '';
@@ -37567,7 +37605,7 @@ function rkEmergRun(text) {
     var ambQ = tonAskNeeded(low);
     /* v49(#25217) — '윙바디 수리 업체 알려 줘'처럼 업체 | 매장을 찾는 말은 톤수 팝업을 띄우지 않는다.
        (요금 | 견적 | 금액을 함께 물을 때만 톤수를 묻는다) */
-    var rkShopAsk = /업체|매장|가게|카\s*센터|카센터|공업사|정비소|수리점|부품|폐차|타이어\s*(?:교체|매장)|어디|알려\s*줘|찾아/.test(low)
+    var rkShopAsk = /업체|매장|가게|카\s*센[터타]|카센타|공업사|정비소|수리점|부품|폐차|타이어\s*(?:교체|매장)|어디|알려\s*줘|찾아/.test(low)
       && !/요금|비용|얼마|견적|가격|금액|출동비/.test(low);
     if (ambQ && !rkShopAsk && /요금|비용|얼마|견적|가격|견인|구난|출동|렉카|수리|정비|고장|사고/.test(low)) {
       awaiting = '';
@@ -37655,6 +37693,10 @@ function rkEmergRun(text) {
       if (replyNearbyNav(npItem)) { awaiting = ''; return; }
     }
   }
+
+  /* v359 — 방금 찾은 장소를 "지도로 알려 줘"·"열어 줘"로 이어 받는다
+     (내비 목적지 | 길안내 분기보다 먼저 — '열어'가 엉뚱한 목적지를 열지 않게) */
+  try { if (rkMapFollowCmd(text)) { awaiting = ''; return; } } catch (eMf) {}
 
   /* 목적지 | 길안내 — 새 목적지가 없고 직전 도착지가 있으면 그 목적지로 바로 연다.
      v79 — '까지'만으로는 내비를 열지 않는다. 길안내를 분명히 말했거나, 견적 문맥이 없을 때만. */
@@ -37750,7 +37792,7 @@ function rkEmergRun(text) {
   }
 
   /* 주변 수리업체(공업사 | 정비소 | 카센터 | 사업소 | 판금 | 도색) — 차종별 안내 */
-  if (/수리\s*업체|수리\s*점|수리\s*어디|공업사|정비소|정비\s*공장|정비\s*어디|카\s*센터|카센터|사업소|서비스\s*센터|블루\s*핸즈|블루핸즈|오토\s*큐|오토큐|판금|도색/.test(low)) {
+  if (/수리\s*업체|수리\s*점|수리\s*어디|공업사|정비소|정비\s*공장|정비\s*어디|카\s*센[터타]|카센타|사업소|서비스\s*센터|블루\s*핸즈|블루핸즈|오토\s*큐|오토큐|판금|도색/.test(low)) {
     awaiting = '';
     replyRepair(low);
     return;
