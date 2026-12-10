@@ -18407,7 +18407,8 @@ var PARTNER_SHOPS = [
 ];
 function appendPartnerShops(bub, cat) {
   try {
-    var list = (PARTNER_SHOPS || []).filter(function(p){ return !cat || !p.category || p.category.indexOf(cat) !== -1 || cat.indexOf(p.category) !== -1; });
+    var catStr = typeof cat === 'string' ? cat : String((cat && (cat.label || cat.named || cat.query)) || '');
+    var list = (PARTNER_SHOPS || []).filter(function(p){ return !catStr || !p.category || p.category.indexOf(catStr) !== -1 || catStr.indexOf(p.category) !== -1; });
     if (!list.length || !bub) return;
     list.sort(function(a,b){ return (a.priority||99) - (b.priority||99); });
     var box = document.createElement('div');
@@ -18421,7 +18422,8 @@ function appendPartnerShops(bub, cat) {
 
 function nearbyStart(bub, cat) {
   appendPartnerShops(bub, cat);
-  if (/주유소|경유|휘발유|유가|기름값/.test(String(cat || ''))) {
+  var _catTxt = typeof cat === 'string' ? cat : String((cat && (cat.label || cat.named || cat.query)) || '');
+  if (/주유소|경유|휘발유|유가|기름값/.test(_catTxt)) {
     try {
       fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/fuel').then(function(r){ return r.json(); }).then(function(fj){
         if (fj && fj.ok && (fj.gasoline || fj.diesel)) {
@@ -38106,6 +38108,17 @@ function rkEmergRun(text) {
     if (rescue) { replyRescueFee(cq.tier, risk, low); return; }
     if (cq.km) replyFeeKm(cq.tier, cq.km, '', risk, crane);
     else replyFee(cq.tier, crane, risk, '');
+    return;
+  }
+
+  /* 가까운 주유소·주유소 요금 직접 처리 (띄어쓰기 무관) */
+  if (/주유소/.test(low) && !/견인|구난|까지/.test(low)) {
+    awaiting = '';
+    var _gb = addBub('ai', '주변 주유소와 오늘 실시간 유가를 확인하고 있습니다.');
+    try { appendSearchActions(_gb, '주유소', 'place'); } catch(e) {}
+    try { appendMapCard(_gb, '주유소'); } catch(e) {}
+    try { nearbyStart(_gb, {label: '주유소', named: '주유소', radius: 10000, query: '주유소'}); } catch(e) {}
+    say('주변 주유소와 오늘 실시간 유가를 안내해 드렸습니다.');
     return;
   }
 
