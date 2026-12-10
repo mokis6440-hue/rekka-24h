@@ -11764,6 +11764,40 @@ body.kb-open:not(.chatting) #v-log { flex: 0 0 auto !important; }
   color: #be123c;
 }
 #rk-ctx-card .ctx-btn:active { transform: scale(0.97); }
+body.chatting #v-log .bub-acts { display: none !important; }
+#rk-ctx-card .ctx-alts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed #f2c4d4;
+}
+#rk-ctx-card .ctx-alt-btn {
+  flex: 1 1 auto;
+  padding: 6px 9px;
+  border-radius: 10px;
+  border: 1.5px solid #e5e7eb;
+  background-color: transparent; background-image: linear-gradient(#ffffff, #ffffff);
+  color: #1e293b;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+#rk-ctx-card .ctx-alt-btn.on {
+  border-color: #2563eb;
+  background-color: transparent; background-image: linear-gradient(#eff6ff, #eff6ff);
+  color: #1d4ed8;
+}
+#rk-ctx-card .ctx-map-slot {
+  margin-top: 7px;
+}
+#rk-ctx-card .ctx-map-slot .navi-card,
+#rk-ctx-card .ctx-map-slot .map-card {
+  margin: 0 !important;
+}
+
 
 
   /* ── 삼성 인터넷 '웹사이트 어둡게'(강제 다크) 완전 차단 (#22699 · v40) ──
@@ -16233,6 +16267,8 @@ function refreshLastBotActions() {
 var _rkLastUserQ = "";
 function rkResetCtxCard() {
   _rkLastQuoteSummary = "";
+    window._rkCtxAlts = null;
+  window._rkCtxAlts = null;
   var c = document.getElementById("rk-ctx-card");
   if (!c) return;
   c.innerHTML = "<div class=\"ctx-hello-ttl\">안녕하세요, 렉카연대입니다.</div><div class=\"ctx-hello-sub\">필요한 순간, 당신과 함께하겠습니다.</div>";
@@ -16270,7 +16306,43 @@ function rkUpdateCtxCard(userText, aiText) {
     rkResetCtxCard();
     return;
   }
-  c.innerHTML = "<div class=\"ctx-ttl\">" + ttl + "</div><div class=\"ctx-btns\">" + btns.join("") + "</div>";
+  c.innerHTML = "<div class=\"ctx-ttl\">" + ttl + "</div><div class=\"ctx-btns\">" + btns.join("") + "</div><div class=\"ctx-alts\" id=\"rk-ctx-alts\" style=\"display:none\"></div><div class=\"ctx-map-slot\" id=\"rk-ctx-map\"></div>";
+  /* 동명 지역 버튼이 있으면 아래 카드에 붙이기 */
+  try {
+    var altInfo = window._rkCtxAlts;
+    var altBox = document.getElementById("rk-ctx-alts");
+    if (altInfo && altInfo.alts && altInfo.alts.length > 1 && altBox) {
+      altBox.style.display = "flex";
+      for (var ai2 = 0; ai2 < altInfo.alts.length; ai2++) {
+        (function (alt) {
+          var b = document.createElement("button");
+          b.type = "button";
+          var same = altInfo.curDest && Math.abs(alt.lat - altInfo.curDest.lat) < 0.002 && Math.abs(alt.lng - altInfo.curDest.lng) < 0.002;
+          b.className = "ctx-alt-btn" + (same ? " on" : "");
+          b.textContent = (same ? "✓ " : "📍 ") + (alt.address || alt.name) + (isFinite(alt.distKm) ? " (" + alt.distKm + "km)" : "");
+          b.onclick = function (ev) {
+            if (ev && ev.preventDefault) ev.preventDefault();
+            var nextOpt = {};
+            for (var k in altInfo.opt) { if (Object.prototype.hasOwnProperty.call(altInfo.opt, k)) nextOpt[k] = altInfo.opt[k]; }
+            nextOpt.fixedDest = { name: alt.address || alt.name, address: alt.address, lat: alt.lat, lng: alt.lng, alts: altInfo.alts };
+            naviDistanceRun({ from: altInfo.from, to: alt.address || altInfo.to }, nextOpt);
+          };
+          altBox.appendChild(b);
+        })(altInfo.alts[ai2]);
+      }
+    }
+  } catch (eA2) {}
+  /* 위 답변 창(#v-log)에 지도 카드(.navi-card/.map-card)가 있으면 아래 카드로 옮기기 */
+  try {
+    var logEl = document.getElementById("v-log");
+    var mapSlot = document.getElementById("rk-ctx-map");
+    if (logEl && mapSlot) {
+      var cards = logEl.querySelectorAll(".navi-card, .map-card");
+      if (cards && cards.length) {
+        mapSlot.appendChild(cards[cards.length - 1]);
+      }
+    }
+  } catch (eM2) {}
 }
 function addBub(kind, text) {
   var log = document.getElementById('v-log');
@@ -16285,7 +16357,7 @@ function addBub(kind, text) {
   }
   if (kind === 'ai') {
     if (!loading && String(text == null ? '' : text).trim()) {
-      try { rkUpdateCtxCard(_rkLastUserQ, text); } catch (eCtx) {}
+      try { rkUpdateCtxCard(_rkLastUserQ, text); setTimeout(function(){ try { rkUpdateCtxCard(_rkLastUserQ, text); } catch(eC2){} }, 180); } catch (eCtx) {}
     }
     /* 자동차 관련 문의의 답변에는 현장 출동 접수 안내 한 줄과 차량 정보 입력 막대를 붙인다
        (로딩 안내에는 붙이지 않고, 진짜 답변이 나올 때 붙인다) */
@@ -20805,27 +20877,9 @@ function naviDistanceRun(dd, opt) {
   }
   function attachAltButtons(targetBub, alts, curDest) {
     if (!targetBub || !alts || alts.length < 2) return;
-    var row = targetBub.querySelector('.bub-acts');
-    if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; targetBub.appendChild(row); }
-    for (var ai = 0; ai < alts.length; ai++) {
-      (function (alt) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'bub-act';
-        var same = curDest && Math.abs(alt.lat - curDest.lat) < 0.002 && Math.abs(alt.lng - curDest.lng) < 0.002;
-        var lbl = (alt.address || alt.name) + (isFinite(alt.distKm) ? ' (' + alt.distKm + 'km)' : '');
-        b.textContent = (same ? '✓ ' : '📍 ') + lbl;
-        if (same) { b.style.borderColor = '#2563eb'; b.style.fontWeight = '700'; }
-        b.onclick = function (ev) {
-          if (ev && ev.preventDefault) ev.preventDefault();
-          var nextOpt = {};
-          for (var k in opt) { if (Object.prototype.hasOwnProperty.call(opt, k)) nextOpt[k] = opt[k]; }
-          nextOpt.fixedDest = {name: alt.address || alt.name, address: alt.address, lat: alt.lat, lng: alt.lng, alts: alts};
-          naviDistanceRun({from: from, to: alt.address || to}, nextOpt);
-        };
-        row.appendChild(b);
-      })(alts[ai]);
-    }
+    /* v385 — 동명 지역 선택 버튼은 위 답변 창이 아니라 아래 인사말/안내 카드에 표시 */
+    window._rkCtxAlts = { alts: alts, curDest: curDest, from: from, to: to, opt: opt };
+    try { rkUpdateCtxCard(_rkLastUserQ, _rkLastQuoteSummary || ""); } catch (eAlt) {}
   }
   origin(function (o) {
     var resolveDest = opt.fixedDest ? function (q, cb) { cb(opt.fixedDest); } : naviGeocode;
