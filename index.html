@@ -23490,6 +23490,29 @@ function rkRtStart() {
                   if (/내\s*위치|현재\s*위치|지금\s*어디|여기\s*어디|위치\s*안내|위치\s*알려/.test(ut)) {
                     try { rkShowMyLocationChat(); didLoc = true; } catch (eLc0) {}
                   }
+                  /* v298 — '상황실로 연결해 줘' 또는 '010-xxxx-xxxx 연결해 줘' 즉시 전화 연결 */
+                  if (/상황실/.test(ut) && /연결|전화|통화|걸어/.test(ut) && !/위치|문자|사진|보내|전송/.test(ut)) {
+                    var bCtrlC = addBub('ai', '🚨 상황실로 바로 연결합니다.');
+                    if (bCtrlC) {
+                      var aCtrlC = document.createElement('a'); aCtrlC.href = 'tel:01049491079'; aCtrlC.textContent = '📞 상황실 바로 전화';
+                      aCtrlC.style.cssText = 'display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#0f766e;color:#fff;font-weight:800;font-size:14px;text-decoration:none;';
+                      bCtrlC.appendChild(document.createElement('br')); bCtrlC.appendChild(aCtrlC);
+                    }
+                    try { window.location.href = 'tel:01049491079'; } catch (eCc) {}
+                    return;
+                  }
+                  if (/연결|전화|통화|걸어/.test(ut) && /(0\d{1,2}|1\d{3})[-\s]?\d{3,4}[-\s]?\d{4}/.test(ut)) {
+                    var callDigits = ut.replace(/[^0-9]/g, '');
+                    var callFmt = callDigits.replace(/^(01\d)(\d{3,4})(\d{4})$/, '$1-$2-$3').replace(/^(1\d{3})(\d{4})$/, '$1-$2');
+                    var bNumC = addBub('ai', '📞 ' + callFmt + '로 바로 연결합니다.');
+                    if (bNumC) {
+                      var aNumC = document.createElement('a'); aNumC.href = 'tel:' + callDigits; aNumC.textContent = '📞 ' + callFmt + ' 전화 걸기';
+                      aNumC.style.cssText = 'display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#1d4ed8;color:#fff;font-weight:800;font-size:14px;text-decoration:none;';
+                      bNumC.appendChild(document.createElement('br')); bNumC.appendChild(aNumC);
+                    }
+                    try { window.location.href = 'tel:' + callDigits; } catch (eNc) {}
+                    return;
+                  }
                   /* v295·v296 — 위치 카드가 떠 있을 때 전화번호 또는 'OO한테 보내' 말하면 직접 입력 칸에 넣고 즉시 전송 */
                   var locInputs = document.querySelectorAll('input[name^="rk_loc_recipient_"]');
                   if (locInputs && locInputs.length) {
@@ -37568,6 +37591,32 @@ function rkEmergRun(text) {
       return;
     }
     replyVersatile(low, '시동이 안 걸리거나 도중에 멈춘 차는 현장 출장정비로 먼저 확인하고, 그 자리에서 해결이 어려우면 견인으로 안전하게 옮깁니다.');
+    return;
+  }
+
+  /* v298 — '상황실로 연결해 줘' 또는 '010-xxxx-xxxx 연결해 줘' 즉시 전화 연결 */
+  if (/상황실/.test(low) && /연결|전화|통화|걸어/.test(low) && !/위치|문자|사진|보내|전송/.test(low)) {
+    awaiting = '';
+    var bCtrlC2 = addBub('ai', '🚨 상황실로 바로 연결합니다.');
+    if (bCtrlC2) {
+      var aCtrlC2 = document.createElement('a'); aCtrlC2.href = 'tel:01049491079'; aCtrlC2.textContent = '📞 상황실 바로 전화';
+      aCtrlC2.style.cssText = 'display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#0f766e;color:#fff;font-weight:800;font-size:14px;text-decoration:none;';
+      bCtrlC2.appendChild(document.createElement('br')); bCtrlC2.appendChild(aCtrlC2);
+    }
+    try { window.location.href = 'tel:01049491079'; } catch (eCc2) {}
+    return;
+  }
+  if (/연결|전화|통화|걸어/.test(low) && /(0\d{1,2}|1\d{3})[-\s]?\d{3,4}[-\s]?\d{4}/.test(low)) {
+    awaiting = '';
+    var callDigits2 = String(text || '').replace(/[^0-9]/g, '');
+    var callFmt2 = callDigits2.replace(/^(01\d)(\d{3,4})(\d{4})$/, '$1-$2-$3').replace(/^(1\d{3})(\d{4})$/, '$1-$2');
+    var bNumC2 = addBub('ai', '📞 ' + callFmt2 + '로 바로 연결합니다.');
+    if (bNumC2) {
+      var aNumC2 = document.createElement('a'); aNumC2.href = 'tel:' + callDigits2; aNumC2.textContent = '📞 ' + callFmt2 + ' 전화 걸기';
+      aNumC2.style.cssText = 'display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#1d4ed8;color:#fff;font-weight:800;font-size:14px;text-decoration:none;';
+      bNumC2.appendChild(document.createElement('br')); bNumC2.appendChild(aNumC2);
+    }
+    try { window.location.href = 'tel:' + callDigits2; } catch (eNc2) {}
     return;
   }
 
