@@ -11999,6 +11999,7 @@
         <button type="button" class="pm-btn" onclick="pickFromCam()"><span class="pm-ico" aria-hidden="true">📸</span>지금 촬영하기</button>
         <button type="button" class="pm-btn" onclick="pickFromGallery()"><span class="pm-ico" aria-hidden="true">🖼️</span>갤러리에서 보내기</button>
         <button type="button" class="pm-btn" onclick="try{togglePhotoMenu();}catch(e){}try{openVisionSheet();}catch(e2){}"><span class="pm-ico" aria-hidden="true">🔍</span>사진 분석 · 견적 문의</button>
+        <button type="button" class="pm-btn" onclick="try{togglePhotoMenu();}catch(e){}try{rkTranslateLastPhoto();}catch(e2){}"><span class="pm-ico" aria-hidden="true">🌐</span>외국어 · 부품 사진 번역</button>
       </div>
       <input id="v-photo" class="photo-file" type="file" accept="image/*" multiple onchange="pickPhotos(event)" aria-label="갤러리에서 현장 사진 선택">
       <input id="v-photo-cam" class="photo-file" type="file" accept="image/*" capture="environment" onchange="pickPhotos(event)" aria-label="카메라로 현장 사진 촬영">
