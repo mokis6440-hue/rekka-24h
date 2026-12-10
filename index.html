@@ -14884,6 +14884,7 @@ function rkLeaveIfHome() {
 
 /* 폰의 < — popstate가 오면 그 상태에 맞춰 앱을 닫지 않고 화면만 정리한다 */
 function rkOnPopstate(ev) {
+  if (document.body.classList.contains('cc-on')) { try { rkCcClose(); } catch (eCc) {} return; }
   /* 주소 검색 창이 열려 있으면 폰의 < 는 그 창만 닫는다 */
   var pcLayer = document.getElementById('postcode-layer');
   if (pcLayer && !pcLayer.hidden && !(ev.state && ev.state.rkPostcode)) {
@@ -29826,6 +29827,25 @@ function rkKbArm(delay) {
    실시간으로 서로 옮겨 적혀 어느 쪽에서 보내기를 눌러도 같은 길로 전송된다. */
 var rkCcLock = false;      /* 값을 서로 옮겨 적을 때 되돌아오는 input 이벤트를 막는다 */
 var rkCcArmed = true;      /* 글쓰기 화면에 새로 들어온 순간 — 커서를 카드로 한 번 올린다 */
+
+/* v372 — 폰 하단 < 버튼으로 키보드만 내려갔을 때 빈 글쓰기 창도 함께 닫는다 */
+(function () {
+  var vv = window.visualViewport;
+  if (!vv) return;
+  vv.addEventListener('resize', function () {
+    if (!document.body.classList.contains('cc-on')) return;
+    var sh = window.innerHeight || screen.height || 800;
+    if (vv.height < sh * 0.78) {
+      window._rkCcKbOpen = 1;
+    } else if (window._rkCcKbOpen && vv.height >= sh * 0.86) {
+      window._rkCcKbOpen = 0;
+      var ta = rkCcTa(), bar = rkCcBar();
+      if ((!ta || !ta.value.trim()) && (!bar || !bar.value.trim())) {
+        try { rkCcClose(); } catch (e) {}
+      }
+    }
+  });
+})();
 function rkCcClose() {
   var ta = rkCcTa(), bar = rkCcBar();
   if (ta) { ta.value = ''; try { ta.blur(); } catch (e) {} }
@@ -29854,7 +29874,13 @@ function rkCcUpdate() {
   if (!card) return;
   var on = rkCcWant();
   var was = document.body.classList.contains('cc-on');
-  if (on !== was) document.body.classList.toggle('cc-on', on);
+  if (on !== was) {
+    document.body.classList.toggle('cc-on', on);
+    if (on) {
+      window._rkCcKbOpen = 0;
+      try { if (!history.state || !history.state.rkCc) history.pushState({rkCc: 1}, ''); } catch (eH) {}
+    }
+  }
   if (!on) {
     /* 화면을 떠날 때 — 보낸 뒤(아래 입력창이 비었을 때) 카드에 남은 글도 함께 비운다 */
     var ta0 = rkCcTa(), bar0 = rkCcBar();
