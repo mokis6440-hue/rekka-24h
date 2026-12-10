@@ -23403,6 +23403,21 @@ function rkRtStart() {
                   if (/내\s*위치|현재\s*위치|지금\s*어디|여기\s*어디|위치\s*안내|위치\s*알려/.test(ut)) {
                     try { rkShowMyLocationChat(); didLoc = true; } catch (eLc0) {}
                   }
+                  if (/^(?:네이버|네이버\s*(?:실행|열어|열기|켜|켜줘|창|검색))$/i.test(ut.replace(/[.!?]/g, '').trim())) {
+                    var bNv = addBub('ai', '🟢 네이버를 바로 열 수 있어요.');
+                    if (bNv) {
+                      var aNv = document.createElement('a');
+                      aNv.href = 'https://m.naver.com';
+                      aNv.target = '_blank';
+                      aNv.rel = 'noopener';
+                      aNv.textContent = '🌐 네이버 바로 열기';
+                      aNv.style.cssText = 'display:inline-block;margin-top:8px;padding:9px 14px;border-radius:10px;background:#03c75a;color:#fff;font-weight:800;font-size:13px;text-decoration:none;';
+                      bNv.appendChild(document.createElement('br'));
+                      bNv.appendChild(aNv);
+                    }
+                    try { window.open('https://m.naver.com', '_blank'); } catch (eNvOp) {}
+                    return;
+                  }
                   if (/내비|길안내|길찾기|도보|걸어서|티맵|카카오내비|네이버\s*지도/.test(ut)) {
                     if (typeof openNaviSheet === 'function' && /내비\s*실행|내비\s*열어|내비게이션/.test(ut) && !/어디까지|까지/.test(ut)) {
                       try { openNaviSheet({}); return; } catch (eNv0) {}
