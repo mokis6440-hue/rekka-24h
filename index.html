@@ -15558,6 +15558,29 @@ function appendMapCard(bub, q) {
   var query = mapQuery(q);
   var la = '', lo = '';
   try { if (lastLat && lastLng) { la = lastLat; lo = lastLng; } } catch (e) {}
+  /* v286 — 키워드 검색 시 실제 추천 업체·장소 목록을 글로 함께 표시 */
+  if (query && !bub.querySelector('.bub-place-rec')) {
+    var recEl = document.createElement('div');
+    recEl.className = 'bub-place-rec';
+    recEl.style.cssText = 'margin:8px 0 6px;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;font-size:13px;line-height:1.55;color:#0f172a;white-space:pre-line;';
+    recEl.textContent = '🔎 “‘ + query + ’” 추천 업체 찾는 중…';
+    var row0 = bub.querySelector('.bub-acts');
+    if (row0) bub.insertBefore(recEl, row0); else bub.appendChild(recEl);
+    var areaHint = '';
+    try { if (typeof lastPlace !== 'undefined' && lastPlace) areaHint = lastPlace; } catch (eA) {}
+    fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/place-search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: query, area: areaHint })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok && j.text) {
+        recEl.innerHTML = '<div style="font-weight:800;color:#1e40af;margin-bottom:4px;">📋 ' + query + ' 추천</div>'
+          + '<div>' + String(j.text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>') + '</div>';
+      } else {
+        recEl.remove();
+      }
+    }).catch(function () { try { recEl.remove(); } catch (er) {} });
+  }
   /* v80 — 말한 그 이름으로, 지금 내 위치 좌표를 함께 넘겨 지도 앱이 엉뚱한 곳을 열지 않게 한다 */
   var nv = 'https://map.naver.com/p/search/' + encodeURIComponent(query);
   if (la && lo) nv += '?lng=' + lo + '&lat=' + la;
@@ -21754,6 +21777,10 @@ function briefSpeech(text) {
 
 function speak(text, lang, onDone) {
   try {
+    if (typeof rkRtActive !== 'undefined' && rkRtActive) {
+      if (typeof onDone === 'function') try { onDone(); } catch (ed) {}
+      return;
+    }
     if (!window.speechSynthesis) return;
     stopSpeaking();                      /* 이전 답변 체인을 먼저 확실히 끊는다 */
     var myToken = window._speakToken;
@@ -23529,6 +23556,21 @@ function rkShowMyLocationChat() {
       : '📍 현재 GPS 위치를 확인했습니다. 아래에서 지도·도보 길안내 또는 위치 전송을 이용해 주세요.';
     var bub = addBub('ai', msg);
     if (bub) {
+      if (lat && lng) {
+        var nLat = Number(lat), nLng = Number(lng);
+        if (!isNaN(nLat) && !isNaN(nLng)) {
+          var ifr = document.createElement('iframe');
+          var d = 0.0045;
+          ifr.src = 'https://www.openstreetmap.org/export/embed.html?bbox='
+            + (nLng - d).toFixed(5) + '%2C' + (nLat - d).toFixed(5) + '%2C'
+            + (nLng + d).toFixed(5) + '%2C' + (nLat + d).toFixed(5)
+            + '&layer=mapnik&marker=' + nLat.toFixed(5) + '%2C' + nLng.toFixed(5);
+          ifr.style.cssText = 'width:100%;height:190px;border:1px solid #cbd5e1;border-radius:12px;margin-top:8px;display:block;background:#e2e8f0;';
+          ifr.loading = 'lazy';
+          ifr.title = '현재 위치 지도';
+          bub.appendChild(ifr);
+        }
+      }
       var bar = document.createElement('div');
       bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;';
       var bMap = document.createElement('button');
