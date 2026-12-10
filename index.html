@@ -23540,7 +23540,7 @@ function rkRtStart() {
                   if (navK && typeof rkCmdRun === 'function') { rkCmdRun(navK); return; }
                   var pKind = typeof rkPanelOf === 'function' ? rkPanelOf(ut) : '';
                   if (pKind && typeof rkPanelOpen === 'function') { rkPanelOpen(pKind); return; }
-                  /* v319 — 적재·할증·이어말하기(qctx/rkQuoteCtx/_lastQuoteTier 포함) 전부 respond()로 직행 */
+                  /* v320 — 적재·할증·이어말하기(qctx/rkQuoteCtx/_lastQuoteTier 포함) 전부 respond()로 직행 */
                   var hasPrevQuote = (typeof qctx === 'function' && !!(qctx().tier)) || !!(window._lastQuoteTier) || (typeof rkQuoteCtx !== 'undefined' && !!(rkQuoteCtx && rkQuoteCtx.sec)) || (typeof mem !== 'undefined' && mem && (mem.car || mem.dist || mem.from || mem.to));
                   var isQuoteFollow = (typeof awaiting !== 'undefined' && !!awaiting) || (hasPrevQuote && (/^(?:그럼|그러면|거기서|그거|방금|여기에|거기에|거기다|거기)/.test(ut) || /(?:이면|라면|할증|야간|심야|휴일|적재|톤|킬로|km|까지|계산서|견적서|요금표|이미지로|표로)/i.test(ut)));
                   var isYesterdaySkill = /견인|구난|요금|비용|견적|할증|적재|표준요금|셀프렉카|어부바카|구난동의서|동의서|홈택스|세금계산서|업체\s*등록|출동\s*업체|고객\s*등록|회원\s*등록|날씨|비\s*오|눈\s*오|기온|미세먼지|고속도로|정체|막히|교통|보험사|주유소|충전소|편의점|정비소|카센터|공업사|타이어|병원|약국|맛집|식당|카페|주차장|폐차|이용방법|사용법|표준표|요금표|내비|길안내|티맵|카카오내비|네이버지도|번역/.test(ut);
@@ -25842,8 +25842,8 @@ var RK_TV_SCENES = [
   { f: 'xcient-5-autumn-blue.mp4?v=319',  bgm: 'drive', badge: '🍁 가을 단풍' },
   { f: 'xcient-6-winter-blue.mp4?v=319',  bgm: 'drive', badge: '❄️ 겨울 눈길', siren: 1, sirenAt: [1.8] },
   { f: 'xcient-7-traffic-blue.mp4?v=319', bgm: 'drive', badge: '🚨 정체 긴급출동', horn: 1, hornAt: [1.2] },
-  { f: 'xcient-blue-2-crane.mp4?v=319',   bgm: 'idle',  badge: '🚧 현장 도착 · 크레인 합류', siren: 1, sirenAt: [1.2] },
-  { f: 'xcient-blue-3-rescue.mp4?v=319',  bgm: 'heavy', badge: '🏗️ 대형 구난 · 크레인 인양 작업' }
+  { f: 'xcient-blue-2-crane.mp4?v=319',   bgm: 'idle',  badge: '🚧 현장 도착 · 크레인 합류' },
+  { f: 'xcient-blue-4-wingbody.mp4?v=320',  bgm: 'heavy', badge: '🏗️ 대형 구난 · 크레인 인양 작업' }
 ];
 var RK_BGM_FILES = { heavy: 'bgm-heavy-engine.mp3?v=106', drive: 'bgm-drive.mp3?v=106', rain: 'bgm-rain.mp3?v=106', idle: 'bgm-idle.mp3?v=106' };
 var RK_TV_BASE = 'assets/';
