@@ -8139,10 +8139,11 @@
     padding: 7px 12px;
     border-radius: 999px;
     border: 1px solid rgba(148, 163, 184, 0.32);
-    background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.76));
+    background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.82));
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    font: inherit;
     font-size: 10.5px;
     line-height: 1.25;
     font-weight: 800;
@@ -8150,7 +8151,11 @@
     color: #64748b;
     text-align: center;
     white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .12s ease, background .15s ease;
   }
+  .lang-line:active { transform: scale(0.985); background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.96)); }
   .lang-line b { color: var(--violet); font-weight: 900; }
 
   /* ── 하단: 위치 | 전화 ── */
@@ -12080,7 +12085,7 @@
       <input id="v-photo-cam" class="photo-file" type="file" accept="image/*" capture="environment" onchange="pickPhotos(event)" aria-label="카메라로 현장 사진 촬영">
       <button type="submit" id="v-send" class="ask-send" aria-label="질문 보내기"><span class="sd-a">보내기</span><span class="sd-b" aria-hidden="true">문의</span></button>
     </form>
-    <div class="lang-line">🌐 <b>English | 中文 | 日本語 | Tiếng Việt</b> 상담 가능</div>
+    <button type="button" class="lang-line" onclick="openGuideSheet('talk')" aria-label="외국어 상담 및 실시간 음성대화·텍스트 입력 상세 이용방법 열기">🌐 <b>English | 中文 | 日本語 | Tiếng Việt</b> 상담 가능</button>
     <div class="center-spacer tail" aria-hidden="true"></div>
   </main>
 
@@ -12131,9 +12136,9 @@
     </button>
 
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-      <button type="button" class="reg-btn" onclick="openVisionSheet()" style="padding:10px 6px;font-size:12px;">📷 카메라</button>
-      <button type="button" class="reg-btn" onclick="return openCallAsk(event)" style="padding:10px 6px;font-size:12px;">📞 전화</button>
-      <button type="button" class="reg-btn" onclick="startListening()" style="padding:10px 6px;font-size:12px;">🎙️ 음성대화</button>
+      <button type="button" class="reg-btn" onclick="openGuideSheet('photo')" style="padding:10px 2px;font-size:11.5px;letter-spacing:-0.4px;white-space:nowrap;">📷 카메라</button>
+      <button type="button" class="reg-btn" onclick="openGuideSheet('call')" style="padding:10px 2px;font-size:11.5px;letter-spacing:-0.4px;white-space:nowrap;">📞 전화</button>
+      <button type="button" class="reg-btn" onclick="openGuideSheet('talk')" style="padding:10px 2px;font-size:11.5px;letter-spacing:-0.4px;white-space:nowrap;">🎙️ 음성대화</button>
     </div>
 
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
@@ -12878,7 +12883,10 @@
         • <b>말로 다 되는 기능</b>: 현재 GPS 위치 기반 <b>주변 주유소·맛집·병원·날씨·도로 정체</b> 질문은 물론, <b>"티맵 켜줘"</b>, <b>"사진 분석"</b>, <b>"외국어 번역"</b>, <b>"구난동의서 열어"</b>, <b>"전화 연결"</b>까지 앱의 모든 화면과 실행을 말만으로 처리합니다.<br>
         • <b>주변 소음·회의 무음 모드</b>: 여러 사람 목소리가 겹치면 <b>자동 무음(글자 전용)</b>으로 전환해 방해하지 않으며, 끝내려면 <b>"대화 종료"</b>·<b>"창 닫기"</b>라고 말하거나 버튼을 누르세요.
       </div>
-      <button type="button" onclick="closeGuideSheet();startListening();" style="padding:11px;border:none;border-radius:11px;background:#059669;color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;">🎙️ 실시간 음성대화 바로 시작</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <button type="button" onclick="closeGuideSheet();startListening();" style="padding:11px 6px;border:none;border-radius:11px;background:#059669;color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;">🎙️ 음성대화 바로 시작</button>
+        <button type="button" onclick="closeGuideSheet();var vi=document.getElementById('v-input');if(vi){vi.focus();vi.click();}" style="padding:11px 6px;border:none;border-radius:11px;background:#2563eb;color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;">💬 텍스트 입력창 열기</button>
+      </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>3. 💬 대화창(글로 물어보기) · 양방향 통역</b><br>
         아래 입력칸에 궁금한 점을 직접 적고 <b>보내기</b>를 누르세요. (예: <code>5톤 45km 야간 요금</code>, <code>구난동의서 열어줘</code>)<br>
@@ -13212,11 +13220,18 @@ function openGuideSheet(tabId) {
   var q = document.getElementById('gd-q');
   if (q && !tabId) q.value = '';
   guideTab(tabId || 'install');
+  s.removeAttribute('hidden');
   s.hidden = false;
+  s.style.display = 'flex';
+  try { s.scrollTop = 0; } catch (e) {}
 }
 function closeGuideSheet() {
   var s = document.getElementById('guide-sheet');
-  if (s) s.hidden = true;
+  if (s) {
+    s.setAttribute('hidden', '');
+    s.hidden = true;
+    s.style.display = 'none';
+  }
 }
 </script>
 
