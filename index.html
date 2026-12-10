@@ -15564,6 +15564,15 @@ function appendMapCard(bub, q) {
   var row = bub.querySelector('.bub-acts');
   var box = document.createElement('div');
   box.className = 'bub-map bub-map-links';
+  var kwA = document.createElement('a');
+  kwA.className = 'bub-map-link';
+  kwA.setAttribute('data-kw', '1');
+  kwA.href = 'https://search.naver.com/search.naver?query=' + encodeURIComponent(query);
+  kwA.target = '_blank';
+  kwA.rel = 'noopener';
+  kwA.style.cssText = 'background:#ecfdf5;border-color:#10b981;color:#065f46;font-weight:800;';
+  kwA.textContent = '🟢 네이버 검색 — ' + query;
+  box.appendChild(kwA);
   var links = [
     ['네이버지도', nv],
     ['카카오맵', 'https://map.kakao.com/link/search/' + encodeURIComponent(query)],
@@ -15603,7 +15612,12 @@ function refreshMapCard(bub, q) {
   try { if (lastLat && lastLng) { la = lastLat; lo = lastLng; } } catch (e) {}
   var nv = 'https://map.naver.com/p/search/' + encodeURIComponent(query);
   if (la && lo) nv += '?lng=' + lo + '&lat=' + la;
-  var links = box.querySelectorAll('a.bub-map-link');
+  var kwA = box.querySelector('a.bub-map-link[data-kw="1"]');
+  if (kwA) {
+    kwA.href = 'https://search.naver.com/search.naver?query=' + encodeURIComponent(query);
+    kwA.textContent = '🟢 네이버 검색 — ' + query;
+  }
+  var links = box.querySelectorAll('a.bub-map-link:not([data-kw])');
   if (links[0]) links[0].href = nv;
   if (links[1]) links[1].href = 'https://map.kakao.com/link/search/' + encodeURIComponent(query);
   if (links[2]) {
