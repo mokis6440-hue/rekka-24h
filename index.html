@@ -22539,6 +22539,7 @@ function rkHfShutUp() {
 
 function say(text, lang, noBrief) {
   if (typeof rkRtActive !== 'undefined' && rkRtActive) {
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (eSc0) {}
     try {
       if (typeof rkRtDc !== 'undefined' && rkRtDc && rkRtDc.readyState === 'open') {
         var rtTxt = String(noBrief ? text : briefSpeech(text) || text || '').trim();
@@ -23529,7 +23530,7 @@ function rkRtStart() {
             } else if (m.type === 'conversation.item.input_audio_transcription.completed' && m.transcript) {
               var ut = String(m.transcript || '').trim();
               if (ut) {
-                ut = ut.replace(/배송\s*아이시/g, '매송IC').replace(/매송\s*아이시/g, '매송IC').replace(/아이시/g, 'IC').replace(/보통\s*(?:처리하는|차량)/g, '1톤 차량').replace(/오\s*톤/g, '5톤').replace(/삼\s*톤/g, '3톤').replace(/일\s*톤/g, '1톤').replace(/이\s*톤/g, '2톤').replace(/사\s*톤/g, '4톤').replace(/십\s*톤/g, '10톤');
+                ut = ut.replace(/배송\s*(?:IC|아이시|아이씨)/gi, '매송IC').replace(/매송\s*(?:IC|아이시|아이씨)/gi, '매송IC').replace(/켜는\s*(?:요금|비용|견적)/g, '견인 요금').replace(/아이시|아이씨/g, 'IC').replace(/보통\s*(?:처리하는|차량)/g, '1톤 차량').replace(/오\s*톤/g, '5톤').replace(/삼\s*톤/g, '3톤').replace(/일\s*톤/g, '1톤').replace(/이\s*톤/g, '2톤').replace(/사\s*톤/g, '4톤').replace(/십\s*톤/g, '10톤');
                 setRtSub('🗣️ ' + ut);
                 try { if (typeof enterChat === 'function') enterChat(); } catch (eEn) {}
                 addBub('user', ut);
@@ -23539,7 +23540,7 @@ function rkRtStart() {
                   if (navK && typeof rkCmdRun === 'function') { rkCmdRun(navK); return; }
                   var pKind = typeof rkPanelOf === 'function' ? rkPanelOf(ut) : '';
                   if (pKind && typeof rkPanelOpen === 'function') { rkPanelOpen(pKind); return; }
-                  /* v314 — 적재·할증·이어말하기(qctx/rkQuoteCtx/_lastQuoteTier 포함) 전부 respond()로 직행 */
+                  /* v315 — 적재·할증·이어말하기(qctx/rkQuoteCtx/_lastQuoteTier 포함) 전부 respond()로 직행 */
                   var hasPrevQuote = (typeof qctx === 'function' && !!(qctx().tier)) || !!(window._lastQuoteTier) || (typeof rkQuoteCtx !== 'undefined' && !!(rkQuoteCtx && rkQuoteCtx.sec)) || (typeof mem !== 'undefined' && mem && (mem.car || mem.dist || mem.from || mem.to));
                   var isQuoteFollow = (typeof awaiting !== 'undefined' && !!awaiting) || (hasPrevQuote && (/^(?:그럼|그러면|거기서|그거|방금|여기에|거기에|거기다|거기)/.test(ut) || /(?:이면|라면|할증|야간|심야|휴일|적재|톤|킬로|km|까지|계산서|견적서|요금표|이미지로|표로)/i.test(ut)));
                   var isYesterdaySkill = /견인|구난|요금|비용|견적|할증|적재|표준요금|셀프렉카|어부바카|구난동의서|동의서|홈택스|세금계산서|업체\s*등록|출동\s*업체|고객\s*등록|회원\s*등록|날씨|비\s*오|눈\s*오|기온|미세먼지|고속도로|정체|막히|교통|보험사|주유소|충전소|편의점|정비소|카센터|공업사|타이어|병원|약국|맛집|식당|카페|주차장|폐차|이용방법|사용법|표준표|요금표|내비|길안내|티맵|카카오내비|네이버지도|번역/.test(ut);
@@ -23700,8 +23701,9 @@ function rkRtStart() {
                   }
                   if (didLoc) return;
                   if (/요금|견적|계산|표로|톤|km|킬로|키로|티맵|카카오내비|네이버|유튜브|주유소|충전소|편의점|카센터|정비소|타이어|병원|약국|주차장|맛집|식당|화장실|전화|문자|연결|번역|영어|중국어|일본어|베트남|설정해|이력|지워|새로고침|공유|전송/.test(ut) && typeof reply === 'function') {
-                    reply(ut);
+                    reply(ut); return;
                   }
+                  try { dc.send(JSON.stringify({ type: 'response.create' })); } catch (eRc) {}
                 } catch (eAct) {}
               }
             } else if (m.type === 'response.audio_transcript.delta' && m.delta) {
