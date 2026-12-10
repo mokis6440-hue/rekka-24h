@@ -37755,7 +37755,7 @@ function rkEmergRun(text) {
         /* v51(#25633) — 로딩 안내는 위치 카드로 바뀌면 지운다 */
         try { if (rkLocBub && rkLocBub.parentNode) rkLocBub.parentNode.removeChild(rkLocBub); } catch (e) {}
         addBubLoc(lastLat, lastLng, lastAcc);
-        say('현재 위치를 확인했습니다. 안내에 있는 전송 버튼을 누르면 010-4949-1079로 위치 문자를 보내실 수 있습니다.');
+        say('현재 내 위치를 확인했습니다. 필요한 것이 있으면 말씀해 주세요.');
         highlightSms(6000);
       } else {
         reply('위치 권한이 꺼져 있어 확인하지 못했어요. 휴대폰 설정에서 이 페이지의 위치 권한을 허용해 주시면 바로 확인해 드립니다.');
