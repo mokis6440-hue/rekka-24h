@@ -11664,8 +11664,9 @@
   .rg-regs-list { max-height: 200px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 /* v376 — 채팅 시 영상 창 자리만 채팅 답변 창으로 전환 (아래 버튼·대표번호는 유지) */
 body.chatting .tv-ticker { display: flex !important; }
-body.chatting .page > section.bottom,
-body.chatting .bottom > *:not(.toast) { display: block !important; }
+body.chatting .page > section.bottom { display: block !important; }
+body.chatting .bottom > .call-wrap,
+body.chatting .bottom > .call-btn { display: flex !important; }
 body.chatting .bottom .below-toggle,
 body.chatting .bottom .legal-row,
 body.chatting .bottom .install-row { display: none !important; }
