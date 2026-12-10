@@ -17165,7 +17165,10 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   rkQuoteCtx.route = RKDIST_ROUTE || '';
   rkQuoteCtx.target = RKDIST_TARGET || null;     /* v75 — '평택IC까지야'처럼 목적지만 바꿀 때 */
   var hasRecover = !!withCrane || /구난|인양|꺼내|꺼낸|끄집|끄잡|끌어|건져|건진|빼내|빼낸|빼줘|빠진|빠져|빠트|빠뜨|박힌|박혀|처박|쳐박|걸린|걸렸|침수|전복|추락|전도|고립|뒤집|엎어|미끄러|굴러|굴렀|구른|떨어|도랑|논두렁|수렁|진흙|배수로|낭떠러지|가드레일|중앙분리대|화단|연석|올라탄|올라가|얹힌|걸친|끼인|꼈|넘어간|넘어진|넘어졌|크레인|윈치/.test(String(low || ''));
-  var recFee = hasRecover ? (f.crane || 0) : 0;
+  var noWinch = /윈치\s*(미사용|안\s*씀|안씀|안\s*썼|안썼|제외|빼고|없음|사용\s*안)/.test(String(low || ''));
+  var recBase = hasRecover ? (f.crane || 0) : 0;
+  var winchFee = (hasRecover && !noWinch) ? round100(recBase * 0.4) : 0;
+  var recFee = recBase + winchFee;
   var base = r.fare + hb;
   var adj = feeAdj(cond, sec), sum = 0, i, names = [];
   for (i = 0; i < adj.length; i++) {
@@ -17181,7 +17184,7 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
   lastDetail = {kind: 'fee', sec: sec, crane: !!withCrane, risk: risk || null, cond: cond, label: lbl, km: km};
 
   /* 첫 문장: 고객이 말한 차종 | 톤수 → 구간 → 그 거리의 견인 비용 */
-  var money = '견인운임 ' + won0(r.fare) + (hbn ? ' | 하체작업 ' + won0(hb) + (hbn > 1 ? ' (' + hbn + '건)' : '') : ' | 하체작업 제외') + (recFee ? ' | 구난 기본 ' + won0(recFee) : '');
+  var money = '견인운임 ' + won0(r.fare) + (hbn ? ' | 하체작업 ' + won0(hb) + (hbn > 1 ? ' (' + hbn + '건)' : '') : ' | 하체작업 제외') + (recFee ? ' | 구난 ' + won0(recBase) + (winchFee ? ' + 윈치 ' + won0(winchFee) : ' (윈치 제외)') : '');
   var basis = carBasisNote(low);
   var head = feeHeadText(lbl, f, low)
     + '편도 ' + numTxt(km) + 'km 견인 비용은 ' + money + ' | 합계 ' + won0(total) + '입니다.';
@@ -17190,8 +17193,8 @@ function replyFeeKm(sec, km, low, risk, withCrane) {
     rkBulletRow('거리 구간', kmLabel(km, r)),
     hbn ? rkBulletRow('하체작업', f.name + ' 건당 ' + won0(hbFee(sec)) + (hbn > 1 ? ' × ' + hbn + '건 = ' + won0(hb) : ''),
                       '추가 작업 시 건별 고정금액 추가 합산') : '',
-    recFee ? rkBulletRow('구난 작업', f.name + ' 기본 ' + won0(recFee), '침수·인양·특수장비 사용 시 현장 여건에 따라 추가 협의') : '',
-    recFee ? rkBulletRow('윈치 사용 여부', '현장에서 윈치 작업이 필요한지(필요 여부·작업 여건) 알려 주시면 함께 안내해 드립니다') : '',
+    recFee ? rkBulletRow('구난 작업', f.name + ' 기본 ' + won0(recBase) + (winchFee ? ' + 윈치(40%) ' + won0(winchFee) + ' 포함 (소계 ' + won0(recFee) + ')' : ' (윈치 미사용 반영)'), '침수·인양·특수장비 사용 시 현장 여건에 따라 추가 협의') : '',
+    recFee ? rkBulletRow('윈치 확인 알림', (winchFee ? '윈치 사용료가 기본 포함되었습니다. 현장에서 윈치 미사용 시 "윈치 안 씀"으로 추가 답변해 주시면 최종 요금에서 차감 반영합니다.' : '윈치 미사용으로 최종 요금에 반영되었습니다.')) : '',
     loadLineText(cond, low),
     names.length ? rkBulletRow('할증', names.join(' | ')) : ''
   ]);
