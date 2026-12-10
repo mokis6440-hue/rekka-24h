@@ -11713,9 +11713,11 @@ body.chatting #v-log {
   box-shadow: 0 10px 24px rgba(190, 18, 60, 0.08);
 }
 body.chatting #v-log .bub-acts { display: none !important; }
-/* v392 — 입력칸 터치(kb-open/typing) 순간에도 홈 화면 레이아웃 그대로 100% 유지 (아무것도 숨기지 않음) */
-body.kb-open, body.typing { overflow-y: auto !important; }
-body.kb-open .page, body.typing .page { height: auto !important; min-height: calc(100dvh - 16px) !important; overflow: visible !important; }
+/* v394 — 입력칸 터치(kb-open/typing) 순간에도 홈 화면 레이아웃 그대로 100% 유지 (절대 찌그러지거나 겹치지 않음) */
+body.kb-open, body.typing { height: auto !important; min-height: 100dvh !important; overflow-y: auto !important; }
+body.kb-open .page, body.typing .page { height: auto !important; min-height: calc(100dvh - 16px) !important; max-height: none !important; overflow: visible !important; }
+body.kb-open .center, body.typing .center { flex: 0 0 auto !important; }
+body.kb-open:not(.chatting) .orb-zone, body.typing:not(.chatting) .orb-zone { flex-direction: column !important; align-items: stretch !important; width: 100% !important; margin: 0 !important; }
 body.kb-open .tv-ticker, body.typing .tv-ticker,
 body.kb-open .tv-frame, body.typing .tv-frame,
 body.kb-open .tv-vol, body.typing .tv-vol,
