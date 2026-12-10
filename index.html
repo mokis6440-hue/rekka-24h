@@ -21339,9 +21339,24 @@ function addBubLoc(lat, lng, acc) {
   d.className = 'bub ai';
   appendBubX(d);
   var head = document.createElement('div');
-  head.textContent = '📍 현재 위치를 확인했습니다.\n위도 ' + lat + ' | 경도 ' + lng + (acc ? ' | 정확도 약 ' + acc + 'm' : '')
+  var initPlace = (typeof lastPlace !== 'undefined' && lastPlace) ? String(lastPlace).trim() : '';
+  head.textContent = (initPlace ? ('📍 현재 위치: ' + initPlace) : '📍 현재 위치를 확인하고 있습니다…')
+    + (acc ? ' (정확도 약 ' + acc + 'm)' : '')
     + '\n연결 시각: ' + timeContext().label + '\n' + LIFE_TAIL;
   d.appendChild(head);
+  if (!initPlace && lat && lng) {
+    fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng) + '&accept-language=ko')
+      .then(function (r) { return r.json(); })
+      .then(function (gj) {
+        var ad = (gj && gj.address) || {};
+        var parts = [ad.province || ad.city || '', ad.borough || ad.county || ad.city_district || '', ad.quarter || ad.suburb || ad.neighbourhood || ad.village || ad.town || '', ad.road || ''].filter(Boolean);
+        var resAddr = parts.length ? parts.join(' ') : (gj && gj.display_name ? String(gj.display_name).split(',').slice(0, 3).reverse().join(' ').trim() : '');
+        if (resAddr) {
+          try { lastPlace = resAddr; } catch (eP) {}
+          head.textContent = '📍 현재 위치: ' + resAddr + (acc ? ' (정확도 약 ' + acc + 'm)' : '') + '\n연결 시각: ' + timeContext().label + '\n' + LIFE_TAIL;
+        }
+      }).catch(function () {});
+  }
   var wxLine = document.createElement('div');
   wxLine.className = 'wx-line';
   wxLine.textContent = wxText() ? ('기상: ' + wxText() + (wxNow.bad ? ' (악천후 할증 대상)' : '')) : '기상 확인 중…';
@@ -21393,7 +21408,7 @@ function addBubLoc(lat, lng, acc) {
   dirBox.style.cssText = 'display:flex;gap:6px;width:100%;margin-top:6px;';
   var dirInp = document.createElement('input');
   dirInp.type = 'text';
-  dirInp.placeholder = '이름(홍길동) 또는 번호 직접 입력';
+  dirInp.placeholder = '이름(홍길동) · 번호 입력';
   dirInp.setAttribute('aria-label', '위치 보낼 이름 또는 전화번호 직접 입력');
   dirInp.style.cssText = 'flex:1;min-width:0;padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:700;background:#fff;color:#0f172a;';
   var dirBtn = document.createElement('button');
@@ -23491,7 +23506,7 @@ function rkShowMyLocationChat() {
       dirRow.style.cssText = 'display:flex;gap:6px;width:100%;margin-top:2px;';
       var dInp = document.createElement('input');
       dInp.type = 'text';
-      dInp.placeholder = '이름(홍길동) 또는 번호 직접 입력';
+      dInp.placeholder = '이름(홍길동) · 번호 입력';
       dInp.style.cssText = 'flex:1;min-width:0;padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:700;background:#fff;color:#0f172a;';
       var dBtn = document.createElement('button');
       dBtn.type = 'button';
