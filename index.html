@@ -21803,6 +21803,13 @@ function speak(text, lang, onDone) {
     var code = lang || 'ko-KR';
     var isKo = /^ko/i.test(code);
     var clean = speechFriendly(text);
+    if (isKo && clean) {
+      var koD = ['공','일','이','삼','사','오','육','칠','팔','구'];
+      clean = clean.replace(/\b(0\d{1,2}|1\d{3})[-\s](\d{3,4})(?:[-\s](\d{4}))?\b/g, function (_, a, b, c) {
+        var conv = function (s) { return String(s).split('').map(function (ch) { return koD[Number(ch)] || ch; }).join(''); };
+        return conv(a) + ', ' + conv(b) + (c ? ', ' + conv(c) : '');
+      });
+    }
     if (!clean) return;
     try { window._speakAll = clean; } catch (eSa77) {}   /* v77 — 에코 판별용 '이번에 읽은 전체 문장' */
     var chunks = splitForSpeech(clean);
