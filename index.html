@@ -2025,8 +2025,8 @@
   .bub.ai.hello {
     color: #ffffff;
     opacity: 1;
-    padding: 20px 16px;
-    min-height: 118px;
+    padding: 22px 16px;
+    min-height: 132px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -2077,12 +2077,12 @@
   @keyframes helloPaneIn { from { opacity: .62; } to { opacity: 1; } }
   .bub.ai.hello .hello-line {
     display: inline-block;
-    margin-top: 5px;
-    font-family: 'Nanum Pen Script', 'Nanum Brush Script', 'Segoe Script', 'Comic Sans MS', cursive;
-    font-weight: 700;
-    font-size: clamp(19px, 5.6vw, 23px);
-    line-height: 1.5;
-    letter-spacing: 0.1px;
+    margin-top: 6px;
+    font-family: inherit;                 /* v480 — 사진 위에서 선명하게 읽히도록 손글씨 → 기본 글꼴 굵게 */
+    font-weight: 800;
+    font-size: clamp(15.5px, 4.4vw, 20px);
+    line-height: 1.45;
+    letter-spacing: -0.2px;
     color: #ffffff;
     -webkit-text-fill-color: #ffffff;
     opacity: 1;
