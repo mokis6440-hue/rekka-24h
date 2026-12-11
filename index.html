@@ -52110,7 +52110,11 @@ function rkDrvRec() {
   var rec = null;
   try { rec = JSON.parse(localStorage.getItem('rk-partner-last-v1') || 'null'); } catch (e0) { rec = null; }
   var st = rkDrvStore();
-  var id = String((rec && rec.id) || st.id || '');
+  var id = String((rec && rec.id) || '');
+  /* v515 — 등록 직후에는 마지막 업체 기록에 서버 id 가 없다. 이 폰의 ‘내 업체’ 표시에서 id 를 찾는다. */
+  if (!id && rec) { try { id = String(rkPrtMineId(rec) || ''); } catch (e1) {} }
+  if (!id) id = String(st.id || '');
+  if (id && st.id !== id) { st.id = id; rkDrvSave(st); }
   return {
     id: id,
     no: String((rec && rec.no) || ''),
