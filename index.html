@@ -48586,14 +48586,16 @@ function prtEditSaved() {
   var b = {};
   try { b = prtLoadAll(); } catch (e) { b = {}; }
   var last = rkPrtLastRec();
-  if (!(b.name || b.no || b.tel || b.mobile || b.truck)) {
+  var base = (last && (last.name || last.no || last.tel || last.mobile || last.truck)) ? last : b;
+  if (!(base.name || base.no || base.tel || base.mobile || base.truck)) {
     try { setToast('고칠 업체가 아직 없어요. 먼저 등록해 주세요.'); } catch (e1) {}
     return false;
   }
   var rec = {};
   for (var k in b) rec[k] = b[k];
-  if (last) { for (var k2 in last) if (last[k2] && !rec[k2]) rec[k2] = last[k2]; }
-  try { rec.kind = rkPrtKind || (last && last.kind) || ''; } catch (e3) {}
+  /* v514 — 카드에 보이는 ‘방금 저장한 업체’가 우선, 빈 칸만 계산서용 사업자 정보로 메운다 */
+  for (var k2 in base) if (base[k2]) rec[k2] = base[k2];
+  try { rec.kind = base.kind || rkPrtKind || ''; } catch (e3) {}
   return rkPrtEditRec(rec);
 }
 /* 이 폰 목록에서 빼기(서버 삭제가 확인된 뒤 부른다) */
