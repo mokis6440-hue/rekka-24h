@@ -10342,6 +10342,20 @@
   .rg-telbox input:focus { outline: none; border-color: #b91c1c; box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.16); }
   .rg-telbox-hint { display: block; margin-top: 5px; font-size: 10.2px; font-weight: 800; color: #8a6a75; line-height: 1.45; word-break: keep-all; }
   .rg-telbox-hint b { color: #b91c1c; }
+  /* ══ v514 — 📞 대표번호 · 📱 폰번호(휴대폰) 두 칸 (버튼 하나로 저장, 둘 중 하나만 써도 된다) ══ */
+  .rg-telbox-l + .rg-telbox-l { margin-top: 9px; }
+  .rg-telbox-l.mb .rg-telbox-t { color: #075985; }
+  .rg-telbox-l.mb input { border-color: #0284c7; }
+  .rg-telbox-l.mb input::placeholder { color: #9ab; }
+  .rg-telbox-l.mb input:focus { border-color: #0369a1; box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.16); }
+  .rg-fixrow.two { grid-template-columns: 1fr 1fr; }
+  /* 내가 등록한 업체 카드의 ✏️ 수정 · 🗑️ 삭제 (남의 업체에는 안 보인다) */
+  .shs-mine { display: flex; gap: 5px; margin-top: 5px; }
+  .shs-mine button { flex: 1; padding: 8px 4px; border-radius: 9px; border: 1.4px solid #93c5fd;
+    background-image: linear-gradient(#eff6ff, #dbeafe); color: #1d4ed8; font-family: inherit;
+    font-size: 12px; font-weight: 900; letter-spacing: -.3px; cursor: pointer; }
+  .shs-mine button.del { border-color: #fca5a5; background-image: linear-gradient(#fef2f2, #fee2e2); color: #b91c1c; }
+  .shs-mine button:active { transform: translateY(1px); }
   .rg-fixrow { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 0 0 9px; }
   .rg-fix { min-height: 46px; padding: 8px 4px; border-radius: 12px; border: 1.5px solid #cbd5e1;
     background-image: linear-gradient(#fff, #f8fafc); color: #334155; font-family: inherit;
@@ -15730,12 +15744,15 @@ function bfgFeedback() {
       <div class="rg-ocr-sum" id="pt-ocr-sum" hidden></div>
     </div>
 
-    <!-- ══ v491 — 📞 연락처(전화번호) — 사진 인식 결과 바로 아래, 접히지 않고 항상 보임 ══ -->
+    <!-- ══ v491 — 📞 연락처 → v514 — 📞 대표번호 · 📱 폰번호(휴대폰) 두 칸 ══ -->
     <div class="rg-telbox" id="pt-telbox">
-      <label class="rg-telbox-l" for="pt-tel-quick"><span class="rg-telbox-t">📞 연락처(전화번호) <span class="rg-req">고객 필수</span></span>
-        <input id="pt-tel-quick" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000" aria-required="true" oninput="prtTelLink('quick')">
+      <label class="rg-telbox-l" for="pt-tel-quick"><span class="rg-telbox-t">📞 대표번호 <span class="rg-req">고객 필수</span></span>
+        <input id="pt-tel-quick" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="1599-4984 · 031-000-0000" aria-required="true" oninput="prtTelLink('quick')">
       </label>
-      <span class="rg-telbox-hint">사진으로 자동 입력됩니다 · 고객(자동차등록증)은 <b>연락처가 필수</b>이고, 여기 적으면 아래 수동 입력칸에도 같이 들어갑니다.</span>
+      <label class="rg-telbox-l mb" for="pt-mobile-quick"><span class="rg-telbox-t">📱 폰번호(휴대폰)</span>
+        <input id="pt-mobile-quick" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="010-0000-0000" oninput="prtTelLink('quick')">
+      </label>
+      <span class="rg-telbox-hint">둘 중 <b>하나만 적어도 저장</b>됩니다 · 사진으로 자동 입력됩니다 · 고객(자동차등록증)은 <b>연락처가 필수</b>이고, 여기 적으면 아래 수동 입력칸에도 같이 들어갑니다.</span>
     </div>
 
     <!-- ══ v491 — 🗑️ 지우기·다시 찍기 | ✏️ 내용 수정 | 💾 등록·저장 (한 흐름) ══ -->
@@ -15837,7 +15854,8 @@ function bfgFeedback() {
       <label class="rg-f" for="pt-ceo">대표자<input id="pt-ceo" type="text" autocomplete="off" maxlength="20" placeholder="대표자 성명"></label>
       <label class="rg-f" for="pt-mgr">담당자<input id="pt-mgr" type="text" autocomplete="off" maxlength="20" placeholder="담당자 성명"></label>
       <label class="rg-f" for="pt-no">사업자등록번호<input id="pt-no" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000-00-00000"></label>
-      <label class="rg-f" for="pt-tel"><span>연락처 <span class="rg-req">고객 필수</span></span><input id="pt-tel" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="010-0000-0000" oninput="prtTelLink('manual')"></label>
+      <label class="rg-f" for="pt-tel"><span>📞 대표번호 <span class="rg-req">고객 필수</span></span><input id="pt-tel" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="1599-4984 · 031-000-0000" oninput="prtTelLink('manual')"></label>
+      <label class="rg-f" for="pt-mobile"><span>📱 폰번호(휴대폰)</span><input id="pt-mobile" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="010-0000-0000" oninput="prtTelLink('manual')"></label>
       <label class="rg-f rg-wide" for="pt-email">이메일 (세금계산서 수신)<input id="pt-email" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="예) example@naver.com"></label>
       <label class="rg-f" for="pt-truck">구난형 차량 번호 <span style="font-weight:700;color:#a08a6a;">(렉카·출동업체만)</span><input id="pt-truck" type="text" autocomplete="off" maxlength="16" placeholder="예) 00가0000"></label>
       <label class="rg-f rg-wide" for="pt-area">주 활동 지역<input id="pt-area" type="text" autocomplete="off" maxlength="50" placeholder="예) 경기 안산 · 시흥 · 화성"></label>
@@ -46268,6 +46286,21 @@ function rkOcrTelOf(t) {
   var m = String(t || '').match(/0(?:1[016789]|[2-6][0-9])[\s.\-]?\d{3,4}[\s.\-]?\d{4}/);
   return m ? custNormTel(m[0]) : '';
 }
+/* ══ v514 — 읽은 글자에서 전화번호를 모두 찾아 📞 대표번호 / 📱 폰번호(010) 로 나눈다.
+   010 은 폰번호로, 02·031·1599·1600·1899 같은 번호는 대표번호로 들어간다. ══ */
+function rkOcrTelsOf(t) {
+  var s = String(t || ''), out = { tel: '', mobile: '' }, seen = {}, m;
+  var re = /0(?:1[016789]|[2-6][0-9])[\s.\-]?\d{3,4}[\s.\-]?\d{4}|1[5-8]\d{2}[\s.\-]?\d{4}/g;
+  while ((m = re.exec(s))) {
+    var digits = String(m[0]).replace(/[^0-9]/g, '');
+    if (digits.length < 8 || seen[digits]) continue;
+    seen[digits] = 1;
+    var num = custNormTel(m[0]);
+    if (/^01[016789]/.test(digits)) { if (!out.mobile) out.mobile = num; }
+    else if (!out.tel) out.tel = num;
+  }
+  return out;
+}
 function rkOcrPut(kind, list) {
   var filled = [], i;
   for (i = 0; i < list.length; i++) {
@@ -46318,6 +46351,8 @@ function rkOcrApplyBiz(t) {
   var plate = rkPlateOf(regLines) || rkPlateOf(t);
   var typeV = rkOcrFind(lines, ['업\\s*태']);
   var itemV = rkOcrFind(lines, ['종\\s*목']);
+  var ph = rkOcrTelsOf(t);
+  if (!ph.tel && !ph.mobile) { var old1 = rkOcrTelOf(t); if (old1) ph.tel = old1; }   /* 예전 방식 호환 */
   var filled = rkOcrPut('partner', [
     ['name', name, '상호'],
     ['no', no, '사업자등록번호'],
@@ -46325,7 +46360,8 @@ function rkOcrApplyBiz(t) {
     ['addr', addr, '소재지'],
     ['type', typeV, '업태'],
     ['item', itemV, '종목'],
-    ['tel', rkOcrTelOf(t), '연락처'],
+    ['tel', ph.tel, '📞 대표번호'],
+    ['mobile', ph.mobile, '📱 폰번호'],
     ['truck', plate, '차량번호']
   ]);
   /* v489 — 상호 + 업태 + 종목을 읽어 우리 묶음 분류(식당·한식·고깃집 등)를 자동으로 정한다 */
@@ -47256,24 +47292,33 @@ function custVoiceStart() {
 }
 
 /* ══ 🚚 출동 업체 등록 (계산서 · 구난동의서 사업자 정보와 같은 저장소) ══ */
-var PRT_KEYS = ['name', 'ceo', 'mgr', 'no', 'tel', 'email', 'truck', 'area', 'ton', 'addr', 'type', 'item'];
+var PRT_KEYS = ['name', 'ceo', 'mgr', 'no', 'tel', 'mobile', 'email', 'truck', 'area', 'ton', 'addr', 'type', 'item'];
+var rkPrtEditId = '';   /* v514 — 검색 카드·등록 완료 화면에서 ‘이 업체를 고치는 중’일 때 그 id */
 function prtVal(k) { var e = custE('pt-' + k); return e ? String(e.value == null ? '' : e.value).trim() : ''; }
-function prtSet(k, v) { var e = custE('pt-' + k); if (e) e.value = (v == null ? '' : String(v)); if (k === 'tel') { try { prtTelSync(); } catch (e2) {} } }
-/* v491 — 연락처 두 칸(항상 보이는 칸 ↔ 수동 입력칸)을 서로 동기화한다 */
+function prtSet(k, v) { var e = custE('pt-' + k); if (e) e.value = (v == null ? '' : String(v)); if (k === 'tel' || k === 'mobile') { try { prtTelSync(); } catch (e2) {} } }
+/* v491 — 연락처 두 칸(항상 보이는 칸 ↔ 수동 입력칸)을 서로 동기화한다 · v514 대표번호·폰번호 두 쌍 */
 function prtTelSync() {
   var q = custE('pt-tel-quick'), m = custE('pt-tel');
   if (q && m) q.value = m.value;
+  var q2 = custE('pt-mobile-quick'), m2 = custE('pt-mobile');
+  if (q2 && m2) q2.value = m2.value;
 }
 function prtTelLink(src) {
   var q = custE('pt-tel-quick'), m = custE('pt-tel');
-  if (!q || !m) return;
-  if (src === 'quick') m.value = q.value; else q.value = m.value;
+  var q2 = custE('pt-mobile-quick'), m2 = custE('pt-mobile');
+  if (src === 'quick') {
+    if (q && m) m.value = q.value;
+    if (q2 && m2) m2.value = q2.value;
+  } else {
+    if (q && m) q.value = m.value;
+    if (q2 && m2) q2.value = m2.value;
+  }
 }
 function prtLoadAll() {
   var b = {};
   try { b = bizLoad() || {}; } catch (e) { b = {}; }
   var out = {};
-  ['name', 'ceo', 'mgr', 'no', 'tel', 'addr', 'type', 'item', 'area', 'ton', 'truck', 'kind'].forEach(function (k) {
+  ['name', 'ceo', 'mgr', 'no', 'tel', 'mobile', 'addr', 'type', 'item', 'area', 'ton', 'truck', 'kind'].forEach(function (k) {
     out[k] = b[k] ? String(b[k]) : '';
   });
   if (!out.truck) { try { out.truck = localStorage.getItem(CN_TRUCK_KEY) || ''; } catch (e) {} }
@@ -47561,8 +47606,11 @@ function rkRegsRemember(v) {
   try {
     var rec = {
       name: v.name || '', kind: rkPrtKind || '', ceo: v.ceo || '', no: v.no || '', tel: v.tel || '',
+      mobile: v.mobile || '',
       addr: v.addr || '', area: v.area || '', type: v.type || '', item: v.item || '',
       truck: v.truck || '', ton: v.ton || '',
+      id: String(v.id || rkPrtIdOf(v) || ''),
+      mine: 1,
       photos: rkPhotoLoad('partner').slice(0, 2),
       savedAt: custStamp()
     };
@@ -47575,6 +47623,8 @@ function rkRegsRemember(v) {
       if (old && old.mou) rec.mou = old.mou;
     } catch (e0) {}
     rkRegsUpsert(rec);
+    /* v514 — 이 폰에서 등록한 업체로 표시(검색 카드에 ✏️ 수정 · 🗑️ 삭제) */
+    try { rkPrtMineSet(rec, rec.id || ''); } catch (eMine) {}
     return rec;
   } catch (e) { return null; }
 }
@@ -47588,7 +47638,8 @@ function rkRegsSmsBody() {
   L.push('• 상호: ' + (v.name || (custVal('pt-name') || '(없음)')));
   if (v.no) L.push('• 사업자등록번호: ' + v.no);
   if (v.ceo) L.push('• 대표자: ' + v.ceo);
-  if (v.tel) L.push('• 연락처: ' + v.tel);
+  if (v.tel) L.push('• 📞 대표번호: ' + v.tel);
+  if (v.mobile) L.push('• 📱 폰번호: ' + v.mobile);
   if (v.addr) L.push('• 주소: ' + v.addr + (v.area ? ' (활동 ' + v.area + ')' : ''));
   if (v.type || v.item) L.push('• 업태·종목: ' + [v.type, v.item].filter(Boolean).join(' · '));
   if (v.truck) L.push('• 구난차량: ' + v.truck);
@@ -47678,10 +47729,55 @@ function rkShopShareEl(el) {
   if (!el) return false;
   return rkShopShare(el.getAttribute('data-url'), el.getAttribute('data-nm'));
 }
+/* ══ v514 — ✏️ 내가 등록한 업체 표시 · 🗑️ 삭제
+   서버에서 당겨온 남의 업체와 구분해야 ‘수정·삭제’ 버튼이 내 업체에만 뜬다.
+   이 폰에서 실제로 저장한 업체만 여기에 기록한다(불러오기로는 절대 안 넣는다). ══ */
+var RK_MY_PRT_KEY = 'rk-prt-mine-v1';
+function rkPrtMineLoad() {
+  try {
+    var o = JSON.parse(localStorage.getItem(RK_MY_PRT_KEY) || '{}');
+    return (o && typeof o === 'object' && !(o instanceof Array)) ? o : {};
+  } catch (e) { return {}; }
+}
+function rkPrtMineSave(o) { try { localStorage.setItem(RK_MY_PRT_KEY, JSON.stringify(o || {})); } catch (e) {} }
+function rkPrtMineSet(r, id) {
+  if (!r) return;
+  var k = rkPrtIdKey(r);
+  if (!k) return;
+  var o = rkPrtMineLoad();
+  o[k] = String(id || rkPrtMineId(r) || '');
+  rkPrtMineSave(o);
+}
+function rkPrtMineId(r) { try { return String(rkPrtMineLoad()[rkPrtIdKey(r)] || ''); } catch (e) { return ''; } }
+function rkPrtIsMine(r) {
+  if (!r) return false;
+  var k = rkPrtIdKey(r);
+  if (!k) return false;
+  return rkPrtMineLoad().hasOwnProperty(k);
+}
+function rkPrtMineDel(r) {
+  var k = rkPrtIdKey(r);
+  var o = rkPrtMineLoad();
+  if (o.hasOwnProperty(k)) { delete o[k]; rkPrtMineSave(o); }
+}
+/* 이미 v512~v513 에 등록해 둔 내 업체 — 마지막으로 저장한 업체 1곳은 내 것으로 이어받는다 */
+(function () {
+  try {
+    if (localStorage.getItem(RK_MY_PRT_KEY) !== null) return;
+    var last = null;
+    try { last = JSON.parse(localStorage.getItem(RK_PRT_LAST_KEY) || 'null'); } catch (e0) { last = null; }
+    var o = {};
+    if (last && (last.name || last.no || last.tel)) {
+      var k = rkPrtIdKey(last);
+      if (k) o[k] = rkPrtIdOf(last) || '';
+    }
+    rkPrtMineSave(o);
+  } catch (e) {}
+})();
 var RK_PARTNERS_API = RK_AI_URL + '/api/partners';
 var RK_PRT_LAST_KEY = 'rk-partner-last-v1';   /* 마지막으로 등록한 업체 — 내 계산서 정보(BIZ_KEY)와 따로 둔다 */
 var rkSrv = { at: 0, busy: false, count: 0, ok: false, err: '', upAt: 0 };
-var RK_SRV_FIELDS = ['name', 'kind', 'type', 'item', 'area', 'addr', 'tel', 'truck', 'ton', 'ceo', 'mgr', 'no'];
+var RK_SRV_FIELDS = ['name', 'kind', 'type', 'item', 'area', 'addr', 'tel', 'mobile', 'truck', 'ton', 'ceo', 'mgr', 'no'];
 /* 서버가 돌려준 업체 1곳 → 이 폰 목록 모양 */
 function rkSrvRec(r) {
   var rec = {
@@ -47690,6 +47786,7 @@ function rkSrvRec(r) {
     no: String((r && r.no) || ''), tel: String((r && r.tel) || ''), addr: String((r && r.addr) || ''),
     area: String((r && r.area) || ''), type: String((r && r.type) || ''), item: String((r && r.item) || ''),
     truck: String((r && r.truck) || ''), ton: String((r && r.ton) || ''),
+    mobile: String((r && r.mobile) || ''),
     savedAt: String((r && r.saved_at) || '') || custStamp(), srv: 1
   };
   if (r && r.mou) rec.mou = true;
@@ -47765,6 +47862,9 @@ function rkSrvBody(rec, photo) {
   var b = {};
   if (!rec) return b;
   RK_SRV_FIELDS.forEach(function (f) { if (rec[f]) b[f] = String(rec[f]); });
+  /* v514 — 이미 서버에 있는 내 업체면 id 를 함께 보낸다(새로 만들지 않고 그 업체를 고침) */
+  var pid = String(rec.id || '');
+  if (pid) b.id = pid;
   if (rec.mou) b.mou = 1;
   if (photo) b.photo = photo;
   return b;
@@ -48039,12 +48139,19 @@ function rkShsCard(r) {
   var name = String(r.name || '(상호 없음)');
   var kind = String(r.kind || '');
   var telRaw = String(r.tel || '').replace(/[^0-9+]/g, '');
+  var mobRaw = String(r.mobile || '').replace(/[^0-9+]/g, '');   /* v514 — 📱 폰번호 */
   var ph = (r.photos && r.photos[0]) ? '<img src="' + r.photos[0] + '" alt="' + rkShsEsc(name) + ' 사진" loading="lazy" onerror="rkpImgFail(this)">' : '';
   var mapQ = encodeURIComponent(name + (r.addr ? ' ' + r.addr : (r.area ? ' ' + r.area : '')));
   var shopUrl = rkShopPageUrl(r);   /* v511 — /shop/{id} 전용 홍보 페이지 */
   var call = telRaw
-    ? '<a class="rkp-tel" href="tel:' + telRaw + '" aria-label="' + rkShsEsc(name) + ' 전화 연결">📞 전화 연결</a>'
-    : '<a class="rkp-tel off" href="https://search.naver.com/search.naver?query=' + encodeURIComponent(name + ' 전화번호') + '" target="_blank" rel="noopener">📞 번호 확인</a>';
+    ? '<a class="rkp-tel" href="tel:' + telRaw + '" aria-label="' + rkShsEsc(name) + ' 전화 연결">' + (mobRaw ? '📞 대표' : '📞 전화 연결') + '</a>'
+    : (mobRaw
+      ? '<a class="rkp-tel" href="tel:' + mobRaw + '" aria-label="' + rkShsEsc(name) + ' 휴대폰 연결">📞 전화 연결</a>'
+      : '<a class="rkp-tel off" href="https://search.naver.com/search.naver?query=' + encodeURIComponent(name + ' 전화번호') + '" target="_blank" rel="noopener">📞 번호 확인</a>');
+  /* v514 — 폰번호가 따로 있으면 휴대폰 버튼을 하나 더 */
+  var callMb = (mobRaw && telRaw && mobRaw !== telRaw)
+    ? '<a class="rkp-tel" href="tel:' + mobRaw + '" aria-label="' + rkShsEsc(name) + ' 휴대폰 연결">📱 휴대폰</a>'
+    : '';
   /* v512 — 이름 아래 뱃지(⭐ 등록 업체 · 공식 1순위) + 특징/지역/주소 3줄 */
   var badges = '<span class="shs-badge">⭐ 등록 업체</span>'
     + (rkOfficialIs(r) ? '<span class="shs-badge mou">렉카연대 공식 1순위</span>' : '')
@@ -48057,7 +48164,10 @@ function rkShsCard(r) {
   if (r.area) lines.push(r.area);
   if (r.addr) lines.push(r.addr);
   else if (r.tel) lines.push('📞 ' + r.tel);
+  else if (r.mobile) lines.push('📱 ' + r.mobile);
   lines = lines.slice(0, 3);
+  var myKey = rkShsEsc(rkPrtIdKey(r));
+  var mine = (function () { try { return rkPrtIsMine(r); } catch (e) { return false; } })();
   return '<div class="shs-item' + (r.mou ? ' mou' : '') + '">'
     + '<div class="shs-body">'
     + '<span class="shs-photo' + (ph ? '' : ' noimg') + '" data-ico="🏪">' + ph + '</span>'
@@ -48066,14 +48176,36 @@ function rkShsCard(r) {
     + '<span class="shs-badges">' + badges + '</span>'
     + (lines.length ? '<ul class="rkp-fr">' + lines.map(function (l) { return '<li>' + rkShsEsc(l) + '</li>'; }).join('') + '</ul>' : '')
     + '</div></div>'
-    + '<div class="shs-acts">' + call
+    + '<div class="shs-acts">' + call + callMb
     + '<a class="shs-map" href="https://map.naver.com/p/search/' + mapQ + '" target="_blank" rel="noopener">🗺️ 지도</a>'
     + '</div>'
     /* v511 — 사장님이 카톡·블로그·당근에 바로 붙일 전용 홍보 페이지 링크 */
     + (shopUrl
       ? '<div class="shs-promo-row"><button type="button" class="shs-promo" data-url="' + rkShsEsc(shopUrl) + '" data-nm="' + rkShsEsc(name) + '" onclick="return rkShopShareEl(this)">🔗 홍보 링크 공유·복사</button><a class="shs-promo open" href="' + rkShsEsc(shopUrl) + '" target="_blank" rel="noopener" aria-label="' + rkShsEsc(name) + ' 홍보 페이지 열기">페이지 보기</a></div>'
       : '<div class="shs-promo-row"><span class="shs-promo open" style="flex:1">🔗 홍보 페이지는 서버 등록 후 자동으로 만들어집니다</span></div>')
+    /* v514 — 내가 등록한 업체만 ✏️ 수정 · 🗑️ 삭제 (남의 업체에는 절대 안 보인다) */
+    + (mine
+      ? '<div class="shs-mine"><button type="button" data-rk="' + myKey + '" onclick="return rkShsEdit(this)">✏️ 수정</button>'
+        + '<button type="button" class="del" data-rk="' + myKey + '" onclick="return rkShsDelete(this)">🗑️ 삭제</button></div>'
+      : '')
     + '</div>';
+}
+/* 카드의 data-rk 로 이 폰 목록에서 그 업체를 찾는다(카드가 다시 그려져도 안전) */
+function rkShsRecByKey(k) {
+  var a = rkRegsLoad(), i;
+  for (i = 0; i < a.length; i++) { if (rkPrtIdKey(a[i]) === k) return a[i]; }
+  return null;
+}
+function rkShsEdit(btn) {
+  var rec = rkShsRecByKey(btn ? String(btn.getAttribute('data-rk') || '') : '');
+  if (!rec) { try { setToast('업체 정보를 다시 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'); } catch (e) {} return false; }
+  if (!rkPrtIsMine(rec)) { try { setToast('이 폰에서 등록한 업체만 수정할 수 있어요.'); } catch (e2) {} return false; }
+  return rkPrtEditRec(rec);
+}
+function rkShsDelete(btn) {
+  var rec = rkShsRecByKey(btn ? String(btn.getAttribute('data-rk') || '') : '');
+  if (!rec) { try { setToast('업체 정보를 다시 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'); } catch (e) {} return false; }
+  return rkPrtConfirmDelete(rec);
 }
 function rkShsRender() {
   var list = custE('shs-list'), n = custE('shs-n');
@@ -48228,6 +48360,8 @@ function prtSavedView() {
   if (b.kind) L.push('<span>🏷️ 업종 ' + custEsc(b.kind) + '</span>');
   if (b.truck) L.push('<span>구난형 차량 ' + custEsc(b.truck) + '</span>');
   if (b.no) L.push('<span>사업자등록번호 ' + custEsc(b.no) + '</span>');
+  if (b.tel) L.push('<span>📞 대표번호 ' + custEsc(b.tel) + '</span>');
+  if (b.mobile) L.push('<span>📱 폰번호 ' + custEsc(b.mobile) + '</span>');
   var t = [];
   if (b.area) t.push('활동 ' + b.area);
   if (b.ton) t.push('톤수 ' + b.ton);
@@ -48259,6 +48393,11 @@ function prtSavedView() {
   /* v513 — 등록 직후에도 장점과 솔직한 현실을 같이 보여 준다 */
   L.push('<div class="rg-shop-honest"><b>✅ 좋은 점</b> — 사업자등록증 사진 1장 · 10초 · 0원, AI 추천, 전용 홈페이지, 카톡·당근·블로그 원터치 공유.<br>'
     + '<b>🙏 솔직히</b> — 앱 안 검색은 24시 앱을 쓰는 손님 기준이고, 네이버·구글 같은 외부 검색은 검색엔진 색인이 쌓이면서 서서히 커집니다. 위 🔗 홍보 링크를 카톡·당근·블로그에 같이 붙여 쓰시면 손님 연결이 훨씬 빨라집니다.</div>');
+  /* v514 — ✏️ 정보 수정 · 다시 저장 / 🗑️ 삭제 (이 폰에서 등록한 내 업체라서 보인다) */
+  L.push('<div class="rg-fixrow two" style="margin-top:8px">'
+    + '<button type="button" class="rg-fix edit" onclick="prtEditSaved()" aria-label="저장한 업체 정보를 입력칸으로 다시 불러와 고치고 다시 저장">✏️ 정보 수정 · 다시 저장</button>'
+    + '<button type="button" class="rg-fix del" onclick="prtDeleteSaved()" aria-label="이 폰에서 등록한 이 업체를 삭제 — 전용 홍보 페이지도 함께 내려갑니다">🗑️ 삭제</button>'
+    + '</div>');
   body.innerHTML = L.join('');
 }
 function prtFillForm() {
@@ -48348,10 +48487,20 @@ function prtSave() {
     try { consentBizView(); consentRefresh(); } catch (e) {}
   }
   var rkRegRec = null;
-  try { rkRegRec = rkRegsRemember(v); } catch (eReg) {}
+  try { rkRegRec = rkRegsRemember(v); } catch (eReg) {}  /* v514 — 이미 서버에 올린 내 업체면 id 를 함께 보낸다(새 업체가 아니라 그 업체를 고침 · 홍보 페이지 주소 그대로) */
+  try {
+    var _pid = String(rkPrtEditId || rkPrtIdOf(v) || rkPrtMineId(v) || '');
+    if (_pid) { v.id = _pid; if (rkRegRec && !rkRegRec.id) rkRegRec.id = _pid; }
+  } catch (ePid) {}
   /* 전국 공용 목록(서버)에도 올린다 — 실패해도 이 폰 저장은 그대로 남는다 */
   try {
-    rkSrvPushOne(rkRegRec || v, true, function () {
+    rkSrvPushOne(rkRegRec || v, true, function (ok, j) {
+      try {
+        if (ok && j && j.id) {
+          rkPrtMineSet(rkRegRec || v, j.id);
+          if (rkRegRec) { rkRegRec.id = String(j.id); try { rkRegsUpsert(rkRegRec); } catch (eU) {} }
+        }
+      } catch (eM) {}
       try { prtSavedView(); } catch (eP0) {}
       try { rkShsRender(); } catch (eP1) {}
     });
@@ -48372,6 +48521,7 @@ function prtSave() {
     + (kdSaved ? ' 🔍 업체·매장 검색에서 ‘' + kdSaved + '’·상호·지역으로 찾으면 가장 먼저 나옵니다.' : '')
     + (rkMine && /렉카|견인|정비|카센터|타이어|폐차|렌트|탑송|열쇠|배터리|밧데리|셀프렉카|중고차|세차|화물/.test(kdSaved) ? ' 표준요금계산서·구난동의서에도 바로 반영됩니다.' : ''));
   try { rkRegsSmsNotify(false); } catch (eSms) {}
+  try { rkPrtEditId = ''; } catch (ePE) {}
   try { setToast('업체·매장을 저장했어요. 검색 탭에서 바로 찾을 수 있습니다.'); } catch (e) {}
   try { rkShsRender(); } catch (eShs) {}
   if (window.__rkStat) { try { window.__rkStat('partner_save', '등록'); } catch (e) {} }
@@ -48382,7 +48532,7 @@ function prtSave() {
       body: JSON.stringify({
         type: 'partner',
         name: v.ceo || '',
-        phone: v.tel || '',
+        phone: v.tel || v.mobile || '',
         company: v.name || '',
         area: v.addr || '',
         kind: v.kind || '',
@@ -48394,9 +48544,133 @@ function prtSave() {
 function prtFormClear() {
   PRT_KEYS.forEach(function (k) { prtSet(k, ''); });
   rkPrtKind = '';
+  try { rkPrtEditId = ''; } catch (e0) {}
   prtKindSync();
   prtTonsSync();
   custState('pt-state', '입력칸을 비웠어요. 저장된 업체 정보는 그대로 남아 있습니다.');
+}
+/* ══ v514 — ✏️ 정보 수정 · 다시 저장 / 🗑️ 삭제 ══
+   등록 완료 화면과 내 업체 카드에서 부른다. 남의 업체에는 이 버튼이 생기지 않는다. */
+function rkPrtEditRec(rec) {
+  if (!rec) return false;
+  try { openPartnerReg(); } catch (e) {}
+  PRT_KEYS.forEach(function (k) { prtSet(k, rec[k] == null ? '' : rec[k]); });
+  rkPrtKind = String(rec.kind || '');
+  try { prtKindSync(); } catch (e2) {}
+  try { prtTonsSync(); } catch (e3) {}
+  try { rkManualSet('partner', true); } catch (e4) {}
+  try { rkPrtEditId = String(rec.id || rkPrtIdOf(rec) || rkPrtMineId(rec) || ''); } catch (e5) {}
+  try { prtSavedView(); } catch (e6) {}
+  var e = custE('pt-name');
+  if (e) {
+    try { e.scrollIntoView({block: 'center'}); } catch (x1) {}
+    try { e.focus({preventScroll: true}); } catch (x2) {}
+  }
+  custState('pt-state', '✏️ 저장한 내용을 입력칸에 불러왔어요. 고친 뒤 💾 등록·저장을 누르면 같은 업체(홍보 페이지 주소 그대로)로 갱신됩니다.', false);
+  try { setToast('✏️ 고친 뒤 💾 등록·저장을 누르면 같은 업체로 갱신됩니다.'); } catch (x3) {}
+  return true;
+}
+function prtEditSaved() {
+  var b = {};
+  try { b = prtLoadAll(); } catch (e) { b = {}; }
+  if (!(b.name || b.no || b.tel || b.mobile || b.truck)) {
+    try { setToast('고칠 업체가 아직 없어요. 먼저 등록해 주세요.'); } catch (e1) {}
+    return false;
+  }
+  var last = null;
+  try { last = JSON.parse(localStorage.getItem(RK_PRT_LAST_KEY) || 'null'); } catch (e2) { last = null; }
+  var rec = {};
+  for (var k in b) rec[k] = b[k];
+  if (last) { for (var k2 in last) if (last[k2] && !rec[k2]) rec[k2] = last[k2]; }
+  try { rec.kind = rkPrtKind || (last && last.kind) || ''; } catch (e3) {}
+  return rkPrtEditRec(rec);
+}
+/* 이 폰 목록에서 빼기(서버 삭제가 확인된 뒤 부른다) */
+function rkRegsForget(r) {
+  if (!r) return false;
+  try {
+    var key = rkPrtIdKey(r);
+    rkRegsSave(rkRegsLoad().filter(function (x) { return rkPrtIdKey(x) !== key; }));
+  } catch (e0) {}
+  try { rkPrtMineDel(r); } catch (e1) {}
+  try {
+    var o = rkPrtIdsLoad();
+    if (o[rkPrtIdKey(r)]) { delete o[rkPrtIdKey(r)]; localStorage.setItem(RK_PRT_IDS_KEY, JSON.stringify(o)); }
+  } catch (e2) {}
+  try { localStorage.removeItem(RK_PRT_LAST_KEY); } catch (e3) {}
+  /* 내 사업자 정보(계산서·구난동의서용)까지 같은 업체면 함께 비운다 — 지운 업체가 저장된 카드에 남지 않게 */
+  try {
+    var biz = bizLoad() || {};
+    var dg = function (v) { return String(v == null ? '' : v).replace(/[^0-9]/g, ''); };
+    var same = false;
+    if (dg(biz.no) && dg(r.no)) same = dg(biz.no) === dg(r.no);
+    else if (biz.name && r.name) same = String(biz.name).replace(/\s+/g, '') === String(r.name).replace(/\s+/g, '');
+    if (same) localStorage.removeItem(BIZ_KEY);
+  } catch (e4) {}
+  return true;
+}
+/* 서버에서 내 업체 내리기 — id 와 사업자등록번호(또는 상호·전화)가 함께 가야 삭제된다 */
+function rkPrtDeleteRemote(r, cb) {
+  var id = String((r && (r.id || rkPrtIdOf(r) || rkPrtMineId(r))) || '');
+  if (!id) { if (cb) cb(false, { error: 'no_id' }); return; }
+  var body = { id: id, no: String(r.no || ''), tel: String(r.tel || ''), mobile: String(r.mobile || ''), name: String(r.name || '') };
+  try {
+    fetch(RK_PARTNERS_API + '/delete', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+      body: JSON.stringify(body)
+    }).then(function (x) { return x && x.ok ? x.json() : null; })
+      .then(function (j) { if (cb) cb(!!(j && j.ok), j); })
+      .catch(function () { if (cb) cb(false, null); });
+  } catch (e) { if (cb) cb(false, null); }
+}
+function prtDeleteSaved() {
+  var b = {};
+  try { b = prtLoadAll(); } catch (e) { b = {}; }
+  var last = null;
+  try { last = JSON.parse(localStorage.getItem(RK_PRT_LAST_KEY) || 'null'); } catch (e2) { last = null; }
+  var rec = {};
+  for (var k in b) rec[k] = b[k];
+  if (last) { for (var k2 in last) if (last[k2] && !rec[k2]) rec[k2] = last[k2]; }
+  if (!(rec.name || rec.no || rec.tel || rec.mobile || rec.truck)) {
+    try { setToast('삭제할 업체가 아직 없어요.'); } catch (e3) {}
+    return false;
+  }
+  return rkPrtConfirmDelete(rec);
+}
+function rkPrtConfirmDelete(rec) {
+  if (!rec) return false;
+  if (!rkPrtIsMine(rec) && !(rec.mine)) {
+    try { setToast('이 폰에서 등록한 업체만 삭제할 수 있어요.'); } catch (e0) {}
+    return false;
+  }
+  var nm = String(rec.name || '내 업체');
+  var id = String(rec.id || rkPrtIdOf(rec) || rkPrtMineId(rec) || '');
+  var url = id ? (RK_SHOP_BASE + encodeURIComponent(id)) : '';
+  var msg = '정말 삭제할까요?\n‘' + nm + '’\n'
+    + (url ? '전용 홍보 페이지(' + url + ')도 함께 내려갑니다.\n' : '')
+    + '(이 폰 목록과 전국 공용 검색 목록에서 함께 지웁니다) ';
+  var ok = true;
+  try { ok = window.confirm(msg); } catch (e) { ok = true; }
+  if (!ok) return false;
+  try { setToast('🗑️ 삭제하는 중…'); } catch (e2) {}
+  var finish = function (okDel, j) {
+    var notFound = !!(j && (j.note === 'not_found' || j.removed === 0));
+    if (!okDel && !notFound) {
+      try { setToast('서버 삭제를 못 했어요(' + ((j && j.error) || '연결 실패') + '). 인터넷 연결을 확인하고 다시 눌러 주세요.'); } catch (e3) {}
+      return;
+    }
+    try { rkRegsForget(rec); } catch (e4) {}
+    try { rkRegsRender(); } catch (e5) {}
+    try { prtFormClear(); } catch (e6) {}
+    try { prtSavedView(); } catch (e7) {}
+    try { rkShsRender(); } catch (e8) {}
+    custState('pt-state', '🗑️ ‘' + nm + '’ 삭제했어요. 전국 공용 목록과 전용 홍보 페이지에서도 내렸습니다.', false);
+    try { setToast('🗑️ ‘' + nm + '’ 삭제 완료 — 홍보 페이지도 함께 내렸어요.'); } catch (e9) {}
+    try { rkSrvPull(true); } catch (e10) {}
+  };
+  if (!id) { finish(true, null); return true; }   /* 서버에 아직 안 올라간 업체 — 이 폰에서만 지우면 된다 */
+  rkPrtDeleteRemote(rec, finish);
+  return true;
 }
 /* ══ v491 — 🗑️ 지우기·다시 찍기 / ✏️ 내용 수정 ══ */
 function prtVoiceOpen() {
