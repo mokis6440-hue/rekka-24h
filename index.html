@@ -10167,6 +10167,8 @@
   @media (max-width: 340px) { .rg-fix { font-size: 10.5px; min-height: 44px; } }
   /* ══ v491 — 시트 안 음성(🎙️) 버튼·검색 음성 ══ */
   .rg-ocr-btns.rg-hero-btns { grid-template-columns: 1fr 1fr 0.85fr; }
+  .rg-ocr-btns.rg-cust-btns { grid-template-columns: 1fr 1fr 0.75fr; }
+  @media (max-width: 340px) { .rg-ocr-btns.rg-cust-btns, .rg-ocr-btns.rg-hero-btns { grid-template-columns: 1fr 1fr 0.8fr; } }
   .rg-ocr-btn.mic { border-color: #059669; background-image: linear-gradient(#6ee7b7, #34d399 45%, #059669); color: #04241a;
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4); box-shadow: 0 8px 16px rgba(5, 150, 105, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
   .shs-form .shs-mic { flex: 0 0 auto; width: 46px; padding: 0; border: 1.5px solid #059669; border-radius: 12px;
@@ -14290,7 +14292,7 @@ function closeGuideSheet() {
           <div class="rg-ocr-sub"><b>차량등록증</b>(또는 사업자등록증)을 준비해 주세요. <b>카메라로 바로 찍으시거나, 갤러리(앨범)에서 등록증 사진을 선택</b>해 주세요. 차량번호·차명·소유자·연식이 자동으로 들어갑니다.</div>
         </div>
       </div>
-      <div class="rg-ocr-btns">
+      <div class="rg-ocr-btns rg-cust-btns">
         <button type="button" class="rg-ocr-btn" id="cr-ocr-cambtn" onclick="rkOcrPick('cust','cam')">📷 카메라로 촬영</button>
         <button type="button" class="rg-ocr-btn gal" id="cr-ocr-galbtn" onclick="rkOcrPick('cust','gal')">🖼️ 갤러리에서 찾기</button>
         <button type="button" class="rg-ocr-btn mic" id="cr-ocr-micbtn" onclick="custVoiceOpen()" aria-label="음성으로 내 차 정보 말해서 채우기">🎙️ 음성</button>
