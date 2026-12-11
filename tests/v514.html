@@ -135,6 +135,25 @@
       win.__harnessStream = stream;
       win.navigator.mediaDevices.getUserMedia = function () { return Promise.resolve(stream); };
       if (stab) { win.RK_DOC_STABLE_N = parseInt(stab, 10) || win.RK_DOC_STABLE_N; }
+      if (Q.get('trace') === '1') {
+        window.__R.trace = [];
+        try {
+          var origClose = win.closePartnerReg;
+          win.closePartnerReg = function () {
+            try { window.__R.trace.push({ t: Date.now(), who: 'closePartnerReg', stack: String(new Error().stack || '').split('\n').slice(1, 6).join(' | ') }); } catch (e0) {}
+            return origClose.apply(this, arguments);
+          };
+        } catch (e1) {}
+        try {
+          var sheet = win.document.getElementById('partner-reg-sheet');
+          var mo = new win.MutationObserver(function (ms) {
+            ms.forEach(function (m) {
+              try { window.__R.trace.push({ t: Date.now(), who: 'hidden=' + String(sheet.hidden), stack: String(new Error().stack || '').split('\n').slice(1, 4).join(' | ') }); } catch (e2) {}
+            });
+          });
+          mo.observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
+        } catch (e3) {}
+      }
       window.__R.phase = 'camera-ready';
       if (mode === 'doc') {
         win.rkCamOpenPurpose('doc');
