@@ -20699,9 +20699,9 @@ function enrichNearby(bub, cat, lat, lng) {
       var area = place || '내 주변';
       var qfull = String(cat.query || cat.named || cat.label || '').trim();
       var radKm = Math.max(1, Math.round((cat.radius || 12000) / 1000));
-      setBubText(bub, '지금 계신 곳 주변에서 ‘' + (qfull || catLabel) + '’을(를) 가까운 곳부터 반경 ' + radKm + 'km까지 넓혀 찾아봤지만 앱 목록에는 없었습니다.\n'
-        + area + ' 기준으로 바로 아래 네이버지도 | 카카오맵에서 ‘' + (qfull || catLabel) + '’을 그대로 검색하시면 위치·거리·전화까지 바로 보입니다.\n'
-        + '(지도 앱에 등록된 정보가 앱 안 목록보다 자세합니다)');
+      /* v512 — 위에 사진 카드가 이미 있으므로 '없었다'는 단정 대신 중립 안내 */
+      setBubText(bub, '지금 계신 곳 주변에서 ‘' + (qfull || catLabel) + '’을(를) 가까운 곳부터 반경 ' + radKm + 'km까지 찾아봤습니다.\n'
+        + area + ' 기준으로 바로 아래 사진 카드와 네이버지도 | 카카오맵에서 ‘' + (qfull || catLabel) + '’을 그대로 확인하시면 위치·거리·전화까지 바로 보입니다.');
       try { refineSearchActions(bub, qfull || (area + ' ' + cat.label)); } catch (e) {}
       return;
     }
