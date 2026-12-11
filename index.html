@@ -20881,8 +20881,31 @@ function rkAppendRouteMap(bub, opt) {
       + '<a href="' + nvUrl + '" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:6px 8px;border-radius:8px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;text-decoration:none;">🟢 네이버지도 경로</a>'
       + '<a href="' + kkUrl + '" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:6px 8px;border-radius:8px;background:#fefce8;color:#a16207;border:1px solid #fde047;text-decoration:none;">🟡 카카오맵 경로</a>'
       + '</div>';
-    var row = bub.querySelector('.bub-acts');
-    if (row) bub.insertBefore(wrap, row); else bub.appendChild(wrap);
+    var tx = bub.querySelector('.bub-tx');
+    var placed = false;
+    if (tx && tx.textContent) {
+      var full = tx.textContent;
+      var splitAt = full.indexOf('\n실제 운행 도로');
+      if (splitAt < 0) splitAt = full.indexOf('\n직선거리에 도로 보정');
+      if (splitAt < 0) splitAt = full.indexOf('\n\n');
+      if (splitAt > 0) {
+        var headStr = full.slice(0, splitAt).replace(/\s+$/, '');
+        var tailStr = full.slice(splitAt).replace(/^\n+/, '');
+        tx.textContent = headStr;
+        var tailTx = document.createElement('span');
+        tailTx.className = 'bub-tx rk-route-tail';
+        tailTx.style.display = 'block';
+        tailTx.textContent = tailStr;
+        var afterTx = tx.nextSibling;
+        bub.insertBefore(wrap, afterTx);
+        bub.insertBefore(tailTx, afterTx);
+        placed = true;
+      }
+    }
+    if (!placed) {
+      var row = bub.querySelector('.bub-acts');
+      if (row) bub.insertBefore(wrap, row); else bub.appendChild(wrap);
+    }
   } catch (eRm) {}
 }
 
