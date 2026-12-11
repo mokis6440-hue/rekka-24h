@@ -2394,7 +2394,9 @@
   /* ── v72(#30526) 볼륨 조절 — TV 오른쪽 아래(왼쪽 아래 날씨 배지와 나란히) ──
      🔊 스피커는 위에서 단독으로 떼어 내고, − | 25% | + 만 아주 작게 남긴다. */
   /* AI 음성 볼륨 파장 (v460 · v499) */
-  .rk-vvol-wave { position: relative; display: inline-flex; align-items: center; gap: 1.5px; height: 16px; margin: 0 2px; }
+  .rk-vvol-wave { position: relative; display: inline-flex; align-items: center; gap: 1.5px; height: 16px; margin: 0 2px;
+    border-radius: 999px;
+    background: radial-gradient(closest-side, rgba(56, 189, 248, .34), rgba(16, 185, 129, .16) 66%, rgba(255, 255, 255, 0) 100%); }
   .rk-vvol-wave i { position: relative; z-index: 2; display: block; width: 3px; border-radius: 3px; transition: height .18s ease, opacity .18s ease; }
   .rk-vvol-wave i:nth-child(1) { background: linear-gradient(180deg, #34d399, #059669); }
   .rk-vvol-wave i:nth-child(2) { background: linear-gradient(180deg, #38bdf8, #0284c7); }
@@ -2411,21 +2413,21 @@
     width: 11px; height: 11px;
     margin: -5.5px 0 0 -5.5px;
     border-radius: 50%;
-    border: 1.6px solid rgba(2, 132, 199, .92);
-    box-shadow: 0 0 6px rgba(14, 165, 233, .55);
+    border: 2px solid rgba(2, 132, 199, 1);
+    box-shadow: 0 0 7px rgba(14, 165, 233, .7);
     opacity: 0;
     pointer-events: none;
     z-index: 1;
     animation: rkVvolRing 3.2s ease-out infinite;
   }
   .rk-vvol-wave::after {
-    border-color: rgba(5, 150, 105, .92);
-    box-shadow: 0 0 6px rgba(16, 185, 129, .55);
+    border-color: rgba(5, 150, 105, 1);
+    box-shadow: 0 0 7px rgba(16, 185, 129, .7);
     animation-delay: 1.6s;
   }
   @keyframes rkVvolRing {
     0%   { transform: scale(.42); opacity: 0; }
-    16%  { opacity: .92; }
+    16%  { opacity: 1; }
     70%  { opacity: .26; }
     100% { transform: scale(1.95); opacity: 0; }
   }
@@ -2440,7 +2442,7 @@
   #rk-vvol .rk-vvol-wave i:nth-child(5) { animation-delay: 0.72s; }
   #rk-vvol.speaking .rk-vvol-wave i { animation-duration: 0.5s; filter: drop-shadow(0 0 4px rgba(37, 99, 235, .7)); }
   #rk-vvol.speaking .rk-vvol-wave::before,
-  #rk-vvol.speaking .rk-vvol-wave::after { animation-duration: 1.15s; border-width: 2px; }
+  #rk-vvol.speaking .rk-vvol-wave::after { animation-duration: 1.15s; border-width: 2.4px; }
   #rk-vvol.speaking .rk-vvol-wave::after { animation-delay: .55s; }
   @media (prefers-reduced-motion: reduce) {
     .rk-vvol-wave::before, .rk-vvol-wave::after { animation: none; }
@@ -2500,6 +2502,7 @@
   .rk-vvol-pill .rk-vvol-wave i:nth-child(4) { background: linear-gradient(180deg, #38bdf8, #0284c7); }
   .rk-vvol-pill .rk-vvol-wave i:nth-child(5) { background: linear-gradient(180deg, #34d399, #047857); }
   .rk-vvol-pill .rk-vvol-wave i { box-shadow: 0 0 3px rgba(37, 99, 235, .35); }
+  #rk-vvol.muted .rk-vvol-wave { background: radial-gradient(closest-side, rgba(148, 163, 184, .26), rgba(148, 163, 184, .10) 66%, rgba(255, 255, 255, 0) 100%); }
   #rk-vvol.muted .rk-vvol-wave i { background: linear-gradient(180deg, #cbd5e1, #94a3b8); box-shadow: none; }
   #rk-vvol.muted .rk-vvol-wave::before,
   #rk-vvol.muted .rk-vvol-wave::after { border-color: rgba(148, 163, 184, .7); box-shadow: none; }
