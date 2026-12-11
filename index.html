@@ -10236,6 +10236,7 @@
   @media (max-width: 340px) { .bf-tile { font-size: 10.5px; min-height: 60px; } .bf-tile .t-sub { font-size: 8px; } .bf-grid { gap: 5px; } }
   /* v495 — 품목을 누를 때 먼저 띄우는 '핵심 사용방법' 카드 */
   .bfg-steps { margin: 0 0 8px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .bfg-steps[hidden] { display: none !important; }   /* v497 — 용도 선택 카드가 나오면 단계 박스는 감춘다(display:flex가 hidden을 이기지 않게) */
   .bfg-steps li { position: relative; padding: 9px 34px 9px 37px; border-radius: 11px; background-color: transparent; background-image: linear-gradient(#f8fafc, #f8fafc); border: 1px solid #e2e8f0; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: #1e293b; word-break: keep-all; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .12s ease, border-color .12s ease, box-shadow .12s ease; }
   .bfg-steps li:active { transform: translateY(1px); }
   /* v497 — 1단계・2단게・3단계를 탭하면 선택 색으로 강조되고, 바로 실행하기 라벨이 그 단계로 바뀐다 */
