@@ -148,12 +148,27 @@
         } catch (e1) {}
         try {
           var sheet = win.document.getElementById('partner-reg-sheet');
+          var proto = win.HTMLElement.prototype;
+          var dsc = Object.getOwnPropertyDescriptor(proto, 'hidden');
+          if (dsc && dsc.set) {
+            Object.defineProperty(sheet, 'hidden', {
+              configurable: true,
+              get: function () { return dsc.get.call(this); },
+              set: function (v) {
+                try { window.__R.trace.push({ t: Date.now(), who: 'set hidden=' + v, stack: String(new Error().stack || '').split('\n').slice(1, 5).join(' | ') }); } catch (e9) {}
+                return dsc.set.call(this, v);
+              }
+            });
+          }
+        } catch (e4) {}
+        try {
+          var sheet2 = win.document.getElementById('partner-reg-sheet');
           var mo = new win.MutationObserver(function (ms) {
             ms.forEach(function (m) {
-              try { window.__R.trace.push({ t: Date.now(), who: 'hidden=' + String(sheet.hidden), stack: String(new Error().stack || '').split('\n').slice(1, 4).join(' | ') }); } catch (e2) {}
+              try { window.__R.trace.push({ t: Date.now(), who: 'observed=' + String(sheet2.hidden) }); } catch (e2) {}
             });
           });
-          mo.observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
+          mo.observe(sheet2, { attributes: true, attributeFilter: ['hidden'] });
         } catch (e3) {}
       }
       window.__R.phase = 'camera-ready';
