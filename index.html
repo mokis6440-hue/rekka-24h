@@ -12006,6 +12006,51 @@
 }
 .bub.ai.hello .hello-rot { position: relative; z-index: 1; }
 
+  /* ═══════════════════════════════════════════════════════════════════
+     v487 — 📱 화면 크기 자동 맞춤 (clamp)
+     작은 폰 360px → 큰 폰 430px → 태블릿 768px → PC 1024px+ 까지
+     글자·버튼·카드 폭·여백이 화면에 맞춰 저절로 비례합니다.
+     ═══════════════════════════════════════════════════════════════════ */
+  :root {
+    --rk-fs: clamp(14px, calc(3.55vw + 1px), 17.5px);   /* 말풍선·본문 */
+    --rk-fs-s: clamp(12.5px, 3.05vw, 14.5px);           /* 배지·보조 줄·안내 */
+    --rk-fs-b: clamp(13.5px, 3.3vw, 15.5px);            /* 버튼·입력창 */
+    --rk-fs-t: clamp(17px, 4.3vw, 21px);                /* 시트 제목·상호 */
+    --rk-cardpad: clamp(10px, 2.6vw, 16px);
+    --rk-sheetw: min(100%, clamp(340px, 92vw, 430px));
+    --rk-pagew: clamp(340px, 96vw, 560px);
+  }
+  @media (min-width: 768px) {
+    :root { --rk-pagew: 600px; --rk-sheetw: 520px; --rk-fs: 16px; --rk-fs-s: 13.5px; --rk-fs-b: 14.5px; --rk-fs-t: 19px; }
+    body { padding: 14px; }
+  }
+  @media (min-width: 1200px) {
+    :root { --rk-pagew: 680px; --rk-sheetw: 600px; --rk-fs: 17px; --rk-fs-s: 14px; --rk-fs-b: 15px; --rk-fs-t: 20px; }
+    body { padding: 20px; }
+  }
+  .page { max-width: var(--rk-pagew); }
+  .bub, .bub.me { font-size: var(--rk-fs); }
+  .bub .bub-act, .bub .nb-nav-a, .bub .prg-acts a, .bub .prg-acts button { font-size: var(--rk-fs-b); }
+  .bub .bub-acts { gap: clamp(4px, 1.2vw, 7px); }
+  .rg-card, .shs-card, .is-card { max-width: var(--rk-sheetw); padding-left: var(--rk-cardpad); padding-right: var(--rk-cardpad); }
+  .rg-title, .shs-card .rg-title { font-size: var(--rk-fs-t); }
+  .rg-sub, .rg-kinds-sub, .shs-tip, .rg-regs-tip, .shs-map-note { font-size: var(--rk-fs-s); }
+  .rg-f { font-size: var(--rk-fs-s); }
+  .rg-f input, .rg-kindsearch input, .shs-form input { font-size: var(--rk-fs-b); }
+  .rg-kind, .rg-kf, .rg-chip { font-size: var(--rk-fs-s); }
+  .shs-chip, .shs-tab { font-size: var(--rk-fs-s); }
+  .shs-name { font-size: var(--rk-fs-t); }
+  .shs-meta, .shs-addr, .shs-badge, .shs-empty { font-size: var(--rk-fs-s); }
+  .shs-acts a, .shs-acts span, .shs-mbtn, .shs-nearby, .shs-regbtn, .shs-go { font-size: var(--rk-fs-b); }
+  .shop-search-cta .ssc-tx b { font-size: var(--rk-fs-b); }
+  .shop-search-cta .ssc-tx i { font-size: var(--rk-fs-s); }
+  .big-call { font-size: clamp(15px, 4vw, 18.5px); }
+  .below-toggle .bt-list { font-size: var(--rk-fs-s); }
+  .rg-saved-body, .rg-regs-item { font-size: var(--rk-fs-s); }
+  .rg-regs-item .ri-kind, .rg-regs-item .ri-tel { font-size: calc(var(--rk-fs-s) - 1px); }
+  .ask input#v-input { font-size: var(--rk-fs-b); }
+  .hello-ttl, .bub.ai.hello .hello-ttl { font-size: clamp(20px, 5.4vw, 27px); }
+
 </style>
 </head>
 <body class="booting tv-mode">
