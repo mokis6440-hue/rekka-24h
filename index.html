@@ -7008,7 +7008,7 @@
     .act-handsfree .hf-sw::after { animation: none; opacity: 0; }
     .act-handsfree.on { animation: none; }
   }
-  /* 다시 말하기 | 좌우로 꽉 차는 긴 막대바 | 산뜻한 에메랄드 민트 그라데이션
+  /* 다시 말하기 | 좌우로 꽉 차는 긴 막대바 | v496 — '🎙️ 듣는 중…' 박스와 같은 선명한 하늘색 그라데이션
      (.act-row button 보다 선택자를 높여 알약형 기본 버튼 모양을 덮어쓴다) */
   .act-row button.act-talk {
     flex: 1 1 100%;
@@ -7025,15 +7025,15 @@
     font-size: 16px;
     font-weight: 800;
     letter-spacing: -0.2px;
-    color: #fff !important;
-    border: 1px solid rgba(255, 255, 255, 0.45) !important;
-    background: linear-gradient(135deg, #34d399 0%, #10b981 100%) !important;
-    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.18), 0 5px 14px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-    text-shadow: 0 1px 1px rgba(4, 120, 87, 0.25);
+    color: #073f5c !important;
+    border: 1px solid #8ee2ff !important;
+    background: linear-gradient(135deg, #dcfaff 0%, #b3f0ff 36%, #7ce2ff 72%, #4fd2fa 100%) !important;
+    box-shadow: 0 0 0 1px rgba(79, 210, 250, 0.18), 0 10px 22px rgba(79, 210, 250, 0.40), 0 2px 6px rgba(56, 189, 248, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -3px 8px rgba(14, 116, 144, 0.10);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
   }
   .act-talk:active {
-    background: linear-gradient(135deg, #2ec08c 0%, #0ea472 100%) !important;
-    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.18), 0 3px 9px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    background: linear-gradient(135deg, #c8f4ff 0%, #9ceaff 38%, #61d7fb 74%, #34c4f2 100%) !important;
+    box-shadow: 0 0 0 1px rgba(79, 210, 250, 0.18), 0 4px 12px rgba(79, 210, 250, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.8);
   }
   .act-talk .talk-mic { font-size: 15px; line-height: 1; }
   .act-talk .talk-label {
@@ -7063,10 +7063,10 @@
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background-color: transparent; background-image: linear-gradient(#e0f2fe, #e0f2fe);
-    border: 1px solid #bae6fd;
-    color: #0369a1;
-    box-shadow: 0 1px 4px rgba(3, 105, 161, .18);
+    background-color: #ffffff; background-image: linear-gradient(#ffffff, #ffffff);
+    border: 1px solid #ffffff;
+    color: #0284c7;
+    box-shadow: 0 2px 8px rgba(3, 105, 161, .26);
     pointer-events: none;
     z-index: 2;
   }
@@ -7264,25 +7264,25 @@
     animation: talkHoloSweep 6.6s cubic-bezier(.5,.05,.5,.95) infinite;
   }
   @keyframes talkHoloL {
-    0%, 100% { transform: translateX(-16%) scaleX(.86); opacity: .32; }
-    50%      { transform: translateX(24%) scaleX(1.14); opacity: .74; }
+    0%, 100% { transform: translateX(-16%) scaleX(.86); opacity: .12; }
+    50%      { transform: translateX(24%) scaleX(1.14); opacity: .34; }
   }
   @keyframes talkHoloR {
-    0%, 100% { transform: translateX(16%) scaleX(.86); opacity: .32; }
-    50%      { transform: translateX(-24%) scaleX(1.14); opacity: .74; }
+    0%, 100% { transform: translateX(16%) scaleX(.86); opacity: .12; }
+    50%      { transform: translateX(-24%) scaleX(1.14); opacity: .34; }
   }
   @keyframes talkHoloSweep {
     0%        { transform: translateX(-160%) skewX(-16deg); opacity: 0; }
-    10%       { opacity: .68; }
-    58%       { transform: translateX(430%) skewX(-16deg); opacity: .68; }
+    10%       { opacity: .38; }
+    58%       { transform: translateX(430%) skewX(-16deg); opacity: .38; }
     68%, 100% { transform: translateX(430%) skewX(-16deg); opacity: 0; }
   }
-  .act-talk .talk-label { flex: 0 0 auto; }
+  .act-talk .talk-label { flex: 0 0 auto; color: #073f5c; }
   .act-talk .talk-wave, .act-talk .talk-badge { z-index: 2; }
   @media (prefers-reduced-motion: reduce) {
     .act-talk .talk-holo i { animation: none !important; }
     .act-talk .holo-sheen { opacity: 0; }
-    .act-talk .holo-l, .act-talk .holo-r { opacity: .3; }
+    .act-talk .holo-l, .act-talk .holo-r { opacity: .12; }
   }
 
   /* 입력 박스 안쪽 오른쪽에 보내기 버튼을 넣은 통합 pill */
@@ -13652,7 +13652,7 @@
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;">
         <b>3. 첫 화면 영상 &amp; 소리</b><br>
-        상황별 9편 영상이 자동 재생되며, 우측 하단 <b>🔉 · − · +</b> 버튼으로 소리 크기(기본 3%)와 음소거를 조절할 수 있습니다.
+        상황별 9편 영상이 자동 재생되며, 우측 하단 <b>🔉 · − · +</b> 버튼으로 소리 크기(기본 3%)와 음소거를 조절할 수 있습니다. 이 버튼은 <b>영상 배경음 전용</b>이라 AI 음성 볼륨(기본 50%, 🎙️ 옆 <b>− 50% +</b>)과는 별개로 작동합니다.
         <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();window.scrollTo({top:0,behavior:'smooth'});">🎬 첫 화면 영상·소리 보기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f0fdf4;border:1px solid #bbf7d0;">
@@ -13684,6 +13684,21 @@
         • <b>실시간 반응형 이제 말로 다한다</b> 막대를 한 번 누르면 AI와 통화하듯 바로 음성대화가 시작됩니다.<br>
         • <b>말로 다 되는 기능</b>: 현재 GPS 위치 기반 <b>주변 주유소·맛집·병원·날씨·도로 정체</b> 질문은 물론, <b>"티맵 켜줘"</b>, <b>"사진 분석"</b>, <b>"외국어 번역"</b>, <b>"구난동의서 열어"</b>, <b>"전화 연결"</b>까지 앱의 모든 화면과 실행을 말만으로 처리합니다.<br>
         • <b>주변 소음·회의 무음 모드</b>: 여러 사람 목소리가 겹치면 <b>자동 무음(글자 전용)</b>으로 전환해 방해하지 않으며, 끝내려면 <b>"대화 종료"</b>·<b>"창 닫기"</b>라고 말하거나 버튼을 누르세요.
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;">
+        <b>2-2. 🔊 AI 음성 볼륨 — 기본 50% (휴대폰 전화 볼륨과 별개)</b><br>
+        • AI가 말하는 소리는 <b>기본 50%</b>로 설정되어 있습니다. 🎙️ 아이콘 옆 <b>[ − 50% + ]</b> 버튼에서 <b>+</b>를 누르면 커지고 <b>−</b>를 누르면 작아집니다(한 번에 10%, 10%~100%).<br>
+        • <b>음성 반응이 작다</b>고 느껴지면 이 <b>+</b> 버튼으로 볼륨을 올려 주세요. 조절한 값은 폰에 저장되어 다음에 열어도 그대로 유지됩니다.<br>
+        • 이 볼륨은 <b>휴대폰 전화(통화) 볼륨과는 별개</b>로 작동합니다 — 폰 옆 버튼으로 통화 볼륨을 올려도 AI 음성은 커지지 않습니다.<br>
+        • 맨 위 영상 오른쪽의 <b>[ 🔉 − OFF + ]</b>는 <b>영상 배경음 전용</b>(기본 3%)이라 AI 음성 볼륨과도 따로 조절됩니다.<br>
+        • <b>말로도 자동 조절됩니다</b> — “소리 키워줘”·“볼륨 올려”·“목소리 크게”·“볼륨 최대로”·“볼륨 70%” / “소리 줄여줘”·“볼륨 낮춰”·“목소리 작게” / <b>“음소거”·“볼륨 꺼”</b>(끄기) / <b>“소리 켜줘”</b>(다시 켜기). 조절되면 바뀐 %를 바로 알려 드립니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();rkVoiceVolStep(1);setToast('🔊 AI 음성 볼륨 ' + Math.round(rkVoiceLevel() * 100) + '% — 한 번 더 누르면 더 커집니다');">🔊 AI 음성 볼륨 10% 키우기</button><button type="button" class="gd-act" onclick="closeGuideSheet();rkVoiceVolStep(-1);setToast('🔉 AI 음성 볼륨 ' + Math.round(rkVoiceLevel() * 100) + '%');">🔉 10% 줄이기</button><button type="button" class="gd-act" onclick="closeGuideSheet();rkSetVoiceMute(rkVoiceMuted() ? false : true);setToast(rkVoiceMuted() ? '🔇 AI 음성 음소거' : '🔊 AI 음성 켜짐');">🔇 음소거 / 켜기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#ecfeff;border:1px solid #a5f3fc;">
+        <b>2-3. 🎬 영상(엔진) 소리 — 기본 3% · 말로도 조절</b><br>
+        • 맨 위 영상 오른쪽 <b>[ 🔉 − OFF + ]</b>로 조절합니다(기본 3%). AI 음성 볼륨·휴대폰 전화 볼륨과 <b>따로</b> 움직입니다.<br>
+        • <b>말/글로</b>: <b>“영상 소리 켜줘”</b>·<b>“영상 소리 꺼줘”</b>·<b>“엔진 소리 키워줘”</b>·<b>“배경음 줄여줘”</b>·<b>“영상 볼륨 70%”</b>·<b>“엔진음 음소거”</b> — 조절되면 바뀐 %를 바로 알려 드립니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();rkTvVolStep(1);setToast('🎬 영상 소리 ' + Math.round(Number(rkBgm.vol || 0) * 100) + '%');">🎬 영상 소리 키우기</button><button type="button" class="gd-act" onclick="closeGuideSheet();rkTvVolStep(-1);setToast('🎬 영상 소리 ' + Math.round(Number(rkBgm.vol || 0) * 100) + '%');">🎬 줄이기</button><button type="button" class="gd-act" onclick="closeGuideSheet();rkBgmSetOff(!rkBgm.off, false);">🔇 켜기 / 끄기</button></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
         <button type="button" onclick="closeGuideSheet();startListening();" style="padding:11px 6px;border:none;border-radius:11px;background:#059669;color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;">🎙️ 음성대화 바로 시작</button>
@@ -13885,14 +13900,14 @@
 </div>
 <script>
 var RK_GUIDE_105 = [
-  ['설치·화면', '📷 사진 한 장으로 업체·고객등록 (원터치 촬영)', '메인 초록 배너를 누르면 등록 화면과 함께 등록증 카메라가 바로 열립니다. 촬영을 취소해도 등록 화면은 열려 있어 갤러리·음성·직접 입력으로 이어서 등록할 수 있어요.', 'fn:openPartnerRegCam'],
+  ['설치·화면', '📷 사진 한 장으로 업체·고객등록 (원터치 촬영)', '메인 초록 배너를 누르면 등록 화면과 함께 앱 안 라이브 카메라가 바로 켜지고, “사진 찍어”·“찰칵”·“촬영해”·“스캔해”·“됐어” 같은 말로 찍으면 그 사진이 곧바로 등록증(사업자·자동차등록증 자동 분류)으로 채워집니다. 촬영을 취소해도 등록 화면은 열려 있어 갤러리·음성·직접 입력으로 이어서 등록할 수 있어요.', 'fn:openPartnerRegCam'],
   ['사진·위치', '📷 사진 메뉴에서 업체·고객등록 (등록증 촬영)', '입력칸 오른쪽 📷 아이콘 → 🏢 업체·고객등록(등록증 촬영)을 누르면 등록 화면과 함께 등록증 카메라가 바로 열려 자동 입력됩니다.', 'fn:openPartnerRegCam'],
   ['설치·화면', '사용방법·개선문의 타일 — 안내 먼저 보기', '내 차 등록·업체 검색·법인·물류·실시간 위치·계산서·동의서·카메라·전화·음성대화·FAQ 타일을 누르면 핵심 사용방법 카드가 먼저 뜨고, 카드의 ▶ 바로 실행하기로 실행하며 💬 불편사항·개선사항은 피드백해 주세요로 문의합니다.', 'fn:openBfGuideDemo'],
   ['전화·출동', '차량 부품·고장 증상 AI 진단', '“대형차 팬클러치 고장?”처럼 부품·증상을 물으면 증상·가장 흔한 원인·지금 운행 가능 여부·주의사항을 바로 진단합니다. 운행이 어려우면 1599-4984로 출동 접수해요.', 'ask:대형차 팬클러치 고장?'],
   ['설치·화면', '안드로이드 홈 화면 바로가기 설치', '크롬 ⋮ → 홈 화면에 추가 또는 아래 저장 버튼으로 앱처럼 설치', 'fn:openInstallGuide'],
   ['설치·화면', '아이폰 사파리 바탕화면 설치', '사파리 하단 공유(□↑) → 홈 화면에 추가', 'fn:openInstallGuide'],
   ['설치·화면', '첫 화면 9편 렉카 영상 크게/작게 보기', '영상을 터치하면 크게 확대·축소됩니다', ''],
-  ['설치·화면', '배경 엔진음 음소거·볼륨 조절', '영상 우측 하단 🔉 · − · + 버튼으로 0~100% 조절', ''],
+  ['설치·화면', '배경 엔진음 음소거·볼륨 조절', '영상 우측 하단 🔉 · − · + 버튼으로 0~100% 조절 (영상 배경음 전용, AI 음성 볼륨과 별개) — “영상 소리 키워줘/꺼줘/음소거”, “영상 볼륨 70%”처럼 말로도 조절됩니다.', 'fn:openBfGuideVoice'],
   ['설치·화면', '앱 이용방법 음성으로 바로 열기', '"이용방법" 또는 "사용설명서"라고 말하면 바로 열립니다', ''],
   ['설치·화면', '개선할 점·불편 사항 제보하기', '하단 피드백 창에 말·글로 남기면 밤 23:30 자동 점검 반영', 'fn:openFeedback'],
   ['설치·화면', '서비스 이용약관 확인', '앱 하단 이용약관 링크에서 전체 약관 열람', ''],
@@ -13900,6 +13915,10 @@ var RK_GUIDE_105 = [
   ['설치·화면', '바탕화면 아이콘으로 원터치 실행', '홈 화면 아이콘 터치 시 주소 입력 없이 전체화면 실행', ''],
   ['설치·화면', '이미 설치된 폰 팝업 숨김', '앱이 설치된 기기에서는 설치 안내 배너가 자동으로 숨겨집니다', ''],
 
+  ['대화·음성', 'AI 음성 볼륨 기본 50% · − / + 로 조절', 'AI 음성 안내는 기본 50%로 설정되어 있고, 🎙️ 아이콘 옆 [ − 50% + ] 버튼으로 10%~100%까지 조절합니다. 휴대폰 전화(통화) 볼륨과는 별개로 작동합니다.', 'fn:openBfGuideVoice'],
+  ['대화·음성', '음성 반응(소리)이 작을 때 — 폰 통화 볼륨 대신 AI 볼륨 +', 'AI 음성이 작게 들리면 폰 통화 볼륨이 아니라 화면의 [ − 50% + ] 중 + 를 누르거나 “소리 키워줘”라고 말하세요. 맨 위 영상의 [ 🔉 − OFF + ] 는 영상 배경음 전용으로 따로 조절됩니다.', 'fn:openBfGuideVoice'],
+  ['대화·음성', '말로 AI 음성 볼륨 조절 — 키우기·줄이기·음소거·켜기·%', '“소리 키워줘” “볼륨 올려” “목소리 크게” “볼륨 최대로” “볼륨 70%” / “소리 줄여줘” “볼륨 낮춰” “목소리 작게” / “음소거” “볼륨 꺼” / “소리 켜줘” — 말하거나 글로 적으면 AI 음성 볼륨(기본 50%)이 바로 바뀌고 바뀐 %를 알려 줍니다. 휴대폰 전화 볼륨과는 별개입니다.', 'fn:openBfGuideVoice'],
+  ['대화·음성', '말로 영상(엔진) 소리 조절 — 켜기·끄기·키우기·줄이기·%', '“영상 소리 켜줘” “영상 소리 꺼줘” “엔진 소리 키워줘” “배경음 줄여줘” “엔진음 음소거” “영상 볼륨 70%” — 영상 배경음(기본 3%)이 바로 바뀌고 바뀐 %를 알려 줍니다. AI 음성 볼륨과는 별개입니다.', 'fn:openBfGuideVoice'],
   ['대화·음성', '실시간 음성대화 사용법 (AI 통화형 상담)', '실시간 반응형 버튼으로 끊김 없이 대화 · GPS 위치·주유소·맛집·네비·창 열기 모두 말로 실행', 'fn:startListening'],
   ['사진·위치', '카메라 사용법 (촬영 · AI 판독 · 번역)', '📷 현장 카메라 · 최대 20장 AI 사진 판독 · 타임마크 · 외국어 간판·부품 사진 번역', 'fn:openVisionSheet'],
   ['전화·검색', '전화 이용방법 (대표번호 · 상황실 · 음성)', '1599-4984 대표번호 · 010-4949-1079 상황실 · 010-8753-4982 관리자 · 말로 전화걸기', 'fn:openCallAsk'],
@@ -14204,8 +14223,8 @@ var BF_GUIDE = {
     steps: ['전화 버튼을 누르면 상담 연결 창이 열립니다.', '전문상담이 필요하면 전문상담(010-8753-4982)으로 연결해 드려요.', '급하면 바로 통화, 아니면 문자·실시간 위치로도 접수됩니다.'],
     tip: '24시간 연중무휴로 받습니다.', run: function () { openCallAsk(); }},
   voice: {ico: '🎙️', name: '음성대화', sum: '말로 시키면 앱이 알아듣고 바로 실행합니다.',
-    steps: ['🎙️ 버튼을 누르고 말씀하세요(예: “5톤 20km 견적”).', '음성으로 실행을 켜면 버튼을 누르지 않아도 계속 듣습니다.', '“그만”이라고 하면 음성 안내와 듣기가 꺼집니다.'],
-    tip: '조용한 곳에서 또박또박 말하면 인식이 더 정확합니다.', run: function () { startListening(); }},
+    steps: ['🎙️ 버튼을 누르고 말씀하세요(예: “5톤 20km 견적”).', '음성으로 실행을 켜면 버튼을 누르지 않아도 계속 듣습니다.', '“그만”이라고 하면 음성 안내와 듣기가 꺼집니다.', 'AI 음성 볼륨은 기본 50%입니다. 🎙️ 아이콘 옆 [ − 50% + ] 버튼의 + 를 누르면 커지고 − 를 누르면 작아집니다(10%씩).', '말로 “소리 키워줘”·“볼륨 올려”·“볼륨 70%”라고 해도 볼륨이 자동 조절됩니다. “소리 줄여줘”·“볼륨 낮춰”는 줄이기, “음소거”·“볼륨 꺼”는 끄기, “소리 켜줘”는 다시 켜기입니다.', '영상(엔진) 소리도 “영상 소리 키워줘”·“엔진 소리 꺼줘”·“영상 볼륨 70%”처럼 말로 조절됩니다.', 'AI 음성 볼륨과 영상 소리는 휴대폰 전화(통화) 볼륨과는 별개로 작동합니다.'],
+    tip: 'AI 음성 반응이 작게 느껴지면 폰 통화 볼륨이 아니라 “소리 키워줘”라고 말하거나 화면의 [ − 50% + ] 중 + 를 눌러 올려 주세요. 맨 위 영상의 [ 🔉 − OFF + ] 는 영상 배경음만 따로 조절합니다.', run: function () { startListening(); }},
   faq: {ico: '❓', name: 'FAQ', sum: '자주 묻는 질문과 요금·서류 안내를 한 번에 봅니다.',
     steps: ['상세 안내 창이 열리면 궁금한 항목을 골라 주세요.', '요금·보험·서류·현장 작업 안내를 바로 볼 수 있어요.', '각 항목의 버튼으로 계산기·전화·서류를 바로 실행합니다.'],
     tip: '찾기 어려우면 검색창에 “야간 할증”처럼 단어만 넣어 보세요.', run: function () { rkOpenMenu(); }}
@@ -14247,6 +14266,8 @@ function closeBfGuide() {
 }
 /* 이용방법 설명서에서 누르면 실제 안내 카드를 띄워 보여 준다 */
 function openBfGuideDemo() { openBfGuide('cust'); }
+/* v496 — 이용방법 설명서의 'AI 음성 볼륨' 항목 → 음성대화 안내 카드(볼륨 50%·전화 볼륨과 별개) */
+function openBfGuideVoice() { openBfGuide('voice'); }
 /* 이용방법 설명서의 '예시 질문 해보기' — 입력창에 넣고 그대로 전송한다 */
 function rkGuideAsk(q) {
   try { closeGuideSheet(); } catch (e) {}
@@ -14691,7 +14712,7 @@ function bfgFeedback() {
         <p class="rg-hero-mini">📞 고객(자동차등록증) 등록은 <b>연락처(전화번호)가 필수</b>입니다.</p>
       </div>
       <div class="rg-ocr-btns rg-hero-btns">
-        <button type="button" class="rg-ocr-btn rg-hero-btn" id="pt-ocr-cambtn" onclick="rkOcrPick('partner','cam')">📷 사진 찍기</button>
+        <button type="button" class="rg-ocr-btn rg-hero-btn" id="pt-ocr-cambtn" onclick="return rkRegCamTap(event)">📷 사진 찍기</button>
         <button type="button" class="rg-ocr-btn gal rg-hero-btn" id="pt-ocr-galbtn" onclick="rkOcrPick('partner','gal')">🖼️ 갤러리</button>
         <button type="button" class="rg-ocr-btn mic rg-hero-btn" id="pt-ocr-micbtn" onclick="prtVoiceOpen()" aria-label="음성으로 업체 정보 말해서 채우기">🎙️ 음성</button>
       </div>
@@ -24210,24 +24231,65 @@ function rkHfShutUp() {
   try { if (rkHfOn) rkHfLater(320); } catch (e4) {}
 }
 
-function rkGetVoiceVol() {
+/* v496 — 말·글 “소리 50%” 처럼 퍼센트를 말했을 때 숫자만 뽑는다(%·프로·퍼센트) */
+function rkVolPctOf(text) {
+  var m = String(text == null ? '' : text).match(/(\d{1,3})\s*(?:%|프로|퍼센트|퍼)/);
+  if (!m) return 0;
+  var n = parseInt(m[1], 10);
+  if (!isFinite(n) || n <= 0 || n > 100) return 0;
+  return n;
+}
+/* 저장된 "음성 안내 볼륨 단계"(기본 50%) — 음소거와 별개로 기억한다 */
+function rkVoiceLevel() {
   try {
     var v = parseFloat(localStorage.getItem('rekka_voice_vol'));
     if (isFinite(v) && v >= 0.05 && v <= 1) return Math.round(v * 100) / 100;
   } catch (e) {}
   return 0.5;
 }
+/* v496 — 음소거(끄기) 상태 — “음소거·소리 꺼”로 켜고 “소리 켜줘”로 되돌린다 */
+function rkVoiceMuted() {
+  try { return localStorage.getItem('rekka_voice_mute') === '1'; } catch (e) { return !!window._rkVoiceMuted; }
+}
+/* 실제로 소리를 낼 때 쓰는 볼륨 — 음소거면 0(무음) */
+function rkGetVoiceVol() {
+  if (rkVoiceMuted()) return 0;
+  return rkVoiceLevel();
+}
+function rkApplyVoiceMute(on) {
+  var lv = on ? 0 : rkVoiceLevel();
+  try { if (typeof rkRtAudio !== 'undefined' && rkRtAudio) rkRtAudio.volume = lv; } catch (e) {}
+  try { if (window._rkTtsAudio) window._rkTtsAudio.volume = lv; } catch (e) {}
+  try { if (typeof rkSirenGainApply === 'function') rkSirenGainApply(); } catch (e2) {}
+}
+function rkSetVoiceMute(on) {
+  on = !!on;
+  window._rkVoiceMuted = on;
+  try { localStorage.setItem('rekka_voice_mute', on ? '1' : '0'); } catch (e) {}
+  rkApplyVoiceMute(on);
+  if (on) {
+    try { if (typeof rkTtsStop === 'function') rkTtsStop(true); } catch (e2) {}
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e3) {}
+  }
+  rkPaintVoiceWave(rkVoiceLevel());
+  return on;
+}
 function rkPaintVoiceWave(nv) {
   try {
+    var muted = rkVoiceMuted();
     var el = document.getElementById('rk-vvol-pct');
-    if (el) el.textContent = Math.round(nv * 100) + '%';
+    if (el) el.textContent = muted ? 'OFF' : Math.round(nv * 100) + '%';
+    if (el) el.style.color = muted ? '#b91c1c' : '';
+    var box = document.getElementById('rk-vvol');
+    if (box) box.classList.toggle('muted', muted);
     var w = document.getElementById('rk-vvol-wave');
     if (w) {
       var bars = w.querySelectorAll('i');
       var base = [0.45, 0.72, 1.0, 0.72, 0.45];
-      var sc = Math.max(0.25, Math.min(1, nv));
+      var sc = muted ? 0.01 : Math.max(0.25, Math.min(1, nv));
       for (var i = 0; i < bars.length; i++) {
         bars[i].style.height = Math.max(3, Math.round(13 * base[i] * sc)) + 'px';
+        bars[i].style.opacity = muted ? '.28' : '';
       }
     }
   } catch (e) {}
@@ -24235,17 +24297,19 @@ function rkPaintVoiceWave(nv) {
 function rkSetVoiceVol(v) {
   var nv = Math.max(0.1, Math.min(1, Math.round(Number(v) * 10) / 10));
   try { localStorage.setItem('rekka_voice_vol', String(nv)); } catch (e) {}
+  window._rkVoiceMuted = false;
+  try { localStorage.setItem('rekka_voice_mute', '0'); } catch (eM) {}   /* 볼륨을 직접 맞추면 음소거 해제 */
   try { if (typeof rkRtAudio !== 'undefined' && rkRtAudio) rkRtAudio.volume = nv; } catch (e) {}
   try { if (window._rkTtsAudio) window._rkTtsAudio.volume = nv; } catch (e) {}
   rkPaintVoiceWave(nv);
   return nv;
 }
 function rkVoiceVolStep(delta) {
-  return rkSetVoiceVol(rkGetVoiceVol() + (Number(delta) || 0) * 0.1);
+  return rkSetVoiceVol(rkVoiceLevel() + (Number(delta) || 0) * 0.1);
 }
 try {
   document.addEventListener('DOMContentLoaded', function () {
-    rkPaintVoiceWave(rkGetVoiceVol());
+    rkPaintVoiceWave(rkVoiceLevel());
     setInterval(function () {
       var box = document.getElementById('rk-vvol');
       if (!box) return;
@@ -25555,6 +25619,16 @@ function rkRtStart() {
               if (ut && ((ut.split(',').length >= 5 && /IC|톤|요금/.test(ut)) || /표준요금계산서.*구난동의서.*매송IC/.test(ut))) { ut = ''; }
               if (ut) {
                 setRtSub('🗣️ ' + ut);
+                /* v496 — 볼륨·음소거 명령은 실시간 음성대화에서도 모델 도구 호출을 기다리지 않고 바로 실행 */
+                try {
+                  if (typeof rkVolCmdRunLive === 'function' && rkVolCmdRunLive(ut, true)) {
+                    try { if (typeof enterChat === 'function') enterChat(); } catch (eVC0) {}
+                    addBub('user', ut);
+                    try { if (typeof rkAiHistPush === 'function') rkAiHistPush('user', ut); } catch (eVC1) {}
+                    rkVolCmdRunLive(ut, false);
+                    return;
+                  }
+                } catch (eVolLive) {}
                 var heardCmd = (typeof rkCmdOf === 'function') ? rkCmdOf(ut) : '';
                 if (!heardCmd) {
                   try { if (typeof enterChat === 'function') enterChat(); } catch (eEn) {}
@@ -25969,6 +26043,11 @@ var rkCam = {
 };
 
 var rkCamVoice = { on: false, rec: null, sid: 0, timer: null, last: 0, fails: 0, note: '', wd: null, hearT: null };
+/* v496 — 📷 사진 한 장으로 업체·고객등록: 앱 안 라이브 카메라로 찍은 사진을 바로 등록증 OCR 로 넘긴다 */
+var rkCamReg = { on: false, at: 0 };
+function rkCamRegOn() { rkCamReg.on = true; rkCamReg.at = Date.now(); }
+function rkCamRegOff() { rkCamReg.on = false; }
+function rkCamRegLive() { return !!rkCamReg.on && (Date.now() - rkCamReg.at) < 240000; }
 
 /* v64(#28052) — 닫기 말은 넉넉하게: "뒤로"·"이전"·"닫기"·"창 닫아"·"닫아줘"·"나가기"·"홈" */
 var RK_CAM_CLOSE_RX = /(^|\s)(닫아|닫아줘|닫아요|닫아라|닫아버려|닫어|닫어줘|닫자|닫기|닫을|닫는다|창닫|창닫아|창닫기|창닫아줘|나가|나가기|나가줘|나갈|나갈래|뒤로|뒤로가|뒤로가기|이전|이전으로|홈|홈으로|꺼|꺼줘|끄|끄기|그만둬|그만둘래)(\s|$)/;
@@ -26179,7 +26258,8 @@ function rkCamOpen(mode) {
 }
 
 function rkCamClose() {
-  if (!rkCamIsOpen()) return;
+  if (!rkCamIsOpen()) { rkCamRegOff(); return; }
+  rkCamRegOff();
   try { rkCamIdleClear(); } catch (e) {}
   try { rkCamVoiceStop(); } catch (e) {}
   try {
@@ -26213,7 +26293,7 @@ function rkCamPaint() {
   if (tp) { tp.classList.toggle('on', rkCam.mode === 'photo'); tp.setAttribute('aria-selected', rkCam.mode === 'photo' ? 'true' : 'false'); }
   if (tv) { tv.classList.toggle('on', rkCam.mode === 'video'); tv.setAttribute('aria-selected', rkCam.mode === 'video' ? 'true' : 'false'); }
   var ttl = rkCamEl('cam-title');
-  if (ttl) ttl.textContent = rkCam.mode === 'video' ? '🎥 현장 동영상' : '📸 현장 카메라';
+  if (ttl) ttl.textContent = rkCam.mode === 'video' ? '🎥 현장 동영상' : (rkCamRegLive() ? '📸 등록증 카메라 — 말로 찍기' : '📸 현장 카메라');
   var pre = !!rkCam.shot;
   var ctl = rkCamEl('cam-ctl');
   if (ctl) ctl.hidden = pre || rkCam.noStream;
@@ -26466,6 +26546,15 @@ function rkCamShoot() {
 }
 
 function rkCamUsePhoto(file, name, stamped) {
+  /* v496 — '사진 한 장으로 업체·고객등록'으로 연 카메라면 사진을 등록증 OCR 로 바로 넘긴다 */
+  if (rkCamRegLive()) {
+    rkCamRegOff();
+    try { rkCamVoiceStop(); } catch (eR0) {}
+    try { rkCamClose(); } catch (eR1) {}
+    try { setToast('📷 사진을 읽어 등록증을 자동으로 채우는 중…'); } catch (eR2) {}
+    try { rkOcrRun(file, 'partner', 'auto'); } catch (eR3) {}
+    return;
+  }
   var url = '';
   try { url = URL.createObjectURL(file); } catch (e) {}
   var seq = ++rkCam.seq;
@@ -28469,6 +28558,130 @@ function rkTvVolStep(dir, quiet) {
   return rkTvVolSet(next, quiet);
 }
 
+/* ══ v496 — AI 음성 안내 볼륨 말|글 자동 조절 — “소리 키워줘” “볼륨 올려” “목소리 크게”
+   “볼륨 최대로” “볼륨 70%” “소리 줄여줘” “볼륨 낮춰” “목소리 작게” “음소거” “볼륨 꺼” “소리 켜줘”.
+   휴대폰 전화(통화) 볼륨·영상 소리는 건드리지 않는다(영상·엔진·음악 말이 있으면 rkTvSoundCmd 담당). */
+var _rkVolDoneAt = 0;                 /* v496 — 음성 대화에서 바로 실행한 뒤 도구 호출로 또 들어오는 중복을 막는다 */
+function rkVolDupSkip() {
+  if (_rkVolDoneAt && (Date.now() - _rkVolDoneAt) < 4000) { _rkVolDoneAt = 0; return true; }
+  return false;
+}
+function rkVoiceVolCmd(text, dry) {
+  var low = String(text == null ? '' : text).toLowerCase().replace(/\s+/g, ' ');
+  var s = low.replace(/\s+/g, '');
+  if (!s) return false;
+  if (/(영상|동영상|비디오|티비|tv|video|엔진|배경음|브금|음악|노래|스피커|bgm)/.test(s)) return false;
+  if (/견인|구난|까지|요금|거리|톤/.test(s)) return false;
+  if (/(화면|글씨|글자|확대|보여|지도|목록|창|업체|다운로드)/.test(s)) return false;
+  var topic = /(소리|볼륨|음량|목소리|음성|안내|ai|에이아이|volume|sound|voice)/.test(s);
+  var bareMute = /^(무음|음소거|음소거해|음소거해줘|무음모드|소리없이|mute)$/.test(s);
+  var mute = /(볼륨|음량|소리|목소리|음성안내|ai|에이아이)(?:를|을|좀|다|싹|아예|완전히)?(?:꺼|끄|꺼줘|꺼라|끄어|끄기|오프|off)/.test(s);
+  var on = /(볼륨|음량|소리|목소리|음성안내|음성|ai|에이아이)(?:를|을|좀|다|다시)?(?:켜|켜줘|켜라|켜기|온|on|살려|재생)/.test(s);
+  var up = /(크게|키워|키우|올려|올리|늘려|높여|높이|최대|만땅|최고|더크)/.test(s) || /(volume)?up/.test(s);
+  var down = /(작게|줄여|줄이|낮춰|낮추|내려|내리|최소|제일작게|반으로|절반)/.test(s) || /(volume)?down/.test(s);
+  var max = /(최대|만땅|최고|100%)/.test(s);
+  var min = /(최소|제일작게)/.test(s);
+  var pct = rkVolPctOf(s);
+  if (!(bareMute || (topic && (mute || on || up || down || pct)))) return false;
+  /* “음성 켜” 같은 대화 시작 명령은 볼륨 명령이 아니다 */
+  if (/^(음성켜|음성켜줘|음성나와|말하자|다시실행|말로해|말해)$/.test(s)) return false;
+  if (dry) return true;
+  if (rkVolDupSkip()) return true;      /* 방금 음성 대화에서 이미 조절함 */
+  awaiting = '';
+  var msg = '', sayMsg = '';
+  if (bareMute) {
+    rkSetVoiceMute(true);
+    try { if (typeof rkBgmSetOff === 'function') rkBgmSetOff(true, true); } catch (eVM1) {}
+    msg = '🔇 음소거 — AI 음성과 영상 소리를 모두 끄었습니다.\n다시 들으려면 “소리 켜줘”라고 말해 주세요. (휴대폰 전화 볼륨은 그대로)';
+    sayMsg = '';
+  } else if (mute && !up) {
+    rkSetVoiceMute(true);
+    msg = '🔇 AI 음성 안내를 끄었습니다(음소거).\n다시 들으려면 “소리 켜줘” 또는 “볼륨 올려”라고 말해 주세요.\n(영상 소리·휴대폰 전화 볼륨은 그대로입니다)';
+    sayMsg = '';
+  } else if (on && !up && !down && !pct) {
+    rkSetVoiceMute(false);
+    msg = '🔊 AI 음성 안내를 켰습니다 — 현재 ' + Math.round(rkVoiceLevel() * 100) + '%.\n(원하는 크기는 “볼륨 70%”처럼 말해도 됩니다)';
+    sayMsg = 'AI 음성 안내를 켰습니다.';
+  } else if (pct) {
+    var nvP = rkSetVoiceVol(pct / 100);
+    msg = '🗣️ AI 음성 볼륨을 ' + Math.round(nvP * 100) + '%로 맞췄습니다.\n(휴대폰 전화 볼륨·영상 소리와는 별개입니다)';
+    sayMsg = 'AI 음성 볼륨을 ' + Math.round(nvP * 100) + '퍼센트로 맞췄습니다.';
+  } else if (max) {
+    var nvX = rkSetVoiceVol(1);
+    msg = '🗣️ AI 음성 볼륨을 최대(' + Math.round(nvX * 100) + '%)로 키웠습니다.\n(휴대폰 전화 볼륨·영상 소리와는 별개입니다)';
+    sayMsg = 'AI 음성 볼륨을 최대 ' + Math.round(nvX * 100) + '퍼센트로 키웠습니다.';
+  } else if (min) {
+    var nvN = rkSetVoiceVol(0.1);
+    msg = '🗣️ AI 음성 볼륨을 최소(' + Math.round(nvN * 100) + '%)로 줄였습니다.\n(휴대폰 전화 볼륨·영상 소리와는 별개입니다)';
+    sayMsg = 'AI 음성 볼륨을 최소로 줄였습니다.';
+  } else {
+    var nvS = rkVoiceVolStep(up ? 1 : -1);
+    msg = '🗣️ AI 음성 볼륨을 ' + Math.round(nvS * 100) + '%로 ' + (up ? '키웠습니다.' : '줄였습니다.') + '\n(휴대폰 전화 볼륨·영상 소리와는 별개입니다)';
+    sayMsg = 'AI 음성 볼륨을 ' + Math.round(nvS * 100) + '퍼센트로 맞췄습니다.';
+  }
+  addBub('ai', msg);
+  if (sayMsg) say(sayMsg);
+  return true;
+}
+/* 음성 대화(STT)·실시간 대화에서 볼륨 명령을 바로 실행한다(모델 도구 호출을 기다리지 않음) */
+function rkVolCmdRunLive(text, dry) {
+  var t = String(text == null ? '' : text);
+  var ok = false;
+  try {
+    if (rkTvSoundCmd(t, dry)) ok = true;
+    else if (rkVoiceVolCmd(t, dry)) ok = true;
+  } catch (eL) { ok = false; }
+  if (ok && !dry) _rkVolDoneAt = Date.now();
+  return ok;
+}
+
+/* ══ v496 — 동영상(배경 엔진음) 볼륨도 말로 자동 조절 — “영상 소리 켜줘 / 꺼줘 / 키워 / 줄여,
+   “엔진 소리 키워줘”, “배경음 줄여줘”, “영상 볼륨 70%”. (AI 음성 볼륨과 별개) */
+function rkTvSoundCmd(text, dry) {
+  if (!RK_BGM_ON) return false;
+  var s = String(text == null ? '' : text).toLowerCase().replace(/[\s.,!?~"'“”‘’·…\-_\/]+/g, '');
+  if (!s || s.length > 34) return false;
+  var hasVideo = /(영상|동영상|비디오|티비|tv)/.test(s);
+  var hasMedia = hasVideo || /(음악|엔진|배경음|브금|노래|스피커|bgm)/.test(s);
+  if (!hasMedia) return false;
+  if (/(카메라|촬영|녹화|마이크|듣기|벨|전화|문자|알림|렉카|견인|구난|요금|톤)/.test(s)) return false;
+  var pct = rkVolPctOf(s);
+  var up = /(키워|키우|크게|올려|올리|높여|높이|최대|만땅|최고)/.test(s) || /(volume)?up/.test(s);
+  var down = /(줄여|줄이|작게|낮춰|낮추|내려|내리|최소)/.test(s) || /(volume)?down/.test(s);
+  var off = /(꺼|끄|꺼줘|꺼라|끄어|끄기|오프|off|음소거|무음)/.test(s);
+  var on = /(켜|켜줘|켜라|켜기|재생|틀어|플레이|play|살려)/.test(s);
+  if (!(pct || off || on || up || down)) return false;
+  if (dry) return true;
+  if (rkVolDupSkip()) return true;      /* 방금 음성 대화에서 이미 조절함 */
+  var msg = '', sayMsg = '';
+  if (pct) {
+    var nvP = rkTvVolSet(pct / 100, true);
+    msg = '🎬 영상(엔진) 소리를 ' + Math.round(nvP * 100) + '%로 맞췄습니다.\n(AI 음성 볼륨·휴대폰 전화 볼륨과는 별개입니다)';
+    sayMsg = '영상 소리를 ' + Math.round(nvP * 100) + '퍼센트로 맞췄습니다.';
+  } else if (off && !up) {
+    rkBgmSetOff(true, true);
+    msg = '🔇 영상(엔진) 소리를 끄었습니다. 다시 켜려면 “영상 소리 켜줘”라고 말해 주세요.\n(AI 음성 안내는 그대로 들립니다)';
+    sayMsg = '영상 소리를 끄었습니다.';
+  } else if (on && !up && !down) {
+    if (rkBgm.off) rkBgmSetOff(false, true);
+    else rkTvVolStep(1, true);
+    msg = '🔊 영상(엔진) 소리를 켰습니다 — 현재 ' + Math.round(Number(rkBgm.vol || 0) * 100) + '%.\n(AI 음성 볼륨과는 별개입니다)';
+    sayMsg = '영상 소리를 켰습니다.';
+  } else if (up) {
+    var nvU = rkTvVolStep(1, true);
+    msg = '🔊 영상(엔진) 소리를 ' + Math.round(Number(nvU || rkBgm.vol || 0) * 100) + '%로 키웠습니다.\n(AI 음성 볼륨과는 별개입니다)';
+    sayMsg = '영상 소리를 키웠습니다.';
+  } else {
+    var nvD = rkTvVolStep(-1, true);
+    msg = '🔉 영상(엔진) 소리를 ' + Math.round(Number(nvD || rkBgm.vol || 0) * 100) + '%로 줄였습니다.\n(AI 음성 볼륨과는 별개입니다)';
+    sayMsg = '영상 소리를 줄였습니다.';
+  }
+  try { setToast(msg.split('\n')[0]); } catch (e1) {}
+  try { addBub('ai', msg); } catch (e2) {}
+  if (sayMsg) { try { say(sayMsg); } catch (e3) {} }
+  return true;
+}
+
 /* ── 말로 하는 볼륨 조절 — “음악 꺼” · “소리 키워” · “조금 더” (띄어쓰기 무관) ── */
 function rkTvMusicCmd(text) {
   if (!RK_BGM_ON) return false;
@@ -29419,7 +29632,8 @@ function rkCamVoiceHint(msg) {
   var recOn = (recSt === 'recording');
   var paused = (recSt === 'paused');
   var s = '';
-  if (!rkCamVoice.on) s = rkCamVoice.note || '🎤 음성을 켜면 “촬영”·“오케이”·“닫아”·“뒤로”로도 조작해요';
+  if (rkCamRegLive() && !rkCam.shot) s = '준비되면 말씀하세요 — “사진 찍어”·“찰칵”·“촬영해”·“스캔해”·“됐어”처럼 편한 말로 바로 찍힙니다';
+  else if (!rkCamVoice.on) s = rkCamVoice.note || '🎤 음성을 켜면 “촬영”·“오케이”·“닫아”·“뒤로”로도 조작해요';
   else if (rkCam.shot) s = '“보내”·“전송”은 상황실로, “010-1234-5678 보내”는 그 번호로 · “삭제”·“다시 찍어”는 다시 찍기 · “닫아”·“뒤로”는 닫기';
   else if (paused) s = '“계속”·“이어서”로 이어 찍고, “정지”로 마무리해요';
   else if (recOn) s = '녹화 중 · “정지”·“스톱”·“오케이” 정지 · “잠깐” 일시정지'
@@ -29721,8 +29935,10 @@ function rkCamVoiceCmd(txt) {
     return '';
   }
   /* ⑧ 사진 — 촬영 ("지금"·"바로"·"굿"도 셔터) */
-  if (has(/(^|\s)(촬영|촬영해|사진|찰칵|셔터|컷|찍|찍어|찍어줘|찍자|시작|시작해|한컷|한장)(\s|$)|(^|\s)(촬영|사진|찰칵|찍)/)) return 'shoot';
-  if (has(/(^|\s)(지금|바로|굿|고우|가자)(\s|$)/)) return 'shoot';
+  if (has(/(^|\s)(촬영|촬영해|사진|찰칵|셔터|컷|찍|찍어|찍어줘|찍자|시작|시작해|한컷|한장|스캔|스캔해|준비됐어|준비됐|준비됐습니다|준비되었어|등록해|등록해줘|하나둘셋|하나둘셋에)(\s|$)|(^|\s)(촬영|사진|찰칵|찍|스캔)/)) return 'shoot';
+  if (has(/(^|\s)(지금|바로|굿|고우|가자|자)(\s|$)/)) return 'shoot';
+  /* v496 — 등록증 촬영 모드에서는 "됐어"도 셔터(닫기가 아니라 찍기) */
+  if (rkCamRegLive() && has(/(^|\s)(됐어|됐다|됐습니다|완료|끝)(\s|$)/)) return 'shoot';
   if (has(/(^|\s)(그만|됐어|됐다)(\s|$)/)) return 'close';
   return '';
 }
@@ -39313,26 +39529,8 @@ function respond(text) {
   /* v76 — AI 두뇌가 대화 맥락을 이어 갈 수 있게 고객이 한 말을 남긴다(AI 가 넘긴 명령 실행 중은 뺀다) */
   try { if (typeof rkAiHistPush === 'function' && !rkAiInner) rkAiHistPush('user', text); } catch (eUh76) {}
   var low = text.toLowerCase().replace(/\s+/g, ' ');
-  /* 음성 안내 볼륨 조절 명령 (소리 크게/늘려/키워/줄여/작게/볼륨 올려 — 전화 벨소리 미변경) */
-  if (/(?:음성|대화|안내|목소리|소리|볼륨|음량|배경음악|음악)/.test(low) && /(?:크게|키워|올려|늘려|높여|최대|더\s*크|작게|줄여|낮춰|내려|최소|반으로|50%)/.test(low) && !/견인|구난|까지|요금|거리/.test(low)) {
-    awaiting = '';
-    var isBgm = /배경음악|음악|노래/.test(low);
-    var isUp = /크게|키워|올려|늘려|높여|최대|더\s*크/.test(low);
-    var isMax = /최대|만땅|100%/.test(low);
-    var isHalf = /반으로|절반|50%/.test(low);
-    if (isBgm) {
-      if (typeof rkTvVolStep === 'function') rkTvVolStep(isUp ? 2 : -2);
-      var bMsg = '🎵 배경음악 볼륨을 조절했어요.';
-      addBub('ai', bMsg);
-      say(bMsg);
-      return;
-    }
-    var nv = isMax ? rkSetVoiceVol(1) : (isHalf ? rkSetVoiceVol(0.5) : rkVoiceVolStep(isUp ? 1 : -1));
-    var vMsg = '🗣️ 음성 안내 볼륨을 ' + Math.round(nv * 100) + '%로 ' + (isUp ? '키웠어요.' : '줄였어요.') + '\n(핸드폰 전화 벨소리는 건드리지 않고 그대로 유지됩니다)';
-    addBub('ai', vMsg);
-    say('음성 안내 볼륨을 ' + Math.round(nv * 100) + '퍼센트로 맞췄습니다.');
-    return;
-  }
+  /* ══ v496 — AI 음성 안내 볼륨 자동 조절(말|글) — rkVoiceVolCmd 하나로 처리한다 */
+  try { if (rkVoiceVolCmd(text)) { awaiting = ''; return; } } catch (eVolCmd) {}
 
   /* v77 — 읽는 소리가 날 때 "멈춰"·"조용히"·"그만" 한 마디면 소리만 멈추고 계속 듣는다 */
   try {
@@ -39755,9 +39953,12 @@ function rkEmergRun(text) {
      앱 이름 + 열어/켜/실행/화면이면 그 앱을 바로 연다(내부 기능 문장은 건드리지 않는다) */
   try { if (rkAppOpenCmd(text)) { awaiting = ''; return; } } catch (eApp) {}
   /* v71(#30454 · #30466) — "영상 켜" · "TV 보여줘"는 채팅·모달 중에도 영상을 다시 띄운다 */
+  /* v496 — 동영상(엔진) 소리 말로 조절을 화면 켜기·접기보다 먼저 본다(“영상 소리 끄줘”가 영상을 접지 않게) */
+  try { if (rkTvSoundCmd(text)) { awaiting = ''; return; } } catch (eTvSnd) {}
   try {
     var rkTvSay = String(text || '').replace(/\s+/g, ' ');
-    if (/(영상|티비|tv|비디오)/i.test(rkTvSay) && /켜|보여|틀어|띄워|다시/.test(rkTvSay) && !/크게|줌|확대|끄|꺼|숨겨/.test(rkTvSay)) {
+    var rkTvSnd = /(소리|볼륨|음량|음소거|음악|엔진|브금|배경음)/.test(rkTvSay);
+    if (!rkTvSnd && /(영상|티비|tv|비디오)/i.test(rkTvSay) && /켜|보여|틀어|띄워|다시/.test(rkTvSay) && !/크게|줌|확대|끄|꺼|숨겨/.test(rkTvSay)) {
       awaiting = '';
       rkTvForceShow = true;
       rkStageSync();
@@ -39765,7 +39966,7 @@ function rkEmergRun(text) {
       say('영상을 다시 띄웠습니다.');
       return;
     }
-    if (/(영상|티비|tv|비디오)/i.test(rkTvSay) && /꺼|꺼줘|숨겨|가려|없애/.test(rkTvSay)) {
+    if (!rkTvSnd && /(영상|티비|tv|비디오)/i.test(rkTvSay) && /꺼|꺼줘|숨겨|가려|없애/.test(rkTvSay)) {
       awaiting = '';
       rkTvForceShow = false;
       rkStageSync();
@@ -45895,8 +46096,30 @@ function closePartnerReg() {
 function openPartnerRegCam(ev) {
   if (ev && ev.preventDefault) ev.preventDefault();
   try { openPartnerReg(); } catch (e) {}
+  /* v496 — 등록 시트를 열고 앱 안 라이브 카메라를 바로 켠 뒤, 음성으로 “사진 찍어”·“찰칵”·“스캔해”
+     하면 셔터가 눌려 그 사진이 곧바로 등록증 OCR(사업자·자동차등록증 자동 분류)로 들어간다.
+     카메라를 못 열면(미지원·기기 정책) 예전처럼 폰 카메라·갤러리 입력으로 넘어간다. */
+  try { if (rkRegCamStart()) return false; } catch (e1) {}
   try { rkOcrPick('partner', 'cam'); } catch (e2) { try { rkPhotoPick('partner', 'cam'); } catch (e3) {} }
   return false;
+}
+/* 등록 시트 안의 📷 사진 찍기 — 앱 안 라이브 카메라(음성 촬영) → 안 되면 기기 카메라 */
+function rkRegCamTap(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  try { if (rkRegCamStart()) return false; } catch (e) {}
+  try { rkOcrPick('partner', 'cam'); } catch (e2) { try { rkPhotoPick('partner', 'cam'); } catch (e3) {} }
+  return false;
+}
+/* 앱 안 라이브 카메라를 등록증 촬영 모드로 연다 */
+function rkRegCamStart() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+  rkCamRegOn();
+  var ok = false;
+  try { ok = rkCamOpen('photo'); } catch (e) { ok = false; }
+  if (!ok) { rkCamRegOff(); return false; }
+  try { rkCamVoiceHint('준비되면 말씀하세요 — “사진 찍어”·“찰칵”·“촬영해”·“스캔해”처럼 편한 말로 바로 찍힙니다'); } catch (e2) {}
+  try { setToast('📷 준비되면 말씀하세요 — “사진 찍어”·“찰칵”·“스캔해” 하면 바로 찍혀 등록증이 자동으로 채워집니다.'); } catch (e3) {}
+  return true;
 }
 /* v491 — 등록 시트 상단 🔍 업체·매장 검색하기 : 등록 화면 → 검색 화면으로 전환 */
 function regToSearch() {
