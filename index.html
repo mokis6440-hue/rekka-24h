@@ -12024,11 +12024,16 @@
     :root { --rk-pagew: 600px; --rk-sheetw: 520px; --rk-fs: 16px; --rk-fs-s: 13.5px; --rk-fs-b: 14.5px; --rk-fs-t: 19px; }
     body { padding: 14px; }
   }
+  @media (min-width: 900px) {
+    :root { --rk-sheetw: 560px; --rk-fs: 16px; --rk-fs-s: 13.5px; --rk-fs-b: 14.5px; --rk-fs-t: 19px; }
+  }
   @media (min-width: 1200px) {
-    :root { --rk-pagew: 680px; --rk-sheetw: 600px; --rk-fs: 17px; --rk-fs-s: 14px; --rk-fs-b: 15px; --rk-fs-t: 20px; }
-    body { padding: 20px; }
+    :root { --rk-sheetw: 600px; --rk-fs: 17px; --rk-fs-s: 14px; --rk-fs-b: 15px; --rk-fs-t: 20px; }
+    body { padding: 18px 22px; }
   }
   .page { max-width: var(--rk-pagew); }
+  /* PC·태블릿 가로 — 기존 2열 레이아웃 폭을 그대로 두고 글자만 키운다 */
+  @media (min-width: 900px) { .page { max-width: clamp(1024px, 94vw, 1180px); } }
   .bub, .bub.me { font-size: var(--rk-fs); }
   .bub .bub-act, .bub .nb-nav-a, .bub .prg-acts a, .bub .prg-acts button { font-size: var(--rk-fs-b); }
   .bub .bub-acts { gap: clamp(4px, 1.2vw, 7px); }
