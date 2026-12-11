@@ -27240,7 +27240,10 @@ function rkVisionPlaceLookup(res, putText, host) {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({query: q, area: area, want: 'place', near: me ? (me.lat + ',' + me.lng) : ''})
     }).then(function (r) { return r && r.ok ? r.json() : null; }).then(function (j) {
-      if (j && j.ok) { if (Array.isArray(j.items) && j.items.length) got.items = j.items; else if (j.text) got.items = [{name: String(j.text.split('\n')[0] || '').slice(0, 60), kind: '', address: '', phone: '', note: ''}]; }
+      if (j && j.ok) {
+        if (Array.isArray(j.items) && j.items.length) got.items = j.items;
+        else if (j.text && !/^[\s`]*[\[{]/.test(String(j.text))) got.items = [{name: String(j.text).split('\n')[0].slice(0, 60), kind: '', address: '', phone: '', note: ''}];
+      }
       finish();
     }).catch(function () { finish(); });
   } catch (e) { finish(); }
@@ -36412,7 +36415,10 @@ function rkRegsAsk(text) {
   if (/요금|비용|얼마|금액|가격|견적/.test(t)) return null;
   /* v72(#30573) — ‘타이어 매장’·‘출장 빵꾸’처럼 업종 이름만 말한 것도 등록 업체를 찾는다.
      (펑크·빵꾸만 말한 긴급 상황은 여기서 잡지 않고 기존 긴급출동 안내로 보낸다) */
+  var cond = rkRegsCondFor(t);          /* v489 — 질문의 업종·지역 조건 (아래 strict 매칭에 쓴다) */
   var intent = /업체|공업사|정비|수리|카\s*센터|카센타|폐차|윙\s*바디|리프트|특장|타이어\s*매장|출장\s*빵꾸|매장|알려|추천|소개|어디|찾|있어|있나|렉카|레카|견인|구난|크레인|세차|광택|경정비|배터리|밧데리|열쇠|탁송|용품점|자동차용품/.test(t);
+  /* v489 — “시흥 약국”처럼 업종 + 지역만 말해도 그 지역 매장을 찾는다 */
+  if (!intent && cond.kind && cond.words && cond.words.length) intent = true;
   if (!intent) return null;
   /* v489 — ‘렉카 불러줘’·‘출동시켜 줘’는 업체 목록이 아니라 긴급출동 접수 흐름이 먼저다 */
   if (/불러|불러줘|출동|와\s*줘|보내\s*줘|요청|긴급|사고\s*(?:났|나)|고장/.test(t)
@@ -36426,8 +36432,6 @@ function rkRegsAsk(text) {
   var all = rkRegsLoad();
   if (!all.length) return null;
   var kinds = rkRegsKindMatches(t);
-  /* v489 — 질문의 업종·지역 조건을 하나로 묶어 ‘실제로 맞는 업체’만 남긴다 */
-  var cond = rkRegsCondFor(t);
   /* v486 — 업종 이름으로 바로 찾기: ‘분식점 알려줘’·‘미용실’·‘약국’처럼 어떤 업종이든 먼저 해당 업종 매장만 */
   try {
     var catFirst = prtKindFrom(t);
