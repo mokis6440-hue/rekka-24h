@@ -10128,6 +10128,7 @@
   /* ══ v493 — 계산서·동의서 타일 아래 작은 부제 (렉카차 전용) ══ */
   .bf-tile .t-sub { display: block; margin-top: -2px; font-size: 8.5px; font-weight: 800;
     letter-spacing: -0.1px; line-height: 1.15; color: #a33a63; }
+  .bf-tile.has-sub { padding-top: 5px; padding-bottom: 5px; }  /* 부제가 있어도 다른 타일과 높이를 같게 */
   .bf-tile .t-badge { position: absolute; top: 3px; right: 3px; padding: 1px 5px; border-radius: 999px;
     background-image: linear-gradient(#22c55e, #15803d); color: #fff; font-size: 8.5px; font-weight: 900; letter-spacing: -0.2px; }
   .bf-tile.hot { border-color: #7dd3fc; background-image: linear-gradient(#f0f9ff, #e0f2fe); color: #0b5570; }
@@ -12813,7 +12814,7 @@
       <button type="button" class="bf-tile" onclick="openShopSearch()" aria-label="업체·매장 검색 — 등록된 전국 업체·매장 찾기"><span class="t-ico" aria-hidden="true">🔍</span><span class="t-tx">업체 검색</span></button>
       <button type="button" class="bf-tile" id="fleet-cta" onclick="openFleet()" aria-label="법인·물류 차량 관리 — 회사 코드로 수백 대 차량 관리"><span class="t-ico" aria-hidden="true">🚚</span><span class="t-tx">법인·물류</span></button>
       <button type="button" class="bf-tile" id="loc-cta" onclick="openLocTrack()" aria-label="실시간 출동 위치 — 기사님 위치 보기 | 내 위치 보내기"><span class="t-ico" aria-hidden="true">📍</span><span class="t-tx">실시간 위치</span></button>
-      <button type="button" class="bf-tile" id="calc-cta" onclick="openDocPick()" aria-label="렉카차 전용 — 표준요금계산서 | 구난동의서 열기"><span class="t-ico" aria-hidden="true">🧮</span><span class="t-tx">계산서·동의서</span><span class="t-sub">렉카차 전용</span></button>
+      <button type="button" class="bf-tile has-sub" id="calc-cta" onclick="openDocPick()" aria-label="렉카차 전용 — 표준요금계산서 | 구난동의서 열기"><span class="t-ico" aria-hidden="true">🧮</span><span class="t-tx">계산서·동의서</span><span class="t-sub">렉카차 전용</span></button>
       <button type="button" class="bf-tile" onclick="rkCamOpen('photo')" aria-label="만능 카메라 — 사고현장·간판·문서 사진 판독"><span class="t-ico" aria-hidden="true">📷</span><span class="t-tx">만능 카메라</span></button>
       <button type="button" class="bf-tile" onclick="openCallAsk()" aria-label="전화 연결 — 1599-4984 상담 연결"><span class="t-ico" aria-hidden="true">📞</span><span class="t-tx">전화</span></button>
       <button type="button" class="bf-tile" onclick="startListening()" aria-label="음성대화 — 말로 바로 실행"><span class="t-ico" aria-hidden="true">🎙️</span><span class="t-tx">음성대화</span></button>
