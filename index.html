@@ -11692,14 +11692,17 @@
   /* 동영상 모드에서는 용도 칩을 숨긴다 */
   #cam-sheet.vid #cam-modes { display: none !important; }
   .cam-reg-frame { position: absolute; inset: 0; display: none; pointer-events: none; z-index: 4; }
+  /* v514 — 사장님 요청("조금 크게")으로 프레임을 넓혔다: 좌우 4% · 위 9% · 아래 16%.
+     JS 쪽 인식 영역(RK_CRF)과 같은 값이어야 초록불이 프레임 안을 정확히 본다. */
   .cam-reg-frame::before {
-    content: ''; position: absolute; left: 7%; right: 7%; top: 13%; bottom: 21%;
-    border: 2px dashed rgba(255, 255, 255, .95); border-radius: 16px;
+    content: ''; position: absolute; left: 4%; right: 4%; top: 9%; bottom: 16%;
+    border: 2px dashed rgba(255, 255, 255, .95); border-radius: 18px;
     box-shadow: 0 0 0 2000px rgba(2, 6, 23, .45), inset 0 0 0 1px rgba(14, 116, 144, .35);
+    transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
   }
   .cam-reg-frame::after {
-    content: ''; position: absolute; left: 7%; right: 7%; top: 13%; bottom: 21%;
-    border-radius: 16px;
+    content: ''; position: absolute; left: 4%; right: 4%; top: 9%; bottom: 16%;
+    border-radius: 18px;
     background:
       linear-gradient(#22d3ee, #22d3ee) left top / 34px 3px no-repeat,
       linear-gradient(#22d3ee, #22d3ee) left top / 3px 34px no-repeat,
@@ -11709,7 +11712,44 @@
       linear-gradient(#22d3ee, #22d3ee) left bottom / 3px 34px no-repeat,
       linear-gradient(#22d3ee, #22d3ee) right bottom / 34px 3px no-repeat,
       linear-gradient(#22d3ee, #22d3ee) right bottom / 3px 34px no-repeat;
+    transition: opacity .16s ease;
   }
+  /* ══ v514 — 📄 문서 인식 + 1초 고정: 선명한 초록 테두리(#22c55e) + 살짝 확대·글로우 ══ */
+  .cam-reg-frame.ready::before {
+    border-style: solid; border-color: #22c55e;
+    box-shadow: 0 0 0 2000px rgba(2, 6, 23, .26), inset 0 0 0 2px rgba(34, 197, 94, .5), 0 0 26px rgba(34, 197, 94, .6);
+    transform: scale(1.012);
+    animation: crfReadyPulse 1s ease-in-out infinite;
+  }
+  .cam-reg-frame.ready::after {
+    background:
+      linear-gradient(#22c55e, #22c55e) left top / 34px 3px no-repeat,
+      linear-gradient(#22c55e, #22c55e) left top / 3px 34px no-repeat,
+      linear-gradient(#22c55e, #22c55e) right top / 34px 3px no-repeat,
+      linear-gradient(#22c55e, #22c55e) right top / 3px 34px no-repeat,
+      linear-gradient(#22c55e, #22c55e) left bottom / 34px 3px no-repeat,
+      linear-gradient(#22c55e, #22c55e) left bottom / 3px 34px no-repeat,
+      linear-gradient(#22c55e, #22c55e) right bottom / 34px 3px no-repeat,
+      linear-gradient(#22c55e, #22c55e) right bottom / 3px 34px no-repeat;
+  }
+  .cam-reg-frame.ready .crf-tx {
+    background: #15803d; color: #f0fdf4; box-shadow: 0 0 12px rgba(34, 197, 94, .5);
+  }
+  @keyframes crfReadyPulse { 0%, 100% { border-color: #22c55e; } 50% { border-color: #86efac; } }
+  /* ══ v514 — ⚡ 자동촬영 ON/OFF 토글 (문서·등록증 카메라에서만 보인다) ══ */
+  .cam-auto-pill {
+    position: absolute; left: 8px; top: 8px; z-index: 7;
+    padding: 5px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(148, 163, 184, .50); background: rgba(15, 23, 42, .74);
+    color: #cbd5e1; font-family: inherit; font-size: 11px; font-weight: 800;
+    letter-spacing: -.2px; white-space: nowrap; line-height: 1.25;
+  }
+  .cam-auto-pill.on {
+    border-color: #86efac; background: rgba(21, 128, 61, .84); color: #f0fdf4;
+    box-shadow: 0 2px 10px rgba(34, 197, 94, .38);
+  }
+  .cam-auto-pill[hidden] { display: none !important; }
+  .cam-auto-pill:active { transform: translateY(1px); }
   .cam-reg-frame .crf-tx {
     position: absolute; left: 50%; bottom: 24%; transform: translateX(-50%);
     padding: 4px 10px; border-radius: 999px; background: rgba(8, 47, 73, .72);
@@ -14430,7 +14470,7 @@
         <b>1. 📷 사진·동영상 찍기 &amp; 분석 메뉴 (5가지)</b><br>
         글 입력칸 오른쪽 <b>📷 아이콘</b>을 누르면 <b>5가지</b> 중 고를 수 있습니다.<br>
         • <b>📷 카메라 열기</b>: 앱 전용 현장 카메라가 열립니다. <b>사진/동영상</b> 전환, <b>🕒 타임마크(시간·위치 각인) ON/OFF</b>, <b>🎤 음성 촬영 대기</b>(말로 촬영·정지) 지원 — <b>“동영상”·“카메라”라고 말하면 사진↔동영상 모드도 바로 전환</b>(사진 모드에서 “동영상”, 동영상 모드에서 “카메라”·“사진”). <b>촬영한 사진·동영상은 폰 갤러리(다운로드)에도 자동 저장</b>됩니다(<code>rekka_날짜_시각.jpg</code>).<br>
-        • <b>용도 칩</b>: 카메라 위쪽 <b>✨ 자동(만능) | 🚗 사고·차량 | 🏢 간판·사물 | 📄 문서·등록증 | 🌐 번역</b> — 기본은 <b>자동</b>이라 사고차 안내·특이사항 없이 <b>무엇이든 찍으면 AI가 알아서 분석·번역</b>하고, <b>🚗 사고·차량</b>을 골랐을 때만 사고차 촬영 기준·특이사항이 뜨며, 말로 “사고 모드”·“문서 모드”·“번역 모드”라고 해도 바로 바뀝니다.<br>
+        • <b>용도 칩</b>: 카메라 위쪽 <b>✨ 자동(만능) | 🚗 사고·차량 | 🏢 간판·사물 | 📄 문서·등록증 | 🌐 번역</b> — 기본은 <b>자동</b>이라 사고차 안내·특이사항 없이 <b>무엇이든 찍으면 AI가 알아서 분석·번역</b>하고, <b>🚗 사고·차량</b>을 골랐을 때만 사고차 촬영 기준·특이사항이 뜨며, 말로 “사고 모드”·“문서 모드”·“번역 모드”라고 해도 바로 바뀝니다. <b>📄 문서·등록증</b>은 <b>사각 프레임 안에 서류를 대고 1초만 멈추면 초록 테두리와 함께 자동으로 촬영</b>되고(⚡ 자동촬영 ON 기본, 위 토글을 끄면 📸 수동), 기존 <b>📸 사진 찍기</b>·<b>“사진 찍어”·“찰칵”</b>은 언제나 그대로 즉시 찍힙니다.<br>
         • <b>📸 지금 촬영하기</b>: 휴대폰 기본 카메라로 찍어 대화창에 바로 첨부.<br>
         • <b>🖼️ 갤러리에서 보내기</b>: 이미 찍어 둔 사진을 골라 첨부.<br>
         • <b>🏢 업체·고객등록 (등록증 촬영)</b>: 누르면 등록 화면과 함께 등록증 카메라가 바로 열려 사업자등록증·자동차등록증 한 장으로 자동 입력됩니다. 촬영을 취소해도 갤러리·음성·직접 입력으로 이어갈 수 있어요.<br>
@@ -14558,7 +14598,7 @@
 </div>
 <script>
 var RK_GUIDE_105 = [
-  ['설치·화면', '📷 사진 한 장으로 업체·고객등록 (원터치 촬영)', '메인 초록 배너를 누르면 등록 화면과 함께 앱 안 라이브 카메라가 바로 켜지고, “사진 찍어”·“찰칵”·“촬영해”·“스캔해”·“됐어” 같은 말로 찍으면 그 사진이 곧바로 등록증(사업자·자동차등록증 자동 분류)으로 채워집니다. 촬영을 취소해도 등록 화면은 열려 있어 갤러리·음성·직접 입력으로 이어서 등록할 수 있어요.', 'fn:openPartnerRegCam'],
+  ['설치·화면', '📷 사진 한 장으로 업체·고객등록 (원터치 촬영)', '메인 초록 배너를 누르면 등록 화면과 함께 앱 안 라이브 카메라가 바로 켜지고, “사진 찍어”·“찰칵”·“촬영해”·“스캔해”·“됐어” 같은 말로 찍으면 그 사진이 곧바로 등록증(사업자·자동차등록증 자동 분류)으로 채워집니다. 서류를 네모 프레임 안에 맞추고 1초만 가만히 있어도 초록 테두리가 켜지며 자동으로 촬영됩니다. 촬영을 취소해도 등록 화면은 열려 있어 갤러리·음성·직접 입력으로 이어서 등록할 수 있어요.', 'fn:openPartnerRegCam'],
   ['사진·위치', '📷 사진 메뉴에서 업체·고객등록 (등록증 촬영)', '입력칸 오른쪽 📷 아이콘 → 🏢 업체·고객등록(등록증 촬영)을 누르면 등록 화면과 함께 등록증 카메라가 바로 열려 자동 입력됩니다.', 'fn:openPartnerRegCam'],
   ['설치·화면', '사용방법·개선문의 타일 — 안내 먼저 보기', '내 차 등록·업체 검색·법인·물류·실시간 위치·계산서·동의서·카메라·전화·음성대화·FAQ 타일을 누르면 핵심 사용방법 카드가 먼저 뜨고, 카드의 ▶ 바로 실행하기로 실행하며 💬 불편사항·개선사항은 피드백해 주세요로 문의합니다.', 'fn:openBfGuideDemo'],
   ['전화·출동', '차량 부품·고장 증상 AI 진단', '“대형차 팬클러치 고장?”처럼 부품·증상을 물으면 증상·가장 흔한 원인·지금 운행 가능 여부·주의사항을 바로 진단합니다. 운행이 어려우면 1599-4984로 출동 접수해요.', 'ask:대형차 팬클러치 고장?'],
@@ -14918,7 +14958,7 @@ var BF_GUIDE = {
     picks: [
       {k: 'accident', no: '1', ico: '🚗', t: '사고현장·차량 촬영', d: '사고차 전체·렉카 대수·하체작업', runLabel: '사고현장 카메라', run: function () { rkCamOpenPurpose('accident'); }},
       {k: 'object', no: '2', ico: '🏢', t: '건물·간판·꽃·사물 촬영', d: '건물 전체·간판 글자·사물 한 개', runLabel: '건물·사물 카메라', run: function () { rkCamOpenPurpose('object'); }},
-      {k: 'doc', no: '3', ico: '📄', t: '문서·등록증·명함 촬영', d: '사각 프레임 안에 맞춰 촬영', runLabel: '문서 카메라', run: function () { rkCamOpenPurpose('doc'); }},
+      {k: 'doc', no: '3', ico: '📄', t: '문서·등록증·명함 촬영', d: '프레임 안에 대고 1초 멈추면 자동 촬영', runLabel: '문서 카메라', run: function () { rkCamOpenPurpose('doc'); }},
       {k: 'trans', no: '4', ico: '🌐', t: '외국어·부품 사진 번역', d: '간판·메뉴판·부품·문서 → 한국어', runLabel: '번역 카메라', run: function () { try { window._rkCamAutoTranslate = true; } catch (e) {} rkCamOpenPurpose('trans'); }}
     ],
     steps: ['카메라를 열고 판독할 대상을 찍어 주세요.', '차량·건물·문서·일반 중 무엇인지 AI가 스스로 판단해요.', '결과를 복사하거나 저장해 문자로 보낼 수 있어요.'],
@@ -16533,13 +16573,15 @@ function bfgFeedback() {
 
     <!-- v497 — 1차에서 고른 용도(문서·등록증·명함)에서만 보이는 전용 안내 -->
     <div id="cam-reg-guide" style="display:none;padding:8px 12px;background:#ecfeff;border-bottom:1px solid #a5f3fc;font-size:12px;line-height:1.5;color:#0e7490;">
-      <b>📋 사업자등록증·자동차등록증을 사각 프레임 안에 맞춰 주세요.</b><br>밝은 곳에서 흔들림 없이 찍으면 자동 입력·분류됩니다.<br><b>👆 네모 안에 맞추면 자동 초점 · 흐리면 화면을 터치하세요</b>
+      <b>📋 사업자등록증·자동차등록증을 사각 프레임 안에 맞춰 주세요.</b><br>밝은 곳에서 <b>1초만 가만히</b> 있으면 초록 테두리가 켜지고 <b>자동으로 촬영</b>됩니다.<br><b>👆 네모 안에 맞추면 자동 초점 · 흐리면 화면을 터치하세요</b>
     </div>
     <div class="cam-stage" id="cam-stage">
       <video id="cam-video" class="cam-video" playsinline autoplay muted aria-label="실시간 카메라 화면"></video>
       <div class="cam-grid" aria-hidden="true"></div>
       <!-- v496 — 등록증 맞춤 사각 프레임(개별 프레임) · v497 — 문서 용도에서도 같은 틀 -->
       <div class="cam-reg-frame" id="cam-reg-frame" aria-hidden="true"><span class="crf-tx" id="cam-frame-tx">등록증을 프레임 안에 맞춰 주세요</span></div>
+      <!-- v514 — ⚡ 자동촬영 ON/OFF (문서·등록증 카메라 기본 ON · 수동만 원하면 여기서 끈다) -->
+      <button type="button" class="cam-auto-pill on" id="cam-auto-pill" onclick="rkCamAutoToggle()" aria-pressed="true" aria-label="자동 촬영 켜기·끄기 — 등록증을 프레임에 맞추고 1초 멈추면 자동으로 찍힙니다" hidden>⚡ 자동촬영 ON</button>
       <!-- v502 — 서류·등록증 카메라 하단 자동초점·터치 재초점 안내 -->
       <div class="cam-af-hint" id="cam-af-hint" hidden aria-hidden="true">👆 네모 안에 맞추면 자동 초점 · 흐리면 화면을 터치하세요</div>
       <!-- v69(#29385) — 뷰파인더 위쪽 작은 안내(저장되는 사진·영상에는 안 들어간다) -->
@@ -27758,6 +27800,7 @@ function rkCamOpen(mode) {
   rkCamVoiceOn();
   try { if (typeof rkCamApplyPurpose === 'function') rkCamApplyPurpose(); } catch (eP) {}
   try { rkCamWmStart(); } catch (eW) {}          /* v69 — 화면 안 타임마크 미리보기 시작 */
+  try { if (typeof rkCamDocStart === 'function') rkCamDocStart(); } catch (eD) {}   /* v514 — 문서 인식·자동촬영 */
   rkCamTouch();                                  /* v64(#28065) — 45초 무반응 자동 닫기 시작 */
   try { if (window.__rkStat) window.__rkStat('cam_open', rkCam.mode === 'video' ? '동영상' : '사진'); } catch (e) {}
   return true;
@@ -27777,6 +27820,7 @@ function rkCamClose() {
   rkCam.rec = null;
   rkCam.chunks = [];
   try { rkCamWmStop(); } catch (eW0) {}
+  try { if (typeof rkCamDocStop === 'function') rkCamDocStop(); } catch (eD0) {}   /* v514 — 문서 인식 중지 */
   try { rkCamCompStop(); } catch (eW1) {}        /* v69 — 합성 캔버스·스트림 정리 */
   if (rkCam.recT) { clearInterval(rkCam.recT); rkCam.recT = null; }
   rkCamStopStream();
@@ -27861,6 +27905,7 @@ function rkCamPaint() {
   }
   rkCamActs(pre ? rkCam.shot.kind : (rkCam.noStream ? 'fallback' : ''));
   rkCamVoiceHint('');
+  try { if (typeof rkCamDocPaintPill === 'function') rkCamDocPaintPill(); } catch (eDp) {}   /* v514 */
 }
 
 function rkCamMsg(ttl, tx, ico) {
@@ -28169,6 +28214,194 @@ function rkCamShoot() {
       take(new Blob([arr], { type: 'image/jpeg' }));
     } catch (e) { setToast('사진을 담지 못했어요. 다시 찍어 주세요.'); }
   }
+}
+
+/* ══ v514 — 📄 등록증·문서 카메라 자동 인식 ══
+   프레임 안을 160×120 으로 작게 샘플링해 150ms 간격으로 두 가지를 본다.
+     ① 서류가 있는가 — 평균 밝기·대비(표준편차)·에지 밀도를 함께 본다(빈 벽·어두운 바닥은 통과 못 함)
+     ② 흔들리지 않는가 — 직전 프레임과의 평균 픽셀 변화량이 작은가
+   서류가 있고 6회(≈0.9초) 연속 가만히 있으면 초록 테두리와 함께 한 번만 자동 촬영한다. */
+var RK_CRF = { l: 0.04, r: 0.04, t: 0.09, b: 0.16 };   /* CSS .cam-reg-frame::before 와 같은 값이어야 한다 */
+var RK_DOC_MIN_MEAN = 28;       /* 프레임 평균 밝기(0~255) — 어두운 바닥·주머니 속은 제외 */
+var RK_DOC_MIN_CONTRAST = 20;   /* 밝기 표준편차 — 단색 벽은 제외 */
+var RK_DOC_MIN_STRONG = 0.012;  /* 강한 에지(이웃 차분 40 이상) 비율 — 글자·선이 있어야 함 */
+var RK_DOC_MAX_MOTION = 0.025;  /* 직전 프레임과의 평균 차이(1/255 기준) — 이보다 작으면 정지 */
+var RK_DOC_STABLE_N = 6;        /* 연속 6회(150ms×6 ≒ 0.9초) */
+var rkCamDoc = {
+  t: null, cv: null, ctx: null, prev: null,
+  auto: true, ready: false, stab: 0, cd: 0, busy: false, shots: 0,
+  mean: 0, contrast: 0, edges: 0, strong: 0, motion: 1
+};
+try { rkCamDoc.auto = (localStorage.getItem('rk24_cam_auto') !== '0'); } catch (eCA) {}
+
+/* 지금 이 순간 자동 인식을 볼 화면인가 — 등록증·문서 카메라의 사진 모드일 때만 */
+function rkCamDocOn() {
+  try {
+    if (!rkCamIsOpen() || rkCam.mode !== 'photo') return false;
+    if (rkCam.shot || rkCam.noStream || rkCam.starting) return false;
+    if (rkCam.rec && rkCam.rec.state !== 'inactive') return false;
+    return !!(rkCamRegLive() || rkCam.purpose === 'doc');
+  } catch (e) { return false; }
+}
+function rkCamDocStart() {
+  rkCamDocStop();
+  try { rkCamDoc.t = setInterval(rkCamDocTick, 150); } catch (e) { rkCamDoc.t = null; }
+  rkCamDocPaintPill();
+}
+function rkCamDocStop() {
+  if (rkCamDoc.t) { try { clearInterval(rkCamDoc.t); } catch (e) {} rkCamDoc.t = null; }
+  rkCamDocReset();
+  rkCamDocPaintPill();
+}
+function rkCamDocReset() {
+  rkCamDoc.stab = 0;
+  rkCamDoc.prev = null;
+  rkCamDoc.motion = 1;
+  if (rkCamDoc.ready || rkCamDoc.stab) rkCamDocSetReady(false);
+}
+/* 초록 테두리·안내 배지 전환 */
+function rkCamDocSetReady(on) {
+  on = !!on;
+  if (rkCamDoc.ready === on) return;   /* 이미 그 상태 — 150ms 마다 화면을 다시 쓰지 않는다 */
+  rkCamDoc.ready = on;
+  var f = rkCamEl('cam-reg-frame');
+  if (f) { try { f.classList.toggle('ready', !!on); } catch (e) {} }
+  var tx = rkCamEl('cam-frame-tx');
+  if (tx) {
+    if (on) tx.textContent = '📄 문서 인식됨 · 흔들리지 않게 잠깐 고정!';
+    else { try { rkCamApplyPurpose(); } catch (e2) { tx.textContent = '등록증을 프레임 안에 맞춰 주세요'; } }
+  }
+}
+/* ⚡ 자동촬영 토글 — 사장님이 직접 끄면 그 선택을 기억한다(기본 ON) */
+function rkCamAutoToggle(quiet) {
+  rkCamDoc.auto = !rkCamDoc.auto;
+  try { localStorage.setItem('rk24_cam_auto', rkCamDoc.auto ? '1' : '0'); } catch (e) {}
+  rkCamDocReset();
+  rkCamDocPaintPill();
+  if (!quiet) {
+    try {
+      setToast(rkCamDoc.auto
+        ? '⚡ 자동촬영 ON — 서류를 프레임에 맞추고 1초만 가만히 있으면 초록 테두리와 함께 자동으로 찍힙니다.'
+        : '✋ 자동촬영 OFF — 📸 사진 찍기 또는 “사진 찍어”·“찰칵”으로 찍으세요.');
+    } catch (e2) {}
+  }
+  return rkCamDoc.auto;
+}
+function rkCamDocPaintPill() {
+  var b = rkCamEl('cam-auto-pill');
+  var on = false;
+  try { on = rkCamDocOn(); } catch (e) { on = false; }
+  if (b) {
+    b.hidden = !on;
+    b.classList.toggle('on', !!rkCamDoc.auto);
+    b.setAttribute('aria-pressed', rkCamDoc.auto ? 'true' : 'false');
+    b.textContent = rkCamDoc.auto ? '⚡ 자동촬영 ON' : '✋ 자동촬영 OFF';
+  }
+  if (!on && rkCamDoc.ready) rkCamDocSetReady(false);
+  return on;
+}
+/* 프레임 안쪽을 160×120 으로 담아 밝기·대비·에지·흔들림을 잰다 */
+function rkCamDocSample() {
+  var v = rkCamEl('cam-video'), st = rkCamEl('cam-stage');
+  if (!v || !st || !v.videoWidth || !v.videoHeight) return null;
+  var W = 160, H = 120;
+  if (!rkCamDoc.cv) {
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var c1 = null;
+    try { c1 = cv.getContext('2d', { willReadFrequently: true }); } catch (e0) { c1 = null; }
+    if (!c1) { try { c1 = cv.getContext('2d'); } catch (e1) { c1 = null; } }
+    if (!c1) return null;
+    rkCamDoc.cv = cv; rkCamDoc.ctx = c1;
+  }
+  var ctx = rkCamDoc.ctx;
+  if (!ctx) return null;
+  var sr = null;
+  try { sr = st.getBoundingClientRect(); } catch (e2) { sr = null; }
+  if (!sr || !sr.width || !sr.height) return null;
+  var vw = v.videoWidth, vh = v.videoHeight;
+  /* 영상은 object-fit: cover 로 잘려 보인다 — 화면 좌표를 영상 픽셀로 되돌린다 */
+  var sc = Math.max(sr.width / vw, sr.height / vh);
+  if (!sc || !isFinite(sc)) return null;
+  var ox = (sr.width - vw * sc) / 2, oy = (sr.height - vh * sc) / 2;
+  var x0 = (sr.width * RK_CRF.l - ox) / sc, y0 = (sr.height * RK_CRF.t - oy) / sc;
+  var x1 = (sr.width * (1 - RK_CRF.r) - ox) / sc, y1 = (sr.height * (1 - RK_CRF.b) - oy) / sc;
+  x0 = Math.max(0, Math.min(vw - 4, x0)); y0 = Math.max(0, Math.min(vh - 4, y0));
+  x1 = Math.min(vw, Math.max(x0 + 4, x1)); y1 = Math.min(vh, Math.max(y0 + 4, y1));
+  try { ctx.drawImage(v, x0, y0, x1 - x0, y1 - y0, 0, 0, W, H); } catch (e3) { return null; }
+  var img = null;
+  try { img = ctx.getImageData(0, 0, W, H); } catch (e4) { return null; }
+  var d = img.data, n = W * H, i, g = new Uint8ClampedArray(n), sum = 0;
+  for (i = 0; i < n; i++) {
+    var p = i * 4;
+    var y = (d[p] * 77 + d[p + 1] * 151 + d[p + 2] * 28) >> 8;
+    g[i] = y; sum += y;
+  }
+  var mean = sum / n, vsum = 0;
+  for (i = 0; i < n; i++) { var dv = g[i] - mean; vsum += dv * dv; }
+  var contrast = Math.sqrt(vsum / n);
+  var eSum = 0, strong = 0, cnt = 0;
+  for (var yy = 0; yy < H - 1; yy++) {
+    var row = yy * W;
+    for (var xx = 0; xx < W - 1; xx++) {
+      var k = row + xx;
+      var gm = Math.abs(g[k] - g[k + 1]) + Math.abs(g[k] - g[k + W]);
+      eSum += gm; cnt++;
+      if (gm > 40) strong++;
+    }
+  }
+  var edges = cnt ? (eSum / cnt / 255) : 0;
+  var strongFrac = cnt ? (strong / cnt) : 0;
+  /* 흔들림 — 직전 프레임과의 평균 차이(픽셀을 하나 건너 계산해 가볍게) */
+  var motion = 1;
+  if (rkCamDoc.prev && rkCamDoc.prev.length === n) {
+    var s2 = 0, c2 = 0;
+    for (i = 0; i < n; i += 2) { s2 += Math.abs(g[i] - rkCamDoc.prev[i]); c2++; }
+    motion = c2 ? (s2 / c2 / 255) : 1;
+  }
+  rkCamDoc.prev = g;
+  return { mean: mean, contrast: contrast, edges: edges, strong: strongFrac, motion: motion };
+}
+function rkCamDocTick() {
+  if (!rkCamDocPaintPill()) { rkCamDocReset(); return; }   /* 화면이 문서·등록증 카메라가 아니면 쉰다 */
+  if (!rkCamDoc.auto) { rkCamDocReset(); return; }
+  if (rkCamDoc.busy || (rkCamDoc.cd && Date.now() < rkCamDoc.cd)) return;
+  try {
+    if (document.hidden) { rkCamDocReset(); return; }
+  } catch (eh) {}
+  var s = rkCamDocSample();
+  if (!s) { rkCamDocReset(); return; }
+  rkCamDoc.mean = s.mean; rkCamDoc.contrast = s.contrast;
+  rkCamDoc.edges = s.edges; rkCamDoc.strong = s.strong; rkCamDoc.motion = s.motion;
+  var hasDoc = (s.mean >= RK_DOC_MIN_MEAN && s.contrast >= RK_DOC_MIN_CONTRAST && s.strong >= RK_DOC_MIN_STRONG);
+  var still = (s.motion <= RK_DOC_MAX_MOTION);
+  /* 문서가 보이면 곧바로 초록 테두리(아직 흔들려도 “인식됨”은 보여 준다)
+     아주 짧은 흔들림(손떨림 한 번)에 처음부터 다시 세지 않게 두 칸만 깎는다 */
+  rkCamDocSetReady(hasDoc);
+  if (hasDoc && still) rkCamDoc.stab++;
+  else rkCamDoc.stab = hasDoc ? Math.max(0, rkCamDoc.stab - 2) : 0;
+  if (rkCamDoc.stab >= RK_DOC_STABLE_N) {
+    rkCamDoc.stab = 0;
+    rkCamDocFire();
+  }
+}
+/* 자동 촬영 — 기존 촬영 함수를 한 번만 부르고 잠깐 쉰다(중복 연사 방지) */
+function rkCamDocFire() {
+  if (rkCamDoc.busy) return;
+  rkCamDoc.busy = true;
+  rkCamDoc.cd = Date.now() + 2600;
+  rkCamDoc.shots++;
+  rkCamDocSetReady(false);
+  try { rkCamDoc.stab = 0; rkCamDoc.prev = null; } catch (e) {}
+  try {
+    if (navigator.vibrate) navigator.vibrate([12, 40, 18]);
+  } catch (e2) {}
+  try { rkCamShoot(); } catch (e3) {}
+  setTimeout(function () {
+    rkCamDoc.busy = false;
+    rkCamDoc.prev = null;
+    rkCamDocPaintPill();
+  }, 900);
 }
 
 function rkCamUsePhoto(file, name, stamped) {
@@ -50702,11 +50935,17 @@ function rkCamApplyPurpose() {
   if (rg) {
     if (!rg._def) rg._def = rg.innerHTML;
     if (p === 'trans') rg.innerHTML = '<b>🌐 번역할 간판 · 메뉴판 · 부품 · 문서를 비춰 주세요</b><br>찍으면 바로 한국어·다국어로 번역해 드립니다.<br><b>👆 네모 안에 맞추면 자동 초점 · 흐리면 화면을 터치하세요</b>';
-    else if (p === 'doc') rg.innerHTML = '<b>📄 문서·등록증·명함을 사각 프레임 안에 맞춰 주세요.</b><br>밝은 곳에서 흔들림 없이 찍으면 글자를 읽어 정리해 드립니다.<br><b>👆 네모 안에 맞추면 자동 초점 · 흐리면 화면을 터치하세요</b>';
+    else if (p === 'doc') rg.innerHTML = '<b>📄 문서·등록증·명함을 사각 프레임 안에 맞춰 주세요.</b><br>서류를 대고 <b>1초만 멈추면 초록 테두리와 함께 자동 촬영</b>됩니다.(⚡ 자동촬영 ON 기본)<br><b>👆 네모 안에 맞추면 자동 초점 · 흐리면 화면을 터치하세요</b>';
     else rg.innerHTML = rg._def;
   }
   if (ft) ft.textContent = (p === 'trans') ? '간판·메뉴판·부품·문서를 프레임 안에 맞춰 주세요'
     : (p === 'doc') ? '문서·등록증을 사각 프레임 안에 맞춰 주세요' : '등록증을 프레임 안에 맞춰 주세요';
+  /* v514 — 용도·안내 문구가 바뀌면 초록 인식 표시는 내린다 */
+  try {
+    var fr = pxE('cam-reg-frame');
+    if (fr) fr.classList.remove('ready');
+    if (typeof rkCamDoc === 'object' && rkCamDoc) rkCamDoc.ready = false;
+  } catch (eR) {}
 }
 function rkCamOpenPurpose(k) {
   var p = (k === 'object' || k === 'doc' || k === 'trans') ? k : 'accident';
