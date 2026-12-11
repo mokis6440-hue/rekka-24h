@@ -46829,6 +46829,16 @@ function rkOcrShrink(file, cb) {
 }
 function rkOcrRun(file, kind, auto) {
   kind = kind || rkRegKindNow() || 'cust';
+  /* v517 — 자동차등록증을 찍거나 고른 사진은 '등록증' 칸에도 보관한다(정비·폐차·보험사 전송에 함께 씀) */
+  if (kind === 'cust' && file) {
+    try {
+      rkPhotoCompress(file, function (url) {
+        if (!url) return;
+        var d = rkCarPhotoDoc();
+        if (!d.doc) { d.doc = url; rkCarPhotoStore(d); rkCarPhotoRender(); try { custSavedView(); } catch (eS) {} }
+      });
+    } catch (eD) {}
+  }
   if (rkOcrBusy) { try { setToast('지금 등록증을 읽고 있어요. 잠시만 기다려 주세요.'); } catch (e) {} return; }
   rkOcrBusy = true;
   var job = ++rkOcrJob;
