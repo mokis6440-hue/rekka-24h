@@ -22363,6 +22363,47 @@ function speak(text, lang, onDone) {
       }
     };
     speakTimer = speakLater(stopSpeak, Math.min(45000, 3000 + clean.length * 100));
+    function fallbackBrowserTts() {
+      if (myToken !== window._speakToken) return;
+      if (!window.speechSynthesis) { stopSpeak(); return; }
+      var i = 0;
+      var voice = isKo ? pickKoVoice() : pickVoice(code.slice(0, 2));
+      var next = function () {
+        if (myToken !== window._speakToken) return;
+        if (i >= chunks.length) { stopSpeak(); return; }
+        var u = new SpeechSynthesisUtterance(chunks[i++]);
+        u.lang = code; if (voice) u.voice = voice; u.rate = 1.06; u.pitch = 1.02;
+        u.volume = rkGetVoiceVol();
+        u.onend = function () {
+          if (myToken !== window._speakToken) return;
+          speakTimer = speakLater(next, 60);
+        };
+        u.onerror = stopSpeak;
+        try { window.speechSynthesis.speak(u); } catch (e) { stopSpeak(); }
+      };
+      next();
+    }
+    try {
+      fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: clean.slice(0, 800), voice: 'nova', speed: 1.05 })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('tts_' + r.status);
+        return r.blob();
+      }).then(function (blob) {
+        if (myToken !== window._speakToken) return;
+        var u = URL.createObjectURL(blob);
+        var a = new Audio(u);
+        window._rkTtsAudio = a;
+        a.volume = rkGetVoiceVol();
+        a.onended = function () { try { URL.revokeObjectURL(u); } catch (e) {} stopSpeak(); };
+        a.onerror = function () { try { URL.revokeObjectURL(u); } catch (e) {} fallbackBrowserTts(); };
+        var p = a.play();
+        if (p && p.catch) p.catch(function () { try { URL.revokeObjectURL(u); } catch (e) {} fallbackBrowserTts(); });
+      }).catch(function () { fallbackBrowserTts(); });
+      return;
+    } catch (eTts) {}
     var i = 0;
     var voice = isKo ? pickKoVoice() : pickVoice(code.slice(0, 2));
     var next = function () {
@@ -23111,6 +23152,7 @@ function rkSetVoiceVol(v) {
   var nv = Math.max(0.1, Math.min(1, Math.round(Number(v) * 10) / 10));
   try { localStorage.setItem('rekka_voice_vol', String(nv)); } catch (e) {}
   try { if (typeof rkRtAudio !== 'undefined' && rkRtAudio) rkRtAudio.volume = nv; } catch (e) {}
+  try { if (window._rkTtsAudio) window._rkTtsAudio.volume = nv; } catch (e) {}
   rkPaintVoiceWave(nv);
   return nv;
 }
@@ -23126,6 +23168,7 @@ try {
       var sp = false;
       try { if (window.speechSynthesis && speechSynthesis.speaking) sp = true; } catch (e) {}
       try { if (typeof rkRtActive !== 'undefined' && rkRtActive && typeof rkRtAudio !== 'undefined' && rkRtAudio && !rkRtAudio.paused) sp = true; } catch (e) {}
+      try { if (window._rkTtsAudio && !window._rkTtsAudio.paused) sp = true; } catch (e) {}
       box.classList.toggle('speaking', sp);
     }, 280);
   });
@@ -23153,7 +23196,7 @@ function say(text, lang, noBrief) {
   /* v77 — '음성으로 실행' 중 말로 물은 차례면 짧은 안내든 긴 답변이든 소리로 읽는다.
      글로 적었거나 모드가 꺼져 있으면 v74 그대로 조용히 화면에만 보여 준다. */
   var hfTalk = rkHfTalkOn();
-  if (answerQuiet && !shortStatus && !hfTalk) {
+  if (answerQuiet && !hfTalk) {
     stopSpeaking();
     return;
   }
@@ -23199,6 +23242,13 @@ function stopSpeaking() {
   window._speakToken = (window._speakToken || 0) + 1;
   speakSeq = window._speakToken;
   speakClearTimers();
+  try {
+    if (window._rkTtsAudio) {
+      window._rkTtsAudio.pause();
+      window._rkTtsAudio.src = '';
+      window._rkTtsAudio = null;
+    }
+  } catch (eTtsStop) {}
   try {
     if (window.speechSynthesis) {
       try { window.speechSynthesis.pause(); } catch (e0) {}
