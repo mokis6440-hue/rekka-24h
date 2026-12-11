@@ -8483,15 +8483,9 @@
     transition: background .16s ease, transform .12s ease;
   }
   .below-toggle:active { transform: scale(0.985); background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.94)); }
-  .below-toggle .bt-list {
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.4;
-    letter-spacing: -0.25px;
-    color: #64748b;
-    text-align: center;
-    word-break: keep-all;
-  }
+  .below-toggle .bt-list { display: flex; flex-direction: column; gap: 2px; align-items: center; }
+  .below-toggle .bt-ttl { display: block; font-size: 13px; font-weight: 900; letter-spacing: -0.4px; color: #0f172a; }
+  .below-toggle .bt-sub { display: block; font-size: 10.5px; font-weight: 700; line-height: 1.4; color: #64748b; letter-spacing: -0.2px; word-break: keep-all; }
   .below-toggle .bt-more {
     align-self: flex-end;
     display: inline-flex;
@@ -10105,6 +10099,52 @@
     font-size: 12.5px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
   .rg-hero-fleet .rhs-r { font-size: 10.5px; font-weight: 800; color: #475569; }
   .rg-hero-fleet:active { transform: translateY(1px); }
+  /* ══ v491 — 이용방법 창 안 '바로 실행' 버튼 · 개선문의 바로가기 ══ */
+  .gd-act-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .gd-act { display: inline-flex; align-items: center; gap: 4px; padding: 8px 11px; border: 1px solid #93c5fd;
+    border-radius: 10px; background-image: linear-gradient(#eff6ff, #dbeafe); color: #1e40af; font-family: inherit;
+    font-size: 11.5px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
+  .gd-act.go { border-color: #34d399; background-image: linear-gradient(#ecfdf5, #d1fae5); color: #047857; }
+  .gd-act.warn { border-color: #fca5a5; background-image: linear-gradient(#fef2f2, #fee2e2); color: #b91c1c; }
+  .gd-act:active { transform: translateY(1px); }
+  .gd-fb-btn { padding: 6px 10px; border: 1px solid #fca5a5; border-radius: 999px;
+    background-image: linear-gradient(#fef2f2, #fee2e2); color: #b91c1c; font-family: inherit;
+    font-size: 10.5px; font-weight: 900; letter-spacing: -0.2px; cursor: pointer; white-space: nowrap; }
+  /* ══ v491 — 하단 메뉴 박스 전체 메뉴 타일 ══ */
+  .bf-head { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 7px; padding: 8px 10px;
+    border: 1px solid #e2e8f0; border-radius: 11px; background-image: linear-gradient(#f8fafc, #f1f5f9);
+    font-size: 11.5px; font-weight: 800; color: #334155; line-height: 1.45; word-break: keep-all; }
+  .bf-head b { font-weight: 900; color: #0f172a; }
+  .bf-head span { font-size: 10.5px; font-weight: 700; color: #64748b; }
+  .bf-head span b { color: #b45309; }
+  .bf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 8px; }
+  .bf-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 64px; padding: 8px 4px; border: 1.5px solid #e5d5dc; border-radius: 13px;
+    background-image: linear-gradient(#fff, #fdf7fa); color: #6f1636; font-family: inherit;
+    font-size: 11.5px; font-weight: 900; letter-spacing: -0.45px; line-height: 1.2; text-align: center;
+    word-break: keep-all; cursor: pointer; }
+  .bf-tile .t-ico { font-size: 20px; line-height: 1; }
+  .bf-tile .t-tx { display: block; }
+  .bf-tile .t-badge { position: absolute; top: 3px; right: 3px; padding: 1px 5px; border-radius: 999px;
+    background-image: linear-gradient(#22c55e, #15803d); color: #fff; font-size: 8.5px; font-weight: 900; letter-spacing: -0.2px; }
+  .bf-tile.hot { border-color: #7dd3fc; background-image: linear-gradient(#f0f9ff, #e0f2fe); color: #0b5570; }
+  .bf-tile.doc { border-color: #c4b5fd; background-image: linear-gradient(#f5f3ff, #ede9fe); color: #4c1d95; }
+  .bf-tile.fb { border-color: #fca5a5; background-image: linear-gradient(#fef2f2, #fee2e2); color: #b91c1c; }
+  .bf-tile:active { transform: translateY(1px); }
+  @media (max-width: 340px) { .bf-tile { font-size: 10.5px; min-height: 60px; } .bf-grid { gap: 5px; } }
+  /* ══ v491 — 이용방법 창 안 품목별 바로 열기 · 분류 칩 ══ */
+  .gd-chiprow { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 10px; padding: 8px 9px;
+    border: 1px solid #dbeafe; border-radius: 12px; background-image: linear-gradient(#f8fbff, #eff6ff); }
+  .gd-chiprow-ttl { width: 100%; font-size: 10.5px; font-weight: 900; color: #1d4ed8; letter-spacing: -0.2px; }
+  .gd-chip { padding: 6px 9px; border: 1px solid #bfdbfe; border-radius: 999px; background-color: #fff;
+    color: #1e40af; font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
+  .gd-chip.go { border-color: #86efac; background-image: linear-gradient(#ecfdf5, #dcfce7); color: #047857; }
+  .gd-chip.warn { border-color: #fca5a5; background-image: linear-gradient(#fef2f2, #fee2e2); color: #b91c1c; }
+  .gd-chip:active { transform: translateY(1px); }
+  .gd-cats { display: flex; flex-wrap: wrap; gap: 5px; }
+  .gd-cat { padding: 5px 9px; border: 1px solid #e2e8f0; border-radius: 999px; background-color: #fff;
+    color: #475569; font-family: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: -0.2px; cursor: pointer; }
+  .gd-cat.on { border-color: #1d4ed8; background-image: linear-gradient(#1d4ed8, #1e40af); color: #fff; font-weight: 900; }
   .rg-req { display: inline-block; margin-left: 4px; padding: 1px 6px 2px; border-radius: 999px;
     background-image: linear-gradient(#ef4444, #b91c1c); color: #fff; font-size: 9.5px; font-weight: 900;
     letter-spacing: -0.1px; vertical-align: 1px; box-shadow: 0 1px 4px rgba(185, 28, 28, 0.3); }
@@ -12704,48 +12744,32 @@
     <a class="big-call v489" id="main-call" href="tel:15994984" onclick="return openCallAsk(event)" aria-label="대표번호 1599-4984 — 전문상담이 필요하신지 먼저 묻습니다"><span class="call-lines"><span class="call-sub">NATIONAL WRECKER 24H</span><span class="call-main">대표번호 1599-4984</span></span><span class="call-badge" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.1 2.2 2.9 4 5.1 5.1l1.7-1.7c.2-.2.5-.3.8-.2 1 .3 2 .5 3.1.5.4 0 .8.3.8.8v2.8c0 .4-.3.8-.8.8C9.7 19.9 4.1 14.3 4.1 7.2c0-.4.3-.8.8-.8h2.8c.4 0 .8.3.8.8 0 1.1.2 2.1.5 3.1.1.3 0 .6-.2.8l-1.7 1.7z"/></svg></span></a>
 
     <button type="button" class="below-toggle" id="below-toggle" onclick="toggleBelowFold()" aria-expanded="false" aria-controls="below-fold">
-      <span class="bt-list">내 차 등록 · 업체 검색 · 업체·매장 등록 · 법인·물류 · 실시간 위치 · 계산서·동의서 · 피드백 · 카메라 · 전화 · 음성대화 · FAQ · <span style="color:#ec4899;font-weight:800;">이용방법</span></span>
+      <span class="bt-list"><b class="bt-ttl">📖 사용방법 · 개선문의</b><i class="bt-sub">내 차 등록 · 업체 검색 · 법인·물류 · 실시간 위치 · 계산서·동의서 · 카메라 · 전화 · 음성대화 · FAQ — 품목별 사용법과 피드백까지 여기서</i></span>
       <span class="bt-more"><span class="bt-tx">더보기</span> <span class="bt-arw" aria-hidden="true">▾</span></span>
     </button>
 
     <div class="toast" id="sms-toast"></div>
 
     <div class="below-fold" id="below-fold" hidden>
-    <!-- ══ v55(#26116 · #26122 · #26127) 🚗 고객용 · 내 차 등록 | 🚚 출동 업체 등록 — 2열 ══ -->
-    <div class="reg-row">
-      <button type="button" class="reg-btn cust" id="cust-reg-btn" onclick="openCustReg()" aria-label="고객용 · 내 차 등록 — 내 차량 정보를 이 폰에 저장하고 바로 출동 요청">
-        고객용 · 내 차 등록<span class="rb-badge" id="cust-reg-badge" hidden>내 차 등록됨 · 바로 출동접수</span>
-      </button>
-      <button type="button" class="reg-btn partner" id="partner-reg-btn" onclick="openPartnerReg()" aria-label="업체·매장 등록 — 사업자등록증 사진 한 장으로 분식점·식당·커피숍·정비·렉카 등 모든 매장 등록">
-        업체·매장 등록
-      </button>
+    <!-- ══ v491 — 하단 메뉴 박스: 모든 품목을 한눈에 (버튼을 누르면 바로 실행) ══ -->
+    <p class="bf-head"><b>📖 사용방법 · 개선문의</b><span>품목별 사용방법과 개선문의 신청을 이 안에서 바로 — 아래 메뉴는 누르면 바로 실행됩니다</span></p>
+    <div class="bf-grid" id="bf-grid" role="group" aria-label="전체 메뉴 바로 실행">
+      <button type="button" class="bf-tile hot" id="cust-reg-btn" onclick="openCustReg()" aria-label="고객용 내 차 등록 — 내 차량 정보를 저장하고 바로 출동 요청"><span class="t-ico" aria-hidden="true">🚗</span><span class="t-tx">내 차 등록</span><span class="t-badge" id="cust-reg-badge" hidden>등록됨</span></button>
+      <button type="button" class="bf-tile hot" id="partner-reg-btn" onclick="openPartnerReg()" aria-label="업체·고객등록 — 사업자등록증·자동차등록증 사진 한 장으로 등록"><span class="t-ico" aria-hidden="true">🏢</span><span class="t-tx">업체·고객등록</span></button>
+      <button type="button" class="bf-tile" onclick="openShopSearch()" aria-label="업체·매장 검색 — 등록된 전국 업체·매장 찾기"><span class="t-ico" aria-hidden="true">🔍</span><span class="t-tx">업체 검색</span></button>
+      <button type="button" class="bf-tile" id="fleet-cta" onclick="openFleet()" aria-label="법인·물류 차량 관리 — 회사 코드로 수백 대 차량 관리"><span class="t-ico" aria-hidden="true">🚚</span><span class="t-tx">법인·물류</span></button>
+      <button type="button" class="bf-tile" id="loc-cta" onclick="openLocTrack()" aria-label="실시간 출동 위치 — 기사님 위치 보기 | 내 위치 보내기"><span class="t-ico" aria-hidden="true">📍</span><span class="t-tx">실시간 위치</span></button>
+      <button type="button" class="bf-tile" id="calc-cta" onclick="openDocPick()" aria-label="표준요금계산서 | 구난동의서 열기"><span class="t-ico" aria-hidden="true">🧮</span><span class="t-tx">계산서·동의서</span></button>
+      <button type="button" class="bf-tile" onclick="rkCamOpen('photo')" aria-label="만능 카메라 — 사고현장·간판·문서 사진 판독"><span class="t-ico" aria-hidden="true">📷</span><span class="t-tx">만능 카메라</span></button>
+      <button type="button" class="bf-tile" onclick="openCallAsk()" aria-label="전화 연결 — 1599-4984 상담 연결"><span class="t-ico" aria-hidden="true">📞</span><span class="t-tx">전화</span></button>
+      <button type="button" class="bf-tile" onclick="startListening()" aria-label="음성대화 — 말로 바로 실행"><span class="t-ico" aria-hidden="true">🎙️</span><span class="t-tx">음성대화</span></button>
+      <button type="button" class="bf-tile" onclick="rkOpenMenu()" aria-label="상세 안내와 자주 묻는 질문(FAQ) 열기"><span class="t-ico" aria-hidden="true">❓</span><span class="t-tx">FAQ</span></button>
+      <button type="button" class="bf-tile doc" id="guide-open-btn" onclick="openGuideSheet()" aria-label="앱 이용방법 — 품목별 사용방법 보기"><span class="t-ico" aria-hidden="true">📖</span><span class="t-tx">이용방법</span></button>
+      <button type="button" class="bf-tile fb" id="fb-cta" onclick="openFeedback()" aria-label="개선문의 · 피드백 보내기 — 불편한 점과 필요한 기능을 알려 주세요"><span class="t-ico" aria-hidden="true">💬</span><span class="t-tx">개선문의</span></button>
     </div>
-    <!-- ══ v79 🏢 법인·물류 차량 관리 — 첫 화면 (수백 대 · 회사별 분리) ══ -->
-    <button type="button" class="fleet-cta" id="fleet-cta" onclick="openFleet()" aria-label="법인·물류 차량 관리 — 회사 코드로 들어가 수백 대 차량을 한 번에 등록하고 고장·출동 요청">
-      <span class="fc-ico" aria-hidden="true">🏢</span>
-      <span class="fc-tx"><b>법인·물류 차량 관리</b><i>회사별 분리 · 수백 대 한 번에 등록 · 출동 요청</i></span>
-      <span class="fc-arw" aria-hidden="true">›</span>
-    </button>
 
-    <!-- ══ v78 📍 실시간 출동 위치 — 기사님 위치 보기 | 내 위치 보내기 (첫 화면 한 줄) ══ -->
-    <button type="button" class="loc-cta" id="loc-cta" onclick="openLocTrack()" aria-label="실시간 출동 위치 — 기사님 위치 보기 | 내 위치 보내기">
-      <span class="lc-ico" aria-hidden="true">📍</span>실시간 출동 위치<span class="lc-tag">기사님 위치 · 도착 시간</span>
-    </button>
-
-    <button type="button" class="calc-cta" id="calc-cta" onclick="openDocPick()" aria-label="표준요금계산서 | 구난동의서 — 계산서와 구난동의서 중 무엇을 열지 고르기"><span class="cc-ico" aria-hidden="true">🧮</span>표준요금계산서<span class="cc-split">|</span>구난동의서<span class="cc-tag doc">바로 열기</span></button>
-
-    <!-- ══ v71(#30281) 💬 개선할 부분 · 피드백 — 누르거나 "피드백"이라고 말하면 열린다 ══ -->
-    <button type="button" class="fb-cta" id="fb-cta" onclick="openFeedback()" aria-label="개선할 부분·피드백 보내기 — 불편한 점과 필요한 기능을 알려 주세요">
-      <span class="fb-ico" aria-hidden="true">💬</span>
-      <span class="fb-tx"><b>개선할 부분 · 피드백 해주세요</b><span>매일 밤 23:30 지정된 시간에 자동 업데이트 · 불편한 점·필요한 기능을 알려 주시면 바로 반영합니다</span></span>
-      <span class="fb-arw" aria-hidden="true">›</span>
-    </button>
-
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-      <button type="button" class="reg-btn" onclick="openGuideSheet('photo')" style="padding:10px 2px;font-size:11.5px;letter-spacing:-0.4px;white-space:nowrap;">📷 카메라</button>
-      <button type="button" class="reg-btn" onclick="openGuideSheet('call')" style="padding:10px 2px;font-size:11.5px;letter-spacing:-0.4px;white-space:nowrap;">📞 전화</button>
-      <button type="button" class="reg-btn" onclick="openGuideSheet('talk')" style="padding:10px 2px;font-size:11.5px;letter-spacing:-0.4px;white-space:nowrap;">🎙️ 음성대화</button>
-    </div>
+    <!-- ══ v491 — 홈 화면(바탕화면) 저장 — 메뉴 바로 아래 ══ -->
+    <button type="button" class="install-row" id="install-btn" onclick="openInstallGuide()" aria-label="렉카연대 24시를 홈 화면(바탕화면)에 바로 저장"><span class="ib-ico" aria-hidden="true">📲</span>홈 화면에 바로 저장</button>
 
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico">📄</span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
@@ -13418,8 +13442,6 @@
       </div>
     </details>
 
-    <button type="button" class="install-row" id="guide-open-btn" onclick="openGuideSheet()" aria-label="렉카연대 24시 앱 이용방법 열기" style="display:flex !important;background:linear-gradient(135deg,#f8fafc 0%,#eff6ff 100%);border:1.5px solid #bfdbfe;color:#1e3a8a;margin-bottom:6px;"><span class="ib-ico" aria-hidden="true">📖</span>앱 이용방법 (설치 · 대화 · 사진 · 요금 · 전화)</button>
-    <button type="button" class="install-row" id="install-btn" onclick="openInstallGuide()" aria-label="렉카연대 24시를 홈 화면(바탕화면)에 바로 저장"><span class="ib-ico" aria-hidden="true">📲</span>홈 화면에 바로 저장</button>
     <div class="legal-row" aria-label="서비스 이용약관과 개인정보처리방침">
       <a href="https://mokis6440-hue.github.io/rekka-24h/terms.html" target="_blank" rel="noopener">이용약관</a>
       <i aria-hidden="true">·</i>
@@ -13438,13 +13460,30 @@
   <div class="rg-card" role="document" style="max-width:640px;">
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
-      <h3 class="rg-title" id="gd-title">📖 렉카연대 24시 앱 이용방법</h3>
+      <h3 class="rg-title" id="gd-title">📖 사용방법 · 개선문의</h3>
+      <button type="button" class="gd-fb-btn" id="gd-fb-btn" onclick="guideToFeedback()" aria-label="이용 중 불편한 점·개선문의(피드백) 바로 보내기">💬 개선문의</button>
       <button type="button" class="rg-x" onclick="closeGuideSheet()" aria-label="이용방법 창 닫기">✕</button>
     </div>
-    <p class="rg-sub" style="margin:0 0 8px;">원하는 탭을 누르거나 아래 검색창에 키워드를 입력하면 <b>109가지 실전 사용법</b> 중 바로 찾아 실행해 드립니다.</p>
+    <p class="rg-sub" style="margin:0 0 8px;">품목별 <b>사용방법</b>과 <b>개선문의 신청</b>을 이 창 안에서 바로 — 탭을 누르거나 검색창에 키워드를 넣으면 <b>112가지 실전 사용법</b>을 찾아 그 자리에서 바로 실행합니다.</p>
     <div style="display:flex;gap:6px;margin-bottom:10px;">
       <input type="search" id="gd-q" class="tip-inp" placeholder="🔍 예: 음성대화, 카메라, 전화, 타임마크, 야간 할증, 구난동의서..." autocomplete="off" oninput="guideSearch(this.value)" style="flex:1;">
       <button type="button" onclick="document.getElementById('gd-q').value='';guideSearch('');" style="padding:0 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">초기화</button>
+    </div>
+
+    <!-- ══ v491 — 품목별 바로 열기 / 개선문의 신청 (설명 읽기 전에 바로 실행) ══ -->
+    <div class="gd-chiprow" role="group" aria-label="품목별 바로 열기">
+      <span class="gd-chiprow-ttl">품목별 바로 열기</span>
+      <button type="button" class="gd-chip go" onclick="closeGuideSheet();openCustReg();">🚗 내 차 등록</button>
+      <button type="button" class="gd-chip go" onclick="closeGuideSheet();openPartnerReg();">🏢 업체·고객등록</button>
+      <button type="button" class="gd-chip" onclick="closeGuideSheet();openShopSearch();">🔍 업체·매장 검색</button>
+      <button type="button" class="gd-chip" onclick="closeGuideSheet();openFleet();">🚚 법인·물류</button>
+      <button type="button" class="gd-chip" onclick="closeGuideSheet();openLocTrack();">📍 실시간 위치</button>
+      <button type="button" class="gd-chip" onclick="closeGuideSheet();openDocPick();">🧮 계산서·동의서</button>
+      <button type="button" class="gd-chip" onclick="closeGuideSheet();rkCamOpen('photo');">📷 만능 카메라</button>
+      <button type="button" class="gd-chip" onclick="closeGuideSheet();openCallAsk();">📞 전화</button>
+      <button type="button" class="gd-chip" onclick="closeGuideSheet();startListening();">🎙️ 음성대화</button>
+      <button type="button" class="gd-chip" onclick="guideTab('all');">❓ FAQ·전체 사용법</button>
+      <button type="button" class="gd-chip warn" onclick="guideToFeedback();">💬 개선문의 신청</button>
     </div>
     <div class="cr-tabs" role="tablist" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;">
       <button type="button" class="cr-tab on" id="gd-t-install" role="tab" aria-selected="true" onclick="guideTab('install')">📲 설치·시작</button>
@@ -13453,7 +13492,7 @@
       <button type="button" class="cr-tab" id="gd-t-photo" role="tab" aria-selected="false" onclick="guideTab('photo')" style="line-height:1.15;padding-top:6px;padding-bottom:6px;">📷 카메라·사진<br><span style="font-size:10px;font-weight:600;opacity:.85;">만능 판독·간판·문서</span></button>
       <button type="button" class="cr-tab" id="gd-t-fee" role="tab" aria-selected="false" onclick="guideTab('fee')">🧮 요금·비용안내</button>
       <button type="button" class="cr-tab" id="gd-t-role" role="tab" aria-selected="false" onclick="guideTab('role')">👤 고객·출동자</button>
-      <button type="button" class="cr-tab" id="gd-t-all" role="tab" aria-selected="false" onclick="guideTab('all')" style="grid-column:1/-1;background:#eff6ff;border-color:#93c5fd;color:#1e40af;">💯 전체 109가지 실전 사용법 (검색 · 터치 시 바로 실행)</button>
+      <button type="button" class="cr-tab" id="gd-t-all" role="tab" aria-selected="false" onclick="guideTab('all')" style="grid-column:1/-1;background:#eff6ff;border-color:#93c5fd;color:#1e40af;">💯 전체 사용법 · 품목별 (검색 · 터치 시 바로 실행)</button>
     </div>
 
     <div id="gd-p-install" class="gd-pane" style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
@@ -13462,18 +13501,22 @@
         <b>1. 안드로이드 (갤럭시 · 크롬)</b><br>
         ① 앱 링크 접속 → ② 화면 아래 <b>📲 홈 화면에 바로 저장</b> 터치 (또는 크롬 우측 상단 <b>⋮ → 홈 화면에 추가 → 설치</b>)<br>
         ③ 바탕화면에 생긴 <b>렉카연대 24시</b> 아이콘을 누르면 일반 앱처럼 바로 열립니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openInstallGuide();">📲 홈 화면에 바로 저장</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>2. 아이폰 (사파리)</b><br>
         ① 사파리(Safari)로 앱 링크 접속 → ② 하단 가운데 <b>공유(□↑)</b> 버튼 → ③ <b>홈 화면에 추가</b> 누르면 바탕화면 아이콘이 생깁니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openInstallGuide();">📲 설치 안내 열기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;">
         <b>3. 첫 화면 영상 &amp; 소리</b><br>
         상황별 9편 영상이 자동 재생되며, 우측 하단 <b>🔉 · − · +</b> 버튼으로 소리 크기(기본 3%)와 음소거를 조절할 수 있습니다.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();window.scrollTo({top:0,behavior:'smooth'});">🎬 첫 화면 영상·소리 보기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f0fdf4;border:1px solid #bbf7d0;">
         <b>4. 💬 피드백 · 매일 밤 23:30 자동 개선 업데이트</b><br>
         화면 하단 <b>💬 개선할 부분·피드백 보내기</b>에 말이나 글로 불편한 점·필요한 기능을 남겨 주시면, <b>매일 밤 23:30 자동 점검</b>을 거쳐 앱이 스스로 개선·업데이트됩니다.
+        <div class="gd-act-row"><button type="button" class="gd-act warn" onclick="guideToFeedback();">💬 개선문의 바로 보내기</button></div>
       </div>
       <button type="button" onclick="closeGuideSheet();openInstallGuide();" style="padding:11px;border:none;border-radius:11px;background:#1d4ed8;color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;">📲 바탕화면 설치 안내 열기</button>
     </div>
@@ -13486,11 +13529,13 @@
         • <b>中文</b>: 支持韩·英·中·日·越 5国语言 语音·文字·拍照·短信自动翻译<br>
         • <b>日本語</b>: 音声・文字・写真・SMSを5カ国語で自動翻訳<br>
         • <b>Tiếng Việt</b>: Tự động dịch Giọng nói, Văn bản, Ảnh &amp; Tin nhắn (5 ngôn ngữ)
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();rkCamOpen('photo');">🌐 간판·사진 번역 찍기</button></div>
       </div>
       <img src="assets/guide-talk.png?v=154" alt="대화·물어보기 한눈에 보기" style="width:100%;border-radius:12px;border:1px solid #cbd5e1;display:block;">
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>1. 🎙️ 음성으로 실행 (계속 듣기)</b><br>
         가운데 <b>🎙️ 음성으로 실행</b> 스위치를 켜 두면 매번 누르지 않아도 말할 때마다 바로 듣고 답합니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();var b=document.getElementById('rk-hf-btn');if(b&&b.getAttribute('aria-pressed')!=='true')b.click();">🎙️ 음성으로 실행 켜기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#ecfdf5;border:1px solid #86efac;">
         <b>2. 🎙️ 실시간 음성대화 사용법 (사람처럼 자연스러운 대화)</b><br>
@@ -13509,11 +13554,13 @@
         • 반대로 답할 때는 <code>"10분 뒤 도착합니다 영어로 번역해줘"</code>처럼 말하거나 적으면 <b>원어 읽어주기 · 복사 · 문자 보내기</b>까지 바로 뜹니다.<br>
         • <b>🌐 사진 글자·간판 번역</b>: 외국어 간판·메뉴판·안내문을 찍고 <b>🌐 사진 글자 번역</b>을 누르거나 <code>"사진 번역"</code> 말하면 글자를 읽어 한국어로 번역·음성 안내합니다.<br>
         • <b>"내가 문의한 글"</b>이라고 말하거나 입력하면 이전 질문 내역을 다시 볼 수 있습니다.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();var vi=document.getElementById('v-input');if(vi){vi.focus();vi.click();}">💬 텍스트 입력창 열기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;">
         <b>4. 🔄 채팅창 열기 · 닫기 (수동 · 말 둘 다 가능)</b><br>
         • <b>열기</b>: <b>수동</b>은 아래 입력칸 터치나 상담 막대 누르기 / <b>말</b>은 <b>"채팅창 열기"</b><br>
         • <b>닫기 (이전단계)</b>: <b>수동</b>은 휴대폰 <b>뒤로가기(이전단계) 버튼</b> 한 번 / <b>말</b>은 <b>"채팅창 닫기"</b> 또는 <b>"이전단계"</b>
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();var vi=document.getElementById('v-input');if(vi){vi.focus();vi.click();}">💬 채팅창 열기</button></div>
       </div>
     </div>
 
@@ -13524,23 +13571,27 @@
         • <b>대표번호 1599-4984</b> 버튼을 누르면 전문상담 연결 창이 뜨며, <b>1599-4984</b>(상황실) · <b>010-8753-4982</b>(직통) · <b>010-4949-1079</b>(보조) 중 원하는 번호로 바로 걸 수 있습니다.<br>
         • <b>말로 지인·연락처 전화걸기</b>: 내 폰 주소록(<code>.vcf</code>)을 불러오거나 <b>"홍길동 설정해"</b>·<code>"홍길동 010-1234-5678 저장해줘"</code>로 등록하면 <b>"홍길동 전화걸어"</b>·<b>"김철수 문자 보내줘"</b>처럼 말만으로 연결됩니다. (체험용 <b>홍길동 → 1599-4984</b> 기본 탑재)<br>
         • 음성·글로 <b>"전화연결"</b>, <b>"전화걸어줘"</b>, <b>"상황실 전화 연결"</b>처럼 말해도 전화 연결 창이 바로 뜹니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openCallAsk();">📞 전화 연결 창 열기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#fefce8;border:1px solid #fde047;">
         <b>1-2. ✉️ 메세지(문자) 보내는 법 (수동 · 말 둘 다 가능)</b><br>
         • <b>수동</b>: <b>📍 실시간 출동 위치 → 내 위치 보내기</b>, <b>계산서·구난동의서 공유</b>, 또는 지인 검색 결과의 <b>✉️ 문자 창 열기</b> 버튼을 누르면 문자 앱이 바로 열립니다.<br>
         • <b>말</b>: <b>"홍길동 문자 보내줘"</b>, <b>"김철수한테 메시지"</b>, <b>"상황실 문자 보내줘"</b>처럼 말하면 해당 번호로 문자 창이 바로 열립니다.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();openLocTrack();">📍 내 위치 문자 보내기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>2. 🔍 이름·업체·도로 검색 이용방법</b><br>
         • <b>업체·이름 검색</b>: <code>출동 업체 등록</code> 목록이나 대화창에서 <code>부산 윙바디 업체</code>, <code>수원특수렉카</code>처럼 상호·지역·업종으로 바로 찾아 전화 연결할 수 있습니다.<br>
         • <b>도로·보험·생활 검색</b>: <code>경부고속도로 정체</code>, <code>삼성화재 긴급출동 번호</code>, <code>주변 편의점</code>, <code>오늘 날씨</code>를 그대로 물어보세요.<br>
         • <b>앱 다운로드</b>: 하단 <b>📲 홈 화면에 바로 저장</b>으로 10초 만에 바탕화면 설치가 됩니다.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();openShopSearch();">🔍 업체·매장 검색 열기</button><button type="button" class="gd-act go" onclick="closeGuideSheet();openInstallGuide();">📲 홈 화면에 저장</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;">
         <b>3. 🌐 네이버 · 유튜브 · 맛집 검색 · 실행</b><br>
         • <b>사이트 실행</b>: <b>"네이버 열어줘"</b>, <b>"유튜브 틀어"</b> · <b>"유튜브 실행"</b><br>
         • <b>네이버 · 유튜브 검색</b>: <b>"네이버에서 안산 맛집 검색해줘"</b>, <b>"유튜브에서 실시간 사고 틀어줘"</b>, <b>"유튜브에서 김광석 노래"</b><br>
         • <b>주변 맛집 · 생활</b>: <b>"목감동 국밥 맛집"</b>, <b>"근처 주유소"</b>, <b>"주변 편의점"</b>처럼 말하면 바로 찾아 줍니다.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();startListening();">🎙️ 말로 검색하기</button></div>
       </div>
       <button type="button" onclick="closeGuideSheet();openCallAsk();" style="padding:11px;border:none;border-radius:11px;background:#be123c;color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;">📞 전화 연결 창 열어보기</button>
     </div>
@@ -13554,6 +13605,7 @@
         • 🌸 <b>꽃·식물·음식·물건·약</b>: 이름·종류·눈에 보이는 특징·<b>관리법/복용·보관법</b>·주의사항을 친절한 한국어로 분석합니다.<br>
         • 📄 <b>문서(계약서·영수증·견적서·고지서·안내문)</b>: 제목·날짜·금액·핵심 항목·요약·해야 할 일을 구조로 정리하고 <b>🖼️ 정리 이미지(PNG)</b>로 저장·공유합니다.<br>
         • 말로 <code>"카메라 열어줘"</code> → 찍기만 하면 자동 분석. 결과 카드에서 바로 <b>전화 · 길안내 · 이미지 저장</b>으로 이어집니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();rkCamOpen('photo');">📷 카메라 열기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>1. 📷 사진·동영상 찍기 &amp; 분석 메뉴 (4가지)</b><br>
@@ -13562,12 +13614,14 @@
         • <b>📸 지금 촬영하기</b>: 휴대폰 기본 카메라로 찍어 대화창에 바로 첨부.<br>
         • <b>🖼️ 갤러리에서 보내기</b>: 이미 찍어 둔 사진을 골라 첨부.<br>
         • <b>🔍 사진 분석 · 견적 문의</b>: 최대 <b>20장</b> 사진 등록 · AI 판독 · 특이사항 · 요금표 일괄 전송 전용 페이지 열기.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();openVisionSheet();">🔍 사진 분석·견적 열기</button><button type="button" class="gd-act" onclick="closeGuideSheet();rkCamOpen('photo');">📷 카메라 열기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#ecfdf5;border:1px solid #86efac;">
         <b>2. 🌐 외국어 간판·수입차 부품 사진 번역 (찍으면 바로 해석·읽어주기)</b><br>
         • <b>말로 바로 실행</b>: <b>"외국어 번역"</b>, <b>"사진 번역"</b>, <b>"간판 번역"</b> 말하면 카메라가 바로 열리고, 찍자마자 <b>한국어 번역 문구 + 음성</b>으로 읽어 줍니다.<br>
         • <b>수입차 부품·계기판 경고</b>: 벤츠·볼보·스카니아 등 영문 부품·경고문 찍으면 <b>정비·렉카 현장 명칭과 뜻</b>까지 풀어서 알려 줍니다.<br>
         • <b>이미지 저장·문자 보내기</b>: 결과 아래 <b>🖼️ 번역 이미지 저장 · 📩 문자 보내기 · 📋 복사</b> 버튼으로 바로 전달하세요.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();rkCamOpen('photo');">🌐 번역할 사진 찍기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;">
         <b>3. 🔍 AI 사진 판독 · 견적 문의 안내</b><br>
@@ -13575,11 +13629,13 @@
         • <b>📌 AI 판독 잘 되는 촬영 기준</b>: ① 사고차량 전체가 렉카에 가리지 않게 대각선·측면 1장 ② 투입된 대형 렉카(최고 5대)가 모두 보이게 ③ 브레이크 챔버·에어라인·액슬/프로펠러 샤프트 하체작업은 따로 근접 1장 ④ 야간엔 라이트 켜고 흔들림 없이 촬영.<br>
         • <b>📝 특이사항·별도 비용 정산 (`🎤 말로`)</b>: 창 안 <b>📝 특이사항</b> 옆 <b>🎤 말로</b> 버튼을 눌러 <code>"출장빵구 15만원, 산소절단 20만원, 적재물 처리 30만원, 인력 2명"</code>처럼 말하면 자동 누적·합산돼 <b>표준요금계산서 비고</b>까지 함께 들어갑니다.<br>
         • <b>📤 연속 등록 &amp; 일괄 전송</b>: 최대 <b>20장</b>까지 계속 추가한 뒤 <b>🧾 표준요금계산서</b> 또는 <b>📊 간단요금표</b>를 고르면 <b>요금표 + 현장 사진</b>이 한 번에 함께 전송됩니다. (<code>"전체 이력 지워줘"</code> 전까지 유지)
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();openVisionSheet();">🔍 AI 사진 판독 열기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>4. 📍 실시간 출동 위치 &amp; 🧭 음성 내비 바로 실행</b><br>
         • <b>수동</b>: <b>내 위치 보내기</b>로 현재 GPS·주소를 상황실/기사님께 문자로 전송하고, 기사님 위치 확인 및 <b>티맵·카카오내비·네이버지도</b>로 연결합니다.<br>
         • <b>말(음성 내비)</b>: <b>"티맵 켜줘"</b>, <b>"카카오내비 열어줘"</b>로 앱만 바로 켜거나, <b>"안산역 티맵으로 길안내"</b>·<b>"수원역 카카오내비로 데려다줘"</b>처럼 말하면 목적지까지 바로 길안내가 열립니다.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();openLocTrack();">📍 실시간 위치·내비 열기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>5. 🔗 사진·카메라·위치와 함께 쓰면 좋은 연관 기능</b><br>
@@ -13610,14 +13666,17 @@
         대화창에 차종·거리·시간대를 말하거나 적으세요.<br>
         • <b>거리 모를 때도 자동 측정</b>: <code>"안산에서 평택 5톤 견인요금"</code>처럼 출발지·도착지 지명만 말해도 거리를 자동 측정해 국토부 표준요금을 계산합니다.<br>
         • 예) <code>5톤 메가트럭 45km 야간 하체작업 1건 요금</code> → 즉시 계산 후 <b>"표로 보여줘"</b> 하면 견적서 이미지로 띄워 줍니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();startListening();">🎤 말로 요금 물어보기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>2. 🧮 표준요금계산서 직접 쓰기</b><br>
         국토교통부 5km 단위 요금표가 내장되어 있으며, <b>🎤 음성으로 전체 작성</b>을 누르고 <b>차량번호·구간·거리·할증·비고</b>를 말하면 한 번에 채워져 이미지로 저장·문자 공유됩니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openCalc();">🧮 표준요금계산서 열기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>3. ✍️ 구난동의서 [별지 제15호서식]</b><br>
         음성 전체 작성 + <b>차주 손가락 서명</b> + <b>🎙️ 현장 동의 녹음</b>까지 한 번에 받아 이미지로 저장·공유합니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openConsent();">✍️ 구난동의서 열기</button></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
         <button type="button" onclick="closeGuideSheet();openCalc();" style="padding:11px;border:none;border-radius:11px;background:#0f766e;color:#fff;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;">🧮 표준요금계산서 열기</button>
@@ -13631,19 +13690,23 @@
         <b>0. 🚨 렉카 호출(출동 요청) 방법 (수동 · 말 둘 다 가능)</b><br>
         • <b>수동</b>: <b>대표번호 1599-4984</b> 버튼으로 바로 전화하거나, <b>🚗 내 차 등록</b> 후 증상 선택 + <b>📍 내 위치 보내기</b>로 접수합니다.<br>
         • <b>말</b>: <b>🎙️ 음성으로 실행</b> 또는 상담 막대를 누르고 <b>"여기로 출동해줘"</b>, <b>"5톤 렉카 불러줘"</b>, <b>"상황실 전화 연결"</b>처럼 말씀하시면 즉시 접수됩니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openCallAsk();">📞 지금 전화 연결</button><button type="button" class="gd-act" onclick="closeGuideSheet();openCustReg();">🚗 내 차로 출동 요청</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>1. 👤 고객 · 내 차 등록 &amp; 사고 목격 제보</b><br>
         • <b>🚗 내 차 등록</b>: 차량등록증 촬영/음성 입력으로 한 번만 저장하면 위급 시 바로 출동 접수.<br>
         • <b>🚨 사고 목격 제보</b>: 고속도로·국도 사고 목격 시 말이나 사진·GPS 위치로 제보하면 <b>1분 간격 자동 반경 확장</b>으로 가까운 출동업체에 지령됩니다.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();openCustReg();">🚗 내 차 등록 열기</button><button type="button" class="gd-act warn" onclick="closeGuideSheet();openCustReg('tip');">🚨 사고 목격 제보 열기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>2. 🚚 출동 업체 등록 (기사 · 회원사)</b><br>
         사업자등록증 촬영(자동 입력) + <b>이메일(세금계산서 수신)</b>·구난차량·활동지역·톤수를 등록해 두면 전국 배차·고객 검색에 바로 매칭됩니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openPartnerReg();">🚚 업체·고객등록 열기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>3. 🏢 법인·물류 차량 관리</b><br>
         회사 코드로 들어가 수백 대 차량을 한 번에 등록하고, <b>🛡️ 관리자 상황판</b>에서 접수·출동 위치를 확인합니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openFleet();">🏢 법인·물류 관리 열기</button></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
         <button type="button" onclick="closeGuideSheet();openCustReg();" style="padding:11px;border:none;border-radius:11px;background:#1d4ed8;color:#fff;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;">🚗 내 차 등록 열기</button>
@@ -13651,8 +13714,22 @@
       </div>
     </div>
     <div id="gd-p-all" class="gd-pane" hidden style="display:none;flex-direction:column;gap:8px;font-size:13px;line-height:1.5;color:#1e293b;">
-      <div id="gd-all-cnt" style="font-size:12px;font-weight:800;color:#1d4ed8;">총 105가지 · 항목을 누르면 바로 물어보거나 해당 창을 엽니다.</div>
+      <div class="gd-cats" id="gd-cats" role="group" aria-label="품목별 사용방법 분류">
+        <button type="button" class="gd-cat on" data-cat="" onclick="rkGuideCatSet('')">전체</button>
+        <button type="button" class="gd-cat" data-cat="고객·제보" onclick="rkGuideCatSet('고객·제보')">👤 내 차·제보</button>
+        <button type="button" class="gd-cat" data-cat="출동자·업체" onclick="rkGuideCatSet('출동자·업체')">🚚 출동업체</button>
+        <button type="button" class="gd-cat" data-cat="법인·관리" onclick="rkGuideCatSet('법인·관리')">🏢 법인·관리</button>
+        <button type="button" class="gd-cat" data-cat="실시간 검색" onclick="rkGuideCatSet('실시간 검색')">🔍 검색</button>
+        <button type="button" class="gd-cat" data-cat="사진" onclick="rkGuideCatSet('사진')">📷 사진·카메라</button>
+        <button type="button" class="gd-cat" data-cat="위치" onclick="rkGuideCatSet('위치')">📍 위치·내비</button>
+        <button type="button" class="gd-cat" data-cat="대화·음성" onclick="rkGuideCatSet('대화·음성')">🎙️ 대화·음성</button>
+        <button type="button" class="gd-cat" data-cat="전화" onclick="rkGuideCatSet('전화')">📞 전화·출동</button>
+        <button type="button" class="gd-cat" data-cat="요금·서류" onclick="rkGuideCatSet('요금·서류')">🧮 요금·서류</button>
+        <button type="button" class="gd-cat" data-cat="설치·화면" onclick="rkGuideCatSet('설치·화면')">📲 설치·화면</button>
+      </div>
+      <div id="gd-all-cnt" style="font-size:12px;font-weight:800;color:#1d4ed8;">총 105가지 · 항목을 누르면 바로 실행합니다.</div>
       <div id="gd-all-list" style="display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow-y:auto;padding-right:2px;"></div>
+      <button type="button" class="gd-act warn" onclick="guideToFeedback();" style="width:100%;justify-content:center;">💬 이 화면에서 개선문의(피드백) 보내기</button>
     </div>
   </div>
 </div>
@@ -13780,16 +13857,29 @@ var RK_GUIDE_105 = [
   ['설치·화면', '앱 다운로드 (홈 화면 저장 · 스토어)', '하단 저장 버튼 또는 크롬/사파리 홈 화면 추가로 즉시 다운로드', 'fn:openInstallGuide'],
   ['법인·관리', '전문상담 연결 여부 먼저 확인해 오작동 방지', '단순 문의와 실제 전화 연결을 구분해 실수 발신을 막습니다', '']
 ];
+var rkGdCat = '';
+function rkGuideCatSet(c) {
+  rkGdCat = String(c || '');
+  var bs = document.querySelectorAll('#gd-cats .gd-cat');
+  for (var i = 0; i < bs.length; i++) {
+    var on = (bs[i].getAttribute('data-cat') || '') === rkGdCat;
+    bs[i].classList.toggle('on', on);
+    bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  rkGuideRender((document.getElementById('gd-q') || {}).value || '');
+}
 function rkGuideRender(q) {
   var list = document.getElementById('gd-all-list');
   var cnt = document.getElementById('gd-all-cnt');
   if (!list) return;
   var kw = String(q || '').trim().toLowerCase();
+  var cat = String(rkGdCat || '');
   var items = RK_GUIDE_105.filter(function (it) {
+    if (cat && String(it[0]).indexOf(cat) !== 0) return false;
     if (!kw) return true;
     return (it[0] + ' ' + it[1] + ' ' + it[2]).toLowerCase().indexOf(kw) !== -1;
   });
-  if (cnt) cnt.textContent = (kw ? ('검색 결과 ' + items.length + '건') : ('총 ' + items.length + '가지')) + ' · 항목을 누르면 바로 실행하거나 질문합니다.';
+  if (cnt) cnt.textContent = (cat ? ('[' + cat + '] ') : '') + (kw ? ('검색 결과 ' + items.length + '건') : ('총 ' + items.length + '가지')) + ' · 항목을 누르면 바로 실행하거나 질문합니다.';
   list.innerHTML = '';
   items.forEach(function (it, idx) {
     var b = document.createElement('button');
@@ -13837,6 +13927,17 @@ function guideTab(id) {
   });
   if (id === 'all') rkGuideRender((document.getElementById('gd-q') || {}).value || '');
 }
+/* v491 — 이용방법 창 안 '바로 실행' 버튼이 쓰는 이름들 (없던 함수 보충) */
+function guideClose() { try { closeGuideSheet(); } catch (e) {} }
+window.guideClose = guideClose;
+function openCalc() { try { if (typeof openCalculator === 'function') openCalculator(0); } catch (e) {} }
+function openLocSheet() { try { openLocTrack(); } catch (e) {} }
+/* 이용방법 창 안에서 개선문의(피드백) 바로 열기 — 창을 닫고 피드백으로 */
+function guideToFeedback() {
+  try { closeGuideSheet(); } catch (e) {}
+  try { if (typeof openFeedback === 'function') openFeedback(); } catch (e2) {}
+}
+window.guideToFeedback = guideToFeedback;
 function openGuideSheet(tabId) {
   var s = document.getElementById('guide-sheet');
   if (!s) return;
