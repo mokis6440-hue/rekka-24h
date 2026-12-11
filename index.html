@@ -2428,8 +2428,9 @@
   .rk-vvol-wave i:nth-child(4) { background: linear-gradient(180deg, #38bdf8, #0284c7); }
   .rk-vvol-wave i:nth-child(5) { background: linear-gradient(180deg, #34d399, #059669); }
   /* v504 — 파장 링은 볼륨 막대가 아니라 왼쪽 '말하는 사람' 아이콘 둘레에서 퍼진다.
-     빨강 · 파랑 · 에메랄드 3색 링이 번갈아 퍼지고, 바깥으로 갈수록 흐려지며(blur) 사라진다.
-     (사용자 캡처: [ 🗣️ ••••• − 50% + ] 알약에서 빨간 동그라미 = 사람 아이콘 자리) */
+     v506 — 히어로 동영상 스피커(.tv-vol .tv-snd · @keyframes rkTvWaveOut)와 똑같이
+     얇고 깔끔한 2px 링이 넓고 부드럽게 바깥으로 퍼지며 사라진다(blur·발광 없음).
+     빨강 · 파랑 · 에메랄드 3색은 그대로. */
   .rk-vvol-ic {
     position: relative;
     display: inline-flex;
@@ -2446,32 +2447,27 @@
     content: '';
     position: absolute;
     left: 50%; top: 50%;
-    width: 15px; height: 15px;
-    margin: -7.5px 0 0 -7.5px;
+    width: 20px; height: 20px;
+    margin: -10px 0 0 -10px;
     border-radius: 50%;
     border: 2px solid #f43f5e;
-    box-shadow: 0 0 8px rgba(244, 63, 94, .8), inset 0 0 3px rgba(244, 63, 94, .45);
     opacity: 0;
     pointer-events: none;
     z-index: 1;
-    animation: rkVvolRing3 2.7s ease-out infinite;
+    animation: rkVvolRing3 1.6s cubic-bezier(.2, .7, .3, 1) infinite;
   }
   .rk-vvol-ic::after {
     border-color: #2563eb;
-    box-shadow: 0 0 8px rgba(37, 99, 235, .8), inset 0 0 3px rgba(37, 99, 235, .45);
-    animation-delay: .9s;
+    animation-delay: .533s;
   }
   .rk-vvol-ic .rk-vvol-ring {
     border-color: #10b981;
-    box-shadow: 0 0 8px rgba(16, 185, 129, .8), inset 0 0 3px rgba(16, 185, 129, .45);
-    animation-delay: 1.8s;
+    animation-delay: 1.066s;
   }
+  /* v506 — 히어로 영상 스피커(rkTvWaveOut)와 같은 곡선: 좁게 시작해 넓게 퍼지며 사라짐 */
   @keyframes rkVvolRing3 {
-    0%   { transform: scale(.55); opacity: 0;    filter: blur(0); }
-    10%  { transform: scale(.72); opacity: .95;  filter: blur(0); }
-    52%  { transform: scale(1.42); opacity: .58; filter: blur(.5px); }
-    78%  { transform: scale(1.88); opacity: .24; filter: blur(1.1px); }
-    100% { transform: scale(2.15); opacity: 0;   filter: blur(1.8px); }
+    0%   { transform: scale(.85); opacity: .95; }
+    100% { transform: scale(2.35); opacity: 0; }
   }
   @keyframes rkVvolPulse {
     0%, 100% { transform: scaleY(0.6); }
@@ -2485,9 +2481,9 @@
   #rk-vvol.speaking .rk-vvol-wave i { animation-duration: 0.5s; filter: drop-shadow(0 0 4px rgba(37, 99, 235, .7)); }
   #rk-vvol.speaking .rk-vvol-ic::before,
   #rk-vvol.speaking .rk-vvol-ic::after,
-  #rk-vvol.speaking .rk-vvol-ic .rk-vvol-ring { animation-duration: 1.35s; border-width: 2.6px; }
-  #rk-vvol.speaking .rk-vvol-ic::after { animation-delay: .45s; }
-  #rk-vvol.speaking .rk-vvol-ic .rk-vvol-ring { animation-delay: .9s; }
+  #rk-vvol.speaking .rk-vvol-ic .rk-vvol-ring { animation-duration: .9s; border-width: 2px; }
+  #rk-vvol.speaking .rk-vvol-ic::after { animation-delay: .3s; }
+  #rk-vvol.speaking .rk-vvol-ic .rk-vvol-ring { animation-delay: .6s; }
   @media (prefers-reduced-motion: reduce) {
     .rk-vvol-ic::before, .rk-vvol-ic::after, .rk-vvol-ic .rk-vvol-ring { animation: none; }
   }
