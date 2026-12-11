@@ -13052,6 +13052,26 @@
     font-family: inherit; font-size: 12.5px; font-weight: 700; color: #0f172a;
   }
   .drv-f input:focus { outline: 2px solid #86efac; outline-offset: 1px; }
+  /* v516 — 🏷️ 세부 업종(소분류) 1탭 선택 칩 */
+  .drv-subcat { margin-top: 9px; padding: 8px 9px 9px; border-radius: 12px; border: 1.4px dashed #93c5fd; background: #f0f9ff; }
+  .drv-subcat[hidden] { display: none !important; }
+  .drv-subcat-h { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; font-size: 11px; font-weight: 900; color: #0c4a6e; letter-spacing: -.2px; }
+  .drv-subcat-h i { font-style: normal; font-size: 9.5px; font-weight: 700; color: #0369a1; }
+  .drv-subcat-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .drv-sc {
+    padding: 7px 10px; border-radius: 999px; border: 1.4px solid #bae6fd; background: #fff;
+    font-family: inherit; font-size: 11.5px; font-weight: 900; color: #0c4a6e; letter-spacing: -.2px; cursor: pointer; white-space: nowrap;
+  }
+  .drv-sc.on { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border-color: #0369a1; color: #fff; box-shadow: 0 4px 10px rgba(2, 132, 199, .25); }
+  .drv-sc:active { transform: translateY(1px); }
+  /* v516 — 🏢 법인·물류 담당자 개별 위치공유 */
+  .fl-loc { margin-top: 9px; padding: 9px 10px 10px; border-radius: 13px; border: 1.6px solid #cbd5e1; background: #f8fafc; }
+  .fl-loc.on { border-color: #22c55e; background: #f0fdf4; }
+  .fl-loc-top { display: flex; align-items: center; gap: 8px; }
+  .fl-loc-top b { font-size: 12px; font-weight: 900; color: #0f172a; letter-spacing: -.3px; }
+  .fl-loc-top .fl-loc-sub { font-size: 10px; font-weight: 700; color: #64748b; letter-spacing: -.2px; }
+  .fl-loc-top .drv-sw { margin-left: auto; }
+  .fl-loc .drv-state { margin-top: 7px; }
   .drv-lock {
     margin-top: 8px; padding: 8px 10px; border-radius: 12px; border: 1.5px solid #fca5a5;
     background: #fef2f2; color: #b91c1c; font-size: 11.5px; font-weight: 900; letter-spacing: -.3px;
@@ -13133,12 +13153,56 @@
   }
   .dsp-sheet.full .dsp-card { max-width: none; max-height: none; height: 100%; border-radius: 0; }
   .dsp-sheet.full .dsp-mapbox { height: calc(100vh - 210px); }
-  .dsp-pinmark { display: block; box-sizing: border-box; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, .45); }
-  .dsp-pinmark.on { background: #16a34a; animation: dspPin 1.5s ease-in-out infinite; }
-  .dsp-pinmark.off { background: #ef4444; }
-  .dsp-pinmark.block { background: #111827; }
-  @keyframes dspPin { 0%, 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, .75), 0 1px 5px rgba(0, 0, 0, .45); } 50% { box-shadow: 0 0 0 7px rgba(22, 163, 74, 0), 0 1px 5px rgba(0, 0, 0, .45); } }
-  @media (prefers-reduced-motion: reduce) { .dsp-pinmark.on { animation: none; } }
+  /* v516 — 핀 = 업종 색(채움) + 수신 상태(테두리·글로우). 색만 봐도 어느 업종인지 읽힌다 */
+  .dsp-pinmark { position: relative; display: block; box-sizing: border-box; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid #ef4444; background: #64748b; box-shadow: 0 1px 5px rgba(0, 0, 0, .45); }
+  .dsp-pinmark.c0 { background: #2563eb; }
+  .dsp-pinmark.c1 { background: #7c3aed; }
+  .dsp-pinmark.c2 { background: #ea580c; }
+  .dsp-pinmark.c3 { background: #d97706; }
+  .dsp-pinmark.c4 { background: #0891b2; }
+  .dsp-pinmark.c5 { background: #475569; }
+  .dsp-pinmark.st-on { border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .42), 0 0 11px rgba(34, 197, 94, .85); animation: dspPin 1.5s ease-in-out infinite; }
+  .dsp-pinmark.st-off { border-color: #ef4444; opacity: .58; }
+  .dsp-pinmark.st-block { background: #334155 !important; border-color: #0f172a; opacity: .9; }
+  .dsp-pinmark.st-block::after { content: '⛔'; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); font-size: 10px; line-height: 1; }
+  /* v516 — 🏢 법인·물류 담당자 핀: 네모 + 건물 표시 */
+  .dsp-pinmark.c6 { background: #0f766e; }
+  .dsp-pinmark.corp { border-radius: 4px; }
+  .dsp-pinmark.corp:not(.st-block)::after { content: '🏢'; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); font-size: 10px; line-height: 1; }
+  @keyframes dspPin { 0%, 100% { box-shadow: 0 0 0 2px rgba(34, 197, 94, .50), 0 0 9px rgba(34, 197, 94, .70); } 50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, .10), 0 0 15px rgba(34, 197, 94, .95); } }
+  @media (prefers-reduced-motion: reduce) { .dsp-pinmark.st-on { animation: none; } }
+  /* v516 — 업종 대분류·소분류 칩 · 범례 · 명단 배지 */
+  .dsp-cats { display: flex; gap: 5px; margin: 0 0 5px; padding: 1px 0 3px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .dsp-cats::-webkit-scrollbar { display: none; }
+  .dsp-cat {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; padding: 7px 10px; border-radius: 999px;
+    border: 1.5px solid #cbd5e1; background: #fff; font-family: inherit; font-size: 11.5px; font-weight: 900;
+    color: #334155; letter-spacing: -.3px; cursor: pointer; white-space: nowrap;
+  }
+  .dsp-cat i { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+  .dsp-cat b { font-size: 10px; font-weight: 900; color: #64748b; }
+  .dsp-cat.on { background: #0f172a; border-color: #0f172a; color: #fff; }
+  .dsp-cat.on b { color: #93c5fd; }
+  .dsp-cat.on i { box-shadow: 0 0 0 2px rgba(255, 255, 255, .55); }
+  .dsp-subs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 7px; padding: 8px 9px; border-radius: 12px; border: 1.5px dashed #cbd5e1; background: #f8fafc; }
+  .dsp-subs[hidden] { display: none !important; }
+  .dsp-sub {
+    padding: 6px 9px; border-radius: 999px; border: 1.4px solid #cbd5e1; background: #fff;
+    font-family: inherit; font-size: 11px; font-weight: 900; color: #475569; letter-spacing: -.2px; cursor: pointer; white-space: nowrap;
+  }
+  .dsp-sub b { font-size: 9.5px; font-weight: 900; color: #94a3b8; margin-left: 3px; }
+  .dsp-sub.on { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+  .dsp-sub.on b { color: #dbeafe; }
+  .dsp-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; margin: 0 0 8px; font-size: 9.5px; font-weight: 800; color: #475569; letter-spacing: -.2px; }
+  .dsp-lg { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .dsp-lg i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
+  .dsp-lg s { width: 10px; height: 10px; border-radius: 50%; display: inline-block; text-decoration: none; background: #64748b; flex: 0 0 auto; font-size: 8px; line-height: 10px; text-align: center; }
+  .dsp-lg s.lg-on { border: 2px solid #22c55e; box-shadow: 0 0 0 2px rgba(34, 197, 94, .30); background: #2563eb; }
+  .dsp-lg s.lg-off { border: 2px solid #ef4444; background: #2563eb; opacity: .6; }
+  .dsp-lg s.lg-bl { background: #334155; border: 1.5px solid #0f172a; color: #fff; }
+  .dsp-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0; font-size: 10px; font-weight: 900; color: #0f172a; letter-spacing: -.2px; }
+  .dsp-badge i { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+  .dsp-badge em { font-style: normal; font-weight: 800; color: #64748b; }
   .dsp-filters { display: flex; gap: 5px; margin: 8px 0 7px; }
   .dsp-fl {
     flex: 1 1 0; padding: 7px 2px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #fff;
@@ -13155,6 +13219,8 @@
   .dsp-dot.on { background: #16a34a; }
   .dsp-dot.block { background: #111827; }
   .dsp-row-m { margin-top: 2px; font-size: 10.5px; line-height: 1.45; color: #475569; font-weight: 700; word-break: keep-all; }
+  .dsp-row-bd { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+  .dsp-row-bd .dsp-badge-kind { font-size: 9.5px; font-weight: 800; color: #64748b; }
   .dsp-row-b { display: flex; gap: 5px; margin-top: 7px; }
   .dsp-btn {
     flex: 1 1 0; padding: 8px 4px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #fff;
@@ -15939,6 +16005,10 @@ function bfgFeedback() {
           </div>
           <div id="dsp-main" hidden>
             <div class="dsp-tot" id="dsp-tot"></div>
+            <!-- ══ v516 — 🏷️ 업종 대분류·소분류 칩 (지도 핀·17개 시·도·명단이 한꺼번에 걸러진다) ══ -->
+            <div class="dsp-sec"><b>🏷️ 업종 대분류</b><span id="dsp-cat-sub">색 점 = 지도 핀 색</span></div>
+            <div class="dsp-cats" id="dsp-cats" role="group" aria-label="업종 대분류 — 누르면 그 아래 세부 업종이 열립니다"></div>
+            <div class="dsp-subs" id="dsp-subs" role="group" aria-label="업종 소분류 — 대분류를 먼저 누르세요" hidden></div>
             <div class="dsp-sec"><b>🗺️ 전국 17개 시·도 회원 현황</b><span id="dsp-reg-sub">지역을 누르면 그 지역만</span></div>
             <div class="dsp-regions" id="dsp-regions" role="group" aria-label="전국 17개 시·도별 출동회원 수"></div>
             <div class="dsp-sec"><b>📍 전국 관제 지도</b><span id="dsp-map-sub">수신 중 🟢 · 꺼둠 🔴 · 강제 중지 ⛔</span></div>
@@ -15947,6 +16017,7 @@ function bfgFeedback() {
               <button type="button" class="dsp-zoom" id="dsp-zoom" onclick="dspZoom()" aria-label="전국 관제 지도를 전체화면으로 크게 보기">🔍 크게 보기</button>
               <div class="dsp-mapmsg" id="dsp-mapmsg">지도를 불러오는 중…</div>
             </div>
+            <div class="dsp-legend" id="dsp-legend" aria-label="지도 범례 — 점 색은 업종, 테두리는 수신 상태"></div>
             <div class="dsp-filters" role="group" aria-label="명단 필터">
               <button type="button" class="dsp-fl on" data-f="all" onclick="dspFilter('all')">전체</button>
               <button type="button" class="dsp-fl" data-f="on" onclick="dspFilter('on')">수신 중</button>
@@ -16075,8 +16146,13 @@ function bfgFeedback() {
         <div class="drv-state" id="pt-drv-state"><i aria-hidden="true"></i><span id="pt-drv-state-tx">위치공유 꺼둠 (미전송)</span></div>
         <div class="drv-fields">
           <label class="drv-f" for="pt-vehicle-no">차량번호<input id="pt-vehicle-no" type="text" maxlength="16" placeholder="예) 00가0000" oninput="prtDrvSync('truck')"></label>
-          <label class="drv-f" for="pt-equip">보유 장비 · 톤수<input id="pt-equip" type="text" maxlength="40" placeholder="예) 대형렉카 10t"></label>
+          <label class="drv-f" for="pt-equip">보유 장비 · 톤수<input id="pt-equip" type="text" maxlength="40" placeholder="예) 대형렉카 10t" oninput="prtSubAutoFrom()"></label>
           <label class="drv-f wide" for="pt-drv-area">출동 가능 지역<input id="pt-drv-area" type="text" maxlength="50" placeholder="예) 경기 안산·시흥·화성 / 전국" oninput="prtDrvSync('area')"></label>
+        </div>
+        <!-- ══ v516 — 세부 업종(소분류) 1탭 선택 — 대표님 관제 필터와 그대로 매칭된다 ══ -->
+        <div class="drv-subcat" id="pt-subcat-box" hidden>
+          <div class="drv-subcat-h">🏷️ 세부 업종 <i>1탭으로 고르세요 — 대표님 관제 필터·지도 핀 색과 그대로 맞습니다</i></div>
+          <div class="drv-subcat-row" id="pt-subcat-row" role="group" aria-label="세부 업종(소분류) — 하나만 고를 수 있어요"></div>
         </div>
         <p class="drv-note">ON 이면 이 폰의 위치가 20초마다 대표님 관제 지도로 전송됩니다. OFF 면 즉시 전송이 멈추고 지도에 빨간 점(위치 꺼둠)으로만 보입니다.</p>
         <div class="drv-lock" id="pt-drv-lock" hidden>⛔ 대표님이 관제에서 이 회원의 위치 수신을 강제로 중지했습니다. 앱에서 켜도 서버에서 차단됩니다.</div>
@@ -16322,6 +16398,18 @@ function bfgFeedback() {
         </div>
         <button type="button" class="fl-go small" onclick="flSaveProfile()">💾 회사 정보 저장</button>
         <span class="fl-state" id="fl-prof-state" aria-live="polite"></span>
+        <!-- ══ v516 — 🏢 법인·물류 담당자 개별 위치공유 ON/OFF (20초마다 대표님 관제 지도로) ══ -->
+        <div class="fl-loc" id="fl-loc-box">
+          <div class="fl-loc-top">
+            <b>🟢 위치공유</b><span class="fl-loc-sub">법인·물류 담당자</span>
+            <button type="button" class="drv-sw" id="fl-loc-sw" onclick="flLocToggle()" aria-pressed="false" aria-label="법인·물류 담당자 위치공유 켜기·끄기">
+              <span class="drv-sw-tx drv-sw-off">OFF</span><span class="drv-sw-tx drv-sw-on">ON</span>
+            </button>
+          </div>
+          <div class="drv-state" id="fl-loc-state"><i aria-hidden="true"></i><span id="fl-loc-state-tx">위치공유 꺼둠 (미전송)</span></div>
+          <p class="drv-note">ON 이면 이 폰의 위치가 <b>20초마다</b> 대표님 <b>🛡️ 관제 지도</b>에 <b>🏢 법인·물류</b>로 뜼니다. OFF 면 즉시 멈춥니다.<br>일반 개인 고객은 여전히 관제에 나오지 않습니다.</p>
+          <div class="drv-lock" id="fl-loc-lock" hidden>⛔ 대표님이 관제에서 이 회사의 위치 수신을 강제 중지했습니다. 앱에서 켜도 전송되지 않습니다.</div>
+        </div>
       </details>
       <div class="fl-stats">
         <div class="fl-stat"><b id="fl-stat-n">0대</b><span>등록 차량</span></div>
@@ -47710,6 +47798,7 @@ function prtKindPick(btn) {
   var v = btn ? btn.getAttribute('data-v') : '';
   rkPrtKind = (rkPrtKind === v) ? '' : v;
   prtKindSync();
+  try { prtSubOnKind(); } catch (eSub) {}
   try { prtDrvRefresh(); } catch (eDrv1) {}
   try { prtKindSearch(custVal('pt-kind-q')); } catch (e0) {}
   try { setToast(rkPrtKind ? ('🏷️ 업종·분류를 ‘' + rkPrtKind + '’(으)로 골랐어요. 저장하면 함께 기록되고 검색에 바로 나옵니다.') : '업종·분류를 비웠어요.'); } catch (e) {}
@@ -47719,6 +47808,7 @@ function prtKindSet(v) {
   var s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 24);
   rkPrtKind = s;
   prtKindSync();
+  try { prtSubOnKind(); } catch (eSub1) {}
   try { prtDrvRefresh(); } catch (eDrv2) {}
   return rkPrtKind;
 }
@@ -47898,7 +47988,7 @@ function rkRegsRemember(v) {
       mobile: v.mobile || '',
       addr: v.addr || '', area: v.area || '', type: v.type || '', item: v.item || '',
       truck: v.truck || '', ton: v.ton || '',
-      isDriver: v.isDriver ? 1 : 0, vehicleNo: v.vehicleNo || v.truck || '', equip: v.equip || '', locOn: v.locOn ? 1 : 0,
+      isDriver: v.isDriver ? 1 : 0, vehicleNo: v.vehicleNo || v.truck || '', equip: v.equip || '', subcat: v.subcat || rkPrtSub || '', locOn: v.locOn ? 1 : 0,
       id: String(v.id || rkPrtIdOf(v) || ''),
       mine: 1,
       photos: rkPhotoLoad('partner').slice(0, 2),
@@ -48075,7 +48165,7 @@ function rkPrtMineDel(r) {
 var RK_PARTNERS_API = RK_AI_URL + '/api/partners';
 var RK_PRT_LAST_KEY = 'rk-partner-last-v1';   /* 마지막으로 등록한 업체 — 내 계산서 정보(BIZ_KEY)와 따로 둔다 */
 var rkSrv = { at: 0, busy: false, count: 0, ok: false, err: '', upAt: 0 };
-var RK_SRV_FIELDS = ['name', 'kind', 'type', 'item', 'area', 'addr', 'tel', 'mobile', 'truck', 'ton', 'ceo', 'mgr', 'no', 'vehicleNo', 'equip'];
+var RK_SRV_FIELDS = ['name', 'kind', 'type', 'item', 'area', 'addr', 'tel', 'mobile', 'truck', 'ton', 'ceo', 'mgr', 'no', 'vehicleNo', 'equip', 'subcat'];
 /* 서버가 돌려준 업체 1곳 → 이 폰 목록 모양 */
 function rkSrvRec(r) {
   var rec = {
@@ -48087,6 +48177,7 @@ function rkSrvRec(r) {
     mobile: String((r && r.mobile) || ''),
     isDriver: (r && r.isDriver) ? 1 : 0, vehicleNo: String((r && r.vehicleNo) || ''),
     equip: String((r && r.equip) || ''), reg: String((r && r.reg) || ''), locOn: (r && r.locOn) ? 1 : 0,
+    subcat: String((r && r.subcat) || ''), corp: (r && r.corp) ? 1 : 0, fleetCode: String((r && r.fleetCode) || ''),
     savedAt: String((r && r.saved_at) || '') || custStamp(), srv: 1
   };
   if (r && r.mou) rec.mou = true;
@@ -48664,7 +48755,7 @@ function prtSavedView() {
   if (!any || !body) { if (body) body.innerHTML = ''; return; }
   var L = [];
   if (b.name) L.push('<span class="rs-car">🏢 ' + custEsc(b.name) + (b.ceo ? ' · 대표 ' + custEsc(b.ceo) : '') + '</span>');
-  if (b.kind) L.push('<span>🏷️ 업종 ' + custEsc(b.kind) + '</span>');
+  if (b.kind) L.push('<span>🏷️ 업종 ' + custEsc(b.kind) + (b.subcat ? ' · ' + custEsc(b.subcat) : '') + '</span>');
   if (b.truck) L.push('<span>구난형 차량 ' + custEsc(b.truck) + '</span>');
   if (b.no) L.push('<span>사업자등록번호 ' + custEsc(b.no) + '</span>');
   if (b.tel) L.push('<span>📞 대표번호 ' + custEsc(b.tel) + '</span>');
@@ -48855,8 +48946,10 @@ function prtSave() {
 function prtFormClear() {
   PRT_KEYS.forEach(function (k) { prtSet(k, ''); });
   rkPrtKind = '';
+  rkPrtSub = '';
   try { rkPrtEditId = ''; } catch (e0) {}
   prtKindSync();
+  try { prtSubBuild(); } catch (eSubC) {}
   prtTonsSync();
   custState('pt-state', '입력칸을 비웠어요. 저장된 업체 정보는 그대로 남아 있습니다.');
 }
@@ -48872,6 +48965,7 @@ function rkPrtEditRec(rec) {
   PRT_KEYS.forEach(function (k) { prtSet(k, rec[k] == null ? '' : rec[k]); });
   rkPrtKind = String(rec.kind || '');
   try { prtKindSync(); } catch (e2) {}
+  rkPrtSub = String(rec.subcat || '');
   try {
     var _vn = document.getElementById('pt-vehicle-no'), _eq = document.getElementById('pt-equip'), _da = document.getElementById('pt-drv-area');
     if (_vn) _vn.value = String(rec.vehicleNo || rec.truck || '');
@@ -50216,6 +50310,7 @@ function flPaintHead() {
   if (flE('fl-co-code')) flE('fl-co-code').textContent = '회사 코드 ' + (rkFl.code || '—');
   if (flE('fl-stat-n')) flE('fl-stat-n').textContent = (rkFl.vehicles.length || 0) + '대';
   if (flE('fl-stat-at')) flE('fl-stat-at').textContent = rkFl.updated || '—';
+  try { flLocPaint(); } catch (eLoc) {}
 }
 
 /* ── 목록·검색 ────────────────────────────────────────────────────────── */
@@ -52106,6 +52201,66 @@ function rkDrvStore() {
   try { var o = JSON.parse(localStorage.getItem(RK_DRV_LS) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
 }
 function rkDrvSave(o) { try { localStorage.setItem(RK_DRV_LS, JSON.stringify(o || {})); } catch (e) {} }
+/* ══ v516 — 🏷️ 세부 업종(소분류) 1탭 선택 — 대표님 관제 필터와 같은 표(DSP_CATS)를 그대로 쓴다 ══ */
+var rkPrtSub = '';
+function prtSubCatEntry() {
+  var m = dspCatOf({ kind: String(rkPrtKind || '') });
+  var c = m.cat ? dspCatByKey(m.cat) : null;
+  if (!c || !c.subs || !c.subs.length) return null;
+  return c;
+}
+function prtSubBuild() {
+  var box = document.getElementById('pt-subcat-box');
+  var host = document.getElementById('pt-subcat-row');
+  if (!box || !host) return;
+  var c = prtSubCatEntry();
+  if (!c) { box.hidden = true; host._cat = ''; host.innerHTML = ''; return; }
+  if (host._cat !== c.k) {
+    host._cat = c.k;
+    host.innerHTML = c.subs.map(function (s) {
+      return '<button type="button" class="drv-sc" data-v="' + custEsc(s.k) + '" aria-pressed="false" onclick="prtSubPick(this)">' + custEsc(s.k) + '</button>';
+    }).join('');
+  }
+  box.hidden = false;
+  prtSubSync();
+}
+function prtSubSync() {
+  var host = document.getElementById('pt-subcat-row');
+  if (!host) return;
+  var cs = host.querySelectorAll('.drv-sc'), i;
+  for (i = 0; i < cs.length; i++) {
+    var on = cs[i].getAttribute('data-v') === rkPrtSub;
+    cs[i].classList.toggle('on', on);
+    cs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
+function prtSubPick(btn) {
+  var v = btn ? String(btn.getAttribute('data-v') || '') : '';
+  rkPrtSub = (rkPrtSub === v) ? '' : v;
+  prtSubSync();
+  try { setToast(rkPrtSub ? ('🏷️ 세부 업종 ‘' + rkPrtSub + '’(으)로 골랐어요. 저장하면 대표님 관제 필터에 그대로 걸립니다.') : '세부 업종을 비웠어요.'); } catch (e) {}
+}
+/* 글자에서 세부 업종 찾기 — 사업자등록증 OCR·음성·장비칸에 함께 쓴다 */
+function rkPrtSubAuto(text) {
+  var t = String(text || '');
+  if (!t) return '';
+  var m = dspCatOf({ kind: t });
+  return m.sub || '';
+}
+function prtSubOnKind() {
+  var c = prtSubCatEntry();
+  if (!c) { rkPrtSub = ''; prtSubBuild(); return; }
+  var has = false, i;
+  for (i = 0; i < c.subs.length; i++) if (c.subs[i].k === rkPrtSub) has = true;
+  if (!has) rkPrtSub = rkPrtSubAuto([rkPrtKind, (document.getElementById('pt-equip') || {}).value].filter(Boolean).join(' ')) || '';
+  prtSubBuild();
+}
+function prtSubAutoFrom() {   /* 보유 장비·톤수 칸에 글자를 넣으면 세부 업종을 알아서 골라 준다 */
+  if (rkPrtSub) return;
+  var eq = document.getElementById('pt-equip');
+  var v = rkPrtSubAuto([rkPrtKind, eq ? eq.value : ''].filter(Boolean).join(' '));
+  if (v) { rkPrtSub = v; prtSubSync(); }
+}
 function rkDrvRec() {
   /* 이 폰에서 마지막으로 등록한 업체(서버 id 포함) — 위치 전송의 주인 확인용 */
   var rec = null;
@@ -52134,6 +52289,7 @@ function prtDrvRefresh() {
   if (isD) {
     var st = rkDrvStore();
     prtDrvPaint(!!st.on);
+    try { prtSubBuild(); } catch (eSub) {}
     try {
       var vn = document.getElementById('pt-vehicle-no'), tr = document.getElementById('pt-truck');
       if (vn && !vn.value && tr && tr.value) vn.value = tr.value;
@@ -52165,6 +52321,8 @@ function prtDrvApplyTo(v) {
   var da = document.getElementById('pt-drv-area');
   v.vehicleNo = String((vn && vn.value) || v.truck || '').replace(/\s+/g, '').toUpperCase().slice(0, 16);
   v.equip = String((eq && eq.value) || v.ton || '').slice(0, 40);
+  if (!rkPrtSub) rkPrtSub = rkPrtSubAuto([rkPrtKind || v.kind, v.type, v.item, v.equip].filter(Boolean).join(' ')) || '';
+  v.subcat = String(rkPrtSub || '').slice(0, 24);
   if (da && da.value) v.area = String(da.value).slice(0, 50);
   var st = rkDrvStore();
   v.locOn = st.on ? 1 : 0;
@@ -52358,7 +52516,109 @@ var DSP_CENTROID = {
   '경남': [35.4606, 128.2132], '대구': [35.8714, 128.6014], '울산': [35.5384, 129.3114],
   '부산': [35.1796, 129.0756], '제주': [33.4996, 126.5312]
 };
-var rkDsp = { data: null, filter: 'all', region: '', listOpen: true, timer: 0, map: null, pins: [], leaflet: 0, layer: null, full: false };
+var rkDsp = { data: null, filter: 'all', cat: '', sub: '', region: '', listOpen: true, timer: 0, map: null, pins: [], leaflet: 0, layer: null, full: false };
+/* ══════════════════════════════════════════════════════════════════════════════
+   v516 — 🏷️ 업종 대분류 · 소분류 한 장부
+   · 관제 필터 칩 · 17개 시·도 · 지도 핀 색 · 명단 배지 · 기사용 등록 칩이
+     모두 이 표 하나를 함께 쓴다(등록과 관제가 100% 같은 기준으로 맟는다).
+   · 회원 기록의 subcat(직접 고른 세부 업종)이 있으면 그것을 먼저 믿고,
+     없으면 업종·업태·종목·장비 글자에서 찾는다(예전에 등록한 회원도 걸러진다).
+   ══════════════════════════════════════════════════════════════════════════════ */
+var DSP_CATS = [
+  { k: '렉카·견인', c: '#2563eb', re: /렉카|레카|견인|구난|긴급출동|크레인/,
+    subs: [
+      { k: '대형렉카', re: /대형\s*(렉카|레카|견인|구난)|대형렉카/ },
+      { k: '셀프렉카', re: /셀프\s*(렉카|레카|견인)|셀프렉카/ },
+      { k: '크레인', re: /크레인/ },
+      { k: '일반렉카', re: /렉카|레카|견인|구난/ }
+    ] },
+  { k: '탁송·캐리어', c: '#7c3aed', re: /탁송|캐리어|차량운반|자동차운송|차량운송/,
+    subs: [
+      { k: '셀프캐리어', re: /셀프\s*캐리어/ },
+      { k: '카캐리어', re: /카\s*캐리어|캐리어/ },
+      { k: '대형탁송', re: /대형\s*탁송|대형탁송/ },
+      { k: '로드탁송', re: /로드\s*탁송|로드탁송|탁송|차량운반|자동차운송|차량운송/ }
+    ] },
+  { k: '공업사·정비', c: '#ea580c', re: /공업사|카센터|카센타|정비/,
+    subs: [
+      { k: '출장정비', re: /출장\s*정비|방문\s*정비|출장\s*수리|출장\s*점검|출장정비/ },
+      { k: '경정비', re: /경정비|간단정비|오일교환|소모품/ },
+      { k: '카센터', re: /카센터|카센타|정비소|정비공장|자동차정비/ },
+      { k: '공업사', re: /공업사|정비/ }
+    ] },
+  { k: '타이어·빵구', c: '#d97706', re: /타이어|빵구|빵꾸|펑크/,
+    subs: [
+      { k: '출장빵구', re: /빵구|빵꾸|펑크|출장빵꾸/ },
+      { k: '화물·대형타이어', re: /(화물|대형|트럭|중장비|버스)[\s\S]{0,8}타이어|타이어[\s\S]{0,8}(화물|대형|트럭)/ },
+      { k: '승용타이어', re: /타이어/ }
+    ] },
+  { k: '배터리·열쇠', c: '#0891b2', re: /배터리|밧데리|점프|열쇠|차키|잠금|키박스/,
+    subs: [
+      { k: '잠금해제', re: /열쇠|차키|키박스|잠금|키복사|키제작/ },
+      { k: '배터리·점프', re: /배터리|밧데리|점프/ }
+    ] },
+  { k: '특장·기타', c: '#475569', re: /특장|스카이|사다리|오소작업|윙바디|리프트|폐차|렌트|중고차|사고대차|화물|용달|이삿짐|탱크로리|중장비|굴삭기|부품|세차|광택/,
+    subs: [
+      { k: '스카이·사다리', re: /스카이|사다리|오소작업/ },
+      { k: '폐차·렌트', re: /폐차|렌트|중고차|사고대차|대차/ }
+    ] }
+];
+/* v516 — 🏢 법인·물류 담당자(회사 공간) — 일반 개인 고객과 따로 한 칸 */
+var DSP_CORP = { k: '법인·물류', c: '#0f766e', re: null, corp: 1, subs: [] };
+function dspCatList() { return DSP_CATS.concat([DSP_CORP]); }
+function dspCatByKey(k) {
+  var L = dspCatList(), i;
+  for (i = 0; i < L.length; i++) if (L[i].k === k) return L[i];
+  return null;
+}
+function dspCatIndexOf(k) {
+  var L = dspCatList(), i;
+  for (i = 0; i < L.length; i++) if (L[i].k === k) return i;
+  return -1;
+}
+/* 회원 1명 → {cat, sub, c, ci} */
+function dspCatOf(r) {
+  var none = { cat: '', sub: '', c: '', ci: -1, corp: 0 };
+  if (!r) return none;
+  if (r.corp) return { cat: DSP_CORP.k, sub: '', c: DSP_CORP.c, ci: DSP_CAT_LIST_LEN(), corp: 1 };
+  var s = String(r.subcat || '').trim();
+  var text = [r.kind, r.type, r.item, r.equip, r.ton].filter(Boolean).join(' ');
+  var i, j, c;
+  if (s) {
+    for (i = 0; i < DSP_CATS.length; i++) {
+      for (j = 0; j < DSP_CATS[i].subs.length; j++) {
+        if (DSP_CATS[i].subs[j].k === s) return { cat: DSP_CATS[i].k, sub: s, c: DSP_CATS[i].c, ci: i, corp: 0 };
+      }
+    }
+    text = s + ' ' + text;   /* 소분류 이름이 조금 달라도(예: ‘대형렉카 10t’) 글자로 찾는다 */
+  }
+  for (i = 0; i < DSP_CATS.length; i++) {
+    c = DSP_CATS[i];
+    if (!c.re || !c.re.test(text)) continue;
+    for (j = 0; j < c.subs.length; j++) {
+      if (c.subs[j].re.test(text)) return { cat: c.k, sub: c.subs[j].k, c: c.c, ci: i, corp: 0 };
+    }
+    return { cat: c.k, sub: '', c: c.c, ci: i, corp: 0 };
+  }
+  return none;
+}
+function DSP_CAT_LIST_LEN() { return DSP_CATS.length; }
+function dspItems() { var d = rkDsp.data; return (d && d.items) ? d.items : []; }
+function dspPass(r, opt) {
+  opt = opt || {};
+  if (!opt.noRegion && rkDsp.region && r.reg !== rkDsp.region) return false;
+  if (!opt.noStatus) {
+    if (rkDsp.filter === 'on' && !(r.locOn && !r.disabled)) return false;
+    if (rkDsp.filter === 'off' && !(!r.locOn && !r.disabled)) return false;
+    if (rkDsp.filter === 'block' && !r.disabled) return false;
+  }
+  if (!opt.noCat && rkDsp.cat) {
+    var m = dspCatOf(r);
+    if (m.cat !== rkDsp.cat) return false;
+    if (!opt.noSub && rkDsp.sub && m.sub !== rkDsp.sub) return false;
+  }
+  return true;
+}
 function dspTok() { try { return localStorage.getItem(RK_DSP_TOK) || ''; } catch (e) { return ''; } }
 function dspEl(id) { return document.getElementById(id); }
 function openDispatchAdmin() {
@@ -52432,41 +52692,91 @@ function dspReload() {
 }
 function dspEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function dspRows() {
-  var d = rkDsp.data;
-  if (!d || !d.items) return [];
-  var out = [];
-  for (var i = 0; i < d.items.length; i++) {
-    var r = d.items[i];
-    if (rkDsp.region && r.reg !== rkDsp.region) continue;
-    if (rkDsp.filter === 'on' && !(r.locOn && !r.disabled)) continue;
-    if (rkDsp.filter === 'off' && !(!r.locOn && !r.disabled)) continue;
-    if (rkDsp.filter === 'block' && !r.disabled) continue;
-    out.push(r);
+  return dspItems().filter(function (r) { return dspPass(r); });
+}
+/* v516 — 🏷️ 대분류·소분류 칩 그리기 (각 인원 수 포함) */
+function dspRenderCats() {
+  var box = dspEl('dsp-cats'), i, h, m;
+  var base = dspItems().filter(function (r) { return dspPass(r, { noStatus: true, noCat: true }); });
+  var list = dspCatList(), cn = {};
+  for (i = 0; i < list.length; i++) cn[list[i].k] = 0;
+  for (i = 0; i < base.length; i++) { m = dspCatOf(base[i]); if (m.cat && cn[m.cat] != null) cn[m.cat]++; }
+  if (box) {
+    h = '<button type="button" class="dsp-cat' + (rkDsp.cat ? '' : ' on') + '" data-k="" onclick="dspCatPick(this)">전체 <b>' + base.length + '</b></button>';
+    for (i = 0; i < list.length; i++) {
+      var c = list[i];
+      h += '<button type="button" class="dsp-cat' + (rkDsp.cat === c.k ? ' on' : '') + '" data-k="' + dspEsc(c.k) + '" onclick="dspCatPick(this)" aria-pressed="' + (rkDsp.cat === c.k ? 'true' : 'false') + '"><i style="background:' + c.c + '" aria-hidden="true"></i>' + dspEsc(c.k) + ' <b>' + (cn[c.k] || 0) + '</b></button>';
+    }
+    box.innerHTML = h;
   }
-  return out;
+  var sb = dspEl('dsp-subs');
+  if (!sb) return;
+  var cat = dspCatByKey(rkDsp.cat);
+  if (!cat || !cat.subs || !cat.subs.length) { sb.hidden = true; sb.innerHTML = ''; return; }
+  var base2 = dspItems().filter(function (r) { return dspPass(r, { noStatus: true, noSub: true }); });
+  var sn = {}, subless = 0;
+  for (i = 0; i < base2.length; i++) { m = dspCatOf(base2[i]); if (!m.sub) subless++; else sn[m.sub] = (sn[m.sub] || 0) + 1; }
+  var sh = '<button type="button" class="dsp-sub' + (rkDsp.sub ? '' : ' on') + '" data-k="" onclick="dspSubPick(this)">전체 <b>' + base2.length + '</b></button>';
+  for (i = 0; i < cat.subs.length; i++) {
+    var s = cat.subs[i];
+    sh += '<button type="button" class="dsp-sub' + (rkDsp.sub === s.k ? ' on' : '') + '" data-k="' + dspEsc(s.k) + '" onclick="dspSubPick(this)" aria-pressed="' + (rkDsp.sub === s.k ? 'true' : 'false') + '">' + dspEsc(s.k) + ' <b>' + (sn[s.k] || 0) + '</b></button>';
+  }
+  sb.innerHTML = sh;
+  sb.hidden = false;
+}
+function dspRenderTotals() {
+  var totBox = dspEl('dsp-tot');
+  if (!totBox) return;
+  var sel = dspItems().filter(function (r) { return dspPass(r, { noStatus: true }); });
+  var on = 0, off = 0, dis = 0, i;
+  for (i = 0; i < sel.length; i++) { if (sel[i].disabled) dis++; else if (sel[i].locOn) on++; else off++; }
+  totBox.innerHTML = '<div><b>' + sel.length + '</b><span>출동회원</span></div>'
+    + '<div class="gr"><b>' + on + '</b><span>수신 중</span></div>'
+    + '<div class="rd"><b>' + off + '</b><span>꺼둠</span></div>'
+    + '<div class="gy"><b>' + dis + '</b><span>강제 중지</span></div>';
+}
+/* v516 — 17개 시·도 현황도 업종·상태 필터와 한꺼번에 연동된다 */
+function dspRenderRegions() {
+  var rg = dspEl('dsp-regions');
+  if (!rg) return;
+  var rows = dspItems().filter(function (r) { return dspPass(r, { noRegion: true }); });
+  var st = {}, i, name, n, cls, h = '';
+  for (i = 0; i < DSP_REGIONS.length; i++) st[DSP_REGIONS[i]] = 0;
+  for (i = 0; i < rows.length; i++) { var k = rows[i].reg || ''; if (st.hasOwnProperty(k)) st[k]++; }
+  for (i = 0; i < DSP_REGIONS.length; i++) {
+    name = DSP_REGIONS[i]; n = st[name] || 0;
+    cls = 'dsp-rg' + (n === 0 ? ' zero' : (n <= 2 ? ' few' : '')) + (rkDsp.region === name ? ' on' : '');
+    h += '<button type="button" class="' + cls + '" data-r="' + name + '" onclick="dspRegionPick(this)"><b>' + name + '</b><i>' + n + '명</i></button>';
+  }
+  rg.innerHTML = h;
+  var lab = dspEl('dsp-reg-sub');
+  if (lab) {
+    var bits = [];
+    if (rkDsp.cat) bits.push(rkDsp.cat + (rkDsp.sub ? ' · ' + rkDsp.sub : ''));
+    if (rkDsp.filter === 'on') bits.push('수신 중');
+    else if (rkDsp.filter === 'off') bits.push('꺼둠');
+    else if (rkDsp.filter === 'block') bits.push('강제 중지');
+    lab.textContent = bits.length ? (bits.join(' · ') + ' ' + rows.length + '명') : '지역을 누르면 그 지역만';
+  }
+}
+/* v516 — 지도 범례: 점 색 = 업종, 테두리 = 수신 상태 */
+function dspRenderLegend() {
+  var box = dspEl('dsp-legend');
+  if (!box) return;
+  var list = dspCatList(), h = '<span class="dsp-lg"><b>핀 색 = 업종</b></span>', i;
+  for (i = 0; i < list.length; i++) h += '<span class="dsp-lg"><i style="background:' + list[i].c + '" aria-hidden="true"></i>' + dspEsc(list[i].k) + '</span>';
+  h += '<span class="dsp-lg"><s class="lg-on"></s>수신 중</span>'
+    + '<span class="dsp-lg"><s class="lg-off"></s>꺼둠</span>'
+    + '<span class="dsp-lg"><s class="lg-bl">⛔</s>강제 중지</span>';
+  box.innerHTML = h;
 }
 function dspRender() {
   var d = rkDsp.data;
   if (!d) return;
-  var tot = d.totals || {};
-  var totBox = dspEl('dsp-tot');
-  if (totBox) {
-    totBox.innerHTML = '<div><b>' + (tot.members || 0) + '</b><span>출동회원</span></div>'
-      + '<div class="gr"><b>' + (tot.on || 0) + '</b><span>수신 중</span></div>'
-      + '<div class="rd"><b>' + (tot.off || 0) + '</b><span>꺼둠</span></div>'
-      + '<div class="gy"><b>' + (tot.disabled || 0) + '</b><span>강제 중지</span></div>';
-  }
-  /* 17개 시·도 바 — 0명 빨강 · 1~2명 노랑 · 그 위 초록 */
-  var rg = dspEl('dsp-regions');
-  if (rg) {
-    var st = d.stats || {}, h = '';
-    for (var i = 0; i < DSP_REGIONS.length; i++) {
-      var name = DSP_REGIONS[i], n = st[name] || 0;
-      var cls = 'dsp-rg' + (n === 0 ? ' zero' : (n <= 2 ? ' few' : '')) + (rkDsp.region === name ? ' on' : '');
-      h += '<button type="button" class="' + cls + '" data-r="' + name + '" onclick="dspRegionPick(this)"><b>' + name + '</b><i>' + n + '명</i></button>';
-    }
-    rg.innerHTML = h;
-  }
+  dspRenderCats();
+  dspRenderTotals();
+  dspRenderRegions();
+  dspRenderLegend();
   dspDrawMap();
   dspRenderList();
 }
@@ -52476,10 +52786,25 @@ function dspRegionPick(btn) {
   dspRender();
   try { setToast(rkDsp.region ? ('🗺️ ' + rkDsp.region + ' 회원만 보입니다.') : '전국 전체 회원을 봅니다.'); } catch (e) {}
 }
+function dspCatPick(btn) {
+  var k = btn ? String(btn.getAttribute('data-k') || '') : '';
+  rkDsp.cat = (rkDsp.cat === k) ? '' : k;
+  rkDsp.sub = '';
+  dspRender();
+  try { setToast(rkDsp.cat ? ('🏷️ ' + rkDsp.cat + ' 회원만 보입니다.' + (dspCatByKey(rkDsp.cat) && dspCatByKey(rkDsp.cat).subs.length ? ' 아래 세부 업종에서 더 좁혀 보세요.' : '')) : '🏷️ 전체 업종을 봅니다.'); } catch (e) {}
+}
+function dspSubPick(btn) {
+  var k = btn ? String(btn.getAttribute('data-k') || '') : '';
+  rkDsp.sub = (rkDsp.sub === k) ? '' : k;
+  dspRender();
+  try { setToast((rkDsp.cat || '업종') + (rkDsp.sub ? ' · ' + rkDsp.sub + ' 회원만 보입니다.' : ' 전체 회원을 봅니다.')); } catch (e) {}
+}
 function dspFilter(f) {
   rkDsp.filter = f || 'all';
   var bs = document.querySelectorAll('#dsp-sheet .dsp-fl');
   for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-f') === rkDsp.filter);
+  dspRenderRegions();
+  dspDrawMap();
   dspRenderList();
 }
 function dspListToggle() {
@@ -52516,10 +52841,20 @@ function dspRenderList() {
     var stt = r.disabled ? '⛔ 강제 중지 (관제 제외)' : (r.locOn ? '🟢 위치 수신 중' : '🔴 위치 꺼둠');
     var upd = r.locUpdatedAt ? (' · ' + dspSince(dspKstMs(r.locUpdatedAt))) : '';
     var coord = (r.lat != null && r.lng != null) ? ('📍 ' + Number(r.lat).toFixed(4) + ', ' + Number(r.lng).toFixed(4)) : '📍 위치 받은 적 없음';
+    /* v516 — 업종 색 점 + 대분류·소분류 배지 (예: 타이어·빵구 · 출장빵구) */
+    var m = dspCatOf(r);
+    var badge = '<div class="dsp-row-bd">';
+    if (m.cat) {
+      badge += '<span class="dsp-badge"><i style="background:' + m.c + '" aria-hidden="true"></i>' + dspEsc(m.cat) + (m.sub ? ' · ' + dspEsc(m.sub) : '') + '</span>';
+    }
+    if (r.kind && r.kind !== m.cat) badge += '<span class="dsp-badge-kind">' + dspEsc(r.kind) + '</span>';
+    if (m.corp) badge += '<span class="dsp-badge-kind">🏢 회사 공간' + (r.fleetCode ? ' · ' + dspEsc(r.fleetCode) : '') + '</span>';
+    badge += '</div>';
     h += '<div class="' + cls + '">'
       + '<div class="dsp-row-t"><span class="' + dot + '" aria-hidden="true"></span><b>' + dspEsc(r.name || '이름 없음') + '</b>'
       + '<span style="margin-left:auto;font-size:10.5px;font-weight:900;color:#64748b;">' + dspEsc(r.reg || '지역 미상') + '</span></div>'
-      + '<div class="dsp-row-m">' + stt + upd + ' · ' + dspEsc(r.kind || '업종 미지정') + '</div>'
+      + badge
+      + '<div class="dsp-row-m">' + stt + upd + '</div>'
       + '<div class="dsp-row-m">' + (r.vehicleNo ? ('🚚 ' + dspEsc(r.vehicleNo) + ' · ') : '') + dspEsc(r.equip || '장비 미입력') + ' · ' + dspEsc(r.area || '지역 미입력') + '</div>'
       + '<div class="dsp-row-m">' + coord + '</div>'
       + '<div class="dsp-row-b">'
@@ -52609,7 +52944,8 @@ function dspPins() {
       lat = c[0] + (i % 5) * 0.12 - 0.24;
       lng = c[1] + (i % 4) * 0.16 - 0.24;
     }
-    out.push({ r: r, lat: lat, lng: lng, kind: r.disabled ? 'block' : (r.locOn ? 'on' : 'off') });
+    var m = dspCatOf(r);
+    out.push({ r: r, lat: lat, lng: lng, kind: r.disabled ? 'block' : (r.locOn ? 'on' : 'off'), ci: m.ci, col: m.c || '#64748b', corp: m.corp });
   }
   return out;
 }
@@ -52628,16 +52964,19 @@ function dspDrawMap() {
       var b = [];
       for (var i = 0; i < pins.length; i++) {
         var p = pins[i];
-        /* v515 — 캔버스 대신 DOM 핀(초록 반짝임·빨강·검정) — 확대/축소에도 잔상이 남지 않는다 */
+        /* v516 — 업종 색(채움) + 수신 상태(테두리·글로우) — 확대/축소에도 잔상 없는 DOM 핀 */
         var mk = L.marker([p.lat, p.lng], {
           icon: L.divIcon({
             className: 'dsp-pinwrap',
-            html: '<i class="dsp-pinmark ' + p.kind + '" aria-hidden="true"></i>',
-            iconSize: [16, 16], iconAnchor: [8, 8]
+            html: '<i class="dsp-pinmark c' + (p.ci >= 0 ? p.ci : 9) + ' st-' + p.kind + (p.corp ? ' corp' : '') + '" aria-hidden="true"></i>',
+            iconSize: [18, 18], iconAnchor: [9, 9]
           }),
           keyboard: false
         }).addTo(rkDsp.layer);
-        mk.bindPopup('<b>' + dspEsc(p.r.name || '') + '</b><br>' + dspEsc(p.r.reg || '') + ' · '
+        var cnm = dspCatOf(p.r);
+        mk.bindPopup('<b>' + dspEsc(p.r.name || '') + '</b><br>'
+          + (cnm.cat ? ('<span style="color:' + cnm.c + ';font-weight:900;">● ' + dspEsc(cnm.cat) + (cnm.sub ? ' · ' + dspEsc(cnm.sub) : '') + '</span><br>') : '')
+          + dspEsc(p.r.reg || '') + ' · '
           + (p.r.disabled ? '⛔ 강제 중지' : (p.r.locOn ? '🟢 수신 중' : '🔴 꺼둠'))
           + (p.r.vehicleNo ? ('<br>🚚 ' + dspEsc(p.r.vehicleNo)) : '')
           + (p.r.equip ? ('<br>' + dspEsc(p.r.equip)) : ''));
@@ -52646,7 +52985,9 @@ function dspDrawMap() {
       }
       if (b.length) { try { rkDsp.map.fitBounds(b, { padding: [26, 26], maxZoom: 10 }); } catch (e2) {} }
       try { rkDsp.map.invalidateSize(); } catch (e3) {}
-      if (msg) msg.textContent = '🟢 수신 중 ' + (rkDsp.data.totals.on || 0) + ' · 🔴 꺼둠 ' + (rkDsp.data.totals.off || 0) + ' · ⛔ 강제 중지 ' + (rkDsp.data.totals.disabled || 0) + ' · 핀을 누르면 회원 정보';
+      var _c = { on: 0, off: 0, block: 0 };
+      for (var _i = 0; _i < pins.length; _i++) _c[pins[_i].kind] = (_c[pins[_i].kind] || 0) + 1;
+      if (msg) msg.textContent = '🟢 수신 중 ' + _c.on + ' · 🔴 꺼둠 ' + _c.off + ' · ⛔ 강제 중지 ' + _c.block + ' · 핀을 누르면 회원 정보';
       return;
     }
     /* 간이 지도(Leaflet 을 못 받았을 때) — 좌표를 그대로 그려 핀·지역을 보여 준다 */
@@ -52663,12 +53004,15 @@ function dspDrawMap() {
     for (var j = 0; j < pins.length; j++) {
       var pj = pins[j];
       var px = ((pj.lng - LNG0) / (LNG1 - LNG0)) * W, py = ((LAT0 - pj.lat) / (LAT0 - LAT1)) * H;
-      var col = pj.kind === 'block' ? '#111827' : (pj.kind === 'on' ? '#16a34a' : '#ef4444');
-      h += '<span title="' + dspEsc(pj.r.name) + '" style="position:absolute;left:' + (px - 6) + 'px;top:' + (py - 6) + 'px;width:12px;height:12px;border-radius:50%;background:' + col + ';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);"></span>';
+      var ring = pj.kind === 'block' ? '#0f172a' : (pj.kind === 'on' ? '#22c55e' : '#ef4444');
+      var op = pj.kind === 'off' ? .6 : 1;
+      h += '<span title="' + dspEsc(pj.r.name) + '" style="position:absolute;left:' + (px - 7) + 'px;top:' + (py - 7) + 'px;width:14px;height:14px;border-radius:50%;background:' + (pj.kind === 'block' ? '#334155' : pj.col) + ';border:2.5px solid ' + ring + ';opacity:' + op + ';box-shadow:0 1px 4px rgba(0,0,0,.45);"></span>';
     }
     h += '</div>';
     host.innerHTML = h;
-    if (msg) msg.textContent = '간이 지도 — 🟢 수신 중 ' + (rkDsp.data.totals.on || 0) + ' · 🔴 꺼둠 ' + (rkDsp.data.totals.off || 0) + ' · ⛔ 강제 중지 ' + (rkDsp.data.totals.disabled || 0);
+    var _c2 = { on: 0, off: 0, block: 0 };
+    for (var _j2 = 0; _j2 < pins.length; _j2++) _c2[pins[_j2].kind] = (_c2[pins[_j2].kind] || 0) + 1;
+    if (msg) msg.textContent = '간이 지도 — 🟢 수신 중 ' + _c2.on + ' · 🔴 꺼둠 ' + _c2.off + ' · ⛔ 강제 중지 ' + _c2.block;
   });
 }
 /* ?admin=dispatch — 바탕화면 바로가기로 바로 관제를 연다 */
@@ -52684,6 +53028,199 @@ function dspDrawMap() {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 700); });
     else setTimeout(boot, 700);
     setTimeout(boot, 1800);
+  } catch (e2) {}
+})();
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v516 — 🏢 법인·물류 담당자도 개별 위치공유 ON/OFF
+   · 회사·법인(물류) 차량 관리 화면 안 스위치 — ON 이면 이 폰 GPS 를 20초마다 전송
+   · 관제에는 🏢 법인·물류 로 따로 나오고(일반 개인 고객은 제외), 강제 끄기·위치 켜기 요청도 그대로
+   ══════════════════════════════════════════════════════════════════════════════ */
+var RK_FL_LOC_LS = 'rk-fleet-loc-v1';
+var rkFlLocT = { watch: 0, timer: 0, poll: 0, pos: null, asking: false };
+function flLocStore() {
+  try { var o = JSON.parse(localStorage.getItem(RK_FL_LOC_LS) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+}
+function flLocSave(o) { try { localStorage.setItem(RK_FL_LOC_LS, JSON.stringify(o || {})); } catch (e) {} }
+function flLocRec() {
+  var st = flLocStore();
+  return {
+    id: String(st.id || ''),
+    code: String(rkFl.code || st.code || ''),
+    name: String(rkFl.name || st.name || ''),
+    tel: String(rkFl.managerPhone || st.tel || ''),
+    mgr: String(rkFl.manager || st.mgr || '')
+  };
+}
+function flLocPaint() {
+  var st = flLocStore();
+  var same = !st.code || !rkFl.code || st.code === rkFl.code;
+  var on = !!(st.on && same);
+  var sw = document.getElementById('fl-loc-sw');
+  var box = document.getElementById('fl-loc-box');
+  var tx = document.getElementById('fl-loc-state-tx');
+  var lock = document.getElementById('fl-loc-lock');
+  if (sw) { sw.classList.toggle('on', on); sw.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  if (box) box.classList.toggle('on', on);
+  if (tx) tx.textContent = on ? '위치공유 실행 중 (20초마다 전송)' : '위치공유 꺼둠 (미전송)';
+  if (lock) lock.hidden = !st.disabled;
+}
+/* 이 회사(담당자)를 관제 명단에 한 번 올려 두고 그 id 로 위치를 보낸다 */
+function flLocEnsure(cb) {
+  var rec = flLocRec();
+  var st = flLocStore();
+  if (!rec.name && !rec.tel) { if (cb) cb('', { error: 'no_name' }); return; }
+  if (rec.id && st.code === rec.code && st.name === rec.name) { if (cb) cb(rec.id, { ok: true, reused: 1 }); return; }
+  var body = {
+    name: rec.name || (rec.mgr ? (rec.mgr + ' 담당') : '법인·물류'),
+    tel: rec.tel || '',
+    mgr: rec.mgr || '',
+    kind: '법인·물류',
+    corp: 1,
+    fleetCode: rec.code || '',
+    area: '전국',
+    isDriver: 1,
+    equip: '법인·물류 담당자'
+  };
+  fetch(RK_AI_URL + '/api/partners', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+    body: JSON.stringify(body)
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    var id = String((j && (j.id || (j.ids && j.ids[0]))) || '');
+    if (id) {
+      st.id = id; st.code = rec.code; st.name = body.name; st.tel = rec.tel; st.mgr = rec.mgr;
+      flLocSave(st);
+    }
+    if (cb) cb(id, j || {});
+  }).catch(function () { if (cb) cb('', { error: 'net' }); });
+}
+function flLocToggle() {
+  var st = flLocStore();
+  if (st.disabled) {
+    try { setToast('⛔ 대표님이 관제에서 이 회사의 위치 수신을 강제로 중지했습니다.'); } catch (e) {}
+    flLocPaint();
+    return false;
+  }
+  if (st.on) return flLocOff();
+  return flLocOn();
+}
+function flLocOn() {
+  if (!navigator.geolocation) { try { setToast('이 폰에서는 위치를 켤 수 없어요.'); } catch (e) {} return false; }
+  var rec = flLocRec();
+  if (!rec.name && !rec.tel) { try { setToast('먼저 🏢 회사 정보(회사명·담당자 연락처)를 저장해 주세요.'); } catch (e2) {} return false; }
+  if (rkFlLocT.asking) return false;
+  rkFlLocT.asking = true;
+  try { setToast('🏢 법인·물류 위치공유를 켜는 중…'); } catch (e3) {}
+  flLocEnsure(function (id, j) {
+    rkFlLocT.asking = false;
+    if (!id) { try { setToast(j && j.error === 'net' ? '서버에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.' : '위치공유를 켜지 못했어요. 회사 정보를 확인해 주세요.'); } catch (e4) {} return; }
+    var st = flLocStore();
+    st.on = 1; st.at = Date.now(); st.id = id;
+    st.code = rec.code; st.name = rec.name; st.tel = rec.tel; st.mgr = rec.mgr;
+    flLocSave(st);
+    flLocPaint();
+    try { setToast('🟢 법인·물류 위치공유를 켰어요. 대표님 관제 지도에 🏢 로 표시됩니다.'); } catch (e5) {}
+    flLocWatchStart();
+    flLocPing();
+    flLocPollStart();
+  });
+  return true;
+}
+function flLocOff() {
+  var st = flLocStore();
+  st.on = 0; st.at = Date.now();
+  flLocSave(st);
+  flLocPaint();
+  flLocWatchStop();
+  if (st.id) {
+    var rec = flLocRec();
+    try {
+      fetch(RK_AI_URL + '/api/dispatch/ping', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+        body: JSON.stringify({ id: st.id, name: rec.name, tel: rec.tel, locOn: false })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  try { setToast('⚪ 법인·물류 위치공유를 껐어요. 지금부터 위치가 전송되지 않습니다.'); } catch (e2) {}
+  return false;
+}
+function flLocWatchStart() {
+  if (rkFlLocT.watch) return;
+  try {
+    rkFlLocT.watch = navigator.geolocation.watchPosition(function (p) {
+      rkFlLocT.pos = { lat: p.coords.latitude, lng: p.coords.longitude };
+    }, function () {}, { enableHighAccuracy: true, timeout: 20000, maximumAge: 15000 });
+  } catch (e) {}
+  if (rkFlLocT.timer) clearInterval(rkFlLocT.timer);
+  rkFlLocT.timer = setInterval(function () { flLocPing(); }, 20000);
+}
+function flLocWatchStop() {
+  if (rkFlLocT.watch) { try { navigator.geolocation.clearWatch(rkFlLocT.watch); } catch (e) {} rkFlLocT.watch = 0; }
+  if (rkFlLocT.timer) { clearInterval(rkFlLocT.timer); rkFlLocT.timer = 0; }
+}
+function flLocPing() {
+  var st = flLocStore();
+  if (!st.on || !st.id) return;
+  var rec = flLocRec();
+  var send = function (pos) {
+    if (!pos) return;
+    try {
+      fetch(RK_AI_URL + '/api/dispatch/ping', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+        body: JSON.stringify({ id: st.id, name: rec.name, tel: rec.tel, lat: pos.lat, lng: pos.lng, locOn: true })
+      }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (j && j.blocked) flLocBlocked();
+      }).catch(function () {});
+    } catch (e) {}
+  };
+  if (rkFlLocT.pos) return send(rkFlLocT.pos);
+  try {
+    navigator.geolocation.getCurrentPosition(function (p) {
+      rkFlLocT.pos = { lat: p.coords.latitude, lng: p.coords.longitude };
+      send(rkFlLocT.pos);
+    }, function () {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 });
+  } catch (e) {}
+}
+function flLocBlocked() {
+  var st = flLocStore();
+  st.on = 0; st.disabled = 1;
+  flLocSave(st);
+  flLocPaint();
+  flLocWatchStop();
+  try { setToast('⛔ 대표님이 관제에서 이 회사의 위치 수신을 중지했습니다.'); } catch (e) {}
+}
+function flLocPollStart() {
+  if (rkFlLocT.poll) clearInterval(rkFlLocT.poll);
+  rkFlLocT.poll = setInterval(flLocPoll, 20000);
+}
+function flLocPoll() {
+  var st = flLocStore();
+  if (!st.id) return;
+  try {
+    fetch(RK_AI_URL + '/api/dispatch/me?id=' + encodeURIComponent(st.id), { cache: 'no-store' }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (j) {
+      if (!j || !j.ok) return;
+      if (j.disabled) {
+        if (st.on || !st.disabled) { flLocBlocked(); }
+        return;
+      }
+      if (st.disabled) { st.disabled = 0; flLocSave(st); flLocPaint(); }
+    }).catch(function () {});
+  } catch (e) {}
+}
+(function () {
+  function boot() {
+    try {
+      var st = flLocStore();
+      if (st.on && st.disabled) { st.on = 0; flLocSave(st); }
+      if (st.on) { flLocWatchStart(); flLocPing(); flLocPollStart(); }
+      flLocPaint();
+    } catch (e) {}
+  }
+  try {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 2600); });
+    else setTimeout(boot, 2600);
   } catch (e2) {}
 })();
 
