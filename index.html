@@ -2427,34 +2427,51 @@
   .rk-vvol-wave i:nth-child(3) { background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
   .rk-vvol-wave i:nth-child(4) { background: linear-gradient(180deg, #38bdf8, #0284c7); }
   .rk-vvol-wave i:nth-child(5) { background: linear-gradient(180deg, #34d399, #059669); }
-  /* v499 — 흰 바탕에서도 눈에 보이는 파장 퍼짐: 하늘빛 링과 에메랄드 링이 번갈아 바깥으로 퍼진다.
-     (사용자 19:32 캡처: 🗣️ ••••• − 50% + 의 파장이 흰 바탕에 묻혀 보이지 않던 문제) */
-  .rk-vvol-wave::before,
-  .rk-vvol-wave::after {
+  /* v504 — 파장 링은 볼륨 막대가 아니라 왼쪽 '말하는 사람' 아이콘 둘레에서 퍼진다.
+     빨강 · 파랑 · 에메랄드 3색 링이 번갈아 퍼지고, 바깥으로 갈수록 흐려지며(blur) 사라진다.
+     (사용자 캡처: [ 🗣️ ••••• − 50% + ] 알약에서 빨간 동그라미 = 사람 아이콘 자리) */
+  .rk-vvol-ic {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+  }
+  .rk-vvol-ic svg { position: relative; z-index: 2; }
+  .rk-vvol-ic::before,
+  .rk-vvol-ic::after,
+  .rk-vvol-ic .rk-vvol-ring {
     content: '';
     position: absolute;
     left: 50%; top: 50%;
-    width: 11px; height: 11px;
-    margin: -5.5px 0 0 -5.5px;
+    width: 15px; height: 15px;
+    margin: -7.5px 0 0 -7.5px;
     border-radius: 50%;
-    border: 2px solid rgba(2, 132, 199, 1);
-    box-shadow: 0 0 7px rgba(14, 165, 233, .7);
+    border: 2px solid #f43f5e;
+    box-shadow: 0 0 8px rgba(244, 63, 94, .8), inset 0 0 3px rgba(244, 63, 94, .45);
     opacity: 0;
     pointer-events: none;
     z-index: 1;
-    animation: rkVvolRing 3.2s ease-out infinite;
+    animation: rkVvolRing3 2.7s ease-out infinite;
   }
-  .rk-vvol-wave::after {
-    border-color: rgba(5, 150, 105, 1);
-    box-shadow: 0 0 7px rgba(16, 185, 129, .7);
-    animation-delay: 1.6s;
+  .rk-vvol-ic::after {
+    border-color: #2563eb;
+    box-shadow: 0 0 8px rgba(37, 99, 235, .8), inset 0 0 3px rgba(37, 99, 235, .45);
+    animation-delay: .9s;
   }
-  @keyframes rkVvolRing {
-    0%   { transform: scale(.4); opacity: 0; }
-    12%  { opacity: 1; }
-    45%  { transform: scale(1.22); opacity: .86; }
-    75%  { transform: scale(1.68); opacity: .34; }
-    100% { transform: scale(1.95); opacity: 0; }
+  .rk-vvol-ic .rk-vvol-ring {
+    border-color: #10b981;
+    box-shadow: 0 0 8px rgba(16, 185, 129, .8), inset 0 0 3px rgba(16, 185, 129, .45);
+    animation-delay: 1.8s;
+  }
+  @keyframes rkVvolRing3 {
+    0%   { transform: scale(.55); opacity: 0;    filter: blur(0); }
+    10%  { transform: scale(.72); opacity: .95;  filter: blur(0); }
+    52%  { transform: scale(1.42); opacity: .58; filter: blur(.5px); }
+    78%  { transform: scale(1.88); opacity: .24; filter: blur(1.1px); }
+    100% { transform: scale(2.15); opacity: 0;   filter: blur(1.8px); }
   }
   @keyframes rkVvolPulse {
     0%, 100% { transform: scaleY(0.6); }
@@ -2466,11 +2483,13 @@
   #rk-vvol .rk-vvol-wave i:nth-child(4) { animation-delay: 0.54s; }
   #rk-vvol .rk-vvol-wave i:nth-child(5) { animation-delay: 0.72s; }
   #rk-vvol.speaking .rk-vvol-wave i { animation-duration: 0.5s; filter: drop-shadow(0 0 4px rgba(37, 99, 235, .7)); }
-  #rk-vvol.speaking .rk-vvol-wave::before,
-  #rk-vvol.speaking .rk-vvol-wave::after { animation-duration: 1.15s; border-width: 2.4px; }
-  #rk-vvol.speaking .rk-vvol-wave::after { animation-delay: .55s; }
+  #rk-vvol.speaking .rk-vvol-ic::before,
+  #rk-vvol.speaking .rk-vvol-ic::after,
+  #rk-vvol.speaking .rk-vvol-ic .rk-vvol-ring { animation-duration: 1.35s; border-width: 2.6px; }
+  #rk-vvol.speaking .rk-vvol-ic::after { animation-delay: .45s; }
+  #rk-vvol.speaking .rk-vvol-ic .rk-vvol-ring { animation-delay: .9s; }
   @media (prefers-reduced-motion: reduce) {
-    .rk-vvol-wave::before, .rk-vvol-wave::after { animation: none; }
+    .rk-vvol-ic::before, .rk-vvol-ic::after, .rk-vvol-ic .rk-vvol-ring { animation: none; }
   }
   /* v469 — AI 음성 볼륨바를 음성으로 실행 옆(실시간 반응형 버튼 바로 위)으로 이동 */
   .rk-hf-row {
@@ -2529,8 +2548,9 @@
   .rk-vvol-pill .rk-vvol-wave i { box-shadow: 0 0 3px rgba(37, 99, 235, .35); }
   #rk-vvol.muted .rk-vvol-wave { background: radial-gradient(closest-side, rgba(148, 163, 184, .26), rgba(148, 163, 184, .10) 66%, rgba(255, 255, 255, 0) 100%); }
   #rk-vvol.muted .rk-vvol-wave i { background: linear-gradient(180deg, #cbd5e1, #94a3b8); box-shadow: none; }
-  #rk-vvol.muted .rk-vvol-wave::before,
-  #rk-vvol.muted .rk-vvol-wave::after { border-color: rgba(148, 163, 184, .7); box-shadow: none; }
+  #rk-vvol.muted .rk-vvol-ic::before,
+  #rk-vvol.muted .rk-vvol-ic::after,
+  #rk-vvol.muted .rk-vvol-ic .rk-vvol-ring { border-color: rgba(148, 163, 184, .7); box-shadow: none; }
   .tv-vol {
     position: absolute;
     right: 10px;
@@ -13169,7 +13189,7 @@
       <!-- ══ v65(#28080 · #28085 · #28173 · #28178) 🎙️ 계속 듣기 — 켜 두면 말하기를 누르지 않아도 계속 듣는다 ══ -->
       <div class="rk-hf-row">
         <div class="rk-vvol-pill" id="rk-vvol" role="group" aria-label="음성 안내 볼륨" onclick="event.stopPropagation()" title="음성 안내 소리만 개별 조절 (전화 벨소리 유지)">
-          <span style="display:inline-flex;align-items:center;margin:0 1px 0 2px;color:#0284c7;" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/><path d="M18.5 5.5l1.4-1.4c1.5 1.5 1.5 4.3 0 5.8l-1.4-1.4c.7-.8.7-2.2 0-3z" fill="#f59e0b"/></svg></span>
+          <span class="rk-vvol-ic" style="margin:0 1px 0 2px;color:#0284c7;" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/><path d="M18.5 5.5l1.4-1.4c1.5 1.5 1.5 4.3 0 5.8l-1.4-1.4c.7-.8.7-2.2 0-3z" fill="#f59e0b"/></svg><i class="rk-vvol-ring" aria-hidden="true"></i></span>
           <span class="rk-vvol-wave" id="rk-vvol-wave" aria-hidden="true"><i style="height:7px"></i><i style="height:10px"></i><i style="height:13px"></i><i style="height:10px"></i><i style="height:7px"></i></span>
           <button type="button" class="tv-vbtn" id="rk-vvol-dn" onclick="rkVoiceVolStep(-1)" aria-label="음성 안내 볼륨 줄이기">−</button>
           <span class="tv-pct" id="rk-vvol-pct" aria-hidden="true">50%</span>
