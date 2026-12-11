@@ -6792,12 +6792,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 5px 6px;
+    padding: 6px 6px;
     border-radius: 10px;
     border: 1px solid #cfe8f7;
     background-color: transparent; background-image: linear-gradient(#f1fbff, #f1fbff);
     color: #0b6b8f;
-    font-size: 10.5px;
+    font-size: 12.5px;
     font-weight: 800;
     letter-spacing: -0.2px;
     text-decoration: none;
@@ -8484,9 +8484,9 @@
   }
   .below-toggle:active { transform: scale(0.985); background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.94)); }
   .below-toggle .bt-list {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
-    line-height: 1.35;
+    line-height: 1.4;
     letter-spacing: -0.25px;
     color: #64748b;
     text-align: center;
@@ -9913,7 +9913,7 @@
     box-shadow: 0 8px 18px rgba(245, 158, 11, .3), inset 0 1px 0 rgba(255, 255, 255, .7);
   }
   .rg-sticky-btn:active { transform: translateY(1px); }
-  .rg-sub { margin: 0 0 9px; font-size: 11.5px; line-height: 1.5; font-weight: 700; color: #5b7382; word-break: keep-all; }
+  .rg-sub { margin: 0 0 9px; font-size: 13px; line-height: 1.55; font-weight: 700; color: #5b7382; word-break: keep-all; }
   .rg-sub b { color: #0e7490; font-weight: 900; }
   .prt-card .rg-sub b { color: #b45309; }
 
@@ -9935,14 +9935,14 @@
 
   /* 입력칸 */
   .rg-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .rg-f { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 10.5px; font-weight: 900; color: #52707f; letter-spacing: -0.2px; }
+  .rg-f { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 12.5px; font-weight: 900; color: #52707f; letter-spacing: -0.2px; }
   .rg-f.rg-wide { grid-column: 1 / -1; }
   .rg-f input {
     width: 100%; box-sizing: border-box; padding: 10px 9px; border: 1.5px solid #cfe6f1;
     border-radius: 10px; background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #16232b; font-family: inherit;
-    font-size: 14px; font-weight: 800; letter-spacing: -0.2px;
+    font-size: 15px; font-weight: 800; letter-spacing: -0.2px;
   }
-  .rg-f input::placeholder { color: #a9bfca; font-weight: 700; font-size: 12.5px; }
+  .rg-f input::placeholder { color: #a9bfca; font-weight: 700; font-size: 13.5px; }
   .rg-f input:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16); }
   .prt-card .rg-f { color: #8a6540; }
   .prt-card .rg-f input { border-color: #f3ddb9; }
@@ -9956,7 +9956,7 @@
   .rg-q-strip::-webkit-scrollbar { display: none; }
   .rg-chip {
     flex: 0 0 auto; padding: 5px 8px; border: 1.5px solid #bde3f2; border-radius: 999px;
-    background-color: transparent; background-image: linear-gradient(#f4fbff, #f4fbff); color: #0b5570; font-family: inherit; font-size: 11px;
+    background-color: transparent; background-image: linear-gradient(#f4fbff, #f4fbff); color: #0b5570; font-family: inherit; font-size: 12.5px;
     font-weight: 900; white-space: nowrap; cursor: pointer;
   }
   .rg-chip.on { background-color: transparent; background-image: linear-gradient(#0e7490, #0e7490); border-color: #0b5570; color: #fff; }
@@ -10142,15 +10142,99 @@
   .rg-kinds { margin: 0 0 9px; padding: 10px 10px 9px; border: 1.5px solid #fde3b8; border-radius: 15px;
     background: linear-gradient(150deg, #fffdf6 0%, #fffaf0 100%); }
   .rg-kinds-head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 7px; }
-  .rg-kinds-head b { font-size: 12.5px; font-weight: 900; color: #7c3f06; letter-spacing: -0.3px; }
-  .rg-kinds-head .rk-ico { font-size: 14px; }
-  .rg-kinds-sub { flex: 1; text-align: right; font-size: 9.8px; font-weight: 700; color: #b08a55; }
+  .rg-kinds-head b { font-size: 14px; font-weight: 900; color: #7c3f06; letter-spacing: -0.3px; }
+  .rg-kinds-head .rk-ico { font-size: 15px; }
+  .rg-kinds-sub { flex: 1; text-align: right; font-size: 11px; font-weight: 700; color: #b08a55; }
   .rg-kinds-row { display: flex; flex-wrap: wrap; gap: 5px; }
   .rg-kind { padding: 8px 11px; border: 1.5px solid #f5dfb9; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#fff, #fff);
-    color: #8a4a08; font-family: inherit; font-size: 11.8px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
+    color: #8a4a08; font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
   .rg-kind.on { border-color: #b45309; background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: #3f2003;
     box-shadow: 0 6px 14px rgba(245, 158, 11, 0.28); }
   .rg-kind:active { transform: translateY(1px); }
+  .rg-kind.custom { border-color: #0e7490; background-image: linear-gradient(#ecfeff, #ecfeff); color: #0e7490; }
+  /* v486 — 🔍 업종·분류 찾기 (전국 사업장 분류 검색) */
+  .rg-kindsearch { margin: 0 0 7px; }
+  .rg-kindsearch input { width: 100%; padding: 10px 12px; border: 1.5px solid #f1d9b0; border-radius: 11px;
+    background-color: #fffdf7; color: #3f2003; font-family: inherit; font-size: 14px; font-weight: 700; outline: none; }
+  .rg-kindsearch input::placeholder { color: #b8965f; font-weight: 600; font-size: 12.5px; }
+  .rg-kindsearch input:focus { border-color: #d97706; background-color: #fff; }
+  .rg-kindfind { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .rg-kindfind[hidden] { display: none; }
+  .rg-kf { padding: 7px 10px; border: 1.4px solid #f5dfb9; border-radius: 999px; background-color: #fff; color: #8a4a08;
+    font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer; }
+  .rg-kf.on { border-color: #d97706; background-image: linear-gradient(135deg, #fde68a 0%, #fbbf24 100%); color: #3f2003; }
+  .rg-kf.raw { border-style: dashed; border-color: #0e7490; color: #0e7490; }
+  .rk-kf-n { flex: 0 0 100%; font-size: 11.5px; font-weight: 700; color: #a07b4a; }
+  /* v486 — 🔍 업체·매장 검색 탭 */
+  .shop-search-cta { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 7px; padding: 9px 12px;
+    border: 1.6px solid #b5e8c8; border-radius: 14px; background-color: transparent;
+    background-image: linear-gradient(135deg, #f2fff7 0%, #eafcff 100%); font-family: inherit; text-align: left; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(3, 199, 90, 0.10); }
+  .shop-search-cta:active { transform: translateY(1px); }
+  .shop-search-cta .ssc-ico { font-size: 16px; line-height: 1; }
+  .shop-search-cta .ssc-tx { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .shop-search-cta .ssc-tx b { font-size: 14.5px; font-weight: 900; color: #065f46; letter-spacing: -0.3px; }
+  .shop-search-cta .ssc-tx i { font-size: 11.5px; font-weight: 700; color: #0f766e; font-style: normal;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shop-search-cta .ssc-arw { font-size: 15px; font-weight: 900; color: #059669; }
+  .shs-card { border-color: #b5e8c8; }
+  .shs-card .rg-title { color: #065f46; }
+  .shs-card .rg-x { background-color: transparent; background-image: linear-gradient(#e9fbf1, #e9fbf1); color: #065f46; }
+  .shs-card .rg-sub { font-size: 12.5px; }
+  .shs-form { display: flex; gap: 6px; margin: 2px 0 8px; }
+  .shs-form input { flex: 1; min-width: 0; padding: 11px 12px; border: 1.7px solid #03c75a; border-radius: 12px;
+    background-color: #fff; color: #111827; font-family: inherit; font-size: 15px; font-weight: 800; outline: none; }
+  .shs-form input::placeholder { color: #9aa8b3; font-weight: 600; font-size: 13px; }
+  .shs-go { flex: 0 0 auto; width: 46px; border: 0; border-radius: 12px; background-image: linear-gradient(135deg, #04d568 0%, #03c75a 100%);
+    color: #fff; font-size: 18px; line-height: 44px; cursor: pointer; }
+  .shs-go:active { transform: scale(.96); }
+  .shs-tabs { display: flex; gap: 4px; margin: 0 0 9px; padding: 3px; border-radius: 12px;
+    background-color: transparent; background-image: linear-gradient(#f1f5f9, #f1f5f9); }
+  .shs-tab { flex: 1; padding: 9px 4px; border: 0; border-radius: 10px; background: transparent; color: #64748b;
+    font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
+  .shs-tab.on { background-color: #fff; color: #065f46; box-shadow: 0 2px 6px rgba(15, 23, 42, .12); }
+  .shs-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 6px; }
+  .shs-chip { padding: 7px 10px; border: 1.4px solid #d7e9e0; border-radius: 999px; background-color: #fff; color: #0f766e;
+    font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
+  .shs-chip.on { border-color: #03c75a; background-image: linear-gradient(135deg, #d8fbe6 0%, #b6f5d0 100%); color: #04543a; }
+  .shs-chips-region .shs-chip { border-color: #e2e8f0; color: #475569; }
+  .shs-chips-region .shs-chip.on { border-color: #0284c7; background-image: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); color: #075985; }
+  .shs-list { display: flex; flex-direction: column; gap: 7px; margin: 6px 0 4px; }
+  .shs-item { position: relative; padding: 9px 10px; border: 1.5px solid #cdeedd; border-radius: 13px;
+    background-color: #fff; background-image: linear-gradient(160deg, #f7fffb 0%, #ffffff 60%); }
+  .shs-item.mou { border-color: #f5c451; background-image: linear-gradient(160deg, #fffdf2 0%, #ffffff 60%); }
+  .shs-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
+  .shs-badge { padding: 3px 8px; border-radius: 999px; background-image: linear-gradient(135deg, #03c75a 0%, #059669 100%);
+    color: #fff; font-size: 11.5px; font-weight: 900; letter-spacing: -0.2px; }
+  .shs-badge.mou { background-image: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: #3f2003; }
+  .shs-badge.kind { background-image: linear-gradient(#eef6fa, #eef6fa); color: #0b5570; }
+  .shs-body { display: flex; gap: 8px; align-items: flex-start; }
+  .shs-photo { flex: 0 0 52px; width: 52px; height: 52px; border-radius: 10px; overflow: hidden;
+    background-image: linear-gradient(#f1f5f9, #f1f5f9); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .shs-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .shs-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .shs-name { font-size: 15.5px; font-weight: 900; color: #0f172a; letter-spacing: -0.4px; }
+  .shs-meta { font-size: 12.5px; font-weight: 700; color: #475569; letter-spacing: -0.2px; }
+  .shs-addr { font-size: 12px; font-weight: 600; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .shs-acts { display: flex; gap: 5px; margin-top: 7px; }
+  .shs-acts a, .shs-acts span { flex: 1; padding: 9px 4px; border-radius: 9px; text-align: center;
+    font-size: 13.5px; font-weight: 900; letter-spacing: -0.3px; text-decoration: none; }
+  .shs-call { border: 1.6px solid #03c75a; background-image: linear-gradient(135deg, #e8fff1 0%, #d3fbe4 100%); color: #046c46; }
+  .shs-call.off { border: 1.4px dashed #cbd5e1; background-image: linear-gradient(#f8fafc, #f8fafc); color: #94a3b8; font-weight: 800; }
+  .shs-map { border: 1.4px solid #bae6fd; background-image: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); color: #075985; }
+  .shs-empty { padding: 14px 12px; border: 1.5px dashed #cbd5e1; border-radius: 12px; background-color: #f8fafc;
+    font-size: 13px; font-weight: 700; color: #64748b; line-height: 1.65; text-align: center; }
+  .shs-tip { margin: 5px 0 8px; font-size: 11.5px; font-weight: 600; color: #94a3b8; line-height: 1.5; }
+  .shs-more { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 4px 0 8px; }
+  .shs-mbtn { padding: 12px 6px; border: 1.5px solid #dbe7ef; border-radius: 11px; background-color: #fff; text-align: center;
+    color: #0b5570; font-size: 13px; font-weight: 900; text-decoration: none; letter-spacing: -0.3px; }
+  .shs-mbtn.navermap { border-color: #b5e8c8; color: #046c46; }
+  .shs-mbtn.kakaomap { border-color: #fde68a; color: #92400e; }
+  .shs-nearby { display: block; width: 100%; margin: 0 0 6px; padding: 12px; border: 1.6px solid #0284c7; border-radius: 11px;
+    background-image: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%); color: #075985; font-family: inherit; font-size: 13.5px; font-weight: 900; cursor: pointer; }
+  .shs-map-note { margin: 2px 0 7px; font-size: 13px; font-weight: 700; color: #475569; }
+  .shs-regbtn { display: block; width: 100%; margin: 2px 0 0; padding: 12px; border: 1.6px dashed #f5c451; border-radius: 11px;
+    background-image: linear-gradient(135deg, #fffdf2 0%, #fffaeb 100%); color: #92400e; font-family: inherit; font-size: 13px; font-weight: 900; cursor: pointer; }
   /* ✏️ 수동으로 입력하기 */
   .rg-mtoggle { display: flex; align-items: center; gap: 7px; width: 100%; margin: 0 0 2px; padding: 11px 12px;
     border: 1.5px dashed #a5c9dc; border-radius: 13px; background-color: transparent; background-image: linear-gradient(#f7fcff, #f7fcff); color: #0b5570;
@@ -12453,10 +12537,17 @@
       <a class="ll-map" id="loc-map" href="#" target="_blank" rel="noopener" hidden>지도</a>
     </div>
 
+    <!-- v486 — 🔍 업체·매장 검색 탭 (네이버처럼 등록 업체 먼저) -->
+    <button type="button" class="shop-search-cta" id="shop-search-cta" onclick="openShopSearch()" aria-label="업체·매장 검색 — 상호·업종·지역으로 찾으면 등록된 업체·매장이 먼저 나옵니다">
+      <span class="ssc-ico" aria-hidden="true">🔍</span>
+      <span class="ssc-tx"><b>업체·매장 검색</b><i>분식·식당·카페·미용실·약국·정비·렉카… 등록 업체 먼저</i></span>
+      <span class="ssc-arw" aria-hidden="true">›</span>
+    </button>
+
     <a class="big-call" id="main-call" href="tel:15994984" onclick="return openCallAsk(event)" aria-label="대표번호 1599-4984 — 전문상담이 필요하신지 먼저 묻습니다"><span class="call-tx">대표번호 1599-4984</span><span class="talk-wave call-logo" aria-hidden="true"><img class="talk-logo" src="assets/logo.png" width="30" height="30" alt=""></span></a>
 
     <button type="button" class="below-toggle" id="below-toggle" onclick="toggleBelowFold()" aria-expanded="false" aria-controls="below-fold">
-      <span class="bt-list">내 차 등록 · 출동 업체 · 법인·물류 · 실시간 위치 · 계산서·동의서 · 피드백 · 카메라 · 전화 · 음성대화 · FAQ · <span style="color:#ec4899;font-weight:800;">이용방법</span></span>
+      <span class="bt-list">내 차 등록 · 업체 검색 · 업체·매장 등록 · 법인·물류 · 실시간 위치 · 계산서·동의서 · 피드백 · 카메라 · 전화 · 음성대화 · FAQ · <span style="color:#ec4899;font-weight:800;">이용방법</span></span>
       <span class="bt-more"><span class="bt-tx">더보기</span> <span class="bt-arw" aria-hidden="true">▾</span></span>
     </button>
 
@@ -12468,8 +12559,8 @@
       <button type="button" class="reg-btn cust" id="cust-reg-btn" onclick="openCustReg()" aria-label="고객용 · 내 차 등록 — 내 차량 정보를 이 폰에 저장하고 바로 출동 요청">
         고객용 · 내 차 등록<span class="rb-badge" id="cust-reg-badge" hidden>내 차 등록됨 · 바로 출동접수</span>
       </button>
-      <button type="button" class="reg-btn partner" id="partner-reg-btn" onclick="openPartnerReg()" aria-label="출동 업체 등록 — 사업자 정보와 구난형 차량 번호를 저장해 표준요금계산서·구난동의서에 그대로 반영">
-        출동 업체 등록
+      <button type="button" class="reg-btn partner" id="partner-reg-btn" onclick="openPartnerReg()" aria-label="업체·매장 등록 — 사업자등록증 사진 한 장으로 분식점·식당·커피숍·정비·렉카 등 모든 매장 등록">
+        업체·매장 등록
       </button>
     </div>
     <!-- ══ v79 🏢 법인·물류 차량 관리 — 첫 화면 (수백 대 · 회사별 분리) ══ -->
@@ -13991,14 +14082,14 @@ function closeGuideSheet() {
   <div class="rg-card prt-card" role="document">
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
-      <h3 class="rg-title" id="prt-title">출동 업체 등록</h3>
-      <button type="button" class="rg-qsave" onclick="prtSave()" aria-label="출동 업체 정보 바로 등록·저장">💾 저장</button>
-      <button type="button" class="rg-x" onclick="closePartnerReg()" aria-label="출동 업체 등록 창 닫기">✕</button>
+      <h3 class="rg-title" id="prt-title">업체·매장 등록</h3>
+      <button type="button" class="rg-qsave" onclick="prtSave()" aria-label="업체·매장 정보 바로 등록·저장">💾 저장</button>
+      <button type="button" class="rg-x" onclick="closePartnerReg()" aria-label="업체·매장 등록 창 닫기">✕</button>
     </div>
-    <p class="rg-sub">여기에 적은 사업자 정보와 구난형 차량 번호는 <b>표준요금계산서</b>와 <b>구난동의서</b>에 그대로 들어갑니다. <b>사업자·차량등록증 사진 한 장</b>이면 자동으로 채워 드려요. 저장은 <b>이 폰에만</b> 되고 서버로 보내지 않습니다.</p>
+    <p class="rg-sub">렉카·공업사부터 <b>분식점 · 식당 · 커피숍 · 편의점 · 미용실 · 약국 · 학원 · 부동산</b>까지 — <b>전국 모든 사업장</b>을 <b>사업자등록증 사진 한 장</b>이면 자동으로 채워 등록합니다. 등록한 매장은 고객이 🔍 업체·매장 검색에서 상호·업종·지역으로 찾으면 <b>가장 먼저</b> 나옵니다. 저장은 <b>이 폰에만</b> 되고 서버로 보내지 않습니다.</p>
 
     <div class="rg-saved" id="pt-saved" hidden>
-      <div class="rg-saved-top"><span class="rg-saved-ttl">🚚 등록된 출동 업체</span><button type="button" class="rg-saved-edit" onclick="prtEditScroll()">✏️ 수정</button></div>
+      <div class="rg-saved-top"><span class="rg-saved-ttl">🏢 등록된 업체·매장</span><button type="button" class="rg-saved-edit" onclick="prtEditScroll()">✏️ 수정</button></div>
       <div class="rg-saved-body" id="pt-saved-body"></div>
       <button type="button" class="rg-saved-notify" onclick="rkRegsSmsNotify(true)">📩 가입 정보 사장님께 문자 전송 (010-8753-4982)</button>
     </div>
@@ -14023,16 +14114,20 @@ function closeGuideSheet() {
 
     <!-- v71(#30347) — 🏷️ 업체 구분(업종) — 렉카·견인 | 공업사 | 카센터 | 폐차장 | 출장정비 | 기타 -->
     <div class="rg-kinds" id="pt-kinds">
-      <div class="rg-kinds-head"><span class="rk-ico" aria-hidden="true">🏷️</span><b>업체 구분</b><span class="rg-kinds-sub">하나만 골라 주세요</span></div>
-      <div class="rg-kinds-row" id="pt-kind-row" role="group" aria-label="업체 구분 — 하나만 고를 수 있어요"></div>
+      <div class="rg-kinds-head"><span class="rk-ico" aria-hidden="true">🏷️</span><b>업종·분류</b><span class="rg-kinds-sub">검색하거나 하나만 골라 주세요</span></div>
+      <div class="rg-kindsearch">
+        <input id="pt-kind-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="전국 업종 검색 — 분식, 치킨, 미용실, 약국, 세탁, 철물, 부동산, 학원, 화물, 공업사, 렌트카" aria-label="전국 사업장 업종·분류 검색" oninput="prtKindSearch(this.value)">
+        <div class="rg-kindfind" id="pt-kind-find" hidden></div>
+      </div>
+      <div class="rg-kinds-row" id="pt-kind-row" role="group" aria-label="업종·분류 — 하나만 고를 수 있어요"></div>
     </div>
 
     <!-- v71(#30400 · #30410) — 🏢 이 폰에 등록된 출동 업체들 (고객 상담 검색에 그대로 쓰인다) -->
     <div class="rg-regs" id="pt-regs" hidden>
-      <div class="rg-regs-head"><span aria-hidden="true">🏢</span><b>등록된 출동 업체</b><span class="rg-regs-n" id="pt-regs-n">0곳</span></div>
-      <div class="rg-regs-q"><input id="pt-regs-q" type="search" autocomplete="off" placeholder="상호 · 지역 · 업종으로 찾기 (예: 부산 윙바디)" aria-label="등록된 출동 업체 찾기" oninput="rkRegsRender()"></div>
+      <div class="rg-regs-head"><span aria-hidden="true">🏢</span><b>등록된 업체·매장</b><span class="rg-regs-n" id="pt-regs-n">0곳</span></div>
+      <div class="rg-regs-q"><input id="pt-regs-q" type="search" autocomplete="off" placeholder="상호 · 업종 · 지역으로 찾기 (예: 시흥 분식, 부산 윙바디)" aria-label="등록된 업체·매장 찾기" oninput="rkRegsRender()"></div>
       <div class="rg-regs-list" id="pt-regs-list"></div>
-      <p class="rg-regs-tip">고객이 “부산 윙바디 업체”·“타이어 펑크 업체”처럼 물으면 등록한 업체를 업종·지역으로 찾아 안내합니다. (회원 배차 서버가 붙으면 전국 DB로 이어집니다)</p>
+      <p class="rg-regs-tip">🔍 업체·매장 검색에서 손님이 “목감동 분식”, “시흥 약국”, “렉카”, “렌트카”처럼 상호·업종·지역 어느 것으로 찾아도 등록한 매장이 가장 먼저 나옵니다.</p>
     </div>
 
     <!-- v71 — 📷 사업자·차량등록증 사진 자동 입력 -->
@@ -14040,7 +14135,7 @@ function closeGuideSheet() {
       <div class="rg-ocr-top">
         <span class="rg-ocr-ico" aria-hidden="true">📷</span>
         <div>
-          <div class="rg-ocr-ttl">등록증 사진 한 장이면 사업자 정보를 채워 드려요</div>
+          <div class="rg-ocr-ttl">사업자등록증 사진 한 장이면 어떤 매장이든 채워 드려요</div>
           <div class="rg-ocr-sub"><b>사업자등록증(또는 차량등록증)</b>을 준비해 주세요. <b>카메라로 바로 찍으시거나, 갤러리(앨범)에서 등록증 사진을 선택</b>해 주세요. 상호·사업자등록번호·대표자·소재지·업태·종목이 자동으로 들어갑니다.</div>
         </div>
       </div>
@@ -14060,9 +14155,9 @@ function closeGuideSheet() {
     <!-- v71(#30144 · #30166) — 🚚 출동 차량 사진 1~4장 -->
     <div class="rg-photo" id="pt-photo">
       <div class="rg-photo-head">
-        <span class="rg-photo-ttl">🏢 회사 대표 사진</span>
+        <span class="rg-photo-ttl">🏢 가게·매장 대표 사진</span>
         <span class="rg-photo-n" id="pt-photo-n">0/4</span>
-        <span class="rg-photo-sub">사무실·작업장·구난차 등 1~4장</span>
+        <span class="rg-photo-sub">가게·간판·작업장 사진 1~4장</span>
       </div>
       <div class="rg-photo-grid" id="pt-photo-grid"></div>
       <div class="rg-photo-btns">
@@ -14071,7 +14166,7 @@ function closeGuideSheet() {
       </div>
       <input type="file" class="rg-file" id="pt-photo-cam" accept="image/*" capture="environment" onchange="rkPhotoFile(this,'partner')" aria-label="회사 대표 사진 카메라 촬영">
       <input type="file" class="rg-file" id="pt-photo-gal" accept="image/*" multiple onchange="rkPhotoFile(this,'partner')" aria-label="갤러리에서 회사 대표 사진 선택">
-      <span class="rg-photo-tip">회사·작업장·구난차 사진을 넣어 두면 나중에 확인할 수 있어요 · 이 폰에만 저장(긴 변 640px 압축)</span>
+      <span class="rg-photo-tip">가게·간판·작업장 사진을 넣어 두면 검색 결과 카드에 함께 보여요 · 이 폰에만 저장(긴 변 640px 압축)</span>
     </div>
 
     <button type="button" class="rg-mtoggle" id="pt-mtoggle" onclick="rkManualToggle('partner')" aria-expanded="false" aria-controls="pt-mpanel">
@@ -14102,9 +14197,9 @@ function closeGuideSheet() {
       <label class="rg-f" for="pt-no">사업자등록번호<input id="pt-no" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000-00-00000"></label>
       <label class="rg-f" for="pt-tel">연락처<input id="pt-tel" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="010-0000-0000"></label>
       <label class="rg-f rg-wide" for="pt-email">이메일 (세금계산서 수신)<input id="pt-email" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="예) example@naver.com"></label>
-      <label class="rg-f" for="pt-truck">구난형 차량 번호<input id="pt-truck" type="text" autocomplete="off" maxlength="16" placeholder="예) 경기88바8195"></label>
+      <label class="rg-f" for="pt-truck">구난형 차량 번호 <span style="font-weight:700;color:#a08a6a;">(렉카·출동업체만)</span><input id="pt-truck" type="text" autocomplete="off" maxlength="16" placeholder="예) 경기88바8195"></label>
       <label class="rg-f rg-wide" for="pt-area">주 활동 지역<input id="pt-area" type="text" autocomplete="off" maxlength="50" placeholder="예) 경기 안산 · 시흥 · 화성"></label>
-      <label class="rg-f rg-wide" for="pt-ton">보유 렉카 톤수<input id="pt-ton" type="text" autocomplete="off" maxlength="40" placeholder="예) 1톤 · 5톤 · 대형"></label>
+      <label class="rg-f rg-wide" for="pt-ton">보유 렉카 톤수 <span style="font-weight:700;color:#a08a6a;">(렉카·출동업체만)</span><input id="pt-ton" type="text" autocomplete="off" maxlength="40" placeholder="예) 1톤 · 5톤 · 대형"></label>
       <label class="rg-f rg-wide" for="pt-addr">사업장 소재지<input id="pt-addr" type="text" autocomplete="off" maxlength="80" placeholder="예) 경기도 안산시 단원구 원곡로 12"></label>
       <label class="rg-f" for="pt-type">업태<input id="pt-type" type="text" autocomplete="off" maxlength="20" placeholder="예) 서비스업"></label>
       <label class="rg-f" for="pt-item">종목<input id="pt-item" type="text" autocomplete="off" maxlength="20" placeholder="예) 자동차 견인"></label>
@@ -14113,7 +14208,7 @@ function closeGuideSheet() {
     </div><!-- /#pt-mpanel 수동 입력 -->
 
     <div class="rg-save-row">
-      <button type="button" class="rg-save" onclick="prtSave()">💾 출동 업체 등록·저장</button>
+      <button type="button" class="rg-save" onclick="prtSave()">💾 업체·매장 등록·저장</button>
       <button type="button" class="rg-clear" onclick="prtFormClear()">비우기</button>
     </div>
     <span class="rg-state" id="pt-state" aria-live="polite"></span>
@@ -14144,8 +14239,46 @@ function closeGuideSheet() {
 
     <!-- v56(#26452) — 스크롤해도 항상 보이는 하단 고정 저장 바 -->
     <div class="rg-sticky">
-      <button type="button" class="rg-sticky-btn" onclick="prtSave()">💾 출동 업체 등록·저장</button>
+      <button type="button" class="rg-sticky-btn" onclick="prtSave()">💾 업체·매장 등록·저장</button>
     </div>
+  </div>
+</div>
+
+<!-- ══ v486 🔍 업체·매장 검색 탭 — 누구라도 검색하면 ‘등록 업체’가 네이버처럼 가장 먼저 ══ -->
+<div class="reg-sheet" id="shop-search-sheet" role="dialog" aria-modal="true" aria-labelledby="shs-title" hidden onclick="if (event.target === this) closeShopSearch()">
+  <div class="rg-card shs-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="shs-title">🔍 업체·매장 검색</h3>
+      <button type="button" class="rg-x" onclick="closeShopSearch()" aria-label="업체·매장 검색 창 닫기">✕</button>
+    </div>
+    <p class="rg-sub">상호 · 업종 · 지역 무엇으로 찾아도 <b>우리 앱에 등록된 업체·매장</b>이 가장 먼저 나옵니다. 등록 매장에는 <b>⭐ 우선노출</b> 배지와 <b>📞 전화 연결</b> 버튼이 붙습니다.</p>
+    <form class="shs-form" role="search" onsubmit="return shsSubmit(event)">
+      <input id="shs-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="예) 분식, 김밥, 식당, 카페, 미용실, 약국, 세탁, 목감동, 렉카, 렌트카" aria-label="업체·매장 검색어" oninput="shsInput()">
+      <button type="submit" class="shs-go" aria-label="검색 실행">🔍</button>
+    </form>
+    <div class="shs-tabs" role="tablist" aria-label="검색 탭">
+      <button type="button" class="shs-tab on" id="shs-tab-reg" role="tab" aria-selected="true" onclick="shsTab('reg')">⭐ 등록 업체</button>
+      <button type="button" class="shs-tab" id="shs-tab-map" role="tab" aria-selected="false" onclick="shsTab('map')">🗺️ 주변·지도</button>
+    </div>
+    <div id="shs-pane-reg">
+      <div class="shs-chips" id="shs-cats" role="group" aria-label="업종·분류 칩"></div>
+      <div class="shs-chips shs-chips-region" id="shs-regions" role="group" aria-label="지역 칩"></div>
+      <div class="rg-regs-head"><span aria-hidden="true">⭐</span><b>등록 업체 우선노출</b><span class="rg-regs-n" id="shs-n">0곳</span></div>
+      <div class="shs-list" id="shs-list" aria-live="polite"></div>
+      <p class="shs-tip">등록된 업체·매장을 상호 · 업종 · 지역으로 먼저 보여 드리고, 그 아래 🗺️ 주변·지도 탭에서 네이버지도 · 카카오맵으로 더 넓게 찾으실 수 있어요.</p>
+    </div>
+    <div id="shs-pane-map" hidden>
+      <p class="shs-map-note">‘<b id="shs-map-q">내 주변</b>’으로 지도 · 검색에서 바로 찾아 드립니다.</p>
+      <div class="shs-more">
+        <a class="shs-mbtn navermap" id="shs-l-navermap" href="https://map.naver.com/p/search/%EB%82%B4%20%EC%A3%BC%EB%B3%80" target="_blank" rel="noopener">🗺️ 네이버지도</a>
+        <a class="shs-mbtn kakaomap" id="shs-l-kakaomap" href="https://map.kakao.com/link/search/%EB%82%B4%20%EC%A3%BC%EB%B3%80" target="_blank" rel="noopener">🗺️ 카카오맵</a>
+        <a class="shs-mbtn naver" id="shs-l-naver" href="https://search.naver.com/search.naver?query=%EB%82%B4%20%EC%A3%BC%EB%B3%80" target="_blank" rel="noopener">🔍 네이버</a>
+        <a class="shs-mbtn google" id="shs-l-google" href="https://www.google.com/search?q=%EB%82%B4%20%EC%A3%BC%EB%B3%80" target="_blank" rel="noopener">🔍 구글</a>
+      </div>
+      <button type="button" class="shs-nearby" onclick="shsNearby()">📍 지금 내 주변에서 찾기 (앱 상담으로)</button>
+    </div>
+    <button type="button" class="shs-regbtn" onclick="shsGoReg()">📷 우리 가게도 등록 — 사업자등록증 사진 한 장이면 1분</button>
   </div>
 </div>
 
@@ -18167,9 +18300,10 @@ var NEARBY_CATS = [
     + 'nwr["name"~"식당|국밥|백반|분식"](around:RADIUS,LAT,LNG);'},
   {re: /정비소|카\s*센[터타]|공업사|정비/, label: '카센터·정비소', radius: 6000,
    q: 'nwr["shop"~"^(car_repair|tyres)$"](around:RADIUS,LAT,LNG);'},
-  {re: /병원|의원|응급실/, label: '병원', radius: 5000,
+  {re: /병원|의원|응급실|응급\s*의료|정형외과|한방병원|한의원|외과|내과|치과|요양병원|교통사고\s*병원/, label: '병원', radius: 5000,
    q: 'nwr["amenity"~"^(hospital|clinic|doctors)$"](around:RADIUS,LAT,LNG);'
-    + 'nwr["name"~"병원|의원|한의원"](around:RADIUS,LAT,LNG);'},
+    + 'nwr["emergency"="yes"](around:RADIUS,LAT,LNG);'
+    + 'nwr["name"~"병원|의원|한의원|정형외과|한방|응급"](around:RADIUS,LAT,LNG);'},
   {re: /주차장|주차/, label: '주차장', radius: 2500,
    q: 'nwr["amenity"="parking"](around:RADIUS,LAT,LNG);'},
   {re: /마트|슈퍼/, label: '마트', radius: 3000,
@@ -18196,7 +18330,17 @@ var NEARBY_CATS = [
     + 'nwr["landuse"="reservoir"](around:RADIUS,LAT,LNG);'
     + 'nwr["name"~"저수지"](around:RADIUS,LAT,LNG);'},
   {re: /노래방/, label: '노래방', radius: 2500,
-   q: 'nwr["amenity"="karaoke_box"](around:RADIUS,LAT,LNG);'}
+   q: 'nwr["amenity"="karaoke_box"](around:RADIUS,LAT,LNG);'},
+  /* v486 — 경찰서·소방서·시청 (문의 "가까운 경찰서/소방서/시청" ) */
+  {re: /경찰서|파출소|지구대|치안센터/, label: '경찰서·파출소', radius: 6000,
+   q: 'nwr["amenity"="police"](around:RADIUS,LAT,LNG);'
+    + 'nwr["name"~"경찰서|파출소|지구대"](around:RADIUS,LAT,LNG);'},
+  {re: /소방서|안전센터|119\s*센터/, label: '소방서·119안전센터', radius: 8000,
+   q: 'nwr["amenity"="fire_station"](around:RADIUS,LAT,LNG);'
+    + 'nwr["name"~"소방서|119안전센터"](around:RADIUS,LAT,LNG);'},
+  {re: /시청|구청|군청|주민센터|행정복지센터|동사무소|면사무소/, label: '시청·구청·주민센터', radius: 8000,
+   q: 'nwr["amenity"="townhall"](around:RADIUS,LAT,LNG);'
+    + 'nwr["name"~"시청|구청|주민센터|행정복지센터"](around:RADIUS,LAT,LNG);'}
 ];
 
 function nearbyCat(t) {
@@ -18540,13 +18684,13 @@ function fillNearby(bub, cat, place, items) {
   if (!bub || !bub.parentNode) return;
   if (typeState && typeState.bub === bub) finishAiTyping();
   var catLabel = String((cat && (cat.label || cat.named || cat.query)) || '주변 장소').trim() || '주변 장소';
-  var head = '현재 위치' + (place ? '(' + place + ')' : '') + ' 기준 가까운 ' + catLabel + '예요.';
+  var head = '현재 위치' + (place ? '(' + place + ')' : '') + ' 기준 가까운 ' + catLabel + '예요 — 가까운 순서입니다.';
   var lines = [], i;
   for (i = 0; i < items.length; i++) {
     lines.push((i + 1) + '. ' + items[i].name + ' (약 ' + nearbyDistText(items[i].km) + ')'
       + (items[i].info && items[i].info.length ? ' | ' + items[i].info.join(' | ') : ''));
   }
-  var tail = '아래 지도에서 바로 길안내를 확인하실 수 있어요.';
+  var tail = '아래 지도에서 위치를 바로 확인하시고, 🧭 네이버·카카오 길찾기 버튼으로 안내를 바로 실행하실 수 있어요.';
   if (cat.note) tail += '\n' + cat.note;
   var full = paraFormat(head + '\n' + lines.join('\n') + '\n' + tail);
 
@@ -18627,11 +18771,12 @@ function enrichNearby(bub, cat, lat, lng) {
   function compose() {
     /* 위치·이름이 정해진 뒤 지도 카드 링크를 현재 좌표로 다시 맞춘다 */
     try { refreshMapCard(bub, String(cat.query || cat.named || cat.label || '').trim() || (place ? place + ' ' + cat.label : '')); } catch (eRm) {}
-    if (!items || !items.length) {          /* 결과 없음 — 지역명·현재 위치 기준 지도 검색으로 바로 이어 준다 */
+    if (!items || !items.length) {          /* 결과 없음 — 반경을 넓혀도 없으면 지역명·현재 위치 기준 지도 검색으로 이어 준다 */
       var area = place || '내 주변';
       var qfull = String(cat.query || cat.named || cat.label || '').trim();
-      setBubText(bub, '지금 계신 곳 주변에서 ‘' + (qfull || catLabel) + '’을(를) 바로 찾아 드릴게요.\n'
-        + area + ' 기준으로 아래 네이버지도 | 카카오맵에서 ‘' + (qfull || catLabel) + '’을 그대로 검색하실 수 있습니다.\n'
+      var radKm = Math.max(1, Math.round((cat.radius || 12000) / 1000));
+      setBubText(bub, '지금 계신 곳 주변에서 ‘' + (qfull || catLabel) + '’을(를) 가까운 곳부터 반경 ' + radKm + 'km까지 넓혀 찾아봤지만 앱 목록에는 없었습니다.\n'
+        + area + ' 기준으로 바로 아래 네이버지도 | 카카오맵에서 ‘' + (qfull || catLabel) + '’을 그대로 검색하시면 위치·거리·전화까지 바로 보입니다.\n'
         + '(지도 앱에 등록된 정보가 앱 안 목록보다 자세합니다)');
       try { refineSearchActions(bub, qfull || (area + ' ' + cat.label)); } catch (e) {}
       return;
@@ -18659,16 +18804,32 @@ function enrichNearby(bub, cat, lat, lng) {
       one();
     });
   } else {
-    nearbyOverpass(nearbyQuery(cat, lat, lng), 3500, function (j) {
-      items = nearbyItems(cat, lat, lng, j);
-      if (items && items.length) { one(); return; }
-      /* 공개 Overpass가 막히거나 비었으면 같은 이름으로 주변(뷰박스) 검색 한 번 더 */
-      var kw = cat.search || cat.named || String(cat.label || '').split('·')[0].replace(/\(.*?\)/g, '').trim();
-      nearbyJson('search', {lat: lat, lng: lng, q: kw}, 3500, function (k) {
-        items = nearbyNamedItems(cat, lat, lng, k);
-        one();
+    /* v486 — 가까운 순으로 먼저 찾고, 없으면 반경을 넓혀 원거리까지 자동으로 다시 찾는다 */
+    var tries = 0;
+    function hold() {
+      try { clearTimeout(timer); } catch (eH) {}
+      timer = setTimeout(function () { left = 0; compose(); }, 14000);
+    }
+    function stepWide() {
+      nearbyOverpass(nearbyQuery(cat, lat, lng), 3500, function (j) {
+        var got = nearbyItems(cat, lat, lng, j);
+        if (got && got.length) { items = got; one(); return; }
+        if (tries < 2 && cat.radius < 40000) {
+          tries++;
+          cat.radius = Math.min(40000, Math.round(cat.radius * 2));
+          hold();
+          stepWide();
+          return;
+        }
+        /* 공개 Overpass가 막혔거나 비었으면 같은 이름으로 주변(뷰박스) 검색 한 번 더 */
+        var kw = cat.search || cat.named || String(cat.label || '').split('·')[0].replace(/\(.*?\)/g, '').trim();
+        nearbyJson('search', {lat: lat, lng: lng, q: kw}, 3500, function (k) {
+          items = nearbyNamedItems(cat, lat, lng, k);
+          one();
+        });
       });
-    });
+    }
+    stepWide();
   }
 }
 
@@ -18681,6 +18842,7 @@ var PARTNER_SHOPS = [
 function appendPartnerShops(bub, cat) {
   try {
     var catStr = typeof cat === 'string' ? cat : String((cat && (cat.label || cat.named || cat.query)) || '');
+    rkRegsFirstBlock(bub, cat);          /* v486 — 우리 앱에 등록된 업체·매장을 가장 먼저 */
     var list = (PARTNER_SHOPS || []).filter(function(p){ return !catStr || !p.category || p.category.indexOf(catStr) !== -1 || catStr.indexOf(p.category) !== -1; });
     if (!list.length || !bub) return;
     list.sort(function(a,b){ return (a.priority||99) - (b.priority||99); });
@@ -18691,6 +18853,28 @@ function appendPartnerShops(bub, cat) {
     }).join('<br>');
     bub.appendChild(box);
   } catch(e) {}
+}
+/* v486 — 상담 말풍선에도 ‘등록 업체 우선노출’ — 검색 탭과 같은 순서 · 같은 카드 */
+function rkRegsFirstBlock(bub, cat) {
+  try {
+    if (!bub) return;
+    var q = String((cat && (cat.query || cat.named || cat.label)) || (typeof cat === 'string' ? cat : '') || '').trim();
+    var regs = rkShopSearch(q, '', '').slice(0, 4);
+    if (!regs.length) return;
+    var box = document.createElement('div');
+    box.style.cssText = 'margin-top:8px;padding:9px 10px;border-radius:12px;background:#f2fff7;border:1.6px solid #86efac;font-size:12px;line-height:1.55;color:#065f46;';
+    var html = '⭐ <b>렉카연대에 등록된 업체·매장</b><br>';    html += regs.map(function (r) {
+      var tel = String(r.tel || '').replace(/[^0-9+]/g, '');
+      var mp = encodeURIComponent(String(r.name || '') + (r.addr ? ' ' + r.addr : ''));
+      return '• <b>' + custEsc(r.name || '(상호 없음)') + '</b>'
+        + (r.kind ? ' <span style="color:#0f766e;">' + custEsc(r.kind) + '</span>' : '')
+        + (r.area ? ' · ' + custEsc(r.area) : '')
+        + (tel ? ' <a href="tel:' + tel + '" style="color:#047857;font-weight:900;">📞 ' + custEsc(r.tel) + '</a>' : '')
+        + ' <a href="https://map.naver.com/p/search/' + mp + '" target="_blank" rel="noopener" style="color:#075985;font-weight:800;text-decoration:underline;">🗺️ 지도</a>';
+    }).join('<br>');
+    box.innerHTML = html;
+    bub.appendChild(box);
+  } catch (e) {}
 }
 
 /* v480 — 문자열로 넘어온 업종('자동차 부품 공업사' 등)을 사전 업종 객체로 바꾼다.
@@ -21352,6 +21536,14 @@ var CONTACT_LIST = [
   {re: /AXA|악사|엑사/i, name: 'AXA손해보험', tel: '1566-1566'},
   {re: /하나\s*손해/, name: '하나손해보험', tel: '1566-3000'},
   {re: /MG\s*손해|엠지손해/i, name: 'MG손해보험', tel: '1588-5959'},
+  /* v486 — 자동차 제조사 서비스센터·골센터 대표번호 (현대해상보다 아래에 두어 겹치지 않게) */
+  {re: /현대\s*자동차|블루\s*핸즈|현대차\s*(?:서비스|고객|콜)/, name: '현대자동차 고객센터(블루핸즈)', tel: '080-600-6000'},
+  {re: /제네시스/, name: '제네시스 고객센터', tel: '080-700-6000'},
+  {re: /기아\s*(?:자동차|차|오토큐|서비스|고객|콜)|오토큐/, name: '기아 고객센터(오토큐)', tel: '080-200-2000'},
+  {re: /르노\s*(?:코리아|삼성)|엔젤\s*센터/, name: '르노코리아 고객센터', tel: '080-300-3000'},
+  {re: /쉐보레|한국지엠|GM\s*고객/i, name: '쉐보레 고객센터', tel: '080-3000-5000'},
+  {re: /KGM|KG\s*모빌리티|쌍용\s*자동차|쌍용차/i, name: 'KG모빌리티(KGM) 고객센터', tel: '080-500-5582'},
+  {re: /볼보\s*(?:자동차|서비스|고객|콜)/, name: '볼보자동차 고객센터', tel: '1588-1777'},
   {re: /119|소방|구급/, name: '119 구급·소방', tel: '119'},
   {re: /경찰|112|파출소/, name: '경찰(112)', tel: '112'}
 ];
@@ -35833,7 +36025,9 @@ function rkPanelOf(s) {
   if (/사고\s*목격(\s*제보)?|사고\s*제보|목격\s*제보/.test(t)) return 'tip';
   /* v55(#26116 · #26127) — '내 차 등록 · 고객 등록 · 출동 업체 등록 · 업체 등록' */
   if (/내\s*차\s*등록|내차\s*등록|내\s*차량\s*등록|고객\s*등록|고객용\s*등록|고객\s*차량\s*등록/.test(t)) return 'custreg';
-  if (/출동\s*업체\s*등록|업체\s*등록|사업자\s*등록|렉카\s*업체\s*등록|협력\s*업체\s*등록/.test(t)) return 'partnerreg';
+  if (/출동\s*업체\s*등록|업체\s*등록|사업자\s*등록|렉카\s*업체\s*등록|협력\s*업체\s*등록|매장\s*등록/.test(t)) return 'partnerreg';
+  /* v486 — '업체 검색 · 매장 검색 · 가게 검색 · 업종 검색' */
+  if (/업체\s*검색|매장\s*검색|가게\s*검색|업종\s*검색|분류\s*검색|업체\s*찾기|매장\s*찾기/.test(t)) return 'shopsearch';
   /* v56(#26341 · #26346) — '홈택스 · 세금계산서'는 전자세금계산서 발행 준비(공급가액 | 세액 역산) */
   if (/홈\s*택스|hometax|전자\s*세금\s*계산서|세금\s*계산서/.test(t)) return 'hometax';
   /* v54(#25864) — '구난동의서'는 계산서와 따로 연다. '구난동의서 이미지'는 동의서를 열고 PNG 미리보기까지 */
@@ -35890,7 +36084,8 @@ var RK_PANEL_LABEL = {
   consent: {ask: '구난동의서를 열어 드릴까요?', btn: '✍️ 구난동의서 바로 열기'},
   consentimg: {ask: '구난동의서를 열어 드릴까요?', btn: '✍️ 구난동의서 바로 열기'},
   custreg: {ask: '🚗 내 차 등록 창을 열어 드릴까요?', btn: '🚗 내 차 등록 바로 열기'},
-  partnerreg: {ask: '🚚 출동 업체 등록 창을 열어 드릴까요?', btn: '🚚 출동 업체 등록 바로 열기'},
+  partnerreg: {ask: '🏷️ 업체·매장 등록 창을 열어 드릴까요?', btn: '🏷️ 업체·매장 등록 바로 열기'},
+  shopsearch: {ask: '🔍 업체·매장 검색 탭을 열어 드릴까요?', btn: '🔍 업체·매장 검색 바로 열기'},
   hometax: {ask: '🧾 홈택스 전자세금계산서 발행 준비를 열어 드릴까요?', btn: '🧾 홈택스 세금계산서 열기'}
 };
 
@@ -35935,6 +36130,7 @@ function rkCloseOtherSheets(keep) {
   try { if (keep !== 'vfix') closeVoiceFix(); } catch (e) {}
   try { if (keep !== 'custreg') { var crs = document.getElementById('customer-reg-sheet'); if (crs) crs.hidden = true; } } catch (e) {}
   try { if (keep !== 'partnerreg') { var prs = document.getElementById('partner-reg-sheet'); if (prs) prs.hidden = true; } } catch (e) {}
+  try { if (keep !== 'shopsearch') { var shs = document.getElementById('shop-search-sheet'); if (shs) shs.hidden = true; } } catch (e) {}
   try { if (keep !== 'rkl' && window.rkLocHide) rkLocHide(); } catch (e) {}
   try { if (keep !== 'feedback') { var fbs = document.getElementById('rk-fb-sheet'); if (fbs) fbs.hidden = true; } } catch (e) {}
   try { if (keep !== 'fleet') { var fls = document.getElementById('rk-fleet-sheet'); if (fls) fls.hidden = true; } } catch (e) {}
@@ -36079,10 +36275,18 @@ function rkPanelRun(kind) {
   }
   if (kind === 'partnerreg') {
     rkCloseOtherSheets('');
-    bub = addBub('ai', '🚚 출동 업체 등록 창을 열어 드렸습니다.\n'
-      + '상호 · 대표자 · 사업자등록번호 · 구난형 차량 번호를 저장하면 표준요금계산서와 구난동의서에 그대로 들어갑니다.');
-    say('출동 업체 등록 창을 열어 드렸습니다. 사업자등록증과 차량등록증을 준비해 주세요. 카메라로 찍으시거나 갤러리에서 사진을 골라 주시면 자동으로 입력됩니다.');
+    bub = addBub('ai', '🏷️ 업체·매장 등록 창을 열어 드렸습니다.\n'
+      + '렉카·공업사부터 분식점 · 식당 · 커피숍 · 편의점 · 미용실 · 약국 · 학원 · 부동산까지, 사업자등록증 사진 한 장이면 업종을 알아서 찾아 채워 드립니다. 등록한 매장은 🔍 업체·매장 검색에서 가장 먼저 나옵니다.');
+    say('업체·매장 등록 창을 열어 드렸습니다. 사업자등록증을 준비해 주세요. 카메라로 찍으시거나 갤러리에서 사진을 골라 주시면 자동으로 입력됩니다.');
     setTimeout(function () { try { openPartnerReg(true); } catch (e) {} }, 50);
+    return bub;
+  }
+  if (kind === 'shopsearch') {
+    rkCloseOtherSheets('shopsearch');
+    bub = addBub('ai', '🔍 업체·매장 검색 탭을 열어 드렸습니다.\n'
+      + '상호 · 업종 · 지역 무엇으로 찾아도 우리 앱에 등록된 업체·매장이 가장 먼저 나옵니다. (분식 · 김밥 · 식당 · 카페 · 미용실 · 약국 · 렉카 · 렌트카 …)');
+    say('업체·매장 검색 탭을 열어 드렸습니다. 찾으실 업종이나 지역, 상호를 말씀하셔도 됩니다.');
+    setTimeout(function () { try { openShopSearch(); } catch (e) {} }, 50);
     return bub;
   }
   if (kind === 'hometax') {
@@ -38588,9 +38792,12 @@ function rkEmergRun(text) {
     awaiting = ''; replyEx(low); return;
   }
 
-  /* 보험사 | 긴급기관 전화번호 — 번호와 바로 거는 버튼만 */
+  /* 보험사 | 긴급기관 전화번호 — 번호와 바로 거는 버튼만
+     ("가까운 경찰서·소방서·시청"처럼 주변 위치를 묻는 말은 112 | 119 번호 안내가 아니라 주변 검색으로) */
   var ctc = contactIn(low);
-  if (ctc && (/전화|번호|연결|연락|접수|신고|어디|알려|몇\s*번|뭐야|뭐지|뭐예요|뭔가요/.test(low) || low.replace(/\s/g, '').length <= 12)) {
+  var ctcNearby = /가까운|가까이|근처|주변|내주변|인근|제일\s*가까운|젤\s*가까운/.test(low)
+    && /경찰|파출소|지구대|소방|안전센터|시청|구청|군청|주민센터|행정복지센터|동사무소|면사무소|병원|응급실|약국/.test(low);
+  if (ctc && !ctcNearby && (/전화|번호|연결|연락|접수|신고|어디|알려|몇\s*번|뭐야|뭐지|뭐예요|뭔가요/.test(low) || low.replace(/\s/g, '').length <= 12)) {
     awaiting = ''; replyContact(ctc, low); return;
   }
 
@@ -43240,8 +43447,61 @@ function prtLoadAll() {
   if (!out.truck) { try { out.truck = localStorage.getItem(CN_TRUCK_KEY) || ''; } catch (e) {} }
   return out;
 }
-/* ══ v71(#30347) 🏷️ 업체 구분(업종) — 폐차장·공업사·카센터·출장정비까지 ══ */
-var RK_PRT_KINDS = ['렉카·견인', '대형 정비', '소형 정비', '윙바디·리프트', '카센터', '출장빵꾸', '타이어 매장', '폐차장', '출장정비', '기타'];
+/* ══ v486 — 🏷️ 전국 사업장 분류(업종) 마스터
+   렉카·출동부터 분식점·식당·카페·미용실·약국·학원·부동산·화물까지 —
+   사업자등록증의 상호·업태·종목 글자에서 업종을 알아내고(prtKindFrom),
+   등록 시트의 업종 검색과 🔍 업체·매장 검색 탭이 같은 목록을 함께 쓴다. ══ */
+var RK_KIND_MASTER_SRC = [
+  /* ── 자동차 · 출동 (기존 업종 그대로 유지) ── */
+  ['폐차장', '폐차'],
+  ['렉카·견인', '렉카|레카|견인|구난|긴급출동'],
+  ['중고차·자동차매매', '중고차|자동차매매|매매단지|차량매입|신차판매|자동차판매'],
+  ['렌트카·사고대차', '렌트카|렌터카|사고대차|자동차대여|차량대여|렌트회사|카셰어링'],
+  ['세차·광택·외장관리', '세차|광택|썬팅|틴팅|블랙박스|PPF|유리막코팅|외장관리'],
+  ['전국탁송', '탁송|차량운반|자동차운송|차량운송|탁송료'],
+  ['전국열쇠', '열쇠|차키|키박스|잠금해제|키복사|키제작|출장열쇠'],
+  ['밧데리·배터리', '밧데리|배터리'],
+  ['셀프렉카', '셀프렉카|셀프견인'],
+  ['출장빵꾸', '빵꾸|빵구|펑크'],
+  ['타이어 매장', '타이어'],
+  ['출장정비', '출장정비|방문정비|출장수리|출장점검'],
+  ['윙바디·리프트', '윙바디|리프트|특장'],
+  ['카센터', '카센터|카센타|정비소|정비공장|자동차정비'],
+  ['대형 정비', '대형정비|대형공업사|1급|종합정비|공업사'],
+  ['소형 정비', '소형정비|소형공업사'],
+  ['공업사·정비', '정비|공업사|부품교체'],
+  ['자동차 부품', '자동차부품|부품|오토바이|모터스|카오디오|튜닝|액세서리'],
+  ['화물·용달', '화물|운송|택배|이사|용달|운수|물류'],
+  /* ── 먹거리 · 생활 매장 ── */
+  ['분식·간식', '분식|김밥|떡볶이|라면|만두|어묵|토스트|핫도그|주먹밥|붕어빵|순대|튀김'],
+  ['커피·카페', '카페|커피|디저트|제과|베이커리|제빵|빵집|다방|음료|주스|스무디|아이스크림'],
+  ['식당·음식점', '음식점|휴게음식점|일반음식점|한식|중식|일식|양식|치킨|피자|고깃집|고기집|식당|국밥|백반|횟집|주점|호프|술집|뷔페|패스트푸드|반찬'],
+  ['편의점·마트', '편의점|마트|슈퍼|식자재|청과|정육|축산물|수산물|건강식품|로컬푸드'],
+  ['미용·뷰티', '미용|헤어|뷰티|네일|피부|왁싱|메이크업|이발|바버|속눈썹'],
+  ['반려동물', '반려동물|애견|펫|동물병원|애완'],
+  ['병원·약국', '병원|의원|치과|한의원|한방병원|정형외과|외과|내과|요양병원|교통사고|응급실|약국|보건|한약|한방'],
+  ['학원·교육', '학원|교습|교육원|어학|태권도|보습|유치원|어린이집|평생교육'],
+  ['부동산·숙박', '부동산|공인중개|중개사|숙박|모텔|호텔|펜션|민박|게스트|리조트|여행사|투어'],
+  ['세탁·수선', '세탁|빨래방|수선|크리닝'],
+  ['철물·공구', '철물|공구|목재|자재|페인트|전기재료'],
+  ['의류·잡화', '의류|신발|가방|잡화|패션|한복|속옷'],
+  ['문구·인쇄', '문구|서점|도서|복사|인쇄|간판|광고'],
+  ['가전·통신', '가전|핸드폰|휴대폰|통신|컴퓨터|전자'],
+  ['건설·인테리어', '건설|인테리어|도장|타일|창호|철거|설비|전기공사|중장비'],
+  ['제조·가공', '제조|가공|공장|제작'],
+  ['농업·축산·수산', '농업|축산|수산|양식|농장|과수'],
+  ['청소·방역·인력', '청소|방역|소독|인력|용역|경비|시설관리'],
+  ['금융·보험·세무', '은행|보험|대출|세무|회계|법무|노무|컨설팅'],
+  ['문화·레저', '노래방|PC방|당구|볼링|헬스|요가|필라테스|수영|골프|독서실|스터디카페'],
+  ['생활·일반매장', '소매|도매|유통|판매|서비스|임대|중고|재활용'],
+  ['기타', '기타']
+];
+var RK_KIND_MASTER = RK_KIND_MASTER_SRC.map(function (p) {
+  return [p[0], p[1], new RegExp(p[1])];
+});
+/* 등록 시트에 바로 보이는 대표 업종 버튼 (기존 자동차·출동 업종은 그대로 + 생활 매장) */
+var RK_PRT_KINDS = ['렉카·견인', '대형 정비', '소형 정비', '윙바디·리프트', '카센터', '출장빵꾸', '타이어 매장', '폐차장', '출장정비',
+  '식당·음식점', '분식·간식', '커피·카페', '편의점·마트', '미용·뷰티', '병원·약국', '학원·교육', '부동산·숙박', '생활·일반매장', '기타'];
 var rkPrtKind = '';
 function prtKindBuild() {
   var host = custE('pt-kind-row');
@@ -43255,6 +43515,19 @@ function prtKindBuild() {
 function prtKindSync() {
   var host = custE('pt-kind-row');
   if (!host) return;
+  var known = RK_PRT_KINDS.indexOf(rkPrtKind) >= 0;
+  var cst = host.querySelector('.rg-kind.custom');
+  if (rkPrtKind && !known) {          /* 목록에 없는 업종도 그대로 선택된 칩으로 보여 준다 */
+    if (!cst) {
+      cst = document.createElement('button');
+      cst.type = 'button';
+      cst.className = 'rg-kind custom';
+      cst.setAttribute('onclick', 'prtKindPick(this)');
+      host.appendChild(cst);
+    }
+    cst.setAttribute('data-v', rkPrtKind);
+    cst.textContent = '✔ ' + rkPrtKind;
+  } else if (cst && cst.parentNode) { cst.parentNode.removeChild(cst); }
   var cs = host.querySelectorAll('.rg-kind'), i;
   for (i = 0; i < cs.length; i++) {
     var on = cs[i].getAttribute('data-v') === rkPrtKind;
@@ -43266,22 +43539,72 @@ function prtKindPick(btn) {
   var v = btn ? btn.getAttribute('data-v') : '';
   rkPrtKind = (rkPrtKind === v) ? '' : v;
   prtKindSync();
-  try { setToast(rkPrtKind ? ('🏷️ 업체 구분을 ‘' + rkPrtKind + '’(으)로 골랐어요. 저장하면 함께 기록됩니다.') : '업체 구분을 비웠어요.'); } catch (e) {}
+  try { prtKindSearch(custVal('pt-kind-q')); } catch (e0) {}
+  try { setToast(rkPrtKind ? ('🏷️ 업종·분류를 ‘' + rkPrtKind + '’(으)로 골랐어요. 저장하면 함께 기록되고 검색에 바로 나옵니다.') : '업종·분류를 비웠어요.'); } catch (e) {}
 }
-function prtKindSet(v) { rkPrtKind = (RK_PRT_KINDS.indexOf(v) >= 0) ? v : ''; prtKindSync(); return rkPrtKind; }
+/* 어떤 업종이든 받아들인다 (목록에 없으면 입력한 그대로 기록) */
+function prtKindSet(v) {
+  var s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 24);
+  rkPrtKind = s;
+  prtKindSync();
+  return rkPrtKind;
+}
+/* 전국 사업장 분류에서 업종 찾기 — '분식' '치킨' '미용실' '약국' '세탁' '철물' '부동산' '학원' '화물' '공업사' */
+function rkKindFindList(q) {
+  var s = String(q || '').replace(/\s+/g, '');
+  if (!s) return [];
+  var out = [], i;
+  for (i = 0; i < RK_KIND_MASTER.length; i++) {
+    var L = RK_KIND_MASTER[i][0], re = RK_KIND_MASTER[i][2];
+    if (L.replace(/\s+/g, '').indexOf(s) >= 0) { out.push(L); continue; }
+    if (re.test(s)) { out.push(L); continue; }
+  }
+  /* 글자로 바로 못 찾았을 때 — 비슷한 이름의 분류를 한 번 더 훑는다 */
+  if (!out.length) {
+    for (i = 0; i < RK_KIND_MASTER.length; i++) {
+      var L2 = RK_KIND_MASTER[i][0];
+      var a = L2.replace(/\s+/g, '');
+      if (a.indexOf(s.charAt(0)) >= 0 && s.length <= 3) out.push(L2);
+    }
+  }
+  return out.slice(0, 16);
+}
+function prtKindSearch(q) {
+  var box = custE('pt-kind-find');
+  if (!box) return;
+  var raw = String(q || '').trim();
+  var s = raw.replace(/\s+/g, '');
+  if (!s) { box.hidden = true; box.innerHTML = ''; return; }
+  var list = rkKindFindList(s);
+  var html = '<span class="rk-kf-n">전국 사업장 분류에서 찾은 업종 — 누르면 그 업종으로 등록됩니다</span>';
+  html += list.map(function (L) {
+    return '<button type="button" class="rg-kf' + (rkPrtKind === L ? ' on' : '') + '" onclick="prtKindUse(\'' + custEsc(L).replace(/'/g, '') + '\')">' + custEsc(L) + '</button>';
+  }).join('');
+  html += '<button type="button" class="rg-kf raw" onclick="prtKindUseRaw()">✏️ ‘' + custEsc(raw.slice(0, 24)) + '’ 그대로 업종으로</button>';
+  box.innerHTML = html;
+  box.hidden = false;
+}
+function prtKindUse(L) {
+  prtKindSet(L);
+  try { prtKindSearch(custVal('pt-kind-q')); } catch (e) {}
+  try { setToast('🏷️ ‘' + L + '’(으)로 골랐어요.'); } catch (e2) {}
+}
+function prtKindUseRaw() {
+  var v = custVal('pt-kind-q');
+  if (!v) return;
+  prtKindSet(v);
+  try { prtKindSearch(v); } catch (e) {}
+  try { setToast('🏷️ ‘' + rkPrtKind + '’(으)로 골랐어요. 목록에 없는 업종도 그대로 등록됩니다.'); } catch (e2) {}
+}
 /* 글자에서 업종을 알아본다 — 사업자등록증 OCR · 음성 입력에 함께 쓴다 */
 function prtKindFrom(text) {
-  var t = String(text || '');
-  if (/폐차/.test(t)) return '폐차장';
-  if (/빵꾸|빵구|펑크/.test(t)) return '출장빵꾸';            /* v72(#30549) 출장 빵꾸 */
-  if (/출장\s*정비|방문\s*정비|출장\s*수리/.test(t)) return '출장정비';
-  if (/윙\s*바디|리프트|특장/.test(t)) return '윙바디·리프트';
-  if (/대형/.test(t) && /정비|공업사|트럭|화물|중장비/.test(t)) return '대형 정비';
-  if (/소형/.test(t) && /정비|공업사|승용/.test(t)) return '소형 정비';
-  if (/공업사|1\s*급\s*(?:자동차|정비)|종합\s*정비/.test(t)) return '대형 정비';
-  if (/카\s*센터|카센타|정비소|정비\s*공장|자동차\s*정비/.test(t)) return '카센터';
-  if (/타이어/.test(t)) return '타이어 매장';                 /* v72(#30561) 타이어 매장 */
-  if (/렉카|견인|구난|긴급\s*출동/.test(t)) return '렉카·견인';
+  var s = String(text || '').replace(/\s+/g, '');
+  if (!s) return '';
+  var i;
+  for (i = 0; i < RK_KIND_MASTER.length; i++) {
+    if (RK_KIND_MASTER[i][0] === '기타') continue;
+    if (RK_KIND_MASTER[i][2].test(s)) return RK_KIND_MASTER[i][0];
+  }
   return '';
 }
 /* v71(#30454 · #30466) — 채팅·모달이 열리면 TV 영상·인사말을 걷고 배경음악도 멈춘다.
@@ -43292,7 +43615,7 @@ function rkStageBusyNow() {
   if (!b) return false;
   if (b.classList.contains('chatting') || b.classList.contains('cc-on') || b.classList.contains('details-open')) return true;
   try {
-    return !!document.querySelector('.reg-sheet:not([hidden]), .navi-sheet:not([hidden]), .loc-sheet:not([hidden]), .call-ask:not([hidden]), .vfix-ask:not([hidden]), .place-ask:not([hidden]), .rkl-sheet:not([hidden]), #rk-ph-view:not([hidden])');
+    return !!document.querySelector('.reg-sheet:not([hidden]), .navi-sheet:not([hidden]), .loc-sheet:not([hidden]), .call-ask:not([hidden]), .vfix-ask:not([hidden]), .place-ask:not([hidden]), .rkl-sheet:not([hidden]), #rk-ph-view:not([hidden]), #shop-search-sheet:not([hidden])');
   } catch (e) { return false; }
 }
 function rkStageSync() {
@@ -43365,7 +43688,7 @@ function rkRegsRender() {
   var q = qEl ? String(qEl.value || '').replace(/\s+/g, '') : '';
   var shown = a.filter(function (r) {
     if (!q) return true;
-    var hay = [r.name, r.kind, r.area, r.addr, r.tel, r.truck].join('').replace(/\s+/g, '');
+    var hay = [r.name, r.kind, r.type, r.item, r.area, r.addr, r.tel, r.truck].join('').replace(/\s+/g, '');
     return hay.toUpperCase().indexOf(q.toUpperCase()) >= 0;
   });
   if (n) n.textContent = q ? (shown.length + '/' + a.length + '곳') : (a.length + '곳');
@@ -43393,6 +43716,14 @@ function rkRegsRemember(v) {
       photos: rkPhotoLoad('partner').slice(0, 2),
       savedAt: custStamp()
     };
+    /* 다시 저장해도 ⭐ MOU 1순위 표시는 그대로 남긴다 */
+    try {
+      var key = String(rec.no || rec.name || rec.truck || '').replace(/\s+/g, '');
+      var old = rkRegsLoad().filter(function (x) {
+        return String(x.no || x.name || x.truck || '').replace(/\s+/g, '') === key;
+      })[0];
+      if (old && old.mou) rec.mou = old.mou;
+    } catch (e0) {}
     rkRegsUpsert(rec);
   } catch (e) {}
 }
@@ -43431,6 +43762,256 @@ function rkRegsSmsNotify(manual) {
   if (window.__rkStat) { try { window.__rkStat('partner_reg_sms', manual ? '직접' : '저장'); } catch (e) {} }
   return true;
 }
+/* ══ v486 — 🔍 업체·매장 검색 탭 — 네이버처럼 검색하면 ‘등록 업체·매장’이 가장 먼저 ══ */
+var RK_SHS_CATS = [
+  ['전체', ''],
+  ['식당·음식점', '음식점|식당|한식|중식|일식|양식|국밥|고기|치킨|피자|횟집|뷔페|주점|호프|백반'],
+  ['분식·간식', '분식|김밥|떡볶이|라면|만두|어묵|토스트|핫도그|주먹밥|붕어빵|순대'],
+  ['커피·카페', '카페|커피|디저트|제과|베이커리|빵집|다방|음료'],
+  ['편의점·마트', '편의점|마트|슈퍼|정육|청과|식자재'],
+  ['미용·뷰티', '미용|헤어|뷰티|네일|피부|왁싱|이발'],
+  ['병원·약국', '병원|의원|치과|한의원|약국|보건'],
+  ['학원·교육', '학원|교습|교육|태권도|어학|보습|유치원|어린이집'],
+  ['부동산·숙박', '부동산|중개|숙박|모텔|호텔|펜션|민박|여행'],
+  ['생활·일반매장', '세탁|철물|공구|문구|의류|가전|통신|청소|방역|인력|헬스|노래방|PC방|반려'],
+  ['렉카·견인', '렉카|견인|구난|긴급출동'],
+  ['렌트카·사고대차', '렌트카|렌터카|사고대차|자동차대여|차량대여'],
+  ['공업사·정비', '공업사|정비|카센터|카센타|타이어|리프트|윙바디'],
+  ['폐차장', '폐차'],
+  ['중고차·자동차매매', '중고차|자동차매매|매매단지'],
+  ['전국탁송', '탁송|차량운반|운송'],
+  ['전국열쇠', '열쇠|차키|잠금해제'],
+  ['밧데리·배터리', '밧데리|배터리'],
+  ['셀프렉카', '셀프렉카|셀프견인'],
+  ['화물·용달', '화물|운송|택배|이사|용달|물류']
+].map(function (p) { return [p[0], p[1] ? new RegExp(p[1]) : null]; });
+var RK_SHS_REGIONS = ['전체', '서울', '경기', '인천', '부산', '대구', '광주', '대전', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
+var rkShs = { q: '', cat: '', region: '', tab: 'reg' };
+function rkShsEsc(s) { try { return custEsc(s); } catch (e) { return String(s == null ? '' : s); } }
+function rkShsNorm(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toUpperCase(); }
+function rkShsCatRe(label) {
+  for (var i = 0; i < RK_SHS_CATS.length; i++) if (RK_SHS_CATS[i][0] === label) return RK_SHS_CATS[i][1];
+  return null;
+}
+function rkShsHay(r) {
+  return [r.name, r.kind, r.type, r.item, r.area, r.addr, r.tel].filter(Boolean).join(' ');
+}
+/* 등록 업체·매장 검색 — 상호 · 업종/업태/종목 · 지역 · 주소 · 번호 어느 것으로도 찾는다 */
+function rkShopSearch(q, catLabel, region) {
+  var a = rkRegsLoad(), out = [], i;
+  var qn = rkShsNorm(q);
+  var catRe = catLabel && catLabel !== '전체' ? rkShsCatRe(catLabel) : null;
+  var rgn = (region && region !== '전체') ? rkShsNorm(region) : '';
+  var catOfQ = qn ? prtKindFrom(q) : '';
+  for (i = 0; i < a.length; i++) {
+    var r = a[i] || {};
+    var hay = rkShsHay(r);
+    if (!hay) continue;
+    if (catRe && !catRe.test(hay)) continue;
+    var hn = rkShsNorm(hay);
+    if (rgn && hn.indexOf(rgn) < 0) continue;
+    var score = 0;
+    if (qn) {
+      var nameN = rkShsNorm(r.name);
+      var kindN = rkShsNorm([r.kind, r.type, r.item].join(' '));
+      if (nameN === qn) score += 120;
+      else if (nameN && nameN.indexOf(qn) >= 0) score += 90;
+      if (kindN && kindN.indexOf(qn) >= 0) score += 60;
+      if (catOfQ && String(r.kind || '') === catOfQ) score += 50;
+      if (rkShsNorm(r.area).indexOf(qn) >= 0) score += 40;
+      if (rkShsNorm(r.addr).indexOf(qn) >= 0) score += 35;
+      if (rkShsNorm(r.tel).indexOf(qn) >= 0) score += 30;
+      if (!score) {
+        var toks = String(q || '').split(/\s+/).filter(Boolean);
+        if (toks.length > 1) {
+          var all = true;
+          for (var t2 = 0; t2 < toks.length; t2++) if (hn.indexOf(rkShsNorm(toks[t2])) < 0) { all = false; break; }
+          if (all) score += 25;
+        }
+      }
+      if (!score) continue;
+    }
+    if (r.mou) score += 40;
+    if (r.photos && r.photos.length) score += 3;
+    out.push({ r: r, s: score });
+  }
+  out.sort(function (x, y) {
+    if (y.s !== x.s) return y.s - x.s;
+    var mx = x.r.mou ? 1 : 0, my = y.r.mou ? 1 : 0;
+    if (mx !== my) return my - mx;
+    return String(y.r.savedAt || '').localeCompare(String(x.r.savedAt || ''));
+  });
+  return out.map(function (x) { return x.r; });
+}
+function rkShsChips() {
+  var cats = custE('shs-cats'), regs = custE('shs-regions');
+  if (cats && !cats._built) {
+    cats._built = true;
+    cats.innerHTML = RK_SHS_CATS.map(function (p) {
+      var on = (p[0] === '전체');
+      return '<button type="button" class="shs-chip' + (on ? ' on' : '') + '" data-v="' + rkShsEsc(p[0]) + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="rkShsCat(this)">' + rkShsEsc(p[0]) + '</button>';
+    }).join('');
+  }
+  if (regs && !regs._built) {
+    regs._built = true;
+    regs.innerHTML = RK_SHS_REGIONS.map(function (n) {
+      var on = (n === '전체');
+      return '<button type="button" class="shs-chip' + (on ? ' on' : '') + '" data-v="' + rkShsEsc(n) + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="rkShsRegion(this)">' + rkShsEsc(n) + '</button>';
+    }).join('');
+  }
+}
+function rkShsChipSync(id, val) {
+  var box = custE(id);
+  if (!box) return;
+  var cs = box.querySelectorAll('.shs-chip'), i;
+  for (i = 0; i < cs.length; i++) {
+    var on = (val ? cs[i].getAttribute('data-v') === val : cs[i].getAttribute('data-v') === '전체');
+    cs[i].classList.toggle('on', on);
+    cs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
+function rkShsCat(btn) {
+  var v = btn ? btn.getAttribute('data-v') : '전체';
+  rkShs.cat = (v === '전체') ? '' : v;
+  rkShsChipSync('shs-cats', rkShs.cat);
+  rkShsRender();
+}
+function rkShsRegion(btn) {
+  var v = btn ? btn.getAttribute('data-v') : '전체';
+  rkShs.region = (v === '전체') ? '' : v;
+  rkShsChipSync('shs-regions', rkShs.region);
+  rkShsRender();
+  rkShsMapUpdate();
+}
+function rkShsQuery() {
+  var q = String(rkShs.q || '').trim();
+  var bits = [];
+  if (rkShs.region && q.indexOf(rkShs.region) < 0) bits.push(rkShs.region);
+  if (q) bits.push(q);
+  return bits.join(' ').trim();
+}
+function rkShsCard(r) {
+  var name = String(r.name || '(상호 없음)');
+  var kind = String(r.kind || '');
+  var meta = [];
+  if (kind) meta.push(kind);
+  var ti = [r.type, r.item].filter(Boolean).join(' ');
+  if (ti) meta.push(ti);
+  if (r.area) meta.push(r.area);
+  var telRaw = String(r.tel || '').replace(/[^0-9+]/g, '');
+  var ph = (r.photos && r.photos[0]) ? '<img src="' + r.photos[0] + '" alt="' + rkShsEsc(name) + ' 사진">' : '🏪';
+  var mapQ = encodeURIComponent(name + (r.addr ? ' ' + r.addr : (r.area ? ' ' + r.area : '')));
+  var call = telRaw
+    ? '<a class="shs-call" href="tel:' + telRaw + '" aria-label="' + rkShsEsc(name) + ' 전화 연결">📞 전화 연결</a>'
+    : '<a class="shs-call off" href="https://search.naver.com/search.naver?query=' + encodeURIComponent(name + ' 전화번호') + '" target="_blank" rel="noopener">📞 번호 찾기</a>';
+  return '<div class="shs-item' + (r.mou ? ' mou' : '') + '">'
+    + '<div class="shs-badges"><span class="shs-badge">⭐ 등록 업체 우선노출</span>'
+    + (r.mou ? '<span class="shs-badge mou">MOU 1순위</span>' : '')
+    + (kind ? '<span class="shs-badge kind">🏷️ ' + rkShsEsc(kind) + '</span>' : '')
+    + '</div>'
+    + '<div class="shs-body"><span class="shs-photo">' + ph + '</span><div class="shs-info">'
+    + '<span class="shs-name">' + rkShsEsc(name) + '</span>'
+    + (meta.length ? '<span class="shs-meta">' + rkShsEsc(meta.join(' · ')) + '</span>' : '')
+    + (r.addr ? '<span class="shs-addr">' + rkShsEsc(r.addr) + '</span>' : '')
+    + (r.tel ? '<span class="shs-meta">📞 ' + rkShsEsc(r.tel) + '</span>' : '')
+    + '</div></div>'
+    + '<div class="shs-acts">' + call
+    + '<a class="shs-map" href="https://map.naver.com/p/search/' + mapQ + '" target="_blank" rel="noopener">🗺️ 지도</a>'
+    + '</div></div>';
+}
+function rkShsRender() {
+  var list = custE('shs-list'), n = custE('shs-n');
+  if (!list) return;
+  var all = rkRegsLoad();
+  var res = rkShopSearch(rkShs.q, rkShs.cat, rkShs.region);
+  if (n) n.textContent = res.length + '곳' + (all.length && res.length !== all.length ? ' / 등록 ' + all.length + '곳' : '');
+  if (!res.length) {
+    list.innerHTML = '<div class="shs-empty">'
+      + (all.length ? ('‘' + rkShsEsc(rkShsQuery() || '전체') + '’로 찾은 등록 업체·매장이 아직 없어요.<br>업종 칩을 ‘전체’로 바꾸거나, 아래 🗺️ 주변·지도 탭에서 네이버지도·카카오맵으로 찾아보세요.') : '아직 우리 앱에 등록된 업체·매장이 없어요.<br>아래 <b>📷 우리 가게도 등록</b>을 누르면 사업자등록증 사진 한 장으로 1분 만에 등록됩니다.')
+      + '</div>';
+    return;
+  }
+  list.innerHTML = res.slice(0, 30).map(rkShsCard).join('')
+    + (res.length > 30 ? '<div class="shs-empty">외 ' + (res.length - 30) + '곳 — 검색어나 지역 칩으로 좁혀 주세요</div>' : '');
+}
+function rkShsMapUpdate() {
+  var q = rkShsQuery() || '내 주변';
+  var eq = custE('shs-map-q');
+  if (eq) eq.textContent = q;
+  try {
+    var u = searchUrls(q);
+    var m = { 'shs-l-navermap': u.naverMap, 'shs-l-kakaomap': u.kakaoMap, 'shs-l-naver': u.naver, 'shs-l-google': u.google };
+    for (var k in m) { var a = custE(k); if (a) a.href = m[k]; }
+  } catch (e) {}
+}
+function shsTab(t) {
+  rkShs.tab = (t === 'map') ? 'map' : 'reg';
+  var p1 = custE('shs-pane-reg'), p2 = custE('shs-pane-map');
+  var b1 = custE('shs-tab-reg'), b2 = custE('shs-tab-map');
+  if (p1) p1.hidden = rkShs.tab !== 'reg';
+  if (p2) p2.hidden = rkShs.tab !== 'map';
+  if (b1) { b1.classList.toggle('on', rkShs.tab === 'reg'); b1.setAttribute('aria-selected', rkShs.tab === 'reg' ? 'true' : 'false'); }
+  if (b2) { b2.classList.toggle('on', rkShs.tab === 'map'); b2.setAttribute('aria-selected', rkShs.tab === 'map' ? 'true' : 'false'); }
+  if (rkShs.tab === 'map') rkShsMapUpdate();
+}
+function shsInput() {
+  rkShs.q = custVal('shs-q');
+  rkShsRender();
+  if (rkShs.tab === 'map') rkShsMapUpdate();
+}
+function shsSubmit(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  rkShs.q = custVal('shs-q');
+  rkShsRender();
+  if (rkShs.tab === 'map') rkShsMapUpdate();
+  try { var el = custE('shs-q'); if (el && el.blur) el.blur(); } catch (e) {}
+  return false;
+}
+function shsNearby() {
+  var kw = rkShsQuery();
+  closeShopSearch();
+  try { replyLocalSearch(kw || '내 주변'); } catch (e) {}
+}
+function shsGoReg() {
+  var q = String(rkShs.q || '').trim();
+  var kd = q ? prtKindFrom(q) : '';
+  closeShopSearch();
+  try { openPartnerReg(); } catch (e) {}
+  if (kd) {
+    setTimeout(function () {
+      try {
+        prtKindSet(kd);
+        setToast('🏷️ ‘' + kd + '’(으)로 골라 두었어요. 사업자등록증 사진을 올리면 나머지가 자동으로 채워집니다.');
+      } catch (e) {}
+    }, 150);
+  }
+  return false;
+}
+function openShopSearch(q) {
+  var box = custE('shop-search-sheet');
+  if (!box) return false;
+  try { rkCloseOtherSheets('shopsearch'); } catch (e) {}
+  rkShs.q = String(q == null ? '' : q).trim();
+  rkShs.cat = '';
+  rkShs.region = '';
+  rkShsChips();
+  rkShsChipSync('shs-cats', '');
+  rkShsChipSync('shs-regions', '');
+  var inp = custE('shs-q');
+  if (inp) inp.value = rkShs.q;
+  shsTab('reg');
+  rkShsRender();
+  box.hidden = false;
+  try { box.querySelector('.rg-card').scrollTop = 0; } catch (e2) {}
+  try { rkStageSync(); } catch (e3) {}
+  if (window.__rkStat) { try { window.__rkStat('shopsearch_open', '검색'); } catch (e4) {} }
+  return true;
+}
+function closeShopSearch() {
+  var box = custE('shop-search-sheet');
+  if (box) box.hidden = true;
+  try { rkStageSync(); } catch (e) {}
+}
 function prtSavedView() {
   var b = prtLoadAll();
   var any = !!(b.name || b.no || b.tel || b.truck);
@@ -43459,7 +44040,7 @@ function prtFillForm() {
   PRT_KEYS.forEach(function (k) { prtSet(k, prtLoadAll()[k] || ''); });
   var bk = {};
   try { bk = bizLoad() || {}; } catch (e) { bk = {}; }
-  rkPrtKind = bk.kind && RK_PRT_KINDS.indexOf(String(bk.kind)) >= 0 ? String(bk.kind) : '';
+  rkPrtKind = bk.kind ? String(bk.kind).slice(0, 24) : '';
   prtKindSync();
   prtSavedView();
   prtTonsSync();
@@ -43501,7 +44082,7 @@ function prtSave() {
     if (val) { v[k] = val; any = true; }
   });
   if (!any) {
-    custState('pt-state', '상호 · 사업자등록번호 · 연락처 · 구난형 차량 번호 중 하나는 적어 주세요.', true);
+    custState('pt-state', '상호 · 사업자등록번호 · 연락처 · 주소 중 하나는 적어 주세요.', true);
     return;
   }
   if (v.tel) { v.tel = custNormTel(v.tel); prtSet('tel', v.tel); }
@@ -43510,7 +44091,12 @@ function prtSave() {
     if (nd.length === 10) { v.no = nd.slice(0, 3) + '-' + nd.slice(3, 5) + '-' + nd.slice(5); prtSet('no', v.no); }
   }
   if (v.truck) { v.truck = v.truck.replace(/\s+/g, '').slice(0, 16); prtSet('truck', v.truck); }
-  if (rkPrtKind) v.kind = rkPrtKind;   /* v71(#30347) 업체 구분도 함께 저장 */
+  /* v486 — 업종을 안 골라도 업태·종목·상호에서 알아서 찾아 넣는다 (모든 사업장) */
+  if (!rkPrtKind) {
+    var kdAuto = prtKindFrom([v.type, v.item, v.name].filter(Boolean).join(' '));
+    if (kdAuto) { rkPrtKind = kdAuto; prtKindSync(); }
+  }
+  if (rkPrtKind) v.kind = rkPrtKind;   /* 업종·분류도 함께 저장 */
   try { localStorage.setItem(BIZ_KEY, JSON.stringify(v)); } catch (e) {
     custState('pt-state', '이 브라우저에서는 저장이 안 돼요. 시크릿 모드를 끄고 다시 해 주세요.', true);
     return;
@@ -43533,9 +44119,13 @@ function prtSave() {
     }).catch(function () {});
   } catch (eNet) {}
   prtSavedView();
-  custState('pt-state', '✅ 승인 없이 바로 등록됐어요 · 이 폰에 보관하고, 사장님 010-8753-4982로 가입 정보 문자를 담았습니다. 표준요금계산서·구난동의서에도 바로 반영됩니다.');
+  var kdSaved = String(v.kind || '');
+  custState('pt-state', '✅ 승인 없이 바로 등록됐어요 · 이 폰에 보관하고, 사장님 010-8753-4982로 가입 정보 문자를 담았습니다.'
+    + (kdSaved ? ' 🔍 업체·매장 검색에서 ‘' + kdSaved + '’·상호·지역으로 찾으면 가장 먼저 나옵니다.' : '')
+    + (/렉카|견인|정비|카센터|타이어|폐차|렌트|탑송|열쇠|배터리|밧데리|셀프렉카|중고차|세차|화물/.test(kdSaved) ? ' 표준요금계산서·구난동의서에도 바로 반영됩니다.' : ''));
   try { rkRegsSmsNotify(false); } catch (eSms) {}
-  try { setToast('업체 정보를 저장했어요. 계산서 · 구난동의서에 바로 반영됐습니다.'); } catch (e) {}
+  try { setToast('업체·매장을 저장했어요. 검색 탭에서 바로 찾을 수 있습니다.'); } catch (e) {}
+  try { rkShsRender(); } catch (eShs) {}
   if (window.__rkStat) { try { window.__rkStat('partner_save', '등록'); } catch (e) {} }
   try {
     fetch(RK_AI_URL + '/api/reg/save', {
@@ -45547,19 +46137,18 @@ function rkFleetVoiceAsk(text) {
 }
 
 /* ══ v79 🚚 출동 업체 수백 개 대량 등록 (출동 업체 등록 시트 안) ═════════ */
-var RK_REG_KIND_BY_WORD = [
-  ['렉카·견인', /렉카|견인|구난|레카/], ['폐차장', /폐차/], ['출장빵꾸', /빵꾸|빵구|펑크|타이어\s*출장/],
-  ['타이어 매장', /타이어/], ['출장정비', /출장\s*정비|방문\s*정비|배터리|에어|잠금/], ['카센터', /카\s*센터|카센타/],
-  ['윙바디·리프트', /윙\s*바디|리프트|특장/], ['대형 정비', /대형/], ['소형 정비', /소형/], ['기타', /기타|정비|공업사/]
-];
+var RK_REG_KIND_BY_WORD = RK_KIND_MASTER.map(function (p) { return [p[0], p[2]]; });
 function prtKindFromText(t) {
-  var s = String(t || '').replace(/\s+/g, '');
+  var raw = String(t || '').replace(/\s+/g, ' ').trim();
+  var s = raw.replace(/\s+/g, '');
   if (!s) return '';
-  if (typeof RK_PRT_KINDS !== 'undefined' && RK_PRT_KINDS.indexOf(t) >= 0) return t;
-  for (var i = 0; i < RK_REG_KIND_BY_WORD.length; i++) {
-    if (RK_REG_KIND_BY_WORD[i][1].test(s)) return RK_REG_KIND_BY_WORD[i][0];
+  for (var k = 0; k < RK_KIND_MASTER.length; k++) {
+    if (RK_KIND_MASTER[k][0].replace(/\s+/g, '') === s) return RK_KIND_MASTER[k][0];
   }
-  return '';
+  var got = prtKindFrom(s);
+  if (got) return got;
+  /* 목록에 없는 업종도 엑셀·붙여넣기에 적힌 그대로 살린다 */
+  return raw.slice(0, 24);
 }
 function rkCsvParsePartner(text) {
   var lines = String(text || '').replace(/\r/g, '').split('\n');
