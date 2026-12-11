@@ -18481,7 +18481,8 @@ function nbNavPlace(kind, label, d) {
 function fillNearby(bub, cat, place, items) {
   if (!bub || !bub.parentNode) return;
   if (typeState && typeState.bub === bub) finishAiTyping();
-  var head = '현재 위치' + (place ? '(' + place + ')' : '') + ' 기준 가까운 ' + cat.label + '예요.';
+  var catLabel = String((cat && (cat.label || cat.named || cat.query)) || '주변 장소').trim() || '주변 장소';
+  var head = '현재 위치' + (place ? '(' + place + ')' : '') + ' 기준 가까운 ' + catLabel + '예요.';
   var lines = [], i;
   for (i = 0; i < items.length; i++) {
     lines.push((i + 1) + '. ' + items[i].name + ' (약 ' + nearbyDistText(items[i].km) + ')'
@@ -18561,6 +18562,9 @@ function fillNearby(bub, cat, place, items) {
 
 /* 동네 이름 | 주변 시설을 함께 조회해 말풍선에 채운다 (둘 다 끝나거나 3.5초에 마무리) */
 function enrichNearby(bub, cat, lat, lng) {
+  cat = nearbyNorm(cat);
+  if (!cat) return;
+  var catLabel = String((cat && (cat.label || cat.named || cat.query)) || '주변 장소').trim() || '주변 장소';
   var left = 2, place = '', items = null, timer = null;
   function compose() {
     /* 위치·이름이 정해진 뒤 지도 카드 링크를 현재 좌표로 다시 맞춘다 */
@@ -18568,8 +18572,8 @@ function enrichNearby(bub, cat, lat, lng) {
     if (!items || !items.length) {          /* 결과 없음 — 지역명·현재 위치 기준 지도 검색으로 바로 이어 준다 */
       var area = place || '내 주변';
       var qfull = String(cat.query || cat.named || cat.label || '').trim();
-      setBubText(bub, '지금 계신 곳 주변에서 ‘' + (qfull || cat.label) + '’을(를) 바로 찾아 드릴게요.\n'
-        + area + ' 기준으로 아래 네이버지도 | 카카오맵에서 ‘' + (qfull || cat.label) + '’을 그대로 검색하실 수 있습니다.\n'
+      setBubText(bub, '지금 계신 곳 주변에서 ‘' + (qfull || catLabel) + '’을(를) 바로 찾아 드릴게요.\n'
+        + area + ' 기준으로 아래 네이버지도 | 카카오맵에서 ‘' + (qfull || catLabel) + '’을 그대로 검색하실 수 있습니다.\n'
         + '(지도 앱에 등록된 정보가 앱 안 목록보다 자세합니다)');
       try { refineSearchActions(bub, qfull || (area + ' ' + cat.label)); } catch (e) {}
       return;
@@ -18631,9 +18635,27 @@ function appendPartnerShops(bub, cat) {
   } catch(e) {}
 }
 
+/* v480 — 문자열로 넘어온 업종('자동차 부품 공업사' 등)을 사전 업종 객체로 바꾼다.
+   문자열을 그대로 enrichNearby 로 넘기면 cat.label 이 없어 'undefined'이(가)로 표시되던 버그 방지. */
+function nearbyNorm(cat) {
+  if (typeof cat === 'string') {
+    var s = String(cat || '').trim();
+    if (!s) return null;
+    var dc = null;
+    try { dc = nearbyCat(s); } catch (eNc) { dc = null; }
+    cat = dc ? Object.assign({}, dc) : {label: s, named: s, radius: 12000, query: s};
+  }
+  if (!cat || typeof cat !== 'object') return null;
+  if (!cat.label) cat.label = String(cat.named || cat.query || '주변 장소');
+  if (!cat.radius) cat.radius = 12000;
+  return cat;
+}
+
 function nearbyStart(bub, cat) {
+  cat = nearbyNorm(cat);
+  if (!cat) return;
   appendPartnerShops(bub, cat);
-  var _catTxt = typeof cat === 'string' ? cat : String((cat && (cat.label || cat.named || cat.query)) || '');
+  var _catTxt = String((cat && (cat.label || cat.named || cat.query)) || '');
   if (/주유소|경유|휘발유|유가|기름값/.test(_catTxt)) {
     try {
       fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/fuel').then(function(r){ return r.json(); }).then(function(fj){
