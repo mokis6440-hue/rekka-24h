@@ -18023,7 +18023,7 @@ function nearbyUrl(kind, p, base) {
     var coords = p.fromLng + ',' + p.fromLat;
     if (p.viaLat && p.viaLng) coords += ';' + p.viaLng + ',' + p.viaLat;
     coords += ';' + p.toLng + ',' + p.toLat;
-    return 'https://router.project-osrm.org/route/v1/driving/' + coords + '?overview=false&alternatives=false&steps=false';
+    return 'https://router.project-osrm.org/route/v1/driving/' + coords + '?overview=full&geometries=geojson&alternatives=false&steps=false';
   }
   return (base || 'https://overpass-api.de/api/interpreter') + '?data=' + encodeURIComponent(p.q);
 }
@@ -20793,6 +20793,99 @@ function openCalcWithKm(km) {
   }, 420);
 }
 
+
+/* v461 — 거리·경로 안내 말풍선에 실제 도로 이동경로 지도(출발→경유→도착) 삽입 */
+function rkAppendRouteMap(bub, opt) {
+  if (!bub || !opt || !opt.o || !opt.d) return;
+  try {
+    var exist = bub.querySelector('.rk-route-map');
+    if (exist) exist.remove();
+    var o = opt.o, vd = opt.vd, d = opt.d;
+    var pts = (opt.coords && opt.coords.length >= 2)
+      ? opt.coords.map(function (c) { return { lat: c[1], lng: c[0] }; })
+      : (vd ? [o, vd, d] : [o, d]);
+    var minLat = 90, maxLat = -90, minLng = 180, maxLng = -180;
+    for (var i = 0; i < pts.length; i++) {
+      if (pts[i].lat < minLat) minLat = pts[i].lat;
+      if (pts[i].lat > maxLat) maxLat = pts[i].lat;
+      if (pts[i].lng < minLng) minLng = pts[i].lng;
+      if (pts[i].lng > maxLng) maxLng = pts[i].lng;
+    }
+    var w = Math.max(260, (bub.clientWidth ? bub.clientWidth - 28 : 300));
+    var h = 196;
+    function proj(lat, lng, z) {
+      var s = Math.sin(lat * Math.PI / 180);
+      var n = Math.pow(2, z) * 256;
+      return {
+        x: (lng + 180) / 360 * n,
+        y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n
+      };
+    }
+    var z = 16;
+    while (z > 7) {
+      var p1 = proj(maxLat, minLng, z), p2 = proj(minLat, maxLng, z);
+      if (Math.abs(p2.x - p1.x) <= w * 0.72 && Math.abs(p2.y - p1.y) <= h * 0.68) break;
+      z--;
+    }
+    var cLat = (minLat + maxLat) / 2, cLng = (minLng + maxLng) / 2;
+    var cp = proj(cLat, cLng, z);
+    var left0 = cp.x - w / 2, top0 = cp.y - h / 2;
+    var nTiles = Math.pow(2, z);
+    var x0 = Math.floor(left0 / 256), x1 = Math.floor((left0 + w) / 256);
+    var y0 = Math.floor(top0 / 256), y1 = Math.floor((top0 + h) / 256);
+    var tileHtml = '';
+    for (var ty = y0; ty <= y1; ty++) {
+      if (ty < 0 || ty >= nTiles) continue;
+      for (var tx = x0; tx <= x1; tx++) {
+        var wx = ((tx % nTiles) + nTiles) % nTiles;
+        tileHtml += '<img src="https://tile.openstreetmap.org/' + z + '/' + wx + '/' + ty + '.png" alt="" referrerpolicy="no-referrer" style="position:absolute;width:256px;height:256px;left:' + Math.round(tx * 256 - left0) + 'px;top:' + Math.round(ty * 256 - top0) + 'px;pointer-events:none;" onerror="this.style.visibility=\'hidden\'">';
+      }
+    }
+    var polyPts = [];
+    var step = Math.max(1, Math.floor(pts.length / 180));
+    for (var k = 0; k < pts.length; k += step) {
+      var pp = proj(pts[k].lat, pts[k].lng, z);
+      polyPts.push(Math.round(pp.x - left0) + ',' + Math.round(pp.y - top0));
+    }
+    var lastP = proj(pts[pts.length - 1].lat, pts[pts.length - 1].lng, z);
+    polyPts.push(Math.round(lastP.x - left0) + ',' + Math.round(lastP.y - top0));
+    var pStr = polyPts.join(' ');
+    var dash = (opt.coords && opt.coords.length >= 2) ? '' : ' stroke-dasharray="6,5"';
+    function pinHtml(pt, label, bg) {
+      var q = proj(pt.lat, pt.lng, z);
+      var lx = Math.max(28, Math.min(w - 28, Math.round(q.x - left0)));
+      var ly = Math.max(16, Math.min(h - 14, Math.round(q.y - top0)));
+      return '<div style="position:absolute;left:' + lx + 'px;top:' + ly + 'px;transform:translate(-50%,-100%);z-index:4;pointer-events:none;white-space:nowrap;">'
+        + '<div style="background:' + bg + ';color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);">' + String(label).replace(/</g, '&lt;') + '</div>'
+        + '<div style="width:7px;height:7px;background:' + bg + ';border:1.5px solid #fff;border-radius:50%;margin:1px auto 0;"></div></div>';
+    }
+    var pins = pinHtml(o, '출발 · ' + (opt.from || '출발'), '#16a34a')
+      + (vd ? pinHtml(vd, '경유 · ' + (opt.via || '경유'), '#d97706') : '')
+      + pinHtml(d, '도착 · ' + (opt.to || '도착'), '#dc2626');
+
+    var nvUrl = 'https://map.naver.com/p/directions/' + o.lng + ',' + o.lat + ',' + encodeURIComponent(opt.from || '출발') + ',,/' + d.lng + ',' + d.lat + ',' + encodeURIComponent(opt.to || '도착') + ',,/-/car';
+    var kkUrl = 'https://map.kakao.com/link/from/' + encodeURIComponent(opt.from || '출발') + ',' + o.lat + ',' + o.lng + '/to/' + encodeURIComponent(opt.to || '도착') + ',' + d.lat + ',' + d.lng;
+
+    var wrap = document.createElement('div');
+    wrap.className = 'rk-route-map';
+    wrap.style.cssText = 'margin:10px 0 6px;border-radius:14px;overflow:hidden;border:1px solid #cbd5e1;background:#e2e8f0;position:relative;';
+    wrap.innerHTML = '<div style="position:relative;width:100%;height:' + h + 'px;overflow:hidden;background:#e2e8f0;">'
+      + tileHtml
+      + '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" style="position:absolute;left:0;top:0;width:100%;height:100%;z-index:2;pointer-events:none;">'
+      + '<polyline points="' + pStr + '" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"' + dash + ' opacity="0.9"/>'
+      + '<polyline points="' + pStr + '" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"' + dash + '/>'
+      + '</svg>'
+      + pins
+      + '</div>'
+      + '<div style="display:flex;gap:6px;padding:6px 8px;background:#f8fafc;border-top:1px solid #e2e8f0;font-size:11.5px;font-weight:700;">'
+      + '<a href="' + nvUrl + '" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:6px 8px;border-radius:8px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;text-decoration:none;">🟢 네이버지도 경로</a>'
+      + '<a href="' + kkUrl + '" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:6px 8px;border-radius:8px;background:#fefce8;color:#a16207;border:1px solid #fde047;text-decoration:none;">🟡 카카오맵 경로</a>'
+      + '</div>';
+    var row = bub.querySelector('.bub-acts');
+    if (row) bub.insertBefore(wrap, row); else bub.appendChild(wrap);
+  } catch (eRm) {}
+}
+
 function naviDistanceRun(dd, opt) {
   if (!dd || !dd.to) return;
   opt = opt || {};
@@ -20912,6 +21005,7 @@ function naviDistanceRun(dd, opt) {
               lastAi = bs.length ? bs[bs.length - 1] : null;
             }
             if (lastAi && d.alts && d.alts.length >= 2) attachAltButtons(lastAi, d.alts, dest);
+            if (lastAi) rkAppendRouteMap(lastAi, { from: from || o.name || '현재 위치', via: via || '', to: to, o: o, vd: vd, d: d, coords: rt && rt.geometry && rt.geometry.coordinates });
           } catch (eAb) {}
           _rkEndPend();
           return;
@@ -20944,7 +21038,7 @@ function naviDistanceRun(dd, opt) {
           vb.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); try { rkPanelRun('veh'); } catch (e) {} };
           row.appendChild(vb);
         }
-        try { appendMapCard(bub, dest.name); } catch (e) {}
+        try { rkAppendRouteMap(bub, { from: from || o.name || '현재 위치', via: via || '', to: to, o: o, vd: vd, d: d, coords: rt && rt.geometry && rt.geometry.coordinates }); } catch (e) {}
         say(head);
       });
       }
