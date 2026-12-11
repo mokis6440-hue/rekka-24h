@@ -10129,6 +10129,9 @@
   .bf-tile .t-sub { display: block; margin-top: -2px; font-size: 8.5px; font-weight: 800;
     letter-spacing: -0.1px; line-height: 1.15; color: #a33a63; }
   .bf-tile.has-sub { padding-top: 5px; padding-bottom: 5px; }  /* 부제가 있어도 다른 타일과 높이를 같게 */
+  /* v495 — 제목 '렉카차 전용' + 부제 '표준요금계산서·동의서'가 한 줄에 다 보이게 */
+  .bf-tile.calc .t-tx { font-size: 12px; }
+  .bf-tile.calc .t-sub { font-size: 8px; letter-spacing: -0.35px; white-space: nowrap; }
   .bf-tile .t-badge { position: absolute; top: 3px; right: 3px; padding: 1px 5px; border-radius: 999px;
     background-image: linear-gradient(#22c55e, #15803d); color: #fff; font-size: 8.5px; font-weight: 900; letter-spacing: -0.2px; }
   .bf-tile.hot { border-color: #7dd3fc; background-image: linear-gradient(#f0f9ff, #e0f2fe); color: #0b5570; }
@@ -12824,7 +12827,7 @@
       <button type="button" class="bf-tile" onclick="openBfGuide('search')" aria-label="업체 검색 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🔍</span><span class="t-tx">업체 검색</span></button>
       <button type="button" class="bf-tile" id="fleet-cta" onclick="openBfGuide('fleet')" aria-label="법인·물류 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🚚</span><span class="t-tx">법인·물류</span></button>
       <button type="button" class="bf-tile" id="loc-cta" onclick="openBfGuide('loc')" aria-label="실시간 위치 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">📍</span><span class="t-tx">실시간 위치</span></button>
-      <button type="button" class="bf-tile has-sub" id="calc-cta" onclick="openBfGuide('doc')" aria-label="계산서·동의서 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🧮</span><span class="t-tx">계산서·동의서</span><span class="t-sub">렉카차 전용</span></button>
+      <button type="button" class="bf-tile has-sub calc" id="calc-cta" onclick="openBfGuide('doc')" aria-label="렉카차 전용 표준요금계산서·동의서 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🧮</span><span class="t-tx">렉카차 전용</span><span class="t-sub">표준요금계산서·동의서</span></button>
       <button type="button" class="bf-tile" onclick="openBfGuide('cam')" aria-label="만능 카메라 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">📷</span><span class="t-tx">만능 카메라</span></button>
       <button type="button" class="bf-tile" onclick="openBfGuide('call')" aria-label="전화 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">📞</span><span class="t-tx">전화</span></button>
       <button type="button" class="bf-tile" onclick="openBfGuide('voice')" aria-label="음성대화 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🎙️</span><span class="t-tx">음성대화</span></button>
@@ -14191,7 +14194,7 @@ var BF_GUIDE = {
   loc: {ico: '📍', name: '실시간 위치', sum: '기사님 위치를 보고, 내 위치를 보내 출동을 접수합니다.',
     steps: ['기사님 위치를 보려면 출동 접수 후 이 창을 열어 주세요.', '내 위치 보내기를 누르면 현재 위치가 접수됩니다.', '거리와 도착 예정 시간이 함께 표시됩니다.'],
     tip: '위치 권한을 허용해야 위치가 정확히 전송됩니다.', run: function () { openLocTrack(); }},
-  doc: {ico: '🧮', name: '계산서·동의서', sum: '렉카차 전용 표준요금계산서와 구난동의서를 만듭니다.',
+  doc: {ico: '🧮', name: '표준요금계산서·동의서', sum: '렉카차 전용 — 표준요금계산서와 구난동의서를 만듭니다.',
     steps: ['표준요금계산서 또는 구난동의서를 골라 주세요.', '차종·거리·금액 등 칸을 채우면 요금이 자동 계산돼요.', '이미지로 저장하거나 문자·카톡으로 바로 보낼 수 있어요.'],
     tip: '렉카 기사·업체용 서류입니다(고객에게 보여 줄 필요 없음).', run: function () { openDocPick(); }},
   cam: {ico: '📷', name: '만능 카메라', sum: '사고현장·간판·문서를 찍으면 AI가 자동으로 분류·판독합니다.',
