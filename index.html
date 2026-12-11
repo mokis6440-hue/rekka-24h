@@ -48357,7 +48357,8 @@ function closeShopSearch() {
   try { rkStageSync(); } catch (e) {}
 }
 function prtSavedView() {
-  var b = prtLoadAll();
+  /* v514 — 등록 완료 화면은 ‘방금 저장한 업체’를 먼저 보여 준다(계산서용 내 사업자 정보와 다른 업체를 등록해도 헷갈리지 않게) */
+  var b = rkPrtLastRec() || prtLoadAll();
   var any = !!(b.name || b.no || b.tel || b.truck);
   var box = custE('pt-saved'), body = custE('pt-saved-body');
   if (box) box.hidden = !any;
@@ -48558,6 +48559,10 @@ function prtFormClear() {
 }
 /* ══ v514 — ✏️ 정보 수정 · 다시 저장 / 🗑️ 삭제 ══
    등록 완료 화면과 내 업체 카드에서 부른다. 남의 업체에는 이 버튼이 생기지 않는다. */
+/* v514 — 마지막으로 저장한 업체(이 폰에서 등록 완료한 곳) */
+function rkPrtLastRec() {
+  try { return JSON.parse(localStorage.getItem(RK_PRT_LAST_KEY) || 'null') || null; } catch (e) { return null; }
+}
 function rkPrtEditRec(rec) {
   if (!rec) return false;
   try { openPartnerReg(); } catch (e) {}
@@ -48580,12 +48585,11 @@ function rkPrtEditRec(rec) {
 function prtEditSaved() {
   var b = {};
   try { b = prtLoadAll(); } catch (e) { b = {}; }
+  var last = rkPrtLastRec();
   if (!(b.name || b.no || b.tel || b.mobile || b.truck)) {
     try { setToast('고칠 업체가 아직 없어요. 먼저 등록해 주세요.'); } catch (e1) {}
     return false;
   }
-  var last = null;
-  try { last = JSON.parse(localStorage.getItem(RK_PRT_LAST_KEY) || 'null'); } catch (e2) { last = null; }
   var rec = {};
   for (var k in b) rec[k] = b[k];
   if (last) { for (var k2 in last) if (last[k2] && !rec[k2]) rec[k2] = last[k2]; }
@@ -48633,8 +48637,13 @@ function rkPrtDeleteRemote(r, cb) {
 function prtDeleteSaved() {
   var b = {};
   try { b = prtLoadAll(); } catch (e) { b = {}; }
-  var last = null;
-  try { last = JSON.parse(localStorage.getItem(RK_PRT_LAST_KEY) || 'null'); } catch (e2) { last = null; }
+  var last = rkPrtLastRec();
+  if (last && (last.name || last.no || last.tel || last.mobile || last.truck)) {
+    var rec0 = {};
+    for (var k3 in b) rec0[k3] = b[k3];
+    for (var k4 in last) if (last[k4]) rec0[k4] = last[k4];
+    return rkPrtConfirmDelete(rec0);
+  }
   var rec = {};
   for (var k in b) rec[k] = b[k];
   if (last) { for (var k2 in last) if (last[k2] && !rec[k2]) rec[k2] = last[k2]; }
