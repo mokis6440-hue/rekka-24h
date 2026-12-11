@@ -11643,6 +11643,30 @@
   #cam-sheet.trans .cam-grid { display: none !important; }
   #cam-sheet.trans #cam-reg-guide { display: block !important; }
   #cam-sheet.trans #cam-reg-frame { display: block !important; }
+  /* v505 — 📸 카메라 상단 1탭 용도 전환 칩 (자동·사고·간판·문서·번역) */
+  .cam-modes {
+    display: flex; gap: 5px; padding: 7px 10px; background: #0b1220;
+    border-bottom: 1px solid rgba(255, 255, 255, .10); overflow-x: auto; -webkit-overflow-scrolling: touch;
+  }
+  .cam-modes::-webkit-scrollbar { display: none; }
+  .cam-mode {
+    flex: 0 0 auto; padding: 6px 10px; border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, .45); background: rgba(30, 41, 59, .80);
+    color: #e2e8f0; font-family: inherit; font-size: 11.5px; font-weight: 800;
+    letter-spacing: -.2px; white-space: nowrap; cursor: pointer;
+  }
+  .cam-mode.on {
+    background-image: linear-gradient(135deg, #facc15, #f59e0b);
+    border-color: #fbbf24; color: #451a03; box-shadow: 0 3px 10px rgba(245, 158, 11, .35);
+  }
+  .cam-mode:active { transform: translateY(1px); }
+  /* 사고차 촬영 기준·특이사항은 '🚗 사고·차량'을골랐을 때만 · 용도 미지정(자동)은 표시하지 않는다 */
+  #cam-sheet #cam-note-row { display: none !important; }
+  #cam-sheet.acc #cam-note-row { display: flex !important; }
+  /* 업체·고객등록(등록증) 카메라는 전용 흐름이라 용도 칩을 숨긴다 */
+  #cam-sheet.reglive #cam-modes { display: none !important; }
+  /* 동영상 모드에서는 용도 칩을 숨긴다 */
+  #cam-sheet.vid #cam-modes { display: none !important; }
   .cam-reg-frame { position: absolute; inset: 0; display: none; pointer-events: none; z-index: 4; }
   .cam-reg-frame::before {
     content: ''; position: absolute; left: 7%; right: 7%; top: 13%; bottom: 21%;
@@ -16232,8 +16256,16 @@ function bfgFeedback() {
       <button type="button" class="cam-wm-btn on" id="cam-wm-btn" onclick="wmToggle()" aria-pressed="true" aria-label="촬영 타임마크 켜기·끄기">🕒 타임마크 ON</button>
       <button type="button" class="cam-x" onclick="rkCamClose()" aria-label="현장 카메라 닫기">✕ 닫기</button>
     </div>
+    <!-- v505 — 카메라 상단 1탭 용도 전환 칩: 자동(만능) · 사고·차량 · 간판·사물 · 문서·등록증 · 번역 -->
+    <div class="cam-modes" id="cam-modes" role="group" aria-label="촬영 용도 전환">
+      <button type="button" class="cam-mode on" data-p="" onclick="rkCamSetPurpose('')">✨ 자동(만능)</button>
+      <button type="button" class="cam-mode" data-p="accident" onclick="rkCamSetPurpose('accident')">🚗 사고·차량</button>
+      <button type="button" class="cam-mode" data-p="object" onclick="rkCamSetPurpose('object')">🏢 간판·사물</button>
+      <button type="button" class="cam-mode" data-p="doc" onclick="rkCamSetPurpose('doc')">📄 문서·등록증</button>
+      <button type="button" class="cam-mode" data-p="trans" onclick="rkCamSetPurpose('trans')">🌐 번역</button>
+    </div>
     <div id="cam-hint-field" style="padding:6px 12px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:11.5px;line-height:1.45;color:#334155;">
-      <b>📌 AI 판독 잘 되는 촬영 기준</b> · ① <b>사고차 전체</b>가 렉카에 가리지 않게 대각선·측면 1장 ② <b>투입 렉카 대수</b>(최고 5대)가 다 보이게 ③ <b>챔버·에어·샤프트</b> 하체작업은 따로 근접 1장 ④ 야간엔 불 켜고 흔들림 없이
+      <b>📷 무엇이든 찍으면 AI가 자동으로 알아보고 분석·번역해 드립니다</b>
     </div>
     <div id="cam-note-row" style="padding:6px 12px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:6px;">
       <label for="cam-note-input" style="font-size:12px;font-weight:700;color:#334155;white-space:nowrap;">📝 특이사항</label>
@@ -27125,7 +27157,20 @@ function rkCamPaint() {
   if (shSheet) {
     shSheet.classList.toggle('reg', (rkCamRegLive() || rkCam.purpose === 'doc') && rkCam.mode === 'photo');
     shSheet.classList.toggle('trans', !rkCamRegLive() && rkCam.purpose === 'trans' && rkCam.mode === 'photo');
+    shSheet.classList.toggle('acc', !rkCamRegLive() && rkCam.purpose === 'accident' && rkCam.mode === 'photo');
+    shSheet.classList.toggle('vid', rkCam.mode === 'video');
+    shSheet.classList.toggle('reglive', rkCamRegLive());
   }
+  /* v505 — 상단 용도 칩 중 지금 모드를 하나만 켜 둔다 */
+  try {
+    var _mc = document.querySelectorAll('#cam-modes .cam-mode');
+    var _cp = rkCamRegLive() ? 'doc' : (rkCam.purpose || '');
+    for (var _mi = 0; _mi < _mc.length; _mi++) {
+      var _on = (_mc[_mi].getAttribute('data-p') || '') === _cp;
+      _mc[_mi].classList.toggle('on', _on);
+      _mc[_mi].setAttribute('aria-pressed', _on ? 'true' : 'false');
+    }
+  } catch (eMC) {}
   var ttl = rkCamEl('cam-title');
   if (ttl) ttl.textContent = rkCam.mode === 'video' ? '🎥 현장 동영상'
     : (rkCamRegLive() ? '📸 등록증 카메라 — 말로 찍기'
@@ -30824,6 +30869,12 @@ function rkCamVoiceCmd(txt) {
   var camFlat = s.replace(/\s+/g, '');
   if (/(첫화면|첫화명|첫화연|첫하면|촛화면|첬화면|초기화면|초기화명|초기화|초기상태|리셋|메인화면|메인화명|홈화면|홈화명|첫페이지|차타면|첫타면|첫면|처음화면)/.test(camFlat)) return 'home';
   if (/(전체닫기|전부닫기|모두닫기|다닫기|싹닫기|전체닫아|모두닫아|이전화면|이전화명|이전으로|뒤로가기|뒤로가)/.test(camFlat)) return 'home';
+  /* v505 — 용도 전환: "사고 모드"·"차량 모드" / "간판 모드"·"사물 모드" / "문서 모드"·"등록증 모드" / "번역 모드" / "자동 모드"·"만능 모드" */
+  if (/(사고차|사고현장|사고|차량)(모드|카메라)/.test(camFlat)) return 'purpose-accident';
+  if (/(간판|사물|건물)(모드|카메라)/.test(camFlat)) return 'purpose-object';
+  if (/(문서|등록증|서류)(모드|카메라)/.test(camFlat)) return 'purpose-doc';
+  if (/(번역|통역)(모드|카메라)/.test(camFlat)) return 'purpose-trans';
+  if (/(자동|만능|일반)(모드|카메라)/.test(camFlat)) return 'purpose-auto';
   /* ⓪ 모드 바꾸기(v64 #28112) — "동영상 전환·동영상 모드·동영상으로 바꿔·영상 모드" /
      "카메라 전환·카메라 모드·카메라로 바꿔·사진 전환·사진 모드·사진으로 바꿔" */
   if (has(/(^|\s)(동영상|영상|비디오)(으로|로)?(\s|$)/)
@@ -30904,6 +30955,13 @@ function rkCamVoiceHeard(txt) {
   }
   if (cmd === 'mode-video') { rkCamVoice.last = now; rkCamMode('video'); rkCamVoiceFlash(txt); return; }
   if (cmd === 'mode-photo') { rkCamVoice.last = now; rkCamMode('photo'); rkCamVoiceFlash(txt); return; }
+  /* v505 — "사고 모드"·"문서 모드"·"번역 모드"처럼 말하면 카메라 용도를 바로 바꿔 준다 */
+  if (cmd.indexOf('purpose-') === 0) {
+    rkCamVoice.last = now;
+    rkCamVoiceFlash(txt);
+    try { rkCamSetPurpose(cmd.slice(8) === 'auto' ? '' : cmd.slice(8)); } catch (eP) {}
+    return;
+  }
   if (cmd === 'home') {
     rkCamVoice.last = now;
     rkCamVoiceFlash(txt);
@@ -49645,6 +49703,25 @@ function rkCamOpenPurpose(k) {
   var p = (k === 'object' || k === 'doc' || k === 'trans') ? k : 'accident';
   try { rkCam.nextPurpose = p; } catch (e) {}
   return rkCamOpen('photo');
+}
+/* v505 — 카메라 상단 용도 칩·말("사고 모드"·"문서 모드"·"번역 모드"·"자동 모드")으로
+   카메라를 연 상태에서 바로 용도를 바꾼다. 사고차 촬영 기준·특이사항은 accident 에서만 보인다. */
+function rkCamSetPurpose(k) {
+  var p = (k === 'accident' || k === 'object' || k === 'doc' || k === 'trans') ? k : '';
+  rkCam.purpose = p;
+  rkCam.nextPurpose = '';
+  try { window._rkCamAutoTranslate = (p === 'trans'); } catch (eF) {}
+  try { rkCamApplyPurpose(); } catch (e1) {}
+  try { rkCamPaint(); } catch (e2) {}
+  try {
+    setToast(p === 'trans' ? '🌐 번역 모드 — 간판·메뉴판·부품·문서를 비추고 찍으면 바로 번역해 드려요.'
+      : p === 'doc' ? '📄 문서·등록증 모드 — 네모 안에 맞추고 찍으면 글자를 읽어 정리해 드려요.'
+      : p === 'object' ? '🏢 간판·사물 모드 — 간판·건물·사물을 찍어 주세요.'
+      : p === 'accident' ? '🚗 사고·차량 모드 — 사고차 전체·렉카 대수·하체작업을 찍어 주세요.'
+      : '✨ 자동 모드 — 무엇이든 찍으면 AI가 알아서 분석·번역해 드려요.');
+  } catch (e3) {}
+  try { if (window.__rkStat) window.__rkStat('cam_purpose', p || 'auto'); } catch (e4) {}
+  return true;
 }
 
 /* ── 📍 실시간 위치 1차 '현재 내 위치 보내기 (즉시 출동 접수)' ── */
