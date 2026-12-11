@@ -98,6 +98,29 @@
     try {
       var w = Wn(), d = D();
       w.rkCamTouch = function () {};
+      /* 모의 사업자등록증을 뷰파인더 배경으로 — 카메라 창이 닫혀도 이 화면 그대로 확인 */
+      try {
+        var cv = d.createElement('canvas'); cv.width = 900; cv.height = 1500;
+        var g = cv.getContext('2d');
+        g.fillStyle = '#e9e3d6'; g.fillRect(0, 0, 900, 1500);
+        g.fillStyle = '#f6f2e8'; g.fillRect(90, 300, 720, 760);
+        g.strokeStyle = '#222'; g.lineWidth = 6; g.strokeRect(90, 300, 720, 760);
+        g.fillStyle = '#111'; g.font = 'bold 64px sans-serif'; g.fillText('사업자등록증', 140, 400);
+        g.font = '40px sans-serif';
+        g.fillText('상호  렉카연대 대형렉카', 140, 520);
+        g.fillText('대표  목지수', 140, 590);
+        g.fillText('등록번호 133-57-00925', 140, 660);
+        g.fillText('업태 서비스업', 140, 730);
+        g.fillText('종목 자동차 견인', 140, 800);
+        g.fillText('개업 2020년 10월 1일', 140, 870);
+        var url = cv.toDataURL('image/jpeg', 0.7);
+        var st = d.createElement('style');
+        st.id = 'v515-mock-cam';
+        st.textContent = '#cam-sheet{display:flex !important;}'
+          + '#cam-sheet #cam-video{display:none !important;}'
+          + '#cam-stage{background-image:url(' + url + ') !important;background-size:cover !important;background-position:center !important;}';
+        if (!d.getElementById('v515-mock-cam')) d.head.appendChild(st);
+      } catch (e2) {}
       setInterval(function () {
         try { if (d.getElementById('cam-sheet').hidden) w.rkCamOpen('photo'); } catch (e) {}
       }, 2500);
