@@ -11755,6 +11755,12 @@
         <span class="tv-pct" id="tv-pct" aria-hidden="true">25%</span>
         <button type="button" class="tv-vbtn" id="tv-vol-up" onclick="rkTvVolStep(1)" aria-label="배경음악 볼륨 키우기">+</button>
       </div>
+      <div class="tv-vol" id="rk-vvol" role="group" aria-label="음성 안내 볼륨" onclick="event.stopPropagation()" title="음성 안내 소리만 개별 조절 (전화 벨소리 유지)">
+        <span style="font-size:11px;margin:0 2px 0 4px" aria-hidden="true">🗣️</span>
+        <button type="button" class="tv-vbtn" id="rk-vvol-dn" onclick="rkVoiceVolStep(-1)" aria-label="음성 안내 볼륨 줄이기">−</button>
+        <span class="tv-pct" id="rk-vvol-pct" aria-hidden="true">50%</span>
+        <button type="button" class="tv-vbtn" id="rk-vvol-up" onclick="rkVoiceVolStep(1)" aria-label="음성 안내 볼륨 키우기">+</button>
+      </div>
       <div class="tv-play" id="tv-play" hidden onclick="event.stopPropagation()"><button type="button" onclick="rkTvPlay()">▶ 영상 재생</button></div>
       <!-- v68(#29068) — 배경음악도 두 장을 번갈아 쓰며 1.2초 크로스페이드 -->
       <audio id="tv-bgm-a" loop preload="auto" playsinline></audio>
@@ -21565,6 +21571,7 @@ function rkSpeakLang(txt, bcp) {
     var u = new SpeechSynthesisUtterance(String(txt || ''));
     u.lang = bcp || 'en-US';
     u.rate = 0.96;
+    try { u.volume = rkGetVoiceVol(); } catch(eVv) {}
     window.speechSynthesis.speak(u);
   } catch (e) {}
 }
@@ -22232,7 +22239,7 @@ function speak(text, lang, onDone) {
       u.lang = code;
       u.pitch = isKo ? 1.05 : 1.02;   /* 살짝 부드럽게 — 높거나 날카롭지 않게 */
       u.rate = isKo ? 0.92 : 0.95;    /* 차분하게 또박또박 — 억양이 세지 않게 여유 있게 */
-      u.volume = 1;
+      u.volume = rkGetVoiceVol();
       if (voice) u.voice = voice;
       u.onend = function () {
         if (myToken !== window._speakToken) return;
@@ -22943,6 +22950,32 @@ function rkHfShutUp() {
   try { if (rkHfOn) rkHfLater(320); } catch (e4) {}
 }
 
+function rkGetVoiceVol() {
+  try {
+    var v = parseFloat(localStorage.getItem('rekka_voice_vol'));
+    if (isFinite(v) && v >= 0.05 && v <= 1) return Math.round(v * 100) / 100;
+  } catch (e) {}
+  return 0.5;
+}
+function rkSetVoiceVol(v) {
+  var nv = Math.max(0.1, Math.min(1, Math.round(Number(v) * 10) / 10));
+  try { localStorage.setItem('rekka_voice_vol', String(nv)); } catch (e) {}
+  try { if (typeof rkRtAudio !== 'undefined' && rkRtAudio) rkRtAudio.volume = nv; } catch (e) {}
+  try {
+    var el = document.getElementById('rk-vvol-pct');
+    if (el) el.textContent = Math.round(nv * 100) + '%';
+  } catch (e) {}
+  return nv;
+}
+function rkVoiceVolStep(delta) {
+  return rkSetVoiceVol(rkGetVoiceVol() + (Number(delta) || 0) * 0.1);
+}
+try {
+  document.addEventListener('DOMContentLoaded', function () {
+    var el = document.getElementById('rk-vvol-pct');
+    if (el) el.textContent = Math.round(rkGetVoiceVol() * 100) + '%';
+  });
+} catch (e) {}
 function say(text, lang, noBrief) {
   if (typeof rkRtActive !== 'undefined' && rkRtActive) {
     /* v344 — 실시간 모드: 브라우저 TTS·별도 response.create 를 쓰지 않는다.
@@ -24145,6 +24178,7 @@ function rkRtStart() {
         rkRtPc = pc;
         var aud = new Audio();
         aud.autoplay = true;
+        try { aud.volume = rkGetVoiceVol(); } catch(eVv) {}
         rkRtAudio = aud;
         pc.ontrack = function (ev) {
           if (ev && ev.streams && ev.streams[0]) aud.srcObject = ev.streams[0];
@@ -38090,6 +38124,27 @@ function rkEmergRun(text) {
       && !/요금|비용|가격|견적|얼마인|얼마예/.test(low)) {
     awaiting = '';
     replyEta();
+    return;
+  }
+
+  /* 음성 안내 볼륨 조절 명령 (소리 크게/늘려/키워/줄여/작게/볼륨 올려 — 전화 벨소리 미변경) */
+  if (/(?:음성|대화|안내|목소리|소리|볼륨|음량|배경음악|음악)/.test(low) && /(?:크게|키워|올려|늘려|높여|최대|더\s*크|작게|줄여|낮춰|내려|최소|반으로|50%)/.test(low) && !/견인|구난|까지|요금|거리/.test(low)) {
+    awaiting = '';
+    var isBgm = /배경음악|음악|노래/.test(low);
+    var isUp = /크게|키워|올려|늘려|높여|최대|더\s*크/.test(low);
+    var isMax = /최대|만땅|100%/.test(low);
+    var isHalf = /반으로|절반|50%/.test(low);
+    if (isBgm) {
+      if (typeof rkTvVolStep === 'function') rkTvVolStep(isUp ? 2 : -2);
+      var bMsg = '🎵 배경음악 볼륨을 조절했어요.';
+      addBub('ai', bMsg);
+      say(bMsg);
+      return;
+    }
+    var nv = isMax ? rkSetVoiceVol(1) : (isHalf ? rkSetVoiceVol(0.5) : rkVoiceVolStep(isUp ? 1 : -1));
+    var vMsg = '🗣️ 음성 안내 볼륨을 ' + Math.round(nv * 100) + '%로 ' + (isUp ? '키웠어요.' : '줄였어요.') + '\n(핸드폰 전화 벨소리는 건드리지 않고 그대로 유지됩니다)';
+    addBub('ai', vMsg);
+    say('음성 안내 볼륨을 ' + Math.round(nv * 100) + '퍼센트로 맞췄습니다.');
     return;
   }
 
