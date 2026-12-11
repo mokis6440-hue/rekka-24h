@@ -27023,17 +27023,19 @@ function rkTvVolSet(v, quiet) {
 }
 /* v69(#29611 · #29623) — 10% 아래는 1%씩, 그 위는 2%·5%·10%씩 (폰 스피커에서 너무 크지 않게) */
 function rkTvStepSize(vol) {
-  if (vol < 0.10) return 0.01;
-  if (vol < 0.30) return 0.02;
-  if (vol < 0.60) return 0.05;
+  if (vol < 0.30) return 0.05;
   return 0.10;
 }
 function rkTvVolStep(dir, quiet) {
   rkTv.dir = dir > 0 ? 'up' : 'down';
   rkTv.dirAt = Date.now();
-  var step = rkTvStepSize(rkBgm.vol);
-  var next = rkBgm.vol + (dir > 0 ? step : -step);
-  next = Math.round(next * 100) / 100;          /* 1% 단위로 딱 떨어지게 */
+  var cur = Number(rkBgm.vol || 0);
+  var step = rkTvStepSize(cur);
+  var next;
+  if (dir > 0 && cur < 0.05) next = 0.05;
+  else if (dir < 0 && cur <= 0.05) next = 0.01;
+  else next = cur + (dir > 0 ? step : -step);
+  next = Math.round(next * 100) / 100;
   return rkTvVolSet(next, quiet);
 }
 
