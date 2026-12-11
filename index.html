@@ -8421,6 +8421,11 @@
   .lang-line .lang-tap:active { opacity: .72; }
   .lang-line .lang-pill { border: 0; font-family: inherit; cursor: pointer; }
   .lang-line .lang-pill:active { transform: scale(.96); }
+  /* v496 — 다국어 안내 카드의 언어 탭 */
+  .bfg-langs { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 9px; }
+  .bfg-lang { padding: 5px 10px; border: 1px solid #c7d2fe; border-radius: 999px; background: #eef2ff; color: #3730a3; font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .bfg-lang.on { background: linear-gradient(135deg, #4f46e5, #4338ca); border-color: #4338ca; color: #fff; box-shadow: 0 2px 7px rgba(67, 56, 202, .28); }
+  .bfg-lang:active { transform: scale(.97); }
   .lang-line .lang-tx {
     min-width: 0;
     flex: 1 1 auto;
@@ -12859,6 +12864,7 @@
           <button type="button" class="rg-x" onclick="closeBfGuide()" aria-label="사용방법 안내 닫기">✕</button>
         </div>
         <p class="rg-sub" id="bfg-sum" style="margin:0 0 8px;"></p>
+        <div class="bfg-langs" id="bfg-langs" role="group" aria-label="안내 언어" hidden></div>
         <ol class="bfg-steps" id="bfg-steps"></ol>
         <p class="bfg-tip" id="bfg-tip"></p>
         <div class="bfg-acts">
@@ -14247,7 +14253,49 @@ var BF_GUIDE = {
             '🌐 ‘Auto Translate’ 버튼이나 “자동 번역”·“외국어 번역”·“번역 사용법”이라고 말하면 이 안내가 바로 열립니다.'],
     tip: '외국인 고객·기사에게 견적·출동 안내를 보낼 때 그대로 쓰시면 됩니다. 아래 📷 사진 번역으로 간판을 찍어 보세요.',
     runLabel: '🎙️ 말로 바로 번역 실행', run: function () { startListening(); },
-    alt: {label: '📷 사진 번역', run: function () { rkCamOpen('photo'); }}},
+    alt: {label: '📷 사진 번역', run: function () { rkCamOpen('photo'); }},
+    langs: {
+      ko: {label: '한국어', title: '외국어 자동번역 사용방법',
+        sum: '영어 · 中文 · 日本語 · Tiếng Việt — 말·글·사진을 5개국어로 바로 통역합니다.',
+        steps: ['🎙️ 말로 물어보면 5개국어(한국어·영어·중국어·일본어·베트남어)로 자동 통역해 답합니다.',
+                '💬 글로 적으면 상대 언어로 번역해 문자·카톡으로 바로 보낼 수 있습니다(예: “10분 뒤 도착합니다 영어로 번역해줘”).',
+                '📷 외국어 간판·메뉴판·안내문·부품 사진은 찍기만 하면 글자를 읽어 한국어로 번역·음성 안내합니다.',
+                '🌐 ‘Auto Translate’ 버튼이나 “자동 번역”·“외국어 번역”·“번역 사용법”이라고 말하면 이 안내가 바로 열립니다.'],
+        tip: '외국인 고객·기사에게 견적·출동 안내를 보낼 때 그대로 쓰시면 됩니다. 아래 📷 사진 번역으로 간판을 찍어 보세요.',
+        runLabel: '🎙️ 말로 바로 번역 실행', altLabel: '📷 사진 번역'},
+      en: {label: 'English', title: 'Auto Translate — how to use',
+        sum: 'Speak, type or take a photo — auto-interpreted in 5 languages (Korean · English · Chinese · Japanese · Vietnamese).',
+        steps: ['🎙️ Just speak your question. We interpret and answer in 5 languages.',
+                '💬 Type it and we translate into the other language, ready to send by SMS or KakaoTalk.',
+                '📷 Photograph a foreign sign, menu or notice — we read it and translate it into Korean.',
+                '🌐 Tap “Auto Translate” or say “auto translate” / “foreign language” to open this guide anytime.'],
+        tip: 'Use it to send towing quotes and arrival notices to foreign customers or drivers. Try 📷 Photo translation below.',
+        runLabel: '🎙️ Start voice translation', altLabel: '📷 Photo translation'},
+      zh: {label: '中文', title: '自动翻译 使用方法',
+        sum: '语音、文字、拍照 — 5国语言（韩·英·中·日·越）自动翻译。',
+        steps: ['🎙️ 直接用语音提问，自动翻译成5国语言并回答。',
+                '💬 输入文字即可翻译成对方语言，并可直接发送短信或KakaoTalk。',
+                '📷 拍摄外语招牌、菜单或说明文，自动识别并翻译成韩语。',
+                '🌐 点击“Auto Translate”或说“自动翻译”即可打开本指南。'],
+        tip: '向外国客户或司机发送拖车报价、到达通知时可直接使用。请点下面的 📷 拍照翻译试一试。',
+        runLabel: '🎙️ 开始语音翻译', altLabel: '📷 拍照翻译'},
+      ja: {label: '日本語', title: '自動翻訳の使い方',
+        sum: '音声・文字・写真 — 5か国語（韓・英・中・日・越）に自動通訳します。',
+        steps: ['🎙️ 音声で質問すると、5か国語に自動通訳して答えます。',
+                '💬 文字で入力すると相手の言語に翻訳し、SMS・KakaoTalkですぐ送れます。',
+                '📷 外国語の看板・メニュー・案内を撮影すると、読み取って韓国語に翻訳します。',
+                '🌐 「Auto Translate」を押すか「自動翻訳」と言えば、この案内が開きます。'],
+        tip: '外国のお客様やドライバーに料金・到着案内を送るときにそのまま使えます。下の 📷 写真翻訳もお試しください。',
+        runLabel: '🎙️ 音声翻訳を開始', altLabel: '📷 写真翻訳'},
+      vi: {label: 'Tiếng Việt', title: 'Cách dùng Tự động dịch',
+        sum: 'Nói, nhập hoặc chụp ảnh — tự động phiên dịch 5 ngôn ngữ (Hàn · Anh · Trung · Nhật · Việt).',
+        steps: ['🎙️ Chỉ cần nói câu hỏi — ứng dụng phiên dịch và trả lời bằng 5 ngôn ngữ.',
+                '💬 Nhập văn bản để dịch sang ngôn ngữ kia và gửi ngay bằng SMS hoặc KakaoTalk.',
+                '📷 Chụp biển hiệu, thực đơn hoặc thông báo tiếng nước ngoài — ứng dụng đọc và dịch sang tiếng Hàn.',
+                '🌐 Nhấn “Auto Translate” hoặc nói “tự động dịch” để mở hướng dẫn này.'],
+        tip: 'Dùng khi gửi báo giá kéo xe và thông báo giờ đến cho khách hoặc tài xế nước ngoài. Hãy thử 📷 dịch bằng ảnh bên dưới.',
+        runLabel: '🎙️ Bắt đầu dịch bằng giọng nói', altLabel: '📷 Dịch bằng ảnh'}
+    }},
   faq: {ico: '❓', name: 'FAQ', sum: '자주 묻는 질문과 요금·서류 안내를 한 번에 봅니다.',
     steps: ['상세 안내 창이 열리면 궁금한 항목을 골라 주세요.', '요금·보험·서류·현장 작업 안내를 바로 볼 수 있어요.', '각 항목의 버튼으로 계산기·전화·서류를 바로 실행합니다.'],
     tip: '찾기 어려우면 검색창에 “야간 할증”처럼 단어만 넣어 보세요.', run: function () { rkOpenMenu(); }}
@@ -14258,13 +14306,34 @@ function openBfGuide(key) {
   var box = document.getElementById('bf-guide-sheet');
   if (!g || !box) return;
   bfGuideKey = key;
+  /* v496 — 다국어 안내 카드(외국어 자동번역)는 기기 언어에 맞는 탭으로 시작한다 */
+  if (g.langs) {
+    var want = 'ko';
+    try {
+      var nl = String(navigator.language || '').toLowerCase();
+      want = /^ko/.test(nl) ? 'ko' : (/^zh/.test(nl) ? 'zh' : (/^ja/.test(nl) ? 'ja' : (/^vi/.test(nl) ? 'vi' : 'en')));
+    } catch (eL0) { want = 'ko'; }
+    bfGuideLang = g.langs[want] ? want : (g.langs.ko ? 'ko' : Object.keys(g.langs)[0]);
+  } else bfGuideLang = '';
+  bfgRender();
+  try { rkCloseOtherSheets(''); } catch (e2) {}
+  box.hidden = false;
+  try { box.querySelector('.rg-card').scrollTop = 0; } catch (e3) {}
+  if (window.__rkStat) { try { window.__rkStat('bf_guide', key); } catch (e4) {} }
+}
+var bfGuideLang = '';
+/* 카드 내용 그리기 — 언어 탭을 누르면 같은 카드가 그 언어로 다시 그려진다 */
+function bfgRender() {
+  var g = BF_GUIDE[bfGuideKey];
+  if (!g) return;
+  var L = (g.langs && g.langs[bfGuideLang]) || g;
   try {
     document.getElementById('bfg-ico').textContent = g.ico;
-    document.getElementById('bfg-title').textContent = g.name + ' 사용방법';
-    document.getElementById('bfg-sum').textContent = g.sum || '';
+    document.getElementById('bfg-title').textContent = L.title || (g.name + ' 사용방법');
+    document.getElementById('bfg-sum').textContent = L.sum || g.sum || '';
     var ol = document.getElementById('bfg-steps');
     ol.innerHTML = '';
-    (g.steps || []).forEach(function (s, i) {
+    (L.steps || g.steps || []).forEach(function (s, i) {
       var li = document.createElement('li');
       var n = document.createElement('i');
       n.textContent = String(i + 1);
@@ -14273,30 +14342,36 @@ function openBfGuide(key) {
       ol.appendChild(li);
     });
     var tip = document.getElementById('bfg-tip');
-    tip.textContent = g.tip || '';
-    tip.hidden = !g.tip;
+    tip.textContent = L.tip || g.tip || '';
+    tip.hidden = !(L.tip || g.tip);
     var run = document.getElementById('bfg-run');
     if (run) {
       run.hidden = !(typeof g.run === 'function');
-      run.textContent = g.runLabel || ('▶ 바로 실행하기 · ' + g.name);
+      run.textContent = L.runLabel || g.runLabel || ('▶ 바로 실행하기 · ' + g.name);
     }
     var alt = document.getElementById('bfg-alt');
     if (alt) {
       var hasAlt = !!(g.alt && typeof g.alt.run === 'function');
       alt.hidden = !hasAlt;
-      if (hasAlt) alt.textContent = g.alt.label || '📷 사진 번역';
+      if (hasAlt) alt.textContent = L.altLabel || (g.alt && g.alt.label) || '📷 사진 번역';
+    }
+    var lbox = document.getElementById('bfg-langs');
+    if (lbox) {
+      var codes = g.langs ? Object.keys(g.langs) : [];
+      lbox.hidden = !codes.length;
+      lbox.innerHTML = '';
+      codes.forEach(function (c) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'bfg-lang' + (c === bfGuideLang ? ' on' : '');
+        b.textContent = g.langs[c].label || c;
+        b.setAttribute('aria-pressed', c === bfGuideLang ? 'true' : 'false');
+        b.onclick = function () { bfGuideLang = c; bfgRender(); try { b.blur(); } catch (eB) {} };
+        lbox.appendChild(b);
+      });
     }
   } catch (e) {}
-  try { rkCloseOtherSheets(''); } catch (e2) {}
-  box.hidden = false;
-  try { box.querySelector('.rg-card').scrollTop = 0; } catch (e3) {}
-  if (window.__rkStat) { try { window.__rkStat('bf_guide', key); } catch (e4) {} }
 }
-function closeBfGuide() {
-  var b = document.getElementById('bf-guide-sheet');
-  if (b) b.hidden = true;
-}
-/* 이용방법 설명서에서 누르면 실제 안내 카드를 띄워 보여 준다 */
 function openBfGuideDemo() { openBfGuide('cust'); }
 /* v496 — 이용방법 설명서의 'AI 음성 볼륨' 항목 → 음성대화 안내 카드(볼륨 50%·전화 볼륨과 별개) */
 function openBfGuideVoice() { openBfGuide('voice'); }
