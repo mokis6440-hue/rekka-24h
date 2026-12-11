@@ -11868,6 +11868,31 @@
     opacity: .9;
   }
   .cam-hear[hidden] { display: none; }
+  /* ══ v510 — 촬영 즉시 폰 갤러리(다운로드) 자동 저장을 알리는 짧은 토스트 ══ */
+  .cam-save-toast {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    z-index: 6;
+    max-width: calc(100% - 24px);
+    padding: 8px 13px;
+    border-radius: 999px;
+    background-color: transparent; background-image: linear-gradient(rgba(16, 185, 129, .93), rgba(5, 150, 105, .93));
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: -.3px;
+    line-height: 1.35;
+    text-align: center;
+    word-break: keep-all;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .38);
+    transform: translateX(-50%) translateY(6px);
+    opacity: 0;
+    transition: opacity .22s ease, transform .22s ease;
+    pointer-events: none;
+  }
+  .cam-save-toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .cam-save-toast[hidden] { display: none; }
   .cam-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   @media (max-height: 640px) {
     .cam-shutter { height: 50px; font-size: 15px; }
@@ -14187,7 +14212,7 @@
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>1. 📷 사진·동영상 찍기 &amp; 분석 메뉴 (5가지)</b><br>
         글 입력칸 오른쪽 <b>📷 아이콘</b>을 누르면 <b>5가지</b> 중 고를 수 있습니다.<br>
-        • <b>📷 카메라 열기</b>: 앱 전용 현장 카메라가 열립니다. <b>사진/동영상</b> 전환, <b>🕒 타임마크(시간·위치 각인) ON/OFF</b>, <b>🎤 음성 촬영 대기</b>(말로 촬영·정지) 지원 — <b>“동영상”·“카메라”라고 말하면 사진↔동영상 모드도 바로 전환</b>(사진 모드에서 “동영상”, 동영상 모드에서 “카메라”·“사진”).<br>
+        • <b>📷 카메라 열기</b>: 앱 전용 현장 카메라가 열립니다. <b>사진/동영상</b> 전환, <b>🕒 타임마크(시간·위치 각인) ON/OFF</b>, <b>🎤 음성 촬영 대기</b>(말로 촬영·정지) 지원 — <b>“동영상”·“카메라”라고 말하면 사진↔동영상 모드도 바로 전환</b>(사진 모드에서 “동영상”, 동영상 모드에서 “카메라”·“사진”). <b>촬영한 사진·동영상은 폰 갤러리(다운로드)에도 자동 저장</b>됩니다(<code>rekka_날짜_시각.jpg</code>).<br>
         • <b>용도 칩</b>: 카메라 위쪽 <b>✨ 자동(만능) | 🚗 사고·차량 | 🏢 간판·사물 | 📄 문서·등록증 | 🌐 번역</b> — 기본은 <b>자동</b>이라 사고차 안내·특이사항 없이 <b>무엇이든 찍으면 AI가 알아서 분석·번역</b>하고, <b>🚗 사고·차량</b>을 골랐을 때만 사고차 촬영 기준·특이사항이 뜨며, 말로 “사고 모드”·“문서 모드”·“번역 모드”라고 해도 바로 바뀝니다.<br>
         • <b>📸 지금 촬영하기</b>: 휴대폰 기본 카메라로 찍어 대화창에 바로 첨부.<br>
         • <b>🖼️ 갤러리에서 보내기</b>: 이미 찍어 둔 사진을 골라 첨부.<br>
@@ -16255,6 +16280,8 @@ function bfgFeedback() {
         <img id="cam-shot-img" alt="촬영한 현장 사진" hidden>
         <video id="cam-playback" controls playsinline hidden aria-label="촬영한 동영상 미리보기"></video>
       </div>
+      <!-- v510 — 촬영 즉시 갤러리(다운로드) 자동 저장 안내 토스트 -->
+      <div class="cam-save-toast" id="cam-save-toast" hidden aria-live="polite"></div>
       <span class="cam-badge" id="cam-rec-badge" hidden><i class="cam-dot" aria-hidden="true"></i><span id="cam-rec-cap"></span><span id="cam-rec-time">00:00</span></span>
       <div class="cam-msg" id="cam-msg" hidden>
         <span class="cm-ico" id="cam-msg-ico" aria-hidden="true">📷</span>
@@ -27012,6 +27039,50 @@ function rkCamDur(ms) {
   var t = Math.max(0, Math.round(ms / 1000));
   return rkCamP2(Math.floor(t / 60)) + ':' + rkCamP2(t % 60);
 }
+
+/* ══ v510 — 촬영한 사진·동영상을 폰 갤러리(다운로드)에 자동 저장 ══
+   셔터를 누르면 앱 안의 분석·전송 흐름은 그대로 두고, 같은 파일을 <a download>로 한 번 더 내보낸다.
+   파일 이름은 안드로이드·갤러리에서 잘 읽히도록 영문·숫자만 쓴다: rekka_YYYYMMDD_HHMMSS.jpg / .webm / .mp4 */
+var rkCamSaveT = null;
+function rkCamSaveName(ext) { return 'rekka_' + rkCamStamp() + (ext || '.jpg'); }
+function rkCamSaveChip(msg) {
+  var el = rkCamEl('cam-save-toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.hidden = false;
+  if (rkCamSaveT) { clearTimeout(rkCamSaveT); rkCamSaveT = null; }
+  setTimeout(function () { try { el.classList.add('on'); } catch (e) {} }, 20);
+  rkCamSaveT = setTimeout(function () {
+    rkCamSaveT = null;
+    try { el.classList.remove('on'); } catch (e) {}
+    setTimeout(function () {
+      if (rkCamSaveT) return;
+      try { el.hidden = true; el.textContent = ''; } catch (e2) {}
+    }, 260);
+  }, 2400);
+}
+function rkCamAutoSave(blob, ext) {
+  if (!blob) return '';
+  var name = rkCamSaveName(ext);
+  var url = '';
+  try {
+    url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    a.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+    (document.body || document.documentElement).appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {}
+      try { URL.revokeObjectURL(url); } catch (e2) {}
+    }, 8000);
+  } catch (e) { return ''; }
+  rkCamSaveChip('📸 갤러리(다운로드)에 자동 저장되었습니다');
+  if (!rkCamIsOpen()) { try { setToast('📸 갤러리(다운로드)에 자동 저장되었습니다'); } catch (e3) {} }
+  return name;
+}
 function rkCamIsOpen() { var sh = rkCamEl('cam-sheet'); return !!(sh && !sh.hidden); }
 
 /* ── 명령어 판별 — "카메라"·"사진 촬영"·"동영상"처럼 짧게만 말해도 열리되,
@@ -27470,6 +27541,8 @@ function rkCamShoot() {
     var file = null;
     try { file = new File([blob], name, { type: 'image/jpeg', lastModified: Date.now() }); } catch (e) { file = null; }
     if (!file) { try { blob.name = name; file = blob; } catch (e2) { file = blob; } }
+    /* v510 — 촬영 즉시 폰 갤러리(다운로드)에도 한 벌 저장한다 (기본 동작, 끄는 토글 없음) */
+    try { rkCamAutoSave(blob, '.jpg'); } catch (eS) {}
     rkCamUsePhoto(file, name, stamped);
   };
   if (cv.toBlob) cv.toBlob(take, 'image/jpeg', 0.9);
@@ -27720,6 +27793,8 @@ function rkCamRecDone() {
   catch (e) { file = blob; }
   var url = '';
   try { url = URL.createObjectURL(blob); } catch (e) {}
+  /* v510 — 녹화가 끝나면 영상도 폰 갤러리(다운로드)에 자동 저장한다 */
+  try { rkCamAutoSave(blob, ext); } catch (eS) {}
   rkCamShot({ kind: 'video', file: file, blob: blob, url: url, name: name, mime: mime, durMs: ms });
   try { if (window.__rkStat) window.__rkStat('cam_video', '동영상'); } catch (e) {}
   try { rkCamCompStop(); } catch (eC) {}
