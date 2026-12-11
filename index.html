@@ -18623,6 +18623,7 @@ function rkAiShow(j) {
   if (intent === 'partner') { rkAiRun(cmd || '출동 업체 등록'); return; }
   if (intent === 'search') { rkAiRun(cmd || '검색'); return; }
   if (!reply) return;
+  try { reply = rkSmsTruthFix(reply); } catch (eSmsFx) {}
   var _bub = addBub('ai', reply);                         /* addBub 이 대화 기억에도 남긴다 */
   try { if (typeof rkKoBridge === 'function') rkKoBridge(reply); } catch (eKoSh) {}
   try { rkAiExtras(_bub, j); } catch (eEx) {}
@@ -26698,7 +26699,7 @@ function rkSmsTruthFix(t) {
   if (!rkSmsJustOpened(30000)) return s;
   if (!/문자|메시지|sms/i.test(s)) return s;
   if (!/(전송|발송|보냈|보냄|전달)/.test(s)) return s;
-  return '문자 창만 열었습니다. 전송 버튼은 직접 눌러 주세요. (아직 전송 전이에요) 가끔 오해하시는 부분이라 제가 정확히 말씀드렸어요.';
+  return '문자 창만 열었습니다. 전송 버튼은 직접 눌러 주세요. (아직 전송 전이에요)';
 }
 
 /* ══ v513 — ② 외국인이 말하면 자동 한국어 통역 자막 ══
