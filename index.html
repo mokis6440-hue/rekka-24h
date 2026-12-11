@@ -10307,7 +10307,7 @@
     background-image: linear-gradient(135deg, #f2fff7 0%, #eafcff 100%); font-family: inherit; text-align: left; cursor: pointer;
     box-shadow: 0 2px 8px rgba(3, 199, 90, 0.10); }
   .shop-search-cta:active { transform: translateY(1px); }
-  .shop-search-cta .ssc-ico { font-size: 16px; line-height: 1; }   /* v495 — 🔍 → 🏢 (업체 등록 배너: 검색창처럼 보이지 않게) */
+  .shop-search-cta .ssc-ico { font-size: 16px; line-height: 1; }   /* v495 — 등록 배너: 🔍 → 📷 (검색창처럼 보이지 않게) */
   .shop-search-cta .ssc-tx { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
   .shop-search-cta .ssc-tx b { font-size: 14.5px; font-weight: 900; color: #065f46; letter-spacing: -0.3px; }
   .shop-search-cta .ssc-tx i { font-size: 11.5px; font-weight: 700; color: #0f766e; font-style: normal;
@@ -12799,9 +12799,9 @@
     </div>
 
     <!-- v486 — 🔍 업체·매장 검색 탭 (네이버처럼 등록 업체 먼저) -->
-    <button type="button" class="shop-search-cta" id="shop-search-cta" onclick="openPartnerReg()" aria-label="업체·고객등록 — 탭하면 바로 등록 화면이 열립니다. 업종 무관, 사업자등록증·자동차등록증만 준비하시면 자동 입력·분류됩니다">
-      <span class="ssc-ico" aria-hidden="true">🏢</span>
-      <span class="ssc-tx"><b>업체·고객등록</b><i>분식·식당·카페·미용실·약국·정비·렉카… 등록 업체 먼저</i></span>
+    <button type="button" class="shop-search-cta" id="shop-search-cta" onclick="openPartnerRegCam(event)" aria-label="사진 한 장으로 업체·고객등록 — 탭하면 등록 화면과 함께 등록증 사진 찍기가 바로 열립니다. 취소해도 등록 화면은 그대로 열려 있어 갤러리·음성·직접 입력으로 등록할 수 있습니다">
+      <span class="ssc-ico" aria-hidden="true">📷</span>
+      <span class="ssc-tx"><b>사진 한 장으로 업체·고객등록</b></span>
       <span class="ssc-arw" aria-hidden="true">›</span>
     </button>
 
@@ -45861,6 +45861,15 @@ function openPartnerReg(voice) {
 function closePartnerReg() {
   var box = custE('partner-reg-sheet');
   if (box) box.hidden = true;
+}
+/* v495 — 메인 초록 배너 '📷 사진 한 장으로 업체·고객등록'
+   탭 한 번에 ① 등록 시트를 열고 ② 같은 클릭 안에서 등록증 카메라를 바로 연다(원터치).
+   촬영을 취소해도 등록 시트는 열려 있어 갤러리·음성·수동 입력으로 이어갈 수 있다. */
+function openPartnerRegCam(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  try { openPartnerReg(); } catch (e) {}
+  try { rkOcrPick('partner', 'cam'); } catch (e2) { try { rkPhotoPick('partner', 'cam'); } catch (e3) {} }
+  return false;
 }
 /* v491 — 등록 시트 상단 🔍 업체·매장 검색하기 : 등록 화면 → 검색 화면으로 전환 */
 function regToSearch() {
