@@ -43746,10 +43746,16 @@ function rkRegsSorted(a) {
   });
   return b;
 }
-function rkRegsMou(i) {
-  var a = rkRegsLoad();
-  i = parseInt(i, 10);
-  if (!(i >= 0) || i >= a.length) return;
+/* ⭐ MOU 표시 — 목록은 매번 JSON 을 새로 읽으므로 위치(번호) 대신 업체 키로 찾는다 */
+function rkRegsMouKey(r) {
+  return String((r && (r.no || r.name || r.truck)) || '').replace(/\s+/g, '');
+}
+function rkRegsMou(k) {
+  var key = String(k == null ? '' : k);
+  try { key = decodeURIComponent(key); } catch (eDec) {}
+  var a = rkRegsLoad(), i = -1, j;
+  for (j = 0; j < a.length; j++) { if (rkRegsMouKey(a[j]) === key) { i = j; break; } }
+  if (i < 0 || !(i < a.length)) return;
   a[i].mou = !a[i].mou;
   rkRegsSave(a);
   rkRegsRender();
@@ -43769,11 +43775,11 @@ function rkRegsRender() {
   if (n) n.textContent = q ? (shown.length + '/' + a.length + '곳') : (a.length + '곳');
   if (box) box.hidden = !a.length;
   if (!list) return;
-  var raw = rkRegsLoad(), MAX = 40;
+  var MAX = 40;
   list.innerHTML = shown.slice(0, MAX).map(function (r) {
-    var i = raw.indexOf(r);
+    var key = encodeURIComponent(rkRegsMouKey(r));
     return '<div class="rg-regs-item">'
-      + '<button type="button" class="ri-mou' + (r.mou ? ' on' : '') + '" onclick="rkRegsMou(' + i + ')" aria-label="MOU 공식 협력업체 1순위로 표시" title="MOU 공식 협력업체 1순위">⭐</button>'
+      + '<button type="button" class="ri-mou' + (r.mou ? ' on' : '') + '" onclick="rkRegsMou(\'' + key + '\')" aria-label="MOU 공식 협력업체 1순위로 표시" title="MOU 공식 협력업체 1순위">⭐</button>'
       + '<span class="ri-name">' + custEsc(r.name || '(상호 없음)') + '</span>'
       + (r.kind ? '<span class="ri-kind">' + custEsc(r.kind) + '</span>' : '')
       + (r.area ? '<span class="ri-kind">' + custEsc(r.area) + '</span>' : '')
