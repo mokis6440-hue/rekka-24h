@@ -13173,7 +13173,7 @@
     position: absolute; left: 0; right: 0; top: 34px; z-index: 5;
     margin: 0; padding: 0 14px; background: none !important; border: 0 !important;
     color: #fff; font-size: 11.5px; font-weight: 800; line-height: 1.5;
-    letter-spacing: -.2px; text-align: center; word-break: keep-all; pointer-events: none;
+    letter-spacing: -.2px; text-align: center; word-break: keep-all; overflow-wrap: anywhere; pointer-events: none;
     text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 0 6px rgba(0, 0, 0, .85), 0 2px 10px rgba(0, 0, 0, .7);
   }
   #cam-sheet .cam-vf-guide b { color: #fff; font-weight: 900; text-shadow: inherit; }
@@ -39883,6 +39883,7 @@ function rkCloseOtherSheets(keep) {
   try { if (keep !== 'feedback') { var fbs = document.getElementById('rk-fb-sheet'); if (fbs) fbs.hidden = true; } } catch (e) {}
   try { if (keep !== 'fleet') { var fls = document.getElementById('rk-fleet-sheet'); if (fls) fls.hidden = true; } } catch (e) {}
   try { if (keep !== 'admin') { var ads = document.getElementById('admin-sheet'); if (ads) ads.hidden = true; } } catch (e) {}
+  try { if (keep !== 'dsp') { var dss = document.getElementById('dsp-sheet'); if (dss) dss.hidden = true; } } catch (eDsp) {}
 }
 
 /* 창을 실제로 연다 — 채팅에는 무엇을 열었는지 한 줄 남긴다 */
@@ -43827,7 +43828,7 @@ updateReportPreview();
          사진 인식은 기다리는 시간이 길어서 60초로는 부족하다 — 5분을 준다. */
       var regEl = document.getElementById('partner-reg-sheet'), crel = document.getElementById('customer-reg-sheet');
       if ((regEl && !regEl.hidden) || (crel && !crel.hidden)) return 300000;
-      var longIds = ['cam-sheet', 'sign-sheet', 'doc-pick-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'rk-fleet-sheet', 'admin-sheet', 'rk-fb-sheet', 'guide-sheet', 'qimg-sheet', 'loc-sheet'];
+      var longIds = ['cam-sheet', 'sign-sheet', 'doc-pick-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'rk-fleet-sheet', 'admin-sheet', 'rk-fb-sheet', 'guide-sheet', 'qimg-sheet', 'loc-sheet', 'dsp-sheet'];
       for (var i = 0; i < longIds.length; i++) {
         var el = document.getElementById(longIds[i]);
         if (el && !el.hidden) return 60000;
@@ -52418,7 +52419,11 @@ function dspReload() {
       dspRender();
     }).catch(function () { if (msg) msg.textContent = '서버에 연결하지 못했어요(전화선 확인).'; });
   if (rkDsp.timer) clearInterval(rkDsp.timer);
-  rkDsp.timer = setInterval(function () { if (!dspEl('dsp-sheet').hidden) dspReload(); }, 30000);
+  rkDsp.timer = setInterval(function () {
+    if (dspEl('dsp-sheet').hidden) return;
+    try { if (window.__rkIdleReset) window.__rkIdleReset(); } catch (eIdle) {}   /* 관제를 보는 동안 창이 스스로 닫히지 않게 */
+    dspReload();
+  }, 30000);
 }
 function dspEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function dspRows() {
