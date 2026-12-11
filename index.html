@@ -52240,12 +52240,18 @@ function prtSubPick(btn) {
   prtSubSync();
   try { setToast(rkPrtSub ? ('🏷️ 세부 업종 ‘' + rkPrtSub + '’(으)로 골랐어요. 저장하면 대표님 관제 필터에 그대로 걸립니다.') : '세부 업종을 비웠어요.'); } catch (e) {}
 }
-/* 글자에서 세부 업종 찾기 — 사업자등록증 OCR·음성·장비칸에 함께 쓴다 */
+/* 글자에서 세부 업종 찾기 — 사업자등록증 OCR·음성·장비칸에 함께 쓴다
+   ‘배터리·열쇠’처럼 두 가지가 섞인 이름은 짐작하지 않고 비워 둔다(사장님이 1탭으로 고른다) */
 function rkPrtSubAuto(text) {
   var t = String(text || '');
   if (!t) return '';
   var m = dspCatOf({ kind: t });
-  return m.sub || '';
+  if (!m.cat || !m.sub) return '';
+  var c = dspCatByKey(m.cat);
+  if (!c || !c.subs) return m.sub;
+  var hits = 0, i;
+  for (i = 0; i < c.subs.length; i++) if (c.subs[i].re && c.subs[i].re.test(t)) hits++;
+  return hits > 1 ? '' : m.sub;
 }
 function prtSubOnKind() {
   var c = prtSubCatEntry();

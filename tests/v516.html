@@ -18,6 +18,15 @@
 (function () {
   var fr = document.getElementById('app');
   var Q = new URLSearchParams(location.search);
+  /* ?clear=1 — 이전 버전 검증에서 이 브라우저에 남은 기사용 위치상태만 지운다 */
+  if (Q.get('clear')) {
+    try {
+      var w0 = fr.contentWindow;
+      w0.addEventListener('load', function () {
+        try { w0.localStorage.removeItem('rk-driver-loc-v1'); w0.location.reload(); } catch (e) {}
+      }, { once: true });
+    } catch (e0) {}
+  }
   function W() { try { return fr.contentWindow; } catch (e) { return null; } }
   function D() { try { return fr.contentDocument; } catch (e) { return null; } }
   function keep() {
