@@ -10078,6 +10078,38 @@
     font-size: 10.5px; font-weight: 800; color: #166534; word-break: keep-all; }
   .rg-ocr-sum .os-chip b { font-weight: 900; color: #15803d; }
   .rg-ocr-sum .os-hint { display: block; margin-top: 6px; font-size: 10.5px; font-weight: 800; color: #15803d; word-break: keep-all; }
+  /* ══ v491 — 최상단 📷 사진 찍기 · 🖼️ 갤러리 (업종 무관 · 자동 입력·분류) | 연락처 필수 표시 ══ */
+  .rg-hero { border-color: #f6c98a; }
+  .prt-card .rg-hero { border-color: #f6c98a; }
+  .rg-hero-guide { margin: 0 0 9px; text-align: center; }
+  .rg-hero-line { font-size: 13.2px; font-weight: 900; letter-spacing: -0.5px; color: #7c3f06; line-height: 1.45; word-break: keep-all; }
+  .rg-hero-badge { display: inline-block; margin-right: 1px; padding: 2px 7px 3px; border-radius: 999px;
+    background-image: linear-gradient(#f59e0b, #d97706); color: #fff; font-size: 10.5px; font-weight: 900;
+    letter-spacing: -0.2px; box-shadow: 0 2px 6px rgba(180, 83, 9, 0.28); }
+  .rg-hero-sub { margin-top: 4px; font-size: 12px; font-weight: 900; color: #b45309; letter-spacing: -0.3px; word-break: keep-all; }
+  .rg-hero-mini { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #f2d7ae; font-size: 10.5px; font-weight: 800; color: #8a6540; word-break: keep-all; }
+  .rg-hero-mini b { color: #b91c1c; }
+  .rg-hero-btn { min-height: 60px; font-size: 14.5px; letter-spacing: -0.5px; }
+  .rg-hero-search { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+    margin: 0 0 9px; padding: 11px 13px; border: 1.5px solid #bae6fd; border-radius: 13px;
+    background-image: linear-gradient(#f0f9ff, #e0f2fe); color: #0b5570; font-family: inherit;
+    font-size: 12.5px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
+  .rg-hero-search .rhs-r { font-size: 10.5px; font-weight: 800; color: #0369a1; opacity: 0.92; }
+  .rg-hero-search:active { transform: translateY(1px); }
+  .rg-hero-split { margin: 0 0 9px; }
+  .rg-hero-splittx { margin: 0 0 6px; font-size: 10.5px; font-weight: 800; color: #8a6540; line-height: 1.5; word-break: keep-all; }
+  .rg-hero-splittx b { color: #7c3f06; font-weight: 900; }
+  .rg-hero-fleet { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+    padding: 11px 13px; border: 1.5px solid #cbd5e1; border-radius: 13px;
+    background-image: linear-gradient(#f8fafc, #eef2f7); color: #1e293b; font-family: inherit;
+    font-size: 12.5px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
+  .rg-hero-fleet .rhs-r { font-size: 10.5px; font-weight: 800; color: #475569; }
+  .rg-hero-fleet:active { transform: translateY(1px); }
+  .rg-req { display: inline-block; margin-left: 4px; padding: 1px 6px 2px; border-radius: 999px;
+    background-image: linear-gradient(#ef4444, #b91c1c); color: #fff; font-size: 9.5px; font-weight: 900;
+    letter-spacing: -0.1px; vertical-align: 1px; box-shadow: 0 1px 4px rgba(185, 28, 28, 0.3); }
+  @keyframes rkReqMiss { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); } 50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.22); } }
+  input.req-miss { border-color: #dc2626 !important; animation: rkReqMiss 0.7s ease-in-out 3; }
   /* 🚗 차량 사진 1~4장 */
   .rg-photo { margin: 0 0 9px; padding: 10px 10px 9px; border: 1.5px solid #dbeafe; border-radius: 15px;
     background: linear-gradient(150deg, #f7fbff 0%, #ffffff 100%); }
@@ -10088,6 +10120,12 @@
   .rg-photo-n { padding: 2px 7px; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#e0f2fe, #e0f2fe); color: #0369a1; font-size: 10px; font-weight: 900; }
   .prt-card .rg-photo-n { background-color: transparent; background-image: linear-gradient(#fef3c7, #fef3c7); color: #b45309; }
   .rg-photo-sub { flex: 1; font-size: 9.8px; font-weight: 700; color: #7b93a2; text-align: right; word-break: keep-all; }
+  .rg-photo-guide { margin: 0 0 7px; padding: 6px 8px; border: 1px solid #dbeafe; border-radius: 10px;
+    background-image: linear-gradient(#f5faff, #eef6ff); font-size: 10.5px; font-weight: 800; color: #33506b;
+    line-height: 1.45; word-break: keep-all; text-align: center; }
+  .rg-photo-guide b { color: #0b5570; font-weight: 900; }
+  .prt-card .rg-photo-guide { border-color: #f3e2c4; background-image: linear-gradient(#fffdf7, #fff8ea); color: #7a5a34; }
+  .prt-card .rg-photo-guide b { color: #7c3f06; }
   .rg-photo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
   .rg-ph-item { position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; border: 1.5px solid #bae6fd; background-color: transparent; background-image: linear-gradient(#eef8ff, #eef8ff); }
   .rg-ph-item img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; }
@@ -12657,7 +12695,7 @@
     </div>
 
     <!-- v486 — 🔍 업체·매장 검색 탭 (네이버처럼 등록 업체 먼저) -->
-    <button type="button" class="shop-search-cta" id="shop-search-cta" onclick="openShopSearch()" aria-label="업체·고객등록 — 사업자등록증 한 장으로 등록하고, 상호·업종·지역으로 찾으면 등록된 업체·매장이 먼저 나옵니다">
+    <button type="button" class="shop-search-cta" id="shop-search-cta" onclick="openPartnerReg()" aria-label="업체·고객등록 — 탭하면 바로 등록 화면이 열립니다. 업종 무관, 사업자등록증·자동차등록증만 준비하시면 자동 입력·분류됩니다">
       <span class="ssc-ico" aria-hidden="true">🔍</span>
       <span class="ssc-tx"><b>업체·고객등록</b><i>분식·식당·카페·미용실·약국·정비·렉카… 등록 업체 먼저</i></span>
       <span class="ssc-arw" aria-hidden="true">›</span>
@@ -14030,7 +14068,7 @@ function closeGuideSheet() {
       <button type="button" class="cr-tab tip" id="cr-tab-tip" role="tab" aria-selected="false" onclick="crSwitchTab('tip')">🚨 사고 목격 제보</button>
     </div>
     <div class="cr-pane" id="cr-pane-car">
-    <p class="rg-sub">한 번 등록해 두면 다음부터 차량번호·연락처를 다시 적지 않고 <b>바로 출동 요청</b>만 누르면 됩니다. <b>등록증 사진 한 장</b>이면 자동으로 채워 드려요. 입력한 정보는 <b>이 폰에만</b> 저장되고 서버로 보내지 않습니다.</p>
+    <p class="rg-sub">한 번 등록해 두면 다음부터 차량번호·연락처를 다시 적지 않고 <b>바로 출동 요청</b>만 누르면 됩니다. <b>등록증 사진 한 장</b>이면 자동으로 채워 드려요. <b>연락처(전화번호)는 필수</b>입니다. 입력한 정보는 <b>이 폰에만</b> 저장되고 서버로 보내지 않습니다.</p>
 
     <div class="rg-saved" id="cr-saved" hidden>
       <div class="rg-saved-top"><span class="rg-saved-ttl">🚗 내 차 등록됨</span><button type="button" class="rg-saved-edit" onclick="custEditScroll()">✏️ 수정</button></div>
@@ -14064,8 +14102,9 @@ function closeGuideSheet() {
       <div class="rg-photo-head">
         <span class="rg-photo-ttl">🚗 차량 사진</span>
         <span class="rg-photo-n" id="cr-photo-n">0/4</span>
-        <span class="rg-photo-sub">앞·뒤·번호판 등 1~4장</span>
+        <span class="rg-photo-sub">앞·뒤·번호판 (1~4장)</span>
       </div>
+      <p class="rg-photo-guide">🚗 <b>차량은 자동차 사진</b> · 🏢 <b>업체는 매장 실사 사진</b> (1~4장)</p>
       <div class="rg-photo-grid" id="cr-photo-grid"></div>
       <div class="rg-photo-btns">
         <button type="button" class="rg-photo-btn" id="cr-photo-cambtn" onclick="rkPhotoPick('cust','cam')">📷 카메라로 촬영</button>
@@ -14100,7 +14139,7 @@ function closeGuideSheet() {
 
     <div class="rg-fields">
       <label class="rg-f" for="cr-name">고객 성함<input id="cr-name" type="text" autocomplete="name" maxlength="20" placeholder="예) 홍길동"></label>
-      <label class="rg-f" for="cr-tel">연락처<input id="cr-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000"></label>
+      <label class="rg-f" for="cr-tel">연락처 <span class="rg-req">필수</span><input id="cr-tel" type="tel" inputmode="tel" autocomplete="tel" required aria-required="true" maxlength="20" placeholder="010-0000-0000 (필수)"></label>
       <label class="rg-f" for="cr-car">차량번호<input id="cr-car" type="text" autocomplete="off" maxlength="16" placeholder="예) 12가3456"></label>
       <label class="rg-f" for="cr-area">주 운행 지역<input id="cr-area" type="text" autocomplete="off" maxlength="40" placeholder="예) 경기 안산·시흥"></label>
       <label class="rg-f rg-wide" for="cr-model">차종 / 톤수 (빠른 선택 또는 직접 입력)<input id="cr-model" type="text" autocomplete="off" maxlength="48" placeholder="예) 5톤 메가트럭 · 승용 SUV · 1톤 포터"></label>
@@ -14209,32 +14248,38 @@ function closeGuideSheet() {
   <div class="rg-card prt-card" role="document">
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
-      <h3 class="rg-title" id="prt-title">업체·매장 등록</h3>
-      <button type="button" class="rg-qsave" onclick="prtSave()" aria-label="업체·매장 정보 바로 등록·저장">💾 저장</button>
-      <button type="button" class="rg-x" onclick="closePartnerReg()" aria-label="업체·매장 등록 창 닫기">✕</button>
+      <h3 class="rg-title" id="prt-title">업체·고객등록</h3>
+      <button type="button" class="rg-qsave" onclick="prtSave()" aria-label="업체·고객 정보 바로 등록·저장">💾 저장</button>
+      <button type="button" class="rg-x" onclick="closePartnerReg()" aria-label="업체·고객등록 창 닫기">✕</button>
     </div>
-    <p class="rg-sub"><b>모든 업종·업태 관계없이 사업자등록증 사진(이미지)만 올리면</b> 상호·업태·종목을 자동으로 읽어 <b>업종 분류까지 알아서 정리</b>되고, <b>자동 분류되어 전국 검색에서 안내</b>됩니다. 렉카·공업사는 물론 <b>분식점 · 식당 · 커피숍 · 편의점 · 미용실 · 약국 · 학원 · 부동산 · 공장 · 도소매</b>까지 무엇이든 그대로 등록하세요. 저장하면 이 폰에 보관되고 <b>전국 공용 목록(서버)</b>에도 올라가 <b>어느 폰에서든 검색</b>됩니다.</p>
 
-    <!-- v71 — 📷 사업자·차량등록증 사진 자동 입력 -->
-    <div class="rg-ocr" id="pt-ocr">
-      <div class="rg-ocr-top">
-        <span class="rg-ocr-ico" aria-hidden="true">📷</span>
-        <div>
-          <div class="rg-ocr-ttl">📷 사업자등록증 사진 한 장이면 등록 끝 — 업종 분류도 자동</div>
-          <div class="rg-ocr-sub"><b>업종·업태는 고르지 않으셔도 됩니다.</b> <b>카메라로 바로 찍으시거나 갤러리(앨범)에서 사진을 고르면</b> 상호·사업자등록번호·대표자·소재지·업태·종목을 읽어 <b>업종 분류까지 자동으로 정리</b>해 드립니다. 저장하면 <b>자동 분류되어 전국 검색에서 안내</b>됩니다.</div>
-        </div>
+    <!-- ══ v491 — 시트 상단 🔍 업체·매장 검색 전환 (검색 접근성 유지) ══ -->
+    <button type="button" class="rg-hero-search" id="pt-search-go" onclick="regToSearch()" aria-label="업체·매장 검색 화면으로 전환 — 등록한 업체·매장을 상호·업종·지역으로 찾기"><span class="rhs-l">🔍 업체·매장 검색하기</span><span class="rhs-r">등록한 매장 찾기 ›</span></button>
+
+    <!-- ══ v491 — 📷 사진 찍기 · 🖼️ 갤러리 — 업종 무관, 두 등록증을 스스로 알아보고 자동 분류 ══ -->
+    <div class="rg-ocr rg-hero" id="pt-ocr">
+      <div class="rg-hero-guide">
+        <p class="rg-hero-line"><b class="rg-hero-badge">업종 무관</b> · 사업자등록증·자동차등록증만 준비해 주세요.</p>
+        <p class="rg-hero-sub">자동 입력 · 분류됩니다.</p>
+        <p class="rg-hero-mini">📞 고객(자동차등록증) 등록은 <b>연락처(전화번호)가 필수</b>입니다.</p>
       </div>
       <div class="rg-ocr-btns">
-        <button type="button" class="rg-ocr-btn" id="pt-ocr-cambtn" onclick="rkOcrPick('partner','cam')">📷 카메라로 촬영</button>
-        <button type="button" class="rg-ocr-btn gal" id="pt-ocr-galbtn" onclick="rkOcrPick('partner','gal')">🖼️ 갤러리에서 찾기</button>
+        <button type="button" class="rg-ocr-btn rg-hero-btn" id="pt-ocr-cambtn" onclick="rkOcrPick('partner','cam')">📷 사진 찍기</button>
+        <button type="button" class="rg-ocr-btn gal rg-hero-btn" id="pt-ocr-galbtn" onclick="rkOcrPick('partner','gal')">🖼️ 갤러리</button>
       </div>
-      <input type="file" class="rg-file" id="pt-ocr-cam" accept="image/*" capture="environment" onchange="rkOcrFile(this,'partner')" aria-label="사업자등록증 카메라 촬영">
-      <input type="file" class="rg-file" id="pt-ocr-gal" accept="image/*" onchange="rkOcrFile(this,'partner')" aria-label="갤러리에서 사업자등록증 사진 선택">
+      <input type="file" class="rg-file" id="pt-ocr-cam" accept="image/*" capture="environment" onchange="rkDocFile(this)" aria-label="사업자등록증·자동차등록증 사진 찍기">
+      <input type="file" class="rg-file" id="pt-ocr-gal" accept="image/*" onchange="rkDocFile(this)" aria-label="갤러리에서 사업자등록증·자동차등록증 사진 선택">
       <div class="rg-ocr-prog" id="pt-ocr-prog" hidden>
         <div class="rg-ocr-bar"><i id="pt-ocr-bar"></i></div>
         <div class="rg-ocr-ptxt" id="pt-ocr-txt">등록증 읽는 중… 0%</div>
       </div>
       <div class="rg-ocr-sum" id="pt-ocr-sum" hidden></div>
+    </div>
+
+    <!-- ══ v491 — 개인 손님·일반 매장은 여기서, 회사·법인(물류)은 기존 관리창 그대로 따로 ══ -->
+    <div class="rg-hero-split">
+      <p class="rg-hero-splittx">👤 <b>개인 고객·일반 매장</b>은 이 화면에서 바로 등록 · 🏢 <b>회사·법인(물류)</b>은 따로 관리합니다.</p>
+      <button type="button" class="rg-hero-fleet" id="pt-fleet-go" onclick="regToFleet()" aria-label="회사·법인(물류) 차량 관리창 열기 — 기존 관리 방식 그대로">🏢 회사·법인(물류) 차량 관리<span class="rhs-r">기존 관리창 열기 ›</span></button>
     </div>
 
     <div class="rg-saved" id="pt-saved" hidden>
@@ -14282,10 +14327,11 @@ function closeGuideSheet() {
     <!-- v71(#30144 · #30166) — 🚚 출동 차량 사진 1~4장 -->
     <div class="rg-photo" id="pt-photo">
       <div class="rg-photo-head">
-        <span class="rg-photo-ttl">🏢 가게·매장 대표 사진</span>
+        <span class="rg-photo-ttl">🏢 매장 실사 · 차량 사진</span>
         <span class="rg-photo-n" id="pt-photo-n">0/4</span>
-        <span class="rg-photo-sub">가게·간판·작업장 사진 1~4장</span>
+        <span class="rg-photo-sub">가게·간판·작업장 (1~4장)</span>
       </div>
+      <p class="rg-photo-guide">🏢 <b>업체는 매장 실사 사진</b> · 🚗 <b>차량은 자동차 사진</b> (1~4장)</p>
       <div class="rg-photo-grid" id="pt-photo-grid"></div>
       <div class="rg-photo-btns">
         <button type="button" class="rg-photo-btn" id="pt-photo-cambtn" onclick="rkPhotoPick('partner','cam')">📷 카메라로 촬영</button>
@@ -14335,7 +14381,7 @@ function closeGuideSheet() {
     </div><!-- /#pt-mpanel 수동 입력 -->
 
     <div class="rg-save-row">
-      <button type="button" class="rg-save" onclick="prtSave()">💾 업체·매장 등록·저장</button>
+      <button type="button" class="rg-save" onclick="prtSave()">💾 업체·고객 등록·저장</button>
       <button type="button" class="rg-clear" onclick="prtFormClear()">비우기</button>
     </div>
     <span class="rg-state" id="pt-state" aria-live="polite"></span>
@@ -14366,7 +14412,7 @@ function closeGuideSheet() {
 
     <!-- v56(#26452) — 스크롤해도 항상 보이는 하단 고정 저장 바 -->
     <div class="rg-sticky">
-      <button type="button" class="rg-sticky-btn" onclick="prtSave()">💾 업체·매장 등록·저장</button>
+      <button type="button" class="rg-sticky-btn" onclick="prtSave()">💾 업체·고객 등록·저장</button>
     </div>
   </div>
 </div>
@@ -42347,6 +42393,20 @@ function custSave() {
     custState('cr-state', '성함 · 연락처 · 차량번호 중 하나는 적어 주세요.', true);
     return;
   }
+  /* v491 — 고객(자동차등록증 등) 등록은 연락처(전화번호)가 필수다 */
+  if (!v.tel) {
+    custState('cr-state', '📞 연락처(전화번호)는 필수입니다. 고객에게 바로 연락할 번호를 적어 주세요.', true);
+    rkTelFocus('cr-tel');
+    try { setToast('연락처(전화번호)는 필수입니다.'); } catch (e) {}
+    try { say('연락처는 필수입니다. 고객 전화번호를 적어 주세요.'); } catch (e) {}
+    return;
+  }
+  if (String(v.tel).replace(/[^0-9]/g, '').length < 9) {
+    custState('cr-state', '📞 연락처를 정확히 적어 주세요 (예: 010-1234-5678).', true);
+    rkTelFocus('cr-tel');
+    try { setToast('연락처를 정확히 적어 주세요.'); } catch (e) {}
+    return;
+  }
   v.savedAt = custStamp();
   var ok = true;
   try { localStorage.setItem(CUST_KEY, JSON.stringify(v)); } catch (e) { ok = false; }
@@ -43043,6 +43103,77 @@ function rkOcrFile(input, kind) {
   try { input.value = ''; } catch (e) {}
   rkOcrRun(file, kind);
 }
+/* ══ v491 — 📷 사진 찍기 · 🖼️ 갤러리 — 사업자등록증인지 자동차등록증인지 스스로 알아보고 분류한다 ══ */
+function rkDocFile(input) {
+  if (!input || !input.files || !input.files.length) return;
+  var file = input.files[0];
+  try { input.value = ''; } catch (e) {}
+  rkOcrRun(file, 'partner', 'auto');
+}
+/* 읽은 글자로 어느 등록증인지 가른다 — 자동차등록증이면 'cust', 그 외(사업자등록증)는 'partner' */
+function rkAutoDocKind(t) {
+  var s = String(t || ''), car = 0, biz = 0;
+  if (/자동차\s*등록증/.test(s)) car += 4;
+  if (/자동차\s*등록\s*번호/.test(s)) car += 2;
+  if (/차대\s*번호/.test(s)) car += 3;
+  if (/차\s*명|차\s*종/.test(s)) car += 2;
+  if (/연\s*식|승차\s*정원|제원\s*관리|사용\s*본거지|사용\s*연료|자동차\s*종류/.test(s)) car += 2;
+  if (/소유자/.test(s)) car += 1;
+  if (/(0[1-9]|[1-9][0-9])[가-힣]\s?\d{4}/.test(s)) car += 1;
+  if (/사업자\s*등록증/.test(s)) biz += 4;
+  if (/사업자\s*등록\s*번호/.test(s)) biz += 3;
+  if (/업\s*태/.test(s)) biz += 2;
+  if (/종\s*목/.test(s)) biz += 2;
+  if (/법인명|상\s*호|개업\s*일자|법인\s*등록\s*번호/.test(s)) biz += 2;
+  if (/\d{3}\s*[-–—.]\s*\d{2}\s*[-–—.]\s*\d{5}/.test(s)) biz += 2;
+  return (car >= 4 && car > biz) ? 'cust' : 'partner';
+}
+/* 필수칸(연락처)로 데려가 깜박이게 한다 — 저장을 막았을 때 이유를 바로 보이게 */
+function rkTelFocus(id) {
+  var e = custE(id);
+  if (!e) return;
+  try { rkManualSet(id === 'cr-tel' ? 'cust' : 'partner', true); } catch (e0) {}
+  try { e.scrollIntoView({block: 'center'}); } catch (e1) {}
+  try { e.classList.add('req-miss'); setTimeout(function () { try { e.classList.remove('req-miss'); } catch (e2) {} }, 2800); } catch (e3) {}
+  try { e.focus({preventScroll: true}); } catch (e4) {}
+}
+function rkOcrAutoApply(t) {
+  var t0 = String(t || '');
+  if (!t0.replace(/[^가-힣0-9A-Za-z]/g, '')) {
+    rkRegState('partner', '사진에서 글자를 찾지 못했어요. 등록증이 잘 보이게 밝은 곳에서 다시 찍어 주세요. (✏️ 수동으로 입력해도 됩니다)', true);
+    rkManualSet('partner', true);
+    try { setToast('글자를 찾지 못했어요. 밝은 곳에서 다시 찍어 주세요.'); } catch (e) {}
+    return 0;
+  }
+  if (rkAutoDocKind(t0) === 'cust') {
+    /* 🚗 자동차등록증 → 고객(내 차) 등록으로 넘겨 채운다 */
+    try { closePartnerReg(); } catch (e1) {}
+    try { openCustReg(false); } catch (e2) {}
+    var rc = rkOcrApplyCar(t0);
+    rkOcrSum('cust', rc);
+    rkManualSet('cust', true);
+    try { custQuickSync(); custRenderMsg(); } catch (e3) {}
+    rkRegState('cust', '✅ 자동차등록증으로 자동 분류해 고객 등록을 열었습니다. 연락처(전화번호)는 필수예요 — 고객 번호를 확인해 주세요.', false);
+    if (!custVal('cr-tel')) {
+      try { setToast('🚗 자동차등록증으로 분류했어요. 고객 연락처(전화번호)는 필수입니다.'); } catch (e4) {}
+      try { say('자동차등록증으로 분류했습니다. 고객 연락처는 필수로 넣어 주세요.'); } catch (e5) {}
+      rkTelFocus('cr-tel');
+    } else {
+      try { setToast('🚗 자동차등록증으로 분류해 자동 입력했어요.'); } catch (e6) {}
+    }
+    if (window.__rkStat) { try { window.__rkStat('reg_ocr', '자동분류 내차 ' + rc.filled.length + '항목'); } catch (e7) {} }
+    return rc.filled.length;
+  }
+  var rp = rkOcrApplyBiz(t0);
+  rkOcrSum('partner', rp);
+  rkManualSet('partner', true);
+  try { prtTonsSync(); htxRender(); } catch (e8) {}
+  rkRegState('partner', '✅ 사업자등록증으로 자동 분류해 채웠습니다. 확인 후 💾 저장을 눌러 주세요.', false);
+  try { setToast('🏢 사업자등록증으로 분류해 자동 입력했어요.'); } catch (e9) {}
+  try { say('사업자등록증으로 분류해 자동으로 채웠습니다. 확인 후 저장해 주세요.'); } catch (e10) {}
+  if (window.__rkStat) { try { window.__rkStat('reg_ocr', '자동분류 업체 ' + rp.filled.length + '항목'); } catch (e11) {} }
+  return rp.filled.length;
+}
 /* 폰 사진은 너무 커서 느리다 — 긴 변 1600px까지만 줄여 읽는다(등록증 글자는 그대로 읽힌다) */
 function rkOcrShrink(file, cb) {
   try {
@@ -43064,7 +43195,7 @@ function rkOcrShrink(file, cb) {
     img.src = url;
   } catch (e) { cb(file); }
 }
-function rkOcrRun(file, kind) {
+function rkOcrRun(file, kind, auto) {
   kind = kind || rkRegKindNow() || 'cust';
   if (rkOcrBusy) { try { setToast('지금 등록증을 읽고 있어요. 잠시만 기다려 주세요.'); } catch (e) {} return; }
   rkOcrBusy = true;
@@ -43108,7 +43239,7 @@ function rkOcrRun(file, kind) {
         rkOcrProg(kind, 100, '✅ 등록증을 다 읽었어요 (100%)');
         setTimeout(function () { if (job === rkOcrJob) rkOcrShow(kind, false); }, 900);
         end();
-        rkOcrApplyText((r && r.data && r.data.text) || '', kind);
+        rkOcrApplyText((r && r.data && r.data.text) || '', kind, auto);
       }).catch(function () { fail('net'); });
     });
   });
@@ -43272,7 +43403,7 @@ function rkOcrSum(kind, res) {
     + '<span class="os-hint">확인 후 💾 저장을 누르거나 “저장”이라고 말씀해 주세요.</span>';
   box.hidden = false;
 }
-function rkOcrApplyText(text, kind) {
+function rkOcrApplyText(text, kind, auto) {
   var t = String(text || '');
   if (!t.replace(/[^가-힣0-9A-Za-z]/g, '')) {
     rkRegState(kind, '사진에서 글자를 찾지 못했어요. 등록증이 잘 보이게 밝은 곳에서 다시 찍어 주세요. (✏️ 수동으로 입력해도 됩니다)', true);
@@ -43280,6 +43411,7 @@ function rkOcrApplyText(text, kind) {
     try { setToast('글자를 찾지 못했어요. 밝은 곳에서 다시 찍어 주세요.'); } catch (e) {}
     return 0;
   }
+  if (auto) return rkOcrAutoApply(t);   /* v491 — 사업자등록증·자동차등록증 자동 분류 */
   var res = (kind === 'partner') ? rkOcrApplyBiz(t) : rkOcrApplyCar(t);
   rkOcrSum(kind, res);
   rkManualSet(kind, true);
@@ -45166,6 +45298,16 @@ function openPartnerReg(voice) {
 function closePartnerReg() {
   var box = custE('partner-reg-sheet');
   if (box) box.hidden = true;
+}
+/* v491 — 등록 시트 상단 🔍 업체·매장 검색하기 : 등록 화면 → 검색 화면으로 전환 */
+function regToSearch() {
+  try { closePartnerReg(); } catch (e) {}
+  try { return openShopSearch(); } catch (e2) { return false; }
+}
+/* v491 — 회사·법인(물류)은 기존 관리창 그대로 — 등록 시트에서 바로 넘어간다 */
+function regToFleet() {
+  try { closePartnerReg(); } catch (e) {}
+  try { return openFleet(); } catch (e2) { return false; }
 }
 
 /* 업체 음성 — 사업자 8항목 + 구난형 차량번호 · 활동지역 · 톤수 */
