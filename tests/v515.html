@@ -221,6 +221,28 @@
         }, 2000);
       }, 400);
     },
+    drvreq: function () {
+      mockGeo();
+      var w = Wn();
+      w.openPartnerReg();
+      setTimeout(function () {
+        w.prtKindSet('렉카·견인');
+        w.prtDrvRefresh();
+        setVal('pt-name', 'v515테스트 렉카A');
+        setVal('pt-no', '999-99-00001');
+        setVal('pt-tel', '031-000-0001');
+        setVal('pt-vehicle-no', '00가0001');
+        setVal('pt-equip', '대형렉카 10t');
+        setVal('pt-drv-area', '경기 안산·시흥·화성');
+        w.prtSave();
+        setTimeout(function () {
+          var rec = w.rkDrvRec();
+          say('저장된 회원 id: ' + rec.id);
+          w.rkDrvPollStart();
+          window.__R.phase = 'drv-req-ready';
+        }, 2500);
+      }, 500);
+    },
     admin: function () {
       var w = Wn();
       w.openDispatchAdmin();
