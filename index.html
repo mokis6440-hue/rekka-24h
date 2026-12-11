@@ -19603,6 +19603,9 @@ function naviGeoVariants(q) {
     if (/인터체인지/.test(t)) add(t.replace(/인터체인지/g, 'IC'));
     if (/\bIC\b/i.test(t)) add(t.replace(/\bIC\b/ig, '나들목'));
     if (/\bJC\b/i.test(t)) add(t.replace(/\bJC\b/ig, '분기점'));
+    if (/분기점/.test(t)) add(t.replace(/분기점/g, 'JC'));
+    if (/\bTG\b/i.test(t)) { add(t.replace(/\bTG\b/ig, '요금소')); add(t.replace(/\bTG\b/ig, '톨게이트')); add(t.replace(/\bTG\b/ig, 'IC')); }
+    if (/요금소|톨게이트/.test(t)) { add(t.replace(/요금소|톨게이트/g, 'TG')); add(t.replace(/요금소|톨게이트/g, 'IC')); }
     if (/터미널$/.test(t)) {
       add(t.replace(/터미널$/, '고속버스터미널'));
       add(t.replace(/터미널$/, '시외버스터미널'));
