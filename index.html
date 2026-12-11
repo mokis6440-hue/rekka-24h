@@ -8566,6 +8566,11 @@
     letter-spacing: -0.2px;
   }
   .below-toggle .bt-arw { font-size: 11px; opacity: 0.8; }
+  /* v497 — 소분류 3줄을 걷고 제목 한 줄만: 제목(왼쪽) + 더보기(오른쪽) 한 줄 박스 */
+  .below-toggle { flex-direction: row; justify-content: space-between; gap: 8px; padding: 9px 14px; }
+  .below-toggle .bt-list { flex: 1 1 auto; min-width: 0; align-items: flex-start; text-align: left; }
+  .below-toggle .bt-ttl { max-width: 100%; font-size: clamp(10.8px, 3.1vw, 12.5px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .below-toggle .bt-more { align-self: center; margin-top: 0; flex: 0 0 auto; }
   /* v496 — 📖 사용방법·개선문의 → 화면 중앙 오버레이 패널(아래로 펼치지 않는다) */
   #bf-panel-bd {
     position: fixed; inset: 0; z-index: 140; display: none;
@@ -13110,8 +13115,8 @@
 
     <a class="big-call" id="main-call" href="tel:15994984" onclick="return openCallAsk(event)" aria-label="대표번호 1599-4984 — 전문상담이 필요하신지 먼저 묻습니다"><span class="call-tx">대표번호 1599-4984</span><span class="talk-wave call-logo" aria-hidden="true"><img class="talk-logo" src="assets/logo.png" width="30" height="30" alt=""></span></a>
 
-    <button type="button" class="below-toggle" id="below-toggle" onclick="toggleBelowFold()" aria-expanded="false" aria-controls="below-fold">
-      <span class="bt-list"><b class="bt-ttl">📖 사용방법 · 개선문의</b><i class="bt-sub">내 차 등록 · 업체 검색 · 법인·물류 · 실시간 위치 · 계산서·동의서 · 카메라 · 전화 · 음성대화 · FAQ — 불편사항·개선사항은 피드백해 주세요</i></span>
+    <button type="button" class="below-toggle" id="below-toggle" onclick="toggleBelowFold()" aria-expanded="false" aria-controls="below-fold" aria-label="앱 사용방법 · 기능별 실행 · 개선문의 — 눌러서 펼치기">
+      <span class="bt-list"><b class="bt-ttl">📖 앱 사용방법 · 기능별 실행 · 개선문의</b></span>
       <span class="bt-more"><span class="bt-tx">더보기</span> <span class="bt-arw" aria-hidden="true">▾</span></span>
     </button>
 
@@ -13121,7 +13126,7 @@
     <div class="below-fold" id="below-fold" hidden>
     <button type="button" class="bf-panel-x" onclick="toggleBelowFold(false)" aria-label="사용방법 패널 닫기">✕</button>
     <!-- ══ v491 — 하단 메뉴 박스: 모든 품목을 한눈에 (버튼을 누르면 바로 실행) ══ -->
-    <p class="bf-head"><b>📖 사용방법 · 개선문의</b><span>품목을 누르면 <b>핵심 사용방법 안내</b>가 먼저 나오고, 안내 카드의 <b>▶ 바로 실행하기</b>로 실행합니다 · <b>불편사항·개선사항은 피드백해 주세요</b></span></p>
+    <p class="bf-head"><b>📖 앱 사용방법 · 기능별 실행 · 개선문의</b><span>품목을 누르면 <b>핵심 사용방법 안내</b>가 먼저 나오고, 안내 카드의 단계・용도를 눌러 <b>▶ 로 바로 실행</b>합니다 · <b>불편사항·개선사항은 피드백해 주세요</b></span></p>
     <div class="bf-grid" id="bf-grid" role="group" aria-label="전체 메뉴 사용방법 안내">
       <button type="button" class="bf-tile hot" id="cust-reg-btn" onclick="openBfGuide('cust')" aria-label="내 차 등록 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🚗</span><span class="t-tx">내 차 등록</span><span class="t-badge" id="cust-reg-badge" hidden>등록됨</span></button>
       <button type="button" class="bf-tile hot" id="partner-reg-btn" onclick="openBfGuide('partner')" aria-label="업체·고객등록 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🏢</span><span class="t-tx">업체·고객등록</span></button>
