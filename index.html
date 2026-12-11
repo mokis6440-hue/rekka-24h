@@ -12986,8 +12986,8 @@
      시안(downloads/loc-onoff-preview.png) 그대로 — ON 초록 테두리·은은한 초록 불빛
      깜박임 / OFF 회색 + 빨간 점 ‘위치공유 꺼둠’. 움직임 줄이기 설정이면 깜박임 없이.
      ════════════════════════════════════════════════════════════════════════ */
-  .drv-box { margin: 10px 0 2px; }
-  .drv-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .drv-box { margin: 10px 0 2px; max-width: 100%; box-sizing: border-box; }
+  .drv-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
   .drv-head b { font-size: 13px; font-weight: 900; color: #0f172a; letter-spacing: -.4px; }
   .drv-head .drv-tag {
     padding: 2px 7px; border-radius: 999px; background: #e0f2fe; color: #0369a1;
@@ -12996,7 +12996,8 @@
   .drv-head .drv-sub { margin-left: auto; font-size: 10.5px; font-weight: 700; color: #64748b; }
   .drv-card {
     padding: 10px 11px 11px; border: 2px solid #cbd5e1; border-radius: 16px;
-    background: #f8fafc; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    background: #f8fafc; box-sizing: border-box; max-width: 100%;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
   }
   .drv-card.on {
     border-color: #22c55e; background: #f0fdf4;
@@ -13041,11 +13042,12 @@
   .drv-card.on .drv-state { border-color: #86efac; background: #ecfdf5; color: #15803d; }
   .drv-card.on .drv-state i { background: #16a34a; animation: drvBlink 1.4s ease-in-out infinite; }
   @keyframes drvBlink { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(22, 163, 74, .55); } 50% { opacity: .35; box-shadow: 0 0 0 5px rgba(22, 163, 74, 0); } }
-  .drv-note { margin: 7px 0 0; font-size: 10.5px; line-height: 1.45; color: #64748b; letter-spacing: -.2px; }
-  .drv-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 9px; }
-  .drv-f { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 800; color: #334155; }
+  .drv-note { margin: 7px 0 0; font-size: 10.5px; line-height: 1.5; color: #475569; font-weight: 700; letter-spacing: -.2px; word-break: keep-all; }
+  .drv-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; margin-top: 9px; }
+  .drv-f { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 11px; font-weight: 800; color: #334155; }
   .drv-f.wide { grid-column: 1 / -1; }
   .drv-f input {
+    width: 100%; box-sizing: border-box; min-width: 0;
     padding: 8px 9px; border: 1.3px solid #cbd5e1; border-radius: 10px; background: #fff;
     font-family: inherit; font-size: 12.5px; font-weight: 700; color: #0f172a;
   }
