@@ -10190,7 +10190,7 @@
   .gd-fbline { margin-top: 7px; padding-top: 6px; border-top: 1px dashed #e2e8f0;
     font-size: 10px; font-weight: 800; color: #94a3b8; letter-spacing: -0.2px; word-break: keep-all; }
   .gd-fbitem a, .gd-fbline a { color: #dc2626; font-weight: 900; text-decoration: underline; }
-  .rg-req { display: inline-block; margin-left: 4px; padding: 1px 6px 2px; border-radius: 999px;
+  .rg-req { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; flex: 0 0 auto; width: auto; max-width: 100%; margin-left: 4px; padding: 1px 6px 2px; border-radius: 999px;
     background-image: linear-gradient(#ef4444, #b91c1c); color: #fff; font-size: 9.5px; font-weight: 900;
     letter-spacing: -0.1px; vertical-align: 1px; box-shadow: 0 1px 4px rgba(185, 28, 28, 0.3); }
   @keyframes rkReqMiss { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); } 50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.22); } }
@@ -12842,9 +12842,9 @@
           <div class="calc-voice" id="calc-voice">
             <button type="button" class="cv-btn" id="cv-btn" onclick="calcVoiceStart()" aria-label="음성으로 계산서 전체 작성 — 말하면 차종·차량번호·구간·거리·할증·비고를 한 번에 채웁니다">🎤 음성으로 전체 작성</button>
             <div class="cv-live" id="cv-live" aria-live="polite"></div>
-            <p class="cv-hint" id="cv-hint">예) “5톤 메가트럭 경기88바8195 마도에서 부천 45km 야간 하체작업 1건 비고 차주 협의 30만원”<br>차종·차량번호·출발→도착·거리·적재·할증·구난·비고를 한 번에 채웁니다.</p>
+            <p class="cv-hint" id="cv-hint">예) “5톤 메가트럭 00가0000 마도에서 부천 45km 야간 하체작업 1건 비고 차주 협의 30만원”<br>차종·차량번호·출발→도착·거리·적재·할증·구난·비고를 한 번에 채웁니다.</p>
             <div class="cv-manual" id="cv-manual" hidden>
-              <textarea id="cv-text" rows="2" placeholder="음성 대신 여기에 붙여넣거나 적어 주세요. 예) 5톤 메가트럭 경기88바8195 마도에서 부천 45km 야간 하체작업 1건"></textarea>
+              <textarea id="cv-text" rows="2" placeholder="음성 대신 여기에 붙여넣거나 적어 주세요. 예) 5톤 메가트럭 00가0000 마도에서 부천 45km 야간 하체작업 1건"></textarea>
               <button type="button" class="cv-apply" onclick="calcVoiceApplyManual()">이 내용으로 계산서 채우기</button>
             </div>
           </div>
@@ -12865,7 +12865,7 @@
               <div class="pfq" id="c-quick" role="group" aria-label="톤수·차종·적재·출동 유형 빠른 선택 — 누르면 위 차종 칸과 아래 차종 구간·적재 여부·할증이 함께 맞춰집니다"></div>
             </div>
             <label class="calc-f calc-opt" for="c-car">차량번호 (선택)
-              <input id="c-car" type="text" autocomplete="off" maxlength="16" placeholder="예) 경기96자1904">
+              <input id="c-car" type="text" autocomplete="off" maxlength="16" placeholder="예) 12가3456">
             </label>
             <label class="calc-f calc-opt" for="c-route">견인지 (출발 경유 도착) (선택)
               <input id="c-route" type="text" autocomplete="off" maxlength="60" placeholder="예) 평택 → 수원">
@@ -12951,9 +12951,9 @@
             <div class="calc-voice" id="bz-voice">
               <button type="button" class="cv-btn" id="bz-btn" onclick="bizVoiceStart()" aria-label="음성으로 사업자 정보 입력 — 상호·대표자·사업자등록번호·업태·종목·주소·담당자·연락처를 한 번에 채웁니다">🎤 음성으로 사업자 정보 입력</button>
               <div class="cv-live" id="bz-live" aria-live="polite"></div>
-              <p class="cv-hint" id="bz-hint">예) “상호 렉카연대 대표자 목인수 사업자등록번호 123-45-67890 업태 서비스업 종목 자동차 견인 주소 경기도 안산시 단원구 원곡로 12 담당자 김철수 연락처 010-1234-5678”</p>
+              <p class="cv-hint" id="bz-hint">예) “상호 홍길동 상회 대표자 홍길동 사업자등록번호 000-00-00000 업태 서비스업 종목 자동차 견인 주소 경기도 안산시 단원구 원곡로 12 담당자 홍길동 연락처 010-0000-0000”</p>
               <div class="cv-manual" id="bz-manual" hidden>
-                <textarea id="bz-text" rows="2" placeholder="음성 대신 여기에 붙여넣거나 적어 주세요. 예) 상호 렉카연대 대표자 목인수 사업자등록번호 123-45-67890 주소 경기도 안산시 단원구 원곡로 12"></textarea>
+                <textarea id="bz-text" rows="2" placeholder="음성 대신 여기에 붙여넣거나 적어 주세요. 예) 상호 홍길동 상회 대표자 홍길동 사업자등록번호 000-00-00000 주소 경기도 안산시 단원구 원곡로 12"></textarea>
                 <button type="button" class="cv-apply" onclick="bizVoiceApplyManual()">이 내용으로 사업자 정보 채우기</button>
               </div>
               <div class="cvbanner" id="bz-banner" hidden role="status" aria-live="polite">
@@ -12964,7 +12964,7 @@
               </div>
             </div>
             <div class="calc-biz-grid">
-              <label for="bz2-name"><span>상호</span><input id="bz2-name" type="text" autocomplete="off" maxlength="30" placeholder="예) ○○렉카" aria-label="상호"></label>
+              <label for="bz2-name"><span>상호</span><input id="bz2-name" type="text" autocomplete="off" maxlength="30" placeholder="예) 홍길동 상회" aria-label="상호"></label>
               <label for="bz2-ceo"><span>대표자</span><input id="bz2-ceo" type="text" autocomplete="off" maxlength="20" placeholder="대표자 성명" aria-label="대표자"></label>
               <label for="bz2-mgr"><span>담당자</span><input id="bz2-mgr" type="text" autocomplete="off" maxlength="20" placeholder="담당자 성명" aria-label="담당자"></label>
               <label for="bz2-no"><span>사업자등록번호</span><input id="bz2-no" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000-00-00000" aria-label="사업자등록번호"></label>
@@ -13042,7 +13042,7 @@
           <div class="calc-voice" id="cn-voice">
             <button type="button" class="cv-btn" id="cn-btn" onclick="cnVoiceStart()" aria-label="음성으로 구난동의서 전체 작성 — 사고 차량·차주·사고 장소·구난형 차량번호·요금·특이사항">🎤 음성으로 전체 작성</button>
             <div class="cv-live" id="cn-live" aria-live="polite"></div>
-            <p class="cv-hint" id="cn-hint">예) “사고 차량 12가3456 차주 홍길동 장소 안산시 부곡동 구난차량 88바8195 요금 30만원 특이사항 차주 협의”<br>“차주 김철수로 정정”처럼 말하면 그 항목만 바뀝니다.</p>
+            <p class="cv-hint" id="cn-hint">예) “사고 차량 12가3456 차주 홍길동 장소 안산시 부곡동 구난차량 00가0000 요금 30만원 특이사항 차주 협의”<br>“차주 홍길동으로 정정”처럼 말하면 그 항목만 바뀝니다.</p>
             <div class="cv-manual" id="cn-manual" hidden>
               <textarea id="cn-text" rows="2" placeholder="음성 대신 여기에 붙여넣거나 적어 주세요. 예) 사고 차량 12가3456 차주 홍길동 요금 30만원"></textarea>
               <button type="button" class="cv-apply" onclick="cnVoiceApplyManual()">이 내용으로 구난동의서 채우기</button>
@@ -13062,10 +13062,10 @@
 
           <div class="calc-form">
             <label class="calc-f" for="cn-car">사고 차량 번호
-              <input id="cn-car" type="text" autocomplete="off" maxlength="16" placeholder="예) 경기96자1904">
+              <input id="cn-car" type="text" autocomplete="off" maxlength="16" placeholder="예) 12가3456">
             </label>
             <label class="calc-f" for="cn-owner">차주(운전자) 성명
-              <input id="cn-owner" type="text" autocomplete="off" maxlength="20" placeholder="예) 김철수">
+              <input id="cn-owner" type="text" autocomplete="off" maxlength="20" placeholder="예) 홍길동">
             </label>
             <label class="calc-f calc-wide" for="cn-place">사고 장소 (현재 위치 | 견인지 자동)
               <input id="cn-place" type="text" autocomplete="off" maxlength="80" placeholder="예) 평택 → 수원 (경부고속도로 본선)">
@@ -13085,7 +13085,7 @@
               <span class="dt-now" id="cn-weather-now">열면 자동으로 확인합니다</span>
             </label>
             <label class="calc-f" for="cn-truck">구난형 차량 번호 (기사님 차량)
-              <input id="cn-truck" type="text" autocomplete="off" maxlength="16" placeholder="예) 경기88바8195">
+              <input id="cn-truck" type="text" autocomplete="off" maxlength="16" placeholder="예) 00가0000">
             </label>
 
             <div class="cs-biz">
@@ -13094,7 +13094,7 @@
               <button type="button" class="cs-biz-edit" id="cs-biz-edit" onclick="consentBizToggle()">🏷️ 업체 정보 입력 | 수정</button>
               <div class="cs-biz-form" id="cs-biz-form" hidden>
                 <div class="cs-biz-grid">
-                  <label for="bz3-name">상호<input id="bz3-name" type="text" autocomplete="off" maxlength="30" placeholder="예) ○○렉카"></label>
+                  <label for="bz3-name">상호<input id="bz3-name" type="text" autocomplete="off" maxlength="30" placeholder="예) 홍길동 상회"></label>
                   <label for="bz3-ceo">대표자<input id="bz3-ceo" type="text" autocomplete="off" maxlength="20" placeholder="대표자 성명"></label>
                   <label for="bz3-no">사업자등록번호<input id="bz3-no" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000-00-00000"></label>
                   <label for="bz3-mgr">담당자<input id="bz3-mgr" type="text" autocomplete="off" maxlength="20" placeholder="담당자 성명"></label>
@@ -14341,9 +14341,9 @@ function closeGuideSheet() {
     <div class="calc-voice" id="cr-voice">
       <button type="button" class="cv-btn" id="cr-btn" onclick="custVoiceStart()" aria-label="음성으로 내 차 정보 입력·등록 — 성함·연락처·차량번호·차종·운행지역과 이상 증상, 끝에 '저장'까지 한 번에">🎤 음성으로 내 차 정보 입력·등록</button>
       <div class="cv-live" id="cr-live" aria-live="polite"></div>
-      <p class="cv-hint">예) “고객 홍길동 010-1234-5678 12가3456 5톤 메가트럭 운행지역 안산 타이어 펑크”<br>“차량번호 34나5678로 수정”처럼 말하면 그 항목만 정정합니다.</p>
+      <p class="cv-hint">예) “고객 홍길동 010-0000-0000 12가3456 5톤 메가트럭 운행지역 안산 타이어 펑크”<br>“차량번호 34나5678로 수정”처럼 말하면 그 항목만 정정합니다.</p>
       <div class="cv-manual" id="cr-manual" hidden>
-        <textarea id="cr-text" rows="2" placeholder="음성 대신 여기에 붙여넣거나 적어 주세요. 예) 고객 홍길동 010-1234-5678 12가3456 5톤 메가트럭"></textarea>
+        <textarea id="cr-text" rows="2" placeholder="음성 대신 여기에 붙여넣거나 적어 주세요. 예) 고객 홍길동 010-0000-0000 12가3456 5톤 메가트럭"></textarea>
         <button type="button" class="cv-apply" onclick="custVoiceApplyManual()">이 내용으로 내 차 정보 채우기</button>
       </div>
       <div class="cvbanner" id="cr-banner" hidden role="status" aria-live="polite">
@@ -14583,9 +14583,9 @@ function closeGuideSheet() {
     <div class="calc-voice" id="pt-voice">
       <button type="button" class="cv-btn" id="pt-btn" onclick="prtVoiceStart()" aria-label="음성으로 업체 정보 입력·등록 — 상호·대표자·사업자등록번호·연락처·구난형 차량 번호·활동 지역·톤수, 끝에 '저장'까지 한 번에">🎤 음성으로 업체 정보 입력·등록</button>
       <div class="cv-live" id="pt-live" aria-live="polite"></div>
-      <p class="cv-hint">예) “상호 렉카연대 대표자 목인수 사업자등록번호 133-57-00925 연락처 010-8753-4982 구난차량 경기88바8195 활동지역 경기 안산 시흥 화성 톤수 5톤 대형”</p>
+      <p class="cv-hint">예) “상호 홍길동 렉카 대표자 홍길동 사업자등록번호 000-00-00000 연락처 010-0000-0000 구난차량 00가0000 활동지역 경기 안산 시흥 화성 톤수 5톤 대형”</p>
       <div class="cv-manual" id="pt-manual" hidden>
-        <textarea id="pt-text" rows="2" placeholder="음성 대신 여기에 붙여넣거나 적어 주세요. 예) 상호 렉카연대 대표자 목인수 구난차량 경기88바8195"></textarea>
+        <textarea id="pt-text" rows="2" placeholder="음성 대신 여기에 붙여넣거나 적어 주세요. 예) 상호 홍길동 렉카 대표자 홍길동 구난차량 00가0000"></textarea>
         <button type="button" class="cv-apply" onclick="prtVoiceApplyManual()">이 내용으로 업체 정보 채우기</button>
       </div>
       <div class="cvbanner" id="pt-banner" hidden role="status" aria-live="polite">
@@ -14597,13 +14597,13 @@ function closeGuideSheet() {
     </div>
 
     <div class="rg-fields">
-      <label class="rg-f" for="pt-name">상호<input id="pt-name" type="text" autocomplete="organization" maxlength="30" placeholder="예) 렉카연대 대형렉카"></label>
+      <label class="rg-f" for="pt-name">상호<input id="pt-name" type="text" autocomplete="organization" maxlength="30" placeholder="예) 홍길동 렉카"></label>
       <label class="rg-f" for="pt-ceo">대표자<input id="pt-ceo" type="text" autocomplete="off" maxlength="20" placeholder="대표자 성명"></label>
       <label class="rg-f" for="pt-mgr">담당자<input id="pt-mgr" type="text" autocomplete="off" maxlength="20" placeholder="담당자 성명"></label>
       <label class="rg-f" for="pt-no">사업자등록번호<input id="pt-no" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000-00-00000"></label>
       <label class="rg-f" for="pt-tel">연락처 <span class="rg-req">고객 필수</span><input id="pt-tel" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="010-0000-0000" oninput="prtTelLink('manual')"></label>
       <label class="rg-f rg-wide" for="pt-email">이메일 (세금계산서 수신)<input id="pt-email" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="예) example@naver.com"></label>
-      <label class="rg-f" for="pt-truck">구난형 차량 번호 <span style="font-weight:700;color:#a08a6a;">(렉카·출동업체만)</span><input id="pt-truck" type="text" autocomplete="off" maxlength="16" placeholder="예) 경기88바8195"></label>
+      <label class="rg-f" for="pt-truck">구난형 차량 번호 <span style="font-weight:700;color:#a08a6a;">(렉카·출동업체만)</span><input id="pt-truck" type="text" autocomplete="off" maxlength="16" placeholder="예) 00가0000"></label>
       <label class="rg-f rg-wide" for="pt-area">주 활동 지역<input id="pt-area" type="text" autocomplete="off" maxlength="50" placeholder="예) 경기 안산 · 시흥 · 화성"></label>
       <label class="rg-f rg-wide" for="pt-ton">보유 렉카 톤수 <span style="font-weight:700;color:#a08a6a;">(렉카·출동업체만)</span><input id="pt-ton" type="text" autocomplete="off" maxlength="40" placeholder="예) 1톤 · 5톤 · 대형"></label>
       <label class="rg-f rg-wide" for="pt-addr">사업장 소재지<input id="pt-addr" type="text" autocomplete="off" maxlength="80" placeholder="예) 경기도 안산시 단원구 원곡로 12"></label>
@@ -14743,7 +14743,7 @@ function closeGuideSheet() {
         <summary>🏢 회사 정보 · 물류 차량 담당자</summary>
         <div class="fl-fields">
           <label class="fl-f wide" for="fl-co-nm">회사명<input id="fl-co-nm" type="text" maxlength="40" placeholder="예) 한진물류"></label>
-          <label class="fl-f" for="fl-co-mgr">담당자 이름<input id="fl-co-mgr" type="text" maxlength="20" placeholder="예) 박담당"></label>
+          <label class="fl-f" for="fl-co-mgr">담당자 이름<input id="fl-co-mgr" type="text" maxlength="20" placeholder="예) 홍길동"></label>
           <label class="fl-f" for="fl-co-mgrp">담당자 연락처<input id="fl-co-mgrp" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000"></label>
         </div>
         <button type="button" class="fl-go small" onclick="flSaveProfile()">💾 회사 정보 저장</button>
@@ -14775,7 +14775,7 @@ function closeGuideSheet() {
       <div class="fl-panel" id="fl-bulk" hidden>
         <span class="fp-ttl">📋 여러 대 한 번에 등록</span>
         <span class="fp-sub">엑셀에서 복사해 붙여넣거나 CSV 파일을 고르세요. 한 줄에 한 대 — <b>차량번호, 차종/톤수, 운전자명, 연락처</b> 순서입니다. (머리글 줄이 있어도 됩니다)</span>
-        <textarea id="fl-bulk-text" rows="5" placeholder="경기88바8195, 5톤 메가트럭, 김기사, 010-1234-5678&#10;서울01가1234, 11톤 카고, 이기사, 010-2222-3333"></textarea>
+        <textarea id="fl-bulk-text" rows="5" placeholder="00가0000, 5톤 메가트럭, 홍길동, 010-0000-0000&#10;서울01가1234, 11톤 카고, 홍길동, 010-0000-0000"></textarea>
         <input type="file" class="fl-file" id="fl-bulk-file" accept=".csv,.txt,text/csv,text/plain" onchange="flBulkFile(this)" aria-label="CSV 파일 고르기">
         <div class="fl-chiprow" style="margin-top:6px">
           <button type="button" class="fl-chip on" id="fl-mode-merge" onclick="flMode('merge')">합치기 (권장)</button>
@@ -14796,7 +14796,7 @@ function closeGuideSheet() {
           <b class="fsec-ttl">🏢 회사 정보 <span>회사 공간에 저장됩니다</span></b>
           <div class="fl-fields">
             <label class="fl-f wide" for="fl-add-co">회사명<input id="fl-add-co" type="text" readonly placeholder="회사 공간 이름"></label>
-            <label class="fl-f" for="fl-add-mgr">담당자 이름<input id="fl-add-mgr" type="text" maxlength="20" placeholder="예) 박담당"></label>
+            <label class="fl-f" for="fl-add-mgr">담당자 이름<input id="fl-add-mgr" type="text" maxlength="20" placeholder="예) 홍길동"></label>
             <label class="fl-f" for="fl-add-mgrp">담당자 연락처<input id="fl-add-mgrp" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000"></label>
           </div>
         </div>
@@ -14804,7 +14804,7 @@ function closeGuideSheet() {
         <div class="fl-sec">
           <b class="fsec-ttl">👤 실제 운전 기사 <span>현장에서 운전하는 분</span></b>
           <div class="fl-fields">
-            <label class="fl-f" for="fl-add-driver">성함<input id="fl-add-driver" type="text" maxlength="20" placeholder="예) 김기사"></label>
+            <label class="fl-f" for="fl-add-driver">성함<input id="fl-add-driver" type="text" maxlength="20" placeholder="예) 홍길동"></label>
             <label class="fl-f" for="fl-add-phone">연락처<input id="fl-add-phone" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000"></label>
           </div>
         </div>
@@ -14812,7 +14812,7 @@ function closeGuideSheet() {
         <div class="fl-sec">
           <b class="fsec-ttl">🚚 차량 <span>번호판이 잘 보이게</span></b>
           <div class="fl-fields">
-            <label class="fl-f wide" for="fl-add-no">차량번호<input id="fl-add-no" type="text" maxlength="16" placeholder="예) 경기88바8195"></label>
+            <label class="fl-f wide" for="fl-add-no">차량번호<input id="fl-add-no" type="text" maxlength="16" placeholder="예) 00가0000"></label>
             <label class="fl-f" for="fl-add-model">차종 / 톤수<input id="fl-add-model" type="text" maxlength="40" placeholder="예) 5톤 메가트럭"></label>
             <label class="fl-f" for="fl-add-memo">비고<input id="fl-add-memo" type="text" maxlength="80" placeholder="예) 윙바디 · 냉동"></label>
           </div>
@@ -35645,7 +35645,7 @@ function calcVoiceStart() {
 function calcVoiceApplyManual() {
   var ta = document.getElementById('cv-text');
   var v = ta ? String(ta.value || '').trim() : '';
-  if (!v) { setToast('먼저 채울 내용을 적어 주세요. 예) 5톤 메가트럭 경기88바8195 마도에서 부천 45km 야간'); return; }
+  if (!v) { setToast('먼저 채울 내용을 적어 주세요. 예) 5톤 메가트럭 00가0000 마도에서 부천 45km 야간'); return; }
   calcVoiceApplyText(v);
   calcVoiceManual(false);
 }
@@ -35673,7 +35673,7 @@ function calcVoiceParse(raw) {
            night: false, holi: false, hwy: false, wx: false, special: false, safe: false, dolly: false,
            haz: 0, crane: false, craneN: 0, winch: false, winchN: 0, note: '', etcCost: 0};
 
-  /* 차량번호 — 경기88바8195 | 82가0291 */
+  /* 차량번호 — 00가0000 | 82가0291 */
   var carM = t.match(/((?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)?\s?\d{2,3}\s?[가-힣]\s?\d{4})/);
   if (carM) p.carNo = carM[1].replace(/\s+/g, '');
 
@@ -35969,7 +35969,7 @@ function bizVoiceApplyText(text) {
   var p = bizVoiceParse(text);
   var n = bizVoiceFill(p);
   if (!n) {
-    setToast('채울 사업자 정보를 찾지 못했어요. 예) “상호 렉카연대 대표자 목인수 사업자등록번호 123-45-67890”');
+    setToast('채울 사업자 정보를 찾지 못했어요. 예) “상호 홍길동 상회 대표자 홍길동 사업자등록번호 000-00-00000”');
     return 0;
   }
   setToast('음성 내용을 사업자 정보에 채웠어요.');
@@ -35984,7 +35984,7 @@ function bizVoiceManual(show) {
 function bizVoiceApplyManual() {
   var ta = document.getElementById('bz-text');
   var v = ta ? String(ta.value || '').trim() : '';
-  if (!v) { setToast('먼저 채울 내용을 적어 주세요. 예) 상호 렉카연대 대표자 목인수 사업자등록번호 123-45-67890'); return; }
+  if (!v) { setToast('먼저 채울 내용을 적어 주세요. 예) 상호 홍길동 상회 대표자 홍길동 사업자등록번호 000-00-00000'); return; }
   bizVoiceApplyText(v);
   bizVoiceManual(false);
 }
@@ -42381,7 +42381,7 @@ function rkVoiceListen(t) {
 }
 function rkVfFixAsk(t) {
   rkVfBanner(t, '🎙️ 바꿀 부분만 말씀해 주세요.',
-    '예) “차량번호 34나5678로 정정” · “거리 35km로 정정” · “차주 김철수로 정정”',
+    '예) “차량번호 34나5678로 정정” · “거리 35km로 정정” · “차주 홍길동으로 정정”',
     '말씀하신 항목만 새 값으로 바뀌고, 다른 값은 그대로 남습니다.');
   try { setToast('바꿀 부분만 말씀해 주세요. 예) 차량번호 34나5678로 정정'); } catch (e) {}
   setTimeout(function () { rkVoiceListen(t); }, 450);
@@ -44448,7 +44448,7 @@ function custVoiceApplyText(text) {
   custSymSelect(body);
   var n = custVoiceFill(p);
   if (!n && !custSymText() && !wantSave) {
-    try { setToast('채울 내용을 찾지 못했어요. 예) “고객 홍길동 010-1234-5678 12가3456 5톤”'); } catch (e) {}
+    try { setToast('채울 내용을 찾지 못했어요. 예) “고객 홍길동 010-0000-0000 12가3456 5톤”'); } catch (e) {}
     return 0;
   }
   if (wantSave) {
@@ -44473,7 +44473,7 @@ function custVoiceManual(show) {
 function custVoiceApplyManual() {
   var ta = custE('cr-text');
   var v = ta ? String(ta.value || '').trim() : '';
-  if (!v) { try { setToast('먼저 채울 내용을 적어 주세요. 예) 고객 홍길동 010-1234-5678 12가3456 5톤'); } catch (e) {} return; }
+  if (!v) { try { setToast('먼저 채울 내용을 적어 주세요. 예) 고객 홍길동 010-0000-0000 12가3456 5톤'); } catch (e) {} return; }
   custVoiceApplyText(v);
   custVoiceManual(false);
 }
@@ -45688,7 +45688,7 @@ function prtVoiceApplyText(text) {
   var p = prtVoiceParse(body);
   var n = prtVoiceFill(p);
   if (!n && !wantSave) {
-    try { setToast('채울 업체 정보를 찾지 못했어요. 예) “상호 렉카연대 대표자 목인수 구난차량 경기88바8195”'); } catch (e) {}
+    try { setToast('채울 업체 정보를 찾지 못했어요. 예) “상호 홍길동 렉카 대표자 홍길동 구난차량 00가0000”'); } catch (e) {}
     return 0;
   }
   if (wantSave) {
@@ -46727,7 +46727,7 @@ function flConfirmTwice(btn, key, msg, fn) {
 function flBulkRun(btn) {
   if (!rkFl.token) { flSet('fl-bulk-state', '회사 공간을 먼저 열어 주세요.', true); return; }
   var rows = flParseRows(flE('fl-bulk-text') ? flE('fl-bulk-text').value : '');
-  if (!rows.length) { flSet('fl-bulk-state', '차량번호가 들어 있는 줄이 없습니다. 예) 경기88바8195, 5톤 메가트럭, 김기사, 010-1234-5678', true); return; }
+  if (!rows.length) { flSet('fl-bulk-state', '차량번호가 들어 있는 줄이 없습니다. 예) 00가0000, 5톤 메가트럭, 홍길동, 010-0000-0000', true); return; }
   if (rows.length > RK_FL_MAX) { rows = rows.slice(0, RK_FL_MAX); }
   if (rkFl.mode === 'replace') {
     flConfirmTwice(btn, 'bulk-replace', '서버 목록을 이 ' + rows.length + '대로 전부 바꿉니다. 한 번 더 누르면 실행됩니다.', function () { flBulkGo(rows); });
@@ -46760,7 +46760,7 @@ function flBulkClear() {
   flSet('fl-bulk-state', '');
 }
 function flTemplate() {
-  var csv = '\uFEFF차량번호,차종/톤수,운전자명,연락처\n경기88바8195,5톤 메가트럭,김기사,010-1234-5678\n서울01가1234,11톤 카고,이기사,010-2222-3333\n';
+  var csv = '\uFEFF차량번호,차종/톤수,운전자명,연락처\n00가0000,5톤 메가트럭,홍길동,010-0000-0000\n서울01가1234,11톤 카고,홍길동,010-0000-0000\n';
   try {
     var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     var a = document.createElement('a');
