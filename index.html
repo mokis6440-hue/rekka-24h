@@ -2606,10 +2606,27 @@
 
   /* ── v74(#31040) 📣 영상 위를 흐르는 대표글 — '말로만 모두 다하는 출동앱' ──
      오른쪽 위 🔊 스피커 자리는 비워 두고(오른쪽 46px), 왼쪽부터 부드럽게 흐른다. */
+  /* v466 — 동영상 음소거 버튼을 아래 볼륨탭(#tv-vol) 안으로 합친다 */
+  .tv-vol .tv-snd {
+    position: static !important;
+    width: 22px !important;
+    height: 22px !important;
+    font-size: 12px !important;
+    border: none !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 0 !important;
+    margin: 0 2px 0 1px !important;
+    box-shadow: none !important;
+  }
+  .tv-vol .tv-snd.snd-on::before,
+  .tv-vol .tv-snd.snd-on::after { display: none !important; }
   .tv-marq {
     position: absolute;
-    right: 54px;
-    top: 12px;
+    left: 10px;
+    right: auto;
+    top: 10px;
     z-index: 5;
     display: flex;
     align-items: center;
@@ -11765,14 +11782,13 @@
       <button type="button" class="tv-close" id="tv-close" onclick="event.stopPropagation(); rkTvExpandTo(false)" aria-label="영상 작게 보기 — 원래 화면으로">✕</button>
       <!-- v69(#29335) — 날씨 배지는 영상 안쪽 하단 좌측, 오른쪽 아래 볼륨 바 맞은편 한 줄 알약 -->
       <div class="wx-chip tv-wx" id="wx-chip" hidden aria-hidden="true"><span class="wx-main"><span class="wx-ico" id="wx-chip-ico">☀️</span><span id="wx-chip-txt"></span></span><span class="wx-sub" id="wx-chip-sub" hidden></span></div>
-      <!-- v72(#30526) — 🔊 스피커만 따로 영상 오른쪽 위에 고정(볼륨 조절은 아래) -->
-      <button type="button" class="tv-snd" id="tv-snd" onclick="event.stopPropagation(); rkTvMute()" aria-pressed="false" aria-label="배경음악 끄기">🔉</button>
       <div class="tv-vol" id="tv-vol" role="group" aria-label="배경음악 볼륨" onclick="event.stopPropagation()">
+        <button type="button" class="tv-snd" id="tv-snd" onclick="event.stopPropagation(); rkTvMute()" aria-pressed="false" aria-label="배경음악 끄기">🔉</button>
         <button type="button" class="tv-vbtn" id="tv-vol-dn" onclick="rkTvVolStep(-1)" aria-label="배경음악 볼륨 줄이기">−</button>
         <span class="tv-pct" id="tv-pct" aria-hidden="true">25%</span>
         <button type="button" class="tv-vbtn" id="tv-vol-up" onclick="rkTvVolStep(1)" aria-label="배경음악 볼륨 키우기">+</button>
       </div>
-      <div class="tv-vol" id="rk-vvol" style="left:10px;right:auto;top:8px;bottom:auto;" role="group" aria-label="음성 안내 볼륨" onclick="event.stopPropagation()" title="음성 안내 소리만 개별 조절 (전화 벨소리 유지)">
+      <div class="tv-vol" id="rk-vvol" style="left:auto;right:10px;top:8px;bottom:auto;" role="group" aria-label="음성 안내 볼륨" onclick="event.stopPropagation()" title="음성 안내 소리만 개별 조절 (전화 벨소리 유지)">
         <span style="display:inline-flex;align-items:center;margin:0 2px 0 4px;color:#38bdf8;" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/><path d="M18.5 5.5l1.4-1.4c1.5 1.5 1.5 4.3 0 5.8l-1.4-1.4c.7-.8.7-2.2 0-3z" fill="#fde047"/></svg></span>
         <span class="rk-vvol-wave" id="rk-vvol-wave" aria-hidden="true"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:8px"></i><i style="height:5px"></i></span>
         <button type="button" class="tv-vbtn" id="rk-vvol-dn" onclick="rkVoiceVolStep(-1)" aria-label="음성 안내 볼륨 줄이기">−</button>
