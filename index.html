@@ -43544,6 +43544,10 @@ updateReportPreview();
     try {
       var vsEl = document.getElementById('vision-sheet');
       if (vsEl && !vsEl.hidden) return 300000;
+      /* v514 — 등록증을 읽어 채운 확인·수정 화면은 창이 스스로 닫히면 사장님이 입력한 것이 날아간다.
+         사진 인식은 기다리는 시간이 길어서 60초로는 부족하다 — 5분을 준다. */
+      var regEl = document.getElementById('partner-reg-sheet'), crel = document.getElementById('customer-reg-sheet');
+      if ((regEl && !regEl.hidden) || (crel && !crel.hidden)) return 300000;
       var longIds = ['cam-sheet', 'sign-sheet', 'doc-pick-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'rk-fleet-sheet', 'admin-sheet', 'rk-fb-sheet', 'guide-sheet', 'qimg-sheet', 'loc-sheet'];
       for (var i = 0; i < longIds.length; i++) {
         var el = document.getElementById(longIds[i]);
@@ -43587,6 +43591,8 @@ updateReportPreview();
     try { document.addEventListener(ev, rkResetIdleHome, { passive: true, capture: true }); } catch (e) {}
   });
   rkResetIdleHome();
+  /* v514 — 등록증 읽기·저장처럼 사람이 기다리는 일이 끝나면 유효 시계를 다시 시작한다 */
+  try { window.__rkIdleReset = rkResetIdleHome; } catch (e) {}
 })();
 </script>
 <script>
@@ -46387,6 +46393,7 @@ function rkOcrSum(kind, res) {
 }
 function rkOcrApplyText(text, kind, auto) {
   var t = String(text || '');
+  try { if (window.__rkIdleReset) window.__rkIdleReset(); } catch (eIdle) {}   /* v514 — 읽기 직후 창이 스스로 닫히지 않게 */
   if (!t.replace(/[^가-힣0-9A-Za-z]/g, '')) {
     rkRegState(kind, '사진에서 글자를 찾지 못했어요. 등록증이 잘 보이게 밝은 곳에서 다시 찍어 주세요. (✏️ 수동으로 입력해도 됩니다)', true);
     rkManualSet(kind, true);
