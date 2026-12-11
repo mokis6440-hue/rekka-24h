@@ -989,8 +989,11 @@
     .page::after { animation: none; }
   }
   /* 상세 안내를 펼쳤을 때만 페이지 스크롤 허용 */
-  body.details-open .page,
-  body.below-open .page { height: auto; min-height: calc(100dvh - 16px); overflow: visible; }
+  body.details-open .page { height: auto; min-height: calc(100dvh - 16px); overflow: visible; }
+  /* v496 — 사용방법 패널은 화면 중앙에 떠 있는 오버레이라 배경 페이지는 늘리지 않는다 */
+  body.below-open.bf-panel-open .page { height: calc(100dvh - 16px); min-height: 0; overflow: hidden; }
+  body.below-open:not(.bf-panel-open) .page { height: auto; min-height: calc(100dvh - 16px); overflow: visible; }
+  body.bf-panel-open { overflow: hidden; overscroll-behavior: none; }
   /* 대화 중에는 화면 전체가 움직이지 않는다 — 상단(전광판·로고)과 하단(상담 | 입력창 | 전화 버튼)은
      제자리에 고정하고, 가운데 말풍선 영역(#v-log)만 안에서 스크롤한다.
      (입력 중(body.typing)이어도 페이지 높이를 늘리지 않는다) */
@@ -8549,6 +8552,26 @@
     letter-spacing: -0.2px;
   }
   .below-toggle .bt-arw { font-size: 11px; opacity: 0.8; }
+  /* v496 — 📖 사용방법·개선문의 → 화면 중앙 오버레이 패널(아래로 펼치지 않는다) */
+  #bf-panel-bd {
+    position: fixed; inset: 0; z-index: 140; display: none;
+    background: rgba(15, 23, 42, .55); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  }
+  body.bf-panel-open #bf-panel-bd { display: block; }
+  body.bf-panel-open #below-fold {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: min(94vw, 430px); max-height: min(84vh, 700px); overflow-y: auto; -webkit-overflow-scrolling: touch;
+    z-index: 141; margin: 0; padding: 10px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+    background: #fff; border: 2px solid #b9e6f7; border-radius: 20px;
+    box-shadow: 0 20px 52px rgba(15, 23, 42, .5);
+    display: block !important;
+  }
+  .bf-panel-x {
+    position: sticky; top: 0; float: right; margin: -2px -2px 0 0; z-index: 2;
+    width: 32px; height: 32px; border: 1px solid #e2e8f0; border-radius: 50%;
+    background: #f8fafc; color: #334155; font-size: 15px; font-weight: 900; cursor: pointer;
+  }
+  body:not(.bf-panel-open) .bf-panel-x { display: none; }
   .below-fold {
     display: flex;
     flex-direction: column;
@@ -12905,7 +12928,9 @@
 
     <div class="toast" id="sms-toast"></div>
 
+    <div id="bf-panel-bd" aria-hidden="true" onclick="toggleBelowFold(false)"></div>
     <div class="below-fold" id="below-fold" hidden>
+    <button type="button" class="bf-panel-x" onclick="toggleBelowFold(false)" aria-label="사용방법 패널 닫기">✕</button>
     <!-- ══ v491 — 하단 메뉴 박스: 모든 품목을 한눈에 (버튼을 누르면 바로 실행) ══ -->
     <p class="bf-head"><b>📖 사용방법 · 개선문의</b><span>품목을 누르면 <b>핵심 사용방법 안내</b>가 먼저 나오고, 안내 카드의 <b>▶ 바로 실행하기</b>로 실행합니다 · <b>불편사항·개선사항은 피드백해 주세요</b></span></p>
     <div class="bf-grid" id="bf-grid" role="group" aria-label="전체 메뉴 사용방법 안내">
@@ -14304,7 +14329,7 @@ function closeGuideSheet() {
    ('사용방법 개선문의'에서 항목을 눌러도 안내 없이 바로 실행되던 문제) ══ */
 var BF_GUIDE = {
   cust: {ico: '🚗', name: '내 차 등록', sum: '내 차량을 한 번만 저장해 두면 위급할 때 바로 출동 접수됩니다.',
-    steps: ['차량등록증을 카메라로 찍으면 차량번호·차종이 자동으로 채워져요.', '사진이 없으면 직접 입력해도 됩니다(차량번호·차종만 있으면 충분해요).', '저장한 뒤 📍 내 위치 보내기로 바로 출동을 접수할 수 있어요.'],
+    steps: ['차량등록증을 카메라로 찍으면 차량번호·차종이 자동으로 채워져요.', '사진이 없으면 직접 입력해도 됩니다(차량번호·차종·연락처 필수).', '저장한 뒤 📍 내 위치 보내기로 바로 출동을 접수할 수 있어요.'],
     tip: '차량 정보는 이 폰에만 저장되고 서버로 보내지 않습니다.', run: function () { openCustReg(); }},
   partner: {ico: '🏢', name: '업체·고객등록', sum: '사업자등록증·자동차등록증 사진 한 장으로 업체를 등록합니다.',
     steps: ['사업자등록증 또는 자동차등록증을 촬영하거나 앨범에서 골라 주세요.', '상호·업종·전화번호가 자동으로 채워지면 맞는지 확인해 주세요.', '등록 후 🔍 업체 검색에서 가까운 순으로 노출됩니다.'],
@@ -14408,6 +14433,13 @@ function openBfGuide(key) {
   box.hidden = false;
   try { box.querySelector('.rg-card').scrollTop = 0; } catch (e3) {}
   if (window.__rkStat) { try { window.__rkStat('bf_guide', key); } catch (e4) {} }
+}
+function closeBfGuide() {
+  var b = document.getElementById('bf-guide-sheet');
+  if (!b) return;
+  b.hidden = true;
+  try { if (typeof rkCallVoiceRec !== 'undefined' && rkCallVoiceRec) { rkCallVoiceRec.onresult = rkCallVoiceRec.onend = rkCallVoiceRec.onerror = null; rkCallVoiceRec.stop(); rkCallVoiceRec = null; } } catch (e0) {}
+  try { var vb = document.getElementById('bc-voice'); if (vb) { vb.classList.remove('on'); vb.textContent = '🎙️ 말로 전화 걸기'; } } catch (e1) {}
 }
 var bfGuideLang = '';
 /* 카드 내용 그리기 — 언어 탭을 누르면 같은 카드가 그 언어로 다시 그려진다 */
@@ -16130,8 +16162,88 @@ function rkLeaveIfHome() {
   }, 0);
 }
 
+/* ══ v496 — 어떤 팝업·시트(피드백·사용방법·업체등록·전화·검색·상세 안내 등)가 열려 있어도
+   폰의 < 는 앱을 닫지 않고 그 최상위 창만 닫는다. ══ */
+var RK_OVERLAYS = [
+  {id: 'bf-guide-sheet', fn: 'closeBfGuide'},
+  {id: 'guide-sheet', fn: 'closeGuideSheet'},
+  {id: 'rk-fb-sheet', fn: 'closeFeedback'},
+  {id: 'cam-sheet', fn: 'rkCamClose'},
+  {id: 'call-ask', fn: 'closeCallAsk'},
+  {id: 'ton-ask', fn: 'closeTonAsk'},
+  {id: 'doc-pick-sheet', fn: 'closeDocPick'},
+  {id: 'shop-search-sheet', fn: 'closeShopSearch'},
+  {id: 'vision-sheet', fn: 'rkVisionCloseSheet'},
+  {id: 'quote-open-sheet', fn: 'closeQuoteOpenAsk'},
+  {id: 'qimg-sheet', fn: 'closeQuoteImg'},
+  {id: 'sign-sheet', fn: 'closeSignPad'},
+  {id: 'sms-to-sheet', fn: 'closeSmsTo'},
+  {id: 'navi-sheet', fn: 'closeNavi'},
+  {id: 'navi-ask', fn: 'closeNaviAsk'},
+  {id: 'fee-send-sheet', fn: 'closeFeeSend'},
+  {id: 'voice-fix-sheet', fn: 'closeVoiceFix'},
+  {id: 'place-ask', fn: 'closePlaceAsk'},
+  {id: 'admin-sheet', fn: 'closeAdminSheet'},
+  {id: 'rk-fleet-sheet', fn: 'closeFleet'},
+  {id: 'customer-reg-sheet', fn: 'closeCustReg'},
+  {id: 'partner-reg-sheet', fn: 'closePartnerReg'},
+  {id: 'loc-sheet', fn: 'rkLocClose'},
+  {id: 'rkl-sheet', fn: 'rkLocClose'},
+  {id: 'install-sheet', fn: 'closeInstallGuide'},
+  {id: 'photo-menu', fn: 'closePhotoMenu'}
+];
+function rkOverlayVisible(el) {
+  if (!el || el.hidden) return false;
+  try {
+    if (el.getAttribute && el.getAttribute('aria-hidden') === 'true' && !el.offsetHeight) return false;
+    var r = el.getBoundingClientRect();
+    if (!r || r.width < 2 || r.height < 2) return false;
+    var cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') < 0.05) return false;
+    return true;
+  } catch (e) { return true; }
+}
+function rkTopOpenOverlay() {
+  /* v496 — 중앙 사용방법 패널이 열려 있으면 그것부터 닫는다 */
+  if (document.body.classList.contains('bf-panel-open')) {
+    return {el: document.getElementById('below-fold'), fn: 'toggleBelowFold', id: 'below-fold'};
+  }
+  var best = null, bestZ = -1;
+  for (var i = 0; i < RK_OVERLAYS.length; i++) {
+    var o = RK_OVERLAYS[i];
+    var el = document.getElementById(o.id);
+    if (!rkOverlayVisible(el)) continue;
+    var z = 0;
+    try { z = parseInt(getComputedStyle(el).zIndex, 10) || 0; } catch (e) { z = 0; }
+    if (z >= bestZ) { bestZ = z; best = {el: el, fn: o.fn, id: o.id}; }
+  }
+  return best;
+}
+function rkCloseTopOverlay() {
+  var ov = rkTopOpenOverlay();
+  if (!ov) return false;
+  var done = false;
+  try {
+    if (ov.fn && typeof window[ov.fn] === 'function') { window[ov.fn](); done = true; }
+  } catch (e) { done = false; }
+  if (!done) {
+    /* 닫기 함수가 없거나 실패해도 창만은 확실히 닫는다 */
+    try { ov.el.hidden = true; } catch (e2) {}
+    try { document.body.classList.remove('cam-open', 'pc-open', 'loc-open', 'map-open', 'kb-open'); } catch (e3) {}
+  }
+  try { if (rkOverlayVisible(ov.el)) ov.el.hidden = true; } catch (e4) {}
+  return true;
+}
+
 /* 폰의 < — popstate가 오면 그 상태에 맞춰 앱을 닫지 않고 화면만 정리한다 */
 function rkOnPopstate(ev) {
+  /* v496 — 열려 있는 팝업·시트부터 닫는다(앱 종료·이탈 방지) */
+  if (!(ev.state && (ev.state.rkPostcode || ev.state.rkBiz || ev.state.rkCc))) {
+    if (rkCloseTopOverlay()) {
+      rkSheetJustClosed = true;
+      return;
+    }
+  }
   if (document.body.classList.contains('cc-on')) { try { rkCcClose(); } catch (eCc) {} return; }
   /* 주소 검색 창이 열려 있으면 폰의 < 는 그 창만 닫는다 */
   var pcLayer = document.getElementById('postcode-layer');
@@ -28718,12 +28830,16 @@ function toggleBelowFold(forceOpen) {
   if (open) {
     fold.removeAttribute('hidden');
     document.body.classList.add('below-open');
+    document.body.classList.add('bf-panel-open');      /* v496 — 화면 중앙 오버레이 패널 */
+    try { var grid = document.getElementById('bf-grid'); if (grid) grid.scrollTop = 0; } catch (e0) {}
     btn.setAttribute('aria-expanded', 'true');
     var tx1 = btn.querySelector('.bt-tx'); if (tx1) tx1.textContent = '접기';
     var ar1 = btn.querySelector('.bt-arw'); if (ar1) ar1.textContent = '▴';
+    try { rkBgmDuck('panel', true); } catch (e1) {}
   } else {
     fold.setAttribute('hidden', '');
     document.body.classList.remove('below-open');
+    document.body.classList.remove('bf-panel-open');
     btn.setAttribute('aria-expanded', 'false');
     var tx2 = btn.querySelector('.bt-tx'); if (tx2) tx2.textContent = '더보기';
     var ar2 = btn.querySelector('.bt-arw'); if (ar2) ar2.textContent = '▾';
@@ -39760,6 +39876,42 @@ function respond(text) {
   /* v76 — AI 두뇌가 대화 맥락을 이어 갈 수 있게 고객이 한 말을 남긴다(AI 가 넘긴 명령 실행 중은 뺀다) */
   try { if (typeof rkAiHistPush === 'function' && !rkAiInner) rkAiHistPush('user', text); } catch (eUh76) {}
   var low = text.toLowerCase().replace(/\s+/g, ' ');
+  /* v496 — 사용설명서·사용방법·이용방법 열어줘 → 화면 중앙 12개 타일 패널 */
+  try {
+    var _bfS0 = low.replace(/\s+/g, '');
+    if (/(사용설명서|설명서|사용방법|이용방법|사용법|메뉴얼|매뉴얼)/.test(_bfS0)
+        && /(닫아|닫어|닫기|접어|접기|내려|꺼줘|꺼|그만)/.test(_bfS0)) {
+      awaiting = '';
+      try { toggleBelowFold(false); } catch (eBfC) {}
+      addBub('ai', '📖 사용방법 패널을 접었어요. 다시 보시려면 “설명서 펼쳐”라고 말씀하세요.');
+      return;
+    }
+    if (/(사용설명서|설명서|사용방법|이용방법|사용법|메뉴얼|매뉴얼)/.test(_bfS0)
+        && /(열어|보여|보자|봐|띄워|켜|나와|열|어떻게)/.test(_bfS0)
+        && !/(이용약관|개인정보)/.test(_bfS0)) {
+      awaiting = '';
+      try { closeBfGuide(); } catch (eBf0) {}
+      try { closeGuideSheet(); } catch (eBf1) {}
+      try { toggleBelowFold(true); } catch (eBf2) {}
+      addBub('ai', '📖 사용방법 · 개선문의 — 12개 메뉴를 화면 가운데에 띄웠어요.\n원하는 항목을 누르면 핵심 안내 카드가 열리고, 그 카드의 ▶ 바로 실행하기로 바로 실행됩니다.');
+      return;
+    }
+    /* 안내 카드가 열려 있을 때 말로 “바로 실행”·“피드백” */
+    var _bfOpen = false;
+    try { var _bfEl = document.getElementById('bf-guide-sheet'); _bfOpen = !!(_bfEl && !_bfEl.hidden); } catch (eBf3) {}
+    if (_bfOpen) {
+      if (/^(바로실행|실행|실행해|실행해줘|실행시켜|시작|시작해|해봐|해줘|바로|네|응|좋아)$/.test(_bfS0)) {
+        awaiting = '';
+        try { bfgRun(); } catch (eBf4) {}
+        return;
+      }
+      if (/(피드백|불편사항|개선사항|건의|의견|문의할래|문의하기)/.test(_bfS0) && _bfS0.length <= 14) {
+        awaiting = '';
+        try { bfgFeedback(); } catch (eBf5) {}
+        return;
+      }
+    }
+  } catch (eBfCmd) {}
   /* v496 — “자동 번역”·“외국어 번역”·“번역 사용법” → 외국어 자동번역 사용방법 카드 */
   try {
     var _tfS = low.replace(/\s+/g, '');
@@ -46345,6 +46497,19 @@ function openPartnerRegCam(ev) {
   try { rkOcrPick('partner', 'cam'); } catch (e2) { try { rkPhotoPick('partner', 'cam'); } catch (e3) {} }
   return false;
 }
+/* v496 — 뒤로가기·음성으로 닫을 때 쓰는 보조 닫기 함수 */
+function rkVisionCloseSheet() {
+  var sh = document.getElementById('vision-sheet');
+  if (!sh) return;
+  sh.hidden = true;
+  try { document.body.classList.remove('cam-open'); } catch (e0) {}
+}
+function closeInstallGuide() {
+  var el = document.getElementById('install-sheet');
+  if (el) el.hidden = true;
+  try { document.body.classList.remove('install-open'); } catch (e1) {}
+}
+
 /* ══ v496 — 전화 사용방법 카드 안에서 바로 거는 기능(말로 | 번호·이름 입력 | 직통 3버튼) ══ */
 var rkCallVoiceRec = null;
 function rkCallNormalize(t) {
