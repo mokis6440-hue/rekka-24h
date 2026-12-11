@@ -54386,7 +54386,7 @@ function flLocPoll() {
     function paint() {
       var b = document.getElementById('fls-btn'), t = document.getElementById('fls-state'), c = document.getElementById('fls-comp');
       if (b) {
-        b.textContent = st.on ? '⏹ 위치공유 끄기 (OFF)' : '📍 위치공유 켜기 (ON)';
+        b.textContent = st.on ? '위치공유 끄기 (OFF)' : '📍 위치공유 켜기 (ON)';
         b.className = 'fls-big' + (st.on ? ' off' : '');
       }
       if (c) c.innerHTML = (st.comp ? ('<b>' + st.comp + '</b> · ') : '') + '차량 <b>' + NO + '</b>'
