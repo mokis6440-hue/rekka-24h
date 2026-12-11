@@ -7416,7 +7416,7 @@
     top: 50%;
     transform: translateY(-50%);
     pointer-events: none;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: -0.2px;
     color: #8b93a1;
@@ -13185,7 +13185,7 @@
     <form class="ask" onsubmit="return submitVoiceForm(event)">
       <input id="v-input" type="text" autocomplete="off" enterkeyhint="send" aria-label="직접 입력 문의" placeholder=" "
              onfocus="rkTypeFocus()" onblur="rkTypeBlur()" oninput="var ab=document.getElementById('ask-box');if(ab)ab.classList.toggle('has-text',!!this.value.trim());try{this.scrollLeft=this.scrollWidth;}catch(e){}">
-      <span class="ask-hint" id="ask-hint" aria-hidden="true"><span class="hint-txt" id="ask-hint-txt">직접 입력 문의 | 예) 5톤 요금</span><span class="hint-type" id="ask-hint-type"></span><span class="hint-caret" id="ask-hint-caret"></span></span>
+      <span class="ask-hint" id="ask-hint" aria-hidden="true"><span class="hint-txt" id="ask-hint-txt">글로문의) 네이버</span><span class="hint-type" id="ask-hint-type"></span><span class="hint-caret" id="ask-hint-caret"></span></span>
       <span id="rk-rt-eq" aria-hidden="true" style="display:none;align-items:center;gap:2.5px;height:20px;margin-right:4px;flex-shrink:0;"><i style="display:block;width:3px;height:6px;border-radius:2px;background:#3b82f6;transition:height .09s"></i><i style="display:block;width:3px;height:10px;border-radius:2px;background:#10b981;transition:height .09s"></i><i style="display:block;width:3px;height:14px;border-radius:2px;background:#f59e0b;transition:height .09s"></i><i style="display:block;width:3px;height:10px;border-radius:2px;background:#ef4444;transition:height .09s"></i><i style="display:block;width:3px;height:6px;border-radius:2px;background:#8b5cf6;transition:height .09s"></i></span>
       <div class="photo-menu" id="photo-menu" hidden style="right:8px;left:auto;">
         <button type="button" class="pm-btn" onclick="rkCamOpen('photo')"><span class="pm-ico" aria-hidden="true">📷</span>카메라 열기 (사진·동영상)</button>
@@ -41971,22 +41971,22 @@ function rkEmergRun(text) {
 
 /* 입력창 위로 흐르는 움직이는 안내 자막 — 앞부분(고정)은 그대로 두고, 뒤에 한 단어만 타자로 쓴다 */
 var ASK_HINTS = [
-  /* v503 — 우리 앱의 실제 기능 15가지가 계속 돌아간다 (앞부분 고정 + 뒷부분 한 단어 타자) */
-  '예) 네이버',
-  '예) 내 위치',
-  '예) 타지역 대리 출동',
-  '예) 회의 장소에서 글로',
-  '예) 편의점 · 병원 · 카센터',
-  '예) 대형차 견인 요금',
-  '예) 서류 · 부품 사진',
-  '예) 사업자등록증',
-  '예) 고속도로 정체',
-  '예) 기사님 실시간 위치',
-  '예) 유튜브',
-  '예) 영어 · 중국어',
-  '예) 날씨 · 미세먼지',
-  '예) 구난동의서',
-  '예) 법인 · 물류 차량'
+  /* v503 — 시작 문구는 '글로문의)'로 고정, 뒤에 우리 앱의 실제 기능 15가지가 계속 돌아간다 */
+  '글로문의) 네이버',
+  '글로문의) 내 위치',
+  '글로문의) 타지역 대리 출동',
+  '글로문의) 회의 장소에서',
+  '글로문의) 편의점·병원·카센터',
+  '글로문의) 대형차 견인 요금',
+  '글로문의) 서류·부품 사진',
+  '글로문의) 사업자등록증',
+  '글로문의) 고속도로 정체',
+  '글로문의) 기사님 실시간 위치',
+  '글로문의) 유튜브',
+  '글로문의) 영어·중국어',
+  '글로문의) 날씨·미세먼지',
+  '글로문의) 구난동의서',
+  '글로문의) 법인·물류 차량'
 ];
 /* v503 — 고정된 앞부분 뒤에 실제 타자 치듯 한 글자씩 써지고 지워지는 한 단어
    — ' 열어줘' · ' 알려줘' · ' 찾아줘' · ' 접수해줘' 처럼 자연스럽게 이어지는 끝말 */
@@ -42043,11 +42043,11 @@ var ASK_HINT_WORDS = [
     for (var k = 0; k < a.length; k++) if (a[k].length > m.length) m = a[k];
     return m;
   }
-  /* 긴 예시 + 끝말까지 한 줄에 다 들어오도록 13 → 10px로 줄인다(끝말이 잘리지 않게) */
+  /* 긴 예시 + 끝말까지 한 줄에 다 들어오도록 12 → 10px로 줄인다(끝말이 잘리지 않게) */
   function fit(i) {
     txt.style.fontSize = '';
     tpt.style.fontSize = '';
-    var size = 13;
+    var size = 12;
     var base = ASK_HINTS[i];
     txt.textContent = base + longest(i);
     tpt.textContent = '';
