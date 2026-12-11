@@ -20576,7 +20576,7 @@ function rkPlaceFetch(query, opts, cb) {
   var ctxTxt = (opts.context != null) ? String(opts.context) : rkPlaceCtxFor(body.query);
   if (ctxTxt) body.context = ctxTxt;
   var done = false;
-  var to = setTimeout(function () { if (!done) { done = true; try { cb(null); } catch (e) {} } }, 16000);
+  var to = setTimeout(function () { if (!done) { done = true; try { cb(null); } catch (e) {} } }, 25000);
   try {
     fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/place-search', {
       method: 'POST',
