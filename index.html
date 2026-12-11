@@ -10555,6 +10555,19 @@
   .pbf-tx { flex: 1; min-width: 0; }
   .pbf-tx b { display: block; font-size: 13.5px; font-weight: 900; color: #0f172a; letter-spacing: -0.3px; line-height: 1.4; }
   .pbf-tx span { display: block; margin-top: 3px; font-size: 12px; font-weight: 600; color: #475569; line-height: 1.55; }
+  /* ══ v513 — 좋은 점 / 솔직히 알아둘 점 (장점만 말하지 않는다) ══ */
+  .pbf-pro, .pbf-con { margin: 0 0 10px; padding: 11px 12px; border-radius: 12px; }
+  .pbf-pro { border: 1.4px solid #a7f3d0; background-color: #ecfdf5; }
+  .pbf-con { border: 1.4px solid #fcd34d; background-color: #fffbeb; }
+  .pbf-sec-t { display: block; margin: 0 0 5px; font-size: 12.5px; font-weight: 900; letter-spacing: -0.3px; }
+  .pbf-pro .pbf-sec-t { color: #047857; }
+  .pbf-con .pbf-sec-t { color: #b45309; }
+  .pbf-pro ul, .pbf-con ul { margin: 0; padding: 0 0 0 15px; }
+  .pbf-pro li, .pbf-con li { font-size: 12px; font-weight: 600; color: #334155; line-height: 1.6; margin: 1px 0; }
+  .pbf-con li b { color: #92400e; }
+  .rg-shop-honest { margin-top: 8px; padding: 10px 11px; border-radius: 11px; border: 1.5px dashed #fcd34d; background-color: #fffbeb;
+    font-size: 11.5px; font-weight: 600; color: #475569; line-height: 1.65; }
+  .rg-shop-honest b { color: #b45309; }
   .pbf-free { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 900;
     color: #065f46; background-color: #d1fae5; border: 1px solid #a7f3d0; vertical-align: 2px; }
   .pbf-cta { display: block; width: 100%; padding: 14px 10px; border: none; border-radius: 12px; cursor: pointer; font-family: inherit;
@@ -12799,9 +12812,12 @@
   body:has(.orb.listening) .act-talk .talk-state .ts-on,
   body:has(.orb.connecting) .act-talk .talk-state .ts-on,
   body:has(.orb.speaking) .act-talk .talk-state .ts-on { display: inline; }
-  .act-row button.act-talk { min-height: 58px; padding: 7px 50px 17px; }
+  .act-row button.act-talk { min-height: 58px; padding: 6px 50px 20px; }
   .act-talk .talk-label { line-height: 1.16; }
-  body.chatting .act-row button.act-talk { padding: 6px 46px 15px; }
+  body.chatting .act-row button.act-talk { padding: 5px 46px 18px; }
+  /* v513 — 채팅창이 열리면 버튼 높이가 줄어 배지가 글자에 붙어 보였다. 배지만 한 단계 납작하게 해
+     글자와 배지 사이를 2~3px 띄운다(버튼 전체 높이는 그대로 — 393×851 한 화면 유지). */
+  body.chatting .act-talk .talk-state { bottom: 2px; font-size: 10px; line-height: 1.25; padding: 0 8px; }
 
   /* ══ v512 — ChatGPT 스타일 장소·매장 카드 (왼쪽 사진 · 뱃지 · 3줄 · 전화/지도) ══ */
   .rkp-list { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 4px; }
@@ -15887,6 +15903,23 @@ function bfgFeedback() {
       <div class="pbf-item"><i class="pbf-n" aria-hidden="true">3</i><span class="pbf-tx"><b>전용 홍보 웹페이지 자동 생성 + 네이버·구글 검색 연동</b><span>내 가게만의 웹주소가 만들어지고 검색엔진 사이트맵(sitemap)에 올라가, 앱 밖 인터넷 검색에서도 우리 가게 페이지가 나옵니다.</span></span></div>
       <div class="pbf-item"><i class="pbf-n" aria-hidden="true">4</i><span class="pbf-tx"><b>카톡·블로그·당근·인스타 원터치 공유 링크 자동 발급</b><span>홍보 링크가 자동으로 발급돼 붙이기만 하면 됩니다. 손님은 그 페이지에서 바로 전화 연결·지도 길찾기로 이어집니다.</span></span></div>
     </div>
+    <div class="pbf-pro">
+      <span class="pbf-sec-t">✅ 좋은 점</span>
+      <ul>
+        <li>사업자등록증 사진 <b>1장 · 10초 · 0원</b> — 입점비·월 관리비 없음</li>
+        <li>앱 검색과 <b>AI 추천</b>에 바로 올라감</li>
+        <li>우리 가게만의 <b>전용 홈페이지(/shop/…)</b>가 즉시 생김</li>
+        <li><b>카톡·당근·블로그</b>에 붙일 홍보 링크를 한 번에 공유</li>
+      </ul>
+    </div>
+    <div class="pbf-con">
+      <span class="pbf-sec-t">🙏 솔직히 알아둘 점</span>
+      <ul>
+        <li>앱 안 검색 결과는 <b>24시 앱을 쓰는 손님</b> 기준입니다.</li>
+        <li>네이버·구글 같은 <b>외부 검색 노출</b>은 검색엔진이 우리 페이지를 색인해 가는 동안 <b>서서히</b> 커집니다 — 등록하자마자 1등이 되는 것은 아닙니다.</li>
+        <li>그래서 발급된 <b>전용 홍보 링크를 카톡·당근·블로그에 같이 붙여</b> 쓰시면 손님 연결이 훨씬 빨리 보입니다.</li>
+      </ul>
+    </div>
     <button type="button" class="pbf-cta" onclick="return prtBenefitReg()">📸 사업자등록증 찍고 10초 무료 등록</button>
     <button type="button" class="pbf-cta2" onclick="closePrtBenefit();try{openShopSearch();}catch(e){}">🔍 먼저 등록된 업체·매장 구경하기</button>
     <p class="pbf-note">🔒 사업자등록번호·대표자 개인 연락처는 공개되지 않습니다. 홍보 페이지에는 상호·업종·지역·주소·대표번호·사진만 나갑니다.</p>
@@ -18591,6 +18624,7 @@ function rkAiShow(j) {
   if (intent === 'search') { rkAiRun(cmd || '검색'); return; }
   if (!reply) return;
   var _bub = addBub('ai', reply);                         /* addBub 이 대화 기억에도 남긴다 */
+  try { if (typeof rkKoBridge === 'function') rkKoBridge(reply); } catch (eKoSh) {}
   try { rkAiExtras(_bub, j); } catch (eEx) {}
   try { say(reply); } catch (eS) {}
 }
@@ -26605,6 +26639,110 @@ function rkRtFixHeard(s) {
     .replace(/최금\s*기록/g, '최근기록')
     .replace(/창\s*닷\s*아|창\s*닷\s*기/g, '창닫아');
 }
+
+/* ══ v513 — ① 문자(sms)·전화번호 지키기 ══
+   실시간 음성은 모델이 query 를 만들면서 고객이 말한 번호를 회사 번호(010-4949-…) 쪽으로
+   바꿔 버리는 일이 있었다. 방금 고객이 실제로 말한 숫자(자막 원문)를 우선한다.
+   문자는 sms: 창만 열리므로 "전송했습니다" 대신 "전송 버튼만 눌러 주세요"로 안내한다. */
+window._rkUserHeard = window._rkUserHeard || [];
+var RK_COMPANY_DIGITS = { '15994984': 1, '01049491079': 1, '01087534982': 1, '18554983': 1, '15994906': 1 };
+function rkNumFmt(d) {
+  d = String(d || '').replace(/\D/g, '');
+  if (d.length === 11) return d.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
+  if (d.length === 10) return d.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3');
+  if (d.length === 8) return d.replace(/(\d{4})(\d{4})/, '$1-$2');
+  return d;
+}
+function rkDigitsOfPhone(t) {
+  try { var p = rkPhoneOf(t); return p ? p.replace(/\D/g, '') : ''; } catch (e) { return ''; }
+}
+/* 모델이 만든 query 의 전화번호를, 고객이 방금 말한 번호로 되살린다 */
+function rkRtPhoneKeep(q) {
+  var s = String(q || '');
+  var heard = (window._rkUserHeard || []).slice(-3);
+  if (!heard.length) return s;
+  if (/상황실|대표\s*번호|회장|직통|콜센터/.test(s)) return s;   /* 회사 번호를 부른 경우는 그대로 */
+  var lastNum = '';
+  for (var i = heard.length - 1; i >= 0; i--) {
+    var d = rkDigitsOfPhone(heard[i]);
+    if (d) { lastNum = d; break; }
+  }
+  var qNum = rkDigitsOfPhone(s);
+  if (!qNum) {
+    /* 번호가 빠졌을 때 — 바로 이번·앞 차례 번호를 우선, 없으면 최근 2~3턴 안의 번호.
+       "010-5104-4972" → "문자 보내줘"처럼 두 마디로 나눠 말한 경우를 살린다. */
+    if (!/문자|메시지|sms/i.test(s)) return s;
+    var prev = rkDigitsOfPhone(heard[heard.length - 1] || '');
+    var pick = prev || lastNum;
+    if (!pick) return s;
+    if (!prev && String(s).replace(/\s+/g, '').length > 12) return s;
+    return s + ' ' + rkNumFmt(pick) + '에게 문자 보내줘';
+  }
+  if (!lastNum || qNum === lastNum) return s;
+  return s.replace(/(0\d{1,2})[^0-9]{0,3}(\d{3,4})[^0-9]{0,3}(\d{4})/, rkNumFmt(lastNum));
+}
+/* 문자 도구 결과 — "보냈다"는 오답을 막기 위한 정확한 상태 */
+function rkSmsNoteOutput() {
+  return JSON.stringify({
+    ok: true,
+    status: 'sms_window_opened_waiting_user_send',
+    note: '문자 창만 열었습니다. 아직 발송되지 않았으며 고객이 문자 앱에서 전송 버튼을 직접 눌러야 합니다. "문자 창을 열었으니 전송 버튼만 눌러 주세요"라고만 안내하세요.'
+  });
+}
+function rkSmsJustOpened(ms) {
+  return !!(window._rkSmsOpenedAt && (Date.now() - window._rkSmsOpenedAt) < (ms || 15000));
+}
+/* 모델이 그래도 "전송했습니다"라고 말했을 때 화면 자막만이라도 사실로 바꾼다 */
+function rkSmsTruthFix(t) {
+  var s = String(t || '');
+  if (!rkSmsJustOpened(30000)) return s;
+  if (!/문자|메시지|sms/i.test(s)) return s;
+  if (!/(전송|발송|보냈|보냄|전달)/.test(s)) return s;
+  return '문자 창만 열었습니다. 전송 버튼은 직접 눌러 주세요. (아직 전송 전이에요) 가끔 오해하시는 부분이라 제가 정확히 말씀드렸어요.';
+}
+
+/* ══ v513 — ② 외국인이 말하면 자동 한국어 통역 자막 ══
+   외국어 발화·외국어 답변을 워커 /api/translate 로 번역해 [🇰🇷 한국어 통역] 으로 함께 띄운다. */
+function rkIsForeignText(t) {
+  var s = String(t || '');
+  if (!s) return false;
+  var ko = (s.match(/[\uAC00-\uD7A3\u3131-\u318E]/g) || []).length;
+  var other = (s.match(/[A-Za-z\u00C0-\u024F\u4E00-\u9FFF\u3040-\u30FF\u0400-\u04FF\u0E00-\u0E7F]/g) || []).length;
+  if (other < 4) return false;
+  if (ko === 0) return true;
+  return (other > ko * 3 && other >= 8);
+}
+var rkKoTrCache = {};
+function rkTranslateKo(text, cb) {
+  var s = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 600);
+  if (!s) { try { cb(''); } catch (e0) {} return; }
+  if (rkKoTrCache[s]) { try { cb(rkKoTrCache[s]); } catch (e1) {} return; }
+  try {
+    fetch(RK_AI_URL + '/api/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: s, to: 'ko' })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      var ko = String((j && (j.ko || j.translation)) || '').trim();
+      if (ko && ko !== s) { rkKoTrCache[s] = ko; try { cb(ko); } catch (e2) {} }
+      else { try { cb(''); } catch (e3) {} }
+    }).catch(function () { try { cb(''); } catch (e4) {} });
+  } catch (e5) { try { cb(''); } catch (e6) {} }
+}
+/* 외국어 문장이면 채팅창에 한국어 통역 자막을 붙인다 */
+function rkKoBridge(t) {
+  var s = String(t || '').replace(/^\[🇰🇷 한국어 통역\]\s*/, '').trim();
+  if (!s || !rkIsForeignText(s)) return false;
+  rkTranslateKo(s, function (ko) {
+    if (!ko) return;
+    try {
+      if (typeof rkEnterChat === 'function') rkEnterChat();
+      addBub('ai', '[🇰🇷 한국어 통역] ' + ko);
+    } catch (e) {}
+  });
+  return true;
+}
+
 /* OpenAI 목소리 하나로만 읽는다 — 지금 문장을 그대로 읽으라는 단일 요청 */
 function rkRtSpeakNow(text) {
   try {
@@ -26694,6 +26832,7 @@ function rkRtRunJob(job) {
   var q = String((args && (args.query || args.q || args.command)) || '').trim();
   if (!q) q = String((args && args.action) || '').trim();
   try { if (typeof rkRtFixHeard === 'function') q = rkRtFixHeard(q); } catch (eFixQ) {}
+  try { q = rkRtPhoneKeep(q); } catch (eKeepNum) {}
   if (!q) { rkRtToolOutput(cid, '무엇을 실행할지 알아듣지 못했습니다. 고객에게 한 번 더 짧게 물어보세요.'); return; }
   try {
     var cmdQ = (typeof rkCmdOf === 'function') ? rkCmdOf(q) : '';
@@ -26716,7 +26855,14 @@ function rkRtRunJob(job) {
     finished = true;
     var txt = rkRtCapTake();
     rkRtInAction = false;
-    rkRtToolOutput(cid, txt || '화면에서 실행했습니다.');
+    /* v513 — 문자는 창만 열린다. "전송했습니다" 대신 정확한 상태를 모델에 돌려준다 */
+    if (rkSmsJustOpened(15000)) {
+      try { window._rkSmsOpenedAt = 0; } catch (eS0) {}
+      try { addBub('ai', '✉️ 문자 창만 열었습니다. 아직 전송 전이에요 — 문자 앱에서 전송 버튼만 눌러 주세요.'); } catch (eS1) {}
+      rkRtToolOutput(cid, rkSmsNoteOutput());
+    } else {
+      rkRtToolOutput(cid, txt || '화면에서 실행했습니다.');
+    }
     var q2 = window._rkRtQ || [];
     if (q2.length) {
       var nx = q2.shift();
@@ -26911,6 +27057,8 @@ function rkRtStart() {
               rkRtSpeakingNow = false; curUserText = '';
               /* v344 — 자막·기록만 남긴다. 앱 기능은 run_app_action 도구가 불렀을 때만 1회 실행한다 */
               var ut = rkRtFixHeard(m.transcript);
+              /* v513 — 번호 변조 방지용: 고객이 실제로 말한 자막 원문을 남긴다 */
+              try { window._rkUserHeard = (window._rkUserHeard || []).concat([String(m.transcript)]).slice(-4); } catch (eHd) {}
               if (ut && ((ut.split(',').length >= 5 && /IC|톤|요금/.test(ut)) || /표준요금계산서.*구난동의서.*매송IC/.test(ut))) { ut = ''; }
               if (ut) {
                 setRtSub('🗣️ ' + ut);
@@ -26930,6 +27078,7 @@ function rkRtStart() {
                   addBub('user', ut);
                 }
                 try { if (typeof rkAiHistPush === 'function') rkAiHistPush('user', ut); } catch (eHst) {}
+                try { rkKoBridge(ut); } catch (eKo1) {}
                 var _utClean = ut.replace(/[\s.,!?]/g, '');
                 if (/^(?:그만|종료|취소|완전종료|음성꺼|음성꺼줘)$/.test(_utClean)) {
                   window._rkVoiceStandby = false;
@@ -26979,12 +27128,15 @@ function rkRtStart() {
                 setRtSub('🔊 ' + at);
                 var keepHome = false;
                 try { keepHome = !!window._rkRtKeepHome; window._rkRtKeepHome = false; } catch (eKh1) {}
+                /* v513 — 문자는 창만 열린다. "전송했습니다" 자막은 사실로 고쳐 보여 준다 */
+                at = (typeof rkSmsTruthFix === 'function') ? rkSmsTruthFix(at) : at;
                 if (!keepHome) {
                   try { if (typeof enterChat === 'function') enterChat(); } catch (eEn2) {}
                   addBub('ai', at);
                 } else {
                   try { setToast(at); } catch (eTsKh) {}
                 }
+                try { rkKoBridge(at); } catch (eKo2) {}
               }
             } else if (m.type === 'error') {
               var em = String((m.error && m.error.message) || '');
@@ -29038,6 +29190,7 @@ window.rkTranslateLastPhoto = function (srcOpt) {
 function rkVisionCat(res) {
   var c = String((res && res.category) || '').toLowerCase().trim();
   if (c === 'building' || c === 'building_shop') return 'building';
+  if (c === 'card' || c === 'namecard' || c === 'name_card' || c === 'business_card' || c === 'contact') return 'card';
   if (c === 'document' || c === 'doc') return 'document';
   if (c === 'general' || c === 'object') return 'general';
   return 'vehicle';
@@ -29082,6 +29235,101 @@ function rkVisionLink(label, style, href) {
   a.style.cssText = 'text-decoration:none;text-align:center;padding:8px 10px;border-radius:10px;font-size:12.5px;font-weight:800;' + (style || 'border:1px solid #cbd5e1;background:#fff;color:#0f172a;');
   return a;
 }
+
+/* ══ v513 — 📇 명함·간판·업체 연락처를 폰 연락처(.vcf)로 바로 저장 ══
+   삼성·구글 연락처 앱이 읽는 vCard 3.0(UTF-8) 파일을 Blob 으로 만들어 내려받는다.
+   내려받은 파일을 누르면 연락처 앱이 열리고 1탭으로 저장된다.
+   (웹앱은 폰 주소록에 직접 쓸 수 없어 .vcf 가 가장 확실하다) */
+function rkVcfEsc(v) {
+  return String(v == null ? '' : v).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n').trim();
+}
+function rkVcfText(one) {
+  one = one || {};
+  var name = String(one.name || '').replace(/\s+/g, ' ').trim();
+  var tels = (Array.isArray(one.tels) ? one.tels : [one.phone]).map(function (x) { return String(x || '').replace(/[^0-9+]/g, ''); }).filter(Boolean);
+  if (!name) name = one.company ? String(one.company) : '연락처';
+  var L = ['BEGIN:VCARD', 'VERSION:3.0', 'N:' + rkVcfEsc(one.family || '') + ';' + rkVcfEsc(name) + ';;;', 'FN:' + rkVcfEsc(name)];
+  if (one.company) L.push('ORG:' + rkVcfEsc(one.company) + (one.title ? ';' + rkVcfEsc(one.title) : ''));
+  if (one.title && !one.company) L.push('TITLE:' + rkVcfEsc(one.title));
+  for (var i = 0; i < tels.length; i++) {
+    var t0 = String(tels[i] || '').trim();
+    var dig = t0.replace(/[^0-9]/g, '');
+    if (!dig) continue;
+    L.push('TEL;TYPE=' + (i === 0 ? 'CELL' : 'WORK') + ':' + (t0.charAt(0) === '+' ? ('+' + dig) : dig));
+  }
+  if (one.email) L.push('EMAIL;TYPE=WORK:' + rkVcfEsc(one.email));
+  if (one.address) L.push('ADR;TYPE=WORK:;;' + rkVcfEsc(one.address) + ';;;;');
+  var note = [one.extra, one.memo].filter(Boolean).join(' / ');
+  if (note) L.push('NOTE:' + rkVcfEsc(note));
+  L.push('REV:' + new Date().toISOString(), 'END:VCARD');
+  return L.join('\r\n') + '\r\n';
+}
+window.rkVcfSaveContact = function (one) {
+  try {
+    var txt = rkVcfText(one);
+    var nm = String((one && (one.name || one.company)) || '연락처').replace(/[\\/:*?"<>|]/g, '').slice(0, 24) || '연락처';
+    var blob = new Blob([txt], { type: 'text/vcard;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = nm + '.vcf';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 3000);
+    try { setToast('📇 ' + nm + '.vcf 를 내려받았어요. 알림·내 파일에서 누르면 연락처 앱으로 바로 저장됩니다.'); } catch (e2) {}
+    return true;
+  } catch (e3) {
+    try { setToast('연락처 파일을 만들지 못했어요. 번호를 복사해 직접 저장해 주세요.'); } catch (e4) {}
+    return false;
+  }
+};
+/* 회사 대표·상황실·직통 번호를 한 장 연락처로 */
+window.rkDownloadContactVcf = function () {
+  return window.rkVcfSaveContact({
+    name: '렉카연대 24시',
+    company: '렉카연대 긴급출동',
+    title: '전국 24시 견인·구난',
+    tels: ['15994984', '01049491079', '01087534982'],
+    extra: '대표 1599-4984 · 상황실 010-4949-1079 · 직통 010-8753-4982'
+  });
+};
+/* 명함·간판 판독 결과 → 저장용 연락처 한 건 */
+function rkVisionContact(res) {
+  res = res || {};
+  var nm = String(res.cardName || res.businessName || res.signText || '').split('/')[0].trim();
+  var co = String(res.cardCompany || res.businessName || '').trim();
+  var ph = String(res.cardPhone || res.phone || '').replace(/[^0-9+\-\s]/g, '').trim();
+  return {
+    name: nm || co,
+    company: co,
+    title: String(res.cardTitle || res.businessKind || '').trim(),
+    tels: ph ? ph.split(/[\/·,]/).map(function (x) { return x.trim(); }).filter(Boolean) : [],
+    email: String(res.cardEmail || '').trim(),
+    address: String(res.cardAddress || res.addressHint || '').trim(),
+    extra: String(res.cardExtra || '').trim()
+  };
+}
+/* 연락처가 읽힌 사진(명함·간판·업체 안내)에 붙는 4종 버튼 */
+function rkVisionContactRow(res, row) {
+  var c = rkVisionContact(res);
+  var tel0 = (c.tels && c.tels[0]) ? String(c.tels[0]).replace(/[^0-9]/g, '') : '';
+  if (!(c.name || tel0)) return false;
+  if (c.name || tel0) {
+    row.appendChild(rkVisionBtn('📇 연락처 저장', 'border:none;background:#1d4ed8;color:#fff;', function () {
+      window.rkVcfSaveContact(c);
+    }));
+  }
+  if (tel0) {
+    row.appendChild(rkVisionLink('📞 전화 연결', 'border:none;background:#dc2626;color:#fff;', 'tel:' + tel0));
+    row.appendChild(rkVisionLink('✉️ 문자 보내기', 'border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;', 'sms:' + tel0));
+  }
+  if (c.address) {
+    row.appendChild(rkVisionLink('🗺️ 지도', 'border:1px solid #86efac;background:#ecfdf5;color:#15803d;', 'https://map.naver.com/p/search/' + encodeURIComponent([c.name, c.address].filter(Boolean).join(' '))));
+  }
+  return true;
+}
+
 /* 티맵·카카오내비·네이버지도 — 좌표가 있으면 길안내, 없으면 그 이름으로 검색 */
 function rkVisionNaviBtns(box, name, lat, lng) {
   var q = String(name || '').trim();
@@ -29220,6 +29468,17 @@ function rkVisionLines(res, cat) {
     var here = rkNowPlaceName();
     if (here) out.push('📍 내 위치 기준: ' + here);
     if (res.summary) out.push('📌 ' + res.summary);
+  } else if (cat === 'card') {
+    out.push('📇 명함·연락처 정리 결과');
+    var cn = String(res.cardName || '').trim(), cc = String(res.cardCompany || res.businessName || '').trim();
+    var ct = String(res.cardTitle || res.businessKind || '').trim();
+    if (cn || cc) out.push('• 이름·상호: ' + [cn, cc].filter(Boolean).join(' · ') + (ct ? ' (' + ct + ')' : ''));
+    var cp = String(res.cardPhone || res.phone || '').trim();
+    if (cp) out.push('• 전화: ' + cp);
+    if (res.cardEmail) out.push('• 이메일: ' + res.cardEmail);
+    if (res.cardAddress || res.addressHint) out.push('• 주소: ' + String(res.cardAddress || res.addressHint));
+    if (res.cardExtra) out.push('• 기타: ' + res.cardExtra);
+    if (res.summary) out.push('📌 ' + res.summary);
   } else if (cat === 'document') {
     out.push('📄 문서 정리 결과');
     var ttl = String(res.docTitle || '문서').trim();
@@ -29345,7 +29604,12 @@ function rkVisionOther(res, opts) {
   if (!host) return;
   var row = document.createElement('div');
   row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;';
-  if (cat === 'document') {
+  if (cat === 'card') {
+    rkVisionContactRow(res, row);
+    row.appendChild(rkVisionBtn('📋 복사', 'border:1px solid #cbd5e1;background:#fff;color:#0f172a;', function () {
+      try { navigator.clipboard.writeText(text); setToast('📋 연락처 내용을 복사했어요.'); } catch (e) {}
+    }));
+  } else if (cat === 'document') {
     row.appendChild(rkVisionBtn('🖼️ 정리 이미지로 저장(PNG)', 'border:none;background:#0f172a;color:#fff;', function () { rkVisionSavePng(res, 'document'); }));
     row.appendChild(rkVisionBtn('📩 문자로 보내기', 'border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;', function () {
       var t = [String(res.docTitle || '문서'), res.docDate || '', res.docAmount ? ('금액 ' + res.docAmount) : '', res.summary || ''].filter(Boolean).join('\n');
@@ -29363,6 +29627,10 @@ function rkVisionOther(res, opts) {
     }));
   } else if (cat === 'building') {
     var nm = String(res.businessName || res.signText || '').trim();
+    var bCon = rkVisionContact(res);
+    if (bCon.name || (bCon.tels && bCon.tels.length)) {
+      row.appendChild(rkVisionBtn('📇 연락처 저장', 'border:none;background:#1d4ed8;color:#fff;', function () { window.rkVcfSaveContact(bCon); }));
+    }
     if (res.phone) {
       row.appendChild(rkVisionLink('📞 ' + res.phone, 'border:none;background:#dc2626;color:#fff;', 'tel:' + String(res.phone).replace(/[^0-9+]/g, '')));
     }
@@ -29406,6 +29674,7 @@ function rkVisionOther(res, opts) {
   }
   try {
     if (cat === 'document') say('문서를 정리했습니다. ' + String(res.summary || '').slice(0, 120));
+    else if (cat === 'card') say('명함을 읽었습니다. ' + String(res.cardName || res.cardCompany || res.businessName || '').trim() + ' 연락처를 저장하실 수 있어요.');
     else if (cat === 'building') say('간판을 읽었습니다. ' + (res.businessName || '') + ' ' + String(res.summary || '').slice(0, 100));
     else say(String(res.summary || ('분석을 마쳤습니다. ' + (res.name || ''))).slice(0, 160));
   } catch (eSay) {}
@@ -39612,7 +39881,7 @@ function rkAppOpenCmd(text) {
    "김철수 메시지 보낼 거야, 메시지창 열어줘" → "✉️ 김철수님 번호를 말씀해 주시면…" + 1회 이어 듣기
    (웹앱은 폰 주소록을 읽을 수 없어 이름만으로는 번호를 알 수 없다) */
 var rkSmsWaitUntil = 0, rkSmsWaitName = '', rkSmsWaitWant = 'sms';
-var RK_SMS_NAME_STOP = /^(?:오늘|내일|어제|지금|아까|나|내|저|제|너|니|우리|그|이|저기|좀|빨리|바로|일단|다시|하나|문자|메시지|카톡|전화|사진|파일|위치|상황실|전송|보내|보낼|찍은|방금|길게|짧게|답장|안내|접수|사장|기사|고객|회원|현장)$/;
+var RK_SMS_NAME_STOP = /^(?:오늘|내일|어제|지금|아까|나|내|저|제|너|니|우리|그|이|저기|좀|빨리|바로|일단|다시|하나|문자|메시지|카톡|전화|사진|파일|위치|상황실|전송|보내|보낼|찍은|방금|길게|짧게|답장|안내|접수|사장|기사|고객|회원|현장|에게|한테|깨|님|씨|연락|연락처)$/;
 
 /* v70(#29979) — 음성 인식이 "1, 2, 3, 4, 5, 6, 7, 8"처럼 쉼표·공백을 넣어도 숫자만 뽑아 번호로 본다(4자리 이상) */
 function rkPhoneLoose(t) {
@@ -39652,6 +39921,7 @@ function rkSmsCmd(text) {
 function rkSmsOpenTo(num) {
   var digits = String(num || '').replace(/\D/g, '');
   var url = 'sms:' + digits;
+  try { window._rkSmsOpenedAt = Date.now(); } catch (eMark) {}
   var label = digits ? rkTelLabel(digits) : '';
   var log = document.getElementById('v-log');
   if (log) {
@@ -39703,6 +39973,7 @@ function rkSmsBtnInto(row, to, body, label) {
 /* 문자 앱을 바로 열어 본다(본문이 있으면 요약을 담아) */
 function rkSmsOpenBlank(body) {
   var d = String(body || '');
+  try { window._rkSmsOpenedAt = Date.now(); } catch (eMark2) {}
   var url = 'sms:' + (d ? '?body=' + encodeURIComponent(d) : '');
   try {
     var el = document.createElement('a');
@@ -39870,6 +40141,9 @@ function rkMyContactCmd(text) {
   var saved = /저장|기억|등록|추가해|넣어|설정/.test(t);
   var wantSms = /문자|메시지|sms/i.test(t);
   var wantTel = /전화|전학|다이얼|콜|통화/.test(t);
+  /* v513 — 번호까지 말했으면 이름 조회가 아니라 그 번호로 문자·전화를 실행해야 한다.
+     ("010-5104-4972에게 문자 보내줘"가 이름 ‘에게’ 조회로 새어 문자 창이 안 열리던 버그) */
+  if (num && !saved) return null;
   /* ① 저장 — "김철수 010-1234-5678 연락처 저장" */
   if (num && saved) {
     var nmSave = t.replace(/[0-9][0-9\-\s,]*/g, ' ')
@@ -39910,7 +40184,7 @@ function rkMyContactCmd(text) {
   /* ③ "김철수 메시지 보낼 거야"처럼 이미 문자 흐름인데 이름이 잡힌 경우 */
   if (wantSms) {
     var nm3 = rkSmsNameIn(t);
-    if (nm3) return {kind: 'lookup', name: nm3, want: 'sms', saved: rkMyContactGet(nm3)};
+    if (nm3 && !RK_SMS_NAME_STOP.test(nm3)) return {kind: 'lookup', name: nm3, want: 'sms', saved: rkMyContactGet(nm3)};
   }
   return null;
 }
@@ -40155,6 +40429,7 @@ function rkTelLabel(num) {
 function rkDialQuiet(num, kind) {
   var d = String(num || '').replace(/\D/g, '');
   if (!d) return false;
+  if (kind === 'sms') { try { window._rkSmsOpenedAt = Date.now(); } catch (eMark3) {} }
   var url = (kind === 'sms' ? 'sms:' : 'tel:') + d;
   try {
     var a = document.createElement('a');
@@ -41010,6 +41285,9 @@ function rkLocConnectCust(auto) {
 }
 
 function respond(text) {
+  /* v513 — 외국인이 외국어로 말·입력하면 사장님 화면에 한국어 통역 자막을 같이 띄운다
+     (rkForeignLang 이 잡는 5개국어 문의는 아래 외국어 응대 가지에서 통역을 먼저 띄운다) */
+  try { if (typeof rkKoBridge === 'function' && !rkForeignLang(text)) rkKoBridge(text); } catch (eKoR) {}
   try {
     var _rkCleanQ = String(text || '').replace(/\s+/g, '');
     if (/^(다시실행|다시시작|말하자|대화하자|대화해|얘기하자|얘기해|이야기하자|이야기해|음성나와|음성켜|음성켜줘|음성대화|음성실행|음성으로실행|말로하자|말로해|말해|응|네)$/.test(_rkCleanQ)) {
@@ -41832,7 +42110,21 @@ function rkEmergRun(text) {
 
   /* 외국어 입력(영어 | 중국어 | 일본어 | 베트남어) — 해당 언어로 바로 응대 */
   var flang = rkForeignLang(text);
-  if (flang) { awaiting = ''; replyForeign(String(text).trim(), flang); return; }
+  if (flang) {
+    awaiting = '';
+    /* v513 — 사장님이 먼저 읽을 수 있게 고객 말의 한국어 통역을 응대 앞에 띄운다 */
+    var _fOrig = String(text).trim();
+    var _fDone = false;
+    var _fGo = function (ko) {
+      if (_fDone) return;
+      _fDone = true;
+      if (ko) { try { addBub('ai', '[🇰🇷 한국어 통역] ' + ko); } catch (eKf) {} }
+      try { replyForeign(_fOrig, flang); } catch (eFf) {}
+    };
+    try { rkTranslateKo(_fOrig, _fGo); } catch (eTr0) { _fGo(''); }
+    setTimeout(function () { _fGo(''); }, 2600);
+    return;
+  }
 
   /* 전화번호 일부만 말해도 바로 연결 안내 — 1599 | 4949 | 1079 | 8753 | 4982 */
   var pn = phoneAsk(low);
@@ -47730,6 +48022,9 @@ function prtSavedView() {
       }
     }
   } catch (eShop) {}
+  /* v513 — 등록 직후에도 장점과 솔직한 현실을 같이 보여 준다 */
+  L.push('<div class="rg-shop-honest"><b>✅ 좋은 점</b> — 사업자등록증 사진 1장 · 10초 · 0원, AI 추천, 전용 홈페이지, 카톡·당근·블로그 원터치 공유.<br>'
+    + '<b>🙏 솔직히</b> — 앱 안 검색은 24시 앱을 쓰는 손님 기준이고, 네이버·구글 같은 외부 검색은 검색엔진 색인이 쌓이면서 서서히 커집니다. 위 🔗 홍보 링크를 카톡·당근·블로그에 같이 붙여 쓰시면 손님 연결이 훨씬 빨라집니다.</div>');
   body.innerHTML = L.join('');
 }
 function prtFillForm() {
