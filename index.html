@@ -11861,7 +11861,7 @@
       <div class="tv-vol" id="tv-vol" role="group" aria-label="배경음악 볼륨" onclick="event.stopPropagation()">
         <button type="button" class="tv-snd" id="tv-snd" onclick="event.stopPropagation(); rkTvMute()" aria-pressed="false" aria-label="배경음악 끄기">🔉</button>
         <button type="button" class="tv-vbtn" id="tv-vol-dn" onclick="rkTvVolStep(-1)" aria-label="배경음악 볼륨 줄이기">−</button>
-        <span class="tv-pct" id="tv-pct" aria-hidden="true">25%</span>
+        <span class="tv-pct" id="tv-pct" aria-hidden="true">1%</span>
         <button type="button" class="tv-vbtn" id="tv-vol-up" onclick="rkTvVolStep(1)" aria-label="배경음악 볼륨 키우기">+</button>
       </div>
       <div class="tv-play" id="tv-play" hidden onclick="event.stopPropagation()"><button type="button" onclick="rkTvPlay()">▶ 영상 재생</button></div>
@@ -26751,7 +26751,7 @@ var RK_TV_LEAD = 0.65;        /* timeupdate 간격(0.25s)보다 넉넉하게 잡
 var RK_BGM_FADE = 250;        /* 배경음악 크로스페이드(ms) — 첫 시작·전환 시 즉시 들리게 */
 
 var rkTv = { mode: 'tv', fails: 0, i: 0, bad: 0, dir: '', dirAt: 0, act: 0, xfade: 0, wait: 0, preBad: 0, turn: 0 };
-var rkBgm = { vol: 0.08, off: false, mood: '', el: null, els: [null, null], act: 0, blocked: false, duck: 0, fade: null, ready: false, started: false };
+var rkBgm = { vol: 0.01, off: false, mood: '', el: null, els: [null, null], act: 0, blocked: false, duck: 0, fade: null, ready: false, started: false };
 
 /* ── 영상 레이어 두 장 | 소리 레이어 두 장 ── */
 function rkTvLayers() {
