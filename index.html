@@ -20730,12 +20730,12 @@ function naviDestFromText(t) {
     return null;
   }
   var tok = '[가-힣A-Za-z0-9()\\-]+';
-  var mv = s.match(new RegExp('(' + tok + '(?:\\s' + tok + '){0,2}?)(?:에서|(?<!에)서)\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)(?:경유|거쳐|들러|들렀다|들려)(?:해서|하고)?\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*까지'));
+  var mv = s.match(new RegExp('(' + tok + '(?:\\s' + tok + '){0,2}?)(?:에서|(?<!에)서)\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*(?:경유|거쳐|들러|들렀다|들려)(?:해서|하고)?\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*까지'));
   if (mv) {
     var vFrom = naviCleanDest(mv[1]), vVia = naviCleanDest(mv[2]), vTo = naviCleanDest(mv[3]);
     if (vVia && vTo) return {from: vFrom, via: vVia, to: vTo};
   }
-  var mv2 = s.match(new RegExp('(' + tok + '(?:\\s' + tok + '){0,2}?)(?:경유|거쳐|들러|들렀다|들려)(?:해서|하고)?\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*까지'));
+  var mv2 = s.match(new RegExp('(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*(?:경유|거쳐|들러|들렀다|들려)(?:해서|하고)?\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*까지'));
   if (mv2) {
     var vVia2 = naviCleanDest(mv2[1]), vTo2 = naviCleanDest(mv2[2]);
     if (vVia2 && vTo2) return {from: '', via: vVia2, to: vTo2};
