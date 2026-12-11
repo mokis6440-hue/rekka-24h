@@ -2045,6 +2045,8 @@
     padding: 0 16px;
     color: #ffffff;
     -webkit-text-fill-color: #ffffff;
+    font-size: clamp(16px, 4.8vw, 21px);   /* v480 — 사진 배경에서도 제목이 분명하게 */
+    line-height: 1.35;
     font-weight: 800;
     opacity: 1;
     text-shadow: 0 1px 4px rgba(0, 0, 0, .55);
@@ -2090,7 +2092,7 @@
     text-shadow: 0 1px 4px rgba(0, 0, 0, .55);
   }
   @media (min-width: 900px) {
-    .bub.ai.hello .hello-line { font-size: 26px; line-height: 1.45; margin-top: 6px; }
+    .bub.ai.hello .hello-line { font-size: 20px; line-height: 1.45; margin-top: 7px; }
   }
   /* 첫 화면에서는 인사 카드가 내용 높이만큼 늘어나도록 — 말풍선 영역이 짜부러져 글씨가 잘리지 않게
      v48(#24622) — 예전에는 overflow-y:visible 이라, 긴 답변 말풍선이 46vh 칸을 넘어 아래
