@@ -94,6 +94,17 @@
     } catch (e) { say('<i>카메라 모의 실패 ' + e.message + '</i>'); }
   }
 
+  function keepCam() {
+    try {
+      var w = Wn(), d = D();
+      w.rkCamTouch = function () {};
+      setInterval(function () {
+        try { if (d.getElementById('cam-sheet').hidden) w.rkCamOpen('photo'); } catch (e) {}
+      }, 2500);
+      setInterval(function () { try { if (w.rkCamIdealClear) w.rkCamIdealClear(); } catch (e) {} }, 4000);
+    } catch (e) {}
+  }
+
   function setVal(id, v) { try { var el = D().getElementById(id); if (el) { el.value = v; } } catch (e) {} }
 
   var SCENES = {
@@ -142,6 +153,7 @@
     },
     camdoc: function () {
       mockCam();
+      keepCam();
       var w = Wn();
       setTimeout(function () {
         try { w.rkCamSetPurpose('doc'); } catch (e) {}
@@ -158,6 +170,7 @@
     },
     camauto: function () {
       mockCam();
+      keepCam();
       var w = Wn();
       setTimeout(function () {
         w.rkCamOpen('photo');
@@ -171,6 +184,7 @@
     },
     camacc: function () {
       mockCam();
+      keepCam();
       var w = Wn();
       setTimeout(function () {
         w.rkCamOpen('photo');
