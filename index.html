@@ -27,6 +27,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Nanum+Pen+Script&family=Nanum+Brush+Script&display=swap">
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="preload" as="image" href="assets/greet-arrival.jpg" fetchpriority="high">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2019,21 +2020,35 @@
     border-radius: 13px;
     border-bottom-left-radius: 13px;
   }
-  /* v480 — 가운데 안내카드 글씨가 흐릿하게(거의 흰색) 보이던 문제 수정.
-     제목·문구 색을 진한 잉크색(#1E293B)으로 못 박고, 흰 그림자·투명 상속을 모두 걷어 낸다. */
+  /* v480 — 가운데 안내카드에 실제 사고현장 도착 사진을 배경으로 깔고, 그 위에 어둡게 깔린 오버레이 +
+     선명한 흰색 굵은 글씨를 올렸다(글씨가 흐릿하게 보이던 문제 해결). */
   .bub.ai.hello {
-    color: #1E293B;
+    color: #ffffff;
     opacity: 1;
+    padding: 20px 16px;
+    min-height: 118px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-color: rgba(15, 23, 42, .45);
+    background-color: #0f172a;
+    background-image: linear-gradient(180deg, rgba(15, 23, 42, .52), rgba(15, 23, 42, .62)), url('assets/greet-arrival.jpg');
+    background-size: cover, cover;
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, .22);
   }
   /* 인사 제목 줄 밑에 은은한 밑줄 — 아래 한 줄(필요한 순간! …)과 살짝 가른다 */
   .bub.ai.hello .hello-ttl {
     display: inline-block;
     padding: 0 16px;
-    color: #1E293B;
-    -webkit-text-fill-color: #1E293B;
-    font-weight: 700;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+    font-weight: 800;
     opacity: 1;
-    background-image: linear-gradient(90deg, rgba(190, 18, 60, 0) 0%, rgba(190, 18, 60, .5) 16%, rgba(190, 18, 60, .5) 84%, rgba(190, 18, 60, 0) 100%);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .55);
+    background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .65) 16%, rgba(255, 255, 255, .65) 84%, rgba(255, 255, 255, 0) 100%);
     background-size: 100% 1px;
     background-position: 0 calc(100% - 2px);
     background-repeat: no-repeat;
@@ -2068,11 +2083,11 @@
     font-size: clamp(19px, 5.6vw, 23px);
     line-height: 1.5;
     letter-spacing: 0.1px;
-    color: #1E293B;
-    -webkit-text-fill-color: #1E293B;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
     opacity: 1;
     word-break: keep-all;
-    text-shadow: none;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .55);
   }
   @media (min-width: 900px) {
     .bub.ai.hello .hello-line { font-size: 26px; line-height: 1.45; margin-top: 6px; }
