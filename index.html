@@ -16814,6 +16814,8 @@ function bfgFeedback() {
       </div>
       <span class="fr-line" id="fl-v-mgr" style="display:block;margin:-2px 0 6px;font-size:10.5px;font-weight:800;color:#54718f"></span>
       <div class="fl-photos" id="fl-v-photos"></div>
+      <button type="button" class="fl-go small ghost" id="fl-v-photo-btn" onclick="flVehPhotoEdit()" style="margin:2px 0 6px;">📷 사진 4면·자동차등록증 추가/교체</button>
+      <div class="fl-slots" id="fl-v-photoedit" hidden></div>
       <button type="button" class="rg-share-cta" id="fl-v-share" onclick="openFleetVehShare(flE('fl-v-no').textContent)">📤 정비·폐차·보험사로 이 차 정보 보내기</button>
       <div class="fl-h"><b>고장 내용</b><span>하나만 골라 주세요</span></div>
       <div class="fl-chiprow" id="fl-svc"></div>
@@ -50964,7 +50966,7 @@ function closeFleet() {
   try { document.body.classList.remove('fl-open'); } catch (e) {}
 }
 function flView(name) {
-  if (name !== 'veh') { try { flStageStop(); } catch (eSv) {} }
+  if (name !== 'veh') { try { flStageStop(); } catch (eSv) {} rkFl.photoTarget = ''; }
   rkFl.pane = name || 'login';
   ['login', 'main', 'veh', 'done', 'map'].forEach(function (k) {
     var el = flE('fl-' + k);
@@ -51353,6 +51355,25 @@ function flPhotoFile(input, slot) {
   flSet('fl-add-state', '📷 사진을 준비하는 중…');
   flPhotoShrink(f, function (url) {
     if (!url) { flSet('fl-add-state', '사진을 넣지 못했습니다. 다른 사진으로 다시 해 주세요.', true); return; }
+    /* v517 — 이미 등록된 차량에 사진만 추가/교체(차량 상세의 📷 버튼) */
+    if (rkFl.photoTarget) {
+      var tno = rkFl.photoTarget;
+      rkFl.photoTarget = '';
+      var body = { token: rkFl.token, action: 'photo', no: tno };
+      body[slot] = url;
+      flSet('fl-veh-state', '📷 ' + (FL_PH_LABEL[slot] || '차량') + ' 사진을 올리는 중…');
+      flApi('/api/fleet/vehicles', body).then(function (pr) {
+        if (!pr.ok) { flSet('fl-veh-state', '사진을 올리지 못했습니다 (' + (pr.data.error || '') + ')', true); return; }
+        var ii, vv = null;
+        for (ii = 0; ii < rkFl.vehicles.length; ii++) { if (flPlate(rkFl.vehicles[ii].no) === flPlate(tno)) { vv = rkFl.vehicles[ii]; break; } }
+        if (vv) vv['photo_' + slot] = 1;
+        flSet('fl-veh-state', '✅ ' + (FL_PH_LABEL[slot] || '차량') + ' 사진을 회사 공간에 보관했습니다.');
+        flVehPhotos(tno);
+        flVehPhotoEditPaint();
+        try { setToast('📷 ' + tno + ' ' + (FL_PH_LABEL[slot] || '사진') + ' 저장 완료'); } catch (e) {}
+      });
+      return;
+    }
     rkFl.addPhotos[slot] = url;
     flPaintAddPhotos();
     flSet('fl-add-state', '📷 ' + (FL_PH_LABEL[slot] || '차량') + ' 사진을 넣었어요. [💾 차량 저장]을 누르면 서버에 함께 보관합니다.');
@@ -51805,6 +51826,36 @@ function flmRecDel(i) {
   if (idx >= 0) a.splice(idx, 1);
   flmIncStore(a);
   flMapRender();
+}
+
+/* v517 — 등록된 법인 차량에 사진 4면·등록증을 나중에 추가/교체 */
+function flVehPhotoEdit() {
+  var host = flE('fl-v-photoedit');
+  if (!host || !rkFl.cur) return;
+  host.hidden = !host.hidden;
+  if (!host.hidden) flVehPhotoEditPaint();
+}
+function flVehPhotoEditPaint() {
+  var host = flE('fl-v-photoedit');
+  if (!host || !rkFl.cur) return;
+  host.innerHTML = ['doc', 'front', 'rear', 'left', 'right'].map(function (sl) {
+    var has = rkFl.cur['photo_' + sl];
+    return '<div class="fl-slot"><span class="fsl-ttl">' + (FL_PH_LABEL[sl] || sl) + '</span>'
+      + '<div class="fsl-img"><span>' + (has ? '보관됨 ✓' : '사진 없음') + '</span></div>'
+      + '<div class="fsl-btns">'
+      + '<button type="button" onclick="flPhotoPickV(\'' + sl + '\',\'cam\')">📷 찍기</button>'
+      + '<button type="button" onclick="flPhotoPickV(\'' + sl + '\',\'gal\')">🖼️ 앨범</button>'
+      + '</div></div>';
+  }).join('');
+}
+function flPhotoPickV(slot, from) {
+  if (!rkFl.cur || !rkFl.token) return;
+  rkFl.photoTarget = flPlate(rkFl.cur.no);
+  var el = flE('fl-ph-' + slot + '-' + (from === 'gal' ? 'gal' : 'cam'));
+  if (!el) { rkFl.photoTarget = ''; return; }
+  try { el.value = ''; } catch (e) {}
+  try { el.click(); } catch (e2) { try { el.dispatchEvent(new MouseEvent('click')); } catch (e3) {} }
+  try { setToast(from === 'gal' ? ('🖼️ ' + (FL_PH_LABEL[slot] || '차량') + ' 사진을 골라 주세요.') : ('📷 ' + (FL_PH_LABEL[slot] || '차량') + ' 사진을 찍어 주세요.')); } catch (e4) {}
 }
 
 /* ── 차량 선택 → 고장·출동 요청 ───────────────────────────────────────── */
