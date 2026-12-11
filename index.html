@@ -13133,7 +13133,7 @@
   }
   .dsp-sheet.full .dsp-card { max-width: none; max-height: none; height: 100%; border-radius: 0; }
   .dsp-sheet.full .dsp-mapbox { height: calc(100vh - 210px); }
-  .dsp-pinmark { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, .45); }
+  .dsp-pinmark { display: block; box-sizing: border-box; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, .45); }
   .dsp-pinmark.on { background: #16a34a; animation: dspPin 1.5s ease-in-out infinite; }
   .dsp-pinmark.off { background: #ef4444; }
   .dsp-pinmark.block { background: #111827; }
@@ -52620,7 +52620,7 @@ function dspDrawMap() {
   dspLeaflet(function (ok) {
     if (ok) {
       if (!rkDsp.map) {
-        rkDsp.map = L.map(host, { zoomControl: true, attributionControl: false, preferCanvas: true }).setView([36.4, 127.8], rkDsp.full ? 7 : 6);
+        rkDsp.map = L.map(host, { zoomControl: true, attributionControl: false }).setView([36.4, 127.8], rkDsp.full ? 7 : 6);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(rkDsp.map);
       }
       if (rkDsp.layer) { try { rkDsp.map.removeLayer(rkDsp.layer); } catch (e) {} }
@@ -52628,16 +52628,20 @@ function dspDrawMap() {
       var b = [];
       for (var i = 0; i < pins.length; i++) {
         var p = pins[i];
-        var mk = L.circleMarker([p.lat, p.lng], {
-          radius: 8, color: '#ffffff', weight: 2,
-          fillColor: p.kind === 'block' ? '#111827' : (p.kind === 'on' ? '#16a34a' : '#ef4444'),
-          fillOpacity: 1
+        /* v515 — 캔버스 대신 DOM 핀(초록 반짝임·빨강·검정) — 확대/축소에도 잔상이 남지 않는다 */
+        var mk = L.marker([p.lat, p.lng], {
+          icon: L.divIcon({
+            className: 'dsp-pinwrap',
+            html: '<i class="dsp-pinmark ' + p.kind + '" aria-hidden="true"></i>',
+            iconSize: [16, 16], iconAnchor: [8, 8]
+          }),
+          keyboard: false
         }).addTo(rkDsp.layer);
         mk.bindPopup('<b>' + dspEsc(p.r.name || '') + '</b><br>' + dspEsc(p.r.reg || '') + ' · '
           + (p.r.disabled ? '⛔ 강제 중지' : (p.r.locOn ? '🟢 수신 중' : '🔴 꺼둠'))
           + (p.r.vehicleNo ? ('<br>🚚 ' + dspEsc(p.r.vehicleNo)) : '')
           + (p.r.equip ? ('<br>' + dspEsc(p.r.equip)) : ''));
-        if (p.kind === 'on') mk.setStyle({ className: 'dsp-pulse-pin' });
+
         b.push([p.lat, p.lng]);
       }
       if (b.length) { try { rkDsp.map.fitBounds(b, { padding: [26, 26], maxZoom: 10 }); } catch (e2) {} }
