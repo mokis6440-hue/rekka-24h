@@ -51146,7 +51146,7 @@ function flRender() {
     html += '<button type="button" class="fl-v" onclick="flOpenVeh(\'' + custEsc(String(v.no).replace(/'/g, '')) + '\')">'
       + '<span class="fv-no">' + custEsc(v.no) + '</span>'
       + '<span class="fv-info">' + custEsc(info || '운전자·차종 미등록') + '</span>'
-      + ((v.photo_front || v.photo_side) ? '<span class="fv-ph">📷</span>' : '')
+      + ((v.photo_front || v.photo_side || v.photo_rear || v.photo_left || v.photo_right || v.photo_doc) ? '<span class="fv-ph">📷</span>' : '')
       + '<span class="fv-arw" aria-hidden="true">›</span></button>';
   }
   host.innerHTML = html;
