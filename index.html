@@ -2418,19 +2418,15 @@
   /* ── v72(#30526) 볼륨 조절 — TV 오른쪽 아래(왼쪽 아래 날씨 배지와 나란히) ──
      🔊 스피커는 위에서 단독으로 떼어 내고, − | 25% | + 만 아주 작게 남긴다. */
   /* AI 음성 볼륨 파장 (v460 · v499) */
-  .rk-vvol-wave { position: relative; display: inline-flex; align-items: center; gap: 2px; height: 16px; margin: 0 2px;
-    border-radius: 999px;
-    background: radial-gradient(closest-side, rgba(56, 189, 248, .24), rgba(16, 185, 129, .10) 66%, rgba(255, 255, 255, 0) 100%); }
-  .rk-vvol-wave i { position: relative; z-index: 2; display: block; width: 3px; border-radius: 3px; transition: height .18s ease, opacity .18s ease; }
-  .rk-vvol-wave i:nth-child(1) { background: linear-gradient(180deg, #34d399, #059669); }
-  .rk-vvol-wave i:nth-child(2) { background: linear-gradient(180deg, #38bdf8, #0284c7); }
-  .rk-vvol-wave i:nth-child(3) { background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
-  .rk-vvol-wave i:nth-child(4) { background: linear-gradient(180deg, #38bdf8, #0284c7); }
-  .rk-vvol-wave i:nth-child(5) { background: linear-gradient(180deg, #34d399, #059669); }
-  /* v504 — 파장 링은 볼륨 막대가 아니라 왼쪽 '말하는 사람' 아이콘 둘레에서 퍼진다.
-     v506 — 히어로 동영상 스피커(.tv-vol .tv-snd · @keyframes rkTvWaveOut)와 똑같이
-     얇고 깔끔한 2px 링이 넓고 부드럽게 바깥으로 퍼지며 사라진다(blur·발광 없음).
-     빨강 · 파랑 · 에메랄드 3색은 그대로. */
+    /* v507 — 사람 아이콘 둘레 파장 링은 없애고, 옆 이퀄라이저 막대만 얇게(2px) 남긴다.
+     막대 색은 선명한 빨강(#ef4444)·파랑(#2563eb) 교차. */
+  .rk-vvol-wave { position: relative; display: inline-flex; align-items: center; gap: 2px; height: 15px; margin: 0 3px; }
+  .rk-vvol-wave i { position: relative; z-index: 2; display: block; width: 2px; border-radius: 1px; transition: height .18s ease, opacity .18s ease; }
+  .rk-vvol-wave i:nth-child(1) { background: #ef4444; }
+  .rk-vvol-wave i:nth-child(2) { background: #2563eb; }
+  .rk-vvol-wave i:nth-child(3) { background: #ef4444; }
+  .rk-vvol-wave i:nth-child(4) { background: #2563eb; }
+  .rk-vvol-wave i:nth-child(5) { background: #ef4444; }
   .rk-vvol-ic {
     position: relative;
     display: inline-flex;
@@ -2441,34 +2437,10 @@
     flex: 0 0 auto;
   }
   .rk-vvol-ic svg { position: relative; z-index: 2; }
+  /* v507 — 파장 링 완전 제거(사람 아이콘만 깔끔하게) */
   .rk-vvol-ic::before,
   .rk-vvol-ic::after,
-  .rk-vvol-ic .rk-vvol-ring {
-    content: '';
-    position: absolute;
-    left: 50%; top: 50%;
-    width: 20px; height: 20px;
-    margin: -10px 0 0 -10px;
-    border-radius: 50%;
-    border: 2px solid #f43f5e;
-    opacity: 0;
-    pointer-events: none;
-    z-index: 1;
-    animation: rkVvolRing3 1.6s cubic-bezier(.2, .7, .3, 1) infinite;
-  }
-  .rk-vvol-ic::after {
-    border-color: #2563eb;
-    animation-delay: .533s;
-  }
-  .rk-vvol-ic .rk-vvol-ring {
-    border-color: #10b981;
-    animation-delay: 1.066s;
-  }
-  /* v506 — 히어로 영상 스피커(rkTvWaveOut)와 같은 곡선: 좁게 시작해 넓게 퍼지며 사라짐 */
-  @keyframes rkVvolRing3 {
-    0%   { transform: scale(.85); opacity: .95; }
-    100% { transform: scale(2.35); opacity: 0; }
-  }
+  .rk-vvol-ic .rk-vvol-ring { display: none !important; content: none !important; animation: none !important; }
   @keyframes rkVvolPulse {
     0%, 100% { transform: scaleY(0.6); }
     50% { transform: scaleY(1.32); }
@@ -2478,14 +2450,9 @@
   #rk-vvol .rk-vvol-wave i:nth-child(3) { animation-delay: 0.36s; }
   #rk-vvol .rk-vvol-wave i:nth-child(4) { animation-delay: 0.54s; }
   #rk-vvol .rk-vvol-wave i:nth-child(5) { animation-delay: 0.72s; }
-  #rk-vvol.speaking .rk-vvol-wave i { animation-duration: 0.5s; filter: drop-shadow(0 0 4px rgba(37, 99, 235, .7)); }
-  #rk-vvol.speaking .rk-vvol-ic::before,
-  #rk-vvol.speaking .rk-vvol-ic::after,
-  #rk-vvol.speaking .rk-vvol-ic .rk-vvol-ring { animation-duration: .9s; border-width: 2px; }
-  #rk-vvol.speaking .rk-vvol-ic::after { animation-delay: .3s; }
-  #rk-vvol.speaking .rk-vvol-ic .rk-vvol-ring { animation-delay: .6s; }
+  #rk-vvol.speaking .rk-vvol-wave i { animation-duration: 0.5s; filter: drop-shadow(0 0 3px rgba(239, 68, 68, .45)); }
   @media (prefers-reduced-motion: reduce) {
-    .rk-vvol-ic::before, .rk-vvol-ic::after, .rk-vvol-ic .rk-vvol-ring { animation: none; }
+    #rk-vvol .rk-vvol-wave i { animation: none; }
   }
   /* v469 — AI 음성 볼륨바를 음성으로 실행 옆(실시간 반응형 버튼 바로 위)으로 이동 */
   .rk-hf-row {
@@ -2535,18 +2502,15 @@
     min-width: 28px;
     text-align: center;
   }
-  /* v499 — 선명한 스카이블루·로열블루·에메랄드 파장 막대(흰 바탕 대비 강화) */
-  .rk-vvol-pill .rk-vvol-wave i:nth-child(1) { background: linear-gradient(180deg, #34d399, #047857); }
-  .rk-vvol-pill .rk-vvol-wave i:nth-child(2) { background: linear-gradient(180deg, #38bdf8, #0284c7); }
-  .rk-vvol-pill .rk-vvol-wave i:nth-child(3) { background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
-  .rk-vvol-pill .rk-vvol-wave i:nth-child(4) { background: linear-gradient(180deg, #38bdf8, #0284c7); }
-  .rk-vvol-pill .rk-vvol-wave i:nth-child(5) { background: linear-gradient(180deg, #34d399, #047857); }
-  .rk-vvol-pill .rk-vvol-wave i { box-shadow: 0 0 3px rgba(37, 99, 235, .35); }
-  #rk-vvol.muted .rk-vvol-wave { background: radial-gradient(closest-side, rgba(148, 163, 184, .26), rgba(148, 163, 184, .10) 66%, rgba(255, 255, 255, 0) 100%); }
-  #rk-vvol.muted .rk-vvol-wave i { background: linear-gradient(180deg, #cbd5e1, #94a3b8); box-shadow: none; }
-  #rk-vvol.muted .rk-vvol-ic::before,
-  #rk-vvol.muted .rk-vvol-ic::after,
-  #rk-vvol.muted .rk-vvol-ic .rk-vvol-ring { border-color: rgba(148, 163, 184, .7); box-shadow: none; }
+  /* v507 — 얇은 이퀄라이저 막대: 선명한 빨강·파랑 교차(2px, 둥근 끝) */
+  .rk-vvol-pill .rk-vvol-wave i:nth-child(1) { background: #ef4444; }
+  .rk-vvol-pill .rk-vvol-wave i:nth-child(2) { background: #2563eb; }
+  .rk-vvol-pill .rk-vvol-wave i:nth-child(3) { background: #ef4444; }
+  .rk-vvol-pill .rk-vvol-wave i:nth-child(4) { background: #2563eb; }
+  .rk-vvol-pill .rk-vvol-wave i:nth-child(5) { background: #ef4444; }
+  .rk-vvol-pill .rk-vvol-wave i { box-shadow: none; }
+  #rk-vvol.muted .rk-vvol-wave { background: none; }
+  #rk-vvol.muted .rk-vvol-wave i { background: #cbd5e1; box-shadow: none; }
   .tv-vol {
     position: absolute;
     right: 10px;
@@ -13219,7 +13183,7 @@
       <!-- ══ v65(#28080 · #28085 · #28173 · #28178) 🎙️ 계속 듣기 — 켜 두면 말하기를 누르지 않아도 계속 듣는다 ══ -->
       <div class="rk-hf-row">
         <div class="rk-vvol-pill" id="rk-vvol" role="group" aria-label="음성 안내 볼륨" onclick="event.stopPropagation()" title="음성 안내 소리만 개별 조절 (전화 벨소리 유지)">
-          <span class="rk-vvol-ic" style="margin:0 1px 0 2px;color:#0284c7;" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/><path d="M18.5 5.5l1.4-1.4c1.5 1.5 1.5 4.3 0 5.8l-1.4-1.4c.7-.8.7-2.2 0-3z" fill="#f59e0b"/></svg><i class="rk-vvol-ring" aria-hidden="true"></i></span>
+          <span class="rk-vvol-ic" style="margin:0 1px 0 2px;color:#0284c7;" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/><path d="M18.5 5.5l1.4-1.4c1.5 1.5 1.5 4.3 0 5.8l-1.4-1.4c.7-.8.7-2.2 0-3z" fill="#f59e0b"/></svg></span>
           <span class="rk-vvol-wave" id="rk-vvol-wave" aria-hidden="true"><i style="height:7px"></i><i style="height:10px"></i><i style="height:13px"></i><i style="height:10px"></i><i style="height:7px"></i></span>
           <button type="button" class="tv-vbtn" id="rk-vvol-dn" onclick="rkVoiceVolStep(-1)" aria-label="음성 안내 볼륨 줄이기">−</button>
           <span class="tv-pct" id="rk-vvol-pct" aria-hidden="true">50%</span>
@@ -40672,7 +40636,7 @@ function respond(text) {
 /* ── v494 — 차량 부품·고장 증상·원인·수리·경고등 질문은 '긴급출동' 멘트로 가로채지 않고
    AI 정비 진단(증상·원인·주행 가능 여부·주의사항)으로 답한다.
    ("대형차팬클러치고장?"에 무조건 "비상등 켜고 갓길로"만 나오던 문제) ── */
-var RK_PART_RE = /(팬\s*클러치|클러치|크라치|브레이크|라이닝|브레이크\s*패드|미션|변속기|터보|인터쿨러|인젝터|고압\s*펌프|디젤\s*파티클|DPF|SCR|요소수|알터네이터|제네레이터|제네레다|세루모타|스타트\s*모터|스타터|냉각수|라디에이터|라지에타|워터펌프|써모스탯|과열|오버히트|엔진\s*오일|미션\s*오일|누유|오일\s*쿨러|프로펠러|프로펠라|샤프트|디퍼렌셜|리타더|인타더|PTO|파워\s*오무|오무\s*기어|타이로드|킹핀|판스프링|쇼바|허브|베어링|챔버|릴레이\s*밸브|유압\s*(펌프|호스|실린더)|솔레노이드|센서|ECU|배선|퓨즈|와이퍼|파워\s*스티어링|핸들\s*(유격|떨림)|소음|덜컹|진동|경고등|고장\s*코드|출력\s*저하|매연|검은\s*연기|흰\s*연기|가스켓|피스톤|에어\s*콤프|콤프레샤|에어\s*탱크|에어\s*호스|에어\s*드라이어|에어\s*브레이크)/i;
+var RK_PART_RE = /(팬\s*클러치|클러치|크라치|브레이크|라이닝|브레이크\s*패드|미션|변속기|터보|인터쿨러|인젝터|고압\s*펌프|디젤\s*파티클|DPF|SCR|요소수|알터네이터|제네레이터|제네레다|세루모타|스타트\s*모터|스타터|냉각수|라디에이터|라지에타|워터펌프|써모스탯|과열|오버히트|엔진\s*오일|미션\s*오일|누유|오일\s*쿨러|프로펠러|프로펠라|샤프트|디퍼렌셜|리타더|인타더|PTO|파워\s*오무|오무\s*기어|타이로드|킹핀|판스프링|쇼바|허브|베어링|챔버|릴레이\s*밸브|유압\s*(펌프|호스|실린더)|솔레노이드|센서|ECU|배선|퓨즈|와이퍼|파워\s*스티어링|핸들\s*(유격|떨림)|소음|덜컹|진동|경고등|고장\s*코드|출력\s*저하|매연|검은\s*연기|흰\s*연기|가스켓|피스톤|에어컨|에어콘|에어\s*컨|냉매|컴프레서|에어\s*콤프|콤프레샤|블로워|송풍|히터|에어\s*탱크|에어\s*호스|에어\s*드라이어|에어\s*브레이크)/i;
 var RK_DIAG_RE = /(고장|증상|원인|왜|어떻게|이상|소리|소음|진동|떨|심해|심한|경고등|과열|누유|수리|교체|정비|점검|괜찮|괜찬|위험|타도|가도|운행|주행|맞나|맞아|인가|일까|나요|가요|되나|될까|밀려|밀림|약해|쏠|흔들|튄|튀|안\s*들|\?|？)/;
 /* 부품·증상을 말하며 원인·진단을 묻는 말인가 (긴급 견인 요청·사고 현장은 제외) */
 function rkPartTopic(text) {
@@ -46763,6 +46727,21 @@ var RK_SHS_CATS = [
   ['기타', '']
 ].map(function (p) { return [p[0], p[1] ? new RegExp(p[1]) : null]; });
 var RK_SHS_REGIONS = ['전체', '서울', '경기', '인천', '부산', '대구', '광주', '대전', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
+/* v507 — 렉카연대 공식 사업자(우리 앱)는 렉카·견인·크레인·긴급출동·사고관리·구난·광고·제휴·입점·발주·앱개발 검색에서 항상 1순위 */
+var RK_OFFICIAL_NO = '3481203479';
+var RK_OFFICIAL_NAME_RE = /렉카연대\s*긴급출동\s*서비스/;
+var RK_OFFICIAL_KEY_RE = /(렉카|레카|견인|크레인|긴급출동|사고관리|구난|광고|제휴|입점|발주|앱개발|플랫폼제작|소프트웨어개발)/;
+function rkOfficialIs(r) {
+  if (!r) return false;
+  if (String(r.no || '').replace(/[^0-9]/g, '') === RK_OFFICIAL_NO) return true;
+  return RK_OFFICIAL_NAME_RE.test(String(r.name || '').replace(/\s+/g, ' '));
+}
+function rkOfficialNeed(q, catLabel) {
+  var qn = rkShsNorm(q), cn = rkShsNorm(catLabel);
+  if (cn.indexOf('대형렉카') === 0) return true;      /* 업종 칩: 대형렉카·견인·크레인 */
+  if (!qn) return false;                               /* 전체 목록은 가나다·최신순 그대로 */
+  return RK_OFFICIAL_KEY_RE.test(qn);
+}
 var rkShs = { q: '', cat: '', region: '', tab: 'reg' };
 function rkShsEsc(s) { try { return custEsc(s); } catch (e) { return String(s == null ? '' : s); } }
 function rkShsNorm(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toUpperCase(); }
@@ -46821,6 +46800,18 @@ function rkShopSearch(q, catLabel, region) {
     if (mx !== my) return my - mx;
     return String(y.r.savedAt || '').localeCompare(String(x.r.savedAt || ''));
   });
+  /* v507 — 렉카연대 공식 사업자는 관련 검색·업종에서 언제나 최상단 1순위
+     (식당·카페·병원·약국처럼 무관한 업종 검색에는 끼어들지 않는다 — RK_OFFICIAL_KEY_RE) */
+  try {
+    if (rkOfficialNeed(q, catLabel)) {
+      var oi = -1, oi2, orec = null;
+      for (oi2 = 0; oi2 < out.length; oi2++) { if (rkOfficialIs(out[oi2].r)) { oi = oi2; orec = out[oi2]; break; } }
+      if (oi > 0) { out.splice(oi, 1); out.unshift(orec); }
+      else if (oi < 0) {
+        for (oi2 = 0; oi2 < a.length; oi2++) { if (rkOfficialIs(a[oi2])) { out.unshift({ r: a[oi2], s: 1000000 }); break; } }
+      }
+    }
+  } catch (eOv) {}
   return out.map(function (x) { return x.r; });
 }
 function rkShsChips() {
@@ -46905,6 +46896,7 @@ function rkShsCard(r) {
     : '<a class="shs-call off" href="https://search.naver.com/search.naver?query=' + encodeURIComponent(name + ' 전화번호') + '" target="_blank" rel="noopener">📞 번호 찾기</a>';
   return '<div class="shs-item' + (r.mou ? ' mou' : '') + '">'
     + '<div class="shs-badges"><span class="shs-badge">⭐ 등록 업체</span>'
+    + (rkOfficialIs(r) ? '<span class="shs-badge mou">렉카연대 공식 1순위</span>' : '')
     + (r.mou ? '<span class="shs-badge mou">MOU 1순위</span>' : '')
     + (kind ? '<span class="shs-badge kind">🏷️ ' + rkShsEsc(kind) + '</span>' : '')
     + '</div>'
