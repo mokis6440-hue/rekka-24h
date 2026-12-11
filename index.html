@@ -13602,7 +13602,7 @@
       <button type="button" class="gd-fb-btn" id="gd-fb-btn" onclick="guideToFeedback()" aria-label="불편사항·개선사항은 피드백해 주세요 — 개선문의 보내기">💬 개선문의</button>
       <button type="button" class="rg-x" onclick="closeGuideSheet()" aria-label="이용방법 창 닫기">✕</button>
     </div>
-    <p class="rg-sub" style="margin:0 0 8px;">품목별 <b>사용방법</b>을 이 창 안에서 바로 — 탭을 누르거나 검색창에 키워드를 넣으면 <b>112가지 실전 사용법</b>을 찾아 그 자리에서 바로 실행합니다. <b style="color:#b91c1c;">불편사항·개선사항은 피드백해 주세요.</b></p>
+    <p class="rg-sub" style="margin:0 0 8px;">품목별 <b>사용방법</b>을 이 창 안에서 바로 — 탭을 누르거나 검색창에 키워드를 넣으면 <b>실전 사용법</b>을 찾아 그 자리에서 바로 실행합니다. <b style="color:#b91c1c;">불편사항·개선사항은 피드백해 주세요.</b></p>
     <div style="display:flex;gap:6px;margin-bottom:10px;">
       <input type="search" id="gd-q" class="tip-inp" placeholder="🔍 예: 음성대화, 카메라, 전화, 타임마크, 야간 할증, 구난동의서..." autocomplete="off" oninput="guideSearch(this.value)" style="flex:1;">
       <button type="button" onclick="document.getElementById('gd-q').value='';guideSearch('');" style="padding:0 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">초기화</button>
@@ -13716,6 +13716,13 @@
         • <b>수동</b>: <b>📍 실시간 출동 위치 → 내 위치 보내기</b>, <b>계산서·구난동의서 공유</b>, 또는 지인 검색 결과의 <b>✉️ 문자 창 열기</b> 버튼을 누르면 문자 앱이 바로 열립니다.<br>
         • <b>말</b>: <b>"홍길동 문자 보내줘"</b>, <b>"김철수한테 메시지"</b>, <b>"상황실 문자 보내줘"</b>처럼 말하면 해당 번호로 문자 창이 바로 열립니다.
         <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();openLocTrack();">📍 내 위치 문자 보내기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#f0fdfa;border:1px solid #99f6e4;">
+        <b>3. 🔧 차량 부품·고장 증상 AI 진단 (v495)</b><br>
+        • <b>“대형차 팬클러치 고장?”</b>, <b>“미션 충격 심해”</b>, <b>“DPF 경고등 떴어”</b>처럼 부품·증상을 물으면 <b>증상 · 가장 흔한 원인 · 지금 운행 가능 여부 · 확인·주의사항</b>을 바로 진단해 답합니다.<br>
+        • <b>운행이 어려운 증상</b>(과열·브레이크 이상·연기·조향 이상)은 즉시 정차와 119 안내를 먼저 하고, 답 끝에 <b>운행 불가 시 1599-4984</b> 출동 접수를 붙입니다.<br>
+        • 실제로 렉카를 불러야 할 때는 <b>“차 퍼졌어 견인해줘”</b>, <b>“사고났어 렉카 불러줘”</b>처럼 말하면 기존처럼 안전 안내 + 출동 접수로 이어집니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();rkGuideAsk('대형차 팬클러치 고장?');">🔧 증상 진단 해보기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>2. 🔍 이름·업체·도로 검색 이용방법</b><br>
@@ -13838,8 +13845,8 @@
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>2. 🚚 출동 업체 등록 (기사 · 회원사)</b><br>
-        사업자등록증 촬영(자동 입력) + <b>이메일(세금계산서 수신)</b>·구난차량·활동지역·톤수를 등록해 두면 전국 배차·고객 검색에 바로 매칭됩니다.
-        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openPartnerReg();">🚚 업체·고객등록 열기</button></div>
+        메인 초록 배너 <b>📷 사진 한 장으로 업체·고객등록</b>을 누르면 등록 화면과 함께 <b>등록증 카메라</b>가 바로 열립니다(사업자등록증·자동차등록증 자동 입력). 촬영을 취소해도 등록 화면은 열려 있어 <b>🖼️ 갤러리·🎙️ 음성·✏️ 직접 입력</b>으로 이어서 등록할 수 있어요. 이메일(세금계산서 수신)·구난차량·활동지역·톤수를 등록해 두면 전국 배차·고객 검색에 바로 매칭됩니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openPartnerRegCam();">📷 사진 한 장으로 업체·고객등록</button><button type="button" class="gd-act" onclick="closeGuideSheet();openPartnerReg();">🏢 등록 화면만 열기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>3. 🏢 법인·물류 차량 관리</b><br>
@@ -13848,7 +13855,7 @@
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
         <button type="button" onclick="closeGuideSheet();openCustReg();" style="padding:11px;border:none;border-radius:11px;background:#1d4ed8;color:#fff;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;">🚗 내 차 등록 열기</button>
-        <button type="button" onclick="closeGuideSheet();openPartnerReg();" style="padding:11px;border:none;border-radius:11px;background:#0f172a;color:#fff;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;">🚚 출동 업체 등록 열기</button>
+        <button type="button" onclick="closeGuideSheet();openPartnerRegCam();" style="padding:11px;border:none;border-radius:11px;background:#0f172a;color:#fff;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;">📷 업체등록 사진 원터치</button>
       </div>
     </div>
     <div id="gd-p-all" class="gd-pane" hidden style="display:none;flex-direction:column;gap:8px;font-size:13px;line-height:1.5;color:#1e293b;">
@@ -13873,6 +13880,9 @@
 </div>
 <script>
 var RK_GUIDE_105 = [
+  ['설치·화면', '📷 사진 한 장으로 업체·고객등록 (원터치 촬영)', '메인 초록 배너를 누르면 등록 화면과 함께 등록증 카메라가 바로 열립니다. 촬영을 취소해도 등록 화면은 열려 있어 갤러리·음성·직접 입력으로 이어서 등록할 수 있어요.', 'fn:openPartnerRegCam'],
+  ['설치·화면', '사용방법·개선문의 타일 — 안내 먼저 보기', '내 차 등록·업체 검색·법인·물류·실시간 위치·계산서·동의서·카메라·전화·음성대화·FAQ 타일을 누르면 핵심 사용방법 카드가 먼저 뜨고, 카드의 ▶ 바로 실행하기로 실행하며 💬 불편사항·개선사항은 피드백해 주세요로 문의합니다.', 'fn:openBfGuideDemo'],
+  ['전화·출동', '차량 부품·고장 증상 AI 진단', '“대형차 팬클러치 고장?”처럼 부품·증상을 물으면 증상·가장 흔한 원인·지금 운행 가능 여부·주의사항을 바로 진단합니다. 운행이 어려우면 1599-4984로 출동 접수해요.', 'ask:대형차 팬클러치 고장?'],
   ['설치·화면', '안드로이드 홈 화면 바로가기 설치', '크롬 ⋮ → 홈 화면에 추가 또는 아래 저장 버튼으로 앱처럼 설치', 'fn:openInstallGuide'],
   ['설치·화면', '아이폰 사파리 바탕화면 설치', '사파리 하단 공유(□↑) → 홈 화면에 추가', 'fn:openInstallGuide'],
   ['설치·화면', '첫 화면 9편 렉카 영상 크게/작게 보기', '영상을 터치하면 크게 확대·축소됩니다', ''],
@@ -14228,6 +14238,16 @@ function openBfGuide(key) {
 function closeBfGuide() {
   var b = document.getElementById('bf-guide-sheet');
   if (b) b.hidden = true;
+}
+/* 이용방법 설명서에서 누르면 실제 안내 카드를 띄워 보여 준다 */
+function openBfGuideDemo() { openBfGuide('cust'); }
+/* 이용방법 설명서의 '예시 질문 해보기' — 입력창에 넣고 그대로 전송한다 */
+function rkGuideAsk(q) {
+  try { closeGuideSheet(); } catch (e) {}
+  var inp = document.getElementById('v-input');
+  if (!inp) return;
+  inp.value = String(q || '');
+  try { if (typeof window.submitVoiceForm === 'function') window.submitVoiceForm({preventDefault: function () {}}); } catch (e2) {}
 }
 function bfgRun() {
   var g = BF_GUIDE[bfGuideKey];
