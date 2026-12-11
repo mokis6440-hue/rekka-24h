@@ -48808,6 +48808,7 @@ function prtSave() {
       try {
         if (ok && j && j.id) {
           rkPrtMineSet(rkRegRec || v, j.id);
+          try { var _ds = rkDrvStore(); _ds.id = String(j.id); rkDrvSave(_ds); } catch (eDs) {}   /* v515 — 위치 전송·요청 확인용 회원 id */
           if (rkRegRec) { rkRegRec.id = String(j.id); try { rkRegsUpsert(rkRegRec); } catch (eU) {} }
         }
       } catch (eM) {}
@@ -52112,7 +52113,7 @@ function rkDrvRec() {
   var st = rkDrvStore();
   var id = String((rec && rec.id) || '');
   /* v515 — 등록 직후에는 마지막 업체 기록에 서버 id 가 없다. 이 폰의 ‘내 업체’ 표시에서 id 를 찾는다. */
-  if (!id && rec) { try { id = String(rkPrtMineId(rec) || ''); } catch (e1) {} }
+  if (!id && rec) { try { id = String(rkPrtMineId(rec) || rkPrtIdOf(rec) || ''); } catch (e1) {} }
   if (!id) id = String(st.id || '');
   if (id && st.id !== id) { st.id = id; rkDrvSave(st); }
   return {
