@@ -2382,6 +2382,53 @@
   #rk-vvol .rk-vvol-wave i:nth-child(4) { animation-delay: 0.54s; }
   #rk-vvol .rk-vvol-wave i:nth-child(5) { animation-delay: 0.72s; }
   #rk-vvol.speaking .rk-vvol-wave i { animation-duration: 0.5s; }
+  /* v469 — AI 음성 볼륨바를 음성으로 실행 옆(실시간 반응형 버튼 바로 위)으로 이동 */
+  .rk-hf-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+  .rk-hf-row .rk-vvol-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(148, 163, 184, 0.42);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    flex-shrink: 0;
+  }
+  .rk-hf-row .rk-vvol-pill .tv-vbtn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid #cbd5e1;
+    background: #f1f5f9;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .rk-hf-row .rk-vvol-pill .tv-pct {
+    color: #0f172a;
+    font-size: 11px;
+    font-weight: 800;
+    min-width: 28px;
+    text-align: center;
+  }
+  .rk-vvol-pill .rk-vvol-wave i:nth-child(1) { background: #0284c7; }
+  .rk-vvol-pill .rk-vvol-wave i:nth-child(2) { background: #0d9488; }
+  .rk-vvol-pill .rk-vvol-wave i:nth-child(3) { background: #16a34a; }
+  .rk-vvol-pill .rk-vvol-wave i:nth-child(4) { background: #d97706; }
+  .rk-vvol-pill .rk-vvol-wave i:nth-child(5) { background: #e11d48; }
   .tv-vol {
     position: absolute;
     right: 10px;
@@ -11789,13 +11836,6 @@
         <span class="tv-pct" id="tv-pct" aria-hidden="true">25%</span>
         <button type="button" class="tv-vbtn" id="tv-vol-up" onclick="rkTvVolStep(1)" aria-label="배경음악 볼륨 키우기">+</button>
       </div>
-      <div class="tv-vol" id="rk-vvol" style="left:10px;right:auto;top:8px;bottom:auto;" role="group" aria-label="음성 안내 볼륨" onclick="event.stopPropagation()" title="음성 안내 소리만 개별 조절 (전화 벨소리 유지)">
-        <span style="display:inline-flex;align-items:center;margin:0 2px 0 4px;color:#38bdf8;" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/><path d="M18.5 5.5l1.4-1.4c1.5 1.5 1.5 4.3 0 5.8l-1.4-1.4c.7-.8.7-2.2 0-3z" fill="#fde047"/></svg></span>
-        <span class="rk-vvol-wave" id="rk-vvol-wave" aria-hidden="true"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:8px"></i><i style="height:5px"></i></span>
-        <button type="button" class="tv-vbtn" id="rk-vvol-dn" onclick="rkVoiceVolStep(-1)" aria-label="음성 안내 볼륨 줄이기">−</button>
-        <span class="tv-pct" id="rk-vvol-pct" aria-hidden="true">50%</span>
-        <button type="button" class="tv-vbtn" id="rk-vvol-up" onclick="rkVoiceVolStep(1)" aria-label="음성 안내 볼륨 키우기">+</button>
-      </div>
       <div class="tv-play" id="tv-play" hidden onclick="event.stopPropagation()"><button type="button" onclick="rkTvPlay()">▶ 영상 재생</button></div>
       <!-- v68(#29068) — 배경음악도 두 장을 번갈아 쓰며 1.2초 크로스페이드 -->
       <audio id="tv-bgm-a" loop preload="auto" playsinline></audio>
@@ -12210,7 +12250,16 @@
 
     <div class="act-row">
       <!-- ══ v65(#28080 · #28085 · #28173 · #28178) 🎙️ 계속 듣기 — 켜 두면 말하기를 누르지 않아도 계속 듣는다 ══ -->
-      <button type="button" class="act-handsfree" id="rk-hf-btn" onclick="rkHfToggle()" aria-pressed="false" aria-label="음성으로 실행 꺼짐 — 눌러서 켜기"><span class="hf-ic" aria-hidden="true">🎙️</span><span class="hf-tx">음성으로 실행</span><span class="hf-st" aria-hidden="true">꺼짐</span><span class="hf-sw" aria-hidden="true"><i></i></span></button>
+      <div class="rk-hf-row">
+        <button type="button" class="act-handsfree" id="rk-hf-btn" onclick="rkHfToggle()" aria-pressed="false" aria-label="음성으로 실행 꺼짐 — 눌러서 켜기"><span class="hf-ic" aria-hidden="true">🎙️</span><span class="hf-tx">음성으로 실행</span><span class="hf-st" aria-hidden="true">꺼짐</span><span class="hf-sw" aria-hidden="true"><i></i></span></button>
+        <div class="rk-vvol-pill" id="rk-vvol" role="group" aria-label="음성 안내 볼륨" onclick="event.stopPropagation()" title="음성 안내 소리만 개별 조절 (전화 벨소리 유지)">
+          <span style="display:inline-flex;align-items:center;margin:0 1px 0 2px;color:#0284c7;" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/><path d="M18.5 5.5l1.4-1.4c1.5 1.5 1.5 4.3 0 5.8l-1.4-1.4c.7-.8.7-2.2 0-3z" fill="#f59e0b"/></svg></span>
+          <span class="rk-vvol-wave" id="rk-vvol-wave" aria-hidden="true"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:8px"></i><i style="height:5px"></i></span>
+          <button type="button" class="tv-vbtn" id="rk-vvol-dn" onclick="rkVoiceVolStep(-1)" aria-label="음성 안내 볼륨 줄이기">−</button>
+          <span class="tv-pct" id="rk-vvol-pct" aria-hidden="true">50%</span>
+          <button type="button" class="tv-vbtn" id="rk-vvol-up" onclick="rkVoiceVolStep(1)" aria-label="음성 안내 볼륨 키우기">+</button>
+        </div>
+      </div>
       <!-- ══ v67(#28975 · #28977 · #28980) 🟢 상담 막대 — '실시간 반응형 이제 말로 다한다' + 오른쪽 끝 동그란 사람 말하는 아이콘 1줄 ══ -->
       <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 이제 말로 다한다 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-label">실시간 반응형 이제 말로 다한다</span><span class="talk-mic-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg></span></button>
     </div>
