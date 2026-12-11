@@ -1998,11 +1998,20 @@
                 margin .42s ease, padding .42s ease, border-width .42s ease;
   }
   #v-log .bub.q-hide { display: none !important; }
-  /* 대화가 시작되면 로고와 위아래 여백을 줄여 말풍선 영역을 크게 확보한다 */
-  body.chatting .center { gap: 4px; }
-  body.chatting .center-spacer { flex: 0 0 4px; }
+  /* v518 — 채팅장 위쭉 빈 여백을 줄여 말풍선 터을 더 넓게 (입력 즐 위까지 쏙) */
+  body.chatting .center { gap: 2px; }
+  body.chatting .center-spacer { flex: 0 0 2px; }
   body.chatting .center-spacer.tail { flex: 0 0 2px; }
-  body.chatting .orb-zone { gap: 2px; }
+  body.chatting .page { padding-top: 4px; }
+  body.chatting .orb-zone { gap: 2px; margin: 0 0 0; }
+  /* v518 — 방패(전국 관제) 아이콘이 우상단 '✕ 닫기'와 겹치지 않게 대화 중에는 숨긴다 */
+  body.chatting .dsp-ban,
+  body.cc-on .dsp-ban,
+  body.kb-open .dsp-ban { display: none !important; }
+  /* v518 — 상단 세 버튼을 위로 당기고 높이를 줄인다 */
+  body.chatting .orb-zone .rk-back-chip,
+  body.chatting .orb-zone .rk-tts-chip,
+  body.chatting .orb-zone .rk-close-chip { min-height: 30px; padding-top: 4px; padding-bottom: 4px; }
   body.chatting .orb { width: 56px; height: 56px; }
   body.chatting .act-talk .talk-badge { width: 26px; height: 26px; right: 8px; }
   body.chatting .act-talk .talk-badge svg { width: 13px; height: 13px; }
@@ -10117,7 +10126,7 @@
 
   .rg-save-row { display: flex; gap: 6px; margin-top: 9px; }
   .rg-save {
-    flex: 1; padding: 12px 10px; border: 1.5px solid #0e7490; border-radius: 12px;
+    flex: 1 1 auto; min-height: 46px; padding: 12px 10px; border: 1.5px solid #0e7490; border-radius: 12px;
     background: linear-gradient(135deg, #67e8f9 0%, #22d3ee 42%, #0e9488 100%);
     color: #fff; font-family: inherit; font-size: 14px; font-weight: 900; letter-spacing: -0.4px;
     text-shadow: 0 1px 2px rgba(8, 51, 68, 0.35);
@@ -10130,7 +10139,7 @@
     color: #4a2503; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
     box-shadow: 0 8px 18px rgba(245, 158, 11, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.7);
   }
-  .rg-clear { padding: 12px 12px; border: 1.5px solid #cfe6f1; border-radius: 12px; background-color: transparent; background-image: linear-gradient(#f4f9fc, #f4f9fc); color: #52707f; font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer; }
+  .rg-clear { flex: 0 0 auto; white-space: nowrap; min-height: 46px; padding: 12px 14px; border: 1.5px solid #cfe6f1; border-radius: 12px; background-color: transparent; background-image: linear-gradient(#f4f9fc, #f4f9fc); color: #52707f; font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer; }
   .rg-save:active, .rg-clear:active, .rg-send:active, .rg-acts button:active { transform: translateY(1px); }
   .rg-state { display: block; margin: 5px 2px 0; font-size: 11px; font-weight: 800; line-height: 1.45; color: #0e7490; word-break: keep-all; }
   .rg-state:empty { display: none; }
@@ -11378,7 +11387,7 @@
     width: 100%;
     min-height: 0;
     padding: 0;
-    margin: 0 0 4px;
+    margin: 0 0 2px;
   }
   body.kb-open .rk-back-chip,
   body.chatting .rk-back-chip,
@@ -12469,6 +12478,13 @@
   .cr-tab { padding: 9px 6px; border: 1.5px solid #cbd5e1; border-radius: 11px; background-color: transparent; background-image: linear-gradient(#f8fafc, #f8fafc); color: #334155; font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
   .cr-tab.on { border-color: #0d9488; background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); color: #065f46; box-shadow: inset 0 0 0 1px rgba(13, 148, 136, 0.18); }
   .cr-tab.tip.on { border-color: #dc2626; background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%); color: #9f1239; box-shadow: inset 0 0 0 1px rgba(220, 38, 38, 0.18); }
+  .cr-tab.hist.on { border-color: #1d4ed8; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); color: #1e3a8a; box-shadow: inset 0 0 0 1px rgba(29, 78, 216, 0.18); }
+  /* v518 — 유형별 건수 칩 (견인 1회 · 빨구 1회 …) */
+  .cust-hist-types { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 9px; }
+  .cust-hist-types .ht-tot { padding: 5px 9px; border-radius: 999px; background: #0f172a; color: #fff; font-size: 11px; font-weight: 900; }
+  .cust-hist-types .ht-chip { padding: 5px 9px; border-radius: 999px; background: #eff6ff; border: 1.3px solid #93c5fd; color: #1e3a8a; font-size: 11px; font-weight: 900; letter-spacing: -.3px; }
+  .cust-hist-types .ht-chip b { color: #be123c; }
+  .cust-hist-types .ht-none { font-size: 11.5px; font-weight: 800; color: #94a3b8; }
   .cr-pane[hidden] { display: none; }
   .tip-box { display: flex; flex-direction: column; gap: 10px; }
   .tip-sec { padding: 11px 12px; border: 1.5px solid #fecdd3; border-radius: 13px; background-color: transparent; background-image: linear-gradient(#fffafb, #fffafb); }
@@ -13152,7 +13168,8 @@
     font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 10px rgba(29, 78, 216, .25);
   }
   .dsp-sheet.full .dsp-card { max-width: none; max-height: none; height: 100%; border-radius: 0; }
-  .dsp-sheet.full .dsp-mapbox { height: calc(100vh - 210px); }
+  .dsp-sheet.full .dsp-head { padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
+  .dsp-sheet.full .dsp-mapbox { height: calc(100vh - 210px - env(safe-area-inset-top, 0px)); height: calc(100dvh - 210px - env(safe-area-inset-top, 0px)); }
   /* v516 — 핀 = 업종 색(채움) + 수신 상태(테두리·글로우). 색만 봐도 어느 업종인지 읽힌다 */
   .dsp-pinmark { position: relative; display: block; box-sizing: border-box; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid #ef4444; background: #64748b; box-shadow: 0 1px 5px rgba(0, 0, 0, .45); }
   .dsp-pinmark.c0 { background: #2563eb; }
@@ -13265,7 +13282,7 @@
     left: 0; top: 0; transform: none;
     width: 100vw; height: 100vh; height: 100dvh; max-height: none;
     border: none; border-radius: 0;
-    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px calc(18px + env(safe-area-inset-bottom, 0px));
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px calc(20px + env(safe-area-inset-bottom, 0px));
     background: #fff;
     overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   }
@@ -13288,7 +13305,7 @@
   /* 맨 아래 이용약관 줄도 위 ✨ 박스와 같은 가로 꽉 찬 박스 · 큰 글씨 */
   body.bf-panel-open .legal-row {
     display: flex; flex-wrap: nowrap; justify-content: center; align-items: center;
-    gap: 7px; width: 100%; margin: 8px 0 0; padding: 14px 10px;
+    gap: 7px; width: 100%; margin: 8px 0 2px; padding: 14px 10px;
     border: 1.6px dashed #cbd5e1; border-radius: 13px;
     background-image: linear-gradient(#f8fafc, #f1f5f9);
     font-size: 13.5px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.3;
@@ -13353,7 +13370,11 @@
   .flm-sum i.on { background: #ecfdf5; border-color: #86efac; color: #047857; }
   .flm-sum i.off { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
   .flm-map { position: relative; height: 230px; border-radius: 12px; border: 1px solid #cbd5e1; overflow: hidden;
-    background: #dbeafe; margin-bottom: 8px; }
+    background: #dbeafe; margin-bottom: 8px; transition: height .18s ease; }
+  /* v518 — 지도 배경 터치 = 전체화면, 다시 터치 = 원래 화면 */
+  .flm-map.full { height: calc(100dvh - 210px); border-color: #0ea5e9; box-shadow: 0 0 0 2px rgba(14, 165, 233, .25) inset; }
+  .flm-map .flm-maptip { position: absolute; left: 8px; top: 8px; z-index: 500; padding: 4px 9px; border-radius: 999px;
+    background: rgba(15, 23, 42, .68); color: #e2e8f0; font-size: 10px; font-weight: 900; pointer-events: none; }
   .flm-map .flm-mapmsg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
     padding: 12px; text-align: center; font-size: 11.5px; font-weight: 800; color: #475569; line-height: 1.6; }
   .flm-list { display: flex; flex-direction: column; gap: 7px; }
@@ -13928,7 +13949,7 @@
       <button type="submit" id="v-send" class="ask-send" aria-label="카메라 촬영 및 직접입력 전송" onclick="if(!String(document.getElementById('v-input').value||'').trim()){event.preventDefault();togglePhotoMenu(event);}"><span class="cam-ico" aria-hidden="true">📷</span><span class="ask-send-sub">Enter</span></button>
     </form>
     <div class="lang-line" role="group" aria-label="외국어 자동번역">
-      <button type="button" class="lang-tap" onclick="openGuideSheet('talk')" aria-label="외국어 자동번역 글·음성·사진 상세 이용방법 열기"><span class="lang-tx">🌐 <b>English | 中文 | 日本語 | Tiếng Việt</b></span></button>
+      <button type="button" class="lang-tap" onclick="try{rkTrOpen()}catch(e){}" aria-label="외국인 통역 — 전체화면 양방향 통역 창 열기"><span class="lang-tx">🌐 <b>English | 中文 | 日本語 | Tiếng Việt</b></span></button>
       <button type="button" class="lang-pill" onclick="openBfGuide('trans')" aria-label="Auto Translate — 외국어 자동번역 사용방법 안내 열기">Auto Translate</button>
     </div>
     </div>
@@ -13993,6 +14014,21 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico">📄</span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v518-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#ecfdf5;border:1.5px solid #6ee7b7;">
+            <b style="font-size:13.5px;color:#065f46;">🆕 2026-12-12 최신 기능 (v518)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>🔒 대기 모드 잠금</b> — “대기 · 터치해서 실행” 상태에서는 마이크·실시간 응답·자동 낭독이 <b>100% 잠금</b>됩니다. 오직 <b>● 실행 중</b>일 때만 듣고 답합니다.</li>
+              <li><b>🎥 카메라 중 “동영상 전환”</b> — 카메라가 열려 있을 때 “동영상·영상·비디오·녹화”를 말하면 유튜브가 아니라 <b>열려 있는 카메라가 동영상 촬영 모드로 전환</b>됩니다.</li>
+              <li><b>🟢🟡🔴 경유지 미니 지도</b> — “매송 들려서 청북까지 거리/견인비”처럼 경유지를 포함해 물으면 경유지를 건너뛰지 않고, 출발→경유→도착 <b>세 핀·노선·구간별 거리·합계 km·예상 견인비</b>를 카드 안 지도에 함께 보여 드립니다.</li>
+              <li><b>🌐 외국인 집중 모드</b> — “외국인입니다” 또는 외국어 첫 말·입력이면 <b>전체화면 양방향 통역 창</b>이 자동으로 열립니다(외국어 말하기·한국어 말하기·글 입력·📷 번역 카메라·🔊 듣기·📍 내 위치 전송).</li>
+              <li><b>📋 내 이용 기록 / 📋 내 출동 기록</b> — 고객은 자기 탭에서 이용 내역을 <b>유형별 건수</b>(빵구 1회·밧데리 1회), 기사·업체는 처리한 출동을 <b>유형별 건수</b>(견인출동 1회·사고구난 1회)와 함께 봅니다.</li>
+              <li><b>📖 메뉴 팝업 < 뒤로가기</b> — 사용방법 팝업이 열린 상태에서 폰의 < 를 누르면 앱이 종료되지 않고 <b>팝업만 닫힙니다</b>.</li>
+              <li><b>🛡️🏢 관제 지도 터치 전체화면</b> — 전국 관제·물류 관제 지도 모두 지도 배경을 터치하면 전체화면, 다시 터치(축소/뒤로가기)하면 원래 화면으로 돌아옵니다.</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v517-block">
           <div style="padding:12px 13px;border-radius:12px;background:#eff6ff;border:1.5px solid #93c5fd;">
@@ -14741,6 +14777,92 @@
   </section>
 </div>
 
+<style>
+/* ══ v518 — 🌐 외국인 집중 모드 (전체화면 양방향 통역 창) ══ */
+  .tr-sheet { position: fixed; inset: 0; z-index: 205; display: flex; background-image: linear-gradient(#0b1220, #0b1220); }
+  .tr-sheet[hidden] { display: none !important; }
+  .tr-card {
+    box-sizing: border-box; display: flex; flex-direction: column; width: 100%; height: 100%; max-width: 560px; margin: 0 auto;
+    background-image: linear-gradient(160deg, #0f172a 0%, #14213d 58%, #0b1220 100%); color: #e8eefc;
+    padding: calc(env(safe-area-inset-top, 0px) + 7px) 10px calc(env(safe-area-inset-bottom, 0px) + 10px);
+  }
+  .tr-head { display: flex; align-items: center; gap: 7px; padding: 1px 2px 8px; flex: 0 0 auto; }
+  .tr-head b { font-size: 15px; font-weight: 900; letter-spacing: -.4px; }
+  .tr-hs { font-size: 10px; font-weight: 800; color: #93c5fd; padding: 2px 6px; border-radius: 999px; background: rgba(147, 197, 253, .16); }
+  .tr-lang {
+    margin-left: auto; max-width: 132px; padding: 7px 8px; border-radius: 10px; border: 1.4px solid #334155;
+    background: #1e293b; color: #e2e8f0; font-family: inherit; font-size: 12px; font-weight: 800;
+  }
+  .tr-x { border: 0; background: rgba(255, 255, 255, .14); color: #fff; width: 32px; height: 32px; border-radius: 50%; font-size: 14px; font-weight: 900; cursor: pointer; }
+  .tr-body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 7px; min-height: 0; }
+  .tr-pane { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; border-radius: 16px; padding: 8px 11px 11px; border: 1.6px solid #bae6fd; background-image: linear-gradient(#f8fbff, #f0f9ff); }
+  .tr-pane.ko { border-color: #fbcfe8; background-image: linear-gradient(#fffafc, #fff1f5); }
+  .tr-pttl { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 900; color: #075985; flex: 0 0 auto; }
+  .tr-pane.ko .tr-pttl { color: #9f1239; }
+  .tr-pspk { margin-left: auto; padding: 4px 9px; border-radius: 999px; border: 1.3px solid #cbd5e1; background: #fff; font-family: inherit; font-size: 11px; font-weight: 900; color: #334155; cursor: pointer; }
+  .tr-txt { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; margin-top: 6px; font-size: 19px; line-height: 1.5; font-weight: 800; color: #0f172a; word-break: break-word; white-space: pre-wrap; letter-spacing: -.2px; }
+  .tr-txt:empty::before { content: attr(data-empty); font-size: 12.5px; font-weight: 700; color: #94a3b8; white-space: normal; }
+  .tr-txt .tr-num { display: block; margin-top: 7px; padding-top: 6px; border-top: 1px dashed #cbd5e1; font-size: 11.5px; font-weight: 800; color: #64748b; }
+  .tr-row { display: flex; gap: 7px; flex: 0 0 auto; }
+  .tr-mic { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 6px; border: none; border-radius: 14px; font-family: inherit; font-size: 13.5px; font-weight: 900; color: #fff; cursor: pointer; letter-spacing: -.3px; }
+  .tr-mic.fore { background-image: linear-gradient(135deg, #38bdf8, #0369a1); }
+  .tr-mic.ko { background-image: linear-gradient(135deg, #fb7185, #be123c); }
+  .tr-mic.on { box-shadow: 0 0 0 3px #fde047 inset; }
+  .tr-mic i { font-style: normal; font-size: 16px; }
+  .tr-inrow { display: flex; gap: 6px; flex: 0 0 auto; margin-top: 8px; }
+  .tr-inrow input { flex: 1 1 auto; min-width: 0; padding: 11px 12px; border-radius: 11px; border: 1.4px solid #334155; background: #0f172a; color: #e2e8f0; font-family: inherit; font-size: 13px; font-weight: 700; }
+  .tr-inrow input::placeholder { color: #64748b; }
+  .tr-send { padding: 11px 15px; border: none; border-radius: 11px; background-image: linear-gradient(135deg, #22d3ee, #0e7490); color: #fff; font-family: inherit; font-size: 13px; font-weight: 900; cursor: pointer; }
+  .tr-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 7px; flex: 0 0 auto; }
+  .tr-tools button { padding: 10px 6px; border-radius: 11px; border: 1.3px solid #334155; background: #16233d; color: #cbd5e1; font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer; }
+  .tr-note { margin: 7px 2px 0; font-size: 10.5px; line-height: 1.5; color: #94a3b8; font-weight: 700; flex: 0 0 auto; }
+</style>
+<!-- ══ v518 — 🌐 외국인 집중 모드 : 전체화면 양방향 통역 창 (외국어 ↔ 한국어) ══ -->
+<div class="tr-sheet" id="tr-sheet" role="dialog" aria-modal="true" aria-labelledby="tr-title" hidden>
+  <div class="tr-card">
+    <div class="tr-head">
+      <b id="tr-title">🌐 외국인 집중 모드</b>
+      <span class="tr-hs" id="tr-hs">양방향 통역</span>
+      <select class="tr-lang" id="tr-lang" onchange="rkTrLangSet(this.value)" aria-label="상대방 언어 고르기">
+        <option value="en">🇺🇸 English</option>
+        <option value="zh">🇨🇳 中文</option>
+        <option value="ja">🇯🇵 日本語</option>
+        <option value="vi">🇻🇳 Tiếng Việt</option>
+      </select>
+      <button type="button" class="tr-x" onclick="rkTrClose()" aria-label="통역 창 닫기">✕</button>
+    </div>
+    <div class="tr-body">
+      <div class="tr-pane fore" id="tr-pane-fore">
+        <div class="tr-pttl"><span id="tr-fore-ttl">🇺🇸 English (외국인)</span>
+          <button type="button" class="tr-pspk" id="tr-fore-spk" onclick="rkTrSpeak('fore')" aria-label="외국어로 읽어 주기">🔊</button>
+        </div>
+        <div class="tr-txt" id="tr-fore" data-empty="외국인이 말하면 여기에 그대로 나옵니다"></div>
+      </div>
+      <div class="tr-row">
+        <button type="button" class="tr-mic fore" id="tr-mic-fore" onclick="rkTrTalk('fore')"><i aria-hidden="true">🎙️</i><span>외국어 말하기</span></button>
+        <button type="button" class="tr-mic ko" id="tr-mic-ko" onclick="rkTrTalk('ko')"><i aria-hidden="true">🎙️</i><span>한국어 말하기</span></button>
+      </div>
+      <div class="tr-pane ko" id="tr-pane-ko">
+        <div class="tr-pttl"><span id="tr-ko-ttl">🇰🇷 한국어 (사장님)</span>
+          <button type="button" class="tr-pspk" id="tr-ko-spk" onclick="rkTrSpeak('ko')" aria-label="한국어로 읽어 주기">🔊</button>
+        </div>
+        <div class="tr-txt" id="tr-ko" data-empty="한국어로 말하면 외국어 통역과 함께 여기에 나옵니다"></div>
+      </div>
+    </div>
+    <div class="tr-inrow">
+      <input id="tr-input" type="text" autocomplete="off" enterkeyhint="send" placeholder="글로 적어도 통역합니다 (한국어·영어·中文·日本語·Tiếng Việt)" aria-label="통역할 글 입력" onkeydown="if(event.key==='Enter'){event.preventDefault();rkTrSendText();}">
+      <button type="button" class="tr-send" onclick="rkTrSendText()">통역</button>
+    </div>
+    <div class="tr-tools">
+      <button type="button" onclick="rkTrCam()">📷 번역 카메라</button>
+      <button type="button" onclick="rkTrSpeakBoth()">🔊 듣기</button>
+      <button type="button" onclick="rkTrSendLoc()">📍 내 위치 전송</button>
+      <button type="button" onclick="rkTrQuick()">💬 자주 쓰는 현장말</button>
+    </div>
+    <div class="tr-note" id="tr-note">견인·타이어·배터리·사고·위치·요금은 현장 용어로 통역됩니다. 금액·차량번호·주소는 <b>숫자·원문을 함께</b> 보여 드립니다.</div>
+  </div>
+</div>
+
 <!-- ══ v144 📖 앱 이용방법 시트 (6개 실전 탭: 설치 · 대화 · 전화/검색 · 사진/위치 · 요금 · 고객/출동자) ══ -->
 <div class="reg-sheet" id="guide-sheet" role="dialog" aria-modal="true" aria-labelledby="gd-title" hidden onclick="if (event.target === this) closeGuideSheet()">
   <div class="rg-card" role="document" style="max-width:640px;">
@@ -15061,6 +15183,13 @@
 </div>
 <script>
 var RK_GUIDE_105 = [
+  /* v518 — 외국인 통역 · 경유지 지도 · 이용/출동 기록 · 대기 모드 잠금 */
+  ['외국어', '🌐 전체화면 양방향 통역 창 (외국어 ↔ 한국어)', '“외국인입니다”·“I am a foreigner”라고 말하거나 외국어로 첫 말을 하면 자동으로 열립니다. 위 칸은 외국어, 아래 칸은 한국어로 큼직하게 나오고, 외국어 말하기·한국어 말하기·글 입력·📷 번역 카메라·🔊 듣기·📍 내 위치 전송을 바로 쏩니다.', 'fn:rkTrOpen'],
+  ['거리·요금', '🟢🟡🔴 경유지 포함 노선 미니 지도', '“매송 들려서 청북까지 거리/견인비”처럼 경유지를 넣어 물으면 경유지를 건너뛰지 않고 출발 → 경유 → 도착 세 핀과 노선, 구간별 거리(출발→경유 OOkm · 경유→도착 OOkm), 합계 km와 예상 견인비를 카드 안 미니 지도로 보여 드립니다.', 'ask:매송 들려서 청북까지 거리'],
+  ['설치·화면', '📋 내 이용 기록 탭 (고객)', '내 차 등록 창의 📋 내 이용 기록 탭에서 본인이 이용한 내역을 유형별 건수(빵구 1회 · 밧데리 1회 …)와 일시·위치·요청 내용으로 모아 봅니다. 이 폰에만 저장됩니다.', 'fn:openCustReg'],
+  ['출동자·업체', '📋 내 출동 기록 탭 (출동기사·업체)', '업체·고객등록 창의 📋 내 출동 기록 탭에서 본인이 수락·처리한 출동을 유형별 건수(견인출동 1회 · 사고구난 1회 · 출장빵구 1회 …)와 요청/조치 내용으로 보고, ➕ 이번 출동 직접 기록으로 한 건을 더할 수 있습니다.', 'fn:openPartnerReg'],
+  ['설치·화면', '🔒 대기 모드에서는 듣지도 말하지도 않습니다', '화면이 “대기 · 터치해서 실행”이면 마이크·실시간 응답·자동 낭독이 100% 잠깁니다. 오직 ● 실행 중일 때만 듣고 답하며, 🔊 음성으로 듣기처럼 손으로 누른 읽기만 동작합니다.', ''],
+  ['설치·화면', '🛡️ 관제 지도 터치로 전체화면', '전국 관제 지도·물류 관제 지도 모두 지도 배경을 터치하면 전체화면으로 커지고, 다시 터치하거나 🔎 축소·폰의 < 로 원래 화면으로 돌아옵니다. 핀을 누르면 회원 정보가 그대로 열립니다.', 'fn:openDispatchAdmin'],
   ['설치·화면', '📷 사진 한 장으로 업체·고객등록 (원터치 촬영)', '메인 초록 배너를 누르면 등록 화면과 함께 앱 안 라이브 카메라가 바로 켜지고, “사진 찍어”·“찰칵”·“촬영해”·“스캔해”·“됐어” 같은 말로 찍으면 그 사진이 곧바로 등록증(사업자·자동차등록증 자동 분류)으로 채워집니다. 서류를 네모 프레임 안에 맞추고 1초만 가만히 있어도 초록 테두리가 켜지며 자동으로 촬영됩니다. 촬영을 취소해도 등록 화면은 열려 있어 갤러리·음성·직접 입력으로 이어서 등록할 수 있어요.', 'fn:openPartnerRegCam'],
   ['사진·위치', '📷 사진 메뉴에서 업체·고객등록 (등록증 촬영)', '입력칸 오른쪽 📷 아이콘 → 🏢 업체·고객등록(등록증 촬영)을 누르면 등록 화면과 함께 등록증 카메라가 바로 열려 자동 입력됩니다.', 'fn:openPartnerRegCam'],
   ['설치·화면', '사용방법·개선문의 타일 — 안내 먼저 보기', '내 차 등록·업체 검색·법인·물류·실시간 위치·계산서·동의서·카메라·전화·음성대화·FAQ 타일을 누르면 핵심 사용방법 카드가 먼저 뜨고, 카드의 ▶ 바로 실행하기로 실행하며 💬 불편사항·개선사항은 피드백해 주세요로 문의합니다.', 'fn:openBfGuideDemo'],
@@ -15458,18 +15587,19 @@ var BF_GUIDE = {
     ],
     steps: ['🎙️ 버튼을 누르고 말씀하세요(예: “5톤 20km 견적”).', '음성으로 실행을 켜면 버튼을 누르지 않아도 계속 듣습니다.', '“그만”이라고 하면 음성 안내와 듣기가 꺼집니다.', 'AI 음성 볼륨은 기본 50%입니다. 🎙️ 아이콘 옆 [ − 50% + ] 버튼의 + 를 누르면 커지고 − 를 누르면 작아집니다(10%씩).', '말로 “소리 키워줘”·“볼륨 올려”·“볼륨 70%”라고 해도 볼륨이 자동 조절됩니다. “소리 줄여줘”·“볼륨 낮춰”는 줄이기, “음소거”·“볼륨 꺼”는 끄기, “소리 켜줘”는 다시 켜기입니다.', '영상(엔진) 소리도 “영상 소리 키워줘”·“엔진 소리 꺼줘”·“영상 볼륨 70%”처럼 말로 조절됩니다.', 'AI 음성 볼륨과 영상 소리는 휴대폰 전화(통화) 볼륨과는 별개로 작동합니다.'],
     tip: 'AI 음성 반응이 작게 느껴지면 폰 통화 볼륨이 아니라 “소리 키워줘”라고 말하거나 화면의 [ − 50% + ] 중 + 를 눌러 올려 주세요. 맨 위 영상의 [ 🔉 − OFF + ] 는 영상 배경음만 따로 조절합니다.', run: function () { startListening(); }},
-  trans: {ico: '🌐', name: '외국어 자동번역', sum: '영어 · 中文 · 日本語 · Tiếng Việt — 말·글·사진을 5개국어로 바로 통역합니다.',
+  trans: {ico: '🌐', name: '외국인 통역', sum: '영어 · 中文 · 日本語 · Tiếng Việt — 전체화면 양방향 통역 창에서 말·글·사진을 바로 통역합니다.',
     stepActs: [
-      function () { try { startListening(); } catch (e) {} },
-      function () { try { startListening(); } catch (e) {} },
-      function () { try { rkCamOpen('photo'); } catch (e) {} }
+      function () { try { rkTrOpen(); } catch (e) {} },
+      function () { try { if (typeof rkCamOpenPurpose === 'function') { window._rkCamAutoTranslate = true; rkCamOpenPurpose('trans'); } } catch (e) {} },
+      function () { try { rkTrOpen(); } catch (e) {} }
     ],
-    steps: ['🎙️ 말로 물어보면 5개국어(한국어·영어·중국어·일본어·베트남어)로 자동 통역해 답합니다.',
-            '💬 글로 적으면 상대 언어로 번역해 문자·카톡으로 바로 보낼 수 있습니다(예: “10분 뒤 도착합니다 영어로 번역해줘”).',
-            '📷 외국어 간판·메뉴판·안내문·부품 사진은 찍기만 하면 글자를 읽어 한국어로 번역·음성 안내합니다.',
-            '🌐 ‘Auto Translate’ 버튼이나 “자동 번역”·“외국어 번역”·“번역 사용법”이라고 말하면 이 안내가 바로 열립니다.'],
-    tip: '외국인 고객·기사에게 견적·출동 안내를 보낼 때 그대로 쓰시면 됩니다. 아래 📷 사진 번역으로 간판을 찍어 보세요.',
-    runLabel: '🎙️ 말로 바로 번역 실행', run: function () { startListening(); },
+    steps: ['🌐 외국인 집중 모드 — 화면을 꽉 채우는 통역 창이 열립니다. 위 칸은 외국어, 아래 칸은 한국어로 큼직하게 나옵니다.',
+            '🎙️ 외국어 말하기를 누르고 외국인이 말하면 아래 칸에 한국어 통역이 나오고, 🎙️ 한국어 말하기로 사장님이 말하면 외국어로 통역해 🔊 소리로 읽어 줍니다.',
+            '💬 글로 적어도 통역됩니다(한국어를 적으면 상대 언어로). 금액·차량번호·주소는 숫자·원문을 함께 보여 오차를 막습니다.',
+            '📷 번역 카메라로 간판·서류를 찍으면 한국어로 읽어 주고, 📍 내 위치 전송버튼으로 외국인·상황실에 위치를 보냅니다.',
+            '“외국인입니다”·“I am a foreigner”라고 말하거나 외국어로 첫 말을 하면 이 창이 저절로 열립니다.'],
+    tip: '외국인 고객·기사에게 견적·출동 안내를 보낼 때 그대로 쓰시면 됩니다. 견인·타이어·배터리·사고·위치·요금은 현장 용어로 통역됩니다.',
+    runLabel: '🌐 통역 창 열기', run: function () { rkTrOpen(); },
     alt: {label: '📷 사진 번역', run: function () { try { window._rkCamAutoTranslate = true; } catch (e) {} rkCamOpenPurpose('trans'); }},
     langs: {
       ko: {label: '한국어', title: '외국어 자동번역 사용방법',
@@ -15979,9 +16109,10 @@ function bfgFeedback() {
       <button type="button" class="rg-qsave" id="cr-qsave-btn" onclick="custSave()" aria-label="내 차 정보 바로 등록·저장">💾 저장</button>
       <button type="button" class="rg-x" onclick="closeCustReg()" aria-label="내 차 등록 창 닫기">✕</button>
     </div>
-    <div class="cr-tabs" role="tablist">
+    <div class="cr-tabs" role="tablist" style="grid-template-columns:repeat(3,1fr);">
       <button type="button" class="cr-tab on" id="cr-tab-car" role="tab" aria-selected="true" onclick="crSwitchTab('car')">🚗 내 차 등록</button>
       <button type="button" class="cr-tab tip" id="cr-tab-tip" role="tab" aria-selected="false" onclick="crSwitchTab('tip')">🚨 사고 목격 제보</button>
+      <button type="button" class="cr-tab hist" id="cr-tab-hist" role="tab" aria-selected="false" onclick="crSwitchTab('hist')">📋 내 이용 기록</button>
     </div>
     <div class="cr-pane" id="cr-pane-car">
     <p class="rg-sub">한 번 등록해 두면 다음부터 차량번호·연락처를 다시 적지 않고 <b>바로 출동 요청</b>만 누르면 됩니다. <b>등록증 사진 한 장</b>이면 자동으로 채워 드려요. <b>연락처(전화번호)는 필수</b>입니다. 입력한 정보는 <b>이 폰에만</b> 저장되고 서버로 보내지 않습니다.</p>
@@ -16102,19 +16233,28 @@ function bfgFeedback() {
       </div>
       <span class="rg-state" id="cr-sym-state" aria-live="polite"></span>
       <p class="rg-tip">보내기만 누르면 상황실로 접수됩니다. 위치는 휴대폰 GPS로 확인해 지도 링크까지 함께 담습니다.</p>
-
-      <!-- ══ v56(#26393 · #26405 · #26410) 📊 내 이용 기록 — 출동 요청 | 공유 때마다 일시·위치·기상·증상·차량번호를 이 폰에 ══ -->
-      <div class="rg-hist" id="cr-hist">
-        <div class="rg-hist-head">
-          <span class="rh-ico" aria-hidden="true">📊</span>
-          <b>내 이용 기록</b>
-          <span class="rh-badge" id="cr-hist-badge">총 0회</span>
-          <button type="button" class="rh-clear" id="cr-hist-clear" onclick="custHistClear()" hidden>전체 삭제</button>
-        </div>
-        <div class="rg-hist-list" id="cr-hist-list"></div>
-        <p class="rg-hist-empty" id="cr-hist-empty">아직 이용 기록이 없습니다. 🚨 이상 증상을 고르고 상황실로 출동 요청하시면 일시 · 위치 · 기상 · 증상 · 차량번호가 여기에 한 건씩 쌓입니다.</p>
-      </div>
     </div>
+
+  </div>
+  <!-- v518 — 📋 내 이용 기록 탭 : 본인이 이용한 내역을 유형별 건수와 함께 모아 본다 -->
+  <div class="cr-pane" id="cr-pane-hist" hidden>
+    <p class="rg-sub">지금까지 <b>내가 이용한 출동 내역</b>입니다. 종류별 건수와 <b>일시 · 위치 · 요청 내용</b>을 한눈에 보고, 필요 없는 기록은 ✕ 로 지울 수 있어요. (이 폰에만 저장됩니다)</p>
+    <div class="cust-hist-types" id="cr-hist-types" aria-live="polite"></div>
+    <div class="rg-hist" id="cr-hist">
+      <div class="rg-hist-head">
+        <span class="rh-ico" aria-hidden="true">📊</span>
+        <b>내 이용 기록</b>
+        <span class="rh-badge" id="cr-hist-badge">총 0회</span>
+        <button type="button" class="rh-clear" id="cr-hist-clear" onclick="custHistClear()" hidden>전체 삭제</button>
+      </div>
+      <div class="rg-hist-list" id="cr-hist-list"></div>
+      <p class="rg-hist-empty" id="cr-hist-empty">아직 이용 기록이 없습니다. 🚨 이상 증상을 고르고 상황실로 출동 요청하시면 일시 · 위치 · 요청 내용이 여기에 한 건씩 쌓입니다.</p>
+    </div>
+    <div class="rg-acts" style="margin-top:8px;">
+      <button type="button" onclick="crSwitchTab('car')">🚗 내 차 등록으로</button>
+      <button type="button" onclick="custSendNow()">🚨 지금 출동 요청</button>
+    </div>
+  </div>
 
     <!-- v56(#26452) — 스크롤해도 항상 보이는 하단 고정 저장 바 -->
     <div class="rg-sticky">
@@ -16228,6 +16368,12 @@ function bfgFeedback() {
       <button type="button" class="rg-x" onclick="closePartnerReg()" aria-label="업체·고객등록 창 닫기">✕</button>
     </div>
 
+    <!-- v518 — 📋 내 출동 기록 탭 (출동기사·업체가 자기 탭에서 처리 내역·유형별 건수를 본다) -->
+    <div class="cr-tabs" role="tablist" style="grid-template-columns:1fr 1fr;">
+      <button type="button" class="cr-tab on" id="prt-tab-reg" role="tab" aria-selected="true" onclick="prtSwitchTab('reg')">🏢 업체·고객 등록</button>
+      <button type="button" class="cr-tab hist" id="prt-tab-hist" role="tab" aria-selected="false" onclick="prtSwitchTab('hist')">📋 내 출동 기록</button>
+    </div>
+    <div class="cr-pane" id="prt-pane-reg">
     <!-- ══ v511 — ✨ 사진 한 장 무료 입점 4단계 광고 확장 (등록 시트 상단에서 한눈에) ══ -->
     <button type="button" class="prt-benefit-hero" id="pt-benefit-go" onclick="openPrtBenefit('prt')" aria-label="사업자등록증 1장으로 광고가 어디까지 확장되는지 4단계 보기 — 앱 검색 · AI 추천 · 네이버 구글 홍보 페이지 · 카톡 공유, 0원">
       <span class="pbh-l">✨ 사진 한 장 무료 입점 4단계</span><span class="pbh-r">자세히 ›</span>
@@ -16434,6 +16580,27 @@ function bfgFeedback() {
       <span class="htx-state" id="pt-htx-state" aria-live="polite"></span>
     </div>
     <p class="rg-tip">공용 웹앱에서는 처음에 모두 비어 있습니다. 저장한 업체·매장의 <b>상호·업종·지역·주소·전화번호·차량번호·대표사진</b>은 전국 공용 목록에 올라가 다른 폰에서도 검색되고, <b>계산서·구난동의서용 내 사업자 정보(사업자등록번호·이메일)</b>는 이 폰에만 남습니다.</p>
+
+    </div><!-- /#prt-pane-reg -->
+    <!-- v518 — 📋 내 출동 기록 : 내가 출동·처리한 내역과 유형별 건수(견인출동 1회 · 사고구난 1회 …) -->
+    <div class="cr-pane" id="prt-pane-hist" hidden>
+      <p class="rg-sub">지금까지 <b>내가 출동·처리한 내역</b>입니다. <b>유형별 건수</b>(견인출동 · 사고구난 · 출장빵구 · 밧데리 …)와 <b>일시 · 위치 · 요청/조치 내용</b>을 함께 봅니다. (이 폰에만 저장)</p>
+      <div class="cust-hist-types" id="prt-hist-types" aria-live="polite"></div>
+      <div class="rg-hist">
+        <div class="rg-hist-head">
+          <span class="rh-ico" aria-hidden="true">🚚</span>
+          <b>내 출동 기록</b>
+          <span class="rh-badge" id="prt-hist-badge">총 0회</span>
+          <button type="button" class="rh-clear" id="prt-hist-clear" onclick="drvHistClear()" hidden>전체 삭제</button>
+        </div>
+        <div class="rg-hist-list" id="prt-hist-list"></div>
+        <p class="rg-hist-empty" id="prt-hist-empty">아직 출동 기록이 없습니다. 법인·물류에서 <b>✅ 현장 완료 등록</b>이나 <b>✅ 출동기사 수락</b>을 하면 여기에 한 건씩 쌓입니다.</p>
+      </div>
+      <div class="rg-acts" style="margin-top:8px;">
+        <button type="button" onclick="drvHistAddAsk()">➕ 이번 출동 직접 기록</button>
+        <button type="button" onclick="prtSwitchTab('reg')">🏢 등록 화면으로</button>
+      </div>
+    </div>
 
     <!-- v56(#26452) — 스크롤해도 항상 보이는 하단 고정 저장 바 -->
     <div class="rg-sticky">
@@ -17181,7 +17348,8 @@ function bfgFeedback() {
         <button type="button" id="vs-note-mic" onclick="vsNoteVoice()" style="padding:7px 9px;border-radius:8px;border:1px solid #94a3b8;background:#f1f5f9;font-size:12px;font-weight:700;color:#0f172a;cursor:pointer;white-space:nowrap;">🎤 말로</button>
       </div>
     </div>
-    <div style="padding:8px 12px 24px;display:flex;flex-direction:column;gap:8px;">
+    <!-- v518 — 결과·기록 영역에 아래 96px 여백: 고정 피드백 배너가 마지막 줄을 가리지 않는다 -->
+    <div style="padding:8px 12px 96px;display:flex;flex-direction:column;gap:8px;">
       <div style="display:flex;gap:6px;">
         <button type="button" onclick="vsRunAnalysis()" style="flex:2;padding:11px 8px;border-radius:12px;border:none;background:#1d4ed8;color:#fff;font-size:13.5px;font-weight:800;cursor:pointer;">🔍 사진 AI 판독 (차량·간판·사물·문서)</button>
         <button type="button" onclick="closeVisionSheet();if(typeof rkTranslateLastPhoto==='function')rkTranslateLastPhoto();" style="flex:1;padding:11px 8px;border-radius:12px;border:1px solid #86efac;background:#ecfdf5;color:#15803d;font-size:13px;font-weight:800;cursor:pointer;">🌐 사진 번역</button>
@@ -17281,6 +17449,39 @@ function bfgFeedback() {
 </div>
 
 <script>
+/* ══ v518 — 🔒 대기 모드 잠금 (마이크·음성 응답 100% 차단) ══════════════════════
+   화면이 '대기 · 터치해서 실행'(음성 꺼짐)이면 마이크도, Realtime 세션 응답도,
+   저절로 읽는 소리도 절대 돌지 않는다. 오직 '● 실행 중'일 때만 듣고 답한다.
+   · 예외는 손으로 누른 🔊 음성으로 듣기처럼 이 앱이 직접 '읽어라'라고 시킨 경우뿐이다. */
+function rkVoiceLiveNow() {
+  try {
+    if (typeof rkRtActive !== 'undefined' && rkRtActive) return true;
+    if (typeof rkHfOn !== 'undefined' && rkHfOn) return true;
+    if (typeof listening !== 'undefined' && listening) return true;
+    if (typeof rkRtConnecting !== 'undefined' && rkRtConnecting) return true;
+  } catch (e) {}
+  return false;
+}
+function rkSpeakMark(ms) { window._rkSpeakForceAt = Date.now() + (ms || 12000); }
+function rkSpeakForceOn() { return !!(window._rkSpeakForceAt && Date.now() < window._rkSpeakForceAt); }
+/* 대기로 떨어졌는데 열려 있는 음성 경로가 남아 있으면 닫는다(늦게 도착한 응답·낭독 차단) */
+function rkIdleVoicePurge() {
+  if (rkVoiceLiveNow()) return false;
+  var did = false;
+  try { if (typeof rkRtActive !== 'undefined' && rkRtActive) { rkRtStop(true); did = true; } } catch (e1) {}
+  try { if (typeof rkChatAskWait !== 'undefined' && rkChatAskWait) { rkChatAskStop(); did = true; } } catch (e2) {}
+  try { if (typeof rkStandbyRec !== 'undefined' && rkStandbyRec) { rkStandbyStop(); did = true; } } catch (e3) {}
+  try { if (typeof rkHfGuardRec !== 'undefined' && rkHfGuardRec) { rkHfBargeStop(); did = true; } } catch (e4) {}
+  try { if (typeof rkHfRec !== 'undefined' && rkHfRec) { rkHfStopRec(); did = true; } } catch (e5) {}
+  try { if (typeof rkHfOn !== 'undefined' && rkHfOn) { rkHfSet(false, true); did = true; } } catch (e6) {}
+  try {
+    if (!rkSpeakForceOn() && window.speechSynthesis && window.speechSynthesis.speaking) { stopSpeaking(); did = true; }
+  } catch (e7) {}
+  return did;
+}
+try { window.rkVoiceLiveNow = rkVoiceLiveNow; window.rkIdleVoicePurge = rkIdleVoicePurge; window.rkSpeakMark = rkSpeakMark; } catch (e0) {}
+try { setInterval(rkIdleVoicePurge, 1500); } catch (eW0) {}
+
 let lastLat = null;
 let lastLng = null;
 let lastAcc = null;
@@ -17645,6 +17846,8 @@ function rkLeaveIfHome() {
 /* ══ v496 — 어떤 팝업·시트(피드백·사용방법·업체등록·전화·검색·상세 안내 등)가 열려 있어도
    폰의 < 는 앱을 닫지 않고 그 최상위 창만 닫는다. ══ */
 var RK_OVERLAYS = [
+  {id: 'dsp-sheet', fn: 'closeDispatchAdmin'},
+  {id: 'tr-sheet', fn: 'rkTrClose'},
   {id: 'bf-guide-sheet', fn: 'closeBfGuide'},
   {id: 'guide-sheet', fn: 'closeGuideSheet'},
   {id: 'rk-fb-sheet', fn: 'closeFeedback'},
@@ -17718,6 +17921,17 @@ function rkCloseTopOverlay() {
 
 /* 폰의 < — popstate가 오면 그 상태에 맞춰 앱을 닫지 않고 화면만 정리한다 */
 function rkOnPopstate(ev) {
+  /* v518 — 전체화면 메뉴 팝업(사용방법)이 열려 있으면 폰의 < 는 팝업만 닫는다(앱 종료 방지) */
+  if (document.body.classList.contains('bf-panel-open')) {
+    try { rkBfPushed = false; } catch (eBf0) {}
+    try { toggleBelowFold(false, true); } catch (eBf1) {}
+    rkSheetJustClosed = true;
+    return;
+  }
+  /* v518 — 관제 지도 전체화면이면 < 는 전체화면만 먼저 닫는다 */
+  try {
+    if (typeof rkMapFullExit === 'function' && rkMapFullExit()) { rkSheetJustClosed = true; return; }
+  } catch (eMf) {}
   /* v496 — 열려 있는 팝업·시트부터 닫는다(앱 종료·이탈 방지) */
   if (!(ev.state && (ev.state.rkPostcode || ev.state.rkBiz || ev.state.rkCc))) {
     if (rkCloseTopOverlay()) {
@@ -19159,6 +19373,7 @@ function addListenAction(bub, text) {
     resetSpeakButtons();
     b.setAttribute('data-on', '1');
     b.textContent = L.busy;
+    try { rkSpeakMark(20000); } catch (eKm1) {}   /* v518 — 말풍선 읽기 버튼도 허용 */
     var msg = (text == null ? bubbleSpeechText(bub) : String(text));
     speak(msg, null, function () {   /* 끝까지 다 읽으면 버튼 원복 */
       if (b.getAttribute('data-on') === '1') {
@@ -23873,9 +24088,29 @@ function naviCleanDest(s) {
     .replace(/(?:으로|로|에|에서|부터|까지|은|는|이|가)$/, '')
     .replace(/\s+/g, ' ').replace(/^[·,.\s]+|[·,.\s]+$/g, '').trim();
 }
-/* 'A에서 B까지' | 'B까지' → {from, to} (주소·여러 낱말 목적지도) */
+/* 'A에서 B까지' | 'B까지' | 'A에서 B 경유 C까지' | 'B 들려서 C까지' → {from, via, to} */
 function naviDestFromText(t) {
   var s = String(t || '').replace(/\s+/g, ' ').trim();
+  if (!s) return null;
+  var tok = '[가-힣A-Za-z0-9()\\-]+';
+  /* v518 — 경유지 말투를 넓게 받는다: 경유·거쳐서·듬러서·들렸다가·지나서 …
+     (“매송 들려서 청북까지”에서 ‘들려서’의 ‘서’를 놓쳐 경유지를 건너뛰고 청북만 찾았다) */
+  var VIA = '(?:경유|경유지|경유한|경유하|거쳐|거치|들러|들렀|들렸|들려|들린|들름|둘러|둘렀|경치|지나)';
+  var VT = '(?:서|가|다가|해서|하고|해|한|하여|주고|요|쥐|줘)*';
+  var END = '(?:까지|까지의|까지야|까지요)';
+  var TAIL = '(?:이동\\s*거리|키로\\s*수|킬로\\s*수|거리|몇\\s*(?:km|킬로|키로)|km|킬로|키로|얼마나|소요|시간|' + END + ')';
+  /* ① A에서 B 경유 C까지 */
+  var mv = s.match(new RegExp('(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*(?:에서|(?<!에)서)\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*' + VIA + '\\s*' + VT + '\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*' + TAIL));
+  if (mv) {
+    var vf = naviCleanDest(mv[1]), vv = naviCleanDest(mv[2]), vd = naviCleanDest(mv[3]);
+    if (vv && vd) return {from: vf, via: vv, to: vd};
+  }
+  /* ② B 경유 C까지 (출발지 없음 — 현재 위치) */
+  var mv2 = s.match(new RegExp('(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*' + VIA + '\\s*' + VT + '\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*' + TAIL));
+  if (mv2) {
+    var vv2 = naviCleanDest(mv2[1]), vd2 = naviCleanDest(mv2[2]);
+    if (vv2 && vd2) return {from: '', via: vv2, to: vd2};
+  }
   if (!/까지/.test(s)) {
     var m2 = s.match(/([가-힣A-Za-z0-9()\-]+)\s*에서\s*([가-힣A-Za-z0-9()\-]+)\s*(?:이동\s*거리|키로\s*수|킬로\s*수|거리|몇\s*(?:km|킬로|키로)|km|얼마나|소요|시간)/i);
     if (m2) {
@@ -23887,17 +24122,6 @@ function naviDestFromText(t) {
       if (to3 && to3.length >= 2 && !/^(?:거리|어디|얼마)$/.test(to3)) return {from: '', to: to3};
     }
     return null;
-  }
-  var tok = '[가-힣A-Za-z0-9()\\-]+';
-  var mv = s.match(new RegExp('(' + tok + '(?:\\s' + tok + '){0,2}?)(?:에서|(?<!에)서)\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*(?:경유|거쳐|들러|들렀다|들려)(?:해서|하고)?\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*까지'));
-  if (mv) {
-    var vFrom = naviCleanDest(mv[1]), vVia = naviCleanDest(mv[2]), vTo = naviCleanDest(mv[3]);
-    if (vVia && vTo) return {from: vFrom, via: vVia, to: vTo};
-  }
-  var mv2 = s.match(new RegExp('(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*(?:경유|거쳐|들러|들렀다|들려)(?:해서|하고)?\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*까지'));
-  if (mv2) {
-    var vVia2 = naviCleanDest(mv2[1]), vTo2 = naviCleanDest(mv2[2]);
-    if (vVia2 && vTo2) return {from: '', via: vVia2, to: vTo2};
   }
   var m = s.match(new RegExp('(' + tok + '(?:\\s' + tok + '){0,2}?)(?:에서|(?<!에)서)\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*까지'));
   if (m) {
@@ -23985,9 +24209,23 @@ function rkAppendRouteMap(bub, opt) {
         + '<div style="background:' + bg + ';color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);">' + String(label).replace(/</g, '&lt;') + '</div>'
         + '<div style="width:7px;height:7px;background:' + bg + ';border:1.5px solid #fff;border-radius:50%;margin:1px auto 0;"></div></div>';
     }
-    var pins = pinHtml(o, '출발 · ' + (opt.from || '출발'), '#16a34a')
-      + (vd ? pinHtml(vd, '경유 · ' + (opt.via || '경유'), '#d97706') : '')
-      + pinHtml(d, '도착 · ' + (opt.to || '도착'), '#dc2626');
+    var pins = pinHtml(o, '🟢 출발 · ' + (opt.from || '출발'), '#16a34a')
+      + (vd ? pinHtml(vd, '🟡 경유 · ' + (opt.via || '경유'), '#d97706') : '')
+      + pinHtml(d, '🔴 도착 · ' + (opt.to || '도착'), '#dc2626');
+    /* v518 — 지도 위에 출발→경유(→도착) 구간 거리와 합계를 한 줄로 */
+    var sumHtml = '';
+    if (opt.km1 > 0 && opt.km2 > 0) {
+      sumHtml = '<div style="display:flex;flex-wrap:wrap;gap:5px;padding:7px 9px;background:#ecfdf5;border-bottom:1px solid #bbf7d0;font-size:11.5px;font-weight:900;color:#065f46;letter-spacing:-.3px;">'
+        + '<span style="padding:2px 7px;border-radius:999px;background:#fff;border:1.2px solid #86efac;">🟢 ' + String(opt.from || '출발').replace(/</g, '&lt;') + ' → 🟡 ' + String(opt.via || '경유').replace(/</g, '&lt;') + ' <b>' + opt.km1 + 'km</b></span>'
+        + '<span style="padding:2px 7px;border-radius:999px;background:#fff;border:1.2px solid #fde68a;color:#92400e;">🟡 ' + String(opt.via || '경유').replace(/</g, '&lt;') + ' → 🔴 ' + String(opt.to || '도착').replace(/</g, '&lt;') + ' <b>' + opt.km2 + 'km</b></span>'
+        + '<span style="padding:2px 7px;border-radius:999px;background:#0f766e;color:#fff;">합계 ' + (opt.km || (Math.round((opt.km1 + opt.km2) * 10) / 10)) + 'km</span>'
+        + (opt.feeText ? '<span style="padding:2px 7px;border-radius:999px;background:#be123c;color:#fff;">예상 견인비 ' + String(opt.feeText).replace(/</g, '&lt;') + '</span>' : '')
+        + '</div>';
+    } else if (opt.km > 0) {
+      sumHtml = '<div style="padding:7px 9px;background:#ecfdf5;border-bottom:1px solid #bbf7d0;font-size:11.5px;font-weight:900;color:#065f46;">'
+        + '<span>🟢 ' + String(opt.from || '출발').replace(/</g, '&lt;') + ' → 🔴 ' + String(opt.to || '도착').replace(/</g, '&lt;') + ' <b>' + opt.km + 'km</b></span>'
+        + '</div>';
+    }
 
     var nvUrl = 'https://map.naver.com/p/directions/' + o.lng + ',' + o.lat + ',' + encodeURIComponent(opt.from || '출발') + ',,/' + d.lng + ',' + d.lat + ',' + encodeURIComponent(opt.to || '도착') + ',,/-/car';
     var kkUrl = 'https://map.kakao.com/link/from/' + encodeURIComponent(opt.from || '출발') + ',' + o.lat + ',' + o.lng + '/to/' + encodeURIComponent(opt.to || '도착') + ',' + d.lat + ',' + d.lng;
@@ -23995,7 +24233,8 @@ function rkAppendRouteMap(bub, opt) {
     var wrap = document.createElement('div');
     wrap.className = 'rk-route-map';
     wrap.style.cssText = 'margin:10px 0 6px;border-radius:14px;overflow:hidden;border:1px solid #cbd5e1;background:#e2e8f0;position:relative;';
-    wrap.innerHTML = '<div style="position:relative;width:100%;height:' + h + 'px;overflow:hidden;background:#e2e8f0;">'
+    wrap.innerHTML = sumHtml
+      + '<div style="position:relative;width:100%;height:' + h + 'px;overflow:hidden;background:#e2e8f0;">'
       + tileHtml
       + '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" style="position:absolute;left:0;top:0;width:100%;height:100%;z-index:2;pointer-events:none;">'
       + '<polyline points="' + pStr + '" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"' + dash + ' opacity="0.9"/>'
@@ -24116,21 +24355,29 @@ function naviDistanceRun(dd, opt) {
           var rt = j && j.routes && j.routes[0];
           var km = 0, mins = 0, how = 'road';
           var legLines = '';
+          var km1 = 0, km2 = 0, m1 = 0, m2 = 0;
+          var seg1Name = (from || o.name || '출발'), seg2Name = to;
           if (rt && rt.distance > 0) {
             km = Math.round(rt.distance / 100) / 10;
             mins = Math.round(rt.duration / 60);
             if (vd && rt.legs && rt.legs.length >= 2) {
-              var km1 = Math.round(rt.legs[0].distance / 100) / 10, m1 = Math.round(rt.legs[0].duration / 60);
-              var km2 = Math.round(rt.legs[1].distance / 100) / 10, m2 = Math.round(rt.legs[1].duration / 60);
-              legLines = '\n• 구간별 상세:\n  ① ' + (from || o.name || '출발') + ' → ' + via + ': 약 ' + km1 + 'km (약 ' + rkMinText(m1) + ')\n  ② ' + via + ' → ' + to + ': 약 ' + km2 + 'km (약 ' + rkMinText(m2) + ')';
+              km1 = Math.round(rt.legs[0].distance / 100) / 10; m1 = Math.round(rt.legs[0].duration / 60);
+              km2 = Math.round(rt.legs[1].distance / 100) / 10; m2 = Math.round(rt.legs[1].duration / 60);
             }
           } else {
             km = straight; mins = Math.round(straight / 55 * 60); how = 'straight';
             if (vd) {
-              var s1 = Math.round(haversineKm(o.lat, o.lng, vd.lat, vd.lng) * 1.28);
-              var s2 = Math.round(haversineKm(vd.lat, vd.lng, d.lat, d.lng) * 1.28);
-              legLines = '\n• 구간별 상세(추정):\n  ① ' + (from || o.name || '출발') + ' → ' + via + ': 약 ' + s1 + 'km (약 ' + rkMinText(Math.round(s1/55*60)) + ')\n  ② ' + via + ' → ' + to + ': 약 ' + s2 + 'km (약 ' + rkMinText(Math.round(s2/55*60)) + ')';
+              km1 = Math.round(haversineKm(o.lat, o.lng, vd.lat, vd.lng) * 1.28);
+              km2 = Math.round(haversineKm(vd.lat, vd.lng, d.lat, d.lng) * 1.28);
+              m1 = Math.round(km1 / 55 * 60); m2 = Math.round(km2 / 55 * 60);
             }
+          }
+          /* v518 — 경유지가 있으면 구간 거리를 말풍선에 또박또박 (출발→경유 OOkm · 경유→도착 OOkm · 합계) */
+          if (vd && km1 > 0 && km2 > 0) {
+            legLines = '\n• 🟢 ' + seg1Name + ' → 🟡 ' + via + ': 약 ' + km1 + 'km (약 ' + rkMinText(m1) + ')'
+              + '\n• 🟡 ' + via + ' → 🔴 ' + to + ': 약 ' + km2 + 'km (약 ' + rkMinText(m2) + ')'
+              + '\n• 합계: 약 ' + km + 'km'
+              + (how === 'straight' ? ' (추정)' : '');
           }
           if (!(km > 0)) { fail('거리를 계산하지 못했어요. 잠시 뒤 다시 말씀해 주세요.'); return; }
           var head = '📍 ' + routeLbl + ' 예상 거리 약 ' + km + 'km'
@@ -24154,7 +24401,7 @@ function naviDistanceRun(dd, opt) {
               lastAi = bs.length ? bs[bs.length - 1] : null;
             }
             if (lastAi && d.alts && d.alts.length >= 2) attachAltButtons(lastAi, d.alts, dest);
-            if (lastAi) rkAppendRouteMap(lastAi, { from: from || o.name || '현재 위치', via: via || '', to: to, o: o, vd: vd, d: d, coords: rt && rt.geometry && rt.geometry.coordinates });
+            if (lastAi) rkAppendRouteMap(lastAi, { from: from || o.name || '현재 위치', via: via || '', to: to, o: o, vd: vd, d: d, coords: rt && rt.geometry && rt.geometry.coordinates, km: km, km1: km1, km2: km2, feeText: (typeof rkQuoteTotal === 'number' && rkQuoteTotal > 0 && typeof won0 === 'function') ? won0(rkQuoteTotal) + '원' : '' });
           } catch (eAb) {}
           _rkEndPend();
           return;
@@ -24187,7 +24434,7 @@ function naviDistanceRun(dd, opt) {
           vb.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); try { rkPanelRun('veh'); } catch (e) {} };
           row.appendChild(vb);
         }
-        try { rkAppendRouteMap(bub, { from: from || o.name || '현재 위치', via: via || '', to: to, o: o, vd: vd, d: d, coords: rt && rt.geometry && rt.geometry.coordinates }); } catch (e) {}
+        try { rkAppendRouteMap(bub, { from: from || o.name || '현재 위치', via: via || '', to: to, o: o, vd: vd, d: d, coords: rt && rt.geometry && rt.geometry.coordinates, km: km, km1: km1, km2: km2 }); } catch (e) {}
         say(head);
       });
       }
@@ -25457,6 +25704,13 @@ function briefSpeech(text) {
 
 function speak(text, lang, onDone) {
   try {
+    /* ══ v518 — 🔒 대기 모드 잠금 ══
+       '대기 · 터치해서 실행'(음성 꺼짐)일 때는 저절로 말하지 않는다.
+       🔊 음성으로 듣기 · 직접 읽기 요청(window._rkSpeakForceAt)만 예외다. */
+    if (typeof rkVoiceLiveNow === 'function' && !rkVoiceLiveNow() && !rkSpeakForceOn()) {
+      if (typeof onDone === 'function') { try { onDone(); } catch (ed518) {} }
+      return;
+    }
     if (typeof rkRtActive !== 'undefined' && rkRtActive) {
       if (typeof onDone === 'function') try { onDone(); } catch (ed) {}
       return;
@@ -25599,6 +25853,7 @@ function rkSpeakLastAnswer(onDone) {
   var r = window._lastAiReply || null;
   var t = r ? String(r.speech || r.text || '') : '';
   if (!t) return false;
+  try { rkSpeakMark(20000); } catch (eKm) {}   /* v518 — 손으로 누른 읽기는 대기 모드에서도 허용 */
   /* v344 — 실시간 대화 중에는 같은 OpenAI 목소리로 한 번만 읽는다(브라우저 TTS 금지) */
   try {
     if (typeof rkRtActive !== 'undefined' && rkRtActive && typeof rkRtSpeakNow === 'function') {
@@ -25652,6 +25907,7 @@ function rkTtsStop(quiet) {
   if (!quiet) { try { setToast('⏹️ 음성 안내를 멈췄어요.'); } catch (e3) {} }
 }
 function rkTtsRead() {
+  try { rkSpeakMark(20000); } catch (eKm0) {}   /* v518 — 🔊 버튼은 대기 모드에서도 읽는다 */
   var ok = rkSpeakLastAnswer(function () { rkTtsPaint(false); rkTtsBubSync(false); });
   if (!ok) { try { setToast('먼저 궁금한 점을 물어봐 주세요. 답변을 읽어 드릴게요.'); } catch (e) {} return false; }
   rkTtsPaint(true);
@@ -27513,6 +27769,8 @@ function rkRtToolOutput(callId, text) {
 function rkRtToolRun(name, callId, rawArgs) {
   var cid = String(callId || '');
   if (!cid) return;
+  /* v518 — 대기 모드·닫힌 세션에서는 도구를 실행하지 않는다 */
+  if (!rkRtActive || window._rkVoiceStandby) return;
   if (rkRtToolDone[cid]) return;      /* arguments.done 과 output_item.done 이 겹쳐 와도 1회만 */
   rkRtToolDone[cid] = 1;
   if (name && name !== 'run_app_action') {
@@ -27625,6 +27883,7 @@ try { setTimeout(function () { if (window.RTCPeerConnection) rkRtFetchSecret(); 
 function rkRtStop(silent) {
   rkRtActive = false;
   rkRtDc = null;
+  try { window._rkVoiceStandby = false; } catch (eSb0) {}   /* v518 — 세션이 끝나면 대기 표시도 지운다 */
   try { rkHfPaint(); } catch (ehfp) {}
   try { if (rkHfOn) rkHfSet(false); } catch (ehf) {}
   try { if (rkRtPc) { rkRtPc.close(); rkRtPc = null; } } catch (e) {}
@@ -27741,6 +28000,9 @@ function rkRtStart() {
         dc.onmessage = function (ev) {
           try {
             var m = JSON.parse(ev.data || '{}');
+            /* v518 — 닫꾼 세션·조용히 대기 중에는 서버 응답·도구 호출을 절대 실행하지 않는다 */
+            if (!rkRtActive || !rkRtDc) return;
+            if (window._rkVoiceStandby && /^response\./.test(m.type)) return;
             if (m.type === 'input_audio_buffer.speech_started') {
               curAiText = ''; curUserText = ''; rkRtSpeakingNow = true;
               /* v344 — 고객이 말을 시작하면 만들던 응답만 끊는다(이중 응답·목소리 겹침 방지) */
@@ -28433,6 +28695,31 @@ function rkCamIntent(text) {
   return '';
 }
 
+/* ── v518 — 카메라가 열려 있을 때 "동영상·영상·녹화·비디오"는 유튜브가 아니라 모드 전환 ──
+   (음성 상담 세션이 "동영상 전환"을 유튜브 검색으로 새로 잡아 버리던 문제) */
+function rkCamModeSay(text) {
+  if (typeof rkCamIsOpen !== 'function' || !rkCamIsOpen()) return false;
+  var s = String(text == null ? '' : text).toLowerCase().replace(/[.!?~,、]/g, '').replace(/\s+/g, '');
+  if (!s || s.length > 32) return false;
+  var hasYt = /유튜브|youtube/.test(s);
+  var vid = /(동영상|영상|비디오|비데오|녹화|녹화영상)/.test(s);
+  var pho = /(사진|카메라|포토|스틸)/.test(s);
+  if (!vid && !pho) return false;
+  if (hasYt && /(검색|찾아|찾아줘)/.test(s)) return false;   /* "유튜브에서 ○○ 검색"만 예외 */
+  var target = vid ? 'video' : 'photo';
+  try { rkCamTouch(); } catch (eT) {}
+  if (rkCam.mode !== target) {
+    try { rkCamMode(target); } catch (eM) {}
+  }
+  /* "녹화 시작"·"찍어"까지 말했으면 바로 녹화 시작 */
+  if (target === 'video' && /(녹화시작|시작|찍어|찍자|녹화해|녹음시작|시작해)/.test(s)) {
+    try { if (!(rkCam.rec && rkCam.rec.state !== 'inactive')) rkCamRecStart(); } catch (eR) {}
+  }
+  try { setToast(target === 'video' ? '🎥 동영상 촬영 모드로 전환했어요 — 🔴 녹화 시작을 누르세요.' : '📷 사진 모드로 전환했어요 — 📸 사진 찍기를 누르세요.'); } catch (eS) {}
+  try { if (typeof rkCamVoiceFlash === 'function') rkCamVoiceFlash(text); } catch (eF) {}
+  return true;
+}
+
 /* ── 열기 / 닫기 ── */
 function rkCamOpen(mode) {
   var sh = rkCamEl('cam-sheet');
@@ -28453,6 +28740,11 @@ function rkCamOpen(mode) {
   sh.hidden = false;
   try { document.body.classList.add('cam-open'); } catch (e) {}
   try { rkHfYield(); } catch (e) {}   /* v65 — 카메라 음성 촬영과 마이크가 겹치지 않게 메인 듣기는 양보 */
+  /* v518 — 카메라를 열면 실시간 상담 세션은 닫는다. 카메라 안에서는 🎤 음성 촬영 대기만 듣는다.
+     (상담 세션이 살아 있으면 "동영상 전환"을 유튜브 검색으로 잘못 해석했다) */
+  try { if (typeof rkRtActive !== 'undefined' && rkRtActive) rkRtStop(true); } catch (eRt0) {}
+  try { if (typeof rkHfOn !== 'undefined' && rkHfOn) rkHfSet(false, true); } catch (eHf0) {}
+  try { if (typeof rkChatAskWait !== 'undefined' && rkChatAskWait) rkChatAskStop(); } catch (eCa0) {}
   rkCamMsg('');
   rkCamPaint();
   rkCamStart();
@@ -29792,11 +30084,16 @@ window.vsRunAnalysis = function () {
       return;
     }
     var bestTier = 0, bestCar = '', maxCranes = 0, anyUnder = false, underDetails = [], sums = [], odos = [], bestPlate = '';
+    /* v518 — 사진에서 실제로 보이는 현장 작업 형태(타이어 펑크·지렁이 수리·휠 파손·배터리 방전·사고 파손·견인·구난 …) */
+    var workTypes = [], workDetail = '';
     for (var i = 0; i < arr.length; i++) {
       var res = arr[i];
       if (!res) continue;
       var t = parseInt(res.tier, 10) || 0;
       var cr = parseInt(res.cranes, 10) || 0;
+      var wt = String(res.workType || '').replace(/\s+/g, ' ').trim();
+      if (wt && wt !== '기타' && wt !== '일반 견인' && workTypes.indexOf(wt) < 0) workTypes.push(wt);
+      if (!workDetail && res.workDetail) workDetail = String(res.workDetail).replace(/\s+/g, ' ').trim().slice(0, 90);
       var odo = parseInt(res.odometerKm, 10) || 0;
       var pl = String(res.plateNumber || '').replace(/\s+/g, '').trim();
       if (pl && !bestPlate) bestPlate = pl;
@@ -29822,7 +30119,9 @@ window.vsRunAnalysis = function () {
     if (bestCar || bestTier) lines.push('• 추정 차종·톤수: ' + (bestCar || (bestTier + '구간')) + (bestTier >= 1 && bestTier <= 5 ? ' (' + bestTier + '구간)' : ''));
     else lines.push('• 추정 차종·톤수: 확인된 사고차 없음');
     if (bestPlate) lines.push('• 피견인차 차량번호: ' + bestPlate + ' (계산서 자동 입력)');
-    lines.push('• 작업 형태: ' + (maxCranes > 1 ? ('대형 렉카 ' + maxCranes + '대 확인') : '일반 견인 작업 (구난 없음)'));
+    lines.push('• 작업 형태: ' + (workTypes.length
+      ? (workTypes.join(' · ') + (workDetail ? (' — ' + workDetail) : ''))
+      : (maxCranes > 1 ? ('대형 렉카 ' + maxCranes + '대 확인') : '사진상 특이 작업 미감지 (견인 기준)')));
     lines.push('• 적재 여부: 공차 (적재 없음)');
     lines.push('• 하체작업(챔버·에어·샤프트): ' + (anyUnder ? ('필요/감지 — ' + (underDetails.join(', ') || '샤프트/하체작업')) : '특이 부위 미감지'));
     if (driveKm > 0) lines.push('• 🧭 계기판 이동거리: ' + driveKm + 'km (ODO ' + Math.min.apply(null, odos).toLocaleString() + ' → ' + Math.max.apply(null, odos).toLocaleString() + 'km)');
@@ -29866,7 +30165,16 @@ window.vsRunAnalysis = function () {
       });
     } catch (eSt) {}
     if (camNote) { try { var cn = document.getElementById('c-note'); if (cn && !cn.value) cn.value = camNote; } catch (eCn) {} }
-    if (rbox) { rbox.hidden = false; rbox.textContent = outTxt; }
+    if (rbox) {
+      rbox.hidden = false;
+      rbox.textContent = outTxt;
+      /* v518 — 결과 마지막 줄이 아래 고정 피드백 배너에 가리지 않게 끝까지 내려 준다 */
+      try {
+        var card = rbox.closest('.cam-card') || rbox.parentNode;
+        if (card && card.scrollTo) card.scrollTo({top: card.scrollHeight, behavior: 'smooth'});
+        else if (card) card.scrollTop = card.scrollHeight;
+      } catch (eSc) {}
+    }
     try { say(bestCar ? (bestCar + (driveKm > 0 ? (', ' + driveKm + '킬로미터 ') : ' ') + '종합 판독을 마쳤습니다.') : '사진 종합 판독을 마쳤습니다.'); } catch (eSay) {}
   });
 };
@@ -30680,6 +30988,11 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
       var lines = ['🔍 현장 사진 AI 판독 결과'];
       if (res.carType) lines.push('• 추정 차종·톤수: ' + res.carType + (tier >= 1 && tier <= 5 ? ' (' + tier + '구간)' : ''));
       if (cranes > 0) lines.push('• 현장 대형 렉카(크레인): ' + cranes + '대 확인');
+      /* v518 — 사진에 보이는 작업 형태(타이어 펑크·지렁이 수리·휠 파손·배터리 방전·사고 파손…)를 그대로 짚어 준다 */
+      var _wt1 = String(res.workType || '').replace(/\s+/g, ' ').trim();
+      var _wd1 = String(res.workDetail || '').replace(/\s+/g, ' ').trim();
+      if (_wt1) lines.push('• 작업 형태: ' + _wt1 + (_wd1 ? (' — ' + _wd1) : ''));
+      if (res.plateNumber) lines.push('• 피견인차 차량번호: ' + String(res.plateNumber).replace(/\s+/g, '') + ' (계산서 자동 입력)');
       lines.push('• 하체작업(챔버·에어·샤프트): ' + (under ? ('필요/감지 — ' + (res.undercarDetail || '하체작업')) : '특이 부위 미감지'));
       if (res.summary) lines.push('• 현장 요약: ' + res.summary);
       if (camNote) {
@@ -31129,7 +31442,7 @@ function rkBgmSetOff(off, quiet) {
 }
 function rkTvMute(quiet) { return rkBgmSetOff(!rkBgm.off, quiet); }
 
-function toggleBelowFold(forceOpen) {
+function toggleBelowFold(forceOpen, fromPop) {
   var fold = document.getElementById('below-fold');
   var btn = document.getElementById('below-toggle');
   if (!fold || !btn) return;
@@ -31138,6 +31451,8 @@ function toggleBelowFold(forceOpen) {
     fold.removeAttribute('hidden');
     document.body.classList.add('below-open');
     document.body.classList.add('bf-panel-open');      /* v496 — 화면 중앙 오버레이 패널 */
+    /* v518 — 폰의 < 가 앱을 닫지 않고 패널만 닫도록 히스토리 한 칸을 쌓는다 */
+    try { rkBfPushHist(); } catch (eH0) {}
     try { var grid = document.getElementById('bf-grid'); if (grid) grid.scrollTop = 0; } catch (e0) {}
     btn.setAttribute('aria-expanded', 'true');
     var tx1 = btn.querySelector('.bt-tx'); if (tx1) tx1.textContent = '접기';
@@ -31150,7 +31465,23 @@ function toggleBelowFold(forceOpen) {
     btn.setAttribute('aria-expanded', 'false');
     var tx2 = btn.querySelector('.bt-tx'); if (tx2) tx2.textContent = '더보기';
     var ar2 = btn.querySelector('.bt-arw'); if (ar2) ar2.textContent = '▾';
+    /* v518 — ✕ 로 닫을 때만 쌔아 둔 히스토리 칸을 스스로 물린다(< 로 닫힌 경우는 그대로) */
+    if (!fromPop) { try { rkBfWithdrawHist(); } catch (eH1) {} }
   }
+}
+/* v518 — 메뉴 팝업(전체화면 사용방법)의 뒤로가기 칸 */
+var rkBfPushed = false;
+function rkBfPushHist() {
+  if (rkBfPushed) return;
+  var framed = false;
+  try { framed = window.self !== window.top; } catch (e) { framed = true; }
+  if (framed) return;
+  try { history.pushState({rkView: (typeof rkView !== 'undefined' ? rkView : 'home'), rkBf: 1}, ''); rkBfPushed = true; } catch (e2) { rkBfPushed = false; }
+}
+function rkBfWithdrawHist() {
+  if (!rkBfPushed) return;
+  rkBfPushed = false;
+  try { history.back(); } catch (e) {}
 }
 
 (function rkInitAutoMuteTouch() {
@@ -39400,6 +39731,11 @@ function handleUser(raw, fromVoice) {
   rkVehLeft = ((isBizAsk(lowQ) || (!!fLang && rkBizForeign(lowQ))) && !isWeatherAsk(lowQ)) ? 1 : 0;
   rkEnterChat();         /* 대화 화면으로 — 제스처 안에서 히스토리 한 칸 */
   var qb = addBub('me', t);
+  /* v518 — "외국인입니다"·외국어 첫 말은 전체화면 양방향 통역 창을 자동으로 열어 준다 */
+  try {
+    if (typeof rkTrAutoAsk === 'function' && rkTrAutoAsk(t)) return;
+    if (fLang && typeof rkTrOpen === 'function' && typeof rkTrIsOpen === 'function' && !rkTrIsOpen()) rkTrOpen(fLang);
+  } catch (eTr518) {}
   /* v80 — "기억해 둬 …"·"기억 지워"·"잊어 버려"·"기억 초기화" */
   try { if (rkMemCmd(t)) return; } catch (eMem) {}
   /* v148 — 한국어 → 영어·중국어·일본어·베트남어 번역 요청 */
@@ -42179,6 +42515,10 @@ function rkLocConnectCust(auto) {
 }
 
 function respond(text) {
+  /* v518 — 카메라가 열려 있을 때 "동영상·영상·비디오·녹화"는 유튜브가 아니라 카메라 모드 전환 */
+  try { if (typeof rkCamModeSay === 'function' && rkCamModeSay(text)) { awaiting = ''; return; } } catch (eCam518) {}
+  /* v518 — "외국인입니다"·"통역"은 전체화면 양방향 통역 창 */
+  try { if (typeof rkTrAutoAsk === 'function' && rkTrAutoAsk(text)) { awaiting = ''; return; } } catch (eTr518b) {}
   /* v513 — 외국인이 외국어로 말·입력하면 사장님 화면에 한국어 통역 자막을 같이 띄운다
      (rkForeignLang 이 잡는 5개국어 문의는 아래 외국어 응대 가지에서 통역을 먼저 띄운다) */
   try { if (typeof rkKoBridge === 'function' && !rkForeignLang(text)) rkKoBridge(text); } catch (eKoR) {}
@@ -42242,6 +42582,26 @@ function respond(text) {
       return;
     }
   } catch (e517c) {}
+  /* v518 — "내 이용 기록" · "내 출동 기록"은 그 탭을 바로 연다 */
+  try {
+    var _v518r = String(text || '').replace(/\s+/g, '');
+    if (!/(닫|꺼|그만|지워|삭제)/.test(_v518r)) {
+      if (/(내이용기록|이용기록|이용내역|사용내역|내가이용한)/.test(_v518r)) {
+        awaiting = '';
+        try { openCustReg(); } catch (e1a) {}
+        setTimeout(function () { try { crSwitchTab('hist'); } catch (e1b) {} }, 320);
+        addBub('ai', '📋 내 이용 기록 탭을 열었습니다.\n유형별 건수(빵구·밧데리·사고구난 …)와 일시·위치·요청 내용을 한눈에 보실 수 있어요.');
+        return;
+      }
+      if (/(내출동기록|출동기록|내가출동|처리내역)/.test(_v518r)) {
+        awaiting = '';
+        try { openPartnerReg(); } catch (e2a) {}
+        setTimeout(function () { try { prtSwitchTab('hist'); } catch (e2b) {} }, 320);
+        addBub('ai', '📋 내 출동 기록 탭을 열었습니다.\n내가 수락·처리한 출동을 유형별 건수(견인출동 · 사고구난 · 출장빵구 …)와 요청/조치 내용으로 보여 드립니다.');
+        return;
+      }
+    }
+  } catch (e518r) {}
   var low = text.toLowerCase().replace(/\s+/g, ' ');
   /* v496 — 사용설명서·사용방법·이용방법 열어줘 → 화면 중앙 12개 타일 패널 */
   try {
@@ -43812,7 +44172,14 @@ var ASK_HINTS = [
   '글로문의) 영어·중국어',
   '글로문의) 날씨·미세먼지',
   '글로문의) 구난동의서',
-  '글로문의) 법인·물류 차량'
+  '글로문의) 법인·물류 차량',
+  /* v518 — 신규 기능(외국인 통역 · 물류 관제 · 정비업체 차량 전송 · 이용/출동 기록 · 경유지 지도) */
+  '글로문의) 외국인 통역',
+  '글로문의) 물류 관제',
+  '글로문의) 정비업체 차량 전송',
+  '글로문의) 내 이용 기록',
+  '글로문의) 내 출동 기록',
+  '글로문의) 매송 경유 청북 거리'
 ];
 /* v503 — 고정된 앞부분 뒤에 실제 타자 치듯 한 글자씩 써지고 지워지는 한 단어
    — ' 열어줘' · ' 알려줘' · ' 찾아줘' · ' 접수해줘' 처럼 자연스럽게 이어지는 끝말 */
@@ -43831,7 +44198,14 @@ var ASK_HINT_WORDS = [
   [' 번역해줘', ' 통역해줘'],
   [' 알려줘', ' 확인해줘'],
   [' 작성해줘', ' 만들어줘'],
-  [' 관리해줘', ' 등록해줘']
+  [' 관리해줘', ' 등록해줘'],
+  /* v518 — 신규 기능 끝말 */
+  [' 열어줘', ' 통역해줘'],
+  [' 보여줘', ' 열어줘'],
+  [' 보내줘', ' 전송해줘'],
+  [' 보여줘', ' 알려줘'],
+  [' 보여줘', ' 확인해줘'],
+  [' 알려줘', ' 보여줘']
 ];
 (function () {
   var hint = document.getElementById('ask-hint');
@@ -46259,6 +46633,28 @@ function custHistRender() {
   if (badge) badge.textContent = '총 ' + a.length + '회';
   if (clr) clr.hidden = !a.length;
   if (empty) empty.hidden = !!a.length;
+  /* v518 — 유형별 건수 (견인 1회 · 빵구 1회 …) */
+  try {
+    var types = custE('cr-hist-types');
+    if (types) {
+      if (!a.length) types.innerHTML = '<span class="ht-none">아직 기록이 없습니다</span>';
+      else {
+        var cnt = {}, order = [], i2, e2, ty;
+        for (i2 = 0; i2 < a.length; i2++) {
+          e2 = a[i2] || {};
+          ty = rkHistTypeOf(e2);
+          if (!cnt[ty.k]) { cnt[ty.k] = {ico: ty.ico, nm: ty.nm, n: 0}; order.push(ty.k); }
+          cnt[ty.k].n++;
+        }
+        var h2 = '<span class="ht-tot">전체 ' + a.length + '회</span>';
+        for (i2 = 0; i2 < order.length; i2++) {
+          var c2 = cnt[order[i2]];
+          h2 += '<span class="ht-chip">' + c2.ico + ' ' + c2.nm + ' <b>' + c2.n + '회</b></span>';
+        }
+        types.innerHTML = h2;
+      }
+    }
+  } catch (eTy) {}
   if (!list) return;
   var out = [], n = Math.min(a.length, 10), i, e, head, lines;
   for (i = 0; i < n; i++) {
@@ -46371,14 +46767,23 @@ function tipVoiceStart() {
 }
 function crSwitchTab(which) {
   var isTip = (which === 'tip');
-  var tc = custE('cr-tab-car'), tt = custE('cr-tab-tip');
-  var pc = custE('cr-pane-car'), pt = custE('cr-pane-tip');
+  var isHist = (which === 'hist');
+  var tc = custE('cr-tab-car'), tt = custE('cr-tab-tip'), th = custE('cr-tab-hist');
+  var pc = custE('cr-pane-car'), pt = custE('cr-pane-tip'), ph = custE('cr-pane-hist');
   var qs = custE('cr-qsave-btn');
-  if (tc) { tc.classList.toggle('on', !isTip); tc.setAttribute('aria-selected', !isTip ? 'true' : 'false'); }
+  if (tc) { tc.classList.toggle('on', !isTip && !isHist); tc.setAttribute('aria-selected', (!isTip && !isHist) ? 'true' : 'false'); }
   if (tt) { tt.classList.toggle('on', isTip); tt.setAttribute('aria-selected', isTip ? 'true' : 'false'); }
-  if (pc) pc.hidden = isTip;
+  if (th) { th.classList.toggle('on', isHist); th.setAttribute('aria-selected', isHist ? 'true' : 'false'); }
+  if (pc) pc.hidden = isTip || isHist;
   if (pt) pt.hidden = !isTip;
-  if (qs) qs.hidden = isTip;
+  if (ph) ph.hidden = !isHist;
+  if (qs) qs.hidden = isTip || isHist;
+  /* 기록 탭에서는 저장 바·저장 버튼을 가린다(등록 화면 전용) */
+  try {
+    var stick = document.querySelector('#customer-reg-sheet .rg-sticky');
+    if (stick) stick.hidden = isTip || isHist;
+  } catch (eSt) {}
+  if (isHist) { try { custHistRender(); } catch (eH) {} }
   if (isTip) {
     try {
       var saved = custLoad();
@@ -51529,6 +51934,33 @@ function flMapTimer() {
   }, 20000);
 }
 function flMapStop() { if (rkFl.mapTimer) { try { clearInterval(rkFl.mapTimer); } catch (e) {} rkFl.mapTimer = 0; } }
+/* v518 — 지도 배경 터치 = 전체화면, 다시 터치(또는 축소/뒤로가기) = 원래 화면 */
+function flMapZoom(forceOn) {
+  var box = flE('flm-map');
+  if (!box) return false;
+  rkFl.mFull = (typeof forceOn === 'boolean') ? !!forceOn : !rkFl.mFull;
+  box.classList.toggle('full', rkFl.mFull);
+  var tip = box.querySelector('.flm-maptip');
+  if (tip) tip.textContent = rkFl.mFull ? '🔎 다시 누르면 원래 화면' : '🔍 지도를 누르면 전체화면';
+  setTimeout(function () { try { if (rkFl.mLeaf) rkFl.mLeaf.invalidateSize(); } catch (e) {} }, 140);
+  return true;
+}
+function flMapTap() {
+  flMapZoom();
+  try { setToast(rkFl.mFull ? '🔍 소속 기사 관제 지도 — 전체화면. 다시 누르면 원래 화면으로 돌아갑니다.' : '🗺️ 소속 기사 관제 지도 — 원래 화면으로 돌아왔어요.'); } catch (e) {}
+}
+/* 뒤로가기·축소 — 열려 있는 지도 전체화면을 먼저 닫는다 */
+function rkMapFullExit() {
+  var did = false;
+  try {
+    var dsh = document.getElementById('dsp-sheet');
+    if (dsh && !dsh.hidden && dsh.classList.contains('full')) { dspZoom(false); did = true; }
+  } catch (e0) {}
+  try {
+    if (typeof rkFl !== 'undefined' && rkFl && rkFl.mFull) { flMapZoom(false); did = true; }
+  } catch (e1) {}
+  return did;
+}
 function flMapClose() { flMapStop(); flView('main'); }
 function flMapMore() { rkFl.mShow += 40; flMapRender(); }
 
@@ -51640,7 +52072,11 @@ function flMapPaint() {
       if (!rkFl.mLeaf) {
         rkFl.mLeaf = L.map(host, { zoomControl: true, attributionControl: false }).setView([36.4, 127.8], 7);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(rkFl.mLeaf);
+        /* v518 — 지도 배경 터치 = 전체화면 토글(차량 핀은 popup이 먼저 받는다) */
+        try { rkFl.mLeaf.on('click', function () { flMapTap(); }); } catch (eCk2) {}
       }
+      try { if (rkFl.mFull && !host.classList.contains('full')) flMapZoom(true); } catch (eFz) {}
+      try { if (!host.querySelector('.flm-maptip')) { var tp = document.createElement('span'); tp.className = 'flm-maptip'; tp.textContent = rkFl.mFull ? '🔎 다시 누르면 원래 화면' : '🔍 지도를 누르면 전체화면'; host.appendChild(tp); } } catch (eTp) {}
       if (rkFl.mLayer) rkFl.mLayer.clearLayers();
       else rkFl.mLayer = L.layerGroup().addTo(rkFl.mLeaf);
       var pts = [], a = (rkFl.map && rkFl.map.items) || [], i;
@@ -54101,10 +54537,10 @@ function dspPinChange() {
     } else alert('PIN 을 바꾸지 못했어요.');
   }).catch(function () { alert('서버에 연결하지 못했어요.'); });
 }
-function dspZoom() {
+function dspZoom(forceOn) {
   var sh = dspEl('dsp-sheet');
   if (!sh) return;
-  rkDsp.full = !rkDsp.full;
+  rkDsp.full = (typeof forceOn === 'boolean') ? !!forceOn : !rkDsp.full;
   sh.classList.toggle('full', rkDsp.full);
   var z = dspEl('dsp-zoom');
   if (z) z.textContent = rkDsp.full ? '🔎 작게 보기' : '🔍 크게 보기';
@@ -54112,6 +54548,14 @@ function dspZoom() {
     dspDrawMap();
     if (rkDsp.map && rkDsp.map.invalidateSize) { try { rkDsp.map.invalidateSize(); } catch (e) {} }
   }, 120);
+}
+/* v518 — 지도 배경을 터치하면 전체화면, 다시 터치하면 원래 화면 (핀 클릭은 회원 정보 그대로) */
+function dspMapTap(ev) {
+  try {
+    if (ev && ev.originalEvent && ev.originalEvent.__rkPin) return;
+  } catch (e0) {}
+  dspZoom();
+  try { setToast(rkDsp.full ? '🔍 전국 관제 지도 — 전체화면. 지도를 다시 누르면 원래 화면으로 돌아갑니다.' : '🗺️ 전국 관제 지도 — 원래 화면으로 돌아왔어요.'); } catch (e1) {}
 }
 /* ── 지도 — Leaflet(OSM) 이 오면 그 위에, 안 오면 좌표를 그려 넣는 간이 지도 ── */
 function dspLeaflet(cb) {
@@ -54153,6 +54597,8 @@ function dspDrawMap() {
       if (!rkDsp.map) {
         rkDsp.map = L.map(host, { zoomControl: true, attributionControl: false }).setView([36.4, 127.8], rkDsp.full ? 7 : 6);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(rkDsp.map);
+        /* v518 — 지도 배경 터치 = 전체화면 토글(핀은 popup이 먼저 받는다) */
+        try { rkDsp.map.on('click', function () { dspMapTap(); }); } catch (eCk) {}
       }
       if (rkDsp.layer) { try { rkDsp.map.removeLayer(rkDsp.layer); } catch (e) {} }
       rkDsp.layer = L.layerGroup().addTo(rkDsp.map);
@@ -54186,6 +54632,7 @@ function dspDrawMap() {
       return;
     }
     /* 간이 지도(Leaflet 을 못 받았을 때) — 좌표를 그대로 그려 핀·지역을 보여 준다 */
+    try { host.onclick = function () { dspMapTap(); }; } catch (eTap) {}
     var W = host.clientWidth || 340, H = host.clientHeight || 240;
     var LAT0 = 38.9, LAT1 = 32.9, LNG0 = 124.2, LNG1 = 132.2;
     var h = '<div style="position:absolute;inset:0;background:linear-gradient(#e0f2fe,#f0f9ff);">';
@@ -54548,6 +54995,494 @@ function flLocPoll() {
     });
   } catch (e) { /* 위치공유 페이지가 아니면 아무 것도 하지 않는다 */ }
 })();
+</script>
+<script>
+/* ══ v518 — 🌐 외국인 집중 모드 : 전체화면 양방향 통역 (외국어 ↔ 한국어) ══════════════
+   · "외국인입니다"·"I am a foreigner"·외국어 첫 말/입력이면 자동으로 이 창이 열린다.
+   · 위(외국어) ↔ 아래(한국어) 두 칸, 외국어 말하기 · 한국어 말하기 · 글 입력 · 📷 번역 카메라 · 🔊 듣기 · 📍 내 위치 전송.
+   · 워커 /api/translate(현장 용어 사전 + 숫자 보존)를 먼저 쓰고, 안 되면 앱 내 번역으로 넘어간다. */
+var RK_TR_BCP = {en: 'en-US', zh: 'zh-CN', ja: 'ja-JP', vi: 'vi-VN'};
+var RK_TR_LBL = {en: '🇺🇸 English', zh: '🇨🇳 中文', ja: '🇯🇵 日本語', vi: '🇻🇳 Tiếng Việt'};
+var RK_TR_KEY = 'rk-tr-lang-v1';
+var rkTr = {lang: 'en', fore: '', ko: '', rec: null, sid: 0, busy: false, lastWho: ''};
+
+function rkTrEl(id) { return document.getElementById(id); }
+function rkTrIsOpen() { var s = rkTrEl('tr-sheet'); return !!(s && !s.hidden); }
+function rkTrBcp() { return RK_TR_BCP[rkTr.lang] || 'en-US'; }
+
+/* 숫자·금액·차량번호·주소는 통역이 바꿔 버릴 수 있으니 원문 숫자를 따로 보여 준다 */
+function rkTrNums(t) {
+  var s = String(t || '');
+  var out = [], seen = {};
+  var re = /(0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}|\d[\d,]{2,}(?:\.\d+)?\s*(?:원|만원|억원)?|\d+(?:\.\d+)?\s*(?:톤|t|km|킬로|분|시간|m|미터))/gi;
+  var m;
+  while ((m = re.exec(s)) && out.length < 8) {
+    var v = String(m[0]).trim();
+    if (!v || seen[v]) continue;
+    seen[v] = 1; out.push(v);
+  }
+  return out;
+}
+function rkTrNumLine(src, out) {
+  var a = rkTrNums(src);
+  if (!a.length) return '';
+  var o = String(out || '');
+  var miss = [];
+  for (var i = 0; i < a.length; i++) {
+    var digits = a[i].replace(/[^0-9.]/g, '');
+    if (!digits) continue;
+    if (o.replace(/[^0-9.]/g, '').indexOf(digits) < 0) miss.push(a[i]);
+  }
+  if (!miss.length) return '';
+  return '🔢 원문 숫자 그대로: ' + miss.join(' · ');
+}
+function rkTrSetText(which, text, numNote) {
+  var el = rkTrEl(which === 'fore' ? 'tr-fore' : 'tr-ko');
+  if (!el) return;
+  el.textContent = text || '';
+  if (numNote) {
+    var d = document.createElement('span');
+    d.className = 'tr-num';
+    d.textContent = numNote;
+    el.appendChild(d);
+  }
+  try { el.scrollTop = el.scrollHeight; if (el.scrollTop < 30) el.scrollTop = 0; } catch (e) {}
+}
+function rkTrPaintLang() {
+  var l = RK_TR_LBL[rkTr.lang] || 'English';
+  var ft = rkTrEl('tr-fore-ttl'); if (ft) ft.textContent = l + ' (외국인)';
+  var fore = rkTrEl('tr-fore');
+  if (fore) fore.setAttribute('data-empty', l + ' 로 말하면 여기에 그대로 나옵니다');
+  var sel = rkTrEl('tr-lang'); if (sel && sel.value !== rkTr.lang) sel.value = rkTr.lang;
+}
+function rkTrOpen(lang) {
+  var sh = rkTrEl('tr-sheet');
+  if (!sh) return false;
+  if (lang && RK_TR_BCP[lang]) { rkTr.lang = lang; try { localStorage.setItem(RK_TR_KEY, lang); } catch (e0) {} }
+  /* 마이크는 이 창 하나만 쓴다 — 상담 세션·계속 듣기는 잠시 닫는다 */
+  try { if (typeof rkRtActive !== 'undefined' && rkRtActive) rkRtStop(true); } catch (e1) {}
+  try { if (typeof rkHfOn !== 'undefined' && rkHfOn) rkHfSet(false, true); } catch (e2) {}
+  try { if (typeof rkCamVoice !== 'undefined' && rkCamVoice && rkCamVoice.on && typeof rkCamIsOpen === 'function' && rkCamIsOpen()) { /* 카메라 음성은 그대로 */ } } catch (e3) {}
+  sh.hidden = false;
+  try { document.body.classList.add('tr-open'); } catch (e4) {}
+  rkTrPaintLang();
+  try { if (typeof rkBgmDuck === 'function') rkBgmDuck('sheet', true); } catch (e6) {}
+  try { setToast('🌐 외국인 집중 모드 — 위는 외국어, 아래는 한국어입니다.'); } catch (e7) {}
+  return true;
+}
+function rkTrClose() {
+  var sh = rkTrEl('tr-sheet');
+  if (!sh || sh.hidden) return false;
+  try { rkTrStopTalk(); } catch (e0) {}
+  sh.hidden = true;
+  try { document.body.classList.remove('tr-open'); } catch (e1) {}
+  try { if (typeof rkBgmDuck === 'function') rkBgmDuck('sheet', false); } catch (e2) {}
+  return true;
+}
+function rkTrLangSet(l) {
+  if (!RK_TR_BCP[l]) return;
+  rkTr.lang = l;
+  try { localStorage.setItem(RK_TR_KEY, l); } catch (e0) {}
+  rkTrPaintLang();
+  /* 이미 나와 있는 외국어를 새 언어로 다시 통역 */
+  if (rkTr.ko) rkTrHandle('ko', rkTr.ko, true);
+}
+/* 워커 통역 → 실패하면 앱 내 번역 */
+function rkTrAsk(text, to, cb) {
+  var s = String(text || '').trim();
+  if (!s) { try { cb(''); } catch (e0) {} return; }
+  var done = false;
+  function fin(v) { if (done) return; done = true; try { cb(String(v || '').trim()); } catch (e1) {} }
+  var url = (typeof RK_AI_URL === 'string' ? RK_AI_URL : 'https://rekka-ai-proxy.mokis6440.workers.dev') + '/api/translate';
+  var tm = setTimeout(function () { fin(fallback()); }, 6500);
+  function fallback() {
+    /* 앱 내 번역은 비동기 — 결과가 오면 늦더라도 한 번 더 그린다 */
+    if (to === 'ko') {
+      try { rkTranslate(s, rkTr.lang, function (ko) { if (ko) { rkTrFillKo(ko, s); } }); } catch (eF1) {}
+      return '';
+    }
+    try { rkTranslateToForeign(s, rkTr.lang, function (tr) { if (tr) { rkTrFillFore(tr, s); } }); } catch (eF2) {}
+    return '';
+  }
+  try {
+    fetch(url, {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, cache: 'no-store',
+      body: JSON.stringify({text: s.slice(0, 600), to: to, from: to === 'ko' ? rkTr.lang : 'ko', field: 'towing'})
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok) {
+        var v = to === 'ko' ? j.ko : j.out;
+        if (v && String(v).trim()) { clearTimeout(tm); fin(String(v).trim()); return; }
+      }
+      clearTimeout(tm); fin(fallback());
+    }).catch(function () { clearTimeout(tm); fin(fallback()); });
+  } catch (eF) { clearTimeout(tm); fin(fallback()); }
+}
+/* 아래(한국어) 칸 채우기 — 외국어 원문도 함께 보여 숫자 대조가 되게 */
+function rkTrFillKo(ko, src) {
+  rkTr.ko = ko;
+  var note = src ? rkTrNumLine(src, ko) : '';
+  rkTrSetText('ko', ko, note);
+  var o = rkTrEl('tr-fore');
+  if (src && o && !o.textContent.trim()) rkTrSetText('fore', src, '');
+}
+function rkTrFillFore(tr, src) {
+  rkTr.fore = tr;
+  var note = src ? rkTrNumLine(src, tr) : '';
+  rkTrSetText('fore', tr, note);
+  if (src) rkTrSetText('ko', src, '');
+}
+/* 통역 한 번 — who: fore(외국인 말) | ko(사장님 말) */
+function rkTrHandle(who, text, quiet) {
+  var s = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!s) return;
+  rkTr.lastWho = who;
+  var note = rkTrEl('tr-note');
+  if (who === 'fore') {
+    rkTrSetText('fore', s, '');
+    rkTrSetText('ko', '한국어로 통역 중…', '');
+    rkTrAsk(s, 'ko', function (ko) {
+      if (ko) { rkTrFillKo(ko, s); if (!quiet) try { setToast('🇰🇷 한국어로 통역했습니다.'); } catch (e) {} }
+      else rkTrSetText('ko', '통역 연결이 잠시 원활하지 않습니다. 다시 한 번 말씀해 주세요.', '');
+    });
+    return;
+  }
+  rkTrSetText('ko', s, '');
+  rkTrSetText('fore', '통역 중…', '');
+  rkTrAsk(s, rkTr.lang, function (tr) {
+    if (tr) {
+      rkTrFillFore(tr, s);
+      if (!quiet) { try { rkSpeakLang(tr, rkTrBcp()); } catch (eS) {} }
+    } else rkTrSetText('fore', 'Translation is temporarily unavailable. Please try again.', '');
+  });
+}
+/* 🎙️ 말하기 — 외국어/한국어 */
+function rkTrStopTalk() {
+  if (rkTr.rec) {
+    rkTr.sid++;
+    try { rkTr.rec.onresult = null; rkTr.rec.onend = null; rkTr.rec.onerror = null; rkTr.rec.abort(); } catch (e0) {}
+    rkTr.rec = null;
+  }
+  var a = rkTrEl('tr-mic-fore'), b = rkTrEl('tr-mic-ko');
+  if (a) a.classList.remove('on');
+  if (b) b.classList.remove('on');
+}
+function rkTrTalk(who) {
+  var C = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var btn = rkTrEl(who === 'fore' ? 'tr-mic-fore' : 'tr-mic-ko');
+  if (!C) { try { setToast('이 브라우저는 음성 인식을 지원하지 않아요. 글로 적어 주세요.'); } catch (e0) {} return; }
+  if (rkTr.rec) { var wasBtn = rkTr.lastBtn; rkTrStopTalk(); if (wasBtn === btn) return; }
+  rkTr.lastBtn = btn;
+  var rec = null;
+  try { rec = new C(); } catch (e1) { return; }
+  var sid = ++rkTr.sid;
+  rkTr.rec = rec;
+  rec.lang = who === 'fore' ? rkTrBcp() : 'ko-KR';
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.maxAlternatives = 1;
+  if (btn) btn.classList.add('on');
+  var got = '';
+  rec.onstart = function () { try { setToast(who === 'fore' ? '🎙️ 외국어로 말씀하세요…' : '🎙️ 한국어로 말씀하세요…'); } catch (e2) {} };
+  rec.onresult = function (ev) {
+    if (sid !== rkTr.sid) return;
+    var fin = '';
+    try {
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        var r = ev.results[i];
+        if (!r || !r[0]) continue;
+        if (r.isFinal) fin += r[0].transcript;
+      }
+    } catch (e3) {}
+    if (fin) { got = fin; }
+  };
+  rec.onerror = function () { };
+  rec.onend = function () {
+    if (sid !== rkTr.sid) return;
+    rkTr.rec = null;
+    if (btn) btn.classList.remove('on');
+    if (got) rkTrHandle(who, got);
+  };
+  try { rec.start(); } catch (e4) { rkTr.rec = null; if (btn) btn.classList.remove('on'); }
+}
+function rkTrSendText() {
+  var inp = rkTrEl('tr-input');
+  var s = inp ? String(inp.value || '').trim() : '';
+  if (!s) { try { setToast('통역할 말을 적어 주세요.'); } catch (e0) {} return; }
+  if (inp) inp.value = '';
+  var isKo = /[\uAC00-\uD7A3]/.test(s);
+  rkTrHandle(isKo ? 'ko' : 'fore', s);
+}
+function rkTrSpeak(which) {
+  var txt = which === 'fore' ? rkTr.fore : rkTr.ko;
+  if (!txt) { try { setToast('읽을 통역이 아직 없어요.'); } catch (e0) {} return; }
+  try { rkSpeakLang(txt, which === 'fore' ? rkTrBcp() : 'ko-KR'); } catch (e1) {}
+}
+function rkTrSpeakBoth() {
+  if (rkTr.fore) rkTrSpeak('fore');
+  else if (rkTr.ko) rkTrSpeak('ko');
+}
+function rkTrCam() {
+  try { window._rkCamAutoTranslate = true; } catch (e0) {}
+  try { if (typeof rkCamOpenPurpose === 'function') rkCamOpenPurpose('trans'); } catch (e1) {}
+}
+function rkTrQuick() {
+  var q = [
+    ['견인', 'I need a tow truck.'],
+    ['타이어', 'My tire is flat. Please change the tire.'],
+    ['배터리', 'The battery is dead. Please jump-start it.'],
+    ['사고', 'There was an accident. Please come quickly.'],
+    ['위치', 'Where are you now? Please send your location.'],
+    ['요금', 'The towing fee will be decided with the driver on site.'],
+    ['사진', 'Please take a photo and send it.'],
+    ['도착', 'The driver will arrive soon.'],
+    ['결제', 'You can pay by card or cash.'],
+    ['번호', 'Please tell me your vehicle number.']
+  ];
+  var box = rkTrEl('tr-quick');
+  if (box) { box.parentNode.removeChild(box); return; }
+  var d = document.createElement('div');
+  d.id = 'tr-quick';
+  d.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;flex:0 0 auto;max-height:132px;overflow-y:auto;';
+  for (var i = 0; i < q.length; i++) {
+    (function (pair) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = pair[0];
+      b.style.cssText = 'padding:7px 10px;border-radius:999px;border:1.3px solid #334155;background:#16233d;color:#e2e8f0;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;';
+      b.onclick = function () {
+        rkTrHandle('ko', pair[1] ? pair[0] + ' — ' + pair[1] : pair[0]);
+      };
+      d.appendChild(b);
+    })(q[i]);
+  }
+  var host = rkTrEl('tr-note');
+  if (host && host.parentNode) host.parentNode.insertBefore(d, host);
+}
+function rkTrSendLoc() {
+  var go = function (lat, lng, addr) {
+    var a = addr ? String(addr) : '';
+    var link = (lat && lng) ? ('https://map.naver.com/p?c=' + lng + ',' + lat + ',16') : '';
+    var ko = '📍 제 위치는 ' + (a || (lat ? (lat.toFixed(5) + ', ' + lng.toFixed(5)) : '확인 중')) + ' 입니다.' + (link ? '\n지도: ' + link : '');
+    rkTrSetText('ko', ko, '');
+    rkTrAsk(ko, rkTr.lang, function (tr) {
+      if (tr) { rkTrFillFore(tr, ko); try { rkSpeakLang(tr, rkTrBcp()); } catch (e) {} }
+    });
+    try {
+      var body = '[렉카연대 외국인 위치' + (a ? ']\n주소: ' + a : ']') + (lat ? '\n위치(위도·경도): ' + lat.toFixed(5) + ', ' + lng.toFixed(5) : '') + (link ? '\n지도: ' + link : '');
+      var sm = document.createElement('a');
+      sm.href = 'sms:01049491079?body=' + encodeURIComponent(body);
+      sm.style.cssText = 'display:inline-block;margin-top:7px;padding:9px 12px;border-radius:10px;background:#be123c;color:#fff;font-weight:900;font-size:12px;text-decoration:none;';
+      sm.textContent = '📩 상황실 010-4949-1079 로 위치 문자 보내기';
+      var pane = rkTrEl('tr-pane-ko');
+      if (pane) { var old = pane.querySelector('.tr-locsms'); if (old) old.parentNode.removeChild(old); var w = document.createElement('div'); w.className = 'tr-locsms'; w.style.cssText = 'flex:0 0 auto;'; w.appendChild(sm); pane.appendChild(w); }
+    } catch (e2) {}
+  };
+  try { setToast('📍 현재 위치를 확인하고 있어요…'); } catch (e0) {}
+  try {
+    if (typeof findMyLocation === 'function') {
+      findMyLocation(function () {
+        var lat = (typeof lastLat !== 'undefined') ? lastLat : null;
+        var lng = (typeof lastLng !== 'undefined') ? lastLng : null;
+        var addr = (typeof lastPlace !== 'undefined' && lastPlace) ? lastPlace : '';
+        go(lat, lng, addr);
+      });
+      return;
+    }
+  } catch (e1) {}
+  if (!navigator.geolocation) { go(null, null, ''); return; }
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    go(pos.coords.latitude, pos.coords.longitude, '');
+  }, function () { go(null, null, ''); }, { enableHighAccuracy: true, timeout: 8000 });
+}
+/* "외국인입니다" · "I am a foreigner" · 외국어 첫 말이면 자동으로 이 창 */
+function rkTrAutoAsk(text) {
+  var s = String(text || '');
+  var t = s.toLowerCase().replace(/\s+/g, '');
+  if (/(외국인|외국사람|외국손님|외국분|외국고객|외국기사|통역사|통역기|통역창|통역해줘|통역좀)/.test(t)
+      || /(iamforeigner|i\'maforeigner|foreigner|interpreter|interpret|translate)/.test(t)) {
+    var lang = '';
+    if (/중국|中文|chinese|china/i.test(s)) lang = 'zh';
+    else if (/일본|日本語|japanese|japan/i.test(s)) lang = 'ja';
+    else if (/베트남|越南|tiếngviệt|vietnam/i.test(s)) lang = 'vi';
+    else if (/영어|english|eng/i.test(s)) lang = 'en';
+    try { rkTrOpen(lang || rkTr.lang); } catch (e0) {}
+    try { addBub('ai', '🌐 외국인 집중 모드로 열었습니다.\n• 위 칸: 외국인이 말하면 그 외국어 그대로 + 아래 칸에 한국어 통역\n• 아래 칸: 사장님이 한국어로 말하면 외국어로 통역해 🔊 읽어 드립니다\n• 📷 번역 카메라(간판·서류) · 📍 내 위치 전송 · 💬 자주 쓰는 현장말도 함께 있습니다.'); } catch (e1) {}
+    return true;
+  }
+  return false;
+}
+try { window.rkTrOpen = rkTrOpen; window.rkTrClose = rkTrClose; window.rkTrIsOpen = rkTrIsOpen; window.rkTrAutoAsk = rkTrAutoAsk; window.rkTrHandle = rkTrHandle; } catch (eT) {}
+try { if (typeof RK_OVERLAYS !== 'undefined' && RK_OVERLAYS && RK_OVERLAYS.push) RK_OVERLAYS.push({id: 'tr-sheet', fn: 'rkTrClose'}); } catch (eO) {}
+try { var _l = localStorage.getItem(RK_TR_KEY); if (_l && RK_TR_BCP[_l]) rkTr.lang = _l; } catch (eL) {}
+</script>
+<script>
+/* ══ v518 — 📋 내 출동 기록 (출동기사·업체) + 유형별 건수 ══════════════════
+   · 고객 '내 이용 기록'과 같은 모양으로, 기사·업체는 자기가 출동·처리한 내역을 모아 본다.
+   · 기록은 이 폰에만 저장한다(rk_drv_history_v1). 법인·물류의 [출동기사 수락]·[현장 완료 등록] 때 자동으로 쌓인다. */
+var RK_DRV_HIST = 'rk_drv_history_v1';
+function drvHistLoad() {
+  try { var r = localStorage.getItem(RK_DRV_HIST); var a = r ? JSON.parse(r) : []; return Object.prototype.toString.call(a) === '[object Array]' ? a : []; } catch (e) { return []; }
+}
+function drvHistSave(a) { try { localStorage.setItem(RK_DRV_HIST, JSON.stringify(a.slice(0, 60))); return true; } catch (e) { return false; } }
+function rkStampNow() {
+  var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+/* 유형 분류 — 고객 증상 문구·기사 작업 구분 모두 받는다 */
+function rkHistTypeOf(e) {
+  var s = String((e && (e.svc || e.sym || '')) + ' ' + (e && (e.memo || e.note) || '') + ' ' + (e && e.model || '')).toLowerCase();
+  if (/타이어|펑크|빵구|휠/.test(s)) return {k: 'tire', ico: '🛞', nm: '빵구(타이어)'};
+  if (/배터리|시동|방전|밧데리/.test(s)) return {k: 'bat', ico: '🔋', nm: '밧데리' };
+  if (/사고|추돌|충돌|전복|전도|침수|구난|크레인|빵짐/.test(s)) return {k: 'acc', ico: '🚨', nm: '사고구난' };
+  if (/잠금|잠김|열쐰/.test(s)) return {k: 'lock', ico: '🔑', nm: '문잠금' };
+  if (/급유|연료|기름/.test(s)) return {k: 'fuel', ico: '⛽', nm: '비상급유' };
+  if (/견인|렉카|탕송|이동/.test(s)) return {k: 'tow', ico: '🚚', nm: '견인출동' };
+  return {k: 'etc', ico: '🔧', nm: '기타' };
+}
+function drvHistRecord(kind) {
+  var rec = {id: '', at: rkStampNow(), kind: kind || 'complete', no: '', svc: '', loc: '', memo: '', model: ''};
+  try {
+    var f = (typeof rkFl !== 'undefined' && rkFl) ? rkFl : {};
+    rec.no = (f.cur && f.cur.no) || '';
+    rec.model = (f.cur && f.cur.model) || '';
+    rec.id = (f.req && f.req.id) || '';
+    rec.loc = (f.req && f.req.loc) || '';
+    rec.svc = f.doneSvc || (f.req && f.req.svc) || '';
+    rec.memo = (f.req && f.req.note) || (f.req && f.req.memo) || '';
+    if (!rec.no && typeof flE === 'function') { var e1 = flE('fl-d-model'); if (e1) rec.model = e1.value || rec.model; }
+    if (!rec.memo && typeof flE === 'function') { var e2 = flE('fl-d-amount'); if (e2) rec.memo = e2.value || ''; }
+  } catch (e0) {}
+  if (kind === 'accept') rec.memo = rec.memo || '출동기사 수락';
+  else rec.memo = rec.memo || '현장 완료';
+  var a = drvHistLoad();
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] && rec.id && a[i].id === rec.id && a[i].kind === rec.kind) return 0;   /* 같은 건 두 번 쌓지 않는다 */
+  }
+  a.unshift(rec);
+  drvHistSave(a);
+  try { drvHistRender(); } catch (e1) {}
+  return 1;
+}
+function drvHistDel(i) {
+  var a = drvHistLoad();
+  i = parseInt(i, 10);
+  if (!(i >= 0) || i >= a.length) return;
+  a.splice(i, 1);
+  drvHistSave(a);
+  drvHistRender();
+  try { setToast('출동 기록 한 건을 지울었어요.'); } catch (e) {}
+}
+var drvHistArm = 0, drvHistArmT = null;
+function drvHistClear() {
+  var a = drvHistLoad();
+  if (!a.length) return;
+  var btn = document.getElementById('prt-hist-clear');
+  if (!drvHistArm) {
+    drvHistArm = 1;
+    if (btn) btn.textContent = '정말 모두 지울까요? (한 번 더)';
+    try { setToast('한 번 더 누르면 출동 기록 ' + a.length + '건이 모두 지워집니다.'); } catch (e) {}
+    clearTimeout(drvHistArmT);
+    drvHistArmT = setTimeout(function () { drvHistArm = 0; if (btn) btn.textContent = '전체 삭제'; }, 4000);
+    return;
+  }
+  drvHistArm = 0;
+  clearTimeout(drvHistArmT);
+  if (btn) btn.textContent = '전체 삭제';
+  drvHistSave([]);
+  drvHistRender();
+  try { setToast('출동 기록을 모두 지움었어요.'); } catch (e) {}
+}
+function drvHistRender() {
+  var a = drvHistLoad();
+  var badge = document.getElementById('prt-hist-badge');
+  var list = document.getElementById('prt-hist-list');
+  var empty = document.getElementById('prt-hist-empty');
+  var clr = document.getElementById('prt-hist-clear');
+  var types = document.getElementById('prt-hist-types');
+  if (badge) badge.textContent = '총 ' + a.length + '회';
+  if (clr) clr.hidden = !a.length;
+  if (empty) empty.hidden = !!a.length;
+  if (types) {
+    if (!a.length) types.innerHTML = '<span class="ht-none">아직 기록이 없습니다</span>';
+    else {
+      var cnt = {}, order = [], i, ty;
+      for (i = 0; i < a.length; i++) {
+        ty = rkHistTypeOf(a[i]);
+        if (!cnt[ty.k]) { cnt[ty.k] = {ico: ty.ico, nm: ty.nm, n: 0}; order.push(ty.k); }
+        cnt[ty.k].n++;
+      }
+      var h = '<span class="ht-tot">전체 ' + a.length + '회</span>';
+      for (i = 0; i < order.length; i++) {
+        var c = cnt[order[i]];
+        h += '<span class="ht-chip">' + c.ico + ' ' + c.nm + ' <b>' + c.n + '회</b></span>';
+      }
+      types.innerHTML = h;
+    }
+  }
+  if (!list) return;
+  var out = [], n = Math.min(a.length, 20);
+  for (var j = 0; j < n; j++) {
+    var e = a[j] || {};
+    var ty2 = rkHistTypeOf(e);
+    var head = [ty2.ico + ' ' + (e.svc || ty2.nm)].filter(Boolean).join(' · ');
+    var meta = [];
+    if (e.no) meta.push('🚚 ' + e.no);
+    if (e.kind === 'accept') meta.push('✅ 출동기사 수락');
+    else if (e.kind === 'manual') meta.push('✍️ 직접 기록');
+    else meta.push('🏁 현장 완료');
+    if (e.memo) meta.push(e.memo);
+    out.push('<div class="rh-item"><span class="rh-num">' + (j + 1) + '</span>'
+      + '<span class="rh-body"><b>' + drvEsc(head) + '</b>'
+      + '<span class="rh-line">📍 ' + drvEsc(e.loc || '위치 미기록') + '</span>'
+      + '<span class="rh-line">' + drvEsc(meta.join(' · ')) + '</span>'
+      + '<span class="rh-when">🕒 ' + drvEsc(e.at || '') + '</span></span>'
+      + '<button type="button" class="rh-del" onclick="drvHistDel(' + j + ')" aria-label="이 출동 기록 지우기">✕</button></div>');
+  }
+  if (a.length > n) out.push('<p class="rg-hist-empty">최근 ' + n + '건만 보입니다. 모두 ' + a.length + '건이에요.</p>');
+  list.innerHTML = out.join('');
+}
+function drvEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function drvHistAddAsk() {
+  var svc = window.prompt('이번 출동 종류를 적어 주세요 (예: 견인출동 · 사고구난 · 출장빵구 · 밧데리)', '견인출동');
+  if (svc == null) return;
+  svc = String(svc).trim().slice(0, 24);
+  if (!svc) return;
+  var loc = window.prompt('출동 위치 (예: 경부선 하행 천안IC 2km 전)', '');
+  var memo = window.prompt('요청·조치 내용 (예: 5톤 윙바디 견인 25km, 크레인 구난 완료)', '');
+  var a = drvHistLoad();
+  a.unshift({id: '', at: rkStampNow(), kind: 'manual', no: '', svc: svc, loc: String(loc || '').slice(0, 80), memo: String(memo || '').slice(0, 120), model: ''});
+  drvHistSave(a);
+  drvHistRender();
+  try { setToast('📋 이번 출동을 내 출동 기록에 출가했어요.'); } catch (e) {}
+}
+function prtSwitchTab(which) {
+  var hist = (which === 'hist');
+  var tb = document.getElementById('prt-tab-reg'), th = document.getElementById('prt-tab-hist');
+  var pr = document.getElementById('prt-pane-reg'), ph = document.getElementById('prt-pane-hist');
+  if (tb) { tb.classList.toggle('on', !hist); tb.setAttribute('aria-selected', !hist ? 'true' : 'false'); }
+  if (th) { th.classList.toggle('on', hist); th.setAttribute('aria-selected', hist ? 'true' : 'false'); }
+  if (pr) pr.hidden = hist;
+  if (ph) ph.hidden = !hist;
+  try { var stick = document.querySelector('#partner-reg-sheet .rg-sticky'); if (stick) stick.hidden = hist; } catch (e) {}
+  try { var qs = document.querySelector('#partner-reg-sheet .rg-qsave'); if (qs) qs.hidden = hist; } catch (e2) {}
+  if (hist) drvHistRender();
+}
+/* 현장 완료·출동기사 수락 버튼을 그대로 두고, 누를 때 내 출동 기록에도 쌓는다 */
+(function () {
+  try {
+    if (typeof window.flDoneSend === 'function') {
+      var od = window.flDoneSend;
+      window.flDoneSend = function () { try { drvHistRecord('complete'); } catch (e0) {} return od.apply(this, arguments); };
+    }
+  } catch (e1) {}
+  try {
+    if (typeof window.flAccept === 'function') {
+      var oa = window.flAccept;
+      window.flAccept = function (btn) { try { drvHistRecord('accept'); } catch (e0) {} return oa.apply(this, arguments); };
+    }
+  } catch (e2) {}
+})();
+try { window.drvHistRender = drvHistRender; window.prtSwitchTab = prtSwitchTab; window.rkHistTypeOf = rkHistTypeOf; window.drvHistAddAsk = drvHistAddAsk; window.drvHistClear = drvHistClear; } catch (eW) {}
 </script>
 </body>
 </html>
