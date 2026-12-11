@@ -12056,6 +12056,75 @@
   .ask input#v-input { font-size: var(--rk-fs-b); }
   .hello-ttl, .bub.ai.hello .hello-ttl { font-size: clamp(20px, 5.4vw, 27px); }
 
+  /* ══ v489 — 🔴 대표번호 1599-4984 버튼 (2안 · 딥네이비 & 크롬 긴급) ══
+     왼쪽 2줄(하늘색 작은 라벨 NATIONAL WRECKER 24H + 굵은 흰색 대표번호),
+     오른쪽 빨간 원형 전화 배지. 테두리는 실버/크롬, 바탕은 딥네이비 그라데이션. */
+  .big-call.v489 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px 9px 18px;
+    border-radius: 16px;
+    border: 2px solid #94a3b8;
+    background: linear-gradient(180deg, #1e3a8a 0%, #0f172a 100%);
+    background-size: 100% 100%;
+    box-shadow: 0 10px 22px rgba(15, 23, 42, .42), inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -8px 18px rgba(0, 0, 0, .28);
+    color: #fff;
+    text-shadow: none;
+    animation: none;
+    overflow: hidden;
+  }
+  .big-call.v489:active { filter: brightness(1.06); }
+  .big-call.v489::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 12px;
+    border: 1px solid rgba(226, 232, 240, .22);
+    pointer-events: none;
+  }
+  .big-call.v489::after { content: none; animation: none; }
+  .big-call.v489 .call-lines {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    line-height: 1.02;
+    min-width: 0;
+  }
+  .big-call.v489 .call-sub {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    color: #7dd3fc;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .big-call.v489 .call-main {
+    font-size: clamp(16px, 4.4vw, 20px);
+    font-weight: 900;
+    letter-spacing: -0.4px;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+  .big-call.v489 .call-badge {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 32%, #ef4444 0%, #dc2626 58%, #b91c1c 100%);
+    box-shadow: 0 4px 10px rgba(220, 38, 38, .45), inset 0 1px 2px rgba(255, 255, 255, .38), 0 0 0 3px rgba(255, 255, 255, .06);
+  }
+  .big-call.v489 .call-badge svg { width: 23px; height: 23px; fill: #fff; display: block; }
+  @media (max-width: 360px) {
+    .big-call.v489 { padding: 8px 10px 8px 14px; gap: 8px; }
+    .big-call.v489 .call-badge { width: 38px; height: 38px; }
+    .big-call.v489 .call-badge svg { width: 20px; height: 20px; }
+  }
+
 </style>
 </head>
 <body class="booting tv-mode">
@@ -12594,7 +12663,7 @@
       <span class="ssc-arw" aria-hidden="true">›</span>
     </button>
 
-    <a class="big-call" id="main-call" href="tel:15994984" onclick="return openCallAsk(event)" aria-label="대표번호 1599-4984 — 전문상담이 필요하신지 먼저 묻습니다"><span class="call-tx">대표번호 1599-4984</span><span class="talk-wave call-logo" aria-hidden="true"><img class="talk-logo" src="assets/logo.png" width="30" height="30" alt=""></span></a>
+    <a class="big-call v489" id="main-call" href="tel:15994984" onclick="return openCallAsk(event)" aria-label="대표번호 1599-4984 — 전문상담이 필요하신지 먼저 묻습니다"><span class="call-lines"><span class="call-sub">NATIONAL WRECKER 24H</span><span class="call-main">대표번호 1599-4984</span></span><span class="call-badge" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.1 2.2 2.9 4 5.1 5.1l1.7-1.7c.2-.2.5-.3.8-.2 1 .3 2 .5 3.1.5.4 0 .8.3.8.8v2.8c0 .4-.3.8-.8.8C9.7 19.9 4.1 14.3 4.1 7.2c0-.4.3-.8.8-.8h2.8c.4 0 .8.3.8.8 0 1.1.2 2.1.5 3.1.1.3 0 .6-.2.8l-1.7 1.7z"/></svg></span></a>
 
     <button type="button" class="below-toggle" id="below-toggle" onclick="toggleBelowFold()" aria-expanded="false" aria-controls="below-fold">
       <span class="bt-list">내 차 등록 · 업체 검색 · 업체·매장 등록 · 법인·물류 · 실시간 위치 · 계산서·동의서 · 피드백 · 카메라 · 전화 · 음성대화 · FAQ · <span style="color:#ec4899;font-weight:800;">이용방법</span></span>
@@ -13343,7 +13412,7 @@
       <button type="button" class="cr-tab on" id="gd-t-install" role="tab" aria-selected="true" onclick="guideTab('install')">📲 설치·시작</button>
       <button type="button" class="cr-tab" id="gd-t-talk" role="tab" aria-selected="false" onclick="guideTab('talk')">🎙️ 음성대화</button>
       <button type="button" class="cr-tab" id="gd-t-call" role="tab" aria-selected="false" onclick="guideTab('call')">📞 전화·검색</button>
-      <button type="button" class="cr-tab" id="gd-t-photo" role="tab" aria-selected="false" onclick="guideTab('photo')" style="line-height:1.15;padding-top:6px;padding-bottom:6px;">📷 카메라·사진<br><span style="font-size:10px;font-weight:600;opacity:.85;">판독·위치·번역</span></button>
+      <button type="button" class="cr-tab" id="gd-t-photo" role="tab" aria-selected="false" onclick="guideTab('photo')" style="line-height:1.15;padding-top:6px;padding-bottom:6px;">📷 카메라·사진<br><span style="font-size:10px;font-weight:600;opacity:.85;">만능 판독·간판·문서</span></button>
       <button type="button" class="cr-tab" id="gd-t-fee" role="tab" aria-selected="false" onclick="guideTab('fee')">🧮 요금·비용안내</button>
       <button type="button" class="cr-tab" id="gd-t-role" role="tab" aria-selected="false" onclick="guideTab('role')">👤 고객·출동자</button>
       <button type="button" class="cr-tab" id="gd-t-all" role="tab" aria-selected="false" onclick="guideTab('all')" style="grid-column:1/-1;background:#eff6ff;border-color:#93c5fd;color:#1e40af;">💯 전체 109가지 실전 사용법 (검색 · 터치 시 바로 실행)</button>
@@ -13440,6 +13509,14 @@
 
     <div id="gd-p-photo" class="gd-pane" hidden style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
       <img src="assets/guide-photo.png?v=154" alt="사진·위치 한눈에 보기" style="width:100%;border-radius:12px;border:1px solid #cbd5e1;display:block;">
+      <div style="padding:11px 12px;border-radius:12px;background:#eef6ff;border:1px solid #bfdbfe;">
+        <b>0. 📸 만능 AI 카메라 — 무엇이든 찍으면 AI가 알아서 (v489)</b><br>
+        • <b>차량·사고현장·계기판 경고등·고장코드·파손 부품</b>은 그대로 정밀 판독(차종·톤수·렉카 대수·하체작업·ODO·번호판).<br>
+        • 🏢 <b>건물·가게 간판</b>: 간판 글자·상호·업종·주소 단서를 읽고 <b>실제 장소명·주소·전화번호·내 위치에서의 거리</b>와 <b>티맵·카카오내비·네이버지도 길안내</b>, <b>📞 전화 버튼</b>까지 한 카드로 띄웁니다.<br>
+        • 🌸 <b>꽃·식물·음식·물건·약</b>: 이름·종류·눈에 보이는 특징·<b>관리법/복용·보관법</b>·주의사항을 친절한 한국어로 분석합니다.<br>
+        • 📄 <b>문서(계약서·영수증·견적서·고지서·안내문)</b>: 제목·날짜·금액·핵심 항목·요약·해야 할 일을 구조로 정리하고 <b>🖼️ 정리 이미지(PNG)</b>로 저장·공유합니다.<br>
+        • 말로 <code>"카메라 열어줘"</code> → 찍기만 하면 자동 분석. 결과 카드에서 바로 <b>전화 · 길안내 · 이미지 저장</b>으로 이어집니다.
+      </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>1. 📷 사진·동영상 찍기 &amp; 분석 메뉴 (4가지)</b><br>
         글 입력칸 오른쪽 <b>📷 아이콘</b>을 누르면 <b>4가지</b> 중 고를 수 있습니다.<br>
@@ -13468,7 +13545,7 @@
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>5. 🔗 사진·카메라·위치와 함께 쓰면 좋은 연관 기능</b><br>
-        • <b>🚗 차량등록증 / 🚚 사업자등록증 자동 입력</b>: 각 등록 창에서 사진을 찍거나 갤러리에서 고르면 번호·상호·차종이 자동 입력됩니다.<br>
+        • <b>🚚 사업자등록증 한 장이면 전 업종 등록 (자동 분류 · 전국 우선노출)</b>: <b>업종·업태를 고르지 않아도</b> 사진에서 상호·업태·종목을 읽어 <b>업종 분류를 자동으로 정리</b>하고, 저장하면 <b>전국 검색에 우선노출</b>됩니다. 렉카·공업사는 물론 식당·분식·카페·편의점·미용실·병원·약국·학원·부동산·공장·도소매까지 무엇이든 그대로 등록하세요. (차량등록증도 같은 방식으로 번호·차종 자동 입력)<br>
         • <b>🚨 사고 목격 제보 (위치 기반 1분 자동지령)</b>: <b>내 차 등록 → 🚨 사고 목격 제보</b>에서 현재 위치와 현장 사진 3장을 보내면 주변 출동업체에 1분 간격으로 자동 지령됩니다.<br>
         • <b>📝 구난동의서 · 현장 동의 녹음</b>: 구난 전 차주 서명·현장 녹음까지 마쳐 PNG 이미지로 저장·공유합니다.<br>
         • <b>📇 폰 연락처(.vcf) 불러오기 &amp; 자동백업 (기본 ON)</b>: 불러온 연락처는 <code>렉카연대_연락처백업.vcf</code>로 자동 백업되며, <b>"OOO한테 표 보내줘"</b> 하면 견적서+현장사진(최대 20장)을 바로 보낼 수 있습니다.<br>
@@ -14136,7 +14213,29 @@ function closeGuideSheet() {
       <button type="button" class="rg-qsave" onclick="prtSave()" aria-label="업체·매장 정보 바로 등록·저장">💾 저장</button>
       <button type="button" class="rg-x" onclick="closePartnerReg()" aria-label="업체·매장 등록 창 닫기">✕</button>
     </div>
-    <p class="rg-sub">렉카·공업사부터 <b>분식점 · 식당 · 커피숍 · 편의점 · 미용실 · 약국 · 학원 · 부동산</b>까지 — <b>전국 모든 사업장</b>을 <b>사업자등록증 사진 한 장</b>이면 자동으로 채워 등록합니다. 등록한 매장은 고객이 🔍 업체·매장 검색에서 상호·업종·지역으로 찾으면 <b>가장 먼저</b> 나옵니다. 저장하면 이 폰에 보관되고 <b>전국 공용 목록(서버)</b>에도 올라가 <b>어느 폰에서든 검색</b>됩니다.</p>
+    <p class="rg-sub"><b>모든 업종·업태 관계없이 사업자등록증 사진(이미지)만 올리면</b> 상호·업태·종목을 자동으로 읽어 <b>업종 분류까지 알아서 정리</b>되고, <b>전국 검색에 우선노출</b>됩니다. 렉카·공업사는 물론 <b>분식점 · 식당 · 커피숍 · 편의점 · 미용실 · 약국 · 학원 · 부동산 · 공장 · 도소매</b>까지 무엇이든 그대로 등록하세요. 저장하면 이 폰에 보관되고 <b>전국 공용 목록(서버)</b>에도 올라가 <b>어느 폰에서든 검색</b>됩니다.</p>
+
+    <!-- v71 — 📷 사업자·차량등록증 사진 자동 입력 -->
+    <div class="rg-ocr" id="pt-ocr">
+      <div class="rg-ocr-top">
+        <span class="rg-ocr-ico" aria-hidden="true">📷</span>
+        <div>
+          <div class="rg-ocr-ttl">📷 사업자등록증 사진 한 장이면 등록 끝 — 업종 분류도 자동</div>
+          <div class="rg-ocr-sub"><b>업종·업태는 고르지 않으셔도 됩니다.</b> <b>카메라로 바로 찍으시거나 갤러리(앨범)에서 사진을 고르면</b> 상호·사업자등록번호·대표자·소재지·업태·종목을 읽어 <b>업종 분류까지 자동으로 정리</b>해 드립니다. 저장하면 전국 검색에 <b>우선노출</b>됩니다.</div>
+        </div>
+      </div>
+      <div class="rg-ocr-btns">
+        <button type="button" class="rg-ocr-btn" id="pt-ocr-cambtn" onclick="rkOcrPick('partner','cam')">📷 카메라로 촬영</button>
+        <button type="button" class="rg-ocr-btn gal" id="pt-ocr-galbtn" onclick="rkOcrPick('partner','gal')">🖼️ 갤러리에서 찾기</button>
+      </div>
+      <input type="file" class="rg-file" id="pt-ocr-cam" accept="image/*" capture="environment" onchange="rkOcrFile(this,'partner')" aria-label="사업자등록증 카메라 촬영">
+      <input type="file" class="rg-file" id="pt-ocr-gal" accept="image/*" onchange="rkOcrFile(this,'partner')" aria-label="갤러리에서 사업자등록증 사진 선택">
+      <div class="rg-ocr-prog" id="pt-ocr-prog" hidden>
+        <div class="rg-ocr-bar"><i id="pt-ocr-bar"></i></div>
+        <div class="rg-ocr-ptxt" id="pt-ocr-txt">등록증 읽는 중… 0%</div>
+      </div>
+      <div class="rg-ocr-sum" id="pt-ocr-sum" hidden></div>
+    </div>
 
     <div class="rg-saved" id="pt-saved" hidden>
       <div class="rg-saved-top"><span class="rg-saved-ttl">🏢 등록된 업체·매장</span><button type="button" class="rg-saved-edit" onclick="prtEditScroll()">✏️ 수정</button></div>
@@ -14178,28 +14277,6 @@ function closeGuideSheet() {
       <div class="rg-regs-q"><input id="pt-regs-q" type="search" autocomplete="off" placeholder="상호 · 업종 · 지역으로 찾기 (예: 시흥 분식, 부산 윙바디)" aria-label="등록된 업체·매장 찾기" oninput="rkRegsRender()"></div>
       <div class="rg-regs-list" id="pt-regs-list"></div>
       <p class="rg-regs-tip">🔍 업체·매장 검색에서 손님이 “목감동 분식”, “시흥 약국”, “렉카”, “렌트카”처럼 상호·업종·지역 어느 것으로 찾아도 등록한 매장이 가장 먼저 나옵니다.</p>
-    </div>
-
-    <!-- v71 — 📷 사업자·차량등록증 사진 자동 입력 -->
-    <div class="rg-ocr" id="pt-ocr">
-      <div class="rg-ocr-top">
-        <span class="rg-ocr-ico" aria-hidden="true">📷</span>
-        <div>
-          <div class="rg-ocr-ttl">사업자등록증 사진 한 장이면 어떤 매장이든 채워 드려요</div>
-          <div class="rg-ocr-sub"><b>사업자등록증(또는 차량등록증)</b>을 준비해 주세요. <b>카메라로 바로 찍으시거나, 갤러리(앨범)에서 등록증 사진을 선택</b>해 주세요. 상호·사업자등록번호·대표자·소재지·업태·종목이 자동으로 들어갑니다.</div>
-        </div>
-      </div>
-      <div class="rg-ocr-btns">
-        <button type="button" class="rg-ocr-btn" id="pt-ocr-cambtn" onclick="rkOcrPick('partner','cam')">📷 카메라로 촬영</button>
-        <button type="button" class="rg-ocr-btn gal" id="pt-ocr-galbtn" onclick="rkOcrPick('partner','gal')">🖼️ 갤러리에서 찾기</button>
-      </div>
-      <input type="file" class="rg-file" id="pt-ocr-cam" accept="image/*" capture="environment" onchange="rkOcrFile(this,'partner')" aria-label="사업자등록증 카메라 촬영">
-      <input type="file" class="rg-file" id="pt-ocr-gal" accept="image/*" onchange="rkOcrFile(this,'partner')" aria-label="갤러리에서 사업자등록증 사진 선택">
-      <div class="rg-ocr-prog" id="pt-ocr-prog" hidden>
-        <div class="rg-ocr-bar"><i id="pt-ocr-bar"></i></div>
-        <div class="rg-ocr-ptxt" id="pt-ocr-txt">등록증 읽는 중… 0%</div>
-      </div>
-      <div class="rg-ocr-sum" id="pt-ocr-sum" hidden></div>
     </div>
 
     <!-- v71(#30144 · #30166) — 🚚 출동 차량 사진 1~4장 -->
@@ -14316,6 +14393,7 @@ function closeGuideSheet() {
       <div class="shs-chips shs-chips-region" id="shs-regions" role="group" aria-label="지역 칩"></div>
       <div class="rg-regs-head"><span aria-hidden="true">⭐</span><b>등록 업체 우선노출</b><span class="rg-regs-n" id="shs-n">0곳</span></div>
       <div class="shs-list" id="shs-list" aria-live="polite"></div>
+      <button type="button" class="shs-nearby" id="shs-nearbin" onclick="shsNearby()">📍 내 주변에서 바로 찾기</button>
       <p class="shs-tip">등록된 업체·매장은 <b>전국 공용 목록</b>이라 다른 폰에서 등록한 매장도 함께 나옵니다. 상호 · 업종 · 지역으로 먼저 보여 드리고, 그 아래 🗺️ 주변·지도 탭에서 네이버지도 · 카카오맵으로 더 넓게 찾으실 수 있어요.</p>
     </div>
     <div id="shs-pane-map" hidden>
@@ -14326,7 +14404,7 @@ function closeGuideSheet() {
         <a class="shs-mbtn naver" id="shs-l-naver" href="https://search.naver.com/search.naver?query=%EB%82%B4%20%EC%A3%BC%EB%B3%80" target="_blank" rel="noopener">🔍 네이버</a>
         <a class="shs-mbtn google" id="shs-l-google" href="https://www.google.com/search?q=%EB%82%B4%20%EC%A3%BC%EB%B3%80" target="_blank" rel="noopener">🔍 구글</a>
       </div>
-      <button type="button" class="shs-nearby" onclick="shsNearby()">📍 지금 내 주변에서 찾기 (앱 상담으로)</button>
+      <button type="button" class="shs-nearby" id="shs-nearbmap" onclick="shsNearby()">📍 지금 내 주변에서 찾기 (앱 상담으로)</button>
     </div>
     <button type="button" class="shs-regbtn" onclick="shsGoReg()">📷 우리 가게도 등록 — 사업자등록증 사진 한 장이면 1분</button>
   </div>
@@ -14861,6 +14939,9 @@ function closeGuideSheet() {
       ① <b>사고차 전체</b>가 렉카에 가리지 않게 대각선·측면 1장 &nbsp;② <b>투입 렉카 대수</b>(최고 5대)가 다 보이게<br>
       ③ <b>챔버·에어·샤프트</b> 하체작업은 따로 근접 1장 &nbsp;④ 야간엔 라이트 켜고 흔들림 없이
     </div>
+    <div style="padding:7px 12px;background:#eef6ff;border-bottom:1px solid #bfdbfe;font-size:11.5px;line-height:1.5;color:#1e3a8a;">
+      <b>✨ 무엇이든 찍으면 AI가 알아서 분석</b> — 🏢 <b>간판·건물</b>(장소명·주소·전화·거리·길안내) · 🌸 <b>꽃·식물·음식·물건</b>(이름·특징·관리법) · 📄 <b>문서</b>(계약서·영수증·견적서·고지서 → 정리 이미지 PNG 저장)
+    </div>
     <div style="padding:10px 12px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
         <b style="font-size:13px;color:#0f172a;">📸 등록된 현장 사진 (<span id="vs-cnt">0</span> / 20장)</b>
@@ -14886,7 +14967,7 @@ function closeGuideSheet() {
     </div>
     <div style="padding:8px 12px 24px;display:flex;flex-direction:column;gap:8px;">
       <div style="display:flex;gap:6px;">
-        <button type="button" onclick="vsRunAnalysis()" style="flex:2;padding:11px 8px;border-radius:12px;border:none;background:#1d4ed8;color:#fff;font-size:13.5px;font-weight:800;cursor:pointer;">🔍 등록된 사진 AI 판독 · 견적</button>
+        <button type="button" onclick="vsRunAnalysis()" style="flex:2;padding:11px 8px;border-radius:12px;border:none;background:#1d4ed8;color:#fff;font-size:13.5px;font-weight:800;cursor:pointer;">🔍 사진 AI 판독 (차량·간판·사물·문서)</button>
         <button type="button" onclick="closeVisionSheet();if(typeof rkTranslateLastPhoto==='function')rkTranslateLastPhoto();" style="flex:1;padding:11px 8px;border-radius:12px;border:1px solid #86efac;background:#ecfdf5;color:#15803d;font-size:13px;font-weight:800;cursor:pointer;">🌐 사진 번역</button>
       </div>
       <div id="vs-result-box" hidden style="padding:10px 12px;border-radius:12px;background:#f0f9ff;border:1px solid #bae6fd;font-size:12.5px;line-height:1.55;color:#0f172a;white-space:pre-line;"></div>
@@ -18909,7 +18990,11 @@ function rkRegsFirstBlock(bub, cat) {
   try {
     if (!bub) return;
     var q = String((cat && (cat.query || cat.named || cat.label)) || (typeof cat === 'string' ? cat : '') || '').trim();
-    var regs = rkShopSearch(q, '', '').slice(0, 4);
+    if (!q) return;
+    /* v489 — 질문의 업종·지역과 실제로 맞는 등록 업체만. 하나도 안 맞으면 아무것도 붙이지 않고
+       /api/place-search · AI 지역 추천 결과를 그대로 보여 준다. */
+    var vc = rkRegsCondFor(q);
+    var regs = rkRegsSorted(rkRegsLoad().filter(function (r) { return rkRegsShopHit(r, vc); })).slice(0, 4);
     if (!regs.length) return;
     var box = document.createElement('div');
     box.style.cssText = 'margin-top:8px;padding:9px 10px;border-radius:12px;background:#f2fff7;border:1.6px solid #86efac;font-size:12px;line-height:1.55;color:#065f46;';
@@ -26597,6 +26682,15 @@ window.vsRunAnalysis = function () {
     });
   });
   Promise.all(tasks).then(function (arr) {
+    /* v489 — 여러 장 중 차량이 아닌 사진(간판·꽃·문서)이 섞여 있으면 그 사진부터 카드로 */
+    var other = null;
+    for (var oi = 0; oi < arr.length; oi++) {
+      if (arr[oi] && rkVisionCat(arr[oi]) !== 'vehicle') { other = arr[oi]; break; }
+    }
+    if (other) {
+      rkVisionOther(other, {box: document.getElementById('vs-result-box'), keepCamera: false});
+      return;
+    }
     var bestTier = 0, bestCar = '', maxCranes = 0, anyUnder = false, underDetails = [], sums = [], odos = [], bestPlate = '';
     for (var i = 0; i < arr.length; i++) {
       var res = arr[i];
@@ -26877,6 +26971,386 @@ window.rkTranslateLastPhoto = function (srcOpt) {
   });
 };
 
+/* ══ v489 — 📸 만능 AI 카메라 (구글 렌즈형)
+   · 차량·사고현장·계기판·파손부품(vehicle)은 v488 규칙·정밀도를 그대로 쓴다.
+   · building : 간판·건물 사진 → /api/place-search 로 실제 장소명·주소·전화번호·거리 + 티맵·카카오·네이버 길안내 카드
+   · general  : 꽃·식물·음식·물건·약 → 이름·종류·특징·관리법/복용·참고사항
+   · document : 계약서·영수증·견적서·고지서·안내문 → 제목·날짜·금액·핵심항목·요약·할 일 + 🖼️ 정리 이미지(PNG)
+   프론트는 worker /api/vision 이 돌려준 category 하나만 보고 갈래를 정한다. */
+function rkVisionCat(res) {
+  var c = String((res && res.category) || '').toLowerCase().trim();
+  if (c === 'building' || c === 'building_shop') return 'building';
+  if (c === 'document' || c === 'doc') return 'document';
+  if (c === 'general' || c === 'object') return 'general';
+  return 'vehicle';
+}
+function rkNowPlaceName() {
+  try { if (wxHero && wxHero.area) return String(wxHero.area); } catch (e1) {}
+  try { if (wmGeo && wmGeo.place) return String(wmGeo.place); } catch (e2) {}
+  try { if (typeof lastPlace !== 'undefined' && lastPlace) return String(lastPlace); } catch (e3) {}
+  return '';
+}
+function rkNowLatLng() {
+  try { if (typeof lastLat === 'number' && typeof lastLng === 'number') return {lat: lastLat, lng: lastLng}; } catch (e) {}
+  try { if (wmGeo && wmGeo.lat && wmGeo.lng) return {lat: parseFloat(wmGeo.lat), lng: parseFloat(wmGeo.lng)}; } catch (e2) {}
+  return null;
+}
+function rkGeoRows(j) {
+  if (Array.isArray(j)) return j;
+  if (j && Array.isArray(j.results)) return j.results;
+  if (j && Array.isArray(j.elements)) return j.elements;
+  return [];
+}
+function rkDistTxt(km) {
+  if (km == null || !isFinite(km)) return '';
+  if (km < 1) return '약 ' + Math.max(10, Math.round(km * 1000 / 10) * 10) + 'm';
+  return '약 ' + (Math.round(km * 10) / 10) + 'km';
+}
+/* 말풍선·카메라 결과 상자 어디에나 붙는 작은 단추 */
+function rkVisionBtn(label, style, action) {
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = label;
+  b.style.cssText = 'padding:8px 10px;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer;' + (style || 'border:1px solid #cbd5e1;background:#fff;color:#0f172a;');
+  b.onclick = action || function () {};
+  return b;
+}
+function rkVisionLink(label, style, href) {
+  var a = document.createElement('a');
+  a.textContent = label;
+  a.href = href;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.style.cssText = 'text-decoration:none;text-align:center;padding:8px 10px;border-radius:10px;font-size:12.5px;font-weight:800;' + (style || 'border:1px solid #cbd5e1;background:#fff;color:#0f172a;');
+  return a;
+}
+/* 티맵·카카오내비·네이버지도 — 좌표가 있으면 길안내, 없으면 그 이름으로 검색 */
+function rkVisionNaviBtns(box, name, lat, lng) {
+  var q = String(name || '').trim();
+  if (!q) return;
+  var enc = encodeURIComponent;
+  var row = document.createElement('div');
+  row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;';
+  var tmap, kakao, naver;
+  if (lat && lng) {
+    var me = rkNowLatLng();
+    tmap = 'tmap://route?goalname=' + enc(q) + '&goalx=' + lng + '&goaly=' + lat
+      + (me ? ('&startname=' + enc('내 위치') + '&startx=' + me.lng + '&starty=' + me.lat) : '');
+    kakao = 'kakaonavi://navigate?name=' + enc(q) + '&x=' + lng + '&y=' + lat + '&coord_type=wgs84';
+    naver = 'nmap://route/car?dlat=' + lat + '&dlng=' + lng + '&dname=' + enc(q) + '&appname=kr.uriweb.rekka24h';
+  } else {
+    tmap = 'tmap://search?name=' + enc(q);
+    kakao = 'kakaomap://search?q=' + enc(q);
+    naver = 'nmap://search?query=' + enc(q) + '&appname=kr.uriweb.rekka24h';
+  }
+  row.appendChild(rkVisionLink('🧭 티맵', 'border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;', tmap));
+  row.appendChild(rkVisionLink('🟡 카카오내비', 'border:1px solid #fde047;background:#fefce8;color:#713f12;', kakao));
+  row.appendChild(rkVisionLink('🟢 네이버지도', 'border:1px solid #86efac;background:#ecfdf5;color:#15803d;', naver));
+  box.appendChild(row);
+}
+/* ── 정리 이미지(PNG) — 문서·사물 분석 결과를 그대로 저장·공유한다 ──
+   lines: 문자열 배열. '# '로 시작하면 작은 제목 줄(굵게·네이비) */
+function rkVisionPng(title, sub, lines, fnamePrefix) {
+  try {
+    var W = 1000, PAD = 46, IH = 118;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = 400;
+    var ctx = cv.getContext('2d');
+    var bodyW = W - PAD * 2;
+    function font(pt, bold) { return (bold ? 'bold ' : '') + pt + 'px "Noto Sans KR", "Malgun Gothic", sans-serif'; }
+    function wrap(txt, pt, bold, maxW) {
+      ctx.font = font(pt, bold);
+      var out = [], line = '';
+      String(txt == null ? '' : txt).split('\n').forEach(function (para) {
+        var chars = para.split('');
+        line = '';
+        for (var i = 0; i < chars.length; i++) {
+          var test = line + chars[i];
+          if (ctx.measureText(test).width > maxW && line) { out.push(line); line = chars[i]; }
+          else line = test;
+        }
+        if (line) { out.push(line); line = ''; }
+      });
+      return out.length ? out : [''];
+    }
+    var plan = [], y = IH + 34;
+    var subRows = wrap(String(sub || '').slice(0, 120), 25, true, bodyW);
+    plan.push({rows: subRows, pt: 25, bold: true, lineH: 34, color: '#1e3a8a', top: 0});
+    y += subRows.length * 34 + 16;
+    var arr = Array.isArray(lines) ? lines : [];
+    for (var i = 0; i < arr.length; i++) {
+      var raw = String(arr[i] == null ? '' : arr[i]);
+      if (!raw) { y += 12; plan.push({sp: 12}); continue; }
+      var isHead = raw.slice(0, 2) === '# ';
+      var txt = isHead ? raw.slice(2) : raw;
+      var pt = isHead ? 25 : 23;
+      var lh = isHead ? 36 : 33;
+      var rows = wrap(txt, pt, isHead, bodyW);
+      plan.push({rows: rows, pt: pt, bold: isHead, lineH: lh, color: isHead ? '#0f172a' : '#334155', top: isHead ? 10 : 0});
+      y += rows.length * lh + (isHead ? 10 : 0);
+    }
+    var H = Math.max(520, y + 118);
+    cv.height = H;
+    ctx = cv.getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, 0, IH);
+    g.addColorStop(0, '#1e3a8a'); g.addColorStop(1, '#0f172a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, IH);
+    ctx.fillStyle = '#ffffff'; ctx.font = font(36, true);
+    ctx.fillText(String(title || '렉카연대 AI 정리').slice(0, 30), PAD, 62);
+    ctx.fillStyle = '#bfdbfe'; ctx.font = font(20, false);
+    var d = new Date();
+    ctx.fillText('렉카연대 24시 · ' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), PAD, 96);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, IH, W, H - IH);
+    var cy = IH + 34;
+    for (var p = 0; p < plan.length; p++) {
+      var it = plan[p];
+      if (it.sp) { cy += it.sp; continue; }
+      cy += it.top || 0;
+      ctx.font = font(it.pt, it.bold);
+      ctx.fillStyle = it.color || '#334155';
+      for (var r = 0; r < it.rows.length; r++) { ctx.fillText(it.rows[r], PAD, cy + 24); cy += it.lineH; }
+    }
+    ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(PAD, H - 78); ctx.lineTo(W - PAD, H - 78); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = font(20, true);
+    ctx.fillText('렉카연대 24시 긴급출동 · 대표번호 1599-4984', PAD, H - 42);
+    var name = (fnamePrefix || '렉카연대_AI정리') + '_' + Date.now() + '.png';
+    var save = function (blob) {
+      try {
+        if (blob && navigator.canShare && navigator.share) {
+          var file = new File([blob], name, {type: 'image/png'});
+          if (navigator.canShare({files: [file]})) {
+            navigator.share({files: [file], title: String(title || 'AI 정리'), text: String(sub || '')}).then(function () {
+              setToast('🖼️ 정리 이미지를 공유했어요.');
+            })['catch'](function () {});
+            return;
+          }
+        }
+      } catch (eSh) {}
+      try {
+        var a = document.createElement('a');
+        a.href = cv.toDataURL('image/png');
+        a.download = name;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setToast('🖼️ 정리 이미지를 저장했어요! (다운로드 폴더)');
+      } catch (eD) { setToast('이 브라우저에서는 이미지 저장이 안 됩니다. 길게 눌러 저장해 주세요.'); }
+    };
+    if (cv.toBlob) cv.toBlob(function (b) { save(b); }, 'image/png');
+    else save(null);
+  } catch (e) { setToast('정리 이미지를 만들지 못했어요.'); }
+}
+/* ── 결과 글 만들기 ── */
+function rkVisionLines(res, cat) {
+  var out = [];
+  if (cat === 'general') {
+    out.push('🌸 AI 사물 분석 결과');
+    var nm = String(res.name || '').trim();
+    var kd = String(res.kind || '').trim();
+    out.push('• 이름: ' + (nm || '확인되지 않음') + (kd ? ' (' + kd + ')' : ''));
+    var fe = Array.isArray(res.features) ? res.features.filter(Boolean) : [];
+    if (fe.length) { out.push('• 눈에 보이는 특징'); fe.slice(0, 6).forEach(function (x) { out.push('   · ' + x); }); }
+    var care = Array.isArray(res.care) ? res.care.filter(Boolean) : [];
+    if (care.length) { out.push('• 관리·이용법'); care.slice(0, 5).forEach(function (x) { out.push('   · ' + x); }); }
+    if (res.notes) out.push('• ⚠️ 참고: ' + res.notes);
+    if (res.summary) out.push('📌 ' + res.summary);
+  } else if (cat === 'building') {
+    out.push('🏢 간판·건물 AI 분석');
+    if (res.signText) out.push('• 간판 글자: ' + String(res.signText).slice(0, 160));
+    var bn = String(res.businessName || '').trim(), bk = String(res.businessKind || '').trim();
+    if (bn || bk) out.push('• 상호·업종: ' + [bn, bk].filter(Boolean).join(' · '));
+    if (res.addressHint) out.push('• 주소 단서: ' + res.addressHint);
+    if (res.phone) out.push('• 전화(사진에서 읽음): ' + res.phone);
+    var here = rkNowPlaceName();
+    if (here) out.push('📍 내 위치 기준: ' + here);
+    if (res.summary) out.push('📌 ' + res.summary);
+  } else if (cat === 'document') {
+    out.push('📄 문서 정리 결과');
+    var ttl = String(res.docTitle || '문서').trim();
+    out.push('• 문서 종류: ' + ttl + (res.docDate ? ' · ' + res.docDate : ''));
+    if (res.docAmount) out.push('• 금액: ' + res.docAmount);
+    var its = Array.isArray(res.docItems) ? res.docItems : [];
+    var goodIts = its.filter(function (x) { return x && (x.k || x.v); });
+    if (goodIts.length) {
+      out.push('• 핵심 항목');
+      goodIts.slice(0, 12).forEach(function (x) { out.push('   · ' + String(x.k || '') + ': ' + String(x.v || '')); });
+    }
+    if (res.summary) out.push('📌 요약: ' + res.summary);
+    var todo = Array.isArray(res.docTodo) ? res.docTodo.filter(Boolean) : [];
+    if (todo.length) { out.push('• ✅ 해야 할 일'); todo.slice(0, 5).forEach(function (x) { out.push('   · ' + x); }); }
+  }
+  return out;
+}
+/* ── 문서·사물을 정리 이미지로 저장 ── */
+function rkVisionSavePng(res, cat) {
+  if (cat === 'document') {
+    var lines = [];
+    var its = (Array.isArray(res.docItems) ? res.docItems : []).filter(function (x) { return x && (x.k || x.v); });
+    if (its.length) lines.push('# 핵심 항목\n' + its.slice(0, 12).map(function (x) { return String(x.k || '') + ': ' + String(x.v || ''); }).join('\n'));
+    if (res.summary) lines.push('# 요약\n' + res.summary);
+    var todo = (Array.isArray(res.docTodo) ? res.docTodo : []).filter(Boolean);
+    if (todo.length) lines.push('# 해야 할 일\n' + todo.slice(0, 6).map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n'));
+    var subTxt = [res.docAmount ? ('금액 ' + res.docAmount) : '', res.docDate || ''].filter(Boolean).join(' · ');
+    rkVisionPng('📄 ' + String(res.docTitle || '문서 정리'), subTxt, lines, '문서정리');
+    return;
+  }
+  var lines2 = [];
+  if (res.name || res.kind) lines2.push('# 이름\n' + [res.name, res.kind ? '(' + res.kind + ')' : ''].filter(Boolean).join(' '));
+  var fe = (Array.isArray(res.features) ? res.features : []).filter(Boolean);
+  if (fe.length) lines2.push('# 특징\n' + fe.slice(0, 6).map(function (x) { return '· ' + x; }).join('\n'));
+  var care = (Array.isArray(res.care) ? res.care : []).filter(Boolean);
+  if (care.length) lines2.push('# 관리·이용법\n' + care.slice(0, 5).map(function (x) { return '· ' + x; }).join('\n'));
+  if (res.notes) lines2.push('# 참고\n' + res.notes);
+  if (res.summary) lines2.push('# 요약\n' + res.summary);
+  rkVisionPng('🔍 AI 사물 분석', String(res.name || res.kind || ''), lines2, 'AI사물분석');
+}
+/* ── 장소 검색 — 간판 글자로 실제 장소명·주소·전화·거리 ── */
+function rkVisionPlaceLookup(res, putText, host) {
+  var name = String(res.businessName || '').trim();
+  if (!name) {
+    var st = String(res.signText || '').split('/')[0].trim();
+    name = st.replace(/[0-9]{2,4}-[0-9]{3,4}-[0-9]{4}/g, '').trim();
+  }
+  if (!name) { putText(null, null); return; }
+  var kind = String(res.businessKind || '').trim();
+  var area = rkNowPlaceName();
+  var me = rkNowLatLng();
+  var q = (name + (kind ? ' ' + kind : '')).trim();
+  var got = {items: null, geo: null}, left = 2;
+  function finish() {
+    if (--left > 0) return;
+    var items = got.items || [], geo = got.geo;
+    var lines = [];
+    if (geo && geo.km != null) {
+      lines.push('📍 내 위치에서 ' + rkDistTxt(geo.km) + (geo.addr ? (' · ' + geo.addr) : ''));
+    }
+    if (items.length) {
+      lines.push('🔎 지도·검색으로 확인한 장소');
+      items.slice(0, 3).forEach(function (it, i) {
+        var who = (i === 0 && geo && geo.km != null) ? rkDistTxt(geo.km) : '';
+        lines.push('   ' + (i + 1) + '. ' + String(it.name || '') + (it.kind ? ' (' + it.kind + ')' : '')
+          + (it.address ? ' — ' + it.address : '') + (it.phone ? ' · ' + it.phone : '') + (i > 0 && it.note ? ' · ' + it.note : ''));
+      });
+    } else if (!geo) {
+      lines.push('🔎 지도 앱에서 ‘' + q + '’으로 바로 확인하실 수 있어요.');
+    }
+    putText(lines, {items: items, geo: geo, q: q});
+  }
+  try {
+    fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/place-search', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({query: q, area: area, want: 'place', near: me ? (me.lat + ',' + me.lng) : ''})
+    }).then(function (r) { return r && r.ok ? r.json() : null; }).then(function (j) {
+      if (j && j.ok) { if (Array.isArray(j.items) && j.items.length) got.items = j.items; else if (j.text) got.items = [{name: String(j.text.split('\n')[0] || '').slice(0, 60), kind: '', address: '', phone: '', note: ''}]; }
+      finish();
+    }).catch(function () { finish(); });
+  } catch (e) { finish(); }
+  if (me) {
+    try {
+      nearbyJson('search', {lat: me.lat, lng: me.lng, q: name}, 3500, function (j) {
+        var rows = rkGeoRows(j), best = null;
+        for (var i = 0; i < rows.length; i++) {
+          var e = rows[i] || {}, tg = e.tags || {};
+          var nm2 = String(tg['name:ko'] || tg.name || e.name || (e.display_name ? String(e.display_name).split(',')[0] : '')).trim();
+          var la = (typeof e.lat === 'number') ? e.lat : (e.center && e.center.lat);
+          var lo = (typeof e.lon === 'number') ? e.lon : (e.center && e.center.lon);
+          la = parseFloat(la); lo = parseFloat(lo);
+          if (!isFinite(la) || !isFinite(lo)) continue;
+          var km = haversineKm(me.lat, me.lng, la, lo);
+          if (!best || km < best.km) best = {name: nm2, km: km, lat: la, lng: lo, addr: e.display_name ? String(e.display_name).split(',').slice(0, 3).join(' ') : ''};
+        }
+        got.geo = best;
+        finish();
+      });
+    } catch (e2) { finish(); }
+  } else { finish(); }
+}
+/* ── 비-차량 결과를 말풍선·카메라 결과 상자에 그린다 ── */
+function rkVisionOther(res, opts) {
+  opts = opts || {};
+  var cat = rkVisionCat(res);
+  var lines = rkVisionLines(res, cat);
+  var text = lines.join('\n');
+  var host = null, bub = null;
+  try { rkVehLeft = 0; } catch (e0) {}
+  if (opts.box) {
+    opts.box.hidden = false;
+    opts.box.style.whiteSpace = 'pre-line';
+    opts.box.textContent = text;
+    host = opts.box;
+  } else {
+    bub = addBub('ai', text);
+    host = bub || null;
+  }
+  if (!host) return;
+  var row = document.createElement('div');
+  row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;';
+  if (cat === 'document') {
+    row.appendChild(rkVisionBtn('🖼️ 정리 이미지로 저장(PNG)', 'border:none;background:#0f172a;color:#fff;', function () { rkVisionSavePng(res, 'document'); }));
+    row.appendChild(rkVisionBtn('📩 문자로 보내기', 'border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;', function () {
+      var t = [String(res.docTitle || '문서'), res.docDate || '', res.docAmount ? ('금액 ' + res.docAmount) : '', res.summary || ''].filter(Boolean).join('\n');
+      try { location.href = 'sms:?body=' + encodeURIComponent('[문서 정리]\n' + t); } catch (e) {}
+    }));
+    row.appendChild(rkVisionBtn('📋 복사', 'border:1px solid #cbd5e1;background:#fff;color:#0f172a;', function () {
+      try { navigator.clipboard.writeText(text); setToast('📋 문서 정리 내용을 복사했어요.'); } catch (e) {}
+    }));
+  } else if (cat === 'general') {
+    row.appendChild(rkVisionBtn('🖼️ 정리 이미지로 저장(PNG)', 'border:none;background:#0f172a;color:#fff;', function () { rkVisionSavePng(res, 'general'); }));
+    var qq = [res.name, res.kind].filter(Boolean).join(' ');
+    if (qq) row.appendChild(rkVisionLink('🔎 자세히 검색', 'border:1px solid #86efac;background:#ecfdf5;color:#15803d;', 'https://search.naver.com/search.naver?query=' + encodeURIComponent(qq)));
+    row.appendChild(rkVisionBtn('📋 복사', 'border:1px solid #cbd5e1;background:#fff;color:#0f172a;', function () {
+      try { navigator.clipboard.writeText(text); setToast('📋 분석 내용을 복사했어요.'); } catch (e) {}
+    }));
+  } else if (cat === 'building') {
+    var nm = String(res.businessName || res.signText || '').trim();
+    if (res.phone) {
+      row.appendChild(rkVisionLink('📞 ' + res.phone, 'border:none;background:#dc2626;color:#fff;', 'tel:' + String(res.phone).replace(/[^0-9+]/g, '')));
+    }
+    if (nm) row.appendChild(rkVisionLink('🟢 네이버 검색', 'background:#ecfdf5;border:1px solid #10b981;color:#065f46;', 'https://search.naver.com/search.naver?query=' + encodeURIComponent(nm)));
+  }
+  if (row.children.length) host.appendChild(row);
+  if (cat === 'building') {
+    var navHost = document.createElement('div');
+    host.appendChild(navHost);
+    rkVisionNaviBtns(navHost, String(res.businessName || res.signText || '').split('/')[0].trim(), null, null);
+    var extra = document.createElement('div');
+    extra.style.cssText = 'margin-top:8px;font-size:12.5px;line-height:1.55;color:#0f172a;white-space:pre-line;';
+    extra.textContent = '🔎 실제 장소·전화·거리를 확인하고 있어요…';
+    host.appendChild(extra);
+    rkVisionPlaceLookup(res, function (moreLines, info) {
+      if (!moreLines || !moreLines.length) { if (extra.parentNode) extra.parentNode.removeChild(extra); return; }
+      extra.textContent = moreLines.join('\n');
+      /* 1번 장소가 실제 주소를 알려 주면 티맵·카카오·네이버를 길안내(좌표)로 다시 깐다 */
+      var first = (info && info.items && info.items[0]) || null;
+      var geo = info && info.geo;
+      if (geo && geo.lat && geo.lng) {
+        navHost.innerHTML = '';
+        rkVisionNaviBtns(navHost, (first && first.name) || geo.name || String(res.businessName || ''), geo.lat, geo.lng);
+      }
+      if (first && first.phone && !res.phone) {
+        var callRow = document.createElement('div');
+        callRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;';
+        callRow.appendChild(rkVisionLink('📞 ' + first.phone, 'border:none;background:#dc2626;color:#fff;', 'tel:' + String(first.phone).replace(/[^0-9+]/g, '')));
+        callRow.appendChild(rkVisionLink('🔍 지도에서 보기', 'border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;', 'https://map.naver.com/p/search/' + encodeURIComponent(first.name + (first.address ? ' ' + first.address : ''))));
+        extra.appendChild(callRow);
+      }
+    }, host);
+  }
+  /* 다시 찍기 — 카메라 창이 열려 있으면 그 자리에서, 아니면 카메라를 연다 */
+  if (opts.keepCamera) {
+    var row2 = document.createElement('div');
+    row2.style.cssText = 'display:flex;gap:6px;margin-top:6px;';
+    row2.appendChild(rkVisionBtn('📷 다음 사진 찍기', 'border:none;background:#0284c7;color:#fff;', function () { try { rkCamRetake(); } catch (e) {} }));
+    row2.appendChild(rkVisionBtn('🖼️ 갤러리 사진 추가', 'border:1px solid #94a3b8;background:#fff;color:#0f172a;', function () { try { if (typeof rkCamDeviceGallery === 'function') rkCamDeviceGallery(); else if (typeof pickFromGallery === 'function') pickFromGallery(); } catch (e) {} }));
+    host.appendChild(row2);
+  }
+  try {
+    if (cat === 'document') say('문서를 정리했습니다. ' + String(res.summary || '').slice(0, 120));
+    else if (cat === 'building') say('간판을 읽었습니다. ' + (res.businessName || '') + ' ' + String(res.summary || '').slice(0, 100));
+    else say(String(res.summary || ('분석을 마쳤습니다. ' + (res.name || ''))).slice(0, 160));
+  } catch (eSay) {}
+  try { var lg = document.getElementById('v-log'); if (lg && bub) scrollBubIntoRead(lg, bub); } catch (eSc) {}
+}
+
 window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
   opts = opts || {};
   var keepCam = !!opts.keepCamera;
@@ -26970,6 +27444,11 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
         return;
       }
       var res = j.result;
+      /* v489 — 차량이 아닌 사진(간판·꽃·물건·문서)은 전용 카드로 */
+      if (rkVisionCat(res) !== 'vehicle') {
+        rkVisionOther(res, {box: camBox, keepCamera: keepCam, bubHint: true});
+        return;
+      }
       var tier = parseInt(res.tier, 10) || 0;
       var cranes = parseInt(res.cranes, 10) || 0;
       var under = !!res.undercar;
@@ -35753,14 +36232,191 @@ function rkRegsRegionOf(t) {
   for (var i = 0; i < REPAIR_AREAS.length; i++) if (s.indexOf(REPAIR_AREAS[i]) >= 0) return REPAIR_AREAS[i];
   return '';
 }
+/* ══ v489 — 등록 업체 우선노출은 ‘질문의 업종·지역과 실제로 맞는 곳’만 ══
+   v488까지는 업종·지역이 하나도 맞지 않아도 등록된 업체를 전부 먼저 보여 줘서
+   "인계동 한식 추천"에 약국·분식·카센터가 붙고 진짜 검색 결과를 가렸다.
+   이제는 ① 상호·전화번호를 직접 말했거나 ② 질문의 업종이 맞고 ③ 질문의 지역(시·구·동)이 맞을 때만
+   우선노출하고, 맞는 곳이 없으면 아무것도 붙이지 않고 /api/place-search · AI 지역 추천으로 넘긴다. */
+var RK_REGION_WORDS = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주',
+  '수원', '성남', '고양', '용인', '부천', '안산', '안양', '시흥', '화성', '평택', '김포', '광명', '군포', '오산', '이천', '파주', '의정부', '남양주', '하남', '구리', '포천', '양주', '동두천', '과천', '여주', '양평', '가평', '연천', '안성', '김포',
+  '춘천', '원주', '강릉', '속초', '동해', '삼척', '홍천', '횡성', '영월', '평창', '정선', '철원', '화천', '양구', '인제', '양양',
+  '청주', '충주', '제천', '보은', '옥천', '영동', '진천', '음성', '단양', '증평', '괴산',
+  '천안', '공주', '보령', '아산', '서산', '논산', '계룡', '당진', '금산', '부여', '서천', '청양', '홍성', '예산', '태안',
+  '전주', '군산', '익산', '정읍', '남원', '김제', '완주', '진안', '무주', '장수', '임실', '순창', '고창', '부안',
+  '목포', '여수', '순천', '나주', '광양', '담양', '곡성', '구례', '고흥', '보성', '화순', '장흥', '강진', '해남', '영암', '무안', '함평', '영광', '장성', '완도', '진도', '신안',
+  '포항', '경주', '김천', '안동', '구미', '영주', '영천', '상주', '문경', '경산', '군위', '의성', '청송', '영양', '영덕', '청도', '고령', '성주', '칠곡', '예천', '봉화', '울진', '울릉',
+  '창원', '진주', '통영', '사천', '김해', '밀양', '거제', '양산', '의령', '함안', '창녕', '남해', '하동', '산청', '함양', '거창', '합천', '서귀포', '인계동', '매탄동', '영통동', '정자동', '서현동'];
+/* 질문에서 지역 낱말만 골라낸다 — '인계동'·'시흥'·'수원시'·'해운대구' (붙여 쓴 '시흥쪽대형카센타'도 찾는다) */
+function rkRegsRegionWords(t) {
+  var s = String(t || '');
+  var out = [], i;
+  var SKIP = {'도구': 1, '야구': 1, '농구': 1, '공구': 1, '기구': 1, '가구': 1, '축구': 1, '배구': 1, '장구': 1, '연구': 1,
+    '해군': 1, '공군': 1, '육군': 1, '전군': 1, '퇴근': 1, '출근': 1, '도시': 1, '시내': 1, '중시': 1, '거리': 1};
+  var mt = s.match(/[가-힣]{2,6}(?:동|읍|면|구|시|군)/g) || [];
+  for (i = 0; i < mt.length; i++) {
+    var w = mt[i];
+    if (SKIP[w]) continue;
+    if (/^\d+$/.test(w)) continue;
+    if (out.indexOf(w) < 0) out.push(w);
+  }
+  for (i = 0; i < RK_REGION_WORDS.length; i++) {
+    var r = RK_REGION_WORDS[i];
+    if (s.indexOf(r) >= 0 && out.indexOf(r) < 0) out.push(r);
+  }
+  return out.slice(0, 3);
+}
+/* 질문의 조건(업종·지역) 묶음 */
+function rkRegsCondFor(t) {
+  var s = String(t || '');
+  var kind = '';
+  try { kind = prtKindFrom(s); } catch (e) { kind = ''; }
+  var kindRe = null, i;
+  if (kind) {
+    for (i = 0; i < RK_SHS_CATS.length; i++) { if (RK_SHS_CATS[i][0] === kind) { kindRe = RK_SHS_CATS[i][1]; break; } }
+    if (!kindRe) {
+      for (i = 1; i < RK_SHS_CATS.length; i++) {
+        var re = RK_SHS_CATS[i][1];
+        if (re && re.test(kind)) { kindRe = re; break; }
+      }
+    }
+  }
+  return {kind: kind, kindRe: kindRe, words: rkRegsRegionWords(s), q: rkShsNorm(s), subs: rkRegsSubWords(s)};
+}
+/* 질문에 콕 집어 말한 세부 업종·차종 낱말 (카고크레인·스카이차·윙바디·카센타·세차장 …) */
+var RK_SUB_WORDS = ['카고크레인', '스카이차', '고소작업차', '사다리차', '펌프카', '윙바디', '냉동탑차', '냉장탑차', '탱크로리', '암롤', '살수차', '로베드',
+  '셀프로더', '굴삭기', '중장비', '언더리프트', '대형렉카', '셀프렉카', '견인차', '구난차', '크레인', '렉카', '견인', '구난',
+  '타이어', '타야', '빵꾸', '빵구', '펑크', '카센터', '카센타', '공업사', '경정비', '정비', '세차', '손세차', '셀프세차', '광택', '디테일링',
+  '폐차', '배터리', '밧데리', '열쇠', '탁송', '렌트카', '사고대차', '중고차', '자동차용품', '용품점', '블랙박스', '썬팅'];
+function rkRegsSubWords(t) {
+  var s = String(t || ''), out = [];
+  for (var i = 0; i < RK_SUB_WORDS.length; i++) { if (s.indexOf(RK_SUB_WORDS[i]) >= 0) out.push(RK_SUB_WORDS[i]); }
+  return out;
+}
+/* 등록 업체 1곳이 질문 조건과 실제로 맞는가 */
+function rkRegsShopHit(r, cond) {
+  if (!r || !cond) return false;
+  var qn = cond.q || '';
+  var nameN = rkShsNorm(r.name), telN = rkShsNorm(r.tel);
+  if (nameN && qn && (qn === nameN || (nameN.length >= 2 && qn.indexOf(nameN) >= 0))) return true;
+  if (telN && telN.length >= 7 && qn.indexOf(telN) >= 0) return true;
+  var hasKind = !!cond.kind, hasRegion = !!(cond.words && cond.words.length);
+  if (!hasKind && !hasRegion) return false;      /* 업종·지역을 말하지 않았으면 우선노출하지 않는다 */
+  var hayAll = rkShsNorm([r.name, r.kind, r.type, r.item].filter(Boolean).join(' '));
+  /* 질문에 더 콕 집은 말(카고크레인·스카이차·윙바디·카센타·세차… )이 있으면 그 말이 업체에도 있어야 한다 */
+  var subs = cond.subs || [];
+  if (subs.length) {
+    var subOk = false;
+    for (var si = 0; si < subs.length; si++) { if (hayAll.indexOf(rkShsNorm(subs[si])) >= 0) { subOk = true; break; } }
+    if (!subOk) return false;
+  }
+  if (hasKind) {
+    var k = rkShsNorm(r.kind), kk = rkShsNorm(cond.kind);
+    var ok = false;
+    if (k && kk && (k === kk || k.indexOf(kk) >= 0 || kk.indexOf(k) >= 0)) ok = true;
+    if (!ok && cond.kindRe) { try { ok = cond.kindRe.test([r.name, r.kind, r.type, r.item].filter(Boolean).join(' ')); } catch (eRe) { ok = false; } }
+    if (!ok) return false;
+  }
+  if (hasRegion) {
+    var where = rkShsNorm([r.area, r.addr].filter(Boolean).join(' '));
+    for (var i = 0; i < cond.words.length; i++) {
+      var w = rkShsNorm(cond.words[i]);
+      var stem = w.replace(/(동|읍|면|구|시|군)$/, '');
+      if (where.indexOf(w) < 0 && !(stem.length >= 2 && where.indexOf(stem) >= 0)) return false;
+    }
+  }
+  return true;
+}
+/* ── v488 시험 중 이 폰에 남은 테스트 업체 정리 ── */
+var RK_REGS_TEST_NAMES = ['테스트약국', '테스트분식', '시흥시온카센터', '해운대대형렉카', '목감동김밥천국', '테스트가게', '테스트업체'];
+var RK_REGS_TEST_TELS = ['0310001111', '0310002222', '0319997777', '0310000000'];
+/* ── v489 — 상호·업태·종목 글자로 우리 묶음 분류를 자동으로 정한다 ──
+   “품목 종류를 잘못 골라도” 저장·동기화 때 글자를 다시 읽어 맞는 분류로 바로잡는다. */
+function rkRegsAutoKind(rec) {
+  if (!rec) return '';
+  var hay = [rec.name, rec.type, rec.item, rec.kind].filter(Boolean).join(' ');
+  if (!hay) return '';
+  var best = '', bestScore = 0, i, t;
+  for (i = 1; i < RK_SHS_CATS.length; i++) {
+    var label = RK_SHS_CATS[i][0], re = RK_SHS_CATS[i][1];
+    if (!re || !label || label === '기타') continue;
+    try { if (!re.test(hay)) continue; } catch (e) { continue; }
+    var toks = String(re.source).split('|'), score = 0;
+    for (t = 0; t < toks.length; t++) {
+      var w = toks[t];
+      if (w && w.length >= 2 && hay.indexOf(w) >= 0) score += w.length * w.length;   /* 긴 낱말이 더 확실한 단서 */
+    }
+    if (score > bestScore) { bestScore = score; best = label; }
+  }
+  return bestScore >= 4 ? best : '';
+}
+function rkRegsFixKind(rec) {
+  if (!rec) return rec;
+  try {
+    var auto = rkRegsAutoKind(rec);
+    if (!auto) return rec;
+    var cur = String(rec.kind || '').trim();
+    if (!cur || cur === '기타') { rec.kind = auto; return rec; }
+    var curRe = rkShsCatRe(cur);
+    if (curRe && curRe.test([rec.name, rec.type, rec.item].filter(Boolean).join(' '))) return rec;   /* 지금 분류가 글과 맞으면 그대로 */
+    if (RK_PRT_KINDS.indexOf(cur) < 0) { rec.kind = auto; return rec; }   /* 우리 분류가 아니면 자동 */
+    rec.kind = auto;   /* 글자와 안 맞는 분류는 바로잡는다 */
+    return rec;
+  } catch (e) { return rec; }
+}
+function rkRegsIsTestDummy(r) {
+  if (!r) return false;
+  var nm = String(r.name || '').replace(/\s+/g, '');
+  var tl = String(r.tel || '').replace(/[^0-9]/g, '');
+  if (nm && RK_REGS_TEST_NAMES.indexOf(nm) >= 0) return true;
+  if (tl && RK_REGS_TEST_TELS.indexOf(tl) >= 0) return true;
+  return false;
+}
+/* 이 업체가 ‘렉카·정비’가 아닌 일반 생활 매장(식당·카페·병원·약국·분식·미용실 등)인가 */
+var RK_GENERAL_KIND_RE = /식당|분식|카페|커피|편의점|마트|미용|뷰티|병원|약국|학원|교육|부동산|숙박|세탁|철물|의류|문구|가전|건설|제조|농업|청소|금융|보험|세무|문화|레저|반려|생활|기타/;
+function rkRegsIsGeneralKind(r) {
+  var k = String((r && r.kind) || '');
+  if (!k) return true;   /* 업종 없이 이름만 등록한 매장도 렉카 출동 업체는 아니다 */
+  return RK_GENERAL_KIND_RE.test(k);
+}
+/* v489 — 이 폰에 이미 등록된 업체도 상호·업태·종목 글자로 분류를 한 번 정리한다 */
+function rkRegsNormalizeKinds() {
+  try {
+    var a = rkRegsLoad();
+    if (!a.length) return 0;
+    var n = 0;
+    for (var i = 0; i < a.length; i++) {
+      var before = String((a[i] && a[i].kind) || '');
+      try { rkRegsFixKind(a[i]); } catch (e1) {}
+      if (String((a[i] && a[i].kind) || '') !== before) n++;
+    }
+    if (n) { rkRegsSave(a); try { rkRegsRender(); } catch (e2) {} }
+    return n;
+  } catch (e) { return 0; }
+}
+function rkRegsPurgeTest() {  try {
+    var a = rkRegsLoad();
+    if (!a.length) return 0;
+    var keep = a.filter(function (r) { return !rkRegsIsTestDummy(r); });
+    var n = a.length - keep.length;
+    if (!n) return 0;
+    rkRegsSave(keep);
+    try { rkRegsRender(); } catch (e1) {}
+    try { var bx = custE('shop-search-sheet'); if (bx && !bx.hidden) rkShsRender(); } catch (e2) {}
+    return n;
+  } catch (e) { return 0; }
+}
+
 function rkRegsAsk(text) {
   var t = String(text || '').replace(/\s+/g, ' ').trim();
   if (!t) return null;
   if (/요금|비용|얼마|금액|가격|견적/.test(t)) return null;
   /* v72(#30573) — ‘타이어 매장’·‘출장 빵꾸’처럼 업종 이름만 말한 것도 등록 업체를 찾는다.
      (펑크·빵꾸만 말한 긴급 상황은 여기서 잡지 않고 기존 긴급출동 안내로 보낸다) */
-  var intent = /업체|공업사|정비|수리|카\s*센터|카센타|폐차|윙\s*바디|리프트|특장|타이어\s*매장|출장\s*빵꾸|매장|알려|추천|소개|어디|찾|있어|있나/.test(t);
+  var intent = /업체|공업사|정비|수리|카\s*센터|카센타|폐차|윙\s*바디|리프트|특장|타이어\s*매장|출장\s*빵꾸|매장|알려|추천|소개|어디|찾|있어|있나|렉카|레카|견인|구난|크레인|세차|광택|경정비|배터리|밧데리|열쇠|탁송|용품점|자동차용품/.test(t);
   if (!intent) return null;
+  /* v489 — ‘렉카 불러줘’·‘출동시켜 줘’는 업체 목록이 아니라 긴급출동 접수 흐름이 먼저다 */
+  if (/불러|불러줘|출동|와\s*줘|보내\s*줘|요청|긴급|사고\s*(?:났|나)|고장/.test(t)
+      && !/업체|매장|알려|추천|소개|어디|찾|목록/.test(t)) return null;
   /* 이름을 콕 집어 물은 내장 협력 공업사는 기존 안내가 맡는다 */
   var i, j, ks;
   for (i = 0; i < RK_PARTNER_SHOPS.length; i++) {
@@ -35770,12 +36426,14 @@ function rkRegsAsk(text) {
   var all = rkRegsLoad();
   if (!all.length) return null;
   var kinds = rkRegsKindMatches(t);
+  /* v489 — 질문의 업종·지역 조건을 하나로 묶어 ‘실제로 맞는 업체’만 남긴다 */
+  var cond = rkRegsCondFor(t);
   /* v486 — 업종 이름으로 바로 찾기: ‘분식점 알려줘’·‘미용실’·‘약국’처럼 어떤 업종이든 먼저 해당 업종 매장만 */
   try {
     var catFirst = prtKindFrom(t);
     if (catFirst && !kinds.length && !rkRegsRegionOf(t)) {
-      var br0 = rkShopSearch(t, '', '');
-      if (br0.length) return { list: br0.slice(0, 3), region: '', total: br0.length };
+      var br0 = all.filter(function (r) { return rkRegsShopHit(r, cond); });
+      if (br0.length) return { list: rkRegsSorted(br0).slice(0, 3), region: '', total: br0.length };
     }
   } catch (eFirst) {}
   var region = '';
@@ -35783,8 +36441,10 @@ function rkRegsAsk(text) {
   var wantWing = /윙\s*바디|리프트|특장/.test(t);
   var wantTire = /타이어|빵꾸|빵구|펑크/.test(t);   /* v72 — 상호·종목에 타이어·빵꾸가 있으면 함께 */
   var list = all.filter(function (r) {
+    /* v489 — 업종·지역이 맞지 않는 등록 업체는 우선노출하지 않는다 (질문의 실제 검색 결과를 가리지 않게) */
+    if (!rkRegsShopHit(r, cond)) return false;
     var hay = [r.kind, r.name, r.type, r.item].join(' ').replace(/\s+/g, '');
-    var kindOk = !kinds.length;
+    var kindOk = !kinds.length || !!cond.kind;   /* v489 — 업종을 말했으면 위 strict 매칭이 이미 걸러 냈다 */
     for (var k = 0; k < kinds.length; k++) { if (r.kind === kinds[k]) { kindOk = true; break; } }
     if (!kindOk && wantWing && /윙바디|리프트|특장/.test(hay)) kindOk = true;
     if (!kindOk && wantTire && /타이어|빵꾸|빵구|펑크/.test(hay)) kindOk = true;
@@ -35875,6 +36535,11 @@ function rkRegsCard(r) {
 function replyPartnerRegs(res) {
   var list = (res && res.list) || [];
   if (!list.length) return;
+  /* v489 — 식당·카페·병원·약국·분식·미용실 같은 일반 매장은 렉카 출동 접수(차량 정보 입력·상황실전송)
+     안내를 붙이지 않고 전화·지도 카드만 깔끔하게 보여 준다. */
+  var generalOnly = true;
+  for (var gi = 0; gi < list.length; gi++) { if (!rkRegsIsGeneralKind(list[gi])) { generalOnly = false; break; } }
+  if (generalOnly) { try { rkVehLeft = 0; } catch (eG) {} }
   var head = (res.region ? res.region + '에서 ' : '') + '등록된 업체·매장 ' + (res.total > list.length ? list.length + '곳(전체 ' + res.total + '곳)' : list.length + '곳') + '을 안내해 드립니다.'
     + (list[0] && list[0].mou ? ' ⭐ MOU 공식 협력업체를 먼저 모셨습니다.' : '');
   var lines = list.map(function (r) {
@@ -42570,19 +43235,23 @@ function rkOcrApplyBiz(t) {
   var addr = rkOcrFind(lines, ['사업장\\s*소\\s*재\\s*지', '사업장\\s*주\\s*소', '소\\s*재\\s*지', '주\\s*소']);
   var regLines = lines.filter(function (x) { return /차량번호|차\s*번|번호판/.test(x); }).join(' ');
   var plate = rkPlateOf(regLines) || rkPlateOf(t);
-  var kd = prtKindFrom(t);
-  if (kd) prtKindSet(kd);
+  var typeV = rkOcrFind(lines, ['업\\s*태']);
+  var itemV = rkOcrFind(lines, ['종\\s*목']);
   var filled = rkOcrPut('partner', [
     ['name', name, '상호'],
     ['no', no, '사업자등록번호'],
     ['ceo', ceo, '대표자'],
     ['addr', addr, '소재지'],
-    ['type', rkOcrFind(lines, ['업\\s*태']), '업태'],
-    ['item', rkOcrFind(lines, ['종\\s*목']), '종목'],
+    ['type', typeV, '업태'],
+    ['item', itemV, '종목'],
     ['tel', rkOcrTelOf(t), '연락처'],
     ['truck', plate, '차량번호']
   ]);
-  if (kd) filled.push(['업종', kd]);
+  /* v489 — 상호 + 업태 + 종목을 읽어 우리 묶음 분류(식당·한식·고깃집 등)를 자동으로 정한다 */
+  var kd = '';
+  try { kd = rkRegsAutoKind({name: name, type: typeV, item: itemV}); } catch (eAuto) {}
+  if (!kd) kd = prtKindFrom([typeV, itemV, name].filter(Boolean).join(' ')) || prtKindFrom(t);
+  if (kd) { prtKindSet(kd); filled.push(['업종', kd + ' (자동 분류)']); }
   return {filled: filled, note: no ? '' : '사업자등록번호는 못 찾았어요 — 확인해 주세요'};
 }
 function rkOcrSum(kind, res) {
@@ -43526,9 +44195,14 @@ var RK_KIND_MASTER_SRC = [
   /* ── 자동차 · 출동 (기존 업종 그대로 유지) ── */
   ['폐차장', '폐차'],
   ['셀프렉카', '셀프렉카|셀프견인'],
-  ['렉카·견인', '렉카|레카|견인|구난|긴급출동'],
+  ['렉카·견인', '렉카|레카|견인|구난|긴급출동|크레인|크레인차|구난차|견인차|대형렉카'],
+  ['크레인', '크레인|카고크레인|구난크레인|크레인차'],
+  ['특장차', '특장|특장차|카고크레인|스카이차|고소작업차|사다리차|펌프카|윙바디|상승윙|전동윙|유압윙|리프트|파워게이트|냉동탑차|냉장탑차|탑차|탱크로리|유류탱크|화학탱크|초저온|암롤|BCT|살수차|로베드|로우베드|셀프로더|굴삭기운반|굴삭기|중장비|언더리프트'],
+  ['스카이·사다리차', '스카이|사다리|고소작업차|고소작업'],
+  ['이삿짐·포장이사', '이삿짐|이사짐|포장이사|원룸이사|사무실이사'],
   ['중고차·자동차매매', '중고차|자동차매매|매매단지|차량매입|신차판매|자동차판매'],
   ['렌트카·사고대차', '렌트카|렌터카|사고대차|자동차대여|차량대여|렌트회사|카셰어링'],
+  ['자동차용품', '자동차용품|용품점|용품|블랙박스|썬팅|틴팅|유리막|디테일링|광택용품'],
   ['세차·광택·외장관리', '세차|광택|썬팅|틴팅|블랙박스|PPF|유리막코팅|외장관리'],
   ['전국탁송', '탁송|차량운반|자동차운송|차량운송|탁송료'],
   ['전국열쇠', '열쇠|차키|키박스|잠금해제|키복사|키제작|출장열쇠'],
@@ -43538,15 +44212,16 @@ var RK_KIND_MASTER_SRC = [
   ['출장정비', '출장정비|방문정비|출장수리|출장점검'],
   ['윙바디·리프트', '윙바디|리프트|특장'],
   ['카센터', '카센터|카센타|정비소|정비공장|자동차정비'],
+  ['경정비', '경정비|간단정비|오일교환|소모품'],
   ['대형 정비', '대형정비|대형공업사|1급|종합정비|공업사'],
   ['소형 정비', '소형정비|소형공업사'],
-  ['공업사·정비', '정비|공업사|부품교체'],
+  ['공업사·정비', '정비|공업사|부품교체|타이어|빵구|빵꾸|펑크'],
   ['자동차 부품', '자동차부품|부품|오토바이|모터스|카오디오|튜닝|액세서리'],
   ['화물·용달', '화물|운송|택배|이사|용달|운수|물류'],
   /* ── 먹거리 · 생활 매장 ── */
   ['분식·간식', '분식|김밥|떡볶이|라면|만두|어묵|토스트|핫도그|주먹밥|붕어빵|순대|튀김'],
   ['커피·카페', '카페|커피|디저트|제과|베이커리|제빵|빵집|다방|음료|주스|스무디|아이스크림'],
-  ['식당·음식점', '음식점|휴게음식점|일반음식점|한식|중식|일식|양식|치킨|피자|고깃집|고기집|식당|국밥|백반|횟집|주점|호프|술집|뷔페|패스트푸드|반찬'],
+  ['식당·음식점', '음식점|휴게음식점|일반음식점|한식|중식|일식|양식|치킨|피자|고깃집|고기집|고기|삼겹살|갈비집|갈비|매운탕집|매운탕|해장국|식당|국밥|백반|횟집|주점|호프|술집|뷔페|패스트푸드|반찬'],
   ['편의점·마트', '편의점|마트|슈퍼|식자재|청과|정육|축산물|수산물|건강식품|로컬푸드'],
   ['미용·뷰티', '미용|헤어|뷰티|네일|피부|왁싱|메이크업|이발|바버|속눈썹'],
   ['반려동물', '반려동물|애견|펫|동물병원|애완'],
@@ -43571,8 +44246,9 @@ var RK_KIND_MASTER = RK_KIND_MASTER_SRC.map(function (p) {
   return [p[0], p[1], new RegExp(p[1])];
 });
 /* 등록 시트에 바로 보이는 대표 업종 버튼 (기존 자동차·출동 업종은 그대로 + 생활 매장) */
-var RK_PRT_KINDS = ['렉카·견인', '대형 정비', '소형 정비', '윙바디·리프트', '카센터', '출장빵꾸', '타이어 매장', '폐차장', '출장정비',
-  '식당·음식점', '분식·간식', '커피·카페', '편의점·마트', '미용·뷰티', '병원·약국', '학원·교육', '부동산·숙박', '생활·일반매장', '기타'];
+var RK_PRT_KINDS = ['대형렉카·견인·크레인', '셀프·탁송', '배터리·열쇠', '특장·스카이·사다리', '이삿짐·화물·용달',
+  '공업사·카센터·경정비', '타이어·펑크', '세차·셀프·손세차', '광택·자동차용품', '렌트·사고대차', '중고차·폐차',
+  '식당·한식·고깃집', '분식·카페·간식', '편의점·마트', '병원·약국', '미용·학원·부동산', '기타'];
 var rkPrtKind = '';
 function prtKindBuild() {
   var host = custE('pt-kind-row');
@@ -43720,6 +44396,7 @@ function rkRegsSave(a) {
 /* 같은 업체(사업자등록번호 → 상호 → 구난차량번호)면 덮어쓰고, 아니면 새로 넣는다 */
 function rkRegsUpsert(rec) {
   if (!rec) return;
+  try { rkRegsFixKind(rec); } catch (eFix) {}   /* v489 — 저장할 때 글자로 분류 자동 보정 */
   var key = String(rec.no || rec.name || rec.truck || '').replace(/\s+/g, '');
   if (!key) return;
   var a = rkRegsLoad(), i, k2;
@@ -43883,6 +44560,8 @@ function rkSrvMerge(items) {
   for (i = 0; i < (items || []).length; i++) {
     var rec = rkSrvRec(items[i]);
     if (!rec.name && !rec.tel && !rec.truck) continue;
+    if (rkRegsIsTestDummy(rec)) continue;   /* v489 — v488 시험 데이터는 서버에서 와도 다시 넣지 않는다 */
+    try { rkRegsFixKind(rec); } catch (eFix) {}
     old = null;
     for (j = 0; j < out.length; j++) { if (rkSrvSame(out[j], rec)) { old = out[j]; break; } }
     if (old) {
@@ -44021,27 +44700,26 @@ function prtIsOwnBiz(v) {
 }
 
 /* ══ v486 — 🔍 업체·매장 검색 탭 — 네이버처럼 검색하면 ‘등록 업체·매장’이 가장 먼저 ══ */
+/* v489 — 연관 업종끼리 묶은 칩 (세부 검색어·동의어는 그대로 모두 매칭한다) */
 var RK_SHS_CATS = [
   ['전체', ''],
-  ['식당·음식점', '음식점|식당|한식|중식|일식|양식|국밥|고기|치킨|피자|횟집|뷔페|주점|호프|백반'],
-  ['분식·간식', '분식|김밥|떡볶이|라면|만두|어묵|토스트|핫도그|주먹밥|붕어빵|순대'],
-  ['커피·카페', '카페|커피|디저트|제과|베이커리|빵집|다방|음료'],
-  ['편의점·마트', '편의점|마트|슈퍼|정육|청과|식자재'],
-  ['미용·뷰티', '미용|헤어|뷰티|네일|피부|왁싱|이발'],
-  ['병원·약국', '병원|의원|치과|한의원|약국|보건'],
-  ['학원·교육', '학원|교습|교육|태권도|어학|보습|유치원|어린이집'],
-  ['부동산·숙박', '부동산|중개|숙박|모텔|호텔|펜션|민박|여행'],
-  ['생활·일반매장', '세탁|철물|공구|문구|의류|가전|통신|청소|방역|인력|헬스|노래방|PC방|반려'],
-  ['렉카·견인', '렉카|견인|구난|긴급출동'],
-  ['렌트카·사고대차', '렌트카|렌터카|사고대차|자동차대여|차량대여'],
-  ['공업사·정비', '공업사|정비|카센터|카센타|타이어|리프트|윙바디'],
-  ['폐차장', '폐차'],
-  ['중고차·자동차매매', '중고차|자동차매매|매매단지'],
-  ['전국탁송', '탁송|차량운반|운송'],
-  ['전국열쇠', '열쇠|차키|잠금해제'],
-  ['밧데리·배터리', '밧데리|배터리'],
-  ['셀프렉카', '셀프렉카|셀프견인'],
-  ['화물·용달', '화물|운송|택배|이사|용달|물류']
+  ['대형렉카·견인·크레인', '렉카|레카|견인|구난|긴급출동|크레인|카고크레인|구난차|견인차|대형렉카'],
+  ['셀프·탁송', '셀프렉카|셀프견인|어부바|탁송|차량운반|자동차운송|차량운송|탁송료'],
+  ['배터리·열쇠', '밧데리|배터리|열쇠|차키|키박스|잠금해제|키복사|키제작|출장열쇠'],
+  ['특장·스카이·사다리', '특장|특장차|카고크레인|스카이|고소작업차|사다리|펌프카|윙바디|상승윙|전동윙|유압윙|리프트|파워게이트|냉동탑차|냉장탑차|탑차|탱크로리|유류탱크|화학탱크|초저온|암롤|BCT|살수차|로베드|로우베드|셀프로더|굴삭기|중장비|언더리프트'],
+  ['이삿짐·화물·용달', '이삿짐|이사짐|포장이사|원룸이사|사무실이사|화물|용달|택배|운송|물류'],
+  ['공업사·카센터·경정비', '공업사|카센터|카센타|경정비|정비|정비소|정비공장|자동차정비|부품교체'],
+  ['타이어·펑크', '타이어|타야|빵구|빵꾸|펑크|휠얼라인|얼라이먼트'],
+  ['세차·셀프·손세차', '세차|셀프세차|손세차|대형차세차|화물차세차|유리막코팅|코팅'],
+  ['광택·자동차용품', '광택|디테일링|유리막|썬팅|틴팅|블랙박스|PPF|자동차용품|용품점|세차용품'],
+  ['렌트·사고대차', '렌트카|렌터카|사고대차|자동차대여|차량대여|렌트회사|카셰어링'],
+  ['중고차·폐차', '중고차|자동차매매|매매단지|차량매입|신차판매|자동차판매|폐차'],
+  ['식당·한식·고깃집', '음식점|휴게음식점|일반음식점|한식|중식|일식|양식|치킨|피자|고깃집|고기집|고기|삼겹살|갈비집|갈비|매운탕|해장국|식당|국밥|백반|횟집|주점|호프|술집|뷔페|패스트푸드|반찬'],
+  ['분식·카페·간식', '분식|김밥|떡볶이|라면|만두|어묵|토스트|핫도그|주먹밥|붕어빵|순대|튀김|카페|커피|디저트|제과|베이커리|제빵|빵집|다방|음료|주스|스무디|아이스크림'],
+  ['편의점·마트', '편의점|마트|슈퍼|정육|청과|식자재|건강식품|로컬푸드'],
+  ['병원·약국', '병원|의원|치과|한의원|한방|약국|보건|응급|요양'],
+  ['미용·학원·부동산', '미용|헤어|뷰티|네일|피부|왁싱|메이크업|이발|학원|교습|교육|태권도|어학|보습|유치원|어린이집|부동산|중개|숙박|모텔|호텔|펜션|민박|여행'],
+  ['기타', '']
 ].map(function (p) { return [p[0], p[1] ? new RegExp(p[1]) : null]; });
 var RK_SHS_REGIONS = ['전체', '서울', '경기', '인천', '부산', '대구', '광주', '대전', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
 var rkShs = { q: '', cat: '', region: '', tab: 'reg' };
@@ -44059,13 +44737,16 @@ function rkShopSearch(q, catLabel, region) {
   var a = rkRegsLoad(), out = [], i;
   var qn = rkShsNorm(q);
   var catRe = catLabel && catLabel !== '전체' ? rkShsCatRe(catLabel) : null;
+  var wantEtc = (catLabel === '기타');   /* v489 — ‘기타’ 칩은 업종이 기타/비어 있는 업체만 */
+  var wantBig = (String(catLabel || '').indexOf('대형렉카') === 0);   /* v489 — 렉카·견인/크레인 업종도 함께 */
   var rgn = (region && region !== '전체') ? rkShsNorm(region) : '';
   var catOfQ = qn ? prtKindFrom(q) : '';
   for (i = 0; i < a.length; i++) {
     var r = a[i] || {};
     var hay = rkShsHay(r);
     if (!hay) continue;
-    if (catRe && !catRe.test(hay)) continue;
+    if (catRe && !catRe.test(hay) && !(wantBig && /렉카·견인|크레인|특장차/.test(String(r.kind || '')))) continue;
+    if (wantEtc && r.kind && r.kind !== '기타') continue;
     var hn = rkShsNorm(hay);
     if (rgn && hn.indexOf(rgn) < 0) continue;
     var score = 0;
@@ -44141,11 +44822,30 @@ function rkShsRegion(btn) {
   rkShsRender();
   rkShsMapUpdate();
 }
+/* v489 — 업종 칩을 실제 검색 낱말로 바꾼다 (′분식·간식′ → 분식, ′밧데리·배터리′ → 배터리) */
+function rkShsCatWord(label) {
+  var s = String(label || '').trim();
+  if (!s || s === '전체' || s === '기타') return '';
+  if (s.indexOf('탁송') >= 0) return '탁송';
+  if (s.indexOf('열쇠') >= 0) return '열쇠';
+  if (s.indexOf('배터리') >= 0) return '배터리';
+  if (s.indexOf('중고차') >= 0) return '중고차';
+  if (s.indexOf('대형렉카') >= 0) return '대형렉카';
+  if (s.indexOf('셀프렉카') >= 0) return '셀프렉카';
+  if (s.indexOf('특장') >= 0) return '특장차';
+  if (s.indexOf('셀프') >= 0) return '셀프렉카';
+  if (s.indexOf('렌트') >= 0) return '렌트카';
+  if (s.indexOf('배터리') >= 0) return '배터리';
+  if (s.indexOf('이삿짐') >= 0) return '이삿짐';
+  return String(s.split('·')[0] || '').trim();
+}
 function rkShsQuery() {
   var q = String(rkShs.q || '').trim();
+  var catW = rkShsCatWord(rkShs.cat);
   var bits = [];
   if (rkShs.region && q.indexOf(rkShs.region) < 0) bits.push(rkShs.region);
   if (q) bits.push(q);
+  if (catW && q.indexOf(catW) < 0) bits.push(catW);
   return bits.join(' ').trim();
 }
 function rkShsCard(r) {
@@ -44180,6 +44880,8 @@ function rkShsCard(r) {
 function rkShsRender() {
   var list = custE('shs-list'), n = custE('shs-n');
   if (!list) return;
+  /* v489 — 칩을 누를 때마다 주변·지도 검색어와 ‘바로 찾기’ 단추도 같이 바뀐다 */
+  try { rkShsMapUpdate(); } catch (eMU) {}
   var all = rkRegsLoad();
   var res = rkShopSearch(rkShs.q, rkShs.cat, rkShs.region);
   if (n) n.textContent = res.length + '곳' + (all.length && res.length !== all.length ? ' / 등록 ' + all.length + '곳' : '');
@@ -44196,6 +44898,11 @@ function rkShsMapUpdate() {
   var q = rkShsQuery() || '내 주변';
   var eq = custE('shs-map-q');
   if (eq) eq.textContent = q;
+  /* v489 — 선택한 칩·지역이 ‘내 주변에서 바로 찾기’ 단추에도 그대로 보이게 */
+  var nb = custE('shs-nearbin');
+  if (nb) nb.textContent = '📍 내 주변에서 ‘' + q + '’ 바로 찾기';
+  var nb2 = custE('shs-nearbmap');
+  if (nb2) nb2.textContent = '📍 ‘' + q + '’ 내 주변에서 찾기 (앱 상담으로)';
   try {
     var u = searchUrls(q);
     var m = { 'shs-l-navermap': u.naverMap, 'shs-l-kakaomap': u.kakaoMap, 'shs-l-naver': u.naver, 'shs-l-google': u.google };
@@ -44215,13 +44922,13 @@ function shsTab(t) {
 function shsInput() {
   rkShs.q = custVal('shs-q');
   rkShsRender();
-  if (rkShs.tab === 'map') rkShsMapUpdate();
+  rkShsMapUpdate();
 }
 function shsSubmit(ev) {
   if (ev && ev.preventDefault) ev.preventDefault();
   rkShs.q = custVal('shs-q');
   rkShsRender();
-  if (rkShs.tab === 'map') rkShsMapUpdate();
+  rkShsMapUpdate();
   try { var el = custE('shs-q'); if (el && el.blur) el.blur(); } catch (e) {}
   return false;
 }
@@ -44355,6 +45062,11 @@ function prtSave() {
     var kdAuto = prtKindFrom([v.type, v.item, v.name].filter(Boolean).join(' '));
     if (kdAuto) { rkPrtKind = kdAuto; prtKindSync(); }
   }
+  /* v489 — 상호·업태·종목 글자를 읽어 우리 묶음 분류로 자동 보정 (잘못 고른 분류도 바로잡는다) */
+  try {
+    var vFix = rkRegsFixKind({name: v.name, kind: rkPrtKind || '', type: v.type, item: v.item});
+    if (vFix && vFix.kind) { rkPrtKind = vFix.kind; prtKindSync(); }
+  } catch (eFix) {}
   if (rkPrtKind) v.kind = rkPrtKind;   /* 업종·분류도 함께 저장 */
   /* v488 — 전국 공용 등록 목록과 ‘내 계산서·구난동의서용 사업자 정보(BIZ_KEY)’를 분리한다.
      이 폰의 내 사업자 정보(BIZ_KEY)와 같은 업체일 때만 계산서 정보를 갱신하고,
@@ -46469,6 +47181,7 @@ function rkCsvParsePartner(text) {
     var key = (rec.name + '|' + rec.tel).replace(/\s+/g, '');
     if (seen[key]) continue;
     seen[key] = 1;
+    try { rkRegsFixKind(rec); } catch (eFix) {}   /* v489 — 적힌 업종·상호를 읽어 우리 분류로 바로잡는다 */
     out.push(rec);
   }
   return out;
@@ -46565,6 +47278,17 @@ try {
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && (!rkSrv.at || Date.now() - rkSrv.at > 300000)) rkSrvBoot();
   });
+  /* v489 — v488 시험 중 이 폰에 남은 테스트 업체(테스트약국·테스트분식·시흥 시온카센터 등)를 한 번만 조용히 정리한다 */
+  var rkPurgeBoot = function () {
+    try {
+      var n = rkRegsPurgeTest();
+      try { rkRegsNormalizeKinds(); } catch (eN) {}
+      if (n) { try { setToast('🧹 시험용으로 넣었던 업체 ' + n + '곳을 정리했어요.'); } catch (eT) {} }
+      try { if (window.__rkStat) window.__rkStat('regs_purge_test', String(n)); } catch (eS) {}
+    } catch (e) {}
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(rkPurgeBoot, 400); });
+  else setTimeout(rkPurgeBoot, 400);
 } catch (e) {}
 
 </script>
