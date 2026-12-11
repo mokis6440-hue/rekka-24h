@@ -11633,6 +11633,16 @@
   #cam-sheet.reg .cam-grid { display: none !important; }
   #cam-sheet.reg #cam-reg-guide { display: block !important; }
   #cam-sheet.reg #cam-reg-frame { display: block !important; }
+  /* v505 — 🌐 외국어·부품 사진 번역 모드: 사고현장 안내·특이사항·타임마크는 숨기고
+     번역 전용 안내 + 사각 프레임(자동 초점 안내)만 보여 준다 */
+  #cam-sheet.trans #cam-hint-field,
+  #cam-sheet.trans #cam-note-row,
+  #cam-sheet.trans #cam-wm-btn,
+  #cam-sheet.trans #cam-wm-flag,
+  #cam-sheet.trans #cam-wm,
+  #cam-sheet.trans .cam-grid { display: none !important; }
+  #cam-sheet.trans #cam-reg-guide { display: block !important; }
+  #cam-sheet.trans #cam-reg-frame { display: block !important; }
   .cam-reg-frame { position: absolute; inset: 0; display: none; pointer-events: none; z-index: 4; }
   .cam-reg-frame::before {
     content: ''; position: absolute; left: 7%; right: 7%; top: 13%; bottom: 21%;
@@ -14087,7 +14097,7 @@
         • <b>中文</b>: 支持韩·英·中·日·越 5国语言 语音·文字·拍照·短信自动翻译<br>
         • <b>日本語</b>: 音声・文字・写真・SMSを5カ国語で自動翻訳<br>
         • <b>Tiếng Việt</b>: Tự động dịch Giọng nói, Văn bản, Ảnh &amp; Tin nhắn (5 ngôn ngữ)
-        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openBfGuide('trans');">🌐 Auto Translate 사용법 카드</button><button type="button" class="gd-act" onclick="closeGuideSheet();rkCamOpen('photo');">📷 간판·사진 번역 찍기</button></div>
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openBfGuide('trans');">🌐 Auto Translate 사용법 카드</button><button type="button" class="gd-act" onclick="closeGuideSheet();try{window._rkCamAutoTranslate=true;}catch(e){}rkCamOpenPurpose('trans');">📷 간판·사진 번역 찍기</button></div>
       </div>
       <img src="assets/guide-talk.png?v=154" alt="대화·물어보기 한눈에 보기" style="width:100%;border-radius:12px;border:1px solid #cbd5e1;display:block;">
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
@@ -14204,7 +14214,7 @@
         • <b>말로 바로 실행</b>: <b>"외국어 번역"</b>, <b>"사진 번역"</b>, <b>"간판 번역"</b> 말하면 카메라가 바로 열리고, 찍자마자 <b>한국어 번역 문구 + 음성</b>으로 읽어 줍니다.<br>
         • <b>수입차 부품·계기판 경고</b>: 벤츠·볼보·스카니아 등 영문 부품·경고문 찍으면 <b>정비·렉카 현장 명칭과 뜻</b>까지 풀어서 알려 줍니다.<br>
         • <b>이미지 저장·문자 보내기</b>: 결과 아래 <b>🖼️ 번역 이미지 저장 · 📩 문자 보내기 · 📋 복사</b> 버튼으로 바로 전달하세요.
-        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();rkCamOpen('photo');">🌐 번역할 사진 찍기</button></div>
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();try{window._rkCamAutoTranslate=true;}catch(e){}rkCamOpenPurpose('trans');">🌐 번역할 사진 찍기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;">
         <b>3. 🔍 AI 사진 판독 · 견적 문의 안내</b><br>
@@ -14706,7 +14716,7 @@ var BF_GUIDE = {
             '🌐 ‘Auto Translate’ 버튼이나 “자동 번역”·“외국어 번역”·“번역 사용법”이라고 말하면 이 안내가 바로 열립니다.'],
     tip: '외국인 고객·기사에게 견적·출동 안내를 보낼 때 그대로 쓰시면 됩니다. 아래 📷 사진 번역으로 간판을 찍어 보세요.',
     runLabel: '🎙️ 말로 바로 번역 실행', run: function () { startListening(); },
-    alt: {label: '📷 사진 번역', run: function () { rkCamOpen('photo'); }},
+    alt: {label: '📷 사진 번역', run: function () { try { window._rkCamAutoTranslate = true; } catch (e) {} rkCamOpenPurpose('trans'); }},
     langs: {
       ko: {label: '한국어', title: '외국어 자동번역 사용방법',
         sum: '영어 · 中文 · 日本語 · Tiếng Việt — 말·글·사진을 5개국어로 바로 통역합니다.',
@@ -27097,6 +27107,7 @@ function rkCamClose() {
   rkCam.noStream = false;
   rkCam.starting = false;
   rkCam.standby = false;
+  try { window._rkCamAutoTranslate = false; } catch (eAT) {}   /* v505 — 찍지 않고 닫으면 다음 일반 촬영에 번역이 걸리지 않게 */
   rkCamMsg('');
   try { rkBgmDuck('rec', false); } catch (e0) {}   /* v66 — 카메라를 닫으면 배경음악 복귀 */
   try { rkHfLater(700); } catch (e) {}   /* v65 — 카메라를 닫으면 계속 듣기로 복귀 */
@@ -27111,17 +27122,21 @@ function rkCamPaint() {
   if (tp) { tp.classList.toggle('on', rkCam.mode === 'photo'); tp.setAttribute('aria-selected', rkCam.mode === 'photo' ? 'true' : 'false'); }
   if (tv) { tv.classList.toggle('on', rkCam.mode === 'video'); tv.setAttribute('aria-selected', rkCam.mode === 'video' ? 'true' : 'false'); }
   var shSheet = rkCamEl('cam-sheet');
-  if (shSheet) shSheet.classList.toggle('reg', (rkCamRegLive() || rkCam.purpose === 'doc') && rkCam.mode === 'photo');
+  if (shSheet) {
+    shSheet.classList.toggle('reg', (rkCamRegLive() || rkCam.purpose === 'doc') && rkCam.mode === 'photo');
+    shSheet.classList.toggle('trans', !rkCamRegLive() && rkCam.purpose === 'trans' && rkCam.mode === 'photo');
+  }
   var ttl = rkCamEl('cam-title');
   if (ttl) ttl.textContent = rkCam.mode === 'video' ? '🎥 현장 동영상'
     : (rkCamRegLive() ? '📸 등록증 카메라 — 말로 찍기'
     : (rkCam.purpose === 'doc' ? '📸 문서 카메라 — 말로 찍기'
+    : (rkCam.purpose === 'trans' ? '🌐 외국어·부품 번역 카메라'
     : (rkCam.purpose === 'object' ? '📸 건물·사물 카메라'
-    : (rkCam.purpose === 'accident' ? '📸 사고현장 카메라' : '📸 현장 카메라'))));
+    : (rkCam.purpose === 'accident' ? '📸 사고현장 카메라' : '📸 현장 카메라')))));
   var pre = !!rkCam.shot;
-  /* v502 — 서류·등록증 카메라에서만 하단 자동초점·터치 안내 */
+  /* v502 — 서류·등록증 카메라에서만 하단 자동초점·터치 안내 · v505 — 번역 카메라도 같은 안내 */
   var afh = rkCamEl('cam-af-hint');
-  if (afh) afh.hidden = !((rkCam.purpose === 'doc' || rkCamRegLive()) && rkCam.mode === 'photo' && !pre && !rkCam.noStream);
+  if (afh) afh.hidden = !((rkCam.purpose === 'doc' || rkCam.purpose === 'trans' || rkCamRegLive()) && rkCam.mode === 'photo' && !pre && !rkCam.noStream);
   var ctl = rkCamEl('cam-ctl');
   if (ctl) ctl.hidden = pre || rkCam.noStream;
   var sh = rkCamEl('cam-shutter');
@@ -28352,8 +28367,11 @@ window.rkTranslateLastPhoto = function (srcOpt) {
     window._rkCamAutoTranslate = true;
     try {
       if (typeof rkCamOpen === 'function') {
-        rkCamOpen('photo');
-        setToast('🌐 번역할 간판·문장을 비추고 촬영해 주세요! 찍으면 바로 번역해 드릴게요.');
+        /* v505 — 번역 전용 카메라 모드로 연다(사고차 안내·특이사항 대신 번역 안내) */
+        try { if (typeof rkCamOpenPurpose === 'function') { rkCamOpenPurpose('trans'); }
+              else { rkCam.nextPurpose = 'trans'; rkCamOpen('photo'); } }
+        catch (eP0) { rkCamOpen('photo'); }
+        setToast('🌐 번역할 간판·메뉴판·부품·문서를 비추고 촬영해 주세요! 찍으면 바로 번역해 드릴게요.');
         return;
       }
     } catch (e0) {}
@@ -49602,7 +49620,8 @@ var rkLocs = { code: '', busy: false, done: false };
 var RK_CAM_PURPOSE = {
   accident: {hint: '<b>🚗 사고현장·차량 촬영</b> · ① <b>사고차 전체</b>가 렉카에 가리지 않게 대각선·측면 1장 ② <b>투입 렉카 대수</b>(최고 5대)가 다 보이게 ③ <b>챔버·에어·샤프트</b> 하체작업은 따로 근접 1장 ④ 야간엔 불 켜고 흔들림 없이'},
   object: {hint: '<b>🏢 건물·간판·꽃·사물 촬영</b> · ① 건물은 <b>간판까지 한 화면</b>에 다 들어오게 ② 간판·메뉴판 글자는 <b>가까이서 정면</b>으로 ③ 꽃·사물은 배경을 정리하고 <b>한 개만</b> 크게 ④ 흔들리지 않게 두 손으로'},
-  doc: {hint: ''}
+  doc: {hint: ''},
+  trans: {hint: ''}
 };
 function rkCamApplyPurpose() {
   var hf = pxE('cam-hint-field');
@@ -49615,13 +49634,15 @@ function rkCamApplyPurpose() {
   }
   if (rg) {
     if (!rg._def) rg._def = rg.innerHTML;
-    if (p === 'doc') rg.innerHTML = '<b>📄 문서·등록증·명함을 사각 프레임 안에 맞춰 주세요.</b><br>밝은 곳에서 흔들림 없이 찍으면 글자를 읽어 정리해 드립니다.<br><b>👆 네모 안에 맞추면 자동 초점 · 흐리면 화면을 터치하세요</b>';
+    if (p === 'trans') rg.innerHTML = '<b>🌐 번역할 간판 · 메뉴판 · 부품 · 문서를 비춰 주세요</b><br>찍으면 바로 한국어·다국어로 번역해 드립니다.<br><b>👆 네모 안에 맞추면 자동 초점 · 흐리면 화면을 터치하세요</b>';
+    else if (p === 'doc') rg.innerHTML = '<b>📄 문서·등록증·명함을 사각 프레임 안에 맞춰 주세요.</b><br>밝은 곳에서 흔들림 없이 찍으면 글자를 읽어 정리해 드립니다.<br><b>👆 네모 안에 맞추면 자동 초점 · 흐리면 화면을 터치하세요</b>';
     else rg.innerHTML = rg._def;
   }
-  if (ft) ft.textContent = (p === 'doc') ? '문서·등록증을 사각 프레임 안에 맞춰 주세요' : '등록증을 프레임 안에 맞춰 주세요';
+  if (ft) ft.textContent = (p === 'trans') ? '간판·메뉴판·부품·문서를 프레임 안에 맞춰 주세요'
+    : (p === 'doc') ? '문서·등록증을 사각 프레임 안에 맞춰 주세요' : '등록증을 프레임 안에 맞춰 주세요';
 }
 function rkCamOpenPurpose(k) {
-  var p = (k === 'object' || k === 'doc') ? k : 'accident';
+  var p = (k === 'object' || k === 'doc' || k === 'trans') ? k : 'accident';
   try { rkCam.nextPurpose = p; } catch (e) {}
   return rkCamOpen('photo');
 }
