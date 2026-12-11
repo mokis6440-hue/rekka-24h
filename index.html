@@ -8428,10 +8428,22 @@
   #bf-guide-sheet.compact { align-items: center; padding: 12px; }
   #bf-guide-sheet.compact .rg-card {
     width: calc(100% - 24px); max-width: 348px; margin: 0 auto;
-    max-height: min(86vh, 640px); border-radius: 20px; padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    max-height: min(80vh, 600px); border-radius: 20px; padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
     box-shadow: 0 18px 46px rgba(15, 23, 42, .45);
   }
   #bf-guide-sheet.compact .rg-grip { display: none; }
+  #bf-guide-sheet.compact .rg-head { margin-bottom: 2px; }
+  #bf-guide-sheet.compact .rg-title { font-size: 15px; }
+  #bf-guide-sheet.compact .rg-sub { font-size: 11.5px; line-height: 1.45; }
+  #bf-guide-sheet.compact .bfg-steps li { font-size: 11.8px; line-height: 1.42; padding: 6px 8px; margin-bottom: 4px; }
+  #bf-guide-sheet.compact .bfg-tip { font-size: 11.2px; line-height: 1.4; padding: 6px 8px; margin: 4px 0 6px; }
+  #bf-guide-sheet.compact .bfg-acts { gap: 5px; }
+  #bf-guide-sheet.compact .bfg-run { padding: 9px 8px; font-size: 13px; border-radius: 11px; }
+  #bf-guide-sheet.compact .bfg-fb { padding: 7px 8px; font-size: 11.5px; }
+  #bf-guide-sheet.compact .bfg-call .bc-voice { padding: 9px; font-size: 12.5px; }
+  #bf-guide-sheet.compact .bfg-call .bc-row input { padding: 8px 9px; font-size: 12.5px; }
+  #bf-guide-sheet.compact .bfg-call .bc-dir a { padding: 7px 3px; font-size: 10.5px; }
+  #bf-guide-sheet.compact .bfg-call .bc-dir a em { font-size: 11px; }
   .bfg-call { display: flex; flex-direction: column; gap: 7px; margin: 4px 0 8px; }
   .bfg-call[hidden] { display: none; }
   .bfg-call .bc-voice {
