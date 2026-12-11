@@ -27,7 +27,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Nanum+Pen+Script&family=Nanum+Brush+Script&display=swap">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="preload" as="image" href="assets/greet-arrival.jpg" fetchpriority="high">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2020,37 +2019,27 @@
     border-radius: 13px;
     border-bottom-left-radius: 13px;
   }
-  /* v480 — 가운데 안내카드에 실제 사고현장 도착 사진을 배경으로 깔고, 그 위에 어둡게 깔린 오버레이 +
-     선명한 흰색 굵은 글씨를 올렸다(글씨가 흐릿하게 보이던 문제 해결). */
+  /* v481 — 가운데 안내카드: 현장 도착 사진 배경과 어두운 오버레이를 걷어 내고
+     원래의 흰색 카드(var(--card) + 분홍 테두리)로 되돌린다.
+     글씨만 진하고 또렷한 잉크색(#1E293B) 굵게 못 박아 흰 카드 위에서도 한눈에 읽히게 한다. */
   .bub.ai.hello {
-    color: #ffffff;
+    color: #1E293B;
     opacity: 1;
-    padding: 22px 16px;
-    min-height: 132px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    border-color: rgba(15, 23, 42, .45);
-    background-color: #0f172a;
-    background-image: linear-gradient(180deg, rgba(15, 23, 42, .52), rgba(15, 23, 42, .62)), url('assets/greet-arrival.jpg');
-    background-size: cover, cover;
-    background-position: center, center;
-    background-repeat: no-repeat, no-repeat;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, .22);
+    background-color: transparent;
+    background-image: linear-gradient(var(--card), var(--card));
+    border-color: #f2c4d4;
+    box-shadow: var(--shadow);
   }
   /* 인사 제목 줄 밑에 은은한 밑줄 — 아래 한 줄(필요한 순간! …)과 살짝 가른다 */
   .bub.ai.hello .hello-ttl {
     display: inline-block;
     padding: 0 16px;
-    color: #ffffff;
-    -webkit-text-fill-color: #ffffff;
-    font-size: clamp(16px, 4.8vw, 21px);   /* v480 — 사진 배경에서도 제목이 분명하게 */
-    line-height: 1.35;
+    color: #1E293B;
+    -webkit-text-fill-color: #1E293B;
     font-weight: 800;
     opacity: 1;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, .55);
-    background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .65) 16%, rgba(255, 255, 255, .65) 84%, rgba(255, 255, 255, 0) 100%);
+    text-shadow: none;
+    background-image: linear-gradient(90deg, rgba(190, 18, 60, 0) 0%, rgba(190, 18, 60, .5) 16%, rgba(190, 18, 60, .5) 84%, rgba(190, 18, 60, 0) 100%);
     background-size: 100% 1px;
     background-position: 0 calc(100% - 2px);
     background-repeat: no-repeat;
@@ -2075,24 +2064,24 @@
     visibility: visible;
     animation: helloPaneIn .42s ease both;
   }
-  /* v480 — 교차 페이드 중에도 새 문구가 흐릿하게 보이지 않도록 최소 밝기를 올린다(.55 → 1) */
-  @keyframes helloPaneIn { from { opacity: .62; } to { opacity: 1; } }
+  /* v481 — 교차 페이드 중에도 새 문구가 흐릿하게 보이지 않도록 시작 밝기를 1에 가깝게(.9) 둔다 */
+  @keyframes helloPaneIn { from { opacity: .9; } to { opacity: 1; } }
   .bub.ai.hello .hello-line {
     display: inline-block;
-    margin-top: 6px;
-    font-family: inherit;                 /* v480 — 사진 위에서 선명하게 읽히도록 손글씨 → 기본 글꼴 굵게 */
-    font-weight: 800;
-    font-size: clamp(15.5px, 4.4vw, 20px);
-    line-height: 1.45;
-    letter-spacing: -0.2px;
-    color: #ffffff;
-    -webkit-text-fill-color: #ffffff;
+    margin-top: 5px;
+    font-family: 'Nanum Pen Script', 'Nanum Brush Script', 'Segoe Script', 'Comic Sans MS', cursive;   /* v481 — 기존 손글씨 그대로 */
+    font-weight: 700;
+    font-size: clamp(19px, 5.6vw, 23px);
+    line-height: 1.5;
+    letter-spacing: 0.1px;
+    color: #1E293B;
+    -webkit-text-fill-color: #1E293B;
     opacity: 1;
     word-break: keep-all;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, .55);
+    text-shadow: none;
   }
   @media (min-width: 900px) {
-    .bub.ai.hello .hello-line { font-size: 20px; line-height: 1.45; margin-top: 7px; }
+    .bub.ai.hello .hello-line { font-size: 26px; line-height: 1.45; margin-top: 6px; }
   }
   /* 첫 화면에서는 인사 카드가 내용 높이만큼 늘어나도록 — 말풍선 영역이 짜부러져 글씨가 잘리지 않게
      v48(#24622) — 예전에는 overflow-y:visible 이라, 긴 답변 말풍선이 46vh 칸을 넘어 아래
