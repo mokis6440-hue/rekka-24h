@@ -47778,6 +47778,14 @@ function rkPrtMineDel(r) {
       var k = rkPrtIdKey(last);
       if (k) o[k] = rkPrtIdOf(last) || '';
     }
+    /* 내 계산서·구난동의서용 사업자 정보도 내 업체 — v514 이전에 등록해 둔 내 가게도 수정·삭제할 수 있게 */
+    try {
+      var biz = bizLoad() || {};
+      if (biz && (biz.name || biz.no || biz.tel)) {
+        var kb = rkPrtIdKey(biz);
+        if (kb) o[kb] = rkPrtIdOf(biz) || '';
+      }
+    } catch (eB) {}
     rkPrtMineSave(o);
   } catch (e) {}
 })();
