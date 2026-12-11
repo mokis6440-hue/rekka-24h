@@ -126,7 +126,7 @@
   function boot() {
     var win = w();
     var ok = false;
-    try { ok = !!(win && win.document && typeof win.rkCamOpen === 'function' && typeof win.openPartnerReg === 'function' && win.document.getElementById('pt-mobile')); } catch (e) { ok = false; }
+    try { ok = !!(win && win.document && typeof win.rkCamOpen === 'function' && typeof win.rkCamOpenPurpose === 'function' && typeof win.openPartnerReg === 'function' && win.document.getElementById('pt-mobile')); } catch (e) { ok = false; }
     if (!ok) {
       if (++tries > 300) { dbg.textContent = '앱을 불러오지 못했어요.'; return; }
       return setTimeout(boot, 200);
