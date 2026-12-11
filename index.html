@@ -51711,12 +51711,33 @@ function flmNearby(no) {
   setTimeout(function () {
     try {
       var b1 = addBub('ai', '📍 ' + it.no + ' 기사님 위치 기준으로 가까운 공업사·정비소와 병원을 찾았습니다.');
-      if (b1) nearbyStart(b1, { label: '공업사·정비소', named: '자동차정비', radius: 15000, query: '자동차정비' });
+      if (b1) { nearbyStart(b1, { label: '공업사·정비소', named: '자동차정비', radius: 15000, query: '자동차정비' }); flmNearLinks(b1, '공업사', la, lo); }
       var b2 = addBub('ai', '🏥 같은 위치 기준 가까운 병원입니다.');
-      if (b2) nearbyStart(b2, { label: '병원', named: '병원', radius: 15000, query: '병원' });
+      if (b2) { nearbyStart(b2, { label: '병원', named: '병원', radius: 15000, query: '병원' }); flmNearLinks(b2, '병원', la, lo); }
     } catch (e4) { try { setToast('주변 검색을 열지 못했습니다.'); } catch (e5) {} }
   }, 320);
 }
+/* 주변 목록이 늦거나 공개 지도(OSM)가 막혀도 그 위치 기준으로 바로 열 수 있는 지도·검색 링크 */
+function flmNearLinks(bub, kw, la, lo) {
+  if (!bub) return;
+  try {
+    var d = document.createElement('div');
+    d.style.cssText = 'display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;';
+    var mk = function (label, href, color) {
+      var a = document.createElement('a');
+      a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label;
+      a.style.cssText = 'flex:1 1 30%;padding:9px 6px;border-radius:9px;border:1.4px solid ' + color + ';background:#fff;color:' + color
+        + ';font-size:11.5px;font-weight:900;text-align:center;text-decoration:none;';
+      return a;
+    };
+    d.appendChild(mk('🗺️ 네이버 지도', 'https://map.naver.com/p/search/' + encodeURIComponent(kw)
+      + '?c=' + Number(lo).toFixed(6) + ',' + Number(la).toFixed(6) + ',15', '#03a94f'));
+    d.appendChild(mk('🟡 카카오맵', 'https://map.kakao.com/link/search/' + encodeURIComponent(kw), '#b45309'));
+    d.appendChild(mk('🔎 통합검색', 'https://search.naver.com/search.naver?query=' + encodeURIComponent(kw + ' ' + Number(la).toFixed(4) + ' ' + Number(lo).toFixed(4)), '#1d4ed8'));
+    bub.appendChild(d);
+  } catch (e) {}
+}
+
 /* ── 📋 사고·정산 기록 (이 폰 저장) ────────────────────────────────── */
 function flmIncAll() {
   var all = null;
