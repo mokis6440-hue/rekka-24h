@@ -10,25 +10,41 @@
 </style>
 </head>
 <body>
-<iframe id="app" src="../index.html?admin=dispatch&amp;harness=516&amp;v=516" title="렉카연대 24시 앱 v516 검증"></iframe>
+<iframe id="app" src="../index.html?harness=516&amp;v=516" title="렉카연대 24시 앱 v516 검증"></iframe>
 <script>
-/* v516 검증 하네스 — 393×851 앱 화면이 스스로 닫히지 않게 유지하고, 고른 칩·장면을 그대로 캡처한다.
+/* v516 검증 하네스 — 393×851 앱 화면을 띄우고, 창이 스스로 닫히지 않게 유지하며,
+   ?open=dsp|prt 로 화면을 열고 ?show=<선택자> 로 그 부분을 화면 가운데로 스크롤한다.
    (검증 전용 · 촬영 후 저장소에서 지운다) */
 (function () {
   var fr = document.getElementById('app');
+  var Q = new URLSearchParams(location.search);
   function W() { try { return fr.contentWindow; } catch (e) { return null; } }
   function D() { try { return fr.contentDocument; } catch (e) { return null; } }
   function keep() {
     var w = W(), d = D();
     if (!w || !d) return;
     try { if (w.__rkIdleReset) w.__rkIdleReset(); } catch (e) {}
+    var open = Q.get('open') || 'dsp';
     try {
-      var sh = d.getElementById('dsp-sheet');
-      if (sh && sh.hidden && typeof w.openDispatchAdmin === 'function') w.openDispatchAdmin();
+      if (open === 'dsp') {
+        var sh = d.getElementById('dsp-sheet');
+        if (sh && sh.hidden && typeof w.openDispatchAdmin === 'function') w.openDispatchAdmin();
+      } else if (open === 'prt') {
+        var ps = d.getElementById('partner-reg-sheet');
+        if (ps && ps.hidden && typeof w.openPartnerReg === 'function') w.openPartnerReg();
+      }
     } catch (e2) {}
   }
-  setInterval(keep, 3500);
-  window.__keep = keep;
+  function show() {
+    var d = D(), sel = Q.get('show');
+    if (!d || !sel) return;
+    try {
+      var el = d.querySelector(sel);
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+    } catch (e) {}
+  }
+  setInterval(function () { keep(); show(); }, 2500);
+  window.__keep = keep; window.__show = show;
 })();
 </script>
 </body>
