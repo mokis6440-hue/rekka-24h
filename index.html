@@ -37390,6 +37390,27 @@ function respond(text) {
   /* v76 — AI 두뇌가 대화 맥락을 이어 갈 수 있게 고객이 한 말을 남긴다(AI 가 넘긴 명령 실행 중은 뺀다) */
   try { if (typeof rkAiHistPush === 'function' && !rkAiInner) rkAiHistPush('user', text); } catch (eUh76) {}
   var low = text.toLowerCase().replace(/\s+/g, ' ');
+  /* 음성 안내 볼륨 조절 명령 (소리 크게/늘려/키워/줄여/작게/볼륨 올려 — 전화 벨소리 미변경) */
+  if (/(?:음성|대화|안내|목소리|소리|볼륨|음량|배경음악|음악)/.test(low) && /(?:크게|키워|올려|늘려|높여|최대|더\s*크|작게|줄여|낮춰|내려|최소|반으로|50%)/.test(low) && !/견인|구난|까지|요금|거리/.test(low)) {
+    awaiting = '';
+    var isBgm = /배경음악|음악|노래/.test(low);
+    var isUp = /크게|키워|올려|늘려|높여|최대|더\s*크/.test(low);
+    var isMax = /최대|만땅|100%/.test(low);
+    var isHalf = /반으로|절반|50%/.test(low);
+    if (isBgm) {
+      if (typeof rkTvVolStep === 'function') rkTvVolStep(isUp ? 2 : -2);
+      var bMsg = '🎵 배경음악 볼륨을 조절했어요.';
+      addBub('ai', bMsg);
+      say(bMsg);
+      return;
+    }
+    var nv = isMax ? rkSetVoiceVol(1) : (isHalf ? rkSetVoiceVol(0.5) : rkVoiceVolStep(isUp ? 1 : -1));
+    var vMsg = '🗣️ 음성 안내 볼륨을 ' + Math.round(nv * 100) + '%로 ' + (isUp ? '키웠어요.' : '줄였어요.') + '\n(핸드폰 전화 벨소리는 건드리지 않고 그대로 유지됩니다)';
+    addBub('ai', vMsg);
+    say('음성 안내 볼륨을 ' + Math.round(nv * 100) + '퍼센트로 맞췄습니다.');
+    return;
+  }
+
   /* v77 — 읽는 소리가 날 때 "멈춰"·"조용히"·"그만" 한 마디면 소리만 멈추고 계속 듣는다 */
   try {
     if ((rkHfAutoSpeak || rkHfSpeaking) && rkHfQuietCmd(text)) {
@@ -38124,27 +38145,6 @@ function rkEmergRun(text) {
       && !/요금|비용|가격|견적|얼마인|얼마예/.test(low)) {
     awaiting = '';
     replyEta();
-    return;
-  }
-
-  /* 음성 안내 볼륨 조절 명령 (소리 크게/늘려/키워/줄여/작게/볼륨 올려 — 전화 벨소리 미변경) */
-  if (/(?:음성|대화|안내|목소리|소리|볼륨|음량|배경음악|음악)/.test(low) && /(?:크게|키워|올려|늘려|높여|최대|더\s*크|작게|줄여|낮춰|내려|최소|반으로|50%)/.test(low) && !/견인|구난|까지|요금|거리/.test(low)) {
-    awaiting = '';
-    var isBgm = /배경음악|음악|노래/.test(low);
-    var isUp = /크게|키워|올려|늘려|높여|최대|더\s*크/.test(low);
-    var isMax = /최대|만땅|100%/.test(low);
-    var isHalf = /반으로|절반|50%/.test(low);
-    if (isBgm) {
-      if (typeof rkTvVolStep === 'function') rkTvVolStep(isUp ? 2 : -2);
-      var bMsg = '🎵 배경음악 볼륨을 조절했어요.';
-      addBub('ai', bMsg);
-      say(bMsg);
-      return;
-    }
-    var nv = isMax ? rkSetVoiceVol(1) : (isHalf ? rkSetVoiceVol(0.5) : rkVoiceVolStep(isUp ? 1 : -1));
-    var vMsg = '🗣️ 음성 안내 볼륨을 ' + Math.round(nv * 100) + '%로 ' + (isUp ? '키웠어요.' : '줄였어요.') + '\n(핸드폰 전화 벨소리는 건드리지 않고 그대로 유지됩니다)';
-    addBub('ai', vMsg);
-    say('음성 안내 볼륨을 ' + Math.round(nv * 100) + '퍼센트로 맞췄습니다.');
     return;
   }
 
