@@ -7429,7 +7429,21 @@
     transition: opacity .26s ease, transform .26s ease;
   }
   .ask-hint .hint-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ask-hint .hint-caret { flex: 0 0 auto; font-weight: 700; color: #ff3b6b; }
+  /* v503 — 예시 뒤에 실제 타자 치듯 한 글자씩 써지고 지워지는 자막 + 파란 세로 커서 */
+  .ask-hint .hint-type { flex: 0 0 auto; white-space: pre; }
+  .ask-hint .hint-caret {
+    flex: 0 0 auto;
+    width: 3px;
+    height: 15px;
+    margin-left: 1px;
+    border-radius: 1.5px;
+    background: #3b82f6;
+    box-shadow: 0 0 4px rgba(59, 130, 246, .45);
+    transition: opacity .1s linear;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ask-hint .hint-caret { display: none !important; }
+  }
   .ask-hint.out { opacity: 0; transform: translateY(-50%) translateX(-8px); }  .ask input:focus ~ .ask-hint,
   .ask input:not(:placeholder-shown) ~ .ask-hint { opacity: 0 !important; transform: translateY(-50%) translateX(-6px); transition-duration: .12s; }
   /* 문의 버튼 — '직접입력문의'로 고정 */
@@ -13171,7 +13185,7 @@
     <form class="ask" onsubmit="return submitVoiceForm(event)">
       <input id="v-input" type="text" autocomplete="off" enterkeyhint="send" aria-label="직접 입력 문의" placeholder=" "
              onfocus="rkTypeFocus()" onblur="rkTypeBlur()" oninput="var ab=document.getElementById('ask-box');if(ab)ab.classList.toggle('has-text',!!this.value.trim());try{this.scrollLeft=this.scrollWidth;}catch(e){}">
-      <span class="ask-hint" id="ask-hint" aria-hidden="true"><span class="hint-txt" id="ask-hint-txt">직접 입력 문의 | 예) 5톤 요금</span><span class="hint-caret" id="ask-hint-caret">▏</span></span>
+      <span class="ask-hint" id="ask-hint" aria-hidden="true"><span class="hint-txt" id="ask-hint-txt">직접 입력 문의 | 예) 5톤 요금</span><span class="hint-type" id="ask-hint-type"></span><span class="hint-caret" id="ask-hint-caret"></span></span>
       <span id="rk-rt-eq" aria-hidden="true" style="display:none;align-items:center;gap:2.5px;height:20px;margin-right:4px;flex-shrink:0;"><i style="display:block;width:3px;height:6px;border-radius:2px;background:#3b82f6;transition:height .09s"></i><i style="display:block;width:3px;height:10px;border-radius:2px;background:#10b981;transition:height .09s"></i><i style="display:block;width:3px;height:14px;border-radius:2px;background:#f59e0b;transition:height .09s"></i><i style="display:block;width:3px;height:10px;border-radius:2px;background:#ef4444;transition:height .09s"></i><i style="display:block;width:3px;height:6px;border-radius:2px;background:#8b5cf6;transition:height .09s"></i></span>
       <div class="photo-menu" id="photo-menu" hidden style="right:8px;left:auto;">
         <button type="button" class="pm-btn" onclick="rkCamOpen('photo')"><span class="pm-ico" aria-hidden="true">📷</span>카메라 열기 (사진·동영상)</button>
@@ -41955,71 +41969,186 @@ function rkEmergRun(text) {
   else replyLife(low);
 }
 
-/* 입력창 위로 흐르는 움직이는 안내 자막 */
+/* 입력창 위로 흐르는 움직이는 안내 자막 — 앞부분(고정)은 그대로 두고, 뒤에 한 단어만 타자로 쓴다 */
 var ASK_HINTS = [
-  '직접 입력 문의 | 예) 5톤 요금',
-  '예) 내 위치 알려줘',
-  '예) 대형 크레인 | 구난 문의',
-  '예) 타이어 펑크 | 출장정비',
-  '예) 편의점 | 주유소 | 기사식당',
-  '예) 눈길에 빠졌어요',
-  '예) 중장비 운반 문의',
-  '예) 약국 | 커피숍 | 고속도로 IC',
-  '예) 폐차 | 사고차 수리 무료견적',
-  /* v69(#29529) — 새 기능(포털·지도 열기 · 카메라 · 영상 확대) 예시도 함께 돈다 */
-  '예) 네이버 열어줘 | 유튜브 실행',
-  '예) 네이버에서 맛집 검색해 줘',
-  '예) 유튜브에서 실시간 사고 틀어줘',
-  '예) 카메라 열어줘 | 영상 확대',
-  '예) 카메라 실행 | 동영상 촬영',
-  '예) 무엇이든 말로 실행해 보세요'
+  /* v503 — 우리 앱의 실제 기능 15가지가 계속 돌아간다 (앞부분 고정 + 뒷부분 한 단어 타자) */
+  '예) 네이버',
+  '예) 내 위치',
+  '예) 타지역 대리 출동',
+  '예) 회의 장소에서 글로',
+  '예) 편의점 · 병원 · 카센터',
+  '예) 대형차 견인 요금',
+  '예) 서류 · 부품 사진',
+  '예) 사업자등록증',
+  '예) 고속도로 정체',
+  '예) 기사님 실시간 위치',
+  '예) 유튜브',
+  '예) 영어 · 중국어',
+  '예) 날씨 · 미세먼지',
+  '예) 구난동의서',
+  '예) 법인 · 물류 차량'
+];
+/* v503 — 고정된 앞부분 뒤에 실제 타자 치듯 한 글자씩 써지고 지워지는 한 단어
+   — ' 열어줘' · ' 알려줘' · ' 찾아줘' · ' 접수해줘' 처럼 자연스럽게 이어지는 끝말 */
+var ASK_HINT_WORDS = [
+  [' 열어줘', ' 검색해줘'],
+  [' 알려줘', ' 보여줘'],
+  [' 접수해줘', ' 문의해줘'],
+  [' 물어보기', ' 물어보세요'],
+  [' 찾아줘', ' 알려줘'],
+  [' 계산해줘', ' 알려줘'],
+  [' 분석해줘', ' 판독해줘'],
+  [' 등록해줘', ' 촬영해줘'],
+  [' 알려줘', ' 보여줘'],
+  [' 보여줘', ' 알려줘'],
+  [' 실행해줘', ' 열어줘'],
+  [' 번역해줘', ' 통역해줘'],
+  [' 알려줘', ' 확인해줘'],
+  [' 작성해줘', ' 만들어줘'],
+  [' 관리해줘', ' 등록해줘']
 ];
 (function () {
   var hint = document.getElementById('ask-hint');
   var txt = document.getElementById('ask-hint-txt');
+  var tpt = document.getElementById('ask-hint-type');
   var caret = document.getElementById('ask-hint-caret');
   if (!hint || !txt || !caret) return;
-  var idx = 0;
-  var on = true;
+  if (!tpt) return;   /* v503 — 타자 자막 칸이 없으면(예전 캐시 화면) 손대지 않는다 */
+  var idx = 0;        /* 지금 도는 예시 문구 */
+  var wi = 0;         /* 그 문구에 붙는 끝말 순서 */
+  var ci = 0;         /* 끝말에서 지금까지 쓴 글자 수 */
+  var phase = 'rest'; /* rest → typing → hold → erasing → gap */
+  var wordsDone = 0;  /* 이번 예시에서 다 쓴 끝말 수 — 두 개를 마치면 다음 예시로 */
+  var on = true;      /* 커서 보임 여부 */
+  var timer = null;
   var reduce = false;
   try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   if (reduce) { caret.style.display = 'none'; return; } /* 움직임 최소화 사용자는 커서 없이 고정 */
   function busy() {
     var inp = document.getElementById('v-input');
-    return !inp || document.hidden || inp.value || document.activeElement === inp;
+    if (!inp || document.hidden) return true;
+    /* 입력을 시작했거나 포커스가 들어오면 즉시 멈춘다 */
+    if (inp.value || document.activeElement === inp) return true;
+    if (hint.classList.contains('out')) return true;      /* 문구가 바뀌는 사이 */
+    var ask = hint.parentNode;
+    if (ask && ask.classList && ask.classList.contains('live')) return true; /* 음성 인식 중 */
+    return false;
   }
-  /* 긴 예시는 입력창 폭에 맞춰 13 → 12 → 11px로 줄여 말줄임(…) 없이 다 보이게 */
-  function fit() {
+  function words(i) {
+    var w = ASK_HINT_WORDS[i];
+    return (w && w.length) ? w : [' 알려줘', ' 찾아줘', ' 문의'];
+  }
+  function longest(i) {
+    var a = words(i), m = '';
+    for (var k = 0; k < a.length; k++) if (a[k].length > m.length) m = a[k];
+    return m;
+  }
+  /* 긴 예시 + 끝말까지 한 줄에 다 들어오도록 13 → 10px로 줄인다(끝말이 잘리지 않게) */
+  function fit(i) {
     txt.style.fontSize = '';
+    tpt.style.fontSize = '';
     var size = 13;
-    if (!txt.clientWidth) return;
-    while (txt.scrollWidth > txt.clientWidth && size > 11) {
+    var base = ASK_HINTS[i];
+    txt.textContent = base + longest(i);
+    tpt.textContent = '';
+    if (!txt.clientWidth) { txt.textContent = base; return; }
+    while (txt.scrollWidth > txt.clientWidth + 1 && size > 10) {
       size -= 1;
       txt.style.fontSize = size + 'px';
+      tpt.style.fontSize = size + 'px';
     }
+    txt.textContent = base;
   }
-  function paint() {
-    txt.textContent = ASK_HINTS[idx];
-    fit();
-    caret.style.visibility = on ? 'visible' : 'hidden';
+  function blink(v) {
+    on = v;
+    caret.style.opacity = v ? '1' : '0';
   }
-  paint(); /* 첫 화면부터 깜박이는 커서 */
-  /* 예시 문구 뒤 커서 깜박임(약 550ms 간격) — 입력 중 | 포커스 시 멈춤 */
-  setInterval(function () {
-    if (busy() || hint.classList.contains('out')) return;
-    on = !on;
-    caret.style.visibility = on ? 'visible' : 'hidden';
-  }, 550);
-  setInterval(function () {
-    if (busy()) return;
-    idx = (idx + 1) % ASK_HINTS.length;
+  function schedule(ms) {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(tick, ms);
+  }
+  /* 입력 중엔 멈추고, 끝말만 지운 뒤 깜박이는 커서만 남긴다(입력이 끝나면 다시 시작) */
+  function pauseClean() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    tpt.textContent = '';
+    ci = 0;
+    phase = 'rest';
+    blink(true);
+  }
+  function rotate() {
     hint.classList.add('out');
-    on = true;
     setTimeout(function () {
-      paint();
+      showHint((idx + 1) % ASK_HINTS.length);
       hint.classList.remove('out');
     }, 280);
-  }, 5600);   /* 한 문구를 5.6초 머물러 다 읽고 누를 수 있게 (기존 3.4초) */
+  }
+  function showHint(i) {
+    idx = i;
+    wi = 0;
+    ci = 0;
+    wordsDone = 0;
+    phase = 'rest';
+    txt.textContent = ASK_HINTS[i];
+    tpt.textContent = '';
+    fit(i);
+    blink(true);
+    schedule(700);
+  }
+  function tick() {
+    timer = null;
+    if (busy()) { pauseClean(); return; }
+    var list = words(idx);
+    var w = list[wi % list.length];
+    if (phase === 'rest') {
+      phase = 'typing';
+      ci = 0;
+      blink(true);
+      schedule(620 + Math.random() * 260);
+    } else if (phase === 'typing') {
+      ci += 1;
+      tpt.textContent = w.slice(0, ci);
+      blink(true);
+      if (ci < w.length) schedule(88 + Math.random() * 92);       /* 한 글자씩, 사람 타자 속도 */
+      else { phase = 'hold'; schedule(1150 + Math.random() * 420); } /* 다 쓴 뒤 잠깐 머뭇 */
+    } else if (phase === 'hold') {
+      phase = 'erasing';
+      schedule(120);
+    } else if (phase === 'erasing') {
+      ci -= 1;
+      tpt.textContent = ci > 0 ? w.slice(0, ci) : '';
+      blink(true);
+      if (ci > 0) schedule(42 + Math.random() * 34);               /* 지우는 건 더 빠르게 */
+      else { phase = 'gap'; schedule(340 + Math.random() * 180); }
+    } else {                                                       /* gap — 다음 끝말로 */
+      wordsDone += 1;
+      if (wordsDone >= 2) { rotate(); return; }                     /* 한 예시에 끝말 두 개면 다음 예시 */
+      wi = (wi + 1) % list.length;
+      phase = 'typing';
+      ci = 0;
+      schedule(320);
+    }
+  }
+  showHint(0); /* 첫 화면부터 커서가 깜박이며 타자 시작 */
+  /* 타자 치는 동안엔 커서 고정, 다 쓴 뒤·쉬는 동안엔 약 530ms로 깜박임 */
+  setInterval(function () {
+    if (busy()) return;
+    if (phase === 'typing' || phase === 'erasing') return;
+    blink(!on);
+  }, 530);
+  /* 입력이 끝나거나(값이 비워지거나) 포커스가 빠지면 이어서 다시 친다 */
+  var vin = document.getElementById('v-input');
+  function resumeSoon() {
+    if (!vin || vin.value || timer) return;
+    if (hint.classList.contains('out')) return;
+    if (document.activeElement === vin) return;
+    schedule(520);
+  }
+  if (vin) {
+    vin.addEventListener('input', resumeSoon);
+    vin.addEventListener('blur', resumeSoon);
+  }
+  document.addEventListener('visibilitychange', resumeSoon);
+  /* 예시 문구 교체는 tick 안에서 — 끝말 두 개를 다 쓴 뒤 다음 예시로 넘어간다 */
 })();
 
 updateReportPreview();
