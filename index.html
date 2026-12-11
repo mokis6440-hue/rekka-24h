@@ -13257,6 +13257,147 @@
     background: none; border: 0; padding: 0 10px; border-radius: 0;
     color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 0 7px rgba(0, 0, 0, .85), 0 2px 12px rgba(0, 0, 0, .7);
   }
+
+  /* ══════════════════════════════════════════════════════════════════
+     v517 — 📖 메뉴 팝업 전체 화면 · 15칸 · 하단 박스 규격 통일
+     ══════════════════════════════════════════════════════════════════ */
+  body.bf-panel-open #below-fold {
+    left: 0; top: 0; transform: none;
+    width: 100vw; height: 100vh; height: 100dvh; max-height: none;
+    border: none; border-radius: 0;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px calc(18px + env(safe-area-inset-bottom, 0px));
+    background: #fff;
+    overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  }
+  body.bf-panel-open #below-fold > *:not(.bf-grid) { flex: 0 0 auto; }
+  body.bf-panel-open .bf-panel-x {
+    position: fixed; right: 10px; top: calc(9px + env(safe-area-inset-top, 0px));
+    margin: 0; float: none; width: 38px; height: 38px; font-size: 17px;
+    background: #fff; border: 1.5px solid #cbd5e1; box-shadow: 0 3px 10px rgba(15,23,42,.16);
+  }
+  body.bf-panel-open .bf-head { margin: 0 0 9px; padding: 12px 13px; font-size: 14px; border-radius: 13px; }
+  body.bf-panel-open .bf-head b { font-size: 15px; }
+  body.bf-panel-open .bf-head span { font-size: 12px; }
+  body.bf-panel-open #below-fold { display: flex !important; flex-direction: column; }
+  body.bf-panel-open .bf-grid { gap: 7px; margin-bottom: 10px; flex: 1 1 auto !important; grid-auto-rows: minmax(76px, 1fr); align-content: stretch; }
+  body.bf-panel-open .bf-tile { min-height: 76px; padding: 10px 5px; font-size: 12.5px; border-radius: 14px; }
+  body.bf-panel-open .bf-tile .t-ico { font-size: 25px; }
+  body.bf-panel-open .bf-tile .t-sub { font-size: 9.5px; }
+  body.bf-panel-open .install-row { padding: 14px 12px; font-size: 15px; border-radius: 13px; }
+  body.bf-panel-open .prt-benefit-row { margin: 8px 0 0; padding: 14px 12px; font-size: 15px; border-radius: 13px; }
+  /* 맨 아래 이용약관 줄도 위 ✨ 박스와 같은 가로 꽉 찬 박스 · 큰 글씨 */
+  body.bf-panel-open .legal-row {
+    display: flex; flex-wrap: nowrap; justify-content: center; align-items: center;
+    gap: 7px; width: 100%; margin: 8px 0 0; padding: 14px 10px;
+    border: 1.6px dashed #cbd5e1; border-radius: 13px;
+    background-image: linear-gradient(#f8fafc, #f1f5f9);
+    font-size: 13.5px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.3;
+  }
+  body.bf-panel-open .legal-row a { color: #334155; border-bottom: none; font-weight: 900; }
+  body.bf-panel-open .legal-row i { color: #cbd5e1; }
+  body.bf-panel-open .legal-row button { font-size: 13.5px !important; font-weight: 900 !important; }
+  body.bf-panel-open .legal-row #rk-refresh-btn { color: #1d4ed8 !important; }
+
+  /* ══ v517 — 🚗 차량 사진 4면(전·후·좌·우) + 자동차등록증 ══ */
+  .cr4-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
+  .cr4-slot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; min-height: 84px; border: 1.5px dashed #cbd5e1; border-radius: 11px; background-image: linear-gradient(#fff, #f8fafc);
+    color: #64748b; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; overflow: hidden; padding: 0; }
+  .cr4-slot.filled { border-style: solid; border-color: #93c5fd; background: #eff6ff; }
+  .cr4-slot.doc { border-color: #f5c451; background-image: linear-gradient(#fffbeb, #fef3c7); color: #92400e; }
+  .cr4-slot img { width: 100%; height: 84px; object-fit: cover; display: block; }
+  .cr4-slot .c4-lbl { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 4px; background: rgba(15,23,42,.55); color: #fff; font-size: 10px; font-weight: 900; }
+  .cr4-slot .c4-ico { font-size: 21px; line-height: 1; }
+  .cr4-slot .c4-tx { font-size: 11px; font-weight: 900; letter-spacing: -0.3px; }
+  .cr4-slot .c4-del { position: absolute; right: 3px; top: 3px; width: 22px; height: 22px; border: none; border-radius: 50%;
+    background: rgba(15,23,42,.72); color: #fff; font-size: 11px; font-weight: 900; cursor: pointer; }
+  .cr4-note { margin: 6px 0 0; font-size: 10.5px; font-weight: 700; color: #64748b; line-height: 1.5; }
+  .rg-share-cta { display: block; width: 100%; margin: 8px 0 0; padding: 13px 10px; border: 1.6px solid #0284c7; border-radius: 12px;
+    background-image: linear-gradient(#eff6ff, #dbeafe); color: #0c4a6e; font-family: inherit; font-size: 13.5px; font-weight: 900;
+    letter-spacing: -0.3px; cursor: pointer; }
+  .rg-share-cta:active { transform: translateY(1px); }
+
+  /* ══ v517 — 📤 정비·폐차·보험사 보내기 창 ══ */
+  .vsh-sum { margin: 4px 0 8px; padding: 11px 12px; border: 1px solid #dbe7ef; border-radius: 12px; background: #f8fafc;
+    font-size: 12.5px; font-weight: 700; color: #0f172a; line-height: 1.6; }
+  .vsh-sum b { color: #0b5570; }
+  .vsh-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
+  .vsh-ph { position: relative; border-radius: 9px; overflow: hidden; border: 1px solid #dbe7ef; background: #f1f5f9; }
+  .vsh-ph img { width: 100%; height: 78px; object-fit: cover; display: block; }
+  .vsh-ph span { position: absolute; left: 0; right: 0; bottom: 0; padding: 1px 3px; background: rgba(15,23,42,.6);
+    color: #fff; font-size: 9.5px; font-weight: 900; text-align: center; }
+  .vsh-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 10px 0 5px;
+    font-size: 12.5px; font-weight: 900; color: #0f172a; }
+  .vsh-head span { font-size: 11px; font-weight: 800; color: #64748b; }
+  .vsh-extra { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 6px; }
+  .vsh-ex { position: relative; border-radius: 9px; overflow: hidden; border: 1px solid #dbe7ef; }
+  .vsh-ex img { width: 100%; height: 78px; object-fit: cover; display: block; }
+  .vsh-ex button { position: absolute; right: 2px; top: 2px; width: 21px; height: 21px; border: none; border-radius: 50%;
+    background: rgba(15,23,42,.72); color: #fff; font-size: 10.5px; font-weight: 900; cursor: pointer; }
+  .vsh-ex-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 78px;
+    border: 1.5px dashed #93c5fd; border-radius: 9px; background: #eff6ff; color: #1d4ed8; font-family: inherit;
+    font-size: 11px; font-weight: 900; cursor: pointer; }
+  .vsh-acts { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
+  .vsh-go { padding: 14px 10px; border: none; border-radius: 12px; background-image: linear-gradient(135deg, #0284c7, #0369a1);
+    color: #fff; font-family: inherit; font-size: 14px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(2,132,199,.25); }
+  .vsh-row2 { display: flex; gap: 6px; }
+  .vsh-row2 button { flex: 1; padding: 11px 6px; border: 1.5px solid #cbd5e1; border-radius: 11px; background: #fff;
+    color: #334155; font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer; }
+  .vsh-note { margin: 9px 0 0; font-size: 10.5px; font-weight: 600; color: #94a3b8; line-height: 1.6; }
+
+  /* ══ v517 — 🚚 법인·물류 소속 기사 다중 관제 ══ */
+  .flm-sum { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 7px; }
+  .flm-sum i { font-style: normal; padding: 4px 8px; border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0;
+    font-size: 11px; font-weight: 900; color: #334155; }
+  .flm-sum i.on { background: #ecfdf5; border-color: #86efac; color: #047857; }
+  .flm-sum i.off { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+  .flm-map { position: relative; height: 230px; border-radius: 12px; border: 1px solid #cbd5e1; overflow: hidden;
+    background: #dbeafe; margin-bottom: 8px; }
+  .flm-map .flm-mapmsg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding: 12px; text-align: center; font-size: 11.5px; font-weight: 800; color: #475569; line-height: 1.6; }
+  .flm-list { display: flex; flex-direction: column; gap: 7px; }
+  .flm-card { padding: 10px 11px; border: 1.5px solid #dbe7ef; border-radius: 12px; background: #fff; }
+  .flm-card.on { border-color: #86efac; box-shadow: 0 0 0 2px rgba(34,197,94,.10) inset; }
+  .flm-top { display: flex; align-items: center; gap: 6px; }
+  .flm-top b { font-size: 14px; font-weight: 900; color: #0f172a; letter-spacing: -0.3px; }
+  .flm-top .flm-st { margin-left: auto; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 900;
+    background: #f1f5f9; color: #64748b; }
+  .flm-top .flm-st.on { background: #dcfce7; color: #15803d; }
+  .flm-top .flm-st.off { background: #fee2e2; color: #b91c1c; }
+  .flm-info { margin-top: 3px; font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.5; }
+  .flm-loc { margin-top: 3px; font-size: 11.5px; font-weight: 800; color: #0b5570; line-height: 1.5; }
+  .flm-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .flm-btn { flex: 1 1 30%; padding: 9px 4px; border: 1.4px solid #93c5fd; border-radius: 9px; background: #eff6ff;
+    color: #1e40af; font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; white-space: nowrap; }
+  .flm-btn.em { border-color: #fca5a5; background-image: linear-gradient(#fef2f2, #fee2e2); color: #b91c1c; }
+  .flm-btn.map { border-color: #86efac; background-image: linear-gradient(#ecfdf5, #d1fae5); color: #047857; }
+  .flm-btn:active { transform: translateY(1px); }
+  .flm-sw { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; padding: 8px 10px; border-radius: 999px;
+    border: 1.4px solid #cbd5e1; background: #f8fafc; color: #475569; font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer; }
+  .flm-sw.on { border-color: #22c55e; background: #dcfce7; color: #15803d; }
+  .flm-sw i { width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; }
+  .flm-sw.on i { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.2); }
+  .flm-empty { padding: 16px 12px; border: 1.5px dashed #cbd5e1; border-radius: 12px; background: #f8fafc;
+    text-align: center; font-size: 12px; font-weight: 700; color: #64748b; line-height: 1.7; }
+  .flm-linkbox { margin-top: 6px; padding: 8px 9px; border: 1px dashed #93c5fd; border-radius: 9px; background: #f0f9ff;
+    font-size: 10.5px; font-weight: 700; color: #0c4a6e; word-break: break-all; line-height: 1.5; }
+  .flm-linkbox b { display: block; font-size: 11px; color: #075985; margin-bottom: 2px; }
+  .flm-inc { margin-top: 6px; padding: 8px 9px; border: 1px solid #e2e8f0; border-radius: 9px; background: #fafafa;
+    font-size: 11px; font-weight: 700; color: #334155; white-space: pre-wrap; line-height: 1.55; }
+  /* 기사 위치공유 페이지(?flshare=1) */
+  .fls-wrap { position: fixed; inset: 0; z-index: 300; overflow-y: auto; padding: calc(18px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px));
+    background: linear-gradient(160deg, #eff6ff 0%, #f8fafc 55%, #fff 100%); }
+  .fls-card { max-width: 460px; margin: 0 auto; padding: 16px 15px; border: 1.6px solid #93c5fd; border-radius: 18px; background: #fff;
+    box-shadow: 0 14px 34px rgba(15,23,42,.16); }
+  .fls-ttl { display: block; font-size: 16px; font-weight: 900; color: #0f172a; letter-spacing: -0.4px; }
+  .fls-sub { display: block; margin-top: 5px; font-size: 12px; font-weight: 700; color: #475569; line-height: 1.6; }
+  .fls-big { display: block; width: 100%; margin: 14px 0 8px; padding: 18px 10px; border: none; border-radius: 14px;
+    font-family: inherit; font-size: 17px; font-weight: 900; letter-spacing: -0.4px; cursor: pointer;
+    background-image: linear-gradient(135deg, #22c55e, #15803d); color: #fff; box-shadow: 0 6px 16px rgba(34,197,94,.3); }
+  .fls-big.off { background-image: linear-gradient(135deg, #f87171, #b91c1c); box-shadow: 0 6px 16px rgba(185,28,28,.25); }
+  .fls-state { display: block; margin-top: 6px; font-size: 12px; font-weight: 800; color: #334155; line-height: 1.6; }
+  .fls-note { display: block; margin-top: 10px; font-size: 11px; font-weight: 600; color: #94a3b8; line-height: 1.65; }
 </style>
 </head>
 <body class="booting tv-mode">
@@ -13822,11 +13963,14 @@
     <button type="button" class="bf-panel-x" onclick="toggleBelowFold(false)" aria-label="사용방법 패널 닫기">✕</button>
     <!-- ══ v491 — 하단 메뉴 박스: 모든 품목을 한눈에 (버튼을 누르면 바로 실행) ══ -->
     <p class="bf-head"><b>📖 앱 사용방법 · 기능별 실행 · 개선문의</b><span>품목을 누르면 <b>핵심 사용방법 안내</b>가 먼저 나오고, 안내 카드의 단계・용도를 눌러 <b>▶ 로 바로 실행</b>합니다 · <b>불편사항·개선사항은 피드백해 주세요</b></span></p>
+    <!-- v517 — 3×5 = 15칸 (빈칸 없이 균형) · 📤 차량정보 보내기 · 🏢 물류 관제 추가 -->
     <div class="bf-grid" id="bf-grid" role="group" aria-label="전체 메뉴 사용방법 안내">
       <button type="button" class="bf-tile hot" id="cust-reg-btn" onclick="openBfGuide('cust')" aria-label="내 차 등록 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🚗</span><span class="t-tx">내 차 등록</span><span class="t-badge" id="cust-reg-badge" hidden>등록됨</span></button>
+      <button type="button" class="bf-tile has-sub" id="share-cta" onclick="openCarShare()" aria-label="내 차 정보 보내기 — 정비·폐차·보험사로 차량 사진과 등록증을 한 번에 전송"><span class="t-ico" aria-hidden="true">📤</span><span class="t-tx">내 차 정보</span><span class="t-sub">정비·폐차·보험사</span></button>
       <button type="button" class="bf-tile hot" id="partner-reg-btn" onclick="openBfGuide('partner')" aria-label="업체·고객등록 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🏢</span><span class="t-tx">업체·고객등록</span></button>
       <button type="button" class="bf-tile" onclick="openBfGuide('search')" aria-label="업체 검색 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🔍</span><span class="t-tx">업체 검색</span></button>
       <button type="button" class="bf-tile" id="fleet-cta" onclick="openBfGuide('fleet')" aria-label="법인·물류 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🚚</span><span class="t-tx">법인·물류</span></button>
+      <button type="button" class="bf-tile has-sub" id="flm-cta" onclick="openFleetMap()" aria-label="물류회사 소속 기사 100명 다중 위치 관제 — 회사 코드로 로그인 후 관제"><span class="t-ico" aria-hidden="true">🏢</span><span class="t-tx">물류 관제</span><span class="t-sub">소속 기사 위치</span></button>
       <button type="button" class="bf-tile has-sub" id="loc-cta" onclick="openBfGuide('loc')" aria-label="실시간 위치 사용방법 안내 — 위치 기반"><span class="t-ico" aria-hidden="true">📍</span><span class="t-tx">실시간 위치</span><span class="t-sub">위치 기반</span></button>
       <button type="button" class="bf-tile has-sub calc" id="calc-cta" onclick="openBfGuide('doc')" aria-label="렉카차 전용 표준요금계산서·동의서 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🧮</span><span class="t-tx">렉카차 전용</span><span class="t-sub">표준요금계산서·동의서</span></button>
       <button type="button" class="bf-tile" onclick="openBfGuide('cam')" aria-label="만능 카메라 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">📷</span><span class="t-tx">만능 카메라</span></button>
@@ -13849,6 +13993,19 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico">📄</span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v517-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#eff6ff;border:1.5px solid #93c5fd;">
+            <b style="font-size:13.5px;color:#0c4a6e;">🆕 2026-12-12 최신 기능 (v517)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#1e293b;">
+              <li><b>🏢 물류 관제</b> — 물류회사 대표·관리자가 회사 코드로 소속 기사 <b>100명 이상</b>의 연락처·차량번호·실시간 위치를 자기 회사 지도/명단에서 보고, 기사별 <b>위치공유 ON/OFF</b>·전용 링크를 보냅니다. 사고 차는 <b>🚨 긴급출동 · 📞 통화/📍 위치·사진 요청 · 🗺️ 근처 공업사·병원 · 📋 사고·정산 기록</b> 4단계로 처리합니다.</li>
+              <li><b>🚗 차량 사진 4면 + 자동차등록증</b> — 내 차·법인 차량 모두 <b>전면·후면·좌측면·우측면</b>과 등록증이 기본 등록입니다.</li>
+              <li><b>📤 정비·폐차·보험사로 내 정보 보내기</b> — 등록증·4면·현재 위치 + <b>사고·현장 추가 사진(최대 10장)</b>을 카톡·문자·복사로 한 번에.</li>
+              <li><b>📖 메뉴 팝업</b> — 사용방법·기능별 실행 창을 <b>전체 화면</b>으로 키우고 <b>3×5 = 15칸</b>을 빈칸 없이 채웠습니다. 맨 아래 이용약관 줄도 위 박스와 같은 규격입니다.</li>
+              <li>📇 명함 연락처 저장 · 🚛 출동회원 세부 업종(소분류) · 🛡️ 전국 17개 시·도 관제 · 🌐 외국어 한글 통역.</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="calc-box">
           
@@ -14861,10 +15018,21 @@
         <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openPartnerRegCam();">📷 사진 한 장으로 업체·고객등록</button><button type="button" class="gd-act" onclick="closeGuideSheet();openPartnerReg();">🏢 등록 화면만 열기</button></div>
         <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openPrtBenefit('guide');">✨ 무료 입점 4단계 보기</button></div>
       </div>
-      <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
-        <b>3. 🏢 법인·물류 차량 관리</b><br>
-        회사 코드로 들어가 수백 대 차량을 한 번에 등록하고, <b>🛡️ 관리자 상황판</b>에서 접수·출동 위치를 확인합니다.
-        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openFleet();">🏢 법인·물류 관리 열기</button></div>
+      <div style="padding:11px 12px;border-radius:12px;background:#f0fdfa;border:1px solid #99f6e4;">
+        <b>3. 🚚 법인·물류 — 회사 코드로 소속 기사 100명 다중 관제</b><br>
+        • <b>회사 공간 열기</b>: 회사 코드 + PIN → 우리 회사 차량만 보입니다(다른 회사·일반 개인 고객은 안 보임).<br>
+        • <b>📋 여러 대 한 번에 등록</b>: 엑셀(CSV) 붙여넣기로 <b>100대·수백 대</b>도 한 번에. 차량번호·차종/톤수·기사명·연락처.<br>
+        • <b>📡 소속 기사 관제</b>: 우리 회사 차량 전부를 <b>지도 + 명단</b>으로 한눈에. 기사별 <b>위치공유 ON/OFF</b>를 누르면 그 차의 <b>전용 링크</b>가 생기고, <b>📍 위치·사진 요청</b>으로 기사님께 문자를 보내면 링크에서 [ON]을 누른 폰이 <b>20초마다</b> 위치를 보냅니다(🟢 수신 · 🔴 꺼둠 · ⏱ 마지막 수신).<br>
+        • <b>사고 난 차 카드의 4단계</b> — ① <b>🚨 이 위치로 긴급출동</b>: 기사 GPS 위치·차량번호·톤수·연락처가 <b>자동으로 채워진 채</b> 출동 접수 화면이 열립니다(내용 확인 후 접수 버튼 한 번). ② <b>📞 기사 통화</b> · <b>📍 위치·사진 요청</b>. ③ <b>🗺️ 근처 공업사·병원</b>: 그 위치 기준 가까운 공업사·정비소·병원을 바로 조회. ④ <b>📋 사고·정산 기록</b>: 날짜·위치·조치 메모를 차량별로 저장·확인.<br>
+        • <b>🛡️ 관리자 상황판</b>: 접수·배차(15→25→35km)·수락·완료를 3분 텀으로 확인. <b>현장 완료</b>는 사진·키로스·금액 메모와 함께 서버에 자동 백업.<br>
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openFleet();">🏢 법인·물류 관리 열기</button><button type="button" class="gd-act" onclick="closeGuideSheet();openFleetMap();">📡 소속 기사 관제 열기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;">
+        <b>3-2. 🚗→📤 내 차 등록 · 정비·폐차·보험사로 내 정보 보내기</b><br>
+        • <b>🚗 내 차 등록</b>: <b>자동차등록증</b>을 카메라로 대면 초록불이 켜지며 <b>자동으로 찍혀</b> 차량번호·차종·소유자·연식이 채워집니다. 함께 <b>차량 실사 사진 4면(전면·후면·좌측면·우측면)</b>을 기본으로 등록합니다 — 정비·수리·<b>폐차</b>·보험 청구 때 그대로 쓰는 사진입니다.<br>
+        • <b>📤 정비·폐차·보험사로 내 정보 보내기</b>: 차량번호·차종·연락처·<b>자동차등록증</b>·<b>4면 사진</b>·<b>현재 위치</b>가 한 세트로 묶입니다. 현장에서 <b>📷 사고·현장 사진을 바로 찍어(최대 10장)</b> 더하고, <b>카톡·문자·복사</b>로 한 번에 전송합니다.<br>
+        • 📇 <b>명함</b>을 찍으면 이름·회사·연락처를 읽어 연락처로 저장합니다.<br>
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openCustReg();">🚗 내 차 등록 열기</button><button type="button" class="gd-act go" onclick="closeGuideSheet();openCarShare();">📤 내 차 정보 보내기</button></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
         <button type="button" onclick="closeGuideSheet();openCustReg();" style="padding:11px;border:none;border-radius:11px;background:#1d4ed8;color:#fff;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;">🚗 내 차 등록 열기</button>
@@ -14885,7 +15053,7 @@
         <button type="button" class="gd-cat" data-cat="요금·서류" onclick="rkGuideCatSet('요금·서류')">🧮 요금·서류</button>
         <button type="button" class="gd-cat" data-cat="설치·화면" onclick="rkGuideCatSet('설치·화면')">📲 설치·화면</button>
       </div>
-      <div id="gd-all-cnt" style="font-size:12px;font-weight:800;color:#1d4ed8;">총 105가지 · 항목을 누르면 바로 실행합니다.</div>
+      <div id="gd-all-cnt" style="font-size:12px;font-weight:800;color:#1d4ed8;">총 110가지 · 항목을 누르면 바로 실행합니다.</div>
       <div id="gd-all-list" style="display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow-y:auto;padding-right:2px;"></div>
       <button type="button" class="gd-act warn" onclick="guideToFeedback();" style="width:100%;justify-content:center;">💬 불편사항·개선사항은 피드백해 주세요 — 개선문의 보내기</button>
     </div>
@@ -15012,6 +15180,10 @@ var RK_GUIDE_105 = [
   ['출동자·업체', '고객 검색 시 내 업체 자동 추천 노출', '고객이 "부산 윙바디" 등 검색 시 활동지역·업종 매칭', ''],
   ['출동자·업체', '차량 정보 창(출동 접수 창) 바로 열기', '"차량 정보 입력 창" 말하면 현장 접수 패널 오픈', 'ask:차량 정보 입력 창'],
 
+  ['법인·관리', '🏢 물류 관제 — 소속 기사 100명 위치·연락처 한 화면', '회사 코드로 들어가 우리 회사 차량 전부를 지도·명단으로 보고, 기사별 위치공유 ON/OFF·전용 링크·사고 4단계(긴급출동·통화/위치사진·근처 공업사병원·사고정산 기록)를 씁니다.', 'fn:openFleetMap'],
+  ['법인·관리', '📍 기사 위치공유 켜기 · 위치·사진 요청 문자', '관제에서 ON을 누르면 차량 전용 링크가 생기고, 기사가 링크에서 ON을 누르면 20초마다 위치가 관제로 옵니다. OFF면 즉시 멈춥니다.', 'fn:openFleetMap'],
+  ['법인·관리', '🚗 내 차 사진 4면(전·후·좌·우) + 자동차등록증', '내 차 등록에서 등록증을 찍으면 자동 입력되고, 전면·후면·좌측면·우측면 사진이 기본 등록됩니다. 정비·폐차·보험 청구에 그대로 씁니다.', 'fn:openCustReg'],
+  ['법인·관리', '📤 정비·폐차·보험사로 내 차 정보 보내기', '등록증·4면 사진·현재 위치에 사고·현장 추가 사진(최대 10장)을 더해 카톡·문자·복사로 한 번에 전송합니다.', 'fn:openCarShare'],
   ['법인·관리', '법인·물류 차량 관리 공간 열기', '발급받은 회사 코드로 접속해 보유 차량 전체 관리', 'fn:openFleet'],
   ['법인·관리', '새 법인·물류 회사 공간 직접 만들기', '물류사·운수사 담당자가 직접 회사 코드·공간 개설', 'fn:openFleet'],
   ['법인·관리', '법인 차량 수백 대 한 번에 일괄 등록', '차량번호 목록을 붙여넣어 여러 대를 동시에 등록', 'fn:openFleet'],
@@ -15199,10 +15371,14 @@ var BF_GUIDE = {
     stepActs: [
       function () { try { openCustReg(); setTimeout(function () { try { rkOcrPick('cust', 'cam'); } catch (e) {} }, 350); } catch (e2) { try { openCustReg(); } catch (e3) {} } },
       function () { try { openCustReg(); setTimeout(function () { try { rkManualToggle('cust'); } catch (e) {} }, 260); } catch (e2) {} },
+      function () { try { openCustReg(); setTimeout(function () { try { rkCarPhotoPick('front', 'cam'); } catch (e) {} }, 300); } catch (e2) {} },
       function () { try { custSendNow(); } catch (e) {} }
     ],
-    steps: ['차량등록증을 카메라로 찍으면 차량번호·차종이 자동으로 채워져요.', '사진이 없으면 직접 입력해도 됩니다(차량번호·차종·연락처 필수).', '저장한 뒤 📍 내 위치 보내기로 바로 출동을 접수할 수 있어요.'],
-    tip: '차량 정보는 이 폰에만 저장되고 서버로 보내지 않습니다.', run: function () { openCustReg(); }},
+    steps: ['자동차등록증을 카메라로 대면 초록불이 켜지며 자동으로 찍혀 차량번호·차종·소유자·연식이 채워져요.',
+            '차량 실사 사진 4면(전면·후면·좌측면·우측면)을 칸마다 찍어 두세요 — 정비·수리·폐차·보험 청구에 그대로 씁니다.',
+            '📤 정비·폐차·보험사로 내 정보 보내기로 등록증·4면·현재 위치를 한 세트로 카톡·문자 전송하고, 사고·현장 사진은 그 자리에서 더 찍어 넣습니다.',
+            '저장한 뒤 📍 내 위치 보내기로 바로 출동을 접수할 수 있어요.'],
+    tip: '차량 정보와 사진은 이 폰에만 저장되고(서버 미전송) 보내기를 누를 때만 나갑니다.', run: function () { openCustReg(); }},
   partner: {ico: '🏢', name: '업체·고객등록', sum: '사업자등록증·자동차등록증 사진 한 장으로 등록하면, 내 가게 광고가 4단계로 확장됩니다.',
     stepActs: [
       function () { try { openPartnerRegCam(); } catch (e) {} },
@@ -15225,14 +15401,20 @@ var BF_GUIDE = {
     ],
     steps: ['업종이나 상호를 입력해 주세요(예: 렉카, 정비, 식당).', '목록에서 가까운 순으로 보여 주는 업체를 골라 주세요.', '전화 걸기·길 안내를 바로 누르면 연결됩니다.'],
     tip: '내 위치를 기준으로 찾으므로 위치 권한을 허용해 주세요.', run: function () { openShopSearch(); }},
-  fleet: {ico: '🚚', name: '법인·물류', sum: '회사 코드로 법인·물류 차량 여러 대를 한 번에 관리합니다.',
+  fleet: {ico: '🚚', name: '법인·물류', sum: '회사 코드로 소속 기사 100명의 위치·연락처·차량번호를 한 화면에서 관제합니다.',
     stepActs: [
-      function () { try { openFleet(); } catch (e) {} },
+      function () { try { openFleetMap(); } catch (e) {} },
       function () { try { openFleet(); } catch (e) {} },
       function () { try { openFleet(); } catch (e) {} }
     ],
-    steps: ['회사 코드를 입력하면 그 회사 차량 목록이 열립니다.', '출동이 필요한 차량을 골라 번호판 뒷자리로 바로 요청해요.', '관리자 화면에서 배차·출동 내역을 확인할 수 있어요.'],
-    tip: '회사 코드는 사장님(1599-4984)께 받으시면 됩니다.', run: function () { openFleet(); }},
+    steps: ['회사 코드 + PIN으로 들어가면 우리 회사 차량만 보입니다(다른 회사·일반 개인 고객은 안 보임).',
+            '📋 여러 대 한 번에 등록으로 100대·수백 대도 CSV 붙여넣기로 한 번에 올립니다(차량번호·차종/톤수·기사명·연락처).',
+            '📡 소속 기사 관제에서 우리 회사 차량 전부를 지도·명단으로 봅니다. 기사별 위치공유 ON/OFF를 누르면 그 차 전용 링크가 생기고, 📍 위치·사진 요청 문자를 받은 기사가 링크에서 [ON]을 누르면 20초마다 위치가 옵니다.',
+            '사고 난 차 카드의 4단계 — 🚨 이 위치로 긴급출동(기사 GPS·차량번호·톤수·연락처 자동 채움) · 📞 기사 통화 / 📍 위치·사진 요청 · 🗺️ 근처 공업사·병원 · 📋 사고·정산 기록.',
+            '🛡️ 관리자 상황판에서 접수·배차(15→25→35km)·수락·완료를 확인하고, 현장 완료는 사진·키로스·금액 메모와 함께 서버에 자동 백업됩니다.'],
+    tip: '회사 코드는 회사 담당자에게 받으시면 됩니다. 위치는 기사 폰이 링크에서 ON일 때만 오고, 관제에서 OFF로 끄면 즉시 멈춥니다. · 일반 개인 고객은 관제에 나오지 않습니다.',
+    run: function () { openFleetMap(); },
+    alt: {label: '🏢 차량 관리', run: function () { openFleet(); }}},
   loc: {ico: '📍', name: '실시간 위치', sum: '기사님 위치를 보고, 내 위치를 보내 출동을 접수합니다.',
     picks: [
       {k: 'now', no: '1', ico: '📍', t: '현재 내 위치 보내기 (즉시 출동 접수)', d: '지금 있는 곳으로 바로 출동 접수', runLabel: '내 위치 즉시 접수', run: function () { rkLocNowSend(); }},
@@ -15840,22 +16022,22 @@ function bfgFeedback() {
       <span class="rg-telbox-hint">고객 전화번호는 <b>필수</b>입니다 · 사진으로 자동 입력되고, 여기 적으면 아래 수동 입력칸에도 같이 들어갑니다.</span>
     </div>
 
-    <!-- v71(#30144) — 🚗 차량 사진 1~4장 (캔버스로 압축해 이 폰에만 저장) -->
+    <!-- ══ v517 — 🚗 차량 실사 사진 4면(전·후·좌·우) + 자동차등록증 기본 등록 ══ -->
     <div class="rg-photo" id="cr-photo">
       <div class="rg-photo-head">
-        <span class="rg-photo-ttl">🚗 차량 사진</span>
-        <span class="rg-photo-n" id="cr-photo-n">0/4</span>
-        <span class="rg-photo-sub">앞·뒤·번호판 (1~4장)</span>
+        <span class="rg-photo-ttl">🚗 차량 사진 4면 · 자동차등록증</span>
+        <span class="rg-photo-n" id="cr-photo-n">0/5</span>
+        <span class="rg-photo-sub">전·후·좌·우 + 등록증</span>
       </div>
-      <p class="rg-photo-guide">🚗 <b>차량은 자동차 사진</b> · 🏢 <b>업체는 매장 실사 사진</b> (1~4장)</p>
-      <div class="rg-photo-grid" id="cr-photo-grid"></div>
+      <p class="rg-photo-guide">정비·수리·<b>폐차</b>·보험 청구 때 <b>그대로 쓰는 사진</b>입니다. 네 면을 찍어 두시면 견적이 빨라져요.</p>
+      <div class="cr4-grid" id="cr-photo-grid"></div>
       <div class="rg-photo-btns">
         <button type="button" class="rg-photo-btn" id="cr-photo-cambtn" onclick="rkPhotoPick('cust','cam')">📷 카메라로 촬영</button>
         <button type="button" class="rg-photo-btn gal" id="cr-photo-galbtn" onclick="rkPhotoPick('cust','gal')">🖼️ 갤러리에서 찾기</button>
       </div>
-      <input type="file" class="rg-file" id="cr-photo-cam" accept="image/*" capture="environment" onchange="rkPhotoFile(this,'cust')" aria-label="차량 사진 카메라 촬영">
-      <input type="file" class="rg-file" id="cr-photo-gal" accept="image/*" multiple onchange="rkPhotoFile(this,'cust')" aria-label="갤러리에서 차량 사진 선택">
-      <span class="rg-photo-tip">사진은 이 폰에만 저장되고 서버로 보내지 않습니다 · 압축해 보관(긴 변 640px)</span>
+      <input type="file" class="rg-file" id="cr-photo-cam" accept="image/*" capture="environment" onchange="rkCarPhotoFile(this,'cam')" aria-label="차량 사진 카메라 촬영">
+      <input type="file" class="rg-file" id="cr-photo-gal" accept="image/*" multiple onchange="rkCarPhotoFile(this,'gal')" aria-label="갤러리에서 차량 사진 선택">
+      <p class="cr4-note">📄 <b>자동차등록증</b>을 찍으면 차량번호·차종이 자동으로 채워지고, 그 사진도 함께 보관됩니다.<br>사진은 이 폰에만 저장되고(긴 변 640px 압축) 서버로 보내지 않습니다. <b>📤 정비·폐차·보험사로 내 정보 보내기</b> 때만 한 세트로 묶여 전송됩니다.</p>
     </div>
 
     <!-- v71(#30161 · #30166) — 처음에는 입력칸을 접어 두고, 필요할 때 ✏️ 수동으로 입력하기로 편다 -->
@@ -16340,6 +16522,42 @@ function bfgFeedback() {
   </div>
 </div>
 
+<!-- ══ v517 📤 정비·폐차·보험사로 내 정보(차량) 보내기 — 등록증·4면 사진·현장 추가 사진을 한 세트로 ══ -->
+<div class="reg-sheet" id="veh-share-sheet" role="dialog" aria-modal="true" aria-labelledby="vsh-title" hidden onclick="if (event.target === this) closeVehShare()">
+  <div class="rg-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="vsh-title">📤 정비·폐차·보험사로 내 정보 보내기</h3>
+      <button type="button" class="rg-x" onclick="closeVehShare()" aria-label="차량 정보 보내기 창 닫기">✕</button>
+    </div>
+    <p class="rg-sub">차량번호·차종·연락처·<b>자동차등록증</b>·<b>차량 4면 사진</b>·<b>현재 위치</b>가 한 세트로 묶여 카톡·문자·복사로 바로 전송됩니다. 사고·현장 사진은 아래에서 <b>바로 찍어 더할 수 있어요.</b></p>
+    <div class="vsh-sum" id="vsh-sum">불러오는 중…</div>
+    <div class="vsh-head"><b>📷 등록된 차량 사진</b><span id="vsh-ph-n">0장</span></div>
+    <div class="vsh-photos" id="vsh-photos"></div>
+    <div class="vsh-head"><b>📷 사고·현장 추가 사진</b><span id="vsh-extra-n">0/10</span></div>
+    <div class="vsh-extra" id="vsh-extra"></div>
+    <div class="vsh-row2">
+      <button type="button" onclick="vshExtraPick('cam')">📷 바로 촬영</button>
+      <button type="button" onclick="vshExtraPick('gal')">🖼️ 갤러리에서</button>
+      <button type="button" onclick="vshExtraDelAll()">🗑 비우기</button>
+    </div>
+    <input type="file" class="rg-file" id="vsh-cam" accept="image/*" capture="environment" onchange="vshExtraFile(this)" aria-label="사고·현장 사진 촬영">
+    <input type="file" class="rg-file" id="vsh-gal" accept="image/*" multiple onchange="vshExtraFile(this)" aria-label="사고·현장 사진 선택">
+    <div class="vsh-acts">
+      <button type="button" class="vsh-go" onclick="vshShare()">📤 카톡·문자로 사진까지 한 번에 보내기</button>
+      <div class="vsh-row2">
+        <button type="button" onclick="vshCopy()">📋 내용 복사</button>
+        <button type="button" onclick="vshSms()">📩 문자로 보내기</button>
+      </div>
+      <div class="vsh-row2">
+        <button type="button" onclick="vshSavePhotos()">💾 사진 저장</button>
+        <button type="button" onclick="vshRegCar()">✏️ 차량 정보 수정</button>
+      </div>
+    </div>
+    <p class="vsh-note" id="vsh-note">🔒 보내는 것은 이 화면에서 직접 공유·문자를 누를 때만 나갑니다. 사진은 이 폰에 있고 서버에 올라가지 않습니다(법인·물류 차량은 회사 공간 보관).</p>
+  </div>
+</div>
+
 <!-- ══ v79 🏢 법인·물류 차량 관리 — 회사 코드로 자기 회사 차량만 · 수백 대 일괄 등록 · 출동 요청 · 현장 완료 백업 ══ -->
 <div class="reg-sheet" id="rk-fleet-sheet" role="dialog" aria-modal="true" aria-labelledby="fl-title" hidden onclick="if (event.target === this) closeFleet()">
   <div class="rg-card fl-card" role="document">
@@ -16426,6 +16644,7 @@ function bfgFeedback() {
       </div>
       <div class="fl-acts">
         <button type="button" class="fl-act" id="fl-board-btn" onclick="flBoardToggle()">🛡️ 관리자 상황판 <span id="fl-board-badge" class="fl-badge" hidden>0</span></button>
+        <button type="button" class="fl-act" id="fl-map-btn" onclick="flMapOpen()">📡 소속 기사 관제 <span style="font-size:10px;opacity:.75;">위치</span></button>
       </div>
       <div class="fl-board" id="fl-board" hidden>
         <div class="bd-ttl">🛡️ 관리자 상황판 <span id="fl-board-sum">출동 0건</span></div>
@@ -16481,22 +16700,47 @@ function bfgFeedback() {
         </div>
 
         <div class="fl-sec">
-          <b class="fsec-ttl">📷 차량 사진 <span id="fl-add-phn">0/2</span></b>
+          <b class="fsec-ttl">📷 자동차등록증 · 차량 사진 4면 <span id="fl-add-phn">0/5</span></b>
+          <span class="fp-sub" style="display:block;margin:-2px 0 5px;">정비·수리·<b>폐차</b>·보험 청구 때 그대로 쓰는 사진입니다. 전·후·좌·우 네 면을 차체가 다 보이게 찍어 주세요.</span>
           <div class="fl-slots">
+            <div class="fl-slot">
+              <span class="fsl-ttl">📄 자동차등록증</span>
+              <div class="fsl-img" id="fl-slot-doc"><span>사진 없음</span></div>
+              <div class="fsl-btns">
+                <button type="button" onclick="flPhotoPick('doc','cam')">📷 찍기</button>
+                <button type="button" onclick="flPhotoPick('doc','gal')">🖼️ 앨범</button>
+              </div>
+            </div>
             <div class="fl-slot">
               <span class="fsl-ttl">전면 (번호판)</span>
               <div class="fsl-img" id="fl-slot-front"><span>사진 없음</span></div>
               <div class="fsl-btns">
-                <button type="button" onclick="flPhotoPick('front','cam')">📷 바로 찍기</button>
-                <button type="button" onclick="flPhotoPick('front','gal')">🖼️ 갤러리</button>
+                <button type="button" onclick="flPhotoPick('front','cam')">📷 찍기</button>
+                <button type="button" onclick="flPhotoPick('front','gal')">🖼️ 앨범</button>
               </div>
             </div>
             <div class="fl-slot">
-              <span class="fsl-ttl">측면 (차체·특장)</span>
-              <div class="fsl-img" id="fl-slot-side"><span>사진 없음</span></div>
+              <span class="fsl-ttl">후면</span>
+              <div class="fsl-img" id="fl-slot-rear"><span>사진 없음</span></div>
               <div class="fsl-btns">
-                <button type="button" onclick="flPhotoPick('side','cam')">📷 바로 찍기</button>
-                <button type="button" onclick="flPhotoPick('side','gal')">🖼️ 갤러리</button>
+                <button type="button" onclick="flPhotoPick('rear','cam')">📷 찍기</button>
+                <button type="button" onclick="flPhotoPick('rear','gal')">🖼️ 앨범</button>
+              </div>
+            </div>
+            <div class="fl-slot">
+              <span class="fsl-ttl">좌측면</span>
+              <div class="fsl-img" id="fl-slot-left"><span>사진 없음</span></div>
+              <div class="fsl-btns">
+                <button type="button" onclick="flPhotoPick('left','cam')">📷 찍기</button>
+                <button type="button" onclick="flPhotoPick('left','gal')">🖼️ 앨범</button>
+              </div>
+            </div>
+            <div class="fl-slot">
+              <span class="fsl-ttl">우측면</span>
+              <div class="fsl-img" id="fl-slot-right"><span>사진 없음</span></div>
+              <div class="fsl-btns">
+                <button type="button" onclick="flPhotoPick('right','cam')">📷 찍기</button>
+                <button type="button" onclick="flPhotoPick('right','gal')">🖼️ 앨범</button>
               </div>
             </div>
           </div>
@@ -16513,10 +16757,16 @@ function bfgFeedback() {
         <button type="button" class="fl-go small" onclick="flAddSave()">💾 차량 저장 (사진도 함께)</button>
         <span class="fl-state" id="fl-add-state" aria-live="polite"></span>
 
+        <input type="file" id="fl-ph-doc-cam" accept="image/*" capture="environment" hidden onchange="flPhotoFile(this,'doc')" aria-label="자동차등록증 촬영">
+        <input type="file" id="fl-ph-doc-gal" accept="image/*" hidden onchange="flPhotoFile(this,'doc')" aria-label="자동차등록증 선택">
         <input type="file" id="fl-ph-front-cam" accept="image/*" capture="environment" hidden onchange="flPhotoFile(this,'front')" aria-label="전면 사진 촬영">
         <input type="file" id="fl-ph-front-gal" accept="image/*" hidden onchange="flPhotoFile(this,'front')" aria-label="전면 사진 선택">
-        <input type="file" id="fl-ph-side-cam" accept="image/*" capture="environment" hidden onchange="flPhotoFile(this,'side')" aria-label="측면 사진 촬영">
-        <input type="file" id="fl-ph-side-gal" accept="image/*" hidden onchange="flPhotoFile(this,'side')" aria-label="측면 사진 선택">
+        <input type="file" id="fl-ph-rear-cam" accept="image/*" capture="environment" hidden onchange="flPhotoFile(this,'rear')" aria-label="후면 사진 촬영">
+        <input type="file" id="fl-ph-rear-gal" accept="image/*" hidden onchange="flPhotoFile(this,'rear')" aria-label="후면 사진 선택">
+        <input type="file" id="fl-ph-left-cam" accept="image/*" capture="environment" hidden onchange="flPhotoFile(this,'left')" aria-label="좌측면 사진 촬영">
+        <input type="file" id="fl-ph-left-gal" accept="image/*" hidden onchange="flPhotoFile(this,'left')" aria-label="좌측면 사진 선택">
+        <input type="file" id="fl-ph-right-cam" accept="image/*" capture="environment" hidden onchange="flPhotoFile(this,'right')" aria-label="우측면 사진 촬영">
+        <input type="file" id="fl-ph-right-gal" accept="image/*" hidden onchange="flPhotoFile(this,'right')" aria-label="우측면 사진 선택">
         <input type="file" id="fl-ocr-cam" accept="image/*" capture="environment" hidden onchange="flOcrFile(this)" aria-label="등록증·번호판 사진 촬영">
         <input type="file" id="fl-ocr-gal" accept="image/*" hidden onchange="flOcrFile(this)" aria-label="등록증 사진 선택">
       </div>
@@ -16525,6 +16775,27 @@ function bfgFeedback() {
       <div class="fl-list" id="fl-list"></div>
       <button type="button" class="fl-more" id="fl-more" onclick="flMore()" hidden>더 보기</button>
       <span class="fl-state" id="fl-state2" aria-live="polite"></span>
+    </div>
+
+    <!-- ══ v517 — 📡 소속 기사 다중 위치 관제 (회사 코드 전용 · 개인 고객 제외) ══ -->
+    <div id="fl-map" hidden>
+      <div class="fl-acts" style="margin-bottom:6px">
+        <button type="button" class="fl-act" onclick="flMapClose()">← 차량 목록</button>
+        <button type="button" class="fl-act" onclick="flMapRefresh(true)">🔄 위치 새로고침</button>
+      </div>
+      <div class="fl-h" style="margin:2px 0 4px"><b>📡 소속 기사 관제</b><span id="flm-upd">—</span></div>
+      <p class="rg-sub" style="margin:0 0 6px;">우리 회사 차량 <b>전부</b>의 위치를 한 화면에서 봅니다. 기사별 <b>위치공유 ON/OFF</b>와 고유 링크를 보내고, 사고 난 차는 <b>4단계 버튼</b>으로 바로 처리하세요. <b>일반 개인 고객은 나오지 않습니다.</b></p>
+      <div class="flm-sum" id="flm-sum"><i>불러오는 중…</i></div>
+      <div class="flm-map" id="flm-map"><div class="flm-mapmsg" id="flm-mapmsg">지도를 준비하고 있어요…</div></div>
+      <div class="fl-search" style="margin:0 0 6px">
+        <span class="fs-ico" aria-hidden="true">🔎</span>
+        <input id="flm-q" type="search" autocomplete="off" placeholder="차량번호 뒷자리 · 기사 이름" aria-label="관제 명단 검색" oninput="flMapRender()">
+      </div>
+      <div id="flm-incbox" hidden></div>
+      <div class="flm-list" id="flm-list"></div>
+      <button type="button" class="fl-more" id="flm-more" onclick="flMapMore()" hidden>더 보기</button>
+      <span class="fl-state" id="flm-state" aria-live="polite"></span>
+      <p class="rg-sub" style="margin:8px 0 0;font-size:11px;">🟢 수신 중 · 🔴 꺼둠 · ⏱ 20초마다 자동 새로고침. 위치는 기사 폰이 <b>링크에서 ON</b>일 때만 오고, 대표·관리자가 <b>OFF</b>로 끄면 즉시 멈춥니다.</p>
     </div>
 
     <!-- ③ 차량 선택 → 고장·출동 요청 -->
@@ -16543,6 +16814,7 @@ function bfgFeedback() {
       </div>
       <span class="fr-line" id="fl-v-mgr" style="display:block;margin:-2px 0 6px;font-size:10.5px;font-weight:800;color:#54718f"></span>
       <div class="fl-photos" id="fl-v-photos"></div>
+      <button type="button" class="rg-share-cta" id="fl-v-share" onclick="openFleetVehShare(flE('fl-v-no').textContent)">📤 정비·폐차·보험사로 이 차 정보 보내기</button>
       <div class="fl-h"><b>고장 내용</b><span>하나만 골라 주세요</span></div>
       <div class="fl-chiprow" id="fl-svc"></div>
       <div class="fl-h"><b>지금 있는 곳</b><span id="fl-geo-state"></span></div>
@@ -41948,6 +42220,26 @@ function respond(text) {
   try { if (typeof rkRtFixHeard === 'function') text = rkRtFixHeard(text) || text; } catch (eFixR) {}
   /* v76 — AI 두뇌가 대화 맥락을 이어 갈 수 있게 고객이 한 말을 남긴다(AI 가 넘긴 명령 실행 중은 뺀다) */
   try { if (typeof rkAiHistPush === 'function' && !rkAiInner) rkAiHistPush('user', text); } catch (eUh76) {}
+  /* v517 — "물류 관제" · "내 차 정보 보내기" 는 되묻지 않고 그 화면을 바로 연다 */
+  try {
+    var _v517c = String(text || '').replace(/\s+/g, '');
+    if (/(물류관제|기사관제|소속기사|기사위치|법인관제|물류회사관제)/.test(_v517c) && !/(닫|꺼|그만)/.test(_v517c)) {
+      awaiting = '';
+      var _v517ok = false;
+      try { _v517ok = openFleetMap(); } catch (e517a) { _v517ok = false; }
+      addBub('ai', _v517ok
+        ? '📡 소속 기사 관제를 열었습니다.\n회사 코드와 PIN을 넣으면 우리 회사 기사님들의 위치·연락처·차량번호가 지도와 명단에 나옵니다. 기사별 위치공유 ON/OFF와 기사 전용 링크도 여기서 보냅니다.'
+        : '📡 법인·물류 창을 열지 못했습니다. 잠시 뒤 다시 말씀해 주세요.');
+      return;
+    }
+    if (/(내차정보|차량정보|차정보|내차).{0,6}(보내|전송)|정비.{0,4}보내|폐차.{0,4}보내|보험사.{0,4}보내/.test(_v517c)) {
+      awaiting = '';
+      var _v517cok = false;
+      try { _v517cok = openCarShare(); } catch (e517b) { _v517cok = false; }
+      if (_v517cok) addBub('ai', '📤 정비·폐차·보험사로 내 정보 보내기 창을 열었습니다.\n등록증과 차량 4면 사진, 현재 위치가 한 세트로 묶이고, 사고·현장 사진은 📷로 더 찍어 넣을 수 있습니다.');
+      return;
+    }
+  } catch (e517c) {}
   var low = text.toLowerCase().replace(/\s+/g, ' ');
   /* v496 — 사용설명서·사용방법·이용방법 열어줘 → 화면 중앙 12개 타일 패널 */
   try {
@@ -45568,11 +45860,14 @@ function custSavedView() {
   if (c.memo) L.push('<span>메모 ' + custEsc(c.memo) + '</span>');
   var cphs = rkPhotoLoad('cust');
   if (cphs.length) {
-    L.push('<span class="rs-ph-n">📷 차량 사진 ' + cphs.length + '장</span>');
+    L.push('<span class="rs-ph-n">📷 차량 사진 4면·등록증 ' + cphs.length + '장</span>');
     L.push('<div class="rg-saved-photos">' + cphs.map(function (u, i) {
       return '<img src="' + u + '" alt="차량 사진 ' + (i + 1) + '" onclick="rkPhotoView(\'cust\',' + i + ')">';
     }).join('') + '</div>');
+  } else {
+    L.push('<span class="rs-ph-n" style="color:#b45309;">📷 차량 사진 4면이 아직 없습니다 — 등록하면 정비·폐차·보험사로 바로 보낼 수 있어요.</span>');
   }
+  L.push('<button type="button" class="rg-share-cta" onclick="openCarShare()">📤 정비·폐차·보험사로 내 정보 보내기</button>');
   body.innerHTML = L.join('');
 }
 
@@ -46789,6 +47084,10 @@ function rkOcrApplyText(text, kind, auto) {
 /* ── 🚗 차량 사진 1~4장 (압축해 이 폰에만) ──────────────────────────── */
 function rkPhotoLoad(kind) {
   try {
+    if (kind === 'cust') {
+      var all = rkCarPhotoAll();
+      if (all.length) return all;
+    }
     var a = JSON.parse(localStorage.getItem(RK_PH_KEY[kind] || '') || '[]');
     return Object.prototype.toString.call(a) === '[object Array]' ? a.slice(0, RK_PH_MAX) : [];
   } catch (e) { return []; }
@@ -46796,6 +47095,477 @@ function rkPhotoLoad(kind) {
 function rkPhotoStore(kind, arr) {
   try { localStorage.setItem(RK_PH_KEY[kind] || '', JSON.stringify(arr.slice(0, RK_PH_MAX))); return true; }
   catch (e) { return false; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   v517 — 🚗 내 차 사진 4면(전면·후면·좌측면·우측면) + 자동차등록증
+   정비·폐차·보험 청구에 그대로 쓰는 사진이라 '면'마다 이름을 붙여 보관한다.
+   (예전 1~4장 배열은 순서대로 전면·후면·좌측면·우측면으로 옮겨 온다)
+   ══════════════════════════════════════════════════════════════════════ */
+var RK_CAR5_KEY = 'rk_car_ph5_v1';
+var RK_CAR5_SLOTS = ['front', 'rear', 'left', 'right', 'doc'];
+var RK_CAR5_LABEL = {front: '전면', rear: '후면', left: '좌측면', right: '우측면', doc: '자동차등록증'};
+var RK_CAR5_ICON = {front: '🚗', rear: '🚙', left: '↔️', right: '↔️', doc: '📄'};
+var rkCarPickSlot = '';
+function rkCarPhotoDoc() {
+  var o = null, out = {};
+  try { o = JSON.parse(localStorage.getItem(RK_CAR5_KEY) || '{}'); } catch (e) { o = null; }
+  if (!o || typeof o !== 'object') o = {};
+  var legacy = [];
+  try {
+    legacy = JSON.parse(localStorage.getItem(RK_PH_KEY.cust) || '[]');
+    if (Object.prototype.toString.call(legacy) !== '[object Array]') legacy = [];
+  } catch (e2) { legacy = []; }
+  var moved = false, i;
+  for (i = 0; i < RK_CAR5_SLOTS.length; i++) {
+    var k = RK_CAR5_SLOTS[i];
+    out[k] = (typeof o[k] === 'string' && o[k].indexOf('data:image') === 0) ? o[k] : '';
+  }
+  if (legacy.length) {
+    for (i = 0; i < legacy.length && i < 4; i++) {
+      if (!out[RK_CAR5_SLOTS[i]] && legacy[i] && String(legacy[i]).indexOf('data:image') === 0) {
+        out[RK_CAR5_SLOTS[i]] = legacy[i];
+        moved = true;
+      }
+    }
+    if (moved) { try { localStorage.removeItem(RK_PH_KEY.cust); } catch (e3) {} }
+  }
+  if (moved) rkCarPhotoStore(out);
+  return out;
+}
+function rkCarPhotoStore(o) {
+  try { localStorage.setItem(RK_CAR5_KEY, JSON.stringify(o || {})); return true; } catch (e) { return false; }
+}
+function rkCarPhotoAll() {
+  var o = rkCarPhotoDoc(), a = [], i;
+  for (i = 0; i < RK_CAR5_SLOTS.length; i++) if (o[RK_CAR5_SLOTS[i]]) a.push(o[RK_CAR5_SLOTS[i]]);
+  return a;
+}
+function rkCarPhotoCount() { return rkCarPhotoAll().length; }
+function rkCarPhotoRender() {
+  var grid = custE('cr-photo-grid'), n = custE('cr-photo-n');
+  var o = rkCarPhotoDoc(), html = '', i;
+  if (n) n.textContent = rkCarPhotoCount() + '/5';
+  if (!grid) return;
+  for (i = 0; i < RK_CAR5_SLOTS.length; i++) {
+    var k = RK_CAR5_SLOTS[i], u = o[k];
+    var extra = (k === 'doc') ? ' style="grid-column:1 / -1;min-height:64px;"' : '';
+    if (u) {
+      html += '<div class="cr4-slot filled' + (k === 'doc' ? ' doc' : '') + '"' + extra + ' role="button" tabindex="0" onclick="rkCarPhotoView(\'' + k + '\')">'
+        + '<img src="' + u + '" alt="' + RK_CAR5_LABEL[k] + ' 사진"' + (k === 'doc' ? ' style="height:110px;"' : '') + '>'
+        + '<span class="c4-lbl">' + (k === 'doc' ? '📄 ' : '') + RK_CAR5_LABEL[k] + '</span>'
+        + '<button type="button" class="c4-del" onclick="event.stopPropagation();rkCarPhotoDel(\'' + k + '\')" aria-label="' + RK_CAR5_LABEL[k] + ' 사진 지우기">✕</button></div>';
+    } else {
+      html += '<button type="button" class="cr4-slot' + (k === 'doc' ? ' doc' : '') + '"' + extra + ' onclick="rkCarPhotoPick(\'' + k + '\',\'cam\')" aria-label="' + RK_CAR5_LABEL[k] + ' 사진 찍기">'
+        + '<span class="c4-ico" aria-hidden="true">' + (k === 'doc' ? '📄' : '📷') + '</span>'
+        + '<span class="c4-tx">' + RK_CAR5_LABEL[k] + '</span>'
+        + (k === 'doc' ? '<span style="font-size:9.5px;font-weight:800;">찍으면 차량번호 자동 입력</span>' : '')
+        + '</button>';
+    }
+  }
+  grid.innerHTML = html;
+  var full = rkCarPhotoCount() >= 5;
+  ['cr-photo-cambtn', 'cr-photo-galbtn'].forEach(function (id) {
+    var b = custE(id);
+    if (b) { b.disabled = full; b.style.opacity = full ? '0.5' : ''; }
+  });
+}
+function rkCarPhotoPick(slot, from) {
+  rkCarPickSlot = slot || '';
+  if (rkCarPhotoCount() >= 5 && !slot) {
+    try { setToast('사진은 5장(4면+등록증)까지예요. 한 장을 지우고 다시 넣어 주세요.'); } catch (e) {}
+    return false;
+  }
+  var f = custE(from === 'gal' ? 'cr-photo-gal' : 'cr-photo-cam');
+  if (!f) return false;
+  try { f.value = ''; } catch (e2) {}
+  try { f.click(); } catch (e3) { try { f.dispatchEvent(new MouseEvent('click')); } catch (e4) {} }
+  try {
+    setToast(from === 'gal'
+      ? ('🖼️ 갤러리에서 ' + (slot ? RK_CAR5_LABEL[slot] : '차량 사진 4면') + ' 사진을 골라 주세요.')
+      : ('📷 ' + (slot === 'doc' ? '자동차등록증' : (slot ? RK_CAR5_LABEL[slot] : '차량 사진')) + '을(를) 찍어 주세요.'));
+  } catch (e5) {}
+  return true;
+}
+function rkCarPhotoFile(input, from) {
+  if (!input || !input.files || !input.files.length) return;
+  var files = Array.prototype.slice.call(input.files, 0, 5);
+  try { if (input.id !== 'cr-ocr-cam' && input.id !== 'cr-ocr-gal') input.value = ''; } catch (e) {}
+  var o = rkCarPhotoDoc();
+  var targets = [];
+  if (rkCarPickSlot && !o[rkCarPickSlot]) { targets.push(rkCarPickSlot); }
+  for (var i = 0; i < RK_CAR5_SLOTS.length && targets.length < files.length; i++) {
+    if (!o[RK_CAR5_SLOTS[i]] && targets.indexOf(RK_CAR5_SLOTS[i]) < 0) targets.push(RK_CAR5_SLOTS[i]);
+  }
+  if (!targets.length) { try { setToast('사진은 5장(4면+등록증)까지예요.'); } catch (e2) {} return; }
+  var pending = Math.min(files.length, targets.length), done = 0, added = 0, docFile = null;
+  var finish = function () {
+    done++;
+    if (done < pending) return;
+    rkCarPhotoRender();
+    try { custSavedView(); } catch (eC) {}
+    try {
+      setToast(added ? ('📷 ' + added + '장을 넣었어요. (' + rkCarPhotoCount() + '/5)') : '사진을 넣지 못했어요. 다른 사진으로 다시 해 주세요.');
+    } catch (e3) {}
+    if (docFile) { try { rkOcrFile(docFile, 'cust'); } catch (e4) {} }
+  };
+  for (var j = 0; j < pending; j++) {
+    (function (slot, file) {
+      rkPhotoCompress(file, function (url) {
+        if (url) {
+          var d = rkCarPhotoDoc();
+          d[slot] = url;
+          if (rkCarPhotoStore(d)) added++;
+          if (slot === 'doc') docFile = file;
+        }
+        finish();
+      });
+    })(targets[j], files[j]);
+  }
+  rkCarPickSlot = '';
+}
+function rkCarPhotoDel(slot) {
+  var o = rkCarPhotoDoc();
+  if (!slot || !o[slot]) return;
+  o[slot] = '';
+  rkCarPhotoStore(o);
+  rkCarPhotoRender();
+  try { custSavedView(); } catch (e) {}
+  try { setToast('📷 ' + RK_CAR5_LABEL[slot] + ' 사진을 지웠어요.'); } catch (e2) {}
+}
+function rkCarPhotoView(slot) {
+  var o = rkCarPhotoDoc();
+  if (!slot || !o[slot]) return;
+  var a = rkCarPhotoAll();
+  var idx = a.indexOf(o[slot]);
+  rkPhotoView('cust', idx < 0 ? 0 : idx);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   v517 — 📤 정비·폐차·보험사로 내 정보(차량) 보내기
+   등록증 + 차량 4면 + 사고·현장 추가 사진을 한 세트로 묶어 카톡·문자·복사한다.
+   (내 차 = 이 폰 저장 / 법인·물류 차량 = 회사 공간 사진을 불러와 같은 창을 쓴다)
+   ══════════════════════════════════════════════════════════════════════ */
+var RK_VSH_EXTRA = 'rk_vsh_extra_v1';
+var RK_VSH_MAX = 10;
+var rkVsh = {key: '', title: '', plate: '', model: '', tel: '', driver: '', memo: '', photos: [], loc: '', gps: null, busy: false};
+
+function rkVshExtraAll() {
+  var all = null;
+  try { all = JSON.parse(localStorage.getItem(RK_VSH_EXTRA) || '{}'); } catch (e) { all = null; }
+  if (!all || typeof all !== 'object') all = {};
+  var a = all[rkVsh.key];
+  return Object.prototype.toString.call(a) === '[object Array]' ? a.slice(0, RK_VSH_MAX) : [];
+}
+function rkVshExtraSave(arr) {
+  var all = null;
+  try { all = JSON.parse(localStorage.getItem(RK_VSH_EXTRA) || '{}'); } catch (e) { all = null; }
+  if (!all || typeof all !== 'object') all = {};
+  all[rkVsh.key] = (arr || []).slice(0, RK_VSH_MAX);
+  try { localStorage.setItem(RK_VSH_EXTRA, JSON.stringify(all)); return true; } catch (e2) { return false; }
+}
+function vshEl(id) { return document.getElementById(id); }
+
+function openVehShare(spec) {
+  spec = spec || {};
+  rkVsh.key = spec.key || 'cust';
+  rkVsh.title = spec.title || '내 차';
+  rkVsh.plate = spec.plate || '';
+  rkVsh.model = spec.model || '';
+  rkVsh.tel = spec.tel || '';
+  rkVsh.driver = spec.driver || '';
+  rkVsh.memo = spec.memo || '';
+  rkVsh.photos = spec.photos || [];
+  rkVsh.loc = '';
+  rkVsh.gps = null;
+  rkVsh.busy = false;
+  var box = vshEl('veh-share-sheet');
+  if (!box) return false;
+  try { rkCloseOtherSheets('vehshare'); } catch (e) {}
+  box.hidden = false;
+  vshPaint();
+  try { box.querySelector('.rg-card').scrollTop = 0; } catch (e2) {}
+  vshLocGet();
+  return true;
+}
+function closeVehShare() {
+  var box = vshEl('veh-share-sheet');
+  if (box) box.hidden = true;
+}
+function openCarShare() {
+  try { if (document.body.classList.contains('bf-panel-open')) toggleBelowFold(false); } catch (e0) {}
+  var c = custLoad() || {};
+  if (!c.car && !c.model && !c.tel) {
+    try { setToast('🚗 먼저 내 차를 등록해 주세요. 등록증과 4면 사진을 저장하면 바로 보낼 수 있어요.'); } catch (e1) {}
+    try { return openCustReg(); } catch (e2) { return false; }
+  }
+  var o = rkCarPhotoDoc(), ph = [];
+  var order = ['front', 'rear', 'left', 'right', 'doc'];
+  for (var i = 0; i < order.length; i++) {
+    if (o[order[i]]) ph.push({label: RK_CAR5_LABEL[order[i]], url: o[order[i]]});
+  }
+  return openVehShare({
+    key: 'cust', title: '🚗 내 차', plate: c.car || '', model: c.model || '',
+    tel: c.tel || '', driver: c.name || '', memo: c.memo || '', photos: ph
+  });
+}
+/* 법인·물류 차량 — 회사 공간에 보관된 사진을 불러와 같은 창으로 */
+function openFleetVehShare(no) {
+  var v = null, i;
+  for (i = 0; i < rkFl.vehicles.length; i++) { if (flPlate(rkFl.vehicles[i].no) === flPlate(no)) { v = rkFl.vehicles[i]; break; } }
+  if (!v) { try { setToast('차량을 먼저 골라 주세요.'); } catch (e) {} return false; }
+  var spec = {
+    key: 'fleet_' + flPlate(v.no), title: '🚚 ' + (rkFl.name || '법인·물류'),
+    plate: v.no, model: v.model || '', tel: v.phone || v.manager_phone || '', driver: v.driver || '',
+    memo: v.memo || '', photos: []
+  };
+  rkVsh.busy = true;
+  openVehShare(spec);
+  rkVsh.busy = true;
+  vshPaint();
+  if (!rkFl.token) { rkVsh.busy = false; return true; }
+  flApi('/api/fleet/vehicles', { token: rkFl.token, action: 'photo_get', no: v.no }).then(function (res) {
+    rkVsh.busy = false;
+    if (!res.ok) { vshPaint(); return; }
+    var d = res.data || {}, ph = [];
+    if (d.doc) ph.push({label: '자동차등록증', url: d.doc});
+    if (d.front) ph.push({label: '전면', url: d.front});
+    if (d.rear) ph.push({label: '후면', url: d.rear});
+    if (d.left) ph.push({label: '좌측면', url: d.left});
+    if (d.right) ph.push({label: '우측면', url: d.right});
+    if (d.side && !d.left && !d.right) ph.push({label: '측면', url: d.side});
+    rkVsh.photos = ph;
+    vshPaint();
+  });
+  return true;
+}
+function vshPaint() {
+  var sum = vshEl('vsh-sum');
+  if (sum) {
+    var L = [];
+    L.push('🚗 <b>' + custEsc(rkVsh.plate || '차량번호 미등록') + '</b>' + (rkVsh.model ? ' · ' + custEsc(rkVsh.model) : ''));
+    var who = [rkVsh.driver ? '기사 ' + rkVsh.driver : '', rkVsh.tel || ''].filter(Boolean).join(' · ');
+    if (who) L.push('👤 ' + custEsc(who));
+    if (rkVsh.memo) L.push('📝 ' + custEsc(rkVsh.memo));
+    L.push('📍 ' + (rkVsh.loc ? custEsc(rkVsh.loc) : '현재 위치 확인 중…'));
+    L.push('📷 보낼 사진 <b>' + (rkVsh.photos.length + rkVshExtraAll().length) + '장</b>'
+      + (rkVsh.photos.length ? ' (등록 ' + rkVsh.photos.length + '장' : '') + (rkVshExtraAll().length ? (rkVsh.photos.length ? ' · ' : ' (') + '현장 ' + rkVshExtraAll().length + '장)' : (rkVsh.photos.length ? ')' : '')));
+    sum.innerHTML = L.join('<br>');
+  }
+  var host = vshEl('vsh-photos');
+  if (host) {
+    host.innerHTML = rkVsh.photos.length
+      ? rkVsh.photos.map(function (p) {
+          return '<div class="vsh-ph"><img src="' + p.url + '" alt="' + custEsc(p.label) + '"><span>' + custEsc(p.label) + '</span></div>';
+        }).join('')
+      : '<div style="grid-column:1/-1;padding:10px;border:1.4px dashed #fca5a5;border-radius:9px;background:#fef2f2;color:#b91c1c;font-size:11.5px;font-weight:800;text-align:center;line-height:1.6;">'
+        + (rkVsh.busy ? '회사 공간에서 사진을 불러오는 중…' : '등록된 사진이 없습니다 — ✏️ 차량 정보 수정에서 4면 사진과 등록증을 넣어 주세요.') + '</div>';
+  }
+  if (vshEl('vsh-ph-n')) vshEl('vsh-ph-n').textContent = rkVsh.photos.length + '장';
+  var ex = rkVshExtraAll();
+  var eh = vshEl('vsh-extra');
+  if (eh) {
+    var h = ex.map(function (u, i) {
+      return '<div class="vsh-ex"><img src="' + u + '" alt="사고·현장 사진 ' + (i + 1) + '"><button type="button" onclick="vshExtraDel(' + i + ')" aria-label="사진 ' + (i + 1) + ' 삭제">✕</button></div>';
+    }).join('');
+    if (ex.length < RK_VSH_MAX) {
+      h += '<button type="button" class="vsh-ex-add" onclick="vshExtraPick(\'cam\')"><span style="font-size:19px;">📷</span><span>사고·현장</span><span>추가</span></button>';
+    }
+    eh.innerHTML = h;
+  }
+  if (vshEl('vsh-extra-n')) vshEl('vsh-extra-n').textContent = ex.length + '/' + RK_VSH_MAX;
+}
+function vshLocGet() {
+  if (!navigator.geolocation) { rkVsh.loc = '위치 사용 불가'; vshPaint(); return; }
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    var la = pos.coords.latitude, lo = pos.coords.longitude;
+    rkVsh.gps = {lat: la, lng: lo};
+    rkVsh.loc = '위도 ' + la.toFixed(5) + ', 경도 ' + lo.toFixed(5);
+    vshPaint();
+    try {
+      nearbyReverse(la, lo, 3200, function (j) {
+        if (!j) return;
+        var a = j.address || {};
+        var parts = [j.city || a.city || a.province || '', j.town || a.town || a.county || a.suburb || a.borough || '', a.road || a.village || a.neighbourhood || ''];
+        var txt = parts.filter(Boolean).join(' ').trim();
+        if (txt) { rkVsh.loc = txt; vshPaint(); }
+      });
+    } catch (e) {}
+  }, function () {
+    rkVsh.loc = '위치 권한이 꺼져 있음 (주소를 함께 적어 보내 주세요)';
+    vshPaint();
+  }, { enableHighAccuracy: true, timeout: 7000, maximumAge: 30000 });
+}
+function vshExtraPick(from) {
+  if (rkVshExtraAll().length >= RK_VSH_MAX) { try { setToast('사고·현장 사진은 10장까지예요.'); } catch (e) {} return; }
+  var f = vshEl(from === 'gal' ? 'vsh-gal' : 'vsh-cam');
+  if (!f) return;
+  try { f.value = ''; } catch (e2) {}
+  try { f.click(); } catch (e3) { try { f.dispatchEvent(new MouseEvent('click')); } catch (e4) {} }
+  try { setToast(from === 'gal' ? '🖼️ 사고·현장 사진을 골라 주세요. (여러 장 가능)' : '📷 사고·현장을 찍어 주세요.'); } catch (e5) {}
+}
+function vshExtraFile(input) {
+  if (!input || !input.files || !input.files.length) return;
+  var files = Array.prototype.slice.call(input.files, 0, RK_VSH_MAX);
+  try { input.value = ''; } catch (e) {}
+  var room = RK_VSH_MAX - rkVshExtraAll().length;
+  if (room <= 0) { try { setToast('사고·현장 사진은 10장까지예요.'); } catch (e2) {} return; }
+  files = files.slice(0, room);
+  var pending = files.length, done = 0, added = 0;
+  files.forEach(function (f) {
+    rkPhotoCompress(f, function (url) {
+      if (url) {
+        var a = rkVshExtraAll();
+        if (a.length < RK_VSH_MAX) { a.push(url); if (rkVshExtraSave(a)) added++; }
+      }
+      if (++done >= pending) {
+        vshPaint();
+        try { setToast(added ? ('📷 사고·현장 사진 ' + added + '장을 더했어요. (' + rkVshExtraAll().length + '/10)') : '사진을 넣지 못했어요.'); } catch (e3) {}
+      }
+    });
+  });
+}
+function vshExtraDel(i) {
+  var a = rkVshExtraAll();
+  if (!(i >= 0) || i >= a.length) return;
+  a.splice(i, 1);
+  rkVshExtraSave(a);
+  vshPaint();
+}
+function vshExtraDelAll() {
+  if (!rkVshExtraAll().length) { try { setToast('지울 추가 사진이 없습니다.'); } catch (e) {} return; }
+  rkVshExtraSave([]);
+  vshPaint();
+  try { setToast('🗑 사고·현장 추가 사진을 모두 지웠어요.'); } catch (e2) {}
+}
+function vshText() {
+  var ex = rkVshExtraAll().length;
+  var L = [];
+  L.push('🚗 렉카연대 — 정비·폐차·보험 견적 요청');
+  if (rkVsh.plate) L.push('· 차량번호: ' + rkVsh.plate);
+  if (rkVsh.model) L.push('· 차종/톤수: ' + rkVsh.model);
+  if (rkVsh.driver) L.push('· 기사/소유자: ' + rkVsh.driver);
+  if (rkVsh.tel) L.push('· 연락처: ' + rkVsh.tel);
+  if (rkVsh.memo) L.push('· 메모: ' + rkVsh.memo);
+  L.push('· 현재 위치: ' + (rkVsh.loc || '확인 안 됨'));
+  var docN = 0, sideN = 0;
+  for (var i = 0; i < rkVsh.photos.length; i++) {
+    if (rkVsh.photos[i].label.indexOf('등록증') >= 0) docN++; else sideN++;
+  }
+  L.push('· 사진: ' + (rkVsh.photos.length + ex) + '장 (자동차등록증 ' + docN + ' · 차량 4면 ' + sideN + (ex ? ' · 사고·현장 ' + ex : '') + ')');
+  if (rkVsh.gps) L.push('· 지도: https://map.naver.com/p?c=' + rkVsh.gps.lng.toFixed(6) + ',' + rkVsh.gps.lat.toFixed(6) + ',16');
+  L.push('· 요청: 정비·수리 / 폐차 / 보험 견적 부탁드립니다.');
+  return L.join('\n');
+}
+function rkDataUrlFile(url, name) {
+  try {
+    var p = String(url || '').split(',');
+    if (p.length < 2 || p[0].indexOf('base64') < 0) return null;
+    var m = p[0].match(/data:([^;]+);/);
+    var bin = atob(p[1]);
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    var type = (m && m[1]) || 'imageJPEG'.replace('image', 'image/');
+    var ext = type.indexOf('png') >= 0 ? 'png' : 'jpg';
+    return new File([arr], name + '.' + ext, {type: type});
+  } catch (e) { return null; }
+}
+function vshFiles() {
+  var out = [], i, p;
+  for (i = 0; i < rkVsh.photos.length; i++) {
+    var lbl = String(rkVsh.photos[i].label || '차량').replace(/[\\/:*?"<>|]/g, '');
+    p = rkDataUrlFile(rkVsh.photos[i].url, (rkVsh.plate || '차량') + '_' + (i + 1) + '_' + lbl);
+    if (p) out.push(p);
+  }
+  var ex = rkVshExtraAll();
+  for (i = 0; i < ex.length; i++) {
+    p = rkDataUrlFile(ex[i], (rkVsh.plate || '차량') + '_현장_' + (i + 1));
+    if (p) out.push(p);
+  }
+  return out;
+}
+function vshShare() {
+  var text = vshText();
+  var files = vshFiles();
+  var can = false;
+  if (files.length && navigator.share && navigator.canShare) {
+    try { can = navigator.canShare({files: files}); } catch (e) { can = false; }
+  }
+  if (can) {
+    try {
+      var pr = navigator.share({files: files, title: '렉카연대 차량 정보 · ' + (rkVsh.plate || '내 차'), text: text});
+      if (pr && pr.then) pr.then(function () { try { setToast('📤 공유 창에서 카톡·문자를 골라 보내 주세요.'); } catch (e) {} },
+        function (err) { if (!err || err.name !== 'AbortError') { vshCopy(); } });
+      else { try { setToast('📤 공유 창에서 카톡·문자를 골라 보내 주세요.'); } catch (e2) {} }
+      return;
+    } catch (e3) {}
+  }
+  if (navigator.share) {
+    try {
+      navigator.share({title: '렉카연대 차량 정보 · ' + (rkVsh.plate || '내 차'), text: text}).catch(function () {});
+      try { setToast('📤 사진은 💾 사진 저장으로 내려받은 뒤 공유 창에 첨부해 주세요.'); } catch (e4) {}
+      return;
+    } catch (e5) {}
+  }
+  vshCopy();
+  try { setToast('📋 내용을 복사했어요. 카톡·문자에 붙여 넣고 사진은 💾 사진 저장으로 첨부해 주세요.'); } catch (e6) {}
+}
+function vshCopy() {
+  var text = vshText();
+  var done = function () { try { setToast('📋 보낼 내용을 복사했어요. 카톡·문자에 붙여 넣어 주세요.'); } catch (e) {} };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () { rkVshCopyFallback(text, done); }); return; }
+  } catch (e2) {}
+  rkVshCopyFallback(text, done);
+}
+function rkVshCopyFallback(text, done) {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    if (done) done();
+  } catch (e) {}
+}
+function vshSms() {
+  var text = vshText();
+  var num = String(rkVsh.tel || '').replace(/[^0-9]/g, '');
+  try {
+    var a = document.createElement('a');
+    a.href = 'sms:' + num + '?body=' + encodeURIComponent(text);
+    document.body.appendChild(a); a.click(); a.remove();
+    setToast('📩 문자 창을 열었어요. 사진은 📤 공유에서 카톡·문자를 골라 함께 보내 주세요.');
+  } catch (e) {}
+}
+function vshSavePhotos() {
+  var files = vshFiles();
+  if (!files.length) { try { setToast('저장할 사진이 없습니다.'); } catch (e) {} return; }
+  var i = 0;
+  var next = function () {
+    if (i >= files.length) { try { setToast('💾 사진 ' + files.length + '장을 저장했어요.'); } catch (e) {} return; }
+    var f = files[i++];
+    try {
+      var u = URL.createObjectURL(f);
+      var a = document.createElement('a');
+      a.href = u; a.download = f.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { try { URL.revokeObjectURL(u); } catch (e2) {} }, 4000);
+    } catch (e3) {}
+    setTimeout(next, 320);
+  };
+  next();
+}
+function vshRegCar() {
+  if (String(rkVsh.key).indexOf('fleet_') === 0) {
+    closeVehShare();
+    try { openFleet(); } catch (e) {}
+    return;
+  }
+  closeVehShare();
+  try { openCustReg(); } catch (e2) {}
 }
 function rkPhotoCompress(file, cb) {
   try {
@@ -46820,6 +47590,7 @@ function rkPhotoCompress(file, cb) {
 }
 function rkPhotoPick(kind, from) {
   kind = kind || rkRegKindNow() || 'cust';
+  if (kind === 'cust') return rkCarPhotoPick('', from);
   if (rkPhotoLoad(kind).length >= RK_PH_MAX) {
     try { setToast('차량 사진은 4장까지 넣을 수 있어요. 한 장을 지우고 다시 넣어 주세요.'); } catch (e) {}
     return false;
@@ -46866,6 +47637,7 @@ function rkPhotoFile(input, kind) {
   });
 }
 function rkPhotoRender(kind) {
+  if (kind === 'cust') { rkCarPhotoRender(); return; }
   var grid = rkRegEl(kind, 'photo-grid'), n = rkRegEl(kind, 'photo-n');
   var a = rkPhotoLoad(kind), html = '', i;
   if (n) n.textContent = a.length + '/' + RK_PH_MAX;
@@ -50033,7 +50805,8 @@ var rkFl = {
   cur: null, req: null, svc: '', mode: 'merge', show: RK_FL_SHOW,
   donePhotos: [], doneSvc: '', doneKeys: '', busy: false, pane: 'login', tab: 'join',
   manager: '', managerPhone: '',                       /* v80 회사 담당자 */
-  addPhotos: {front: '', side: ''},                    /* v80 차량 전면·측면 사진 */
+  addPhotos: {doc: '', front: '', rear: '', left: '', right: ''},   /* v517 자동차등록증 + 차량 4면 */
+  map: null, mapTimer: 0, mShow: 40, mQ: '', recNo: '', wantMap: false,
   ocrBusy: false, stageTimer: 0, stage: null, board: [], boardOpen: false,
   lastAdminAt: 0, adminSent: 0
 };
@@ -50078,6 +50851,23 @@ function flApi(path, body) {
       .catch(function () { return { status: r.status, ok: false, data: { error: 'bad_body' } }; });
   }).catch(function () { return { status: 0, ok: false, data: { error: 'network' } }; })
     .then(function (res) { clearTimeout(timer); return res; });
+}
+/* v517 — 물류 관제는 rekka-ai-proxy 의 /api/fleet-loc 를 먼저 쓰고(회사 토큰 검증 연동),
+   막히면 회사 Worker(rekka-fleet)로 직접 간다. */
+var RK_AI_PROXY = 'https://rekka-ai-proxy.mokis6440.workers.dev';
+function flMapApi(path, body) {
+  var opt = { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) };
+  return fetch(RK_AI_PROXY + path, opt).then(function (r) {
+    return r.json().then(function (j) {
+      return { status: r.status, ok: r.ok && j && j.ok !== false, data: j || {} };
+    }).catch(function () { return { status: r.status, ok: false, data: { error: 'bad_body' } }; });
+  }).catch(function () { return { status: 0, ok: false, data: { error: 'network' } }; })
+    .then(function (res) {
+      if (res.status === 0 || res.status === 502 || /fleet_|bad_body|network/.test(String(res.data && res.data.error))) {
+        return flApi(path === '/api/fleet-loc' ? '/api/fleet/loc' : path, body);
+      }
+      return res;
+    });
 }
 function flErrMsg(code) {
   var m = {
@@ -50130,6 +50920,7 @@ function flCachedVehicles() {
 function openFleet(voice) {
   var box = flE('rk-fleet-sheet');
   if (!box) return false;
+  if (voice === 'map') rkFl.wantMap = true;
   try { rkCloseOtherSheets('fleet'); } catch (e) {}
   box.hidden = false;
   try { document.body.classList.add('fl-open'); } catch (e2) {}
@@ -50144,10 +50935,8 @@ function openFleet(voice) {
       rkFl.vehicles = cached.vehicles || [];
       rkFl.updated = cached.updated || '';
     }
-    flView('main');
-    flPaintHead();
-    flRender();
-    flRefresh(false);
+    if (rkFl.wantMap) { flMapOpen(); }
+    else { flView('main'); flPaintHead(); flRender(); flRefresh(false); }
     flDoneFlush();
   } else {
     flView('login');
@@ -50167,7 +50956,7 @@ function closeFleet() {
 function flView(name) {
   if (name !== 'veh') { try { flStageStop(); } catch (eSv) {} }
   rkFl.pane = name || 'login';
-  ['login', 'main', 'veh', 'done'].forEach(function (k) {
+  ['login', 'main', 'veh', 'done', 'map'].forEach(function (k) {
     var el = flE('fl-' + k);
     if (el) el.hidden = (k !== rkFl.pane);
   });
@@ -50200,9 +50989,8 @@ function flJoin() {
     if (flE('fl-remember') && !flE('fl-remember').checked) { flSessClear(); } else { flSessSave(); }
     flSet('fl-state', '');
     if (flE('fl-pin')) flE('fl-pin').value = '';
-    flView('main');
-    flPaintHead();
-    flRefresh(true);
+    if (rkFl.wantMap) { flPaintHead(); flRefresh(false); flMapOpen(); }
+    else { flView('main'); flPaintHead(); flRefresh(true); }
     try { flBoardLoad(true); } catch (eBd) {}
     try { setToast('🏢 ' + rkFl.name + ' 회사 공간을 열었습니다.'); } catch (e) {}
   });
@@ -50505,10 +51293,11 @@ function flAddSave() {
     rkFl.vehicles = res.data.vehicles || [];
     rkFl.updated = res.data.updated_at || flNow();
     flCachePut(); flPaintHead(); flRender();
-    /* 사진 두 장을 서버에 따로 올린다 */
+    /* v517 — 등록증 + 4면 사진을 슬롯마다 서버에 따로 올린다 */
     var up = [];
-    if (rkFl.addPhotos.front) up.push({slot: 'front', data: rkFl.addPhotos.front});
-    if (rkFl.addPhotos.side) up.push({slot: 'side', data: rkFl.addPhotos.side});
+    ['doc', 'front', 'rear', 'left', 'right'].forEach(function (sl) {
+      if (rkFl.addPhotos[sl]) up.push({slot: sl, data: rkFl.addPhotos[sl]});
+    });
     var i = 0;
     function next() {
       if (i >= up.length) {
@@ -50533,7 +51322,7 @@ function flAddSave() {
 function flAddReset() {
   ['fl-add-no', 'fl-add-model', 'fl-add-driver', 'fl-add-phone', 'fl-add-memo',
    'fl-add-mgr', 'fl-add-mgrp'].forEach(function (id) { if (flE(id)) flE(id).value = ''; });
-  rkFl.addPhotos = {front: '', side: ''};
+  rkFl.addPhotos = {doc: '', front: '', rear: '', left: '', right: ''};
   flPaintAddPhotos();
   flPaintProfile();
 }
@@ -50544,8 +51333,8 @@ function flPhotoPick(slot, from) {
   if (!el) return;
   try { el.value = ''; } catch (e) {}
   try { el.click(); } catch (e) { try { el.dispatchEvent(new MouseEvent('click')); } catch (e2) {} }
-  try { setToast(from === 'gal' ? '🖼️ 갤러리에서 ' + (slot === 'front' ? '전면(번호판)' : '측면(차체)') + ' 사진을 골라 주세요.'
-                              : '📷 카메라로 ' + (slot === 'front' ? '전면(번호판)' : '측면(차체)') + ' 사진을 찍어 주세요.'); } catch (e) {}
+  var lbl = FL_PH_LABEL[slot] || '차량';
+  try { setToast(from === 'gal' ? ('🖼️ 갤러리에서 ' + lbl + ' 사진을 골라 주세요.') : ('📷 카메라로 ' + lbl + ' 사진을 찍어 주세요.')); } catch (e) {}
 }
 function flPhotoFile(input, slot) {
   var f = input && input.files && input.files[0];
@@ -50556,24 +51345,26 @@ function flPhotoFile(input, slot) {
     if (!url) { flSet('fl-add-state', '사진을 넣지 못했습니다. 다른 사진으로 다시 해 주세요.', true); return; }
     rkFl.addPhotos[slot] = url;
     flPaintAddPhotos();
-    flSet('fl-add-state', '📷 ' + (slot === 'front' ? '전면(번호판)' : '측면(차체)') + ' 사진을 넣었어요. [💾 차량 저장]을 누르면 서버에 함께 보관합니다.');
-    /* 전면(번호판) 사진이면 차량번호를 저절로 한 번 읽어 본다 */
-    if (slot === 'front' && flE('fl-add-no') && !String(flE('fl-add-no').value || '').trim()) {
+    flSet('fl-add-state', '📷 ' + (FL_PH_LABEL[slot] || '차량') + ' 사진을 넣었어요. [💾 차량 저장]을 누르면 서버에 함께 보관합니다.');
+    /* 등록증·전면(번호판) 사진이면 차량번호를 저절로 한 번 읽어 본다 */
+    if ((slot === 'doc' || slot === 'front') && flE('fl-add-no') && !String(flE('fl-add-no').value || '').trim()) {
       try { flOcrRunFile(f); } catch (eOc) {}
     }
   });
 }
+var FL_PH_LABEL = {doc: '자동차등록증', front: '전면(번호판)', rear: '후면', left: '좌측면', right: '우측면'};
 function flPaintAddPhotos() {
-  ['front', 'side'].forEach(function (slot) {
+  var cnt = 0;
+  ['doc', 'front', 'rear', 'left', 'right'].forEach(function (slot) {
     var host = flE('fl-slot-' + slot);
     if (!host) return;
     var u = rkFl.addPhotos[slot];
+    if (u) cnt++;
     host.innerHTML = u
-      ? ('<img src="' + u + '" alt="' + (slot === 'front' ? '전면' : '측면') + ' 차량 사진"><button type="button" class="fsl-del" onclick="flPhotoDel(\'' + slot + '\')" aria-label="사진 빼기">✕</button>')
+      ? ('<img src="' + u + '" alt="' + (FL_PH_LABEL[slot] || '') + ' 사진"><button type="button" class="fsl-del" onclick="flPhotoDel(\'' + slot + '\')" aria-label="사진 빼기">✕</button>')
       : '<span>사진 없음</span>';
   });
-  var cnt = (rkFl.addPhotos.front ? 1 : 0) + (rkFl.addPhotos.side ? 1 : 0);
-  if (flE('fl-add-phn')) flE('fl-add-phn').textContent = cnt + '/2';
+  if (flE('fl-add-phn')) flE('fl-add-phn').textContent = cnt + '/5';
 }
 function flPhotoDel(slot) {
   rkFl.addPhotos[slot] = '';
@@ -50658,15 +51449,331 @@ function flVehPhotos(no) {
   function load() {
     flApi('/api/fleet/vehicles', { token: rkFl.token, action: 'photo_get', no: no }).then(function (res) {
       if (!res.ok) return;
-      var html = '';
-      if (res.data.front) html += '<img src="' + res.data.front + '" alt="전면(번호판) 사진" title="전면 (번호판)">';
-      if (res.data.side) html += '<img src="' + res.data.side + '" alt="측면(차체) 사진" title="측면 (차체·특장)">';
+      var d = res.data || {}, html = '';
+      if (d.doc) html += '<img src="' + d.doc + '" alt="자동차등록증 사진" title="자동차등록증">';
+      if (d.front) html += '<img src="' + d.front + '" alt="전면 사진" title="전면 (번호판)">';
+      if (d.rear) html += '<img src="' + d.rear + '" alt="후면 사진" title="후면">';
+      if (d.left) html += '<img src="' + d.left + '" alt="좌측면 사진" title="좌측면">';
+      if (d.right) html += '<img src="' + d.right + '" alt="우측면 사진" title="우측면">';
+      if (d.side && !d.left && !d.right) html += '<img src="' + d.side + '" alt="측면 사진" title="측면">';
       host.innerHTML = html;
       /* 서버 저장 직후에는 사진이 늦게 보일 수 있어 한 번 더 확인한다 */
       if (!html && tries++ < 1) setTimeout(load, 1500);
     });
   }
   load();
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   v517 — 📡 물류회사 소속 기사(차량) 다중 위치 관제
+   · 회사 코드로 들어온 대표·관리자가 우리 회사 차량 전부의 위치를 지도·명단으로 본다.
+   · 기사별 위치공유 ON/OFF + 차량 고유 링크(?flshare=1)를 문자로 보낸다.
+   · 사고 난 차 카드에서 ①긴급출동 ②기사 통화·위치/사진 요청 ③근처 공업사·병원 ④사고·정산 기록.
+   · 일반 개인 고객은 이 화면·API 어디에도 나오지 않는다.
+   ══════════════════════════════════════════════════════════════════════ */
+var RK_FL_INC = 'rk_fl_inc_v1';
+var RK_FL_LINKSHOW = {};
+function openFleetMap() {
+  rkFl.wantMap = true;
+  try { if (document.body.classList.contains('bf-panel-open')) toggleBelowFold(false); } catch (e0) {}
+  return openFleet('map');
+}
+function flMapOpen() {
+  rkFl.wantMap = true;
+  if (!rkFl.token) {
+    flView('login');
+    flSet('fl-state', '회사 코드와 PIN을 넣으면 우리 회사 소속 기사 관제가 열립니다.', true);
+    return false;
+  }
+  flView('map');
+  flMapRefresh(true);
+  flMapTimer();
+  return true;
+}
+function flMapTimer() {
+  flMapStop();
+  rkFl.mapTimer = setInterval(function () {
+    var box = flE('fl-map');
+    if (box && !box.hidden) flMapRefresh(false);
+  }, 20000);
+}
+function flMapStop() { if (rkFl.mapTimer) { try { clearInterval(rkFl.mapTimer); } catch (e) {} rkFl.mapTimer = 0; } }
+function flMapClose() { flMapStop(); flView('main'); }
+function flMapMore() { rkFl.mShow += 40; flMapRender(); }
+
+function flMapRefresh(loud) {
+  if (!rkFl.token) return;
+  if (rkFl.mapBusy) return;
+  rkFl.mapBusy = true;
+  if (loud) flSet('flm-state', '위치를 받아오는 중…');
+  flMapApi('/api/fleet-loc', { token: rkFl.token, action: 'list' }).then(function (res) {
+    rkFl.mapBusy = false;
+    if (!res.ok) {
+      if (res.data.error === 'bad_session') {
+        flSessClear(); rkFl.token = '';
+        flView('login');
+        flSet('fl-state', '회사 공간 연결이 끝났습니다. PIN을 다시 넣어 주세요.', true);
+        return;
+      }
+      flSet('flm-state', flErrMsg(res.data.error), true);
+      return;
+    }
+    rkFl.map = res.data || { items: [], count: 0, on: 0, off: 0 };
+    flMapRender();
+    if (flE('flm-upd')) flE('flm-upd').textContent = '수신 ' + (res.data.on || 0) + ' / 전체 ' + (res.data.count || 0) + ' · ' + flNow();
+    flSet('flm-state', loud ? ('🛰️ ' + (res.data.count || 0) + '대 · 수신 ' + (res.data.on || 0) + ' · 꺼둠 ' + (res.data.off || 0)) : '');
+  });
+}
+function flmItem(no) {
+  var a = (rkFl.map && rkFl.map.items) || [], key = flPlate(no), i;
+  for (i = 0; i < a.length; i++) { if (flPlate(a[i].no) === key) return a[i]; }
+  return null;
+}
+function flmJs(no) { return String(no == null ? '' : no).replace(/[\\'"<>&]/g, '').slice(0, 16); }
+function flmAge(it) {
+  if (!it || it.at === '' || it.at == null) return '위치 없음';
+  var m = it.age_min;
+  if (m == null) return it.at;
+  if (m <= 0) return '방금 수신';
+  if (m < 60) return m + '분 전';
+  return Math.floor(m / 60) + '시간 전';
+}
+function flMapRender() {
+  var host = flE('flm-list');
+  if (!host) return;
+  var all = (rkFl.map && rkFl.map.items) || [];
+  var q = String((flE('flm-q') && flE('flm-q').value) || '').replace(/\s+/g, '').toUpperCase();
+  var list = all.filter(function (it) {
+    if (!q) return true;
+    return (flNorm(it.no) + flNorm(it.driver) + flNorm(it.phone) + flNorm(it.model)).indexOf(q) >= 0;
+  });
+  var onN = 0, offN = 0;
+  all.forEach(function (it) { if (it.on) onN++; else offN++; });
+  var sum = flE('flm-sum');
+  if (sum) {
+    sum.innerHTML = '<i class="on">🟢 수신 ' + onN + '</i><i class="off">🔴 꺼둠 ' + offN + '</i><i>🚒 전체 ' + all.length + '대</i>'
+      + (q ? '<i>🔎 검색 ' + list.length + '</i>' : '');
+  }
+  if (!all.length) {
+    host.innerHTML = '<div class="flm-empty">아직 등록된 차량이 없습니다.<br><b>← 차량 목록</b>에서 <b>📋 여러 대 한 번에 등록</b>으로 100대도 한 번에 올릴 수 있어요.</div>';
+    if (flE('flm-more')) flE('flm-more').hidden = true;
+    flMapPaint();
+    return;
+  }
+  var show = Math.min(list.length, rkFl.mShow), html = '', i, it;
+  for (i = 0; i < show; i++) {
+    it = list[i];
+    var no = flmJs(it.no);
+    var st = it.on ? 'on' : (it.loc_on ? 'off' : 'off');
+    var stTx = it.on ? ('🟢 ' + flmAge(it)) : (it.loc_on ? ('⏱ ' + flmAge(it)) : '🔴 꺼둠');
+    var info = [it.driver ? '기사 ' + it.driver : '', it.phone || '', it.model || ''].filter(Boolean).join(' · ');
+    var locTx = it.lat != null
+      ? ('📍 위도 ' + Number(it.lat).toFixed(5) + ' · 경도 ' + Number(it.lng).toFixed(5))
+      : '📍 아직 위치를 받지 못했습니다';
+    html += '<div class="flm-card' + (it.on ? ' on' : '') + '">'
+      + '<div class="flm-top"><b>' + custEsc(it.no) + '</b><span class="flm-st ' + st + '">' + stTx + '</span></div>'
+      + '<div class="flm-info">' + custEsc(info || '운전자·연락처 미등록') + '</div>'
+      + '<div class="flm-loc">' + custEsc(locTx) + (it.at ? ' <span style="font-weight:600;color:#94a3b8;">(' + custEsc(it.at) + ')</span>' : '') + '</div>'
+      + '<div class="flm-row">'
+      + '<button type="button" class="flm-btn em" onclick="flmEmerg(\'' + no + '\')">🚨 이 위치로 긴급출동</button>'
+      + '<button type="button" class="flm-btn" onclick="flmCall(\'' + no + '\')">📞 기사 통화</button>'
+      + '<button type="button" class="flm-btn" onclick="flmAskLoc(\'' + no + '\')">📍 위치·사진 요청</button>'
+      + '</div><div class="flm-row">'
+      + '<button type="button" class="flm-btn map" onclick="flmNearby(\'' + no + '\')">🗺️ 근처 공업사·병원</button>'
+      + '<button type="button" class="flm-btn" onclick="flmRecToggle(\'' + no + '\')">📋 사고·정산 기록</button>'
+      + '<button type="button" class="flm-sw' + (it.loc_on ? ' on' : '') + '" onclick="flmToggle(\'' + no + '\',' + (it.loc_on ? 0 : 1) + ')" aria-pressed="' + (it.loc_on ? 'true' : 'false') + '"><i></i>위치 ' + (it.loc_on ? 'ON' : 'OFF') + '</button>'
+      + '</div>';
+    if (it.link && RK_FL_LINKSHOW[flPlate(it.no)]) {
+      html += '<div class="flm-linkbox"><b>🔗 ' + custEsc(it.no) + ' 기사 전용 위치공유 링크 (문자로 보내세요)</b>' + custEsc(it.link) + '</div>';
+    }
+    if (rkFl.recNo === it.no) html += flmRecHtml(it);
+    html += '</div>';
+  }
+  host.innerHTML = html;
+  if (flE('flm-more')) {
+    flE('flm-more').hidden = (list.length <= show);
+    flE('flm-more').textContent = '더 보기 (' + (list.length - show) + '대 남음)';
+  }
+  flMapPaint();
+}
+function flMapPaint() {
+  var host = flE('flm-map');
+  if (!host) return;
+  try {
+    dspLeaflet(function (ok) {
+      var msg = flE('flm-mapmsg');
+      if (!ok) { if (msg) msg.textContent = '지도는 인터넷이 연결되면 표시됩니다. 아래 명단에서 위치를 확인하세요.'; return; }
+      var L = window.L;
+      if (!L) return;
+      if (msg) { try { msg.parentNode.removeChild(msg); } catch (e) {} }
+      if (!rkFl.mLeaf) {
+        rkFl.mLeaf = L.map(host, { zoomControl: true, attributionControl: false }).setView([36.4, 127.8], 7);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(rkFl.mLeaf);
+      }
+      if (rkFl.mLayer) rkFl.mLayer.clearLayers();
+      else rkFl.mLayer = L.layerGroup().addTo(rkFl.mLeaf);
+      var pts = [], a = (rkFl.map && rkFl.map.items) || [], i;
+      for (i = 0; i < a.length; i++) {
+        var it = a[i];
+        if (it.lat == null || it.lng == null) continue;
+        var la = Number(it.lat), lo = Number(it.lng);
+        if (!isFinite(la) || !isFinite(lo)) continue;
+        pts.push([la, lo]);
+        L.circleMarker([la, lo], {
+          radius: it.on ? 8 : 6, weight: 2,
+          color: it.on ? '#15803d' : '#b91c1c',
+          fillColor: it.on ? '#22c55e' : '#f87171', fillOpacity: it.on ? 0.95 : 0.6
+        }).bindPopup('<b>' + custEsc(it.no) + '</b><br>' + custEsc([it.driver, it.model].filter(Boolean).join(' · ')) + '<br>' + custEsc(flmAge(it)))
+          .addTo(rkFl.mLayer);
+      }
+      try { rkFl.mLeaf.invalidateSize(); } catch (e2) {}
+      if (pts.length) { try { rkFl.mLeaf.fitBounds(pts, { padding: [26, 26], maxZoom: 13 }); } catch (e3) {} }
+    });
+  } catch (e4) {}
+}
+/* ── 기사별 위치공유 ON/OFF · 링크 ─────────────────────────────────── */
+function flmToggle(no, on) {
+  if (!rkFl.token) return;
+  flSet('flm-state', (on ? '🟢 ' : '🔴 ') + no + ' 위치공유를 ' + (on ? '켜는' : '끄는') + ' 중…');
+  flMapApi('/api/fleet-loc', { token: rkFl.token, action: 'set', no: no, on: on ? 1 : 0 }).then(function (res) {
+    if (!res.ok) { flSet('flm-state', flErrMsg(res.data.error), true); return; }
+    var it = flmItem(no);
+    if (it) { it.loc_on = on ? 1 : 0; it.link = res.data.link || it.link; }
+    if (on && res.data.link) {
+      RK_FL_LINKSHOW[flPlate(no)] = 1;
+      flSet('flm-state', '🟢 ' + no + ' 위치공유 ON — 아래 링크를 기사님께 문자로 보내면 그 폰에서 20초마다 위치가 옵니다.');
+    } else {
+      flSet('flm-state', '🔴 ' + no + ' 위치공유를 껐습니다. 위치는 더 이상 오지 않습니다.');
+    }
+    flMapRender();
+    try { setToast(on ? ('🟢 ' + no + ' 위치공유 ON') : ('🔴 ' + no + ' 위치공유 OFF')); } catch (e) {}
+  });
+}
+function flmAskLoc(no) {
+  var it = flmItem(no);
+  var send = function (link) {
+    var tel = String((it && it.phone) || '').replace(/[^0-9]/g, '');
+    var body = '🚚 ' + (rkFl.name || '회사') + ' 관제 요청\n'
+      + no + ' 기사님, 지금 위치와 현장 사진을 보내 주세요.\n'
+      + '아래 링크를 열고 [📍 위치공유 ON]을 누르면 20초마다 위치가 관제로 전송됩니다.\n'
+      + link + '\n※ 사고·고장이면 바로 1599-4984 로 전화 주세요.';
+    try {
+      var a = document.createElement('a');
+      a.href = 'sms:' + tel + '?body=' + encodeURIComponent(body);
+      document.body.appendChild(a); a.click(); a.remove();
+      setToast('📩 ' + (tel || '기사님') + '께 위치·사진 요청 문자 창을 열었습니다. 전송 버튼만 눌러 주세요.');
+    } catch (e) {}
+  };
+  if (it && it.link) { send(it.link); return; }
+  flMapApi('/api/fleet-loc', { token: rkFl.token, action: 'link', no: no }).then(function (res) {
+    if (!res.ok || !res.data.link) { flSet('flm-state', flErrMsg(res.data.error || 'link'), true); return; }
+    if (it) it.link = res.data.link;
+    RK_FL_LINKSHOW[flPlate(no)] = 1;
+    flMapRender();
+    send(res.data.link);
+  });
+}
+function flmCall(no) {
+  var it = flmItem(no);
+  var tel = String((it && it.phone) || '').replace(/[^0-9+]/g, '');
+  if (!tel) { try { setToast('📞 기사님 연락처가 없습니다. 차량 정보에서 넣어 주세요.'); } catch (e) {} return; }
+  try { location.href = 'tel:' + tel; } catch (e2) {}
+}
+/* ── 로그인 없이 처리 ─────────────────────────────────────────────── */
+function flmEmerg(no) {
+  var it = flmItem(no);
+  if (!it) return;
+  try { closeVehShare(); } catch (e0) {}
+  flOpenVeh(no);
+  var loc = (it.lat != null) ? ('위도 ' + Number(it.lat).toFixed(5) + ' · 경도 ' + Number(it.lng).toFixed(5)) : '';
+  if (flE('fl-loc')) flE('fl-loc').value = loc || (it.at ? ('마지막 수신 ' + it.at) : '');
+  if (flE('fl-memo')) {
+    flE('fl-memo').value = '[📡 관제 긴급출동] ' + (it.driver ? it.driver + ' 기사 · ' : '') + (it.model || '')
+      + ' — 사고·고장 접수' + (it.at ? ' · 마지막 위치 ' + it.at : ' · 위치 미수신');
+  }
+  if (it.lat != null) { try { lastLat = Number(it.lat); lastLng = Number(it.lng); } catch (e2) {} }
+  rkFl.svc = '구난';
+  try { flSvcBuild('fl-svc', RK_FL_SVC, '구난', 'flPickSvc'); } catch (e3) {}
+  flSet('fl-veh-state', '📍 기사 위치·차량번호·톤수·연락처가 자동으로 채워졌습니다. 확인 후 [🚨 이 차로 출동 요청]만 누르면 접수됩니다.');
+  try { setToast('🚨 ' + no + ' 긴급출동 — 내용을 확인하고 접수 버튼을 눌러 주세요.'); } catch (e4) {}
+}
+function flmNearby(no) {
+  var it = flmItem(no);
+  if (!it) return;
+  if (it.lat == null) {
+    try { setToast('📍 이 차의 위치가 아직 없습니다. 먼저 [📍 위치·사진 요청]으로 위치를 받아 주세요.'); } catch (e) {}
+    return;
+  }
+  var la = Number(it.lat), lo = Number(it.lng);
+  try { lastLat = la; lastLng = lo; } catch (e2) {}
+  flMapStop();
+  try { closeFleet(); } catch (e3) {}
+  setTimeout(function () {
+    try {
+      var b1 = addBub('ai', '📍 ' + it.no + ' 기사님 위치 기준으로 가까운 공업사·정비소와 병원을 찾았습니다.');
+      if (b1) nearbyStart(b1, { label: '공업사·정비소', named: '자동차정비', radius: 15000, query: '자동차정비' });
+      var b2 = addBub('ai', '🏥 같은 위치 기준 가까운 병원입니다.');
+      if (b2) nearbyStart(b2, { label: '병원', named: '병원', radius: 15000, query: '병원' });
+    } catch (e4) { try { setToast('주변 검색을 열지 못했습니다.'); } catch (e5) {} }
+  }, 320);
+}
+/* ── 📋 사고·정산 기록 (이 폰 저장) ────────────────────────────────── */
+function flmIncAll() {
+  var all = null;
+  try { all = JSON.parse(localStorage.getItem(RK_FL_INC) || '{}'); } catch (e) { all = null; }
+  if (!all || typeof all !== 'object') all = {};
+  var a = all[rkFl.code];
+  return Object.prototype.toString.call(a) === '[object Array]' ? a : [];
+}
+function flmIncStore(arr) {
+  var all = null;
+  try { all = JSON.parse(localStorage.getItem(RK_FL_INC) || '{}'); } catch (e) { all = null; }
+  if (!all || typeof all !== 'object') all = {};
+  all[rkFl.code] = (arr || []).slice(0, 300);
+  try { localStorage.setItem(RK_FL_INC, JSON.stringify(all)); return true; } catch (e2) { return false; }
+}
+function flmRecToggle(no) { rkFl.recNo = (rkFl.recNo === no) ? '' : no; flMapRender(); }
+function flmRecHtml(it) {
+  var no = flmJs(it.no);
+  var recs = flmIncAll().filter(function (r) { return flPlate(r.no) === flPlate(it.no); });
+  var h = '<div class="flm-inc"><b style="display:block;font-size:12px;color:#0f172a;">📋 ' + custEsc(it.no) + ' 사고·정산 기록</b>';
+  if (recs.length) {
+    h += '<div style="margin-top:4px;">' + recs.map(function (r, i) {
+      return '<div style="padding:3px 0;border-bottom:1px dashed #e2e8f0;">· <b>' + custEsc(r.at || '') + '</b> ' + custEsc(r.loc || '') + '<br>' + custEsc(r.memo || '')
+        + ' <button type="button" onclick="flmRecDel(' + i + ')" style="border:none;background:none;color:#b91c1c;font-size:10.5px;font-weight:900;cursor:pointer;">삭제</button></div>';
+    }).join('') + '</div>';
+  } else {
+    h += '<div style="margin-top:3px;color:#64748b;">아직 기록이 없습니다.</div>';
+  }
+  h += '<div style="margin-top:5px;">'
+    + '<input id="flm-rec-loc" type="text" maxlength="80" placeholder="위치 (예: 경부선 하행 천안IC 2km 전)" style="width:100%;margin-bottom:4px;padding:7px 8px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:11.5px;">'
+    + '<textarea id="flm-rec-memo" rows="2" maxlength="200" placeholder="조치 내용 (예: 크레인 구난 완료 · 견인 25km · 보험 접수)" style="width:100%;padding:7px 8px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:11.5px;"></textarea></div>'
+    + '<div class="flm-row"><button type="button" class="flm-btn" onclick="flmRecSave(\'' + no + '\')">💾 기록 저장</button>'
+    + '<button type="button" class="flm-btn em" onclick="flmEmerg(\'' + no + '\')">🚨 이 위치로 긴급출동</button></div></div>';
+  return h;
+}
+function flmRecSave(no) {
+  if (!no) return;
+  var loc = String((flE('flm-rec-loc') || {}).value || '').trim();
+  var memo = String((flE('flm-rec-memo') || {}).value || '').trim();
+  if (!loc && !memo) { try { setToast('위치나 조치 내용을 적어 주세요.'); } catch (e) {} return; }
+  var it = flmItem(no);
+  var a = flmIncAll();
+  a.unshift({ no: no, at: flNow(), loc: loc || ((it && it.lat != null) ? ('위도 ' + Number(it.lat).toFixed(5) + ' · 경도 ' + Number(it.lng).toFixed(5)) : ''), memo: memo });
+  flmIncStore(a);
+  flMapRender();
+  try { setToast('📋 ' + no + ' 사고·정산 기록을 저장했습니다.'); } catch (e2) {}
+}
+function flmRecDel(i) {
+  var a = flmIncAll();
+  var no = rkFl.recNo;
+  var recs = a.filter(function (r) { return flPlate(r.no) === flPlate(no); });
+  if (!(i >= 0) || i >= recs.length) return;
+  var target = recs[i];
+  var idx = a.indexOf(target);
+  if (idx >= 0) a.splice(idx, 1);
+  flmIncStore(a);
+  flMapRender();
 }
 
 /* ── 차량 선택 → 고장·출동 요청 ───────────────────────────────────────── */
@@ -53230,6 +54337,135 @@ function flLocPoll() {
   } catch (e2) {}
 })();
 
+</script>
+<script>
+/* ══ v517 — 🚚 기사 전용 위치공유 페이지 (?flshare=1&fc=회사코드&fv=차량번호&fk=열쇠)
+   물류회사 대표·관리자가 보낸 링크를 기사가 열면 이 화면만 뜬다.
+   [📍 위치공유 ON] 을 누르면 20초마다 위치가 회사 관제로 전송되고, OFF 면 즉시 멈춘다.
+   회사 코드·차량번호·차량 열쇠가 모두 맞아야만 전송된다(개인 고객과 무관). */
+(function () {
+  try {
+    var q = new URLSearchParams(location.search || '');
+    if (q.get('flshare') !== '1') return;
+    var CODE = String(q.get('fc') || '').trim().toUpperCase();
+    var NO = String(q.get('fv') || '').trim();
+    var KEY = String(q.get('fk') || '').trim();
+    if (!CODE || !NO || !KEY) return;
+    var API = 'https://rekka-fleet.mokis6440.workers.dev/api/fleet/loc';
+    var ONKEY = 'rk_flshare_' + CODE + '_' + NO;
+    var st = { on: false, timer: 0, last: '', comp: '', mgr: '', ok: 0, fail: 0, busy: false };
+
+    var wrap = document.createElement('div');
+    wrap.className = 'fls-wrap';
+    wrap.id = 'fls-wrap';
+    wrap.innerHTML =
+      '<div class="fls-card">'
+      + '<span class="fls-ttl">🚚 위치공유 — <span id="fls-no"></span></span>'
+      + '<span class="fls-sub" id="fls-comp">회사 정보를 확인하는 중…</span>'
+      + '<button type="button" class="fls-big" id="fls-btn" onclick="flsToggle()">📍 위치공유 켜기 (ON)</button>'
+      + '<span class="fls-state" id="fls-state">아직 꺼져 있습니다. 켜면 20초마다 회사 관제로 위치가 전송됩니다.</span>'
+      + '<span class="fls-note">🔒 이 링크는 <b>우리 회사 차량 한 대</b>에만 쓰는 고유 주소입니다. 위치는 회사 관제 담당자만 봅니다.<br>'
+      + '· 화면을 닫거나 [OFF]를 누르면 전송이 멈춥니다.<br>· 배터리를 아끼려면 필요할 때만 켜 두세요.<br>'
+      + '· 사고가 났다면 바로 <a href="tel:15994984" style="font-weight:900;color:#0369a1;">1599-4984</a> 로 전화 주세요.</span>'
+      + '<button type="button" onclick="flsClose()" style="width:100%;margin-top:10px;padding:11px;border:1.5px solid #cbd5e1;border-radius:11px;background:#fff;font-family:inherit;font-size:12.5px;font-weight:900;color:#334155;cursor:pointer;">그냥 닫기</button>'
+      + '</div>';
+    document.body.appendChild(wrap);
+    var elNo = document.getElementById('fls-no');
+    if (elNo) elNo.textContent = NO;
+
+    function post(body) {
+      return fetch(API, {
+        method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {})
+      }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'network' }; });
+    }
+    function hhmm() {
+      var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+      return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+    }
+    function paint() {
+      var b = document.getElementById('fls-btn'), t = document.getElementById('fls-state'), c = document.getElementById('fls-comp');
+      if (b) {
+        b.textContent = st.on ? '⏹ 위치공유 끄기 (OFF)' : '📍 위치공유 켜기 (ON)';
+        b.className = 'fls-big' + (st.on ? ' off' : '');
+      }
+      if (c) c.innerHTML = (st.comp ? ('<b>' + st.comp + '</b> · ') : '') + '차량 <b>' + NO + '</b>'
+        + (st.mgr ? ('<br>담당 ' + st.mgr) : '');
+      if (t) {
+        if (st.on) {
+          t.innerHTML = (st.last ? ('🟢 <b>전송 중</b> — 마지막 전송 ' + st.last + ' (성공 ' + st.ok + ')') : '🟢 <b>전송 준비 중…</b> 위치 권한을 허용해 주세요.')
+            + '<br>화면을 닫으면 전송이 멈춥니다.';
+        } else {
+          t.innerHTML = '🔴 <b>꺼짐</b> — 위치가 전송되지 않습니다.';
+        }
+      }
+    }
+    function sendOnce() {
+      if (!st.on || st.busy) return;
+      if (!navigator.geolocation) {
+        var t0 = document.getElementById('fls-state');
+        if (t0) t0.textContent = '이 브라우저에서는 위치를 보낼 수 없습니다. 사장님께 전화해 주세요.';
+        return;
+      }
+      st.busy = true;
+      navigator.geolocation.getCurrentPosition(function (p) {
+        post({ action: 'ping', code: CODE, no: NO, key: KEY, lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy })
+          .then(function (j) {
+            st.busy = false;
+            if (j && j.ok) { st.ok++; st.last = hhmm(); st.fail = 0; }
+            else if (j && (j.off || j.error === 'loc_off')) { st.on = false; stop(true); try { localStorage.removeItem(ONKEY); } catch (e) {} }
+            else { st.fail++; }
+            paint();
+          });
+      }, function () {
+        st.busy = false;
+        st.fail++;
+        paint();
+        var t = document.getElementById('fls-state');
+        if (t) t.innerHTML = '⚠️ 위치 권한이 꺼져 있어 전송하지 못했습니다.<br>브라우저 주소창의 🔒 → 위치 → <b>허용</b>으로 바꾸고 다시 [ON]을 눌러 주세요.';
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 });
+    }
+    function start() {
+      st.on = true;
+      try { localStorage.setItem(ONKEY, '1'); } catch (e) {}
+      paint();
+      sendOnce();
+      if (st.timer) { try { clearInterval(st.timer); } catch (e2) {} }
+      st.timer = setInterval(sendOnce, 20000);
+    }
+    function stop(silent) {
+      st.on = false;
+      if (st.timer) { try { clearInterval(st.timer); } catch (e) {} st.timer = 0; }
+      try { localStorage.removeItem(ONKEY); } catch (e2) {}
+      paint();
+      if (!silent) post({ action: 'off', code: CODE, no: NO, key: KEY });
+    }
+    window.flsToggle = function () { if (st.on) stop(false); else start(); };
+    window.flsClose = function () { try { wrap.parentNode.removeChild(wrap); } catch (e) {} try { history.back(); } catch (e2) {} };
+
+    paint();
+    post({ action: 'state', code: CODE, no: NO, key: KEY }).then(function (j) {
+      if (!j || !j.ok) {
+        var c = document.getElementById('fls-comp'), t = document.getElementById('fls-state');
+        if (c) c.textContent = '회사 ' + CODE + ' · 차량 ' + NO;
+        if (t) t.innerHTML = '⚠️ ' + (j && j.error === 'bad_key' ? '링크가 만료되었거나 차량 열쇠가 맞지 않습니다. 회사 담당자에게 새 링크를 받아 주세요.'
+          : j && j.error === 'not_found' ? '회사 공간에서 이 차량을 찾지 못했습니다. 차량번호를 확인해 주세요.'
+          : '회사 정보를 확인하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 열어 주세요.');
+        return;
+      }
+      st.comp = j.company || CODE;
+      st.mgr = j.manager || '';
+      paint();
+      var wasOn = false;
+      try { wasOn = localStorage.getItem(ONKEY) === '1'; } catch (e) {}
+      if (j.on && wasOn) start();
+      else if (j.on && !wasOn) {
+        var t = document.getElementById('fls-state');
+        if (t) t.innerHTML = '🟢 회사에서 위치공유를 켜 두었습니다. 아래 <b>[ON]</b>을 누르면 전송이 시작됩니다.';
+      }
+    });
+  } catch (e) { /* 위치공유 페이지가 아니면 아무 것도 하지 않는다 */ }
+})();
 </script>
 </body>
 </html>
