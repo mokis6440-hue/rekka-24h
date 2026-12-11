@@ -49366,6 +49366,8 @@ function pxMode(m, quiet) {
   if (b) { b.classList.toggle('on', isSelf); b.setAttribute('aria-pressed', isSelf ? 'true' : 'false'); }
   var rb = pxE('px-recpt');
   if (rb) rb.hidden = isSelf;
+  /* 방식를 바꾸면 앞서 뜬 위치 안내(권한·GPS)는 지운다 */
+  if (!quiet) pxState('px-loc-state', '');
   pxState('px-mode-state', isSelf
     ? '① 내 위치(GPS)로 바로 접수합니다. 아래 📍 를 누르면 위치가 채워집니다.'
     : '② 다른 지역 차량을 대신 접수합니다. 고장 위치·차주 정보를 적어 주세요.');
