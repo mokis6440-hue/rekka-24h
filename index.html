@@ -14427,6 +14427,7 @@ function openBfGuide(key) {
     bfGuideLang = g.langs[want] ? want : (g.langs.ko ? 'ko' : Object.keys(g.langs)[0]);
   } else bfGuideLang = '';
   bfgRender();
+  try { if (document.body.classList.contains('bf-panel-open')) toggleBelowFold(false); } catch (eBfP) {}   /* 카드가 열리면 중앙 패널은 접는다 */
   try { rkCloseOtherSheets(''); } catch (e2) {}
   /* v496 — 전화 카드는 화면을 다 덮지 않는 컴팩트 팝업으로 */
   try { box.classList.toggle('compact', key === 'call'); } catch (eCp) {}
