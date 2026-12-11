@@ -11,5 +11,25 @@
 </head>
 <body>
 <iframe id="app" src="../index.html?admin=dispatch&amp;harness=516&amp;v=516" title="렉카연대 24시 앱 v516 검증"></iframe>
+<script>
+/* v516 검증 하네스 — 393×851 앱 화면이 스스로 닫히지 않게 유지하고, 고른 칩·장면을 그대로 캡처한다.
+   (검증 전용 · 촬영 후 저장소에서 지운다) */
+(function () {
+  var fr = document.getElementById('app');
+  function W() { try { return fr.contentWindow; } catch (e) { return null; } }
+  function D() { try { return fr.contentDocument; } catch (e) { return null; } }
+  function keep() {
+    var w = W(), d = D();
+    if (!w || !d) return;
+    try { if (w.__rkIdleReset) w.__rkIdleReset(); } catch (e) {}
+    try {
+      var sh = d.getElementById('dsp-sheet');
+      if (sh && sh.hidden && typeof w.openDispatchAdmin === 'function') w.openDispatchAdmin();
+    } catch (e2) {}
+  }
+  setInterval(keep, 3500);
+  window.__keep = keep;
+})();
+</script>
 </body>
 </html>
