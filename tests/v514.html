@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v514 검증 — 등록증 카메라 자동 인식</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0b1220; }
+  #app { position: absolute; left: 0; top: 0; width: 393px; height: 851px; border: 0; background: #000; }
+  #dbg {
+    position: absolute; left: 405px; top: 0; width: 420px; padding: 10px 12px;
+    font: 12px/1.5 ui-monospace, Menlo, monospace; color: #d1fae5; background: #0f172a;
+    border-left: 1px solid #1e293b; height: 851px; overflow: auto; white-space: pre-wrap;
+  }
+  #dbg b { color: #fbbf24; }
+</style>
+</head>
+<body>
+<iframe id="app" src="../index.html?harness=1" title="렉카연대 24시 앱"></iframe>
+<div id="dbg">준비 중…</div>
+<script>
+(function () {
+  var Q = new URLSearchParams(location.search);
+  var scene = Q.get('scene') || 'doc';
+  var stab = Q.get('stab') || '';
+  var mode = Q.get('open') || 'doc';
+  var fr = document.getElementById('app');
+  var dbg = document.getElementById('dbg');
+  var W = 1280, H = 960;
+  var c = document.createElement('canvas'); c.width = W; c.height = H;
+  var ctx = c.getContext('2d');
+  var log = [];
+
+  window.__R = { phase: 'loading', scene: scene, mode: mode };
+
+  function drawScene(kind) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (kind === 'plain') {
+      ctx.fillStyle = '#cdcdcb'; ctx.fillRect(0, 0, W, H);
+    } else if (kind === 'dark') {
+      ctx.fillStyle = '#1c1a18'; ctx.fillRect(0, 0, W, H);
+    } else if (kind === 'tiles') {
+      ctx.fillStyle = '#c2beb6'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#9d998f'; ctx.lineWidth = 3;
+      for (var x = 0; x < W; x += 170) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (var y = 0; y < H; y += 170) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    } else {
+      /* 모의 사업자등록증 — 밝은 흰 카드 + 글자/선 */
+      ctx.fillStyle = '#8a8a8c'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#fbfbf8'; ctx.fillRect(90, 70, W - 180, H - 140);
+      ctx.strokeStyle = '#7a7a7a'; ctx.lineWidth = 4; ctx.strokeRect(90, 70, W - 180, H - 140);
+      ctx.fillStyle = '#1e3c78'; ctx.fillRect(90, 70, W - 180, 120);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 54px sans-serif';
+      ctx.fillText('사업자등록증', 130, 160);
+      ctx.fillStyle = '#111111'; ctx.font = 'bold 34px sans-serif';
+      ctx.fillText('상호: 렉카연대 긴급출동', 130, 280);
+      ctx.fillText('대표자: 목인수', 130, 345);
+      ctx.fillText('사업자등록번호: 348-12-03479', 130, 410);
+      ctx.fillText('대표번호: 031-914-0000', 130, 475);
+      ctx.fillText('휴대폰: 010-9140-0000', 130, 540);
+      ctx.fillText('주소: 경기 안산시 상록구 부곡동 1', 130, 605);
+      ctx.fillText('업태: 운송업  종목: 자동차 견인', 130, 670);
+      ctx.strokeStyle = '#333333'; ctx.lineWidth = 2;
+      for (var i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(130, 730 + i * 40); ctx.lineTo(W - 140, 730 + i * 40); ctx.stroke(); }
+    }
+  }
+  window.__draw = function (kind) { drawScene(kind); window.__R.scene = kind; };
+
+  function w() { try { return fr.contentWindow; } catch (e) { return null; } }
+  function snap() {
+    var win = w(); if (!win || !win.document) return null;
+    var d = win.document;
+    var frame = d.getElementById('cam-reg-frame');
+    var tx = d.getElementById('cam-frame-tx');
+    var sheet = d.getElementById('cam-sheet');
+    var pill = d.getElementById('cam-auto-pill');
+    var det = win.rkCamDoc || {};
+    return {
+      phase: window.__R.phase,
+      sheetOpen: !!(sheet && !sheet.hidden),
+      sheetClass: sheet ? sheet.className : '',
+      frameReady: !!(frame && frame.classList.contains('ready')),
+      frameText: tx ? tx.textContent : '',
+      pill: pill ? (pill.hidden ? '(숨김)' : pill.textContent) : '(없음)',
+      mean: Math.round((det.mean || 0) * 10) / 10,
+      contrast: Math.round((det.contrast || 0) * 10) / 10,
+      strong: Math.round((det.strong || 0) * 10000) / 10000,
+      motion: Math.round((det.motion || 0) * 10000) / 10000,
+      stab: det.stab || 0,
+      shots: det.shots || 0,
+      captured: !!(win.rkCam && win.rkCam.shot),
+      state: (function () { var s = d.getElementById('pt-state'); return s ? String(s.textContent || '').slice(0, 120) : ''; })(),
+      values: (function () {
+        var g = function (id) { var e = d.getElementById(id); return e ? String(e.value || '') : ''; };
+        return { name: g('pt-name'), no: g('pt-no'), tel: g('pt-tel'), mobile: g('pt-mobile'), addr: g('pt-addr'), type: g('pt-type'), item: g('pt-item') };
+      })()
+    };
+  }
+  function paint() {
+    var s = snap();
+    if (!s) return;
+    window.__R = Object.assign(window.__R, s);
+    var t = new Date().toTimeString().slice(0, 8);
+    log.push({ t: t, ready: s.frameReady, strong: s.strong, contrast: s.contrast, motion: s.motion, stab: s.stab, shots: s.shots });
+    if (log.length > 400) log.shift();
+    window.__R.log = log.slice(-60);
+    dbg.innerHTML = '<b>' + t + ' · ' + s.phase + '</b>\n'
+      + 'scene=' + window.__R.scene + ' mode=' + mode + '\n'
+      + 'sheet=' + (s.sheetOpen ? '열림' : '닫힘') + ' class="' + s.sheetClass + '"\n'
+      + 'frameReady=' + s.frameReady + '  shots=' + s.shots + '  captured=' + s.captured + '\n'
+      + 'mean=' + s.mean + ' contrast=' + s.contrast + ' strong=' + s.strong + ' motion=' + s.motion + ' stab=' + s.stab + '\n'
+      + 'badge="' + s.frameText + '"\n'
+      + 'pill=' + s.pill + '\n'
+      + 'state=' + s.state + '\n'
+      + 'name=' + s.values.name + ' / no=' + s.values.no + '\n'
+      + 'tel=' + s.values.tel + ' / mobile=' + s.values.mobile + '\n'
+      + 'addr=' + s.values.addr + '\n'
+      + 'type=' + s.values.type + ' / item=' + s.values.item + '\n'
+      + '--- 최근 기록 (뒤 8개) ---\n'
+      + log.slice(-8).map(function (r) { return r.t + ' ready=' + r.ready + ' s=' + r.strong + ' c=' + r.contrast + ' m=' + r.motion + ' st=' + r.stab; }).join('\n');
+  }
+
+  var tries = 0;
+  function boot() {
+    var win = w();
+    var ok = false;
+    try { ok = !!(win && win.document && typeof win.rkCamOpen === 'function' && win.document.getElementById('pt-mobile')); } catch (e) { ok = false; }
+    if (!ok) {
+      if (++tries > 300) { dbg.textContent = '앱을 불러오지 못했어요.'; return; }
+      return setTimeout(boot, 200);
+    }
+    try {
+      drawScene(scene);
+      var stream = c.captureStream(12);
+      win.__harnessStream = stream;
+      win.navigator.mediaDevices.getUserMedia = function () { return Promise.resolve(stream); };
+      if (stab) { win.RK_DOC_STABLE_N = parseInt(stab, 10) || win.RK_DOC_STABLE_N; }
+      window.__R.phase = 'camera-ready';
+      if (mode === 'doc') {
+        win.rkCamOpenPurpose('doc');
+      } else if (mode === 'reg') {
+        win.openPartnerReg();
+        setTimeout(function () { win.rkRegCamStart(); }, 300);
+      } else if (mode === 'none') {
+        /* 카메라를 열지 않고 화면만 */
+      }
+    } catch (e) {
+      window.__R.error = String(e && e.message || e);
+      dbg.textContent = '설치 실패: ' + window.__R.error;
+      return;
+    }
+    setInterval(paint, 250);
+    paint();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
