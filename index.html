@@ -10531,6 +10531,54 @@
   .shs-call { border: 1.6px solid #03c75a; background-image: linear-gradient(135deg, #e8fff1 0%, #d3fbe4 100%); color: #046c46; }
   .shs-call.off { border: 1.4px dashed #cbd5e1; background-image: linear-gradient(#f8fafc, #f8fafc); color: #94a3b8; font-weight: 800; }
   .shs-map { border: 1.4px solid #bae6fd; background-image: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); color: #075985; }
+  /* v511 — 🔗 등록 업체 전용 홍보 페이지 · 링크 공유·복사 */
+  .shs-promo-row { display: flex; gap: 5px; margin-top: 5px; }
+  .shs-promo { flex: 1; padding: 10px 6px; border-radius: 9px; text-align: center; font-family: inherit; cursor: pointer;
+    font-size: 13px; font-weight: 900; letter-spacing: -0.3px; text-decoration: none;
+    border: 1.5px solid #f5c451; background-image: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); color: #92400e; }
+  .shs-promo.open { flex: 0 0 92px; border-color: #cbd5e1; background-image: linear-gradient(#f8fafc, #f8fafc); color: #334155; }
+  /* v511 — ✨ 사진 한 장 무료 입점 4가지 장점 카드 */
+  .pbf-lead { margin: 2px 0 8px; font-size: 13px; font-weight: 700; color: #475569; line-height: 1.65; }
+  .pbf-lead b { color: #be123c; }
+  .pbf-stage { margin: 0 0 9px; font-size: 12.5px; font-weight: 900; color: #be123c; letter-spacing: -0.3px; }
+  .pbf-list { display: flex; flex-direction: column; gap: 8px; margin: 0 0 13px; }
+  .pbf-item { display: flex; gap: 10px; padding: 12px; border-radius: 12px; background-color: #fff; border: 1.4px solid #e2e8f0; }
+  .pbf-item:nth-child(1) { border-color: #fecdd3; background-color: #fff1f2; }
+  .pbf-item:nth-child(2) { border-color: #bfdbfe; background-color: #eff6ff; }
+  .pbf-item:nth-child(3) { border-color: #fde68a; background-color: #fffbeb; }
+  .pbf-item:nth-child(4) { border-color: #a7f3d0; background-color: #ecfdf5; }
+  .pbf-n { flex: 0 0 24px; height: 24px; border-radius: 50%; background-color: #ff3b6b; color: #fff; font-size: 12px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; font-style: normal; margin-top: 1px; }
+  .pbf-tx { flex: 1; min-width: 0; }
+  .pbf-tx b { display: block; font-size: 13.5px; font-weight: 900; color: #0f172a; letter-spacing: -0.3px; line-height: 1.4; }
+  .pbf-tx span { display: block; margin-top: 3px; font-size: 12px; font-weight: 600; color: #475569; line-height: 1.55; }
+  .pbf-free { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 900;
+    color: #065f46; background-color: #d1fae5; border: 1px solid #a7f3d0; vertical-align: 2px; }
+  .pbf-cta { display: block; width: 100%; padding: 14px 10px; border: none; border-radius: 12px; cursor: pointer; font-family: inherit;
+    font-size: 14.5px; font-weight: 900; color: #fff; background-image: linear-gradient(135deg, #ff3b6b, #e11d48); letter-spacing: -0.3px; }
+  .pbf-cta2 { display: block; width: 100%; margin-top: 6px; padding: 12px 10px; border: 1.5px solid #cbd5e1; border-radius: 12px;
+    cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 900; color: #334155; background-color: #fff; }
+  .pbf-note { margin: 11px 0 0; font-size: 11.5px; font-weight: 600; color: #94a3b8; line-height: 1.65; }
+  /* 등록 시트 상단 · 사용방법 패널의 장점 보기 버튼 */
+  .prt-benefit-hero { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+    margin: 0 0 8px; padding: 12px; border: 1.6px solid #f5c451; border-radius: 12px; cursor: pointer; font-family: inherit;
+    background-image: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); color: #92400e; text-align: left; }
+  .prt-benefit-hero .pbh-l { font-size: 13.5px; font-weight: 900; letter-spacing: -0.3px; }
+  .prt-benefit-hero .pbh-r { font-size: 11.5px; font-weight: 800; opacity: .85; white-space: nowrap; }
+  .prt-benefit-row { display: block; width: 100%; margin: 6px 0 0; padding: 12px; border: 1.6px dashed #f5c451; border-radius: 12px;
+    cursor: pointer; font-family: inherit; background-image: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); color: #92400e;
+    font-size: 13px; font-weight: 900; letter-spacing: -0.3px; text-align: center; }
+  /* 등록 완료 화면의 내 홍보 링크 */
+  .rg-shop { margin-top: 8px; padding: 10px 11px; border-radius: 11px; border: 1.5px solid #f5c451;
+    background-image: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); }
+  .rg-shop-ttl { display: block; font-size: 12.5px; font-weight: 900; color: #92400e; }
+  .rg-shop-url { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 700; color: #78350f; word-break: break-all; }
+  .rg-shop-wait { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 700; color: #92400e; opacity: .85; line-height: 1.5; }
+  .rg-shop-acts { display: flex; gap: 5px; margin-top: 8px; }
+  .rg-shop-share, .rg-shop-open { flex: 1; padding: 10px 6px; border-radius: 9px; text-align: center; font-family: inherit;
+    font-size: 12.5px; font-weight: 900; cursor: pointer; text-decoration: none; letter-spacing: -0.3px; }
+  .rg-shop-share { border: 1.5px solid #e11d48; background-color: #fff; color: #be123c; }
+  .rg-shop-open { border: 1.5px solid #cbd5e1; background-color: #fff; color: #334155; }
   .shs-empty { padding: 14px 12px; border: 1.5px dashed #cbd5e1; border-radius: 12px; background-color: #f8fafc;
     font-size: 13px; font-weight: 700; color: #64748b; line-height: 1.65; text-align: center; }
   .shs-tip { margin: 5px 0 8px; font-size: 11.5px; font-weight: 600; color: #94a3b8; line-height: 1.5; }
@@ -13294,6 +13342,9 @@
     <!-- ══ v491 — 홈 화면(바탕화면) 저장 — 메뉴 바로 아래 ══ -->
     <button type="button" class="install-row" id="install-btn" onclick="openInstallGuide()" aria-label="렉카연대 24시를 홈 화면(바탕화면)에 바로 저장"><span class="ib-ico" aria-hidden="true">📲</span>홈 화면에 바로 저장</button>
 
+    <!-- ══ v511 — ✨ 사진 한 장 무료 입점 장점 보기 (사용방법 패널에서 바로 확인) ══ -->
+    <button type="button" class="prt-benefit-row" id="prt-benefit-btn" onclick="openPrtBenefit('panel')" aria-label="사업자등록증 1장 올리면 광고가 어디까지 확장되는지 4단계 보기 — 앱 검색 등록, AI 추천, 네이버 구글 홍보 페이지, 카톡 공유 링크, 입점비 0원">✨ 사진 한 장 무료 입점 장점 보기 ›</button>
+
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico">📄</span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
@@ -14305,7 +14356,9 @@
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>2. 🚚 출동 업체 등록 (기사 · 회원사)</b><br>
         메인 초록 배너 <b>📷 사진 한 장으로 업체·고객등록</b>을 누르면 등록 화면과 함께 <b>등록증 카메라</b>가 바로 열립니다(사업자등록증·자동차등록증 자동 입력). 촬영을 취소해도 등록 화면은 열려 있어 <b>🖼️ 갤러리·🎙️ 음성·✏️ 직접 입력</b>으로 이어서 등록할 수 있어요. 이메일(세금계산서 수신)·구난차량·활동지역·톤수를 등록해 두면 전국 배차·고객 검색에 바로 매칭됩니다.
+        • <b>등록 즉시 광고가 4단계로 확장</b> — ① 24시 앱 전국 검색 즉시 등록 ② AI 음성·채팅 상담 추천 노출 ③ 전용 홍보 웹페이지 자동 생성·<b>네이버·구글 검색(sitemap) 연동</b> ④ <b>카톡·블로그·당근·인스타 공유 링크 자동 발급</b>. 입점비·월 관리비 <b>0원</b>(전국 전 업종).<br>
         <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openPartnerRegCam();">📷 사진 한 장으로 업체·고객등록</button><button type="button" class="gd-act" onclick="closeGuideSheet();openPartnerReg();">🏢 등록 화면만 열기</button></div>
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openPrtBenefit('guide');">✨ 무료 입점 4단계 보기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>3. 🏢 법인·물류 차량 관리</b><br>
@@ -14649,14 +14702,20 @@ var BF_GUIDE = {
     ],
     steps: ['차량등록증을 카메라로 찍으면 차량번호·차종이 자동으로 채워져요.', '사진이 없으면 직접 입력해도 됩니다(차량번호·차종·연락처 필수).', '저장한 뒤 📍 내 위치 보내기로 바로 출동을 접수할 수 있어요.'],
     tip: '차량 정보는 이 폰에만 저장되고 서버로 보내지 않습니다.', run: function () { openCustReg(); }},
-  partner: {ico: '🏢', name: '업체·고객등록', sum: '사업자등록증·자동차등록증 사진 한 장으로 업체를 등록합니다.',
+  partner: {ico: '🏢', name: '업체·고객등록', sum: '사업자등록증·자동차등록증 사진 한 장으로 등록하면, 내 가게 광고가 4단계로 확장됩니다.',
     stepActs: [
       function () { try { openPartnerRegCam(); } catch (e) {} },
       function () { try { openPartnerReg(); } catch (e) {} },
-      function () { try { openShopSearch(); } catch (e) {} }
+      function () { try { openShopSearch(); } catch (e) {} },
+      function () { try { openPrtBenefit('bf'); } catch (e) {} }
     ],
-    steps: ['사업자등록증 또는 자동차등록증을 촬영하거나 앨범에서 골라 주세요.', '상호·업종·전화번호가 자동으로 채워지면 맞는지 확인해 주세요.', '등록 후 🔍 업체 검색에서 가까운 순으로 노출됩니다.'],
-    tip: '업종은 사진을 보고 자동 분류되며, 나중에 수정할 수 있어요.', run: function () { openPartnerReg(); }},
+    steps: [
+      '사업자등록증 또는 자동차등록증을 촬영하거나 앨범에서 골라 주세요.',
+      '상호·업종·전화번호가 자동으로 채워지면 맞는지 확인해 주세요.',
+      '① 24시 앱 전국 검색에 즉시 등록되고 ② 손님이 말·글로 물으면 AI 상담이 업종·지역에 맞춰 추천하며 ③ 전용 홍보 웹페이지가 자동 생성돼 네이버·구글 검색(sitemap)에 올라갑니다.',
+      '④ 카톡·블로그·당근·인스타에 붙일 공유 링크까지 자동 발급 — 손님은 그 페이지에서 바로 전화·지도 길찾기. 입점비·관리비 0원(전국 전 업종).'
+    ],
+    tip: '업종은 사진을 보고 자동 분류되며, 나중에 수정할 수 있어요. · 등록비·이용료는 없습니다.', run: function () { openPartnerReg(); }},
   search: {ico: '🔍', name: '업체 검색', sum: '등록된 전국 업체·매장을 가까운 순으로 찾아 바로 연결합니다.',
     stepActs: [
       function () { try { openShopSearch(); } catch (e) {} },
@@ -15436,6 +15495,11 @@ function bfgFeedback() {
       <button type="button" class="rg-x" onclick="closePartnerReg()" aria-label="업체·고객등록 창 닫기">✕</button>
     </div>
 
+    <!-- ══ v511 — ✨ 사진 한 장 무료 입점 4단계 광고 확장 (등록 시트 상단에서 한눈에) ══ -->
+    <button type="button" class="prt-benefit-hero" id="pt-benefit-go" onclick="openPrtBenefit('prt')" aria-label="사업자등록증 1장으로 광고가 어디까지 확장되는지 4단계 보기 — 앱 검색 · AI 추천 · 네이버 구글 홍보 페이지 · 카톡 공유, 0원">
+      <span class="pbh-l">✨ 사진 한 장 무료 입점 4단계</span><span class="pbh-r">검색 · AI추천 · 홍보페이지 · 0원 ›</span>
+    </button>
+
     <!-- ══ v491 — 시트 상단 🔍 업체·매장 검색 전환 (검색 접근성 유지) ══ -->
     <button type="button" class="rg-hero-search" id="pt-search-go" onclick="regToSearch()" aria-label="업체·매장 검색 화면으로 전환 — 등록한 업체·매장을 상호·업종·지역으로 찾기"><span class="rhs-l">🔍 업체·매장 검색하기</span><span class="rhs-r">등록한 매장 찾기 ›</span></button>
 
@@ -15653,6 +15717,28 @@ function bfgFeedback() {
       <button type="button" class="shs-nearby" id="shs-nearbmap" onclick="shsNearby()">📍 지금 내 주변에서 찾기 (앱 상담으로)</button>
     </div>
     <button type="button" class="shs-regbtn" onclick="shsGoReg()">📷 우리 가게도 등록 — 사업자등록증 사진 한 장이면 1분</button>
+  </div>
+</div>
+
+<!-- ══ v511 ✨ 사진 한 장 무료 입점 — 4단계 광고 확장 카드 (등록 시트 상단 · 사용방법 패널 · 음성/채팅 · /shop 링크) ══ -->
+<div class="reg-sheet" id="prt-benefit-sheet" role="dialog" aria-modal="true" aria-labelledby="pbf-title" hidden onclick="if (event.target === this) closePrtBenefit()">
+  <div class="rg-card pbf-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="pbf-title">✨ 사진 한 장 무료 입점 <span class="pbf-free">입점비 0원</span></h3>
+      <button type="button" class="rg-x" onclick="closePrtBenefit()" aria-label="무료 입점 장점 창 닫기">✕</button>
+    </div>
+    <p class="pbf-lead">사업자등록증 사진 <b>한 장</b>이면 <b>10초</b>. 등록하는 순간 내 가게 광고가 <b>아래 4단계</b>로 넓어집니다.</p>
+    <p class="pbf-stage">📈 사업자등록증 1장 → 내 가게 광고 확장 4단계</p>
+    <div class="pbf-list">
+      <div class="pbf-item"><i class="pbf-n" aria-hidden="true">1</i><span class="pbf-tx"><b>24시 앱 전국 검색에 즉시 등록</b><span>사업자등록증 1장이면 끝. 업종·지역 관계없이 앱의 🔍 업체·매장 검색에 바로 올라갑니다. 등록비·이용료 0원.</span></span></div>
+      <div class="pbf-item"><i class="pbf-n" aria-hidden="true">2</i><span class="pbf-tx"><b>AI 음성·채팅 상담 추천 노출</b><span>손님이 앱에서 “목감동 분식”, “시흥 렉카”처럼 말이나 글로 물으면 그 업종·지역에 맞는 등록 업체로 함께 추천됩니다.</span></span></div>
+      <div class="pbf-item"><i class="pbf-n" aria-hidden="true">3</i><span class="pbf-tx"><b>전용 홍보 웹페이지 자동 생성 + 네이버·구글 검색 연동</b><span>내 가게만의 웹주소가 만들어지고 검색엔진 사이트맵(sitemap)에 올라가, 앱 밖 인터넷 검색에서도 우리 가게 페이지가 나옵니다.</span></span></div>
+      <div class="pbf-item"><i class="pbf-n" aria-hidden="true">4</i><span class="pbf-tx"><b>카톡·블로그·당근·인스타 원터치 공유 링크 자동 발급</b><span>홍보 링크가 자동으로 발급돼 붙이기만 하면 됩니다. 손님은 그 페이지에서 바로 전화 연결·지도 길찾기로 이어집니다.</span></span></div>
+    </div>
+    <button type="button" class="pbf-cta" onclick="return prtBenefitReg()">📸 사업자등록증 찍고 10초 무료 등록</button>
+    <button type="button" class="pbf-cta2" onclick="closePrtBenefit();try{openShopSearch();}catch(e){}">🔍 먼저 등록된 업체·매장 구경하기</button>
+    <p class="pbf-note">🔒 사업자등록번호·대표자 개인 연락처는 공개되지 않습니다. 홍보 페이지에는 상호·업종·지역·주소·대표번호·사진만 나갑니다.</p>
   </div>
 </div>
 
@@ -16527,7 +16613,7 @@ var voiceSessionId = 0, silenceTimer = null;   /* 인식 세션 고유 번호 | 
    음성 인식 콜백처럼 제스처 밖에서 쌓인 칸이 있어도 < 가 앱 밖으로 튀지 않게 한다. */
 var rkView = 'home', rkBackLock = false, rkGuardArmed = false, rkLeaving = false, rkCloseToBase = false;
 var rkSheetJustClosed = false;   /* 이번 popstate에서 창(시트)을 닫았는지 — 한 걸음 더 나가기 전에 머문다 */
-var RK_SHEETS = {install: 'install-sheet', sheet: 'txt-sheet', qimg: 'qimg-sheet', callask: 'call-ask', feesend: 'fee-send-sheet', loc: 'loc-sheet', smsto: 'sms-to-sheet', navi: 'navi-sheet', naviask: 'navi-ask', custreg: 'customer-reg-sheet', partnerreg: 'partner-reg-sheet', vfix: 'voice-fix-sheet'};   /* 화면 이름 → 시트 요소 id */
+var RK_SHEETS = {install: 'install-sheet', sheet: 'txt-sheet', qimg: 'qimg-sheet', callask: 'call-ask', feesend: 'fee-send-sheet', loc: 'loc-sheet', smsto: 'sms-to-sheet', navi: 'navi-sheet', naviask: 'navi-ask', custreg: 'customer-reg-sheet', partnerreg: 'partner-reg-sheet', prtbenefit: 'prt-benefit-sheet', vfix: 'voice-fix-sheet'};   /* 화면 이름 → 시트 요소 id */
 
 function rkNavInit() {
   try { history.replaceState({rkView: 'home', rkBase: 1}, ''); } catch (e) {}
@@ -16696,6 +16782,7 @@ var RK_OVERLAYS = [
   {id: 'rk-fleet-sheet', fn: 'closeFleet'},
   {id: 'customer-reg-sheet', fn: 'closeCustReg'},
   {id: 'partner-reg-sheet', fn: 'closePartnerReg'},
+  {id: 'prt-benefit-sheet', fn: 'closePrtBenefit'},
   {id: 'loc-sheet', fn: 'rkLocClose'},
   {id: 'rkl-sheet', fn: 'rkLocClose'},
   {id: 'install-sheet', fn: 'closeInstallGuide'},
@@ -38503,6 +38590,8 @@ function rkPanelOf(s) {
   if (/사고\s*목격(\s*제보)?|사고\s*제보|목격\s*제보/.test(t)) return 'tip';
   /* v55(#26116 · #26127) — '내 차 등록 · 고객 등록 · 출동 업체 등록 · 업체 등록' */
   if (/내\s*차\s*등록|내차\s*등록|내\s*차량\s*등록|고객\s*등록|고객용\s*등록|고객\s*차량\s*등록/.test(t)) return 'custreg';
+  /* v511 — '무료 입점 장점 · 사업자등록증 올리면 어디까지 홍보 · 광고 확장 범위 · 입점비' → 4단계 장점 카드 */
+  if (/무료\s*(?:입점|입전|입정|광고|등록)|(?:입점|입전|입정)\s*(?:장점|혜택|비용|조건|무료|얼마|뭐|알려|보여)|입점비|(?:광고|홍보)\s*(?:어디까지|확장|범위|노출\s*범위|얼마나\s*되|효과)|사업자\s*등록증[^.]{0,16}(?:홍보|광고|어디까지|노출|확장)|(?:광고|홍보)[^.]{0,10}(?:어디까지|확장|범위)|(?:장점|혜택)[^.]{0,10}(?:뭐|알려|보여|가르쳐|말해)|소상공인\s*(?:광고|홍보)/.test(t)) return 'prtbenefit';
   if (/출동\s*업체\s*등록|업체\s*등록|사업자\s*등록|렉카\s*업체\s*등록|협력\s*업체\s*등록|매장\s*등록|업체\s*[·ㆍ・]?\s*고객\s*등록|고객\s*[·ㆍ・]?\s*업체\s*등록|업체매장\s*등록|가게\s*등록|장사\s*등록/.test(t)) return 'partnerreg';
   /* v486 — '업체 검색 · 매장 검색 · 가게 검색 · 업종 검색' */
   if (/업체\s*검색|매장\s*검색|가게\s*검색|업종\s*검색|분류\s*검색|업체\s*찾기|매장\s*찾기/.test(t)) return 'shopsearch';
@@ -38563,6 +38652,7 @@ var RK_PANEL_LABEL = {
   consentimg: {ask: '구난동의서를 열어 드릴까요?', btn: '✍️ 구난동의서 바로 열기'},
   custreg: {ask: '🚗 내 차 등록 창을 열어 드릴까요?', btn: '🚗 내 차 등록 바로 열기'},
   partnerreg: {ask: '🏷️ 업체·매장 등록 창을 열어 드릴까요?', btn: '🏷️ 업체·매장 등록 바로 열기'},
+  prtbenefit: {ask: '✨ 사업자등록증 1장이면 내 가게 광고가 4단계로 넓어집니다. 단계별로 보여 드릴까요?', btn: '✨ 무료 입점 4단계 보기'},
   shopsearch: {ask: '🔍 업체·매장 검색 탭을 열어 드릴까요?', btn: '🔍 업체·매장 검색 바로 열기'},
   hometax: {ask: '🧾 홈택스 전자세금계산서 발행 준비를 열어 드릴까요?', btn: '🧾 홈택스 세금계산서 열기'}
 };
@@ -38749,6 +38839,18 @@ function rkPanelRun(kind) {
       + '성함 · 연락처 · 차량번호 · 차종을 한 번 저장해 두면, 다음부터는 🚨 이상 증상만 고르고 📍 현재 위치 자동 첨부 + 상황실 출동 요청을 누르면 됩니다.');
     say('내 차 등록 창을 열어 드렸습니다. 차량등록증을 준비해 주세요. 카메라로 찍으시거나 갤러리에서 사진을 골라 주시면 자동으로 입력됩니다.');
     setTimeout(function () { try { openCustReg(true); } catch (e) {} }, 50);
+    return bub;
+  }
+  if (kind === 'prtbenefit') {
+    rkCloseOtherSheets('');
+    bub = addBub('ai', '✨ 사진 한 장 무료 입점 — 사업자등록증 1장이면 내 가게 광고가 4단계로 넓어집니다.\n'
+      + '① 24시 앱 전국 검색에 즉시 등록 (업종·지역 무관, 비용 0원)\n'
+      + '② 손님이 말·글로 물으면 AI 음성·채팅 상담이 해당 업종·지역으로 추천 노출\n'
+      + '③ 전용 홍보 웹페이지 자동 생성 + 네이버·구글 검색(sitemap) 연동\n'
+      + '④ 카톡·블로그·당근·인스타 원터치 공유 링크 자동 발급 (전화·지도 길찾기까지)\n'
+      + '입점비·월 관리비는 0원이고, 렉카·공업사부터 식당·카페·병원·약국·부동산까지 전국 전 업종을 받습니다.');
+    say('사업자등록증 한 장이면 내 가게 광고가 네 단계로 넓어집니다. 앱 전국 검색 등록, AI 상담 추천, 네이버 구글 전용 홍보 페이지, 카톡 공유 링크까지 모두 무료입니다. 화면에 단계별로 보여 드릴게요.');
+    setTimeout(function () { try { openPrtBenefit('voice'); } catch (e) {} }, 50);
     return bub;
   }
   if (kind === 'partnerreg') {
@@ -41302,6 +41404,8 @@ function rkEmergRun(text) {
   if (!rkPk) { rkPkSrc = String(text || ''); rkPk = rkPanelOf(rkPkSrc); }
   /* v55(#26116 · #26127) — '내 차 등록 · 고객 등록 · 출동 업체 등록 · 업체 등록'은 되묻지 않고 바로 연다 */
   if (rkPk === 'custreg' || rkPk === 'partnerreg') { awaiting = ''; rkPanelRun(rkPk); return; }
+  /* v511 — 무료 입점 장점·광고 확장 범위 질문은 되묻지 않고 4단계 카드를 바로 연다 */
+  if (rkPk === 'prtbenefit') { awaiting = ''; rkPanelRun('prtbenefit'); return; }
   /* v56(#26341 · #26346) — '홈택스 · 세금계산서'는 되묻지 않고 바로 발행 준비(공급가액 | 세액)를 연다 */
   if (rkPk === 'hometax') { awaiting = ''; rkPanelRun('hometax'); return; }
   /* v359 — "문의했던 내용 다 지워 줘"처럼 이력 정리는 '열어' 동사 없이도 바로 실행한다
@@ -46606,6 +46710,55 @@ function rkRegsSmsNotify(manual) {
    · 앱을 열 때와 🔍 업체·매장 검색 탭을 열 때 GET /api/partners 로 서버 목록을 당겨 이 폰 목록과 합친다.
    · 등록·저장(prtSave)과 일괄 등록(prtBulkRun)은 POST /api/partners 로 서버에도 올린다.
    · 서버가 없거나 오프라인이면 이 폰 저장(localStorage)만으로 그대로 동작한다. */
+/* ══ v511 — 🔗 업체 전용 홍보 링크(서버 /shop/{id}) 만들기 · 공유 · 복사 ══
+   서버가 정한 업체 id 를 이 폰에 기억해 두고(사업자번호 → 상호+전화 → 차량번호 기준),
+   검색 카드·등록 완료 화면에서 바로 카톡·블로그·당근에 붙일 링크를 만든다. */
+var RK_SHOP_BASE = RK_AI_URL + '/shop/';
+var RK_PRT_IDS_KEY = 'rk-prt-ids-v1';
+function rkPrtIdKey(r) { return String((r && (r.no || r.name || r.truck)) || '').replace(/\s+/g, ''); }
+function rkPrtIdsLoad() {
+  try { var o = JSON.parse(localStorage.getItem(RK_PRT_IDS_KEY) || '{}'); return (o && typeof o === 'object' && !(o instanceof Array)) ? o : {}; }
+  catch (e) { return {}; }
+}
+function rkPrtIdSet(r, id) {
+  if (!id || !r) return;
+  try { var o = rkPrtIdsLoad(); o[rkPrtIdKey(r)] = String(id); localStorage.setItem(RK_PRT_IDS_KEY, JSON.stringify(o)); } catch (e) {}
+}
+function rkPrtIdOf(r) {
+  if (!r) return '';
+  if (r.id) return String(r.id);
+  try { return String(rkPrtIdsLoad()[rkPrtIdKey(r)] || ''); } catch (e) { return ''; }
+}
+function rkShopPageUrl(r) {
+  var id = rkPrtIdOf(r);
+  return id ? (RK_SHOP_BASE + encodeURIComponent(id)) : '';
+}
+/* 🔗 홍보 링크 — 폰이 공유를 지원하면 공유창(카톡·밴드·당근), 아니면 클립보드 복사 + 토스트 */
+function rkShopShare(url, name) {
+  url = String(url || '');
+  if (!url) {
+    try { setToast('홍보 링크를 아직 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'); } catch (e0) {}
+    return false;
+  }
+  var title = (name ? name + ' — ' : '') + '렉카연대 24시 업체 안내';
+  var txt = (name || '렉카연대 24시') + ' 홍보 페이지';
+  try {
+    if (navigator.share) {
+      navigator.share({ title: title, text: txt, url: url }).catch(function () {});
+      return false;
+    }
+  } catch (e1) {}
+  try {
+    copyText(url, function (ok) {
+      try { setToast(ok ? '🔗 홍보 링크를 복사했어요. 카톡·블로그·당근에 붙여 넣으세요.' : ('홍보 링크: ' + url)); } catch (e2) {}
+    });
+  } catch (e3) { try { setToast('홍보 링크: ' + url); } catch (e4) {} }
+  return false;
+}
+function rkShopShareEl(el) {
+  if (!el) return false;
+  return rkShopShare(el.getAttribute('data-url'), el.getAttribute('data-nm'));
+}
 var RK_PARTNERS_API = RK_AI_URL + '/api/partners';
 var RK_PRT_LAST_KEY = 'rk-partner-last-v1';   /* 마지막으로 등록한 업체 — 내 계산서 정보(BIZ_KEY)와 따로 둔다 */
 var rkSrv = { at: 0, busy: false, count: 0, ok: false, err: '', upAt: 0 };
@@ -46613,6 +46766,7 @@ var RK_SRV_FIELDS = ['name', 'kind', 'type', 'item', 'area', 'addr', 'tel', 'tru
 /* 서버가 돌려준 업체 1곳 → 이 폰 목록 모양 */
 function rkSrvRec(r) {
   var rec = {
+    id: String((r && r.id) || ''),
     name: String((r && r.name) || ''), kind: String((r && r.kind) || ''), ceo: String((r && r.ceo) || ''),
     no: String((r && r.no) || ''), tel: String((r && r.tel) || ''), addr: String((r && r.addr) || ''),
     area: String((r && r.area) || ''), type: String((r && r.type) || ''), item: String((r && r.item) || ''),
@@ -46639,6 +46793,7 @@ function rkSrvMerge(items) {
   var local = rkRegsLoad(), out = local.slice(), added = 0, i, j, old;
   for (i = 0; i < (items || []).length; i++) {
     var rec = rkSrvRec(items[i]);
+    try { if (rec.id) rkPrtIdSet(rec, rec.id); } catch (eId) {}
     if (!rec.name && !rec.tel && !rec.truck) continue;
     if (rkRegsIsTestDummy(rec)) continue;   /* v489 — v488 시험 데이터는 서버에서 와도 다시 넣지 않는다 */
     try { rkRegsFixKind(rec); } catch (eFix) {}
@@ -46651,6 +46806,7 @@ function rkSrvMerge(items) {
       if (rec.mou) old.mou = true;
       if (rec.photos && rec.photos.length && !(old.photos && old.photos.length)) old.photos = rec.photos;
       if (rec.savedAt) old.savedAt = rec.savedAt;
+      if (rec.id) { old.id = rec.id; try { rkPrtIdSet(old, rec.id); } catch (eId2) {} }
       old.srv = 1;
     } else {
       out.unshift(rec);
@@ -46733,12 +46889,17 @@ function rkSrvThumb(cb) {
     img.src = a[0];
   } catch (e) { fin(''); }
 }
-function rkSrvPushOne(rec, withPhoto) {
+function rkSrvPushOne(rec, withPhoto, cb) {
   if (!rec) return;
   var body = rkSrvBody(rec, '');
-  if (!withPhoto) { rkSrvPost(body); return; }
-  try { rkSrvThumb(function (u) { if (u) body.photo = u; rkSrvPost(body); }); }
-  catch (e) { rkSrvPost(body); }
+  /* v511 — 서버가 정한 업체 id(홍보 페이지 주소)를 이 폰에 기억한다 */
+  var done = function (ok, j) {
+    try { if (j && j.id) { rkPrtIdSet(rec, j.id); rec.id = String(j.id); } } catch (eId) {}
+    if (cb) { try { cb(ok, j); } catch (eCb) {} }
+  };
+  if (!withPhoto) { rkSrvPost(body, done); return; }
+  try { rkSrvThumb(function (u) { if (u) body.photo = u; rkSrvPost(body, done); }); }
+  catch (e) { rkSrvPost(body, done); }
 }
 /* 일괄 등록한 업체들을 40곳씩 나눠 서버에 올린다 */
 function rkSrvPushMany(recs, onDone) {
@@ -46966,6 +47127,7 @@ function rkShsCard(r) {
   var telRaw = String(r.tel || '').replace(/[^0-9+]/g, '');
   var ph = (r.photos && r.photos[0]) ? '<img src="' + r.photos[0] + '" alt="' + rkShsEsc(name) + ' 사진">' : '🏪';
   var mapQ = encodeURIComponent(name + (r.addr ? ' ' + r.addr : (r.area ? ' ' + r.area : '')));
+  var shopUrl = rkShopPageUrl(r);   /* v511 — /shop/{id} 전용 홍보 페이지 */
   var call = telRaw
     ? '<a class="shs-call" href="tel:' + telRaw + '" aria-label="' + rkShsEsc(name) + ' 전화 연결">📞 전화 연결</a>'
     : '<a class="shs-call off" href="https://search.naver.com/search.naver?query=' + encodeURIComponent(name + ' 전화번호') + '" target="_blank" rel="noopener">📞 번호 찾기</a>';
@@ -46983,7 +47145,12 @@ function rkShsCard(r) {
     + '</div></div>'
     + '<div class="shs-acts">' + call
     + '<a class="shs-map" href="https://map.naver.com/p/search/' + mapQ + '" target="_blank" rel="noopener">🗺️ 지도</a>'
-    + '</div></div>';
+    + '</div>'
+    /* v511 — 사장님이 카톡·블로그·당근에 바로 붙일 전용 홍보 페이지 링크 */
+    + (shopUrl
+      ? '<div class="shs-promo-row"><button type="button" class="shs-promo" data-url="' + rkShsEsc(shopUrl) + '" data-nm="' + rkShsEsc(name) + '" onclick="return rkShopShareEl(this)">🔗 홍보 링크 공유·복사</button><a class="shs-promo open" href="' + rkShsEsc(shopUrl) + '" target="_blank" rel="noopener" aria-label="' + rkShsEsc(name) + ' 홍보 페이지 열기">페이지 보기</a></div>'
+      : '<div class="shs-promo-row"><span class="shs-promo open" style="flex:1">🔗 홍보 페이지는 서버 등록 후 자동으로 만들어집니다</span></div>')
+    + '</div>';
 }
 function rkShsRender() {
   var list = custE('shs-list'), n = custE('shs-n');
@@ -47108,6 +47275,23 @@ function prtSavedView() {
       return '<img src="' + u + '" alt="회사 대표 사진 ' + (i + 1) + '" onclick="rkPhotoView(\'partner\',' + i + ')">';
     }).join('') + '</div>');
   }
+  /* v511 — 등록 즉시 자동 생성되는 내 가게 전용 홍보 페이지 링크 */
+  try {
+    if (b.name || b.tel) {
+      var purl = rkShopPageUrl(b);
+      if (purl) {
+        L.push('<div class="rg-shop"><span class="rg-shop-ttl">🔗 내 가게 전용 홍보 페이지</span>'
+          + '<span class="rg-shop-url">' + custEsc(purl.replace(/^https?:\/\//, '')) + '</span>'
+          + '<div class="rg-shop-acts">'
+          + '<button type="button" class="rg-shop-share" data-url="' + custEsc(purl) + '" data-nm="' + custEsc(b.name || '') + '" onclick="return rkShopShareEl(this)">🔗 링크 공유·복사</button>'
+          + '<a class="rg-shop-open" href="' + custEsc(purl) + '" target="_blank" rel="noopener">페이지 보기</a>'
+          + '</div></div>');
+      } else {
+        L.push('<div class="rg-shop"><span class="rg-shop-ttl">🔗 내 가게 전용 홍보 페이지</span>'
+          + '<span class="rg-shop-wait">서버에 올라가는 대로 자동으로 만들어집니다. 잠시 뒤 💾 저장을 한 번 더 누르면 링크가 생겨요.</span></div>');
+      }
+    }
+  } catch (eShop) {}
   body.innerHTML = L.join('');
 }
 function prtFillForm() {
@@ -47199,7 +47383,12 @@ function prtSave() {
   var rkRegRec = null;
   try { rkRegRec = rkRegsRemember(v); } catch (eReg) {}
   /* 전국 공용 목록(서버)에도 올린다 — 실패해도 이 폰 저장은 그대로 남는다 */
-  try { rkSrvPushOne(rkRegRec || v, true); } catch (eSrv) {}
+  try {
+    rkSrvPushOne(rkRegRec || v, true, function () {
+      try { prtSavedView(); } catch (eP0) {}
+      try { rkShsRender(); } catch (eP1) {}
+    });
+  } catch (eSrv) {}
   try {
     fetch(RK_FLEET_API + '/api/partner/register', {
       method: 'POST',
@@ -47305,6 +47494,26 @@ function prtEditOpen() {
 function prtEditScroll() {
   var e = custE('pt-name');
   if (e) { try { e.scrollIntoView({block: 'center'}); e.focus({preventScroll: true}); } catch (ex) {} }
+}
+/* ══ v511 — ✨ 사진 한 장 무료 입점 4단계 광고 확장 카드 (등록 시트 상단 · 사용방법 패널 · 음성/채팅 · /shop 링크) ══ */
+function openPrtBenefit(src) {
+  var box = custE('prt-benefit-sheet');
+  if (!box) return false;
+  try { rkCloseOtherSheets(src === 'prt' ? 'partnerreg' : ''); } catch (e0) {}
+  try { box.querySelector('.rg-card').scrollTop = 0; } catch (e1) {}
+  box.hidden = false;
+  try { if (window.__rkStat) window.__rkStat('prt_benefit_open', String(src || '')); } catch (e2) {}
+  return false;
+}
+function closePrtBenefit() {
+  var box = custE('prt-benefit-sheet');
+  if (box) box.hidden = true;
+}
+/* 📸 사업자등록증 찍고 10초 무료 등록 — 장점 카드를 닫고 등록증 카메라로 바로 */
+function prtBenefitReg() {
+  try { closePrtBenefit(); } catch (e0) {}
+  try { openPartnerRegCam(); } catch (e1) { try { openPartnerReg(); } catch (e2) {} }
+  return false;
 }
 function openPartnerReg(voice) {
   var box = custE('partner-reg-sheet');
@@ -50277,6 +50486,25 @@ function locsBoot() {
     window.addEventListener('load', function () { try { locsBoot(); } catch (e) {} });
     setTimeout(pxBoot, 700);
   } catch (e3) {}
+})();
+/* ══ v511 — /shop 홍보 페이지의 [📸 사진 한 장 찍고 무료 등록]이 여는 주소(#prt-benefit)로
+   앱에 들어오면 ✨ 무료 입점 4단계 카드를 바로 띄운다. ══ */
+(function () {
+  function rkBenefitBoot() {
+    try {
+      var h = String(location.hash || '').toLowerCase();
+      if (!/prt-?benefit|benefit/.test(h)) return;
+      var box = document.getElementById('prt-benefit-sheet');
+      if (!box || !box.hidden) return;
+      openPrtBenefit('link');
+    } catch (e) {}
+  }
+  try {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(rkBenefitBoot, 900); });
+    else setTimeout(rkBenefitBoot, 900);
+    setTimeout(rkBenefitBoot, 1900);
+    window.addEventListener('hashchange', function () { setTimeout(rkBenefitBoot, 150); });
+  } catch (e2) {}
 })();
 </script>
 </body>
