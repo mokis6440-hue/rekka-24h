@@ -243,6 +243,56 @@
         }, 2500);
       }, 500);
     },
+    drvask: function () {
+      mockGeo();
+      var w = Wn();
+      w.openPartnerReg();
+      function keepSheet() {
+        setInterval(function () {
+          try {
+            var d = D(), pr = d.getElementById('partner-reg-sheet');
+            if (pr && pr.hidden) w.openPartnerReg();
+            var blk = d.getElementById('pt-driver');
+            if (blk && !blk.hidden) blk.scrollIntoView({ block: 'center' });
+            try { if (w.__rkIdleReset) w.__rkIdleReset(); } catch (e) {}
+          } catch (e2) {}
+        }, 2000);
+      }
+      function adminAct(id, action) {
+        return fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/admin/dispatch/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: '4984' })
+        }).then(function (r) { return r.json(); }).then(function (j) {
+          return fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/admin/dispatch/control', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Rekka-Admin': j.token },
+            body: JSON.stringify({ id: id, action: action })
+          }).then(function (r) { return r.json(); });
+        });
+      }
+      setTimeout(function () {
+        w.prtKindSet('렉카·견인');
+        w.prtDrvRefresh();
+        setVal('pt-name', 'v515테스트 렉카A');
+        setVal('pt-no', '999-99-00001');
+        setVal('pt-tel', '031-000-0001');
+        setVal('pt-vehicle-no', '00가0001');
+        setVal('pt-equip', '대형렉카 10t');
+        setVal('pt-drv-area', '경기 안산·시흥·화성');
+        w.prtSave();
+        keepSheet();
+        setTimeout(function () {
+          var id = w.rkDrvRec().id;
+          say('회원 id: ' + id);
+          w.rkDrvPollStart();
+          adminAct(id, 'on').then(function (r1) {
+            say('차단 해제: ' + JSON.stringify(r1.ok));
+            return adminAct(id, 'ping');
+          }).then(function (r2) {
+            say('위치 켜기 요청: ' + JSON.stringify(r2.ok));
+            window.__R.phase = 'drv-ask-sent';
+          });
+        }, 3000);
+      }, 500);
+    },
     admin: function () {
       var w = Wn();
       w.openDispatchAdmin();
