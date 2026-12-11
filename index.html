@@ -10509,19 +10509,22 @@
   .shs-chips-region .shs-chip { border-color: #e2e8f0; color: #475569; }
   .shs-chips-region .shs-chip.on { border-color: #0284c7; background-image: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); color: #075985; }
   .shs-list { display: flex; flex-direction: column; gap: 7px; margin: 6px 0 4px; }
-  .shs-item { position: relative; padding: 9px 10px; border: 1.5px solid #cdeedd; border-radius: 13px;
-    background-color: #fff; background-image: linear-gradient(160deg, #f7fffb 0%, #ffffff 60%); }
+  .shs-item { position: relative; padding: 10px 10px 9px; border: 1px solid #e4edf3; border-radius: 16px;
+    background-color: #fff; background-image: linear-gradient(#ffffff, #ffffff); box-shadow: 0 1px 3px rgba(15, 23, 42, .05); }
   .shs-item.mou { border-color: #f5c451; background-image: linear-gradient(160deg, #fffdf2 0%, #ffffff 60%); }
-  .shs-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
-  .shs-badge { padding: 3px 8px; border-radius: 999px; background-image: linear-gradient(135deg, #03c75a 0%, #059669 100%);
-    color: #fff; font-size: 11.5px; font-weight: 900; letter-spacing: -0.2px; }
-  .shs-badge.mou { background-image: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: #3f2003; }
-  .shs-badge.kind { background-image: linear-gradient(#eef6fa, #eef6fa); color: #0b5570; }
-  .shs-body { display: flex; gap: 8px; align-items: flex-start; }
-  .shs-photo { flex: 0 0 52px; width: 52px; height: 52px; border-radius: 10px; overflow: hidden;
-    background-image: linear-gradient(#f1f5f9, #f1f5f9); display: flex; align-items: center; justify-content: center; font-size: 20px; }
-  .shs-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .shs-badges { display: flex; flex-wrap: wrap; gap: 3px; margin: 1px 0 2px; }
+  .shs-badge { padding: 2px 7px; border-radius: 7px; background-color: #dcfce7; background-image: linear-gradient(#dcfce7, #dcfce7);
+    color: #15803d; font-size: 10.5px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.5; }
+  .shs-badge.mou { background-color: #fef3c7; background-image: linear-gradient(#fef3c7, #fef3c7); color: #92400e; }
+  .shs-badge.kind { background-color: #e0f2fe; background-image: linear-gradient(#e0f2fe, #e0f2fe); color: #075985; }
+  .shs-body { display: flex; gap: 10px; align-items: flex-start; }
+  .shs-photo { position: relative; flex: 0 0 78px; width: 78px; height: 78px; border-radius: 14px; overflow: hidden;
+    background-color: #eef4f8; background-image: linear-gradient(#eef4f8, #eef4f8); display: flex; align-items: center; justify-content: center; font-size: 26px; }
+  .shs-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .shs-photo.noimg::after { content: attr(data-ico); font-size: 26px; }
   .shs-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .shs-acts a.rkp-tel { border: 1.4px solid #bbf7d0; background-color: #ecfdf5; background-image: linear-gradient(#ecfdf5, #ecfdf5); color: #047857; }
+  .shs-acts a.rkp-tel.off { border: 1.3px dashed #cbd5e1; background-image: linear-gradient(#f8fafc, #f8fafc); color: #94a3b8; }
   .shs-name { font-size: 15.5px; font-weight: 900; color: #0f172a; letter-spacing: -0.4px; }
   .shs-meta { font-size: 12.5px; font-weight: 700; color: #475569; letter-spacing: -0.2px; }
   .shs-addr { font-size: 12px; font-weight: 600; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -12760,6 +12763,153 @@
     .big-call.v489 .call-badge svg { width: 20px; height: 20px; }
   }
 
+
+  /* ══ v512 — 🗣️ 실시간 반응형 버튼 안쪽 하단 상태 표시 (대기 / 실행) ══ */
+  .act-talk .talk-state {
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    padding: 1px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    line-height: 1.55;
+    background-color: transparent; background-image: linear-gradient(rgba(255,255,255,.72), rgba(255,255,255,.72));
+    color: #0e7490;
+    box-shadow: 0 1px 2px rgba(2, 132, 199, .14);
+    pointer-events: none;
+  }
+  .act-talk .talk-state .ts-on { display: none; }
+  body:has(.orb.listening) .act-talk .talk-state,
+  body:has(.orb.connecting) .act-talk .talk-state,
+  body:has(.orb.speaking) .act-talk .talk-state {
+    background-image: linear-gradient(#0f172a, #0f172a);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .30);
+  }
+  body:has(.orb.listening) .act-talk .talk-state .ts-idle,
+  body:has(.orb.connecting) .act-talk .talk-state .ts-idle,
+  body:has(.orb.speaking) .act-talk .talk-state .ts-idle { display: none; }
+  body:has(.orb.listening) .act-talk .talk-state .ts-on,
+  body:has(.orb.connecting) .act-talk .talk-state .ts-on,
+  body:has(.orb.speaking) .act-talk .talk-state .ts-on { display: inline; }
+  .act-row button.act-talk { min-height: 58px; padding: 7px 50px 17px; }
+  .act-talk .talk-label { line-height: 1.16; }
+  body.chatting .act-row button.act-talk { padding: 6px 46px 15px; }
+
+  /* ══ v512 — ChatGPT 스타일 장소·매장 카드 (왼쪽 사진 · 뱃지 · 3줄 · 전화/지도) ══ */
+  .rkp-list { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 4px; }
+  .rkp-card {
+    border: 1px solid #e4edf3;
+    border-radius: 16px;
+    padding: 10px 10px 9px;
+    background-color: #fff;
+    background-image: linear-gradient(#ffffff, #ffffff);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
+  }
+  .rkp-top { display: flex; gap: 10px; align-items: flex-start; }
+  .rkp-photo {
+    position: relative;
+    flex: 0 0 78px; width: 78px; height: 78px;
+    border-radius: 14px; overflow: hidden;
+    background-color: #eef4f8; background-image: linear-gradient(#eef4f8, #eef4f8);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; line-height: 1;
+  }
+  .rkp-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rkp-photo.noimg::after { content: attr(data-ico); font-size: 26px; }
+  .rkp-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .rkp-name {
+    font-size: 15.5px; font-weight: 900; color: #0f172a;
+    letter-spacing: -0.5px; line-height: 1.28; word-break: keep-all;
+  }
+  .rkp-name b { font-weight: 900; color: #0f172a; }
+  .rkp-badge {
+    align-self: flex-start;
+    margin: 1px 0 2px;
+    padding: 2px 8px;
+    border-radius: 7px;
+    background-color: #dcfce7; background-image: linear-gradient(#dcfce7, #dcfce7);
+    color: #15803d; font-size: 11.5px; font-weight: 800; letter-spacing: -0.3px;
+    line-height: 1.5;
+  }
+  .rkp-badge.off { background-image: linear-gradient(#e0f2fe, #e0f2fe); color: #075985; }
+  .rkp-fr { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 1px; }
+  .rkp-fr li {
+    position: relative; padding-left: 10px;
+    font-size: 12.5px; font-weight: 600; line-height: 1.45;
+    color: #334155; letter-spacing: -0.25px; word-break: keep-all;
+  }
+  .rkp-fr li::before { content: "•"; position: absolute; left: 0; color: #94a3b8; font-weight: 900; }
+  .rkp-acts { display: flex; gap: 6px; margin-top: 9px; }
+  .rkp-acts a {
+    flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center;
+    padding: 8px 4px; border-radius: 10px;
+    font-size: 12.5px; font-weight: 800; letter-spacing: -0.3px; text-decoration: none; white-space: nowrap;
+  }
+  .rkp-acts a.rkp-tel { border: 1.4px solid #bbf7d0; background-color: #ecfdf5; background-image: linear-gradient(#ecfdf5, #ecfdf5); color: #047857; }
+  .rkp-acts a.rkp-tel.off { border: 1.3px dashed #cbd5e1; background-image: linear-gradient(#f8fafc, #f8fafc); color: #94a3b8; }
+  .rkp-acts a.rkp-map { border: 1.4px solid #bae6fd; background-color: #eff6ff; background-image: linear-gradient(#eff6ff, #eff6ff); color: #075985; }
+  .rkp-acts a:active { transform: translateY(1px); }
+  .rkp-mini { position: relative; margin-top: 8px; height: 150px; border-radius: 14px; overflow: hidden; border: 1px solid #dbe7ef; background: #eef4f8; }
+  .rkp-mini iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .rkp-mini .rkp-ml {
+    position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 70px);
+    padding: 4px 10px; border-radius: 999px;
+    background-color: #fff; background-image: linear-gradient(#fff, #fff);
+    font-size: 11.5px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px;
+    box-shadow: 0 1px 5px rgba(15, 23, 42, .18); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .rkp-mini .rkp-mgo {
+    position: absolute; right: 8px; bottom: 8px;
+    padding: 4px 9px; border-radius: 999px;
+    background-color: #075985; background-image: linear-gradient(#075985, #075985);
+    color: #fff; font-size: 11.5px; font-weight: 800; text-decoration: none;
+    box-shadow: 0 1px 5px rgba(15, 23, 42, .22);
+  }
+  .rkp-note { margin: 6px 0 2px; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: #334155; letter-spacing: -0.3px; }
+  .bub-place-rec:has(.rkp-list) { padding: 0 !important; background: none !important; border: 0 !important; }
+
+  /* v512 — 3장 사진 갤러리 (좌 큰 1장 + 우 상·하 2장) */
+  .rkgal {
+    display: grid;
+    grid-template-columns: 1.62fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 3px;
+    height: 186px;
+    margin: 2px 0 9px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #e2e8f0;
+  }
+  .rkgal img { width: 100%; height: 100%; object-fit: cover; display: block; background: #e2e8f0; }
+  .rkgal img.g1 { grid-row: 1 / 3; }
+  .rkgal.one { grid-template-columns: 1fr; grid-template-rows: 1fr; height: 190px; }
+  .rkgal.two { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; height: 150px; }
+
+  /* v512 — 이어서 물어볼 번호형 질문 칩 */
+  .rkfu { display: flex; flex-direction: column; gap: 5px; margin-top: 9px; }
+  .rkfu-t { font-size: 12.5px; font-weight: 800; color: #475569; letter-spacing: -0.3px; margin-bottom: 1px; }
+  .rkfu-q {
+    display: block; width: 100%; text-align: left;
+    padding: 8px 10px; border: 1.3px solid #e2e8f0; border-radius: 10px;
+    background-color: #f8fafc; background-image: linear-gradient(#f8fafc, #f8fafc);
+    color: #0f172a; font-family: inherit; font-size: 13px; font-weight: 700;
+    letter-spacing: -0.3px; cursor: pointer; line-height: 1.35;
+  }
+  .rkfu-q i { font-style: normal; color: #0f766e; font-weight: 900; margin-right: 5px; }
+  .rkfu-q:active { transform: translateY(1px); filter: brightness(0.98); }
+  @media (max-width: 360px) {
+    .rkp-photo { flex-basis: 68px; width: 68px; height: 68px; }
+    .rkp-name { font-size: 14.5px; }
+    .rkgal { height: 164px; }
+  }
 </style>
 </head>
 <body class="booting tv-mode">
@@ -13265,7 +13415,7 @@
         <button type="button" class="act-handsfree" id="rk-hf-btn" onclick="rkHfToggle()" aria-pressed="false" aria-label="음성으로 실행 꺼짐 — 눌러서 켜기"><span class="hf-ic" aria-hidden="true">🎙️</span><span class="hf-tx">음성으로 실행</span><span class="hf-st" aria-hidden="true">꺼짐</span><span class="hf-sw" aria-hidden="true"><i></i></span></button>
       </div>
       <!-- ══ v67(#28975 · #28977 · #28980) 🟢 상담 막대 — '실시간 반응형 이제 말로 다한다' + 오른쪽 끝 동그란 사람 말하는 아이콘 1줄 ══ -->
-      <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 이제 말로 다한다 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-label">실시간 반응형 이제 말로 다한다</span><span class="talk-mic-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg></span></button>
+      <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 이제 말로 다한다 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-label">실시간 반응형 이제 말로 다한다</span><span class="talk-state" aria-hidden="true"><span class="ts-idle">대기 · 터치해서 실행</span><span class="ts-on">● 실행 중 · 말씀하세요</span></span><span class="talk-mic-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg></span></button>
     </div>
 
     <div class="ask-box" id="ask-box">
@@ -15707,7 +15857,8 @@ function bfgFeedback() {
       <p class="shs-tip">등록된 업체·매장은 <b>전국 공용 목록</b>이라 다른 폰에서 등록한 매장도 함께 나옵니다. 상호 · 업종 · 지역으로 먼저 보여 드리고, 그 아래 🗺️ 주변·지도 탭에서 네이버지도 · 카카오맵으로 더 넓게 찾으실 수 있어요.</p>
     </div>
     <div id="shs-pane-map" hidden>
-      <p class="shs-map-note">‘<b id="shs-map-q">내 주변</b>’으로 지도 · 검색에서 바로 찾아 드립니다.</p>
+      <p class="shs-map-note">‘<b id="shs-map-q">내 주변</b>’ 주변 업체를 사진 카드로 먼저 보여 드리고, 아래 지도 · 검색으로 바로 찾으실 수 있어요.</p>
+      <div class="rkp-list" id="shs-places" aria-live="polite"></div>
       <div class="shs-more">
         <a class="shs-mbtn navermap" id="shs-l-navermap" href="https://map.naver.com/p/search/%EB%82%B4%20%EC%A3%BC%EB%B3%80" target="_blank" rel="noopener">🗺️ 네이버지도</a>
         <a class="shs-mbtn kakaomap" id="shs-l-kakaomap" href="https://map.kakao.com/link/search/%EB%82%B4%20%EC%A3%BC%EB%B3%80" target="_blank" rel="noopener">🗺️ 카카오맵</a>
@@ -17562,27 +17713,11 @@ function appendMapCard(bub, q) {
   var la = '', lo = '';
   try { if (lastLat && lastLng) { la = lastLat; lo = lastLng; } } catch (e) {}
   /* v286 — 키워드 검색 시 실제 추천 업체·장소 목록을 글로 함께 표시 */
+  /* v512 — 실제 사진·뱃지·3줄·전화/지도 카드 (ChatGPT 스타일) + 첫 카드 미니 지도 */
   if (query && !bub.querySelector('.bub-place-rec')) {
-    var recEl = document.createElement('div');
-    recEl.className = 'bub-place-rec';
-    recEl.style.cssText = 'margin:8px 0 6px;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;font-size:13px;line-height:1.55;color:#0f172a;white-space:pre-line;';
-    recEl.textContent = '🔎 “' + query + '” 추천 업체 찾는 중…';
-    var row0 = bub.querySelector('.bub-acts');
-    if (row0) bub.insertBefore(recEl, row0); else bub.appendChild(recEl);
     var areaHint = '';
     try { if (typeof lastPlace !== 'undefined' && lastPlace) areaHint = lastPlace; } catch (eA) {}
-    fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/place-search', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: query, area: areaHint })
-    }).then(function (r) { return r.json(); }).then(function (j) {
-      if (j && j.ok && j.text) {
-        recEl.innerHTML = '<div style="font-weight:800;color:#1e40af;margin-bottom:4px;">📋 ' + query + ' 추천</div>'
-          + '<div>' + String(j.text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>') + '</div>';
-      } else {
-        recEl.remove();
-      }
-    }).catch(function () { try { recEl.remove(); } catch (er) {} });
+    try { rkPlaceCardsInto(bub, query, { want: 'shop', area: areaHint }); } catch (ePc) {}
   }
   /* v80 — 말한 그 이름으로, 지금 내 위치 좌표를 함께 넘겨 지도 앱이 엉뚱한 곳을 열지 않게 한다 */
   var nv = 'https://map.naver.com/p/search/' + encodeURIComponent(query);
@@ -18327,7 +18462,7 @@ function rememberAiSpeech(text) {
    · OpenAI 키는 Worker 의 Secret 에만 있다 — 이 앱(공개 코드)에는 절대 들어가지 않는다.
    ══════════════════════════════════════════════════════════════════════════ */
 var RK_AI_URL = 'https://rekka-ai-proxy.mokis6440.workers.dev';
-var RK_AI_TIMEOUT = 5000;          /* 5초 안에 답이 없으면 바로 v75 답변으로 (끊김 없이) */
+var RK_AI_TIMEOUT = 9000;          /* v512 — 사진 3장까지 함께 받아 오므로 9초 (없으면 v75 답변으로) */
 var rkAiHist = [];                 /* 최근 대화 [{role, content}] — 최대 16개(8턴) 보관 */
 var rkAiBusy = false;              /* 한 번에 한 요청만 */
 var rkAiInner = false;             /* AI 가 넘긴 명령을 규칙 엔진으로 실행하는 중 — 다시 AI 로 가지 않는다 */
@@ -18386,6 +18521,60 @@ function rkAiRun(cmd) {
   rkAiInner = false;
 }
 
+/* v512 — 답변 말풍선에 실제 사진 3장 갤러리 + 이어서 물어볼 번호형 질문 칩 */
+function rkAiExtras(bub, j) {
+  if (!bub || !j) return;
+  var imgs = [];
+  if (Array.isArray(j.images)) {
+    for (var i = 0; i < j.images.length && imgs.length < 3; i++) {
+      var u = String(j.images[i] || '').trim();
+      if (u && /^https?:\/\//.test(u)) imgs.push(u);
+    }
+  }
+  if (imgs.length) {
+    var g = document.createElement('div');
+    g.className = 'rkgal' + (imgs.length === 1 ? ' one' : (imgs.length === 2 ? ' two' : ''));
+    for (var k = 0; k < imgs.length; k++) {
+      var im = document.createElement('img');
+      im.src = imgs[k];
+      im.alt = '';
+      im.loading = 'lazy';
+      if (k === 0 && imgs.length > 2) im.className = 'g1';
+      im.onerror = function () { try { this.style.display = 'none'; } catch (e) {} };
+      g.appendChild(im);
+    }
+    var tx = bub.querySelector('.bub-tx');
+    if (tx) bub.insertBefore(g, tx); else bub.insertBefore(g, bub.firstChild);
+  }
+  var fu = [];
+  if (Array.isArray(j.followups)) {
+    for (var f = 0; f < j.followups.length && fu.length < 4; f++) {
+      var q = String(j.followups[f] || '').replace(/\s+/g, ' ').trim();
+      if (q) fu.push(q);
+    }
+  }
+  if (fu.length) {
+    var box = document.createElement('div');
+    box.className = 'rkfu';
+    var _askTxt = String(j && j.reply || '');
+    var html = /어떤 정보|무엇을 (알|도)/.test(_askTxt) ? '' : '<div class="rkfu-t">어떤 정보를 원하시나요?</div>';
+    for (var n = 0; n < fu.length; n++) {
+      html += '<button type="button" class="rkfu-q" data-q="' + rkpEsc(fu[n]) + '" onclick="return rkFuAsk(this)"><i>' + (n + 1) + '.</i>' + rkpEsc(fu[n]) + '</button>';
+    }
+    box.innerHTML = html;
+    var acts = bub.querySelector('.bub-acts');
+    if (acts) bub.insertBefore(box, acts); else bub.appendChild(box);
+  }
+  try { scrollBubIntoRead(document.getElementById('v-log'), bub); } catch (eS) {}
+}
+function rkFuAsk(btn) {
+  var q = btn ? String(btn.getAttribute('data-q') || '').trim() : '';
+  if (!q) return false;
+  try { if (btn) btn.classList.add('on'); } catch (e) {}
+  try { respond(q); } catch (e2) {}
+  return false;
+}
+
 /* AI 답변 처리 — 실행 명령이면 규칙으로 넘기고, 일반 대화면 그대로 보여 주고 읽어 준다 */
 function rkAiShow(j) {
   var reply = String(j.reply || '').trim();
@@ -18401,7 +18590,8 @@ function rkAiShow(j) {
   if (intent === 'partner') { rkAiRun(cmd || '출동 업체 등록'); return; }
   if (intent === 'search') { rkAiRun(cmd || '검색'); return; }
   if (!reply) return;
-  addBub('ai', reply);                                   /* addBub 이 대화 기억에도 남긴다 */
+  var _bub = addBub('ai', reply);                         /* addBub 이 대화 기억에도 남긴다 */
+  try { rkAiExtras(_bub, j); } catch (eEx) {}
   try { say(reply); } catch (eS) {}
 }
 
@@ -20241,6 +20431,194 @@ function nbNavPlace(kind, label, d) {
   return a;
 }
 
+/* ══ v512 — ChatGPT 스타일 장소·매장 카드 (사진 · 추천 뱃지 · 3줄 · 전화/지도 · 미니 지도) ══ */
+function rkpEsc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function rkpIco(it) {
+  var b = String((it && (it.badge || it.kind || it.name)) || '');
+  if (/병원|의원|약국|보건/.test(b)) return '🏥';
+  if (/정비|공업사|카센|타이어|부품|수입차/.test(b)) return '🔧';
+  if (/카페|커피|디저트|베이커리/.test(b)) return '☕';
+  if (/고기|삼겹|갈비|숯불|구이/.test(b)) return '🍖';
+  if (/중식|짜장|짬뽕|마라/.test(b)) return '🥟';
+  if (/일식|초밥|스시|라멘/.test(b)) return '🍣';
+  if (/치킨|닭/.test(b)) return '🍗';
+  if (/분식|김밥|떡볶이/.test(b)) return '🍢';
+  if (/한식|국밥|순대|찌개|탕|백반/.test(b)) return '🍲';
+  if (/마트|편의점|슈퍼|반찬/.test(b)) return '🛒';
+  if (/미용|헤어/.test(b)) return '💈';
+  return '🏪';
+}
+function rkpBadgeGuess(it) {
+  var b = String((it && it.name) || '') + ' ' + String((it && it.kind) || '') + ' '
+    + String((it && it.info ? it.info.join(' ') : '') || '');
+  if (/병원|의원|보건/.test(b)) return '병원';
+  if (/약국/.test(b)) return '약국';
+  if (/카페|커피/.test(b)) return '카페';
+  if (/주유소/.test(b)) return '주유소';
+  if (/충전소/.test(b)) return '충전소';
+  if (/편의점/.test(b)) return '편의점';
+  if (/마트|슈퍼/.test(b)) return '마트';
+  if (/정비|공업사|카센|타이어/.test(b)) return '정비';
+  if (/식당|맛집|국밥|순대|고기|분식|치킨|카페/.test(b)) return '맛집';
+  if (/은행|ATM/i.test(b)) return '은행';
+  return '주변';
+}
+function rkpImgFail(img) {
+  try {
+    var p = img && img.parentNode;
+    if (p) { img.style.display = 'none'; p.classList.add('noimg'); }
+  } catch (e) {}
+}
+function rkpAreaHint() {
+  try { if (typeof lastPlace !== 'undefined' && lastPlace) return String(lastPlace); } catch (e) {}
+  try { if (typeof wmGeo !== 'undefined' && wmGeo && wmGeo.place) return String(wmGeo.place); } catch (e) {}
+  return '';
+}
+/* 정비·부품·렉카처럼 차종 맥락이 중요한 질문에만 앞 대화를 붙인다 */
+function rkPlaceCtxFor(q) {
+  if (!q) return '';
+  if (!/카센|정비|공업사|부품|타이어|렉카|견인|구난|폐차|세차|판금|도색|정비소|카센타/.test(q)) return '';
+  return rkAiCtxTurns();
+}
+/* 최근 2~3턴(차종 등)을 장소 검색에 함께 넘겨 '링컨 MKX → 안산카센터'처럼 이어지게 */
+function rkAiCtxTurns() {
+  try {
+    var h = (typeof rkAiHist !== 'undefined' && rkAiHist) ? rkAiHist.slice(-4) : [];
+    var out = [];
+    for (var i = 0; i < h.length; i++) {
+      if (!h[i] || h[i].role === 'assistant') continue;   /* 앞선 안내문은 빼고 손님이 한 말만 맥락으로 */
+      var t = String(h[i].content || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+      if (t) out.push(t);
+    }
+    return out.join(' / ');
+  } catch (e) { return ''; }
+}
+function rkpCardHtml(it, no, opts) {
+  opts = opts || {};
+  it = it || {};
+  var name = String(it.name || it.addr && it.name || '이름 없음');
+  var nm = rkpEsc(name);
+  var badge = String(opts.badge != null ? opts.badge : (it.badge || '')).trim();
+  var ico = rkpIco(it);
+  var lines = [];
+  if (opts.lines && opts.lines.length) {
+    lines = opts.lines.slice(0, 3);
+  } else if (opts.reg) {
+    var meta = [it.kind, it.area].filter(Boolean).join(' · ');
+    if (meta) lines.push(meta);
+    if (it.addr || it.address) lines.push(it.addr || it.address);
+    if (it.tel || it.phone) lines.push('📞 ' + (it.tel || it.phone));
+  } else {
+    if (it.note) lines.push(it.note);
+    var sec = [it.kind, it.area].filter(Boolean).join(' · ');
+    if (sec) lines.push(sec);
+    if (it.address) lines.push(it.address);
+  }
+  lines = lines.filter(Boolean).slice(0, 3);
+  var thumb = String(it.thumb || '');
+  var ph = thumb
+    ? '<img src="' + rkpEsc(thumb) + '" alt="" loading="lazy" onerror="rkpImgFail(this)">'
+    : '';
+  var telRaw = String(it.phone || it.tel || '').replace(/[^0-9+]/g, '');
+  var telBtn = telRaw
+    ? '<a class="rkp-tel" href="tel:' + telRaw + '" aria-label="' + nm + ' 전화 연결">📞 전화 연결</a>'
+    : '<a class="rkp-tel off" href="https://search.naver.com/search.naver?query=' + encodeURIComponent(name + ' 전화번호') + '" target="_blank" rel="noopener">📞 번호 확인</a>';
+  var mapQ = encodeURIComponent(name + (it.address ? ' ' + it.address : (it.addr ? ' ' + it.addr : (it.area || ''))));
+  var mapBtn = '<a class="rkp-map" href="https://map.naver.com/p/search/' + mapQ + '" target="_blank" rel="noopener" aria-label="' + nm + ' 지도 열기">🗺️ 지도</a>';
+  var mini = '';
+  var la = Number(it.lat), lo = Number(it.lng);
+  if (opts.mini && it.lat != null && it.lng != null && isFinite(la) && isFinite(lo)) {
+    mini = '<div class="rkp-mini">'
+      + '<iframe src="' + mapEmbedUrl('', 16, la, lo) + '" loading="lazy" title="' + nm + ' 위치 지도"></iframe>'
+      + '<span class="rkp-ml">📍 ' + nm + '</span>'
+      + '<a class="rkp-mgo" href="https://map.naver.com/p/search/' + mapQ + '?lng=' + lo + '&lat=' + la + '" target="_blank" rel="noopener">길찾기</a>'
+      + '</div>';
+  }
+  return '<div class="rkp-card">'
+    + '<div class="rkp-top">'
+    + '<span class="rkp-photo' + (ph ? '' : ' noimg') + '" data-ico="' + ico + '">' + ph + '</span>'
+    + '<div class="rkp-info">'
+    + '<span class="rkp-name">' + (no ? '<b>' + no + '.</b> ' : '') + nm + '</span>'
+    + (badge ? '<span class="rkp-badge' + (opts.reg ? ' off' : '') + '">' + rkpEsc(badge) + '</span>' : '')
+    + (lines.length ? '<ul class="rkp-fr">' + lines.map(function (l) { return '<li>' + rkpEsc(l) + '</li>'; }).join('') + '</ul>' : '')
+    + '</div>'
+    + '</div>'
+    + '<div class="rkp-acts">' + telBtn + mapBtn + '</div>'
+    + mini
+    + '</div>';
+}
+function rkpListHtml(items, opts) {
+  opts = opts || {};
+  var list = (items || []).filter(Boolean);
+  return '<div class="rkp-list">' + list.map(function (it, i) {
+    var o = {};
+    for (var k in opts) o[k] = opts[k];
+    o.mini = !!opts.mini && i === 0;
+    return rkpCardHtml(it, i + 1, o);
+  }).join('') + '</div>';
+}
+/* Worker /api/place-search — 사진·뱃지·좌표·맥락 코멘트까지 받아 온다 */
+function rkPlaceFetch(query, opts, cb) {
+  opts = opts || {};
+  var body = {
+    query: String(query || '').trim(),
+    area: opts.area != null ? String(opts.area) : rkpAreaHint(),
+    want: opts.want || 'shop'
+  };
+  try {
+    if (typeof lastLat !== 'undefined' && lastLat && lastLng) {
+      body.lat = lastLat; body.lng = lastLng; body.near = lastLat + ',' + lastLng;
+    }
+  } catch (e) {}
+  /* 차종·정비 상담일 때만 앞 대화 맥락을 넘긴다 (병원·맛집에 차종 이야기가 새지 않게) */
+  var ctxTxt = (opts.context != null) ? String(opts.context) : rkPlaceCtxFor(body.query);
+  if (ctxTxt) body.context = ctxTxt;
+  var done = false;
+  var to = setTimeout(function () { if (!done) { done = true; try { cb(null); } catch (e) {} } }, 16000);
+  try {
+    fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/place-search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (done) return; done = true; clearTimeout(to);
+      try { cb(j); } catch (e) {}
+    }).catch(function () {
+      if (done) return; done = true; clearTimeout(to);
+      try { cb(null); } catch (e) {}
+    });
+  } catch (e) {
+    if (!done) { done = true; clearTimeout(to); cb(null); }
+  }
+}
+/* 말풍선 안에 카드 목록을 넣는다 (말풍선 버튼 줄보다 위) */
+function rkPlaceCardsInto(bub, query, opts) {
+  if (!bub || !bub.parentNode) return null;
+  opts = opts || {};
+  var box = document.createElement('div');
+  box.className = 'bub-place-rec rkp-wrap';
+  box.style.cssText = 'margin:8px 0 4px;white-space:normal;';
+  box.innerHTML = '<div class="rkp-note">🔎 ‘' + rkpEsc(query) + '’ 추천 찾는 중…</div>';
+  var acts = bub.querySelector('.bub-acts');
+  if (acts) bub.insertBefore(box, acts); else bub.appendChild(box);
+  rkPlaceFetch(query, opts, function (j) {
+    if (!box.parentNode) return;
+    if (!j || !j.ok) { try { box.parentNode.removeChild(box); } catch (e) {} return; }
+    var items = j.items || [];
+    var cm = String(j.comment || '').trim();
+    if (!items.length) {
+      box.innerHTML = '<div class="rkp-note">' + rkpEsc(cm || j.text || '추천할 장소를 찾지 못했어요.') + '</div>';
+      return;
+    }
+    var html = cm ? '<div class="rkp-note">💬 ' + rkpEsc(cm) + '</div>' : '';
+    box.innerHTML = html + rkpListHtml(items, { mini: true });
+    try { scrollBubIntoRead(document.getElementById('v-log'), bub); } catch (e) {}
+  });
+  return box;
+}
+
 /* 주변 장소 결과 — 제목 → 장소별 줄 + 길찾기 버튼 → 구분선 → 꼬리 안내 */
 function fillNearby(bub, cat, place, items) {
   if (!bub || !bub.parentNode) return;
@@ -20266,37 +20644,21 @@ function fillNearby(bub, cat, place, items) {
 
   var list = document.createElement('div');
   list.className = 'nb-list';
+  /* v512 — OSM 주변 결과도 ChatGPT 스타일 카드(사진 자리 · 뱃지 · 3줄 · 전화/지도)로 */
+  var _cards = [];
   for (i = 0; i < items.length; i++) {
     var it = items[i];
-    var row = document.createElement('div');
-    row.className = 'nb-item';
-    var line = document.createElement('div');
-    line.className = 'nb-line';
-    line.textContent = (i + 1) + '. ' + it.name + ' (약 ' + nearbyDistText(it.km) + ')'
-      + (it.info && it.info.length ? ' | ' + it.info.join(' | ') : '');
-    row.appendChild(line);
-    var nav = document.createElement('div');
-    nav.className = 'nb-nav';
-    var q = encodeURIComponent(it.name);
-    var where = (place ? place + ' ' : '') + it.name;
-    if (it.tel) {                              /* 등록된 번호가 있으면 바로 전화 */
-      var telA = nbNavLink('tel', '📞 전화 걸기', 'tel:' + String(it.tel).replace(/[^0-9]/g, ''));
-      nav.appendChild(telA);
-    } else {                                   /* 번호가 없으면 지역명 + 매장명으로 전화번호 확인 */
-      nav.appendChild(nbNavLink('telcheck', '📞 전화번호 확인',
-        'https://search.naver.com/search.naver?query=' + encodeURIComponent(where + ' 전화번호')));
+    var _lines = [];
+    _lines.push('약 ' + nearbyDistText(it.km) + (place ? ' · ' + place : ''));
+    if (it.info && it.info.length) {
+      for (var _q = 0; _q < it.info.length && _lines.length < 3; _q++) _lines.push(it.info[_q]);
     }
-    if (it.lat != null && it.lng != null) {
-      var itd = {name: it.name, lat: it.lat, lng: it.lng};
-      nav.appendChild(nbNavPlace('naver', '🧭 네이버 길찾기', itd));
-      nav.appendChild(nbNavPlace('kakao', '🗺️ 카카오 길찾기', itd));
-    } else {
-      nav.appendChild(nbNavLink('naver', '🧭 네이버 길찾기', 'https://map.naver.com/p/search/' + q));
-      nav.appendChild(nbNavLink('kakao', '🗺️ 카카오 길찾기', 'https://map.kakao.com/link/search/' + q));
-    }
-    row.appendChild(nav);
-    list.appendChild(row);
+    _cards.push({ name: it.name, badge: rkpBadgeGuess(it), phone: it.tel || '', lat: it.lat, lng: it.lng });
+    _cards[_cards.length - 1]._lines = _lines;
   }
+  list.innerHTML = '<div class="rkp-list">' + _cards.map(function (c, ci) {
+    return rkpCardHtml(c, ci + 1, { lines: c._lines, mini: false });
+  }).join('') + '</div>';
   /* 지도 | 검색 | 음성 버튼(.bub-acts)보다 위에 쌓는다 */
   var acts = bub.querySelector('.bub-acts');
   function putNode(el) { if (acts) bub.insertBefore(el, acts); else bub.appendChild(el); }
@@ -21909,6 +22271,19 @@ var placeAskCur = null;         /* 확인 창에 올라온 장소 */
 var placeAskPending = false;    /* 음성·채팅 '예 | 아니오'를 기다리는 중 */
 
 /* 찾은 장소 → '📍 … 길 안내 해 드릴까요?' [예 | 아니오] 창 */
+/* v512 — 장소 이름만 말했을 때: 사진·뱃지·주소·전화·미니 지도 카드 (길안내는 카드 안 🗺️ 지도) */
+function rkPlaceOnlyAsk(text) {
+  var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+  if (!t || t.length > 18) return false;
+  if (/까지|갈래|가줘|갈게|가자|안내|네비|내비|티맵|경로|전화|번호|추천|맛집|맛집|주변|근처|어때|어디|몇|언제|진료|예약|소개/.test(t)) return false;
+  if (!/(병원|의원|약국|보건소|주민센터|시청|구청|동사무소|마트|편의점|은행|우체국|공원|도서관|센터|학원|매장|약국)$/.test(t)) return false;
+  var bub = addBub('ai', '‘' + t + '’ 정보를 사진과 함께 확인해 드릴게요.');
+  if (!bub) return false;
+  try { rkPlaceCardsInto(bub, t, { want: 'place' }); } catch (e) {}
+  try { say('말씀하신 장소 정보를 사진과 함께 보여 드렸습니다.'); } catch (e2) {}
+  return true;
+}
+
 function naviPlaceConfirm(req) {
   var q = req.q, strong = !!req.strong;
   var bub = addBub('ai', '📍 ‘' + q + '’ 위치를 확인하고 있어요. 잠시만 기다려 주세요.');
@@ -38006,6 +38381,11 @@ function replyRepair(low) {
 
   var bub = addBub('ai', text);
   appendRepairActions(bub, ((region ? region + ' ' : '') + (type ? REPAIR_INFO[type].word : '자동차 정비소')).trim(), region);
+  /* v512 — 앞 대화의 차종(예: 링컨 MKX)을 함께 넘겨 그 차종에 맞는 정비소를 사진 카드로 */
+  try {
+    var _rq = ((region ? region + ' ' : '') + '카센터').trim();
+    rkPlaceCardsInto(bub, _rq, { want: 'shop' });
+  } catch (eRp) {}
   say('차종에 맞는 수리업체 안내를 보여드렸습니다. 지도 버튼으로 주변 업체를 바로 찾아보세요.');
   var log = document.getElementById('v-log');
   if (log) scrollBubIntoRead(log, bub);
@@ -41997,6 +42377,8 @@ function rkEmergRun(text) {
 
   /* v50(#25286 · #25289 · #25290 · #25302) — 견인·요금 같은 기존 의도가 없이 장소 이름만
      단독으로 말했으면(학교·역·시청·터미널·병원·공원 …) 일반 검색 대신 '길 안내 해 드릴까요?' 창 */
+  /* v512 — '안산병원'처럼 특정 장소만 말하면 사진·주소·전화·미니 지도 카드를 먼저 */
+  try { if (rkPlaceOnlyAsk(text)) { awaiting = ''; return; } } catch (ePo) {}
   var rkPlaceAsk = naviPlaceNameOnly(String(text || ''));
   if (rkPlaceAsk && rkPlaceAsk.strong) { awaiting = ''; naviPlaceConfirm(rkPlaceAsk); return; }
 
@@ -47130,29 +47512,33 @@ function rkShsQuery() {
 function rkShsCard(r) {
   var name = String(r.name || '(상호 없음)');
   var kind = String(r.kind || '');
-  var meta = [];
-  if (kind) meta.push(kind);
-  var ti = [r.type, r.item].filter(Boolean).join(' ');
-  if (ti) meta.push(ti);
-  if (r.area) meta.push(r.area);
   var telRaw = String(r.tel || '').replace(/[^0-9+]/g, '');
-  var ph = (r.photos && r.photos[0]) ? '<img src="' + r.photos[0] + '" alt="' + rkShsEsc(name) + ' 사진">' : '🏪';
+  var ph = (r.photos && r.photos[0]) ? '<img src="' + r.photos[0] + '" alt="' + rkShsEsc(name) + ' 사진" loading="lazy" onerror="rkpImgFail(this)">' : '';
   var mapQ = encodeURIComponent(name + (r.addr ? ' ' + r.addr : (r.area ? ' ' + r.area : '')));
   var shopUrl = rkShopPageUrl(r);   /* v511 — /shop/{id} 전용 홍보 페이지 */
   var call = telRaw
-    ? '<a class="shs-call" href="tel:' + telRaw + '" aria-label="' + rkShsEsc(name) + ' 전화 연결">📞 전화 연결</a>'
-    : '<a class="shs-call off" href="https://search.naver.com/search.naver?query=' + encodeURIComponent(name + ' 전화번호') + '" target="_blank" rel="noopener">📞 번호 찾기</a>';
-  return '<div class="shs-item' + (r.mou ? ' mou' : '') + '">'
-    + '<div class="shs-badges"><span class="shs-badge">⭐ 등록 업체</span>'
+    ? '<a class="rkp-tel" href="tel:' + telRaw + '" aria-label="' + rkShsEsc(name) + ' 전화 연결">📞 전화 연결</a>'
+    : '<a class="rkp-tel off" href="https://search.naver.com/search.naver?query=' + encodeURIComponent(name + ' 전화번호') + '" target="_blank" rel="noopener">📞 번호 확인</a>';
+  /* v512 — 이름 아래 뱃지(⭐ 등록 업체 · 공식 1순위) + 특징/지역/주소 3줄 */
+  var badges = '<span class="shs-badge">⭐ 등록 업체</span>'
     + (rkOfficialIs(r) ? '<span class="shs-badge mou">렉카연대 공식 1순위</span>' : '')
     + (r.mou ? '<span class="shs-badge mou">MOU 1순위</span>' : '')
-    + (kind ? '<span class="shs-badge kind">🏷️ ' + rkShsEsc(kind) + '</span>' : '')
-    + '</div>'
-    + '<div class="shs-body"><span class="shs-photo">' + ph + '</span><div class="shs-info">'
+    + (kind ? '<span class="shs-badge kind">🏷️ ' + rkShsEsc(kind) + '</span>' : '');
+  var lines = [];
+  var ti = [r.type, r.item].filter(Boolean).join(' ');
+  var meta = [kind, ti].filter(Boolean).join(' · ');
+  if (meta) lines.push(meta);
+  if (r.area) lines.push(r.area);
+  if (r.addr) lines.push(r.addr);
+  else if (r.tel) lines.push('📞 ' + r.tel);
+  lines = lines.slice(0, 3);
+  return '<div class="shs-item' + (r.mou ? ' mou' : '') + '">'
+    + '<div class="shs-body">'
+    + '<span class="shs-photo' + (ph ? '' : ' noimg') + '" data-ico="🏪">' + ph + '</span>'
+    + '<div class="shs-info">'
     + '<span class="shs-name">' + rkShsEsc(name) + '</span>'
-    + (meta.length ? '<span class="shs-meta">' + rkShsEsc(meta.join(' · ')) + '</span>' : '')
-    + (r.addr ? '<span class="shs-addr">' + rkShsEsc(r.addr) + '</span>' : '')
-    + (r.tel ? '<span class="shs-meta">📞 ' + rkShsEsc(r.tel) + '</span>' : '')
+    + '<span class="shs-badges">' + badges + '</span>'
+    + (lines.length ? '<ul class="rkp-fr">' + lines.map(function (l) { return '<li>' + rkShsEsc(l) + '</li>'; }).join('') + '</ul>' : '')
     + '</div></div>'
     + '<div class="shs-acts">' + call
     + '<a class="shs-map" href="https://map.naver.com/p/search/' + mapQ + '" target="_blank" rel="noopener">🗺️ 지도</a>'
@@ -47194,6 +47580,47 @@ function rkShsMapUpdate() {
     var m = { 'shs-l-navermap': u.naverMap, 'shs-l-kakaomap': u.kakaoMap, 'shs-l-naver': u.naver, 'shs-l-google': u.google };
     for (var k in m) { var a = custE(k); if (a) a.href = m[k]; }
   } catch (e) {}
+  /* v512 — 검색어가 바뀌면 주변 카드도 잠깐 뒤 새로 (타이핑 중 연속 요청 방지) */
+  try {
+    if (rkShs.tab === 'map') {
+      clearTimeout(rkShsPlaceT);
+      rkShsPlaceT = setTimeout(function () { try { rkShsPlaces(); } catch (e2) {} }, 800);
+    }
+  } catch (e3) {}
+}
+var rkShsPlaceT = null, rkShsPlaceLast = '';
+/* v512 — 🗺️ 주변·지도 탭: 실제 사진·뱃지·전화/지도 카드 (ChatGPT 스타일) */
+function rkShsPlaces(force) {
+  var box = custE('shs-places');
+  if (!box) return;
+  var q = rkShsQuery();
+  if (!q) {
+    var _ar = rkpAreaHint();
+    q = _ar ? (_ar + ' 맛집') : '';
+  }
+  if (!q) {
+    box.innerHTML = '<div class="rkp-note">지역이나 업종을 입력하시면 그 근처 업체를 사진과 함께 보여 드려요. (예: 안산 부곡동 맛집)</div>';
+    return;
+  }
+  if (!force && q === rkShsPlaceLast && box.getAttribute('data-f') === '1') return;
+  rkShsPlaceLast = q;
+  box.setAttribute('data-f', '0');
+  box.innerHTML = '<div class="rkp-note">🔎 ‘' + rkpEsc(q) + '’ 주변 추천 찾는 중…</div>';
+  rkPlaceFetch(q, { want: 'shop' }, function (j) {
+    var b = custE('shs-places');
+    if (!b) return;
+    if (!j || !j.ok) {
+      b.innerHTML = '<div class="rkp-note">추천 목록을 불러오지 못했어요. 아래 지도 · 검색 버튼으로 바로 확인하실 수 있어요.</div>';
+      return;
+    }
+    if (!j.items || !j.items.length) {
+      b.innerHTML = '<div class="rkp-note">' + rkpEsc(j.comment || j.text || '') + '</div>';
+      b.setAttribute('data-f', '1');
+      return;
+    }
+    b.innerHTML = (j.comment ? '<div class="rkp-note">💬 ' + rkpEsc(j.comment) + '</div>' : '') + rkpListHtml(j.items, { mini: true });
+    b.setAttribute('data-f', '1');
+  });
 }
 function shsTab(t) {
   rkShs.tab = (t === 'map') ? 'map' : 'reg';
@@ -47203,7 +47630,7 @@ function shsTab(t) {
   if (p2) p2.hidden = rkShs.tab !== 'map';
   if (b1) { b1.classList.toggle('on', rkShs.tab === 'reg'); b1.setAttribute('aria-selected', rkShs.tab === 'reg' ? 'true' : 'false'); }
   if (b2) { b2.classList.toggle('on', rkShs.tab === 'map'); b2.setAttribute('aria-selected', rkShs.tab === 'map' ? 'true' : 'false'); }
-  if (rkShs.tab === 'map') rkShsMapUpdate();
+  if (rkShs.tab === 'map') { rkShsMapUpdate(); try { rkShsPlaces(); } catch (eSP) {} }
 }
 function shsInput() {
   rkShs.q = custVal('shs-q');
