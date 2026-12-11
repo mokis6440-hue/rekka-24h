@@ -2364,6 +2364,23 @@
      영상을 가리지 않고 더 깔끔하게 보이도록. */
   /* ── v72(#30526) 볼륨 조절 — TV 오른쪽 아래(왼쪽 아래 날씨 배지와 나란히) ──
      🔊 스피커는 위에서 단독으로 떼어 내고, − | 25% | + 만 아주 작게 남긴다. */
+  /* AI 음성 볼륨 파장 (v460) */
+  .rk-vvol-wave { display: inline-flex; align-items: center; gap: 1.5px; height: 14px; margin: 0 2px; }
+  .rk-vvol-wave i { display: block; width: 2px; border-radius: 2px; transition: height .18s ease, opacity .18s ease; }
+  .rk-vvol-wave i:nth-child(1) { background: #38bdf8; }
+  .rk-vvol-wave i:nth-child(2) { background: #22d3ee; }
+  .rk-vvol-wave i:nth-child(3) { background: #4ade80; }
+  .rk-vvol-wave i:nth-child(4) { background: #fde047; }
+  .rk-vvol-wave i:nth-child(5) { background: #fb7185; }
+  @keyframes rkVvolPulse {
+    0%, 100% { transform: scaleY(0.55); }
+    50% { transform: scaleY(1.25); }
+  }
+  #rk-vvol.speaking .rk-vvol-wave i { animation: rkVvolPulse 0.55s ease-in-out infinite; transform-origin: center; }
+  #rk-vvol.speaking .rk-vvol-wave i:nth-child(2) { animation-delay: 0.1s; }
+  #rk-vvol.speaking .rk-vvol-wave i:nth-child(3) { animation-delay: 0.2s; }
+  #rk-vvol.speaking .rk-vvol-wave i:nth-child(4) { animation-delay: 0.3s; }
+  #rk-vvol.speaking .rk-vvol-wave i:nth-child(5) { animation-delay: 0.4s; }
   .tv-vol {
     position: absolute;
     right: 10px;
@@ -11757,6 +11774,7 @@
       </div>
       <div class="tv-vol" id="rk-vvol" style="left:10px;right:auto;top:8px;bottom:auto;" role="group" aria-label="음성 안내 볼륨" onclick="event.stopPropagation()" title="음성 안내 소리만 개별 조절 (전화 벨소리 유지)">
         <span style="display:inline-flex;align-items:center;margin:0 2px 0 4px;color:#38bdf8;" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/><path d="M18.5 5.5l1.4-1.4c1.5 1.5 1.5 4.3 0 5.8l-1.4-1.4c.7-.8.7-2.2 0-3z" fill="#fde047"/></svg></span>
+        <span class="rk-vvol-wave" id="rk-vvol-wave" aria-hidden="true"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:8px"></i><i style="height:5px"></i></span>
         <button type="button" class="tv-vbtn" id="rk-vvol-dn" onclick="rkVoiceVolStep(-1)" aria-label="음성 안내 볼륨 줄이기">−</button>
         <span class="tv-pct" id="rk-vvol-pct" aria-hidden="true">50%</span>
         <button type="button" class="tv-vbtn" id="rk-vvol-up" onclick="rkVoiceVolStep(1)" aria-label="음성 안내 볼륨 키우기">+</button>
@@ -22957,14 +22975,26 @@ function rkGetVoiceVol() {
   } catch (e) {}
   return 0.5;
 }
+function rkPaintVoiceWave(nv) {
+  try {
+    var el = document.getElementById('rk-vvol-pct');
+    if (el) el.textContent = Math.round(nv * 100) + '%';
+    var w = document.getElementById('rk-vvol-wave');
+    if (w) {
+      var bars = w.querySelectorAll('i');
+      var base = [0.45, 0.72, 1.0, 0.72, 0.45];
+      var sc = Math.max(0.25, Math.min(1, nv));
+      for (var i = 0; i < bars.length; i++) {
+        bars[i].style.height = Math.max(3, Math.round(13 * base[i] * sc)) + 'px';
+      }
+    }
+  } catch (e) {}
+}
 function rkSetVoiceVol(v) {
   var nv = Math.max(0.1, Math.min(1, Math.round(Number(v) * 10) / 10));
   try { localStorage.setItem('rekka_voice_vol', String(nv)); } catch (e) {}
   try { if (typeof rkRtAudio !== 'undefined' && rkRtAudio) rkRtAudio.volume = nv; } catch (e) {}
-  try {
-    var el = document.getElementById('rk-vvol-pct');
-    if (el) el.textContent = Math.round(nv * 100) + '%';
-  } catch (e) {}
+  rkPaintVoiceWave(nv);
   return nv;
 }
 function rkVoiceVolStep(delta) {
@@ -22972,8 +23002,15 @@ function rkVoiceVolStep(delta) {
 }
 try {
   document.addEventListener('DOMContentLoaded', function () {
-    var el = document.getElementById('rk-vvol-pct');
-    if (el) el.textContent = Math.round(rkGetVoiceVol() * 100) + '%';
+    rkPaintVoiceWave(rkGetVoiceVol());
+    setInterval(function () {
+      var box = document.getElementById('rk-vvol');
+      if (!box) return;
+      var sp = false;
+      try { if (window.speechSynthesis && speechSynthesis.speaking) sp = true; } catch (e) {}
+      try { if (typeof rkRtActive !== 'undefined' && rkRtActive && typeof rkRtAudio !== 'undefined' && rkRtAudio && !rkRtAudio.paused) sp = true; } catch (e) {}
+      box.classList.toggle('speaking', sp);
+    }, 280);
   });
 } catch (e) {}
 function say(text, lang, noBrief) {
