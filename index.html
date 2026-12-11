@@ -48635,8 +48635,8 @@ function rkRegsForget(r) {
 }
 /* 서버에서 내 업체 내리기 — id 와 사업자등록번호(또는 상호·전화)가 함께 가야 삭제된다 */
 function rkPrtDeleteRemote(r, cb) {
-  /* id 는 내 업체 표시(rkPrtMineId)에서만 — 남의 업체 id 로 지우려 들지 않는다 */
-  var id = String((r && (rkPrtMineId(r) || (rkPrtIsMine(r) ? String(r.id || '') : ''))) || '');
+  /* id 는 내 업체 표시(rkPrtMineId) → 이 폰에 기록된 id 순서. 남의 업체 id 로는 지우지 않는다 */
+  var id = String((r && (rkPrtMineId(r) || r.id)) || '');
   if (!id) { if (cb) cb(false, { error: 'no_id' }); return; }
   var body = { id: id, no: String(r.no || ''), tel: String(r.tel || ''), mobile: String(r.mobile || ''), name: String(r.name || '') };
   try {
@@ -48674,7 +48674,7 @@ function rkPrtConfirmDelete(rec) {
     return false;
   }
   var nm = String(rec.name || '내 업체');
-  var id = String(rec.id || rkPrtIdOf(rec) || rkPrtMineId(rec) || '');
+  var id = String(rkPrtMineId(rec) || rec.id || '');
   var url = id ? (RK_SHOP_BASE + encodeURIComponent(id)) : '';
   var msg = '정말 삭제할까요?\n‘' + nm + '’\n'
     + (url ? '전용 홍보 페이지(' + url + ')도 함께 내려갑니다.\n' : '')
