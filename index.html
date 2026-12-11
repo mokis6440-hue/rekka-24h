@@ -2508,7 +2508,8 @@
   }
   .tv-frame.no-bgm .tv-vol,
   .tv-frame.no-bgm .tv-snd { display: none; }
-  /* v71(#30329) — 소리가 켜져 있으면 스피커 둘레로 파장 링이 크게 퍼져 나간다 (끄면 정지) */
+  /* v71(#30329) — 스피커 둘레로 파장 링이 크게 퍼져 나간다
+     v498 — 소리를 꺼 둔(OFF) 상태에서도 파장이 계속 퍼진다. 소리만 나지 않는다. */
   .tv-snd.snd-on::before,
   .tv-snd.snd-on::after {
     content: '';
@@ -12638,7 +12639,7 @@
       <!-- v69(#29335) — 날씨 배지는 영상 안쪽 하단 좌측, 오른쪽 아래 볼륨 바 맞은편 한 줄 알약 -->
       <div class="wx-chip tv-wx" id="wx-chip" hidden aria-hidden="true"><span class="wx-main"><span class="wx-ico" id="wx-chip-ico">☀️</span><span id="wx-chip-txt"></span></span><span class="wx-sub" id="wx-chip-sub" hidden></span></div>
       <div class="tv-vol" id="tv-vol" role="group" aria-label="배경음악 볼륨" onclick="event.stopPropagation()">
-        <button type="button" class="tv-snd" id="tv-snd" onclick="event.stopPropagation(); rkTvMute()" aria-pressed="false" aria-label="배경음악 끄기">🔉</button>
+        <button type="button" class="tv-snd snd-on" id="tv-snd" onclick="event.stopPropagation(); rkTvMute()" aria-pressed="false" aria-label="배경음악 끄기">🔉</button>
         <button type="button" class="tv-vbtn" id="tv-vol-dn" onclick="rkTvVolStep(-1)" aria-label="배경음악 볼륨 줄이기">−</button>
         <span class="tv-pct" id="tv-pct" aria-hidden="true">1%</span>
         <button type="button" class="tv-vbtn" id="tv-vol-up" onclick="rkTvVolStep(1)" aria-label="배경음악 볼륨 키우기">+</button>
@@ -29008,8 +29009,9 @@ function rkBgmPaint() {
     b.textContent = (rkBgm.off || !RK_BGM_ON) ? '🔇' : (rkBgm.vol <= 0.4 ? '🔉' : '🔊');
     b.setAttribute('aria-pressed', rkBgm.off ? 'true' : 'false');
     b.setAttribute('aria-label', rkBgm.off ? '배경음악 켜기' : '배경음악 끄기');
-    /* v71(#30329) — 소리가 나고 있을 때만 파장 링이 퍼진다 */
-    try { b.classList.toggle('snd-on', !!RK_BGM_ON && !rkBgm.off); } catch (eWave) {}
+    /* v71(#30329) — 스피커 단추에 파장 링을 켠다
+       v498 — OFF(음소거) 상태에서도 파장 애니메이션은 그대로 유지한다(실제 소리만 끈다) */
+    try { b.classList.toggle('snd-on', !!RK_BGM_ON); } catch (eWave) {}
   }
   if (p) p.textContent = (!RK_BGM_ON || rkBgm.off) ? 'OFF' : (Math.round(rkBgm.vol * 100) + '%');
 }
