@@ -15612,7 +15612,7 @@ function appendMapCard(bub, q) {
     var recEl = document.createElement('div');
     recEl.className = 'bub-place-rec';
     recEl.style.cssText = 'margin:8px 0 6px;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;font-size:13px;line-height:1.55;color:#0f172a;white-space:pre-line;';
-    recEl.textContent = '🔎 “‘ + query + ’” 추천 업체 찾는 중…';
+    recEl.textContent = '🔎 “' + query + '” 추천 업체 찾는 중…';
     var row0 = bub.querySelector('.bub-acts');
     if (row0) bub.insertBefore(recEl, row0); else bub.appendChild(recEl);
     var areaHint = '';
@@ -17995,9 +17995,11 @@ function nearbyUrl(kind, p, base) {
     return 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + p.lat
       + '&longitude=' + p.lng + '&localityLanguage=ko';
   }
-  if (kind === 'route') {             /* v49(#25085 · #25098) 도로 경로 거리 | 시간 (OSRM) */
-    return 'https://router.project-osrm.org/route/v1/driving/' + p.fromLng + ',' + p.fromLat
-      + ';' + p.toLng + ',' + p.toLat + '?overview=false&alternatives=false&steps=false';
+  if (kind === 'route') {             /* v49(#25085 · #25098) 도로 경로 거리 | 시간 (OSRM) + 경유지 */
+    var coords = p.fromLng + ',' + p.fromLat;
+    if (p.viaLat && p.viaLng) coords += ';' + p.viaLng + ',' + p.viaLat;
+    coords += ';' + p.toLng + ',' + p.toLat;
+    return 'https://router.project-osrm.org/route/v1/driving/' + coords + '?overview=false&alternatives=false&steps=false';
   }
   return (base || 'https://overpass-api.de/api/interpreter') + '?data=' + encodeURIComponent(p.q);
 }
@@ -20728,7 +20730,17 @@ function naviDestFromText(t) {
     return null;
   }
   var tok = '[가-힣A-Za-z0-9()\\-]+';
-  var m = s.match(new RegExp('(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*에서\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*까지'));
+  var mv = s.match(new RegExp('(' + tok + '(?:\\s' + tok + '){0,2}?)(?:에서|(?<!에)서)\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)(?:경유|거쳐|들러|들렀다|들려)(?:해서|하고)?\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*까지'));
+  if (mv) {
+    var vFrom = naviCleanDest(mv[1]), vVia = naviCleanDest(mv[2]), vTo = naviCleanDest(mv[3]);
+    if (vVia && vTo) return {from: vFrom, via: vVia, to: vTo};
+  }
+  var mv2 = s.match(new RegExp('(' + tok + '(?:\\s' + tok + '){0,2}?)(?:경유|거쳐|들러|들렀다|들려)(?:해서|하고)?\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*까지'));
+  if (mv2) {
+    var vVia2 = naviCleanDest(mv2[1]), vTo2 = naviCleanDest(mv2[2]);
+    if (vVia2 && vTo2) return {from: '', via: vVia2, to: vTo2};
+  }
+  var m = s.match(new RegExp('(' + tok + '(?:\\s' + tok + '){0,2}?)(?:에서|(?<!에)서)\\s*(' + tok + '(?:\\s' + tok + '){0,2}?)\\s*까지'));
   if (m) {
     var from = naviCleanDest(m[1]), to = naviCleanDest(m[2]);
     if (to) return {from: from, to: to};
@@ -20759,8 +20771,9 @@ function naviDistanceRun(dd, opt) {
     try { window._rkRtPending = Math.max(0, (window._rkRtPending || 1) - 1); } catch (ePe) {}
   }
   try { window._rkRtPending = (window._rkRtPending || 0) + 1; } catch (ePs) {}
-  var to = dd.to, from = dd.from || '';
-  var bub = addBub('ai', '📍 ' + (from ? from + ' → ' : '현재 위치 → ') + to + ' 도로 거리를 확인하고 있어요. 잠시만 기다려 주세요.');
+  var to = dd.to, from = dd.from || '', via = dd.via || '';
+  var routeLbl = (from ? from + ' → ' : '현재 위치 → ') + (via ? via + '(경유) → ' : '') + to;
+  var bub = addBub('ai', '📍 ' + routeLbl + ' 도로 거리를 확인하고 있어요. 잠시만 기다려 주세요.');
   say('도로 거리를 확인하고 있습니다.');
   function fail(msg) {
     if (bub && bub.parentNode) setBubText(bub, msg);
@@ -20815,15 +20828,39 @@ function naviDistanceRun(dd, opt) {
         o = {lat: a[0], lng: a[1], name: '안산'};
         baseNote = '현재 위치를 확인하지 못해 안산 기준으로 계산했습니다. ';
       }
-      var straight = Math.round(haversineKm(o.lat, o.lng, d.lat, d.lng) * 1.28);
-      nearbyJson('route', {lat: o.lat, lng: o.lng, fromLat: o.lat, fromLng: o.lng, toLat: d.lat, toLng: d.lng}, 6000, function (j) {
-        var rt = j && j.routes && j.routes[0];
-        var km = 0, mins = 0, how = 'road';
-        if (rt && rt.distance > 0) { km = Math.round(rt.distance / 100) / 10; mins = Math.round(rt.duration / 60); }
-        else { km = straight; mins = Math.round(straight / 55 * 60); how = 'straight'; }
-        if (!(km > 0)) { fail('거리를 계산하지 못했어요. 잠시 뒤 다시 말씀해 주세요.'); return; }
-        var head = '📍 ' + (from ? from + ' → ' : '현재 위치 → ') + to + ' 예상 거리 약 ' + km + 'km'
-          + (mins ? ' · 차로 약 ' + rkMinText(mins) : '') + '입니다.';
+      function runWithVia(vd) {
+        if (via && !vd) {
+          fail('경유지 ‘' + via + '’ 위치를 찾지 못했어요.\n도로명 주소나 가까운 큰 건물 이름으로 다시 말씀해 주세요.');
+          return;
+        }
+        var straight = vd
+          ? Math.round((haversineKm(o.lat, o.lng, vd.lat, vd.lng) + haversineKm(vd.lat, vd.lng, d.lat, d.lng)) * 1.28)
+          : Math.round(haversineKm(o.lat, o.lng, d.lat, d.lng) * 1.28);
+        var rParams = {lat: o.lat, lng: o.lng, fromLat: o.lat, fromLng: o.lng, toLat: d.lat, toLng: d.lng};
+        if (vd) { rParams.viaLat = vd.lat; rParams.viaLng = vd.lng; }
+        nearbyJson('route', rParams, 6000, function (j) {
+          var rt = j && j.routes && j.routes[0];
+          var km = 0, mins = 0, how = 'road';
+          var legLines = '';
+          if (rt && rt.distance > 0) {
+            km = Math.round(rt.distance / 100) / 10;
+            mins = Math.round(rt.duration / 60);
+            if (vd && rt.legs && rt.legs.length >= 2) {
+              var km1 = Math.round(rt.legs[0].distance / 100) / 10, m1 = Math.round(rt.legs[0].duration / 60);
+              var km2 = Math.round(rt.legs[1].distance / 100) / 10, m2 = Math.round(rt.legs[1].duration / 60);
+              legLines = '\n• 구간별 상세:\n  ① ' + (from || o.name || '출발') + ' → ' + via + ': 약 ' + km1 + 'km (약 ' + rkMinText(m1) + ')\n  ② ' + via + ' → ' + to + ': 약 ' + km2 + 'km (약 ' + rkMinText(m2) + ')';
+            }
+          } else {
+            km = straight; mins = Math.round(straight / 55 * 60); how = 'straight';
+            if (vd) {
+              var s1 = Math.round(haversineKm(o.lat, o.lng, vd.lat, vd.lng) * 1.28);
+              var s2 = Math.round(haversineKm(vd.lat, vd.lng, d.lat, d.lng) * 1.28);
+              legLines = '\n• 구간별 상세(추정):\n  ① ' + (from || o.name || '출발') + ' → ' + via + ': 약 ' + s1 + 'km (약 ' + rkMinText(Math.round(s1/55*60)) + ')\n  ② ' + via + ' → ' + to + ': 약 ' + s2 + 'km (약 ' + rkMinText(Math.round(s2/55*60)) + ')';
+            }
+          }
+          if (!(km > 0)) { fail('거리를 계산하지 못했어요. 잠시 뒤 다시 말씀해 주세요.'); return; }
+          var head = '📍 ' + routeLbl + ' 예상 거리 약 ' + km + 'km'
+            + (mins ? ' · 차로 약 ' + rkMinText(mins) : '') + '입니다.' + legLines;
         var note = baseNote + (how === 'straight' ? '직선거리에 도로 보정(×1.28)을 적용한 값이라 ' : '')
           + '실제 운행 도로 | IC | 정체에 따라 거리·시간이 달라질 수 있어요.';
         var tier = opt.sec || window._lastQuoteTier || 0;
@@ -20878,6 +20915,9 @@ function naviDistanceRun(dd, opt) {
         try { appendMapCard(bub, dest.name); } catch (e) {}
         say(head);
       });
+      }
+      if (via) { naviGeocode(via, function (vd) { runWithVia(vd); }); }
+      else { runWithVia(null); }
     });
   });
 }
@@ -29956,7 +29996,8 @@ var rkClickBlockUntil = 0;
 function submitVoiceForm(ev) {
   if (ev) ev.preventDefault();
   var inp = document.getElementById('v-input');
-  var t = inp ? inp.value : '';   /* 자막을 지우기 전에 보낼 문장을 먼저 읽는다 */
+  var _ta0 = document.getElementById('v-compose-ta');
+  var t = (inp && inp.value) ? inp.value : (_ta0 ? _ta0.value : '');   /* 자막을 지우기 전에 보낼 문장을 먼저 읽는다 */
   /* v44(#23812) — 빈 글에 보내기를 누르면 보내지 않고 커서만 글쓰기 칸으로 돌린다 */
   if (!String(t || '').trim()) {
     try { if (document.body.classList.contains('cc-on')) rkCcFocus(); } catch (e) {}
@@ -30230,9 +30271,9 @@ function rkTypeBlur() {
   ta.addEventListener('keydown', function (e) {
     /* 키보드의 보내기(Enter) — 한글 조합 중 Enter는 조합 확정이므로 건드리지 않는다 */
     if (e.key !== 'Enter' && e.keyCode !== 13) return;
-    if (e.shiftKey || e.isComposing || e.keyCode === 229) return;
+    if (e.shiftKey) return;
     e.preventDefault();
-    rkCcSend(e);
+    setTimeout(function () { rkCcSend(e); }, 10);
   });
   if (bar) bar.addEventListener('input', rkCcFromBar);
   /* 대화가 시작되거나(chatting) 상세 안내가 열리는 등 화면 상태가 바뀌면 카드를 접는다 */
@@ -38026,7 +38067,7 @@ function rkEmergRun(text) {
   if (rkDistReq && rkDistReq.to) {
     var rkWantFee = /견인|요금|비용|얼마|견적|가격|렉카/.test(low);
     var rkWantDist = /이동\s*거리|키로\s*수|킬로\s*수|거리|몇\s*(?:km|킬로|키로)|km|킬로|키로|얼마나|소요|시간/.test(low);
-    if (rkWantFee || rkWantDist) {
+    if (rkWantFee || rkWantDist || rkDistReq.from || rkDistReq.via) {
       awaiting = '';
       naviDistanceRun(rkDistReq, {fee: rkWantFee, sec: sec, crane: crane, risk: risk, low: low});
       return;
