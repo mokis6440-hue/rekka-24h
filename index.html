@@ -8435,7 +8435,9 @@
   #bf-guide-sheet.compact .rg-head { margin-bottom: 2px; }
   #bf-guide-sheet.compact .rg-title { font-size: 15px; }
   #bf-guide-sheet.compact .rg-sub { font-size: 11.5px; line-height: 1.45; }
-  #bf-guide-sheet.compact .bfg-steps li { font-size: 11.8px; line-height: 1.42; padding: 6px 8px; margin-bottom: 4px; }
+  /* v497 — 컴팩트 카드에서 숫자 동그라미가 첫 글자에 겹치던 문제: 왼쪽 여백을 숫자 자리만큼 띄운다 */
+  #bf-guide-sheet.compact .bfg-steps li { font-size: 11.8px; line-height: 1.42; padding: 8px 30px 8px 34px; margin-bottom: 4px; }
+  #bf-guide-sheet.compact .bfg-steps li i { left: 9px; top: 7px; }
   #bf-guide-sheet.compact .bfg-tip { font-size: 11.2px; line-height: 1.4; padding: 6px 8px; margin: 4px 0 6px; }
   #bf-guide-sheet.compact .bfg-acts { gap: 5px; }
   #bf-guide-sheet.compact .bfg-run { padding: 9px 8px; font-size: 13px; border-radius: 11px; }
@@ -10227,7 +10229,18 @@
   @media (max-width: 340px) { .bf-tile { font-size: 10.5px; min-height: 60px; } .bf-tile .t-sub { font-size: 8px; } .bf-grid { gap: 5px; } }
   /* v495 — 품목을 누를 때 먼저 띄우는 '핵심 사용방법' 카드 */
   .bfg-steps { margin: 0 0 8px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
-  .bfg-steps li { position: relative; padding: 9px 10px 9px 34px; border-radius: 11px; background-color: transparent; background-image: linear-gradient(#f8fafc, #f8fafc); border: 1px solid #e2e8f0; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: #1e293b; word-break: keep-all; }
+  .bfg-steps li { position: relative; padding: 9px 34px 9px 37px; border-radius: 11px; background-color: transparent; background-image: linear-gradient(#f8fafc, #f8fafc); border: 1px solid #e2e8f0; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: #1e293b; word-break: keep-all; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .12s ease, border-color .12s ease, box-shadow .12s ease; }
+  .bfg-steps li:active { transform: translateY(1px); }
+  /* v497 — 1단계・2단게・3단계를 탭하면 선택 색으로 강조되고, 바로 실행하기 라벨이 그 단계로 바뀐다 */
+  .bfg-steps li.on { border-color: #f43f5e; background-image: linear-gradient(#fff1f6, #ffe4ef); color: #9f1239; box-shadow: 0 3px 10px rgba(244, 63, 94, .12); }
+  .bfg-steps li.on i { background-image: linear-gradient(#fecdd3, #fda4af); color: #9f1239; }
+  /* v497 — 박스 우측 작은 ▶ ?: 누르면 그 단계가 바로 실행된다 */
+  .bfg-steps li .bs-go { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; padding: 0; border: 1px solid #dbe4ee; border-radius: 9px; background-color: transparent; background-image: linear-gradient(#fff, #f1f5f9); color: #0b5570; font-family: inherit; font-size: 10px; font-weight: 900; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .bfg-steps li .bs-go:active { transform: translateY(-50%) scale(.94); }
+  .bfg-steps li.on .bs-go { border-color: #f43f5e; background-image: linear-gradient(#fff1f6, #ffe4ef); color: #9f1239; }
+  @media (max-width: 340px) { .bfg-steps li { padding-right: 31px; } .bfg-steps li .bs-go { width: 23px; height: 23px; right: 4px; font-size: 9px; } }
+  .bfg-tap-hint { margin: 2px 0 6px; font-size: 10.5px; font-weight: 800; line-height: 1.4; color: #94a3b8; word-break: keep-all; }
+  .bfg-tap-hint[hidden] { display: none; }
   .bfg-steps li i { position: absolute; left: 9px; top: 9px; width: 18px; height: 18px; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#e0f2fe, #e0f2fe); color: #0b5570; font-style: normal; font-size: 10.5px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
   .bfg-tip { margin: 0 0 10px; padding: 8px 10px; border-radius: 10px; background-color: transparent; background-image: linear-gradient(#fffbeb, #fffbeb); border: 1px solid #fde68a; color: #92400e; font-size: 11.5px; font-weight: 800; line-height: 1.45; word-break: keep-all; }
   .bfg-acts { display: flex; flex-direction: column; gap: 7px; }
@@ -11336,6 +11349,163 @@
   @keyframes ccBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
   .compose-card:not(.cc-empty) .compose-hint { display: none; }
   @media (prefers-reduced-motion: reduce) { .compose-hint .cc-caret { animation: none; } }
+
+  /* ══ v497 — 🚨 채팅창(글쓰기 카드) 맨 윗줄의 은은하게 깜박이는 타지역 대리 출동 막대 ══
+     누르면 그 자리에서 '타지역 대리 출동 접수' 창이 펼쳐진다(부모님·지인·거래처 차량) */
+  .compose-proxy-bar {
+    position: absolute; left: 8px; right: 44px; top: 6px; z-index: 3;
+    display: flex; align-items: center; gap: 5px; box-sizing: border-box;
+    height: 25px; padding: 0 10px; border-radius: 999px;
+    border: 1px solid rgba(244, 63, 94, .30);
+    background-color: transparent; background-image: linear-gradient(90deg, #fff1f6 0%, #ffe9f2 100%);
+    color: #9f1239; font-family: inherit; font-size: 10.5px; font-weight: 900; letter-spacing: -.25px;
+    white-space: nowrap; overflow: hidden; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 1px 4px rgba(190, 18, 60, .08);
+    animation: pxBarPulse 2.8s ease-in-out infinite;
+  }
+  .compose-proxy-bar:active { transform: scale(.996); }
+  .compose-proxy-bar .pxb-dot {
+    flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%;
+    background-color: transparent; background-image: linear-gradient(#f43f5e, #e11d48);
+    animation: pxBarDot 2.8s ease-in-out infinite;
+  }
+  .compose-proxy-bar .pxb-tx { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .compose-proxy-bar .pxb-arw { flex: 0 0 auto; font-size: 10px; opacity: .68; }
+  @keyframes pxBarPulse { 0%, 100% { opacity: .62; } 50% { opacity: 1; } }
+  @keyframes pxBarDot { 0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, .45); } 50% { box-shadow: 0 0 0 4px rgba(244, 63, 94, 0); } }
+  @media (prefers-reduced-motion: reduce) { .compose-proxy-bar, .compose-proxy-bar .pxb-dot { animation: none; opacity: .95; } }
+  /* 막대가 앉은 만큼 '차종과 거리만 알려 주세요' 안내줄을 아래로 내린다 */
+  .compose-card .compose-hint { top: 39px; }
+
+  /* ══ v497 — 📷 만능 카메라 사용방법 1차: 용도 선택 카드(누르면 선택 색으로 강조) ══ */
+  .bfg-pick { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; }
+  .bfg-pick[hidden] { display: none; }
+  .bfg-pick-card {
+    position: relative; display: flex; align-items: center; gap: 8px; width: 100%;
+    padding: 10px 10px 10px 36px; border: 1.5px solid #e2e8f0; border-radius: 12px;
+    background-color: transparent; background-image: linear-gradient(#f8fafc, #f8fafc);
+    color: #1e293b; font-family: inherit; text-align: left; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .bfg-pick-card .pk-no {
+    position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+    width: 20px; height: 20px; border-radius: 999px;
+    background-color: transparent; background-image: linear-gradient(#e0f2fe, #e0f2fe);
+    color: #0b5570; font-style: normal; font-size: 11px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .bfg-pick-card .pk-ico { flex: 0 0 auto; font-size: 18px; line-height: 1; }
+  .bfg-pick-card .pk-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .bfg-pick-card .pk-tx b { font-size: 12.5px; font-weight: 900; letter-spacing: -.3px; }
+  .bfg-pick-card .pk-tx em { font-style: normal; font-size: 10.5px; font-weight: 700; color: #64748b; }
+  .bfg-pick-card .pk-chk { flex: 0 0 auto; font-size: 13px; font-weight: 900; color: #16a34a; opacity: 0; }
+  .bfg-pick-card .pk-go { flex: 0 0 auto; width: 30px; height: 30px; padding: 0; border: 1px solid #dbe4ee; border-radius: 9px; background-color: transparent; background-image: linear-gradient(#fff, #f1f5f9); color: #0b5570; font-family: inherit; font-size: 10px; font-weight: 900; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .bfg-pick-card .pk-go:active { transform: scale(.94); }
+  .bfg-pick-card.on .pk-go { border-color: #f43f5e; background-image: linear-gradient(#fff1f6, #ffe4ef); color: #9f1239; }
+  .bfg-pick-card.on {
+    border-color: #f43f5e; background-image: linear-gradient(#fff1f6, #ffe4ef);
+    box-shadow: 0 4px 12px rgba(244, 63, 94, .14);
+  }
+  .bfg-pick-card.on .pk-no { background-image: linear-gradient(#fecdd3, #fda4af); color: #9f1239; }
+  .bfg-pick-card.on .pk-tx b { color: #9f1239; }
+  .bfg-pick-card.on .pk-chk { opacity: 1; }
+
+  /* ══ v497 — 🚨 타지역 대리 출동 접수 시트 ══ */
+  .rg-card.px-card { border-color: #fbcfda; }
+  .px-card .rg-title { color: #9f1239; }
+  .px-card .rg-x { background-image: linear-gradient(#fff1f6, #fff1f6); color: #9f1239; }
+  .px-card .rg-grip { background-image: linear-gradient(#fbd5e1, #fbd5e1); }
+  .px-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 2px 0 10px; }
+  .px-mode-btn {
+    padding: 10px 5px; border: 1.5px solid #e2e8f0; border-radius: 12px;
+    background-color: transparent; background-image: linear-gradient(#f8fafc, #f8fafc);
+    color: #475569; font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: -.35px;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; word-break: keep-all;
+  }
+  .px-mode-btn.on {
+    border-color: #f43f5e; background-image: linear-gradient(135deg, #fff1f6, #ffe0ec);
+    color: #9f1239; box-shadow: 0 3px 10px rgba(244, 63, 94, .14);
+  }
+  .px-f { display: block; margin: 0 0 9px; }
+  .px-k { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 900; color: #334155; letter-spacing: -.35px; }
+  .px-k .px-hint { font-style: normal; font-size: 10.5px; font-weight: 800; color: #94a3b8; }
+  .px-k .px-req { padding: 1px 6px 2px; border-radius: 999px; background-color: transparent; background-image: linear-gradient(#ffe4e6, #ffe4e6); color: #be123c; font-size: 9.5px; font-weight: 900; }
+  .px-f > input, .px-row input {
+    width: 100%; box-sizing: border-box; margin-top: 4px; padding: 9px 10px;
+    border: 1.5px solid #cbd5e1; border-radius: 11px; font-family: inherit; font-size: 13.5px; color: #0f172a; background: #fff;
+  }
+  .px-row { display: flex; gap: 5px; margin-top: 4px; }
+  .px-row input { margin-top: 0; flex: 1 1 auto; min-width: 0; }
+  .px-mic { flex: 0 0 auto; width: 46px; border: 1.5px solid #f9a8d4; border-radius: 11px; background: #fff1f6; color: #9f1239; font-family: inherit; font-size: 16px; cursor: pointer; }
+  .px-mic.on { background: #fecdd3; border-color: #fb7185; }
+  .px-state { margin: -3px 2px 7px; font-size: 11px; font-weight: 800; line-height: 1.45; color: #0e7490; word-break: keep-all; }
+  .px-state:empty { display: none; }
+  .px-state.err { color: #dc2626; }
+  .px-block { margin: 4px 0 8px; padding: 9px 10px; border: 1px solid #fde2e8; border-radius: 13px; background: #fff7fa; }
+  .px-block[hidden] { display: none; }
+  .px-block-t { display: block; margin-bottom: 6px; font-size: 11.5px; font-weight: 900; color: #9f1239; letter-spacing: -.3px; }
+  .px-chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+  .px-chip { padding: 6px 11px; border: 1.5px solid #e2e8f0; border-radius: 999px; background: #fff; color: #475569; font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer; }
+  .px-chip.on { border-color: #f43f5e; background: #fff1f6; color: #9f1239; }
+  .px-linkbtn {
+    display: block; width: 100%; margin: 10px 0 4px; padding: 12px 10px;
+    border: 1.5px solid #0ea5e9; border-radius: 13px;
+    background-image: linear-gradient(135deg, #e0f7ff, #bae6fd); color: #075985;
+    font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: -.35px;
+    cursor: pointer; word-break: keep-all;
+  }
+  .px-linkbtn:disabled { opacity: .65; }
+  .px-linkrow { display: flex; gap: 6px; margin-top: 5px; }
+  .px-linkrow[hidden] { display: none; }
+  .px-mini {
+    flex: 1 1 0; padding: 9px 6px; border: 1.5px solid #cbd5e1; border-radius: 10px;
+    background-color: transparent; background-image: linear-gradient(#f8fafc, #f8fafc);
+    color: #334155; font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer;
+  }
+  .px-tips { margin: 8px 0 4px; padding: 9px 10px; border: 1px solid #fde68a; border-radius: 12px; background: #fffbeb; font-size: 11.5px; line-height: 1.6; color: #7c2d12; word-break: keep-all; }
+  .px-tips b { color: #9a3412; }
+  .px-prev { margin: 6px 0 0; padding: 8px 10px; border: 1px dashed #cbd5e1; border-radius: 11px; background: #f8fafc; font-size: 11px; line-height: 1.5; color: #475569; white-space: pre-line; max-height: 132px; overflow: auto; }
+  .px-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .px-send {
+    padding: 13px 8px; border: 1.5px solid #be123c; border-radius: 13px;
+    background-image: linear-gradient(135deg, #fb7185, #e11d48); color: #fff;
+    font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: -.35px; cursor: pointer;
+    box-shadow: 0 6px 16px rgba(225, 29, 72, .25); word-break: keep-all;
+  }
+  .px-call {
+    display: block; padding: 13px 8px; border: 1.5px solid #b91c1c; border-radius: 13px;
+    background: #fef2f2; color: #b91c1c; font-family: inherit; font-size: 13px; font-weight: 900;
+    letter-spacing: -.35px; text-decoration: none; text-align: center; word-break: keep-all;
+  }
+
+  /* ══ v497 — 🚨 차주 원터치 위치 확인 링크(?loc=1&req=)로 열리는 화면 ══ */
+  body.locs-on { overflow: hidden; }
+  .locs {
+    position: fixed; inset: 0; z-index: 420; display: flex; align-items: center; justify-content: center;
+    padding: 18px 14px calc(18px + env(safe-area-inset-bottom, 0px)); overflow-y: auto;
+    background-image: linear-gradient(160deg, #0f172a 0%, #3b0d1f 55%, #7f1d3a 100%); color: #fff;
+  }
+  .locs[hidden] { display: none; }
+  .locs-card { width: 100%; max-width: 420px; text-align: center; }
+  .locs-logo { font-size: 13px; font-weight: 900; letter-spacing: -.3px; color: #fecdd3; }
+  .locs-ttl { margin: 10px 0 6px; font-size: 26px; font-weight: 900; letter-spacing: -1px; line-height: 1.25; word-break: keep-all; }
+  .locs-sub { margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #ffe4e6; word-break: keep-all; }
+  .locs-go {
+    display: block; width: 100%; padding: 22px 12px; border: 0; border-radius: 20px;
+    background-image: linear-gradient(135deg, #facc15, #f59e0b); color: #451a03;
+    font-family: inherit; font-size: 20px; font-weight: 900; letter-spacing: -.6px;
+    box-shadow: 0 12px 30px rgba(245, 158, 11, .35); cursor: pointer; word-break: keep-all;
+  }
+  .locs-go:disabled { opacity: .78; }
+  .locs-go:active { transform: translateY(1px); }
+  .locs-state { min-height: 22px; margin: 12px 0 4px; font-size: 13px; font-weight: 800; line-height: 1.5; color: #fde68a; word-break: keep-all; }
+  .locs-state.err { color: #fecaca; }
+  .locs-addr { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .10); font-size: 13px; line-height: 1.55; color: #fff; word-break: keep-all; }
+  .locs-addr:empty { display: none; }
+  .locs-steps { margin: 14px 0 0; padding: 0 0 0 18px; font-size: 12px; line-height: 1.65; color: #fecdd3; text-align: left; }
+  .locs-steps li { margin-bottom: 4px; word-break: keep-all; }
+  .locs-tel { display: block; margin-top: 14px; padding: 13px; border: 1.5px solid rgba(255, 255, 255, .35); border-radius: 14px; color: #fff; font-size: 14px; font-weight: 900; text-decoration: none; }
 
   /* ══ v63(#27851 · #27854 · #27875 · #27887 · #27899 · #27911 · #27914) 📸 현장 카메라 ══
      음성·글 명령("카메라 열어줘" | "사진 찍어줘" | "동영상 찍어줘")으로 열리는 실시간 촬영 창.
@@ -12867,6 +13037,12 @@
       <div class="compose-card cc-empty" id="v-compose-card">
         <button type="button" class="compose-x" aria-label="글쓰기 창 닫기" onclick="rkCcClose()">✕</button>
         <div class="compose-body" style="padding-right:38px">
+          <!-- v497 — 🚨 채팅창 맨 윗줄: 은은하게 깜박이는 타지역 대리 출동 막대 (누르면 그 자리에서 접수 창이 펼쳐진다) -->
+          <button type="button" class="compose-proxy-bar" id="v-proxy-bar" onclick="openProxySheet('proxy')" aria-label="타지역 대리 출동 — 부모님·지인·거래처 차량 대신 접수 (누르면 접수 창이 열립니다)">
+            <span class="pxb-dot" aria-hidden="true"></span>
+            <span class="pxb-tx">타지역 대리 출동 · 부모님·지인·거래처</span>
+            <span class="pxb-arw" aria-hidden="true">터치 시 확장 ▸</span>
+          </button>
           <textarea id="v-compose-ta" class="compose-ta is-empty" rows="4" autocomplete="off"
                     enterkeyhint="send" aria-label="문의 내용 작성"
                     placeholder=""></textarea>
@@ -14049,6 +14225,9 @@ var RK_GUIDE_105 = [
   ['전화·출동', '상황실·직통·보조 3개 번호 골라 걸기', '1599-4984 / 010-8753-4982 / 010-4949-1079 중 선택 통화', 'fn:openCallAsk'],
   ['전화·출동', '말로 상황실 전화 연결하기', '"상황실 전화 연결" 또는 "전문상담 연결" 말하기', 'ask:상황실 전화 연결'],
   ['전화·출동', '원터치 문자 접수 보내기', '전화 통화가 어려운 현장에서 문자로 바로 출동 접수', ''],
+  ['전화·출동', '🚨 타지역 대리 출동 접수 (부모님·지인·거래처 차량)', '부모님·지인·거래처 차가 다른 지역에서 고장 났을 때 대신 접수합니다. 고장 위치·차주 이름·차주 전화번호(필수)·차종·차량번호와 접수자(신청자) 이름·연락처·관계(부모님·가족·지인·거래처)를 적으면 상황실이 누가 누구 차를 대신 접수했는지 한눈에 봅니다. “대신 접수”·“대리 접수”·“타지역 출동”·“부모님 차 고장”이라고 말해도 바로 열립니다.', 'fn:openProxySheet'],
+  ['위치·내비', '📤 차주에게 위치 확인 링크 문자 보내기 (원터치)', '대리 출동 접수 창에서 차주 전화번호를 적고 [차주에게 위치 확인 링크 문자 보내기]를 누르면, 차주가 링크를 한 번만 눌러도 1초 만에 GPS 좌표·주소가 접수 창과 상황실로 옵니다. 링크 복사·다시 보내기·위치 확인도 바로 됩니다.', 'fn:openProxySheet'],
+  ['위치·내비', '어르신·타지역 위치 찾는 3가지 꿀팁', '① 원터치 위치 링크 문자 (차주가 링크만 누르면 끝) ② 고속도로 기점표지·전봇대 번호·큰 간판 사진 ③ 내비게이션 화면에 뜬 주소·도로명 — 차주가 어르신이라 위치를 말로 못 하실 때 이 순서로 확인하세요.', 'fn:openProxySheet'],
   ['전화·출동', '야간·새벽 24시 긴급출동 요청', '연중무휴 24시간 언제든 대표번호·음성으로 즉시 접수', ''],
   ['전화·출동', '고속도로 갓길 고장 긴급 출동', '위치 전송 후 가장 가까운 대형·소형 렉카 즉시 배차', ''],
   ['전화·출동', '대형 화물차 전복·전도 구난 출동', '크레인·언더리프트 대형 렉카 2대 이상 협동 구난 접수', ''],
@@ -14308,35 +14487,85 @@ function closeGuideSheet() {
    ('사용방법 개선문의'에서 항목을 눌러도 안내 없이 바로 실행되던 문제) ══ */
 var BF_GUIDE = {
   cust: {ico: '🚗', name: '내 차 등록', sum: '내 차량을 한 번만 저장해 두면 위급할 때 바로 출동 접수됩니다.',
+    stepActs: [
+      function () { try { openCustReg(); setTimeout(function () { try { rkOcrPick('cust', 'cam'); } catch (e) {} }, 350); } catch (e2) { try { openCustReg(); } catch (e3) {} } },
+      function () { try { openCustReg(); setTimeout(function () { try { rkManualToggle('cust'); } catch (e) {} }, 260); } catch (e2) {} },
+      function () { try { custSendNow(); } catch (e) {} }
+    ],
     steps: ['차량등록증을 카메라로 찍으면 차량번호·차종이 자동으로 채워져요.', '사진이 없으면 직접 입력해도 됩니다(차량번호·차종·연락처 필수).', '저장한 뒤 📍 내 위치 보내기로 바로 출동을 접수할 수 있어요.'],
     tip: '차량 정보는 이 폰에만 저장되고 서버로 보내지 않습니다.', run: function () { openCustReg(); }},
   partner: {ico: '🏢', name: '업체·고객등록', sum: '사업자등록증·자동차등록증 사진 한 장으로 업체를 등록합니다.',
+    stepActs: [
+      function () { try { openPartnerRegCam(); } catch (e) {} },
+      function () { try { openPartnerReg(); } catch (e) {} },
+      function () { try { openShopSearch(); } catch (e) {} }
+    ],
     steps: ['사업자등록증 또는 자동차등록증을 촬영하거나 앨범에서 골라 주세요.', '상호·업종·전화번호가 자동으로 채워지면 맞는지 확인해 주세요.', '등록 후 🔍 업체 검색에서 가까운 순으로 노출됩니다.'],
     tip: '업종은 사진을 보고 자동 분류되며, 나중에 수정할 수 있어요.', run: function () { openPartnerReg(); }},
   search: {ico: '🔍', name: '업체 검색', sum: '등록된 전국 업체·매장을 가까운 순으로 찾아 바로 연결합니다.',
+    stepActs: [
+      function () { try { openShopSearch(); } catch (e) {} },
+      function () { try { openShopSearch(); } catch (e) {} },
+      function () { try { openShopSearch(); } catch (e) {} }
+    ],
     steps: ['업종이나 상호를 입력해 주세요(예: 렉카, 정비, 식당).', '목록에서 가까운 순으로 보여 주는 업체를 골라 주세요.', '전화 걸기·길 안내를 바로 누르면 연결됩니다.'],
     tip: '내 위치를 기준으로 찾으므로 위치 권한을 허용해 주세요.', run: function () { openShopSearch(); }},
   fleet: {ico: '🚚', name: '법인·물류', sum: '회사 코드로 법인·물류 차량 여러 대를 한 번에 관리합니다.',
+    stepActs: [
+      function () { try { openFleet(); } catch (e) {} },
+      function () { try { openFleet(); } catch (e) {} },
+      function () { try { openFleet(); } catch (e) {} }
+    ],
     steps: ['회사 코드를 입력하면 그 회사 차량 목록이 열립니다.', '출동이 필요한 차량을 골라 번호판 뒷자리로 바로 요청해요.', '관리자 화면에서 배차·출동 내역을 확인할 수 있어요.'],
     tip: '회사 코드는 사장님(1599-4984)께 받으시면 됩니다.', run: function () { openFleet(); }},
   loc: {ico: '📍', name: '실시간 위치', sum: '기사님 위치를 보고, 내 위치를 보내 출동을 접수합니다.',
-    steps: ['기사님 위치를 보려면 출동 접수 후 이 창을 열어 주세요.', '내 위치 보내기를 누르면 현재 위치가 접수됩니다.', '거리와 도착 예정 시간이 함께 표시됩니다.'],
+    picks: [
+      {k: 'now', no: '1', ico: '📍', t: '현재 내 위치 보내기 (즉시 출동 접수)', d: '지금 있는 곳으로 바로 출동 접수', runLabel: '내 위치 즉시 접수', run: function () { rkLocNowSend(); }},
+      {k: 'driver', no: '2', ico: '🚚', t: '출동 기사님 실시간 위치·도착 예정 시간', d: '기사님이 어디쯤 오는지 지도·도착 시간으로', runLabel: '기사님 위치 보기', run: function () { openLocTrack(false, 'cust'); }},
+      {k: 'proxy', no: '3', ico: '🙋', t: '타지역 차주 원터치 위치 요청', d: '부모님·지인·거래처 대리 접수', runLabel: '대리 출동 접수', run: function () { openProxySheet('proxy'); }}
+    ],
+    steps: ['① 현재 내 위치 보내기 — 지금 계신 곳을 상황실로 보내 바로 출동 접수합니다.', '② 출동 기사님 실시간 위치 — 기사님이 어디쯤 오는지 지도와 도착 예정 시간으로 보여 드립니다.', '③ 타지역 차주 원터치 위치 요청 — 부모님·지인·거래처 차량을 대신 접수하고 위치 확인 링크를 보냅니다.'],
     tip: '위치 권한을 허용해야 위치가 정확히 전송됩니다.', run: function () { openLocTrack(); }},
   doc: {ico: '🧮', name: '표준요금계산서·동의서', sum: '렉카차 전용 — 표준요금계산서와 구난동의서를 만듭니다.',
+    stepActs: [
+      function () { try { openDocPick(); } catch (e) {} },
+      function () { try { openCalculator(0); } catch (e) { try { openDocPick(); } catch (e2) {} } },
+      function () { try { openDocPick(); } catch (e) {} }
+    ],
     steps: ['표준요금계산서 또는 구난동의서를 골라 주세요.', '차종·거리·금액 등 칸을 채우면 요금이 자동 계산돼요.', '이미지로 저장하거나 문자·카톡으로 바로 보낼 수 있어요.'],
     tip: '렉카 기사·업체용 서류입니다(고객에게 보여 줄 필요 없음).', run: function () { openDocPick(); }},
-  cam: {ico: '📷', name: '만능 카메라', sum: '사고현장·간판·문서를 찍으면 AI가 자동으로 분류·판독합니다.',
+  cam: {ico: '📷', name: '만능 카메라', sum: '사고현장·건물·문서를 찍으면 AI가 자동으로 분류·판독합니다.',
+    picks: [
+      {k: 'accident', no: '1', ico: '🚗', t: '사고현장·차량 촬영', d: '사고차 전체·렉카 대수·하체작업', runLabel: '사고현장 카메라', run: function () { rkCamOpenPurpose('accident'); }},
+      {k: 'object', no: '2', ico: '🏢', t: '건물·간판·꽃·사물 촬영', d: '건물 전체·간판 글자·사물 한 개', runLabel: '건물·사물 카메라', run: function () { rkCamOpenPurpose('object'); }},
+      {k: 'doc', no: '3', ico: '📄', t: '문서·등록증·명함 촬영', d: '사각 프레임 안에 맞춰 촬영', runLabel: '문서 카메라', run: function () { rkCamOpenPurpose('doc'); }}
+    ],
     steps: ['카메라를 열고 판독할 대상을 찍어 주세요.', '차량·건물·문서·일반 중 무엇인지 AI가 스스로 판단해요.', '결과를 복사하거나 저장해 문자로 보낼 수 있어요.'],
-    tip: '번호판·등록증·명함처럼 글자가 작으면 가까이에서 찍어 주세요.', run: function () { rkCamOpen('photo'); }},
+    tip: '번호판·등록증·명함처럼 글자가 작으면 가까이에서 찍어 주세요.', run: function () { rkCamOpenPurpose('accident'); }},
   call: {ico: '📞', name: '전화', sum: '대표번호 1599-4984 · 상황실 010-4949-1079 — 24시간 상담·출동 접수합니다.',
+    stepActs: [
+      function () { try { openCallAsk(); } catch (e) {} },
+      function () { try { rkCallVoiceStart(); } catch (e) { try { openCallAsk(); } catch (e2) {} } },
+      function () { try { location.href = 'tel:15994984'; } catch (e) {} }
+    ],
     steps: ['전화번호를 직접 입력하거나, 음성으로 번호나 이름(예: “홍길동에게 전화해줘”)을 불러주셔도 바로 연결됩니다.',
             '이름으로 연결할 때는 폰 연락처 및 등록된 번호(홍길동 010-0000-0000)를 기반으로 자동 연결됩니다.',
             '대표번호 1599-4984 및 24시간 상황실(010-4949-1079)로 즉시 통화 연결됩니다.'],
     tip: '말 한마디나 번호 입력으로 전화 앱이 바로 열립니다.', run: function () { openCallAsk(); }},
   voice: {ico: '🎙️', name: '음성대화', sum: '말로 시키면 앱이 알아듣고 바로 실행합니다.',
+    stepActs: [
+      function () { try { startListening(); } catch (e) {} },
+      function () { try { rkHfToggle(); } catch (e) {} },
+      function () { try { rkHfToggle(); } catch (e) {} }
+    ],
     steps: ['🎙️ 버튼을 누르고 말씀하세요(예: “5톤 20km 견적”).', '음성으로 실행을 켜면 버튼을 누르지 않아도 계속 듣습니다.', '“그만”이라고 하면 음성 안내와 듣기가 꺼집니다.', 'AI 음성 볼륨은 기본 50%입니다. 🎙️ 아이콘 옆 [ − 50% + ] 버튼의 + 를 누르면 커지고 − 를 누르면 작아집니다(10%씩).', '말로 “소리 키워줘”·“볼륨 올려”·“볼륨 70%”라고 해도 볼륨이 자동 조절됩니다. “소리 줄여줘”·“볼륨 낮춰”는 줄이기, “음소거”·“볼륨 꺼”는 끄기, “소리 켜줘”는 다시 켜기입니다.', '영상(엔진) 소리도 “영상 소리 키워줘”·“엔진 소리 꺼줘”·“영상 볼륨 70%”처럼 말로 조절됩니다.', 'AI 음성 볼륨과 영상 소리는 휴대폰 전화(통화) 볼륨과는 별개로 작동합니다.'],
     tip: 'AI 음성 반응이 작게 느껴지면 폰 통화 볼륨이 아니라 “소리 키워줘”라고 말하거나 화면의 [ − 50% + ] 중 + 를 눌러 올려 주세요. 맨 위 영상의 [ 🔉 − OFF + ] 는 영상 배경음만 따로 조절합니다.', run: function () { startListening(); }},
   trans: {ico: '🌐', name: '외국어 자동번역', sum: '영어 · 中文 · 日本語 · Tiếng Việt — 말·글·사진을 5개국어로 바로 통역합니다.',
+    stepActs: [
+      function () { try { startListening(); } catch (e) {} },
+      function () { try { startListening(); } catch (e) {} },
+      function () { try { rkCamOpen('photo'); } catch (e) {} }
+    ],
     steps: ['🎙️ 말로 물어보면 5개국어(한국어·영어·중국어·일본어·베트남어)로 자동 통역해 답합니다.',
             '💬 글로 적으면 상대 언어로 번역해 문자·카톡으로 바로 보낼 수 있습니다(예: “10분 뒤 도착합니다 영어로 번역해줘”).',
             '📷 외국어 간판·메뉴판·안내문·부품 사진은 찍기만 하면 글자를 읽어 한국어로 번역·음성 안내합니다.',
@@ -14387,6 +14616,11 @@ var BF_GUIDE = {
         runLabel: '🎙️ Bắt đầu dịch bằng giọng nói', altLabel: '📷 Dịch bằng ảnh'}
     }},
   faq: {ico: '❓', name: 'FAQ', sum: '자주 묻는 질문과 요금·서류 안내를 한 번에 봅니다.',
+    stepActs: [
+      function () { try { rkOpenMenu(); } catch (e) {} },
+      function () { try { rkOpenMenu(); } catch (e) {} },
+      function () { try { rkOpenMenu(); } catch (e) {} }
+    ],
     steps: ['상세 안내 창이 열리면 궁금한 항목을 골라 주세요.', '요금·보험·서류·현장 작업 안내를 바로 볼 수 있어요.', '각 항목의 버튼으로 계산기·전화·서류를 바로 실행합니다.'],
     tip: '찾기 어려우면 검색창에 “야간 할증”처럼 단어만 넣어 보세요.', run: function () { rkOpenMenu(); }}
 };
@@ -14422,6 +14656,8 @@ function closeBfGuide() {
   try { var vb = document.getElementById('bc-voice'); if (vb) { vb.classList.remove('on'); vb.textContent = '🎙️ 말로 전화 걸기'; } } catch (e1) {}
 }
 var bfGuideLang = '';
+var bfPickSel = {};   /* v497 — 안내 카드 안의 1차 선택(만능 카메라 용도·실시간 위치 기능) */
+var bfStepSel = {};   /* v497 — 안내 카드 1·2·3 단계 박스를 탭해 고른 단계 */
 /* 카드 내용 그리기 — 언어 탭을 누르면 같은 카드가 그 언어로 다시 그려진다 */
 function bfgRender() {
   var g = BF_GUIDE[bfGuideKey];
@@ -14439,16 +14675,106 @@ function bfgRender() {
       n.textContent = String(i + 1);
       li.appendChild(n);
       li.appendChild(document.createTextNode(' ' + s));
+      /* v497 — 단계 박스도 탭해서 고를 수 있다: 탭하면 선택 색으로 강조되고 라벨이 그 단계로 바뀐다 */
+      var on = (bfStepSel[bfGuideKey] === i);
+      if (on) li.className = 'on';
+      li.setAttribute('role', 'button');
+      li.setAttribute('tabindex', '0');
+      li.setAttribute('aria-pressed', on ? 'true' : 'false');
+      li.onclick = function () { bfgStepPick(i); };
+      li.onkeydown = function (ev) {
+        if (ev && (ev.key === 'Enter' || ev.key === ' ' || ev.keyCode === 13 || ev.keyCode === 32)) {
+          ev.preventDefault(); bfgStepPick(i);
+        }
+      };
+      /* v497 — 박스 우측 ▶: 한 번만 눌러도 그 단계 기능・접수 화면이 바로 실행된다 */
+      var stepGo = document.createElement('button');
+      stepGo.type = 'button';
+      stepGo.className = 'bs-go';
+      stepGo.textContent = '▶';
+      stepGo.setAttribute('aria-label', (i + 1) + '단계 바로 실행');
+      stepGo.onclick = function (ev) {
+        if (ev) { if (ev.stopPropagation) ev.stopPropagation(); if (ev.preventDefault) ev.preventDefault(); }
+        bfStepSel[bfGuideKey] = i;
+        bfgStepRun(i);
+      };
+      li.appendChild(stepGo);
       ol.appendChild(li);
     });
+    /* v497 — 1차 선택형 카드(만능 카메라 용도 · 실시간 위치 기능): 단계 박스 대신 선택 카드를 보여 주고,
+       고른 카드의 색을 강조한다. 2차는 아래 [▶ 바로 실행하기]가 그 카드의 기능을 바로 실행한다. */
+    var picks = L.picks || g.picks || null;
+    var pkBox = document.getElementById('bfg-pick');
+    if (pkBox) {
+      var hasPick = !!(picks && picks.length);
+      pkBox.hidden = !hasPick;
+      pkBox.innerHTML = '';
+      if (hasPick) {
+        var selIdx = 0, qi;
+        for (qi = 0; qi < picks.length; qi++) { if (picks[qi].k === bfPickSel[bfGuideKey]) selIdx = qi; }
+        bfPickSel[bfGuideKey] = picks[selIdx].k;
+        picks.forEach(function (p) {
+          var pb = document.createElement('div');
+          pb.className = 'bfg-pick-card' + (p.k === bfPickSel[bfGuideKey] ? ' on' : '');
+          pb.setAttribute('role', 'button');
+          pb.setAttribute('tabindex', '0');
+          pb.setAttribute('aria-pressed', p.k === bfPickSel[bfGuideKey] ? 'true' : 'false');
+          pb.innerHTML = '<i class="pk-no" aria-hidden="true">' + p.no + '</i>'
+            + '<span class="pk-ico" aria-hidden="true">' + p.ico + '</span>'
+            + '<span class="pk-tx"><b>' + p.t + '</b><em>' + p.d + '</em></span>'
+            + '<span class="pk-chk" aria-hidden="true">✓</span>';
+          /* v497 — 우측 ▶: 한 번만 눌러도 그 용도・기능이 바로 실행된다 */
+          var pgo = document.createElement('button');
+          pgo.type = 'button';
+          pgo.className = 'pk-go';
+          pgo.textContent = '▶';
+          pgo.setAttribute('aria-label', p.t + ' 바로 실행');
+          pgo.onclick = function (ev) {
+            if (ev) { if (ev.stopPropagation) ev.stopPropagation(); if (ev.preventDefault) ev.preventDefault(); }
+            bfPickSel[bfGuideKey] = p.k;
+            closeBfGuide();
+            try { p.run(); } catch (ePG) { try { setToast('잠시 뒤 다시 눌러 주세요.'); } catch (ePG2) {} }
+          };
+          pb.appendChild(pgo);
+          pb.onclick = function () {
+            var again = (bfPickSel[bfGuideKey] === p.k);
+            bfPickSel[bfGuideKey] = p.k;
+            bfgRender();
+            /* 같은 카드를 한 번 더 누르면 그 용도·기능을 바로 실행한다 */
+            if (again && typeof p.run === 'function') {
+              closeBfGuide();
+              try { p.run(); } catch (ePR) { try { setToast('잠시 뒤 다시 눌러 주세요.'); } catch (ePR2) {} }
+            }
+          };
+          pb.onkeydown = function (ev) {
+            if (ev && (ev.key === 'Enter' || ev.key === ' ' || ev.keyCode === 13 || ev.keyCode === 32)) {
+              ev.preventDefault();
+              if (pb.onclick) pb.onclick();
+            }
+          };
+          pkBox.appendChild(pb);
+        });
+        ol.hidden = true;
+      } else ol.hidden = false;
+    }
     var tip = document.getElementById('bfg-tip');
     tip.textContent = L.tip || g.tip || '';
     tip.hidden = !(L.tip || g.tip);
     var run = document.getElementById('bfg-run');
     if (run) {
-      run.hidden = !(typeof g.run === 'function');
+      var anyPick = !!(picks && picks.length);
+      run.hidden = !(typeof g.run === 'function' || anyPick);
       run.textContent = L.runLabel || g.runLabel || ('▶ 바로 실행하기 · ' + g.name);
+      if (anyPick) {
+        var cur = null, ri;
+        for (ri = 0; ri < picks.length; ri++) { if (picks[ri].k === bfPickSel[bfGuideKey]) cur = picks[ri]; }
+        if (cur) run.textContent = '▶ 바로 실행하기 · ' + (cur.runLabel || g.name);
+      } else if (typeof bfStepSel[bfGuideKey] === 'number') {
+        run.textContent = '▶ 바로 실행하기 · ' + (bfStepSel[bfGuideKey] + 1) + '단계';
+      }
     }
+    var tpHint = document.getElementById('bfg-tap-hint');
+    if (tpHint) tpHint.hidden = !(typeof g.run === 'function' || anyPick);
     var alt = document.getElementById('bfg-alt');
     if (alt) {
       var hasAlt = !!(g.alt && typeof g.alt.run === 'function');
@@ -14487,10 +14813,45 @@ function rkGuideAsk(q) {
   inp.value = String(q || '');
   try { if (typeof window.submitVoiceForm === 'function') window.submitVoiceForm({preventDefault: function () {}}); } catch (e2) {}
 }
+function bfgStepPick(i) {
+  var g = BF_GUIDE[bfGuideKey];
+  if (!g) return;
+  var again = (bfStepSel[bfGuideKey] === i);
+  bfStepSel[bfGuideKey] = i;
+  bfgRender();
+  if (again) { bfgStepRun(i); return; }
+  try { setToast('👉 ' + (i + 1) + '단계 선택 — 한 번 더 누르거나 [▶ 바로 실행하기]를 누르면 바로 실행합니다.'); } catch (e) {}
+}
+function bfgStepRun(i) {
+  var g = BF_GUIDE[bfGuideKey];
+  if (!g) return;
+  var fn = (g.stepActs && typeof g.stepActs[i] === 'function') ? g.stepActs[i] : g.run;
+  closeBfGuide();
+  if (typeof fn !== 'function') return;
+  try { fn(); } catch (e) { try { setToast('잠시 뒤 다시 눌러 주세요.'); } catch (e2) {} }
+}
 function bfgRun() {
   var g = BF_GUIDE[bfGuideKey];
   closeBfGuide();
-  if (!g || typeof g.run !== 'function') return;
+  if (!g) return;
+  /* v497 — 1차에서 고른 카드(용도·기능)를 2차에서 바로 실행 */
+  var picks = g.picks || null;
+  if (picks && picks.length) {
+    var sel = null, i;
+    for (i = 0; i < picks.length; i++) { if (picks[i].k === bfPickSel[bfGuideKey]) sel = picks[i]; }
+    if (!sel) sel = picks[0];
+    if (sel && typeof sel.run === 'function') {
+      try { sel.run(); } catch (e0) { try { setToast('잠시 뒤 다시 눌러 주세요.'); } catch (e1) {} }
+      return;
+    }
+  }
+  /* v497 — 단계 박스에서 고른 단계가 있으면 그 단계의 동작을 실행 */
+  var si = bfStepSel[bfGuideKey];
+  if (typeof si === 'number' && g.stepActs && typeof g.stepActs[si] === 'function') {
+    try { g.stepActs[si](); } catch (eS) { try { setToast('잠시 뒤 다시 눌러 주세요.'); } catch (eS2) {} }
+    return;
+  }
+  if (typeof g.run !== 'function') return;
   try { g.run(); } catch (e) { try { setToast('잠시 뒤 다시 눌러 주세요.'); } catch (e2) {} }
 }
 function bfgAltRun() {
@@ -15736,15 +16097,15 @@ function bfgFeedback() {
       <button type="button" id="cam-note-mic" onclick="rkCamNoteVoice()" title="말로 특이사항·비용 정산 적기" style="padding:6px 9px;border-radius:8px;border:1px solid #94a3b8;background:#f1f5f9;font-size:12px;font-weight:700;color:#0f172a;cursor:pointer;white-space:nowrap;">🎤 말로</button>
     </div>
 
-    <!-- v496 — 업체·고객등록(등록증) 촬영 모드에서만 보이는 전용 안내 -->
+    <!-- v497 — 1차에서 고른 용도(문서·등록증·명함)에서만 보이는 전용 안내 -->
     <div id="cam-reg-guide" style="display:none;padding:8px 12px;background:#ecfeff;border-bottom:1px solid #a5f3fc;font-size:12px;line-height:1.5;color:#0e7490;">
       <b>📋 사업자등록증·자동차등록증을 사각 프레임 안에 맞춰 주세요.</b><br>밝은 곳에서 흔들림 없이 찍으면 자동 입력·분류됩니다.
     </div>
     <div class="cam-stage" id="cam-stage">
       <video id="cam-video" class="cam-video" playsinline autoplay muted aria-label="실시간 카메라 화면"></video>
       <div class="cam-grid" aria-hidden="true"></div>
-      <!-- v496 — 등록증 맞춤 사각 프레임(개별 프레임) -->
-      <div class="cam-reg-frame" id="cam-reg-frame" aria-hidden="true"><span class="crf-tx">등록증을 프레임 안에 맞춰 주세요</span></div>
+      <!-- v496 — 등록증 맞춤 사각 프레임(개별 프레임) · v497 — 문서 용도에서도 같은 틀 -->
+      <div class="cam-reg-frame" id="cam-reg-frame" aria-hidden="true"><span class="crf-tx" id="cam-frame-tx">등록증을 프레임 안에 맞춰 주세요</span></div>
       <!-- v69(#29385) — 뷰파인더 위쪽 작은 안내(저장되는 사진·영상에는 안 들어간다) -->
       <div class="cam-wm-flag" id="cam-wm-flag" hidden aria-hidden="true">🕒 타임마크 적용 중입니다</div>
       <!-- v69(#29348) — 화면 안 실시간 타임마크(날짜·시각 · 위치 · 날씨) -->
@@ -26333,6 +26694,8 @@ var RK_CAM_MAX_MS = 120000;              /* 동영상 한 번에 최대 2분 —
 
 var rkCam = {
   mode: 'photo',                         /* photo | video */
+  purpose: '',                           /* v497 — accident | object | doc (만능 카메라 1차 선택) */
+  nextPurpose: '',                       /* v497 — rkCamOpenPurpose()가 열기 직전에 넣어 둔다 */
   stream: null,
   audioOn: false,
   facing: 'environment',
@@ -26549,6 +26912,9 @@ function rkCamOpen(mode) {
   try { closePhotoMenu(); } catch (e) {}
   rkCamClearShot();
   rkCam.mode = (mode === 'video') ? 'video' : 'photo';
+  /* v497 — 용도(사고현장·건물·사물·문서)를 고르고 열었으면 그 용도 틀을 적용한다 */
+  rkCam.purpose = rkCam.nextPurpose || '';
+  rkCam.nextPurpose = '';
   rkCam.noStream = false;
   rkCam.starting = false;
   rkCam.standby = false;
@@ -26561,6 +26927,7 @@ function rkCamOpen(mode) {
   rkCamPaint();
   rkCamStart();
   rkCamVoiceOn();
+  try { if (typeof rkCamApplyPurpose === 'function') rkCamApplyPurpose(); } catch (eP) {}
   try { rkCamWmStart(); } catch (eW) {}          /* v69 — 화면 안 타임마크 미리보기 시작 */
   rkCamTouch();                                  /* v64(#28065) — 45초 무반응 자동 닫기 시작 */
   try { if (window.__rkStat) window.__rkStat('cam_open', rkCam.mode === 'video' ? '동영상' : '사진'); } catch (e) {}
@@ -26570,6 +26937,9 @@ function rkCamOpen(mode) {
 function rkCamClose() {
   if (!rkCamIsOpen()) { rkCamRegOff(); return; }
   rkCamRegOff();
+  rkCam.purpose = '';
+  rkCam.nextPurpose = '';
+  try { if (typeof rkCamApplyPurpose === 'function') rkCamApplyPurpose(); } catch (eP0) {}
   try { rkCamIdleClear(); } catch (e) {}
   try { rkCamVoiceStop(); } catch (e) {}
   try {
@@ -26603,9 +26973,13 @@ function rkCamPaint() {
   if (tp) { tp.classList.toggle('on', rkCam.mode === 'photo'); tp.setAttribute('aria-selected', rkCam.mode === 'photo' ? 'true' : 'false'); }
   if (tv) { tv.classList.toggle('on', rkCam.mode === 'video'); tv.setAttribute('aria-selected', rkCam.mode === 'video' ? 'true' : 'false'); }
   var shSheet = rkCamEl('cam-sheet');
-  if (shSheet) shSheet.classList.toggle('reg', rkCamRegLive() && rkCam.mode === 'photo');
+  if (shSheet) shSheet.classList.toggle('reg', (rkCamRegLive() || rkCam.purpose === 'doc') && rkCam.mode === 'photo');
   var ttl = rkCamEl('cam-title');
-  if (ttl) ttl.textContent = rkCam.mode === 'video' ? '🎥 현장 동영상' : (rkCamRegLive() ? '📸 등록증 카메라 — 말로 찍기' : '📸 현장 카메라');
+  if (ttl) ttl.textContent = rkCam.mode === 'video' ? '🎥 현장 동영상'
+    : (rkCamRegLive() ? '📸 등록증 카메라 — 말로 찍기'
+    : (rkCam.purpose === 'doc' ? '📸 문서 카메라 — 말로 찍기'
+    : (rkCam.purpose === 'object' ? '📸 건물·사물 카메라'
+    : (rkCam.purpose === 'accident' ? '📸 사고현장 카메라' : '📸 현장 카메라'))));
   var pre = !!rkCam.shot;
   var ctl = rkCamEl('cam-ctl');
   if (ctl) ctl.hidden = pre || rkCam.noStream;
@@ -40360,6 +40734,17 @@ function rkEmergRun(text) {
       awaiting = ''; return;
     }
   } catch (e) {}
+  /* v497 — 🚨 “대신 접수” | “대리 접수” | “타지역 출동” | “부모님 차 고장” | “지인 차 고장” |
+     “거래처 차 고장” → 타지역 대리 출동 접수 창을 바로 연다 */
+  try {
+    if (typeof rkPxCmd === 'function') {
+      var rkPxTxt = String(text || '');
+      if (rkPxCmd(rkPxTxt) || (window._lastAsk && (Date.now() - window._lastAsk.at) < 5000 && rkPxCmd(window._lastAsk.text))) {
+        awaiting = '';
+        return;
+      }
+    }
+  } catch (ePx) {}
   /* v63(#27851 · #27854 · #27875 · #27887 · #27899) — "카메라 열어줘" | "사진 찍어줘" |
      "동영상 찍어줘" | "카메라"처럼 카메라·촬영을 말하면 현장 카메라 창을 바로 연다.
      ("카메라 단속"·"블랙박스 카메라"처럼 다른 뜻으로 쓰인 말은 건드리지 않는다) */
@@ -48725,6 +49110,98 @@ try {
   <div class="pc-body" id="postcode-embed"></div>
 </div>
 
+    <!-- ══ v497 — 🚨 타지역 대리 출동 접수 (부모님·지인·거래처 차량 대신 접수) + 차주 원터치 위치 링크 ══ -->
+    <div class="reg-sheet" id="proxy-sheet" role="dialog" aria-modal="true" aria-labelledby="px-title" hidden onclick="if (event.target === this) closeProxySheet()">
+      <div class="rg-card px-card" role="document">
+        <div class="rg-grip" aria-hidden="true"></div>
+        <div class="rg-head">
+          <span class="rg-ico" aria-hidden="true">🚨</span>
+          <h3 class="rg-title" id="px-title">타지역 대리 출동 접수</h3>
+          <button type="button" class="rg-x" onclick="closeProxySheet()" aria-label="대리 출동 접수 닫기">✕</button>
+        </div>
+        <p class="rg-sub">부모님·지인·거래처 차량이 <b>다른 지역에서</b> 고장 났을 때 대신 접수해 드려요. <b>차주 전화번호(필수)</b>만 있으면 상황실이 차주에게 바로 연락합니다.</p>
+
+        <div class="px-mode" role="group" aria-label="출동 방식">
+          <button type="button" class="px-mode-btn on" id="px-mode-proxy" onclick="pxMode('proxy')" aria-pressed="true">② 타지역 대리 출동</button>
+          <button type="button" class="px-mode-btn" id="px-mode-self" onclick="pxMode('self')" aria-pressed="false">① 내 위치 바로 출동</button>
+        </div>
+        <div class="px-state" id="px-mode-state"></div>
+
+        <div class="px-f"><span class="px-k">📍 고장 위치 <em class="px-hint">주소 · IC · 도로명</em></span></div>
+        <div class="px-row" style="margin:-3px 0 2px;">
+          <input id="px-loc" type="text" autocomplete="off" placeholder="예) 서해안고속도로 목포방향 32km · 전남 무안군 해제면" aria-label="고장 위치(주소·IC·도로명)">
+          <button type="button" class="px-mic" id="px-loc-mic" onclick="pxVoiceLoc()" aria-label="고장 위치를 말로 입력">🎤</button>
+          <button type="button" class="px-mic" id="px-loc-gps" onclick="pxGpsLoc()" aria-label="내 위치(GPS)로 고장 위치 채우기">📍</button>
+        </div>
+        <div class="px-state" id="px-loc-state" aria-live="polite"></div>
+
+        <div class="px-f"><span class="px-k">🧑 차주·운전자 이름</span>
+          <input id="px-driver" type="text" autocomplete="off" placeholder="예) 김아버지 / 홍길동" aria-label="차주·운전자 이름"></div>
+
+        <div class="px-f"><span class="px-k">📞 차주 전화번호 <em class="px-req">필수</em></span>
+          <input id="px-driver-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="010-0000-0000" aria-label="차주 전화번호(필수)"></div>
+
+        <div class="px-f"><span class="px-k">🚚 차종 · 차량번호</span>
+          <input id="px-car" type="text" autocomplete="off" placeholder="예) 5톤 메가트럭 12가3456" aria-label="차종·차량번호"></div>
+
+        <div class="px-block" id="px-recpt">
+          <span class="px-block-t">🙋 접수자(신청한 분) 정보 — 누가 누구 차를 대신 접수했는지 상황실이 바로 봅니다</span>
+          <div class="px-row">
+            <input id="px-me-name" type="text" autocomplete="off" placeholder="접수자 이름" aria-label="접수자 이름">
+            <input id="px-me-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="접수자 연락처" aria-label="접수자 연락처">
+          </div>
+          <div class="px-chips" id="px-rel-chips" role="group" aria-label="차주와의 관계"></div>
+        </div>
+
+        <button type="button" class="px-linkbtn" id="px-link-btn" onclick="pxLink()">📤 차주에게 위치 확인 링크 문자 보내기</button>
+        <div class="px-state" id="px-link-state" aria-live="polite"></div>
+        <div class="px-linkrow" id="px-link-row" hidden>
+          <button type="button" class="px-mini" onclick="pxLinkCopy()">🔗 링크 복사</button>
+          <button type="button" class="px-mini" onclick="pxLinkSms()">📩 문자로 다시 보내기</button>
+          <button type="button" class="px-mini" onclick="pxLinkCheck()">🔄 위치 확인</button>
+        </div>
+
+        <details class="px-tips">
+          <summary style="cursor:pointer;font-weight:900;">💡 어르신·타지역 위치 찾는 3가지 꿀팁</summary>
+          <div style="margin-top:5px;">
+            ① <b>원터치 위치 링크 문자</b> — 위 버튼으로 링크를 보내면 차주가 링크를 한 번만 눌러도 위치가 1초 만에 옵니다.<br>
+            ② <b>기점표지·전봇대·간판 사진</b> — 고속도로 기점표지(예: 32km 지점), 전봇대 번호, 큰 간판을 사진으로 받아 보내 주세요.<br>
+            ③ <b>내비게이션 화면 주소</b> — 차주 내비 화면에 뜬 주소·도로명을 읽어 주시면 바로 출동합니다.
+          </div>
+        </details>
+
+        <details class="px-tips" style="border-color:#bae6fd;background:#f0f9ff;color:#075985;">
+          <summary style="cursor:pointer;font-weight:900;">📩 상황실로 보낼 접수 내용 미리보기</summary>
+          <div class="px-prev" id="px-prev" aria-label="상황실로 보낼 접수 내용"></div>
+        </details>
+
+        <div class="px-acts" style="margin-top:10px;">
+          <button type="button" class="px-send" onclick="pxSendSms()">📩 상황실로 접수 보내기</button>
+          <a class="px-call" href="tel:15994984" onclick="return pxCall(event)">📞 1599-4984 전화 접수</a>
+        </div>
+        <div class="px-state" id="px-send-state" aria-live="polite"></div>
+        <button type="button" class="bfg-fb" onclick="pxFeedback()" style="margin-top:8px;">💬 불편사항·개선사항은 피드백해 주세요</button>
+      </div>
+    </div>
+
+    <!-- ══ v497 — 차주 원터치 위치 확인 링크(?loc=1&req=CODE)로 열리는 화면 ══ -->
+    <div class="locs" id="locs-page" hidden role="dialog" aria-modal="true" aria-labelledby="locs-ttl">
+      <div class="locs-card">
+        <div class="locs-logo">🚨 렉카연대 24시 긴급출동</div>
+        <h2 class="locs-ttl" id="locs-ttl">위치를 보내 주세요</h2>
+        <p class="locs-sub" id="locs-sub">아래 노란 버튼을 <b>한 번만</b> 누르시면 지금 계신 곳이 상황실로 바로 전달됩니다. (1초)</p>
+        <button type="button" class="locs-go" id="locs-go" onclick="locsSend()">📍 내 위치 보내기</button>
+        <div class="locs-state" id="locs-state" aria-live="polite"></div>
+        <div class="locs-addr" id="locs-addr"></div>
+        <ol class="locs-steps">
+          <li>버튼을 누르면 휴대폰에 <b>위치 허용</b> 안내가 뜹니다 → <b>허용</b>을 눌러 주세요.</li>
+          <li>잠시 기다리면 주소가 나오고 상황실로 자동 전송됩니다.</li>
+          <li>안 되시면 아래 번호로 전화만 주셔도 출동합니다.</li>
+        </ol>
+        <a class="locs-tel" href="tel:15994984">📞 1599-4984 전화 접수</a>
+      </div>
+    </div>
+
     <!-- v496 — 사용방법 안내 카드는 화면 어디서든 뜨도록 body 바로 아래로 옮겼다 -->
     <div class="reg-sheet" id="bf-guide-sheet" role="dialog" aria-modal="true" aria-labelledby="bfg-title" hidden onclick="if (event.target === this) closeBfGuide()">
       <div class="rg-card" role="document">
@@ -48736,7 +49213,10 @@ try {
         </div>
         <p class="rg-sub" id="bfg-sum" style="margin:0 0 8px;"></p>
         <div class="bfg-langs" id="bfg-langs" role="group" aria-label="안내 언어" hidden></div>
+        <!-- v497 — 📷 만능 카메라 사용방법 1차: 용도(1·2·3) 선택 카드. 고른 용도로 2차 카메라가 열린다 -->
+        <div class="bfg-pick" id="bfg-pick" role="group" aria-label="촬영 용도 선택" hidden></div>
         <ol class="bfg-steps" id="bfg-steps"></ol>
+        <p class="bfg-tap-hint" id="bfg-tap-hint" hidden>👆 한 번 누르면 선택 · 오른쪽 ▶ 를 누르면 바로 실행</p>
         <p class="bfg-tip" id="bfg-tip"></p>
         <div class="bfg-acts">
           <button type="button" class="bfg-run" id="bfg-run" onclick="bfgRun()">▶ 바로 실행하기</button>
@@ -48758,5 +49238,528 @@ try {
         </div>
       </div>
     </div>
+<script>
+/* ══════════════════════════════════════════════════════════════════════
+   v497 — 🚨 타지역 대리 출동 접수(부모님·지인·거래처 차량) + 차주 원터치 위치 링크
+   · 채팅창(글쓰기 카드) 맨 윗줄의 깜박바 막대를 누르면 이 창이 펼쳐진다
+   · 고장 위치·차주 이름·차주 전화(필수)·차종/차량번호 + 접수자(이름·연락처·관계)
+   · 상황실(1599-4984 · 010-4949-1079)과 서버(/api/proxy)로 함께 접수
+   · 차주에게 위치 확인 링크(?loc=1&req=CODE) 문자 → 차주 GPS 좌표·주소가 이 창으로 회신
+   ══════════════════════════════════════════════════════════════════════ */
+var PX_API = 'https://rekka-ai-proxy.mokis6440.workers.dev';
+var PX_SMS = '01049491079';
+var PX_ME_KEY = 'rk_px_me_v1';
+var PX_REL = ['부모님', '가족', '지인', '거래처'];
+var rkPx = { mode: 'proxy', rel: '부모님', code: '', at: 0, url: '', hit: null, poll: 0, busy: false, inited: false, gps: null, voiceRec: null, voiceSaid: '', voiceT: 0 };
+var rkLocs = { code: '', busy: false, done: false };
+
+/* ── 📷 만능 카메라 1차(용도) → 2차(용도별 맞춤 카메라) ── */
+var RK_CAM_PURPOSE = {
+  accident: {hint: '<b>🚗 사고현장·차량 촬영</b> · ① <b>사고차 전체</b>가 렉카에 가리지 않게 대각선·측면 1장 ② <b>투입 렉카 대수</b>(최고 5대)가 다 보이게 ③ <b>챔버·에어·샤프트</b> 하체작업은 따로 근접 1장 ④ 야간엔 불 켜고 흔들림 없이'},
+  object: {hint: '<b>🏢 건물·간판·꽃·사물 촬영</b> · ① 건물은 <b>간판까지 한 화면</b>에 다 들어오게 ② 간판·메뉴판 글자는 <b>가까이서 정면</b>으로 ③ 꽃·사물은 배경을 정리하고 <b>한 개만</b> 크게 ④ 흔들리지 않게 두 손으로'},
+  doc: {hint: ''}
+};
+function rkCamApplyPurpose() {
+  var hf = pxE('cam-hint-field');
+  var rg = pxE('cam-reg-guide');
+  var ft = pxE('cam-frame-tx');
+  var p = (rkCam && rkCam.purpose) || '';
+  if (hf) {
+    if (!hf._def) hf._def = hf.innerHTML;
+    hf.innerHTML = (p && RK_CAM_PURPOSE[p] && RK_CAM_PURPOSE[p].hint) ? RK_CAM_PURPOSE[p].hint : hf._def;
+  }
+  if (rg) {
+    if (!rg._def) rg._def = rg.innerHTML;
+    if (p === 'doc') rg.innerHTML = '<b>📄 문서·등록증·명함을 사각 프레임 안에 맞춰 주세요.</b><br>밝은 곳에서 흔들림 없이 찍으면 글자를 읽어 정리해 드립니다.';
+    else rg.innerHTML = rg._def;
+  }
+  if (ft) ft.textContent = (p === 'doc') ? '문서·등록증을 사각 프레임 안에 맞춰 주세요' : '등록증을 프레임 안에 맞춰 주세요';
+}
+function rkCamOpenPurpose(k) {
+  var p = (k === 'object' || k === 'doc') ? k : 'accident';
+  try { rkCam.nextPurpose = p; } catch (e) {}
+  return rkCamOpen('photo');
+}
+
+/* ── 📍 실시간 위치 1차 '현재 내 위치 보내기 (즉시 출동 접수)' ── */
+function rkLocNowSend() {
+  try { closeBfGuide(); } catch (e) {}
+  try { closeGuideSheet(); } catch (e2) {}
+  try { setToast('📍 현재 위치를 확인하고 있어요…'); } catch (e3) {}
+  try { say('현재 위치를 확인해 출동 접수로 넘깁니다.'); } catch (e4) {}
+  var go = function () {
+    var lat = (typeof lastLat !== 'undefined') ? lastLat : '';
+    var lng = (typeof lastLng !== 'undefined') ? lastLng : '';
+    var acc = (typeof lastAcc !== 'undefined' && lastAcc) ? lastAcc : '';
+    var now = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    var L = ['[렉카연대 내 위치 출동 접수]'];
+    if (lat && lng) {
+      L.push('• 위치: 위도 ' + lat + ' | 경도 ' + lng + (acc ? ' | 정확도 약 ' + acc + 'm' : ''));
+      L.push('• 카카오맵: https://map.kakao.com/link/map/내위치,' + lat + ',' + lng);
+      L.push('• 네이버지도: https://map.naver.com/?lng=' + lng + '&lat=' + lat + '&title=내위치');
+    } else {
+      L.push('• 위치: 미확인 (GPS 권한을 허용해 주세요)');
+    }
+    L.push('• 접수 시각: ' + now.getFullYear() + '-' + p2(now.getMonth() + 1) + '-' + p2(now.getDate()) + ' ' + p2(now.getHours()) + ':' + p2(now.getMinutes()));
+    L.push('• 접수: 1599-4984 | 010-4949-1079');
+    var body = L.join('\n');
+    var opened = false;
+    try {
+      var a = document.createElement('a');
+      a.href = 'sms:01049491079?body=' + encodeURIComponent(body);
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      opened = true;
+    } catch (e5) { opened = false; }
+    try {
+      setToast(opened
+        ? '📩 상황실 문자로 내 위치 출동 접수를 담았어요. 보내기만 누르면 접수됩니다.'
+        : '문자 앱을 열지 못했어요. 1599-4984로 전화 주세요.');
+    } catch (e6) {}
+    try { if (window.__rkStat) window.__rkStat('loc_now_sms', lat ? 'gps' : 'nogps'); } catch (e7) {}
+  };
+  try { findMyLocation(function () { go(); }); } catch (e8) { go(); }
+}
+
+function pxE(id) { return document.getElementById(id); }
+function pxV(id) { var e = pxE(id); return e ? String(e.value == null ? '' : e.value).trim() : ''; }
+function pxSetQ(id, v) { var e = pxE(id); if (e) e.value = (v == null ? '' : String(v)); }
+function pxSet(id, v) { pxSetQ(id, v); pxMsg(); }
+function pxState(id, msg, err) {
+  var e = pxE(id);
+  if (!e) return;
+  e.textContent = msg || '';
+  if (e.className.indexOf('locs-') === 0) e.className = 'locs-state' + (err ? ' err' : '');
+  else e.className = 'px-state' + (err ? ' err' : '');
+}
+function pxAddrOf(j) {
+  if (!j) return '';
+  if (j.display_name) {
+    var p = String(j.display_name).split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    return p.slice(0, 4).join(' ');
+  }
+  try { return nearbyPlaceName(j) || ''; } catch (e) { return ''; }
+}
+function pxRel(v) {
+  rkPx.rel = (PX_REL.indexOf(v) >= 0) ? v : '부모님';
+  var box = pxE('px-rel-chips');
+  if (!box) return;
+  box.innerHTML = '';
+  PX_REL.forEach(function (r) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'px-chip' + (rkPx.rel === r ? ' on' : '');
+    b.textContent = r;
+    b.setAttribute('aria-pressed', rkPx.rel === r ? 'true' : 'false');
+    b.onclick = function () { pxRel(r); pxMsg(); };
+    box.appendChild(b);
+  });
+}
+function pxMode(m, quiet) {
+  rkPx.mode = (m === 'self') ? 'self' : 'proxy';
+  var isSelf = rkPx.mode === 'self';
+  var a = pxE('px-mode-proxy'), b = pxE('px-mode-self');
+  if (a) { a.classList.toggle('on', !isSelf); a.setAttribute('aria-pressed', !isSelf ? 'true' : 'false'); }
+  if (b) { b.classList.toggle('on', isSelf); b.setAttribute('aria-pressed', isSelf ? 'true' : 'false'); }
+  var rb = pxE('px-recpt');
+  if (rb) rb.hidden = isSelf;
+  pxState('px-mode-state', isSelf
+    ? '① 내 위치(GPS)로 바로 접수합니다. 아래 📍 를 누르면 위치가 채워집니다.'
+    : '② 다른 지역 차량을 대신 접수합니다. 고장 위치·차주 정보를 적어 주세요.');
+  if (isSelf && !quiet) { try { pxGpsLoc(); } catch (e) {} }
+  pxMsg();
+}
+function pxGpsLoc() {
+  if (!navigator.geolocation) { pxState('px-loc-state', '이 폰에서는 GPS 위치를 읽을 수 없어요. 주소를 직접 적어 주세요.', 1); return; }
+  pxState('px-loc-state', '내 위치를 확인하고 있어요…');
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    var lat = pos.coords.latitude, lng = pos.coords.longitude;
+    rkPx.gps = { lat: lat, lng: lng };
+    pxSet('px-loc', '내 위치 (GPS ' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ')');
+    pxState('px-loc-state', '📍 내 위치를 채웠어요. 필요하면 주소를 덧붙여 주세요.');
+    nearbyReverse(lat, lng, 3800, function (j) {
+      var ad = pxAddrOf(j);
+      if (ad && rkPx.gps && Math.abs(rkPx.gps.lat - lat) < 1e-9) {
+        pxSet('px-loc', ad + ' (GPS ' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ')');
+        pxState('px-loc-state', '📍 ' + ad);
+      }
+    });
+  }, function (err) {
+    var n = (err && err.code) || 0;
+    pxState('px-loc-state', n === 1
+      ? '위치 권한이 꺼져 있어요. 주소창 옆 자물쇠 → 위치 허용 후 다시 눌러 주세요.'
+      : '위치를 확인하지 못했어요. 주소를 직접 적어 주세요.', 1);
+  }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+}
+function pxVoiceStop() {
+  try { if (rkPx.voiceT) clearTimeout(rkPx.voiceT); } catch (e) {}
+  rkPx.voiceT = 0;
+  var rec = rkPx.voiceRec;
+  rkPx.voiceRec = null;
+  if (rec) { try { rec.onresult = rec.onend = rec.onerror = null; rec.stop(); } catch (e2) {} }
+  var btn = pxE('px-loc-mic');
+  if (btn) btn.classList.remove('on');
+}
+function pxVoiceLoc() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var btn = pxE('px-loc-mic');
+  if (rkPx.voiceRec) { pxVoiceStop(); return; }
+  if (!SR) { pxState('px-loc-state', '이 브라우저는 음성 인식을 지원하지 않아요. 주소를 직접 적어 주세요.', 1); return; }
+  try { if (listening || recog) stopListening(); } catch (e1) {}
+  try { stopSpeaking(); } catch (e2) {}
+  var rec = new SR();
+  rkPx.voiceRec = rec;
+  rkPx.voiceSaid = '';
+  rec.lang = 'ko-KR';
+  rec.interimResults = true;
+  rec.continuous = true;
+  rec.maxAlternatives = 1;
+  if (btn) btn.classList.add('on');
+  pxState('px-loc-state', '듣고 있어요… 고장 위치를 말씀해 주세요. (예: “서해안고속도로 목포방향 32킬로 지점”)');
+  function arm() {
+    if (rkPx.voiceT) clearTimeout(rkPx.voiceT);
+    rkPx.voiceT = setTimeout(function () { try { rec.stop(); } catch (e) {} }, 4000);
+  }
+  rec.onresult = function (ev) {
+    if (rkPx.voiceRec !== rec) return;
+    var fin = '', mid = '', i;
+    for (i = 0; i < ev.results.length; i++) {
+      var r = ev.results[i], tx = (r && r[0] && r[0].transcript) || '';
+      if (r && r.isFinal) fin += tx; else mid += tx;
+    }
+    if (fin) rkPx.voiceSaid += fin + ' ';
+    pxState('px-loc-state', '🎤 ' + (rkPx.voiceSaid + mid).replace(/\s+/g, ' ').trim());
+    arm();
+  };
+  rec.onerror = function () { pxVoiceStop(); pxState('px-loc-state', '마이크를 켜지 못했어요. 주소를 직접 적어 주세요.', 1); };
+  rec.onend = function () {
+    var txt = String(rkPx.voiceSaid || '').replace(/\s+/g, ' ').trim();
+    pxVoiceStop();
+    if (!txt) { pxState('px-loc-state', '다시 🎤 를 누르고 말씀해 주세요.', 1); return; }
+    var cur = pxV('px-loc');
+    pxSet('px-loc', (cur ? cur + ' · ' : '') + txt);
+    pxState('px-loc-state', '🎤 “' + txt + '” 로 채웠어요. 맞는지 확인해 주세요.');
+  };
+  try { rec.start(); arm(); } catch (e3) { pxVoiceStop(); pxState('px-loc-state', '마이크를 켜지 못했어요.', 1); }
+}
+function pxBuildMsg() {
+  var loc = pxV('px-loc'), drv = pxV('px-driver'), tel = pxV('px-driver-tel'), car = pxV('px-car');
+  var meN = pxV('px-me-name'), meT = pxV('px-me-tel');
+  var self = rkPx.mode === 'self';
+  var L = ['[렉카연대 ' + (self ? '긴급출동 접수' : '타지역 대리 출동 접수') + ']'];
+  L.push('• 고장 위치: ' + (loc || '미확인'));
+  if (rkPx.hit && rkPx.hit.lat) L.push('  (차주 위치 확인: ' + Number(rkPx.hit.lat).toFixed(5) + ', ' + Number(rkPx.hit.lng).toFixed(5) + ')');
+  if (drv) L.push('• 차주/운전자: ' + drv);
+  if (tel) L.push('• 차주 전화: ' + tel);
+  if (car) L.push('• 차종/차량번호: ' + car);
+  if (!self) {
+    var who = [];
+    if (meN) who.push(meN);
+    if (meT) who.push(meT);
+    L.push('• 접수자(신청): ' + (who.join(' ') || '미입력') + ' · 관계: ' + rkPx.rel);
+    L.push('• 접수 방식: 타지역 대리 출동 (대신 접수)');
+  } else L.push('• 접수 방식: 내 위치 바로 출동');
+  if (rkPx.code) L.push('• 차주 위치 링크: ' + rkPx.code + ' (' + (rkPx.hit ? '위치 도착' : '대기 중') + ')');
+  var now = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  L.push('• 접수 시각: ' + now.getFullYear() + '-' + p2(now.getMonth() + 1) + '-' + p2(now.getDate()) + ' ' + p2(now.getHours()) + ':' + p2(now.getMinutes()));
+  L.push('• 접수: 1599-4984 | 010-4949-1079');
+  return L.join('\n');
+}
+function pxMsg() {
+  var t = pxBuildMsg();
+  var p = pxE('px-prev');
+  if (p) p.textContent = t;
+  return t;
+}
+function pxNeed() {
+  if (!pxV('px-loc')) return { msg: '고장 위치를 적어 주세요. 모르면 📍(내 위치)나 차주 위치 링크를 쓰세요.', id: 'px-loc' };
+  var d = String(pxV('px-driver-tel')).replace(/[^0-9]/g, '');
+  if (!d || d.length < 9) return { msg: '차주 전화번호(필수)를 정확히 적어 주세요. 상황실이 차주에게 바로 연락합니다.', id: 'px-driver-tel' };
+  return null;
+}
+function pxSaveMe() {
+  try { localStorage.setItem(PX_ME_KEY, JSON.stringify({ name: pxV('px-me-name'), tel: pxV('px-me-tel'), rel: rkPx.rel })); } catch (e) {}
+}
+function pxLoadMe() {
+  var o = null;
+  try { o = JSON.parse(localStorage.getItem(PX_ME_KEY) || 'null'); } catch (e) {}
+  if (!o) {
+    var n = '', t = '';
+    try { n = custGet('name') || ''; t = custGet('tel') || ''; } catch (e2) {}
+    o = { name: n, tel: t, rel: '부모님' };
+  }
+  pxSetQ('px-me-name', o.name || '');
+  pxSetQ('px-me-tel', o.tel || '');
+  pxRel(o.rel || '부모님');
+}
+function pxServer(body) {
+  try {
+    fetch(PX_API + '/api/proxy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        kind: rkPx.mode === 'self' ? 'self' : 'proxy',
+        mode: rkPx.mode,
+        text: body,
+        code: rkPx.code || '',
+        where: pxV('px-loc').slice(0, 120),
+        car: pxV('px-car').slice(0, 60),
+        rel: rkPx.rel,
+        at: Date.now()
+      })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok) { try { if (window.__rkStat) window.__rkStat('proxy_server', rkPx.mode); } catch (e0) {} }
+    }).catch(function () {});
+  } catch (e) {}
+}
+function pxSendSms() {
+  var bad = pxNeed();
+  if (bad) {
+    pxState('px-send-state', bad.msg, 1);
+    try { pxE(bad.id).focus(); } catch (e) {}
+    return;
+  }
+  pxSaveMe();
+  var body = pxMsg();
+  pxServer(body);
+  pxState('px-send-state', '📩 문자 앱이 열립니다. 보내기만 누르면 상황실 접수됩니다. (서버 접수도 함께 보냈어요)');
+  try { location.href = 'sms:' + PX_SMS + '?body=' + encodeURIComponent(body); } catch (e2) {}
+  try { if (window.__rkStat) window.__rkStat('proxy_sms', rkPx.mode); } catch (e3) {}
+}
+function pxCall(ev) {
+  pxSaveMe();
+  var body = pxMsg();
+  pxServer(body);
+  pxState('px-send-state', '📞 1599-4984로 전화를 겁니다. 전화로도 그대로 접수해 주세요.');
+  return true;
+}
+function pxLinkPaint() {
+  var row = pxE('px-link-row');
+  if (row) row.hidden = !rkPx.code;
+  if (!rkPx.code) { pxState('px-link-state', ''); return; }
+  var nm = pxV('px-driver') || '차주';
+  if (rkPx.hit) {
+    var ad = rkPx.hit.addr || (Number(rkPx.hit.lat).toFixed(5) + ', ' + Number(rkPx.hit.lng).toFixed(5));
+    pxState('px-link-state', '✅ ' + nm + ' 위치 도착 — ' + ad + ' (코드 ' + rkPx.code + ')');
+  } else {
+    pxState('px-link-state', '📤 위치 확인 링크를 ' + nm + '에게 보냈어요. (코드 ' + rkPx.code + ') 링크를 누르면 위치가 자동으로 옵니다 — 대기 중…');
+  }
+}
+function pxLinkSms() {
+  if (!rkPx.code) return;
+  var d = String(pxV('px-driver-tel')).replace(/[^0-9]/g, '');
+  var nm = pxV('px-driver');
+  var body = '[렉카연대 24시 긴급출동]\n'
+    + (nm ? nm + '님, ' : '') + '차량 출동 접수를 위해 위치 확인을 부탁드립니다.\n'
+    + '아래 링크를 한 번만 눌러 주세요 — 지금 계신 곳이 상황실로 바로 전달됩니다. (1초)\n'
+    + rkPx.url + '\n'
+    + '링크가 안 열리면 1599-4984로 전화만 주셔도 바로 출동합니다.';
+  pxState('px-link-state', '📩 ' + (nm || '차주') + '에게 위치 확인 링크 문자를 준비했어요. (보내기만 누르면 됩니다)');
+  try { location.href = 'sms:' + d + '?body=' + encodeURIComponent(body); } catch (e) {}
+}
+function pxLinkCopy() {
+  if (!rkPx.url) return;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(rkPx.url).then(function () { try { setToast('🔗 위치 확인 링크를 복사했어요. 카톡·문자에 붙여 넣으세요.'); } catch (e) {} }, function () { pxLinkCopyOld(); });
+      return;
+    }
+  } catch (e) {}
+  pxLinkCopyOld();
+}
+function pxLinkCopyOld() {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = rkPx.url;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    setToast('🔗 위치 확인 링크를 복사했어요.');
+  } catch (e) { setToast('링크: ' + rkPx.url); }
+}
+function pxPollStop() { if (rkPx.poll) { try { clearInterval(rkPx.poll); } catch (e) {} rkPx.poll = 0; } }
+function pxPollStart() {
+  pxPollStop();
+  if (!rkPx.code || rkPx.hit) return;
+  rkPx.poll = setInterval(pxLinkCheck, 5000);
+}
+function pxLinkCheck() {
+  if (!rkPx.code) return;
+  fetch(PX_API + '/api/loc-req?code=' + encodeURIComponent(rkPx.code), { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (!j || !j.ok || !j.result) return;
+      var res = j.result;
+      if (rkPx.hit && rkPx.hit.at === res.at) return;
+      rkPx.hit = res;
+      var ad = res.addr || (Number(res.lat).toFixed(5) + ', ' + Number(res.lng).toFixed(5));
+      pxSet('px-loc', ad + ' (차주 위치 ' + Number(res.lat).toFixed(5) + ', ' + Number(res.lng).toFixed(5) + ')');
+      pxLinkPaint();
+      pxMsg();
+      pxPollStop();
+      try { setToast('✅ 차주 위치가 도착했어요 — ' + ad); } catch (e) {}
+      try { say('차주 위치가 도착했습니다.'); } catch (e2) {}
+    }).catch(function () {});
+}
+function pxLink() {
+  var d = String(pxV('px-driver-tel')).replace(/[^0-9]/g, '');
+  if (!d || d.length < 9) {
+    pxState('px-link-state', '차주 전화번호(필수)를 먼저 적어 주세요.', 1);
+    try { pxE('px-driver-tel').focus(); } catch (e) {}
+    return;
+  }
+  if (rkPx.busy) return;
+  rkPx.busy = true;
+  var b = pxE('px-link-btn');
+  if (b) b.disabled = true;
+  pxState('px-link-state', '위치 확인 링크를 만드는 중…');
+  fetch(PX_API + '/api/loc-req', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ note: pxV('px-loc').slice(0, 60) })
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j || !j.ok || !j.code) throw new Error('fail');
+    rkPx.code = j.code;
+    rkPx.at = j.at || Date.now();
+    rkPx.url = j.url || ('https://mokis6440-hue.github.io/rekka-24h/?loc=1&req=' + j.code);
+    rkPx.hit = null;
+    rkPx.busy = false;
+    if (b) b.disabled = false;
+    pxLinkPaint();
+    pxLinkSms();
+    pxPollStart();
+    pxMsg();
+  }).catch(function () {
+    rkPx.busy = false;
+    if (b) b.disabled = false;
+    pxState('px-link-state', '링크를 만들지 못했어요. 잠시 뒤 다시 누르거나 1599-4984로 전화 접수해 주세요.', 1);
+  });
+}
+function openProxySheet(mode) {
+  var box = pxE('proxy-sheet');
+  if (!box) return false;
+  try { if (listening || recog) stopListening(); } catch (e) {}
+  try { stopSpeaking(); } catch (e2) {}
+  try { closeBfGuide(); } catch (e3) {}
+  try { closeGuideSheet(); } catch (e4) {}
+  try { rkCloseOtherSheets('proxy'); } catch (e5) {}
+  if (!rkPx.inited) { rkPx.inited = true; try { pxLoadMe(); } catch (e6) {} }
+  box.hidden = false;
+  try { document.body.classList.add('px-open'); } catch (e7) {}
+  pxMode(mode === 'self' ? 'self' : 'proxy', true);
+  pxLinkPaint();
+  pxMsg();
+  try { box.querySelector('.rg-card').scrollTop = 0; } catch (e8) {}
+  if (rkPx.code && !rkPx.hit) { try { pxPollStart(); } catch (e9) {} }
+  try { if (window.__rkStat) window.__rkStat('proxy_open', rkPx.mode); } catch (e10) {}
+  return true;
+}
+function closeProxySheet() {
+  var box = pxE('proxy-sheet');
+  if (box) box.hidden = true;
+  try { document.body.classList.remove('px-open'); } catch (e) {}
+  try { pxVoiceStop(); } catch (e2) {}
+  try { pxPollStop(); } catch (e3) {}
+}
+function pxFeedback() {
+  try { closeProxySheet(); } catch (e) {}
+  try { openFeedback(); } catch (e2) {}
+}
+/* 음성·글 명령 — “대신 접수” · “대리 접수” · “타지역 출동” · “부모님 차 고장” → 바로 열기 */
+function rkPxCmd(text) {
+  var s = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!s || s.length > 42) return false;
+  if (/(대신|대리)(로)?\s*(접수|출동|신청|요청)/.test(s)) return openProxySheet('proxy');
+  if (/(타지역|다른\s*지역|타\s*지역)/.test(s) && /(출동|접수|견인|렉카|고장|사고)/.test(s)) return openProxySheet('proxy');
+  if (/(부모님|아버지|어머니|아빠|엄마|장인|장모|지인|친구|거래처|가족|형|누나|동생)\s*(차|차량|트럭|화물차)?\s*(가|이|의|차가)?\s*(고장|사고|퍼졌|방전|펑크|견인|출동)/.test(s)) return openProxySheet('proxy');
+  if (/^(대신|대리)\s*(접수|출동)?\s*(해|해줘|해주세요|할래|할게|부탁|좀)?$/.test(s)) return openProxySheet('proxy');
+  return false;
+}
+
+/* ── 차주 원터치 위치 확인 링크 화면(?loc=1&req=CODE) ── */
+function locsState(msg, err) { pxState('locs-state', msg, err); }
+function locsAddrLine(msg) { var e = pxE('locs-addr'); if (e) e.textContent = msg || ''; }
+function locsPost(lat, lng, acc, addr, cb) {
+  try {
+    fetch(PX_API + '/api/loc-res', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: rkLocs.code, lat: lat, lng: lng, acc: acc, addr: addr || '' })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok) { if (cb) cb(); }
+      else if (cb) locsState('전송에 실패했어요. 1599-4984로 전화 주세요.', 1);
+    }).catch(function () { if (cb) locsState('전송에 실패했어요. 1599-4984로 전화 주세요.', 1); });
+  } catch (e) { if (cb) cb(); }
+}
+function locsSend() {
+  if (rkLocs.busy || rkLocs.done) return;
+  var btn = pxE('locs-go');
+  if (!navigator.geolocation) { locsState('이 폰에서는 위치를 보낼 수 없어요. 1599-4984로 전화 주세요.', 1); return; }
+  rkLocs.busy = true;
+  if (btn) { btn.disabled = true; btn.textContent = '📍 위치 확인 중…'; }
+  locsState('위치를 확인하고 있어요. 잠시만 기다려 주세요…');
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    var lat = pos.coords.latitude, lng = pos.coords.longitude, acc = pos.coords.accuracy;
+    locsPost(lat, lng, acc, '', function () {
+      rkLocs.done = true;
+      rkLocs.busy = false;
+      if (btn) { btn.disabled = true; btn.textContent = '✅ 전송 완료'; }
+      locsState('✅ 위치가 상황실로 전송되었습니다. 곧 전화드립니다.');
+      locsAddrLine('📍 좌표 ' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ' (오차 ' + Math.round(acc || 0) + 'm)');
+      nearbyReverse(lat, lng, 3500, function (j) {
+        var ad = pxAddrOf(j);
+        if (!ad) return;
+        locsAddrLine('📍 ' + ad + '\n좌표 ' + lat.toFixed(5) + ', ' + lng.toFixed(5));
+        locsPost(lat, lng, acc, ad, null);
+      });
+      try { if (window.__rkStat) window.__rkStat('locs_sent', 'ok'); } catch (e0) {}
+    });
+  }, function (err) {
+    rkLocs.busy = false;
+    if (btn) { btn.disabled = false; btn.textContent = '📍 내 위치 보내기'; }
+    var n = (err && err.code) || 0;
+    if (n === 1) locsState('위치 권한이 꺼져 있어요. 주소창 옆 자물쇠(사이트 설정) → 위치 허용 후 다시 눌러 주세요. 전화 주셔도 바로 출동합니다.', 1);
+    else if (n === 3) locsState('위치 확인이 오래 걸려요. 밖으로 나와 다시 한 번 누르시거나 1599-4984로 전화 주세요.', 1);
+    else locsState('위치를 확인하지 못했어요. 1599-4984로 전화 주시면 바로 출동합니다.', 1);
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+}
+function locsBoot() {
+  var q = null;
+  try { q = new URLSearchParams(location.search || ''); } catch (e) { return false; }
+  if (!q) return false;
+  var code = String(q.get('req') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  if (q.get('loc') !== '1' || code.length < 4) return false;
+  if (rkLocs.code) return true;
+  rkLocs.code = code;
+  var p = pxE('locs-page');
+  if (!p) return false;
+  p.hidden = false;
+  try { document.body.classList.add('locs-on'); } catch (e2) {}
+  try { if (listening || recog) stopListening(); } catch (e3) {}
+  try { stopSpeaking(); } catch (e4) {}
+  try { if (rkCamIsOpen()) rkCamClose(); } catch (e5) {}
+  try { rkCloseWindowsNow(true); } catch (e6) {}
+  try { rkStagePauseAll(); } catch (e7) {}
+  locsState('', '');
+  locsAddrLine('');
+  return true;
+}
+(function () {
+  function pxBoot() {
+    try { locsBoot(); } catch (e) {}
+    try { pxMsg(); } catch (e2) {}
+  }
+  try {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pxBoot);
+    else setTimeout(pxBoot, 0);
+    window.addEventListener('load', function () { try { locsBoot(); } catch (e) {} });
+    setTimeout(pxBoot, 700);
+  } catch (e3) {}
+})();
+</script>
 </body>
 </html>
