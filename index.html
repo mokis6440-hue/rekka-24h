@@ -25994,12 +25994,20 @@ function togglePhotoMenu(ev) {
     setTimeout(function () {
       try { document.addEventListener('click', closePhotoMenu, true); } catch (e) {}
     }, 0);
+  } else {
+    /* v496 — 📷 를 다시 눌러 닫을 때는 바깥클릭 감시도 함께 걷는다 */
+    try { document.removeEventListener('click', closePhotoMenu, true); } catch (e2) {}
   }
 }
 function closePhotoMenu(ev) {
   var m = document.getElementById('photo-menu');
   if (!m || m.hidden) return;
   if (ev && m.contains(ev.target)) return;   /* 메뉴 안을 누른 것은 그대로 둔다 */
+  /* v496 — 📷 Enter 버튼은 스스로 열고 닫는다(캡처 단계에서 먼저 닫아 다시 열리던 문제 방지) */
+  try {
+    var t = ev && ev.target;
+    if (t && t.closest && (t.closest('#v-send') || t.closest('.ask-send'))) return;
+  } catch (e3) {}
   m.hidden = true;
   try { document.removeEventListener('click', closePhotoMenu, true); } catch (e) {}
 }
