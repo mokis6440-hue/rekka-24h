@@ -117,14 +117,16 @@
       + 'addr=' + s.values.addr + '\n'
       + 'type=' + s.values.type + ' / item=' + s.values.item + '\n'
       + '--- 최근 기록 (뒤 8개) ---\n'
-      + log.slice(-8).map(function (r) { return r.t + ' ready=' + r.ready + ' s=' + r.strong + ' c=' + r.contrast + ' m=' + r.motion + ' st=' + r.stab; }).join('\n');
+      + log.slice(-8).map(function (r) { return r.t + ' ready=' + r.ready + ' s=' + r.strong + ' c=' + r.contrast + ' m=' + r.motion + ' st=' + r.stab; }).join('\n')
+      + '\n--- closePartnerReg 추적 ---\n'
+      + ((window.__R.trace || []).slice(-4).map(function (x) { return x.who + ' :: ' + String(x.stack || '').slice(0, 220); }).join('\n') || '(없음)');
   }
 
   var tries = 0;
   function boot() {
     var win = w();
     var ok = false;
-    try { ok = !!(win && win.document && typeof win.rkCamOpen === 'function' && win.document.getElementById('pt-mobile')); } catch (e) { ok = false; }
+    try { ok = !!(win && win.document && typeof win.rkCamOpen === 'function' && typeof win.openPartnerReg === 'function' && win.document.getElementById('pt-mobile')); } catch (e) { ok = false; }
     if (!ok) {
       if (++tries > 300) { dbg.textContent = '앱을 불러오지 못했어요.'; return; }
       return setTimeout(boot, 200);
