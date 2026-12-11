@@ -171,6 +171,24 @@
           mo.observe(sheet2, { attributes: true, attributeFilter: ['hidden'] });
         } catch (e3) {}
       }
+      if (Q.get('fetchlog') === '1') {
+        window.__R.fetch = [];
+        try {
+          var of = win.fetch;
+          win.fetch = function (u, o) {
+            var url = String(u && u.url ? u.url : u);
+            var body = (o && o.body) ? String(o.body).slice(0, 400) : '';
+            var rec = { url: url, method: (o && o.method) || 'GET', body: body };
+            window.__R.fetch.push(rec);
+            return of.apply(this, arguments).then(function (res) {
+              try {
+                res.clone().text().then(function (t) { rec.status = res.status; rec.res = String(t).slice(0, 300); });
+              } catch (e9) {}
+              return res;
+            }, function (err) { rec.err = String(err && err.message || err); throw err; });
+          };
+        } catch (e5) {}
+      }
       window.__R.phase = 'camera-ready';
       if (mode === 'doc') {
         win.rkCamOpenPurpose('doc');
