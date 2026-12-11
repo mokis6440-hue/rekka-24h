@@ -8356,11 +8356,12 @@
     gap: 5px;
     padding: 5px 5px 5px;
     border-radius: 24px;
-    border: 1.5px solid rgba(99, 102, 241, 0.38);
+    /* v497 — 채팅·직접 입력 박스 테투리를 진한 블루 포인트 2px로 또렷하게 */
+    border: 2px solid #3b82f6;
     background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.96));
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, .10), 0 4px 16px rgba(15, 23, 42, 0.08);
     box-sizing: border-box;
   }
   .ask-box .ask {
