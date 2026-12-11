@@ -8411,6 +8411,16 @@
     transition: transform .12s ease, background .15s ease;
   }
   .lang-line:active { transform: scale(0.988); background-color: transparent; background-image: linear-gradient(#eef2ff, #eef2ff); }
+  /* v496 — 외국어 줄: 왼쪽 언어 목록 = 상담 안내 / 오른쪽 Auto Translate = 번역 사용법 카드 */
+  .lang-line { cursor: default; padding: 2px 4px 2px 11px; }
+  .lang-line .lang-tap {
+    min-width: 0; flex: 1 1 auto; display: flex; align-items: center;
+    padding: 4px 2px; margin: 0; border: 0; background: none; font: inherit;
+    color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .lang-line .lang-tap:active { opacity: .72; }
+  .lang-line .lang-pill { border: 0; font-family: inherit; cursor: pointer; }
+  .lang-line .lang-pill:active { transform: scale(.96); }
   .lang-line .lang-tx {
     min-width: 0;
     flex: 1 1 auto;
@@ -12790,7 +12800,10 @@
       <input id="v-photo-cam" class="photo-file" type="file" accept="image/*" capture="environment" onchange="pickPhotos(event)" aria-label="카메라로 현장 사진 촬영">
       <button type="submit" id="v-send" class="ask-send" aria-label="카메라 촬영 및 직접입력 전송" onclick="if(!String(document.getElementById('v-input').value||'').trim()){event.preventDefault();togglePhotoMenu(event);}"><span class="cam-ico" aria-hidden="true">📷</span><span class="ask-send-sub">Enter</span></button>
     </form>
-    <button type="button" class="lang-line" onclick="openGuideSheet('talk')" aria-label="외국어 자동번역 글·음성·사진 상세 이용방법 열기"><span class="lang-tx">🌐 <b>English | 中文 | 日本語 | Tiếng Việt</b></span><span class="lang-pill">Auto Translate</span></button>
+    <div class="lang-line" role="group" aria-label="외국어 자동번역">
+      <button type="button" class="lang-tap" onclick="openGuideSheet('talk')" aria-label="외국어 자동번역 글·음성·사진 상세 이용방법 열기"><span class="lang-tx">🌐 <b>English | 中文 | 日本語 | Tiếng Việt</b></span></button>
+      <button type="button" class="lang-pill" onclick="openBfGuide('trans')" aria-label="Auto Translate — 외국어 자동번역 사용방법 안내 열기">Auto Translate</button>
+    </div>
     </div>
     <div class="center-spacer tail" aria-hidden="true"></div>
   </main>
@@ -12850,6 +12863,7 @@
         <p class="bfg-tip" id="bfg-tip"></p>
         <div class="bfg-acts">
           <button type="button" class="bfg-run" id="bfg-run" onclick="bfgRun()">▶ 바로 실행하기</button>
+          <button type="button" class="bfg-run alt" id="bfg-alt" onclick="bfgAltRun()" hidden>📷 사진 번역</button>
           <button type="button" class="bfg-fb" id="bfg-fb" onclick="bfgFeedback()">💬 불편사항·개선사항은 피드백해 주세요</button>
         </div>
       </div>
@@ -13671,7 +13685,7 @@
         • <b>中文</b>: 支持韩·英·中·日·越 5国语言 语音·文字·拍照·短信自动翻译<br>
         • <b>日本語</b>: 音声・文字・写真・SMSを5カ国語で自動翻訳<br>
         • <b>Tiếng Việt</b>: Tự động dịch Giọng nói, Văn bản, Ảnh &amp; Tin nhắn (5 ngôn ngữ)
-        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();rkCamOpen('photo');">🌐 간판·사진 번역 찍기</button></div>
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openBfGuide('trans');">🌐 Auto Translate 사용법 카드</button><button type="button" class="gd-act" onclick="closeGuideSheet();rkCamOpen('photo');">📷 간판·사진 번역 찍기</button></div>
       </div>
       <img src="assets/guide-talk.png?v=154" alt="대화·물어보기 한눈에 보기" style="width:100%;border-radius:12px;border:1px solid #cbd5e1;display:block;">
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
@@ -13915,6 +13929,7 @@ var RK_GUIDE_105 = [
   ['설치·화면', '바탕화면 아이콘으로 원터치 실행', '홈 화면 아이콘 터치 시 주소 입력 없이 전체화면 실행', ''],
   ['설치·화면', '이미 설치된 폰 팝업 숨김', '앱이 설치된 기기에서는 설치 안내 배너가 자동으로 숨겨집니다', ''],
 
+  ['대화·음성', '외국어 자동번역 사용방법 (말·글·사진)', '영어·중국어·일본어·베트남어를 말로 물으면 자동 통역, 글로 적으면 번역해 문자 전송, 간판·메뉴판은 사진으로 찍으면 한국어로 번역합니다. Auto Translate 버튼이나 “자동 번역”·“외국어 번역”·“번역 사용법”으로 안내가 바로 열립니다.', 'fn:openBfGuideTrans'],
   ['대화·음성', 'AI 음성 볼륨 기본 50% · − / + 로 조절', 'AI 음성 안내는 기본 50%로 설정되어 있고, 🎙️ 아이콘 옆 [ − 50% + ] 버튼으로 10%~100%까지 조절합니다. 휴대폰 전화(통화) 볼륨과는 별개로 작동합니다.', 'fn:openBfGuideVoice'],
   ['대화·음성', '음성 반응(소리)이 작을 때 — 폰 통화 볼륨 대신 AI 볼륨 +', 'AI 음성이 작게 들리면 폰 통화 볼륨이 아니라 화면의 [ − 50% + ] 중 + 를 누르거나 “소리 키워줘”라고 말하세요. 맨 위 영상의 [ 🔉 − OFF + ] 는 영상 배경음 전용으로 따로 조절됩니다.', 'fn:openBfGuideVoice'],
   ['대화·음성', '말로 AI 음성 볼륨 조절 — 키우기·줄이기·음소거·켜기·%', '“소리 키워줘” “볼륨 올려” “목소리 크게” “볼륨 최대로” “볼륨 70%” / “소리 줄여줘” “볼륨 낮춰” “목소리 작게” / “음소거” “볼륨 꺼” / “소리 켜줘” — 말하거나 글로 적으면 AI 음성 볼륨(기본 50%)이 바로 바뀌고 바뀐 %를 알려 줍니다. 휴대폰 전화 볼륨과는 별개입니다.', 'fn:openBfGuideVoice'],
@@ -14225,6 +14240,14 @@ var BF_GUIDE = {
   voice: {ico: '🎙️', name: '음성대화', sum: '말로 시키면 앱이 알아듣고 바로 실행합니다.',
     steps: ['🎙️ 버튼을 누르고 말씀하세요(예: “5톤 20km 견적”).', '음성으로 실행을 켜면 버튼을 누르지 않아도 계속 듣습니다.', '“그만”이라고 하면 음성 안내와 듣기가 꺼집니다.', 'AI 음성 볼륨은 기본 50%입니다. 🎙️ 아이콘 옆 [ − 50% + ] 버튼의 + 를 누르면 커지고 − 를 누르면 작아집니다(10%씩).', '말로 “소리 키워줘”·“볼륨 올려”·“볼륨 70%”라고 해도 볼륨이 자동 조절됩니다. “소리 줄여줘”·“볼륨 낮춰”는 줄이기, “음소거”·“볼륨 꺼”는 끄기, “소리 켜줘”는 다시 켜기입니다.', '영상(엔진) 소리도 “영상 소리 키워줘”·“엔진 소리 꺼줘”·“영상 볼륨 70%”처럼 말로 조절됩니다.', 'AI 음성 볼륨과 영상 소리는 휴대폰 전화(통화) 볼륨과는 별개로 작동합니다.'],
     tip: 'AI 음성 반응이 작게 느껴지면 폰 통화 볼륨이 아니라 “소리 키워줘”라고 말하거나 화면의 [ − 50% + ] 중 + 를 눌러 올려 주세요. 맨 위 영상의 [ 🔉 − OFF + ] 는 영상 배경음만 따로 조절합니다.', run: function () { startListening(); }},
+  trans: {ico: '🌐', name: '외국어 자동번역', sum: '영어 · 中文 · 日本語 · Tiếng Việt — 말·글·사진을 5개국어로 바로 통역합니다.',
+    steps: ['🎙️ 말로 물어보면 5개국어(한국어·영어·중국어·일본어·베트남어)로 자동 통역해 답합니다.',
+            '💬 글로 적으면 상대 언어로 번역해 문자·카톡으로 바로 보낼 수 있습니다(예: “10분 뒤 도착합니다 영어로 번역해줘”).',
+            '📷 외국어 간판·메뉴판·안내문·부품 사진은 찍기만 하면 글자를 읽어 한국어로 번역·음성 안내합니다.',
+            '🌐 ‘Auto Translate’ 버튼이나 “자동 번역”·“외국어 번역”·“번역 사용법”이라고 말하면 이 안내가 바로 열립니다.'],
+    tip: '외국인 고객·기사에게 견적·출동 안내를 보낼 때 그대로 쓰시면 됩니다. 아래 📷 사진 번역으로 간판을 찍어 보세요.',
+    runLabel: '🎙️ 말로 바로 번역 실행', run: function () { startListening(); },
+    alt: {label: '📷 사진 번역', run: function () { rkCamOpen('photo'); }}},
   faq: {ico: '❓', name: 'FAQ', sum: '자주 묻는 질문과 요금·서류 안내를 한 번에 봅니다.',
     steps: ['상세 안내 창이 열리면 궁금한 항목을 골라 주세요.', '요금·보험·서류·현장 작업 안내를 바로 볼 수 있어요.', '각 항목의 버튼으로 계산기·전화·서류를 바로 실행합니다.'],
     tip: '찾기 어려우면 검색창에 “야간 할증”처럼 단어만 넣어 보세요.', run: function () { rkOpenMenu(); }}
@@ -14253,7 +14276,16 @@ function openBfGuide(key) {
     tip.textContent = g.tip || '';
     tip.hidden = !g.tip;
     var run = document.getElementById('bfg-run');
-    if (run) run.textContent = '▶ 바로 실행하기 · ' + g.name;
+    if (run) {
+      run.hidden = !(typeof g.run === 'function');
+      run.textContent = g.runLabel || ('▶ 바로 실행하기 · ' + g.name);
+    }
+    var alt = document.getElementById('bfg-alt');
+    if (alt) {
+      var hasAlt = !!(g.alt && typeof g.alt.run === 'function');
+      alt.hidden = !hasAlt;
+      if (hasAlt) alt.textContent = g.alt.label || '📷 사진 번역';
+    }
   } catch (e) {}
   try { rkCloseOtherSheets(''); } catch (e2) {}
   box.hidden = false;
@@ -14268,6 +14300,8 @@ function closeBfGuide() {
 function openBfGuideDemo() { openBfGuide('cust'); }
 /* v496 — 이용방법 설명서의 'AI 음성 볼륨' 항목 → 음성대화 안내 카드(볼륨 50%·전화 볼륨과 별개) */
 function openBfGuideVoice() { openBfGuide('voice'); }
+/* v496 — Auto Translate · “외국어 번역” → 외국어 자동번역 사용방법 카드 */
+function openBfGuideTrans() { openBfGuide('trans'); }
 /* 이용방법 설명서의 '예시 질문 해보기' — 입력창에 넣고 그대로 전송한다 */
 function rkGuideAsk(q) {
   try { closeGuideSheet(); } catch (e) {}
@@ -14281,6 +14315,13 @@ function bfgRun() {
   closeBfGuide();
   if (!g || typeof g.run !== 'function') return;
   try { g.run(); } catch (e) { try { setToast('잠시 뒤 다시 눌러 주세요.'); } catch (e2) {} }
+}
+function bfgAltRun() {
+  var g = BF_GUIDE[bfGuideKey];
+  var a = g && g.alt;
+  closeBfGuide();
+  if (!a || typeof a.run !== 'function') return;
+  try { a.run(); } catch (e) { try { setToast('잠시 뒤 다시 눌러 주세요.'); } catch (e2) {} }
 }
 function bfgFeedback() {
   var g = BF_GUIDE[bfGuideKey];
@@ -39537,6 +39578,17 @@ function respond(text) {
   /* v76 — AI 두뇌가 대화 맥락을 이어 갈 수 있게 고객이 한 말을 남긴다(AI 가 넘긴 명령 실행 중은 뺀다) */
   try { if (typeof rkAiHistPush === 'function' && !rkAiInner) rkAiHistPush('user', text); } catch (eUh76) {}
   var low = text.toLowerCase().replace(/\s+/g, ' ');
+  /* v496 — “자동 번역”·“외국어 번역”·“번역 사용법” → 외국어 자동번역 사용방법 카드 */
+  try {
+    var _tfS = low.replace(/\s+/g, '');
+    if (!/번역해줘|번역해|번역좀|통역해줘|영어로|중국어로|일본어로|베트남어로/.test(_tfS)
+        && /(자동번역|외국어번역|번역사용법|번역안내|번역방법|통역사용법|통역안내|번역기사용법)/.test(_tfS)) {
+      awaiting = '';
+      try { openBfGuide('trans'); } catch (eTg) {}
+      addBub('ai', '🌐 외국어 자동번역 사용방법을 열었습니다.\n• 말로 → 통역해서 답합니다\n• 글로 → 상대 언어로 번역해 문자 전송\n• 사진 → 간판·메뉴판을 한국어로 번역\n아래 [🎙️ 말로 바로 번역 실행] 또는 [📷 사진 번역]을 눌러 보세요.');
+      return;
+    }
+  } catch (eTransCmd) {}
   /* ══ v496 — AI 음성 안내 볼륨 자동 조절(말|글) — rkVoiceVolCmd 하나로 처리한다 */
   try { if (rkVoiceVolCmd(text)) { awaiting = ''; return; } } catch (eVolCmd) {}
 
