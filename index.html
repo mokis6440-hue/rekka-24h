@@ -2093,6 +2093,25 @@
   @media (min-width: 900px) {
     .bub.ai.hello .hello-line { font-size: 26px; line-height: 1.45; margin-top: 6px; }
   }
+  /* v500 — 첫 패널은 인사 제목 없이 손글씨 한 줄만.
+     문구가 카드 가운데에서 한눈에 읽히도록 위아래 여백으로 높이를 맞춘다(2번 패널과 균형). */
+  .bub.ai.hello .hello-main {
+    display: inline-block;
+    padding: 14px 4px 16px;
+    font-family: 'Nanum Pen Script', 'Nanum Brush Script', 'Segoe Script', 'Comic Sans MS', cursive;
+    font-weight: 700;
+    font-size: clamp(25px, 6.6vw, 30px);
+    line-height: 1.35;
+    letter-spacing: 0.2px;
+    color: #1E293B;
+    -webkit-text-fill-color: #1E293B;
+    opacity: 1;
+    word-break: keep-all;
+    text-shadow: none;
+  }
+  @media (min-width: 900px) {
+    .bub.ai.hello .hello-main { font-size: 32px; padding: 16px 6px 18px; }
+  }
   /* 첫 화면에서는 인사 카드가 내용 높이만큼 늘어나도록 — 말풍선 영역이 짜부러져 글씨가 잘리지 않게
      v48(#24622) — 예전에는 overflow-y:visible 이라, 긴 답변 말풍선이 46vh 칸을 넘어 아래
      '실시간 반응형 상담' 막대·입력창·대표번호 버튼 위로 흘러내려 글씨가 겹쳐 보였다.
@@ -13083,7 +13102,7 @@
     <div class="center-spacer" aria-hidden="true"></div>
 
     <div class="log" id="v-log" aria-live="polite">
-      <div class="bub ai hello"><div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br><span class="hello-line">필요한 순간, 당신과 함께하겠습니다.</span></div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글로 궁금한 점을 물어보세요.</div></div></div>
+      <div class="bub ai hello"><div class="hello-rot"><div class="hello-pane on"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글로 궁금한 점을 물어보세요.</div></div></div>
     </div>
 
     <!-- v44(#23644 #23657) — 글쓰기 전 가운데 네모 풍선: 상단 왼쪽 커서에서 바로 입력,
@@ -17737,7 +17756,7 @@ function deleteBub(btn) {
   }, 190);
 }
 /* ── 첫 인사 카드 — 두 문구를 4초마다 부드럽게 번갈아 안내 ── */
-var HELLO_HTML = '<div class="hello-rot"><div class="hello-pane on"><span class="hello-ttl">안녕하세요, 렉카연대입니다.</span><br><span class="hello-line">필요한 순간, 당신과 함께하겠습니다.</span></div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글로 궁금한 점을 물어보세요.</div></div>';
+var HELLO_HTML = '<div class="hello-rot"><div class="hello-pane on"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 글로 궁금한 점을 물어보세요.</div></div>';
 var helloTimer = 0, helloIdx = 0, helloResizeT = 0;
 
 function helloRot() { return document.querySelector('.bub.ai.hello .hello-rot'); }
