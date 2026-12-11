@@ -10145,6 +10145,17 @@
   .gd-cat { padding: 5px 9px; border: 1px solid #e2e8f0; border-radius: 999px; background-color: #fff;
     color: #475569; font-family: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: -0.2px; cursor: pointer; }
   .gd-cat.on { border-color: #1d4ed8; background-image: linear-gradient(#1d4ed8, #1e40af); color: #fff; font-weight: 900; }
+  /* ══ v491 — 업체·고객등록 시트의 연락처 칸 (항상 보임) ══ */
+  .rg-telbox { margin: 0 0 9px; padding: 10px 11px 9px; border: 2px solid #fca5a5; border-radius: 15px;
+    background-image: linear-gradient(#fff7f7 0%, #fff 60%, #fff8f2 100%); box-shadow: inset 0 1px 0 #fff; }
+  .rg-telbox-l { display: block; }
+  .rg-telbox-t { display: block; margin-bottom: 5px; font-size: 12.5px; font-weight: 900; color: #7f1d1d; letter-spacing: -0.4px; }
+  .rg-telbox input { width: 100%; box-sizing: border-box; padding: 12px 13px; border: 2px solid #ef4444; border-radius: 12px;
+    background-color: #fff; font-family: inherit; font-size: 17px; font-weight: 900; letter-spacing: 0.4px; color: #0f172a; }
+  .rg-telbox input::placeholder { color: #c99; font-weight: 700; letter-spacing: 0; }
+  .rg-telbox input:focus { outline: none; border-color: #b91c1c; box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.16); }
+  .rg-telbox-hint { display: block; margin-top: 5px; font-size: 10.2px; font-weight: 800; color: #8a6a75; line-height: 1.45; word-break: keep-all; }
+  .rg-telbox-hint b { color: #b91c1c; }
   .rg-req { display: inline-block; margin-left: 4px; padding: 1px 6px 2px; border-radius: 999px;
     background-image: linear-gradient(#ef4444, #b91c1c); color: #fff; font-size: 9.5px; font-weight: 900;
     letter-spacing: -0.1px; vertical-align: 1px; box-shadow: 0 1px 4px rgba(185, 28, 28, 0.3); }
@@ -14198,6 +14209,14 @@ function closeGuideSheet() {
       <div class="rg-ocr-sum" id="cr-ocr-sum" hidden></div>
     </div>
 
+    <!-- ══ v491 — 📞 연락처(전화번호 필수) — 등록증 인식 결과 바로 아래, 항상 보임 ══ -->
+    <div class="rg-telbox rg-telbox-cust" id="cr-telbox">
+      <label class="rg-telbox-l" for="cr-tel-quick"><span class="rg-telbox-t">📞 연락처(전화번호) <span class="rg-req">필수</span></span>
+        <input id="cr-tel-quick" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="010-0000-0000" aria-required="true" oninput="custTelLink('quick')">
+      </label>
+      <span class="rg-telbox-hint">고객 전화번호는 <b>필수</b>입니다 · 사진으로 자동 입력되고, 여기 적으면 아래 수동 입력칸에도 같이 들어갑니다.</span>
+    </div>
+
     <!-- v71(#30144) — 🚗 차량 사진 1~4장 (캔버스로 압축해 이 폰에만 저장) -->
     <div class="rg-photo" id="cr-photo">
       <div class="rg-photo-head">
@@ -14240,7 +14259,7 @@ function closeGuideSheet() {
 
     <div class="rg-fields">
       <label class="rg-f" for="cr-name">고객 성함<input id="cr-name" type="text" autocomplete="name" maxlength="20" placeholder="예) 홍길동"></label>
-      <label class="rg-f" for="cr-tel">연락처 <span class="rg-req">필수</span><input id="cr-tel" type="tel" inputmode="tel" autocomplete="tel" required aria-required="true" maxlength="20" placeholder="010-0000-0000 (필수)"></label>
+        <label class="rg-f" for="cr-tel">연락처 <span class="rg-req">필수</span><input id="cr-tel" type="tel" inputmode="tel" autocomplete="tel" required aria-required="true" maxlength="20" placeholder="010-0000-0000 (필수)" oninput="custTelLink('manual')"></label>
       <label class="rg-f" for="cr-car">차량번호<input id="cr-car" type="text" autocomplete="off" maxlength="16" placeholder="예) 12가3456"></label>
       <label class="rg-f" for="cr-area">주 운행 지역<input id="cr-area" type="text" autocomplete="off" maxlength="40" placeholder="예) 경기 안산·시흥"></label>
       <label class="rg-f rg-wide" for="cr-model">차종 / 톤수 (빠른 선택 또는 직접 입력)<input id="cr-model" type="text" autocomplete="off" maxlength="48" placeholder="예) 5톤 메가트럭 · 승용 SUV · 1톤 포터"></label>
@@ -14377,6 +14396,14 @@ function closeGuideSheet() {
       <div class="rg-ocr-sum" id="pt-ocr-sum" hidden></div>
     </div>
 
+    <!-- ══ v491 — 📞 연락처(전화번호) — 사진 인식 결과 바로 아래, 접히지 않고 항상 보임 ══ -->
+    <div class="rg-telbox" id="pt-telbox">
+      <label class="rg-telbox-l" for="pt-tel-quick"><span class="rg-telbox-t">📞 연락처(전화번호) <span class="rg-req">고객 필수</span></span>
+        <input id="pt-tel-quick" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000" aria-required="true" oninput="prtTelLink('quick')">
+      </label>
+      <span class="rg-telbox-hint">사진으로 자동 입력됩니다 · 고객(자동차등록증)은 <b>연락처가 필수</b>이고, 여기 적으면 아래 수동 입력칸에도 같이 들어갑니다.</span>
+    </div>
+
     <!-- ══ v491 — 개인 손님·일반 매장은 여기서, 회사·법인(물류)은 기존 관리창 그대로 따로 ══ -->
     <div class="rg-hero-split">
       <p class="rg-hero-splittx">👤 <b>개인 고객·일반 매장</b>은 이 화면에서 바로 등록 · 🏢 <b>회사·법인(물류)</b>은 따로 관리합니다.</p>
@@ -14469,7 +14496,7 @@ function closeGuideSheet() {
       <label class="rg-f" for="pt-ceo">대표자<input id="pt-ceo" type="text" autocomplete="off" maxlength="20" placeholder="대표자 성명"></label>
       <label class="rg-f" for="pt-mgr">담당자<input id="pt-mgr" type="text" autocomplete="off" maxlength="20" placeholder="담당자 성명"></label>
       <label class="rg-f" for="pt-no">사업자등록번호<input id="pt-no" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000-00-00000"></label>
-      <label class="rg-f" for="pt-tel">연락처<input id="pt-tel" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="010-0000-0000"></label>
+      <label class="rg-f" for="pt-tel">연락처 <span class="rg-req">고객 필수</span><input id="pt-tel" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="010-0000-0000" oninput="prtTelLink('manual')"></label>
       <label class="rg-f rg-wide" for="pt-email">이메일 (세금계산서 수신)<input id="pt-email" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="예) example@naver.com"></label>
       <label class="rg-f" for="pt-truck">구난형 차량 번호 <span style="font-weight:700;color:#a08a6a;">(렉카·출동업체만)</span><input id="pt-truck" type="text" autocomplete="off" maxlength="16" placeholder="예) 경기88바8195"></label>
       <label class="rg-f rg-wide" for="pt-area">주 활동 지역<input id="pt-area" type="text" autocomplete="off" maxlength="50" placeholder="예) 경기 안산 · 시흥 · 화성"></label>
@@ -42298,7 +42325,17 @@ var CUST_Q = [
 function custLoad() { try { var r = localStorage.getItem(CUST_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
 function custGet(k) { var c = custLoad(); return (c && c[k]) ? String(c[k]) : ''; }
 function custVal(id) { var e = custE(id); return e ? String(e.value == null ? '' : e.value).trim() : ''; }
-function custSet(id, v) { var e = custE(id); if (e) e.value = (v == null ? '' : String(v)); }
+function custSet(id, v) { var e = custE(id); if (e) e.value = (v == null ? '' : String(v)); if (id === 'cr-tel') { try { custTelSync(); } catch (e2) {} } }
+/* v491 — 고객 연락처 두 칸(항상 보이는 칸 ↔ 수동 입력칸) 동기화 */
+function custTelSync() {
+  var q = custE('cr-tel-quick'), m = custE('cr-tel');
+  if (q && m) q.value = m.value;
+}
+function custTelLink(src) {
+  var q = custE('cr-tel-quick'), m = custE('cr-tel');
+  if (!q || !m) return;
+  if (src === 'quick') m.value = q.value; else q.value = m.value;
+}
 function custState(id, msg, err) {
   var e = custE(id);
   if (!e) return;
@@ -42497,14 +42534,14 @@ function custSave() {
   /* v491 — 고객(자동차등록증 등) 등록은 연락처(전화번호)가 필수다 */
   if (!v.tel) {
     custState('cr-state', '📞 연락처(전화번호)는 필수입니다. 고객에게 바로 연락할 번호를 적어 주세요.', true);
-    rkTelFocus('cr-tel');
+    rkTelFocus('cr-tel-quick');
     try { setToast('연락처(전화번호)는 필수입니다.'); } catch (e) {}
     try { say('연락처는 필수입니다. 고객 전화번호를 적어 주세요.'); } catch (e) {}
     return;
   }
   if (String(v.tel).replace(/[^0-9]/g, '').length < 9) {
     custState('cr-state', '📞 연락처를 정확히 적어 주세요 (예: 010-1234-5678).', true);
-    rkTelFocus('cr-tel');
+    rkTelFocus('cr-tel-quick');
     try { setToast('연락처를 정확히 적어 주세요.'); } catch (e) {}
     return;
   }
@@ -43233,7 +43270,8 @@ function rkAutoDocKind(t) {
 function rkTelFocus(id) {
   var e = custE(id);
   if (!e) return;
-  try { rkManualSet(id === 'cr-tel' ? 'cust' : 'partner', true); } catch (e0) {}
+  var kind = String(id).indexOf('cr-') === 0 ? 'cust' : 'partner';
+  try { rkManualSet(kind, true); } catch (e0) {}
   try { e.scrollIntoView({block: 'center'}); } catch (e1) {}
   try { e.classList.add('req-miss'); setTimeout(function () { try { e.classList.remove('req-miss'); } catch (e2) {} }, 2800); } catch (e3) {}
   try { e.focus({preventScroll: true}); } catch (e4) {}
@@ -43438,6 +43476,7 @@ function rkOcrPut(kind, list) {
     } catch (e) {}
     filled.push([list[i][2] || f, v]);
   }
+  if (kind === 'partner') { try { prtTelSync(); } catch (eT) {} } else { try { custTelSync(); } catch (eT2) {} }
   return filled;
 }
 function rkOcrApplyCar(t) {
@@ -44413,7 +44452,17 @@ function custVoiceStart() {
 /* ══ 🚚 출동 업체 등록 (계산서 · 구난동의서 사업자 정보와 같은 저장소) ══ */
 var PRT_KEYS = ['name', 'ceo', 'mgr', 'no', 'tel', 'email', 'truck', 'area', 'ton', 'addr', 'type', 'item'];
 function prtVal(k) { var e = custE('pt-' + k); return e ? String(e.value == null ? '' : e.value).trim() : ''; }
-function prtSet(k, v) { var e = custE('pt-' + k); if (e) e.value = (v == null ? '' : String(v)); }
+function prtSet(k, v) { var e = custE('pt-' + k); if (e) e.value = (v == null ? '' : String(v)); if (k === 'tel') { try { prtTelSync(); } catch (e2) {} } }
+/* v491 — 연락처 두 칸(항상 보이는 칸 ↔ 수동 입력칸)을 서로 동기화한다 */
+function prtTelSync() {
+  var q = custE('pt-tel-quick'), m = custE('pt-tel');
+  if (q && m) q.value = m.value;
+}
+function prtTelLink(src) {
+  var q = custE('pt-tel-quick'), m = custE('pt-tel');
+  if (!q || !m) return;
+  if (src === 'quick') m.value = q.value; else q.value = m.value;
+}
 function prtLoadAll() {
   var b = {};
   try { b = bizLoad() || {}; } catch (e) { b = {}; }
