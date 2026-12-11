@@ -14708,10 +14708,11 @@ var BF_GUIDE = {
     picks: [
       {k: 'accident', no: '1', ico: '🚗', t: '사고현장·차량 촬영', d: '사고차 전체·렉카 대수·하체작업', runLabel: '사고현장 카메라', run: function () { rkCamOpenPurpose('accident'); }},
       {k: 'object', no: '2', ico: '🏢', t: '건물·간판·꽃·사물 촬영', d: '건물 전체·간판 글자·사물 한 개', runLabel: '건물·사물 카메라', run: function () { rkCamOpenPurpose('object'); }},
-      {k: 'doc', no: '3', ico: '📄', t: '문서·등록증·명함 촬영', d: '사각 프레임 안에 맞춰 촬영', runLabel: '문서 카메라', run: function () { rkCamOpenPurpose('doc'); }}
+      {k: 'doc', no: '3', ico: '📄', t: '문서·등록증·명함 촬영', d: '사각 프레임 안에 맞춰 촬영', runLabel: '문서 카메라', run: function () { rkCamOpenPurpose('doc'); }},
+      {k: 'trans', no: '4', ico: '🌐', t: '외국어·부품 사진 번역', d: '간판·메뉴판·부품·문서 → 한국어', runLabel: '번역 카메라', run: function () { try { window._rkCamAutoTranslate = true; } catch (e) {} rkCamOpenPurpose('trans'); }}
     ],
-    steps: ['카메라를 열고 판독할 대상을 찍어 주세요.', '🎤 카메라 화면에서 “동영상”이라고 말하면 동영상 모드, “카메라”·“사진”이라고 말하면 사진 모드로 바로 전환됩니다(말로 촬영·정지도 가능).', '차량·건물·문서·일반 중 무엇인지 AI가 스스로 판단해요.', '결과를 복사하거나 저장해 문자로 보낼 수 있어요.'],
-    tip: '번호판·등록증·명함처럼 글자가 작으면 가까이에서 찍어 주세요.', run: function () { rkCamOpenPurpose('accident'); }},
+    steps: ['카메라를 열고 판독할 대상을 찍어 주세요.', '차량·건물·문서·일반 중 무엇인지 AI가 스스로 판단해요.', '결과를 복사하거나 저장해 문자로 보낼 수 있어요.'],
+    tip: '번호판·등록증·명함처럼 글자가 작으면 가까이에서 찍어 주세요. · 🎤 카메라 화면에서 “동영상”이라고 말하면 동영상 모드, “카메라”·“사진”이라고 말하면 사진 모드로 바로 전환됩니다. · 카메라 위쪽 용도 칩(✨ 자동 · 🚗 사고·차량 · 🏢 간판·사물 · 📄 문서·등록증 · 🌐 번역)으로도 바꿀 수 있어요.', run: function () { rkCamOpenPurpose('accident'); }},
   call: {ico: '📞', name: '전화', sum: '대표번호 1599-4984 · 상황실 010-4949-1079 — 24시간 상담·출동 접수합니다.',
     stepActs: [
       function () { try { openCallAsk(); } catch (e) {} },
