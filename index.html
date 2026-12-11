@@ -30085,7 +30085,7 @@ window.vsRunAnalysis = function () {
     }
     var bestTier = 0, bestCar = '', maxCranes = 0, anyUnder = false, underDetails = [], sums = [], odos = [], bestPlate = '';
     /* v518 — 사진에서 실제로 보이는 현장 작업 형태(타이어 펑크·지렁이 수리·휠 파손·배터리 방전·사고 파손·견인·구난 …) */
-    var workTypes = [], workDetail = '';
+    var workTypes = [], workDetail = '', towedDesc = '';
     for (var i = 0; i < arr.length; i++) {
       var res = arr[i];
       if (!res) continue;
@@ -30094,6 +30094,7 @@ window.vsRunAnalysis = function () {
       var wt = String(res.workType || '').replace(/\s+/g, ' ').trim();
       if (wt && wt !== '기타' && wt !== '일반 견인' && workTypes.indexOf(wt) < 0) workTypes.push(wt);
       if (!workDetail && res.workDetail) workDetail = String(res.workDetail).replace(/\s+/g, ' ').trim().slice(0, 90);
+      if (!towedDesc && res.towedVehicle) towedDesc = String(res.towedVehicle).replace(/\s+/g, ' ').trim().slice(0, 60);
       var odo = parseInt(res.odometerKm, 10) || 0;
       var pl = String(res.plateNumber || '').replace(/\s+/g, '').trim();
       if (pl && !bestPlate) bestPlate = pl;
@@ -30116,6 +30117,7 @@ window.vsRunAnalysis = function () {
     var camNoteEl = document.getElementById('cam-note-input');
     var camNote = (vn && vn.value.trim()) || (camNoteEl && camNoteEl.value.trim()) || '';
     var lines = ['🔍 현장 사진 ' + shots.length + '장 종합 판독 결과'];
+    if (towedDesc) lines.push('• 피견인 차량: ' + towedDesc);
     if (bestCar || bestTier) lines.push('• 추정 차종·톤수: ' + (bestCar || (bestTier + '구간')) + (bestTier >= 1 && bestTier <= 5 ? ' (' + bestTier + '구간)' : ''));
     else lines.push('• 추정 차종·톤수: 확인된 사고차 없음');
     if (bestPlate) lines.push('• 피견인차 차량번호: ' + bestPlate + ' (계산서 자동 입력)');
@@ -30986,6 +30988,7 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
       var camNoteEl = document.getElementById('cam-note-input');
       var camNote = camNoteEl ? String(camNoteEl.value || '').trim() : '';
       var lines = ['🔍 현장 사진 AI 판독 결과'];
+      if (res.towedVehicle) lines.push('• 피견인 차량: ' + String(res.towedVehicle).replace(/\s+/g, ' ').trim());
       if (res.carType) lines.push('• 추정 차종·톤수: ' + res.carType + (tier >= 1 && tier <= 5 ? ' (' + tier + '구간)' : ''));
       if (cranes > 0) lines.push('• 현장 대형 렉카(크레인): ' + cranes + '대 확인');
       /* v518 — 사진에 보이는 작업 형태(타이어 펑크·지렁이 수리·휠 파손·배터리 방전·사고 파손…)를 그대로 짚어 준다 */
