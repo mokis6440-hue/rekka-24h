@@ -11892,6 +11892,36 @@
       linear-gradient(#fff6f8, #fff6f8) !important;
     color: var(--text) !important;
   }
+/* v485 — 가운데 안내카드 홀로그램 시머 효과 (글씨 선명도 유지) */
+@keyframes rkHoloShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes rkHoloSweep {
+  0% { transform: translateX(-140%) skewX(-22deg); }
+  55%, 100% { transform: translateX(220%) skewX(-22deg); }
+}
+.bub.ai.hello {
+  position: relative !important;
+  overflow: hidden !important;
+  background: linear-gradient(125deg, #ffffff 0%, #fdf2f8 22%, #eef2ff 46%, #ecfeff 68%, #f5f3ff 86%, #ffffff 100%) !important;
+  background-size: 260% 260% !important;
+  animation: rkHoloShift 7s ease-in-out infinite !important;
+  border: 1.5px solid rgba(236, 72, 153, 0.35) !important;
+  box-shadow: 0 6px 20px rgba(168, 85, 247, 0.12), 0 2px 8px rgba(236, 72, 153, 0.10), inset 0 1px 0 rgba(255,255,255,0.95) !important;
+}
+.bub.ai.hello::after {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 45% !important;
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.65) 45%, rgba(216,180,254,0.28) 65%, rgba(165,243,252,0.24) 80%, rgba(255,255,255,0) 100%) !important;
+  pointer-events: none !important;
+  animation: rkHoloSweep 4.8s ease-in-out infinite !important;
+}
+.bub.ai.hello .hello-rot { position: relative; z-index: 1; }
+
 </style>
 </head>
 <body class="booting tv-mode">
