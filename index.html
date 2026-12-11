@@ -7297,14 +7297,15 @@
     width: 100%;
     padding: 4px 4px 4px 15px;
     border-radius: 999px;
-    border: 1.5px solid #f2c4d4;
+    /* v497 — 연한 회색 테두리 대신 진한 블루 포인트 2px */
+    border: 2px solid #3b82f6;
     background-color: transparent; background-image: linear-gradient(var(--card), var(--card));
-    box-shadow: var(--shadow);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, .10), var(--shadow);
     transition: border-color .16s ease, box-shadow .16s ease;
   }
   .ask:focus-within {
-    border-color: #f472b6;
-    box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.16), var(--shadow);
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, .18), var(--shadow);
   }
   /* 음성 인식 중: 말한 내용이 입력 칸에 실시간으로 적히고 테두리가 민트색으로 빛난다 */
   .ask.live {
@@ -11292,15 +11293,16 @@
     display: flex;
     flex-direction: column;
     border-radius: 20px;
-    border: 1.5px solid #f2c4d4;
+    /* v497 — 연한 테두리 대신 진한 핑크 포인트 2px */
+    border: 2px solid #f43f5e;
     background-color: transparent; background-image: linear-gradient(#fff, #fff);
-    box-shadow: 0 10px 24px rgba(190, 18, 60, .10), 0 2px 6px rgba(190, 18, 60, .05);
+    box-shadow: 0 0 0 3px rgba(244, 63, 94, .10), 0 10px 24px rgba(190, 18, 60, .12), 0 2px 6px rgba(190, 18, 60, .05);
     overflow: hidden;
     transition: border-color .16s ease, box-shadow .16s ease;
   }
   .compose-card:focus-within {
-    border-color: #f472b6;
-    box-shadow: 0 0 0 3px rgba(244, 114, 182, .16), 0 10px 24px rgba(190, 18, 60, .10);
+    border-color: #e11d48;
+    box-shadow: 0 0 0 4px rgba(244, 63, 94, .18), 0 10px 24px rgba(190, 18, 60, .12);
   }
   .compose-body { position: relative; flex: 1 1 auto; min-height: 0; }
   .compose-ta {
