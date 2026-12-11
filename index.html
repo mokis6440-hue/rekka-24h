@@ -17351,7 +17351,7 @@ function bfgFeedback() {
     <!-- v518 — 결과·기록 영역에 아래 96px 여백: 고정 피드백 배너가 마지막 줄을 가리지 않는다 -->
     <div style="padding:8px 12px 96px;display:flex;flex-direction:column;gap:8px;">
       <div style="display:flex;gap:6px;">
-        <button type="button" onclick="vsRunAnalysis()" style="flex:2;padding:11px 8px;border-radius:12px;border:none;background:#1d4ed8;color:#fff;font-size:13.5px;font-weight:800;cursor:pointer;">🔍 사진 AI 판독 (차량·간판·사물·문서)</button>
+        <button type="button" onclick="vsRunAnalysis()" style="flex:2;padding:11px 8px;border-radius:12px;border:none;background:#1d4ed8;color:#fff;font-size:13.5px;font-weight:800;cursor:pointer;">🔍 사진 AI 판독 실행 (차량·간판·사물·문서)</button>
         <button type="button" onclick="closeVisionSheet();if(typeof rkTranslateLastPhoto==='function')rkTranslateLastPhoto();" style="flex:1;padding:11px 8px;border-radius:12px;border:1px solid #86efac;background:#ecfdf5;color:#15803d;font-size:13px;font-weight:800;cursor:pointer;">🌐 사진 번역</button>
       </div>
       <div id="vs-result-box" hidden style="padding:10px 12px;border-radius:12px;background:#f0f9ff;border:1px solid #bae6fd;font-size:12.5px;line-height:1.55;color:#0f172a;white-space:pre-line;"></div>
@@ -40456,6 +40456,8 @@ function rkPanelOf(s) {
   var quoteAsk = /(\d+(?:\.\d+)?\s*(?:톤|t(?![a-z])|km|킬로|키로|kg))/i.test(t) && /요금|견적|견인|구난|이미지|표/.test(t);
   if (quoteAsk) return '';
   if (/사진\s*(?:글자\s*)?번역|간판\s*번역|메뉴판\s*번역|영문\s*사진\s*번역|외국어\s*사진\s*번역|외국어\s*번역|이\s*사진\s*번역/.test(t)) return 'phototrans';
+  /* v518 — "사진 판독 실행"·"판독 실행"·"분석 실행"도 같은 버튼(🔍 사진 AI 판독 실행)을 바로 누른다 */
+  if (/(?:사진\s*)?(?:판독|분석)\s*(?:실행|시작|돌려|가동)(?:해|해줘|해\s*줘|시켜)?/.test(t)) return 'vision';
   if (/사진(?:으로|로|을)?\s*(?:분석|판독|문의|견적|상담|확인|해석)|현장\s*사진\s*(?:분석|판독|문의|견적|상담)|이\s*사진\s*(?:봐|분석|판독|견적|문의)|사진\s*찍은\s*거\s*(?:봐|분석|판독|견적)/.test(t)) return 'vision';
   if (/(?:전체\s*이력|대화\s*이력|사용\s*이력|대화\s*내용|상담\s*내용|문의\s*내용|문의했던\s*내용|문의한\s*내용|상담\s*이력|대화\s*기록|채팅\s*기록|상담\s*기록|이전\s*대화|내\s*이력|기록\s*전부|이력\s*전부|기록\s*모두|이력\s*모두|상담한\s*거|문의한\s*거|물어봤던|내용\s*다|내용\s*전부|내용\s*모두).*(?:지워|삭제|초기화|비워|없애|리셋)/.test(t)) return 'clearhist';
   if (/새로\s*고침|리로드|다시\s*불러|최신\s*버전/.test(t)) return 'refresh';
