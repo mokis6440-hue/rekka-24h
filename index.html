@@ -46744,10 +46744,21 @@ function rkShopShare(url, name) {
   var txt = (name || '렉카연대 24시') + ' 홍보 페이지';
   try {
     if (navigator.share) {
-      navigator.share({ title: title, text: txt, url: url }).catch(function () {});
+      var pr = navigator.share({ title: title, text: txt, url: url });
+      if (pr && pr.catch) {
+        pr.catch(function (err) {
+          var nm = String((err && err.name) || '');
+          if (nm === 'AbortError') return;      /* 사장님이 공유창을 닫았을 때는 복사하지 않는다 */
+          rkShopCopyLink(url);
+        });
+      }
       return false;
     }
   } catch (e1) {}
+  return rkShopCopyLink(url);
+}
+/* 공유를 못 쓰는 브라우저(PC 등)에서는 링크를 복사해 토스트로 알려 준다 */
+function rkShopCopyLink(url) {
   try {
     copyText(url, function (ok) {
       try { setToast(ok ? '🔗 홍보 링크를 복사했어요. 카톡·블로그·당근에 붙여 넣으세요.' : ('홍보 링크: ' + url)); } catch (e2) {}
