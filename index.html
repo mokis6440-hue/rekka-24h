@@ -49311,15 +49311,7 @@ function rkLocNowSend() {
     L.push('• 접수 시각: ' + now.getFullYear() + '-' + p2(now.getMonth() + 1) + '-' + p2(now.getDate()) + ' ' + p2(now.getHours()) + ':' + p2(now.getMinutes()));
     L.push('• 접수: 1599-4984 | 010-4949-1079');
     var body = L.join('\n');
-    var opened = false;
-    try {
-      var a = document.createElement('a');
-      a.href = 'sms:01049491079?body=' + encodeURIComponent(body);
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      opened = true;
-    } catch (e5) { opened = false; }
+    var opened = pxSmsOpen('01049491079', body);
     try {
       setToast(opened
         ? '📩 상황실 문자로 내 위치 출동 접수를 담았어요. 보내기만 누르면 접수됩니다.'
@@ -49521,6 +49513,21 @@ function pxServer(body) {
     }).catch(function () {});
   } catch (e) {}
 }
+/* 문자 앱 열기 — 숨은 링크(a.click)로 열어 지금 화면(접수 창)이 닫히지 않게 한다 */
+function pxSmsOpen(num, body) {
+  var href = 'sms:' + String(num || '').replace(/[^0-9]/g, '') + '?body=' + encodeURIComponent(body || '');
+  try {
+    var a = document.createElement('a');
+    a.href = href;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    return true;
+  } catch (e) {}
+  try { location.href = href; return true; } catch (e2) {}
+  return false;
+}
 function pxSendSms() {
   var bad = pxNeed();
   if (bad) {
@@ -49532,7 +49539,7 @@ function pxSendSms() {
   var body = pxMsg();
   pxServer(body);
   pxState('px-send-state', '📩 문자 앱이 열립니다. 보내기만 누르면 상황실 접수됩니다. (서버 접수도 함께 보냈어요)');
-  try { location.href = 'sms:' + PX_SMS + '?body=' + encodeURIComponent(body); } catch (e2) {}
+  pxSmsOpen(PX_SMS, body);
   try { if (window.__rkStat) window.__rkStat('proxy_sms', rkPx.mode); } catch (e3) {}
 }
 function pxCall(ev) {
@@ -49564,7 +49571,7 @@ function pxLinkSms() {
     + rkPx.url + '\n'
     + '링크가 안 열리면 1599-4984로 전화만 주셔도 바로 출동합니다.';
   pxState('px-link-state', '📩 ' + (nm || '차주') + '에게 위치 확인 링크 문자를 준비했어요. (보내기만 누르면 됩니다)');
-  try { location.href = 'sms:' + d + '?body=' + encodeURIComponent(body); } catch (e) {}
+  pxSmsOpen(d, body);
 }
 function pxLinkCopy() {
   if (!rkPx.url) return;
