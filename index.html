@@ -19589,6 +19589,9 @@ function naviGeoVariants(q) {
       }
     }
   }
+  if (/^[가-힣]{2,3}$/.test(s) && !/(?:동|면|읍|리|시|군|구|역|점|관)$/.test(s)) {
+    add(s + '동'); add(s + '면'); add(s + '읍');
+  }
   add(s);
   /* ① 띄어쓰기만 다른 표기 · STT가 끼운 조사 '의'를 뗀 표기 */
   add(s.replace(/\s+/g, ''));
@@ -19654,6 +19657,8 @@ function naviPickFeature(fs, q) {
       if (head && nm.indexOf(head) !== 0) continue;    /* '남안산IC'가 '안산 IC'로 새지 않게 */
     }
     var sc = 0;
+    if (qs.indexOf('휴게소') < 0 && String(pr.name || '').indexOf('휴게소') >= 0) sc -= 8;
+    if (pr.osm_key === 'boundary' || pr.osm_key === 'place' || pr.type === 'administrative' || pr.type === 'district' || pr.type === 'locality' || pr.type === 'city') sc += 5;
     if (nm === qn) sc += 6;
     if (nm.indexOf(qn) >= 0 || qn.indexOf(nm) >= 0) sc += 2;
     if (pr.osm_value === 'motorway_junction') sc += 2;
