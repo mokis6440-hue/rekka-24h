@@ -15099,6 +15099,38 @@
   body.chatting .ask-box { margin-top: 1px; }
   body.chatting .ask { margin: 0; }
 
+  /* ══ v538(#66923) — 🎙 모드 선택은 화면을 밀지 않는 중앙 팝업(딤드 + ✕) ══
+     v537 까지는 본문 흐름(파란 막대 아래)에 끼어 있어 열 때마다 첫 화면이 위아래로 밀렸다.
+     이제 화면 위에 어둡게 덮고 가운데 카드로 띄운다 — 뒤 화면은 전혀 움직이지 않는다. */
+  .rk-mode-panel {
+    position: fixed; inset: 0; z-index: 150;
+    margin: 0; padding: 18px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    display: flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 0; box-shadow: none;
+    background-color: rgba(15, 23, 42, .58); background-image: none;
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  }
+  .rk-mode-panel[hidden] { display: none !important; }
+  .rk-mode-panel .rmp-card {
+    width: 100%; max-width: 360px; max-height: calc(100dvh - 70px); overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 14px 16px; border-radius: 18px; border: 1.5px solid #bfdbfe;
+    background-color: #fff; background-image: linear-gradient(180deg, #f8fbff 0%, #eef4ff 100%);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, .45);
+    animation: rmpIn .18s ease-out;
+  }
+  @keyframes rmpIn { from { transform: translateY(14px) scale(.97); opacity: .5; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .rk-mode-panel .rmp-card { animation: none; } }
+  .rk-mode-panel .rmp-head { display: flex; align-items: center; gap: 8px; }
+  .rk-mode-panel .rmp-head .rmp-ttl { flex: 1 1 auto; }
+  .rk-mode-panel .rmp-x {
+    flex: 0 0 auto; width: 30px; height: 30px; padding: 0; border-radius: 999px;
+    border: 1px solid #e2e8f0; background-color: #f8fafc; color: #475569;
+    font-family: inherit; font-size: 13px; font-weight: 900; line-height: 1; cursor: pointer;
+  }
+  .rk-mode-panel .rmp-x:active { transform: scale(.94); }
+  body.mode-panel-open { overflow: hidden; overscroll-behavior: none; }
+
   /* ══ v538(#66794) — 🔊 볼륨 바의 이퀄라이저가 상태에 맞춰 실제로 움직인다 ══
      가만히 있을 때는 천천히, 듣는 중에는 빠르게, AI 가 말하는 중에는 가장 빠르고 크게. */
   @keyframes rkVvolTalk {
@@ -15885,14 +15917,19 @@
              따라서 막대에는 '실시간 반응형 이제 말로 다한다'(또는 상태 문구)만 보인다. -->
       </div>
       <!-- v537(#66434·#66456) — 음성으로 실행·파란 막대를 누르면 펼쳐지는 모드 선택 패널 -->
-      <div class="rk-mode-panel" id="rk-mode-panel" role="dialog" aria-label="음성 대화 모드 선택" hidden>
-        <span class="rmp-ttl">🎙️ 어떤 모드로 말할까요?</span>
+      <div class="rk-mode-panel" id="rk-mode-panel" role="dialog" aria-modal="true" aria-label="음성 대화 모드 선택" hidden onclick="if (event.target === this) rkModePanelClose()">
+      <div class="rmp-card" role="document">
+        <div class="rmp-head">
+          <span class="rmp-ttl">🎙️ 어떤 모드로 말할까요?</span>
+          <button type="button" class="rmp-x" id="rmp-x" onclick="rkModePanelClose()" aria-label="모드 선택 창 닫기">✕</button>
+        </div>
         <span class="rmp-sub">일상모드는 맛집·노래·지명 같은 보통 질문에 답하고, 견인모드는 사고·고장·견인·요금을 빠르게 안내합니다. 고르면 바로 음성 대화가 시작됩니다.</span>
         <div class="rmp-btns">
           <button type="button" class="rmp-btn on" id="rmp-daily" onclick="return rkModePanelPick(event,'daily')"><b>1. 일상모드</b><em>반응형 대화 · 질문 · 맛집 · 노래 · 번역</em></button>
           <button type="button" class="rmp-btn" id="rmp-tow" onclick="return rkModePanelPick(event,'tow')"><b>2. 견인차모드</b><em>사고 · 고장 · 견인 · 요금</em></button>
         </div>
       </div>
+    </div>
     </div>
 
     <div class="ask-box" id="ask-box">
@@ -20828,6 +20865,7 @@ function rkLeaveIfHome() {
 /* ══ v496 — 어떤 팝업·시트(피드백·사용방법·업체등록·전화·검색·상세 안내 등)가 열려 있어도
    폰의 < 는 앱을 닫지 않고 그 최상위 창만 닫는다. ══ */
 var RK_OVERLAYS = [
+  {id: 'rk-mode-panel', fn: 'rkModePanelClose'},   /* v538(#66923) — 모드 선택 중앙 팝업 */
   {id: 'dsp-sheet', fn: 'closeDispatchAdmin'},
   {id: 'tr-sheet', fn: 'rkTrClose'},
   {id: 'bf-guide-sheet', fn: 'closeBfGuide'},
@@ -65730,14 +65768,24 @@ function rkModePanelOpen(why) {
   if (!p) return false;
   rkModePaint();
   if (!p.hidden) return true;
+  window._rkModeScrollY = (typeof window.scrollY === 'number') ? window.scrollY : 0;   /* v538(#66923) — 뒤 화면은 그 자리에 */
   p.hidden = false;
   try { p.setAttribute('data-why', why || ''); } catch (e) {}
-  try { p.scrollIntoView({ block: 'nearest' }); } catch (e2) {}
+  try { document.body.classList.add('mode-panel-open'); } catch (eB) {}
+  try { if (typeof rkHistPushOpen === 'function') rkHistPushOpen('rk-mode-panel'); } catch (eH) {}
   return true;
 }
 function rkModePanelClose() {
   var p = document.getElementById('rk-mode-panel');
-  if (p) p.hidden = true;
+  if (p && !p.hidden) {
+    p.hidden = true;
+    try { document.body.classList.remove('mode-panel-open'); } catch (e0) {}
+    try { if (typeof rkHistWithdraw === 'function') rkHistWithdraw('rk-mode-panel'); } catch (e1) {}
+    try { if (typeof window._rkModeScrollY === 'number') window.scrollTo(0, window._rkModeScrollY); } catch (e2) {}
+  } else if (p) {
+    p.hidden = true;
+    try { document.body.classList.remove('mode-panel-open'); } catch (e3) {}
+  }
   return true;
 }
 function rkModePanelToggle(why) {
@@ -65747,12 +65795,38 @@ function rkModePanelToggle(why) {
   p.hidden = true;
   return false;
 }
+/* ═ v538(#66945) — 모드를 고르면 침묵 대신 짧은 인사부터 ═
+   "일상모드 시작합니다. 편하게 말씀해 주세요." / "견인차모드입니다. 위치와 차량을 말씀해 주세요."
+   · 실시간 음성이 이미 열려 있으면 그 목소리로, 아직이면 폰 음성으로 즉시 들려 준다.
+   · 방금 한 인사는 에코 목록에 미리 넣고 잠금다 — 마이크로 되돌아와 입력칸에 찍히지 않게. */
+var RK_MODE_HELLO = {
+  daily: '일상모드 시작합니다. 편하게 말씀해 주세요.',
+  tow: '견인차모드입니다. 위치와 차량을 말씀해 주세요.'
+};
+function rkModeSayHello(m) {
+  var txt = RK_MODE_HELLO[(m === 'tow') ? 'tow' : 'daily'];
+  try {
+    if (typeof rkRtAiSpokenPush === 'function') rkRtAiSpokenPush(txt);
+    window._rkAiLastText = txt;
+    if (typeof rkRtEchoLock === 'function') rkRtEchoLock(3200);
+  } catch (e0) {}
+  var spoke = false;
+  try { spoke = (typeof rkRtSpeakNow === 'function') && rkRtSpeakNow(txt); } catch (e1) { spoke = false; }
+  if (!spoke) {
+    try { rkSpeakMark(9000); } catch (e2) {}     /* 대기 잠금을 잠깐 풀고 이 인사만 읽는다 */
+    try { speak(txt); } catch (e3) {}
+  }
+  try { setToast('🎙️ ' + txt); } catch (e4) {}
+  return true;
+}
+
 /* 모드를 고르면 패널은 접히고, 그 모드로 음성 실행을 시작한다 */
 function rkModePanelPick(ev, m) {
   try { if (ev) { ev.stopPropagation(); ev.preventDefault(); } } catch (e) {}
   rkModeSet(m, true);
   rkModePanelClose();
-  try { setToast(m === 'tow' ? '🚛 견인모드로 음성 대화를 시작합니다.' : '💬 일상모드로 음성 대화를 시작합니다.'); } catch (e1) {}
+  try { rkModeSayHello(m); } catch (eHi) {}       /* v538(#66945) — 침묵 대신 짧은 인사 */
+  try { setToast(m === 'tow' ? '🚛 견인차모드입니다. 위치와 차량을 말씀해 주세요.' : '💬 일상모드 시작합니다. 편하게 말씀해 주세요.'); } catch (e1) {}
   rkModeStartVoice();
   return false;
 }
@@ -65830,8 +65904,8 @@ function rkModeSet(m, quiet) {
 function rkModeCmd(text) {
   var s = String(text || '').replace(/\s+/g, '').replace(/[.!?~]/g, '');
   if (!s || s.length > 20) return false;
-  if (/^(일상모드|일상모드로|일상모드로해|일상모드로해줘|일상모드켜|일상모드켜줘|일상모드전환|일상모드로전환|일상모드로바꿔|일상모드로바꿔줘|일상으로|일상모드야)$/.test(s)) { rkModeSet('daily'); return true; }
-  if (/^(견인차모드|견인차모드로|견인차모드로해|견인차모드로해줘|견인차모드켜|견인차모드켜줘|견인차모드전환|견인차모드로전환|견인차모드로바꿔|견인차모드로바꿔줘|견인모드|견인모드로|견인차로|견인차모드야)$/.test(s)) { rkModeSet('tow'); return true; }
+  if (/^(일상모드|일상모드로|일상모드로해|일상모드로해줘|일상모드켜|일상모드켜줘|일상모드전환|일상모드로전환|일상모드로바꿔|일상모드로바꿔줘|일상으로|일상모드야)$/.test(s)) { rkModeSet('daily'); try { rkModeSayHello('daily'); } catch (eH1) {} return true; }
+  if (/^(견인차모드|견인차모드로|견인차모드로해|견인차모드로해줘|견인차모드켜|견인차모드켜줘|견인차모드전환|견인차모드로전환|견인차모드로바꿔|견인차모드로바꿔줘|견인모드|견인모드로|견인차로|견인차모드야)$/.test(s)) { rkModeSet('tow'); try { rkModeSayHello('tow'); } catch (eH2) {} return true; }
   return false;
 }
 try { rkModePaint(); } catch (eM1) {}
