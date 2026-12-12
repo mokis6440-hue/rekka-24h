@@ -28927,6 +28927,7 @@ function rkHfListen() {
     var sofar = String(rkHfBuf + ' ' + fresh).replace(/\s+/g, ' ').trim();
     rkHfHear = sofar;   /* v531 — 잡음 강제 넘김(1.5초)이 읽을 마지막 문장 */
     if (fin) {                       /* v531 — 확정된 말은 0.55초만 더 기다렸다 이어 말한 문장까지 붙여 넘긴다 */
+      rkHfLastFinAt = Date.now();
       rkHfBuf = sofar;
       if (rkHfSil) clearTimeout(rkHfSil);
       /* v531 — 짧은 제어·실행 명령(카메라·분석·읽어줘 …)은 기다리지 않고 0ms 즉시 */
@@ -29469,19 +29470,28 @@ function rkHoldFast(t) {
   if (/(분석|판독|내용읽|읽어|들려줘|문서찍|문서촬영|문서스캔|서류찍|나랑얘기|나랑말|나랑대화|위치기반|현위치|내위치|전체화면)/.test(s)) return true;
   return false;
 }
-/* 잡음이 계속 들어와도 첫 발화 뒤 RK_HOLD_MAX_MS(1.5초)가 지나면 강제로 넘긴다 */
+/* 잡음이 계속 들어와도 첫 발화 뒤 RK_HOLD_MAX_MS(1.5초)가 지나면 강제로 넘긴다.
+   단, 확정(isFinal)이 최근에 계속 들어와 말이 이어지고 있으면 1초씩 더 기다린다(최대 3번) —
+   긴 질문("5톤 견인 요금 안산 IC까지 …")을 자르지 않고, 확정이 안 오는 잡음만 1.5초에 끊는다. */
 var rkHfFirstAt = 0;   /* v531 — 이번 발화에서 말이 처음 들린 시각 */
 var rkHfHear = '';     /* v531 — 지금까지 들린 마지막 문장(중간말 포함) — 잡음 강제 넘김에 쓴다 */
 var rkHfGuardT = null; /* v531 — 최대 대기 강제 넘김 타이머 */
+var rkHfGuardN = 0;    /* v531 — 확정이 이어질 때 늘려 준 횟수 */
+var rkHfLastFinAt = 0; /* v531 — 마지막으로 확정(isFinal)이 온 시각 */
 function rkHfGuardArm() {
   if (rkHfGuardT) return;
-  var left = RK_HOLD_MAX_MS - (Date.now() - (rkHfFirstAt || Date.now()));
-  if (left < 150) left = 150;
+  var left;
+  if (rkHfGuardN > 0) left = 1000;
+  else {
+    left = RK_HOLD_MAX_MS - (Date.now() - (rkHfFirstAt || Date.now()));
+    if (left < 150) left = 150;
+  }
   rkHfGuardT = setTimeout(function () {
     rkHfGuardT = null;
     if (!rkHfOn || rkHfDone) return;
     var q = String(rkHfBuf || rkHfHear || '').replace(/\s+/g, ' ').trim();
     if (!q) { try { rkHfGuardArm(); } catch (e0) {} return; }   /* 아직 한 마디도 없으면 다시 기다린다 */
+    if (rkHfLastFinAt && (Date.now() - rkHfLastFinAt) < 1100 && rkHfGuardN < 3) { rkHfGuardN++; rkHfGuardArm(); return; }
     try { rkHfFinish(q); } catch (e) {}   /* 확정이 안 와도 여기서 끊고 넘긴다 */
   }, left);
 }
@@ -29489,6 +29499,8 @@ function rkHfGuardClear() {
   if (rkHfGuardT) { try { clearTimeout(rkHfGuardT); } catch (e) {} rkHfGuardT = null; }
   rkHfFirstAt = 0;
   rkHfHear = '';
+  rkHfGuardN = 0;
+  rkHfLastFinAt = 0;
 }
 
 /* ══ v223 — OpenAI gpt-realtime-mini WebRTC 실시간 부드러운 음성 대화 (잔액 소진·오류 시 0.1초 무료 버전 자동 전환) ══ */
@@ -30333,6 +30345,8 @@ function startListeningLegacy() {
   var heard = '';          /* 이번 질문의 문장 버퍼 — 시작할 때마다 비운다 */
   var firstAt = 0;         /* v531 — 이번 발화에서 말이 처음 들린 시각 */
   var maxT = null;         /* v531 — 잡음으로 확정이 안 와도 1.5초 뒤 강제로 넘긴다 */
+  var maxN = 0;            /* v531 — 확정이 이어질 때 늘려 준 횟수 */
+  var lastFinAt = 0;       /* v531 — 마지막으로 확정(isFinal)이 온 시각 */
   var done = false;
   var rec = new SR();
   recog = rec;
@@ -30371,16 +30385,22 @@ function startListeningLegacy() {
       finish(heard);
     }, fin ? RK_HOLD_FINAL_MS : RK_HOLD_INTERIM_MS);
   }
-  /* v531 — 첫 발화 뒤 1.5초가 지나면 잡음이 섞여 isFinal 이 안 와도 들은 대로 넘긴다 */
+  /* v531 — 첫 발화 뒤 1.5초가 지나면 잡음이 섞여 isFinal 이 안 와도 들은 대로 넘긴다.
+     확정이 최근에 계속 들어와 말이 이어지고 있으면 1초씩 더 기다린다(최대 3번). */
   function armMaxWait() {
     if (maxT) return;
-    var left = RK_HOLD_MAX_MS - (Date.now() - (firstAt || Date.now()));
-    if (left < 150) left = 150;
+    var left;
+    if (maxN > 0) left = 1000;
+    else {
+      left = RK_HOLD_MAX_MS - (Date.now() - (firstAt || Date.now()));
+      if (left < 150) left = 150;
+    }
     maxT = setTimeout(function () {
       maxT = null;
       if (done || seq !== voiceSessionId) return;
       var q = String(heard || '').replace(/\s+/g, ' ').trim();
       if (!q) return;
+      if (lastFinAt && (Date.now() - lastFinAt) < 1100 && maxN < 3) { maxN++; armMaxWait(); return; }
       finish(q);
     }, left);
   }
@@ -30406,6 +30426,7 @@ function startListeningLegacy() {
     /* v531 — 확정을 기다리지 않는다. 짧은 제어·실행 명령(카메라·분석·읽어줘 …)이면 그 자리에서 실행하고,
        아니면 0.55·0.95초만 더 듣는다. 잡음으로 확정이 안 와도 1.5초 뒤에는 강제로 넘긴다. */
     if (!firstAt) firstAt = Date.now();
+    if (fin) lastFinAt = Date.now();
     armMaxWait();
     if (rkHoldImmediate(heard) || rkHoldFast(heard)) { finish(heard); return; }
     armSilence(fin);
