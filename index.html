@@ -22946,6 +22946,14 @@ function rkMusicPendWhich(text) {
   var nv = /네이버|naver/i.test(t);
   if (yt || nv) {
     if (t.length > 24) { rkMusicPend = null; return ''; }
+    /* v538 — "네이버에서 강남 렉카 검색"처럼 **검색어가 함께** 오면 방금 곡 제안이 아니라
+       새 검색 명령이다. 사이트·동작말을 걷어 내고 남는 말이 있으면 그 길로 넘긴다. */
+    var rest = String(raw).replace(/[\s.,!?~"'\u201c\u201d\u2018\u2019]/g, '')
+      .replace(/(유튜브|유투브|네이버|youtube|naver)/gi, '')
+      .replace(/(에서|으로|로|에|은|는|이|가|을|를)/g, '')
+      .replace(/(검색창|검색|찾아줘|찾아봐|찾아|열어줘|열어|열기|틀어줘|틀어|띄워줘|띄워|보여줘|보여|켜줘|듣기|보기|창|좀|줘)/g, '')
+      .replace(/(가사|노래|영상|뮤비|음악|곡)/g, '');
+    if (rest.length >= 2) { rkMusicPend = null; return ''; }
     rkMusicPend = null;
     return yt ? 'yt' : 'nv';
   }
