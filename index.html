@@ -21801,6 +21801,9 @@ function rkCloseWindowsNow(noHist) {
   } catch (e) {}
   try { if (rkShown('loc-sheet')) { closeLocPicker(); closed = true; } } catch (e) {}
   try { if (rkShown('rkl-sheet')) { rkLocHide(); closed = true; } } catch (e) {}
+  /* v539 — 📢 광고현황 · 📻 라디오 창도 '닫아'·'전체 닫기'·홈으로에서 함께 닫는다 */
+  try { if (rkShown('ad-sheet')) { closeAdSheet(); closed = true; } } catch (eAdC) {}
+  try { if (rkShown('radio-sheet')) { closeRadioSheet(); closed = true; } } catch (eRdC) {}
   try { if (rkShown('rk-now-sheet')) { rkNowClose(); closed = true; } } catch (e) {}
   try { if (rkCamIsOpen()) { rkCamClose(); closed = true; } } catch (e) {}
   try {
