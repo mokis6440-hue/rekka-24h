@@ -16517,7 +16517,7 @@ function bfgFeedback() {
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
       <h3 class="rg-title" id="adm-title">🔐 렉카연대 관리자</h3>
-      <button type="button" class="rg-qsave" id="adm-ref-btn" onclick="admLoad()" hidden>🔄 새로고침</button>
+      <button type="button" class="rg-qsave" id="adm-ref-btn" onclick="admReload()" hidden>🔄 새로고침</button>
       <button type="button" class="rg-x" onclick="closeAdminSheet()" aria-label="관리자 창 닫기">✕</button>
     </div>
     <div id="adm-lock" style="display:flex;flex-direction:column;gap:8px;padding:6px 0;">
@@ -48354,6 +48354,19 @@ function admUnlock() {
       if (msg) msg.textContent = '❌ 관리자 키가 맞지 않습니다.';
     });
 }
+/* v523 — 🔄 새로고침은 정산 탭이면 캐시를 버리고 서버에서 다시 당긴다 */
+function admReload() {
+  try {
+    if (admState.tab === 'settle' && typeof admSettleRender === 'function') {
+      admSet.at = 0;
+      admSettleRender(admSet.listEl || custE('adm-list'), true);
+      return;
+    }
+  } catch (e) {}
+  admLoad();
+}
+try { window.admReload = admReload; } catch (eAR) {}
+
 function admTab(which) {
   admState.tab = which || 'tip';
   var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle'];
