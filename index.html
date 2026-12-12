@@ -17719,12 +17719,12 @@ var BF_GUIDE = {
       /* v533 — 1단계(번호 직접 입력) 바로 실행 = 폰 기본 다이얼 키패드를 바로 연다(‘전문상담이 필요하세요?’ 창 없이) */
       function () { try { rkCallDial(); } catch (e) {} },
       function () { try { rkCallVoiceStart(); } catch (e) { try { openCallAsk(); } catch (e2) {} } },
-      function () { try { location.href = 'tel:15994984'; } catch (e) {} }
+      function () { try { location.href = 'tel:01049491079'; } catch (e) { try { location.href = 'tel:15994984'; } catch (e2) {} } }
     ],
     steps: ['전화번호 직접 입력해서 걸기',
             '말로 전화걸기 (음성)',
-            '대표번호 1599-4984 및 24시간 상황실(010-4949-1079)로 즉시 통화 연결됩니다.'],
-    tip: '말 한마디나 번호 입력으로 전화 앱이 바로 열립니다.', run: function () { try { rkCallDial(); } catch (e) {} }},
+            '상황실로 바로 연결합니다'],
+    tip: '', run: function () { try { rkCallDial(); } catch (e) {} }},
   voice: {ico: '🎙️', name: '음성대화', sum: '말로 시키면 앱이 알아듣고 바로 실행합니다.',
     stepActs: [
       function () { try { rkEnterChat(); } catch (e0) {} try { startListening(); } catch (e) {} },
