@@ -15591,12 +15591,12 @@ var BF_GUIDE = {
     tip: '말 한마디나 번호 입력으로 전화 앱이 바로 열립니다.', run: function () { openCallAsk(); }},
   voice: {ico: '🎙️', name: '음성대화', sum: '말로 시키면 앱이 알아듣고 바로 실행합니다.',
     stepActs: [
-      function () { try { startListening(); } catch (e) {} },
+      function () { try { rkEnterChat(); } catch (e0) {} try { startListening(); } catch (e) {} },
       function () { try { rkHfToggle(); } catch (e) {} },
       function () { try { rkHfToggle(); } catch (e) {} }
     ],
     steps: ['🎙️ 버튼을 누르고 말씀하세요(예: “5톤 20km 견적”).', '음성으로 실행을 켜면 버튼을 누르지 않아도 계속 듣습니다.', '“그만”이라고 하면 음성 안내와 듣기가 꺼집니다.', 'AI 음성 볼륨은 기본 50%입니다. 🎙️ 아이콘 옆 [ − 50% + ] 버튼의 + 를 누르면 커지고 − 를 누르면 작아집니다(10%씩).', '말로 “소리 키워줘”·“볼륨 올려”·“볼륨 70%”라고 해도 볼륨이 자동 조절됩니다. “소리 줄여줘”·“볼륨 낮춰”는 줄이기, “음소거”·“볼륨 꺼”는 끄기, “소리 켜줘”는 다시 켜기입니다.', '영상(엔진) 소리도 “영상 소리 키워줘”·“엔진 소리 꺼줘”·“영상 볼륨 70%”처럼 말로 조절됩니다.', 'AI 음성 볼륨과 영상 소리는 휴대폰 전화(통화) 볼륨과는 별개로 작동합니다.'],
-    tip: 'AI 음성 반응이 작게 느껴지면 폰 통화 볼륨이 아니라 “소리 키워줘”라고 말하거나 화면의 [ − 50% + ] 중 + 를 눌러 올려 주세요. 맨 위 영상의 [ 🔉 − OFF + ] 는 영상 배경음만 따로 조절합니다.', run: function () { startListening(); }},
+    tip: 'AI 음성 반응이 작게 느껴지면 폰 통화 볼륨이 아니라 “소리 키워줘”라고 말하거나 화면의 [ − 50% + ] 중 + 를 눌러 올려 주세요. 맨 위 영상의 [ 🔉 − OFF + ] 는 영상 배경음만 따로 조절합니다.', run: function () { try { rkEnterChat(); } catch (e0) {} startListening(); }},
   trans: {ico: '🌐', name: '외국인 통역', sum: '영어 · 中文 · 日本語 · Tiếng Việt — 전체화면 양방향 통역 창에서 말·글·사진을 바로 통역합니다.',
     stepActs: [
       function () { try { rkTrOpen(); } catch (e) {} },
