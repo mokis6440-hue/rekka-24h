@@ -8762,6 +8762,19 @@
     text-decoration: none; line-height: 1.25; text-align: center;
   }
   .bfg-call .bc-dir a em { font-style: normal; font-size: 11.5px; font-weight: 900; letter-spacing: -.3px; }
+  /* v536(#66017) — 전화 사용방법 카드는 1·2·3 + 연락처 등록 + 피드백만 남긴다 */
+  #bf-guide-sheet.call-card #bfg-run,
+  #bf-guide-sheet.call-card .bfg-call .bc-dir { display: none !important; }
+  /* v536(#66030) — 3번을 누르면 나오는 소분류(전문상담·상황실·대표번호) */
+  .bfg-call .bc-subdir { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+  .bfg-call .bc-subdir[hidden] { display: none !important; }
+  .bfg-call .bc-subdir a {
+    display: flex; align-items: center; gap: 8px; padding: 11px 13px; border-radius: 12px;
+    border: 1.5px solid #bbf7d0; background-image: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    color: #065f46; font-family: inherit; font-size: 13.5px; font-weight: 900; text-decoration: none; cursor: pointer;
+  }
+  .bfg-call .bc-subdir a em { margin-left: auto; font-style: normal; font-size: 12.5px; font-weight: 900; color: #047857; }
+  .bfg-call .bc-subdir a:active { transform: translateY(1px); }
   /* v536(#65934) — 📇 내 폰 연락처 일괄 불러오기 */
   .bfg-call .bc-import {
     width: 100%; margin-top: 2px; padding: 11px 12px; border: 1.5px solid #a5f3fc; border-radius: 12px;
@@ -15812,7 +15825,9 @@
               <li><b>🎙 AI 목소리가 입력창으로 되돌아오던 에코를 막았습니다</b> — 스피커로 나간 답변을 마이크가 다시 받아 입력창에 남기던 것을 걸러내고, 답변이 끝나면 입력창을 저절로 비워 <b>AI 말이 질문으로 다시 들어가지 않습니다</b>.</li>
               <li><b>📍 ‘구룡포 해수욕장’ 같은 지명이 안 찾아지던 문제를 고쳤습니다</b> — 해수욕장·해변·포구처럼 띄어 쓴 지명도 <b>붙여 쓴 표기·앞부분(‘구룡포’)·발음이 비슷한 표기</b>까지 차례로 찾고, 엉뚝한 상점을 집어 오던 것도 막았습니다(‘대천 해수욕장’ → 대천 샤인). 거리·요금이 “위치를 찾지 못했습니다”로 끝나지 않습니다.</li>
               <li><b>🎙 말로 전화걸기가 더 잘 들립니다(#65881)</b> — 앞 음성 인식이 완전히 끝난 뒤(0.2초) 새로 들어 첫 마디가 잘리지 않고, <b>공일공·영일공·일오구구·사구팔사</b> 같은 한글 숫자가 숫자로 바뀌며, 안내도 <b>“번호 또는 상황실·대표번호를 말씀해 주세요”</b>로 바꿈습니다.</li>
-              <li><b>📞 못 알아들었을 때 버튼 순서 변경(#65878)</b> — <b>[상황실 연결] · [키패드 열기] · [다시 말하기]</b> 순서로 바꿈여 바로 연결하는 버튼을 제일 앞에 두었습니다.</li>
+              <li><b>📞 못 알아들었을 때 버튼 순서 변경(#65878)</b> — <b>[상황실 연결] · [키패드 열기] · [다시 말하기]</b> 순서로 바꿈여 바로 연결하는 버튼을 제일 앞에 두었습니다. 이름으로 전화를 걸려다 못 찾으면 <b>고정 음성 안내</b>와 <b>1·2·3단계 자막</b>이 함께 나오고, <b>연락처 불러오기</b>·<b>.vcf 파일 올리기</b> 버튼으로 바로 이어집니다(#65966).</li>
+              <li><b>📇 내 폰 연락처 1회 등록 → 이름으로 전화</b> — 말로 전화걸기·📞 전화 사용방법 카드·이용방법 안내에 <b>[연락처 1회 등록]</b> 버튼을 두었습니다. <b>번호·상황실·대표번호는 말로 바로</b> 되고, <b>저장된 이름</b>은 연락처를 한 번 등록해야 걸린다는 것을 안내 문구로 분명히 적었습니다(#65934 · #65977 · #65998).</li>
+              <li><b>📞 전화 사용방법 카드를 깔끔하게</b> — 큰 초록색 [전화 키패드 열기]와 번호 3박스를 빼고 <b>1·2·3 단계 + 연락처 등록 + 피드백</b>만 남겼습니다. <b>3번(상황실)을 누르면</b> 전문상담·상황실·대표번호 <b>소분류 3개가 그 자리에서 펼쳐져</b> 바로 걸 수 있습니다(#66017 · #66030).</li>
               <li><b>🎨 첫 화면 ‘사진 한 장으로 업체·고객등록’ 바</b>를 선명한 에메랄드 민트로 바꿈습니다 — 아래 보라 테두리 버튼과 나란한 느낌입니다.</li>
             </ul>
           </div>
@@ -18044,6 +18059,8 @@ function bfgRender() {
       li.appendChild(stepGo);
       ol.appendChild(li);
     });
+    /* v536(#66030) — 카드를 다시 그릴 때는 전화 소분류를 접어 둔다 */
+    try { var sb0 = document.getElementById('bc-subdir'); if (sb0) sb0.hidden = true; } catch (eSb) {}
     /* v497 — 1차 선택형 카드(만능 카메라 용도 · 실시간 위치 기능): 단계 박스 대신 선택 카드를 보여 주고,
        고른 카드의 색을 강조한다. 2차는 아래 [▶ 바로 실행하기]가 그 카드의 기능을 바로 실행한다. */
     var picks = L.picks || g.picks || null;
@@ -18175,18 +18192,35 @@ function rkGuideAsk(q) {
   inp.value = String(q || '');
   try { if (typeof window.submitVoiceForm === 'function') window.submitVoiceForm({preventDefault: function () {}}); } catch (e2) {}
 }
+/* v536(#66030) — 전화 카드 3번: 카드를 닫지 않고 소분류(전문상담·상황실·대표번호)를 펌친다 */
+function rkCallSubdirOpen() {
+  var box = document.getElementById('bc-subdir');
+  if (!box) return false;
+  box.hidden = false;
+  try {
+    var st = document.getElementById('bfg-steps');
+    if (st) { for (var i = 0; i < st.children.length; i++) st.children[i].classList.toggle('on', i === 2); }
+  } catch (e1) {}
+  try { box.scrollIntoView({ block: 'nearest' }); } catch (e2) {}
+  try { setToast('“전문상담 · 상황실 · 대표번호” 중 하나를 누르면 바로 걸립니다.'); } catch (e3) {}
+  return true;
+}
 function bfgStepPick(i) {
   var g = BF_GUIDE[bfGuideKey];
   if (!g) return;
   var again = (bfStepSel[bfGuideKey] === i);
   bfStepSel[bfGuideKey] = i;
   bfgRender();
+  /* v536(#66030) — 전화 카드 3번은 누르는 순간 소분류가 펼쳐진다 */
+  if (bfGuideKey === 'call' && i === 2) { try { rkCallSubdirOpen(); } catch (e0) {} return; }
   if (again) { bfgStepRun(i); return; }
   try { setToast('👉 ' + (i + 1) + '단계 선택 — 한 번 더 누르거나 [▶ 바로 실행하기]를 누르면 바로 실행합니다.'); } catch (e) {}
 }
 function bfgStepRun(i) {
   var g = BF_GUIDE[bfGuideKey];
   if (!g) return;
+  /* v536(#66030) — 3번 ▶ 는 전화 카드를 닫지 않고 소분류를 펼친다 */
+  if (bfGuideKey === 'call' && i === 2) { try { rkCallSubdirOpen(); } catch (eC) {} return; }
   var fn = (g.stepActs && typeof g.stepActs[i] === 'function') ? g.stepActs[i] : g.run;
   try { if (typeof rkBfGuideMark === 'function') rkBfGuideMark(bfGuideKey); } catch (eMk) {}   /* v533 — 실행으로 연 창을 닫으면 이 안내 카드를 되살린다 */
   closeBfGuide();
@@ -60358,7 +60392,12 @@ try {
               <a href="tel:01049491079" rel="noopener">상황실<em>010-4949-1079</em></a>
               <a href="tel:15994984" rel="noopener">대표번호<em>1599-4984</em></a>
             </div>
-            <!-- v536(#65934 · #65977) — 한 번만 등록해 두면 “지민 맘 전화해줘”처럼 이름으로 바로 걸린다 -->
+            <!-- v536(#66030) — 3번을 누르기 전에는 숨어 있다가 펼쳐지는 소분류 -->
+            <div class="bc-subdir" id="bc-subdir" hidden>
+              <a href="tel:01087534982" rel="noopener"><span>1. 전문상담</span><em>010-8753-4982</em></a>
+              <a href="tel:01049491079" rel="noopener"><span>2. 상황실</span><em>010-4949-1079</em></a>
+              <a href="tel:15994984" rel="noopener"><span>3. 대표번호</span><em>1599-4984</em></a>
+            </div>
             <div class="bc-import-row">
               <button type="button" class="bc-import" id="bc-import" onclick="rkContactsImport(event)"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px;margin-right:3px;"><use href="#i-person"/></svg>연락처 1회 등록</button>
               <button type="button" class="bc-vcf" id="bc-vcf" onclick="rkVcfPick()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px;margin-right:3px;"><use href="#i-doc-up"/></svg>.vcf 파일 올리기</button>
