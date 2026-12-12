@@ -57028,7 +57028,7 @@ function grpMeetPhoton(q, cb) {
   function fin(v) { if (done) return; done = true; try { cb(v || []); } catch (e) {} }
   var tm = setTimeout(function () { fin([]); }, 7000);
   try {
-    fetch('https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=6&lang=ko&bbox=124.0,33.0,132.0,39.5', { cache: 'no-store' })
+    fetch('https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=6&bbox=124.0,33.0,132.0,39.5', { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         clearTimeout(tm);
