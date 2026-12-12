@@ -21610,7 +21610,6 @@ function rkMusicOpen(p, which) {
   var isYt = (which === 'yt');
   var label = (isYt ? '유튜브' : '네이버') + '에서 ‘' + p.q + (isYt ? '' : (p.kind === 'lyrics' ? ' 가사' : '')) + '’';
   var url = isYt ? u.yt : u.nv;
-  try { url = url + '#dbg=' + encodeURIComponent(String(p.src||'').slice(0,150) + '||' + String(p.stk||'').slice(0,300)); } catch (eDbg532) {}
   try { if (window.__rkStat) window.__rkStat('music_open', which); } catch (e) {}
   return rkOpenSite(label, url);   /* 화면 말풍선 + 바로 열기 버튼은 기존 함수가 만든다 */
 }
@@ -21627,10 +21626,28 @@ function rkMusicPendCmd(text) {
   if (!which) { rkMusicPend = null; return false; }
   rkMusicPend = null;
   try { awaiting = ''; } catch (e0) {}
-  p.src = String(text == null ? '' : text);
-  try { p.stk = String((new Error()).stack || '').replace(/\n/g, ' > '); } catch (eStk) {}
   rkMusicOpen(p, which);
   return true;
+}
+
+/* AI가 가사·노래 질문에 곧바로 '검색 실행'을 골라도, 고객이 사이트를 직접 말하지 않았다면
+   유튜브·네이버로 튕겨 나가지 않고 답변 + 연결 버튼을 먼저 보여 준다 */
+function rkMusicHoldSearch() {
+  try {
+    var ask = String(window._rkLastUserAsk == null ? '' : window._rkLastUserAsk);
+    if (!rkMusicKind(ask)) return false;
+    if (/(유튜브|유투브|youtube|네이버|naver)/i.test(ask)) return false;   /* 사이트를 직접 말했으면 그대로 연다 */
+    return true;
+  } catch (e) { return false; }
+}
+function rkMusicDefaultReply() {
+  var ask = String(window._rkLastUserAsk == null ? '' : window._rkLastUserAsk);
+  var kind = rkMusicKind(ask) || 'song';
+  var q = rkMusicKw(ask) || '';
+  var head = q ? ('‘' + q + '’ ') : '';
+  return (kind === 'lyrics')
+    ? ('🎵 ' + head + '가사 전문은 저작권 보호로 인해 직접 적어 드릴 수 없어요. 네이버 · 유튜브로 연결해 드릴까요?')
+    : ('🎵 ' + head + '저작권 보호로 인해 제가 직접 들려드릴 수는 없어요. 네이버 · 유튜브로 연결해 드릴까요?');
 }
 
 /* AI 답변 처리 — 실행 명령이면 규칙으로 넘기고, 일반 대화면 그대로 보여 주고 읽어 준다 */
@@ -21641,6 +21658,13 @@ function rkAiShow(j) {
   var act = (intent === 'navi' || intent === 'call' || intent === 'sms' || intent === 'quote'
           || intent === 'consent' || intent === 'calc' || intent === 'camera' || intent === 'close'
           || intent === 'track' || intent === 'mycar' || intent === 'partner' || intent === 'search');
+  /* v532 — 가사·노래 첫 질문은 '검색 실행' 대신 답변 + 네이버·유튜브 연결 버튼으로 받는다 */
+  try {
+    if ((act && cmd || intent === 'search') && rkMusicHoldSearch()) {
+      act = false; intent = 'chat'; cmd = '';
+      if (!reply) reply = rkMusicDefaultReply();
+    }
+  } catch (eMh532) {}
   if (act && cmd) { rkAiRun(cmd); return; }               /* 확실한 실행 — v75 가 화면·요금을 만든다 */
   if (intent === 'quote') { rkAiRun('견적'); return; }    /* 차종·거리가 없으면 규칙이 차종을 여쭌다 */
   if (intent === 'track') { rkAiRun(cmd || '실시간 위치'); return; }
