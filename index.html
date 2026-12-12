@@ -13753,6 +13753,7 @@
   #adm-tabs .cr-tab { font-size: 10.5px; padding: 8px 1px; letter-spacing: -0.6px; white-space: nowrap; }
   #adm-tabs .cr-tab#adm-t-mng.on { border-color: #0f766e; background-image: linear-gradient(#f0fdfa, #ccfbf1); color: #0f766e; box-shadow: inset 0 0 0 1px rgba(15, 118, 110, .18); }
   #adm-tabs .cr-tab#adm-t-pact.on { border-color: #6d28d9; background-image: linear-gradient(#f5f3ff, #ede9fe); color: #5b21b6; box-shadow: inset 0 0 0 1px rgba(109, 40, 217, .18); }
+  #adm-tabs .cr-tab#adm-t-sys.on { border-color: #334155; background-image: linear-gradient(#f1f5f9, #e2e8f0); color: #1e293b; box-shadow: inset 0 0 0 1px rgba(51, 65, 85, .18); }
   /* v526 — 🤝 제휴 탭 */
   .adm-pact { display: flex; flex-direction: column; gap: 8px; }
   .adm-pact-hero { padding: 11px 12px; border-radius: 13px; border: 1.6px solid #ddd6fe; background-image: linear-gradient(#f5f3ff, #eef2ff); }
@@ -13778,6 +13779,25 @@
   .adm-pact-acts button { padding: 11px 6px; border: none; border-radius: 11px; font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer; background-image: linear-gradient(#7c3aed, #6d28d9); color: #fff; letter-spacing: -.3px; }
   .adm-pact-acts button.go { background-image: linear-gradient(#0f766e, #115e59); }
   .adm-pact-note { margin: 0; font-size: 10px; font-weight: 800; color: #64748b; line-height: 1.55; word-break: keep-all; }
+  /* ══ v526 — ⚙️ 프로그램 탭 ══ */
+  .adm-sys { display: flex; flex-direction: column; gap: 8px; }
+  .adm-sys-hero { padding: 11px 12px; border-radius: 13px; border: 1.6px solid #cbd5e1; background-image: linear-gradient(#f8fafc, #eef2f7); }
+  .adm-sys-hero b { display: block; font-size: 13px; font-weight: 900; color: #0f172a; letter-spacing: -.3px; }
+  .adm-sys-hero span { display: block; margin-top: 3px; font-size: 10.5px; font-weight: 700; color: #334155; line-height: 1.55; word-break: keep-all; }
+  .adm-sys-sec { border: 1.5px solid #e2e8f0; border-radius: 13px; background: #fff; overflow: hidden; }
+  .adm-sys-sh { padding: 9px 11px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-size: 11.5px; font-weight: 900; color: #1e293b; letter-spacing: -.3px; }
+  .adm-sys-row { display: flex; flex-direction: column; gap: 1px; padding: 8px 11px; border-bottom: 1px dashed #eef2f7; }
+  .adm-sys-row:last-child { border-bottom: none; }
+  .adm-sys-row b { font-size: 11.5px; font-weight: 900; color: #0f172a; }
+  .adm-sys-row a { font-size: 10.5px; font-weight: 800; color: #1d4ed8; text-decoration: none; word-break: break-all; }
+  .adm-sys-row span { font-size: 10px; font-weight: 700; color: #64748b; line-height: 1.5; }
+  .adm-sys-step { padding: 8px 11px; border-bottom: 1px dashed #eef2f7; }
+  .adm-sys-step:last-child { border-bottom: none; }
+  .adm-sys-step b { display: block; font-size: 11.5px; font-weight: 900; color: #0f172a; }
+  .adm-sys-step span { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 700; color: #475569; line-height: 1.55; word-break: keep-all; }
+  .adm-sys-warn { padding: 9px 11px; font-size: 10.5px; font-weight: 800; color: #92400e; background: #fffbeb; line-height: 1.6; word-break: keep-all; }
+  .adm-sys-acts button { width: 100%; padding: 11px 6px; border: none; border-radius: 11px; font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer; background-image: linear-gradient(#334155, #1e293b); color: #fff; letter-spacing: -.3px; }
+  .adm-sys-note { margin: 0; font-size: 10px; font-weight: 800; color: #94a3b8; }
   .adm-pact-ours { border-color: #a7f3d0; box-shadow: 0 0 0 2px rgba(16, 185, 129, .10); }
   .adm-pact-ours .adm-pact-sh { background-image: linear-gradient(#ecfdf5, #f0fdfa); color: #065f46; border-bottom-color: #a7f3d0; }
   .adm-pact-sum2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 9px 11px 4px; }
@@ -14553,6 +14573,7 @@
               <li><b>🛡️ 자격·보험 증빙 체크</b> — 가입할 때 <b>운송사업허가(영업용) · 화물운송종사자격증 · 배상책임보험 가입</b>을 체크해 저장하고, [📋 명부]의 규모 요약·카드·제휴용 복사·CSV 에 보유 현황으로 함께 나옵니다.</li>
               <li><b>🤝 관리자 [🤝 제휴] 탭 (여덟 번째)</b> — 보험사 가맹점 실제 기준 체크리스트 · 렉카연대(본사) 준비·강점(일반과세 전환·업종 정정 12/15, 관제·정보제공 대행 구분, 명부 실데이터, 24시 앱 전산) · 주요 창구(DB CNS 프로미·KB손해사정·삼성화재·현대해상·마스타)를 한 화면에 모으고 <b>[📋 제휴 요약 복사]</b>로 바로 보냅니다. KV 추가 호출 없이 [📋 명부]에 쌓인 수치만 씁니다.</li>
               <li><b>📄 보험사 제출 서류 6종 체크</b> — <b>가입 필수 2종</b>(사업자등록증명원·차량등록증 사본)은 비면 저장이 안 되고, <b>[보험사 제휴용 · 해당 시 선택]</b> 4종(화물운송종사자격증·운송사업허가증·배상책임보험 가입증명서·운전경력증명서)은 보유한 사람만 체크합니다. [📋 명부]에서 <b>🤝 제휴 가능 / 일반 회원</b>으로 갈려 보이고 카드·요약·CSV에 <b>서류 X/6</b>이 나옵니다(사진 원본은 폰에만, 서버에는 표시만).</li>
+              <li><b>⚙️ 관리자 [⚙️ 프로그램] 탭 (마지막)</b> — 24시 앱·홈페이지 소스, Cloudflare Workers·Play Console 주소와 <b>화면 수정 → sw.js 버전 +1 → 푸시</b> 순서, 서버 배포, 비밀값 보관 원칙, 인수인계, 되돌리기를 한 화면에 정리했습니다(비밀번호·키 값은 넣지 않음).</li>
             </ul>
           </div>
         </section>
@@ -15881,7 +15902,7 @@ var RK_GUIDE_105 = [
   ['법인·관리', '💰 정산 · 자동 알림 (업체 청구 / 기사 지급 · 지급완료 결재)', '관리자 [💰 정산] 탭에서 출동·배차 건마다 업체 청구(공급가+부가세 10%)와 기사 지급(지급액−수수료=실지급액)을 계산합니다. [🚚 지급완료(결재)]를 누르면 기사님 화면에 💸 정산 완료 배너가 뜨고, 문자·메일로 세금계산서 발행을 부탁합니다. 도해 그림과 순서를 보여 드립니다.', 'bf:settle'],
   ['법인·관리', '📸 기사 현장 사진 → 거래처 ERP · 관리자 창에서 확인', '기사님이 위치공유 링크(?flshare=1)에서 차량·현장·기타 사진을 올리면 서버에 회사코드·차량번호별로 저장됩니다. 거래처 ERP는 items[].photos(썸네일)와 /api/fleet/photo(원본)로 받고, 사장님 관리자 창 ERP·배차내역·정산 카드에서도 썸네일·확대로 봅니다.', 'bf:drvphoto'],
   ['법인·관리', '📧 이메일 · 🏦 계좌(사업자/일반) 등록 — 정산 입금·세금계산서', '출동업체 등록의 출동회원 칸에서 계좌 구분(사업자/일반)·은행·계좌번호·예금주와 세금계산서 이메일을 넣고, 법인·물류는 회사 정보에 이메일을 저장합니다. 정산 탭에서 [📋 계좌 복사]로 바로 입금합니다. 계좌·이메일은 사장님만 봅니다.', 'bf:mailbank'],
-  ['법인·관리', '🔐 관리자 8탭 — 사고제보 · 출동업체 · 배차내역 · ERP · 🛡️ 전국관제 · 💰 정산 · 📋 명부 · 🤝 제휴', '앱 맨 아래 [🔐 렉카연대 관리자]에 4984를 한 번 넣으면 여덟 탭이 열립니다. [🛡️ 전국관제]에서 전국 17개 시·도 인원·업종 필터·지도·강제 제어를, [📋 명부]에서 네트워크 규모·업체·기사 명부와 제휴용 복사·CSV를, [🤝 제휴]에서 보험사 가맹점 기준·본사 준비 현황·주요 창구를 한 화면에서 씁니다.', 'fn:openAdminSheet'],
+  ['법인·관리', '🔐 관리자 9탭 — 사고제보 · 출동업체 · 배차내역 · ERP · 🛡️ 전국관제 · 💰 정산 · 📋 명부 · 🤝 제휴 · ⚙️ 프로그램', '앱 맨 아래 [🔐 렉카연대 관리자]에 4984를 한 번 넣으면 아름 탭이 열립니다. [🛡️ 전국관제]에서 전국 17개 시·도 인원·업종 필터·지도·강제 제어를, [📋 명부]에서 네트워크 규모·명부와 제휴용 복사·CSV를, [🤝 제휴]에서 보험사 기준·본사 준비 현황·창구를, [⚙️ 프로그램]에서 소스·배포 구조와 업데이트·인수인계 순서를 봅니다.', 'fn:openAdminSheet'],
   ['법인·관리', '🤝 제휴 — 보험사 가맹점 기준 · 본사 준비 · 주요 창구', '관리자 [🤝 제휴] 탭에서 보험사 가맹점이 실제로 보는 기준(화물운송종사자격증·운송사업허가증, 배상책임/이행보증보험, 대표자 소유 언더리프트·셀프로더, 표준 사진·전산 연동, 6개월 시범 계약)과 렉카연대 준비 현황(일반과세 전환·업종 정정 12/15, 관제·정보제공 대행 구분, 명부 실데이터 집계, 24시 앱 전산), 주요 창구(DB CNS 프로미·KB손해사정·삼성화재·현대해상·마스타)를 보고 [📋 제휴 요약 복사]로 바로 보냅니다.', 'fn:rkPactOpen'],
   ['법인·관리', '📋 명부 — 보험사·물류 제휴용 네트워크 규모 · 명부 내보내기', '관리자 창 [📋 명부] 탭 위쪽에 총 등록 업체·기사 수, 운행차량 합계 대수, 🤝 제휴 가능/일반 회원, 업종 대분류별·지역(시·도)별 분포, 🛡️ 자격·보험(운송사업허가·화물운송종사자격증·배상책임보험) 보유 인원, 📄 보험사 서류 X/6 구비가 모입니다. 아래에서 제휴 구분·업종 대분류→세부 업종·지역·검색으로 좁혀 카드로 보고, [📄 제휴용 명부 복사]·[📥 CSV 내보내기]로 계좌번호를 뺀 명부를 바로 제출합니다.', 'fn:rkMngOpen'],
   ['대화·음성', '🗣️ 앱 사용법을 말로 물어보기 (화면 + 음성 설명)', '“카메라 실행방법 알려줘”·“모임방 어떻게 써?”·“ERP 연동이 뭐야?”·“우리 앱 사용법 알려줘”처럼 물으면 그 기능의 사용방법 카드를 띄우고 소리로 또렷하게 설명합니다. 글로 적어 물어도 똑같이 안내합니다.', 'ask:카메라 실행방법 알려줘'],
@@ -16825,6 +16846,8 @@ function bfgFeedback() {
         <button type="button" class="cr-tab" id="adm-t-mng" onclick="admTab('mng')">📋 명부</button>
         <!-- v526 — 🤝 제휴 : 보험사 가맹점 기준·본사 준비·주요 창구 요약 -->
         <button type="button" class="cr-tab" id="adm-t-pact" onclick="admTab('pact')">🤝 제휴</button>
+        <!-- v526 — ⚙️ 프로그램 : 소스·배포 구조·업데이트/인수인계 순서(비밀값 없음) -->
+        <button type="button" class="cr-tab" id="adm-t-sys" onclick="admTab('sys')">⚙️ 프로그램</button>
       </div>
       <div id="adm-list" style="display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;padding-bottom:6px;"></div>
       <button type="button" onclick="admLogout()" style="margin-top:8px;width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">🔒 잠그기 (키 지우기)</button>
@@ -48747,7 +48770,7 @@ try { window.admReload = admReload; } catch (eAR) {}
 
 function admTab(which) {
   admState.tab = which || 'tip';
-  var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle', 'mng', 'pact'];
+  var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle', 'mng', 'pact', 'sys'];
   for (var i = 0; i < ts.length; i++) {
     var b = custE('adm-t-' + ts[i]);
     if (b) b.classList.toggle('on', ts[i] === admState.tab);
@@ -48940,6 +48963,7 @@ function admLoad() {
   if (tabNow === 'settle') { try { dspEmbedHost(false); } catch (eSt0) {} admSettleRender(list); return; }
   if (tabNow === 'mng') { try { dspEmbedHost(false); } catch (eMng0) {} admMngRender(list); return; }
   if (tabNow === 'pact') { try { dspEmbedHost(false); } catch (ePact0) {} admPactRender(list); return; }
+  if (tabNow === 'sys') { try { dspEmbedHost(false); } catch (eSys0) {} admSysRender(list); return; }
   try { if (typeof dspEmbedHost === 'function') dspEmbedHost(false); } catch (eOut) {}
   list.innerHTML = '<div style="padding:16px;text-align:center;color:#64748b;font-weight:800;">불러오는 중…</div>';
   var ep = admState.tab === 'prt' ? '/api/partner/list'
@@ -49531,6 +49555,87 @@ function rkPactOpen() {
   return true;
 }
 try { window.admPactRender = admPactRender; window.admPactCopy = admPactCopy; window.rkPactOpen = rkPactOpen; } catch (ePactX) {}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v526 — ⚙️ 프로그램 (소스·배포 구조 · 업데이트/인수인계 순서)
+   · 화면에는 주소·절차만 적는다. 비밀번호·API 키·토큰·DISPATCH_KEY 실제 값은 넣지 않는다.
+   · 서버 호출 없음(정적 안내).
+   ══════════════════════════════════════════════════════════════════════════ */
+var ADM_SYS_LINKS = [
+  { k: '24시 앱 소스', url: 'https://github.com/mokis6440-hue/rekka-24h', note: 'index.html · sw.js · privacy/terms · 이미지' },
+  { k: '공식 홈페이지 소스', url: 'https://github.com/mokis6440-hue/mokis6440-hue.github.io', note: 'wreckcar.uriweb.kr 루트·검색 소유확인·사이트맵' },
+  { k: 'Cloudflare Workers', url: 'https://dash.cloudflare.com', note: 'rekka-ai-proxy(AI·공용 디렉토리) · rekka-fleet(관제·ERP·정산·명부)' },
+  { k: 'Google Play Console', url: 'https://play.google.com/console', note: 'kr.rekka24h.app · 업데이트 제출·비공개 테스트' }
+];
+function admSysRender(list) {
+  var el = list || custE('adm-list');
+  if (!el) return;
+  var lk = '';
+  for (var i = 0; i < ADM_SYS_LINKS.length; i++) {
+    lk += '<div class="adm-sys-row"><b>' + admEsc(ADM_SYS_LINKS[i].k) + '</b>'
+      + '<a href="' + ADM_SYS_LINKS[i].url + '" target="_blank" rel="noopener">' + admEsc(ADM_SYS_LINKS[i].url.replace('https://', '')) + '</a>'
+      + '<span>' + admEsc(ADM_SYS_LINKS[i].note) + '</span></div>';
+  }
+  el.innerHTML =
+      '<div class="adm-sys">'
+    + '<div class="adm-sys-hero"><b>⚙️ 프로그램 구조 · 업데이트 방법</b>'
+    + '<span>이 화면만 보면 다른 사람(AI 포함)에게 맡겨도 그대로 이어서 고칠 수 있게 정리했습니다. <b>비밀번호·API 키·토큰은 이 화면에 넣지 않습니다.</b></span></div>'
+
+    + '<div class="adm-sys-sec"><div class="adm-sys-sh">🗂️ 소스·배포 구조</div>' + lk + '</div>'
+
+    + '<div class="adm-sys-sec"><div class="adm-sys-sh">🔄 이든 없이 업데이트하는 순서</div>'
+    + '<div class="adm-sys-step"><b>① 화면·기능 수정</b><span>GitHub `mokis6440-hue/rekka-24h` 에서 <b>index.html</b> 을 고치고, <b>sw.js 의 CACHE = rekka-24h-vNNN</b> 숫자를 +1 로 올려 함께 커밋·푸시합니다. 푸시하면 GitHub Pages(웹)와 홈화면 앱은 <b>자동 반영</b>되고, 플레이스토어 앱은 다음 업데이트 제출 때 같은 화면이 들어갑니다.</span></div>'
+    + '<div class="adm-sys-step"><b>② 서버(Cloudflare Worker) 수정</b><span>Cloudflare 대시보드 → Workers 에서 코드 편집 후 Deploy, 또는 내 PC에서 <b>wrangler deploy</b>. 바꿀 때는 <b>먼저 테스트용 경로</b>로 확인하고 본주소를 바꿉니다.</span></div>'
+    + '<div class="adm-sys-step"><b>③ 비밀값(키·토큰)</b><span>키는 저장소·앱 화면에 넣지 않고 <b>Cloudflare Worker 의 Secret</b> 또는 내 PC의 <b>.secrets 폴더</b>에만 둡니다. 새 개발자에게는 키 값을 주지 않고 <b>저장소 권한만</b> 열어 주면 됩니다.</span></div>'
+    + '<div class="adm-sys-step"><b>④ 다른 개발자·AI에 맡길 때</b><span>GitHub 저장소 <b>Collaborator</b> 로 초대하면 즉시 이어서 개발할 수 있습니다. 이 화면의 [📋 구조·인수인계 복사]를 같이 보내면 설명 시간이 줄어듭니다.</span></div>'
+    + '<div class="adm-sys-step"><b>⑤ 문제 생겼을 때 되돌리기</b><span>GitHub 커밋 기록에서 직전 정상 커밋을 확인해 되돌리기(revert)하면 화면이 원래대로 돌아옵니다. 서버는 Cloudflare 의 이전 버전(Deployments)으로 되돌립니다.</span></div></div>'
+
+    + '<div class="adm-sys-sec"><div class="adm-sys-sh">🔐 꼭 지켜야 할 것</div>'
+    + '<div class="adm-sys-warn">• 비밀번호·API 키·토큰·DISPATCH_KEY 실제 값은 앱 화면·깃허브·문서 어디에도 적지 않습니다.<br>'
+    + '• 관리자 PIN 은 이 화면에 적지 않습니다(사장님만 보관).<br>'
+    + '• 고객 개인정보(계좌·연락처)는 공용 목록·홍보 페이지에 울리지 않도록 지금처럼 따로 보관합니다.</div></div>'
+
+    + '<div class="adm-sys-acts"><button type="button" onclick="admSysCopy()">📋 프로그램 구조·인수인계 복사</button></div>'
+    + '<p class="adm-sys-note">📌 이 화면은 안내만 보여 주며 서버를 호출하지 않습니다.</p>'
+    + '</div>';
+}
+function admSysText() {
+  var L = ['[렉카연대 24시 앱 — 프로그램 구조 · 인수인계]', '기준 ' + admMngStamp(), '', '■ 소스·배포']; 
+  for (var i = 0; i < ADM_SYS_LINKS.length; i++) L.push('· ' + ADM_SYS_LINKS[i].k + ' — ' + ADM_SYS_LINKS[i].url + ' (' + ADM_SYS_LINKS[i].note + ')');
+  L.push('', '■ 업데이트 순서',
+    '1) 화면·기능: GitHub rekka-24h 저장소에서 index.html 수정 → sw.js CACHE 버전 +1(rekka-24h-vNNN) → 커밋·푸시(웹·홈화면 앱 자동 반영, 플레이스토어 앱은 다음 제출 때 반영)',
+    '2) 서버: Cloudflare Workers 대시보드에서 편집·Deploy 또는 wrangler deploy (rekka-ai-proxy · rekka-fleet)',
+    '3) 비밀값: 저장소·앱에 넣지 않고 Cloudflare Worker Secret 또는 PC의 .secrets 폴더에만 보관',
+    '4) 인수인계: GitHub 저장소 Collaborator 초대 → 저장소 권한만으로 바로 개발 가능(키 값은 전달하지 않음)',
+    '5) 되돌리기: GitHub 커밋 revert / Cloudflare Deployments 이전 버전',
+    '', '■ 보안',
+    '· 비밀번호·API 키·토큰·DISPATCH_KEY 실제 값을 문서·화면·깃허브에 적지 않습니다.',
+    '· 관리자 PIN 은 사장님만 보관합니다.', '');
+  L.push('문의 렉카연대 1599-4984');
+  return L.join('\n');
+}
+function admSysCopy() {
+  var txt = admSysText();
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { setToast('📋 프로그램 구조·인수인계를 복사했습니다.'); },
+        function () { admMngCopyFallback(txt); });
+      return;
+    }
+  } catch (e) {}
+  admMngCopyFallback(txt);
+}
+function rkSysOpen() {
+  try {
+    window._rkAdminWant = 'sys';
+    window._rkSettleWant = false;
+    if (typeof openAdminSheet === 'function') openAdminSheet();
+    if (typeof admKey === 'function' && admKey()) { try { admTab('sys'); } catch (e) {} }
+    else setToast('⚙️ 프로그램 — 관리자 키(4984)를 넣으면 바로 열립니다.');
+  } catch (e2) {}
+  return true;
+}
+try { window.admSysRender = admSysRender; window.admSysCopy = admSysCopy; window.rkSysOpen = rkSysOpen; } catch (eSysX) {}
 
 /* ══════════════════════════════════════════════════════════════════════════
    v523 — 📸 기사 현장 사진(ERP·배차내역·정산) · 💰 정산(업체 청구 / 기사 지급)
