@@ -14700,6 +14700,8 @@
   .rkn-now .rk-ico { width: 17px; height: 17px; }
 
   /* ── v534 — 첫 화면 가운데 알약: '위치기반(현위치)' 한 줄 고정 ── */
+  .lang-tx .rk-lang-ico { display: inline-block; vertical-align: -1.5px; margin-right: 2px; color: #4f46e5; }
+  .rk-ico-in { display: inline-block; width: 13px; height: 13px; margin-right: 3px; vertical-align: -2px; }
   #rk-geo-btn .rkg-tx { font-size: .96em; letter-spacing: -.55px; }
   @media (max-width: 359px) {
     #rk-geo-btn .rkg-tx { font-size: .9em; letter-spacing: -.7px; }
@@ -15449,7 +15451,7 @@
       <button type="submit" id="v-send" class="ask-send" aria-label="카메라 촬영 및 직접입력 전송" onclick="if(!String(document.getElementById('v-input').value||'').trim()){event.preventDefault();togglePhotoMenu(event);}"><span class="cam-ico" aria-hidden="true"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></span><span class="ask-send-sub">Enter</span></button>
     </form>
     <div class="lang-line" role="group" aria-label="외국어 자동번역">
-      <button type="button" class="lang-tap" onclick="try{rkTrOpen()}catch(e){}" aria-label="외국인 통역 — 전체화면 양방향 통역 창 열기"><span class="lang-tx">🌐 <b>English | 中文 | 日本語 | Tiếng Việt</b></span></button>
+      <button type="button" class="lang-tap" onclick="try{rkTrOpen()}catch(e){}" aria-label="외국인 통역 — 전체화면 양방향 통역 창 열기"><span class="lang-tx"><svg class="rk-ico rk-lang-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg><b>English | 中文 | 日本語 | Tiếng Việt</b></span></button>
       <!-- ══ v529 — 📷 카메라 버튼: Auto Translate 바로 왼쪽(입력창 하단 줄). 누르면 바로 카메라 ══ -->
       <button type="button" class="lang-cam" id="rk-lang-cam-btn" onclick="rkCamOpen('photo')" aria-label="카메라 열기 — 사진·동영상 촬영">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 8.4h2.7l1.3-2.1h6.8l1.3 2.1h2.7c.8 0 1.4.6 1.4 1.4v7.2c0 .8-.6 1.4-1.4 1.4H3.6c-.8 0-1.4-.6-1.4-1.4V9.8c0-.8.6-1.4 1.4-1.4z"/><circle cx="12" cy="13.1" r="3.2"/></svg>
@@ -16424,7 +16426,7 @@
       <i aria-hidden="true">·</i>
       <button type="button" onclick="openAdminSheet()" aria-label="관리자 전용 창 열기 — 관리자 키 입력" class="rk-adm-foot-btn" style="background:#fff;border:2px solid #2563eb;border-radius:9px;padding:6px 12px;min-height:34px;margin:0 2px;font:inherit;font-weight:900;color:#1d4ed8;cursor:pointer;box-shadow:0 0 0 2px rgba(37,99,235,.15),0 2px 6px rgba(37,99,235,.22);">관리자</button>
       <i aria-hidden="true">·</i>
-      <button type="button" id="rk-refresh-btn" onclick="rkHardRefresh()" style="background:none;border:none;padding:0;margin:0;font:inherit;color:#2563eb;font-weight:700;cursor:pointer;">🔄 새로고침</button>
+      <button type="button" id="rk-refresh-btn" onclick="rkHardRefresh()" style="background:none;border:none;padding:0;margin:0;font:inherit;color:#2563eb;font-weight:700;cursor:pointer;"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>새로고침</button>
     </div>
     </div>
   </section>
@@ -18562,7 +18564,7 @@ function bfgFeedback() {
             <button type="button" class="rg-mtoggle" id="dsp-list-tg" onclick="dspListToggle()" aria-expanded="true" aria-controls="dsp-list"><span class="mt-ico" aria-hidden="true">📋</span><span class="mt-txt" id="dsp-list-tx">기사·출동업체 명단 접기</span><span class="mt-arw" aria-hidden="true">▼</span></button>
             <div class="dsp-list" id="dsp-list"></div>
             <div class="dsp-foot">
-              <button type="button" onclick="dspReload()">🔄 새로고침</button>
+              <button type="button" onclick="dspReload()"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>새로고침</button>
               <button type="button" onclick="dspPinChange()">🔑 PIN 변경</button>
               <button type="button" onclick="dspLogout()">나가기</button>
             </div>
@@ -19038,7 +19040,7 @@ function bfgFeedback() {
     <div id="fl-main" hidden>
       <div class="fl-head">
         <span class="fh-co"><b id="fl-co-name">회사</b><span id="fl-co-code">코드</span></span>
-        <button type="button" class="fl-mini" onclick="flRefresh(true)">🔄 새로고침</button>
+        <button type="button" class="fl-mini" onclick="flRefresh(true)"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>새로고침</button>
         <button type="button" class="fl-mini warn" onclick="flLogout()">🚪 나가기</button>
       </div>
       <details class="fl-prof" id="fl-prof">
@@ -19217,7 +19219,7 @@ function bfgFeedback() {
     <div id="fl-map" hidden>
       <div class="fl-acts" style="margin-bottom:6px">
         <button type="button" class="fl-act" onclick="flMapClose()">← 차량 목록</button>
-        <button type="button" class="fl-act" onclick="flMapRefresh(true)">🔄 위치 새로고침</button>
+        <button type="button" class="fl-act" onclick="flMapRefresh(true)"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>위치 새로고침</button>
       </div>
       <div class="fl-h" style="margin:2px 0 4px"><b>📡 소속 기사 관제</b><span id="flm-upd">—</span></div>
       <p class="rg-sub" style="margin:0 0 6px;">우리 회사 차량 <b>전부</b>의 위치를 한 화면에서 봅니다. 기사별 <b>위치공유 ON/OFF</b>와 고유 링크를 보내고, 사고 난 차는 <b>4단계 버튼</b>으로 바로 처리하세요. <b>일반 개인 고객은 나오지 않습니다.</b></p>
