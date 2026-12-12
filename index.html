@@ -15923,10 +15923,10 @@
           <span class="rmp-ttl">🎙️ 어떤 모드로 말할까요?</span>
           <button type="button" class="rmp-x" id="rmp-x" onclick="rkModePanelClose()" aria-label="모드 선택 창 닫기">✕</button>
         </div>
-        <span class="rmp-sub">일상모드는 맛집·노래·지명 같은 보통 질문에 답하고, 견인모드는 사고·고장·견인·요금을 빠르게 안내합니다. 고르면 바로 음성 대화가 시작됩니다.</span>
+        <span class="rmp-sub">일상모드는 맛집·노래·지명 같은 보통 질문에 답하고, 견인차모드는 사고·고장·견인·정비·긴급출동(배터리·타이어·잠금)·요금을 빠르게 안내합니다. 고르면 바로 음성 대화가 시작됩니다.</span>
         <div class="rmp-btns">
           <button type="button" class="rmp-btn on" id="rmp-daily" onclick="return rkModePanelPick(event,'daily')"><b>1. 일상모드</b><em>반응형 대화 · 질문 · 맛집 · 노래 · 번역</em></button>
-          <button type="button" class="rmp-btn" id="rmp-tow" onclick="return rkModePanelPick(event,'tow')"><b>2. 견인차모드</b><em>사고 · 고장 · 견인 · 요금</em></button>
+          <button type="button" class="rmp-btn" id="rmp-tow" onclick="return rkModePanelPick(event,'tow')"><b>2. 견인차모드</b><em>사고 · 고장 · 견인 · 정비 · 긴급출동 · 요금</em></button>
         </div>
       </div>
     </div>
@@ -65801,7 +65801,7 @@ function rkModePanelToggle(why) {
    · 방금 한 인사는 에코 목록에 미리 넣고 잠금다 — 마이크로 되돌아와 입력칸에 찍히지 않게. */
 var RK_MODE_HELLO = {
   daily: '일상모드 시작합니다. 편하게 말씀해 주세요.',
-  tow: '견인차모드입니다. 위치와 차량을 말씀해 주세요.'
+  tow: '견인차모드입니다. 사고·고장·긴급출동·정비까지, 위치와 차량을 말씀해 주세요.'
 };
 function rkModeSayHello(m) {
   var txt = RK_MODE_HELLO[(m === 'tow') ? 'tow' : 'daily'];
@@ -65826,7 +65826,7 @@ function rkModePanelPick(ev, m) {
   rkModeSet(m, true);
   rkModePanelClose();
   try { rkModeSayHello(m); } catch (eHi) {}       /* v538(#66945) — 침묵 대신 짧은 인사 */
-  try { setToast(m === 'tow' ? '🚛 견인차모드입니다. 위치와 차량을 말씀해 주세요.' : '💬 일상모드 시작합니다. 편하게 말씀해 주세요.'); } catch (e1) {}
+  try { setToast((m === 'tow' ? '🚛 ' : '💬 ') + RK_MODE_HELLO[(m === 'tow') ? 'tow' : 'daily']); } catch (e1) {}
   rkModeStartVoice();
   return false;
 }
