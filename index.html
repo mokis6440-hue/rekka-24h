@@ -14028,9 +14028,11 @@
     font-size: 11.5px; font-weight: 800; color: #9f1239; line-height: 1.55; word-break: keep-all; }
 
   /* ══════════════════════════════════════════════════════════════════════════
-     v527 — 첫 화면 한 줄: [👤 볼륨 − n% +]  …  📍 위치기반  …  [🎙️ 음성으로 실행][📷]
-     · 볼륨 알약은 왼쪽 끝, 음성 알약 + 원형 카메라는 오른쪽 끝으로 벌리고
-       가운데 📍 위치기반 핀 버튼은 행 한가운데에 절대 위치로 고정한다.
+     v529 — 첫 화면 한 줄: [👤 볼륨 − n% +]  …  [📍 위치기반]  …  [🎙️ 음성으로 실행]
+     · 볼륨 알약은 왼쪽 끝, 음성 알약은 오른쪽 끝으로 벌리고
+       가운데 [📍 위치기반] 버튼은 행 한가운데에 고정한다(양쪽 알약과 같은 높이·가로 한 줄).
+     · v529 에서 원형 📷 카메라 버튼은 이 줄에서 빼서 입력창 아래 외국어 줄
+       (Auto Translate 왼쪽)로 옮겼다 — 어떤 폭에서도 잘리지 않는다.
      · 행 전체 글자 크기를 화면 폭에 맞춰 줄이고(clamp) 모든 치수를 em 으로 잡아
        320px 폰부터 PC 1440px 까지 한 줄에서 넘치거나 글자가 꺾이지 않게 한다.
      ══════════════════════════════════════════════════════════════════════════ */
@@ -14069,19 +14071,19 @@
   .rk-hf-row .rk-vvol-pill .tv-vbtn { width: 1.9em; height: 1.9em; font-size: 1.05em; }
   .rk-hf-row .rk-vvol-pill .tv-pct { font-size: max(.94em, 9px); min-width: 2.5em; white-space: nowrap; }
 
-  /* ── 가운데: 📍 핀 + 아래 작은 글씨 '위치기반' ── */
+  /* ── 가운데: 📍 핀 + '위치기반' 가로 한 줄 (v529 — 양쪽 알약과 같은 높이) ── */
   .rk-hf-row .rk-geo-btn {
     position: relative;
     flex: 0 0 auto;
     z-index: 3;
     display: inline-flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: .06em;
-    height: 3.3em;
-    min-width: 3.4em;
-    padding: .16em .45em .2em;
+    gap: .3em;
+    height: 2.75em;
+    min-width: 0;
+    padding: 0 .55em;
     box-sizing: border-box;
     border-radius: 1.15em;
     border: 1.5px solid #93c5fd;
@@ -14100,17 +14102,18 @@
   }
   .rk-hf-row .rk-geo-btn .rkg-pin {
     display: block;
-    width: max(1.15em, 13px);
-    height: max(1.15em, 13px);
+    flex: 0 0 auto;
+    width: max(1.05em, 12px);
+    height: max(1.05em, 12px);
     line-height: 0;
     filter: drop-shadow(0 1px 1px rgba(37, 99, 235, .3));
   }
   .rk-hf-row .rk-geo-btn .rkg-pin svg { display: block; width: 100%; height: 100%; }
   .rk-hf-row .rk-geo-btn .rkg-tx {
     display: block;
-    font-size: max(.74em, 8px);
-    line-height: 1.1;
-    letter-spacing: -.4px;
+    font-size: 1em;
+    line-height: 1;
+    letter-spacing: -.3px;
     color: #0369a1;
     white-space: nowrap;
   }
@@ -14138,27 +14141,30 @@
   .act-row .rk-hf-row .act-handsfree .hf-sw i { width: .88em; height: .88em; }
   .act-row .rk-hf-row .act-handsfree.on .hf-sw i { transform: translateX(.88em); }
 
-  /* ── 오른쪽 끝: 📷 원형 카메라 버튼 ── */
-  .act-row .rk-hf-row .rk-cam-btn {
+  /* ── v529 — 📷 카메라 버튼은 상단 줄에서 빼고 입력창 아래 외국어 줄(Auto Translate 왼쪽)로 ── */
+  .lang-line .lang-cam {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.7em;
-    height: 2.7em;
-    padding: 0;
     flex: 0 0 auto;
-    font-size: 1em;
+    width: 21px;
+    height: 21px;
+    padding: 0;
+    margin: 0;
+    border: 1px solid #bfdbfe;
     border-radius: 50%;
-    border: 1.5px solid #bfdbfe;
     background-color: transparent;
     background-image: linear-gradient(150deg, #f0f9ff 0%, #ffffff 55%, #f5f3ff 100%);
     color: #1d4ed8;
-    box-shadow: 0 2px 9px rgba(37, 99, 235, .18);
+    box-shadow: 0 1px 4px rgba(37, 99, 235, .2);
+    font-family: inherit;
+    line-height: 0;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    transition: transform .12s ease; 
   }
-  .rk-cam-btn svg { display: block; width: 1.45em; height: 1.45em; }
-  .rk-cam-btn:active { transform: scale(.93); background-image: linear-gradient(150deg, #dbeafe, #e0f2fe); }
+  .lang-line .lang-cam svg { display: block; width: 12.5px; height: 12.5px; }
+  .lang-line .lang-cam:active { transform: scale(.92); background-image: linear-gradient(150deg, #dbeafe, #e0f2fe); }
 
   /* ── 좁은 폰: 상태 글씨(꺼짐)를 빼고 여백을 줄인다 ── */
   @media (max-width: 430px) {
@@ -14172,7 +14178,8 @@
     .rk-hf-row .rk-vvol-pill .rk-vvol-ic { display: none; }
     .rk-hf-row .rk-vvol-pill .rk-vvol-wave { display: none; }
     .rk-hf-row .rk-vvol-pill { padding: 0 .36em; }
-    .rk-hf-row .rk-geo-btn { min-width: 3.2em; padding: .16em .4em .2em; }
+    .rk-hf-row .rk-geo-btn { padding: 0 .42em; gap: .24em; }
+    .rk-hf-row .rk-geo-btn .rkg-tx { font-size: max(.92em, 8.5px); }
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -14948,10 +14955,7 @@
         </button>
         <div class="rk-hf-r">
           <button type="button" class="act-handsfree" id="rk-hf-btn" onclick="rkHfToggle()" aria-pressed="false" aria-label="음성으로 실행 꺼짐 — 눌러서 켜기"><span class="hf-ic" aria-hidden="true">🎙️</span><span class="hf-tx">음성으로 실행</span><span class="hf-tx-s" aria-hidden="true">음성실행</span><span class="hf-st" aria-hidden="true">꺼짐</span><span class="hf-sw" aria-hidden="true"><i></i></span></button>
-          <!-- ══ v527 — 📷 카메라: 긴 글씨 대신 동그란 원 버튼(누르면 바로 카메라) ══ -->
-          <button type="button" class="rk-cam-btn" id="rk-cam-btn" onclick="rkCamOpen('photo')" aria-label="카메라 열기 — 사진·동영상 촬영">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 8.4h2.7l1.3-2.1h6.8l1.3 2.1h2.7c.8 0 1.4.6 1.4 1.4v7.2c0 .8-.6 1.4-1.4 1.4H3.6c-.8 0-1.4-.6-1.4-1.4V9.8c0-.8.6-1.4 1.4-1.4z"/><circle cx="12" cy="13.1" r="3.2"/></svg>
-          </button>
+          <!-- v529 — 📷 원형 카메라 버튼은 이 줄에서 빼서 입력창 아래 외국어 줄(Auto Translate 왼쪽)로 옮김 -->
         </div>
       </div>
       <!-- ══ v67(#28975 · #28977 · #28980) 🟢 상담 막대 — '실시간 반응형 이제 말로 다한다' + 오른쪽 끝 동그란 사람 말하는 아이콘 1줄 ══ -->
@@ -14978,6 +14982,10 @@
     </form>
     <div class="lang-line" role="group" aria-label="외국어 자동번역">
       <button type="button" class="lang-tap" onclick="try{rkTrOpen()}catch(e){}" aria-label="외국인 통역 — 전체화면 양방향 통역 창 열기"><span class="lang-tx">🌐 <b>English | 中文 | 日本語 | Tiếng Việt</b></span></button>
+      <!-- ══ v529 — 📷 카메라 버튼: Auto Translate 바로 왼쪽(입력창 하단 줄). 누르면 바로 카메라 ══ -->
+      <button type="button" class="lang-cam" id="rk-lang-cam-btn" onclick="rkCamOpen('photo')" aria-label="카메라 열기 — 사진·동영상 촬영">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 8.4h2.7l1.3-2.1h6.8l1.3 2.1h2.7c.8 0 1.4.6 1.4 1.4v7.2c0 .8-.6 1.4-1.4 1.4H3.6c-.8 0-1.4-.6-1.4-1.4V9.8c0-.8.6-1.4 1.4-1.4z"/><circle cx="12" cy="13.1" r="3.2"/></svg>
+      </button>
       <button type="button" class="lang-pill" onclick="openBfGuide('trans')" aria-label="Auto Translate — 외국어 자동번역 사용방법 안내 열기">Auto Translate</button>
     </div>
     </div>
@@ -15046,6 +15054,21 @@
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico">📄</span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
 
+        <section class="block" id="v529-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#fff1f2;border:1.5px solid #fecdd3;">
+            <b style="font-size:13.5px;color:#9f1239;">🆕 2026-12-12 최신 기능 (v529)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>📷 카메라 버튼 자리를 옮겼습니다</b> — 첫 화면 위쪽 줄 오른쪽 끝에서 잘리던 원형 📷 버튼을 빼고, <b>글 입력칸(글로문의) 아래 외국어 줄의 [Auto Translate] 바로 왼쪽</b>에 동그란 버튼으로 놓았습니다. 누르면 예전과 똑같이 카메라가 바로 열립니다.</li>
+              <li><b>📍 위치기반 가로 한 줄</b> — 핀 아이콘 아래에 있던 '위치기반' 글씨를 <b>📍 위치기반</b>처럼 아이콘 · 글씨를 옆으로 나란히 두고, 버튼 높이·모서리 모양을 양쪽 <b>[음량]</b> · <b>[🎤 음성으로 실행]</b> 탭과 똑같이 맞췄습니다.</li>
+              <li><b>위쪽 줄은 세 버튼만</b> — <b>[음량 100%] · [📍 위치기반] · [🎤 음성으로 실행]</b> 세 개가 좌우 균형을 맞춰 서고, 320 · 360 · 393 · 412 폰과 PC 1280 에서도 잘리지 않습니다.</li>
+              <li><b>🎤 카메라 음성 인식 개선</b> — ‘음성으로 실행’을 켰다가 카메라를 열면 마이크를 넘기는 중(<b>⏳ 마이크 전환 중…</b>)에 잠깐 기다렸다 켜서, 카메라 안에서 <b>“카메라 실행”·“찍어”·“분석”·“읽어줘”</b>가 잘 안 잡히던 문제를 고쳤습니다. 카메라가 열려 있는 동안에는 메인 음성이 마이크를 다시 잠지 않습니다.</li>
+              <li><b>🔍 “내용분석”·“내용 말해줘”도 알아듣습니다</b> — 찍기 전에 <b>“분석”·“내용분석”·“판독”·“문서 분석”</b>이라고 하면 찍고 바로 분석해 읽어 주고, 찍은 뒤 <b>“읽어줘”·“내용 말해줘”·“말해줘”</b>는 분석 결과를 소리로 읽습니다.</li>
+              <li><b>🗣️ “나랑 얘기해”가 바로 대화로</b> — <b>“나랑 얘기해줘”·“나랑 말해”·“나랑 대화해요”</b>처럼 어미가 붙어도 알아듣고, 말하기·실시간 통화가 마이크를 잠그고 있었어도 먼저 놓게 해 서로 말로 대화가 끊기지 않습니다.</li>
+              <li><b>📄 “문서 찍기” 한 마디로 문서 모드</b> — 카메라를 연 뒤 <b>“문서 찍기”·“서류 찍어”·“계약서 찍기”·“문서 촬영”</b>이라고 하면 네모 가이드라인과 자동 초점·자동 촬영이 바로 켜집니다.</li>
+            </ul>
+          </div>
+        </section>
+
         <section class="block" id="v528-block">
           <div style="padding:12px 13px;border-radius:12px;background:#f5f3ff;border:1.5px solid #ddd6fe;">
             <b style="font-size:13.5px;color:#5b21b6;">🆕 2026-12-12 최신 기능 (v528)</b>
@@ -15065,8 +15088,8 @@
               <li><b>📍 위치기반 핀 버튼 (첫 화면 가운데)</b> — 볼륨 알약과 음성 알약을 좌우 끝으로 벌리고 그 가운데에 <b>📍 + 위치기반</b> 버튼을 두었습니다. 누르면 바로 현위치 화면이 열립니다.</li>
               <li><b>📍 현위치 전체화면</b> — 누르는 즉시 GPS를 잡아 <b>주소 · 도로명 · 좌표 · 지도 핀</b>을 화면 가득 보여 줍니다(지도 확대·축소·내 위치로).</li>
               <li><b>지도 아래 구성 탭</b> — <b>[📋 주소·좌표 복사] [🗺️ 지도·내비 열기(카카오맵· 티맵·네이버지도)] [🚑 현위치 출동접수] [🚚 내 주변 출동업체] [📍 실시간 위치공유]</b>를 한 줄 아래에 모았습니다.</li>
-              <li><b>📷 원형 카메라 버튼</b> — 음성 알약 오른쪽의 긴 글씨를 동그란 원 안 카메라 아이콘으로 바꿨습니다. 누르면 바로 카메라가 열립니다.</li>
-              <li><b>폰마다 안 잘리는 한 줄</b> — 320 · 360 · 393 · 412 폰과 PC 1280 · 1440 에서도 볼륨 · 📍 · 음성 · 📷 네 덩어리가 한 줄에 다 들어가고, 좁은 폰에서는 글씨와 아이콘이 저절로 작아집니다.</li>
+              <li><b>📷 원형 카메라 버튼</b> — 음성 알약 오른쪽의 긴 글씨를 동그란 원 안 카메라 아이콘으로 바꿨습니다. 누르면 바로 카메라가 열립니다. <b>(v529 에서 입력창 아래 Auto Translate 왼쪽으로 자리를 옮겼고, 지금도 카메라가 바로 열립니다)</b></li>
+              <li><b>폰마다 안 잘리는 한 줄</b> — 320 · 360 · 393 · 412 폰과 PC 1280 · 1440 에서도 볼륨 · 📍 · 음성 세 덩어리가 한 줄에 다 들어가고, 좁은 폰에서는 글씨와 아이콘이 저절로 작아집니다(v529 에서 📷 은 외국어 줄로 이동).</li>
             </ul>
           </div>
         </section>
@@ -28323,8 +28346,12 @@ function rkChatAskYes() {
   rkChatAskPending = false;
   rkChatAskStop();
   try { if (typeof rkStandbyStop === 'function') rkStandbyStop(); } catch (eS0) {}
+  /* v529(#64423) — 실시간 통화·말하기 세션이 마이크를 잡고 있으면 먼저 놓게 한다(아니면 인사 뒤 듣기가 안 열린다) */
+  try { if (typeof rkRtActive !== 'undefined' && rkRtActive) rkRtStop(true); } catch (eS2) {}
+  try { if (listening || recog) stopListening(); } catch (eS3) {}
   try { localStorage.setItem('rk-chat-ask-no-at', '0'); } catch (e) {}
   rkHfSet(true);
+  try { rkHfMarkTurn(true); } catch (eSm) {}
   try { rkEnterChat(); } catch (e1) {}
   var hello = rkTalkHello();
   try { addBub('ai', '🎙️ ' + hello + '\n이제 서로 말로 대화해요. 말씀하시면 제가 목소리로 대답하고, 대답이 끝나면 다시 듣습니다. “그만”이라고 하시면 꺼져요.'); } catch (e2) {}
@@ -28344,11 +28371,21 @@ function rkTalkHello() {
 function rkHfGreetThenListen(line) {
   var sayIt = String(line || '') || rkTalkHello();
   var opened = false;
+  var tries = 0;
   function open() {
     if (opened) return;
-    opened = true;
     try { rkHfSpeaking = false; } catch (e0) {}   /* 읽기가 멈춘 채 남아 있어도 듣기를 막지 않는다 */
-    try { rkHfListen(); } catch (e1) {}
+    /* v529(#64423) — 마이크가 아직 안 풀렸거나 다른 인식이 잠깐 잡고 있으면 조금 뒤 다시 연다.
+       예전에는 한 번만 시도해서, 말하기·실시간 통화가 마이크를 쥐고 있었으면 인사만 하고 끝났다. */
+    var ok = false;
+    try { ok = rkHfListen(); } catch (eL0) { ok = false; }
+    if (typeof rkRtActive !== 'undefined' && rkRtActive) { opened = true; return; }   /* 실시간 통화가 마이크를 가져간 경우 */
+    if (ok === false && rkHfOn && tries < 6) {
+      tries++;
+      setTimeout(open, 200 + tries * 120);
+      return;
+    }
+    opened = true;
   }
   if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { open(); return; }
   try { speak(sayIt, null, open); } catch (e3) { open(); return; }
@@ -28363,8 +28400,17 @@ function rkTalkInviteCmd(txt) {
     .replace(/[.!?~,、\u3000"'“”‘’·…-]+/g, '')
     .replace(/\s+/g, '')
     .trim();
-  if (!s || s.length > 22) return false;
-  return /^(?:나랑놀자|같이놀자|우리놀자|놀자|놀래|놀자고|재밌게놀자|심심풀이|나랑놀아줘|나랑상담하자|나랑상담해|나랑상담해줘|나랑상담할래|나랑얘기하자|나랑얘기해|나랑얘기할래|나랑이야기하자|나랑대화하자|나랑대화해|나랑대화할래|나랑말해|나랑말해줘|나랑말하자|나랑말할래|너랑얘기하자|너랑얘기해|너랑대화하자|너랑대화해|너랑말해|비서랑상담하자|비서랑상담해|비서랑얘기하자|비서랑얘기해|비서랑대화하자|비서랑대화해|상담하자|상담해|상담해줘|상담할래|상담좀하자|상담좀해|얘기좀해|얘기좀해줘|얘기좀하자|얘기하자|얘기해|얘기해줘|얘기할래|이야기좀해|이야기하자|이야기해|이야기해줘|대화하자|대화해|대화해줘|대화할래|말해|말해줘|말하자|말할래|이야기하자|이야기해줘|같이얘기해|같이얘기하자|같이이야기하자|같이대화하자|같이상담하자|말로대화하자|말로얘기하자|수다|수다떨자|수다떨래|수다좀떨자|말동무|말동무해줘|말동무하자|얘기상대|대화상대|얘기친구|심심해|심심한데|심심해요)$/.test(s);
+  if (!s || s.length > 26) return false;
+  /* v529(#64423) — "그만"·"나중에"·"취소"·"꺼"·"종료"가 들어 있으면 초대가 아니라 마치는 말이다 */
+  if (/(그만|나중에|이따|취소|종료|꺼|끄|멈춰|정지|닫|싫어|필요없)/.test(s)) return false;
+  if (/^(?:나랑놀자|같이놀자|우리놀자|놀자|놀래|놀자고|재밌게놀자|심심풀이|나랑놀아줘|나랑상담하자|나랑상담해|나랑상담해줘|나랑상담할래|나랑얘기하자|나랑얘기해|나랑얘기할래|나랑이야기하자|나랑대화하자|나랑대화해|나랑대화할래|나랑말해|나랑말해줘|나랑말하자|나랑말할래|너랑얘기하자|너랑얘기해|너랑대화하자|너랑대화해|너랑말해|비서랑상담하자|비서랑상담해|비서랑얘기하자|비서랑얘기해|비서랑대화하자|비서랑대화해|상담하자|상담해|상담해줘|상담할래|상담좀하자|상담좀해|얘기좀해|얘기좀해줘|얘기좀하자|얘기하자|얘기해|얘기해줘|얘기할래|이야기좀해|이야기하자|이야기해|이야기해줘|대화하자|대화해|대화해줘|대화할래|말해|말해줘|말하자|말할래|이야기하자|이야기해줘|같이얘기해|같이얘기하자|같이이야기하자|같이대화하자|같이상담하자|말로대화하자|말로얘기하자|수다|수다떨자|수다떨래|수다좀떨자|말동무|말동무해줘|말동무하자|얘기상대|대화상대|얘기친구|심심해|심심한데|심심해요)$/.test(s)) return true;
+  /* v529(#64423) — 어미·앞말이 조금만 붙어도("나랑 얘기해줘"·"자 나랑 대화해요"·"비서랑 말해줄래"·"같이 얘기 좀 해")
+     같은 뜻으로 받는다. 인사·잡담 문장("얘기 들었어" 등)이 걸리지 않게 대화를 청하는 어미만 본다. */
+  if (/(나랑|너랑|비서랑|에이아이랑|ai랑|피클이랑|이든이랑|같이|우리|혼자|심심)/.test(s)
+      && /(얘기|이야기|대화|상담|수다|놀)/.test(s)
+      && /(하자|해|해줘|해요|해라|할래|합시다|좀해|좀하자|해줄래|해줄수있어|해볼래|하실래|떨자|떨래)/.test(s)) return true;
+  if (/(얘기|이야기|대화|상담|수다)(해줘|해요|해줄래|해볼래|하자|할래|좀해|좀하자)/.test(s)) return true;
+  return false;
 }
 
 /* 읽는 소리를 즉시 멈추고 다시 듣는다 — '음성으로 실행' 모드는 그대로 켜 둔다 */
@@ -28646,6 +28692,8 @@ function rkHfYield() {
 }
 function rkHfLater(ms) {
   if (!rkHfOn) return;
+  /* v529(#64368) — 카메라 창이 열려 있는 동안은 메인 음성(계속 듣기)이 마이크를 다시 잡지 않는다 */
+  try { if (typeof rkCamIsOpen === 'function' && rkCamIsOpen()) return; } catch (eCam0) {}
   if (typeof fbHold !== 'undefined' && fbHold) return;   /* v478 — 피드백 음성 입력이 마이크를 쓰는 중 */
   if (rkHfArm) clearTimeout(rkHfArm);
   rkHfArm = setTimeout(function () { rkHfArm = null; rkHfListen(); }, ms || 300);
@@ -28785,6 +28833,8 @@ function rkHfFinish(text) {
 }
 function rkHfListen() {
   if (!rkHfOn || (typeof rkRtActive !== 'undefined' && rkRtActive)) return false;
+  /* v529(#64368) — 카메라가 열려 있으면 메인 음성은 마이크를 양보한다(카메라 안 음성 촬영만 듣는다) */
+  try { if (typeof rkCamIsOpen === 'function' && rkCamIsOpen()) return false; } catch (eCam1) {}
   if (typeof fbHold !== 'undefined' && fbHold) return false;   /* v478 — 피드백 음성 입력 중에는 열지 않는다 */
   if (rkHfCaptureOn) return true;          /* v77 — 끼어든 말을 받아 적는 중 — 다른 마이크는 열지 않는다 */
   if (rkHfRec || rkHfArm) return true;
@@ -29795,6 +29845,8 @@ function rkRtStop(silent) {
 }
 window.rkRtStop = rkRtStop;
 function rkRtStart() {
+  /* v529(#64368) — 카메라 창이 열려 있으면 실시간 통화를 새로 열지 않는다(마이크 충돌 방지) */
+  try { if (typeof rkCamIsOpen === 'function' && rkCamIsOpen()) return; } catch (eCam3) {}
   if (typeof fbHold !== 'undefined' && fbHold) {   /* v478 — 피드백 음성 입력이 마이크를 쓰는 중 */
     try { setToast('🎤 피드백 음성 입력 중이에요. 먼저 마치거나 취소해 주세요.'); } catch (eFb0) {}
     return;
@@ -30155,6 +30207,8 @@ function startListening() {
 }
 function startListeningLegacy() {
   if (typeof rkRtActive !== 'undefined' && rkRtActive) return;
+  /* v529(#64368) — 카메라 창이 열려 있으면 메인 음성 인식은 시작하지 않는다(마이크는 카메라가 쓴다) */
+  try { if (typeof rkCamIsOpen === 'function' && rkCamIsOpen()) return; } catch (eCam2) {}
   try { rkAudioKill(); } catch (eAK) {}    /* v75 — 말하기 시작하면 TV 소리부터 걷는다 */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
@@ -30357,7 +30411,7 @@ var rkCam = {
   seq: 0
 };
 
-var rkCamVoice = { on: false, rec: null, sid: 0, timer: null, last: 0, fails: 0, note: '', wd: null, hearT: null };
+var rkCamVoice = { on: false, rec: null, sid: 0, timer: null, last: 0, fails: 0, soft: 0, note: '', wd: null, hearT: null };
 /* v496 — 📷 사진 한 장으로 업체·고객등록: 앱 안 라이브 카메라로 찍은 사진을 바로 등록증 OCR 로 넘긴다 */
 var rkCamReg = { on: false, at: 0 };
 function rkCamRegOn() { rkCamReg.on = true; rkCamReg.at = Date.now(); }
@@ -30617,9 +30671,42 @@ function rkCamModeSay(text) {
 }
 
 /* ── 열기 / 닫기 ── */
+/* v529(#64368) — 카메라 음성 인식을 켜는 예약. 직전에 마이크를 쓰던 음성(말하기 버튼·음성으로 실행·실시간 통화)이
+   마이크를 놓을 시간을 주려고 0ms 대신 220~260ms 뒤에 켠다. */
+function rkCamVoiceAutoOn(ms) {
+  try {
+    setTimeout(function () {
+      try { if (rkCamIsOpen() && !rkCamVoice.on) rkCamVoiceOn(); } catch (e) {}
+    }, ms || 0);
+  } catch (e) {}
+}
+/* 마이크를 받아오는 동안 버튼·안내줄에 '전환 중'을 보여 준다 */
+function rkCamVoiceSwitchHint() {
+  try {
+    var b = rkCamEl('cam-vbtn');
+    if (b && !rkCamVoice.on) {
+      b.disabled = false;
+      b.classList.add('on');
+      b.setAttribute('aria-pressed', 'true');
+      b.textContent = '⏳ 마이크 전환 중…';
+    }
+  } catch (e) {}
+  try { rkCamVoiceHint('⏳ 음성으로 실행을 끄고 마이크를 카메라로 넘기는 중이에요…'); } catch (e) {}
+}
+
 function rkCamOpen(mode) {
   var sh = rkCamEl('cam-sheet');
   if (!sh) return false;
+  /* v529(#64368) — 카메라를 열기 직전에 메인 음성(말하기 버튼·음성으로 실행·실시간 통화)이 마이크를 쓰고 있었는지 기억한다 */
+  var wasVoice = false;
+  try {
+    wasVoice = !!(listening || recog ||
+      (typeof rkHfOn !== 'undefined' && rkHfOn) ||
+      (typeof rkRtActive !== 'undefined' && rkRtActive) ||
+      (typeof rkRtConnecting !== 'undefined' && rkRtConnecting) ||
+      (typeof rkHfRec !== 'undefined' && rkHfRec) ||
+      (typeof rkHfArm !== 'undefined' && rkHfArm));
+  } catch (eVW) {}
   try { if (listening || recog) stopListening(); } catch (e) {}
   try { stopSpeaking(); } catch (e) {}
   try { closePhotoMenu(); } catch (e) {}
@@ -30645,12 +30732,11 @@ function rkCamOpen(mode) {
   rkCamPaint();
   /* v520 — 사진 모드는 카메라 스트림을 기다리지 않고 마이크부터 0ms 에 켠다.
      카메라가 열리는 0.1~0.5초 사이에 말한 첫마디도 놓치지 않게. */
-  try { rkCamVoice.greeted = 0; rkCamVoice.ready = false; } catch (eV0) {}
-  if (rkCam.mode !== 'video') {
-    try { setTimeout(function () { try { if (rkCamIsOpen() && !rkCamVoice.on) rkCamVoiceOn(); } catch (e) {} }, 0); } catch (eV1) {}
-  }
+  try { rkCamVoice.greeted = 0; rkCamVoice.ready = false; rkCamVoice.soft = 0; } catch (eV0) {}
+  /* v529(#64368) — 이전 음성이 살아 있었다면 마이크가 풀릴 때까지(260ms) 기다렸다 켠다 */
+  if (wasVoice) { try { rkCamVoiceSwitchHint(); } catch (eVH) {} }
+  rkCamVoiceAutoOn(wasVoice ? 260 : 0);
   rkCamStart();
-  if (rkCam.mode === 'video') rkCamVoiceOn();
   try { if (typeof rkCamApplyPurpose === 'function') rkCamApplyPurpose(); } catch (eP) {}
   try { rkCamWmStart(); } catch (eW) {}          /* v69 — 화면 안 타임마크 미리보기 시작 */
   try { if (typeof rkCamDocStart === 'function') rkCamDocStart(); } catch (eD) {}   /* v514 — 문서 인식·자동촬영 */
@@ -32781,10 +32867,25 @@ function rkVisionAutoSay(t) {
 /* "말로 알려줘" — 결과가 있으면 읽고, 없으면 지금 찍은 사진을 분석해 이어서 읽는다 */
 function rkVisionReadAloud() {
   var t = (rkLastVision && (rkLastVision.spoken || rkLastVision.text)) || '';
+  /* v529(#64402) — 분석 결과는 화면(#cam-res · #cam-vision-box · #vision-sheet)에 보이는데
+     rkLastVision 이 비어 있는 경우(다른 경로로 그려졌거나 새로고침 후)에도 그 글을 읽는다. */
+  if (!t) {
+    try {
+      var _boxIds = ['cam-res', 'cam-vision-box', 'vision-res', 'vision-sheet'];
+      for (var _bi = 0; _bi < _boxIds.length && !t; _bi++) {
+        var _bx = document.getElementById(_boxIds[_bi]);
+        if (!_bx) continue;
+        if (_boxIds[_bi] === 'vision-sheet' && _bx.hidden) continue;
+        var _bt = String(_bx.textContent || '').replace(/\s+/g, ' ').trim();
+        if (_bt.length > 4 && !/찾고 있어요|기다려|준비 중|판독하고 있어요|분석하고 있어요|읽지 못했어요|받지 못했어요/.test(_bt)) t = _bt.slice(0, 600);
+      }
+    } catch (eBox) {}
+  }
   if (t) { rkVisionSpeak(t); return true; }
   var shot = (typeof rkCam !== 'undefined' && rkCam) ? rkCam.shot : null;
   if (shot && shot.kind === 'photo') {
     window._rkCamVoiceAskAt = Date.now();
+    rkCamVoice.autoAsk = false;
     try { rkCamAskPhoto(); } catch (e0) {}
     try { if (typeof rkCamVoiceHint === 'function') rkCamVoiceHint('🔍 사진을 분석해서 결과를 말로 알려 드릴게요.'); } catch (e1) {}
     return true;
@@ -34795,6 +34896,7 @@ function rkCamVoiceStart() {
   rec.onstart = function () {
     if (sid !== rkCamVoice.sid) return;
     rkCamVoice.fails = 0;
+    rkCamVoice.soft = 0;   /* v529 — 마이크를 잡았으니 '전환 중 재시도' 횟수도 비운다 */
     try { rkCamVoiceReady(true); } catch (eR0) {}
     try { if (rkCamIsOpen() && !rkCam.shot) rkCamVoiceHint(''); } catch (eR1) {}
     try { rkCamGreetArm(); } catch (eR2) {}
@@ -34832,6 +34934,14 @@ function rkCamVoiceStart() {
       rkCamVoiceHint(rkCamVoice.note);
       return;
     }
+    /* v529(#64368) — 카메라를 막 열었을 때(직전까지 메인 음성이 마이크를 쓰던 중) 나는 aborted·audio-capture 는
+       고장이 아니라 아직 마이크가 풀리지 않은 것이다. fails 를 올리지 말고 250ms 뒤 바로 다시 건다. */
+    if ((err === 'aborted' || err === 'audio-capture' || err === 'audio_capture' || err === 'network') && (rkCamVoice.soft || 0) < 2) {
+      rkCamVoice.soft = (rkCamVoice.soft || 0) + 1;
+      rkCamVoice.rec = null;
+      rkCamVoiceArm(250);
+      return;
+    }
     /* v64(#28065) — 창이 열려 있는 동안은 계속 다시 듣는다(권한 거부만 예외).
        자주 실패하면 다시 거는 간격만 늘려 배터리·요청을 아낀다. */
     rkCamVoice.rec = null;
@@ -34851,6 +34961,12 @@ function rkCamVoiceStart() {
   try { rec.start(); rkCamVoice.fails = 0; rkCamVoice.note = ''; }
   catch (e) {
     rkCamVoice.rec = null;
+    /* v529(#64368) — 열자마자 난 실패는 마이크 전환 지연인 경우가 많아 짧게 다시 건다 */
+    if ((rkCamVoice.soft || 0) < 2) {
+      rkCamVoice.soft = (rkCamVoice.soft || 0) + 1;
+      rkCamVoiceArm(250);
+      return;
+    }
     rkCamVoice.fails++;
     rkCamVoiceArm(rkCamVoice.fails > 4 ? 1200 : 300);
   }
@@ -34867,6 +34983,7 @@ function rkCamVoiceOn() {
   }
   rkCamVoice.on = true;
   rkCamVoice.fails = 0;
+  rkCamVoice.soft = 0;
   var btn = rkCamEl('cam-vbtn');
   if (btn) { btn.disabled = false; btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); btn.textContent = '🎤 음성 촬영 대기 중'; }
   if (rkCam.mode === 'video') rkCamStart();      /* 마이크 충돌 방지 — 소리 없이 녹화 준비 */
@@ -35004,12 +35121,18 @@ function rkCamVoiceCmd(txt) {
      음성인식이 비틀어 놓은 "차타면"·"첫타면"도 같은 뜻으로 받는다(공백 제거 후 비교). */
   var camFlat = s.replace(/\s+/g, '');
   /* v520 — "말로 알려줘"·"읽어 줘"·"내용 알려줘"·"뭔지 알려줘"·"결과 알려줘"·"설명해 줘"·
-     "무슨 내용이야"·"뭐라고 나왔어" — 방금 분석 결과를 소리로 읽어 준다(없으면 사진 분석부터). */
-  if (/(말로알려|말로해|말로말해|말로설명|내용알려|뭔지알려|결과알려|설명해|읽어줘|읽어|소리내|들려줘|들려|음성으로|무슨내용|뭐라고나왔|뭐나왔|어떻게나왔)/.test(camFlat)
-      && !/(보내|전송|저장|삭제|지워|닫|꺼)/.test(camFlat)) return 'read';
+     "무슨 내용이야"·"뭐라고 나왔어" — 방금 분석 결과를 소리로 읽어 준다(없으면 사진 분석부터).
+     v529(#64402) — "내용 말해줘"·"말해줘"·"내용 읽어줘"·"읽어 주세요"도 같은 읽기로 받는다. */
+  if (/(말로알려|말로해|말로말해|말로설명|내용알려|내용말해|내용설명|내용을말|내용읽|뭔지알려|결과알려|설명해|읽어줘|읽어주|읽어|소리내|들려줘|들려|음성으로|무슨내용|뭐라고나왔|뭐나왔|어떻게나왔|말해줘|말해봐)/.test(camFlat)
+      && !/(보내|전송|발송|저장|삭제|지워|닫|꺼)/.test(camFlat)) return 'read';
   if (/(첫화면|첫화명|첫화연|첫하면|촛화면|첬화면|초기화면|초기화명|초기화|초기상태|리셋|메인화면|메인화명|홈화면|홈화명|첫페이지|차타면|첫타면|첫면|처음화면)/.test(camFlat)) return 'home';
   if (/(전체닫기|전부닫기|모두닫기|다닫기|싹닫기|전체닫아|모두닫아|이전화면|이전화명|이전으로|뒤로가기|뒤로가)/.test(camFlat)) return 'home';
-  /* v505 — 용도 전환: "사고 모드"·"차량 모드" / "간판 모드"·"사물 모드" / "문서 모드"·"등록증 모드" / "번역 모드" / "자동 모드"·"만능 모드" */
+  /* v505 — 용도 전환: "사고 모드"·"차량 모드" / "간판 모드"·"사물 모드" / "문서 모드"·"등록증 모드" / "번역 모드" / "자동 모드"·"만능 모드"
+     v529(#64458) — "문서 찍기"·"서류 찍어"·"계약서 찍기"·"문서 촬영"처럼 모드 말 없이 찍기를 말해도
+     일반 촬영(shoot)보다 먼저 문서 모드로 가서 네모 가이드라인·초점·자동 촬영을 켜 준다. */
+  if (/(문서|서류|계약서|명함|등록증|신분증|영수증|견적서|세금계산서)/.test(camFlat)
+      && /(찍기|찍어|찍자|찍어줘|촬영|스캔|맞춰|가이드|모드|카메라)/.test(camFlat)
+      && !/(닫|꺼|취소|보내|전송|삭제)/.test(camFlat)) return 'purpose-doc';
   if (/(사고차|사고현장|사고|차량)(모드|카메라)/.test(camFlat)) return 'purpose-accident';
   if (/(간판|사물|건물)(모드|카메라)/.test(camFlat)) return 'purpose-object';
   if (/(문서|등록증|서류)(모드|카메라)/.test(camFlat)) return 'purpose-doc';
@@ -35032,10 +35155,12 @@ function rkCamVoiceCmd(txt) {
     /* v519(#61408) — 찍은 사진을 두고 "분석"·"분석해 줘"·"판독"·"알아봐"·"이거 뭐야"·"번역해"·"문의"라고 하면
        AI 판독(rkCamAskPhoto)으로 바로 넘어간다. 사진 분석 문의 버튼과 같은 동작이다. */
     var shotFlat = s.replace(/\s+/g, '');
-    /* v520 — "말로 알려줘"·"읽어 줘"·"내용 알려줘" 등은 방금 결과를 소리로 읽는다 */
-    if (/(말로알려|말로해|말로말해|말로설명|내용알려|뭔지알려|결과알려|설명해|읽어줘|읽어|소리내|들려줘|들려|음성으로|무슨내용|뭐라고나왔|뭐나왔|어떻게나왔)/.test(shotFlat)
-        && !/(보내|전송|저장|삭제|지워|닫|꺼)/.test(shotFlat)) return 'read';
-    if (/(분석|판독|사진분석|알아봐|알아보|봐줘|물어봐|문의|번역|통역|뭐야|뭔지|무엇인지)/.test(shotFlat)) return 'ask';
+    /* v520 — "말로 알려줘"·"읽어 줘"·"내용 알려줘" 등은 방금 결과를 소리로 읽는다
+       (v529(#64402) — "내용 말해줘"·"말해줘"·"내용 읽어줘"도 포함) */
+    if (/(말로알려|말로해|말로말해|말로설명|내용알려|내용말해|내용설명|내용을말|내용읽|뭔지알려|결과알려|설명해|읽어줘|읽어주|읽어|소리내|들려줘|들려|음성으로|무슨내용|뭐라고나왔|뭐나왔|어떻게나왔|말해줘|말해봐)/.test(shotFlat)
+        && !/(보내|전송|발송|저장|삭제|지워|닫|꺼)/.test(shotFlat)) return 'read';
+    /* v529(#64402) — 찍은 사진에 대해 "분석"·"내용분석"·"내용 분석"·"판독"·"문서 분석"은 모두 AI 판독으로 */
+    if (/(분석|판독|내용분석|문서분석|사진분석|알아봐|알아보)/.test(shotFlat)) return 'ask';
     if (has(/(^|\s)(삭제|지워|지우|지움|버려|폐기|잘못|다시|재촬영|새로|또|한번더|취소|아니|오케이|오케|ok|okay)(\s|$)/)) return 'retake';
     if (has(RK_CAM_CLOSE_RX)) return 'close';
     /* v520 — 그 밖의 질문·요청("이거 얼마야?", "어디 쓰는 거야?", "고장인가?", "번역해줘" …)은
@@ -35070,7 +35195,11 @@ function rkCamVoiceCmd(txt) {
      셔터를 먼저 누르고, 미리보기가 준비되는 즉시 rkCamAskPhoto()로 AI 판독까지 이어 간다(플래그 rkCamVoice.autoAsk). */
   if (rkCam.mode !== 'video') {
     var vfFlat = s.replace(/\s+/g, '');
+    /* v529(#64402) — "분석"·"내용분석"·"내용 분석"·"사진 분석"·"판독"·"문서 분석"은
+       해·해줘·해봐가 붙든 안 붙든 모두 "찍고 → 분석해서 → 말로 읽기"로 간다. */
+    var vfAskWord = /(분석|판독|내용분석|문서분석|사진분석|알아봐|알아보)/;
     if (((/찍|촬영|스캔|찰칵|컷|사진/).test(vfFlat) && (/(분석|판독|알아봐|알아보|번역|통역)/).test(vfFlat))
+        || (vfAskWord.test(vfFlat) && vfFlat.length <= 14 && !/(닫|꺼|취소|삭제|보내|저장)/.test(vfFlat))
         || /^(이거|이것|사진)?(분석|판독)(해|해줘|좀|해봐|해주세요)?$/.test(vfFlat)) {
       rkCamVoice.autoAsk = true;
       window._rkCamVoiceAskAt = Date.now();
@@ -35150,6 +35279,19 @@ function rkCamVoiceHeard(txt) {
     rkCamVoice.last = now;
     rkCamVoiceFlash(txt);
     try { rkCamSetPurpose(cmd.slice(8) === 'auto' ? '' : cmd.slice(8)); } catch (eP) {}
+    /* v529(#64458) — "문서 찍기"라고 하면 네모 가이드라인 + 자동 초점·자동 촬영까지 바로 켜고 안내한다 */
+    if (cmd === 'purpose-doc') {
+      try {
+        if (typeof rkCamDoc === 'object' && rkCamDoc) {
+          if (typeof rkCamDocReset === 'function') rkCamDocReset();
+          if (!rkCamDoc.auto && typeof rkCamAutoToggle === 'function') { rkCamAutoToggle(true); }
+          if (typeof rkCamDocStart === 'function') rkCamDocStart();
+          if (typeof rkCamDocPaintPill === 'function') rkCamDocPaintPill();
+        }
+      } catch (eDoc0) {}
+      try { rkCamVoiceHint('📄 문서 가이드라인을 켰어요. 네모 안에 맞추면 자동으로 찍힙니다.'); } catch (eDoc1) {}
+      try { setToast('📄 문서 가이드라인을 켰어요. 네모 안에 맞추면 자동으로 찍힙니다.'); } catch (eDoc2) {}
+    }
     return;
   }
   if (cmd === 'home') {
@@ -44986,12 +45128,22 @@ function respond(text) {
         setToast('이 화면은 음성 인식을 지원하지 않아요.');
         return;
       }
-      if (!rkHfOn) rkHfSet(true);
+      /* v529(#64423) — 말하기 버튼(listening/recog)·실시간 통화(rkRtActive)가 마이크를 쥐고 있으면 먼저 놓게 한다.
+         그대로 두면 rkHfListen 이 rkRtActive·listening 때문에 막혀 인사만 하고 서로 대화가 시작되지 않았다. */
+      try { if (typeof rkRtActive !== 'undefined' && rkRtActive) rkRtStop(true); } catch (eIv0) {}
+      try { if (typeof rkRtConnecting !== 'undefined' && rkRtConnecting) rkRtStop(true); } catch (eIv1) {}
+      try { if (listening || recog) stopListening(); } catch (eIv2) {}
+      try { if (typeof fbHold !== 'undefined' && fbHold) fbHold = false; } catch (eIv2b) {}
+      try { rkHfYield(); } catch (eIv3) {}
+      rkHfSet(true);
+      /* 이번 차례는 '말로 하는 대화'다 — 답변도 목소리로 나가고, 대답이 끝나면 다시 듣는다 */
+      try { rkHfMarkTurn(true); } catch (eIv5) {}
       try { rkEnterChat(); } catch (eI0) {}
       var rkHello = rkTalkHello();
       addBub('ai', '🎙️ ' + rkHello + '\n이제 서로 말로 대화해요. 말씀하시면 제가 목소리로 대답하고, 대답이 끝나면 다시 듣습니다. “그만”이라고 하시면 꺼져요.');
       try { setToast('🎙️ 대화형으로 바꿨어요 — 편하게 말씀하세요.'); } catch (eI1) {}
-      rkHfGreetThenListen(rkHello);
+      /* 마이크가 풀릴 시간을 조금 두고 인사 → 듣기 */
+      setTimeout(function () { try { rkHfGreetThenListen(rkHello); } catch (eIv6) {} }, 120);
       return;
     }
   } catch (eInv) {}
