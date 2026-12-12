@@ -17936,6 +17936,12 @@ function rkOnPopstate(ev) {
     rkSheetJustClosed = true;
     return;
   }
+  /* v518 — 팝업이 이미 닫힌 뒤 남은 칸이면 한 번 쉬고 지나간다(열린 카드·창은 건드리지 않는다) */
+  if (ev && ev.state && ev.state.rkBf) {
+    rkBfPushed = false;
+    rkSheetJustClosed = true;
+    return;
+  }
   /* v518 — 관제 지도 전체화면이면 < 는 전체화면만 먼저 닫는다 */
   try {
     if (typeof rkMapFullExit === 'function' && rkMapFullExit()) { rkSheetJustClosed = true; return; }
@@ -31493,9 +31499,9 @@ function rkBfPushHist() {
   try { history.pushState({rkView: (typeof rkView !== 'undefined' ? rkView : 'home'), rkBf: 1}, ''); rkBfPushed = true; } catch (e2) { rkBfPushed = false; }
 }
 function rkBfWithdrawHist() {
-  if (!rkBfPushed) return;
+  /* v518 — 여기서 history.back() 을 부르면, 팝업을 닫으면서 바로 열린 안내 카드·창까지 popstate가 닫아 버렀다.
+     그래서 칸을 물리지 않고 표시만 내린다( 남은 칸은 popstate 에서 한 번 쉬고 지나간다). */
   rkBfPushed = false;
-  try { history.back(); } catch (e) {}
 }
 
 (function rkInitAutoMuteTouch() {
