@@ -48976,6 +48976,13 @@ function docPickRun(kind) {
     try { bizFillOne('bz2-', bizLoad() || {}); } catch (e1) {}
     try { d.open = true; } catch (e2) {}
     calcScrollTo(d, 'start');
+    /* v535 — 위에 붙은 분홍 머리글(계산기 제목·닫기)에 가리지 않게 한 칸 더 올린다 */
+    setTimeout(function () {
+      try {
+        var box = d.closest ? d.closest('.fv-body') : null;
+        if (box) box.scrollTop = Math.max(0, box.scrollTop - 92);
+      } catch (e3) {}
+    }, 560);
   }, 360);
 }
 /* ── v535 — 4번: 작성된 이미지 보기 · 공유 (계산서 | 동의서 고르기) ── */
