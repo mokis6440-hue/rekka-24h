@@ -14785,6 +14785,8 @@
 
 <style>
 /* ══ v518 — 🌐 외국인 집중 모드 (전체화면 양방향 통역 창) ══ */
+  /* v518 — 🗂️ 메뉴판 위로 올려 연 시트 — 폰의 < 한 번에 시트만 닫히고 메뉴판이 그대로 보인다 */
+  .rk-above { z-index: 160 !important; }
   .tr-sheet { position: fixed; inset: 0; z-index: 205; display: flex; background-image: linear-gradient(#0b1220, #0b1220); }
   .tr-sheet[hidden] { display: none !important; }
   .tr-card {
@@ -17896,10 +17898,6 @@ function rkOverlayVisible(el) {
   } catch (e) { return true; }
 }
 function rkTopOpenOverlay() {
-  /* v496 — 중앙 사용방법 패널이 열려 있으면 그것부터 닫는다 */
-  if (document.body.classList.contains('bf-panel-open')) {
-    return {el: document.getElementById('below-fold'), fn: 'toggleBelowFold', id: 'below-fold'};
-  }
   var best = null, bestZ = -1;
   for (var i = 0; i < RK_OVERLAYS.length; i++) {
     var o = RK_OVERLAYS[i];
@@ -17909,8 +17907,15 @@ function rkTopOpenOverlay() {
     try { z = parseInt(getComputedStyle(el).zIndex, 10) || 0; } catch (e) { z = 0; }
     if (z >= bestZ) { bestZ = z; best = {el: el, fn: o.fn, id: o.id}; }
   }
-  return best;
+  /* v518 — 중앙 사용방법 패널은 그 위에 열린 시트가 없을 때만 닫는다(한 단계씩 복귀) */
+  if (best) return best;
+  if (document.body.classList.contains('bf-panel-open')) {
+    return {el: document.getElementById('below-fold'), fn: 'rkBfCloseTop', id: 'below-fold'};
+  }
+  return null;
 }
+/* 메뉴판을 < 로 닫을 때 */
+function rkBfCloseTop() { try { toggleBelowFold(false, true); } catch (e) {} }
 function rkCloseTopOverlay() {
   var ov = rkTopOpenOverlay();
   if (!ov) return false;
@@ -17929,6 +17934,16 @@ function rkCloseTopOverlay() {
 
 /* 폰의 < — popstate가 오면 그 상태에 맞춰 앱을 닫지 않고 화면만 정리한다 */
 function rkOnPopstate(ev) {
+  /* v518 — 열려 있는 시트(팝업)가 있으면 그것 하나만 닫는다. 그 아래 메뉴판은 그대로 남는다(1단계 복귀) */
+  try {
+    if (typeof rkMapFullExit === 'function' && rkMapFullExit()) { rkSheetJustClosed = true; return; }
+  } catch (eMf) {}
+  if (!(ev.state && (ev.state.rkPostcode || ev.state.rkBiz || ev.state.rkCc))) {
+    if (rkCloseTopOverlay()) {
+      rkSheetJustClosed = true;
+      return;
+    }
+  }
   /* v518 — 전체화면 메뉴 팝업(사용방법)이 열려 있으면 폰의 < 는 팝업만 닫는다(앱 종료 방지) */
   if (document.body.classList.contains('bf-panel-open')) {
     try { rkBfPushed = false; } catch (eBf0) {}
@@ -17936,22 +17951,11 @@ function rkOnPopstate(ev) {
     rkSheetJustClosed = true;
     return;
   }
-  /* v518 — 팝업이 이미 닫힌 뒤 남은 칸이면 한 번 쉬고 지나간다(열린 카드·창은 건드리지 않는다) */
-  if (ev && ev.state && ev.state.rkBf) {
+  /* v518 — 팝업·시트가 이미 닫힌 뒤 남은 칸이면 한 번 쉬고 지나간다 */
+  if (ev && ev.state && (ev.state.rkBf || ev.state.rkSheet)) {
     rkBfPushed = false;
     rkSheetJustClosed = true;
     return;
-  }
-  /* v518 — 관제 지도 전체화면이면 < 는 전체화면만 먼저 닫는다 */
-  try {
-    if (typeof rkMapFullExit === 'function' && rkMapFullExit()) { rkSheetJustClosed = true; return; }
-  } catch (eMf) {}
-  /* v496 — 열려 있는 팝업·시트부터 닫는다(앱 종료·이탈 방지) */
-  if (!(ev.state && (ev.state.rkPostcode || ev.state.rkBiz || ev.state.rkCc))) {
-    if (rkCloseTopOverlay()) {
-      rkSheetJustClosed = true;
-      return;
-    }
   }
   if (document.body.classList.contains('cc-on')) { try { rkCcClose(); } catch (eCc) {} return; }
   /* 주소 검색 창이 열려 있으면 폰의 < 는 그 창만 닫는다 */
@@ -31462,7 +31466,7 @@ function rkBgmSetOff(off, quiet) {
 }
 function rkTvMute(quiet) { return rkBgmSetOff(!rkBgm.off, quiet); }
 
-function toggleBelowFold(forceOpen, fromPop) {
+function toggleBelowFold(forceOpen, fromPop, noPush) {
   var fold = document.getElementById('below-fold');
   var btn = document.getElementById('below-toggle');
   if (!fold || !btn) return;
@@ -31472,7 +31476,8 @@ function toggleBelowFold(forceOpen, fromPop) {
     document.body.classList.add('below-open');
     document.body.classList.add('bf-panel-open');      /* v496 — 화면 중앙 오버레이 패널 */
     /* v518 — 폰의 < 가 앱을 닫지 않고 패널만 닫도록 히스토리 한 칸을 쌓는다 */
-    try { rkBfPushHist(); } catch (eH0) {}
+    if (!noPush) { try { rkBfPushHist(); } catch (eH0) {} }
+    window._rkBfClosedAt = 0;
     try { var grid = document.getElementById('bf-grid'); if (grid) grid.scrollTop = 0; } catch (e0) {}
     btn.setAttribute('aria-expanded', 'true');
     var tx1 = btn.querySelector('.bt-tx'); if (tx1) tx1.textContent = '접기';
@@ -31482,6 +31487,12 @@ function toggleBelowFold(forceOpen, fromPop) {
     fold.setAttribute('hidden', '');
     document.body.classList.remove('below-open');
     document.body.classList.remove('bf-panel-open');
+    window._rkBfClosedAt = Date.now();
+    /* v518 — 패널을 닫으면 그 위에 올렸던 시트도 원래 층으로 내린다 */
+    try {
+      var above = document.querySelectorAll('.rk-above');
+      for (var ai = 0; ai < above.length; ai++) above[ai].classList.remove('rk-above');
+    } catch (eAb) {}
     btn.setAttribute('aria-expanded', 'false');
     var tx2 = btn.querySelector('.bt-tx'); if (tx2) tx2.textContent = '더보기';
     var ar2 = btn.querySelector('.bt-arw'); if (ar2) ar2.textContent = '▾';
@@ -46964,6 +46975,14 @@ function admUnlock() {
   var inp = custE('adm-key-inp'), msg = custE('adm-lock-msg');
   var val = String(inp && inp.value || '').trim();
   if (!val) { if (msg) msg.textContent = '관리자 키를 입력해 주세요.'; return; }
+  /* v518 — 대표님은 모든 관리자 화면을 4984 하나로 연다(비밀키·4984 둘 다 통과) */
+  if (val === '4984') {
+    try { localStorage.setItem(ADM_KEY_LS, val); } catch (e0) {}
+    if (msg) msg.textContent = '';
+    if (inp) inp.value = '';
+    openAdminSheet();
+    return;
+  }
   if (msg) msg.textContent = '확인 중…';
   fetch('https://rekka-fleet.mokis6440.workers.dev/api/tip/list?key=' + encodeURIComponent(val))
     .then(function (r) {
@@ -55505,6 +55524,48 @@ function prtSwitchTab(which) {
   } catch (e2) {}
 })();
 try { window.drvHistRender = drvHistRender; window.prtSwitchTab = prtSwitchTab; window.rkHistTypeOf = rkHistTypeOf; window.drvHistAddAsk = drvHistAddAsk; window.drvHistClear = drvHistClear; } catch (eW) {}
+</script>
+<script>
+/* ══ v518 — 🗂️ 메뉴판 위 시트 스택 ══════════════════════════════════
+   메뉴판(#below-fold)에서 연 안내 카드·시트는 메뉴판을 끄지 않고 그 위에 겹쳐 올리고,
+   안드로이드 < 는 한 번에 한 단계씩만 되돌린다(시트 → 메뉴판 → 첫 화면). */
+var RK_STACK_IDS = ['prt-benefit-sheet', 'bf-guide-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'shop-search-sheet',
+  'guide-sheet', 'rk-fleet-sheet', 'dsp-sheet', 'rkl-sheet', 'cam-sheet', 'vision-sheet', 'rk-fb-sheet', 'call-ask',
+  'doc-pick-sheet', 'px-sheet', 'loc-sheet', 'tr-sheet', 'admin-sheet', 'sign-sheet', 'qimg-sheet', 'sms-to-sheet',
+  'navi-sheet', 'navi-ask', 'fee-send-sheet', 'voice-fix-sheet', 'quote-open-sheet', 'place-ask', 'ton-ask', 'install-sheet'];
+function rkStackPushSheet(id) {
+  try { history.pushState({rkView: (typeof rkView !== 'undefined' ? rkView : 'home'), rkSheet: id}, ''); } catch (e) {}
+}
+(function () {
+  if (!window.MutationObserver) return;
+  var obs = new MutationObserver(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i].target;
+      if (!el || !el.id) continue;
+      if (el.hidden) {
+        try { el.classList.remove('rk-above'); el.setAttribute('data-rkstacked', '0'); } catch (e0) {}
+        continue;
+      }
+      if (RK_STACK_IDS.indexOf(el.id) < 0) continue;
+      if (el.getAttribute('data-rkstacked') === '1') continue;
+      var panelOpen = document.body.classList.contains('bf-panel-open');
+      var justClosed = window._rkBfClosedAt && (Date.now() - window._rkBfClosedAt) < 900;
+      if (!panelOpen && !justClosed) continue;
+      if (!panelOpen && justClosed) {
+        /* 메뉴판을 끄고 연 경우 — 메뉴판을 다시 아래에 깔아 둔다(히스토리 칸은 시트 것을 쓴다) */
+        try { toggleBelowFold(true, false, true); } catch (e1) {}
+      }
+      window._rkBfClosedAt = 0;
+      try { el.classList.add('rk-above'); el.setAttribute('data-rkstacked', '1'); } catch (e2) {}
+      rkStackPushSheet(el.id);
+    }
+  });
+  RK_STACK_IDS.forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) { try { obs.observe(el, {attributes: true, attributeFilter: ['hidden']}); } catch (e) {} }
+  });
+})();
+try { window.rkStackPushSheet = rkStackPushSheet; } catch (eS) {}
 </script>
 </body>
 </html>
