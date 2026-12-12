@@ -28414,7 +28414,10 @@ function rkTalkInviteCmd(txt) {
   if (/^(?:나랑놀자|같이놀자|우리놀자|놀자|놀래|놀자고|재밌게놀자|심심풀이|나랑놀아줘|나랑상담하자|나랑상담해|나랑상담해줘|나랑상담할래|나랑얘기하자|나랑얘기해|나랑얘기할래|나랑이야기하자|나랑대화하자|나랑대화해|나랑대화할래|나랑말해|나랑말해줘|나랑말하자|나랑말할래|너랑얘기하자|너랑얘기해|너랑대화하자|너랑대화해|너랑말해|비서랑상담하자|비서랑상담해|비서랑얘기하자|비서랑얘기해|비서랑대화하자|비서랑대화해|상담하자|상담해|상담해줘|상담할래|상담좀하자|상담좀해|얘기좀해|얘기좀해줘|얘기좀하자|얘기하자|얘기해|얘기해줘|얘기할래|이야기좀해|이야기하자|이야기해|이야기해줘|대화하자|대화해|대화해줘|대화할래|말해|말해줘|말하자|말할래|이야기하자|이야기해줘|같이얘기해|같이얘기하자|같이이야기하자|같이대화하자|같이상담하자|말로대화하자|말로얘기하자|수다|수다떨자|수다떨래|수다좀떨자|말동무|말동무해줘|말동무하자|얘기상대|대화상대|얘기친구|심심해|심심한데|심심해요)$/.test(s)) return true;
   /* v529(#64423) — 어미·앞말이 조금만 붙어도("나랑 얘기해줘"·"자 나랑 대화해요"·"비서랑 말해줄래"·"같이 얘기 좀 해")
      같은 뜻으로 받는다. 인사·잡담 문장("얘기 들었어" 등)이 걸리지 않게 대화를 청하는 어미만 본다. */
-  if (/(나랑|너랑|비서랑|에이아이랑|ai랑|피클이랑|이든이랑|같이|우리|혼자|심심)/.test(s)
+  if (/(나랑|너랑|비서랑|에이아이랑|ai랑|피클이랑|이든이랑)/.test(s)
+      && /(말|얘기|이야기|대화|상담|수다|놀)/.test(s)
+      && /(하자|해|해줘|해요|해라|할래|합시다|좀해|좀하자|해줄래|해줄수있어|해볼래|하실래|떨자|떨래)/.test(s)) return true;
+  if (/(같이|우리|혼자|심심)/.test(s)
       && /(얘기|이야기|대화|상담|수다|놀)/.test(s)
       && /(하자|해|해줘|해요|해라|할래|합시다|좀해|좀하자|해줄래|해줄수있어|해볼래|하실래|떨자|떨래)/.test(s)) return true;
   if (/(얘기|이야기|대화|상담|수다)(해줘|해요|해줄래|해볼래|하자|할래|좀해|좀하자)/.test(s)) return true;
@@ -30419,7 +30422,7 @@ var rkCam = {
   seq: 0
 };
 
-var rkCamVoice = { on: false, rec: null, sid: 0, timer: null, last: 0, fails: 0, soft: 0, note: '', wd: null, hearT: null };
+var rkCamVoice = { on: false, rec: null, sid: 0, timer: null, last: 0, fails: 0, soft: 0, switching: false, note: '', wd: null, hearT: null };
 /* v496 — 📷 사진 한 장으로 업체·고객등록: 앱 안 라이브 카메라로 찍은 사진을 바로 등록증 OCR 로 넘긴다 */
 var rkCamReg = { on: false, at: 0 };
 function rkCamRegOn() { rkCamReg.on = true; rkCamReg.at = Date.now(); }
@@ -30690,9 +30693,10 @@ function rkCamVoiceAutoOn(ms) {
 }
 /* 마이크를 받아오는 동안 버튼·안내줄에 '전환 중'을 보여 준다 */
 function rkCamVoiceSwitchHint() {
+  rkCamVoice.switching = true;
   try {
     var b = rkCamEl('cam-vbtn');
-    if (b && !rkCamVoice.on) {
+    if (b) {
       b.disabled = false;
       b.classList.add('on');
       b.setAttribute('aria-pressed', 'true');
@@ -30745,6 +30749,8 @@ function rkCamOpen(mode) {
   if (wasVoice) { try { rkCamVoiceSwitchHint(); } catch (eVH) {} }
   rkCamVoiceAutoOn(wasVoice ? 260 : 0);
   rkCamStart();
+  /* rkCamStart/rkCamPaint 가 버튼·안내줄을 기본값으로 되돌리므로 전환 중 표시를 다시 채운다 */
+  if (wasVoice && !rkCamVoice.on) { try { rkCamVoiceSwitchHint(); } catch (eVH2) {} }
   try { if (typeof rkCamApplyPurpose === 'function') rkCamApplyPurpose(); } catch (eP) {}
   try { rkCamWmStart(); } catch (eW) {}          /* v69 — 화면 안 타임마크 미리보기 시작 */
   try { if (typeof rkCamDocStart === 'function') rkCamDocStart(); } catch (eD) {}   /* v514 — 문서 인식·자동촬영 */
@@ -30852,7 +30858,7 @@ function rkCamPaint() {
     /* v520 — 마이크가 실제로 열리기 전에는 '준비 중', 열린 뒤에는 '듣는 중' */
     vb.textContent = rkCamVoice.on
       ? (rkCamVoice.ready ? '🎤 듣는 중 · 지금 말씀하세요' : '⏳ 마이크 준비 중…')
-      : '🎤 음성 촬영 대기';
+      : (rkCamVoice.switching ? '⏳ 마이크 전환 중…' : '🎤 음성 촬영 대기');
   }
   rkCamActs(pre ? rkCam.shot.kind : (rkCam.noStream ? 'fallback' : ''));
   rkCamVoiceHint('');
@@ -34802,6 +34808,7 @@ function rkCamSpeechCtor() { return window.SpeechRecognition || window.webkitSpe
 function rkCamVoiceHint(msg) {
   var el = rkCamEl('cam-vhint');
   if (!el) return;
+  if (rkCamVoice.switching && !rkCamVoice.on) { el.textContent = '⏳ 음성으로 실행을 끄고 마이크를 카메라로 넘기는 중이에요…'; el.style.color = '#b8f5dc'; return; }
   if (msg) { el.textContent = msg; el.style.color = '#b8f5dc'; return; }
   el.style.color = '';
   var recSt = rkCam.rec ? rkCam.rec.state : '';
@@ -34871,6 +34878,7 @@ function rkCamVoiceStopRec() {
 }
 function rkCamVoiceStop() {
   rkCamVoice.on = false;
+  rkCamVoice.switching = false;
   try { rkCamGreetClear(); } catch (eG2) {}
   rkCamVoice.ready = false;
   if (rkCamVoice.timer) { clearTimeout(rkCamVoice.timer); rkCamVoice.timer = null; }
@@ -34980,6 +34988,7 @@ function rkCamVoiceStart() {
   }
 }
 function rkCamVoiceOn() {
+  rkCamVoice.switching = false;
   var C = rkCamSpeechCtor();
   if (!C) {
     rkCamVoice.on = false;
