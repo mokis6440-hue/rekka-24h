@@ -13592,12 +13592,15 @@
   .gls-telbtn { flex: 0 0 auto; margin-left: 4px; padding: 6px 9px; border-radius: 9px; border: 1.3px solid #86efac;
     background-image: linear-gradient(#ecfdf5, #dcfce7); color: #047857; font-family: inherit; font-size: 11px; font-weight: 900; text-decoration: none; white-space: nowrap; }
   .gls-noshare { flex: 0 0 auto; font-size: 10px; font-weight: 900; color: #94a3b8; white-space: nowrap; }
+  #admin-sheet { align-items: flex-end; }
+  #admin-sheet .rg-card { max-height: calc(var(--vvh, 100dvh) - 10px); height: calc(var(--vvh, 100dvh) - 10px); display: flex; flex-direction: column; }
+  #admin-sheet #adm-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+  #admin-sheet #adm-list { max-height: none !important; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
   #admin-sheet .cr-tab { font-size: 11.5px; padding: 8px 2px; letter-spacing: -0.5px; }
   #admin-sheet .cr-tab#adm-t-obs.on { border-color: #1d4ed8; background-image: linear-gradient(#eff6ff, #dbeafe); color: #1e3a8a; box-shadow: inset 0 0 0 1px rgba(29, 78, 216, .18); }
   #admin-sheet.adm-full { align-items: stretch; }
   #admin-sheet.adm-full .rg-card { max-width: none; max-height: none; height: 100%; border-radius: 0; }
-  #admin-sheet.adm-full #adm-list { max-height: none; }
-  #admin-sheet.adm-full .dsp-mapbox { height: calc(100dvh - 330px); }
+  #admin-sheet.adm-full .dsp-mapbox { height: calc(100dvh - 195px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); min-height: 460px; }
   #adm-list .dsp-body { flex: 0 0 auto !important; overflow: visible !important; max-height: none !important; padding: 0 !important; }
   #adm-list .dsp-tot { margin-top: 2px; }
 </style>
@@ -14972,7 +14975,7 @@
       <i aria-hidden="true">·</i>
       <a href="https://mokis6440-hue.github.io/rekka-24h/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
       <i aria-hidden="true">·</i>
-      <button type="button" onclick="openAdminSheet()" aria-label="관리자 전용 창 열기 — 관리자 키 입력" style="background:#fff;border:1px solid #e6dfe2;border-radius:8px;padding:6px 10px;min-height:32px;margin:0 2px;font:inherit;font-weight:800;color:#475569;cursor:pointer;">관리자</button>
+      <button type="button" onclick="openAdminSheet()" aria-label="관리자 전용 창 열기 — 관리자 키 입력" class="rk-adm-foot-btn" style="background:#fff;border:2px solid #2563eb;border-radius:9px;padding:6px 12px;min-height:34px;margin:0 2px;font:inherit;font-weight:900;color:#1d4ed8;cursor:pointer;box-shadow:0 0 0 2px rgba(37,99,235,.15),0 2px 6px rgba(37,99,235,.22);">관리자</button>
       <i aria-hidden="true">·</i>
       <button type="button" id="rk-refresh-btn" onclick="rkHardRefresh()" style="background:none;border:none;padding:0;margin:0;font:inherit;color:#2563eb;font-weight:700;cursor:pointer;">🔄 새로고침</button>
     </div>
