@@ -49290,6 +49290,11 @@ function admMngPaintList() {
   if (n) n.innerHTML = '표시 <b>' + f.length + '</b>곳' + (admMng.st.ins === 'y' ? ' · 🛡️ 보험사 제휴 가능' : (admMng.st.ins === 'n' ? ' · 🚛 일반 출동회원' : '')) + (admMng.st.cat ? ' · ' + admEsc(admMng.st.cat) : '') + (admMng.st.sub ? ' · ' + admEsc(admMng.st.sub) : '')
     + (miss ? ' · <span style="color:#b45309;">차량·업종 정보가 비어 있는 ' + miss + '곳은 ✏️ 정보 수정에서 채워 주세요</span>' : '');
   if (!box) return;
+  if (!admMngRows().length) {
+    box.innerHTML = '<div class="adm-mng-card" style="padding:14px 12px;"><b style="font-size:12.5px;color:#0f172a;">아직 서버에 적힌 출동회원이 없습니다.</b>'
+      + '<span style="display:block;margin-top:4px;font-size:11px;font-weight:700;color:#475569;line-height:1.6;word-break:keep-all;">회원이 앱의 [🏢 업체·고객등록]에서 <b>업종·차량·서류</b>를 넣고 저장하면 여기에 자동으로 쌓입니다. 사장님 업체도 [✏️ 정보 수정]으로 한 번 저장하면 명부에 들어옵니다.</span></div>';
+    return;
+  }
   if (!f.length) { box.innerHTML = '<div style="padding:18px;text-align:center;color:#94a3b8;font-weight:800;">이 조건에 맞는 회원이 없습니다.</div>'; return; }
   var h = '';
   for (var i = 0; i < f.length; i++) {
