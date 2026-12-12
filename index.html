@@ -13800,6 +13800,12 @@
   .adm-mng-big div { padding: 8px 9px; border-radius: 11px; background: #fff; border: 1.3px solid #ccfbf1; text-align: center; }
   .adm-mng-big b { display: block; font-size: 20px; font-weight: 900; color: #0f766e; letter-spacing: -.6px; line-height: 1.15; }
   .adm-mng-big span { display: block; margin-top: 1px; font-size: 10px; font-weight: 800; color: #64748b; }
+  .adm-mng-split { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .adm-mng-split div { padding: 6px 8px; border-radius: 10px; background: #f8fafc; border: 1.3px solid #e2e8f0; text-align: center; }
+  .adm-mng-split div.y { background: #f0fdf4; border-color: #a7f3d0; }
+  .adm-mng-split b { display: block; font-size: 15px; font-weight: 900; color: #334155; line-height: 1.2; }
+  .adm-mng-split div.y b { color: #047857; }
+  .adm-mng-split span { display: block; font-size: 9.5px; font-weight: 900; color: #64748b; }
   .adm-mng-dist { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
   .adm-mng-dist i { font-style: normal; padding: 3px 7px; border-radius: 999px; background: #fff; border: 1px solid #e2e8f0; font-size: 10px; font-weight: 900; color: #334155; }
   .adm-mng-dist i b { font-weight: 900; color: #0f766e; }
@@ -49098,6 +49104,8 @@ function admMngRender(list, force) {
   if (!el) return;
   var shell = '<div class="adm-mng" id="adm-mng-root">'
     + '<div class="adm-mng-sum" id="adm-mng-sum"></div>'
+    + '<div class="adm-mng-fh">🤝 제휴 구분<span>보험사 제출용은 🛡️ 제휴 가능만 고르세요</span></div>'
+    + '<div class="adm-mng-chips" id="adm-mng-ins"></div>'
     + '<div class="adm-mng-fh">🏷️ 업종 대분류<span>눌러서 거르기</span></div>'
     + '<div class="adm-mng-chips" id="adm-mng-cats"></div>'
     + '<div id="adm-mng-subs-wrap" hidden><div class="adm-mng-fh">세부 업종(소분류)<span>한 번 더 좁히기</span></div><div class="adm-mng-chips" id="adm-mng-subs"></div></div>'
@@ -49161,14 +49169,14 @@ function admMngPaint() {
   try {
     var rows = admMngRows(), f = admMngFiltered(), st = admMng.st;
     /* ── 규모 요약 ── */
-    var cars = 0, i, catN = {}, regN = {}, permitN = 0, certN = 0, liabN = 0, docFull = 0, docSum = 0, insY = 0;
+    var cars = 0, i, catN = {}, regN = {}, permitN = 0, certN = 0, liabN = 0, docFull = 0, docSum = 0, insY = 0, insCars = 0, genN = 0, genCars = 0;
     for (i = 0; i < rows.length; i++) {
       cars += (rows[i].vcnt || 0);
       catN[rows[i].cat || '기타'] = (catN[rows[i].cat || '기타'] || 0) + 1;
       if (rows[i].region) regN[rows[i].region] = (regN[rows[i].region] || 0) + 1;
       if (rows[i].permit) permitN++; if (rows[i].cert) certN++; if (rows[i].liab) liabN++;
       docSum += (rows[i].docN || 0); if (rows[i].docN >= 6) docFull++;
-      if (rows[i].insurer) insY++;
+      if (rows[i].insurer) { insY++; insCars += (rows[i].vcnt || 0); } else { genN++; genCars += (rows[i].vcnt || 0); }
     }
     var sum = custE('adm-mng-sum');
     if (sum) {
@@ -49184,11 +49192,14 @@ function admMngPaint() {
       }
       sum.innerHTML = '<div class="adm-mng-sum-h"><b>📋 렉카연대 전국 네트워크 규모</b><span>' + admEsc(admMngStamp()) + ' 기준</span></div>'
         + '<div class="adm-mng-big"><div><b>' + rows.length + '</b><span>등록 업체·기사 (인원)</span></div><div><b>' + cars + '</b><span>운행차량 합계 (대)</span></div></div>'
+        + '<div class="adm-mng-split">'
+        + '<div class="y"><b>🛡️ ' + insY + '</b><span>보험사 제휴 가능 · ' + insCars + '대</span></div>'
+        + '<div><b>🚛 ' + genN + '</b><span>일반 출동회원 · ' + genCars + '대</span></div></div>'
         + '<div class="adm-mng-dist">' + (dh || '<i>아직 출동 업종으로 분류된 회원이 없습니다</i>') + '</div>'
         + '<div class="adm-mng-dist">' + (rh || '<i>지역 정보가 있는 회원이 없습니다</i>') + '</div>'
         + '<div class="adm-mng-dist" style="margin-top:5px;">'
-        + '<i style="border-color:#86efac;"><b style="color:#047857;">🤝 제휴 가능(보험사 기준 충족)</b> ' + insY + ' / ' + rows.length + '</i>'
-        + '<i>일반 회원 ' + (rows.length - insY) + '</i></div>'
+        + '<i style="border-color:#86efac;"><b style="color:#047857;">🛡️ 보험사 제휴 가능</b> ' + insY + '곳 · ' + insCars + '대</i>'
+        + '<i><b style="color:#334155;">🚛 일반 출동회원</b> ' + genN + '곳 · ' + genCars + '대</i></div>'
         + '<div class="adm-mng-dist" style="margin-top:5px;">'
         + '<i style="border-color:#86efac;"><b style="color:#047857;">🛡️ 운송사업허가(영업용)</b> ' + permitN + ' / ' + rows.length + '</i>'
         + '<i style="border-color:#86efac;"><b style="color:#047857;">🎫 화물운송종사자격증</b> ' + certN + ' / ' + rows.length + '</i>'
@@ -49197,6 +49208,13 @@ function admMngPaint() {
         + '<i style="border-color:#fcd34d;"><b style="color:#b45309;">📄 보험사 서류 6/6 구비</b> ' + docFull + ' / ' + rows.length + '</i>'
         + '<i>평균 <b style="color:#b45309;">' + (rows.length ? (Math.round(docSum / rows.length * 10) / 10) : 0) + '</b>/6</i></div>'
         + '<p class="adm-mng-cap">🏢 법인·물류 담당자·일반 매장·개인 고객은 네트워크 규모에서 빼고 셉니다 — 실제 <b>출동 업체·기사</b>만 들어갑니다. 🤝 <b>제휴 가능</b> = 보험사 가맹점 기준(화물운송종사자격증 또는 운송사업허가증 + 배상책임보험)을 충족한 회원입니다.</p>';
+    }
+    /* ── 🤝 제휴 구분 칩 ── */
+    var insEl = custE('adm-mng-ins');
+    if (insEl) {
+      insEl.innerHTML = '<button type="button" class="' + (st.ins ? '' : 'on') + '" onclick="admMngSet(\'ins\',\'\')">전체 <em>' + rows.length + '곳·' + cars + '대</em></button>'
+        + '<button type="button" class="' + (st.ins === 'y' ? 'on' : '') + '" onclick="admMngSet(\'ins\',\'y\')">🛡️ 보험사 제휴 가능 <em>' + insY + '곳·' + insCars + '대</em></button>'
+        + '<button type="button" class="' + (st.ins === 'n' ? 'on' : '') + '" onclick="admMngSet(\'ins\',\'n\')">🚛 일반 출동회원 <em>' + genN + '곳·' + genCars + '대</em></button>';
     }
     /* ── 대분류 칩 ── */
     var cats = custE('adm-mng-cats');
@@ -49245,7 +49263,7 @@ function admMngStamp() {
 function admMngPaintList() {
   var f = admMngFiltered(), n = custE('adm-mng-n'), box = custE('adm-mng-list');
   var miss = f.filter(function (r) { return !r.subcat || !r.vclass || !r.vehicleNo; }).length;
-  if (n) n.innerHTML = '표시 <b>' + f.length + '</b>곳' + (admMng.st.ins === 'y' ? ' · 🤝 제휴 가능' : (admMng.st.ins === 'n' ? ' · 일반 회원' : '')) + (admMng.st.cat ? ' · ' + admEsc(admMng.st.cat) : '') + (admMng.st.sub ? ' · ' + admEsc(admMng.st.sub) : '')
+  if (n) n.innerHTML = '표시 <b>' + f.length + '</b>곳' + (admMng.st.ins === 'y' ? ' · 🛡️ 보험사 제휴 가능' : (admMng.st.ins === 'n' ? ' · 🚛 일반 출동회원' : '')) + (admMng.st.cat ? ' · ' + admEsc(admMng.st.cat) : '') + (admMng.st.sub ? ' · ' + admEsc(admMng.st.sub) : '')
     + (miss ? ' · <span style="color:#b45309;">차량·업종 정보가 비어 있는 ' + miss + '곳은 ✏️ 정보 수정에서 채워 주세요</span>' : '');
   if (!box) return;
   if (!f.length) { box.innerHTML = '<div style="padding:18px;text-align:center;color:#94a3b8;font-weight:800;">이 조건에 맞는 회원이 없습니다.</div>'; return; }
@@ -49257,7 +49275,7 @@ function admMngPaintList() {
       + '<div class="adm-mng-ch"><div class="adm-mng-cn"><b>' + admEsc(r.name || '상호 없음') + (r.ceo ? ' · ' + admEsc(r.ceo) : '') + '</b>'
       + '<span>' + admEsc([r.kind, r.no ? '사업자 ' + r.no : ''].filter(Boolean).join(' · ') || '업종 미입력') + '</span></div>'
       + '<div class="adm-mng-rbadges"><span class="adm-mng-bdg" style="background:' + (r.color || '#64748b') + ';">' + admEsc(r.cat || '미분류') + (r.sub2 ? ' · ' + admEsc(r.sub2) : '') + '</span>'
-      + '<span class="adm-mng-ins ' + (r.insurer ? 'y' : '') + '">' + (r.insurer ? '🤝 제휴 가능' : '일반 회원') + '</span></div></div>'
+      + '<span class="adm-mng-ins ' + (r.insurer ? 'y' : '') + '">' + (r.insurer ? '🛡️ 제휴 가능' : '🚛 일반 출동회원') + '</span></div></div>'
       + '<div class="adm-mng-cb">'
       + '<div class="adm-mng-l"><em>지역</em><span>' + admEsc(r.region || '미입력') + (r.area ? ' · ' + admEsc(r.area) : '') + '</span></div>'
       + '<div class="adm-mng-l"><em>운행차량</em><span>' + admEsc(veh) + '</span></div>'
