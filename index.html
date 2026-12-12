@@ -43016,7 +43016,8 @@ function rkEmergRun(text) {
   /* v519 — "나중에 얘기하자"·"나중에 봐"·"대화 종료"·"대화 그만"·"그만" — 말로 하던 대화를 바로 끝내고
      '대기 · 터치해서 실행' 상태로 돌아간다(짧은 마무리 인사만 남긴다). */
   try {
-    var liveTalk = !!(rkHfOn || (typeof rkRtActive !== 'undefined' && rkRtActive) || rkHfSpeaking || rkHfAutoSpeak);
+    var liveTalk = !!(rkHfOn || (typeof rkRtActive !== 'undefined' && rkRtActive) || rkHfSpeaking || rkHfAutoSpeak
+      || document.querySelector('.orb.listening, .orb.speaking, .orb.connecting'));   /* v519 — 지금 듣거나 말하는 중인지 */
     if (rkTalkEndCmd(text) || (liveTalk && rkHfOffCmd(text))) {
       awaiting = '';
       try { if (typeof rkRtActive !== 'undefined' && rkRtActive && typeof rkRtStop === 'function') rkRtStop(true); } catch (eT0) {}
