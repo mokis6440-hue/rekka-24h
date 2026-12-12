@@ -48087,7 +48087,7 @@ function admLoad() {
   try { if (typeof dspEmbedHost === 'function') dspEmbedHost(false); } catch (eOut) {}
   list.innerHTML = '<div style="padding:16px;text-align:center;color:#64748b;font-weight:800;">불러오는 중…</div>';
   var ep = admState.tab === 'prt' ? '/api/partner/list'
-         : (admState.tab === 'dsp' ? '/api/fleet/history?kind=dsp&limit=50' : '/api/tip/list');
+         : (admState.tab === 'dsp' ? '/api/dispatch/list?kind=dispatch&limit=50' : '/api/tip/list');
   var sep = ep.indexOf('?') >= 0 ? '&' : '?';
   fetch('https://rekka-fleet.mokis6440.workers.dev' + ep + sep + 'key=' + encodeURIComponent(k), { cache: 'no-store' })
     .then(function (r) {
