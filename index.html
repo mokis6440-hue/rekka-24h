@@ -8558,6 +8558,10 @@
   #bf-guide-sheet.compact .bfg-call .bc-dir a { padding: 7px 3px; font-size: 10.5px; }
   #bf-guide-sheet.compact .bfg-call .bc-dir a em { font-size: 11px; }
   .bfg-call { display: flex; flex-direction: column; gap: 7px; margin: 4px 0 8px; }
+  /* v535 — 📞 전화 사용방법 카드는 가운데 조작부(키패드·전화걸기/끊기·음성·연락처·번호 입력)를 빼고
+     맨 아래 관제번호 3버튼(전문상담·상황실·대표번호)만 남긴다 */
+  #bf-guide-sheet.call-card .bfg-call .bc-grid, #bf-guide-sheet.call-card .bfg-call .bc-row { display: none; }
+  #bf-guide-sheet.call-card .bfg-call { margin: 2px 0 6px; }
   .bfg-call[hidden] { display: none; }
   .bfg-call .bc-voice {
     padding: 11px; border: 1px solid #a5f3fc; border-radius: 12px;
