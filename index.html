@@ -53185,6 +53185,40 @@ function prtFillForm() {
   prtTonsSync();
   try { prtDrvRefresh(); } catch (eDrv3) {}
   try { prtBankLoad(); } catch (eBk1) {}
+  try { prtExtraApply(); } catch (eEx) {}
+}
+/* ══ v526 — 이 폰에 마지막으로 저장한 출동회원 정보(세부업종·차종·서류·자격보험)를 다시 열 때도 그대로 채운다
+   (안 채우면 다시 저장할 때 서류·자격 체크가 지워지는 일이 생긴다) */
+var RK_PRT_EXTRA_LS = 'rk-prt-extra-v1';
+function prtExtraSave(v) {
+  if (!v) return;
+  try {
+    var o = {
+      kind: String(v.kind || ''), subcat: String(v.subcat || ''), vehicleNo: String(v.vehicleNo || ''),
+      vclass: String(v.vclass || ''), vcnt: v.vcnt || 1, equip: String(v.equip || ''), region: String(v.region || ''),
+      area: String(v.area || ''),
+      docs: String(v.docs || ''), docpic: String(v.docpic || ''),
+      permit: v.permit ? 1 : 0, cert: v.cert ? 1 : 0, liab: v.liab ? 1 : 0
+    };
+    localStorage.setItem(RK_PRT_EXTRA_LS, JSON.stringify(o));
+  } catch (e) {}
+}
+function prtExtraApply() {
+  var o = null;
+  try { o = JSON.parse(localStorage.getItem(RK_PRT_EXTRA_LS) || 'null'); } catch (e) { o = null; }
+  if (!o) return;
+  if (o.kind && !rkPrtKind) { rkPrtKind = String(o.kind); prtKindSync(); }
+  if (o.subcat) { rkPrtSub = String(o.subcat); }
+  var set = function (id, val) { var e = document.getElementById(id); if (e && !e.value) e.value = String(val == null ? '' : val); };
+  set('pt-vehicle-no', o.vehicleNo); set('pt-vclass', o.vclass); set('pt-equip', o.equip); set('pt-drv-area', o.area || '');
+  var vc = document.getElementById('pt-vcnt');
+  if (vc && (!vc.value || vc.value === '1')) vc.value = String(o.vcnt || 1);
+  var rg = document.getElementById('pt-region');
+  if (rg && !rg.value && o.region) rg.value = String(o.region);
+  try { prtVchipsBuild(); prtVclassSync(); prtEquipSync(); } catch (eV) {}
+  try { prtSubBuild(); } catch (eS) {}
+  try { prtQualSet(o); } catch (eQ) {}
+  try { prtDocsSet(o); } catch (eD) {}
 }
 /* ══ v523 — 🏦 정산 계좌 · 📧 이메일 (출동회원 기사용 / 이 폰에 저장 + 서버 등록) ══
    · 계좌는 전국 공용 업체 목록(검색·홍보)에는 올리지 않는다 — 사장님 관리자(💰 정산)만 본다. */
@@ -53286,6 +53320,7 @@ function prtSave() {
   } catch (eFix) {}
   if (rkPrtKind) v.kind = rkPrtKind;   /* 업종·분류도 함께 저장 */
   try { prtDrvApplyTo(v); } catch (eDrv) {}   /* v515 — 출동회원(기사용) 차량·장비·위치공유 상태 */
+  try { prtExtraSave(v); } catch (eExSave) {}   /* v526 — 다시 열 때 서류·자격 체크가 지워지지 않게 이 폰에 기억 */
   /* v526 — 🚛 출동회원은 업종 대분류 · 세부 업종(소분류) · 차량번호 · 차종·톤수를 반드시 채워야 저장한다(업종별 정확 분류) */
   try {
     var _miss = prtDrvMissing(v);
@@ -53403,6 +53438,7 @@ function prtFormClear() {
     var _r = document.getElementById('pt-region'); if (_r) _r.value = '';
     prtVclassSync(); prtEquipSync(); prtQualSet({});
     try { rkDocSet = {}; rkDocPic = {}; rkDocPics = {}; prtDocsSync(); } catch (eDc) {}
+    try { localStorage.removeItem(RK_PRT_EXTRA_LS); } catch (eEx) {}
   } catch (eC) {}
   try { rkPrtEditId = ''; } catch (e0) {}
   prtKindSync();
