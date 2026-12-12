@@ -21576,6 +21576,7 @@ function rkMusicOffer(bub, m) {
     var acts = bub.querySelector('.bub-acts');
     if (acts) bub.insertBefore(box, acts); else bub.appendChild(box);
     rkMusicPend = { q: q, kind: kind, at: Date.now() };
+    window._rkMusLast = rkMusicPend;      /* “네”·“유튜브”·“네이버”로 실행할 때 쓰는 마지막 제안 */
     try { scrollBubIntoRead(document.getElementById('v-log'), bub); } catch (eSc) {}
     try { if (window.__rkStat) window.__rkStat('music_offer', kind); } catch (eSt) {}
     return true;
@@ -21613,18 +21614,25 @@ function rkMusicOpen(p, which) {
   try { if (window.__rkStat) window.__rkStat('music_open', which); } catch (e) {}
   return rkOpenSite(label, url);   /* 화면 말풍선 + 바로 열기 버튼은 기존 함수가 만든다 */
 }
-function rkMusicPendCmd(text) {
+/* 방금 띄운 제안에 대한 대답인지 — 'yt'(유튜브) · 'nv'(네이버) · ''(아니면 제안을 지운다) */
+function rkMusicPendWhich(text) {
   var p = rkMusicPend;
-  if (!p || !p.q) return false;
-  if (Date.now() - p.at > 180000) { rkMusicPend = null; return false; }
+  if (!p || !p.q) return '';
+  if (Date.now() - p.at > 180000) { rkMusicPend = null; return ''; }
   var t = String(text == null ? '' : text).replace(/[\s.,!?~"'“”‘’]/g, '');
-  if (!t || t.length > 22) { rkMusicPend = null; return false; }
+  if (!t || t.length > 22) { rkMusicPend = null; return ''; }
   var which = '';
   if (/유튜브|유투브|youtube|뮤비|영상|틀어|들려|듣|재생|노래/.test(t)) which = 'yt';
   else if (/네이버|naver|가사|보여|검색|찾아|정보/.test(t)) which = 'nv';
   else if (/^(네|예|응|그래|그래요|좋아|좋아요|오케이|ok|ㅇ|굿|고고|해|해줘|연결|연결해|연결해줘|바로|보자|열어|열어줘)$/.test(t)) which = (p.kind === 'lyrics' ? 'nv' : 'yt');
-  if (!which) { rkMusicPend = null; return false; }
+  if (!which) { rkMusicPend = null; return ''; }
   rkMusicPend = null;
+  return which;
+}
+function rkMusicPendCmd(text) {
+  var p = rkMusicPend;
+  var which = rkMusicPendWhich(text);
+  if (!which || !p) return false;
   try { awaiting = ''; } catch (e0) {}
   rkMusicOpen(p, which);
   return true;
@@ -42417,6 +42425,18 @@ function handleUser(raw, fromVoice) {
   var tq = rkVehWithContext(t);
   /* 새 질문이 들어오면 이전 답변 음성은 즉시 끊고, 써지던 타자기도 마저 완성한다 */
   stopSpeaking();
+  /* v532 — 방금 “네이버 · 유튜브로 연결해 드릴까요?” 제안이 떠 있으면 “네”·“유튜브”·“네이버”는
+     서로 대화 시작보다 먼저 그 연결로 간다(가사·노래 버튼과 짝) */
+  try {
+    var _mw532 = rkMusicPendWhich(t);
+    if (_mw532) {
+      try { rkEnterChat(); } catch (eMw0) {}
+      try { addBub('me', t); } catch (eMw1) {}
+      try { awaiting = ''; } catch (eMw2) {}
+      try { rkMusicOpen(window._rkMusLast || null, _mw532); } catch (eMw3) {}
+      return;
+    }
+  } catch (eMw532) {}
   if (typeof rkChatAskPending !== 'undefined' && rkChatAskPending) {
     var wasPending = true;
     rkChatAskPending = false;
