@@ -20210,6 +20210,10 @@ function rkOnPopstate(ev) {
     if (rkHistSkipTimer) { try { clearTimeout(rkHistSkipTimer); } catch (eT1) {} rkHistSkipTimer = 0; }
     rkHistSkipPop = 0; rkSheetJustClosed = true; return;
   }
+  /* v518 — 열려 있는 시트(팝업)가 있으면 그것 하나만 닫는다. 그 아래 메뉴판은 그대로 남는다(1단계 복귀) */
+  try {
+    if (typeof rkMapFullExit === 'function' && rkMapFullExit()) { rkSheetJustClosed = true; return; }
+  } catch (eMf) {}
   /* v534 — 계산서·동의서 같은 전체화면 섹션(rkView panel·map)이 떠 있으면 폰 < 는 먼저 그 화면을 닫는다.
      (뒤에 메뉴판·안내카드가 남아 있어도 눈에 보이는 것은 섹션이라, 예전에는 popstate 가
       보이지 않는 창을 닫느라 섹션이 그대로 남아 '먹통'처럼 보였다) */
@@ -20222,10 +20226,6 @@ function rkOnPopstate(ev) {
       return;
     }
   } catch (eSec) {}
-  /* v518 — 열려 있는 시트(팝업)가 있으면 그것 하나만 닫는다. 그 아래 메뉴판은 그대로 남는다(1단계 복귀) */
-  try {
-    if (typeof rkMapFullExit === 'function' && rkMapFullExit()) { rkSheetJustClosed = true; return; }
-  } catch (eMf) {}
   if (!(ev.state && (ev.state.rkPostcode || ev.state.rkBiz || ev.state.rkCc))) {
     if (rkCloseTopOverlay()) {
       rkSheetJustClosed = true;
