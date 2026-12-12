@@ -57018,6 +57018,7 @@ function rkGrpJoinStart() {
   grpSave();
   grpPaint();
   try { grpRegisterMe(); } catch (eRg2) {}
+  try { grpPollStart(); } catch (ePs4) {}
   grpStartShare(true);
 }
 function rkGrpJoinLater() {
