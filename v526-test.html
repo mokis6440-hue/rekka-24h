@@ -5,12 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>v526 검증 하네스 — 393×851</title>
 <style>
-  html, body { margin: 0; padding: 0; background: #0f172a; }
-  #wrap { width: 393px; height: 851px; overflow: hidden; background: #fff; margin: 6px auto; box-shadow: 0 0 0 2px #334155; }
+  html, body { margin: 0; padding: 0; background: #0f172a; overflow: hidden; height: 100%; }
+  #wrap { width: 393px; height: 851px; overflow: hidden; background: #fff; margin: 4px auto; box-shadow: 0 0 0 2px #334155; }
   iframe { width: 393px; height: 851px; border: 0; display: block; }
 </style>
 </head>
 <body>
-<div id="wrap"><iframe id="app" src="./?v=526"></iframe></div>
+<div id="wrap" role="group" aria-label="393x851 폰 화면">
+  <iframe id="app" src="./?v=526" onload="v526st()"></iframe>
+</div>
+<script>
+  /* 폰 화면 검증용 — 스크린샷에서 데스크톱 스크롤바를 숨긴다(앱 코드는 그대로) */
+  function v526st() {
+    try {
+      var d = document.getElementById('app').contentDocument;
+      if (!d) return;
+      var s = d.createElement('style');
+      s.textContent = '::-webkit-scrollbar{width:0!important;height:0!important}html{scrollbar-width:none}';
+      d.head.appendChild(s);
+    } catch (e) {}
+  }
+  setInterval(v526st, 1500);
+</script>
 </body>
 </html>
