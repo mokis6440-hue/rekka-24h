@@ -17721,8 +17721,8 @@ var BF_GUIDE = {
       function () { try { rkCallVoiceStart(); } catch (e) { try { openCallAsk(); } catch (e2) {} } },
       function () { try { location.href = 'tel:15994984'; } catch (e) {} }
     ],
-    steps: ['전화번호를 직접 입력하거나, 음성으로 번호나 이름(예: “홍길동에게 전화해줘”)을 불러주셔도 바로 연결됩니다.',
-            '이름으로 연결할 때는 폰 연락처 및 등록된 번호(홍길동 010-0000-0000)를 기반으로 자동 연결됩니다.',
+    steps: ['전화번호 직접 입력해서 걸기',
+            '말로 전화걸기 (음성)',
             '대표번호 1599-4984 및 24시간 상황실(010-4949-1079)로 즉시 통화 연결됩니다.'],
     tip: '말 한마디나 번호 입력으로 전화 앱이 바로 열립니다.', run: function () { try { rkCallDial(); } catch (e) {} }},
   voice: {ico: '🎙️', name: '음성대화', sum: '말로 시키면 앱이 알아듣고 바로 실행합니다.',
@@ -17848,7 +17848,11 @@ function bfgRender() {
       ? '<svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#' + g.icoSvg + '"/></svg>'
       : String(g.ico || '');
     document.getElementById('bfg-title').textContent = L.title || (g.name + ' 사용방법');
-    document.getElementById('bfg-sum').textContent = L.sum || g.sum || '';
+    /* v535 — 📞 전화 사용방법 카드는 제목 아래 부제를 두지 않아 카드가 짧아진다(직통 번호 3버튼까지 한 화면) */
+    var sumEl = document.getElementById('bfg-sum');
+    var sumTx = (bfGuideKey === 'call') ? '' : (L.sum || g.sum || '');
+    sumEl.textContent = sumTx;
+    sumEl.hidden = !sumTx;
     var ol = document.getElementById('bfg-steps');
     ol.innerHTML = '';
     (L.steps || g.steps || []).forEach(function (s, i) {
