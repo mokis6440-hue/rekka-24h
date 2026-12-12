@@ -14165,6 +14165,14 @@
   }
   .lang-line .lang-cam svg { display: block; width: 12.5px; height: 12.5px; }
   .lang-line .lang-cam:active { transform: scale(.92); background-image: linear-gradient(150deg, #dbeafe, #e0f2fe); }
+  /* ── v529 — 320px 폰: 언어 목록·📷·Auto Translate 세 덩어리가 한 줄에 다 들어가게 미세 조정 ── */
+  @media (max-width: 359px) {
+    .lang-line { padding: 2px 3px 2px 7px; gap: 4px; }
+    .lang-line .lang-tx { font-size: 8.6px; letter-spacing: -.45px; }
+    .lang-line .lang-pill { font-size: 8.8px; padding: 4px 7px; }
+    .lang-line .lang-cam { width: 19px; height: 19px; }
+    .lang-line .lang-cam svg { width: 11.5px; height: 11.5px; }
+  }
 
   /* ── 좁은 폰: 상태 글씨(꺼짐)를 빼고 여백을 줄인다 ── */
   @media (max-width: 430px) {
