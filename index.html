@@ -2227,6 +2227,9 @@
   #v-log .bub .rk-mus-a.yt { border-color: #fecdd3; color: #be123c; background-color: transparent; background-image: linear-gradient(180deg, #fff5f6 0%, #ffe4e6 100%); }
   #v-log .bub .rk-mus-a.nv { border-color: #bbf7d0; color: #15803d; background-color: transparent; background-image: linear-gradient(180deg, #f4fdf7 0%, #dcfce7 100%); }
   #v-log .bub .rk-mus-a:active { transform: translateY(1px); }
+  /* v538(#66609) — 곱명만 말해 붙인 버튼은 문구가 길어 두 줄로 접히지 않게 위아래로 놓는다 */
+  #v-log .bub .rk-mus-row.stack { flex-direction: column; }
+  #v-log .bub .rk-mus-row.stack .rk-mus-a { flex: 1 1 100%; white-space: nowrap; }
   .bub-act:active { transform: translateY(1px); }
   .bub-act.done { border-color: #34d399; color: #047857; background-color: transparent; background-image: linear-gradient(#ecfdf5, #ecfdf5); }
   /* v46(#24200) 적재 중량 빠른 선택 — 물음 한 줄 + 톤수 버튼들 */
@@ -15053,6 +15056,84 @@
     #below-toggle .bt-ttl { gap: 2px; letter-spacing: -.9px; }
     #below-toggle .bt-ttl .rk-ico { width: 13px; height: 13px; }
   }
+
+  /* ══ v538(#66609 · #66869) — 🟢 실시간 대화 파란 막대: 문구 한 줄만 (겹침 원천 차단)
+     v537 까지는 [🟢 실시간 대화 중…] 문구·[● 실행 중] 배지·[1. 일상모드 | 2. 견인차모드] 탭이
+     모두 같은 자리에 position:absolute 로 떠 있어 서로 겹쳐 글자가 반쯤 가려졌다.
+     이제 막대에는 문구(또는 상태 문구)만 있고, 모드 알약·상태 배지는 없다.
+     모드는 막대·🎤 음성으로 실행을 누르면 열리는 확장형 창에서 한 번 눌러 고른다. */
+  .rk-talk-wrap {
+    position: relative; width: 100%; flex: 1 1 100%;
+    display: flex; flex-direction: column; gap: 6px; align-items: stretch;
+  }
+  .rk-talk-wrap > .act-talk { width: 100%; }
+  .act-row button.act-talk {
+    flex-direction: column;      /* 문구 한 줄을 가운데 가운데 — 다른 것은 없다(모드 알약 삭제) */
+    height: auto;
+    min-height: 46px;
+    gap: 0;
+    padding: 8px 50px;
+    justify-content: center;
+  }
+  body.chatting .act-row button.act-talk { min-height: 44px; padding: 7px 46px; }
+  .act-talk .talk-label { flex: 0 0 auto; line-height: 1.2; max-width: 100%; }
+  /* 상태 문구와 같은 말을 두 번 보여 주며 탭과 겹치던 아래 배지는 쓰지 않는다(문구가 상태를 말한다) */
+  .act-talk .talk-state,
+  body:has(.orb.listening) .act-talk .talk-state,
+  body:has(.orb.connecting) .act-talk .talk-state,
+  body:has(.orb.speaking) .act-talk .talk-state { display: none !important; }
+  /* v538(#66869) — 파란 막대 안 모드 알약은 삭제되었다(화면에서 버튼 없음). */
+  .rk-mode-tabs { display: none !important; }
+
+  #bf-guide-sheet .rg-card > .bfg-fb {
+    position: sticky; bottom: 0; z-index: 9; margin: 8px 0 0;
+    box-shadow: 0 -6px 14px rgba(15, 23, 42, .08);
+  }
+
+  /* ══ v538(#66773) — 채팅 화면: 하단 입력창과 상단 바 사이 남는 세로 공간을 대화창이 모두 쓴다 ══
+     (군더더기 여백·간격을 걷어 말풍선이 한눈에 더 많이 보이게) */
+  body.chatting .center { flex: 1 1 auto; min-height: 0; gap: 0; }
+  body.chatting #v-log { flex: 1 1 auto; min-height: 0; margin: 0; padding: 0 0 2px; }
+  body.chatting .act-row { margin: 3px 0 4px; gap: 5px; }
+  body.chatting .rk-hf-row { gap: 6px; }
+  body.chatting .ask-box { margin-top: 1px; }
+  body.chatting .ask { margin: 0; }
+
+  /* ══ v538(#66794) — 🔊 볼륨 바의 이퀄라이저가 상태에 맞춰 실제로 움직인다 ══
+     가만히 있을 때는 천천히, 듣는 중에는 빠르게, AI 가 말하는 중에는 가장 빠르고 크게. */
+  @keyframes rkVvolTalk {
+    0%, 100% { transform: scaleY(.42); }
+    22% { transform: scaleY(1.55); }
+    44% { transform: scaleY(.72); }
+    68% { transform: scaleY(1.32); }
+    86% { transform: scaleY(.55); }
+  }
+  #rk-vvol .rk-vvol-wave i { transform-origin: center; }
+  /* 🎙 듣는 중(마이크가 고객 말을 받는 동안) */
+  body:has(.orb.listening) #rk-vvol .rk-vvol-wave i,
+  #rk-vvol.rec .rk-vvol-wave i {
+    animation-name: rkVvolTalk; animation-duration: .62s; animation-timing-function: ease-in-out;
+  }
+  /* 🔊 AI 가 말하는 동안 — 가장 빠르고 또렷하게 */
+  body:has(.orb.listening):has(.orb.speaking) #rk-vvol .rk-vvol-wave i,
+  #rk-vvol.speaking .rk-vvol-wave i {
+    animation-name: rkVvolTalk; animation-duration: .44s;
+    filter: drop-shadow(0 0 3px rgba(239, 68, 68, .45));
+  }
+  body:has(.orb.connecting) #rk-vvol .rk-vvol-wave i { animation-duration: .8s; }
+  @media (prefers-reduced-motion: reduce) {
+    #rk-vvol .rk-vvol-wave i,
+    body:has(.orb.listening) #rk-vvol .rk-vvol-wave i,
+    body:has(.orb.listening):has(.orb.speaking) #rk-vvol .rk-vvol-wave i { animation: none; }
+  }
+
+  /* ══ v538(#66730) — 💬 사용방법·FAQ 창의 피드백 바는 스크롤해도 창 맨 아래에 붙어 있는다 ══ */
+  #guide-sheet .rg-card > .sheet-fb,
+  #bf-guide-sheet .rg-card > .sheet-fb,
+  #guide-sheet .rg-card > .rg-sticky > .sheet-fb {
+    position: sticky; bottom: 0; z-index: 9; margin: 8px 0 0;
+    box-shadow: 0 -6px 14px rgba(15, 23, 42, .08);
+  }
 </style>
 </head>
 <body class="booting tv-mode">
@@ -15799,21 +15880,18 @@
       <div class="rk-talk-wrap">
       <button type="button" class="act-talk" id="rk-talk-bar" onclick="rkTalkTap(event)" aria-label="실시간 반응형 이제 말로 다한다 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-label">실시간 반응형 이제 말로 다한다</span><span class="talk-state" aria-hidden="true"><span class="ts-on">● 실행 중 · 말씀하세요</span></span>
 <span class="talk-mic-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg></span></button>
-        <!-- v537(#66434·#66456) — '대기 · 터치해서 실행' 자리에 💬 일상모드 | 🚛 견인모드 탭 -->
-        <span class="rk-mode-tabs" id="rk-mode-tabs" role="group" aria-label="대화 모드 선택" onclick="event.stopPropagation()">
-          <button type="button" class="rk-mode-tab on" id="rk-mode-daily" onclick="return rkModeTab(event,'daily')" aria-pressed="true" aria-label="일상모드 — 일반 AI 비서처럼 답합니다">1. 일상모드</button>
-          <button type="button" class="rk-mode-tab" id="rk-mode-tow" onclick="return rkModeTab(event,'tow')" aria-pressed="false" aria-label="견인차모드 — 견인·구난·출동 위주로 답합니다">2. 견인차모드</button>
-        </span>
+        <!-- v538(#66869) — 파란 막대 안의 [1. 일상모드 | 2. 견인차모드] 알약은 삭제.
+             막대·❤ 음성으로 실행을 누르면 나오는 확장형 모드 창에서 한 번 누르면 그 모드로 즉시 시작된다.
+             따라서 막대에는 '실시간 반응형 이제 말로 다한다'(또는 상태 문구)만 보인다. -->
       </div>
       <!-- v537(#66434·#66456) — 음성으로 실행·파란 막대를 누르면 펼쳐지는 모드 선택 패널 -->
       <div class="rk-mode-panel" id="rk-mode-panel" role="dialog" aria-label="음성 대화 모드 선택" hidden>
         <span class="rmp-ttl">🎙️ 어떤 모드로 말할까요?</span>
         <span class="rmp-sub">일상모드는 맛집·노래·지명 같은 보통 질문에 답하고, 견인모드는 사고·고장·견인·요금을 빠르게 안내합니다. 고르면 바로 음성 대화가 시작됩니다.</span>
         <div class="rmp-btns">
-          <button type="button" class="rmp-btn on" id="rmp-daily" onclick="return rkModePanelPick(event,'daily')"><b>1. 일상모드</b><em>일상 질문 · 맛집 · 노래 · 번역</em></button>
+          <button type="button" class="rmp-btn on" id="rmp-daily" onclick="return rkModePanelPick(event,'daily')"><b>1. 일상모드</b><em>반응형 대화 · 질문 · 맛집 · 노래 · 번역</em></button>
           <button type="button" class="rmp-btn" id="rmp-tow" onclick="return rkModePanelPick(event,'tow')"><b>2. 견인차모드</b><em>사고 · 고장 · 견인 · 요금</em></button>
         </div>
-        <button type="button" class="rmp-go" id="rmp-go" onclick="rkModePanelGo()">이 모드로 말하기</button>
       </div>
     </div>
 
@@ -17731,6 +17809,22 @@ function gdFbLines() {
     }
   }
 }
+/* v538(#66730) — 💬 불편사항·개선사항 바를 사용방법 카드의 맨 끝자로 올린다.
+   (버튼 내부 .bfg-acts 안에 있으면 스크롤 속 영역이 그 박스뿐이라 sticky 가 듣지 않는다)
+   이제 카드(=.rg-card, 스크롤 속 영역) 의 직계 자식이 되어 창 맨 아래에 붙어 있는다. */
+function rkFbPinBfGuide() {
+  try {
+    var fb = document.getElementById('bfg-fb');
+    var card = document.querySelector('#bf-guide-sheet .rg-card');
+    if (!fb || !card) return false;
+    if (fb.parentNode === card) return true;
+    card.appendChild(fb);
+    return true;
+  } catch (e) { return false; }
+}
+try { document.addEventListener('DOMContentLoaded', function () { try { rkFbPinBfGuide(); } catch (e) {} }); } catch (e0) {}
+try { window.addEventListener('load', function () { try { rkFbPinBfGuide(); } catch (e) {} }); } catch (e1) {}
+
 function openGuideSheet(tabId) {
   var s = document.getElementById('guide-sheet');
   if (!s) return;
@@ -18082,6 +18176,7 @@ var BF_GUIDE = {
 };
 var bfGuideKey = '';
 function openBfGuide(key) {
+  try { rkFbPinBfGuide(); } catch (ePin) {}
   var g = BF_GUIDE[key];
   var box = document.getElementById('bf-guide-sheet');
   if (!g || !box) return;
@@ -22482,8 +22577,15 @@ function speakLabels(host) {
   /* v44(#23934) — 어디서든 같은 문구: '🔊 음성으로 듣기' (3등분 줄도 이제 한 줄을 다 쓴다) */
   return {idle: '🔊 음성으로 듣기', busy: '⏹️ 음성 멈추기'};
 }
+/* v538(#66708) — 말풍선마다 붙던 [🖼️ 이미지 저장] · [🔊 음성으로 듣기] 는 걷었다.
+   상단 바의 🔊 음성으로 듣기(rk-tts-chip)와 계산서·동의서·가사/유튜브·네이버 연결 같은
+   기능성 버튼은 그대로 둔다. 다시 쓰고 싶으면 이 값을 false 로 바꾸면 된다. */
+var RK_BUB_UTIL_OFF = true;
+
 function addListenAction(bub, text) {
   if (!bub) return null;
+  if (RK_BUB_UTIL_OFF) return null;          /* v538(#66708) — 말풍선 음성 듣기 버튼 없음 */
+
   var row = bub.querySelector('.bub-acts');
   if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
   var host = row.querySelector('.vh-trio') || row;   /* 3등분 줄이 있으면 그 오른쪽 끝으로 */
@@ -22670,6 +22772,9 @@ var rkMusicPend = null;      /* {q, kind, at} — 방금 띄운 제안(3분 안�
 var RK_MUS_LYR = /(가사|노랫말|노래말|가삿말)/;
 var RK_MUS_SONG = /(노래|곡|음악|뮤비|뮤직\s*비디오|영상|틀어|들려|불러|재생|유튜브|youtube|멜론|지니|벅스)/i;
 var RK_MUS_BIZ = /(렉카|견인|구난|출동|요금|견적|청구|정산|보험|타이어|부품|오일|미션|엔진|브레이크|기사|회원|등록|서류|계산서|동의서|요금표)/;
+/* v538(#66609) — 질문에 '가사'·'노래'가 없어도, AI 답변 자체가 저작권·네이버·유튜브 안내를 하면
+   같은 연결 버튼을 붙인다("산돌님의 회상." 처럼 곡명만 말한 경우) */
+var RK_MUS_COPY = /(저작권|가사\s*전문|네이버\s*나\s*유튜브|네이버나\s*유튜브|유튜브나\s*네이버|네이버\s*또는\s*유튜브)/;
 
 /* 가사 요청인지 노래 요청인지 — 렉카·정비·앱 문의는 건드리지 않는다 */
 function rkMusicKind(t) {
@@ -22745,6 +22850,16 @@ function rkMusicOffer(bub, m) {
       mk('yt', '🎬 노래 바로 듣기 (유튜브)', u.yt);
       mk('nv', '🔍 노래 정보 보기 (네이버)', u.nv);
     }
+    /* v538(#66609) — 곡명만 말해 AI 답변의 "저작권" 안내를 보고 붙인 경우에는
+       질문에 '가사'·'노래'가 없었으므로 버튼 문구도 그대로 알아보기 쉭게 */
+    if (m.inferred) {
+      try { row.classList.add('stack'); } catch (eStk) {}
+      var _row = row.children;
+      for (var _ri = 0; _ri < _row.length; _ri++) {
+        if (_row[_ri].classList.contains('yt')) _row[_ri].textContent = '🎬 유튜브에서 바로 보기';
+        if (_row[_ri].classList.contains('nv')) _row[_ri].textContent = '🔍 네이버에서 바로 보기';
+      }
+    }
     box.appendChild(row);
     var acts = bub.querySelector('.bub-acts');
     if (acts) bub.insertBefore(box, acts); else bub.appendChild(box);
@@ -22754,6 +22869,25 @@ function rkMusicOffer(bub, m) {
     try { if (window.__rkStat) window.__rkStat('music_offer', kind); } catch (eSt) {}
     return true;
   } catch (e) { return false; }
+}
+
+/* v538(#66609) — 곱명만 말한 경우의 검색어 만들기.
+   AI 답변에서 「산울림의 '회상'」처럼 가수+곱명을 먼저 뽑고, 없으면 고객이 말한 그대로 쓴다. */
+function rkMusicPickQ(ask, reply) {
+  var out = '';
+  try {
+    var s = String(reply || '');
+    var m = s.match(/([가-힣A-Za-z0-9]{2,12})\s*(?:의|라는|이라는)\s*['"“”‘’「」『』]([^'"“”‘’「」『』\n]{1,24})['"“”‘’「」『』]/);
+    if (m) out = m[1] + ' ' + m[2];
+    if (!out) {
+      var m2 = s.match(/([가-힣A-Za-z0-9]{2,12})\s*(?:의|라는|이라는)\s*([^\s'"“”‘’「」『』,.]{2,24})/);
+      var q2 = s.match(/['"“”‘’「」『』]([^'"“”‘’「」『』\n]{2,24})['"“”‘’「」『』]/);
+      if (m2) out = m2[1] + ' ' + m2[2];
+      else if (q2) out = q2[1];
+    }
+    if (!out) out = rkMusicKw(ask) || String(ask || '');
+  } catch (e) { out = ''; }
+  return String(out || '').replace(/["'“”‘’「」『』]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
 }
 
 /* AI·규칙 답변이 나온 직후 — 이번 질문이 가사·노래·영상이면 연결 상자를 붙인다
@@ -22768,10 +22902,19 @@ function rkMusicOfferOn(bub, replyText) {
     if (/서로\s*대화할까요|음성이\s*가능|말로\s*대화해요|다시\s*듣습니다/.test(s)) return false;
     var ask = String((window._rkLastUserAsk == null ? '' : window._rkLastUserAsk));
     var kind = rkMusicKind(ask);
-    if (!kind) return false;
-    var q = rkMusicKw(ask);
+    var q = kind ? rkMusicKw(ask) : '';
+    /* v538(#66609) — "산돌님의 회상."처럼 곱명·가수만 말했어도, AI 답변이
+       "저작권 보호로 … 네이버나 유튜브에서 …" 하고 안내했으면 같은 버튼을 붙인다. */
+    var inferred = false;
+    if (!kind) {
+      if (!RK_MUS_COPY.test(s)) return false;
+      kind = /(가사|노랫말|노래말)/.test(s) ? 'lyrics' : 'song';
+      q = rkMusicPickQ(ask, s);
+      inferred = true;
+    }
+    if ((!q || q.replace(/\s/g, '').length < 2) && RK_MUS_COPY.test(s)) q = rkMusicPickQ(ask, s);
     if (!q || q.replace(/\s/g, '').length < 2) return false;
-    var ok = rkMusicOffer(bub, { q: q, kind: kind, reply: s });
+    var ok = rkMusicOffer(bub, { q: q, kind: kind, reply: s, inferred: inferred });
     if (ok) { window._rkLastUserAsk = ''; window._rkMusAskAt = 0; }   /* 한 번만 */
     return ok;
   } catch (e) { return false; }
@@ -22792,17 +22935,30 @@ function rkMusicPendWhich(text) {
   var p = rkMusicPend;
   if (!p || !p.q) return '';
   if (Date.now() - p.at > 180000) { rkMusicPend = null; return ''; }
-  var t = String(text == null ? '' : text).replace(/[\s.,!?~"'“”‘’]/g, '');
-  if (!t || t.length > 22) { rkMusicPend = null; return ''; }
+  var raw = String(text == null ? '' : text);
+  var t = raw.replace(/[\s.,!?~"'\u201c\u201d\u2018\u2019]/g, '');
+  if (!t) { rkMusicPend = null; return ''; }
+  /* v538(#66630 · #66649 · #66654) — 사이트 이름이 들어 있으면 그 사이트로 바로 연다.
+     "유튜브" · "유튜브 열어" · "유튜브 검색" · "유튜브 검색창" · "유튜브 창 열어" · "유튜브로" ·
+     "네이버" · "네이버 열어" · "네이버 검색" · "네이버 검색창" · "네이버 창 열어" 를 모두 같게 본다.
+     (v537 까지는 '창 열어'·'열어'가 새 곡명처럼 보여 방금 띄운 제안을 지워 버렸다) */
+  var yt = /유튜브|유투브|youtube/i.test(t);
+  var nv = /네이버|naver/i.test(t);
+  if (yt || nv) {
+    if (t.length > 24) { rkMusicPend = null; return ''; }
+    rkMusicPend = null;
+    return yt ? 'yt' : 'nv';
+  }
+  if (t.length > 22) { rkMusicPend = null; return ''; }
   /* 새 곡·가수를 말했으면 '수락'이 아니라 새 질문이다 — 옛 제안으로 엉뚱한 검색을 열지 않는다 */
   try {
-    var kwNew = rkMusicKw(text);
+    var kwNew = rkMusicKw(raw);
     if (kwNew && kwNew.replace(/\s/g, '').length >= 2 && kwNew !== p.q) { rkMusicPend = null; return ''; }
   } catch (eKwN) {}
   var which = '';
-  if (/유튜브|유투브|youtube|뮤비|영상|틀어|들려|듣|재생|노래/.test(t)) which = 'yt';
-  else if (/네이버|naver|가사|보여|검색|찾아|정보/.test(t)) which = 'nv';
-  else if (/^(네|예|응|그래|그래요|좋아|좋아요|오케이|ok|ㅇ|굿|고고|해|해줘|연결|연결해|연결해줘|바로|보자|열어|열어줘)$/.test(t)) which = (p.kind === 'lyrics' ? 'nv' : 'yt');
+  if (/뮤비|영상|틀어|들려|듣|재생|노래/.test(t)) which = 'yt';
+  else if (/가사|보여|검색|찾아|정보|보기/.test(t)) which = 'nv';
+  else if (/^(네|예|응|그래|그래요|좋아|좋아요|오케이|ok|ㅇ|굿|고고|해|해줘|연결|연결해|연결해줘|바로|보자|열어|열어줘|열기|보여줘|틀어줘|창|검색창)$/.test(t)) which = (p.kind === 'lyrics' ? 'nv' : 'yt');
   if (!which) { rkMusicPend = null; return ''; }
   rkMusicPend = null;
   return which;
@@ -31594,6 +31750,9 @@ function rkRtAudioPaint(speaking) {
     }
     var tl = document.querySelector('.talk-label');
     if (tl && live) tl.textContent = speaking ? '🔊 답변을 말하고 있어요… (누르면 종료)' : '🟢 실시간 대화 중… (누르면 종료)';
+    /* v538(#66794) — 볼륨 바 이퀄라이저도 같은 상태로 움직인다 */
+    var vv = document.getElementById('rk-vvol');
+    if (vv) { vv.classList.toggle('speaking', !!speaking && live); vv.classList.toggle('rec', !!live && !speaking); }
   } catch (e) {}
 }
 /* 방금 AI 가 말한 문장들 — 스피커 소리가 마이크로 되돌아온 에코를 가려낸다 */
@@ -31622,6 +31781,38 @@ function rkRtEchoOfSelf(t) {
   return false;
 }
 /* 우리가 입력칸에 적어 둔 자막만 지운다(고객이 직접 쓴 글은 건드리지 않는다) */
+/* ═ v538(#66730) — 🎤 Whisper 전사 프롬프트 누출 필터 + AI 목소리 에코 잠금 ═
+   서버(worker) 의 input_audio_transcription.prompt 문장이 그대로 받아써져
+   고객 말풍선으로 들어오는 사고가 있었다. 프롬프트를 짧게 바꾸고(워커),
+   앱에서도 이런 문장이 들어오면 무조건 버린다. */
+var RK_RT_LEAK = /(들린\s*언어\s*그대로|받아쓰기\s*\(|렉카연대\s*24시\s*긴급출동|화물차\s*톤수\s*,?\s*하체작업|긴급출동\s*견인\s*구난\s*요금\s*상담|출발지\s*도착지)/;
+var RK_RT_STOPW = /^(?:그만|종료|취소|완전종료|음성꺼|음성꺼줘|나중에얘기하자|나중에봐|다음에봐|대화종료|대화그만|얘기그만|이제그만|그만하자)$/;
+/* AI 목소리가 마이크로 되돌아오는 동안(소리 가능성 0.7초 포함) — 입력칸·말풍선에 고객 말로 쓰지 않는다 */
+function rkRtEchoLock(ms) { try { window._rkRtEchoLockUntil = Date.now() + (ms || 700); } catch (e) {} }
+function rkRtEchoLocked() { try { return Date.now() < (window._rkRtEchoLockUntil || 0); } catch (e) { return false; } }
+/* 직전에 AI 가 한 말의 일부(앞·뒤가 자른 형태)인지 — 6글자 이상 같은 부분이 있으면 에코로 본다 */
+function rkRtEchoFragment(t) {
+  try {
+    var a = String(t || '').replace(/[\s.,!?~·]/g, '');
+    if (a.length < 6) return false;
+    var pool = (window._rkAiSpoken || []).concat(window._rkAiLastText ? [window._rkAiLastText] : []);
+    for (var i = 0; i < pool.length; i++) {
+      var b = String(pool[i] || '').replace(/[\s.,!?~·]/g, '');
+      if (b.length < 6) continue;
+      if (a === b || b.indexOf(a) >= 0 || a.indexOf(b) >= 0) return true;
+      /* 앞뒤가 잘린 형태(예: "떤 걸 알고 싶으신지 …") — 같은 부분이 6글자 이상이면 에코 */
+      var n = Math.min(a.length, b.length), same = 0, near = false;
+      for (var k = 0; k + 5 < n; k++) {
+        if (a.substr(k, 6) && b.indexOf(a.substr(k, 6)) >= 0) { near = true; break; }
+      }
+      if (near) {
+        for (var q = 0; q < n; q++) { if (a.charAt(a.length - n + q) === b.charAt(b.length - n + q)) same++; }
+        if (n >= 8 && same / n >= 0.6) return true;
+      }
+    }
+    return false;
+  } catch (e) { return false; }
+}
 function rkRtSubClear() {
   try {
     var inp = document.getElementById('v-input');
@@ -31792,6 +31983,9 @@ function rkRtStart() {
             if (!rkRtActive || !rkRtDc) return;
             if (window._rkVoiceStandby && /^response\./.test(m.type)) return;
             if (m.type === 'input_audio_buffer.speech_started') {
+              /* v538(#66730) — 응답을 끊어 transcript.done 이 오지 않아도, 하던 말을 에코 비교용으로 남긴다 */
+              try { if (curAiText) { rkRtAiSpokenPush(curAiText); window._rkAiLastText = curAiText; } } catch (eSpS) {}
+              try { rkRtEchoLock(700); } catch (eLk0) {}
               curAiText = ''; curUserText = ''; rkRtSpeakingNow = true;
               /* v344 — 고객이 말을 시작하면 만들던 응답만 끊는다(이중 응답·목소리 겹침 방지) */
               try { dc.send(JSON.stringify({ type: 'response.cancel' })); } catch (eC1) {}
@@ -31805,12 +31999,34 @@ function rkRtStart() {
               try { var eq1 = document.getElementById("rk-rt-eq"); if (eq1) eq1.style.display = "none"; } catch (eEq1) {}
               if (!curUserText) setRtSub('⏳ 알아듣는 중…');
             } else if (m.type === 'conversation.item.input_audio_transcription.delta' && m.delta) {
+              /* v538(#66730) — 서버 전사 프롬프트가 새어 나온 문장은 자막에도 적지 않는다 */
               curUserText += String(m.delta);
+              if (RK_RT_LEAK.test(curUserText)) {
+                window._rkLeakDrop = true; curUserText = '';
+                try { rkRtSubClear(); } catch (eLk1) {}
+                return;
+              }
+              if (rkRtEchoLocked() || rkRtEchoFragment(curUserText)) { try { rkRtSubClear(); } catch (eLk2) {} return; }
               setRtSub('🗣️ ' + curUserText);
             } else if (m.type === 'conversation.item.input_audio_transcription.completed' && m.transcript) {
               rkRtSpeakingNow = false; curUserText = '';
+              /* v538(#66730) — Whisper 전사 프롬프트 누출 문장은 고객 말이 아니다 — 말풍선으로 절대 띄우지 않는다 */
+              if (window._rkLeakDrop || RK_RT_LEAK.test(String(m.transcript || ''))) {
+                window._rkLeakDrop = false;
+                try { dc.send(JSON.stringify({ type: 'input_audio_buffer.clear' })); } catch (eLk3) {}
+                try { rkRtSubClear(); } catch (eLk4) {}
+                return;
+              }
               /* v344 — 자막·기록만 남긴다. 앱 기능은 run_app_action 도구가 불렀을 때만 1회 실행한다 */
               var ut = rkRtFixHeard(m.transcript);
+              /* v538(#66730) — AI 가 방금 한 말(조각 포함)이거나, 말하는 중·끝난 뒤 0.7초 안에 되돌아온 소리는
+                 고객 발화로 받지 않는다(입력칸에 "떤 걸 알고 싶으신지…" 처럼 AI 말이 남던 문제). */
+              var _utStop = String(ut || '').replace(/[\s.,!?]/g, '');
+              if (!RK_RT_STOPW.test(_utStop) && (rkRtEchoLocked() || rkRtEchoFragment(ut))) {
+                try { dc.send(JSON.stringify({ type: 'input_audio_buffer.clear' })); } catch (eLk5) {}
+                try { rkRtSubClear(); } catch (eLk6) {}
+                return;
+              }
               /* ══ v536 — AI 자기 목소리(에코) 차단 ══
                  스피커로 나간 답변 목소리가 마이크로 되돌아와 고객 말로 다시 적히면
                  입력칸에 그대로 남고 앱이 자기 답변을 다시 질문으로 삼켜 대화가 맴돈다.
@@ -31882,12 +32098,16 @@ function rkRtStart() {
               /* GA 는 response.output_audio_transcript.delta, 옛 베타는 response.audio_transcript.delta */
               curAiText += m.delta;
               window._rkAiSpeakAt = Date.now();
+              window._rkAiLastText = curAiText;          /* v538 — 에코 비교용 */
+              try { rkRtEchoLock(700); } catch (eLk7) {}  /* v538 — 말하는 동안은 고객 전사를 받지 않는다 */
               try { rkRtAudioPaint(true); } catch (eAp1) {}
               try { rkRtPlay(true); } catch (ePl1) {}
               setRtSub('🔊 ' + curAiText.trim());
             } else if (m.type === 'response.output_text.delta' && m.delta) {
               curAiText += m.delta;
               window._rkAiSpeakAt = Date.now();
+              window._rkAiLastText = curAiText;          /* v538 — 에코 비교용 */
+              try { rkRtEchoLock(700); } catch (eLk8) {}
               try { rkRtAudioPaint(true); } catch (eAp1b) {}
               setRtSub('🔊 ' + curAiText.trim());
             } else if (/^response\.(?:output_)?(?:audio_)?transcript\.done$/.test(m.type) || m.type === 'response.output_text.done') {
@@ -31895,6 +32115,7 @@ function rkRtStart() {
               curAiText = '';
               if (at) {
                 try { rkRtAiSpokenPush(at); } catch (eSp0) {}
+                try { window._rkAiLastText = at; rkRtEchoLock(700); } catch (eLk9) {}   /* v538 — 말이 끝난 뒤 0.7초까지 잠금 */
                 setRtSub('🔊 ' + at);
                 var keepHome = false;
                 try { keepHome = !!window._rkRtKeepHome; window._rkRtKeepHome = false; } catch (eKh1) {}
@@ -42249,6 +42470,7 @@ function bubImageSave(bub, btn) {
 /* 모든 AI 답변 말풍선에 이미지 저장 버튼 — 3등분 줄(공유 | 내용 복사 | 음성 듣기)이 있으면 그 안에 */
 function appendSaveImgAction(bub) {
   if (!bub || bub._imgBtn) return null;
+  if (RK_BUB_UTIL_OFF) return null;          /* v538(#66708) — 말풍선 이미지 저장 버튼 없음 */
   var row = bub.querySelector('.bub-acts');
   if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
   var host = row.querySelector('.vh-trio') || row;
@@ -49751,6 +49973,9 @@ updateReportPreview();
           } catch (eM5) {}
         }
         if (moved) { rkResetIdleHome(); return; }          /* 다음 단계는 다음 대기 시간 뒤에 */
+        /* ═ v538(#66678) — 대화 화면은 스스로 닫지 않는다(사장님이 ← 이전으로·✕ 닫기·〈 를 누를 때만 닫힌다).
+           다른 팝업·지도·메뉴판은 그대로 자동으로 닫히고, 대화만 그자리에 남겼다가 다시 시계를 재운다. ═ */
+        if (inChat) { rkResetIdleHome(); return; }
         /* 남은 것이 대화뿐이면 첫 화면으로 */
         try { if (typeof rkDropChat === 'function') rkDropChat(); } catch (e2) {}
         try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e3) { window.scrollTo(0, 0); }
@@ -65529,13 +65754,26 @@ function rkModePanelGo() {
   rkModeStartVoice();
   return true;
 }
-/* 이미 손으르 켜 둔 음성이 있으면 그대로 두고, 꺼져 있으면 켜서 듣기 시작한다 */
+/* 이미 손으로 켜 둔 음성이 있으면 그대로 두고, 꺼져 있으면 켜서 듣기 시작한다.
+   v538(#66845) — 모드 카드를 한 번만 눌러도 바로 말할 수 있게, 실시간 연결이 늦거나 막히면
+   1.6초 뒤 한 번 더 확인해 일반 듣기로라도 반드시 '듣는 상태'로 만든다(아무 일도 안 일어난 것처럼 보이지 않게). */
 function rkModeStartVoice() {
   try {
     if (typeof rkRtActive !== 'undefined' && rkRtActive) return true;
     if (typeof rkHfOn !== 'undefined' && rkHfOn) { try { startListening(); } catch (e0) {} return true; }
-    if (typeof rkHfToggle === 'function') { try { rkHfToggle(); } catch (e1) {} return true; }
-    try { startListening(); } catch (e2) {}
+    if (typeof rkHfToggle === 'function') { try { rkHfToggle(); } catch (e1) {} }
+    else { try { startListening(); } catch (e2) {} }
+    setTimeout(function () {
+      try {
+        var live = (typeof rkRtActive !== 'undefined' && rkRtActive);
+        var hf = (typeof rkHfOn !== 'undefined' && rkHfOn);
+        var conn = (typeof rkRtConnecting !== 'undefined' && rkRtConnecting);
+        if (!live && !hf && !conn) {
+          try { if (typeof rkHfSet === 'function') rkHfSet(true); } catch (e3) {}
+          try { startListening(); } catch (e4) {}
+        }
+      } catch (e5) {}
+    }, 1600);
   } catch (e) {}
   return true;
 }
