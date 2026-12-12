@@ -8616,6 +8616,15 @@
   .rkvd-act.desk { background-image: linear-gradient(135deg, #fb7185 0%, #e11d48 100%); border-color: #be123c; }
   .rkvd-act:active { transform: translateY(1px); }
   .rkvd-text.fail { border-color: #fca5a5; box-shadow: 0 0 0 3px rgba(248, 113, 113, .16); font-size: 15px; line-height: 1.5; padding: 16px; }
+  /* v536(#65934) — 고객은 번호를 외우지 않는다: 이름으로 걸 수 있게 주소록을 한 번에 불러오기 */
+  .rkvd-contacts {
+    width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+    padding: 12px; border: 1.5px solid rgba(147, 197, 253, .55); border-radius: 13px;
+    background-color: rgba(255, 255, 255, .09); color: #dbeafe;
+    font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer;
+  }
+  .rkvd-contacts .rkvd-cnt { color: #93c5fd; font-weight: 800; font-size: 12px; }
+  .rkvd-contacts:active { transform: translateY(1px); }
   .rkvd-cancel {
     width: 100%; margin-top: 2px; padding: 15px; border: 1.5px solid rgba(255, 255, 255, .3); border-radius: 14px;
     background-color: rgba(255, 255, 255, .1); color: #fff; font-family: inherit; font-size: 15px; font-weight: 900; cursor: pointer;
@@ -8716,6 +8725,14 @@
     text-decoration: none; line-height: 1.25; text-align: center;
   }
   .bfg-call .bc-dir a em { font-style: normal; font-size: 11.5px; font-weight: 900; letter-spacing: -.3px; }
+  /* v536(#65934) — 📇 내 폰 연락처 일괄 불러오기 */
+  .bfg-call .bc-import {
+    width: 100%; margin-top: 2px; padding: 11px 12px; border: 1.5px solid #a5f3fc; border-radius: 12px;
+    background-image: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%); color: #075985;
+    font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer;
+  }
+  .bfg-call .bc-import .bc-import-n { color: #0e7490; font-weight: 800; font-size: 11.5px; }
+  .bfg-call .bc-import:active { transform: translateY(1px); }
   .bfg-call .bc-dir a:active { transform: scale(.97); }
   /* v496 — 다국어 안내 카드의 언어 탭 */
   .bfg-langs { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 9px; }
@@ -10759,17 +10776,18 @@
   .rg-kf.raw { border-style: dashed; border-color: #0e7490; color: #0e7490; }
   .rk-kf-n { flex: 0 0 100%; font-size: 11.5px; font-weight: 700; color: #a07b4a; }
   /* v486 — 🔍 업체·매장 검색 탭 */
+  /* v536 — 사용자 선택 1안: 선명한 에메랄드 민트 (아래 보라 테두리 #below-toggle 과 균형) */
   .shop-search-cta { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 7px; padding: 9px 12px;
-    border: 1.6px solid #b5e8c8; border-radius: 14px; background-color: transparent;
-    background-image: linear-gradient(135deg, #f2fff7 0%, #eafcff 100%); font-family: inherit; text-align: left; cursor: pointer;
-    box-shadow: 0 2px 8px rgba(3, 199, 90, 0.10); }
+    border: 1.5px solid #059669; border-radius: 14px; background-color: transparent;
+    background-image: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%); font-family: inherit; text-align: left; cursor: pointer;
+    box-shadow: 0 6px 16px rgba(5, 150, 105, .14); }
   .shop-search-cta:active { transform: translateY(1px); }
   .shop-search-cta .ssc-ico { font-size: 16px; line-height: 1; }   /* v495 — 등록 배너: 🔍 → 📷 (검색창처럼 보이지 않게) */
   .shop-search-cta .ssc-tx { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-  .shop-search-cta .ssc-tx b { font-size: 14.5px; font-weight: 900; color: #065f46; letter-spacing: -0.3px; }
-  .shop-search-cta .ssc-tx i { font-size: 11.5px; font-weight: 700; color: #0f766e; font-style: normal;
+  .shop-search-cta .ssc-tx b { font-size: 14.5px; font-weight: 900; color: #047857; letter-spacing: -0.3px; }
+  .shop-search-cta .ssc-tx i { font-size: 11.5px; font-weight: 700; color: #047857; font-style: normal;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .shop-search-cta .ssc-arw { font-size: 15px; font-weight: 900; color: #059669; }
+  .shop-search-cta .ssc-arw { font-size: 15px; font-weight: 900; color: #047857; }
 
   /* ══ v518 — 첫 화면 하단 3버튼: 순서(등록 → 사용방법 → 대표번호) + 규격 완전 통일 ══ */
   #shop-search-cta, #below-toggle, #main-call {
@@ -14819,7 +14837,7 @@
   body.bf-panel-open .rk-tr-row .trr-ico { width: 32px; height: 32px; }
   body.bf-panel-open .rk-tr-row .trr-ico .rk-ico { width: 20px; height: 20px; }
   .install-row .ib-ico .rk-ico { width: 16px; height: 16px; }
-  .shop-search-cta .ssc-ico { color: #059669; }
+  .shop-search-cta .ssc-ico { color: #047857; }
   .shop-search-cta .ssc-ico .rk-ico { width: 18px; height: 18px; }
   .more > summary .more-ico { color: #64748b; }
   .more > summary .more-ico .rk-ico { width: 14px; height: 14px; }
@@ -15643,6 +15661,7 @@
         </div>
       </div>
       <!-- ══ v67(#28975 · #28977 · #28980) 🟢 상담 막대 — '실시간 반응형 이제 말로 다한다' + 오른쪽 끝 동그란 사람 말하는 아이콘 1줄 ══ -->
+      <audio id="rk-rt-audio" autoplay playsinline preload="auto" aria-hidden="true" style="position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;"></audio>
       <button type="button" class="act-talk" onclick="startListening()" aria-label="실시간 반응형 이제 말로 다한다 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-label">실시간 반응형 이제 말로 다한다</span><span class="talk-state" aria-hidden="true"><span class="ts-idle">대기 · 터치해서 실행</span><span class="ts-on">● 실행 중 · 말씀하세요</span></span><span class="talk-mic-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg></span></button>
     </div>
 
@@ -15737,6 +15756,20 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v536-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#ecfdf5;border:1.5px solid #6ee7b7;">
+            <b style="font-size:13.5px;color:#047857;">🆕 2026-12-12 최신 기능 (v536)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>🔊 실시간 대화의 답변 목소리가 안 나오던 문제를 고쳤습니다(#65808)</b> — 🟢 실시간 대화 중인데 자막만 뜨고 소리가 없던 것은, 안드로이드 크롬이 화면에 붙지 않은 오디오의 자동 재생을 조용히 막아 두었기 때문입니다. 이제 소리 통로를 화면에 붙여 두고 스스로 다시 켜며, 잠겨 있으면 <b>화면을 한 번만 누르면</b> 바로 들립니다.</li>
+              <li><b>🎙 AI 목소리가 입력창으로 되돌아오던 에코를 막았습니다</b> — 스피커로 나간 답변을 마이크가 다시 받아 입력창에 남기던 것을 걸러내고, 답변이 끝나면 입력창을 저절로 비워 <b>AI 말이 질문으로 다시 들어가지 않습니다</b>.</li>
+              <li><b>📍 ‘구룡포 해수욕장’ 같은 지명이 안 찾아지던 문제를 고쳤습니다</b> — 해수욕장·해변·포구처럼 띄어 쓴 지명도 <b>붙여 쓴 표기·앞부분(‘구룡포’)·발음이 비슷한 표기</b>까지 차례로 찾고, 엉뚝한 상점을 집어 오던 것도 막았습니다(‘대천 해수욕장’ → 대천 샤인). 거리·요금이 “위치를 찾지 못했습니다”로 끝나지 않습니다.</li>
+              <li><b>🎙 말로 전화걸기가 더 잘 들립니다(#65881)</b> — 앞 음성 인식이 완전히 끝난 뒤(0.2초) 새로 들어 첫 마디가 잘리지 않고, <b>공일공·영일공·일오구구·사구팔사</b> 같은 한글 숫자가 숫자로 바뀌며, 안내도 <b>“번호 또는 상황실·대표번호를 말씀해 주세요”</b>로 바꿈습니다.</li>
+              <li><b>📞 못 알아들었을 때 버튼 순서 변경(#65878)</b> — <b>[상황실 연결] · [키패드 열기] · [다시 말하기]</b> 순서로 바꿈여 바로 연결하는 버튼을 제일 앞에 두었습니다.</li>
+              <li><b>🎨 첫 화면 ‘사진 한 장으로 업체·고객등록’ 바</b>를 선명한 에메랄드 민트로 바꿈습니다 — 아래 보라 테두리 버튼과 나란한 느낌입니다.</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v535-block">
           <div style="padding:12px 13px;border-radius:12px;background:#ecfdf5;border:1.5px solid #a7f3d0;">
@@ -18555,14 +18588,17 @@ function bfgFeedback() {
       <button type="button" class="rkvd-x" onclick="rkVoiceDialClose()" aria-label="음성 전화걸기 닫기">✕</button>
     </div>
     <div class="rkvd-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <p class="rkvd-guide" id="rkvd-guide">듣고 있어요 · 이름이나 전화번호를 말씀하세요</p>
+    <p class="rkvd-guide" id="rkvd-guide">듣고 있어요 · 번호 또는 상황실·대표번호를 말씀해 주세요</p>
     <div class="rkvd-text" id="rkvd-text" aria-live="polite"><span class="rkvd-ph">예) “상황실” · “지민맘” · “010-1234-5678”</span></div>
+    <!-- v536(#65934·#65939) — 번호를 외우지 않아도 되게: 주소록을 한 번에 불러 저장하고 이름으로 걸기 -->
+    <button type="button" class="rkvd-contacts" id="rkvd-contacts" onclick="rkContactsImport(event)"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>내 폰 연락처 불러오기<span class="rkvd-cnt" data-rk-contacts-n>저장된 연락처 0명</span></button>
     <p class="rkvd-state" id="rkvd-state" role="status" aria-live="polite"></p>
-    <!-- v535 — 못 알아들었을 때 바로 이어서 해결하는 3버튼 -->
+    <!-- v535 — 못 알아들었을 때 바로 이어서 해결하는 3버튼
+         v536(#65878) — 사용자 지시로 순서 변경: [상황실 연결] [키패드 열기] [다시 말하기] -->
     <div class="rkvd-acts" id="rkvd-acts" hidden>
-      <button type="button" class="rkvd-act again" onclick="rkVdRetry()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>다시 말하기</button>
-      <button type="button" class="rkvd-act dial" onclick="rkVdKeypad()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>키패드 열기</button>
       <button type="button" class="rkvd-act desk" onclick="rkVdDesk()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg>상황실 연결</button>
+      <button type="button" class="rkvd-act dial" onclick="rkVdKeypad()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>키패드 열기</button>
+      <button type="button" class="rkvd-act again" onclick="rkVdRetry()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>다시 말하기</button>
     </div>
     <button type="button" class="rkvd-cancel" onclick="rkVoiceDialClose()">✕ 취소 / 닫기</button>
   </div>
@@ -25919,6 +25955,11 @@ function naviGeoVariants(q) {
     add(s + '동'); add(s + '면'); add(s + '읍');
   }
   add(s);
+  /* v536(#65808) — '구룡포 해수욕장'처럼 띄어 쓴 지명은 지도(POI)에 붙여 쓴 이름으로
+     등록된 경우가 많다. 숫자·주소가 없는 짧은 두 낱말 지명이면 붙여 쓴 표기를 먼저 찾는다
+     (띄어 쓴 표기가 빈손으로 돌아오고 4초 넘게 기다리는 일을 줄인다). */
+  var tight = s.replace(/\s+/g, '');
+  if (/\s/.test(s) && s.length <= 14 && !/[\d]/.test(s) && tight.length >= 3) out.unshift(tight);
   /* ① 띄어쓰기만 다른 표기 · STT가 끼운 조사 '의'를 뗀 표기 */
   add(s.replace(/\s+/g, ''));
   var josa = s.replace(/(\S)\s*의\s*(?=\S)/g, '$1')
@@ -25955,19 +25996,98 @@ function naviGeoVariants(q) {
     seen[base] = 1;
     out.push(base);                    /* 14개 제한에 걸리지 않게 직접 넣는다 */
   }
+  /* ⑤ v536(#65808) — '구룡포 해수욕장'·'만리포 해변'처럼 해수욕장·해변·포구 이름이
+     지도(POI)에 없을 때 앞부분('구룡포')만으로 한 번 더 찾아 대략 위치라도 잡는다.
+     거리·요금을 아예 못 내고 "위치를 찾지 못했습니다"로 끝나던 문제를 막는다. */
+  var bases2 = out.slice();
+  for (var bj = 0; bj < bases2.length; bj++) {
+    var mh = /^(.+?)\s*(?:해수욕장|해수욕|해변|해안|바닷가|포구|항구|저수지|계곡|온천|유원지|수목원|캠핑장|스키장|전망대|폭포)$/.exec(bases2[bj]);
+    if (!mh) continue;
+    var b2 = String(mh[1]).replace(/\s+/g, ' ').trim();
+    if (b2.length < 2 || seen[b2]) continue;
+    seen[b2] = 1;
+    out.push(b2);
+  }
   return out.slice(0, 20);
 }
 
 /* Photon 결과 중 이름이 말한 곳과 가장 잘 맞는 하나 — '안산 IC'가 '안산'(산봉우리)로
    새지 않게 IC | 터미널 같은 끝낱말을 꼭 확인한다 (#25147) */
 function naviNorm(s) { return String(s || '').toLowerCase().replace(/[\s()\-_.]/g, ''); }
+/* ══ v536 — 받아쓰기가 비슷하게 틀린 지명 찾기 ══
+   한글을 초성·중성·종성으로 나눠 소리가 얼마나 가까운지 본다(글자가 아니라 소리 기준).
+   '궁동포' ↔ '구룡포' 처럼 한두 자음·모음만 다른 경우를 잡아낸다. */
+function rkHangulJamo(ch) {
+  var c = ch.charCodeAt(0) - 0xAC00;
+  if (c < 0 || c > 11171) return null;
+  return [Math.floor(c / 588), Math.floor((c % 588) / 28), c % 28];
+}
+var RK_CHO_SIM = { 0: [0], 1: [0], 2: [3, 5], 3: [2, 5], 4: [3], 5: [2, 3], 6: [7], 7: [6], 8: [7], 9: [0, 10], 10: [9], 11: [12], 12: [11, 14], 13: [12], 14: [12], 15: [0, 16], 16: [15], 17: [7], 18: [0] };
+var RK_JUNG_SIM = { 0: [2, 4], 1: [5, 20], 2: [0], 3: [5], 4: [6, 18], 5: [1], 6: [4], 7: [5], 8: [12, 13], 9: [8], 10: [9], 11: [13], 12: [8], 13: [17, 8], 14: [13], 15: [14], 16: [17], 17: [13, 16], 18: [4, 13], 19: [20], 20: [1, 19], 21: [1] };
+var RK_JONG_SIM = { 0: [21, 4], 1: [21, 0], 2: [1], 3: [1], 4: [8, 7, 21], 5: [4], 6: [4], 7: [8, 4], 8: [4, 7], 16: [4, 17], 17: [16], 19: [7], 21: [0, 4] };
+function rkHangulSim(a, b) {
+  a = String(a || '').replace(/[\s.,!?~]/g, ''); b = String(b || '').replace(/[\s.,!?~]/g, '');
+  if (!a || !b) return 0;
+  var la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > 1) return 0;
+  var n = Math.min(la, lb), same = 0, near = 0;
+  for (var i = 0; i < n; i++) {
+    if (a.charAt(i) === b.charAt(i)) { same++; continue; }
+    var ja = rkHangulJamo(a.charAt(i)), jb = rkHangulJamo(b.charAt(i));
+    if (!ja || !jb) continue;
+    var s = 0;
+    if (ja[0] === jb[0]) s += 1;
+    else if ((RK_CHO_SIM[ja[0]] || []).indexOf(jb[0]) >= 0) s += 0.7;
+    if (ja[1] === jb[1]) s += 1;
+    else if ((RK_JUNG_SIM[ja[1]] || []).indexOf(jb[1]) >= 0) s += 0.7;
+    if (ja[2] === jb[2]) s += 1;
+    else if ((RK_JONG_SIM[ja[2]] || []).indexOf(jb[2]) >= 0) s += 0.6;
+    near += s / 3;
+  }
+  return (same + near) / Math.max(la, lb);
+}
+/* 앱이 직접 받아쓴 고객 말에서 '○○해수욕장·○○IC·○○터미널' 같은 지명을 골라 돌려준다 */
+function rkRtHeardPlace(q) {
+  var hears = [];
+  try { hears = window._rkUserHeard || []; } catch (e) { return ''; }
+  if (!hears.length) return '';
+  var TAIL = /([가-힣A-Za-z0-9]{2,12})\s*(해수욕장|해수욕|해변|해안|바닷가|포구|항구|저수지|계곡|온천|유원지|수목원|캠핑장|스키장|전망대|IC|나들목|인터체인지|JC|분기점|터미널|휴게소|공항|역)$/;
+  /* 돌림표·마침표가 붙어 있어도('구룡포 해수욕장.') 같은 규칙으로 본다 */
+  var clean = function (s) {
+    return String(s || '').replace(/\s+(?:까지|로|으로|요금|거리).*$/, '').replace(/[\s.,!?~…·。]+$/g, '').trim();
+  };
+  var mq = TAIL.exec(clean(q));
+  if (!mq) return '';
+  var qHead = mq[1].replace(/\s+/g, ''), qTail = mq[2].toUpperCase();
+  for (var i = hears.length - 1; i >= 0; i--) {
+    var h = String(hears[i] || '').trim();
+    var mh = TAIL.exec(clean(h));
+    if (!mh) continue;
+    var hHead = mh[1].replace(/\s+/g, '');
+    if (mh[2].toUpperCase() !== qTail) continue;
+    if (!hHead || hHead === qHead) continue;
+    var sim = rkHangulSim(qHead, hHead);
+    /* 소리뿐 아니라 첫 자음(초성)이 대부분 같아야 바꾼다 — “고사리 해수욕장”을
+       “구룡포 해수욕장”으로 착각해 엉동한 바다를 찾아 주는 일을 막는다. */
+    var choHit = 0, len = Math.min(qHead.length, hHead.length);
+    for (var k = 0; k < len; k++) {
+      var ja = rkHangulJamo(qHead.charAt(k)), jb = rkHangulJamo(hHead.charAt(k));
+      if (ja && jb && ja[0] === jb[0]) choHit++;
+    }
+    if (sim >= 0.75 && len >= 2 && (choHit / len) >= 0.6) return hHead + mh[2];
+  }
+  return '';
+}
 function naviPickFeature(fs, q) {
   var qs = String(q || '').trim();
   var qn = naviNorm(q);
-  /* v50(#25286 · #25329) — 학교·시청·구청·병원·공원도 이름 앞부분까지 맞춰야 한다 */
-  var sm = /(초등학교|중학교|고등학교|대학교|학교|시청|구청|군청|병원|공원|IC|JC|나들목|인터체인지|휴게소|터미널|공항|역)$/i.exec(qs);
+  /* v50(#25286 · #25329) — 학교·시청·구청·병원·공원도 이름 앞부분까지 맞춰야 한다
+     v536(#65808) — 해수욕장·해변·해안·포구처럼 한국 POI 끝말도 같은 방식으로 본다
+     ('구룡포 해수욕장'·'대천 해수욕장'이 엉뚜한 상점으로 새지 않게) */
+  var sm = /(초등학교|중학교|고등학교|대학교|학교|시청|구청|군청|도청|병원|공원|해수욕장|해변|해안|바닷가|포구|항구|저수지|계곡|온천|유원지|수목원|캠핑장|스키장|전망대|폭포|IC|JC|나들목|인터체인지|휴게소|터미널|공항|역)$/i.exec(qs);
   var need = sm ? sm[1].toUpperCase().replace('나들목', 'IC').replace('인터체인지', 'IC') : '';
   var head = sm ? naviNorm(qs.slice(0, sm.index)) : '';   /* '안산IC' → '안산' */
+  var beachQ = /해수욕장|해변|해안|바닷가|포구|해수욕|백사장/.test(qs);
   var best = null, bestScore = -1;
   for (var i = 0; i < (fs || []).length; i++) {
     var pr = fs[i].properties || {};
@@ -25980,7 +26100,7 @@ function naviPickFeature(fs, q) {
     if (need) {
       var ok = (need === 'IC') ? (up.indexOf('IC') >= 0 || up.indexOf('JC') >= 0) : (up.indexOf(need) >= 0);
       if (!ok) continue;
-      if (head && nm.indexOf(head) !== 0) continue;    /* '남안산IC'가 '안산 IC'로 새지 않게 */
+      if (head && nm.indexOf(head) !== 0) continue;    /* '남안산IC'·'대천 샤인'이 말한 이름으로 새지 않게 */
     }
     var sc = 0;
     if (qs.indexOf('휴게소') < 0 && String(pr.name || '').indexOf('휴게소') >= 0) sc -= 8;
@@ -25989,13 +26109,25 @@ function naviPickFeature(fs, q) {
     if (nm.indexOf(qn) >= 0 || qn.indexOf(nm) >= 0) sc += 2;
     if (pr.osm_value === 'motorway_junction') sc += 2;
     if (pr.osm_value === 'bus_station' || pr.osm_value === 'station') sc += 1;
+    /* v536 — 해수욕장·해변을 찾을 때는 실제 바다・해변 POI를 우선한다 */
+    if (beachQ) {
+      if (pr.osm_value === 'beach' || pr.natural === 'beach') sc += 8;
+      if (/해수욕장|해변|해안|바닷가|포구/.test(String(pr.name || ''))) sc += 3;
+    }
     if (sc > bestScore) { bestScore = sc; best = fs[i]; }
+  }
+  /* v536 — 이름이 하나도 안 맞는 첫 결과를 그냥 집어 오던 버그를 막는다
+     ('대천 해수욕장' → '대천 샤인'). 이름 앞부분이라도 맞아야 쓴다. */
+  if (best && bestScore < 2 && !need) {
+    var bn = naviNorm((best.properties || {}).name);
+    var pre2 = qn.slice(0, Math.max(2, qn.length - 1));
+    if (!(bn === qn || bn.indexOf(qn) >= 0 || qn.indexOf(bn) >= 0 || (pre2 && bn.indexOf(pre2) === 0 && pre2.length >= 2))) return null;
   }
   return best;
 }
 
 /* 이름에서 끝낱말(학교 | 역 | 시청 …)을 뗀 앞부분 — '정재초등학교' → '정재' */
-var NAVI_PLACE_TAIL = /(초등학교|중학교|고등학교|대학교|학교|터미널|휴게소|공항|시청|구청|군청|도청|주민센터|병원|의원|공원|마트|백화점|아울렛|프라자|플라자|대교|교차로|로터리|로타리|나들목|인터체인지|IC|JC|역|항)$/i;
+var NAVI_PLACE_TAIL = /(초등학교|중학교|고등학교|대학교|학교|터미널|휴게소|공항|시청|구청|군청|도청|주민센터|병원|의원|공원|마트|백화점|아울렛|프라자|플라자|대교|교차로|로터리|로타리|해수욕장|해변|해안|바닷가|포구|항구|저수지|계곡|온천|유원지|수목원|캠핑장|스키장|전망대|폭포|나들목|인터체인지|IC|JC|역|항)$/i;
 function naviPlaceHead(v) {
   var n = naviNorm(v);
   var m = NAVI_PLACE_TAIL.exec(n);
@@ -26109,6 +26241,8 @@ function naviGeocodeOne(q, cb, ms, strict) {
         if (need2 && nmn.indexOf(need2) < 0 && dn.indexOf(need2) < 0) continue;
         if (head2 && nmn.indexOf(head2) !== 0) continue;   /* '남안산IC'(도시명만 같음)는 건너뛴다 */
         if (strict && !naviNameAlike(nm || e.display_name, qq0)) continue;
+        /* v536 — 끝말(IC·해수욕장…)이 없는 이름 검색에서도 이름이 조금이라도 맞아야 쓴다 */
+        if (!need2 && !head2 && !naviNameAlike(nm || e.display_name, qq0)) continue;
         fin({name: naviKoName(qq0, nm || qq), address: String(e.display_name || '').replace(/,?\s*대한민국\s*$/, '').trim(), lat: la, lng: lo});
         return;
       }
@@ -26128,8 +26262,31 @@ function naviKoName(spoken, got) {
 function naviGeocode(q, cb, strict, fast) {
   var vars = naviGeoVariants(q);
   var i = 0, cap = fast ? Math.min(3, vars.length) : vars.length;
+  var retried = false;          /* v536 — 고객이 말한 표기로 마지막 재시도는 한 번만 */
   function next() {
-    if (i >= cap) { cb(null); return; }
+    if (i >= cap) {
+      /* ══ v536 — 모델이 지명을 잘못 옮겨 적어 못 찾은 경우 복구 ══
+         예: 고객이 "구룡포 해수욕장"이라고 말했는데 도구 query 에는 "궁동포 해수욕장"으로
+         들어와 지오코딩이 실패했다(#65808 캡처). 앱이 직접 받아쓴 고객 말과 발음이 비슷하면
+         그 표기로 마지막 한 번 더 찾는다(이미 실패한 뒤라 잘못 찾을 위험 없이 회복 가능). */
+      if (!retried) {
+        var alt = rkRtHeardPlace(q);
+        if (alt && alt !== q) {
+          retried = true;
+          naviGeocodeOne(alt, function (d2) {
+            if (d2) {
+              if (!d2.name) d2.name = String(alt).trim();
+              d2.heardFix = true;
+              cb(d2);
+            } else {
+              cb(null);
+            }
+          }, fast ? 3400 : 4600, strict);
+          return;
+        }
+      }
+      cb(null); return;
+    }
     var v = vars[i];
     var quick = i === 0 ? (fast ? 3000 : 4500) : (i === 1 ? 3000 : 2600);
     i++;
@@ -26138,8 +26295,10 @@ function naviGeocode(q, cb, strict, fast) {
         if (!d.name) d.name = String(q || v).trim();
         /* v51(#25603) — 'OO IC'가 아니라 'OO'만으로 찾은 대략 위치면 그렇게 알린다 */
         try {
-          if (i > 1 && /(?:ic|jc|나들목|인터체인지|분기점)$/i.test(String(q || '').trim())
-              && !/(?:ic|jc|나들목|인터체인지|분기점)/i.test(String(v))) {
+          /* v536 — IC·나들목뿐 아니라 해수욕장·해변 등 끝말을 떼고 찾은 경우도 '대략 위치'로 알린다 */
+          var _tailRe = /(?:ic|jc|나들목|인터체인지|분기점|해수욕장|해수욕|해변|해안|바닷가|포구|항구|저수지|계곡|온천|유원지|수목원|캠핑장|스키장|전망대|폭포)$/i;
+          if (i > 1 && _tailRe.test(String(q || '').trim())
+              && !_tailRe.test(String(v))) {
             d.approx = true;
             d.approxName = String(v).trim();
           }
@@ -26156,7 +26315,7 @@ function naviGeocode(q, cb, strict, fast) {
 /* ══ v50(#25286 · #25289 · #25290 · #25302) 📍 장소 이름만 단독으로 말했을 때 ══
    '정재초등학교' · '수원역' · '안산시청'처럼 길안내 동사 없이 장소 이름만 말하면
    일반 네이버·구글 검색으로 보내지 않고 위치를 찾아 '📍 … 길 안내 해 드릴까요?' [예 | 아니오] 창을 띄운다. */
-var RK_PLACE_TAIL_RE = /(?:초등학교|중학교|고등학교|대학교|초등|중등|고등|시청|구청|군청|도청|주민센터|터미널|휴게소|공항|백화점|아울렛|아웃렛|프라자|플라자|병원|의원|공원|마트|시장|대교|교차로|로터리|로타리|나들목|인터체인지|학교|IC|JC|역|항|초|중|고)$/i;
+var RK_PLACE_TAIL_RE = /(?:초등학교|중학교|고등학교|대학교|초등|중등|고등|시청|구청|군청|도청|주민센터|터미널|휴게소|공항|백화점|아울렛|아웃렛|프라자|플라자|병원|의원|공원|마트|시장|대교|교차로|로터리|로타리|해수욕장|해변|해안|바닷가|포구|항구|저수지|계곡|온천|유원지|수목원|캠핑장|스키장|전망대|폭포|나들목|인터체인지|학교|IC|JC|역|항|초|중|고)$/i;
 var RK_PLACE_BARE = /^(?:초|중|고|역|항|학교|초등학교|중학교|고등학교|마트|시장|공원|병원|의원|공항|터미널|휴게소|시청|구청|군청|도청|주민센터|대교|교차로|로터리|로타리|나들목|인터체인지|백화점|아울렛|아웃렛|프라자|플라자|ic|jc)$/i;
 var RK_PLACE_STOP_RE = /견인|구난|요금|비용|얼마|견적|출동|렉카|크레인|타이어|배터리|밧데리|잠금|폐차|보험|수리|정비|공업사|고장|시동|사고|전복|침수|빠졌|날씨|기상|전화|번호|상담|문의|예약|배달|택배|알려|찾아|검색|추천|어때|뭐|무엇|왜|어떻게|언제|누구|몇|어디|가자|가줘|갈래|출발|도착|내비|네비|길\s*안내|티\s*맵|팀\s*앱|tmap|해\s*줘|해줘|주세요|합니다|입니다|이에요|예요|싶어|있어|없어|할래|줄래|고마워|고맙|감사|안녕|반가|수고|잘가|축하|미안|괜찮|네네|오케이|알겠/;
 
@@ -27335,7 +27494,7 @@ function naviDistanceRun(dd, opt) {
     var resolveDest = opt.fixedDest ? function (q, cb) { cb(opt.fixedDest); } : naviGeocode;
     resolveDest(to, function (d) {
       if (!d) {
-        fail('‘' + to + '’ 위치를 찾지 못했어요.\n도로명 주소나 가까운 큰 건물 이름으로 다시 말씀해 주세요. 예) “대전복합터미널까지 5톤 견인”');
+        fail('‘' + to + '’ 위치를 찾지 못했어요.\n도로명 주소나 가까운 동네·큰 건물 이름으로 다시 말씀해 주세요. 예) “대전복합터미널까지 5톤 견인”');
         return;
       }
       var dest = {name: to, address: d.address || '', lat: d.lat, lng: d.lng};
@@ -28718,7 +28877,7 @@ function speak(text, lang, onDone) {
       if (typeof onDone === 'function') { try { onDone(); } catch (ed518) {} }
       return;
     }
-    if (typeof rkRtActive !== 'undefined' && rkRtActive) {
+    if (typeof rkRtActive !== 'undefined' && rkRtActive && !rkSpeakForceOn()) {
       if (typeof onDone === 'function') try { onDone(); } catch (ed) {}
       return;
     }
@@ -28863,7 +29022,7 @@ function rkSpeakLastAnswer(onDone) {
   try { rkSpeakMark(20000); } catch (eKm) {}   /* v518 — 손으로 누른 읽기는 대기 모드에서도 허용 */
   /* v344 — 실시간 대화 중에는 같은 OpenAI 목소리로 한 번만 읽는다(브라우저 TTS 금지) */
   try {
-    if (typeof rkRtActive !== 'undefined' && rkRtActive && typeof rkRtSpeakNow === 'function') {
+    if (typeof rkRtActive !== 'undefined' && rkRtActive && !window._rkRtPlayBlocked && typeof rkRtSpeakNow === 'function') {
       if (rkRtSpeakNow(briefSpeech(t))) {
         if (typeof onDone === 'function') { try { setTimeout(onDone, 400); } catch (e0) {} }
         return true;
@@ -30079,12 +30238,12 @@ function rkHfSpeakBegin() {
     try { vsState(''); } catch (e) {}
   }
 }
-/* 읽기가 끝났다 — 잠깐 쉬었다가 다시 듣는다 */
+/* 읽기가 끝났다 — 곹바로 다시 듣는다(v536: 560ms → 180ms, 다음 말 첫마디를 놓치지 않게) */
 function rkHfSpeakEnd() {
   rkHfSpeaking = false;
   try { rkHfBargeStop(); } catch (eB77) {}   /* v77 — 읽기가 끝나면 '멈춰' 감시를 닫는다 */
   if (!rkHfOn) return;
-  rkHfLater(560);
+  rkHfLater(180);
 }
 
 /* ── v65(#28168) 방금 찍은 사진·영상 — "보내줘" 한 마디로 번호 | 상황실 전송 ── */
@@ -31021,6 +31180,150 @@ function rkRtFetchSecret() {
   return rkRtPrefetch.promise;
 }
 try { setTimeout(function () { if (window.RTCPeerConnection) rkRtFetchSecret(); }, 800); } catch (ePf) {}
+/* ══════════════════════════════════════════════════════════════════════════
+   v536 (#65808) — 🟢 실시간 대화의 답변 목소리가 안 나오던 원인과 처치
+   ① 답변 목소리는 WebRTC 로만 나는데(브라우저 TTS 는 실시간 중 금지),
+      new Audio() 를 화면(DOM)에 붙이지 않고 autoplay 속성에만 기댔다.
+      안드로이드 크롬은 사용자 제스처 없이 시작된 세션(음성 명령으로 시작·
+      화면 잠금 해제 뒤 재개·PWA 재개)에서 붙지 않은 오디오의 자동 재생을
+      조용히 막아 paused 로 둔다(오류도 안 난다) — 그래서 화면엔 자막만 뜨고 소리는 없었다.
+   ② 그래서 ① 화면에 붙은 #rk-rt-audio 를 쓰고 ② play() 를 직접 부르고
+      ③ 막혔으면 화면을 한 번 누를 때(제스처) 바로 깨우고
+      ④ 세션이 살아 있는 동안 paused 로 떨어지면 1.5초마다 되살린다.
+   ⑤ 손으로 누른 🔊 음성으로 듣기는 실시간 목소리가 막혔을 때만 브라우저 목소리로 대신 읽는다.
+   ══════════════════════════════════════════════════════════════════════════ */
+function rkRtAudioEl() {
+  var a = null;
+  try { a = document.getElementById('rk-rt-audio'); } catch (e0) {}
+  if (!a) {
+    try {
+      a = document.createElement('audio');
+      a.id = 'rk-rt-audio';
+      a.autoplay = true;
+      a.setAttribute('playsinline', '');
+      a.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;';
+      (document.body || document.documentElement).appendChild(a);
+    } catch (e1) { a = null; }
+  }
+  return a;
+}
+/* 세션 오디오를 실제로 재생 — 막히면 조용히 기록해 두고 화면 터치로 다시 시도한다 */
+function rkRtPlay(quiet) {
+  var a = (typeof rkRtAudio !== 'undefined') ? rkRtAudio : null;
+  if (!a) return false;
+  try { a.muted = false; } catch (e0) {}
+  try { a.volume = rkGetVoiceVol(); } catch (e1) {}
+  if (!a.srcObject) return false;
+  var p = null;
+  try { p = a.play(); } catch (e2) { p = null; }
+  if (p && p.then) {
+    p.then(function () {
+      window._rkRtPlayBlocked = false;
+      window._rkRtPlayErr = '';
+    }).catch(function (err) {
+      window._rkRtPlayBlocked = true;
+      window._rkRtPlayErr = String((err && err.name) || err || '');
+      if (!quiet) rkRtAudioHint();
+      rkRtUnlockArm();
+    });
+  }
+  return true;
+}
+function rkRtAudioHint() {
+  if (window._rkRtHintAt && (Date.now() - window._rkRtHintAt) < 20000) return;
+  window._rkRtHintAt = Date.now();
+  try { setToast('🔊 소리가 잠겨 있어요 — 화면을 한 번 누르면 바로 들려요.'); } catch (e) {}
+}
+/* 첫 화면 터치·키 입력이 오면 잠긴 오디오를 다시 깨운다(제스처가 있어야 재생이 풀린다) */
+function rkRtUnlockArm() {
+  if (window._rkRtUnlockArmed) return;
+  window._rkRtUnlockArmed = 1;
+  var kick = function () {
+    try {
+      if (typeof rkRtActive !== 'undefined' && rkRtActive && rkRtAudio) rkRtPlay(true);
+    } catch (e) {}
+  };
+  ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(function (ev) {
+    try { document.addEventListener(ev, kick, true); } catch (e2) {}
+  });
+  try { document.addEventListener('visibilitychange', function () { if (!document.hidden) kick(); }); } catch (e3) {}
+}
+/* 세션이 살아 있는 동안 오디오가 paused 로 떨어지면 되살린다 */
+function rkRtAudioWatch(on) {
+  if (window._rkRtAudT) { try { clearInterval(window._rkRtAudT); } catch (e) {} window._rkRtAudT = 0; }
+  if (!on) return;
+  window._rkRtAudT = setInterval(function () {
+    try {
+      if (typeof rkRtActive === 'undefined' || !rkRtActive) {
+        clearInterval(window._rkRtAudT); window._rkRtAudT = 0; return;
+      }
+      var a = rkRtAudio;
+      if (!a || !a.srcObject) return;
+      if (a.muted) a.muted = false;
+      if (a.paused) rkRtPlay(true);
+    } catch (e2) {}
+  }, 1500);
+}
+/* 답변 목소리가 나오는 동안 화면에도 '말하는 중'으로 보이게 한다 */
+function rkRtAudioPaint(speaking) {
+  try {
+    var live = (typeof rkRtActive !== 'undefined' && rkRtActive);
+    var orb = document.getElementById('orb');
+    if (orb) {
+      if (live) orb.classList.add('listening');
+      orb.classList.toggle('speaking', !!speaking && live);
+    }
+    var tl = document.querySelector('.talk-label');
+    if (tl && live) tl.textContent = speaking ? '🔊 답변을 말하고 있어요… (누르면 종료)' : '🟢 실시간 대화 중… (누르면 종료)';
+  } catch (e) {}
+}
+/* 방금 AI 가 말한 문장들 — 스피커 소리가 마이크로 되돌아온 에코를 가려낸다 */
+function rkRtAiSpokenPush(t) {
+  try {
+    var s = String(t || '').replace(/[\s.,!?~]/g, '');
+    if (!s) return;
+    window._rkAiSpoken = (window._rkAiSpoken || []).concat([s]).slice(-4);
+  } catch (e) {}
+}
+function rkRtEchoOfSelf(t) {
+  try {
+    var a = String(t || '').replace(/[\s.,!?~]/g, '');
+    if (a.length < 8) return false;                     /* '네'·'예' 같은 짧은 대답은 에코가 아니다 */
+    var sp = window._rkAiSpoken || [];
+    for (var i = 0; i < sp.length; i++) {
+      var b = sp[i];
+      if (!b || b.length < 8) continue;
+      if (a === b || a.indexOf(b) >= 0 || b.indexOf(a) >= 0) return true;
+      /* 열에 일곱 이상 같은 말이면 같은 문장으로 본다(받아쓰기 오차) */
+      var same = 0, n = Math.min(a.length, b.length);
+      for (var k = 0; k < n; k++) { if (a.charAt(k) === b.charAt(k)) same++; }
+      if (n >= 12 && (same / n) >= 0.72) return true;
+    }
+  } catch (e2) {}
+  return false;
+}
+/* 우리가 입력칸에 적어 둔 자막만 지운다(고객이 직접 쓴 글은 건드리지 않는다) */
+function rkRtSubClear() {
+  try {
+    var inp = document.getElementById('v-input');
+    if (inp && window._rkSubOwned) inp.value = '';
+    window._rkSubOwned = false;
+    var ab = document.getElementById('ask-box');
+    if (ab) ab.classList.toggle('has-text', !!(inp && String(inp.value || '').trim()));
+  } catch (e) {}
+}
+/* 답변을 다 말한 뒤 입력칸에 AI 문장이 남지 않게 지운다(남으면 보낼 때 AI 말이 질문으로 들어간다) */
+function rkRtCaptionClear(text) {
+  try {
+    if (window._rkCapT) { clearTimeout(window._rkCapT); window._rkCapT = 0; }
+    var ms = Math.min(14000, 900 + String(text || '').length * 95);
+    window._rkCapT = setTimeout(function () {
+      window._rkCapT = 0;
+      try { rkRtSubClear(); } catch (e) {}
+      try { rkRtAudioPaint(false); } catch (e2) {}
+    }, ms);
+  } catch (e3) {}
+}
 function rkRtStop(silent) {
   rkRtActive = false;
   rkRtDc = null;
@@ -31029,7 +31332,11 @@ function rkRtStop(silent) {
   try { if (rkHfOn) rkHfSet(false); } catch (ehf) {}
   try { if (rkRtPc) { rkRtPc.close(); rkRtPc = null; } } catch (e) {}
   try { if (rkRtStream) { rkRtStream.getTracks().forEach(function (t) { t.stop(); }); rkRtStream = null; } } catch (e2) {}
-  try { if (rkRtAudio) { rkRtAudio.srcObject = null; rkRtAudio = null; } } catch (e3) {}
+  try { rkRtAudioWatch(false); } catch (eAw) {}
+  try { if (window._rkCapT) { clearTimeout(window._rkCapT); window._rkCapT = 0; } } catch (eCap0) {}
+  try { window._rkAiSpeakAt = 0; window._rkSubOwned = false; } catch (eAt0) {}
+  try { var orbS = document.getElementById('orb'); if (orbS) orbS.classList.remove('listening', 'speaking'); } catch (eOrb0) {}
+  try { if (rkRtAudio) { try { rkRtAudio.pause(); } catch (ePz) {} rkRtAudio.srcObject = null; rkRtAudio = null; } } catch (e3) {}
   try {
     var tl = document.querySelector('.talk-label');
     if (tl) tl.textContent = '실시간 반응형 이제 말로 다한다';
@@ -31054,6 +31361,10 @@ function rkRtStart() {
     return;
   }
   rkRtActive = true;
+  try { rkRtUnlockArm(); } catch (eUa0) {}
+  try { rkRtAudioWatch(true); } catch (eAw1) {}
+  try { window._rkRtPlayBlocked = false; window._rkAiSpeakAt = 0; } catch (ePb0) {}
+  try { var orbSt = document.getElementById('orb'); if (orbSt) orbSt.classList.add('listening'); } catch (eOrb1) {}
   try { if (rkHfOn) rkHfSet(false); rkHfStopRec(); rkHfBargeStop(); if (typeof rkChatAskStop === 'function') rkChatAskStop(); if (typeof rkStandbyStop === 'function') rkStandbyStop(); rkHfPaint(); } catch (ehf2) {}
   try { if (typeof enterChat === 'function') enterChat(); } catch (eEc0) {}
   try {
@@ -31085,12 +31396,26 @@ function rkRtStart() {
         rkRtStream = stream;
         var pc = new RTCPeerConnection();
         rkRtPc = pc;
-        var aud = new Audio();
-        aud.autoplay = true;
-        try { aud.volume = rkGetVoiceVol(); } catch(eVv) {}
+        /* v536 — 화면에 붙어 있는 #rk-rt-audio 를 쓴다. 붙지 않은 new Audio() 는
+           안드로이드 크롬이 자동 재생을 막아 소리가 조용히 죽는다(#65808). */
+        var aud = rkRtAudioEl();
+        if (!aud) { try { aud = new Audio(); } catch (eA0) { aud = null; } }
+        if (aud) {
+          aud.autoplay = true;
+          aud.muted = false;
+          try { aud.volume = rkGetVoiceVol(); } catch(eVv) {}
+        }
         rkRtAudio = aud;
         pc.ontrack = function (ev) {
-          if (ev && ev.streams && ev.streams[0]) aud.srcObject = ev.streams[0];
+          try {
+            var rSt = (ev && ev.streams && ev.streams[0]) || (ev && ev.track ? new MediaStream([ev.track]) : null);
+            if (!rSt || !aud) return;
+            aud.srcObject = rSt;
+            aud.muted = false;
+            try { aud.volume = rkGetVoiceVol(); } catch (eVv2) {}
+            window._rkRtTrackAt = Date.now();
+            rkRtPlay(true);          /* play() 를 직접 불러야 막힌 경우도 풀린다 */
+          } catch (eOt) {}
         };
         stream.getTracks().forEach(function (tr) { pc.addTrack(tr, stream); });
         var dc = pc.createDataChannel('oai-events');
@@ -31133,6 +31458,7 @@ function rkRtStart() {
           if (!rtSubEl) rtSubEl = document.getElementById('v-input');
           if (rtSubEl) {
             rtSubEl.value = txt;
+            window._rkSubOwned = !!String(txt || '').trim();   /* v536 — 우리가 적은 자막만 지울 수 있게 */
             try {
               var ab = document.getElementById('ask-box');
               if (ab) ab.classList.toggle('has-text', !!String(txt || '').trim());
@@ -31152,6 +31478,8 @@ function rkRtStart() {
               try { dc.send(JSON.stringify({ type: 'response.cancel' })); } catch (eC1) {}
               try { dc.send(JSON.stringify({ type: 'output_audio_buffer.clear' })); } catch (eC2) {}
               try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (eC3) {}
+              window._rkAiSpeakAt = 0;
+              try { rkRtAudioPaint(false); } catch (eAp0) {}
               setRtSub('🎙️ 듣는 중…');
             } else if (m.type === 'input_audio_buffer.speech_stopped') {
               rkRtSpeakingNow = false;
@@ -31164,6 +31492,16 @@ function rkRtStart() {
               rkRtSpeakingNow = false; curUserText = '';
               /* v344 — 자막·기록만 남긴다. 앱 기능은 run_app_action 도구가 불렀을 때만 1회 실행한다 */
               var ut = rkRtFixHeard(m.transcript);
+              /* ══ v536 — AI 자기 목소리(에코) 차단 ══
+                 스피커로 나간 답변 목소리가 마이크로 되돌아와 고객 말로 다시 적히면
+                 입력칸에 그대로 남고 앱이 자기 답변을 다시 질문으로 삼켜 대화가 맴돈다.
+                 방금 AI 가 말한 문장과 같은 말이면 고객 발화로 받지 않고 버퍼를 비운다. */
+              if (rkRtEchoOfSelf(ut)) {
+                try { dc.send(JSON.stringify({ type: 'input_audio_buffer.clear' })); } catch (eEc1) {}
+                try { dc.send(JSON.stringify({ type: 'response.cancel' })); } catch (eEc2) {}
+                try { rkRtSubClear(); } catch (eEc3) {}
+                return;
+              }
               /* v513 — 번호 변조 방지용: 고객이 실제로 말한 자막 원문을 남긴다 */
               try { window._rkUserHeard = (window._rkUserHeard || []).concat([String(m.transcript)]).slice(-4); } catch (eHd) {}
               if (ut && ((ut.split(',').length >= 5 && /IC|톤|요금/.test(ut)) || /표준요금계산서.*구난동의서.*매송IC/.test(ut))) { ut = ''; }
@@ -31224,14 +31562,20 @@ function rkRtStart() {
             } else if (/^response\.(?:output_)?(?:audio_)?transcript\.delta$/.test(m.type) && m.delta) {
               /* GA 는 response.output_audio_transcript.delta, 옛 베타는 response.audio_transcript.delta */
               curAiText += m.delta;
+              window._rkAiSpeakAt = Date.now();
+              try { rkRtAudioPaint(true); } catch (eAp1) {}
+              try { rkRtPlay(true); } catch (ePl1) {}
               setRtSub('🔊 ' + curAiText.trim());
             } else if (m.type === 'response.output_text.delta' && m.delta) {
               curAiText += m.delta;
+              window._rkAiSpeakAt = Date.now();
+              try { rkRtAudioPaint(true); } catch (eAp1b) {}
               setRtSub('🔊 ' + curAiText.trim());
             } else if (/^response\.(?:output_)?(?:audio_)?transcript\.done$/.test(m.type) || m.type === 'response.output_text.done') {
               var at = String(m.transcript || m.text || curAiText || '').trim();
               curAiText = '';
               if (at) {
+                try { rkRtAiSpokenPush(at); } catch (eSp0) {}
                 setRtSub('🔊 ' + at);
                 var keepHome = false;
                 try { keepHome = !!window._rkRtKeepHome; window._rkRtKeepHome = false; } catch (eKh1) {}
@@ -31244,6 +31588,11 @@ function rkRtStart() {
                   try { setToast(at); } catch (eTsKh) {}
                 }
                 try { rkKoBridge(at); } catch (eKo2) {}
+                /* v536 — 답변을 다 말한 뒤 입력칸에 AI 문장이 남지 않게 지운다
+                   (남으면 보낼 때 AI 말이 그대로 질문으로 들어간다) */
+                rkRtCaptionClear(at);
+              } else {
+                try { rkRtAudioPaint(false); } catch (eAp2) {}
               }
             } else if (m.type === 'error') {
               var em = String((m.error && m.error.message) || '');
@@ -38792,6 +39141,7 @@ function rkCcSend(ev) {
 /* 입력칸(#v-input) 커서 — 글쓰기 화면으로 들어오면 카드에 커서를 올리고,
    키보드가 내려가 입력칸 밖으로 나갔을 때만 body.typing 을 푼다 */
 function rkTypeFocus() {
+  window._rkSubOwned = false;   /* v536 — 고객이 직접 쓰기 시작하면 자막 지우기 대상에서 뺀다 */
   document.body.classList.add('typing');
   rkCcUpdate();
   if (rkCcWant() && rkCcArmed) {
@@ -56702,9 +57052,13 @@ var rkCallVoiceRec = null;
 function rkCallNormalize(t) {
   var s2 = String(t || '').replace(/\s+/g, ' ').trim();
   if (!s2) return '';
-  if (!/[0-9]/.test(s2)) {
+  /* v536 — '공일공에 1234 5678'처럼 한글 숫자와 아라비아 숫자가 섞여도 모두 숫자로 바꾼다.
+     (예전에는 아라비아 숫자가 하나라도 있으면 한글 숫자를 건너뛰어 앞자리가 통째로 날아갔다.) */
+  if (/[영공일이삼사오육칠팔구]/.test(s2)) {
     var kd = rkKorDigits(s2);
-    if ((kd.match(/[0-9]/g) || []).length >= 8) s2 = kd;
+    var cnt = (kd.match(/[0-9]/g) || []).length;
+    var asciiCnt = (s2.match(/[0-9]/g) || []).length;
+    if (cnt >= 7 && cnt >= asciiCnt) s2 = kd;
   }
   return s2;
 }
@@ -56757,6 +57111,81 @@ function rkCallSetNum(tel, name) {
   try { window.location.href = 'tel:' + clean; } catch (e2) {}
   return true;
 }
+/* ══ v536(#65934 · #65939) — 📇 내 폰 연락처 일괄 불러오기 → 이름으로 말해 전화걸기 ══
+   고객은 번호를 외우지 않고 이름으로 저장해 쓴다. 그래서 이름으로 못 걸면 음성 전화의 쓸모가 없다.
+   안드로이드 크롬 주소록 선택창(navigator.contacts.select · multiple)으로 한 번에 여러 명을 골라
+   이 폰(localStorage rk-my-contacts-v1)에만 저장하고, 그 뒤로는 "지민 맘 전화해줘"처럼 이름만
+   말해도 띄어쓰기·조사를 무시하고 바로 tel: 로 연결한다. 서버로는 절대 보내지 않는다. */
+function rkContactsStore() { try { return rkMyContacts(); } catch (e) { return {}; } }
+function rkContactsCount() {
+  var o = rkContactsStore(), n = 0, k;
+  for (k in o) {
+    if (!Object.prototype.hasOwnProperty.call(o, k)) continue;
+    if (k === '홍길동') continue;                 /* 기본 예시 */
+    n++;
+  }
+  return n;
+}
+function rkContactsPaint() {
+  try {
+    var n = rkContactsCount();
+    var txt = n ? ('저장된 연락처 ' + n + '명 · 추가/갱신') : '저장된 연락처 0명';
+    var els = document.querySelectorAll('[data-rk-contacts-n]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = txt;
+  } catch (e) {}
+}
+function rkContactsImport(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  var nav = navigator;
+  if (!nav || !nav.contacts || typeof nav.contacts.select !== 'function') {
+    try { setToast('이 브라우저는 주소록 일괄 불러오기를 지원하지 않아요. 번호를 직접 입력하거나 [🎙️ 말로 찾기]를 써 주세요.'); } catch (e0) {}
+    return false;
+  }
+  try {
+    if (typeof rkCallVoiceRec !== 'undefined' && rkCallVoiceRec) {
+      try { rkCallVoiceRec.onresult = rkCallVoiceRec.onend = rkCallVoiceRec.onerror = null; } catch (eA0) {}
+      try { rkCallVoiceRec.abort(); } catch (eA1) {}
+      rkCallVoiceRec = null;
+    }
+  } catch (eA) {}
+  try {
+    nav.contacts.select(['name', 'tel'], { multiple: true }).then(function (list) {
+      var add = 0, upd = 0, sign = 0;
+      (list || []).forEach(function (p) {
+        var nm = p && p.name && p.name[0] ? String(p.name[0]).trim() : '';
+        var tel = p && p.tel && p.tel[0] ? String(p.tel[0]).trim() : '';
+        if (!nm || !tel) { sign++; return; }
+        var had = '';
+        try { had = rkMyContactGet(nm); } catch (eH) {}
+        if (rkMyContactSave(nm, tel)) { if (had) upd++; else add++; } else sign++;
+      });
+      rkContactsPaint();
+      var n = rkContactsCount();
+      var msg = (add || upd)
+        ? ('📇 폰 연락처 ' + (add + upd) + '명을 이 폰에만 저장했어요(총 ' + n + '명). 이제 “지민 맘 전화해줘”처럼 이름으로 바로 걸 수 있어요.')
+        : '고른 연락처에서 이름·번호를 읽지 못했어요. 다시 한 번 골라 주세요.';
+      try { setToast(msg); } catch (e1) {}
+      try {
+        if (rkVdLayerOpen()) {
+          var st = rkVdE('rkvd-state');
+          if (st) st.textContent = add || upd ? ('저장된 연락처 ' + n + '명 · 이제 이름으로 바로 걸 수 있어요') : '';
+          var g = rkVdE('rkvd-guide');
+          if (g && (add || upd)) g.textContent = '이제 “지민 맘”·“충수”처럼 이름만 말해 보세요';
+          var tx = rkVdE('rkvd-text');
+          if (tx && (add || upd)) {
+            tx.className = 'rkvd-text on';
+            tx.textContent = '연락처 ' + n + '명을 이 폰에만 저장했어요. 이제 이름만 말해 보세요.';
+          }
+        }
+      } catch (e2) {}
+    }).catch(function () {
+      try { setToast('주소록 선택을 닫았습니다. 필요할 때 다시 [📇 내 폰 연락처 불러오기]를 눌러 주세요.'); } catch (e3) {}
+    });
+    return true;
+  } catch (e4) {}
+  return false;
+}
+try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rkContactsPaint); else rkContactsPaint(); } catch (eCP) {}
 function rkCallContactsFallback() {
   var ua = '';
   try { ua = String(navigator.userAgent || ''); } catch (eU) {}
@@ -56840,7 +57269,7 @@ function rkVoiceDialOpen() {
   if (t) { t.className = 'rkvd-text'; t.innerHTML = '<span class="rkvd-ph">예) “상황실” · “지민맘” · “010-1234-5678”</span>'; }
   var st = rkVdE('rkvd-state'); if (st) st.textContent = '';
   var acts = rkVdE('rkvd-acts'); if (acts) acts.hidden = true;
-  var g = rkVdE('rkvd-guide'); if (g) g.textContent = '듣고 있어요 · 이름이나 전화번호를 말씀하세요';
+  var g = rkVdE('rkvd-guide'); if (g) g.textContent = '듣고 있어요 · 번호 또는 상황실·대표번호를 말씀해 주세요';
   try { document.body.classList.add('rkvd-open'); } catch (e) {}
 }
 function rkVoiceDialClose() {
@@ -56878,7 +57307,7 @@ function rkVdRetry() {
   var t = rkVdE('rkvd-text');
   if (t) { t.className = 'rkvd-text'; t.innerHTML = '<span class="rkvd-ph">예) “상황실” · “지민맘” · “010-1234-5678”</span>'; }
   var st = rkVdE('rkvd-state'); if (st) st.textContent = '';
-  var g = rkVdE('rkvd-guide'); if (g) g.textContent = '듣고 있어요 · 이름이나 전화번호를 말씀하세요';
+  var g = rkVdE('rkvd-guide'); if (g) g.textContent = '듣고 있어요 · 번호 또는 상황실·대표번호를 말씀해 주세요';
   rkVdTries = 0;
   rkVdListen();
 }
@@ -56888,7 +57317,26 @@ function rkVdListen() {
   var C = window.SpeechRecognition || window.webkitSpeechRecognition;
   var btn = document.getElementById('bc-voice');
   if (!C) { rkVdFail('이 브라우저는 음성 인식을 지원하지 않아요. 키패드로 직접 걸어 주세요.'); return; }
-  if (rkCallVoiceRec) { try { rkCallVoiceRec.onresult = rkCallVoiceRec.onend = rkCallVoiceRec.onerror = null; rkCallVoiceRec.stop(); } catch (e0) {} rkCallVoiceRec = null; }
+  var prev = rkCallVoiceRec;
+  /* ══ v536(#65881) — 앞 인식(·실시간 세션)을 완전히 내린 뒤 200ms 뒤에 새로 듣는다 ══
+     안드로이드 크롬은 앞 인식이 아직 살아 있으면 새 start() 를 즉시 aborted/no-speech 로 끊어
+     첫 마디가 잘리고 '잘 못 들었어요'가 뜬다(다시 말하기·자동 재시도에서 자주 생겼다). */
+  rkCallVoiceRec = null;
+  if (prev) {
+    try { prev.onresult = prev.onend = prev.onerror = null; } catch (e0) {}
+    try { prev.abort(); } catch (e1) { try { prev.stop(); } catch (e2) {} }
+  }
+  try { if (typeof rkRtActive !== 'undefined' && rkRtActive && typeof rkRtStop === 'function') rkRtStop(true); } catch (eRt) {}
+  try { if (typeof rkHfOffNow === 'function') rkHfOffNow(); } catch (eHf) {}
+  var start = function () { rkVdListenNow(C, btn); };
+  if (prev) { setTimeout(start, 200); return; }
+  try { if (typeof stopListening === 'function') stopListening(); } catch (eSl) {}
+  setTimeout(start, 60);
+}
+function rkVdListenNow(C, btn) {
+  if (rkCallVoiceRec) return;                      /* 그 사이 이미 새로 듣고 있으면 그대로 둔다 */
+  var L0 = rkVdE('rk-voicedial');
+  if (!L0 || L0.hidden) return;                    /* 창을 닫았으면 듣지 않는다 */
   var rec = new C();
   rkCallVoiceRec = rec;
   rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
@@ -56924,9 +57372,17 @@ function rkVdListen() {
       rkVdFail('마이크 사용이 막혀 있어요. 폰 설정에서 마이크를 허용하시거나 아래 키패드로 걸어 주세요.', '마이크 사용이 막혀 있어요. 키패드로 걸어 주세요.');
       return;
     }
+    /* v536 — 무응답·중단(no-speech·aborted·audio-capture)은 조용히 한 번 더. 앞 인식이
+       완전히 내려간 뒤(200ms) 새로 듣기 때문에 "잘 못 들었어요"가 바로 띄지 않는다. */
+    if (/no-speech|aborted|audio-capture|network/.test(code) && rkVdTries < 2) {
+      rkVdTries++;
+      setTimeout(function () { if (!rkCallVoiceRec) rkVdListen(); }, 120);
+      return;
+    }
     rkVdTries++;
     if (rkVdTries <= 1 && code !== 'aborted') { rkVdListen(); return; }     /* 한 번은 조용히 다시 듣는다 */
-    rkVdFail('잘 못 들었어요. “010-1234-5678”처럼 번호를 다시 말씀해 주시거나 아래 버튼으로 바로 걸 수 있어요.');
+    rkVdFail('잘 못 들었어요. “010-1234-5678”처럼 번호를 다시 말씀해 주시거나 아래 버튼으로 바로 걸 수 있어요.'
+      + (rkContactsCount() ? '' : ' 이름으로 걱정하실 때는 [내 폰 연락처 불러오기]를 한 번만 눌러 주세요.'));
   };
   rec.onend = function () {
     if (rkCallVoiceRec === rec) rkCallVoiceRec = null;
@@ -56950,7 +57406,8 @@ function rkVdAfterSay(said) {
   if (r && r.num) { rkVoiceDialClose(); try { rkCallGo(); } catch (e4) {} return; }
   var fx = rkVdFixedNum(said);
   if (fx) { rkVoiceDialClose(); try { rkCallSetNum(fx.num, fx.name); } catch (e5) {} return; }
-  rkVdFail('“' + said + '” 번호를 찾지 못했어요. “010-1234-5678”처럼 번호를 다시 말씀해 주시거나 아래 버튼으로 바로 걸 수 있어요.');
+  rkVdFail('“' + said + '” 번호를 찾지 못했어요. “010-1234-5678”처럼 번호를 다시 말씀해 주시거나 아래 버튼으로 바로 걸 수 있어요.'
+    + (rkContactsCount() ? '' : ' [내 폰 연락처 불러오기]를 한 번만 눌러 두면 이름으로 바로 걸 수 있어요.'));
 }
 function rkCallVoiceStart() {
   if (rkCallVoiceRec) { rkVoiceDialClose(); return; }
@@ -59738,6 +60195,8 @@ try {
               <a href="tel:01049491079" rel="noopener">상황실<em>010-4949-1079</em></a>
               <a href="tel:15994984" rel="noopener">대표번호<em>1599-4984</em></a>
             </div>
+            <!-- v536(#65934) — 한 번만 불러 두면 “지민 맘 전화해줘”처럼 이름으로 바로 걸린다 -->
+            <button type="button" class="bc-import" id="bc-import" onclick="rkContactsImport(event)"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false" style="vertical-align:-2px;margin-right:4px;"><use href="#i-person"/></svg>내 폰 연락처 불러오기 · <span class="bc-import-n" data-rk-contacts-n>저장된 연락처 0명</span></button>
           </div>
           <button type="button" class="bfg-fb" id="bfg-fb" onclick="bfgFeedback()">💬 불편사항·개선사항은 피드백해 주세요</button>
         </div>
