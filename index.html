@@ -15074,6 +15074,15 @@
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico">📄</span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
 
+        <section class="block" id="v531-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#eff6ff;border:1.5px solid #bfdbfe;">
+            <b style="font-size:13.5px;color:#1d4ed8;">🆕 2026-12-12 최신 기능 (v531)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>🎙️ 음성 반응이 빨라졌습니다</b> — 말이 끝나기를 기다리던 <b>2.5초를 0.55초</b>로 줄였고(중간말이면 0.95초), <b>“카메라”·“카메라 실행”·“카메라 켜”·“분석해”·“분석해줘”·“내용 읽어줘”·“문서 찍기”·“나랑 얘기해”</b> 같은 명령은 말이 끝나기 전에 <b>바로</b> 실행합니다. 주변 사람 말·도로 소음이 섞여도 <b>1.5초 안에</b> 알아서 넘기고, 실시간 대화도 <b>0.6초 침묵</b>이면 응답하며 마이크는 잡음·반향 제거를 켜 두었습니다.</li>
+            </ul>
+          </div>
+        </section>
+
         <section class="block" id="v530-block">
           <div style="padding:12px 13px;border-radius:12px;background:#ecfdf5;border:1.5px solid #a7f3d0;">
             <b style="font-size:13.5px;color:#047857;">🆕 2026-12-12 최신 기능 (v530)</b>
@@ -28708,6 +28717,7 @@ function rkHfBlocked() {
 function rkHfStopRec() {
   rkHfSid++;
   if (rkHfSil) { clearTimeout(rkHfSil); rkHfSil = null; }
+  try { rkHfGuardClear(); } catch (eG) {}   /* v531 — 최대 대기 타이머도 함께 끈다 */
   var rec = rkHfRec;
   rkHfRec = null;
   if (rec) {
@@ -28886,6 +28896,7 @@ function rkHfListen() {
   rkHfBuf = '';
   rkHfDone = false;
   rkHfAt = Date.now();
+  try { rkHfGuardClear(); } catch (eG0) {}   /* v531 — 세션을 열 때 최대 대기 시계도 비운다 */
   rec.lang = 'ko-KR';
   rec.interimResults = true;
   rec.continuous = true;
@@ -28909,28 +28920,37 @@ function rkHfListen() {
       }
     } catch (e) {}
     rkHfLive(true);
-    if (fin) {                       /* v74 — 확정돼도 2.5초 더 기다렸다 이어 말한 문장까지 붙여 넘긴다 */
-      rkHfBuf = fin;
+    /* v531 — 확정이든 중간말이든, 이번 발화에서 말이 처음 들린 시각과 1.5초 강제 넘김 타이머를 건다 */
+    if (!rkHfFirstAt) rkHfFirstAt = Date.now();
+    try { rkHfGuardArm(); } catch (eG1) {}
+    var fresh = String(fin || itr || '').replace(/\s+/g, ' ').trim();
+    var sofar = String(rkHfBuf + ' ' + fresh).replace(/\s+/g, ' ').trim();
+    rkHfHear = sofar;   /* v531 — 잡음 강제 넘김(1.5초)이 읽을 마지막 문장 */
+    if (fin) {                       /* v531 — 확정된 말은 0.55초만 더 기다렸다 이어 말한 문장까지 붙여 넘긴다 */
+      rkHfBuf = sofar;
       if (rkHfSil) clearTimeout(rkHfSil);
-      if (rkHoldImmediate(fin)) { rkHfSil = null; rkHfFinish(fin); return; }
-      if (itr) { try { setLiveCaption((fin + ' ' + itr).replace(/\s+/g, ' ').trim(), true); } catch (e0) {} }
+      /* v531 — 짧은 제어·실행 명령(카메라·분석·읽어줘 …)은 기다리지 않고 0ms 즉시 */
+      if (rkHoldImmediate(sofar) || rkHoldFast(sofar)) { rkHfSil = null; rkHfFinish(sofar); return; }
+      if (itr) { try { setLiveCaption((sofar + ' ' + itr).replace(/\s+/g, ' ').trim(), true); } catch (e0) {} }
       rkHfSil = setTimeout(function () {
         rkHfSil = null;
         if (sid !== rkHfSid || rkHfDone) return;
         rkHfFinish(rkHfBuf);
-      }, RK_HOLD_MS);
+      }, RK_HOLD_FINAL_MS);
       return;
     }
     if (itr) {
-      var shown = rkHfBuf ? (rkHfBuf + ' ' + itr) : itr;
+      var shown = sofar;
       try { setLiveCaption(shown, true); } catch (e) {}
       try { vsState('🎙️ 계속 듣고 있어요… 말씀하세요', true); } catch (e) {}
+      /* v531 — 아직 확정 전이어도 명령어가 분명하면 그 자리에서 실행한다(잡음으로 isFinal 이 안 와도) */
+      if (rkHoldImmediate(shown) || rkHoldFast(shown)) { rkHfSil = null; rkHfFinish(shown); return; }
       if (rkHfSil) clearTimeout(rkHfSil);
       rkHfSil = setTimeout(function () {
         rkHfSil = null;
         if (sid !== rkHfSid || rkHfDone) return;
-        rkHfFinish(rkHfBuf ? (rkHfBuf + ' ' + itr) : itr);   /* 확정 없이 멈춘 말도 들은 대로 넘긴다 */
-      }, RK_HOLD_MS);
+        rkHfFinish(shown);   /* 확정 없이 멈춘 말도 들은 대로 넘긴다 */
+      }, RK_HOLD_INTERIM_MS);
     }
   };
   rec.onerror = function (ev) {
@@ -29412,15 +29432,63 @@ function cancelPendingAnswer() {
 }
 
 /* 로고 | 다시 말하기: 읽던 답변과 이전 인식을 먼저 끊고 새 질문을 최우선으로 듣는다 */
-/* ══ v74 — "한 마디 끝나면 곧바로 보내지 말고 1.9초 더 기다린다" ══
-   '5톤 견인 요금' → (2초 안에) '적재 3톤 특장차' → '안산 IC까지 요금'처럼 이어 말하는
-   문장을 한 번에 붙여서 알아듣는다. 창닫기·첫화면·이전·그만·찍어 같은 짧은 제어 명령만
-   기다리지 않고 바로 실행한다. */
-var RK_HOLD_MS = 2500;   /* v74 — 숨 고를 틈을 넉넉히 2.5초 */
+/* ══ v531 — 말이 끝나면 곧바로 실행한다(2.5초 → 0.55·0.95초) ══
+   v74 때는 '5톤 견인 요금' → '적재 3톤 특장차' → '안산 IC까지 요금'처럼 이어 말하는 문장을
+   붙이려고 말이 끝난 뒤에도 무조건 2.5초를 더 기다렸다. 그 2.5초가 "음성인식 반응늦음"(#64579)의
+   가장 큰 몫이었다. v531 부터는 확정(isFinal)이 온 말은 0.55초, 아직 확정 전인 중간말(interim)
+   만 온 경우는 0.95초만 더 듣고 넘긴다. 짧은 제어·실행 명령은 0ms 로 즉시 실행한다. */
+var RK_HOLD_MS = 750;         /* 기본 대기 — 위 둘에 들지 않는 예외 경로 */
+var RK_HOLD_FINAL_MS = 550;   /* isFinal 확정 — 이어 말할 틈만 살짝 */
+var RK_HOLD_INTERIM_MS = 950; /* 중간말만 온 경우 — 확정을 조금 더 기다린다 */
+var RK_HOLD_MAX_MS = 1500;    /* v531 — 첫 발화 뒤 이만큼 지나면 잡음이 섞여 확정이 안 와도 넘긴다 */
+
+/* v531 — 마이크는 잡음 제거·반향 제거·자동 음량을 항상 켠다.
+   주변 사람 말소리·도로 소음이 섞이면 인식이 거의 안 되던 문제(#64650)의 첫 조치. */
+var RK_MIC_CONSTRAINTS = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 };
+function rkMicAudio() {
+  try { return { audio: RK_MIC_CONSTRAINTS }; } catch (e) { return { audio: true }; }
+}
+function rkHoldNorm(t) {
+  return String(t || '').replace(/[\s.,!?~'"“”‘’·…ㆍ‥\-]+/g, '');
+}
+/* 짧은 제어·실행 명령 — 들린 말 전체가 이 말일 때만 0ms 즉시 실행한다(긴 문장은 기다린다) */
 function rkHoldImmediate(t) {
-  var s0 = String(t || '').replace(/[\s.,!?~'"“”‘’·…ㆍ‥\-]+/g, '');
-  if (!s0 || s0.length > 14) return false;
-  return /^(창닫기|창닫아|전체닫기|전체창닫기|모든창닫기|모두닫기|다닫아|다닫기|첫화면|첫화면이동|처음으로|홈으로|메인으로|초기화면|이전|이전단계|이전화면|뒤로|뒤로가기|그만|그만해|스톱|멈춰|중지|찍어|찰칵|촬영|닫아|닫기)$/.test(s0);
+  var s0 = rkHoldNorm(t);
+  if (!s0 || s0.length > 18) return false;
+  return /^(창닫기|창닫아|전체닫기|전체창닫기|모든창닫기|모두닫기|다닫아|다닫기|첫화면|첫화면이동|처음으로|홈으로|메인으로|초기화면|이전|이전단계|이전화면|뒤로|뒤로가기|그만|그만해|스톱|멈춰|중지|찍어|찰칵|촬영|닫아|닫기|카메라|카메라열|카메라열기|카메라열어|카메라켜|카메라켜줘|카메라실행|카메라실행해|사진|사진찍|사진찍기|사진찍어|사진찍어줘|사진촬영|동영상|동영상찍|동영상찍기|동영상찍어|동영상켜|문서찍기|문서찍어|문서촬영|문서스캔|서류찍기|서류찍어|분석|분석해|분석해줘|분석해봐|내용분석|사진분석|판독|판독해|판독해줘|판독해봐|읽어|읽어줘|읽어주세요|내용읽어|내용읽어줘|내용말해|내용말해줘|말해줘|말해줘요|들려줘|나랑얘기해|나랑얘기|나랑말해|나랑대화해|위치기반|현위치|내위치|메뉴|메뉴열어|전체화면)$/.test(s0);
+}
+/* v531 — 중간말(interim)에서도 핵심 명령어가 보이면 확정을 기다리지 않고 0초에 넘긴다.
+   주변 사람 말·잡음이 앞뒤에 붙어 "아니 카메라 좀 켜봐"·"저기 분석해줘"처럼 들려도 핵심어가 있으면 즉시.
+   다른 뜻으로 쓰이는 말(블랙박스 카메라·카메라 단속·녹음·마이크 …)과 부정("말고")은 건드리지 않는다. */
+var RK_CMD_OTHER = /(단속|블랙박스|블박|cctv|감시|교통|설치|수리|렌즈|기기|화질|메모리|재생|편집|송출|방송|어플|녹음|마이크|말고|안돼|안되|못해|싫어)/;
+function rkHoldFast(t) {
+  var s = rkHoldNorm(t).toLowerCase();
+  if (!s || s.length > 30) return false;
+  if (RK_CMD_OTHER.test(s)) return false;
+  if (/(카메라|캠)/.test(s) && /(열|켜|실행|시작|띄|보여|찍|촬영)/.test(s)) return true;
+  if (/(분석|판독|내용읽|읽어|들려줘|문서찍|문서촬영|문서스캔|서류찍|나랑얘기|나랑말|나랑대화|위치기반|현위치|내위치|전체화면)/.test(s)) return true;
+  return false;
+}
+/* 잡음이 계속 들어와도 첫 발화 뒤 RK_HOLD_MAX_MS(1.5초)가 지나면 강제로 넘긴다 */
+var rkHfFirstAt = 0;   /* v531 — 이번 발화에서 말이 처음 들린 시각 */
+var rkHfHear = '';     /* v531 — 지금까지 들린 마지막 문장(중간말 포함) — 잡음 강제 넘김에 쓴다 */
+var rkHfGuardT = null; /* v531 — 최대 대기 강제 넘김 타이머 */
+function rkHfGuardArm() {
+  if (rkHfGuardT) return;
+  var left = RK_HOLD_MAX_MS - (Date.now() - (rkHfFirstAt || Date.now()));
+  if (left < 150) left = 150;
+  rkHfGuardT = setTimeout(function () {
+    rkHfGuardT = null;
+    if (!rkHfOn || rkHfDone) return;
+    var q = String(rkHfBuf || rkHfHear || '').replace(/\s+/g, ' ').trim();
+    if (!q) { try { rkHfGuardArm(); } catch (e0) {} return; }   /* 아직 한 마디도 없으면 다시 기다린다 */
+    try { rkHfFinish(q); } catch (e) {}   /* 확정이 안 와도 여기서 끊고 넘긴다 */
+  }, left);
+}
+function rkHfGuardClear() {
+  if (rkHfGuardT) { try { clearTimeout(rkHfGuardT); } catch (e) {} rkHfGuardT = null; }
+  rkHfFirstAt = 0;
+  rkHfHear = '';
 }
 
 /* ══ v223 — OpenAI gpt-realtime-mini WebRTC 실시간 부드러운 음성 대화 (잔액 소진·오류 시 0.1초 무료 버전 자동 전환) ══ */
@@ -29909,7 +29977,7 @@ function rkRtStart() {
   var sendSession = function () {
     var sessP = rkRtFetchSecret();
     rkRtPrefetch.tok = ''; rkRtPrefetch.at = 0;
-    var micP = navigator.mediaDevices.getUserMedia({ audio: true });
+    var micP = navigator.mediaDevices.getUserMedia(rkMicAudio());   /* v531 — 잡음 제거·반향 제거·자동 음량 */
     Promise.all([sessP, micP]).then(function (pair) {
       var j = pair[0], stream = pair[1];
       if (!j || !j.ok || !j.client_secret) {
@@ -30034,7 +30102,7 @@ function rkRtStart() {
                   window._rkVoiceStandby = true;
                   try {
                     dc.send(JSON.stringify({ type: 'response.cancel' }));
-                    dc.send(JSON.stringify({ type: 'session.update', session: { type: 'realtime', audio: { input: { turn_detection: { type: 'server_vad', threshold: 0.55, prefix_padding_ms: 300, silence_duration_ms: 1400, create_response: false, interrupt_response: true } } } } }));
+                    dc.send(JSON.stringify({ type: 'session.update', session: { type: 'realtime', audio: { input: { turn_detection: { type: 'server_vad', threshold: 0.65, prefix_padding_ms: 200, silence_duration_ms: 600, create_response: false, interrupt_response: true } } } } }));
                   } catch (eSb1) {}
                   addBub('ai', '⏸️ 조용히 대기 중이에요. "말하자" · "다시실행"이라고 말씀하시면 바로 다시 대답할게요.');
                   try { setToast('⏸️ 음성 대기 모드 — "말하자"라고 하시면 다시 시작해요'); } catch (eTb1) {}
@@ -30044,7 +30112,7 @@ function rkRtStart() {
                   if (/^(?:다시실행|다시시작|말하자|대화하자|대화해|얘기하자|얘기해|이야기하자|이야기해|음성나와|음성켜|말로하자|말로해|말해|응|네)$/.test(_utClean)) {
                     window._rkVoiceStandby = false;
                     try {
-                      dc.send(JSON.stringify({ type: 'session.update', session: { type: 'realtime', audio: { input: { turn_detection: { type: 'server_vad', threshold: 0.55, prefix_padding_ms: 300, silence_duration_ms: 1400, create_response: true, interrupt_response: true } } } } }));
+                      dc.send(JSON.stringify({ type: 'session.update', session: { type: 'realtime', audio: { input: { turn_detection: { type: 'server_vad', threshold: 0.65, prefix_padding_ms: 200, silence_duration_ms: 600, create_response: true, interrupt_response: true } } } } }));
                       dc.send(JSON.stringify({ type: 'response.create', response: { instructions: '고객이 다시 말하자고 불렀습니다. "네, 말씀하세요!"라고 밝고 짧게 한 마디만 대답하세요.' } }));
                     } catch (eSb2) {}
                     try { setToast('🎙️ 음성 대화를 다시 시작합니다'); } catch (eTb2) {}
@@ -30263,6 +30331,8 @@ function startListeningLegacy() {
   var connAt = Date.now();
   var seq = voiceSessionId;
   var heard = '';          /* 이번 질문의 문장 버퍼 — 시작할 때마다 비운다 */
+  var firstAt = 0;         /* v531 — 이번 발화에서 말이 처음 들린 시각 */
+  var maxT = null;         /* v531 — 잡음으로 확정이 안 와도 1.5초 뒤 강제로 넘긴다 */
   var done = false;
   var rec = new SR();
   recog = rec;
@@ -30275,6 +30345,8 @@ function startListeningLegacy() {
     if (done || seq !== voiceSessionId) return;
     done = true;
     clearTimeout(silenceTimer);
+    if (maxT) { try { clearTimeout(maxT); } catch (eMT) {} maxT = null; }
+    firstAt = 0;
     listening = false;
     try { rec.onresult = null; rec.onend = null; rec.onerror = null; } catch (e) {}
     try { rec.stop(); } catch (e) {}
@@ -30290,13 +30362,27 @@ function startListeningLegacy() {
     handleUser(q, true);
   }
 
-  /* v74 — 마지막 말 뒤 2.5초 조용하면 그때 답한다. 그 사이 말이 이어지면 타이머를 다시 감는다 */
-  function armSilence() {
+  /* v531 — 확정된 말은 0.55초, 중간말만 왔으면 0.95초 조용하면 그때 답한다.
+     그 사이 말이 이어지면 타이머를 다시 감는다(2.5초는 반응이 너무 늦었다 — #64579). */
+  function armSilence(fin) {
     clearTimeout(silenceTimer);
     silenceTimer = setTimeout(function () {
       if (done || seq !== voiceSessionId) return;
       finish(heard);
-    }, RK_HOLD_MS);
+    }, fin ? RK_HOLD_FINAL_MS : RK_HOLD_INTERIM_MS);
+  }
+  /* v531 — 첫 발화 뒤 1.5초가 지나면 잡음이 섞여 isFinal 이 안 와도 들은 대로 넘긴다 */
+  function armMaxWait() {
+    if (maxT) return;
+    var left = RK_HOLD_MAX_MS - (Date.now() - (firstAt || Date.now()));
+    if (left < 150) left = 150;
+    maxT = setTimeout(function () {
+      maxT = null;
+      if (done || seq !== voiceSessionId) return;
+      var q = String(heard || '').replace(/\s+/g, ' ').trim();
+      if (!q) return;
+      finish(q);
+    }, left);
   }
 
   rec.onstart = function () {
@@ -30317,10 +30403,12 @@ function startListeningLegacy() {
     heard = all;
     setLiveCaption(all, true);           /* 말하는 즉시 입력 칸에 자막 */
     vsState('듣고 있어요… 말씀해 주세요', true);   /* 자막은 입력 칸에만 — 같은 문장을 두 번 보이지 않게 */
-    /* v74 — 확정돼도 곧바로 보내지 않는다. 짧은 제어 명령만 바로, 나머지는 2.5초 더 기다린다.
-       (그 사이 다음 어절이 들어오면 heard 에 이어 붙고 타이머가 다시 1.9초로 늘어난다) */
-    if (fin && rkHoldImmediate(heard)) { finish(heard); return; }
-    armSilence();
+    /* v531 — 확정을 기다리지 않는다. 짧은 제어·실행 명령(카메라·분석·읽어줘 …)이면 그 자리에서 실행하고,
+       아니면 0.55·0.95초만 더 듣는다. 잡음으로 확정이 안 와도 1.5초 뒤에는 강제로 넘긴다. */
+    if (!firstAt) firstAt = Date.now();
+    armMaxWait();
+    if (rkHoldImmediate(heard) || rkHoldFast(heard)) { finish(heard); return; }
+    armSilence(fin);
   };
 
   rec.onerror = function (e) {
@@ -30665,7 +30753,7 @@ function rkCamIntent(text) {
     var nv = x.replace(verb, '');
     if (nv && nv !== x) x = nv; else break;
   }
-  x = x.replace(/^(좀|지금|바로|빨리|어서|여기|현장|긴급)/, '');
+  x = x.replace(/^(좀|지금|바로|빨리|어서|여기|현장|긴급|아니|어|음|아|저기|그|이제|잠깐|혹시)/, '');
   if (!x) return '';
   /* 동영상 — "동영상" | "영상" | "비디오" | "녹화" | "동영상 촬영" | "영상 찍기" */
   if (/^(동영상|영상|비디오|녹화|동영상촬영|영상촬영|비디오촬영|동영상찍|영상찍|동영상녹화|영상녹화|동영상모드|영상모드)$/.test(x)) return 'video';
@@ -30676,6 +30764,9 @@ function rkCamIntent(text) {
   if (/^현장사진/.test(x)) return 'photo';
   if (/^(카메라|캠)(열|켜|실행|시작|찍|보여|띄)/.test(x)) return 'photo';
   if (/^(사진|셀카)(을|를)?(찍|촬영)/.test(x)) return 'photo';
+  /* v531 — 잡음·주변 사람 말이 앞뒤에 붙어도("아니 카메라 좀 켜봐"·"어 카메라실행") 카메라 핵심어가
+     보이면 그 자리에서 연다. 다른 뜻(단속·블랙박스·매장 기록 …)과 설명 요청은 위에서 이미 걸러졌다. */
+  if (/(카메라|캠)/.test(x) && /(열|켜|실행|시작|띄|보여|찍|촬영)/.test(x) && x.length <= 24) return 'photo';
   return '';
 }
 
@@ -31027,7 +31118,7 @@ function rkCamStart(noAudio) {
       if (rkCam.starting === s0 && rkCam.starting) { rkCam.starting = false; rkCamPaint(); }
     }, 4500);
   })();
-  var c = { video: { facingMode: { ideal: rkCam.facing } }, audio: wantAudio };
+  var c = { video: { facingMode: { ideal: rkCam.facing } }, audio: wantAudio ? RK_MIC_CONSTRAINTS : false };
   var ok = function (st) {
     rkCam.stream = st;
     rkCam.starting = false;
@@ -31118,7 +31209,7 @@ function rkCamTryAddAudio() {
   if (has) { rkCam.audioOn = true; return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
   try {
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+    navigator.mediaDevices.getUserMedia(rkMicAudio()).then(function (st) {
       if (!rkCam.stream) { try { st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} return; }
       try {
         st.getAudioTracks().forEach(function (t) { rkCam.stream.addTrack(t); });
@@ -47713,7 +47804,7 @@ function consentRecStart() {
   }
   consentState('마이크를 열고 있어요…');
   var stream = null;
-  navigator.mediaDevices.getUserMedia({audio: true}).then(function (s) {
+  navigator.mediaDevices.getUserMedia(rkMicAudio()).then(function (s) {
     stream = s;
     var mime = cnRecMime(), opt = mime ? {mimeType: mime} : null, mr = null;
     try { mr = opt ? new MediaRecorder(stream, opt) : new MediaRecorder(stream); }
