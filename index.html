@@ -8624,6 +8624,23 @@
   @keyframes rkCallMic { 0%, 100% { box-shadow: 0 6px 15px rgba(190, 24, 93, .45), 0 0 0 0 rgba(244, 114, 182, .55); } 50% { box-shadow: 0 6px 15px rgba(190, 24, 93, .45), 0 0 0 7px rgba(244, 114, 182, 0); } }
   #bf-guide-sheet .bfg-call .bc-grid button:active { transform: translateY(1px); box-shadow: 0 2px 6px rgba(15, 23, 42, .25); }
   @media (prefers-reduced-motion: reduce) { #bf-guide-sheet .bfg-call .bc-grid .bc-voice.on { animation: none; } }
+
+  /* v533 — 📞 전화 카드: 최신 모던 라인 아이콘(인라인 SVG) */
+  #bf-guide-sheet.call-card .bfg-run::before {
+    content: ''; display: inline-block; width: 23px; height: 23px; margin-right: 9px;
+    vertical-align: -5px; background-repeat: no-repeat; background-size: 23px 23px;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M22%2016.92v3a2%202%200%200%201-2.18%202%2019.79%2019.79%200%200%201-8.63-3.07%2019.5%2019.5%200%200%201-6-6A19.79%2019.79%200%200%201%202.12%204.18%202%202%200%200%201%204.11%202h3a2%202%200%200%201%202%201.72%2012.84%2012.84%200%200%200%20.7%202.81%202%202%200%200%201-.45%202.11L8.09%209.91a16%2016%200%200%200%206%206l1.27-1.27a2%202%200%200%201%202.11-.45%2012.84%2012.84%200%200%200%202.81.7A2%202%200%200%201%2022%2016.92z%27%2F%3E%3C%2Fsvg%3E");
+  }
+  #bf-guide-sheet .bfg-call .bc-grid button::before {
+    content: ''; display: inline-block; width: 17px; height: 17px; margin-right: 6px;
+    vertical-align: -3.5px; background-repeat: no-repeat; background-size: 17px 17px;
+    flex: 0 0 auto;
+  }
+  #bf-guide-sheet .bfg-call .bc-grid .bc-call::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M22%2016.92v3a2%202%200%200%201-2.18%202%2019.79%2019.79%200%200%201-8.63-3.07%2019.5%2019.5%200%200%201-6-6A19.79%2019.79%200%200%201%202.12%204.18%202%202%200%200%201%204.11%202h3a2%202%200%200%201%202%201.72%2012.84%2012.84%200%200%200%20.7%202.81%202%202%200%200%201-.45%202.11L8.09%209.91a16%2016%200%200%200%206%206l1.27-1.27a2%202%200%200%201%202.11-.45%2012.84%2012.84%200%200%200%202.81.7A2%202%200%200%201%2022%2016.92z%27%2F%3E%3C%2Fsvg%3E"); }
+  #bf-guide-sheet .bfg-call .bc-grid .bc-hang::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M22%2016.92v3a2%202%200%200%201-2.18%202%2019.79%2019.79%200%200%201-8.63-3.07%2019.5%2019.5%200%200%201-6-6A19.79%2019.79%200%200%201%202.12%204.18%202%202%200%200%201%204.11%202h3a2%202%200%200%201%202%201.72%2012.84%2012.84%200%200%200%20.7%202.81%202%202%200%200%201-.45%202.11L8.09%209.91a16%2016%200%200%200%206%206l1.27-1.27a2%202%200%200%201%202.11-.45%2012.84%2012.84%200%200%200%202.81.7A2%202%200%200%201%2022%2016.92z%27%2F%3E%3Cline%20x1%3D%2722%27%20y1%3D%272%27%20x2%3D%272%27%20y2%3D%2722%27%2F%3E%3C%2Fsvg%3E"); }
+  #bf-guide-sheet .bfg-call .bc-grid .bc-voice::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%202a3%203%200%200%200-3%203v7a3%203%200%200%200%206%200V5a3%203%200%200%200-3-3Z%27%2F%3E%3Cpath%20d%3D%27M19%2010v2a7%207%200%200%201-14%200v-2%27%2F%3E%3Cline%20x1%3D%2712%27%20y1%3D%2719%27%20x2%3D%2712%27%20y2%3D%2722%27%2F%3E%3C%2Fsvg%3E"); }
+  #bf-guide-sheet .bfg-call .bc-grid .bc-contact::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M16%2021v-2a4%204%200%200%200-4-4H6a4%204%200%200%200-4%204v2%27%2F%3E%3Ccircle%20cx%3D%279%27%20cy%3D%277%27%20r%3D%274%27%2F%3E%3Cpath%20d%3D%27M22%2021v-2a4%204%200%200%200-3-3.87%27%2F%3E%3Cpath%20d%3D%27M16%203.13a4%204%200%200%201%200%207.75%27%2F%3E%3C%2Fsvg%3E"); }
+  #bf-guide-sheet .bfg-call .bc-go::before { content: none; }
   .bfg-call .bc-dir a {
     display: flex; flex-direction: column; align-items: center; gap: 2px;
     padding: 9px 4px; border: 1px solid #bfdbfe; border-radius: 11px;
@@ -17167,7 +17184,7 @@ var BF_GUIDE = {
     steps: ['카메라를 열고 판독할 대상을 찍어 주세요.', '차량·건물·문서·일반 중 무엇인지 AI가 스스로 판단해요.', '결과를 복사하거나 저장해 문자로 보낼 수 있어요.'],
     tip: '번호판·등록증·명함처럼 글자가 작으면 가까이에서 찍어 주세요. · 🎤 카메라 화면에서 “동영상”이라고 말하면 동영상 모드, “카메라”·“사진”이라고 말하면 사진 모드로 바로 전환됩니다. · 카메라 위쪽 용도 칩(✨ 자동 · 🚗 사고·차량 · 🏢 간판·사물 · 📄 문서·등록증 · 🌐 번역)으로도 바꿀 수 있어요.', run: function () { rkCamOpenPurpose('accident'); }},
   call: {ico: '📞', name: '전화', sum: '대표번호 1599-4984 · 상황실 010-4949-1079 — 24시간 상담·출동 접수합니다.',
-    runLabel: '📞 전화 키패드 열기',
+    runLabel: '전화 키패드 열기',
     stepActs: [
       /* v533 — 1단계(번호 직접 입력) 바로 실행 = 폰 기본 다이얼 키패드를 바로 연다(‘전문상담이 필요하세요?’ 창 없이) */
       function () { try { rkCallDial(); } catch (e) {} },
@@ -17286,7 +17303,7 @@ function closeBfGuide() {
   if (!b) return;
   b.hidden = true;
   try { if (typeof rkCallVoiceRec !== 'undefined' && rkCallVoiceRec) { rkCallVoiceRec.onresult = rkCallVoiceRec.onend = rkCallVoiceRec.onerror = null; rkCallVoiceRec.stop(); rkCallVoiceRec = null; } } catch (e0) {}
-  try { var vb = document.getElementById('bc-voice'); if (vb) { vb.classList.remove('on'); vb.textContent = '🎙️ 말로 찾기'; } } catch (e1) {}
+  try { var vb = document.getElementById('bc-voice'); if (vb) { vb.classList.remove('on'); vb.textContent = '음성으로걸기'; } } catch (e1) {}
 }
 var bfGuideLang = '';
 var bfPickSel = {};   /* v497 — 안내 카드 안의 1차 선택(만능 카메라 용도·실시간 위치 기능) */
@@ -55364,7 +55381,7 @@ function rkCallHangup() {
   } catch (e0) {}
   rkCallVoiceRec = null;
   var btn = document.getElementById('bc-voice');
-  if (btn) { try { btn.classList.remove('on'); btn.textContent = '🎙️ 음성으로걸기'; } catch (e1) {} }
+  if (btn) { try { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; } catch (e1) {} }
   var inp = document.getElementById('bc-inp');
   if (inp) { try { inp.value = ''; inp.blur(); } catch (e2) {} }
   try { setToast('📵 음성 인식·다이얼 대기를 멈추고 입력칸을 비렸습니다. (통화 중인 전화는 폰 통화 화면에서 끊어 주세요.)'); } catch (e3) {}
@@ -55389,18 +55406,18 @@ function rkCallDial() {
 function rkCallVoiceStart() {
   var C = window.SpeechRecognition || window.webkitSpeechRecognition;
   var btn = document.getElementById('bc-voice');
-  if (rkCallVoiceRec) { try { rkCallVoiceRec.onresult = rkCallVoiceRec.onend = rkCallVoiceRec.onerror = null; rkCallVoiceRec.stop(); } catch (e0) {} rkCallVoiceRec = null; if (btn) { btn.classList.remove('on'); btn.textContent = '🎙️ 말로 찾기'; } return; }
+  if (rkCallVoiceRec) { try { rkCallVoiceRec.onresult = rkCallVoiceRec.onend = rkCallVoiceRec.onerror = null; rkCallVoiceRec.stop(); } catch (e0) {} rkCallVoiceRec = null; if (btn) { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; } return; }
   if (!C) { try { setToast('이 브라우저는 음성 인식을 지원하지 않아요. 번호를 직접 입력해 주세요.'); } catch (e1) {} return; }
   var rec = new C();
   rkCallVoiceRec = rec;
   rec.lang = 'ko-KR'; rec.interimResults = false; rec.continuous = false; rec.maxAlternatives = 1;
-  if (btn) { btn.classList.add('on'); btn.textContent = '🎙️ 듣는 중…'; }
+  if (btn) { btn.classList.add('on'); btn.textContent = '듣는 중…'; }
   try { setToast('🎙️ “누구에게 전화할까요?” — 이름(지민맘 · 상황실 등)이나 번호를 말씀하세요. 알아들으면 바로 전화 앱이 열립니다.'); } catch (e2) {}
   rec.onresult = function (ev) {
     var said = '';
     try { for (var i = ev.resultIndex; i < ev.results.length; i++) { var r = ev.results[i]; if (r && r[0]) said += r[0].transcript; } } catch (e3) {}
     rkCallVoiceRec = null;
-    if (btn) { btn.classList.remove('on'); btn.textContent = '🎙️ 말로 찾기'; }
+    if (btn) { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; }
     said = String(said || '').trim();
     if (!said) return;
     var inp = document.getElementById('bc-inp');
@@ -55409,13 +55426,13 @@ function rkCallVoiceStart() {
   };
   rec.onerror = function () {
     rkCallVoiceRec = null;
-    if (btn) { btn.classList.remove('on'); btn.textContent = '🎙️ 말로 찾기'; }
+    if (btn) { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; }
   };
   rec.onend = function () {
     if (rkCallVoiceRec === rec) rkCallVoiceRec = null;
-    if (btn && !rkCallVoiceRec) { btn.classList.remove('on'); btn.textContent = '🎙️ 말로 찾기'; }
+    if (btn && !rkCallVoiceRec) { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; }
   };
-  try { rec.start(); } catch (e4) { rkCallVoiceRec = null; if (btn) { btn.classList.remove('on'); btn.textContent = '🎙️ 말로 찾기'; } }
+  try { rec.start(); } catch (e4) { rkCallVoiceRec = null; if (btn) { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; } }
 }
 
 /* 등록 시트 안의 📷 사진 찍기 — 앱 안 라이브 카메라(음성 촬영) → 안 되면 기기 카메라 */
@@ -58141,10 +58158,10 @@ try {
           <div class="bfg-call" id="bfg-call" hidden>
             <!-- v533 — 긴 막대 탭: 위는 전체 폭 메인(bfg-run), 아래는 2열 × 2행 와이드 막대(전화걸기 | 끊기 / 음성으로걸기 | 연락처) -->
             <div class="bc-grid">
-              <button type="button" class="bc-call" id="bc-call" onclick="rkCallGo()">📞 전화걸기</button>
-              <button type="button" class="bc-hang" id="bc-hang" onclick="rkCallHangup()">📵 끊기</button>
-              <button type="button" class="bc-voice" id="bc-voice" onclick="rkCallVoiceStart()">🎙️ 음성으로걸기</button>
-              <button type="button" class="bc-contact" id="bc-contact" onclick="rkCallContacts()">📇 연락처</button>
+              <button type="button" class="bc-call" id="bc-call" onclick="rkCallGo()">전화걸기</button>
+              <button type="button" class="bc-hang" id="bc-hang" onclick="rkCallHangup()">끊기</button>
+              <button type="button" class="bc-voice" id="bc-voice" onclick="rkCallVoiceStart()">음성으로걸기</button>
+              <button type="button" class="bc-contact" id="bc-contact" onclick="rkCallContacts()">연락처</button>
             </div>
             <div class="bc-row">
               <input id="bc-inp" type="text" inputmode="tel" autocomplete="off" enterkeyhint="go" placeholder="번호 또는 이름 (예: 010-1234-5678 · 홍길동)" aria-label="전화할 번호 또는 이름" onkeydown="if(event.key==='Enter'){event.preventDefault();rkCallGo();}">
