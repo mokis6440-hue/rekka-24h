@@ -14591,9 +14591,329 @@
     .rkn-note { display: none; }
     .rkn-pin { width: 26px; height: 26px; }
   }
+  /* ══════════════════════════════════════════════════════════════════════════
+     v534 — 앱 전체 아이콘을 최신 모던 SVG(둥근 라인 · 듀오톤)로 통일
+     · <body> 아래 #rk-ico-sprite 의 <symbol> 을 <use href="#i-..."> 로 쓴다.
+     · 아이콘은 고정 크기(width/height) + aria-hidden 이라 JS 가 옆 글자를 바꿔도
+       아이콘이 날아가지 않는다. 색은 타일/버튼의 글자색(currentColor)을 따른다.
+     ══════════════════════════════════════════════════════════════════════════ */
+  #rk-ico-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .rk-ico { display: block; flex: 0 0 auto; }
+
+  /* ── 15칸 메뉴판 ── */
+  .bf-tile { --ri-fg: #6f1636; --ri-b1: #fdf3f8; --ri-b2: #fbe4ef; --ri-ring: rgba(111, 22, 54, .14); }
+  .bf-tile.hot { --ri-fg: #0369a1; --ri-b1: #f0f9ff; --ri-b2: #dbeafe; --ri-ring: rgba(3, 105, 161, .18); }
+  .bf-tile.doc { --ri-fg: #5b21b6; --ri-b1: #f7f4ff; --ri-b2: #ede9fe; --ri-ring: rgba(91, 33, 182, .18); }
+  .bf-tile.fb  { --ri-fg: #be123c; --ri-b1: #fff4f5; --ri-b2: #ffe4e6; --ri-ring: rgba(190, 18, 60, .18); }
+  .bf-tile.fam { --ri-fg: #6d28d9; --ri-b1: #f8f5ff; --ri-b2: #ede9fe; --ri-ring: rgba(109, 40, 217, .18); }
+  .bf-tile .t-ico {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 25px; height: 25px; border-radius: 8px; font-size: 0; line-height: 0;
+    color: var(--ri-fg);
+    background-image: linear-gradient(150deg, var(--ri-b1), var(--ri-b2));
+    box-shadow: inset 0 0 0 1px var(--ri-ring), 0 1px 2px rgba(15, 23, 42, .06);
+  }
+  .bf-tile .t-ico .rk-ico { width: 16px; height: 16px; }
+  /* v534 — 메뉴판을 펼쳐도 아이콘 칸은 같은 25px (타일 높이·줄맞춤이 v533과 똑같게) */
+  body.bf-panel-open .bf-tile .t-ico { width: 25px; height: 25px; border-radius: 8px; }
+  body.bf-panel-open .bf-tile .t-ico .rk-ico { width: 16px; height: 16px; }
+
+  /* ── 메뉴판 안의 배너·안내 줄 ── */
+  .rk-tr-row .trr-ico, .install-row .ib-ico, .shop-search-cta .ssc-ico, .more > summary .more-ico {
+    display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; line-height: 0;
+  }
+  .rk-tr-row .trr-ico { width: 30px; height: 30px; border-radius: 10px; color: #0369a1;
+    background-image: linear-gradient(150deg, #ffffff, #dbeafe); box-shadow: inset 0 0 0 1px rgba(3, 105, 161, .2); }
+  .rk-tr-row .trr-ico .rk-ico { width: 19px; height: 19px; }
+  body.bf-panel-open .rk-tr-row .trr-ico { width: 32px; height: 32px; }
+  body.bf-panel-open .rk-tr-row .trr-ico .rk-ico { width: 20px; height: 20px; }
+  .install-row .ib-ico .rk-ico { width: 16px; height: 16px; }
+  .shop-search-cta .ssc-ico { color: #059669; }
+  .shop-search-cta .ssc-ico .rk-ico { width: 18px; height: 18px; }
+  .more > summary .more-ico { color: #64748b; }
+  .more > summary .more-ico .rk-ico { width: 14px; height: 14px; }
+  .prt-benefit-row .rk-ben-ico { display: inline-block; width: 15px; height: 15px; margin-right: 5px;
+    vertical-align: -2.5px; color: #b45309; }
+
+  /* ── 첫 화면 주요 버튼·입력창 ── */
+  .act-handsfree .hf-ic { display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
+  .act-handsfree .hf-ic .rk-ico { width: 13px; height: 13px; }
+  #below-toggle .bt-ttl { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+  #below-toggle .bt-ttl .rk-ico { width: 14px; height: 14px; color: #4f46e5; }
+  button.ask-send .cam-ico { display: flex; align-items: center; justify-content: center; line-height: 0; }
+  button.ask-send .cam-ico .rk-ico { width: 16px; height: 16px; }
+  .pm-btn .pm-ico { display: inline-flex; align-items: center; justify-content: center; width: 17px;
+    line-height: 0; color: #4338ca; }
+  .pm-btn .pm-ico .rk-ico { width: 15px; height: 15px; }
+
+  /* ── 관리자 창 ── */
+  #adm-title { display: flex; align-items: center; gap: 7px; }
+  #adm-title .rk-ico { width: 19px; height: 19px; color: #0b5570; }
+  #adm-tabs .cr-tab { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+  #adm-tabs .cr-tab .rk-ico { width: 12px; height: 12px; }
+  .rg-qsave, .adm-logout { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+  .rg-qsave .rk-ico { width: 13px; height: 13px; }
+  .adm-logout .rk-ico { width: 13px; height: 13px; }
+  .eye-btn { display: inline-flex; align-items: center; justify-content: center; }
+  .eye-btn .rk-ico { width: 18px; height: 18px; color: #0f172a; }
+  .eye-btn[aria-pressed="true"] .rk-ico { color: #2563eb; }
+
+  /* ── 📍 현위치 · 위치기반 시트 ── */
+  #rkn-title { display: flex; align-items: center; gap: 7px; }
+  #rkn-title .rk-ico { width: 19px; height: 19px; color: #0b5570; }
+  .rkn-refresh { display: inline-flex; align-items: center; gap: 4px; }
+  .rkn-refresh .rk-ico { width: 13px; height: 13px; }
+  .rkn-tab .rkn-i, .rkn-mini .rkn-i { display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
+  .rkn-tab .rkn-i .rk-ico { width: 13px; height: 13px; }
+  .rkn-mini .rkn-i .rk-ico { width: 12px; height: 12px; }
+  .rkn-tab.go .rkn-i { color: #be123c; }
+  .rkn-tab.track .rkn-i { color: #047857; }
+  .rkn-mini#rkn-kakao .rkn-i { color: #ca8a04; }
+  .rkn-mini#rkn-tmap .rkn-i { color: #1d4ed8; }
+  .rkn-mini#rkn-naver .rkn-i { color: #15803d; }
+
+  /* ── 📍 실시간 출동 위치 시트(#rkl-sheet) ── */
+  #rkl-title { display: flex; align-items: center; gap: 7px; }
+  #rkl-title .rk-ico { width: 19px; height: 19px; color: #0b5570; }
+  .lt-big .lb-ico .rk-ico { width: 26px; height: 26px; }
+  .rkl-choose .lt-big .lb-ico .rk-ico { width: 30px; height: 30px; }
+  .lt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+  .lt-btn .rk-ico { width: 14px; height: 14px; }
+  .lt-pin .rk-ico { width: 20px; height: 20px; }
+
+  /* ── v534 — 두 지도(#rkn-map · #rkl-map-c/d): 드래그 · 핀치 · +/− · 🎯 ── */
+  #rkn-map, #rkl-map-c, #rkl-map-d {
+    touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none;
+  }
+  #rkn-map.rkn-drag, #rkl-map-c.rkn-drag, #rkl-map-d.rkn-drag { cursor: grabbing; }
+  #rkl-map-c.rkn-drag .lt-pin, #rkl-map-d.rkn-drag .lt-pin { transition: none; }
+  #rkl-map-c .lt-attr, #rkl-map-d .lt-attr { right: 44px; }
+  #rkn-map .lt-tiles img, #rkl-map-c .lt-tiles img, #rkl-map-d .lt-tiles img { will-change: left, top, width, height; }
+  #rkn-map .rkn-pin, #rkn-map .rkn-pulse { left: 50%; top: 50%; }
+  .rkn-zchip {
+    position: absolute; left: 6px; top: 6px; z-index: 5; padding: 3px 7px; border-radius: 999px;
+    background-image: linear-gradient(rgba(15, 23, 42, .72), rgba(15, 23, 42, .72));
+    color: #fff; font-size: 9.5px; font-weight: 900; letter-spacing: -.2px;
+    pointer-events: none;
+  }
+  .rkn-now { display: grid; place-items: center; }
+  .rkn-now .rk-ico { width: 17px; height: 17px; }
+
+  /* ── v534 — 첫 화면 가운데 알약: '위치기반(현위치)' 한 줄 고정 ── */
+  #rk-geo-btn .rkg-tx { font-size: .96em; letter-spacing: -.55px; }
+  @media (max-width: 359px) {
+    #rk-geo-btn .rkg-tx { font-size: .9em; letter-spacing: -.7px; }
+    #rk-geo-btn { padding: 0 .4em; gap: .22em; }
+    /* v534 — 320px 폰에서 '앱 사용방법 · 기능별 실행 · 실시간 개선반영' 한 줄이 잘리지 않게 */
+    #below-toggle .bt-ttl { gap: 2px; letter-spacing: -.9px; }
+    #below-toggle .bt-ttl .rk-ico { width: 13px; height: 13px; }
+  }
 </style>
 </head>
 <body class="booting tv-mode">
+<svg id="rk-ico-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.6 16.7v-4.2c0-1.4.5-2.7 1.4-3.7l1.6-1.8a3.2 3.2 0 0 1 2.4-1.1h6a3.2 3.2 0 0 1 2.4 1.1l1.6 1.8c.9 1 1.4 2.3 1.4 3.7v4.2" fill="currentColor" fill-opacity=".14"/>
+<path d="M3.6 16.7h16.8"/>
+<circle cx="7.6" cy="16.7" r="1.7"/>
+<circle cx="16.4" cy="16.7" r="1.7"/>
+</symbol>
+<symbol id="i-doc-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M13.4 2.9H7.1a2.5 2.5 0 0 0-2.5 2.5v13.2a2.5 2.5 0 0 0 2.5 2.5h9.8a2.5 2.5 0 0 0 2.5-2.5V8.4Z" fill="currentColor" fill-opacity=".14"/>
+<path d="M13.4 2.9v5.5h5.9"/>
+<path d="M12 17.6v-6M9.3 14.3 12 11.6l2.7 2.7"/>
+</symbol>
+<symbol id="i-shop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4.4 10.2v9a1.7 1.7 0 0 0 1.7 1.7h11.8a1.7 1.7 0 0 0 1.7-1.7v-9" fill="currentColor" fill-opacity=".12"/>
+<path d="M2.9 9.9h18.2l-1-3.5a2 2 0 0 0-1.9-1.4H5.8a2 2 0 0 0-1.9 1.4Z" fill="currentColor" fill-opacity=".2"/>
+<path d="M9.3 20.9v-5.4h5.4v5.4"/>
+</symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10.7" cy="10.7" r="6.3" fill="currentColor" fill-opacity=".14"/>
+<path d="m15.4 15.4 4.5 4.5"/>
+</symbol>
+<symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M2.9 16.6V7.4a1.3 1.3 0 0 1 1.3-1.3h7.4a1.3 1.3 0 0 1 1.3 1.3v9.2" fill="currentColor" fill-opacity=".14"/>
+<path d="M12.9 10.6h3.5l3.7 3.1v2.9" fill="currentColor" fill-opacity=".12"/>
+<circle cx="6.5" cy="17.2" r="1.7"/>
+<circle cx="16.6" cy="17.2" r="1.7"/>
+<path d="M8.2 17.2h6.7"/>
+</symbol>
+<symbol id="i-fleet-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M9.2 4.4 3.4 6.6v11.4l5.8-2.2 5.6 2.2 5.8-2.2V4.4l-5.8 2.2z" fill="currentColor" fill-opacity=".1"/>
+<path d="M9.2 4.4v11.4M14.8 6.6v11.4"/>
+<circle cx="12" cy="11.7" r="1.8" fill="currentColor"/>
+</symbol>
+<symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M9.2 4.4 3.4 6.6v11.4l5.8-2.2 5.6 2.2 5.8-2.2V4.4l-5.8 2.2z" fill="currentColor" fill-opacity=".14"/>
+<path d="M9.2 4.4v11.4M14.8 6.6v11.4"/>
+</symbol>
+<symbol id="i-family" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="9.1" cy="8.2" r="3.1" fill="currentColor" fill-opacity=".16"/>
+<path d="M3.5 19.7c0-3.1 2.5-5.5 5.6-5.5s5.6 2.4 5.6 5.5"/>
+<path d="M15.9 5.4a3.1 3.1 0 0 1 0 5.6M17.6 14.7c1.9.6 3.1 2.5 3.1 5"/>
+</symbol>
+<symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 21.2s6.7-6.6 6.7-10.9a6.7 6.7 0 1 0-13.4 0c0 4.3 6.7 10.9 6.7 10.9Z" fill="currentColor" fill-opacity=".18"/>
+<circle cx="12" cy="10.2" r="2.5" fill="none"/>
+</symbol>
+<symbol id="i-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<rect x="4.6" y="3.2" width="14.8" height="17.6" rx="2.8" fill="currentColor" fill-opacity=".14"/>
+<path d="M7.9 7.3h8.2v2.6H7.9z" fill="currentColor" fill-opacity=".22"/>
+<path d="M8.3 13.3v.1M12 13.3v.1M15.7 13.3v.1M8.3 17.1v.1M12 17.1v.1M15.7 17.1v.1"/>
+</symbol>
+<symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.6 8.4h2.7l1.3-2.1h6.8l1.3 2.1h2.7c.8 0 1.4.6 1.4 1.4v7.2c0 .8-.6 1.4-1.4 1.4H3.6c-.8 0-1.4-.6-1.4-1.4V9.8c0-.8.6-1.4 1.4-1.4z" fill="currentColor" fill-opacity=".14"/>
+<circle cx="12" cy="13.1" r="3.2" fill="none"/>
+</symbol>
+<symbol id="i-camera-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.6 8.4h2.7l1.3-2.1h6.8l1.3 2.1h2.7c.8 0 1.4.6 1.4 1.4v7.2c0 .8-.6 1.4-1.4 1.4H3.6c-.8 0-1.4-.6-1.4-1.4V9.8c0-.8.6-1.4 1.4-1.4z" fill="currentColor" fill-opacity=".14"/>
+<path d="M12 10.8v5M9.5 13.3h5"/>
+</symbol>
+<symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M21.6 16.8v2.6a2 2 0 0 1-2.2 2 19.4 19.4 0 0 1-8.5-3 19.1 19.1 0 0 1-5.9-5.9 19.4 19.4 0 0 1-3-8.6 2 2 0 0 1 2-2.2h2.6a2 2 0 0 1 2 1.7c.1.9.3 1.7.6 2.5a2 2 0 0 1-.5 2.1l-1.1 1.1a15.4 15.4 0 0 0 5.9 5.9l1.1-1.1a2 2 0 0 1 2.1-.5c.8.3 1.6.5 2.5.6a2 2 0 0 1 1.7 2Z" fill="currentColor" fill-opacity=".14"/>
+</symbol>
+<symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 2.7a3 3 0 0 0-3 3v6.9a3 3 0 0 0 6 0V5.7a3 3 0 0 0-3-3Z" fill="currentColor" fill-opacity=".18"/>
+<path d="M18.6 10.7V12a6.6 6.6 0 0 1-13.2 0v-1.3"/>
+<path d="M12 18.6v2.7M9.4 21.3h5.2"/>
+</symbol>
+<symbol id="i-faq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M5.4 4.2h13.2a2 2 0 0 1 2 2v7.4a2 2 0 0 1-2 2h-8l-4.6 3.2v-3.2h-.6a2 2 0 0 1-2-2V6.2a2 2 0 0 1 2-2Z" fill="currentColor" fill-opacity=".14"/>
+<path d="M9.7 9.2a2.3 2.3 0 1 1 3.3 2.1c-.7.3-1 .8-1 1.5v.2"/>
+<path d="M12 15.7v.1"/>
+</symbol>
+<symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 6.5C10.4 5 8 4.4 4.6 4.6v12.6c3.4-.2 5.8.4 7.4 1.8 1.6-1.4 4-2 7.4-1.8V4.6C16 4.4 13.6 5 12 6.5Z" fill="currentColor" fill-opacity=".14"/>
+<path d="M12 6.5V19"/>
+</symbol>
+<symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20.4 11.9c0 3.9-3.8 7.1-8.4 7.1-1 0-2-.2-2.9-.5l-4.4 1.6 1.4-3.5a6.7 6.7 0 0 1-2.5-4.7c0-3.9 3.8-7.1 8.4-7.1s8.4 3.2 8.4 7.1Z" fill="currentColor" fill-opacity=".14"/>
+<path d="M8.5 11.9v.1M12 11.9v.1M15.5 11.9v.1"/>
+</symbol>
+<symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="8.3" fill="currentColor" fill-opacity=".12"/>
+<path d="M3.7 12h16.6"/>
+<path d="M12 3.7c2.2 2.2 3.4 5.1 3.4 8.3s-1.2 6.1-3.4 8.3c-2.2-2.2-3.4-5.1-3.4-8.3S9.8 5.9 12 3.7Z"/>
+</symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="m10.6 3.4 1.9 4.6 4.6 1.9-4.6 1.9-1.9 4.6-1.9-4.6L4.1 9.9l4.6-1.9z" fill="currentColor" fill-opacity=".2"/>
+<path d="m18 14.4.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/>
+</symbol>
+<symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M13.6 3.2H7.2a2.4 2.4 0 0 0-2.4 2.4v12.8a2.4 2.4 0 0 0 2.4 2.4h9.6a2.4 2.4 0 0 0 2.4-2.4V8.6Z" fill="currentColor" fill-opacity=".14"/>
+<path d="M13.6 3.2v5.4h5.6"/>
+<path d="M8.4 13.2h7.2M8.4 16.6h4.8"/>
+</symbol>
+<symbol id="i-install" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<rect x="6.4" y="2.8" width="11.2" height="18.4" rx="2.8" fill="currentColor" fill-opacity=".14"/>
+<path d="M12 7.2v8M9.4 12.6 12 15.2l2.6-2.6"/>
+<path d="M9.8 17.6h4.4"/>
+</symbol>
+<symbol id="i-shutter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="8.4" fill="currentColor" fill-opacity=".14"/>
+<circle cx="12" cy="12" r="3.6" fill="none"/>
+</symbol>
+<symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<rect x="3.4" y="4.8" width="17.2" height="14.4" rx="2.6" fill="currentColor" fill-opacity=".14"/>
+<circle cx="8.7" cy="9.6" r="1.6" fill="currentColor"/>
+<path d="m4.4 17.6 4.6-4.6a2 2 0 0 1 2.8 0l4.4 4.4"/>
+</symbol>
+<symbol id="i-siren" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3.5 2.7 19.5a1.4 1.4 0 0 0 1.2 2.1h16.2a1.4 1.4 0 0 0 1.2-2.1Z" fill="currentColor" fill-opacity=".16"/>
+<path d="M12 9.4v4.4M12 16.9v.1"/>
+</symbol>
+<symbol id="i-truck-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M2.9 16.5V8.3a1.3 1.3 0 0 1 1.3-1.3h6a1.3 1.3 0 0 1 1.3 1.3v8.2" fill="currentColor" fill-opacity=".12"/>
+<path d="M11.5 10.5h3.3l3.9 3.2v2.8"/>
+<circle cx="6.3" cy="17.2" r="1.6"/>
+<circle cx="15.7" cy="17.2" r="1.6"/>
+<path d="m13.2 5.9 1.7 1.7 3.7-3.8" stroke-width="1.9"/>
+</symbol>
+<symbol id="i-dispatch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<rect x="3.6" y="4.4" width="16.8" height="15.2" rx="2.6" fill="currentColor" fill-opacity=".14"/>
+<path d="M7.5 9.2h5.6M7.5 13.2h5.6M7.5 17.2h3.4"/>
+<circle cx="16.4" cy="9.2" r="1.3" fill="currentColor"/>
+<circle cx="16.4" cy="13.2" r="1.3" fill="currentColor"/>
+</symbol>
+<symbol id="i-erp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6.4 8.6h11.2v2.6a5.6 5.6 0 0 1-11.2 0z" fill="currentColor" fill-opacity=".16"/>
+<path d="M9.4 3.4v5.2M14.6 3.4v5.2M12 16.8v3.8"/>
+</symbol>
+<symbol id="i-shield-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 2.9 4.6 5.6v6c0 4.4 3 8.2 7.4 9.5 4.4-1.3 7.4-5.1 7.4-9.5v-6z" fill="currentColor" fill-opacity=".14"/>
+<path d="M12 8.1c-1.2 0-2.2 1-2.2 2.2 0 1.6 2.2 4.1 2.2 4.1s2.2-2.5 2.2-4.1c0-1.2-1-2.2-2.2-2.2Z" fill="currentColor"/>
+</symbol>
+<symbol id="i-money" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.4 8.4a2.4 2.4 0 0 1 2.4-2.4h12.4a2.4 2.4 0 0 1 2.4 2.4v8.2a2.4 2.4 0 0 1-2.4 2.4H5.8a2.4 2.4 0 0 1-2.4-2.4Z" fill="currentColor" fill-opacity=".14"/>
+<path d="M3.4 10.4h17.2"/>
+<path d="M15.6 14.9h2.3"/>
+</symbol>
+<symbol id="i-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<rect x="5" y="4.6" width="14" height="16.8" rx="2.6" fill="currentColor" fill-opacity=".14"/>
+<path d="M9.2 4.6V3.1h5.6v1.5"/>
+<path d="M8.6 10.4h6.8M8.6 14h6.8M8.6 17.6h4.4"/>
+</symbol>
+<symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M9.6 14.4 14.4 9.6"/>
+<path d="M11.6 6.6 13 5.2a3.9 3.9 0 0 1 5.5 5.5l-1.4 1.4"/>
+<path d="M12.4 17.4 11 18.8a3.9 3.9 0 0 1-5.5-5.5l1.4-1.4"/>
+</symbol>
+<symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="m8.4 8 -4 4 4 4M15.6 8l4 4-4 4"/>
+<path d="m13.4 5.6-2.8 12.8" opacity=".55"/>
+</symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20.4 12a8.4 8.4 0 1 1-2.7-6.2"/>
+<path d="M20.6 4.2v4.9h-4.9"/>
+</symbol>
+<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<rect x="4.4" y="10.2" width="15.2" height="10.4" rx="2.8" fill="currentColor" fill-opacity=".16"/>
+<path d="M8 10.2V7.4a4 4 0 0 1 8 0v2.8"/>
+<path d="M12 14.4v2"/>
+</symbol>
+<symbol id="i-shield-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 2.9 4.6 5.6v6c0 4.4 3 8.2 7.4 9.5 4.4-1.3 7.4-5.1 7.4-9.5v-6z" fill="currentColor" fill-opacity=".16"/>
+<circle cx="12" cy="10.6" r="1.9"/>
+<path d="M12 12.5v2.9"/>
+</symbol>
+<symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M2.4 12S6 6.5 12 6.5 21.6 12 21.6 12 18 17.5 12 17.5 2.4 12 2.4 12Z"/>
+<circle cx="12" cy="12" r="3"/>
+</symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10.6 6.7A9.9 9.9 0 0 1 12 6.6c6 0 9.4 5.4 9.4 5.4a17.6 17.6 0 0 1-3 3.6M6.4 8.3A16.4 16.4 0 0 0 2.6 12s3.4 5.4 9.4 5.4c1.5 0 2.8-.3 4-.9"/>
+<path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+<path d="m3.6 3.6 16.8 16.8"/>
+</symbol>
+<symbol id="i-nav" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20.6 3.4 3.6 10.9l7.2 2.4 2.4 7.2z" fill="currentColor" fill-opacity=".2"/>
+</symbol>
+<symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="7.4" fill="currentColor" fill-opacity=".12"/>
+<circle cx="12" cy="12" r="2.6" fill="currentColor"/>
+<path d="M12 2.4v3.4M12 18.2v3.4M2.4 12h3.4M18.2 12h3.4"/>
+</symbol>
+<symbol id="i-tow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M2.9 12.6h10.8v3.6H2.9z" fill="currentColor" fill-opacity=".16"/>
+<path d="M13.7 16.2V9.4h3.2l3.1 3.3v3.5" fill="currentColor" fill-opacity=".12"/>
+<circle cx="6.5" cy="17.1" r="1.6"/>
+<circle cx="17.2" cy="17.1" r="1.6"/>
+<path d="m5.6 12.6 2.9-6h4"/>
+</symbol>
+<symbol id="i-locshare" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 21.1s5.6-5.6 5.6-9.2a5.6 5.6 0 1 0-11.2 0c0 3.6 5.6 9.2 5.6 9.2Z" fill="currentColor" fill-opacity=".18"/>
+<circle cx="12" cy="11.8" r="2.1"/>
+<path d="M5.6 4.4a9.4 9.4 0 0 0 0 12M18.4 4.4a9.4 9.4 0 0 1 0 12"/>
+</symbol>
+<symbol id="i-person" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="8" r="3.6" fill="currentColor" fill-opacity=".18"/>
+<path d="M4.8 20.4c0-3.9 3.2-6.6 7.2-6.6s7.2 2.7 7.2 6.6"/>
+</symbol>
+<symbol id="i-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<rect x="5.2" y="5.2" width="13.6" height="13.6" rx="3" fill="currentColor" fill-opacity=".18"/>
+</symbol>
+</defs></svg>
 <div class="page">
 
   <!-- 상단 설치 배너 — 홈 화면 앱으로 열지 않은 브라우저 방문자에게만 (#22144) -->
@@ -15097,12 +15417,12 @@
         </div>
         </div>
         <!-- ══ v527 — 📍 위치기반 — 누르면 바로 현위치(주소·도로명·좌표·지도) 전체화면 ══ -->
-        <button type="button" class="rk-geo-btn" id="rk-geo-btn" onclick="rkNowOpen()" aria-label="위치기반 — 누르면 지금 내 현위치를 지도·주소로 바로 확인합니다">
+        <button type="button" class="rk-geo-btn" id="rk-geo-btn" onclick="rkNowOpen()" aria-label="위치기반(현위치) — 누르면 지금 내 현위치를 지도·주소로 바로 확인합니다">
           <span class="rkg-pin" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8c-3.7 0-6.7 3-6.7 6.7 0 5 6.7 13 6.7 13s6.7-8 6.7-13c0-3.7-3-6.7-6.7-6.7z" fill="#ef4444"/><circle cx="12" cy="8.5" r="2.5" fill="#fff"/></svg></span>
-          <span class="rkg-tx" aria-hidden="true">위치기반</span>
+          <span class="rkg-tx" aria-hidden="true">위치기반(현위치)</span>
         </button>
         <div class="rk-hf-r">
-          <button type="button" class="act-handsfree" id="rk-hf-btn" onclick="rkHfToggle()" aria-pressed="false" aria-label="음성으로 실행 꺼짐 — 눌러서 켜기"><span class="hf-ic" aria-hidden="true">🎙️</span><span class="hf-tx">음성으로 실행</span><span class="hf-tx-s" aria-hidden="true">음성실행</span><span class="hf-st" aria-hidden="true">꺼짐</span><span class="hf-sw" aria-hidden="true"><i></i></span></button>
+          <button type="button" class="act-handsfree" id="rk-hf-btn" onclick="rkHfToggle()" aria-pressed="false" aria-label="음성으로 실행 꺼짐 — 눌러서 켜기"><span class="hf-ic" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg></span><span class="hf-tx">음성으로 실행</span><span class="hf-tx-s" aria-hidden="true">음성실행</span><span class="hf-st" aria-hidden="true">꺼짐</span><span class="hf-sw" aria-hidden="true"><i></i></span></button>
           <!-- v529 — 📷 원형 카메라 버튼은 이 줄에서 빼서 입력창 아래 외국어 줄(Auto Translate 왼쪽)로 옮김 -->
         </div>
       </div>
@@ -15117,16 +15437,16 @@
       <span class="ask-hint" id="ask-hint" aria-hidden="true"><span class="hint-txt" id="ask-hint-txt">글로문의) 네이버</span><span class="hint-type" id="ask-hint-type"></span><span class="hint-caret" id="ask-hint-caret"></span></span>
       <span id="rk-rt-eq" aria-hidden="true" style="display:none;align-items:center;gap:2.5px;height:20px;margin-right:4px;flex-shrink:0;"><i style="display:block;width:3px;height:6px;border-radius:2px;background:#3b82f6;transition:height .09s"></i><i style="display:block;width:3px;height:10px;border-radius:2px;background:#10b981;transition:height .09s"></i><i style="display:block;width:3px;height:14px;border-radius:2px;background:#f59e0b;transition:height .09s"></i><i style="display:block;width:3px;height:10px;border-radius:2px;background:#ef4444;transition:height .09s"></i><i style="display:block;width:3px;height:6px;border-radius:2px;background:#8b5cf6;transition:height .09s"></i></span>
       <div class="photo-menu" id="photo-menu" hidden style="right:8px;left:auto;">
-        <button type="button" class="pm-btn" onclick="rkCamOpen('photo')"><span class="pm-ico" aria-hidden="true">📷</span>카메라 열기 (사진·동영상)</button>
-        <button type="button" class="pm-btn" onclick="pickFromCam()"><span class="pm-ico" aria-hidden="true">📸</span>지금 촬영하기</button>
-        <button type="button" class="pm-btn" onclick="pickFromGallery()"><span class="pm-ico" aria-hidden="true">🖼️</span>갤러리에서 보내기</button>
-        <button type="button" class="pm-btn" onclick="try{togglePhotoMenu();}catch(e){}try{openPartnerRegCam();}catch(e2){}"><span class="pm-ico" aria-hidden="true">🏢</span>업체·고객등록 (등록증 촬영)</button>
-        <button type="button" class="pm-btn" onclick="try{togglePhotoMenu();}catch(e){}try{openVisionSheet();}catch(e2){}"><span class="pm-ico" aria-hidden="true">🔍</span>사진 분석 · 견적 문의</button>
-        <button type="button" class="pm-btn" onclick="try{togglePhotoMenu();}catch(e){}try{rkTranslateLastPhoto();}catch(e2){}"><span class="pm-ico" aria-hidden="true">🌐</span>외국어 · 부품 사진 번역</button>
+        <button type="button" class="pm-btn" onclick="rkCamOpen('photo')"><span class="pm-ico" aria-hidden="true"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></span>카메라 열기 (사진·동영상)</button>
+        <button type="button" class="pm-btn" onclick="pickFromCam()"><span class="pm-ico" aria-hidden="true"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-shutter"/></svg></span>지금 촬영하기</button>
+        <button type="button" class="pm-btn" onclick="pickFromGallery()"><span class="pm-ico" aria-hidden="true"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-image"/></svg></span>갤러리에서 보내기</button>
+        <button type="button" class="pm-btn" onclick="try{togglePhotoMenu();}catch(e){}try{openPartnerRegCam();}catch(e2){}"><span class="pm-ico" aria-hidden="true"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg></span>업체·고객등록 (등록증 촬영)</button>
+        <button type="button" class="pm-btn" onclick="try{togglePhotoMenu();}catch(e){}try{openVisionSheet();}catch(e2){}"><span class="pm-ico" aria-hidden="true"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></span>사진 분석 · 견적 문의</button>
+        <button type="button" class="pm-btn" onclick="try{togglePhotoMenu();}catch(e){}try{rkTranslateLastPhoto();}catch(e2){}"><span class="pm-ico" aria-hidden="true"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg></span>외국어 · 부품 사진 번역</button>
       </div>
       <input id="v-photo" class="photo-file" type="file" accept="image/*" multiple onchange="pickPhotos(event)" aria-label="갤러리에서 현장 사진 선택">
       <input id="v-photo-cam" class="photo-file" type="file" accept="image/*" capture="environment" onchange="pickPhotos(event)" aria-label="카메라로 현장 사진 촬영">
-      <button type="submit" id="v-send" class="ask-send" aria-label="카메라 촬영 및 직접입력 전송" onclick="if(!String(document.getElementById('v-input').value||'').trim()){event.preventDefault();togglePhotoMenu(event);}"><span class="cam-ico" aria-hidden="true">📷</span><span class="ask-send-sub">Enter</span></button>
+      <button type="submit" id="v-send" class="ask-send" aria-label="카메라 촬영 및 직접입력 전송" onclick="if(!String(document.getElementById('v-input').value||'').trim()){event.preventDefault();togglePhotoMenu(event);}"><span class="cam-ico" aria-hidden="true"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></span><span class="ask-send-sub">Enter</span></button>
     </form>
     <div class="lang-line" role="group" aria-label="외국어 자동번역">
       <button type="button" class="lang-tap" onclick="try{rkTrOpen()}catch(e){}" aria-label="외국인 통역 — 전체화면 양방향 통역 창 열기"><span class="lang-tx">🌐 <b>English | 中文 | 日本語 | Tiếng Việt</b></span></button>
@@ -15149,13 +15469,13 @@
 
     <!-- v486 — 🔍 업체·매장 검색 탭 (네이버처럼 등록 업체 먼저) -->
     <button type="button" class="shop-search-cta" id="shop-search-cta" onclick="openPartnerRegCam(event)" aria-label="사진 한 장으로 업체·고객등록 — 탭하면 등록 화면과 함께 등록증 사진 찍기가 바로 열립니다. 취소해도 등록 화면은 그대로 열려 있어 갤러리·음성·직접 입력으로 등록할 수 있습니다">
-      <span class="ssc-ico" aria-hidden="true">📷</span>
+      <span class="ssc-ico" aria-hidden="true"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-camera-plus"/></svg></span>
       <span class="ssc-tx"><b>사진 한 장으로 업체·고객등록</b></span>
       <span class="ssc-arw" aria-hidden="true">›</span>
     </button>
 
     <button type="button" class="below-toggle" id="below-toggle" onclick="toggleBelowFold()" aria-expanded="false" aria-controls="below-fold" aria-label="앱 사용방법 · 기능별 실행 · 실시간 개선반영 — 눌러서 펼치기">
-      <span class="bt-list"><b class="bt-ttl">📖 앱 사용방법 · 기능별 실행 · 실시간 개선반영</b></span>
+      <span class="bt-list"><b class="bt-ttl"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>앱 사용방법 · 기능별 실행 · 실시간 개선반영</b></span>
       <span class="bt-more"><span class="bt-tx">더보기</span> <span class="bt-arw" aria-hidden="true">▾</span></span>
     </button>
 
@@ -15170,37 +15490,49 @@
     <p class="bf-head"><b>📖 앱 사용방법 · 기능별 실행 · 개선문의</b><span>품목을 누르면 <b>핵심 사용방법 안내</b>가 먼저 나오고, 안내 카드의 단계・용도를 눌러 <b>▶ 로 바로 실행</b>합니다 · <b>불편사항·개선사항은 피드백해 주세요</b></span></p>
     <!-- v517 — 3×5 = 15칸 (빈칸 없이 균형) · 📤 차량정보 보내기 · 🏢 물류 관제 추가 -->
     <div class="bf-grid" id="bf-grid" role="group" aria-label="전체 메뉴 사용방법 안내">
-      <button type="button" class="bf-tile hot" id="cust-reg-btn" onclick="openBfGuide('cust')" aria-label="내 차 등록 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🚗</span><span class="t-tx">내 차 등록</span><span class="t-badge" id="cust-reg-badge" hidden>등록됨</span></button>
-      <button type="button" class="bf-tile has-sub" id="share-cta" onclick="openCarShare()" aria-label="내 차 정보 보내기 — 정비·폐차·보험사로 차량 사진과 등록증을 한 번에 전송"><span class="t-ico" aria-hidden="true">📤</span><span class="t-tx">내 차 정보</span><span class="t-sub">정비·폐차·보험사</span></button>
-      <button type="button" class="bf-tile hot" id="partner-reg-btn" onclick="openBfGuide('partner')" aria-label="업체·고객등록 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🏢</span><span class="t-tx">업체·고객등록</span></button>
-      <button type="button" class="bf-tile" onclick="openBfGuide('search')" aria-label="업체 검색 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🔍</span><span class="t-tx">업체 검색</span></button>
-      <button type="button" class="bf-tile" id="fleet-cta" onclick="openBfGuide('fleet')" aria-label="법인·물류 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🚚</span><span class="t-tx">법인·물류</span></button>
-      <button type="button" class="bf-tile has-sub" id="flm-cta" onclick="openFleetMap()" aria-label="물류회사 전 차량 무제한 다중 위치 관제 — 회사 코드로 로그인 후 관제"><span class="t-ico" aria-hidden="true">🏢</span><span class="t-tx">물류 관제</span><span class="t-sub">소속 기사 위치</span></button>
-      <button type="button" class="bf-tile has-sub fam" id="grp-cta" onclick="openBfGuide('group')" aria-label="가족·모임 안심 위치 — 우리 가족·모임끼리 실시간 위치를 지도로 보고, 단체톡방으로 대화하고, 약속 장소까지 남은 거리와 도착을 확인합니다"><span class="t-ico" aria-hidden="true">👨‍👩‍👧‍👦</span><span class="t-tx">가족·모임</span><span class="t-sub">위치·단체톡</span></button>
-      <button type="button" class="bf-tile has-sub" id="loc-cta" onclick="openBfGuide('loc')" aria-label="실시간 위치 사용방법 안내 — 위치 기반"><span class="t-ico" aria-hidden="true">📍</span><span class="t-tx">실시간 위치</span><span class="t-sub">위치 기반</span></button>
-      <button type="button" class="bf-tile has-sub calc" id="calc-cta" onclick="openBfGuide('doc')" aria-label="렉카차 전용 표준요금계산서·동의서 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🧮</span><span class="t-tx">렉카차 전용</span><span class="t-sub">표준요금계산서·동의서</span></button>
-      <button type="button" class="bf-tile" onclick="openBfGuide('cam')" aria-label="만능 카메라 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">📷</span><span class="t-tx">만능 카메라</span></button>
-      <button type="button" class="bf-tile" onclick="openBfGuide('call')" aria-label="전화 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">📞</span><span class="t-tx">전화</span></button>
-      <button type="button" class="bf-tile" onclick="openBfGuide('voice')" aria-label="음성대화 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🎙️</span><span class="t-tx">음성대화</span></button>
-      <button type="button" class="bf-tile" onclick="openBfGuide('faq')" aria-label="FAQ 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">❓</span><span class="t-tx">FAQ</span></button>
-      <button type="button" class="bf-tile doc" id="guide-open-btn" onclick="openGuideSheet()" aria-label="앱 이용방법 — 품목별 사용방법 보기"><span class="t-ico" aria-hidden="true">📖</span><span class="t-tx">이용방법</span></button>
-      <button type="button" class="bf-tile fb" id="fb-cta" onclick="openFeedback()" aria-label="불편사항·개선사항은 피드백해 주세요 — 개선문의 보내기"><span class="t-ico" aria-hidden="true">💬</span><span class="t-tx">개선문의</span></button>
+      <button type="button" class="bf-tile hot" id="cust-reg-btn" onclick="openBfGuide('cust')" aria-label="내 차 등록 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-car"/></svg></span><span class="t-tx">내 차 등록</span><span class="t-badge" id="cust-reg-badge" hidden>등록됨</span></button>
+      <button type="button" class="bf-tile has-sub" id="share-cta" onclick="openCarShare()" aria-label="내 차 정보 보내기 — 정비·폐차·보험사로 차량 사진과 등록증을 한 번에 전송"><span class="t-ico" aria-hidden="true"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-doc-up"/></svg></span><span class="t-tx">내 차 정보</span><span class="t-sub">정비·폐차·보험사</span></button>
+      <button type="button" class="bf-tile hot" id="partner-reg-btn" onclick="openBfGuide('partner')" aria-label="업체·고객등록 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg></span><span class="t-tx">업체·고객등록</span></button>
+      <button type="button" class="bf-tile" onclick="openBfGuide('search')" aria-label="업체 검색 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></span><span class="t-tx">업체 검색</span></button>
+      <button type="button" class="bf-tile" id="fleet-cta" onclick="openBfGuide('fleet')" aria-label="법인·물류 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg></span><span class="t-tx">법인·물류</span></button>
+      <button type="button" class="bf-tile has-sub" id="flm-cta" onclick="openFleetMap()" aria-label="물류회사 전 차량 무제한 다중 위치 관제 — 회사 코드로 로그인 후 관제"><span class="t-ico" aria-hidden="true"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-fleet-map"/></svg></span><span class="t-tx">물류 관제</span><span class="t-sub">소속 기사 위치</span></button>
+      <button type="button" class="bf-tile has-sub fam" id="grp-cta" onclick="openBfGuide('group')" aria-label="가족·모임 안심 위치 — 우리 가족·모임끼리 실시간 위치를 지도로 보고, 단체톡방으로 대화하고, 약속 장소까지 남은 거리와 도착을 확인합니다"><span class="t-ico" aria-hidden="true"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-family"/></svg></span><span class="t-tx">가족·모임</span><span class="t-sub">위치·단체톡</span></button>
+      <button type="button" class="bf-tile has-sub" id="loc-cta" onclick="openBfGuide('loc')" aria-label="실시간 위치 사용방법 안내 — 위치 기반"><span class="t-ico" aria-hidden="true"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></span><span class="t-tx">실시간 위치</span><span class="t-sub">위치 기반</span></button>
+      <button type="button" class="bf-tile has-sub calc" id="calc-cta" onclick="openBfGuide('doc')" aria-label="렉카차 전용 표준요금계산서·동의서 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-calc"/></svg></span><span class="t-tx">렉카차 전용</span><span class="t-sub">표준요금계산서·동의서</span></button>
+      <button type="button" class="bf-tile" onclick="openBfGuide('cam')" aria-label="만능 카메라 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></span><span class="t-tx">만능 카메라</span></button>
+      <button type="button" class="bf-tile" onclick="openBfGuide('call')" aria-label="전화 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></span><span class="t-tx">전화</span></button>
+      <button type="button" class="bf-tile" onclick="openBfGuide('voice')" aria-label="음성대화 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg></span><span class="t-tx">음성대화</span></button>
+      <button type="button" class="bf-tile" onclick="openBfGuide('faq')" aria-label="FAQ 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-faq"/></svg></span><span class="t-tx">FAQ</span></button>
+      <button type="button" class="bf-tile doc" id="guide-open-btn" onclick="openGuideSheet()" aria-label="앱 이용방법 — 품목별 사용방법 보기"><span class="t-ico" aria-hidden="true"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-book"/></svg></span><span class="t-tx">이용방법</span></button>
+      <button type="button" class="bf-tile fb" id="fb-cta" onclick="openFeedback()" aria-label="불편사항·개선사항은 피드백해 주세요 — 개선문의 보내기"><span class="t-ico" aria-hidden="true"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg></span><span class="t-tx">개선문의</span></button>
     </div>
 
     <!-- ══ v495 — 품목을 누르면 곧바로 실행하지 않고 '핵심 사용방법' 카드를 먼저 띄운다 ══ -->
 
     <!-- ══ v491 — 홈 화면(바탕화면) 저장 — 메뉴 바로 아래 ══ -->
-    <button type="button" class="install-row" id="install-btn" onclick="openInstallGuide()" aria-label="렉카연대 24시를 홈 화면(바탕화면)에 바로 저장"><span class="ib-ico" aria-hidden="true">📲</span>홈 화면에 바로 저장</button>
+    <button type="button" class="install-row" id="install-btn" onclick="openInstallGuide()" aria-label="렉카연대 24시를 홈 화면(바탕화면)에 바로 저장"><span class="ib-ico" aria-hidden="true"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-install"/></svg></span>홈 화면에 바로 저장</button>
 
     <!-- ══ v524 — 🌐 외국인 통역: 메뉴판에서 바로 전체화면 양방향 통역 창 열기 ══ -->
-    <button type="button" class="rk-tr-row" id="tr-cta" onclick="openBfTranslate()" aria-label="외국인 통역 — 5개국어 양방향 통역 창 바로 열기 (English · 中文 · 日本語 · Tiếng Việt)"><span class="trr-ico" aria-hidden="true">🌐</span><span class="trr-tx"><span class="trr-ttl">외국인 통역</span><span class="trr-sub">5개국어 양방향 · English/中文/日本語/Tiếng Việt</span></span><span class="trr-arrow" aria-hidden="true">›</span></button>
+    <button type="button" class="rk-tr-row" id="tr-cta" onclick="openBfTranslate()" aria-label="외국인 통역 — 5개국어 양방향 통역 창 바로 열기 (English · 中文 · 日本語 · Tiếng Việt)"><span class="trr-ico" aria-hidden="true"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg></span><span class="trr-tx"><span class="trr-ttl">외국인 통역</span><span class="trr-sub">5개국어 양방향 · English/中文/日本語/Tiếng Việt</span></span><span class="trr-arrow" aria-hidden="true">›</span></button>
 
     <!-- ══ v511 — ✨ 사진 한 장 무료 입점 장점 보기 (사용방법 패널에서 바로 확인) ══ -->
-    <button type="button" class="prt-benefit-row" id="prt-benefit-btn" onclick="openPrtBenefit('panel')" aria-label="사업자등록증 1장 올리면 광고가 어디까지 확장되는지 4단계 보기 — 앱 검색 등록, AI 추천, 네이버 구글 홍보 페이지, 카톡 공유 링크, 입점비 0원">✨ 사진 한 장 무료 입점 장점 보기 ›</button>
+    <button type="button" class="prt-benefit-row" id="prt-benefit-btn" onclick="openPrtBenefit('panel')" aria-label="사업자등록증 1장 올리면 광고가 어디까지 확장되는지 4단계 보기 — 앱 검색 등록, AI 추천, 네이버 구글 홍보 페이지, 카톡 공유 링크, 입점비 0원"><svg class="rk-ben-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg>사진 한 장 무료 입점 장점 보기 ›</button>
 
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
-      <summary onclick="return rkDetailsClick(event)"><span class="more-ico">📄</span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
+      <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v534-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#eff6ff;border:1.5px solid #bfdbfe;">
+            <b style="font-size:13.5px;color:#1d4ed8;">🆕 2026-12-12 최신 기능 (v534)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>🎨 앱 전체 아이콘을 최신 디자인으로 바꿨습니다</b> — 메뉴판 15칸, 첫 화면 버튼·사진 메뉴, 관리자 9개 탭, 현위치·실시간 출동 위치 화면의 투박한 기본 이모지 대신 <b>둥근 라인·듀오톤 최신 SVG 아이콘</b>으로 통일했습니다. 화면이 바뀌어도 아이콘은 그대로 남습니다.</li>
+              <li><b>📍 첫 화면 가운데 알약이 [위치기반(현위치)]</b> — 폰 폭 320·360·393·412px 어디서도 양쪽 [음량]·[음성으로 실행]과 같은 높이로 <b>한 줄</b>에 들어갑니다.</li>
+              <li><b>🗺️ 현위치 지도·실시간 출동 위치 지도가 손가락으로 움직입니다</b> — 한 손가락으로 끌어 옮기고, 두 손가락으로 확대·축소(11~19단계), 오른쪽 위 <b>[+]·[−]</b> 버튼, <b>[🎯]</b>를 누르면 내 현위치(실시간 위치는 두 지점)로 부드럽게 돌아옵니다. 지도 위에서 두 손가락을 벌릴 때 <b>폰 화면 전체가 확대되던 문제</b>도 함께 고쳤습니다.</li>
+              <li><b>◀ 계산서·동의서 화면에서 뒤로가기가 먹통이던 문제</b> — 메뉴판 → 렉카차 전용 → ▶ 바로 실행하기로 계산서를 열어도, <b>[← 이전으로]</b>나 폰 <b>&lt;</b>를 누르면 계산서가 닫히고 메뉴판으로 한 단계 돌아옵니다.</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v533-block">
           <div style="padding:12px 13px;border-radius:12px;background:#f0fdf4;border:1.5px solid #bbf7d0;">
@@ -17556,36 +17888,36 @@ function bfgFeedback() {
   <div class="rg-card" role="document" style="max-width:640px;">
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
-      <h3 class="rg-title" id="adm-title">🔐 렉카연대 관리자</h3>
-      <button type="button" class="rg-qsave" id="adm-ref-btn" onclick="admReload()" hidden>🔄 새로고침</button>
+      <h3 class="rg-title" id="adm-title"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-shield-lock"/></svg>렉카연대 관리자</h3>
+      <button type="button" class="rg-qsave" id="adm-ref-btn" onclick="admReload()" hidden><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>새로고침</button>
       <button type="button" class="rg-x" onclick="closeAdminSheet()" aria-label="관리자 창 닫기">✕</button>
     </div>
     <div id="adm-lock" style="display:flex;flex-direction:column;gap:8px;padding:6px 0;">
       <p class="rg-sub" style="margin:0;">관리자 전용 공간입니다. <b>관리자 키</b>를 입력해 주세요. (이 폰에만 기억되어 다음엔 바로 열립니다)</p>
       <div class="adm-key-row">
         <input type="password" id="adm-key-inp" class="tip-inp" placeholder="관리자 키 입력 (4984)" autocomplete="off" enterkeyhint="go" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();admUnlock();}">
-        <button type="button" class="eye-btn" id="adm-eye" onclick="rkEyeToggle('adm-key-inp', this)" aria-label="관리자 키 보기" aria-pressed="false" title="눌러서 입력한 키 보기">👁️</button>
+        <button type="button" class="eye-btn" id="adm-eye" onclick="rkEyeToggle('adm-key-inp', this)" aria-label="관리자 키 보기" aria-pressed="false" title="눌러서 입력한 키 보기"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg></button>
         <button type="button" onclick="admUnlock()" style="padding:0 16px;border:none;border-radius:10px;background:#0f172a;color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;">열기</button>
       </div>
       <div id="adm-lock-msg" style="font-size:12px;font-weight:800;color:#be123c;"></div>
     </div>
     <div id="adm-body" hidden>
       <div id="adm-tabs">
-        <button type="button" class="cr-tab on" id="adm-t-tip" onclick="admTab('tip')">🚨 사고제보</button>
-        <button type="button" class="cr-tab" id="adm-t-prt" onclick="admTab('prt')">🚚 출동업체</button>
-        <button type="button" class="cr-tab" id="adm-t-dsp" onclick="admTab('dsp')">🏢 배차내역</button>
-        <button type="button" class="cr-tab" id="adm-t-erp" onclick="admTab('erp')">🔌 ERP</button>
-        <button type="button" class="cr-tab" id="adm-t-obs" onclick="admTab('obs')">🛡️ 전국관제</button>
-        <button type="button" class="cr-tab" id="adm-t-settle" onclick="admTab('settle')">💰 정산</button>
+        <button type="button" class="cr-tab on" id="adm-t-tip" onclick="admTab('tip')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg>사고제보</button>
+        <button type="button" class="cr-tab" id="adm-t-prt" onclick="admTab('prt')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-truck-check"/></svg>출동업체</button>
+        <button type="button" class="cr-tab" id="adm-t-dsp" onclick="admTab('dsp')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-dispatch"/></svg>배차내역</button>
+        <button type="button" class="cr-tab" id="adm-t-erp" onclick="admTab('erp')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-erp"/></svg>ERP</button>
+        <button type="button" class="cr-tab" id="adm-t-obs" onclick="admTab('obs')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-shield-map"/></svg>전국관제</button>
+        <button type="button" class="cr-tab" id="adm-t-settle" onclick="admTab('settle')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-money"/></svg>정산</button>
         <!-- v526 — 📋 명부 : 업체·기사 네트워크 규모·업종·운행차량·지역 명부 (보험사·물류 제휴 제출용) -->
-        <button type="button" class="cr-tab" id="adm-t-mng" onclick="admTab('mng')">📋 명부</button>
+        <button type="button" class="cr-tab" id="adm-t-mng" onclick="admTab('mng')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg>명부</button>
         <!-- v526 — 🤝 제휴 : 보험사 가맹점 기준·본사 준비·주요 창구 요약 -->
-        <button type="button" class="cr-tab" id="adm-t-pact" onclick="admTab('pact')">🤝 제휴</button>
+        <button type="button" class="cr-tab" id="adm-t-pact" onclick="admTab('pact')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-link"/></svg>제휴</button>
         <!-- v526 — ⚙️ 프로그램 : 소스·배포 구조·업데이트/인수인계 순서(비밀값 없음) -->
-        <button type="button" class="cr-tab" id="adm-t-sys" onclick="admTab('sys')">⚙️ 프로그램</button>
+        <button type="button" class="cr-tab" id="adm-t-sys" onclick="admTab('sys')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-code"/></svg>프로그램</button>
       </div>
       <div id="adm-list" style="display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;padding-bottom:6px;"></div>
-      <button type="button" onclick="admLogout()" style="margin-top:8px;width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">🔒 잠그기 (키 지우기)</button>
+      <button type="button" class="adm-logout" onclick="admLogout()" style="margin-top:8px;width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>잠그기 (키 지우기)</button>
     </div>
   </div>
 </div>
@@ -17613,7 +17945,7 @@ function bfgFeedback() {
   <div class="rkl-card" role="document">
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
-      <h3 class="rg-title" id="rkl-title">📍 실시간 출동 위치</h3>
+      <h3 class="rg-title" id="rkl-title"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>실시간 출동 위치</h3>
       <button type="button" class="rg-x" onclick="rkLocClose()" aria-label="실시간 출동 위치 창 닫기 — 위치 전송도 함께 멈춥니다">✕</button>
     </div>
 
@@ -17621,12 +17953,12 @@ function bfgFeedback() {
     <div class="rkl-choose" id="rkl-choose">
       <p class="rkl-sub">기사님과 고객님이 <b>같은 출동 코드</b>로 연결되면, 지도에서 렉카가 오는 위치와 도착 시간을 실시간으로 확인할 수 있습니다.</p>
       <button type="button" class="lt-big cust" onclick="rkLocPick('cust')" aria-label="고객용 · 기사님 위치 보기">
-        <span class="lb-ico" aria-hidden="true">🚗</span>
+        <span class="lb-ico" aria-hidden="true"><svg class="rk-ico" width="26" height="26" aria-hidden="true" focusable="false"><use href="#i-car"/></svg></span>
         <span class="lb-t">고객용 · 기사님 위치 보기</span>
         <span class="lb-s">출동 코드를 넣으면 기사님이 어디쯤 오는지 지도와 도착 시간으로 보여 드립니다</span>
       </button>
       <button type="button" class="lt-big drv" onclick="rkLocPick('driver')" aria-label="기사님용 · 내 위치 보내기">
-        <span class="lb-ico" aria-hidden="true">🚚</span>
+        <span class="lb-ico" aria-hidden="true"><svg class="rk-ico" width="26" height="26" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg></span>
         <span class="lb-t">기사님용 · 내 위치 보내기</span>
         <span class="lb-s">출동 출발을 누르면 5초마다 내 위치가 고객님께 전송됩니다</span>
       </button>
@@ -17643,14 +17975,21 @@ function bfgFeedback() {
         <div class="lt-tiles" aria-hidden="true"></div>
         <svg class="lt-line" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0"></line></svg>
         <div class="lt-empty">기사님 신호를 기다리고 있습니다</div>
+        <span class="rkn-zchip" id="rkl-zchip-c" aria-hidden="true">16단계</span>
+        <div class="rkn-zoom">
+          <button type="button" onclick="rkLocZoom('cust',1)" aria-label="지도 확대">+</button>
+          <button type="button" onclick="rkLocZoom('cust',-1)" aria-label="지도 축소">−</button>
+        </div>
+        <button type="button" class="rkn-now" onclick="rkLocRecenter('cust')" aria-label="두 위치가 모두 보이게 지도 다시 맞추기"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-target"/></svg></button>
+
         <span class="lt-attr">© OpenStreetMap</span>
       </div>
       <div class="lt-eta" id="rkl-eta-c">출동 코드를 넣고 <b>연결</b>을 눌러 주세요. 기사님이 보낸 링크로 들어오셨다면 자동으로 연결됩니다.</div>
       <div class="lt-status" id="rkl-stat-c" aria-live="polite"></div>
       <div class="lt-acts">
-        <button type="button" class="lt-btn go" id="rkl-c-share" onclick="rkLocToggleShare()">📍 내 위치도 보내기</button>
-        <a class="lt-btn" href="tel:15994984" aria-label="대표번호 1599-4984로 출동 접수 전화">📞 1599-4984 출동 접수</a>
-        <button type="button" class="lt-btn" id="rkl-c-tmap" onclick="rkLocTmap()" hidden>🧭 티맵으로 안내</button>
+        <button type="button" class="lt-btn go" id="rkl-c-share" onclick="rkLocToggleShare()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-locshare"/></svg>내 위치도 보내기</button>
+        <a class="lt-btn" href="tel:15994984" aria-label="대표번호 1599-4984로 출동 접수 전화"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>1599-4984 출동 접수</a>
+        <button type="button" class="lt-btn" id="rkl-c-tmap" onclick="rkLocTmap()" hidden><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-nav"/></svg>티맵으로 안내</button>
         <button type="button" class="lt-btn ghost" onclick="rkLocPick('')">← 처음으로</button>
       </div>
       <p class="rkl-note">기사님 위치는 출동이 끝나면 자동으로 사라집니다. 내 위치는 <b>내 위치도 보내기</b>를 켤 때만 기사님께 전달됩니다.</p>
@@ -17667,15 +18006,22 @@ function bfgFeedback() {
         <div class="lt-tiles" aria-hidden="true"></div>
         <svg class="lt-line" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0"></line></svg>
         <div class="lt-empty">출동 출발을 누르면 내 위치가 표시됩니다</div>
+        <span class="rkn-zchip" id="rkl-zchip-d" aria-hidden="true">16단계</span>
+        <div class="rkn-zoom">
+          <button type="button" onclick="rkLocZoom('driver',1)" aria-label="지도 확대">+</button>
+          <button type="button" onclick="rkLocZoom('driver',-1)" aria-label="지도 축소">−</button>
+        </div>
+        <button type="button" class="rkn-now" onclick="rkLocRecenter('driver')" aria-label="두 위치가 모두 보이게 지도 다시 맞추기"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-target"/></svg></button>
+
         <span class="lt-attr">© OpenStreetMap</span>
       </div>
       <div class="lt-eta" id="rkl-eta-d">‘출동 출발’을 누르면 5초마다 내 위치가 고객님께 전송됩니다.</div>
       <div class="lt-status" id="rkl-stat-d" aria-live="polite"></div>
       <div class="lt-acts">
-        <button type="button" class="lt-btn go" id="rkl-d-start" onclick="rkLocDrive(true)">🚀 출동 출발 · 위치 전송 시작</button>
-        <button type="button" class="lt-btn stop" id="rkl-d-stop" onclick="rkLocDrive(false)" hidden>■ 위치 전송 멈추기</button>
-        <button type="button" class="lt-btn" onclick="rkLocShareLink()">🔗 고객에게 링크 보내기</button>
-        <button type="button" class="lt-btn" id="rkl-d-tmap" onclick="rkLocTmap()" hidden>🧭 티맵으로 고객 위치 안내</button>
+        <button type="button" class="lt-btn go" id="rkl-d-start" onclick="rkLocDrive(true)"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-nav"/></svg>출동 출발 · 위치 전송 시작</button>
+        <button type="button" class="lt-btn stop" id="rkl-d-stop" onclick="rkLocDrive(false)" hidden><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-stop"/></svg>위치 전송 멈추기</button>
+        <button type="button" class="lt-btn" onclick="rkLocShareLink()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-link"/></svg>고객에게 링크 보내기</button>
+        <button type="button" class="lt-btn" id="rkl-d-tmap" onclick="rkLocTmap()" hidden><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-nav"/></svg>티맵으로 고객 위치 안내</button>
         <button type="button" class="lt-btn ghost" onclick="rkLocPick('')">← 처음으로</button>
       </div>
       <p class="rkl-note">고객님께 링크를 보내면 고객님은 코드를 넣지 않아도 바로 연결됩니다. 출동이 끝나면 <b>위치 전송 멈추기</b>를 눌러 주세요.</p>
@@ -17687,7 +18033,7 @@ function bfgFeedback() {
   <div class="rkn-card" role="document">
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
-      <h3 class="rg-title" id="rkn-title">📍 현위치 · 위치기반</h3>
+      <h3 class="rg-title" id="rkn-title"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>현위치 · 위치기반</h3>
       <button type="button" class="rg-x" onclick="rkNowClose()" aria-label="현위치 창 닫기 — 첫 화면으로 돌아갑니다">✕</button>
     </div>
 
@@ -17698,13 +18044,14 @@ function bfgFeedback() {
         <span id="rkn-road">도로명 주소 확인 중…</span>
         <span id="rkn-coord">위도 —, 경도 —</span>
       </div>
-      <button type="button" class="rkn-refresh" id="rkn-refresh" onclick="rkNowGeo(true)" aria-label="현위치 새로고침 — GPS로 지금 위치를 다시 잡습니다">🔄 현위치 새로고침</button>
+      <button type="button" class="rkn-refresh" id="rkn-refresh" onclick="rkNowGeo(true)" aria-label="현위치 새로고침 — GPS로 지금 위치를 다시 잡습니다"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>현위치 새로고침</button>
     </div>
 
     <!-- ② 지도 — 남는 세로를 모두 채운다(내 위치 핀 · 확대/축소 · 내 위치로) -->
     <div class="rkn-mapwrap">
       <div class="lt-map rkn-map" id="rkn-map">
         <div class="lt-tiles" aria-hidden="true"></div>
+        <span class="rkn-zchip" id="rkn-zchip" aria-hidden="true">16단계</span>
         <span class="rkn-pulse" aria-hidden="true"></span>
         <span class="rkn-pin" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8c-3.7 0-6.7 3-6.7 6.7 0 5 6.7 13 6.7 13s6.7-8 6.7-13c0-3.7-3-6.7-6.7-6.7z" fill="#ef4444"/><circle cx="12" cy="8.5" r="2.5" fill="#fff"/></svg></span>
         <div class="rkn-mapmsg" id="rkn-mapmsg" hidden></div>
@@ -17712,23 +18059,23 @@ function bfgFeedback() {
           <button type="button" onclick="rkNowZoom(1)" aria-label="지도 확대">+</button>
           <button type="button" onclick="rkNowZoom(-1)" aria-label="지도 축소">−</button>
         </div>
-        <button type="button" class="rkn-now" onclick="rkNowGeo(true)" aria-label="내 위치로 지도 다시 맞추기">🎯</button>
+        <button type="button" class="rkn-now" onclick="rkNowRecenter()" aria-label="내 위치로 지도 다시 맞추기"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-target"/></svg></button>
         <span class="lt-attr">© Google · OpenStreetMap</span>
       </div>
     </div>
 
     <!-- ③ 지도 아래 구성 탭 — 현위치에서 바로 쓰는 버튼 -->
     <div class="rkn-tabs">
-      <button type="button" class="rkn-tab" onclick="rkNowCopy()">📋 주소·좌표 복사</button>
-      <button type="button" class="rkn-tab" onclick="rkNowNaviToggle()" aria-expanded="false" aria-controls="rkn-navrow">🗺️ 지도·내비 열기</button>
+      <button type="button" class="rkn-tab" onclick="rkNowCopy()"><span class="rkn-i" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg></span>주소·좌표 복사</button>
+      <button type="button" class="rkn-tab" onclick="rkNowNaviToggle()" aria-expanded="false" aria-controls="rkn-navrow"><span class="rkn-i" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-nav"/></svg></span>지도·내비 열기</button>
       <div class="rkn-navrow" id="rkn-navrow" hidden>
-        <a class="rkn-mini" id="rkn-kakao" href="https://map.kakao.com" target="_blank" rel="noopener">🟡 카카오맵</a>
-        <a class="rkn-mini" id="rkn-tmap" href="#">🧭 티맵</a>
-        <a class="rkn-mini" id="rkn-naver" href="https://map.naver.com" target="_blank" rel="noopener">🟢 네이버지도</a>
+        <a class="rkn-mini" id="rkn-kakao" href="https://map.kakao.com" target="_blank" rel="noopener"><span class="rkn-i" aria-hidden="true"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-nav"/></svg></span>카카오맵</a>
+        <a class="rkn-mini" id="rkn-tmap" href="#"><span class="rkn-i" aria-hidden="true"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-nav"/></svg></span>티맵</a>
+        <a class="rkn-mini" id="rkn-naver" href="https://map.naver.com" target="_blank" rel="noopener"><span class="rkn-i" aria-hidden="true"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-nav"/></svg></span>네이버지도</a>
       </div>
-      <button type="button" class="rkn-tab go" onclick="rkNowDispatch()">🚑 현위치 출동접수</button>
-      <button type="button" class="rkn-tab" onclick="rkNowShops()">🚚 내 주변 출동업체</button>
-      <button type="button" class="rkn-tab track full" onclick="rkNowShareTrack()">📍 실시간 위치공유 — 기사·고객 위치 추적 열기</button>
+      <button type="button" class="rkn-tab go" onclick="rkNowDispatch()"><span class="rkn-i" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-tow"/></svg></span>현위치 출동접수</button>
+      <button type="button" class="rkn-tab" onclick="rkNowShops()"><span class="rkn-i" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg></span>내 주변 출동업체</button>
+      <button type="button" class="rkn-tab track full" onclick="rkNowShareTrack()"><span class="rkn-i" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-locshare"/></svg></span>실시간 위치공유 — 기사·고객 위치 추적 열기 — 기사·고객 위치 추적 열기</button>
     </div>
     <p class="rkn-note">주소·좌표는 이 폰 화면에서 확인하고 서버에 저장하지 않습니다. 폰의 <b>&lt;</b> 를 누르면 첫 화면으로 돌아옵니다.</p>
   </div>
@@ -19857,7 +20204,22 @@ function rkCloseTopOverlay() {
 function rkOnPopstate(ev) {
   try { window._rkPopAt = Date.now(); } catch (ePop0) {}
   /* v533 — ✕ 로 닫으면서 스스로 물린 칸이면 한 번 쉰다(다른 창까지 닫히지 않게) */
-  if (typeof rkHistSkipPop !== 'undefined' && rkHistSkipPop > 0) { rkHistSkipPop--; rkSheetJustClosed = true; return; }
+  if (typeof rkHistSkipPop !== 'undefined' && rkHistSkipPop > 0) {
+    if (rkHistSkipTimer) { try { clearTimeout(rkHistSkipTimer); } catch (eT1) {} rkHistSkipTimer = 0; }
+    rkHistSkipPop = 0; rkSheetJustClosed = true; return;
+  }
+  /* v534 — 계산서·동의서 같은 전체화면 섹션(rkView panel·map)이 떠 있으면 폰 < 는 먼저 그 화면을 닫는다.
+     (뒤에 메뉴판·안내카드가 남아 있어도 눈에 보이는 것은 섹션이라, 예전에는 popstate 가
+      보이지 않는 창을 닫느라 섹션이 그대로 남아 '먹통'처럼 보였다) */
+  try {
+    var _ovTop = rkTopOpenOverlay();
+    var _ovSheet = !!(_ovTop && _ovTop.id !== 'below-fold');
+    if (!_ovSheet && (rkView === 'panel' || rkView === 'map')) {
+      rkApplyView('home');
+      rkSheetJustClosed = true;
+      return;
+    }
+  } catch (eSec) {}
   /* v518 — 열려 있는 시트(팝업)가 있으면 그것 하나만 닫는다. 그 아래 메뉴판은 그대로 남는다(1단계 복귀) */
   try {
     if (typeof rkMapFullExit === 'function' && rkMapFullExit()) { rkSheetJustClosed = true; return; }
@@ -45248,7 +45610,16 @@ function rkLocPaint() {
   if (tc) tc.hidden = !(role === 'cust' && !!peer);
 }
 
-function rkLocMapPx(lat, lng, z) {
+/* ══ v534 — 지도 공통 엔진: 한 손가락 드래그 · 두 손가락 핀치 확대/축소 · +/− · 🎯 복귀 ══
+   #rkn-map(현위치) · #rkl-map-c / #rkl-map-d(실시간 출동 위치) 가 같은 엔진을 쓴다.
+   · 지도마다 화면 상태(중심 lat/lng · 배율 z · 손으로 옮겼는지)를 RK_MV 에 따로 둔다.
+   · 두 손가락 핀치·드래그는 touch-action:none 인 지도 상자 안에서만 먹으므로
+     브라우저 전체 페이지 확대(줌)가 아니라 지도 배율만 바뀐다. */
+var RK_Z_FLOOR = 9, RK_Z_MIN = 11, RK_Z_MAX = 19;
+var RK_MV = {};
+var RK_MV_CHIP = { 'rkn-map': 'rkn-zchip', 'rkl-map-c': 'rkl-zchip-c', 'rkl-map-d': 'rkl-zchip-d' };
+
+function rkMapPx(lat, lng, z) {
   var s = 256 * Math.pow(2, z);
   var x = (lng + 180) / 360 * s;
   var sr = Math.sin(lat * Math.PI / 180);
@@ -45257,80 +45628,312 @@ function rkLocMapPx(lat, lng, z) {
   var y = (0.5 - Math.log((1 + sr) / (1 - sr)) / (4 * Math.PI)) * s;
   return { x: x, y: y };
 }
-function rkLocPin(box, cls, txt) {
-  var el = box.querySelector('.lt-pin.' + cls);
-  if (!el) {
-    el = document.createElement('div');
-    el.className = 'lt-pin ' + cls;
-    if (txt != null) el.textContent = txt;
-    box.appendChild(el);
-  }
-  return el;
+function rknMapPx(lat, lng, z) { return rkMapPx(lat, lng, z); }
+function rkPxToLatLng(x, y, z) {
+  var s = 256 * Math.pow(2, z);
+  var lng = x / s * 360 - 180;
+  var n = Math.PI - 2 * Math.PI * y / s;
+  var lat = 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+  return { lat: lat, lng: lng };
 }
-function rkLocMapDraw(role) {
-  var box = rkLocEl(role === 'driver' ? 'rkl-map-d' : 'rkl-map-c');
-  if (!box) return;
+function rkMvOf(id) {
+  if (!RK_MV[id]) RK_MV[id] = { lat: null, lng: null, z: 16, user: false, anim: 0, draw: null };
+  return RK_MV[id];
+}
+function rkMvSet(id, lat, lng, z) {
+  var v = rkMvOf(id);
+  if (lat != null && isFinite(lat)) v.lat = Math.max(-85, Math.min(85, lat));
+  if (lng != null && isFinite(lng)) v.lng = lng;
+  if (z != null && isFinite(z)) v.z = Math.max(RK_Z_FLOOR, Math.min(RK_Z_MAX, z));
+  return v;
+}
+function rkMvXY(id, w, h, z, lat, lng) {
+  var v = rkMvOf(id);
+  if (v.lat == null || lat == null) return null;
+  var c = rkMapPx(v.lat, v.lng, z), p = rkMapPx(lat, lng, z);
+  return { x: w / 2 + (p.x - c.x), y: h / 2 + (p.y - c.y) };
+}
+function rkMvStop(v) { if (v && v.anim) { try { cancelAnimationFrame(v.anim); } catch (e) {} v.anim = 0; } }
+function rkMvChip(id, z) {
+  var cid = RK_MV_CHIP[id]; if (!cid) return;
+  var el = document.getElementById(cid);
+  if (el) el.textContent = (Math.round(z * 10) / 10) + '단계';
+}
+function rkMvGlide(id, lat, lng, z, ms) {
+  var v = rkMvOf(id);
+  if (v.lat == null) { rkMvSet(id, lat, lng, z); rkMvDraw(id, true); return; }
+  rkMvStop(v);
+  var f = { lat: v.lat, lng: v.lng, z: v.z };
+  var tz = (z == null ? f.z : Math.max(RK_Z_FLOOR, Math.min(RK_Z_MAX, z)));
+  var tla = (lat == null ? f.lat : lat), tln = (lng == null ? f.lng : lng);
+  var dur = ms || 240;
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  function step(now) {
+    var k = Math.min(1, (now - t0) / dur);
+    var e = 1 - Math.pow(1 - k, 3);
+    rkMvSet(id, f.lat + (tla - f.lat) * e, f.lng + (tln - f.lng) * e, f.z + (tz - f.z) * e);
+    rkMvDraw(id, true);
+    if (k < 1) { v.anim = requestAnimationFrame(step); }
+    else { v.anim = 0; rkMvSet(id, tla, tln, tz); rkMvDraw(id, true); }
+  }
+  v.anim = requestAnimationFrame(step);
+}
+function rkMvDraw(id, force) {
+  var box = document.getElementById(id);
+  if (!box) return false;
+  var v = rkMvOf(id);
+  if (v.lat == null) return false;
   var tiles = box.querySelector('.lt-tiles');
-  var line = box.querySelector('.lt-line line');
-  var empty = box.querySelector('.lt-empty');
-  var me = rkLocSt.me, peer = rkLocSt.peer;
-  var pinMe = rkLocPin(box, 'me', '');
-  var pinPeer = rkLocPin(box, 'peer', role === 'driver' ? '🧍' : '🚚');
-  if (!me && !peer) {
-    if (tiles) tiles.innerHTML = '';
-    if (line) { line.setAttribute('x1', 0); line.setAttribute('y1', 0); line.setAttribute('x2', 0); line.setAttribute('y2', 0); }
-    if (empty) empty.hidden = false;
-    pinMe.style.display = 'none';
-    pinPeer.style.display = 'none';
-    return;
-  }
-  if (empty) empty.hidden = true;
-  var w = box.clientWidth || 320, h = box.clientHeight || 228;
-  var center = (me && peer) ? { lat: (me.lat + peer.lat) / 2, lng: (me.lng + peer.lng) / 2 } : (me || peer);
-  /* 두 지점이 지도 안에 다 들어오는 배율을 고른다(멀면 축소, 가까우면 확대) */
-  var z = 16;
-  if (me && peer) {
-    z = 17;
-    while (z > 9) {
-      var za = rkLocMapPx(me.lat, me.lng, z), zb = rkLocMapPx(peer.lat, peer.lng, z);
-      if (Math.abs(za.x - zb.x) <= w * 0.62 && Math.abs(za.y - zb.y) <= h * 0.66) break;
-      z--;
-    }
-  }
-  var c = rkLocMapPx(center.lat, center.lng, z);
-  var left0 = c.x - w / 2, top0 = c.y - h / 2;
-  var n = Math.pow(2, z);
-  var x0 = Math.floor(left0 / 256), x1 = Math.floor((left0 + w) / 256);
-  var y0 = Math.floor(top0 / 256), y1 = Math.floor((top0 + h) / 256);
-  var html = '', tx, ty, wx;
+  if (!tiles) return false;
+  var w = box.clientWidth || 320, h = box.clientHeight || 240;
+  if (w < 40 || h < 40) return false;
+  var z = Math.max(RK_Z_FLOOR, Math.min(RK_Z_MAX, v.z || 16));
+  v.z = z;
+  var zi = Math.floor(z + 1e-6);
+  var s = Math.pow(2, z - zi);
+  var cz = rkMapPx(v.lat, v.lng, zi);
+  var halfW = (w / 2) / s, halfH = (h / 2) / s;
+  var left0 = cz.x - halfW, top0 = cz.y - halfH;
+  var n = Math.pow(2, zi), tsz = 256 * s;
+  var x0 = Math.floor(left0 / 256), x1 = Math.floor((left0 + halfW * 2) / 256);
+  var y0 = Math.floor(top0 / 256), y1 = Math.floor((top0 + halfH * 2) / 256);
+  var html = '', tx, ty, wx, px, py;
   for (ty = y0; ty <= y1; ty++) {
     if (ty < 0 || ty >= n) continue;
     for (tx = x0; tx <= x1; tx++) {
       wx = ((tx % n) + n) % n;
-      html += '<img src="https://mt1.google.com/vt/lyrs=m&hl=ko&x=' + wx + '&y=' + ty + '&z=' + z + '" alt="" loading="lazy"'
-        + ' referrerpolicy="no-referrer" style="left:' + Math.round(tx * 256 - left0) + 'px;top:' + Math.round(ty * 256 - top0) + 'px"'
+      px = (tx * 256 - left0) * s; py = (ty * 256 - top0) * s;
+      html += '<img src="https://mt1.google.com/vt/lyrs=m&hl=ko&x=' + wx + '&y=' + ty + '&z=' + zi + '" alt=""'
+        + ' referrerpolicy="no-referrer" style="left:' + px.toFixed(1) + 'px;top:' + py.toFixed(1) + 'px;'
+        + 'width:' + tsz.toFixed(1) + 'px;height:' + tsz.toFixed(1) + 'px"'
         + ' onerror="this.style.visibility=\'hidden\'">';
     }
   }
-  if (tiles && tiles.innerHTML !== html) tiles.innerHTML = html;
+  if (tiles.innerHTML !== html) tiles.innerHTML = html;
+  if (typeof v.draw === 'function') { try { v.draw(box, w, h, z, v); } catch (eD) {} }
+  rkMvChip(id, z);
+  return true;
+}
+function rkMvZoom(id, d) {
+  var v = rkMvOf(id);
+  if (v.lat == null) return 0;
+  var z0 = v.z || 16;
+  var z1 = d > 0 ? (Math.floor(z0 + 1e-6) + 1) : (Math.ceil(z0 - 1e-6) - 1);
+  z1 = Math.max(RK_Z_MIN, Math.min(RK_Z_MAX, z1));
+  if (z1 === z0) return -1;
+  rkMvGlide(id, null, null, z1, 220);
+  return z1;
+}
+function rkMvBind(id) {
+  var box = document.getElementById(id);
+  if (!box || box.getAttribute('data-rk-gest') === '1') return false;
+  box.setAttribute('data-rk-gest', '1');
+  var v = rkMvOf(id);
+  var pts = {}, ids = [], g0 = null;
+  function local(p) { var r = box.getBoundingClientRect(); return { x: p.x - r.left, y: p.y - r.top }; }
+  function midOf() {
+    if (ids.length >= 2) {
+      var a = local(pts[ids[0]]), b = local(pts[ids[1]]);
+      return { m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 };
+    }
+    var p = ids.length ? local(pts[ids[0]]) : { x: 0, y: 0 };
+    return { m: p, d: 0 };
+  }
+  function snap() {
+    if (v.lat == null) { g0 = null; return; }
+    var w = box.clientWidth || 320, h = box.clientHeight || 240;
+    var g = midOf();
+    var c = rkMapPx(v.lat, v.lng, v.z || 16);
+    g0 = { z: v.z || 16, d: g.d,
+      anchor: rkPxToLatLng(c.x + (g.m.x - w / 2), c.y + (g.m.y - h / 2), v.z || 16) };
+  }
+  function apply() {
+    if (!g0 || !ids.length) return;
+    var w = box.clientWidth || 320, h = box.clientHeight || 240;
+    var g = midOf(), z = g0.z;
+    if (ids.length >= 2 && g0.d > 0) {
+      z = g0.z + Math.log(g.d / g0.d) / Math.LN2;
+      z = Math.max(RK_Z_FLOOR, Math.min(RK_Z_MAX, z));
+    }
+    var ap = rkMapPx(g0.anchor.lat, g0.anchor.lng, z);
+    var ll = rkPxToLatLng(ap.x - (g.m.x - w / 2), ap.y - (g.m.y - h / 2), z);
+    v.user = true;
+    rkMvSet(id, ll.lat, ll.lng, z);
+    rkMvDraw(id, true);
+  }
+  box.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target && e.target.closest && e.target.closest('.rkn-zoom, .rkn-now')) return;
+    rkMvStop(v);
+    try { box.setPointerCapture(e.pointerId); } catch (eC) {}
+    pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    ids = Object.keys(pts);
+    snap();
+    box.classList.add('rkn-drag');
+  });
+  box.addEventListener('pointermove', function (e) {
+    if (!pts[e.pointerId]) return;
+    pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (e.cancelable) { try { e.preventDefault(); } catch (eP) {} }
+    apply();
+  });
+  function endPt(e) {
+    if (!pts[e.pointerId]) return;
+    delete pts[e.pointerId];
+    ids = Object.keys(pts);
+    try { box.releasePointerCapture(e.pointerId); } catch (eR) {}
+    if (!ids.length) { g0 = null; box.classList.remove('rkn-drag'); }
+    else { snap(); }
+  }
+  box.addEventListener('pointerup', endPt);
+  box.addEventListener('pointercancel', endPt);
+  box.addEventListener('wheel', function (e) {
+    if (v.lat == null) return;
+    if (e.cancelable) { try { e.preventDefault(); } catch (eW) {} }
+    rkMvStop(v);
+    var r = box.getBoundingClientRect(), w = box.clientWidth || 320, h = box.clientHeight || 240;
+    var mx = e.clientX - r.left, my = e.clientY - r.top, z = v.z || 16;
+    var c = rkMapPx(v.lat, v.lng, z);
+    var anchor = rkPxToLatLng(c.x + (mx - w / 2), c.y + (my - h / 2), z);
+    var z2 = Math.max(RK_Z_FLOOR, Math.min(RK_Z_MAX, z + (e.deltaY > 0 ? -0.8 : 0.8)));
+    var ap = rkMapPx(anchor.lat, anchor.lng, z2);
+    var ll = rkPxToLatLng(ap.x - (mx - w / 2), ap.y - (my - h / 2), z2);
+    v.user = true;
+    rkMvSet(id, ll.lat, ll.lng, z2);
+    rkMvDraw(id, true);
+  }, { passive: false });
+  box.addEventListener('dblclick', function (e) {
+    if (v.lat == null) return;
+    try { e.preventDefault(); } catch (eD) {}
+    var r = box.getBoundingClientRect(), w = box.clientWidth || 320, h = box.clientHeight || 240;
+    var mx = e.clientX - r.left, my = e.clientY - r.top, z = v.z || 16;
+    var c = rkMapPx(v.lat, v.lng, z);
+    var anchor = rkPxToLatLng(c.x + (mx - w / 2), c.y + (my - h / 2), z);
+    var z2 = Math.min(RK_Z_MAX, z + 1);
+    var ap = rkMapPx(anchor.lat, anchor.lng, z2);
+    var ll = rkPxToLatLng(ap.x - (mx - w / 2), ap.y - (my - h / 2), z2);
+    v.user = true;
+    rkMvGlide(id, ll.lat, ll.lng, z2, 200);
+  });
+  /* 창이 열려 지도 칸 크기가 바뀌면 그때 다시 그린다(숨어 있을 때 열어 그리지 못한 경우) */
+  try {
+    if (typeof ResizeObserver === 'function') {
+      var _ro = new ResizeObserver(function () { if (v.lat != null) rkMvDraw(id, true); });
+      _ro.observe(box);
+    }
+  } catch (eRO) {}
+  return true;
+}
+function rkLocMapPx(lat, lng, z) { return rkMapPx(lat, lng, z); }
+function rkLocPin(box, cls, html) {
+  var el = box.querySelector('.lt-pin.' + cls);
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'lt-pin ' + cls;
+    el.setAttribute('aria-hidden', 'true');
+    box.appendChild(el);
+  }
+  if (html != null && el.getAttribute('data-h') !== html) {
+    el.setAttribute('data-h', html);
+    if (html && html.indexOf('<') === 0) el.innerHTML = html;
+    else el.textContent = html;
+  }
+  return el;
+}
+/* v534 — 두 지점(나·상대)이 모두 지도 안에 들어오는 배율을 고른다 */
+function rkLocFit(role) {
+  var id = role === 'driver' ? 'rkl-map-d' : 'rkl-map-c';
+  var box = rkLocEl(id); if (!box) return;
+  var me = rkLocSt.me, peer = rkLocSt.peer;
+  if (!me && !peer) return;
+  var w = box.clientWidth || 320, h = box.clientHeight || 228;
+  var z = 16;
+  if (me && peer) {
+    z = 17;
+    while (z > RK_Z_FLOOR) {
+      var za = rkMapPx(me.lat, me.lng, z), zb = rkMapPx(peer.lat, peer.lng, z);
+      if (Math.abs(za.x - zb.x) <= w * 0.62 && Math.abs(za.y - zb.y) <= h * 0.66) break;
+      z--;
+    }
+  }
+  var c = (me && peer) ? { lat: (me.lat + peer.lat) / 2, lng: (me.lng + peer.lng) / 2 } : (me || peer);
+  rkMvSet(id, c.lat, c.lng, z);
+  rkMvOf(id).user = false;
+}
+function rkLocMarkerHTML(role) {
+  return role === 'driver'
+    ? '<svg class="rk-ico" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>'
+    : '<svg class="rk-ico" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-tow"/></svg>';
+}
+function rklDrawMarks(box, w, h, z, v) {
+  var role = (box.id === 'rkl-map-d') ? 'driver' : 'cust';
+  var me = rkLocSt.me, peer = rkLocSt.peer;
+  var pinMe = rkLocPin(box, 'me', '');
+  var pinPeer = rkLocPin(box, 'peer', rkLocMarkerHTML(role));
+  var line = box.querySelector('.lt-line line');
   function place(el, p) {
     if (!p) { el.style.display = 'none'; return; }
-    var px = rkLocMapPx(p.lat, p.lng, z);
+    var xy = rkMvXY(box.id, w, h, z, p.lat, p.lng);
+    if (!xy) { el.style.display = 'none'; return; }
     el.style.display = '';
-    el.style.left = Math.round(px.x - left0) + 'px';
-    el.style.top = Math.round(px.y - top0) + 'px';
+    el.style.left = xy.x.toFixed(1) + 'px';
+    el.style.top = xy.y.toFixed(1) + 'px';
   }
   place(pinMe, me);
   place(pinPeer, peer);
   if (line && me && peer) {
-    var a = rkLocMapPx(me.lat, me.lng, z), b = rkLocMapPx(peer.lat, peer.lng, z);
-    line.setAttribute('x1', Math.round(a.x - left0));
-    line.setAttribute('y1', Math.round(a.y - top0));
-    line.setAttribute('x2', Math.round(b.x - left0));
-    line.setAttribute('y2', Math.round(b.y - top0));
+    var a = rkMvXY(box.id, w, h, z, me.lat, me.lng), b = rkMvXY(box.id, w, h, z, peer.lat, peer.lng);
+    if (a && b) {
+      line.setAttribute('x1', a.x.toFixed(1)); line.setAttribute('y1', a.y.toFixed(1));
+      line.setAttribute('x2', b.x.toFixed(1)); line.setAttribute('y2', b.y.toFixed(1));
+    }
   } else if (line) {
     line.setAttribute('x1', 0); line.setAttribute('y1', 0); line.setAttribute('x2', 0); line.setAttribute('y2', 0);
   }
+}
+function rkLocMapDraw(role) {
+  var id = role === 'driver' ? 'rkl-map-d' : 'rkl-map-c';
+  var box = rkLocEl(id);
+  if (!box) return;
+  var tiles = box.querySelector('.lt-tiles');
+  var empty = box.querySelector('.lt-empty');
+  var v = rkMvOf(id);
+  v.draw = rklDrawMarks;
+  var me = rkLocSt.me, peer = rkLocSt.peer;
+  if (!me && !peer) {
+    if (tiles) tiles.innerHTML = '';
+    if (empty) empty.hidden = false;
+    rklDrawMarks(box, box.clientWidth || 320, box.clientHeight || 228, v.z || 16, v);
+    rkMvChip(id, v.z || 16);
+    return;
+  }
+  if (empty) empty.hidden = true;
+  if (!v.user || v.lat == null) rkLocFit(role);
+  rkMvDraw(id);
+  rkMvBind(id);
+}
+/* +/− : 11~19단계 */
+function rkLocZoom(role, d) {
+  var id = role === 'driver' ? 'rkl-map-d' : 'rkl-map-c';
+  var z = rkMvZoom(id, d);
+  if (z === -1) { setToast('지도는 ' + (d > 0 ? '최대 ' : '최소 ') + (d > 0 ? RK_Z_MAX : RK_Z_MIN) + '단계까지 됩니다.'); return false; }
+  if (!z) { setToast('아직 표시할 위치가 없습니다.'); return false; }
+  setToast('지도 ' + (d > 0 ? '확대' : '축소') + ' (' + z + '단계)');
+  return true;
+}
+/* 🎯 : 두 위치가 모두 보이게 부드럽게 되돌린다 */
+function rkLocRecenter(role) {
+  var id = role === 'driver' ? 'rkl-map-d' : 'rkl-map-c';
+  var v = rkMvOf(id);
+  if (!rkLocSt.me && !rkLocSt.peer) { setToast('아직 표시할 위치가 없습니다.'); return false; }
+  var from = { lat: v.lat, lng: v.lng, z: v.z };
+  rkLocFit(role);
+  var to = { lat: v.lat, lng: v.lng, z: v.z };
+  if (to.lat == null) { setToast('아직 표시할 위치가 없습니다.'); return false; }
+  if (from.lat != null) rkMvSet(id, from.lat, from.lng, from.z);
+  rkMvGlide(id, to.lat, to.lng, to.z, 300);
+  setToast('두 위치가 모두 보이게 지도를 맞췄어요.');
+  return true;
 }
 
 /* ── 목소리 안내 ──────────────────────────────────────────────────────── */
@@ -49980,7 +50583,8 @@ function rkEyeToggle(inpId, btn) {
   }
   var shown = (inp.type !== 'password');
   if (btn) {
-    btn.textContent = shown ? '🙈' : '👁️';
+    var _eye = btn.querySelector('use');
+    if (_eye) _eye.setAttribute('href', shown ? '#i-eye-off' : '#i-eye');   /* v534 — 최신 SVG 아이콘 */
     btn.setAttribute('aria-label', shown ? '비밀번호 가리기' : '비밀번호 보기');
     btn.setAttribute('aria-pressed', shown ? 'true' : 'false');
     btn.setAttribute('title', shown ? '눌러서 가리기' : '눌러서 입력한 값 보기');
@@ -61333,7 +61937,9 @@ function rkNowOpen() {
   try { document.body.classList.add('rkn-open'); } catch (e2) {}
   var b = rknEl('rk-geo-btn');
   if (b) b.classList.add('on');
-  setTimeout(function () { rkNowMapDraw(); }, 50);
+  try { var _rkv = rkMvOf('rkn-map'); _rkv.user = false;
+        if (rkn.lat != null) rkMvSet('rkn-map', rkn.lat, rkn.lng, rkn.z || 16); } catch (e0v) {}
+  setTimeout(function () { rkMvBind('rkn-map'); rkNowMapDraw(); }, 50);
   rkNowGeo(true);
   return true;
 }
@@ -61368,6 +61974,8 @@ function rkNowGeo(fresh) {
     rkn.lat = la; rkn.lng = ln;
     rkn.acc = Math.round(Number(c.accuracy || 0)) || 0;
     rkn.at = Date.now();
+    try { var _rkg = rkMvOf('rkn-map');
+          if (!_rkg.user || _rkg.lat == null) rkMvSet('rkn-map', la, ln, rkn.z || 16); } catch (e1v) {}
     if (btn) btn.classList.remove('busy');
     rkNowMsg('');
     rkNowPaint();
@@ -61486,39 +62094,49 @@ function rknMapPx(lat, lng, z) {
   var y = (0.5 - Math.log((1 + sr) / (1 - sr)) / (4 * Math.PI)) * s;
   return { x: x, y: y };
 }
-function rkNowMapDraw() {
-  var box = rknEl('rkn-map');
-  if (!box || rkn.lat == null) return;
-  var tiles = box.querySelector('.lt-tiles');
-  if (!tiles) return;
-  var w = box.clientWidth || 320, h = box.clientHeight || 240;
-  if (w < 40 || h < 40) return;
-  var z = rkn.z || 16;
-  var c = rknMapPx(rkn.lat, rkn.lng, z);
-  var left0 = c.x - w / 2, top0 = c.y - h / 2;
-  var n = Math.pow(2, z);
-  var x0 = Math.floor(left0 / 256), x1 = Math.floor((left0 + w) / 256);
-  var y0 = Math.floor(top0 / 256), y1 = Math.floor((top0 + h) / 256);
-  var html = '', tx, ty, wx;
-  for (ty = y0; ty <= y1; ty++) {
-    if (ty < 0 || ty >= n) continue;
-    for (tx = x0; tx <= x1; tx++) {
-      wx = ((tx % n) + n) % n;
-      html += '<img src="https://mt1.google.com/vt/lyrs=m&hl=ko&x=' + wx + '&y=' + ty + '&z=' + z + '" alt="" loading="lazy"'
-        + ' referrerpolicy="no-referrer" style="left:' + Math.round(tx * 256 - left0) + 'px;top:' + Math.round(ty * 256 - top0) + 'px"'
-        + ' onerror="this.style.visibility=\'hidden\'">';
+/* ── v534 — 현위치 지도(#rkn-map) 표시: 내 위치 핀·물결은 중심이 아니라 GPS 자리에 찍는다 ── */
+function rknDrawMarks(box, w, h, z, v) {
+  var pin = box.querySelector('.rkn-pin'), pulse = box.querySelector('.rkn-pulse');
+  if (pin) {
+    var out = (rkn.lat == null);
+    var xy = out ? null : rkMvXY('rkn-map', w, h, z, rkn.lat, rkn.lng);
+    if (!xy || xy.x < -40 || xy.y < -40 || xy.x > w + 40 || xy.y > h + 40) out = true;
+    pin.style.display = out ? 'none' : '';
+    if (pulse) pulse.style.display = out ? 'none' : '';
+    if (!out) {
+      pin.style.left = xy.x.toFixed(1) + 'px';
+      pin.style.top = xy.y.toFixed(1) + 'px';
+      if (pulse) { pulse.style.left = xy.x.toFixed(1) + 'px'; pulse.style.top = xy.y.toFixed(1) + 'px'; }
     }
   }
-  if (tiles.innerHTML !== html) tiles.innerHTML = html;
+  rkn.z = z;
+}
+function rkNowMapDraw() {
+  var v = rkMvOf('rkn-map');
+  v.draw = rknDrawMarks;
+  if (v.lat == null && rkn.lat != null) rkMvSet('rkn-map', rkn.lat, rkn.lng, rkn.z || 16);
+  if (v.lat == null) return;
+  rkMvDraw('rkn-map');
+  rkMvBind('rkn-map');
 }
 function rkNowZoom(d) {
-  var z = (rkn.z || 16) + d;
-  if (z < 12) z = 12;
-  if (z > 18) z = 18;
-  rkn.z = z;
-  rkNowMapDraw();
+  var z = rkMvZoom('rkn-map', d);
+  if (z === -1) { setToast('지도는 ' + (d > 0 ? '최대 ' : '최소 ') + (d > 0 ? RK_Z_MAX : RK_Z_MIN) + '단계까지 됩니다.'); return false; }
+  if (!z) { setToast('현위치를 잡는 중입니다. 잠시 뒤 다시 눌러 주세요.'); return false; }
   setToast('지도 ' + (d > 0 ? '확대' : '축소') + ' (' + z + '단계)');
+  return true;
 }
+function rkNowRecenter() {
+  var v = rkMvOf('rkn-map');
+  v.user = false;
+  if (rkn.lat == null) { rkNowGeo(true); setToast('현위치를 잡고 있습니다…'); return false; }
+  var z = (v.z || 16) < 16 ? 16 : (v.z || 16);
+  rkMvGlide('rkn-map', rkn.lat, rkn.lng, z, 320);
+  setToast('내 현위치로 지도를 맞췄어요.');
+  return true;
+}
+function rknBindMap() { return rkMvBind('rkn-map'); }
+
 /* ── 구성 탭 ──────────────────────────────────────── */
 function rkNowText() {
   var t = '📍 현위치\n';
@@ -61600,7 +62218,7 @@ function rkStackPushSheet(id) {
           ③ 열기 함수에서도 직접 한 번 쌓는다(음성·프로그램 실행 포함).
           중복은 history.state.rkSheet + rkHistStack 으로 막는다.
    닫기(✕) : 그 칸만 history.back() 으로 물리고, 그때 오는 popstate 는 rkHistSkipPop 으로 한 번 쉰다. */
-var rkHistStack = [], rkHistSkipPop = 0;
+var rkHistStack = [], rkHistSkipPop = 0, rkHistSkipTimer = 0;
 function rkHistState() { try { return history.state || {}; } catch (e) { return {}; } }
 function rkHistStateId() { var s = rkHistState(); return String(s && s.rkSheet ? s.rkSheet : ''); }
 function rkHistPush(id) {
@@ -61628,8 +62246,13 @@ function rkHistWithdraw(id) {
   if (rkHistStateId() !== id) return false;
   /* popstate 처리 중에 부른 것이면(폰 < 로 닫는 중) 또 back() 하지 않는다 — 한 칸 더 건너뛰게 된다 */
   try { if (window._rkPopAt && (Date.now() - window._rkPopAt) < 200) return false; } catch (eP) {}
-  rkHistSkipPop++;
-  try { history.back(); } catch (e) { rkHistSkipPop = Math.max(0, rkHistSkipPop - 1); return false; }
+  /* v534 — 「한 번만 쉬고, popstate 가 안 오면 스스로 푼다」.
+     (예전에는 back() 직후 같은 턴에 다른 칸을 push 하면 popstate 가 사라져
+      rkHistSkipPop 이 영구히 남아, 그 뒤 ← 이전으로·폰 < 를 통째로 먹어 버렸다) */
+  rkHistSkipPop = 1;
+  if (rkHistSkipTimer) { try { clearTimeout(rkHistSkipTimer); } catch (eT0) {} rkHistSkipTimer = 0; }
+  try { history.back(); } catch (e) { rkHistSkipPop = 0; return false; }
+  rkHistSkipTimer = setTimeout(function () { rkHistSkipTimer = 0; rkHistSkipPop = 0; }, 700);
   return true;
 }
 function rkHistForget(id) {
