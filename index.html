@@ -8714,33 +8714,37 @@
     gap: 3px;
     padding: 8px 14px;
     border-radius: 18px;
-    border: 1.5px solid rgba(99, 102, 241, 0.38);
-    background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.88));
+    border: 1.5px solid #7c3aed;
+    background-color: transparent; background-image: linear-gradient(180deg, #f5f3ff, #ede9fe);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    color: #475569;
+    color: #5b21b6;
     font: inherit;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 6px 16px rgba(124, 58, 237, 0.14);
     -webkit-tap-highlight-color: transparent;
     transition: background .16s ease, transform .12s ease;
   }
-  .below-toggle:active { transform: scale(0.985); background-color: transparent; background-image: linear-gradient(rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.94)); }
+  .below-toggle:active { transform: scale(0.985); background-color: transparent; background-image: linear-gradient(rgba(237, 233, 254, 1), rgba(221, 214, 254, 1)); }
   .below-toggle .bt-list { display: flex; flex-direction: column; gap: 2px; align-items: center; }
-  .below-toggle .bt-ttl { display: block; font-size: 13px; font-weight: 900; letter-spacing: -0.4px; color: #0f172a; }
-  .below-toggle .bt-sub { display: block; font-size: 10.5px; font-weight: 700; line-height: 1.4; color: #64748b; letter-spacing: -0.2px; word-break: keep-all; }
+  .below-toggle .bt-ttl { display: block; font-size: 13px; font-weight: 900; letter-spacing: -0.4px; color: #5b21b6; }
+  .below-toggle .bt-sub { display: block; font-size: 10.5px; font-weight: 700; line-height: 1.4; color: #6d28d9; letter-spacing: -0.2px; word-break: keep-all; }
   .below-toggle .bt-more {
     align-self: flex-end;
     display: inline-flex;
     align-items: center;
     gap: 3px;
     margin-top: 2px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: transparent; background-image: linear-gradient(#ede9fe, #ede9fe);
+    border: 1px solid #c4b5fd;
     font-size: 11px;
     font-weight: 900;
-    color: #334155;
+    color: #6d28d9;
     letter-spacing: -0.2px;
   }
-  .below-toggle .bt-arw { font-size: 11px; opacity: 0.8; }
+  .below-toggle .bt-arw { font-size: 11px; opacity: 0.9; color: #6d28d9; }
   /* v497 — 소분류 3줄을 걷고 제목 한 줄만: 제목(왼쪽) + 더보기(오른쪽) 한 줄 박스 */
   .below-toggle { flex-direction: row; justify-content: space-between; gap: 8px; padding: 9px 14px; }
   .below-toggle .bt-list { flex: 1 1 auto; min-width: 0; align-items: flex-start; text-align: left; }
@@ -9043,7 +9047,9 @@
     letter-spacing: -0.4px;
     text-decoration: none;
   }
-  .ca-btn .ca-lbl { font-size: 17.5px; line-height: 1.25; }
+  .ca-btn .ca-lbl { font-size: 17.5px; line-height: 1.25; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+  /* v535 — 🧮·✍️ 이모지를 최신 SVG 아이콘으로 (글자와 같은 크기·색으로) */
+  .ca-btn .ca-lbl .rk-ico { width: 19px; height: 19px; flex: 0 0 auto; }
   .ca-btn .ca-tel { font-size: 12.5px; font-weight: 800; letter-spacing: 0; opacity: .92; }
   .ca-yes {
     background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
@@ -9623,6 +9629,7 @@
     white-space: nowrap;
   }
   .bz-addr-act button:active { transform: translateY(1px); }
+  .bz-addr-act button .rk-ico { width: 13px; height: 13px; flex: 0 0 auto; }
   .bz-addr-state { grid-column: 1 / -1; margin: 0; padding: 0 2px; font-size: 10px; font-weight: 800; line-height: 1.5; color: #9a3412; word-break: keep-all; }
   .bz-addr-state:empty { display: none; }
   /* 주소 검색 창 — 모바일 화면을 꽉 채우는 우편번호 서비스 */
@@ -9656,6 +9663,80 @@
   .calc-biz-bar > summary .cb-ico { font-size: 15px; }
   .calc-biz-bar > summary .cb-note { padding: 4px 8px; font-size: 9.5px; }
   .calc-biz-bar .calc-biz-grid { padding-top: 3px; }
+  /* v535 — 견인거리 산정(출발지 → 도착지) — 계산기 맨 위 파란 박스 */
+  .calc-dist { border-color: #0369a1; box-shadow: 0 4px 12px rgba(3, 105, 161, .18); background-image: linear-gradient(#f4fafe, #f4fafe); margin: 0 0 10px; }
+  .calc-dist > summary { background: linear-gradient(100deg, #bae6fd 0%, #7dd3fc 46%, #38bdf8 100%); color: #082f49; }
+  .calc-dist > summary:active { background: linear-gradient(100deg, #7dd3fc 0%, #38bdf8 46%, #0ea5e9 100%); }
+  .calc-dist .cb-note { border-color: #075985; color: #075985; }
+  .calc-dist[open] > summary { box-shadow: inset 0 -2px 0 #0369a1; }
+  .calc-dist-why { margin: 0; padding: 9px 11px 8px; font-size: 10px; line-height: 1.6; color: #0c4a6e; word-break: keep-all; text-align: left; }
+  .calc-dist-why b { color: #0369a1; }
+  .cd-grid { display: grid; grid-template-columns: 1fr; gap: 7px; padding: 0 10px 9px; text-align: left; }
+  .cd-f { display: block; min-width: 0; }
+  .cd-f > span { display: block; margin: 0 0 3px 2px; font-size: 9.5px; font-weight: 900; color: #075985; letter-spacing: -0.1px; text-align: left; }
+  .cd-f > span.cd-row { display: flex; margin: 0; gap: 6px; align-items: stretch; }
+  .cd-row { display: flex; gap: 6px; align-items: stretch; text-align: left; }
+  .cd-row input, .cd-f > input {
+    width: 100%; min-width: 0; padding: 9px; border: 1.5px solid #7dd3fc; border-radius: 9px;
+    background-color: transparent; background-image: linear-gradient(#ffffff, #ffffff);
+    color: #0f172a; font-family: inherit; font-size: 12px; font-weight: 700; -webkit-appearance: none;
+    text-align: left;
+  }
+  .cd-row input { flex: 1 1 auto; }
+  .cd-row input::placeholder, .cd-f > input::placeholder { color: #94a8bb; font-weight: 700; }
+  .cd-row input:focus, .cd-f > input:focus { outline: none; border-color: #0284c7; box-shadow: 0 0 0 3px rgba(56, 189, 248, .28); }
+  .cd-now {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 0 10px; border: 1.5px solid #0284c7; border-radius: 9px;
+    background-image: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%); color: #075985;
+    font-family: inherit; font-size: 10.5px; font-weight: 900; white-space: nowrap; cursor: pointer;
+  }
+  .cd-now:active { transform: translateY(1px); }
+  .cd-now .rk-ico { width: 13px; height: 13px; flex: 0 0 auto; }
+  .cd-go {
+    width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 11px 12px; border: 1.5px solid #0369a1; border-radius: 11px;
+    background-image: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%); color: #fff;
+    font-family: inherit; font-size: 13.5px; font-weight: 900; letter-spacing: -.3px;
+    box-shadow: 0 6px 16px rgba(2, 132, 199, .3), inset 0 1px 0 rgba(255, 255, 255, .4); cursor: pointer;
+  }
+  .cd-go:active { transform: translateY(1px); }
+  .cd-go[disabled] { opacity: .66; }
+  .cd-go .rk-ico { width: 15px; height: 15px; flex: 0 0 auto; }
+  .cd-state { display: block; margin-top: 6px; font-size: 10.5px; font-weight: 800; line-height: 1.5; color: #0c4a6e; word-break: keep-all; text-align: left; }
+  .cd-state b { color: #0369a1; }
+  .cd-state.err { color: #b91c1c; }
+  .cd-state.err b { color: #b91c1c; }
+  .cd-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+  .cd-links[hidden] { display: none; }
+  .cd-links a {
+    display: inline-flex; align-items: center; gap: 4px; padding: 7px 10px;
+    border: 1.5px solid #7dd3fc; border-radius: 999px; background-color: transparent;
+    background-image: linear-gradient(#ffffff, #ffffff); color: #0369a1;
+    font-size: 10.5px; font-weight: 900; text-decoration: none; white-space: nowrap;
+  }
+  .cd-links a .rk-ico { width: 12px; height: 12px; }
+  /* 경유지 — 출발지·도착지 사이에 차례로 더한다 */
+  .cd-via-wrap { display: grid; gap: 7px; }
+  .cd-via-wrap:empty { display: none; }
+  .cd-via-x {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; border: 1.5px solid #bae6fd; border-radius: 9px;
+    background-image: linear-gradient(180deg, #f8fcff 0%, #e8f4fd 100%); color: #0369a1;
+    font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer;
+  }
+  .cd-via-x:active { transform: translateY(1px); }
+  .cd-addvia {
+    width: 100%; padding: 8px 10px; border: 1.5px dashed #7dd3fc; border-radius: 9px;
+    background-color: transparent; background-image: linear-gradient(#f8fcff, #f8fcff);
+    color: #0369a1; font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer;
+    text-align: center;
+  }
+  .cd-addvia:active { transform: translateY(1px); }
+  .cd-map { margin: 2px 0 0; }
+  .cd-map[hidden] { display: none; }
+  .cd-map .rk-route-map { margin: 0; }
+  .cd-addvia[disabled] { opacity: .45; }
 
   .calc-out { margin-top: 9px; border: 1.5px solid var(--border); border-radius: 12px; background-color: transparent; background-image: linear-gradient(var(--card), var(--card)); overflow: hidden; }
   .co-head {
@@ -10135,6 +10216,12 @@
   .prt-card .rg-grip { background-color: transparent; background-image: linear-gradient(#f0dcbc, #f0dcbc); }
   .rg-head { display: flex; align-items: center; gap: 6px; margin: 0 0 3px; }
   .rg-head .rg-ico { font-size: 19px; line-height: 1; }
+  .rg-head .rg-ico .rk-ico { width: 19px; height: 19px; }
+  /* v535 — 사업자 정보 막대·음성 버튼·계산기 제목의 이모지를 SVG로 */
+  .calc-biz .cb-ico .rk-ico { width: 16px; height: 16px; }
+  .calc-biz-bar > summary .cb-ico .rk-ico { width: 14px; height: 14px; }
+  .cv-btn .rk-ico { width: 15px; height: 15px; flex: 0 0 auto; }
+  .fold-head .fh-title .rk-ico { width: 15px; height: 15px; margin-right: 5px; vertical-align: -3px; }
   .rg-title { flex: 1; margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -0.7px; color: #0b5570; word-break: keep-all; }
   .prt-card .rg-title { color: #7c3f06; }
   .rg-x {
@@ -12684,6 +12771,42 @@
   .fl-go:active { transform: translateY(1px); }
   .fl-go.small { padding: 10px; font-size: 13px; margin-top: 7px; }
   .fl-go.ghost { border-color: #c7d9ec; background-color: transparent; background-image: linear-gradient(#f5faff, #f5faff); color: #1d4ed8; box-shadow: none; }
+  /* v535 — 체험용 샘플 바로 보기 + 샘플 체험 모드 배너 */
+  .fl-demo {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; margin-top: 7px; padding: 11px 10px;
+    border: 1.5px dashed #7c3aed; border-radius: 12px;
+    background-color: transparent; background-image: linear-gradient(180deg, #f5f3ff, #ede9fe);
+    color: #5b21b6; font-family: inherit; font-size: 13.5px; font-weight: 900;
+    letter-spacing: -0.3px; cursor: pointer;
+  }
+  .fl-demo:active { transform: translateY(1px); }
+  .fl-demo-note { margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; font-size: 10.5px; line-height: 1.55; font-weight: 700; color: #6d28d9; background-color: transparent; background-image: linear-gradient(#faf5ff, #faf5ff); border: 1px solid #e9d5ff; word-break: keep-all; }
+  .fl-demo-note b { color: #5b21b6; }
+  .fl-demo-banner {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+    margin: 0 0 8px; padding: 8px 10px; border-radius: 11px;
+    border: 1.5px dashed #7c3aed; background-color: transparent; background-image: linear-gradient(180deg, #f5f3ff, #ede9fe);
+    font-size: 10.5px; font-weight: 800; color: #5b21b6; word-break: keep-all;
+  }
+  .fl-demo-banner[hidden] { display: none; }
+  .fl-demo-banner b { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #4c1d95; }
+  .fl-demo-banner span { color: #6d28d9; }
+  .fl-demo-banner button {
+    margin-left: auto; padding: 4px 9px; border: 1.5px solid #7c3aed; border-radius: 999px;
+    background-color: transparent; background-image: linear-gradient(#ffffff, #ffffff);
+    color: #5b21b6; font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; white-space: nowrap;
+  }
+  /* v535 — #rk-fleet-sheet 아이콘 정렬 */
+  #fl-title { display: flex; align-items: center; gap: 7px; }
+  #fl-title .rk-ico { width: 19px; height: 19px; color: #123a63; }
+  .fl-go, .fl-tab, .fl-mini, .fl-act, .fl-demo { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+  .fl-go .rk-ico, .fl-tab .rk-ico, .fl-mini .rk-ico, .fl-act .rk-ico, .fl-demo .rk-ico { flex: 0 0 auto; }
+  .fl-mini .rk-ico, .fl-act .rk-ico { width: 12px; height: 12px; }
+  .fl-tab .rk-ico, .fl-go .rk-ico, .fl-demo .rk-ico { width: 14px; height: 14px; }
+  .fs-ico { display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
+  .fs-ico .rk-ico { width: 13px; height: 13px; color: #3f628a; }
+  .fl-prof > summary { display: flex; align-items: center; gap: 5px; }
   .fl-note { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background-color: transparent; background-image: linear-gradient(#f4f9ff, #f4f9ff); border: 1px dashed #c7dcf3; font-size: 10.5px; line-height: 1.55; font-weight: 700; color: #54718f; word-break: keep-all; }
   .fl-state { display: block; margin-top: 7px; font-size: 11.5px; font-weight: 800; line-height: 1.5; color: #1d4ed8; word-break: keep-all; }
   .fl-state.err { color: #dc2626; }
@@ -14639,7 +14762,7 @@
   .act-handsfree .hf-ic { display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
   .act-handsfree .hf-ic .rk-ico { width: 13px; height: 13px; }
   #below-toggle .bt-ttl { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
-  #below-toggle .bt-ttl .rk-ico { width: 14px; height: 14px; color: #4f46e5; }
+  #below-toggle .bt-ttl .rk-ico { width: 14px; height: 14px; color: #6d28d9; }
   button.ask-send .cam-ico { display: flex; align-items: center; justify-content: center; line-height: 0; }
   button.ask-send .cam-ico .rk-ico { width: 16px; height: 16px; }
   .pm-btn .pm-ico { display: inline-flex; align-items: center; justify-content: center; width: 17px;
@@ -14806,6 +14929,29 @@
 <path d="M13.6 3.2H7.2a2.4 2.4 0 0 0-2.4 2.4v12.8a2.4 2.4 0 0 0 2.4 2.4h9.6a2.4 2.4 0 0 0 2.4-2.4V8.6Z" fill="currentColor" fill-opacity=".14"/>
 <path d="M13.6 3.2v5.4h5.6"/>
 <path d="M8.4 13.2h7.2M8.4 16.6h4.8"/>
+</symbol>
+<symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M15.6 3.9a2.2 2.2 0 0 1 3.1 3.1L8.4 17.3l-4.1 1 1-4.1Z" fill="currentColor" fill-opacity=".14"/>
+<path d="M14.2 5.3 17.3 8.4"/>
+<path d="M3.4 21.1h17.2"/>
+</symbol>
+<symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M11.3 2.9H4.6a1.7 1.7 0 0 0-1.7 1.7v6.7c0 .5.2.9.5 1.2l8.2 8.2a1.7 1.7 0 0 0 2.4 0l6.2-6.2a1.7 1.7 0 0 0 0-2.4L12 3.4a1.7 1.7 0 0 0-1.2-.5Z" fill="currentColor" fill-opacity=".14"/>
+<circle cx="7.9" cy="7.9" r="1.5"/>
+</symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="8.6" fill="currentColor" fill-opacity=".12"/>
+<path d="M12 8.2v7.6M8.2 12h7.6"/>
+</symbol>
+<symbol id="i-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10.4 3.4H6.1A2.3 2.3 0 0 0 3.8 5.7v12.6a2.3 2.3 0 0 0 2.3 2.3h4.3" fill="currentColor" fill-opacity=".12"/>
+<path d="M14.6 8.4 18.9 12l-4.3 3.6"/>
+<path d="M9.2 12h9.4"/>
+</symbol>
+<symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="5.8" cy="5.8" r="2.6" fill="currentColor" fill-opacity=".18"/>
+<circle cx="18.2" cy="18.2" r="2.6" fill="currentColor" fill-opacity=".18"/>
+<path d="M8.4 5.8h3.9a3 3 0 0 1 0 6h-.6a3 3 0 0 0 0 6h4.1"/>
 </symbol>
 <symbol id="i-install" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <rect x="6.4" y="2.8" width="11.2" height="18.4" rx="2.8" fill="currentColor" fill-opacity=".14"/>
@@ -15524,6 +15670,19 @@
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
 
+        <section class="block" id="v535-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#ecfdf5;border:1.5px solid #a7f3d0;">
+            <b style="font-size:13.5px;color:#047857;">🆕 2026-12-12 최신 기능 (v535)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>🧮 표준요금계산서·동의서 사용방법이 4단계로 바뀌었습니다</b> — <b>1. 표준요금계산서 발행</b> · <b>2. 구난동의서(차주 서명·녹음)</b> · <b>3. 사업자 정보 입력·저장</b> · <b>4. 작성된 이미지 보기·공유</b>. 1·2·3·4번(또는 ▶)을 한 번 누르면 중간 팝업 없이 그 화면으로 바로 열립니다(4번은 계산서·동의서 중 고르기).</li>
+              <li><b>📏 표준요금계산서 맨 위에 ‘견인거리 산정’</b> — 출발지·도착지(+경유지 최대 4곳)를 넣고 [거리 계산]을 누르면 실제 도로 거리를 구해 <b>견인거리(km) 칸에 자동 입력</b>하고 요금을 다시 계산합니다. <b>구간별 거리 · 합계 · 예상 견인비</b> 배지와 <b>출발(초록)·경유(주황)·도착(빨강) 핀 + 파란 노선 미니 지도</b>, 네이버지도·카카오맵 경로 버튼까지 함께 나옵니다.</li>
+              <li><b>🎙️ 말로도 그대로</b> — “표준요금계산서 열어줘” · “구난동의서 열어줘” · “사업자 정보 입력” · “계산서 이미지 공유” · “작성된 이미지 보기 공유” · “매송에서 비봉 거쳐 안산 거리 계산해줘”를 말하면 바로 실행됩니다.</li>
+              <li><b>⏳ 활동이 없으면 한 단계씩만 닫힙니다</b> — 예전에는 15초 뒤 첫 화면으로 한 번에 돌아갔지만, 이제 <b>30초</b> 뒤 가장 위 창 하나만 닫고(다음 단계는 다음 30초 뒤), <b>3 → 2 → 1</b> 순서로 천천히 돌아갑니다. 안내·서류 창은 <b>2분</b>, 사진 판독·등록 확인 화면은 <b>5분</b> 그대로입니다.</li>
+              <li><b>🎨 아이콘 통일·문구 정리</b> — 계산서·동의서 안내와 [무엇을 열까요?], 사업자 정보 막대·음성 버튼·주소 검색·계산기 제목의 이모지를 둥근 라인 SVG로 바꾸고, 현위치 시트 맨 아래 초록 버튼의 중복 문구를 하나로 정리했습니다.</li>
+            </ul>
+          </div>
+        </section>
+
         <section class="block" id="v534-block">
           <div style="padding:12px 13px;border-radius:12px;background:#eff6ff;border:1.5px solid #bfdbfe;">
             <b style="font-size:13.5px;color:#1d4ed8;">🆕 2026-12-12 최신 기능 (v534)</b>
@@ -15703,7 +15862,7 @@
           <details class="fold-head">
             <summary>
               <span class="fh-tx">
-                <span class="fh-title">🧮 예상 견인요금 계산기</span>
+                <span class="fh-title"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-calc"/></svg>예상 견인요금 계산기</span>
                 <span class="fh-sub">국토교통부 고시 「구난형 특수자동차 운임 | 요금표」(2020.10.1 시행, 부가세 포함)의 5km 단위 구간을 그대로 적용해 예상 견인요금과 표준요금표를 바로 만들어 드립니다. 고객 | 출동 기사 모두 사용할 수 있습니다.</span>
               </span>
               <span class="fh-chev" aria-hidden="true">▾</span>
@@ -15726,6 +15885,34 @@
               <button type="button" class="cv-apply" onclick="calcVoiceApplyManual()">이 내용으로 계산서 채우기</button>
             </div>
           </div>
+
+          <!-- ══ v535 📏 견인거리 산정 (출발지 → 도착지) — 실제 도로 주행거리를 구해 아래 편도 견인 거리(km) 칸에 넣는다 ══ -->
+          <details class="calc-biz calc-dist" id="calc-dist-box" open>
+            <summary>
+              <span class="cb-main"><span class="cb-ico" aria-hidden="true"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-route"/></svg></span><span class="cb-ttl">견인거리 산정 (출발지 → 도착지)</span></span>
+              <span class="cb-note">도로 거리 <span class="cb-car" aria-hidden="true">▾</span></span>
+            </summary>
+            <p class="calc-dist-why">출발지·도착지를 넣고 <b>거리 계산</b>을 누르면 실제 도로 주행거리를 구해 아래 <b>편도 견인 거리(km)</b> 칸에 넣고 요금을 다시 계산합니다. <b>경유지</b>를 넣으면 출발지 → 경유지 → 도착지 순서로 합산합니다. 예) 매송 → 비봉</p>
+            <div class="cd-grid">
+              <label class="cd-f" for="cd-from"><span>출발지</span>
+                <span class="cd-row">
+                  <input id="cd-from" type="text" autocomplete="off" maxlength="60" placeholder="예) 매송IC, 경기 화성시 매송면" aria-label="출발지">
+                  <button type="button" class="cd-now" onclick="rkDistNow()" aria-label="현위치를 출발지로 넣기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>현위치</button>
+                </span>
+              </label>
+              <div class="cd-via-wrap" id="cd-vias"></div>
+              <button type="button" class="cd-addvia" id="cd-addvia" onclick="rkDistAddVia()">+ 경유지 추가 (최대 4곳)</button>
+              <label class="cd-f" for="cd-to"><span>도착지</span>
+                <input id="cd-to" type="text" autocomplete="off" maxlength="60" placeholder="예) 비봉IC, ○○공업사" aria-label="도착지">
+              </label>
+              <div>
+                <button type="button" class="cd-go" id="cd-go" onclick="rkDistCalc()"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-route"/></svg>거리 계산</button>
+                <span class="cd-state" id="cd-state" role="status" aria-live="polite"></span>
+              </div>
+              <p class="cd-links" id="cd-links" hidden></p>
+              <div class="cd-map" id="cd-map" hidden></div>
+            </div>
+          </details>
 
           <div class="calc-form">
             <label class="calc-f calc-dt" for="c-date">견인·구난 일자 (기본 오늘)
@@ -15820,13 +16007,13 @@
 
           <details class="calc-biz calc-biz-bar" id="calc-biz-bar">
             <summary onclick="rkBizPushHist()">
-              <span class="cb-main"><span class="cb-ico" aria-hidden="true">🏷️</span><span class="cb-ttl">기사 본인 사업자 정보 입력 | 수정</span></span>
+              <span class="cb-main"><span class="cb-ico" aria-hidden="true"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-tag"/></svg></span><span class="cb-ttl">사업자 정보 입력 | 수정</span></span>
               <span class="cb-note">내 폰에 저장 <span class="cb-car" aria-hidden="true">▾</span></span>
             </summary>
             <p class="calc-biz-why">상호 | 대표자 | 담당자 | 사업자등록번호 | 사업장 소재지 | 업태 | 종목 | 연락처를 넣고 <b>내 폰에 저장</b>을 누르면 바로 아래 산출 내역과 표준요금표 이미지 | 문자 | 메일에 그대로 들어갑니다. 이 폰에만 저장되고 서버로 보내지 않습니다.</p>
             <!-- v53(#25813) — 사업자 정보도 말로 한 번에 (상호 · 대표자 · 사업자등록번호 · 업태 · 종목 · 주소 · 담당자 · 연락처) -->
             <div class="calc-voice" id="bz-voice">
-              <button type="button" class="cv-btn" id="bz-btn" onclick="bizVoiceStart()" aria-label="음성으로 사업자 정보 입력 — 상호·대표자·사업자등록번호·업태·종목·주소·담당자·연락처를 한 번에 채웁니다">🎤 음성으로 사업자 정보 입력</button>
+              <button type="button" class="cv-btn" id="bz-btn" onclick="bizVoiceStart()" aria-label="음성으로 사업자 정보 입력 — 상호·대표자·사업자등록번호·업태·종목·주소·담당자·연락처를 한 번에 채웁니다"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg>음성으로 사업자 정보 입력</button>
               <div class="cv-live" id="bz-live" aria-live="polite"></div>
               <p class="cv-hint" id="bz-hint">예) “상호 홍길동 상회 대표자 홍길동 사업자등록번호 000-00-00000 업태 서비스업 종목 자동차 견인 주소 경기도 안산시 단원구 원곡로 12 담당자 홍길동 연락처 010-0000-0000”</p>
               <div class="cv-manual" id="bz-manual" hidden>
@@ -15847,7 +16034,7 @@
               <label for="bz2-no"><span>사업자등록번호</span><input id="bz2-no" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000-00-00000" aria-label="사업자등록번호"></label>
               <label for="bz2-tel"><span>연락처</span><input id="bz2-tel" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="010-0000-0000" aria-label="연락처"></label>
               <label class="bz-wide" for="bz2-addr"><span>사업장 소재지</span><input id="bz2-addr" type="text" autocomplete="off" maxlength="80" placeholder="예) 경기도 ○○시 ○○로 00" aria-label="사업장 소재지"></label>
-              <div class="bz-addr-act"><button type="button" class="bz-find" onclick="bizAddrSearch()">🔍 주소 검색</button></div>
+              <div class="bz-addr-act"><button type="button" class="bz-find" onclick="bizAddrSearch()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>주소 검색</button></div>
               <p class="bz-addr-state" id="bz2-addr-state" aria-live="polite"></p>
               <label for="bz2-type"><span>업태</span><input id="bz2-type" type="text" autocomplete="off" maxlength="20" placeholder="예) 서비스업" aria-label="업태"></label>
               <label for="bz2-item"><span>종목</span><input id="bz2-item" type="text" autocomplete="off" maxlength="20" placeholder="예) 자동차 견인" aria-label="종목"></label>
@@ -15894,7 +16081,7 @@
             <p class="htx-hint">📱 손택스(국세청 모바일 앱)에서도 발행할 수 있어요. 로그인 후 복사한 공급가액·세액을 붙여 넣어 발행하세요.<span class="htx-note" id="c-htx-note"></span></p>
             <span class="htx-state" id="c-htx-state" aria-live="polite"></span>
           </div>
-          <p class="calc-hint">복사 | PNG 저장 | 공유 | 문자 | 메일 모두 지금 계산된 표준요금표로 만들어집니다. 🏷️ 기사 본인 사업자 정보를 저장해 두면 상호 | 대표자 | 사업자등록번호 | 사업장 소재지 | 업태 | 종목 | 연락처가 이미지와 문자 | 메일에 함께 들어갑니다.</p>
+          <p class="calc-hint">복사 | PNG 저장 | 공유 | 문자 | 메일 모두 지금 계산된 표준요금표로 만들어집니다. 사업자 정보를 저장해 두면 상호 | 대표자 | 사업자등록번호 | 사업장 소재지 | 업태 | 종목 | 연락처가 이미지와 문자 | 메일에 함께 들어갑니다.</p>
           <p class="calc-hint">🖼️ 표 이미지 보내기는 카톡 | 문자로 바로 보내는 요금 안내표 카드입니다. 공유창이 안 열리면 아래 미리보기를 길게 눌러 저장하거나 💾 이미지 저장을 누르세요.</p>
           <div class="calc-state" id="c-state" aria-live="polite"></div>
           <div class="calc-shot" id="c-shot" hidden>
@@ -17501,14 +17688,22 @@ var BF_GUIDE = {
     steps: ['① 실시간 위치 창 열기 — 기사님 위치 보기·내 위치 보내기·대리 접수 창이 바로 열립니다.', '② 출동 기사님 실시간 위치 — 기사님이 어디쯤 오는지 지도와 도착 예정 시간으로 보여 드립니다.', '③ 현재 내 위치를 상황실로 문자 접수 — 좌표·지도 링크를 담은 문자 창이 열립니다(보내기만 누르면 접수).', '④ 타지역 차주 원터치 위치 요청 — 부모님·지인·거래처 차량을 대신 접수하고 위치 확인 링크를 보냅니다.'],
     tip: '위치 권한을 허용해야 위치가 정확히 전송됩니다. ▶ 바로 실행하기는 실시간 위치 창을 바로 엽니다.',
     runLabel: '📍 실시간 위치 창 열기', run: function () { try { openLocTrack(false); } catch (e) {} }},
-  doc: {ico: '🧮', name: '표준요금계산서·동의서', sum: '렉카차 전용 — 표준요금계산서와 구난동의서를 만듭니다.',
+  doc: {ico: '🧮', icoSvg: 'i-calc', name: '표준요금계산서·동의서', sum: '렉카·견인차 기사 전용 — 표준요금계산서·구난동의서 발급과 사업자 정보 저장을 한 곳에서 합니다.',
     stepActs: [
-      function () { try { openDocPick(); } catch (e) {} },
-      function () { try { openCalculator(0); } catch (e) { try { openDocPick(); } catch (e2) {} } },
-      function () { try { openDocPick(); } catch (e) {} }
+      /* v535 — 1번 = 표준요금계산서로 바로 (중간 '무엇을 열까요?' 팝업 없이) */
+      function () { try { openCalculator(); } catch (e) {} },
+      /* v535 — 2번 = 구난동의서로 바로 */
+      function () { try { openConsent(); } catch (e) {} },
+      /* v535 — 3번 = 표준요금계산서를 열고 사업자 정보 입력 패널을 펼쳐 그 자리로 스크롤 */
+      function () { try { rkDocBizOpen(); } catch (e) {} },
+      /* v535 — 4번 = 작성된 이미지 보기·공유(계산서 | 동의서 고르기) */
+      function () { try { openDocImgPick(); } catch (e) {} }
     ],
-    steps: ['표준요금계산서 또는 구난동의서를 골라 주세요.', '차종·거리·금액 등 칸을 채우면 요금이 자동 계산돼요.', '이미지로 저장하거나 문자·카톡으로 바로 보낼 수 있어요.'],
-    tip: '렉카 기사·업체용 서류입니다(고객에게 보여 줄 필요 없음).', run: function () { openDocPick(); }},
+    steps: ['표준요금계산서 발행 — 차종·거리로 요금 계산 · 계산서 이미지',
+            '구난동의서 (차주 서명·녹음) — 별지 제15호서식 · 전자서명 · 현장 동의 녹음 · PNG',
+            '사업자 정보 입력 · 저장 — 상호·대표자·사업자등록번호·주소 등을 내 폰에 한 번만 저장하면 계산서·요금표·문자·메일에 자동 입력',
+            '작성된 이미지 보기 · 공유 — 표준요금계산서·구난동의서를 PNG로 저장 · 문자 · 카톡으로 바로 전달'],
+    tip: '렉카·견인차 기사 전용 서류입니다(고객에게 보여 줄 필요 없음). 사업자 정보는 내 폰에만 저장되고 서버로 보내지 않습니다.', run: function () { openDocPick(); }},
   cam: {ico: '📷', name: '만능 카메라', sum: '사고현장·건물·문서를 찍으면 AI가 자동으로 분류·판독합니다.',
     picks: [
       {k: 'accident', no: '1', ico: '🚗', t: '사고현장·차량 촬영', d: '사고차 전체·렉카 대수·하체작업', runLabel: '사고현장 카메라', run: function () { rkCamOpenPurpose('accident'); }},
@@ -17649,7 +17844,9 @@ function bfgRender() {
   if (!g) return;
   var L = (g.langs && g.langs[bfGuideLang]) || g;
   try {
-    document.getElementById('bfg-ico').textContent = g.ico;
+    document.getElementById('bfg-ico').innerHTML = g.icoSvg
+      ? '<svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#' + g.icoSvg + '"/></svg>'
+      : String(g.ico || '');
     document.getElementById('bfg-title').textContent = L.title || (g.name + ' 사용방법');
     document.getElementById('bfg-sum').textContent = L.sum || g.sum || '';
     var ol = document.getElementById('bfg-steps');
@@ -18285,11 +18482,26 @@ function bfgFeedback() {
     <h3 class="ca-title" id="dp-title">무엇을 열까요?</h3>
     <p class="ca-sub">계산서와 구난동의서 모두 차량·요금 내역이 그대로 이어집니다.</p>
     <div class="ca-acts">
-      <button type="button" class="ca-btn dp-calc" onclick="docPickRun('calc')"><span class="ca-lbl">🧮 표준요금계산서 발행</span><span class="ca-tel">차종·거리로 요금 계산 · 계산서 이미지</span></button>
-      <button type="button" class="ca-btn dp-consent" onclick="docPickRun('consent')"><span class="ca-lbl">✍️ 구난동의서 (차주 서명·녹음)</span><span class="ca-tel">별지 제15호서식 · 전자서명 · 현장 동의 녹음 · PNG</span></button>
+      <button type="button" class="ca-btn dp-calc" onclick="docPickRun('calc')"><span class="ca-lbl"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-calc"/></svg>표준요금계산서 발행</span><span class="ca-tel">차종·거리로 요금 계산 · 계산서 이미지</span></button>
+      <button type="button" class="ca-btn dp-consent" onclick="docPickRun('consent')"><span class="ca-lbl"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg>구난동의서 (차주 서명·녹음)</span><span class="ca-tel">별지 제15호서식 · 전자서명 · 현장 동의 녹음 · PNG</span></button>
       <button type="button" class="ca-btn ca-no" onclick="closeDocPick()"><span class="ca-lbl">닫기</span></button>
     </div>
     <p class="dp-note">💡 “구난동의서 열어줘”라고 말씀하시면 이 팝업 없이 바로 열립니다.</p>
+  </div>
+</div>
+
+<!-- ══ v535 — 작성된 이미지 보기 · 공유 (계산서 | 동의서 중 고르기) ══ -->
+<div class="docpick-sheet" id="doc-img-sheet" role="dialog" aria-modal="true" aria-labelledby="dis-title" hidden onclick="if (event.target === this) closeDocImgPick()">
+  <div class="ca-card dp-card" role="document">
+    <button type="button" class="ca-x" onclick="closeDocImgPick()" aria-label="닫기">✕</button>
+    <h3 class="ca-title" id="dis-title">작성된 이미지 보기 · 공유</h3>
+    <p class="ca-sub">어느 서류의 이미지를 띄울까요? 저장 · 문자 · 카톡으로 바로 보낼 수 있습니다.</p>
+    <div class="ca-acts">
+      <button type="button" class="ca-btn dp-calc" onclick="docImgRun('calc')"><span class="ca-lbl"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-calc"/></svg>표준요금계산서 이미지 보기 · 공유</span><span class="ca-tel">차종·거리로 요금 계산 · 계산서 이미지</span></button>
+      <button type="button" class="ca-btn dp-consent" onclick="docImgRun('consent')"><span class="ca-lbl"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg>구난동의서 이미지 보기 · 공유</span><span class="ca-tel">별지 제15호서식 · 전자서명 · 현장 동의 녹음 · PNG</span></button>
+      <button type="button" class="ca-btn ca-no" onclick="closeDocImgPick()"><span class="ca-lbl">닫기</span></button>
+    </div>
+    <p class="dp-note">💡 “계산서 이미지 공유” · “동의서 이미지 공유”라고 말씀하시면 이 팝업 없이 바로 띄웁니다.</p>
   </div>
 </div>
 
@@ -18999,7 +19211,7 @@ function bfgFeedback() {
   <div class="rg-card fl-card" role="document">
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
-      <h3 class="rg-title" id="fl-title">🏢 법인·물류 차량 관리</h3>
+      <h3 class="rg-title" id="fl-title"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-fleet-map"/></svg>법인·물류 차량 관리</h3>
       <button type="button" class="rg-x" onclick="closeFleet()" aria-label="법인·물류 차량 관리 창 닫기">✕</button>
     </div>
 
@@ -19007,8 +19219,8 @@ function bfgFeedback() {
     <div id="fl-login">
       <p class="rg-sub">회사 코드와 PIN만 있으면 <b>어느 폰·PC에서든</b> 우리 회사 차량을 함께 보고 고칩니다. 다른 회사 코드로는 그 회사 차량이 보이지 않고, 회사마다 <b>수백 대도</b> 등록됩니다(인원·차량 제한 없음).</p>
       <div class="fl-tabs">
-        <button type="button" class="fl-tab on" id="fl-tab-join" onclick="flTab('join')">🔑 회사 공간 열기</button>
-        <button type="button" class="fl-tab" id="fl-tab-new" onclick="flTab('new')">➕ 새 회사 만들기</button>
+        <button type="button" class="fl-tab on" id="fl-tab-join" onclick="flTab('join')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>회사 공간 열기</button>
+        <button type="button" class="fl-tab" id="fl-tab-new" onclick="flTab('new')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>새 회사 만들기</button>
       </div>
 
       <div class="fl-pane" id="fl-pane-join">
@@ -19018,7 +19230,10 @@ function bfgFeedback() {
           <label class="fl-f" for="fl-pin2" hidden>확인<input id="fl-pin2" type="password" inputmode="numeric" maxlength="12" placeholder="한 번 더"></label>
         </div>
         <label class="fl-check"><input type="checkbox" id="fl-remember" checked> <span>이 폰에 회사 코드 저장 (다음에 바로 열기)</span></label>
-        <button type="button" class="fl-go" onclick="flJoin()">🔑 회사 공간 열기</button>
+        <button type="button" class="fl-go" onclick="flJoin()"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>회사 공간 열기</button>
+        <!-- v535 — 회사 코드·PIN 없이 둘러보는 체험용 샘플(서버 호출 0건 · 저장 안 됨) -->
+        <button type="button" class="fl-demo" id="fl-demo-btn" onclick="flDemoOpen()"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>체험용 샘플 바로 보기</button>
+        <p class="fl-demo-note">회사 코드·PIN 없이 <b>가상 차량 3대</b>로 법인·물류 화면(차량 목록 · 출동 요청 · 위치 확인)을 바로 둘러보실 수 있습니다. <b>실제 회사 데이터와 분리</b>되고 아무것도 저장되지 않습니다.</p>
         <span class="fl-state" id="fl-state" aria-live="polite"></span>
       </div>
 
@@ -19029,11 +19244,11 @@ function bfgFeedback() {
           <label class="fl-f" for="fl-new-pin">PIN 비밀번호<input id="fl-new-pin" type="password" inputmode="numeric" maxlength="12" placeholder="숫자 4~12자리" aria-label="새 회사 PIN"></label>
           <label class="fl-f" for="fl-new-pin2">PIN 확인<input id="fl-new-pin2" type="password" inputmode="numeric" maxlength="12" placeholder="한 번 더" aria-label="새 회사 PIN 확인"></label>
         </div>
-        <button type="button" class="fl-go" onclick="flCreate()">➕ 새 회사 만들기 (무료)</button>
+        <button type="button" class="fl-go" onclick="flCreate()"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>새 회사 만들기 (무료)</button>
         <span class="fl-state" id="fl-state-new" aria-live="polite"></span>
       </div>
 
-      <p class="fl-note">🔒 PIN은 되돌릴 수 없는 해시로만 저장하고, 차량번호·운전자 이름·연락처는 <b>우리 회사 공간</b>에만 보관합니다. 고객 화면·외부에는 나가지 않습니다.</p>
+      <p class="fl-note"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false" style="vertical-align:-1px"><use href="#i-lock"/></svg> PIN은 되돌릴 수 없는 해시로만 저장하고, 차량번호·운전자 이름·연락처는 <b>우리 회사 공간</b>에만 보관합니다. 고객 화면·외부에는 나가지 않습니다.</p>
     </div>
 
     <!-- ② 회사 공간 — 차량 목록 -->
@@ -19041,10 +19256,16 @@ function bfgFeedback() {
       <div class="fl-head">
         <span class="fh-co"><b id="fl-co-name">회사</b><span id="fl-co-code">코드</span></span>
         <button type="button" class="fl-mini" onclick="flRefresh(true)"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>새로고침</button>
-        <button type="button" class="fl-mini warn" onclick="flLogout()">🚪 나가기</button>
+        <button type="button" class="fl-mini warn" onclick="flLogout()"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-exit"/></svg>나가기</button>
+      </div>
+      <!-- v535 — 체험용 샘플 모드 안내 배너 -->
+      <div class="fl-demo-banner" id="fl-demo-banner" hidden>
+        <b><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg> 샘플 체험 모드</b>
+        <span>실제 회사 데이터와 분리 · 저장 안 됨</span>
+        <button type="button" onclick="flDemoExit()">← 나가기</button>
       </div>
       <details class="fl-prof" id="fl-prof">
-        <summary>🏢 회사 정보 · 물류 차량 담당자</summary>
+        <summary><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-fleet-map"/></svg> 회사 정보 · 물류 차량 담당자</summary>
         <div class="fl-fields">
           <label class="fl-f wide" for="fl-co-nm">회사명<input id="fl-co-nm" type="text" maxlength="40" placeholder="예) 한진물류"></label>
           <label class="fl-f" for="fl-co-mgr">담당자 이름<input id="fl-co-mgr" type="text" maxlength="20" placeholder="예) 홍길동"></label>
@@ -19057,7 +19278,7 @@ function bfgFeedback() {
         <!-- ══ v516 — 🏢 법인·물류 담당자 개별 위치공유 ON/OFF (20초마다 대표님 관제 지도로) ══ -->
         <div class="fl-loc" id="fl-loc-box">
           <div class="fl-loc-top">
-            <b>🟢 위치공유</b><span class="fl-loc-sub">법인·물류 담당자</span>
+            <b><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false" style="color:#059669;vertical-align:-1px"><use href="#i-locshare"/></svg> 위치공유</b><span class="fl-loc-sub">법인·물류 담당자</span>
             <button type="button" class="drv-sw" id="fl-loc-sw" onclick="flLocToggle()" aria-pressed="false" aria-label="법인·물류 담당자 위치공유 켜기·끄기">
               <span class="drv-sw-tx drv-sw-off">OFF</span><span class="drv-sw-tx drv-sw-on">ON</span>
             </button>
@@ -19072,17 +19293,17 @@ function bfgFeedback() {
         <div class="fl-stat"><b id="fl-stat-at">—</b><span>서버 저장 시각</span></div>
       </div>
       <div class="fl-search">
-        <span class="fs-ico" aria-hidden="true">🔎</span>
+        <span class="fs-ico" aria-hidden="true"><svg class="rk-ico" width="13" height="13" focusable="false"><use href="#i-search"/></svg></span>
         <input id="fl-q" type="search" autocomplete="off" placeholder="뒷 4자리 · 차량번호 · 운전자 이름" aria-label="차량 검색 — 차량번호 뒷 4자리, 차량번호, 운전자 이름" oninput="flRender()">
         <button type="button" class="fs-x" onclick="flQClear()" aria-label="검색 지우기">✕</button>
       </div>
       <div class="fl-acts">
-        <button type="button" class="fl-act" id="fl-bulk-btn" onclick="flBulkToggle()">📋 여러 대 한 번에 등록</button>
-        <button type="button" class="fl-act" id="fl-add-btn" onclick="flAddToggle()">➕ 한 대 추가</button>
+        <button type="button" class="fl-act" id="fl-bulk-btn" onclick="flBulkToggle()"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg>여러 대 한 번에 등록</button>
+        <button type="button" class="fl-act" id="fl-add-btn" onclick="flAddToggle()"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>한 대 추가</button>
       </div>
       <div class="fl-acts">
-        <button type="button" class="fl-act" id="fl-board-btn" onclick="flBoardToggle()">🛡️ 관리자 상황판 <span id="fl-board-badge" class="fl-badge" hidden>0</span></button>
-        <button type="button" class="fl-act" id="fl-map-btn" onclick="flMapOpen()">📡 소속 기사 관제 <span style="font-size:10px;opacity:.75;">위치</span></button>
+        <button type="button" class="fl-act" id="fl-board-btn" onclick="flBoardToggle()"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-shield-map"/></svg>관리자 상황판 <span id="fl-board-badge" class="fl-badge" hidden>0</span></button>
+        <button type="button" class="fl-act" id="fl-map-btn" onclick="flMapOpen()"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-map"/></svg>소속 기사 관제 <span style="font-size:10px;opacity:.75;">위치</span></button>
       </div>
       <div class="fl-board" id="fl-board" hidden>
         <div class="bd-ttl">🛡️ 관리자 상황판 <span id="fl-board-sum">출동 0건</span></div>
@@ -26812,9 +27033,12 @@ function rkAppendRouteMap(bub, opt) {
     var exist = bub.querySelector('.rk-route-map');
     if (exist) exist.remove();
     var o = opt.o, vd = opt.vd, d = opt.d;
-    var pts = (opt.coords && opt.coords.length >= 2)
-      ? opt.coords.map(function (c) { return { lat: c[1], lng: c[0] }; })
-      : (vd ? [o, vd, d] : [o, d]);
+    var nodePts = (opt.points && opt.points.length >= 2) ? opt.points : null;
+    var pts = nodePts
+      ? nodePts.map(function (p) { return { lat: p.lat, lng: p.lng }; })
+      : ((opt.coords && opt.coords.length >= 2)
+        ? opt.coords.map(function (c) { return { lat: c[1], lng: c[0] }; })
+        : (vd ? [o, vd, d] : [o, d]));
     var minLat = 90, maxLat = -90, minLng = 180, maxLng = -180;
     for (var i = 0; i < pts.length; i++) {
       if (pts[i].lat < minLat) minLat = pts[i].lat;
@@ -26862,20 +27086,49 @@ function rkAppendRouteMap(bub, opt) {
     polyPts.push(Math.round(lastP.x - left0) + ',' + Math.round(lastP.y - top0));
     var pStr = polyPts.join(' ');
     var dash = (opt.coords && opt.coords.length >= 2) ? '' : ' stroke-dasharray="6,5"';
-    function pinHtml(pt, label, bg) {
+    function pinHtml(pt, label, bg, dy) {
       var q = proj(pt.lat, pt.lng, z);
       var lx = Math.max(28, Math.min(w - 28, Math.round(q.x - left0)));
       var ly = Math.max(16, Math.min(h - 14, Math.round(q.y - top0)));
-      return '<div style="position:absolute;left:' + lx + 'px;top:' + ly + 'px;transform:translate(-50%,-100%);z-index:4;pointer-events:none;white-space:nowrap;">'
+      var lift = (dy || 0);
+      return '<div style="position:absolute;left:' + lx + 'px;top:' + (ly + lift) + 'px;transform:translate(-50%,-100%);z-index:4;pointer-events:none;white-space:nowrap;">'
         + '<div style="background:' + bg + ';color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);">' + String(label).replace(/</g, '&lt;') + '</div>'
         + '<div style="width:7px;height:7px;background:' + bg + ';border:1.5px solid #fff;border-radius:50%;margin:1px auto 0;"></div></div>';
     }
-    var pins = pinHtml(o, '🟢 출발 · ' + (opt.from || '출발'), '#16a34a')
-      + (vd ? pinHtml(vd, '🟡 경유 · ' + (opt.via || '경유'), '#d97706') : '')
-      + pinHtml(d, '🔴 도착 · ' + (opt.to || '도착'), '#dc2626');
+    var pins = pinHtml(o, '출발 · ' + (opt.from || '출발'), '#16a34a')
+      + (vd ? pinHtml(vd, '경유 · ' + (opt.via || '경유'), '#d97706') : '')
+      + pinHtml(d, '도착 · ' + (opt.to || '도착'), '#dc2626');
+    /* v535 — 경유지가 여러 곳이면 순서대로 핀을 찍는다(출발 초록 · 경유 주황 · 도착 빨강) */
+    if (nodePts) {
+      pins = '';
+      for (var pn = 0; pn < nodePts.length; pn++) {
+        var last = (pn === nodePts.length - 1);
+        var nm = String(nodePts[pn].name || (pn === 0 ? (opt.from || '출발') : (last ? (opt.to || '도착') : '경유')));
+        pins += pinHtml(nodePts[pn], (pn === 0 ? '출발 · ' : (last ? '도착 · ' : '경유' + pn + ' · ')) + nm,
+          pn === 0 ? '#16a34a' : (last ? '#dc2626' : '#d97706'),
+          (pn > 0 && !last) ? -26 : 0);        /* 경유지 이름표는 한 줄 위로 — 출발·도착 이름표와 겹치지 않게 */
+      }
+    }
     /* v518 — 지도 위에 출발→경유(→도착) 구간 거리와 합계를 한 줄로 */
     var sumHtml = '';
-    if (opt.km1 > 0 && opt.km2 > 0) {
+    if (opt.legs && opt.legs.length >= 2) {
+      /* v535 — 경유지 여러 곳: 구간별 거리 배지 + 합계 + 예상 견인비 */
+      var chips = '';
+      for (var lg = 0; lg < opt.legs.length; lg++) {
+        var fromNm = (nodePts && nodePts[lg] && nodePts[lg].name) || (lg === 0 ? (opt.from || '출발') : ('경유' + lg));
+        var toNm = (nodePts && nodePts[lg + 1] && nodePts[lg + 1].name) || (lg === opt.legs.length - 1 ? (opt.to || '도착') : ('경유' + (lg + 1)));
+        var dot = lg === 0 ? '#16a34a' : '#d97706';
+        chips += '<span style="padding:2px 7px;border-radius:999px;background:#fff;border:1.2px solid #86efac;color:#065f46;">'
+          + '<i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + dot + ';margin-right:4px;vertical-align:1px;"></i>'
+          + String(fromNm).replace(/</g, '&lt;') + ' → ' + String(toNm).replace(/</g, '&lt;')
+          + ' <b>' + opt.legs[lg].km + 'km</b></span>';
+      }
+      sumHtml = '<div style="display:flex;flex-wrap:wrap;gap:5px;padding:7px 9px;background:#ecfdf5;border-bottom:1px solid #bbf7d0;font-size:11.5px;font-weight:900;color:#065f46;letter-spacing:-.3px;">'
+        + chips
+        + '<span style="padding:2px 7px;border-radius:999px;background:#0f766e;color:#fff;">합계 ' + (opt.km || (Math.round((opt.km1 + opt.km2) * 10) / 10)) + 'km</span>'
+        + (opt.feeText ? '<span style="padding:2px 7px;border-radius:999px;background:#be123c;color:#fff;">예상 견인비 ' + String(opt.feeText).replace(/</g, '&lt;') + '</span>' : '')
+        + '</div>';
+    } else if (opt.km1 > 0 && opt.km2 > 0) {
       sumHtml = '<div style="display:flex;flex-wrap:wrap;gap:5px;padding:7px 9px;background:#ecfdf5;border-bottom:1px solid #bbf7d0;font-size:11.5px;font-weight:900;color:#065f46;letter-spacing:-.3px;">'
         + '<span style="padding:2px 7px;border-radius:999px;background:#fff;border:1.2px solid #86efac;">🟢 ' + String(opt.from || '출발').replace(/</g, '&lt;') + ' → 🟡 ' + String(opt.via || '경유').replace(/</g, '&lt;') + ' <b>' + opt.km1 + 'km</b></span>'
         + '<span style="padding:2px 7px;border-radius:999px;background:#fff;border:1.2px solid #fde68a;color:#92400e;">🟡 ' + String(opt.via || '경유').replace(/</g, '&lt;') + ' → 🔴 ' + String(opt.to || '도착').replace(/</g, '&lt;') + ' <b>' + opt.km2 + 'km</b></span>'
@@ -26904,8 +27157,8 @@ function rkAppendRouteMap(bub, opt) {
       + pins
       + '</div>'
       + '<div style="display:flex;gap:6px;padding:6px 8px;background:#f8fafc;border-top:1px solid #e2e8f0;font-size:11.5px;font-weight:700;">'
-      + '<a href="' + nvUrl + '" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:6px 8px;border-radius:8px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;text-decoration:none;">🟢 네이버지도 경로</a>'
-      + '<a href="' + kkUrl + '" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:6px 8px;border-radius:8px;background:#fefce8;color:#a16207;border:1px solid #fde047;text-decoration:none;">🟡 카카오맵 경로</a>'
+      + '<a href="' + nvUrl + '" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:6px 8px;border-radius:8px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;text-decoration:none;">네이버지도 경로</a>'
+      + '<a href="' + kkUrl + '" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:6px 8px;border-radius:8px;background:#fefce8;color:#a16207;border:1px solid #fde047;text-decoration:none;">카카오맵 경로</a>'
       + '</div>';
     var tx = bub.querySelector('.bub-tx');
     var placed = false;
@@ -40371,6 +40624,334 @@ function closeCalcBiz(where) {
 }
 /* 막대 자체가 열기 | 닫기를 보여 준다 — 상호를 노출하지 않는다 */
 
+/* ══ v535 📏 견인거리 산정 (출발지 → 도착지) ══
+   · 주소 → 좌표: 앱이 이미 쓰는 무료 지오코더(photon.komoot.io → Nominatim). 키·서버 없음.
+   · 거리: OSRM 실제 도로 경로(앱 공용 nearbyJson('route')). 못 받으면 직선거리 × 1.28.
+   · 입력한 주소는 좌표를 찾는 데만 쓰고 저장하지 않는다. */
+var rkDistBusy = false, rkDistGps = null, rkDistRouteAuto = '';
+function rkDistState(msg, err) {
+  var el = document.getElementById('cd-state');
+  if (!el) return;
+  el.className = 'cd-state' + (err ? ' err' : '');
+  el.innerHTML = msg || '';
+}
+/* 주소·장소 이름 → 좌표. bias(가까운 곳)가 있으면 그 근처를 먼저 고른다 */
+function rkDistGeo(q, bias, cb) {
+  var done = false, timer = null;
+  function fin(v) { if (done) return; done = true; try { clearTimeout(timer); } catch (e) {} cb(v || null); }
+  function viaNominatim() {
+    nearbyJson('geocode', { q: q }, 6000, function (j) {
+      var rows = Array.isArray(j) ? j : [];
+      for (var i = 0; i < rows.length; i++) {
+        var la = parseFloat(rows[i].lat), lo = parseFloat(rows[i].lon);
+        if (!isFinite(la) || !isFinite(lo)) continue;
+        fin({ name: String(rows[i].name || q), lat: la, lng: lo });
+        return;
+      }
+      fin(null);
+    });
+  }
+  var u = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=10&bbox=124.0,33.0,132.0,39.5'
+        + (bias ? ('&lat=' + bias.lat + '&lon=' + bias.lng) : '');
+  timer = setTimeout(viaNominatim, 5200);
+  try {
+    fetch(u, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (done) return;
+      try { clearTimeout(timer); } catch (e0) {}
+      var fs = (j && j.features) || [], best = null, bestRank = 99, bestKm = 1e9, i;
+      for (i = 0; i < fs.length; i++) {
+        var f = fs[i] || {}, p = f.properties || {};
+        if (p.countrycode && p.countrycode !== 'KR') continue;
+        var c = f.geometry && f.geometry.coordinates;
+        if (!c || c.length < 2) continue;
+        var nm = String(p.name || ''), t = String(p.type || '');
+        var rank = /^(state|city|district|locality|town|village|county|region)$/.test(t) ? 0
+                 : (/^(street|postcode|street-group)$/.test(t) ? 2 : 3);
+        if (nm && q.indexOf(nm) === 0) rank -= 1;      /* ‘매송’ → ‘매송면’을 ‘매송중학교’보다 먼저 */
+        var km = bias ? haversineKm(bias.lat, bias.lng, c[1], c[0]) : 0;
+        if (rank < bestRank || (rank === bestRank && km < bestKm)) { best = f; bestRank = rank; bestKm = km; }
+      }
+      if (best) {
+        var g = best.geometry.coordinates, bp = best.properties || {};
+        var found = String(bp.name || q);
+        /* v535 — “비봉”을 찾았는데 “비봉금강펜테리움아파트”처럼 너무 길면 사용자가 쓴 이름으로 보여 준다 */
+        var dis = (found.length > q.length + 6 && found.indexOf(q) === 0) ? q : found;
+        fin({ name: dis, lat: g[1], lng: g[0] });
+      } else viaNominatim();
+    }).catch(function () { if (!done) viaNominatim(); });
+  } catch (e1) { viaNominatim(); }
+}
+function rkDistNow() {
+  var inp = document.getElementById('cd-from');
+  if (!navigator.geolocation) { rkDistState('이 기기에서는 현위치를 쓸 수 없습니다. 출발지를 직접 적어 주세요.', true); return; }
+  rkDistState('현위치를 잡는 중…');
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    rkDistGps = { lat: pos.coords.latitude, lng: pos.coords.longitude, name: '현위치', label: '현위치' };
+    if (inp) inp.value = '현위치';
+    nearbyReverse(rkDistGps.lat, rkDistGps.lng, 6000, function (r) {
+      var nm = '';
+      if (r && r.address) {
+        var ad = r.address;
+        nm = ad.road || ad.neighbourhood || ad.suburb || ad.village || ad.town || ad.city || ad.county || '';
+      } else if (r) {
+        nm = r.locality || r.city || '';
+      }
+      if (nm) {
+        rkDistGps.name = nm; rkDistGps.label = nm;
+        if (inp) inp.value = nm;
+        rkDistState('출발지 = 현위치 (' + nm + ') · 도착지를 넣고 [거리 계산]을 누르세요.');
+      } else {
+        rkDistState('출발지 = 현위치 · 도착지를 넣고 [거리 계산]을 누르세요.');
+      }
+    });
+  }, function () {
+    rkDistState('현위치를 잡지 못했습니다. 폰의 위치 권한을 허용하거나 출발지를 직접 적어 주세요.', true);
+  }, { enableHighAccuracy: true, timeout: 9000, maximumAge: 60000 });
+}
+function rkDistViaEls() {
+  var wrap = document.getElementById('cd-vias');
+  return wrap ? wrap.querySelectorAll('input[data-via]') : [];
+}
+/* 경유지 칸에 쉼표·화살표로 여러 곳을 적어도 차례로 나눠 읽는다 */
+function rkDistVias() {
+  var els = rkDistViaEls(), out = [], i, k;
+  for (i = 0; i < els.length; i++) {
+    var v = String(els[i].value || '').replace(/^\s+|\s+$/g, '');
+    if (!v) continue;
+    var parts = v.split(/\s*(?:,|，|、|→|⇒|->|>|~|·|\s경유\s)\s*/);
+    for (k = 0; k < parts.length; k++) {
+      var q = String(parts[k] || '').replace(/^\s+|\s+$/g, '');
+      if (q) out.push(q);
+    }
+  }
+  return out;
+}
+function rkDistRenumber() {
+  var els = rkDistViaEls(), i;
+  for (i = 0; i < els.length; i++) {
+    var lab = els[i].closest ? els[i].closest('.cd-f') : null;
+    var sp = lab ? lab.querySelector('span') : null;
+    if (sp) sp.textContent = '경유지 ' + (i + 1);
+  }
+  var add = document.getElementById('cd-addvia');
+  if (add) add.disabled = (els.length >= 4);
+}
+function rkDistAddVia(val) {
+  var wrap = document.getElementById('cd-vias');
+  if (!wrap) return;
+  var n = wrap.querySelectorAll('input[data-via]').length + 1;
+  if (n > 4) { try { setToast('경유지는 4곳까지 넣을 수 있어요.'); } catch (e0) {} return; }
+  var lab = document.createElement('label');
+  lab.className = 'cd-f';
+  lab.innerHTML = '<span>경유지 ' + n + '</span><span class="cd-row">'
+    + '<input type="text" data-via="1" autocomplete="off" maxlength="60" placeholder="예) 비봉IC (쉼표로 여러 곳)" aria-label="경유지 ' + n + '">'
+    + '<button type="button" class="cd-via-x" onclick="rkDistDelVia(this)" aria-label="경유지 빼기">✕</button></span>';
+  wrap.appendChild(lab);
+  var inp = lab.querySelector('input');
+  if (inp) { if (val) inp.value = val; else { try { inp.focus(); } catch (e1) {} } }
+  rkDistRenumber();
+}
+function rkDistDelVia(btn) {
+  var lab = btn && btn.closest ? btn.closest('.cd-f') : null;
+  if (lab && lab.parentNode) lab.parentNode.removeChild(lab);
+  rkDistRenumber();
+}
+function rkDistClearVias() {
+  var wrap = document.getElementById('cd-vias');
+  if (wrap) wrap.innerHTML = '';
+  rkDistRenumber();
+}
+/* 여러 지점을 잇는 도로 경로 거리 (OSRM). 실패하면 구간별 직선거리 × 1.28 */
+function rkDistRoute(pts, cb) {
+  var coords = [], i;
+  for (i = 0; i < pts.length; i++) coords.push(pts[i].lng + ',' + pts[i].lat);
+  var u = 'https://router.project-osrm.org/route/v1/driving/' + coords.join(';') + '?overview=full&geometries=geojson&alternatives=false';
+  var done = false, timer = null, ac = null;
+  function fin(v) { if (done) return; done = true; try { clearTimeout(timer); } catch (e) {} cb(v); }
+  function straight() {
+    var km = 0, legs = [];
+    for (var k = 1; k < pts.length; k++) {
+      var seg = haversineKm(pts[k - 1].lat, pts[k - 1].lng, pts[k].lat, pts[k].lng) * 1.28;
+      km += seg;
+      legs.push({ km: Math.round(seg * 10) / 10, min: 0 });
+    }
+    fin({ km: Math.round(km * 10) / 10, min: 0, road: false, legs: legs });
+  }
+  try {
+    if (window.AbortController) ac = new AbortController();
+    timer = setTimeout(function () { try { if (ac) ac.abort(); } catch (e0) {} straight(); }, 8500);
+    fetch(u, { cache: 'no-store', signal: ac ? ac.signal : undefined })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (done) return;
+        var rt = j && j.routes && j.routes[0];
+        if (rt && rt.distance > 0) {
+          var legs = [];
+          var lgs = rt.legs || [];
+          for (var li = 0; li < lgs.length; li++) {
+            legs.push({ km: Math.round((lgs[li].distance || 0) / 100) / 10, min: Math.round((lgs[li].duration || 0) / 60) });
+          }
+          fin({
+            km: Math.round(rt.distance / 100) / 10,
+            min: Math.round((rt.duration || 0) / 60),
+            road: true,
+            legs: legs,
+            coords: (rt.geometry && rt.geometry.coordinates) || null
+          });
+        } else straight();
+      }).catch(straight);
+  } catch (e1) { straight(); }
+}
+function rkDistApply(res) {
+  var km = Math.round(res.km * 10) / 10;
+  var pts = res.pts || [];
+  var a = pts[0] || { name: '출발지', lat: 0, lng: 0 };
+  var b = pts[pts.length - 1] || { name: '도착지', lat: 0, lng: 0 };
+  var kmEl = calcGet('c-km');
+  if (kmEl) {
+    kmEl.value = String(km);
+    try { kmEl.dispatchEvent(new Event('input', { bubbles: true })); } catch (e0) {}
+  }
+  try { calcRender(); } catch (e1) {}
+  var names = [], n;
+  for (n = 0; n < pts.length; n++) names.push(pts[n].name || '');
+  var routeEl = calcGet('c-route');
+  if (routeEl) {
+    var curR = String(routeEl.value || '').replace(/^\s+|\s+$/g, '');
+    if (!curR || curR === rkDistRouteAuto) {          /* 직접 고친 견인지는 덮지 않는다 */
+      routeEl.value = names.join(' → ');
+      rkDistRouteAuto = routeEl.value;
+    }
+  }
+  rkDistRenderMap(res);
+  var viaTxt = (pts.length > 2) ? (' · 경유 ' + (pts.length - 2) + '곳') : '';
+  var min = res.min ? (' · 약 ' + Math.max(1, Math.round(res.min)) + '분') : '';
+  var main = res.road
+    ? '<b>도로 ' + km.toFixed(1) + 'km</b>' + viaTxt + min
+    : '<b>약 ' + km.toFixed(1) + 'km</b> (직선거리 + 여유)' + viaTxt;
+  rkDistState(main + ' — 편도 견인 거리 칸에 넣고 요금을 다시 계산했습니다.'
+    + (res.road ? '' : '<br>도로 경로를 받지 못해 구간별 직선거리에 1.28을 곱했습니다. 내비 거리와 대조해 주세요.'), false);
+  var links = document.getElementById('cd-links');
+  if (links) {
+    var kakao = 'https://map.kakao.com/link/from/' + encodeURIComponent(a.name) + ',' + a.lat + ',' + a.lng
+              + '/to/' + encodeURIComponent(b.name) + ',' + b.lat + ',' + b.lng;
+    var naver = 'https://map.naver.com/p/directions/' + a.lng + ',' + a.lat + ',' + encodeURIComponent(a.name)
+              + '/-/' + b.lng + ',' + b.lat + ',' + encodeURIComponent(b.name) + '/-/car';
+    links.innerHTML = '<a href="' + kakao + '" target="_blank" rel="noopener">카카오맵 길찾기</a>'
+      + '<a href="' + naver + '" target="_blank" rel="noopener">네이버지도 길찾기</a>';
+    links.hidden = false;
+  }
+  if (window.__rkStat) { try { window.__rkStat('dist_calc', res.road ? 'road' : 'line'); } catch (e2) {} }
+}
+/* 결과 지도 — v518 경유지 노선 미니 지도(rkAppendRouteMap)를 계산기 안에서도 그대로 쓴다 */
+function rkDistRenderMap(res) {
+  var box = document.getElementById('cd-map');
+  if (!box) return;
+  box.innerHTML = '';
+  var pts = res.pts || [];
+  if (pts.length < 2) { box.hidden = true; return; }
+  var fee = '';
+  try { var m = calcData(); if (m && m.total > 0 && typeof won0 === 'function') fee = won0(m.equip ? m.totalWithEq : m.total); } catch (e0) {}
+  var a = pts[0], b = pts[pts.length - 1];
+  function shortName(v) { var x = String(v || ''); return x.length > 14 ? x.slice(0, 13) + '…' : x; }
+  var mapPts = pts.map(function (p) { return { name: shortName(p.name), lat: p.lat, lng: p.lng }; });
+  box.hidden = false;
+  try {
+    rkAppendRouteMap(box, {
+      from: shortName(a.name) || '출발',
+      to: shortName(b.name) || '도착',
+      o: a, d: b,
+      points: mapPts,
+      coords: res.coords || null,
+      km: res.km,
+      legs: res.legs || null,
+      feeText: fee
+    });
+  } catch (e1) { box.hidden = true; }
+}
+function rkDistCalc() {
+  if (rkDistBusy) return;
+  var fromEl = document.getElementById('cd-from'), toEl = document.getElementById('cd-to');
+  var fQ = String((fromEl && fromEl.value) || '').replace(/^\s+|\s+$/g, '');
+  var tQ = String((toEl && toEl.value) || '').replace(/^\s+|\s+$/g, '');
+  var vQs = rkDistVias();
+  var from = (rkDistGps && (!fQ || fQ === rkDistGps.label || fQ === '현위치')) ? rkDistGps : null;
+  if (!tQ) { rkDistState('도착지를 넣어 주세요. 예) 비봉IC, ○○공업사', true); try { if (toEl) toEl.focus(); } catch (e0) {} return; }
+  if (!from && !fQ) { rkDistState('출발지를 넣어 주세요. 예) 매송IC, 경기 화성시 매송면', true); try { if (fromEl) fromEl.focus(); } catch (e1) {} return; }
+  rkDistBusy = true;
+  var btn = document.getElementById('cd-go');
+  if (btn) btn.disabled = true;
+  var linksOld = document.getElementById('cd-links');
+  if (linksOld) { linksOld.hidden = true; linksOld.innerHTML = ''; }
+  function end() { rkDistBusy = false; if (btn) btn.disabled = false; }
+  function fail(msg) { rkDistState(msg, true); end(); }
+  var tasks = [{ label: '출발지', q: fQ, fixed: from }], i;
+  for (i = 0; i < vQs.length; i++) tasks.push({ label: '경유지 ' + (i + 1), q: vQs[i] });
+  tasks.push({ label: '도착지', q: tQ });
+  var pts = [];
+  function goRoute() {
+    rkDistState('도로 경로를 계산하는 중…');
+    rkDistRoute(pts, function (r) {
+      if (!r || !(r.km > 0)) { fail('거리 계산에 실패했습니다. 잠시 뒤 다시 해 보시거나 아래 내비 길찾기로 확인해 주세요.'); return; }
+      rkDistApply({ km: r.km, min: r.min, road: r.road, pts: pts, legs: r.legs, coords: r.coords });
+      end();
+    });
+  }
+  function step(k) {
+    if (k >= tasks.length) { goRoute(); return; }
+    var t = tasks[k];
+    if (t.fixed) { pts.push(t.fixed); step(k + 1); return; }
+    rkDistState(t.label + ' 위치를 찾는 중…');
+    var bias = pts.length ? { lat: pts[pts.length - 1].lat, lng: pts[pts.length - 1].lng } : (rkDistGps || null);
+    rkDistGeo(t.q, bias, function (pt) {
+      if (!pt) { fail(t.label + ' 주소를 찾지 못했습니다. “비봉IC”, “화성시 비봉면”처럼 더 자세히 적어 주세요.'); return; }
+      pts.push(pt);
+      step(k + 1);
+    });
+  }
+  step(0);
+}
+/* 말로 한 거리 요청 → 출발지·경유지·도착지 (“매송에서 비봉 거쳐 안산 거리 계산해줘”) */
+function rkDistCleanName(v) {
+  return String(v || '')
+    .replace(/^\s*(?:에서|부터|까지|거리|계산|좀|그|저|이)\s*/g, '')
+    .replace(/\s*(?:까지|로|으로)\s*$/g, '')
+    .replace(/\s*(?:거리|계산|재|알려|구해|측정|파악|해\s*줘|해|줘|좀)\s*$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function rkDistParse(s) {
+  var t = String(s || '').replace(/[?!.,~…"'“”‘’()\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+  var m = t.match(/(.+?)\s*(?:에서|부터)\s*(.+?)\s*(?:을|를)?\s*(?:거쳐|거치|경유해?서?|경유|들려|들러|들렸다가|지나서?|통해서?)\s*(.+?)\s*거리/i);
+  if (m) {
+    var f1 = rkDistCleanName(m[1]), v1 = rkDistCleanName(m[2]), t1 = rkDistCleanName(m[3]);
+    if (f1 && t1) return { from: f1, vias: v1 ? [v1] : [], to: t1 };
+  }
+  m = t.match(/(.+?)\s*(?:에서|부터)\s*(.+?)\s*(?:까지|로|으로)?\s*(?:거리|몇\s*(?:km|킬로|키로))/i);
+  if (m) {
+    var f2 = rkDistCleanName(m[1]), t2 = rkDistCleanName(m[2]);
+    if (f2 && t2) return { from: f2, vias: [], to: t2 };
+  }
+  return null;
+}
+/* 음성·문자 요청으로 견인거리 산정을 열고 자동으로 계산 */
+function rkDistVoiceRun(q) {
+  q = q || {};
+  try { openCalculator(); } catch (e) {}
+  setTimeout(function () {
+    var box = document.getElementById('calc-dist-box');
+    if (box) { try { box.open = true; } catch (e0) {} }
+    var f = document.getElementById('cd-from'), t = document.getElementById('cd-to');
+    if (f && q.from) f.value = q.from;
+    if (t) t.value = q.to || '';
+    rkDistClearVias();
+    var vias = q.vias || [], i;
+    for (i = 0; i < vias.length; i++) rkDistAddVia(vias[i]);
+    if (box) { try { calcScrollTo(box, 'start'); } catch (e1) {} }
+    setTimeout(function () { try { rkDistCalc(); } catch (e2) {} }, 280);
+  }, 420);
+}
+
 /* ── 입력값 → 표준요금표 산출 ── */
 function calcData() {
   var s = parseInt(((calcGet('c-sec') || {}).value) || '1', 10);
@@ -42639,7 +43220,8 @@ function bizVoiceSetBtn(on) {
   var btn = document.getElementById('bz-btn');
   if (!btn) return;
   btn.classList.toggle('on', !!on);
-  btn.textContent = on ? '🎙️ 듣는 중… (다시 누르면 멈춤)' : '🎤 음성으로 사업자 정보 입력';
+  btn.innerHTML = '<svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg>'
+    + (on ? '듣는 중… (다시 누르면 멈춤)' : '음성으로 사업자 정보 입력');
 }
 function bizVoiceStop(err, msg) {
   bizVoiceSession++;
@@ -43726,6 +44308,23 @@ function rkPanelOf(s) {
   if (/업체\s*검색|매장\s*검색|가게\s*검색|업종\s*검색|분류\s*검색|업체\s*찾기|매장\s*찾기/.test(t)) return 'shopsearch';
   /* v56(#26341 · #26346) — '홈택스 · 세금계산서'는 전자세금계산서 발행 준비(공급가액 | 세액 역산) */
   if (/홈\s*택스|hometax|전자\s*세금\s*계산서|세금\s*계산서/.test(t)) return 'hometax';
+  /* v535 — 📏 “매송에서 비봉 거쳐 안산 거리 계산해줘” → 표준요금계산서의 견인거리 산정에 자동 채움 */
+  if (/(?:거리|km|킬로|키로)/i.test(t) && /(?:에서|부터|까지|거쳐|경유|들려|들러)/.test(t)
+      && /(?:계산|재|알려|구해|측정|파악|봐|보여|확인|뽑아)/.test(t)) {
+    var rqD = rkDistParse(t);
+    if (rqD && rqD.to) { window._rkDistAsk = rqD; return 'dist'; }
+  }
+  /* v535 — “사업자 정보 입력” → 표준요금계산서를 열고 사업자 정보 패널을 펼친다 */
+  if (/(?:사업자\s*(?:정보|번호)|내\s*사업자|기사\s*사업자|사업자\s*정보)/.test(t)
+      && /(?:입력|저장|수정|넣|채|작성|보여|열|관리)/.test(t)
+      && !/등록증|홈택스|세금\s*계산서/.test(t)) return 'bizinfo';
+  /* v535 — “계산서 이미지 공유” → 계산서 이미지 미리보기·저장·공유 */
+  if (/(?:계산서|요금표|견적서|산출\s*내역)/.test(t)
+      && /(?:이미지|사진|png|그림|공유|보내|전송|문자|카톡)/i.test(t)
+      && !/동의서/.test(t)) return 'calcimg';
+  /* v535 — “작성된 이미지 보기·공유” → 계산서 | 동의서 고르기 팝업 */
+  if (!/계산서|동의서|요금표|견적서/.test(t)
+      && /(?:작성된|작성한|만들어진|만든)\s*(?:이미지|서류)|이미지\s*(?:보기|공유)\s*(?:창|팝업|열|하)/.test(t)) return 'docimg';
   /* v54(#25864) — '구난동의서'는 계산서와 따로 연다. '구난동의서 이미지'는 동의서를 열고 PNG 미리보기까지 */
   if (/구난\s*동의|군안\s*동의|군안동|구난동|고난\s*동의|동의서/.test(t)) {
     if (/이미지|그림|사진|png|저장|공유/i.test(t)) return 'consentimg';
@@ -43779,6 +44378,10 @@ var RK_PANEL_LABEL = {
   call:    {ask: '전화 연결 창을 열어 드릴까요?', btn: '📞 전화 연결 바로 열기'},
   consent: {ask: '구난동의서를 열어 드릴까요?', btn: '✍️ 구난동의서 바로 열기'},
   consentimg: {ask: '구난동의서를 열어 드릴까요?', btn: '✍️ 구난동의서 바로 열기'},
+  bizinfo: {ask: '사업자 정보 입력 창(표준요금계산서)을 열어 드릴까요?', btn: '🏷️ 사업자 정보 입력 바로 열기'},
+  calcimg: {ask: '표준요금계산서 이미지를 띄울까요?', btn: '🖼️ 계산서 이미지 바로 열기'},
+  docimg: {ask: '작성된 이미지 보기·공유를 열어 드릴까요?', btn: '🖼️ 이미지 보기·공유 열기'},
+  dist: {ask: '견인거리를 계산해 드릴까요?', btn: '📏 견인거리 계산 열기'},
   custreg: {ask: '🚗 내 차 등록 창을 열어 드릴까요?', btn: '🚗 내 차 등록 바로 열기'},
   partnerreg: {ask: '🏷️ 업체·매장 등록 창을 열어 드릴까요?', btn: '🏷️ 업체·매장 등록 바로 열기'},
   prtbenefit: {ask: '✨ 사업자등록증 1장이면 내 가게 광고가 4단계로 넓어집니다. 단계별로 보여 드릴까요?', btn: '✨ 무료 입점 4단계 보기'},
@@ -43842,6 +44445,37 @@ function rkPanelRun(kind) {
   if (kind === 'asks') { rkShowMyAsks(); return null; }
   var lb = RK_PANEL_LABEL[kind] || { ask: '' };
   var bub = null;
+  if (kind === 'docimg') {
+    rkCloseOtherSheets('');
+    bub = addBub('ai', '🖼️ 작성된 이미지 보기 · 공유를 열어 드렸습니다.\n표준요금계산서 | 구난동의서 중 하나를 고르면 PNG 미리보기에서 저장 · 문자 · 카톡으로 보낼 수 있습니다.');
+    say('작성된 이미지 보기 공유를 열어 드렸습니다.');
+    setTimeout(function () { try { openDocImgPick(); } catch (e) {} }, 40);
+    return bub;
+  }
+  if (kind === 'bizinfo') {
+    rkCloseOtherSheets('');
+    bub = addBub('ai', '🏷️ 표준요금계산서를 열고 사업자 정보 입력 창을 펼쳐 드렸습니다.\n상호 · 대표자 · 사업자등록번호 · 주소를 내 폰에 한 번만 저장하면 계산서 · 요금표 · 문자 · 메일에 자동으로 들어갑니다.');
+    say('사업자 정보 입력 창을 열어 드렸습니다.');
+    setTimeout(function () { try { rkDocBizOpen(); } catch (e) {} }, 40);
+    return bub;
+  }
+  if (kind === 'calcimg') {
+    rkCloseOtherSheets('');
+    bub = addBub('ai', '🖼️ 표준요금계산서 이미지를 띄워 드렸습니다.\n두 손가락으로 확대해 보고 ⬇️ 내 폰에 저장 · 📤 바로 공유하세요. 아직 작성한 내역이 없으면 계산서 작성 화면으로 갑니다.');
+    say('표준요금계산서 이미지를 띄워 드렸습니다.');
+    setTimeout(function () { try { docImgRun('calc'); } catch (e) {} }, 60);
+    return bub;
+  }
+  if (kind === 'dist') {
+    var dq = window._rkDistAsk || null;
+    try { window._rkDistAsk = null; } catch (eDq) {}
+    rkCloseOtherSheets('');
+    var dqTxt = dq ? (dq.from ? dq.from + ' → ' : '') + (dq.vias && dq.vias.length ? dq.vias.join(' → ') + ' → ' : '') + dq.to : '출발지 → 도착지';
+    bub = addBub('ai', '📏 표준요금계산서의 견인거리 산정을 열어 ' + dqTxt + ' 도로 거리를 계산해 드립니다.\n계산이 끝나면 거리 칸에 합계가 자동으로 들어가고 요금도 바로 다시 계산됩니다.');
+    say('견인거리를 계산해 드립니다.');
+    setTimeout(function () { try { rkDistVoiceRun(dq); } catch (e) {} }, 60);
+    return bub;
+  }
   if (kind === 'calc') {
     rkCloseOtherSheets('');
     bub = addBub('ai', '🧮 표준요금계산서 작성 화면을 열어 드렸습니다.\n'
@@ -46932,6 +47566,8 @@ function rkEmergRun(text) {
   if (rkPk === 'custreg' || rkPk === 'partnerreg') { awaiting = ''; rkPanelRun(rkPk); return; }
   /* v511 — 무료 입점 장점·광고 확장 범위 질문은 되묻지 않고 4단계 카드를 바로 연다 */
   if (rkPk === 'prtbenefit') { awaiting = ''; rkPanelRun('prtbenefit'); return; }
+  /* v535 — 사업자 정보 입력·계산서 이미지 공유·작성된 이미지 보기·견인거리 계산은 되묻지 않고 바로 실행 */
+  if (rkPk === 'bizinfo' || rkPk === 'calcimg' || rkPk === 'docimg' || rkPk === 'dist') { awaiting = ''; rkPanelRun(rkPk); return; }
   /* v56(#26341 · #26346) — '홈택스 · 세금계산서'는 되묻지 않고 바로 발행 준비(공급가액 | 세액)를 연다 */
   if (rkPk === 'hometax') { awaiting = ''; rkPanelRun('hometax'); return; }
   /* v359 — "문의했던 내용 다 지워 줘"처럼 이력 정리는 '열어' 동사 없이도 바로 실행한다
@@ -48178,20 +48814,20 @@ updateReportPreview();
   function rkIdleLimitMs() {
     try {
       var vsEl = document.getElementById('vision-sheet');
-      if (vsEl && !vsEl.hidden) return 300000;
+      if (vsEl && !vsEl.hidden) return 300000;      /* v535 — 사진 판독창은 5분 그대로 */
       /* v514 — 등록증을 읽어 채운 확인·수정 화면은 창이 스스로 닫히면 사장님이 입력한 것이 날아간다.
          사진 인식은 기다리는 시간이 길어서 60초로는 부족하다 — 5분을 준다. */
       var regEl = document.getElementById('partner-reg-sheet'), crel = document.getElementById('customer-reg-sheet');
       if ((regEl && !regEl.hidden) || (crel && !crel.hidden)) return 300000;
-      var longIds = ['cam-sheet', 'sign-sheet', 'doc-pick-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'rk-fleet-sheet', 'admin-sheet', 'rk-fb-sheet', 'guide-sheet', 'qimg-sheet', 'loc-sheet', 'dsp-sheet'];
+      var longIds = ['cam-sheet', 'sign-sheet', 'doc-pick-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'rk-fleet-sheet', 'admin-sheet', 'rk-fb-sheet', 'guide-sheet', 'qimg-sheet', 'loc-sheet', 'dsp-sheet', 'doc-img-sheet', 'bf-guide-sheet', 'rk-now-sheet'];      /* v535 — 안내·서류 창은 2분 */
       for (var i = 0; i < longIds.length; i++) {
         var el = document.getElementById(longIds[i]);
-        if (el && !el.hidden) return 60000;
+        if (el && !el.hidden) return 120000;
       }
       var consentEl = document.getElementById('consent-sheet');
-      if (consentEl && !consentEl.hidden) return 60000;
+      if (consentEl && !consentEl.hidden) return 120000;
     } catch (e) {}
-    return 15000;
+    return 30000;                                   /* v535 — 15초 → 30초 */
   }
 
   function rkResetIdleHome() {
@@ -48201,7 +48837,9 @@ updateReportPreview();
       try {
         var inChat = (typeof rkView !== 'undefined' && rkView === 'chat') || document.body.classList.contains('chatting');
         var hasSheet = !!document.querySelector('[role="dialog"]:not([hidden]), .call-ask:not([hidden])');
-        if (!inChat && !hasSheet) return;
+        var menuOpen = document.body.classList.contains('bf-panel-open');      /* v535 — 메뉴판도 한 단계 */
+        var secOpen = (typeof rkView !== 'undefined' && (rkView === 'panel' || rkView === 'map'));
+        if (!inChat && !hasSheet && !menuOpen && !secOpen) return;
         var busyTts = (typeof rkTts !== 'undefined' && rkTts && rkTts.on);
         var busyMic = (typeof rkRtActive !== 'undefined' && rkRtActive) || (typeof rkRtInAction !== 'undefined' && rkRtInAction) || (typeof window._rkRtPending !== 'undefined' && window._rkRtPending > 0) || (typeof listening !== 'undefined' && listening) || (typeof rkChatAskWait !== 'undefined' && rkChatAskWait) || (typeof fbHold !== 'undefined' && fbHold);   /* v478 — 피드백 음성 입력 중에는 창을 닫지 않는다 */
         var ae = document.activeElement;
@@ -48213,10 +48851,31 @@ updateReportPreview();
         rkSaveChatHist();
         rkSaveFormDrafts();
         try { if (typeof stopSpeaking === 'function') stopSpeaking(); } catch (e0) {}
-        try { if (typeof rkCloseOtherSheets === 'function') rkCloseOtherSheets(''); } catch (e1) {}
-        try {
-          document.querySelectorAll('[role="dialog"]:not([hidden])').forEach(function (d) { d.hidden = true; });
-        } catch (e1b) {}
+        /* v535 — 한 번에 첫 화면으로 가지 않고 **한 단계만** 물러난다 (3 → 2 → 1).
+           창·메뉴판·섹션이 아직 남아 있으면 다음 대기 시간 뒤에 또 한 칸 닫는다. */
+        var moved = false;
+        try { if (typeof rkMapFullExit === 'function' && rkMapFullExit()) moved = true; } catch (eM0) {}
+        if (!moved) {
+          try { if (typeof rkCloseTopOverlay === 'function' && rkCloseTopOverlay()) moved = true; } catch (eM1) {}
+        }
+        if (!moved) {
+          try {
+            if (typeof rkView !== 'undefined' && (rkView === 'panel' || rkView === 'map')) {
+              try { if (typeof rkBack === 'function') rkBack(); else rkApplyView('home'); } catch (eM2) {}
+              moved = true;
+            }
+          } catch (eM3) {}
+        }
+        if (!moved) {
+          try {
+            if (document.body.classList.contains('bf-panel-open')) {
+              try { toggleBelowFold(false, true); } catch (eM4) {}
+              moved = true;
+            }
+          } catch (eM5) {}
+        }
+        if (moved) { rkResetIdleHome(); return; }          /* 다음 단계는 다음 대기 시간 뒤에 */
+        /* 남은 것이 대화뿐이면 첫 화면으로 */
         try { if (typeof rkDropChat === 'function') rkDropChat(); } catch (e2) {}
         try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e3) { window.scrollTo(0, 0); }
       } catch (eAll) {}
@@ -48307,6 +48966,63 @@ function docPickRun(kind) {
   if (kind === 'consent') { openConsent(); return; }
   try { openCalculator(); } catch (e) {}
   if (window.__rkStat) { try { window.__rkStat('docpick_calc', '요금'); } catch (e) {} }
+}
+/* v535 — 안내 카드 3번: 표준요금계산서를 열고 사업자 정보 입력 패널(#calc-biz-bar)을 펼쳐 그 자리로 */function rkDocBizOpen() {
+  try { openCalculator(); } catch (e) {}
+  setTimeout(function () {
+    var d = calcGet('calc-biz-bar');
+    if (!d) return;
+    try { rkBizPushHist(); } catch (e0) {}
+    try { bizFillOne('bz2-', bizLoad() || {}); } catch (e1) {}
+    try { d.open = true; } catch (e2) {}
+    calcScrollTo(d, 'start');
+  }, 360);
+}
+/* ── v535 — 4번: 작성된 이미지 보기 · 공유 (계산서 | 동의서 고르기) ── */
+function openDocImgPick() {
+  var box = cnEl('doc-img-sheet');
+  if (!box) return;
+  try { rkCloseOtherSheets(''); } catch (e) {}
+  box.hidden = false;
+  if (window.__rkStat) { try { window.__rkStat('docimg_open', '문서'); } catch (e) {} }
+}
+function closeDocImgPick() {
+  var b = cnEl('doc-img-sheet');
+  if (b) b.hidden = true;
+}
+/* 계산서에 아직 아무것도 적지 않았는지 — 기본값(1구간·10km) 그대로면 '작성된 내역 없음'으로 본다 */
+function rkCalcHasDraft() {
+  function v(id) { var e = calcGet(id); return e ? String(e.value || '').replace(/^\s+|\s+$/g, '') : ''; }
+  if (v('c-model') || v('c-car') || v('c-route') || v('c-note')) return true;
+  if (v('c-km') && v('c-km') !== '10') return true;
+  if (v('c-sec') && v('c-sec') !== '1') return true;
+  if (v('c-load') && v('c-load') !== '0') return true;
+  var chk = ['c-night', 'c-holi', 'c-special', 'c-eq-crane', 'c-eq-win', 'c-dolly'], i;
+  for (i = 0; i < chk.length; i++) { var c = calcGet(chk[i]); if (c && c.checked) return true; }
+  return false;
+}
+function docImgRun(kind) {
+  closeDocImgPick();
+  if (kind === 'consent') {
+    var has = false;
+    try {
+      has = !!(cnVal('cn-car') || cnVal('cn-owner') || cnVal('cn-place')
+        || (typeof cnSigCanvas !== 'undefined' && cnSigCanvas));
+    } catch (e) {}
+    setTimeout(function () {
+      try { openConsent(); } catch (e0) {}
+      if (has) setTimeout(function () { try { consentPngOpen('save'); } catch (e1) {} }, 900);
+      else { try { setToast('아직 작성된 구난동의서가 없어요. 사고 차량·차주를 적고 서명을 받은 뒤 이미지로 만들 수 있습니다.'); } catch (e2) {} }
+    }, 60);
+    return;
+  }
+  var draft = false;
+  try { draft = rkCalcHasDraft(); } catch (e) {}
+  setTimeout(function () {
+    try { openCalculator(); } catch (e0) {}
+    if (draft) setTimeout(function () { try { calcShowPreview('save'); } catch (e1) {} }, 1000);
+    else { try { setToast('아직 작성된 계산서가 없어요. 차종·거리를 넣으면 그 자리에서 이미지로 만들어 드립니다.'); } catch (e2) {} }
+  }, 60);
 }
 
 /* ── 구난동의서 열기 ── */
@@ -56799,6 +57515,7 @@ function flSaveJson(key, val) { try { localStorage.setItem(key, JSON.stringify(v
 
 /* ── 서버 호출 ─────────────────────────────────────────────────────────── */
 function flApi(path, body) {
+  if (rkFlDemo) return Promise.resolve({ok: false, data: {error: 'demo'}});   /* 체험 모드 — 서버 호출 0건 */
   var opt = { method: body ? 'POST' : 'GET', cache: 'no-store', headers: {} };
   var ctl = null;
   if (body) {
@@ -56932,6 +57649,45 @@ function flTab(t) {
   flE('fl-pane-new').hidden = rkFl.tab !== 'new';
 }
 
+/* ══ v535 — 체험용 샘플 모드 (회사 코드·PIN 없이 둘러보기, 서버 호출 0건 · 저장 안 됨) ══ */
+var rkFlDemo = false;
+var FL_DEMO_VEHICLES = [
+  {no: '12가3456', model: '5톤 카고', driver: '김기사', phone: '010-0000-0001', memo: '샘플 · 서울 → 인천'},
+  {no: '34나5678', model: '1톤 탑차', driver: '이기사', phone: '010-0000-0002', memo: '샘플 · 수원 · 택배'},
+  {no: '56다7890', model: '대형렉카', driver: '박기사', phone: '010-0000-0003', memo: '샘플 · 경기 남부'}
+];
+function flDemoOpen() {
+  rkFlDemo = true;
+  rkFl.token = '';                       /* 서버 세션 없음 — flApi 가 곧바로 돌려보낸다 */
+  rkFl.code = 'SAMPLE';
+  rkFl.name = '샘플 물류 (체험용)';
+  rkFl.manager = '홍길동';
+  rkFl.managerPhone = '010-0000-0000';
+  rkFl.vehicles = FL_DEMO_VEHICLES.map(function (v) {
+    return {no: v.no, model: v.model, driver: v.driver, phone: v.phone, memo: v.memo};
+  });
+  rkFl.updated = '샘플 · 저장 안 됨';
+  rkFl.show = RK_FL_SHOW;
+  rkFl.cur = null;
+  rkFl.req = null;
+  var bn = flE('fl-demo-banner');
+  if (bn) bn.hidden = false;
+  flView('main');
+  flPaintHead();
+  flRender();
+  try { setToast('체험용 샘플입니다. 실제 회사 데이터와 분리되고 아무것도 저장되지 않습니다.'); } catch (e) {}
+}
+function flDemoExit() {
+  rkFlDemo = false;
+  rkFl.vehicles = [];
+  rkFl.cur = null;
+  rkFl.req = null;
+  var bn = flE('fl-demo-banner');
+  if (bn) bn.hidden = true;
+  flView('login');
+  try { setToast('체험용 샘플을 나왔습니다. 회사 코드와 PIN으로 실제 회사 공간을 열 수 있습니다.'); } catch (e) {}
+}
+
 /* ── 회사 공간 열기 / 만들기 / 나가기 ─────────────────────────────────── */
 function flJoin() {
   if (rkFl.busy) return;
@@ -56985,6 +57741,7 @@ function flCreate() {
   });
 }
 function flLogout() {
+  if (rkFlDemo) { flDemoExit(); return; }        /* 체험 모드에서는 샘플만 닫는다 */
   flSessClear();
   rkFl.token = '';
   rkFl.vehicles = [];
