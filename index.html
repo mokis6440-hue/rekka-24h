@@ -13140,6 +13140,28 @@
     font-family: inherit; font-size: 12.5px; font-weight: 700; color: #0f172a;
   }
   .drv-f input:focus { outline: 2px solid #86efac; outline-offset: 1px; }
+  /* v526 — 주력 차종·톤수 · 보유 대수 · 주요 장비 · 시·도 — 운행차량 정보를 칸으로 분리 */
+  .drv-f select {
+    width: 100%; box-sizing: border-box; min-width: 0; padding: 8px 9px;
+    border: 1.3px solid #cbd5e1; border-radius: 10px; background: #fff;
+    font-family: inherit; font-size: 12.5px; font-weight: 700; color: #0f172a;
+  }
+  .drv-req { display: inline-block; padding: 1px 5px; border-radius: 999px; background: #fee2e2; color: #b91c1c; font-size: 9px; font-weight: 900; }
+  .drv-vchips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-top: -2px; }
+  .drv-vchips button {
+    padding: 5px 8px; border-radius: 999px; border: 1.3px solid #cbd5e1; background: #fff;
+    font-family: inherit; font-size: 10.5px; font-weight: 900; color: #334155; cursor: pointer; white-space: nowrap;
+  }
+  .drv-vchips button.on { border-color: #0369a1; background-image: linear-gradient(#e0f2fe, #bae6fd); color: #075985; }
+  .drv-vchips button:active { transform: translateY(1px); }
+  /* v526 — 🛡️ 자격·보험 증빙 체크(운송사업허가 · 화물운송종사자격증 · 배상책임보험) */
+  .drv-qual { margin-top: 9px; padding: 8px 9px 9px; border-radius: 12px; border: 1.4px dashed #6ee7b7; background: #f0fdf4; }
+  .drv-qual-h { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; font-size: 11px; font-weight: 900; color: #065f46; letter-spacing: -.2px; }
+  .drv-qual-h i { font-style: normal; font-size: 9.5px; font-weight: 700; color: #047857; }
+  .drv-qual-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .drv-q { display: flex; align-items: center; gap: 4px; padding: 6px 9px; border-radius: 999px; border: 1.4px solid #bbf7d0; background: #fff; font-size: 11px; font-weight: 900; color: #065f46; cursor: pointer; letter-spacing: -.2px; }
+  .drv-q input { width: 15px; height: 15px; margin: 0; accent-color: #059669; }
+  .drv-q.on { border-color: #059669; background-image: linear-gradient(#dcfce7, #bbf7d0); color: #065f46; }
   /* v516 — 🏷️ 세부 업종(소분류) 1탭 선택 칩 */
   .drv-subcat { margin-top: 9px; padding: 8px 9px 9px; border-radius: 12px; border: 1.4px dashed #93c5fd; background: #f0f9ff; }
   .drv-subcat[hidden] { display: none !important; }
@@ -13703,9 +13725,52 @@
   #admin-sheet #adm-list { max-height: none !important; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
   #admin-sheet .cr-tab { font-size: 11.5px; padding: 8px 2px; letter-spacing: -0.5px; }
   /* ══ v523 — 💰 정산 탭 · 📸 현장 사진 썸네일 ══ */
-  #adm-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin: 4px 0 10px; }
+  /* v526 — 📋 명부 탭이 7번째로 늘어 한 줄에 7개는 좁아 4칸 × 2줄로 나눈다 */
+  #adm-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin: 4px 0 10px; }
   #adm-tabs .cr-tab { font-size: 10.5px; padding: 8px 1px; letter-spacing: -0.6px; white-space: nowrap; }
+  #adm-tabs .cr-tab#adm-t-mng.on { border-color: #0f766e; background-image: linear-gradient(#f0fdfa, #ccfbf1); color: #0f766e; box-shadow: inset 0 0 0 1px rgba(15, 118, 110, .18); }
   #adm-tabs .cr-tab#adm-t-settle.on { border-color: #b45309; background-image: linear-gradient(#fffbeb, #fef3c7); color: #92400e; box-shadow: inset 0 0 0 1px rgba(180, 83, 9, .18); }
+  /* ══ v526 — 📋 명부(업체·기사 네트워크 명부) — 규모 요약 · 업종/지역 필터 · 카드 · CSV ══ */
+  .adm-mng { display: flex; flex-direction: column; gap: 7px; }
+  .adm-mng-sum { padding: 11px 12px; border-radius: 13px; border: 1.6px solid #99f6e4; background-image: linear-gradient(#f0fdfa, #ecfeff); }
+  .adm-mng-sum-h { display: flex; align-items: baseline; gap: 6px; }
+  .adm-mng-sum-h b { font-size: 13px; font-weight: 900; color: #0f766e; letter-spacing: -.3px; }
+  .adm-mng-sum-h span { margin-left: auto; font-size: 10px; font-weight: 900; color: #0d9488; }
+  .adm-mng-big { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .adm-mng-big div { padding: 8px 9px; border-radius: 11px; background: #fff; border: 1.3px solid #ccfbf1; text-align: center; }
+  .adm-mng-big b { display: block; font-size: 20px; font-weight: 900; color: #0f766e; letter-spacing: -.6px; line-height: 1.15; }
+  .adm-mng-big span { display: block; margin-top: 1px; font-size: 10px; font-weight: 800; color: #64748b; }
+  .adm-mng-dist { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+  .adm-mng-dist i { font-style: normal; padding: 3px 7px; border-radius: 999px; background: #fff; border: 1px solid #e2e8f0; font-size: 10px; font-weight: 900; color: #334155; }
+  .adm-mng-dist i b { font-weight: 900; color: #0f766e; }
+  .adm-mng-cap { margin-top: 7px; font-size: 10px; font-weight: 800; color: #0d9488; line-height: 1.5; }
+  .adm-mng-fh { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 900; color: #475569; }
+  .adm-mng-fh span { margin-left: auto; font-size: 9.5px; font-weight: 800; color: #94a3b8; }
+  .adm-mng-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .adm-mng-chips button { padding: 6px 9px; border: 1.3px solid #cbd5e1; border-radius: 999px; background: #fff; font-family: inherit; font-size: 11px; font-weight: 900; color: #334155; cursor: pointer; letter-spacing: -.3px; white-space: nowrap; }
+  .adm-mng-chips button.on { border-color: #0f766e; background-image: linear-gradient(#f0fdfa, #ccfbf1); color: #0f766e; }
+  .adm-mng-chips button em { font-style: normal; margin-left: 3px; font-size: 9.5px; color: #64748b; }
+  .adm-mng-q { display: flex; gap: 5px; }
+  .adm-mng-q input { flex: 1 1 auto; min-width: 0; padding: 9px 11px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-family: inherit; font-size: 12.5px; font-weight: 800; color: #0f172a; }
+  .adm-mng-q button { flex: 0 0 auto; padding: 0 11px; border: 1.4px solid #cbd5e1; border-radius: 10px; background: #f8fafc; font-family: inherit; font-size: 11px; font-weight: 900; color: #475569; cursor: pointer; }
+  .adm-mng-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .adm-mng-acts button { padding: 10px 4px; border: none; border-radius: 10px; font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer; letter-spacing: -.4px; }
+  .adm-mng-acts .cp { background-image: linear-gradient(#0f766e, #115e59); color: #fff; }
+  .adm-mng-acts .csv { background-image: linear-gradient(#2563eb, #1d4ed8); color: #fff; }
+  .adm-mng-n { font-size: 10.5px; font-weight: 900; color: #64748b; }
+  .adm-mng-card { border: 1.5px solid #cbd5e1; border-radius: 12px; background: #fff; overflow: hidden; }
+  .adm-mng-ch { display: flex; align-items: flex-start; gap: 6px; padding: 10px 11px 8px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+  .adm-mng-cn { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .adm-mng-cn b { font-size: 13px; font-weight: 900; color: #0f172a; letter-spacing: -.3px; }
+  .adm-mng-cn span { font-size: 10.5px; font-weight: 800; color: #475569; }
+  .adm-mng-bdg { flex: 0 0 auto; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 900; color: #fff; white-space: nowrap; }
+  .adm-mng-cb { padding: 8px 11px 10px; display: flex; flex-direction: column; gap: 3px; }
+  .adm-mng-l { display: flex; gap: 5px; font-size: 11px; font-weight: 800; color: #334155; line-height: 1.5; }
+  .adm-mng-l em { flex: 0 0 auto; font-style: normal; width: 38px; color: #94a3b8; font-size: 10px; font-weight: 900; padding-top: 1px; }
+  .adm-mng-l span { flex: 1 1 auto; min-width: 0; word-break: break-all; }
+  .adm-mng-flag { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+  .adm-mng-flag i { font-style: normal; padding: 2px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 900; background: #f1f5f9; color: #64748b; }
+  .adm-mng-flag i.y { background: #dcfce7; color: #15803d; }
   .adm-stl-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 8px; }
   .adm-stl-sub button { padding: 10px 6px; border: 1.5px solid #cbd5e1; border-radius: 11px; background: #f8fafc; font-family: inherit; font-size: 12px; font-weight: 900; color: #334155; cursor: pointer; letter-spacing: -.4px; }
   .adm-stl-sub button.on { border-color: #1d4ed8; background-image: linear-gradient(#eff6ff, #dbeafe); color: #1e3a8a; }
@@ -14408,6 +14473,18 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico">📄</span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v526-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#f0fdfa;border:1.5px solid #99f6e4;">
+            <b style="font-size:13.5px;color:#0f766e;">🆕 2026-12-12 최신 기능 (v526)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>🚛 출동기사 가입 — 업종 정확 분류</b> — 대분류(렉카·견인 / 구난·특수 / 탁송·캐리어 / 출장빵구·타이어 / 출장정비 / 공업사·정비소 / 폐차장 …)를 고르면 <b>세부 업종</b> 칩이 뜨고, <b>대분류·세부 업종·차량번호·주력 차종·톤수</b>를 채워야 저장됩니다.</li>
+              <li><b>🚚 운행차량 정보 칸 분리</b> — 차량번호 · 보유 대수(기본 1대) · 주력 차종·톤수(1톤~25톤·크레인·셀프) · 주요 장비·특장(윈치·붐·언더리프트·어부바) · 주 활동 지역(시·도 + 시·군·구)을 따로 저장합니다.</li>
+              <li><b>📋 관리자 [📋 명부] 탭 (일곱 번째)</b> — 총 등록 인원·운행차량 합계·업종 대분류별·지역별 분포를 한 화면에 모으고, 업종·지역·검색 필터와 명부 카드를 봅니다. <b>[📄 제휴용 명부 복사]·[📥 CSV 내보내기]</b>는 계좌번호 같은 금융정보를 자동으로 빼고 상호·업종·지역·차량·연락처만 담습니다.</li>
+              <li><b>🛡️ 자격·보험 증빙 체크</b> — 가입할 때 <b>운송사업허가(영업용) · 화물운송종사자격증 · 배상책임보험 가입</b>을 체크해 저장하고, [📋 명부]의 규모 요약·카드·제휴용 복사·CSV 에 보유 현황으로 함께 나옵니다.</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v522-block">
           <div style="padding:12px 13px;border-radius:12px;background:#ecfeff;border:1.5px solid #67e8f9;">
@@ -15733,7 +15810,8 @@ var RK_GUIDE_105 = [
   ['법인·관리', '💰 정산 · 자동 알림 (업체 청구 / 기사 지급 · 지급완료 결재)', '관리자 [💰 정산] 탭에서 출동·배차 건마다 업체 청구(공급가+부가세 10%)와 기사 지급(지급액−수수료=실지급액)을 계산합니다. [🚚 지급완료(결재)]를 누르면 기사님 화면에 💸 정산 완료 배너가 뜨고, 문자·메일로 세금계산서 발행을 부탁합니다. 도해 그림과 순서를 보여 드립니다.', 'bf:settle'],
   ['법인·관리', '📸 기사 현장 사진 → 거래처 ERP · 관리자 창에서 확인', '기사님이 위치공유 링크(?flshare=1)에서 차량·현장·기타 사진을 올리면 서버에 회사코드·차량번호별로 저장됩니다. 거래처 ERP는 items[].photos(썸네일)와 /api/fleet/photo(원본)로 받고, 사장님 관리자 창 ERP·배차내역·정산 카드에서도 썸네일·확대로 봅니다.', 'bf:drvphoto'],
   ['법인·관리', '📧 이메일 · 🏦 계좌(사업자/일반) 등록 — 정산 입금·세금계산서', '출동업체 등록의 출동회원 칸에서 계좌 구분(사업자/일반)·은행·계좌번호·예금주와 세금계산서 이메일을 넣고, 법인·물류는 회사 정보에 이메일을 저장합니다. 정산 탭에서 [📋 계좌 복사]로 바로 입금합니다. 계좌·이메일은 사장님만 봅니다.', 'bf:mailbank'],
-  ['법인·관리', '🔐 관리자 6탭 — 사고제보 · 출동업체 · 배차내역 · ERP · 🛡️ 전국관제 · 💰 정산', '앱 맨 아래 [🔐 렉카연대 관리자]에 4984를 한 번 넣으면 여섯 탭(마지막 💰 정산)이 열립니다. [🛡️ 전국관제] 탭에서 전국 17개 시·도 인원·업종 필터·관제 지도·강제 제어를 관리자 창 안에서 그대로 씁니다(지도 [🔍 크게 보기]로 전체화면).', 'fn:openAdminSheet'],
+  ['법인·관리', '🔐 관리자 7탭 — 사고제보 · 출동업체 · 배차내역 · ERP · 🛡️ 전국관제 · 💰 정산 · 📋 명부', '앱 맨 아래 [🔐 렉카연대 관리자]에 4984를 한 번 넣으면 일곱 탭이 열립니다. [🛡️ 전국관제] 탭에서 전국 17개 시·도 인원·업종 필터·관제 지도·강제 제어를 관리자 창 안에서 그대로 씁니다(지도 [🔍 크게 보기]로 전체화면). [📋 명부] 탭에서는 네트워크 규모(인원·운행차량·업종·지역 분포)와 업체·기사 명부를 한눈에 보고 보험사 제휴용으로 복사·CSV 내보내기를 합니다.', 'fn:openAdminSheet'],
+  ['법인·관리', '📋 명부 — 보험사·물류 제휴용 네트워크 규모 · 명부 내보내기', '관리자 창 [📋 명부] 탭 위쪽에 총 등록 업체·기사 수, 운행차량 합계 대수, 업종 대분류별·지역(시·도)별 분포, 🛡️ 자격·보험(운송사업허가·화물운송종사자격증·배상책임보험) 보유 인원이 모입니다. 아래에서 업종 대분류→세부 업종, 지역, 검색으로 좁혀 카드(상호·대표자·업종 배지·지역·차종·톤수·차량번호·보유대수·특장·연락처·사업자번호·계좌/이메일·자격·보험)로 보고, [📄 제휴용 명부 복사]·[📥 CSV 내보내기]로 계좌번호를 뺀 명부를 바로 제출합니다.', 'fn:rkMngOpen'],
   ['대화·음성', '🗣️ 앱 사용법을 말로 물어보기 (화면 + 음성 설명)', '“카메라 실행방법 알려줘”·“모임방 어떻게 써?”·“ERP 연동이 뭐야?”·“우리 앱 사용법 알려줘”처럼 물으면 그 기능의 사용방법 카드를 띄우고 소리로 또렷하게 설명합니다. 글로 적어 물어도 똑같이 안내합니다.', 'ask:카메라 실행방법 알려줘'],
   ['법인·관리', '🔌 ERP 실시간 위치 API (물류사 시스템 연동)', '관리자 창 [🔌 ERP] 탭에서 GET /api/fleet/locations?key=4984&comp=회사코드 주소와 cURL·JavaScript 예제를 복사해 물류사 ERP에 붙입니다. 소속 기사 ID·이름·차량번호·위도/경도·수신 시각·출동 상태가 JSON으로 나옵니다.', 'fn:rkErpOpen'],
   ['위치', '👨‍👩‍👧‍👦 가족·모임 위치 — 메뉴판 타일', '메뉴판의 [👨‍👩‍👧‍👦 가족·모임 위치] 타일을 누르면 가족·모임 안심 위치 창이 열립니다. 방 만들기·초대 링크·지도·약속 장소를 한 화면에서 씁니다.', 'fn:rkGrpOpen'],
@@ -16671,6 +16749,8 @@ function bfgFeedback() {
         <button type="button" class="cr-tab" id="adm-t-erp" onclick="admTab('erp')">🔌 ERP</button>
         <button type="button" class="cr-tab" id="adm-t-obs" onclick="admTab('obs')">🛡️ 전국관제</button>
         <button type="button" class="cr-tab" id="adm-t-settle" onclick="admTab('settle')">💰 정산</button>
+        <!-- v526 — 📋 명부 : 업체·기사 네트워크 규모·업종·운행차량·지역 명부 (보험사·물류 제휴 제출용) -->
+        <button type="button" class="cr-tab" id="adm-t-mng" onclick="admTab('mng')">📋 명부</button>
       </div>
       <div id="adm-list" style="display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;padding-bottom:6px;"></div>
       <button type="button" onclick="admLogout()" style="margin-top:8px;width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">🔒 잠그기 (키 지우기)</button>
@@ -17357,9 +17437,37 @@ function bfgFeedback() {
         </div>
         <div class="drv-state" id="pt-drv-state"><i aria-hidden="true"></i><span id="pt-drv-state-tx">위치공유 꺼둠 (미전송)</span></div>
         <div class="drv-fields">
-          <label class="drv-f" for="pt-vehicle-no">차량번호<input id="pt-vehicle-no" type="text" maxlength="16" placeholder="예) 00가0000" oninput="prtDrvSync('truck')"></label>
-          <label class="drv-f" for="pt-equip">보유 장비 · 톤수<input id="pt-equip" type="text" maxlength="40" placeholder="예) 대형렉카 10t" oninput="prtSubAutoFrom()"></label>
-          <label class="drv-f wide" for="pt-drv-area">출동 가능 지역<input id="pt-drv-area" type="text" maxlength="50" placeholder="예) 경기 안산·시흥·화성 / 전국" oninput="prtDrvSync('area')"></label>
+          <label class="drv-f" for="pt-vehicle-no">차량번호 <span class="drv-req">필수</span><input id="pt-vehicle-no" type="text" maxlength="16" placeholder="예) 00가0000" oninput="prtDrvSync('truck')"></label>
+          <label class="drv-f" for="pt-vcnt">보유 차량 대수<input id="pt-vcnt" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" placeholder="1" oninput="prtDrvSync('vcnt')"></label>
+          <label class="drv-f wide" for="pt-vclass">주력 차종·톤수 <span class="drv-req">필수</span><input id="pt-vclass" type="text" maxlength="24" list="pt-vclass-list" autocomplete="off" placeholder="예) 5톤 · 11톤 · 셀프 · 크레인" oninput="prtVclassSync();prtSubAutoFrom()"></label>
+          <datalist id="pt-vclass-list">
+            <option value="1톤"></option><option value="2.5톤"></option><option value="3.5톤"></option><option value="5톤"></option>
+            <option value="8.5톤"></option><option value="11톤"></option><option value="14톤"></option><option value="15톤"></option>
+            <option value="25톤"></option><option value="크레인"></option><option value="셀프"></option><option value="대형"></option>
+          </datalist>
+          <div class="drv-vchips" id="pt-vclass-row" role="group" aria-label="주력 차종·톤수 빠른 선택"></div>
+          <label class="drv-f wide" for="pt-equip">주요 장비 · 특장<input id="pt-equip" type="text" maxlength="40" autocomplete="off" placeholder="예) 윈치 · 붐 · 언더리프트 · 어부바" oninput="prtEquipSync();prtSubAutoFrom()"></label>
+          <div class="drv-vchips" id="pt-equip-row" role="group" aria-label="주요 장비 빠른 선택"></div>
+          <!-- ══ v526 — 🛡️ 자격·보험 증빙 (보험사·물류 제휴 심사용) ══ -->
+          <div class="drv-qual" id="pt-qual-box">
+            <div class="drv-qual-h">🛡️ 자격·보험 증빙 <i>보험사·물류 제휴 심사에 그대로 쓰입니다</i></div>
+            <div class="drv-qual-row">
+              <label class="drv-q" for="pt-q-permit"><input type="checkbox" id="pt-q-permit" onchange="prtQualSync()"><span>운송사업허가(영업용)</span></label>
+              <label class="drv-q" for="pt-q-cert"><input type="checkbox" id="pt-q-cert" onchange="prtQualSync()"><span>화물운송종사자격증</span></label>
+              <label class="drv-q" for="pt-q-liab"><input type="checkbox" id="pt-q-liab" onchange="prtQualSync()"><span>배상책임보험 가입</span></label>
+            </div>
+            <p class="drv-note">📋 체크한 내용은 사장님 관리자 창 <b>[📋 명부]</b>의 규모 요약·명부 카드·제휴용 복사·CSV 에 함께 들어갑니다. 증빙 서류 사본은 따로 보관해 주세요.</p>
+          </div>
+          <label class="drv-f" for="pt-region">주 활동 지역 (시·도)
+            <select id="pt-region" onchange="prtDrvSync('region')">
+              <option value="">고르기</option><option value="서울">서울</option><option value="경기">경기</option><option value="인천">인천</option>
+              <option value="강원">강원</option><option value="충북">충북</option><option value="충남">충남</option><option value="대전">대전</option>
+              <option value="세종">세종</option><option value="전북">전북</option><option value="전남">전남</option><option value="광주">광주</option>
+              <option value="경북">경북</option><option value="경남">경남</option><option value="대구">대구</option><option value="울산">울산</option>
+              <option value="부산">부산</option><option value="제주">제주</option><option value="전국">전국</option>
+            </select>
+          </label>
+          <label class="drv-f" for="pt-drv-area">시·군·구<input id="pt-drv-area" type="text" maxlength="40" autocomplete="off" placeholder="예) 안산·시흥·화성" oninput="prtDrvSync('area')"></label>
         </div>
         <!-- ══ v516 — 세부 업종(소분류) 1탭 선택 — 대표님 관제 필터와 그대로 매칭된다 ══ -->
         <div class="drv-subcat" id="pt-subcat-box" hidden>
@@ -41463,6 +41571,9 @@ function rkRegsAutoKind(rec) {
 function rkRegsFixKind(rec) {
   if (!rec) return rec;
   try {
+    /* v526 — 세부 업종(소분류)을 직접 고른 출동회원은 그 분류를 그대로 둔다(글자 추측으로 덮어쓰지 않는다) */
+    if (String(rec.subcat || '').trim()) return rec;
+    if (rec.isDriver && /렉카|레카|견인|구난|탁송|타이어|빵구|빵꾸|정비|공업사|폐차|특장|크레인/.test(String(rec.kind || ''))) return rec;
     var auto = rkRegsAutoKind(rec);
     if (!auto) return rec;
     var cur = String(rec.kind || '').trim();
@@ -48553,7 +48664,7 @@ try { window.admReload = admReload; } catch (eAR) {}
 
 function admTab(which) {
   admState.tab = which || 'tip';
-  var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle'];
+  var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle', 'mng'];
   for (var i = 0; i < ts.length; i++) {
     var b = custE('adm-t-' + ts[i]);
     if (b) b.classList.toggle('on', ts[i] === admState.tab);
@@ -48744,6 +48855,7 @@ function admLoad() {
   if (tabNow === 'erp') { try { dspEmbedHost(false); } catch (eErp0) {} admErpRender(list); return; }
   if (tabNow === 'obs') { try { admObsStart(list); } catch (eObs0) { list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">전국 관제를 열지 못했습니다.</div>'; } return; }
   if (tabNow === 'settle') { try { dspEmbedHost(false); } catch (eSt0) {} admSettleRender(list); return; }
+  if (tabNow === 'mng') { try { dspEmbedHost(false); } catch (eMng0) {} admMngRender(list); return; }
   try { if (typeof dspEmbedHost === 'function') dspEmbedHost(false); } catch (eOut) {}
   list.innerHTML = '<div style="padding:16px;text-align:center;color:#64748b;font-weight:800;">불러오는 중…</div>';
   var ep = admState.tab === 'prt' ? '/api/partner/list'
@@ -48759,6 +48871,8 @@ function admLoad() {
       if (!d) return;
       if (admState.tab !== tabNow) return;   /* v520 — 탭을 바꾼 뒤 늦게 온 옛 목록이 덮어쓰지 않게 */
       var items = (d && d.items) ? d.items : [];
+      /* v526 — 📋 명부 탭이 같은 목록을 다시 받지 않도록 여기서 한 번 담아 둔다(KV 절약) */
+      if (tabNow === 'prt') { try { admMng.items = items.map(admMngNorm); admMng.at = Date.now(); admMng.err = ''; } catch (eMngCache) {} }
       var prtTop = (admState.tab === 'prt') ? admPrtShortcutHtml() : '';
       if (!items.length) {
         list.innerHTML = prtTop + '<div style="padding:18px;text-align:center;color:#94a3b8;font-weight:800;">아직 접수된 내역이 없습니다.</div>';
@@ -48802,6 +48916,351 @@ function admLoad() {
       list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">불러오기에 실패했습니다.</div>';
     });
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v526 — 📋 명부 (출동 업체·기사 네트워크 명부)
+   · 보험사·물류 제휴 증빙용 규모 요약 — 총 등록 인원 · 총 운행차량 · 업종 분포 · 지역 분포
+   · 업종 대분류/세부 업종 · 지역(시·도) · 검색 필터 + 명부 카드(차종·톤수·차량번호·대수·특장·연락처·사업자번호)
+   · [📄 제휴용 명부 복사] · [📥 CSV 내보내기] — 계좌 등 금융정보는 자동 제외
+   · KV 절약 — 이미 불러온 /api/partner/list 결과를 그대로 재사용하고, [🔄]를 눌렀을 때만 다시 받는다.
+   ══════════════════════════════════════════════════════════════════════════ */
+var admMng = { items: [], at: 0, busy: 0, err: '', el: null, st: { cat: '', sub: '', reg: '', q: '' } };
+var ADM_MNG_REGIONS = ['서울', '경기', '인천', '강원', '충북', '충남', '대전', '세종', '전북', '전남', '광주', '경북', '경남', '대구', '울산', '부산', '제주'];
+/* 시·도 판별 — 경기 광주시가 광주광역시로 잡히지 않게 경기를 먼저 본다(서버와 같은 규칙) */
+var ADM_MNG_REG_RULES = [
+  ['서울', /서울/], ['부산', /부산/], ['대구', /대구/], ['인천', /인천/], ['울산', /울산/], ['세종', /세종/],
+  ['경기', /경기|수원|성남|고양|용인|부천|안산|안양|남양주|화성|평택|의정부|시흥|파주|김포|광명|군포|하남|오산|이천|안성|구리|포천|양주|동두천|과천|여주|연천|가평|양평|광주시/],
+  ['강원', /강원|춘천|원주|강릉|속초|삼척|동해|태백|홍천|횡성|영월|평창|정선|철원|화천|양구|인제|양양/],
+  ['충북', /충북|충청북도|청주|충주|제천|보은|옥천|영동|증평|진천|괴산|음성|단양/],
+  ['충남', /충남|충청남도|천안|공주|보령|아산|서산|논산|계룡|당진|금산|부여|서천|청양|홍성|예산|태안/],
+  ['대전', /대전/],
+  ['전북', /전북|전라북도|전주|군산|익산|정읍|남원|김제|완주|진안|무주|장수|임실|순창|고창|부안/],
+  ['전남', /전남|전라남도|목포|여수|순천|나주|광양|담양|곡성|구례|고흥|보성|화순|장흥|강진|해남|영암|무안|함평|영광|장성|완도|진도|신안/],
+  ['광주', /광주/],
+  ['경북', /경북|경상북도|포항|경주|김천|안동|구미|영주|영천|상주|문경|경산|군위|의성|청송|영양|영덕|청도|고령|성주|칠곡|예천|봉화|울진|울릉/],
+  ['경남', /경남|경상남도|창원|진주|통영|사천|김해|밀양|거제|양산|의령|함안|창녕|남해|하동|산청|함양|거창|합천/],
+  ['제주', /제주|서귀포/]
+];
+function admMngRegionOf(r) {
+  if (!r) return '';
+  var t = [r.area, r.addr].filter(Boolean).join(' ');
+  if (!t) return '';
+  for (var i = 0; i < ADM_MNG_REG_RULES.length; i++) {
+    if (ADM_MNG_REG_RULES[i][1].test(t)) return ADM_MNG_REG_RULES[i][0];
+  }
+  return '';
+}
+/* 서버 기록(출동업체 저장소) → 명부 한 줄 */
+function admMngNorm(it) {
+  it = it || {};
+  var r = {
+    id: String(it.id || ''), name: String(it.name || ''), ceo: String(it.ceo || ''), mgr: String(it.mgr || ''),
+    no: String(it.no || ''), tel: String(it.tel || ''), mobile: String(it.mobile || ''), email: String(it.email || ''),
+    addr: String(it.addr || ''), area: String(it.area || ''),
+    kind: String(it.kind || it.uptae || ''), type: String(it.uptae || it.type || ''), item: String(it.jongmok || it.item || ''),
+    subcat: String(it.subcat || ''), equip: String(it.equip || ''), vclass: String(it.vclass || ''),
+    vcnt: parseInt(String(it.vcnt == null ? '' : it.vcnt), 10) || 0,
+    vehicleNo: String(it.vehicle_no || it.vehicleNo || it.truck || ''),
+    ton: String(it.tons || it.ton || ''),
+    region: String(it.region || it.reg || ''),
+    isDriver: (it.is_driver == 1 || it.is_driver === true || it.isDriver == 1 || it.isDriver === true) ? 1 : 0,
+    corp: it.corp ? 1 : 0,
+    bank: String(it.bank || ''), acctNo: String(it.acct_no || ''), acctOwner: String(it.acct_owner || ''),
+    acctType: String(it.acct_type || ''), savedAt: String(it.saved_at || ''),
+    permit: (it.permit == 1 || it.permit === true || it.permit === '1') ? 1 : 0,
+    cert: (it.cert == 1 || it.cert === true || it.cert === '1') ? 1 : 0,
+    liab: (it.liab == 1 || it.liab === true || it.liab === '1') ? 1 : 0
+  };
+  if (!r.region) r.region = admMngRegionOf(r);
+  var m = dspCatOf(r);
+  r.cat = m.cat; r.sub2 = m.sub; r.color = m.c || '#94a3b8'; r.corp = m.corp || r.corp;
+  if (!r.vcnt) r.vcnt = (r.vehicleNo || r.isDriver) ? 1 : 0;
+  if (!r.vclass) r.vclass = r.ton || '';
+  r.acct = !!(r.acctNo || r.bank);
+  return r;
+}
+function admMngRows() { return (admMng.items || []).filter(function (r) { return r && !r.corp && (r.cat || r.isDriver); }); }
+function admMngHay(r) {
+  return [r.name, r.ceo, r.mgr, r.no, r.tel, r.mobile, r.area, r.addr, r.kind, r.type, r.item, r.subcat, r.vclass, r.equip, r.vehicleNo, r.cat, r.sub2, r.region].filter(Boolean).join(' ');
+}
+function admMngFiltered() {
+  var st = admMng.st, q = String(st.q || '').replace(/\s+/g, '').toLowerCase();
+  return admMngRows().filter(function (r) {
+    if (st.cat && r.cat !== st.cat) return false;
+    if (st.sub && r.sub2 !== st.sub) return false;
+    if (st.reg && r.region !== st.reg) return false;
+    if (q && admMngHay(r).replace(/\s+/g, '').toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+}
+function admMngFail(msg) {
+  var el = admMng.el;
+  if (el) el.innerHTML = '<div class="adm-mng"><div class="adm-mng-sum"><div class="adm-mng-sum-h"><b>📋 명부</b></div>'
+    + '<p class="adm-mng-cap" style="color:#be123c;">' + admEsc(msg) + '</p>'
+    + '<div class="adm-mng-acts" style="margin-top:8px;"><button type="button" class="cp" onclick="admMngRender(null, true)">🔄 다시 불러오기</button></div></div></div>';
+}
+/* 탭을 열면 그린다 — 처음 한 번만 서버에서 받고, 이후에는 담아 둔 목록을 쓴다 */
+function admMngRender(list, force) {
+  if (list) admMng.el = list;
+  var el = admMng.el;
+  if (!el) return;
+  var shell = '<div class="adm-mng" id="adm-mng-root">'
+    + '<div class="adm-mng-sum" id="adm-mng-sum"></div>'
+    + '<div class="adm-mng-fh">🏷️ 업종 대분류<span>눌러서 거르기</span></div>'
+    + '<div class="adm-mng-chips" id="adm-mng-cats"></div>'
+    + '<div id="adm-mng-subs-wrap" hidden><div class="adm-mng-fh">세부 업종(소분류)<span>한 번 더 좁히기</span></div><div class="adm-mng-chips" id="adm-mng-subs"></div></div>'
+    + '<div class="adm-mng-fh">📍 지역 (시·도)<span>17개 시·도</span></div>'
+    + '<div class="adm-mng-chips" id="adm-mng-regs"></div>'
+    + '<div class="adm-mng-q"><input id="adm-mng-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="상호 · 대표자 · 차량번호 · 지역 검색" aria-label="명부 검색" oninput="admMngSearch(this.value)">'
+    + '<button type="button" onclick="admMngRender(null, true)" aria-label="명부 새로 불러오기">🔄</button></div>'
+    + '<div class="adm-mng-acts">'
+    + '<button type="button" class="cp" onclick="admMngCopy()">📄 제휴용 명부 복사</button>'
+    + '<button type="button" class="csv" onclick="admMngCsv()">📥 CSV 내보내기</button></div>'
+    + '<div class="adm-mng-n" id="adm-mng-n"></div>'
+    + '<div id="adm-mng-list" style="display:flex;flex-direction:column;gap:7px;"></div>'
+    + '<p class="adm-mng-cap">🔒 제휴용 복사·CSV에는 <b>계좌번호·예금주 같은 금융정보를 넣지 않습니다</b>(상호·업종·지역·운행차량·연락처 중심). 계좌는 [💰 정산] 탭에서만 봅니다.</p>'
+    + '</div>';
+  if (!admMng.at) {
+    el.innerHTML = shell;
+    var box = custE('adm-mng-list');
+    if (box) box.innerHTML = '<div style="padding:16px;text-align:center;color:#64748b;font-weight:800;">불러오는 중…</div>';
+  } else {
+    el.innerHTML = shell;
+  }
+  admMngLoad(!!force, function () {
+    if (!admMng.el) return;
+    if (admMng.err) { admMngFail(admMng.err); return; }
+    admMngPaint();
+  });
+}
+function admMngLoad(force, cb) {
+  if (!force && admMng.at && (Date.now() - admMng.at) < 180000) { if (cb) cb(); return; }
+  if (admMng.busy) { if (cb) cb(); return; }
+  admMng.busy = 1; admMng.err = '';
+  var k = admKey();
+  if (!k) { admMng.busy = 0; admMng.err = '관리자 키가 없습니다. 4984를 넣고 다시 열어 주세요.'; if (cb) cb(); return; }
+  fetch(RK_FLEET_BASE + '/api/partner/list?key=' + encodeURIComponent(k), { cache: 'no-store' })
+    .then(function (r) {
+      if (r.status === 401 || r.status === 403) { admExpire(); return null; }
+      return r.json();
+    })
+    .then(function (d) {
+      admMng.busy = 0;
+      if (!d) { admMng.err = '관리자 키가 만료되었습니다. 4984를 다시 넣어 주세요.'; if (cb) cb(); return; }
+      admMng.items = ((d && d.items) || []).map(admMngNorm);
+      admMng.at = Date.now();
+      if (cb) cb();
+    })['catch'](function () {
+      admMng.busy = 0;
+      admMng.err = '명부를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.';
+      if (cb) cb();
+    });
+}
+function admMngSet(k, v) {
+  admMng.st[k] = (admMng.st[k] === v) ? '' : v;
+  if (k === 'cat') admMng.st.sub = '';
+  admMngPaint();
+}
+function admMngSearch(v) {
+  admMng.st.q = String(v || '');
+  admMngPaintList();
+}
+function admMngPaint() {
+  try {
+    var rows = admMngRows(), f = admMngFiltered(), st = admMng.st;
+    /* ── 규모 요약 ── */
+    var cars = 0, i, catN = {}, regN = {}, permitN = 0, certN = 0, liabN = 0;
+    for (i = 0; i < rows.length; i++) {
+      cars += (rows[i].vcnt || 0);
+      catN[rows[i].cat || '기타'] = (catN[rows[i].cat || '기타'] || 0) + 1;
+      if (rows[i].region) regN[rows[i].region] = (regN[rows[i].region] || 0) + 1;
+      if (rows[i].permit) permitN++; if (rows[i].cert) certN++; if (rows[i].liab) liabN++;
+    }
+    var sum = custE('adm-mng-sum');
+    if (sum) {
+      var dh = '';
+      for (i = 0; i < DSP_CATS.length; i++) {
+        var cn = catN[DSP_CATS[i].k] || 0;
+        if (cn) dh += '<i style="border-color:' + DSP_CATS[i].c + '33;"><b style="color:' + DSP_CATS[i].c + ';">' + admEsc(DSP_CATS[i].k) + '</b> ' + cn + '</i>';
+      }
+      var rh = '';
+      for (i = 0; i < ADM_MNG_REGIONS.length; i++) {
+        var rn = regN[ADM_MNG_REGIONS[i]] || 0;
+        if (rn) rh += '<i>' + ADM_MNG_REGIONS[i] + ' <b>' + rn + '</b></i>';
+      }
+      sum.innerHTML = '<div class="adm-mng-sum-h"><b>📋 렉카연대 전국 네트워크 규모</b><span>' + admEsc(admMngStamp()) + ' 기준</span></div>'
+        + '<div class="adm-mng-big"><div><b>' + rows.length + '</b><span>등록 업체·기사 (인원)</span></div><div><b>' + cars + '</b><span>운행차량 합계 (대)</span></div></div>'
+        + '<div class="adm-mng-dist">' + (dh || '<i>아직 출동 업종으로 분류된 회원이 없습니다</i>') + '</div>'
+        + '<div class="adm-mng-dist">' + (rh || '<i>지역 정보가 있는 회원이 없습니다</i>') + '</div>'
+        + '<div class="adm-mng-dist" style="margin-top:5px;">'
+        + '<i style="border-color:#86efac;"><b style="color:#047857;">🛡️ 운송사업허가(영업용)</b> ' + permitN + ' / ' + rows.length + '</i>'
+        + '<i style="border-color:#86efac;"><b style="color:#047857;">🎫 화물운송종사자격증</b> ' + certN + ' / ' + rows.length + '</i>'
+        + '<i style="border-color:#86efac;"><b style="color:#047857;">🛡️ 배상책임보험</b> ' + liabN + ' / ' + rows.length + '</i></div>'
+        + '<p class="adm-mng-cap">🏢 법인·물류 담당자·일반 매장·개인 고객은 네트워크 규모에서 빼고 셉니다 — 실제 <b>출동 업체·기사</b>만 들어갑니다. 🛡️ 자격·보험은 회원이 가입 때 체크한 내용입니다.</p>';
+    }
+    /* ── 대분류 칩 ── */
+    var cats = custE('adm-mng-cats');
+    if (cats) {
+      var ch = '<button type="button" class="' + (st.cat ? '' : 'on') + '" onclick="admMngSet(\'cat\',\'\')">전체 <em>' + rows.length + '</em></button>';
+      for (i = 0; i < DSP_CATS.length; i++) {
+        var c0 = DSP_CATS[i], n0 = catN[c0.k] || 0;
+        if (!n0 && st.cat !== c0.k) continue;
+        ch += '<button type="button" class="' + (st.cat === c0.k ? 'on' : '') + '" onclick="admMngSet(\'cat\',\'' + admEsc(c0.k).replace(/'/g, '') + '\')">' + admEsc(c0.k) + ' <em>' + n0 + '</em></button>';
+      }
+      cats.innerHTML = ch;
+    }
+    /* ── 소분류 칩 ── */
+    var wrap = custE('adm-mng-subs-wrap'), subs = custE('adm-mng-subs');
+    var cc = st.cat ? dspCatByKey(st.cat) : null;
+    if (wrap && subs) {
+      var ss = dspSubsSorted(cc || null);
+      if (!cc || !ss.length) { wrap.hidden = true; subs.innerHTML = ''; }
+      else {
+        wrap.hidden = false;
+        var sh = '<button type="button" class="' + (st.sub ? '' : 'on') + '" onclick="admMngSet(\'sub\',\'\')">전체</button>';
+        for (i = 0; i < ss.length; i++) {
+          sh += '<button type="button" class="' + (st.sub === ss[i].k ? 'on' : '') + '" onclick="admMngSet(\'sub\',\'' + admEsc(ss[i].k).replace(/'/g, '') + '\')">' + admEsc(ss[i].k) + '</button>';
+        }
+        subs.innerHTML = sh;
+      }
+    }
+    /* ── 지역 칩 ── */
+    var regs = custE('adm-mng-regs');
+    if (regs) {
+      var rgh = '<button type="button" class="' + (st.reg ? '' : 'on') + '" onclick="admMngSet(\'reg\',\'\')">전국</button>';
+      for (i = 0; i < ADM_MNG_REGIONS.length; i++) {
+        var rgn = ADM_MNG_REGIONS[i], rc = regN[rgn] || 0;
+        if (!rc && st.reg !== rgn) continue;
+        rgh += '<button type="button" class="' + (st.reg === rgn ? 'on' : '') + '" onclick="admMngSet(\'reg\',\'' + rgn + '\')">' + rgn + ' <em>' + rc + '</em></button>';
+      }
+      regs.innerHTML = rgh;
+    }
+    admMngPaintList();
+  } catch (ePaint) {}
+}
+function admMngStamp() {
+  var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function admMngPaintList() {
+  var f = admMngFiltered(), n = custE('adm-mng-n'), box = custE('adm-mng-list');
+  var miss = f.filter(function (r) { return !r.subcat || !r.vclass || !r.vehicleNo; }).length;
+  if (n) n.innerHTML = '표시 <b>' + f.length + '</b>곳' + (admMng.st.cat ? ' · ' + admEsc(admMng.st.cat) : '') + (admMng.st.sub ? ' · ' + admEsc(admMng.st.sub) : '')
+    + (miss ? ' · <span style="color:#b45309;">차량·업종 정보가 비어 있는 ' + miss + '곳은 ✏️ 정보 수정에서 채워 주세요</span>' : '');
+  if (!box) return;
+  if (!f.length) { box.innerHTML = '<div style="padding:18px;text-align:center;color:#94a3b8;font-weight:800;">이 조건에 맞는 회원이 없습니다.</div>'; return; }
+  var h = '';
+  for (var i = 0; i < f.length; i++) {
+    var r = f[i];
+    var veh = [r.vclass || r.ton || '차종 미입력', r.vehicleNo || '차량번호 미입력', (r.vcnt || 1) + '대'].join(' · ');
+    h += '<div class="adm-mng-card">'
+      + '<div class="adm-mng-ch"><div class="adm-mng-cn"><b>' + admEsc(r.name || '상호 없음') + (r.ceo ? ' · ' + admEsc(r.ceo) : '') + '</b>'
+      + '<span>' + admEsc([r.kind, r.no ? '사업자 ' + r.no : ''].filter(Boolean).join(' · ') || '업종 미입력') + '</span></div>'
+      + '<span class="adm-mng-bdg" style="background:' + (r.color || '#64748b') + ';">' + admEsc(r.cat || '미분류') + (r.sub2 ? ' · ' + admEsc(r.sub2) : '') + '</span></div>'
+      + '<div class="adm-mng-cb">'
+      + '<div class="adm-mng-l"><em>지역</em><span>' + admEsc(r.region || '미입력') + (r.area ? ' · ' + admEsc(r.area) : '') + '</span></div>'
+      + '<div class="adm-mng-l"><em>운행차량</em><span>' + admEsc(veh) + '</span></div>'
+      + (r.equip ? '<div class="adm-mng-l"><em>장비·특장</em><span>' + admEsc(r.equip) + '</span></div>' : '')
+      + (r.addr ? '<div class="adm-mng-l"><em>주소</em><span>' + admEsc(r.addr) + '</span></div>' : '')
+      + '<div class="adm-mng-l"><em>연락처</em><span>' + admEsc([r.tel, r.mobile].filter(Boolean).join(' · ') || '미입력') + '</span></div>'
+      + '<div class="adm-mng-flag"><i class="' + (r.acct ? 'y' : '') + '">' + (r.acct ? '🏦 계좌 등록' : '🏦 계좌 없음') + '</i>'
+      + '<i class="' + (r.email ? 'y' : '') + '">' + (r.email ? '📧 이메일 등록' : '📧 이메일 없음') + '</i>'
+      + '<i class="' + (r.permit ? 'y' : '') + '">' + (r.permit ? '🛡️ 운송허가' : '🛡️ 운송허가 없음') + '</i>'
+      + '<i class="' + (r.cert ? 'y' : '') + '">' + (r.cert ? '🎫 종사자격' : '🎫 종사자격 없음') + '</i>'
+      + '<i class="' + (r.liab ? 'y' : '') + '">' + (r.liab ? '🛡️ 배상책임' : '🛡️ 배상책임 없음') + '</i>'
+      + (r.savedAt ? '<i>' + admEsc(String(r.savedAt).slice(0, 10)) + ' 등록</i>' : '') + '</div>'
+      + '</div></div>';
+  }
+  box.innerHTML = h;
+}
+/* ── 제휴 제출용 글 (계좌·예금주 제외) ── */
+function admMngText() {
+  var rows = admMngRows(), f = admMngFiltered(), i, cars = 0, catN = {}, regN = {}, permitN = 0, certN = 0, liabN = 0;
+  for (i = 0; i < rows.length; i++) { cars += (rows[i].vcnt || 0); catN[rows[i].cat] = (catN[rows[i].cat] || 0) + 1; if (rows[i].region) regN[rows[i].region] = (regN[rows[i].region] || 0) + 1; if (rows[i].permit) permitN++; if (rows[i].cert) certN++; if (rows[i].liab) liabN++; }
+  var L = ['[렉카연대 전국 네트워크 명부]', '기준 ' + admMngStamp(),
+    '총 등록 업체·기사 ' + rows.length + '곳 · 운행차량 합계 ' + cars + '대', ''];
+  var cs = [];
+  for (i = 0; i < DSP_CATS.length; i++) if (catN[DSP_CATS[i].k]) cs.push(DSP_CATS[i].k + ' ' + catN[DSP_CATS[i].k]);
+  if (cs.length) L.push('업종: ' + cs.join(' · '));
+  var rs = [];
+  for (i = 0; i < ADM_MNG_REGIONS.length; i++) if (regN[ADM_MNG_REGIONS[i]]) rs.push(ADM_MNG_REGIONS[i] + ' ' + regN[ADM_MNG_REGIONS[i]]);
+  if (rs.length) L.push('지역: ' + rs.join(' · '));
+  L.push('자격·보험 증빙: 🛡️ 운송사업허가(영업용) ' + permitN + ' · 🎫 화물운송종사자격증 ' + certN + ' · 🛡️ 배상책임보험 ' + liabN + ' (전체 ' + rows.length + '곳 중)');
+  L.push('', '─ 명부 (' + f.length + '곳)' + (admMng.st.cat || admMng.st.reg ? ' ※ ' + [admMng.st.cat, admMng.st.sub, admMng.st.reg].filter(Boolean).join(' · ') + ' 조건' : ''));
+  for (i = 0; i < f.length; i++) {
+    var r = f[i];
+    L.push((i + 1) + '. ' + (r.name || '상호 없음') + (r.ceo ? ' (대표 ' + r.ceo + ')' : '') + ' | ' + (r.cat || '미분류') + (r.sub2 ? ' · ' + r.sub2 : '')
+      + ' | ' + (r.region || '-') + (r.area ? ' ' + r.area : '')
+      + ' | ' + [(r.vclass || r.ton || '-'), (r.vehicleNo || '-'), (r.vcnt || 1) + '대'].join(' · ')
+      + (r.equip ? ' | ' + r.equip : '')
+      + ' | ' + ([r.tel, r.mobile].filter(Boolean).join(' / ') || '연락처 없음')
+      + ' | ' + ([r.permit ? '🛡️운송허가' : '', r.cert ? '🎫종사자격' : '', r.liab ? '🛡️배상책임' : ''].filter(Boolean).join(' ') || '자격·보험 증빙 없음'));
+  }
+  L.push('', '문의 렉카연대 1599-4984 · 계좌 등 금융정보는 이 명부에 넣지 않습니다.');
+  return L.join('\n');
+}
+function admMngCopy() {
+  var txt = admMngText();
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { setToast('📄 제휴용 명부를 복사했습니다. 제안서·메일에 붙여 넣으세요.'); },
+        function () { admMngCopyFallback(txt); });
+      return;
+    }
+  } catch (e) {}
+  admMngCopyFallback(txt);
+}
+function admMngCopyFallback(txt) {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    setToast('📄 제휴용 명부를 복사했습니다.');
+  } catch (e) { setToast('복사가 막혔습니다. 명부를 길게 눌러 복사해 주세요.'); }
+}
+function admMngCsvCell(v) {
+  var s = String(v == null ? '' : v);
+  return /[",\n\r]/.test(s) ? ('"' + s.replace(/"/g, '""') + '"') : s;
+}
+/* ── CSV (계좌·예금주 등 금융정보 자동 제외) ── */
+function admMngCsv() {
+  var f = admMngFiltered(), rows = admMngRows(), cars = 0, i;
+  for (i = 0; i < rows.length; i++) cars += (rows[i].vcnt || 0);
+  var L = [];
+  L.push(admMngCsvCell('# 렉카연대 전국 네트워크 명부 / 기준 ' + admMngStamp() + ' / 총 ' + rows.length + '곳 · 운행차량 ' + cars + '대'));
+  L.push(['상호', '대표자', '담당자', '업종 대분류', '업종 소분류', '지역(시·도)', '활동지역', '주력 차종·톤수', '차량번호', '보유대수', '주요 장비·특장', '연락처', '휴대폰', '사업자등록번호', '운송사업허가(영업용)', '화물운송종사자격증', '배상책임보험', '이메일', '주소'].map(admMngCsvCell).join(','));
+  for (i = 0; i < f.length; i++) {
+    var r = f[i];
+    L.push([r.name, r.ceo, r.mgr, r.cat, r.sub2, r.region, r.area, r.vclass || r.ton, r.vehicleNo, (r.vcnt || 1), r.equip, r.tel, r.mobile, r.no,
+      (r.permit ? 'Y' : 'N'), (r.cert ? 'Y' : 'N'), (r.liab ? 'Y' : 'N'), r.email, r.addr].map(admMngCsvCell).join(','));
+  }
+  var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+  var name = '렉카연대_제휴명부_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '.csv';
+  try {
+    var blob = new Blob(['\ufeff' + L.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    var u = URL.createObjectURL(blob);
+    a.href = u; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { try { URL.revokeObjectURL(u); if (a.parentNode) a.parentNode.removeChild(a); } catch (eC) {} }, 1500);
+    setToast('📥 CSV로 내려받았습니다 — ' + name + ' (' + f.length + '곳)');
+  } catch (e) { setToast('CSV 저장이 막혔습니다. [📄 제휴용 명부 복사]로 붙여 넣어 주세요.'); }
+}
+/* 말·사용설명서에서 [📋 명부] 탭 바로 열기 */
+function rkMngOpen() {
+  try {
+    window._rkAdminWant = 'mng';
+    window._rkSettleWant = false;
+    if (typeof openAdminSheet === 'function') openAdminSheet();
+    if (typeof admKey === 'function' && admKey()) { try { admTab('mng'); } catch (e) {} }
+    else setToast('📋 명부 — 관리자 키(4984)를 넣으면 바로 열립니다.');
+  } catch (e2) {}
+  return true;
+}
+try {
+  window.admMngRender = admMngRender; window.admMngCsv = admMngCsv; window.admMngCopy = admMngCopy;
+  window.admMngSet = admMngSet; window.admMngSearch = admMngSearch; window.rkMngOpen = rkMngOpen;
+} catch (eMngX) {}
 
 /* ══════════════════════════════════════════════════════════════════════════
    v523 — 📸 기사 현장 사진(ERP·배차내역·정산) · 💰 정산(업체 청구 / 기사 지급)
@@ -51283,7 +51742,8 @@ var RK_KIND_MASTER = RK_KIND_MASTER_SRC.map(function (p) {
   return [p[0], p[1], new RegExp(p[1])];
 });
 /* 등록 시트에 바로 보이는 대표 업종 버튼 (기존 자동차·출동 업종은 그대로 + 생활 매장) */
-var RK_PRT_KINDS = ['대형렉카·견인·크레인', '셀프·탁송', '배터리·열쇠', '특장·스카이·사다리', '이삿짐·화물·용달',
+var RK_PRT_KINDS = ['렉카·견인', '구난·특수', '탁송·캐리어', '출장빵구·타이어', '출장정비', '공업사·정비소', '폐차장',
+  '대형렉카·견인·크레인', '셀프·탁송', '배터리·열쇠', '특장·스카이·사다리', '이삿짐·화물·용달',
   '공업사·카센터·경정비', '타이어·펑크', '세차·셀프·손세차', '광택·자동차용품', '렌트·사고대차', '중고차·폐차',
   '식당·한식·고깃집', '분식·카페·간식', '편의점·마트', '병원·약국', '미용·학원·부동산', '기타'];
 var rkPrtKind = '';
@@ -51690,7 +52150,7 @@ function rkPrtMineDel(r) {
 var RK_PARTNERS_API = RK_AI_URL + '/api/partners';
 var RK_PRT_LAST_KEY = 'rk-partner-last-v1';   /* 마지막으로 등록한 업체 — 내 계산서 정보(BIZ_KEY)와 따로 둔다 */
 var rkSrv = { at: 0, busy: false, count: 0, ok: false, err: '', upAt: 0 };
-var RK_SRV_FIELDS = ['name', 'kind', 'type', 'item', 'area', 'addr', 'tel', 'mobile', 'truck', 'ton', 'ceo', 'mgr', 'no', 'vehicleNo', 'equip', 'subcat'];
+var RK_SRV_FIELDS = ['name', 'kind', 'type', 'item', 'area', 'addr', 'tel', 'mobile', 'truck', 'ton', 'ceo', 'mgr', 'no', 'vehicleNo', 'equip', 'subcat', 'vclass', 'region'];
 /* 서버가 돌려준 업체 1곳 → 이 폰 목록 모양 */
 function rkSrvRec(r) {
   var rec = {
@@ -51703,6 +52163,8 @@ function rkSrvRec(r) {
     isDriver: (r && r.isDriver) ? 1 : 0, vehicleNo: String((r && r.vehicleNo) || ''),
     equip: String((r && r.equip) || ''), reg: String((r && r.reg) || ''), locOn: (r && r.locOn) ? 1 : 0,
     subcat: String((r && r.subcat) || ''), corp: (r && r.corp) ? 1 : 0, fleetCode: String((r && r.fleetCode) || ''),
+    vclass: String((r && r.vclass) || ''), vcnt: Number((r && r.vcnt) || 0) || 0, region: String((r && r.region) || (r && r.reg) || ''),
+    permit: (r && r.permit) ? 1 : 0, cert: (r && r.cert) ? 1 : 0, liab: (r && r.liab) ? 1 : 0,
     savedAt: String((r && r.saved_at) || '') || custStamp(), srv: 1
   };
   if (r && r.mou) rec.mou = true;
@@ -51732,9 +52194,11 @@ function rkSrvMerge(items) {
     old = null;
     for (j = 0; j < out.length; j++) { if (rkSrvSame(out[j], rec)) { old = out[j]; break; } }
     if (old) {
-      ['name', 'kind', 'ceo', 'tel', 'addr', 'area', 'type', 'item', 'truck', 'ton', 'vehicleNo', 'equip', 'reg'].forEach(function (f) {
+      ['name', 'kind', 'ceo', 'tel', 'mobile', 'addr', 'area', 'type', 'item', 'truck', 'ton', 'vehicleNo', 'equip', 'reg', 'subcat', 'vclass', 'region'].forEach(function (f) {
         if (rec[f]) old[f] = rec[f];
       });
+      if (rec.vcnt) old.vcnt = rec.vcnt;
+      old.permit = rec.permit ? 1 : 0; old.cert = rec.cert ? 1 : 0; old.liab = rec.liab ? 1 : 0;
       if (rec.isDriver) old.isDriver = 1;
       if (typeof rec.locOn === 'number') old.locOn = rec.locOn;
       if (rec.mou) old.mou = true;
@@ -51780,13 +52244,20 @@ function rkSrvBody(rec, photo) {
   var b = {};
   if (!rec) return b;
   RK_SRV_FIELDS.forEach(function (f) { if (rec[f]) b[f] = String(rec[f]); });
+  if (rec.vcnt) b.vcnt = Number(rec.vcnt) || 1;
   /* v514 — 이미 서버에 있는 ‘내 업체’면 id 를 함께 보낸다(새로 만들지 않고 그 업체를 고침).
      서버에서 당겨온 남의 업체 id 는 절대 싣지 않는다(다른 업체를 덮어쓰거나 지우면 안 된다). */
   var pid = String(rec.id || '');
   if (pid && !(rec.mine || rkPrtIsMine(rec))) pid = '';
   if (pid) b.id = pid;
   if (rec.mou) b.mou = 1;
-  if (rec.isDriver) b.isDriver = 1;
+  if (rec.isDriver) {
+    b.isDriver = 1;
+    /* v526 — 🛡️ 자격·보험 증빙 3항목(0/1) */
+    b.permit = rec.permit ? 1 : 0;
+    b.cert = rec.cert ? 1 : 0;
+    b.liab = rec.liab ? 1 : 0;
+  }
   if (typeof rec.locOn === 'number') b.locOn = rec.locOn;
   if (photo) b.photo = photo;
   return b;
@@ -52429,6 +52900,21 @@ function prtSave() {
   } catch (eFix) {}
   if (rkPrtKind) v.kind = rkPrtKind;   /* 업종·분류도 함께 저장 */
   try { prtDrvApplyTo(v); } catch (eDrv) {}   /* v515 — 출동회원(기사용) 차량·장비·위치공유 상태 */
+  /* v526 — 🚛 출동회원은 업종 대분류 · 세부 업종(소분류) · 차량번호 · 차종·톤수를 반드시 채워야 저장한다(업종별 정확 분류) */
+  try {
+    var _miss = prtDrvMissing(v);
+    if (_miss.length) {
+      custState('pt-state', '🚛 출동회원은 ' + _miss.join(' · ') + ' 을(를) 꼭 채워야 저장됩니다. ' +
+        (_miss.indexOf('세부 업종(소분류)') >= 0 ? '아래 [🏷️ 세부 업종]에서 한 개를 눌러 주세요.' : ''), true);
+      try {
+        var _tb = document.getElementById(_miss.indexOf('주력 차종·톤수') >= 0 ? 'pt-vclass' : (_miss.indexOf('차량번호') >= 0 ? 'pt-vehicle-no' : 'pt-subcat-box'));
+        if (_tb) _tb.scrollIntoView({ block: 'center' });
+        if (_tb && _tb.focus) _tb.focus({ preventScroll: true });
+      } catch (eSc) {}
+      try { setToast('🚛 출동회원 가입 — ' + _miss.join(' · ') + ' 을(를) 채워 주세요.'); } catch (eTs) {}
+      return;
+    }
+  } catch (eMiss) {}
   /* v488 — 전국 공용 등록 목록과 ‘내 계산서·구난동의서용 사업자 정보(BIZ_KEY)’를 분리한다.
      이 폰의 내 사업자 정보(BIZ_KEY)와 같은 업체일 때만 계산서 정보를 갱신하고,
      다른 업체·매장을 등록할 때는 사장님 계산서 정보를 건드리지 않는다. */
@@ -52523,6 +53009,14 @@ function prtFormClear() {
   PRT_KEYS.forEach(function (k) { prtSet(k, ''); });
   rkPrtKind = '';
   rkPrtSub = '';
+  try {
+    ['pt-vehicle-no', 'pt-equip', 'pt-vclass', 'pt-drv-area'].forEach(function (id) {
+      var e = document.getElementById(id); if (e) e.value = '';
+    });
+    var _c = document.getElementById('pt-vcnt'); if (_c) _c.value = '1';
+    var _r = document.getElementById('pt-region'); if (_r) _r.value = '';
+    prtVclassSync(); prtEquipSync(); prtQualSet({});
+  } catch (eC) {}
   try { rkPrtEditId = ''; } catch (e0) {}
   prtKindSync();
   try { prtSubBuild(); } catch (eSubC) {}
@@ -52544,9 +53038,20 @@ function rkPrtEditRec(rec) {
   rkPrtSub = String(rec.subcat || '');
   try {
     var _vn = document.getElementById('pt-vehicle-no'), _eq = document.getElementById('pt-equip'), _da = document.getElementById('pt-drv-area');
+    var _vc = document.getElementById('pt-vclass'), _vn2 = document.getElementById('pt-vcnt'), _rg = document.getElementById('pt-region');
     if (_vn) _vn.value = String(rec.vehicleNo || rec.truck || '');
     if (_eq) _eq.value = String(rec.equip || rec.ton || '');
-    if (_da) _da.value = String(rec.area || '');
+    if (_vc) _vc.value = String(rec.vclass || '');
+    if (_vn2) _vn2.value = String(rec.vcnt || 1);
+    if (_rg) _rg.value = String(rec.region || '');
+    try { prtQualSet(rec); } catch (eQ2) {}
+    if (_da) {
+      var _ar = String(rec.area || '');
+      var _r0 = String(rec.region || '');
+      if (!_r0 && _ar) { for (var _ri = 0; _ri < DSP_REGIONS.length; _ri++) if (_ar.indexOf(DSP_REGIONS[_ri]) === 0) { _r0 = DSP_REGIONS[_ri]; break; } }
+      if (_rg && _r0) _rg.value = _r0;
+      _da.value = _r0 && _ar.indexOf(_r0) === 0 ? _ar.slice(_r0.length).trim() : _ar;
+    }
     if (rec.isDriver) rkPrtKind = rkPrtKind || '렉카·견인';
     prtDrvRefresh();
   } catch (e2b) {}
@@ -56234,7 +56739,7 @@ function prtSubBuild() {
   if (!c) { box.hidden = true; host._cat = ''; host.innerHTML = ''; return; }
   if (host._cat !== c.k) {
     host._cat = c.k;
-    host.innerHTML = c.subs.map(function (s) {
+    host.innerHTML = dspSubsSorted(c).map(function (s) {
       return '<button type="button" class="drv-sc" data-v="' + custEsc(s.k) + '" aria-pressed="false" onclick="prtSubPick(this)">' + custEsc(s.k) + '</button>';
     }).join('');
   }
@@ -56268,7 +56773,10 @@ function rkPrtSubAuto(text) {
   if (!c || !c.subs) return m.sub;
   var hits = 0, i;
   for (i = 0; i < c.subs.length; i++) if (c.subs[i].re && c.subs[i].re.test(t)) hits++;
-  return hits > 1 ? '' : m.sub;
+  if (hits > 1) return '';
+  /* v526 — ‘일반렉카’는 글자에 ‘일반’이 있을 때만 자동으로 고른다(대형·셀프를 짐작하지 않게) */
+  if (m.sub === '일반렉카' && !/일반/.test(t)) return '';
+  return hits === 1 ? m.sub : (m.sub === '일반렉카' ? '' : m.sub);
 }
 function prtSubOnKind() {
   var c = prtSubCatEntry();
@@ -56312,6 +56820,7 @@ function prtDrvRefresh() {
   if (isD) {
     var st = rkDrvStore();
     prtDrvPaint(!!st.on);
+    try { prtVchipsBuild(); prtVclassSync(); prtEquipSync(); prtQualSync(); } catch (eVc) {}
     try { prtSubBuild(); } catch (eSub) {}
     try {
       var vn = document.getElementById('pt-vehicle-no'), tr = document.getElementById('pt-truck');
@@ -56328,10 +56837,122 @@ function prtDrvSync(which) {
       var vn = document.getElementById('pt-vehicle-no'), tr = document.getElementById('pt-truck');
       if (vn && tr) tr.value = String(vn.value || '').replace(/\s+/g, '').toUpperCase().slice(0, 16);
     } else if (which === 'area') {
-      var da = document.getElementById('pt-drv-area'), ar = document.getElementById('pt-area');
-      if (da && ar) ar.value = String(da.value || '').slice(0, 50);
+      var da = document.getElementById('pt-drv-area'), ar = document.getElementById('pt-area'), rg = document.getElementById('pt-region');
+      if (da && ar) ar.value = [rg && rg.value ? rg.value : '', String(da.value || '')].filter(Boolean).join(' ').slice(0, 50);
+    } else if (which === 'region') {
+      prtDrvSync('area');
+    } else if (which === 'vcnt') {
+      prtVcntFix();
     }
   } catch (e) {}
+}
+/* ══ v526 — 🚚 주력 차종·톤수 · 보유 대수 · 주요 장비(특장) 빠른 선택 ══
+   운행차량 정보를 차량번호 / 차종·톤수 / 보유 대수 / 장비·특장 / 지역 5칸으로 나눠 저장한다. */
+var RK_VCLASS_CHIPS = ['1톤', '2.5톤', '3.5톤', '5톤', '8.5톤', '11톤', '14톤', '15톤', '25톤', '크레인', '셀프', '대형'];
+var RK_EQUIP_CHIPS = ['윈치', '붐', '언더리프트', '어부바', '리프트', '셀프로더', '크레인'];
+/* ══ v526 — 🛡️ 자격·보험 증빙 3칸 (운송사업허가 · 화물운송종사자격증 · 배상책임보험) ══ */
+function prtQualGet() {
+  var g = function (id) { var e = document.getElementById(id); return (e && e.checked) ? 1 : 0; };
+  return { permit: g('pt-q-permit'), cert: g('pt-q-cert'), liab: g('pt-q-liab') };
+}
+function prtQualSet(o) {
+  o = o || {};
+  var s = function (id, v) { var e = document.getElementById(id); if (e) e.checked = !!v; };
+  s('pt-q-permit', o.permit == 1 || o.permit === true || o.permit === '1');
+  s('pt-q-cert', o.cert == 1 || o.cert === true || o.cert === '1');
+  s('pt-q-liab', o.liab == 1 || o.liab === true || o.liab === '1');
+  prtQualSync();
+}
+function prtQualSync() {
+  try {
+    var q = prtQualGet(), ids = ['pt-q-permit', 'pt-q-cert', 'pt-q-liab'], ks = ['permit', 'cert', 'liab'], i;
+    for (i = 0; i < ids.length; i++) {
+      var e = document.getElementById(ids[i]);
+      if (e && e.parentNode) e.parentNode.classList.toggle('on', !!q[ks[i]]);
+    }
+  } catch (e) {}
+}
+function prtVcntFix() {
+  var e = document.getElementById('pt-vcnt');
+  if (!e) return 1;
+  var n = parseInt(String(e.value || '').replace(/[^0-9]/g, ''), 10);
+  if (!isFinite(n) || n < 1) n = 1;
+  if (n > 99) n = 99;
+  if (String(n) !== String(e.value)) e.value = String(n);
+  return n;
+}
+function prtVchipsBuild() {
+  var vs = document.getElementById('pt-vclass-row'), es = document.getElementById('pt-equip-row'), i, h;
+  if (vs && !vs._built) {
+    vs._built = true; h = '';
+    for (i = 0; i < RK_VCLASS_CHIPS.length; i++) {
+      h += '<button type="button" data-v="' + RK_VCLASS_CHIPS[i] + '" aria-pressed="false" onclick="prtVclassPick(this)">' + RK_VCLASS_CHIPS[i] + '</button>';
+    }
+    vs.innerHTML = h;
+  }
+  if (es && !es._built) {
+    es._built = true; h = '';
+    for (i = 0; i < RK_EQUIP_CHIPS.length; i++) {
+      h += '<button type="button" data-v="' + RK_EQUIP_CHIPS[i] + '" aria-pressed="false" onclick="prtEquipPick(this)">' + RK_EQUIP_CHIPS[i] + '</button>';
+    }
+    es.innerHTML = h;
+  }
+}
+function prtVclassSync() {
+  var inp = document.getElementById('pt-vclass'), host = document.getElementById('pt-vclass-row');
+  if (!host) return;
+  var cur = String((inp && inp.value) || '');
+  var cs = host.querySelectorAll('button'), i;
+  for (i = 0; i < cs.length; i++) {
+    var on = cur.indexOf(cs[i].getAttribute('data-v')) >= 0;
+    cs[i].classList.toggle('on', on);
+    cs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
+function prtEquipSync() {
+  var inp = document.getElementById('pt-equip'), host = document.getElementById('pt-equip-row');
+  if (!host) return;
+  var cur = String((inp && inp.value) || '');
+  var cs = host.querySelectorAll('button'), i;
+  for (i = 0; i < cs.length; i++) {
+    var on = cur.indexOf(cs[i].getAttribute('data-v')) >= 0;
+    cs[i].classList.toggle('on', on);
+    cs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
+function prtVclassPick(btn) {
+  var inp = document.getElementById('pt-vclass');
+  if (!inp || !btn) return;
+  var v = String(btn.getAttribute('data-v') || '');
+  if (inp.value.indexOf(v) >= 0) {
+    inp.value = inp.value.split(/\s*[·,/]\s*/).filter(function (x) { return x && x !== v; }).join(' · ');
+  } else {
+    inp.value = [String(inp.value || '').trim(), v].filter(Boolean).join(' · ').slice(0, 24);
+  }
+  prtVclassSync();
+  try { prtSubAutoFrom(); } catch (e) {}
+}
+function prtEquipPick(btn) {
+  var inp = document.getElementById('pt-equip');
+  if (!inp || !btn) return;
+  var v = String(btn.getAttribute('data-v') || '');
+  if (inp.value.indexOf(v) >= 0) {
+    inp.value = inp.value.split(/\s*[·,/]\s*/).filter(function (x) { return x && x !== v; }).join(' · ');
+  } else {
+    inp.value = [String(inp.value || '').trim(), v].filter(Boolean).join(' · ').slice(0, 40);
+  }
+  prtEquipSync();
+  try { prtSubAutoFrom(); } catch (e) {}
+}
+/* 출동회원 필수 입력 검사 — 업종 대분류·세부 업종·차량번호·차종·톤수 (v526) */
+function prtDrvMissing(v) {
+  if (!v || !v.isDriver) return [];
+  var miss = [];
+  if (!String(rkPrtKind || v.kind || '').trim()) miss.push('업종 대분류');
+  if (!String(v.subcat || '').trim()) miss.push('세부 업종(소분류)');
+  if (!String(v.vehicleNo || v.truck || '').trim()) miss.push('차량번호');
+  if (!String(v.vclass || '').trim()) miss.push('주력 차종·톤수');
+  return miss;
 }
 /* 저장할 때 기사용 값을 v 에 실어 준다(prtSave 가 부른다) */
 function prtDrvApplyTo(v) {
@@ -56342,11 +56963,18 @@ function prtDrvApplyTo(v) {
   var vn = document.getElementById('pt-vehicle-no');
   var eq = document.getElementById('pt-equip');
   var da = document.getElementById('pt-drv-area');
+  var vc = document.getElementById('pt-vclass');
+  var rg = document.getElementById('pt-region');
   v.vehicleNo = String((vn && vn.value) || v.truck || '').replace(/\s+/g, '').toUpperCase().slice(0, 16);
   v.equip = String((eq && eq.value) || v.ton || '').slice(0, 40);
-  if (!rkPrtSub) rkPrtSub = rkPrtSubAuto([rkPrtKind || v.kind, v.type, v.item, v.equip].filter(Boolean).join(' ')) || '';
+  v.vclass = String((vc && vc.value) || '').trim().slice(0, 24);
+  v.vcnt = prtVcntFix();
+  v.region = String((rg && rg.value) || '').slice(0, 10);
+  try { var _q = prtQualGet(); v.permit = _q.permit; v.cert = _q.cert; v.liab = _q.liab; } catch (eQ) {}
+  if (!rkPrtSub) rkPrtSub = rkPrtSubAuto([rkPrtKind || v.kind, v.type, v.item, v.equip, v.vclass].filter(Boolean).join(' ')) || '';
   v.subcat = String(rkPrtSub || '').slice(0, 24);
-  if (da && da.value) v.area = String(da.value).slice(0, 50);
+  if (da && da.value) v.area = [v.region, String(da.value)].filter(Boolean).join(' ').slice(0, 50);
+  else if (v.region) v.area = v.region;
   var st = rkDrvStore();
   v.locOn = st.on ? 1 : 0;
   if (st.on && rkDrv.pos) { v.lat = rkDrv.pos.lat; v.lng = rkDrv.pos.lng; }
@@ -56548,44 +57176,72 @@ var rkDsp = { data: null, filter: 'all', cat: '', sub: '', region: '', listOpen:
      없으면 업종·업태·종목·장비 글자에서 찾는다(예전에 등록한 회원도 걸러진다).
    ══════════════════════════════════════════════════════════════════════════════ */
 var DSP_CATS = [
-  { k: '렉카·견인', c: '#2563eb', re: /렉카|레카|견인|구난|긴급출동|크레인/,
+  { k: '렉카·견인', c: '#2563eb', re: /렉카|레카|견인|긴급출동/,
     subs: [
-      { k: '대형렉카', re: /대형\s*(렉카|레카|견인|구난)|대형렉카/ },
-      { k: '셀프렉카', re: /셀프\s*(렉카|레카|견인)|셀프렉카/ },
-      { k: '크레인', re: /크레인/ },
-      { k: '일반렉카', re: /렉카|레카|견인|구난/ }
+      { k: '대형렉카', d: 4, re: /대형\s*(렉카|레카|견인|구난)|대형렉카|25톤|11톤/ },
+      { k: '셀프렉카', d: 2, re: /셀프\s*(렉카|레카|견인)|어부바|셀프견인/ },
+      { k: '언더리프트', d: 3, re: /언더\s*리프트|언더리프트/ },
+      { k: '일반렉카', d: 1, re: /렉카|레카|견인/ }
+    ] },
+  /* v526 — 구난·특수는 렉카·견인 다음에 둔다(‘렉카’ 글자가 있는 회원은 렉카·견인으로 먼저 걸리게) */
+  { k: '구난·특수', c: '#0e7490', re: /구난|사고수습|크레인|특수구난/,
+    subs: [
+      { k: '대형구난', d: 1, re: /대형\s*구난|대형구난/ },
+      { k: '크레인', d: 2, re: /크레인|카고크레인/ },
+      { k: '사고수습', d: 3, re: /사고\s*수습|사고수습|수습/ }
     ] },
   { k: '탁송·캐리어', c: '#7c3aed', re: /탁송|캐리어|차량운반|자동차운송|차량운송/,
     subs: [
-      { k: '셀프캐리어', re: /셀프\s*캐리어/ },
-      { k: '카캐리어', re: /카\s*캐리어|캐리어/ },
-      { k: '대형탁송', re: /대형\s*탁송|대형탁송/ },
-      { k: '로드탁송', re: /로드\s*탁송|로드탁송|탁송|차량운반|자동차운송|차량운송/ }
+      { k: '셀프캐리어', d: 2, re: /셀프\s*캐리어/ },
+      { k: '카캐리어', d: 3, re: /카\s*캐리어|캐리어/ },
+      { k: '대형탁송', d: 4, re: /대형\s*탁송|대형탁송/ },
+      { k: '로드탁송', d: 1, re: /로드\s*탁송|로드탁송|탁송|차량운반|자동차운송|차량운송/ }
     ] },
-  { k: '공업사·정비', c: '#ea580c', re: /공업사|카센터|카센타|정비/,
+  { k: '출장빵구·타이어', c: '#d97706', re: /타이어|빵구|빵꾸|펑크/,
     subs: [
-      { k: '출장정비', re: /출장\s*정비|방문\s*정비|출장\s*수리|출장\s*점검|출장정비/ },
-      { k: '경정비', re: /경정비|간단정비|오일교환|소모품/ },
-      { k: '카센터', re: /카센터|카센타|정비소|정비공장|자동차정비/ },
-      { k: '공업사', re: /공업사|정비/ }
+      { k: '화물·대형타이어', d: 2, re: /(화물|대형|트럭|중장비|버스)[\s\S]{0,8}타이어|타이어[\s\S]{0,8}(화물|대형|트럭)/ },
+      { k: '승용빵구', d: 1, re: /승용|빵구|빵꾸|펑크|타이어/ }
     ] },
-  { k: '타이어·빵구', c: '#d97706', re: /타이어|빵구|빵꾸|펑크/,
+  /* v526 — 공업사·정비소를 출장정비보다 먼저(‘정비소’ 글자가 출장으로 새지 않게) */
+  { k: '공업사·정비소', c: '#b45309', re: /공업사|카센터|카센타|정비소|정비공장|종합정비|1급|판금|도장/,
     subs: [
-      { k: '출장빵구', re: /빵구|빵꾸|펑크|출장빵꾸/ },
-      { k: '화물·대형타이어', re: /(화물|대형|트럭|중장비|버스)[\s\S]{0,8}타이어|타이어[\s\S]{0,8}(화물|대형|트럭)/ },
-      { k: '승용타이어', re: /타이어/ }
+      { k: '공업사', d: 1, re: /공업사/ },
+      { k: '카센터', d: 2, re: /카센터|카센타/ },
+      { k: '정비소', d: 3, re: /정비소|정비공장|종합정비|1급/ }
     ] },
-  { k: '배터리·열쇠', c: '#0891b2', re: /배터리|밧데리|점프|열쇠|차키|잠금|키박스/,
+  { k: '출장정비', c: '#ea580c', re: /출장|방문|배터리|밧데리|점프|오일|에어|경정비|정비/,
     subs: [
-      { k: '잠금해제', re: /열쇠|차키|키박스|잠금|키복사|키제작/ },
-      { k: '배터리·점프', re: /배터리|밧데리|점프/ }
+      { k: '배터리', d: 1, re: /배터리|밧데리|점프/ },
+      { k: '오일', d: 2, re: /오일|엔진오일|윤활/ },
+      { k: '에어', d: 3, re: /에어|타이어\s*바람|공기압/ },
+      { k: '경정비', d: 4, re: /경정비|간단정비|출장정비|방문정비|소모품|정비/ }
     ] },
-  { k: '특장·기타', c: '#475569', re: /특장|스카이|사다리|오소작업|윙바디|리프트|폐차|렌트|중고차|사고대차|화물|용달|이삿짐|탱크로리|중장비|굴삭기|부품|세차|광택/,
+  { k: '폐차장', c: '#334155', re: /폐차/, subs: [] },
+  { k: '열쇠·잠금', c: '#0891b2', re: /열쇠|차키|키박스|잠금|키복사|키제작/,
     subs: [
-      { k: '스카이·사다리', re: /스카이|사다리|오소작업/ },
-      { k: '폐차·렌트', re: /폐차|렌트|중고차|사고대차|대차/ }
+      { k: '잠금해제', d: 1, re: /열쇠|차키|키박스|잠금|키복사|키제작/ }
+    ] },
+  { k: '특장·기타', c: '#475569', re: /특장|스카이|사다리|오소작업|윙바디|리프트|렌트|중고차|사고대차|화물|용달|이삿짐|탱크로리|중장비|굴삭기|부품|세차|광택/,
+    subs: [
+      { k: '스카이·사다리', d: 1, re: /스카이|사다리|오소작업/ },
+      { k: '폐차·렌트', d: 2, re: /폐차|렌트|중고차|사고대차|대차/ }
     ] }
 ];
+/* v526 — 예전에 저장된 세부 업종 이름을 새 표의 이름으로 잇는다(기존 회원도 정확히 분류) */
+var DSP_SUB_ALIAS = {
+  '출장빵구': '승용빵구', '승용타이어': '승용빵구', '화물대형타이어': '화물·대형타이어', '화물 대형타이어': '화물·대형타이어',
+  '배터리·점프': '배터리', '밧데리': '배터리', '오일교환': '오일',
+  '출장정비': '', '방문정비': '경정비', '간단정비': '경정비', '카센타': '카센터', '정비공장': '정비소',
+  '셀프견인': '셀프렉카', '레카': '일반렉카', '견인': '일반렉카', '구난': '대형구난',
+  '스카이': '스카이·사다리', '사다리': '스카이·사다리', '폐차': '', '렌트': '폐차·렌트'
+};
+/* v526 — 소분류 칩은 사장님이 보기 좋은 순서(d)로 늘어놓는다 */
+function dspSubsSorted(c) {
+  if (!c || !c.subs || !c.subs.length) return [];
+  var a = c.subs.slice();
+  a.sort(function (x, y) { return (x.d || 50) - (y.d || 50); });
+  return a;
+}
 /* v516 — 🏢 법인·물류 담당자(회사 공간) — 일반 개인 고객과 따로 한 칸 */
 var DSP_CORP = { k: '법인·물류', c: '#0f766e', re: null, corp: 1, subs: [] };
 function dspCatList() { return DSP_CATS.concat([DSP_CORP]); }
@@ -56605,7 +57261,8 @@ function dspCatOf(r) {
   if (!r) return none;
   if (r.corp) return { cat: DSP_CORP.k, sub: '', c: DSP_CORP.c, ci: DSP_CAT_LIST_LEN(), corp: 1 };
   var s = String(r.subcat || '').trim();
-  var text = [r.kind, r.type, r.item, r.equip, r.ton].filter(Boolean).join(' ');
+  var kind = String(r.kind || '').trim();
+  var text = [r.kind, r.type, r.item, r.equip, r.ton, r.vclass].filter(Boolean).join(' ');
   var i, j, c;
   if (s) {
     for (i = 0; i < DSP_CATS.length; i++) {
@@ -56613,7 +57270,29 @@ function dspCatOf(r) {
         if (DSP_CATS[i].subs[j].k === s) return { cat: DSP_CATS[i].k, sub: s, c: DSP_CATS[i].c, ci: i, corp: 0 };
       }
     }
-    text = s + ' ' + text;   /* 소분류 이름이 조금 달라도(예: ‘대형렉카 10t’) 글자로 찾는다 */
+    /* v526 — 예전 이름(출장빵구·배터리·점프·승용타이어 …)은 새 이름으로 잇는다 */
+    var al = DSP_SUB_ALIAS[s];
+    if (al) {
+      for (i = 0; i < DSP_CATS.length; i++) {
+        for (j = 0; j < DSP_CATS[i].subs.length; j++) {
+          if (DSP_CATS[i].subs[j].k === al) return { cat: DSP_CATS[i].k, sub: al, c: DSP_CATS[i].c, ci: i, corp: 0 };
+        }
+      }
+    }
+  }
+  /* v526 — 세부 업종 자리에 대분류 이름만 있는 기록(출장정비·폐차장 …) */
+  if (s) {
+    for (i = 0; i < DSP_CATS.length; i++) {
+      if (DSP_CATS[i].k === s) return { cat: DSP_CATS[i].k, sub: '', c: DSP_CATS[i].c, ci: i, corp: 0 };
+    }
+  }
+  if (s) text = s + ' ' + text;   /* 소분류 이름이 조금 달라도(예: ‘대형렉카 10t’) 글자로 찾는다 */
+  /* v526 — 업종을 ‘대분류 이름 그대로’ 골랐으면 글자 추측보다 그 선택을 먼저 믿는다 */
+  for (i = 0; i < DSP_CATS.length; i++) {
+    if (kind && DSP_CATS[i].k === kind) {
+      /* 세부 업종을 아직 고르지 않았으면 짐작해 넣지 않는다(사장님이 1탭으로 고른다) */
+      return { cat: DSP_CATS[i].k, sub: (s || ''), c: DSP_CATS[i].c, ci: i, corp: 0 };
+    }
   }
   for (i = 0; i < DSP_CATS.length; i++) {
     c = DSP_CATS[i];
