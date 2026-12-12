@@ -13755,6 +13755,17 @@
   .adm-pact-acts button { padding: 11px 6px; border: none; border-radius: 11px; font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer; background-image: linear-gradient(#7c3aed, #6d28d9); color: #fff; letter-spacing: -.3px; }
   .adm-pact-acts button.go { background-image: linear-gradient(#0f766e, #115e59); }
   .adm-pact-note { margin: 0; font-size: 10px; font-weight: 800; color: #64748b; line-height: 1.55; word-break: keep-all; }
+  .adm-pact-ours { border-color: #a7f3d0; box-shadow: 0 0 0 2px rgba(16, 185, 129, .10); }
+  .adm-pact-ours .adm-pact-sh { background-image: linear-gradient(#ecfdf5, #f0fdfa); color: #065f46; border-bottom-color: #a7f3d0; }
+  .adm-pact-sum2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 9px 11px 4px; }
+  .adm-pact-sum2 div { padding: 7px 8px; border-radius: 10px; background: #f0fdf4; border: 1.3px solid #bbf7d0; text-align: center; }
+  .adm-pact-sum2 div.w { background: #fffbeb; border-color: #fde68a; }
+  .adm-pact-sum2 b { display: block; font-size: 18px; font-weight: 900; color: #047857; line-height: 1.1; }
+  .adm-pact-sum2 div.w b { color: #b45309; }
+  .adm-pact-sum2 span { font-size: 10px; font-weight: 900; color: #64748b; }
+  .adm-pact-row.ok { background: #f7fefb; }
+  .adm-pact-row.wait { background: #fffdf5; }
+  .adm-pact-row b i { font-style: normal; margin-right: 4px; }
   #adm-tabs .cr-tab#adm-t-settle.on { border-color: #b45309; background-image: linear-gradient(#fffbeb, #fef3c7); color: #92400e; box-shadow: inset 0 0 0 1px rgba(180, 83, 9, .18); }
   /* ══ v526 — 📋 명부(업체·기사 네트워크 명부) — 규모 요약 · 업종/지역 필터 · 카드 · CSV ══ */
   .adm-mng { display: flex; flex-direction: column; gap: 7px; }
@@ -49312,36 +49323,60 @@ function admPactRender(list) {
   var v = admPactNums();
   var num = function (k) { return v.ready ? String(v[k]) : '—'; };
   var tot = v.ready ? String(v.n) : '—';
+  var done = [
+    ['📱', '24시 앱 실시간 GPS', '기사 폰 위치공유 ON 이면 20초마다 좌표가 서버로 올라갑니다(관제 지도·물류 ERP 공통).'],
+    ['⏰', '타임마크(시각 기록)', '출동 요청·수락·현장 완료·사진 업로드마다 서버 시각이 찍혀 “언제 도착했나”를 증빙합니다.'],
+    ['🧾', '표준계산서 발행', '표준요금계산서·구난동의서·세금계산서(부가세 10%)를 앱에서 바로 만들고 홈택스로 이어집니다.'],
+    ['🔌', 'ERP 실시간 위치 API', 'GET /api/fleet/locations?key&comp 한 줄로 거래처 전산이 기사 위치·상태를 직접 받아 갑니다.'],
+    ['🌐', '5개국어 통역·번역', '한국어·English·中文·日本語·Tiếng Việt — 외국인 고객 접수·상담방·현장 안내까지 통역합니다.'],
+    ['📋', '명부 실데이터 집계', '업체·기사 ' + tot + '곳 · 운행차량 ' + num('cars') + '대 — 제출용 복사·CSV로 바로 나옵니다.']
+  ];
+  var todo = [
+    ['🧾', '일반과세 전환 · 부업종 정정', '간이과세로는 세금계산서 발급이 안 돼 일반과세자로 전환 신청했습니다. <b>12/15 부업종 정정</b>까지 끝나면 적격 증빙이 정리됩니다.'],
+    ['🏛️', '안산시청 관제·운송 계약 확인', '관할 관청(안산시청)에 화물운송(관제·위수탁) 관련 허가·계약 요건을 확인하고 서면으로 남깁니다.'],
+    ['🛡️', '본사 배상책임 · 이행보증보험', '회사(본사) 명의 배상책임보험과 이행(지급)보증보험 가입증명을 준비해 두어야 제휴 심사에서 바로 씁니다.'],
+    ['👥', '회원 자격 · 보험 실명부 확보', '회원별 운송사업허가·화물운송종사자격증·배상책임보험 증빙 사본을 받아 [📋 명부] 체크와 이름을 맞춥니다.']
+  ];
+  var comp = '';
+  for (var i = 0; i < done.length; i++) {
+    comp += '<div class="adm-pact-row ok"><b><i>✅</i>' + done[i][1] + '</b><span>' + done[i][2] + '</span></div>';
+  }
+  var wait = '';
+  for (var j = 0; j < todo.length; j++) {
+    wait += '<div class="adm-pact-row wait"><b><i>⏳</i>' + todo[j][1] + '</b><span>' + todo[j][2] + '</span></div>';
+  }
   el.innerHTML =
       '<div class="adm-pact">'
     + '<div class="adm-pact-hero"><b>🤝 보험사·물류 제휴 준비 현황</b>'
-    + '<span>가맹점 심사에서 실제로 보는 기준과, 렉카연대가 지금 갖춘 것을 한 장에 모았습니다. 수치는 [📋 명부]에 쌓인 실제 회원 집계입니다.</span></div>'
+    + '<span>우리 회사(렉카연대) 준비 상태를 먼저 보고, 이어서 보험사 가맹점 심사 기준과 주요 창구를 확인합니다. 수치는 [📋 명부]에 쌓인 실제 회원 집계입니다.</span></div>'
 
-    + '<div class="adm-pact-sec"><div class="adm-pact-sh">① 🛡️ 보험사 가맹점 실제 기준 체크리스트 <i>공고·가입안내 원문 기준</i></div>'
+    + '<div class="adm-pact-sec adm-pact-ours"><div class="adm-pact-sh">🏢 렉카연대(우리 회사) 준비 현황 체크리스트 <i>✅ ' + done.length + '개 완료 · ⏳ ' + todo.length + '개 확인 필요</i></div>'
+    + '<div class="adm-pact-sum2"><div><b>' + done.length + '</b><span>✅ 완료</span></div><div class="w"><b>' + todo.length + '</b><span>⏳ 준비·확인</span></div></div>'
+    + '<div class="adm-pact-list">' + comp + wait + '</div></div>'
+
+    + '<div class="adm-pact-sec"><div class="adm-pact-sh">🛡️ 보험사 가맹점 실제 기준 체크리스트 <i>공고·가입안내 원문 기준</i></div>'
     + '<div class="adm-pact-grid">'
     + '<div class="adm-pact-item"><b>화물운송종사자격증 · 화물자동차운송사업허가증</b><span>대표자 명의 필수(KB 고장출동). 자격증만 있어도 신청되고, 운송사업허가증 보유 시 가점(DB프로미).</span>'
     + '<em class="' + (v.ready && v.cert + v.permit > 0 ? 'y' : '') + '">명부: 종사자격 ' + num('cert') + '곳 · 운송허가 ' + num('permit') + '곳 / 전체 ' + tot + '곳</em></div>'
-    + '<div class="adm-pact-item"><b>배사책임보험 · 이행(지급)보증보험</b><span>사고·분실 배상을 보증하는 보험. 가맹점·위수탁 계약 때 증빙을 요구합니다.</span>'
+    + '<div class="adm-pact-item"><b>배상책임보험 · 이행(지급)보증보험</b><span>사고·분실 배상을 보증하는 보험. 가맹점·위수탁 계약 때 증빙을 요구합니다.</span>'
     + '<em class="' + (v.ready && v.liab > 0 ? 'y' : '') + '">명부: 배상책임보험 ' + num('liab') + '곳 / 전체 ' + tot + '곳</em></div>'
     + '<div class="adm-pact-item"><b>대표자 본인 소유 장비 (언더리프트 · 셀프로더)</b><span>견인은 3대 이상(언더리프트 2대 + 세이프티로더 1대). 셀프전문은 셀프로더 2대 이상. 임대·타사 명의 차량은 인정되지 않습니다.</span>'
     + '<em>명부: 운행차량 합계 ' + num('cars') + '대</em></div>'
     + '<div class="adm-pact-item"><b>표준 사진 · 전산 연동</b><span>출동 전·후 표준 사진, 실시간 위치·시각(타임마크), 지정 스티커·복장·명함·명찰 수용, ERP 연동 가능 여부.</span>'
-    + '<em>렉카연대: 24시 앱 현장 사진 + ERP 실시간 위치 API</em></div>'
+    + '<em class="y">렉카연대: 24시 앱 현장 사진 + ERP 실시간 위치 API</em></div>'
     + '<div class="adm-pact-item"><b>6개월 시범 계약 → 본계약</b><span>DB프로미 등은 최초 6개월 계약 후 평가에 따라 본계약으로 전환합니다. 시범 기간 품질·CS 평가가 본계약을 가릅니다.</span>'
     + '<em>렉카연대: 시범 계약 기간 운영 가능</em></div>'
     + '<div class="adm-pact-item"><b>기타 서류 · 면허</b><span>1종 특수면허(렉카), 운전경력증명서(최근 1개월), 차량등록증 사본, 사업자등록증명원, 현장실사(무고지 방문).</span>'
     + '<em>제출 전 서류 사본 미리 준비</em></div>'
     + '</div></div>'
 
-    + '<div class="adm-pact-sec"><div class="adm-pact-sh">② 🚛 렉카연대(본사) 준비·강점 <i>지금 상태</i></div>'
+    + '<div class="adm-pact-sec"><div class="adm-pact-sh">📑 계약 형태 · 본사 강점 <i>계약서에 이렇게 적습니다</i></div>'
     + '<div class="adm-pact-list">'
-    + '<div class="adm-pact-row"><b>🧾 일반과세 전환 · 부업종 정정</b><span>간이과세로 발급되지 않아 일반과세자로 전환 신청했습니다(12/15 예정). 업종 정정까지 끝나면 세금계산서 발행·적격 증빙이 정리됩니다.</span></div>'
-    + '<div class="adm-pact-row"><b>📑 관제·정보제공 대행 계약 구분</b><span>배차·출동 대행(위수탁)과 정보 제공(플랫폼 중개)을 계약서에 따로 적어, 보험사·물류사 어느 형태든 맞춰 계약합니다.</span></div>'
-    + '<div class="adm-pact-row"><b>📋 명부 실데이터 집계</b><span>업체·기사 <b>' + tot + '곳</b> · 운행차량 <b>' + num('cars') + '대</b> — [📋 명부]의 업종·지역·차량·자격보험 수치를 그대로 제출용으로 내보냅니다.</span></div>'
-    + '<div class="adm-pact-row"><b>📱 24시 앱 전산</b><span>실시간 GPS(20초) · 타임마크 · 표준계산서(표준요금·구난동의서·세금계산서) · ERP API(/api/fleet/locations) · 5개국어 통역·번역 상담.</span></div>'
+    + '<div class="adm-pact-row"><b>관제·정보제공 대행 계약 구분</b><span>배차·출동 대행(위수탁)과 정보 제공(플랫폼 중개)을 계약서에 따로 적어, 보험사·물류사 어느 형태든 맞춰 계약합니다.</span></div>'
+    + '<div class="adm-pact-row"><b>전국 17개 시·도 관제</b><span>지역별 회원·차량을 업종(렉카·견인 · 구난·특수 · 탁송 · 출장빵구 · 출장정비 · 공업사 · 폐차장)으로 나눠 배차합니다.</span></div>'
     + '</div></div>'
 
-    + '<div class="adm-pact-sec"><div class="adm-pact-sh">③ 📞 주요 보험사·출동대행 창구 <i>공개된 공식 창구만</i></div>'
+    + '<div class="adm-pact-sec"><div class="adm-pact-sh">📞 주요 보험사·출동대행 창구 <i>공개된 공식 창구만</i></div>'
     + '<div class="adm-pact-list">'
     + '<div class="adm-pact-row"><b>DB손해보험 · DBCNS ‘프로미’</b><span>프로미카월드(promyworld.com) 상시 신청 + 지역별 수시 공고. 최초 6개월 계약. (DB손해보험 → DBCNS → 지역 출동업체 구조)</span></div>'
     + '<div class="adm-pact-row"><b>KB손해보험 · KB손해사정 ‘매직카’</b><span>kbsonsa.com 공시&amp;공고에 지역 단위 공개모집. 접수는 partner.kbinsure.co.kr(공동인증서·간편인증 필요).</span></div>'
@@ -49361,16 +49396,27 @@ function admPactText() {
   var L = ['[렉카연대 제휴 요약]', '기준 ' + admMngStamp(), '',
     '■ 네트워크 규모 — 업체·기사 ' + v.n + '곳 · 운행차량 ' + v.cars + '대',
     '■ 자격·보험 — 운송사업허가 ' + v.permit + '곳 · 화물운송종사자격증 ' + v.cert + '곳 · 배상책임보험 ' + v.liab + '곳', '',
+    '■ 렉카연대(우리 회사) 준비 현황',
+    '✅ 완료',
+    '· 24시 앱 실시간 GPS(20초 위치공유) · 타임마크(요청·수락·완료·사진 시각 기록)',
+    '· 표준계산서(표준요금계산서·구난동의서·세금계산서 부가세 10%)',
+    '· ERP 실시간 위치 API(/api/fleet/locations?key&comp)',
+    '· 5개국어 통역·번역(한국어·English·中文·日本語·Tiếng Việt)',
+    '· [📋 명부] 실데이터 집계 — 업체·기사 ' + v.n + '곳 · 운행차량 ' + v.cars + '대',
+    '⏳ 준비·확인 필요',
+    '· 일반과세 전환 · 12/15 부업종 정정',
+    '· 안산시청 관제·운송 계약 요건 확인',
+    '· 본사 배상책임보험 · 이행(지급)보증보험 가입증명',
+    '· 회원 자격·보험 실명부(증명 사본) 확보', '',
     '■ 보험사 가맹점 기준 대비',
     '· 화물운송종사자격증 / 화물자동차운송사업허가증(대표자 명의) — 명부에 체크된 회원 있음',
     '· 배상책임보험 / 이행보증보험 — 명부에 체크된 회원 있음',
-    '· 대표자 소유 장비 — 언더리프트·셀프로더 포함 운행차량 ' + v.cars + '대 집계',
-    '· 표준 사진·전산 연동 — 24시 앱 현장사진 · ERP 실시간 위치 API 제공',
+    '· 대표자 소유 장비(언더리프트·셀프로더) — 운행차량 ' + v.cars + '대 집계',
+    '· 표준 사진·전산 연동 — 24시 앱 현장사진 · ERP API 제공',
     '· 6개월 시범 계약 후 본계약 — 수용 가능', '',
-    '■ 본사 준비',
-    '· 일반과세 전환·부업종 정정 12/15 예정 (세금계산서 발행 준비)',
-    '· 관제(위수탁) · 정보제공(플랫폼) 계약 구분 가능',
-    '· 24시 앱: 실시간 GPS 20초 · 타임마크 · 표준요금계산서/구난동의서/세금계산서 · ERP API · 5개국어 통역', '',
+    '■ 계약 형태',
+    '· 관제·출동 대행(위수탁) / 정보제공(플랫폼 중개) 계약 구분 가능',
+    '· 전국 17개 시·도 · 업종별(렉카·견인/구난·특수/탁송/출장빵구/출장정비/공업사/폐차장) 배차', '',
     '■ 주요 창구',
     '· DB손해보험 / DBCNS 프로미 — promyworld.com 상시 신청 + 지역 공고 (6개월 시범)',
     '· KB손해보험 / KB손해사정 매직카 — kbsonsa.com 공고 · partner.kbinsure.co.kr 접수',
