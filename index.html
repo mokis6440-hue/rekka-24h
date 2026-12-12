@@ -13313,6 +13313,33 @@
   .dsp-rg.few i { color: #b45309; }
   .dsp-rg.on { box-shadow: 0 0 0 2px #1d4ed8 inset; }
   .dsp-mapbox { position: relative; height: 260px; border-radius: 14px; overflow: hidden; border: 1.5px solid #cbd5e1; background: #dbeafe; margin-bottom: 6px; }
+  /* v533 — 🗺️ 지도를 한 번 톡 치면 화면 전체(100vw × 100dvh)로 펼치고, 다시 치거나 ✕ 복원·폰 < 로 원래 자리로 돌린다.
+     관리자 창 머리글·9개 탭·잠그기 버튼이 지도 위를 가리지 않도록 지도 상자 자체를 fixed 로 띄운다. */
+  #dsp-mapbox.dsp-fs {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    z-index: 940 !important;
+    background: #dbeafe;
+  }
+  #dsp-mapbox.dsp-fs .dsp-map { position: absolute; inset: 0; }
+  #dsp-mapbox.dsp-fs .dsp-zoom { top: calc(8px + env(safe-area-inset-top, 0px)); }
+  #dsp-mapbox.dsp-fs .dsp-mapmsg { padding-bottom: calc(5px + env(safe-area-inset-bottom, 0px)); }
+  #dsp-mapbox .dsp-fschip { display: none; }
+  #dsp-mapbox.dsp-fs .dsp-fschip {
+    display: inline-flex; align-items: center; gap: 3px; position: absolute; left: 8px; bottom: calc(34px + env(safe-area-inset-bottom, 0px));
+    z-index: 1300; padding: 6px 11px; border-radius: 999px; border: 1.5px solid #0f172a;
+    background: rgba(15, 23, 42, .86); color: #fff; font-family: inherit; font-size: 11px; font-weight: 900;
+    cursor: pointer; box-shadow: 0 3px 10px rgba(15, 23, 42, .35);
+  }
   .dsp-map { position: absolute; inset: 0; isolation: isolate; background: #dbeafe; }
   .dsp-mapmsg { position: absolute; left: 0; right: 0; bottom: 0; padding: 5px 9px; background: rgba(15, 23, 42, .72); color: #e2e8f0; font-size: 10.5px; font-weight: 800; text-align: center; }
   .dsp-zoom {
@@ -13857,7 +13884,9 @@
   .adm-ctr-btns .c { background-image: linear-gradient(#f5f3ff, #ede9fe); color: #5b21b6; border: 1.3px solid #c4b5fd; padding: 8px 4px; }
   .adm-ctr-btns .p { grid-column: 1 / -1; background-image: linear-gradient(#0f766e, #115e59); color: #fff; }
   /* 전문 보기 시트 */
-  #adm-ctr-sheet { z-index: 180; }
+  /* v533 — 관리자 창은 「앱 사용방법」 패널 위에서 열릴 때 .rk-above(z-index:200 !important)로 올라간다.
+     계약서 전문 시트(180)가 그 뒤에 깔려 「전문 보기」를 눌러도 안 열린 것처럼 보였으므로 240 !important 로 항상 위에 세운다. */
+  #adm-ctr-sheet { z-index: 240 !important; }
   #adm-ctr-sheet .adm-ctr-card { width: 100%; max-width: 560px; height: calc(var(--vvh, 100dvh) - 6px); max-height: calc(var(--vvh, 100dvh) - 6px); display: flex; flex-direction: column; overflow: hidden; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); border-color: #ddd6fe; }
   #adm-ctr-sheet .rg-title { color: #4c1d95; font-size: 16px; }
   .adm-ctr-meta { margin: 0 0 7px; font-size: 10.5px; font-weight: 800; color: #6d28d9; line-height: 1.5; word-break: keep-all; }
@@ -15108,6 +15137,17 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico">📄</span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v533-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#f0fdf4;border:1.5px solid #bbf7d0;">
+            <b style="font-size:13.5px;color:#15803d;">🆕 2026-12-12 최신 기능 (v533)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>📖 계약서 [전문 보기]가 이제 확실하게 열립니다</b> — 관리자 [🤝 제휴] 탭의 표준 계약서 3종에서 <b>[📖 전문 보기]</b>를 눌러도 창이 안 뜨던 문제를 고쳤습니다. 원인은 관리자 창이 앱 아래 <b>「앱 사용방법」 패널</b> 위에서 열릴 때 더 높은 층으로 올라가, 계약서 창이 그 <b>뒤에 깔려</b> 보이지 않던 것이었습니다. 이제 계약서 창이 항상 맨 위에 뜨고, 폰의 <b>&lt;</b> 로 그 창만 닫힙니다.</li>
+              <li><b>🗺️ 전국관제 지도를 한 번 톡 치면 화면 전체로 펼쳐집니다</b> — 관리자 [🛡️ 전국관제] 지도를 가볍게 한 번 누르면 머리글·9개 탭·잠그기 버튼이 모두 가려지고 <b>지도가 폰 화면을 꽉</b> 채웁니다. 다시 톡 치거나 왼쪽 아래 <b>[✕ 복원]</b>·폰 <b>&lt;</b>를 누르면 원래 관리자 화면으로 돌아옵니다. 지도를 <b>끌어서 옮기거나 · 두 손가락으로 확대할 때 · 핀·말풍선·줌 버튼</b>을 누를 때는 펼쳐지지 않습니다.</li>
+              <li><b>◀ 폰 뒤로가기가 한 단계씩 돌아옵니다</b> — 지도 전체화면·계약서 창·관리자 창·메뉴판·첫 화면 순서로 <b>한 칸씩</b> 되돌아갑니다. 예전에 <b>첫 화면으로 한 번에 튕기던</b> 문제를 고쳤습니다.</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v532-block">
           <div style="padding:12px 13px;border-radius:12px;background:#fef2f2;border:1.5px solid #fecaca;">
@@ -16844,6 +16884,7 @@ function openGuideSheet(tabId) {
   s.removeAttribute('hidden');
   s.hidden = false;
   s.style.display = 'flex';
+  try { if (typeof rkHistPushOpen === 'function') rkHistPushOpen('guide-sheet'); } catch (eH) {}
   try { s.scrollTop = 0; } catch (e) {}
 }
 function closeGuideSheet() {
@@ -18086,6 +18127,7 @@ function bfgFeedback() {
             <div class="dsp-mapbox" id="dsp-mapbox">
               <div class="dsp-map" id="dsp-map"></div>
               <button type="button" class="dsp-zoom" id="dsp-zoom" onclick="dspZoom()" aria-label="전국 관제 지도를 전체화면으로 크게 보기">🔍 크게 보기</button>
+              <button type="button" class="dsp-fschip" id="dsp-fschip" onclick="dspZoom(false)" aria-label="지도 전체화면을 닫고 원래 관리자 화면으로 돌아가기">✕ 복원</button>
               <div class="dsp-mapmsg" id="dsp-mapmsg">지도를 불러오는 중…</div>
             </div>
             <div class="dsp-legend" id="dsp-legend" aria-label="지도 범례 — 점 색은 업종, 테두리는 수신 상태"></div>
@@ -19674,6 +19716,7 @@ var RK_OVERLAYS = [
   {id: 'voice-fix-sheet', fn: 'closeVoiceFix'},
   {id: 'place-ask', fn: 'closePlaceAsk'},
   {id: 'admin-sheet', fn: 'closeAdminSheet'},
+  {id: 'adm-ctr-sheet', fn: 'admCtrClose'},
   {id: 'rk-fleet-sheet', fn: 'closeFleet'},
   {id: 'group-loc-sheet', fn: 'rkGrpClose'},
   {id: 'customer-reg-sheet', fn: 'closeCustReg'},
@@ -19728,11 +19771,16 @@ function rkCloseTopOverlay() {
     try { document.body.classList.remove('cam-open', 'pc-open', 'loc-open', 'map-open', 'kb-open'); } catch (e3) {}
   }
   try { if (rkOverlayVisible(ov.el)) ov.el.hidden = true; } catch (e4) {}
+  /* v533 — < 로 닫힌 칸은 히스토리 기록에서도 지운다(칸이 어긋나지 않게) */
+  try { if (typeof rkHistForget === 'function') rkHistForget(ov.id); } catch (e5) {}
   return true;
 }
 
 /* 폰의 < — popstate가 오면 그 상태에 맞춰 앱을 닫지 않고 화면만 정리한다 */
 function rkOnPopstate(ev) {
+  try { window._rkPopAt = Date.now(); } catch (ePop0) {}
+  /* v533 — ✕ 로 닫으면서 스스로 물린 칸이면 한 번 쉰다(다른 창까지 닫히지 않게) */
+  if (typeof rkHistSkipPop !== 'undefined' && rkHistSkipPop > 0) { rkHistSkipPop--; rkSheetJustClosed = true; return; }
   /* v518 — 열려 있는 시트(팝업)가 있으면 그것 하나만 닫는다. 그 아래 메뉴판은 그대로 남는다(1단계 복귀) */
   try {
     if (typeof rkMapFullExit === 'function' && rkMapFullExit()) { rkSheetJustClosed = true; return; }
@@ -44830,6 +44878,7 @@ function openLocTrack(voice, role) {
   if (!sheet) return false;
   try { rkCloseOtherSheets('rkl'); } catch (e) {}
   sheet.hidden = false;
+  try { if (typeof rkHistPushOpen === 'function') rkHistPushOpen('rkl-sheet'); } catch (eH) {}
   try { document.body.classList.add('rkl-open'); } catch (e2) {}
   var r = role || rkLocSt.role || '';
   var auto = rkLocUrlCode();
@@ -49778,6 +49827,8 @@ function openAdminSheet() {
   if (!box) return;
   try { rkCloseOtherSheets(''); } catch (e) {}
   box.hidden = false;
+  /* v533 — 누른 그 순간(제스처) 안에서 히스토리 한 칸 */
+  try { if (typeof rkHistPushOpen === 'function') rkHistPushOpen('admin-sheet'); } catch (eH) {}
   var k = admKey();
   var lock = custE('adm-lock'), body = custE('adm-body'), ref = custE('adm-ref-btn');
   if (lock) lock.hidden = !!k;
@@ -49794,6 +49845,10 @@ function openAdminSheet() {
 function closeAdminSheet() {
   var box = custE('admin-sheet');
   if (box) { box.hidden = true; box.classList.remove('adm-full'); }
+  /* v533 — 관리자 창을 닫으면 지도 전체화면도 조용히 내린다 */
+  try { if (typeof rkMapFsSilentExit === 'function') rkMapFsSilentExit(); } catch (eMfz) {}
+  /* v533 — 관리자 창을 ✕·잠그기로 닫으면 그 히스토리 칸만 물린다 */
+  try { if (typeof rkHistWithdraw === 'function') rkHistWithdraw('admin-sheet'); } catch (eHw) {}
   /* v521 — 관제 패널은 원래 자리(전국 관제 시트)로 돌려놓고 자동 새로고침을 멈춘다 */
   try {
     if (rkDsp.embedded) {
@@ -49908,6 +49963,8 @@ function admReload() {
 try { window.admReload = admReload; } catch (eAR) {}
 
 function admTab(which) {
+  /* v533 — 탭을 옮기면 지도 전체화면은 조용히 내린다 */
+  try { if (typeof rkMapFsSilentExit === 'function') rkMapFsSilentExit(); } catch (eFsT) {}
   admState.tab = which || 'tip';
   var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle', 'mng', 'pact', 'sys'];
   for (var i = 0; i < ts.length; i++) {
@@ -50775,6 +50832,8 @@ function admCtrRender(id) {
   }
   box.hidden = false;
   try { box.scrollTop = 0; } catch (eSc) {}
+  /* v533 — 전문 보기 창도 「누른 그 순간」 히스토리 한 칸(폰 < 로 이 창만 닫힌다) */
+  try { if (typeof rkHistPushOpen === 'function') rkHistPushOpen('adm-ctr-sheet'); } catch (eH) {}
   /* 표가 화면보다 넓으면 「옆으로 밀어 보세요」 안내를 붙인다 */
   var mark = function () {
     if (!bd) return;
@@ -50802,6 +50861,7 @@ function admCtrMore(id) { admCtrRender(id); return true; }
 function admCtrClose() {
   var b = custE('adm-ctr-sheet');
   if (b) b.hidden = true;
+  try { if (typeof rkHistWithdraw === 'function') rkHistWithdraw('adm-ctr-sheet'); } catch (eHw) {}
   return true;
 }
 try { window.admCtrRender = admCtrRender; window.admCtrMore = admCtrMore; window.admCtrClose = admCtrClose; } catch (eCtrV) {}
@@ -56661,6 +56721,10 @@ function flMapTap() {
 /* 뒤로가기·축소 — 열려 있는 지도 전체화면을 먼저 닫는다 */
 function rkMapFullExit() {
   var did = false;
+  /* v533 — 전국 관제 지도 전체화면이 먼저 */
+  try {
+    if (typeof rkMapFs !== 'undefined' && rkMapFs.on) { rkMapFs.fromPop = true; dspMapFull(false); rkMapFs.fromPop = false; rkMapFs.pushed = false; did = true; }
+  } catch (eFs) {}
   try {
     var dsh = document.getElementById('dsp-sheet');
     if (dsh && !dsh.hidden && dsh.classList.contains('full')) { dspZoom(false); did = true; }
@@ -59342,6 +59406,7 @@ function admObsStart(list) {
   if (!dspAutoLogin()) { if (lock) lock.hidden = false; }
 }
 function closeDispatchAdmin() {
+  try { if (typeof rkMapFsSilentExit === 'function') rkMapFsSilentExit(); } catch (eFz) {}
   var sh = dspEl('dsp-sheet');
   if (sh) { sh.hidden = true; sh.classList.remove('full'); }
   rkDsp.full = false;
@@ -59636,27 +59701,112 @@ function dspPinChange() {
     } else alert('PIN 을 바꾸지 못했어요.');
   }).catch(function () { alert('서버에 연결하지 못했어요.'); });
 }
-function dspZoom(forceOn) {
-  var sh = rkDsp.embedded ? dspEl('admin-sheet') : dspEl('dsp-sheet');
-  if (!sh) return;
-  rkDsp.full = (typeof forceOn === 'boolean') ? !!forceOn : !rkDsp.full;
-  if (rkDsp.embedded) sh.classList.toggle('adm-full', rkDsp.full);
-  else sh.classList.toggle('full', rkDsp.full);
+/* ══════════════════════════════════════════════════════════════════════════
+   v533 — 🗺️ 전국 관제 지도: 한 번 톡 = 화면 전체(100vw × 100dvh), 다시 톡·✕ 복원·폰 < = 원래 관리자 화면
+   · 예전 [크게 보기]는 관리자 시트 안에서만 조금 커졌다 → 지도 상자를 fixed 로 띄워 진짜 전체 화면으로.
+   · 드래그(6px 넘게 움직임)·핀치(손가락 2개)·마커·팝업·줌 버튼·✕ 복원을 누를 때는 토글하지 않는다.
+   · 펼치거나 되돌린 뒤 Leaflet invalidateSize() 로 타일이 깨지거나 잘리지 않게 다시 잰다.
+   ══════════════════════════════════════════════════════════════════════════ */
+var rkMapFs = { on: false, pushed: false, fromPop: false, parentZ: '', parentZSet: false };
+function dspMapFsParent(box) {
+  try { return box.closest('.reg-sheet, .dsp-sheet, .rkl-sheet'); } catch (e) { return null; }
+}
+function dspMapFull(on) {
+  var box = dspEl('dsp-mapbox');
+  if (!box) return false;
+  var next = (typeof on === 'boolean') ? !!on : !rkMapFs.on;
+  if (next === rkMapFs.on && box.classList.contains('dsp-fs') === next) return true;
+  rkMapFs.on = next;
+  rkDsp.full = next;
+  try { box.classList.toggle('dsp-fs', next); } catch (e0) {}
+  /* 지도가 든 창 자체를 가장 위로 — 다른 창이 지도 위에 깔리지 않게 */
+  var par = dspMapFsParent(box);
+  if (par) {
+    try {
+      if (next) {
+        if (!rkMapFs.parentZSet) { rkMapFs.parentZ = par.style.zIndex || ''; rkMapFs.parentZSet = true; }
+        par.style.setProperty('z-index', '900', 'important');
+      } else if (rkMapFs.parentZSet) {
+        par.style.removeProperty('z-index');
+        if (rkMapFs.parentZ) par.style.zIndex = rkMapFs.parentZ;
+        rkMapFs.parentZSet = false; rkMapFs.parentZ = '';
+      }
+    } catch (eZ) {}
+  }
+  if (next) {
+    /* 폰의 < 가 지도만 되돌리게 히스토리 한 칸 — 지금 누른 그 순간(포인터업·클릭)에 동기로 */
+    try { if (typeof rkHistPush === 'function') rkHistPush('dsp-mapfs'); } catch (eH) {}
+    rkMapFs.pushed = true;
+  } else if (rkMapFs.pushed) {
+    rkMapFs.pushed = false;
+    /* ✕ 복원으로 닫을 때만 그 칸을 물린다(< 로 닫힌 경우는 이미 물려졌다) */
+    try { if (typeof rkHistWithdraw === 'function' && !rkMapFs.fromPop) rkHistWithdraw('dsp-mapfs'); } catch (eH2) {}
+  }
   var z = dspEl('dsp-zoom');
-  if (z) z.textContent = rkDsp.full ? '🔎 작게 보기' : '🔍 크게 보기';
-  setTimeout(function () {
-    dspDrawMap();
-    if (rkDsp.map && rkDsp.map.invalidateSize) { try { rkDsp.map.invalidateSize(); } catch (e) {} }
-  }, 120);
-}
-/* v518 — 지도 배경을 터치하면 전체화면, 다시 터치하면 원래 화면 (핀 클릭은 회원 정보 그대로) */
-function dspMapTap(ev) {
+  if (z) z.textContent = next ? '🔎 작게 보기' : '🔍 크게 보기';
+  var re = function () {
+    try { if (rkDsp.map && rkDsp.map.invalidateSize) rkDsp.map.invalidateSize({ animate: false }); } catch (e1) {}
+  };
+  setTimeout(re, 40);
+  setTimeout(re, 220);
+  setTimeout(re, 520);
   try {
-    if (ev && ev.originalEvent && ev.originalEvent.__rkPin) return;
-  } catch (e0) {}
-  dspZoom();
-  try { setToast(rkDsp.full ? '🔍 전국 관제 지도 — 전체화면. 지도를 다시 누르면 원래 화면으로 돌아갑니다.' : '🗺️ 전국 관제 지도 — 원래 화면으로 돌아왔어요.'); } catch (e1) {}
+    setToast(next ? '🗺️ 지도 전체화면 — 지도를 다시 누르거나 ✕ 복원(폰 <)을 누르면 원래 관리자 화면입니다.'
+                  : '🗺️ 원래 관리자 화면으로 돌아왔어요.');
+  } catch (e2) {}
+  return true;
 }
+/* 예전 이름 그대로 — [🔍 크게 보기] 버튼이 부른다 */
+function dspZoom(forceOn) { return dspMapFull(forceOn); }
+/* 창을 닫거나 탭을 바꿀 때 — 히스토리는 건드리지 않고 지도 전체화면만 조용히 되돌린다 */
+function rkMapFsSilentExit() {
+  var box = dspEl('dsp-mapbox');
+  if (!box || !box.classList.contains('dsp-fs')) return false;
+  rkMapFs.on = false; rkDsp.full = false; rkMapFs.pushed = false;
+  try { box.classList.remove('dsp-fs'); } catch (e0) {}
+  var par = dspMapFsParent(box);
+  if (par && rkMapFs.parentZSet) {
+    try { par.style.removeProperty('z-index'); if (rkMapFs.parentZ) par.style.zIndex = rkMapFs.parentZ; } catch (e1) {}
+    rkMapFs.parentZSet = false; rkMapFs.parentZ = '';
+  }
+  var z = dspEl('dsp-zoom'); if (z) z.textContent = '🔍 크게 보기';
+  return true;
+}
+try { window.dspMapFull = dspMapFull; window.rkMapFsSilentExit = rkMapFsSilentExit; window.dspZoom = dspZoom; } catch (eFsX) {}
+/* 지도를 톡 쳤는지 — 드래그·핀치·마커·팝업·컨트롤은 제외 */
+function dspMapTapBlocked(tg) {
+  try {
+    if (!tg || !tg.closest) return false;
+    return !!tg.closest('.leaflet-control, .leaflet-marker-icon, .leaflet-popup, .dsp-zoom, .dsp-fschip, button, a, input, span[title]');
+  } catch (e) { return false; }
+}
+function dspMapTapBind() {
+  var box = dspEl('dsp-mapbox');
+  if (!box || box.getAttribute('data-fstap') === '1') return;
+  try { box.setAttribute('data-fstap', '1'); } catch (eA) {}
+  var sx = 0, sy = 0, at = 0, live = false, moved = false, multi = false;
+  box.addEventListener('pointerdown', function (ev) {
+    if (ev.button != null && ev.button !== 0) { live = false; return; }
+    live = true; moved = false;
+    multi = (ev.pointerType === 'touch' && ev.isPrimary === false);
+    sx = ev.clientX; sy = ev.clientY; at = Date.now();
+  }, { passive: true });
+  box.addEventListener('pointermove', function (ev) {
+    if (!live) return;
+    if (Math.abs(ev.clientX - sx) > 6 || Math.abs(ev.clientY - sy) > 6) moved = true;
+  }, { passive: true });
+  box.addEventListener('pointercancel', function () { live = false; multi = true; }, { passive: true });
+  box.addEventListener('pointerup', function (ev) {
+    if (!live) return;
+    live = false;
+    if (moved || multi) return;                    /* 드래그·핀치로 본 것 */
+    if (Date.now() - at > 900) return;             /* 길게 누른 것 */
+    if (dspMapTapBlocked(ev.target)) return;       /* 마커·팝업·줌 버튼·✕ 복원 */
+    dspMapFull();
+  }, { passive: true });
+}
+/* v518 이름 유지 — 지도 배경 터치 = 전체화면 토글 */
+function dspMapTap() { dspMapFull(); return true; }
 /* ── 지도 — Leaflet(OSM) 이 오면 그 위에, 안 오면 좌표를 그려 넣는 간이 지도 ── */
 function dspLeaflet(cb) {
   if (window.L && window.L.map) return cb(true);
@@ -59691,14 +59841,16 @@ function dspPins() {
 function dspDrawMap() {
   var host = dspEl('dsp-map'), msg = dspEl('dsp-mapmsg');
   if (!host) return;
+  /* v533 — 지도 상자에 톡 감지기를 한 번만 붙인다(Leaflet·간이 지도 공통) */
+  try { dspMapTapBind(); } catch (eBind) {}
   var pins = dspPins();
   dspLeaflet(function (ok) {
     if (ok) {
       if (!rkDsp.map) {
         rkDsp.map = L.map(host, { zoomControl: true, attributionControl: false }).setView([36.4, 127.8], rkDsp.full ? 7 : 6);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(rkDsp.map);
-        /* v518 — 지도 배경 터치 = 전체화면 토글(핀은 popup이 먼저 받는다) */
-        try { rkDsp.map.on('click', function () { dspMapTap(); }); } catch (eCk) {}
+        /* v533 — 지도 배경 톡 = 전체화면 토글은 지도 상자의 포인터 감지기(dspMapTapBind)가 맡는다.
+           Leaflet 자체 click 에 걸면 드래그·핀치 뒤에도 토글돼 버리므로 걸지 않는다. */
       }
       if (rkDsp.layer) { try { rkDsp.map.removeLayer(rkDsp.layer); } catch (e) {} }
       rkDsp.layer = L.layerGroup().addTo(rkDsp.map);
@@ -59732,7 +59884,7 @@ function dspDrawMap() {
       return;
     }
     /* 간이 지도(Leaflet 을 못 받았을 때) — 좌표를 그대로 그려 핀·지역을 보여 준다 */
-    try { host.onclick = function () { dspMapTap(); }; } catch (eTap) {}
+    /* v533 — 간이 지도의 톡 감지도 상자 포인터 감지기가 맡는다(핀 span 은 제외) */
     var W = host.clientWidth || 340, H = host.clientHeight || 240;
     var LAT0 = 38.9, LAT1 = 32.9, LNG0 = 124.2, LNG1 = 132.2;
     var h = '<div style="position:absolute;inset:0;background:linear-gradient(#e0f2fe,#f0f9ff);">';
@@ -61254,11 +61406,71 @@ try { window.rkNowOpen = rkNowOpen; window.rkNowClose = rkNowClose; window.rkNow
    안드로이드 < 는 한 번에 한 단계씩만 되돌린다(시트 → 메뉴판 → 첫 화면). */
 var RK_STACK_IDS = ['rk-now-sheet', 'prt-benefit-sheet', 'bf-guide-sheet', 'group-loc-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'shop-search-sheet',
   'guide-sheet', 'rk-fleet-sheet', 'dsp-sheet', 'rkl-sheet', 'cam-sheet', 'vision-sheet', 'rk-fb-sheet', 'call-ask',
-  'doc-pick-sheet', 'px-sheet', 'loc-sheet', 'tr-sheet', 'admin-sheet', 'sign-sheet', 'qimg-sheet', 'sms-to-sheet',
+  'doc-pick-sheet', 'px-sheet', 'loc-sheet', 'tr-sheet', 'admin-sheet', 'adm-ctr-sheet', 'sign-sheet', 'qimg-sheet', 'sms-to-sheet',
   'navi-sheet', 'navi-ask', 'fee-send-sheet', 'voice-fix-sheet', 'quote-open-sheet', 'place-ask', 'ton-ask', 'install-sheet'];
 function rkStackPushSheet(id) {
-  try { history.pushState({rkView: (typeof rkView !== 'undefined' ? rkView : 'home'), rkSheet: id}, ''); } catch (e) {}
+  /* v533 — 이 함수는 이제 rkHistPush 로 넘긴다(제스처 안에서·중복 없이) */
+  return (typeof rkHistPush === 'function') ? rkHistPush(id) : false;
 }
+/* ══ v533 — 폰 < 는 한 단계씩만 되돌린다 (Chrome 히스토리 조작 차단 회피) ══════════════════
+   문제 : 예전에는 MutationObserver(마이크로태스크) 안에서 history.pushState 를 쌓았다.
+          사용자 제스처 없이 쌓인 칸으로 판정되면 Android Chrome 이 뒤로가기에서 그 칸들을
+          전부 건너뛰고 첫 화면으로 튕겨 버린다(하단 원형 버튼 뒤로가기 먹통 제보).
+   고침 : 히스토리 칸은 ① 누른 그 순간(클릭/포인터업)의 같은 작업 안에서,
+          ② 문서 버블 click 감지기가 방금 열린 시트를 보고 동기로 쌓고,
+          ③ 열기 함수에서도 직접 한 번 쌓는다(음성·프로그램 실행 포함).
+          중복은 history.state.rkSheet + rkHistStack 으로 막는다.
+   닫기(✕) : 그 칸만 history.back() 으로 물리고, 그때 오는 popstate 는 rkHistSkipPop 으로 한 번 쉰다. */
+var rkHistStack = [], rkHistSkipPop = 0;
+function rkHistState() { try { return history.state || {}; } catch (e) { return {}; } }
+function rkHistStateId() { var s = rkHistState(); return String(s && s.rkSheet ? s.rkSheet : ''); }
+function rkHistPush(id) {
+  id = String(id || '');
+  if (!id) return false;
+  var st = rkHistState();
+  if (String(st.rkSheet || '') === id) { if (rkHistStack.indexOf(id) < 0) rkHistStack.push(id); return false; }
+  try { history.pushState({ rkView: (typeof rkView !== 'undefined' ? rkView : 'home'), rkSheet: id }, ''); }
+  catch (e) { return false; }
+  if (rkHistStack.indexOf(id) < 0) rkHistStack.push(id);
+  return true;
+}
+/* 이 시트가 실제로 화면에 떠 있을 때만 한 칸 */
+function rkHistPushOpen(id) {
+  var el = document.getElementById(id);
+  if (!el || el.hidden) return false;
+  try { if (getComputedStyle(el).display === 'none') return false; } catch (e) {}
+  return rkHistPush(id);
+}
+/* ✕ 로 닫을 때 — 그 칸만 정확히 물린다(다른 창은 건드리지 않는다) */
+function rkHistWithdraw(id) {
+  id = String(id || '');
+  var i = rkHistStack.indexOf(id);
+  if (i >= 0) rkHistStack.splice(i, 1);
+  if (rkHistStateId() !== id) return false;
+  /* popstate 처리 중에 부른 것이면(폰 < 로 닫는 중) 또 back() 하지 않는다 — 한 칸 더 건너뛰게 된다 */
+  try { if (window._rkPopAt && (Date.now() - window._rkPopAt) < 200) return false; } catch (eP) {}
+  rkHistSkipPop++;
+  try { history.back(); } catch (e) { rkHistSkipPop = Math.max(0, rkHistSkipPop - 1); return false; }
+  return true;
+}
+function rkHistForget(id) {
+  var i = rkHistStack.indexOf(String(id || ''));
+  if (i >= 0) rkHistStack.splice(i, 1);
+}
+/* 문서 버블 click — 방금 열린 시트가 있으면 「같은 작업 안에서」 동기로 히스토리 한 칸 */
+function rkHistOnClick() {
+  try {
+    for (var i = 0; i < RK_STACK_IDS.length; i++) {
+      var id = RK_STACK_IDS[i], el = document.getElementById(id);
+      if (!el || el.hidden) continue;
+      if (rkHistStateId() === id) continue;
+      if (rkHistStack.indexOf(id) >= 0) continue;
+      rkHistPush(id);
+    }
+  } catch (e) {}
+}
+try { document.addEventListener('click', rkHistOnClick, false); } catch (eHC) {}
+try { document.addEventListener('pointerup', function (ev) { if (ev && ev.pointerType === 'touch') rkHistOnClick(); }, { passive: true }); } catch (eHP) {}
 (function () {
   if (!window.MutationObserver) return;
   var obs = new MutationObserver(function (list) {
@@ -61282,7 +61494,8 @@ function rkStackPushSheet(id) {
         try { el.classList.add('rk-above'); } catch (e2) {}
       }
       try { el.setAttribute('data-rkstacked', '1'); } catch (e3) {}
-      rkStackPushSheet(el.id);
+      /* v533 — 여기서 history.pushState 하지 않는다(비동기 = 제스처 없음 판정).
+         히스토리 칸은 위 rkHistOnClick(클릭 순간)과 열기 함수가 맡는다. */
     }
   });
   RK_STACK_IDS.forEach(function (id) {
@@ -61290,7 +61503,11 @@ function rkStackPushSheet(id) {
     if (el) { try { obs.observe(el, {attributes: true, attributeFilter: ['hidden']}); } catch (e) {} }
   });
 })();
-try { window.rkStackPushSheet = rkStackPushSheet; } catch (eS) {}
+try {
+  window.rkStackPushSheet = rkStackPushSheet;
+  window.rkHistPush = rkHistPush; window.rkHistPushOpen = rkHistPushOpen;
+  window.rkHistWithdraw = rkHistWithdraw; window.rkHistForget = rkHistForget;
+} catch (eS) {}
 </script>
 <script>
 /* ══ v520 — 👨‍👩‍👧‍👦 가족·모임 안심 위치 (그룹 위치 공유 & 도착 확인) ═══════════════
