@@ -14028,9 +14028,13 @@
     font-size: 11.5px; font-weight: 800; color: #9f1239; line-height: 1.55; word-break: keep-all; }
 
   /* ══════════════════════════════════════════════════════════════════════════
-     v529 — 첫 화면 한 줄: [👤 볼륨 − n% +]  …  [📍 위치기반]  …  [🎙️ 음성으로 실행]
-     · 볼륨 알약은 왼쪽 끝, 음성 알약은 오른쪽 끝으로 벌리고
-       가운데 [📍 위치기반] 버튼은 행 한가운데에 고정한다(양쪽 알약과 같은 높이·가로 한 줄).
+     v530 — 첫 화면 한 줄: [👤 볼륨 − n% +] · [📍 위치기반] · [🎙️ 음성으로 실행]
+     · 세 버튼이 아래 '실시간 반응형 이제 말로 다한다' 막대와 같은 폭을 꽉 채운다.
+       양쪽 알약은 제 너비만큼만(0 1 auto) 서고, 가운데 [📍 위치기반] 이 남는 칸을
+       모두 받아(flex 1 1 auto) 글씨는 가운데 정렬된다 → 버튼 사이 빈 공백이 사라진다.
+     · 버튼 사이 간격은 6px(320px 폰에서는 4px)로 최소화, 높이는 셋 다 2.75em 그대로.
+     · PC(700px 이상)처럼 판이 넓을 때는 가운데 버튼이 지나치게 길어지지 않게 13em 까지만 늘린다.
+     · 볼륨 알약은 왼쪽 끝, 음성 알약은 오른쪽 끝에 붙고 세 버튼 높이·모서리는 같다.
      · v529 에서 원형 📷 카메라 버튼은 이 줄에서 빼서 입력창 아래 외국어 줄
        (Auto Translate 왼쪽)로 옮겼다 — 어떤 폭에서도 잘리지 않는다.
      · 행 전체 글자 크기를 화면 폭에 맞춰 줄이고(clamp) 모든 치수를 em 으로 잡아
@@ -14041,7 +14045,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 4px;
+    gap: 6px;                 /* v530 — 버튼 사이 빈 공백을 6px 로 좁힌다 */
     width: 100%;
     flex-wrap: nowrap;
     font-size: clamp(9px, 2.72vw, 12px);
@@ -14051,7 +14055,7 @@
     display: flex;
     align-items: center;
     min-width: 0;
-    flex: 1 1 0;
+    flex: 0 1 auto;           /* v530 — 양쪽은 제 너비만큼만 (남는 칸은 가운데 버튼이 받는다) */
   }
   .rk-hf-row .rk-hf-l { justify-content: flex-start; }
   .rk-hf-row .rk-hf-r { justify-content: flex-end; gap: .28em; }
@@ -14071,10 +14075,10 @@
   .rk-hf-row .rk-vvol-pill .tv-vbtn { width: 1.9em; height: 1.9em; font-size: 1.05em; }
   .rk-hf-row .rk-vvol-pill .tv-pct { font-size: max(.94em, 9px); min-width: 2.5em; white-space: nowrap; }
 
-  /* ── 가운데: 📍 핀 + '위치기반' 가로 한 줄 (v529 — 양쪽 알약과 같은 높이) ── */
+  /* ── 가운데: 📍 핀 + '위치기반' 가로 한 줄 (v530 — 남는 칸을 채우고 글씨는 가운데, 양쪽 알약과 같은 높이) ── */
   .rk-hf-row .rk-geo-btn {
     position: relative;
-    flex: 0 0 auto;
+    flex: 1 1 auto;           /* v530 — 남는 칸을 모두 채워 세 버튼이 좌우 끝까지 꽉 찬다 */
     z-index: 3;
     display: inline-flex;
     flex-direction: row;
@@ -14116,6 +14120,10 @@
     letter-spacing: -.3px;
     color: #0369a1;
     white-space: nowrap;
+  }
+  /* v530 — PC 처럼 판이 넓을 때 가운데 버튼이 끝없이 길어지지 않게 13em 까지만 */
+  @media (min-width: 700px) {
+    .rk-hf-row .rk-geo-btn { max-width: 13em; }
   }
   .rk-hf-row .rk-geo-btn:active { transform: scale(.96); box-shadow: 0 1px 5px rgba(37, 99, 235, .22); }
   .rk-hf-row .rk-geo-btn.on {
@@ -14177,6 +14185,10 @@
   /* ── 좁은 폰: 상태 글씨(꺼짐)를 빼고 여백을 줄인다 ── */
   @media (max-width: 430px) {
     .act-row .rk-hf-row .act-handsfree .hf-st { display: none; }
+  }
+  /* ── v530 — 320px 폰: 버튼 사이는 4px 로 더 좁혀 세 버튼이 꽉 차게 ── */
+  @media (max-width: 359px) {
+    .rk-hf-row { gap: 4px; }
   }
   /* ── 아주 좁은 폰(320~344): 라벨을 '음성실행'으로 줄이고 아이콘·파장을 뺀다 ── */
   @media (max-width: 344px) {
@@ -15061,6 +15073,17 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico">📄</span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v530-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#ecfdf5;border:1.5px solid #a7f3d0;">
+            <b style="font-size:13.5px;color:#047857;">🆕 2026-12-12 최신 기능 (v530)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>위쪽 세 버튼 사이 빈 공백을 없앴습니다</b> — <b>[음량] · [📍 위치기반] · [🎤 음성으로 실행]</b> 세 버튼 사이가 벌어져 있던 것을, 아래 <b>「실시간 반응형 이제 말로 다한다」</b> 막대와 같은 폭에 꽉 차게 맞췄습니다.</li>
+              <li><b>가운데 📍 위치기반이 남는 자리를 채웁니다</b> — 양쪽 두 버튼은 제 크기만큼만 서고, 가운데 버튼이 남는 폭을 받아 <b>핀·글씨가 가운데</b>에 놓입니다. 버튼 사이 간격도 <b>6px</b>(320px 폰은 4px)로 좁혔습니다.</li>
+              <li><b>높이·모서리는 그대로</b> — 세 버튼 높이는 예전처럼 <b>똑같이</b> 맞춰져 있고, 320 · 360 · 393 · 412 폰과 PC 1280 에서 잘리거나 넘치는 곳이 없습니다(PC 에서는 가운데 버튼이 지나치게 길어지지 않게 제한).</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v529-block">
           <div style="padding:12px 13px;border-radius:12px;background:#fff1f2;border:1.5px solid #fecdd3;">
