@@ -17499,7 +17499,7 @@ function bfgFeedback() {
         <div class="drv-state" id="pt-drv-state"><i aria-hidden="true"></i><span id="pt-drv-state-tx">위치공유 꺼둠 (미전송)</span></div>
         <div class="drv-fields">
           <label class="drv-f" for="pt-vehicle-no">차량번호 <span class="drv-req">필수</span><input id="pt-vehicle-no" type="text" maxlength="16" placeholder="예) 00가0000" oninput="prtDrvSync('truck')"></label>
-          <label class="drv-f" for="pt-vcnt">보유 차량 대수<input id="pt-vcnt" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" placeholder="1" oninput="prtDrvSync('vcnt')"></label>
+          <label class="drv-f" for="pt-vcnt">보유 차량 대수<input id="pt-vcnt" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" placeholder="1" onfocus="this.select()" oninput="prtDrvSync('vcnt')"></label>
           <label class="drv-f wide" for="pt-vclass">주력 차종·톤수 <span class="drv-req">필수</span><input id="pt-vclass" type="text" maxlength="24" list="pt-vclass-list" autocomplete="off" placeholder="예) 5톤 · 11톤 · 셀프 · 크레인" oninput="prtVclassSync();prtSubAutoFrom()"></label>
           <datalist id="pt-vclass-list">
             <option value="1톤"></option><option value="2.5톤"></option><option value="3.5톤"></option><option value="5톤"></option>
@@ -53133,10 +53133,15 @@ function prtSave() {
     var kdAuto = prtKindFrom([v.type, v.item, v.name].filter(Boolean).join(' '));
     if (kdAuto) { rkPrtKind = kdAuto; prtKindSync(); try { prtDrvRefresh(); } catch (eDrv4) {} }
   }
-  /* v489 — 상호·업태·종목 글자를 읽어 우리 묶음 분류로 자동 보정 (잘못 고른 분류도 바로잡는다) */
+  /* v489 — 상호·업태·종목 글자를 읽어 우리 묶음 분류로 자동 보정 (잘못 고른 분류도 바로잡는다)
+     v526 — 단, 사장님이 【렉카·견인·구난·특수·탁송…】 대분류를 직접 고른 경우엔 글자 추측으로 덮어쓰지 않는다 */
   try {
-    var vFix = rkRegsFixKind({name: v.name, kind: rkPrtKind || '', type: v.type, item: v.item});
-    if (vFix && vFix.kind) { rkPrtKind = vFix.kind; prtKindSync(); try { prtDrvRefresh(); } catch (eDrv5) {} }
+    var _kindPinned = false, _ki;
+    for (_ki = 0; _ki < DSP_CATS.length; _ki++) if (DSP_CATS[_ki].k === rkPrtKind) _kindPinned = true;
+    if (!_kindPinned) {
+      var vFix = rkRegsFixKind({ name: v.name, kind: rkPrtKind || '', type: v.type, item: v.item, subcat: rkPrtSub });
+      if (vFix && vFix.kind) { rkPrtKind = vFix.kind; prtKindSync(); try { prtDrvRefresh(); } catch (eDrv5) {} }
+    }
   } catch (eFix) {}
   if (rkPrtKind) v.kind = rkPrtKind;   /* 업종·분류도 함께 저장 */
   try { prtDrvApplyTo(v); } catch (eDrv) {}   /* v515 — 출동회원(기사용) 차량·장비·위치공유 상태 */
@@ -57254,10 +57259,30 @@ function prtVclassSync() {
   var cur = String((inp && inp.value) || '');
   var cs = host.querySelectorAll('button'), i;
   for (i = 0; i < cs.length; i++) {
-    var on = cur.indexOf(cs[i].getAttribute('data-v')) >= 0;
+    var on = prtChipHas(cur, cs[i].getAttribute('data-v'));
     cs[i].classList.toggle('on', on);
     cs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
   }
+}
+/* 칩 이름이 값 안에 ‘낱말 그대로’ 들어 있는지 — ‘25톤’이 ‘5톤’을, ‘언더리프트’가 ‘리프트’를 켜지 않게 */
+function prtChipHas(cur, v) {
+  v = String(v || '');
+  if (!v) return false;
+  var parts = String(cur || '').split(/\s*[·,/+]\s*/), i;
+  for (i = 0; i < parts.length; i++) if (parts[i].trim() === v) return true;
+  return false;
+}
+function prtChipToggle(inputId, chipId, v) {
+  var inp = document.getElementById(inputId);
+  if (!inp) return;
+  var parts = String(inp.value || '').split(/\s*[·,/+]\s*/).filter(function (x) { return x && x.trim(); });
+  var next = [], has = false, i;
+  for (i = 0; i < parts.length; i++) {
+    if (parts[i].trim() === v) { has = true; continue; }
+    next.push(parts[i].trim());
+  }
+  if (!has) next.push(v);
+  inp.value = next.join(' · ').slice(0, inputId === 'pt-vclass' ? 24 : 40);
 }
 function prtEquipSync() {
   var inp = document.getElementById('pt-equip'), host = document.getElementById('pt-equip-row');
@@ -57265,32 +57290,20 @@ function prtEquipSync() {
   var cur = String((inp && inp.value) || '');
   var cs = host.querySelectorAll('button'), i;
   for (i = 0; i < cs.length; i++) {
-    var on = cur.indexOf(cs[i].getAttribute('data-v')) >= 0;
+    var on = prtChipHas(cur, cs[i].getAttribute('data-v'));
     cs[i].classList.toggle('on', on);
     cs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
   }
 }
 function prtVclassPick(btn) {
-  var inp = document.getElementById('pt-vclass');
-  if (!inp || !btn) return;
-  var v = String(btn.getAttribute('data-v') || '');
-  if (inp.value.indexOf(v) >= 0) {
-    inp.value = inp.value.split(/\s*[·,/]\s*/).filter(function (x) { return x && x !== v; }).join(' · ');
-  } else {
-    inp.value = [String(inp.value || '').trim(), v].filter(Boolean).join(' · ').slice(0, 24);
-  }
+  if (!btn) return;
+  prtChipToggle('pt-vclass', 'pt-vclass-row', String(btn.getAttribute('data-v') || ''));
   prtVclassSync();
   try { prtSubAutoFrom(); } catch (e) {}
 }
 function prtEquipPick(btn) {
-  var inp = document.getElementById('pt-equip');
-  if (!inp || !btn) return;
-  var v = String(btn.getAttribute('data-v') || '');
-  if (inp.value.indexOf(v) >= 0) {
-    inp.value = inp.value.split(/\s*[·,/]\s*/).filter(function (x) { return x && x !== v; }).join(' · ');
-  } else {
-    inp.value = [String(inp.value || '').trim(), v].filter(Boolean).join(' · ').slice(0, 40);
-  }
+  if (!btn) return;
+  prtChipToggle('pt-equip', 'pt-equip-row', String(btn.getAttribute('data-v') || ''));
   prtEquipSync();
   try { prtSubAutoFrom(); } catch (e) {}
 }
