@@ -13119,7 +13119,7 @@
     .drv-card.on .drv-state i { animation: none; }
   }
 
-  /* ══ v515 — 🛡️ 대표님 전용 전국 관제 화면 ══ */
+  /* ══ v515 — 🛡️ 전국 관제 화면(관리자 전용) ══ */
   .dsp-ban {
     /* v518 — 상단 전광판 머리줄과 겹치지 않게 머리줄 아래로 내리고 조금 작게 */
     position: fixed; top: 100px; right: 8px; z-index: 90;
@@ -13571,6 +13571,35 @@
   .adm-erp-item { padding: 9px 11px; border: 1.4px solid #e2e8f0; border-radius: 10px; background: #fff; }
   .adm-erp-item b { font-size: 12.5px; font-weight: 900; color: #0f172a; }
   .adm-erp-item span { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; color: #475569; line-height: 1.5; word-break: keep-all; }
+  /* ══ v521 — 💬 모임 단체톡방 · 📞 모임원 전화 · 🔐 관리자 5탭 ══ */
+  .gls-chat { display: flex; flex-direction: column; gap: 6px; padding: 10px 11px; border: 1.5px solid #c7d2fe; border-radius: 12px; background: #f8faff; }
+  .gls-chathead { display: flex; align-items: center; gap: 6px; }
+  .gls-chathead b { font-size: 12.5px; font-weight: 900; color: #3730a3; letter-spacing: -0.3px; }
+  .gls-chathead span { margin-left: auto; font-size: 10.5px; font-weight: 800; color: #6366f1; }
+  .gls-chatlist { display: flex; flex-direction: column; gap: 5px; max-height: 212px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 2px; }
+  .gls-chatempty { padding: 12px 8px; font-size: 11px; font-weight: 700; color: #94a3b8; text-align: center; line-height: 1.55; }
+  .gls-cmsg { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; max-width: 88%; }
+  .gls-cmsg.me { align-self: flex-end; align-items: flex-end; }
+  .gls-cwho { font-size: 10px; font-weight: 900; color: #475569; }
+  .gls-cbub { padding: 7px 10px; border-radius: 12px 12px 12px 4px; background: #fff; border: 1.3px solid #e2e8f0;
+    font-size: 12.5px; font-weight: 700; color: #0f172a; line-height: 1.45; word-break: break-word; white-space: pre-wrap; }
+  .gls-cmsg.me .gls-cbub { border-radius: 12px 12px 4px 12px; background-image: linear-gradient(#ede9fe, #ddd6fe); border-color: #c4b5fd; color: #4c1d95; }
+  .gls-ctime { font-size: 9.5px; font-weight: 800; color: #94a3b8; }
+  .gls-quick { display: flex; gap: 4px; flex-wrap: wrap; }
+  .gls-quick button { flex: 1 1 auto; padding: 7px 6px; border: 1.3px solid #c7d2fe; border-radius: 999px; background: #fff;
+    color: #4338ca; font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+  .gls-quick button:active { transform: translateY(1px); }
+  .gls-telbtn { flex: 0 0 auto; margin-left: 4px; padding: 6px 9px; border-radius: 9px; border: 1.3px solid #86efac;
+    background-image: linear-gradient(#ecfdf5, #dcfce7); color: #047857; font-family: inherit; font-size: 11px; font-weight: 900; text-decoration: none; white-space: nowrap; }
+  .gls-noshare { flex: 0 0 auto; font-size: 10px; font-weight: 900; color: #94a3b8; white-space: nowrap; }
+  #admin-sheet .cr-tab { font-size: 11.5px; padding: 8px 2px; letter-spacing: -0.5px; }
+  #admin-sheet .cr-tab#adm-t-obs.on { border-color: #1d4ed8; background-image: linear-gradient(#eff6ff, #dbeafe); color: #1e3a8a; box-shadow: inset 0 0 0 1px rgba(29, 78, 216, .18); }
+  #admin-sheet.adm-full { align-items: stretch; }
+  #admin-sheet.adm-full .rg-card { max-width: none; max-height: none; height: 100%; border-radius: 0; }
+  #admin-sheet.adm-full #adm-list { max-height: none; }
+  #admin-sheet.adm-full .dsp-mapbox { height: calc(100dvh - 330px); }
+  #adm-list .dsp-body { flex: 0 0 auto !important; overflow: visible !important; max-height: none !important; padding: 0 !important; }
+  #adm-list .dsp-tot { margin-top: 2px; }
 </style>
 </head>
 <body class="booting tv-mode">
@@ -13616,9 +13645,7 @@
     <h1 class="sign" aria-label="말로·사진으로 모두 다한다 — 분석과 검색·위치기반까지 — 렉카연대와 함께 1599-4984"><span class="sign-track" aria-hidden="true"><span class="sign-text">✦&nbsp;&nbsp;말로·사진으로 모두 다한다&nbsp;&nbsp;✦&nbsp;&nbsp;분석과 검색·위치기반까지&nbsp;&nbsp;✦&nbsp;&nbsp;<span class="sign-hl">렉카연대와 함께 1599-4984</span>&nbsp;&nbsp;✦&nbsp;&nbsp;</span><span class="sign-text" aria-hidden="true">✦&nbsp;&nbsp;말로·사진으로 모두 다한다&nbsp;&nbsp;✦&nbsp;&nbsp;분석과 검색·위치기반까지&nbsp;&nbsp;✦&nbsp;&nbsp;<span class="sign-hl">렉카연대와 함께 1599-4984</span>&nbsp;&nbsp;✦&nbsp;&nbsp;</span></span></h1>
   </header>
 
-  <!-- ══ v515 — 🛡️ 대표님 전용 전국 관제 바로가기(상단 작은 아이콘) ══ -->
-  <button type="button" class="dsp-ban" id="dsp-ban" onclick="openDispatchAdmin()" aria-label="대표님 전용 출동업체·회원 관제 열기" title="출동업체·회원 관제">🛡️</button>
-
+  
   <main class="center">
     <div class="center-spacer" aria-hidden="true"></div>
     <div class="orb-zone">
@@ -14144,13 +14171,12 @@
       <button type="button" class="bf-tile" onclick="openBfGuide('search')" aria-label="업체 검색 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🔍</span><span class="t-tx">업체 검색</span></button>
       <button type="button" class="bf-tile" id="fleet-cta" onclick="openBfGuide('fleet')" aria-label="법인·물류 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🚚</span><span class="t-tx">법인·물류</span></button>
       <button type="button" class="bf-tile has-sub" id="flm-cta" onclick="openFleetMap()" aria-label="물류회사 전 차량 무제한 다중 위치 관제 — 회사 코드로 로그인 후 관제"><span class="t-ico" aria-hidden="true">🏢</span><span class="t-tx">물류 관제</span><span class="t-sub">소속 기사 위치</span></button>
-      <button type="button" class="bf-tile wide fam" id="grp-cta" onclick="openBfGuide('group')" aria-label="가족·모임 안심 위치 — 우리 가족·모임끼리 실시간 위치를 지도로 보고, 약속 장소까지 남은 거리와 도착을 확인합니다"><span class="t-ico" aria-hidden="true">👨‍👩‍👧‍👦</span><span class="t-col"><span class="t-tx">가족·모임 위치</span><span class="t-sub">우리 가족·모임 실시간 지도 · 약속 장소 도착 확인</span></span></button>
+      <button type="button" class="bf-tile has-sub fam" id="grp-cta" onclick="openBfGuide('group')" aria-label="가족·모임 안심 위치 — 우리 가족·모임끼리 실시간 위치를 지도로 보고, 단체톡방으로 대화하고, 약속 장소까지 남은 거리와 도착을 확인합니다"><span class="t-ico" aria-hidden="true">👨‍👩‍👧‍👦</span><span class="t-tx">가족·모임</span><span class="t-sub">위치·단체톡</span></button>
       <button type="button" class="bf-tile has-sub" id="loc-cta" onclick="openBfGuide('loc')" aria-label="실시간 위치 사용방법 안내 — 위치 기반"><span class="t-ico" aria-hidden="true">📍</span><span class="t-tx">실시간 위치</span><span class="t-sub">위치 기반</span></button>
       <button type="button" class="bf-tile has-sub calc" id="calc-cta" onclick="openBfGuide('doc')" aria-label="렉카차 전용 표준요금계산서·동의서 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🧮</span><span class="t-tx">렉카차 전용</span><span class="t-sub">표준요금계산서·동의서</span></button>
       <button type="button" class="bf-tile" onclick="openBfGuide('cam')" aria-label="만능 카메라 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">📷</span><span class="t-tx">만능 카메라</span></button>
       <button type="button" class="bf-tile" onclick="openBfGuide('call')" aria-label="전화 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">📞</span><span class="t-tx">전화</span></button>
       <button type="button" class="bf-tile" onclick="openBfGuide('voice')" aria-label="음성대화 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🎙️</span><span class="t-tx">음성대화</span></button>
-      <button type="button" class="bf-tile" id="dsp-cta" onclick="openDispatchAdmin()" aria-label="대표님 전용 출동업체·회원 전국 관제 — 17개 시·도 현황·지도·강제 제어"><span class="t-ico" aria-hidden="true">🛡️</span><span class="t-tx">전국 관제</span><span class="t-sub">대표님 전용</span></button>
       <button type="button" class="bf-tile" onclick="openBfGuide('faq')" aria-label="FAQ 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">❓</span><span class="t-tx">FAQ</span></button>
       <button type="button" class="bf-tile doc" id="guide-open-btn" onclick="openGuideSheet()" aria-label="앱 이용방법 — 품목별 사용방법 보기"><span class="t-ico" aria-hidden="true">📖</span><span class="t-tx">이용방법</span></button>
       <button type="button" class="bf-tile fb" id="fb-cta" onclick="openFeedback()" aria-label="불편사항·개선사항은 피드백해 주세요 — 개선문의 보내기"><span class="t-ico" aria-hidden="true">💬</span><span class="t-tx">개선문의</span></button>
@@ -14167,6 +14193,18 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico">📄</span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v521-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#eef2ff;border:1.5px solid #c7d2fe;">
+            <b style="font-size:13.5px;color:#3730a3;">🆕 2026-12-12 최신 기능 (v521)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>💬 모임 단체톡방</b> — 가족·모임 방 화면에 단체톡방이 생겼습니다. 말풍선(보낸이·시각·내용)과 <b>[어디쯤이야?]·[출발했어]·[거의 다 왔어]·[도착!]</b> 빠른 버튼, 입력칸으로 10초마다 실시간 대화. 최근 50건만 남고 <b>24시간 뒤 자동 삭제</b>됩니다.</li>
+              <li><b>📞 모임원 전화</b> — 방을 만들거나 참여할 때 <b>전화번호(선택)</b>를 넣으면 모임원 명단에 <b>[📞 전화]</b> 버튼이 바로 뜹니다. 누르면 그 모임원에게 전화가 걸리고, 번호를 안 넣으면 버튼이 뜨지 않습니다.</li>
+              <li><b>🔐 관리자 한곳에</b> — 공개 메뉴판의 <b>🛡️ 전국 관제</b> 타일과 상단 방패 아이콘을 없애고, 맨 아래 <b>[🔐 렉카연대 관리자]</b>를 <b>사고제보 · 출동업체 · 배차내역 · ERP · 🛡️ 전국관제</b> 5탭으로 통합했습니다. 4984로 한 번 열면 전국 관제 지도·17개 시·도 현황·강제 제어까지 그 자리에서 바로 씁니다.</li>
+              <li><b>🗣️ 앱 사용법을 말로 물어보세요</b> — “카메라 실행방법 알려줘”·“모임방 어떻게 써?”·“ERP 연동이 뭐야?”·“우리 앱 사용법 알려줘”라고 하면 그 기능의 사용방법 카드를 띄우고 <b>음성으로 또렷하게</b> 설명합니다.</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v520-block">
           <div style="padding:12px 13px;border-radius:12px;background:#f5f3ff;border:1.5px solid #c4b5fd;">
@@ -15366,6 +15404,10 @@ var RK_GUIDE_105 = [
   ['가족·모임', '🗺️ 모임원 실시간 지도 (이름 · 최근 수신 시각)', '참여 중인 가족·모임원의 핀을 이름과 최근 수신 시각(방금 수신·N분 전)으로 보여 주고, 핀을 누르면 약속 장소까지 남은 거리도 나옵니다. 10초마다 자동으로 새로 그립니다.', 'fn:rkGrpOpen'],
   ['가족·모임', '🏁 약속 장소 검색 · 지도에서 찍기 · 남은 거리', '약속 장소를 검색(예: 강남역 2번 출구)하거나 [🗺️ 지도에서 찍기]로 지정하면, 모임원마다 약속 장소까지 남은 거리(km)와 ✅ 도착·🏃 곧 도착을 보여 줍니다. “약속 장소”라고 말해도 열립니다.', 'fn:rkGrpOpenMeet'],
   ['가족·모임', '🧹 모임 종료 (위치 기록 삭제)', '방장(방을 만든 폰)만 [모임 종료 (위치 기록 삭제)]를 누를 수 있고, 누르면 방과 모임원 모두의 좌표가 서버에서 즉시 삭제됩니다. 되돌릴 수 없습니다.', 'fn:rkGrpOpen'],
+  ['가족·모임', '💬 모임 단체톡방 (어디쯤이야? · 출발했어 · 도착!)', '방 화면 안 [💬 모임 단체톡방]에 말풍선으로 대화합니다. [어디쯤이야?]·[출발했어]·[거의 다 왔어]·[도착!] 빠른 버튼을 누르거나 입력칸에 적어 [전송]을 누르면 10초마다 새 글이 모두에게 보입니다. 보낸이·시각이 함께 뜨고, 최근 50건 · 마지막 활동 24시간 뒤 자동 삭제됩니다.', 'fn:rkGrpChat'],
+  ['가족·모임', '📞 모임원에게 바로 전화 (명단의 📞 전화 버튼)', '방을 만들거나 참여할 때 📞 전화번호(선택)를 넣으면 모임원 명단에 [📞 전화] 버튼이 생깁니다. 누르면 그 모임원에게 바로 전화가 걸리고, 번호를 안 넣은 모임원에게는 버튼이 뜨지 않습니다. “모임원 전화”라고 말해도 명단으로 안내합니다.', 'fn:rkGrpCallList'],
+  ['법인·관리', '🔐 관리자 5탭 — 사고제보 · 출동업체 · 배차내역 · ERP · 🛡️ 전국관제', '앱 맨 아래 [🔐 렉카연대 관리자]에 4984를 한 번 넣으면 다섯 탭이 열립니다. [🛡️ 전국관제] 탭에서 전국 17개 시·도 인원·업종 필터·관제 지도·강제 제어를 관리자 창 안에서 그대로 씁니다(지도 [🔍 크게 보기]로 전체화면).', 'fn:openAdminSheet'],
+  ['대화·음성', '🗣️ 앱 사용법을 말로 물어보기 (화면 + 음성 설명)', '“카메라 실행방법 알려줘”·“모임방 어떻게 써?”·“ERP 연동이 뭐야?”·“우리 앱 사용법 알려줘”처럼 물으면 그 기능의 사용방법 카드를 띄우고 소리로 또렷하게 설명합니다. 글로 적어 물어도 똑같이 안내합니다.', 'ask:카메라 실행방법 알려줘'],
   ['법인·관리', '🔌 ERP 실시간 위치 API (물류사 시스템 연동)', '관리자 창 [🔌 ERP] 탭에서 GET /api/fleet/locations?key=4984&comp=회사코드 주소와 cURL·JavaScript 예제를 복사해 물류사 ERP에 붙입니다. 소속 기사 ID·이름·차량번호·위도/경도·수신 시각·출동 상태가 JSON으로 나옵니다.', 'fn:rkErpOpen'],
   ['위치', '👨‍👩‍👧‍👦 가족·모임 위치 — 메뉴판 타일', '메뉴판의 [👨‍👩‍👧‍👦 가족·모임 위치] 타일을 누르면 가족·모임 안심 위치 창이 열립니다. 방 만들기·초대 링크·지도·약속 장소를 한 화면에서 씁니다.', 'fn:rkGrpOpen'],
   /* v518 — 외국인 통역 · 경유지 지도 · 이용/출동 기록 · 대기 모드 잠금 */
@@ -15741,7 +15783,7 @@ var BF_GUIDE = {
             '“말로 알려줘”·“읽어 줘”·“내용 알려줘”·“결과 알려줘”라고 하면 방금 결과를 다시 읽어 드립니다.'],
     tip: '“어”·“음”·“네” 같은 짧은 추임새는 질문으로 듣지 않습니다. · 사진만으로 확인이 어려우면 AI가 그렇게 솔직하게 답합니다.',
     run: function () { try { rkCamOpenPurpose('accident'); } catch (e) {} }},
-  group: {ico: '👨‍👩‍👧‍👦', name: '가족·모임 안심 위치', sum: '가족·모임끼리 위치를 지도로 보고, 약속 장소까지 남은 거리와 도착을 확인합니다.',
+  group: {ico: '👨‍👩‍👧‍👦', name: '가족·모임 안심 위치', sum: '가족·모임끼리 위치를 지도로 보고, 단체톡방으로 대화하고, 약속 장소까지 남은 거리와 도착을 확인합니다.',
     stepActs: [
       function () { try { rkGrpOpen(); } catch (e) {} },
       function () { try { rkGrpCreate(); } catch (e) {} },
@@ -15752,7 +15794,9 @@ var BF_GUIDE = {
             '초대 링크가 만들어지면 [🔗 링크 복사]로 카톡 단톡방·문자에 붙여 보냅니다.',
             '링크를 받은 가족·모임원은 이름(별명)만 넣고 [📍 위치 공유 켜기]를 누르면 20초마다 지도에 위치가 올라옵니다. 끄면 즉시 멈추고 서버에서도 지워집니다.',
             '🏁 약속 장소를 검색하거나 지도에서 찍으면 모임원마다 남은 거리(km)와 ✅ 도착·🏃 곧 도착을 보여 줍니다.',
-            '방장은 [모임 종료 (위치 기록 삭제)]로 방과 모든 좌표를 서버에서 즉시 지웁니다.'],
+            '💬 방 화면의 [💬 모임 단체톡방]에서 [어디쯤이야?]·[출발했어]·[거의 다 왔어]·[도착!] 버튼을 누르거나 짧게 적어 보내면 10초마다 모두에게 보입니다(최근 50건 · 24시간 뒤 자동 삭제).',
+            '📞 방을 만들거나 참여할 때 전화번호(선택)를 넣으면 모임원 명단에 [📞 전화] 버튼이 생겨 바로 전화를 겁니다.',
+            '방장은 [모임 종료 (위치 기록 삭제)]로 방·좌표·단체톡 글을 서버에서 즉시 지웁니다.'],
     tip: '위치는 각자 [켜기]를 누른 사람만, 켜 둔 동안만 전송됩니다. 앱을 완전히 끄면 휴대폰 정책상 전송이 멈출 수 있어요. · 방 코드·좌표는 마지막 활동 24시간 뒤 자동 삭제됩니다.',
     run: function () { rkGrpOpen(); },
     alt: {label: '🏁 약속 장소 정하기', run: function () { rkGrpOpenMeet(); }}},
@@ -16156,11 +16200,12 @@ function bfgFeedback() {
       <div id="adm-lock-msg" style="font-size:12px;font-weight:800;color:#be123c;"></div>
     </div>
     <div id="adm-body" hidden>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:4px 0 10px;">
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:4px 0 10px;">
         <button type="button" class="cr-tab on" id="adm-t-tip" onclick="admTab('tip')">🚨 사고제보</button>
         <button type="button" class="cr-tab" id="adm-t-prt" onclick="admTab('prt')">🚚 출동업체</button>
         <button type="button" class="cr-tab" id="adm-t-dsp" onclick="admTab('dsp')">🏢 배차내역</button>
         <button type="button" class="cr-tab" id="adm-t-erp" onclick="admTab('erp')">🔌 ERP</button>
+        <button type="button" class="cr-tab" id="adm-t-obs" onclick="admTab('obs')">🛡️ 전국관제</button>
       </div>
       <div id="adm-list" style="display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;padding-bottom:6px;"></div>
       <button type="button" onclick="admLogout()" style="margin-top:8px;width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">🔒 잠그기 (키 지우기)</button>
@@ -16261,6 +16306,9 @@ function bfgFeedback() {
       <label class="gls-fld" for="gls-myname">내 이름(별명)
         <input id="gls-myname" type="text" maxlength="12" placeholder="예) 인수 · 엄마 · 아빠 — 모임원 화면에 보입니다" autocomplete="off" enterkeyhint="done">
       </label>
+      <label class="gls-fld" for="gls-mytel">📞 전화번호 (선택) — 넣으면 모임원 명단에 <b>📞 전화</b> 버튼이 생깁니다
+        <input id="gls-mytel" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000" autocomplete="tel" enterkeyhint="done">
+      </label>
       <div class="gls-chips" role="group" aria-label="방 이름 예시">
         <button type="button" class="gls-chip" onclick="rkGrpNameSet('우리 가족','가족')">👨‍👩‍👧‍👦 우리 가족</button>
         <button type="button" class="gls-chip" onclick="rkGrpNameSet('주말 친목 모임','모임')">🍻 주말 친목 모임</button>
@@ -16281,6 +16329,9 @@ function bfgFeedback() {
       <div class="gls-joinhead">초대받은 모임 <b id="gls-join-name">확인 중…</b> <span id="gls-join-code2"></span></div>
       <label class="gls-fld" for="gls-nick">내 이름(별명) — 모임원 화면에 이 이름으로 보입니다
         <input id="gls-nick" type="text" maxlength="12" placeholder="예) 인수 · 엄마 · 지민" autocomplete="off" enterkeyhint="done">
+      </label>
+      <label class="gls-fld" for="gls-tel">📞 전화번호 (선택) — 넣으면 모임원 화면에 <b>📞 전화</b> 버튼이 뜹니다
+        <input id="gls-tel" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000" autocomplete="tel" enterkeyhint="done">
       </label>
       <button type="button" class="gls-big on" onclick="rkGrpJoinStart()">📍 위치 공유 켜고 참여하기</button>
       <button type="button" class="gls-btn" onclick="rkGrpJoinLater()">위치 없이 참여 (지도만 보기)</button>
@@ -16320,6 +16371,27 @@ function bfgFeedback() {
           <button type="button" class="gls-btn" id="gls-meet-clear" onclick="rkGrpMeetClear()" hidden>약속 장소 지우기</button>
         </div>
       </div>
+      <!-- v521 💬 모임 단체톡방 — 방·좌표와 같은 24시간 TTL, 최근 50건 -->
+      <div class="gls-chat" id="gls-chat">
+        <div class="gls-chathead">
+          <b>💬 모임 단체톡방</b>
+          <span id="gls-chat-cnt">최근 글 0건</span>
+        </div>
+        <div class="gls-chatlist" id="gls-chat-list" aria-live="polite">
+          <div class="gls-chatempty">아직 글이 없습니다. 아래 <b>어디쯤이야?</b>를 누르거나 짧게 적어 보세요.</div>
+        </div>
+        <div class="gls-quick" role="group" aria-label="빠른 글">
+          <button type="button" onclick="rkGrpQuick('어디쯤이야?')">어디쯤이야?</button>
+          <button type="button" onclick="rkGrpQuick('출발했어')">출발했어</button>
+          <button type="button" onclick="rkGrpQuick('거의 다 왔어')">거의 다 왔어</button>
+          <button type="button" onclick="rkGrpQuick('도착!')">도착!</button>
+        </div>
+        <div class="gls-row">
+          <input class="gls-codein" id="gls-chat-in" type="text" maxlength="200" placeholder="모임원에게 한 마디 (예: 지금 출발해)" autocomplete="off" enterkeyhint="send" aria-label="단체톡 입력" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();rkGrpChatSend();}">
+          <button type="button" class="gls-btn go" id="gls-chat-send" onclick="rkGrpChatSend()">전송</button>
+        </div>
+      </div>
+
       <div class="gls-memlist" id="gls-memlist"></div>
       <div class="gls-roomacts">
         <button type="button" class="gls-btn" onclick="rkGrpLeave()">나가기</button>
@@ -16631,17 +16703,17 @@ function bfgFeedback() {
 </div>
 
 <!-- ══ v55 🚚 출동 업체 등록 — 계산서·구난동의서 사업자 정보와 100% 연동 (localStorage 공유) ══ -->
-    <!-- ══ v515 — 🛡️ 대표님 전용 출동업체·회원 관제 (17개 시·도 · 지도 · 강제 제어) ══ -->
+    <!-- ══ v515 — 🛡️ 출동업체·회원 전국 관제 (17개 시·도 · 지도 · 강제 제어) — v521 관리자 [🛡️ 전국관제] 탭 본문 ══ -->
     <div class="dsp-sheet" id="dsp-sheet" role="dialog" aria-modal="true" aria-labelledby="dsp-title" hidden onclick="if (event.target === this) closeDispatchAdmin()">
       <div class="dsp-card" role="document">
         <div class="dsp-head">
           <b id="dsp-title">🛡️ 출동업체·회원 관제</b>
-          <span class="dsp-hs" id="dsp-hs">대표님 전용</span>
+          <span class="dsp-hs" id="dsp-hs">관리자 전용</span>
           <button type="button" class="dsp-x" onclick="closeDispatchAdmin()" aria-label="관제 화면 닫기">✕</button>
         </div>
         <div class="dsp-body">
           <div class="dsp-lock" id="dsp-lock">
-            <p>🛡️ <b>대표님 전용 전국 관제</b>입니다.<br>대표님만 아는 <b>관리자 PIN</b>을 넣으면 바로 열립니다. (이 폰에서는 기억됩니다)</p>
+            <p>🛡️ <b>전국 관제</b>입니다.<br>관리자 <b>PIN</b>(기본 4984)을 넣으면 바로 열립니다. (이 폰에서는 기억됩니다)</p>
             <div class="pin-row">
               <input type="tel" inputmode="numeric" id="dsp-pin-inp" class="dsp-pin" maxlength="8" placeholder="••••" autocomplete="off" aria-label="관리자 PIN" enterkeyhint="go" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();dspUnlock();}">
               <button type="button" class="eye-btn" id="dsp-eye" onclick="rkEyeToggle('dsp-pin-inp', this)" aria-label="관리자 PIN 가리기" aria-pressed="true" title="눌러서 입력한 PIN 가리기/보기">🙈</button>
@@ -18569,8 +18641,101 @@ function rkCmdNorm(text) {
   return s;
 }
 /* 말한 글이 무슨 명령인지 — '' 이면 명령이 아니다 */
+/* ══ v521 — 🗣️ 앱 기능·사용법을 말·글로 물으면 그 화면을 띄우고 음성으로 또렷하게 설명한다 ══
+   · "카메라 실행방법 알려줘" · "모임방 어떻게 써?" · "ERP 연동이 뭐야?" · "우리 앱 사용법 알려줘"
+   · 화면 = 그 기능의 사용방법 카드(또는 실제 창), 소리 = 아래 설명 한 토막.
+   · AI(rekka-ai-proxy)가 intent "help" 로 답해도 여기로 들어온다(같은 화면·같은 말투). */
+var RK_HELP = [
+  { k: 'chat', re: /단체톡|톡방|채팅|모임.*(톡|대화)|가족.*(톡|대화)/, fn: 'rkGrpChat',
+    say: '모임 단체톡방은 가족·모임 위치 창 안에 있어요. 방을 만들거나 초대 링크로 들어오면 [💬 모임 단체톡방]이 열리고, [어디쯤이야?]·[출발했어]·[거의 다 왔어]·[도착!] 버튼을 누르거나 짧게 적어 보내면 10초마다 모두에게 보입니다. 글도 방과 똑같이 마지막 활동 24시간 뒤에 자동으로 지워집니다.' },
+  { k: 'grpcal', re: /모임원.*전화|회원.*전화|모임.*전화걸|가족.*전화/, fn: 'rkGrpCallList',
+    say: '모임원 전화는 방을 만들거나 참여할 때 📞 전화번호(선택)를 넣으면 됩니다. 그러면 모임원 명단에 [📞 전화] 버튼이 생기고, 누르면 그 사람에게 바로 전화가 걸려요. 번호를 안 넣은 모임원에게는 버튼이 뜨지 않습니다.' },
+  { k: 'group', re: /가족|모임|위치공유|위치공유|약속장소|안심위치/, guide: 'group',
+    say: '가족·모임 안심 위치 사용법이에요. 방 이름을 넣고 [🏠 방 만들기]를 누르면 6자리 코드가 생기고, [🔗 링크 복사]로 카톡 단톡방에 붙여 보냅니다. 링크를 받은 가족은 이름과 전화번호(선택)를 넣고 [📍 위치 공유 켜기]를 누르면 20초마다 지도에 위치가 올라오고, 약속 장소까지 남은 거리와 도착 여부를 보여 드려요.' },
+  { k: 'admin', re: /관리자|전국관제|관제|강제제어|강제\s*끄기/, fn: 'openAdminSheet',
+    say: '관리자는 앱 맨 아래 [🔐 렉카연대 관리자]에서 4984를 한 번 넣으면 열립니다. 안에 사고제보·출동업체·배차내역·ERP·전국관제 다섯 탭이 있어서, 전국 17개 시·도 인원과 관제 지도, 강제 제어까지 한곳에서 바로 쓸 수 있어요.' },
+  { k: 'erp', re: /erp|연동|api|위치\s*api/, guide: 'erp',
+    say: 'ERP 연동은 물류회사·법인 시스템이 우리 회사 기사 위치를 직접 받아 가는 기능이에요. 관리자 창의 [🔌 ERP] 탭에 있는 주소 한 줄, 겟 방식 locations 주소에 관리자 키와 회사코드를 넣으면 기사 이름·차량번호·위도 경도·수신 시각·출동 상태가 제이슨으로 나옵니다. cURL 과 자바스크립트 예제도 복사할 수 있어요.' },
+  { k: 'cam', re: /카메라|사진|촬영|판독|분석/, guide: 'cam',
+    say: '카메라 사용법이에요. 메뉴판에서 [만능 카메라]를 누르거나 "카메라 열어줘"라고 하면 열립니다. 찍을 것을 네모 안에 맞추면 초록 테두리가 켜지며 자동으로 찍히고, AI가 사고현장·부품·문서·간판을 알아봐요. "찍어 분석해"라고 하면 결과를 소리로 읽어 드리고, "이거 얼마야?"처럼 물으면 방금 찍은 사진으로 답해 드립니다.' },
+  { k: 'fleet', re: /물류|법인|회사코드|기사\s*관제/, guide: 'fleet',
+    say: '법인·물류는 회사 코드와 핀번호로 들어가면 소속 기사 전원의 연락처·차량번호·실시간 위치를 회사 지도와 명단에서 봅니다. 기사별 위치공유 켜기·끄기와 기사 전용 링크 문자도 보낼 수 있어요.' },
+  { k: 'cust', re: /내\s*차|차량등록|차\s*등록/, guide: 'cust',
+    say: '내 차 등록은 자동차등록증을 카메라로 찍으면 차량번호·차종·소유자·연식이 자동으로 채워집니다. 차량 사면 사진을 칸마다 찍어 두면 정비·폐차·보험 청구에 그대로 쓰고, [내 차 정보 보내기]로 등록증·사진·현재 위치를 한 번에 보낼 수 있어요.' },
+  { k: 'partner', re: /업체|입점|광고|사업자등록증/, guide: 'partner',
+    say: '업체·고객등록은 사업자등록증 사진 한 장이면 됩니다. 상호·업종·전화번호가 자동으로 채워지고, 등록하면 앱 전국 검색과 AI 추천, 홍보 페이지, 공유 링크까지 자동으로 만들어집니다. 입점비와 관리비는 없습니다.' },
+  { k: 'search', re: /업체\s*검색|매장\s*검색|검색/, guide: 'search',
+    say: '업체 검색은 업종이나 상호를 넣으면 내 위치에서 가까운 순서로 보여 드리고, 전화 걸기와 길 안내를 바로 누를 수 있습니다.' },
+  { k: 'doc', re: /계산서|동의서|요금표|표준요금/, guide: 'doc',
+    say: '표준요금계산서와 구난동의서는 [렉카차 전용]에서 만듭니다. 출발지·도착지·차종·거리를 넣으면 국토교통부 표준요금으로 계산하고, 계산서와 동의서를 이미지나 피디에프로 저장해 보낼 수 있습니다.' },
+  { k: 'call', re: /전화|출동\s*접수|상담/, guide: 'call',
+    say: '전화는 대표번호 1599-4984, 상황실 010-4949-1079, 전문상담 010-8753-4982로 24시간 연결됩니다. "1599-4984로 전화해줘"처럼 말해도 바로 걸 수 있어요.' },
+  { k: 'voice', re: /음성|말로|대화|마이크/, guide: 'voice',
+    say: '음성대화는 마이크 버튼을 누르고, "나랑 대화하자"라고 하면 끊김 없는 양방향 대화가 됩니다. 견적·길안내·전화·문자·카메라·창 열기를 말로 시키면 그대로 실행하고, 앱 사용법을 물어도 화면과 함께 설명해 드려요.' },
+  { k: 'trans', re: /번역|통역|외국/, guide: 'trans',
+    say: '외국어 통역은 "외국인입니다"라고 하거나 외국어로 첫 말을 하면 전체화면 통역 창이 열립니다. 영어·중국어·일본어·베트남어를 말로, 글로, 사진으로 바로 통역해요.' },
+  { k: 'loc', re: /실시간\s*위치|기사\s*위치|출동\s*위치/, guide: 'loc',
+    say: '실시간 위치는 기사님이 [내 위치 보내기]를 켜면 5초마다 고객님께 위치가 가고, 고객님은 출동 코드나 링크로 기사님 위치와 도착 시간을 지도에서 봅니다.' },
+  { k: 'app', re: /우리\s*앱|앱|어플|프로그램|전체|기능|렉카연대|24시|이용방법|사용설명서|설명서/,
+    say: '렉카연대 24시 앱 사용법이에요. 맨 아래 [앱 사용방법]을 펼치면 메뉴판이 나오고, 쓰고 싶은 품목을 누르면 핵심 사용방법 카드가 먼저 뜹니다. 카드의 단계 옆 ▶를 누르면 그 화면이 바로 열려요. "카메라 사용법 알려줘", "모임방 어떻게 써?"처럼 말로 물어도 제가 화면과 함께 설명해 드립니다.' }
+];
+function rkHelpKeyOf(text) {
+  var t = String(text == null ? '' : text).toLowerCase().replace(/\s+/g, '');
+  if (!t || t.length > 40) return '';
+  /* 묻는 말인지 먼저 본다 — 사용법·실행방법·어떻게·알려줘·뭐야·설명 … */
+  var ask = /(사용법|사용방법|쓰는법|쓰는방법|실행방법|실행하는법|어떻게|알려|설명|뭐야|뭔가요|무슨|무엇|소개|기능|가이드|도움말|튜토리얼|이용방법|사용설명서|설명서)/.test(t);
+  if (!ask) return '';
+  var i;
+  for (i = 0; i < RK_HELP.length; i++) {
+    if (RK_HELP[i].re.test(t)) return RK_HELP[i].k;
+  }
+  return '';
+}
+/* AI 가 돌려준 짧은 명령("카메라 사용법"·"모임원 전화")에서 기능을 찾는다 */
+function rkHelpKeyOfCmd(cmd) {
+  var t = String(cmd == null ? '' : cmd).toLowerCase().replace(/\s+/g, '');
+  if (!t || t.length > 40) return '';
+  for (var i = 0; i < RK_HELP.length; i++) {
+    if (RK_HELP[i].re.test(t)) return RK_HELP[i].k;
+  }
+  return '';
+}
+/* 화면 + 음성으로 설명 — quiet 면 소리·말풍선은 건너뛴다(AI 답변을 그대로 읽을 때) */
+function rkHelpRun(key, opts) {
+  opts = opts || {};
+  var h = null, i;
+  for (i = 0; i < RK_HELP.length; i++) { if (RK_HELP[i].k === key) { h = RK_HELP[i]; break; } }
+  if (!h) h = RK_HELP[RK_HELP.length - 1];
+  var text = String(opts.text || h.say || '').trim();
+  setTimeout(function () {
+    try {
+      if (h.fn) {
+        if (h.fn === 'openAdminSheet') { window._rkAdminWant = 'obs'; }
+        if (typeof window[h.fn] === 'function') { window[h.fn](); return; }
+      }
+      if (h.guide && window.BF_GUIDE && BF_GUIDE[h.guide] && typeof openBfGuide === 'function') { openBfGuide(h.guide); return; }
+      if (h.k === 'app' && typeof openGuideSheet === 'function') { openGuideSheet(); return; }
+    } catch (e0) {}
+  }, 70);
+  if (opts.quiet) return true;
+  try {
+    var inChat = (typeof rkView !== 'undefined' && rkView !== 'home') || document.body.classList.contains('chatting');
+    if (inChat && typeof addBub === 'function') addBub('ai', text);
+    else if (typeof setToast === 'function') setToast(text);
+  } catch (e1) {}
+  try { speak(text); } catch (e2) {}
+  try { if (typeof rkRtCapAdd === 'function') rkRtCapAdd(text); } catch (e3) {}
+  return true;
+}
+try { window.RK_HELP = RK_HELP; window.rkHelpKeyOf = rkHelpKeyOf; window.rkHelpKeyOfCmd = rkHelpKeyOfCmd; window.rkHelpRun = rkHelpRun; } catch (eHW) {}
+
 function rkCmdOf(text) {
   var s = rkCmdNorm(text);
+  /* v521 — 앱 기능·사용법을 물으면 그 화면을 띄우고 음성으로 설명한다(인터넷 없이 바로) */
+  try {
+    var hk0 = rkHelpKeyOf(text);
+    if (hk0) return 'help:' + hk0;
+  } catch (eHk) {}
   if (!s || s.length > 24) return '';
   /* ① 처음으로 | 홈으로 | 메인으로 | 첫화면 이동 — 첫 화면(홈)으로
      v74 — '첫화면 이동'·'첫 화면으로 이동'처럼 '이동'이 붙은 말도 알아듣는다 */
@@ -18861,6 +19026,11 @@ function rkCmdRun(kind) {
   if (kind === 'endtalk') { try { rkTalkHangUp(); } catch (eTkEnd) {} return; }
   /* v520 — "말로 알려줘"·"읽어 줘" — 방금 사진 분석 결과를 소리로 읽는다 */
   if (kind === 'visionread') { try { rkVisionReadAloud(); } catch (eVR) {} return; }
+  /* v521 — 앱 기능·사용법 설명 (help:키) — 그 기능 화면을 띄우고 말로 설명한다 */
+  if (String(kind).indexOf('help:') === 0) {
+    try { rkHelpRun(String(kind).slice(5), {}); } catch (eHelp) {}
+    return;
+  }
   var closed = false;
   try { closed = rkCloseWindowsNow(false); } catch (e) {}
   var msg = '네, 창을 닫았습니다!';
@@ -19888,6 +20058,15 @@ function rkAiShow(j) {
   if (intent === 'mycar') { rkAiRun(cmd || '내 차 등록'); return; }
   if (intent === 'partner') { rkAiRun(cmd || '출동 업체 등록'); return; }
   if (intent === 'search') { rkAiRun(cmd || '검색'); return; }
+  /* v521 — AI 가 앱 사용법을 화면+음성으로 안내(intent help) */
+  if (intent === 'help') {
+    try {
+      /* 화면 = 그 기능의 사용방법 카드, 소리 = 앱이 가진 실제 앱 기준 설명(모델 답변보다 정확) */
+      var hk = rkHelpKeyOfCmd(cmd) || rkHelpKeyOf(cmd) || 'app';
+      rkHelpRun(hk, {});
+      return;
+    } catch (eHelp2) {}
+  }
   if (!reply) return;
   try { reply = rkSmsTruthFix(reply); } catch (eSmsFx) {}
   var _bub = addBub('ai', reply);                         /* addBub 이 대화 기억에도 남긴다 */
@@ -29053,6 +29232,8 @@ function rkCamIntent(text) {
   if (!s || s.length > 22) return '';
   /* 다른 뜻으로 쓰이는 말 — 손대지 않는다 */
   if (/단속|블랙박스|블박|cctv|감시|교통|설치|고장|수리|렌즈|기기|화질|메모리|통화|재생|편집|송출|방송|앱|어플|어플리케이션|녹음|음성|마이크|문의|요금|가격/.test(s)) return '';
+  /* v521 — "카메라 실행방법 알려줘"·"카메라 사용법"은 여는 명령이 아니라 '설명해 달라'는 말이다 */
+  if (/방법|사용법|설명|알려|뭐야|뭔가요|무엇|가이드|도움말/.test(s)) return '';
   var x = s.replace(/(카메라|캠)(로|를|을|은|는)/g, '$1');
   /* 꼬리말을 떼어 낸다 — ① 부탁말(해 줘 · 주세요 · 좀) ② 동작말(열어 · 켜 · 찍어 …)
      통째로 비어 버리는 단계는 건너뛴다 — "녹화"·"촬영"처럼 그 말 자체가 명령일 때 */
@@ -47663,15 +47844,31 @@ function openAdminSheet() {
   if (k) {
     var lm0 = custE('adm-lock-msg'); if (lm0) lm0.textContent = '';
     if (window._rkErpWant) { window._rkErpWant = false; try { admTab('erp'); } catch (eErp) { admLoad(); } }
+    else if (window._rkAdminWant) { var _w = window._rkAdminWant; window._rkAdminWant = ''; try { admTab(_w); } catch (eObs) { admLoad(); } }
     else admLoad();
   }
 }
 function closeAdminSheet() {
   var box = custE('admin-sheet');
-  if (box) box.hidden = true;
+  if (box) { box.hidden = true; box.classList.remove('adm-full'); }
+  /* v521 — 관제 패널은 원래 자리(전국 관제 시트)로 돌려놓고 자동 새로고침을 멈춘다 */
+  try {
+    if (rkDsp.embedded) {
+      dspEmbedHost(false);
+      rkDsp.full = false;
+      if (rkDsp.timer) { clearInterval(rkDsp.timer); rkDsp.timer = 0; }
+      var z = dspEl('dsp-zoom'); if (z) z.textContent = '🔍 크게 보기';
+    }
+  } catch (eEnd) {}
 }
 function admLogout() {
   try { localStorage.removeItem(ADM_KEY_LS); } catch (e) {}
+  try {
+    if (rkDsp.embedded) {
+      dspEmbedHost(false);
+      if (rkDsp.timer) { clearInterval(rkDsp.timer); rkDsp.timer = 0; }
+    }
+  } catch (eLo) {}
   openAdminSheet();
 }
 /* v520 — '４９８４' · '4 9 8 4' · '4984-' 처럼 들어와도 숫자만 남긴다 */
@@ -47708,6 +47905,12 @@ try { window.rkEyeToggle = rkEyeToggle; } catch (eEye) {}
    (처음에 저장된 옛 키·비밀키가 남아 '관리자 창이 안 열리는' 문제를 자동으로 되돌린다) */
 function admExpire() {
   try { localStorage.removeItem(ADM_KEY_LS); } catch (e) {}
+  try {
+    if (typeof rkDsp !== 'undefined' && rkDsp.embedded) {
+      dspEmbedHost(false);
+      if (rkDsp.timer) { clearInterval(rkDsp.timer); rkDsp.timer = 0; }
+    }
+  } catch (eAx) {}
   try { window._rkErpWant = false; } catch (e1) {}
   var box = custE('admin-sheet'); if (box) box.hidden = false;
   var lock = custE('adm-lock'), body = custE('adm-body'), ref = custE('adm-ref-btn'), msg = custE('adm-lock-msg');
@@ -47750,7 +47953,7 @@ function admUnlock() {
 }
 function admTab(which) {
   admState.tab = which || 'tip';
-  var ts = ['tip', 'prt', 'dsp', 'erp'];
+  var ts = ['tip', 'prt', 'dsp', 'erp', 'obs'];
   for (var i = 0; i < ts.length; i++) {
     var b = custE('adm-t-' + ts[i]);
     if (b) b.classList.toggle('on', ts[i] === admState.tab);
@@ -47879,7 +48082,9 @@ function admLoad() {
   var k = admKey(), list = custE('adm-list');
   if (!k || !list) return;
   var tabNow = admState.tab;
-  if (tabNow === 'erp') { admErpRender(list); return; }
+  if (tabNow === 'erp') { try { dspEmbedHost(false); } catch (eErp0) {} admErpRender(list); return; }
+  if (tabNow === 'obs') { try { admObsStart(list); } catch (eObs0) { list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">전국 관제를 열지 못했습니다.</div>'; } return; }
+  try { if (typeof dspEmbedHost === 'function') dspEmbedHost(false); } catch (eOut) {}
   list.innerHTML = '<div style="padding:16px;text-align:center;color:#64748b;font-weight:800;">불러오는 중…</div>';
   var ep = admState.tab === 'prt' ? '/api/partner/list'
          : (admState.tab === 'dsp' ? '/api/fleet/history?kind=dsp&limit=50' : '/api/tip/list');
@@ -55050,7 +55255,7 @@ function rkDrvAskOn() {
 })();
 
 /* ══════════════════════════════════════════════════════════════════════════════
-   🛡️ 대표님 전용 전국 관제 화면
+   🛡️ 전국 관제 화면(관리자 전용)
    ══════════════════════════════════════════════════════════════════════════════ */
 var RK_DSP_TOK = 'rk-dsp-token-v1';
 var DSP_REGIONS = ['서울', '경기', '인천', '강원', '충북', '충남', '대전', '세종', '전북', '전남', '광주', '경북', '경남', '대구', '울산', '부산', '제주'];
@@ -55063,7 +55268,7 @@ var DSP_CENTROID = {
   '경남': [35.4606, 128.2132], '대구': [35.8714, 128.6014], '울산': [35.5384, 129.3114],
   '부산': [35.1796, 129.0756], '제주': [33.4996, 126.5312]
 };
-var rkDsp = { data: null, filter: 'all', cat: '', sub: '', region: '', listOpen: true, timer: 0, map: null, pins: [], leaflet: 0, layer: null, full: false };
+var rkDsp = { data: null, filter: 'all', cat: '', sub: '', region: '', listOpen: true, timer: 0, map: null, pins: [], leaflet: 0, layer: null, full: false, embedded: false };
 /* ══════════════════════════════════════════════════════════════════════════════
    v516 — 🏷️ 업종 대분류 · 소분류 한 장부
    · 관제 필터 칩 · 17개 시·도 · 지도 핀 색 · 명단 배지 · 기사용 등록 칩이
@@ -55169,6 +55374,16 @@ function dspPass(r, opt) {
 function dspTok() { try { return localStorage.getItem(RK_DSP_TOK) || ''; } catch (e) { return ''; } }
 function dspEl(id) { return document.getElementById(id); }
 function openDispatchAdmin() {
+  /* v521 — 🛡️ 전국 관제는 🔐 관리자 창의 [🛡️ 전국관제] 탭 하나로 모았다.
+     어디서 부르든(음성·사용팁·바로가기 링크) 관리자 창이 열리며 그 탭이 선택된다. */
+  try {
+    if (typeof openAdminSheet === 'function' && typeof admKey === 'function') {
+      window._rkAdminWant = 'obs';
+      openAdminSheet();
+      if (admKey()) { try { admTab('obs'); } catch (eTab) {} }
+      return true;
+    }
+  } catch (e0) {}
   var sh = dspEl('dsp-sheet');
   if (!sh) return false;
   try { if (typeof rkCloseOtherSheets === 'function') rkCloseOtherSheets('dsp'); } catch (e) {}
@@ -55180,11 +55395,69 @@ function openDispatchAdmin() {
   if (t) dspReload();
   return true;
 }
+/* v521 — 🛡️ 전국관제 패널(.dsp-body)을 관리자 창 안으로 옮겼다 되돌린다 */
+function dspEmbedHost(on) {
+  /* 한 번 옮기면 '#dsp-sheet .dsp-body' 로는 못 찾으므로 문서 전체에서 하나뿐인 .dsp-body 를 찾는다 */
+  var body = rkDsp.bodyEl || document.querySelector('.dsp-body');
+  var card = document.querySelector('.dsp-card');
+  var admList = document.getElementById('adm-list');
+  if (body) rkDsp.bodyEl = body;
+  if (!body) return false;
+  if (on) {
+    if (!admList) return false;
+    if (body.parentNode !== admList) admList.appendChild(body);
+    rkDsp.embedded = true;
+    return true;
+  }
+  if (card && body.parentNode !== card) card.appendChild(body);
+  rkDsp.embedded = false;
+  return true;
+}
+/* v521 — 관리자 키(4984)로 관제 열쇠를 바로 받아 온다(따로 PIN 을 넣지 않아도 되게) */
+function dspAutoLogin() {
+  var k = (typeof admKey === 'function') ? admKey() : '';
+  var msg = dspEl('dsp-lock-msg');
+  if (!k) return false;
+  if (msg) msg.textContent = '여는 중…';
+  fetch(RK_AI_URL + '/api/admin/dispatch/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+    body: JSON.stringify({ pin: rkDigits(k) })
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j || !j.ok) {
+      if (msg) msg.textContent = '관제 PIN 을 한 번 넣어 주세요. (기본 4984)';
+      return;
+    }
+    try { localStorage.setItem(RK_DSP_TOK, String(j.token || '')); } catch (e) {}
+    if (msg) msg.textContent = '';
+    var lock = dspEl('dsp-lock'), main = dspEl('dsp-main');
+    if (lock) lock.hidden = true;
+    if (main) main.hidden = false;
+    dspReload();
+  }).catch(function () { if (msg) msg.textContent = '서버에 연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; });
+  return true;
+}
+/* v521 — 관리자 창 [🛡️ 전국관제] 탭 본문 */
+function admObsStart(list) {
+  var body = document.querySelector('.dsp-body');
+  if (!body) return;
+  if (list) list.innerHTML = '';
+  dspEmbedHost(true);
+  var t = dspTok();
+  var lock = dspEl('dsp-lock'), main = dspEl('dsp-main');
+  if (lock) lock.hidden = !!t;
+  if (main) main.hidden = !t;
+  setTimeout(function () {
+    try { if (rkDsp.map && rkDsp.map.invalidateSize) rkDsp.map.invalidateSize(); } catch (e0) {}
+  }, 220);
+  if (t) { dspReload(); return; }
+  if (!dspAutoLogin()) { if (lock) lock.hidden = false; }
+}
 function closeDispatchAdmin() {
   var sh = dspEl('dsp-sheet');
   if (sh) { sh.hidden = true; sh.classList.remove('full'); }
   rkDsp.full = false;
   if (rkDsp.timer) { clearInterval(rkDsp.timer); rkDsp.timer = 0; }
+  try { var ad = dspEl('admin-sheet'); if (ad) ad.classList.remove('adm-full'); } catch (eA) {}
   try { var z = dspEl('dsp-zoom'); if (z) z.textContent = '🔍 크게 보기'; } catch (e) {}
 }
 function dspUnlock() {
@@ -55212,7 +55485,8 @@ function dspUnlock() {
 }
 function dspLogout() {
   try { localStorage.removeItem(RK_DSP_TOK); } catch (e) {}
-  closeDispatchAdmin();
+  if (!rkDsp.embedded) closeDispatchAdmin();
+  else if (rkDsp.timer) { try { clearInterval(rkDsp.timer); } catch (eT) {} rkDsp.timer = 0; }
   var lock = dspEl('dsp-lock'), main = dspEl('dsp-main');
   if (lock) lock.hidden = false;
   if (main) main.hidden = true;
@@ -55221,7 +55495,7 @@ function dspLogout() {
 function dspExpire() {
   try { localStorage.removeItem(RK_DSP_TOK); } catch (e) {}
   if (rkDsp.timer) { try { clearInterval(rkDsp.timer); } catch (e1) {} rkDsp.timer = 0; }
-  var sh = dspEl('dsp-sheet'); if (sh) sh.hidden = false;
+  var sh = dspEl('dsp-sheet'); if (sh && !rkDsp.embedded) sh.hidden = false;
   var lock = dspEl('dsp-lock'), main = dspEl('dsp-main'), msg = dspEl('dsp-lock-msg');
   if (lock) lock.hidden = false;
   if (main) main.hidden = true;
@@ -55250,7 +55524,9 @@ function dspReload() {
     }).catch(function () { if (msg) msg.textContent = '서버에 연결하지 못했어요(전화선 확인).'; });
   if (rkDsp.timer) clearInterval(rkDsp.timer);
   rkDsp.timer = setInterval(function () {
-    if (dspEl('dsp-sheet').hidden) return;
+    var admBox = dspEl('admin-sheet');
+    if (rkDsp.embedded) { if (!admBox || admBox.hidden) return; }
+    else if (dspEl('dsp-sheet').hidden) return;
     try { if (window.__rkIdleReset) window.__rkIdleReset(); } catch (eIdle) {}   /* 관제를 보는 동안 창이 스스로 닫히지 않게 */
     dspReload();
   }, 30000);
@@ -55472,10 +55748,11 @@ function dspPinChange() {
   }).catch(function () { alert('서버에 연결하지 못했어요.'); });
 }
 function dspZoom(forceOn) {
-  var sh = dspEl('dsp-sheet');
+  var sh = rkDsp.embedded ? dspEl('admin-sheet') : dspEl('dsp-sheet');
   if (!sh) return;
   rkDsp.full = (typeof forceOn === 'boolean') ? !!forceOn : !rkDsp.full;
-  sh.classList.toggle('full', rkDsp.full);
+  if (rkDsp.embedded) sh.classList.toggle('adm-full', rkDsp.full);
+  else sh.classList.toggle('full', rkDsp.full);
   var z = dspEl('dsp-zoom');
   if (z) z.textContent = rkDsp.full ? '🔎 작게 보기' : '🔍 크게 보기';
   setTimeout(function () {
@@ -56472,10 +56749,12 @@ var RK_GRP_LS = 'rk_grp_v520';
 var RK_GRP_API = 'https://rekka-fleet.mokis6440.workers.dev/api/group/';
 var RK_GRP_PAGE = 'https://mokis6440-hue.github.io/rekka-24h/';
 var rkGrp = {
-  room: null, join: '', meet: null, members: [], mine: { mid: '', name: '' },
+  room: null, join: '', meet: null, members: [], mine: { mid: '', name: '', tel: '' },
   on: false, gpsTimer: 0, pollTimer: 0, map: null, layers: null, busy: false,
   last: '', myLat: null, myLng: null, arrived: {}, pick: false, fit: false, open: false,
-  pending: false, joinName: '', meetRows: []
+  pending: false, joinName: '', meetRows: [],
+  /* v521 — 💬 단체톡방 */
+  msgs: [], seenN: 0, sending: false, tel: ''
 };
 function grpE(id) { return document.getElementById(id); }
 function grpEsc(t) {
@@ -56492,7 +56771,8 @@ function grpLoad() {
     var d = JSON.parse(localStorage.getItem(RK_GRP_LS) || 'null');
     if (d && d.room && d.room.gid) {
       rkGrp.room = d.room;
-      rkGrp.mine = d.mine || { mid: '', name: '' };
+      rkGrp.mine = d.mine || { mid: '', name: '', tel: '' };
+      if (!rkGrp.mine.tel) rkGrp.mine.tel = '';
       rkGrp.meet = d.meet || null;
       rkGrp.on = !!d.on;
     }
@@ -56520,6 +56800,23 @@ function grpApiGet(path) {
     .then(function (r) { return r.json(); })['catch'](function () { return { ok: false, error: 'network' }; });
 }
 function grpLink(gid) { return RK_GRP_PAGE + '?grp=' + encodeURIComponent(gid || ''); }
+/* v521 — 📞 전화번호 칸 읽기 (숫자·+·- 만, 20자) */
+function grpTelRead(id) {
+  var el = grpE(id);
+  var v = String((el && el.value) || '').replace(/[^0-9+\-]/g, '').trim().slice(0, 20);
+  return v;
+}
+function grpTelDigits(t) { return String(t || '').replace(/[^0-9+]/g, ''); }
+/* v521 — 위치를 아직 안 보내도 이름·전화번호를 방에 등록한다(명단·전화 버튼에 바로 뜨게) */
+function grpRegisterMe() {
+  if (!rkGrp.room) return;
+  grpApi('join', {
+    gid: rkGrp.room.gid, mid: grpMid(),
+    name: rkGrp.mine.name || '모임원', tel: rkGrp.mine.tel || ''
+  }).then(function (j) {
+    if (j && j.ok) { try { grpPoll(false); } catch (e) {} }
+  });
+}
 function grpKm(km) {
   if (km == null || !isFinite(km)) return '';
   if (km < 1) return Math.max(10, Math.round(km * 1000 / 10) * 10) + 'm';
@@ -56621,6 +56918,7 @@ function grpRoomPane() {
   if (mn) mn.textContent = rkGrp.meet ? (rkGrp.meet.name || '약속 장소') : '아직 없음';
   if (mc) mc.hidden = !rkGrp.meet;
   grpPaintShare();
+  grpRenderChat(false);
   grpRenderMembers();
   grpDrawMap();
 }
@@ -56652,6 +56950,7 @@ function rkGrpCreate() {
   var mineInp = grpE('gls-myname');
   var myName = String(mineInp && mineInp.value || '').trim();
   rkGrp.mine.name = (myName || rkGrp.mine.name || '방장').slice(0, 12);
+  rkGrp.mine.tel = grpTelRead('gls-mytel') || rkGrp.mine.tel || '';
   var btn = grpE('gls-create-btn');
   if (btn) { btn.disabled = true; btn.textContent = '방을 만드는 중…'; }
   grpApi('create', { name: name, kind: rkGrp.kind || '모임', host: rkGrp.mine.name || '방장' }).then(function (j) {
@@ -56663,6 +56962,7 @@ function rkGrpCreate() {
     grpSave();
     grpPaint();
     setToast('🏠 「' + j.name + '」 방을 만들었습니다. 코드 ' + j.gid + ' — 초대 링크를 단톡방에 보내세요.');
+    try { grpRegisterMe(); } catch (eRg) {}
     setTimeout(function () { try { grpPoll(true); } catch (e) {} }, 300);
   });
 }
@@ -56709,24 +57009,28 @@ function rkGrpJoinStart() {
   var name = String(nick && nick.value || '').trim();
   if (!name) { setToast('모임원에게 보일 이름(별명)을 적어 주세요. 예) 인수 · 엄마'); if (nick) nick.focus(); return; }
   rkGrp.mine.name = name.slice(0, 12);
+  rkGrp.mine.tel = grpTelRead('gls-tel') || rkGrp.mine.tel || '';
   grpMid();
   rkGrp.room = { gid: rkGrp.join, name: rkGrp.joinName || '초대받은 모임', kind: '모임', hkey: '' };
   rkGrp.join = '';
   rkGrp.pending = false;
   grpSave();
   grpPaint();
+  try { grpRegisterMe(); } catch (eRg2) {}
   grpStartShare(true);
 }
 function rkGrpJoinLater() {
   var nick = grpE('gls-nick');
   var name = String(nick && nick.value || '').trim() || '게스트';
   rkGrp.mine.name = name.slice(0, 12);
+  rkGrp.mine.tel = grpTelRead('gls-tel') || rkGrp.mine.tel || '';
   grpMid();
   rkGrp.room = { gid: rkGrp.join, name: rkGrp.joinName || '초대받은 모임', kind: '모임', hkey: '' };
   rkGrp.join = '';
   rkGrp.pending = false;
   grpSave();
   grpPaint();
+  try { grpRegisterMe(); } catch (eRg3) {}
   grpPoll(true);
   setToast('지도만 보기로 참여했습니다. 내 위치를 보내려면 [📍 위치 공유 켜기]를 눌러 주세요.');
 }
@@ -56768,6 +57072,7 @@ function grpSendOnce() {
     rkGrp.myLat = p.coords.latitude; rkGrp.myLng = p.coords.longitude;
     grpApi('loc', {
       gid: rkGrp.room.gid, mid: grpMid(), name: rkGrp.mine.name || '모임원',
+      tel: rkGrp.mine.tel || '',
       lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy
     }).then(function (j) {
       if (j && j.ok) { rkGrp.last = grpClock(); grpPaintShare(); try { grpPoll(false); } catch (eP) {} return; }
@@ -56823,13 +57128,15 @@ function grpApplyMembers(j) {
   rkGrp.members = list;
   var cnt = grpE('gls-room-cnt');
   var onN = 0;
-  for (var i = 0; i < list.length; i++) { if (list[i].age_sec != null && list[i].age_sec < 180) onN++; }
+  for (var i = 0; i < list.length; i++) { if (list[i].share && list[i].age_sec != null && list[i].age_sec < 180) onN++; }
   if (cnt) cnt.textContent = '참여 ' + list.length + '명 · 수신 ' + onN + '명';
   /* 도착 알림 — 이번에 새로 약속 장소에 닿은 사람 */
   if (rkGrp.meet) {
     for (var k = 0; k < list.length; k++) {
       var m2 = list[k];
       if (m2.mid === mine && !rkGrp.mine.name) continue;
+      /* v521 — 위치를 안 보낸 모임원(전화번호만 등록)은 도착 판정에서 뺀다 */
+      if (m2.lat == null || m2.lng == null) { rkGrp.arrived[m2.mid] = 0; continue; }
       var d2 = grpDist(m2.lat, m2.lng, rkGrp.meet.lat, rkGrp.meet.lng);
       if (d2 <= 0.15 && !rkGrp.arrived[m2.mid]) {
         rkGrp.arrived[m2.mid] = 1;
@@ -56841,9 +57148,132 @@ function grpApplyMembers(j) {
       }
     }
   }
+  try { grpApplyMsgs(j); } catch (eMsg) {}
   grpRenderMembers();
   grpDrawMap();
 }
+
+/* ── v521 💬 단체톡방 — 받은 글 반영 ─────────────────────────────── */
+function grpTimeOf(m) {
+  var at = String((m && m.at) || '');
+  var mm = /(\d{2}):(\d{2})/.exec(at);
+  return mm ? (mm[1] + ':' + mm[2]) : '';
+}
+function grpApplyMsgs(j) {
+  var list = (j && j.msgs) || [];
+  var maxN = Number((j && j.msg_n) || 0);
+  var before = Number(rkGrp.seenN || 0);
+  if (maxN > 0 && maxN < before) before = 0;      /* 방이 새로 시작돼 번호가 줄면 다시 센다 */
+  rkGrp.msgs = list.slice();
+  if (maxN > before) {
+    if (before > 0) {
+      var fresh = list.filter(function (m) { return Number(m.id || 0) > before; });
+      var last = fresh.length ? fresh[fresh.length - 1] : null;
+      if (last && String(last.mid) !== String(grpMid())) {
+        try { setToast('💬 ' + (last.name || '모임원') + ': ' + String(last.text || '').slice(0, 26)); } catch (eT) {}
+      }
+    }
+    rkGrp.seenN = maxN;
+  }
+  grpRenderChat(false);
+}
+function grpRenderChat(force) {
+  var box = grpE('gls-chat-list');
+  if (!box) return;
+  var list = rkGrp.msgs || [], mine = grpMid();
+  var cnt = grpE('gls-chat-cnt');
+  if (cnt) cnt.textContent = list.length ? ('최근 글 ' + list.length + '건') : '최근 글 0건';
+  if (!list.length) {
+    box.innerHTML = '<div class="gls-chatempty">아직 글이 없습니다. 아래 <b>어디쯤이야?</b>를 누르거나 짧게 적어 보세요.</div>';
+    return;
+  }
+  var atBottom = true;
+  try { atBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 46; } catch (e) {}
+  var h = '';
+  for (var i = 0; i < list.length; i++) {
+    var m = list[i] || {};
+    var me = String(m.mid) === String(mine);
+    h += '<div class="gls-cmsg' + (me ? ' me' : '') + '">'
+      + (me ? '' : '<span class="gls-cwho">' + grpEsc(m.name || '모임원') + '</span>')
+      + '<span class="gls-cbub">' + grpEsc(m.text || '') + '</span>'
+      + '<span class="gls-ctime">' + grpEsc(grpTimeOf(m)) + '</span>'
+      + '</div>';
+  }
+  box.innerHTML = h;
+  if (force || atBottom) { try { box.scrollTop = box.scrollHeight; } catch (e2) {} }
+}
+/* 글 보내기 — 빠른 버튼도 같은 길로 */
+function rkGrpChatSend(text) {
+  if (!rkGrp.room) { try { setToast('먼저 방을 만들거나 초대 링크로 들어와 주세요.'); } catch (e0) {} return false; }
+  var inp = grpE('gls-chat-in');
+  var msg = String(text != null ? text : ((inp && inp.value) || '')).trim().slice(0, 200);
+  if (!msg) { try { if (inp) inp.focus(); } catch (e1) {} return false; }
+  if (rkGrp.sending) return false;
+  rkGrp.sending = true;
+  grpApi('msg', {
+    gid: rkGrp.room.gid, mid: grpMid(), name: rkGrp.mine.name || '모임원',
+    tel: rkGrp.mine.tel || '', text: msg
+  }).then(function (j) {
+    rkGrp.sending = false;
+    if (!j || !j.ok) {
+      if (j && (j.error === 'closed' || j.error === 'not_found')) {
+        rkGrp.room = null; rkGrp.join = ''; rkGrp.msgs = []; grpSave(); grpPaint();
+        try { setToast('방이 종료되어 단체톡을 보낼 수 없습니다.'); } catch (e2) {}
+        return;
+      }
+      try { setToast('글을 보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); } catch (e3) {}
+      return;
+    }
+    if (inp) inp.value = '';
+    var m = j.msg || { mid: grpMid(), name: rkGrp.mine.name || '모임원', text: msg, at: '', ms: Date.now() };
+    var has = false;
+    for (var i = 0; i < (rkGrp.msgs || []).length; i++) { if (String(rkGrp.msgs[i].id) === String(m.id)) { has = true; break; } }
+    if (!has) rkGrp.msgs = (rkGrp.msgs || []).concat([m]);
+    rkGrp.seenN = Math.max(Number(rkGrp.seenN || 0), Number(j.msg_n || 0));
+    grpRenderChat(true);
+    try { grpPoll(false); } catch (e4) {}
+  });
+  return true;
+}
+function rkGrpQuick(text) { return rkGrpChatSend(text); }
+/* 메뉴·음성 — 단체톡방으로 바로 */
+function rkGrpChat() {
+  var ok = rkGrpOpen();
+  setTimeout(function () {
+    try {
+      if (!rkGrp.room) { setToast('먼저 방을 만들거나 초대 링크로 들어와 주세요. 방을 만들면 단체톡방이 열립니다.'); return; }
+      grpShow('gls-room');
+      var box = grpE('gls-chat');
+      if (box && box.scrollIntoView) { try { box.scrollIntoView({ block: 'center' }); } catch (e) {} }
+      var inp = grpE('gls-chat-in');
+      if (inp) inp.focus();
+      setToast('💬 모임 단체톡방 — [어디쯤이야?]·[출발했어]·[거의 다 왔어]·[도착!]을 누르거나 짧게 적어 보내세요.');
+    } catch (e1) {}
+  }, 340);
+  return ok;
+}
+/* 음성 — 모임원 전화 목록으로 */
+function rkGrpCallList() {
+  var ok = rkGrpOpen();
+  setTimeout(function () {
+    try {
+      if (!rkGrp.room) { setToast('먼저 방을 만들거나 초대 링크로 들어와 주세요.'); return; }
+      grpShow('gls-room');
+      var tel = (rkGrp.members || []).filter(function (m) { return m.tel; });
+      if (!tel.length) {
+        setToast('아직 전화번호를 넣은 모임원이 없습니다. 방을 만들거나 참여할 때 📞 전화번호(선택)를 넣으면 명단에 [📞 전화] 버튼이 생깁니다.');
+        var inp = grpE('gls-chat-in'); if (inp) inp.blur();
+        return;
+      }
+      setToast('📞 ' + tel[0].name + (tel.length > 1 ? ' 외 ' + (tel.length - 1) + '명' : '') + ' — 명단의 [📞 전화] 버튼을 누르면 바로 걸립니다.');
+      var box = grpE('gls-memlist');
+      if (box && box.scrollIntoView) { try { box.scrollIntoView({ block: 'center' }); } catch (e) {} }
+    } catch (e1) {}
+  }, 340);
+  return ok;
+}
+try { window.rkGrpChat = rkGrpChat; window.rkGrpChatSend = rkGrpChatSend; window.rkGrpQuick = rkGrpQuick; window.rkGrpCallList = rkGrpCallList; } catch (eW) {}
+
 function grpRenderMembers() {
   var box = grpE('gls-memlist');
   if (!box) return;
@@ -56857,9 +57287,10 @@ function grpRenderMembers() {
   var mine = grpMid(), meet = rkGrp.meet, html = '';
   var rows = list.map(function (m) {
     var d = null, kind = '';
-    if (meet) { d = grpDist(m.lat, m.lng, meet.lat, meet.lng); kind = 'meet'; }
-    else if (rkGrp.myLat != null && m.mid !== mine) { d = grpDist(rkGrp.myLat, rkGrp.myLng, m.lat, m.lng); kind = 'me'; }
-    return { m: m, d: d, kind: kind, me: m.mid === mine };
+    var hasLoc = (m.lat != null && m.lng != null);
+    if (hasLoc && meet) { d = grpDist(m.lat, m.lng, meet.lat, meet.lng); kind = 'meet'; }
+    else if (hasLoc && rkGrp.myLat != null && m.mid !== mine) { d = grpDist(rkGrp.myLat, rkGrp.myLng, m.lat, m.lng); kind = 'me'; }
+    return { m: m, d: d, kind: kind, me: m.mid === mine, loc: hasLoc };
   }).sort(function (a, b) {
     if (a.d == null && b.d == null) return 0;
     if (a.d == null) return 1;
@@ -56873,11 +57304,18 @@ function grpRenderMembers() {
     var arrived = (r.kind === 'meet' && r.d != null && r.d <= 0.15);
     var soon = (r.kind === 'meet' && r.d != null && r.d > 0.15 && r.d <= 0.5);
     var stx = arrived ? '<b class="gls-ok">✅ 도착</b>' : (soon ? '<b class="gls-soon">🏃 곧 도착</b>' : '');
+    /* v521 — 위치를 아직 안 보낸 모임원(전화번호만 등록) · 📞 전화 버튼(번호를 넣은 사람만) */
+    var sub2 = r.loc
+      ? ('⏱ ' + grpEsc(grpAgo(m.age_sec)) + (m.acc ? ' · ±' + Math.round(m.acc) + 'm' : ''))
+      : ('📴 위치 공유 안 함' + (m.age_sec != null && m.age_sec < 600 ? ' · 방금 참여' : ''));
+    var telBtn = m.tel
+      ? ('<a class="gls-telbtn" href="tel:' + grpEsc(grpTelDigits(m.tel)) + '" aria-label="' + grpEsc(m.name || '모임원') + ' 님에게 전화 걸기">📞 전화</a>')
+      : '';
     html += '<div class="gls-mem' + (me ? ' me' : '') + (arrived ? ' done' : '') + '">'
       + '<span class="gls-av" aria-hidden="true">' + (arrived ? '✅' : '👤') + '</span>'
       + '<span class="gls-mbody"><b class="gls-nm">' + grpEsc(m.name || '모임원') + badge + '</b>'
-      + '<span class="gls-sub2">⏱ ' + grpEsc(grpAgo(m.age_sec)) + (m.acc ? ' · ±' + Math.round(m.acc) + 'm' : '') + '</span></span>'
-      + stx + dist + '</div>';
+      + '<span class="gls-sub2">' + sub2 + '</span></span>'
+      + stx + dist + telBtn + '</div>';
   });
   box.innerHTML = html;
 }
@@ -57128,6 +57566,7 @@ function rkGrpShareLink() {
 
 /* ── 나가기 / 모임 종료 ─────────────────────────────────────────── */
 function rkGrpLeave() {
+  rkGrp.msgs = []; rkGrp.seenN = 0;
   if (!rkGrp.room) return;
   if (!window.confirm('이 방에서 나갈까요?\n· 내 위치는 지도에서 바로 지워집니다.\n· 방장이 만든 방은 그대로 남습니다.')) return;
   var gid = rkGrp.room.gid, mid = grpMid();
@@ -57142,6 +57581,7 @@ function rkGrpLeave() {
 function rkGrpCloseRoom() {
   if (!rkGrp.room || !rkGrp.room.hkey) { setToast('방을 만든 폰(방장)만 모임을 종료할 수 있습니다.'); return; }
   if (!window.confirm('모임을 종료할까요?\n· 모임원 모두의 위치 기록이 서버에서 즉시 삭제됩니다.\n· 되돌릴 수 없습니다.')) return;
+  rkGrp.msgs = []; rkGrp.seenN = 0;
   grpApi('close', { gid: rkGrp.room.gid, hkey: rkGrp.room.hkey }).then(function (j) {
     if (!j || !j.ok) { setToast('모임을 종료하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); return; }
     grpStopShare(false);
