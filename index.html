@@ -38903,6 +38903,13 @@ function submitVoiceForm(ev) {
     try { if (document.body.classList.contains('cc-on')) rkCcFocus(); } catch (e) {}
     return false;
   }
+  /* v536(#65808) — 실시간 대화 중 입력칸에 보이는 글은 AI 답변 자막이다. 그대로 보내면
+     AI 말이 고객 질문으로 되돌아가므로 보내지 않고 자막만 지운다. */
+  if (window._rkSubOwned && /^(?:🔊|📝)/.test(String(t || '').replace(/^\s+/, ''))) {
+    try { rkRtSubClear(); } catch (eCap) {}
+    try { setLiveCaption('', false); } catch (eCap2) {}
+    return false;
+  }
   var now = Date.now();
   if (now - rkAskAt < 250) return false;   /* 0.25초 안의 중복 보내기만 버린다 — 바로 다음 질문은 즉시 받는다 */
   rkAskAt = now;
