@@ -8557,6 +8557,70 @@
   #bf-guide-sheet.compact .bfg-call .bc-row input { padding: 8px 9px; font-size: 12.5px; }
   #bf-guide-sheet.compact .bfg-call .bc-dir a { padding: 7px 3px; font-size: 10.5px; }
   #bf-guide-sheet.compact .bfg-call .bc-dir a em { font-size: 11px; }
+  /* ══ v535 — 🎙 말로 전화걸기 전체화면(이퀄라이저·자막) ══ */
+  .rkvd-layer {
+    position: fixed; inset: 0; z-index: 2147483000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+    background-color: #0b1220;
+    background-image: radial-gradient(circle at 50% 0%, #1e3a8a 0%, #0f172a 44%, #070d18 100%);
+    color: #fff; font-family: inherit;
+  }
+  .rkvd-layer[hidden] { display: none; }
+  .rkvd-wrap { width: 100%; max-width: 480px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .rkvd-top { width: 100%; display: flex; align-items: center; gap: 8px; }
+  .rkvd-top b { flex: 1 1 auto; font-size: 15.5px; font-weight: 900; letter-spacing: -0.4px; color: #dbeafe; }
+  .rkvd-x {
+    width: 38px; height: 38px; border: 1.5px solid rgba(255, 255, 255, .26); border-radius: 50%;
+    background-color: rgba(255, 255, 255, .08); color: #fff; font-family: inherit; font-size: 15px; font-weight: 900; cursor: pointer;
+  }
+  .rkvd-eq { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 104px; margin: 4px 0 0; }
+  .rkvd-eq i {
+    display: block; width: 9px; height: 22px; border-radius: 6px;
+    background-image: linear-gradient(180deg, #67e8f9 0%, #38bdf8 55%, #6366f1 100%);
+    opacity: .92; transform-origin: bottom; animation: rkVdBar 920ms ease-in-out infinite;
+  }
+  .rkvd-eq i:nth-child(1) { animation-delay: -.10s; }
+  .rkvd-eq i:nth-child(2) { animation-delay: -.42s; }
+  .rkvd-eq i:nth-child(3) { animation-delay: -.22s; }
+  .rkvd-eq i:nth-child(4) { animation-delay: -.60s; }
+  .rkvd-eq i:nth-child(5) { animation-delay: -.32s; }
+  .rkvd-eq i:nth-child(6) { animation-delay: -.74s; }
+  .rkvd-eq i:nth-child(7) { animation-delay: -.16s; }
+  .rkvd-eq i:nth-child(8) { animation-delay: -.52s; }
+  .rkvd-eq i:nth-child(9) { animation-delay: -.28s; }
+  @keyframes rkVdBar { 0%, 100% { transform: scaleY(.32); } 50% { transform: scaleY(1); } }
+  .rkvd-layer.live .rkvd-eq i { animation-duration: 460ms; opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .rkvd-eq i { animation: none; transform: scaleY(.6); } }
+  .rkvd-guide { margin: 0; font-size: 14.5px; font-weight: 900; line-height: 1.45; color: #bfdbfe; text-align: center; letter-spacing: -0.3px; word-break: keep-all; }
+  .rkvd-text {
+    width: 100%; min-height: 112px; display: flex; align-items: center; justify-content: center;
+    padding: 14px 16px; border-radius: 16px; border: 1.5px solid rgba(147, 197, 253, .42);
+    background-color: rgba(255, 255, 255, .07); font-size: 22px; font-weight: 900; line-height: 1.42;
+    text-align: center; word-break: keep-all; letter-spacing: -0.5px;
+  }
+  .rkvd-text.on { color: #fff; border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, .18); }
+  .rkvd-text .rkvd-ph { color: #94a3b8; font-size: 14px; font-weight: 800; letter-spacing: -0.2px; }
+  .rkvd-state { margin: 0; min-height: 17px; font-size: 12.5px; font-weight: 800; color: #93c5fd; text-align: center; word-break: keep-all; }
+  .rkvd-acts { width: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+  .rkvd-acts[hidden] { display: none; }
+  .rkvd-act {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 12px 6px; border-radius: 12px; border: 1.5px solid transparent;
+    font-family: inherit; font-size: 12px; font-weight: 900; letter-spacing: -0.3px;
+    color: #fff; cursor: pointer; white-space: nowrap;
+  }
+  .rkvd-act .rk-ico { width: 14px; height: 14px; flex: 0 0 auto; }
+  .rkvd-act.again { background-image: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%); border-color: #1d4ed8; }
+  .rkvd-act.dial { background-image: linear-gradient(135deg, #34d399 0%, #059669 100%); border-color: #047857; }
+  .rkvd-act.desk { background-image: linear-gradient(135deg, #fb7185 0%, #e11d48 100%); border-color: #be123c; }
+  .rkvd-act:active { transform: translateY(1px); }
+  .rkvd-text.fail { border-color: #fca5a5; box-shadow: 0 0 0 3px rgba(248, 113, 113, .16); font-size: 15px; line-height: 1.5; padding: 16px; }
+  .rkvd-cancel {
+    width: 100%; margin-top: 2px; padding: 15px; border: 1.5px solid rgba(255, 255, 255, .3); border-radius: 14px;
+    background-color: rgba(255, 255, 255, .1); color: #fff; font-family: inherit; font-size: 15px; font-weight: 900; cursor: pointer;
+  }
+  .rkvd-cancel:active { transform: translateY(1px); }
   .bfg-call { display: flex; flex-direction: column; gap: 7px; margin: 4px 0 8px; }
   /* v535 — 📞 전화 사용방법 카드는 가운데 조작부(키패드·전화걸기/끊기·음성·연락처·번호 입력)를 빼고
      맨 아래 관제번호 3버튼(전문상담·상황실·대표번호)만 남긴다 */
@@ -18480,6 +18544,27 @@ function bfgFeedback() {
       <button type="button" class="qi-share" onclick="quoteImgShare()">📤 바로 공유</button>
       <button type="button" class="qi-close" onclick="closeQuoteImg()">닫기</button>
     </div>
+  </div>
+</div>
+
+<!-- ══ v535 — 🎙 말로 전화걸기: 전체화면 음성 다이얼(이퀄라이저 + 실시간 자막) ══ -->
+<div class="rkvd-layer" id="rk-voicedial" role="dialog" aria-modal="true" aria-labelledby="rkvd-ttl" hidden>
+  <div class="rkvd-wrap">
+    <div class="rkvd-top">
+      <b id="rkvd-ttl">말로 전화걸기</b>
+      <button type="button" class="rkvd-x" onclick="rkVoiceDialClose()" aria-label="음성 전화걸기 닫기">✕</button>
+    </div>
+    <div class="rkvd-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="rkvd-guide" id="rkvd-guide">듣고 있어요 · 이름이나 전화번호를 말씀하세요</p>
+    <div class="rkvd-text" id="rkvd-text" aria-live="polite"><span class="rkvd-ph">예) “상황실” · “지민맘” · “010-1234-5678”</span></div>
+    <p class="rkvd-state" id="rkvd-state" role="status" aria-live="polite"></p>
+    <!-- v535 — 못 알아들었을 때 바로 이어서 해결하는 3버튼 -->
+    <div class="rkvd-acts" id="rkvd-acts" hidden>
+      <button type="button" class="rkvd-act again" onclick="rkVdRetry()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>다시 말하기</button>
+      <button type="button" class="rkvd-act dial" onclick="rkVdKeypad()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>키패드 열기</button>
+      <button type="button" class="rkvd-act desk" onclick="rkVdDesk()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg>상황실 연결</button>
+    </div>
+    <button type="button" class="rkvd-cancel" onclick="rkVoiceDialClose()">✕ 취소 / 닫기</button>
   </div>
 </div>
 
@@ -56656,6 +56741,7 @@ function rkCallGo() {
     try { rkTelOpenTo(r.num); } catch (e4) {}
     return;
   }
+  if (rkVdLayerOpen()) { try { rkVdFail('“' + v + '” 번호를 찾지 못했어요. “010-1234-5678”처럼 번호를 다시 말씀해 주시거나 아래 버튼으로 바로 걸 수 있어요.'); return; } catch (eVd) {} }
   try { setToast('📒 ‘' + v + '’ 님 번호를 찾지 못했어요. 번호를 직접 입력하거나 폰 연락처(.vcf)를 불러와 주세요.'); } catch (e5) {}
 }
 /* v533 — [📇 연락처 검색] — 폰 주소록 선택창(Contact Picker)으로 번호를 골라 바로 통화
@@ -56741,37 +56827,138 @@ function rkCallDial() {
   try { window.location.href = href; } catch (e2) {}
   return true;
 }
-function rkCallVoiceStart() {
+var rkVdTries = 0;
+function rkVdE(id) { return document.getElementById(id); }
+function rkVdLayerOpen() { var L = rkVdE('rk-voicedial'); return !!(L && !L.hidden); }
+function rkVoiceDialOpen() {
+  var L = rkVdE('rk-voicedial');
+  if (!L) return;
+  rkVdTries = 0;
+  L.hidden = false;
+  L.classList.add('live');
+  var t = rkVdE('rkvd-text');
+  if (t) { t.className = 'rkvd-text'; t.innerHTML = '<span class="rkvd-ph">예) “상황실” · “지민맘” · “010-1234-5678”</span>'; }
+  var st = rkVdE('rkvd-state'); if (st) st.textContent = '';
+  var acts = rkVdE('rkvd-acts'); if (acts) acts.hidden = true;
+  var g = rkVdE('rkvd-guide'); if (g) g.textContent = '듣고 있어요 · 이름이나 전화번호를 말씀하세요';
+  try { document.body.classList.add('rkvd-open'); } catch (e) {}
+}
+function rkVoiceDialClose() {
+  var L = rkVdE('rk-voicedial');
+  if (L) L.hidden = true;
+  try { document.body.classList.remove('rkvd-open'); } catch (e) {}
+  if (rkCallVoiceRec) {
+    try { rkCallVoiceRec.onresult = rkCallVoiceRec.onend = rkCallVoiceRec.onerror = null; rkCallVoiceRec.stop(); } catch (e0) {}
+    rkCallVoiceRec = null;
+  }
+  var btn = document.getElementById('bc-voice');
+  if (btn) { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; }
+}
+function rkVdSay(txt, interim) {
+  var t = rkVdE('rkvd-text');
+  if (!t || !txt) return;
+  t.className = 'rkvd-text on';
+  t.textContent = txt;
+  var L = rkVdE('rk-voicedial');
+  if (L) L.classList.toggle('live', !!interim);
+}
+/* 못 알아들었을 때 — 바로 대응 안내 + 음성 안내 + 다시 말하기·키패드·상황실 버튼 */
+function rkVdFail(msg, speakMsg) {
+  var t = rkVdE('rkvd-text');
+  if (t) { t.className = 'rkvd-text fail'; t.textContent = msg; }
+  var st = rkVdE('rkvd-state');
+  if (st) st.textContent = '아래 버튼으로 바로 이어서 걸 수 있어요.';
+  var acts = rkVdE('rkvd-acts'); if (acts) acts.hidden = false;
+  var g = rkVdE('rkvd-guide'); if (g) g.textContent = '다시 말씀하시거나 아래에서 골라 주세요';
+  var L = rkVdE('rk-voicedial'); if (L) L.classList.remove('live');
+  try { say(speakMsg || msg.replace(/[“”"']/g, '')); } catch (e) {}
+}
+function rkVdRetry() {
+  var acts = rkVdE('rkvd-acts'); if (acts) acts.hidden = true;
+  var t = rkVdE('rkvd-text');
+  if (t) { t.className = 'rkvd-text'; t.innerHTML = '<span class="rkvd-ph">예) “상황실” · “지민맘” · “010-1234-5678”</span>'; }
+  var st = rkVdE('rkvd-state'); if (st) st.textContent = '';
+  var g = rkVdE('rkvd-guide'); if (g) g.textContent = '듣고 있어요 · 이름이나 전화번호를 말씀하세요';
+  rkVdTries = 0;
+  rkVdListen();
+}
+function rkVdKeypad() { rkVoiceDialClose(); try { rkCallDial(); } catch (e) {} }
+function rkVdDesk() { rkVoiceDialClose(); try { location.href = 'tel:01049491079'; } catch (e) {} }
+function rkVdListen() {
   var C = window.SpeechRecognition || window.webkitSpeechRecognition;
   var btn = document.getElementById('bc-voice');
-  if (rkCallVoiceRec) { try { rkCallVoiceRec.onresult = rkCallVoiceRec.onend = rkCallVoiceRec.onerror = null; rkCallVoiceRec.stop(); } catch (e0) {} rkCallVoiceRec = null; if (btn) { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; } return; }
-  if (!C) { try { setToast('이 브라우저는 음성 인식을 지원하지 않아요. 번호를 직접 입력해 주세요.'); } catch (e1) {} return; }
+  if (!C) { rkVdFail('이 브라우저는 음성 인식을 지원하지 않아요. 키패드로 직접 걸어 주세요.'); return; }
+  if (rkCallVoiceRec) { try { rkCallVoiceRec.onresult = rkCallVoiceRec.onend = rkCallVoiceRec.onerror = null; rkCallVoiceRec.stop(); } catch (e0) {} rkCallVoiceRec = null; }
   var rec = new C();
   rkCallVoiceRec = rec;
-  rec.lang = 'ko-KR'; rec.interimResults = false; rec.continuous = false; rec.maxAlternatives = 1;
+  rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
   if (btn) { btn.classList.add('on'); btn.textContent = '듣는 중…'; }
-  try { setToast('🎙️ “누구에게 전화할까요?” — 이름(지민맘 · 상황실 등)이나 번호를 말씀하세요. 알아들으면 바로 전화 앱이 열립니다.'); } catch (e2) {}
+  try { var L = rkVdE('rk-voicedial'); if (L) L.classList.add('live'); } catch (e1) {}
   rec.onresult = function (ev) {
-    var said = '';
-    try { for (var i = ev.resultIndex; i < ev.results.length; i++) { var r = ev.results[i]; if (r && r[0]) said += r[0].transcript; } } catch (e3) {}
+    var fin = '', inter = '';
+    try {
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        var r = ev.results[i];
+        if (!r || !r[0]) continue;
+        if (r.isFinal) fin += r[0].transcript; else inter += r[0].transcript;
+      }
+    } catch (e2) {}
+    if (!fin) { if (inter) rkVdSay(inter, true); return; }
     rkCallVoiceRec = null;
     if (btn) { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; }
-    said = String(said || '').trim();
-    if (!said) return;
-    var inp = document.getElementById('bc-inp');
-    if (inp) inp.value = said;
-    rkCallGo();
+    var said = String(fin || '').trim();
+    rkVdSay(said, false);
+    var st = rkVdE('rkvd-state'); if (st) st.textContent = '알아들었어요 · 연결합니다';
+    var L2 = rkVdE('rk-voicedial'); if (L2) L2.classList.remove('live');
+    setTimeout(function () {
+      var inp = document.getElementById('bc-inp');
+      if (inp) inp.value = said;
+      rkVdAfterSay(said);
+    }, 520);
   };
-  rec.onerror = function () {
+  rec.onerror = function (ev) {
     rkCallVoiceRec = null;
     if (btn) { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; }
+    var code = String((ev && ev.error) || '');
+    if (code === 'not-allowed' || code === 'service-not-allowed') {
+      rkVdFail('마이크 사용이 막혀 있어요. 폰 설정에서 마이크를 허용하시거나 아래 키패드로 걸어 주세요.', '마이크 사용이 막혀 있어요. 키패드로 걸어 주세요.');
+      return;
+    }
+    rkVdTries++;
+    if (rkVdTries <= 1 && code !== 'aborted') { rkVdListen(); return; }     /* 한 번은 조용히 다시 듣는다 */
+    rkVdFail('잘 못 들었어요. “010-1234-5678”처럼 번호를 다시 말씀해 주시거나 아래 버튼으로 바로 걸 수 있어요.');
   };
   rec.onend = function () {
     if (rkCallVoiceRec === rec) rkCallVoiceRec = null;
     if (btn && !rkCallVoiceRec) { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; }
   };
-  try { rec.start(); } catch (e4) { rkCallVoiceRec = null; if (btn) { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; } }
+  try { rec.start(); } catch (e3) { rkCallVoiceRec = null; if (btn) { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; } rkVdFail('음성 인식을 시작하지 못했어요. 아래 버튼으로 바로 걸어 주세요.'); }
 }
+/* 앱에 늘 있는 직통번호 — “상황실”·“대표번호”·“전문상담”이라고만 말해도 바로 연결 */
+function rkVdFixedNum(txt) {
+  var t = String(txt || '').replace(/\s+/g, '');
+  if (/상황실|관제|긴급출동|출동접수|상담원|상담사|당직/.test(t)) return {num: '01049491079', name: '상황실'};
+  if (/대표번호|대표전화|사무실|본사|회사/.test(t)) return {num: '15994984', name: '대표번호'};
+  if (/전문상담|사장님|사장|인수/.test(t)) return {num: '01087534982', name: '전문상담'};
+  return null;
+}
+/* 알아들은 말 → 번호·이름을 찾아 연결. 못 찾으면 오버레이에서 바로 대응 안내 */
+function rkVdAfterSay(said) {
+  var r = null;
+  try { r = rkCallResolve(said); } catch (e) {}
+  if (r && r.many) { rkVoiceDialClose(); try { rkMyContactPick(r.name, r.many, 'tel'); } catch (e2) { try { rkCallGo(); } catch (e3) {} } return; }
+  if (r && r.num) { rkVoiceDialClose(); try { rkCallGo(); } catch (e4) {} return; }
+  var fx = rkVdFixedNum(said);
+  if (fx) { rkVoiceDialClose(); try { rkCallSetNum(fx.num, fx.name); } catch (e5) {} return; }
+  rkVdFail('“' + said + '” 번호를 찾지 못했어요. “010-1234-5678”처럼 번호를 다시 말씀해 주시거나 아래 버튼으로 바로 걸 수 있어요.');
+}
+function rkCallVoiceStart() {
+  if (rkCallVoiceRec) { rkVoiceDialClose(); return; }
+  if (rkVdLayerOpen()) { rkVdListen(); return; }
+  rkVoiceDialOpen();
+  rkVdListen();
+}
+try { window.addEventListener('popstate', function () { if (rkVdLayerOpen()) rkVoiceDialClose(); }); } catch (eP) {}
 
 /* 등록 시트 안의 📷 사진 찍기 — 앱 안 라이브 카메라(음성 촬영) → 안 되면 기기 카메라 */
 function rkRegCamTap(ev) {
