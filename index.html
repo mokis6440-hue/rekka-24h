@@ -18736,6 +18736,14 @@ function rkCmdOf(text) {
     var hk0 = rkHelpKeyOf(text);
     if (hk0) return 'help:' + hk0;
   } catch (eHk) {}
+  /* v521 — "단체톡방 열어줘"·"모임원 전화 보여줘"처럼 말하면 묻지 않고 바로 그 화면을 연다 */
+  try {
+    var ot = String(text == null ? '' : text).toLowerCase().replace(/\s+/g, '');
+    if (ot && ot.length <= 22 && /(열어|켜|보여|띄워|열자|가자)/.test(ot)) {
+      if (/단체톡|톡방|채팅/.test(ot)) return 'help:chat';
+      if (/(모임원|회원|가족)[^\n]{0,4}전화|전화걸기|전화목록/.test(ot)) return 'help:grpcal';
+    }
+  } catch (eOpen) {}
   if (!s || s.length > 24) return '';
   /* ① 처음으로 | 홈으로 | 메인으로 | 첫화면 이동 — 첫 화면(홈)으로
      v74 — '첫화면 이동'·'첫 화면으로 이동'처럼 '이동'이 붙은 말도 알아듣는다 */
