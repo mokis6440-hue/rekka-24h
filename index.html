@@ -26846,6 +26846,26 @@ function rkTalkEndCmd(txt) {
   if (!s || s.length > 26) return false;
   return RK_TALK_END_RX.test(s);
 }
+/* v519 — 하던 말로 대화를 바로 끝내고 '대기 · 터치해서 실행'으로 돌린다(짧은 마무리 인사만 남긴다) */
+function rkTalkHangUp() {
+  var live = false;
+  try { live = !!(rkHfOn || (typeof rkRtActive !== 'undefined' && rkRtActive) || rkHfSpeaking || rkHfAutoSpeak); } catch (eLv) {}
+  try { if (typeof rkRtActive !== 'undefined' && rkRtActive && typeof rkRtStop === 'function') rkRtStop(true); } catch (e0) {}
+  try { if (rkHfOn) rkHfSet(false); } catch (e1) {}
+  try { if (typeof rkHfStopRec === 'function') rkHfStopRec(); } catch (e2) {}
+  try { if (typeof rkChatAskStop === 'function') rkChatAskStop(); } catch (e2b) {}
+  try { if (typeof rkStandbyStop === 'function') rkStandbyStop(); } catch (e2c) {}
+  try { if (typeof rkHfBargeStop === 'function') rkHfBargeStop(); } catch (e2d) {}
+  try { stopSpeaking(); } catch (e3) {}
+  try { window._lastAsk = null; } catch (e4) {}
+  try { window._rkVoiceStandby = false; } catch (e5) {}
+  try {
+    if (typeof rkEnterChat === 'function') rkEnterChat();
+    addBub('ai', '🎙️ 네, 여기서 마칠게요.\n다시 말로 대화하시려면 “나랑 대화하자”, 듣기만 켜시려면 “계속 듣기”라고 말씀해 주세요.');
+  } catch (e6) {}
+  try { setToast('🎙️ 음성 대화를 마쳤어요 — 대기 · 터치해서 실행 상태예요.'); } catch (e7) {}
+  return live;
+}
 /* "그만"·"모드 종료"·"듣기 꺼"·"듣기 종료"·"엔드"·"end"·"종료" — 모드를 끄는 말 (띄어쓰기는 무시) */
 function rkHfOffCmd(txt) {
   var s = rkTalkNorm(txt);
@@ -39786,6 +39806,8 @@ function handleUser(raw, fromVoice) {
   if (!t) return;
   try { window.__rkLastVoice = fromVoice ? Date.now() : 0; } catch (eLv) {}   /* v70(#29858) — 말로 물었는지 */
   helloStop();
+  /* v519 — "나중에 얘기하자"·"나중에 봐"·"대화 종료"·"대화 그만" — 하던 음성 대화를 바로 끝낸다 */
+  try { if (rkTalkEndCmd(t)) { rkTalkHangUp(); return; } } catch (eTalkEnd0) {}
   /* v65(#28168) — 방금 찍은 사진·영상은 "보내줘" 한 마디로 번호 | 상황실로 바로 보낸다.
      ("어느 번호나 상황실?" 하고 기다리는 중이면 "010-…"·"상황실" 한 마디로 끝난다) */
   try {
@@ -43020,18 +43042,7 @@ function rkEmergRun(text) {
       || document.querySelector('.orb.listening, .orb.speaking, .orb.connecting'));   /* v519 — 지금 듣거나 말하는 중인지 */
     if (rkTalkEndCmd(text) || (liveTalk && rkHfOffCmd(text))) {
       awaiting = '';
-      try { if (typeof rkRtActive !== 'undefined' && rkRtActive && typeof rkRtStop === 'function') rkRtStop(true); } catch (eT0) {}
-      try { if (rkHfOn) rkHfSet(false); } catch (eT1) {}
-      try { if (typeof rkHfStopRec === 'function') rkHfStopRec(); } catch (eT2) {}
-      try { if (typeof rkChatAskStop === 'function') rkChatAskStop(); } catch (eT2b) {}
-      try { if (typeof rkStandbyStop === 'function') rkStandbyStop(); } catch (eT2c) {}
-      try { stopSpeaking(); } catch (eT3) {}
-      try { window._lastAsk = null; } catch (eT4) {}
-      try {
-        rkEnterChat();
-        addBub('ai', '🎙️ 네, 여기서 마칠게요.\n다시 말로 대화하시려면 “나랑 대화하자”, 듣기만 켜시려면 “계속 듣기”라고 말씀해 주세요.');
-      } catch (eT5) {}
-      try { setToast('🎙️ 음성 대화를 마쳤어요 — 대기 · 터치해서 실행 상태예요.'); } catch (eT6) {}
+      rkTalkHangUp();
       return;
     }
   } catch (eTalkEnd) {}
@@ -43274,7 +43285,15 @@ function rkEmergRun(text) {
   if (!rkCmd) {
     try { if (window._lastAsk && (Date.now() - window._lastAsk.at) < 4000) rkCmd = rkCmdOf(window._lastAsk.text); } catch (e) {}
   }
-  if (rkCmd) { awaiting = ''; rkCmdRun(rkCmd); return; }
+  if (rkCmd) {
+    awaiting = '';
+    /* v519 — 말로 대화하던 중의 "그만"·"종료"는 창 닫기가 아니라 대화 종료로 처리한다 */
+    try {
+      var _liveTalk = !!(rkHfOn || (typeof rkRtActive !== 'undefined' && rkRtActive) || rkHfSpeaking || rkHfAutoSpeak);
+      if (rkCmd === 'close' && _liveTalk && rkHfOffCmd(text)) { rkTalkHangUp(); return; }
+    } catch (eTalkEnd1) {}
+    rkCmdRun(rkCmd); return;
+  }
 
   /* v59(#26930 · #26942 · #26954 · #26957) — '다시 말할게' | '아 다시' | '틀렸음' | '잘못 말했어' |
      '정정'(단독) | '처음부터'는 입력 | 인식 버퍼를 비우고 듣기를 처음부터 다시 시작한다. */
