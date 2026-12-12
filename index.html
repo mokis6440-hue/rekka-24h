@@ -18293,8 +18293,11 @@ function rkCmdOf(text) {
   if (/^(?:그|이|저|현재|열린|열려있는|떠있는|뜬)?(?:창|창들|팝업|팝업창|모달|시트|패널|안내창)(?:좀|빨리|그냥|다)?(?:닫으세요|닫아라|닫아|닫어|닫기|닫을|닫자|닫)$/.test(s)) return 'closewin';
   /* ③ 닫아 줘 | 창 닫아 줘 | 팝업 닫아 줘 | 창닫아줘 — '창'은 앞에 붙은 목적어일 때만 */
   if (/^(?:이|그|요|저|현재|열린|열려있는|떠있는|뜬|모든|전체)?(?:창|팝업|팝업창|화면|모달|시트|패널|안내창|확인창|알림창|질문창|창들)?(?:좀|빨리|얼른|다|전부|모두|싹|그냥|하나|만)?(?:닫으세요|닫아라|닫아|닫어|닫기|닫을|닫자|닫는|닫습니다|닫)$/.test(s)) return 'close';
-  /* ④ 그만 | 취소 — 말한 전체가 이 한 마디일 때만 */
-  if (/^(?:그만|취소|됐어|됐다|이제그만|그만둬|그만할래)$/.test(s)) return 'close';
+  /* ④ 그만 | 취소 — 말한 전체가 이 한 마디일 때만. v519 — 말로 대화하는 중이면 창을 닫지 않고 대화를 끝낸다 */
+  if (/^(?:그만|취소|됐어|됐다|이제그만|그만둬|그만할래)$/.test(s)) {
+    try { if (rkHfOn || (typeof rkRtActive !== 'undefined' && rkRtActive)) return 'endtalk'; } catch (eEnd0) {}
+    return 'close';
+  }
   return '';
 }
 function rkShown(id) {
@@ -18552,6 +18555,8 @@ function rkNavCmdOf(text) {
 
 /* 명령 실행 — close(창 닫기) | closeall(모두 닫고 첫 화면) | back(한 단계 뒤로) | home(첫 화면) */
 function rkCmdRun(kind) {
+  /* v519 — "그만"은 말로 대화하는 중이면 창 닫기가 아니라 대화 종료(대기 · 터치해서 실행으로) */
+  if (kind === 'endtalk') { try { rkTalkHangUp(); } catch (eTkEnd) {} return; }
   var closed = false;
   try { closed = rkCloseWindowsNow(false); } catch (e) {}
   var msg = '네, 창을 닫았습니다!';
