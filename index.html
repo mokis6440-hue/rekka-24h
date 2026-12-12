@@ -34721,7 +34721,7 @@ window.vsRunAnalysis = function () {
   if (rbox) { rbox.hidden = false; rbox.textContent = '🔍 등록된 사진 ' + shots.length + '장을 종합 판독하고 있어요… (차종·하체·계기판 거리)'; }
   var tasks = targets.map(function (f) {
     return new Promise(function (resolve) {
-      rkImgToDataUrl(f, function (dataUrl) {
+      rkImgToDataUrlBig(f, function (dataUrl) {
         if (!dataUrl) { resolve(null); return; }
         fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/vision', {
           method: 'POST',
@@ -34889,8 +34889,8 @@ window.rkCamNoteVoice = function () {
   }
 };
 
-function rkImgToDataUrl(imgOrFile, cb) {
-  var MAX = 768;
+function rkImgToDataUrl(imgOrFile, cb, maxPx) {
+  var MAX = maxPx || 768;   /* v541 — 현장 사진 판독은 896px로 보낸다(768px에서는 에어줄 같은 가는 줄이 사라져 판독이 빠짐) */
   var finishImg = function (im) {
     try {
       var w = im.naturalWidth || im.width || 640;
@@ -34928,6 +34928,9 @@ function rkImgToDataUrl(imgOrFile, cb) {
   }
   cb('');
 }
+
+/* v541 — 현장 사진 판독 전용: 1024px (768px에서는 노란·주황 에어줄 같은 가는 줄이 뭉개져 판독이 빠짐) */
+function rkImgToDataUrlBig(imgOrFile, cb) { rkImgToDataUrl(imgOrFile, cb, 1024); }
 
 window.rkTranslateLastPhoto = function (srcOpt) {
   var src = srcOpt || (rkCam && rkCam.shot && rkCam.shot.file) || null;
@@ -35718,7 +35721,7 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
   }
   var waitB = null;
   try { waitB = addBub('ai', '🔍 현장 사진을 AI로 판독하고 있어요… 잠시만 기다려 주세요.'); } catch (e3) {}
-  rkImgToDataUrl(src, function (dataUrl) {
+  rkImgToDataUrlBig(src, function (dataUrl) {
     if (!dataUrl) {
       if (waitB && waitB.parentNode) waitB.parentNode.removeChild(waitB);
       if (camBox) camBox.textContent = '사진을 읽지 못했어요. 다시 한 번 찍어 주세요.';
