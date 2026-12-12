@@ -47866,6 +47866,12 @@ function rkErpOpen() {
   return true;
 }
 window.admErpRender = admErpRender; window.admErpRun = admErpRun; window.admErpCopy = admErpCopy; window.rkErpOpen = rkErpOpen; window.admExpire = admExpire;
+/* v520 — 관리자 > 출동업체 탭에서도 전국 관제 지도로 바로 넘어갈 수 있게 */
+function admPrtShortcutHtml() {
+  return '<button type="button" onclick="try{closeAdminSheet();}catch(e){} try{openDispatchAdmin();}catch(e2){}" '
+    + 'style="width:100%;margin:0 0 8px;padding:12px 10px;border:none;border-radius:11px;background-image:linear-gradient(#1d4ed8,#1e40af);color:#fff;font-family:inherit;font-size:13px;font-weight:900;letter-spacing:-0.3px;cursor:pointer;box-shadow:0 4px 12px rgba(29,78,216,.28);">'
+    + '🛡️ 전국 관제 지도 열기 (17개 시·도 위치·강제 제어)</button>';
+}
 function admEsc(s) {
   return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -47888,11 +47894,12 @@ function admLoad() {
       if (!d) return;
       if (admState.tab !== tabNow) return;   /* v520 — 탭을 바꾼 뒤 늦게 온 옛 목록이 덮어쓰지 않게 */
       var items = (d && d.items) ? d.items : [];
+      var prtTop = (admState.tab === 'prt') ? admPrtShortcutHtml() : '';
       if (!items.length) {
-        list.innerHTML = '<div style="padding:18px;text-align:center;color:#94a3b8;font-weight:800;">아직 접수된 내역이 없습니다.</div>';
+        list.innerHTML = prtTop + '<div style="padding:18px;text-align:center;color:#94a3b8;font-weight:800;">아직 접수된 내역이 없습니다.</div>';
         return;
       }
-      var html = '';
+      var html = prtTop;
       for (var i = 0; i < items.length; i++) {
         var it = items[i];
         if (admState.tab === 'tip') {
@@ -56930,8 +56937,9 @@ function grpDrawMap() {
       }).addTo(rkGrp.layer).bindPopup('<b>🏁 약속 장소</b><br>' + grpEsc(meet.name || ''));
       b.push([meet.lat, meet.lng]);
     }
-    if (b.length && !rkGrp.fit) {
-      try { rkGrp.map.fitBounds(b, { padding: [28, 28], maxZoom: 15 }); rkGrp.fit = true; } catch (e3) {}
+    /* 핀이 늘어나면(새 모임원·약속 장소) 화면도 함께 맞춘다 — 처음 한 번만 맞추면 새 핀이 화면 밖에 남는다 */
+    if (b.length && (!rkGrp.fit || rkGrp.pinCount !== b.length)) {
+      try { rkGrp.map.fitBounds(b, { padding: [28, 28], maxZoom: 15 }); rkGrp.fit = true; rkGrp.pinCount = b.length; } catch (e3) {}
     }
     try { rkGrp.map.invalidateSize(); } catch (e4) {}
     if (msg) msg.style.display = 'none';
