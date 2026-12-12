@@ -10392,6 +10392,11 @@
     font-size: 11px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer;
     position: sticky; bottom: 0; z-index: 5; }
   .rg-sticky .sheet-fb { position: static; margin: 7px 0 0; }
+  /* v518 — 🔍 사진 AI 판독 시트의 피드백 배너는 떠 있지 않고 맨 끝에 이어 붙는다 — 마지막 줄을 가리지 않게 */
+  #vision-sheet .sheet-fb {
+    position: static; margin: 4px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+    width: auto; border-radius: 12px;
+  }
   .sheet-fb.fv-fb { position: static; flex-shrink: 0; margin: 0; border-radius: 0;
     border-left: none; border-right: none; border-bottom: none; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
   .sheet-fb:active { transform: translateY(1px); }
@@ -17349,8 +17354,8 @@ function bfgFeedback() {
         <button type="button" id="vs-note-mic" onclick="vsNoteVoice()" style="padding:7px 9px;border-radius:8px;border:1px solid #94a3b8;background:#f1f5f9;font-size:12px;font-weight:700;color:#0f172a;cursor:pointer;white-space:nowrap;">🎤 말로</button>
       </div>
     </div>
-    <!-- v518 — 결과·기록 영역에 아래 96px 여백: 고정 피드백 배너가 마지막 줄을 가리지 않는다 -->
-    <div style="padding:8px 12px 96px;display:flex;flex-direction:column;gap:8px;">
+    <!-- v518 — 결과·기록 영역 아래 여백: 고정 피드백 배너가 마지막 줄을 가리지 않는다 -->
+    <div style="padding:8px 12px 56px;display:flex;flex-direction:column;gap:8px;">
       <div style="display:flex;gap:6px;">
         <button type="button" onclick="vsRunAnalysis()" style="flex:2;padding:11px 8px;border-radius:12px;border:none;background:#1d4ed8;color:#fff;font-size:13.5px;font-weight:800;cursor:pointer;">🔍 사진 AI 판독 실행 (차량·간판·사물·문서)</button>
         <button type="button" onclick="closeVisionSheet();if(typeof rkTranslateLastPhoto==='function')rkTranslateLastPhoto();" style="flex:1;padding:11px 8px;border-radius:12px;border:1px solid #86efac;background:#ecfdf5;color:#15803d;font-size:13px;font-weight:800;cursor:pointer;">🌐 사진 번역</button>
