@@ -15552,12 +15552,14 @@ var BF_GUIDE = {
     alt: {label: '🏢 차량 관리', run: function () { openFleet(); }}},
   loc: {ico: '📍', name: '실시간 위치', sum: '기사님 위치를 보고, 내 위치를 보내 출동을 접수합니다.',
     picks: [
-      {k: 'now', no: '1', ico: '📍', t: '현재 내 위치 보내기 (즉시 출동 접수)', d: '지금 있는 곳으로 바로 출동 접수', runLabel: '내 위치 즉시 접수', run: function () { rkLocNowSend(); }},
-      {k: 'driver', no: '2', ico: '🚚', t: '출동 기사님 실시간 위치·도착 예정 시간', d: '기사님이 어디쯤 오는지 지도·도착 시간으로', runLabel: '기사님 위치 보기', run: function () { openLocTrack(false, 'cust'); }},
-      {k: 'proxy', no: '3', ico: '🙋', t: '타지역 차주 원터치 위치 요청', d: '부모님·지인·거래처 대리 접수', runLabel: '대리 출동 접수', run: function () { openProxySheet('proxy'); }}
+      {k: 'sheet', no: '1', ico: '📍', t: '실시간 위치 창 열기 (기사 위치·내 위치·대리 접수)', d: '위치 화면을 먼저 열고 골라서 진행', runLabel: '📍 실시간 위치 창 열기', run: function () { try { openLocTrack(false); } catch (e) {} }},
+      {k: 'now', no: '2', ico: '🚚', t: '출동 기사님 실시간 위치·도착 예정 시간', d: '기사님이 어디쯤 오는지 지도·도착 시간으로', runLabel: '🚚 기사님 위치 보기', run: function () { try { openLocTrack(false, 'cust'); } catch (e) {} }},
+      {k: 'sms', no: '3', ico: '📩', t: '현재 내 위치를 상황실로 문자 접수', d: '지금 있는 곳 좌표·지도 링크를 010-4949-1079 문자로', runLabel: '📩 내 위치 문자 접수', run: function () { rkLocNowSend(); }},
+      {k: 'proxy', no: '4', ico: '🙋', t: '타지역 차주 원터치 위치 요청', d: '부모님·지인·거래처 대리 접수', runLabel: '🙋 대리 출동 접수', run: function () { openProxySheet('proxy'); }}
     ],
-    steps: ['① 현재 내 위치 보내기 — 지금 계신 곳을 상황실로 보내 바로 출동 접수합니다.', '② 출동 기사님 실시간 위치 — 기사님이 어디쯤 오는지 지도와 도착 예정 시간으로 보여 드립니다.', '③ 타지역 차주 원터치 위치 요청 — 부모님·지인·거래처 차량을 대신 접수하고 위치 확인 링크를 보냅니다.'],
-    tip: '위치 권한을 허용해야 위치가 정확히 전송됩니다.', run: function () { openLocTrack(); }},
+    steps: ['① 실시간 위치 창 열기 — 기사님 위치 보기·내 위치 보내기·대리 접수 창이 바로 열립니다.', '② 출동 기사님 실시간 위치 — 기사님이 어디쯤 오는지 지도와 도착 예정 시간으로 보여 드립니다.', '③ 현재 내 위치를 상황실로 문자 접수 — 좌표·지도 링크를 담은 문자 창이 열립니다(보내기만 누르면 접수).', '④ 타지역 차주 원터치 위치 요청 — 부모님·지인·거래처 차량을 대신 접수하고 위치 확인 링크를 보냅니다.'],
+    tip: '위치 권한을 허용해야 위치가 정확히 전송됩니다. ▶ 바로 실행하기는 실시간 위치 창을 바로 엽니다.',
+    runLabel: '📍 실시간 위치 창 열기', run: function () { try { openLocTrack(false); } catch (e) {} }},
   doc: {ico: '🧮', name: '표준요금계산서·동의서', sum: '렉카차 전용 — 표준요금계산서와 구난동의서를 만듭니다.',
     stepActs: [
       function () { try { openDocPick(); } catch (e) {} },
