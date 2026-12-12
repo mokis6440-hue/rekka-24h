@@ -13162,6 +13162,25 @@
   .drv-q { display: flex; align-items: center; gap: 4px; padding: 6px 9px; border-radius: 999px; border: 1.4px solid #bbf7d0; background: #fff; font-size: 11px; font-weight: 900; color: #065f46; cursor: pointer; letter-spacing: -.2px; }
   .drv-q input { width: 15px; height: 15px; margin: 0; accent-color: #059669; }
   .drv-q.on { border-color: #059669; background-image: linear-gradient(#dcfce7, #bbf7d0); color: #065f46; }
+  /* v526 — 📄 보험사 제출 서류 6종 */
+  .drv-docs { margin-top: 9px; border-radius: 12px; border: 1.4px dashed #fcd34d; background: #fffbeb; overflow: hidden; }
+  .drv-docs summary { display: flex; align-items: center; gap: 5px; padding: 9px 10px; font-size: 11px; font-weight: 900; color: #92400e; letter-spacing: -.2px; cursor: pointer; list-style: none; }
+  .drv-docs summary::-webkit-details-marker { display: none; }
+  .drv-docs .dd-ico { font-size: 12px; }
+  .drv-docs .dd-n { margin-left: auto; padding: 2px 7px; border-radius: 999px; background: #fef3c7; color: #92400e; font-size: 9.5px; font-weight: 900; }
+  .drv-docs .dd-n.all { background: #dcfce7; color: #15803d; }
+  .drv-docs .dd-arrow { font-size: 9px; color: #b45309; }
+  .drv-docs[open] .dd-arrow { transform: rotate(180deg); }
+  .dd-body { padding: 0 9px 10px; }
+  .dd-guide { margin: 0 0 7px; font-size: 10px; font-weight: 700; color: #92400e; line-height: 1.55; word-break: keep-all; }
+  .dd-list { display: flex; flex-direction: column; gap: 4px; }
+  .dd-row { display: flex; align-items: center; gap: 5px; padding: 7px 8px; border-radius: 10px; border: 1.2px solid #fde68a; background: #fff; }
+  .dd-row.on { border-color: #86efac; background: #f0fdf4; }
+  .dd-row label { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 900; color: #334155; letter-spacing: -.2px; cursor: pointer; }
+  .dd-row label input { width: 15px; height: 15px; margin: 0; accent-color: #059669; flex: 0 0 auto; }
+  .dd-row .dd-pic { flex: 0 0 auto; padding: 4px 7px; border-radius: 8px; border: 1.2px solid #cbd5e1; background: #f8fafc; font-family: inherit; font-size: 10px; font-weight: 900; color: #475569; cursor: pointer; white-space: nowrap; }
+  .dd-row .dd-pic.has { border-color: #34d399; background: #ecfdf5; color: #047857; }
+  .dd-row .dd-thumb { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 6px; object-fit: cover; border: 1px solid #cbd5e1; }
   /* v516 — 🏷️ 세부 업종(소분류) 1탭 선택 칩 */
   .drv-subcat { margin-top: 9px; padding: 8px 9px 9px; border-radius: 12px; border: 1.4px dashed #93c5fd; background: #f0f9ff; }
   .drv-subcat[hidden] { display: none !important; }
@@ -14520,6 +14539,7 @@
               <li><b>📋 관리자 [📋 명부] 탭 (일곱 번째)</b> — 총 등록 인원·운행차량 합계·업종 대분류별·지역별 분포를 한 화면에 모으고, 업종·지역·검색 필터와 명부 카드를 봅니다. <b>[📄 제휴용 명부 복사]·[📥 CSV 내보내기]</b>는 계좌번호 같은 금융정보를 자동으로 빼고 상호·업종·지역·차량·연락처만 담습니다.</li>
               <li><b>🛡️ 자격·보험 증빙 체크</b> — 가입할 때 <b>운송사업허가(영업용) · 화물운송종사자격증 · 배상책임보험 가입</b>을 체크해 저장하고, [📋 명부]의 규모 요약·카드·제휴용 복사·CSV 에 보유 현황으로 함께 나옵니다.</li>
               <li><b>🤝 관리자 [🤝 제휴] 탭 (여덟 번째)</b> — 보험사 가맹점 실제 기준 체크리스트 · 렉카연대(본사) 준비·강점(일반과세 전환·업종 정정 12/15, 관제·정보제공 대행 구분, 명부 실데이터, 24시 앱 전산) · 주요 창구(DB CNS 프로미·KB손해사정·삼성화재·현대해상·마스타)를 한 화면에 모으고 <b>[📋 제휴 요약 복사]</b>로 바로 보냅니다. KV 추가 호출 없이 [📋 명부]에 쌓인 수치만 씁니다.</li>
+              <li><b>📄 보험사 제출 서류 6종 체크</b> — 사업자등록증명원 · 차량등록증 사본 · 화물운송종사자격증 사본 · 화물자동차 운송사업허가증 · 배상책임보험 가입증명서 · 운전경력증명서. 받아 둔 서류를 체크하고 사본 사진을 첨부하면 <b>[📋 명부]</b> 카드·요약·CSV에 <b>“보험사 서류 X/6 구비”</b>로 나옵니다(사진 원본은 폰에만, 서버에는 표시만).</li>
             </ul>
           </div>
         </section>
@@ -17499,6 +17519,15 @@ function bfgFeedback() {
             </div>
             <p class="drv-note">📋 체크한 내용은 사장님 관리자 창 <b>[📋 명부]</b>의 규모 요약·명부 카드·제휴용 복사·CSV 에 함께 들어갑니다. 증빙 서류 사본은 따로 보관해 주세요.</p>
           </div>
+          <!-- ══ v526 — 📄 보험사 제출 서류 6종 (보유·제출 체크 + 사진 첨부, 서버에는 플래그만) ══ -->
+          <details class="drv-docs" id="pt-docs-box">
+            <summary><span class="dd-ico" aria-hidden="true">📄</span><b>보험사 제출 서류 6종</b><span class="dd-n" id="pt-docs-n">0/6 구비</span><span class="dd-arrow" aria-hidden="true">▼</span></summary>
+            <div class="dd-body">
+              <p class="dd-guide">보험사 가맹점 심사 서류입니다. <b>받아 둔 서류는 체크</b>하고, 사본 사진이 있으면 <b>📷 첨부</b>를 누르세요. 사진은 <b>이 폰에만</b> 보관되고 서버에는 ‘첨부됨’ 표시만 올라갑니다.</p>
+              <div class="dd-list" id="pt-docs-list"></div>
+              <input type="file" class="rg-file" id="pt-docs-file" accept="image/*" onchange="prtDocFilePick(this)" aria-label="보험사 제출 서류 사본 사진 선택">
+            </div>
+          </details>
           <label class="drv-f" for="pt-region">주 활동 지역 (시·도)
             <select id="pt-region" onchange="prtDrvSync('region')">
               <option value="">고르기</option><option value="서울">서울</option><option value="경기">경기</option><option value="인천">인천</option>
@@ -49011,7 +49040,8 @@ function admMngNorm(it) {
     acctType: String(it.acct_type || ''), savedAt: String(it.saved_at || ''),
     permit: (it.permit == 1 || it.permit === true || it.permit === '1') ? 1 : 0,
     cert: (it.cert == 1 || it.cert === true || it.cert === '1') ? 1 : 0,
-    liab: (it.liab == 1 || it.liab === true || it.liab === '1') ? 1 : 0
+    liab: (it.liab == 1 || it.liab === true || it.liab === '1') ? 1 : 0,
+    docs: String(it.docs || ''), docpic: String(it.docpic || ''),
   };
   if (!r.region) r.region = admMngRegionOf(r);
   var m = dspCatOf(r);
@@ -49019,8 +49049,17 @@ function admMngNorm(it) {
   if (!r.vcnt) r.vcnt = (r.vehicleNo || r.isDriver) ? 1 : 0;
   if (!r.vclass) r.vclass = r.ton || '';
   r.acct = !!(r.acctNo || r.bank);
+  /* v526 — 📄 보험사 제출 서류 6종 구비 수 (자격·보험 3종은 서류 목록에 합쳐 센다) */
+  var ds = {}, dl = String(r.docs || '').split(','), di;
+  for (di = 0; di < dl.length; di++) { var dk = String(dl[di] || '').trim(); if (dk) ds[dk] = 1; }
+  if (r.permit) ds.permit = 1; if (r.cert) ds.cert = 1; if (r.liab) ds.liab = 1;
+  var docAll = ['biz', 'car', 'cert', 'permit', 'liab', 'career'], cnt = 0, miss = [];
+  for (di = 0; di < docAll.length; di++) { if (ds[docAll[di]]) cnt++; else miss.push(admMngDocName(docAll[di])); }
+  r.docN = cnt; r.docMiss = miss; r.docPicN = String(r.docpic || '').split(',').filter(Boolean).length;
   return r;
 }
+var ADM_MNG_DOC_NAME = { biz: '사업자등록증명원', car: '차량등록증', cert: '화물운송종사자격증', permit: '운송사업허가증', liab: '배상책임보험', career: '운전경력증명서' };
+function admMngDocName(k) { return ADM_MNG_DOC_NAME[k] || k; }
 function admMngRows() { return (admMng.items || []).filter(function (r) { return r && !r.corp && (r.cat || r.isDriver); }); }
 function admMngHay(r) {
   return [r.name, r.ceo, r.mgr, r.no, r.tel, r.mobile, r.area, r.addr, r.kind, r.type, r.item, r.subcat, r.vclass, r.equip, r.vehicleNo, r.cat, r.sub2, r.region].filter(Boolean).join(' ');
@@ -49111,12 +49150,13 @@ function admMngPaint() {
   try {
     var rows = admMngRows(), f = admMngFiltered(), st = admMng.st;
     /* ── 규모 요약 ── */
-    var cars = 0, i, catN = {}, regN = {}, permitN = 0, certN = 0, liabN = 0;
+    var cars = 0, i, catN = {}, regN = {}, permitN = 0, certN = 0, liabN = 0, docFull = 0, docSum = 0;
     for (i = 0; i < rows.length; i++) {
       cars += (rows[i].vcnt || 0);
       catN[rows[i].cat || '기타'] = (catN[rows[i].cat || '기타'] || 0) + 1;
       if (rows[i].region) regN[rows[i].region] = (regN[rows[i].region] || 0) + 1;
       if (rows[i].permit) permitN++; if (rows[i].cert) certN++; if (rows[i].liab) liabN++;
+      docSum += (rows[i].docN || 0); if (rows[i].docN >= 6) docFull++;
     }
     var sum = custE('adm-mng-sum');
     if (sum) {
@@ -49138,6 +49178,9 @@ function admMngPaint() {
         + '<i style="border-color:#86efac;"><b style="color:#047857;">🛡️ 운송사업허가(영업용)</b> ' + permitN + ' / ' + rows.length + '</i>'
         + '<i style="border-color:#86efac;"><b style="color:#047857;">🎫 화물운송종사자격증</b> ' + certN + ' / ' + rows.length + '</i>'
         + '<i style="border-color:#86efac;"><b style="color:#047857;">🛡️ 배상책임보험</b> ' + liabN + ' / ' + rows.length + '</i></div>'
+        + '<div class="adm-mng-dist" style="margin-top:5px;">'
+        + '<i style="border-color:#fcd34d;"><b style="color:#b45309;">📄 보험사 서류 6/6 구비</b> ' + docFull + ' / ' + rows.length + '</i>'
+        + '<i>평균 <b style="color:#b45309;">' + (rows.length ? (Math.round(docSum / rows.length * 10) / 10) : 0) + '</b>/6</i></div>'
         + '<p class="adm-mng-cap">🏢 법인·물류 담당자·일반 매장·개인 고객은 네트워크 규모에서 빼고 셉니다 — 실제 <b>출동 업체·기사</b>만 들어갑니다. 🛡️ 자격·보험은 회원이 가입 때 체크한 내용입니다.</p>';
     }
     /* ── 대분류 칩 ── */
@@ -49210,6 +49253,7 @@ function admMngPaintList() {
       + '<i class="' + (r.permit ? 'y' : '') + '">' + (r.permit ? '🛡️ 운송허가' : '🛡️ 운송허가 없음') + '</i>'
       + '<i class="' + (r.cert ? 'y' : '') + '">' + (r.cert ? '🎫 종사자격' : '🎫 종사자격 없음') + '</i>'
       + '<i class="' + (r.liab ? 'y' : '') + '">' + (r.liab ? '🛡️ 배상책임' : '🛡️ 배상책임 없음') + '</i>'
+      + '<i class="' + (r.docN >= 6 ? 'y' : '') + '" title="' + admEsc((r.docMiss || []).join(', ')) + '">📄 서류 ' + (r.docN || 0) + '/6' + (r.docPicN ? ' · 사진 ' + r.docPicN : '') + '</i>'
       + (r.savedAt ? '<i>' + admEsc(String(r.savedAt).slice(0, 10)) + ' 등록</i>' : '') + '</div>'
       + '</div></div>';
   }
@@ -49217,8 +49261,8 @@ function admMngPaintList() {
 }
 /* ── 제휴 제출용 글 (계좌·예금주 제외) ── */
 function admMngText() {
-  var rows = admMngRows(), f = admMngFiltered(), i, cars = 0, catN = {}, regN = {}, permitN = 0, certN = 0, liabN = 0;
-  for (i = 0; i < rows.length; i++) { cars += (rows[i].vcnt || 0); catN[rows[i].cat] = (catN[rows[i].cat] || 0) + 1; if (rows[i].region) regN[rows[i].region] = (regN[rows[i].region] || 0) + 1; if (rows[i].permit) permitN++; if (rows[i].cert) certN++; if (rows[i].liab) liabN++; }
+  var rows = admMngRows(), f = admMngFiltered(), i, cars = 0, catN = {}, regN = {}, permitN = 0, certN = 0, liabN = 0, docFull = 0, docSum = 0;
+  for (i = 0; i < rows.length; i++) { cars += (rows[i].vcnt || 0); catN[rows[i].cat] = (catN[rows[i].cat] || 0) + 1; if (rows[i].region) regN[rows[i].region] = (regN[rows[i].region] || 0) + 1; if (rows[i].permit) permitN++; if (rows[i].cert) certN++; if (rows[i].liab) liabN++; docSum += (rows[i].docN || 0); if (rows[i].docN >= 6) docFull++; }
   var L = ['[렉카연대 전국 네트워크 명부]', '기준 ' + admMngStamp(),
     '총 등록 업체·기사 ' + rows.length + '곳 · 운행차량 합계 ' + cars + '대', ''];
   var cs = [];
@@ -49228,6 +49272,7 @@ function admMngText() {
   for (i = 0; i < ADM_MNG_REGIONS.length; i++) if (regN[ADM_MNG_REGIONS[i]]) rs.push(ADM_MNG_REGIONS[i] + ' ' + regN[ADM_MNG_REGIONS[i]]);
   if (rs.length) L.push('지역: ' + rs.join(' · '));
   L.push('자격·보험 증빙: 🛡️ 운송사업허가(영업용) ' + permitN + ' · 🎫 화물운송종사자격증 ' + certN + ' · 🛡️ 배상책임보험 ' + liabN + ' (전체 ' + rows.length + '곳 중)');
+  L.push('📄 보험사 제출 서류 6/6 구비: ' + docFull + '곳 · 평균 ' + (rows.length ? (Math.round(docSum / rows.length * 10) / 10) : 0) + '/6');
   L.push('', '─ 명부 (' + f.length + '곳)' + (admMng.st.cat || admMng.st.reg ? ' ※ ' + [admMng.st.cat, admMng.st.sub, admMng.st.reg].filter(Boolean).join(' · ') + ' 조건' : ''));
   for (i = 0; i < f.length; i++) {
     var r = f[i];
@@ -49236,7 +49281,8 @@ function admMngText() {
       + ' | ' + [(r.vclass || r.ton || '-'), (r.vehicleNo || '-'), (r.vcnt || 1) + '대'].join(' · ')
       + (r.equip ? ' | ' + r.equip : '')
       + ' | ' + ([r.tel, r.mobile].filter(Boolean).join(' / ') || '연락처 없음')
-      + ' | ' + ([r.permit ? '🛡️운송허가' : '', r.cert ? '🎫종사자격' : '', r.liab ? '🛡️배상책임' : ''].filter(Boolean).join(' ') || '자격·보험 증빙 없음'));
+      + ' | ' + ([r.permit ? '🛡️운송허가' : '', r.cert ? '🎫종사자격' : '', r.liab ? '🛡️배상책임' : ''].filter(Boolean).join(' ') || '자격·보험 증빙 없음')
+      + ' | 📄 서류 ' + (r.docN || 0) + '/6' + ((r.docMiss && r.docMiss.length && r.docN < 6) ? ' (부족: ' + r.docMiss.join(', ') + ')' : ''));
   }
   L.push('', '문의 렉카연대 1599-4984 · 계좌 등 금융정보는 이 명부에 넣지 않습니다.');
   return L.join('\n');
@@ -49270,11 +49316,11 @@ function admMngCsv() {
   for (i = 0; i < rows.length; i++) cars += (rows[i].vcnt || 0);
   var L = [];
   L.push(admMngCsvCell('# 렉카연대 전국 네트워크 명부 / 기준 ' + admMngStamp() + ' / 총 ' + rows.length + '곳 · 운행차량 ' + cars + '대'));
-  L.push(['상호', '대표자', '담당자', '업종 대분류', '업종 소분류', '지역(시·도)', '활동지역', '주력 차종·톤수', '차량번호', '보유대수', '주요 장비·특장', '연락처', '휴대폰', '사업자등록번호', '운송사업허가(영업용)', '화물운송종사자격증', '배상책임보험', '이메일', '주소'].map(admMngCsvCell).join(','));
+  L.push(['상호', '대표자', '담당자', '업종 대분류', '업종 소분류', '지역(시·도)', '활동지역', '주력 차종·톤수', '차량번호', '보유대수', '주요 장비·특장', '연락처', '휴대폰', '사업자등록번호', '운송사업허가(영업용)', '화물운송종사자격증', '배상책임보험', '보험사 서류(6종)', '부족 서류', '이메일', '주소'].map(admMngCsvCell).join(','));
   for (i = 0; i < f.length; i++) {
     var r = f[i];
     L.push([r.name, r.ceo, r.mgr, r.cat, r.sub2, r.region, r.area, r.vclass || r.ton, r.vehicleNo, (r.vcnt || 1), r.equip, r.tel, r.mobile, r.no,
-      (r.permit ? 'Y' : 'N'), (r.cert ? 'Y' : 'N'), (r.liab ? 'Y' : 'N'), r.email, r.addr].map(admMngCsvCell).join(','));
+      (r.permit ? 'Y' : 'N'), (r.cert ? 'Y' : 'N'), (r.liab ? 'Y' : 'N'), ((r.docN || 0) + '/6'), ((r.docMiss || []).join(' ')), r.email, r.addr].map(admMngCsvCell).join(','));
   }
   var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
   var name = '렉카연대_제휴명부_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '.csv';
@@ -49310,12 +49356,13 @@ try {
    · 수치는 이미 불러온 📋 명부 데이터만 그대로 쓴다(추가 KV 호출 없음)
    ══════════════════════════════════════════════════════════════════════════ */
 function admPactNums() {
-  var rows = admMngRows(), cars = 0, permit = 0, cert = 0, liab = 0, i;
+  var rows = admMngRows(), cars = 0, permit = 0, cert = 0, liab = 0, docFull = 0, docSum = 0, i;
   for (i = 0; i < rows.length; i++) {
     cars += (rows[i].vcnt || 0);
     if (rows[i].permit) permit++; if (rows[i].cert) cert++; if (rows[i].liab) liab++;
+    docSum += (rows[i].docN || 0); if (rows[i].docN >= 6) docFull++;
   }
-  return { n: rows.length, cars: cars, permit: permit, cert: cert, liab: liab, ready: !!admMng.at };
+  return { n: rows.length, cars: cars, permit: permit, cert: cert, liab: liab, docFull: docFull, docAvg: rows.length ? (Math.round(docSum / rows.length * 10) / 10) : 0, ready: !!admMng.at };
 }
 function admPactRender(list) {
   var el = list || custE('adm-list');
@@ -49335,7 +49382,7 @@ function admPactRender(list) {
     ['🧾', '일반과세 전환 · 부업종 정정', '간이과세로는 세금계산서 발급이 안 돼 일반과세자로 전환 신청했습니다. <b>12/15 부업종 정정</b>까지 끝나면 적격 증빙이 정리됩니다.'],
     ['🏛️', '안산시청 관제·운송 계약 확인', '관할 관청(안산시청)에 화물운송(관제·위수탁) 관련 허가·계약 요건을 확인하고 서면으로 남깁니다.'],
     ['🛡️', '본사 배상책임 · 이행보증보험', '회사(본사) 명의 배상책임보험과 이행(지급)보증보험 가입증명을 준비해 두어야 제휴 심사에서 바로 씁니다.'],
-    ['👥', '회원 자격 · 보험 실명부 확보', '회원별 운송사업허가·화물운송종사자격증·배상책임보험 증빙 사본을 받아 [📋 명부] 체크와 이름을 맞춥니다.']
+    ['👥', '회원 자격 · 보험 실명부 확보', '회원별 운송사업허가·화물운송종사자격증·배상책임보험 증빙 사본을 받아 [📋 명부] 체크와 이름을 맞춥니다. 지금 서류 <b>6/6 구비 ' + num('docFull') + '곳</b> · 평균 <b>' + (v.ready ? v.docAvg : '—') + '/6</b>']
   ];
   var comp = '';
   for (var i = 0; i < done.length; i++) {
@@ -52352,6 +52399,7 @@ function rkSrvRec(r) {
     subcat: String((r && r.subcat) || ''), corp: (r && r.corp) ? 1 : 0, fleetCode: String((r && r.fleetCode) || ''),
     vclass: String((r && r.vclass) || ''), vcnt: Number((r && r.vcnt) || 0) || 0, region: String((r && r.region) || (r && r.reg) || ''),
     permit: (r && r.permit) ? 1 : 0, cert: (r && r.cert) ? 1 : 0, liab: (r && r.liab) ? 1 : 0,
+    docs: String((r && r.docs) || ''), docpic: String((r && r.docpic) || ''),
     savedAt: String((r && r.saved_at) || '') || custStamp(), srv: 1
   };
   if (r && r.mou) rec.mou = true;
@@ -52386,6 +52434,8 @@ function rkSrvMerge(items) {
       });
       if (rec.vcnt) old.vcnt = rec.vcnt;
       old.permit = rec.permit ? 1 : 0; old.cert = rec.cert ? 1 : 0; old.liab = rec.liab ? 1 : 0;
+      if (rec.docs) old.docs = rec.docs;
+      if (rec.docpic) old.docpic = rec.docpic;
       if (rec.isDriver) old.isDriver = 1;
       if (typeof rec.locOn === 'number') old.locOn = rec.locOn;
       if (rec.mou) old.mou = true;
@@ -52444,6 +52494,9 @@ function rkSrvBody(rec, photo) {
     b.permit = rec.permit ? 1 : 0;
     b.cert = rec.cert ? 1 : 0;
     b.liab = rec.liab ? 1 : 0;
+    /* v526 — 📄 보험사 제출 서류 6종 — 이름 목록만(사진 원본은 보내지 않는다) */
+    b.docs = String(rec.docs || '').slice(0, 60);
+    b.docpic = String(rec.docpic || '').slice(0, 60);
   }
   if (typeof rec.locOn === 'number') b.locOn = rec.locOn;
   if (photo) b.photo = photo;
@@ -53203,6 +53256,7 @@ function prtFormClear() {
     var _c = document.getElementById('pt-vcnt'); if (_c) _c.value = '1';
     var _r = document.getElementById('pt-region'); if (_r) _r.value = '';
     prtVclassSync(); prtEquipSync(); prtQualSet({});
+    try { rkDocSet = {}; rkDocPic = {}; rkDocPics = {}; prtDocsSync(); } catch (eDc) {}
   } catch (eC) {}
   try { rkPrtEditId = ''; } catch (e0) {}
   prtKindSync();
@@ -53232,6 +53286,7 @@ function rkPrtEditRec(rec) {
     if (_vn2) _vn2.value = String(rec.vcnt || 1);
     if (_rg) _rg.value = String(rec.region || '');
     try { prtQualSet(rec); } catch (eQ2) {}
+    try { prtDocsSet(rec); } catch (eD2) {}
     if (_da) {
       var _ar = String(rec.area || '');
       var _r0 = String(rec.region || '');
@@ -57007,7 +57062,7 @@ function prtDrvRefresh() {
   if (isD) {
     var st = rkDrvStore();
     prtDrvPaint(!!st.on);
-    try { prtVchipsBuild(); prtVclassSync(); prtEquipSync(); prtQualSync(); } catch (eVc) {}
+    try { prtVchipsBuild(); prtVclassSync(); prtEquipSync(); prtQualSync(); prtDocsBuild(); } catch (eVc) {}
     try { prtSubBuild(); } catch (eSub) {}
     try {
       var vn = document.getElementById('pt-vehicle-no'), tr = document.getElementById('pt-truck');
@@ -57057,7 +57112,115 @@ function prtQualSync() {
       var e = document.getElementById(ids[i]);
       if (e && e.parentNode) e.parentNode.classList.toggle('on', !!q[ks[i]]);
     }
+    /* v526 — 자격·보험 체크는 서류 6종 체크와 같은 정보를 가리킨다(두 칸을 맞춘다) */
+    try {
+      if (typeof rkDocSet === 'object' && rkDocSet) {
+        rkDocSet.cert = q.cert; rkDocSet.permit = q.permit; rkDocSet.liab = q.liab;
+        if (typeof prtDocsSync === 'function') prtDocsSync();
+      }
+    } catch (eDq) {}
   } catch (e) {}
+}
+/* ══ v526 — 📄 보험사 제출 서류 6종 (보유·제출 체크 + 사진 첨부 표시)
+   · 서버에는 boolean 플래그(서류 이름 목록)만 보낸다. 사진 원본은 이 폰에만 둔다(KV 절약). ══ */
+var RK_DOCS = [
+  { k: 'biz', label: '사업자등록증명원', q: '' },
+  { k: 'car', label: '차량등록증 사본', q: '' },
+  { k: 'cert', label: '화물운송종사자격증 사본', q: 'cert' },
+  { k: 'permit', label: '화물자동차 운송사업허가증(영업용)', q: 'permit' },
+  { k: 'liab', label: '배상책임보험(영업배상·적재물) 가입증명서', q: 'liab' },
+  { k: 'career', label: '운전경력증명서(전체기간)', q: '' }
+];
+var rkDocSet = {};    /* {biz:1, …} 받아 둔 서류 */
+var rkDocPic = {};    /* {biz:1, …} 사진 첨부 표시(서버에는 이름만) */
+var rkDocPics = {};   /* dataURL — 이 폰 메모리에만 두고 서버로 보내지 않는다 */
+var rkDocPickKey = '';
+function prtDocsBuild() {
+  var host = document.getElementById('pt-docs-list');
+  if (!host || host._built) return;
+  host._built = true;
+  var h = '', i;
+  for (i = 0; i < RK_DOCS.length; i++) {
+    var d = RK_DOCS[i];
+    h += '<div class="dd-row" id="dd-row-' + d.k + '">'
+      + '<label for="dd-' + d.k + '"><input type="checkbox" id="dd-' + d.k + '" onchange="prtDocToggle(\'' + d.k + '\')"><span>' + d.label + '</span></label>'
+      + '<button type="button" class="dd-pic" id="dd-pic-' + d.k + '" onclick="prtDocPicTap(\'' + d.k + '\')">📷 첨부</button>'
+      + '</div>';
+  }
+  host.innerHTML = h;
+  prtDocsSync();
+}
+function prtDocsSync() {
+  var host = document.getElementById('pt-docs-list');
+  if (!host) return;
+  var n = 0, i;
+  for (i = 0; i < RK_DOCS.length; i++) {
+    var d = RK_DOCS[i], on = !!rkDocSet[d.k], pic = !!rkDocPic[d.k];
+    if (on) n++;
+    var row = document.getElementById('dd-row-' + d.k), cb = document.getElementById('dd-' + d.k);
+    var pb = document.getElementById('dd-pic-' + d.k);
+    if (cb) cb.checked = on;
+    if (row) row.classList.toggle('on', on);
+    if (pb) {
+      pb.classList.toggle('has', pic);
+      pb.textContent = pic ? '📎 첨부됨' : '📷 첨부';
+    }
+  }
+  var cnt = document.getElementById('pt-docs-n');
+  if (cnt) {
+    cnt.textContent = n + '/6 구비' + (Object.keys(rkDocPic).length ? ' · 사진 ' + Object.keys(rkDocPic).length : '');
+    cnt.classList.toggle('all', n === 6);
+  }
+}
+function prtDocToggle(k) {
+  var cb = document.getElementById('dd-' + k);
+  rkDocSet[k] = (cb && cb.checked) ? 1 : 0;
+  /* 화물자동차 자격·보험 3종은 위 체크와 같은 정보 — 같이 맞춘다 */
+  for (var i = 0; i < RK_DOCS.length; i++) {
+    if (RK_DOCS[i].k === k && RK_DOCS[i].q) {
+      var q = document.getElementById('pt-q-' + RK_DOCS[i].q);
+      if (q) q.checked = !!rkDocSet[k];
+      try { prtQualSync(); } catch (e) {}
+      break;
+    }
+  }
+  prtDocsSync();
+}
+function prtDocPicTap(k) {
+  rkDocPickKey = k;
+  var f = document.getElementById('pt-docs-file');
+  if (f) { try { f.value = ''; } catch (e) {} try { f.click(); } catch (e2) {} }
+}
+function prtDocFilePick(inp) {
+  var k = rkDocPickKey, f = inp && inp.files && inp.files[0];
+  rkDocPickKey = '';
+  if (!k || !f) return;
+  try {
+    var fr = new FileReader();
+    fr.onload = function () {
+      try { rkDocPics[k] = String(fr.result || ''); } catch (e) {}
+      rkDocPic[k] = 1; rkDocSet[k] = 1;
+      prtDocsSync();
+      try { setToast('📎 ' + (k === 'biz' ? '사업자등록증명원' : '서류') + ' 사진을 이 폰에만 보관했습니다(서버에는 첨부 표시만).'); } catch (e2) {}
+    };
+    fr.readAsDataURL(f);
+  } catch (e3) {}
+}
+function prtDocsGet() {
+  prtDocsBuild();
+  var on = [], pic = [], i;
+  for (i = 0; i < RK_DOCS.length; i++) { if (rkDocSet[RK_DOCS[i].k]) on.push(RK_DOCS[i].k); if (rkDocPic[RK_DOCS[i].k]) pic.push(RK_DOCS[i].k); }
+  return { list: on.join(','), n: on.length, pic: pic.join(',') };
+}
+function prtDocsSet(o) {
+  o = o || {};
+  rkDocSet = {}; rkDocPic = {};
+  String(o.docs || o.list || '').split(',').forEach(function (k) { if (k) rkDocSet[String(k).trim()] = 1; });
+  String(o.docpic || o.pic || '').split(',').forEach(function (k) { if (k) rkDocPic[String(k).trim()] = 1; });
+  /* 기존 기록에 자격·보험 3종만 있고 서류 목록이 없으면 그 3종을 서류로도 센다 */
+  if (o.permit) rkDocSet.permit = 1; if (o.cert) rkDocSet.cert = 1; if (o.liab) rkDocSet.liab = 1;
+  prtDocsBuild();
+  prtDocsSync();
 }
 function prtVcntFix() {
   var e = document.getElementById('pt-vcnt');
@@ -57158,6 +57321,7 @@ function prtDrvApplyTo(v) {
   v.vcnt = prtVcntFix();
   v.region = String((rg && rg.value) || '').slice(0, 10);
   try { var _q = prtQualGet(); v.permit = _q.permit; v.cert = _q.cert; v.liab = _q.liab; } catch (eQ) {}
+  try { var _d = prtDocsGet(); v.docs = _d.list; v.docpic = _d.pic; v.doc_n = _d.n; } catch (eD) {}
   if (!rkPrtSub) rkPrtSub = rkPrtSubAuto([rkPrtKind || v.kind, v.type, v.item, v.equip, v.vclass].filter(Boolean).join(' ')) || '';
   v.subcat = String(rkPrtSub || '').slice(0, 24);
   if (da && da.value) v.area = [v.region, String(da.value)].filter(Boolean).join(' ').slice(0, 50);
