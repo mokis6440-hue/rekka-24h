@@ -56731,13 +56731,15 @@ function rkStackPushSheet(id) {
       if (el.getAttribute('data-rkstacked') === '1') continue;
       var panelOpen = document.body.classList.contains('bf-panel-open');
       var justClosed = window._rkBfClosedAt && (Date.now() - window._rkBfClosedAt) < 900;
-      if (!panelOpen && !justClosed) continue;
-      if (!panelOpen && justClosed) {
-        /* 메뉴판을 끄고 연 경우 — 메뉴판을 다시 아래에 깔아 둔다(히스토리 칸은 시트 것을 쓴다) */
-        try { toggleBelowFold(true, false, true); } catch (e1) {}
+      if (panelOpen || justClosed) {
+        if (!panelOpen && justClosed) {
+          /* 메뉴판을 끄고 연 경우 — 메뉴판을 다시 아래에 깔아 둔다(히스토리 칸은 시트 것을 쓴다) */
+          try { toggleBelowFold(true, false, true); } catch (e1) {}
+        }
+        window._rkBfClosedAt = 0;
+        try { el.classList.add('rk-above'); } catch (e2) {}
       }
-      window._rkBfClosedAt = 0;
-      try { el.classList.add('rk-above'); el.setAttribute('data-rkstacked', '1'); } catch (e2) {}
+      try { el.setAttribute('data-rkstacked', '1'); } catch (e3) {}
       rkStackPushSheet(el.id);
     }
   });
