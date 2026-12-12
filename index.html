@@ -13478,6 +13478,15 @@
     font-size: 10.5px; font-weight: 900; cursor: pointer; background: #e0f2fe; color: #075985; }
   .fls-ph-b button.del { background: #fee2e2; color: #b91c1c; }
   .fls-ph-state { display: block; margin-top: 6px; font-size: 11px; font-weight: 800; color: #0f766e; line-height: 1.5; }
+  /* v523 — 사진 칸은 세로 3줄(사진 · 이름 · 버튼)로 — 좁은 폰에서도 버튼 글자가 쪼개지지 않게 */
+  .fls-ph-grid { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 8px; }
+  .fls-ph-slot { display: flex; align-items: center; gap: 9px; padding: 6px 7px; border: 1.3px solid #cbd5e1;
+    border-radius: 11px; background: #fff; text-align: left; }
+  .fls-ph-img { flex: 0 0 auto; width: 60px; height: 60px; margin: 0; border-radius: 9px; }
+  .fls-ph-side { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .fls-ph-side b { display: block; font-size: 11.5px; font-weight: 900; color: #334155; }
+  .fls-ph-b { display: flex; gap: 4px; }
+  .fls-ph-b button { flex: 1 1 0; padding: 8px 4px; font-size: 11px; white-space: nowrap; }
 
   /* ══════════════════════════════════════════════════════════════════
      v520 — 👨‍👩‍👧‍👦 가족·모임 안심 위치 (그룹 위치 공유 · 약속 장소 도착 확인)
@@ -57305,15 +57314,16 @@ function flLocPoll() {
         k = slots[i][0];
         it = PH[k] || '';
         if (it) cnt++;
-        h += '<div class="fls-ph-slot"><b>' + slots[i][1] + '</b>'
+        h += '<div class="fls-ph-slot">'
           + '<div class="fls-ph-img" id="fls-ph-im-' + k + '">'
           + (it ? ('<img src="' + it + '" alt="' + slots[i][1] + '">') : '사진 없음')
           + '</div>'
+          + '<div class="fls-ph-side"><b>' + slots[i][1] + (it ? ' ✓' : '') + '</b>'
           + '<div class="fls-ph-b">'
           + '<button type="button" onclick="flsPhotoPick(\'' + k + '\',\'cam\')">📷 찍기</button>'
           + '<button type="button" onclick="flsPhotoPick(\'' + k + '\',\'gal\')">🖼️ 앨범</button>'
-          + (it ? ('<button type="button" class="del" onclick="flsPhotoDel(\'' + k + '\')" aria-label="이 사진 지우기">🗑️</button>') : '')
-          + '</div></div>';
+          + (it ? ('<button type="button" class="del" onclick="flsPhotoDel(\'' + k + '\')" aria-label="이 사진 지우기">🗑️ 지우기</button>') : '')
+          + '</div></div></div>';
       }
       host.innerHTML = h;
       var nEl = phEl('fls-ph-n');
