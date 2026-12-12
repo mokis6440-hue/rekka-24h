@@ -13441,6 +13441,136 @@
   .fls-big.off { background-image: linear-gradient(135deg, #f87171, #b91c1c); box-shadow: 0 6px 16px rgba(185,28,28,.25); }
   .fls-state { display: block; margin-top: 6px; font-size: 12px; font-weight: 800; color: #334155; line-height: 1.6; }
   .fls-note { display: block; margin-top: 10px; font-size: 11px; font-weight: 600; color: #94a3b8; line-height: 1.65; }
+
+  /* ══════════════════════════════════════════════════════════════════
+     v520 — 👨‍👩‍👧‍👦 가족·모임 안심 위치 (그룹 위치 공유 · 약속 장소 도착 확인)
+     ══════════════════════════════════════════════════════════════════ */
+  .bf-tile.wide { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: 9px; padding: 9px 13px; text-align: left; }
+  .bf-tile.wide .t-ico { font-size: 23px; }
+  .bf-tile.wide .t-col { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; }
+  .bf-tile.wide .t-tx { font-size: 13.5px; letter-spacing: -0.5px; }
+  .bf-tile.wide .t-sub { margin-top: 0; font-size: 10.5px; }
+  .bf-tile.fam { border-color: #ddd6fe; background-image: linear-gradient(#f5f3ff, #ede9fe); color: #5b21b6; }
+  .bf-tile.fam .t-sub { color: #7c3aed; }
+
+  .gls-card { border-color: #ddd6fe; }
+  .gls-card .rg-grip { background-image: linear-gradient(#ddd6fe, #ddd6fe); }
+  .gls-card .rg-title { color: #5b21b6; }
+  .gls-card .rg-x { background-image: linear-gradient(#f5f3ff, #f5f3ff); color: #5b21b6; }
+  .gls-card .rg-sub { margin: 2px 0 8px; }
+
+  /* ══ v520 — 👁️ 비밀번호 보기/숨기기 (관리자 키 · 관제 PIN) ══ */
+  .eye-btn { flex: 0 0 auto; width: 44px; min-height: 42px; padding: 0; border: 1.5px solid #cbd5e1; border-radius: 11px;
+    background-image: linear-gradient(#fff, #f1f5f9); color: #0f172a; font-family: inherit; font-size: 17px; line-height: 1;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .eye-btn:active { transform: scale(.95); }
+  .eye-btn[aria-pressed="true"] { border-color: #2563eb; background-image: linear-gradient(#eff6ff, #dbeafe); }
+  .adm-key-row { display: flex; gap: 6px; align-items: stretch; }
+  .adm-key-row .tip-inp { flex: 1 1 auto; min-width: 0; }
+  .pin-row { display: flex; gap: 6px; align-items: center; justify-content: center; }
+  .pin-row .dsp-pin { flex: 1 1 auto; width: auto; min-width: 0; }
+  .pin-row .eye-btn { min-height: 46px; }
+  .gls-pane { display: flex; flex-direction: column; gap: 8px; }
+  .gls-pane[hidden] { display: none !important; }
+  .gls-fld { display: block; font-size: 12px; font-weight: 900; color: #4c1d95; line-height: 1.45; }
+  .gls-fld input { display: block; width: 100%; margin-top: 5px; padding: 11px 12px; border: 1.5px solid #ddd6fe; border-radius: 11px;
+    background: #fff; font-family: inherit; font-size: 14px; font-weight: 800; color: #0f172a; }
+  .gls-fld input:focus { outline: none; border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139, 92, 246, .16); }
+  .gls-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .gls-chip { padding: 7px 10px; border: 1.3px solid #ddd6fe; border-radius: 999px; background: #faf5ff;
+    color: #5b21b6; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
+  .gls-chip:active { transform: translateY(1px); }
+  .gls-big { width: 100%; padding: 15px 10px; border: none; border-radius: 13px; font-family: inherit; font-size: 16px;
+    font-weight: 900; letter-spacing: -0.4px; color: #fff; cursor: pointer;
+    background-image: linear-gradient(135deg, #8b5cf6, #5b21b6); box-shadow: 0 6px 16px rgba(91, 33, 182, .26); }
+  .gls-big.on { background-image: linear-gradient(135deg, #22c55e, #15803d); box-shadow: 0 6px 16px rgba(34, 197, 94, .28); }
+  .gls-big.off { background-image: linear-gradient(135deg, #f87171, #b91c1c); box-shadow: 0 6px 16px rgba(185, 28, 28, .24); }
+  .gls-big:active { transform: translateY(1px); }
+  .gls-big[disabled] { opacity: .65; }
+  .gls-row { display: flex; gap: 6px; align-items: stretch; }
+  .gls-btn { flex: 1 1 auto; padding: 10px 8px; border: 1.4px solid #ddd6fe; border-radius: 10px; background: #faf5ff;
+    color: #5b21b6; font-family: inherit; font-size: 12px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; line-height: 1.35; }
+  .gls-btn.go { border-color: #a78bfa; background-image: linear-gradient(#f5f3ff, #ede9fe); }
+  .gls-btn.em { border-color: #fca5a5; background-image: linear-gradient(#fef2f2, #fee2e2); color: #b91c1c; }
+  .gls-btn:active { transform: translateY(1px); }
+  .gls-btn[hidden] { display: none !important; }
+  .gls-or { display: flex; align-items: center; gap: 8px; margin: 2px 0; font-size: 11px; font-weight: 900; color: #94a3b8; }
+  .gls-or::before, .gls-or::after { content: ''; flex: 1; height: 1px; background: #e2e8f0; }
+  .gls-codein { flex: 1 1 auto; min-width: 0; padding: 10px 12px; border: 1.5px solid #ddd6fe; border-radius: 10px;
+    background: #fff; font-family: inherit; font-size: 13.5px; font-weight: 800; color: #0f172a; }
+  .gls-codein:focus { outline: none; border-color: #8b5cf6; }
+  .gls-note { margin: 2px 0 0; font-size: 11px; font-weight: 700; color: #94a3b8; line-height: 1.65; word-break: keep-all; }
+  .gls-joinhead { padding: 10px 12px; border: 1.5px solid #ddd6fe; border-radius: 11px; background: #faf5ff;
+    font-size: 12.5px; font-weight: 800; color: #4c1d95; line-height: 1.5; }
+  .gls-joinhead b { font-size: 14px; }
+  .gls-joinhead span { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: #ede9fe; font-size: 11px; font-weight: 900; }
+  .gls-roomhead { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+  .gls-roomhead > b { font-size: 15.5px; font-weight: 900; color: #4c1d95; letter-spacing: -0.4px; }
+  .gls-roomcode { padding: 2px 8px; border: 1px solid #ddd6fe; border-radius: 999px; background: #faf5ff; font-size: 10.5px; font-weight: 800; color: #6d28d9; }
+  .gls-roomcode b { letter-spacing: 0.6px; }
+  .gls-roomcnt { margin-left: auto; font-size: 11px; font-weight: 900; color: #0f766e; }
+  .gls-invite { padding: 10px 11px; border: 1.4px dashed #c4b5fd; border-radius: 11px; background: #f5f3ff; display: flex; flex-direction: column; gap: 5px; }
+  .gls-invite > b { font-size: 11.5px; font-weight: 900; color: #5b21b6; }
+  .gls-link { font-size: 10.5px; font-weight: 700; color: #6d28d9; word-break: break-all; line-height: 1.45; }
+  .gls-share-state { display: block; margin-top: -2px; font-size: 11.5px; font-weight: 800; color: #475569; line-height: 1.6; word-break: keep-all; }
+  .gls-map { position: relative; height: 240px; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #eef2f7; }
+  .gls-mapmsg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 24px;
+    font-size: 12px; font-weight: 800; color: #64748b; text-align: center; line-height: 1.6; }
+  .gls-mttip { position: absolute; left: 8px; bottom: 8px; z-index: 500; padding: 4px 9px; border-radius: 999px;
+    background: rgba(255, 255, 255, .94); border: 1px solid #cbd5e1; font-size: 10px; font-weight: 900; color: #334155; pointer-events: none; }
+  .gls-pinwrap { background: none; border: 0; }
+  .gls-pinm { display: block; width: 16px; height: 16px; border-radius: 50%; background: #7c3aed; border: 2.5px solid #fff;
+    box-shadow: 0 1px 5px rgba(15, 23, 42, .45); }
+  .gls-pinm.me { background: #2563eb; }
+  .gls-pinm.flag { width: auto; height: auto; border: 0; background: none; box-shadow: none; font-size: 20px; line-height: 16px; }
+  .gls-pinl { display: block; margin-top: 1px; font-size: 9.5px; font-weight: 900; color: #0f172a; white-space: nowrap;
+    text-shadow: 0 1px 2px #fff, 0 0 4px #fff; }
+  .gls-meet { padding: 10px 11px; border: 1.4px solid #bbf7d0; border-radius: 11px; background: #f0fdf4; display: flex; flex-direction: column; gap: 6px; }
+  .gls-meethead { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 900; color: #047857; }
+  .gls-meethead span { margin-left: auto; font-size: 11.5px; font-weight: 800; color: #065f46; text-align: right; word-break: keep-all; }
+  .gls-meetres { display: flex; flex-direction: column; gap: 4px; }
+  .gls-meetres[hidden] { display: none !important; }
+  .gls-mrow { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border: 1.3px solid #bbf7d0; border-radius: 9px;
+    background: #fff; font-family: inherit; text-align: left; cursor: pointer; }
+  .gls-mrow b { font-size: 12px; font-weight: 900; color: #065f46; }
+  .gls-mrow span { font-size: 10.5px; font-weight: 700; color: #64748b; line-height: 1.4; }
+  .gls-mloading { padding: 8px 10px; font-size: 11.5px; font-weight: 800; color: #047857; line-height: 1.5; }
+  .gls-memlist { display: flex; flex-direction: column; gap: 6px; }
+  .gls-mem { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border: 1.4px solid #e2e8f0; border-radius: 11px; background: #fff; }
+  .gls-mem.me { border-color: #bfdbfe; background-image: linear-gradient(#f8fbff, #eff6ff); }
+  .gls-mem.done { border-color: #86efac; box-shadow: 0 0 0 2px rgba(34, 197, 94, .1) inset; }
+  .gls-av { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .gls-mbody { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .gls-nm { font-size: 13px; font-weight: 900; color: #0f172a; letter-spacing: -0.3px; }
+  .gls-nm .gls-me { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 999px; background: #dbeafe; color: #1d4ed8;
+    font-style: normal; font-size: 9.5px; font-weight: 900; vertical-align: 1px; }
+  .gls-sub2 { font-size: 10.5px; font-weight: 700; color: #64748b; }
+  .gls-dist { margin-left: auto; flex: 0 0 auto; font-size: 13px; font-weight: 900; color: #0b5570; text-align: right; }
+  .gls-dist small { display: block; font-size: 9px; font-weight: 800; color: #94a3b8; }
+  .gls-ok { flex: 0 0 auto; font-size: 11.5px; font-weight: 900; color: #15803d; }
+  .gls-soon { flex: 0 0 auto; font-size: 11.5px; font-weight: 900; color: #b45309; }
+  .gls-empty { padding: 14px 12px; border: 1.5px dashed #cbd5e1; border-radius: 11px; background: #f8fafc;
+    font-size: 11.5px; font-weight: 700; color: #64748b; text-align: center; line-height: 1.6; }
+  .gls-roomacts { display: flex; gap: 6px; margin-top: 2px; }
+  .gls-roomacts .gls-btn.em { flex: 1.4 1 auto; }
+  /* 🔌 ERP 연동 패널 (관리자 창) */
+  .adm-erp { display: flex; flex-direction: column; gap: 8px; }
+  .adm-erp-h { padding: 11px 12px; border: 1.5px solid #ddd6fe; border-radius: 12px; background: #faf5ff; }
+  .adm-erp-h > b { display: block; font-size: 13.5px; font-weight: 900; color: #5b21b6; letter-spacing: -0.3px; }
+  .adm-erp-h span b { font-weight: 900; color: #5b21b6; }
+  .adm-erp-h span { display: block; margin-top: 4px; font-size: 11.5px; font-weight: 700; color: #4c1d95; line-height: 1.6; word-break: normal; overflow-wrap: anywhere; }
+  .adm-erp-url { display: block; padding: 9px 10px; border-radius: 9px; background: #0f172a; color: #a5f3fc;
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10.5px; line-height: 1.55; word-break: break-all; }
+  .adm-erp-code { display: block; margin: 0; padding: 9px 10px; border-radius: 9px; background: #0f172a; color: #e2e8f0;
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10px; line-height: 1.55; white-space: pre-wrap; word-break: break-all; overflow-x: auto; }
+  .adm-erp-row { display: flex; gap: 6px; }
+  .adm-erp-row input { flex: 1 1 auto; min-width: 0; padding: 9px 11px; border: 1.5px solid #ddd6fe; border-radius: 9px;
+    font-family: inherit; font-size: 13px; font-weight: 800; color: #0f172a; }
+  .adm-erp-row button { flex: 0 0 auto; padding: 0 13px; border: none; border-radius: 9px; background: #5b21b6; color: #fff;
+    font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer; }
+  .adm-erp-item { padding: 9px 11px; border: 1.4px solid #e2e8f0; border-radius: 10px; background: #fff; }
+  .adm-erp-item b { font-size: 12.5px; font-weight: 900; color: #0f172a; }
+  .adm-erp-item span { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; color: #475569; line-height: 1.5; word-break: keep-all; }
 </style>
 </head>
 <body class="booting tv-mode">
@@ -14014,6 +14144,7 @@
       <button type="button" class="bf-tile" onclick="openBfGuide('search')" aria-label="업체 검색 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🔍</span><span class="t-tx">업체 검색</span></button>
       <button type="button" class="bf-tile" id="fleet-cta" onclick="openBfGuide('fleet')" aria-label="법인·물류 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🚚</span><span class="t-tx">법인·물류</span></button>
       <button type="button" class="bf-tile has-sub" id="flm-cta" onclick="openFleetMap()" aria-label="물류회사 소속 기사 100명 다중 위치 관제 — 회사 코드로 로그인 후 관제"><span class="t-ico" aria-hidden="true">🏢</span><span class="t-tx">물류 관제</span><span class="t-sub">소속 기사 위치</span></button>
+      <button type="button" class="bf-tile wide fam" id="grp-cta" onclick="openBfGuide('group')" aria-label="가족·모임 안심 위치 — 우리 가족·모임끼리 실시간 위치를 지도로 보고, 약속 장소까지 남은 거리와 도착을 확인합니다"><span class="t-ico" aria-hidden="true">👨‍👩‍👧‍👦</span><span class="t-col"><span class="t-tx">가족·모임 위치</span><span class="t-sub">우리 가족·모임 실시간 지도 · 약속 장소 도착 확인</span></span></button>
       <button type="button" class="bf-tile has-sub" id="loc-cta" onclick="openBfGuide('loc')" aria-label="실시간 위치 사용방법 안내 — 위치 기반"><span class="t-ico" aria-hidden="true">📍</span><span class="t-tx">실시간 위치</span><span class="t-sub">위치 기반</span></button>
       <button type="button" class="bf-tile has-sub calc" id="calc-cta" onclick="openBfGuide('doc')" aria-label="렉카차 전용 표준요금계산서·동의서 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">🧮</span><span class="t-tx">렉카차 전용</span><span class="t-sub">표준요금계산서·동의서</span></button>
       <button type="button" class="bf-tile" onclick="openBfGuide('cam')" aria-label="만능 카메라 사용방법 안내 — 안내를 본 뒤 바로 실행"><span class="t-ico" aria-hidden="true">📷</span><span class="t-tx">만능 카메라</span></button>
@@ -14036,6 +14167,18 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico">📄</span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v520-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#f5f3ff;border:1.5px solid #c4b5fd;">
+            <b style="font-size:13.5px;color:#5b21b6;">🆕 2026-12-12 최신 기능 (v520)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>👨‍👩‍👧‍👦 가족·모임 안심 위치</b> — 방 이름을 넣어 <b>[🏠 방 만들기]</b>를 누르면 <b>6자리 방 코드</b>가 생기고, <b>[🔗 단톡방 초대 링크 복사]</b>로 카톡·문자에 붙여 보냅니다. 링크를 받은 가족·모임원은 <b>이름(별명)만 넣고 [📍 위치 공유 켜기]</b>를 누르면 20초마다 지도에 위치가 올라옵니다. 끄면 즉시 멈추고 서버에서도 지워집니다.</li>
+              <li><b>🗺️ 모임원 실시간 지도 · 🏁 약속 장소 도착 확인</b> — 모임원마다 이름·최근 수신 시각을 핀으로 보여 주고, 약속 장소를 <b>검색</b>하거나 <b>지도에서 찍으면</b> 사람마다 <b>남은 거리(km)</b>와 <b>✅ 도착 · 🏃 곧 도착</b>을 표시합니다.</li>
+              <li><b>🧹 모임 종료 (위치 기록 삭제)</b> — 방장(방을 만든 폰)이 누르면 방과 모든 모임원 좌표가 서버에서 <b>즉시 삭제</b>됩니다.</li>
+              <li><b>🔌 ERP 실시간 위치 API</b> — 물류사·법인 시스템이 <code>GET /api/fleet/locations?key=4984&amp;comp=회사코드</code> 한 줄로 소속 기사 <b>이름·차량번호·위도/경도·수신 시각·출동 상태</b>를 JSON으로 받아 갑니다. 관리자 창의 <b>🔌 ERP</b> 탭에서 cURL·JavaScript 예제를 복사할 수 있습니다.</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v518-block">
           <div style="padding:12px 13px;border-radius:12px;background:#ecfdf5;border:1.5px solid #6ee7b7;">
@@ -15197,6 +15340,7 @@
         <button type="button" class="gd-cat" data-cat="고객·제보" onclick="rkGuideCatSet('고객·제보')">👤 내 차·제보</button>
         <button type="button" class="gd-cat" data-cat="출동자·업체" onclick="rkGuideCatSet('출동자·업체')">🚚 출동업체</button>
         <button type="button" class="gd-cat" data-cat="법인·관리" onclick="rkGuideCatSet('법인·관리')">🏢 법인·관리</button>
+        <button type="button" class="gd-cat" data-cat="가족·모임" onclick="rkGuideCatSet('가족·모임')">👨‍👩‍👧‍👦 가족·모임</button>
         <button type="button" class="gd-cat" data-cat="실시간 검색" onclick="rkGuideCatSet('실시간 검색')">🔍 검색</button>
         <button type="button" class="gd-cat" data-cat="사진" onclick="rkGuideCatSet('사진')">📷 사진·카메라</button>
         <button type="button" class="gd-cat" data-cat="위치" onclick="rkGuideCatSet('위치')">📍 위치·내비</button>
@@ -15213,6 +15357,17 @@
 </div>
 <script>
 var RK_GUIDE_105 = [
+  /* v520 — 👨‍👩‍👧‍👦 가족·모임 안심 위치 · 🔌 ERP 연동 */
+  /* v520 — 📷 사진 분석 결과 말로 듣기 · 사진에 대한 질문 */
+  ['사진', '🔊 사진 분석 결과를 말로 듣기 (읽어 줘 · 말로 알려줘)', '카메라에서 “찍어 분석해”·“분석해 줘”라고 하면 분석 결과 카드가 뜨는 순간 핵심(이름·특징·결론)을 소리로 읽어 드립니다. “말로 알려줘”·“읽어 줘”·“내용 알려줘”·“뭔지 알려줘”·“결과 알려줘”·“설명해 줘”·“무슨 내용이야”·“뭐라고 나왔어”라고 하면 방금 결과를 다시 읽어 드립니다.', 'fn:rkVisionReadAloud'],
+  ['사진', '❓ 찍은 사진에 대해 말로 질문하기 (이거 얼마야? · 고장인가?)', '카메라 미리보기에서 “이거 얼마야?”·“어디 쓰는 거야?”·“고장인가?”처럼 물으면 방금 찍은 사진과 질문을 함께 AI에 보내 답을 카드로 보여 드리고 소리로 읽어 줍니다. “어”·“음”·“네” 같은 짧은 추임새는 무시합니다.', 'fn:openVisionAskDemo'],
+  ['가족·모임', '👨‍👩‍👧‍👦 가족·모임 방 만들기 · 6자리 코드 · 단톡방 초대 링크', '방 이름(우리 가족·주말 모임·동호회)을 넣고 [🏠 방 만들기]를 누르면 6자리 코드가 생기고, [🔗 링크 복사]로 카톡 단톡방·문자에 초대 링크를 붙여 보냅니다. “가족 위치”, “모임 만들어줘”, “친구 위치”라고 말해도 바로 열립니다.', 'fn:rkGrpOpen'],
+  ['가족·모임', '📍 위치 공유 켜기 · 끄기 (20초마다 전송)', '링크로 들어온 가족·모임원은 이름(별명)만 넣고 [📍 위치 공유 켜기]를 누르면 20초마다 위치가 지도로 올라갑니다. [🔴 위치 공유 끄기]를 누르면 즉시 멈추고 서버에서도 내 좌표가 지워집니다.', 'fn:rkGrpOpen'],
+  ['가족·모임', '🗺️ 모임원 실시간 지도 (이름 · 최근 수신 시각)', '참여 중인 가족·모임원의 핀을 이름과 최근 수신 시각(방금 수신·N분 전)으로 보여 주고, 핀을 누르면 약속 장소까지 남은 거리도 나옵니다. 10초마다 자동으로 새로 그립니다.', 'fn:rkGrpOpen'],
+  ['가족·모임', '🏁 약속 장소 검색 · 지도에서 찍기 · 남은 거리', '약속 장소를 검색(예: 강남역 2번 출구)하거나 [🗺️ 지도에서 찍기]로 지정하면, 모임원마다 약속 장소까지 남은 거리(km)와 ✅ 도착·🏃 곧 도착을 보여 줍니다. “약속 장소”라고 말해도 열립니다.', 'fn:rkGrpOpenMeet'],
+  ['가족·모임', '🧹 모임 종료 (위치 기록 삭제)', '방장(방을 만든 폰)만 [모임 종료 (위치 기록 삭제)]를 누를 수 있고, 누르면 방과 모임원 모두의 좌표가 서버에서 즉시 삭제됩니다. 되돌릴 수 없습니다.', 'fn:rkGrpOpen'],
+  ['법인·관리', '🔌 ERP 실시간 위치 API (물류사 시스템 연동)', '관리자 창 [🔌 ERP] 탭에서 GET /api/fleet/locations?key=4984&comp=회사코드 주소와 cURL·JavaScript 예제를 복사해 물류사 ERP에 붙입니다. 소속 기사 ID·이름·차량번호·위도/경도·수신 시각·출동 상태가 JSON으로 나옵니다.', 'fn:rkErpOpen'],
+  ['위치', '👨‍👩‍👧‍👦 가족·모임 위치 — 메뉴판 타일', '메뉴판의 [👨‍👩‍👧‍👦 가족·모임 위치] 타일을 누르면 가족·모임 안심 위치 창이 열립니다. 방 만들기·초대 링크·지도·약속 장소를 한 화면에서 씁니다.', 'fn:rkGrpOpen'],
   /* v518 — 외국인 통역 · 경유지 지도 · 이용/출동 기록 · 대기 모드 잠금 */
   ['외국어', '🌐 전체화면 양방향 통역 창 (외국어 ↔ 한국어)', '“외국인입니다”·“I am a foreigner”라고 말하거나 외국어로 첫 말을 하면 자동으로 열립니다. 위 칸은 외국어, 아래 칸은 한국어로 큼직하게 나오고, 외국어 말하기·한국어 말하기·글 입력·📷 번역 카메라·🔊 듣기·📍 내 위치 전송을 바로 쏩니다.', 'fn:rkTrOpen'],
   ['거리·요금', '🟢🟡🔴 경유지 포함 노선 미니 지도', '“매송 들려서 청북까지 거리/견인비”처럼 경유지를 넣어 물으면 경유지를 건너뛰지 않고 출발 → 경유 → 도착 세 핀과 노선, 구간별 거리(출발→경유 OOkm · 경유→도착 OOkm), 합계 km와 예상 견인비를 카드 안 미니 지도로 보여 드립니다.', 'ask:매송 들려서 청북까지 거리'],
@@ -15575,6 +15730,45 @@ var BF_GUIDE = {
     tip: '회사 코드는 회사 담당자에게 받으시면 됩니다. 위치는 기사 폰이 링크에서 ON일 때만 오고, 관제에서 OFF로 끄면 즉시 멈춥니다. · 일반 개인 고객은 관제에 나오지 않습니다.',
     run: function () { openFleetMap(); },
     alt: {label: '🏢 차량 관리', run: function () { openFleet(); }}},
+  visionask: {ico: '❓', name: '사진에 대해 말로 질문', sum: '찍은 사진을 보며 “이거 얼마야?”·“고장인가?”처럼 물으면 AI가 답을 말로 읽어 줍니다.',
+    stepActs: [
+      function () { try { rkCamOpenPurpose('accident'); } catch (e) {} },
+      function () { try { rkCamVoiceHint('사진을 찍은 뒤 “이거 얼마야?”처럼 물어보세요.'); } catch (e) {} }
+    ],
+    steps: ['카메라를 열고 사진을 한 장 찍습니다.',
+            '미리보기에서 “이거 얼마야?”·“어디 쓰는 거야?”·“고장인가?”처럼 물어봅니다.',
+            '찍은 사진과 질문이 함께 AI로 가서 답을 카드로 보여 주고, 그 답을 소리로 읽어 드립니다.',
+            '“말로 알려줘”·“읽어 줘”·“내용 알려줘”·“결과 알려줘”라고 하면 방금 결과를 다시 읽어 드립니다.'],
+    tip: '“어”·“음”·“네” 같은 짧은 추임새는 질문으로 듣지 않습니다. · 사진만으로 확인이 어려우면 AI가 그렇게 솔직하게 답합니다.',
+    run: function () { try { rkCamOpenPurpose('accident'); } catch (e) {} }},
+  group: {ico: '👨‍👩‍👧‍👦', name: '가족·모임 안심 위치', sum: '가족·모임끼리 위치를 지도로 보고, 약속 장소까지 남은 거리와 도착을 확인합니다.',
+    stepActs: [
+      function () { try { rkGrpOpen(); } catch (e) {} },
+      function () { try { rkGrpCreate(); } catch (e) {} },
+      function () { try { rkGrpCopyLink(); } catch (e) {} },
+      function () { try { rkGrpOpenMeet(); } catch (e) {} }
+    ],
+    steps: ['방 이름(예: 우리 가족)을 넣고 [🏠 방 만들기]를 누르면 6자리 방 코드가 생깁니다.',
+            '초대 링크가 만들어지면 [🔗 링크 복사]로 카톡 단톡방·문자에 붙여 보냅니다.',
+            '링크를 받은 가족·모임원은 이름(별명)만 넣고 [📍 위치 공유 켜기]를 누르면 20초마다 지도에 위치가 올라옵니다. 끄면 즉시 멈추고 서버에서도 지워집니다.',
+            '🏁 약속 장소를 검색하거나 지도에서 찍으면 모임원마다 남은 거리(km)와 ✅ 도착·🏃 곧 도착을 보여 줍니다.',
+            '방장은 [모임 종료 (위치 기록 삭제)]로 방과 모든 좌표를 서버에서 즉시 지웁니다.'],
+    tip: '위치는 각자 [켜기]를 누를 때만, 누를 때만 전송됩니다. 앱을 완전히 끄면 휴대폰 정책상 전송이 멈출 수 있어요. · 방 코드·좌표는 마지막 활동 24시간 뒤 자동 삭제됩니다.',
+    run: function () { rkGrpOpen(); },
+    alt: {label: '🏁 약속 장소 정하기', run: function () { rkGrpOpenMeet(); }}},
+  erp: {ico: '🔌', name: 'ERP 실시간 위치 API', sum: '물류사·법인 ERP가 우리 회사 기사 위치·출동 상태를 JSON으로 받아 갑니다.',
+    stepActs: [
+      function () { try { rkErpOpen(); } catch (e) {} },
+      function () { try { rkErpOpen(); } catch (e) {} },
+      function () { try { openFleetMap(); } catch (e) {} }
+    ],
+    steps: ['관리자 키로 관리자 창을 열고 [🔌 ERP] 탭을 누릅니다.',
+            '주소는 GET https://rekka-fleet.mokis6440.workers.dev/api/fleet/locations?key=4984&comp=회사코드 입니다.',
+            '[📋 cURL 복사]·[📋 JavaScript 복사]로 붙여 넣기 예제를 ERP 담당자에게 전달합니다.',
+            '[🔎 지금 조회]로 우리 회사 차량의 좌표·수신 시각·출동 상태가 그대로 오는지 먼저 확인합니다.'],
+    tip: '위치는 기사 폰이 [위치공유 ON]일 때만 20초 주기로 갱신되고, 관제에서 OFF면 즉시 멈춥니다. · 키와 회사코드가 모두 맞아야 열립니다.',
+    run: function () { rkErpOpen(); },
+    alt: {label: '📡 물류 관제 열기', run: function () { openFleetMap(); }}},
   loc: {ico: '📍', name: '실시간 위치', sum: '기사님 위치를 보고, 내 위치를 보내 출동을 접수합니다.',
     picks: [
       {k: 'sheet', no: '1', ico: '📍', t: '실시간 위치 창 열기 (기사 위치·내 위치·대리 접수)', d: '위치 화면을 먼저 열고 골라서 진행', runLabel: '📍 실시간 위치 창 열기', run: function () { try { openLocTrack(false); } catch (e) {} }},
@@ -15861,6 +16055,12 @@ function bfgRender() {
     }
   } catch (e) {}
 }
+function rkVisionReadAloudDemo() {   /* v520 — 이용방법 카드에서 바로 실행 */
+  try { if (typeof rkVisionReadAloud === 'function') rkVisionReadAloud(); } catch (e) {}
+}
+function openVisionAskDemo() {       /* v520 — 카메라를 열고 미리보기에서 질문하는 방법 안내 */
+  try { openBfGuide('visionask'); } catch (e) { try { rkCamOpenPurpose('accident'); } catch (e2) {} }
+}
 function openBfGuideDemo() { openBfGuide('cust'); }
 /* v496 — 이용방법 설명서의 'AI 음성 볼륨' 항목 → 음성대화 안내 카드(볼륨 50%·전화 볼륨과 별개) */
 function openBfGuideVoice() { openBfGuide('voice'); }
@@ -15948,17 +16148,19 @@ function bfgFeedback() {
     </div>
     <div id="adm-lock" style="display:flex;flex-direction:column;gap:8px;padding:6px 0;">
       <p class="rg-sub" style="margin:0;">관리자 전용 공간입니다. <b>관리자 키</b>를 입력해 주세요. (이 폰에만 기억되어 다음엔 바로 열립니다)</p>
-      <div style="display:flex;gap:6px;">
-        <input type="password" id="adm-key-inp" class="tip-inp" placeholder="관리자 키 입력" autocomplete="off" enterkeyhint="go" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();admUnlock();}">
+      <div class="adm-key-row">
+        <input type="password" id="adm-key-inp" class="tip-inp" placeholder="관리자 키 입력 (4984)" autocomplete="off" enterkeyhint="go" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();admUnlock();}">
+        <button type="button" class="eye-btn" id="adm-eye" onclick="rkEyeToggle('adm-key-inp', this)" aria-label="관리자 키 보기" aria-pressed="false" title="눌러서 입력한 키 보기">👁️</button>
         <button type="button" onclick="admUnlock()" style="padding:0 16px;border:none;border-radius:10px;background:#0f172a;color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;">열기</button>
       </div>
       <div id="adm-lock-msg" style="font-size:12px;font-weight:800;color:#be123c;"></div>
     </div>
     <div id="adm-body" hidden>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:4px 0 10px;">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:4px 0 10px;">
         <button type="button" class="cr-tab on" id="adm-t-tip" onclick="admTab('tip')">🚨 사고제보</button>
         <button type="button" class="cr-tab" id="adm-t-prt" onclick="admTab('prt')">🚚 출동업체</button>
         <button type="button" class="cr-tab" id="adm-t-dsp" onclick="admTab('dsp')">🏢 배차내역</button>
+        <button type="button" class="cr-tab" id="adm-t-erp" onclick="admTab('erp')">🔌 ERP</button>
       </div>
       <div id="adm-list" style="display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;padding-bottom:6px;"></div>
       <button type="button" onclick="admLogout()" style="margin-top:8px;width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">🔒 잠그기 (키 지우기)</button>
@@ -16037,6 +16239,93 @@ function bfgFeedback() {
         <button type="button" class="lt-btn ghost" onclick="rkLocPick('')">← 처음으로</button>
       </div>
       <p class="rkl-note">고객님께 링크를 보내면 고객님은 코드를 넣지 않아도 바로 연결됩니다. 출동이 끝나면 <b>위치 전송 멈추기</b>를 눌러 주세요.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ v520 👨‍👩‍👧‍👦 가족·모임 안심 위치 — 그룹 위치 공유 & 약속 장소 도착 확인 ══ -->
+<div class="reg-sheet" id="group-loc-sheet" role="dialog" aria-modal="true" aria-labelledby="gls-title" hidden onclick="if (event.target === this) rkGrpClose()">
+  <div class="rg-card gls-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="gls-title">👨‍👩‍👧‍👦 가족·모임 안심 위치</h3>
+      <button type="button" class="rg-x" onclick="rkGrpClose()" aria-label="가족·모임 안심 위치 창 닫기">✕</button>
+    </div>
+    <p class="rg-sub" id="gls-sub">가족·모임끼리 <b>서로의 위치</b>를 지도에서 보고, <b>약속 장소까지 남은 거리</b>로 도착을 확인합니다. 위치는 각자 <b>[위치 공유 켜기]</b>를 누를 때만 전송되고, 끄면 즉시 멈춥니다.</p>
+
+    <!-- ① 방 만들기 / 방 코드로 들어가기 -->
+    <div class="gls-pane" id="gls-home">
+      <label class="gls-fld" for="gls-name">방 이름
+        <input id="gls-name" type="text" maxlength="24" placeholder="예) 우리 가족" autocomplete="off" enterkeyhint="done">
+      </label>
+      <label class="gls-fld" for="gls-myname">내 이름(별명)
+        <input id="gls-myname" type="text" maxlength="12" placeholder="예) 인수 · 엄마 · 아빠 — 모임원 화면에 보입니다" autocomplete="off" enterkeyhint="done">
+      </label>
+      <div class="gls-chips" role="group" aria-label="방 이름 예시">
+        <button type="button" class="gls-chip" onclick="rkGrpNameSet('우리 가족','가족')">👨‍👩‍👧‍👦 우리 가족</button>
+        <button type="button" class="gls-chip" onclick="rkGrpNameSet('주말 친목 모임','모임')">🍻 주말 친목 모임</button>
+        <button type="button" class="gls-chip" onclick="rkGrpNameSet('동호회','동호회')">⚽ 동호회</button>
+        <button type="button" class="gls-chip" onclick="rkGrpNameSet('부모님','가족')">👵 부모님</button>
+      </div>
+      <button type="button" class="gls-big" id="gls-create-btn" onclick="rkGrpCreate()">🏠 방 만들기 (6자리 코드 발급)</button>
+      <div class="gls-or" aria-hidden="true"><span>이미 받은 방 코드가 있으면</span></div>
+      <div class="gls-row">
+        <input class="gls-codein" id="gls-join-code" type="text" maxlength="6" placeholder="방 코드 6자리" autocomplete="off" autocapitalize="characters">
+        <button type="button" class="gls-btn go" onclick="rkGrpJoinByCode()">들어가기</button>
+      </div>
+      <p class="gls-note">🔒 위치는 <b>[위치 공유 켜기]</b>를 누른 사람만, 누를 때만 서버에 올라갑니다. 방을 나가거나 방장이 <b>모임 종료</b>를 누르면 좌표가 모두 지워지고, 방 코드와 좌표는 마지막 활동 24시간 뒤에도 자동으로 사라집니다.</p>
+    </div>
+
+    <!-- ② 초대 링크로 들어온 참여 화면 -->
+    <div class="gls-pane" id="gls-join" hidden>
+      <div class="gls-joinhead">초대받은 모임 <b id="gls-join-name">확인 중…</b> <span id="gls-join-code2"></span></div>
+      <label class="gls-fld" for="gls-nick">내 이름(별명) — 모임원 화면에 이 이름으로 보입니다
+        <input id="gls-nick" type="text" maxlength="12" placeholder="예) 인수 · 엄마 · 지민" autocomplete="off" enterkeyhint="done">
+      </label>
+      <button type="button" class="gls-big on" onclick="rkGrpJoinStart()">📍 위치 공유 켜고 참여하기</button>
+      <button type="button" class="gls-btn" onclick="rkGrpJoinLater()">위치 없이 참여 (지도만 보기)</button>
+      <p class="gls-note">위치를 켜면 20초마다 이 모임의 지도로 내 위치가 올라갑니다. 언제든 <b>[🔴 위치 공유 끄기]</b>로 끌 수 있고, 끄면 서버에서도 바로 지워집니다.</p>
+    </div>
+
+    <!-- ③ 방 관제 — 지도 · 모임원 · 약속 장소 -->
+    <div class="gls-pane" id="gls-room" hidden>
+      <div class="gls-roomhead">
+        <b id="gls-room-name">우리 가족</b>
+        <span class="gls-roomcode">코드 <b id="gls-room-gid">------</b></span>
+        <span class="gls-roomcnt" id="gls-room-cnt">참여 0명</span>
+      </div>
+      <div class="gls-invite">
+        <b>🔗 단톡방 초대 링크</b>
+        <span class="gls-link" id="gls-link"></span>
+        <div class="gls-row">
+          <button type="button" class="gls-btn go" onclick="rkGrpCopyLink()">🔗 링크 복사</button>
+          <button type="button" class="gls-btn" onclick="rkGrpShareLink()">📤 카톡·문자로 보내기</button>
+        </div>
+      </div>
+      <button type="button" class="gls-big on" id="gls-share-btn" onclick="rkGrpToggleShare()">📍 위치 공유 켜기</button>
+      <span class="gls-share-state" id="gls-share-state" aria-live="polite">🔴 꺼짐 — 내 위치는 아무에게도 전송되지 않습니다.</span>
+      <div class="gls-map" id="gls-map">
+        <div class="gls-mapmsg" id="gls-mapmsg">모임원 위치를 기다리는 중…</div>
+        <span class="gls-mttip">🗺️ [지도에서 찍기]를 누른 뒤 지도를 누르세요</span>
+      </div>
+      <div class="gls-meet">
+        <div class="gls-meethead"><b>🏁 약속 장소</b><span id="gls-meet-name">아직 없음</span></div>
+        <div class="gls-row">
+          <input class="gls-codein" id="gls-meet-q" type="text" maxlength="40" placeholder="예) 강남역 2번 출구" autocomplete="off" enterkeyhint="search">
+          <button type="button" class="gls-btn go" onclick="rkGrpMeetSearch()">검색</button>
+        </div>
+        <div class="gls-meetres" id="gls-meetres" hidden></div>
+        <div class="gls-row">
+          <button type="button" class="gls-btn" onclick="rkGrpMapPick()">🗺️ 지도에서 찍기</button>
+          <button type="button" class="gls-btn" id="gls-meet-clear" onclick="rkGrpMeetClear()" hidden>약속 장소 지우기</button>
+        </div>
+      </div>
+      <div class="gls-memlist" id="gls-memlist"></div>
+      <div class="gls-roomacts">
+        <button type="button" class="gls-btn" onclick="rkGrpLeave()">나가기</button>
+        <button type="button" class="gls-btn em" id="gls-close" onclick="rkGrpCloseRoom()" hidden>모임 종료 (위치 기록 삭제)</button>
+      </div>
+      <p class="gls-note">앱을 완전히 끄면 휴대폰 정책상 위치 전송이 멈출 수 있습니다. 그때는 앱을 다시 열고 <b>[📍 위치 공유 켜기]</b>를 눌러 주세요. · 방장이 <b>모임 종료</b>를 누르면 모두의 좌표가 서버에서 즉시 삭제됩니다.</p>
     </div>
   </div>
 </div>
@@ -16353,7 +16642,10 @@ function bfgFeedback() {
         <div class="dsp-body">
           <div class="dsp-lock" id="dsp-lock">
             <p>🛡️ <b>대표님 전용 전국 관제</b>입니다.<br>대표님만 아는 <b>관리자 PIN</b>을 넣으면 바로 열립니다. (이 폰에서는 기억됩니다)</p>
-            <input type="tel" inputmode="numeric" id="dsp-pin-inp" class="dsp-pin" maxlength="8" placeholder="••••" autocomplete="off" aria-label="관리자 PIN" enterkeyhint="go" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();dspUnlock();}">
+            <div class="pin-row">
+              <input type="tel" inputmode="numeric" id="dsp-pin-inp" class="dsp-pin" maxlength="8" placeholder="••••" autocomplete="off" aria-label="관리자 PIN" enterkeyhint="go" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();dspUnlock();}">
+              <button type="button" class="eye-btn" id="dsp-eye" onclick="rkEyeToggle('dsp-pin-inp', this)" aria-label="관리자 PIN 가리기" aria-pressed="true" title="눌러서 입력한 PIN 가리기/보기">🙈</button>
+            </div>
             <button type="button" class="dsp-go" onclick="dspUnlock()">🔓 관제 열기</button>
             <div class="dsp-msg" id="dsp-lock-msg" aria-live="polite"></div>
             <p style="font-size:11px;color:#64748b;font-weight:700;">처음 기본 PIN 은 대표님께 따로 안내드렸습니다. 잊으시면 이든에게 말씀해 주세요 — 바로 새 PIN 으로 잡아 드립니다.</p>
@@ -17901,6 +18193,7 @@ var RK_OVERLAYS = [
   {id: 'place-ask', fn: 'closePlaceAsk'},
   {id: 'admin-sheet', fn: 'closeAdminSheet'},
   {id: 'rk-fleet-sheet', fn: 'closeFleet'},
+  {id: 'group-loc-sheet', fn: 'rkGrpClose'},
   {id: 'customer-reg-sheet', fn: 'closeCustReg'},
   {id: 'partner-reg-sheet', fn: 'closePartnerReg'},
   {id: 'prt-benefit-sheet', fn: 'closePrtBenefit'},
@@ -18293,6 +18586,15 @@ function rkCmdOf(text) {
   if (/^(?:그|이|저|현재|열린|열려있는|떠있는|뜬)?(?:창|창들|팝업|팝업창|모달|시트|패널|안내창)(?:좀|빨리|그냥|다)?(?:닫으세요|닫아라|닫아|닫어|닫기|닫을|닫자|닫)$/.test(s)) return 'closewin';
   /* ③ 닫아 줘 | 창 닫아 줘 | 팝업 닫아 줘 | 창닫아줘 — '창'은 앞에 붙은 목적어일 때만 */
   if (/^(?:이|그|요|저|현재|열린|열려있는|떠있는|뜬|모든|전체)?(?:창|팝업|팝업창|화면|모달|시트|패널|안내창|확인창|알림창|질문창|창들)?(?:좀|빨리|얼른|다|전부|모두|싹|그냥|하나|만)?(?:닫으세요|닫아라|닫아|닫어|닫기|닫을|닫자|닫는|닫습니다|닫)$/.test(s)) return 'close';
+  /* ③-2 v520 — "말로 알려줘"·"읽어 줘"·"내용 알려줘"·"뭔지 알려줘"·"결과 알려줘"·"설명해 줘"·
+     "무슨 내용이야"·"뭐라고 나왔어" — 방금 사진 분석 결과를 소리로 읽어 준다. */
+  /* rkCmdNorm 이 말끝의 '줘·해줘·주세요'를 떼어 내므로 '설명해줘 → 설명', '읽어줘 → 읽어' 로 들어온다 */
+  if (/^(?:이거|그거|방금|지금|사진|분석|결과|내용|뭔지|그|좀|말로|소리로|소리내|소리내서|음성으로)*(?:알려|읽어|읽어봐|들려|말해|이야기해)$/.test(s)
+      || /^(?:내용|결과|사진|분석|뭔지|그거|이거|방금|앞|위)?(?:알려|읽어|들려|말해|설명)$/.test(s)
+      || /^(?:설명|설명좀|읽기|읽어주기|말로|소리로|소리내|소리내서|음성으로)$/.test(s)
+      || /^(?:무슨내용|무슨내용이야|무슨내용이냐|뭐라고나왔|뭐라고나왔어|뭐나왔어|뭔내용이야|어떻게나왔어|결과가뭐야|결과뭐야|내용이뭐야|이게뭔지|뭔지알려|무슨말이야|무슨소리야|뭐라는거야|뭐라고하는거야)$/.test(s)) {
+    return 'visionread';
+  }
   /* ④ 그만 | 취소 — 말한 전체가 이 한 마디일 때만. v519 — 말로 대화하는 중이면 창을 닫지 않고 대화를 끝낸다 */
   if (/^(?:그만|취소|됐어|됐다|이제그만|그만둬|그만할래)$/.test(s)) {
     try { if (rkHfOn || (typeof rkRtActive !== 'undefined' && rkRtActive)) return 'endtalk'; } catch (eEnd0) {}
@@ -18557,6 +18859,8 @@ function rkNavCmdOf(text) {
 function rkCmdRun(kind) {
   /* v519 — "그만"은 말로 대화하는 중이면 창 닫기가 아니라 대화 종료(대기 · 터치해서 실행으로) */
   if (kind === 'endtalk') { try { rkTalkHangUp(); } catch (eTkEnd) {} return; }
+  /* v520 — "말로 알려줘"·"읽어 줘" — 방금 사진 분석 결과를 소리로 읽는다 */
+  if (kind === 'visionread') { try { rkVisionReadAloud(); } catch (eVR) {} return; }
   var closed = false;
   try { closed = rkCloseWindowsNow(false); } catch (e) {}
   var msg = '네, 창을 닫았습니다!';
@@ -26549,7 +26853,7 @@ function rkTalkInviteCmd(txt) {
     .replace(/\s+/g, '')
     .trim();
   if (!s || s.length > 22) return false;
-  return /^(?:나랑상담하자|나랑상담해|나랑상담해줘|나랑상담할래|나랑얘기하자|나랑얘기해|나랑얘기할래|나랑이야기하자|나랑대화하자|나랑대화해|나랑대화할래|나랑말해|나랑말해줘|나랑말하자|나랑말할래|너랑얘기하자|너랑얘기해|너랑대화하자|너랑대화해|너랑말해|비서랑상담하자|비서랑상담해|비서랑얘기하자|비서랑얘기해|비서랑대화하자|비서랑대화해|상담하자|상담해|상담해줘|상담할래|상담좀하자|상담좀해|얘기좀해|얘기좀해줘|얘기좀하자|얘기하자|얘기해|얘기해줘|얘기할래|이야기좀해|이야기하자|이야기해|이야기해줘|대화하자|대화해|대화해줘|대화할래|같이얘기해|같이얘기하자|같이이야기하자|같이대화하자|같이상담하자|말로대화하자|말로얘기하자|수다|수다떨자|수다떨래|수다좀떨자|말동무|말동무해줘|말동무하자|얘기상대|대화상대|얘기친구|심심해|심심한데|심심해요)$/.test(s);
+  return /^(?:나랑놀자|같이놀자|우리놀자|놀자|놀래|놀자고|재밌게놀자|심심풀이|나랑놀아줘|나랑상담하자|나랑상담해|나랑상담해줘|나랑상담할래|나랑얘기하자|나랑얘기해|나랑얘기할래|나랑이야기하자|나랑대화하자|나랑대화해|나랑대화할래|나랑말해|나랑말해줘|나랑말하자|나랑말할래|너랑얘기하자|너랑얘기해|너랑대화하자|너랑대화해|너랑말해|비서랑상담하자|비서랑상담해|비서랑얘기하자|비서랑얘기해|비서랑대화하자|비서랑대화해|상담하자|상담해|상담해줘|상담할래|상담좀하자|상담좀해|얘기좀해|얘기좀해줘|얘기좀하자|얘기하자|얘기해|얘기해줘|얘기할래|이야기좀해|이야기하자|이야기해|이야기해줘|대화하자|대화해|대화해줘|대화할래|말해|말해줘|말하자|말할래|이야기하자|이야기해줘|같이얘기해|같이얘기하자|같이이야기하자|같이대화하자|같이상담하자|말로대화하자|말로얘기하자|수다|수다떨자|수다떨래|수다좀떨자|말동무|말동무해줘|말동무하자|얘기상대|대화상대|얘기친구|심심해|심심한데|심심해요)$/.test(s);
 }
 
 /* 읽는 소리를 즉시 멈추고 다시 듣는다 — '음성으로 실행' 모드는 그대로 켜 둔다 */
@@ -28826,8 +29130,14 @@ function rkCamOpen(mode) {
   try { if (typeof rkChatAskWait !== 'undefined' && rkChatAskWait) rkChatAskStop(); } catch (eCa0) {}
   rkCamMsg('');
   rkCamPaint();
+  /* v520 — 사진 모드는 카메라 스트림을 기다리지 않고 마이크부터 0ms 에 켠다.
+     카메라가 열리는 0.1~0.5초 사이에 말한 첫마디도 놓치지 않게. */
+  try { rkCamVoice.greeted = 0; rkCamVoice.ready = false; } catch (eV0) {}
+  if (rkCam.mode !== 'video') {
+    try { setTimeout(function () { try { if (rkCamIsOpen() && !rkCamVoice.on) rkCamVoiceOn(); } catch (e) {} }, 0); } catch (eV1) {}
+  }
   rkCamStart();
-  rkCamVoiceOn();
+  if (rkCam.mode === 'video') rkCamVoiceOn();
   try { if (typeof rkCamApplyPurpose === 'function') rkCamApplyPurpose(); } catch (eP) {}
   try { rkCamWmStart(); } catch (eW) {}          /* v69 — 화면 안 타임마크 미리보기 시작 */
   try { if (typeof rkCamDocStart === 'function') rkCamDocStart(); } catch (eD) {}   /* v514 — 문서 인식·자동촬영 */
@@ -28932,7 +29242,10 @@ function rkCamPaint() {
   if (vb) {
     vb.classList.toggle('on', !!rkCamVoice.on);
     vb.setAttribute('aria-pressed', rkCamVoice.on ? 'true' : 'false');
-    vb.textContent = rkCamVoice.on ? '🎤 음성 촬영 대기 중' : '🎤 음성 촬영 대기';
+    /* v520 — 마이크가 실제로 열리기 전에는 '준비 중', 열린 뒤에는 '듣는 중' */
+    vb.textContent = rkCamVoice.on
+      ? (rkCamVoice.ready ? '🎤 듣는 중 · 지금 말씀하세요' : '⏳ 마이크 준비 중…')
+      : '🎤 음성 촬영 대기';
   }
   rkCamActs(pre ? rkCam.shot.kind : (rkCam.noStream ? 'fallback' : ''));
   rkCamVoiceHint('');
@@ -30878,6 +31191,94 @@ function rkVisionPlaceLookup(res, putText, host) {
     } catch (e2) { finish(); }
   } else { finish(); }
 }
+
+/* ══ v520 — 📷 사진 AI 분석 결과를 '말로' 읽어 준다 ═══════════════════════════
+   · 음성으로 분석을 시켰거나("찍어 분석해"·"분석해 줘") 음성 대화가 켜져 있으면
+     결과 카드가 뜨는 순간 핵심(이름·특징·결론)을 소리로 읽는다.
+   · "말로 알려줘"·"읽어 줘"·"내용 알려줘"·"뭔지 알려줘"·"결과 알려줘"·"설명해 줘"·
+     "무슨 내용이야"·"뭐라고 나왔어"라고 하면 방금 결과를 바로 읽어 준다.
+   · 아직 분석 전이면 사진 분석을 먼저 하고, 끝나면 이어서 읽어 준다. */
+var rkLastVision = { text: '', spoken: '', res: null, cat: '', at: 0, q: '' };
+function rkVisionRemember(text, res, cat, spoken) {
+  try {
+    rkLastVision = {
+      text: String(text || ''), spoken: String(spoken || '').slice(0, 600),
+      res: res || null, cat: cat || '', at: Date.now(), q: ''
+    };
+  } catch (e) {}
+}
+/* 카테고리별로 '읽을 핵심'만 짧게 뽑는다 — 화면 글 전체를 다 읽으면 너무 길다 */
+function rkVisionSpokenOf(res, cat) {
+  res = res || {};
+  var nm = String(res.name || '').trim(), kd = String(res.kind || '').trim();
+  var fe = Array.isArray(res.features) ? res.features.filter(Boolean) : [];
+  var sm = String(res.summary || '').replace(/\s+/g, ' ').trim();
+  if (cat === 'general') {
+    return ['사진 분석 결과입니다.', nm ? (nm + (kd ? ' (' + kd + ')' : '') + '입니다.') : '',
+      fe.slice(0, 2).join('. '), sm].filter(Boolean).join(' ').slice(0, 320);
+  }
+  if (cat === 'building') {
+    var bn = String(res.businessName || res.signText || '').trim();
+    return ['간판·건물 분석 결과입니다.', bn ? (bn + '입니다.') : '', sm].filter(Boolean).join(' ').slice(0, 320);
+  }
+  if (cat === 'card') {
+    var cn = String(res.cardName || '').trim(), cc = String(res.cardCompany || res.businessName || '').trim();
+    var cp = String(res.cardPhone || res.phone || '').trim();
+    return ['명함을 읽었습니다.', [cn, cc].filter(Boolean).join(' '), cp ? ('전화 ' + cp + '.') : '', sm].filter(Boolean).join(' ').slice(0, 320);
+  }
+  if (cat === 'document') {
+    return ['문서 정리 결과입니다.', String(res.docTitle || '').trim(),
+      res.docAmount ? ('금액 ' + res.docAmount + '.') : '', sm].filter(Boolean).join(' ').slice(0, 320);
+  }
+  if (cat === 'ask') return String((res && res.answer) || sm || '').slice(0, 600);
+  return sm.slice(0, 320);
+}
+/* 강제로 소리 내어 읽기 — 음성 대화·조용한 모드와 상관없이 '이번엔 읽어 달라'는 요청을 따른다 */
+function rkVisionSpeak(t) {
+  var txt = String(t || '').trim();
+  if (!txt) return false;
+  try { stopSpeaking(); } catch (e0) {}
+  try {
+    if (typeof speak === 'function') speak(txt, 'ko');
+    else say(txt);
+  } catch (e1) {
+    try { say(txt); } catch (e2) {}
+  }
+  try { setToast('🔊 분석 결과를 소리로 읽어 드립니다.'); } catch (e3) {}
+  return true;
+}
+/* 음성으로 시킨 분석이면 자동으로, 아니면 지금까지처럼 조용히(say 규칙대로) */
+function rkVisionAutoSay(t) {
+  var txt = String(t || '').trim();
+  if (!txt) return false;
+  var voice = false;
+  try { voice = (Date.now() - (window._rkCamVoiceAskAt || 0) < 45000); } catch (e0) {}
+  if (!voice) { try { voice = (typeof rkHfTalkOn === 'function' && rkHfTalkOn()); } catch (e1) {} }
+  if (!voice) { try { voice = (typeof rkRtActive !== 'undefined' && rkRtActive); } catch (e2) {} }
+  if (!voice) {
+    try {
+      voice = !!(typeof rkCamVoice !== 'undefined' && rkCamVoice && rkCamVoice.on &&
+        typeof rkCamIsOpen === 'function' && rkCamIsOpen());
+    } catch (e3) {}
+  }
+  if (voice) return rkVisionSpeak(txt);
+  try { say(txt); } catch (e4) {}
+  return false;
+}
+/* "말로 알려줘" — 결과가 있으면 읽고, 없으면 지금 찍은 사진을 분석해 이어서 읽는다 */
+function rkVisionReadAloud() {
+  var t = (rkLastVision && (rkLastVision.spoken || rkLastVision.text)) || '';
+  if (t) { rkVisionSpeak(t); return true; }
+  var shot = (typeof rkCam !== 'undefined' && rkCam) ? rkCam.shot : null;
+  if (shot && shot.kind === 'photo') {
+    window._rkCamVoiceAskAt = Date.now();
+    try { rkCamAskPhoto(); } catch (e0) {}
+    try { if (typeof rkCamVoiceHint === 'function') rkCamVoiceHint('🔍 사진을 분석해서 결과를 말로 알려 드릴게요.'); } catch (e1) {}
+    return true;
+  }
+  rkVisionSpeak('아직 사진 분석 결과가 없습니다. 카메라로 사진을 찍고 “분석해 줘”라고 말해 주세요.');
+  return false;
+}
 /* ── 비-차량 결과를 말풍선·카메라 결과 상자에 그린다 ── */
 function rkVisionOther(res, opts) {
   opts = opts || {};
@@ -30967,10 +31368,9 @@ function rkVisionOther(res, opts) {
     host.appendChild(row2);
   }
   try {
-    if (cat === 'document') say('문서를 정리했습니다. ' + String(res.summary || '').slice(0, 120));
-    else if (cat === 'card') say('명함을 읽었습니다. ' + String(res.cardName || res.cardCompany || res.businessName || '').trim() + ' 연락처를 저장하실 수 있어요.');
-    else if (cat === 'building') say('간판을 읽었습니다. ' + (res.businessName || '') + ' ' + String(res.summary || '').slice(0, 100));
-    else say(String(res.summary || ('분석을 마쳤습니다. ' + (res.name || ''))).slice(0, 160));
+    var _sp = rkVisionSpokenOf(res, cat);
+    rkVisionRemember(text, res, cat, _sp);
+    rkVisionAutoSay(_sp || String(res.summary || ('분석을 마쳤습니다. ' + (res.name || ''))).slice(0, 160));
   } catch (eSay) {}
   try { var lg = document.getElementById('v-log'); if (lg && bub) scrollBubIntoRead(lg, bub); } catch (eSc) {}
 }
@@ -31179,7 +31579,12 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
           camBox.appendChild(outRow);
         }
       }
-      try { say((res.carType ? res.carType + '으로 보이며, ' : '') + (cranes > 0 ? '렉카 ' + cranes + '대, ' : '') + (under ? '하체작업 부위가 확인됐어요. ' : '') + '표준요금계산서로 뽑을까요, 간단요금표로 뽑을까요?'); } catch (eSay) {}
+      try {
+        var _vsp = (res.carType ? res.carType + '으로 보이며, ' : '') + (cranes > 0 ? '렉카 ' + cranes + '대, ' : '')
+          + (under ? '하체작업 부위가 확인됐어요. ' : '') + '표준요금계산서로 뽑을까요, 간단요금표로 뽑을까요?';
+        rkVisionRemember(outTxt, res, 'vehicle', _vsp);
+        rkVisionAutoSay(_vsp);
+      } catch (eSay) {}
     }).catch(function () {
       if (waitB && waitB.parentNode) waitB.parentNode.removeChild(waitB);
       if (camBox) camBox.textContent = '네트워크 연결이 원활하지 않아 판독하지 못했어요. 다시 시도해 주세요.';
@@ -31192,6 +31597,50 @@ function rkCamAskPhoto() {
   var shotFile = (rkCam && rkCam.shot && rkCam.shot.file) || null;
   /* v195 — 카메라 창을 닫지 않고 그 자리에서 판독하고 계속 이어서 추가 촬영할 수 있게 한다 */
   rkAnalyzeLastPhoto(shotFile, { keepCamera: true });
+}
+/* v520 — 방금 찍은 사진 + 그 질문("이거 얼마야?"·"고장인가?"·"어디 쓰는 거야?" …)을
+   AI에게 그대로 보내 답을 받고, 화면에 카드로 띄운 뒤 말로 읽어 준다. */
+function rkCamAskPhotoQ(q) {
+  var shot = (rkCam && rkCam.shot && rkCam.shot.file) || null;
+  var qq = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (!shot || !qq) { try { rkCamVoiceHint('사진을 찍은 뒤 질문해 주세요.'); } catch (e) {} return false; }
+  var camBox = document.getElementById('cam-vision-box');
+  if (camBox) { camBox.hidden = false; camBox.textContent = '❓ ' + qq + '\n🔍 사진을 보며 AI가 답을 찾고 있어요…'; }
+  var waitB = null;
+  try { waitB = addBub('ai', '❓ ' + qq + '\n🔍 사진을 보며 답을 찾고 있어요…'); } catch (e0) {}
+  rkImgToDataUrl(shot, function (dataUrl) {
+    if (!dataUrl) {
+      if (waitB && waitB.parentNode) waitB.parentNode.removeChild(waitB);
+      if (camBox) camBox.textContent = '사진을 읽지 못했어요. 다시 찍고 질문해 주세요.';
+      return;
+    }
+    var api = (typeof RK_AI_URL === 'string' ? RK_AI_URL : 'https://rekka-ai-proxy.mokis6440.workers.dev') + '/api/vision';
+    fetch(api, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+      body: JSON.stringify({ image: dataUrl, mode: 'ask', q: qq })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (waitB && waitB.parentNode) waitB.parentNode.removeChild(waitB);
+      var ans = (j && j.ok && j.result) ? String(j.result.answer || '').trim() : '';
+      if (!ans) {
+        var fail = '답을 받지 못했어요. 잠시 뒤 다시 질문해 주세요.';
+        if (camBox) camBox.textContent = '❓ ' + qq + '\n' + fail;
+        try { addBub('ai', '❓ ' + qq + '\n' + fail); } catch (eF) {}
+        try { rkVisionSpeak(fail); } catch (eF2) {}
+        return;
+      }
+      var txt = '❓ ' + qq + '\n💬 ' + ans;
+      if (camBox) camBox.textContent = txt;
+      try { addBub('ai', txt); } catch (eB) {}
+      rkVisionRemember(txt, { answer: ans }, 'ask', ans);
+      rkVisionSpeak(ans);
+    })['catch'](function () {
+      if (waitB && waitB.parentNode) waitB.parentNode.removeChild(waitB);
+      var fail = '인터넷 연결이 원활하지 않아 답을 받지 못했어요.';
+      if (camBox) camBox.textContent = '❓ ' + qq + '\n' + fail;
+      try { addBub('ai', '❓ ' + qq + '\n' + fail); } catch (eC) {}
+    });
+  });
+  return true;
 }
 
 function rkCamSendRoom() {
@@ -32709,7 +33158,11 @@ function rkCamVoiceHint(msg) {
   var recOn = (recSt === 'recording');
   var paused = (recSt === 'paused');
   var s = '';
-  if (rkCamRegLive() && !rkCam.shot) s = '준비되면 말씀하세요 — “사진 찍어”·“찰칵”·“촬영해”·“스캔해”·“됐어”처럼 편한 말로 바로 찍힙니다';
+  if (rkCamRegLive() && !rkCam.shot) {
+    s = rkCamVoice.ready
+      ? '🎤 지금 말씀하세요! 어떤 걸 도와드릴까요? — “사진 찍어”·“찰칵”·“촬영해”처럼 말하면 바로 찍힙니다'
+      : '⏳ 마이크 준비 중… 이어서 바로 듣겠습니다';
+  }
   else if (!rkCamVoice.on) s = rkCamVoice.note || '🎤 음성을 켜면 “촬영”·“오케이”·“닫아”·“뒤로”로도 조작해요';
   else if (rkCam.shot) s = '“분석”은 AI 판독 · “보내”·“전송”은 상황실 · “삭제”·“다시 찍어”는 재촬영 · “닫아”는 닫기';
   else if (paused) s = '“계속”·“이어서”로 이어 찍고, “정지”로 마무리해요';
@@ -32721,6 +33174,36 @@ function rkCamVoiceHint(msg) {
   el.textContent = s;
 }
 
+/* v520 — 마이크가 실제로 열린 순간(onstart)에 배지를 '듣는 중'으로 바꾸고,
+   1.2초 동안 말이 없으면 짧게 인사한다(사용자가 말하기 시작하면 즉시 멈춘다). */
+var rkCamGreetT = null;
+function rkCamVoiceReady(on) {
+  rkCamVoice.ready = !!on;
+  var btn = rkCamEl('cam-vbtn');
+  if (btn && rkCamVoice.on) {
+    btn.classList.toggle('on', true);
+    btn.setAttribute('aria-pressed', 'true');
+    btn.textContent = on ? '🎤 듣는 중 · 지금 말씀하세요' : '⏳ 마이크 준비 중…';
+  }
+  try { rkCamVoiceHint(''); } catch (e) {}
+}
+function rkCamGreetClear() {
+  if (rkCamGreetT) { try { clearTimeout(rkCamGreetT); } catch (e) {} rkCamGreetT = null; }
+}
+function rkCamGreetArm() {
+  rkCamGreetClear();
+  rkCamGreetT = setTimeout(function () {
+    rkCamGreetT = null;
+    try {
+      if (!rkCamVoice.on || !rkCamIsOpen()) return;
+      if (rkCam.shot) return;
+      if (rkCamVoice.greeted) return;
+      rkCamVoice.greeted = 1;
+      if (rkCamSilenceSince && (Date.now() - rkCamSilenceSince) < 900) return;   /* 방금 말이 들렸으면 인사 안 함 */
+      if (typeof speak === 'function') speak('어떤 걸 도와드릴까요? 말씀하시면 듣고 알려 드릴게요.', 'ko');
+    } catch (e) {}
+  }, 1200);
+}
 function rkCamVoiceFlash(txt) {
   rkCamVoiceHint('🎤 “' + String(txt || '').replace(/\s+/g, ' ').trim().slice(0, 24) + '” 들었어요');
   setTimeout(function () { if (rkCamIsOpen()) rkCamVoiceHint(''); }, 1700);
@@ -32738,6 +33221,8 @@ function rkCamVoiceStopRec() {
 }
 function rkCamVoiceStop() {
   rkCamVoice.on = false;
+  try { rkCamGreetClear(); } catch (eG2) {}
+  rkCamVoice.ready = false;
   if (rkCamVoice.timer) { clearTimeout(rkCamVoice.timer); rkCamVoice.timer = null; }
   if (rkCamVoice.wd) { clearInterval(rkCamVoice.wd); rkCamVoice.wd = null; }
   if (rkCamVoice.hearT) { clearTimeout(rkCamVoice.hearT); rkCamVoice.hearT = null; }
@@ -32766,9 +33251,17 @@ function rkCamVoiceStart() {
   rec.interimResults = true;
   rec.continuous = true;
   rec.maxAlternatives = 1;
-  rec.onstart = function () { if (sid !== rkCamVoice.sid) return; rkCamVoice.fails = 0; };
+  rec.onstart = function () {
+    if (sid !== rkCamVoice.sid) return;
+    rkCamVoice.fails = 0;
+    try { rkCamVoiceReady(true); } catch (eR0) {}
+    try { if (rkCamIsOpen() && !rkCam.shot) rkCamVoiceHint(''); } catch (eR1) {}
+    try { rkCamGreetArm(); } catch (eR2) {}
+  };
   rec.onresult = function (ev) {
     if (sid !== rkCamVoice.sid) return;
+    /* v520 — 사용자가 말하기 시작하면 첫 인사(1.2초)는 취소하고, 읽고 있던 소리도 바로 멈춘다 */
+    try { rkCamGreetClear(); } catch (eG1) {}
     var fin = '', itr = '';
     try {
       for (var i = ev.resultIndex; i < ev.results.length; i++) {
@@ -32780,6 +33273,11 @@ function rkCamVoiceStart() {
     } catch (e) {}
     if (fin || itr) {
       rkCamTouch();
+      try {
+        var _heard = String(fin || itr).replace(/\s+/g, '');
+        if (_heard.length >= 2) { rkCamSilenceSince = 0; stopSpeaking(); }
+        else rkCamSilenceSince = Date.now();
+      } catch (eSp) {}
       rkCamHear(fin || itr);
       rkCamVoiceHeard(fin || itr);
     }
@@ -32948,6 +33446,8 @@ function rkWmCmd(t) {
 function rkCamVoiceCmd(txt) {
   var s = String(txt || '').toLowerCase().replace(/[^가-힣a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!s) return '';
+  /* v520 — "어"·"음"·"네" 같은 짧은 추임새는 질문으로 오해하지 않는다 */
+  if (/^(어|음|아|네|예|응|오|어어|음음|아아|그|저|뭐|흠)$/.test(s.replace(/\s+/g, ''))) return '';
   var w = ' ' + s + ' ';
   var has = function (rx) { return rx.test(w); };
   var recSt = rkCam.rec ? rkCam.rec.state : '';
@@ -32962,6 +33462,10 @@ function rkCamVoiceCmd(txt) {
   /* v80(#음성 첫화면) — "첫 화면"·"초기화면"·"메인화면"·"전체 닫기"는 카메라를 닫고 첫 화면으로.
      음성인식이 비틀어 놓은 "차타면"·"첫타면"도 같은 뜻으로 받는다(공백 제거 후 비교). */
   var camFlat = s.replace(/\s+/g, '');
+  /* v520 — "말로 알려줘"·"읽어 줘"·"내용 알려줘"·"뭔지 알려줘"·"결과 알려줘"·"설명해 줘"·
+     "무슨 내용이야"·"뭐라고 나왔어" — 방금 분석 결과를 소리로 읽어 준다(없으면 사진 분석부터). */
+  if (/(말로알려|말로해|말로말해|말로설명|내용알려|뭔지알려|결과알려|설명해|읽어줘|읽어|소리내|들려줘|들려|음성으로|무슨내용|뭐라고나왔|뭐나왔|어떻게나왔)/.test(camFlat)
+      && !/(보내|전송|저장|삭제|지워|닫|꺼)/.test(camFlat)) return 'read';
   if (/(첫화면|첫화명|첫화연|첫하면|촛화면|첬화면|초기화면|초기화명|초기화|초기상태|리셋|메인화면|메인화명|홈화면|홈화명|첫페이지|차타면|첫타면|첫면|처음화면)/.test(camFlat)) return 'home';
   if (/(전체닫기|전부닫기|모두닫기|다닫기|싹닫기|전체닫아|모두닫아|이전화면|이전화명|이전으로|뒤로가기|뒤로가)/.test(camFlat)) return 'home';
   /* v505 — 용도 전환: "사고 모드"·"차량 모드" / "간판 모드"·"사물 모드" / "문서 모드"·"등록증 모드" / "번역 모드" / "자동 모드"·"만능 모드" */
@@ -32987,9 +33491,18 @@ function rkCamVoiceCmd(txt) {
     /* v519(#61408) — 찍은 사진을 두고 "분석"·"분석해 줘"·"판독"·"알아봐"·"이거 뭐야"·"번역해"·"문의"라고 하면
        AI 판독(rkCamAskPhoto)으로 바로 넘어간다. 사진 분석 문의 버튼과 같은 동작이다. */
     var shotFlat = s.replace(/\s+/g, '');
+    /* v520 — "말로 알려줘"·"읽어 줘"·"내용 알려줘" 등은 방금 결과를 소리로 읽는다 */
+    if (/(말로알려|말로해|말로말해|말로설명|내용알려|뭔지알려|결과알려|설명해|읽어줘|읽어|소리내|들려줘|들려|음성으로|무슨내용|뭐라고나왔|뭐나왔|어떻게나왔)/.test(shotFlat)
+        && !/(보내|전송|저장|삭제|지워|닫|꺼)/.test(shotFlat)) return 'read';
     if (/(분석|판독|사진분석|알아봐|알아보|봐줘|물어봐|문의|번역|통역|뭐야|뭔지|무엇인지)/.test(shotFlat)) return 'ask';
     if (has(/(^|\s)(삭제|지워|지우|지움|버려|폐기|잘못|다시|재촬영|새로|또|한번더|취소|아니|오케이|오케|ok|okay)(\s|$)/)) return 'retake';
     if (has(RK_CAM_CLOSE_RX)) return 'close';
+    /* v520 — 그 밖의 질문·요청("이거 얼마야?", "어디 쓰는 거야?", "고장인가?", "번역해줘" …)은
+       방금 찍은 사진과 함께 그대로 AI에게 물어 답을 말로 읽어 준다. 짧은 추임새는 위에서 걸러졌다. */
+    var qRaw = String(txt || '').replace(/\s+/g, ' ').trim();
+    if (qRaw.length >= 2 && /(\?|？)|(얼마|어디|언제|누구|왜|어떻게|무엇|뭐|뭔|고장|이상|가능|될까|되나|맞아|인가|이야|나요|까요|알려|설명|비교|추천|차이|용도|쓰는|사용|번역|통역|줘|해|봐)/.test(shotFlat)) {
+      return 'askq';
+    }
     return '';
   }
   /* ② 닫기 — "닫아" · "꺼" · "취소" */
@@ -33019,6 +33532,7 @@ function rkCamVoiceCmd(txt) {
     if (((/찍|촬영|스캔|찰칵|컷|사진/).test(vfFlat) && (/(분석|판독|알아봐|알아보|번역|통역)/).test(vfFlat))
         || /^(이거|이것|사진)?(분석|판독)(해|해줘|좀|해봐|해주세요)?$/.test(vfFlat)) {
       rkCamVoice.autoAsk = true;
+      window._rkCamVoiceAskAt = Date.now();
       return 'shoot';
     }
   }
@@ -33062,12 +33576,29 @@ function rkCamVoiceHeard(txt) {
     rkCamVoiceHint('🕒 “타임마크 켜” 또는 “타임마크 꺼”라고 말해 주세요 — 카메라는 그대로 둘게요.');
     return;
   }
+  /* v520 — "말로 알려줘"·"읽어 줘"·"내용 알려줘" — 방금 분석 결과를 소리로 읽는다 */
+  if (cmd === 'read') {
+    rkCamVoice.last = now;
+    rkCamVoiceFlash(txt);
+    try { rkVisionReadAloud(); } catch (eR) {}
+    return;
+  }
+  /* v520 — "이거 얼마야?"·"고장인가?" 같은 질문은 사진과 함께 AI에게 그대로 물어 답을 읽어 준다 */
+  if (cmd === 'askq') {
+    rkCamVoice.last = now;
+    rkCamVoiceFlash(txt);
+    if (!rkCam.shot) { rkCamVoiceHint('먼저 사진을 찍은 뒤 질문해 주세요.'); return; }
+    if (rkCam.shot.kind !== 'photo') { rkCamVoiceHint('사진으로 다시 찍은 뒤 질문해 주세요.'); return; }
+    try { rkCamAskPhotoQ(String(txt || '').trim()); } catch (eQ) {}
+    return;
+  }
   /* v519(#61408) — 미리보기에서 "분석해 줘" — AI 판독(rkCamAskPhoto)을 바로 실행한다 */
   if (cmd === 'ask') {
     rkCamVoice.last = now;
     rkCamVoiceFlash(txt);
     if (!rkCam.shot) { rkCamVoiceHint('먼저 사진을 찍은 뒤 “분석해 줘”라고 말해 주세요.'); return; }
     if (rkCam.shot.kind !== 'photo') { rkCamVoiceHint('AI 분석은 사진만 할 수 있어요 — 사진으로 다시 찍어 주세요.'); return; }
+    window._rkCamVoiceAskAt = Date.now();
     try { rkCamAskPhoto(); } catch (e) {}
     return;
   }
@@ -40711,6 +41242,7 @@ function rkCloseOtherSheets(keep) {
   try { if (keep !== 'rkl' && window.rkLocHide) rkLocHide(); } catch (e) {}
   try { if (keep !== 'feedback') { var fbs = document.getElementById('rk-fb-sheet'); if (fbs) fbs.hidden = true; } } catch (e) {}
   try { if (keep !== 'fleet') { var fls = document.getElementById('rk-fleet-sheet'); if (fls) fls.hidden = true; } } catch (e) {}
+  try { if (keep !== 'group' && window.rkGrpClose) rkGrpClose(true); } catch (eGrp) {}
   try { if (keep !== 'admin') { var ads = document.getElementById('admin-sheet'); if (ads) ads.hidden = true; } } catch (e) {}
   try { if (keep !== 'dsp') { var dss = document.getElementById('dsp-sheet'); if (dss) dss.hidden = true; } } catch (eDsp) {}
 }
@@ -42733,6 +43265,51 @@ function respond(text) {
       }
     }
   } catch (e518r) {}
+
+  /* ══ v520 — 👨‍👩‍👧‍👦 가족·모임 안심 위치 · 🔌 ERP 위치 연동 (자연어 변형 모두) ══
+     "가족 위치", "가족 위치 켜줘", "모임 만들어줘", "가족 안심", "친구 위치", "부모님 어디",
+     "약속 장소", "위치 공유 꺼줘", "ERP", "물류 연동 API" … 되묻지 않고 그 화면을 연다. */
+  try {
+    var _v520s = String(text || '').replace(/\s+/g, '');
+    var _v520Who = /(가족|모임|친구|부모님|엄마|아빠|아들|딸|동호회|일행|약속|와이프|남편|아내|집사람)/;
+    var _v520What = /(위치|지도|안심|어디|찾아|공유|초대|모여|도착|장소|그룹)/;
+    var _v520Hit = /(가족위치|가족안심|가족지도|가족찾기|가족어디|가족모임|모임위치|모임지도|모임안심|모임만들|모임초대|친구위치|친구찾|그룹위치|위치공유|안심위치|약속장소|안심귀가|귀가확인)/.test(_v520s)
+      || (_v520Who.test(_v520s) && _v520What.test(_v520s));
+    if (_v520Hit && !/(이용약관|개인정보)/.test(_v520s)) {
+      if (/(꺼|끄|중지|멈춰|정지)/.test(_v520s) && /(위치|공유)/.test(_v520s)) {
+        awaiting = '';
+        try { grpStopShare(true); } catch (e520off) {}
+        addBub('ai', '🔴 가족·모임 위치 공유를 껐습니다.\n내 위치는 더 이상 전송되지 않고, 모임원 지도에서도 내 좌표가 사라집니다. 다시 켜려면 “가족 위치 켜줘”라고 말씀하세요.');
+        return;
+      }
+      if (!/(닫|그만|지워|삭제)/.test(_v520s)) {
+        awaiting = '';
+        var _v520Meet = /(약속|장소|도착)/.test(_v520s);
+        var _v520Make = /(만들|개설|새로|초대)/.test(_v520s) && !rkGrp.room;
+        var _v520On = /(켜|켜줘|보내|공유)/.test(_v520s);
+        try { rkGrpOpen(); } catch (e520o) {}
+        setTimeout(function () {
+          try {
+            if (_v520Meet) rkGrpOpenMeet();
+            else if (_v520Make) { var _i = grpE('gls-name'); if (_i) _i.focus(); }
+            else if (_v520On && rkGrp.room && !rkGrp.on) rkGrpToggleShare();
+          } catch (e520t) {}
+        }, 430);
+        addBub('ai', _v520Meet
+          ? '🏁 가족·모임 안심 위치를 열었습니다.\n약속 장소를 검색하거나 [🗺️ 지도에서 찍기]로 정하면, 모임원마다 남은 거리(km)와 ✅ 도착·🏃 곧 도착을 보여 드립니다.'
+          : (_v520Make
+            ? '👨‍👩‍👧‍👦 가족·모임 안심 위치를 열었습니다.\n방 이름(예: 우리 가족)을 넣고 [🏠 방 만들기]를 누르면 6자리 코드와 초대 링크가 생깁니다. 링크를 단톡방에 붙여 보내세요.'
+            : '👨‍👩‍👧‍👦 가족·모임 안심 위치를 열었습니다.\n방을 만들었으면 [🔗 초대 링크 복사]로 가족에게 보내고, 가족은 링크에서 이름만 넣고 [📍 위치 공유 켜기]를 누르면 20초마다 지도에 나옵니다.'));
+        return;
+      }
+    }
+    if (/(erp|이피알|이알피|연동api|위치api|위치연동|물류연동|api연동|기사위치api|실시간위치api|위치정보api|erp연동)/.test(_v520s)) {
+      awaiting = '';
+      try { rkErpOpen(); } catch (e520e) {}
+      addBub('ai', '🔌 위치기반 ERP 연동 API 안내를 열었습니다.\nGET /api/fleet/locations?key=4984&comp=회사코드 한 줄로 소속 기사 이름·차량번호·위도/경도·수신 시각·출동 상태를 JSON으로 받아 갑니다. 관리자 키를 넣으면 [🔌 ERP] 탭에서 cURL·JavaScript 예제를 복사할 수 있습니다.');
+      return;
+    }
+  } catch (e520) {}
   var low = text.toLowerCase().replace(/\s+/g, ' ');
   /* v496 — 사용설명서·사용방법·이용방법 열어줘 → 화면 중앙 12개 타일 패널 */
   try {
@@ -44329,7 +44906,12 @@ var ASK_HINTS = [
   '글로문의) 정비업체 차량 전송',
   '글로문의) 내 이용 기록',
   '글로문의) 내 출동 기록',
-  '글로문의) 매송 경유 청북 거리'
+  '글로문의) 매송 경유 청북 거리',
+  /* v520 — 가족·모임 안심 위치 · ERP 연동 */
+  '글로문의) 가족 위치',
+  '글로문의) 모임 안심 위치',
+  '글로문의) 약속 장소 도착',
+  '글로문의) ERP 위치 연동'
 ];
 /* v503 — 고정된 앞부분 뒤에 실제 타자 치듯 한 글자씩 써지고 지워지는 한 단어
    — ' 열어줘' · ' 알려줘' · ' 찾아줘' · ' 접수해줘' 처럼 자연스럽게 이어지는 끝말 */
@@ -47078,7 +47660,11 @@ function openAdminSheet() {
   if (lock) lock.hidden = !!k;
   if (body) body.hidden = !k;
   if (ref) ref.hidden = !k;
-  if (k) admLoad();
+  if (k) {
+    var lm0 = custE('adm-lock-msg'); if (lm0) lm0.textContent = '';
+    if (window._rkErpWant) { window._rkErpWant = false; try { admTab('erp'); } catch (eErp) { admLoad(); } }
+    else admLoad();
+  }
 }
 function closeAdminSheet() {
   var box = custE('admin-sheet');
@@ -47088,11 +47674,58 @@ function admLogout() {
   try { localStorage.removeItem(ADM_KEY_LS); } catch (e) {}
   openAdminSheet();
 }
+/* v520 — '４９８４' · '4 9 8 4' · '4984-' 처럼 들어와도 숫자만 남긴다 */
+function rkDigits(v) {
+  return String(v == null ? '' : v)
+    .replace(/[\uFF10-\uFF19]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+    .replace(/[^0-9]/g, '');
+}
+try { window.rkDigits = rkDigits; } catch (eD) {}
+/* v520 — 👁️ 비밀번호 보기/숨기기. 관리자 키·관제 PIN 을 4984 로 정확히 넣었는지 눈으로 확인한다. */
+function rkEyeToggle(inpId, btn) {
+  var inp = document.getElementById(inpId);
+  if (!inp) return false;
+  var masked = (inp.type === 'password');
+  if (masked) {
+    /* 가려진 상태 → 그대로 보여 준다 (원래 tel 이면 tel 로 되돌린다) */
+    inp.type = inp.getAttribute('data-eye-tel') === '1' ? 'tel' : 'text';
+  } else {
+    if (inp.type === 'tel') inp.setAttribute('data-eye-tel', '1');
+    inp.type = 'password';
+  }
+  var shown = (inp.type !== 'password');
+  if (btn) {
+    btn.textContent = shown ? '🙈' : '👁️';
+    btn.setAttribute('aria-label', shown ? '비밀번호 가리기' : '비밀번호 보기');
+    btn.setAttribute('aria-pressed', shown ? 'true' : 'false');
+    btn.setAttribute('title', shown ? '눌러서 가리기' : '눌러서 입력한 값 보기');
+  }
+  try { inp.focus(); var v = inp.value; inp.value = ''; inp.value = v; } catch (e) {}
+  return shown;
+}
+try { window.rkEyeToggle = rkEyeToggle; } catch (eEye) {}
+/* v520 — 저장된 관리자 키가 서버에서 거부(401)되면 키를 지우고 4984 입력창을 다시 띄운다.
+   (처음에 저장된 옛 키·비밀키가 남아 '관리자 창이 안 열리는' 문제를 자동으로 되돌린다) */
+function admExpire() {
+  try { localStorage.removeItem(ADM_KEY_LS); } catch (e) {}
+  try { window._rkErpWant = false; } catch (e1) {}
+  var box = custE('admin-sheet'); if (box) box.hidden = false;
+  var lock = custE('adm-lock'), body = custE('adm-body'), ref = custE('adm-ref-btn'), msg = custE('adm-lock-msg');
+  if (lock) lock.hidden = false;
+  if (body) body.hidden = true;
+  if (ref) ref.hidden = true;
+  var list = custE('adm-list'); if (list) list.innerHTML = '';
+  if (msg) msg.innerHTML = '저장된 관리자 키가 만료되었습니다. <b>4984</b>를 다시 넣고 [열기]를 눌러 주세요.';
+  try { var inp = custE('adm-key-inp'); if (inp) { inp.value = ''; } } catch (e2) {}
+  try { setToast('관리자 키가 만료되어 잠금 화면으로 돌아왔습니다. 4984를 넣어 주세요.'); } catch (e3) {}
+}
 function admUnlock() {
   var inp = custE('adm-key-inp'), msg = custE('adm-lock-msg');
   var val = String(inp && inp.value || '').trim();
-  if (!val) { if (msg) msg.textContent = '관리자 키를 입력해 주세요.'; return; }
-  /* v518 — 대표님은 모든 관리자 화면을 4984 하나로 연다(비밀키·4984 둘 다 통과) */
+  /* v520 — 눈 버튼으로 보이는 값에 공백·하이픈·전각 숫자가 섞여도 4984 로 통과시킨다 */
+  var valNum = rkDigits(val);
+  if (!val) { if (msg) msg.textContent = '관리자 키를 입력해 주세요. (대표님 키는 4984)'; return; }
+  if (valNum === '4984') { val = '4984'; }
   if (val === '4984') {
     try { localStorage.setItem(ADM_KEY_LS, val); } catch (e0) {}
     if (msg) msg.textContent = '';
@@ -47117,26 +47750,143 @@ function admUnlock() {
 }
 function admTab(which) {
   admState.tab = which || 'tip';
-  var ts = ['tip', 'prt', 'dsp'];
+  var ts = ['tip', 'prt', 'dsp', 'erp'];
   for (var i = 0; i < ts.length; i++) {
     var b = custE('adm-t-' + ts[i]);
     if (b) b.classList.toggle('on', ts[i] === admState.tab);
   }
   admLoad();
 }
+
+/* ══ v520 🔌 ERP 실시간 위치 API — 물류사·법인 시스템이 직접 당겨 가는 주소 ═══════
+   GET https://rekka-fleet.mokis6440.workers.dev/api/fleet/locations?key=4984&comp=회사코드
+   → 소속 기사 ID·이름·차량번호·위도/경도·수신 시각·출동 상태를 JSON 으로 돌려준다. */
+var ADM_ERP_EP = 'https://rekka-fleet.mokis6440.workers.dev/api/fleet/locations';
+var ADM_ERP_COMP = '';
+function admErpUrl(comp) {
+  return ADM_ERP_EP + '?key=' + encodeURIComponent(admKey() || '4984') + '&comp=' + encodeURIComponent(comp || '{회사코드}');
+}
+/* 화면에 보여 줄 때는 {회사코드} 를 글자 그대로 (복사용 주소는 admErpUrl) */
+function admErpUrlShow(comp) {
+  return ADM_ERP_EP + '?key=' + (admKey() || '4984') + '&comp=' + (comp || '{회사코드}');
+}
+function admErpRender(list) {
+  ADM_ERP_COMP = (ADM_ERP_COMP || '').replace(/[^A-Za-z0-9_-]/g, '');
+  var comp = ADM_ERP_COMP;
+  list.innerHTML =
+      '<div class="adm-erp">'
+    + '<div class="adm-erp-h"><b>🔌 ERP 실시간 위치 API</b>'
+    + '<span>물류사·법인 ERP에 아래 주소 <b>한 줄</b>만 넣으면, 우리 회사 소속 기사님들의 <b>이름·차량번호·위도/경도·수신 시각·출동 상태</b>를 JSON으로 받아 갑니다. 위치는 기사 폰이 <b>위치공유 ON</b>일 때만, 20초 주기로 갱신됩니다.</span></div>'
+    + '<span class="adm-erp-url">GET ' + admErpUrlShow('') + '</span>'
+    + '<div class="adm-erp-row"><input id="adm-erp-comp" type="text" maxlength="24" placeholder="회사코드 (예: HANJIN01)" value="' + comp.replace(/"/g, '') + '" autocomplete="off"><button type="button" onclick="admErpRun()">🔎 지금 조회</button></div>'
+    + '<div id="adm-erp-out" style="display:flex;flex-direction:column;gap:6px;"></div>'
+    + '<div class="adm-erp-h" style="background:#fff;"><b>📋 붙여 넣기 예제</b>'
+    + '<span>아래 두 예제 중 편한 것을 그대로 복사해 ERP 담당자에게 주세요. 회사코드만 우리 회사 것으로 바꾸면 됩니다.</span></div>'
+    + '<span class="adm-erp-code">curl -s "' + admErpUrlShow(comp) + '"</span>'
+    + '<div class="gls-row" style="display:flex;gap:6px;">'
+    + '<button type="button" class="gls-btn go" onclick="admErpCopy(\'curl\')">📋 cURL 복사</button>'
+    + '<button type="button" class="gls-btn go" onclick="admErpCopy(\'fetch\')">📋 JavaScript 복사</button>'
+    + '<button type="button" class="gls-btn" onclick="admErpCopy(\'url\')">📋 주소 복사</button>'
+    + '</div>'
+    + '<span class="adm-erp-code">fetch("' + admErpUrlShow(comp) + '")\n'
+    + '  .then(function (r) { return r.json(); })\n'
+    + '  .then(function (d) {\n'
+    + '    d.items.forEach(function (it) {\n'
+    + '      console.log(it.name, it.vehicle_no, it.lat, it.lng, it.status);\n'
+    + '    });\n'
+    + '  });</span>'
+    + '<div class="adm-erp-h" style="background:#f8fafc;border-color:#e2e8f0;"><b style="color:#0f172a;">응답(JSON) 예시</b>'
+    + '<span class="adm-erp-code" style="background:#f1f5f9;color:#0f172a;">'
+    + '{\n  "ok": true,\n  "company": { "code": "HANJIN01", "name": "한진물류" },\n  "count": 2, "sharing": 1,\n'
+    + '  "items": [\n    { "driver_id": "DRV-82가0291", "name": "이기사", "vehicle_no": "82가0291",\n'
+    + '      "lat": 37.3345, "lng": 126.8636, "received_at": "2026-12-12 10:17:59",\n'
+    + '      "age_min": 0, "sharing": true, "status": "출동중" }\n  ]\n}'
+    + '</span></div>'
+    + '<p class="gls-note">🔒 이 주소는 관리자 키(key)와 회사코드가 모두 맞아야 열립니다. ERP 담당자에게는 <b>우리 회사코드</b>만 알려 주고, 키는 렉카연대에서 따로 전달하세요.</p>'
+    + '</div>';
+}
+function admErpCopy(kind) {
+  var comp = (custE('adm-erp-comp') && String(custE('adm-erp-comp').value || '').trim()) || ADM_ERP_COMP || '{회사코드}';
+  var url = admErpUrl(comp);
+  var txt = kind === 'curl' ? ('curl -s "' + url + '"')
+    : (kind === 'fetch' ? ('fetch("' + url + '")\n  .then(function (r) { return r.json(); })\n  .then(function (d) {\n    d.items.forEach(function (it) {\n      console.log(it.name, it.vehicle_no, it.lat, it.lng, it.status);\n    });\n  });')
+      : url);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { setToast('📋 복사했습니다. ERP 담당자에게 붙여 넣으세요.'); },
+        function () { admErpCopyFallback(txt); });
+      return;
+    }
+  } catch (e) {}
+  admErpCopyFallback(txt);
+}
+function admErpCopyFallback(txt) {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    setToast('📋 복사했습니다. ERP 담당자에게 붙여 넣으세요.');
+  } catch (e) { setToast('복사가 막혔습니다. 주소를 길게 눌러 복사해 주세요.'); }
+}
+function admErpRun() {
+  var inp = custE('adm-erp-comp'), out = custE('adm-erp-out');
+  var comp = String(inp && inp.value || '').replace(/[^A-Za-z0-9_-]/g, '').toUpperCase();
+  if (!comp) { setToast('회사코드를 넣어 주세요. 예) HANJIN01'); if (inp) inp.focus(); return; }
+  ADM_ERP_COMP = comp;
+  if (out) out.innerHTML = '<div style="padding:10px;text-align:center;color:#64748b;font-weight:800;font-size:12px;">불러오는 중…</div>';
+  fetch(ADM_ERP_EP + '?key=' + encodeURIComponent(admKey()) + '&comp=' + encodeURIComponent(comp), { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!out) return;
+      if (!d || !d.ok) {
+        out.innerHTML = '<div style="padding:10px;text-align:center;color:#be123c;font-weight:800;font-size:12px;">'
+          + (d && d.error === 'no_company' ? '회사코드 ' + comp + ' 를 찾지 못했습니다.' : '조회하지 못했습니다. 잠시 뒤 다시 시도해 주세요.') + '</div>';
+        return;
+      }
+      var h = '<div style="font-size:11.5px;font-weight:900;color:#0f766e;">🏢 ' + (d.company && d.company.name ? d.company.name : comp)
+        + ' · 차량 ' + (d.count || 0) + '대 · 수신 ' + (d.sharing || 0) + '대</div>';
+      (d.items || []).forEach(function (it) {
+        h += '<div class="adm-erp-item"><b>🚚 ' + (it.vehicle_no || '') + (it.name ? ' · ' + it.name : '') + '</b>'
+          + '<span>' + (it.status || '대기') + ' · ' + (it.sharing ? '🟢 수신 중' : '🔴 꺼둠')
+          + (it.lat != null ? (' · ' + Number(it.lat).toFixed(5) + ', ' + Number(it.lng).toFixed(5)) : ' · 좌표 없음')
+          + (it.received_at ? (' · ' + it.received_at) : '') + '</span></div>';
+      });
+      out.innerHTML = h;
+    })['catch'](function () {
+      if (out) out.innerHTML = '<div style="padding:10px;text-align:center;color:#be123c;font-weight:800;font-size:12px;">인터넷 연결을 확인해 주세요.</div>';
+    });
+}
+function rkErpOpen() {
+  try {
+    window._rkErpWant = true;
+    if (typeof openAdminSheet === 'function') openAdminSheet();
+    if (typeof admKey === 'function' && admKey()) { try { admTab('erp'); } catch (e) {} }
+    else setToast('🔌 ERP 실시간 위치 API — 관리자 키(대표님 PIN)를 넣으면 바로 안내가 열립니다.');
+  } catch (e2) {}
+  return true;
+}
+window.admErpRender = admErpRender; window.admErpRun = admErpRun; window.admErpCopy = admErpCopy; window.rkErpOpen = rkErpOpen; window.admExpire = admExpire;
 function admEsc(s) {
   return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 function admLoad() {
   var k = admKey(), list = custE('adm-list');
   if (!k || !list) return;
+  var tabNow = admState.tab;
+  if (tabNow === 'erp') { admErpRender(list); return; }
   list.innerHTML = '<div style="padding:16px;text-align:center;color:#64748b;font-weight:800;">불러오는 중…</div>';
   var ep = admState.tab === 'prt' ? '/api/partner/list'
          : (admState.tab === 'dsp' ? '/api/fleet/history?kind=dsp&limit=50' : '/api/tip/list');
   var sep = ep.indexOf('?') >= 0 ? '&' : '?';
-  fetch('https://rekka-fleet.mokis6440.workers.dev' + ep + sep + 'key=' + encodeURIComponent(k))
-    .then(function (r) { return r.json(); })
+  fetch('https://rekka-fleet.mokis6440.workers.dev' + ep + sep + 'key=' + encodeURIComponent(k), { cache: 'no-store' })
+    .then(function (r) {
+      /* v520 — 저장해 둔 옛 관리자 키가 만료·변경됐으면(401) 바로 잠금 화면으로 되돌린다 */
+      if (r.status === 401 || r.status === 403) { admExpire(); return null; }
+      return r.json();
+    })
     .then(function (d) {
+      if (!d) return;
+      if (admState.tab !== tabNow) return;   /* v520 — 탭을 바꾼 뒤 늦게 온 옛 목록이 덮어쓰지 않게 */
       var items = (d && d.items) ? d.items : [];
       if (!items.length) {
         list.innerHTML = '<div style="padding:18px;text-align:center;color:#94a3b8;font-weight:800;">아직 접수된 내역이 없습니다.</div>';
@@ -47170,6 +47920,7 @@ function admLoad() {
       }
       list.innerHTML = html;
     })['catch'](function () {
+      if (admState.tab !== tabNow) return;
       list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">불러오기에 실패했습니다.</div>';
     });
 }
@@ -54431,7 +55182,8 @@ function closeDispatchAdmin() {
 }
 function dspUnlock() {
   var inp = dspEl('dsp-pin-inp'), msg = dspEl('dsp-lock-msg');
-  var pin = String((inp && inp.value) || '').replace(/[^0-9]/g, '');
+  /* v520 — 공백·전각 숫자(４９８４)도 숫자만 남겨 4984 로 통과시킨다 */
+  var pin = rkDigits(inp && inp.value);
   if (pin.length < 4) { if (msg) msg.textContent = 'PIN 4자리를 넣어 주세요.'; return; }
   if (msg) msg.textContent = '확인 중…';
   fetch(RK_AI_URL + '/api/admin/dispatch/login', {
@@ -54458,14 +55210,31 @@ function dspLogout() {
   if (lock) lock.hidden = false;
   if (main) main.hidden = true;
 }
+/* v520 — 저장된 관제 열쇠가 거부(401)되면 토큰을 지우고 PIN 입력창을 다시 띄운다 */
+function dspExpire() {
+  try { localStorage.removeItem(RK_DSP_TOK); } catch (e) {}
+  if (rkDsp.timer) { try { clearInterval(rkDsp.timer); } catch (e1) {} rkDsp.timer = 0; }
+  var sh = dspEl('dsp-sheet'); if (sh) sh.hidden = false;
+  var lock = dspEl('dsp-lock'), main = dspEl('dsp-main'), msg = dspEl('dsp-lock-msg');
+  if (lock) lock.hidden = false;
+  if (main) main.hidden = true;
+  if (msg) msg.innerHTML = '저장된 관제 열쇠가 만료되었습니다. 관리자 PIN을 다시 넣고 [🔓 관제 열기]를 눌러 주세요.';
+  try { var inp = dspEl('dsp-pin-inp'); if (inp) inp.value = ''; } catch (e2) {}
+  try { setToast('관제 열쇠가 만료되어 PIN 입력 화면으로 돌아왔습니다.'); } catch (e3) {}
+}
+try { window.dspExpire = dspExpire; } catch (eDE) {}
 function dspReload() {
   var t = dspTok();
   if (!t) return;
   var msg = dspEl('dsp-mapmsg');
   fetch(RK_AI_URL + '/api/admin/dispatch', { headers: { 'X-Rekka-Admin': t }, cache: 'no-store' })
-    .then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || !j.ok) {
-        if (j && j.error === 'unauthorized') { try { localStorage.removeItem(RK_DSP_TOK); } catch (e) {} dspLogout(); return; }
+    .then(function (r) {
+      if (r.status === 401 || r.status === 403) { dspExpire(); return null; }
+      return r.json();
+    }).then(function (j) {
+      if (!j) return;
+      if (!j.ok) {
+        if (j.error === 'unauthorized') { dspExpire(); return; }
         if (msg) msg.textContent = '불러오지 못했어요.';
         return;
       }
@@ -55646,7 +56415,7 @@ try { window.drvHistRender = drvHistRender; window.prtSwitchTab = prtSwitchTab; 
 /* ══ v518 — 🗂️ 메뉴판 위 시트 스택 ══════════════════════════════════
    메뉴판(#below-fold)에서 연 안내 카드·시트는 메뉴판을 끄지 않고 그 위에 겹쳐 올리고,
    안드로이드 < 는 한 번에 한 단계씩만 되돌린다(시트 → 메뉴판 → 첫 화면). */
-var RK_STACK_IDS = ['prt-benefit-sheet', 'bf-guide-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'shop-search-sheet',
+var RK_STACK_IDS = ['prt-benefit-sheet', 'bf-guide-sheet', 'group-loc-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'shop-search-sheet',
   'guide-sheet', 'rk-fleet-sheet', 'dsp-sheet', 'rkl-sheet', 'cam-sheet', 'vision-sheet', 'rk-fb-sheet', 'call-ask',
   'doc-pick-sheet', 'px-sheet', 'loc-sheet', 'tr-sheet', 'admin-sheet', 'sign-sheet', 'qimg-sheet', 'sms-to-sheet',
   'navi-sheet', 'navi-ask', 'fee-send-sheet', 'voice-fix-sheet', 'quote-open-sheet', 'place-ask', 'ton-ask', 'install-sheet'];
@@ -55683,6 +56452,687 @@ function rkStackPushSheet(id) {
   });
 })();
 try { window.rkStackPushSheet = rkStackPushSheet; } catch (eS) {}
+</script>
+<script>
+/* ══ v520 — 👨‍👩‍👧‍👦 가족·모임 안심 위치 (그룹 위치 공유 & 도착 확인) ═══════════════
+   · 방을 만들면 6자리 코드(gid)와 방장 열쇠(hkey)가 생기고, 단톡방에 붙일 초대 링크
+     (https://mokis6440-hue.github.io/rekka-24h/?grp=XXXXXX)를 복사·문자로 보낸다.
+   · 링크로 들어온 사람은 이름(별명)만 넣고 [📍 위치 공유 켜기]를 누르면 20초마다 좌표가 올라간다.
+     본인이 [🔴 끄기]를 누르거나 방을 나가면 서버에서도 즉시 지운다.
+   · 방장(방을 만든 폰)만 [모임 종료 (위치 기록 삭제)]로 방과 좌표를 모두 지울 수 있다.
+   · 약속 장소를 검색하거나 지도에서 찍으면, 모임원마다 남은 거리(km)와 도착 여부를 보여 준다. */
+var RK_GRP_LS = 'rk_grp_v520';
+var RK_GRP_API = 'https://rekka-fleet.mokis6440.workers.dev/api/group/';
+var RK_GRP_PAGE = 'https://mokis6440-hue.github.io/rekka-24h/';
+var rkGrp = {
+  room: null, join: '', meet: null, members: [], mine: { mid: '', name: '' },
+  on: false, gpsTimer: 0, pollTimer: 0, map: null, layers: null, busy: false,
+  last: '', myLat: null, myLng: null, arrived: {}, pick: false, fit: false, open: false,
+  pending: false, joinName: '', meetRows: []
+};
+function grpE(id) { return document.getElementById(id); }
+function grpEsc(t) {
+  return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function grpClock() {
+  var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+  return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+function grpLoad() {
+  try {
+    var d = JSON.parse(localStorage.getItem(RK_GRP_LS) || 'null');
+    if (d && d.room && d.room.gid) {
+      rkGrp.room = d.room;
+      rkGrp.mine = d.mine || { mid: '', name: '' };
+      rkGrp.meet = d.meet || null;
+      rkGrp.on = !!d.on;
+    }
+  } catch (e) {}
+}
+function grpSave() {
+  try {
+    localStorage.setItem(RK_GRP_LS, JSON.stringify({ room: rkGrp.room, mine: rkGrp.mine, meet: rkGrp.meet, on: rkGrp.on }));
+  } catch (e) {}
+}
+function grpMid() {
+  if (!rkGrp.mine.mid) {
+    rkGrp.mine.mid = 'm' + Date.now().toString(16).slice(-6) + Math.random().toString(16).slice(2, 10);
+  }
+  return rkGrp.mine.mid;
+}
+function grpApi(path, body) {
+  return fetch(RK_GRP_API + path, {
+    method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body || {})
+  }).then(function (r) { return r.json(); })['catch'](function () { return { ok: false, error: 'network' }; });
+}
+function grpApiGet(path) {
+  return fetch(RK_GRP_API + path, { cache: 'no-store' })
+    .then(function (r) { return r.json(); })['catch'](function () { return { ok: false, error: 'network' }; });
+}
+function grpLink(gid) { return RK_GRP_PAGE + '?grp=' + encodeURIComponent(gid || ''); }
+function grpKm(km) {
+  if (km == null || !isFinite(km)) return '';
+  if (km < 1) return Math.max(10, Math.round(km * 1000 / 10) * 10) + 'm';
+  if (km < 10) return (Math.round(km * 10) / 10) + 'km';
+  return Math.round(km) + 'km';
+}
+function grpAgo(sec) {
+  if (sec == null) return '위치 없음';
+  if (sec < 25) return '방금 수신';
+  if (sec < 60) return sec + '초 전';
+  if (sec < 3600) return Math.floor(sec / 60) + '분 전';
+  return Math.floor(sec / 3600) + '시간 전';
+}
+function grpDist(a1, o1, a2, o2) {
+  try { if (typeof haversineKm === 'function') return haversineKm(a1, o1, a2, o2); } catch (e) {}
+  var R = 6371, dLa = (a2 - a1) * Math.PI / 180, dLo = (o2 - o1) * Math.PI / 180;
+  var s = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a1 * Math.PI / 180) * Math.cos(a2 * Math.PI / 180) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+  return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+}
+
+/* ── 화면 전환 ───────────────────────────────────────────────────── */
+function grpShow(id) {
+  ['gls-home', 'gls-join', 'gls-room'].forEach(function (k) {
+    var el = grpE(k); if (el) el.hidden = (k !== id);
+  });
+}
+function rkGrpOpen(gid) {
+  var sh = grpE('group-loc-sheet');
+  if (!sh) return false;
+  try { if (typeof rkCloseOtherSheets === 'function') rkCloseOtherSheets('group'); } catch (e0) {}
+  try { if (typeof closePhotoMenu === 'function') closePhotoMenu(); } catch (e1) {}
+  grpLoad();
+  var g = String(gid || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  if (g) {
+    rkGrp.join = g;
+    rkGrp.pending = !(rkGrp.room && String(rkGrp.room.gid) === g);
+  }
+  sh.hidden = false;
+  rkGrp.open = true;
+  grpPaint();
+  if (g && rkGrp.pending) grpRoomInfo(g, true);
+  if (rkGrp.room) { grpPoll(true); }
+  setTimeout(function () {
+    try { if (rkGrp.map) rkGrp.map.invalidateSize(); } catch (e) {}
+    try { grpDrawMap(); } catch (e2) {}
+  }, 280);
+  return true;
+}
+function rkGrpOpenMeet() {
+  var ok = rkGrpOpen();
+  setTimeout(function () {
+    try {
+      if (!rkGrp.room) { setToast('먼저 방을 만들거나 초대 링크로 들어와 주세요.'); return; }
+      grpShow('gls-room');
+      var q = grpE('gls-meet-q');
+      if (q) { q.focus(); }
+      setToast('🏁 약속 장소를 검색하거나, [🗺️ 지도에서 찍기]를 누른 뒤 지도를 눌러 주세요.');
+    } catch (e) {}
+  }, 320);
+  return ok;
+}
+function rkGrpClose(silent) {
+  var sh = grpE('group-loc-sheet');
+  if (!sh || sh.hidden) return false;
+  sh.hidden = true;
+  rkGrp.open = false;
+  grpPollStop();
+  if (!silent) setToast('👨‍👩‍👧‍👦 가족·모임 위치 창을 닫았습니다.' + (rkGrp.on ? ' (위치 공유는 계속 켜져 있습니다)' : ''));
+  return true;
+}
+function grpPaint() {
+  if (rkGrp.pending) { grpJoinPane(); return; }
+  if (rkGrp.room) { grpRoomPane(); return; }
+  grpShow('gls-home');
+  try { var mn0 = grpE('gls-myname'); if (mn0 && !mn0.value && rkGrp.mine.name) mn0.value = rkGrp.mine.name; } catch (eMn) {}
+  var s = grpE('gls-sub');
+  if (s) s.innerHTML = '가족·모임끼리 <b>서로의 위치</b>를 지도에서 보고, <b>약속 장소까지 남은 거리</b>로 도착을 확인합니다. 위치는 각자 <b>[위치 공유 켜기]</b>를 누를 때만, 끄면 즉시 멈춥니다.';
+}
+function grpJoinPane() {
+  grpShow('gls-join');
+  var nm = grpE('gls-join-name'), cd = grpE('gls-join-code2');
+  var nick = grpE('gls-nick');
+  if (nm) nm.textContent = rkGrp.joinName || ((rkGrp.room && rkGrp.room.name) ? rkGrp.room.name : '초대받은 모임');
+  if (cd) cd.textContent = rkGrp.join || (rkGrp.room ? rkGrp.room.gid : '');
+  if (nick && !nick.value) { try { nick.value = rkGrp.mine.name || ''; } catch (e) {} }
+}
+function grpRoomPane() {
+  grpShow('gls-room');
+  var r = rkGrp.room || {};
+  var n = grpE('gls-room-name'), g = grpE('gls-room-gid'), inv = grpE('gls-link');
+  if (n) n.textContent = r.name || '모임';
+  if (g) g.textContent = r.gid || '';
+  if (inv) inv.textContent = grpLink(r.gid);
+  var cl = grpE('gls-close');
+  if (cl) cl.hidden = !r.hkey;
+  var s = grpE('gls-sub');
+  if (s) s.innerHTML = '아래 <b>초대 링크</b>를 단톡방에 보내면 가족·모임원이 <b>이름(별명)만 넣고</b> 들어옵니다. 위치는 각자 <b>[위치 공유 켜기]</b>를 눌러야 전송됩니다.';
+  var mn = grpE('gls-meet-name'), mc = grpE('gls-meet-clear');
+  if (mn) mn.textContent = rkGrp.meet ? (rkGrp.meet.name || '약속 장소') : '아직 없음';
+  if (mc) mc.hidden = !rkGrp.meet;
+  grpPaintShare();
+  grpRenderMembers();
+  grpDrawMap();
+}
+function grpPaintShare() {
+  var b = grpE('gls-share-btn'), st = grpE('gls-share-state');
+  if (b) {
+    b.textContent = rkGrp.on ? '🔴 위치 공유 끄기' : '📍 위치 공유 켜기';
+    b.className = 'gls-big' + (rkGrp.on ? ' off' : ' on');
+  }
+  if (st) {
+    st.innerHTML = rkGrp.on
+      ? ('🟢 <b>전송 중</b>' + (rkGrp.last ? ' — 마지막 전송 ' + grpEsc(rkGrp.last) : ' — 위치를 잡는 중…')
+        + '<br>20초마다 모임원 지도로 내 위치가 올라갑니다. 끄면 즉시 멈추고 서버에서도 지워집니다.')
+      : '🔴 <b>꺼짐</b> — 내 위치는 아무에게도 전송되지 않습니다. (다른 모임원 위치는 볼 수 있습니다)';
+  }
+}
+
+/* ── 방 만들기 / 들어가기 ───────────────────────────────────────── */
+function rkGrpNameSet(name, kind) {
+  var inp = grpE('gls-name');
+  if (inp) inp.value = name;
+  rkGrp.kind = kind || '모임';
+  rkGrp.mine.name = rkGrp.mine.name || '';
+}
+function rkGrpCreate() {
+  var inp = grpE('gls-name');
+  var name = String(inp && inp.value || '').trim();
+  if (!name) { setToast('방 이름을 적어 주세요. 예) 우리 가족'); if (inp) inp.focus(); return; }
+  var mineInp = grpE('gls-myname');
+  var myName = String(mineInp && mineInp.value || '').trim();
+  rkGrp.mine.name = (myName || rkGrp.mine.name || '방장').slice(0, 12);
+  var btn = grpE('gls-create-btn');
+  if (btn) { btn.disabled = true; btn.textContent = '방을 만드는 중…'; }
+  grpApi('create', { name: name, kind: rkGrp.kind || '모임', host: rkGrp.mine.name || '방장' }).then(function (j) {
+    if (btn) { btn.disabled = false; btn.textContent = '🏠 방 만들기 (6자리 코드 발급)'; }
+    if (!j || !j.ok) { setToast('방을 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); return; }
+    rkGrp.room = { gid: j.gid, hkey: j.hkey, name: j.name, kind: j.kind, host: j.host || '' };
+    rkGrp.join = '';
+    grpMid();
+    grpSave();
+    grpPaint();
+    setToast('🏠 「' + j.name + '」 방을 만들었습니다. 코드 ' + j.gid + ' — 초대 링크를 단톡방에 보내세요.');
+    setTimeout(function () { try { grpPoll(true); } catch (e) {} }, 300);
+  });
+}
+function grpRoomInfo(gid, loud) {
+  grpApiGet('members?gid=' + encodeURIComponent(gid)).then(function (j) {
+    if (!j) return;
+    if (j.ok) {
+      if (rkGrp.pending && String(j.gid) === String(rkGrp.join)) {
+        rkGrp.joinName = j.name || '';
+        grpJoinPane();
+        return;
+      }
+      if (!rkGrp.room || String(rkGrp.room.gid) !== String(j.gid)) {
+        rkGrp.room = { gid: j.gid, name: j.name, kind: j.kind, host: j.host, hkey: '' };
+      } else {
+        rkGrp.room.name = j.name || rkGrp.room.name;
+        rkGrp.room.kind = j.kind || rkGrp.room.kind;
+      }
+      grpPaint();
+      grpApplyMembers(j);
+      return;
+    }
+    if (j.error === 'closed') {
+      setToast('종료된 모임입니다. 방장이 위치 기록을 모두 지웠습니다.');
+      rkGrp.room = null; rkGrp.join = ''; grpSave(); grpPaint();
+      return;
+    }
+    if (j.error === 'not_found' && loud) {
+      setToast('방 코드 ' + gid + ' 를 찾지 못했습니다. 코드를 확인해 주세요.');
+    }
+  });
+}
+function rkGrpJoinByCode() {
+  var inp = grpE('gls-join-code');
+  var g = String(inp && inp.value || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  if (g.length < 4) { setToast('방 코드를 정확히 넣어 주세요 (6자리).'); if (inp) inp.focus(); return; }
+  rkGrp.join = g;
+  rkGrp.pending = true;
+  grpRoomInfo(g, true);
+  grpJoinPane();
+}
+function rkGrpJoinStart() {
+  var nick = grpE('gls-nick');
+  var name = String(nick && nick.value || '').trim();
+  if (!name) { setToast('모임원에게 보일 이름(별명)을 적어 주세요. 예) 인수 · 엄마'); if (nick) nick.focus(); return; }
+  rkGrp.mine.name = name.slice(0, 12);
+  grpMid();
+  rkGrp.room = { gid: rkGrp.join, name: rkGrp.joinName || '초대받은 모임', kind: '모임', hkey: '' };
+  rkGrp.join = '';
+  rkGrp.pending = false;
+  grpSave();
+  grpPaint();
+  grpStartShare(true);
+}
+function rkGrpJoinLater() {
+  var nick = grpE('gls-nick');
+  var name = String(nick && nick.value || '').trim() || '게스트';
+  rkGrp.mine.name = name.slice(0, 12);
+  grpMid();
+  rkGrp.room = { gid: rkGrp.join, name: rkGrp.joinName || '초대받은 모임', kind: '모임', hkey: '' };
+  rkGrp.join = '';
+  rkGrp.pending = false;
+  grpSave();
+  grpPaint();
+  grpPoll(true);
+  setToast('지도만 보기로 참여했습니다. 내 위치를 보내려면 [📍 위치 공유 켜기]를 눌러 주세요.');
+}
+
+/* ── 위치 공유 (20초) ───────────────────────────────────────────── */
+function grpStartShare(loud) {
+  if (!rkGrp.room) { setToast('먼저 방을 만들거나 초대 링크로 들어와 주세요.'); return; }
+  if (!navigator.geolocation) { setToast('이 브라우저에서는 위치를 보낼 수 없습니다.'); return; }
+  rkGrp.on = true;
+  grpSave();
+  grpPaintShare();
+  grpSendOnce();
+  if (rkGrp.gpsTimer) { try { clearInterval(rkGrp.gpsTimer); } catch (e) {} }
+  rkGrp.gpsTimer = setInterval(grpSendOnce, 20000);
+  if (loud) setToast('📍 위치 공유를 켰습니다 — 20초마다 모임원 지도로 전송됩니다.');
+  grpPoll(true);
+  setTimeout(function () { try { grpPoll(false); } catch (e) {} }, 1600);
+}
+function grpStopShare(loud) {
+  rkGrp.on = false;
+  if (rkGrp.gpsTimer) { try { clearInterval(rkGrp.gpsTimer); } catch (e) {} rkGrp.gpsTimer = 0; }
+  grpSave();
+  grpPaintShare();
+  if (rkGrp.room) {
+    grpApi('leave', { gid: rkGrp.room.gid, mid: grpMid() }).then(function () { grpPoll(true); });
+  }
+  if (loud) setToast('🔴 위치 공유를 껐습니다 — 더 이상 전송되지 않고 지도에서도 내 위치가 사라집니다.');
+}
+function rkGrpToggleShare() {
+  if (rkGrp.on) grpStopShare(true);
+  else grpStartShare(true);
+}
+function grpSendOnce() {
+  if (!rkGrp.on || !rkGrp.room) return;
+  if (rkGrp.busy) return;
+  rkGrp.busy = true;
+  navigator.geolocation.getCurrentPosition(function (p) {
+    rkGrp.busy = false;
+    rkGrp.myLat = p.coords.latitude; rkGrp.myLng = p.coords.longitude;
+    grpApi('loc', {
+      gid: rkGrp.room.gid, mid: grpMid(), name: rkGrp.mine.name || '모임원',
+      lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy
+    }).then(function (j) {
+      if (j && j.ok) { rkGrp.last = grpClock(); grpPaintShare(); try { grpPoll(false); } catch (eP) {} return; }
+      if (j && (j.error === 'closed' || j.error === 'not_found')) {
+        rkGrp.on = false;
+        if (rkGrp.gpsTimer) { try { clearInterval(rkGrp.gpsTimer); } catch (e) {} rkGrp.gpsTimer = 0; }
+        grpSave(); grpPaintShare();
+        setToast('방이 종료되어 위치 전송을 멈췄습니다.');
+        return;
+      }
+      grpPaintShare();
+    });
+  }, function () {
+    rkGrp.busy = false;
+    var st = grpE('gls-share-state');
+    if (st) st.innerHTML = '⚠️ 위치 권한이 꺼져 있어 전송하지 못했습니다.<br>브라우저 주소창의 🔒 → 위치 → <b>허용</b>으로 바꾸고 [📍 위치 공유 켜기]를 다시 눌러 주세요.';
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 });
+}
+
+/* ── 모임원 위치 받아오기 ───────────────────────────────────────── */
+function grpPoll(loud) {
+  if (!rkGrp.room) return;
+  if (rkGrp.busy2) return;
+  rkGrp.busy2 = true;
+  grpApiGet('members?gid=' + encodeURIComponent(rkGrp.room.gid)).then(function (j) {
+    rkGrp.busy2 = false;
+    if (!j) return;
+    if (!j.ok) {
+      if (j.error === 'closed') {
+        setToast('방장이 모임을 종료했습니다 — 위치 기록이 모두 지워졌습니다.');
+        rkGrp.room = null; rkGrp.join = ''; rkGrp.meet = null; grpSave(); grpPaint();
+      } else if (j.error === 'not_found' && loud) {
+        setToast('방을 찾지 못했습니다. 초대 링크를 다시 받아 주세요.');
+      }
+      return;
+    }
+    grpApplyMembers(j);
+  });
+}
+function grpPollStart() {
+  if (rkGrp.pollTimer) return;
+  rkGrp.pollTimer = setInterval(function () {
+    if (!rkGrp.open) return;
+    grpPoll(false);
+  }, 10000);
+}
+function grpPollStop() {
+  if (rkGrp.pollTimer) { try { clearInterval(rkGrp.pollTimer); } catch (e) {} rkGrp.pollTimer = 0; }
+}
+function grpApplyMembers(j) {
+  var list = (j.members || []).slice();
+  var mine = grpMid();
+  rkGrp.members = list;
+  var cnt = grpE('gls-room-cnt');
+  var onN = 0;
+  for (var i = 0; i < list.length; i++) { if (list[i].age_sec != null && list[i].age_sec < 180) onN++; }
+  if (cnt) cnt.textContent = '참여 ' + list.length + '명 · 수신 ' + onN + '명';
+  /* 도착 알림 — 이번에 새로 약속 장소에 닿은 사람 */
+  if (rkGrp.meet) {
+    for (var k = 0; k < list.length; k++) {
+      var m2 = list[k];
+      if (m2.mid === mine && !rkGrp.mine.name) continue;
+      var d2 = grpDist(m2.lat, m2.lng, rkGrp.meet.lat, rkGrp.meet.lng);
+      if (d2 <= 0.15 && !rkGrp.arrived[m2.mid]) {
+        rkGrp.arrived[m2.mid] = 1;
+        if (m2.mid !== mine) {
+          try { setToast('✅ ' + (m2.name || '모임원') + ' 님이 약속 장소에 도착했습니다!'); } catch (e) {}
+        }
+      } else if (d2 > 0.4) {
+        rkGrp.arrived[m2.mid] = 0;
+      }
+    }
+  }
+  grpRenderMembers();
+  grpDrawMap();
+}
+function grpRenderMembers() {
+  var box = grpE('gls-memlist');
+  if (!box) return;
+  var list = rkGrp.members || [];
+  if (!list.length) {
+    box.innerHTML = rkGrp.on
+      ? '<div class="gls-empty">📍 내 위치를 보내는 중입니다.<br>잠시 뒤 지도와 명단에 내 위치가 표시됩니다.</div>'
+      : '<div class="gls-empty">아직 위치를 보낸 모임원이 없습니다.<br>위 <b>[📍 위치 공유 켜기]</b>를 누르면 내 위치부터 지도에 올라갑니다.</div>';
+    return;
+  }
+  var mine = grpMid(), meet = rkGrp.meet, html = '';
+  var rows = list.map(function (m) {
+    var d = null, kind = '';
+    if (meet) { d = grpDist(m.lat, m.lng, meet.lat, meet.lng); kind = 'meet'; }
+    else if (rkGrp.myLat != null && m.mid !== mine) { d = grpDist(rkGrp.myLat, rkGrp.myLng, m.lat, m.lng); kind = 'me'; }
+    return { m: m, d: d, kind: kind, me: m.mid === mine };
+  }).sort(function (a, b) {
+    if (a.d == null && b.d == null) return 0;
+    if (a.d == null) return 1;
+    if (b.d == null) return -1;
+    return a.d - b.d;
+  });
+  rows.forEach(function (r) {
+    var m = r.m, me = r.me;
+    var badge = me ? '<i class="gls-me">나</i>' : '';
+    var dist = r.d == null ? '' : ('<span class="gls-dist">' + grpKm(r.d) + '<small>' + (r.kind === 'meet' ? '남음' : '거리') + '</small></span>');
+    var arrived = (r.kind === 'meet' && r.d != null && r.d <= 0.15);
+    var soon = (r.kind === 'meet' && r.d != null && r.d > 0.15 && r.d <= 0.5);
+    var stx = arrived ? '<b class="gls-ok">✅ 도착</b>' : (soon ? '<b class="gls-soon">🏃 곧 도착</b>' : '');
+    html += '<div class="gls-mem' + (me ? ' me' : '') + (arrived ? ' done' : '') + '">'
+      + '<span class="gls-av" aria-hidden="true">' + (arrived ? '✅' : '👤') + '</span>'
+      + '<span class="gls-mbody"><b class="gls-nm">' + grpEsc(m.name || '모임원') + badge + '</b>'
+      + '<span class="gls-sub2">⏱ ' + grpEsc(grpAgo(m.age_sec)) + (m.acc ? ' · ±' + Math.round(m.acc) + 'm' : '') + '</span></span>'
+      + stx + dist + '</div>';
+  });
+  box.innerHTML = html;
+}
+
+/* ── 지도 (Leaflet · 실패하면 간이 지도) ─────────────────────────── */
+function grpPins() {
+  var list = (rkGrp.members || []).slice(), mine = grpMid(), out = [];
+  for (var i = 0; i < list.length; i++) {
+    var m = list[i];
+    if (m.lat == null || m.lng == null) continue;
+    out.push({ lat: m.lat, lng: m.lng, name: m.name || '모임원', me: m.mid === mine, age: m.age_sec, acc: m.acc });
+  }
+  return out;
+}
+function grpDrawMap() {
+  var host = grpE('gls-map');
+  if (!host || !rkGrp.room) return;
+  var pins = grpPins(), meet = rkGrp.meet;
+  var msg = grpE('gls-mapmsg');
+  if (typeof dspLeaflet !== 'function') { grpFallbackMap(host, pins, meet); return; }
+  dspLeaflet(function (ok) {
+    if (!ok) { grpFallbackMap(host, pins, meet); return; }
+    if (!rkGrp.map) {
+      if (host.__rkFallback) { host.innerHTML = ''; host.__rkFallback = 0; }
+      try {
+        rkGrp.map = L.map(host, { zoomControl: true, attributionControl: false }).setView([37.5, 127.0], 8);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(rkGrp.map);
+        rkGrp.map.on('click', function (e) {
+          if (!rkGrp.pick) return;
+          rkGrp.pick = false;
+          rkGrpSetMeet(e.latlng.lat, e.latlng.lng, '지도에서 찍은 곳');
+        });
+      } catch (e) { grpFallbackMap(host, pins, meet); return; }
+    }
+    if (rkGrp.layer) { try { rkGrp.map.removeLayer(rkGrp.layer); } catch (e2) {} }
+    rkGrp.layer = L.layerGroup().addTo(rkGrp.map);
+    var b = [];
+    for (var i = 0; i < pins.length; i++) {
+      var p = pins[i];
+      var mk = L.marker([p.lat, p.lng], {
+        icon: L.divIcon({
+          className: 'gls-pinwrap',
+          html: '<i class="gls-pinm' + (p.me ? ' me' : '') + '"></i><b class="gls-pinl">' + grpEsc(p.name) + '</b>',
+          iconSize: [90, 20], iconAnchor: [9, 10]
+        }),
+        keyboard: false
+      }).addTo(rkGrp.layer);
+      var dtxt = '';
+      if (meet) dtxt = '<br>🏁 약속 장소까지 <b>' + grpKm(grpDist(p.lat, p.lng, meet.lat, meet.lng)) + '</b>';
+      mk.bindPopup('<b>' + grpEsc(p.name) + '</b>' + (p.me ? ' (나)' : '') + '<br>⏱ ' + grpEsc(grpAgo(p.age)) + dtxt);
+      b.push([p.lat, p.lng]);
+    }
+    if (meet) {
+      L.marker([meet.lat, meet.lng], {
+        icon: L.divIcon({ className: 'gls-pinwrap', html: '<i class="gls-pinm flag">🏁</i><b class="gls-pinl">약속 장소</b>', iconSize: [100, 20], iconAnchor: [10, 10] }),
+        keyboard: false
+      }).addTo(rkGrp.layer).bindPopup('<b>🏁 약속 장소</b><br>' + grpEsc(meet.name || ''));
+      b.push([meet.lat, meet.lng]);
+    }
+    if (b.length && !rkGrp.fit) {
+      try { rkGrp.map.fitBounds(b, { padding: [28, 28], maxZoom: 15 }); rkGrp.fit = true; } catch (e3) {}
+    }
+    try { rkGrp.map.invalidateSize(); } catch (e4) {}
+    if (msg) msg.style.display = 'none';
+    if (!pins.length) {
+      var mmp = grpE('gls-mapmsg');
+      if (mmp) { mmp.style.display = 'flex'; mmp.textContent = '모임원 위치를 기다리는 중… (내 위치는 [📍 위치 공유 켜기])'; }
+    }
+  });
+}
+function grpFallbackMap(host, pins, meet) {
+  if (!host) return;
+  host.__rkFallback = 1;
+  var W = host.clientWidth || 340, H = host.clientHeight || 240;
+  if (!pins.length && !meet) {
+    host.innerHTML = '<div class="gls-mapmsg" id="gls-mapmsg">모임원 위치를 기다리는 중…</div><span class="gls-mttip">🗺️ [지도에서 찍기]를 누른 뒤 지도를 누르세요</span>';
+    return;
+  }
+  var lat0 = 39, lat1 = 33, lng0 = 124, lng1 = 132;
+  var pts = pins.concat(meet ? [{ lat: meet.lat, lng: meet.lng }] : []);
+  var minLa = 90, maxLa = -90, minLo = 180, maxLo = -180;
+  pts.forEach(function (p) { minLa = Math.min(minLa, p.lat); maxLa = Math.max(maxLa, p.lat); minLo = Math.min(minLo, p.lng); maxLo = Math.max(maxLo, p.lng); });
+  lat0 = maxLa + 0.02; lat1 = minLa - 0.02; lng0 = minLo - 0.02; lng1 = maxLo + 0.02;
+  if (lat0 - lat1 < 0.004) { lat0 += 0.002; lat1 -= 0.002; }
+  if (lng1 - lng0 < 0.004) { lng0 -= 0.002; lng1 += 0.002; }
+  var h = '<div style="position:absolute;inset:0;background:linear-gradient(#e0f2fe,#f0f9ff);">';
+  h += '<div style="position:absolute;inset:0;background-image:linear-gradient(rgba(148,163,184,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.22) 1px,transparent 1px);background-size:34px 34px;"></div>';
+  pins.forEach(function (p) {
+    var px = ((p.lng - lng0) / (lng1 - lng0)) * W, py = ((lat0 - p.lat) / (lat0 - lat1)) * H;
+    h += '<span title="' + grpEsc(p.name) + '" style="position:absolute;left:' + (px - 8) + 'px;top:' + (py - 8) + 'px;width:16px;height:16px;border-radius:50%;background:' + (p.me ? '#2563eb' : '#7c3aed') + ';border:2.5px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);"></span>';
+    h += '<b style="position:absolute;left:' + (px + 10) + 'px;top:' + (py - 8) + 'px;font-size:9.5px;font-weight:900;color:#0f172a;text-shadow:0 1px 2px #fff;">' + grpEsc(p.name) + '</b>';
+  });
+  if (meet) {
+    var mx = ((meet.lng - lng0) / (lng1 - lng0)) * W, my = ((lat0 - meet.lat) / (lat0 - lat1)) * H;
+    h += '<span style="position:absolute;left:' + (mx - 9) + 'px;top:' + (my - 9) + 'px;font-size:17px;">🏁</span>';
+  }
+  h += '</div><span class="gls-mttip">🗺️ 간이 지도 — 약속 장소는 검색으로 지정해 주세요</span>';
+  host.innerHTML = h;
+}
+
+/* ── 약속 장소 ─────────────────────────────────────────────────── */
+function rkGrpMeetSearch() {
+  var inp = grpE('gls-meet-q');
+  var q = String(inp && inp.value || '').trim();
+  if (!q) { setToast('약속 장소를 적어 주세요. 예) 강남역 2번 출구'); if (inp) inp.focus(); return; }
+  var box = grpE('gls-meetres');
+  if (box) { box.hidden = false; box.innerHTML = '<div class="gls-mloading">🔎 「' + grpEsc(q) + '」 찾는 중…</div>'; }
+  if (typeof nearbyJson !== 'function') { if (box) box.innerHTML = '<div class="gls-mloading">검색을 쓸 수 없습니다. 지도에서 찍어 주세요.</div>'; return; }
+  nearbyJson('geocode', { q: q }, 8000, function (j) {
+    var rows = (j && (j.results || j.elements)) || (Array.isArray(j) ? j : []);
+    var out = [];
+    for (var i = 0; i < rows.length && out.length < 5; i++) {
+      var e = rows[i] || {};
+      var la = parseFloat(e.lat), lo = parseFloat(e.lon);
+      if (!isFinite(la) || !isFinite(lo)) continue;
+      var nm = String(e.name || (e.display_name ? String(e.display_name).split(',')[0] : '') || q).trim();
+      out.push({ name: nm || q, full: String(e.display_name || ''), lat: la, lng: lo });
+    }
+    rkGrp.meetRows = out;
+    if (!box) return;
+    box.hidden = false;
+    if (!out.length) { box.innerHTML = '<div class="gls-mloading">검색 결과가 없습니다. 주소를 더 자세히 적거나, [🗺️ 지도에서 찍기]로 지정해 주세요.</div>'; return; }
+    var h = '';
+    out.forEach(function (r, idx) {
+      h += '<button type="button" class="gls-mrow" onclick="rkGrpMeetPick(' + idx + ')">'
+        + '<b>🏁 ' + grpEsc(r.name) + '</b><span>' + grpEsc(r.full || (r.lat.toFixed(5) + ', ' + r.lng.toFixed(5))) + '</span></button>';
+    });
+    box.innerHTML = h;
+  });
+}
+function rkGrpMeetPick(idx) {
+  var r = (rkGrp.meetRows || [])[idx];
+  if (!r) return;
+  rkGrpSetMeet(r.lat, r.lng, r.name);
+}
+function rkGrpSetMeet(lat, lng, name) {
+  rkGrp.meet = { lat: Number(lat), lng: Number(lng), name: String(name || '약속 장소').slice(0, 60) };
+  rkGrp.fit = false;
+  rkGrp.arrived = {};
+  grpSave();
+  var nm = grpE('gls-meet-name'), clr = grpE('gls-meet-clear'), box = grpE('gls-meetres');
+  if (nm) nm.textContent = rkGrp.meet.name;
+  if (clr) clr.hidden = false;
+  if (box) box.hidden = true;
+  grpRenderMembers();
+  grpDrawMap();
+  setToast('🏁 약속 장소를 「' + rkGrp.meet.name + '」로 정했습니다. 모임원마다 남은 거리를 보여 드립니다.');
+}
+function rkGrpMeetClear() {
+  rkGrp.meet = null;
+  rkGrp.arrived = {};
+  rkGrp.fit = false;
+  grpSave();
+  var nm = grpE('gls-meet-name'), clr = grpE('gls-meet-clear');
+  if (nm) nm.textContent = '아직 없음';
+  if (clr) clr.hidden = true;
+  grpRenderMembers();
+  grpDrawMap();
+  setToast('약속 장소를 지웠습니다.');
+}
+function rkGrpMapPick() {
+  rkGrp.pick = !rkGrp.pick;
+  var tip = document.querySelector('#gls-map .gls-mttip');
+  if (tip) tip.textContent = rkGrp.pick ? '👆 지금 지도에서 약속 장소를 눌러 주세요' : '🗺️ [지도에서 찍기]를 누른 뒤 지도를 누르세요';
+  setToast(rkGrp.pick ? '지도에서 약속 장소로 찍을 곳을 눌러 주세요.' : '지도 찍기 모드를 껐습니다.');
+}
+
+/* ── 초대 링크 ─────────────────────────────────────────────────── */
+function grpInviteText() {
+  var r = rkGrp.room || {};
+  return '【렉카연대 24시 · ' + (r.name || '가족·모임') + ' 안심 위치】\n'
+    + '아래 링크를 누르고 이름(별명)만 넣으면 우리끼리 서로의 위치가 지도에 보입니다.\n'
+    + grpLink(r.gid) + '\n'
+    + '(위치 공유는 각자 [켜기]를 누를 때만 켜지고, 끄면 즉시 멈춥니다. 방장이 모임을 끝내면 기록이 모두 지워집니다)';
+}
+function rkGrpCopyLink() {
+  if (!rkGrp.room) return;
+  var txt = grpInviteText();
+  function done() { setToast('🔗 초대 링크를 복사했습니다. 단톡방에 붙여 넣으세요.'); }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, function () { grpCopyFallback(txt, done); });
+      return;
+    }
+  } catch (e) {}
+  grpCopyFallback(txt, done);
+}
+function grpCopyFallback(txt, done) {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    if (done) done();
+  } catch (e) { setToast('복사가 막혔습니다. 초대 링크를 길게 눌러 복사해 주세요.'); }
+}
+function rkGrpShareLink() {
+  if (!rkGrp.room) return;
+  var txt = grpInviteText();
+  try {
+    if (navigator.share) {
+      navigator.share({ title: (rkGrp.room.name || '가족·모임') + ' 안심 위치', text: txt }).then(function () {
+        setToast('📤 초대 링크를 보냈습니다.');
+      }, function () {});
+      return;
+    }
+  } catch (e) {}
+  try { location.href = 'sms:?body=' + encodeURIComponent(txt); } catch (e2) { rkGrpCopyLink(); }
+}
+
+/* ── 나가기 / 모임 종료 ─────────────────────────────────────────── */
+function rkGrpLeave() {
+  if (!rkGrp.room) return;
+  if (!window.confirm('이 방에서 나갈까요?\n· 내 위치는 지도에서 바로 지워집니다.\n· 방장이 만든 방은 그대로 남습니다.')) return;
+  var gid = rkGrp.room.gid, mid = grpMid();
+  grpApi('leave', { gid: gid, mid: mid }).then(function () {});
+  grpStopShare(false);
+  rkGrp.room = null; rkGrp.join = ''; rkGrp.pending = false; rkGrp.meet = null; rkGrp.members = []; rkGrp.fit = false;
+  grpSave();
+  grpPollStop();
+  grpPaint();
+  setToast('방에서 나왔습니다. 초대 링크로 다시 들어올 수 있습니다.');
+}
+function rkGrpCloseRoom() {
+  if (!rkGrp.room || !rkGrp.room.hkey) { setToast('방을 만든 폰(방장)만 모임을 종료할 수 있습니다.'); return; }
+  if (!window.confirm('모임을 종료할까요?\n· 모임원 모두의 위치 기록이 서버에서 즉시 삭제됩니다.\n· 되돌릴 수 없습니다.')) return;
+  grpApi('close', { gid: rkGrp.room.gid, hkey: rkGrp.room.hkey }).then(function (j) {
+    if (!j || !j.ok) { setToast('모임을 종료하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); return; }
+    grpStopShare(false);
+    rkGrp.room = null; rkGrp.join = ''; rkGrp.pending = false; rkGrp.meet = null; rkGrp.members = []; rkGrp.fit = false;
+    grpSave();
+    grpPollStop();
+    grpPaint();
+    setToast('🧹 모임을 종료하고 위치 기록 ' + (j.removed || 0) + '건을 모두 지웠습니다.');
+  });
+}
+
+/* ── 링크로 들어왔을 때(?grp=XXXXXX) · 저장된 방이 있으면 안내 ────── */
+(function () {
+  try {
+    var q = new URLSearchParams(location.search || '');
+    var g = q.get('grp');
+    if (g) {
+      var gg = String(g).replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+      if (gg) {
+        grpLoad();
+        if (rkGrp.room && String(rkGrp.room.gid) === gg) { rkGrp.join = ''; rkGrp.pending = false; }
+        else { rkGrp.join = gg; rkGrp.pending = true; }
+        setTimeout(function () {
+          try { rkGrpOpen(gg); } catch (e) {}
+          try {
+            var nick = grpE('gls-nick');
+            if (nick && !nick.value && rkGrp.mine.name) nick.value = rkGrp.mine.name;
+          } catch (e2) {}
+        }, 900);
+      }
+    }
+  } catch (e) {}
+})();
+try { window.rkGrpOpen = rkGrpOpen; window.rkGrpOpenMeet = rkGrpOpenMeet; window.rkGrpClose = rkGrpClose; window.rkGrpCreate = rkGrpCreate; window.rkGrpNameSet = rkGrpNameSet; window.rkGrpJoinByCode = rkGrpJoinByCode; window.rkGrpJoinStart = rkGrpJoinStart; window.rkGrpJoinLater = rkGrpJoinLater; window.rkGrpToggleShare = rkGrpToggleShare; window.rkGrpCopyLink = rkGrpCopyLink; window.rkGrpShareLink = rkGrpShareLink; window.rkGrpMeetSearch = rkGrpMeetSearch; window.rkGrpMeetPick = rkGrpMeetPick; window.rkGrpMeetClear = rkGrpMeetClear; window.rkGrpMapPick = rkGrpMapPick; window.rkGrpLeave = rkGrpLeave; window.rkGrpCloseRoom = rkGrpCloseRoom; } catch (eW) {}
+
 </script>
 </body>
 </html>
