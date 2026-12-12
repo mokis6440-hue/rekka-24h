@@ -19792,6 +19792,12 @@ function rkOnPopstate(ev) {
   if (!(ev.state && (ev.state.rkPostcode || ev.state.rkBiz || ev.state.rkCc))) {
     if (rkCloseTopOverlay()) {
       rkSheetJustClosed = true;
+      /* v533 — 되돌아온 칸이 메뉴판 칸이면, 창이 닫힌 자리에 메뉴판을 다시 펼쳐 둔다(한 단계씩 복귀) */
+      try {
+        if (ev && ev.state && ev.state.rkBf && !document.body.classList.contains('bf-panel-open')) {
+          toggleBelowFold(true, true, true); rkBfPushed = true;
+        }
+      } catch (eBf3) {}
       return;
     }
   }
