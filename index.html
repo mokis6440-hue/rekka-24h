@@ -50319,8 +50319,40 @@ function rkCtrPrintHtml(d) {
   var tail = String(sh.tail || '').split('@@DOC@@').join(JSON.stringify(d.doc || {}));
   return head + (d.body || '') + tail;
 }
+/* ① 새 창(팝업)에 그 계약서만 띄우고 인쇄 — 다른 화면이 섞이지 않는다 */
 function admCtrPrint(id) {
   var d = rkCtrDoc(id); if (!d) return false;
+  var html = d.html_print || (d.html_print = rkCtrPrintHtml(d));
+  var w = null;
+  try { w = window.open('', '_blank'); } catch (eW) { w = null; }
+  if (w && w.document) {
+    try {
+      w.document.open();
+      w.document.write(html);
+      w.document.close();
+      try { w.document.title = d.title; } catch (eT) {}
+      try {
+        w.addEventListener('afterprint', function () {
+          setTimeout(function () { try { w.close(); } catch (eC) {} }, 1500);
+        });
+      } catch (eA) {}
+      setTimeout(function () {
+        try {
+          w.focus();
+          w.print();
+          setToast('🖨️ 인쇄 창이 열렸습니다. "PDF로 저장"을 고르면 A4 그대로 저장됩니다.');
+        } catch (e2) {
+          try { w.close(); } catch (e3) {}
+          rkCtrPrintFrame(d);
+        }
+      }, 700);
+      return true;
+    } catch (e4) { try { w.close(); } catch (e5) {} }
+  }
+  return rkCtrPrintFrame(d);   /* 팝업이 막히면 화면 밖 iframe 로 */
+}
+/* ② 팝업이 막힌 경우 — 화면 밖 iframe 에 원본 조판을 띄워 그 프레임만 인쇄 */
+function rkCtrPrintFrame(d) {
   var host = custE('adm-ctr-printhost');
   if (!host) {
     host = document.createElement('div');
@@ -50335,7 +50367,7 @@ function admCtrPrint(id) {
   host.appendChild(f);
   try {
     var doc = f.contentWindow.document;
-    doc.open(); doc.write(rkCtrPrintHtml(d)); doc.close();
+    doc.open(); doc.write(d.html_print || rkCtrPrintHtml(d)); doc.close();
   } catch (e) { setToast('🖨️ 인쇄 준비를 못 했습니다. [📋 전문 복사]로 붙여 넣어 주세요.'); return false; }
   var done = false;
   var go = function () {
@@ -50353,7 +50385,7 @@ function admCtrPrint(id) {
   setTimeout(go, 900);
   return true;
 }
-try { window.admCtrPrint = admCtrPrint; window.rkCtrPrintHtml = rkCtrPrintHtml; window.rkCtrText = rkCtrText; } catch (eCtrP) {}
+try { window.admCtrPrint = admCtrPrint; window.rkCtrPrintFrame = rkCtrPrintFrame; window.rkCtrPrintHtml = rkCtrPrintHtml; window.rkCtrText = rkCtrText; } catch (eCtrP) {}
 
 /* ══════════════════════════════════════════════════════════════════════════
    v526 — ⚙️ 프로그램 (소스·배포 구조 · 업데이트/인수인계 순서)
