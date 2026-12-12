@@ -13100,10 +13100,11 @@
 
   /* ══ v515 — 🛡️ 대표님 전용 전국 관제 화면 ══ */
   .dsp-ban {
-    position: fixed; top: 6px; right: 6px; z-index: 90;
-    width: 30px; height: 30px; padding: 0; border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, .45); background: rgba(15, 23, 42, .42);
-    color: #fff; font-size: 15px; line-height: 1; cursor: pointer; opacity: .55;
+    /* v518 — 상단 전광판 머리줄과 겹치지 않게 머리줄 아래로 내리고 조금 작게 */
+    position: fixed; top: 42px; right: 7px; z-index: 90;
+    width: 28px; height: 28px; padding: 0; border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .45); background: rgba(15, 23, 42, .38);
+    color: #fff; font-size: 14px; line-height: 1; cursor: pointer; opacity: .5;
   }
   .dsp-ban:active { transform: translateY(1px); }
   .dsp-sheet {
@@ -30083,7 +30084,7 @@ window.vsRunAnalysis = function () {
       rkVisionOther(other, {box: document.getElementById('vs-result-box'), keepCamera: false});
       return;
     }
-    var bestTier = 0, bestCar = '', maxCranes = 0, anyUnder = false, underDetails = [], sums = [], odos = [], bestPlate = '';
+    var bestTier = 0, bestCar = '', maxCranes = 0, anyUnder = false, underDetails = [], sums = [], odos = [], bestPlate = '', plateWarn = '';
     /* v518 — 사진에서 실제로 보이는 현장 작업 형태(타이어 펑크·지렁이 수리·휠 파손·배터리 방전·사고 파손·견인·구난 …) */
     var workTypes = [], workDetail = '', towedDesc = '';
     for (var i = 0; i < arr.length; i++) {
@@ -30107,6 +30108,7 @@ window.vsRunAnalysis = function () {
         if (res.undercarDetail && underDetails.indexOf(res.undercarDetail) < 0) underDetails.push(res.undercarDetail);
       }
       if (res.summary && sums.length < 4) sums.push('[' + (i + 1) + '] ' + res.summary);
+      if (!plateWarn && res.plateWarn) plateWarn = String(res.plateWarn).slice(0, 120);
     }
     var driveKm = 0;
     if (odos.length >= 2) {
@@ -30121,6 +30123,7 @@ window.vsRunAnalysis = function () {
     if (bestCar || bestTier) lines.push('• 추정 차종·톤수: ' + (bestCar || (bestTier + '구간')) + (bestTier >= 1 && bestTier <= 5 ? ' (' + bestTier + '구간)' : ''));
     else lines.push('• 추정 차종·톤수: 확인된 사고차 없음');
     if (bestPlate) lines.push('• 피견인차 차량번호: ' + bestPlate + ' (계산서 자동 입력)');
+    if (plateWarn) lines.push('• ⚠️ ' + plateWarn);
     lines.push('• 작업 형태: ' + (workTypes.length
       ? (workTypes.join(' · ') + (workDetail ? (' — ' + workDetail) : ''))
       : (maxCranes > 1 ? ('대형 렉카 ' + maxCranes + '대 확인') : '사진상 특이 작업 미감지 (견인 기준)')));
@@ -30996,6 +30999,7 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
       var _wd1 = String(res.workDetail || '').replace(/\s+/g, ' ').trim();
       if (_wt1) lines.push('• 작업 형태: ' + _wt1 + (_wd1 ? (' — ' + _wd1) : ''));
       if (res.plateNumber) lines.push('• 피견인차 차량번호: ' + String(res.plateNumber).replace(/\s+/g, '') + ' (계산서 자동 입력)');
+      if (res.plateWarn) lines.push('• ⚠️ ' + String(res.plateWarn).slice(0, 120));
       lines.push('• 하체작업(챔버·에어·샤프트): ' + (under ? ('필요/감지 — ' + (res.undercarDetail || '하체작업')) : '특이 부위 미감지'));
       if (res.summary) lines.push('• 현장 요약: ' + res.summary);
       if (camNote) {
