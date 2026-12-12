@@ -14791,7 +14791,7 @@
       <i aria-hidden="true">·</i>
       <a href="https://mokis6440-hue.github.io/rekka-24h/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
       <i aria-hidden="true">·</i>
-      <button type="button" onclick="openAdminSheet()" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;opacity:0.7;">관리자</button>
+      <button type="button" onclick="openAdminSheet()" aria-label="관리자 전용 창 열기 — 관리자 키 입력" style="background:#fff;border:1px solid #e6dfe2;border-radius:8px;padding:6px 10px;min-height:32px;margin:0 2px;font:inherit;font-weight:800;color:#475569;cursor:pointer;">관리자</button>
       <i aria-hidden="true">·</i>
       <button type="button" id="rk-refresh-btn" onclick="rkHardRefresh()" style="background:none;border:none;padding:0;margin:0;font:inherit;color:#2563eb;font-weight:700;cursor:pointer;">🔄 새로고침</button>
     </div>
@@ -14802,7 +14802,11 @@
 <style>
 /* ══ v518 — 🌐 외국인 집중 모드 (전체화면 양방향 통역 창) ══ */
   /* v518 — 🗂️ 메뉴판 위로 올려 연 시트 — 폰의 < 한 번에 시트만 닫히고 메뉴판이 그대로 보인다 */
-  .rk-above { z-index: 160 !important; }
+  .rk-above { z-index: 200 !important; }
+  /* v519 — 🔐 관리자 창은 메뉴판(#below-fold, 141)보다 항상 위에 뜬다 */
+  #admin-sheet { z-index: 165; }
+  /* v519 — 관리자 키를 넣은 뒤에도 잠금 안내 줄이 남아 화면이 안 열린 것처럼 보이던 문제 */
+  #adm-lock[hidden] { display: none !important; }
   .tr-sheet { position: fixed; inset: 0; z-index: 205; display: flex; background-image: linear-gradient(#0b1220, #0b1220); }
   .tr-sheet[hidden] { display: none !important; }
   .tr-card {
@@ -15942,7 +15946,7 @@ function bfgFeedback() {
     <div id="adm-lock" style="display:flex;flex-direction:column;gap:8px;padding:6px 0;">
       <p class="rg-sub" style="margin:0;">관리자 전용 공간입니다. <b>관리자 키</b>를 입력해 주세요. (이 폰에만 기억되어 다음엔 바로 열립니다)</p>
       <div style="display:flex;gap:6px;">
-        <input type="password" id="adm-key-inp" class="tip-inp" placeholder="관리자 키 입력" autocomplete="off">
+        <input type="password" id="adm-key-inp" class="tip-inp" placeholder="관리자 키 입력" autocomplete="off" enterkeyhint="go" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();admUnlock();}">
         <button type="button" onclick="admUnlock()" style="padding:0 16px;border:none;border-radius:10px;background:#0f172a;color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;">열기</button>
       </div>
       <div id="adm-lock-msg" style="font-size:12px;font-weight:800;color:#be123c;"></div>
@@ -16346,7 +16350,7 @@ function bfgFeedback() {
         <div class="dsp-body">
           <div class="dsp-lock" id="dsp-lock">
             <p>🛡️ <b>대표님 전용 전국 관제</b>입니다.<br>대표님만 아는 <b>관리자 PIN</b>을 넣으면 바로 열립니다. (이 폰에서는 기억됩니다)</p>
-            <input type="tel" inputmode="numeric" id="dsp-pin-inp" class="dsp-pin" maxlength="8" placeholder="••••" autocomplete="off" aria-label="관리자 PIN">
+            <input type="tel" inputmode="numeric" id="dsp-pin-inp" class="dsp-pin" maxlength="8" placeholder="••••" autocomplete="off" aria-label="관리자 PIN" enterkeyhint="go" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();dspUnlock();}">
             <button type="button" class="dsp-go" onclick="dspUnlock()">🔓 관제 열기</button>
             <div class="dsp-msg" id="dsp-lock-msg" aria-live="polite"></div>
             <p style="font-size:11px;color:#64748b;font-weight:700;">처음 기본 PIN 은 대표님께 따로 안내드렸습니다. 잊으시면 이든에게 말씀해 주세요 — 바로 새 PIN 으로 잡아 드립니다.</p>
@@ -28818,6 +28822,7 @@ function rkCamClose() {
   rkCam.starting = false;
   rkCam.standby = false;
   try { window._rkCamAutoTranslate = false; } catch (eAT) {}   /* v505 — 찍지 않고 닫으면 다음 일반 촬영에 번역이 걸리지 않게 */
+  try { rkCamVoice.autoAsk = false; } catch (eAQ) {}          /* v519 — "찍어서 분석" 대기 플래그도 함께 비운다 */
   rkCamMsg('');
   try { rkBgmDuck('rec', false); } catch (e0) {}   /* v66 — 카메라를 닫으면 배경음악 복귀 */
   try { rkHfLater(700); } catch (e) {}   /* v65 — 카메라를 닫으면 계속 듣기로 복귀 */
@@ -29661,6 +29666,15 @@ function rkCamShot(shot) {
   }
   rkCamMsg('');
   rkCamPaint();
+  /* v519(#61408) — "찍어서 분석"처럼 촬영+분석을 한 번에 말했으면 미리보기가 준비된 지금 바로 AI 판독으로 넘어간다 */
+  if (rkCamVoice.autoAsk) {
+    rkCamVoice.autoAsk = false;
+    if (shot && shot.kind === 'photo') {
+      setTimeout(function () {
+        try { if (rkCam.shot === shot) rkCamAskPhoto(); } catch (eA) {}
+      }, 400);
+    }
+  }
 }
 
 function rkCamClearShot() {
@@ -32656,7 +32670,7 @@ function rkCamVoiceHint(msg) {
   var s = '';
   if (rkCamRegLive() && !rkCam.shot) s = '준비되면 말씀하세요 — “사진 찍어”·“찰칵”·“촬영해”·“스캔해”·“됐어”처럼 편한 말로 바로 찍힙니다';
   else if (!rkCamVoice.on) s = rkCamVoice.note || '🎤 음성을 켜면 “촬영”·“오케이”·“닫아”·“뒤로”로도 조작해요';
-  else if (rkCam.shot) s = '“보내”·“전송”은 상황실로, “010-1234-5678 보내”는 그 번호로 · “삭제”·“다시 찍어”는 다시 찍기 · “닫아”·“뒤로”는 닫기';
+  else if (rkCam.shot) s = '“분석”은 AI 판독 · “보내”·“전송”은 상황실 · “삭제”·“다시 찍어”는 재촬영 · “닫아”는 닫기';
   else if (paused) s = '“계속”·“이어서”로 이어 찍고, “정지”로 마무리해요';
   else if (recOn) s = '녹화 중 · “정지”·“스톱”·“오케이” 정지 · “잠깐” 일시정지'
     + (rkCam.audioOn ? '' : ' · 소리 없이 녹화');
@@ -32929,6 +32943,10 @@ function rkCamVoiceCmd(txt) {
       rkCamVoice.num = ph || '';
       return ph ? 'send-num' : 'send';
     }
+    /* v519(#61408) — 찍은 사진을 두고 "분석"·"분석해 줘"·"판독"·"알아봐"·"이거 뭐야"·"번역해"·"문의"라고 하면
+       AI 판독(rkCamAskPhoto)으로 바로 넘어간다. 사진 분석 문의 버튼과 같은 동작이다. */
+    var shotFlat = s.replace(/\s+/g, '');
+    if (/(분석|판독|사진분석|알아봐|알아보|봐줘|물어봐|문의|번역|통역|뭐야|뭔지|무엇인지)/.test(shotFlat)) return 'ask';
     if (has(/(^|\s)(삭제|지워|지우|지움|버려|폐기|잘못|다시|재촬영|새로|또|한번더|취소|아니|오케이|오케|ok|okay)(\s|$)/)) return 'retake';
     if (has(RK_CAM_CLOSE_RX)) return 'close';
     return '';
@@ -32953,6 +32971,16 @@ function rkCamVoiceCmd(txt) {
     return '';
   }
   if (rkCam.mode === 'photo' && has(/(^|\s)(잠깐|잠시|대기|일시정지|pause)(\s|$)/)) return 'pause';
+  /* ⑤-2 v519(#61408) — "찍어서 분석"·"찍고 판독"·"촬영 후 분석"·"스캔하고 분석"처럼 촬영+분석을 한 번에 말하면
+     셔터를 먼저 누르고, 미리보기가 준비되는 즉시 rkCamAskPhoto()로 AI 판독까지 이어 간다(플래그 rkCamVoice.autoAsk). */
+  if (rkCam.mode !== 'video') {
+    var vfFlat = s.replace(/\s+/g, '');
+    if (((/찍|촬영|스캔|찰칵|컷|사진/).test(vfFlat) && (/(분석|판독|알아봐|알아보|번역|통역)/).test(vfFlat))
+        || /^(이거|이것|사진)?(분석|판독)(해|해줘|좀|해봐|해주세요)?$/.test(vfFlat)) {
+      rkCamVoice.autoAsk = true;
+      return 'shoot';
+    }
+  }
   /* ⑥ 오케이 — 사진은 셔터, 동영상은 시작 */
   if (has(/(^|\s)(오케이|오케|ok|okay)(\s|$)/)) return 'ok';
   /* ⑦ 동영상 — 시작 */
@@ -32993,6 +33021,15 @@ function rkCamVoiceHeard(txt) {
     rkCamVoiceHint('🕒 “타임마크 켜” 또는 “타임마크 꺼”라고 말해 주세요 — 카메라는 그대로 둘게요.');
     return;
   }
+  /* v519(#61408) — 미리보기에서 "분석해 줘" — AI 판독(rkCamAskPhoto)을 바로 실행한다 */
+  if (cmd === 'ask') {
+    rkCamVoice.last = now;
+    rkCamVoiceFlash(txt);
+    if (!rkCam.shot) { rkCamVoiceHint('먼저 사진을 찍은 뒤 “분석해 줘”라고 말해 주세요.'); return; }
+    if (rkCam.shot.kind !== 'photo') { rkCamVoiceHint('AI 분석은 사진만 할 수 있어요 — 사진으로 다시 찍어 주세요.'); return; }
+    try { rkCamAskPhoto(); } catch (e) {}
+    return;
+  }
   if (cmd === 'mode-video') { rkCamVoice.last = now; rkCamMode('video'); rkCamVoiceFlash(txt); return; }
   if (cmd === 'mode-photo') { rkCamVoice.last = now; rkCamMode('photo'); rkCamVoiceFlash(txt); return; }
   /* v505 — "사고 모드"·"문서 모드"·"번역 모드"처럼 말하면 카메라 용도를 바로 바꿔 준다 */
@@ -33029,7 +33066,9 @@ function rkCamVoiceHeard(txt) {
   rkCamVoiceFlash(txt);
   if (cmd === 'retake') { rkCamRetake(); return; }
   if (cmd === 'shoot') {
-    if (rkCam.standby) { rkCamVoiceHint('“계속”이라고 말하면 다시 찍을 수 있어요.'); return; }
+    if (rkCam.standby) { rkCamVoice.autoAsk = false; rkCamVoiceHint('“계속”이라고 말하면 다시 찍을 수 있어요.'); return; }
+    /* v519 — 촬영이 늦어져도 다음 컷에 엉뚱하게 판독이 걸리지 않게 6초 뒤 플래그를 비운다 */
+    if (rkCamVoice.autoAsk) setTimeout(function () { rkCamVoice.autoAsk = false; }, 6000);
     rkCamShoot();
     return;
   }
