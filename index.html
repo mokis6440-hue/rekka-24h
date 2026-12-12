@@ -56858,7 +56858,7 @@ function rkGrpOpen(gid) {
   rkGrp.open = true;
   grpPaint();
   if (g && rkGrp.pending) grpRoomInfo(g, true);
-  if (rkGrp.room) { grpPoll(true); }
+  if (rkGrp.room) { grpPoll(true); try { grpPollStart(); } catch (ePs) {} }
   setTimeout(function () {
     try { if (rkGrp.map) rkGrp.map.invalidateSize(); } catch (e) {}
     try { grpDrawMap(); } catch (e2) {}
@@ -56963,6 +56963,7 @@ function rkGrpCreate() {
     grpPaint();
     setToast('🏠 「' + j.name + '」 방을 만들었습니다. 코드 ' + j.gid + ' — 초대 링크를 단톡방에 보내세요.');
     try { grpRegisterMe(); } catch (eRg) {}
+    try { grpPollStart(); } catch (ePs2) {}
     setTimeout(function () { try { grpPoll(true); } catch (e) {} }, 300);
   });
 }
@@ -57031,6 +57032,7 @@ function rkGrpJoinLater() {
   grpSave();
   grpPaint();
   try { grpRegisterMe(); } catch (eRg3) {}
+  try { grpPollStart(); } catch (ePs3) {}
   grpPoll(true);
   setToast('지도만 보기로 참여했습니다. 내 위치를 보내려면 [📍 위치 공유 켜기]를 눌러 주세요.');
 }
