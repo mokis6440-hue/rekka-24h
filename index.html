@@ -8775,6 +8775,27 @@
   }
   .bfg-call .bc-subdir a em { margin-left: auto; font-style: normal; font-size: 12.5px; font-weight: 900; color: #047857; }
   .bfg-call .bc-subdir a:active { transform: translateY(1px); }
+  /* v536(#66058) — 이름으로 전화를 못 걸어 카드가 자동으로 열렸을 때 보이는 3단계 안내 */
+  .bfg-call .bc-namehint {
+    display: flex; flex-direction: column; gap: 4px; margin-top: 2px; padding: 10px 12px; border-radius: 12px;
+    background-image: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 100%); border: 1px solid #bfdbfe; text-align: left;
+  }
+  .bfg-call .bc-namehint[hidden] { display: none !important; }
+  .bfg-call .bc-namehint > b { font-size: 12.5px; font-weight: 900; color: #1d4ed8; letter-spacing: -0.3px; }
+  .bfg-call .bc-namehint div { font-size: 12px; font-weight: 700; line-height: 1.5; color: #0f172a; word-break: keep-all; }
+  .bfg-call .bc-namehint div i {
+    display: inline-block; min-width: 42px; margin-right: 4px; padding: 1px 5px; border-radius: 6px;
+    background-color: #dbeafe; color: #1e40af; font-style: normal; font-size: 10.5px; font-weight: 900;
+  }
+  .bfg-call .bc-namehint div.warn { color: #b91c1c; font-weight: 900; }
+  .bfg-call .bc-namehint div.warn i { background-color: #fee2e2; color: #b91c1c; }
+  .bfg-call .bc-namehint .nh-now,
+  .bfg-call .bc-namehint .nh-way,
+  .bfg-call .bc-namehint .nh-note { display: block; }
+  .bfg-call .bc-namehint .nh-now { color: #065f46; }
+  .bfg-call .bc-namehint .nh-way { padding-top: 5px; border-top: 1px dashed #cbd5e1; color: #1e293b; }
+  .bfg-call .bc-namehint .nh-way em { font-style: normal; color: #0e7490; font-weight: 800; }
+  .bfg-call .bc-namehint .nh-note { padding: 6px 8px; border-radius: 8px; background-color: #fffbeb; color: #92400e; font-weight: 800; }
   /* v536(#65934) — 📇 내 폰 연락처 일괄 불러오기 */
   .bfg-call .bc-import {
     width: 100%; margin-top: 2px; padding: 11px 12px; border: 1.5px solid #a5f3fc; border-radius: 12px;
@@ -15827,7 +15848,7 @@
               <li><b>🎙 말로 전화걸기가 더 잘 들립니다(#65881)</b> — 앞 음성 인식이 완전히 끝난 뒤(0.2초) 새로 들어 첫 마디가 잘리지 않고, <b>공일공·영일공·일오구구·사구팔사</b> 같은 한글 숫자가 숫자로 바뀌며, 안내도 <b>“번호 또는 상황실·대표번호를 말씀해 주세요”</b>로 바꿈습니다.</li>
               <li><b>📞 못 알아들었을 때 버튼 순서 변경(#65878)</b> — <b>[상황실 연결] · [키패드 열기] · [다시 말하기]</b> 순서로 바꿈여 바로 연결하는 버튼을 제일 앞에 두었습니다. 이름으로 전화를 걸려다 못 찾으면 <b>고정 음성 안내</b>와 <b>1·2·3단계 자막</b>이 함께 나오고, <b>연락처 불러오기</b>·<b>.vcf 파일 올리기</b> 버튼으로 바로 이어집니다(#65966).</li>
               <li><b>📇 내 폰 연락처 1회 등록 → 이름으로 전화</b> — 말로 전화걸기·📞 전화 사용방법 카드·이용방법 안내에 <b>[연락처 1회 등록]</b> 버튼을 두었습니다. <b>번호·상황실·대표번호는 말로 바로</b> 되고, <b>저장된 이름</b>은 연락처를 한 번 등록해야 걸린다는 것을 안내 문구로 분명히 적었습니다(#65934 · #65977 · #65998).</li>
-              <li><b>📞 전화 사용방법 카드를 깔끔하게</b> — 큰 초록색 [전화 키패드 열기]와 번호 3박스를 빼고 <b>1·2·3 단계 + 연락처 등록 + 피드백</b>만 남겼습니다. <b>3번(상황실)을 누르면</b> 전문상담·상황실·대표번호 <b>소분류 3개가 그 자리에서 펼쳐져</b> 바로 걸 수 있습니다(#66017 · #66030).</li>
+              <li><b>📞 전화 사용방법 카드를 깔끔하게</b> — 큰 초록색 [전화 키패드 열기]와 번호 3박스를 빼고 <b>1·2·3 단계 + 연락처 등록 + 피드백</b>만 남겼습니다. <b>3번(상황실)을 누르면</b> 전문상담·상황실·대표번호 <b>소분류 3개가 그 자리에서 펼쳐지고</b>, <b>4번(이름으로 전화걸기 · 연락처 등록 방법)</b>을 누르면 저장 인원수와 함께 <b>방법 A(연락처 불러오기)·방법 B(.vcf 올리기) 상세 설명</b>이 열립니다(#66017 · #66030 · #66086).</li>
               <li><b>🎨 첫 화면 ‘사진 한 장으로 업체·고객등록’ 바</b>를 선명한 에메랄드 민트로 바꿈습니다 — 아래 보라 테두리 버튼과 나란한 느낌입니다.</li>
             </ul>
           </div>
@@ -17883,11 +17904,14 @@ var BF_GUIDE = {
       /* v533 — 1단계(번호 직접 입력) 바로 실행 = 폰 기본 다이얼 키패드를 바로 연다(‘전문상담이 필요하세요?’ 창 없이) */
       function () { try { rkCallDial(); } catch (e) {} },
       function () { try { rkCallVoiceStart(); } catch (e) { try { openCallAsk(); } catch (e2) {} } },
-      function () { try { location.href = 'tel:01049491079'; } catch (e) { try { location.href = 'tel:15994984'; } catch (e2) {} } }
+      function () { try { rkCallSubdirOpen(); } catch (e) {} },
+      /* v536(#66086) — 4번: 이름으로 전화걸기 · 연락처 등록 방법 상세설명 패널 */
+      function () { try { rkCallNamePanelOpen(); } catch (e) {} }
     ],
     steps: ['전화번호 직접 입력해서 걸기',
-            {t: '말로 전화걸기 (번호 · 상황실 · 대표번호)', sub: '이름으로 걸려면 아래 [연락처 1회 등록] 후 가능'},
-            '상황실로 바로 연결합니다'],
+            {t: '말로 전화걸기 (번호 · 상황실 · 대표번호)', sub: '이름으로 걸려면 4번 [연락처 등록] 후 가능'},
+            '상황실로 바로 연결합니다',
+            {t: '이름으로 전화걸기 · 연락처 등록 방법 (상세설명)', sub: '#contacts'}],
     tip: '', run: function () { try { rkCallDial(); } catch (e) {} }},
   voice: {ico: '🎙️', name: '음성대화', sum: '말로 시키면 앱이 알아듣고 바로 실행합니다.',
     stepActs: [
@@ -18030,7 +18054,9 @@ function bfgRender() {
       if (s && typeof s === 'object' && s.sub) {
         var ssub = document.createElement('span');
         ssub.className = 'bs-sub';
-        ssub.textContent = s.sub;
+        ssub.textContent = (s.sub === '#contacts')
+          ? ('저장된 연락처 ' + (typeof rkContactsCount === 'function' ? rkContactsCount() : 0) + '명 · 누르면 상세 설명')
+          : s.sub;
         li.appendChild(ssub);
       }
       /* v497 — 단계 박스도 탭해서 고를 수 있다: 탭하면 선택 색으로 강조되고 라벨이 그 단계로 바뀐다 */
@@ -18061,6 +18087,7 @@ function bfgRender() {
     });
     /* v536(#66030) — 카드를 다시 그릴 때는 전화 소분류를 접어 둔다 */
     try { var sb0 = document.getElementById('bc-subdir'); if (sb0) sb0.hidden = true; } catch (eSb) {}
+    try { var nh0 = document.getElementById('bc-namehint'); if (nh0) nh0.hidden = true; } catch (eNh0) {}
     /* v497 — 1차 선택형 카드(만능 카메라 용도 · 실시간 위치 기능): 단계 박스 대신 선택 카드를 보여 주고,
        고른 카드의 색을 강조한다. 2차는 아래 [▶ 바로 실행하기]가 그 카드의 기능을 바로 실행한다. */
     var picks = L.picks || g.picks || null;
@@ -18193,6 +18220,34 @@ function rkGuideAsk(q) {
   try { if (typeof window.submitVoiceForm === 'function') window.submitVoiceForm({preventDefault: function () {}}); } catch (e2) {}
 }
 /* v536(#66030) — 전화 카드 3번: 카드를 닫지 않고 소분류(전문상담·상황실·대표번호)를 펌친다 */
+/* v536(#66086) — 4번: 이름으로 전화걸기 · 연락처 등록 방법 상세 패널 */
+function rkCallNamePanelOpen(name) {
+  try { var c = document.getElementById('bfg-call'); if (c) c.hidden = false; } catch (e0) {}
+  var h = document.getElementById('bc-namehint');
+  if (!h) return false;
+  h.hidden = false;
+  try {
+    var b = h.querySelector('.nh-ttl');
+    if (b) b.textContent = name
+      ? ('‘' + String(name) + '’ 님 번호를 아직 몰라요 — 이름으로 전화걸기 상세 안내')
+      : '이름으로 전화걸기 — 상세 안내';
+  } catch (e1) {}
+  try {
+    var st = document.getElementById('bfg-steps');
+    if (st) { for (var i = 0; i < st.children.length; i++) st.children[i].classList.toggle('on', i === 3); }
+  } catch (e2) {}
+  try { h.scrollIntoView({ block: 'nearest' }); } catch (e3) {}
+  try { if (!name) setToast('연락처를 한 번만 등록하면 이름만 말해도 바로 걸립니다. (내 폰에만 저장)'); } catch (e4) {}
+  return true;
+}
+/* v536(#66058) — 메인 채팅·음성에서 저장되지 않은 이름으로 전화를 걸려 했을 때:
+   📞 전화 사용방법 카드를 자동으로 열고 그 안에 3단계 안내를 바로 보여 준다. */
+function rkCallNameHelpOpen(name) {
+  try { if (typeof openBfGuide === 'function') openBfGuide('call'); } catch (e0) {}
+  try { rkCallNamePanelOpen(name); } catch (e1) {}
+  try { setToast('📞 이름으로 걸려면 연락처를 1번만 등록해 주세요. 번호·상황실은 지금도 바로 됩니다.'); } catch (e4) {}
+  return true;
+}
 function rkCallSubdirOpen() {
   var box = document.getElementById('bc-subdir');
   if (!box) return false;
@@ -18211,8 +18266,9 @@ function bfgStepPick(i) {
   var again = (bfStepSel[bfGuideKey] === i);
   bfStepSel[bfGuideKey] = i;
   bfgRender();
-  /* v536(#66030) — 전화 카드 3번은 누르는 순간 소분류가 펼쳐진다 */
+  /* v536(#66030·#66086) — 전화 카드 3번은 소분류, 4번은 상세설명 패널을 펼친다 */
   if (bfGuideKey === 'call' && i === 2) { try { rkCallSubdirOpen(); } catch (e0) {} return; }
+  if (bfGuideKey === 'call' && i === 3) { try { rkCallNamePanelOpen(); } catch (e4b) {} return; }
   if (again) { bfgStepRun(i); return; }
   try { setToast('👉 ' + (i + 1) + '단계 선택 — 한 번 더 누르거나 [▶ 바로 실행하기]를 누르면 바로 실행합니다.'); } catch (e) {}
 }
@@ -18221,6 +18277,8 @@ function bfgStepRun(i) {
   if (!g) return;
   /* v536(#66030) — 3번 ▶ 는 전화 카드를 닫지 않고 소분류를 펼친다 */
   if (bfGuideKey === 'call' && i === 2) { try { rkCallSubdirOpen(); } catch (eC) {} return; }
+  /* v536(#66086) — 4번 ▶ 는 상세설명 패널을 펼친다 */
+  if (bfGuideKey === 'call' && i === 3) { try { rkCallNamePanelOpen(); } catch (eC4) {} return; }
   var fn = (g.stepActs && typeof g.stepActs[i] === 'function') ? g.stepActs[i] : g.run;
   try { if (typeof rkBfGuideMark === 'function') rkBfGuideMark(bfGuideKey); } catch (eMk) {}   /* v533 — 실행으로 연 창을 닫으면 이 안내 카드를 되살린다 */
   closeBfGuide();
@@ -45853,9 +45911,38 @@ function rkNameGuideCard(bub) {
   } catch (e) { return null; }
 }
 function rkMyContactAsk(name, want) {
+  /* ══ v536(#66058) ══
+     ① 상황실·대표번호·전문상담은 저장 없이도 말로 바로 연결
+     ② 그래도 없는 이름이면 메인에서도 📞 전화 사용방법 카드를 자동으로 열고
+        그 안에 고정 음성 안내 + 연락처 등록 3단계 + 버튼을 바로 보여 준다. */
+  var fx = null;
+  try { fx = rkVdFixedNum(name); } catch (e0) {}
+  if (fx) {
+    try { rkSmsWaitUntil = 0; rkSmsWaitName = ''; } catch (e1) {}
+    try {
+      if (String(want || '') === 'sms') rkSmsOpenTo(fx.num);
+      else rkTelOpenTo(fx.num);
+      return;
+    } catch (e2) {}
+  }
+  /* 저장된 연락처에 있으면 (다른 경로에서 들어와도) 바로 연결 */
+  try {
+    var sv = rkMyContactGet(name);
+    if (!sv) {
+      var hits0 = rkMyContactFind(name);
+      if (hits0 && hits0.length === 1) sv = hits0[0].num;
+    }
+    if (sv) {
+      try { rkSmsWaitUntil = 0; rkSmsWaitName = ''; } catch (eSj) {}
+      if (String(want || '') === 'sms') rkSmsOpenTo(sv);
+      else rkTelOpenTo(sv);
+      return;
+    }
+  } catch (eS) {}
   var bub = addBub('ai', '📒 내 폰에 아직 ‘' + name + '’ 님 번호가 없어요.\n지금은 번호로 통화만 가능합니다. 예) “010-1234-5678”');
   try { rkAnnounce(RK_NAME_FAIL_SAY); } catch (eA) {}
   try { rkNameGuideCard(bub); } catch (eC) {}
+  if (String(want || '') !== 'sms') { try { rkCallNameHelpOpen(name); } catch (eH) {} }
   rkSmsWaitUntil = Date.now() + 60000;
   rkSmsWaitName = name || '';
   rkSmsWaitWant = want || 'sms';
@@ -45889,6 +45976,12 @@ function rkMyContactCmd(text) {
   }
   /* v75 — "김철수 전화창 열어줘" · "영희한테 전화해 줘" · "철수 전화걸기" · "김철수 통화하기"
      이름 뒤의 '전화창 열어줘 | 전화창 | 전화 열어줘 | 문자창 열어줘 | 문자창 | 한테 | 에게 | 전화걸기 | 통화하기 | 콜'을 뗀다 */
+  /* v536(#66058) — '지민 맘 전화해줘'처럼 이름이 띄어 써 있어도 이름으로 잡는다 */
+  var mSp = t.match(/^([가-힣]{2,10}(?:\s+[가-힣]{1,5})?)\s*(?:님|씨)?\s*(?:한테|에게|께)?\s*(?:전화|전학|통화|콜|다이얼|문자|메시지|sms)(?:\s*(?:좀|빨리|바로)?\s*(?:걸어\s*줘|걸어|걸|걸기|해\s*줘|해줘|해|줘|보내줘|보내|연결|켜|해주세요|주세요|할래|할게|할까|볼래|하려고|하려는데))*$/i);
+  if (mSp && !RK_MY_NAME_STOP.test(mSp[1].replace(/\s+/g, '')) && !RK_MY_RESERVED.test(mSp[1]) && !rkPlaceNameLike(mSp[1])) {
+    var spWant = /문자|메시지|sms/i.test(t) ? 'sms' : 'tel';
+    return {kind: 'lookup', name: mSp[1].replace(/\s+/g, ' ').trim(), want: spWant, saved: rkMyContactGet(mSp[1])};
+  }
   var mName = t.match(/^([가-힣]{2,8})\s*(?:님|씨)?\s*(?:한테|에게|께)?\s*(?:전화\s*창|문자\s*창|메시지\s*창)\s*(?:좀|빨리|바로)?\s*(?:열어|열|띄워|띄우|켜|보여|줘|주세요|열어줘|열어\s*줘)?$/);
   if (mName && !RK_MY_NAME_STOP.test(mName[1]) && !RK_MY_RESERVED.test(mName[1])) {
     var wName = /문자|메시지/.test(t) ? 'sms' : 'tel';
@@ -47819,6 +47912,10 @@ function rkEmergRun(text) {
         rkSpRow.appendChild(rkSpA);
       }
       say('상황실 번호는 010-4949-1079 입니다.');
+      /* v536(#66058) — '상황실 전화해줘'처럼 걸어 달라는 말이면 바로 dial */
+      if (/(전화|걸어|걸|연결|통화|콜)/.test(String(text || ''))) {
+        try { rkTelOpenTo('01049491079'); } catch (eSp) {}
+      }
       return;
     }
     /* v80 — 방금 안내한 인물이 있으면 이름 없이 '전화해줘'·'문자 보내줘'도 그 사람에게 */
@@ -60397,6 +60494,14 @@ try {
               <a href="tel:01087534982" rel="noopener"><span>1. 전문상담</span><em>010-8753-4982</em></a>
               <a href="tel:01049491079" rel="noopener"><span>2. 상황실</span><em>010-4949-1079</em></a>
               <a href="tel:15994984" rel="noopener"><span>3. 대표번호</span><em>1599-4984</em></a>
+            </div>
+            <!-- v536(#66086) — 4번 상세설명 패널(평소 숨김 · 4번을 누르거나 이름으로 전화 실패 시 펼침) -->
+            <div class="bc-namehint" id="bc-namehint" hidden>
+              <b class="nh-ttl">이름으로 전화걸기 — 상세 안내</b>
+              <div class="nh-now"><b>지금 바로 되는 것</b> — 번호를 말하기(“010-1234-5678”) · <b>상황실·대표번호·전문상담</b> 말하기 · 위 <b>1·2·3번</b> 버튼으로 통화</div>
+              <div class="nh-way"><b>방법 A · 내 폰 연락처 불러오기</b><br>[내 폰 연락처 불러오기] → 전체 선택(또는 원하는 사람만 체크) → 완료.<br><em>연락처는 이 폰에만 저장되고 서버로 보내지 않습니다.</em></div>
+              <div class="nh-way"><b>방법 B · .vcf 파일 올리기</b><br>폰 연락처 앱 → ⋮(설정) → 연락처 관리 → 연락처 내보내기(.vcf) → 아래 [.vcf 파일 올리기]로 1회 등록.</div>
+              <div class="nh-note">한 번만 등록하면 그 뒤로는 “충수한테 전화”·“지민 맘 전화해줘”처럼 이름만 말해도 바로 연결됩니다.</div>
             </div>
             <div class="bc-import-row">
               <button type="button" class="bc-import" id="bc-import" onclick="rkContactsImport(event)"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px;margin-right:3px;"><use href="#i-person"/></svg>연락처 1회 등록</button>
