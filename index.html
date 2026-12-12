@@ -10630,6 +10630,21 @@
   .prt-benefit-row { display: block; width: 100%; margin: 6px 0 0; padding: 12px; border: 1.6px dashed #f5c451; border-radius: 12px;
     cursor: pointer; font-family: inherit; background-image: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); color: #92400e;
     font-size: 13px; font-weight: 900; letter-spacing: -0.3px; text-align: center; }
+  /* ══ v524 — 🌐 외국인 통역 바로가기 (메뉴판 15칸 아래 · 1행 배너) ══ */
+  .rk-tr-row { display: flex; align-items: center; gap: 9px; width: 100%; margin: 6px 0 0; padding: 10px 13px;
+    border: 1.6px solid #38bdf8; border-radius: 12px; cursor: pointer; font-family: inherit; text-align: left;
+    background-image: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); color: #075985;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, .14); }
+  .rk-tr-row .trr-ico { flex: 0 0 auto; font-size: 20px; line-height: 1; }
+  .rk-tr-row .trr-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .rk-tr-row .trr-ttl { font-size: 13.5px; font-weight: 900; letter-spacing: -0.35px; color: #075985; }
+  .rk-tr-row .trr-sub { font-size: 10.5px; font-weight: 800; letter-spacing: -0.2px; color: #0369a1; opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rk-tr-row .trr-arrow { margin-left: auto; flex: 0 0 auto; font-size: 15px; font-weight: 900; color: #0284c7; }
+  .rk-tr-row:active { transform: translateY(1px); }
+  body.bf-panel-open .rk-tr-row { margin: 8px 0 0; padding: 13px 14px; border-radius: 13px; }
+  body.bf-panel-open .rk-tr-row .trr-ico { font-size: 23px; }
+  body.bf-panel-open .rk-tr-row .trr-ttl { font-size: 15px; }
+  body.bf-panel-open .rk-tr-row .trr-sub { font-size: 11.5px; }
   /* 등록 완료 화면의 내 홍보 링크 */
   .rg-shop { margin-top: 8px; padding: 10px 11px; border-radius: 11px; border: 1.5px solid #f5c451;
     background-image: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); }
@@ -13325,7 +13340,8 @@
     margin: 0; float: none; width: 38px; height: 38px; font-size: 17px;
     background: #fff; border: 1.5px solid #cbd5e1; box-shadow: 0 3px 10px rgba(15,23,42,.16);
   }
-  body.bf-panel-open .bf-head { margin: 0 0 9px; padding: 12px 13px; font-size: 14px; border-radius: 13px; }
+  /* v524 — 오른쪽 X 닫기 버튼(38px · right 10px)과 글씨가 겹치지 않게 오른쪽 여유 54px */
+  body.bf-panel-open .bf-head { margin: 0 0 9px; padding: 12px 54px 12px 13px; font-size: 14px; border-radius: 13px; }
   body.bf-panel-open .bf-head b { font-size: 15px; }
   body.bf-panel-open .bf-head span { font-size: 12px; }
   body.bf-panel-open #below-fold { display: flex !important; flex-direction: column; }
@@ -13335,18 +13351,30 @@
   body.bf-panel-open .bf-tile .t-sub { font-size: 9.5px; }
   body.bf-panel-open .install-row { padding: 14px 12px; font-size: 15px; border-radius: 13px; }
   body.bf-panel-open .prt-benefit-row { margin: 8px 0 0; padding: 14px 12px; font-size: 15px; border-radius: 13px; }
-  /* 맨 아래 이용약관 줄도 위 ✨ 박스와 같은 가로 꽉 찬 박스 · 큰 글씨 */
+  /* 맨 아래 이용약관 줄도 위 ✨ 박스와 같은 가로 꽉 찬 박스 · 한 줄 고정 (v524) */
   body.bf-panel-open .legal-row {
     display: flex; flex-wrap: nowrap; justify-content: center; align-items: center;
-    gap: 7px; width: 100%; margin: 8px 0 2px; padding: 14px 10px;
+    gap: 5px; width: 100%; margin: 8px 0 2px; padding: 13px 8px;
     border: 1.6px dashed #cbd5e1; border-radius: 13px;
     background-image: linear-gradient(#f8fafc, #f1f5f9);
-    font-size: 13.5px; font-weight: 900; letter-spacing: -0.4px; line-height: 1.3;
+    font-size: 12.5px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.2;
+    white-space: nowrap; overflow: hidden;
   }
+  /* v524 — 항목마다 절대 줄바꿈되지 않게(nowrap) + 폭을 줄여도 글자는 한 줄 유지 */
+  body.bf-panel-open .legal-row > * { flex: 0 0 auto; white-space: nowrap; }
   body.bf-panel-open .legal-row a { color: #334155; border-bottom: none; font-weight: 900; }
   body.bf-panel-open .legal-row i { color: #cbd5e1; }
-  body.bf-panel-open .legal-row button { font-size: 13.5px !important; font-weight: 900 !important; }
-  body.bf-panel-open .legal-row #rk-refresh-btn { color: #1d4ed8 !important; }
+  body.bf-panel-open .legal-row button { font-size: inherit !important; font-weight: 900 !important; white-space: nowrap; }
+  /* v524 — 관리자 파란 테두리 버튼도 한 줄에 맞게 여백 축소 */
+  body.bf-panel-open .legal-row button.rk-adm-foot-btn { padding: 4px 8px !important; margin: 0 !important; min-height: 0 !important; line-height: 1.15 !important; }
+  body.bf-panel-open .legal-row #rk-refresh-btn { color: #1d4ed8 !important; padding: 0 !important; }
+  /* 좁은 폰(360px 이하)에서 4개가 한 줄에 들어가도록 글씨만 조금 줄인다 */
+  @media (max-width: 374px) {
+    body.bf-panel-open .legal-row { font-size: 11.5px; gap: 4px; padding: 12px 6px; letter-spacing: -0.55px; }
+  }
+  @media (max-width: 344px) {
+    body.bf-panel-open .legal-row { font-size: 10.5px; gap: 3px; padding: 11px 5px; letter-spacing: -0.6px; }
+  }
 
   /* ══ v517 — 🚗 차량 사진 4면(전·후·좌·우) + 자동차등록증 ══ */
   .cr4-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
@@ -14339,6 +14367,9 @@
 
     <!-- ══ v491 — 홈 화면(바탕화면) 저장 — 메뉴 바로 아래 ══ -->
     <button type="button" class="install-row" id="install-btn" onclick="openInstallGuide()" aria-label="렉카연대 24시를 홈 화면(바탕화면)에 바로 저장"><span class="ib-ico" aria-hidden="true">📲</span>홈 화면에 바로 저장</button>
+
+    <!-- ══ v524 — 🌐 외국인 통역: 메뉴판에서 바로 전체화면 양방향 통역 창 열기 ══ -->
+    <button type="button" class="rk-tr-row" id="tr-cta" onclick="openBfTranslate()" aria-label="외국인 통역 — 5개국어 양방향 통역 창 바로 열기 (English · 中文 · 日本語 · Tiếng Việt)"><span class="trr-ico" aria-hidden="true">🌐</span><span class="trr-tx"><span class="trr-ttl">외국인 통역</span><span class="trr-sub">5개국어 양방향 · English/中文/日本語/Tiếng Việt</span></span><span class="trr-arrow" aria-hidden="true">›</span></button>
 
     <!-- ══ v511 — ✨ 사진 한 장 무료 입점 장점 보기 (사용방법 패널에서 바로 확인) ══ -->
     <button type="button" class="prt-benefit-row" id="prt-benefit-btn" onclick="openPrtBenefit('panel')" aria-label="사업자등록증 1장 올리면 광고가 어디까지 확장되는지 4단계 보기 — 앱 검색 등록, AI 추천, 네이버 구글 홍보 페이지, 카톡 공유 링크, 입점비 0원">✨ 사진 한 장 무료 입점 장점 보기 ›</button>
@@ -32583,6 +32614,32 @@ function rkBgmSetOff(off, quiet) {
 }
 function rkTvMute(quiet) { return rkBgmSetOff(!rkBgm.off, quiet); }
 
+/* v524 — 하단 ‘이용약관 · 개인정보처리방침 · 관리자 · 새로고침’ 줄을 항상 한 줄로 맞춘다.
+   기기 글씨 크기(텍스트 확대)·좁은 화면에서도 꺾이지 않도록 실제 폭을 재서 글씨만 줄인다. */
+function rkFitLegalRow() {
+  try {
+    var row = document.querySelector('.legal-row');
+    if (!row) return;
+    row.style.fontSize = '';
+    var cs = getComputedStyle(row);
+    var size = parseFloat(cs.fontSize) || 12.5;
+    var pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    var gap = parseFloat(cs.columnGap || cs.gap) || 0;
+    var kids = row.children;
+    var guard = 0;
+    while (guard < 40 && size > 8.5) {
+      var need = gap * Math.max(0, kids.length - 1);
+      for (var i = 0; i < kids.length; i++) need += kids[i].getBoundingClientRect().width;
+      var avail = row.clientWidth - pad;
+      if (!avail || need <= avail) break;
+      size -= 0.25;
+      row.style.fontSize = size + 'px';
+      guard++;
+    }
+  } catch (e) {}
+}
+try { window.addEventListener('resize', function () { setTimeout(rkFitLegalRow, 80); }); } catch (eLr) {}
+
 function toggleBelowFold(forceOpen, fromPop, noPush) {
   var fold = document.getElementById('below-fold');
   var btn = document.getElementById('below-toggle');
@@ -32600,6 +32657,8 @@ function toggleBelowFold(forceOpen, fromPop, noPush) {
     var tx1 = btn.querySelector('.bt-tx'); if (tx1) tx1.textContent = '접기';
     var ar1 = btn.querySelector('.bt-arw'); if (ar1) ar1.textContent = '▴';
     try { rkBgmDuck('panel', true); } catch (e1) {}
+    /* v524 — 폰 글씨 크기 설정이 커도 이용약관 줄이 두 줄로 꺾이지 않게 폭에 맞춰 글씨를 줄인다 */
+    try { rkFitLegalRow(); setTimeout(rkFitLegalRow, 60); } catch (eFit0) {}
   } else {
     fold.setAttribute('hidden', '');
     document.body.classList.remove('below-open');
@@ -57597,6 +57656,16 @@ function rkTrOpen(lang) {
   try { setToast('🌐 외국인 집중 모드 — 위는 외국어, 아래는 한국어입니다.'); } catch (e7) {}
   return true;
 }
+/* v524 — 메뉴판 15칸 아래 🌐 외국인 통역 배너에서 바로 연다(메뉴판은 뒤에 그대로 남아 < 한 번에 돌아온다) */
+function openBfTranslate(lang) {
+  try { if (typeof rkTrOpen === 'function') return rkTrOpen(lang); } catch (e0) {}
+  try {
+    var sh = document.getElementById('tr-sheet');
+    if (sh) { sh.hidden = false; document.body.classList.add('tr-open'); return true; }
+  } catch (e1) {}
+  return false;
+}
+try { window.openBfTranslate = openBfTranslate; } catch (eW) {}
 function rkTrClose() {
   var sh = rkTrEl('tr-sheet');
   if (!sh || sh.hidden) return false;
