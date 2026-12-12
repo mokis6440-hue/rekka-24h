@@ -17423,12 +17423,14 @@ function bfgStepRun(i) {
   var g = BF_GUIDE[bfGuideKey];
   if (!g) return;
   var fn = (g.stepActs && typeof g.stepActs[i] === 'function') ? g.stepActs[i] : g.run;
+  try { if (typeof rkBfGuideMark === 'function') rkBfGuideMark(bfGuideKey); } catch (eMk) {}   /* v533 — 실행으로 연 창을 닫으면 이 안내 카드를 되살린다 */
   closeBfGuide();
   if (typeof fn !== 'function') return;
   try { fn(); } catch (e) { try { setToast('잠시 뒤 다시 눌러 주세요.'); } catch (e2) {} }
 }
 function bfgRun() {
   var g = BF_GUIDE[bfGuideKey];
+  try { if (typeof rkBfGuideMark === 'function') rkBfGuideMark(bfGuideKey); } catch (eMk2) {}   /* v533 */
   closeBfGuide();
   if (!g) return;
   /* v497 — 1차에서 고른 카드(용도·기능)를 2차에서 바로 실행 */
@@ -19773,6 +19775,8 @@ function rkCloseTopOverlay() {
   try { if (rkOverlayVisible(ov.el)) ov.el.hidden = true; } catch (e4) {}
   /* v533 — < 로 닫힌 칸은 히스토리 기록에서도 지운다(칸이 어긋나지 않게) */
   try { if (typeof rkHistForget === 'function') rkHistForget(ov.id); } catch (e5) {}
+  /* v533 — 안내 카드에서 [▶ 바로 실행하기]로 연 창을 닫았으면 안내 카드를 그 자리에서 되살린다 */
+  try { if (typeof rkBfGuideRestore === 'function') rkBfGuideRestore(); } catch (e6) {}
   return true;
 }
 
@@ -19805,6 +19809,11 @@ function rkOnPopstate(ev) {
     return;
   }
   if (document.body.classList.contains('cc-on')) { try { rkCcClose(); } catch (eCc) {} return; }
+  /* v533 — 안내 카드가 접힌 자리(메뉴판 칸)로 돌아왔으면 메뉴판을 다시 펼친다 */
+  if (ev && ev.state && ev.state.rkBf && !document.body.classList.contains('bf-panel-open') && !rkSheetJustClosed) {
+    try { toggleBelowFold(true, true, true); rkBfPushed = true; } catch (eBf2) {}
+    return;
+  }
   /* 주소 검색 창이 열려 있으면 폰의 < 는 그 창만 닫는다 */
   var pcLayer = document.getElementById('postcode-layer');
   if (pcLayer && !pcLayer.hidden && !(ev.state && ev.state.rkPostcode)) {
@@ -20578,6 +20587,8 @@ function closeCallAsk() {
   box.hidden = true;
   var main = document.getElementById('main-call');
   if (main) { try { main.focus({preventScroll: true}); } catch (e) {} }
+  /* v533 — 안내 카드에서 바로 실행해 연 전화 창을 답으면 안내 카드로 한 단계 복귀 */
+  try { if (typeof rkBfGuideRestore === 'function') rkBfGuideRestore(); } catch (eR) {}
 }
 /* 전화 걸기 버튼 — tel: 이동은 링크가 그대로 하고 창만 닫는다 */
 function callAskPick() {
@@ -56723,7 +56734,7 @@ function rkMapFullExit() {
   var did = false;
   /* v533 — 전국 관제 지도 전체화면이 먼저 */
   try {
-    if (typeof rkMapFs !== 'undefined' && rkMapFs.on) { rkMapFs.fromPop = true; dspMapFull(false); rkMapFs.fromPop = false; rkMapFs.pushed = false; did = true; }
+    if (typeof rkMapFs !== 'undefined' && rkMapFs.on) { rkMapFs.fromPop = true; dspMapFull(false); rkMapFs.fromPop = false; rkMapFs.pushed = false; try { if (typeof rkHistForget === 'function') rkHistForget('dsp-mapfs'); } catch (eFr) {} did = true; }
   } catch (eFs) {}
   try {
     var dsh = document.getElementById('dsp-sheet');
@@ -61459,15 +61470,35 @@ function rkHistForget(id) {
 }
 /* 문서 버블 click — 방금 열린 시트가 있으면 「같은 작업 안에서」 동기로 히스토리 한 칸 */
 function rkHistOnClick() {
+  var pushedNow = 0;
   try {
     for (var i = 0; i < RK_STACK_IDS.length; i++) {
       var id = RK_STACK_IDS[i], el = document.getElementById(id);
       if (!el || el.hidden) continue;
       if (rkHistStateId() === id) continue;
       if (rkHistStack.indexOf(id) >= 0) continue;
-      rkHistPush(id);
+      if (rkHistPush(id)) pushedNow++;
     }
   } catch (e) {}
+  /* v533 — 안내 카드에서 실행했는데 새 창이 안 열렸으면 되살릴 필요가 없다 */
+  try { if (window._rkBfGuideBack && !pushedNow) window._rkBfGuideBack = ''; } catch (eBf) {}
+  return pushedNow;
+}
+/* v533 — ✕·폰 < 로 안내 카드가 닫힌 뒤, 실행으로 연 창을 닫았을 때 안내 카드를 되살린다 */
+function rkBfGuideMark(key) { try { window._rkBfGuideBack = String(key || ''); } catch (e) {} }
+function rkBfGuideRestore() {
+  var key = '';
+  try { key = String(window._rkBfGuideBack || ''); } catch (e) {}
+  if (!key) return false;
+  try { window._rkBfGuideBack = ''; } catch (e2) {}
+  var box = document.getElementById('bf-guide-sheet');
+  if (box && !box.hidden) return false;              /* 이미 떠 있으면 그대로 */
+  var par = document.getElementById('below-fold');
+  if (!par) return false;
+  try {
+    if (typeof openBfGuide === 'function' && BF_GUIDE && BF_GUIDE[key]) { openBfGuide(key); return true; }
+  } catch (e3) {}
+  return false;
 }
 try { document.addEventListener('click', rkHistOnClick, false); } catch (eHC) {}
 try { document.addEventListener('pointerup', function (ev) { if (ev && ev.pointerType === 'touch') rkHistOnClick(); }, { passive: true }); } catch (eHP) {}
@@ -61507,6 +61538,7 @@ try {
   window.rkStackPushSheet = rkStackPushSheet;
   window.rkHistPush = rkHistPush; window.rkHistPushOpen = rkHistPushOpen;
   window.rkHistWithdraw = rkHistWithdraw; window.rkHistForget = rkHistForget;
+  window.rkBfGuideMark = rkBfGuideMark; window.rkBfGuideRestore = rkBfGuideRestore;
 } catch (eS) {}
 </script>
 <script>
