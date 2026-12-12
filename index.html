@@ -13162,6 +13162,10 @@
   .drv-q { display: flex; align-items: center; gap: 4px; padding: 6px 9px; border-radius: 999px; border: 1.4px solid #bbf7d0; background: #fff; font-size: 11px; font-weight: 900; color: #065f46; cursor: pointer; letter-spacing: -.2px; }
   .drv-q input { width: 15px; height: 15px; margin: 0; accent-color: #059669; }
   .drv-q.on { border-color: #059669; background-image: linear-gradient(#dcfce7, #bbf7d0); color: #065f46; }
+  .dd-tag { flex: 0 0 auto; padding: 1px 5px; border-radius: 999px; font-size: 9px; font-weight: 900; }
+  .dd-tag.req { background: #fee2e2; color: #b91c1c; }
+  .dd-tag.opt { background: #e0f2fe; color: #0369a1; }
+  .drv-qual-opt { margin: 7px 0 0; padding: 6px 8px; border-radius: 9px; background: #eff6ff; border: 1px dashed #93c5fd; font-size: 10px; font-weight: 800; color: #0369a1; line-height: 1.5; }
   /* v526 — 📄 보험사 제출 서류 6종 */
   .drv-docs { grid-column: 1 / -1; margin-top: 9px; border-radius: 12px; border: 1.4px dashed #fcd34d; background: #fffbeb; overflow: hidden; }
   .drv-docs summary { display: flex; align-items: center; gap: 5px; padding: 9px 10px; font-size: 11px; font-weight: 900; color: #92400e; letter-spacing: -.2px; cursor: pointer; list-style: none; }
@@ -13820,6 +13824,9 @@
   .adm-mng-cn b { font-size: 13px; font-weight: 900; color: #0f172a; letter-spacing: -.3px; }
   .adm-mng-cn span { font-size: 10.5px; font-weight: 800; color: #475569; }
   .adm-mng-bdg { flex: 0 0 auto; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 900; color: #fff; white-space: nowrap; }
+  .adm-mng-rbadges { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+  .adm-mng-ins { padding: 2px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 900; background: #f1f5f9; color: #64748b; white-space: nowrap; }
+  .adm-mng-ins.y { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
   .adm-mng-cb { padding: 8px 11px 10px; display: flex; flex-direction: column; gap: 3px; }
   .adm-mng-l { display: flex; gap: 5px; font-size: 11px; font-weight: 800; color: #334155; line-height: 1.5; }
   .adm-mng-l em { flex: 0 0 auto; font-style: normal; width: 38px; color: #94a3b8; font-size: 10px; font-weight: 900; padding-top: 1px; }
@@ -14539,7 +14546,7 @@
               <li><b>📋 관리자 [📋 명부] 탭 (일곱 번째)</b> — 총 등록 인원·운행차량 합계·업종 대분류별·지역별 분포를 한 화면에 모으고, 업종·지역·검색 필터와 명부 카드를 봅니다. <b>[📄 제휴용 명부 복사]·[📥 CSV 내보내기]</b>는 계좌번호 같은 금융정보를 자동으로 빼고 상호·업종·지역·차량·연락처만 담습니다.</li>
               <li><b>🛡️ 자격·보험 증빙 체크</b> — 가입할 때 <b>운송사업허가(영업용) · 화물운송종사자격증 · 배상책임보험 가입</b>을 체크해 저장하고, [📋 명부]의 규모 요약·카드·제휴용 복사·CSV 에 보유 현황으로 함께 나옵니다.</li>
               <li><b>🤝 관리자 [🤝 제휴] 탭 (여덟 번째)</b> — 보험사 가맹점 실제 기준 체크리스트 · 렉카연대(본사) 준비·강점(일반과세 전환·업종 정정 12/15, 관제·정보제공 대행 구분, 명부 실데이터, 24시 앱 전산) · 주요 창구(DB CNS 프로미·KB손해사정·삼성화재·현대해상·마스타)를 한 화면에 모으고 <b>[📋 제휴 요약 복사]</b>로 바로 보냅니다. KV 추가 호출 없이 [📋 명부]에 쌓인 수치만 씁니다.</li>
-              <li><b>📄 보험사 제출 서류 6종 체크</b> — 사업자등록증명원 · 차량등록증 사본 · 화물운송종사자격증 사본 · 화물자동차 운송사업허가증 · 배상책임보험 가입증명서 · 운전경력증명서. 받아 둔 서류를 체크하고 사본 사진을 첨부하면 <b>[📋 명부]</b> 카드·요약·CSV에 <b>“보험사 서류 X/6 구비”</b>로 나옵니다(사진 원본은 폰에만, 서버에는 표시만).</li>
+              <li><b>📄 보험사 제출 서류 6종 체크</b> — <b>가입 필수 2종</b>(사업자등록증명원·차량등록증 사본)은 비면 저장이 안 되고, <b>[보험사 제휴용 · 해당 시 선택]</b> 4종(화물운송종사자격증·운송사업허가증·배상책임보험 가입증명서·운전경력증명서)은 보유한 사람만 체크합니다. [📋 명부]에서 <b>🤝 제휴 가능 / 일반 회원</b>으로 갈려 보이고 카드·요약·CSV에 <b>서류 X/6</b>이 나옵니다(사진 원본은 폰에만, 서버에는 표시만).</li>
             </ul>
           </div>
         </section>
@@ -15870,7 +15877,7 @@ var RK_GUIDE_105 = [
   ['법인·관리', '📧 이메일 · 🏦 계좌(사업자/일반) 등록 — 정산 입금·세금계산서', '출동업체 등록의 출동회원 칸에서 계좌 구분(사업자/일반)·은행·계좌번호·예금주와 세금계산서 이메일을 넣고, 법인·물류는 회사 정보에 이메일을 저장합니다. 정산 탭에서 [📋 계좌 복사]로 바로 입금합니다. 계좌·이메일은 사장님만 봅니다.', 'bf:mailbank'],
   ['법인·관리', '🔐 관리자 8탭 — 사고제보 · 출동업체 · 배차내역 · ERP · 🛡️ 전국관제 · 💰 정산 · 📋 명부 · 🤝 제휴', '앱 맨 아래 [🔐 렉카연대 관리자]에 4984를 한 번 넣으면 여덟 탭이 열립니다. [🛡️ 전국관제]에서 전국 17개 시·도 인원·업종 필터·지도·강제 제어를, [📋 명부]에서 네트워크 규모·업체·기사 명부와 제휴용 복사·CSV를, [🤝 제휴]에서 보험사 가맹점 기준·본사 준비 현황·주요 창구를 한 화면에서 씁니다.', 'fn:openAdminSheet'],
   ['법인·관리', '🤝 제휴 — 보험사 가맹점 기준 · 본사 준비 · 주요 창구', '관리자 [🤝 제휴] 탭에서 보험사 가맹점이 실제로 보는 기준(화물운송종사자격증·운송사업허가증, 배상책임/이행보증보험, 대표자 소유 언더리프트·셀프로더, 표준 사진·전산 연동, 6개월 시범 계약)과 렉카연대 준비 현황(일반과세 전환·업종 정정 12/15, 관제·정보제공 대행 구분, 명부 실데이터 집계, 24시 앱 전산), 주요 창구(DB CNS 프로미·KB손해사정·삼성화재·현대해상·마스타)를 보고 [📋 제휴 요약 복사]로 바로 보냅니다.', 'fn:rkPactOpen'],
-  ['법인·관리', '📋 명부 — 보험사·물류 제휴용 네트워크 규모 · 명부 내보내기', '관리자 창 [📋 명부] 탭 위쪽에 총 등록 업체·기사 수, 운행차량 합계 대수, 업종 대분류별·지역(시·도)별 분포, 🛡️ 자격·보험(운송사업허가·화물운송종사자격증·배상책임보험) 보유 인원이 모입니다. 아래에서 업종 대분류→세부 업종, 지역, 검색으로 좁혀 카드(상호·대표자·업종 배지·지역·차종·톤수·차량번호·보유대수·특장·연락처·사업자번호·계좌/이메일·자격·보험)로 보고, [📄 제휴용 명부 복사]·[📥 CSV 내보내기]로 계좌번호를 뺀 명부를 바로 제출합니다.', 'fn:rkMngOpen'],
+  ['법인·관리', '📋 명부 — 보험사·물류 제휴용 네트워크 규모 · 명부 내보내기', '관리자 창 [📋 명부] 탭 위쪽에 총 등록 업체·기사 수, 운행차량 합계 대수, 🤝 제휴 가능/일반 회원, 업종 대분류별·지역(시·도)별 분포, 🛡️ 자격·보험(운송사업허가·화물운송종사자격증·배상책임보험) 보유 인원, 📄 보험사 서류 X/6 구비가 모입니다. 아래에서 제휴 구분·업종 대분류→세부 업종·지역·검색으로 좁혀 카드로 보고, [📄 제휴용 명부 복사]·[📥 CSV 내보내기]로 계좌번호를 뺀 명부를 바로 제출합니다.', 'fn:rkMngOpen'],
   ['대화·음성', '🗣️ 앱 사용법을 말로 물어보기 (화면 + 음성 설명)', '“카메라 실행방법 알려줘”·“모임방 어떻게 써?”·“ERP 연동이 뭐야?”·“우리 앱 사용법 알려줘”처럼 물으면 그 기능의 사용방법 카드를 띄우고 소리로 또렷하게 설명합니다. 글로 적어 물어도 똑같이 안내합니다.', 'ask:카메라 실행방법 알려줘'],
   ['법인·관리', '🔌 ERP 실시간 위치 API (물류사 시스템 연동)', '관리자 창 [🔌 ERP] 탭에서 GET /api/fleet/locations?key=4984&comp=회사코드 주소와 cURL·JavaScript 예제를 복사해 물류사 ERP에 붙입니다. 소속 기사 ID·이름·차량번호·위도/경도·수신 시각·출동 상태가 JSON으로 나옵니다.', 'fn:rkErpOpen'],
   ['위치', '👨‍👩‍👧‍👦 가족·모임 위치 — 메뉴판 타일', '메뉴판의 [👨‍👩‍👧‍👦 가족·모임 위치] 타일을 누르면 가족·모임 안심 위치 창이 열립니다. 방 만들기·초대 링크·지도·약속 장소를 한 화면에서 씁니다.', 'fn:rkGrpOpen'],
@@ -17511,19 +17518,19 @@ function bfgFeedback() {
           <div class="drv-vchips" id="pt-equip-row" role="group" aria-label="주요 장비 빠른 선택"></div>
           <!-- ══ v526 — 🛡️ 자격·보험 증빙 (보험사·물류 제휴 심사용) ══ -->
           <div class="drv-qual" id="pt-qual-box">
-            <div class="drv-qual-h">🛡️ 자격·보험 증빙 <i>보험사·물류 제휴 심사에 그대로 쓰입니다</i></div>
+            <div class="drv-qual-h">🛡️ 자격·보험 증빙 <i>[보험사 제휴용 · 해당 시 선택]</i></div>
             <div class="drv-qual-row">
               <label class="drv-q" for="pt-q-permit"><input type="checkbox" id="pt-q-permit" onchange="prtQualSync()"><span>운송사업허가(영업용)</span></label>
               <label class="drv-q" for="pt-q-cert"><input type="checkbox" id="pt-q-cert" onchange="prtQualSync()"><span>화물운송종사자격증</span></label>
               <label class="drv-q" for="pt-q-liab"><input type="checkbox" id="pt-q-liab" onchange="prtQualSync()"><span>배상책임보험 가입</span></label>
             </div>
-            <p class="drv-note">📋 체크한 내용은 사장님 관리자 창 <b>[📋 명부]</b>의 규모 요약·명부 카드·제휴용 복사·CSV 에 함께 들어갑니다. 증빙 서류 사본은 따로 보관해 주세요.</p>
+            <p class="drv-qual-opt">✅ <b>선택</b>입니다 — 없으면 안 체크하고 그대로 저장해도 가입됩니다. 체크하면 [📋 명부]에 <b>🤝 보험사 기준 충족(제휴 가능)</b>으로 표시됩니다.</p>
           </div>
           <!-- ══ v526 — 📄 보험사 제출 서류 6종 (보유·제출 체크 + 사진 첨부, 서버에는 플래그만) ══ -->
           <details class="drv-docs" id="pt-docs-box">
             <summary><span class="dd-ico" aria-hidden="true">📄</span><b>보험사 제출 서류 6종</b><span class="dd-n" id="pt-docs-n">0/6 구비</span><span class="dd-arrow" aria-hidden="true">▼</span></summary>
             <div class="dd-body">
-              <p class="dd-guide">보험사 가맹점 심사 서류입니다. <b>받아 둔 서류는 체크</b>하고, 사본 사진이 있으면 <b>📷 첨부</b>를 누르세요. 사진은 <b>이 폰에만</b> 보관되고 서버에는 ‘첨부됨’ 표시만 올라갑니다.</p>
+              <p class="dd-guide"><b>가입 필수 2종</b> — 사업자등록증명원(번호가 있으면 체크 생략 가능) · 차량등록증 사본.<br><b>[보험사 제휴용 · 해당 시 선택]</b> — 나머지 4종은 보유한 사람만 체크하면 됩니다. <b>안 체크해도 가입·저장은 그대로</b> 됩니다.<br>받아 둔 서류는 체크하고, 사본 사진이 있으면 <b>📷 첨부</b>를 누르세요. 사진은 <b>이 폰에만</b> 보관되고 서버에는 ‘첨부됨’ 표시만 올라갑니다.</p>
               <div class="dd-list" id="pt-docs-list"></div>
               <input type="file" class="rg-file" id="pt-docs-file" accept="image/*" onchange="prtDocFilePick(this)" aria-label="보험사 제출 서류 사본 사진 선택">
             </div>
@@ -48995,7 +49002,7 @@ function admLoad() {
    · [📄 제휴용 명부 복사] · [📥 CSV 내보내기] — 계좌 등 금융정보는 자동 제외
    · KV 절약 — 이미 불러온 /api/partner/list 결과를 그대로 재사용하고, [🔄]를 눌렀을 때만 다시 받는다.
    ══════════════════════════════════════════════════════════════════════════ */
-var admMng = { items: [], at: 0, busy: 0, err: '', el: null, st: { cat: '', sub: '', reg: '', q: '' } };
+var admMng = { items: [], at: 0, busy: 0, err: '', el: null, st: { cat: '', sub: '', reg: '', q: '', ins: '' } };
 var ADM_MNG_REGIONS = ['서울', '경기', '인천', '강원', '충북', '충남', '대전', '세종', '전북', '전남', '광주', '경북', '경남', '대구', '울산', '부산', '제주'];
 /* 시·도 판별 — 경기 광주시가 광주광역시로 잡히지 않게 경기를 먼저 본다(서버와 같은 규칙) */
 var ADM_MNG_REG_RULES = [
@@ -49056,6 +49063,8 @@ function admMngNorm(it) {
   var docAll = ['biz', 'car', 'cert', 'permit', 'liab', 'career'], cnt = 0, miss = [];
   for (di = 0; di < docAll.length; di++) { if (ds[docAll[di]]) cnt++; else miss.push(admMngDocName(docAll[di])); }
   r.docN = cnt; r.docMiss = miss; r.docPicN = String(r.docpic || '').split(',').filter(Boolean).length;
+  /* v526 — 보험사 가맹점 기준 충족(화물운송종사자격증 또는 운송사업허가증 + 배상책임보험) → 제휴 가능 */
+  r.insurer = ((r.cert || r.permit) && r.liab) ? 1 : 0;
   return r;
 }
 var ADM_MNG_DOC_NAME = { biz: '사업자등록증명원', car: '차량등록증', cert: '화물운송종사자격증', permit: '운송사업허가증', liab: '배상책임보험', career: '운전경력증명서' };
@@ -49070,6 +49079,8 @@ function admMngFiltered() {
     if (st.cat && r.cat !== st.cat) return false;
     if (st.sub && r.sub2 !== st.sub) return false;
     if (st.reg && r.region !== st.reg) return false;
+    if (st.ins === 'y' && !r.insurer) return false;
+    if (st.ins === 'n' && r.insurer) return false;
     if (q && admMngHay(r).replace(/\s+/g, '').toLowerCase().indexOf(q) < 0) return false;
     return true;
   });
@@ -49150,13 +49161,14 @@ function admMngPaint() {
   try {
     var rows = admMngRows(), f = admMngFiltered(), st = admMng.st;
     /* ── 규모 요약 ── */
-    var cars = 0, i, catN = {}, regN = {}, permitN = 0, certN = 0, liabN = 0, docFull = 0, docSum = 0;
+    var cars = 0, i, catN = {}, regN = {}, permitN = 0, certN = 0, liabN = 0, docFull = 0, docSum = 0, insY = 0;
     for (i = 0; i < rows.length; i++) {
       cars += (rows[i].vcnt || 0);
       catN[rows[i].cat || '기타'] = (catN[rows[i].cat || '기타'] || 0) + 1;
       if (rows[i].region) regN[rows[i].region] = (regN[rows[i].region] || 0) + 1;
       if (rows[i].permit) permitN++; if (rows[i].cert) certN++; if (rows[i].liab) liabN++;
       docSum += (rows[i].docN || 0); if (rows[i].docN >= 6) docFull++;
+      if (rows[i].insurer) insY++;
     }
     var sum = custE('adm-mng-sum');
     if (sum) {
@@ -49175,13 +49187,16 @@ function admMngPaint() {
         + '<div class="adm-mng-dist">' + (dh || '<i>아직 출동 업종으로 분류된 회원이 없습니다</i>') + '</div>'
         + '<div class="adm-mng-dist">' + (rh || '<i>지역 정보가 있는 회원이 없습니다</i>') + '</div>'
         + '<div class="adm-mng-dist" style="margin-top:5px;">'
+        + '<i style="border-color:#86efac;"><b style="color:#047857;">🤝 제휴 가능(보험사 기준 충족)</b> ' + insY + ' / ' + rows.length + '</i>'
+        + '<i>일반 회원 ' + (rows.length - insY) + '</i></div>'
+        + '<div class="adm-mng-dist" style="margin-top:5px;">'
         + '<i style="border-color:#86efac;"><b style="color:#047857;">🛡️ 운송사업허가(영업용)</b> ' + permitN + ' / ' + rows.length + '</i>'
         + '<i style="border-color:#86efac;"><b style="color:#047857;">🎫 화물운송종사자격증</b> ' + certN + ' / ' + rows.length + '</i>'
         + '<i style="border-color:#86efac;"><b style="color:#047857;">🛡️ 배상책임보험</b> ' + liabN + ' / ' + rows.length + '</i></div>'
         + '<div class="adm-mng-dist" style="margin-top:5px;">'
         + '<i style="border-color:#fcd34d;"><b style="color:#b45309;">📄 보험사 서류 6/6 구비</b> ' + docFull + ' / ' + rows.length + '</i>'
         + '<i>평균 <b style="color:#b45309;">' + (rows.length ? (Math.round(docSum / rows.length * 10) / 10) : 0) + '</b>/6</i></div>'
-        + '<p class="adm-mng-cap">🏢 법인·물류 담당자·일반 매장·개인 고객은 네트워크 규모에서 빼고 셉니다 — 실제 <b>출동 업체·기사</b>만 들어갑니다. 🛡️ 자격·보험은 회원이 가입 때 체크한 내용입니다.</p>';
+        + '<p class="adm-mng-cap">🏢 법인·물류 담당자·일반 매장·개인 고객은 네트워크 규모에서 빼고 셉니다 — 실제 <b>출동 업체·기사</b>만 들어갑니다. 🤝 <b>제휴 가능</b> = 보험사 가맹점 기준(화물운송종사자격증 또는 운송사업허가증 + 배상책임보험)을 충족한 회원입니다.</p>';
     }
     /* ── 대분류 칩 ── */
     var cats = custE('adm-mng-cats');
@@ -49230,7 +49245,7 @@ function admMngStamp() {
 function admMngPaintList() {
   var f = admMngFiltered(), n = custE('adm-mng-n'), box = custE('adm-mng-list');
   var miss = f.filter(function (r) { return !r.subcat || !r.vclass || !r.vehicleNo; }).length;
-  if (n) n.innerHTML = '표시 <b>' + f.length + '</b>곳' + (admMng.st.cat ? ' · ' + admEsc(admMng.st.cat) : '') + (admMng.st.sub ? ' · ' + admEsc(admMng.st.sub) : '')
+  if (n) n.innerHTML = '표시 <b>' + f.length + '</b>곳' + (admMng.st.ins === 'y' ? ' · 🤝 제휴 가능' : (admMng.st.ins === 'n' ? ' · 일반 회원' : '')) + (admMng.st.cat ? ' · ' + admEsc(admMng.st.cat) : '') + (admMng.st.sub ? ' · ' + admEsc(admMng.st.sub) : '')
     + (miss ? ' · <span style="color:#b45309;">차량·업종 정보가 비어 있는 ' + miss + '곳은 ✏️ 정보 수정에서 채워 주세요</span>' : '');
   if (!box) return;
   if (!f.length) { box.innerHTML = '<div style="padding:18px;text-align:center;color:#94a3b8;font-weight:800;">이 조건에 맞는 회원이 없습니다.</div>'; return; }
@@ -49241,7 +49256,8 @@ function admMngPaintList() {
     h += '<div class="adm-mng-card">'
       + '<div class="adm-mng-ch"><div class="adm-mng-cn"><b>' + admEsc(r.name || '상호 없음') + (r.ceo ? ' · ' + admEsc(r.ceo) : '') + '</b>'
       + '<span>' + admEsc([r.kind, r.no ? '사업자 ' + r.no : ''].filter(Boolean).join(' · ') || '업종 미입력') + '</span></div>'
-      + '<span class="adm-mng-bdg" style="background:' + (r.color || '#64748b') + ';">' + admEsc(r.cat || '미분류') + (r.sub2 ? ' · ' + admEsc(r.sub2) : '') + '</span></div>'
+      + '<div class="adm-mng-rbadges"><span class="adm-mng-bdg" style="background:' + (r.color || '#64748b') + ';">' + admEsc(r.cat || '미분류') + (r.sub2 ? ' · ' + admEsc(r.sub2) : '') + '</span>'
+      + '<span class="adm-mng-ins ' + (r.insurer ? 'y' : '') + '">' + (r.insurer ? '🤝 제휴 가능' : '일반 회원') + '</span></div></div>'
       + '<div class="adm-mng-cb">'
       + '<div class="adm-mng-l"><em>지역</em><span>' + admEsc(r.region || '미입력') + (r.area ? ' · ' + admEsc(r.area) : '') + '</span></div>'
       + '<div class="adm-mng-l"><em>운행차량</em><span>' + admEsc(veh) + '</span></div>'
@@ -49261,8 +49277,8 @@ function admMngPaintList() {
 }
 /* ── 제휴 제출용 글 (계좌·예금주 제외) ── */
 function admMngText() {
-  var rows = admMngRows(), f = admMngFiltered(), i, cars = 0, catN = {}, regN = {}, permitN = 0, certN = 0, liabN = 0, docFull = 0, docSum = 0;
-  for (i = 0; i < rows.length; i++) { cars += (rows[i].vcnt || 0); catN[rows[i].cat] = (catN[rows[i].cat] || 0) + 1; if (rows[i].region) regN[rows[i].region] = (regN[rows[i].region] || 0) + 1; if (rows[i].permit) permitN++; if (rows[i].cert) certN++; if (rows[i].liab) liabN++; docSum += (rows[i].docN || 0); if (rows[i].docN >= 6) docFull++; }
+  var rows = admMngRows(), f = admMngFiltered(), i, cars = 0, catN = {}, regN = {}, permitN = 0, certN = 0, liabN = 0, docFull = 0, docSum = 0, insY = 0;
+  for (i = 0; i < rows.length; i++) { cars += (rows[i].vcnt || 0); catN[rows[i].cat] = (catN[rows[i].cat] || 0) + 1; if (rows[i].region) regN[rows[i].region] = (regN[rows[i].region] || 0) + 1; if (rows[i].permit) permitN++; if (rows[i].cert) certN++; if (rows[i].liab) liabN++; docSum += (rows[i].docN || 0); if (rows[i].docN >= 6) docFull++; if (rows[i].insurer) insY++; }
   var L = ['[렉카연대 전국 네트워크 명부]', '기준 ' + admMngStamp(),
     '총 등록 업체·기사 ' + rows.length + '곳 · 운행차량 합계 ' + cars + '대', ''];
   var cs = [];
@@ -49273,6 +49289,7 @@ function admMngText() {
   if (rs.length) L.push('지역: ' + rs.join(' · '));
   L.push('자격·보험 증빙: 🛡️ 운송사업허가(영업용) ' + permitN + ' · 🎫 화물운송종사자격증 ' + certN + ' · 🛡️ 배상책임보험 ' + liabN + ' (전체 ' + rows.length + '곳 중)');
   L.push('📄 보험사 제출 서류 6/6 구비: ' + docFull + '곳 · 평균 ' + (rows.length ? (Math.round(docSum / rows.length * 10) / 10) : 0) + '/6');
+  L.push('🤝 제휴 구분: 보험사 기준 충족(제휴 가능) ' + insY + '곳 · 일반 회원 ' + (rows.length - insY) + '곳 (기준: 화물운송종사자격증 또는 운송사업허가증 + 배상책임보험)');
   L.push('', '─ 명부 (' + f.length + '곳)' + (admMng.st.cat || admMng.st.reg ? ' ※ ' + [admMng.st.cat, admMng.st.sub, admMng.st.reg].filter(Boolean).join(' · ') + ' 조건' : ''));
   for (i = 0; i < f.length; i++) {
     var r = f[i];
@@ -49282,7 +49299,8 @@ function admMngText() {
       + (r.equip ? ' | ' + r.equip : '')
       + ' | ' + ([r.tel, r.mobile].filter(Boolean).join(' / ') || '연락처 없음')
       + ' | ' + ([r.permit ? '🛡️운송허가' : '', r.cert ? '🎫종사자격' : '', r.liab ? '🛡️배상책임' : ''].filter(Boolean).join(' ') || '자격·보험 증빙 없음')
-      + ' | 📄 서류 ' + (r.docN || 0) + '/6' + ((r.docMiss && r.docMiss.length && r.docN < 6) ? ' (부족: ' + r.docMiss.join(', ') + ')' : ''));
+      + ' | 📄 서류 ' + (r.docN || 0) + '/6' + ((r.docMiss && r.docMiss.length && r.docN < 6) ? ' (부족: ' + r.docMiss.join(', ') + ')' : '')
+      + ' | ' + (r.insurer ? '🤝 제휴 가능' : '일반 회원'));
   }
   L.push('', '문의 렉카연대 1599-4984 · 계좌 등 금융정보는 이 명부에 넣지 않습니다.');
   return L.join('\n');
@@ -49316,11 +49334,11 @@ function admMngCsv() {
   for (i = 0; i < rows.length; i++) cars += (rows[i].vcnt || 0);
   var L = [];
   L.push(admMngCsvCell('# 렉카연대 전국 네트워크 명부 / 기준 ' + admMngStamp() + ' / 총 ' + rows.length + '곳 · 운행차량 ' + cars + '대'));
-  L.push(['상호', '대표자', '담당자', '업종 대분류', '업종 소분류', '지역(시·도)', '활동지역', '주력 차종·톤수', '차량번호', '보유대수', '주요 장비·특장', '연락처', '휴대폰', '사업자등록번호', '운송사업허가(영업용)', '화물운송종사자격증', '배상책임보험', '보험사 서류(6종)', '부족 서류', '이메일', '주소'].map(admMngCsvCell).join(','));
+  L.push(['상호', '대표자', '담당자', '업종 대분류', '업종 소분류', '지역(시·도)', '활동지역', '주력 차종·톤수', '차량번호', '보유대수', '주요 장비·특장', '연락처', '휴대폰', '사업자등록번호', '운송사업허가(영업용)', '화물운송종사자격증', '배상책임보험', '보험사 서류(6종)', '부족 서류', '제휴 구분', '이메일', '주소'].map(admMngCsvCell).join(','));
   for (i = 0; i < f.length; i++) {
     var r = f[i];
     L.push([r.name, r.ceo, r.mgr, r.cat, r.sub2, r.region, r.area, r.vclass || r.ton, r.vehicleNo, (r.vcnt || 1), r.equip, r.tel, r.mobile, r.no,
-      (r.permit ? 'Y' : 'N'), (r.cert ? 'Y' : 'N'), (r.liab ? 'Y' : 'N'), ((r.docN || 0) + '/6'), ((r.docMiss || []).join(' ')), r.email, r.addr].map(admMngCsvCell).join(','));
+      (r.permit ? 'Y' : 'N'), (r.cert ? 'Y' : 'N'), (r.liab ? 'Y' : 'N'), ((r.docN || 0) + '/6'), ((r.docMiss || []).join(' ')), (r.insurer ? '제휴가능' : '일반'), r.email, r.addr].map(admMngCsvCell).join(','));
   }
   var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
   var name = '렉카연대_제휴명부_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '.csv';
@@ -57129,8 +57147,8 @@ function prtQualSync() {
 /* ══ v526 — 📄 보험사 제출 서류 6종 (보유·제출 체크 + 사진 첨부 표시)
    · 서버에는 boolean 플래그(서류 이름 목록)만 보낸다. 사진 원본은 이 폰에만 둔다(KV 절약). ══ */
 var RK_DOCS = [
-  { k: 'biz', label: '사업자등록증명원', q: '' },
-  { k: 'car', label: '차량등록증 사본', q: '' },
+  { k: 'biz', label: '사업자등록증명원', q: '', req: 1 },
+  { k: 'car', label: '차량등록증 사본', q: '', req: 1 },
   { k: 'cert', label: '화물운송종사자격증 사본', q: 'cert' },
   { k: 'permit', label: '화물자동차 운송사업허가증(영업용)', q: 'permit' },
   { k: 'liab', label: '배상책임보험(영업배상·적재물) 가입증명서', q: 'liab' },
@@ -57149,6 +57167,7 @@ function prtDocsBuild() {
     var d = RK_DOCS[i];
     h += '<div class="dd-row" id="dd-row-' + d.k + '">'
       + '<label for="dd-' + d.k + '"><input type="checkbox" id="dd-' + d.k + '" onchange="prtDocToggle(\'' + d.k + '\')"><span>' + d.label + '</span></label>'
+      + '<b class="dd-tag ' + (d.req ? 'req' : 'opt') + '">' + (d.req ? '필수' : '선택') + '</b>'
       + '<button type="button" class="dd-pic" id="dd-pic-' + d.k + '" onclick="prtDocPicTap(\'' + d.k + '\')">📷 첨부</button>'
       + '</div>';
   }
@@ -57307,7 +57326,7 @@ function prtEquipPick(btn) {
   prtEquipSync();
   try { prtSubAutoFrom(); } catch (e) {}
 }
-/* 출동회원 필수 입력 검사 — 업종 대분류·세부 업종·차량번호·차종·톤수 (v526) */
+/* 출동회원 필수 입력 검사 — 업종 대분류·세부 업종·차량번호·차종·톤수 + 사업자등록증·차량등록증 (v526) */
 function prtDrvMissing(v) {
   if (!v || !v.isDriver) return [];
   var miss = [];
@@ -57315,6 +57334,14 @@ function prtDrvMissing(v) {
   if (!String(v.subcat || '').trim()) miss.push('세부 업종(소분류)');
   if (!String(v.vehicleNo || v.truck || '').trim()) miss.push('차량번호');
   if (!String(v.vclass || '').trim()) miss.push('주력 차종·톤수');
+  try {
+    var ds = String(v.docs || '').split(','), i, has = {};
+    for (i = 0; i < ds.length; i++) { var k = String(ds[i] || '').trim(); if (k) has[k] = 1; }
+    if (typeof rkDocPic === 'object' && rkDocPic && rkDocPic.biz) has.biz = 1;
+    /* 사업자등록증은 번호나 서류 체크·사진 중 하나만 있으면 된다 */
+    if (!String(v.no || '').replace(/[^0-9]/g, '') && !has.biz) miss.push('사업자등록증(번호 또는 사진)');
+    if (!has.car) miss.push('차량등록증 사본');
+  } catch (eD) {}
   return miss;
 }
 /* 저장할 때 기사용 값을 v 에 실어 준다(prtSave 가 부른다) */
