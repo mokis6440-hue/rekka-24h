@@ -21582,16 +21582,24 @@ function rkMusicOffer(bub, m) {
   } catch (e) { return false; }
 }
 
-/* AI·규칙 답변이 나온 직후 — 이번 질문이 가사·노래·영상이면 연결 상자를 붙인다 */
+/* AI·규칙 답변이 나온 직후 — 이번 질문이 가사·노래·영상이면 연결 상자를 붙인다
+   · 질문한 지 20초 안의 첫 답변 하나에만 붙인다(뒤따라 뜨는 앱 안내 말풍선에 또 붙지 않게) */
 function rkMusicOfferOn(bub, replyText) {
   try {
     if (!bub || bub._musOffer) return false;
+    if (!window._rkMusAskAt || Date.now() - window._rkMusAskAt > 20000) return false;
+    var s = String(replyText || '');
+    /* 앱이 스스로 띄우는 안내 말풍선(음성 안내·대화 제안·안내 카드)은 건너뛴다 */
+    if (/^\s*(🗣️|🎙️|📖|🌐|📡|🔴|⏸️)/.test(s)) return false;
+    if (/서로\s*대화할까요|음성이\s*가능|말로\s*대화해요|다시\s*듣습니다/.test(s)) return false;
     var ask = String((window._rkLastUserAsk == null ? '' : window._rkLastUserAsk));
     var kind = rkMusicKind(ask);
     if (!kind) return false;
     var q = rkMusicKw(ask);
     if (!q || q.replace(/\s/g, '').length < 2) return false;
-    return rkMusicOffer(bub, { q: q, kind: kind, reply: String(replyText || '') });
+    var ok = rkMusicOffer(bub, { q: q, kind: kind, reply: s });
+    if (ok) { window._rkLastUserAsk = ''; window._rkMusAskAt = 0; }   /* 한 번만 */
+    return ok;
   } catch (e) { return false; }
 }
 
@@ -45272,7 +45280,7 @@ function respond(text) {
   /* v76 — AI 두뇌가 대화 맥락을 이어 갈 수 있게 고객이 한 말을 남긴다(AI 가 넘긴 명령 실행 중은 뺀다) */
   try { if (typeof rkAiHistPush === 'function' && !rkAiInner) rkAiHistPush('user', text); } catch (eUh76) {}
   /* v532 — 이번 질문을 남겨 둔다(답변 아래 가사·노래 연결 버튼을 붙일 때 기준) */
-  try { if (!rkAiInner) window._rkLastUserAsk = String(text == null ? '' : text); } catch (eMus1) {}
+  try { if (!rkAiInner) { window._rkLastUserAsk = String(text == null ? '' : text); window._rkMusAskAt = Date.now(); } } catch (eMus1) {}
   /* v517 — "물류 관제" · "내 차 정보 보내기" 는 되묻지 않고 그 화면을 바로 연다 */
   try {
     var _v517c = String(text || '').replace(/\s+/g, '');
