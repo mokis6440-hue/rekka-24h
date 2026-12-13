@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v571 (2026-12-13)
+<!-- 렉카연대 24시 고객 앱 — v572 (2026-12-13)
+     · (v572) 모드를 바꿀 때 레키 실행 화면(생활모드/견인차모드 실행중입니다···)이 '항상' 먼저 뜬다
+       — 이미 대화가 켜져 있어도 건너뛰지 않고 1.2초 보여 준 뒤 대화 화면으로 넘어간다
+       (모드 카드·모드 창·음성 대화 창 오른쪽 위 모드 배지·"견인차모드" 한 마디 모두)
      · (v571) 로딩 창이 '연결 전에 혼자 멈춰 있던' 문제 수정 — openIt() 이 booting 표시를 지워
        2.5초 안전 전환·연결완료 전환이 모두 죽어 있었다. 로딩 창을 띄운 뒤 표시를 다시 세우고,
        안전 타이머는 화면에 로딩 창이 남아 있어도 무조건 대화 화면으로 넘긴다
@@ -71926,7 +71929,8 @@ function rkModePanelPick(ev, m) {
      실제 WebRTC 연결이 끝나 “진짜 들리는 순간”에만 듣기 상태로 넘긴다(안내음과 말이 겹치지 않게) */
   var already = false;
   try { already = (typeof rkRtActive !== 'undefined' && rkRtActive); } catch (eAl) {}
-  if (!already) { try { if (window.rkVsBoot) rkVsBoot(m); } catch (eB0) {} }
+  /* v572 — 이미 대화가 켜져 있어도 모드를 바꿀 때는 레키 실행 화면을 '항상' 먼저 보여 준다 */
+  try { if (window.rkVsSwitchBoot) window.rkVsSwitchBoot(m); else if (window.rkVsBoot) rkVsBoot(m); } catch (eB0) {}
   try { rkModeStartVoice(); } catch (eV0) {}
   if (already) { try { rkModeSayHello(m); } catch (eHi) {} }   /* 이미 대화 중이면 짧은 인사만 */
   try { setToast((m === 'tow' ? ' ' : ' ') + RK_MODE_HELLO[(m === 'tow') ? 'tow' : 'daily']); } catch (e1) {}
@@ -71938,7 +71942,8 @@ function rkModePanelGo() {
   /* v557 — 모드 창을 닫고 바로 시작해도 먼저 대기 자막을 보여 준다 */
   var already = false;
   try { already = (typeof rkRtActive !== 'undefined' && rkRtActive); } catch (eAl) {}
-  if (!already) { try { if (window.rkVsBoot) rkVsBoot(RK_MODE); } catch (eB) {} }
+  /* v572 — 대화 중이어도 모드 창을 닫고 시작할 때 레키 실행 화면을 먼저 보여 준다 */
+  try { if (window.rkVsSwitchBoot) window.rkVsSwitchBoot(RK_MODE); else if (window.rkVsBoot) rkVsBoot(RK_MODE); } catch (eB) {}
   rkModeStartVoice();
   return true;
 }
@@ -72050,15 +72055,25 @@ function rkModeSet(m, quiet) {
   return true;
 }
 /* 말·글로 "일상모드"·"견인차모드" → 즉시 전환 (그 문장은 AI 로 보내지 않는다) */
+function rkModeVoiceCtx() {
+  /* 음성 대화가 켜져 있거나 음성 창이 열려 있을 때만 '실행 화면'을 앞세운다(글자 채팅에서 모드만 바꿀 때는 띄우지 않는다) */
+  try { if (typeof rkRtActive !== 'undefined' && rkRtActive) return true; } catch (e0) {}
+  try { if (typeof rkHfOn !== 'undefined' && rkHfOn) return true; } catch (e1) {}
+  try { if (window._rkVoiceStandby) return true; } catch (e2) {}
+  try { var b = document.getElementById('rk-vs'); if (b && !b.hidden) return true; } catch (e3) {}
+  return false;
+}
 function rkModeCmd(text) {
   var s = String(text || '').replace(/\s+/g, '').replace(/[.!?~]/g, '');
   if (!s || s.length > 20) return false;
-  if (/^(일상모드|일상모드로|일상모드로해|일상모드로해줘|일상모드켜|일상모드켜줘|일상모드전환|일상모드로전환|일상모드로바꿔|일상모드로바꿔줘|일상으로|일상모드야)$/.test(s)) { rkModeSet('daily'); try { rkModeSayHello('daily'); } catch (eH1) {} return true; }
-  if (/^(견인차모드|견인차모드로|견인차모드로해|견인차모드로해줘|견인차모드켜|견인차모드켜줘|견인차모드전환|견인차모드로전환|견인차모드로바꿔|견인차모드로바꿔줘|견인모드|견인모드로|견인차로|견인차모드야)$/.test(s)) { rkModeSet('tow'); try { rkModeSayHello('tow'); } catch (eH2) {} return true; }
+  /* v572 — 말로 모드를 바꿀 때도 레키 실행 화면을 먼저 보여 준다 */
+  var _bootSw = function (mm) { try { if (window.rkVsSwitchBoot && rkModeVoiceCtx()) window.rkVsSwitchBoot(mm); } catch (eB) {} };
+  if (/^(일상모드|일상모드로|일상모드로해|일상모드로해줘|일상모드켜|일상모드켜줘|일상모드전환|일상모드로전환|일상모드로바꿔|일상모드로바꿔줘|일상으로|일상모드야|생활모드|생활모드로|생활모드로해|생활모드로해줘|생활모드켜|생활모드켜줘|생활모드전환|생활모드로전환|생활모드로바꿔|생활모드로바꿔줘|생활모드야)$/.test(s)) { _bootSw('daily'); rkModeSet('daily'); try { rkModeSayHello('daily'); } catch (eH1) {} return true; }
+  if (/^(견인차모드|견인차모드로|견인차모드로해|견인차모드로해줘|견인차모드켜|견인차모드켜줘|견인차모드전환|견인차모드로전환|견인차모드로바꿔|견인차모드로바꿔줘|견인모드|견인모드로|견인차로|견인차모드야)$/.test(s)) { _bootSw('tow'); rkModeSet('tow'); try { rkModeSayHello('tow'); } catch (eH2) {} return true; }
   return false;
 }
 try { rkModePaint(); } catch (eM1) {}
-try { window.rkModeSet = rkModeSet; window.rkModeCmd = rkModeCmd; window.rkModeName = rkModeName; window.rkTalkTap = rkTalkTap; window.rkHfToggleWithMode = rkHfToggleWithMode; window.rkModePanelPick = rkModePanelPick; window.rkModePanelGo = rkModePanelGo; window.rkModeTab = rkModeTab; } catch (eM2) {}
+try { window.rkModeVoiceCtx = rkModeVoiceCtx; window.rkModeSet = rkModeSet; window.rkModeCmd = rkModeCmd; window.rkModeName = rkModeName; window.rkTalkTap = rkTalkTap; window.rkHfToggleWithMode = rkHfToggleWithMode; window.rkModePanelPick = rkModePanelPick; window.rkModePanelGo = rkModePanelGo; window.rkModeTab = rkModeTab; } catch (eM2) {}
 </script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════════
@@ -75199,6 +75214,27 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     } catch (e3) {}
     return true;
   }
+  /* ══ v572 — 모드를 바꿀 때도 레키 실행 화면을 '항상' 먼저 띄운다 ══
+     · 이미 실시간 대화가 연결돼 있으면 연결을 기다릴 필요가 없으므로 약 1.2초 동안 또렷이 보여 준 뒤 대화 화면으로 넘긴다
+     · 연결 중이면 예전처럼 연결 완료(또는 2.5초 안전 타임아웃) 시점에 넘긴다 */
+  function bootSwitch(mode) {
+    var m = (mode === 'tow') ? 'tow' : 'daily';
+    var live = false;
+    try { live = (typeof rkRtActive !== 'undefined' && rkRtActive); } catch (e0) { live = false; }
+    bootShow(m);
+    if (live) {
+      var sub = $('vs-boot-sub');
+      if (sub) { sub.textContent = '모드를 바꾸고 있어요 — 잠시만 기다려 주세요'; sub.className = 'vs-boot-sub'; }
+      try {
+        clearTimeout(window._rkVsSwitchT);
+        window._rkVsSwitchT = setTimeout(function () {
+          if (!window._rkVsBooting) return;
+          try { bootReady(); } catch (e1) {}
+        }, 1200);
+      } catch (e2) {}
+    }
+    return true;
+  }
   function bootReady() {
     var was = !!window._rkVsBooting;
     window._rkVsBooting = '';
@@ -75238,6 +75274,8 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     var next = modeIsTow() ? 'daily' : 'tow';
     try { rkModeSet(next, true); } catch (e) {}
     paintMode();
+    /* v572 — 배지로 모드를 바꿀 때도 레키 실행 화면을 먼저 보여 준다(이미 연결돼 있으면 1.2초) */
+    try { bootSwitch(next); } catch (eBT) {}
     var txt = (next === 'tow') ? '견인 모드입니다. 사고·고장·견인·수리 이야기로 바로 받겠습니다.' : '생활 모드입니다. 편하게 말씀해 주세요.';
     try { announce(txt, next); } catch (e2) {}
     return false;
@@ -75256,6 +75294,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   window.rkVsOpen = openIt;
   window.rkVsMin = minIt;
   window.rkVsBoot = bootShow;
+  window.rkVsSwitchBoot = bootSwitch;
   window.rkVsReady = bootReady;
   window.rkVsEnd = endIt;
   window.rkVsMicTap = micTap;
