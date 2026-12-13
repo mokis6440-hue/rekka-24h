@@ -38708,7 +38708,10 @@ var RK_TV_BASE = 'assets/';
 var RK_TV_STEP = 0.01;        /* v69(#29611 · #29623) — 10% 아래는 1%씩 미세 조절 */
 var RK_TV_VOLMIN = 0.01;      /* 최소 1% */
 var RK_BGM_KEY = 'rk-bgm-v6'; /* v105 — 기본 볼륨 3% 강제 초기화 적용 */
-var RK_BGM_ON = true;         /* 미니앱처럼 음악 파일을 함께 담지 못하는 곳은 false (TV 화면만) */
+var RK_BGM_ON = true;
+/* v561 — 영상·사이렌 소리의 실제 출력 배율(사용자 지시: "영상 싸이렌소리 지금 소리에 50% 줄여").
+   100%로 맞춰 둔 값의 절반만 스피커로 나가게 한다. 음성 대화·TTS 볼륨에는 영향 없음. */
+var RK_TV_OUT_SCALE = 0.5;    /* v561 — 위 주석 참고(영상·사이렌 실제 출력 절반) */
 var RK_TV_FADE = 0;           /* v548 — 크로스페이드 제거(전환 순간 이전 영상이 따라오던 문제) */
 var RK_TV_LEAD = 0.65;        /* timeupdate 간격(0.25s)보다 넉넉하게 잡아 끝단 끊김 원천 차단 */
 var RK_BGM_FADE = 250;        /* 배경음악 크로스페이드(ms) — 첫 시작·전환 시 즉시 들리게 */
@@ -38794,7 +38797,12 @@ function rkBgmPaint() {
   if (p) p.textContent = (!RK_BGM_ON || rkBgm.off) ? 'OFF' : (Math.round(rkBgm.vol * 100) + '%');
 }
 
-function rkBgmTarget() { return rkBgm.duck ? Math.min(rkBgm.vol, 0.04) : rkBgm.vol; }
+function rkBgmTarget() {
+  var base = rkBgm.duck ? Math.min(rkBgm.vol, 0.04) : rkBgm.vol;
+  /* v561 — 첫 화면 영상·사이렌 소리는 사용자 지시로 실제 출력을 절반(50%)으로 낮춘다.
+     음성 대화·TTS 볼륨(rkGetVoiceVol)은 건드리지 않는다. */
+  return base * RK_TV_OUT_SCALE;
+}
 
 /* 볼륨 하나를 부드럽게 올리고 내린다 — 트랙 두 장이 동시에 서로 반대로 움직일 수 있게
    타이머를 그 오디오 자신(el.__rkFade)에 달아 둔다. */
@@ -39122,7 +39130,7 @@ function rkTvVolSyncVideo() {
     var els = rkTvLayers();
     var v = els[rkTv.act] || els[0];
     var adOn = !!(window.rkAd && rkAd.on);
-    var vol = Math.min(1, Math.max(0, Number(rkBgm.vol) || 0));
+    var vol = Math.min(1, Math.max(0, Number(rkBgm.vol) || 0)) * RK_TV_OUT_SCALE;   /* v561 — 영상 소리 50% */
     for (var k = 0; k < els.length; k++) {
       var el = els[k];
       if (!el) continue;
@@ -39559,7 +39567,7 @@ function rkHornPlay(sc, delay) {
         var now = Date.now();
         if (now - rkHorn.at < 1000) return;
         rkHorn.at = now;
-        try { rkHornTone(ctx, Math.max(0.09, rkTvNum(rkBgm.vol, 0.25)) * RK_HORN_GAIN); } catch (e) {}
+        try { rkHornTone(ctx, Math.max(0.09, rkTvNum(rkBgm.vol, 0.25)) * RK_HORN_GAIN * RK_TV_OUT_SCALE); } catch (e) {}
       };
       var tid = 0;
       if (wait > 0) { try { tid = setTimeout(go, wait); } catch (e) { tid = 0; } }
@@ -39589,7 +39597,7 @@ function rkSirenPlay(sc, delay) {
         var now = Date.now();
         if (now - rkSiren.at < 1000) return;               /* 겹쳐 울리지 않게 */
         rkSiren.at = now;
-        try { rkSirenTone(ctx, Math.max(0.09, rkTvNum(rkBgm.vol, 0.25)) * RK_SIREN_GAIN); } catch (e) {}
+        try { rkSirenTone(ctx, Math.max(0.09, rkTvNum(rkBgm.vol, 0.25)) * RK_SIREN_GAIN * RK_TV_OUT_SCALE); } catch (e) {}
       };
       var tid = 0;
       if (wait > 0) { try { tid = setTimeout(go, wait); } catch (e) { tid = 0; } }
