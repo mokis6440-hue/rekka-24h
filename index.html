@@ -14641,14 +14641,14 @@
     border-radius: 999px;
     font-size: .8em; font-weight: 900; letter-spacing: .3px; line-height: 1.3;
     display: inline-flex; align-items: center; justify-content: center;
-    color: #6d5bb5;
-    background: #ede9fe;
+    color: #fff;
+    background: #dc2626;          /* v542 — OFF 는 진한 빨강 배지로 한눈에 */
     background-image: none;
-    box-shadow: none;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .25);
     animation: none;
   }
   .act-row .rk-hf-row .act-handsfree .hf-sw::before { content: 'OFF'; }
-  .act-row .rk-hf-row .act-handsfree.on .hf-sw { color: #fff; background: #10b981; background-image: none; }
+  .act-row .rk-hf-row .act-handsfree.on .hf-sw { color: #fff; background: #16a34a; background-image: none; box-shadow: 0 1px 3px rgba(22,163,74,.4); }   /* v542 — ON 은 선명한 초록 */
   .act-row .rk-hf-row .act-handsfree.on .hf-sw::before { content: 'ON'; }
   .act-row .rk-hf-row .act-handsfree .hf-sw i { display: none; }
   .act-row .rk-hf-row .act-handsfree .hf-sw::after { content: none !important; animation: none !important; }
@@ -42746,6 +42746,8 @@ function rkVisionRescueAskNeeded(res) {
   if (/구난/.test(String(res.workType || ''))) return true;
   if (Object.prototype.toString.call(res.rescueSignals) === '[object Array]' && res.rescueSignals.length) return true;
   if (res.winchVisible) return true;
+  /* v542 — 크레인·렉카가 투입된 사고·구난 현장도 특수장비 여부를 확인한다 */
+  if ((parseInt(res.cranes, 10) || 0) >= 1 && /사고|구난/.test(String(res.workType || ''))) return true;
   return false;
 }
 /* 질문 카드(말풍선 + [네] [아니오]) */
