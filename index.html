@@ -76126,7 +76126,7 @@ function rkReadWalk(node, out) {
     if (RK_READ_SKIP_TAGS[n.tagName]) continue;
     if (n.hidden) continue;
     if (n.getAttribute && n.getAttribute('aria-hidden') === 'true') continue;
-    if (n.classList && (n.classList.contains('rk-read-bar') || n.classList.contains('rg-grip') || n.classList.contains('rg-x') || n.classList.contains('sheet-fb') || n.classList.contains('rg-sticky'))) continue;
+    if (n.classList && (n.classList.contains('rk-read-bar') || n.classList.contains('rg-grip') || n.classList.contains('rg-x') || n.classList.contains('sheet-fb') || n.classList.contains('rg-sticky') || n.classList.contains('rg-title') || n.classList.contains('is-title') || n.classList.contains('qi-title'))) continue;
     if (!n.getClientRects || !n.getClientRects().length) continue;
     var blk = RK_READ_BLOCK[n.tagName] ? 1 : 0;
     if (blk) out.push('\n');
