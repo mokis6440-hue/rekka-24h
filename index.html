@@ -2,9 +2,12 @@
 <html lang="ko" data-wide>
 <head>
 <!-- 렉카연대 24시 고객 앱 — v574 (2026-12-14)
-     · (v574) 시간대(낮 06~16·노을 17~18·밤 19~05)와 실시간 날씨(비·눈)에 배경이 반응 — 음성 대화 창·로딩 창·첫 화면
-       모두 같은 톤(밤은 차분한 밤하늘 + 은은한 별빛, 비는 빗방울, 눈은 눈송이) · 배경 레이어는 터치·자리를 빼앗지 않음
-       · ?wtest=night|sunset|rain|snow|day 로 확인 · 레키 인사에 비·눈·밤 안전운전 한마디 · 밤에는 레키 경광등·전조등이 환하게
+     · (v574) 시간대(낮 06~16·노을 17~18·밤 19~05) + 실시간 날씨(비·눈)를 서로 덮어쓰지 않고 조합해서 배경 반영
+       (음성 대화 창·로딩 창·첫 화면 · ?wtest=night,snow 처럼 시간대와 날씨를 함께 지정 가능)
+       · 밤은 차분한 밤하늘 + 은은한 별빛, 비는 빗줄기, 눈은 눈송이 · 배경 레이어는 터치·자리를 빼앗지 않음
+       · 밤에는 레키 경광등·전조등이 환하게 · 레키 인사에 비·눈·밤 안전운전 한마디
+     · (v574) 레키 상태별 모션 — 듣기: 고개 가우뚱 + 파란 소리 파동 링 + 늘어나는 확장형 말풍선(? ↔ ···)
+       생각: 점 세 개가 통통 · 말하기: 배지 숨기고 신나게 바운스
      · (v574) 음성 창 하단 순서 — 이퀄라이저 박스(안쪽 상단에 '이퀼라이저를 누르면 마이크를 끕니다' 작은 안내) → 볼륨 바 → 상태 문구
        · 레키 발밑에 로딩 창과 같은 연한 하늘색 바닥 불빛
      · (v574) 레키 실행(로딩) 화면 부제에서 'AI 음성'을 빼고 '레키'로 통일 —
@@ -74767,24 +74770,78 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   }
   .vs-hero-q {
     position: absolute;
-    right: -9px;
+    right: -10px;
     left: auto;
-    top: -7px;
-    width: 30px;
-    height: 30px;
+    top: -9px;
+    width: 34px;
+    height: 34px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     border-radius: 50%;
     background: #ffffff;
-    border: 1.6px solid #bae6fd;
+    border: 1.8px solid #7dd3fc;
     color: #0284c7;
-    box-shadow: 0 3px 10px rgba(2, 132, 199, .18);
+    box-shadow: 0 3px 10px rgba(2, 132, 199, .22);
     opacity: 0;
     transform: scale(.7);
     transition: opacity .2s ease, transform .2s ease;
   }
-  .vs-hero-q svg { width: 17px; height: 17px; }
+  .vs-hero-q svg { width: 19px; height: 19px; }
+  /* v574 — ? 다음에 ···(점 세 개)이 번갈아 나타나고, 생각 중에는 점이 통통 튄다 */
+  .vs-hero-q .vs-q-dots {
+    position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%) scale(.7);
+    display: flex; align-items: center; justify-content: center; gap: 2.5px; height: 9px;
+    opacity: 0; pointer-events: none;
+  }
+  .vs-hero-q .vs-q-dots i {
+    display: block; width: 4.6px; height: 4.6px; border-radius: 50%; background: #0284c7;
+    animation: vsQBounce 1.05s ease-in-out infinite;
+  }
+  .vs-hero-q .vs-q-dots i:nth-child(2) { animation-delay: .14s; }
+  .vs-hero-q .vs-q-dots i:nth-child(3) { animation-delay: .28s; }
+  @keyframes vsQBounce {
+    0%, 100% { transform: translateY(0); opacity: .72; }
+    40%      { transform: translateY(-3.6px); opacity: 1; }
+  }
+  #rk-vs[data-st="idle"] .vs-hero-q svg,
+  #rk-vs[data-st="listen"] .vs-hero-q svg,
+  #rk-vs[data-st="hear"] .vs-hero-q svg { animation: vsQQMark 2.6s ease-in-out infinite; }
+  #rk-vs[data-st="idle"] .vs-hero-q .vs-q-dots,
+  #rk-vs[data-st="listen"] .vs-hero-q .vs-q-dots,
+  #rk-vs[data-st="hear"] .vs-hero-q .vs-q-dots { animation: vsQDotMark 2.6s ease-in-out infinite; }
+  /* 생각 중 — 물음표는 숨기고 점 세 개가 통통 */
+  #rk-vs[data-st="think"] .vs-hero-q svg { opacity: 0; animation: none; }
+  #rk-vs[data-st="think"] .vs-hero-q .vs-q-dots { opacity: 1; transform: translateY(-50%) scale(1.06); animation: none; }
+  @keyframes vsQQMark {
+    0%, 40%   { opacity: 1; transform: scale(1); }
+    50%, 88%  { opacity: 0; transform: scale(.62); }
+    100%      { opacity: 1; transform: scale(1); }
+  }
+  @keyframes vsQDotMark {
+    0%, 40%   { opacity: 0; transform: translateY(-50%) scale(.62); }
+    50%, 88%  { opacity: 1; transform: translateY(-50%) scale(1.12); }
+    100%      { opacity: 0; transform: translateY(-50%) scale(.62); }
+  }
+  /* v574 — 듣고 있을 때 물음표가 커졌다 작아지며 바깥으로 은은한 파문(링)이 퍼지는 확장형 */
+  .vs-hero-q::before,
+  .vs-hero-q::after {
+    content: ''; position: absolute; inset: -1px; border-radius: 50%; pointer-events: none;
+    border: 2px solid rgba(56, 189, 248, .8); opacity: 0;
+  }
+  #rk-vs[data-st="idle"] .vs-hero-q::before,
+  #rk-vs[data-st="listen"] .vs-hero-q::before,
+  #rk-vs[data-st="hear"] .vs-hero-q::before,
+  #rk-vs[data-st="think"] .vs-hero-q::before { animation: vsQRing 1.9s ease-out infinite; }
+  #rk-vs[data-st="idle"] .vs-hero-q::after,
+  #rk-vs[data-st="listen"] .vs-hero-q::after,
+  #rk-vs[data-st="hear"] .vs-hero-q::after,
+  #rk-vs[data-st="think"] .vs-hero-q::after { animation: vsQRing 1.9s ease-out .95s infinite; }
+  @keyframes vsQRing {
+    0%   { transform: scale(.9); opacity: .8; }
+    62%  { opacity: .22; }
+    100% { transform: scale(2.05); opacity: 0; }
+  }
   #rk-vs[data-st="idle"] .vs-hero-img,
   #rk-vs[data-st="listen"] .vs-hero-img,
   #rk-vs[data-st="hear"] .vs-hero-img,
@@ -74807,7 +74864,45 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   }
   @keyframes vsQFloat {
     0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 3px 10px rgba(2, 132, 199, .18); }
-    50%      { transform: translateY(-4px) scale(1.1); box-shadow: 0 7px 16px rgba(2, 132, 199, .26); }
+    50%      { transform: translateY(-3px) scale(1.16); box-shadow: 0 7px 18px rgba(2, 132, 199, .3); }
+  }
+  /* 밤에는 물음표 배지·파문을 더 밝게 (밤하늘 위에서도 또렷하게) */
+  #rk-vs[data-part="night"] .vs-hero-q {
+    color: #0369a1; border-color: #bae6fd;
+    box-shadow: 0 0 14px 3px rgba(56, 189, 248, .55), 0 3px 10px rgba(2, 12, 27, .35);
+  }
+  #rk-vs[data-part="night"] .vs-hero-q .vs-q-dots i { background: #0369a1; }
+  #rk-vs[data-part="night"] .vs-hero-q::before,
+  #rk-vs[data-part="night"] .vs-hero-q::after { border-color: rgba(125, 211, 252, .92); }
+  /* v574 — 상태별 레키 모션
+     · 듣고 있을 때: 고개를 살짝 가우뚱(3~4도) + 주변에 은은한 파란 소리 파동 링
+     · 말할 때(answer/speak): 신나게 통통 바운스(물음표는 숨김) */
+  .vs-hero-lekki::before,
+  .vs-hero-lekki::after {
+    content: ''; position: absolute; z-index: 0; right: -10px; top: -9px; width: 34px; height: 34px;
+    border-radius: 50%; border: 2px solid rgba(56, 189, 248, .55); opacity: 0; pointer-events: none;
+  }
+  #rk-vs[data-st="listen"] .vs-hero-lekki::before { animation: vsSoundRing 2.4s ease-out infinite; }
+  #rk-vs[data-st="listen"] .vs-hero-lekki::after { animation: vsSoundRing 2.4s ease-out 1.2s infinite; }
+  @keyframes vsSoundRing {
+    0%   { transform: scale(1); opacity: .5; }
+    70%  { opacity: .1; }
+    100% { transform: scale(3.1); opacity: 0; }
+  }
+  #rk-vs[data-part="night"] .vs-hero-lekki::before,
+  #rk-vs[data-part="night"] .vs-hero-lekki::after { border-color: rgba(125, 211, 252, .8); }
+  #rk-vs[data-st="listen"] .vs-hero-img { animation: vsHeroListenTilt 2.8s ease-in-out infinite; }
+  @keyframes vsHeroListenTilt {
+    0%, 100% { transform: rotate(-3.2deg) translateY(0); }
+    50%      { transform: rotate(3.4deg) translateY(-2px); }
+  }
+  #rk-vs[data-st="answer"] .vs-hero-img,
+  #rk-vs[data-st="speak"] .vs-hero-img { animation: vsHeroSpeak .64s ease-in-out infinite; }
+  @keyframes vsHeroSpeak {
+    0%, 100% { transform: translateY(0) rotate(-3deg) scale(1, 1); }
+    28%      { transform: translateY(-11px) rotate(3.4deg) scale(.97, 1.04); }
+    58%      { transform: translateY(0) rotate(-2.4deg) scale(1.05, .95); }
+    78%      { transform: translateY(-4px) rotate(2deg) scale(1, 1); }
   }
   @media (max-height: 700px) {
     .vs-hero { height: 76px; margin-bottom: -13px; }
@@ -74815,6 +74910,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   }
   @media (prefers-reduced-motion: reduce) {
     .vs-hero-img, #rk-vs[data-st] .vs-hero-img, .vs-hero-q { animation: none !important; }
+    .vs-hero-q::before, .vs-hero-q::after { animation: none !important; display: none; }
     .vs-hero-lekki .vs-hero-glow { animation: none !important; opacity: .7; }
     .vs-mode.on, .vs-mode.on .dot, .vs-mode.nudge { animation: none !important; }
   }
@@ -75155,7 +75251,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     <div class="vs-hero" id="vs-hero">
     <span class="vs-hero-lekki" aria-hidden="true">
     <span class="vs-hero-glow" aria-hidden="true"></span>
-    <span class="vs-hero-q" id="vs-hero-q" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.1 9a3 3 0 1 1 4.3 2.8c-.9.4-1.4 1-1.4 2.1v.4"/><circle cx="12" cy="18.2" r="1.15" fill="currentColor" stroke="none"/></svg></span>
+    <span class="vs-hero-q" id="vs-hero-q" aria-hidden="true"><span class="vs-q-dots" aria-hidden="true"><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.1 9a3 3 0 1 1 4.3 2.8c-.9.4-1.4 1-1.4 2.1v.4"/><circle cx="12" cy="18.2" r="1.15" fill="currentColor" stroke="none"/></svg></span>
     <img class="vs-hero-img" id="vs-hero-img" src="assets/rekki-mascot.png" width="320" height="320" alt="" decoding="async">
     <!-- v574 — 밤에는 지붕 경광등·전조등 불빛이 밤하늘 위에서 더 환하게 (낮*노을에는 보이지 않는다) -->
     <span class="vs-hero-beam" aria-hidden="true"></span>
@@ -77588,16 +77684,28 @@ try {
     if (h >= 17 && h < 19) return 'sunset';
     return 'night';
   }
-  function flag() {
+  /* v574 — ?wtest=rain 처럼 한 가지만, ?wtest=night,rain 처럼 시간대+날씨를 같이(조합) 줄 수 있다
+     part 오버라이드와 wx 오버라이드를 따로 계산해 서로 덮어쓰지 않는다 */
+  function flags() {
+    var out = { part: '', wx: '' };
+    var s = '';
     try {
-      var m = /[?&]wtest=([a-z]+)/i.exec(location.search || '');
-      return m ? m[1].toLowerCase() : '';
-    } catch (e) { return ''; }
+      var m = /[?&]wtest=([^&]*)/i.exec(location.search || '');
+      s = m ? decodeURIComponent(m[1]).toLowerCase() : '';
+    } catch (e) { s = ''; }
+    if (s) {
+      s.split(/[,\s+|_-]+/).forEach(function (t) {
+        if (t === 'day' || t === 'sunset' || t === 'night') out.part = t;
+        else if (t === 'rain' || t === 'snow') out.wx = t;
+        else if (t === 'clear' || t === 'sun' || t === 'sunny') out.wx = 'clear';
+      });
+    }
+    return out;
   }
-  function wxKind() {
-    var f = flag();
-    if (f === 'rain' || f === 'snow') return f;
-    if (f === 'clear' || f === 'sun') return 'clear';
+  function flag() { var f = flags(); return f.wx || f.part; }
+  function wxKind(f) {
+    if (f && (f === 'rain' || f === 'snow')) return f;
+    if (f && (f === 'clear' || f === 'sun' || f === 'sunny')) return 'clear';
     try {
       if (typeof wxNow !== 'undefined' && wxNow && typeof wxNow.code === 'number' && typeof wxFxKind === 'function') {
         var k = wxFxKind(wxNow.code);
@@ -77639,11 +77747,11 @@ try {
   }
 
   function apply() {
-    var f = flag();
+    var f = flags();
     var h = seoulHour();
     var p = partOf(h);
-    if (f === 'night' || f === 'sunset' || f === 'day') p = f;
-    var w = wxKind();
+    if (f.part) p = f.part;
+    var w = wxKind(f.wx);
     var key = p + '|' + w + '|' + h;
     if (key === lastKey) return;
     lastKey = key;
@@ -77662,8 +77770,9 @@ try {
   }
 
   window.rkThemeNow = function () {
+    var f = flags();
     return { part: part || 'day', wx: wx || 'clear', hour: seoulHour(),
-             flag: flag(), key: lastKey };
+             flag: flag(), flagPart: f.part, flagWx: f.wx, key: lastKey };
   };
   window.rkThemeApply = apply;
 
