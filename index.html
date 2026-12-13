@@ -68088,10 +68088,10 @@ function rkCctvStartSource(item, seamless) {
       if (!h) {
         h = new Hls({
           enableWorker: true, lowLatencyMode: false,
-          /* 15초짜리 세그먼트라 라이브 끝에 딱 붙이면 한 칸씩 멈춘다 — 3칸(약 45초) 뒤에서 재생해 끊김을 없앤다 */
-          maxBufferLength: 45, maxMaxBufferLength: 90, backBufferLength: 60,
-          liveSyncDurationCount: 3, liveMaxLatencyDurationCount: 12,
-          manifestLoadingTimeOut: 12000, levelLoadingTimeOut: 12000, fragLoadingTimeOut: 18000,
+          /* 15초짜리 세그먼트라 라이브 끝에 딱 붙이면 한 칸씩 멈춘다 — 5칸(약 75초) 뒤에서 재생해 끊김을 없앤다 */
+          maxBufferLength: 60, maxMaxBufferLength: 120, backBufferLength: 60,
+          liveSyncDurationCount: 5, liveMaxLatencyDurationCount: 16,
+          manifestLoadingTimeOut: 12000, levelLoadingTimeOut: 12000, fragLoadingTimeOut: 20000,
           manifestLoadingMaxRetry: 2, fragLoadingMaxRetry: 3
         });
         rkCctv.hls = h;
@@ -68637,8 +68637,8 @@ function rkCctvMvConnect(idx) {
     }
     var h = new Hls({
       enableWorker: true, lowLatencyMode: false,
-      maxBufferLength: 12, backBufferLength: 20,
-      liveSyncDurationCount: 3, liveMaxLatencyDurationCount: 12,
+      maxBufferLength: 24, backBufferLength: 20,
+      liveSyncDurationCount: 5, liveMaxLatencyDurationCount: 16,
       manifestLoadingTimeOut: 12000, fragLoadingTimeOut: 18000,
       manifestLoadingMaxRetry: 1, fragLoadingMaxRetry: 2
     });
