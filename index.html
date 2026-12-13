@@ -32016,7 +32016,7 @@ function rkHfListen() {
   rec.lang = 'ko-KR';
   rec.interimResults = true;
   rec.continuous = true;
-  rec.maxAlternatives = 1;
+  rec.maxAlternatives = 3;   /* v547 — 후보 3개 중 번호 형식에 가장 가까운 것을 고른다 */
   rec.onstart = function () {
     if (sid !== rkHfSid) return;
     rkHfFails = 0;
@@ -32036,6 +32036,27 @@ function rkHfListen() {
       }
     } catch (e) {}
     rkHfLive(true);
+    /* v547 — 번호를 말한 차례면 후보 3개 중 유효한 한국 번호와 가장 가까운 후보를 쓴다 */
+    try {
+      if (/전화|걸어|연결|번호|다이얼|통화/.test(String(fin || itr || ''))) {
+        var best = '', bestLen = -1;
+        for (var ri = ev.resultIndex; ri < ev.results.length; ri++) {
+          var rr = ev.results[ri];
+          if (!rr) continue;
+          for (var ai = 0; ai < rr.length; ai++) {
+            var cand = String((rr[ai] && rr[ai].transcript) || '');
+            var digs = (cand.match(/[0-9]/g) || []).length;
+            var chk = rkKrPhoneFix(cand.replace(/[^0-9]/g, ''));
+            if (chk.ok) { best = cand; bestLen = 999; break; }
+            if (digs > bestLen) { bestLen = digs; best = cand; }
+          }
+          if (bestLen === 999) break;
+        }
+        if (best && best !== String(fin || itr || '')) {
+          if (fin) fin = best; else itr = best;
+        }
+      }
+    } catch (eAlt) {}
     /* v531 — 확정이든 중간말이든, 이번 발화에서 말이 처음 들린 시각과 1.5초 강제 넘김 타이머를 건다 */
     if (!rkHfFirstAt) rkHfFirstAt = Date.now();
     try { rkHfGuardArm(); } catch (eG1) {}
@@ -70872,5 +70893,16 @@ window.rkAdStatusText = rkAdStatusText;
   window.rkV547HelpBuild = build;
 })();
 </script>
+<style>
+  /* v547 — 채팅: 질문 박스 + 답변 박스 2단 카드, 크게. 새 질문이 오면 이전 쌍이 한 칸씩 위로 올라간다 */
+  #v-log { scroll-behavior: smooth; }
+  #v-log .bub { max-width: 94%; padding: 15px 17px; border-radius: 18px; font-size: 16.5px; line-height: 1.66; letter-spacing: -.35px; }
+  #v-log .bub.user, #v-log .bub.me { justify-self: end; margin-left: auto; max-width: 88%; background-image: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; border: none; border-bottom-right-radius: 7px; box-shadow: 0 4px 14px rgba(2,132,199,.24); font-weight: 800; text-align: left; }
+  #v-log .bub.ai { background-color: #fff; background-image: linear-gradient(#fff, #f8fcff); border: 1.5px solid #bae6fd; border-bottom-left-radius: 7px; box-shadow: 0 4px 16px rgba(2,132,199,.10); color: #0c4a6e; font-weight: 650; }
+  #v-log .bub.ai::before { content: ''; position: absolute; left: 14px; top: -9px; width: 26px; height: 3px; border-radius: 3px; background-image: linear-gradient(90deg, #38bdf8, #f97316); }
+  #v-log .bub + .bub { margin-top: 12px; }
+  #v-log .bub.user + .bub.ai, #v-log .bub.me + .bub.ai { margin-top: 8px; }
+  @media (max-width: 380px) { #v-log .bub { font-size: 15.5px; padding: 13px 15px; } }
+</style>
 </body>
 </html>
