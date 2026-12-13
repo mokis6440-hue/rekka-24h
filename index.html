@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v570 (2026-12-13)
+<!-- 렉카연대 24시 고객 앱 — v571 (2026-12-13)
+     · (v571) 로딩 창이 '연결 전에 혼자 멈춰 있던' 문제 수정 — openIt() 이 booting 표시를 지워
+       2.5초 안전 전환·연결완료 전환이 모두 죽어 있었다. 로딩 창을 띄운 뒤 표시를 다시 세우고,
+       안전 타이머는 화면에 로딩 창이 남아 있어도 무조건 대화 화면으로 넘긴다
      · (v570) 음성 대화 창 레키 캐릭터를 1.4~1.5배 큼직하게(71px → 100px, 짧은 화면 77px) — 대화 카드 왼쪽 위에
        더 깊게 안착(16px 겹침) · 모드 배지는 원래 크기 유지
      · (v568) 모드 전환 로딩 창에 레키 캐릭터 — 통통 튀고 경광등이 반짝이며 뒤로 파란 후광, 2.5초 안전 타임아웃으로
@@ -75149,11 +75152,14 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
       setState('listen', { text: '듣고 있어요 · 편하게 말씀하세요' });
       return true;
     }
-    window._rkVsBooting = m;
     openIt();
+    /* v571 — openIt() 이 상태를 listen/idle 로 바꾸면서 booting 표시를 지우므로,
+       로딩 창을 띄운 '뒤에' 다시 표시한다(그래야 2.5초 안전 타이머와 연결완료 전환이 산다) */
+    window._rkVsBooting = m;
     var box = $('rk-vs');
     if (box) box.setAttribute('data-st', 'boot');
     vs.st = 'boot';
+    try { var bb1 = $('vs-boot'); if (bb1) bb1.hidden = false; } catch (eBb1) {}
     var t = $('vs-boot-tx');
     if (t) {
       t.textContent = BOOT_TX[m];
@@ -75185,7 +75191,10 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     try {
       clearTimeout(window._rkVsBootHardT);
       window._rkVsBootHardT = setTimeout(function () {
-        try { if (window._rkVsBooting) bootReady(); } catch (eH) {}
+        try {
+          var bb2 = $('vs-boot');
+          if (window._rkVsBooting || (bb2 && !bb2.hidden)) bootReady();
+        } catch (eH) {}
       }, 2500);
     } catch (e3) {}
     return true;
