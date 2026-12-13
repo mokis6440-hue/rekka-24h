@@ -74720,13 +74720,13 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   }
   /* 첫 화면 배경 톤 — 시간대·날씨 (노을은 따뜻하게, 밤은 달빛 같은 차분한 톤 · 글씨는 어둡게 유지) */
   html[data-rkpart="sunset"] body { --bg-1: #fff5ec; --bg-2: #ffe7d9; --glow: rgba(251, 146, 60, .20); }
-  html[data-rkpart="night"] body  { --bg-1: #e9eff9; --bg-2: #dde7f6; --glow: rgba(99, 102, 241, .18); }
+  html[data-rkpart="night"] body  { --bg-1: #e2eaf7; --bg-2: #d3e0f1; --glow: rgba(99, 102, 241, .18); }
   html[data-rkwx="rain"] body { --bg-1: #eef4fa; --bg-2: #e2ebf5; --glow: rgba(14, 165, 233, .18); }
   html[data-rkwx="snow"] body { --bg-1: #f7fbff; --bg-2: #eaf3fc; --glow: rgba(56, 189, 248, .14); }
   html[data-rkpart="sunset"][data-rkwx="rain"] body { --bg-1: #f6eded; --bg-2: #f0dfe2; }
   html[data-rkpart="sunset"][data-rkwx="snow"] body { --bg-1: #fdf4f2; --bg-2: #f4e8ec; }
-  html[data-rkpart="night"][data-rkwx="rain"] body  { --bg-1: #e3eaf5; --bg-2: #d3dfef; }
-  html[data-rkpart="night"][data-rkwx="snow"] body  { --bg-1: #e9f0fb; --bg-2: #dde8f7; }
+  html[data-rkpart="night"][data-rkwx="rain"] body  { --bg-1: #dce5f3; --bg-2: #cbd9ec; }
+  html[data-rkpart="night"][data-rkwx="snow"] body  { --bg-1: #e4edfa; --bg-2: #d5e3f5; }
   /* 첫 화면 틀(둥근 테두리)도 시간대에 맞춰 — 밤은 달빛 같은 은은한 남색 테두리, 노을은 따뜻한 살구색 */
   html[data-rkpart="night"] .page {
     background-image: linear-gradient(rgba(255, 255, 255, .16), rgba(255, 255, 255, .16));
@@ -75086,7 +75086,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   .vs-acts button { display: inline-flex; align-items: center; gap: 5px; padding: 9px 12px; border: 1px solid #bae6fd; border-radius: 999px; background: #fff; color: #0369a1; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -.3px; box-shadow: 0 2px 7px rgba(2,132,199,.12); cursor: pointer; }
   .vs-acts button:active { transform: scale(.96); }
   @keyframes vsFadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
-  .vs-dock { flex: 0 0 auto; padding: 4px 14px calc(10px + env(safe-area-inset-bottom, 0px)); background-image: linear-gradient(180deg, rgba(228,244,255,0), #e4f4ff 38%); }
+  .vs-dock { flex: 0 0 auto; padding: 4px 14px calc(10px + env(safe-area-inset-bottom, 0px)); background-image: linear-gradient(180deg, rgba(255, 255, 255, 0), var(--vs-bg-3) 38%); }
   /* v574 — 볼륨 바를 이퀄라이저 박스 바로 밑에 붙인다(상태·안내 문구는 그 아래) */
   #rk-vol-row-vs { margin: 8px 0 2px; }
   .vs-eq {
