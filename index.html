@@ -70274,6 +70274,7 @@ function rkCmapOpen() {
     }
     rkCmapMsg('');
     try { rkCmap.map.invalidateSize(); } catch (e1) {}
+    if (rkCmap.layer === 'traffic') rkCmapTrafficTick();   /* 창을 닫았다 열어도 3분 갱신을 다시 건다 */
     rkCmapFit(true);
     rkCmapPaint();
   });
@@ -70460,6 +70461,11 @@ function rkCmapFold() {
 function rkCmapStop() {
   rkCmapTrafficStop();
 }
+try {
+  window.addEventListener('resize', function () {
+    if (rkCmap.map && !rkCmap.fold) { try { rkCmap.map.invalidateSize(); } catch (eR) {} }
+  });
+} catch (eR2) {}
 try {
   window.rkCmapSetLayer = rkCmapSetLayer; window.rkCmapZoom = rkCmapZoom;
   window.rkCmapHere = rkCmapHere; window.rkCmapFold = rkCmapFold;
