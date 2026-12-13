@@ -75063,6 +75063,9 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   function setState(st, opt) {
     opt = opt || {};
     if (!STATUS[st]) st = 'idle';
+    /* v572 — 모드 전환 실행 화면이 떠 있는 동안에는 다른 상태(대답 시작 등)가 와도 화면을 걷지 않고,
+       넘길 때(bootReady) 반영한다. 이 가드가 없으면 인사·대답이 동시에 시작되며 실행 화면이 곷바로 사라졌다 */
+    if (st !== 'boot' && window._rkVsSwitching) { window._rkVsPendSt = { st: st, opt: opt }; return; }
     vs.st = st;
     var box = $('rk-vs');
     if (box) box.setAttribute('data-st', st);
@@ -75127,6 +75130,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     if (box) { box.classList.remove('on'); box.hidden = true; }
     vs.open = false;
     window._rkVsBooting = '';
+    window._rkVsSwitching = 0;
     try { clearTimeout(window._rkVsBootT); } catch (eB1) {}
     try { document.body.classList.remove('vs-open'); } catch (e) {}
   }
@@ -75221,8 +75225,11 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     var m = (mode === 'tow') ? 'tow' : 'daily';
     var live = false;
     try { live = (typeof rkRtActive !== 'undefined' && rkRtActive); } catch (e0) { live = false; }
+    window._rkVsSwitching = 0;
+    window._rkVsPendSt = null;
     bootShow(m);
     if (live) {
+      window._rkVsSwitching = 1;
       var sub = $('vs-boot-sub');
       if (sub) { sub.textContent = '모드를 바꾸고 있어요 — 잠시만 기다려 주세요'; sub.className = 'vs-boot-sub'; }
       try {
@@ -75237,6 +75244,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   }
   function bootReady() {
     var was = !!window._rkVsBooting;
+    window._rkVsSwitching = 0;
     window._rkVsBooting = '';
     try { clearTimeout(window._rkVsBootT); } catch (e0) {}
     var b = $('vs-boot');
