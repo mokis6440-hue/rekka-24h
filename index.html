@@ -57966,7 +57966,7 @@ function rkShsCard(r) {
     ? '<a class="rkp-tel" href="tel:' + mobRaw + '" aria-label="' + rkShsEsc(name) + ' 휴대폰 연결">📱 휴대폰</a>'
     : '';
   /* v512 — 이름 아래 뱃지(⭐ 등록 업체 · 공식 1순위) + 특징/지역/주소 3줄 */
-  var badges = '<span class="shs-badge">⭐ 등록 업체</span>'
+  var badges = '<span class="shs-badge">' + rkIcoUse('i-star', 11, 'rk-ico-in') + '등록 업체</span>'
     + (rkOfficialIs(r) ? '<span class="shs-badge mou">렉카연대 공식 1순위</span>' : '')
     + (r.mou ? '<span class="shs-badge mou">MOU 1순위</span>' : '')
     + (kind ? '<span class="shs-badge kind">' + rkIcoUse('i-tag', 12, 'rk-ico-in') + rkShsEsc(kind) + '</span>' : '');
@@ -57983,14 +57983,14 @@ function rkShsCard(r) {
   var mine = (function () { try { return rkPrtIsMine(r); } catch (e) { return false; } })();
   return '<div class="shs-item' + (r.mou ? ' mou' : '') + '">'
     + '<div class="shs-body">'
-    + '<span class="shs-photo' + (ph ? '' : ' noimg') + '" data-ico="🏪">' + ph + '</span>'
+    + '<span class="shs-photo' + (ph ? '' : ' noimg') + '" data-ico="' + (ph ? '🏪' : '') + '">' + ph + (ph ? '' : rkIcoUse('i-shop', 20, 'rk-ico-in')) + '</span>'
     + '<div class="shs-info">'
     + '<span class="shs-name">' + rkShsEsc(name) + '</span>'
     + '<span class="shs-badges">' + badges + '</span>'
     + (lines.length ? '<ul class="rkp-fr">' + lines.map(function (l) { return '<li>' + rkShsEsc(l) + '</li>'; }).join('') + '</ul>' : '')
     + '</div></div>'
     + '<div class="shs-acts">' + call + callMb
-    + '<a class="shs-map" href="https://map.naver.com/p/search/' + mapQ + '" target="_blank" rel="noopener">🗺️ 지도</a>'
+    + '<a class="shs-map" href="https://map.naver.com/p/search/' + mapQ + '" target="_blank" rel="noopener">' + rkIcoUse('i-map', 13, 'rk-ico-in') + '지도</a>'
     + '</div>'
     /* v511 — 사장님이 카톡·블로그·당근에 바로 붙일 전용 홍보 페이지 링크 */
     + (shopUrl
