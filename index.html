@@ -15266,10 +15266,19 @@
     height: auto;
     min-height: 46px;
     gap: 0;
-    padding: 8px 50px;
+    padding: 8px 62px;
     justify-content: center;
   }
-  body.chatting .act-row button.act-talk { min-height: 44px; padding: 7px 46px; }
+  body.chatting .act-row button.act-talk { min-height: 44px; padding: 7px 58px; }
+  /* v546 — 🟢 대신 CSS 초록 점(재생 중 오렌지) · 글씨와 오른쪽 파장이 겹치지 않게 */
+  .act-talk .talk-label { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .act-talk.live .talk-label::before {
+    content: ''; flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%;
+    background-color: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .18);
+    animation: rkLiveDot 1.3s ease-in-out infinite;
+  }
+  .act-talk.live.speaking .talk-label::before { background-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, .2); }
+  @keyframes rkLiveDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.82); } }
   .act-talk .talk-label { flex: 0 0 auto; line-height: 1.2; max-width: 100%; }
   /* 상태 문구와 같은 말을 두 번 보여 주며 탭과 겹치던 아래 배지는 쓰지 않는다(문구가 상태를 말한다) */
   .act-talk .talk-state,
@@ -16361,17 +16370,7 @@
       <button type="button" class="bf-tile fb" id="fb-cta" onclick="openFeedback()" aria-label="불편사항·개선사항은 피드백해 주세요 — 개선문의 보내기"><span class="t-ico" aria-hidden="true"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg></span><span class="t-tx">개선문의</span></button>
     </div>
 
-    <!-- ══ v539 — 📢 광고현황 · 📻 라디오·음악방송 (15칸 메뉴판 바로 아래 1행 배너) ══ -->
-    <button type="button" class="rk-qrow" id="ad-cta" onclick="openAdSheet('panel')" aria-label="광고현황 — 지금 앱에서 광고 중인 업체를 보고, 누르면 맨 위 영상이 그 업체 광고로 바뀝니다">
-      <span class="qr-ico" aria-hidden="true"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-mega"/></svg></span>
-      <span class="qr-tx"><span class="qr-ttl">광고현황</span><span class="qr-sub">광고 중인 업체 · 누르면 맨 위 영상 전환</span></span>
-      <span class="qr-arrow" aria-hidden="true">›</span>
-    </button>
-    <button type="button" class="rk-qrow rad" id="radio-cta" onclick="openRadioSheet('panel')" aria-label="라디오·음악방송 — 드라이브 팝·재즈·클래식 바로 듣기, KBS·MBC·SBS·TBS·YTN 공식 방송 바로가기">
-      <span class="qr-ico" aria-hidden="true"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-radio"/></svg></span>
-      <span class="qr-tx"><span class="qr-ttl">라디오·음악방송</span><span class="qr-sub">드라이브 팝 · 재즈 · 클래식 · 국내 라디오</span></span>
-      <span class="qr-arrow" aria-hidden="true">›</span>
-    </button>
+    <!-- ══ v546 — 배너 순서: 외국인 통역 → 광고현황·광고제작 → 무료 입점 → 라디오·음악방송 → 상세 안내 ══ -->
 
     <!-- ══ v495 — 품목을 누르면 곧바로 실행하지 않고 '핵심 사용방법' 카드를 먼저 띄운다 ══ -->
 
@@ -16381,8 +16380,22 @@
     <!-- ══ v524 — 🌐 외국인 통역: 메뉴판에서 바로 전체화면 양방향 통역 창 열기 ══ -->
     <button type="button" class="rk-tr-row" id="tr-cta" onclick="openBfTranslate()" aria-label="외국인 통역 — 5개국어 양방향 통역 창 바로 열기 (English · 中文 · 日本語 · Tiếng Việt)"><span class="trr-ico" aria-hidden="true"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg></span><span class="trr-tx"><span class="trr-ttl">외국인 통역</span><span class="trr-sub">5개국어 양방향 · English/中文/日本語/Tiếng Việt</span></span><span class="trr-arrow" aria-hidden="true">›</span></button>
 
+    <!-- ══ v546 — 📢 광고현황 · 광고제작 (외국인 통역 바로 아래) ══ -->
+    <button type="button" class="rk-qrow" id="ad-cta" onclick="openAdSheet('panel')" aria-label="광고현황 · 광고제작 — 지금 앱에서 광고 중인 업체를 보고, 내 가게 광고 제작과 광고주 코드 관리까지 바로 들어갑니다">
+      <span class="qr-ico" aria-hidden="true"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-mega"/></svg></span>
+      <span class="qr-tx"><span class="qr-ttl">광고현황 · 광고제작</span><span class="qr-sub">광고 중인 업체 · 내 가게 광고 제작·코드 관리</span></span>
+      <span class="qr-arrow" aria-hidden="true">›</span>
+    </button>
+
     <!-- ══ v511 — ✨ 사진 한 장 무료 입점 장점 보기 (사용방법 패널에서 바로 확인) ══ -->
     <button type="button" class="prt-benefit-row" id="prt-benefit-btn" onclick="openPrtBenefit('panel')" aria-label="사업자등록증 1장 올리면 광고가 어디까지 확장되는지 4단계 보기 — 앱 검색 등록, AI 추천, 네이버 구글 홍보 페이지, 카톡 공유 링크, 입점비 0원"><svg class="rk-ben-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg>사진 한 장 무료 입점 장점 보기 ›</button>
+
+    <!-- ══ v546 — 📻 라디오·음악방송 (무료 입점 아래, 상세 안내 바로 위) ══ -->
+    <button type="button" class="rk-qrow rad" id="radio-cta" onclick="openRadioSheet('panel')" aria-label="라디오·음악방송 — 7080·카페음악·드라이브 팝송·재즈·국내 라디오 바로 듣기">
+      <span class="qr-ico" aria-hidden="true"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-radio"/></svg></span>
+      <span class="qr-tx"><span class="qr-ttl">라디오·음악방송</span><span class="qr-sub">7080 · 카페음악 · 드라이브 팝송 · 재즈 · 국내 라디오</span></span>
+      <span class="qr-arrow" aria-hidden="true">›</span>
+    </button>
 
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
@@ -17608,7 +17621,7 @@
   .ad-win-row.o .ad-win-tx b { color: #c2410c; }
   .ad-win-tx i { font-style: normal; font-size: 10.8px; font-weight: 700; color: #52707e; line-height: 1.48; word-break: keep-all; }
   /* v543 — 기본영상 1·2·3·4 (렉카연대 기본 + 플레이스토어 홍보영상 3편) */
-  .ad-base-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 7px; }
+  .ad-base-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; }
   .ad-bnum { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 7px; border-radius: 11px;
     border: 1.5px solid #bae6fd; background-color: #fff; color: #0369a1; font-family: inherit; cursor: pointer;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); }
@@ -17625,6 +17638,41 @@
   .ad-cta.ghost { margin-top: 6px; padding: 10px; font-size: 12.5px; color: #0369a1;
     background-color: #fff; background-image: linear-gradient(#ffffff, #f6fcff); border: 1.5px solid #bae6fd; box-shadow: none; }
   .ad-cta.ghost .rk-ico { color: #0284c7; }
+  /* ── v546 광고현황 탭 · 판플렛 · 제휴업체 · 계약서 (밝은 스카이+오렌지) ── */
+  .ad-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 8px 0 9px; }
+  .ad-tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 7px; border-radius: 11px;
+    border: 1.4px solid #bae6fd; background-color: #fff; color: #0369a1; font-family: inherit; font-size: 10px; font-weight: 900;
+    letter-spacing: -0.3px; cursor: pointer; }
+  .ad-tab .rk-ico { color: #0284c7; }
+  .ad-tab.on { border-color: #fb923c; background-image: linear-gradient(#fff7ed, #ffedd5); color: #c2410c; box-shadow: 0 3px 10px rgba(249, 115, 22, .18); }
+  .ad-tab.on .rk-ico { color: #ea580c; }
+  .ad-tab:active { transform: translateY(1px); }
+  .pam-card { border-color: #fdba74; }
+  .pam-wrap { margin: 4px 0 9px; border-radius: 14px; border: 1.5px solid #7dd3fc; background-color: #f0f9ff; padding: 6px; }
+  .pam-wrap img { display: block; width: 100%; height: auto; border-radius: 10px; }
+  .pam-acts { display: flex; flex-direction: column; gap: 6px; }
+  .ad-ptr-list { display: flex; flex-direction: column; gap: 8px; }
+  .ad-ptr-item { display: flex; flex-direction: column; gap: 4px; padding: 11px 12px; border-radius: 13px;
+    border: 1.6px solid #bae6fd; background-image: linear-gradient(#f8fdff, #ffffff); }
+  .ad-ptr-top { display: flex; align-items: center; gap: 6px; }
+  .ad-ptr-top b { font-size: 13.5px; font-weight: 900; color: #0c4a6e; letter-spacing: -0.4px; }
+  .ad-ptr-item .ad-sub { color: #0369a1; }
+  .ctr-form { display: flex; flex-direction: column; gap: 6px; margin-bottom: 9px; }
+  .ctrf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .ctrf { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; font-weight: 900; color: #0369a1; }
+  .ctrf.wide { grid-column: 1 / -1; }
+  .ctrf input, .ctrf select { width: 100%; padding: 8px 9px; border-radius: 10px; border: 1.4px solid #bae6fd;
+    font-family: inherit; font-size: 12px; font-weight: 700; color: #0f172a; background-color: #fff; }
+  .ctr-paper { padding: 12px 13px; border-radius: 13px; border: 1.5px solid #7dd3fc;
+    background-image: linear-gradient(#ffffff, #f6fcff); font-size: 12px; color: #0f2b3d; line-height: 1.6; }
+  .ctr-ttl { font-size: 15px; font-weight: 900; color: #0c4a6e; text-align: center; padding-bottom: 8px; margin-bottom: 8px;
+    border-bottom: 1.4px solid #bae6fd; letter-spacing: -0.5px; }
+  .ctr-ln { display: flex; gap: 6px; padding: 2px 0; word-break: keep-all; }
+  .ctr-ln b { flex: 0 0 62px; color: #0369a1; font-weight: 900; }
+  .ctr-note { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #bae6fd; font-size: 11px; color: #52707e; }
+  .ctr-biz { margin-top: 9px; font-size: 10.5px; color: #94a3b8; }
+  .ctr-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 9px; }
+  .ctr-acts .ad-cta { margin-top: 0; }
   /* ── v543 상단 영상: 좌우 화살표 · 1/N 순서 배지 · 광고 업체명+전화 ── */
   .tv-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; display: grid; place-items: center;
     width: 32px; height: 32px; padding: 0; border-radius: 50%; cursor: pointer; color: #fff;
@@ -20671,6 +20719,14 @@ function bfgFeedback() {
       <h3 class="rg-title" id="ad-title"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;margin-right:5px;color:#0284c7;"><use href="#i-mega"/></svg>광고현황</h3>
       <button type="button" class="rg-x" onclick="closeAdSheet()" aria-label="광고현황 창 닫기">✕</button>
     </div>
+    <!-- ══ v546 — 광고현황 · 광고제작 · 제휴업체 · 안내 판플렛 · 광고 계약서 탭 ══ -->
+    <div class="ad-tabs" role="tablist" aria-label="광고현황 · 광고제작 메뉴">
+      <button type="button" class="ad-tab on" role="tab" aria-selected="true" onclick="return adTabPick('now', this)"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-mega"/></svg>현황</button>
+      <button type="button" class="ad-tab" role="tab" aria-selected="false" onclick="return adTabPick('prod', this)"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-film"/></svg>제작</button>
+      <button type="button" class="ad-tab" role="tab" aria-selected="false" onclick="return adTabPick('partner', this)"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-hand"/></svg>제휴업체</button>
+      <button type="button" class="ad-tab" role="tab" aria-selected="false" onclick="return adTabPick('pam', this)"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>안내 판플렛</button>
+      <button type="button" class="ad-tab" role="tab" aria-selected="false" onclick="return adTabPick('ctr', this)"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg>계약서</button>
+    </div>
     <p class="rg-sub">지금 <b>24시 앱에서 광고 중인 업체</b>입니다. 업체를 <b>한 번 누르면 창이 닫히고 맨 위 영상이 그 업체 광고 영상으로 바뀝니다.</b> 맨 위 영상은 <b>1·2·3·4</b> 버튼이나 영상 좌우 <b>‹ ›</b>·손으로 쓱 밀어 바로 바꿀 수 있어요.</p>
     <div class="ad-list" id="ad-list"></div>
     <p class="ad-hint" id="ad-hint"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>업체 전화는 카드의 <b>전화</b> 버튼으로 바로 걸 수 있습니다. 광고 문의·등록은 <b>1599-4984</b>로 연락 주세요.</p>
@@ -20745,6 +20801,11 @@ function bfgFeedback() {
     <div class="adp-fields">
       <label class="adp-f wide">상호<input id="adp-name" type="text" maxlength="30" placeholder="예) ○○공업사" aria-label="상호"></label>
       <div class="adp-row">
+        <label class="adp-f">지역 (시·군·구·읍·면·동)<input id="adp-region" type="text" maxlength="40" placeholder="경기 화성시 팔탄면" aria-label="노출 지역"></label>
+        <label class="adp-f">업종<input id="adp-cat" type="text" maxlength="20" placeholder="정비·공업사" aria-label="업종"></label>
+      </div>
+      <label class="adp-f wide">노출 시간대<select id="adp-sched" aria-label="노출 시간대"><option value="all">24시간 (종일)</option><option value="day">주간 06:00~18:00</option><option value="night">야간 18:00~06:00</option><option value="custom">직접 지정</option></select></label>
+      <div class="adp-row">
         <label class="adp-f">연락처<input id="adp-tel" type="tel" maxlength="18" placeholder="010-0000-0000" aria-label="연락처"></label>
         <label class="adp-f">이메일<input id="adp-mail" type="email" maxlength="60" placeholder="abc@naver.com" aria-label="이메일"></label>
       </div>
@@ -20771,6 +20832,77 @@ function bfgFeedback() {
       <button type="button" class="adp-share" onclick="adProdShare()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-locshare"/></svg>사진까지 한 번에 보내기(카톡·문자)</button>
     </div>
     <p class="adp-note">🔒 사진은 이 폰에서만 미리 보이고, 아래 <b>문자·메일·공유</b>를 직접 누를 때만 나갑니다. 접수 내용은 이 폰에도 보관되어 접수번호로 다시 확인할 수 있습니다.</p>
+  </div>
+</div>
+
+<!-- ══ v546 📄 광고 안내 판플렛 · 🤝 제휴업체 · 📋 광고 계약서 ══ -->
+<div class="reg-sheet" id="ad-pam-sheet" role="dialog" aria-modal="true" aria-labelledby="adpam-title" hidden onclick="if (event.target === this) adPamClose()">
+  <div class="rg-card pam-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="adpam-title"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;margin-right:5px;color:#0284c7;"><use href="#i-doc"/></svg>광고 안내 판플렛</h3>
+      <button type="button" class="rg-x" onclick="adPamClose()" aria-label="광고 안내 판플렛 닫기">✕</button>
+    </div>
+    <p class="rg-sub">지역·업종·시간대 맞춤 노출, 5칸 슬롯, 제작·등록 대행까지 <b>한 장으로 정리</b>했습니다. 꾹 누르면 크게 볼 수 있어요.</p>
+    <div class="pam-wrap"><img id="ad-pam-img" src="assets/rekka-ad-pamphlet-v546.png" alt="렉카연대 24시 앱 광고 안내 판플렛 — 손님 전화 통로, 실사 사진 15초 광고, 지역·업종·시간대 맞춤 노출, 5칸 슬롯, 제작·등록 대행, 광고 문의 1599-4984"></div>
+    <div class="pam-acts">
+      <a class="ad-cta" id="ad-pam-save" href="assets/rekka-ad-pamphlet-v546.png" download="렉카연대-24시-광고안내-판플렛.png"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>이미지 저장</a>
+      <button type="button" class="ad-cta ghost" onclick="adPamShare()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-locshare"/></svg>공유</button>
+      <button type="button" class="ad-cta ghost" onclick="adPamClose()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="reg-sheet" id="ad-ptr-sheet" role="dialog" aria-modal="true" aria-labelledby="adptr-title" hidden onclick="if (event.target === this) adPartnerClose()">
+  <div class="rg-card ad-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="adptr-title"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;margin-right:5px;color:#0284c7;"><use href="#i-hand"/></svg>렉카연대 제휴업체</h3>
+      <button type="button" class="rg-x" onclick="adPartnerClose()" aria-label="제휴업체 창 닫기">✕</button>
+    </div>
+    <p class="rg-sub">지역·업종별 <b>렉카연대 제휴업체</b>입니다. 카드를 누르면 바로 전화가 걸립니다.</p>
+    <div class="ad-ptr-list" id="ad-ptr-list"></div>
+    <button type="button" class="ad-cta ad-prod" onclick="adPartnerClose(); try{openPartnerReg();}catch(e){}"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg>제휴업체 신규 등록</button>
+    <a class="ad-cta ghost" href="tel:15994984" aria-label="제휴 문의 1599-4984"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>제휴 문의 1599-4984</a>
+    <button type="button" class="ad-cta ghost" onclick="adPartnerClose()">닫기</button>
+  </div>
+</div>
+
+<div class="reg-sheet" id="ad-ctr-sheet" role="dialog" aria-modal="true" aria-labelledby="adctr-title" hidden onclick="if (event.target === this) adCtrClose()">
+  <div class="rg-card ad-card ctr-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="adctr-title"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;margin-right:5px;color:#0284c7;"><use href="#i-clipboard"/></svg>광고 계약서</h3>
+      <button type="button" class="rg-x" onclick="adCtrClose()" aria-label="광고 계약서 닫기">✕</button>
+    </div>
+    <p class="rg-sub">값을 적으면 아래 <b>계약서 내용</b>이 바로 채워집니다. 인쇄 · 복사 · 공유할 수 있어요.</p>
+    <div class="ctr-form">
+      <label class="ctrf wide">광고주 상호<input id="ctr-name" type="text" maxlength="30" placeholder="예) ○○공업사"></label>
+      <div class="ctrf-row">
+        <label class="ctrf">대표자<input id="ctr-ceo" type="text" maxlength="20" placeholder="홍길동"></label>
+        <label class="ctrf">연락처<input id="ctr-tel" type="tel" maxlength="18" placeholder="010-0000-0000"></label>
+      </div>
+      <div class="ctrf-row">
+        <label class="ctrf">노출 지역<input id="ctr-region" type="text" maxlength="40" placeholder="경기 화성시 팔탄면 / 전국"></label>
+        <label class="ctrf">업종<input id="ctr-cat" type="text" maxlength="20" placeholder="정비·공업사"></label>
+      </div>
+      <div class="ctrf-row">
+        <label class="ctrf">노출 시간대<select id="ctr-sched"><option value="all">24시간</option><option value="day">주간 06~18시</option><option value="night">야간 18~06시</option><option value="custom">직접 지정</option></select></label>
+        <label class="ctrf">월 광고료(원)<input id="ctr-fee" type="tel" maxlength="12" placeholder="300000"></label>
+      </div>
+      <div class="ctrf-row">
+        <label class="ctrf">계약 시작<input id="ctr-from" type="date"></label>
+        <label class="ctrf">계약 종료<input id="ctr-to" type="date"></label>
+      </div>
+      <label class="ctrf wide">전용 코드<input id="ctr-code" type="text" maxlength="12" placeholder="AD-1042"></label>
+    </div>
+    <div class="ctr-paper" id="ad-ctr-paper"></div>
+    <div class="ctr-acts">
+      <button type="button" class="ad-cta" onclick="adCtrPrint()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>인쇄 · PDF</button>
+      <button type="button" class="ad-cta ghost" onclick="adCtrCopy()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-save"/></svg>텍스트 복사</button>
+      <button type="button" class="ad-cta ghost" onclick="adCtrShare()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-locshare"/></svg>공유</button>
+      <button type="button" class="ad-cta ghost" onclick="adCtrClose()">닫기</button>
+    </div>
   </div>
 </div>
 
@@ -22565,6 +22697,11 @@ try { window.RK_HELP = RK_HELP; window.rkHelpKeyOf = rkHelpKeyOf; window.rkHelpK
 
 function rkCmdOf(text) {
   var s = rkCmdNorm(text);
+  /* v546 — "전화"·"전화 걸기"·"통화"·"다이얼"·"콜" — 묻지 않고 즉시 말로 전화걸기(+번호면 tel:) */
+  try {
+    var pc0 = rkPhoneIntent(text);
+    if (pc0) return 'call:dial' + (pc0.num ? ':' + pc0.num : '');
+  } catch (ePh0) {}
   /* v539 — "광고현황"·"광고 보여줘"·"광고 영상" / "라디오 켜"·"라디오 틀어"·"음악방송"·"라디오 꺼" */
   try {
     var oq = String(text == null ? '' : text).toLowerCase().replace(/\s+/g, '').replace(/[.!?~]/g, '');
@@ -22892,6 +23029,12 @@ function rkNavCmdOf(text) {
 
 /* 명령 실행 — close(창 닫기) | closeall(모두 닫고 첫 화면) | back(한 단계 뒤로) | home(첫 화면) */
 function rkCmdRun(kind) {
+  /* v546 — 전화 의도는 묻지 않고 바로 말로 전화걸기 화면(+번호면 tel:) */
+  if (String(kind).indexOf('call:dial') === 0) {
+    var pnum = String(kind).split(':')[2] || '';
+    try { rkPhoneAskGo(pnum); } catch (ePD) {}
+    return;
+  }
   /* v519 — "그만"은 말로 대화하는 중이면 창 닫기가 아니라 대화 종료(대기 · 터치해서 실행으로) */
   if (kind === 'endtalk') { try { rkTalkHangUp(); } catch (eTkEnd) {} return; }
   /* v520 — "말로 알려줘"·"읽어 줘" — 방금 사진 분석 결과를 소리로 읽는다 */
@@ -25561,10 +25704,11 @@ function replyCallAny(num) {
     var a = document.createElement('a');
     a.className = 'bub-act call';
     a.href = tel;
-    a.textContent = '📞 ' + num + ' 전화 걸기';
+    a.innerHTML = rkIcoUse('i-phone', 14, '') + '<span>' + num + ' 전화 걸기</span>';
     row.appendChild(a);
   }
-  say(text);
+  /* v546 — 묻지 않고 바로 말로 전화걸기 화면을 열고 tel: 로 연결 */
+  try { rkPhoneAskGo(num); } catch (eP) { say(text); }
 }
 
 function replyCall(kind) {
@@ -32965,7 +33109,9 @@ function rkRtAudioPaint(speaking) {
       orb.classList.toggle('speaking', !!speaking && live);
     }
     var tl = document.querySelector('.talk-label');
-    if (tl && live) tl.textContent = speaking ? '🔊 답변을 말하고 있어요… (누르면 종료)' : '🟢 실시간 대화 중… (누르면 종료)';
+    var bar = document.getElementById('rk-talk-bar');
+    if (bar) { bar.classList.toggle('live', !!live); bar.classList.toggle('speaking', !!speaking && !!live); }
+    if (tl && live) tl.textContent = speaking ? '답변을 말하고 있어요… (누르면 종료)' : '실시간 대화 중… (누르면 종료)';
     /* v538(#66794) — 볼륨 바 이퀄라이저도 같은 상태로 움직인다 */
     var vv = document.getElementById('rk-vvol');
     if (vv) { vv.classList.toggle('speaking', !!speaking && live); vv.classList.toggle('rec', !!live && !speaking); }
@@ -33258,6 +33404,17 @@ function rkRtStart() {
               if (ut && ((ut.split(',').length >= 5 && /IC|톤|요금/.test(ut)) || /표준요금계산서.*구난동의서.*매송IC/.test(ut))) { ut = ''; }
               if (ut) {
                 setRtSub('🗣️ ' + ut);
+                /* v546 — "전화 걸기"·"010-... 연결" 이면 묻지 않고 즉시 말로 전화걸기(+tel:) */
+                try {
+                  var pv0 = rkPhoneIntent(ut);
+                  if (pv0) {
+                    try { dc.send(JSON.stringify({ type: 'response.cancel' })); } catch (eP0) {}
+                    try { addBub('user', ut); } catch (eP1) {}
+                    try { rkPhoneAskGo(pv0.num); } catch (eP2) {}
+                    try { dc.send(JSON.stringify({ type: 'input_audio_buffer.clear' })); } catch (eP3) {}
+                    return;
+                  }
+                } catch (eP4) {}
                 /* v542 — 실시간 대화에서도 날씨·미세먼지 질문은 앱의 실제 날씨 조회로 직행한다
                    (모델이 음식점·기온을 지어내는 것을 막는다) */
                 try {
@@ -33393,7 +33550,7 @@ function rkRtStart() {
           if (!rkRtActive) return;
           try {
             var tl2 = document.querySelector('.talk-label');
-            if (tl2) tl2.textContent = '🟢 실시간 대화 중… (누르면 종료)';
+            if (tl2) tl2.textContent = '실시간 대화 중… (누르면 종료)';
           } catch (eL) {}
         }).catch(function () { fallback(); });
       })(stream);
@@ -37938,8 +38095,9 @@ function rkTvXfade() {
   var from = els[rkTv.act], to = els[1 - rkTv.act];
   if (!from || !to || from === to) return;
   var total = RK_TV_SCENES.length || 1;
+  /* v546 — 1번(엑시언트 세트)이 한 바퀴 끝나면 2번 플레이스토어 영상으로 이어서 */
+  if (rkTv.i >= total - 1 && typeof rkBaseSetDone === 'function' && rkBaseSetDone()) return;
   var i = (rkTv.i + 1) % total;
-  var sc = RK_TV_SCENES[i] || RK_TV_SCENES[0];
   if (!sc) return;
   var url = rkTvSrc(sc);
   if (to.getAttribute('src') !== url) {
@@ -37989,6 +38147,7 @@ function rkTvEndedFallback() {
   var total = RK_TV_SCENES.length || 1;
   if (els.length < 2 || total <= 1) { rkTvScene(rkTv.i + 1, true); return; }
   var from = els[rkTv.act], to = els[1 - rkTv.act];
+  if (rkTv.i >= total - 1 && typeof rkBaseSetDone === 'function' && rkBaseSetDone()) return;
   var i = (rkTv.i + 1) % total;
   var sc = RK_TV_SCENES[i];
   if (!from || !to || !sc) { rkTvScene(i, true); return; }
@@ -38199,7 +38358,15 @@ function rkTvBoot() {
       try { el.setAttribute('playsinline', ''); } catch (e1) {}
       el.addEventListener('ended', function () {
         if (rkTv.mode !== 'tv') return;
-        if (window.rkAd && rkAd.on) return;                 /* v539 — 광고 영상은 loop 로 계속 돈다 */
+        if (window.rkAd && rkAd.on) {      /* v546 — 기본영상 2·3·광고도 끝나면 다음 편으로 이어서 */
+          try {
+            var bn = parseInt(rkAd.baseN, 10) || 0;
+            if (bn === 2) { rkBasePick(3, true); return; }
+            if (bn === 3) { if (!rkAdHeroNext()) rkBasePick(1, true); return; }
+            if (!bkBaseKeep()) { if (!rkAdHeroNext()) rkBasePick(1, true); }
+          } catch (eAdEnd) {}
+          return;
+        }
         if (RK_TV_SCENES.length <= 1) return;              /* 미니앱 한 편은 loop */
         rkTv.bad = 0;
         if (rkTvLayers()[rkTv.act] === el) rkTvEndedFallback();
@@ -67589,16 +67756,14 @@ var RK_AD_PRESETS = [
 ];
 var RK_AD_BASE = { id: 'base', base: 1, ord: 1, tag: '24시 기본', name: '렉카연대 24시 전국긴급출동', kind: '긴급출동 · 견인 · 구난 · 정비',
   desc: '전국 어디서나 24시간 사고·고장·견인·구난·정비 출동 — 엑시언트 9편이 차례로 이어집니다.', tel: '1599-4984', video: '' };
-/* v543 — 기본영상 1·2·3·4 : ① 렉카연대 기본(9편 자동) ②③④ 플레이스토어 홍보영상(최신순)
-   1·2·3·4 버튼이나 영상 좌우 ‹ ›·손으로 쓱 밀어 바로 바꿔 본다. */
+/* v546 — 기본영상 1·2·3 : ① 렉카연대 기본(엑시언트 세트) ② 플레이스토어 홍보영상 ③ 광고제작 안내영상
+   한 편이 끝나면 1 → 2 → 3 → (선별 광고) → 1 로 끊김 없이 이어서 재생한다. */
 var RK_AD_BASES = [
   RK_AD_BASE,
-  { id: 'base-ps5', base: 1, ord: 2, tag: '홍보 1편', name: '플레이스토어 홍보영상 1편', kind: '최신 홍보영상 · 60초',
-    desc: '앱·플레이스토어에 올린 가장 최신 홍보영상입니다. 24시간 전국 긴급출동을 한 편에 담았습니다.', tel: '1599-4984', video: 'rekka-playstore-promo-v5.mp4' },
-  { id: 'base-ps4', base: 1, ord: 3, tag: '홍보 2편', name: '플레이스토어 홍보영상 2편', kind: '홍보영상 · 30초',
-    desc: '현장 출동 장면을 짧게 담은 홍보영상입니다. 영상을 보며 바로 전화로 접수할 수 있어요.', tel: '1599-4984', video: 'rekka-playstore-promo-v4.mp4' },
-  { id: 'base-ps3', base: 1, ord: 4, tag: '홍보 3편', name: '플레이스토어 홍보영상 3편', kind: '홍보영상 · 26초',
-    desc: '가장 먼저 만든 홍보영상입니다. 짧게 보고 바로 1599-4984로 출동을 부탁하세요.', tel: '1599-4984', video: 'rekka-playstore-promo-v3.mp4' }
+  { id: 'base-ps5', base: 1, ord: 2, tag: '플레이스토어', name: '플레이스토어 홍보영상', kind: '앱 소개 · 60초',
+    desc: '앱·플레이스토어에 올린 홍보영상입니다. 24시간 전국 긴급출동을 한 편에 담았습니다.', tel: '1599-4984', video: 'rekka-playstore-promo-v5.mp4' },
+  { id: 'base-ad546', base: 1, ord: 3, tag: '광고제작', name: '광고제작 안내영상', kind: '입점·광고 안내 · 26초',
+    desc: '사진 3~4장이면 우리 가게 광고 — 영상 + 원터치 전화 + 홍보 페이지, 제작·등록 대행 안내입니다.', tel: '1599-4984', video: 'rekka-ad-promo-v546.mp4' }
 ];
 var RK_AD_SAMPLES = [
   { id: 'sample1', sample: 1, name: '렉카연대 협력 공업사 (샘플)', kind: '판금 · 도장 · 보험수리',
@@ -67667,6 +67832,11 @@ function rkAdNorm(a) {
     tel: String(a.tel || '').replace(/[^0-9+\-]/g, '').slice(0, 18),
     video: String(a.video || '').trim().slice(0, 400),
     code: rkAdCodeNorm(a.code, id),
+    region: String(a.region || '').replace(/\s+/g, ' ').trim().slice(0, 40),
+    category: String(a.category || '').trim().slice(0, 20),
+    tier: String(a.tier || 'main') === 'search' ? 'search' : 'main',
+    paid: a.paid ? 1 : 0,
+    sched: rkAdSchedNorm(a.sched || { mode: a.schedMode, from: a.schedFrom, to: a.schedTo }),
     slots: rkAdSlotsNorm(a.slots).map(function (x, k) { return (!x && k === 0) ? String(a.video || '').trim().slice(0, 400) : x; }),
     pick: rkAdPickN(a),
     mode: rkAdModeNorm(a.mode),
@@ -67793,14 +67963,25 @@ function rkAdPlay(ad) {
   rkAd.src = url;
   rkAd.baseN = ad.base ? (parseInt(ad.ord, 10) || 1) : 0;   /* v543 — 업체 광고면 0(기본영상 아님) */
   var spare = (els.length > 1) ? els[1 - rkTv.act] : null;
-  if (spare) { try { spare.pause(); } catch (e1) {} try { spare.loop = false; } catch (e2) {} }
+  if (spare) {
+    try { spare.pause(); } catch (e1) {}
+    try { spare.loop = false; } catch (e2) {}
+    /* v546 — 안 보는 레이어는 영상 주소를 내려 받지 않는다(지연 로딩 · 디코더 누수 방지) */
+    if (!ad.base) { try { spare.removeAttribute('src'); spare.load(); } catch (e2b) {} }
+  }
   rkTv.xfade = 0;
   rkTv.wait = 0;
   for (var k = 0; k < els.length; k++) {
     try { els[k].classList.toggle('on', els[k] === v); } catch (e3) {}
     try { els[k].muted = true; } catch (e4) {}
+    if (els[k] !== v) { try { els[k].pause(); } catch (e4b) {} }   /* v546 — 이전 영상은 즉시 멈춘다(겹칩 방지) */
   }
-  try { v.loop = true; } catch (e5) {}
+  /* v546 — 사용자가 [1][2][3]·‹›·스와이프로 직접 고른 경우에는 소리(내레이션·BGM)를 켜 둔다 */
+  if (rkAd.sound) {
+    try { v.muted = false; v.volume = (typeof rkTvVol !== 'undefined' && rkTvVol > 0 ? rkTvVol : 0.6); } catch (eSm) {}
+  }
+  /* v546 — 기본영상 2·3·광고는 한 편이 끝나면 다음 편(1→2→3→선별광고→1)으로 이어서 재생한다 */
+  try { v.loop = false; } catch (e5) {}
   if (v.getAttribute('src') !== url) {
     try { v.setAttribute('src', url); } catch (e6) {}
     try { v.load(); } catch (e7) {}
@@ -67860,13 +68041,13 @@ function rkAdBaseCardHtml() {
       + ' onclick="event.stopPropagation(); rkBasePick(' + b.ord + ')"'
       + ' aria-label="기본영상 ' + b.ord + ' — ' + rkAdEsc(b.name) + '"><b>' + b.ord + '</b><span>' + rkAdEsc(b.tag || '') + '</span></button>';
   }
-  return '<div class="ad-item ad-base" data-base="1" role="group" aria-label="기본영상 1·2·3·4 고르기">'
+  return '<div class="ad-item ad-base" data-base="1" role="group" aria-label="기본영상 1·2·3 고르기">'
     + '<span class="ad-top"><span class="ad-name">' + rkAdEsc(RK_AD_BASE.name) + '</span><span class="ad-tag base">기본 영상</span></span>'
     + '<span class="ad-sub">' + RK_ICO_TAG + rkAdEsc(RK_AD_BASE.kind) + ' · ' + RK_ICO_TEL + rkAdEsc(RK_AD_BASE.tel) + '</span>'
     + '<span class="ad-desc">번호를 누르면 맨 위 영상이 바로 바뀝니다. 영상 위 <b>‹ ›</b> 를 누르거나 좌우로 쓱 밀어도 됩니다.</span>'
     + '<span class="ad-base-strip" id="ad-base-strip">' + btns + '</span>'
     + '<span class="ad-row2"><a class="ad-tel" href="tel:15994984" onclick="event.stopPropagation();" aria-label="렉카연대 1599-4984 전화">' + rkIcoUse('i-phone', 13, '') + '전화</a>'
-    + '<span class="ad-play" style="pointer-events:none;">▶ 1·2·3·4 로 영상 바꾸기</span></span>'
+    + '<span class="ad-play" style="pointer-events:none;">▶ 1·2·3 으로 영상 바꾸기</span></span>'
     + '</div>';
 }
 function rkAdsPaint() {
@@ -67900,6 +68081,8 @@ function rkBasePick(n, quiet) {
   n = parseInt(n, 10) || 1;
   var b = RK_AD_BASES[n - 1];
   if (!b) return false;
+  /* v546 — 사용자가 직접 고르면(quiet 아님) 소리 켬, 자동 이어짐(quiet)은 무음 유지 */
+  rkAd.sound = quiet ? 0 : 1;
   try { if (!document.getElementById('ad-sheet').hidden) closeAdSheet(); } catch (eCl) {}
   if (!b.video) { rkAd.baseN = 1; try { rkAdReset(true); } catch (e0) {} }
   else { try { if (rkAdPlay(b)) rkAd.baseN = n; } catch (e1) {} }
@@ -67918,6 +68101,407 @@ function rkBaseStep(d) {
   if (n > all) n = 1;
   return rkBasePick(n);
 }
+/* ══════════════════════════════════════════════════════════════════════
+   v546 — 광고 노출 설계
+   · 지역: 읍·면·동(1순위) → 시·군·구(2순위) → 시·도(3순위) → 전국(4순위)
+   · 슬롯: 지역형 3~4곳 + 전국형 1~2곳 = 메인 최대 5곳
+   · 시간대: 24시간 / 주간(06~18) / 야간(18~06) / 직접 지정
+   · 유료 계약(start~end) 최우선, 단독 고정은 밀어내지 않는다
+   ══════════════════════════════════════════════════════════════════════ */
+var RK_AD_MAX_MAIN = 5;
+var RK_AD_SCHED = { all: '24시간', day: '주간 06~18시', night: '야간 18~06시', custom: '직접 지정' };
+function rkAdHm(v) {
+  var m = String(v || '').match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return -1;
+  var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
+  if (h > 23 || mi > 59) return -1;
+  return h * 60 + mi;
+}
+function rkAdSchedNorm(v) {
+  v = v || {};
+  var m = String(v.mode || v.m || 'all');
+  if (!RK_AD_SCHED[m]) m = 'all';
+  var f = String(v.from || v.f || ''), t = String(v.to || v.t || '');
+  if (m === 'custom' && (rkAdHm(f) < 0 || rkAdHm(t) < 0)) m = 'all';
+  return { mode: m, from: m === 'custom' ? f : '', to: m === 'custom' ? t : '' };
+}
+function rkAdSchedOf(ad) { return rkAdSchedNorm(ad && ad.sched); }
+function rkAdSchedText(ad) {
+  var s = rkAdSchedOf(ad);
+  if (s.mode === 'custom') return s.from + '~' + s.to;
+  return RK_AD_SCHED[s.mode] || '24시간';
+}
+/* 지금 이 시간대에 노출되는 광고인가 — 야간(18~06)처럼 자정을 넘는 구간도 처리 */
+function rkAdSchedOn(ad, now) {
+  var s = rkAdSchedOf(ad);
+  var d = now instanceof Date ? now : new Date();
+  var cur = d.getHours() * 60 + d.getMinutes();
+  var a, b;
+  if (s.mode === 'all') return true;
+  if (s.mode === 'day') { a = 6 * 60; b = 18 * 60; return cur >= a && cur < b; }
+  if (s.mode === 'night') { a = 18 * 60; b = 6 * 60; }
+  else { a = rkAdHm(s.from); b = rkAdHm(s.to); if (a < 0 || b < 0) return true; }
+  if (a === b) return true;
+  return a < b ? (cur >= a && cur < b) : (cur >= a || cur < b);
+}
+/* '경기 화성시 팔탄면 123-4' → {sido:'경기', sigungu:'화성시', dong:'팔탄면'} */
+function rkAdRegionParts(v) {
+  var s = String(v || '').replace(/\s+/g, ' ').trim();
+  var out = { sido: '', sigungu: '', dong: '', nation: false, raw: s };
+  if (!s) return out;
+  if (/^(전국|전체|전국공통|전국 공통)$/.test(s)) { out.nation = true; return out; }
+  var toks = s.split(' ');
+  var i;
+  for (i = 0; i < toks.length; i++) {
+    var t = toks[i];
+    if (!t) continue;
+    if (!out.sido && /(특별시|광역시|특별자치시|특별자치도|도|시)$/.test(t) && i === 0) { out.sido = t; continue; }
+    if (!out.sigungu && /(시|군|구)$/.test(t)) { out.sigungu = t; continue; }
+    if (!out.dong && /(읍|면|동)$/.test(t)) { out.dong = t; continue; }
+  }
+  if (!out.sido && !out.sigungu && !out.dong) {
+    /* 한 토막만 넣은 경우: 동/면/읍이면 동, 시/군/구면 시군구 */
+    if (/(읍|면|동)$/.test(s)) out.dong = s;
+    else if (/(시|군|구)$/.test(s)) out.sigungu = s;
+    else out.sido = s;
+  }
+  return out;
+}
+function rkAdLocParts() {
+  try {
+    var p = (typeof lastPlace !== 'undefined' && lastPlace) ? String(lastPlace) : '';
+    return rkAdRegionParts(p);
+  } catch (e) { return rkAdRegionParts(''); }
+}
+/* 0 = 같은 읍·면·동, 1 = 같은 시·군·구, 2 = 같은 시·도, 3 = 전국, 9 = 해당 없음 */
+function rkAdRank(ad, loc) {
+  var r = rkAdRegionParts(ad && ad.region);
+  if (r.nation || !r.raw) return 3;
+  loc = loc || rkAdLocParts();
+  if (r.dong && loc.dong && r.dong === loc.dong) return 0;
+  if (r.sigungu && loc.sigungu && r.sigungu === loc.sigungu) return 1;
+  if (r.sido && loc.sido && r.sido === loc.sido) return 2;
+  if (!r.dong && !r.sigungu && !r.sido) return 3;
+  return 9;
+}
+function rkAdOnAirNow(ad, now) {
+  if (!ad || ad.on === 0) return false;
+  var d = now instanceof Date ? now : new Date();
+  var day = rkAdDay(d);
+  if (ad.from && day < ad.from) return false;
+  if (ad.to && day > ad.to) return false;
+  return rkAdSchedOn(ad, d);
+}
+/* 지금 노출할 광고 — 유료 계약 → 지역 우선순위 → 단독 고정 순 */
+function rkAdLiveSorted(now) {
+  var loc = rkAdLocParts();
+  var L = rkAdsMerge().filter(function (a) { return rkAdOnAirNow(a, now); });
+  L.forEach(function (a) { a.__rank = rkAdRank(a, loc); });
+  L.sort(function (a, b) {
+    if ((b.paid ? 1 : 0) !== (a.paid ? 1 : 0)) return (b.paid ? 1 : 0) - (a.paid ? 1 : 0);
+    if (a.__rank !== b.__rank) return a.__rank - b.__rank;
+    return String(a.name).localeCompare(String(b.name));
+  });
+  return L;
+}
+/* 메인 슬롯 5칸: 동네(읍면동→시군구→시도) 최대 4곳 + 전국 최대 2곳(합계 5) */
+function rkAdHeroSel(now) {
+  var L = rkAdLiveSorted(now), local = [], nation = [];
+  for (var i = 0; i < L.length; i++) {
+    if (L[i].tier === 'search') continue;            /* 검색 상단형은 메인 영상 슬롯에 넣지 않는다 */
+    if (L[i].__rank <= 2) { if (local.length < 4) local.push(L[i]); }
+    else if (L[i].__rank === 3) { if (nation.length < 2) nation.push(L[i]); }
+  }
+  var out = local.concat(nation);
+  return out.slice(0, RK_AD_MAX_MAIN);
+}
+var rkAdHeroIdx = -1;
+function rkAdHeroNext() {
+  var L = rkAdHeroSel();
+  if (!L.length) { rkAdHeroIdx = -1; return false; }
+  rkAdHeroIdx = (rkAdHeroIdx + 1) % L.length;
+  try { rkAdPlay(L[rkAdHeroIdx]); } catch (e) { return false; }
+  return true;
+}
+function bkBaseKeep() { return false; }     /* 광고는 끝나면 다음 광고로 (자동 순환) */
+/* 기본영상 1(엑시언트 세트)이 한 바퀴 끝나면 2번으로 이어서 */
+function rkBaseSetDone() {
+  if (!window.rkAd || rkAd.on) return false;
+  if ((parseInt(rkAd.baseN, 10) || 0) !== 1) return false;
+  var sh = document.getElementById('ad-sheet');
+  if (sh && !sh.hidden) return false;
+  if (typeof rkBasePick !== 'function') return false;
+  try { rkBasePick(2, true); } catch (e) { return false; }
+  return true;
+}
+/* 슬롯 계산 — 지역 + 업종 메인 칸이 몇 개 찼는지 */
+function rkAdSlotKey(ad) {
+  var r = rkAdRegionParts(ad && ad.region);
+  var reg = r.nation || !r.raw ? '전국' : (r.dong || r.sigungu || r.sido || r.raw);
+  return reg + '|' + String((ad && ad.category) || '기타').trim();
+}
+function rkAdSlotCount(regionKey, exceptId) {
+  var L = rkAdsMerge().filter(function (a) {
+    return a.id !== exceptId && a.tier !== 'search' && rkAdOnAirNow(a);
+  });
+  var n = 0;
+  for (var i = 0; i < L.length; i++) if (rkAdSlotKey(L[i]) === regionKey) n++;
+  return n;
+}
+function rkAdOverbook(region, category, exceptId) {
+  var key = rkAdSlotKey({ region: region, category: category });
+  var n = rkAdSlotCount(key, exceptId);
+  return { key: key, n: n, max: RK_AD_MAX_MAIN, full: n >= RK_AD_MAX_MAIN };
+}
+
+function rkFmtTel(d) {
+  d = String(d || '').replace(/[^0-9]/g, '');
+  if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+  if (d.length === 9) return d.slice(0, 2) + '-' + d.slice(2, 5) + '-' + d.slice(5);
+  if (d.length === 8) return d.slice(0, 4) + '-' + d.slice(4);
+  return d;
+}
+/* v546 — 전화 의도: "전화"·"전화 걸기"·"전화 연결"·"통화"·"다이얼"·"콜" 등(문의는 제외) */
+var RK_PHONE_WORD = /^(?:전화|전화기|전화창|전화걸기|전화걸어|전화를|전화좀|전화좀걸어|전화좀해|전화연결|통화|통화해|통화하기|통화걸기|다이얼|콜|콜해|전화해|전화해줘|전화걸어줘|전화걸래|전화할래|전화하기)$/;
+function rkPhoneIntent(text) {
+  var raw = String(text || '').trim();
+  if (!raw) return null;
+  var low = raw.toLowerCase();
+  var num = '';
+  try { num = (typeof phoneAny === 'function') ? phoneAny(low) : ''; } catch (e0) { num = ''; }
+  if (!num) {
+    var m = low.replace(/[^0-9]/g, ' ').match(/(01\d{8,9}|0[2-6]\d{7,8}|1[5-9]\d{2}\d{4})/);
+    if (m) num = rkFmtTel(m[1]);
+  }
+  /* "전화번호가 뭐야"·"대표번호 알려줘"·"전화 요금" 같은 문의는 제외 */
+  if (/번호|요금|얼마|알려|뭐야|무엇|어디|누구/.test(low) && !/연결|걸어|걸기|다이얼|콜해/.test(low)) return null;
+  var c = low.replace(/[\s.!?~,]+/g, '');
+  var callish = RK_PHONE_WORD.test(c) ||
+    /(전화)(를|좀)?(걸어|걸기|걸어줘|연결|해|해줘|창|열어|열어줘)/.test(c) ||
+    /(통화|다이얼|콜)(해|해줘|걸어|하기|열어)?$/.test(c);
+  if (!callish && !(num && /연결|걸|전화|통화|콜|다이얼/.test(c))) return null;
+  if (!callish && !num) return null;
+  if (!num && c.length > 18) return null;
+  return { num: num || '' };
+}
+/* v546 — 묻지 않고 바로 '말로 전화걸기' 화면 + (번호가 있으면) tel: 연결 */
+function rkPhoneAskGo(num) {
+  var d = String(num || '').replace(/[^0-9]/g, '');
+  try { if (typeof closeCallAsk === 'function') closeCallAsk(); } catch (e0) {}
+  try { if (typeof rkVoiceDialOpen === 'function') rkVoiceDialOpen(); } catch (e1) {}
+  if (d) {
+    var fmt = rkFmtTel(d);
+    try { if (typeof rkVdSay === 'function') rkVdSay(fmt, false); } catch (e2) {}
+    try {
+      var go = document.getElementById('rkvd-call-go');
+      if (go) { go.href = 'tel:' + d; go.textContent = fmt + ' 연결'; go.hidden = false; }
+    } catch (e2b) {}
+    try { setTimeout(function () { try { window.location.href = 'tel:' + d; } catch (e3) {} }, 280); } catch (e4) {}
+    try { setToast(fmt + ' 로 전화를 겁니다.'); } catch (e5) {}
+  } else {
+    try { setToast('번호나 상황실·대표번호를 말해 주세요.'); } catch (e6) {}
+  }
+  return true;
+}
+window.rkPhoneAskGo = rkPhoneAskGo; window.rkPhoneIntent = rkPhoneIntent;
+
+/* ── v546 광고 탭 · 판플렛 · 제휴업체 · 계약서 ── */
+function adTabPick(k, el) {
+  try {
+    var tabs = document.querySelectorAll('#ad-sheet .ad-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.remove('on');
+      tabs[i].setAttribute('aria-selected', 'false');
+    }
+    if (el) { el.classList.add('on'); el.setAttribute('aria-selected', 'true'); }
+  } catch (e0) {}
+  if (k === 'now') return false;
+  if (k === 'prod') { try { adProdOpen(); } catch (e1) {} return false; }
+  if (k === 'partner') { try { adPartnerOpen(); } catch (e2) {} return false; }
+  if (k === 'pam') { try { adPamOpen(); } catch (e3) {} return false; }
+  if (k === 'ctr') { try { adCtrOpen(); } catch (e4) {} return false; }
+  return false;
+}
+function adPamOpen() {
+  try { closeAdSheet(); } catch (e0) {}
+  var b = document.getElementById('ad-pam-sheet');
+  if (b) { b.hidden = false; try { b.querySelector('.rg-card').scrollTop = 0; } catch (e1) {} }
+  return false;
+}
+function adPamClose() {
+  var b = document.getElementById('ad-pam-sheet');
+  if (b) b.hidden = true;
+  return false;
+}
+function adPamShare() {
+  var url = 'assets/rekka-ad-pamphlet-v546.png';
+  try {
+    fetch(url).then(function (r) { return r.blob(); }).then(function (blob) {
+      var f = new File([blob], '렉카연대-24시-광고안내.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: '렉카연대 24시 광고 안내' });
+      return navigator.share({ title: '렉카연대 24시 광고 안내', text: '지역·업종·시간대 맞춤 노출 · 광고 문의 1599-4984', url: location.origin + location.pathname.replace(/[^/]*$/, '') + url });
+    })['catch'](function () { try { setToast('이미지를 길게 눌러 저장하거나 공유해 주세요.'); } catch (e) {} });
+  } catch (e2) { try { setToast('이미지를 길게 눌러 저장해 주세요.'); } catch (e3) {} }
+  return false;
+}
+function adPartnerOpen() {
+  try { closeAdSheet(); } catch (e0) {}
+  var box = document.getElementById('ad-ptr-list');
+  if (box) {
+    var html = '', L = (typeof RK_PARTNER_SHOPS !== 'undefined' && RK_PARTNER_SHOPS) ? RK_PARTNER_SHOPS : [];
+    for (var i = 0; i < L.length; i++) {
+      var p = L[i], tel = String(p.tel || '').replace(/[^0-9]/g, '');
+      var r = rkAdRegionParts(p.addr || '');
+      var reg = [r.sido, r.sigungu, r.dong].filter(Boolean).join(' ') || p.addr || '';
+      html += '<div class="ad-ptr-item">'
+        + '<span class="ad-ptr-top"><b>' + rkAdEsc(p.name || '제휴업체') + '</b><span class="ad-tag">제휴</span></span>'
+        + '<span class="ad-sub">' + rkAdEsc(reg) + '</span>'
+        + '<span class="ad-desc">' + rkAdEsc(p.fields || '') + '</span>'
+        + '<span class="ad-row2">'
+        + (tel ? '<a class="ad-tel" href="tel:' + tel + '" aria-label="' + rkAdEsc(p.name || '제휴업체') + ' 전화">' + rkIcoUse('i-phone', 13, '') + '전화 ' + rkAdEsc(p.tel) + '</a>' : '')
+        + '<a class="ad-play" href="https://map.naver.com/p/search/' + encodeURIComponent(p.name || '') + '" target="_blank" rel="noopener">지도 보기</a>'
+        + '</span></div>';
+    }
+    if (!html) html = '<p class="ad-hint">아직 등록된 제휴업체가 없습니다. 1599-4984로 제휴 문의를 주세요.</p>';
+    box.innerHTML = html;
+  }
+  var b = document.getElementById('ad-ptr-sheet');
+  if (b) b.hidden = false;
+  return false;
+}
+function adPartnerClose() {
+  var b = document.getElementById('ad-ptr-sheet');
+  if (b) b.hidden = true;
+  return false;
+}
+function adCtrVal(id, d) {
+  var el = document.getElementById(id);
+  return el ? String(el.value || '').trim() : (d || '');
+}
+function adCtrOpen() {
+  try { closeAdSheet(); } catch (e0) {}
+  var own = null;
+  try { var L = rkAdsLocal(); if (L.length) own = L[0]; } catch (e1) {}
+  if (own) {
+    try {
+      document.getElementById('ctr-name').value = own.name || '';
+      document.getElementById('ctr-tel').value = own.tel || '';
+      document.getElementById('ctr-region').value = own.region || '';
+      document.getElementById('ctr-cat').value = own.category || '';
+      document.getElementById('ctr-code').value = rkAdCode(own);
+      document.getElementById('ctr-from').value = own.from || '';
+      document.getElementById('ctr-to').value = own.to || '';
+      var sc = document.getElementById('ctr-sched');
+      if (sc) sc.value = rkAdSchedOf(own).mode;
+    } catch (e2) {}
+  }
+  adCtrBuild();
+  var b = document.getElementById('ad-ctr-sheet');
+  if (b) { b.hidden = false; try { b.querySelector('.rg-card').scrollTop = 0; } catch (e3) {} }
+  return false;
+}
+function adCtrClose() {
+  var b = document.getElementById('ad-ctr-sheet');
+  if (b) b.hidden = true;
+  return false;
+}
+function adCtrData() {
+  var sched = adCtrVal('ctr-sched', 'all');
+  var st = RK_AD_SCHED[sched] || '24시간';
+  return {
+    name: adCtrVal('ctr-name') || '(상호 미입력)',
+    ceo: adCtrVal('ctr-ceo') || '-',
+    tel: adCtrVal('ctr-tel') || '-',
+    region: adCtrVal('ctr-region') || '전국',
+    cat: adCtrVal('ctr-cat') || '기타',
+    sched: st, schedMode: sched,
+    fee: adCtrVal('ctr-fee') || '-',
+    from: adCtrVal('ctr-from') || '-',
+    to: adCtrVal('ctr-to') || '-',
+    code: adCtrVal('ctr-code') || '-'
+  };
+}
+function adCtrBuild() {
+  var d = adCtrData();
+  var paper = document.getElementById('ad-ctr-paper');
+  if (paper) {
+    paper.innerHTML = '<div class="ctr-ttl">광고 게재 및 노출 계약서</div>'
+      + '<div class="ctr-ln"><b>광고주</b> ' + rkAdEsc(d.name) + ' (대표 ' + rkAdEsc(d.ceo) + ')</div>'
+      + '<div class="ctr-ln"><b>연락처</b> ' + rkAdEsc(d.tel) + '</div>'
+      + '<div class="ctr-ln"><b>노출 지역</b> ' + rkAdEsc(d.region) + ' · <b>업종</b> ' + rkAdEsc(d.cat) + '</div>'
+      + '<div class="ctr-ln"><b>노출 시간대</b> ' + rkAdEsc(d.sched) + '</div>'
+      + '<div class="ctr-ln"><b>계약 기간</b> ' + rkAdEsc(d.from) + ' ~ ' + rkAdEsc(d.to) + '</div>'
+      + '<div class="ctr-ln"><b>월 광고료</b> ' + rkAdEsc(d.fee) + '원 (부가세 별도)</div>'
+      + '<div class="ctr-ln"><b>전용 코드</b> ' + rkAdEsc(d.code) + '</div>'
+      + '<div class="ctr-note">· 지역·업종당 메인 영상 슬롯은 최대 5곳이며, 계약 기간 중에는 다른 광고가 그 자리를 덮지 않습니다.</div>'
+      + '<div class="ctr-note">· 제작은 사진·요청사항 접수 → 샘플 영상 확인 → 확정 시 전용 코드로 바로 적용됩니다.</div>'
+      + '<div class="ctr-biz">렉카연대 긴급출동 서비스 · 사업자등록번호 348-12-03479 · 대표 목인수 · 1599-4984</div>';
+  }
+  return d;
+}
+function adCtrText() {
+  var d = adCtrData();
+  return '[광고 게재 및 노출 계약서]\n'
+    + '광고주: ' + d.name + ' (대표 ' + d.ceo + ')\n'
+    + '연락처: ' + d.tel + '\n'
+    + '노출 지역: ' + d.region + ' / 업종: ' + d.cat + '\n'
+    + '노출 시간대: ' + d.sched + '\n'
+    + '계약 기간: ' + d.from + ' ~ ' + d.to + '\n'
+    + '월 광고료: ' + d.fee + '원 (부가세 별도)\n'
+    + '전용 코드: ' + d.code + '\n'
+    + '- 지역·업종당 메인 영상 슬롯 최대 5곳 · 계약 기간 중 자리 보호\n'
+    + '- 사진·요청사항 접수 → 샘플 영상 확인 → 확정 시 전용 코드로 적용\n'
+    + '렉카연대 긴급출동 서비스 · 사업자등록번호 348-12-03479 · 대표 목인수 · 1599-4984';
+}
+function adCtrCopy() {
+  var t = adCtrText();
+  try {
+    navigator.clipboard.writeText(t).then(function () { setToast('계약서 내용을 복사했습니다.'); },
+      function () { setToast('복사가 막혔습니다 — 길게 눌러 복사해 주세요.'); });
+  } catch (e) { try { setToast('복사가 막혔습니다.'); } catch (e2) {} }
+  return false;
+}
+function adCtrShare() {
+  var t = adCtrText();
+  try {
+    if (navigator.share) { navigator.share({ title: '렉카연대 24시 광고 계약서', text: t }); return false; }
+  } catch (e) {}
+  try { adCtrCopy(); } catch (e2) {}
+  return false;
+}
+function adCtrPrint() {
+  var d = adCtrData();
+  var html = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>광고 게재 및 노출 계약서</title>'
+    + '<style>@page{size:A4;margin:18mm}body{font-family:\'Noto Sans KR\',sans-serif;color:#0f172a;line-height:1.7}' 
+    + 'h1{font-size:20pt;text-align:center;letter-spacing:-.5px}.bx{border:1px solid #bae6fd;border-radius:10px;padding:14px 16px;margin:14px 0;background:#f0f9ff}'
+    + '.r{display:flex;gap:8px;font-size:11pt;padding:4px 0}.r b{width:96px;color:#0369a1}.ft{margin-top:22px;font-size:9pt;color:#64748b;border-top:1px solid #e2e8f0;padding-top:8px}'
+    + 'td{border:1px solid #cbd5e1;padding:8px 10px;font-size:10.5pt}table{border-collapse:collapse;width:100%}'
+    + '</style></head><body><h1>광고 게재 및 노출 계약서</h1>'
+    + '<table><tr><td style="width:110px;background:#f0f9ff">광고주</td><td>' + rkAdEsc(d.name) + ' (대표 ' + rkAdEsc(d.ceo) + ')</td></tr>'
+    + '<tr><td style="background:#f0f9ff">연락처</td><td>' + rkAdEsc(d.tel) + '</td></tr>'
+    + '<tr><td style="background:#f0f9ff">노출 지역 / 업종</td><td>' + rkAdEsc(d.region) + ' / ' + rkAdEsc(d.cat) + '</td></tr>'
+    + '<tr><td style="background:#f0f9ff">노출 시간대</td><td>' + rkAdEsc(d.sched) + '</td></tr>'
+    + '<tr><td style="background:#f0f9ff">계약 기간</td><td>' + rkAdEsc(d.from) + ' ~ ' + rkAdEsc(d.to) + '</td></tr>'
+    + '<tr><td style="background:#f0f9ff">월 광고료</td><td>' + rkAdEsc(d.fee) + '원 (부가세 별도)</td></tr>'
+    + '<tr><td style="background:#f0f9ff">전용 코드</td><td>' + rkAdEsc(d.code) + '</td></tr></table>'
+    + '<div class="bx">· 지역·업종당 메인 영상 슬롯은 최대 5곳이며, 계약 기간 중에는 다른 광고가 그 자리를 덮지 않습니다.<br>'
+    + '· 제작 절차: 사진·요청사항 접수 → 샘플 영상 확인 → 확정 시 전용 코드로 바로 적용.<br>'
+    + '· 노출: 앱 첫 화면 영상 + 원터치 전화 + 전용 홍보 페이지(네이버·구글 검색) + AI 상담 중 주변 업체 추천.</div>'
+    + '<div class="ft">렉카연대 긴급출동 서비스 · 사업자등록번호 348-12-03479 · 대표 목인수 · 1599-4984 · 24시간 전국</div>'
+    + '</body></html>';
+  try {
+    var w = window.open('', '_blank');
+    if (w) { w.document.write(html); w.document.close(); setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 350); }
+    else { setToast('팝업이 막혔습니다 — 공유·복사를 이용해 주세요.'); }
+  } catch (e) { try { setToast('인쇄 창을 열지 못했습니다.'); } catch (e2) {} }
+  return false;
+}
+window.adTabPick = adTabPick; window.adPamOpen = adPamOpen; window.adPamClose = adPamClose;
+window.adPamShare = adPamShare; window.adPartnerOpen = adPartnerOpen; window.adPartnerClose = adPartnerClose;
+window.adCtrOpen = adCtrOpen; window.adCtrClose = adCtrClose; window.adCtrBuild = adCtrBuild;
+window.adCtrPrint = adCtrPrint; window.adCtrCopy = adCtrCopy; window.adCtrShare = adCtrShare;
+
 window.rkBasePick = rkBasePick; window.rkBaseStep = rkBaseStep;
 function openAdSheet(src) {
   var box = document.getElementById('ad-sheet');
@@ -68951,7 +69535,34 @@ function adProdSave() {
   } catch (e) {}
   adProdMsg('✅ 접수번호 ' + rkProd.no + ' 로 접수했습니다. 아래 [문자로 보내기]나 [사진까지 한 번에]를 눌러 사장님께 보내 주세요.', true);
   try { setToast('✅ 제작 의뢰 접수번호 ' + rkProd.no); } catch (e1) {}
+  try { adProdReport(); } catch (e2) {}
   return false;
+}
+/* v546 — 광고 의뢰를 서버(/api/learn/log)로도 바로 알린다 — 10분 감시가 새 의뢰를 즉시 잡는다 */
+function adProdReport() {
+  var no = rkProd.no || adProdNewNo();
+  try {
+    var key = 'rk_prod_sent_' + no;
+    if (localStorage.getItem(key)) return false;
+    localStorage.setItem(key, '1');
+  } catch (e0) {}
+  var raw = '[광고의뢰] ' + no
+    + ' | 상호: ' + (adProdVal('adp-name') || '-')
+    + ' | 연락처: ' + (adProdVal('adp-tel') || '-')
+    + ' | 이메일: ' + (adProdVal('adp-mail') || '-')
+    + ' | 지역: ' + (adProdVal('adp-region') || '-')
+    + ' | 업종: ' + (adProdVal('adp-cat') || '-')
+    + ' | 시간대: ' + (RK_AD_SCHED[adProdVal('adp-sched')] || '24시간')
+    + ' | 요청사항: ' + (adProdVal('adp-note') || '-')
+    + ' | 사진' + (rkProd.photos ? rkProd.photos.length : 0) + '장';
+  try {
+    fetch(RK_LEARN_URL, {
+      method: 'POST', mode: 'cors', keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ver: 'v81', events: [{ ts: Date.now(), kind: 'feedback', raw: raw, v: 'v546' }] })
+    })['catch'](function () {});
+  } catch (e1) {}
+  return true;
 }
 function adProdSms() {
   if (!adProdCheck()) return false;
