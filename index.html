@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v551 (2026-12-13)
+<!-- 렉카연대 24시 고객 앱 — v552 (2026-12-13)
      · 첫 화면 '필요한 순간' 흰 박스 좌우 규격을 위 영상·아래 막대/입력창과 100% 일치(360·393·430px 오차 0)
      · 화면 좌우 흔들림 고정 — overflow-x: clip + 가로 위치 0 감시, 세로 스크롤만 허용
      (v550) 음성 볼륨 막대 빨간(로즈) 계열 · 100% 옆 소리 따라 뛰는 빨간 미니 파장 -->
@@ -16590,6 +16590,21 @@
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
 
+        <section class="block" id="v552-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
+            <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v552)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>기본영상 4번 정상화</b> — 광고현황의 <b>[1][2][3][4]</b> 네 버튼이 <b>한 줄</b>로 나오고, 비어 있던 4번(보관)은 <b>플레이스토어 홍보영상 2편</b>이 실제로 재생되는 정식 칸이 됐습니다. <b>1 → 2 → 3 → 4 → 1</b> 로 이어집니다.</li>
+              <li><b>영상을 바꾸면 소리가 바로 나옵니다</b> — 광고현황의 번호·영상 좌우 화살표·손으로 쓱 밀기로 직접 고르면 음소거가 풀리고 오른쪽 아래 볼륨이 <b>65%</b>로 맞춰집니다(자동 순환은 조용히).</li>
+              <li><b>광고현황 닫기 버튼</b> — 오른쪽 위 둥근 버튼이 빈 원으로 보이던 것을 <b>뚜렷한 X 표시</b>로 고쳤습니다.</li>
+              <li><b>관리자 영상 설정</b> — 광고현황 기본영상 카드 안에 <b>[관리자 영상 설정]</b> 버튼을 넣었습니다. <b>4984</b>를 넣으면 4번 영상 교체와 <b>첫 화면 시작영상</b>을 바로 정할 수 있습니다.</li>
+              <li><b>테스트 광고 정리</b> — 서버에 남아 있던 <b>회차테스트</b> 광고 5건을 모두 지웠습니다.</li>
+              <li><b>말로 전화걸기 자막·다시 듣기</b> — 마이크가 앞 인식과 부딪히지 않게 <b>350ms</b> 기다렸다 시작하고, 결과 없이 끝나면 <b>스스로 다시 듣습니다</b>. 중간에 들은 번호도 칸에 그대로 남습니다.</li>
+              <li><b>음성 대화에서 “전화” 먹통 수정</b> — 한 번 쓰고 풀리지 않던 즉시 실행이 매번 다시 살아나고, “전화”라고 하면 음성 대화 화면이 내려가며 <b>말로 전화걸기</b> 창이 바로 열립니다.</li>
+            </ul>
+          </div>
+        </section>
+
         <section class="block" id="v551-block">
           <div style="padding:12px 13px;border-radius:12px;background:#fff5f7;border:1.5px solid #fecdd3;">
             <b style="font-size:13.5px;color:#be123c;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v551)</b>
@@ -16681,7 +16696,7 @@
           <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
             <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 2026-12-13 최신 기능 (v543)</b>
             <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
-              <li><b>첫 화면 영상 — 기본영상 1·2·3·4</b> — 맨 위 영상이 <b>1번 렉카연대 24시 기본영상</b>(엑시언트 9편 자동)에 이어 <b>2·3·4번 플레이스토어 홍보영상</b>(최신 1편·2편·3편)까지 4편을 돌려 봅니다. 영상 위 <b>1 / 4</b> 배지로 지금 몇 번째인지 보이고, 영상 좌우 <b>‹ ›</b> 버튼을 한 번 누르거나 <b>영상을 좌우로 쓱 밀면</b> 바로 다음·이전 영상으로 바뀝니다.</li>
+              <li><b>첫 화면 영상 — 기본영상 1·2·3·4</b> — 맨 위 영상이 <b>1번 렉카연대 24시 기본영상</b>(엑시언트 9편 자동)에 이어 <b>2·4번 플레이스토어 홍보영상</b>과 <b>3번 광고제작 안내영상</b>까지 4편을 돌려 봅니다. 영상 위 <b>1 / 4</b> 배지로 지금 몇 번째인지 보이고, 영상 좌우 <b>‹ ›</b> 버튼을 한 번 누르거나 <b>영상을 좌우로 쓱 밀면</b> 바로 다음·이전 영상으로 바뀝니다.</li>
               <li><b>광고현황 — 스카이 블루 + 밝은 오렌지</b> — [광고현황] 창을 밝고 시원한 색으로 새로 단장했습니다. <b>[1][2][3][4] 버튼</b>으로 기본영상을 고르고, 광고 중인 업체 영상이 나오면 <b>왼쪽 위에 업체명 + [전화] 버튼</b>이 떠서 <b>보면서 바로 전화</b>할 수 있습니다(업체명을 누르면 광고현황 창).</li>
               <li><b>업체·고객등록 — 모든 업종 연락처·이메일 필수</b> — 업종과 상관없이 <b>연락처(대표번호·휴대폰 중 하나)</b>와 <b>이메일</b>을 넣어야 저장됩니다. 이메일이 없는 사업장은 <b>[이메일 없음 (없이 등록)]</b>을 체크하면 이메일 없이도 그대로 저장됩니다(연락처는 계속 필수).</li>
               <li><b>업체·매장 검색 — 확장형 화면</b> — 검색 창이 화면을 넓게 쓰는 확장형으로 열리고, 업종 칸 맨 끝 <b>[기타 검색]</b>을 누르면 곧바로 <b>자동 검색모드</b>로 넘어가 글자를 넣는 대로 찾습니다. 지역은 동글동글한 알약 대신 <b>6열 바른 그리드</b>로 골라요.</li>
@@ -17864,12 +17879,13 @@
   .ad-win-row.o .ad-win-tx b { color: #c2410c; }
   .ad-win-tx i { font-style: normal; font-size: 10.8px; font-weight: 700; color: #52707e; line-height: 1.48; word-break: keep-all; }
   /* v543 — 기본영상 1·2·3·4 (렉카연대 기본 + 플레이스토어 홍보영상 3편) */
-  .ad-base-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; }
+  /* v552 — 1·2·3·4 네 칸을 한 줄에(360px 폰에서도 4열 유지) */
+  .ad-base-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 7px; }
   .ad-bnum { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 7px; border-radius: 11px;
     border: 1.5px solid #bae6fd; background-color: #fff; color: #0369a1; font-family: inherit; cursor: pointer;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); }
   .ad-bnum b { font-size: 15px; font-weight: 900; line-height: 1; letter-spacing: -0.5px; }
-  .ad-bnum span { font-size: 9px; font-weight: 800; letter-spacing: -0.25px; white-space: nowrap; }
+  .ad-bnum span { max-width: 100%; font-size: 9px; font-weight: 800; letter-spacing: -0.25px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ad-bnum.on { border-color: #fb923c; background-image: linear-gradient(#fff7ed, #ffedd5); color: #c2410c;
     box-shadow: 0 3px 10px rgba(249, 115, 22, 0.22); }
   .ad-bnum:active { transform: translateY(1px); }
@@ -17881,6 +17897,12 @@
   .ad-cta.ghost { margin-top: 6px; padding: 10px; font-size: 12.5px; color: #0369a1;
     background-color: #fff; background-image: linear-gradient(#ffffff, #f6fcff); border: 1.5px solid #bae6fd; box-shadow: none; }
   .ad-cta.ghost .rk-ico { color: #0284c7; }
+  /* v552 — 광고현황 기본영상 카드 안 [관리자 영상 설정] 버튼 */
+  .ad-adm-set { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; margin-top: 2px; padding: 7px 11px;
+    border: 1.4px solid #bae6fd; border-radius: 10px; background-color: #fff; background-image: linear-gradient(#ffffff, #f6fcff);
+    color: #0369a1; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
+  .ad-adm-set .rk-ico { color: #0284c7; }
+  .ad-adm-set:active { transform: translateY(1px); }
   /* ── v546 광고현황 탭 · 판플렛 · 제휴업체 · 계약서 (밝은 스카이+오렌지) ── */
   .ad-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 8px 0 9px; }
   .ad-tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 7px; border-radius: 11px;
@@ -18642,7 +18664,7 @@ var RK_GUIDE_105 = [
   ['출동자·업체', ' 광고 영상 제작 의뢰 — 사진·요청사항만 남기면 샘플 영상 제작', '영상이 없어도 됩니다. 사진·요청사항·상호·연락처·이메일을 남기면 접수되고, 샘플 영상 확정 뒤 전용 코드로 바로 적용됩니다. 권장 15초 · 최대 30초.', 'fn:adProdOpen'],
   ['법인·관리', ' 광고 관리 — 전용 코드 발급 · 영상 1·2·3 · 노출 방식', '관리자 [광고] 탭에서 업체마다 AD-XXXX 코드를 발급·복사하고 영상 1·2·3과 노출 방식(자동 순환·단독 고정·전화 강조)을 정합니다. 영상 없이 저장해 두고 광고주가 코드로 올리게 할 수도 있습니다.', 'fn:openAdminSheet'],
   /* v543 — 첫 화면 기본영상 1·2·3·4 · 광고현황 새 단장 · 업체등록 필수칸 · 검색 확장 · 두 모드 */
-  ['설치·화면', ' 첫 화면 영상 1·2·3 — 좌우 ‹ › · 손으로 쓱 넘기기 · 연속 재생', '맨 위 영상은 1번 렉카연대 기본영상(엑시언트 세트) → 2번 플레이스토어 홍보영상 → 3번 광고제작 안내영상 순서로 끊김 없이 이어서 재생됩니다. 영상 위 [1 / 3] 배지로 순서를 보고, 영상 좌우 [‹] [›] 를 한 번 누르거나 영상을 좌우로 쓱 밀면 바로 바뀝니다(직접 고르면 소리도 함께). 광고현황 창의 [1][2][3] 버튼으로도 고를 수 있습니다.', ''],
+  ['설치·화면', ' 첫 화면 영상 1·2·3·4 — 좌우 ‹ › · 손으로 쓱 넘기기 · 연속 재생', '맨 위 영상은 1번 렉카연대 기본영상(엑시언트 세트) → 2번 플레이스토어 홍보영상 → 3번 광고제작 안내영상 → 4번 플레이스토어 홍보영상 2편 순서로 끊김 없이 이어서 재생됩니다. 영상 위 [1 / 4] 배지로 순서를 보고, 영상 좌우 [‹] [›] 를 한 번 누르거나 영상을 좌우로 쓱 밀면 바로 바뀝니다(직접 고르면 소리도 함께). 광고현황 창의 [1][2][3][4] 버튼으로도 고를 수 있고, 그 카드의 [관리자 영상 설정]으로 4번 영상과 시작영상을 바꿉니다.', 'fn:openAdSheet'],
   ['설치·화면', ' 광고현황 — 업체 영상 보면서 바로 전화', '영상 왼쪽 위 [광고] 배지를 누르면 광고현황 창이 열립니다. 업체를 누르면 그 업체 광고 영상으로 바뀌고, 재생 중에는 왼쪽 위에 [업체명][전화] 배지가 떠서 업체명을 누르면 광고현황 창, [전화]를 누르면 그 업체로 바로 전화가 걸립니다.', 'fn:openAdSheet'],
   ['출동자·업체', ' 업체·고객등록 — 연락처·이메일 필수 (이메일 없으면 없이 등록)', '업종과 상관없이 연락처(대표번호·휴대폰 중 하나)와 이메일을 꼭 넣어야 저장됩니다. 이메일이 없는 사업장은 [이메일 없음 (없이 등록)]을 체크하면 이메일 없이 저장됩니다(연락처는 계속 필수). 이메일은 example@naver.com 처럼 @ 와 주소가 들어가야 합니다.', 'fn:openPartnerReg'],
   ['전화·검색', ' 업체·매장 검색 — 확장형 화면 · 기타 검색 자동모드 · 6열 지역', '업체·매장 검색은 화면을 넓게 쓰는 확장형으로 열립니다. 업종 칸 맨 끝 [기타 검색]을 누르면 자동 검색모드로 바뀌어 글자를 넣는 대로 바로 찾고, 지역은 6열 바른 그리드에서 골라요. 상호·업종·지역으로 찾아 전화·지도로 바로 연결합니다.', 'fn:openShopSearch'],
@@ -21016,7 +21038,7 @@ function bfgFeedback() {
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
       <h3 class="rg-title" id="ad-title"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;margin-right:5px;color:#0284c7;"><use href="#i-mega"/></svg>광고현황</h3>
-      <button type="button" class="rg-x" onclick="closeAdSheet()" aria-label="광고현황 창 닫기"></button>
+      <button type="button" class="rg-x" onclick="closeAdSheet()" aria-label="광고현황 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
     <!-- ══ v546 — 광고현황 · 광고제작 · 제휴업체 · 안내 판플렛 · 광고 계약서 탭 ══ -->
     <div class="ad-tabs" role="tablist" aria-label="광고현황 · 광고제작 메뉴">
@@ -21026,7 +21048,7 @@ function bfgFeedback() {
       <button type="button" class="ad-tab" role="tab" aria-selected="false" onclick="return adTabPick('pam', this)"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>안내 판플렛</button>
       <button type="button" class="ad-tab" role="tab" aria-selected="false" onclick="return adTabPick('ctr', this)"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg>계약서</button>
     </div>
-    <p class="rg-sub">지금 <b>24시 앱에서 광고 중인 업체</b>입니다. 업체를 <b>한 번 누르면 창이 닫히고 맨 위 영상이 그 업체 광고 영상으로 바뀝니다.</b> 맨 위 영상은 <b>1·2·3</b> 버튼이나 영상 좌우 <b>‹ ›</b>·손으로 쓱 밀어 바로 바꿀 수 있고, <b>1 → 2 → 3 → 1</b> 로 이어서 재생됩니다.</p>
+    <p class="rg-sub">지금 <b>24시 앱에서 광고 중인 업체</b>입니다. 업체를 <b>한 번 누르면 창이 닫히고 맨 위 영상이 그 업체 광고 영상으로 바뀝니다.</b> 맨 위 영상은 <b>1·2·3·4</b> 버튼이나 영상 좌우 <b>‹ ›</b>·손으로 쓱 밀어 바로 바꿀 수 있고, <b>1 → 2 → 3 → 4 → 1</b> 로 이어서 재생됩니다(광고 중인 업체가 있으면 4번 다음에 그 광고가 한 편 나옵니다).</p>
     <div class="ad-list" id="ad-list"></div>
     <p class="ad-hint">회차 예약은 <b>지역·업종·회차마다 5칸 정원</b>이고, <b>먼저 등록한 광고주가 1순위</b>입니다. 정원이 차면 <b>대기 순번</b>으로 접수되고 자리가 비면 자동 승격되며, 신청 회차가 마감이면 <b>가까운 빈 회차 3개</b>를 안내해 드립니다. (아래 예시 광고는 참고용이며 정원 계산에 들어가지 않습니다.)</p>
     <p class="ad-hint" id="ad-hint"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>업체 전화는 카드의 <b>전화</b> 버튼으로 바로 걸 수 있습니다. 광고 문의·등록은 <b>1599-4984</b>로 연락 주세요.</p>
@@ -33784,6 +33806,7 @@ function rkRtStart() {
     return;
   }
   rkRtActive = true;
+  window._rkQuickFired = 0;            /* v552 — 세션이 새로 열리면 "전화" 한 마디 즉시 실행도 다시 살린다 */
   try { window._rkRtTuned = 0; } catch (eTn2) {}
   try { if (window.rkVsOpen) { rkVsOpen(); rkVsSet('listen'); } } catch (eVs2) {}   /* v547 — 전체화면 음성 창 */
   try { rkRtUnlockArm(); } catch (eUa0) {}
@@ -33915,6 +33938,7 @@ function rkRtStart() {
               /* v538(#66730) — 응답을 끊어 transcript.done 이 오지 않아도, 하던 말을 에코 비교용으로 남긴다 */
               try { if (curAiText) { rkRtAiSpokenPush(curAiText); window._rkAiLastText = curAiText; } } catch (eSpS) {}
               try { rkRtEchoLock(700); } catch (eLk0) {}
+              window._rkQuickFired = 0;            /* v552 — 말을 시작할 때마다 다시 살린다(한 번 쓰고 안 풀리던 문제) */
               curAiText = ''; curUserText = ''; rkRtSpeakingNow = true;
               /* v344 — 고객이 말을 시작하면 만들던 응답만 끊는다(이중 응답·목소리 겹침 방지) */
               try { dc.send(JSON.stringify({ type: 'response.cancel' })); } catch (eC1) {}
@@ -33954,6 +33978,7 @@ function rkRtStart() {
               } catch (eQ5) {}
             } else if (m.type === 'conversation.item.input_audio_transcription.completed' && m.transcript) {
               rkRtSpeakingNow = false; curUserText = '';
+              window._rkQuickFired = 0;            /* v552 — 다음 말에서도 "전화" 즉시 실행이 된다 */
               /* v538(#66730) — Whisper 전사 프롬프트 누출 문장은 고객 말이 아니다 — 말풍선으로 절대 띄우지 않는다 */
               if (window._rkLeakDrop || RK_RT_LEAK.test(String(m.transcript || ''))) {
                 window._rkLeakDrop = false;
@@ -38780,6 +38805,9 @@ function rkTvPlay() {
   var v = els[rkTv.act] || els[0];
   if (!v || rkTv.mode !== 'tv') return;
   for (var k = 0; k < els.length; k++) { try { els[k].muted = true; } catch (e0) {} }   /* 영상 자체는 늘 소리 없음 */
+  /* v552 — 사용자가 직접 고른 영상(rkAd.sound)만 소리를 살린다(자동 순환은 조용히) */
+  var sndOn = !!(window.rkAd && rkAd.on && rkAd.sound);
+  if (sndOn) { try { v.muted = false; } catch (eSnd) {} }
   var p = null;
   try { p = v.play(); } catch (e) { p = null; }
   if (p && p.then) {
@@ -38789,6 +38817,7 @@ function rkTvPlay() {
       if (ov) ov.hidden = true;
       try { rkHazKick(); } catch (eHz) {}          /* v74 — 비상등 깜빡임 시작 */
       rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'heavy', false);
+      if (sndOn) { try { rkAdSoundUp(v); } catch (eSnd2) {} }   /* v552 — 재생이 시작된 뒤에도 소리 유지 */
     })['catch'](function () { rkTvBlocked(); });
   }
 }
@@ -38952,7 +38981,8 @@ function rkTvBoot() {
           try {
             var bn = parseInt(rkAd.baseN, 10) || 0;
             if (bn === 2) { rkBasePick(3, true); return; }
-            if (bn === 3) { if (!rkAdHeroNext()) rkBasePick(1, true); return; }
+            if (bn === 3) { rkBasePick(4, true); return; }
+            if (bn === 4) { if (!rkAdHeroNext()) rkBasePick(1, true); return; }
             if (!bkBaseKeep()) { if (!rkAdHeroNext()) rkBasePick(1, true); }
           } catch (eAdEnd) {}
           return;
@@ -60661,6 +60691,7 @@ function rkVoiceDialOpen(startListen) {
   var L = rkVdE('rk-voicedial');
   if (!L) return;
   rkVdTries = 0;
+  try { rkVdRestarts = 0; rkVdDone = 0; rkVdInterimLast = ''; } catch (eRst) {}
   L.hidden = false;
   L.classList.add('live');
   var t = rkVdE('rkvd-text');
@@ -60687,6 +60718,7 @@ function rkVoiceDialOpen(startListen) {
 function rkVoiceDialClose() {
   var L = rkVdE('rk-voicedial');
   if (L) L.hidden = true;
+  try { window._rkQuickFired = 0; } catch (eQf0) {}   /* v552 — 창을 닫으면 다음 "전화"에도 다시 열린다 */
   try { rkVdExStop(); } catch (eE) {}
   try { rkAccClose(); } catch (eA) {}
   try { document.body.classList.remove('rkvd-open'); } catch (e) {}
@@ -60739,6 +60771,7 @@ function rkVdSubmit() {
     var v = String((el && el.value) || '').trim();
     if (!v) { try { setToast('번호나 이름을 입력해 주세요.'); } catch (e0) {} return false; }
     try { if (el && el.blur) el.blur(); } catch (e1) {}
+    try { rkVdDone = 1; } catch (eDn3) {}
     var st = rkVdE('rkvd-state'); if (st) st.textContent = '알아들었어요 · 연결합니다';
     var L = rkVdE('rk-voicedial'); if (L) L.classList.remove('live');
     rkVdAfterSay(v);
@@ -60750,6 +60783,7 @@ try { window.rkVdTyped = rkVdTyped; window.rkVdKeydown = rkVdKeydown; window.rkV
 /* 못 알아들었을 때 — 바로 대응 안내 + 음성 안내 + 다시 말하기·키패드·상황실 버튼 */
 /* v536(#65966) — 저장되지 않은 이름으로 전화를 걸려 했을 때: 고정 음성 + 1·2·3단계 자막 + 두 버튼 */
 function rkVdNameGuide(name) {
+  try { rkVdDone = 1; rkVdInterimLast = ''; } catch (eDn2) {}
   try { rkVdBoxMsg('‘' + String(name || '') + '’ 님 번호를 아직 몰라요. 이름으로 걸려면 연락처를 1번 등록해야 합니다.', true); } catch (eMsg) {}
   var st = rkVdE('rkvd-state'); if (st) st.textContent = '지금은 번호로 통화만 가능합니다 · 예) 010-1234-5678';
   var stp = rkVdE('rkvd-steps'); if (stp) stp.hidden = false;
@@ -60766,6 +60800,7 @@ function rkVdNoAnswer(said) {
   rkVdFail('“' + s + '” 번호를 찾지 못했어요. “010-1234-5678”처럼 번호를 다시 말씀해 주시거나 아래 버튼으로 바로 걸 수 있어요.');
 }
 function rkVdFail(msg, speakMsg) {
+  try { rkVdDone = 1; rkVdInterimLast = ''; } catch (eDn) {}
   try { rkVdBoxMsg(msg, true); } catch (eMsg2) {}
   var st = rkVdE('rkvd-state');
   if (st) st.textContent = '아래 버튼으로 바로 이어서 걸 수 있어요.';
@@ -60785,6 +60820,7 @@ function rkVdRetry() {
   var st = rkVdE('rkvd-state'); if (st) st.textContent = '';
   var g = rkVdE('rkvd-guide'); if (g) g.textContent = '듣고 있어요 · 번호 또는 상황실·대표번호를 말씀해 주세요';
   rkVdTries = 0;
+  try { rkVdRestarts = 0; rkVdDone = 0; rkVdInterimLast = ''; } catch (eRst2) {}
   rkVdListen();
 }
 function rkVdKeypad() { rkVoiceDialClose(); try { rkCallDial(); } catch (e) {} }
@@ -60796,35 +60832,55 @@ function rkVdCallHit(name) {
   return true;
 }
 window.rkVdCallHit = rkVdCallHit;
+/* v552 — 말로 전화걸기 인식 상태
+   · RKVD_START_GAP: 앞 인식(·실시간 세션·채팅 인식)을 내린 뒤 마이크가 풀릴 때까지 기다리는 시간.
+     60ms·200ms 로는 안드로이드 크롬이 새 시작을 조용히 끊어(aborted/no-speech) 자막이 한 줄도 안 찍혔다.
+   · rkVdRestarts: 결과 없이 끝나 스스로 다시 듣기 시작한 횟수(무한 반복 방지)
+   · rkVdDone: 이번 듣기에서 이미 결과를 받았거나 안내 화면으로 넘어갔는지
+   · rkVdInterimLast: 마지막 중간 인식 글자(확정 전에 끝나도 칸에 남긴다) */
+var RKVD_START_GAP = 350;
+var rkVdRestarts = 0;
+var rkVdDone = 0;
+var rkVdInterimLast = '';
 function rkVdListen() {
   var C = window.SpeechRecognition || window.webkitSpeechRecognition;
   var btn = document.getElementById('bc-voice');
   if (!C) { rkVdFail('이 브라우저는 음성 인식을 지원하지 않아요. 키패드로 직접 걸어 주세요.'); return; }
   var prev = rkCallVoiceRec;
-  /* ══ v536(#65881) — 앞 인식(·실시간 세션)을 완전히 내린 뒤 200ms 뒤에 새로 듣는다 ══
-     안드로이드 크롬은 앞 인식이 아직 살아 있으면 새 start() 를 즉시 aborted/no-speech 로 끊어
-     첫 마디가 잘리고 '잘 못 들었어요'가 뜬다(다시 말하기·자동 재시도에서 자주 생겼다). */
+  /* ══ v552 — 앞 인식·실시간 세션·채팅 인식을 모두 내리고 최소 350ms 뒤에 새로 듣는다 ══
+     마이크가 아직 붙어 있으면 새 start() 가 aborted/no-speech 로 끊겨 "듣고 있어요"만 떠 있게 된다. */
   rkCallVoiceRec = null;
   if (prev) {
-    try { prev.onresult = prev.onend = prev.onerror = null; } catch (e0) {}
+    try { prev.onresult = prev.onend = prev.onerror = prev.onstart = null; } catch (e0) {}
     try { prev.abort(); } catch (e1) { try { prev.stop(); } catch (e2) {} }
   }
   try { if (typeof rkRtActive !== 'undefined' && rkRtActive && typeof rkRtStop === 'function') rkRtStop(true); } catch (eRt) {}
-  try { if (typeof rkHfOffNow === 'function') rkHfOffNow(); } catch (eHf) {}
-  var start = function () { rkVdListenNow(C, btn); };
-  if (prev) { setTimeout(start, 200); return; }
   try { if (typeof stopListening === 'function') stopListening(); } catch (eSl) {}
-  setTimeout(start, 60);
+  try { if (typeof rkHfOffNow === 'function') rkHfOffNow(); } catch (eHf) {}
+  rkVdDone = 0;
+  rkVdInterimLast = '';
+  if (btn) { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; }
+  var g0 = rkVdE('rkvd-guide');
+  if (g0) g0.textContent = '마이크를 준비하고 있어요…';
+  var wait = prev ? (RKVD_START_GAP + 60) : RKVD_START_GAP;
+  setTimeout(function () { rkVdListenNow(C, btn); }, wait);
 }
 function rkVdListenNow(C, btn) {
   if (rkCallVoiceRec) return;                      /* 그 사이 이미 새로 듣고 있으면 그대로 둔다 */
   var L0 = rkVdE('rk-voicedial');
   if (!L0 || L0.hidden) return;                    /* 창을 닫았으면 듣지 않는다 */
+  var acc0 = document.getElementById('rkacc-sheet');
+  if (acc0 && !acc0.hidden) return;                /* 연락처 안내 창이 떠 있을 때는 듣지 않는다 */
   var rec = new C();
   rkCallVoiceRec = rec;
   rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
   if (btn) { btn.classList.add('on'); btn.textContent = '듣는 중…'; }
   try { var L = rkVdE('rk-voicedial'); if (L) L.classList.add('live'); } catch (e1) {}
+  /* v552 — 실제로 마이크가 열린 순간에만 '듣고 있어요'로 바꾼다 */
+  rec.onstart = function () {
+    var g = rkVdE('rkvd-guide');
+    if (g) g.textContent = '듣고 있어요 · 번호 또는 상황실·대표번호를 말씀해 주세요';
+  };
   rec.onresult = function (ev) {
     var fin = '', inter = '';
     try {
@@ -60834,7 +60890,9 @@ function rkVdListenNow(C, btn) {
         if (r.isFinal) fin += r[0].transcript; else inter += r[0].transcript;
       }
     } catch (e2) {}
-    if (!fin) { if (inter) rkVdSay(inter, true); return; }
+    if (!fin) { if (inter) { rkVdInterimLast = inter; rkVdSay(inter, true); } return; }   /* 말하는 즉시 칸에 찍는다 */
+    rkVdDone = 1;                        /* v552 — 결과를 받았으니 onend 에서 다시 듣지 않는다 */
+    rkVdInterimLast = '';
     rkCallVoiceRec = null;
     if (btn) { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; }
     var said = String(fin || '').trim();
@@ -60869,7 +60927,35 @@ function rkVdListenNow(C, btn) {
   };
   rec.onend = function () {
     if (rkCallVoiceRec === rec) rkCallVoiceRec = null;
-    if (btn && !rkCallVoiceRec) { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; }
+    if (btn) { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; }
+    var L = rkVdE('rk-voicedial');
+    if (!L || L.hidden) return;                      /* 창을 닫았으면 그만 */
+    if (rkVdDone) return;                            /* 이미 알아들었거나 안내로 넘어갔다 */
+    /* v552 — 결과 없이 끝났는데 화면은 '듣고 있어요'인 채 마이크가 죽어 있던 문제:
+       확정 전에 끝났어도 중간 인식 글자가 있으면 그 글자를 칸에 남기고, 없으면 스스로 다시 듣는다. */
+    var t = rkVdE('rkvd-text');
+    var cur = '';
+    try { cur = (t && 'value' in t) ? String(t.value || '').trim() : ''; } catch (eC0) { cur = ''; }
+    if (!cur) cur = String(rkVdInterimLast || '').trim();
+    if (cur) {
+      try { if (t && 'value' in t && String(t.value || '').trim() !== cur) { t.value = cur; t.classList.add('on'); } } catch (eC1) {}
+      try { rkVdTyped(t); } catch (eC2) {}
+      var st1 = rkVdE('rkvd-state'); if (st1) st1.textContent = '들은 대로 적었습니다 · [이 번호로 전화 걸기]를 눌러 주세요';
+      var g1 = rkVdE('rkvd-guide'); if (g1) g1.textContent = '번호를 더 말씀하시면 다시 들을 수 있어요';
+      rkVdDone = 1;
+      return;
+    }
+    var acc1 = document.getElementById('rkacc-sheet');
+    if (acc1 && !acc1.hidden) return;                /* 연락처 안내 창이 떠 있으면 멈춰 둔다 */
+    if (rkVdRestarts >= 6) {
+      rkVdFail('잘 못 들었어요. “010-1234-5678”처럼 번호를 다시 말씀해 주시거나 아래 버튼으로 바로 걸 수 있어요.');
+      return;
+    }
+    rkVdRestarts++;
+    var g2 = rkVdE('rkvd-guide'); if (g2) g2.textContent = '다시 듣고 있어요 · 번호를 말씀해 주세요';
+    setTimeout(function () {
+      if (rkVdLayerOpen() && !rkCallVoiceRec && !rkVdDone) rkVdListen();
+    }, 250);
   };
   try { rec.start(); } catch (e3) { rkCallVoiceRec = null; if (btn) { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; } rkVdFail('음성 인식을 시작하지 못했어요. 아래 버튼으로 바로 걸어 주세요.'); }
 }
@@ -68691,7 +68777,7 @@ try { window.rkModeSet = rkModeSet; window.rkModeCmd = rkModeCmd; window.rkModeN
 
 /* ── ① 광고 데이터 ── */
 var RK_ADS_KEY = 'rk_ads_v1';
-var RK_ADS_CACHE = 'rk_ads_kv_v1';
+var RK_ADS_CACHE = 'rk_ads_kv_v2';   /* v552 — 키를 올려 예전에 받아 둔 목록(테스트 광고)을 버리고 새로 받는다 */
 var RK_ADS_TTL = 10 * 60 * 1000;      /* 10분 — 그 안에는 KV 를 다시 읽지 않는다 */
 var RK_ADS_MAX = 2000;   /* v547 — 수천 편 등록 대비(화면은 20개씩 지연 렌더) */
 var RK_ADS_EP = ((typeof RK_AI_URL === 'string' && RK_AI_URL) ? RK_AI_URL : 'https://rekka-ai-proxy.mokis6440.workers.dev') + '/api/ads';
@@ -68722,19 +68808,21 @@ var RK_AD_BASES = [
     desc: '앱·플레이스토어에 올린 홍보영상입니다. 24시간 전국 긴급출동을 한 편에 담았습니다.', tel: '1599-4984', video: 'rekka-playstore-promo-v5.mp4' },
   { id: 'base-ad546', base: 1, ord: 3, tag: '광고제작', name: '광고제작 안내영상', kind: '입점·광고 안내 · 26초',
     desc: '사진 3~4장이면 우리 가게 광고 — 영상 + 원터치 전화 + 홍보 페이지, 제작·등록 대행 안내입니다.', tel: '1599-4984', video: 'rekka-ad-promo-v546.mp4' },
-  /* v547 — 4번 자리: 관리자가 [ 광고]에서 영상을 넣거나 지울 수 있는 보관 슬롯.
-     비어 있으면 자동으로 1번으로 넘어간다. */
-  { id: 'base-4', base: 1, ord: 4, tag: '보관', name: '4번 자리 (관리자 선택)', kind: '관리자 교체·삭제',
-    desc: '관리자가 [ 광고] 기본영상 슬롯에서 영상을 골라 넣거나 지울 수 있는 자리입니다. 비어 있으면 1번으로 넘어갑니다.', tel: '1599-4984', video: '' }
+  /* v552 — 4번 자리 정상화: 비어 있던 '보관' 슬롯을 실제 영상(플레이스토어 홍보영상 2편)이 재생되는
+     정식 기본영상으로 되돌렸다. 관리자는 [ 광고]에서 다른 영상으로 바꿀 수 있다. */
+  { id: 'base-4', base: 1, ord: 4, tag: '홍보 2편', name: '플레이스토어 홍보영상 2편', kind: '앱 소개 · 26초',
+    desc: '24시간 전국 긴급출동을 담은 플레이스토어 홍보영상 2편입니다. 관리자는 [ 광고]에서 다른 영상으로 바꿀 수 있습니다.', tel: '1599-4984', video: 'rekka-playstore-promo-v3.mp4' }
 ];
+/* v552 — 4번 자리 기본 영상(관리자가 지우면 이 영상으로 돌아온다) */
+var RK_AD_BASE4_DEF = 'rekka-playstore-promo-v3.mp4';
 /* v547 — 관리자가 정한 기본영상 4번 영상 · 첫 화면 시작 기본영상 (이 폰에 기억) */
 var RK_AD_BASE4_KEY = 'rk_ad_base4_v547';
 var RK_AD_START_KEY = 'rk_ad_start_v547';
 function rkAdBaseOver() {
   try {
     var t = localStorage.getItem(RK_AD_BASE4_KEY);
-    if (t && RK_AD_BASES[3]) RK_AD_BASES[3].video = String(t);
-    if (!t && RK_AD_BASES[3]) RK_AD_BASES[3].video = '';
+    /* v552 — 저장된 값이 없으면 '비움'이 아니라 기본 홍보영상 2편으로 둔다(4번이 빈 칸이 되지 않게) */
+    if (RK_AD_BASES[3]) RK_AD_BASES[3].video = t ? String(t) : RK_AD_BASE4_DEF;
   } catch (e) {}
 }
 function rkAdBase4Set(v) {
@@ -68744,7 +68832,7 @@ function rkAdBase4Set(v) {
   } catch (e) {}
   rkAdBaseOver();
   try { rkAdsPaint(); } catch (e2) {}
-  try { setToast(v ? ('기본영상 4번을 넣었습니다 — ' + String(v).replace(/^.*\//, '')) : '기본영상 4번을 비웠습니다(자동으로 1번으로 넘어갑니다).'); } catch (e3) {}
+  try { setToast(v ? ('기본영상 4번을 넣었습니다 — ' + String(v).replace(/^.*\//, '')) : '기본영상 4번을 처음 상태(플레이스토어 홍보영상 2편)로 되돌렸습니다.'); } catch (e3) {}
   return false;
 }
 function rkAdStartBase() {
@@ -68900,6 +68988,29 @@ function rkAdVideoUrl(ad) {
   return 'assets/' + f.replace(/^assets\//, '');
 }
 
+/* v552 — 사용자가 영상을 직접 고를 때 소리를 들리게 한다.
+   영상 높이 볼륨이 15% 미만이거나 OFF/1%로 저장돼 있어도 바로 65%로 올리고 오른쪽 아래 표시도 65%로 맞춘다.
+   (자동 순환처럼 quiet 로 넘어온 경우에는 부르지 않아 조용히 유지) */
+var RK_AD_SOUND_VOL = 0.65;
+function rkAdSoundUp(v) {
+  try {
+    if (v) {
+      try { v.muted = false; } catch (e0) {}
+      var cur = 0;
+      try { cur = parseFloat(v.volume); if (!isFinite(cur)) cur = 0; } catch (e1) { cur = 0; }
+      /* 15% 미만(무음·1%)이거나 기본값 100% 그대로면 65%로 맞춘다(폰에서 너무 크지 않게) */
+      if (!(cur > 0.15) || cur > 0.85) { try { v.volume = RK_AD_SOUND_VOL; } catch (e2) {} }
+    }
+    if (typeof rkBgm !== 'undefined') {
+      if (rkBgm.off) rkBgm.off = false;
+      try { rkBgm.userOff = false; } catch (e3) {}
+      if (!(Number(rkBgm.vol) >= 0.15)) rkBgm.vol = RK_AD_SOUND_VOL;
+      try { rkBgmPaint(); } catch (e5) {}
+      try { rkBgmPlay(rkBgm.mood || 'heavy', true); } catch (e6) {}
+    }
+  } catch (e7) {}
+}
+
 /* ── ② 상단 영상 전환 ── */
 /* v543 — 지금 몇 번째 기본영상인지(1/N)와 광고 업체명+전화 배지를 함께 맞춘다 */
 function rkAdBasePaint() {
@@ -68984,11 +69095,10 @@ function rkAdPlay(ad) {
     try { els[k].muted = true; } catch (e4) {}
     if (els[k] !== v) { try { els[k].pause(); } catch (e4b) {} }   /* v546 — 이전 영상은 즉시 멈춘다(겹칩 방지) */
   }
-  /* v546 — 사용자가 [1][2][3]·‹›·스와이프로 직접 고른 경우에는 소리(내레이션·BGM)를 켜 둔다 */
-  if (rkAd.sound) {
-    try { v.muted = false; v.volume = (typeof rkTvVol !== 'undefined' && rkTvVol > 0 ? rkTvVol : 0.6); } catch (eSm) {}
-  }
-  /* v546 — 기본영상 2·3·광고는 한 편이 끝나면 다음 편(1→2→3→선별광고→1)으로 이어서 재생한다 */
+  /* v552 — 사용자가 [1][2][3][4]·‹›·스와이프·업체 광고로 직접 고른 경우에는 소리(내레이션·BGM)를 켜 둔다.
+     rkTvPlay 가 다시 muted=true 로 되돌리지 않도록 rkAd.sound 를 보고 판단한다. */
+  if (rkAd.sound) rkAdSoundUp(v);
+  /* v546 — 기본영상 2·3·4·광고는 한 편이 끝나면 다음 편(1→2→3→4→선별광고→1)으로 이어서 재생한다 */
   try { v.loop = false; } catch (e5) {}
   if (v.getAttribute('src') !== url) {
     try { v.setAttribute('src', url); } catch (e6) {}
@@ -69050,13 +69160,15 @@ function rkAdBaseCardHtml() {
       + ' onclick="event.stopPropagation(); rkBasePick(' + b.ord + ')"'
       + ' aria-label="기본영상 ' + b.ord + ' — ' + rkAdEsc(b.name) + '"><b>' + b.ord + '</b><span>' + rkAdEsc(b.tag || '') + '</span></button>';
   }
-  return '<div class="ad-item ad-base" data-base="1" role="group" aria-label="기본영상 1·2·3 고르기">'
+  return '<div class="ad-item ad-base" data-base="1" role="group" aria-label="기본영상 1·2·3·4 고르기">'
     + '<span class="ad-top"><span class="ad-name">' + rkAdEsc(RK_AD_BASE.name) + '</span><span class="ad-tag base">기본 영상</span></span>'
     + '<span class="ad-sub">' + RK_ICO_TAG + rkAdEsc(RK_AD_BASE.kind) + ' · ' + RK_ICO_TEL + rkAdEsc(RK_AD_BASE.tel) + '</span>'
     + '<span class="ad-desc">번호를 누르면 맨 위 영상이 바로 바뀝니다. 영상 위 <b>‹ ›</b> 를 누르거나 좌우로 쓱 밀어도 됩니다.</span>'
     + '<span class="ad-base-strip" id="ad-base-strip">' + btns + '</span>'
     + '<span class="ad-row2"><a class="ad-tel" href="tel:15994984" onclick="event.stopPropagation();" aria-label="렉카연대 1599-4984 전화">' + rkIcoUse('i-phone', 13, '') + '전화</a>'
-    + '<span class="ad-play" style="pointer-events:none;">▶ 1·2·3 으로 영상 바꾸기</span></span>'
+    + '<span class="ad-play" style="pointer-events:none;">▶ 1·2·3·4 로 영상 바꾸기</span></span>'
+    + '<button type="button" class="ad-adm-set" onclick="event.stopPropagation(); return rkAdAdminVideo()" aria-label="관리자 영상 설정 — 기본영상 4번 교체와 첫 화면 시작영상 지정(관리자 4984 인증)">'
+    + rkIcoUse('i-lock', 12, '') + '<span>관리자 영상 설정</span></button>'
     + '</div>';
 }
 var RK_AD_PAGE = 20;         /* v547 — 수천 편이어도 한 번에 20개만 그린다 */
@@ -69162,6 +69274,7 @@ function rkAdPick(id) {
   var ad = rkAdsFind(id);
   if (!ad) return false;
   try { closeAdSheet(); } catch (e0) {}
+  rkAd.sound = 1;                     /* v552 — 손님이 직접 골랐으니 소리도 켠다 */
   try { rkAdPlay(ad); } catch (e1) {}
   try {
     setToast(ad.base
@@ -69170,6 +69283,17 @@ function rkAdPick(id) {
   } catch (e2) {}
   return false;
 }
+/* v552 — 광고현황 기본영상 카드 → 관리자 영상 설정(4번 교체·첫 화면 시작영상). 관리자 4984 인증 뒤 [광고] 탭 */
+function rkAdAdminVideo() {
+  var key = '';
+  try { key = admKey(); } catch (eK) { key = ''; }
+  try { if (typeof closeAdSheet === 'function') closeAdSheet(); } catch (e0) {}
+  try { window._rkAdminWant = 'ads'; } catch (e1) {}
+  try { if (typeof openAdminSheet === 'function') openAdminSheet(); } catch (e2) {}
+  if (!key) { try { setToast('관리자 4984를 넣으면 기본영상 4번과 첫 화면 시작영상을 바로 바꿀 수 있습니다.'); } catch (e3) {} }
+  return false;
+}
+try { window.rkAdAdminVideo = rkAdAdminVideo; } catch (eAV) {}
 /* v543 — 기본영상 1·2·3·4 고르기 (광고현황 창 버튼 · 영상 좌우 화살표 · 스와이프가 같이 쓴다) */
 function rkBasePick(n, quiet) {
   n = parseInt(n, 10) || 1;
@@ -69350,6 +69474,7 @@ function rkAdHeroNext() {
   var L = rkAdHeroSel();
   if (!L.length) { rkAdHeroIdx = -1; return false; }
   rkAdHeroIdx = (rkAdHeroIdx + 1) % L.length;
+  rkAd.sound = 0;                     /* v552 — 자동으로 넘어간 광고는 조용히 */
   try { rkAdPlay(L[rkAdHeroIdx]); } catch (e) { return false; }
   return true;
 }
@@ -69444,6 +69569,12 @@ function rkKrPhoneFix(d) {
 function rkPhoneAskGo(num) {
   var raw = String(num || '').replace(/[^0-9]/g, '');
   try { if (typeof closeCallAsk === 'function') closeCallAsk(); } catch (e0) {}
+  /* v552 — 음성 대화 전체화면(#rk-vs)이 떠 있던체이면 먼저 내린다.
+     그대로 두면 '대기 중이에요' 화면이 남아 먹통으로 보이고, 말로 전화걸기 화면이 가려진다. */
+  try {
+    var vs0 = document.getElementById('rk-vs');
+    if (vs0 && !vs0.hidden && typeof window.rkVsMin === 'function') window.rkVsMin();
+  } catch (eVs) {}
   try { if (typeof rkVoiceDialOpen === 'function') rkVoiceDialOpen(); } catch (e1) {}
   var chk = rkKrPhoneFix(raw);
   var go = document.getElementById('rkvd-call-go');
@@ -69451,7 +69582,8 @@ function rkPhoneAskGo(num) {
     /* 번호 없이 "전화"만 말한 경우 — 화면만 열고 대표번호·상황실 버튼을 누르게 한다 */
     if (go) { go.hidden = true; }
     try { setToast('번호나 상황실·대표번호를 말해 주세요.'); } catch (e2) {}
-    try { if (typeof rkVdListen === 'function' && !rkCallVoiceRec) setTimeout(function () { try { rkVdListen(); } catch (eL0) {} }, 160); } catch (eL1) {}
+    /* v552 — 여기서 또 rkVdListen 을 부르면 창 열림 타이머와 겹쳐 두 번 시작한다.
+       알아서 창이 열리며 350ms 뒤에 듣는다(rkVoiceDialOpen → rkVdListen). */
     return true;
   }
   if (!chk.ok) {
@@ -69837,7 +69969,7 @@ function admBaseSwap() {
   return rkAdBase4Set(v);
 }
 function admBaseClear() {
-  return rkAdBase4Set('');
+  return rkAdBase4Set(RK_AD_BASE4_DEF);        /* v552 — 지우면 기본 홍보영상 2편으로 */
 }
 window.admBaseSwap = admBaseSwap; window.admBaseClear = admBaseClear;
 function admAdsNew() {
@@ -69880,12 +70012,12 @@ function admAdsRender(list) {
   var startN = 1;
   try { startN = rkAdStartBase(); } catch (eS) {}
   html += '<div class="adm-base-box"><b>' + rkIcoUse('i-film', 13, '') + '기본영상 1~4 슬롯 관리</b>'
-    + '<span class="adm-base-sub">4번은 관리자가 넣거나 지우는 보관 자리입니다. 비우면 자동으로 1번으로 넘어갑니다.</span>';
+    + '<span class="adm-base-sub">1~3번은 고정이고, 4번은 관리자가 영상을 넣거나 바꾸는 자리입니다. 기본은 플레이스토어 홍보영상 2편이고, [삭제]하면 그 기본 영상으로 돌아갑니다.</span>';
   for (i = 0; i < RK_AD_BASES.length; i++) {
     var bb = RK_AD_BASES[i];
     var bv = String(bb.video || '');
     html += '<div class="adm-base-row"><span class="adm-base-n">' + (i + 1) + '</span>'
-      + '<span class="adm-base-tx"><b>' + rkAdEsc(bb.name) + '</b><i>' + rkAdEsc(bv ? String(bv).replace(/^.*\//, '').slice(0, 28) : '비어 있음 — 1번으로 넘어감') + '</i></span>'
+      + '<span class="adm-base-tx"><b>' + rkAdEsc(bb.name) + '</b><i>' + rkAdEsc(bv ? String(bv).replace(/^.*\//, '').slice(0, 28) : '영상 없음 — 1번으로 넘어감') + '</i></span>'
       + (i === 3
         ? '<span class="adm-base-btns"><button type="button" onclick="admBaseSwap()">' + rkIcoUse('i-pen', 11, '') + '교체</button>'
           + '<button type="button" class="del" onclick="admBaseClear()">' + rkIcoUse('i-trash', 11, '') + '삭제</button></span>'
@@ -70459,6 +70591,7 @@ function rkAdRotStart(ad) {
     for (k in ad) if (Object.prototype.hasOwnProperty.call(ad, k)) clone[k] = ad[k];
     clone.pick = cur;
     rkAd.noRot = 1;
+    rkAd.sound = 0;                   /* v552 — 15초 자동 순환은 조용히 */
     try { rkAdPlay(clone); } catch (e) {}
     rkAd.noRot = 0;
   }, 15000);
