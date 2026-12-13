@@ -70361,6 +70361,10 @@ function rkModePanelPick(ev, m) {
 function rkModePanelGo() {
   rkModePanelClose();
   try { setToast(RK_MODE === 'tow' ? ' 견인모드로 음성 대화를 시작합니다.' : ' 일상모드로 음성 대화를 시작합니다.'); } catch (e) {}
+  /* v557 — 모드 창을 닫고 바로 시작해도 먼저 대기 자막을 보여 준다 */
+  var already = false;
+  try { already = (typeof rkRtActive !== 'undefined' && rkRtActive); } catch (eAl) {}
+  if (!already) { try { if (window.rkVsBoot) rkVsBoot(RK_MODE); } catch (eB) {} }
   rkModeStartVoice();
   return true;
 }
