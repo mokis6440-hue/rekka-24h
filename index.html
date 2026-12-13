@@ -1,7 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v566 (2026-12-13)
+<!-- 렉카연대 24시 고객 앱 — v568 (2026-12-13)
+     · (v568) 모드 전환 로딩 창에 레키 캐릭터 — 통통 튀고 경광등이 반짝이며 뒤로 파란 후광, 2.5초 안전 타임아웃으로
+       어떤 경우에도 대화 화면으로 넘어간다
+     · (v568) 대기 문구 타자기 멈춤 수정 — 대화 카드(<li>)가 새로 그려지면 예전 타자 칸이 화면에서 떨어져
+       글자·커서가 사라지던 실제 제보 원인(새 칸에 다시 붙여 계속 친다)
      · (v566) 실시간 AI 에게 '지금 한국 시각(요일·시각·주간/야간/심야·주말)'과 '손님 현재 위치(주소·위경도)'를
        연결 순간 자동으로 알려 준다 — "현재 위치에서"·"지금 여기서"라고만 해도 되묻지 않고 바로 견적·출동 안내.
        위치가 아직 없으면 백그라운드로 1회 확인해 [현재 위치 업데이트]로 다시 보내고, 4분마다 시각을 갱신한다
@@ -17206,6 +17210,17 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v568-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#fff5f5;border:1.5px solid #fca5a5;">
+            <b style="font-size:13.5px;color:#b91c1c;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v568)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>로딩 창에 레키가 함께</b> — 모드를 고르면 <b>레키 캐릭터가 통통 튀고 경광등이 반짝이며</b> "생활/견인차모드 실행중입니다"를 보여 줍니다. 뒤로 파란 후광이 살아 숨쉬고, 진행 막대도 계속 흐릅니다.</li>
+              <li><b>로딩이 멈추지 않습니다</b> — 음성 연결이 늦어도 <b>2.5초 안에</b> 로딩 창을 걷고 대화 화면(레키·대화 카드·타자기·마이크)으로 넘어갑니다.</li>
+              <li><b>대기 문구 타자기 멈춤 수정</b> — 카드가 새로 그려질 때 타자 칸이 화면에서 떨어져 글자·커서가 멈추던 문제를 고쳤습니다. 이제 <b>깜빡이는 커서(|)와 함께 예시가 계속 써집니다.</b></li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v566-block">
           <div style="padding:12px 13px;border-radius:12px;background:#fff5f5;border:1.5px solid #fca5a5;">
@@ -74812,6 +74827,43 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     border: 3.5px solid #dbeafe; border-top-color: #0ea5e9; border-right-color: #fb923c;
     box-shadow: 0 8px 26px rgba(2,132,199,.20); animation: vsBootSpin .95s linear infinite;
   }
+  /* ══ v568 — 로딩 창의 레키 캐릭터: 통통 튀고, 경광등이 반짝이고, 뒤로 파란 후광이 살아 숨쉬다 ══ */
+  .vs-boot-face {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    width: min(62%, 190px); height: clamp(104px, 32vw, 146px);
+  }
+  .vs-boot-lekki {
+    position: relative; z-index: 2; height: 100%; width: auto; display: block;
+    filter: drop-shadow(0 10px 16px rgba(2, 132, 199, .28));
+    animation: vsBootLekki 1.15s ease-in-out infinite;
+  }
+  .vs-boot-face .vb-glow {
+    position: absolute; z-index: 1; left: 50%; bottom: -4%; width: 132%; height: 62%;
+    transform: translateX(-50%); border-radius: 50%;
+    background-image: radial-gradient(closest-side, rgba(56, 189, 248, .45), rgba(56, 189, 248, 0));
+    animation: vsBootGlow 1.6s ease-in-out infinite;
+  }
+  .vs-boot-face .vb-lamp {
+    position: absolute; z-index: 3; top: 4%; left: 46%; width: 11px; height: 11px; border-radius: 50%;
+    transform: translateX(-50%);
+    background: #fbbf24;
+    animation: vsBootLamp .62s steps(1, end) infinite;
+  }
+  @keyframes vsBootLekki {
+    0%, 100% { transform: translateY(0) rotate(-2.2deg) scale(1); }
+    50%      { transform: translateY(-9px) rotate(2.2deg) scale(1.03); }
+  }
+  @keyframes vsBootGlow {
+    0%, 100% { opacity: .55; transform: translateX(-50%) scale(.9); }
+    50%      { opacity: 1; transform: translateX(-50%) scale(1.05); }
+  }
+  @keyframes vsBootLamp {
+    0%, 49%   { opacity: 1; box-shadow: 0 0 12px 5px rgba(251, 191, 36, .95); }
+    50%, 100% { opacity: .28; box-shadow: 0 0 4px 1px rgba(251, 191, 36, .32); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vs-boot-lekki, .vs-boot-face .vb-glow, .vs-boot-face .vb-lamp { animation: none !important; }
+  }
   @keyframes vsBootSpin { to { transform: rotate(360deg); } }
   .vs-boot-tx { margin: 0; font-size: 21px; font-weight: 900; letter-spacing: -.7px; color: #0c4a6e; }
   .vs-boot-tx .vb-dots { display: inline-flex; gap: 4px; margin-left: 4px; vertical-align: 3px; }
@@ -74848,7 +74900,12 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     </button>
   </div>
   <div class="vs-boot" id="vs-boot" hidden>
-    <span class="vb-ring" aria-hidden="true"></span>
+    <!-- v568 — 로딩 중에도 '레키와 함께 실행 중'이 보이게: 스피너 자리에 레키 캐릭터(통통 + 경광등 반짝) -->
+    <span class="vs-boot-face" aria-hidden="true">
+      <span class="vb-glow"></span>
+      <img class="vs-boot-lekki" src="assets/rekki-mascot.png" width="320" height="320" alt="" decoding="async">
+      <span class="vb-lamp"></span>
+    </span>
     <p class="vs-boot-tx" id="vs-boot-tx" role="status" aria-live="polite">생활모드 실행중입니다<span class="vb-dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
     <span class="vs-boot-bar" aria-hidden="true"><i></i></span>
     <p class="vs-boot-sub" id="vs-boot-sub">AI 음성 연결 중 — 연결되는 순간 바로 듣기 시작합니다</p>
@@ -75047,6 +75104,8 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
      · WebRTC 가 실제로 연결돼 소리가 오가는 순간에만 '듣고 있어요 · 편하게 말씀하세요'로 넘긴다
      · 시작 안내는 긴 인사말 대신 아주 짧은 두 음(0.3초)만 — 고객 말과 겹치지 않게 */
   var BOOT_TX = { daily: '생활모드 실행중입니다', tow: '견인차모드 실행중입니다' };
+  /* v568 — 모드 전환 로딩 창은 그대로 쓴다(레키 캐릭터가 함께 뜬다). 1 로 두면 로딩 창 없이 바로 대화 화면 */
+  try { if (typeof window._rkVsBootOff === 'undefined') window._rkVsBootOff = 0; } catch (eBO) {}
   function bootChime() {
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -75069,6 +75128,14 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   }
   function bootShow(mode) {
     var m = (mode === 'tow') ? 'tow' : 'daily';
+    /* v568 — 로딩 창에는 레키 캐릭터가 함께 뜬다(기본). 끄고 싶을 때만 _rkVsBootOff = 1 */
+    if (window._rkVsBootOff === 1) {
+      window._rkVsBooting = '';
+      try { var bb0 = $('vs-boot'); if (bb0) bb0.hidden = true; } catch (eB0x) {}
+      openIt();
+      setState('listen', { text: '듣고 있어요 · 편하게 말씀하세요' });
+      return true;
+    }
     window._rkVsBooting = m;
     openIt();
     var box = $('rk-vs');
@@ -75098,9 +75165,16 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
       window._rkVsBootT = setTimeout(function () {
         if (!window._rkVsBooting) return;
         var s2 = $('vs-boot-sub');
-        if (s2) { s2.textContent = '연결이 조금 늦어지고 있어요 — 잠시만 더 기다려 주세요'; s2.className = 'vs-boot-sub warn'; }
+        if (s2) { s2.textContent = '연결이 조금 늦어지고 있어요 — 바로 대화를 시작할게요'; s2.className = 'vs-boot-sub warn'; }
       }, 12000);
     } catch (e2) {}
+    /* v568 — 어떤 경우에도 2.5초 안에 로딩 창을 걷고 대화 화면으로 넘어간다 */
+    try {
+      clearTimeout(window._rkVsBootHardT);
+      window._rkVsBootHardT = setTimeout(function () {
+        try { if (window._rkVsBooting) bootReady(); } catch (eH) {}
+      }, 2500);
+    } catch (e3) {}
     return true;
   }
   function bootReady() {
@@ -75286,6 +75360,8 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     timer = null;
     var r = why();
     if (r) { halt(); if (r === 'heard') baseLine(); return; }
+    /* v568 — <li> 가 통째로 새로 그려졌으면(대기 문구 초기화) 새 칸에 다시 붙여 처음부터 친다 */
+    if (!usable()) { halt(); start(); return; }
     var line = LINES[idx];
     if (phase === 'rest') {
       phase = 'typing'; ci = 0; setTyping(false);
@@ -75307,7 +75383,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     }
   }
   function start() {
-    if (running) return;
+    if (running && usable()) return;
     if (reduce) { still(); return; }
     if (why()) return;
     var li = phLi();
@@ -75321,10 +75397,18 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     schedule(240);
   }
   function poke() { if (!running) start(); }
-  /* 관찰자가 부를 때: 멈춰야 하면 즉시 멈추고, 아니면 이어서 친다 */
+  /* v568 — 타자 칸이 지금 화면에 있는 그 <li> 안에 붙어 있는지.
+     (paintAns 가 <li> 를 새로 만들면 예전 span 은 화면에서 떨어져 나가 글자가 안 보인다 — 실제 제보 원인) */
+  function usable() {
+    var li = phLi();
+    if (!li) return false;
+    return !!(tx && caret && tx.isConnected && caret.isConnected && tx.parentNode === li && caret.parentNode === li);
+  }
+  /* 관찰자가 부를 때: 멈춰야 하면 즉시 멈추고, 칸이 새로 만들어졌으면 다시 붙여 이어서 친다 */
   function check() {
     var r = why();
     if (r) { halt(); if (r === 'heard') baseLine(); return; }
+    if (!usable()) { halt(); start(); return; }
     poke();
   }
   /* 움직임 최소화 사용자는 타자 없이 첫 줄만 고정 */
