@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v572 (2026-12-13)
+<!-- 렉카연대 24시 고객 앱 — v573 (2026-12-14)
+     · (v573) 음성 대화 창 모드 버튼을 '생활 모드 | 견인 모드' 두 개로 나란히 — 지금 켜진 모드만 불빛(초록/주황)이 켜지고
+       꺼진 쪽은 은은한 회색. 켜진 모드를 다시 누르면 버튼만 가볍게 반짝이고, 다른 모드를 누르면 레키 실행 화면을 거쳐 전환
      · (v572) 모드를 바꿀 때 레키 실행 화면(생활모드/견인차모드 실행중입니다···)이 '항상' 먼저 뜬다
        — 이미 대화가 켜져 있어도 건너뛰지 않고 1.2초 보여 준 뒤 대화 화면으로 넘어간다
        (모드 카드·모드 창·음성 대화 창 오른쪽 위 모드 배지·"견인차모드" 한 마디 모두)
@@ -74699,44 +74701,71 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   }
   @media (prefers-reduced-motion: reduce) {
     .vs-hero-img, #rk-vs[data-st] .vs-hero-img, .vs-hero-q { animation: none !important; }
-    .vs-hero .vs-mode, .vs-hero .vs-mode .dot { animation: none !important; }
+    .vs-mode.on, .vs-mode.on .dot, .vs-mode.nudge { animation: none !important; }
+  }
+  /* ══ v573 — 모드 배지를 '생활 모드 | 견인 모드' 두 버튼으로 나란히 (사장님 지시: "생활모드 옆 견인모드")
+     · 레키는 왼쪽 끝, 두 버튼은 오른쪽 끝에 한 줄로 — 360px 화면에서도 레키와 겹치지 않게
+       글씨 12.5px · 좌우 여백을 줄여 두 버튼 폭 합계를 200px 안쪽으로 맞췄다
+     · 지금 켜진 모드만 불빛 점(●)이 맥박처럼 명멸하고 테두리·배경이 선명해진다(생활=초록 / 견인=주황)
+       꺼진 모드는 은은한 회색 톤 — 두 버튼 크기는 그대로라 모드를 바꿔도 자리가 흔들리지 않는다 */
+  .vs-hero-lekki { position: relative; display: block; height: 100%; flex: 0 0 auto; }
+  .vs-modes {
+    align-self: flex-end; margin: 0 0 13px 0; flex: 0 0 auto;
+    display: inline-flex; align-items: center; gap: 5px;
+    pointer-events: auto; max-width: calc(100% - 72px);
   }
   .vs-mode {
-    display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: none; border-radius: 999px;
-    background-image: linear-gradient(135deg, #e0f2fe, #bae6fd); color: #075985;
-    font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -.3px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px 6px 9px;
+    border: 1.6px solid #cbd5e1; border-radius: 999px; white-space: nowrap;
+    background-color: #f1f5f9;
+    background-image: linear-gradient(135deg, #f8fafc 0%, #eef2f7 100%);
+    color: #64748b; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -.4px;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .9); cursor: pointer;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .07), inset 0 0 0 1px rgba(255, 255, 255, .8);
+    transition: background-color .22s ease, border-color .22s ease, color .22s ease, box-shadow .22s ease, transform .12s ease;
+    -webkit-tap-highlight-color: transparent;
   }
-  .vs-mode.towing { background-image: linear-gradient(135deg, #ffedd5, #fed7aa); color: #9a3412; }
-  .vs-mode .dot { width: 7px; height: 7px; border-radius: 50%; background: #0284c7; }
-  .vs-mode.towing .dot { background: #ea580c; }
-  /* ══ v563 — 모드 배지를 대화 카드 위 오른쪽 끝으로 내리고(레키는 왼쪽 끝 · 좌우 대칭),
-     눈에 띄게 + 실행 불빛 맥박 · 견인 모드 = 선명한 주황·앰버 불빛 / 생활 모드 = 선명한 블루·그린 불빛
-     · 배지 테두리·그림자도 같이 느리게 명멸해 "지금 이 모드로 돌고 있다"가 한눈에 보인다 */
-  .vs-hero-lekki { position: relative; display: block; height: 100%; flex: 0 0 auto; }
-  .vs-hero .vs-mode {
-    align-self: flex-end; margin: 0 0 14px 0; pointer-events: auto;
-    padding: 7px 15px 7px 11px; border: 1.8px solid #10b981; border-radius: 999px;
+  .vs-mode .dot {
+    width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto;
+    background-color: #cbd5e1;
+    background-image: radial-gradient(circle at 34% 30%, #ffffff 0%, #cbd5e1 58%, #94a3b8 100%);
+    box-shadow: inset 0 0 0 1px rgba(148, 163, 184, .45);
+  }
+  .vs-mode:active { transform: scale(.96); }
+  /* 켜진 모드 — 생활 모드(초록) */
+  .vs-mode.on[data-m="daily"] {
+    border-color: #10b981; color: #034d38;
     background-color: #d1fae5;
     background-image: linear-gradient(135deg, #ccfbf1 0%, #a7f3d0 46%, #6ee7b7 100%);
-    color: #034d38; font-size: 13.5px; letter-spacing: -.45px;
     text-shadow: 0 1px 0 rgba(255, 255, 255, .85);
     animation: vsModeGlowDaily 2.4s ease-in-out infinite;
   }
-  .vs-hero .vs-mode.towing {
+  .vs-mode.on[data-m="daily"] .dot {
+    width: 9px; height: 9px; background-color: #10b981;
+    background-image: radial-gradient(circle at 32% 30%, #ecfdf5 0%, #34d399 38%, #047857 100%);
+    box-shadow: none;
+    animation: vsDotPulseDaily 1.5s ease-in-out infinite;
+  }
+  /* 켜진 모드 — 견인 모드(주황·앰버) */
+  .vs-mode.on[data-m="tow"] {
     border-color: #f97316; color: #7a2c0a;
     background-color: #fed7aa;
     background-image: linear-gradient(135deg, #ffe4b8 0%, #ffc078 48%, #fdba74 100%);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .85);
     animation: vsModeGlowTow 1.5s ease-in-out infinite;
   }
-  .vs-hero .vs-mode .dot {
-    width: 10px; height: 10px; background-color: #10b981;
-    background-image: radial-gradient(circle at 32% 30%, #ecfdf5 0%, #34d399 38%, #047857 100%);
-    animation: vsDotPulseDaily 1.5s ease-in-out infinite;
-  }
-  .vs-hero .vs-mode.towing .dot {
-    background-color: #f97316;
+  .vs-mode.on[data-m="tow"] .dot {
+    width: 9px; height: 9px; background-color: #f97316;
     background-image: radial-gradient(circle at 32% 30%, #fef3c7 0%, #fbbf24 40%, #ea580c 100%);
+    box-shadow: none;
     animation: vsDotPulseTow 1.05s ease-in-out infinite;
+  }
+  /* 이미 켜진 모드를 다시 눌렀을 때 — 소리 없이 버튼만 살짝 반짝(가벼운 안내) */
+  .vs-mode.nudge { animation: vsModeNudge .6s ease-in-out 1; }
+  @keyframes vsModeNudge {
+    0%, 100% { transform: scale(1); }
+    30%      { transform: scale(1.09); }
+    62%      { transform: scale(.98); }
   }
   @keyframes vsModeGlowDaily {
     0%, 100% { box-shadow: 0 3px 12px rgba(16, 185, 129, .30), inset 0 0 0 1px rgba(255, 255, 255, .9); }
@@ -74950,7 +74979,10 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     <img class="vs-hero-img" id="vs-hero-img" src="assets/rekki-mascot.png" width="320" height="320" alt="" decoding="async">
     </span>
     <!-- v563 — 모드 배지: 위 막대에서 대화 카드 바로 위 오른쪽 끝으로 내렸다(레키는 왼쪽 끝) -->
-    <button type="button" class="vs-mode" id="vs-mode" onclick="rkVsModeTap()" aria-label="대화 모드 바꾸기"><span class="dot" aria-hidden="true"></span><span id="vs-mode-tx">생활 모드</span></button>
+    <div class="vs-modes" id="vs-modes" role="group" aria-label="대화 모드 선택 — 생활 모드 · 견인 모드">
+      <button type="button" class="vs-mode on" id="vs-mode-daily" data-m="daily" data-on="1" aria-pressed="true" onclick="rkVsModePick('daily')"><span class="dot" aria-hidden="true"></span><span>생활 모드</span></button>
+      <button type="button" class="vs-mode" id="vs-mode-tow" data-m="tow" data-on="0" aria-pressed="false" onclick="rkVsModePick('tow')"><span class="dot" aria-hidden="true"></span><span>견인 모드</span></button>
+    </div>
   </div>
     <ul class="vs-ans" id="vs-ans" aria-live="polite"><li class="ph">말씀하시면 바로 대답해 드려요.</li></ul>
     <div class="vs-heard" id="vs-heard" hidden>
@@ -75016,10 +75048,20 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   var vs = { open: false, st: 'idle', ans: '', heard: '', at: 0 };
   function $(id) { try { return document.getElementById(id); } catch (e) { return null; } }
   function modeIsTow() { try { return typeof RK_MODE === 'string' && RK_MODE === 'tow'; } catch (e) { return false; } }
+  /* v573 — 두 버튼(생활 모드 · 견인 모드) 가운데 지금 켜진 모드만 불빛을 켠다 */
   function paintMode() {
-    var b = $('vs-mode'), t = $('vs-mode-tx');
-    if (b) { b.classList.toggle('towing', modeIsTow()); b.setAttribute('aria-label', (modeIsTow() ? '견인 모드' : '생활 모드') + ' — 눌러서 바꾸기'); }
-    if (t) t.textContent = modeIsTow() ? '견인 모드' : '생활 모드';
+    var tow = modeIsTow();
+    var pairs = [['daily', !tow], ['tow', tow]];
+    for (var i = 0; i < pairs.length; i++) {
+      var b = $(pairs[i][0] === 'tow' ? 'vs-mode-tow' : 'vs-mode-daily');
+      if (!b) continue;
+      var on = pairs[i][1];
+      var nm = pairs[i][0] === 'tow' ? '견인 모드' : '생활 모드';
+      b.classList.toggle('on', on);
+      b.setAttribute('data-on', on ? '1' : '0');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-label', nm + (on ? ' — 지금 켜져 있음' : ' — 눌러서 이 모드로 바꾸기'));
+    }
   }
   /* 답변 문장 → 한 화면에 읽히는 큰 불릿 (문장 1개 = 불릿 1개, 최대 6개) */
   function bullets(text) {
@@ -75278,16 +75320,33 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     if (!window._rkVsBooting) setState('listen');
     return false;
   }
-  function modeTap() {
-    var next = modeIsTow() ? 'daily' : 'tow';
-    try { rkModeSet(next, true); } catch (e) {}
+  /* v573 — '생활 모드' · '견인 모드' 두 버튼 가운데 하나를 누를 때
+     · 이미 켜져 있는 모드면 모드도 화면도 그대로 두고 버튼만 가볍게 반짝여 알린다
+     · 다른 모드를 누르면 v572에서 만든 레키 실행 화면(rkVsSwitchBoot — 1.2초 → 전환 완료)을 그대로 거친다 */
+  function modePick(m) {
+    var target = (m === 'tow') ? 'tow' : 'daily';
+    if (target === (modeIsTow() ? 'tow' : 'daily')) {
+      var b0 = $(target === 'tow' ? 'vs-mode-tow' : 'vs-mode-daily');
+      if (b0) {
+        try {
+          b0.classList.remove('nudge');
+          void b0.offsetWidth;
+          b0.classList.add('nudge');
+          clearTimeout(window._rkVsModeNudgeT);
+          window._rkVsModeNudgeT = setTimeout(function () { try { b0.classList.remove('nudge'); } catch (eN) {} }, 640);
+        } catch (e0) {}
+      }
+      return false;
+    }
+    try { rkModeSet(target, true); } catch (e) {}
     paintMode();
-    /* v572 — 배지로 모드를 바꿀 때도 레키 실행 화면을 먼저 보여 준다(이미 연결돼 있으면 1.2초) */
-    try { bootSwitch(next); } catch (eBT) {}
-    var txt = (next === 'tow') ? '견인 모드입니다. 사고·고장·견인·수리 이야기로 바로 받겠습니다.' : '생활 모드입니다. 편하게 말씀해 주세요.';
-    try { announce(txt, next); } catch (e2) {}
+    try { bootSwitch(target); } catch (eBT) {}
+    var txt = (target === 'tow') ? '견인 모드입니다. 사고·고장·견인·수리 이야기로 바로 받겠습니다.' : '생활 모드입니다. 편하게 말씀해 주세요.';
+    try { announce(txt, target); } catch (e2) {}
     return false;
   }
+  /* 예전 한 버튼(토글) 동작을 부르는 곳이 있어도 그대로 돌아가게 남겨 둔다 */
+  function modeTap() { return modePick(modeIsTow() ? 'daily' : 'tow'); }
   function announce(txt, mode) {
     var b = $('vs-announce');
     if (b) {
@@ -75307,6 +75366,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   window.rkVsEnd = endIt;
   window.rkVsMicTap = micTap;
   window.rkVsModeTap = modeTap;
+  window.rkVsModePick = modePick;
   /* 정보가 필요한 순간에만 뜨는 칩 — 실제 앱 기능으로 연결 */
   function suggest(text) {
     var s = String(text == null ? '' : text);
