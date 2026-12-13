@@ -1,7 +1,20 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v577 (2026-12-14)
+<!-- 렉카연대 24시 고객 앱 — v578 (2026-12-14)
+     · (v578) 대화창 입체감 3가지(#77264 #77276) — ① 첫 화면 주요 카드·인사 카드·말풍선을 살짝 반투명한
+       유리 카드로(뒤의 밤하늘·눈·비가 은은히 비치고 글씨는 잉크색 그대로 또렷) ② 인사 카드 오른쪽 모서리에
+       작은 레키와 깜빡이는 경광등 ③ 눈·비를 앞쪽(크고 빠름)·뒤쪽(작고 느림) 두 겹으로 나눠 원근감을 주고
+       밤에는 가끔 유성이 스친다.
+     · (v578) 레키가 혼자 말하던 문제(#77368) — 서버 VAD 문턱 0.55 → 0.80, 앞 여백 350ms·끝 기다림 1500ms.
+       손님이 한 글자도 안 했거나 잡음뿐이면(전사 1글자 이하·어/음/아 같은 소리) 그 응답을 즉시 취소하고
+       말풍선도 남기지 않는다.
+     · (v578) 목소리 더 크게(#77374) — 안드로이드 크롬 실시간 목소리 이득 2.0 → 2.8배(100% 기준) +
+       2.8kHz 존재감 + 컴프레서, 재생 중 volume=1 · muted=false 를 계속 지킨다.
+     · (v578) 음성 창 모드 탭(생활·견인) 높이를 2/3로 줄이고 흰 대화 카드와 겹치지 않게 6px 띄움(#77391).
+     · (v578) 등록증 카메라 자동촬영 강화(#77316 #77325 #77344) — 카메라 켠 뒤 2.5초 워밍업,
+       중앙 평균 밝기·밝은 용지 비율·중앙↔테두리 대비·중앙 에지·색 번짐까지 함께 봐서 어두운 방·이불 무늬·손가락에는
+       초록 테두리도 자동촬영도 걸리지 않는다.
      · (v577) 주변 CCTV 지도(#77140 #77145 #77158 #77163) — 네이버 지도 CCTV 화면처럼 지도 위에
        주변 카메라 20곳을 핀으로 띄우고, 핀을 누르면 그 CCTV 영상이 바로 재생된다(재생 중 핀은 빨강).
        목록·좌우 스와이프·관심 CCTV로 영상을 바꿔도 강조 핀이 따라가고, 손가락으로 확대·이동,
@@ -17378,6 +17391,21 @@
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
 
+        <section class="block" id="v578-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
+            <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v578)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>대화창이 유리처럼 떠 보입니다</b> — 첫 화면 카드·인사 카드·말풍선이 살짝 반투명해서 뒤의 <b>밤하늘·눈·비</b>가 은은히 비칩니다. 글씨는 잉크색 그대로라 더 또렷합니다.</li>
+              <li><b>인사 카드에 작은 레키</b> — 카드 오른쪽 모서리에 작은 레키가 앉아 <b>경광등을 깜빡</b>입니다.</li>
+              <li><b>눈·비에 깊이</b> — 앞쪽 눈송이·빗줄기는 크고 빠르게, 뒤쪽은 작고 느리고 흐릿하게 날려 <b>원근감</b>이 살고, 밤에는 <b>유성</b>이 가끔 스칩니다.</li>
+              <li><b>레키가 혼자 말하지 않습니다</b> — 방 안 소음·TV 소리에 반응해 혼잣말하던 것을 막았습니다(발화 문턱 0.80, 말 끝 1.5초). 한 글자도 못 했거나 “어·음” 같은 잡음뿐이면 대답을 취소합니다.</li>
+              <li><b>목소리가 더 크고 또렷하게</b> — 실시간 목소리 이득을 올리고 말소리 대역을 살렸습니다(100% 기준). 휴대폰 미디어 볼륨과 함께 올려 주세요.</li>
+              <li><b>모드 탭(생활·견인)을 작게</b> — 대화 카드와 겹치지 않게 높이를 줄여 위로 올렸습니다.</li>
+              <li><b>등록증 자동촬영이 더 신중하게</b> — 카메라를 켠 뒤 2.5초는 기다리고, 어두운 방·이불 무늬·손가락에는 찍히지 않습니다.</li>
+            </ul>
+          </div>
+        </section>
+
         <section class="block" id="v577-block">
           <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
             <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v577)</b>
@@ -25209,6 +25237,21 @@ var helloTimer = 0, helloIdx = 0, helloResizeT = 0;
 
 function helloRot() { return document.querySelector('.bub.ai.hello .hello-rot'); }
 
+/* v578 — 인사 카드 오른쪽 모서리의 작은 레키 + 깜빡이는 경광등(장식 — 터치를 빼앗지 않는다).
+   카드 내용(HELLO_HTML)을 다시 깔아도 사라지지 않도록 그릴 때마다 없는 경우에만 붙인다. */
+function helloDeco() {
+  var card = document.querySelector('.bub.ai.hello');
+  if (!card || card.querySelector('.hello-mini')) return;
+  try {
+    var m = document.createElement('span');
+    m.className = 'hello-mini';
+    m.setAttribute('aria-hidden', 'true');
+    m.innerHTML = '<span class="hm-lamp"></span>'
+      + '<img src="assets/rekki-mascot.png" width="320" height="320" alt="" decoding="async">';
+    card.appendChild(m);
+  } catch (e) {}
+}
+
 /* v560 — 카드 높이는 가장 큰 장면에 맞춰 한 번 재서 --hello-h 에 넣는다.
    장면이 바뀌어도 높이가 그대로라 아래 [위치기반]·[전국 CCTV] 버튼이 출렁이지 않고,
    넘치는 그림은 카드의 overflow: hidden 이 잘라 낸다(레키가 밖에서 달려오는 연출). */
@@ -25274,6 +25317,7 @@ function helloTick() {
 function helloStart() {
   var rot = helloRot();
   if (!rot) return;
+  helloDeco();
   helloFit();
   if (!rot.onclick) rot.onclick = helloTap;   /* 카드를 누르면 레키와 바로 음성 대화 */
   if (helloTimer) return;
@@ -34827,6 +34871,60 @@ function rkRtRunJob(job) {
   };
   setTimeout(poll, 200);
 }
+/* ══════════════════════════════════════════════════════════════════════════
+   v578 (#77368) —  레키가 혼자 말하던 문제
+   ① 서버 VAD 문턱이 0.55 로 너무 예민해 방 안 소음·TV 소리만으로도 대답을 만들었다
+      (“아, 사고셨군요!”). 문턱을 0.80 으로 올리고, 말 앞 여백 350ms · 말 끝 기다림 1500ms 로
+      숨소리·옷 스치는 소리·짧은 소음은 발화로 잡지 않는다.
+   ② 그래도 VAD 가 걸린 경우를 위해 안전장치 — 전사(transcript)가 없거나 1글자 이하,
+      또는 어/음/아 같은 잡음뿐이면 그 응답을 즉시 취소하고 말풍선·자막도 남기지 않는다.
+   ══════════════════════════════════════════════════════════════════════════ */
+var RK_VAD = { threshold: 0.80, prefix_padding_ms: 350, silence_duration_ms: 1500 };
+/* VAD 설정 한 줄 — create_response 만 켜고 끈다(대기 중에는 응답을 만들지 않는다) */
+function rkVadJson(create) {
+  return JSON.stringify({ type: 'session.update', session: { type: 'realtime', audio: {
+    input: {
+      turn_detection: {
+        type: 'server_vad',
+        threshold: RK_VAD.threshold,
+        prefix_padding_ms: RK_VAD.prefix_padding_ms,
+        silence_duration_ms: RK_VAD.silence_duration_ms,
+        create_response: !!create,
+        interrupt_response: true
+      },
+      transcription: { model: 'gpt-4o-mini-transcribe' }
+    },
+    output: { voice: 'marin' }
+  } } });
+}
+/* 잡음뿐인 발화인가 — 뜻이 있는 짧은 대답(네/예/응/맞아/아니)은 살린다 */
+var RK_NOISE_WORDS = {
+  '어': 1, '아': 1, '음': 1, '으': 1, '에': 1, '그': 1, '저': 1, '더': 1, '뭐': 1, '허': 1,
+  '야': 1, '쩝': 1, '킁': 1, '하': 1, '훗': 1, '흠': 1, '아이고': 1, '어어': 1, '아아': 1,
+  '음음': 1, '으으': 1, '그그': 1, '어어어': 1, '아아아': 1, '읍': 1
+};
+function rkRtNoiseTurn(raw, fixed) {
+  var t = String(raw || '').replace(/[\s.,!?~…·"'`()\[\]{}<>-]/g, '');
+  if (!t) return true;                                  /* 전사가 비었으면 소음 */
+  if (t.length <= 1) return !/^[네예응옳맞좋]$/.test(t);   /* 한 글자: 뜻있는 대답만 통과 */
+  if (RK_NOISE_WORDS[t] === 1) return true;
+  if (t.length <= 3 && /^(?:어|아|음|으|그|에|저)+$/.test(t)) return true;   /* 늘어진 신음 */
+  var f = String(fixed || '').trim();
+  if (f && f.length <= 1) return true;
+  return false;
+}
+/* 잡음으로 판명된 응답 취소 — 골까지 말하지 않게 즉시 끊고, 골에 띄울 말풍선도 버린다 */
+function rkRtNoiseCancel(dc) {
+  window._rkNoiseDrop = (window._rkNoiseDrop || 0) + 1;
+  window._rkNoiseSuppress = Date.now();
+  try { setTimeout(function () { window._rkNoiseSuppress = 0; }, 2500); } catch (eNS) {}
+  try { dc.send(JSON.stringify({ type: 'response.cancel' })); } catch (e1) {}
+  try { dc.send(JSON.stringify({ type: 'output_audio_buffer.clear' })); } catch (e2) {}
+  try { dc.send(JSON.stringify({ type: 'input_audio_buffer.clear' })); } catch (e3) {}
+  try { rkRtSubClear(); } catch (e4) {}
+  try { if (window.rkVsHeard) window.rkVsHeard(''); } catch (e5) {}
+  try { rkRtAudioPaint(false); } catch (e6) {}
+}
 var rkRtPc = null, rkRtStream = null, rkRtAudio = null, rkRtActive = false, rkRtDc = null;
 var rkRtPrefetch = { tok: '', at: 0, promise: null };
 function rkRtFetchSecret() {
@@ -34889,12 +34987,23 @@ function rkLoudBoost(el) {
     /* 아직 잠들어 있으면(제스처 전) 실시간 목소리는 그래프에 넣지 않고 요소 그대로 재생한다 */
     if (el.id === 'rk-rt-audio' && ac.state !== 'running') return false;
     var src = ac.createMediaElementSource(el);
+    /* v578 — 안드로이드 크롬에서 실시간 목소리가 수화기 쪽에서 새어 나오는 것처럼 작게 들리던 문제:
+       100% 이득을 2.0 → 2.8배로 올리고, 말소리가 또렷하게 들리도록 2.8kHz 를 살짝 살린 뒤(존재감)
+       컴프레서로 클리핑만 막는다. 순서: src → 프레즌스 → 이득 → 컴프레서 → 스피커 */
+    var pres = null;
+    try {
+      pres = ac.createBiquadFilter();
+      pres.type = 'highshelf';
+      pres.frequency.value = 2800;
+      pres.gain.value = 2.5;
+    } catch (ePre) { pres = null; }
     var gain = ac.createGain();
-    gain.gain.value = rkVolGain(rkGetVoiceVol()); /* 100% = +6dB, 0% = 무음 */
+    gain.gain.value = rkVolGain(rkGetVoiceVol()); /* 100% = 약 +9dB, 0% = 무음 */
     var comp = ac.createDynamicsCompressor();
-    comp.threshold.value = -3; comp.knee.value = 0; comp.ratio.value = 12;
+    comp.threshold.value = -2; comp.knee.value = 2; comp.ratio.value = 10;
     comp.attack.value = 0.003; comp.release.value = 0.25;
-    src.connect(gain); gain.connect(comp); comp.connect(ac.destination);
+    if (pres) { src.connect(pres); pres.connect(gain); } else { src.connect(gain); }
+    gain.connect(comp); comp.connect(ac.destination);
     el._rkBoost = gain;
     /* v557 — 같은 소리를 이퀄라이저가 함께 읽도록 분석 노드를 붙여 둔다
        (MediaElementSource 는 한 번만 만들 수 있어 이 노드가 없으면 AI 말할 때 막대가 죽었다) */
@@ -34908,12 +35017,13 @@ function rkLoudBoost(el) {
   } catch (e1) { return false; }
 }
 try { window.rkLoudBoost = rkLoudBoost; } catch (eLB) {}
-/* v547 — 볼륨 0~100 → 실제 이득(0 = 무음, 100 = +6dB). 중간값은 귀에 자연스러운 곡선 */
+/* v547 — 볼륨 0~100 → 실제 이득(0 = 무음, 100 = 약 +9dB). 중간값은 귀에 자연스러운 곡선
+   v578 — 100% 를 2.0 → 2.8배로(폰 스피커에서도 또렷하고 크게). 클리핑은 컴프레서가 막는다. */
 function rkVolGain(v) {
   v = Number(v);
   if (!isFinite(v) || v <= 0) return 0;
   if (v > 1) v = 1;
-  return Math.pow(v, 1.6) * 2.0;
+  return Math.pow(v, 1.6) * 2.8;
 }
 /* 지금 재생 중인 음성·TTS에 즉시 반영 */
 function rkVolApplyNow() {
@@ -34950,11 +35060,13 @@ function rkRtPlay(quiet) {
   var a = (typeof rkRtAudio !== 'undefined') ? rkRtAudio : null;
   if (!a) return false;
   try { a.muted = false; } catch (e0) {}
-  try { a.volume = rkGetVoiceVol(); } catch (e1) {}
   if (!a.srcObject) return false;
   /* v565 — 소리가 나가기 전에 부스트 그래프의 AudioContext 를 먼저 깨운다 */
   try { if (window._rkAC && window._rkAC.state !== 'running') window._rkAC.resume(); } catch (eWk) {}
   try { rkLoudBoost(a); } catch (eB0) {}
+  /* v578 — 안드로이드 크롬은 MediaStream 소리에서 el.volume 을 무시하므로 실제 크기는 그래프 이득이 맡는다.
+     그래프에 물렸으면 el.volume 은 1 로 둬서 두 번 줄어들지 않게 하고, 아니면 손님 볼륨을 그대로 쓴다. */
+  try { a.volume = a._rkBoost ? 1 : rkGetVoiceVol(); } catch (e1) {}
   var p = null;
   try { p = a.play(); } catch (e2) { p = null; }
   if (p && p.then) {
@@ -35009,6 +35121,11 @@ function rkRtAudioWatch(on) {
       var a = rkRtAudio;
       if (!a || !a.srcObject) return;
       if (a.muted) a.muted = false;
+      /* v578 — 1.5초마다 volume=1 · muted=false 를 다시 못 박는다(다른 코드·화면 잠금이 건드려도 되돌린다) */
+      try {
+        var want = a._rkBoost ? 1 : rkGetVoiceVol();
+        if (a.volume !== want) a.volume = want;
+      } catch (eVolW) {}
       if (a.paused) rkRtPlay(true);
       /* v565 — 부스트 그래프가 잠들어 무음이면 깨우고, 두 번 실패하면 그래프 없이 다시 재생 */
       if (a._rkBoost && window._rkAC) {
@@ -35584,13 +35701,9 @@ function rkRtStart() {
               try {
                 /* v562 — 목소리만 보내면 입력 전사(자막) 설정이 덮여 사라질 수 있어, 서버가 준
                    turn_detection·transcription 을 같은 값으로 함께 실어 보낸다(내 말 자막 유지). */
-                dc.send(JSON.stringify({ type: 'session.update', session: { type: 'realtime', audio: {
-                  input: {
-                    turn_detection: { type: 'server_vad', threshold: 0.55, prefix_padding_ms: 300, silence_duration_ms: 1400, create_response: true, interrupt_response: true },
-                    transcription: { model: 'gpt-4o-mini-transcribe' }
-                  },
-                  output: { voice: 'marin' }
-                } } }));
+                /* v578 — 손님 목소리가 아닌 소리(방 안 잡음·TV)로 레키가 혼자 대답하던 것을 막는다:
+                   문턱 0.80 · 앞 여백 350ms · 말 끝 기다림 1500ms */
+                dc.send(rkVadJson(true));
               } catch (eTn0) {}
               try {
                 var rkIdNote = '[정체성] 당신은 24시 긴급출동 서비스 렉카연대의 출동비서 "레키"입니다. 첫 인사나 말할 때 "안녕하세요! 24시 출동비서 레키입니다!" "레키가 바로 확인해 드릴게요!"처럼 자기 이름을 자연스럽게 말하세요. 손님이 "레키야"라고 부르면 반갑게 알아듣고 답하세요. 톤은 장난기 많고 씩씩하게 통통 튀는 말괄량이 캐릭터지만, 요금·위치·안전 안내는 친절하고 정확하게 전합니다. ';
@@ -35681,6 +35794,12 @@ function rkRtStart() {
                 try { rkRtSubClear(); } catch (eEc3) {}
                 return;
               }
+              /* v578 (#77368) — 전사가 비었거나 1글자 이하·잡음(어/음/아 …)이면 레키가 혼자 대답하지 않는다.
+                 VAD 가 걸렸어도 이 순간 대답을 취소하고 자막·말풍선을 남기지 않는다. */
+              if (rkRtNoiseTurn(m.transcript, ut)) {
+                try { rkRtNoiseCancel(dc); } catch (eNz) {}
+                return;
+              }
               /* v513 — 번호 변조 방지용: 고객이 실제로 말한 자막 원문을 남긴다 */
               try { window._rkUserHeard = (window._rkUserHeard || []).concat([String(m.transcript)]).slice(-4); } catch (eHd) {}
               if (ut && ((ut.split(',').length >= 5 && /IC|톤|요금/.test(ut)) || /표준요금계산서.*구난동의서.*매송IC/.test(ut))) { ut = ''; }
@@ -35744,7 +35863,7 @@ function rkRtStart() {
                   window._rkVoiceStandby = true;
                   try {
                     dc.send(JSON.stringify({ type: 'response.cancel' }));
-                    dc.send(JSON.stringify({ type: 'session.update', session: { type: 'realtime', audio: { input: { turn_detection: { type: 'server_vad', threshold: 0.65, prefix_padding_ms: 200, silence_duration_ms: 600, create_response: false, interrupt_response: true } } } } }));
+                    dc.send(JSON.stringify({ type: 'session.update', session: { type: 'realtime', audio: { input: { turn_detection: { type: 'server_vad', threshold: RK_VAD.threshold, prefix_padding_ms: 250, silence_duration_ms: 900, create_response: false, interrupt_response: true } } } } }));
                   } catch (eSb1) {}
                   addBub('ai', ' 조용히 대기 중이에요. "말하자" · "다시실행"이라고 말씀하시면 바로 다시 대답할게요.');
                   try { setToast(' 음성 대기 모드 — "말하자"라고 하시면 다시 시작해요'); } catch (eTb1) {}
@@ -35754,7 +35873,7 @@ function rkRtStart() {
                   if (/^(?:다시실행|다시시작|말하자|대화하자|대화해|얘기하자|얘기해|이야기하자|이야기해|음성나와|음성켜|말로하자|말로해|말해|응|네)$/.test(_utClean)) {
                     window._rkVoiceStandby = false;
                     try {
-                      dc.send(JSON.stringify({ type: 'session.update', session: { type: 'realtime', audio: { input: { turn_detection: { type: 'server_vad', threshold: 0.65, prefix_padding_ms: 200, silence_duration_ms: 600, create_response: true, interrupt_response: true } } } } }));
+                      dc.send(rkVadJson(true));
                       dc.send(JSON.stringify({ type: 'response.create', response: { instructions: '고객이 다시 말하자고 불렀습니다. "네, 말씀하세요!"라고 밝고 짧게 한 마디만 대답하세요.' } }));
                     } catch (eSb2) {}
                     try { setToast(' 음성 대화를 다시 시작합니다'); } catch (eTb2) {}
@@ -35792,6 +35911,14 @@ function rkRtStart() {
               try { rkRtAudioPaint(true); } catch (eAp1b) {}
               setRtSub('[ai] ' + curAiText.trim());
             } else if (/^response\.(?:output_)?(?:audio_)?transcript\.done$/.test(m.type) || m.type === 'response.output_text.done') {
+              /* v578 — 잡음으로 취소한 응답은 말풍선·자막으로 남기지 않는다(혼잣말 차단의 마무리) */
+              if (window._rkNoiseSuppress && (Date.now() - window._rkNoiseSuppress) < 2500) {
+                window._rkNoiseSuppress = 0;
+                curAiText = '';
+                try { rkRtSubClear(); } catch (eNz1) {}
+                try { rkRtAudioPaint(false); } catch (eNz2) {}
+                return;
+              }
               var at = String(m.transcript || m.text || curAiText || '').trim();
               curAiText = '';
               if (at) {
@@ -37082,15 +37209,27 @@ function rkCamShoot() {
      ② 흔들리지 않는가 — 직전 프레임과의 평균 픽셀 변화량이 작은가
    서류가 있고 6회(≈0.9초) 연속 가만히 있으면 초록 테두리와 함께 한 번만 자동 촬영한다. */
 var RK_CRF = { l: 0.04, r: 0.04, t: 0.09, b: 0.16 };   /* CSS .cam-reg-frame::before 와 같은 값이어야 한다 */
-var RK_DOC_MIN_MEAN = 28;       /* 프레임 평균 밝기(0~255) — 어두운 바닥·주머니 속은 제외 */
-var RK_DOC_MIN_CONTRAST = 20;   /* 밝기 표준편차 — 단색 벽은 제외 */
-var RK_DOC_MIN_STRONG = 0.012;  /* 강한 에지(이웃 차분 40 이상) 비율 — 글자·선이 있어야 함 */
+/* v578 (#77316 #77325 #77344) — 어두운 방·이불 무늬·손가락에는 걸리지 않게 기준을 한 단계 올렸다.
+   프레임 전체 평균이 아니라 '가운데 영역'을 따로 재고, 용지처럼 밝은 화소 비율·가운데↔테두리 밝기 차·
+   가운데 글자·선(에지)·색 번짐까지 함께 본다. */
+var RK_DOC_WARM_MS = 2500;       /* 카메라를 켠 뒤 2.5초는 워밍업 — 초점·노출이 잡히기 전에 찍히지 않게 */
+var RK_DOC_MIN_MEAN = 28;        /* 프레임 전체 평균 밝기(0~255) — 어두운 바닥·주머니 속은 제외 */
+var RK_DOC_MIN_CONTRAST = 24;    /* 밝기 표준편차 — 단색 벽은 제외 */
+var RK_DOC_MIN_STRONG = 0.012;   /* 강한 에지(이웃 차분 40 이상) 비율 — 글자·선이 있어야 함 */
+var RK_DOC_MIN_CENTER = 96;      /* 가운데 평균 밝기 — 불 끈 방(≒40~70)은 못 넘는다 */
+var RK_DOC_MIN_BRIGHT = 0.42;    /* 가운데에서 '용지처럼 밝은'(Y≥118) 화소 비율 */
+var RK_DOC_MIN_CENTER_DIFF = 12; /* 가운데가 테두리보다 밝아야 하는 최소 차 — 이불·벽 무늬처럼 화면이 비슷하면 제외 */
+var RK_DOC_MIN_STRONG_C = 0.020; /* 가운데 영역 강한 에지 비율 — 등록증 글자·표·테두리 */
+var RK_DOC_MIN_INK = 0.004;      /* 가운데에서 바탕보다 확실히 어두운(글자) 화소 비율 — 이불·벽 무늬는 0 에 가깝다 */
+var RK_DOC_MAX_INK = 0.30;       /* 반대로 화면 절반이 새까만 것은 서류가 아니다 */
+var RK_DOC_MAX_CHROMA = 58;      /* 가운데 평균 색 번짐(최대채널-최소채널) — 색이 강한 천·손가락은 제외 */
 var RK_DOC_MAX_MOTION = 0.025;  /* 직전 프레임과의 평균 차이(1/255 기준) — 이보다 작으면 정지 */
 var RK_DOC_STABLE_N = 6;        /* 연속 6회(150ms×6 ≒ 0.9초) */
 var rkCamDoc = {
   t: null, cv: null, ctx: null, prev: null,
-  auto: true, ready: false, stab: 0, cd: 0, busy: false, shots: 0,
-  mean: 0, contrast: 0, edges: 0, strong: 0, motion: 1
+  auto: true, ready: false, stab: 0, cd: 0, busy: false, shots: 0, warmAt: 0,
+  mean: 0, contrast: 0, edges: 0, strong: 0, motion: 1,
+  centerMean: 0, bright: 0, centerDiff: 0, strongC: 0, chroma: 0, why: ''
 };
 try { rkCamDoc.auto = (localStorage.getItem('rk24_cam_auto') !== '0'); } catch (eCA) {}
 
@@ -37105,6 +37244,8 @@ function rkCamDocOn() {
 }
 function rkCamDocStart() {
   rkCamDocStop();
+  /* v578 — 카메라를 켜자마자(초점·노출이 잡히기 전 어둡거나 흔들린 화면) 바로 찍히던 문제: 2.5초 워밍업 */
+  rkCamDoc.warmAt = Date.now() + RK_DOC_WARM_MS;
   try { rkCamDoc.t = setInterval(rkCamDocTick, 150); } catch (e) { rkCamDoc.t = null; }
   rkCamDocPaintPill();
 }
@@ -37197,6 +37338,24 @@ function rkCamDocSample() {
     var y = (d[p] * 77 + d[p + 1] * 151 + d[p + 2] * 28) >> 8;
     g[i] = y; sum += y;
   }
+  /* 흔들림 — 직전 프레임과의 평균 차이(픽셀을 하나 건너 계산해 가볍게) */
+  var motion = 1;
+  if (rkCamDoc.prev && rkCamDoc.prev.length === n) {
+    var s2 = 0, c2 = 0;
+    for (i = 0; i < n; i += 2) { s2 += Math.abs(g[i] - rkCamDoc.prev[i]); c2++; }
+    motion = c2 ? (s2 / c2 / 255) : 1;
+  }
+  rkCamDoc.prev = g;
+  var st2 = rkCamDocStats(g, W, H, d);
+  st2.motion = motion;
+  return st2;
+}
+/* v578 — 한 프레임의 밝기·에지·가운데 vs 테두리를 한번에 재는 순수 함수(단위 테스트가 이 함수를 직접 부른다).
+   g = 휘도(Y) 배열, d = 원본 RGBA(색 번짐 계산용). */
+function rkCamDocStats(g, W, H, d) {
+  var n = W * H, i;
+  var sum = 0;
+  for (i = 0; i < n; i++) sum += g[i];
   var mean = sum / n, vsum = 0;
   for (i = 0; i < n; i++) { var dv = g[i] - mean; vsum += dv * dv; }
   var contrast = Math.sqrt(vsum / n);
@@ -37212,15 +37371,60 @@ function rkCamDocSample() {
   }
   var edges = cnt ? (eSum / cnt / 255) : 0;
   var strongFrac = cnt ? (strong / cnt) : 0;
-  /* 흔들림 — 직전 프레임과의 평균 차이(픽셀을 하나 건너 계산해 가볍게) */
-  var motion = 1;
-  if (rkCamDoc.prev && rkCamDoc.prev.length === n) {
-    var s2 = 0, c2 = 0;
-    for (i = 0; i < n; i += 2) { s2 += Math.abs(g[i] - rkCamDoc.prev[i]); c2++; }
-    motion = c2 ? (s2 / c2 / 255) : 1;
+  /* 가운데 영역(가로·세로 각 18~82%)과 그 바타리 — 초점이 맞은 곳은 거의 항상 가운데다 */
+  var cx0 = Math.round(W * 0.18), cx1 = Math.round(W * 0.82);
+  var cy0 = Math.round(H * 0.18), cy1 = Math.round(H * 0.82);
+  var cSum = 0, cN = 0, bSum = 0, bN = 0, bright = 0, chroma = 0, cEdgeStrong = 0, cEdgeN = 0;
+  var cList = new Int32Array(n), cLen = 0;
+  for (var y2 = 0; y2 < H - 1; y2++) {
+    for (var x2 = 0; x2 < W - 1; x2++) {
+      var k2 = y2 * W + x2, v = g[k2];
+      var inC = (x2 >= cx0 && x2 < cx1 && y2 >= cy0 && y2 < cy1);
+      if (inC) {
+        cSum += v; cN++;
+        cList[cLen++] = k2;
+        if (v >= 118) bright++;
+        if (d) {
+          var pp = k2 * 4, r = d[pp], gg = d[pp + 1], bb = d[pp + 2];
+          chroma += Math.max(r, gg, bb) - Math.min(r, gg, bb);
+        }
+        var gm2 = Math.abs(v - g[k2 + 1]) + Math.abs(v - g[k2 + W]);
+        cEdgeN++;
+        if (gm2 > 40) cEdgeStrong++;
+      } else { bSum += v; bN++; }
+    }
   }
-  rkCamDoc.prev = g;
-  return { mean: mean, contrast: contrast, edges: edges, strong: strongFrac, motion: motion };
+  var centerMean = cN ? (cSum / cN) : 0;
+  var borderMean = bN ? (bSum / bN) : centerMean;
+  /* 글자·선(잉크) — 종이 바탕에서 확실히 어두운 화소의 비율. 종이는 바탕이 밝고 글씨만 어둡고,
+     이부·천은 무늬가 전반적으로 비슷해서 이 비율이 0에 가깝다(바탕 밝기에 따라 기준을 따라가게 잡았다). */
+  var inkCut = Math.max(55, centerMean - 72), ink = 0;
+  for (var ci = 0; ci < cLen; ci++) { if (g[cList[ci]] <= inkCut) ink++; }
+  ink = cN ? (ink / cN) : 0;
+  return {
+    mean: mean, contrast: contrast, edges: edges, strong: strongFrac,
+    centerMean: centerMean, borderMean: borderMean, centerDiff: centerMean - borderMean,
+    bright: cN ? (bright / cN) : 0, chroma: cN ? (chroma / cN) : 0,
+    strongC: cEdgeN ? (cEdgeStrong / cEdgeN) : 0, ink: ink
+  };
+}
+/* v578 — 이 프레임을 '서류 있음'으로 볼지 판단(테스트가 직접 부른다). 이유도 같이 돌려준다. */
+function rkCamDocDecide(s) {
+  var why = [];
+  if (!s) return { hasDoc: false, why: 'no-sample' };
+  if (s.mean < RK_DOC_MIN_MEAN) why.push('어두움');
+  if (s.contrast < RK_DOC_MIN_CONTRAST) why.push('무늬없음');
+  if (s.strong < RK_DOC_MIN_STRONG) why.push('선없음');
+  if (s.centerMean < RK_DOC_MIN_CENTER) why.push('가운데어두움');
+  if (s.bright < RK_DOC_MIN_BRIGHT) why.push('밝은용지적음');
+  if (s.strongC < RK_DOC_MIN_STRONG_C) why.push('가운데글자없음');
+  if (s.ink < RK_DOC_MIN_INK) why.push('글자없음');
+  if (s.ink > RK_DOC_MAX_INK) why.push('어두운곳많음');
+  if (s.chroma > RK_DOC_MAX_CHROMA) why.push('색강함');
+  /* 가운데가 테두리보다 밝아야 한다 — 단, 용지가 프레임을 거의 채웠으면(밝은 비율 66% 이상) 테두리도 용지라
+     차이가 거의 0 이므로 통과시킨다 */
+  if (s.centerDiff < RK_DOC_MIN_CENTER_DIFF && s.bright < 0.66) why.push('배경과구분안됨');
+  return { hasDoc: why.length === 0, why: why.join('·') };
 }
 function rkCamDocTick() {
   if (!rkCamDocPaintPill()) { rkCamDocReset(); return; }   /* 화면이 문서·등록증 카메라가 아니면 쉰다 */
@@ -37229,11 +37433,21 @@ function rkCamDocTick() {
   try {
     if (document.hidden) { rkCamDocReset(); return; }
   } catch (eh) {}
+  /* v578 — 카메라를 켜고 2.5초는 워밍업(초점·노출이 잡히기 전) — 이 동안은 재지도 찍지도 않는다 */
+  if (rkCamDoc.warmAt && Date.now() < rkCamDoc.warmAt) {
+    rkCamDoc.stab = 0;
+    rkCamDocSetReady(false);
+    return;
+  }
   var s = rkCamDocSample();
   if (!s) { rkCamDocReset(); return; }
   rkCamDoc.mean = s.mean; rkCamDoc.contrast = s.contrast;
   rkCamDoc.edges = s.edges; rkCamDoc.strong = s.strong; rkCamDoc.motion = s.motion;
-  var hasDoc = (s.mean >= RK_DOC_MIN_MEAN && s.contrast >= RK_DOC_MIN_CONTRAST && s.strong >= RK_DOC_MIN_STRONG);
+  rkCamDoc.centerMean = s.centerMean; rkCamDoc.bright = s.bright;
+  rkCamDoc.centerDiff = s.centerDiff; rkCamDoc.strongC = s.strongC; rkCamDoc.chroma = s.chroma;
+  var judge = rkCamDocDecide(s);
+  var hasDoc = judge.hasDoc;
+  rkCamDoc.why = judge.why;
   var still = (s.motion <= RK_DOC_MAX_MOTION);
   /* 문서가 보이면 곧바로 초록 테두리(아직 흔들려도 “인식됨”은 보여 준다)
      아주 짧은 흔들림(손떨림 한 번)에 처음부터 다시 세지 않게 두 칸만 깎는다 */
@@ -75208,12 +75422,31 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   .rk-sky .st { width: 2.5px; height: 2.5px; border-radius: 50%; background: #7f97d8; box-shadow: 0 0 5px 1px rgba(127, 151, 216, .55); opacity: .55; animation: rkStar 4.2s ease-in-out infinite; }
   .rk-sky .rd { top: -16vh; width: 1.6px; height: 40px; border-radius: 2px; background-image: linear-gradient(180deg, rgba(14, 165, 233, 0), rgba(2, 132, 199, .58)); animation: rkRain linear infinite; }
   .rk-sky .sn { top: -8vh; width: 4px; height: 4px; border-radius: 50%; background: #ffffff; box-shadow: 0 0 5px 1px rgba(56, 189, 248, .55); opacity: .85; animation: rkSnow linear infinite; }
+  /* v578 — 원근감: 앞쪽(.near)은 크고 빠르고 선명하게, 뒤쪽(.far)은 작고 느리고 흐릿하게 */
+  .vs-sky .sn.far, .rk-sky .sn.far { filter: blur(.5px); z-index: 1; }
+  .vs-sky .rd.far, .rk-sky .rd.far { filter: blur(.4px); z-index: 1; }
+  .vs-sky .sn.near, .vs-sky .rd.near, .rk-sky .sn.near, .rk-sky .rd.near { z-index: 2; }
+  /* v578 — 유성: 밤에만 아주 가끔 오른쪽 아래로 짧게 스친다 */
+  .vs-sky .mt, .rk-sky .mt {
+    top: 0; left: 0; width: 112px; height: 2.4px; border-radius: 2px;
+    background-image: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(226, 242, 255, .12) 26%, rgba(238, 249, 255, .95) 86%, #ffffff 100%);
+    filter: drop-shadow(0 0 7px rgba(186, 230, 253, 1));
+    transform-origin: 0 50%; opacity: 0; z-index: 3;
+    animation: rkMeteor linear infinite;
+  }
   @keyframes rkStar { 0%, 100% { opacity: .22; transform: scale(.82); } 50% { opacity: .95; transform: scale(1.15); } }
-  @keyframes rkRain { 0% { transform: translate3d(0, -20vh, 0); } 100% { transform: translate3d(-16px, 118vh, 0); } }
-  @keyframes rkSnow { 0% { transform: translate3d(0, -12vh, 0); } 100% { transform: translate3d(16px, 118vh, 0); } }
+  @keyframes rkRain { 0% { transform: translate3d(0, -20vh, 0); } 100% { transform: translate3d(var(--dx, -16px), 118vh, 0); } }
+  @keyframes rkSnow { 0% { transform: translate3d(0, -12vh, 0); } 100% { transform: translate3d(var(--dx, 16px), 118vh, 0); } }
+  @keyframes rkMeteor {
+    0%        { transform: translate3d(0, 0, 0) rotate(17deg) scaleX(.18); opacity: 0; }
+    3%        { opacity: 0; }
+    5%        { opacity: .95; }
+    11%       { transform: translate3d(118px, 40px, 0) rotate(17deg) scaleX(1); opacity: .92; }
+    14%, 100% { transform: translate3d(150px, 51px, 0) rotate(17deg) scaleX(.82); opacity: 0; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .vs-sky i, .rk-sky i { animation: none !important; }
-    .vs-sky .rd, .vs-sky .sn, .rk-sky .rd, .rk-sky .sn { display: none; }
+    .vs-sky .rd, .vs-sky .sn, .rk-sky .rd, .rk-sky .sn, .vs-sky .mt, .rk-sky .mt { display: none; }
   }
   /* 첫 화면 배경 톤 — 시간대·날씨 (노을은 따뜻하게, 밤은 달빛 같은 차분한 톤 · 글씨는 어둡게 유지) */
   html[data-rkpart="sunset"] body { --bg-1: #fff5ec; --bg-2: #ffe7d9; --glow: rgba(251, 146, 60, .20); }
@@ -78408,6 +78641,134 @@ try {
     .vs-roof-cap, .vs-roof-splash, .vs-roof-cap > i, .vs-roof-splash > i,
     .vs-boot-face::before { animation: none !important; opacity: 0 !important; }
   }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     v578 (#77264 · #77276) —  대화창 입체감
+     ① 반투명 유리 카드 — 뒤의 밤하늘·눈·비가 카드 사이로 은은히 비쳐 카드가 떠 보인다.
+        글씨는 잉크색 그대로라 대비는 유지한다(흰 바탕 알파 .72~.86 + 안쪽 상단 하이라이트).
+     ② 인사 카드 오른쪽 모서리에 작은 레키 + 깜빡이는 경광등.
+     ══════════════════════════════════════════════════════════════════════ */
+  /* ① 첫 화면 주요 카드 — 유리(블러) 공통 */
+  #v-log .bub.ai, .bub.me,
+  .rk-vol-row, .ask-box, .shop-search-cta, .below-toggle,
+  .act-row .rk-hf-row .rk-geo-btn, .act-row .rk-hf-row .rk-cctv-btn {
+    -webkit-backdrop-filter: blur(14px) saturate(1.34);
+    backdrop-filter: blur(14px) saturate(1.34);
+  }
+  #v-log .bub.ai {
+    background-color: rgba(255, 255, 255, .84);
+    background-image:
+      radial-gradient(120% 82% at 8% -14%, rgba(255, 255, 255, .78) 0%, rgba(255, 255, 255, 0) 56%),
+      linear-gradient(168deg, rgba(255, 255, 255, .88) 0%, rgba(255, 255, 255, .74) 100%);
+    box-shadow: 0 10px 26px rgba(15, 23, 42, .13), inset 0 1px 0 rgba(255, 255, 255, .98);
+  }
+  /* 인사 카드 — 유리 + 분홍 테두리는 그대로(기존 홀로그램 시머 위에 유리 알파를 쒀운다) */
+  #v-log .bub.ai.hello {
+    position: relative;
+    background: linear-gradient(125deg,
+      rgba(255, 255, 255, .90) 0%, rgba(253, 242, 248, .86) 22%, rgba(238, 242, 255, .83) 46%,
+      rgba(236, 254, 255, .85) 68%, rgba(245, 243, 255, .87) 86%, rgba(255, 255, 255, .90) 100%) !important;
+    background-size: 260% 260% !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.32) !important;
+    backdrop-filter: blur(14px) saturate(1.32) !important;
+    border-color: rgba(242, 196, 212, .92) !important;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, .14), inset 0 1px 0 #ffffff !important;
+  }
+  /* 내 말·응답 — 연보라 유리 */
+  #v-log .bub.me {
+    background-color: rgba(243, 239, 255, .78);
+    background-image: linear-gradient(158deg, rgba(248, 244, 255, .86) 0%, rgba(232, 224, 255, .70) 100%);
+    box-shadow: 0 8px 22px rgba(139, 108, 226, .18), inset 0 1px 0 rgba(255, 255, 255, .9);
+    -webkit-backdrop-filter: blur(12px) saturate(1.22);
+    backdrop-filter: blur(12px) saturate(1.22);
+  }
+  /* 입력창·볼륨·하단 3버튼·위치/CCTV 칩 — 흰색을 한 겹 걷어내 유리처럼 */
+  .ask-box {
+    background-image:
+      radial-gradient(130% 90% at 6% -20%, rgba(255, 255, 255, .80) 0%, rgba(255, 255, 255, 0) 60%),
+      linear-gradient(rgba(255, 255, 255, .86), rgba(255, 255, 255, .74));
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, .10), 0 6px 20px rgba(15, 23, 42, .10), inset 0 1px 0 rgba(255, 255, 255, .95);
+  }
+  .rk-vol-row {
+    background-color: rgba(255, 255, 255, .80);
+    background-image:
+      radial-gradient(120% 90% at 10% -20%, rgba(255, 255, 255, .82) 0%, rgba(255, 255, 255, 0) 62%),
+      linear-gradient(rgba(255, 255, 255, .84), rgba(255, 248, 249, .70));
+    box-shadow: 0 4px 14px rgba(225, 29, 72, .10), inset 0 1px 0 rgba(255, 255, 255, .95);
+  }
+  .shop-search-cta {
+    background-color: rgba(236, 253, 245, .78);
+    background-image:
+      radial-gradient(120% 90% at 8% -20%, rgba(255, 255, 255, .80) 0%, rgba(255, 255, 255, 0) 60%),
+      linear-gradient(165deg, rgba(236, 253, 245, .86) 0%, rgba(209, 250, 229, .68) 100%);
+    box-shadow: 0 8px 20px rgba(5, 150, 105, .16), inset 0 1px 0 rgba(255, 255, 255, .9);
+  }
+  .below-toggle {
+    background-color: rgba(245, 243, 255, .80);
+    background-image:
+      radial-gradient(120% 90% at 8% -20%, rgba(255, 255, 255, .82) 0%, rgba(255, 255, 255, 0) 60%),
+      linear-gradient(165deg, rgba(245, 243, 255, .86) 0%, rgba(237, 233, 254, .70) 100%);
+    box-shadow: 0 8px 20px rgba(124, 58, 237, .16), inset 0 1px 0 rgba(255, 255, 255, .92);
+  }
+  .act-row .rk-hf-row .rk-geo-btn {
+    background-image:
+      radial-gradient(120% 120% at 12% -30%, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, 0) 62%),
+      linear-gradient(150deg, rgba(239, 249, 255, .84) 0%, rgba(255, 255, 255, .72) 52%, rgba(236, 253, 245, .78) 100%);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, .18), inset 0 1px 0 rgba(255, 255, 255, .95);
+  }
+  .act-row .rk-hf-row .rk-cctv-btn {
+    background-image:
+      radial-gradient(120% 120% at 12% -30%, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, 0) 62%),
+      linear-gradient(150deg, rgba(240, 249, 255, .84) 0%, rgba(255, 255, 255, .72) 56%, rgba(240, 249, 255, .78) 100%);
+    box-shadow: 0 4px 14px rgba(2, 132, 199, .16), inset 0 1px 0 rgba(255, 255, 255, .95);
+  }
+  /* ② 인사 카드 오른쪽 모서리 — 작은 레키 + 깜빡이는 경광등 */
+  .bub.ai.hello .hello-mini {
+    position: absolute; z-index: 5; right: 3px; top: 2px;
+    width: 30px; height: 29px; pointer-events: none;
+  }
+  .bub.ai.hello .hello-mini::before {
+    content: ''; position: absolute; inset: 0; border-radius: 10px;
+    background-image: radial-gradient(circle at 50% 96%, #ffffff 0%, rgba(255, 250, 252, .86) 62%, rgba(255, 241, 246, .78) 100%);
+    border: 1px solid rgba(244, 114, 182, .38);
+    box-shadow: 0 2px 7px rgba(225, 29, 72, .16), inset 0 1px 0 #ffffff;
+  }
+  .bub.ai.hello .hello-mini img {
+    position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%);
+    height: 20px; width: auto; display: block;
+    filter: drop-shadow(0 1px 1px rgba(2, 32, 60, .22));
+  }
+  .bub.ai.hello .hello-mini .hm-lamp {
+    position: absolute; left: 50%; top: 3px; width: 5px; height: 5px; margin-left: -2.5px;
+    border-radius: 50%;
+    background-image: radial-gradient(circle at 38% 34%, #fff7ed 0%, #fbbf24 46%, #f97316 100%);
+    box-shadow: 0 0 6px 2px rgba(251, 146, 60, .85);
+    animation: hmLamp 1.05s steps(1, end) infinite;
+  }
+  @keyframes hmLamp {
+    0%, 49%   { opacity: 1; box-shadow: 0 0 7px 2.5px rgba(251, 146, 60, .95); }
+    50%, 100% { opacity: .34; box-shadow: 0 0 2px 0 rgba(251, 146, 60, .40); }
+  }
+  @media (prefers-reduced-motion: reduce) { .bub.ai.hello .hello-mini .hm-lamp { animation: none; } }
+
+  /* ══ v578 (#77391) — 음성 창 모드 탭(생활·견인) 높이를 2/3 로(생활 29px → 약 20px) ·
+     아래 휜 대화 카드(.vs-ans)와 겹치지 않게 위로 6px 띄운다.
+     버튼은 작아도 손가락이 닿기 쉽게 보이지 않는 터치 영역(::after)을 위·양옆으로 넓혔다. ══ */
+  #rk-vs .vs-modes { margin: 0 0 22px 0; gap: 4px; }
+  #rk-vs .vs-mode {
+    position: relative;
+    padding: 3px 7px 3px 6px; gap: 3px;
+    border-width: 1.2px;
+    font-size: 9.6px; letter-spacing: -.3px;
+  }
+  #rk-vs .vs-mode::after {
+    content: ''; position: absolute; left: -3px; right: -3px; top: -8px; bottom: 0;
+    border-radius: 999px;
+  }
+  #rk-vs .vs-mode .dot { width: 5.5px; height: 5.5px; }
+  #rk-vs .vs-mode.on .dot { width: 6px; height: 6px; }
 </style>
 
 <!-- ══ v574 — 시간대(낮·노을·밤)·날씨(비·눈)에 반응하는 배경 테마
@@ -78419,7 +78780,7 @@ try {
 <script>
 (function () {
   /* v576 — 첫 화면 전체가 밤·비·눈을 입으므로 별·빗줄기·눈송이를 조금 더 넉넉히 뿌린다 */
-  var STARS = 46, DROPS = 40, FLAKES = 30;
+  var STARS = 46, DROPS = 40, FLAKES = 30, METEORS = 3;
   var part = '', wx = '', lastKey = '';
 
   function seoulHour() {
@@ -78467,7 +78828,9 @@ try {
   }
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
-  /* 배경 레이어 채우기 — 별빛 · 빗방울 · 눈송이 */
+  /* 배경 레이어 채우기 — 별빛 · 빗방울 · 눈송이 · 유성
+     v578 — 눈·비를 앞뒤 두 겹으로 나눈다. 앞쪽(near)은 크고 빠르고 선명, 뒤쪽(far)은
+     작고 느리고 흐릿해서 화면에 깊이가 생긴다(3개 중 1개가 앞쪽). */
   function fill(id, partNow, wxNow2) {
     var el = document.getElementById(id);
     if (!el) return false;
@@ -78478,19 +78841,33 @@ try {
         h += '<i class="st" style="left:' + rnd(2, 98).toFixed(1) + '%;top:' + rnd(1, 62).toFixed(1) + '%;'
           + 'animation-delay:-' + rnd(0, 3.6).toFixed(2) + 's;opacity:' + rnd(0.25, 0.75).toFixed(2) + '"></i>';
       }
+      /* 유성 — 한 바퀴에 짧은 순간(약 12%)만 보이므로 '가끔' 스치는 것처럼 느껴진다 */
+      for (i = 0; i < METEORS; i++) {
+        h += '<i class="mt" style="left:' + rnd(4, 72).toFixed(1) + '%;top:' + rnd(3, 30).toFixed(1) + '%;'
+          + 'animation-duration:' + rnd(13, 21).toFixed(1) + 's;animation-delay:-' + rnd(0, 20).toFixed(1) + 's"></i>';
+      }
     }
     if (wxNow2 === 'rain') {
       for (i = 0; i < DROPS; i++) {
-        h += '<i class="rd" style="left:' + rnd(-2, 100).toFixed(1) + '%;'
-          + 'animation-duration:' + rnd(0.62, 1.15).toFixed(2) + 's;animation-delay:-' + rnd(0, 1.6).toFixed(2) + 's;'
-          + 'opacity:' + rnd(0.35, 0.8).toFixed(2) + ';height:' + rnd(22, 54).toFixed(0) + 'px"></i>';
+        var nr = (i % 3 === 0);
+        h += '<i class="rd ' + (nr ? 'near' : 'far') + '" style="left:' + rnd(-2, 100).toFixed(1) + '%;--dx:'
+          + (nr ? rnd(-26, -18) : rnd(-9, -4)).toFixed(1) + 'px;'
+          + (nr ? 'width:' + rnd(2.1, 2.8).toFixed(1) + 'px;height:' + rnd(46, 86) + 'px;'
+                 : 'width:' + rnd(1, 1.4).toFixed(1) + 'px;height:' + rnd(16, 34) + 'px;')
+          + 'animation-duration:' + (nr ? rnd(0.5, 0.78) : rnd(1.1, 1.85)).toFixed(2) + 's;'
+          + 'animation-delay:-' + rnd(0, 1.6).toFixed(2) + 's;'
+          + 'opacity:' + (nr ? rnd(0.7, 0.95) : rnd(0.2, 0.5)).toFixed(2) + '"></i>';
       }
     } else if (wxNow2 === 'snow') {
       for (i = 0; i < FLAKES; i++) {
-        var sz = rnd(3, 7).toFixed(1);
-        h += '<i class="sn" style="left:' + rnd(-2, 100).toFixed(1) + '%;width:' + sz + 'px;height:' + sz + 'px;'
-          + 'animation-duration:' + rnd(7, 14).toFixed(1) + 's;animation-delay:-' + rnd(0, 9).toFixed(1) + 's;'
-          + 'opacity:' + rnd(0.5, 0.95).toFixed(2) + '"></i>';
+        var nf = (i % 3 === 0);
+        var sz = nf ? rnd(6, 9.5) : rnd(2.4, 4.4);
+        h += '<i class="sn ' + (nf ? 'near' : 'far') + '" style="left:' + rnd(-2, 100).toFixed(1) + '%;--dx:'
+          + (nf ? rnd(20, 34) : rnd(4, 13)).toFixed(1) + 'px;'
+          + 'width:' + sz.toFixed(1) + 'px;height:' + sz.toFixed(1) + 'px;'
+          + 'animation-duration:' + (nf ? rnd(5, 8.5) : rnd(12, 20)).toFixed(1) + 's;'
+          + 'animation-delay:-' + rnd(0, 12).toFixed(1) + 's;'
+          + 'opacity:' + (nf ? rnd(0.85, 1) : rnd(0.3, 0.62)).toFixed(2) + '"></i>';
       }
     }
     el.innerHTML = h;
