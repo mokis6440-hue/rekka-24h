@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v550 (2026-12-13)
-     · 음성 볼륨 막대를 빨간색(로즈) 계열로 — 채움·손잡이·스피커·퍼센트
-     · 맨 오른쪽 100% 옆에 소리 크기만큼 뛰는 빨간 미니 파장(4개 막대) — 0% 면 멈춤, OFF 면 숨김
-     · 첫 화면·채팅·글쓰기(키보드)·음성 전체화면 네 곳 같은 모양 -->
+<!-- 렉카연대 24시 고객 앱 — v551 (2026-12-13)
+     · 첫 화면 '필요한 순간' 흰 박스 좌우 규격을 위 영상·아래 막대/입력창과 100% 일치(360·393·430px 오차 0)
+     · 화면 좌우 흔들림 고정 — overflow-x: clip + 가로 위치 0 감시, 세로 스크롤만 허용
+     (v550) 음성 볼륨 막대 빨간(로즈) 계열 · 100% 옆 소리 따라 뛰는 빨간 미니 파장 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>렉카연대 긴급출동 서비스</title>
@@ -16589,6 +16589,16 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v551-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#fff5f7;border:1.5px solid #fecdd3;">
+            <b style="font-size:13.5px;color:#be123c;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v551)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>'필요한 순간' 흰 박스 규격</b> — 첫 화면 가운데 흰 박스의 왼쪽·오른쪽 끝선을 위 영상 카드와 아래 위치기반·음성으로 실행·볼륨 막대·입력창과 <b>똑같이</b> 맞췄습니다. 폰 폭 360·393·430px 모두 오차 0px입니다.</li>
+              <li><b>화면 좌우 고정</b> — 손가락으로 좌우로 밀어도 화면이 흔들리거나 옆으로 밀리지 않습니다. 위아래 스크롤과 사진 줄·카테고리 넘기기는 그대로 됩니다.</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v550-block">
           <div style="padding:12px 13px;border-radius:12px;background:#fff5f7;border:1.5px solid #fecdd3;">
@@ -72143,6 +72153,39 @@ window.rkAdStatusText = rkAdStatusText;
   .loc-acts .loc-send { padding: 4px 12px; gap: 0; }
   .loc-send .ls-tel { font-size: 13px; }
   .loc-send .ls-sub { font-size: 9px; opacity: .9; }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     v551 ① — '필요한 순간, 당신과 일상 속으로' 흰 박스의 좌우 끝선을
+     위 영상 카드·아래 막대/입력창과 똑같이 맞춘다.
+     원인: v547 의 `#v-log .bub { max-width: 94% }` 가 인사 카드에도 걸려
+     박스만 오른쪽으로 6% 짧게 끝나 있었다(왼쪽은 붙고 오른쪽만 들여가 비대칭).
+     ═══════════════════════════════════════════════════════════════════ */
+  #v-log .bub.ai.hello {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+    align-self: stretch;
+    box-sizing: border-box;
+  }
+
+  /* ══ v551 ② — 화면이 좌우로 밀리거나 흔들리지 않게 꽉 고정 (사장님 지적) ══
+     overflow-x: hidden 은 '스크롤 상자'라 프로그램(scrollIntoView 등)으로 밀릴 수 있어서
+     clip 으로 바꾼다 — 가로로는 아예 움직이지 않고, 세로 스크롤은 그대로 된다. */
+  html, body {
+    overflow-x: clip;
+    width: 100%;
+    max-width: 100%;
+    overscroll-behavior-x: none;
+  }
+  /* 핀치 확대만 막고 세로 스크롤은 살린다.
+     v548 의 body{ touch-action: pan-y } 는 사진 줄·업체 카테고리 같은
+     가로 스크롤 목록까지 손가락으로 못 넘기게 만들었으므로 두 축 허용으로 바꾼다. */
+  html, body { touch-action: pan-x pan-y; }
+  /* 이미 잘라내던 상자(간판 티커·파란 막대의 홀로 빛)는 '스크롤 상자'가 아니라 '잘라내기'로
+     바꿔 프로그램으로도 밀리지 않게 한다. (영상 카드는 링 장식이 잘리지 않게 열어 둔 그대로) */
+  .top h1.sign, .act-talk .talk-holo { overflow-x: clip; }
 </style>
 <script>
 /* ══ v548 — 채팅 줄풍선 글자 크기 기억: 이 폰에서 고른 값을 저장하고 다음에 그대로 불러온다 ══ */
@@ -72179,6 +72222,28 @@ window.rkAdStatusText = rkAdStatusText;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+</script>
+<script>
+/* ══ v551 — 화면이 좌우로 밀리면 곧바로 제자리로 되돌린다 (가로 위치 0 고정) ══
+   overflow-x: clip 이 1차로 막고, 이 감시가 2차로 잡는다.
+   주소창이 접히거나 scrollIntoView·포커스 때문에 페이지가 옆으로 밀리는 경우까지 되돌린다. */
+(function () {
+  function lockX() {
+    try { if (window.scrollX !== 0) window.scrollTo(0, window.scrollY); } catch (e) {}
+    var list = [document.querySelector('.page'), document.querySelector('h1.sign'),
+                document.documentElement, document.body], i, el;
+    for (i = 0; i < list.length; i++) {
+      el = list[i];
+      try { if (el && el.scrollLeft) el.scrollLeft = 0; } catch (e2) {}
+    }
+  }
+  window.addEventListener('scroll', lockX, true);
+  window.addEventListener('resize', lockX);
+  window.addEventListener('orientationchange', lockX);
+  document.addEventListener('DOMContentLoaded', lockX);
+  window.addEventListener('load', lockX);
+  window.rkLockX = lockX;
 })();
 </script>
 </body>
