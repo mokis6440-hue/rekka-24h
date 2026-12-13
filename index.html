@@ -67926,15 +67926,38 @@ function rkCctvHereAgain() {
   rkCctv.point = null;
   try { if (typeof rkGeoNow === 'function') rkGeoNow(); } catch (e) {}
   rkCctvPaint();
-  setTimeout(function () { rkCctvLoad({ restart: true }); }, 900);
+  rkCctvListNote('현위치를 확인하는 중…');
+  rkCctvGeoNow();
+  setTimeout(function () { rkCctvLoad({ restart: true, geoTried: 1 }); }, 1200);
 }
 
 /* ── 목록 받아 오기 ───────────────────────────────────────────────── */
+function rkCctvGeoNow() {
+  /* v556 — 앱에서 위치를 아직 안 눌렀어도, 권한이 있으면 지금 위치로 바로 찾는다 */
+  try {
+    if (!navigator.geolocation) return false;
+    rkCctvListNote('현위치를 확인하는 중…');
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var la = Number(pos.coords.latitude), ln = Number(pos.coords.longitude);
+      if (!isFinite(la) || !isFinite(ln)) return;
+      rkCctv.point = { lat: la, lng: ln, label: '현위치' };
+      rkCctvPaint();
+      rkCctvLoad({ restart: true });
+    }, function () {
+      rkCctvListNote('위치 권한을 허용해 주세요 — 오른쪽 위 [현위치]를 눌러도 다시 시도합니다.');
+    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
+    return true;
+  } catch (e) { return false; }
+}
 function rkCctvLoad(opts) {
   opts = opts || {};
   var h = rkCctvHere();
   if (h.lat == null || h.lng == null) {
-    rkCctvListNote('현위치를 아직 확인하지 못했습니다 — [현위치로 찾기]를 눌러 주세요.');
+    if (!opts.geoTried) {
+      opts.geoTried = 1;
+      if (rkCctvGeoNow()) return;
+    }
+    rkCctvListNote('현위치를 아직 확인하지 못했습니다 — [현위치]를 눌러 주세요.');
     rkCctvPaint();
     return;
   }
