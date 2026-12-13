@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v548 (2026-12-13)
-     · 실행 로고 잔상 제거: 첫 화면이 다 준비된 다음 한 번에 표시(그 전에는 브랜드 배경 한 장)
-     · 모드 선택 즉시 듣기 · 전화 자동연결 문구 일치 · 복원된 대화의 이모지 정리 -->
+<!-- 렉카연대 24시 고객 앱 — v549 (2026-12-13)
+     · 말로 전화걸기 인식 칸: 예시가 타자 치듯 돌아가는 움직이는 안내(칸을 누르면 즉시 멈춤)
+     · 내 폰 연락처 불러오기: 누르면 바로 폰 연락처 선택 창 · 안내 한 줄 · 연락처 액세스 안내 시트
+     · 라디오: 한국 가요 5곳을 7080 바로 다음으로 올리고 제목을 한글 중심으로 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>렉카연대 긴급출동 서비스</title>
@@ -16553,6 +16554,18 @@
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
 
+        <section class="block" id="v549-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
+            <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v549)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>말로 전화걸기 — 인식된 번호 칸에 움직이는 예시</b> — 칸이 비어 있을 때 <b>“상황실”·“010-1234-5678”·“홍길동”·“대표번호”</b> 예시가 타자 치듯 한 글자씩 써지고 지워지며 돌아갑니다. 칸을 누르거나 음성으로 번호가 들어오면 <b>즉시 멈추고</b>, 다시 비우고 손을 떼면 이어서 돕니다.</li>
+              <li><b>내 폰 연락처 불러오기 — 누르면 바로 선택 창</b> — 버튼을 누르면 폰 연락처 선택 창이 바로 열립니다. 창에서 <b>[전체 선택] → [완료]</b>만 누르면 연락처가 <b>한 번에 저장</b>되어, 다음부터 이름만 말해 바로 걸 수 있습니다.</li>
+              <li><b>연락처 액세스 안내</b> — 선택 창을 쓸 수 없거나 취소·실패했을 때만 안내 시트가 열립니다. <b>.vcf 파일</b>·<b>직접 1건 추가</b>·<b>권한 허용 경로(크롬 설정·폰 설정)</b>를 한 화면에 담았고, [액세스 안내] 링크로 언제든 볼 수 있습니다.</li>
+              <li><b>라디오 — 한국 가요를 맨 위로</b> — <b>한국 가요 · 올드&뉴 / 한국 최신 가요 · K-POP / 한국 가요 · K-WAVE / 한국 음악 · 요조숙남 / 한국어 라디오</b> 5곳을 <b>7080 올드팝 바로 다음</b>에 두어 스크롤 없이 바로 보입니다(주소·재생은 그대로).</li>
+            </ul>
+          </div>
+        </section>
+
         <section class="block" id="v548-block">
           <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
             <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v548)</b>
@@ -18287,7 +18300,7 @@
         <b>1. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 전화걸기 이용방법 (터치 · 음성 · 이름검색)</b><br>
         • <b>대표번호</b> 버튼을 누르면 전문상담 연결 창이 뜨며, 상황실 · 직통 · 보조 번호 중 원하는 번호로 바로 걸 수 있습니다.<br>
         • <b>번호로 말하기</b> — <b>“010-1234-5678”</b>·<b>“상황실”</b>·<b>“대표번호”</b>는 말로 바로 연결됩니다.<br>
-        • <b>이름으로 말하기</b> — <b>저장된 이름만</b> 됩니다. <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-contacts"/></svg> 연락처 1회 등록]</b>(또는 <b>.vcf 파일 올리기</b>)을 한 번만 해 두면 <b>“지민 맘 전화해줘”</b>·<b>“김철수 문자 보내줘”</b>처럼 바로 걸립니다. <b>등록 전에는 이름으로 못 걸리고 번호로만 통화됩니다.</b><br>
+        • <b>이름으로 말하기</b> — <b>저장된 이름만</b> 됩니다. <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-contacts"/></svg> 연락처 1회 등록]</b>(또는 <b>.vcf 파일 올리기</b>)을 한 번만 해 두면 <b>“홍길동 전화해줘”</b>·<b>“김철수 문자 보내줘”</b>처럼 바로 걸립니다. <b>등록 전에는 이름으로 못 걸리고 번호로만 통화됩니다.</b><br>
         • 음성·글로 <b>"전화연결"</b>, <b>"전화걸어줘"</b>, <b>"상황실 전화 연결"</b>처럼 말해도 전화 연결 창이 바로 뜹니다.<br>
         • <b>대표번호 및 24시간 상황실로 즉시 통화 연결</b>됩니다. <b>말 한마디나 번호 입력으로 전화 앱이 바로 열립니다.</b>
         <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openCallAsk();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 전화 연결 창 열기</button></div>
@@ -20159,9 +20172,13 @@ function bfgFeedback() {
     <div class="rkvd-box">
       <span class="rkvd-badge" id="rkvd-badge"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg>인식된 번호 · 이름</span>
       <input class="rkvd-text" id="rkvd-text" type="text" inputmode="text" autocomplete="off" enterkeyhint="go"
-             placeholder='예) "상황실" · "홍길동" · "010-1234-5678"'
+             placeholder=""
              aria-label="인식된 번호 또는 이름 — 눌러서 직접 입력할 수 있어요"
              oninput="return rkVdTyped(this)" onkeydown="return rkVdKeydown(event)">
+      <!-- v549 — 못 알아들었거나 이름을 찾지 못했을 때: 그 칸에 안내 글이 그대로 보이게(입력칸은 잠시 숨김) -->
+      <div class="rkvd-text" id="rkvd-msg" role="status" aria-live="polite" hidden></div>
+      <!-- v549 — 칸이 비어 있을 때만: 예시가 타자 치듯 한 글자씩 써지고 지워지며 돌아간다 -->
+      <div class="rkvd-ex" id="rkvd-ex" aria-hidden="true" hidden><span class="rkvd-ex-type" id="rkvd-ex-type"></span><i class="rkvd-ex-caret" id="rkvd-ex-caret"></i></div>
     </div>
     <!-- v548 — 직접 입력한 번호·이름으로 바로 전화 -->
     <button type="button" class="rkvd-go" id="rkvd-go" onclick="return rkVdSubmit()" hidden><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg><span>이 번호로 전화 걸기</span></button>
@@ -20172,6 +20189,11 @@ function bfgFeedback() {
     </div>
     <!-- v536(#65934·#65939) — 번호를 외우지 않아도 되게: 주소록을 한 번에 불러 저장하고 이름으로 걸기 -->
     <button type="button" class="rkvd-contacts" id="rkvd-contacts" onclick="rkContactsImport(event)"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>내 폰 연락처 불러오기<span class="rkvd-cnt" data-rk-contacts-n>저장된 연락처 0명</span></button>
+    <!-- v549 — 누르면 바로 폰 연락처 선택 창: 그 자리에서 두 줄로 안내 + 액세스 안내 링크 -->
+    <div class="rkvd-acc-hint" id="rkvd-acc-hint">
+      <p class="ah-l1"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-contacts"/></svg><span>누르면 폰 연락처 선택 창이 열립니다 · 불러온 이름으로 바로 전화 가능</span></p>
+      <p class="ah-l2"><span>창이 열리면 <b>[전체 선택] → [완료]</b>를 누르면 한 번에 저장됩니다</span><button type="button" class="rkvd-acc-link" onclick="rkAccOpen('manual')" aria-label="연락처 액세스 안내 — 가져오는 방법과 권한 허용 경로 보기">액세스 안내</button></p>
+    </div>
     <!-- v536(#65966) — 이름으로 전화를 못 걸었을 때: 1 · 2 · 3단계를 자막으로 안내 -->
     <div class="rkvd-steps" id="rkvd-steps" hidden>
       <b>이름으로 전화 연결 — 3단계</b>
@@ -20192,6 +20214,48 @@ function bfgFeedback() {
       <button type="button" class="rkvd-act again" onclick="rkVdRetry()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>다시 말하기</button>
     </div>
     <button type="button" class="rkvd-cancel" onclick="rkVoiceDialClose()"> 취소 / 닫기</button>
+  </div>
+</div>
+
+<!-- ══ v549 — 연락처 액세스 안내 시트: 왜 0명인지 + 가져오는 3가지 방법 + 권한 허용 경로 ══ -->
+<div class="rkacc-sheet" id="rkacc-sheet" role="dialog" aria-modal="true" aria-labelledby="rkacc-ttl" hidden onclick="if (event.target === this) rkAccClose()">
+  <div class="rkacc-card" role="document">
+    <div class="rkacc-head">
+      <svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-contacts"/></svg>
+      <h3 id="rkacc-ttl">연락처 액세스 안내</h3>
+      <button type="button" class="rkacc-x" onclick="rkAccClose()" aria-label="연락처 액세스 안내 닫기"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="rkacc-lead" id="rkacc-lead">폰 연락처는 브라우저가 마음대로 읽을 수 없어 <b>저장된 연락처 0명</b>으로 보입니다. 아래 방법 중 하나면 됩니다.</p>
+    <!-- v549 — 사용자 지시(14:51): 한 번에 저장해야 불편하지 않다 → 전체 선택 → 완료를 맨 위에 강조 -->
+    <p class="rkacc-tip"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span>선택 창이 열리면 위쪽 <b>[전체 선택]</b> → <b>[완료]</b>만 누르면 고객님 연락처가 <b>한 번에 모두 저장</b>됩니다.</span></p>
+    <div class="rkacc-step">
+      <b><i>1</i>폰 연락처 선택해서 가져오기</b>
+      <p>안드로이드 크롬 주소록 선택 창에서 여러 명을 한 번에 고를 수 있습니다. <b>[전체 선택] → [완료]</b>면 전부 저장됩니다.</p>
+      <button type="button" class="rkacc-act" onclick="rkAccPick()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>폰 연락처 선택하기</button>
+    </div>
+    <div class="rkacc-step">
+      <b><i>2</i>연락처 파일(.vcf)로 한 번에</b>
+      <p>폰 연락처 앱 → 설정(또는 연락처 관리) → 내보내기(.vcf)로 파일을 만든 뒤 아래에서 고르세요.</p>
+      <button type="button" class="rkacc-act vb" onclick="rkVcfPick()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc-up"/></svg>.vcf 파일 올리기</button>
+    </div>
+    <div class="rkacc-step">
+      <b><i>3</i>자주 거는 번호 1건만 직접 추가</b>
+      <p>이름과 번호만 넣으면 그때부터 이름으로 바로 걸 수 있습니다.</p>
+      <div class="rkacc-add">
+        <input id="rkacc-name" type="text" maxlength="20" autocomplete="off" enterkeyhint="next" placeholder="이름 (예: 홍길동)" aria-label="연락처 이름">
+        <input id="rkacc-tel" type="tel" inputmode="tel" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="010-1234-5678" aria-label="연락처 전화번호">
+        <button type="button" class="rkacc-save" onclick="rkAccSave()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>저장</button>
+      </div>
+      <p class="rkacc-state" id="rkacc-state" role="status" aria-live="polite"></p>
+    </div>
+    <p class="rkacc-note"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg><span><b>한 번만 등록하면</b> 번호를 몰라도 “홍길동 전화”처럼 이름만 말해 바로 걸 수 있습니다.</span></p>
+    <div class="rkacc-path">
+      <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-key"/></svg>연락처 접근이 막혔을 때 확인 경로</b>
+      <div><i>크롬</i>우측 상단 ⋮ → 설정 → 사이트 설정 → 권한 → 연락처</div>
+      <div><i>폰</i>설정 → 앱 → Chrome → 권한 → 연락처 → 허용</div>
+    </div>
+    <p class="rkacc-safe"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>불러온 연락처는 이 폰에만 저장되고 서버로 보내지 않습니다.</p>
+    <button type="button" class="rkacc-close" onclick="rkAccClose()">닫기</button>
   </div>
 </div>
 
@@ -60150,7 +60214,8 @@ function rkContactsImport(ev) {
   if (ev && ev.preventDefault) ev.preventDefault();
   var nav = navigator;
   if (!nav || !nav.contacts || typeof nav.contacts.select !== 'function') {
-    try { setToast('이 브라우저는 주소록 일괄 불러오기를 지원하지 않아요. 번호를 직접 입력하거나 [ 말로 찾기]를 써 주세요.'); } catch (e0) {}
+    try { setToast('이 브라우저는 폰 연락처 선택 창을 지원하지 않아요. 아래 안내에서 .vcf 파일이나 직접 추가로도 등록할 수 있어요.'); } catch (e0) {}
+    try { rkAccOpen('unsupported'); } catch (eAcc0) {}
     return false;
   }
   try {
@@ -60174,30 +60239,276 @@ function rkContactsImport(ev) {
       rkContactsPaint();
       var n = rkContactsCount();
       var msg = (add || upd)
-        ? (' 폰 연락처 ' + (add + upd) + '명을 이 폰에만 저장했어요(총 ' + n + '명). 이제 “지민 맘 전화해줘”처럼 이름으로 바로 걸 수 있어요.')
+        ? (' 폰 연락처 ' + (add + upd) + '명을 이 폰에만 저장했어요(총 ' + n + '명). 이제 “홍길동 전화해줘”처럼 이름으로 바로 걸 수 있어요.')
         : '고른 연락처에서 이름·번호를 읽지 못했어요. 다시 한 번 골라 주세요.';
       try { setToast(msg); } catch (e1) {}
+      /* v549 — 하나도 저장되지 않았을 때만 액세스 안내 시트로 이어진다(정상 저장이면 방해 없음) */
+      if (!(add || upd)) { try { rkAccOpen('empty'); } catch (eAcc1) {} }
       try {
         if (rkVdLayerOpen()) {
           var st = rkVdE('rkvd-state');
           if (st) st.textContent = add || upd ? ('저장된 연락처 ' + n + '명 · 이제 이름으로 바로 걸 수 있어요') : '';
           var g = rkVdE('rkvd-guide');
-          if (g && (add || upd)) g.textContent = '이제 “지민 맘”·“충수”처럼 이름만 말해 보세요';
-          var tx = rkVdE('rkvd-text');
-          if (tx && (add || upd)) {
-            tx.className = 'rkvd-text on';
-            tx.textContent = '연락처 ' + n + '명을 이 폰에만 저장했어요. 이제 이름만 말해 보세요.';
-          }
+          if (g && (add || upd)) g.textContent = '이제 “홍길동”처럼 이름만 말해 보세요';
+          if (add || upd) { try { rkVdExNote('연락처 ' + n + '명을 저장했어요 · 이제 이름만 말해 보세요', 4800); } catch (eNt) {} }
         }
       } catch (e2) {}
-    }).catch(function () {
-      try { setToast('주소록 선택을 닫았습니다. 필요할 때 다시 [ 내 폰 연락처 불러오기]를 눌러 주세요.'); } catch (e3) {}
+    }).catch(function (er) {
+      var nm = String((er && er.name) || '');
+      var aborted = /Abort|Cancel/i.test(nm);
+      try {
+        setToast(aborted ? '주소록 선택을 닫았습니다. .vcf 파일이나 직접 추가로도 연락처를 넣을 수 있어요.'
+          : '연락처를 가져오지 못했어요. 아래 안내에서 다른 방법을 확인해 주세요.');
+      } catch (e3) {}
+      try { rkAccOpen(/NotAllowed|Security|Denied|Permission/i.test(nm) ? 'blocked' : (aborted ? 'cancel' : 'empty')); } catch (eAcc2) {}
     });
     return true;
   } catch (e4) {}
   return false;
 }
 try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rkContactsPaint); else rkContactsPaint(); } catch (eCP) {}
+
+/* ══ v549 —  인식된 번호 칸의 움직이는 예시(타자 효과) ══
+   칸이 비어 있고 손으로 만지지 않았을 때만 예시가 한 글자씩 써지고 지워지며 돌아간다.
+   손으로 눌러 입력 중이거나 음성으로 번호가 들어오면 즉시 멈추고, 다시 비우고 손을 떼면 이어서 돈다.
+   (개인 지인 이름은 절대 넣지 않는다 — 앱 공용 예시 이름은 “홍길동”만) */
+var RKVD_EXAMPLES = [
+  '예) "상황실" 이라고 말씀해 보세요',
+  '예) "010-1234-5678" 번호를 말하거나 터치 입력',
+  '예) "홍길동" (연락처 등록 후 이름으로 통화)',
+  '예) "대표번호" 로 바로 연결'
+];
+var rkVdExSt = { timer: null, blink: null, note: null, idx: 0, ci: 0, phase: 'rest', caretOn: true, reduced: false };
+try { rkVdExSt.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (eRm) {}
+function rkVdExCanRun() {
+  try {
+    var L = rkVdE('rk-voicedial');
+    if (!L || L.hidden) return false;
+    var t = rkVdE('rkvd-text');
+    if (!t || t.hidden) return false;
+    if (String(t.value || '').length) return false;
+    if (document.activeElement === t) return false;
+    if (document.hidden) return false;
+    if (String(t.className || '').indexOf('fail') >= 0) return false;
+    return true;
+  } catch (e) { return false; }
+}
+/* 긴 예시도 한 줄에 들어오게 글자 크기만 15 → 11.5px 사이에서 줄인다(줄바뀐 채로 타자 치면 덜컥거린다) */
+function rkVdExFit(full) {
+  try {
+    var ex = rkVdE('rkvd-ex'), el = rkVdE('rkvd-ex-type');
+    if (!ex || !el || ex.hidden) return;
+    var avail = ex.clientWidth - 28;
+    if (!avail || avail < 60) return;
+    var size = 15;
+    ex.style.fontSize = size + 'px';
+    el.textContent = String(full || '');
+    while (el.scrollWidth > avail + 1 && size > 11.5) { size -= 0.5; ex.style.fontSize = size + 'px'; }
+    el.textContent = '';
+  } catch (e) {}
+}
+function rkVdExStart() {
+  var ex = rkVdE('rkvd-ex');
+  if (!ex) return;
+  if (!rkVdExCanRun()) { rkVdExStop(); return; }
+  if (rkVdExSt.timer) return;                       /* 이미 돌고 있으면 그대로 */
+  ex.hidden = false;
+  ex.classList.remove('note');
+  if (rkVdExSt.note) { clearTimeout(rkVdExSt.note); rkVdExSt.note = null; }
+  var car = rkVdE('rkvd-ex-caret');
+  if (car) car.hidden = false;
+  var el = rkVdE('rkvd-ex-type');
+  if (el) el.textContent = '';
+  rkVdExSt.phase = 'rest'; rkVdExSt.ci = 0; rkVdExSt.caretOn = true;
+  rkVdExSt.idx = rkVdExSt.idx % RKVD_EXAMPLES.length;
+  rkVdExFit(RKVD_EXAMPLES[rkVdExSt.idx]);
+  rkVdExSt.timer = setTimeout(rkVdExTick, 420);
+  if (!rkVdExSt.blink) {
+    rkVdExSt.blink = setInterval(function () {      /* 다 쓴 뒤·쉬는 동안에만 깜박인다 */
+      try {
+        if (rkVdExSt.phase !== 'hold' && rkVdExSt.phase !== 'gap') return;
+        var c = rkVdE('rkvd-ex-caret'); if (!c) return;
+        rkVdExSt.caretOn = !rkVdExSt.caretOn; c.hidden = !rkVdExSt.caretOn;
+      } catch (eB) {}
+    }, 520);
+  }
+}
+function rkVdExStop() {
+  if (rkVdExSt.timer) { clearTimeout(rkVdExSt.timer); rkVdExSt.timer = null; }
+  if (rkVdExSt.note) { clearTimeout(rkVdExSt.note); rkVdExSt.note = null; }
+  if (rkVdExSt.blink) { clearInterval(rkVdExSt.blink); rkVdExSt.blink = null; }
+  var ex = rkVdE('rkvd-ex');
+  if (ex) { ex.hidden = true; ex.classList.remove('note'); ex.style.fontSize = ''; }
+  var car = rkVdE('rkvd-ex-caret'); if (car) car.hidden = false;
+  rkVdExSt.phase = 'rest'; rkVdExSt.ci = 0; rkVdExSt.caretOn = true;
+}
+function rkVdExTick() {
+  rkVdExSt.timer = null;
+  var ex = rkVdE('rkvd-ex'), el = rkVdE('rkvd-ex-type'), car = rkVdE('rkvd-ex-caret');
+  if (!ex || !el) return;
+  if (!rkVdExCanRun()) { rkVdExStop(); return; }
+  var full = RKVD_EXAMPLES[rkVdExSt.idx % RKVD_EXAMPLES.length];
+  var ph = rkVdExSt.phase, d = 80;
+  if (rkVdExSt.reduced) {                           /* 움직임 최소화: 깜박임 없이 문구만 조용히 교체 */
+    if (car) car.hidden = true;
+    el.textContent = full;
+    rkVdExSt.idx = (rkVdExSt.idx + 1) % RKVD_EXAMPLES.length;
+    rkVdExSt.timer = setTimeout(function () {
+      if (!rkVdExCanRun()) { rkVdExStop(); return; }
+      var e2 = rkVdE('rkvd-ex-type'); if (e2) e2.textContent = '';
+      rkVdExFit(RKVD_EXAMPLES[rkVdExSt.idx]);
+      rkVdExSt.timer = setTimeout(rkVdExTick, 260);
+    }, 4200);
+    return;
+  }
+  if (ph === 'rest') {
+    rkVdExSt.phase = 'typing'; rkVdExSt.ci = 0;
+    if (car) car.hidden = false;
+    d = 480;
+  } else if (ph === 'typing') {
+    rkVdExSt.ci += 1;
+    el.textContent = full.slice(0, rkVdExSt.ci);
+    if (car) car.hidden = false;
+    if (rkVdExSt.ci >= full.length) { rkVdExSt.phase = 'hold'; d = 1500 + Math.random() * 350; }
+    else { d = 68 + Math.random() * 58; }        /* 사람 타자 속도로 한 글자씩 */
+  } else if (ph === 'hold') {
+    rkVdExSt.phase = 'erasing'; d = 140;
+  } else if (ph === 'erasing') {
+    rkVdExSt.ci -= 1;
+    el.textContent = rkVdExSt.ci > 0 ? full.slice(0, rkVdExSt.ci) : '';
+    if (car) car.hidden = false;
+    if (rkVdExSt.ci <= 0) { rkVdExSt.phase = 'gap'; d = 330; }
+    else { d = 26 + Math.random() * 20; }        /* 지우는 건 더 빠르게 */
+  } else {                                        /* gap — 다음 예시로 */
+    rkVdExSt.idx = (rkVdExSt.idx + 1) % RKVD_EXAMPLES.length;
+    rkVdExSt.phase = 'rest';
+    el.textContent = '';
+    rkVdExFit(RKVD_EXAMPLES[rkVdExSt.idx]);
+    d = 380;
+  }
+  rkVdExSt.timer = setTimeout(rkVdExTick, d);
+}
+/* 잠깐 안내 문구를 보여 주고(예: “연락처 12명을 저장했어요”) 다시 예시로 돌아간다 */
+function rkVdExNote(msg, ms) {
+  rkVdExStop();
+  var ex = rkVdE('rkvd-ex'), el = rkVdE('rkvd-ex-type'), car = rkVdE('rkvd-ex-caret');
+  if (!ex || !el || !msg) return;
+  ex.hidden = false; ex.classList.add('note'); ex.style.fontSize = '';
+  el.textContent = String(msg);
+  if (car) car.hidden = true;
+  rkVdExSt.note = setTimeout(function () {
+    rkVdExSt.note = null;
+    var e2 = rkVdE('rkvd-ex'); if (e2) { e2.classList.remove('note'); }
+    var el2 = rkVdE('rkvd-ex-type'); if (el2) el2.textContent = '';
+    var c2 = rkVdE('rkvd-ex-caret'); if (c2) c2.hidden = false;
+    rkVdExStart();
+  }, ms || 4600);
+}
+/* 칸에 긴 안내 글을 띄울 때(못 알아들음·이름을 모름) — 입력칸을 잠시 숨기고 그 자리에 보여 준다 */
+function rkVdBoxMsg(msg, fail) {
+  rkVdExStop();
+  var t = rkVdE('rkvd-text'), m = rkVdE('rkvd-msg');
+  if (t) { t.hidden = true; if ('value' in t) t.value = ''; }
+  if (m) { m.hidden = false; m.className = 'rkvd-text' + (fail ? ' fail' : ''); m.textContent = String(msg || ''); }
+}
+function rkVdBoxReset() {
+  var t = rkVdE('rkvd-text'), m = rkVdE('rkvd-msg');
+  if (m) { m.hidden = true; m.className = 'rkvd-text'; m.textContent = ''; }
+  if (t) {
+    t.hidden = false; t.className = 'rkvd-text';
+    if ('value' in t) t.value = ''; else t.innerHTML = '<span class="rkvd-ph">예) “상황실” · “홍길동” · “010-1234-5678”</span>';
+  }
+  try { var gb = document.getElementById('rkvd-go'); if (gb) gb.hidden = true; } catch (eG) {}
+  rkVdExStart();
+}
+/* 포커스가 들어오면 즉시 멈추고, 비운 채 손을 떼면 이어서 */
+(function () {
+  var t = document.getElementById('rkvd-text');
+  if (!t) return;
+  t.addEventListener('focus', function () { try { rkVdExStop(); } catch (e) {} });
+  t.addEventListener('blur', function () {
+    setTimeout(function () {
+      try { if (!String(t.value || '').trim()) rkVdExStart(); } catch (e) {}
+    }, 130);
+  });
+  document.addEventListener('visibilitychange', function () {
+    try { if (document.hidden) rkVdExStop(); else if (rkVdLayerOpen()) rkVdExStart(); } catch (e) {}
+  });
+  window.addEventListener('resize', function () {
+    try { if (!rkVdExSt.timer || !rkVdExCanRun()) return; rkVdExFit(RKVD_EXAMPLES[rkVdExSt.idx % RKVD_EXAMPLES.length]); } catch (e) {}
+  });
+})();
+
+/* ══ v549 —  연락처 액세스 안내 시트 ══
+   [내 폰 연락처 불러오기]는 누르면 바로 폰 연락처 선택 창(안드로이드 크롬)이 열린다.
+   그 창을 쓸 수 없거나(미지원) 취소·실패했을 때만 이 안내가 필요하다 — 그때만 자동으로 뜬다. */
+var RKVD_ACC_LEAD = {
+  zero: '폰 연락처는 브라우저가 마음대로 읽을 수 없어 <b>저장된 연락처 0명</b>으로 보입니다. 아래 방법 중 하나로 한 번만 가져오시면 됩니다.',
+  manual: '폰 연락처는 브라우저가 마음대로 읽을 수 없어 자동으로 전부 가져오지는 못합니다. 아래 방법 중 하나로 한 번만 가져오시면 됩니다.',
+  unsupported: '이 브라우저에서는 폰 연락처 선택 창을 열 수 없습니다. 아래 <b>.vcf 파일</b>이나 <b>직접 추가</b>로도 바로 이름 전화를 쓸 수 있습니다.',
+  blocked: '연락처 접근이 막혀 있는 것 같습니다. 맨 아래 <b>확인 경로</b>에서 권한을 허용하시거나, 파일·직접 추가로도 등록할 수 있습니다.',
+  cancel: '선택 창을 그냥 닫으셨어요. 괜찮습니다 — 아래 다른 방법으로도 연락처를 넣을 수 있습니다.',
+  empty: '고른 연락처에서 이름·번호를 읽지 못했습니다. <b>[전체 선택] → [완료]</b>로 다시 시도하시거나 아래 방법을 써 주세요.'
+};
+function rkAccOpen(reason) {
+  var sh = document.getElementById('rkacc-sheet');
+  if (!sh) return false;
+  var lead = document.getElementById('rkacc-lead');
+  if (lead) lead.innerHTML = RKVD_ACC_LEAD[reason] || RKVD_ACC_LEAD.manual;
+  var stt = document.getElementById('rkacc-state'); if (stt) stt.textContent = '';
+  sh.hidden = false;
+  /* 안내를 읽는 동안 마이크가 뒤에서 말을 받아 전화를 걸어 버리지 않게 인식을 내린다 */
+  try {
+    if (rkCallVoiceRec) {
+      try { rkCallVoiceRec.onresult = rkCallVoiceRec.onend = rkCallVoiceRec.onerror = null; } catch (e0) {}
+      try { rkCallVoiceRec.abort(); } catch (e1) {}
+      rkCallVoiceRec = null;
+    }
+    var btn = document.getElementById('bc-voice');
+    if (btn) { btn.classList.remove('on'); btn.textContent = '음성으로걸기'; }
+    var L = document.getElementById('rk-voicedial');
+    if (L) L.classList.remove('live');
+  } catch (e2) {}
+  return true;
+}
+function rkAccClose() {
+  var sh = document.getElementById('rkacc-sheet');
+  if (sh) sh.hidden = true;
+  return false;
+}
+function rkAccPick() {
+  rkAccClose();
+  try { return rkContactsImport(); } catch (e) { return false; }
+}
+function rkAccSave() {
+  var nm = document.getElementById('rkacc-name'), tl = document.getElementById('rkacc-tel');
+  var stt = document.getElementById('rkacc-state');
+  var name = nm ? String(nm.value || '').trim() : '';
+  var tel = tl ? String(tl.value || '').trim() : '';
+  if (name.replace(/\s+/g, '').length < 2) {
+    if (stt) stt.textContent = '이름을 두 글자 이상 적어 주세요. (예: 홍길동)';
+    try { if (nm) nm.focus(); } catch (eF0) {}
+    return false;
+  }
+  if (tel.replace(/\D/g, '').length < 4) {
+    if (stt) stt.textContent = '전화번호를 확인해 주세요. (예: 010-1234-5678)';
+    try { if (tl) tl.focus(); } catch (eF1) {}
+    return false;
+  }
+  var ok = false;
+  try { ok = rkMyContactSave(name, tel); } catch (eS) { ok = false; }
+  if (!ok) {
+    if (stt) stt.textContent = '저장하지 못했어요. 이름과 번호를 다시 확인해 주세요.';
+    return false;
+  }
+  if (nm) nm.value = '';
+  if (tl) tl.value = '';
+  try { rkContactsPaint(); } catch (eP) {}
+  if (stt) stt.textContent = '‘' + name + '’ 님을 저장했어요. 이제 “' + name + ' 전화”라고 말해 보세요.';
+  try { setToast(' ‘' + name + '’ 님 번호를 이 폰에만 저장했어요. 이제 이름으로 바로 걸 수 있어요.'); } catch (eT) {}
+  return true;
+}
+try { window.rkAccOpen = rkAccOpen; window.rkAccClose = rkAccClose; window.rkAccPick = rkAccPick; window.rkAccSave = rkAccSave; } catch (eAccW) {}
 function rkCallContactsFallback() {
   var ua = '';
   try { ua = String(navigator.userAgent || ''); } catch (eU) {}
@@ -60279,6 +60590,7 @@ function rkVoiceDialOpen(startListen) {
   L.classList.add('live');
   var t = rkVdE('rkvd-text');
   if (t) { t.className = 'rkvd-text'; if ('value' in t) t.value = ''; else t.innerHTML = '<span class="rkvd-ph">예) “상황실” · “홍길동” · “010-1234-5678”</span>'; }
+  try { rkVdBoxReset(); } catch (eBx0) {}
   try { var gb0 = document.getElementById('rkvd-go'); if (gb0) gb0.hidden = true; } catch (eG0) {}
   var st = rkVdE('rkvd-state'); if (st) st.textContent = '';
   var acts = rkVdE('rkvd-acts'); if (acts) acts.hidden = true;
@@ -60300,6 +60612,8 @@ function rkVoiceDialOpen(startListen) {
 function rkVoiceDialClose() {
   var L = rkVdE('rk-voicedial');
   if (L) L.hidden = true;
+  try { rkVdExStop(); } catch (eE) {}
+  try { rkAccClose(); } catch (eA) {}
   try { document.body.classList.remove('rkvd-open'); } catch (e) {}
   if (rkCallVoiceRec) {
     try { rkCallVoiceRec.onresult = rkCallVoiceRec.onend = rkCallVoiceRec.onerror = null; rkCallVoiceRec.stop(); } catch (e0) {}
@@ -60311,6 +60625,10 @@ function rkVoiceDialClose() {
 function rkVdSay(txt, interim) {
   var t = rkVdE('rkvd-text');
   if (!t || !txt) return;
+  try { rkVdExStop(); } catch (eS0) {}
+  var m = rkVdE('rkvd-msg');
+  if (m) { m.hidden = true; m.className = 'rkvd-text'; m.textContent = ''; }
+  t.hidden = false;
   t.className = 'rkvd-text on';
   if ('value' in t) { t.value = txt; try { rkVdTyped(t); } catch (eT) {} } else { t.textContent = txt; }
   var L = rkVdE('rk-voicedial');
@@ -60324,6 +60642,9 @@ function rkVdTyped(el) {
     if (b) b.hidden = !v;
     var t = document.getElementById('rkvd-text');
     if (t) t.classList.toggle('on', !!v);
+    /* v549 — 값을 지워 다시 비우면 예시가 이어서 돌고, 값이 있으면 즉시 멈춘다 */
+    if (v) { try { rkVdExStop(); } catch (eX0) {} }
+    else { try { rkVdExStart(); } catch (eX1) {} }
   } catch (e) {}
   return true;
 }
@@ -60354,11 +60675,7 @@ try { window.rkVdTyped = rkVdTyped; window.rkVdKeydown = rkVdKeydown; window.rkV
 /* 못 알아들었을 때 — 바로 대응 안내 + 음성 안내 + 다시 말하기·키패드·상황실 버튼 */
 /* v536(#65966) — 저장되지 않은 이름으로 전화를 걸려 했을 때: 고정 음성 + 1·2·3단계 자막 + 두 버튼 */
 function rkVdNameGuide(name) {
-  var t = rkVdE('rkvd-text');
-  if (t) {
-    t.className = 'rkvd-text fail';
-    t.textContent = '‘' + String(name || '') + '’ 님 번호를 아직 몰라요. 이름으로 걸려면 연락처를 1번 등록해야 합니다.';
-  }
+  try { rkVdBoxMsg('‘' + String(name || '') + '’ 님 번호를 아직 몰라요. 이름으로 걸려면 연락처를 1번 등록해야 합니다.', true); } catch (eMsg) {}
   var st = rkVdE('rkvd-state'); if (st) st.textContent = '지금은 번호로 통화만 가능합니다 · 예) 010-1234-5678';
   var stp = rkVdE('rkvd-steps'); if (stp) stp.hidden = false;
   var ex = rkVdE('rkvd-extra'); if (ex) ex.hidden = false;
@@ -60374,8 +60691,7 @@ function rkVdNoAnswer(said) {
   rkVdFail('“' + s + '” 번호를 찾지 못했어요. “010-1234-5678”처럼 번호를 다시 말씀해 주시거나 아래 버튼으로 바로 걸 수 있어요.');
 }
 function rkVdFail(msg, speakMsg) {
-  var t = rkVdE('rkvd-text');
-  if (t) { t.className = 'rkvd-text fail'; t.textContent = msg; }
+  try { rkVdBoxMsg(msg, true); } catch (eMsg2) {}
   var st = rkVdE('rkvd-state');
   if (st) st.textContent = '아래 버튼으로 바로 이어서 걸 수 있어요.';
   var acts = rkVdE('rkvd-acts'); if (acts) acts.hidden = false;
@@ -60389,6 +60705,7 @@ function rkVdRetry() {
   var ex1 = rkVdE('rkvd-extra'); if (ex1) ex1.hidden = true;
   var t = rkVdE('rkvd-text');
   if (t) { t.className = 'rkvd-text'; if ('value' in t) t.value = ''; else t.innerHTML = '<span class="rkvd-ph">예) “상황실” · “홍길동” · “010-1234-5678”</span>'; }
+  try { rkVdBoxReset(); } catch (eBx1) {}
   try { var gb1 = document.getElementById('rkvd-go'); if (gb1) gb1.hidden = true; } catch (eG1) {}
   var st = rkVdE('rkvd-state'); if (st) st.textContent = '';
   var g = rkVdE('rkvd-guide'); if (g) g.textContent = '듣고 있어요 · 번호 또는 상황실·대표번호를 말씀해 주세요';
@@ -69709,19 +70026,19 @@ window.admAdsPreview = admAdsPreview; window.admAdsPreset = admAdsPreset;
 /* v547 — 7080·카페음악·드라이브 팝송 채널 추가 (실제 HTTP 200 · audio 스트림 확인) */
 var RK_RAD_STATIONS = [
   { id: 'old',  ico: 'radio',  name: '7080 · 추억의 올드팝', sub: 'NPO Radio 5 (네덜란드) · 60~80년대 · MP3', url: 'https://icecast.omroep.nl/radio5-bb-mp3' },
+  /* v549 — 사장님 지적: “라디오 방송메뉴 가요가 없어? 외국전용?” → 한국 가요 5곳을 7080 바로 다음(스크롤 없이 보이는 자리)으로 올리고
+     제목도 한글 중심으로 바꿨다. 주소와 v548 실제 재생 검증(readyState 3~4) 상태는 그대로. */
+  { id: 'bigb', ico: 'radio', name: '한국 가요 · 올드&뉴', sub: 'Big B Radio K-Pop · 옛 가요와 최신 · MP3 192', url: 'https://antares.dribbcast.com/proxy/kpop?mp=/s' },
+  { id: 'kpop24', ico: 'music', name: '한국 최신 가요 · K-POP', sub: 'Only Hits K-Pop · 24시간 최신 가요 · MP3', url: 'https://kpop.onlyhit.us/play' },
+  { id: 'kwave', ico: 'music', name: '한국 가요 · K-WAVE', sub: 'K-Wave Radio · 한국·아시아 가요 · MP3', url: 'https://panel-eu-2.radiocast.net/listen/k-wave-radio-359/radio.mp3' },
+  { id: 'yojos', ico: 'music', name: '한국 음악 · 요조숙남', sub: 'yojosuknam Radio (한국) · 한국 음악 연속 · MP3', url: 'https://stream.yojosuknam.com/live.mp3' },
+  { id: 'atlkr', ico: 'radio', name: '한국어 라디오 · 코리아', sub: 'Atlanta Radio Korea · 한국어 방송·가요 · MP3', url: 'https://s2.radio.co/s481a3f747/listen' },
   { id: 'cafe', ico: 'music',  name: '카페음악 (어쿠스틱·로파이)', sub: 'Radio Paradise Mellow (미국) · AAC', url: 'https://stream.radioparadise.com/mellow-128' },
-  { id: 'pop',  ico: 'music',   name: '드라이브 팝송 (8090 히트)', sub: 'Radio Paradise Main (미국) · MP3', url: 'https://stream.radioparadise.com/mp3-128' },
-  { id: 'drv',  ico: 'car',   name: '드라이브 팝·록', sub: 'Radio Paradise Rock (미국) · AAC', url: 'https://stream.radioparadise.com/rock-128' },
+  { id: 'pop', ico: 'music',   name: '드라이브 팝송 (8090 히트)', sub: 'Radio Paradise Main (미국) · MP3', url: 'https://stream.radioparadise.com/mp3-128' },
+  { id: 'drv', ico: 'car',   name: '드라이브 팝·록', sub: 'Radio Paradise Rock (미국) · AAC', url: 'https://stream.radioparadise.com/rock-128' },
   { id: 'world', ico: 'globe', name: '월드·어쿠스틱', sub: 'Radio Paradise Global (미국) · AAC', url: 'https://stream.radioparadise.com/global-128' },
   { id: 'jazz', ico: 'music',  name: '재즈·라운지', sub: 'Jazz Radio (프랑스) · MP3', url: 'https://jazzradio.ice.infomaniak.ch/jazzradio-high.mp3' },
-  { id: 'cls',  ico: 'music',  name: '클래식', sub: 'Venice Classic Radio (이탈리아) · MP3', url: 'https://uk2.streamingpulse.com/ssl/vcr1' },
-  /* v548 — 팝송만 있으면 안 된다 — 한국 가요·K-POP 채널 추가.
-     아래 5곳은 실제 브라우저 <audio> 재생(readyState 3~4, HTTPS)까지 확인한 주소만 넣었다. */
-  { id: 'kpop24', ico: 'music', name: 'K-POP 24', sub: 'Only Hits K-Pop · 24시간 K-POP · MP3', url: 'https://kpop.onlyhit.us/play' },
-  { id: 'kwave', ico: 'music', name: 'K-WAVE (K-POP)', sub: 'K-Wave Radio · K-POP · 아시아 팝 · MP3', url: 'https://panel-eu-2.radiocast.net/listen/k-wave-radio-359/radio.mp3' },
-  { id: 'bigb', ico: 'radio', name: 'K-POP 올드&뉴 (Big B)', sub: 'Big B Radio K-Pop · MP3 192', url: 'https://antares.dribbcast.com/proxy/kpop?mp=/s' },
-  { id: 'yojos', ico: 'music', name: '한국 음악 · 요조숙남', sub: 'yojosuknam Radio (한국) · 한국 음악 연속 · MP3', url: 'https://stream.yojosuknam.com/live.mp3' },
-  { id: 'atlkr', ico: 'radio', name: '라디오코리아 (한국어 방송)', sub: 'Atlanta Radio Korea · 한국어 방송·가요 · MP3', url: 'https://s2.radio.co/s481a3f747/listen' }
+  { id: 'cls', ico: 'music',  name: '클래식', sub: 'Venice Classic Radio (이탈리아) · MP3', url: 'https://uk2.streamingpulse.com/ssl/vcr1' }
 ];
 var RK_RAD_KR = [
   ['radio', 'KBS 라디오 (콩)', 'onair.kbs.co.kr', 'https://onair.kbs.co.kr/'],
@@ -71545,6 +71862,153 @@ window.rkAdStatusText = rkAdStatusText;
   }
   input#rkvd-text::placeholder { color: #7aa8c8; font-weight: 800; font-size: 15px; letter-spacing: -.3px; }
   input#rkvd-text:focus { border-color: #0ea5e9; box-shadow: 0 0 0 4px rgba(14, 165, 233, .18); }
+  /* ══ v549 — 인식된 번호 칸: 예시가 타자 치듯 돌아가는 움직이는 안내 + 실패 안내 박스 ══ */
+  #rkvd-text[hidden], #rkvd-msg[hidden], .rkvd-ex[hidden] { display: none !important; }
+  #rkvd-msg {
+    width: 100%; box-sizing: border-box; min-height: 62px;
+    margin: 0; padding: 12px 14px; border-radius: 14px;
+    font-size: 14px; font-weight: 800; line-height: 1.5; letter-spacing: -.3px;
+    color: #0c4a6e; text-align: center; word-break: keep-all;
+  }
+  #rkvd-msg.fail {
+    color: #b91c1c; border-color: #fca5a5;
+    background-color: #fff7f7; background-image: linear-gradient(#fff7f7, #fff1f1);
+    box-shadow: 0 0 0 3px rgba(248, 113, 113, .16);
+  }
+  .rkvd-ex {
+    position: absolute; left: 2px; right: 2px; top: 0; height: 62px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 14px; overflow: hidden; pointer-events: none;
+    font-size: 15px; font-weight: 800; letter-spacing: -.35px; line-height: 1.35;
+    color: #0b628f; text-align: center; white-space: nowrap;
+  }
+  .rkvd-ex .rkvd-ex-type { white-space: pre; }
+  .rkvd-ex .rkvd-ex-caret {
+    display: inline-block; width: 2px; height: 16px; margin-left: 3px; vertical-align: -3px;
+    border-radius: 1px; background-image: linear-gradient(#38bdf8, #0284c7);
+    box-shadow: 0 0 4px rgba(14, 165, 233, .45);
+  }
+  .rkvd-ex .rkvd-ex-caret[hidden] { display: none !important; }
+  .rkvd-ex.note { white-space: normal; font-size: 13px; line-height: 1.45; color: #0369a1; }
+  @media (prefers-reduced-motion: reduce) { .rkvd-ex .rkvd-ex-caret { display: none; } }
+  /* v549 — [내 폰 연락처 불러오기] 바로 아래 한 줄 안내 + 액세스 안내 링크 */
+  .rkvd-acc-hint {
+    width: 100%; margin: -2px 0 0; display: flex; flex-direction: column; align-items: center;
+    gap: 3px; font-size: 11.5px; font-weight: 700; line-height: 1.45;
+    color: #4a7289; text-align: center; letter-spacing: -.25px; word-break: keep-all;
+  }
+  .rkvd-acc-hint .ah-l1, .rkvd-acc-hint .ah-l2 {
+    margin: 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 3px 6px;
+  }
+  .rkvd-acc-hint .ah-l2 { color: #0369a1; font-weight: 800; }
+  .rkvd-acc-hint .ah-l2 b { color: #0c4a6e; font-weight: 900; }
+  .rkvd-acc-hint .rk-ico { width: 13px; height: 13px; color: #0284c7; flex: 0 0 auto; }
+  .rkvd-acc-hint[hidden] { display: none !important; }
+  .rkvd-acc-link {
+    flex: 0 0 auto; padding: 2px 9px; border-radius: 999px; border: 1.5px solid #7dd3fc;
+    background-color: #ffffff; color: #0369a1; font-family: inherit;
+    font-size: 11px; font-weight: 900; letter-spacing: -.2px; cursor: pointer;
+  }
+  .rkvd-acc-link:active { transform: translateY(1px); }
+  /* v549 — 연락처 액세스 안내 시트(폰 연락처 선택 창을 못 쓰거나 취소했을 때) */
+  .rkacc-sheet {
+    position: fixed; inset: 0; z-index: 2147483200;
+    display: flex; align-items: flex-end; justify-content: center;
+    background-color: rgba(8, 47, 73, .42);
+  }
+  .rkacc-sheet[hidden] { display: none !important; }
+  .rkacc-card {
+    width: 100%; max-width: 480px; max-height: 90dvh; overflow-y: auto;
+    padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    border-radius: 22px 22px 0 0; background-color: #ffffff;
+    background-image: linear-gradient(#ffffff, #f5fbff);
+    box-shadow: 0 -10px 30px rgba(2, 132, 199, .22);
+  }
+  .rkacc-head { display: flex; align-items: center; gap: 8px; }
+  .rkacc-head h3 { flex: 1 1 auto; margin: 0; font-size: 16px; font-weight: 900; letter-spacing: -.45px; color: #0c4a6e; }
+  .rkacc-head .rk-ico { width: 17px; height: 17px; color: #0284c7; flex: 0 0 auto; }
+  .rkacc-x {
+    flex: 0 0 auto; width: 34px; height: 34px; border: 1.5px solid #7dd3fc; border-radius: 50%;
+    background-color: #ffffff; color: #0369a1; cursor: pointer; display: inline-flex;
+    align-items: center; justify-content: center;
+  }
+  .rkacc-x:active { transform: translateY(1px); }
+  .rkacc-lead { margin: 8px 0 10px; font-size: 12.5px; font-weight: 700; line-height: 1.55; color: #33566b; word-break: keep-all; }
+  .rkacc-lead b { color: #0369a1; }
+  .rkacc-tip {
+    display: flex; align-items: flex-start; gap: 6px; margin: 0 0 10px; padding: 10px 12px;
+    border-radius: 12px; border: 1.5px solid #fdba74; background-color: #fff7ed;
+    background-image: linear-gradient(180deg, #fff7ed, #ffedd5);
+    font-size: 12.2px; font-weight: 800; line-height: 1.5; color: #9a3412; text-align: left; word-break: keep-all;
+  }
+  .rkacc-tip .rk-ico { color: #ea580c; flex: 0 0 auto; margin-top: 1px; }
+  .rkacc-tip b { color: #7c2d12; font-weight: 900; }
+  .rkacc-step {
+    margin: 0 0 8px; padding: 11px 12px; border: 1.5px solid #bae6fd; border-radius: 13px;
+    background-color: #fbfeff; background-image: linear-gradient(#ffffff, #f7fdff); text-align: left;
+  }
+  .rkacc-step > b { display: block; font-size: 12.8px; font-weight: 900; color: #0c4a6e; letter-spacing: -.3px; }
+  .rkacc-step > b i {
+    display: inline-block; min-width: 18px; height: 18px; margin-right: 6px; padding: 0 5px;
+    border-radius: 6px; background-color: #e0f2fe; color: #0369a1;
+    font-style: normal; font-size: 11px; font-weight: 900; line-height: 18px; text-align: center;
+  }
+  .rkacc-step p { margin: 4px 0 8px; font-size: 12px; font-weight: 700; line-height: 1.5; color: #3f5f72; word-break: keep-all; }
+  .rkacc-act {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    width: 100%; padding: 11px; border: 1.5px solid #0369a1; border-radius: 11px;
+    background-image: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff;
+    font-family: inherit; font-size: 12.8px; font-weight: 900; letter-spacing: -.3px; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, .22);
+  }
+  .rkacc-act .rk-ico { color: #ffffff; flex: 0 0 auto; }
+  .rkacc-act.vb {
+    background-image: linear-gradient(#ffffff, #f0f9ff); color: #0369a1;
+    box-shadow: 0 3px 10px rgba(2, 132, 199, .1);
+  }
+  .rkacc-act.vb .rk-ico { color: #0284c7; }
+  .rkacc-act:active { transform: translateY(1px); }
+  .rkacc-add { display: grid; grid-template-columns: 1fr 1fr auto; gap: 5px; }
+  .rkacc-add input {
+    min-width: 0; padding: 9px 8px; border: 1.5px solid #7dd3fc; border-radius: 10px;
+    font-family: inherit; font-size: 12.5px; font-weight: 700; color: #0f172a; background-color: #ffffff;
+  }
+  .rkacc-add input::placeholder { color: #7aa8c8; font-weight: 700; font-size: 11.5px; }
+  .rkacc-add input:focus { outline: none; border-color: #0ea5e9; box-shadow: 0 0 0 3px rgba(14, 165, 233, .16); }
+  .rkacc-save {
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+    padding: 9px 11px; border: 0; border-radius: 10px; color: #ffffff;
+    background-image: linear-gradient(135deg, #34d399, #059669);
+    font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer; white-space: nowrap;
+  }
+  .rkacc-save:active { transform: translateY(1px); }
+  .rkacc-state { margin: 6px 0 0; min-height: 0; font-size: 11.5px; font-weight: 800; color: #0284c7; text-align: center; }
+  .rkacc-state:empty { display: none; }
+  .rkacc-note {
+    display: flex; align-items: flex-start; gap: 6px; margin: 4px 0 8px; padding: 10px 12px;
+    border-radius: 12px; border: 1px solid #bfdbfe; background-color: #eff6ff;
+    background-image: linear-gradient(180deg, #eff6ff, #e0f2fe);
+    font-size: 12px; font-weight: 800; line-height: 1.5; color: #1e40af; text-align: left; word-break: keep-all;
+  }
+  .rkacc-note .rk-ico { color: #1d4ed8; flex: 0 0 auto; margin-top: 1px; }
+  .rkacc-path {
+    margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; border: 1px dashed #93c5fd;
+    background-color: #f8fcff; font-size: 11.5px; font-weight: 700; line-height: 1.6; color: #33566b; text-align: left;
+  }
+  .rkacc-path > b { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 900; color: #0c4a6e; }
+  .rkacc-path > b .rk-ico { color: #0284c7; }
+  .rkacc-path > div { margin-top: 4px; word-break: keep-all; }
+  .rkacc-path > div i {
+    display: inline-block; min-width: 30px; margin-right: 5px; padding: 0 5px; border-radius: 6px;
+    background-color: #e0f2fe; color: #0369a1; font-style: normal; font-size: 10.5px; font-weight: 900; text-align: center;
+  }
+  .rkacc-safe { display: flex; align-items: center; gap: 5px; margin: 0 0 10px; font-size: 11px; font-weight: 800; color: #4a7289; }
+  .rkacc-safe .rk-ico { color: #059669; flex: 0 0 auto; }
+  .rkacc-close {
+    width: 100%; padding: 13px; border: 1.5px solid #7dd3fc; border-radius: 13px;
+    background-color: #ffffff; color: #0369a1; font-family: inherit; font-size: 14px; font-weight: 900; cursor: pointer;
+  }
+  .rkacc-close:active { transform: translateY(1px); }
   .rkvd-go {
     display: flex; align-items: center; justify-content: center; gap: 7px;
     width: 100%; margin: 8px 0 0; padding: 13px;
