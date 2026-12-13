@@ -3086,6 +3086,69 @@
       linear-gradient(180deg, #fff6f8 0%, #fdebf1 100%);
   }
   body:not(.booting) #rk-boot-veil { display: none; }
+  /* v548 — 가로 한 줄 음성 볼륨(0 · 50 · 100). 말로 다한다 막대 바로 아래·입력창 바로 위 */
+  .rk-vol-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin: 0 0 7px;
+    padding: 6px 11px 5px;
+    border-radius: 13px;
+    background-color: #fff;
+    background-image: linear-gradient(#fff, #f8fcff);
+    border: 1.4px solid #dbeafe;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, .07);
+  }
+  .rk-vol-row .rk-vol-ic { flex: 0 0 auto; width: 16px; height: 16px; color: #0284c7; display: block; }
+  .rk-vol-row .rk-vol-mid { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .rk-vol-row .rk-vol-range {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 16px;
+    margin: 0;
+    border-radius: 999px;
+    outline: none;
+    background: transparent;
+  }
+  .rk-vol-row .rk-vol-range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38bdf8 0%, #0284c7 var(--rk-vol-fill, 100%), #e2e8f0 var(--rk-vol-fill, 100%), #e2e8f0 100%);
+  }
+  .rk-vol-row .rk-vol-range::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38bdf8 0%, #0284c7 var(--rk-vol-fill, 100%), #e2e8f0 var(--rk-vol-fill, 100%), #e2e8f0 100%);
+  }
+  .rk-vol-row .rk-vol-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px; height: 16px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background-color: #fff;
+    border: 2.5px solid #0ea5e9;
+    box-shadow: 0 1px 5px rgba(2, 132, 199, .38);
+    cursor: pointer;
+  }
+  .rk-vol-row .rk-vol-range::-moz-range-thumb {
+    width: 13px; height: 13px; border-radius: 50%; background: #fff; border: 2.5px solid #0ea5e9;
+  }
+  .rk-vol-row .rk-vol-ticks {
+    display: flex; justify-content: space-between;
+    padding: 0 1px;
+    font-size: 8.5px; font-weight: 800; color: #94a3b8; line-height: 1; pointer-events: none;
+  }
+  .rk-vol-row .rk-vol-ticks i { font-style: normal; }
+  .rk-vol-row .rk-vol-pct {
+    flex: 0 0 auto; min-width: 40px; text-align: right;
+    font-size: 12px; font-weight: 900; color: #0369a1; letter-spacing: -.3px;
+  }
+  .rk-vol-row.muted .rk-vol-pct { color: #b91c1c; }
+  .rk-vol-row.muted .rk-vol-range { background: linear-gradient(90deg, #fecaca 0%, #ef4444 100%); }
   /* 2026-12-07 사장님 지시(#21883·#21895) — 남녀 모두 우산, 비 | 눈 다 맞지 않게 큼직하게 */
   .love-wrap .acc-umb { left: -9px; bottom: 15px; width: 40px; height: 30px; }
   .love-wrap .acc-hat { left: 0; bottom: 18px; width: 22px; height: 9px; }
@@ -16248,6 +16311,15 @@
       <div class="bub ai hello"><div class="hello-rot"><div class="hello-pane on center"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div></div></div>
     </div>
 
+    <!-- ══ v548 — 채팅 줄풍선 글자 크기: 작게 14 · 보통 17 · 크게 20 (사람마다 보이는 크기가 달라서 고를 수 있게).
+         채팅창에서만 보이고, 누르면 즉시 바뀌고 이 폰에 기억된다. ══ -->
+    <div class="rk-fs-row" id="rk-fs-row" role="group" aria-label="채팅 줄풍선 글자 크기">
+      <span class="rk-fs-lb">글자 크기</span>
+      <button type="button" class="rk-fs-btn" data-rkfs="small" onclick="return rkChatFsPick(event,this)">작게</button>
+      <button type="button" class="rk-fs-btn on" data-rkfs="normal" onclick="return rkChatFsPick(event,this)">보통</button>
+      <button type="button" class="rk-fs-btn" data-rkfs="large" onclick="return rkChatFsPick(event,this)">크게</button>
+    </div>
+
     <!-- v44(#23644 #23657) — 글쓰기 전 가운데 네모 풍선: 상단 왼쪽 커서에서 바로 입력,
          아래 입력창과 같은 글을 실시간으로 주고받는다(어느 쪽 보내기든 같은 길로 전송) -->
     <div class="compose" id="v-compose">
@@ -16313,6 +16385,17 @@
         </div>
       </div>
     </div>
+    </div>
+
+    <!-- ══ v548 — 가로 한 줄 음성 볼륨 (0 · 50 · 100) — '말로 다한다' 막대 바로 아래 · 입력창 바로 위.
+         첫 화면 · 채팅창 · 키보드(글쓰기) 화면 모두 같은 자리이고, 위 - 100% + 알약 · 음성 전체화면과 즉시 동기화된다. ══ -->
+    <div class="rk-vol-row" id="rk-vol-row-main" role="group" aria-label="음성 안내 볼륨 0~100%">
+      <svg class="rk-vol-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9.3h3.1L12 5.4v13.2L7.1 14.7H4z" fill="currentColor" fill-opacity=".14"/><path d="M15.4 9a4.4 4.4 0 0 1 0 6"/><path d="M18 6.5a8.2 8.2 0 0 1 0 11"/></svg>
+      <div class="rk-vol-mid">
+        <input class="rk-vol-range" id="rk-vol-range-main" type="range" min="0" max="100" step="5" value="100" aria-label="음성 안내 볼륨 조절 — 0에서 100퍼센트" oninput="rkVolRowSet(this)" onchange="rkVolRowSet(this)">
+        <span class="rk-vol-ticks" aria-hidden="true"><i>0</i><i>50</i><i>100</i></span>
+      </div>
+      <span class="rk-vol-pct" id="rk-vol-pct-main" aria-hidden="true">100%</span>
     </div>
 
     <div class="ask-box" id="ask-box">
@@ -16430,6 +16513,8 @@
               <li><b>앱을 열면 첫 화면이 한 번에</b> — 예전에는 화면이 위에서부터 하나씩 그려지며 잠깐 반투명 잔상처럼 비쳤습니다. 이제는 첫 화면이 다 준비된 다음 <b>한 번에</b> 나타나고, 그 전까지는 앱 배경색만 보입니다.</li>
               <li><b>모드를 고르면 바로 듣기</b> — 일상모드 · 견인차모드를 고르면 인사말이 끝나기를 기다리지 않고 <b>곧바로 마이크가 켜지고 "듣고 있어요"</b>로 바뀝니다. 한 번 더 누를 필요가 없습니다.</li>
               <li><b>전화 안내 문구 통일</b> — 번호를 알아듣고 자동으로 전화를 거는 경우 답변도 <b>"바로 전화를 겁니다."</b>로 같게 맞췄습니다.</li>
+              <li><b>가로 음성 볼륨 막대</b> — 파란 <b>실시간 반응형 이제 말로 다한다</b> 막대 아래에 <b>0 · 50 · 100</b> 가로 슬라이더가 생겼습니다. 첫 화면 · 채팅창 · 키보드(글쓰기) 화면 · 음성 대화 화면 어디서 밀어도 위 <b>- 100% +</b> 알약과 같은 값으로 바로 맞춰집니다.</li>
+              <li><b>채팅 글자 크기 고르기</b> — 채팅창 아래 <b>글자 크기 [작게 · 보통 · 크게]</b> 버튼으로 말풍선 글씨를 바꿉니다(작게 14 · 보통 17 · 크게 20). 고른 값은 이 폰에 기억되어 다음에 열어도 그대로입니다.</li>
               <li><b>저장된 대화 정리</b> — 앱을 다시 열었을 때 예전 대화가 복원되어도 그림문자(이모지)가 남지 않습니다.</li>
             </ul>
           </div>
@@ -31678,10 +31763,12 @@ function rkPaintVoiceWave(nv) {
         bars[i].style.opacity = muted ? '.28' : '';
       }
     }
+    /* v548 — 가로 볼륨 막대도 같은 값으로 맞춘다(알약 ± · 음성 화면 · 슬라이더 양방향) */
+    try { if (typeof rkVolRowPaint === 'function') rkVolRowPaint(nv); } catch (eRv) {}
   } catch (e) {}
 }
 function rkSetVoiceVol(v) {
-  var nv = Math.max(0, Math.min(1, Math.round(Number(v) * 10) / 10));   /* v547 — 0(무음)~100(최대) */
+  var nv = Math.max(0, Math.min(1, Math.round(Number(v) * 20) / 20));   /* v548 — 0(무음)~100(최대), 5% 단위(가로 슬라이더) */
   try { localStorage.setItem('rekka_voice_vol', String(nv)); } catch (e) {}
   window._rkVoiceMuted = false;
   try { localStorage.setItem('rekka_voice_mute', '0'); } catch (eM) {}   /* 볼륨을 직접 맞추면 음소거 해제 */
@@ -31694,6 +31781,73 @@ function rkSetVoiceVol(v) {
 function rkVoiceVolStep(delta) {
   return rkSetVoiceVol(rkVoiceLevel() + (Number(delta) || 0) * 0.1);
 }
+/* ══ v548 — 가로 한 줄 음성 볼륨 (0 · 50 · 100) ══
+   첫 화면 · 채팅창 · 음성 전체화면의 슬라이더와 위쪽 [- 100% +] 알약이 모두 같은 값을 본다. */
+function rkVolRowFill(r) {
+  try {
+    var v = parseFloat(r.value);
+    if (!isFinite(v)) v = 100;
+    r.style.setProperty('--rk-vol-fill', Math.max(0, Math.min(100, v)) + '%');
+  } catch (e) {}
+}
+function rkVolRowPaint(nv) {
+  try {
+    var muted = false;
+    try { muted = (typeof rkVoiceMuted === 'function') && rkVoiceMuted(); } catch (e0) {}
+    var lv = (typeof nv === 'number' && isFinite(nv)) ? nv : rkVoiceLevel();
+    var pct = Math.round(lv * 100);
+    if (!isFinite(pct)) pct = 100;
+    pct = Math.max(0, Math.min(100, pct));
+    var rows = document.querySelectorAll('.rk-vol-row');
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var r = row.querySelector('.rk-vol-range');
+      if (r && !row.__voldrag) { r.value = String(pct); rkVolRowFill(r); }
+      var t = row.querySelector('.rk-vol-pct');
+      if (t) t.textContent = muted ? 'OFF' : pct + '%';
+      if (row.classList) row.classList.toggle('muted', !!muted);
+    }
+  } catch (e) {}
+}
+function rkVolRowSet(el) {
+  try {
+    var v = parseFloat(el && el.value);
+    if (!isFinite(v)) return;
+    rkSetVoiceVol(v / 100);       /* 저장 + GainNode + 알약·파장까지 즉시 반영 */
+    rkVolRowFill(el);
+    var row = el.closest ? el.closest('.rk-vol-row') : null;
+    var t = row ? row.querySelector('.rk-vol-pct') : null;
+    if (t) t.textContent = Math.round(v) + '%';
+  } catch (e) {}
+}
+try { window.rkVolRowSet = rkVolRowSet; window.rkVolRowPaint = rkVolRowPaint; } catch (eVR) {}
+(function () {
+  function wire() {
+    try {
+      var rs = document.querySelectorAll('.rk-vol-range');
+      for (var i = 0; i < rs.length; i++) {
+        var r = rs[i];
+        if (r.getAttribute('data-volwired')) continue;
+        r.setAttribute('data-volwired', '1');
+        var setDrag = function (on) {
+          var row = this.closest ? this.closest('.rk-vol-row') : null;
+          if (row) row.__voldrag = !!on;
+        };
+        r.addEventListener('pointerdown', function () { setDrag.call(this, true); });
+        r.addEventListener('pointerup', function () { setDrag.call(this, false); rkVolRowSet(this); });
+        r.addEventListener('pointercancel', function () { setDrag.call(this, false); });
+        r.addEventListener('change', function () { setDrag.call(this, false); });
+        r.addEventListener('touchstart', function () { setDrag.call(this, true); }, {passive: true});
+        r.addEventListener('touchend', function () { setDrag.call(this, false); rkVolRowSet(this); }, {passive: true});
+        rkVolRowFill(r);
+      }
+      rkVolRowPaint();
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+  try { window.addEventListener('load', wire); } catch (e) {}
+})();
 try {
   document.addEventListener('DOMContentLoaded', function () {
     rkPaintVoiceWave(rkVoiceLevel());
@@ -70441,6 +70595,14 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     </button>
     <div class="vs-status" id="vs-status" role="status" aria-live="polite">대기 중이에요</div>
     <p class="vs-tip" id="vs-tip">이퀼라이저를 누르면 말하기 시작합니다</p>
+    <div class="rk-vol-row" id="rk-vol-row-vs" role="group" aria-label="음성 안내 볼륨 0~100%">
+      <svg class="rk-vol-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9.3h3.1L12 5.4v13.2L7.1 14.7H4z" fill="currentColor" fill-opacity=".14"/><path d="M15.4 9a4.4 4.4 0 0 1 0 6"/><path d="M18 6.5a8.2 8.2 0 0 1 0 11"/></svg>
+      <div class="rk-vol-mid">
+        <input class="rk-vol-range" id="rk-vol-range-vs" type="range" min="0" max="100" step="5" value="100" aria-label="음성 안내 볼륨 조절 — 0에서 100퍼센트" oninput="rkVolRowSet(this)" onchange="rkVolRowSet(this)">
+        <span class="rk-vol-ticks" aria-hidden="true"><i>0</i><i>50</i><i>100</i></span>
+      </div>
+      <span class="rk-vol-pct" id="rk-vol-pct-vs" aria-hidden="true">100%</span>
+    </div>
   </div>
 </div>
 <script>
@@ -70992,5 +71154,91 @@ window.rkAdStatusText = rkAdStatusText;
   #v-log .bub.user + .bub.ai, #v-log .bub.me + .bub.ai { margin-top: 8px; }
   @media (max-width: 380px) { #v-log .bub { font-size: 15.5px; padding: 13px 15px; } }
 </style>
+<style>
+  /* ══ v548 — 채팅 줄풍선 글자 크기 (작게 14 · 보통 17 · 크게 20) ══
+     채팅창에서만 보이는 작은 알약 3개. 폭 393px 에서 줄 하나를 넘지 않게 오른쪽 정렬한다. */
+  .rk-fs-row {
+    display: none;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    margin: 3px 0 6px;
+    flex-wrap: nowrap;
+  }
+  body.chatting .rk-fs-row { display: flex; }
+  .rk-fs-row .rk-fs-lb { font-size: 10.5px; font-weight: 800; color: #64748b; margin-right: 1px; }
+  .rk-fs-row .rk-fs-btn {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1.3px solid #dbeafe;
+    background-color: #fff;
+    background-image: linear-gradient(#fff, #f8fcff);
+    color: #0369a1;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1.15;
+    cursor: pointer;
+  }
+  .rk-fs-row .rk-fs-btn.on {
+    background-image: linear-gradient(135deg, #0ea5e9, #0284c7);
+    border-color: #0284c7;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, .26);
+  }
+  /* 고른 크기를 말풍선 전체(질문·답변·버튼 글씨)에 적용 — 넘치지 않게 줄간격·줄바꿈도 함께 맞춘다 */
+  #v-log { --rk-fs: 17px; }
+  #v-log[data-rkfs="small"] { --rk-fs: 14px; }
+  #v-log[data-rkfs="normal"] { --rk-fs: 17px; }
+  #v-log[data-rkfs="large"] { --rk-fs: 20px; }
+  #v-log .bub,
+  #v-log .bub.ai,
+  #v-log .bub.me,
+  #v-log .bub.user {
+    font-size: var(--rk-fs);
+    line-height: 1.62;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  #v-log[data-rkfs="small"] .bub { padding: 12px 15px; }
+  #v-log[data-rkfs="large"] .bub { padding: 16px 17px; line-height: 1.55; }
+</style>
+<script>
+/* ══ v548 — 채팅 줄풍선 글자 크기 기억: 이 폰에서 고른 값을 저장하고 다음에 그대로 불러온다 ══ */
+(function () {
+  var KEY = 'rk-chat-fs';
+  var OKS = {small: 1, normal: 1, large: 1};
+  function apply(v) {
+    if (!OKS[v]) v = 'normal';
+    try {
+      var log = document.getElementById('v-log');
+      if (log) log.setAttribute('data-rkfs', v);
+    } catch (e) {}
+    try {
+      var bs = document.querySelectorAll('.rk-fs-btn');
+      for (var i = 0; i < bs.length; i++) {
+        var on = bs[i].getAttribute('data-rkfs') === v;
+        bs[i].classList.toggle('on', on);
+        bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    } catch (e2) {}
+  }
+  window.rkChatFsPick = function (ev, el) {
+    try { if (ev) { ev.preventDefault(); ev.stopPropagation(); } } catch (e) {}
+    var v = el ? el.getAttribute('data-rkfs') : 'normal';
+    if (!OKS[v]) v = 'normal';
+    apply(v);
+    try { localStorage.setItem(KEY, v); } catch (e3) {}
+    return false;
+  };
+  function boot() {
+    var v = 'normal';
+    try { v = localStorage.getItem(KEY) || 'normal'; } catch (e) {}
+    apply(v);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
 </body>
 </html>
