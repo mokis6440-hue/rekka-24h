@@ -70375,20 +70375,26 @@ function rkCmapPaint() {
         iconSize: [size, size], iconAnchor: [anc, anc]
       })
     });
-    mk.on('click', (function (idx) {
-      return function () {
-        try {
-          rkCctvPlay(idx);
-          var sh = document.getElementById('cctv-sheet'), pl = document.getElementById('cctv-player');
-          if (sh && pl && !pl.hidden) {
-            var card = sh.querySelector('.rg-card');
-            if (card) card.scrollTo({ top: Math.max(0, pl.offsetTop - 10), behavior: 'smooth' });
-          }
-        } catch (eC) {}
-        return false;
-      };
-    })(i));
+    mk.on('click', (function (idx) { return function () { rkCmapPinTap(idx); return false; }; })(i));
     mk.addTo(rkCmap.pins);
+    /* 손가락 탭: 지도 끌기(touchstart preventDefault) 뒤에도 확실히 눌리도록 핀 요소에 직접 건다 */
+    (function (idx) {
+      var el = mk.getElement();
+      if (!el || el.__rkTap) return;
+      el.__rkTap = 1;
+      var sx = 0, sy = 0;
+      el.addEventListener('touchstart', function (e) {
+        var t = e.touches && e.touches[0];
+        if (t) { sx = t.clientX; sy = t.clientY; }
+      }, { passive: true });
+      el.addEventListener('touchend', function (e) {
+        var t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        if (Math.abs(t.clientX - sx) > 12 || Math.abs(t.clientY - sy) > 12) return;   /* 끌기·핀치면 무시 */
+        try { e.preventDefault(); } catch (eP) {}
+        rkCmapPinTap(idx);
+      }, { passive: false });
+    })(i);
     pts.push([la, ln]);
   }
   var h = rkCctvHere();
@@ -70400,6 +70406,17 @@ function rkCmapPaint() {
     }).addTo(m);
   }
   rkCmapFit(false);
+}
+function rkCmapPinTap(i) {
+  try {
+    rkCctvPlay(i);
+    var sh = document.getElementById('cctv-sheet'), pl = document.getElementById('cctv-player');
+    if (sh && pl && !pl.hidden) {
+      var card = sh.querySelector('.rg-card');
+      if (card) card.scrollTo({ top: Math.max(0, pl.offsetTop - 10), behavior: 'smooth' });
+    }
+  } catch (eC) {}
+  return false;
 }
 function rkCmapFit(force) {
   var m = rkCmap.map;
