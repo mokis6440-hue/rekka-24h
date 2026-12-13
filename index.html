@@ -21284,7 +21284,7 @@ function bfgFeedback() {
     <p class="rg-sub"><b>설명서</b>를 먼저 보고, 준비되면 <b>[바로가기 실행]</b>을 누르세요. 바로 CCTV 창이 열립니다.</p>
 
     <span class="rcg-sec"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>설명서 — 이렇게 쓰면 됩니다</span>
-    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg></span><span class="rcg-tx"><b>실시간 시청</b><i>내 위치·찾는 지역 주변 고속도로·국도 CCTV를 가까운 순 20곳으로 보여 주고, 가장 가까운 영상을 바로 재생합니다.</i></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg></span><span class="rcg-tx"><b>실시간 시청</b><i>내 위치·찾는 지역 주변 고속도로·국도 CCTV를 가까운 순 <b>기본 20곳</b>으로 보여 주고 가장 가까운 영상을 바로 재생합니다. 지도를 옮기면 <b>[이 지역 CCTV 더 보기]</b>로 <b>최대 60곳</b>까지 넓혀 불러옵니다.</i></span></div>
     <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg></span><span class="rcg-tx"><b>24시간 끊기지 않는 시청</b><i>90초마다 영상 주소를 새로 받아 이어 붙이고, 영상이 멈추면 스스로 다시 연결합니다.</i></span></div>
     <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg></span><span class="rcg-tx"><b>터치 전체화면</b><i>영상 화면을 누르면 전체화면으로 커지고, 오른쪽 위 <b>X</b>로 원래 크기로 돌아옵니다.</i></span></div>
     <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-swipe"/></svg></span><span class="rcg-tx"><b>좌우 스와이프로 이전·다음 CCTV</b><i>영상 화면(전체화면 포함)에서 <b>왼쪽으로 밀면 다음</b>, <b>오른쪽으로 밀면 이전</b> CCTV로 넘어갑니다. <b>[영상 끄기]</b>를 누르면 재생·녹화를 멈추고 플레이어만 닫습니다(이전 영상 닫기).</i></span></div>
@@ -70684,7 +70684,7 @@ function rkCctvSwipeBind() {
 }
 try { document.addEventListener('DOMContentLoaded', function () { try { rkCctvSwipeBind(); } catch (e0) {} }); } catch (e1) {}
 /* ══ v577 — 주변 CCTV 지도 (네이버 지도 CCTV 화면처럼) ══════════════════════
-   · rkCctv.items(주변 CCTV 20곳, 위도·경도 보유)를 카메라 핀으로 띄운다.
+   · rkCctv.items(주변 CCTV 기본 20곳 · 더 보기로 최대 60곳, 위도·경도 보유)를 카메라 핀으로 띄운다.
    · 핀을 누르면 rkCctvPlay(i) → 그 CCTV 영상이 바로 재생. 재생 중인 핀은 빨강으로 커진다.
    · 목록·좌우 스와이프·관심 CCTV로 영상을 바꿔도 지도 강조 핀이 따라간다(rkCctvStartSource → rkCmapSel).
    · 지도 종류: 일반(OSM) · 위성(Esri World Imagery + 지명) · 지형(OpenTopoMap) · 교통정보(실시간 소통 WMS).
