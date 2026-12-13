@@ -23740,6 +23740,7 @@ function rkCmdRun(kind) {
   /* v556 — "매송 부근 CCTV 열어줘" — 지역 이름을 좌표로 바꿔 CCTV 창을 열고 가장 가까운 영상을 바로 재생 */
   if (String(kind).indexOf('cctv:') === 0) {
     var cq = String(kind).slice(5);
+    if (cq.indexOf('place:') === 0) cq = cq.slice(6);
     if (!cq || cq === 'open') {
       try { rkCctvOpen({}); } catch (eCv1) {}
       try { setToast('주변 도로 CCTV를 열었습니다 — 가장 가까운 영상이 바로 재생됩니다.'); } catch (eCv2) {}
