@@ -76297,6 +76297,7 @@ function rkReadStop() {
     }
   } catch (e) {}
   try { rkBgmDuck('tts', false); } catch (e) {}
+  try { if (typeof rkRtAudio !== 'undefined' && rkRtAudio && rkRead.rtVol != null) { rkRtAudio.volume = rkRead.rtVol; rkRead.rtVol = null; } } catch (eRt2) {}
   try { rkHfSpeakEnd(); } catch (e) {}
   rkReadPaint(false);
   return was;
@@ -76315,6 +76316,8 @@ function rkReadStart(sid) {
   rkRead.on = true;
   rkRead.booting = true;
   try { stopSpeaking(); } catch (e) {}
+  /* 실시간 음성 대화가 켜져 있어도 설명서를 읽는 동안은 그 목소리를 잠시 낮춘다(겹쳐 들리지 않게) */
+  try { if (typeof rkRtAudio !== 'undefined' && rkRtAudio) { rkRead.rtVol = rkRtAudio.volume; rkRtAudio.volume = 0; } } catch (eRt) {}
   try { rkSpeakMark(600000); } catch (e) {}
   try { rkBgmDuck('tts', true); } catch (e) {}
   try { rkHfSpeakBegin(); } catch (e) {}
