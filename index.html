@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v576 (2026-12-14)
+<!-- 렉카연대 24시 고객 앱 — v577 (2026-12-14)
+     · (v577) 주변 CCTV 지도(#77140 #77145 #77158 #77163) — 네이버 지도 CCTV 화면처럼 지도 위에
+       주변 카메라 20곳을 핀으로 띄우고, 핀을 누르면 그 CCTV 영상이 바로 재생된다(재생 중 핀은 빨강).
+       목록·좌우 스와이프·관심 CCTV로 영상을 바꿔도 강조 핀이 따라가고, 손가락으로 확대·이동,
+       오른쪽 [+][−][현재 위치] 버튼, 지도 접기까지. 지도 종류는 일반·위성·지형·교통정보 4단.
+       교통정보는 도시교통정보센터(UTIC) 실시간 소통 색상(원활·서행·정체)을 3분마다 새로 얹는다.
      · (v576) 시간대(낮·노을·밤)·날씨(비·눈) 배경을 '첫 화면(메인 대화창) 전체'로 넓혔다 —
        밤에는 화면 틀(.page)을 밤하늘로 열어 별빛·눈송이·빗줄기가 화면 끝까지 또렷하게 보이고
        (v574에서는 흰 판이 불투명해 바깥 테두리에만 살짝 비쳤다), 낮 비·눈은 판을 한 톤 가라앉혔다.
@@ -15751,6 +15756,98 @@
     font-size: 11.5px; font-weight: 800; letter-spacing: -.25px; word-break: keep-all; color: #be123c;
   }
   .cctv-vhint[hidden] { display: none !important; }
+  /* ══ v577 — 주변 CCTV 지도: 카메라 핀 · 일반/위성/지형/교통정보 · 손가락 확대·이동 ══
+     · 네이버 지도 CCTV 화면처럼 지도 위 카메라 핀을 누르면 그 CCTV 영상이 바로 재생된다
+     · 지도는 영상 아래·목록 위에 220~250px 로 끼워 넣고 [지도 접기]로 한 번에 접는다 */
+  .cctv-mapbox { display: flex; flex-direction: column; gap: 6px; }
+  .cctv-maptabs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 3px;
+    border: 1.5px solid #cbd5e1; border-radius: 12px;
+    background-color: #f1f5f9; background-image: linear-gradient(#f8fafc, #eef2f7);
+  }
+  .cctv-maptab {
+    height: 30px; padding: 0 2px; border: 0; border-radius: 9px; background: transparent;
+    color: #475569; font-family: inherit; font-size: 12px; font-weight: 900; letter-spacing: -.3px;
+    line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .cctv-maptab.on {
+    background-color: #0284c7; background-image: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+    color: #ffffff; box-shadow: 0 2px 8px rgba(2, 132, 199, .34);
+  }
+  .cctv-maptab.on[data-layer="traffic"] {
+    background-color: #dc2626; background-image: linear-gradient(135deg, #fb923c 0%, #dc2626 100%);
+    box-shadow: 0 2px 8px rgba(220, 38, 38, .32);
+  }
+  .cctv-maptab:active { transform: translateY(1px); }
+  .cctv-map {
+    position: relative; width: 100%; height: 230px; border-radius: 14px; overflow: hidden;
+    border: 1.5px solid #bae6fd; background-color: #dbeafe;
+    background-image: linear-gradient(160deg, #e0f2fe 0%, #dbeafe 100%);
+    touch-action: none; -webkit-user-select: none; user-select: none; cursor: grab;
+  }
+  .cctv-map:active { cursor: grabbing; }
+  .cctv-map .leaflet-container { background: transparent; font-family: inherit; }
+  .cctv-map .leaflet-control-attribution { display: none; }
+  .cctv-mapmsg {
+    position: absolute; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center;
+    padding: 16px; text-align: center; font-size: 11.5px; font-weight: 800; line-height: 1.5;
+    color: #0369a1; word-break: keep-all; pointer-events: none;
+  }
+  .cctv-mapmsg[hidden] { display: none !important; }
+  .cctv-mapctl { position: absolute; right: 7px; top: 7px; z-index: 820; display: flex; flex-direction: column; gap: 4px; }
+  .cctv-mapbtn {
+    width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid #bae6fd; border-radius: 9px; background-color: #ffffff; background-image: linear-gradient(#ffffff, #f1f9ff);
+    color: #0369a1; font-family: inherit; font-size: 16px; font-weight: 900; line-height: 1;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: 0 2px 7px rgba(2, 20, 36, .18);
+  }
+  .cctv-mapbtn .rk-ico { width: 15px; height: 15px; }
+  .cctv-mapbtn:active { transform: translateY(1px); background-image: linear-gradient(#e0f2fe, #bae6fd); }
+  .cctv-maplegend {
+    position: absolute; left: 7px; bottom: 7px; z-index: 820; display: flex; align-items: center; gap: 7px;
+    padding: 4px 8px; border-radius: 8px; background: rgba(255, 255, 255, .93);
+    border: 1px solid #e2e8f0; box-shadow: 0 1px 5px rgba(2, 20, 36, .16);
+    font-size: 9.5px; font-weight: 900; letter-spacing: -.2px; color: #334155;
+  }
+  .cctv-maplegend span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .cctv-maplegend i { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
+  .cctv-mapfoot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 2px; }
+  .cctv-mapfoot span { min-width: 0; font-size: 9.5px; font-weight: 700; color: #94a3b8; letter-spacing: -.15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cctv-mapfold {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; padding: 4px 9px;
+    border: 1px solid #cbd5e1; border-radius: 8px; background-image: linear-gradient(#ffffff, #f8fafc);
+    color: #475569; font-family: inherit; font-size: 10.5px; font-weight: 900; letter-spacing: -.2px;
+    line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .cctv-mapfold .rk-ico { width: 10px; height: 10px; transition: transform .18s ease; }
+  .cctv-mapbox.fold .cctv-mapfold .rk-ico { transform: rotate(180deg); }
+  /* 지도 핀 — 흰 바탕 파란 테두리(보통) / 빨강·흰 테두리(지금 재생 중) */
+  .cctv-pinwrap { background: none; border: 0; }
+  .cctv-pin {
+    display: flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+    border-radius: 50%; background: #ffffff; border: 2px solid #0284c7; color: #0369a1;
+    box-shadow: 0 2px 6px rgba(2, 20, 36, .35);
+  }
+  .cctv-pin .rk-ico { width: 15px; height: 15px; }
+  .cctv-pin.now {
+    width: 34px; height: 34px; background: #dc2626; border: 2.5px solid #ffffff; color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, .26), 0 3px 10px rgba(2, 20, 36, .42);
+    animation: rkCctvPinPulse 1.8s ease-out infinite;
+  }
+  .cctv-pin.now .rk-ico { width: 18px; height: 18px; }
+  @keyframes rkCctvPinPulse {
+    0% { box-shadow: 0 0 0 3px rgba(220, 38, 38, .34), 0 3px 10px rgba(2, 20, 36, .42); }
+    70% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0), 0 3px 10px rgba(2, 20, 36, .42); }
+    100% { box-shadow: 0 0 0 3px rgba(220, 38, 38, .34), 0 3px 10px rgba(2, 20, 36, .42); }
+  }
+  /* 내 위치 — 파란 점 + 옅은 원 */
+  .cctv-herewrap { background: none; border: 0; }
+  .cctv-here {
+    display: block; width: 16px; height: 16px; border-radius: 50%;
+    background: #2563eb; border: 3px solid #ffffff; box-shadow: 0 0 0 6px rgba(37, 99, 235, .18), 0 2px 6px rgba(2, 20, 36, .4);
+  }
+  @media (min-width: 900px) { .cctv-map { height: 320px; } }
+  @media (prefers-reduced-motion: reduce) { .cctv-pin.now { animation: none; } }
   @media (prefers-reduced-motion: reduce) {
     .cctv-qex-caret { display: none !important; }
     .cctv-mic.on { animation: none; }
@@ -17280,6 +17377,18 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v577-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
+            <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v577)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>지도에서 카메라를 눌러 바로 봅니다</b> — 24시간 도로 CCTV 창 안에 <b>주변 CCTV 지도</b>가 들어갔습니다. 지도 위 <b>카메라 핀 20곳</b>을 누르면 <b>그 CCTV 영상이 바로 재생</b>되고, 지금 보고 있는 카메라는 <b>빨간 핀</b>으로 커집니다. 목록을 누르거나 영상을 <b>좌우로 밀어</b> 바꿔도 지도 핀이 <b>따라서 움직입니다</b>.</li>
+              <li><b>손가락으로 확대·이동</b> — 두 손가락으로 <b>확대·축소</b>, 끌어서 <b>이동</b>이 그대로 됩니다. 오른쪽 <b>[+]·[−]</b> 버튼과 <b>[현재 위치]</b> 버튼도 있고, <b>[지도 접기]</b>로 지도를 한 번에 접을 수 있습니다.</li>
+              <li><b>일반·위성·지형·교통정보</b> — 지도 위 네 버튼으로 <b>일반 도로 지도</b>, <b>위성 사진</b>(지명·도로 표시), <b>지형도</b>, <b>교통정보</b>를 바꿉니다.</li>
+              <li><b>교통정보(실시간 소통)</b> — 도시교통정보센터(UTIC)의 실시간 도로 소통 색상을 얹습니다. <b>초록 원활 · 주황 서행 · 빨강 정체</b>이며 3분마다 새로 받습니다. (수도권·광역시 도로가 특히 촘촘하고, 일부 지방 도로는 색이 없을 수 있습니다.)</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v576-block">
           <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
@@ -21026,7 +21135,7 @@ function bfgFeedback() {
       <h3 class="rg-title" id="cctv-title"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false" style="color:#dc2626"><use href="#i-cctv"/></svg> 24시간 도로 CCTV</h3>
       <button type="button" class="rg-x" onclick="rkCctvClose()" aria-label="주변 도로 CCTV 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
-    <p class="rg-sub" style="margin:0 0 2px;">내 위치·찾는 지역 주변의 <b>실시간 도로 CCTV</b>를 <b>앱 안에서 바로</b> 보고, <b>영상 녹화</b>와 <b>이미지 저장</b>까지 합니다. 영상 화면을 누르면 <b>전체화면</b>으로 커집니다.</p>
+    <p class="rg-sub" style="margin:0 0 2px;">내 위치·찾는 지역 주변의 <b>실시간 도로 CCTV</b>를 <b>앱 안에서 바로</b> 보고, <b>영상 녹화</b>와 <b>이미지 저장</b>까지 합니다. 아래 <b>지도에서 카메라 핀</b>을 누르면 그 CCTV가 바로 재생되고, 영상 화면을 누르면 <b>전체화면</b>으로 커집니다.</p>
     <div class="cctv-now">
       <b id="cctv-addr">현위치 확인 중…</b>
       <span id="cctv-coord">위도 —, 경도 —</span>
@@ -21077,6 +21186,34 @@ function bfgFeedback() {
         </div>
         <div class="rk-sched-run" id="cctv-sched-run" hidden><span class="rk-sched-left">남은 시간 <b id="cctv-sched-left">00:00</b> · 저장 <i id="cctv-sched-seg">1/1</i></span><button type="button" onclick="return rkSchedFinish()">예약 취소·지금 저장</button></div>
         <p class="rk-sched-note">화면이 켜져 있는 동안만 녹화되며, 다른 앱 이동·화면 꺼짐 시 브라우저 정책상 중단될 수 있습니다. 30분은 <b>15분씩 나눠</b> 저장됩니다.</p>
+      </div>
+    </div>
+    <!-- ══ v577 — 주변 CCTV 지도: 카메라 핀을 누르면 그 영상이 바로 재생 (일반·위성·지형·교통정보) ══ -->
+    <div class="cctv-mapbox" id="cctv-mapbox">
+      <div class="cctv-maptabs" role="tablist" aria-label="지도 종류 — 일반 · 위성 · 지형 · 교통정보">
+        <button type="button" class="cctv-maptab on" data-layer="normal" role="tab" aria-selected="true" onclick="return rkCmapSetLayer('normal')">일반</button>
+        <button type="button" class="cctv-maptab" data-layer="sat" role="tab" aria-selected="false" onclick="return rkCmapSetLayer('sat')">위성</button>
+        <button type="button" class="cctv-maptab" data-layer="terrain" role="tab" aria-selected="false" onclick="return rkCmapSetLayer('terrain')">지형</button>
+        <button type="button" class="cctv-maptab" data-layer="traffic" role="tab" aria-selected="false" onclick="return rkCmapSetLayer('traffic')">교통정보</button>
+      </div>
+      <div class="cctv-map" id="cctv-map" role="application" aria-label="주변 CCTV 카메라 지도 — 카메라 핀을 누르면 그 CCTV 영상이 바로 재생됩니다">
+        <p class="cctv-mapmsg" id="cctv-mapmsg">지도를 준비하는 중…</p>
+        <div class="cctv-mapctl">
+          <button type="button" class="cctv-mapbtn" onclick="return rkCmapZoom(1)" aria-label="지도 확대">+</button>
+          <button type="button" class="cctv-mapbtn" onclick="return rkCmapZoom(-1)" aria-label="지도 축소">−</button>
+          <button type="button" class="cctv-mapbtn" onclick="return rkCmapHere()" aria-label="현재 위치로 지도 이동"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-target"/></svg></button>
+        </div>
+        <div class="cctv-maplegend" id="cctv-maplegend" hidden>
+          <span><i style="background:#3adf00"></i>원활</span>
+          <span><i style="background:#ff9966"></i>서행</span>
+          <span><i style="background:#fe2e2e"></i>정체</span>
+        </div>
+      </div>
+      <div class="cctv-mapfoot">
+        <span id="cctv-mapnote">지도 © OpenStreetMap · 실시간 소통 © 도시교통정보센터(UTIC)</span>
+        <button type="button" class="cctv-mapfold" id="cctv-mapfold" onclick="return rkCmapFold()" aria-expanded="true">
+          <svg class="rk-ico" width="10" height="10" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="cctv-mapfold-tx">지도 접기</b>
+        </button>
       </div>
     </div>
     <div class="cctv-listhead"><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false" style="color:#ef4444"><use href="#i-cctv"/></svg>가까운 도로 CCTV</b><span id="cctv-listnote">불러오는 중…</span></div>
@@ -69075,6 +69212,7 @@ function rkCctvOpen(opts) {
   rkCctvPaint();
   try { rkCctvFavLoad(); } catch (eFv0) {}
   sh.hidden = false;
+  try { rkCmapOpen(); } catch (eMap2) {}   /* v577 — 주변 CCTV 지도(카메라 핀) */
   try { rkCctvQExStart(); } catch (eQx) {}
   try { rkCctvFavRender(); } catch (eFv1) {}
   try { var card = sh.querySelector('.rg-card'); if (card) card.scrollTop = 0; } catch (e1) {}
@@ -69087,6 +69225,7 @@ function rkCctvOpen(opts) {
   return true;
 }
 function rkCctvClose() {
+  try { rkCmapStop(); } catch (eMap3) {}   /* v577 — 교통정보 갱신 타이머 정리 */
   /* v557 — 예약 녹화 중이면 닫기 전에 지금까지를 파일로 저장한다 */
   try { if (window.RK_SCHED && RK_SCHED.on && RK_SCHED.kind === 'cctv') rkSchedFinish(); } catch (eSc0) {}
   try { rkCctvFull(false); } catch (e0) {}
@@ -69792,6 +69931,7 @@ function rkCctvRender() {
       '<span class="cctv-row-go" aria-hidden="true">' + (on ? '재생 중' : '보기') + '</span></button>');
   }
   box.innerHTML = out.join('');
+  try { rkCmapPaint(); } catch (eMap) {}   /* v577 — 지도 카메라 핀도 목록과 같은 순서·같은 강조 */
 }
 function rkCctvEsc(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -69826,6 +69966,7 @@ function rkCctvStartSource(item, seamless) {
   rkCctv.lastT = 0;
   rkCctv.lastMove = Date.now();
   rkCctvName(item.name + ' · ' + item.distKm + 'km');
+  try { rkCmapSel(item); } catch (eMap1) {}   /* v577 — 지도 강조 핀 따라 이동 */
   if (!seamless) rkCctvState('');
   rkCctvWatchOn();
   if (!v) return;
@@ -70053,6 +70194,276 @@ function rkCctvSwipeBind() {
   return true;
 }
 try { document.addEventListener('DOMContentLoaded', function () { try { rkCctvSwipeBind(); } catch (e0) {} }); } catch (e1) {}
+/* ══ v577 — 주변 CCTV 지도 (네이버 지도 CCTV 화면처럼) ══════════════════════
+   · rkCctv.items(주변 CCTV 20곳, 위도·경도 보유)를 카메라 핀으로 띄운다.
+   · 핀을 누르면 rkCctvPlay(i) → 그 CCTV 영상이 바로 재생. 재생 중인 핀은 빨강으로 커진다.
+   · 목록·좌우 스와이프·관심 CCTV로 영상을 바꿔도 지도 강조 핀이 따라간다(rkCctvStartSource → rkCmapSel).
+   · 지도 종류: 일반(OSM) · 위성(Esri World Imagery + 지명) · 지형(OpenTopoMap) · 교통정보(실시간 소통 WMS).
+   · 교통정보는 도시교통정보센터(UTIC) GeoServer 의 실시간 소통 색상(WMS)을 그대로 얹는다
+     — 국토부 ITS 교통소통정보는 링크 ID·속도만 주고 좌표가 없어 선을 그릴 수 없다(2026-12-14 확인). */
+var RK_CMAP_TRAFFIC_WMS = 'https://gis.utic.go.kr/geoserver/UTIS/wms';
+var RK_CMAP_TILES = {
+  normal: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  sat: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  satroad: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+  satref: 'https://{s}.basemaps.cartocdn.com/rastertiles/light_only_labels/{z}/{x}/{y}.png',
+  terrain: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png'
+};
+var rkCmap = {
+  map: null, base: null, ref: null, ref2: null, traffic: null, pins: null, here: null,
+  layer: 'normal', loading: 0, wait: [], fold: false, timer: 0, ptKey: '', fitKey: ''
+};
+var RK_CMAP_PIN_CAM = '<svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false" style="display:block"><use href="#i-cctv"/></svg>';
+var RK_CMAP_PIN_CAM_BIG = '<svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:block"><use href="#i-cctv"/></svg>';
+
+/* ── Leaflet 준비(다른 지도와 같은 1.9.4 · 이미 받았으면 그대로 쓴다) ── */
+function rkCmapLeaf(cb) {
+  if (window.L && window.L.map) { cb(true); return; }
+  rkCmap.wait.push(cb);
+  if (rkCmap.loading === 2) { var w0 = rkCmap.wait; rkCmap.wait = []; for (var i0 = 0; i0 < w0.length; i0++) { try { w0[i0](false); } catch (e0) {} } return; }
+  if (rkCmap.loading === 1) return;
+  rkCmap.loading = 1;
+  if (!document.getElementById('rk-leaflet-css')) {
+    var css = document.createElement('link');
+    css.id = 'rk-leaflet-css'; css.rel = 'stylesheet';
+    css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(css);
+  }
+  var js = document.createElement('script');
+  js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  js.async = true;
+  var fin = function (ok) {
+    var okk = !!(ok && window.L && window.L.map);
+    if (!okk) rkCmap.loading = 2;
+    var w = rkCmap.wait; rkCmap.wait = [];
+    for (var i = 0; i < w.length; i++) { try { w[i](okk); } catch (e1) {} }
+  };
+  js.onload = function () { fin(true); };
+  js.onerror = function () { fin(false); };
+  setTimeout(function () { if (rkCmap.loading === 1) fin(!!(window.L && window.L.map)); }, 8000);
+  document.head.appendChild(js);
+}
+function rkCmapMsg(txt) {
+  var m = document.getElementById('cctv-mapmsg');
+  if (!m) return;
+  if (!txt) { m.hidden = true; return; }
+  m.textContent = txt;
+  m.hidden = false;
+}
+/* ── 지도 만들기 ───────────────────────────────────────────────────── */
+function rkCmapOpen() {
+  var box = document.getElementById('cctv-mapbox');
+  if (!box || box.hidden) return;
+  if (rkCmap.fold) return;
+  rkCmapLeaf(function (ok) {
+    if (!ok) { rkCmapMsg('지도를 불러오지 못했습니다 — 아래 목록에서 CCTV를 고르세요.'); return; }
+    var host = document.getElementById('cctv-map');
+    if (!host) return;
+    if (!rkCmap.map) {
+      var p = rkCctvHere();
+      var la = (p.lat != null && isFinite(p.lat)) ? p.lat : 37.5;
+      var ln = (p.lng != null && isFinite(p.lng)) ? p.lng : 127.0;
+      rkCmap.map = L.map(host, {
+        zoomControl: false, attributionControl: false,
+        minZoom: 6, maxZoom: 19, zoomSnap: 0.5, zoomDelta: 1,
+        dragging: true, touchZoom: true, scrollWheelZoom: true, doubleClickZoom: true,
+        boxZoom: false, keyboard: false, tap: false, inertia: true
+      }).setView([la, ln], 13);
+      rkCmap.map.on('zoomend', function () { try { rkCmapTrafficLevel(); } catch (e0) {} });
+      rkCmapSetLayer(rkCmap.layer, true);
+    }
+    rkCmapMsg('');
+    try { rkCmap.map.invalidateSize(); } catch (e1) {}
+    rkCmapFit(true);
+    rkCmapPaint();
+  });
+}
+/* ── 지도 종류 4단 전환 ───────────────────────────────────────────── */
+function rkCmapTabPaint() {
+  var tabs = document.querySelectorAll('#cctv-mapbox .cctv-maptab');
+  for (var i = 0; i < tabs.length; i++) {
+    var on = tabs[i].getAttribute('data-layer') === rkCmap.layer;
+    tabs[i].classList.toggle('on', on);
+    tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+  }
+  var lg = document.getElementById('cctv-maplegend');
+  if (lg) lg.hidden = (rkCmap.layer !== 'traffic');
+  var note = document.getElementById('cctv-mapnote');
+  if (note) {
+    note.textContent = (rkCmap.layer === 'traffic')
+      ? '실시간 소통 © 도시교통정보센터(UTIC) · 지도 © OpenStreetMap'
+      : (rkCmap.layer === 'sat' ? '위성사진 © Esri · 지명 © OpenStreetMap/CARTO'
+        : (rkCmap.layer === 'terrain' ? '지형도 © OpenTopoMap (CC-BY-SA)' : '지도 © OpenStreetMap'));
+  }
+}
+function rkCmapTrafficLevel() {
+  var m = rkCmap.map, t = rkCmap.traffic;
+  if (!m || !t) return;
+  var z = m.getZoom();
+  var lv = z <= 10 ? 8 : (z <= 11 ? 9 : (z <= 12 ? 10 : (z <= 13 ? 11 : (z <= 14 ? 12 : 13))));
+  var name = 'UTIS:vi_2022_p_lv' + lv + '_d';
+  if (t.options.layers === name) return;
+  try { t.setParams({ layers: name }); } catch (e0) {}
+}
+function rkCmapSetLayer(kind, force) {
+  if (kind !== 'normal' && kind !== 'sat' && kind !== 'terrain' && kind !== 'traffic') kind = 'normal';
+  rkCmap.layer = kind;
+  rkCmapTabPaint();
+  var m = rkCmap.map;
+  if (!m) { rkCmapOpen(); return false; }
+  if (rkCmap.base) { try { m.removeLayer(rkCmap.base); } catch (e1) {} rkCmap.base = null; }
+  if (rkCmap.ref) { try { m.removeLayer(rkCmap.ref); } catch (e2) {} rkCmap.ref = null; }
+  if (rkCmap.ref2) { try { m.removeLayer(rkCmap.ref2); } catch (e3) {} rkCmap.ref2 = null; }
+  if (rkCmap.traffic) { try { m.removeLayer(rkCmap.traffic); } catch (e3) {} rkCmap.traffic = null; }
+  var opts = { maxZoom: 19, crossOrigin: false };
+  if (kind === 'sat') {
+    rkCmap.base = L.tileLayer(RK_CMAP_TILES.sat, { maxZoom: 19 }).addTo(m);
+    /* 위성 위에 실제 도로·도로명(에스리 교통 표지) → 지명(밝은 라벨) 순으로 얹어 위치를 잡기 쉽게 */
+    rkCmap.ref = L.tileLayer(RK_CMAP_TILES.satroad, { maxZoom: 19, opacity: 0.85 }).addTo(m);
+    rkCmap.ref2 = L.tileLayer(RK_CMAP_TILES.satref, { maxZoom: 19, subdomains: 'abcd', opacity: 1 }).addTo(m);
+  } else if (kind === 'terrain') {
+    rkCmap.base = L.tileLayer(RK_CMAP_TILES.terrain, { maxZoom: 17, subdomains: 'abc' }).addTo(m);
+  } else if (kind === 'traffic') {
+    rkCmap.base = L.tileLayer(RK_CMAP_TILES.normal, { maxZoom: 19, subdomains: 'abc' }).addTo(m);
+    var z = m.getZoom();
+    var lv = z <= 10 ? 8 : (z <= 11 ? 9 : (z <= 12 ? 10 : (z <= 13 ? 11 : (z <= 14 ? 12 : 13))));
+    rkCmap.traffic = L.tileLayer.wms(RK_CMAP_TRAFFIC_WMS, {
+      layers: 'UTIS:vi_2022_p_lv' + lv + '_d',
+      format: 'image/png', transparent: true, version: '1.1.1',
+      opacity: 0.9, maxZoom: 19, tileSize: 256,
+      rk: Date.now()
+    }).addTo(m);
+    rkCmapTrafficTick();
+  } else {
+    rkCmap.base = L.tileLayer(RK_CMAP_TILES.normal, { maxZoom: 19, subdomains: 'abc' }).addTo(m);
+  }
+  if (kind !== 'traffic') rkCmapTrafficStop();
+  return false;
+}
+/* 교통정보는 3분마다 새 색으로 다시 받는다(같은 주소 캐시 방지용 rk 값만 바꾼다) */
+function rkCmapTrafficTick() {
+  rkCmapTrafficStop();
+  rkCmap.timer = setInterval(function () {
+    if (!rkCmap.traffic || rkCmap.layer !== 'traffic') { rkCmapTrafficStop(); return; }
+    if (rkCmap.fold) return;
+    try { rkCmap.traffic.setParams({ rk: Date.now() }); } catch (e0) {}
+  }, 180000);
+}
+function rkCmapTrafficStop() {
+  if (rkCmap.timer) { try { clearInterval(rkCmap.timer); } catch (e0) {} rkCmap.timer = 0; }
+}
+/* ── 카메라 핀 ─────────────────────────────────────────────────────── */
+function rkCmapPaint() {
+  var m = rkCmap.map;
+  if (!m) return;
+  if (!rkCmap.pins) rkCmap.pins = L.layerGroup().addTo(m);
+  rkCmap.pins.clearLayers();
+  var items = rkCctv.items || [], pts = [], i;
+  for (i = 0; i < items.length; i++) {
+    var it = items[i] || {};
+    var la = Number(it.lat), ln = Number(it.lng);
+    if (!isFinite(la) || !isFinite(ln)) continue;
+    var on = !!(rkCctv.sel && rkCctv.sel.name === it.name);
+    var size = on ? 34 : 28, anc = on ? 17 : 14;
+    var mk = L.marker([la, ln], {
+      keyboard: false, title: String(it.name || 'CCTV'),
+      zIndexOffset: on ? 1200 : 0,
+      icon: L.divIcon({
+        className: 'cctv-pinwrap',
+        html: '<i class="cctv-pin' + (on ? ' now' : '') + '">' + (on ? RK_CMAP_PIN_CAM_BIG : RK_CMAP_PIN_CAM) + '</i>',
+        iconSize: [size, size], iconAnchor: [anc, anc]
+      })
+    });
+    mk.on('click', (function (idx) {
+      return function () {
+        try {
+          rkCctvPlay(idx);
+          var sh = document.getElementById('cctv-sheet'), pl = document.getElementById('cctv-player');
+          if (sh && pl && !pl.hidden) {
+            var card = sh.querySelector('.rg-card');
+            if (card) card.scrollTo({ top: Math.max(0, pl.offsetTop - 10), behavior: 'smooth' });
+          }
+        } catch (eC) {}
+        return false;
+      };
+    })(i));
+    mk.addTo(rkCmap.pins);
+    pts.push([la, ln]);
+  }
+  var h = rkCctvHere();
+  if (h.lat != null && isFinite(h.lat)) {
+    if (rkCmap.here) { try { m.removeLayer(rkCmap.here); } catch (eH0) {} }
+    rkCmap.here = L.marker([h.lat, h.lng], {
+      keyboard: false, interactive: false, zIndexOffset: -100,
+      icon: L.divIcon({ className: 'cctv-herewrap', html: '<i class="cctv-here"></i>', iconSize: [16, 16], iconAnchor: [8, 8] })
+    }).addTo(m);
+  }
+  rkCmapFit(false);
+}
+function rkCmapFit(force) {
+  var m = rkCmap.map;
+  if (!m) return;
+  var items = rkCctv.items || [], pts = [], i;
+  for (i = 0; i < items.length; i++) {
+    var la = Number(items[i].lat), ln = Number(items[i].lng);
+    if (isFinite(la) && isFinite(ln)) pts.push([la, ln]);
+  }
+  var h = rkCctvHere();
+  var key = (h.lat != null ? h.lat.toFixed(3) + ',' + h.lng.toFixed(3) : '') + '|' + pts.length;
+  if (!force && key === rkCmap.fitKey) return;
+  rkCmap.fitKey = key;
+  try {
+    if (pts.length > 1) m.fitBounds(pts, { padding: [26, 26], maxZoom: 14 });
+    else if (pts.length === 1) m.setView(pts[0], 14);
+    else if (h.lat != null && isFinite(h.lat)) m.setView([h.lat, h.lng], 13);
+  } catch (e0) {}
+  try { m.invalidateSize(); } catch (e1) {}
+}
+/* 영상이 바뀔 때 — 지도 강조 핀을 따라 옮기고, 핀이 화면 밖이면 지도만 살짝 옮긴다 */
+function rkCmapSel(item) {
+  if (!rkCmap.map) { rkCmapPaint(); return; }
+  rkCmapPaint();
+  if (!item) return;
+  var la = Number(item.lat), ln = Number(item.lng);
+  if (!isFinite(la) || !isFinite(ln)) return;
+  try {
+    if (!rkCmap.map.getBounds().pad(-0.18).contains([la, ln])) rkCmap.map.panTo([la, ln], { animate: true, duration: 0.35 });
+  } catch (e0) {}
+}
+/* ── 버튼 ─────────────────────────────────────────────────────────── */
+function rkCmapZoom(d) {
+  if (!rkCmap.map) { rkCmapOpen(); return false; }
+  try { if (d > 0) rkCmap.map.zoomIn(); else rkCmap.map.zoomOut(); } catch (e0) {}
+  return false;
+}
+function rkCmapHere() {
+  var h = rkCctvHere();
+  if (!rkCmap.map) { rkCmapOpen(); return false; }
+  if (h.lat == null || !isFinite(h.lat)) { try { setToast('현재 위치를 아직 확인하지 못했습니다 — 검색창 옆 [현위치]를 먼저 눌러 주세요.'); } catch (e1) {} return false; }
+  try {
+    var z = rkCmap.map.getZoom();
+    rkCmap.map.setView([h.lat, h.lng], z < 14 ? 14 : z, { animate: true });
+  } catch (e0) {}
+  return false;
+}
+function rkCmapFold() {
+  var box = document.getElementById('cctv-mapbox'), mapEl = document.getElementById('cctv-map');
+  var tx = document.getElementById('cctv-mapfold-tx'), btn = document.getElementById('cctv-mapfold');
+  rkCmap.fold = !rkCmap.fold;
+  if (box) box.classList.toggle('fold', rkCmap.fold);
+  if (mapEl) mapEl.hidden = rkCmap.fold;
+  if (tx) tx.textContent = rkCmap.fold ? '지도 펼치기' : '지도 접기';
+  if (btn) btn.setAttribute('aria-expanded', rkCmap.fold ? 'false' : 'true');
+  if (!rkCmap.fold) { try { rkCmapOpen(); } catch (e0) {} }
+  return false;
+}
+function rkCmapStop() {
+  rkCmapTrafficStop();
+}
+try {
+  window.rkCmapSetLayer = rkCmapSetLayer; window.rkCmapZoom = rkCmapZoom;
+  window.rkCmapHere = rkCmapHere; window.rkCmapFold = rkCmapFold;
+} catch (eW) {}
 try {
   document.addEventListener('fullscreenchange', function () {
     if (!document.fullscreenElement) {
