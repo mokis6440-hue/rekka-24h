@@ -67973,7 +67973,14 @@ function rkCctvLoad(opts) {
     }
     rkCctv.items = j.items || [];
     if (!rkCctv.items.length) {
-      rkCctvListNote(j.quota && j.quota.blocked ? '이번 달 영상 목록 한도에 닿아 잠시 쉬는 중입니다.' : '이 근처에는 실시간 도로 CCTV가 없습니다 — 다른 지역 이름으로 찾아보세요.');
+      /* 국가교통정보센터 응답이 느려 빈 목록이 온 경우 — 조용히 두 번 더 시도한다 */
+      if (j.upstream && (opts.retry || 0) < 2) {
+        rkCctvListNote('국가교통정보센터 응답이 잠시 지연되고 있습니다 — 다시 찾는 중…');
+        setTimeout(function () { rkCctvLoad({ restart: opts.restart, silent: true, keep: opts.keep, retry: (opts.retry || 0) + 1 }); }, 2500);
+        return;
+      }
+      rkCctvListNote(j.upstream ? '지금은 국가교통정보센터 응답이 지연되고 있습니다 — 잠시 뒤 [새로 찾기]를 눌러 주세요.'
+        : (j.quota && j.quota.blocked ? '이번 달 영상 목록 한도에 닿아 잠시 쉬는 중입니다.' : '이 근처에는 실시간 도로 CCTV가 없습니다 — 다른 지역 이름으로 찾아보세요.'));
       rkCctvRender();
       return;
     }
