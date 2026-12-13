@@ -34932,8 +34932,8 @@ function rkImgToDataUrl(imgOrFile, cb, maxPx) {
   cb('');
 }
 
-/* v541 — 현장 사진 판독 전용: 1024px (768px에서는 노란·주황 에어줄 같은 가는 줄이 뭉개져 판독이 빠짐) */
-function rkImgToDataUrlBig(imgOrFile, cb) { rkImgToDataUrl(imgOrFile, cb, 1024); }
+/* v541 — 현장 사진 판독 전용: 1536px (768·1024px에서는 마이티 같은 작은 배지·번호판·에어줄이 뭉개져 톤수·차종을 잘못 읽는다) */
+function rkImgToDataUrlBig(imgOrFile, cb) { rkImgToDataUrl(imgOrFile, cb, 1536); }
 
 window.rkTranslateLastPhoto = function (srcOpt) {
   var src = srcOpt || (rkCam && rkCam.shot && rkCam.shot.file) || null;
