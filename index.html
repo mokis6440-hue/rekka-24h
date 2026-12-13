@@ -1,7 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v573 (2026-12-14)
+<!-- 렉카연대 24시 고객 앱 — v574 (2026-12-14)
+     · (v574) 시간대(낮 06~16·노을 17~18·밤 19~05)와 실시간 날씨(비·눈)에 배경이 반응 — 음성 대화 창·로딩 창·첫 화면
+       모두 같은 톤(밤은 차분한 밤하늘 + 은은한 별빛, 비는 빗방울, 눈은 눈송이) · 배경 레이어는 터치·자리를 빼앗지 않음
+       · ?wtest=night|sunset|rain|snow|day 로 확인 · 레키 인사에 비·눈·밤 안전운전 한마디 · 밤에는 레키 경광등·전조등이 환하게
+     · (v574) 음성 창 하단 순서 — 이퀄라이저 박스(안쪽 상단에 '이퀼라이저를 누르면 마이크를 끕니다' 작은 안내) → 볼륨 바 → 상태 문구
+       · 레키 발밑에 로딩 창과 같은 연한 하늘색 바닥 불빛
+     · (v574) 레키 실행(로딩) 화면 부제에서 'AI 음성'을 빼고 '레키'로 통일 —
+       "레키 연결 중 — 연결되는 순간 바로 듣기 시작합니다" / 늦어질 때 "레키 연결이 조금 늦어지고 있어요 — 바로 대화를 시작할게요"
      · (v573) 음성 대화 창 모드 버튼을 '생활 모드 | 견인 모드' 두 개로 나란히 — 지금 켜진 모드만 불빛(초록/주황)이 켜지고
        꺼진 쪽은 은은한 회색. 켜진 모드를 다시 누르면 버튼만 가볍게 반짝이고, 다른 모드를 누르면 레키 실행 화면을 거쳐 전환
      · (v572) 모드를 바꿀 때 레키 실행 화면(생활모드/견인차모드 실행중입니다···)이 '항상' 먼저 뜬다
@@ -16537,6 +16544,7 @@
 </symbol>
 </defs></svg>
 <div class="page">
+<div class="rk-sky" id="rk-sky" aria-hidden="true"></div>
 
   <!-- 상단 설치 배너 — 홈 화면 앱으로 열지 않은 브라우저 방문자에게만 (#22144) -->
 <div class="install-bar" id="install-bar" hidden role="region" aria-label="내 폰 홈 화면에 앱 설치 안내">
@@ -34853,7 +34861,24 @@ function rkRtCtxNote(d) {
   return '[현재 시각·위치] 지금 한국 시각은 ' + y + '-' + mo + '-' + dd + ' (' + wdKo + ') ' + hh + ':' + mi
     + ' 이고, 요금 구간은 ' + seg + (weekend ? ' · 주말(공휴일 요금표 함께 적용)' : '') + ' 입니다.'
     + ' 손님의 현재 위치는 ' + loc + ' 입니다.'
-    + ' 손님이 "현재 위치에서", "지금 여기서", "지금 시간"이라고 말하면 위 시각·위치를 그대로 출발지·출동시각으로 사용해 바로 견적·안내를 진행하고, 현재 위치를 되묻지 마세요. ';
+    + ' 손님이 "현재 위치에서", "지금 여기서", "지금 시간"이라고 말하면 위 시각·위치를 그대로 출발지·출동시각으로 사용해 바로 견적·안내를 진행하고, 현재 위치를 되묻지 마세요. '
+    + rkWeatherMoodNote();
+}
+/* ══ v574 — 지금 시간대·날씨를 레키 인사에 가볍게 얹는다(비·눈이면 안전운전, 밤이면 따뜻한 한마디) ══ */
+function rkWeatherMoodNote() {
+  var t = null;
+  try { if (typeof rkThemeNow === 'function') t = rkThemeNow(); } catch (e0) { t = null; }
+  var bits = [];
+  try {
+    if (t && t.part === 'night') bits.push('지금은 밤');
+    else if (t && t.part === 'sunset') bits.push('지금은 해질 무렵');
+    if (t && t.wx === 'rain') bits.push('지금 비가 내리는 중');
+    else if (t && t.wx === 'snow') bits.push('지금 눈이 내리는 중');
+  } catch (e1) { return ''; }
+  if (!bits.length) return '';
+  return ' [지금 분위기] ' + bits.join('이고 ') + '입니다. 첫 인사나 대답 끝에 '
+    + (t.wx === 'rain' ? '빗길 안전운전을 부탁하는 ' : (t.wx === 'snow' ? '눈길 미끄럼·안전운전을 부탁하는 ' : (t.part === 'night' ? '늦은 시간 따뜻하게 조심하라는 ' : '')))
+    + '짧은 한마디를 딱 한 번만 가볍게 덧붙이세요. 인사가 길어지거나 매번 붙이지는 마세요. ';
 }
 function rkRtCtxSend(dc, tag) {
   try {
@@ -74612,13 +74637,102 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
 <style>
   #rk-vs {
     position: fixed; inset: 0; z-index: 118; display: flex; flex-direction: column;
-    background-image: linear-gradient(180deg, #ffffff 0%, #f2faff 46%, #e4f4ff 100%);
+    /* v574 — 시간대(낮·노을·밤)·날씨(비·눈)에 따라 바뀌는 배경 톤. 값은 아래 data-part/data-wx 규칙이 바꾼다 */
+    --vs-bg-1: #ffffff; --vs-bg-2: #f2faff; --vs-bg-3: #e4f4ff;
+    background-image: linear-gradient(180deg, var(--vs-bg-1) 0%, var(--vs-bg-2) 46%, var(--vs-bg-3) 100%);
     font-family: inherit; color: #0b3a53;
     padding-top: env(safe-area-inset-top, 0px);
     opacity: 0; transition: opacity .18s ease;
   }
   #rk-vs.on { opacity: 1; }
   #rk-vs[hidden] { display: none !important; }
+  /* ═════════════════════════════════════════════════════════════════════════
+     v574 — 시간대(낮·노을·밤) + 실시간 날씨(비·눈)에 반응하는 배경 — 음성 대화 창
+       · 낮(06~16): 지금처럼 밝고 시원한 연하늘 / 노을(17~18): 은은한 따뜻한 노을빛
+       · 밤(19~05): 눈이 편안한 차분한 밤하늘 + 은은한 별빛 (글씨·카드·버튼은 그대로 선명하게)
+       · 비·눈이 오면 배경을 한 톤 가라앉히고, 배경 레이어에만 빗방울·눈송이를 뿌린다(터치 방해 없음)
+     ═════════════════════════════════════════════════════════════════════════ */
+  #rk-vs[data-part="sunset"] { --vs-bg-1: #fff8f1; --vs-bg-2: #ffeadf; --vs-bg-3: #ffdccd; }
+  #rk-vs[data-part="night"]  { --vs-bg-1: #0c1c33; --vs-bg-2: #0f2440; --vs-bg-3: #0a1626; }
+  #rk-vs[data-wx="rain"] { --vs-bg-1: #f1f6fb; --vs-bg-2: #e5eef7; --vs-bg-3: #d8e6f2; }
+  #rk-vs[data-wx="snow"] { --vs-bg-1: #fbfdff; --vs-bg-2: #f1f8ff; --vs-bg-3: #e7f1fc; }
+  #rk-vs[data-part="sunset"][data-wx="rain"] { --vs-bg-1: #f8eff1; --vs-bg-2: #f3dfe3; --vs-bg-3: #ecd2d9; }
+  #rk-vs[data-part="sunset"][data-wx="snow"] { --vs-bg-1: #fff7f5; --vs-bg-2: #f7e9ec; --vs-bg-3: #eedde7; }
+  #rk-vs[data-part="night"][data-wx="rain"]  { --vs-bg-1: #0a1524; --vs-bg-2: #0c1b2c; --vs-bg-3: #08111c; }
+  #rk-vs[data-part="night"][data-wx="snow"]  { --vs-bg-1: #0d1b2f; --vs-bg-2: #122540; --vs-bg-3: #0b1728; }
+  /* 밤에는 글씨·버튼·도크를 밤하늘에 맞춰 밝게 (카드는 흰색 그대로 — 가독성 유지) */
+  #rk-vs[data-part="night"] .vs-status { color: #cfe8ff; }
+  #rk-vs[data-part="night"] .vs-status.idle { color: #a9c6e0; }
+  #rk-vs[data-part="night"] .vs-status.ans { color: #fdba74; }
+  #rk-vs[data-part="night"] .vs-status.err { color: #fca5a5; }
+  #rk-vs[data-part="night"] .vs-tip { color: #9dbdd8; }
+  #rk-vs[data-part="night"] .vs-hbtn { background: rgba(255, 255, 255, .16); color: #e0f2fe; box-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+  #rk-vs[data-part="night"] .vs-hbtn.x { color: #fecaca; }
+  #rk-vs[data-part="night"] .vs-dock { background-image: linear-gradient(180deg, rgba(10, 22, 38, 0), var(--vs-bg-3) 38%); }
+  /* 로딩 창도 같은 톤 — 밤에는 차분한 밤하늘 패널(뒤 빗방울·별빛이 은은하게 배어 나온다) */
+  #rk-vs[data-part="sunset"] .vs-boot { background-image: linear-gradient(180deg, rgba(255, 249, 243, .985) 0%, rgba(255, 238, 226, .985) 100%); }
+  #rk-vs[data-part="night"] .vs-boot { background-image: linear-gradient(180deg, rgba(10, 20, 36, .9) 0%, rgba(9, 17, 30, .94) 100%); }
+  #rk-vs[data-part="night"] .vs-boot-tx { color: #e0f2fe; }
+  #rk-vs[data-part="night"] .vs-boot-sub { color: #a5cdea; }
+  #rk-vs[data-part="night"] .vs-boot-sub.warn { color: #fcd34d; }
+  #rk-vs[data-part="night"] .vs-boot-bar { background: rgba(255, 255, 255, .18); }
+  #rk-vs[data-part="night"] .vs-boot-bar i { background-image: linear-gradient(90deg, #38bdf8, #a78bfa); }
+  /* 밤에는 로딩 창의 레키 경광등도 더 크고 환하게 — 밤하늘 위에서 한눈에 보이도록 */
+  #rk-vs[data-part="night"] .vs-boot-face .vb-lamp {
+    width: 14px; height: 14px; background: #fde68a;
+    animation: vsBootLampNight .62s steps(1, end) infinite;
+  }
+  #rk-vs[data-part="night"] .vs-boot-face .vb-glow {
+    background-image: radial-gradient(closest-side, rgba(125, 211, 252, .55), rgba(56, 189, 248, 0));
+  }
+  /* 로딩 창 레키도 경광등 부분만 밭게(같은 그림을 경광등 자리에만) */
+  #rk-vs[data-part="night"] .vs-boot-face::after {
+    content: ''; position: absolute; z-index: 2; inset: 0; pointer-events: none;
+    background-image: url('assets/rekki-mascot.png'); background-size: auto 100%; background-position: center center; background-repeat: no-repeat;
+    -webkit-mask-image: radial-gradient(ellipse 20% 8% at 50% 10%, rgba(0, 0, 0, 1) 40%, rgba(0, 0, 0, 0) 100%);
+    mask-image: radial-gradient(ellipse 20% 8% at 50% 10%, rgba(0, 0, 0, 1) 40%, rgba(0, 0, 0, 0) 100%);
+    filter: brightness(3) saturate(1.6) drop-shadow(0 0 12px rgba(251, 191, 36, .95)) drop-shadow(0 0 26px rgba(249, 115, 22, .7));
+    animation: vsHeroLitNight 1.05s ease-in-out infinite;
+  }
+  @keyframes vsBootLampNight {
+    0%, 49%   { opacity: 1; box-shadow: 0 0 26px 12px rgba(251, 191, 36, .95), 0 0 62px 26px rgba(249, 115, 22, .42); }
+    50%, 100% { opacity: .34; box-shadow: 0 0 8px 3px rgba(251, 191, 36, .34); }
+  }
+  /* ── 배경 레이어(별빛·빗방울·눈송이) — 자리·터치를 차지하지 않는다 ── */
+  .vs-sky, .rk-sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .vs-sky i, .rk-sky i { position: absolute; display: block; }
+  .vs-sky .st { width: 2px; height: 2px; border-radius: 50%; background: #eaf6ff; box-shadow: 0 0 4px 1px rgba(186, 230, 253, .9); animation: rkStar 3.6s ease-in-out infinite; }
+  .vs-sky .rd { top: -16vh; width: 1.6px; height: 44px; border-radius: 2px; background-image: linear-gradient(180deg, rgba(125, 211, 252, 0), rgba(56, 189, 248, .75)); animation: rkRain linear infinite; }
+  .vs-sky .sn { top: -8vh; width: 5px; height: 5px; border-radius: 50%; background: #ffffff; box-shadow: 0 0 6px rgba(226, 242, 255, .95); animation: rkSnow linear infinite; }
+  /* 첫 화면(글자·음성 대화 영역)도 같은 시간대·날씨 — 카드·입력창은 그대로 두고 배경만 은은하게 */
+  .rk-sky .st { width: 2.5px; height: 2.5px; border-radius: 50%; background: #7f97d8; box-shadow: 0 0 5px 1px rgba(127, 151, 216, .55); opacity: .55; animation: rkStar 4.2s ease-in-out infinite; }
+  .rk-sky .rd { top: -16vh; width: 1.6px; height: 40px; border-radius: 2px; background-image: linear-gradient(180deg, rgba(14, 165, 233, 0), rgba(2, 132, 199, .58)); animation: rkRain linear infinite; }
+  .rk-sky .sn { top: -8vh; width: 4px; height: 4px; border-radius: 50%; background: #ffffff; box-shadow: 0 0 5px 1px rgba(56, 189, 248, .55); opacity: .85; animation: rkSnow linear infinite; }
+  @keyframes rkStar { 0%, 100% { opacity: .22; transform: scale(.82); } 50% { opacity: .95; transform: scale(1.15); } }
+  @keyframes rkRain { 0% { transform: translate3d(0, -20vh, 0); } 100% { transform: translate3d(-16px, 118vh, 0); } }
+  @keyframes rkSnow { 0% { transform: translate3d(0, -12vh, 0); } 100% { transform: translate3d(16px, 118vh, 0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .vs-sky i, .rk-sky i { animation: none !important; }
+    .vs-sky .rd, .vs-sky .sn, .rk-sky .rd, .rk-sky .sn { display: none; }
+  }
+  /* 첫 화면 배경 톤 — 시간대·날씨 (노을은 따뜻하게, 밤은 달빛 같은 차분한 톤 · 글씨는 어둡게 유지) */
+  html[data-rkpart="sunset"] body { --bg-1: #fff5ec; --bg-2: #ffe7d9; --glow: rgba(251, 146, 60, .20); }
+  html[data-rkpart="night"] body  { --bg-1: #e9eff9; --bg-2: #dde7f6; --glow: rgba(99, 102, 241, .18); }
+  html[data-rkwx="rain"] body { --bg-1: #eef4fa; --bg-2: #e2ebf5; --glow: rgba(14, 165, 233, .18); }
+  html[data-rkwx="snow"] body { --bg-1: #f7fbff; --bg-2: #eaf3fc; --glow: rgba(56, 189, 248, .14); }
+  html[data-rkpart="sunset"][data-rkwx="rain"] body { --bg-1: #f6eded; --bg-2: #f0dfe2; }
+  html[data-rkpart="sunset"][data-rkwx="snow"] body { --bg-1: #fdf4f2; --bg-2: #f4e8ec; }
+  html[data-rkpart="night"][data-rkwx="rain"] body  { --bg-1: #e3eaf5; --bg-2: #d3dfef; }
+  html[data-rkpart="night"][data-rkwx="snow"] body  { --bg-1: #e9f0fb; --bg-2: #dde8f7; }
+  /* 첫 화면 틀(둥근 테두리)도 시간대에 맞춰 — 밤은 달빛 같은 은은한 남색 테두리, 노을은 따뜻한 살구색 */
+  html[data-rkpart="night"] .page {
+    background-image: linear-gradient(rgba(255, 255, 255, .16), rgba(255, 255, 255, .16));
+    box-shadow: 0 12px 30px rgba(30, 41, 90, .12), 0 2px 6px rgba(30, 41, 90, .07), inset 0 0 0 1.5px #ccd8ef, inset 0 0 0 3px rgba(255, 255, 255, .55);
+  }
+  html[data-rkpart="sunset"] .page {
+    background-image: linear-gradient(rgba(255, 255, 255, .24), rgba(255, 255, 255, .24));
+    box-shadow: 0 12px 30px rgba(190, 90, 40, .12), 0 2px 6px rgba(190, 90, 40, .07), inset 0 0 0 1.5px #f4d3bf, inset 0 0 0 3px rgba(255, 255, 255, .55);
+  }
   .vs-head { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 14px 6px; }
   /* ══ v561 — 모드 배지 아래·대화 카드 위 레키 캐릭터 (듣는 중 ? 반짝 / 말할 땐 통통) ══ */
   /* v562 — 화면 맨 위에 혼자 떠 있던 레키를 대화 카드 바로 위·왼쪽 모서리에 걸치게 내렸다.
@@ -74701,6 +74815,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   }
   @media (prefers-reduced-motion: reduce) {
     .vs-hero-img, #rk-vs[data-st] .vs-hero-img, .vs-hero-q { animation: none !important; }
+    .vs-hero-lekki .vs-hero-glow { animation: none !important; opacity: .7; }
     .vs-mode.on, .vs-mode.on .dot, .vs-mode.nudge { animation: none !important; }
   }
   /* ══ v573 — 모드 배지를 '생활 모드 | 견인 모드' 두 버튼으로 나란히 (사장님 지시: "생활모드 옆 견인모드")
@@ -74709,6 +74824,59 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
      · 지금 켜진 모드만 불빛 점(●)이 맥박처럼 명멸하고 테두리·배경이 선명해진다(생활=초록 / 견인=주황)
        꺼진 모드는 은은한 회색 톤 — 두 버튼 크기는 그대로라 모드를 바꿔도 자리가 흔들리지 않는다 */
   .vs-hero-lekki { position: relative; display: block; height: 100%; flex: 0 0 auto; }
+  /* ══ v574 — 로딩 창 레키 발밖에 깔리던 은은한 하늘색 바닥 빛을 음성 채팅방 레키 밑에도 같은 톤으로
+     · 카드 위에 절대 위치로만 올려 배치(레이아웃·간격은 그대로) · 바퀴 발치에서 사방으로 은은하게 번지는 빛 */
+  .vs-hero-lekki .vs-hero-glow {
+    position: absolute; z-index: 0; left: 50%; bottom: 0; width: 112%; height: 32%;
+    transform: translateX(-50%); border-radius: 50%; pointer-events: none;
+    background-image: radial-gradient(closest-side, rgba(56, 189, 248, .38), rgba(56, 189, 248, 0));
+    animation: vsHeroGlow 2.6s ease-in-out infinite;
+  }
+  .vs-hero-lekki .vs-hero-img { position: relative; z-index: 1; }
+  .vs-hero-lekki .vs-hero-q { z-index: 2; }
+  /* v574 — 밤 전용 레키 불빛: 지붕 경광등(주황) + 전조등(따뜻한 흰빛)이 밤하늘 위에서 환하게 번진다 */
+  .vs-hero-lekki .vs-hero-lamp,
+  .vs-hero-lekki .vs-hero-beam { position: absolute; pointer-events: none; opacity: 0; border-radius: 50%; transition: opacity .45s ease; }
+  .vs-hero-lekki .vs-hero-lamp {
+    z-index: 2; left: 24%; top: 3%; width: 47%; height: 16%;
+    background-image: radial-gradient(closest-side, #fffdf4 0%, rgba(255, 247, 214, 1) 22%, rgba(251, 191, 36, .95) 46%, rgba(249, 115, 22, .55) 68%, rgba(249, 115, 22, 0) 100%);
+    filter: blur(.3px);
+  }
+  .vs-hero-lekki .vs-hero-beam {
+    z-index: 0; left: 5%; top: 60%; width: 30%; height: 21%;
+    background-image: radial-gradient(closest-side, rgba(255, 255, 248, 1), rgba(253, 230, 138, .6) 45%, rgba(253, 230, 138, 0) 84%);
+  }
+  #rk-vs[data-part="night"] .vs-hero-lekki .vs-hero-lamp { opacity: 1; animation: vsHeroLampNight 1.05s ease-in-out infinite; }
+  /* 경광등 부분만 밭게 — 같은 그림을 경광등 위치에만 띄워 실제 불빛이 타오르는 것처럼 */
+  .vs-hero-lekki .vs-hero-lit {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .45s ease;
+    background-image: url('assets/rekki-mascot.png'); background-size: 100% 100%; background-repeat: no-repeat;
+    -webkit-mask-image: radial-gradient(ellipse 23% 9% at 47% 12%, rgba(0, 0, 0, 1) 42%, rgba(0, 0, 0, 0) 100%);
+    mask-image: radial-gradient(ellipse 23% 9% at 47% 12%, rgba(0, 0, 0, 1) 42%, rgba(0, 0, 0, 0) 100%);
+    filter: brightness(2.8) saturate(1.55) drop-shadow(0 0 9px rgba(251, 191, 36, .95)) drop-shadow(0 0 20px rgba(249, 115, 22, .7));
+  }
+  #rk-vs[data-part="night"] .vs-hero-lekki .vs-hero-lit { opacity: .96; animation: vsHeroLitNight 1.05s ease-in-out infinite; }
+  @keyframes vsHeroLitNight {
+    0%, 100% { filter: brightness(2.1) saturate(1.4) drop-shadow(0 0 6px rgba(251, 191, 36, .75)); }
+    50%      { filter: brightness(3.4) saturate(1.7) drop-shadow(0 0 12px rgba(251, 191, 36, 1)) drop-shadow(0 0 26px rgba(249, 115, 22, .8)); }
+  }
+  #rk-vs[data-part="night"] .vs-hero-lekki .vs-hero-beam { opacity: .92; animation: vsHeroBeamNight 2.4s ease-in-out infinite; }
+  #rk-vs[data-part="night"] .vs-hero-lekki .vs-hero-glow {
+    background-image: radial-gradient(closest-side, rgba(125, 211, 252, .58), rgba(56, 189, 248, 0));
+  }
+  #rk-vs[data-part="night"] .vs-hero-img { filter: drop-shadow(0 5px 9px rgba(2, 12, 27, .55)) drop-shadow(0 0 12px rgba(125, 211, 252, .35)); }
+  @keyframes vsHeroLampNight {
+    0%, 100% { transform: scale(.9); filter: blur(.35px) brightness(1.1); }
+    50%      { transform: scale(1.14); filter: blur(.1px) brightness(1.85); }
+  }
+  @keyframes vsHeroBeamNight {
+    0%, 100% { opacity: .72; transform: scale(.94); }
+    50%      { opacity: 1; transform: scale(1.06); }
+  }
+  @keyframes vsHeroGlow {
+    0%, 100% { opacity: .5; transform: translateX(-50%) scale(.92); }
+    50%      { opacity: .92; transform: translateX(-50%) scale(1.04); }
+  }
   .vs-modes {
     align-self: flex-end; margin: 0 0 13px 0; flex: 0 0 auto;
     display: inline-flex; align-items: center; gap: 5px;
@@ -74823,6 +74991,8 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   .vs-acts button:active { transform: scale(.96); }
   @keyframes vsFadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
   .vs-dock { flex: 0 0 auto; padding: 4px 14px calc(10px + env(safe-area-inset-bottom, 0px)); background-image: linear-gradient(180deg, rgba(228,244,255,0), #e4f4ff 38%); }
+  /* v574 — 볼륨 바를 이퀄라이저 박스 바로 밑에 붙인다(상태·안내 문구는 그 아래) */
+  #rk-vol-row-vs { margin: 8px 0 2px; }
   .vs-eq {
     position: relative; width: 100%; height: 96px; box-sizing: border-box; overflow: hidden;
     display: flex; align-items: flex-end; justify-content: space-between; gap: 3px;
@@ -74874,6 +75044,14 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   .vs-status.err { color: #b91c1c; }
   .vs-status.idle { color: #64748b; }
   .vs-tip { margin: 4px 0 0; text-align: center; font-size: 11.5px; font-weight: 700; color: #7ea6bf; letter-spacing: -.2px; }
+  /* v574 — 안내 문구는 이퀼라이저 박스 안쪽 상단 가운데로 (막대와 안 겹치게 위에 띄 준다) */
+  .vs-eq .vs-tip {
+    position: absolute; left: 0; right: 0; top: 7px; margin: 0; z-index: 2;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+    font-size: 11px; font-weight: 800; line-height: 1.1; color: #94a6b8; letter-spacing: -.25px;
+    pointer-events: none; text-shadow: 0 1px 0 rgba(255, 255, 255, .92);
+  }
+  .vs-eq .vs-bars { inset: 26px 12px 12px; }
   /* ══ v557 — 모드 선택 직후 '진짜 들리는 순간'까지 보여 주는 움직이는 대기 자막 ══ */
   .vs-boot {
     position: absolute; left: 0; right: 0; top: 58px; bottom: 0; z-index: 6;
@@ -74950,6 +75128,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   }
 </style>
 <div id="rk-vs" data-st="idle" role="dialog" aria-modal="false" aria-label="음성 대화" hidden>
+  <div class="vs-sky" id="vs-sky" aria-hidden="true"></div>
   <div class="vs-head">
     <span class="vs-grow"></span>
     <button type="button" class="vs-hbtn" onclick="rkVsMin()" aria-label="최소화 — 대화는 계속" title="최소화">
@@ -74968,15 +75147,20 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     </span>
     <p class="vs-boot-tx" id="vs-boot-tx" role="status" aria-live="polite">생활모드 실행중입니다<span class="vb-dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
     <span class="vs-boot-bar" aria-hidden="true"><i></i></span>
-    <p class="vs-boot-sub" id="vs-boot-sub">AI 음성 연결 중 — 연결되는 순간 바로 듣기 시작합니다</p>
+    <p class="vs-boot-sub" id="vs-boot-sub">레키 연결 중 — 연결되는 순간 바로 듣기 시작합니다</p>
   </div>
   <div class="vs-scroll" id="vs-scroll">
    <div class="vs-mid">
     <!-- v564 — 순서: 레키·모드배지 → 레키 답변 카드 → 그 아래 '나' 말풍선 → 바로 할 수 있는 일 -->
     <div class="vs-hero" id="vs-hero">
     <span class="vs-hero-lekki" aria-hidden="true">
+    <span class="vs-hero-glow" aria-hidden="true"></span>
     <span class="vs-hero-q" id="vs-hero-q" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.1 9a3 3 0 1 1 4.3 2.8c-.9.4-1.4 1-1.4 2.1v.4"/><circle cx="12" cy="18.2" r="1.15" fill="currentColor" stroke="none"/></svg></span>
     <img class="vs-hero-img" id="vs-hero-img" src="assets/rekki-mascot.png" width="320" height="320" alt="" decoding="async">
+    <!-- v574 — 밤에는 지붕 경광등·전조등 불빛이 밤하늘 위에서 더 환하게 (낮*노을에는 보이지 않는다) -->
+    <span class="vs-hero-beam" aria-hidden="true"></span>
+    <span class="vs-hero-lit" aria-hidden="true"></span>
+    <span class="vs-hero-lamp" aria-hidden="true"></span>
     </span>
     <!-- v563 — 모드 배지: 위 막대에서 대화 카드 바로 위 오른쪽 끝으로 내렸다(레키는 왼쪽 끝) -->
     <div class="vs-modes" id="vs-modes" role="group" aria-label="대화 모드 선택 — 생활 모드 · 견인 모드">
@@ -74995,13 +75179,13 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   </div>
   <div class="vs-dock">
     <button type="button" class="vs-eq" id="vs-eq" onclick="rkVsMicTap()" aria-label="마이크 켜기·끄기 — 이퀼라이저 영역을 누르세요">
+      <p class="vs-tip" id="vs-tip">이퀼라이저를 누르면 말하기 시작합니다</p>
       <span class="vs-bars" id="vs-bars" aria-hidden="true"></span>
       <svg class="vs-note n1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 17.5V6.2l10-2v9.6a3.2 3.2 0 1 1-1.8-2.9V7.4l-6.4 1.3v8.2A3.2 3.2 0 1 1 9 17.5Z"/></svg>
       <svg class="vs-note n2" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 17.5V6.2l10-2v9.6a3.2 3.2 0 1 1-1.8-2.9V7.4l-6.4 1.3v8.2A3.2 3.2 0 1 1 9 17.5Z"/></svg>
       <svg class="vs-note n3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 17.5V6.2l10-2v9.6a3.2 3.2 0 1 1-1.8-2.9V7.4l-6.4 1.3v8.2A3.2 3.2 0 1 1 9 17.5Z"/></svg>
     </button>
-    <div class="vs-status" id="vs-status" role="status" aria-live="polite">대기 중이에요</div>
-    <p class="vs-tip" id="vs-tip">이퀼라이저를 누르면 말하기 시작합니다</p>
+    <!-- v574 — 사장님 지시: 볼륨 탭을 이퀄라이저 바로 밑으로 → 상태·안내 문구는 그 아래 -->
     <div class="rk-vol-row" id="rk-vol-row-vs" role="group" aria-label="음성 안내 볼륨 0~100%">
       <svg class="rk-vol-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9.3h3.1L12 5.4v13.2L7.1 14.7H4z" fill="currentColor" fill-opacity=".14"/><path d="M15.4 9a4.4 4.4 0 0 1 0 6"/><path d="M18 6.5a8.2 8.2 0 0 1 0 11"/></svg>
       <div class="rk-vol-mid">
@@ -75010,6 +75194,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
       </div>
       <span class="rk-vol-pct" id="rk-vol-pct-vs" aria-hidden="true"><i class="rk-vol-wave-mini"><b></b><b></b><b></b><b></b></i><em class="rk-vol-pctv" id="rk-vol-pctv-vs">100%</em></span>
     </div>
+    <div class="vs-status" id="vs-status" role="status" aria-live="polite">대기 중이에요</div>
   </div>
 </div>
 <script>
@@ -75230,7 +75415,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
       t.appendChild(d);
     }
     var sub = $('vs-boot-sub');
-    if (sub) { sub.textContent = 'AI 음성 연결 중 — 연결되는 순간 바로 듣기 시작합니다'; sub.className = 'vs-boot-sub'; }
+    if (sub) { sub.textContent = '레키 연결 중 — 연결되는 순간 바로 듣기 시작합니다'; sub.className = 'vs-boot-sub'; }
     var b = $('vs-boot');
     if (b) b.hidden = false;
     var st = $('vs-status');
@@ -75245,7 +75430,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
       window._rkVsBootT = setTimeout(function () {
         if (!window._rkVsBooting) return;
         var s2 = $('vs-boot-sub');
-        if (s2) { s2.textContent = '연결이 조금 늦어지고 있어요 — 바로 대화를 시작할게요'; s2.className = 'vs-boot-sub warn'; }
+        if (s2) { s2.textContent = '레키 연결이 조금 늦어지고 있어요 — 바로 대화를 시작할게요'; s2.className = 'vs-boot-sub warn'; }
       }, 12000);
     } catch (e2) {}
     /* v568 — 어떤 경우에도 2.5초 안에 로딩 창을 걷고 대화 화면으로 넘어간다 */
@@ -77377,6 +77562,125 @@ try {
   window.addEventListener('load', function () { try { rkReadInstall(); } catch (e) {} });
 } catch (eRI3) {}
 
+</script>
+
+<!-- ══ v574 — 시간대(낮·노을·밤)·날씨(비·눈)에 반응하는 배경 테마
+     · 음성 대화 창(#rk-vs)·로딩 창(#vs-boot)·첫 화면(.page)이 한 가지 시간대·날씨를 함께 쓴다.
+     · 한국(Asia/Seoul) 시각으로 낮 06~16 / 노을 17~18 / 밤 19~05 를 가르고,
+       앱이 이미 받아 둔 실시간 날씨(wxNow · wxFxKind)가 비·눈이면 빗방울·눈송이를 배경에만 뿌린다.
+     · 확인용: 주소에 ?wtest=rain · snow · night · sunset · day · clear 를 붙이면 그 상태로 강제한다.
+     · 배경 레이어는 position:absolute + pointer-events:none — 자리도 터치도 빼앗지 않는다. -->
+<script>
+(function () {
+  var STARS = 34, DROPS = 26, FLAKES = 22;
+  var part = '', wx = '', lastKey = '';
+
+  function seoulHour() {
+    try {
+      var s = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', hour12: false }).format(new Date());
+      var h = parseInt(s, 10);
+      if (isFinite(h)) return (h === 24 ? 0 : h);
+    } catch (e) {}
+    return new Date().getHours();
+  }
+  function partOf(h) {
+    if (h >= 6 && h < 17) return 'day';
+    if (h >= 17 && h < 19) return 'sunset';
+    return 'night';
+  }
+  function flag() {
+    try {
+      var m = /[?&]wtest=([a-z]+)/i.exec(location.search || '');
+      return m ? m[1].toLowerCase() : '';
+    } catch (e) { return ''; }
+  }
+  function wxKind() {
+    var f = flag();
+    if (f === 'rain' || f === 'snow') return f;
+    if (f === 'clear' || f === 'sun') return 'clear';
+    try {
+      if (typeof wxNow !== 'undefined' && wxNow && typeof wxNow.code === 'number' && typeof wxFxKind === 'function') {
+        var k = wxFxKind(wxNow.code);
+        if (k === 'rain' || k === 'snow') return k;
+      }
+    } catch (e0) {}
+    return 'clear';
+  }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+
+  /* 배경 레이어 채우기 — 별빛 · 빗방울 · 눈송이 */
+  function fill(id, partNow, wxNow2) {
+    var el = document.getElementById(id);
+    if (!el) return false;
+    var h = '';
+    var i;
+    if (partNow === 'night') {
+      for (i = 0; i < STARS; i++) {
+        h += '<i class="st" style="left:' + rnd(2, 98).toFixed(1) + '%;top:' + rnd(1, 62).toFixed(1) + '%;'
+          + 'animation-delay:-' + rnd(0, 3.6).toFixed(2) + 's;opacity:' + rnd(0.25, 0.75).toFixed(2) + '"></i>';
+      }
+    }
+    if (wxNow2 === 'rain') {
+      for (i = 0; i < DROPS; i++) {
+        h += '<i class="rd" style="left:' + rnd(-2, 100).toFixed(1) + '%;'
+          + 'animation-duration:' + rnd(0.62, 1.15).toFixed(2) + 's;animation-delay:-' + rnd(0, 1.6).toFixed(2) + 's;'
+          + 'opacity:' + rnd(0.35, 0.8).toFixed(2) + ';height:' + rnd(22, 54).toFixed(0) + 'px"></i>';
+      }
+    } else if (wxNow2 === 'snow') {
+      for (i = 0; i < FLAKES; i++) {
+        var sz = rnd(3, 7).toFixed(1);
+        h += '<i class="sn" style="left:' + rnd(-2, 100).toFixed(1) + '%;width:' + sz + 'px;height:' + sz + 'px;'
+          + 'animation-duration:' + rnd(7, 14).toFixed(1) + 's;animation-delay:-' + rnd(0, 9).toFixed(1) + 's;'
+          + 'opacity:' + rnd(0.5, 0.95).toFixed(2) + '"></i>';
+      }
+    }
+    el.innerHTML = h;
+    return true;
+  }
+
+  function apply() {
+    var f = flag();
+    var h = seoulHour();
+    var p = partOf(h);
+    if (f === 'night' || f === 'sunset' || f === 'day') p = f;
+    var w = wxKind();
+    var key = p + '|' + w + '|' + h;
+    if (key === lastKey) return;
+    lastKey = key;
+    part = p; wx = w;
+    try {
+      var de = document.documentElement;
+      de.setAttribute('data-rkpart', p);
+      de.setAttribute('data-rkwx', w);
+    } catch (e0) {}
+    try {
+      var vs = document.getElementById('rk-vs');
+      if (vs) { vs.setAttribute('data-part', p); vs.setAttribute('data-wx', w); }
+    } catch (e1) {}
+    fill('vs-sky', p, w);
+    fill('rk-sky', p, w);
+  }
+
+  window.rkThemeNow = function () {
+    return { part: part || 'day', wx: wx || 'clear', hour: seoulHour(),
+             flag: flag(), key: lastKey };
+  };
+  window.rkThemeApply = apply;
+
+  try {
+    apply();
+    setInterval(function () { try { apply(); } catch (e) {} }, 60000);
+    document.addEventListener('visibilitychange', function () { try { apply(); } catch (e) {} });
+    window.addEventListener('load', function () { try { apply(); } catch (e) {} });
+    /* 날씨가 늦게 도착하면(wxQuery) 그 순간 바로 반응한다 */
+    var t = 0, tries = 0;
+    t = setInterval(function () {
+      tries++;
+      try { apply(); } catch (e) {}
+      if (tries > 40) clearInterval(t);
+    }, 5000);
+  } catch (e2) {}
+})();
 </script>
 </body>
 </html>
