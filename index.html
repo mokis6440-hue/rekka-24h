@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v568 (2026-12-13)
+<!-- 렉카연대 24시 고객 앱 — v570 (2026-12-13)
+     · (v570) 음성 대화 창 레키 캐릭터를 1.4~1.5배 큼직하게(71px → 100px, 짧은 화면 77px) — 대화 카드 왼쪽 위에
+       더 깊게 안착(16px 겹침) · 모드 배지는 원래 크기 유지
      · (v568) 모드 전환 로딩 창에 레키 캐릭터 — 통통 튀고 경광등이 반짝이며 뒤로 파란 후광, 2.5초 안전 타임아웃으로
        어떤 경우에도 대화 화면으로 넘어간다
      · (v568) 대기 문구 타자기 멈춤 수정 — 대화 카드(<li>)가 새로 그려지면 예전 타자 칸이 화면에서 떨어져
@@ -17210,6 +17212,16 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v570-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#fff5f5;border:1.5px solid #fca5a5;">
+            <b style="font-size:13.5px;color:#b91c1c;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v570)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>레키가 더 큼직하게</b> — 음성 대화 창의 레키 캐릭터를 <b>1.4~1.5배</b>(약 71px → 100px, 짧은 화면 77px)로 키웠습니다. 대화 카드 <b>왼쪽 위 모서리에 더 깊게 걸쳐 앉아</b> 듬직하고 시원시원합니다.</li>
+              <li><b>모드 배지는 그대로</b> — 오른쪽 위 <b>• 생활 모드 / • 견인 모드</b> 배지는 원래 크기 그대로이며, 실행 불빛도 그대로 맥박칩니다.</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v568-block">
           <div style="padding:12px 13px;border-radius:12px;background:#fff5f5;border:1.5px solid #fca5a5;">
@@ -74599,8 +74611,9 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     justify-content: space-between;
     width: 100%;
     box-sizing: border-box;
-    height: clamp(56px, 18vw, 72px);
-    margin: 0 0 -10px;
+    /* v570 — 사장님 지시: 레키를 1.4~1.5배 큼직하게(기존 56~72px → 82~106px) */
+    height: clamp(82px, 25vw, 106px);
+    margin: 0 0 -16px;
     padding: 0 2px;
     pointer-events: none;
   }
@@ -74622,9 +74635,9 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     position: absolute;
     right: -9px;
     left: auto;
-    top: -6px;
-    width: 27px;
-    height: 27px;
+    top: -7px;
+    width: 30px;
+    height: 30px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -74637,7 +74650,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     transform: scale(.7);
     transition: opacity .2s ease, transform .2s ease;
   }
-  .vs-hero-q svg { width: 15px; height: 15px; }
+  .vs-hero-q svg { width: 17px; height: 17px; }
   #rk-vs[data-st="idle"] .vs-hero-img,
   #rk-vs[data-st="listen"] .vs-hero-img,
   #rk-vs[data-st="hear"] .vs-hero-img,
@@ -74663,8 +74676,8 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     50%      { transform: translateY(-4px) scale(1.1); box-shadow: 0 7px 16px rgba(2, 132, 199, .26); }
   }
   @media (max-height: 700px) {
-    .vs-hero { height: 50px; margin-bottom: -8px; }
-    .vs-hero-q { right: -8px; width: 24px; height: 24px; }
+    .vs-hero { height: 76px; margin-bottom: -13px; }
+    .vs-hero-q { right: -8px; width: 26px; height: 26px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .vs-hero-img, #rk-vs[data-st] .vs-hero-img, .vs-hero-q { animation: none !important; }
@@ -74683,7 +74696,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
      · 배지 테두리·그림자도 같이 느리게 명멸해 "지금 이 모드로 돌고 있다"가 한눈에 보인다 */
   .vs-hero-lekki { position: relative; display: block; height: 100%; flex: 0 0 auto; }
   .vs-hero .vs-mode {
-    align-self: flex-end; margin: 0 0 13px 0; pointer-events: auto;
+    align-self: flex-end; margin: 0 0 14px 0; pointer-events: auto;
     padding: 7px 15px 7px 11px; border: 1.8px solid #10b981; border-radius: 999px;
     background-color: #d1fae5;
     background-image: linear-gradient(135deg, #ccfbf1 0%, #a7f3d0 46%, #6ee7b7 100%);
