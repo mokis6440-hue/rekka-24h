@@ -70319,7 +70319,7 @@ function rkCmapSetLayer(kind, force) {
   if (kind === 'sat') {
     rkCmap.base = L.tileLayer(RK_CMAP_TILES.sat, { maxZoom: 19 }).addTo(m);
     /* 위성 위에 실제 도로·도로명(에스리 교통 표지) → 지명(밝은 라벨) 순으로 얹어 위치를 잡기 쉽게 */
-    rkCmap.ref = L.tileLayer(RK_CMAP_TILES.satroad, { maxZoom: 19, opacity: 0.85 }).addTo(m);
+    rkCmap.ref = L.tileLayer(RK_CMAP_TILES.satroad, { maxZoom: 19, opacity: 0.72 }).addTo(m);
     rkCmap.ref2 = L.tileLayer(RK_CMAP_TILES.satref, { maxZoom: 19, subdomains: 'abcd', opacity: 1 }).addTo(m);
   } else if (kind === 'terrain') {
     rkCmap.base = L.tileLayer(RK_CMAP_TILES.terrain, { maxZoom: 17, subdomains: 'abc' }).addTo(m);
