@@ -7359,6 +7359,48 @@
     68%, 100% { transform: translateX(430%) skewX(-16deg); opacity: 0; }
   }
   .act-talk .talk-label { flex: 0 0 auto; color: #073f5c; }
+  /* v542 — 경로 지도 카드: 터치하면 전체화면 확대, 다시 터치하면 복원 */
+  .rk-route-map.full {
+    position: fixed; left: 0; right: 0; top: 0; bottom: 0;
+    z-index: 99999; margin: 0; border-radius: 0; border: 0;
+    display: flex; flex-direction: column; background: #0f172a;
+  }
+  .rk-route-map.full .rk-mapbox { flex: 1 1 auto; height: auto !important; cursor: zoom-out; }
+  .rk-route-map.full > div:last-child { flex: 0 0 auto; }
+  /* v542 — 파란 막대 좌우 음성 파장(이퀄라이저) — 대기·듣는 중·말하는 중 모두 보인다 */
+  .act-talk .talk-eq {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    display: inline-flex; align-items: center; gap: 2px; height: 18px;
+    z-index: 2; pointer-events: none;
+  }
+  .act-talk .talk-eq.eq-l { left: 10px; }
+  .act-talk .talk-eq.eq-r { right: 46px; }
+  @media (max-width: 355px) {
+    .act-talk .talk-eq.eq-l { left: 7px; }
+    .act-talk .talk-eq.eq-r { right: 42px; }
+    .act-talk .talk-eq i { width: 2px; }
+  }
+  .act-talk .talk-eq i {
+    display: block; width: 2.6px; height: 6px; border-radius: 2px;
+    background: linear-gradient(#0ea5e9, #0284c7);
+    box-shadow: 0 0 3px rgba(2, 132, 199, .45);
+    animation: talkEq 1s ease-in-out infinite;
+  }
+  .act-talk .talk-eq.eq-r i { background: linear-gradient(#22d3ee, #0891b2); }
+  .act-talk .talk-eq i:nth-child(1) { animation-delay: 0s; }
+  .act-talk .talk-eq i:nth-child(2) { animation-delay: .14s; }
+  .act-talk .talk-eq i:nth-child(3) { animation-delay: .28s; }
+  .act-talk .talk-eq i:nth-child(4) { animation-delay: .42s; }
+  .act-talk .talk-eq i:nth-child(5) { animation-delay: .56s; }
+  .act-talk .talk-eq.eq-r i:nth-child(1) { animation-delay: .56s; }
+  .act-talk .talk-eq.eq-r i:nth-child(5) { animation-delay: 0s; }
+  @keyframes talkEq {
+    0%, 100% { height: 5px; opacity: .55; }
+    50%      { height: 17px; opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .act-talk .talk-eq i { animation: none; height: 8px; opacity: .75; }
+  }
   .act-talk .talk-wave, .act-talk .talk-badge { z-index: 2; }
   @media (prefers-reduced-motion: reduce) {
     .act-talk .talk-holo i { animation: none !important; }
@@ -10880,6 +10922,23 @@
     #shop-search-cta, #below-toggle { margin-bottom: 6px !important; }
   }
   .shs-card { border-color: #b5e8c8; }
+  /* v542 — 검색 시트를 화면에 꽉 차는 확장형 대화면으로 */
+  #shop-search-sheet { align-items: flex-end; }
+  #shop-search-sheet .shs-card {
+    height: 96dvh; max-height: 100dvh; max-width: 460px;
+    display: flex; flex-direction: column; overflow-y: auto;
+    border-radius: 20px 20px 0 0;
+  }
+  /* v542 — 기타 검색: 다른 칩과 달리 한 줄 전체를 차지하는 긴 와이드 박스 */
+  .shs-chips .shs-chip.shs-chip-wide {
+    flex: 1 1 100%; width: 100%; min-height: 38px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-width: 1.6px; border-color: #0284c7;
+    background-image: linear-gradient(135deg, #eff9ff 0%, #e0f2fe 100%);
+    color: #075985; font-size: 13px; letter-spacing: -.2px;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, .16);
+  }
+  .shs-chips .shs-chip.shs-chip-wide:active { transform: scale(.99); }
   .shs-card .rg-title { color: #065f46; }
   .shs-card .rg-x { background-color: transparent; background-image: linear-gradient(#e9fbf1, #e9fbf1); color: #065f46; }
   .shs-card .rg-sub { font-size: 12.5px; }
@@ -16107,7 +16166,7 @@
       <!-- ══ v67(#28975 · #28977 · #28980) 🟢 상담 막대 — '실시간 반응형 이제 말로 다한다' + 오른쪽 끝 동그란 사람 말하는 아이콘 1줄 ══ -->
       <audio id="rk-rt-audio" autoplay playsinline preload="auto" aria-hidden="true" style="position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;"></audio>
       <div class="rk-talk-wrap">
-      <button type="button" class="act-talk" id="rk-talk-bar" onclick="rkTalkTap(event)" aria-label="실시간 반응형 이제 말로 다한다 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-label">실시간 반응형 이제 말로 다한다</span><span class="talk-state" aria-hidden="true"><span class="ts-on">● 실행 중 · 말씀하세요</span></span>
+      <button type="button" class="act-talk" id="rk-talk-bar" onclick="rkTalkTap(event)" aria-label="실시간 반응형 이제 말로 다한다 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-eq eq-l" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="talk-label">실시간 반응형 이제 말로 다한다</span><span class="talk-eq eq-r" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="talk-state" aria-hidden="true"><span class="ts-on">● 실행 중 · 말씀하세요</span></span>
 <span class="talk-mic-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg></span></button>
         <!-- v538(#66869) — 파란 막대 안의 [1. 일상모드 | 2. 견인차모드] 알약은 삭제.
              막대·❤ 음성으로 실행을 누르면 나오는 확장형 모드 창에서 한 번 누르면 그 모드로 즉시 시작된다.
@@ -28353,6 +28412,7 @@ function rkAppendRouteMap(bub, opt) {
     var exist = bub.querySelector('.rk-route-map');
     if (exist) exist.remove();
     var o = opt.o, vd = opt.vd, d = opt.d;
+    var _dot = function (c) { return '<i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + c + ';margin-right:4px;vertical-align:1px;"></i>'; };
     var nodePts = (opt.points && opt.points.length >= 2) ? opt.points : null;
     var pts = nodePts
       ? nodePts.map(function (p) { return { lat: p.lat, lng: p.lng }; })
@@ -28450,14 +28510,14 @@ function rkAppendRouteMap(bub, opt) {
         + '</div>';
     } else if (opt.km1 > 0 && opt.km2 > 0) {
       sumHtml = '<div style="display:flex;flex-wrap:wrap;gap:5px;padding:7px 9px;background:#ecfdf5;border-bottom:1px solid #bbf7d0;font-size:11.5px;font-weight:900;color:#065f46;letter-spacing:-.3px;">'
-        + '<span style="padding:2px 7px;border-radius:999px;background:#fff;border:1.2px solid #86efac;">🟢 ' + String(opt.from || '출발').replace(/</g, '&lt;') + ' → 🟡 ' + String(opt.via || '경유').replace(/</g, '&lt;') + ' <b>' + opt.km1 + 'km</b></span>'
-        + '<span style="padding:2px 7px;border-radius:999px;background:#fff;border:1.2px solid #fde68a;color:#92400e;">🟡 ' + String(opt.via || '경유').replace(/</g, '&lt;') + ' → 🔴 ' + String(opt.to || '도착').replace(/</g, '&lt;') + ' <b>' + opt.km2 + 'km</b></span>'
+        + '<span style="padding:2px 7px;border-radius:999px;background:#fff;border:1.2px solid #86efac;">' + _dot('#16a34a') + String(opt.from || '출발').replace(/</g, '&lt;') + ' → ' + _dot('#d97706') + String(opt.via || '경유').replace(/</g, '&lt;') + ' <b>' + opt.km1 + 'km</b></span>'
+        + '<span style="padding:2px 7px;border-radius:999px;background:#fff;border:1.2px solid #fde68a;color:#92400e;">' + _dot('#d97706') + String(opt.via || '경유').replace(/</g, '&lt;') + ' → ' + _dot('#dc2626') + String(opt.to || '도착').replace(/</g, '&lt;') + ' <b>' + opt.km2 + 'km</b></span>'
         + '<span style="padding:2px 7px;border-radius:999px;background:#0f766e;color:#fff;">합계 ' + (opt.km || (Math.round((opt.km1 + opt.km2) * 10) / 10)) + 'km</span>'
         + (opt.feeText ? '<span style="padding:2px 7px;border-radius:999px;background:#be123c;color:#fff;">예상 견인비 ' + String(opt.feeText).replace(/</g, '&lt;') + '</span>' : '')
         + '</div>';
     } else if (opt.km > 0) {
       sumHtml = '<div style="padding:7px 9px;background:#ecfdf5;border-bottom:1px solid #bbf7d0;font-size:11.5px;font-weight:900;color:#065f46;">'
-        + '<span>🟢 ' + String(opt.from || '출발').replace(/</g, '&lt;') + ' → 🔴 ' + String(opt.to || '도착').replace(/</g, '&lt;') + ' <b>' + opt.km + 'km</b></span>'
+        + '<span>' + _dot('#16a34a') + String(opt.from || '출발').replace(/</g, '&lt;') + ' → ' + _dot('#dc2626') + String(opt.to || '도착').replace(/</g, '&lt;') + ' <b>' + opt.km + 'km</b></span>'
         + '</div>';
     }
 
@@ -28466,9 +28526,9 @@ function rkAppendRouteMap(bub, opt) {
 
     var wrap = document.createElement('div');
     wrap.className = 'rk-route-map';
-    wrap.style.cssText = 'margin:10px 0 6px;border-radius:14px;overflow:hidden;border:1px solid #cbd5e1;background:#e2e8f0;position:relative;';
+    wrap.style.cssText = 'margin:10px -16px 6px 0;width:calc(100% + 16px);border-radius:14px;overflow:hidden;border:1px solid #cbd5e1;background:#e2e8f0;position:relative;';
     wrap.innerHTML = sumHtml
-      + '<div style="position:relative;width:100%;height:' + h + 'px;overflow:hidden;background:#e2e8f0;">'
+      + '<div class="rk-mapbox" style="position:relative;width:100%;height:' + h + 'px;overflow:hidden;background:#e2e8f0;cursor:zoom-in;">'
       + tileHtml
       + '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" style="position:absolute;left:0;top:0;width:100%;height:100%;z-index:2;pointer-events:none;">'
       + '<polyline points="' + pStr + '" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"' + dash + ' opacity="0.9"/>'
@@ -28505,7 +28565,17 @@ function rkAppendRouteMap(bub, opt) {
       var row = bub.querySelector('.bub-acts');
       if (row) bub.insertBefore(wrap, row); else bub.appendChild(wrap);
     }
-  } catch (eRm) {}
+    /* v542 — 경로 지도를 터치하면 전체화면으로 확대, 다시 터치하면 복원 */
+    try {
+      var mb = wrap.querySelector('.rk-mapbox');
+      if (mb) {
+        mb.addEventListener('click', function (ev) {
+          if (ev && ev.preventDefault) ev.preventDefault();
+          wrap.classList.toggle('full');
+        });
+      }
+    } catch (eFull) {}
+  } catch (eRm) { try { window.__rmErr = String(eRm); } catch (e0) {} }
 }
 
 function naviDistanceRun(dd, opt) {
@@ -28619,7 +28689,10 @@ function naviDistanceRun(dd, opt) {
         var note = baseNote + (how === 'straight' ? '직선거리에 도로 보정(×1.28)을 적용한 값이라 ' : '')
           + '실제 운행 도로 | IC | 정체에 따라 거리·시간이 달라질 수 있어요.';
         var tier = opt.sec || window._lastQuoteTier || 0;
-        if (opt.fee && tier) {
+        /* v542 — 일상모드에서는 장소·거리만 안내하고, 견인·렉카·구난·요금을 직접 말했을 때만 요금 안내를 붙인다 */
+        var _towWant = (typeof RK_MODE === 'string' && RK_MODE === 'tow') ||
+          /견인|렉카|구난|요금|견적|화물|트럭|톤수|특장/.test(String((opt && opt.low) || ''));
+        if (opt.fee && tier && _towWant) {
           RKDIST_PREFIX = head + '\n' + note;
           RKDIST_TARGET = dest;
           RKDIST_ROUTE = (from ? from + ' → ' : '') + to;
@@ -28641,8 +28714,10 @@ function naviDistanceRun(dd, opt) {
           return;
         }
         var text = head + '\n' + note
-          + '\n\n이 거리로 견인 요금을 계산해 드릴까요? 차량 정보(차종·톤수·적재 여부 등)를 상세히 알려 주셔야 정확한 견적 산출이 됩니다.'
-          + '\n※ 추가사항(적재 여부·특장차·야간·현장 상황 등)을 포함해 차량 정보를 상세하고 정확히 알려 주셔야 최종 견적 산출이 됩니다.';
+          + (_towWant
+            ? ('\n\n이 거리로 견인 요금을 계산해 드릴까요? 차량 정보(차종·톤수·적재 여부 등)를 상세히 알려 주셔야 정확한 견적 산출이 됩니다.'
+               + '\n※ 추가사항(적재 여부·특장차·야간·현장 상황 등)을 포함해 차량 정보를 상세하고 정확히 알려 주셔야 최종 견적 산출이 됩니다.')
+            : '');
         if (bub && bub.parentNode) setBubText(bub, text); else bub = addBub('ai', text);
         _rkEndPend();
         if (bub) {
@@ -28651,22 +28726,26 @@ function naviDistanceRun(dd, opt) {
           var nb = document.createElement('button');
           nb.type = 'button';
           nb.className = 'bub-act navi';
-          nb.textContent = '🧭 내비 실행 — ' + dest.name;
+          nb.innerHTML = '<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-nav"/></svg> 내비 실행 — ' + dest.name;
           nb.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); openNaviSheet(dest); };
           row.appendChild(nb);
-          var cb2 = document.createElement('button');
-          cb2.type = 'button';
-          cb2.className = 'bub-act detail';
-          cb2.textContent = '🧮 이 거리로 견인 요금 계산';
-          cb2.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); openCalcWithKm(km); };
-          row.appendChild(cb2);
-          try { if (d.alts && d.alts.length >= 2) attachAltButtons(bub, d.alts, dest); } catch (eAb2) {}
-          var vb = document.createElement('button');
-          vb.type = 'button';
-          vb.className = 'bub-act detail';
-          vb.textContent = '🚚 차량 정보 입력 — 정확한 견적';
-          vb.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); try { rkPanelRun('veh'); } catch (e) {} };
-          row.appendChild(vb);
+          if (_towWant) {
+            var cb2 = document.createElement('button');
+            cb2.type = 'button';
+            cb2.className = 'bub-act detail';
+            cb2.innerHTML = '<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-calc"/></svg> 이 거리로 견인 요금 계산';
+            cb2.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); openCalcWithKm(km); };
+            row.appendChild(cb2);
+            try { if (d.alts && d.alts.length >= 2) attachAltButtons(bub, d.alts, dest); } catch (eAb2) {}
+            var vb = document.createElement('button');
+            vb.type = 'button';
+            vb.className = 'bub-act detail';
+            vb.innerHTML = '<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 차량 정보 입력 — 정확한 견적';
+            vb.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); try { rkPanelRun('veh'); } catch (e) {} };
+            row.appendChild(vb);
+          } else {
+            try { if (d.alts && d.alts.length >= 2) attachAltButtons(bub, d.alts, dest); } catch (eAb3) {}
+          }
         }
         try { rkAppendRouteMap(bub, { from: from || o.name || '현재 위치', via: via || '', to: to, o: o, vd: vd, d: d, coords: rt && rt.geometry && rt.geometry.coordinates, km: km, km1: km1, km2: km2 }); } catch (e) {}
         say(head);
@@ -57655,7 +57734,7 @@ var RK_SHS_CATS = [
   ['편의점·마트', '편의점|마트|슈퍼|정육|청과|식자재|건강식품|로컬푸드'],
   ['병원·약국', '병원|의원|치과|한의원|한방|약국|보건|응급|요양'],
   ['미용·학원·부동산', '미용|헤어|뷰티|네일|피부|왁싱|메이크업|이발|학원|교습|교육|태권도|어학|보습|유치원|어린이집|부동산|중개|숙박|모텔|호텔|펜션|민박|여행'],
-  ['기타', '']
+  ['기타 검색', '']
 ].map(function (p) { return [p[0], p[1] ? new RegExp(p[1]) : null]; });
 var RK_SHS_REGIONS = ['전체', '서울', '경기', '인천', '부산', '대구', '광주', '대전', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
 /* v507 — 렉카연대 공식 사업자(우리 앱)는 렉카·견인·크레인·긴급출동·사고관리·구난·광고·제휴·입점·발주·앱개발 검색에서 항상 1순위 */
@@ -57751,7 +57830,10 @@ function rkShsChips() {
     cats._built = true;
     cats.innerHTML = RK_SHS_CATS.map(function (p) {
       var on = (p[0] === '전체');
-      return '<button type="button" class="shs-chip' + (on ? ' on' : '') + '" data-v="' + rkShsEsc(p[0]) + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="rkShsCat(this)">' + rkShsEsc(p[0]) + '</button>';
+      var wide = (p[0] === '기타 검색');   /* v542 — 맨 아래 기타 검색은 한 줄 전체 와이드 박스 */
+      return '<button type="button" class="shs-chip' + (wide ? ' shs-chip-wide' : '') + (on ? ' on' : '') + '" data-v="' + rkShsEsc(p[0]) + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="rkShsCat(this)">'
+        + (wide ? '<svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px;margin-right:5px"><use href="#i-search"/></svg>' : '')
+        + rkShsEsc(p[0]) + '</button>';
     }).join('');
   }
   if (regs && !regs._built) {
@@ -57774,6 +57856,14 @@ function rkShsChipSync(id, val) {
 }
 function rkShsCat(btn) {
   var v = btn ? btn.getAttribute('data-v') : '전체';
+  /* v542 — '기타 검색'은 업종을 고르는 대신 검색모드(주변·지도) 탭으로 넘어가 검색창에 바로 입력한다 */
+  if (v === '기타 검색') {
+    try { shsTab('map'); } catch (e0) {}
+    try { var qi = custE('shs-q'); if (qi) { qi.focus(); qi.select && qi.select(); } } catch (e1) {}
+    try { var card = custE('shop-search-sheet'); if (card && card.scrollTo) card.scrollTo({top: 0, behavior: 'smooth'}); } catch (e2) {}
+    try { setToast('🔍 검색어를 입력하시면 주변·지도에서 바로 찾아 드려요.'); } catch (e3) {}
+    return;
+  }
   rkShs.cat = (v === '전체') ? '' : v;
   rkShsChipSync('shs-cats', rkShs.cat);
   rkShsRender();
