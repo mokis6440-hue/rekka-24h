@@ -921,6 +921,10 @@
   /* 다크 모드용 색 변수는 두지 않는다 — 폰이 야간 모드여도 항상 밝은 분홍 테마 (#22527 · v38) */
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { -webkit-text-size-adjust: 100%; }
+  /* v554 — 화면 고정: 위아래로 손대고 밀어도 화면이 움직이지 않는다(고무줄 바운스·당겨서 새로고침 차단).
+     내용이 화면보다 큰 작은 폰에서만 .page 안에서 스크롤한다(.rk-pscroll). */
+  html, body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+  body.chatting .log, .reg-sheet .rg-card, .cam-sheet .cam-card { overscroll-behavior: contain; }
   body {
     margin: 0;
     padding: 8px;
@@ -992,11 +996,13 @@
   @media (max-width: 640px) {
     .page::after { animation: none; }
   }
-  /* 상세 안내를 펼쳤을 때만 페이지 스크롤 허용 */
-  body.details-open .page { height: auto; min-height: calc(100dvh - 16px); overflow: visible; }
+  /* 상세 안내를 펼췄을 때도 화면 틀은 그대로 두고 페이지 안에서만 스크롤 */
+  body.details-open .page { height: calc(100dvh - 16px); min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   /* v496 — 사용방법 패널은 화면 중앙에 떠 있는 오버레이라 배경 페이지는 늘리지 않는다 */
   body.below-open.bf-panel-open .page { height: calc(100dvh - 16px); min-height: 0; overflow: hidden; }
-  body.below-open:not(.bf-panel-open) .page { height: auto; min-height: calc(100dvh - 16px); overflow: visible; }
+  body.below-open:not(.bf-panel-open) .page { height: calc(100dvh - 16px); min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  /* v554 — 내용이 화면보다 큰 작은 폰에서만 페이지 안 스크롤 */
+  .page.rk-pscroll { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   body.bf-panel-open { overflow: hidden; overscroll-behavior: none; }
   /* 대화 중에는 화면 전체가 움직이지 않는다 — 상단(전광판·로고)과 하단(상담 | 입력창 | 전화 버튼)은
      제자리에 고정하고, 가운데 말풍선 영역(#v-log)만 안에서 스크롤한다.
@@ -13110,11 +13116,16 @@
   }
   /* 폰 화면 — 동영상을 더 시원하게 키우고, 외곽 프레임(.page)이 스크롤 콘텐츠까지 깔끔하게 감싸 중간 잔상선 제거 */
   @media (max-width: 899px) {
-    body:not(.chatting) .page { height: auto; min-height: calc(100dvh - 16px); }
+    /* v554 — 폰에서는 페이지 높이를 화면(100dvh-16px)에 고정한다. 내용이 더 길면 페이지 안에서만 스크롤.
+       (예전처럼 페이지가 늘어나며 화면 전체가 움직이던 문제) */
+    body:not(.chatting) .page { height: auto; max-height: calc(100dvh - 16px); min-height: calc(100dvh - 16px); }
     body:not(.chatting) .tv-frame { max-height: none; aspect-ratio: 16 / 9; }
     body:not(.chatting) .tv-frame .tv-video { object-fit: contain; clip-path: inset(0 round 18px); transform: none !important; transition: opacity 0.65s ease; }
     body:not(.chatting) .tv-frame.tv-drama .tv-video { object-fit: contain; clip-path: inset(0 round 18px); transform: none !important; transition: opacity 0.65s ease; }
-    body:not(.chatting) .bottom { margin-top: 4px; gap: 8px; padding-bottom: 4px; }
+    /* v554 — 폰에서는 페이지 높이를 화면(100dvh-16px)에 꼭 맞춘다. 아래 여백을 줄여 한 화면에 들어가게. */
+    body:not(.chatting):not(.kb-open) .page { padding-bottom: calc(2px + env(safe-area-inset-bottom)); }
+    body:not(.chatting) .bottom { padding-bottom: 0; margin-top: 2px; }
+    body:not(.chatting) .loc-cta { min-height: 44px; }
     body:not(.chatting) .live-cta { margin-top: 14px; }
     .loc-cta { min-height: 50px; margin-top: 2px; }
     .fleet-cta { margin-top: 18px; position: relative; }
@@ -15993,9 +16004,7 @@
         <a class="tval-tel" id="tval-tel" href="tel:15994984" onclick="event.stopPropagation()" aria-label="광고 업체에 바로 전화"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>전화</a>
       </div>
       <button type="button" class="tv-ad-back" id="tv-ad-back" hidden onclick="event.stopPropagation(); rkAdReset()" aria-label="렉카연대 기본 영상으로 돌아가기">↩ 렉카연대 기본 영상</button>
-      <!-- v543 — 기본영상 좌우 넘기기 · 지금 몇 번째인지 -->
-      <button type="button" class="tv-nav prev" id="tv-nav-prev" onclick="event.stopPropagation(); rkBaseStep(-1)" aria-label="이전 기본영상">‹</button>
-      <button type="button" class="tv-nav next" id="tv-nav-next" onclick="event.stopPropagation(); rkBaseStep(1)" aria-label="다음 기본영상">›</button>
+      <!-- v554 — 좌우 넘기기 화살표는 화면을 가려서 없앴다. 기본영상은 관리자 → 광고에서만 고정·교체한다. -->
       <div class="tv-count" id="tv-count" role="status" aria-live="polite">1 / 4</div>
       <!-- v69(#29260) — 크게 보기(확대)일 때만 오른쪽 위에 뜨는 닫기 -->
       <button type="button" class="tv-close" id="tv-close" onclick="event.stopPropagation(); rkTvExpandTo(false)" aria-label="영상 작게 보기 — 원래 화면으로"></button>
@@ -16604,7 +16613,7 @@
 
         <section class="block" id="v552-block">
           <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
-            <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v552~553)</b>
+            <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v552~554)</b>
             <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
               <li><b>기본영상 4번 정상화</b> — 광고현황의 <b>[1][2][3][4]</b> 네 버튼이 <b>한 줄</b>로 나오고, 비어 있던 4번(보관)은 <b>플레이스토어 홍보영상 2편</b>이 실제로 재생되는 정식 칸이 됐습니다. <b>1 → 2 → 3 → 4 → 1</b> 로 이어집니다.</li>
               <li><b>영상을 바꾸면 소리가 바로 나옵니다</b> — 광고현황의 번호·영상 좌우 화살표·손으로 쓱 밀기로 직접 고르면 음소거가 풀리고 오른쪽 아래 볼륨이 <b>65%</b>로 맞춰집니다(자동 순환은 조용히).</li>
@@ -16615,6 +16624,7 @@
               <li><b>음성 대화에서 “전화” 먹통 수정</b> — 한 번 쓰고 풀리지 않던 즉시 실행이 매번 다시 살아나고, “전화”라고 하면 음성 대화 화면이 내려가며 <b>말로 전화걸기</b> 창이 바로 열립니다.</li>
               <li><b>카메라 이용 설명서</b> — 카메라 메뉴(<b>Enter</b>) 맨 아래에 <b>[카메라 이용 설명서]</b>를 넣었습니다. 카메라 메뉴 <b>6가지</b>를 언제 어떻게 쓰는지와 <b>말로 시키는 방법</b>(“카메라 켜”·“사진 찍어”·“분석”·“보내”·“닫아” 등)을 한 화면에 모았고, 사용방법·상세 안내에도 같은 내용을 넣었습니다.</li>
               <li><b>카메라 플래시(손전등)</b> — 카메라 화면 위에 <b>[플래시 OFF]</b> 버튼을 넣었습니다. <b>기본은 항상 꺼짐</b>이고, 버튼을 누르거나 “플래시 켜”·“후레쉬 켜”·“라이트 켜”라고 할 때만 켜지며, 카메라를 닫으면 저절로 꺼집니다(폰이 지원할 때).</li>
+              <li><b>기본영상 1·2·3·4 에는 큰 배지 없음</b> — 영상 왼쪽 위에 뜨던 <b>↩ 렉카연대 기본 영상</b> 배지가 기본영상(1/4·2/4·3/4·4/4)을 가리던 것을 고쳤습니다. 그 배지는 <b>업체 광고 영상일 때만</b> 나옵니다.</li>
               <li><b>모든 창 맨 아래 개선 피드백</b> — 광고현황·관리자·카메라 이용 설명서 등 모든 창 맨 아래에 <b>불편사항·개선사항은 피드백해 주세요</b> 바를 고정해 두었습니다.</li>
             </ul>
           </div>
@@ -18463,14 +18473,18 @@
         <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();rkCamOpen('photo');"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 카메라 열기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
-        <b>1. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 사진·동영상 찍기 &amp; 분석 메뉴 (5가지)</b><br>
-        글 입력칸 오른쪽 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 아이콘</b>을 누르면 <b>5가지</b> 중 고를 수 있습니다.<br>
+        <b>1. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 사진·동영상 찍기 &amp; 분석 메뉴 (7가지)</b><br>
+        글 입력칸 오른쪽 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 아이콘</b>을 누르면 <b>7가지</b> 중 고를 수 있습니다.<br>
         • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 카메라 열기</b>: 앱 전용 현장 카메라가 열립니다. <b>사진/동영상</b> 전환, <b> 타임마크(시간·위치 각인) ON/OFF</b>, <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 음성 촬영 대기</b>(말로 촬영·정지) 지원 — <b>“동영상”·“카메라”라고 말하면 사진↔동영상 모드도 바로 전환</b>(사진 모드에서 “동영상”, 동영상 모드에서 “카메라”·“사진”). <b>촬영한 사진·동영상은 폰 갤러리(다운로드)에도 자동 저장</b>됩니다(<code>rekka_날짜_시각.jpg</code>).<br>
         • <b>용도 칩</b>: 카메라 위쪽 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 자동(만능) | <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 사고·차량 | <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 간판·사물 | <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg> 문서·등록증 | <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 번역</b> — 기본은 <b>자동</b>이라 사고차 안내·특이사항 없이 <b>무엇이든 찍으면 AI가 알아서 분석·번역</b>하고, <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 사고·차량</b>을 골랐을 때만 사고차 촬영 기준·특이사항이 뜨며, 말로 “사고 모드”·“문서 모드”·“번역 모드”라고 해도 바로 바뀝니다. <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg> 문서·등록증</b>은 <b>사각 프레임 안에 서류를 대고 1초만 멈추면 초록 테두리와 함께 자동으로 촬영</b>되고(<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-plug"/></svg> 자동촬영 ON 기본, 위 토글을 끄면 <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 수동), 기존 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 사진 찍기</b>·<b>“사진 찍어”·“찰칵”</b>은 언제나 그대로 즉시 찍힙니다.<br>
         • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 지금 촬영하기</b>: 휴대폰 기본 카메라로 찍어 대화창에 바로 첨부.<br>
         • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 갤러리에서 보내기</b>: 이미 찍어 둔 사진을 골라 첨부.<br>
         • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 업체·고객등록 (등록증 촬영)</b>: 누르면 등록 화면과 함께 등록증 카메라가 바로 열려 사업자등록증·자동차등록증 한 장으로 자동 입력됩니다. 촬영을 취소해도 갤러리·음성·직접 입력으로 이어갈 수 있어요.<br>
-        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 사진 분석 · 견적 문의</b>: 최대 <b>20장</b> 사진 등록 · AI 판독 · 특이사항 · 요금표 일괄 전송 전용 페이지 열기.
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 사진 분석 · 견적 문의</b>: 최대 <b>20장</b> 사진 등록 · AI 판독 · 특이사항 · 요금표 일괄 전송 전용 페이지 열기.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 외국어 · 부품 사진 번역</b>: 외국어 간판·메뉴판·수입차 부품 라벨을 찍으면 한국어로 읽어 줍니다. 마지막에 찍은 사진도 바로 번역합니다.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-book"/></svg> 카메라 이용 설명서</b>: 메뉴 6가지 사용법과 <b>말로 시키는 방법</b>을 한 화면에 모았습니다(이 창 안의 [카메라 이용 설명서]와 같은 내용).<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-flash"/></svg> 플래시(손전등)</b>: 카메라 화면 위 <b>[플래시 OFF]</b> 버튼으로 끄고 켜며, <b>기본은 꺼짐</b>입니다. “플래시 켜”·“후레쉬 켜”·“라이트 켜”라고 해도 켜지고, 카메라를 닫으면 저절로 꺼집니다(폰이 지원할 때).<br>
+        • <b>말로 시키기</b>: “사진 찍어”·“찰칵”·“오케이”(찍기), “동영상”·“카메라”(모드), “시작”·“정지”·“잠깐”·“계속”(녹화), “분석”·“찍어서 분석”(판독), “읽어줘”(결과 듣기), “보내”·“상황실 보내”(전송), “다시 찍어”(재촬영), “닫아”·“첫 화면”(닫기). <b>카메라 화면의 [음성 촬영 대기]를 한 번 누른 뒤</b> 말씀하세요.
         <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();openVisionSheet();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 사진 분석·견적 열기</button><button type="button" class="gd-act" onclick="closeGuideSheet();rkCamOpen('photo');"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 카메라 열기</button></div>
       </div>
       <div style="padding:11px 12px;border-radius:12px;background:#ecfdf5;border:1px solid #86efac;">
@@ -19895,6 +19909,8 @@ function bfgFeedback() {
 <div class="reg-sheet" id="admin-sheet" role="dialog" aria-modal="true" aria-labelledby="adm-title" hidden onclick="if (event.target === this) closeAdminSheet()">
   <div class="rg-card" role="document" style="max-width:640px;">
     <div class="rg-grip" aria-hidden="true"></div>
+    <!-- v554 — 기본영상 슬롯 [교체]용 숨김 파일 선택 (폰·PC 영상) -->
+    <input type="file" id="ad-base-file" accept="video/*" style="display:none" onchange="admBaseFile(this)" aria-hidden="true" tabindex="-1">
     <div class="rg-head">
       <h3 class="rg-title" id="adm-title"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-shield-lock"/></svg>렉카연대 관리자</h3>
       <button type="button" class="rg-qsave" id="adm-ref-btn" onclick="admReload()" hidden><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>새로고침</button>
@@ -38064,6 +38080,37 @@ function rkFitLegalRow() {
 }
 try { window.addEventListener('resize', function () { setTimeout(rkFitLegalRow, 80); }); } catch (eLr) {}
 
+/* ══ v554 — 첫 화면 고정
+   · html·body 는 화면 높이에 맞춰 고정(overflow hidden + overscroll none) — 위아래로 밀어도 움직이지 않는다.
+   · 표준 폰(높이 780 이상)에서는 .page 내용이 한 화면에 들어가므로 스크롤이 아예 없다.
+   · 아주 작은 폰에서만 .page 에 rk-pscroll 을 붙여 그 안에서만 스크롤한다. */
+function rkPageFit() {
+  try {
+    var p = document.querySelector('.page');
+    if (!p) return;
+    var b = document.body;
+    p.classList.remove('rk-pscroll');
+    p.style.overflowY = '';
+    if (b.classList.contains('chatting') || b.classList.contains('bf-panel-open')) return;
+    if ((p.scrollHeight - p.clientHeight) > 6) { p.classList.add('rk-pscroll'); p.style.overflowY = 'auto'; }
+    else p.style.overflowY = 'hidden';   /* 한 화면에 들어가면 손대고 밀어도 0px도 움직이지 않는다 */
+  } catch (e) {}
+}
+try { window.rkPageFit = rkPageFit; } catch (ePF0) {}
+try { window.addEventListener('resize', function () { setTimeout(rkPageFit, 80); }); } catch (ePF1) {}
+try { window.addEventListener('orientationchange', function () { setTimeout(rkPageFit, 220); }); } catch (ePF2) {}
+try { document.addEventListener('DOMContentLoaded', function () { setTimeout(rkPageFit, 300); setTimeout(rkPageFit, 1300); }); } catch (ePF3) {}
+try { window.addEventListener('load', function () { setTimeout(rkPageFit, 200); setTimeout(rkPageFit, 1500); }); } catch (ePF4) {}
+try { setTimeout(rkPageFit, 2600); } catch (ePF5) {}
+try {
+  document.addEventListener('DOMContentLoaded', function () {
+    try {
+      var _pfObs = new MutationObserver(function () { setTimeout(rkPageFit, 70); });
+      _pfObs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    } catch (ePF6) {}
+  });
+} catch (ePF7) {}
+
 function toggleBelowFold(forceOpen, fromPop, noPush) {
   var fold = document.getElementById('below-fold');
   var btn = document.getElementById('below-toggle');
@@ -39163,9 +39210,13 @@ function rkTvBoot() {
         if (window.rkAd && rkAd.on) {      /* v546 — 기본영상 2·3·광고도 끝나면 다음 편으로 이어서 */
           try {
             var bn = parseInt(rkAd.baseN, 10) || 0;
-            if (bn === 2) { rkBasePick(3, true); return; }
-            if (bn === 3) { rkBasePick(4, true); return; }
-            if (bn === 4) { if (!rkAdHeroNext()) rkBasePick(1, true); return; }
+            if (bn >= 1) {
+              var _ord = rkBaseOrder(), _i = _ord.indexOf(bn);
+              if (_ord.length <= 1) { rkBasePick(_ord[0] || bn, true); return; }          /* 한 편만 고른 경우 그 영상만 반복 */
+              var _nx = _ord[(_i + 1) % _ord.length];
+              if (_i === _ord.length - 1) { if (!rkAdHeroNext()) rkBasePick(_ord[0], true); return; }   /* 순서 마지막 → 광고 한 편 → 처음 */
+              rkBasePick(_nx, true); return;
+            }
             if (!bkBaseKeep()) { if (!rkAdHeroNext()) rkBasePick(1, true); }
           } catch (eAdEnd) {}
           return;
@@ -69028,27 +69079,87 @@ var RK_AD_BASES = [
 ];
 /* v552 — 4번 자리 기본 영상(관리자가 지우면 이 영상으로 돌아온다) */
 var RK_AD_BASE4_DEF = 'rekka-playstore-promo-v3.mp4';
+/* v554 — 1~4번 슬롯의 처음 영상. [삭제]를 눌렀을 때 이 값으로 돌아간다. 1번은 빈 값(엑시언트 9편 자동) */
+var RK_AD_BASE_DEF = ['', 'rekka-playstore-promo-v5.mp4', 'rekka-ad-promo-v546.mp4', RK_AD_BASE4_DEF];
 /* v547 — 관리자가 정한 기본영상 4번 영상 · 첫 화면 시작 기본영상 (이 폰에 기억) */
 var RK_AD_BASE4_KEY = 'rk_ad_base4_v547';
+var RK_AD_SLOT_KEY = 'rk_ad_slots_v554';
+var RK_AD_ORDER_KEY = 'rk_ad_order_v554';
 var RK_AD_START_KEY = 'rk_ad_start_v547';
+/* v554 — 재생 순서(누른 순서): 예) [2,4,1] → 2번 → 4번 → 1번 → (광고) → 2번 …
+   비어 있으면 기본 1→2→3→4, 한 개만 있으면 그 영상만 반복 */
+function rkAdOrder() {
+  var a = [];
+  try { a = JSON.parse(localStorage.getItem(RK_AD_ORDER_KEY) || '[]') || []; } catch (e) { a = []; }
+  var out = [];
+  for (var i = 0; i < a.length; i++) {
+    var n = parseInt(a[i], 10);
+    if (n >= 1 && n <= RK_AD_BASES.length && out.indexOf(n) < 0) out.push(n);
+  }
+  return out;
+}
+function rkBaseOrder() {
+  var o = rkAdOrder();
+  if (o.length) return o;
+  var d = [];
+  for (var i = 0; i < RK_AD_BASES.length; i++) d.push(i + 1);
+  return d;
+}
+function rkAdOrderSet(arr) {
+  var out = [], i, n;
+  arr = arr || [];
+  for (i = 0; i < arr.length; i++) {
+    n = parseInt(arr[i], 10);
+    if (n >= 1 && n <= RK_AD_BASES.length && out.indexOf(n) < 0) out.push(n);
+  }
+  try { localStorage.setItem(RK_AD_ORDER_KEY, JSON.stringify(out)); } catch (e) {}
+  try { rkAdsPaint(); } catch (e2) {}
+  try { if (typeof admState !== 'undefined' && admState.tab === 'ads') admAdsRender(document.getElementById('adm-list')); } catch (e3) {}
+  try {
+    setToast(out.length ? ('재생 순서: ' + out.join('번 → ') + '번' + (out.length === 1 ? ' (한 편만 반복)' : '')) : '재생 순서를 기본(1 → 2 → 3 → 4)으로 되돌렸습니다.');
+  } catch (e4) {}
+  return false;
+}
+function rkAdSlotMap() {
+  var m = {};
+  try { m = JSON.parse(localStorage.getItem(RK_AD_SLOT_KEY) || '{}') || {}; } catch (e) { m = {}; }
+  try { if (m[4] === undefined) { var old4 = localStorage.getItem(RK_AD_BASE4_KEY); if (old4) m[4] = String(old4); } } catch (e2) {}
+  return m;
+}
 function rkAdBaseOver() {
   try {
-    var t = localStorage.getItem(RK_AD_BASE4_KEY);
-    /* v552 — 저장된 값이 없으면 '비움'이 아니라 기본 홍보영상 2편으로 둔다(4번이 빈 칸이 되지 않게) */
-    if (RK_AD_BASES[3]) RK_AD_BASES[3].video = t ? String(t) : RK_AD_BASE4_DEF;
+    var m = rkAdSlotMap();
+    for (var i = 0; i < RK_AD_BASES.length; i++) {
+      var v = m[i + 1];
+      RK_AD_BASES[i].video = (v === undefined || v === null) ? String(RK_AD_BASE_DEF[i] || '') : String(v);
+    }
   } catch (e) {}
 }
-function rkAdBase4Set(v) {
+/* 한 슬롯 영상을 바꾼다 — n번, url(빈 값이면 영상 없음 → 1번으로 넘어감) */
+function rkAdSlotSet(n, url) {
+  n = parseInt(n, 10) || 4;
+  if (n < 1) n = 1;
+  if (n > RK_AD_BASES.length) n = RK_AD_BASES.length;
+  var m = rkAdSlotMap();
+  m[n] = String(url || '').trim();
+  try { localStorage.setItem(RK_AD_SLOT_KEY, JSON.stringify(m)); } catch (e0) {}
   try {
-    v = String(v || '').trim();
-    if (v) localStorage.setItem(RK_AD_BASE4_KEY, v); else localStorage.removeItem(RK_AD_BASE4_KEY);
-  } catch (e) {}
+    if (n === 4) { if (m[4]) localStorage.setItem(RK_AD_BASE4_KEY, m[4]); else localStorage.removeItem(RK_AD_BASE4_KEY); }
+  } catch (e1) {}
   rkAdBaseOver();
   try { rkAdsPaint(); } catch (e2) {}
+  try { if (typeof admState !== 'undefined' && admState.tab === 'ads') admAdsRender(document.getElementById('adm-list')); } catch (e3) {}
+  return false;
+}
+function rkAdBase4Set(v) {
+  v = String(v || '').trim();
+  rkAdSlotSet(4, v || RK_AD_BASE4_DEF);
   try { setToast(v ? ('기본영상 4번을 넣었습니다 — ' + String(v).replace(/^.*\//, '')) : '기본영상 4번을 처음 상태(플레이스토어 홍보영상 2편)로 되돌렸습니다.'); } catch (e3) {}
   return false;
 }
 function rkAdStartBase() {
+  /* v554 — 재생 순서를 정해 두었으면 그 첫 번째 영상부터 시작한다 */
+  try { var o = rkAdOrder(); if (o.length) return o[0]; } catch (eO) {}
   var n = 1;
   try { n = parseInt(localStorage.getItem(RK_AD_START_KEY) || '1', 10) || 1; } catch (e) {}
   if (n < 1 || n > RK_AD_BASES.length) n = 1;
@@ -69252,7 +69363,8 @@ function rkAdPaint(ad) {
   if (adBtn) { try { adBtn.hidden = liveAd; } catch (eAbtn) {} }
   if (hand) hand.textContent = liveAd ? (' ' + ad.name + ' · ' + ad.tel) : '렉카연대 1599-4984';
   if (marq) marq.setAttribute('aria-label', liveAd ? ('광고 ' + ad.name + ' ' + ad.tel) : '렉카연대 1599-4984');
-  if (back) back.hidden = !live;
+  /* v554 — "↩ 렉카연대 기본 영상" 배지는 업체 광고 영상일 때만. 기본영상 1·2·3·4 편에는 큰 배지가 영상을 가리지 않게 숨긴다. */
+  if (back) back.hidden = !liveAd;
   /* v543 — 광고 업체 영상일 때만 왼쪽 위에 [업체명][전화] 배지 */
   var chip = document.getElementById('tv-ad-live');
   var chipTx = document.getElementById('tval-name-tx');
@@ -69699,7 +69811,14 @@ function rkBaseSetDone() {
   var sh = document.getElementById('ad-sheet');
   if (sh && !sh.hidden) return false;
   if (typeof rkBasePick !== 'function') return false;
-  try { rkBasePick(2, true); } catch (e) { return false; }
+  /* v554 — 관리자가 정한 재생 순서(누른 순번)를 따라 다음 영상으로 */
+  var ord = rkBaseOrder(), i = ord.indexOf(1);
+  var next = 1;
+  if (ord.length <= 1) next = ord[0] || 1;
+  else if (i < 0) next = ord[0];
+  else if (i === ord.length - 1) next = ord[0];
+  else next = ord[i + 1];
+  try { rkBasePick(next, true); } catch (e) { return false; }
   return true;
 }
 /* 슬롯 계산 — 지역 + 업종 메인 칸이 몇 개 찼는지 */
@@ -70101,33 +70220,24 @@ function rkCamGuideClose() {
 }
 window.rkCamGuideOpen = rkCamGuideOpen; window.rkCamGuideClose = rkCamGuideClose;
 
-/* v543 — 영상 위를 좌우로 슥 밀면 기본영상이 다음/이전으로 (1→2→3→4→1)
-   · 화살표·전화·볼륨 같은 버튼에서 시작한 터치는 건너뛰고, 버튼 누름과 확대/축소도 방해하지 않는다. */
+/* v554 — 영상 화면 좌우 스와이프 넘기기는 없앴다(화면을 가리고, 일반 사용자가 옆으로 밀어 영상이 바뀌지 않게).
+   기본영상 고정·교체·삭제는 관리자 → 광고에서만 한다. 화살표 버튼도 화면에서 뺐다. */
 (function () {
+  try {
+    var pv = document.getElementById('tv-nav-prev'), nx = document.getElementById('tv-nav-next');
+    if (pv && pv.parentNode) pv.parentNode.removeChild(pv);
+    if (nx && nx.parentNode) nx.parentNode.removeChild(nx);
+  } catch (e) {}
   var frame = document.getElementById('tv-frame');
-  if (!frame || frame.getAttribute('data-swipe543')) return;
-  frame.setAttribute('data-swipe543', '1');
-  var sx = -9999, sy = 0, st = 0, swiped = false;
-  var onBtn = function (t) {
-    try { return !!(t && t.closest && t.closest('button, a, input, select, .tv-nav, .tv-vol, .tv-ad-live')); } catch (e) { return false; }
-  };
-  frame.addEventListener('touchstart', function (e) {
-    if (!e.touches || e.touches.length !== 1 || onBtn(e.target)) { sx = -9999; return; }
-    sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); swiped = false;
-  }, { passive: true });
+  if (!frame || frame.getAttribute('data-noswipe554')) return;
+  frame.setAttribute('data-noswipe554', '1');
   frame.addEventListener('touchmove', function (e) {
-    if (sx === -9999 || !e.touches || e.touches.length !== 1) return;
-    var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
-    if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 1.2) swiped = true;
-  }, { passive: true });
-  frame.addEventListener('touchend', function (e) {
-    if (sx === -9999) return;
-    var t = (e.changedTouches && e.changedTouches[0]) || null;
-    var dx = t ? (t.clientX - sx) : 0, dy = t ? (t.clientY - sy) : 0, dt = Date.now() - st;
-    sx = -9999;
-    if (!t || !swiped || Math.abs(dx) < 46 || Math.abs(dx) < Math.abs(dy) * 1.2 || dt > 1100) return;
-    rkAd.swipedAt = Date.now();
-    rkBaseStep(dx < 0 ? 1 : -1);
+    /* 왼쪽으로 밀어도 영상이 넘어가지 않게: 가로로 크게 밀면 브라우저 기본 동작도 막는다 */
+    try {
+      if (!e.touches || e.touches.length !== 1) return;
+      var t = e.target;
+      if (t && t.closest && t.closest('button, a, input, select, .tv-vol')) return;
+    } catch (e0) {}
   }, { passive: true });
 })();
 
@@ -70195,16 +70305,58 @@ function rkAdsPost(list, done, retry) {
 }
 
 /* ── ⑤ 관리자 [ 광고] 탭 ── */
-function admBaseSwap() {
-  var v = '';
-  try { v = window.prompt('기본영상 4번에 넣을 영상 주소를 넣어 주세요.\n예) assets/xcient-2-rain.mp4 또는 https://…/ad.mp4', '') || ''; } catch (e) { v = ''; }
-  if (!v) return false;
-  return rkAdBase4Set(v);
+/* v554 — 누른 순서대로 재생 순번(1순번·2순번…). 다시 누르면 빠지고 남은 순번이 당겨진다. */
+function admBaseSeq(n) {
+  n = parseInt(n, 10) || 0;
+  if (n < 1 || n > RK_AD_BASES.length) return false;
+  var o = rkAdOrder(), i = o.indexOf(n);
+  if (i >= 0) o.splice(i, 1); else o.push(n);
+  return rkAdOrderSet(o);
 }
-function admBaseClear() {
-  return rkAdBase4Set(RK_AD_BASE4_DEF);        /* v552 — 지우면 기본 홍보영상 2편으로 */
+function admBaseSeqReset() { return rkAdOrderSet([]); }
+/* 교체 — 폰·PC의 영상 파일을 골라 IndexedDB에 넣고 그 슬롯에 바로 적용 */
+function admBaseSwap(n) {
+  admBaseSwap.n = parseInt(n, 10) || 4;
+  var inp = document.getElementById('ad-base-file');
+  if (!inp) {
+    var v = '';
+    try { v = window.prompt('기본영상 ' + admBaseSwap.n + '번에 넣을 영상 주소\n예) assets/xcient-2-rain.mp4 또는 https://…/ad.mp4', '') || ''; } catch (e) { v = ''; }
+    if (!v) return false;
+    rkAdSlotSet(admBaseSwap.n, v);
+    try { setToast('기본영상 ' + admBaseSwap.n + '번을 바꿨습니다.'); } catch (e2) {}
+    return false;
+  }
+  inp.value = '';
+  try { inp.click(); } catch (e3) {}
+  return false;
 }
-window.admBaseSwap = admBaseSwap; window.admBaseClear = admBaseClear;
+function admBaseFile(inp) {
+  var f = inp && inp.files && inp.files[0];
+  var n = parseInt(admBaseSwap.n, 10) || 4;
+  if (!f) return false;
+  try { setToast('영상(' + Math.round((f.size || 0) / 1024) + 'KB)을 이 폰에 넣는 중이에요…'); } catch (e0) {}
+  try {
+    rkMediaStore(f).then(function (ref) {
+      if (!ref) { try { setToast('영상을 저장하지 못했어요. 더 짧은 영상으로 다시 해 주세요.'); } catch (e1) {} return; }
+      rkAdSlotSet(n, ref);
+      try { setToast('기본영상 ' + n + '번을 바꿨습니다 — ' + String(f.name || '영상').slice(0, 24)); } catch (e2) {}
+    })['catch'](function () { try { setToast('영상을 저장하지 못했어요. 더 짧은 영상으로 다시 해 주세요.'); } catch (e3) {} });
+  } catch (e4) {}
+  return false;
+}
+/* 삭제 — 처음 영상으로 되돌린다 */
+function admBaseClear(n) {
+  n = parseInt(n, 10) || 4;
+  if (n < 1 || n > RK_AD_BASES.length) n = RK_AD_BASES.length;
+  var ok = true;
+  try { ok = window.confirm('기본영상 ' + n + '번을 처음 영상으로 되돌릴까요?'); } catch (e) { ok = true; }
+  if (!ok) return false;
+  var def = String(RK_AD_BASE_DEF[n - 1] || '');
+  rkAdSlotSet(n, def);
+  try { setToast('기본영상 ' + n + '번을 ' + (def ? '처음 영상으로' : '영상 없음(1번으로 넘어감)으로') + ' 되돌렸습니다.'); } catch (e1) {}
+  return false;
+}
+window.admBaseSwap = admBaseSwap; window.admBaseClear = admBaseClear; window.admBaseSeq = admBaseSeq; window.admBaseSeqReset = admBaseSeqReset; window.admBaseFile = admBaseFile;
 function admAdsNew() {
   admAds.edit = '';
   admAdsRender(document.getElementById('adm-list'));
@@ -70245,18 +70397,25 @@ function admAdsRender(list) {
   var startN = 1;
   try { startN = rkAdStartBase(); } catch (eS) {}
   html += '<div class="adm-base-box"><b>' + rkIcoUse('i-film', 13, '') + '기본영상 1~4 슬롯 관리</b>'
-    + '<span class="adm-base-sub">1~3번은 고정이고, 4번은 관리자가 영상을 넣거나 바꾸는 자리입니다. 기본은 플레이스토어 홍보영상 2편이고, [삭제]하면 그 기본 영상으로 돌아갑니다.</span>';
+    + '<span class="adm-base-sub">[선택]을 누른 순서로 영상이 흐릅니다(2→4→1처럼). 한 번 더 누르면 빠집니다. 하나만 고르면 그 영상만 반복, 아무것도 안 고르면 기본 1→2→3→4. [교체]는 폰·PC의 영상 파일로 바꾸고, [삭제]는 처음 영상으로 돌립니다.</span>';
+  var _ord = [];
+  try { _ord = rkAdOrder(); } catch (eOrd) { _ord = []; }
   for (i = 0; i < RK_AD_BASES.length; i++) {
     var bb = RK_AD_BASES[i];
     var bv = String(bb.video || '');
-    html += '<div class="adm-base-row"><span class="adm-base-n">' + (i + 1) + '</span>'
-      + '<span class="adm-base-tx"><b>' + rkAdEsc(bb.name) + '</b><i>' + rkAdEsc(bv ? String(bv).replace(/^.*\//, '').slice(0, 28) : '영상 없음 — 1번으로 넘어감') + '</i></span>'
-      + (i === 3
-        ? '<span class="adm-base-btns"><button type="button" onclick="admBaseSwap()">' + rkIcoUse('i-pen', 11, '') + '교체</button>'
-          + '<button type="button" class="del" onclick="admBaseClear()">' + rkIcoUse('i-trash', 11, '') + '삭제</button></span>'
-        : '<span class="adm-base-fix">고정</span>')
-      + '</div>';
+    var bn = i + 1, oi = _ord.indexOf(bn), seq = (oi >= 0 ? (oi + 1) : 0);
+    html += '<div class="adm-base-row"><span class="adm-base-n">' + bn + '</span>'
+      + '<span class="adm-base-tx"><b>' + rkAdEsc(bb.name) + '</b><i>' + rkAdEsc(bv ? String(bv).replace(/^.*\//, '').slice(0, 24) : '영상 없음 — 1번으로 넘어감') + '</i></span>'
+      + '<span class="adm-base-btns">'
+      + '<button type="button" class="pin' + (seq ? ' on' : '') + '" onclick="return admBaseSeq(' + bn + ')" aria-pressed="' + (seq ? 'true' : 'false') + '">'
+      + (seq ? (seq + '순번') : '선택') + '</button>'
+      + '<button type="button" onclick="return admBaseSwap(' + bn + ')">' + rkIcoUse('i-pen', 11, '') + '교체</button>'
+      + '<button type="button" class="del" onclick="return admBaseClear(' + bn + ')">' + rkIcoUse('i-trash', 11, '') + '삭제</button>'
+      + '</span></div>';
   }
+  html += '<div class="adm-base-row order"><span class="adm-base-tx"><b>현재 재생 순서</b><i>'
+    + (_ord.length ? (_ord.join('번 → ') + '번' + (_ord.length === 1 ? ' · 이 영상만 반복' : ' · 이 순서로 연속 재생')) : '기본 1 → 2 → 3 → 4') + '</i></span>'
+    + '<span class="adm-base-btns"><button type="button" class="del" onclick="return admBaseSeqReset()">순서 초기화</button></span></div>';
   html += '<div class="adm-base-row start"><span class="adm-base-n">' + rkIcoUse('i-run', 12, '') + '</span>'
     + '<span class="adm-base-tx"><b>첫 화면 시작 기본영상</b><i>모든 손님이 앱을 처음 열 때 이 번호부터 1→2→3→4로 이어집니다.</i></span>'
     + '<select id="ad-f-startbase" onchange="rkAdStartPick(this.value)">'
@@ -71835,6 +71994,8 @@ try { window.rkQuickIntent = rkQuickIntent; } catch (eQi) {}
   .adm-base-btns { display: inline-flex; gap: 4px; flex: 0 0 auto; }
   .adm-base-btns button { display: inline-flex; align-items: center; gap: 3px; padding: 6px 7px; border: 1px solid #bae6fd; border-radius: 8px; background: #f0f9ff; color: #0369a1; font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; }
   .adm-base-btns button.del { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+  .adm-base-btns button.pin.on { border-color: #0284c7; background-image: linear-gradient(#38bdf8, #0284c7); color: #fff; box-shadow: 0 2px 7px rgba(2, 132, 199, .3); }
+  .adm-base-row.order { background-image: linear-gradient(#f0f9ff, #e0f2fe); border-color: #7dd3fc; }
   .adm-base-fix { flex: 0 0 auto; font-size: 9.5px; font-weight: 900; color: #94a3b8; }
   .adm-base-row.start select { flex: 0 0 auto; padding: 6px 6px; border: 1px solid #bae6fd; border-radius: 8px; font-family: inherit; font-size: 11.5px; font-weight: 900; color: #075985; background: #fff; }
   .aaf-round { margin: 7px 0 0; padding: 8px 10px; border-radius: 10px; border: 1.3px solid #fcd34d; background-image: linear-gradient(#fffbeb, #fef3c7); font-size: 10.5px; font-weight: 800; color: #92400e; line-height: 1.6; word-break: keep-all; }
