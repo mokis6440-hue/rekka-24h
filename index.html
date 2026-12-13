@@ -78780,7 +78780,7 @@ try {
 <script>
 (function () {
   /* v576 — 첫 화면 전체가 밤·비·눈을 입으므로 별·빗줄기·눈송이를 조금 더 넉넉히 뿌린다 */
-  var STARS = 46, DROPS = 40, FLAKES = 30, METEORS = 3;
+  var STARS = 46, DROPS = 46, FLAKES = 40, METEORS = 3;
   var part = '', wx = '', lastKey = '';
 
   function seoulHour() {
@@ -78861,13 +78861,13 @@ try {
     } else if (wxNow2 === 'snow') {
       for (i = 0; i < FLAKES; i++) {
         var nf = (i % 3 === 0);
-        var sz = nf ? rnd(6, 9.5) : rnd(2.4, 4.4);
+        var sz = nf ? rnd(7, 11) : rnd(2.6, 4.8);
         h += '<i class="sn ' + (nf ? 'near' : 'far') + '" style="left:' + rnd(-2, 100).toFixed(1) + '%;--dx:'
           + (nf ? rnd(20, 34) : rnd(4, 13)).toFixed(1) + 'px;'
           + 'width:' + sz.toFixed(1) + 'px;height:' + sz.toFixed(1) + 'px;'
           + 'animation-duration:' + (nf ? rnd(5, 8.5) : rnd(12, 20)).toFixed(1) + 's;'
           + 'animation-delay:-' + rnd(0, 12).toFixed(1) + 's;'
-          + 'opacity:' + (nf ? rnd(0.85, 1) : rnd(0.3, 0.62)).toFixed(2) + '"></i>';
+          + 'opacity:' + (nf ? rnd(0.9, 1) : rnd(0.34, 0.66)).toFixed(2) + '"></i>';
       }
     }
     el.innerHTML = h;
