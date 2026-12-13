@@ -3086,6 +3086,22 @@
       linear-gradient(180deg, #fff6f8 0%, #fdebf1 100%);
   }
   body:not(.booting) #rk-boot-veil { display: none; }
+  /* v548 — 느린 회선에서는 가림막이 오래 남는다. 그때만 아주 옅은 점 3개가 떠서 '멈춘 화면'으로 보이지 않게. */
+  #rk-boot-veil .rk-boot-wait {
+    position: absolute; left: 50%; top: 57%; transform: translate(-50%, -50%);
+    display: flex; gap: 7px; opacity: 0;
+    animation: rkBootWaitIn .3s ease 1.2s forwards;
+  }
+  #rk-boot-veil .rk-boot-wait i {
+    width: 9px; height: 9px; border-radius: 50%;
+    background-image: linear-gradient(180deg, #fda4af, #f472b6);
+    box-shadow: 0 2px 6px rgba(244, 114, 182, .35);
+    animation: rkBootDot 1.15s ease-in-out infinite;
+  }
+  #rk-boot-veil .rk-boot-wait i:nth-child(2) { animation-delay: .15s; }
+  #rk-boot-veil .rk-boot-wait i:nth-child(3) { animation-delay: .3s; }
+  @keyframes rkBootWaitIn { from { opacity: 0; } to { opacity: .95; } }
+  @keyframes rkBootDot { 0%, 100% { transform: scale(.72); opacity: .45; } 45% { transform: scale(1.08); opacity: 1; } }
   /* v548 — 가로 한 줄 음성 볼륨(0 · 50 · 100). 말로 다한다 막대 바로 아래·입력창 바로 위 */
   .rk-vol-row {
     display: flex;
@@ -15458,7 +15474,7 @@
 <noscript><style>body.booting #rk-boot-veil { display: none !important; }</style></noscript>
 </head>
 <body class="booting tv-mode">
-<div id="rk-boot-veil" role="presentation" aria-hidden="true" style="position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;z-index:2147483200;background:#fff6f8"></div>
+<div id="rk-boot-veil" role="presentation" aria-hidden="true" style="position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;z-index:2147483200;background:#fff6f8"><span class="rk-boot-wait" aria-hidden="true"><i></i><i></i><i></i></span></div>
 <!-- v548 — 안전장치: 본문 스크립트가 어떤 이유로 멈춰도 첫 화면이 영영 가려져 있지 않게 걷는다.
      문서 읽기가 끝난 뒤에 걷고(덜 만들어진 화면을 보이지 않게), 그래도 안 되면 12초 뒤 무조건 걷는다 -->
 <script>
