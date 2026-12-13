@@ -2,6 +2,8 @@
 <html lang="ko" data-wide>
 <head>
 <!-- 렉카연대 24시 고객 앱 — v575 (2026-12-14)
+     · (v575) CCTV 검색칸(#77071): 검색을 마쳐도 입력칸 글씨를 지우거나 다듬지 않는다 —
+       ‘목감사거리 부근영상’을 찾아도 칸에는 그대로 남고, 다듬은 ‘목감 사거리’는 결과 카드 제목에만 쓴다
      · (v575) 도로 CCTV 영상 위 [회전]·[확대] 탭을 한 단계 더 작고 슬림하게 — 국도·고속도로 영상에 찍혀 있는
        방향 글씨(평택·안산 등)와 아래쪽 도로명을 덜 가리도록 글씨·아이콘·여백을 줄이고 모서리에 더 바짝 붙였다
      · (v575) 영상 오른쪽 위 [‹ 좌우 스와이프 ›] 배지를 왼쪽 위 [● LIVE] + 도로명 줄과 같은 높이·같은 수직 중심·
@@ -69258,9 +69260,9 @@ function rkCctvGeoTries(core) {
 
 /* ── 지역 이름(지오코딩) ───────────────────────────────────────────── */
 function rkCctvGeo(name) {
+  /* v575 — 사장님 지시(#77071): 검색을 마쳐도 입력칸 글씨는 손님이 적은 원문 그대로 둔다.
+     (‘목감사거리 부근영상’ → 다듬은 ‘목감 사거리’는 결과 카드 제목에만 쓴다) */
   var core = rkCctvPlaceClean(name);
-  var q = document.getElementById('cctv-q');
-  if (q && core && q.value !== core) q.value = core;   /* 다듬은 지명을 칸에 그대로 보여 준다 */
   if (!core) {
     /* 지명 없이 “CCTV 열어줘”만 한 경우 — 현위치 기준으로 연다 */
     rkCctv.point = null;
@@ -69337,7 +69339,7 @@ function rkCctvSearch() {
   var raw = q ? String(q.value || '').trim() : '';
   var val = rkCctvPlaceClean(raw);
   if (!val) {
-    if (q) q.value = '';
+    /* v575 — 지명이 없어도 입력칸은 비우지 않는다(손님이 적은 글씨 그대로) */
     rkCctv.point = null;
     rkCctvPaint();
     rkCctvListNote('현위치를 확인하는 중…');
