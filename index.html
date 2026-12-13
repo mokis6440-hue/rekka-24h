@@ -70457,9 +70457,9 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   }
   function heard(text) {
     var s = String(text == null ? '' : text).replace(/^\s*\[(?:ai|me|mic|wait|idle)\]\s*/i, '').trim();
-    if (!s) return;
-    vs.heard = s;
     var w = $('vs-heard'), t = $('vs-heard-tx');
+    if (!s) { if (w) w.hidden = true; return; }   /* v547 — 빈 말풍선은 감춘다 */
+    vs.heard = s;
     if (w) w.hidden = false;
     if (t) t.textContent = s;
   }
