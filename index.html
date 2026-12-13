@@ -15351,6 +15351,16 @@
   .cctv-listhead { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-top: 2px; }
   .cctv-listhead b { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 900; color: #0c4a6e; letter-spacing: -.3px; white-space: nowrap; }
   .cctv-listhead span { flex: 1 1 auto; min-width: 0; font-size: 9.5px; font-weight: 700; color: #0369a1; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cctv-list { display: flex; flex-direction: column; gap: 5px; max-height: 236px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .cctv-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 1.5px solid #e2e8f0; border-radius: 11px; background-image: linear-gradient(#ffffff, #f8fafc); font-family: inherit; text-align: left; cursor: pointer; }
+  .cctv-row.on { border-color: #38bdf8; background-image: linear-gradient(150deg, #e0f2fe 0%, #bae6fd 100%); }
+  .cctv-row-i { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 9px; background: #e0f2fe; color: #0284c7; }
+  .cctv-row.on .cctv-row-i { background: #0284c7; color: #fff; }
+  .cctv-row-t { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+  .cctv-row-t b { font-size: 12px; font-weight: 900; color: #0f172a; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cctv-row-t span { font-size: 9.5px; font-weight: 700; color: #64748b; }
+  .cctv-row-go { flex: 0 0 auto; padding: 4px 8px; border-radius: 8px; background: #0284c7; color: #fff; font-size: 10px; font-weight: 900; }
+  .cctv-row.on .cctv-row-go { background: #075985; }
   /* v556 — 관심 CCTV 칩 줄: 원하는 만큼 저장하고 번호만 눌러 바로 전환 */
   .cctv-favhead { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-top: 1px; }
   .cctv-favhead b { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 900; color: #b45309; letter-spacing: -.3px; white-space: nowrap; }
