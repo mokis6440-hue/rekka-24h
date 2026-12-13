@@ -74154,8 +74154,8 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    height: 68px;
-    margin: 2px 0 0;
+    height: clamp(64px, 21vw, 88px);
+    margin: 6px 0 2px;
     pointer-events: none;
   }
   .vs-hero-img {
@@ -74173,8 +74173,8 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   }
   .vs-hero-q {
     position: absolute;
-    right: calc(50% - 48px);
-    top: -2px;
+    right: calc(50% - 58px);
+    top: -4px;
     width: 27px;
     height: 27px;
     display: inline-flex;
@@ -74215,8 +74215,8 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     50%      { transform: translateY(-4px) scale(1.1); box-shadow: 0 7px 16px rgba(2, 132, 199, .26); }
   }
   @media (max-height: 700px) {
-    .vs-hero { height: 52px; }
-    .vs-hero-q { right: calc(50% - 40px); width: 24px; height: 24px; }
+    .vs-hero { height: 56px; }
+    .vs-hero-q { right: calc(50% - 44px); width: 24px; height: 24px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .vs-hero-img, #rk-vs[data-st] .vs-hero-img, .vs-hero-q { animation: none !important; }
