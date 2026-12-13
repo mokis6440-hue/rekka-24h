@@ -15317,6 +15317,10 @@
   .cctv-tip b { color: #075985; }
   .cctv-note { border: 1px solid #fde68a; background: #fffbeb; color: #92400e; font-size: 10.5px; }
   /* ── v556 — 24시간 도로 CCTV: 앱 안 재생 · 영상 녹화 · 이미지 저장 ── */
+  /* 창 안 요소가 세로 flex 에서 눌려 찌그러지지 않게(관심 칩 줄이 납작해지던 문제) */
+  .rg-card.cctv-card > * { flex: 0 0 auto; }
+  /* PC·태블릿 큰 화면 — 영상은 크게, 폼은 읽기 좋은 폭으로 */
+  @media (min-width: 900px) { .rg-card.cctv-card { max-width: 760px; } }
   /* display:flex 규칙이 hidden 속성을 덮어쓰지 않게 (다시 연결·녹화 안내·멀티뷰가 늘 떠 있던 문제) */
   #cctv-sheet [hidden], #cctv-mv[hidden] { display: none !important; }
   .cctv-card { max-width: 430px; display: flex; flex-direction: column; gap: 8px; }
