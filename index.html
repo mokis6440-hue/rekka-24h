@@ -42710,7 +42710,9 @@ function rkVisionRigLines(res) {
   var out = [];
   if (!res) return out;
   var kind = String(res.rigKind || '');
-  var detail = String(res.rigDetail || '').replace(/\s+/g, ' ').trim();
+  var detail = String(res.rigDetail || '').replace(/\s+/g, ' ').trim()
+    .replace(/^특수구난장비\(토잉바\)\s*사용\s*감지\s*[—-]?\s*/, '')   /* v542 — 같은 문구가 두 번 겹치지 않게 */
+    .replace(/^크레인\s*인양\(어부바\)\s*감지\s*[—-]?\s*/, '');
   if (kind === 'towing_bar') {
     out.push('• 특수구난장비(토잉바) 사용 감지: ' + (detail || '차량 위 가로 빔(토잉바)에 4점 슬링을 걸어 공중 인양'));
   } else if (kind === 'crane_lift') {
