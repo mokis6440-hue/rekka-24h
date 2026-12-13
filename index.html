@@ -35469,9 +35469,10 @@ function rkAirSupplyOk(res, workTypeTx) {
   var rig = String(res.rigKind || '');
   var liftTx = /크레인|인양|들어 ?올|어부바/.test(String(workTypeTx || '') + ' ' + String(res.workType || '') + ' ' + String(res.rigDetail || ''));
   var isLift = (rig === 'crane_lift' || rig === 'towing_bar' || res.rigLift === true || res.rigLift === 'true' || !!liftTx);
-  var airTx = String(res.airSupplyDetail || res.airDetail || res.undercarDetail || '');
+  var airTx = String(res.airSupplyDetail || res.airDetail || '');
+  var underTx = String(res.undercarDetail || '');
   var proof = /(에어\s*호스|에어\s*줄|코일\s*호스|호스[^.]{0,8}연결|연결[^.]{0,8}호스|커플러|에어\s*커넥터)/.test(airTx);
-  var air = !!res.airSupply || (!!res.undercar && /에어/.test(airTx));
+  var air = !!res.airSupply || (!!res.undercar && /에어/.test(underTx));
   if (!air) return false;
   if (isLift && !proof) return false;   /* 인양 사진인데 호스가 넘어간 흔적이 없으면 에어공급 아님 */
   return true;
