@@ -8606,14 +8606,15 @@
   /* v544 — 사용자 원칙(모든 탭은 밝은 조화)에 맞춰 어두운 남색 → 밝은 스카이 블루 + 화이트 */
   .rkvd-layer {
     position: fixed; inset: 0; z-index: 2147483000;
-    display: flex; align-items: center; justify-content: center;
+    display: flex; align-items: flex-start; justify-content: center; overflow-y: auto;
     padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
     background-color: #f0f9ff;
     background-image: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 48%, #ffffff 100%);
     color: #0f172a; font-family: inherit;
   }
   .rkvd-layer[hidden] { display: none; }
-  .rkvd-wrap { width: 100%; max-width: 480px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  /* v545 — 작은 화면(높이 700 미만)에서도 닫기 버튼이 잘리지 않게: 남는 공간은 auto 마진으로 가운데, 넘치면 위부터 스크롤 */
+  .rkvd-wrap { width: 100%; max-width: 480px; margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .rkvd-top { width: 100%; display: flex; align-items: center; gap: 8px; }
   .rkvd-top b { flex: 1 1 auto; font-size: 15.5px; font-weight: 900; letter-spacing: -0.4px; color: #0c4a6e; }
   .rkvd-x {
@@ -8622,35 +8623,40 @@
     box-shadow: 0 3px 10px rgba(2, 132, 199, .14);
   }
   .rkvd-x:active { transform: translateY(1px); background-color: #f0f9ff; }
-  .rkvd-eq { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 104px; margin: 4px 0 0; }
+  /* v545 — 이퀄라이저를 화면 가로폭 가득(20막대)으로 길게 + 막대마다 다른 컬러풀 그라데이션 */
+  .rkvd-eq { width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 4px; height: 64px; margin: 6px 0 10px; }
   .rkvd-eq i {
-    display: block; width: 9px; height: 22px; border-radius: 6px;
-    background-image: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 52%, #0284c7 100%);
-    box-shadow: 0 2px 7px rgba(2, 132, 199, .26);
-    opacity: .95; transform-origin: bottom; animation: rkVdBar 920ms ease-in-out infinite;
+    display: block; flex: 1 1 0; min-width: 0; height: var(--bh, 84%); border-radius: 999px;
+    background-image: linear-gradient(180deg, hsl(var(--hu, 200), 97%, 80%) 0%, hsl(var(--hu, 200), 94%, 62%) 46%, hsl(var(--hu, 200), 86%, 48%) 100%);
+    box-shadow: 0 3px 10px hsl(var(--hu, 200), 88%, 46%, .34), inset 0 1px 0 rgba(255, 255, 255, .55);
+    opacity: .97; transform-origin: bottom;
+    animation: rkVdBar 960ms ease-in-out infinite; animation-delay: var(--d, 0s);
   }
-  .rkvd-eq i:nth-child(1) { animation-delay: -.10s; }
-  .rkvd-eq i:nth-child(2) { animation-delay: -.42s; }
-  .rkvd-eq i:nth-child(3) { animation-delay: -.22s; }
-  .rkvd-eq i:nth-child(4) { animation-delay: -.60s; }
-  .rkvd-eq i:nth-child(5) { animation-delay: -.32s; }
-  .rkvd-eq i:nth-child(6) { animation-delay: -.74s; }
-  .rkvd-eq i:nth-child(7) { animation-delay: -.16s; }
-  .rkvd-eq i:nth-child(8) { animation-delay: -.52s; }
-  .rkvd-eq i:nth-child(9) { animation-delay: -.28s; }
-  @keyframes rkVdBar { 0%, 100% { transform: scaleY(.32); } 50% { transform: scaleY(1); } }
+  @keyframes rkVdBar { 0%, 100% { transform: scaleY(.34); } 50% { transform: scaleY(1); } }
   .rkvd-layer.live .rkvd-eq i { animation-duration: 460ms; opacity: 1; }
-  @media (prefers-reduced-motion: reduce) { .rkvd-eq i { animation: none; transform: scaleY(.6); } }
+  @media (prefers-reduced-motion: reduce) { .rkvd-eq i { animation: none; transform: scaleY(.74); } }
   .rkvd-guide { margin: 0; font-size: 13.6px; font-weight: 900; line-height: 1.45; color: #0369a1; text-align: center; letter-spacing: -0.5px; word-break: keep-all; }
-  .rkvd-text {
-    width: 100%; min-height: 112px; display: flex; align-items: center; justify-content: center;
-    padding: 14px 16px; border-radius: 16px; border: 1.5px solid #bae6fd;
-    background-color: #ffffff; font-size: 22px; font-weight: 900; line-height: 1.42;
-    text-align: center; word-break: keep-all; letter-spacing: -0.5px; color: #0f172a;
-    box-shadow: 0 4px 16px rgba(2, 132, 199, .08);
+  /* v545 — 인식 결과 박스: 위에 [🎙 인식된 번호·이름] 배지 + 2px 스카이 테두리 + 큰 글씨로 한눈에 */
+  .rkvd-box { position: relative; width: 100%; margin-top: 6px; }
+  .rkvd-badge {
+    position: absolute; top: -12px; left: 14px; z-index: 2;
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px 3px 8px; border-radius: 999px;
+    background-color: #ffffff; border: 2px solid #0ea5e9; color: #0369a1;
+    font-size: 11.5px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, .2);
   }
-  .rkvd-text.on { color: #0c4a6e; border-color: #0ea5e9; background-image: linear-gradient(#ffffff, #f0f9ff); box-shadow: 0 0 0 3px rgba(14, 165, 233, .16); }
-  .rkvd-text .rkvd-ph { color: #64748b; font-size: 14px; font-weight: 800; letter-spacing: -0.2px; }
+  .rkvd-badge .rk-ico { width: 13px; height: 13px; color: #0284c7; }
+  .rkvd-text {
+    width: 100%; min-height: 126px; display: flex; align-items: center; justify-content: center;
+    padding: 26px 16px 18px; border-radius: 18px; border: 2px solid #0ea5e9;
+    background-color: #ffffff; background-image: linear-gradient(#ffffff, #f0f9ff);
+    font-size: 21px; font-weight: 800; line-height: 1.42;
+    text-align: center; word-break: keep-all; letter-spacing: -0.5px; color: #0c4a6e;
+    box-shadow: 0 6px 20px rgba(2, 132, 199, .16), inset 0 1px 0 #ffffff;
+  }
+  .rkvd-text.on { color: #0c4a6e; border-color: #0284c7; background-image: linear-gradient(#ffffff, #e0f2fe); box-shadow: 0 0 0 4px rgba(14, 165, 233, .18), 0 8px 22px rgba(2, 132, 199, .2); }
+  .rkvd-text .rkvd-ph { color: #075985; font-size: 18px; font-weight: 800; line-height: 1.5; letter-spacing: -0.3px; }
+  .rkvd-text .rkvd-ph b { color: #0c4a6e; font-weight: 900; }
   .rkvd-state { margin: 0; min-height: 17px; font-size: 12.5px; font-weight: 800; color: #0284c7; text-align: center; word-break: keep-all; }
   .rkvd-acts { width: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
   .rkvd-acts[hidden] { display: none; }
@@ -8665,7 +8671,7 @@
   .rkvd-act.dial { background-image: linear-gradient(135deg, #34d399 0%, #059669 100%); border-color: #047857; box-shadow: 0 4px 12px rgba(5, 150, 105, .22); }
   .rkvd-act.desk { background-image: linear-gradient(135deg, #fb923c 0%, #ea580c 100%); border-color: #c2410c; box-shadow: 0 4px 12px rgba(234, 88, 12, .22); }
   .rkvd-act:active { transform: translateY(1px); }
-  .rkvd-text.fail { border-color: #fca5a5; background-color: #fff7f7; box-shadow: 0 0 0 3px rgba(248, 113, 113, .16); font-size: 15px; line-height: 1.5; padding: 16px; }
+  .rkvd-text.fail { border-color: #fca5a5; background-image: linear-gradient(#fff7f7, #fff1f1); background-color: #fff7f7; color: #b91c1c; box-shadow: 0 0 0 3px rgba(248, 113, 113, .16); font-size: 16.5px; font-weight: 800; line-height: 1.5; padding: 24px 16px 18px; }
   /* v544 — 말로 걸기 중에 급할 때: 화면에서 한 번 눌러 바로 연결되는 원터치 전화 버튼 */
   .rkvd-calls { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .rkvd-call {
@@ -16382,6 +16388,16 @@
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
 
+        <section class="block" id="v545-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
+            <b style="font-size:13.5px;color:#0369a1;">🆕 2026-12-13 최신 기능 (v545)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>🎙 말로 전화걸기 이퀄라이저 — 화면 폭 가득 · 컬러풀</b> — 가운데 짧게 모여 있던 막대를 <b>화면 가로폭 전체에 20개</b>로 길게 늘리고, 막대마다 <b>스카이 → 민트 → 라임 → 옐로우 → 오렌지 → 코랄 → 핑크 → 바이올렛</b> 색이 이어지는 밝은 그라데이션을 입혔습니다. 높이도 커지고 말하는 동안에는 더 빠르게 움직입니다.</li>
+              <li><b>📝 인식 결과 박스 — 한눈에 보이게</b> — 박스 위에 <b>[🎙 인식된 번호 · 이름]</b> 배지를 달고 <b>2px 스카이 블루 테두리＋은은한 그림자</b>를 넣었습니다. 예시·인식 글씨는 <b>18~21px 굵은 글씨</b>, 인식된 번호는 <b>진한 남색(#0c4a6e)</b>으로 바꿔 옅은 회색 글씨를 없앴습니다.</li>
+            </ul>
+          </div>
+        </section>
+
         <section class="block" id="v544-block">
           <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
             <b style="font-size:13.5px;color:#0369a1;">🆕 2026-12-13 최신 기능 (v544)</b>
@@ -18287,6 +18303,9 @@
 </div>
 <script>
 var RK_GUIDE_105 = [
+  /* v545 — 말로 전화걸기 이퀄라이저 길게·컬러풀 · 인식 결과 박스 확대 */
+  ['전화·출동', '🎙 말로 전화걸기 — 이퀄라이저를 화면 폭 가득 컬러풀하게', '말로 전화걸기 화면의 이퀄라이저가 화면 가로폭 전체 20막대로 길어지고, 스카이·민트·라임·옐로우·오렌지·코랄·핑크·바이올렛 색이 이어집니다. 말하는 동안 막대가 더 빠르게 움직여 듣고 있는지 바로 보입니다.', 'fn:rkVoiceDialOpen'],
+  ['전화·출동', '📝 인식된 번호·이름 박스 — 배지·큰 글씨로 또렷하게', '번호를 말하는 칸 위에 [🎙 인식된 번호 · 이름] 배지가 붙고 스카이 블루 테두리로 바뀌었습니다. 예시와 인식 결과가 18~21px 굵은 글씨, 진한 남색으로 보여 한눈에 확인됩니다.', 'fn:rkVoiceDialOpen'],
   /* v544 — 말로 전화걸기 밝은 개편 · 광고주 전용 코드 · 영상 1·2·3 · 제작 의뢰 */
   ['설치·화면', '📞 말로 전화걸기 — 밝은 스카이 화면 · 대표번호·상황실 원터치 전화', '말로 전화걸기 전체화면이 밝은 하늘색으로 바뀌었습니다. 번호를 말하는 화면에서 [대표번호 1599-4984]·[상황실 연결]을 한 번 누르면 바로 전화가 걸립니다.', 'fn:rkVoiceDialOpen'],
   ['출동자·업체', '🔑 광고주 전용 코드(AD-1042) — 내 업체 광고만 직접 관리', '광고현황 창 맨 아래 [광고주 코드 입력]에 관리자에게 받은 코드를 넣으면 우리 업체 카드만 열립니다. 대표 영상·순서·노출 방식을 직접 고르고 영상도 올릴 수 있습니다.', 'fn:adOwnOpen'],
@@ -19873,9 +19892,13 @@ function bfgFeedback() {
       <b id="rkvd-ttl">말로 전화걸기</b>
       <button type="button" class="rkvd-x" onclick="rkVoiceDialClose()" aria-label="음성 전화걸기 닫기">✕</button>
     </div>
-    <div class="rkvd-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <!-- v545 — 화면 폭 가득 20막대 · 막대마다 컬러풀 그라데이션(스카이→민트→라임→옐로우→오렌지→코랄→핑크→바이올렛) -->
+    <div class="rkvd-eq" aria-hidden="true"><i style="--hu:200;--bh:66%;--d:-0.05s"></i><i style="--hu:187;--bh:80%;--d:-0.10s"></i><i style="--hu:174;--bh:100%;--d:-0.15s"></i><i style="--hu:160;--bh:72%;--d:-0.20s"></i><i style="--hu:146;--bh:88%;--d:-0.25s"></i><i style="--hu:132;--bh:60%;--d:-0.30s"></i><i style="--hu:117;--bh:96%;--d:-0.35s"></i><i style="--hu:102;--bh:76%;--d:-0.40s"></i><i style="--hu:88;--bh:64%;--d:-0.45s"></i><i style="--hu:74;--bh:92%;--d:-0.50s"></i><i style="--hu:58;--bh:84%;--d:-0.55s"></i><i style="--hu:44;--bh:62%;--d:-0.60s"></i><i style="--hu:30;--bh:90%;--d:-0.65s"></i><i style="--hu:16;--bh:74%;--d:-0.70s"></i><i style="--hu:2;--bh:98%;--d:-0.75s"></i><i style="--hu:348;--bh:68%;--d:-0.80s"></i><i style="--hu:334;--bh:86%;--d:-0.85s"></i><i style="--hu:320;--bh:78%;--d:-0.90s"></i><i style="--hu:306;--bh:94%;--d:-0.95s"></i><i style="--hu:290;--bh:70%;--d:-1.00s"></i></div>
     <p class="rkvd-guide" id="rkvd-guide">듣고 있어요 · 번호 또는 상황실·대표번호를 말씀해 주세요</p>
-    <div class="rkvd-text" id="rkvd-text" aria-live="polite"><span class="rkvd-ph">예) “상황실” · “지민맘” · “010-1234-5678”</span></div>
+    <div class="rkvd-box">
+      <span class="rkvd-badge" id="rkvd-badge"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg>인식된 번호 · 이름</span>
+      <div class="rkvd-text" id="rkvd-text" aria-live="polite"><span class="rkvd-ph">예) “<b>상황실</b>” · “<b>지민맘</b>” · “<b>010-1234-5678</b>”</span></div>
+    </div>
     <!-- v544 — 말로 걸다가 급해지면 화면에서 한 번 눌러 바로 전화(대표번호 · 상황실) -->
     <div class="rkvd-calls" role="group" aria-label="바로 전화 연결">
       <a class="rkvd-call hq" id="rkvd-call-hq" href="tel:15994984" onclick="rkVdCallHit('1599-4984')" aria-label="대표번호 1599-4984로 바로 전화 걸기"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>대표번호 1599-4984</a>
@@ -59518,7 +59541,7 @@ function rkVoiceDialOpen() {
   L.hidden = false;
   L.classList.add('live');
   var t = rkVdE('rkvd-text');
-  if (t) { t.className = 'rkvd-text'; t.innerHTML = '<span class="rkvd-ph">예) “상황실” · “지민맘” · “010-1234-5678”</span>'; }
+  if (t) { t.className = 'rkvd-text'; t.innerHTML = '<span class="rkvd-ph">예) “<b>상황실</b>” · “<b>지민맘</b>” · “<b>010-1234-5678</b>”</span>'; }
   var st = rkVdE('rkvd-state'); if (st) st.textContent = '';
   var acts = rkVdE('rkvd-acts'); if (acts) acts.hidden = true;
   var stp0 = rkVdE('rkvd-steps'); if (stp0) stp0.hidden = true;
@@ -59582,7 +59605,7 @@ function rkVdRetry() {
   var stp1 = rkVdE('rkvd-steps'); if (stp1) stp1.hidden = true;
   var ex1 = rkVdE('rkvd-extra'); if (ex1) ex1.hidden = true;
   var t = rkVdE('rkvd-text');
-  if (t) { t.className = 'rkvd-text'; t.innerHTML = '<span class="rkvd-ph">예) “상황실” · “지민맘” · “010-1234-5678”</span>'; }
+  if (t) { t.className = 'rkvd-text'; t.innerHTML = '<span class="rkvd-ph">예) “<b>상황실</b>” · “<b>지민맘</b>” · “<b>010-1234-5678</b>”</span>'; }
   var st = rkVdE('rkvd-state'); if (st) st.textContent = '';
   var g = rkVdE('rkvd-guide'); if (g) g.textContent = '듣고 있어요 · 번호 또는 상황실·대표번호를 말씀해 주세요';
   rkVdTries = 0;
