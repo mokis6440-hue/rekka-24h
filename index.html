@@ -12573,6 +12573,13 @@
     background-color: transparent; background-image: linear-gradient(rgba(16, 185, 129, .20), rgba(16, 185, 129, .20));
     color: #b8f5dc;
   }
+  /* v553 — 플래시 켜짐: 눈에 띄는 호박색 */
+  .cam-wm-btn.lamp.on {
+    border-color: rgba(251, 191, 36, .7);
+    background-image: linear-gradient(rgba(251, 191, 36, .26), rgba(251, 191, 36, .26));
+    color: #fde68a;
+  }
+  .cam-wm-btn .rk-ico { display: inline-block; vertical-align: -2px; margin-right: 2px; }
   .cam-wm-btn:active { transform: scale(.96); }
   .cam-wm {
     position: absolute;
@@ -15588,6 +15595,9 @@
 <path d="M3.6 8.4h2.7l1.3-2.1h6.8l1.3 2.1h2.7c.8 0 1.4.6 1.4 1.4v7.2c0 .8-.6 1.4-1.4 1.4H3.6c-.8 0-1.4-.6-1.4-1.4V9.8c0-.8.6-1.4 1.4-1.4z" fill="currentColor" fill-opacity=".14"/>
 <circle cx="12" cy="13.1" r="3.2" fill="none"/>
 </symbol>
+<symbol id="i-flash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M13.4 2.6 5.2 13.5h5.6l-1 7.9 8.2-11h-5.6l1-7.8z" fill="currentColor" fill-opacity=".16"/>
+</symbol>
 <symbol id="i-camera-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M3.6 8.4h2.7l1.3-2.1h6.8l1.3 2.1h2.7c.8 0 1.4.6 1.4 1.4v7.2c0 .8-.6 1.4-1.4 1.4H3.6c-.8 0-1.4-.6-1.4-1.4V9.8c0-.8.6-1.4 1.4-1.4z" fill="currentColor" fill-opacity=".14"/>
 <path d="M12 10.8v5M9.5 13.3h5"/>
@@ -16495,6 +16505,8 @@
         <button type="button" class="pm-btn" onclick="try{togglePhotoMenu();}catch(e){}try{openPartnerRegCam();}catch(e2){}"><span class="pm-ico" aria-hidden="true"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg></span>업체·고객등록 (등록증 촬영)</button>
         <button type="button" class="pm-btn" onclick="try{togglePhotoMenu();}catch(e){}try{openVisionSheet();}catch(e2){}"><span class="pm-ico" aria-hidden="true"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></span>사진 분석 · 견적 문의</button>
         <button type="button" class="pm-btn" onclick="try{togglePhotoMenu();}catch(e){}try{rkTranslateLastPhoto();}catch(e2){}"><span class="pm-ico" aria-hidden="true"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg></span>외국어 · 부품 사진 번역</button>
+        <!-- v553 — 카메라 이용 설명서(기능별 사용법·말로 시키는 방법) -->
+        <button type="button" class="pm-btn" onclick="try{togglePhotoMenu();}catch(e){}try{rkCamGuideOpen();}catch(e2){}"><span class="pm-ico" aria-hidden="true"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-book"/></svg></span>카메라 이용 설명서</button>
       </div>
       <input id="v-photo" class="photo-file" type="file" accept="image/*" multiple onchange="pickPhotos(event)" aria-label="갤러리에서 현장 사진 선택">
       <input id="v-photo-cam" class="photo-file" type="file" accept="image/*" capture="environment" onchange="pickPhotos(event)" aria-label="카메라로 현장 사진 촬영">
@@ -16592,15 +16604,18 @@
 
         <section class="block" id="v552-block">
           <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
-            <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v552)</b>
+            <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v552~553)</b>
             <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
               <li><b>기본영상 4번 정상화</b> — 광고현황의 <b>[1][2][3][4]</b> 네 버튼이 <b>한 줄</b>로 나오고, 비어 있던 4번(보관)은 <b>플레이스토어 홍보영상 2편</b>이 실제로 재생되는 정식 칸이 됐습니다. <b>1 → 2 → 3 → 4 → 1</b> 로 이어집니다.</li>
               <li><b>영상을 바꾸면 소리가 바로 나옵니다</b> — 광고현황의 번호·영상 좌우 화살표·손으로 쓱 밀기로 직접 고르면 음소거가 풀리고 오른쪽 아래 볼륨이 <b>65%</b>로 맞춰집니다(자동 순환은 조용히).</li>
-              <li><b>광고현황 닫기 버튼</b> — 오른쪽 위 둥근 버튼이 빈 원으로 보이던 것을 <b>뚜렷한 X 표시</b>로 고쳤습니다.</li>
+              <li><b>광고현황 닫기 버튼</b> — 오른쪽 위 둥근 버튼이 빈 원으로 보이던 것을 <b>뚜렷한 X 표시</b>로 고쳤습니다. 같은 모양이던 <b>이용방법·관리자·피드백·광고주 코드·상세 안내</b> 등 모든 창의 닫기 버튼도 함께 보이게 했습니다.</li>
               <li><b>관리자 영상 설정</b> — 광고현황 기본영상 카드 안에 <b>[관리자 영상 설정]</b> 버튼을 넣었습니다. <b>4984</b>를 넣으면 4번 영상 교체와 <b>첫 화면 시작영상</b>을 바로 정할 수 있습니다.</li>
               <li><b>테스트 광고 정리</b> — 서버에 남아 있던 <b>회차테스트</b> 광고 5건을 모두 지웠습니다.</li>
               <li><b>말로 전화걸기 자막·다시 듣기</b> — 마이크가 앞 인식과 부딪히지 않게 <b>350ms</b> 기다렸다 시작하고, 결과 없이 끝나면 <b>스스로 다시 듣습니다</b>. 중간에 들은 번호도 칸에 그대로 남습니다.</li>
               <li><b>음성 대화에서 “전화” 먹통 수정</b> — 한 번 쓰고 풀리지 않던 즉시 실행이 매번 다시 살아나고, “전화”라고 하면 음성 대화 화면이 내려가며 <b>말로 전화걸기</b> 창이 바로 열립니다.</li>
+              <li><b>카메라 이용 설명서</b> — 카메라 메뉴(<b>Enter</b>) 맨 아래에 <b>[카메라 이용 설명서]</b>를 넣었습니다. 카메라 메뉴 <b>6가지</b>를 언제 어떻게 쓰는지와 <b>말로 시키는 방법</b>(“카메라 켜”·“사진 찍어”·“분석”·“보내”·“닫아” 등)을 한 화면에 모았고, 사용방법·상세 안내에도 같은 내용을 넣었습니다.</li>
+              <li><b>카메라 플래시(손전등)</b> — 카메라 화면 위에 <b>[플래시 OFF]</b> 버튼을 넣었습니다. <b>기본은 항상 꺼짐</b>이고, 버튼을 누르거나 “플래시 켜”·“후레쉬 켜”·“라이트 켜”라고 할 때만 켜지며, 카메라를 닫으면 저절로 꺼집니다(폰이 지원할 때).</li>
+              <li><b>모든 창 맨 아래 개선 피드백</b> — 광고현황·관리자·카메라 이용 설명서 등 모든 창 맨 아래에 <b>불편사항·개선사항은 피드백해 주세요</b> 바를 고정해 두었습니다.</li>
             </ul>
           </div>
         </section>
@@ -17903,6 +17918,26 @@
     color: #0369a1; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
   .ad-adm-set .rk-ico { color: #0284c7; }
   .ad-adm-set:active { transform: translateY(1px); }
+  /* ══ v553 — 카메라 이용 설명서 (밝은 스카이 톤) ══ */
+  .rcg-card { border-color: #bae6fd; background-image: linear-gradient(#ffffff 0%, #f6fcff 100%); }
+  .rcg-card .rg-title { color: #0369a1; }
+  .rcg-card .rg-sub { color: #3f6679; }
+  .rcg-sec { display: flex; align-items: center; gap: 5px; margin: 12px 0 6px; font-size: 12px; font-weight: 900;
+    color: #0284c7; letter-spacing: -0.3px; word-break: keep-all; }
+  .rcg-sec .rk-ico { flex: 0 0 auto; color: #0ea5e9; }
+  .rcg-row { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; margin-bottom: 6px;
+    border: 1.4px solid #dcf1fe; border-radius: 11px; background-color: #fff; background-image: linear-gradient(#ffffff, #f8fdff); }
+  .rcg-ico { flex: 0 0 auto; display: inline-grid; place-items: center; width: 25px; height: 25px; border-radius: 8px;
+    border: 1.3px solid #bae6fd; background-color: #f0f9ff; }
+  .rcg-ico .rk-ico { color: #0284c7; }
+  .rcg-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .rcg-tx b { font-size: 12.2px; font-weight: 900; color: #0c4a6e; letter-spacing: -0.3px; word-break: keep-all; }
+  .rcg-tx i { font-style: normal; font-size: 11.2px; font-weight: 700; color: #55707e; line-height: 1.5; word-break: keep-all; }
+  .rcg-cmd { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+  .rcg-cmd span { padding: 3px 7px; border-radius: 7px; border: 1px solid #bae6fd; background-color: #eff9ff;
+    font-size: 10.8px; font-weight: 800; color: #0369a1; white-space: nowrap; }
+  .rcg-note { margin: 2px 0 0; padding: 9px 11px; border-radius: 10px; border: 1.3px dashed #7dd3fc;
+    background-color: #f0f9ff; font-size: 11px; font-weight: 700; color: #075985; line-height: 1.6; word-break: keep-all; }
   /* ── v546 광고현황 탭 · 판플렛 · 제휴업체 · 계약서 (밝은 스카이+오렌지) ── */
   .ad-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 8px 0 9px; }
   .ad-tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 7px; border-radius: 11px;
@@ -18238,7 +18273,7 @@
     <div class="rg-head">
       <h3 class="rg-title" id="gd-title"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-book"/></svg> 사용방법 · 개선문의</h3>
       <button type="button" class="gd-fb-btn" id="gd-fb-btn" onclick="guideToFeedback()" aria-label="불편사항·개선사항은 피드백해 주세요 — 개선문의 보내기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 개선문의</button>
-      <button type="button" class="rg-x" onclick="closeGuideSheet()" aria-label="이용방법 창 닫기"></button>
+      <button type="button" class="rg-x" onclick="closeGuideSheet()" aria-label="이용방법 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
     <p class="rg-sub" style="margin:0 0 8px;">품목별 <b>사용방법</b>을 이 창 안에서 바로 — 탭을 누르거나 검색창에 키워드를 넣으면 <b>실전 사용법</b>을 찾아 그 자리에서 바로 실행합니다. <b style="color:#ea580c;">불편사항·개선사항은 피드백해 주세요.</b></p>
     <div style="display:flex;gap:6px;margin-bottom:10px;">
@@ -18970,6 +19005,20 @@ function rkFbAll() {
   rkFbEnsure('#rk-fleet-sheet .rg-card', 'fleet');
   rkFbEnsure('#vision-sheet .cam-card', 'vision');
   rkFbEnsure('#guide-sheet .rg-card', 'guide');
+  /* v553 — 나머지 시트·안내창에도 맨 아래 개선 피드백 바를 빠짐없이 */
+  rkFbEnsure('#ad-sheet .rg-card', 'ad');
+  rkFbEnsure('#ad-own-sheet .rg-card', 'adow');
+  rkFbEnsure('#ad-prod-sheet .rg-card', 'adprod');
+  rkFbEnsure('#ad-pam-sheet .rg-card', 'adpam');
+  rkFbEnsure('#ad-ptr-sheet .rg-card', 'adptr');
+  rkFbEnsure('#ad-ctr-sheet .rg-card', 'adctr');
+  rkFbEnsure('#rk-camguide-sheet .rg-card', 'camguide');
+  rkFbEnsure('#admin-sheet .rg-card', 'admin');
+  rkFbEnsure('#adm-ctr-sheet .rg-card', 'admctr');
+  rkFbEnsure('#group-loc-sheet .rg-card', 'grp');
+  rkFbEnsure('#prt-benefit-sheet .rg-card', 'prtbf');
+  rkFbEnsure('#radio-sheet .rg-card', 'radio');
+  rkFbEnsure('#veh-share-sheet .rg-card', 'veh');
   rkFbEnsure('#fold-view', 'fold');
 }
 try { document.addEventListener('DOMContentLoaded', function () { try { rkFbAll(); } catch (e) {} }); } catch (e0) {}
@@ -19370,8 +19419,8 @@ var BF_GUIDE = {
       {k: 'doc', no: '3', ico: '', t: '문서·등록증·명함 촬영', d: '프레임 안에 대고 1초 멈추면 자동 촬영', runLabel: '문서 카메라', run: function () { rkCamOpenPurpose('doc'); }},
       {k: 'trans', no: '4', ico: '', t: '외국어·부품 사진 번역', d: '간판·메뉴판·부품·문서 → 한국어', runLabel: '번역 카메라', run: function () { try { window._rkCamAutoTranslate = true; } catch (e) {} rkCamOpenPurpose('trans'); }}
     ],
-    steps: ['카메라를 열고 판독할 대상을 찍어 주세요.', '차량·건물·문서·일반 중 무엇인지 AI가 스스로 판단해요.', '결과를 복사하거나 저장해 문자로 보낼 수 있어요.'],
-    tip: '번호판·등록증·명함처럼 글자가 작으면 가까이에서 찍어 주세요. ·  카메라 화면에서 “동영상”이라고 말하면 동영상 모드, “카메라”·“사진”이라고 말하면 사진 모드로 바로 전환됩니다. · 카메라 위쪽 용도 칩( 자동 ·  사고·차량 ·  간판·사물 ·  문서·등록증 ·  번역)으로도 바꿀 수 있어요.', run: function () { rkCamOpenPurpose('accident'); }},
+    steps: ['카메라를 열고 판독할 대상을 찍어 주세요.', '차량·건물·문서·일반 중 무엇인지 AI가 스스로 판단해요.', '결과를 복사하거나 저장해 문자로 보낼 수 있어요.', '카메라 메뉴 6가지(카메라 열기·지금 촬영·갤러리·등록증·사진 분석·외국어 번역) 사용법과 말로 시키는 방법은 카메라 메뉴 맨 아래 [카메라 이용 설명서]에 한 화면으로 정리돼 있습니다.'],
+    tip: '번호판·등록증·명함처럼 글자가 작으면 가까이에서 찍어 주세요. · 말로 찍기 "사진 찍어"·"찰칵"·"오케이", 판독 "분석"·"찍어서 분석", 결과 듣기 "읽어줘", 보내기 "보내"·"상황실 보내", 다시 찍기 "다시 찍어", 닫기 "닫아"가 그대로 먹힙니다. · "동영상"이라고 하면 동영상 모드, "카메라"·"사진"이라고 하면 사진 모드로 바뀌고, 동영상은 "시작"·"정지"·"잠깐"·"계속"으로 조작합니다. · 플래시는 기본 끄기이고 "플래시 켜"·"후레쉬 켜"·"라이트 켜"라고 하거나 화면 위 [플래시] 버튼을 누를 때만 켜집니다(폰이 지원할 때, 카메라를 닫으면 저절로 꺼짐). · 카메라 위쪽 용도 칩( 자동 ·  사고·차량 ·  간판·사물 ·  문서·등록증 ·  번역)으로도 바꿀 수 있어요.', run: function () { rkCamOpenPurpose('accident'); }},
   call: {ico: '', name: '전화', sum: '대표번호 1599-4984 · 상황실 010-4949-1079 — 24시간 상담·출동 접수합니다.',
     /* v537(#66186) — 다른 사용방법 창과 똑같은 파란 [▶ 바로 실행하기 · 전화걸기] 버튼 */
     runLabel: '▶ 바로 실행하기 · 전화걸기',
@@ -19849,7 +19898,7 @@ function bfgFeedback() {
     <div class="rg-head">
       <h3 class="rg-title" id="adm-title"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-shield-lock"/></svg>렉카연대 관리자</h3>
       <button type="button" class="rg-qsave" id="adm-ref-btn" onclick="admReload()" hidden><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>새로고침</button>
-      <button type="button" class="rg-x" onclick="closeAdminSheet()" aria-label="관리자 창 닫기"></button>
+      <button type="button" class="rg-x" onclick="closeAdminSheet()" aria-label="관리자 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
     <div id="adm-lock" style="display:flex;flex-direction:column;gap:8px;padding:6px 0;">
       <p class="rg-sub" style="margin:0;">관리자 전용 공간입니다. <b>관리자 키</b>를 입력해 주세요. (이 폰에만 기억되어 다음엔 바로 열립니다)</p>
@@ -19889,7 +19938,7 @@ function bfgFeedback() {
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
       <h3 class="rg-title" id="adm-ctr-title"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg> 표준 계약서</h3>
-      <button type="button" class="rg-x" onclick="admCtrClose()" aria-label="계약서 전문 창 닫기"></button>
+      <button type="button" class="rg-x" onclick="admCtrClose()" aria-label="계약서 전문 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
     <p class="adm-ctr-meta" id="adm-ctr-meta"></p>
     <div class="adm-ctr-bar">
@@ -19907,7 +19956,7 @@ function bfgFeedback() {
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
       <h3 class="rg-title" id="rkl-title"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>실시간 출동 위치</h3>
-      <button type="button" class="rg-x" onclick="rkLocClose()" aria-label="실시간 출동 위치 창 닫기 — 위치 전송도 함께 멈춥니다"></button>
+      <button type="button" class="rg-x" onclick="rkLocClose()" aria-label="실시간 출동 위치 창 닫기 — 위치 전송도 함께 멈춥니다"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
 
     <!-- ① 처음 열면: 누구용인지 큰 버튼 두 개로 고른다 -->
@@ -19995,7 +20044,7 @@ function bfgFeedback() {
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
       <h3 class="rg-title" id="rkn-title"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>현위치 · 위치기반</h3>
-      <button type="button" class="rg-x" onclick="rkNowClose()" aria-label="현위치 창 닫기 — 첫 화면으로 돌아갑니다"></button>
+      <button type="button" class="rg-x" onclick="rkNowClose()" aria-label="현위치 창 닫기 — 첫 화면으로 돌아갑니다"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
 
     <!-- ① 주소 · 도로명 · 좌표 바 + 현위치 새로고침 -->
@@ -20048,7 +20097,7 @@ function bfgFeedback() {
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
       <h3 class="rg-title" id="gls-title"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>‍<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>‍<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>‍<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg> 가족·모임 안심 위치</h3>
-      <button type="button" class="rg-x" onclick="rkGrpClose()" aria-label="가족·모임 안심 위치 창 닫기"></button>
+      <button type="button" class="rg-x" onclick="rkGrpClose()" aria-label="가족·모임 안심 위치 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
     <p class="rg-sub" id="gls-sub">가족·모임끼리 <b>서로의 위치</b>를 지도에서 보고, <b>약속 장소까지 남은 거리</b>로 도착을 확인합니다. 위치는 각자 <b>[위치 공유 켜기]</b>를 누를 때만 전송되고, 끄면 즉시 멈춥니다.</p>
 
@@ -20392,7 +20441,7 @@ function bfgFeedback() {
     <div class="rg-head">
       <h3 class="rg-title" id="cr-title">고객용 · 내 차 등록</h3>
       <button type="button" class="rg-qsave" id="cr-qsave-btn" onclick="custSave()" aria-label="내 차 정보 바로 등록·저장"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-save"/></svg> 저장</button>
-      <button type="button" class="rg-x" onclick="closeCustReg()" aria-label="내 차 등록 창 닫기"></button>
+      <button type="button" class="rg-x" onclick="closeCustReg()" aria-label="내 차 등록 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
     <div class="cr-tabs" role="tablist" style="grid-template-columns:repeat(3,1fr);">
       <button type="button" class="cr-tab on" id="cr-tab-car" role="tab" aria-selected="true" onclick="crSwitchTab('car')"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 내 차 등록</button>
@@ -20653,7 +20702,7 @@ function bfgFeedback() {
     <div class="rg-head">
       <h3 class="rg-title" id="prt-title">업체·고객등록</h3>
       <button type="button" class="rg-qsave" onclick="prtSave()" aria-label="업체·고객 정보 바로 등록·저장"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-save"/></svg> 저장</button>
-      <button type="button" class="rg-x" onclick="closePartnerReg()" aria-label="업체·고객등록 창 닫기"></button>
+      <button type="button" class="rg-x" onclick="closePartnerReg()" aria-label="업체·고객등록 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
 
     <!-- v518 —  내 출동 기록 탭 (출동기사·업체가 자기 탭에서 처리 내역·유형별 건수를 본다) -->
@@ -20958,7 +21007,7 @@ function bfgFeedback() {
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
       <h3 class="rg-title" id="shs-title"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 업체·매장 검색</h3>
-      <button type="button" class="rg-x" onclick="closeShopSearch()" aria-label="업체·매장 검색 창 닫기"></button>
+      <button type="button" class="rg-x" onclick="closeShopSearch()" aria-label="업체·매장 검색 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
     <p class="rg-sub">상호 · 업종 · 지역 무엇으로 찾아도 <b>전국에서 등록된 업체·매장</b>이 가장 먼저 나옵니다. 등록 매장에는 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-star"/></svg> 등록 매장</b> 배지와 <b><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 전화 연결</b> 버튼이 붙습니다.</p>
     <form class="shs-form" role="search" onsubmit="return shsSubmit(event)">
@@ -20999,7 +21048,7 @@ function bfgFeedback() {
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
       <h3 class="rg-title" id="pbf-title"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 사진 한 장 무료 입점 <span class="pbf-free">입점비 0원</span></h3>
-      <button type="button" class="rg-x" onclick="closePrtBenefit()" aria-label="무료 입점 장점 창 닫기"></button>
+      <button type="button" class="rg-x" onclick="closePrtBenefit()" aria-label="무료 입점 장점 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
     <p class="pbf-lead">사업자등록증 사진 <b>한 장</b>이면 <b>10초</b>. 등록하는 순간 내 가게 광고가 <b>아래 4단계</b>로 넓어집니다.</p>
     <p class="pbf-stage"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chart"/></svg> 사업자등록증 1장 → 내 가게 광고 확장 4단계</p>
@@ -21029,6 +21078,44 @@ function bfgFeedback() {
     <button type="button" class="pbf-cta" onclick="return prtBenefitReg()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 사업자등록증 찍고 10초 무료 등록</button>
     <button type="button" class="pbf-cta2" onclick="closePrtBenefit();try{openShopSearch();}catch(e){}"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 먼저 등록된 업체·매장 구경하기</button>
     <p class="pbf-note"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg> 사업자등록번호·대표자 개인 연락처는 공개되지 않습니다. 홍보 페이지에는 상호·업종·지역·주소·대표번호·사진만 나갑니다.</p>
+  </div>
+</div>
+
+<!-- ══ v553  카메라 이용 설명서 — 카메라 메뉴·말로 시키는 방법을 한 화면에 ══ -->
+<div class="reg-sheet" id="rk-camguide-sheet" role="dialog" aria-modal="true" aria-labelledby="camguide-title" hidden onclick="if (event.target === this) rkCamGuideClose()">
+  <div class="rg-card ad-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="camguide-title"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;margin-right:5px;color:#0284c7;"><use href="#i-book"/></svg>카메라 이용 설명서</h3>
+      <button type="button" class="rg-x" onclick="rkCamGuideClose()" aria-label="카메라 이용 설명서 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="rg-sub">카메라 메뉴 <b>6가지</b>를 언제 어떻게 쓰는지, <b>말로 시키는 방법</b>까지 한 화면에 모았습니다. 아래 파란 칩은 그대로 말하면 되는 말입니다.</p>
+
+    <span class="rcg-sec"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg>1. 카메라 메뉴 — 이럴 때 이걸 누르세요</span>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></span><span class="rcg-tx"><b>카메라 열기 (사진·동영상)</b><i>앱 카메라를 바로 켭니다. 사진·동영상 전환, 타임마크(시간·위치), 용도 칩, 음성 촬영 대기가 한 화면에 있습니다. 현장에서 여러 장 찍을 때.</i><span class="rcg-cmd"><span>카메라</span><span>카메라 켜</span><span>카메라 열어줘</span></span></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-shutter"/></svg></span><span class="rcg-tx"><b>지금 촬영하기</b><i>폰 기본 카메라로 한 장만 빠르게 찍습니다. 계기판·번호판처럼 한 컷이면 될 때.</i><span class="rcg-cmd"><span>사진 찍어줘</span></span></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-image"/></svg></span><span class="rcg-tx"><b>갤러리에서 보내기</b><i>이미 찍어 둔 사진을 고릅니다(한 번에 20장). 카톡·문자로 받은 사진도 여기로 보내면 됩니다.</i></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg></span><span class="rcg-tx"><b>업체·고객등록 (등록증 촬영)</b><i>사업자등록증·자동차등록증을 대면 상호·사업자번호·지역·차량번호를 읽어 자동으로 채웁니다. 등록하면 전국 검색·AI 추천·홍보 페이지까지 만들어집니다.</i><span class="rcg-cmd"><span>등록증 찍어</span><span>문서 찍기</span></span></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></span><span class="rcg-tx"><b>사진 분석·견적 문의</b><i>사진을 AI가 읽어 톤수·렉카 대수·하체작업·계기판 이동거리·예상 수리비를 알려 줍니다. 사고차·부품·간판·문서 모두 됩니다.</i><span class="rcg-cmd"><span>분석해 줘</span><span>이거 얼마야</span></span></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg></span><span class="rcg-tx"><b>외국어·부품 사진 번역</b><i>외국어 간판·메뉴판·수입차 부품 라벨을 찍으면 한국어로 읽어 줍니다. 마지막에 찍은 사진도 바로 번역합니다.</i><span class="rcg-cmd"><span>외국어 번역</span><span>사진 번역</span><span>간판 번역</span></span></span></div>
+
+    <span class="rcg-sec"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg>2. 말로 시키기 — 카메라가 열린 채로 그대로 말하면 됩니다</span>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-shutter"/></svg></span><span class="rcg-tx"><b>사진 찍기</b><i>말하면 바로 셔터가 눌립니다.</i><span class="rcg-cmd"><span>사진 찍어</span><span>찰칵</span><span>촬영</span><span>오케이</span><span>지금</span><span>굿</span></span></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></span><span class="rcg-tx"><b>사진 ↔ 동영상 바꾸기</b><i>“동영상”이라고 하면 동영상 모드, “카메라”·“사진”이라고 하면 사진 모드로 바뀝니다.</i><span class="rcg-cmd"><span>동영상</span><span>카메라</span><span>사진 전환</span></span></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-film"/></svg></span><span class="rcg-tx"><b>동영상 녹화</b><i>시작은 “시작”·“녹화”, 멈출 때는 “정지”, 잠깐 세울 때는 “잠깐”, 이어 찍을 때는 “계속”입니다.</i><span class="rcg-cmd"><span>시작</span><span>녹화</span><span>정지</span><span>잠깐</span><span>계속</span></span></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></span><span class="rcg-tx"><b>찍고 바로 AI 판독</b><i>“찍어서 분석”이라고 하면 찍자마자 분석까지 이어집니다.</i><span class="rcg-cmd"><span>분석</span><span>판독</span><span>찍어서 분석</span><span>이거 뭐야</span></span></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg></span><span class="rcg-tx"><b>결과를 소리로 듣기</b><i>판독 결과를 읽어 달라고 할 수 있습니다.</i><span class="rcg-cmd"><span>말로 알려줘</span><span>읽어줘</span><span>내용 알려줘</span></span></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-send"/></svg></span><span class="rcg-tx"><b>찍은 사진 보내기</b><i>상황실로 보내거나 번호를 붙여 말하면 그 번호로 문자를 보냅니다.</i><span class="rcg-cmd"><span>보내</span><span>상황실 보내</span><span>010-1234-5678 로 보내</span></span></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg></span><span class="rcg-tx"><b>다시 찍기</b><i>방금 찍은 컷을 버리고 뷰파인더로 돌아갑니다.</i><span class="rcg-cmd"><span>삭제</span><span>다시 찍어</span><span>잘못 찍었어</span></span></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-tag"/></svg></span><span class="rcg-tx"><b>용도(모드) 바꾸기</b><i>문서는 네모 가이드라인과 자동 촬영까지 함께 켜집니다.</i><span class="rcg-cmd"><span>문서 찍기</span><span>사고 모드</span><span>간판 모드</span><span>번역 모드</span><span>자동 모드</span></span></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg></span><span class="rcg-tx"><b>타임마크(시간·위치 각인)</b><i>켜 두면 사진·영상에 찍은 시각과 위치가 함께 남습니다.</i><span class="rcg-cmd"><span>타임마크 켜</span><span>타임마크 꺼</span></span></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-flash"/></svg></span><span class="rcg-tx"><b>플래시(손전등)</b><i>기본은 꺼져 있습니다(배터리 절약). 화면 위 [플래시 OFF] 버튼을 누르거나 말할 때만 켜지고, 카메라를 닫으면 저절로 꺼집니다. 폰이 지원할 때(뒤 카메라)만 켜집니다.</i><span class="rcg-cmd"><span>플래시 켜</span><span>후레쉬 켜</span><span>라이트 켜</span><span>플래시 꺼</span></span></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></span><span class="rcg-tx"><b>줌(확대·축소)</b><i>폰이 지원할 때만 됩니다. 안 되면 두 손가락으로 벌려 확대해 주세요.</i><span class="rcg-cmd"><span>줌 확대</span><span>줌 축소</span></span></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></span><span class="rcg-tx"><b>닫기·첫 화면</b><i>“닫아”·“꺼”는 카메라를 닫고, “첫 화면”은 카메라를 닫고 첫 화면으로 돌아갑니다.</i><span class="rcg-cmd"><span>닫아</span><span>꺼</span><span>첫 화면</span></span></span></div>
+
+    <p class="rcg-note"><svg class="rk-ico rk-ico-in" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg>말로 조작하려면 카메라 화면의 <b>[음성 촬영 대기]</b>를 한 번 눌러 <b>듣는 중</b>으로 만든 뒤 말씀하세요. 손으로 찍을 때는 그냥 셔터를 누르면 됩니다. 사진은 찍은 시각·위치와 함께 저장되고 폰 갤러리에도 들어갑니다.</p>
+    <button type="button" class="ad-cta" onclick="rkCamGuideClose(); try{rkCamOpen('photo')}catch(e){}" aria-label="카메라 바로 열기"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg>카메라 바로 열기</button>
+    <button type="button" class="ad-cta ghost" onclick="rkCamGuideClose()">닫기</button>
   </div>
 </div>
 
@@ -21082,7 +21169,7 @@ function bfgFeedback() {
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
       <h3 class="rg-title" id="adow-title"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;margin-right:5px;color:#0284c7;"><use href="#i-key"/></svg>광고주 코드</h3>
-      <button type="button" class="rg-x" onclick="adOwnClose()" aria-label="광고주 코드 창 닫기"></button>
+      <button type="button" class="rg-x" onclick="adOwnClose()" aria-label="광고주 코드 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
     <div id="ad-own-login">
       <p class="rg-sub">월 광고료를 낸 광고주님께 드린 <b>전용 코드(예: AD-1042)</b>를 넣으면 <b>우리 업체 카드만</b> 열립니다. 다른 업체 정보는 보이지 않습니다.</p>
@@ -21104,7 +21191,7 @@ function bfgFeedback() {
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
       <h3 class="rg-title" id="adp-title"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;margin-right:5px;color:#ea580c;"><use href="#i-film"/></svg>광고 영상 제작 의뢰</h3>
-      <button type="button" class="rg-x" onclick="adProdClose()" aria-label="제작 의뢰 창 닫기"></button>
+      <button type="button" class="rg-x" onclick="adProdClose()" aria-label="제작 의뢰 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
     <div class="adp-hero">
       <b>영상이 없어도 광고는 바로 시작할 수 있습니다</b>
@@ -21163,7 +21250,7 @@ function bfgFeedback() {
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
       <h3 class="rg-title" id="adpam-title"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;margin-right:5px;color:#0284c7;"><use href="#i-doc"/></svg>광고 안내 판플렛</h3>
-      <button type="button" class="rg-x" onclick="adPamClose()" aria-label="광고 안내 판플렛 닫기"></button>
+      <button type="button" class="rg-x" onclick="adPamClose()" aria-label="광고 안내 판플렛 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
     <p class="rg-sub">지역·업종·시간대 맞춤 노출, 5칸 슬롯, 제작·등록 대행까지 <b>한 장으로 정리</b>했습니다. 꾹 누르면 크게 볼 수 있어요.</p>
     <div class="pam-wrap"><img id="ad-pam-img" src="assets/rekka-ad-pamphlet-v546.png" alt="렉카연대 24시 앱 광고 안내 판플렛 — 손님 전화 통로, 실사 사진 15초 광고, 지역·업종·시간대 맞춤 노출, 5칸 슬롯, 제작·등록 대행, 광고 문의 1599-4984"></div>
@@ -21180,7 +21267,7 @@ function bfgFeedback() {
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
       <h3 class="rg-title" id="adptr-title"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;margin-right:5px;color:#0284c7;"><use href="#i-hand"/></svg>렉카연대 제휴업체</h3>
-      <button type="button" class="rg-x" onclick="adPartnerClose()" aria-label="제휴업체 창 닫기"></button>
+      <button type="button" class="rg-x" onclick="adPartnerClose()" aria-label="제휴업체 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
     <p class="rg-sub">지역·업종별 <b>렉카연대 제휴업체</b>입니다. 카드를 누르면 바로 전화가 걸립니다.</p>
     <div class="ad-ptr-list" id="ad-ptr-list"></div>
@@ -21195,7 +21282,7 @@ function bfgFeedback() {
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
       <h3 class="rg-title" id="adctr-title"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;margin-right:5px;color:#0284c7;"><use href="#i-clipboard"/></svg>광고 계약서</h3>
-      <button type="button" class="rg-x" onclick="adCtrClose()" aria-label="광고 계약서 닫기"></button>
+      <button type="button" class="rg-x" onclick="adCtrClose()" aria-label="광고 계약서 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
     <p class="rg-sub">값을 적으면 아래 <b>계약서 내용</b>이 바로 채워집니다. 인쇄 · 복사 · 공유할 수 있어요.</p>
     <div class="ctr-form">
@@ -21286,7 +21373,7 @@ function bfgFeedback() {
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
       <h3 class="rg-title" id="vsh-title"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 정비·폐차·보험사로 내 정보 보내기</h3>
-      <button type="button" class="rg-x" onclick="closeVehShare()" aria-label="차량 정보 보내기 창 닫기"></button>
+      <button type="button" class="rg-x" onclick="closeVehShare()" aria-label="차량 정보 보내기 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
     <p class="rg-sub">차량번호·차종·연락처·<b>자동차등록증</b>·<b>차량 4면 사진</b>·<b>현재 위치</b>가 한 세트로 묶여 카톡·문자·복사로 바로 전송됩니다. 사고·현장 사진은 아래에서 <b>바로 찍어 더할 수 있어요.</b></p>
     <div class="vsh-sum" id="vsh-sum">불러오는 중…</div>
@@ -21322,7 +21409,7 @@ function bfgFeedback() {
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
       <h3 class="rg-title" id="fl-title"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-fleet-map"/></svg>법인·물류 차량 관리</h3>
-      <button type="button" class="rg-x" onclick="closeFleet()" aria-label="법인·물류 차량 관리 창 닫기"></button>
+      <button type="button" class="rg-x" onclick="closeFleet()" aria-label="법인·물류 차량 관리 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
 
     <!-- ① 회사 공간 열기 / 새 회사 만들기 -->
@@ -21677,7 +21764,7 @@ function bfgFeedback() {
     <div class="rg-head">
       <h3 class="rg-title" id="fb-title"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 개선할 부분 · 피드백</h3>
       <button type="button" class="rg-qsave" onclick="rkFbSend()" aria-label="피드백 바로 보내기"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg> 보내기</button>
-      <button type="button" class="rg-x" onclick="closeFeedback()" aria-label="피드백 창 닫기"></button>
+      <button type="button" class="rg-x" onclick="closeFeedback()" aria-label="피드백 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
     <p class="rg-sub">불편한 점 · 틀린 안내 · 새로 있으면 하는 기능을 적어 주세요. <b>010-8753-4982</b> 문자로 바로 보내 드립니다.</p>
     <div class="fb-chips" id="fb-chips"></div>
@@ -21982,6 +22069,8 @@ function bfgFeedback() {
       </div>
       <!-- v69(#29360) — 타임마크 ON/OFF (기본 ON, 꺼 두면 기억한다) -->
       <button type="button" class="cam-wm-btn on" id="cam-wm-btn" onclick="wmToggle()" aria-pressed="true" aria-label="촬영 타임마크 켜기·끄기"> 타임마크 ON</button>
+      <!-- v553 — 플래시(손전등): 기본 꺼짐 · 누를 때만 · 카메라를 닫으면 자동 꺼짐 -->
+      <button type="button" class="cam-wm-btn lamp" id="cam-torch-btn" onclick="rkCamTorchToggle()" aria-pressed="false" aria-label="플래시(손전등) 켜기 — 기본 꺼짐, 누를 때만 켜집니다"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-flash"/></svg> 플래시 OFF</button>
       <button type="button" class="cam-x" onclick="rkCamClose()" aria-label="현장 카메라 닫기"> 닫기</button>
     </div>
     <!-- v505 — 카메라 상단 1탭 용도 전환 칩: 자동(만능) · 사고·차량 · 간판·사물 · 문서·등록증 · 번역 -->
@@ -22463,6 +22552,7 @@ var RK_OVERLAYS = [
   {id: 'doc-pick-sheet', fn: 'closeDocPick'},
   {id: 'shop-search-sheet', fn: 'closeShopSearch'},
   {id: 'vision-sheet', fn: 'rkVisionCloseSheet'},
+  {id: 'rk-camguide-sheet', fn: 'rkCamGuideClose'},
   {id: 'quote-open-sheet', fn: 'closeQuoteOpenAsk'},
   {id: 'qimg-sheet', fn: 'closeQuoteImg'},
   {id: 'sign-sheet', fn: 'closeSignPad'},
@@ -22966,7 +23056,7 @@ var RK_HELP = [
   { k: 'erp', re: /erp|연동|api|위치\s*api/, guide: 'erp',
     say: 'ERP 연동은 물류회사·법인 시스템이 우리 회사 기사 위치를 직접 받아 가는 기능이에요. 관리자 창의 [ ERP] 탭에 있는 주소 한 줄, 겟 방식 locations 주소에 관리자 키와 회사코드를 넣으면 기사 이름·차량번호·위도 경도·수신 시각·출동 상태가 제이슨으로 나옵니다. cURL 과 자바스크립트 예제도 복사할 수 있어요.' },
   { k: 'cam', re: /카메라|사진|촬영|판독|분석/, guide: 'cam',
-    say: '카메라 사용법이에요. 메뉴판에서 [만능 카메라]를 누르거나 "카메라 열어줘"라고 하면 열립니다. 찍을 것을 네모 안에 맞추면 초록 테두리가 켜지며 자동으로 찍히고, AI가 사고현장·부품·문서·간판을 알아봐요. "찍어 분석해"라고 하면 결과를 소리로 읽어 드리고, "이거 얼마야?"처럼 물으면 방금 찍은 사진으로 답해 드립니다.' },
+    say: '카메라 사용법이에요. 카메라 메뉴는 여섯 가지입니다. 카메라 열기는 앱 카메라로 여러 장, 지금 촬영하기는 폰 카메라로 한 장, 갤러리에서 보내기는 이미 찍은 사진을 최대 이십 장, 업체·고객등록은 사업자등록증·자동차등록증을 읽어 자동으로 채우기, 사진 분석·견적 문의는 톤수·렉카 대수·하체작업·예상 수리비 판독, 외국어·부품 사진 번역은 간판·부품 라벨을 한국어로 바꿔 줍니다. 말로도 됩니다. 카메라가 열린 채로 사진 찍어·찰칵·오케이로 찍고, 동영상·카메라로 모드를 바꾸고, 시작·정지로 녹화하고, 분석·찍어서 분석으로 판독하고, 읽어줘로 결과를 듣고, 보내·상황실 보내로 전송합니다. 플래시는 기본 꺼져 있고 플래시 켜·후레쉬 켜·라이트 켜라고 하거나 화면 위 플래시 버튼을 누를 때만 켜지며, 카메라를 닫으면 저절로 꺼집니다. 자세한 것은 카메라 메뉴 맨 아래 카메라 이용 설명서를 보세요.' },
   { k: 'fleet', re: /물류|법인|회사코드|기사\s*관제/, guide: 'fleet',
     say: '법인·물류는 회사 코드와 핀번호로 들어가면 소속 기사 전원의 연락처·차량번호·실시간 위치를 회사 지도와 명단에서 봅니다. 기사별 위치공유 켜기·끄기와 기사 전용 링크 문자도 보낼 수 있어요.' },
   { k: 'cust', re: /내\s*차|차량등록|차\s*등록/, guide: 'cust',
@@ -34854,6 +34944,7 @@ function rkCamOpen(mode) {
   rkCam.pausedTotal = 0;
   sh.hidden = false;
   try { document.body.classList.add('cam-open'); } catch (e) {}
+  try { rkCamTorchSet(false, true); } catch (eTQ) {}   /* v553 — 카메라는 늘 플래시 꺼진 상태로 시작 */
   try { rkHfYield(); } catch (e) {}   /* v65 — 카메라 음성 촬영과 마이크가 겹치지 않게 메인 듣기는 양보 */
   /* v518 — 카메라를 열면 실시간 상담 세션은 닫는다. 카메라 안에서는  음성 촬영 대기만 듣는다.
      (상담 세션이 살아 있으면 "동영상 전환"을 유튜브 검색으로 잘못 해석했다) */
@@ -34879,6 +34970,97 @@ function rkCamOpen(mode) {
   return true;
 }
 
+/* ══ v553 — 카메라 플래시(손전등) · 줌
+   · 기본은 항상 꺼짐(배터리 절약). 어두워도 저절로 켜지지 않는다.
+   · 화면의 [플래시 OFF] 버튼이나 "플래시 켜"·"후레쉬 켜"·"라이트 켜"라고 별도 주문할 때만 켠다.
+   · 카메라를 닫으면 저절로 끈다. 폰·카메라가 지원하지 않으면 친절하게 안내한다. */
+var rkCamTorch = { on: false };
+function rkCamLiveTrack() {
+  try {
+    var v = rkCamEl('cam-video');
+    var s = v && v.srcObject;
+    if (!s || !s.getVideoTracks) return null;
+    var t = s.getVideoTracks()[0];
+    return t || null;
+  } catch (e) { return null; }
+}
+function rkCamTorchPaint() {
+  var b = rkCamEl('cam-torch-btn');
+  if (!b) return;
+  var on = !!rkCamTorch.on;
+  try { b.classList.toggle('on', on); } catch (e0) {}
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.setAttribute('aria-label', on ? '플래시(손전등) 끄기 — 지금 켜져 있습니다' : '플래시(손전등) 켜기 — 기본 꺼짐, 누를 때만 켜집니다');
+  b.innerHTML = rkIcoUse('i-flash', 12, '') + (on ? ' 플래시 ON' : ' 플래시 OFF');
+}
+/* 켜기/끄기 — 성공 true, 지원 않됨 false */
+function rkCamTorchSet(on, quiet) {
+  on = !!on;
+  var t = rkCamLiveTrack();
+  var why = '';
+  if (!t) why = 'camera';
+  else {
+    try {
+      var caps = (t.getCapabilities && t.getCapabilities()) || {};
+      if (caps.torch !== true) why = 'unsupported';
+    } catch (eC) { why = 'unsupported'; }
+  }
+  if (why) {
+    rkCamTorch.on = false;
+    try { rkCamTorchPaint(); } catch (eP0) {}
+    if (!quiet) {
+      var msg = (why === 'camera')
+        ? '카메라 화면이 아직 준비되지 않았어요. 화면을 본 뒤 다시 눌러 주세요.'
+        : '이 폰(또는 앞면 카메라)은 앱에서 플래시를 켤 수 없어요. 폰 손전등을 켜 두고 찍어 주세요.';
+      try { setToast(msg); } catch (eT0) {}
+      try { rkCamVoiceHint(msg); } catch (eT1) {}
+    }
+    return false;
+  }
+  var ok = false;
+  try {
+    var p = t.applyConstraints({ advanced: [{ torch: on }] });
+    ok = true;
+    if (p && p['catch']) p['catch'](function () { rkCamTorch.on = false; try { rkCamTorchPaint(); } catch (eX) {} });
+  } catch (eA) {
+    try { t.applyConstraints({ torch: on }); ok = true; } catch (eB) { ok = false; }
+  }
+  rkCamTorch.on = ok ? on : false;
+  try { rkCamTorchPaint(); } catch (eP1) {}
+  if (!quiet) {
+    if (ok) { try { setToast(on ? '플래시를 켰어요.' : '플래시를 껐어요.'); } catch (eT2) {} }
+    else { try { setToast('플래시를 바꾸지 못했어요. 폰 손전등을 켜 두고 찍어 주세요.'); } catch (eT3) {} }
+  }
+  return ok;
+}
+function rkCamTorchToggle() {
+  return rkCamTorchSet(!rkCamTorch.on, false);
+}
+window.rkCamTorchToggle = rkCamTorchToggle; window.rkCamTorchSet = rkCamTorchSet;
+/* 줌 — 폰이 지원할 때만. 되면 지금 배율, 안 되면 0 */
+function rkCamZoomStep(dir) {
+  var t = rkCamLiveTrack();
+  if (!t) return 0;
+  var caps = {}, st = {};
+  try { caps = (t.getCapabilities && t.getCapabilities()) || {}; } catch (e0) { return 0; }
+  if (caps.zoom === undefined || caps.zoom === null) return 0;
+  try { st = (t.getSettings && t.getSettings()) || {}; } catch (e1) {}
+  var mn = Number(caps.zoom.min), mx = Number(caps.zoom.max);
+  if (!isFinite(mn)) mn = 1;
+  if (!isFinite(mx) || mx <= mn) return 0;
+  var cur = Number(st.zoom);
+  if (!isFinite(cur)) cur = mn;
+  var step = Math.max((mx - mn) / 8, 0.1);
+  var next = Math.min(mx, Math.max(mn, cur + (dir > 0 ? step : -step)));
+  next = Math.round(next * 100) / 100;
+  try {
+    var p = t.applyConstraints({ advanced: [{ zoom: next }] });
+    if (p && p['catch']) p['catch'](function () {});
+  } catch (e2) {
+    try { t.applyConstraints({ zoom: next }); } catch (e3) { return 0; }
+  }
+  return next;
+}
 function rkCamClose() {
   if (!rkCamIsOpen()) { rkCamRegOff(); return; }
   rkCamRegOff();
@@ -34893,6 +35075,7 @@ function rkCamClose() {
   rkCam.rec = null;
   rkCam.chunks = [];
   try { rkCamWmStop(); } catch (eW0) {}
+  try { rkCamTorchSet(false, true); } catch (eTorch0) {}   /* v553 — 플래시 정리(닫으면 저절로 꺼짐) */
   try { if (typeof rkCamDocStop === 'function') rkCamDocStop(); } catch (eD0) {}   /* v514 — 문서 인식 중지 */
   try { rkCamCompStop(); } catch (eW1) {}        /* v69 — 합성 캔버스·스트림 정리 */
   if (rkCam.recT) { clearInterval(rkCam.recT); rkCam.recT = null; }
@@ -39406,6 +39589,17 @@ function rkCamVoiceCmd(txt) {
   /* v80(#음성 첫화면) — "첫 화면"·"초기화면"·"메인화면"·"전체 닫기"는 카메라를 닫고 첫 화면으로.
      음성인식이 비틀어 놓은 "차타면"·"첫타면"도 같은 뜻으로 받는다(공백 제거 후 비교). */
   var camFlat = s.replace(/\s+/g, '');
+  /* v553 — 말로 플래시(손전등): "플래시 켜"·"후레쉬 켜"·"라이트 켜" / "플래시 꺼".
+     기본은 꺼짐이고 이 말이나 화면 버튼을 눌렀을 때만 켜진다. */
+  if (/(플래시|플레시|후레쉬|후레시|후래쉬|후래시|손전등|라이트)/.test(camFlat)) {
+    if (/(켜|켜줘|켜기|온|넬|작동|시작)/.test(camFlat)) return 'torch-on';
+    if (/(꺼|꺼줘|끄|끄기|오프|해제|중지|정지|없애)/.test(camFlat)) return 'torch-off';
+  }
+  /* v553 — 말로 줌(폰이 지원할 때): "줌 확대"·"확대" / "줌 축소"·"줌 아웃" */
+  if (/(줌|확대|축소|당겨|멀리|클로즈업)/.test(camFlat)) {
+    if (/(축소|멀리|줌아웃|아웃|넓게)/.test(camFlat)) return 'zoom-out';
+    if (/(확대|당겨|가까이|줌인|클로즈업|줌)/.test(camFlat)) return 'zoom-in';
+  }
   /* v520 — "말로 알려줘"·"읽어 줘"·"내용 알려줘"·"뭔지 알려줘"·"결과 알려줘"·"설명해 줘"·
      "무슨 내용이야"·"뭐라고 나왔어" — 방금 분석 결과를 소리로 읽어 준다(없으면 사진 분석부터).
      v529(#64402) — "내용 말해줘"·"말해줘"·"내용 읽어줘"·"읽어 주세요"도 같은 읽기로 받는다. */
@@ -39530,6 +39724,24 @@ function rkCamVoiceHeard(txt) {
     rkCamVoice.last = now;
     rkCamVoiceFlash(txt);
     rkCamVoiceHint(' “타임마크 켜” 또는 “타임마크 꺼”라고 말해 주세요 — 카메라는 그대로 둘게요.');
+    return;
+  }
+  /* v553 — 말로 플래시·줌 */
+  if (cmd === 'torch-on' || cmd === 'torch-off') {
+    rkCamVoice.last = now;
+    rkCamVoiceFlash(txt);
+    var tOn = (cmd === 'torch-on');
+    var tOk = rkCamTorchSet(tOn, false);
+    if (tOk) rkCamVoiceHint(tOn ? ' 플래시를 켰어요' : ' 플래시를 껐어요');
+    else rkCamVoiceHint(' 이 폰은 앱에서 플래시를 켤 수 없어요. 폰 손전등을 켜 두고 찍어 주세요.');
+    return;
+  }
+  if (cmd === 'zoom-in' || cmd === 'zoom-out') {
+    rkCamVoice.last = now;
+    rkCamVoiceFlash(txt);
+    var zx = rkCamZoomStep(cmd === 'zoom-in' ? 1 : -1);
+    if (zx > 0) rkCamVoiceHint(' 줌 ' + zx + '배');
+    else rkCamVoiceHint(' 이 폰은 말로 줌을 바꿀 수 없어요. 두 손가락으로 벌려 확대해 주세요.');
     return;
   }
   /* v520 — "말로 알려줘"·"읽어 줘"·"내용 알려줘" — 방금 분석 결과를 소리로 읽는다 */
@@ -47826,6 +48038,7 @@ function rkCloseOtherSheets(keep) {
   try { if (keep !== 'shopsearch') { var shs = document.getElementById('shop-search-sheet'); if (shs) shs.hidden = true; } } catch (e) {}
   try { if (keep !== 'rkl' && window.rkLocHide) rkLocHide(); } catch (e) {}
   try { if (keep !== 'feedback') { var fbs = document.getElementById('rk-fb-sheet'); if (fbs) fbs.hidden = true; } } catch (e) {}
+  try { if (keep !== 'camguide') { var cgs = document.getElementById('rk-camguide-sheet'); if (cgs) cgs.hidden = true; } } catch (e) {}
   try { if (keep !== 'fleet') { var fls = document.getElementById('rk-fleet-sheet'); if (fls) fls.hidden = true; } } catch (e) {}
   try { if (keep !== 'group' && window.rkGrpClose) rkGrpClose(true); } catch (eGrp) {}
   try { if (keep !== 'admin') { var ads = document.getElementById('admin-sheet'); if (ads) ads.hidden = true; } } catch (e) {}
@@ -63640,7 +63853,7 @@ try {
         <div class="rg-head">
           <span class="rg-ico" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg></span>
           <h3 class="rg-title" id="px-title">타지역 대리 출동 접수</h3>
-          <button type="button" class="rg-x" onclick="closeProxySheet()" aria-label="대리 출동 접수 닫기"></button>
+          <button type="button" class="rg-x" onclick="closeProxySheet()" aria-label="대리 출동 접수 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
         </div>
         <p class="rg-sub">부모님·지인·거래처 차량이 <b>다른 지역에서</b> 고장 났을 때 대신 접수해 드려요. <b>차주 전화번호(필수)</b>만 있으면 상황실이 차주에게 바로 연락합니다.</p>
 
@@ -63732,7 +63945,7 @@ try {
         <div class="rg-head">
           <span class="rg-ico" id="bfg-ico" aria-hidden="true"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-car"/></svg></span>
           <h3 class="rg-title" id="bfg-title">사용방법</h3>
-          <button type="button" class="rg-x" onclick="closeBfGuide()" aria-label="사용방법 안내 닫기"></button>
+          <button type="button" class="rg-x" onclick="closeBfGuide()" aria-label="사용방법 안내 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
         </div>
         <p class="rg-sub" id="bfg-sum" style="margin:0 0 8px;"></p>
         <div class="bfg-langs" id="bfg-langs" role="group" aria-label="안내 언어" hidden></div>
@@ -69867,6 +70080,26 @@ function closeAdSheet() {
   return false;
 }
 window.openAdSheet = openAdSheet; window.closeAdSheet = closeAdSheet; window.rkAdPick = rkAdPick;
+
+/* ══ v553 — 카메라 이용 설명서 (카메라 메뉴의 맨 아래 항목) ══ */
+function rkCamGuideOpen() {
+  var box = document.getElementById('rk-camguide-sheet');
+  if (!box) return false;
+  try { if (typeof closePhotoMenu === 'function') closePhotoMenu(); else { var pm = document.getElementById('photo-menu'); if (pm) pm.hidden = true; } } catch (e0) {}
+  try { rkCloseOtherSheets('camguide'); } catch (e1) {}
+  box.hidden = false;
+  try { var card = box.querySelector('.rg-card'); if (card) card.scrollTop = 0; } catch (e2) {}
+  try { if (typeof rkHistPushOpen === 'function') rkHistPushOpen('rk-camguide-sheet'); } catch (e3) {}
+  try { if (window.__rkStat) window.__rkStat('cam_guide_open', ''); } catch (e4) {}
+  return false;
+}
+function rkCamGuideClose() {
+  var box = document.getElementById('rk-camguide-sheet');
+  if (box) box.hidden = true;
+  try { if (typeof rkHistWithdraw === 'function') rkHistWithdraw('rk-camguide-sheet'); } catch (e0) {}
+  return false;
+}
+window.rkCamGuideOpen = rkCamGuideOpen; window.rkCamGuideClose = rkCamGuideClose;
 
 /* v543 — 영상 위를 좌우로 슥 밀면 기본영상이 다음/이전으로 (1→2→3→4→1)
    · 화살표·전화·볼륨 같은 버튼에서 시작한 터치는 건너뛰고, 버튼 누름과 확대/축소도 방해하지 않는다. */
