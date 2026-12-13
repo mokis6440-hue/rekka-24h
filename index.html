@@ -14533,7 +14533,7 @@
     gap: 5px;                 /* v530 — 버튼 사이 빈 공백을 좁힌다 / v542 — 320px 에서도 한 줄 */
     width: 100%;
     flex-wrap: nowrap;
-    font-size: clamp(8px, 2.42vw, 11.5px);   /* v542 — 393·360·320px 에서 ON/OFF 스위치가 잘리지 않게 조금 더 줄인다 */
+    font-size: clamp(7.6px, 2.25vw, 11px);   /* v542 — 393·360·320px 에서 ON/OFF 스위치가 잘리지 않게 */
   }
   .rk-hf-row .rk-hf-l,
   .rk-hf-row .rk-hf-r {
@@ -14543,7 +14543,7 @@
     flex: 0 1 auto;           /* v530 — 양쪽은 제 너비만큼만 (남는 칸은 가운데 버튼이 받는다) */
   }
   .rk-hf-row .rk-hf-l { justify-content: flex-start; }
-  .rk-hf-row .rk-hf-r { justify-content: flex-end; gap: .28em; }
+  .rk-hf-row .rk-hf-r { justify-content: flex-end; gap: .24em; flex: 0 0 auto; }   /* v542 — 오른쪽 음성 알약은 제 너비를 지키고 가운데가 줄어든다 */
 
   /* ── 왼쪽: AI 음성 볼륨 알약 (em 으로 축소) ── */
   .rk-hf-row .rk-vvol-pill {
@@ -14621,22 +14621,28 @@
   .act-row .rk-hf-row button.act-handsfree {
     height: 2.75em;
     min-height: 0;
-    flex: 0 1 auto;           /* v542 — 좁은 폰에서 줄어들 수 있게(잘림 방지) */
-    min-width: 0;
-    padding: 0 .42em 0 .38em;
-    gap: .22em;
+    flex: 0 0 auto;           /* v542 — 제 너비를 지킨다(줄어들며 스위치가 잘리지 않게) */
+    padding: 0 .46em 0 .42em;
+    gap: .28em;
     font-size: 1em;
-    max-width: 48%;
     box-sizing: border-box;
-    overflow: hidden;         /* v542 — 스위치가 알약 밖으로 나가지 않게 */
   }
-  .act-row .rk-hf-row .act-handsfree .hf-ic { font-size: .95em; flex: 0 0 auto; }
-  .act-row .rk-hf-row .act-handsfree .hf-tx { font-size: .94em; letter-spacing: -.55px; flex: 0 1 auto; }
-  .act-row .rk-hf-row .act-handsfree .hf-tx-s { display: none; font-size: .94em; letter-spacing: -.5px; white-space: nowrap; }
-  .act-row .rk-hf-row .act-handsfree .hf-st { font-size: .84em; flex: 0 0 auto; }
-  .act-row .rk-hf-row .act-handsfree .hf-sw { width: 1.85em; height: 1.05em; flex: 0 0 auto; }
-  .act-row .rk-hf-row .act-handsfree .hf-sw i { top: .14em; left: .14em; width: .77em; height: .77em; }
-  .act-row .rk-hf-row .act-handsfree.on .hf-sw i { transform: translateX(.8em); }
+  .act-row .rk-hf-row .act-handsfree .hf-ic { font-size: .92em; flex: 0 0 auto; }
+  .act-row .rk-hf-row .act-handsfree .hf-tx { font-size: .9em; letter-spacing: -.6px; flex: 0 0 auto; }
+  .act-row .rk-hf-row .act-handsfree .hf-tx-s { display: none; font-size: .9em; letter-spacing: -.5px; white-space: nowrap; }
+  .act-row .rk-hf-row .act-handsfree .hf-st { font-size: .82em; flex: 0 0 auto; }
+  .act-row .rk-hf-row .act-handsfree .hf-sw { width: 1.7em; height: 1em; flex: 0 0 auto; }
+  .act-row .rk-hf-row .act-handsfree .hf-sw i { top: .13em; left: .13em; width: .74em; height: .74em; }
+  .act-row .rk-hf-row .act-handsfree.on .hf-sw i { transform: translateX(.69em); }
+
+  /* ── v542 — 가운데 [위치기반] 은 남는 칸에 맞춰 줄고, 글씨·스위치는 알약 안에 머문다 ── */
+  .rk-hf-row .rk-geo-btn { overflow: hidden; }
+  .rk-hf-row .rk-geo-btn .rkg-tx { overflow: hidden; text-overflow: ellipsis; }
+  .rk-hf-row .rk-vvol-pill { overflow: hidden; }
+  .rk-hf-row .rk-hf-r, .rk-hf-row .rk-hf-l { min-width: 0; }
+  @media (min-width: 431px) {
+    .act-row .rk-hf-row .act-handsfree .hf-sw { margin-right: .05em; }
+  }
 
   /* ── v529 — 📷 카메라 버튼은 상단 줄에서 빼고 입력창 아래 외국어 줄(Auto Translate 왼쪽)로 ── */
   .lang-line .lang-cam {
@@ -14684,7 +14690,7 @@
   @media (max-width: 380px) {
     .act-row .rk-hf-row .act-handsfree .hf-ic { display: none; }
     .act-row .rk-hf-row .act-handsfree .hf-tx { font-size: .9em; letter-spacing: -.6px; }
-    .act-row .rk-hf-row button.act-handsfree { padding: 0 .4em 0 .4em; gap: .2em; max-width: 50%; }
+    .act-row .rk-hf-row button.act-handsfree { padding: 0 .42em 0 .42em; gap: .3em; }
     .rk-hf-row .rk-geo-btn .rkg-tx { font-size: .9em; letter-spacing: -.5px; }
   }
   /* ── v530 — 320px 폰: 버튼 사이는 4px 로 더 좁혀 세 버튼이 꽉 차게 ── */
@@ -32610,6 +32616,22 @@ function rkRtStart() {
               if (ut && ((ut.split(',').length >= 5 && /IC|톤|요금/.test(ut)) || /표준요금계산서.*구난동의서.*매송IC/.test(ut))) { ut = ''; }
               if (ut) {
                 setRtSub('🗣️ ' + ut);
+                /* v542 — 실시간 대화에서도 날씨·미세먼지 질문은 앱의 실제 날씨 조회로 직행한다
+                   (모델이 음식점·기온을 지어내는 것을 막는다) */
+                try {
+                  if (typeof isWeatherAsk === 'function' && isWeatherAsk(ut)) {
+                    try { dc.send(JSON.stringify({ type: 'response.cancel' })); } catch (eW0) {}
+                    try { if (typeof enterChat === 'function') enterChat(); } catch (eW1) {}
+                    try { addBub('user', ut); } catch (eW2) {}
+                    try { if (typeof rkAiHistPush === 'function') rkAiHistPush('user', ut); } catch (eW3) {}
+                    try {
+                      if (typeof replyWeather === 'function') replyWeather(String(ut).toLowerCase());
+                      else if (typeof ask === 'function') ask(ut);
+                    } catch (eW4) {}
+                    try { dc.send(JSON.stringify({ type: 'input_audio_buffer.clear' })); } catch (eW5) {}
+                    return;
+                  }
+                } catch (eWx) {}
                 /* v496 — 볼륨·음소거 명령은 실시간 음성대화에서도 모델 도구 호출을 기다리지 않고 바로 실행 */
                 try {
                   if (typeof rkVolCmdRunLive === 'function' && rkVolCmdRunLive(ut, true)) {
@@ -32742,6 +32764,10 @@ function rkRtStart() {
 }
 function rkShowMyLocationChat() {
   try { if (typeof enterChat === 'function') enterChat(); } catch (e) {}
+  /* v542 — 카드 안 이모지 대신 앱 SVG 아이콘 */
+  var rkIcoHtml = function (name, px) {
+    return '<svg class="rk-ico" width="' + (px || 13) + '" height="' + (px || 13) + '" aria-hidden="true" focusable="false"><use href="#i-' + name + '"/></svg>';
+  };
   var showCard = function (addr, lat, lng) {
     var cleanAddr = String(addr || '').trim();
     var mapUrl = cleanAddr
@@ -32749,10 +32775,19 @@ function rkShowMyLocationChat() {
       : ((lat && lng) ? ('https://map.naver.com/v5/search/' + encodeURIComponent(lat + ',' + lng)) : '');
     var smsText = '[렉카연대 현재 위치]\n' + (cleanAddr ? ('주소: ' + cleanAddr + '\n') : '') + (mapUrl ? ('지도: ' + mapUrl) : '');
     var msg = cleanAddr
-      ? ('📍 현재 위치: ' + cleanAddr + '\n필요한 항목을 선택해 주세요.')
-      : '📍 현재 위치 확인 완료 · 필요한 항목을 선택해 주세요.';
+      ? (cleanAddr + '\n필요한 항목을 선택해 주세요.')
+      : '현재 위치 확인 완료 · 필요한 항목을 선택해 주세요.';
     var bub = addBub('ai', msg);
     if (bub) {
+      try {
+        var head = document.createElement('div');
+        head.style.cssText = 'display:flex;align-items:center;gap:5px;font-weight:900;color:#be185d;margin:0 0 3px;font-size:12.5px;';
+        head.innerHTML = rkIcoHtml('pin', 14) + '<span>현재 위치</span>';
+        bub.insertBefore(head, bub.firstChild);
+      } catch (eHd) {}
+      /* v542 — 카드 안 지도·버튼을 오른쪽 끝까지 꽉 차게: 말풍선 오른쪽 여백(✕ 자리 30px)만큼 넓혀 붙인다 */
+      var cardBody = document.createElement('div');
+      cardBody.style.cssText = 'display:flex;flex-direction:column;width:calc(100% + 16px);margin:0 -16px 0 0;';
       if (lat && lng) {
         var nLat = Number(lat), nLng = Number(lng);
         if (!isNaN(nLat) && !isNaN(nLng)) {
@@ -32762,34 +32797,34 @@ function rkShowMyLocationChat() {
             + (nLng - d).toFixed(5) + '%2C' + (nLat - d).toFixed(5) + '%2C'
             + (nLng + d).toFixed(5) + '%2C' + (nLat + d).toFixed(5)
             + '&layer=mapnik&marker=' + nLat.toFixed(5) + '%2C' + nLng.toFixed(5);
-          ifr.style.cssText = 'width:100%;height:190px;border:1px solid #cbd5e1;border-radius:12px;margin-top:8px;display:block;background:#e2e8f0;';
+          ifr.style.cssText = 'display:block;width:100%;max-width:none;height:190px;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:12px;margin:6px 0 0;background:#e2e8f0;';
           ifr.loading = 'lazy';
           ifr.title = '현재 위치 지도';
-          bub.appendChild(ifr);
+          cardBody.appendChild(ifr);
         }
       }
       var bar = document.createElement('div');
-      bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;';
+      bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;';
       var bMap = document.createElement('button');
       bMap.type = 'button';
-      bMap.textContent = '🗺️ 지도 바로 열기';
-      bMap.style.cssText = 'padding:8px 11px;border:none;border-radius:10px;background:#0284c7;color:#fff;font-weight:800;font-size:12px;cursor:pointer;';
+      bMap.innerHTML = rkIcoHtml('map', 13) + ' 지도 바로 열기';
+      bMap.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:1 1 0;min-width:0;padding:5px 8px;border:none;border-radius:9px;background:#0284c7;color:#fff;font-weight:800;font-size:11.5px;line-height:1.25;cursor:pointer;';
       bMap.onclick = function () {
         if (typeof openLocTrack === 'function') openLocTrack();
         else if (mapUrl) window.open(mapUrl, '_blank');
       };
       var bWalk = document.createElement('button');
       bWalk.type = 'button';
-      bWalk.textContent = '🚶 도보·내비 길안내';
-      bWalk.style.cssText = 'padding:8px 11px;border:none;border-radius:10px;background:#0f766e;color:#fff;font-weight:800;font-size:12px;cursor:pointer;';
+      bWalk.innerHTML = rkIcoHtml('nav', 13) + ' 도보·내비 길안내';
+      bWalk.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:1 1 0;min-width:0;padding:5px 8px;border:none;border-radius:9px;background:#0f766e;color:#fff;font-weight:800;font-size:11.5px;line-height:1.25;cursor:pointer;';
       bWalk.onclick = function () {
         if (typeof openNaviSheet === 'function') openNaviSheet({});
         else if (mapUrl) window.open(mapUrl, '_blank');
       };
       var bCtrl = document.createElement('button');
       bCtrl.type = 'button';
-      bCtrl.textContent = '🚨 010-4949-1079 상황실 전송';
-      bCtrl.style.cssText = 'width:100%;padding:10px 12px;border:1.5px solid #16a34a;border-radius:10px;background:#f0fdf4;color:#15803d;font-weight:900;font-size:13px;cursor:pointer;';
+      bCtrl.innerHTML = rkIcoHtml('siren', 14) + ' 010-4949-1079 상황실 전송';
+      bCtrl.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:6px 10px;border:1.5px solid #16a34a;border-radius:9px;background:#f0fdf4;color:#15803d;font-weight:900;font-size:12px;line-height:1.25;cursor:pointer;';
       bCtrl.onclick = function () {
         try { window.location.href = 'sms:01049491079?body=' + encodeURIComponent(smsText); } catch (eS) {}
       };
@@ -32803,8 +32838,8 @@ function rkShowMyLocationChat() {
       dInp.style.cssText = 'flex:1;min-width:0;padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:700;background:#fff;color:#0f172a;';
       var dBtn = document.createElement('button');
       dBtn.type = 'button';
-      dBtn.textContent = '📩 보내기';
-      dBtn.style.cssText = 'padding:9px 12px;border:none;border-radius:10px;background:#db2777;color:#fff;font-weight:800;font-size:13px;white-space:nowrap;cursor:pointer;';
+      dBtn.innerHTML = rkIcoHtml('send', 13) + ' 보내기';
+      dBtn.style.cssText = 'display:inline-flex;align-items:center;gap:5px;padding:9px 12px;border:none;border-radius:10px;background:#db2777;color:#fff;font-weight:800;font-size:13px;white-space:nowrap;cursor:pointer;';
       var sendDir = function () {
         var q = String(dInp.value || '').trim();
         if (!q) { if (typeof openSmsTo === 'function') openSmsTo(smsText); return; }
@@ -32829,7 +32864,8 @@ function rkShowMyLocationChat() {
       bar.appendChild(bWalk);
       bar.appendChild(bCtrl);
       bar.appendChild(dirRow);
-      bub.appendChild(bar);
+      cardBody.appendChild(bar);
+      bub.appendChild(cardBody);    /* v542 — 지도·버튼 묶음을 오른쪽 끝까지 */
     }
   };
   var renderLoc = function () {
