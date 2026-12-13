@@ -5,7 +5,7 @@
      · 실행 로고 잔상 제거: 첫 화면이 다 준비된 다음 한 번에 표시(그 전에는 브랜드 배경 한 장)
      · 모드 선택 즉시 듣기 · 전화 자동연결 문구 일치 · 복원된 대화의 이모지 정리 -->
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>렉카연대 긴급출동 서비스</title>
 <!-- 야간(다크) 모드 브라우저에서도 밝은 분홍 테마 그대로 — 강제 반전 클라으로 (#22527 · v38) -->
 <meta name="color-scheme" content="light only">
@@ -15459,8 +15459,24 @@
 </head>
 <body class="booting tv-mode">
 <div id="rk-boot-veil" role="presentation" aria-hidden="true" style="position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;z-index:2147483200;background:#fff6f8"></div>
-<!-- v548 — 안전장치: 본문 스크립트가 어떤 이유로 멈춰도 첫 화면이 영영 가려져 있지 않게 3초 뒤 무조건 걷는다 -->
-<script>setTimeout(function(){try{document.body.classList.remove('booting');var v=document.getElementById('rk-boot-veil');if(v)v.style.display='none';}catch(e){}},3000);</script>
+<!-- v548 — 안전장치: 본문 스크립트가 어떤 이유로 멈춰도 첫 화면이 영영 가려져 있지 않게 걷는다.
+     문서 읽기가 끝난 뒤에 걷고(덜 만들어진 화면을 보이지 않게), 그래도 안 되면 12초 뒤 무조건 걷는다 -->
+<script>
+(function () {
+  function hideVeil() {
+    try {
+      var v = document.getElementById('rk-boot-veil');
+      if (v) v.style.display = 'none';
+      document.body.classList.remove('booting');
+    } catch (e) {}
+  }
+  setTimeout(function () {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(hideVeil, 400); });
+    else setTimeout(hideVeil, 400);
+  }, 3000);
+  setTimeout(hideVeil, 12000);
+})();
+</script>
 <svg id="rk-ico-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
 <symbol id="i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M3.6 16.7v-4.2c0-1.4.5-2.7 1.4-3.7l1.6-1.8a3.2 3.2 0 0 1 2.4-1.1h6a3.2 3.2 0 0 1 2.4 1.1l1.6 1.8c.9 1 1.4 2.3 1.4 3.7v4.2" fill="currentColor" fill-opacity=".14"/>
@@ -15699,6 +15715,21 @@
 </symbol>
 <symbol id="i-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <rect x="5.2" y="5.2" width="13.6" height="13.6" rx="3" fill="currentColor" fill-opacity=".18"/>
+</symbol>
+<symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8.2 5.6 18.4 12 8.2 18.4z" fill="currentColor" fill-opacity=".18"/>
+</symbol>
+<symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<rect x="7" y="5.2" width="3.6" height="13.6" rx="1.4" fill="currentColor" fill-opacity=".22"/>
+<rect x="13.4" y="5.2" width="3.6" height="13.6" rx="1.4" fill="currentColor" fill-opacity=".22"/>
+</symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6.4 6.4 17.6 17.6M17.6 6.4 6.4 17.6"/>
+</symbol>
+<symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M9 17.4V6.3l9.6-2v9.4" fill="currentColor" fill-opacity=".12"/>
+<ellipse cx="6.9" cy="17.6" rx="2.2" ry="1.9" fill="currentColor" fill-opacity=".22"/>
+<ellipse cx="16.5" cy="15.5" rx="2.2" ry="1.9" fill="currentColor" fill-opacity=".22"/>
 </symbol>
 <!-- v540 — 고객용 시트·사용방법 카드의 이모지를 대신하는 아이콘 -->
 <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -17858,8 +17889,8 @@
   .rad-vol { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 900; color: #9d174d; }
   .rad-vol button { width: 30px; height: 30px; border-radius: 50%; border: 1.3px solid #f9a8d4; background-color: #fff; color: #be185d; font-family: inherit; font-size: 15px; font-weight: 900; cursor: pointer; }
   .rad-vol .rad-pct { min-width: 38px; text-align: center; }
-  .rad-list { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-  .rad-item { display: flex; flex-direction: column; gap: 3px; padding: 10px; border-radius: 12px; border: 1.5px solid #e2e8f0; background-color: #fff;
+  .rad-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; box-sizing: border-box; }
+  .rad-item { display: flex; flex-direction: column; gap: 3px; padding: 10px; min-width: 0; box-sizing: border-box; overflow-wrap: anywhere; border-radius: 12px; border: 1.5px solid #e2e8f0; background-color: #fff;
     cursor: pointer; font-family: inherit; text-align: left; }
   .rad-item.on { border-color: #ec4899; background-image: linear-gradient(#fdf2f8, #fce7f3); box-shadow: inset 0 0 0 1px rgba(236, 72, 153, 0.18); }
   .rad-item .ri-ico { font-size: 18px; line-height: 1; }
@@ -20104,14 +20135,14 @@ function bfgFeedback() {
   <div class="rkvd-wrap">
     <div class="rkvd-top">
       <b id="rkvd-ttl">말로 전화걸기</b>
-      <button type="button" class="rkvd-x" onclick="rkVoiceDialClose()" aria-label="음성 전화걸기 닫기"></button>
+      <button type="button" class="rkvd-x" onclick="rkVoiceDialClose()" aria-label="음성 전화걸기 닫기"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
     </div>
     <!-- v545 — 화면 폭 가득 20막대 · 막대마다 컬러풀 그라데이션(스카이→민트→라임→옐로우→오렌지→코랄→핑크→바이올렛) -->
     <div class="rkvd-eq" aria-hidden="true"><i style="--hu:200;--bh:66%;--d:-0.05s"></i><i style="--hu:187;--bh:80%;--d:-0.10s"></i><i style="--hu:174;--bh:100%;--d:-0.15s"></i><i style="--hu:160;--bh:72%;--d:-0.20s"></i><i style="--hu:146;--bh:88%;--d:-0.25s"></i><i style="--hu:132;--bh:60%;--d:-0.30s"></i><i style="--hu:117;--bh:96%;--d:-0.35s"></i><i style="--hu:102;--bh:76%;--d:-0.40s"></i><i style="--hu:88;--bh:64%;--d:-0.45s"></i><i style="--hu:74;--bh:92%;--d:-0.50s"></i><i style="--hu:58;--bh:84%;--d:-0.55s"></i><i style="--hu:44;--bh:62%;--d:-0.60s"></i><i style="--hu:30;--bh:90%;--d:-0.65s"></i><i style="--hu:16;--bh:74%;--d:-0.70s"></i><i style="--hu:2;--bh:98%;--d:-0.75s"></i><i style="--hu:348;--bh:68%;--d:-0.80s"></i><i style="--hu:334;--bh:86%;--d:-0.85s"></i><i style="--hu:320;--bh:78%;--d:-0.90s"></i><i style="--hu:306;--bh:94%;--d:-0.95s"></i><i style="--hu:290;--bh:70%;--d:-1.00s"></i></div>
     <p class="rkvd-guide" id="rkvd-guide">듣고 있어요 · 번호 또는 상황실·대표번호를 말씀해 주세요</p>
     <div class="rkvd-box">
       <span class="rkvd-badge" id="rkvd-badge"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg>인식된 번호 · 이름</span>
-      <div class="rkvd-text" id="rkvd-text" aria-live="polite"><span class="rkvd-ph">예) “<b>상황실</b>” · “<b>지민맘</b>” · “<b>010-1234-5678</b>”</span></div>
+      <div class="rkvd-text" id="rkvd-text" aria-live="polite"><span class="rkvd-ph">예) “<b>상황실</b>” · “<b>홍길동</b>” · “<b>010-1234-5678</b>”</span></div>
     </div>
     <!-- v544 — 말로 걸다가 급해지면 화면에서 한 번 눌러 바로 전화(대표번호 · 상황실) -->
     <div class="rkvd-calls" role="group" aria-label="바로 전화 연결">
@@ -21053,7 +21084,7 @@ function bfgFeedback() {
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
       <h3 class="rg-title" id="rad-title"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;margin-right:5px;color:#0284c7;"><use href="#i-radio"/></svg>라디오 · 음악방송</h3>
-      <button type="button" class="rg-x" onclick="closeRadioSheet()" aria-label="라디오 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-exit"/></svg></button>
+      <button type="button" class="rg-x" onclick="closeRadioSheet()" aria-label="라디오 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
     </div>
     <p class="rg-sub">앱 안에서 <b>바로 재생</b>되는 음악방송입니다. 음성 대화를 시작하면 라디오는 <b>저절로 잠시 멈춥니다.</b></p>
     <div class="rad-now">
@@ -21063,7 +21094,7 @@ function bfgFeedback() {
         <span class="rad-vol"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg><button type="button" onclick="rkRadVolStep(-1)" aria-label="라디오 볼륨 줄이기">−</button><span class="rad-pct" id="rad-pct">55%</span><button type="button" onclick="rkRadVolStep(1)" aria-label="라디오 볼륨 키우기">+</button></span>
       </div>
       <div class="rn-ctl">
-        <button type="button" class="rn-btn" id="rad-play" onclick="rkRadToggle()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-run"/></svg><span id="rad-play-tx">재생</span></button>
+        <button type="button" class="rn-btn" id="rad-play" onclick="rkRadToggle()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-play"/></svg><span id="rad-play-tx">재생</span></button>
         <button type="button" class="rn-btn ghost" onclick="rkRadStop()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-stop"/></svg>정지</button>
       </div>
       <div class="rad-eq" id="rad-eq" aria-hidden="true">
@@ -42989,7 +43020,10 @@ function rkBootStart() {
 try {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rkBootStart);
   else rkBootStart();
-  setTimeout(rkBootReveal, 1800);   /* 어떤 경우에도 1.8초 뒤에는 보여 준다 */
+  /* v548 — 문서가 아직 읽히는 중이면 걷지 않는다(덜 만들어진 화면이 보인다). 읽기가 끝나면 바로 걷는다 */
+  setTimeout(function () {
+    try { if (document.readyState !== 'loading') rkBootReveal(); } catch (e) {}
+  }, 1800);
 } catch (e) {}
 
 /* 창 크기가 바뀌면 캔버스를 다시 맞춘다 */
@@ -48292,7 +48326,7 @@ function rkTelOpenTo(num) {
   /* v547 — 유효하지 않은 한국 번호로는 tel: 를 절대 열지 않는다. 말로 전화걸기 화면만 연다. */
   var chk = rkKrPhoneFix(digits);
   if (!chk.ok) {
-    try { if (typeof rkVoiceDialOpen === 'function') rkVoiceDialOpen(); } catch (e0) {}
+    try { if (typeof rkVoiceDialOpen === 'function') rkVoiceDialOpen(true); } catch (e0) {}
     try { setToast('번호를 정확히 알아듣지 못했습니다. 다시 말해 주세요.'); } catch (e1) {}
     return true;
   }
@@ -60211,20 +60245,30 @@ function rkCallDial() {
 var rkVdTries = 0;
 function rkVdE(id) { return document.getElementById(id); }
 function rkVdLayerOpen() { var L = rkVdE('rk-voicedial'); return !!(L && !L.hidden); }
-function rkVoiceDialOpen() {
+function rkVoiceDialOpen(startListen) {
   var L = rkVdE('rk-voicedial');
   if (!L) return;
   rkVdTries = 0;
   L.hidden = false;
   L.classList.add('live');
   var t = rkVdE('rkvd-text');
-  if (t) { t.className = 'rkvd-text'; t.innerHTML = '<span class="rkvd-ph">예) “<b>상황실</b>” · “<b>지민맘</b>” · “<b>010-1234-5678</b>”</span>'; }
+  if (t) { t.className = 'rkvd-text'; t.innerHTML = '<span class="rkvd-ph">예) “<b>상황실</b>” · “<b>홍길동</b>” · “<b>010-1234-5678</b>”</span>'; }
   var st = rkVdE('rkvd-state'); if (st) st.textContent = '';
   var acts = rkVdE('rkvd-acts'); if (acts) acts.hidden = true;
   var stp0 = rkVdE('rkvd-steps'); if (stp0) stp0.hidden = true;
   var ex0 = rkVdE('rkvd-extra'); if (ex0) ex0.hidden = true;
   var g = rkVdE('rkvd-guide'); if (g) g.textContent = '듣고 있어요 · 번호 또는 상황실·대표번호를 말씀해 주세요';
   try { document.body.classList.add('rkvd-open'); } catch (e) {}
+  /* v548 — 번호 없이 열린 창은 '듣고 있어요'라고만 쓰고 실제로는 안 듣던 문제 수정:
+     창이 열리면 곧바로 마이크 인식을 시작한다(말한 숫자가 칸에 실시간으로 찍힌다). */
+  if (startListen !== false) {
+    setTimeout(function () {
+      try {
+        var LL = rkVdE('rk-voicedial');
+        if (LL && !LL.hidden && !rkCallVoiceRec) rkVdListen();
+      } catch (eSL) {}
+    }, 320);
+  }
 }
 function rkVoiceDialClose() {
   var L = rkVdE('rk-voicedial');
@@ -60282,7 +60326,7 @@ function rkVdRetry() {
   var stp1 = rkVdE('rkvd-steps'); if (stp1) stp1.hidden = true;
   var ex1 = rkVdE('rkvd-extra'); if (ex1) ex1.hidden = true;
   var t = rkVdE('rkvd-text');
-  if (t) { t.className = 'rkvd-text'; t.innerHTML = '<span class="rkvd-ph">예) “<b>상황실</b>” · “<b>지민맘</b>” · “<b>010-1234-5678</b>”</span>'; }
+  if (t) { t.className = 'rkvd-text'; t.innerHTML = '<span class="rkvd-ph">예) “<b>상황실</b>” · “<b>홍길동</b>” · “<b>010-1234-5678</b>”</span>'; }
   var st = rkVdE('rkvd-state'); if (st) st.textContent = '';
   var g = rkVdE('rkvd-guide'); if (g) g.textContent = '듣고 있어요 · 번호 또는 상황실·대표번호를 말씀해 주세요';
   rkVdTries = 0;
@@ -68952,6 +68996,7 @@ function rkPhoneAskGo(num) {
     /* 번호 없이 "전화"만 말한 경우 — 화면만 열고 대표번호·상황실 버튼을 누르게 한다 */
     if (go) { go.hidden = true; }
     try { setToast('번호나 상황실·대표번호를 말해 주세요.'); } catch (e2) {}
+    try { if (typeof rkVdListen === 'function' && !rkCallVoiceRec) setTimeout(function () { try { rkVdListen(); } catch (eL0) {} }, 160); } catch (eL1) {}
     return true;
   }
   if (!chk.ok) {
@@ -69600,17 +69645,24 @@ window.admAdsPreview = admAdsPreview; window.admAdsPreset = admAdsPreset;
 /* 아래 4곳은 실제로 200/206 응답과 audio/mpeg(aac) 재생을 확인한 주소만 넣었다. */
 /* v547 — 7080·카페음악·드라이브 팝송 채널 추가 (실제 HTTP 200 · audio 스트림 확인) */
 var RK_RAD_STATIONS = [
-  { id: 'old',  ico: 'star',  name: '7080 · 추억의 올드팝', sub: 'NPO Radio 5 (네덜란드) · 60~80년대 · MP3', url: 'https://icecast.omroep.nl/radio5-bb-mp3' },
-  { id: 'cafe', ico: 'note',  name: '카페음악 (어쿠스틱·로파이)', sub: 'Radio Paradise Mellow (미국) · AAC', url: 'https://stream.radioparadise.com/mellow-128' },
-  { id: 'pop',  ico: 'car',   name: '드라이브 팝송 (8090 히트)', sub: 'Radio Paradise Main (미국) · MP3', url: 'https://stream.radioparadise.com/mp3-128' },
+  { id: 'old',  ico: 'radio',  name: '7080 · 추억의 올드팝', sub: 'NPO Radio 5 (네덜란드) · 60~80년대 · MP3', url: 'https://icecast.omroep.nl/radio5-bb-mp3' },
+  { id: 'cafe', ico: 'music',  name: '카페음악 (어쿠스틱·로파이)', sub: 'Radio Paradise Mellow (미국) · AAC', url: 'https://stream.radioparadise.com/mellow-128' },
+  { id: 'pop',  ico: 'music',   name: '드라이브 팝송 (8090 히트)', sub: 'Radio Paradise Main (미국) · MP3', url: 'https://stream.radioparadise.com/mp3-128' },
   { id: 'drv',  ico: 'car',   name: '드라이브 팝·록', sub: 'Radio Paradise Rock (미국) · AAC', url: 'https://stream.radioparadise.com/rock-128' },
   { id: 'world', ico: 'globe', name: '월드·어쿠스틱', sub: 'Radio Paradise Global (미국) · AAC', url: 'https://stream.radioparadise.com/global-128' },
-  { id: 'jazz', ico: 'note',  name: '재즈·라운지', sub: 'Jazz Radio (프랑스) · MP3', url: 'https://jazzradio.ice.infomaniak.ch/jazzradio-high.mp3' },
-  { id: 'cls',  ico: 'star',  name: '클래식', sub: 'Venice Classic Radio (이탈리아) · MP3', url: 'https://uk2.streamingpulse.com/ssl/vcr1' }
+  { id: 'jazz', ico: 'music',  name: '재즈·라운지', sub: 'Jazz Radio (프랑스) · MP3', url: 'https://jazzradio.ice.infomaniak.ch/jazzradio-high.mp3' },
+  { id: 'cls',  ico: 'music',  name: '클래식', sub: 'Venice Classic Radio (이탈리아) · MP3', url: 'https://uk2.streamingpulse.com/ssl/vcr1' },
+  /* v548 — 팝송만 있으면 안 된다 — 한국 가요·K-POP 채널 추가.
+     아래 5곳은 실제 브라우저 <audio> 재생(readyState 3~4, HTTPS)까지 확인한 주소만 넣었다. */
+  { id: 'kpop24', ico: 'music', name: 'K-POP 24', sub: 'Only Hits K-Pop · 24시간 K-POP · MP3', url: 'https://kpop.onlyhit.us/play' },
+  { id: 'kwave', ico: 'music', name: 'K-WAVE (K-POP)', sub: 'K-Wave Radio · K-POP · 아시아 팝 · MP3', url: 'https://panel-eu-2.radiocast.net/listen/k-wave-radio-359/radio.mp3' },
+  { id: 'bigb', ico: 'radio', name: 'K-POP 올드&뉴 (Big B)', sub: 'Big B Radio K-Pop · MP3 192', url: 'https://antares.dribbcast.com/proxy/kpop?mp=/s' },
+  { id: 'yojos', ico: 'music', name: '한국 음악 · 요조숙남', sub: 'yojosuknam Radio (한국) · 한국 음악 연속 · MP3', url: 'https://stream.yojosuknam.com/live.mp3' },
+  { id: 'atlkr', ico: 'radio', name: '라디오코리아 (한국어 방송)', sub: 'Atlanta Radio Korea · 한국어 방송·가요 · MP3', url: 'https://s2.radio.co/s481a3f747/listen' }
 ];
 var RK_RAD_KR = [
   ['radio', 'KBS 라디오 (콩)', 'onair.kbs.co.kr', 'https://onair.kbs.co.kr/'],
-  ['note', 'MBC 라디오 FM4U', 'onair.imbc.com', 'https://onair.imbc.com/'],
+  ['music', 'MBC 라디오 FM4U', 'onair.imbc.com', 'https://onair.imbc.com/'],
   ['radio', 'SBS 라디오 (공식)', 'sbs.co.kr', 'https://www.sbs.co.kr/'],
   ['car', 'TBS 교통방송', 'tbs.seoul.kr', 'http://tbs.seoul.kr/'],
   ['radio', 'YTN 라디오', 'radio.ytn.co.kr', 'https://radio.ytn.co.kr/']
@@ -69657,7 +69709,7 @@ function rkRadPaint() {
   if (ttl) ttl.textContent = st ? (st.name + (rkRadio.playing ? ' — 재생 중' : (rkRadio.connecting ? ' — 연결 중…' : ' — 일시정지'))) : '방송을 골라 주세요';
   if (sub) sub.textContent = st ? (st.sub + (rkRadio.err[st.id] ? ' · 지금 연결되지 않음' : '')) : '아래 방송 중 하나를 누르면 바로 재생됩니다';
   if (ico) ico.innerHTML = rkIcoUse('i-' + ((st && st.ico) || 'radio'), 20, '');
-  if (pb) pb.innerHTML = rkIcoUse(rkRadio.playing ? 'i-stop' : 'i-run', 13, '') + '<span id="rad-play-tx">' + (rkRadio.playing ? '일시정지' : '재생') + '</span>';
+  if (pb) pb.innerHTML = rkIcoUse(rkRadio.playing ? 'i-pause' : 'i-play', 13, '') + '<span id="rad-play-tx">' + (rkRadio.playing ? '일시정지' : '재생') + '</span>';
   var eqb = document.getElementById('rad-eq');
   if (eqb) eqb.classList.toggle('on', !!rkRadio.playing);
   if (pct) pct.textContent = Math.round(rkRadio.vol * 100) + '%';
@@ -70533,7 +70585,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   .vs-bars i {
     flex: 1 1 0; min-width: 2px; border-radius: 6px 6px 3px 3px; transform-origin: bottom center;
     background-image: linear-gradient(180deg, var(--c1, #38bdf8), var(--c2, #0284c7));
-    height: 30%; animation: vsKick var(--du, 1.25s) ease-in-out var(--de, 0s) infinite alternate;
+    height: 100%; animation: vsKick var(--du, 1.25s) ease-in-out var(--de, 0s) infinite;
     opacity: .92;
   }
   #rk-vs[data-st="idle"] .vs-bars i { animation-duration: calc(var(--du, 1.25s) * 2.1); opacity: .7; }
@@ -70541,11 +70593,13 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   #rk-vs[data-st="think"] .vs-bars i { animation-duration: calc(var(--du, 1.25s) * .62); }
   #rk-vs[data-st="answer"] .vs-bars i { animation-duration: calc(var(--du, 1.25s) * .38); opacity: 1; }
   @keyframes vsKick {
-    0%   { transform: scaleY(.35); }
-    22%  { transform: scaleY(.95); }
-    46%  { transform: scaleY(.52); }
-    70%  { transform: scaleY(1); }
-    100% { transform: scaleY(.42); }
+    0%   { transform: scaleY(.12); }
+    18%  { transform: scaleY(.95); }
+    36%  { transform: scaleY(.20); }
+    54%  { transform: scaleY(.88); }
+    72%  { transform: scaleY(.26); }
+    88%  { transform: scaleY(.80); }
+    100% { transform: scaleY(.35); }
   }
   .vs-note {
     position: absolute; width: 20px; height: 20px; color: #0ea5e9; opacity: .85;
@@ -70623,21 +70677,19 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
    · 생활 모드에서 확실한 출동 신호가 나오면 "견인 모드로 전환합니다"를 실제 음성으로 방송
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
-  var barColors = [
-    ['#38bdf8', '#0284c7'], ['#34d399', '#059669'], ['#a3e635', '#65a30d'],
-    ['#fde047', '#eab308'], ['#fb923c', '#ea580c'], ['#fb7185', '#e11d48'],
-    ['#e879f9', '#a21caf'], ['#a78bfa', '#6d28d9']
-  ];
+  /* v548 — 말로 전화걸기 화면(1번)과 같은 굵은 20막대 무지개 이퀄라이저 */
+  var BH_VS = [66, 80, 100, 72, 88, 60, 96, 76, 64, 92, 84, 62, 90, 74, 98, 68, 86, 78, 94, 70];
   function buildBars() {
     var box = document.getElementById('vs-bars');
     if (!box || box.getAttribute('data-built')) return;
     box.setAttribute('data-built', '1');
     var html = '';
-    for (var i = 0; i < 44; i++) {
-      var c = barColors[i % barColors.length];
-      var du = (0.85 + ((i * 37) % 70) / 100).toFixed(2);
-      var de = (((i * 53) % 90) / 100).toFixed(2);
-      html += '<i style="--c1:' + c[0] + ';--c2:' + c[1] + ';--du:' + du + 's;--de:' + de + 's"></i>';
+    for (var i = 0; i < 20; i++) {
+      var hu = (200 - 14 * i + 720) % 360;
+      var bh = BH_VS[i % BH_VS.length];
+      var du = (0.82 + ((i * 13) % 36) / 100).toFixed(2);
+      var de = '-' + (0.05 * (i + 1)).toFixed(2) + 's';
+      html += '<i style="--hu:' + hu + ';--bh:' + bh + '%;--du:' + du + 's;--de:' + de + '"></i>';
     }
     box.innerHTML = html;
   }
@@ -70830,7 +70882,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   function act(k) {
     try { hideActs(); } catch (e0) {}
     try {
-      if (k === 'call') { if (typeof rkVoiceDialOpen === 'function') rkVoiceDialOpen(); }
+      if (k === 'call') { if (typeof rkVoiceDialOpen === 'function') rkVoiceDialOpen(true); }
       else if (k === 'map') { if (typeof openLocTrack === 'function') openLocTrack(); }
       else if (k === 'quote') { if (typeof openCalculator === 'function') openCalculator(0); }
       else if (k === 'naver') { window.open('https://m.search.naver.com/', '_blank'); }
@@ -70940,9 +70992,9 @@ try { window.rkQuickIntent = rkQuickIntent; } catch (eQi) {}
   #radio-sheet .rad-vol button { width: 26px; height: 26px; border: 1px solid #bae6fd; border-radius: 8px; background-image: linear-gradient(#f0f9ff, #e0f2fe); color: #0369a1; font-family: inherit; font-size: 14px; font-weight: 900; line-height: 1; cursor: pointer; }
   #radio-sheet .rad-eq { position: relative; margin-top: 9px; height: 62px; border-radius: 16px; background-image: linear-gradient(180deg, #ffffff, #f0f9ff); border: 1px solid #e0f2fe; overflow: hidden; display: flex; align-items: flex-end; padding: 8px 10px; }
   .rad-eq-bars { position: absolute; inset: 8px 10px 8px; display: flex; align-items: flex-end; justify-content: space-between; gap: 2px; }
-  .rad-eq-bars i { flex: 1 1 0; min-width: 2px; border-radius: 5px 5px 2px 2px; transform-origin: bottom center; background-image: linear-gradient(180deg, var(--c1, #38bdf8), var(--c2, #0284c7)); height: 34%; animation: radKick var(--du, 1.2s) ease-in-out var(--de, 0s) infinite alternate; opacity: .85; }
+  .rad-eq-bars i { flex: 1 1 0; min-width: 2px; border-radius: 5px 5px 2px 2px; transform-origin: bottom center; background-image: linear-gradient(180deg, var(--c1, #38bdf8), var(--c2, #0284c7)); height: 100%; animation: radKick var(--du, 1.2s) ease-in-out var(--de, 0s) infinite; opacity: .9; }
   .rad-eq.on .rad-eq-bars i { animation-duration: calc(var(--du, 1.2s) * .45); opacity: 1; }
-  @keyframes radKick { 0% { transform: scaleY(.3); } 30% { transform: scaleY(1); } 60% { transform: scaleY(.55); } 100% { transform: scaleY(.85); } }
+  @keyframes radKick { 0% { transform: scaleY(.10); } 18% { transform: scaleY(.92); } 34% { transform: scaleY(.22); } 52% { transform: scaleY(.78); } 68% { transform: scaleY(.18); } 84% { transform: scaleY(.86); } 100% { transform: scaleY(.30); } }
   .rad-eq-note { position: absolute; width: 16px; height: 16px; color: #0ea5e9; opacity: .9; animation: radNote 3s ease-in-out infinite; }
   .rad-eq-note.n1 { left: 10%; bottom: 10px; }
   .rad-eq-note.n2 { right: 12%; bottom: 14px; color: #f97316; animation-delay: 1.2s; }
@@ -71085,17 +71137,19 @@ window.rkAdStatusText = rkAdStatusText;
 
 /* ── 라디오 이퀼라이저 막대 만들기 ── */
 (function () {
-  var colors = [['#38bdf8','#0284c7'], ['#34d399','#059669'], ['#fde047','#eab308'], ['#fb923c','#ea580c'], ['#fb7185','#e11d48'], ['#e879f9','#a21caf'], ['#a78bfa','#6d28d9']];
+  /* v548 — 말로 전화걸기 화면(1번)과 같은 굵은 20막대 무지개 이퀄라이저 */
+  var BH = [66, 80, 100, 72, 88, 60, 96, 76, 64, 92, 84, 62, 90, 74, 98, 68, 86, 78, 94, 70];
   function build() {
     var box = document.getElementById('rad-eq-bars');
     if (!box || box.getAttribute('data-built')) return;
     box.setAttribute('data-built', '1');
     var h = '';
-    for (var i = 0; i < 36; i++) {
-      var c = colors[i % colors.length];
-      var du = (0.8 + ((i * 41) % 70) / 100).toFixed(2);
-      var de = (((i * 67) % 90) / 100).toFixed(2);
-      h += '<i style="--c1:' + c[0] + ';--c2:' + c[1] + ';--du:' + du + 's;--de:' + de + 's"></i>';
+    for (var i = 0; i < 20; i++) {
+      var hu = (200 - 14 * i + 720) % 360;
+      var bh = BH[i % BH.length];
+      var du = (0.82 + ((i * 13) % 36) / 100).toFixed(2);
+      var de = '-' + (0.05 * (i + 1)).toFixed(2) + 's';
+      h += '<i style="--hu:' + hu + ';--bh:' + bh + '%;--du:' + du + 's;--de:' + de + '"></i>';
     }
     box.innerHTML = h;
   }
@@ -71212,8 +71266,52 @@ window.rkAdStatusText = rkAdStatusText;
   #v-log[data-rkfs="small"] .bub { padding: 12px 15px; }
   #v-log[data-rkfs="large"] .bub { padding: 16px 17px; line-height: 1.55; }
 
-  /* ══ v548 — 채팅 말풍선 다듬기 (사장님 지적) ══ */
-  /* ① 질문 말풍선: 진한 파랑 → 밝은 스카이 블루(전체 밝은 UI와 어울리게, 글씨는 진한 남색) */
+  /* ══ v548 — 화면이 좌우로 밀리거나 확대되지 않게 고정 (사장님 지적) ══ */
+  html, body { overflow-x: hidden; max-width: 100%; }
+  body { touch-action: pan-y; }
+  .reg-sheet, .rkl-sheet, .dsp-sheet, .sheet { max-width: 100%; overflow-x: hidden; }
+  .rg-card, .rkl-card, .dsp-card, .sheet > div { max-width: 100%; box-sizing: border-box; }
+  .reg-sheet .rg-card, .rkl-sheet .rg-card { touch-action: pan-y; }
+  /* 라디오·음악방송 시트 내부가 화면 폭을 넘기지 않게 */
+  #radio-sheet .rg-card { overflow-x: hidden; }
+  #radio-sheet .rad-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #radio-sheet .rad-item { min-width: 0; overflow-wrap: anywhere; }
+  #radio-sheet .rad-item .ri-ttl, #radio-sheet .rad-item .ri-sub { overflow-wrap: anywhere; white-space: normal; }
+
+  /* ══ v548 — 이퀄라이저 통일: 말로 전화걸기(1번)의 굵은 20막대 무지개 스타일 ══
+     음성 대화 전체화면·라디오 모두 같은 모양(높이 15% ~ 95% 크게 출렁, 색마다 발광 그림자) */
+  .vs-bars, .rad-eq-bars { justify-content: space-between; gap: 3px; }
+  .vs-bars i, .rad-eq-bars i {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    height: var(--bh, 92%);
+    border-radius: 999px;
+    background-image: linear-gradient(180deg,
+      hsl(var(--hu, 200), 97%, 80%) 0%,
+      hsl(var(--hu, 200), 94%, 62%) 46%,
+      hsl(var(--hu, 200), 86%, 48%) 100%);
+    box-shadow: 0 3px 10px hsl(var(--hu, 200), 88%, 46%, .34), inset 0 1px 0 rgba(255, 255, 255, .55);
+    transform-origin: bottom center;
+    opacity: 1;
+    animation: rkEqWave var(--du, .95s) ease-in-out var(--de, 0s) infinite;
+  }
+  @keyframes rkEqWave {
+    0%, 100% { transform: scaleY(.15); }
+    22% { transform: scaleY(.92); }
+    46% { transform: scaleY(.26); }
+    70% { transform: scaleY(.95); }
+    86% { transform: scaleY(.40); }
+  }
+  #rk-vs[data-st="idle"] .vs-bars i { animation-duration: calc(var(--du, .95s) * 2); opacity: .72; }
+  #rk-vs[data-st="hear"] .vs-bars i { animation-duration: calc(var(--du, .95s) * .55); }
+  #rk-vs[data-st="think"] .vs-bars i { animation-duration: calc(var(--du, .95s) * .7); }
+  #rk-vs[data-st="answer"] .vs-bars i { animation-duration: calc(var(--du, .95s) * .45); }
+  .rad-eq.on .rad-eq-bars i { animation-duration: calc(var(--du, .95s) * .55); }
+  /* 높이가 큰 만큼 막대 상자가 조금 더 높게(잘리지 않게) */
+  .vs-eq .vs-bars { inset: 10px 10px 10px; }
+
+  /* v548 — 사용자(질문) 말풍선: 진한 파랑 → 밝은 스카이 블루 */
   #v-log .bub.user,
   #v-log .bub.me {
     background-color: #e8f4ff;
