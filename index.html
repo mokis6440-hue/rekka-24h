@@ -11562,6 +11562,25 @@
     -webkit-tap-highlight-color: transparent;
   }
   .loc-links a:active { transform: translateY(1px); background-color: transparent; background-image: linear-gradient(#ffe4ee, #ffe4ee); }
+  /* v555 — 위치 추가 창에도 도로 CCTV 바로 열기 (세 칸 지도 링크 아래 한 줄) */
+  .loc-cctv {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px 6px;
+    border: 1.5px solid #7dd3fc;
+    border-radius: 11px;
+    background-color: transparent; background-image: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    color: #075985;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 900;
+    letter-spacing: -.2px;
+    cursor: pointer;
+  }
+  .loc-cctv:active { transform: translateY(1px); }
   .loc-reloc {
     width: 100%;
     flex: 0 0 auto;
@@ -15267,6 +15286,30 @@
     white-space: nowrap;
   }
   .rkn-note { flex: 0 0 auto; margin: 5px 2px 0; font-size: 9.5px; font-weight: 700; color: #8a94a6; line-height: 1.45; word-break: keep-all; }
+  /* ── v555 — 현위치 지도 아래 [주변 도로 CCTV] 탭과 그 창 ── */
+  .rkn-tab.cctv {
+    border-color: #7dd3fc;
+    background-image: linear-gradient(150deg, #f0f9ff 0%, #e0f2fe 100%);
+    color: #075985;
+  }
+  .rkn-tab.cctv .rkn-i { color: #0284c7; }
+  .cctv-card { max-width: 430px; display: flex; flex-direction: column; gap: 8px; }
+  .cctv-now { display: flex; flex-direction: column; gap: 3px; margin: 0 0 2px; padding: 10px 12px; border: 1.5px solid #bae6fd; border-radius: 13px; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); }
+  .cctv-now b { font-size: 13.5px; font-weight: 900; letter-spacing: -.3px; line-height: 1.35; color: #0c4a6e; word-break: keep-all; }
+  .cctv-now span { font-size: 10.5px; font-weight: 700; color: #0369a1; letter-spacing: -.1px; }
+  .cctv-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .cctv-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 11px 10px; border: 1.5px solid #7dd3fc; border-radius: 13px; background-image: linear-gradient(150deg, #f0f9ff 0%, #e0f2fe 100%); color: #075985; font-family: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .cctv-btn b { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 900; letter-spacing: -.4px; line-height: 1.25; word-break: keep-all; }
+  .cctv-btn span { font-size: 10.5px; font-weight: 700; line-height: 1.4; color: #0369a1; word-break: keep-all; }
+  .cctv-btn:active { transform: translateY(1px); }
+  .cctv-btn.utic { border-color: #fdba74; background-image: linear-gradient(150deg, #fff7ed 0%, #ffedd5 100%); color: #9a3412; }
+  .cctv-btn.utic span { color: #c2410c; }
+  .cctv-copy { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 12px; background-image: linear-gradient(#ffffff, #f8fafc); color: #334155; font-family: inherit; font-size: 12px; font-weight: 900; letter-spacing: -.2px; cursor: pointer; }
+  .cctv-copy:active { transform: translateY(1px); }
+  .cctv-tip, .cctv-note { margin: 0; padding: 9px 11px; border-radius: 11px; font-size: 11px; font-weight: 700; line-height: 1.55; word-break: keep-all; }
+  .cctv-tip { border: 1px solid #e2e8f0; background: #f8fafc; color: #334155; }
+  .cctv-tip b { color: #075985; }
+  .cctv-note { border: 1px solid #fde68a; background: #fffbeb; color: #92400e; font-size: 10.5px; }
   /* 가로로 눕힌 폰처럼 세로가 짧은 화면 — 지도·탭이 잘리지 않게 더 좁혀 그린다 */
   @media (max-height: 560px) {
     .rkn-card { padding-top: calc(4px + env(safe-area-inset-top, 0px)); overflow-y: auto; }
@@ -15277,6 +15320,7 @@
     .rkn-tabs { grid-template-columns: 1fr 1fr 1fr; }
     .rkn-tab { min-height: 28px; padding: 4px; font-size: 10px; }
     .rkn-tab.full { grid-column: span 2; }
+    .rkn-tab.cctv { grid-column: span 2; }
     .rkn-navrow { grid-column: 1 / -1; }
     .rkn-note { display: none; }
     .rkn-pin { width: 26px; height: 26px; }
@@ -18836,6 +18880,7 @@ var RK_GUIDE_105 = [
   ['위치·내비', '티맵(TMAP)으로 사고 좌표 바로 길안내', '위치 창에서 티맵 버튼 눌러 목적지 자동 입력 출발', 'fn:openLocTrack'],
   ['위치·내비', '카카오내비로 사고 좌표 바로 길안내', '위치 창에서 카카오내비 버튼으로 원터치 길안내', 'fn:openLocTrack'],
   ['위치·내비', '네이버 지도로 현장 위치 확인·공유', '위치 창에서 네이버 지도 열기 및 주소 복사', 'fn:openLocTrack'],
+  ['위치·내비', '내 위치 주변 도로 CCTV를 실시간으로 보기', '현위치 지도 아래 [주변 도로 CCTV 바로 보기] — 국토부(고속도로·국도)·시내·지방도 CCTV 지도를 새 창으로 열고 [현재 위치]로 이동', 'fn:rkCctvOpen'],
   ['위치·내비', '위치 고르기 창에서 직접 지점 선택', '"위치 고르기" 말하면 지도에서 원하는 위치 직접 지정', 'ask:위치 고르기'],
   ['위치·내비', '사고 목격 제보 시 GPS 자동 첨부', '제보 탭의  현재 위치 자동 첨부 버튼으로 정확히 입력', ''],
 
@@ -19030,6 +19075,7 @@ function rkFbAll() {
   rkFbEnsure('#admin-sheet .rg-card', 'admin');
   rkFbEnsure('#adm-ctr-sheet .rg-card', 'admctr');
   rkFbEnsure('#group-loc-sheet .rg-card', 'grp');
+  rkFbEnsure('#cctv-sheet .rg-card', 'cctv');       /* v555 — 주변 도로 CCTV */
   rkFbEnsure('#prt-benefit-sheet .rg-card', 'prtbf');
   rkFbEnsure('#radio-sheet .rg-card', 'radio');
   rkFbEnsure('#veh-share-sheet .rg-card', 'veh');
@@ -20099,11 +20145,38 @@ function bfgFeedback() {
         <a class="rkn-mini" id="rkn-tmap" href="#"><span class="rkn-i" aria-hidden="true"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-nav"/></svg></span>티맵</a>
         <a class="rkn-mini" id="rkn-naver" href="https://map.naver.com" target="_blank" rel="noopener"><span class="rkn-i" aria-hidden="true"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-nav"/></svg></span>네이버지도</a>
       </div>
+      <button type="button" class="rkn-tab cctv full" onclick="rkCctvOpen()"><span class="rkn-i" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg></span>주변 도로 CCTV 바로 보기</button>
       <button type="button" class="rkn-tab go" onclick="rkNowDispatch()"><span class="rkn-i" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-tow"/></svg></span>현위치 출동접수</button>
       <button type="button" class="rkn-tab" onclick="rkNowShops()"><span class="rkn-i" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg></span>내 주변 출동업체</button>
       <button type="button" class="rkn-tab track full" onclick="rkNowShareTrack()"><span class="rkn-i" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-locshare"/></svg></span>실시간 위치공유 — 기사·고객 위치 추적 열기</button>
     </div>
     <p class="rkn-note">주소·좌표는 이 폰 화면에서 확인하고 서버에 저장하지 않습니다. 폰의 <b>&lt;</b> 를 누르면 첫 화면으로 돌아옵니다.</p>
+  </div>
+</div>
+
+<!-- ══ v555 — 주변 도로 CCTV: 현위치·위치 추가 창에서 바로 여는 도로 CCTV 지도 ══
+     · 국토교통부 국가교통정보센터(고속도로·국도)와 경찰청 도시교통정보센터(시내·지방도)의
+       실시간 CCTV 지도를 새 창으로 연다. 두 지도 모두 [현재 위치] 버튼이 있어 내 위치로 이동한다.
+     · 주소 복사로 두 지도의 주소 검색에 붙여 넣으면 그 지점 영상을 바로 찾는다. -->
+<div class="reg-sheet" id="cctv-sheet" role="dialog" aria-modal="true" aria-labelledby="cctv-title" hidden onclick="if (event.target === this) rkCctvClose()">
+  <div class="rg-card cctv-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="cctv-title"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg> 주변 도로 CCTV</h3>
+      <button type="button" class="rg-x" onclick="rkCctvClose()" aria-label="주변 도로 CCTV 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="rg-sub" style="margin:0 0 2px;">내 위치 주변 도로 상황을 <b>실시간 CCTV 영상</b>으로 확인합니다. 아래 버튼은 새 창에서 열립니다.</p>
+    <div class="cctv-now">
+      <b id="cctv-addr">현위치 확인 중…</b>
+      <span id="cctv-coord">위도 —, 경도 —</span>
+    </div>
+    <div class="cctv-acts">
+      <a class="cctv-btn its" id="cctv-its" href="https://www.its.go.kr/map/cctv" target="_blank" rel="noopener" aria-label="국토부 도로 CCTV — 고속도로·국도 실시간 CCTV 지도를 새 창에서 엽니다"><b><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg>국토부 도로 CCTV</b><span>고속도로·국도 실시간 영상 — 국가교통정보센터</span></a>
+      <a class="cctv-btn utic" id="cctv-utic" href="https://www.utic.go.kr/map/map.do?menu=cctv" target="_blank" rel="noopener" aria-label="도시 도로 CCTV — 시내·지방도 실시간 CCTV 지도를 새 창에서 엽니다"><b><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>도시 도로 CCTV</b><span>시내·지방도 교통관제 영상 — 도시교통정보센터</span></a>
+    </div>
+    <button type="button" class="cctv-copy" id="cctv-copy" onclick="rkCctvCopy()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg>여기 위치 주소 복사 — CCTV 주소 검색에 붙여 넣기</button>
+    <p class="cctv-tip"><b>연 창에서 <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-target"/></svg> 현재 위치</b>를 누르면 지도가 내 위치로 이동합니다. 카메라 아이콘을 누르면 그 지점 실시간 영상이 열립니다. 복사한 주소를 주소·CCTV명 검색에 붙여 넣으면 더 빨리 찾습니다.</p>
+    <p class="cctv-note">영상은 국토교통부·경찰청이 제공하며, 점검·통신 상태에 따라 잠시 나오지 않을 수 있습니다. 운전 중에는 조작하지 마세요.</p>
   </div>
 </div>
 
@@ -21996,6 +22069,7 @@ function bfgFeedback() {
         <a id="loc-kakao" href="https://map.kakao.com" target="_blank" rel="noopener"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-map"/></svg> 카카오맵</a>
         <a id="loc-naver" href="https://map.naver.com" target="_blank" rel="noopener"> 네이버지도</a>
         <a id="loc-google" href="https://maps.google.com" target="_blank" rel="noopener"> 구글지도</a>
+        <button type="button" class="loc-cctv" id="loc-cctv" onclick="rkCctvOpen()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg> 이 위치 주변 도로 CCTV 바로 보기</button>
       </div>
       <button type="button" class="loc-reloc" id="loc-reloc" onclick="locGps(true)"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 내 위치 다시 잡기</button>
       <div class="loc-search">
@@ -22561,6 +22635,7 @@ var RK_OVERLAYS = [
   {id: 'tr-sheet', fn: 'rkTrClose'},
   {id: 'bf-guide-sheet', fn: 'closeBfGuide'},
   {id: 'guide-sheet', fn: 'closeGuideSheet'},
+  {id: 'cctv-sheet', fn: 'rkCctvClose'},            /* v555 — 주변 도로 CCTV 창 */
   {id: 'rk-fb-sheet', fn: 'closeFeedback'},
   {id: 'cam-sheet', fn: 'rkCamClose'},
   {id: 'call-ask', fn: 'closeCallAsk'},
@@ -23091,6 +23166,8 @@ var RK_HELP = [
     say: '외국어 통역은 "외국인입니다"라고 하거나 외국어로 첫 말을 하면 전체화면 통역 창이 열립니다. 영어·중국어·일본어·베트남어를 말로, 글로, 사진으로 바로 통역해요.' },
   { k: 'loc', re: /실시간\s*위치|기사\s*위치|출동\s*위치/, guide: 'loc',
     say: '실시간 위치는 기사님이 [내 위치 보내기]를 켜면 5초마다 고객님께 위치가 가고, 고객님은 출동 코드나 링크로 기사님 위치와 도착 시간을 지도에서 봅니다.' },
+  { k: 'cctv', re: /cctv|씨씨티비|도로\s*(카메라|영상)|교통\s*(카메라|영상)|주변\s*도로/, fn: 'rkCctvOpen',
+    say: '주변 도로 CCTV는 현위치 지도 아래 [주변 도로 CCTV 바로 보기]를 누르면 열립니다. 국토부 도로 CCTV(고속도로·국도)와 도시 도로 CCTV(시내·지방도) 두 지도를 새 창으로 여는데, 연 창에서 [현재 위치]를 누르면 내 위치로 지도가 이동합니다. 카메라 아이콘을 누르면 그 지점 실시간 영상이 나오고, [여기 위치 주소 복사]로 주소를 복사해 CCTV 검색에 붙여 넣으면 더 빨리 찾습니다.' },
   { k: 'app', re: /우리\s*앱|앱|어플|프로그램|전체|기능|렉카연대|24시|이용방법|사용설명서|설명서/,
     say: '렉카연대 24시 앱 사용법이에요. 맨 아래 [앱 사용방법]을 펼치면 메뉴판이 나오고, 쓰고 싶은 품목을 누르면 핵심 사용방법 카드가 먼저 뜹니다. 카드의 단계 옆 ▶를 누르면 그 화면이 바로 열려요. "카메라 사용법 알려줘", "모임방 어떻게 써?"처럼 말로 물어도 제가 화면과 함께 설명해 드립니다.' }
 ];
@@ -52595,7 +52672,7 @@ updateReportPreview();
          사진 인식은 기다리는 시간이 길어서 60초로는 부족하다 — 5분을 준다. */
       var regEl = document.getElementById('partner-reg-sheet'), crel = document.getElementById('customer-reg-sheet');
       if ((regEl && !regEl.hidden) || (crel && !crel.hidden)) return 300000;
-      var longIds = ['cam-sheet', 'sign-sheet', 'doc-pick-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'rk-fleet-sheet', 'admin-sheet', 'rk-fb-sheet', 'guide-sheet', 'qimg-sheet', 'loc-sheet', 'dsp-sheet', 'doc-img-sheet', 'bf-guide-sheet', 'rk-now-sheet'];      /* v535 — 안내·서류 창은 2분 */
+      var longIds = ['cam-sheet', 'sign-sheet', 'doc-pick-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'rk-fleet-sheet', 'admin-sheet', 'rk-fb-sheet', 'guide-sheet', 'qimg-sheet', 'loc-sheet', 'dsp-sheet', 'doc-img-sheet', 'bf-guide-sheet', 'rk-now-sheet', 'cctv-sheet'];      /* v535 — 안내·서류 창은 2분 */
       for (var i = 0; i < longIds.length; i++) {
         var el = document.getElementById(longIds[i]);
         if (el && !el.hidden) return 120000;
@@ -67465,6 +67542,55 @@ try {
   });
 } catch (eR) {}
 try { window.rkNowOpen = rkNowOpen; window.rkNowClose = rkNowClose; window.rkNowGeo = rkNowGeo; window.rkNowCopy = rkNowCopy; window.rkNowDispatch = rkNowDispatch; window.rkNowShops = rkNowShops; window.rkNowShareTrack = rkNowShareTrack; window.rkNowNaviToggle = rkNowNaviToggle; window.rkNowZoom = rkNowZoom; } catch (eE) {}
+/* ══ v555 — 주변 도로 CCTV 창 ══════════════════════════════════════
+   현위치 지도 아래 [주변 도로 CCTV 바로 보기], 위치 추가 창의 [이 위치 주변 도로 CCTV]로 연다.
+   · 보여 주는 위치: 위치 추가 창에서 열었으면 그 창에서 고른 위치, 아니면 GPS 현위치.
+   · 두 지도(국토부 국가교통정보센터 · 경찰청 도시교통정보센터)는 좌표를 주소로 받지 않으므로
+     주소를 복사해 그 창의 주소·CCTV명 검색에 붙여 넣거나, 각 지도의 [현재 위치] 버튼을 눌러 이동한다. */
+function rkCctvHere() {
+  var box = document.getElementById('loc-sheet');
+  var t = (box && !box.hidden && window.locTmp) ? window.locTmp : null;
+  var la = t && t.lat ? Number(t.lat) : (rkn ? rkn.lat : null);
+  var ln = t && t.lng ? Number(t.lng) : (rkn ? rkn.lng : null);
+  var addr = t ? String(t.place || t.addr || '') : String((rkn && rkn.addr) || '');
+  return { lat: (la != null && isFinite(la)) ? la : null, lng: (ln != null && isFinite(ln)) ? ln : null, addr: addr };
+}
+function rkCctvPaint() {
+  var a = document.getElementById('cctv-addr'), c = document.getElementById('cctv-coord');
+  var h = rkCctvHere();
+  if (a) a.textContent = h.addr || (h.lat == null ? '위치를 아직 확인하지 못했습니다 — 현위치 새로고침을 먼저 눌러 주세요' : '현위치 (주소 확인 중…)');
+  if (c) c.textContent = h.lat == null ? '위도 —, 경도 —'
+    : ('위도 ' + h.lat.toFixed(5) + ' · 경도 ' + h.lng.toFixed(5));
+}
+function rkCctvOpen() {
+  var sh = document.getElementById('cctv-sheet');
+  if (!sh) return false;
+  try { if (typeof closePhotoMenu === 'function') closePhotoMenu(); } catch (e0) {}
+  rkCctvPaint();
+  sh.hidden = false;
+  try { var card = sh.querySelector('.rg-card'); if (card) card.scrollTop = 0; } catch (e1) {}
+  /* 현위치 창에서 열었으면 그 창은 닫고 이 창만 남긴다(위치 추가 창은 그대로 아래에 둔다) */
+  try { var ns = document.getElementById('rk-now-sheet'); if (ns && !ns.hidden) rkNowClose(); } catch (e2) {}
+  try { if (typeof rkStageSync === 'function') rkStageSync(); } catch (e3) {}
+  return true;
+}
+function rkCctvClose() {
+  var sh = document.getElementById('cctv-sheet');
+  if (sh) sh.hidden = true;
+  try { if (typeof rkStageSync === 'function') rkStageSync(); } catch (e0) {}
+  return false;
+}
+function rkCctvCopy() {
+  var h = rkCctvHere();
+  var txt = (h.addr ? h.addr : '현위치') + (h.lat == null ? '' : (' (' + h.lat.toFixed(6) + ', ' + h.lng.toFixed(6) + ')'));
+  try {
+    copyText(txt, function (ok) {
+      setToast(ok ? '주소를 복사했어요. 연 CCTV 지도의 주소·CCTV명 검색에 붙여 넣으세요.' : '복사가 안 되면 화면을 길게 눌러 복사해 주세요.');
+    });
+  } catch (e) {}
+  return true;
+}
+try { window.rkCctvOpen = rkCctvOpen; window.rkCctvClose = rkCctvClose; window.rkCctvCopy = rkCctvCopy; window.rkCctvPaint = rkCctvPaint; } catch (eC) {}
 </script>
 <script>
 /* ══ v518 —  메뉴판 위 시트 스택 ══════════════════════════════════
@@ -67473,7 +67599,7 @@ try { window.rkNowOpen = rkNowOpen; window.rkNowClose = rkNowClose; window.rkNow
 var RK_STACK_IDS = ['rk-now-sheet', 'prt-benefit-sheet', 'bf-guide-sheet', 'group-loc-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'shop-search-sheet',
   'guide-sheet', 'rk-fleet-sheet', 'dsp-sheet', 'rkl-sheet', 'cam-sheet', 'vision-sheet', 'rk-fb-sheet', 'call-ask',
   'doc-pick-sheet', 'px-sheet', 'loc-sheet', 'tr-sheet', 'admin-sheet', 'adm-ctr-sheet', 'sign-sheet', 'qimg-sheet', 'sms-to-sheet',
-  'navi-sheet', 'navi-ask', 'fee-send-sheet', 'voice-fix-sheet', 'quote-open-sheet', 'place-ask', 'ton-ask', 'install-sheet'];
+  'navi-sheet', 'navi-ask', 'fee-send-sheet', 'voice-fix-sheet', 'quote-open-sheet', 'place-ask', 'ton-ask', 'install-sheet', 'cctv-sheet'];
 function rkStackPushSheet(id) {
   /* v533 — 이 함수는 이제 rkHistPush 로 넘긴다(제스처 안에서·중복 없이) */
   return (typeof rkHistPush === 'function') ? rkHistPush(id) : false;
