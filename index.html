@@ -34745,7 +34745,7 @@ window.vsRunAnalysis = function () {
     }
     var bestTier = 0, bestCar = '', maxCranes = 0, anyUnder = false, underDetails = [], sums = [], odos = [], bestPlate = '', plateWarn = '';
     /* v541 — 견인차 에어호스가 피견인차에 연결됐으면 에어공급(하체작업), 후방(후면) 견인이면 핸들고정작업 필수 */
-    var anyAir = false, anyRear = false;
+    var anyAir = false, anyRear = false, anyFront = false;
     /* v518 — 사진에서 실제로 보이는 현장 작업 형태(타이어 펑크·지렁이 수리·휠 파손·배터리 방전·사고 파손·견인·구난 …) */
     var workTypes = [], workDetail = '', towedDesc = '';
     for (var i = 0; i < arr.length; i++) {
@@ -34767,6 +34767,7 @@ window.vsRunAnalysis = function () {
       var air = !!res.airSupply || (!!res.undercar && /에어/.test(String(res.undercarDetail || '')));
       if (air) anyAir = true;
       if (/^rear$/i.test(String(res.towDirection || '')) || res.handleFix) anyRear = true;
+      else if (/^front$/i.test(String(res.towDirection || ''))) anyFront = true;
       if (res.undercar || air) {
         anyUnder = true;
         var ud = res.undercarDetail || (air ? '에어공급(에어호스 연결)' : '');
@@ -34796,6 +34797,7 @@ window.vsRunAnalysis = function () {
     lines.push('• 하체작업(챔버·에어·샤프트): ' + (anyUnder ? ('필요/감지 — ' + (underDetails.join(', ') || '샤프트/하체작업')) : '특이 부위 미감지'));
     if (anyAir) lines.push('• 에어공급: 견인차 에어호스가 피견인차에 연결됨 → 하체작업(에어공급) 포함');
     if (anyRear) lines.push('• 견인 방식: 후방(후면) 견인 → 핸들고정작업 필수 포함');
+    else if (anyFront) lines.push('• 견인 방식: 전방(앞) 견인 → 핸들고정작업 해당 없음');
     if (driveKm > 0) lines.push('• 🧭 계기판 이동거리: ' + driveKm + 'km (ODO ' + Math.min.apply(null, odos).toLocaleString() + ' → ' + Math.max.apply(null, odos).toLocaleString() + 'km)');
     else if (odos.length === 1) lines.push('• 🧭 계기판 ODO: ' + odos[0].toLocaleString() + 'km (전·후 2장 시 자동 거리 산출)');
     if (sums.length) lines.push('• 현장 요약:\n  ' + sums.join('\n  '));
@@ -35783,6 +35785,7 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
       lines.push('• 하체작업(챔버·에어·샤프트): ' + (under ? ('필요/감지 — ' + (res.undercarDetail || (air ? '에어공급(에어호스 연결)' : '하체작업'))) : '특이 부위 미감지'));
       if (air) lines.push('• 에어공급: 견인차 에어호스가 피견인차에 연결됨 → 하체작업(에어공급) 포함');
       if (rearTow) lines.push('• 견인 방식: 후방(후면) 견인 → 핸들고정작업 필수 포함');
+      else if (/^front$/i.test(String(res.towDirection || ''))) lines.push('• 견인 방식: 전방(앞) 견인 → 핸들고정작업 해당 없음');
       if (res.summary) lines.push('• 현장 요약: ' + res.summary);
       if (camNote) {
         lines.push('• 📝 특이사항: ' + camNote);
