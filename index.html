@@ -71326,6 +71326,8 @@ window.rkAdStatusText = rkAdStatusText;
   .rad-eq.on .rad-eq-bars i { animation-duration: calc(var(--du, .95s) * .55); }
   /* 높이가 큰 만큼 막대 상자가 조금 더 높게(잘리지 않게) */
   .vs-eq .vs-bars { inset: 10px 10px 10px; }
+  /* v548 — 사장님 지시: 떠다니는 음표는 걷고 무지개 막대만 (말로 전화걸기 화면과 같게) */
+  .vs-note, .rad-eq-note { display: none !important; }
 
   /* v548 — 사용자(질문) 말풍선: 진한 파랑 → 밝은 스카이 블루 */
   #v-log .bub.user,
