@@ -1,7 +1,35 @@
 /* 렉카연대 24시 — 홈 화면 앱(PWA) 서비스 워커
    캐시 | 네트워크 어느 쪽이 실패해도 페이지는 그대로 열리도록 모든 단계에서 예외를 삼킨다. */
-var CACHE = 'rekka-24h-v546';
-var CORE = ['./', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './manifest.webmanifest'];
+var CACHE = 'rekka-24h-v547';
+var CORE = ['./', './index.html', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './manifest.webmanifest'];
+/* v547 — 캐시도 없고 네트워크도 끊겼을 때 보여 주는 안내 화면(흰 화면 대신) */
+var OFFLINE_HTML = '<!doctype html><html lang="ko"><head><meta charset="utf-8">'
+  + '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+  + '<title>렉카연대 24시 — 연결 확인</title>'
+  + '<style>'
+  + 'html,body{margin:0;height:100%;}'
+  + 'body{display:flex;align-items:center;justify-content:center;background-image:linear-gradient(180deg,#f0f9ff,#e0f2fe);'
+  + "font-family:Pretendard,'Noto Sans KR',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#0c4a6e;padding:22px;}"
+  + '.box{width:100%;max-width:340px;text-align:center;background:#fff;border:1px solid #bae6fd;border-radius:20px;'
+  + 'padding:26px 20px;box-shadow:0 10px 28px rgba(2,132,199,.14);}'
+  + '.ico{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:16px;'
+  + 'background-image:linear-gradient(135deg,#38bdf8,#0284c7);color:#fff;margin-bottom:12px;}'
+  + 'h1{margin:0 0 8px;font-size:17px;font-weight:900;letter-spacing:-.4px;}'
+  + 'p{margin:0 0 16px;font-size:13px;font-weight:700;line-height:1.6;color:#0369a1;word-break:keep-all;}'
+  + 'a{display:block;padding:13px;border-radius:14px;background-image:linear-gradient(135deg,#0ea5e9,#0369a1);'
+  + 'color:#fff;font-size:14px;font-weight:900;text-decoration:none;}'
+  + 'a:active{transform:scale(.98);}'
+  + '.tel{margin-top:10px;font-size:12.5px;font-weight:800;color:#0369a1;}'
+  + '</style></head><body><div class="box">'
+  + '<span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+  + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>'
+  + '<path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span>'
+  + '<h1>잠시 연결이 원활하지 않습니다</h1>'
+  + '<p>전파가 약하거나 인터넷이 잠깐 끊겼습니다.<br>아래 [다시 시도]를 눌러 주세요.</p>'
+  + '<a href="./?v=547" onclick="location.reload();return false;">다시 시도</a>'
+  + '<div class="tel">긴급출동 1599-4984</div>'
+  + '</div></body></html>';
+
 
 self.addEventListener('install', function (event) {
   event.waitUntil((async function () {
@@ -47,11 +75,29 @@ self.addEventListener('fetch', function (event) {
       }
       return res;
     } catch (err) {
-      var cached = await caches.match(req);
-      if (cached) return cached;
+      /* v547 — 전파가 약해도 흰 화면(백지)이 되지 않게:
+         요청 그대로 → 캐시된 index.html → 안내 화면 순서로 돌려준다. */
+      try {
+        var cached = await caches.match(req);
+        if (cached) return cached;
+      } catch (eCm) {}
       if (req.mode === 'navigate') {
-        var home = await caches.match('./');
-        if (home) return home;
+        try {
+          var home = (await caches.match('./')) || (await caches.match('./index.html'));
+          if (home) return home;
+        } catch (eHm) {}
+        try {
+          var keys2 = await caches.keys();
+          for (var i2 = 0; i2 < keys2.length; i2++) {
+            var c2 = await caches.open(keys2[i2]);
+            var idx = (await c2.match('./index.html')) || (await c2.match('./'));
+            if (idx) return idx;
+          }
+        } catch (eK2) {}
+        return new Response(OFFLINE_HTML, {
+          status: 200,
+          headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }
+        });
       }
       return new Response('', { status: 503, statusText: 'offline' });
     }
