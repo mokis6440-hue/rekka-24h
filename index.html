@@ -8,6 +8,7 @@
        · 밤에는 레키 경광등·전조등이 환하게 · 레키 인사에 비·눈·밤 안전운전 한마디
      · (v574) 레키 상태별 모션 — 듣기: 고개 가우뚱 + 파란 소리 파동 링 + 늘어나는 확장형 말풍선(? ↔ ···)
        생각: 점 세 개가 통통 · 말하기: 배지 숨기고 신나게 바운스
+     · (v574) 도로 CCTV 영상 위 버튼 3개(좌우 스와이프·회전·확대)를 옅은 검정 반투명(blur+흰 테두리·흰 글씨)으로 통일 — 영상이 더 잘 보인다
      · (v574) 음성 창 하단 순서 — 이퀄라이저 박스(안쪽 상단에 '이퀼라이저를 누르면 마이크를 끕니다' 작은 안내) → 볼륨 바 → 상태 문구
        · 레키 발밑에 로딩 창과 같은 연한 하늘색 바닥 불빛
      · (v574) 레키 실행(로딩) 화면 부제에서 'AI 음성'을 빼고 '레키'로 통일 —
@@ -15732,18 +15733,28 @@
   .cctv-live i { width: 5px; height: 5px; border-radius: 50%; background: #fff; animation: rkCctvBlink 1.4s infinite; }
   .cctv-state { position: absolute; left: 0; right: 0; top: 50%; z-index: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-50%); pointer-events: none; }
   .cctv-state span { padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .95); color: #0c4a6e; font-size: 11.5px; font-weight: 900; box-shadow: 0 2px 10px rgba(2, 20, 36, .35); }
-  .cctv-zoomin, .cctv-fsx { position: absolute; right: 8px; bottom: 8px; z-index: 3; display: inline-flex; align-items: center; gap: 3px; padding: 5px 9px; border: 0; border-radius: 9px; background: rgba(2, 20, 36, .74); color: #fff; font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; }
+  /* v574 — 영상 위 버튼 3종(좌우 스와이프 · 회전 · 확대)을 모두 ‘확대’ 기준의 옅은 검정으로 통일 — 영상이 더 잘 보이게 */
+  .cctv-zoomin, .cctv-fsx {
+    position: absolute; right: 8px; bottom: 8px; z-index: 3; display: inline-flex; align-items: center; gap: 3px;
+    padding: 5px 9px; border: 1px solid rgba(255, 255, 255, .55); border-radius: 9px;
+    background: rgba(15, 23, 42, .56); color: #ffffff;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    font-family: inherit; font-size: 10.5px; font-weight: 900; letter-spacing: -.2px; cursor: pointer;
+    box-shadow: 0 2px 10px rgba(2, 8, 20, .32); text-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+  }
+  .cctv-zoomin .rk-ico, .cctv-fsx .rk-ico { color: #ffffff; filter: brightness(0) invert(1); }
   .cctv-fsx { top: 8px; right: 8px; bottom: auto; padding: 6px 10px; font-size: 12px; }
-  /* v558 — 영상 오른쪽 위 ‘좌우 스와이프’ 안내 배지 — 밝은 스카이 블루 배지 + 산호빛 손가락 + 오렌지 화살표 */
+  /* v558 — 영상 오른쪽 위 ‘좌우 스와이프’ 안내 배지 — 확대 버튼과 같은 옅은 검정 톤 */
   .cctv-swhint { position: absolute; right: 8px; top: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 3px;
-    padding: 3px 8px; border-radius: 999px; border: 1.5px solid #7dd3fc; background-color: #f0f9ff;
-    background-image: linear-gradient(150deg, #e0f2fe 0%, #ffffff 55%, #e0f2fe 100%); color: #0b4f6c;
+    padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .55);
+    background: rgba(15, 23, 42, .56); color: #ffffff;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
     font-family: var(--rk-font, Pretendard, "Noto Sans KR", "Malgun Gothic", -apple-system, system-ui, sans-serif);
     font-size: 10px; font-weight: 900; letter-spacing: -.3px; line-height: 1.2; white-space: nowrap; pointer-events: none;
-    text-shadow: 0 1px 0 #fff;
-    box-shadow: 0 2px 10px rgba(2, 132, 199, .28), inset 0 0 0 1px rgba(255, 255, 255, .85); }
-  .cctv-swhint .rk-ico { width: 11px; height: 11px; color: #ef4444; }
-  .cctv-swhint i { font-style: normal; color: #f59e0b; font-weight: 900; font-size: 11px; }
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+    box-shadow: 0 2px 10px rgba(2, 8, 20, .32); }
+  .cctv-swhint .rk-ico { width: 11px; height: 11px; color: #ffffff; filter: brightness(0) invert(1); }
+  .cctv-swhint i { font-style: normal; color: #ffffff; font-weight: 900; font-size: 11px; opacity: .95; }
   .cctv-player.rk-fs .cctv-swhint { right: 54px; }
   .cctv-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   @media (min-width: 560px) { .cctv-tools { grid-template-columns: repeat(4, 1fr); } }
@@ -15813,12 +15824,13 @@
   .cctv-player.rk-fs .cctv-video { width: 100%; height: 100%; object-fit: contain; }
   /* v558 — 영상 왼쪽 아래 [폰 회전] 버튼: 누르면 전체화면 + 가로 꽉찬 화면, 다시 누르면 세로로 복원 */
   .cctv-rotbtn { position: absolute; left: 8px; bottom: 8px; z-index: 3; display: inline-flex; align-items: center; gap: 4px;
-    padding: 5px 9px; border: 1.5px solid #7dd3fc; border-radius: 9px; background-color: #f0f9ff;
-    background-image: linear-gradient(150deg, #e0f2fe 0%, #ffffff 58%, #e0f2fe 100%); color: #075985;
+    padding: 5px 9px; border: 1px solid rgba(255, 255, 255, .55); border-radius: 9px;
+    background: rgba(15, 23, 42, .56); color: #ffffff;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
     font-family: var(--rk-font, Pretendard, "Noto Sans KR", "Malgun Gothic", -apple-system, system-ui, sans-serif);
-    font-size: 10.5px; font-weight: 900; letter-spacing: -.3px; cursor: pointer;
-    box-shadow: 0 2px 10px rgba(2, 132, 199, .28), inset 0 0 0 1px rgba(255, 255, 255, .85); }
-  .cctv-rotbtn .rk-ico { width: 12px; height: 12px; }
+    font-size: 10.5px; font-weight: 900; letter-spacing: -.2px; cursor: pointer;
+    box-shadow: 0 2px 10px rgba(2, 8, 20, .32); text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
+  .cctv-rotbtn .rk-ico { width: 12px; height: 12px; color: #ffffff; filter: brightness(0) invert(1); }
   .cctv-rotbtn:active { transform: translateY(1px); }
   .cctv-player.rk-fs .cctv-rotbtn { top: 34px; bottom: auto; }
   /* 가로 잠금이 거절되는 폰 — 영상만 90도 돌려 화면을 꽉 채운다(버튼·배지는 바로 선 채로) */
