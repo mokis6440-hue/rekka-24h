@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v559 (2026-12-13)
+<!-- 렉카연대 24시 고객 앱 — v560 (2026-12-13)
+     · 첫 화면 인사 카드 3장면 — ① 무엇을 도와 드릴까요?/음성·카메라 안내 ② 필요한 순간, 당신과 일상 속으로
+       ③ 렉카연대 레키가 박스 밖에서 쌩~ 달려와 바람선·경광등 팟!·브레이크 반동 후 함께 인사 (카드 높이 고정 · 카드를 누르면 음성 대화)
      · 24시간 도로 CCTV 검색칸 — 움직이는 예시 커서(붙여쓰기·인근·주위·주변·지역·IC·분기점·영업소·톨게이트·국도번호 20가지) · 말로 찾기(마이크, ko-KR)
        · 지명·도로 말 다듬기 확장 — 인근·주위·지역·상하행선·노선명·도로번호·시설(터널·휴게소·공단·사거리·다리…) 보조 검색
      · 24시간 도로 CCTV — 국토부 ITS 실시간 영상을 앱 안에서 바로 재생(90초마다 저절로 이어 붙임)
@@ -2085,7 +2087,9 @@
   }
   /* 인사 카드 — 두 문구가 4초마다 부드럽게 교차 페이드.
      높이는 CSS 그리드가 가장 긴 문구에 맞춰 잡는다 — 폰 글씨가 커져도 한 줄도 안 잘린다 (#22532 · v38) */
-  .bub.ai.hello .hello-rot { position: relative; display: grid; width: 100%; height: auto !important; }
+  /* v560 — 세 장면이 바뀌어도 카드 높이가 그대로라 아래 [위치기반]·[전국 CCTV] 버튼이 출렁이지 않는다.
+     높이는 helloFit() 이 가장 큰 장면에 맞춰 한 번 재서 --hello-h 에 넣는다. */
+  .bub.ai.hello .hello-rot { position: relative; display: grid; width: 100%; height: var(--hello-h, auto); transition: none; }
   /* v82 — 두 문구가 겹쳐 보이던 문제 수정: 교차 페이드 동안 두 패널이 동시에 보였다.
      이제 빠지는 문구는 transition 없이 즉시 opacity:0 + visibility:hidden 으로 사라지고,
      들어오는 문구만 0 → 1 로 짧게 나타난다. 어느 순간에도 두 문구가 겹치지 않는다. */
@@ -2146,6 +2150,125 @@
   @media (min-width: 900px) {
     .bub.ai.hello .hello-main { font-size: 32px; padding: 2px 8px; }
   }
+  /* ══════════════════════════════════════════════════════════════════
+     v560 — 3장면: 렉카연대 레키가 박스 밖에서 쌩~ 달려와 제자리에 선다.
+       · 바퀴 굴리며 translateX 로 미끄러져 들어와 살짝 기울었다가 브레이크 반동으로 앞이 들썩
+       · 뒤로 얇은 파란 바람선 2~3줄이 스쳐 지나감
+       · 멈추는 순간 지붕 경광등 자리에 주황 불빛이 팟! 하고 반짝
+       · 다 서면 문구가 함께 나타나고, 그 뒤로는 반갑게 살짝 흔들림
+     ══════════════════════════════════════════════════════════════════ */
+  .bub.ai.hello .hello-rekki {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(6px, 2.2vw, 12px);
+    width: 100%;
+    min-width: 0;
+  }
+  /* v560 — 카드 안쪽 여백을 줄여 전체 높이를 v559 와 같게(살짝 여유) 되돌린다.
+     아래 [앱 사용방법]과 빨간 [대표번호] 사이가 꽉 끼지 않게 하려는 것 */
+  #v-log .bub.ai.hello { padding: 8px 14px; }
+  /* 높이를 재는 동안만 레키의 움직임을 멈춰 상자 높이가 부풀지 않게 한다 */
+  .bub.ai.hello.rf-hfit .hello-rekki-ava,
+  .bub.ai.hello.rf-hfit .hello-rekki-tx,
+  .bub.ai.hello.rf-hfit .hello-rekki-wind,
+  .bub.ai.hello.rf-hfit .hello-rekki-flash { animation: none !important; transform: none !important; }
+  .bub.ai.hello .hello-rekki-ava {
+    position: relative;
+    flex: 0 0 auto;
+    display: inline-flex;
+    width: auto;
+    height: clamp(48px, 14.5vw, 62px);
+    padding: 2px;
+    box-sizing: content-box;
+    background-color: #ffffff;
+    background-image: linear-gradient(#ffffff, #ffffff);
+    border: 1px solid #dbeafe;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(30, 64, 175, .14), 0 1px 3px rgba(30, 64, 175, .10);
+    transform-origin: 50% 86%;
+    will-change: transform;
+  }
+  .bub.ai.hello .hello-rekki-img {
+    display: block;
+    width: auto;
+    height: 100%;
+    border-radius: 12px;
+    -webkit-user-drag: none;
+    user-select: none;
+    pointer-events: none;
+  }
+  .bub.ai.hello .hello-rekki-tx {
+    margin-top: 0;
+    flex: 0 1 auto;
+    min-width: 0;
+    font-size: clamp(18px, 5.6vw, 23px);
+    line-height: 1.45;
+    text-align: left;
+  }
+  /* 뒤로 스쳐 가는 얇은 파란 바람선 3줄 */
+  .bub.ai.hello .hello-rekki-wind {
+    position: absolute;
+    right: calc(100% - 6px);
+    top: 32%;
+    width: 26px;
+    height: 2px;
+    border-radius: 2px;
+    background-image: linear-gradient(90deg, rgba(37, 99, 235, 0), rgba(59, 130, 246, .85));
+    box-shadow: 0 8px 0 0 rgba(59, 130, 246, .5), 0 17px 0 0 rgba(96, 165, 250, .34);
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* 지붕 경광등 자리 — 멈추는 순간 팟! 하고 켜지는 주황 불빛 */
+  .bub.ai.hello .hello-rekki-flash {
+    position: absolute;
+    left: 29%;
+    top: 5%;
+    width: 46%;
+    height: 19%;
+    border-radius: 50%;
+    background-image: radial-gradient(ellipse at 50% 48%, rgba(255, 214, 102, .98) 0%, rgba(251, 146, 60, .88) 32%, rgba(249, 115, 22, .45) 58%, rgba(249, 115, 22, 0) 82%);
+    filter: blur(.7px);
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* 장면이 화면에 오를 때만 움직인다 — 돌아올 때마다 다시 달려온다 */
+  .bub.ai.hello .hello-pane.on .hello-rekki-ava {
+    animation: rkRekkiDash .92s cubic-bezier(.18, .86, .22, 1) both,
+               rkRekkiBob 2.6s ease-in-out 1.02s infinite;
+  }
+  .bub.ai.hello .hello-pane.on .hello-rekki-wind { animation: rkRekkiWind .96s ease-out both; }
+  .bub.ai.hello .hello-pane.on .hello-rekki-flash { animation: rkRekkiFlash .78s ease-out .84s 2 both; }
+  .bub.ai.hello .hello-pane.on .hello-rekki-tx { animation: rkRekkiTxIn .42s ease .66s both; }
+  @keyframes rkRekkiDash {
+    0%   { transform: translateX(-190%) rotate(-14deg); opacity: 0; }
+    10%  { opacity: 1; }
+    52%  { transform: translateX(9%) rotate(6deg) translateY(-3px); }
+    64%  { transform: translateX(-6%) rotate(-4deg) translateY(1px); }
+    76%  { transform: translateX(4%) rotate(2deg) translateY(-1px); }
+    87%  { transform: translateX(-2%) rotate(-1deg); }
+    95%  { transform: translateX(1%) rotate(.5deg); }
+    100% { transform: translateX(0) rotate(0); opacity: 1; }
+  }
+  @keyframes rkRekkiBob {
+    0%, 100% { transform: rotate(-2.2deg) translateY(0); }
+    50%      { transform: rotate(2.2deg) translateY(-2px); }
+  }
+  @keyframes rkRekkiWind {
+    0%   { opacity: 0; transform: translateX(4px) scaleX(.5); }
+    18%  { opacity: .95; transform: translateX(-6px) scaleX(1); }
+    62%  { opacity: .8; transform: translateX(-20px) scaleX(1.1); }
+    100% { opacity: 0; transform: translateX(-38px) scaleX(.7); }
+  }
+  @keyframes rkRekkiFlash {
+    0%   { opacity: 0; transform: scale(.55); }
+    22%  { opacity: 1; transform: scale(1.06); }
+    100% { opacity: 0; transform: scale(1.22); }
+  }
+  @keyframes rkRekkiTxIn {
+    from { opacity: 0; transform: translateY(7px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
   /* 첫 화면에서는 인사 카드가 내용 높이만큼 늘어나도록 — 말풍선 영역이 짜부러져 글씨가 잘리지 않게
      v48(#24622) — 예전에는 overflow-y:visible 이라, 긴 답변 말풍선이 46vh 칸을 넘어 아래
      '실시간 반응형 상담' 막대·입력창·대표번호 버튼 위로 흘러내려 글씨가 겹쳐 보였다.
@@ -2163,6 +2286,10 @@
   @media (prefers-reduced-motion: reduce) {
     .bub.ai.hello .hello-pane { transition: none; }
     .bub.ai.hello .hello-pane.on { animation: none; }
+    .bub.ai.hello .hello-pane.on .hello-rekki-ava,
+    .bub.ai.hello .hello-pane.on .hello-rekki-wind,
+    .bub.ai.hello .hello-pane.on .hello-rekki-flash,
+    .bub.ai.hello .hello-pane.on .hello-rekki-tx { animation: none; }
   }
   /* 요금 답변 말풍선 안의 문자 | 복사 버튼 — 마지막 문장과 버튼 사이에 한 줄 여유(2026-12-07 지시) */
   .bub-acts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 18px; transition: opacity .26s ease, transform .26s ease; }
@@ -3104,6 +3231,24 @@
       linear-gradient(180deg, #fff6f8 0%, #fdebf1 100%);
   }
   body:not(.booting) #rk-boot-veil { display: none; }
+  /* v560 — 시작할 때 로고만 조용히 떠 있다가 첫 화면으로 부드럽게 바뀐다.
+     로고 그림은 모서리가 투명한 둥근 로고라 흰 네모 상자가 생기지 않는다. */
+  #rk-boot-veil .rk-boot-logo {
+    position: absolute;
+    left: 50%;
+    top: 43%;
+    width: clamp(86px, 24vw, 112px);
+    height: auto;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 10px 20px rgba(190, 24, 93, .16));
+    animation: rkBootLogoIn .46s cubic-bezier(.2, .9, .25, 1) both;
+  }
+  @keyframes rkBootLogoIn {
+    from { opacity: 0; transform: translate(-50%, -47%) scale(.93); }
+    to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+  @keyframes rkBootOut { from { opacity: 1; } to { opacity: 0; } }
   /* v548 — 느린 회선에서는 가림막이 오래 남는다. 그때만 아주 옅은 점 3개가 떠서 '멈춘 화면'으로 보이지 않게. */
   #rk-boot-veil .rk-boot-wait {
     position: absolute; left: 50%; top: 57%; transform: translate(-50%, -50%);
@@ -11129,6 +11274,12 @@
     #shop-search-cta, #below-toggle, #main-call { min-height: 44px; }
     #shop-search-cta, #below-toggle { margin-bottom: 6px !important; }
   }
+  /* v560 — 첫 화면 인사 카드가 3장면이 되면서 아래가 꽉 끼지 않게
+     [앱 사용방법 · 더보기]와 빨간 [대표번호 1599-4984] 사이를 확실히 띄운다 */
+  #below-toggle { margin-bottom: 18px !important; }
+  @media (max-height: 700px) {
+    #below-toggle { margin-bottom: 12px !important; }
+  }
   .shs-card { border-color: #b5e8c8; }
   /* v542 — 검색 시트를 화면에 꽉 차는 확장형 대화면으로 */
   #shop-search-sheet { align-items: flex-end; }
@@ -15764,7 +15915,7 @@
 <noscript><style>body.booting #rk-boot-veil { display: none !important; }</style></noscript>
 </head>
 <body class="booting tv-mode">
-<div id="rk-boot-veil" role="presentation" aria-hidden="true" style="position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;z-index:2147483200;background:#fff6f8"><span class="rk-boot-wait" aria-hidden="true"><i></i><i></i><i></i></span></div>
+<div id="rk-boot-veil" role="presentation" aria-hidden="true" style="position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;z-index:2147483200;background:#fff6f8"><img class="rk-boot-logo" src="assets/logo-boot.png" width="112" height="112" alt="" decoding="async"><span class="rk-boot-wait" aria-hidden="true"><i></i><i></i><i></i></span></div>
 <!-- v548 — 안전장치: 본문 스크립트가 어떤 이유로 멈춰도 첫 화면이 영영 가려져 있지 않게 걷는다.
      문서 읽기가 끝난 뒤에 걷고(덜 만들어진 화면을 보이지 않게), 그래도 안 되면 12초 뒤 무조건 걷는다 -->
 <script>
@@ -15772,10 +15923,20 @@
   function hideVeil() {
     try {
       var v = document.getElementById('rk-boot-veil');
-      if (v) v.style.display = 'none';
-      document.body.classList.remove('booting');
-    } catch (e) {}
+      if (!v) { document.body.classList.remove('booting'); return; }
+      if (v.getAttribute('data-out')) return;
+      v.setAttribute('data-out', '1');
+      /* v560 — 네모 박스가 튀지 않게 아주 짧게 자리를 바꿔 걷는다(아래 화면은 이미 완성) */
+      v.style.animation = 'rkBootOut .16s ease forwards';
+      setTimeout(function () {
+        try { v.style.display = 'none'; } catch (e2) {}
+        try { document.body.classList.remove('booting'); } catch (e3) {}
+      }, 170);
+    } catch (e) {
+      try { document.body.classList.remove('booting'); } catch (e4) {}
+    }
   }
+  window._rkBootHide = hideVeil;
   setTimeout(function () {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(hideVeil, 400); });
     else setTimeout(hideVeil, 400);
@@ -16238,7 +16399,7 @@
 </script>
 
 <header class="top">
-    <h1 class="sign" aria-label="말로·사진으로 모두 다한다 — 분석과 검색·위치기반까지 — 렉카연대와 함께 1599-4984"><span class="sign-track" aria-hidden="true"><span class="sign-text">&nbsp;&nbsp;말로·사진으로 모두 다한다&nbsp;&nbsp;&nbsp;&nbsp;분석과 검색·위치기반까지&nbsp;&nbsp;&nbsp;&nbsp;<span class="sign-hl">렉카연대와 함께 1599-4984</span>&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="sign-text" aria-hidden="true">&nbsp;&nbsp;말로·사진으로 모두 다한다&nbsp;&nbsp;&nbsp;&nbsp;분석과 검색·위치기반까지&nbsp;&nbsp;&nbsp;&nbsp;<span class="sign-hl">렉카연대와 함께 1599-4984</span>&nbsp;&nbsp;&nbsp;&nbsp;</span></span></h1>
+    <h1 class="sign" aria-label="레키와 말로·사진으로 모두 다한다 — 레키와 분석·검색·위치기반까지 — 렉카연대 1599-4984 · 레키와 함께"><span class="sign-track" aria-hidden="true"><span class="sign-text">&nbsp;&nbsp;레키와 말로·사진으로 모두 다한다&nbsp;&nbsp;&nbsp;&nbsp;레키와 분석·검색·위치기반까지&nbsp;&nbsp;&nbsp;&nbsp;<span class="sign-hl">렉카연대 1599-4984 · 레키와 함께</span>&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="sign-text" aria-hidden="true">&nbsp;&nbsp;레키와 말로·사진으로 모두 다한다&nbsp;&nbsp;&nbsp;&nbsp;레키와 분석·검색·위치기반까지&nbsp;&nbsp;&nbsp;&nbsp;<span class="sign-hl">렉카연대 1599-4984 · 레키와 함께</span>&nbsp;&nbsp;&nbsp;&nbsp;</span></span></h1>
   </header>
 
   
@@ -16676,7 +16837,7 @@
     <div class="center-spacer" aria-hidden="true"></div>
 
     <div class="log" id="v-log" aria-live="polite">
-      <div class="bub ai hello"><div class="hello-rot"><div class="hello-pane on center"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div></div></div>
+      <div class="bub ai hello"><div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-pane on" data-ms="4200"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div><div class="hello-pane center" data-ms="4200" aria-hidden="true"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane center" data-ms="5400" aria-hidden="true"><span class="hello-rekki"><span class="hello-rekki-ava"><span class="hello-rekki-wind" aria-hidden="true"></span><span class="hello-rekki-flash" aria-hidden="true"></span><img class="hello-rekki-img" src="assets/rekki-mascot.png" width="320" height="320" alt="" decoding="async"></span><span class="hello-line hello-rekki-tx">렉카연대 레키와 함께 하세요~~</span></span></div></div></div>
     </div>
 
     <!-- ══ v548 — 채팅 줄풍선 글자 크기: 작게 14 · 보통 17 · 크게 20 (사람마다 보이는 크기가 달라서 고를 수 있게).
@@ -16883,6 +17044,21 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v560-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#fff5f5;border:1.5px solid #fca5a5;">
+            <b style="font-size:13.5px;color:#b91c1c;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v560)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>첫 화면 3장면</b> — 첫 화면 가운데 흰 상자가 세 장면을 번갈아 보여 줍니다. ① <b>무엇을 도와 드릴까요?</b> / 음성이나 카메라로 궁금한 점을 물어보세요 ② <b>필요한 순간, 당신과 일상 속으로</b> ③ <b>렉카연대 레키와 함께 하세요~~</b></li>
+              <li><b>레키 등장</b> — 3장면에서 레키가 상자 왼쪽 밖에서 바퀴를 굴리며 <b>쌩~ 달려와</b> 살짝 기울었다가 브레이크 반동으로 앞이 들썩이며 섭니다. 뒤로 <b>파란 바람선</b>이 스쳐 지나가고, 멈추는 순간 지붕 <b>경광등이 주황빛으로 팟!</b> 하고 반짝인 뒤 반갑게 흔들립니다.</li>
+              <li><b>상자 높이 고정</b> — 세 장면이 바뀌어도 흰 상자 높이가 그대로라 아래 [위치기반]·[전국 CCTV]·[실시간 반응형] 버튼이 위아래로 출렁이지 않습니다.</li>
+              <li><b>레키를 누르면 음성 대화</b> — 첫 화면 흰 상자(레키)를 누르면 <b>바로 음성 대화</b>가 열립니다. 화면이 가려지면 장면 넘김도 잠시 멈춥니다.</li>
+              <li><b>첫 화면 아래 간격</b> — 인사 상자 높이를 줄여 [앱 사용방법 · 더보기]와 빨간 [대표번호 1599-4984] 사이를 넓게 띄웠습니다. 393px 폰에서 스크롤 없이 한 화면에 들어오고, 두 상자가 겹치지 않습니다.</li>
+              <li><b>시작할 때 로고</b> — 앱을 열면 분홍 배경 가운데에 <b>둥근 로고</b>만 뜨고, 첫 화면이 다 준비되면 부드럽게 바뀝니다. 로고 주변에 흰 네모 상자가 비치던 잔상을 없앴습니다.</li>
+              <li><b>위 전광판</b> — 문구를 <b>레키와 함께</b> 톤으로 맞췄습니다. <b>렉카연대 1599-4984 · 레키와 함께</b></li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v559-block">
           <div style="padding:12px 13px;border-radius:12px;background:#fff5f5;border:1.5px solid #fca5a5;">
@@ -24562,17 +24738,57 @@ function deleteBub(btn) {
     else if (!log.querySelector('.bub.ai.hello')) helloStop();
   }, 190);
 }
-/* ── 첫 인사 카드 — 두 문구를 4초마다 부드럽게 번갈아 안내 ── */
-var HELLO_HTML = '<div class="hello-rot"><div class="hello-pane on center"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane" aria-hidden="true"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div></div>';
+/* ── 첫 인사 카드 — 세 장면(안내 → 감성 → 레키)을 번갈아 안내 ──
+   v560 — 1) 무엇을 도와 드릴까요? / 음성·카메라 안내  2) 필요한 순간, 당신과 일상 속으로
+          3) 레키가 박스 밖에서 쌩~ 달려와 경광등을 팟! 켜고 함께 인사 */
+var HELLO_HTML = '<div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-pane on" data-ms="4200"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div><div class="hello-pane center" data-ms="4200" aria-hidden="true"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane center" data-ms="5400" aria-hidden="true"><span class="hello-rekki"><span class="hello-rekki-ava"><span class="hello-rekki-wind" aria-hidden="true"></span><span class="hello-rekki-flash" aria-hidden="true"></span><img class="hello-rekki-img" src="assets/rekki-mascot.png" width="320" height="320" alt="" decoding="async"></span><span class="hello-line hello-rekki-tx">렉카연대 레키와 함께 하세요~~</span></span></div></div>';
 var helloTimer = 0, helloIdx = 0, helloResizeT = 0;
 
 function helloRot() { return document.querySelector('.bub.ai.hello .hello-rot'); }
 
-/* 인사 카드 높이는 CSS 그리드가 가장 긴 문구에 맞춰 잡는다 — JS는 예전에 박아 둔 높이만 지운다 (#22532) */
+/* v560 — 카드 높이는 가장 큰 장면에 맞춰 한 번 재서 --hello-h 에 넣는다.
+   장면이 바뀌어도 높이가 그대로라 아래 [위치기반]·[전국 CCTV] 버튼이 출렁이지 않고,
+   넘치는 그림은 카드의 overflow: hidden 이 잘라 낸다(레키가 밖에서 달려오는 연출). */
 function helloFit() {
   var rot = helloRot();
   if (!rot) return;
+  var card = rot.parentNode;
+  /* 애니메이션(transform)이 켜져 있으면 그림자·움직임까지 높이에 섮여 상자가 부풀어 오르므로,
+     재는 동안만 애니메이션·변형을 꺼 둔다 */
+  var froze = false;
+  try { if (card && card.classList) { card.classList.add('rf-hfit'); froze = true; } } catch (e0) {}
+  rot.style.height = 'auto';
+  var h = 0, panes = rot.querySelectorAll('.hello-pane'), i;
+  for (i = 0; i < panes.length; i++) {
+    var ph = panes[i].getBoundingClientRect().height;
+    if (ph > h) h = ph;
+  }
+  var rh = rot.getBoundingClientRect().height;
+  if (rh > h) h = rh;
   rot.style.height = '';
+  if (froze) { try { card.classList.remove('rf-hfit'); } catch (e1) {} }
+  h = Math.ceil(h);
+  if (h > 0 && card && card.style && card.style.setProperty) card.style.setProperty('--hello-h', h + 'px');
+  /* 레키 그림은 CSS 로 높이를 정해 두어 그림이 늦게 와도 칸이 흐들리지 않는다 — 그래도 한 번 더 맞춘다 */
+  var im = rot.querySelector('.hello-rekki-img');
+  if (im && !im.complete) {
+    im.onload = function () { im.onload = null; helloFit(); };
+  }
+}
+
+/* v560 — 글꼴·줄바꿈이 늦게 정해지는 폰(360px대)에서도 상자 높이를 한 번 더 맞춘다 */
+function helloFitLater() {
+  setTimeout(function () { try { helloFit(); } catch (e) {} }, 300);
+  setTimeout(function () { try { helloFit(); } catch (e) {} }, 1200);
+}
+
+/* 장면마다 머무는 시간이 달라 setInterval 대신 다음 장면까지의 시간을 그때그때 다시 잡는다 */
+function helloDelay() {
+  var rot = helloRot();
+  if (!rot) return 4000;
+  var pane = rot.querySelectorAll('.hello-pane')[helloIdx];
+  var ms = pane ? parseInt(pane.getAttribute('data-ms'), 10) : 0;
+  return (ms && ms > 1000) ? ms : 4000;
 }
 
 function helloSwap() {
@@ -24587,18 +24803,43 @@ function helloSwap() {
   }
 }
 
+function helloTick() {
+  helloSwap();
+  helloTimer = setTimeout(helloTick, helloDelay());
+}
+
 function helloStart() {
   var rot = helloRot();
   if (!rot) return;
   helloFit();
-  if (!rot.onclick) rot.onclick = function () { helloStop(); };   /* 카드를 누르면 바로 멈춘다 */
+  if (!rot.onclick) rot.onclick = helloTap;   /* 카드를 누르면 레키와 바로 음성 대화 */
   if (helloTimer) return;
-  helloTimer = setInterval(helloSwap, 4000);
+  helloTimer = setTimeout(helloTick, helloDelay());
 }
 
 function helloStop() {
-  if (helloTimer) { clearInterval(helloTimer); helloTimer = 0; }
+  if (helloTimer) { clearTimeout(helloTimer); helloTimer = 0; }
 }
+
+/* v560 — 첫 화면 인사 카드(레키)를 누르면 바로 음성 대화로 들어간다.
+   앱의 기존 음성 진입(startListening → rkRtStart)을 그대로 쓰므로 마이크·모드 처리가 같다. */
+function helloTap(ev) {
+  try { if (ev && ev.preventDefault) ev.preventDefault(); if (ev && ev.stopPropagation) ev.stopPropagation(); } catch (e0) {}
+  helloStop();
+  try { if (typeof startListening === 'function') { startListening(); return; } } catch (e1) {}
+  try { var b = document.getElementById('rk-talk-bar'); if (b) b.click(); } catch (e2) {}
+}
+
+/* 화면이 가려지면 장면 넘김을 멈추고, 돌아오면 다시 넘긴다 */
+document.addEventListener('visibilitychange', function () {
+  try {
+    if (document.hidden) { helloStop(); return; }
+    var rot = helloRot();
+    if (!rot || !rot.getClientRects().length) return;                  /* 대화·모드 창에 가려 보이지 않으면 그대로 */
+    if (document.body.classList.contains('chatting')) return;
+    helloStart();
+  } catch (e) {}
+});
 
 window.addEventListener('resize', function () {
   if (helloResizeT) clearTimeout(helloResizeT);
@@ -24607,9 +24848,10 @@ window.addEventListener('resize', function () {
 
 (function helloInit() {
   helloStart();
+  helloFitLater();
   try {
     if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
-      document.fonts.ready.then(function () { helloFit(); }).catch(function () {});
+      document.fonts.ready.then(function () { helloFit(); helloFitLater(); }).catch(function () {});
     }
   } catch (e) {}
   var inp = document.getElementById('v-input');
@@ -44083,8 +44325,9 @@ var rkBootDone = false;
 function rkBootReveal() {
   if (rkBootDone) return;
   rkBootDone = true;
+  try { if (window._rkBootHide) { window._rkBootHide(); return; } } catch (eV) {}
   try { var bv = document.getElementById('rk-boot-veil'); if (bv) bv.style.display = 'none'; }
-  catch (eV) {}
+  catch (eV2) {}
   try { document.body.classList.remove('booting'); } catch (e) {}
 }
 function rkBootImg(url, ms) {
