@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
+<!-- 렉카연대 24시 고객 앱 — v548 (2026-12-13)
+     · 실행 로고 잔상 제거: 첫 화면이 다 준비된 다음 한 번에 표시(그 전에는 브랜드 배경 한 장)
+     · 모드 선택 즉시 듣기 · 전화 자동연결 문구 일치 · 복원된 대화의 이모지 정리 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>렉카연대 긴급출동 서비스</title>
@@ -3068,6 +3071,21 @@
   /* v62 — 첫 화면이 자리를 잡기 전에는 무대를 그리지 않고, 준비되면 부드럽게 페이드인.
      날씨·계절 클래스가 붙는 순간 옷이 확 바뀌며 '탁' 튀던 깜빡임도 함께 사라진다. */
   body.booting .love-stage { opacity: 0; visibility: hidden; }
+  /* v548 — 앱을 열면 첫 화면이 다 준비된 다음에 '한 번에' 보인다.
+     4.3MB HTML·CSS·JS 를 읽는 동안 빈 카드·50% 볼륨·회색 영상칸이 위에서부터 하나씩
+     그려지고, 그 위로 폰의 시작 화면(로고)이 겹쳐 지면서 화면 전체가 반투명 잔상처럼
+     비쳐 보였다. 준비가 끝나기 전에는 불투명한 브랜드 배경 한 장(#rk-boot-veil)만 보이고,
+     준비되는 순간 그 한 장이 걷히며 완성된 첫 화면이 한 번에 나타난다(페이드 없음). */
+  #rk-boot-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483200;
+    background-color: #fff6f8;
+    background-image:
+      radial-gradient(120% 60% at 50% 0%, rgba(244, 114, 182, .16) 0%, rgba(244, 114, 182, 0) 62%),
+      linear-gradient(180deg, #fff6f8 0%, #fdebf1 100%);
+  }
+  body:not(.booting) #rk-boot-veil { display: none; }
   /* 2026-12-07 사장님 지시(#21883·#21895) — 남녀 모두 우산, 비 | 눈 다 맞지 않게 큼직하게 */
   .love-wrap .acc-umb { left: -9px; bottom: 15px; width: 40px; height: 30px; }
   .love-wrap .acc-hat { left: 0; bottom: 18px; width: 22px; height: 9px; }
@@ -15374,8 +15392,12 @@
     box-shadow: 0 -6px 14px rgba(15, 23, 42, .08);
   }
 </style>
+<noscript><style>body.booting #rk-boot-veil { display: none !important; }</style></noscript>
 </head>
 <body class="booting tv-mode">
+<div id="rk-boot-veil" role="presentation" aria-hidden="true" style="position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;z-index:2147483200;background:#fff6f8"></div>
+<!-- v548 — 안전장치: 본문 스크립트가 어떤 이유로 멈춰도 첫 화면이 영영 가려져 있지 않게 3초 뒤 무조건 걷는다 -->
+<script>setTimeout(function(){try{document.body.classList.remove('booting');var v=document.getElementById('rk-boot-veil');if(v)v.style.display='none';}catch(e){}},3000);</script>
 <svg id="rk-ico-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
 <symbol id="i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <path d="M3.6 16.7v-4.2c0-1.4.5-2.7 1.4-3.7l1.6-1.8a3.2 3.2 0 0 1 2.4-1.1h6a3.2 3.2 0 0 1 2.4 1.1l1.6 1.8c.9 1 1.4 2.3 1.4 3.7v4.2" fill="currentColor" fill-opacity=".14"/>
@@ -16254,7 +16276,7 @@
           <span class="rk-vvol-ic" style="margin:0 1px 0 2px;color:#0284c7;" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/><path d="M18.5 5.5l1.4-1.4c1.5 1.5 1.5 4.3 0 5.8l-1.4-1.4c.7-.8.7-2.2 0-3z" fill="#f59e0b"/></svg></span>
           <span class="rk-vvol-wave" id="rk-vvol-wave" aria-hidden="true"><i style="height:7px"></i><i style="height:10px"></i><i style="height:13px"></i><i style="height:10px"></i><i style="height:7px"></i></span>
           <button type="button" class="tv-vbtn" id="rk-vvol-dn" onclick="rkVoiceVolStep(-1)" aria-label="음성 안내 볼륨 줄이기">−</button>
-          <span class="tv-pct" id="rk-vvol-pct" aria-hidden="true">50%</span>
+          <span class="tv-pct" id="rk-vvol-pct" aria-hidden="true">100%</span>
           <button type="button" class="tv-vbtn" id="rk-vvol-up" onclick="rkVoiceVolStep(1)" aria-label="음성 안내 볼륨 키우기">+</button>
         </div>
         </div>
@@ -16400,6 +16422,18 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v548-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
+            <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v548)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>앱을 열면 첫 화면이 한 번에</b> — 예전에는 화면이 위에서부터 하나씩 그려지며 잠깐 반투명 잔상처럼 비쳤습니다. 이제는 첫 화면이 다 준비된 다음 <b>한 번에</b> 나타나고, 그 전까지는 앱 배경색만 보입니다.</li>
+              <li><b>모드를 고르면 바로 듣기</b> — 일상모드 · 견인차모드를 고르면 인사말이 끝나기를 기다리지 않고 <b>곧바로 마이크가 켜지고 "듣고 있어요"</b>로 바뀝니다. 한 번 더 누를 필요가 없습니다.</li>
+              <li><b>전화 안내 문구 통일</b> — 번호를 알아듣고 자동으로 전화를 거는 경우 답변도 <b>"바로 전화를 겁니다."</b>로 같게 맞췄습니다.</li>
+              <li><b>저장된 대화 정리</b> — 앱을 다시 열었을 때 예전 대화가 복원되어도 그림문자(이모지)가 남지 않습니다.</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v547-block">
           <div id="v547-help" style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
@@ -42746,16 +42780,53 @@ function wxHeroBegin() {
   } catch (e) {}
 }
 
-/* v62 — 첫 화면 준비가 끝나면 무대를 페이드인. 날씨가 늦거나 실패해도 1.2초 뒤에는 보여 준다 */
+/* ══ v548 — 앱 실행 첫 화면을 '한 번에' 보여 준다 ══
+   예전에는 스크립트가 다 읽히기 전에 위에서부터 차례로 그려져(빈 카드 · 50% 볼륨 · 회색
+   영상칸) 폰의 시작 화면 로고가 사라질 때 그 조각들이 반투명 잔상처럼 비쳤다.
+   이제 body.booting 동안에는 첫 화면 위를 브랜드 배경(#rk-boot-veil)이 덮고 있다가,
+   아래 시점에 그 가림막을 한 프레임에 걷어 완성된 첫 화면을 통째로 보여 준다.
+     준비 = 문서 준비(DOMContentLoaded) + 로고·영상 포스터 도착 + 두 프레임(레이아웃 확정)
+   이미지가 늦거나 실패해도 0.9초, 그래도 늦으면 1.8초에 반드시 보여 준다(빈 화면 방지). */
 var rkBootDone = false;
 function rkBootReveal() {
   if (rkBootDone) return;
   rkBootDone = true;
+  try { var bv = document.getElementById('rk-boot-veil'); if (bv) bv.style.display = 'none'; }
+  catch (eV) {}
   try { document.body.classList.remove('booting'); } catch (e) {}
 }
+function rkBootImg(url, ms) {
+  return new Promise(function (res) {
+    var done = false, im = new Image();
+    function fin() {
+      if (done) return;
+      done = true;
+      try { im.onload = im.onerror = null; } catch (e) {}
+      res(true);
+    }
+    try {
+      im.onload = fin; im.onerror = fin; im.src = url;
+      if (im.complete) fin();
+    } catch (e) { fin(); }
+    setTimeout(fin, ms || 900);
+  });
+}
+function rkBootReady() {
+  try { requestAnimationFrame(function () { requestAnimationFrame(rkBootReveal); }); }
+  catch (e) { rkBootReveal(); }
+}
+function rkBootStart() {
+  try {
+    Promise.all([
+      rkBootImg('assets/logo-orb.png', 900),
+      rkBootImg('assets/tv-poster-night.jpg', 900)
+    ]).then(rkBootReady).catch(rkBootReady);
+  } catch (e) { rkBootReady(); }
+}
 try {
-  requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(rkBootReveal, 900); }); });
-  setTimeout(rkBootReveal, 2200);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rkBootStart);
+  else rkBootStart();
+  setTimeout(rkBootReveal, 1800);   /* 어떤 경우에도 1.8초 뒤에는 보여 준다 */
 } catch (e) {}
 
 /* 창 크기가 바뀌면 캔버스를 다시 맞춘다 */
@@ -48071,7 +48142,7 @@ function rkTelOpenTo(num) {
       d.className = 'bub ai';
       var tx = document.createElement('span');
       tx.className = 'bub-tx';
-      tx.textContent = (chk.fixed ? ('010-' + digits.slice(3) + ' 로 알아들었습니다. ') : '') + label + ' — 맞으면 아래 버튼을 눌러 전화해 주세요.';
+      tx.textContent = (chk.fixed ? ('010-' + digits.slice(3) + ' 로 알아들었습니다. ') : '') + label + ' — 바로 전화를 겁니다.';
       d.appendChild(tx);
       var a = document.createElement('a');
       a.className = 'bub-act';
@@ -51713,6 +51784,9 @@ updateReportPreview();
           txt = String(b._fullText || b.innerText || b.textContent || '').trim();
         }
         if (!txt || (typeof rkIsLoadingText === 'function' && rkIsLoadingText(txt))) continue;
+        /* v548 — v546 까지 저장된 말풍선의 그림문자(이모지)는 저장 단계에서 정리 */
+        if (typeof rkEmojiStrip === 'function') txt = rkEmojiStrip(txt).trim();
+        if (!txt) continue;
         items.push({ k: kind, t: txt.slice(0, 1200), ts: b._ts || '' });
       }
       if (items.length > 30) items = items.slice(items.length - 30);
@@ -51732,6 +51806,9 @@ updateReportPreview();
       for (var i = 0; i < parsed.items.length; i++) {
         var it = parsed.items[i];
         if (!it || !it.t) continue;
+        /* v548 — 이전 버전이 저장해 둔 말풍선의 이모지도 화면에 복원될 때 정리한다 */
+        if (typeof rkEmojiStrip === 'function') it.t = rkEmojiStrip(it.t).trim();
+        if (!it.t) continue;
         var d = document.createElement('div');
         d.className = 'bub ' + (it.k === 'me' ? 'me' : 'ai') + ' rk-restored';
         if (it.ts) d._ts = it.ts;
@@ -67809,9 +67886,10 @@ function rkModePanelPick(ev, m) {
   try { if (ev) { ev.stopPropagation(); ev.preventDefault(); } } catch (e) {}
   rkModeSet(m, true);
   rkModePanelClose();
+  /* v548 — 고르자마자 듣기부터: 인사(음성)가 끝나기를 기다리지 않고 마이크·음성 대화를 먼저 연다 */
+  try { rkModeStartVoice(); } catch (eV0) {}
   try { rkModeSayHello(m); } catch (eHi) {}       /* v538(#66945) — 침묵 대신 짧은 인사 */
   try { setToast((m === 'tow' ? ' ' : ' ') + RK_MODE_HELLO[(m === 'tow') ? 'tow' : 'daily']); } catch (e1) {}
-  rkModeStartVoice();
   return false;
 }
 function rkModePanelGo() {
@@ -67826,9 +67904,18 @@ function rkModePanelGo() {
 function rkModeStartVoice() {
   try {
     if (typeof rkRtActive !== 'undefined' && rkRtActive) return true;
+    /* v548 — 고른 즉시 '듣고 있어요'로 보여 준다(한 번 더 누를 필요 없음) */
+    try { if (typeof vsState === 'function') vsState('듣고 있어요… 말씀하세요', true); } catch (eVs0) {}
+    try {
+      var viNow = document.getElementById('v-input');
+      if (viNow && !String(viNow.value || '').replace(/\s/g, '')) viNow.value = ' 바로 듣고 있어요…';
+    } catch (eIn0) {}
+    try { setToast(' 말씀 듣고 있어요…'); } catch (eT0) {}
     if (typeof rkHfOn !== 'undefined' && rkHfOn) { try { startListening(); } catch (e0) {} return true; }
     if (typeof rkHfToggle === 'function') { try { rkHfToggle(); } catch (e1) {} }
     else { try { startListening(); } catch (e2) {} }
+    /* v548 — 예전 1.6초 폴백은 너무 늦었다(그동안 무반응처럼 보였다). 0.5초로 줄여
+       실시간 연결이 막힌 경우에도 곧바로 일반 듣기로 '듣는 상태'를 만든다. */
     setTimeout(function () {
       try {
         var live = (typeof rkRtActive !== 'undefined' && rkRtActive);
@@ -67837,9 +67924,10 @@ function rkModeStartVoice() {
         if (!live && !hf && !conn) {
           try { if (typeof rkHfSet === 'function') rkHfSet(true); } catch (e3) {}
           try { startListening(); } catch (e4) {}
+          try { if (typeof vsState === 'function') vsState('듣고 있어요… 말씀하세요', true); } catch (eVs1) {}
         }
       } catch (e5) {}
-    }, 1600);
+    }, 500);
   } catch (e) {}
   return true;
 }
