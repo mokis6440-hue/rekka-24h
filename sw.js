@@ -1,6 +1,6 @@
 /* 렉카연대 24시 — 홈 화면 앱(PWA) 서비스 워커
    캐시 | 네트워크 어느 쪽이 실패해도 페이지는 그대로 열리도록 모든 단계에서 예외를 삼킨다. */
-var CACHE = 'rekka-24h-v549';
+var CACHE = 'rekka-24h-v550';
 var CORE = ['./', './index.html', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './manifest.webmanifest'];
 /* v547 — 캐시도 없고 네트워크도 끊겼을 때 보여 주는 안내 화면(흰 화면 대신) */
 var OFFLINE_HTML = '<!doctype html><html lang="ko"><head><meta charset="utf-8">'
@@ -26,7 +26,7 @@ var OFFLINE_HTML = '<!doctype html><html lang="ko"><head><meta charset="utf-8">'
   + '<path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span>'
   + '<h1>잠시 연결이 원활하지 않습니다</h1>'
   + '<p>전파가 약하거나 인터넷이 잠깐 끊겼습니다.<br>아래 [다시 시도]를 눌러 주세요.</p>'
-  + '<a href="./?v=549" onclick="location.reload();return false;">다시 시도</a>'
+  + '<a href="./?v=550" onclick="location.reload();return false;">다시 시도</a>'
   + '<div class="tel">긴급출동 1599-4984</div>'
   + '</div></body></html>';
 

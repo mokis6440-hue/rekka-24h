@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v549 (2026-12-13)
-     · 말로 전화걸기 인식 칸: 예시가 타자 치듯 돌아가는 움직이는 안내(칸을 누르면 즉시 멈춤)
-     · 내 폰 연락처 불러오기: 누르면 바로 폰 연락처 선택 창 · 안내 한 줄 · 연락처 액세스 안내 시트
-     · 라디오: 한국 가요 5곳을 7080 바로 다음으로 올리고 제목을 한글 중심으로 -->
+<!-- 렉카연대 24시 고객 앱 — v550 (2026-12-13)
+     · 음성 볼륨 막대를 빨간색(로즈) 계열로 — 채움·손잡이·스피커·퍼센트
+     · 맨 오른쪽 100% 옆에 소리 크기만큼 뛰는 빨간 미니 파장(4개 막대) — 0% 면 멈춤, OFF 면 숨김
+     · 첫 화면·채팅·글쓰기(키보드)·음성 전체화면 네 곳 같은 모양 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>렉카연대 긴급출동 서비스</title>
@@ -3104,6 +3104,9 @@
   @keyframes rkBootWaitIn { from { opacity: 0; } to { opacity: .95; } }
   @keyframes rkBootDot { 0%, 100% { transform: scale(.72); opacity: .45; } 45% { transform: scale(1.08); opacity: 1; } }
   /* v548 — 가로 한 줄 음성 볼륨(0 · 50 · 100). 말로 다한다 막대 바로 아래·입력창 바로 위 */
+  /* v550 — 사장님 지시(2026-12-13 15:06): 파란 막대를 빨간색(로즈) 계열로 바꾸고,
+     맨 오른쪽 100% 숫자 옆에 '소리가 켜져 있다'를 보여 주는 빨간 미니 파장(막대 4개)을 붙인다.
+     금색·갈색 계열은 쓰지 않는다. 글씨체·줄 수·자리·넘침 없음 규칙은 v548 그대로 둔다. */
   .rk-vol-row {
     display: flex;
     align-items: center;
@@ -3113,11 +3116,11 @@
     padding: clamp(5px, 1.4vw, 7px) clamp(9px, 2.8vw, 12px) clamp(4px, 1.2vw, 6px);
     border-radius: 13px;
     background-color: #fff;
-    background-image: linear-gradient(#fff, #f8fcff);
-    border: 1.4px solid #dbeafe;
-    box-shadow: 0 2px 8px rgba(2, 132, 199, .07);
+    background-image: linear-gradient(#fff, #fff7f8);
+    border: 1.4px solid #f9d3da;
+    box-shadow: 0 2px 8px rgba(225, 29, 72, .08);
   }
-  .rk-vol-row .rk-vol-ic { flex: 0 0 auto; width: clamp(14px, 4vw, 17px); height: clamp(14px, 4vw, 17px); color: #0284c7; display: block; }
+  .rk-vol-row .rk-vol-ic { flex: 0 0 auto; width: clamp(14px, 4vw, 17px); height: clamp(14px, 4vw, 17px); color: #e11d48; display: block; }
   .rk-vol-row .rk-vol-mid { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .rk-vol-row .rk-vol-range {
     -webkit-appearance: none;
@@ -3133,12 +3136,12 @@
   .rk-vol-row .rk-vol-range::-webkit-slider-runnable-track {
     height: clamp(5px, 1.6vw, 7px);
     border-radius: 999px;
-    background: linear-gradient(90deg, #38bdf8 0%, #0284c7 var(--rk-vol-fill, 100%), #e2e8f0 var(--rk-vol-fill, 100%), #e2e8f0 100%);
+    background: linear-gradient(90deg, #fb7185 0%, #e11d48 calc(var(--rk-vol-fill, 100%) * 0.62), #e11d48 var(--rk-vol-fill, 100%), #f7dfe4 var(--rk-vol-fill, 100%), #f7dfe4 100%);
   }
   .rk-vol-row .rk-vol-range::-moz-range-track {
     height: 6px;
     border-radius: 999px;
-    background: linear-gradient(90deg, #38bdf8 0%, #0284c7 var(--rk-vol-fill, 100%), #e2e8f0 var(--rk-vol-fill, 100%), #e2e8f0 100%);
+    background: linear-gradient(90deg, #fb7185 0%, #e11d48 calc(var(--rk-vol-fill, 100%) * 0.62), #e11d48 var(--rk-vol-fill, 100%), #f7dfe4 var(--rk-vol-fill, 100%), #f7dfe4 100%);
   }
   .rk-vol-row .rk-vol-range::-webkit-slider-thumb {
     -webkit-appearance: none;
@@ -3147,25 +3150,58 @@
     margin-top: -5px;
     border-radius: 50%;
     background-color: #fff;
-    border: 2.5px solid #0ea5e9;
-    box-shadow: 0 1px 5px rgba(2, 132, 199, .38);
+    border: 2.5px solid #e11d48;
+    box-shadow: 0 1px 5px rgba(225, 29, 72, .40);
     cursor: pointer;
   }
   .rk-vol-row .rk-vol-range::-moz-range-thumb {
-    width: 13px; height: 13px; border-radius: 50%; background: #fff; border: 2.5px solid #0ea5e9;
+    width: 13px; height: 13px; border-radius: 50%; background: #fff; border: 2.5px solid #e11d48;
   }
   .rk-vol-row .rk-vol-ticks {
     display: flex; justify-content: space-between;
     padding: 0 1px;
-    font-size: clamp(7.5px, 2.3vw, 9px); font-weight: 800; color: #94a3b8; line-height: 1; pointer-events: none;
+    font-size: clamp(7.5px, 2.3vw, 9px); font-weight: 800; color: #b08e97; line-height: 1; pointer-events: none;
   }
   .rk-vol-row .rk-vol-ticks i { font-style: normal; }
+  /* v550 — 오른쪽 100% 자리: [빨간 미니 파장][100%]. 파장은 소리 크기에 맞춰 뛴다. */
   .rk-vol-row .rk-vol-pct {
-    flex: 0 0 auto; min-width: clamp(34px, 10vw, 44px); text-align: right;
-    font-size: clamp(11px, 3.1vw, 13px); font-weight: 900; color: #0369a1; letter-spacing: -.3px;
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px;
+    min-width: clamp(40px, 12.2vw, 52px); text-align: right;
+    font-size: clamp(11px, 3.1vw, 13px); font-weight: 900; color: #e11d48; letter-spacing: -.3px;
   }
-  .rk-vol-row.muted .rk-vol-pct { color: #b91c1c; }
-  .rk-vol-row.muted .rk-vol-range { background: linear-gradient(90deg, #fecaca 0%, #ef4444 100%); }
+  .rk-vol-row .rk-vol-pctv { font-style: normal; }
+  .rk-vol-row .rk-vol-wave-mini {
+    flex: 0 0 auto; display: inline-flex; align-items: flex-end; justify-content: center;
+    gap: 1.5px; width: clamp(13px, 3.8vw, 16px); height: clamp(12px, 3.4vw, 15px);
+    --rk-vol-amp: 1;
+  }
+  .rk-vol-row .rk-vol-wave-mini b {
+    display: block; width: 2.5px; border-radius: 1px;
+    transform-origin: 50% 100%;
+    transform: scaleY(calc(.45 * var(--rk-vol-amp, 1)));
+    animation: rkVolMiniWave 1.05s ease-in-out infinite;
+  }
+  .rk-vol-row .rk-vol-wave-mini b:nth-child(1) { height: 54%; background: #fb7185; animation-duration: .86s; animation-delay: 0s; }
+  .rk-vol-row .rk-vol-wave-mini b:nth-child(2) { height: 80%; background: #f43f5e; animation-duration: 1.06s; animation-delay: .22s; }
+  .rk-vol-row .rk-vol-wave-mini b:nth-child(3) { height: 100%; background: #e11d48; animation-duration: .94s; animation-delay: .12s; }
+  .rk-vol-row .rk-vol-wave-mini b:nth-child(4) { height: 68%; background: #f43f5e; animation-duration: 1.16s; animation-delay: .34s; }
+  @keyframes rkVolMiniWave {
+    0%, 100% { transform: scaleY(calc(.45 * var(--rk-vol-amp, 1))); }
+    50% { transform: scaleY(calc(1 * var(--rk-vol-amp, 1))); }
+  }
+  /* 소리 0% — 파장은 멈추고 납작하게(숨 쉬지 않는다) */
+  .rk-vol-row.zero .rk-vol-wave-mini b { animation: none; transform: scaleY(.16); opacity: .42; }
+  /* 음소거(OFF) — 파장은 아예 보이지 않는다 */
+  .rk-vol-row.muted .rk-vol-wave-mini { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .rk-vol-row .rk-vol-wave-mini b { animation: none; transform: scaleY(calc(.8 * var(--rk-vol-amp, 1))); }
+  }
+  .rk-vol-row.muted .rk-vol-pct { color: #94a3b8; }
+  .rk-vol-row.muted .rk-vol-ic { color: #cbd5e1; }
+  .rk-vol-row.muted .rk-vol-range::-webkit-slider-runnable-track { background: linear-gradient(90deg, #e2e8f0 0%, #cbd5e1 100%); }
+  .rk-vol-row.muted .rk-vol-range::-moz-range-track { background: linear-gradient(90deg, #e2e8f0 0%, #cbd5e1 100%); }
+  .rk-vol-row.muted .rk-vol-range::-webkit-slider-thumb { border-color: #cbd5e1; box-shadow: 0 1px 4px rgba(100, 116, 139, .18); }
+  .rk-vol-row.muted .rk-vol-range::-moz-range-thumb { border-color: #cbd5e1; }
   /* 2026-12-07 사장님 지시(#21883·#21895) — 남녀 모두 우산, 비 | 눈 다 맞지 않게 큼직하게 */
   .love-wrap .acc-umb { left: -9px; bottom: 15px; width: 40px; height: 30px; }
   .love-wrap .acc-hat { left: 0; bottom: 18px; width: 22px; height: 9px; }
@@ -16443,7 +16479,7 @@
         <input class="rk-vol-range" id="rk-vol-range-main" type="range" min="0" max="100" step="5" value="100" aria-label="음성 안내 볼륨 조절 — 0에서 100퍼센트" oninput="rkVolRowSet(this)" onchange="rkVolRowSet(this)">
         <span class="rk-vol-ticks" aria-hidden="true"><i>0</i><i>50</i><i>100</i></span>
       </div>
-      <span class="rk-vol-pct" id="rk-vol-pct-main" aria-hidden="true">100%</span>
+      <span class="rk-vol-pct" id="rk-vol-pct-main" aria-hidden="true"><i class="rk-vol-wave-mini"><b></b><b></b><b></b><b></b></i><em class="rk-vol-pctv" id="rk-vol-pctv-main">100%</em></span>
     </div>
 
     <div class="ask-box" id="ask-box">
@@ -16553,6 +16589,16 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v550-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#fff5f7;border:1.5px solid #fecdd3;">
+            <b style="font-size:13.5px;color:#be123c;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v550)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>음성 볼륨 막대 — 빨간색 계열</b> — <b>0 · 50 · 100</b> 가로 슬라이더의 채워진 부분·손잡이·스피커 아이콘·퍼센트 숫자를 빨간(로즈) 색으로 바꿨습니다. 첫 화면 · 채팅창 · 키보드(글쓰기) 화면 · 음성 대화 화면 네 곳 모두 같은 색입니다.</li>
+              <li><b>100% 옆 빨간 파장</b> — 맨 오른쪽 퍼센트 숫자 옆에 작은 빨간 막대 4개가 있습니다. 소리가 켜져 있으면 <b>볼륨이 클수록 크게 뛰고</b>, <b>0%면 멈춰 있고</b>, <b>음소거면 보이지 않습니다</b>.</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v549-block">
           <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
@@ -31837,7 +31883,8 @@ function rkVolPctOf(text) {
 function rkVoiceLevel() {
   try {
     var v = parseFloat(localStorage.getItem('rekka_voice_vol'));
-    if (isFinite(v) && v >= 0.05 && v <= 1) return Math.round(v * 100) / 100;
+    /* v550 — 가로 슬라이더의 0%(무음)도 그대로 기억한다(예전엔 0을 버리고 100%로 되돌아갔다) */
+    if (isFinite(v) && v >= 0 && v <= 1) return Math.round(v * 100) / 100;
   } catch (e) {}
   return 1;   /* v547 — 기본 음량 최대(폰 볼륨 100%에서도 작다는 지적) */
 }
@@ -31915,6 +31962,23 @@ function rkVolRowFill(r) {
     r.style.setProperty('--rk-vol-fill', Math.max(0, Math.min(100, v)) + '%');
   } catch (e) {}
 }
+/* v550 — 오른쪽 100% 자리의 빨간 미니 파장: 소리 크기만큼만 뛴다(0% 는 멈춤· OFF 는 숨김) */
+function rkVolPctEl(row) {
+  if (!row || !row.querySelector) return null;
+  return row.querySelector('.rk-vol-pctv') || row.querySelector('.rk-vol-pct');
+}
+function rkVolMiniPaint(row, pct, muted) {
+  try {
+    if (!row) return;
+    var p = Math.max(0, Math.min(100, Number(pct) || 0));
+    var w = row.querySelector('.rk-vol-wave-mini');
+    if (w) w.style.setProperty('--rk-vol-amp', String(0.25 + 0.75 * p / 100));
+    if (row.classList) {
+      row.classList.toggle('muted', !!muted);
+      row.classList.toggle('zero', !muted && !(p > 0));
+    }
+  } catch (e) {}
+}
 function rkVolRowPaint(nv) {
   try {
     var muted = false;
@@ -31928,9 +31992,9 @@ function rkVolRowPaint(nv) {
       var row = rows[i];
       var r = row.querySelector('.rk-vol-range');
       if (r && !row.__voldrag) { r.value = String(pct); rkVolRowFill(r); }
-      var t = row.querySelector('.rk-vol-pct');
+      var t = rkVolPctEl(row);
       if (t) t.textContent = muted ? 'OFF' : pct + '%';
-      if (row.classList) row.classList.toggle('muted', !!muted);
+      rkVolMiniPaint(row, muted ? 0 : pct, muted);
     }
   } catch (e) {}
 }
@@ -31941,8 +32005,9 @@ function rkVolRowSet(el) {
     rkSetVoiceVol(v / 100);       /* 저장 + GainNode + 알약·파장까지 즉시 반영 */
     rkVolRowFill(el);
     var row = el.closest ? el.closest('.rk-vol-row') : null;
-    var t = row ? row.querySelector('.rk-vol-pct') : null;
+    var t = rkVolPctEl(row);
     if (t) t.textContent = Math.round(v) + '%';
+    rkVolMiniPaint(row, v, false);
   } catch (e) {}
 }
 try { window.rkVolRowSet = rkVolRowSet; window.rkVolRowPaint = rkVolRowPaint; } catch (eVR) {}
@@ -71044,7 +71109,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
         <input class="rk-vol-range" id="rk-vol-range-vs" type="range" min="0" max="100" step="5" value="100" aria-label="음성 안내 볼륨 조절 — 0에서 100퍼센트" oninput="rkVolRowSet(this)" onchange="rkVolRowSet(this)">
         <span class="rk-vol-ticks" aria-hidden="true"><i>0</i><i>50</i><i>100</i></span>
       </div>
-      <span class="rk-vol-pct" id="rk-vol-pct-vs" aria-hidden="true">100%</span>
+      <span class="rk-vol-pct" id="rk-vol-pct-vs" aria-hidden="true"><i class="rk-vol-wave-mini"><b></b><b></b><b></b><b></b></i><em class="rk-vol-pctv" id="rk-vol-pctv-vs">100%</em></span>
     </div>
   </div>
 </div>
