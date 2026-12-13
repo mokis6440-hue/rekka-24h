@@ -3090,31 +3090,31 @@
   .rk-vol-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: clamp(6px, 2vw, 9px);
     width: 100%;
     margin: 0 0 7px;
-    padding: 6px 11px 5px;
+    padding: clamp(5px, 1.4vw, 7px) clamp(9px, 2.8vw, 12px) clamp(4px, 1.2vw, 6px);
     border-radius: 13px;
     background-color: #fff;
     background-image: linear-gradient(#fff, #f8fcff);
     border: 1.4px solid #dbeafe;
     box-shadow: 0 2px 8px rgba(2, 132, 199, .07);
   }
-  .rk-vol-row .rk-vol-ic { flex: 0 0 auto; width: 16px; height: 16px; color: #0284c7; display: block; }
+  .rk-vol-row .rk-vol-ic { flex: 0 0 auto; width: clamp(14px, 4vw, 17px); height: clamp(14px, 4vw, 17px); color: #0284c7; display: block; }
   .rk-vol-row .rk-vol-mid { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .rk-vol-row .rk-vol-range {
     -webkit-appearance: none;
     appearance: none;
     display: block;
     width: 100%;
-    height: 16px;
+    height: clamp(14px, 4.2vw, 17px);
     margin: 0;
     border-radius: 999px;
     outline: none;
     background: transparent;
   }
   .rk-vol-row .rk-vol-range::-webkit-slider-runnable-track {
-    height: 6px;
+    height: clamp(5px, 1.6vw, 7px);
     border-radius: 999px;
     background: linear-gradient(90deg, #38bdf8 0%, #0284c7 var(--rk-vol-fill, 100%), #e2e8f0 var(--rk-vol-fill, 100%), #e2e8f0 100%);
   }
@@ -3140,12 +3140,12 @@
   .rk-vol-row .rk-vol-ticks {
     display: flex; justify-content: space-between;
     padding: 0 1px;
-    font-size: 8.5px; font-weight: 800; color: #94a3b8; line-height: 1; pointer-events: none;
+    font-size: clamp(7.5px, 2.3vw, 9px); font-weight: 800; color: #94a3b8; line-height: 1; pointer-events: none;
   }
   .rk-vol-row .rk-vol-ticks i { font-style: normal; }
   .rk-vol-row .rk-vol-pct {
-    flex: 0 0 auto; min-width: 40px; text-align: right;
-    font-size: 12px; font-weight: 900; color: #0369a1; letter-spacing: -.3px;
+    flex: 0 0 auto; min-width: clamp(34px, 10vw, 44px); text-align: right;
+    font-size: clamp(11px, 3.1vw, 13px); font-weight: 900; color: #0369a1; letter-spacing: -.3px;
   }
   .rk-vol-row.muted .rk-vol-pct { color: #b91c1c; }
   .rk-vol-row.muted .rk-vol-range { background: linear-gradient(90deg, #fecaca 0%, #ef4444 100%); }
@@ -16515,6 +16515,7 @@
               <li><b>전화 안내 문구 통일</b> — 번호를 알아듣고 자동으로 전화를 거는 경우 답변도 <b>"바로 전화를 겁니다."</b>로 같게 맞췄습니다.</li>
               <li><b>가로 음성 볼륨 막대</b> — 파란 <b>실시간 반응형 이제 말로 다한다</b> 막대 아래에 <b>0 · 50 · 100</b> 가로 슬라이더가 생겼습니다. 첫 화면 · 채팅창 · 키보드(글쓰기) 화면 · 음성 대화 화면 어디서 밀어도 위 <b>- 100% +</b> 알약과 같은 값으로 바로 맞춰집니다.</li>
               <li><b>채팅 글자 크기 고르기</b> — 채팅창 아래 <b>글자 크기 [작게 · 보통 · 크게]</b> 버튼으로 말풍선 글씨를 바꿉니다(작게 14 · 보통 17 · 크게 20). 고른 값은 이 폰에 기억되어 다음에 열어도 그대로입니다.</li>
+              <li><b>채팅 말풍선 다듬기</b> — 질문 말풍선을 <b>밝은 하늘색</b>으로 바꿔 글씨가 잘 보이게 하고, 지도가 든 카드는 <b>오른쪽 끝까지 꽉 차게</b>(지도 높이도 화면에 맞춰 더 크게), 짧은 질문은 위아래 여백을 줄였습니다. [상황실로 내위치 전송] 버튼도 슬림하게 줄였습니다.</li>
               <li><b>저장된 대화 정리</b> — 앱을 다시 열었을 때 예전 대화가 복원되어도 그림문자(이모지)가 남지 않습니다.</li>
             </ul>
           </div>
@@ -23961,6 +23962,11 @@ function addBub(kind, text) {
   }
   appendBubX(d);                      /* 말풍선 오른쪽 위 개별 삭제() */
   if (loading) { d._loading = 1; d.classList.add('bub-loading'); }
+  /* v548 — 짧은 말풍선(현재위치 등)은 위아래 여백을 줄여 균형 있게 */
+  try {
+    var _plainTxt = (kind === 'ai') ? '' : String(text == null ? '' : text).trim();
+    if (_plainTxt && _plainTxt.length <= 14 && !d.querySelector('img,iframe,.rk-route-map,.bub-map')) d.classList.add('rk-short');
+  } catch (eSh) {}
   log.appendChild(d);
   try { rkQHit(); } catch (e) {}        /* v62 — 새 말풍선이 오면 자동 접기 타이머를 처음부터 */
   while (log.children.length > 14) {
@@ -29270,7 +29276,8 @@ function rkAppendRouteMap(bub, opt) {
       if (pts[i].lng > maxLng) maxLng = pts[i].lng;
     }
     var w = Math.max(260, (bub.clientWidth ? bub.clientWidth - 28 : 300));
-    var h = 196;
+    /* v548 — 지도 높이를 화면 높이에 비례해서(폰마다 다르게) — 196 고정에서 조금 더 시원하게 */
+    var h = Math.round(Math.min(250, Math.max(178, (window.innerHeight || 800) * 0.27)));
     function proj(lat, lng, z) {
       var s = Math.sin(lat * Math.PI / 180);
       var n = Math.pow(2, z) * 256;
@@ -29369,7 +29376,7 @@ function rkAppendRouteMap(bub, opt) {
 
     var wrap = document.createElement('div');
     wrap.className = 'rk-route-map';
-    wrap.style.cssText = 'margin:10px -16px 6px 0;width:calc(100% + 16px);border-radius:14px;overflow:hidden;border:1px solid #cbd5e1;background:#e2e8f0;position:relative;';
+    wrap.style.cssText = 'margin:8px 0 4px;width:100%;border-radius:14px;overflow:hidden;border:1px solid #cbd5e1;background:#e2e8f0;position:relative;';
     wrap.innerHTML = sumHtml
       + '<div class="rk-mapbox" style="position:relative;width:100%;height:' + h + 'px;overflow:hidden;background:#e2e8f0;cursor:zoom-in;">'
       + tileHtml
@@ -29408,6 +29415,8 @@ function rkAppendRouteMap(bub, opt) {
       var row = bub.querySelector('.bub-acts');
       if (row) bub.insertBefore(wrap, row); else bub.appendChild(wrap);
     }
+    /* v548 — 지도가 든 말풍선은 폭을 끝까지 쓰게 표시 */
+    try { bub.classList.add('rk-map-bub'); } catch (eMb) {}
     /* v542 — 경로 지도를 터치하면 전체화면으로 확대, 다시 터치하면 복원 */
     try {
       var mb = wrap.querySelector('.rk-mapbox');
@@ -30440,7 +30449,7 @@ function addBubLoc(lat, lng, acc) {
   var log = document.getElementById('v-log');
   if (!log) return;
   var d = document.createElement('div');
-  d.className = 'bub ai';
+  d.className = 'bub ai rk-map-bub';
   appendBubX(d);
   var head = document.createElement('div');
   var initPlace = (typeof lastPlace !== 'undefined' && lastPlace) ? String(lastPlace).trim() : '';
@@ -30477,7 +30486,7 @@ function addBubLoc(lat, lng, acc) {
         + (nLngL - dL).toFixed(5) + '%2C' + (nLatL - dL).toFixed(5) + '%2C'
         + (nLngL + dL).toFixed(5) + '%2C' + (nLatL + dL).toFixed(5)
         + '&layer=mapnik&marker=' + nLatL.toFixed(5) + '%2C' + nLngL.toFixed(5);
-      ifrL.style.cssText = 'width:100%;height:190px;border:1px solid #cbd5e1;border-radius:12px;margin:8px 0;display:block;background:#e2e8f0;';
+      ifrL.style.cssText = 'width:100%;height:clamp(180px, 27dvh, 250px);border:1px solid #cbd5e1;border-radius:12px;margin:8px 0;display:block;background:#e2e8f0;';
       ifrL.loading = 'lazy';
       ifrL.title = '현재 위치 지도';
       d.appendChild(ifrL);
@@ -71166,16 +71175,16 @@ window.rkAdStatusText = rkAdStatusText;
     flex-wrap: nowrap;
   }
   body.chatting .rk-fs-row { display: flex; }
-  .rk-fs-row .rk-fs-lb { font-size: 10.5px; font-weight: 800; color: #64748b; margin-right: 1px; }
+  .rk-fs-row .rk-fs-lb { font-size: clamp(9.5px, 2.7vw, 11px); font-weight: 800; color: #64748b; margin-right: 1px; }
   .rk-fs-row .rk-fs-btn {
-    padding: 4px 10px;
+    padding: clamp(3px, 1.1vw, 5px) clamp(7px, 2.5vw, 11px);
     border-radius: 999px;
     border: 1.3px solid #dbeafe;
     background-color: #fff;
     background-image: linear-gradient(#fff, #f8fcff);
     color: #0369a1;
     font-family: inherit;
-    font-size: 11px;
+    font-size: clamp(10px, 2.9vw, 11.5px);
     font-weight: 900;
     line-height: 1.15;
     cursor: pointer;
@@ -71188,9 +71197,9 @@ window.rkAdStatusText = rkAdStatusText;
   }
   /* 고른 크기를 말풍선 전체(질문·답변·버튼 글씨)에 적용 — 넘치지 않게 줄간격·줄바꿈도 함께 맞춘다 */
   #v-log { --rk-fs: 17px; }
-  #v-log[data-rkfs="small"] { --rk-fs: 14px; }
-  #v-log[data-rkfs="normal"] { --rk-fs: 17px; }
-  #v-log[data-rkfs="large"] { --rk-fs: 20px; }
+  #v-log[data-rkfs="small"] { --rk-fs: clamp(13px, 3.6vw, 14px); }
+  #v-log[data-rkfs="normal"] { --rk-fs: clamp(16px, 4.3vw, 17px); }
+  #v-log[data-rkfs="large"] { --rk-fs: clamp(18px, 5.1vw, 20px); }
   #v-log .bub,
   #v-log .bub.ai,
   #v-log .bub.me,
@@ -71202,6 +71211,58 @@ window.rkAdStatusText = rkAdStatusText;
   }
   #v-log[data-rkfs="small"] .bub { padding: 12px 15px; }
   #v-log[data-rkfs="large"] .bub { padding: 16px 17px; line-height: 1.55; }
+
+  /* ══ v548 — 채팅 말풍선 다듬기 (사장님 지적) ══ */
+  /* ① 질문 말풍선: 진한 파랑 → 밝은 스카이 블루(전체 밝은 UI와 어울리게, 글씨는 진한 남색) */
+  #v-log .bub.user,
+  #v-log .bub.me {
+    background-color: #e8f4ff;
+    background-image: linear-gradient(135deg, #eef7ff 0%, #dbeafe 100%);
+    border: 1.4px solid #93c5fd;
+    color: #0f172a;
+    font-weight: 700;
+    box-shadow: 0 3px 12px rgba(59, 130, 246, .12);
+  }
+  #v-log .bub.user .bub-ts,
+  #v-log .bub.me .bub-ts { color: #64748b; }
+  /* ② 짧은 말풍선(현재위치 등)은 위아래 여백을 줄여 균형 있게 */
+  #v-log .bub.rk-short { padding: 9px 15px 8px; border-radius: 16px; }
+  #v-log .bub.me.rk-short { padding-right: 30px; }
+  #v-log .bub.rk-short .bub-ts { margin-top: 3px; }
+  /* ③ 지도가 든 말풍선은 폭을 끝까지 쓰고 좌우 여백을 최소화(지도가 오른쪽 끝까지 밀착) */
+  #v-log .bub.rk-map-bub,
+  #v-log .bub:has(.rk-route-map),
+  #v-log .bub:has(iframe) {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  #v-log .bub .rk-route-map { width: 100%; margin-left: 0; margin-right: 0; }
+  #v-log .bub iframe { width: 100%; display: block; }
+  /* ④ 채팅 스크롤 영역 위 여백 — 말풍선이 상단 세 버튼 아래에서 반쯤 잘려 보이지 않게 */
+  body.chatting #v-log { padding-top: 8px; scroll-padding-top: 10px;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px);
+    mask-image: linear-gradient(180deg, transparent 0, #000 14px); }
+  /* 밝아진 질문 말풍선 위에서도 '×' 삭제 버튼이 보이게 */
+  #v-log .bub.me .bub-x,
+  #v-log .bub.user .bub-x { background-image: linear-gradient(rgba(15, 23, 42, .07), rgba(15, 23, 42, .07)); color: #475569; }
+  /* 상황실 위치 전송 버튼을 조금 더 슬림하게(높이 약 2/3) */
+  .loc-acts .loc-send { padding: 3px 12px; }
+  .loc-send .ls-tel { font-size: 12.5px; }
+  body.chatting .orb-zone { position: relative; z-index: 4; }
+  body.chatting .orb-zone::before {
+    content: '';
+    position: absolute;
+    left: -2px; right: -2px; top: -2px; bottom: -6px;
+    background-image: linear-gradient(180deg, rgba(255, 246, 248, .98) 0%, rgba(255, 246, 248, .90) 60%, rgba(255, 246, 248, 0) 100%);
+    z-index: -1;
+    pointer-events: none;
+  }
+  /* ⑤ 상황실 위치 전송 버튼 — 높이를 2/3로 슴림하게(아래줄 글씨도 작게) */
+  .loc-acts .loc-send { padding: 4px 12px; gap: 0; }
+  .loc-send .ls-tel { font-size: 13px; }
+  .loc-send .ls-sub { font-size: 9px; opacity: .9; }
 </style>
 <script>
 /* ══ v548 — 채팅 줄풍선 글자 크기 기억: 이 폰에서 고른 값을 저장하고 다음에 그대로 불러온다 ══ */
