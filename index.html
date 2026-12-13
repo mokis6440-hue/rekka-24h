@@ -35804,12 +35804,13 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
       var _dmg = (String(res.workType || '').indexOf('사고 파손') >= 0) || (Object.prototype.toString.call(res.damaged_parts) === '[object Array]' && res.damaged_parts.length > 0);
       if (!(tier >= 1 && tier <= 5) || !String(res.carType || '').trim()) {
         _unclear.push(_dmg
-          ? '사고 파손으로 차량 형태·톤수 파악이 어려워 추가 사진 또는 표준요금계산서 직접 선택이 필요합니다.'
-          : '차량 톤수 파악이 안 되니 정확한 사진이 필요합니다. (아래 표준요금계산서에서 직접 선택해 주세요)');
+          ? '사고 파손으로 차량 형태·톤수 파악이 어렵습니다. 추가 사진 또는 표준요금계산서 직접 입력이 필요합니다.'
+          : '차량 톤수 파악이 안 되니 정확한 사진을 추가해 주세요.');
       }
-      if (res.specialEquip) _unclear.push('특장 장비 무게로 공차중량이 달라질 수 있어 차량등록증 확인이 필요합니다.');
-      if (!String(res.plateNumber || '').trim()) _unclear.push('피견인차 번호판을 읽지 못했습니다 — 계산서에서 직접 입력해 주세요.');
-      if (String(res.workType || '').indexOf('견인') >= 0 && !String(res.towDirection || '').trim()) _unclear.push('전방·후방 견인 방향이 사진에서 확인되지 않았습니다 — 핸들고정작업 해당 여부를 확인해 주세요.');
+      if (res.specialEquip) _unclear.push('특장 장비 무게로 공차중량이 달라질 수 있습니다. 차량등록증 확인이 필요합니다.');
+      if (!String(res.plateNumber || '').trim()) _unclear.push('피견인차 번호판을 읽지 못했습니다. 계산서에서 직접 입력해 주세요.');
+      if (String(res.workType || '').indexOf('견인') >= 0 && !String(res.towDirection || '').trim()) _unclear.push('전방·후방 견인 방향이 확인되지 않았습니다. 핸들고정작업 해당 여부를 확인해 주세요.');
+      if ((parseInt(res.cranes, 10) || 0) >= 1 && !res.winchVisible && String(res.workType || '').indexOf('구난') >= 0) _unclear.push('윈치 작업 확인을 위해 사진을 추가해 주세요.');
       var _unsure = _unclear.length > 0;
       if (_unsure) {
         lines.push('');
