@@ -926,8 +926,13 @@
      내용이 화면보다 큰 작은 폰에서만 .page 안에서 스크롤한다(.rk-pscroll). */
   /* v556 — 첫 화면이 상하좌우 1px도 움직이지 않게 화면에 고정(주소창 접힘·100dvh 변화 차단) */
   html, body { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; }
+  /* v557 — 첫 화면은 위아래로 살짝 쓸어도 1px도 움직이지 않게 잠그고(주소창·화면 밀림 방지),
+     스크롤이 필요한 영역(.rk-pscroll·팝업·채팅)은 그대로 스크롤되게 둔다 */
+  body:not(.chatting):not(.bf-panel-open) .page:not(.rk-pscroll) { touch-action: none; }
   /* 안에서 스크롤하는 창만 세로 스크롤 허용, 바깥으로는 넘치지 않게 */
-  .log, .reg-sheet .rg-card, .cam-sheet .cam-card, .cctv-card, .mv-grid, .cctv-list, .below-fold, #bf-guide-sheet .rg-card, .guide-sheet .rg-card, .gd-pane, .ad-card { touch-action: pan-y; overscroll-behavior: contain; }
+  .log, .reg-sheet .rg-card, .cam-sheet .cam-card, .cctv-card, .mv-grid, .cctv-list, .below-fold, #bf-guide-sheet .rg-card, .guide-sheet .rg-card, .gd-pane, .ad-card, .page.rk-pscroll { touch-action: pan-y; overscroll-behavior: contain; }
+  /* v557 — 버튼·칩을 눌렀다 살짝 쓸어도 화면이 흔들리지 않게(스크롤 영역은 pan-y 유지) */
+  button, .chip, .bf-tile, .cctv-chips { touch-action: manipulation; }
   .cctv-chips { touch-action: pan-x; overscroll-behavior: contain; }
   body.chatting .log, .reg-sheet .rg-card, .cam-sheet .cam-card { overscroll-behavior: contain; }
   body {
@@ -945,12 +950,11 @@
   .page {
     max-width: 560px;
     margin: 0 auto;
-    min-height: calc(100vh - 16px);
-    min-height: calc(100dvh - 16px);
-    height: calc(100vh - 16px);
-    height: calc(100dvh - 16px);
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 0;
     overflow: hidden;
-    padding: 8px 10px calc(16px + env(safe-area-inset-bottom));   /* v82 — 위쪽 여백 축소(동영상·전광판을 위로) */
+    padding: 6px 10px calc(8px + env(safe-area-inset-bottom));   /* v557 — 상하 1px도 안 움직이게 조임 */
     /* 화면 전체를 감싸는 둥근 외곽 프레임 (테두리 위로 빛줄기가 흐른다) */
     border: 0;
     border-radius: 24px;
@@ -16027,6 +16031,10 @@
 <path d="M4.4 9.4h3.2l4.4-3.8v12.8l-4.4-3.8H4.4Z" fill="currentColor" fill-opacity=".16"/>
 <path d="M15.4 9.2a4 4 0 0 1 0 5.6M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/>
 </symbol>
+<symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4.4 9.4h3.2l4.4-3.8v12.8l-4.4-3.8H4.4Z" fill="currentColor" fill-opacity=".16"/>
+<path d="M15.2 9.6l4.6 4.8M19.8 9.6l-4.6 4.8"/>
+</symbol>
 <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <rect x="3.2" y="4.6" width="17.6" height="14.8" rx="2.2" fill="currentColor" fill-opacity=".12"/>
 <path d="M3.2 9.4h17.6M3.2 14.6h17.6M8 4.6v14.8M16 4.6v14.8"/>
@@ -16090,7 +16098,7 @@
     <span class="ib-emoji" aria-hidden="true"></span>
     <span class="ib-body"><b>내 폰 홈 화면에 앱 설치</b><i>한 번 저장하면 다음부터 바로 열려요 (무료)</i></span>
   </button>
-  <button type="button" class="ib-x" onclick="rkInstallHide()" aria-label="설치 안내 닫기"></button>
+  <button type="button" class="ib-x" onclick="rkInstallHide()" aria-label="설치 안내 닫기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
 </div>
 <!-- v62 — 설치 배너를 첫 페인트 전에 결정한다. 본문 끝에서 켜면 배너 높이(58px)만큼 로고·카드가
      아래로 '툭' 내려앉아 첫 접속이 버벅이는 것처럼 보였다. -->
@@ -16155,7 +16163,7 @@
       <!-- v554 — 좌우 넘기기 화살표는 화면을 가려서 없앴다. 기본영상은 관리자 → 광고에서만 고정·교체한다. -->
       <div class="tv-count" id="tv-count" role="status" aria-live="polite">1 / 4</div>
       <!-- v69(#29260) — 크게 보기(확대)일 때만 오른쪽 위에 뜨는 닫기 -->
-      <button type="button" class="tv-close" id="tv-close" onclick="event.stopPropagation(); rkTvExpandTo(false)" aria-label="영상 작게 보기 — 원래 화면으로"></button>
+      <button type="button" class="tv-close" id="tv-close" onclick="event.stopPropagation(); rkTvExpandTo(false)" aria-label="영상 작게 보기 — 원래 화면으로"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
       <!-- v69(#29335) — 날씨 배지는 영상 안쪽 하단 좌측, 오른쪽 아래 볼륨 바 맞은편 한 줄 알약 -->
       <div class="wx-chip tv-wx" id="wx-chip" hidden aria-hidden="true"><span class="wx-main"><span class="wx-ico" id="wx-chip-ico"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg></span><span id="wx-chip-txt"></span></span><span class="wx-sub" id="wx-chip-sub" hidden></span></div>
       <div class="tv-vol" id="tv-vol" role="group" aria-label="배경음악 볼륨" onclick="event.stopPropagation()">
@@ -16575,7 +16583,7 @@
          아래 입력창과 같은 글을 실시간으로 주고받는다(어느 쪽 보내기든 같은 길로 전송) -->
     <div class="compose" id="v-compose">
       <div class="compose-card cc-empty" id="v-compose-card">
-        <button type="button" class="compose-x" aria-label="글쓰기 창 닫기" onclick="rkCcClose()"></button>
+        <button type="button" class="compose-x" aria-label="글쓰기 창 닫기" onclick="rkCcClose()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
         <div class="compose-body" style="padding-right:38px">
           <!-- v497 —  채팅창 맨 윗줄: 은은하게 깜박이는 타지역 대리 출동 막대 (누르면 그 자리에서 접수 창이 펼쳐진다) -->
           <button type="button" class="compose-proxy-bar" id="v-proxy-bar" onclick="openProxySheet('proxy')" aria-label="타지역 대리 출동 — 부모님·지인·거래처 차량 대신 접수 (누르면 접수 창이 열립니다)">
@@ -16608,16 +16616,17 @@
           <span class="rkg-pin" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8c-3.7 0-6.7 3-6.7 6.7 0 5 6.7 13 6.7 13s6.7-8 6.7-13c0-3.7-3-6.7-6.7-6.7z" fill="#ef4444"/><circle cx="12" cy="8.5" r="2.5" fill="#fff"/></svg></span>
           <span class="rkg-tx" aria-hidden="true">위치기반(현위치)</span>
         </button>
-        <div class="rk-hf-r">
-          <button type="button" class="act-handsfree" id="rk-hf-btn" onclick="rkHfToggleWithMode()" aria-pressed="false" aria-label="음성으로 실행 꺼짐 — 눌러서 켜기"><span class="hf-ic" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg></span><span class="hf-tx">음성으로 실행</span><span class="hf-tx-s" aria-hidden="true">음성실행</span><span class="hf-st" aria-hidden="true">꺼짐</span><span class="hf-sw" aria-hidden="true"><i></i></span></button>
-          <!-- v529 —  원형 카메라 버튼은 이 줄에서 빼서 입력창 아래 외국어 줄(Auto Translate 왼쪽)로 옮김 -->
-        </div>
+        <!-- ══ v557 — 오른쪽 자리: [음성으로 실행] → [전국 CCTV] (위치기반과 같은 크기로 나란히) ══ -->
+        <button type="button" class="rk-cctv-btn" id="rk-cctv-top" onclick="rkCctvGuide()" aria-label="전국 CCTV — 설명서를 보고 바로가기로 실시간 도로 영상 보기">
+          <span class="rkc-ic" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg></span>
+          <span class="rkc-tx" aria-hidden="true">전국 CCTV</span>
+        </button>
       </div>
       <!-- ══ v67(#28975 · #28977 · #28980)  상담 막대 — '실시간 반응형 이제 말로 다한다' + 오른쪽 끝 동그란 사람 말하는 아이콘 1줄 ══ -->
       <audio id="rk-rt-audio" autoplay playsinline preload="auto" aria-hidden="true" style="position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;"></audio>
       <div class="rk-talk-wrap">
       <button type="button" class="act-talk" id="rk-talk-bar" onclick="rkTalkTap(event)" aria-label="실시간 반응형 이제 말로 다한다 | 눌러서 말씀하세요"><span class="talk-holo" aria-hidden="true"><i class="holo-l"></i><i class="holo-r"></i><i class="holo-sheen"></i></span><span class="talk-eq eq-l" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="talk-label">실시간 반응형 이제 말로 다한다</span><span class="talk-eq eq-r" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="talk-state" aria-hidden="true"><span class="ts-on">● 실행 중 · 말씀하세요</span></span>
-<span class="talk-mic-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg></span></button>
+<span class="talk-mic-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3.4 19.7c.1-3 2.5-5.3 5.2-5.3 1.4 0 2.7.6 3.6 1.6"/><path d="M14.3 10a3.1 3.1 0 0 1 0 3"/><path d="M16.8 8.2a6.2 6.2 0 0 1 0 6.6"/></svg><span class="talk-oo" id="rk-talk-oo">OFF</span></span></button>
         <!-- v538(#66869) — 파란 막대 안의 [1. 일상모드 | 2. 견인차모드] 알약은 삭제.
              막대· 음성으로 실행을 누르면 나오는 확장형 모드 창에서 한 번 누르면 그 모드로 즉시 시작된다.
              따라서 막대에는 '실시간 반응형 이제 말로 다한다'(또는 상태 문구)만 보인다. -->
@@ -16706,7 +16715,7 @@
 
     <div id="bf-panel-bd" aria-hidden="true" onclick="toggleBelowFold(false)"></div>
     <div class="below-fold" id="below-fold" hidden>
-    <button type="button" class="bf-panel-x" onclick="toggleBelowFold(false)" aria-label="사용방법 패널 닫기"></button>
+    <button type="button" class="bf-panel-x" onclick="toggleBelowFold(false)" aria-label="사용방법 패널 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
     <!-- ══ v491 — 하단 메뉴 박스: 모든 품목을 한눈에 (버튼을 누르면 바로 실행) ══ -->
     <p class="bf-head"><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-book"/></svg> 앱 사용방법 · 기능별 실행 · 개선문의</b><span>품목을 누르면 <b>핵심 사용방법 안내</b>가 먼저 나오고, 안내 카드의 단계・용도를 눌러 <b>▶ 로 바로 실행</b>합니다 · <b>불편사항·개선사항은 피드백해 주세요</b></span></p>
     <!-- v517 — 3×5 = 15칸 (빈칸 없이 균형) ·  차량정보 보내기 ·  물류 관제 추가 -->
@@ -16727,6 +16736,13 @@
       <button type="button" class="bf-tile doc" id="guide-open-btn" onclick="openGuideSheet()" aria-label="앱 이용방법 — 품목별 사용방법 보기"><span class="t-ico" aria-hidden="true"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-book"/></svg></span><span class="t-tx">이용방법</span></button>
       <button type="button" class="bf-tile fb" id="fb-cta" onclick="openFeedback()" aria-label="불편사항·개선사항은 피드백해 주세요 — 개선문의 보내기"><span class="t-ico" aria-hidden="true"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg></span><span class="t-tx">개선문의</span></button>
     </div>
+
+    <!-- ══ v557 — 24시간 도로 CCTV 전용 메뉴: FAQ·이용방법·개선문의 바로 아래에 둔다 ══ -->
+    <button type="button" class="rk-qrow cctv" id="cctv-cta" onclick="rkCctvGuide()" aria-label="24시간 도로 CCTV — 설명서를 보고 바로가기로 실시간 도로 영상 보기">
+      <span class="qr-ico" aria-hidden="true"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg></span>
+      <span class="qr-tx"><span class="qr-ttl">24시간 도로 CCTV</span><span class="qr-sub">실시간 시청 · 영상 녹화 · 이미지 저장 · 전체화면</span></span>
+      <span class="qr-arrow" aria-hidden="true">›</span>
+    </button>
 
     <!-- ══ v546 — 배너 순서: 외국인 통역 → 광고현황·광고제작 → 무료 입점 → 라디오·음악방송 → 상세 안내 ══ -->
 
@@ -16755,16 +16771,26 @@
       <span class="qr-arrow" aria-hidden="true">›</span>
     </button>
 
-    <!-- ══ v556 — 24시간 도로 CCTV 전용 메뉴: 누르면 앱 안 CCTV 창이 바로 열린다 ══ -->
-    <button type="button" class="rk-qrow cctv" id="cctv-cta" onclick="rkCctvOpen()" aria-label="24시간 도로 CCTV — 실시간 도로 영상 시청, 영상 녹화, 이미지 저장">
-      <span class="qr-ico" aria-hidden="true"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg></span>
-      <span class="qr-tx"><span class="qr-ttl">24시간 도로 CCTV</span><span class="qr-sub">실시간 시청 · 영상 녹화 · 이미지 저장 · 전체화면</span></span>
-      <span class="qr-arrow" aria-hidden="true">›</span>
-    </button>
-
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v557-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
+            <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v557)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>음성 모드 진입 대기 자막</b> — <b>1. 일상모드</b>·<b>2. 견인차모드</b>를 고르면 전체화면에 <b>“생활모드 실행중입니다…”</b>·<b>“견인차모드 실행중입니다…”</b>가 움직이는 점·진행 막대로 먼저 뜨고, AI 음성 연결이 <b>진짜 끝난 순간</b>에만 <b>“듣고 있어요 · 편하게 말씀하세요”</b>로 바뀝니다. 시작 안내는 긴 인사 대신 <b>짧은 두 음</b>만 울려 말이 겹치지 않습니다.</li>
+              <li><b>AI가 말하면 이퀄라이저가 오렌지·로즈로</b> — 내가 말할 때는 <b>무지개색</b>, AI가 대답할 때는 <b>오렌지 → 로즈</b> 막대가 AI 목소리 파형에 맞춰 살아 움직입니다.</li>
+              <li><b>첫 화면 [전국 CCTV]</b> — 오른쪽 [음성으로 실행] 자리에 <b>[전국 CCTV]</b>를 넣었습니다. <b>[위치기반(현위치)]</b>와 <b>폭·높이·모서리·글씨가 완전히 같고</b>, 음성 켜짐/꺼짐은 아래 파란 막대 오른쪽 원형 아이콘의 <b>OFF(빨강)·ON(초록)</b> 배지로 보여 줍니다.</li>
+              <li><b>CCTV 안내 팝업</b> — [전국 CCTV]·메뉴판 [24시간 도로 CCTV]를 누르면 바로 재생하지 않고 <b>설명서 팝업</b>이 먼저 뜨고, <b>[바로가기 실행]</b>으로 CCTV 창, <b>[개선 피드백]</b>으로 의견 보내기로 이어집니다.</li>
+              <li><b>메뉴판 정리</b> — 상단 안내 문구가 <b>줄 끝까지 꽉 차게</b> 정렬되고, <b>[24시간 도로 CCTV]</b> 줄은 <b>FAQ·이용방법·개선문의 바로 밑</b>으로 올렸습니다.</li>
+              <li><b>빈 닫기(X) 버튼 전수 복구</b> — 영상 전체화면 닫기까지, 앱 안 <b>모든 닫기·지우기 버튼</b>에 선명한 <b>SVG X 아이콘</b>을 넣었습니다.</li>
+              <li><b>영상 소리 먹통 · 배경음 겹침 수정</b> — 오른쪽 아래 <b>[− 80% +]</b>가 <b>2/4·3/4·4/4번 영상과 업체 광고 영상</b>의 소리까지 직접 조절합니다. 광고 중에는 1번 기본영상 배경음이 다시 겹치지 않습니다.</li>
+              <li><b>예약 녹화 (5·10·15·30분)</b> — 도로 CCTV·현장 카메라 양쪽에 [예약 녹화]를 넣었습니다. 고르면 바로 시작하고 <b>시간이 되면 저절로 멈춰 저장</b>하며, <b>30분은 15분씩 두 조각</b>으로 나눠 저장합니다. 화면이 켜져 있는 동안만 녹화되고 다른 앱·화면 꺼짐 때는 브라우저 정책상 중단될 수 있습니다.</li>
+              <li><b>밝고 시원한 공통 화면 규격</b> — 모든 시트·팝업·버튼을 <b>스카이 블루 + 화이트/오렌지</b> 톤과 최신 <b>Pretendard</b> 규격·최신 SVG 아이콘으로 통일했습니다.</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v556-block">
           <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
@@ -17185,7 +17211,7 @@
             <div class="fold-body">
 <!-- v49(#24864) — 음성 반영 직후 계산서 맨 위에 뜨는 '추가 사항 확인' 배너 -->
           <div class="cvbanner" id="cv-banner" hidden role="status" aria-live="polite">
-            <button type="button" class="cvb-x" onclick="calcVoiceBannerClose()" aria-label="안내 닫기"></button>
+            <button type="button" class="cvb-x" onclick="calcVoiceBannerClose()" aria-label="안내 닫기"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
             <b class="cvb-ttl" id="cvb-ttl"></b>
             <span class="cvb-line" id="cvb-filled"></span>
             <span class="cvb-line" id="cvb-missing"></span>
@@ -17337,7 +17363,7 @@
                 <button type="button" class="cv-apply" onclick="bizVoiceApplyManual()">이 내용으로 사업자 정보 채우기</button>
               </div>
               <div class="cvbanner" id="bz-banner" hidden role="status" aria-live="polite">
-                <button type="button" class="cvb-x" onclick="bizVoiceBannerClose()" aria-label="안내 닫기"></button>
+                <button type="button" class="cvb-x" onclick="bizVoiceBannerClose()" aria-label="안내 닫기"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
                 <b class="cvb-ttl" id="bzb-ttl"></b>
                 <span class="cvb-line" id="bzb-filled"></span>
                 <span class="cvb-line" id="bzb-missing"></span>
@@ -17428,7 +17454,7 @@
               <button type="button" class="cv-apply" onclick="cnVoiceApplyManual()">이 내용으로 구난동의서 채우기</button>
             </div>
             <div class="cvbanner" id="cn-banner" hidden role="status" aria-live="polite">
-              <button type="button" class="cvb-x" onclick="cnVoiceBannerClose()" aria-label="안내 닫기"></button>
+              <button type="button" class="cvb-x" onclick="cnVoiceBannerClose()" aria-label="안내 닫기"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
               <b class="cvb-ttl" id="cnb-ttl"></b>
               <span class="cvb-line" id="cnb-filled"></span>
               <span class="cvb-line" id="cnb-missing"></span>
@@ -18422,7 +18448,7 @@
         <option value="ja"> 日本語</option>
         <option value="vi"> Tiếng Việt</option>
       </select>
-      <button type="button" class="tr-x" onclick="rkTrClose()" aria-label="통역 창 닫기"></button>
+      <button type="button" class="tr-x" onclick="rkTrClose()" aria-label="통역 창 닫기"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
     </div>
     <!-- v522 — 입장부터 기사님 도착까지 4단계 안내(자막 + 음성) -->
     <div class="tr-steps" id="tr-steps" hidden></div>
@@ -19024,7 +19050,15 @@ var RK_GUIDE_105 = [
   ['위치·내비', '티맵(TMAP)으로 사고 좌표 바로 길안내', '위치 창에서 티맵 버튼 눌러 목적지 자동 입력 출발', 'fn:openLocTrack'],
   ['위치·내비', '카카오내비로 사고 좌표 바로 길안내', '위치 창에서 카카오내비 버튼으로 원터치 길안내', 'fn:openLocTrack'],
   ['위치·내비', '네이버 지도로 현장 위치 확인·공유', '위치 창에서 네이버 지도 열기 및 주소 복사', 'fn:openLocTrack'],
-  ['위치·내비', '24시간 도로 CCTV 실시간 시청·영상 녹화·이미지 저장', '더보기 메뉴판 [24시간 도로 CCTV] 또는 “매송 부근 CCTV 열어줘” — 가장 가까운 고속도로·국도 CCTV가 앱 안에서 바로 재생되고, 90초마다 저절로 이어 붙임 · 영상 터치=전체화면 · [녹화 시작]·[촬영]으로 폰에 저장', 'fn:rkCctvOpen'],
+  ['위치·내비', '24시간 도로 CCTV 실시간 시청·영상 녹화·이미지 저장·예약 녹화', '첫 화면 [전국 CCTV] 또는 더보기 메뉴판 [24시간 도로 CCTV], 또는 “매송 부근 CCTV 열어줘” — <b>설명서 팝업</b>이 먼저 뜨고 [바로가기 실행]을 누르면 가장 가까운 고속도로·국도 CCTV가 앱 안에서 바로 재생됩니다. 90초마다 저절로 이어 붙음 · 영상 터치=전체화면 · [녹화 시작]·[촬영]으로 폰에 저장 · <b>[예약 녹화] 5·10·15·30분</b>은 시간이 되면 저절로 멈춰 저장합니다.', 'fn:rkCctvGuide'],
+  /* v557 — 첫 화면 버튼·음성 대기 자막·이퀄라이저 색·예약 녹화 */
+  ['설치·화면', '첫 화면 [전국 CCTV] 버튼 — [위치기반(현위치)]와 같은 크기', '첫 화면 위 줄은 [볼륨] · [위치기반(현위치)] · [전국 CCTV] 세 버튼입니다. 오른쪽 [음성으로 실행] 자리에 [전국 CCTV]가 들어갔고, 위치기반과 폭·높이·모서리·글씨가 똑같습니다. 누르면 설명서 팝업이 먼저 뜨고 [바로가기 실행]으로 CCTV 창이 열립니다.', 'fn:rkCctvGuide'],
+  ['설치·화면', '음성 켜짐·꺼짐 — 파란 막대 오른쪽 OFF(빨강)·ON(초록) 배지', '음성 상태는 아래 파란 막대(실시간 반응형 이제 말로 다한다) 오른쪽 흰 원형 아이콘 안의 배지로 봅니다. 꺼져 있으면 빨간 OFF, 켜져 있으면 초록 ON이며, 막대를 누르면 모드 선택 창이 열리거나 바로 켜지고 꺼집니다.', 'fn:rkTalkTap'],
+  ['대화·음성', '음성 모드 진입 대기 자막 — 생활모드·견인차모드 실행중입니다', '모드를 고르면 전체화면에 “생활모드 실행중입니다…”·“견인차모드 실행중입니다…”가 움직이는 점과 진행 막대로 먼저 뜨고, AI 음성 연결이 끝나 <b>실제로 들리는 순간</b>에만 “듣고 있어요 · 편하게 말씀하세요”로 바뀝니다. 시작 안내는 긴 인사 대신 짧은 두 음만 울려, 말이 안내음과 겹치지 않습니다.', 'fn:rkModePanelOpen'],
+  ['대화·음성', 'AI가 말할 때 이퀄라이저 — 오렌지·로즈 / 내가 말할 때 — 무지개', '음성 대화 아래 이퀄라이저가 내 마이크 소리뿐 아니라 <b>AI 목소리 파형</b>에도 맞춰 살아 움직입니다. 내가 말할 때는 무지개색, AI가 대답할 때는 오렌지에서 로즈색으로 바뀝니다.', ''],
+  ['사진·카메라', '예약 녹화 — 5·10·15·30분 자동 정지·저장', '도로 CCTV와 현장 카메라 양쪽에 [예약 녹화]를 넣었습니다. 5·10·15·30분 중 하나를 누르면 바로 녹화가 시작되고, 시간이 되면 저절로 멈춰 폰의 Download 폴더에 저장합니다. 30분은 15분씩 두 조각으로 나눠 저장하며, 화면이 켜져 있는 동안만 녹화됩니다(다른 앱 이동·화면 꺼짐 시 브라우저 정책상 중단될 수 있음).', 'fn:rkCctvGuide'],
+  ['설치·화면', '모든 메뉴 안내창 공통 — 설명서 → 바로가기 실행 / 개선 피드백', '메뉴판에서 어떤 품목을 눌러도 안내창이 <b>설명서 → [바로가기 실행] / [개선 피드백]</b> 같은 구성·같은 규격으로 열립니다. 바로가기 실행은 파란 강조 버튼, 개선 피드백은 오렌지 버튼이며 창 맨 아래에 붙어 있습니다.', 'fn:openBfGuideDemo'],
+  ['설치·화면', '영상 소리 [− % +] — 2·3·4번·업체 광고 영상까지 조절', '영상 오른쪽 아래 [− 80% +]가 이제 2/4·3/4·4/4번 영상과 업체 광고 영상의 소리까지 직접 조절합니다. 광고 중에는 1번 기본영상 배경음이 다시 겹치지 않습니다. 꺼져 있을 때는 스피커 버튼에 X(음소금) 아이콘이 보입니다.', ''],
   ['위치·내비', '위치 고르기 창에서 직접 지점 선택', '"위치 고르기" 말하면 지도에서 원하는 위치 직접 지정', 'ask:위치 고르기'],
   ['위치·내비', '사고 목격 제보 시 GPS 자동 첨부', '제보 탭의  현재 위치 자동 첨부 버튼으로 정확히 입력', ''],
 
@@ -19260,12 +19294,21 @@ function gdFbLines() {
    (버튼 내부 .bfg-acts 안에 있으면 스크롤 속 영역이 그 박스뿐이라 sticky 가 듣지 않는다)
    이제 카드(=.rg-card, 스크롤 속 영역) 의 직계 자식이 되어 창 맨 아래에 붙어 있는다. */
 function rkFbPinBfGuide() {
+  /* v557 — [바로가기 실행]과 [개선 피드백]을 한 줄에 나란히 두고, 카드 맨 아래에 붙여 둔다 */
   try {
     var fb = document.getElementById('bfg-fb');
-    var card = document.querySelector('#bf-guide-sheet .rg-card');
-    if (!fb || !card) return false;
-    if (fb.parentNode === card) return true;
-    card.appendChild(fb);
+    var acts = document.querySelector('#bf-guide-sheet .bfg-acts');
+    var run = document.getElementById('bfg-run');
+    if (!fb || !acts) return false;
+    var pair = document.getElementById('bfg-pair');
+    if (!pair) {
+      pair = document.createElement('div');
+      pair.id = 'bfg-pair';
+      pair.className = 'bfg-pair';
+      acts.insertBefore(pair, acts.firstChild);
+    }
+    if (run && run.parentNode !== pair) pair.appendChild(run);
+    if (fb.parentNode !== pair) pair.appendChild(fb);
     return true;
   } catch (e) { return false; }
 }
@@ -19903,25 +19946,26 @@ function bfgRender() {
     if (run) {
       var anyPick = !!(picks && picks.length);
       run.hidden = !(typeof g.run === 'function' || anyPick);
-      var runTx = L.runLabel || g.runLabel || ('▶ 바로 실행하기 · ' + g.name);
+      var runTx = L.runLabel || g.runLabel || '바로가기 실행';
       if (anyPick) {
         var cur = null, ri;
         for (ri = 0; ri < picks.length; ri++) { if (picks[ri].k === bfPickSel[bfGuideKey]) cur = picks[ri]; }
-        if (cur) runTx = '▶ 바로 실행하기 · ' + (cur.runLabel || g.name);
+        if (cur) runTx = '바로가기 실행 · ' + (cur.runLabel || g.name);
       } else if (typeof bfStepSel[bfGuideKey] === 'number') {
         /* v537 — 단계를 고르면 버튼 문구도 그 단계로 바뀐다(전화 카드는 ‘1단계(전화 키패드)’처럼 괄호 설명까지) */
         var slb = (g.stepLabels && g.stepLabels[bfStepSel[bfGuideKey]])
           ? g.stepLabels[bfStepSel[bfGuideKey]]
           : ((bfStepSel[bfGuideKey] + 1) + '단계');
-        runTx = '▶ 바로 실행하기 · ' + slb;
+        runTx = '바로가기 실행 · ' + slb;
       }
       /* v537(#66186) —  전화 카드도 다른 사용방법 창과 같은 파란 [▶ 바로 실행하기 · 전화걸기]
          (runLabel 이 기본 문구이고, 단계를 고르면 위에서 그 단계 문구로 바뀐다) */
       if (bfGuideKey === 'call' && typeof bfStepSel[bfGuideKey] !== 'number') {
-        runTx = L.runLabel || g.runLabel || '▶ 바로 실행하기 · 전화걸기';
+        runTx = L.runLabel || g.runLabel || '바로가기 실행 · 전화걸기';
       }
-      /* v540 — 버튼 문구의 이모지도 아이콘으로 */
-      run.innerHTML = rkIcoify(runTx, 15);
+      /* v557 — 모든 안내 카드의 실행 버튼을 [바로가기 실행] 한 가지 문구·아이콘으로 통일 */
+      runTx = String(runTx || '').replace(/^\s*[▶▷]\s*/, '').replace(/바로\s*실행하기/g, '바로가기 실행');
+      run.innerHTML = '<svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-2px;margin-right:4px"><use href="#i-play"/></svg>' + rkIcoify(runTx, 15);
     }
     try {
       var gs = document.getElementById('bf-guide-sheet');
@@ -20298,6 +20342,34 @@ function bfgFeedback() {
   </div>
 </div>
 
+<!-- ══ v557 — CCTV 안내 팝업: 설명서 먼저 → [바로가기 실행] 으로 CCTV 창 열기 / [개선 피드백] ══ -->
+<div class="reg-sheet" id="cctv-guide" role="dialog" aria-modal="true" aria-labelledby="cctv-guide-title" hidden onclick="if (event.target === this) rkCctvGuideClose()">
+  <div class="rg-card cctv-guide-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="cctv-guide-title"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;margin-right:5px;color:#0284c7;"><use href="#i-eye"/></svg>24시간 도로 CCTV</h3>
+      <button type="button" class="rg-x" onclick="rkCctvGuideClose()" aria-label="CCTV 안내 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="rg-sub"><b>설명서</b>를 먼저 보고, 준비되면 <b>[바로가기 실행]</b>을 누르세요. 바로 CCTV 창이 열립니다.</p>
+
+    <span class="rcg-sec"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>설명서 — 이렇게 쓰면 됩니다</span>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg></span><span class="rcg-tx"><b>실시간 시청</b><i>내 위치·찾는 지역 주변 고속도로·국도 CCTV를 가까운 순 20곳으로 보여 주고, 가장 가까운 영상을 바로 재생합니다.</i></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg></span><span class="rcg-tx"><b>24시간 끊기지 않는 시청</b><i>90초마다 영상 주소를 새로 받아 이어 붙이고, 영상이 멈추면 스스로 다시 연결합니다.</i></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg></span><span class="rcg-tx"><b>터치 전체화면</b><i>영상 화면을 누르면 전체화면으로 커지고, 오른쪽 위 <b>X</b>로 원래 크기로 돌아옵니다.</i></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-film"/></svg></span><span class="rcg-tx"><b>녹화·촬영 저장</b><i>[녹화 시작]은 실시간 영상을 <b>webm</b> 파일로, [촬영]은 지금 화면을 <b>PNG</b>로 폰의 <b>Download</b> 폴더에 저장합니다.</i></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg></span><span class="rcg-tx"><b>예약 녹화 (5·10·15·30분)</b><i>시간을 고르면 바로 녹화가 시작되고, 시간이 되면 저절로 멈춰 저장합니다. <b>30분은 15분씩 두 조각</b>으로 나눠 저장합니다.</i></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-star"/></svg></span><span class="rcg-tx"><b>관심 CCTV — 개수 제한 없이</b><i>자주 보는 거점(예: 매송IC·비봉·팔탄)을 다 저장해 두고 번호 칩만 누르면 1초 만에 전환합니다. 칩을 길게 누르면 지워집니다.</i></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-fleet-map"/></svg></span><span class="rcg-tx"><b>PC 상황실 멀티뷰</b><i>저장한 CCTV 전체를 모니터 크기에 맞춘 여러 칸으로 동시에 띄워 사무실 PC에서 한눈에 관제합니다.</i></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg></span><span class="rcg-tx"><b>말로·글로 바로 열기</b><i>지역 이름을 붙여 말하면 그 주변 CCTV를 찾아 바로 틀어 줍니다.</i><span class="rcg-cmd"><span>매송 부근 CCTV 열어줘</span><span>주변 CCTV 열어줘</span><span>수원역 근처 CCTV</span></span></span></div>
+
+    <div class="rkcg-acts">
+      <button type="button" class="rkcg-go" onclick="return rkCctvGuideGo()"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>바로가기 실행</button>
+      <button type="button" class="rkcg-fb" onclick="return rkCctvGuideFb()"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg>개선 피드백</button>
+    </div>
+    <p class="rcg-note">운전 중에는 조작하지 마세요. 영상은 국토교통부·경찰청이 제공하며, 점검·통신 상태에 따라 잠시 나오지 않을 수 있습니다.</p>
+  </div>
+</div>
+
 <!-- ══ v556 — 24시간 도로 CCTV: 앱 안 실시간 재생 · 영상 녹화 · 이미지 저장 ══
      · 국토교통부 국가교통정보센터(ITS) 실시간 CCTV(고속도로·국도)를 Worker 가 중계해
        앱 안 <video> 에서 바로 재생한다. 90초마다 새 주소로 저절로 이어 붙인다(24시간 끊김 없음).
@@ -20340,6 +20412,18 @@ function bfgFeedback() {
         <button type="button" class="cctv-tool" id="cctv-full" onclick="rkCctvFull(true)" aria-label="영상 전체화면으로 보기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>전체화면</button>
       </div>
       <div class="cctv-recinfo" id="cctv-recinfo" hidden><span class="cctv-recdot" aria-hidden="true"></span><b id="cctv-rectime">00:00</b> 녹화 중 — [녹화 중지]를 누르면 폰의 Download 폴더에 저장됩니다.</div>
+      <!-- ══ v557 — 예약·타이머 자동 녹화 (값음을 고르면 바로 시작, 시간이 되면 자동 정지·저장) ══ -->
+      <div class="rk-sched" id="cctv-sched" role="group" aria-label="예약 녹화 — 시간을 고르면 그 시간 뒤 저절로 멈추고 저장합니다">
+        <div class="rk-sched-head"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>예약 녹화<span>고르면 바로 시작 · 시간이 되면 자동 저장</span></div>
+        <div class="rk-sched-chips">
+          <button type="button" data-min="5" onclick="return rkSchedStart('cctv',5,this)">5분</button>
+          <button type="button" data-min="10" onclick="return rkSchedStart('cctv',10,this)">10분</button>
+          <button type="button" data-min="15" onclick="return rkSchedStart('cctv',15,this)">15분</button>
+          <button type="button" data-min="30" onclick="return rkSchedStart('cctv',30,this)">30분</button>
+        </div>
+        <div class="rk-sched-run" id="cctv-sched-run" hidden><span class="rk-sched-left">남은 시간 <b id="cctv-sched-left">00:00</b> · 저장 <i id="cctv-sched-seg">1/1</i></span><button type="button" onclick="return rkSchedFinish()">예약 취소·지금 저장</button></div>
+        <p class="rk-sched-note">화면이 켜져 있는 동안만 녹화되며, 다른 앱 이동·화면 꺼짐 시 브라우저 정책상 중단될 수 있습니다. 30분은 <b>15분씩 나눠</b> 저장됩니다.</p>
+      </div>
     </div>
     <div class="cctv-listhead"><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg>가까운 도로 CCTV</b><span id="cctv-listnote">불러오는 중…</span></div>
     <div class="cctv-list" id="cctv-list" role="group" aria-label="가까운 도로 CCTV 목록 — 누르면 앱에서 바로 재생"></div>
@@ -20663,7 +20747,7 @@ function bfgFeedback() {
 <!-- ══ v54(#25852 · #25859 · #25864) 첫 화면 버튼 → 무엇을 열까요? 선택 팝업 ══ -->
 <div class="docpick-sheet" id="doc-pick-sheet" role="dialog" aria-modal="true" aria-labelledby="dp-title" hidden onclick="if (event.target === this) closeDocPick()">
   <div class="ca-card dp-card" role="document">
-    <button type="button" class="ca-x" onclick="closeDocPick()" aria-label="닫기"></button>
+    <button type="button" class="ca-x" onclick="closeDocPick()" aria-label="닫기"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
     <h3 class="ca-title" id="dp-title">무엇을 열까요?</h3>
     <p class="ca-sub">계산서와 구난동의서 모두 차량·요금 내역이 그대로 이어집니다.</p>
     <div class="ca-acts">
@@ -20678,7 +20762,7 @@ function bfgFeedback() {
 <!-- ══ v535 — 작성된 이미지 보기 · 공유 (계산서 | 동의서 중 고르기) ══ -->
 <div class="docpick-sheet" id="doc-img-sheet" role="dialog" aria-modal="true" aria-labelledby="dis-title" hidden onclick="if (event.target === this) closeDocImgPick()">
   <div class="ca-card dp-card" role="document">
-    <button type="button" class="ca-x" onclick="closeDocImgPick()" aria-label="닫기"></button>
+    <button type="button" class="ca-x" onclick="closeDocImgPick()" aria-label="닫기"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
     <h3 class="ca-title" id="dis-title">작성된 이미지 보기 · 공유</h3>
     <p class="ca-sub">어느 서류의 이미지를 띄울까요? 저장 · 문자 · 카톡으로 바로 보낼 수 있습니다.</p>
     <div class="ca-acts">
@@ -20694,7 +20778,7 @@ function bfgFeedback() {
 <div class="sign-sheet" id="sign-sheet" role="dialog" aria-modal="true" aria-labelledby="sign-title" hidden>
   <div class="sign-head">
     <b id="sign-title"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg> 차주(운전자) 서명</b>
-    <button type="button" class="sign-close" onclick="closeSignPad()" aria-label="서명 창 닫기"></button>
+    <button type="button" class="sign-close" onclick="closeSignPad()" aria-label="서명 창 닫기"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
   </div>
   <p class="sign-guide" id="sign-guide">손가락으로 크게 서명해 주세요. 서명판 안에서만 그려지고, 페이지는 움직이지 않습니다.</p>
   <div class="sign-stage" id="sign-stage">
@@ -20794,7 +20878,7 @@ function bfgFeedback() {
         <button type="button" class="cv-apply" onclick="custVoiceApplyManual()">이 내용으로 내 차 정보 채우기</button>
       </div>
       <div class="cvbanner" id="cr-banner" hidden role="status" aria-live="polite">
-        <button type="button" class="cvb-x" onclick="custVoiceBannerClose()" aria-label="안내 닫기"></button>
+        <button type="button" class="cvb-x" onclick="custVoiceBannerClose()" aria-label="안내 닫기"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
         <b class="cvb-ttl" id="crb-ttl"></b>
         <span class="cvb-line" id="crb-filled"></span>
         <span class="cvb-line" id="crb-missing"></span>
@@ -20922,14 +21006,14 @@ function bfgFeedback() {
         <div class="dsp-head">
           <b id="dsp-title"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shield-lock"/></svg> 출동업체·회원 관제</b>
           <span class="dsp-hs" id="dsp-hs">관리자 전용</span>
-          <button type="button" class="dsp-x" onclick="closeDispatchAdmin()" aria-label="관제 화면 닫기"></button>
+          <button type="button" class="dsp-x" onclick="closeDispatchAdmin()" aria-label="관제 화면 닫기"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
         </div>
         <div class="dsp-body">
           <div class="dsp-lock" id="dsp-lock">
             <p><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shield-lock"/></svg> <b>전국 관제</b>입니다.<br>관리자 <b>PIN</b>(기본 4984)을 넣으면 바로 열립니다. (이 폰에서는 기억됩니다)</p>
             <div class="pin-row">
               <input type="tel" inputmode="numeric" id="dsp-pin-inp" class="dsp-pin" maxlength="8" placeholder="••••" autocomplete="off" aria-label="관리자 PIN" enterkeyhint="go" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();dspUnlock();}">
-              <button type="button" class="eye-btn" id="dsp-eye" onclick="rkEyeToggle('dsp-pin-inp', this)" aria-label="관리자 PIN 가리기" aria-pressed="true" title="눌러서 입력한 PIN 가리기/보기"></button>
+              <button type="button" class="eye-btn" id="dsp-eye" onclick="rkEyeToggle('dsp-pin-inp', this)" aria-label="관리자 PIN 가리기" aria-pressed="true" title="눌러서 입력한 PIN 가리기/보기"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg></button>
             </div>
             <button type="button" class="dsp-go" onclick="dspUnlock()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg> 관제 열기</button>
             <div class="dsp-msg" id="dsp-lock-msg" aria-live="polite"></div>
@@ -21191,7 +21275,7 @@ function bfgFeedback() {
         <button type="button" class="cv-apply" onclick="prtVoiceApplyManual()">이 내용으로 업체 정보 채우기</button>
       </div>
       <div class="cvbanner" id="pt-banner" hidden role="status" aria-live="polite">
-        <button type="button" class="cvb-x" onclick="prtVoiceBannerClose()" aria-label="안내 닫기"></button>
+        <button type="button" class="cvb-x" onclick="prtVoiceBannerClose()" aria-label="안내 닫기"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
         <b class="cvb-ttl" id="ptb-ttl"></b>
         <span class="cvb-line" id="ptb-filled"></span>
         <span class="cvb-line" id="ptb-missing"></span>
@@ -21644,7 +21728,7 @@ function bfgFeedback() {
   <span aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-radio"/></svg></span>
   <span class="rm-tx"><span class="rm-ttl" id="rad-mini-ttl"></span><span class="rm-sub" id="rad-mini-sub"></span></span>
   <button type="button" id="rad-mini-play" onclick="rkRadToggle()" aria-label="라디오 재생·일시정지"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-stop"/></svg></button>
-  <button type="button" class="rm-x" onclick="rkRadStop()" aria-label="라디오 끄기"></button>
+  <button type="button" class="rm-x" onclick="rkRadStop()" aria-label="라디오 끄기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
 </div>
 
 <!-- ══ v517  정비·폐차·보험사로 내 정보(차량) 보내기 — 등록증·4면 사진·현장 추가 사진을 한 세트로 ══ -->
@@ -21772,7 +21856,7 @@ function bfgFeedback() {
       <div class="fl-search">
         <span class="fs-ico" aria-hidden="true"><svg class="rk-ico" width="13" height="13" focusable="false"><use href="#i-search"/></svg></span>
         <input id="fl-q" type="search" autocomplete="off" placeholder="뒷 4자리 · 차량번호 · 운전자 이름" aria-label="차량 검색 — 차량번호 뒷 4자리, 차량번호, 운전자 이름" oninput="flRender()">
-        <button type="button" class="fs-x" onclick="flQClear()" aria-label="검색 지우기"></button>
+        <button type="button" class="fs-x" onclick="flQClear()" aria-label="검색 지우기"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
       </div>
       <div class="fl-acts">
         <button type="button" class="fl-act" id="fl-bulk-btn" onclick="flBulkToggle()"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg>여러 대 한 번에 등록</button>
@@ -22088,7 +22172,7 @@ function bfgFeedback() {
 <!-- ══ v71(#30144) — 저장한 차량 사진 크게 보기 ══ -->
 <div class="rg-ph-view" id="rk-ph-view" role="dialog" aria-modal="true" aria-label="차량 사진 크게 보기" hidden onclick="if (event.target === this) rkPhotoViewClose()">
   <div class="pv-top">
-    <button type="button" class="pv-x" onclick="rkPhotoViewClose()" aria-label="사진 닫기"></button>
+    <button type="button" class="pv-x" onclick="rkPhotoViewClose()" aria-label="사진 닫기"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
   </div>
   <img id="rk-ph-view-img" alt="차량 사진">
   <span class="pv-cnt" id="rk-ph-view-n">1 / 1</span>
@@ -22099,7 +22183,7 @@ function bfgFeedback() {
 <!-- ══ v55(#26163 · #26175)  정정 선택 팝업 — 전체 지우기 | 바꿀 부분만 말로 정정 | 이전 단계 ══ -->
 <div class="call-ask vfix-ask" id="voice-fix-sheet" role="dialog" aria-modal="true" aria-labelledby="vf-title" hidden onclick="if (event.target === this) closeVoiceFix()">
   <div class="ca-card vf-card" role="document">
-    <button type="button" class="ca-x" onclick="closeVoiceFix()" aria-label="닫기"></button>
+    <button type="button" class="ca-x" onclick="closeVoiceFix()" aria-label="닫기"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
     <h3 class="ca-title" id="vf-title"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 어떻게 정정할까요?</h3>
     <p class="ca-sub" id="vf-sub">적힌 값을 싹 지우거나, 바꿀 부분만 말로 정정하거나, 직전 상태로 되돌릴 수 있어요.</p>
     <div class="ca-acts">
@@ -22115,7 +22199,7 @@ function bfgFeedback() {
 <!-- v49(#25024 · #25029) — 티맵 → 카카오 → 네이버지도 3단 폴백 확인창 -->
 <div class="call-ask navi-ask" id="navi-ask" role="dialog" aria-modal="true" aria-labelledby="na-title" hidden onclick="if (event.target === this) closeNaviAsk()">
   <div class="ca-card" role="document">
-    <button type="button" class="ca-x" onclick="closeNaviAsk()" aria-label="닫기"></button>
+    <button type="button" class="ca-x" onclick="closeNaviAsk()" aria-label="닫기"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
     <h3 class="ca-title" id="na-title">티맵이 열리지 않았나요?</h3>
     <p class="ca-sub" id="na-sub">카카오내비(카카오맵)로 연결할까요?</p>
     <div class="ca-acts">
@@ -22128,7 +22212,7 @@ function bfgFeedback() {
 <div class="navi-sheet" id="navi-sheet" role="dialog" aria-modal="true" aria-labelledby="nv-title" hidden onclick="if (event.target === this) closeNavi()">
   <div class="nv-card" role="document">
     <div class="nv-grip" aria-hidden="true"></div>
-    <div class="nv-head"><span class="nv-ico" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-nav"/></svg></span><h3 id="nv-title">내비게이션 실행</h3><button type="button" class="nv-x" onclick="closeNavi()" aria-label="내비게이션 창 닫기"></button></div>
+    <div class="nv-head"><span class="nv-ico" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-nav"/></svg></span><h3 id="nv-title">내비게이션 실행</h3><button type="button" class="nv-x" onclick="closeNavi()" aria-label="내비게이션 창 닫기"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></div>
     <div class="nv-dest">
       <div class="nv-name" id="nv-name">목적지</div>
       <div class="nv-addr" id="nv-addr">주소를 확인하고 있어요…</div>
@@ -22149,7 +22233,7 @@ function bfgFeedback() {
 <!-- v50(#25286 · #25289 · #25290 · #25302) — 장소 이름만 단독으로 말했을 때 ' … 길 안내 해 드릴까요?' [예 | 아니오] -->
 <div class="call-ask place-ask" id="place-ask" role="dialog" aria-modal="true" aria-labelledby="pa-title" hidden onclick="if (event.target === this) closePlaceAsk()">
   <div class="ca-card" role="document">
-    <button type="button" class="ca-x" onclick="closePlaceAsk()" aria-label="닫기"></button>
+    <button type="button" class="ca-x" onclick="closePlaceAsk()" aria-label="닫기"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
     <h3 class="ca-title" id="pa-title">길 안내 해 드릴까요?</h3>
     <b class="pa-place" id="pa-name" hidden></b>
     <span class="pa-addr" id="pa-addr"></span>
@@ -22165,7 +22249,7 @@ function bfgFeedback() {
 <!-- v44(#23934) — 예상비용 문자 보내기 선택 창: 표 이미지로 | 깔끔한 문자로 -->
 <div class="call-ask" id="fee-send-sheet" role="dialog" aria-modal="true" aria-labelledby="fs-title" hidden onclick="if (event.target === this) closeFeeSend()">
   <div class="ca-card" role="document">
-    <button type="button" class="ca-x" onclick="closeFeeSend()" aria-label="닫기"></button>
+    <button type="button" class="ca-x" onclick="closeFeeSend()" aria-label="닫기"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
     <h3 class="ca-title" id="fs-title">어떻게 보낼까요?</h3>
     <p class="ca-sub" id="fs-sub">요금표를 이미지 한 장으로 보내면 가장 깔끔합니다. 문자로도 보낼 수 있어요.</p>
     <div class="ca-acts">
@@ -22179,7 +22263,7 @@ function bfgFeedback() {
 <!-- v53(#25801) — 요금 산출 직후: 표준요금계산서로 열까요, 요금표 이미지로 열까요? -->
 <div class="call-ask" id="quote-open-sheet" role="dialog" aria-modal="true" aria-labelledby="qo-title" hidden onclick="if (event.target === this) closeQuoteOpenAsk()">
   <div class="ca-card" role="document">
-    <button type="button" class="ca-x" onclick="closeQuoteOpenAsk()" aria-label="닫기"></button>
+    <button type="button" class="ca-x" onclick="closeQuoteOpenAsk()" aria-label="닫기"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
     <h3 class="ca-title" id="qo-title">요금을 산출했습니다</h3>
     <p class="ca-sub" id="qo-sub">어떻게 열어 드릴까요?</p>
     <div class="ca-acts">
@@ -22193,7 +22277,7 @@ function bfgFeedback() {
 <!-- v48(#24788 · #24814) — 문자 보낼 때 먼저 '받는 분 전화번호'를 적는 창 -->
 <div class="call-ask" id="sms-to-sheet" role="dialog" aria-modal="true" aria-labelledby="st-title" hidden onclick="if (event.target === this) closeSmsTo()">
   <div class="ca-card" role="document">
-    <button type="button" class="ca-x" onclick="closeSmsTo()" aria-label="닫기"></button>
+    <button type="button" class="ca-x" onclick="closeSmsTo()" aria-label="닫기"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
     <h3 class="ca-title" id="st-title"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 어디로 보낼까요?</h3>
     <p class="ca-sub">받는 분 전화번호를 적고 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 전송</b>을 누르면 그 번호가 채워진 문자 앱이 열립니다. 번호를 모르시면 <b>문자 앱에서 직접 고르기</b>를 눌러 주세요.</p>
     <label class="st-label" for="sms-to-num">받는 분 전화번호</label>
@@ -22208,7 +22292,7 @@ function bfgFeedback() {
 
 <div class="call-ask" id="call-ask" role="dialog" aria-modal="true" aria-labelledby="call-ask-title" hidden onclick="if (event.target === this) closeCallAsk()">
   <div class="ca-card" role="document">
-    <button type="button" class="ca-x" onclick="closeCallAsk()" aria-label="닫기 — 전화하지 않음"></button>
+    <button type="button" class="ca-x" onclick="closeCallAsk()" aria-label="닫기 — 전화하지 않음"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
     <h3 class="ca-title" id="call-ask-title">전문상담이 필요하세요?</h3>
     <p class="ca-sub">전문상담은 <b>네</b>, 지금 바로 출동이 필요하시면 <b>상황실</b>, 대표번호로 거시려면 <b>아니오</b>를 눌러 주세요.</p>
     <div class="ca-acts">
@@ -22222,7 +22306,7 @@ function bfgFeedback() {
 <!-- 톤수 없이 모호한 차종(트라고·덤프·카고·탑차·프리마 등)을 물었을 때 — '몇 톤 차량인가요?' (#21716 · #21728) -->
 <div class="call-ask ton-ask" id="ton-ask" role="dialog" aria-modal="true" aria-labelledby="ton-ask-title" hidden onclick="if (event.target === this) closeTonAsk()">
   <div class="ca-card ta-card" role="document">
-    <button type="button" class="ca-x" onclick="closeTonAsk()" aria-label="닫기 — 톤수 선택 취소"></button>
+    <button type="button" class="ca-x" onclick="closeTonAsk()" aria-label="닫기 — 톤수 선택 취소"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
     <h3 class="ca-title" id="ton-ask-title">몇 톤 차량인가요?</h3>
     <p class="ca-sub" id="ton-ask-sub">정확한 요금 안내를 위해 공차 톤수를 선택해 주세요.</p>
     <div class="ca-acts ta-acts">
@@ -22402,11 +22486,24 @@ function bfgFeedback() {
     </div>
 
     <div class="cam-ctl" id="cam-ctl">
-      <button type="button" class="cam-side" id="cam-flip" onclick="rkCamFlip()" aria-label="전면·후면 카메라 바꾸기"></button>
+      <button type="button" class="cam-side" id="cam-flip" onclick="rkCamFlip()" aria-label="전면·후면 카메라 바꾸기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg></button>
       <button type="button" class="cam-shutter" id="cam-shutter" onclick="rkCamShoot()" aria-label="사진 찍기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 사진 찍기</button>
       <button type="button" class="cam-side" id="cam-dev" onclick="rkCamDeviceCam()" aria-label="기기 카메라 앱으로 찍기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></button>
     </div>
     <div class="cam-acts" id="cam-acts" hidden></div>
+
+    <!-- ══ v557 — 예약·타이머 자동 녹화 (5·10·15·30분) ══ -->
+    <div class="rk-sched" id="cam-sched" role="group" aria-label="예약 녹화 — 시간을 고르면 그 시간 뒤 저절로 멈추고 저장합니다">
+      <div class="rk-sched-head"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>예약 녹화<span>고르면 동영상으로 바로 시작 · 자동 저장</span></div>
+      <div class="rk-sched-chips">
+        <button type="button" data-min="5" onclick="return rkSchedStart('cam',5,this)">5분</button>
+        <button type="button" data-min="10" onclick="return rkSchedStart('cam',10,this)">10분</button>
+        <button type="button" data-min="15" onclick="return rkSchedStart('cam',15,this)">15분</button>
+        <button type="button" data-min="30" onclick="return rkSchedStart('cam',30,this)">30분</button>
+      </div>
+      <div class="rk-sched-run" id="cam-sched-run" hidden><span class="rk-sched-left">남은 시간 <b id="cam-sched-left">00:00</b> · 저장 <i id="cam-sched-seg">1/1</i></span><button type="button" onclick="return rkSchedFinish()">예약 취소·지금 저장</button></div>
+      <p class="rk-sched-note">화면이 켜져 있는 동안만 녹화되며, 다른 앱 이동·화면 꺼짐 시 브라우저 정책상 중단될 수 있습니다. 30분은 <b>15분씩 나눠</b> 저장됩니다.</p>
+    </div>
 
     <div class="cam-voice" id="cam-voice">
       <button type="button" class="cam-vbtn" id="cam-vbtn" onclick="rkCamVoiceToggle()" aria-pressed="false" aria-label="음성 촬영 대기 — 말로 촬영·정지·닫기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 음성 촬영 대기</button>
@@ -23352,13 +23449,15 @@ var RK_HELP = [
   { k: 'call', re: /전화|출동\s*접수|상담/, guide: 'call',
     say: '전화는 대표번호 1599-4984, 상황실 010-4949-1079, 전문상담 010-8753-4982로 24시간 연결됩니다. "1599-4984로 전화해줘"처럼 말해도 바로 걸 수 있어요.' },
   { k: 'voice', re: /음성|말로|대화|마이크/, guide: 'voice',
-    say: '음성대화는 마이크 버튼을 누르고, "나랑 대화하자"라고 하면 끊김 없는 양방향 대화가 됩니다. 견적·길안내·전화·문자·카메라·창 열기를 말로 시키면 그대로 실행하고, 앱 사용법을 물어도 화면과 함께 설명해 드려요.' },
+    say: '음성대화는 마이크 버튼을 누르고, "나랑 대화하자"라고 하면 끊김 없는 양방향 대화가 됩니다. 모드를 고르면 전체화면에 생활모드 실행중입니다 또는 견인차모드 실행중입니다 라는 대기 자막이 먼저 뜨고, AI 음성 연결이 끝나 실제로 들리는 순간에만 듣고 있어요 편하게 말씀하세요 로 바뀝니다. 아래 이퀄라이저는 내가 말할 때는 무지개색, AI가 대답할 때는 오렌지·로즈색으로 움직입니다. 견적·길안내·전화·문자·카메라·창 열기를 말로 시키면 그대로 실행하고, 앱 사용법을 물어도 화면과 함께 설명해 드려요.' },
   { k: 'trans', re: /번역|통역|외국/, guide: 'trans',
     say: '외국어 통역은 "외국인입니다"라고 하거나 외국어로 첫 말을 하면 전체화면 통역 창이 열립니다. 영어·중국어·일본어·베트남어를 말로, 글로, 사진으로 바로 통역해요.' },
   { k: 'loc', re: /실시간\s*위치|기사\s*위치|출동\s*위치/, guide: 'loc',
     say: '실시간 위치는 기사님이 [내 위치 보내기]를 켜면 5초마다 고객님께 위치가 가고, 고객님은 출동 코드나 링크로 기사님 위치와 도착 시간을 지도에서 봅니다.' },
-  { k: 'cctv', re: /cctv|씨씨티비|도로\s*(카메라|영상)|교통\s*(카메라|영상)|주변\s*도로|24시간\s*(도로)?\s*(cctv|카메라)/, fn: 'rkCctvOpen',
-    say: '24시간 도로 CCTV입니다. 더보기 메뉴판의 [24시간 도로 CCTV]를 누르거나, 매송 부근 CCTV 열어줘 처럼 지역 이름을 말하면 그 부근 고속도로·국도 CCTV를 가까운 순서로 보여 주고 가장 가까운 영상이 앱 안에서 바로 재생됩니다. 영상은 90초마다 주소를 새로 받아 24시간 끊기지 않게 이어지고, 영상 화면을 누르면 전체화면으로 커집니다. 녹화 시작을 누르면 지금부터의 실시간 영상이 파일로, 촬영을 누르면 지금 화면이 이미지로 폰의 다운로드 폴더에 저장됩니다. 자주 출동하는 주요 거점은 관심 CCTV에 원하는 만큼 저장해 두면 번호만 눌러 바로 전환되고, 상황실 멀티뷰로 저장한 CCTV를 모니터 크기에 맞춰 여러 칸으로 동시에 관제할 수 있습니다. 국토부와 도시 도로 CCTV 지도도 아래 버튼으로 함께 열 수 있습니다.' },
+  { k: 'cctv', re: /cctv|씨씨티비|도로\s*(카메라|영상)|교통\s*(카메라|영상)|주변\s*도로|24시간\s*(도로)?\s*(cctv|카메라)/, fn: 'rkCctvGuide',
+    say: '24시간 도로 CCTV입니다. 첫 화면의 전국 CCTV 버튼이나 더보기 메뉴판의 24시간 도로 CCTV를 누르면 설명서 팝업이 먼저 뜨고, 바로가기 실행을 누르면 창이 열립니다. 매송 부근 CCTV 열어줘 처럼 지역 이름을 말해도 그 부근 고속도로·국도 CCTV를 가까운 순서로 보여 주고 가장 가까운 영상이 앱 안에서 바로 재생됩니다. 영상은 90초마다 주소를 새로 받아 24시간 끊기지 않게 이어지고, 영상 화면을 누르면 전체화면으로 커집니다. 녹화 시작을 누르면 지금부터의 실시간 영상이 파일로, 촬영을 누르면 지금 화면이 이미지로 폰의 다운로드 폴더에 저장됩니다. 예약 녹화는 5분·10분·15분·30분 중에 고르면 바로 시작되고 시간이 되면 저절로 멈춰 저장하며, 30분은 15분씩 두 조각으로 나뉩니다. 화면이 켜져 있는 동안만 녹화됩니다. 자주 출동하는 거점은 관심 CCTV에 원하는 만큼 담아 번호만 눌러 전환하고, 상황실 멀티뷰로 여러 칸을 동시에 봅니다.' },
+  { k: 'rec', re: /예약\s*녹화|타이머\s*녹화|자동\s*녹화|녹화\s*예약|예약\s*촬영/, fn: 'rkCctvGuide',
+    say: '예약 녹화는 도로 CCTV 창과 현장 카메라 창 아래에 있습니다. 5분·10분·15분·30분 중 하나를 누르면 바로 녹화가 시작되고, 시간이 되면 저절로 멈춰 폰의 다운로드 폴더에 저장합니다. 30분은 15분씩 두 조각으로 나뉘고, 화면 아래에 남은 시간과 저장 조각 수가 보입니다. 화면이 켜져 있는 동안만 녹화되며, 다른 앱으로 가거나 화면이 꺼지면 브라우저 정책상 중단될 수 있습니다. 같은 시간 버튼을 다시 누르거나 예약 취소·지금 저장을 누르면 그 자리에서 저장하고 멈춥니다.' },
   { k: 'app', re: /우리\s*앱|앱|어플|프로그램|전체|기능|렉카연대|24시|이용방법|사용설명서|설명서/,
     say: '렉카연대 24시 앱 사용법이에요. 맨 아래 [앱 사용방법]을 펼치면 메뉴판이 나오고, 쓰고 싶은 품목을 누르면 핵심 사용방법 카드가 먼저 뜹니다. 카드의 단계 옆 ▶를 누르면 그 화면이 바로 열려요. "카메라 사용법 알려줘", "모임방 어떻게 써?"처럼 말로 물어도 제가 화면과 함께 설명해 드립니다.' }
 ];
@@ -32592,15 +32691,33 @@ function rkHfSpeech() {
   return window.SpeechRecognition || window.webkitSpeechRecognition;
 }
 function rkHfPaint() {
-  var b = document.getElementById('rk-hf-btn');
-  if (!b) return;
   var on = !!(rkHfOn || (typeof rkRtActive !== 'undefined' && rkRtActive));
-  b.classList.toggle('on', on);
-  b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  b.setAttribute('aria-label', on ? '음성으로 실행 켜짐 — 눌러서 끄기' : '음성으로 실행 꺼짐 — 눌러서 켜기');
-  var s = b.querySelector('.hf-st');
-  if (s) s.textContent = on ? '켜짐' : '꺼짐';
+  var b = document.getElementById('rk-hf-btn');
+  if (b) {
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', on ? '음성으로 실행 켜짐 — 눌러서 끄기' : '음성으로 실행 꺼짐 — 눌러서 켜기');
+    var s = b.querySelector('.hf-st');
+    if (s) s.textContent = on ? '켜짐' : '꺼짐';
+  }
+  /* v557 — 첫 화면 파란 막대 오른쪽 원형 아이콘의 OFF/ON 배지도 같은 상태로 맞춘다 */
+  try {
+    var oo = document.getElementById('rk-talk-oo');
+    var tb = document.getElementById('rk-talk-bar');
+    if (oo) {
+      oo.textContent = on ? 'ON' : 'OFF';
+      oo.classList.toggle('on', on);
+      oo.setAttribute('title', on ? '음성 켜짐' : '음성 꺼짐');
+    }
+    if (tb) {
+      tb.classList.toggle('rk-hf-on', on);
+      tb.setAttribute('data-hf', on ? 'on' : 'off');
+    }
+    var mic = document.querySelector('#rk-talk-bar .talk-mic-ico');
+    if (mic) mic.setAttribute('aria-label', on ? '음성 켜짐' : '음성 꺼짐 — 막대를 누르면 켜집니다');
+  } catch (eOO) {}
 }
+try { window.rkHfBadge = rkHfPaint; } catch (eHB) {}
 function rkHfLive(on) {
   var b = document.getElementById('rk-hf-btn');
   if (b) b.classList.toggle('live', !!on);
@@ -33911,6 +34028,14 @@ function rkLoudBoost(el) {
     comp.attack.value = 0.003; comp.release.value = 0.25;
     src.connect(gain); gain.connect(comp); comp.connect(ac.destination);
     el._rkBoost = gain;
+    /* v557 — 같은 소리를 이퀄라이저가 함께 읽도록 분석 노드를 붙여 둔다
+       (MediaElementSource 는 한 번만 만들 수 있어 이 노드가 없으면 AI 말할 때 막대가 죽었다) */
+    try {
+      var an = ac.createAnalyser();
+      an.fftSize = 512; an.smoothingTimeConstant = 0.75;
+      src.connect(an);
+      el.__rkAn = an;
+    } catch (eAn) {}
     return true;
   } catch (e1) { return false; }
 }
@@ -34202,7 +34327,7 @@ function rkRtStart() {
   rkRtActive = true;
   window._rkQuickFired = 0;            /* v552 — 세션이 새로 열리면 "전화" 한 마디 즉시 실행도 다시 살린다 */
   try { window._rkRtTuned = 0; } catch (eTn2) {}
-  try { if (window.rkVsOpen) { rkVsOpen(); rkVsSet('listen'); } } catch (eVs2) {}   /* v547 — 전체화면 음성 창 */
+  try { if (window.rkVsOpen) { rkVsOpen(); rkVsSet(window._rkVsBooting ? 'boot' : 'listen'); } } catch (eVs2) {}   /* v547 — 전체화면 음성 창 · v557 연결 전에는 대기 자막 */
   try { rkRtUnlockArm(); } catch (eUa0) {}
   try { rkRtAudioWatch(true); } catch (eAw1) {}
   try { window._rkRtPlayBlocked = false; window._rkAiSpeakAt = 0; } catch (ePb0) {}
@@ -34220,6 +34345,7 @@ function rkRtStart() {
   /* v366 — 실시간 음성 시작 시 앱 자체 비프음(660Hz) 제거 */
   var fallback = function () {
     rkRtStop(true);
+    try { if (window.rkVsReady) window.rkVsReady(); } catch (eVsF) {}
     startListeningLegacy();
   };
   var sendSession = function () {
@@ -34257,6 +34383,7 @@ function rkRtStart() {
             try { aud.volume = rkGetVoiceVol(); } catch (eVv2) {}
             window._rkRtTrackAt = Date.now();
             rkRtPlay(true);          /* play() 를 직접 불러야 막힌 경우도 풀린다 */
+            try { if (window.rkVsReady) window.rkVsReady(); } catch (eVsR0) {}   /* v557 — 들리는 순간 듣기 시작 */
           } catch (eOt) {}
         };
         stream.getTracks().forEach(function (tr) { pc.addTrack(tr, stream); });
@@ -34556,6 +34683,8 @@ function rkRtStart() {
             var tl2 = document.querySelector('.talk-label');
             if (tl2) tl2.textContent = '실시간 대화 중… (누르면 종료)';
           } catch (eL) {}
+          /* v557 — 서버 연결(SDP 교환)이 끝난 순간 대기 자막을 걷고 듣기 시작 */
+          try { if (window.rkVsReady) window.rkVsReady(); } catch (eVsR1) {}
         }).catch(function () { fallback(); });
       })(stream);
     }).catch(function () { fallback(); });
@@ -35367,6 +35496,10 @@ function rkCamZoomStep(dir) {
 }
 function rkCamClose() {
   if (!rkCamIsOpen()) { rkCamRegOff(); return; }
+  /* v557 — 예약 녹화 중이면 닫기 전에 지금까지를 파일로 저장한다 */
+  var schedCam = false;
+  try { schedCam = !!(window.RK_SCHED && RK_SCHED.on && RK_SCHED.kind === 'cam'); } catch (eSc) {}
+  if (schedCam) { window._rkSchedQuietShot = true; try { rkSchedFinish(); } catch (eSf) {} }
   rkCamRegOff();
   rkCam.purpose = '';
   rkCam.nextPurpose = '';
@@ -35374,10 +35507,9 @@ function rkCamClose() {
   try { rkCamIdleClear(); } catch (e) {}
   try { rkCamVoiceStop(); } catch (e) {}
   try {
-    if (rkCam.rec && rkCam.rec.state !== 'inactive') { rkCam.rec.onstop = null; rkCam.rec.stop(); }
+    if (rkCam.rec && rkCam.rec.state !== 'inactive') { if (!schedCam) rkCam.rec.onstop = null; rkCam.rec.stop(); }
   } catch (e) {}
-  rkCam.rec = null;
-  rkCam.chunks = [];
+  if (!schedCam) { rkCam.rec = null; rkCam.chunks = []; }   /* v557 — 예약 녹화 저장 중이면 마무리(onstop)에 맡긴다 */
   try { rkCamWmStop(); } catch (eW0) {}
   try { rkCamTorchSet(false, true); } catch (eTorch0) {}   /* v553 — 플래시 정리(닫으면 저절로 꺼짐) */
   try { if (typeof rkCamDocStop === 'function') rkCamDocStop(); } catch (eD0) {}   /* v514 — 문서 인식 중지 */
@@ -36169,7 +36301,7 @@ function rkCamRecTick() {
     var el = rkCamEl('cam-rec-time');
     var ms = rkCamElapsed();
     if (el) el.textContent = rkCamDur(ms);
-    if (!rkCam.pausedAt && ms >= RK_CAM_MAX_MS) {
+    if (!rkCam.pausedAt && ms >= RK_CAM_MAX_MS && !(window.RK_SCHED && RK_SCHED.on && RK_SCHED.kind === 'cam')) {
       setToast('동영상은 한 번에 최대 2분까지 찍을 수 있어요.');
       rkCamRecStop();
     }
@@ -36207,6 +36339,14 @@ function rkCamRecDone() {
   try { url = URL.createObjectURL(blob); } catch (e) {}
   /* v510 — 녹화가 끝나면 영상도 폰 갤러리(다운로드)에 자동 저장한다 */
   try { rkCamAutoSave(blob, ext); } catch (eS) {}
+  /* v557 — 예약 녹화의 중간 조각은 미리보기 창을 띄우지 않고 조용히 저장하고 이어서 찍는다 */
+  var quietSeg = !!window._rkSchedQuietShot;
+  if (quietSeg) {
+    try { if (window.__rkStat) window.__rkStat('cam_video', '예약 녹화'); } catch (eQt) {}
+    try { rkCamCompStop(); } catch (eQc) {}
+    setToast(' 예약 녹화 — ' + rkCamDur(ms) + ' 조각을 저장했습니다. 이어서 녹화합니다.');
+    return;
+  }
   rkCamShot({ kind: 'video', file: file, blob: blob, url: url, name: name, mime: mime, durMs: ms });
   try { if (window.__rkStat) window.__rkStat('cam_video', '동영상'); } catch (e) {}
   try { rkCamCompStop(); } catch (eC) {}
@@ -38162,7 +38302,10 @@ function rkBgmPaint() {
   var b = document.getElementById('tv-snd');
   var p = document.getElementById('tv-pct');
   if (b) {
-    b.textContent = (rkBgm.off || !RK_BGM_ON) ? '' : (rkBgm.vol <= 0.4 ? '' : '');
+    /* v557 — 상태 때문에 아이콘을 지우지 않는다. 끄면 소리끔(#i-mute), 켜면 소리(#i-sound) */
+    try {
+      b.innerHTML = '<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="' + ((rkBgm.off || !RK_BGM_ON) ? '#i-mute' : '#i-sound') + '"/></svg>';
+    } catch (eSndIco) {}
     b.setAttribute('aria-pressed', rkBgm.off ? 'true' : 'false');
     b.setAttribute('aria-label', rkBgm.off ? '배경음악 켜기' : '배경음악 끄기');
     /* v71(#30329) — 스피커 단추에 파장 링을 켠다
@@ -38493,6 +38636,27 @@ function rkBfWithdrawHist() {
 })();
 
 /* ── 볼륨 맞추기 | 한 단계 올리고 내리기 ── */
+/* v557 — 광고·기본영상 2·3·4 를 보고 있을 때는 화면의 실제 소리(<video>)에 바로 반영한다.
+   전에는 1번 배경음(#tv-bgm-a/b)만 조절해서 2/4·3/4·4/4·업체 광고 영상은 소리가 먹통이었다. */
+function rkTvVolSyncVideo() {
+  try {
+    var els = rkTvLayers();
+    var v = els[rkTv.act] || els[0];
+    var adOn = !!(window.rkAd && rkAd.on);
+    var vol = Math.min(1, Math.max(0, Number(rkBgm.vol) || 0));
+    for (var k = 0; k < els.length; k++) {
+      var el = els[k];
+      if (!el) continue;
+      if (adOn && el === v) {
+        try { el.muted = false; } catch (e0) {}
+        try { el.volume = vol; } catch (e1) {}
+      } else {
+        try { el.muted = true; } catch (e2) {}
+      }
+    }
+  } catch (e) {}
+  return true;
+}
 function rkTvVolSet(v, quiet) {
   if (!RK_BGM_ON) return 0;
   rkBgm.vol = Math.min(1, Math.max(RK_TV_VOLMIN, Math.round(v * 100) / 100));
@@ -38500,8 +38664,17 @@ function rkTvVolSet(v, quiet) {
   try { rkBgm.userOff = false; } catch (eU2) {}                   /* v75 — 볼륨을 직접 올리면 다시 낸다 */
   rkBgmSave();
   rkBgmPaint();
-  rkBgmPlay(rkBgm.mood || 'heavy', true);
-  if (!quiet) { try { setToast(' 배경음악 ' + Math.round(rkBgm.vol * 100) + '%'); } catch (e) {} }
+  /* v557 — 광고·2·3·4번 영상 중에는 기본영상 배경음을 다시 겹치지 않고 그 영상 소리만 맞춘다 */
+  if (window.rkAd && rkAd.on) {
+    try { rkBgmPauseAll(); } catch (eBgmP) {}
+    rkTvVolSyncVideo();
+  } else {
+    rkBgmPlay(rkBgm.mood || 'heavy', true);
+  }
+  if (!quiet) {
+    var pct = Math.round(rkBgm.vol * 100) + '%';
+    try { setToast((window.rkAd && rkAd.on ? ' 영상 소리 ' : ' 배경음악 ') + pct); } catch (e) {}
+  }
   return rkBgm.vol;
 }
 /* v69(#29611 · #29623) — 10% 아래는 1%씩, 그 위는 2%·5%·10%씩 (폰 스피커에서 너무 크지 않게) */
@@ -44515,7 +44688,7 @@ function rkDistAddVia(val) {
   lab.className = 'cd-f';
   lab.innerHTML = '<span>경유지 ' + n + '</span><span class="cd-row">'
     + '<input type="text" data-via="1" autocomplete="off" maxlength="60" placeholder="예) 비봉IC (쉼표로 여러 곳)" aria-label="경유지 ' + n + '">'
-    + '<button type="button" class="cd-via-x" onclick="rkDistDelVia(this)" aria-label="경유지 빼기"></button></span>';
+    + '<button type="button" class="cd-via-x" onclick="rkDistDelVia(this)" aria-label="경유지 빼기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></span>';
   wrap.appendChild(lab);
   var inp = lab.querySelector('input');
   if (inp) { if (val) inp.value = val; else { try { inp.focus(); } catch (e1) {} } }
@@ -47363,7 +47536,7 @@ function phVoiceBlock(fbody) {
   var wrap = document.createElement('div');
   wrap.className = 'phvoice';
   wrap.innerHTML = '<div class="cvbanner phvoice-banner" role="status" aria-live="polite" hidden>'
-    + '<button type="button" class="cvb-x" aria-label="안내 닫기"></button>'
+    + '<button type="button" class="cvb-x" aria-label="안내 닫기"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>'
     + '<b class="cvb-ttl"></b><span class="cvb-line phv-filled"></span><span class="cvb-line phv-missing"></span></div>'
     + '<div class="calc-voice"><button type="button" class="cv-btn phv-btn"> 음성으로 전체 작성</button>'
     + '<div class="cv-live phv-live" aria-live="polite"></div>'
@@ -52499,7 +52672,11 @@ var ASK_HINTS = [
   '글로문의) 가족 위치',
   '글로문의) 모임 안심 위치',
   '글로문의) 약속 장소 도착',
-  '글로문의) ERP 위치 연동'
+  '글로문의) ERP 위치 연동',
+  /* v557 — 24시간 도로 CCTV 지역 검색 예시 */
+  '글로문의) 매송 부근 CCTV',
+  '글로문의) 수원역 주변 CCTV',
+  '글로문의) 주변 도로 CCTV'
 ];
 /* v503 — 고정된 앞부분 뒤에 실제 타자 치듯 한 글자씩 써지고 지워지는 한 단어
    — ' 열어줘' · ' 알려줘' · ' 찾아줘' · ' 접수해줘' 처럼 자연스럽게 이어지는 끝말 */
@@ -52525,7 +52702,11 @@ var ASK_HINT_WORDS = [
   [' 보내줘', ' 전송해줘'],
   [' 보여줘', ' 알려줘'],
   [' 보여줘', ' 확인해줘'],
-  [' 알려줘', ' 보여줘']
+  [' 알려줘', ' 보여줘'],
+  /* v557 — CCTV 예시 끝말 */
+  [' 열어줘', ' 보여줘'],
+  [' 열어줘', ' 찾아줘'],
+  [' 열어줘', ' 보여줘']
 ];
 (function () {
   var hint = document.getElementById('ask-hint');
@@ -55097,7 +55278,7 @@ function custHistRender() {
       + '<span class="rh-line">' + custEsc(lines[1]) + '</span>'
       + (lines[2] ? '<span class="rh-line">' + custEsc(lines[2]) + '</span>' : '')
       + '<span class="rh-when">' + custEsc(lines[3]) + '</span></span>'
-      + '<button type="button" class="rh-del" onclick="custHistDel(' + i + ')" aria-label="이 기록 지우기"></button></div>');
+      + '<button type="button" class="rh-del" onclick="custHistDel(' + i + ')" aria-label="이 기록 지우기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg></button></div>');
   }
   if (a.length > n) {
     out.push('<p class="rg-hist-empty">최근 ' + n + '건만 보입니다. 모두 ' + a.length + '회 이용하셨어요.</p>');
@@ -55849,7 +56030,7 @@ function admMngRender(list, force) {
     + '<div class="adm-mng-fh"> 지역 (시·도)<span>17개 시·도</span></div>'
     + '<div class="adm-mng-chips" id="adm-mng-regs"></div>'
     + '<div class="adm-mng-q"><input id="adm-mng-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="상호 · 대표자 · 차량번호 · 지역 검색" aria-label="명부 검색" oninput="admMngSearch(this.value)">'
-    + '<button type="button" onclick="admMngRender(null, true)" aria-label="명부 새로 불러오기"></button></div>'
+    + '<button type="button" onclick="admMngRender(null, true)" aria-label="명부 새로 불러오기"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg></button></div>'
     + '<div class="adm-mng-acts">'
     + '<button type="button" class="cp" onclick="admMngCopy()"> 제휴용 명부 복사</button>'
     + '<button type="button" class="csv" onclick="admMngCsv()"> CSV 내보내기</button></div>'
@@ -56687,7 +56868,7 @@ function admPhotoShow(src, cap) {
   var d = document.createElement('div');
   d.className = 'adm-phbig';
   d.id = 'adm-phbig';
-  d.innerHTML = '<button type="button" aria-label="사진 닫기" onclick="admPhotoHide()"></button>'
+  d.innerHTML = '<button type="button" aria-label="사진 닫기" onclick="admPhotoHide()"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>'
     + '<img src="' + src + '" alt="현장 사진 크게 보기"><span class="cap">' + admEsc2(cap || '') + '</span>';
   d.onclick = function (ev) { if (ev && ev.target === d) admPhotoHide(); };
   document.body.appendChild(d);
@@ -57707,7 +57888,7 @@ function rkCarPhotoRender() {
       html += '<div class="cr4-slot filled' + (k === 'doc' ? ' doc' : '') + '"' + extra + ' role="button" tabindex="0" onclick="rkCarPhotoView(\'' + k + '\')">'
         + '<img src="' + u + '" alt="' + RK_CAR5_LABEL[k] + ' 사진"' + (k === 'doc' ? ' style="height:110px;"' : '') + '>'
         + '<span class="c4-lbl">' + (k === 'doc' ? rkIcoUse('i-doc', 13, 'rk-ico-in') : '') + RK_CAR5_LABEL[k] + '</span>'
-        + '<button type="button" class="c4-del" onclick="event.stopPropagation();rkCarPhotoDel(\'' + k + '\')" aria-label="' + RK_CAR5_LABEL[k] + ' 사진 지우기"></button></div>';
+        + '<button type="button" class="c4-del" onclick="event.stopPropagation();rkCarPhotoDel(\'' + k + '\')" aria-label="' + RK_CAR5_LABEL[k] + ' 사진 지우기"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></div>';
     } else {
       html += '<button type="button" class="cr4-slot' + (k === 'doc' ? ' doc' : '') + '"' + extra + ' onclick="rkCarPhotoPick(\'' + k + '\',\'cam\')" aria-label="' + RK_CAR5_LABEL[k] + ' 사진 찍기">'
         + '<span class="c4-ico" aria-hidden="true">' + (k === 'doc' ? rkIcoUse('i-doc', 20, '') : rkIcoUse('i-camera', 20, '')) + '</span>'
@@ -57919,7 +58100,7 @@ function vshPaint() {
   var eh = vshEl('vsh-extra');
   if (eh) {
     var h = ex.map(function (u, i) {
-      return '<div class="vsh-ex"><img src="' + u + '" alt="사고·현장 사진 ' + (i + 1) + '"><button type="button" onclick="vshExtraDel(' + i + ')" aria-label="사진 ' + (i + 1) + ' 삭제"></button></div>';
+      return '<div class="vsh-ex"><img src="' + u + '" alt="사고·현장 사진 ' + (i + 1) + '"><button type="button" onclick="vshExtraDel(' + i + ')" aria-label="사진 ' + (i + 1) + ' 삭제"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></div>';
     }).join('');
     if (ex.length < RK_VSH_MAX) {
       h += '<button type="button" class="vsh-ex-add" onclick="vshExtraPick(\'cam\')"><span style="font-size:19px;"></span><span>사고·현장</span><span>추가</span></button>';
@@ -58197,7 +58378,7 @@ function rkPhotoRender(kind) {
   if (grid) {
     for (i = 0; i < a.length; i++) {
       html += '<div class="rg-ph-item"><img src="' + a[i] + '" alt="차량 사진 ' + (i + 1) + '" onclick="rkPhotoView(\'' + kind + '\',' + i + ')">'
-        + '<button type="button" class="rg-ph-del" onclick="rkPhotoDel(\'' + kind + '\',' + i + ')" aria-label="사진 ' + (i + 1) + ' 삭제"></button></div>';
+        + '<button type="button" class="rg-ph-del" onclick="rkPhotoDel(\'' + kind + '\',' + i + ')" aria-label="사진 ' + (i + 1) + ' 삭제"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></div>';
     }
     if (a.length < RK_PH_MAX) {
       html += '<button type="button" class="rg-ph-add" onclick="rkPhotoPick(\'' + kind + '\',\'cam\')" aria-label="차량 사진 찍기">' + rkIcoUse('i-camera', 20, '') + '<span>추가</span></button>';
@@ -58327,7 +58508,7 @@ function rkFbRender() {
     out.push('<div class="rh-item"><span class="rh-num">' + (i + 1) + '</span>'
       + '<span class="rh-body"><b>' + custEsc(body || '(내용 없음)') + '</b>'
       + '<span class="rh-when"> ' + custEsc(e.at || '') + '</span></span>'
-      + '<button type="button" class="rh-del" onclick="rkFbHistDel(' + i + ')" aria-label="이 기록 지우기"></button></div>');
+      + '<button type="button" class="rh-del" onclick="rkFbHistDel(' + i + ')" aria-label="이 기록 지우기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg></button></div>');
   }
   list.innerHTML = out.join('');
 }
@@ -59312,7 +59493,7 @@ function rkRegsRender() {
   list.innerHTML = shown.slice(0, MAX).map(function (r) {
     var key = encodeURIComponent(rkRegsMouKey(r));
     return '<div class="rg-regs-item">'
-      + '<button type="button" class="ri-mou' + (r.mou ? ' on' : '') + '" onclick="rkRegsMou(\'' + key + '\')" aria-label="MOU 공식 협력업체 1순위로 표시" title="MOU 공식 협력업체 1순위"></button>'
+      + '<button type="button" class="ri-mou' + (r.mou ? ' on' : '') + '" onclick="rkRegsMou(\'' + key + '\')" aria-label="MOU 공식 협력업체 1순위로 표시" title="MOU 공식 협력업체 1순위"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-star"/></svg></button>'
       + '<span class="ri-name">' + custEsc(r.name || '(상호 없음)') + '</span>'
       + (r.kind ? '<span class="ri-kind">' + custEsc(r.kind) + '</span>' : '')
       + (r.area ? '<span class="ri-kind">' + custEsc(r.area) + '</span>' : '')
@@ -62911,7 +63092,7 @@ function flPaintAddPhotos() {
     var u = rkFl.addPhotos[slot];
     if (u) cnt++;
     host.innerHTML = u
-      ? ('<img src="' + u + '" alt="' + (FL_PH_LABEL[slot] || '') + ' 사진"><button type="button" class="fsl-del" onclick="flPhotoDel(\'' + slot + '\')" aria-label="사진 빼기"></button>')
+      ? ('<img src="' + u + '" alt="' + (FL_PH_LABEL[slot] || '') + ' 사진"><button type="button" class="fsl-del" onclick="flPhotoDel(\'' + slot + '\')" aria-label="사진 빼기"><svg class="rk-ico" width="10" height="10" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>')
       : '<span>사진 없음</span>';
   });
   if (flE('fl-add-phn')) flE('fl-add-phn').textContent = cnt + '/5';
@@ -63881,7 +64062,7 @@ function flDonePaint() {
   var host = flE('fl-d-photos');
   if (host) {
     host.innerHTML = rkFl.donePhotos.map(function (u, i) {
-      return '<span class="fl-ph-del"><img src="' + u + '" alt="현장 사진 ' + (i + 1) + '"><button type="button" onclick="flDoneDel(' + i + ')" aria-label="사진 빼기"></button></span>';
+      return '<span class="fl-ph-del"><img src="' + u + '" alt="현장 사진 ' + (i + 1) + '"><button type="button" onclick="flDoneDel(' + i + ')" aria-label="사진 빼기"><svg class="rk-ico" width="10" height="10" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></span>';
     }).join('');
   }
   if (flE('fl-d-phn')) flE('fl-d-phn').textContent = rkFl.donePhotos.length + '/3';
@@ -64320,6 +64501,7 @@ try {
         <div class="bfg-langs" id="bfg-langs" role="group" aria-label="안내 언어" hidden></div>
         <!-- v497 —  만능 카메라 사용방법 1차: 용도(1·2·3) 선택 카드. 고른 용도로 2차 카메라가 열린다 -->
         <div class="bfg-pick" id="bfg-pick" role="group" aria-label="기능·용도 선택" hidden></div>
+        <span class="rcg-sec" id="bfg-sec"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>설명서 — 이렇게 쓰면 됩니다</span>
         <ol class="bfg-steps" id="bfg-steps"></ol>
         <p class="bfg-tap-hint" id="bfg-tap-hint" hidden><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-hand"/></svg>한 번 누르면 선택 · 오른쪽 ▶ 를 누르면 바로 실행</p>
         <div class="bfg-fig" id="bfg-fig" hidden></div>
@@ -64365,7 +64547,7 @@ try {
             </div>
             <div class="bc-import-n" data-rk-contacts-n style="text-align:center;font-size:11.5px;color:#0e7490;font-weight:800;">저장된 연락처 0명</div>
           </div>
-          <button type="button" class="bfg-fb" id="bfg-fb" onclick="bfgFeedback()"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg>불편사항·개선사항은 피드백해 주세요</button>
+          <button type="button" class="bfg-fb" id="bfg-fb" onclick="bfgFeedback()" aria-label="불편사항·개선사항 보내기 — 개선 피드백"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg>개선 피드백</button>
         </div>
       </div>
     </div>
@@ -67458,7 +67640,7 @@ function drvHistRender() {
       + '<span class="rh-line"> ' + drvEsc(e.loc || '위치 미기록') + '</span>'
       + '<span class="rh-line">' + drvEsc(meta.join(' · ')) + '</span>'
       + '<span class="rh-when"> ' + drvEsc(e.at || '') + '</span></span>'
-      + '<button type="button" class="rh-del" onclick="drvHistDel(' + j + ')" aria-label="이 출동 기록 지우기"></button></div>');
+      + '<button type="button" class="rh-del" onclick="drvHistDel(' + j + ')" aria-label="이 출동 기록 지우기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg></button></div>');
   }
   if (a.length > n) out.push('<p class="rg-hist-empty">최근 ' + n + '건만 보입니다. 모두 ' + a.length + '건이에요.</p>');
   list.innerHTML = out.join('');
@@ -67866,6 +68048,8 @@ function rkCctvOpen(opts) {
   return true;
 }
 function rkCctvClose() {
+  /* v557 — 예약 녹화 중이면 닫기 전에 지금까지를 파일로 저장한다 */
+  try { if (window.RK_SCHED && RK_SCHED.on && RK_SCHED.kind === 'cctv') rkSchedFinish(); } catch (eSc0) {}
   try { rkCctvFull(false); } catch (e0) {}
   rkCctvStopTimers();
   if (rkCctv.rec) { try { rkCctv.rec.stop(); } catch (e1) {} }
@@ -68059,7 +68243,7 @@ function rkCctvHls(cb) {
   if (rkCctv.hlsLoading) { setTimeout(function () { rkCctvHls(cb); }, 140); return; }
   rkCctv.hlsLoading = 1;
   var s = document.createElement('script');
-  s.src = 'assets/hls.min.js?v=556';
+  s.src = 'assets/hls.min.js?v=557';
   s.async = true;
   s.onload = function () { rkCctv.hlsLoading = 0; cb(); };
   s.onerror = function () { rkCctv.hlsLoading = 0; rkCctvState('영상 엔진을 불러오지 못했습니다 — 잠시 뒤 다시 눌러 주세요.'); };
@@ -70164,9 +70348,13 @@ function rkModePanelPick(ev, m) {
   try { if (ev) { ev.stopPropagation(); ev.preventDefault(); } } catch (e) {}
   rkModeSet(m, true);
   rkModePanelClose();
-  /* v548 — 고르자마자 듣기부터: 인사(음성)가 끝나기를 기다리지 않고 마이크·음성 대화를 먼저 연다 */
+  /* v557 — 고르자마자 전체화면에 움직이는 대기 자막을 먼저 띄우고,
+     실제 WebRTC 연결이 끝나 “진짜 들리는 순간”에만 듣기 상태로 넘긴다(안내음과 말이 겹치지 않게) */
+  var already = false;
+  try { already = (typeof rkRtActive !== 'undefined' && rkRtActive); } catch (eAl) {}
+  if (!already) { try { if (window.rkVsBoot) rkVsBoot(m); } catch (eB0) {} }
   try { rkModeStartVoice(); } catch (eV0) {}
-  try { rkModeSayHello(m); } catch (eHi) {}       /* v538(#66945) — 침묵 대신 짧은 인사 */
+  if (already) { try { rkModeSayHello(m); } catch (eHi) {} }   /* 이미 대화 중이면 짧은 인사만 */
   try { setToast((m === 'tow' ? ' ' : ' ') + RK_MODE_HELLO[(m === 'tow') ? 'tow' : 'daily']); } catch (e1) {}
   return false;
 }
@@ -70182,13 +70370,14 @@ function rkModePanelGo() {
 function rkModeStartVoice() {
   try {
     if (typeof rkRtActive !== 'undefined' && rkRtActive) return true;
-    /* v548 — 고른 즉시 '듣고 있어요'로 보여 준다(한 번 더 누를 필요 없음) */
-    try { if (typeof vsState === 'function') vsState('듣고 있어요… 말씀하세요', true); } catch (eVs0) {}
+    /* v548 — 고른 즉시 '듣고 있어요'로 보여 준다(한 번 더 누를 필요 없음)
+       v557 — 대기 자막이 떠 있는 동안에는 건드리지 않는다(연결 완료 때만 바뀌게) */
+    try { if (typeof vsState === 'function' && !window._rkVsBooting) vsState('듣고 있어요… 말씀하세요', true); } catch (eVs0) {}
     try {
       var viNow = document.getElementById('v-input');
-      if (viNow && !String(viNow.value || '').replace(/\s/g, '')) viNow.value = ' 바로 듣고 있어요…';
+      if (viNow && !String(viNow.value || '').replace(/\s/g, '') && !window._rkVsBooting) viNow.value = ' 바로 듣고 있어요…';
     } catch (eIn0) {}
-    try { setToast(' 말씀 듣고 있어요…'); } catch (eT0) {}
+    try { if (!window._rkVsBooting) setToast(' 말씀 듣고 있어요…'); } catch (eT0) {}
     if (typeof rkHfOn !== 'undefined' && rkHfOn) { try { startListening(); } catch (e0) {} return true; }
     if (typeof rkHfToggle === 'function') { try { rkHfToggle(); } catch (e1) {} }
     else { try { startListening(); } catch (e2) {} }
@@ -70202,7 +70391,8 @@ function rkModeStartVoice() {
         if (!live && !hf && !conn) {
           try { if (typeof rkHfSet === 'function') rkHfSet(true); } catch (e3) {}
           try { startListening(); } catch (e4) {}
-          try { if (typeof vsState === 'function') vsState('듣고 있어요… 말씀하세요', true); } catch (eVs1) {}
+          try { if (typeof vsState === 'function' && !window._rkVsBooting) vsState('듣고 있어요… 말씀하세요', true); } catch (eVs1) {}
+          try { if (window._rkVsBooting && window.rkVsReady) window.rkVsReady(); } catch (eVs2b) {}
         }
       } catch (e5) {}
     }, 500);
@@ -70584,20 +70774,24 @@ function rkAdVideoUrl(ad) {
 var RK_AD_SOUND_VOL = 0.65;
 function rkAdSoundUp(v) {
   try {
-    if (v) {
-      try { v.muted = false; } catch (e0) {}
-      var cur = 0;
-      try { cur = parseFloat(v.volume); if (!isFinite(cur)) cur = 0; } catch (e1) { cur = 0; }
-      /* 15% 미만(무음·1%)이거나 기본값 100% 그대로면 65%로 맞춘다(폰에서 너무 크지 않게) */
-      if (!(cur > 0.15) || cur > 0.85) { try { v.volume = RK_AD_SOUND_VOL; } catch (e2) {} }
-    }
     if (typeof rkBgm !== 'undefined') {
       if (rkBgm.off) rkBgm.off = false;
       try { rkBgm.userOff = false; } catch (e3) {}
       if (!(Number(rkBgm.vol) >= 0.15)) rkBgm.vol = RK_AD_SOUND_VOL;
       try { rkBgmPaint(); } catch (e5) {}
-      try { rkBgmPlay(rkBgm.mood || 'heavy', true); } catch (e6) {}
     }
+    if (v) {
+      try { v.muted = false; } catch (e0) {}
+      var cur = 0;
+      try { cur = parseFloat(v.volume); if (!isFinite(cur)) cur = 0; } catch (e1) { cur = 0; }
+      /* 영상 쪽이 15% 미만(무음·1%)이면 오른쪽 아래 표시와 같은 값으로 맞춘다 */
+      if (!(cur > 0.15) || cur > 0.85) { try { v.volume = Number(rkBgm.vol) || RK_AD_SOUND_VOL; } catch (e2) {} }
+    }
+    /* v557 — 광고·기본영상 2·3·4 중에 rkBgmPlay 를 부르면 1번 기본영상 배경음이 다시 겹친다. 광고 중에는 부르지 않는다. */
+    if (!(window.rkAd && rkAd.on)) {
+      try { if (typeof rkBgm !== 'undefined') rkBgmPlay(rkBgm.mood || 'heavy', true); } catch (e6) {}
+    }
+    try { rkTvVolSyncVideo(); } catch (e8) {}
   } catch (e7) {}
 }
 
@@ -72661,7 +72855,7 @@ function adProdPhotoPaint() {
   if (!g) return;
   var h = '';
   for (var i = 0; i < rkProd.photos.length; i++) {
-    h += '<span class="ph"><img src="' + rkAdEsc(rkProd.photos[i].url || '') + '" alt="광고에 쓸 사진 ' + (i + 1) + '"><button type="button" onclick="adProdPhotoDel(' + i + ')" aria-label="사진 ' + (i + 1) + ' 빼기"></button></span>';
+    h += '<span class="ph"><img src="' + rkAdEsc(rkProd.photos[i].url || '') + '" alt="광고에 쓸 사진 ' + (i + 1) + '"><button type="button" onclick="adProdPhotoDel(' + i + ')" aria-label="사진 ' + (i + 1) + ' 빼기"><svg class="rk-ico" width="10" height="10" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></span>';
   }
   g.innerHTML = h;
 }
@@ -72930,6 +73124,38 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   .vs-status.err { color: #b91c1c; }
   .vs-status.idle { color: #64748b; }
   .vs-tip { margin: 4px 0 0; text-align: center; font-size: 11.5px; font-weight: 700; color: #7ea6bf; letter-spacing: -.2px; }
+  /* ══ v557 — 모드 선택 직후 '진짜 들리는 순간'까지 보여 주는 움직이는 대기 자막 ══ */
+  .vs-boot {
+    position: absolute; left: 0; right: 0; top: 58px; bottom: 0; z-index: 6;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px;
+    padding: 22px 24px calc(26px + env(safe-area-inset-bottom, 0px)); text-align: center;
+    background-image: linear-gradient(180deg, rgba(255,255,255,.985) 0%, rgba(240,249,255,.985) 100%);
+  }
+  .vs-boot[hidden] { display: none !important; }
+  .vs-boot .vb-ring {
+    width: 74px; height: 74px; border-radius: 50%; box-sizing: border-box;
+    border: 3.5px solid #dbeafe; border-top-color: #0ea5e9; border-right-color: #fb923c;
+    box-shadow: 0 8px 26px rgba(2,132,199,.20); animation: vsBootSpin .95s linear infinite;
+  }
+  @keyframes vsBootSpin { to { transform: rotate(360deg); } }
+  .vs-boot-tx { margin: 0; font-size: 21px; font-weight: 900; letter-spacing: -.7px; color: #0c4a6e; }
+  .vs-boot-tx .vb-dots { display: inline-flex; gap: 4px; margin-left: 4px; vertical-align: 3px; }
+  .vs-boot-tx .vb-dots i {
+    width: 6px; height: 6px; border-radius: 50%;
+    background-image: linear-gradient(135deg, #38bdf8, #0284c7);
+    animation: vsBootDot 1.15s ease-in-out infinite;
+  }
+  .vs-boot-tx .vb-dots i:nth-child(2) { animation-delay: .18s; }
+  .vs-boot-tx .vb-dots i:nth-child(3) { animation-delay: .36s; }
+  @keyframes vsBootDot { 0%, 100% { transform: translateY(0); opacity: .42; } 45% { transform: translateY(-5px); opacity: 1; } }
+  .vs-boot-bar { position: relative; display: block; width: min(240px, 74%); height: 6px; border-radius: 999px; overflow: hidden; background: #e0f2fe; }
+  .vs-boot-bar i {
+    position: absolute; top: 0; bottom: 0; width: 42%; border-radius: 999px;
+    background-image: linear-gradient(90deg, #38bdf8, #fb923c); animation: vsBootBar 1.25s ease-in-out infinite;
+  }
+  @keyframes vsBootBar { 0% { left: -44%; } 100% { left: 102%; } }
+  .vs-boot-sub { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: -.3px; color: #0369a1; word-break: keep-all; }
+  .vs-boot-sub.warn { color: #b45309; }
   @media (max-height: 680px) {
     .vs-ans li { font-size: 18.5px; }
     .vs-eq { height: 82px; }
@@ -72946,6 +73172,12 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     <button type="button" class="vs-hbtn x" onclick="rkVsEnd()" aria-label="음성 대화 끝내기" title="끝내기">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
+  </div>
+  <div class="vs-boot" id="vs-boot" hidden>
+    <span class="vb-ring" aria-hidden="true"></span>
+    <p class="vs-boot-tx" id="vs-boot-tx" role="status" aria-live="polite">생활모드 실행중입니다<span class="vb-dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
+    <span class="vs-boot-bar" aria-hidden="true"><i></i></span>
+    <p class="vs-boot-sub" id="vs-boot-sub">AI 음성 연결 중 — 연결되는 순간 바로 듣기 시작합니다</p>
   </div>
   <div class="vs-scroll" id="vs-scroll">
     <div class="vs-heard" id="vs-heard" hidden>
@@ -73061,6 +73293,12 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     vs.st = st;
     var box = $('rk-vs');
     if (box) box.setAttribute('data-st', st);
+    /* v557 — 대기 자막은 '진짜 듣는 순간'에만 걷는다 */
+    if (st !== 'boot' && window._rkVsBooting) {
+      window._rkVsBooting = '';
+      try { clearTimeout(window._rkVsBootT); } catch (eB0) {}
+      var bb0 = $('vs-boot'); if (bb0) bb0.hidden = true;
+    }
     var el = $('vs-status');
     if (el) {
       el.textContent = opt.text || STATUS[st];
@@ -73113,7 +73351,81 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     var box = $('rk-vs');
     if (box) { box.classList.remove('on'); box.hidden = true; }
     vs.open = false;
+    window._rkVsBooting = '';
+    try { clearTimeout(window._rkVsBootT); } catch (eB1) {}
     try { document.body.classList.remove('vs-open'); } catch (e) {}
+  }
+  /* ══ v557 — 모드 선택 직후 대기 자막 · 연결 완료 신호음 ══
+     · "생활모드 실행중입니다…" / "견인차모드 실행중입니다…"를 움직이는 점과 진행 막대로 보여 준다
+     · WebRTC 가 실제로 연결돼 소리가 오가는 순간에만 '듣고 있어요 · 편하게 말씀하세요'로 넘긴다
+     · 시작 안내는 긴 인사말 대신 아주 짧은 두 음(0.3초)만 — 고객 말과 겹치지 않게 */
+  var BOOT_TX = { daily: '생활모드 실행중입니다', tow: '견인차모드 실행중입니다' };
+  function bootChime() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      if (!window._rkVsAc) window._rkVsAc = new AC();
+      var ac = window._rkVsAc;
+      try { if (ac.state === 'suspended') ac.resume(); } catch (e0) {}
+      var t0 = ac.currentTime + 0.02;
+      [880, 1174].forEach(function (f, i) {
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0 + i * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.085, t0 + i * 0.09 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.09 + 0.15);
+        o.connect(g); g.connect(ac.destination);
+        o.start(t0 + i * 0.09); o.stop(t0 + i * 0.09 + 0.17);
+      });
+      return true;
+    } catch (e1) { return false; }
+  }
+  function bootShow(mode) {
+    var m = (mode === 'tow') ? 'tow' : 'daily';
+    window._rkVsBooting = m;
+    openIt();
+    var box = $('rk-vs');
+    if (box) box.setAttribute('data-st', 'boot');
+    vs.st = 'boot';
+    var t = $('vs-boot-tx');
+    if (t) {
+      t.textContent = BOOT_TX[m];
+      var d = document.createElement('span');
+      d.className = 'vb-dots'; d.setAttribute('aria-hidden', 'true');
+      d.innerHTML = '<i></i><i></i><i></i>';
+      t.appendChild(d);
+    }
+    var sub = $('vs-boot-sub');
+    if (sub) { sub.textContent = 'AI 음성 연결 중 — 연결되는 순간 바로 듣기 시작합니다'; sub.className = 'vs-boot-sub'; }
+    var b = $('vs-boot');
+    if (b) b.hidden = false;
+    var st = $('vs-status');
+    if (st) { st.textContent = '음성 연결하고 있어요'; st.className = 'vs-status idle'; }
+    var ul = $('vs-ans');
+    if (ul) ul.innerHTML = '<li class="ph">연결되면 바로 듣고 대답해 드릴게요.</li>';
+    var tip = $('vs-tip');
+    if (tip) tip.textContent = '연결이 끝나면 자동으로 듣기 시작합니다';
+    var hw = $('vs-heard'); if (hw) hw.hidden = true;
+    try {
+      clearTimeout(window._rkVsBootT);
+      window._rkVsBootT = setTimeout(function () {
+        if (!window._rkVsBooting) return;
+        var s2 = $('vs-boot-sub');
+        if (s2) { s2.textContent = '연결이 조금 늦어지고 있어요 — 잠시만 더 기다려 주세요'; s2.className = 'vs-boot-sub warn'; }
+      }, 12000);
+    } catch (e2) {}
+    return true;
+  }
+  function bootReady() {
+    var was = !!window._rkVsBooting;
+    window._rkVsBooting = '';
+    try { clearTimeout(window._rkVsBootT); } catch (e0) {}
+    var b = $('vs-boot');
+    if (b) b.hidden = true;
+    var box = $('rk-vs');
+    if (box && box.getAttribute('data-st') === 'boot') setState('listen', { text: '듣고 있어요 · 편하게 말씀하세요' });
+    if (was) { try { bootChime(); } catch (e1) {} }
+    return true;
   }
   function endIt() {
     try { if (typeof rkRtStop === 'function') rkRtStop(true); } catch (e0) {}
@@ -73132,7 +73444,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
       if (typeof rkRtStart === 'function') rkRtStart();
       else if (typeof rkModeStartVoice === 'function') rkModeStartVoice();
     } catch (e2) {}
-    setState('listen');
+    if (!window._rkVsBooting) setState('listen');
     return false;
   }
   function modeTap() {
@@ -73156,6 +73468,8 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   }
   window.rkVsOpen = openIt;
   window.rkVsMin = minIt;
+  window.rkVsBoot = bootShow;
+  window.rkVsReady = bootReady;
   window.rkVsEnd = endIt;
   window.rkVsMicTap = micTap;
   window.rkVsModeTap = modeTap;
@@ -73594,13 +73908,15 @@ window.rkAdStatusText = rkAdStatusText;
   }
   function stopAll() {
     stopLoop();
-    try { if (EQ.stream) EQ.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); } catch (e0) {}
+    try { if (EQ.owns && EQ.stream) EQ.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); } catch (e0) {}
     EQ.stream = null;
+    EQ.owns = false;
     try { if (EQ.src) EQ.src.disconnect(); } catch (e1) {}
     try { if (EQ.an) EQ.an.disconnect(); } catch (e2) {}
     EQ.src = null; EQ.an = null;
+    EQ.el = null;
   }
-  function useStream(stream) {
+  function useStream(stream, owned) {
     var ctx = ensureCtx();
     if (!ctx || !stream) return false;
     try { if (ctx.state === 'suspended') ctx.resume(); } catch (eR) {}
@@ -73612,6 +73928,7 @@ window.rkAdStatusText = rkAdStatusText;
       EQ.an.fftSize = 512; EQ.an.smoothingTimeConstant = 0.72;
       EQ.src.connect(EQ.an);            /* 스피커로는 연결하지 않는다(하울링 방지) */
       EQ.buf = null;
+      EQ.owns = !!owned;
       startLoop();
       return true;
     } catch (e) { EQ.src = null; EQ.an = null; return false; }
@@ -73619,6 +73936,17 @@ window.rkAdStatusText = rkAdStatusText;
   function useElement(el) {
     var ctx = ensureCtx();
     if (!ctx || !el) return false;
+    /* v557 — 이미 붙어 있는 분석 노드를 그대로 쓴다(다른 AudioContext 에 소스를 두 번 만들면 던진다) */
+    if (el.__rkAn) {
+      try {
+        if (EQ.an && EQ.an !== el.__rkAn) EQ.an.disconnect();
+        EQ.an = el.__rkAn;
+        EQ.buf = null;
+        EQ.el = el;
+        startLoop();
+        return true;
+      } catch (eA) {}
+    }
     try { if (ctx.state === 'suspended') ctx.resume(); } catch (eR) {}
     try {
       if (!el.__rkEqSrc) {
@@ -73630,18 +73958,25 @@ window.rkAdStatusText = rkAdStatusText;
       EQ.an.fftSize = 512; EQ.an.smoothingTimeConstant = 0.75;
       el.__rkEqSrc.connect(EQ.an);
       EQ.buf = null;
+      EQ.el = el;
       startLoop();
       return true;
     } catch (e) { try { if (EQ.an) EQ.an.disconnect(); } catch (e2) {} EQ.an = null; return false; }
   }
   function startMic() {
-    if (EQ.stream) { startLoop(); return; }
+    if (EQ.stream) { EQ.owns = true; startLoop(); return; }
+    /* v557 — 실시간 통화가 마이크를 이미 쥐고 있으면 그 스트림을 그대로 쓴다(마이크 두 번 열지 않게) */
+    var rs = null;
+    try { if (typeof rkRtStream !== 'undefined' && rkRtStream) rs = rkRtStream; } catch (eR2) {}
+    if (rs && rs.getAudioTracks && rs.getAudioTracks().some(function (t) { return t.readyState === 'live'; })) {
+      if (useStream(rs, false)) { EQ.stream = rs; return; }
+    }
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
       navigator.mediaDevices.getUserMedia({audio: true}).then(function (st) {
         if (!document.getElementById('rk-vs') || document.getElementById('rk-vs').hidden) { st.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); return; }
         EQ.stream = st;
-        if (!useStream(st)) { st.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); EQ.stream = null; }
+        if (!useStream(st, true)) { st.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); EQ.stream = null; EQ.owns = false; }
       }).catch(function () {});
     } catch (e) {}
   }
@@ -73653,7 +73988,9 @@ window.rkAdStatusText = rkAdStatusText;
     if (st === 'hear' || st === 'listen' || st === 'think') {
       if (!EQ.stream) startMic(); else startLoop();
     } else if (st === 'answer') {
+      /* v557 — AI 목소리(#rk-rt-audio)의 실제 파형으로 오렌지·로즈 막대가 움직인다 */
       var a = document.getElementById('rk-rt-audio');
+      try { if (a) rkLoudBoost(a); } catch (eLB) {}
       if (!(a && useElement(a))) { startLoop(); }
     } else {
       stopAll();
@@ -74099,6 +74436,409 @@ window.rkAdStatusText = rkAdStatusText;
   window.addEventListener('load', lockX);
   window.rkLockX = lockX;
 })();
+</script>
+<style id="v557-ui">
+/* ══════════════════════════════════════════════════════════════════════════
+   v557 — 밝고 시원한 공통 화면 규격 (스카이 블루 + 화이트/오렌지)
+   · 모든 시트·팝업·버튼에 같은 Pretendard 규격·같은 닫기(X) 버튼·같은 색을 쓴다
+   · 닫기 버튼은 빈 원이 아니라 선명한 SVG 아이콘이 들어간다
+   ══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --rk-sky-25: #f7fcff; --rk-sky-50: #f0f9ff; --rk-sky-100: #e0f2fe; --rk-sky-200: #bae6fd;
+  --rk-sky-300: #7dd3fc; --rk-sky-500: #0ea5e9; --rk-sky-700: #0369a1; --rk-ink: #0c4a6e;
+  --rk-orange-100: #ffedd5; --rk-orange-500: #f97316; --rk-rose-500: #f43f5e;
+  --rk-font: Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+}
+body, button, input, select, textarea { font-family: var(--rk-font); }
+/* 밝은 시트 공통 톤 */
+.reg-sheet .rg-card, .rkl-sheet .rg-card, .dsp-sheet .dsp-card, .rkacc-card {
+  background-image: linear-gradient(180deg, #ffffff 0%, var(--rk-sky-25) 62%, #eef9ff 100%);
+  border: 1.5px solid var(--rk-sky-200);
+  border-radius: 22px;
+  box-shadow: 0 20px 48px rgba(2, 132, 199, .22);
+}
+.rg-title, .cam-title, .rkacc-head h3, .dsp-card h3 { letter-spacing: -.5px; color: var(--rk-ink); font-weight: 900; }
+.rg-sub, .rg-tip, .cctv-tip { color: #33566b; }
+/* 닫기(X) 버튼 일괄 — 빈 원 금지 · 선명한 아이콘 · 누르기 쉬운 크기 */
+.ib-x, .tv-close, .compose-x, .bf-panel-x, .cvb-x, .tr-x, .ca-x, .sign-close,
+.dsp-x, .rm-x, .fs-x, .pv-x, .nv-x, .cd-via-x, .rkvd-x, .rkacc-x, .rg-x, .mv-btn.x {
+  display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+}
+.ca-x, .adp-ph-grid .ph button, .vsh-ex button, .fl-photos .fl-ph-del button { color: #be123c; }
+.adp-ph-grid .ph button, .vsh-ex button, .fl-photos .fl-ph-del button { display: inline-flex; align-items: center; justify-content: center; }
+.bf-panel-x { color: #0f172a; border: 1.5px solid var(--rk-sky-300); background-image: linear-gradient(#f0f9ff, #e0f2fe); }
+/* 더보기 메뉴판 상단 안내 — keep-all 때문에 생기던 오른쪽 빈 여백을 없애고 줄 끝까지 채운다 */
+.bf-head, .bf-head b, .bf-head span { word-break: normal !important; overflow-wrap: anywhere; }
+.bf-head span { display: block; width: 100%; text-align: justify; text-justify: inter-word; text-align-last: left; }
+body.bf-panel-open .bf-head { padding-right: 56px; }
+/* ══ v557 — 첫 화면 한 줄: [볼륨] · [위치기반(현위치)] · [전국 CCTV] 를 같은 폭으로 ══ */
+.act-row .rk-hf-row .rk-hf-l { flex: 0 0 auto; min-width: 0; }
+.act-row .rk-hf-row .rk-geo-btn,
+.act-row .rk-hf-row .rk-cctv-btn {
+  flex: 1 1 0%;
+  width: 0;
+  min-width: 0;
+  max-width: none;
+  height: 2.75em;
+  min-height: 0;
+  padding: 0 .45em;
+  box-sizing: border-box;
+  border: 1.5px solid #7dd3fc;
+  border-radius: 1.15em;
+  font-size: 1em;
+  font-weight: 900;
+  letter-spacing: -.3px;
+  line-height: 1;
+  overflow: hidden;
+}
+.act-row .rk-hf-row .rk-geo-btn { border-color: #93c5fd; }
+@media (min-width: 700px) {
+  .act-row .rk-hf-row .rk-geo-btn, .act-row .rk-hf-row .rk-cctv-btn { max-width: 13em; flex: 0 1 13em; }
+}
+.act-row .rk-hf-row .rk-cctv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3em;
+  background-color: transparent;
+  background-image: linear-gradient(150deg, #eef9ff 0%, #ffffff 52%, #e0f2fe 100%);
+  box-shadow: 0 2px 10px rgba(2, 132, 199, .18), inset 0 0 0 1px rgba(255, 255, 255, .8);
+  color: #0369a1;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.act-row .rk-hf-row .rk-cctv-btn:active { transform: scale(.96); box-shadow: 0 1px 5px rgba(2, 132, 199, .22); }
+.act-row .rk-hf-row .rk-cctv-btn .rkc-ic {
+  display: block;
+  flex: 0 0 auto;
+  width: max(1.05em, 12px);
+  height: max(1.05em, 12px);
+  line-height: 0;
+  color: #0284c7;
+}
+.act-row .rk-hf-row .rk-cctv-btn .rkc-ic svg { display: block; width: 100%; height: 100%; }
+.act-row .rk-hf-row .rk-cctv-btn .rkc-tx { display: block; font-size: 1em; color: #0369a1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.act-row .rk-hf-row .rk-geo-btn .rkg-tx { font-size: 1em; }
+/* 두 버튼을 모든 폰 폭에서 완전히 같은 규격으로 — 좁은 폰 전용 규칙(#rk-geo-btn)까지 함께 맞춘다 */
+.act-row .rk-hf-row #rk-geo-btn,
+.act-row .rk-hf-row #rk-cctv-top { padding: 0 .45em; gap: .3em; }
+@media (max-width: 380px) {
+  .act-row .rk-hf-row #rk-geo-btn, .act-row .rk-hf-row #rk-cctv-top { padding: 0 .42em; gap: .24em; }
+  .act-row .rk-hf-row #rk-geo-btn .rkg-tx, .act-row .rk-hf-row #rk-cctv-top .rkc-tx { font-size: .9em; letter-spacing: -.5px; }
+}
+@media (max-width: 359px) {
+  .act-row .rk-hf-row #rk-geo-btn, .act-row .rk-hf-row #rk-cctv-top { padding: 0 .4em; gap: .22em; }
+  .act-row .rk-hf-row #rk-geo-btn .rkg-tx, .act-row .rk-hf-row #rk-cctv-top .rkc-tx { font-size: .9em; letter-spacing: -.7px; }
+}
+/* ══ v557 — 파란 막대 오른쪽 원형 아이콘 안에 OFF/ON 배지 ══ */
+.act-talk .talk-mic-ico .talk-oo {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 1.62em;
+  padding: .08em .3em;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-family: inherit;
+  font-size: .46em;
+  font-weight: 900;
+  letter-spacing: .2px;
+  line-height: 1.25;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, .3);
+}
+.act-talk .talk-mic-ico .talk-oo.on { background: #16a34a; box-shadow: 0 1px 4px rgba(22, 163, 74, .45); }
+@media (max-width: 355px) { .act-talk .talk-mic-ico .talk-oo { font-size: .58em; right: -3px; bottom: -3px; } }
+/* 음성 대화 — AI 가 말할 때는 오렌지·로즈, 내가 말할 때는 무지개 */
+#rk-vs[data-st="answer"] .vs-bars i {
+  background-image: linear-gradient(180deg, #fdba74 0%, #fb923c 46%, #f43f5e 100%) !important;
+  box-shadow: 0 3px 10px rgba(244, 63, 94, .34), inset 0 1px 0 rgba(255, 255, 255, .55) !important;
+  opacity: 1 !important;
+}
+#rk-vs[data-st="answer"] .vs-eq { box-shadow: 0 6px 22px rgba(244, 63, 94, .20), inset 0 0 0 1px rgba(253, 186, 116, .85); }
+#rk-vs[data-st="answer"] .vs-status.ans { color: #be123c; }
+/* ══ v557 — 모든 메뉴 안내 팝업 공통: 설명서 → [바로가기 실행] / [개선 피드백] (같은 규격·색·위치) ══ */
+#cctv-guide .cctv-guide-card {
+  max-height: min(90dvh, 780px);
+  overflow-y: auto;
+  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+}
+#cctv-guide .rkcg-acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin: 11px 0 2px;
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  padding: 10px 0 4px;
+  background-image: linear-gradient(180deg, rgba(247, 252, 255, 0), #f7fcff 34%);
+}
+#bf-guide-sheet .bfg-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin: 10px 0 0;
+  padding: 9px 0 3px;
+  position: sticky;
+  bottom: 0;
+  z-index: 9;
+  background-image: linear-gradient(180deg, rgba(247, 252, 255, 0), #f7fcff 42%);
+}
+#bf-guide-sheet .bfg-pair > .bfg-run:not(.alt) { grid-column: 1; grid-row: 1; }
+#bf-guide-sheet .bfg-pair > .bfg-fb { grid-column: 2; grid-row: 1; }
+#bf-guide-sheet .bfg-pair > #bfg-run[hidden] ~ .bfg-fb { grid-column: 1 / -1; }
+.rkcg-acts button,
+#bf-guide-sheet .bfg-pair .bfg-run:not(.alt),
+#bf-guide-sheet .bfg-pair .bfg-fb,
+#bf-guide-sheet.compact .bfg-pair .bfg-run:not(.alt),
+#bf-guide-sheet.compact .bfg-pair .bfg-fb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  height: 46px;
+  min-height: 46px;
+  max-height: 46px;
+  padding: 11px 8px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: -.3px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+}
+.rkcg-acts button:active,
+#bf-guide-sheet .bfg-pair .bfg-run:active,
+#bf-guide-sheet .bfg-pair .bfg-fb:active { transform: scale(.98); }
+.rkcg-go,
+#bf-guide-sheet .bfg-pair .bfg-run:not(.alt),
+#bf-guide-sheet.compact .bfg-pair .bfg-run:not(.alt) {
+  border: none;
+  color: #fff;
+  background-image: linear-gradient(135deg, #38bdf8, #0284c7);
+  box-shadow: 0 6px 18px rgba(2, 132, 199, .3);
+}
+.rkcg-go .rk-ico,
+#bf-guide-sheet .bfg-pair .bfg-run .rk-ico { color: #fff; }
+.rkcg-fb,
+#bf-guide-sheet .bfg-pair .bfg-fb,
+#bf-guide-sheet.compact .bfg-pair .bfg-fb {
+  border: 1.5px solid #fdba74;
+  color: #c2410c;
+  background-image: linear-gradient(#fff7ed, #ffedd5);
+}
+.rkcg-fb .rk-ico,
+#bf-guide-sheet .bfg-pair .bfg-fb .rk-ico { color: #ea580c; }
+#bf-guide-sheet .bfg-call,
+#bf-guide-sheet.compact .bfg-call,
+#bf-guide-sheet #bfg-alt,
+#bf-guide-sheet.compact #bfg-alt { width: 100%; }
+#bf-guide-sheet #bfg-sec { margin-top: 9px; }
+/* 예약·타이머 자동 녹화 */
+.rk-sched {
+  margin: 8px 0 0; padding: 10px 11px; border-radius: 14px;
+  border: 1.5px solid var(--rk-sky-200); background-image: linear-gradient(#ffffff, var(--rk-sky-50));
+}
+.rk-sched-head { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 900; letter-spacing: -.3px; color: #075985; }
+.rk-sched-head .rk-ico { color: #0284c7; }
+.rk-sched-head span { margin-left: auto; font-size: 10px; font-weight: 800; color: #64809a; text-align: right; }
+.rk-sched-chips { display: flex; gap: 5px; margin-top: 7px; }
+.rk-sched-chips button {
+  flex: 1 1 0; padding: 9px 4px; border: 1.5px solid var(--rk-sky-300); border-radius: 11px;
+  background-image: linear-gradient(#f0f9ff, #e0f2fe); color: var(--rk-sky-700);
+  font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -.3px; cursor: pointer;
+}
+.rk-sched-chips button:active { transform: scale(.97); }
+.rk-sched-chips button.on {
+  background-image: linear-gradient(135deg, #fb923c, #f43f5e); border-color: #fb7185; color: #fff;
+  box-shadow: 0 3px 12px rgba(244, 63, 94, .28);
+}
+.rk-sched-run {
+  display: flex; align-items: center; gap: 7px; margin-top: 8px; padding: 8px 10px; border-radius: 11px;
+  border: 1.5px solid #fdba74; background: #fff7ed; color: #9a3412; font-size: 11.5px; font-weight: 900;
+}
+.rk-sched-run[hidden] { display: none !important; }
+.rk-sched-run b { font-size: 14px; color: #c2410c; font-variant-numeric: tabular-nums; }
+.rk-sched-run i { font-style: normal; color: #b45309; }
+.rk-sched-run button {
+  margin-left: auto; padding: 7px 11px; border: 1.5px solid #fb7185; border-radius: 9px;
+  background: #fff; color: #be123c; font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer; white-space: nowrap;
+}
+.rk-sched-note { margin: 7px 0 0; font-size: 10px; font-weight: 700; line-height: 1.5; color: #7b8ea3; word-break: keep-all; }
+.rk-sched-note b { color: #b45309; }
+#cam-sheet .rk-sched { margin: 8px 10px 10px; }
+</style>
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   v557 — 예약·타이머 자동 녹화 (도로 CCTV · 현장 카메라)
+   · 5 · 10 · 15 · 30분 중 하나를 고르면 바로 녹화를 시작하고 시간이 되면 스스로 멈춰 저장한다
+   · 30분은 15분씩 두 조각으로 나눠 저장한다(긴 영상이 메모리에서 튕기는 것을 막는다)
+   · 화면 꺼짐·다른 앱 이동 때는 브라우저 정책상 중단될 수 있다는 안내를 화면에 적어 둔다
+   ══════════════════════════════════════════════════════════════════════════ */
+function rkCctvGuide() {
+  var g = document.getElementById('cctv-guide');
+  if (!g) { try { rkCctvOpen(); } catch (e0) {} return false; }
+  g.hidden = false;
+  try { if (typeof rkHistPushOpen === 'function') rkHistPushOpen('cctv-guide'); } catch (e1) {}
+  return false;
+}
+function rkCctvGuideClose() {
+  var g = document.getElementById('cctv-guide');
+  if (g) g.hidden = true;
+  try { if (typeof rkHistWithdraw === 'function') rkHistWithdraw('cctv-guide'); } catch (e0) {}
+  return false;
+}
+function rkCctvGuideGo() {
+  rkCctvGuideClose();
+  try { rkCctvOpen(); } catch (e) {}
+  return false;
+}
+function rkCctvGuideFb() {
+  rkCctvGuideClose();
+  try { openFeedback(); } catch (e) {}
+  return false;
+}
+try {
+  window.rkCctvGuide = rkCctvGuide;
+  window.rkCctvGuideClose = rkCctvGuideClose;
+  window.rkCctvGuideGo = rkCctvGuideGo;
+  window.rkCctvGuideFb = rkCctvGuideFb;
+  if (window.RK_OVERLAYS && RK_OVERLAYS.push) RK_OVERLAYS.push({ id: 'cctv-guide', fn: 'rkCctvGuideClose' });
+} catch (eCG) {}
+var RK_SCHED = { on: 0, kind: '', total: 0, seg: 0, segIdx: 0, segTotal: 1, startAt: 0, segAt: 0, t: 0 };
+try { window.RK_SCHED = RK_SCHED; } catch (eS0) {}
+function rkSchedIds(kind) {
+  var p = (kind === 'cam') ? 'cam' : 'cctv';
+  return { box: p + '-sched', run: p + '-sched-run', left: p + '-sched-left', seg: p + '-sched-seg' };
+}
+function rkSchedFmt(ms) {
+  var t = Math.max(0, Math.round(ms / 1000)), m = Math.floor(t / 60), s = t % 60;
+  return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+function rkSchedPaint() {
+  ['cctv', 'cam'].forEach(function (k) {
+    var ids = rkSchedIds(k);
+    var run = document.getElementById(ids.run), box = document.getElementById(ids.box);
+    var mine = !!(RK_SCHED.on && RK_SCHED.kind === k);
+    if (run) run.hidden = !mine;
+    if (box) {
+      var btns = box.querySelectorAll('.rk-sched-chips button');
+      for (var i = 0; i < btns.length; i++) {
+        var on = !!mine && Number(btns[i].getAttribute('data-min')) === RK_SCHED.total;
+        btns[i].classList.toggle('on', on);
+        btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+  });
+  if (!RK_SCHED.on) return;
+  var ids2 = rkSchedIds(RK_SCHED.kind);
+  var left = RK_SCHED.startAt + RK_SCHED.total * 60000 - Date.now();
+  var l = document.getElementById(ids2.left); if (l) l.textContent = rkSchedFmt(left);
+  var sg = document.getElementById(ids2.seg); if (sg) sg.textContent = (RK_SCHED.segIdx + 1) + '/' + RK_SCHED.segTotal;
+}
+function rkSchedIsRec(kind) {
+  try {
+    if (kind === 'cctv') return !!(typeof rkCctv !== 'undefined' && rkCctv.rec);
+    return !!(typeof rkCam !== 'undefined' && rkCam.rec);
+  } catch (e) { return false; }
+}
+function rkSchedRecStart(kind) {
+  if (kind === 'cctv') {
+    try { rkCctvRecStart(); } catch (e) {}
+  } else {
+    try {
+      if (typeof rkCam === 'undefined' || !rkCamIsOpen()) { setToast('먼저 현장 카메라를 열어 주세요.'); return false; }
+      if (rkCam.mode !== 'video') rkCamMode('video');
+    } catch (e2) {}
+    try { rkCamRecStart(); } catch (e3) {}
+  }
+  return rkSchedIsRec(kind);
+}
+function rkSchedRecStop(kind) {
+  try {
+    if (kind === 'cctv') { if (typeof rkCctvRecStop === 'function') rkCctvRecStop(); }
+    else if (typeof rkCamRecStop === 'function') rkCamRecStop();
+  } catch (e) {}
+}
+function rkSchedStart(kind, minutes, btn) {
+  kind = (kind === 'cam') ? 'cam' : 'cctv';
+  minutes = parseInt(minutes, 10) || 5;
+  if ([5, 10, 15, 30].indexOf(minutes) < 0) minutes = 5;
+  /* 같은 버튼을 다시 누르면 예약을 끝낸다(지금까지 저장) */
+  if (RK_SCHED.on && RK_SCHED.kind === kind && RK_SCHED.total === minutes) { rkSchedFinish(); return false; }
+  if (RK_SCHED.on) rkSchedFinish(true);
+  var wasRec = rkSchedIsRec(kind);
+  if (!wasRec && !rkSchedRecStart(kind)) return false;
+  var seg = (minutes >= 30) ? 15 : minutes;
+  RK_SCHED.on = 1;
+  RK_SCHED.kind = kind;
+  RK_SCHED.total = minutes;
+  RK_SCHED.seg = seg;
+  RK_SCHED.segIdx = 0;
+  RK_SCHED.segTotal = Math.ceil(minutes / seg);
+  RK_SCHED.startAt = Date.now();
+  RK_SCHED.segAt = Date.now();
+  window._rkSchedQuietShot = false;
+  if (RK_SCHED.t) { try { clearInterval(RK_SCHED.t); } catch (e0) {} }
+  RK_SCHED.t = setInterval(rkSchedTick, 500);
+  rkSchedPaint();
+  try {
+    setToast('예약 녹화 ' + minutes + '분 시작 — 화면이 켜져 있는 동안만 녹화되고, 끝나면 자동으로 저장됩니다'
+      + (minutes >= 30 ? ' (15분씩 2조각)' : ''));
+  } catch (e1) {}
+  try { if (navigator.vibrate) navigator.vibrate(25); } catch (e2) {}
+  return false;
+}
+function rkSchedTick() {
+  if (!RK_SCHED.on) return;
+  rkSchedPaint();
+  var now = Date.now();
+  var kind = RK_SCHED.kind;
+  if (now - RK_SCHED.startAt >= RK_SCHED.total * 60000) { rkSchedFinish(); return; }
+  if (now - RK_SCHED.segAt >= RK_SCHED.seg * 60000) {
+    /* 중간 조각 경계 — 지금까지를 파일로 저장하고 곧바로 이어서 찍는다 */
+    RK_SCHED.segIdx++;
+    RK_SCHED.segAt = now;
+    window._rkSchedQuietShot = (kind === 'cam');
+    rkSchedRecStop(kind);
+    rkSchedPaint();
+    try { setToast('예약 녹화 — ' + RK_SCHED.seg + '분 조각을 저장했습니다. 이어서 녹화합니다.'); } catch (e0) {}
+    setTimeout(function () {
+      window._rkSchedQuietShot = false;
+      if (!RK_SCHED.on || RK_SCHED.kind !== kind) return;
+      if (!rkSchedRecStart(kind)) { rkSchedFinish(true); }
+    }, 1200);
+  }
+}
+function rkSchedFinish(quiet) {
+  var was = RK_SCHED.on, kind = RK_SCHED.kind, total = RK_SCHED.total;
+  if (RK_SCHED.t) { try { clearInterval(RK_SCHED.t); } catch (e0) {} RK_SCHED.t = 0; }
+  RK_SCHED.on = 0;
+  if (was) rkSchedRecStop(kind);
+  RK_SCHED.kind = '';
+  RK_SCHED.total = 0;
+  RK_SCHED.segIdx = 0;
+  rkSchedPaint();
+  if (was && !quiet) {
+    try { setToast('예약 녹화를 마쳤습니다 — ' + total + '분 녹화를 폰의 Download 폴더에 저장했습니다.'); } catch (e1) {}
+  }
+  return false;
+}
+function rkSchedStopKind(kind) { if (RK_SCHED.on && RK_SCHED.kind === kind) rkSchedFinish(true); }
+try {
+  window.rkSchedStart = rkSchedStart;
+  window.rkSchedFinish = rkSchedFinish;
+  window.rkSchedStopKind = rkSchedStopKind;
+  window.rkSchedPaint = rkSchedPaint;
+} catch (eS1) {}
+try { rkSchedPaint(); } catch (eS2) {}
 </script>
 </body>
 </html>
