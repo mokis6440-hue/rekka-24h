@@ -58022,7 +58022,7 @@ function rkShsMapUpdate() {
   var nb = custE('shs-nearbin');
   if (nb) nb.innerHTML = rkIcoUse('i-pin', 13, 'rk-ico-in') + '내 주변에서 ‘' + rkIcoEsc(q) + '’ 바로 찾기';
   var nb2 = custE('shs-nearbmap');
-  if (nb2) nb2.textContent = '📍 ‘' + q + '’ 내 주변에서 찾기 (앱 상담으로)';
+  if (nb2) nb2.innerHTML = '<svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> ‘' + String(q).replace(/</g, '&lt;') + '’ 내 주변에서 찾기 (앱 상담으로)';
   try {
     var u = searchUrls(q);
     var m = { 'shs-l-navermap': u.naverMap, 'shs-l-kakaomap': u.kakaoMap, 'shs-l-naver': u.naver, 'shs-l-google': u.google };
