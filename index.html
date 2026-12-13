@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v552 (2026-12-13)
-     · 첫 화면 '필요한 순간' 흰 박스 좌우 규격을 위 영상·아래 막대/입력창과 100% 일치(360·393·430px 오차 0)
-     · 화면 좌우 흔들림 고정 — overflow-x: clip + 가로 위치 0 감시, 세로 스크롤만 허용
-     (v550) 음성 볼륨 막대 빨간(로즈) 계열 · 100% 옆 소리 따라 뛰는 빨간 미니 파장 -->
+<!-- 렉카연대 24시 고객 앱 — v556 (2026-12-13)
+     · 24시간 도로 CCTV — 국토부 ITS 실시간 영상을 앱 안에서 바로 재생(90초마다 저절로 이어 붙임)
+       · 영상 화면 터치 = 전체화면 확대 · [녹화 시작] 실시간 녹화 · [촬영] 이미지 저장(폰 Download 폴더)
+       · 더보기 메뉴판에 [24시간 도로 CCTV] 전용 줄 · "매송 부근 CCTV 열어줘" 말·글로 지역 검색
+     (v552~554) 첫 화면 규격·화면 고정 · 기본영상 1~4 정상화 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>렉카연대 긴급출동 서비스</title>
@@ -923,7 +924,11 @@
   html { -webkit-text-size-adjust: 100%; }
   /* v554 — 화면 고정: 위아래로 손대고 밀어도 화면이 움직이지 않는다(고무줄 바운스·당겨서 새로고침 차단).
      내용이 화면보다 큰 작은 폰에서만 .page 안에서 스크롤한다(.rk-pscroll). */
-  html, body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+  /* v556 — 첫 화면이 상하좌우 1px도 움직이지 않게 화면에 고정(주소창 접힘·100dvh 변화 차단) */
+  html, body { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; }
+  /* 안에서 스크롤하는 창만 세로 스크롤 허용, 바깥으로는 넘치지 않게 */
+  .log, .reg-sheet .rg-card, .cam-sheet .cam-card, .cctv-card, .mv-grid, .cctv-list, .below-fold, #bf-guide-sheet .rg-card, .guide-sheet .rg-card, .gd-pane, .ad-card { touch-action: pan-y; overscroll-behavior: contain; }
+  .cctv-chips { touch-action: pan-x; overscroll-behavior: contain; }
   body.chatting .log, .reg-sheet .rg-card, .cam-sheet .cam-card { overscroll-behavior: contain; }
   body {
     margin: 0;
@@ -2339,7 +2344,8 @@
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
   }
-  .tv-video.on { opacity: 1; }
+  .tv-video.on { opacity: 1; z-index: 2; visibility: visible; pointer-events: auto; }   /* v556 — 보이는 영상만 맨 위 */
+  .tv-video:not(.on) { z-index: 1; opacity: 0; visibility: hidden; pointer-events: none; }
   /* 위·아래를 살짝 어둡게 — 작은 글씨가 밝은 영상 위에서도 읽히게 */
   .tv-frame::after {
     content: '';
@@ -15310,6 +15316,87 @@
   .cctv-tip { border: 1px solid #e2e8f0; background: #f8fafc; color: #334155; }
   .cctv-tip b { color: #075985; }
   .cctv-note { border: 1px solid #fde68a; background: #fffbeb; color: #92400e; font-size: 10.5px; }
+  /* ── v556 — 24시간 도로 CCTV: 앱 안 재생 · 영상 녹화 · 이미지 저장 ── */
+  /* display:flex 규칙이 hidden 속성을 덮어쓰지 않게 (다시 연결·녹화 안내·멀티뷰가 늘 떠 있던 문제) */
+  #cctv-sheet [hidden], #cctv-mv[hidden] { display: none !important; }
+  .cctv-card { max-width: 430px; display: flex; flex-direction: column; gap: 8px; }
+  .cctv-search { display: flex; gap: 6px; }
+  .cctv-q { flex: 1 1 auto; min-width: 0; height: 38px; padding: 0 12px; border: 1.5px solid #7dd3fc; border-radius: 11px; background: #fff; font-family: inherit; font-size: 12.5px; font-weight: 800; color: #0c4a6e; }
+  .cctv-q::placeholder { color: #94a3b8; font-weight: 700; }
+  .cctv-q-btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; padding: 0 13px; height: 38px; border: 0; border-radius: 11px; background-image: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%); color: #fff; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -.2px; cursor: pointer; }
+  .cctv-q-btn:active { transform: translateY(1px); }
+  .cctv-player { display: flex; flex-direction: column; gap: 7px; }
+  .cctv-stage { position: relative; width: 100%; aspect-ratio: 3 / 2; border-radius: 14px; overflow: hidden; background: #0b1220; cursor: zoom-in; }
+  .cctv-video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .cctv-badges { position: absolute; left: 8px; top: 8px; right: 8px; z-index: 2; display: flex; align-items: center; gap: 6px; pointer-events: none; }
+  .cctv-badges b { min-width: 0; font-size: 10.5px; font-weight: 900; color: #fff; letter-spacing: -.2px; text-shadow: 0 1px 4px rgba(0, 0, 0, .8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cctv-live { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 6px; background: #dc2626; color: #fff; font-size: 9.5px; font-weight: 900; letter-spacing: .3px; }
+  .cctv-live i { width: 5px; height: 5px; border-radius: 50%; background: #fff; animation: rkCctvBlink 1.4s infinite; }
+  .cctv-state { position: absolute; left: 0; right: 0; top: 50%; z-index: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-50%); pointer-events: none; }
+  .cctv-state span { padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .95); color: #0c4a6e; font-size: 11.5px; font-weight: 900; box-shadow: 0 2px 10px rgba(2, 20, 36, .35); }
+  .cctv-zoomin, .cctv-fsx { position: absolute; right: 8px; bottom: 8px; z-index: 3; display: inline-flex; align-items: center; gap: 3px; padding: 5px 9px; border: 0; border-radius: 9px; background: rgba(2, 20, 36, .74); color: #fff; font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; }
+  .cctv-fsx { top: 8px; right: 8px; bottom: auto; padding: 6px 10px; font-size: 12px; }
+  .cctv-tools { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .cctv-tool { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 9px 4px; border: 1.5px solid #7dd3fc; border-radius: 11px; background-image: linear-gradient(150deg, #f0f9ff 0%, #e0f2fe 100%); color: #075985; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -.3px; cursor: pointer; word-break: keep-all; }
+  .cctv-tool:active { transform: translateY(1px); }
+  .cctv-tool.rec { border-color: #fca5a5; background-image: linear-gradient(150deg, #fff5f5 0%, #fee2e2 100%); color: #b91c1c; }
+  .cctv-tool.rec.on { border-color: #dc2626; background-image: linear-gradient(150deg, #ef4444 0%, #b91c1c 100%); color: #fff; }
+  .cctv-recinfo { display: flex; align-items: center; gap: 5px; padding: 7px 10px; border: 1.5px solid #fca5a5; border-radius: 10px; background: #fef2f2; color: #991b1b; font-size: 10.5px; font-weight: 800; line-height: 1.45; word-break: keep-all; }
+  .cctv-recdot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: #dc2626; animation: rkCctvBlink 1s infinite; }
+  @keyframes rkCctvBlink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+  .cctv-listhead { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-top: 2px; }
+  .cctv-listhead b { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 900; color: #0c4a6e; letter-spacing: -.3px; white-space: nowrap; }
+  .cctv-listhead span { flex: 1 1 auto; min-width: 0; font-size: 9.5px; font-weight: 700; color: #0369a1; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* v556 — 관심 CCTV 칩 줄: 원하는 만큼 저장하고 번호만 눌러 바로 전환 */
+  .cctv-favhead { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-top: 1px; }
+  .cctv-favhead b { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 900; color: #b45309; letter-spacing: -.3px; white-space: nowrap; }
+  .cctv-favhead b .rk-ico { color: #f59e0b; }
+  .cctv-favhead span { flex: 1 1 auto; min-width: 0; font-size: 9px; font-weight: 700; color: #92400e; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cctv-favacts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cctv-favadd, .cctv-mvbtn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 9px 6px; border: 1.5px solid #fcd34d; border-radius: 11px; background-image: linear-gradient(150deg, #fffbeb 0%, #fef3c7 100%); color: #92400e; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -.3px; cursor: pointer; word-break: keep-all; }
+  .cctv-favadd.on { border-color: #f59e0b; background-image: linear-gradient(150deg, #fde68a 0%, #fbbf24 100%); color: #7c2d12; }
+  .cctv-mvbtn { border-color: #7dd3fc; background-image: linear-gradient(150deg, #f0f9ff 0%, #e0f2fe 100%); color: #075985; }
+  .cctv-favadd:active, .cctv-mvbtn:active { transform: translateY(1px); }
+  .cctv-chips { display: flex; gap: 5px; overflow-x: auto; overflow-y: hidden; padding: 1px 1px 4px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .cctv-chips::-webkit-scrollbar { height: 4px; }
+  .cctv-chips::-webkit-scrollbar-thumb { border-radius: 4px; background: #cbd5e1; }
+  .cctv-chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; padding: 7px 10px; border: 1.5px solid #fcd34d; border-radius: 999px; background: #fffbeb; color: #92400e; font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: -.2px; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .cctv-chip b { display: inline-flex; align-items: center; justify-content: center; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 999px; background: #f59e0b; color: #fff; font-size: 9px; font-weight: 900; }
+  .cctv-chip.on { border-color: #0284c7; background-image: linear-gradient(150deg, #e0f2fe 0%, #bae6fd 100%); color: #075985; }
+  .cctv-chip.on b { background: #0284c7; }
+  .cctv-chip:active { transform: translateY(1px); }
+  .cctv-chip-none { flex: 0 0 auto; padding: 6px 2px; font-size: 10px; font-weight: 700; color: #94a3b8; }
+  /* 상황실 멀티뷰 — 모니터 크기에 맞춰 여러 칸 동시 재생 */
+  .cctv-mv { position: fixed; inset: 0; z-index: 100001; display: flex; flex-direction: column; background: #05080f; }
+  .mv-head { flex: 0 0 auto; display: flex; align-items: center; gap: 7px; padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px; background: #0b1220; border-bottom: 1px solid #1e293b; }
+  .mv-head b { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 900; color: #e2e8f0; letter-spacing: -.3px; white-space: nowrap; }
+  .mv-head b .rk-ico { color: #38bdf8; }
+  .mv-head span { flex: 1 1 auto; min-width: 0; font-size: 9.5px; font-weight: 700; color: #7dd3fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mv-btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; padding: 6px 9px; border: 1px solid #334155; border-radius: 9px; background: #111c2e; color: #cbd5e1; font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; }
+  .mv-btn.x { border-color: #7f1d1d; background: #2a0f12; color: #fecaca; }
+  .mv-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; gap: 4px; padding: 4px; align-content: start; -webkit-overflow-scrolling: touch; }
+  .mv-cell { position: relative; border-radius: 8px; overflow: hidden; background: #0b1220; aspect-ratio: 16 / 9; cursor: pointer; border: 1px solid #1e293b; }
+  .mv-video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .mv-tag { position: absolute; left: 4px; top: 4px; right: 4px; display: flex; align-items: center; gap: 3px; font-size: 9px; font-weight: 900; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+  .mv-tag b { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 5px; background: rgba(2, 132, 199, .92); font-size: 8.5px; }
+  .mv-state { position: absolute; left: 4px; bottom: 4px; max-width: calc(100% - 8px); padding: 2px 6px; border-radius: 6px; background: rgba(2, 10, 20, .78); color: #e2e8f0; font-size: 9px; font-weight: 800; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+  .mv-state[hidden] { display: none !important; }
+  @media (min-width: 700px) {
+    .mv-grid { gap: 6px; padding: 6px; }
+    .mv-tag { font-size: 10.5px; }
+  }
+  /* 전체화면(확대) — 영상만 화면 가득, 조작 줄은 아래에 겹쳐 둔다 */
+  .cctv-player.rk-fs { position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column; justify-content: center; gap: 0; padding: 0; background: #000; }
+  .cctv-player.rk-fs .cctv-stage { flex: 1 1 auto; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; cursor: zoom-out; }
+  .cctv-player.rk-fs .cctv-video { width: 100%; height: 100%; object-fit: contain; }
+  .cctv-player.rk-fs .cctv-tools { position: absolute; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 0 10px; }
+  .cctv-player.rk-fs .cctv-tool { background-image: linear-gradient(150deg, rgba(15, 23, 42, .88), rgba(2, 20, 36, .92)); border-color: rgba(148, 163, 184, .5); color: #e2e8f0; }
+  .cctv-player.rk-fs .cctv-tool.rec { color: #fecaca; }
+  .cctv-player.rk-fs .cctv-tool.rec.on { background-image: linear-gradient(150deg, #ef4444, #b91c1c); color: #fff; }
+  .cctv-player.rk-fs .cctv-recinfo { position: absolute; left: 10px; right: 10px; bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
+  /* 더보기 메뉴판 — 24시간 도로 CCTV 줄 (하늘색) */
+  .rk-qrow.cctv { border-color: #7dd3fc; background-image: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); color: #075985; box-shadow: 0 2px 8px rgba(2, 132, 199, .14); }
+  .rk-qrow.cctv .qr-ico .rk-ico { color: #0284c7; }
   /* 가로로 눕힌 폰처럼 세로가 짧은 화면 — 지도·탭이 잘리지 않게 더 좁혀 그린다 */
   @media (max-height: 560px) {
     .rkn-card { padding-top: calc(4px + env(safe-area-inset-top, 0px)); overflow-y: auto; }
@@ -15531,6 +15618,9 @@
     text-align: center; text-indent: 0; vertical-align: middle;
   }
   .rk-mode-panel .rmp-x span { display: block; line-height: 1; transform: translateY(-.02em); }
+  /* v556 — 닫기 버튼 안이 비어 하얀 원만 보이던 문제: 진한 X 아이콘으로 선명하게 */
+  .rk-mode-panel .rmp-x { color: #991b1b; border-color: #fecaca; background-color: #fff5f5; }
+  .rk-mode-panel .rmp-x .rk-ico { color: #991b1b; }
   .rk-mode-panel .rmp-x:active { transform: scale(.94); }
   body.mode-panel-open { overflow: hidden; overscroll-behavior: none; }
 
@@ -16523,7 +16613,7 @@
       <div class="rmp-card" role="document">
         <div class="rmp-head">
           <span class="rmp-ttl"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px;margin-right:4px"><use href="#i-mic"/></svg>어떤 모드로 말할까요?</span>
-          <button type="button" class="rmp-x" id="rmp-x" onclick="rkModePanelClose()" aria-label="모드 선택 창 닫기"><span></span></button>
+          <button type="button" class="rmp-x" id="rmp-x" onclick="rkModePanelClose()" aria-label="모드 선택 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
         </div>
         <span class="rmp-sub">일상모드는 맛집·노래·지명 같은 보통 질문에 답하고, 견인차모드는 사고·고장·견인·정비·긴급출동(배터리·타이어·잠금)·요금을 빠르게 안내합니다. 고르면 바로 음성 대화가 시작됩니다.</span>
         <div class="rmp-btns">
@@ -16651,9 +16741,33 @@
       <span class="qr-arrow" aria-hidden="true">›</span>
     </button>
 
+    <!-- ══ v556 — 24시간 도로 CCTV 전용 메뉴: 누르면 앱 안 CCTV 창이 바로 열린다 ══ -->
+    <button type="button" class="rk-qrow cctv" id="cctv-cta" onclick="rkCctvOpen()" aria-label="24시간 도로 CCTV — 실시간 도로 영상 시청, 영상 녹화, 이미지 저장">
+      <span class="qr-ico" aria-hidden="true"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg></span>
+      <span class="qr-tx"><span class="qr-ttl">24시간 도로 CCTV</span><span class="qr-sub">실시간 시청 · 영상 녹화 · 이미지 저장 · 전체화면</span></span>
+      <span class="qr-arrow" aria-hidden="true">›</span>
+    </button>
+
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v556-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
+            <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v556)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>24시간 도로 CCTV 메뉴</b> — 더보기(▾) 메뉴판에 <b>[24시간 도로 CCTV]</b> 줄을 새로 넣었습니다. 누르면 앱 안에서 바로 열립니다.</li>
+              <li><b>앱 안에서 바로 재생</b> — 내 위치 주변 고속도로·국도 CCTV를 <b>가까운 순 20곳</b>으로 보여 주고, 가장 가까운 영상이 바로 재생됩니다.</li>
+              <li><b>24시간 끊기지 않는 시청</b> — 90초마다 영상 주소를 새로 받아 이어 붙이고, 영상이 멈추면 스스로 다시 연결합니다.</li>
+              <li><b>영상 녹화</b> — <b>[녹화 시작]</b>을 누르면 그때부터의 실시간 영상이 <b>rekka-cctv-YYYYMMDD-HHMMSS.webm</b> 파일로 폰의 Download 폴더에 저장됩니다.</li>
+              <li><b>이미지 저장(촬영)</b> — <b>[촬영(이미지)]</b>을 누르면 지금 화면이 <b>rekka-cctv-YYYYMMDD-HHMMSS.png</b> 로 저장됩니다.</li>
+              <li><b>전체화면 확대</b> — 영상 화면을 누르면 전체화면으로 커지고 오른쪽 위 <b>X</b>로 되돌아옵니다.</li>
+              <li><b>관심 CCTV — 원하는 만큼</b> — 자주 출동하는 주요 거점을 <b>개수 제한 없이</b> 저장해 두고 <b>번호만 눌러 원터치로 빠르게 전환</b>합니다. [+ 관심 CCTV 추가]로 담고, 칩을 길게 누르면 지워집니다.</li>
+              <li><b>상황실 멀티뷰</b> — [상황실 멀티뷰]를 누르면 저장한 CCTV 전체를 <b>모니터 크기에 맞춰 여러 칸(큰 화면 4~6열)</b>으로 동시에 띄워 한눈에 관제합니다. 칸을 누르면 크게 열려 녹화·이미지 저장까지 됩니다(보이는 칸부터 순차 연결).</li>
+              <li><b>지역 이름으로 열기</b> — <b>“매송 부근 CCTV 열어줘”</b>·<b>“수원역 근처 CCTV 보여줘”</b>처럼 말하거나 글로 쳐도 그 지역 주변 CCTV를 찾아 바로 틀어 줍니다. <b>“주변 CCTV 열어줘”</b>라고만 하면 현위치 기준입니다.</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v552-block">
           <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
@@ -18005,6 +18119,16 @@
   .pam-wrap { margin: 4px 0 9px; border-radius: 14px; border: 1.5px solid #7dd3fc; background-color: #f0f9ff; padding: 6px; }
   .pam-wrap img { display: block; width: 100%; height: auto; border-radius: 10px; }
   .pam-acts { display: flex; flex-direction: column; gap: 6px; }
+  /* v556 — 판플렛 두 시안(가로형·세로형) 탭 */
+  .pam-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 2px 0 7px; }
+  .pam-tab { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 9px 6px; border: 1.5px solid #cbd5e1; border-radius: 11px; background-image: linear-gradient(#ffffff, #f8fafc); color: #475569; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -.3px; cursor: pointer; word-break: keep-all; }
+  .pam-tab.on { border-color: #0284c7; background-image: linear-gradient(150deg, #e0f2fe 0%, #bae6fd 100%); color: #075985; }
+  .pam-tab:active { transform: translateY(1px); }
+  .pam-note { margin: 0 0 8px; padding: 7px 10px; border-radius: 10px; border: 1px solid #bae6fd; background: #f0f9ff; color: #0369a1; font-size: 10.5px; font-weight: 700; line-height: 1.5; word-break: keep-all; }
+  .pam-note b { color: #075985; }
+  .pam-old { margin-top: 2px; padding: 8px; border: 0; border-radius: 10px; background: transparent; color: #64748b; font-family: inherit; font-size: 11px; font-weight: 800; text-decoration: underline; cursor: pointer; }
+  /* PC·태블릿 큰 화면에서는 가로형 판플렛이 넓게 보이게 */
+  @media (min-width: 768px) { .rg-card.pam-card { max-width: 780px; } }
   .ad-ptr-list { display: flex; flex-direction: column; gap: 8px; }
   .ad-ptr-item { display: flex; flex-direction: column; gap: 4px; padding: 11px 12px; border-radius: 13px;
     border: 1.6px solid #bae6fd; background-image: linear-gradient(#f8fdff, #ffffff); }
@@ -18366,6 +18490,12 @@
 
     <div id="gd-p-install" class="gd-pane" style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
       <img src="assets/guide-install.png?v=154" alt="설치·시작 한눈에 보기" style="width:100%;border-radius:12px;border:1px solid #cbd5e1;display:block;">
+      <div style="padding:11px 12px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
+        <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg> 24시간 도로 CCTV — 실시간 시청 · 영상 녹화 · 이미지 저장</b><br>
+        더보기(▾) 메뉴판의 <b>[24시간 도로 CCTV]</b>를 누르거나 <b>“매송 부근 CCTV 열어줘”</b>처럼 지역 이름을 말하면, 내 위치·그 지역 주변의 <b>고속도로·국도 CCTV</b>를 <b>가까운 순서</b>로 보여 주고 <b>가장 가까운 CCTV가 앱 안에서 바로 재생</b>됩니다. 영상 주소를 90초마다 새로 받아 <b>24시간 끊기지 않게</b> 이어 붙이고, 영상 화면을 누르면 <b>전체화면</b>으로 커집니다. <b>[녹화 시작]</b>을 누르면 그때부터의 실시간 영상이 <b>rekka-cctv-날짜-시간.webm</b> 파일로, <b>[촬영(이미지)]</b>을 누르면 지금 화면이 <b>PNG 이미지</b>로 폰의 <b>Download 폴더</b>에 저장됩니다.
+        그 밖에 <b>[관심 CCTV]</b> — 자주 출동하는 주요 거점을 <b>원하는 만큼 개수 제한 없이</b> 저장해 두고 번호만 눌러 <b>원터치로 빠르게 전환</b>합니다. <b>[상황실 멀티뷰]</b>를 누르면 저장한 CCTV를 <b>모니터 크기에 맞춘 여러 칸으로 동시에 관제</b>합니다(큰 화면 4~6열·칸을 누르면 크게 보기).
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();rkCctvOpen();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg> 24시간 도로 CCTV 열기</button></div>
+      </div>
       <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
         <b>1. 안드로이드 (갤럭시 · 크롬)</b><br>
         ① 앱 링크 접속 → ② 화면 아래 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 홈 화면에 바로 저장</b> 터치 (또는 크롬 우측 상단 <b>⋮ → 홈 화면에 추가 → 설치</b>)<br>
@@ -18880,7 +19010,7 @@ var RK_GUIDE_105 = [
   ['위치·내비', '티맵(TMAP)으로 사고 좌표 바로 길안내', '위치 창에서 티맵 버튼 눌러 목적지 자동 입력 출발', 'fn:openLocTrack'],
   ['위치·내비', '카카오내비로 사고 좌표 바로 길안내', '위치 창에서 카카오내비 버튼으로 원터치 길안내', 'fn:openLocTrack'],
   ['위치·내비', '네이버 지도로 현장 위치 확인·공유', '위치 창에서 네이버 지도 열기 및 주소 복사', 'fn:openLocTrack'],
-  ['위치·내비', '내 위치 주변 도로 CCTV를 실시간으로 보기', '현위치 지도 아래 [주변 도로 CCTV 바로 보기] — 국토부(고속도로·국도)·시내·지방도 CCTV 지도를 새 창으로 열고 [현재 위치]로 이동', 'fn:rkCctvOpen'],
+  ['위치·내비', '24시간 도로 CCTV 실시간 시청·영상 녹화·이미지 저장', '더보기 메뉴판 [24시간 도로 CCTV] 또는 “매송 부근 CCTV 열어줘” — 가장 가까운 고속도로·국도 CCTV가 앱 안에서 바로 재생되고, 90초마다 저절로 이어 붙임 · 영상 터치=전체화면 · [녹화 시작]·[촬영]으로 폰에 저장', 'fn:rkCctvOpen'],
   ['위치·내비', '위치 고르기 창에서 직접 지점 선택', '"위치 고르기" 말하면 지도에서 원하는 위치 직접 지정', 'ask:위치 고르기'],
   ['위치·내비', '사고 목격 제보 시 GPS 자동 첨부', '제보 탭의  현재 위치 자동 첨부 버튼으로 정확히 입력', ''],
 
@@ -20154,30 +20284,71 @@ function bfgFeedback() {
   </div>
 </div>
 
-<!-- ══ v555 — 주변 도로 CCTV: 현위치·위치 추가 창에서 바로 여는 도로 CCTV 지도 ══
-     · 국토교통부 국가교통정보센터(고속도로·국도)와 경찰청 도시교통정보센터(시내·지방도)의
-       실시간 CCTV 지도를 새 창으로 연다. 두 지도 모두 [현재 위치] 버튼이 있어 내 위치로 이동한다.
-     · 주소 복사로 두 지도의 주소 검색에 붙여 넣으면 그 지점 영상을 바로 찾는다. -->
+<!-- ══ v556 — 24시간 도로 CCTV: 앱 안 실시간 재생 · 영상 녹화 · 이미지 저장 ══
+     · 국토교통부 국가교통정보센터(ITS) 실시간 CCTV(고속도로·국도)를 Worker 가 중계해
+       앱 안 <video> 에서 바로 재생한다. 90초마다 새 주소로 저절로 이어 붙인다(24시간 끊김 없음).
+     · 영상 화면을 누르면 전체화면으로 커지고, [녹화 시작]·[촬영]으로 파일이 폰에 저장된다.
+     · 국토부(고속도로·국도)·경찰청 도시(시내·지방도) 지도는 아래 보조 버튼으로 남겨 둔다. -->
 <div class="reg-sheet" id="cctv-sheet" role="dialog" aria-modal="true" aria-labelledby="cctv-title" hidden onclick="if (event.target === this) rkCctvClose()">
   <div class="rg-card cctv-card" role="document">
     <div class="rg-grip" aria-hidden="true"></div>
     <div class="rg-head">
-      <h3 class="rg-title" id="cctv-title"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg> 주변 도로 CCTV</h3>
+      <h3 class="rg-title" id="cctv-title"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg> 24시간 도로 CCTV</h3>
       <button type="button" class="rg-x" onclick="rkCctvClose()" aria-label="주변 도로 CCTV 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
-    <p class="rg-sub" style="margin:0 0 2px;">내 위치 주변 도로 상황을 <b>실시간 CCTV 영상</b>으로 확인합니다. 아래 버튼은 새 창에서 열립니다.</p>
+    <p class="rg-sub" style="margin:0 0 2px;">내 위치·찾는 지역 주변의 <b>실시간 도로 CCTV</b>를 <b>앱 안에서 바로</b> 보고, <b>영상 녹화</b>와 <b>이미지 저장</b>까지 합니다. 영상 화면을 누르면 <b>전체화면</b>으로 커집니다.</p>
     <div class="cctv-now">
       <b id="cctv-addr">현위치 확인 중…</b>
       <span id="cctv-coord">위도 —, 경도 —</span>
     </div>
-    <div class="cctv-acts">
-      <a class="cctv-btn its" id="cctv-its" href="https://www.its.go.kr/map/cctv" target="_blank" rel="noopener" aria-label="국토부 도로 CCTV — 고속도로·국도 실시간 CCTV 지도를 새 창에서 엽니다"><b><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg>국토부 도로 CCTV</b><span>고속도로·국도 실시간 영상 — 국가교통정보센터</span></a>
-      <a class="cctv-btn utic" id="cctv-utic" href="https://www.utic.go.kr/map/map.do?menu=cctv" target="_blank" rel="noopener" aria-label="도시 도로 CCTV — 시내·지방도 실시간 CCTV 지도를 새 창에서 엽니다"><b><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>도시 도로 CCTV</b><span>시내·지방도 교통관제 영상 — 도시교통정보센터</span></a>
+    <div class="cctv-search">
+      <input id="cctv-q" class="cctv-q" type="search" placeholder="예) 매송 부근 · 팔탄 · 수원역" autocomplete="off" enterkeyhint="search" onkeydown="if (event.key === 'Enter') { event.preventDefault(); rkCctvSearch(); }" aria-label="지역 이름으로 주변 도로 CCTV 찾기">
+      <button type="button" class="cctv-q-btn" onclick="rkCctvSearch()" aria-label="입력한 지역 주변 CCTV 찾기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>찾기</button>
+      <button type="button" class="cctv-q-btn" onclick="rkCctvHereAgain()" aria-label="현위치로 다시 찾기" style="background-image:linear-gradient(135deg,#7dd3fc,#0ea5e9)"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-target"/></svg>현위치</button>
     </div>
-    <button type="button" class="cctv-copy" id="cctv-copy" onclick="rkCctvCopy()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg>여기 위치 주소 복사 — CCTV 주소 검색에 붙여 넣기</button>
-    <p class="cctv-tip"><b>연 창에서 <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-target"/></svg> 현재 위치</b>를 누르면 지도가 내 위치로 이동합니다. 카메라 아이콘을 누르면 그 지점 실시간 영상이 열립니다. 복사한 주소를 주소·CCTV명 검색에 붙여 넣으면 더 빨리 찾습니다.</p>
+    <div class="cctv-favhead"><b><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>관심 CCTV <span id="cctv-favcnt">0</span>개</b><span>원하는 만큼 저장 — 번호만 누르면 바로 전환</span></div>
+    <div class="cctv-favacts">
+      <button type="button" class="cctv-favadd" id="cctv-favadd" onclick="rkCctvFavToggle()" aria-label="지금 보고 있는 CCTV를 관심 CCTV에 추가 — 이미 있으면 해제"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>관심 CCTV 추가</button>
+      <button type="button" class="cctv-mvbtn" id="cctv-mvbtn" onclick="rkCctvMvOpen()" aria-label="상황실 멀티뷰 — 저장한 관심 CCTV를 모니터 크기에 맞춰 여러 칸으로 동시에 봅니다"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-fleet-map"/></svg>상황실 멀티뷰</button>
+    </div>
+    <div class="cctv-chips" id="cctv-chips" role="group" aria-label="관심 CCTV 번호 — 누르면 바로 전환, 길게 누르면 삭제"></div>
+    <div class="cctv-player" id="cctv-player" hidden>
+      <div class="cctv-stage" id="cctv-stage" onclick="rkCctvTap(event)" role="group" aria-label="실시간 도로 CCTV 영상 — 누르면 전체화면으로 커집니다">
+        <video id="cctv-video" class="cctv-video" playsinline muted crossorigin="anonymous" preload="none" aria-label="실시간 도로 CCTV 영상"></video>
+        <div class="cctv-badges"><span class="cctv-live"><i aria-hidden="true"></i>LIVE</span><b id="cctv-now-name">CCTV를 고르는 중…</b></div>
+        <div class="cctv-state" id="cctv-state" hidden><span id="cctv-state-tx">다시 연결 중…</span></div>
+        <button type="button" class="cctv-zoomin" id="cctv-zoomin" onclick="rkCctvFull(true)" aria-label="영상 전체화면으로 크게 보기"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>확대</button>
+        <button type="button" class="cctv-fsx" id="cctv-fsx" hidden onclick="rkCctvFull(false)" aria-label="전체화면 닫고 원래 크기로 되돌리기"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="cctv-tools">
+        <button type="button" class="cctv-tool rec" id="cctv-rec" onclick="rkCctvRecToggle()" aria-label="실시간 영상 녹화 시작 — 멈추면 폰에 파일로 저장"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-dot-on"/></svg>녹화 시작</button>
+        <button type="button" class="cctv-tool" id="cctv-shot" onclick="rkCctvShot()" aria-label="지금 화면을 이미지로 저장"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg>촬영(이미지)</button>
+        <button type="button" class="cctv-tool" id="cctv-full" onclick="rkCctvFull(true)" aria-label="영상 전체화면으로 보기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>전체화면</button>
+      </div>
+      <div class="cctv-recinfo" id="cctv-recinfo" hidden><span class="cctv-recdot" aria-hidden="true"></span><b id="cctv-rectime">00:00</b> 녹화 중 — [녹화 중지]를 누르면 폰의 Download 폴더에 저장됩니다.</div>
+    </div>
+    <div class="cctv-listhead"><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg>가까운 도로 CCTV</b><span id="cctv-listnote">불러오는 중…</span></div>
+    <div class="cctv-list" id="cctv-list" role="group" aria-label="가까운 도로 CCTV 목록 — 누르면 앱에서 바로 재생"></div>
+    <div class="cctv-acts">
+      <a class="cctv-btn its" id="cctv-its" href="https://www.its.go.kr/map/cctv" target="_blank" rel="noopener" aria-label="국토부 도로 CCTV — 고속도로·국도 실시간 CCTV 지도를 새 창에서 엽니다"><b><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg>국토부 도로 CCTV</b><span>고속도로·국도 지도로 보기 — 국가교통정보센터</span></a>
+      <a class="cctv-btn utic" id="cctv-utic" href="https://www.utic.go.kr/map/map.do?menu=cctv" target="_blank" rel="noopener" aria-label="도시 도로 CCTV — 시내·지방도 실시간 CCTV 지도를 새 창에서 엽니다"><b><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>도시 도로 CCTV</b><span>시내·지방도 지도로 보기 — 도시교통정보센터</span></a>
+    </div>
+    <button type="button" class="cctv-copy" id="cctv-copy" onclick="rkCctvCopy()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg>여기 위치 주소 복사 — CCTV 지도 검색에 붙여 넣기</button>
+    <p class="cctv-tip"><b>관심 CCTV · 상황실 멀티뷰</b> — 자주 출동하는 주요 거점(예: 매송IC·비봉·팔탄)을 <b>원하는 만큼 개수 제한 없이</b> 저장해 두고 <b>번호만 누르면 1초 만에</b> 그 CCTV로 전환됩니다([+ 관심 CCTV 추가], 칩을 길게 누르면 삭제). <b>[상황실 멀티뷰]</b>를 누르면 저장한 CCTV 전체를 <b>모니터 크기에 맞춘 여러 칸</b>으로 한꺼번에 관제하고(큰 화면 4~6열), 칸을 누르면 그 CCTV가 크게 열려 녹화·촬영도 됩니다. 화면에 보이는 칸부터 순차 연결해 부하를 줄입니다.</p>
+    <p class="cctv-tip"><b>24시간 끊기지 않는 시청</b> — 영상 주소는 90초마다 저절로 새로 받아 이어 붙이고, 멈추면 스스로 다시 연결합니다. <b>[녹화 시작]</b>으로 실시간 영상을 <b>rekka-cctv-날짜-시간.webm</b> 파일로, <b>[촬영]</b>으로 지금 화면을 <b>PNG 이미지</b>로 저장합니다(폰의 <b>Download</b> 폴더). <b>“매송 부근 CCTV 열어줘”</b>처럼 지역 이름으로도 바로 엽니다.</p>
     <p class="cctv-note">영상은 국토교통부·경찰청이 제공하며, 점검·통신 상태에 따라 잠시 나오지 않을 수 있습니다. 운전 중에는 조작하지 마세요.</p>
   </div>
+</div>
+
+<!-- ══ v556 — 상황실 멀티뷰: 저장한 관심 CCTV를 모니터 크기에 맞춰 여러 칸으로 동시 관제 ══ -->
+<div class="cctv-mv" id="cctv-mv" hidden role="dialog" aria-modal="true" aria-label="상황실 멀티뷰 — 관심 CCTV 동시 관제">
+  <div class="mv-head">
+    <b><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-fleet-map"/></svg>상황실 멀티뷰</b>
+    <span id="cctv-mv-cnt">동시 관제</span>
+    <button type="button" class="mv-btn" onclick="rkCctvMvFull()" aria-label="멀티뷰 전체화면"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>전체화면</button>
+    <button type="button" class="mv-btn x" onclick="rkCctvMvClose()" aria-label="상황실 멀티뷰 닫기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>닫기</button>
+  </div>
+  <div class="mv-grid" id="cctv-mv-grid" aria-label="관심 CCTV 영상 칸 — 칸을 누르면 크게 봅니다"></div>
 </div>
 
 <!-- ══ v520 ‍‍‍ 가족·모임 안심 위치 — 그룹 위치 공유 & 약속 장소 도착 확인 ══ -->
@@ -21341,12 +21512,18 @@ function bfgFeedback() {
       <h3 class="rg-title" id="adpam-title"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;margin-right:5px;color:#0284c7;"><use href="#i-doc"/></svg>광고 안내 판플렛</h3>
       <button type="button" class="rg-x" onclick="adPamClose()" aria-label="광고 안내 판플렛 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
-    <p class="rg-sub">지역·업종·시간대 맞춤 노출, 5칸 슬롯, 제작·등록 대행까지 <b>한 장으로 정리</b>했습니다. 꾹 누르면 크게 볼 수 있어요.</p>
-    <div class="pam-wrap"><img id="ad-pam-img" src="assets/rekka-ad-pamphlet-v546.png" alt="렉카연대 24시 앱 광고 안내 판플렛 — 손님 전화 통로, 실사 사진 15초 광고, 지역·업종·시간대 맞춤 노출, 5칸 슬롯, 제작·등록 대행, 광고 문의 1599-4984"></div>
+    <p class="rg-sub">24시간 도로 CCTV · 원하는 만큼 관심 거점 · 상황실 멀티뷰를 <b>한 장으로 정리</b>했습니다. 화면에 맞는 시안이 <b>자동으로</b> 뜨고, 아래 탭으로 바꿔 볼 수 있어요.</p>
+    <div class="pam-tabs" role="group" aria-label="판플렛 시안 고르기">
+      <button type="button" class="pam-tab" id="pam-t-land" onclick="adPamPick('land')" aria-label="가로형 시안 — PC·태블릿 큰 화면"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>가로형 (PC/태블릿)</button>
+      <button type="button" class="pam-tab" id="pam-t-port" onclick="adPamPick('port')" aria-label="세로형 시안 — 스마트폰 세로 화면"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>세로형 (모바일)</button>
+    </div>
+    <div class="pam-wrap"><img id="ad-pam-img" src="assets/cctv-pamphlet-landscape.png" alt="렉카연대 24시 24시간 도로 CCTV 안내 판플렛 — 지역만 말하면 주변 도로 CCTV 자동 검색·24시간 관제, 원터치 녹화·사진 저장, 개수 제한 없는 거점 등록과 PC 상황실 멀티뷰, 대표번호 1599-4984"></div>
+    <div class="pam-note" id="ad-pam-note">화면이 넓어 <b>가로형</b>으로 열었습니다 — 탭을 누르면 다른 시안으로 바뀝니다.</div>
     <div class="pam-acts">
-      <a class="ad-cta" id="ad-pam-save" href="assets/rekka-ad-pamphlet-v546.png" download="렉카연대-24시-광고안내-판플렛.png"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>이미지 저장</a>
+      <a class="ad-cta" id="ad-pam-save" href="assets/cctv-pamphlet-landscape.png" download="렉카연대-24시-도로CCTV-가로형.png"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>이미지 저장</a>
       <button type="button" class="ad-cta ghost" onclick="adPamShare()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-locshare"/></svg>공유</button>
       <button type="button" class="ad-cta ghost" onclick="adPamClose()">닫기</button>
+      <button type="button" class="pam-old" id="ad-pam-old" onclick="adPamOld()">이전 광고 안내 판플렛 보기</button>
     </div>
   </div>
 </div>
@@ -23166,8 +23343,8 @@ var RK_HELP = [
     say: '외국어 통역은 "외국인입니다"라고 하거나 외국어로 첫 말을 하면 전체화면 통역 창이 열립니다. 영어·중국어·일본어·베트남어를 말로, 글로, 사진으로 바로 통역해요.' },
   { k: 'loc', re: /실시간\s*위치|기사\s*위치|출동\s*위치/, guide: 'loc',
     say: '실시간 위치는 기사님이 [내 위치 보내기]를 켜면 5초마다 고객님께 위치가 가고, 고객님은 출동 코드나 링크로 기사님 위치와 도착 시간을 지도에서 봅니다.' },
-  { k: 'cctv', re: /cctv|씨씨티비|도로\s*(카메라|영상)|교통\s*(카메라|영상)|주변\s*도로/, fn: 'rkCctvOpen',
-    say: '주변 도로 CCTV는 현위치 지도 아래 [주변 도로 CCTV 바로 보기]를 누르면 열립니다. 국토부 도로 CCTV(고속도로·국도)와 도시 도로 CCTV(시내·지방도) 두 지도를 새 창으로 여는데, 연 창에서 [현재 위치]를 누르면 내 위치로 지도가 이동합니다. 카메라 아이콘을 누르면 그 지점 실시간 영상이 나오고, [여기 위치 주소 복사]로 주소를 복사해 CCTV 검색에 붙여 넣으면 더 빨리 찾습니다.' },
+  { k: 'cctv', re: /cctv|씨씨티비|도로\s*(카메라|영상)|교통\s*(카메라|영상)|주변\s*도로|24시간\s*(도로)?\s*(cctv|카메라)/, fn: 'rkCctvOpen',
+    say: '24시간 도로 CCTV입니다. 더보기 메뉴판의 [24시간 도로 CCTV]를 누르거나, 매송 부근 CCTV 열어줘 처럼 지역 이름을 말하면 그 부근 고속도로·국도 CCTV를 가까운 순서로 보여 주고 가장 가까운 영상이 앱 안에서 바로 재생됩니다. 영상은 90초마다 주소를 새로 받아 24시간 끊기지 않게 이어지고, 영상 화면을 누르면 전체화면으로 커집니다. 녹화 시작을 누르면 지금부터의 실시간 영상이 파일로, 촬영을 누르면 지금 화면이 이미지로 폰의 다운로드 폴더에 저장됩니다. 자주 출동하는 주요 거점은 관심 CCTV에 원하는 만큼 저장해 두면 번호만 눌러 바로 전환되고, 상황실 멀티뷰로 저장한 CCTV를 모니터 크기에 맞춰 여러 칸으로 동시에 관제할 수 있습니다. 국토부와 도시 도로 CCTV 지도도 아래 버튼으로 함께 열 수 있습니다.' },
   { k: 'app', re: /우리\s*앱|앱|어플|프로그램|전체|기능|렉카연대|24시|이용방법|사용설명서|설명서/,
     say: '렉카연대 24시 앱 사용법이에요. 맨 아래 [앱 사용방법]을 펼치면 메뉴판이 나오고, 쓰고 싶은 품목을 누르면 핵심 사용방법 카드가 먼저 뜹니다. 카드의 단계 옆 ▶를 누르면 그 화면이 바로 열려요. "카메라 사용법 알려줘", "모임방 어떻게 써?"처럼 말로 물어도 제가 화면과 함께 설명해 드립니다.' }
 ];
@@ -23228,6 +23405,11 @@ function rkCmdOf(text) {
     var pc0 = rkPhoneIntent(text);
     if (pc0) return 'call:dial' + (pc0.num ? ':' + pc0.num : '');
   } catch (ePh0) {}
+  /* v556 — "매송 부근 CCTV 열어줘" · "주변 CCTV 보여줘" — 그 지역(없으면 현위치) 좌표로 CCTV 창을 바로 연다 */
+  try {
+    var cv0 = rkCctvCmdOf(text);
+    if (cv0) return cv0;
+  } catch (eCv0) {}
   /* v539 — "광고현황"·"광고 보여줘"·"광고 영상" / "라디오 켜"·"라디오 틀어"·"음악방송"·"라디오 꺼" */
   try {
     var oq = String(text == null ? '' : text).toLowerCase().replace(/\s+/g, '').replace(/[.!?~]/g, '');
@@ -23555,6 +23737,20 @@ function rkNavCmdOf(text) {
 
 /* 명령 실행 — close(창 닫기) | closeall(모두 닫고 첫 화면) | back(한 단계 뒤로) | home(첫 화면) */
 function rkCmdRun(kind) {
+  /* v556 — "매송 부근 CCTV 열어줘" — 지역 이름을 좌표로 바꿔 CCTV 창을 열고 가장 가까운 영상을 바로 재생 */
+  if (String(kind).indexOf('cctv:') === 0) {
+    var cq = String(kind).slice(5);
+    if (!cq || cq === 'open') {
+      try { rkCctvOpen({}); } catch (eCv1) {}
+      try { setToast('주변 도로 CCTV를 열었습니다 — 가장 가까운 영상이 바로 재생됩니다.'); } catch (eCv2) {}
+      try { speak('내 주변 도로 CCTV를 열었습니다. 가장 가까운 영상이 바로 재생되고, 녹화와 이미지 저장도 됩니다.'); } catch (eCv3) {}
+    } else {
+      try { rkCctvOpen({ place: cq }); } catch (eCv4) {}
+      try { setToast('‘' + cq + '’ 부근 도로 CCTV를 찾고 있습니다.'); } catch (eCv5) {}
+      try { speak('네, ' + cq + ' 부근 도로 CCTV를 찾아서 열겠습니다.'); } catch (eCv6) {}
+    }
+    return;
+  }
   /* v546 — 전화 의도는 묻지 않고 바로 말로 전화걸기 화면(+번호면 tel:) */
   if (String(kind).indexOf('call:dial') === 0) {
     var pnum = String(kind).split(':')[2] || '';
@@ -38041,6 +38237,28 @@ function rkBgmCross(key, url) {
 }
 
 /* ── 지금 장면의 무드(epic | tense | calm)로 음악을 바꾸고 아주 작게부터 올린다 ── */
+/* v556 — 광고·기본영상 2/3/4 로 바꿀 때 기본영상 배경음이 겹쳐 나오지 않게 통째로 멈춘다 */
+function rkBgmPauseAll() {
+  var els = [];
+  try { rkBgmSync(); } catch (e0) {}
+  try { els = (rkBgm.els && rkBgm.els.length) ? rkBgm.els.slice(0) : (rkBgmEls() || []); } catch (e1) { els = []; }
+  var extra = ['tv-bgm-a', 'tv-bgm-b', 'tv-bgm'];
+  for (var i = 0; i < extra.length; i++) {
+    var el2 = document.getElementById(extra[i]);
+    if (el2 && els.indexOf(el2) < 0) els.push(el2);
+  }
+  if (rkBgm.el && els.indexOf(rkBgm.el) < 0) els.push(rkBgm.el);
+  for (var k = 0; k < els.length; k++) {
+    var a = els[k];
+    if (!a) continue;
+    try { if (a.__rkFade) { clearInterval(a.__rkFade); a.__rkFade = null; } } catch (e2) {}
+    try { if (!a.paused) a.pause(); } catch (e3) {}
+    try { a.volume = 0; } catch (e4) {}
+  }
+  try { rkBgm.started = false; } catch (e5) {}
+  return true;
+}
+window.rkBgmPauseAll = rkBgmPauseAll;
 function rkBgmPlay(mood, soft) {
   if (!RK_BGM_ON) return;
   if (rkStageHold) return;                   /* v75 — 첫 화면을 떠나 있으면 배경음악도 내지 않는다 */
@@ -39015,6 +39233,8 @@ function rkTvXfade() {
   /* v546 — 1번(엑시언트 세트)이 한 바퀴 끝나면 2번 플레이스토어 영상으로 이어서 */
   if (rkTv.i >= total - 1 && typeof rkBaseSetDone === 'function' && rkBaseSetDone()) return;
   var i = (rkTv.i + 1) % total;
+  /* v556 — sc(다음 장면)가 빠져 있어 전환마다 ReferenceError 가 났다(장면이 넘어가지 않던 원인) */
+  var sc = RK_TV_SCENES[i] || RK_TV_SCENES[0];
   if (!sc) return;
   var url = rkTvSrc(sc);
   if (to.getAttribute('src') !== url) {
@@ -39123,7 +39343,9 @@ function rkTvPlay() {
       var ov = document.getElementById('tv-play');
       if (ov) ov.hidden = true;
       try { rkHazKick(); } catch (eHz) {}          /* v74 — 비상등 깜빡임 시작 */
-      rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'heavy', false);
+      /* v556 — 광고주 영상·기본영상 2·3·4 에서는 기본영상 배경음을 겹쳐 내지 않는다 */
+      if (window.rkAd && rkAd.on) { try { rkBgmPauseAll(); } catch (eBgm0) {} }
+      else rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'heavy', false);
       if (sndOn) { try { rkAdSoundUp(v); } catch (eSnd2) {} }   /* v552 — 재생이 시작된 뒤에도 소리 유지 */
     })['catch'](function () { rkTvBlocked(); });
   }
@@ -39143,7 +39365,8 @@ function rkTvSet(mode) {
   var ov = document.getElementById('tv-play');
   if (rkTv.mode === 'tv') {
     rkTvPlay();
-    rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'heavy', false);
+    if (window.rkAd && rkAd.on) { try { rkBgmPauseAll(); } catch (eBgm1) {} }
+    else rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'heavy', false);
   } else {
     if (ov) ov.hidden = true;
     rkTv.wait = 0;
@@ -52666,6 +52889,9 @@ updateReportPreview();
 
   function rkIdleLimitMs() {
     try {
+      /* v556 — CCTV·상황실 멀티뷰는 '보고만 있는' 화면이다 — 손대지 않아도 스스로 닫지 않는다 */
+      var cctvEl = document.getElementById('cctv-sheet'), mvEl = document.getElementById('cctv-mv');
+      if ((cctvEl && !cctvEl.hidden) || (mvEl && !mvEl.hidden)) return 24 * 3600 * 1000;
       var vsEl = document.getElementById('vision-sheet');
       if (vsEl && !vsEl.hidden) return 300000;      /* v535 — 사진 판독창은 5분 그대로 */
       /* v514 — 등록증을 읽어 채운 확인·수정 화면은 창이 스스로 닫히면 사장님이 입력한 것이 날아간다.
@@ -67542,55 +67768,923 @@ try {
   });
 } catch (eR) {}
 try { window.rkNowOpen = rkNowOpen; window.rkNowClose = rkNowClose; window.rkNowGeo = rkNowGeo; window.rkNowCopy = rkNowCopy; window.rkNowDispatch = rkNowDispatch; window.rkNowShops = rkNowShops; window.rkNowShareTrack = rkNowShareTrack; window.rkNowNaviToggle = rkNowNaviToggle; window.rkNowZoom = rkNowZoom; } catch (eE) {}
-/* ══ v555 — 주변 도로 CCTV 창 ══════════════════════════════════════
-   현위치 지도 아래 [주변 도로 CCTV 바로 보기], 위치 추가 창의 [이 위치 주변 도로 CCTV]로 연다.
-   · 보여 주는 위치: 위치 추가 창에서 열었으면 그 창에서 고른 위치, 아니면 GPS 현위치.
-   · 두 지도(국토부 국가교통정보센터 · 경찰청 도시교통정보센터)는 좌표를 주소로 받지 않으므로
-     주소를 복사해 그 창의 주소·CCTV명 검색에 붙여 넣거나, 각 지도의 [현재 위치] 버튼을 눌러 이동한다. */
+/* ══ v556 — 24시간 도로 CCTV ══════════════════════════════════════════
+   현위치 지도·위치 추가 창의 [주변 도로 CCTV], 더보기 메뉴판의 [24시간 도로 CCTV],
+   말·글 "매송 부근 CCTV 열어줘" 로 연다.
+   · 국토교통부 국가교통정보센터(ITS) 실시간 영상(HLS)을 우리 Worker 가 CORS 로 중계해
+     앱 안 <video> 에서 바로 재생한다. → 영상 녹화(MediaRecorder) · 이미지 저장(canvas)까지 앱 안에서 끝난다.
+   · 90초마다·끊김 감지 시 새 영상 주소를 다시 받아 와 저절로 이어 붙인다(토큰 만료 대비).
+   · 첫 화면에서는 소리를 끄고(자동재생 허용) 재생한다 — 도로 CCTV 는 소리가 없다. */
+var RK_CCTV_API = 'https://rekka-ai-proxy.mokis6440.workers.dev';
+var rkCctv = {
+  point: null, items: [], sel: null, hls: null, hlsLoading: 0,
+  listTimer: 0, watchTimer: 0, lastT: 0, lastMove: 0,
+  busy: false, retryAt: 0, fs: false,
+  rec: null, recChunks: [], recTimer: 0, recAt: 0,
+  cv: null, cvTimer: 0
+};
+
 function rkCctvHere() {
+  if (rkCctv.point && rkCctv.point.lat != null) return rkCctv.point;
   var box = document.getElementById('loc-sheet');
   var t = (box && !box.hidden && window.locTmp) ? window.locTmp : null;
   var la = t && t.lat ? Number(t.lat) : (rkn ? rkn.lat : null);
   var ln = t && t.lng ? Number(t.lng) : (rkn ? rkn.lng : null);
   var addr = t ? String(t.place || t.addr || '') : String((rkn && rkn.addr) || '');
-  return { lat: (la != null && isFinite(la)) ? la : null, lng: (ln != null && isFinite(ln)) ? ln : null, addr: addr };
+  return { lat: (la != null && isFinite(la)) ? la : null, lng: (ln != null && isFinite(ln)) ? ln : null, label: addr };
+}
+function rkCctvSetAddr(txt, coord) {
+  var a = document.getElementById('cctv-addr'), c = document.getElementById('cctv-coord');
+  if (a && txt != null) a.textContent = txt;
+  if (c && coord != null) c.textContent = coord;
 }
 function rkCctvPaint() {
-  var a = document.getElementById('cctv-addr'), c = document.getElementById('cctv-coord');
   var h = rkCctvHere();
-  if (a) a.textContent = h.addr || (h.lat == null ? '위치를 아직 확인하지 못했습니다 — 현위치 새로고침을 먼저 눌러 주세요' : '현위치 (주소 확인 중…)');
-  if (c) c.textContent = h.lat == null ? '위도 —, 경도 —'
-    : ('위도 ' + h.lat.toFixed(5) + ' · 경도 ' + h.lng.toFixed(5));
+  if (h.lat == null) {
+    rkCctvSetAddr(h.label || '위치를 아직 확인하지 못했습니다 — 현위치 새로고침을 먼저 눌러 주세요', '위도 —, 경도 —');
+    return;
+  }
+  rkCctvSetAddr(h.label || '현위치 기준', '위도 ' + h.lat.toFixed(5) + ' · 경도 ' + h.lng.toFixed(5));
 }
-function rkCctvOpen() {
+function rkCctvState(txt) {
+  var b = document.getElementById('cctv-state'), t = document.getElementById('cctv-state-tx');
+  if (!b) return;
+  if (!txt) { b.hidden = true; return; }
+  if (t) t.textContent = txt;
+  b.hidden = false;
+}
+function rkCctvName(txt) {
+  var n = document.getElementById('cctv-now-name');
+  if (n) n.textContent = txt || '—';
+}
+function rkCctvListNote(txt) {
+  var n = document.getElementById('cctv-listnote');
+  if (n) n.textContent = txt || '';
+}
+
+/* ── 창 열기 ───────────────────────────────────────────────────────── */
+function rkCctvOpen(opts) {
+  opts = opts || {};
   var sh = document.getElementById('cctv-sheet');
   if (!sh) return false;
   try { if (typeof closePhotoMenu === 'function') closePhotoMenu(); } catch (e0) {}
+  if (!opts.keepPoint) rkCctv.point = null;
+  if (opts.lat != null && isFinite(Number(opts.lat)) && opts.lng != null && isFinite(Number(opts.lng))) {
+    rkCctv.point = { lat: Number(opts.lat), lng: Number(opts.lng), label: String(opts.label || '') };
+  }
+  if (opts.place) {
+    var q = document.getElementById('cctv-q');
+    if (q) q.value = String(opts.place);
+    rkCctv.point = null;
+  }
   rkCctvPaint();
+  try { rkCctvFavLoad(); } catch (eFv0) {}
   sh.hidden = false;
+  try { rkCctvFavRender(); } catch (eFv1) {}
   try { var card = sh.querySelector('.rg-card'); if (card) card.scrollTop = 0; } catch (e1) {}
-  /* 현위치 창에서 열었으면 그 창은 닫고 이 창만 남긴다(위치 추가 창은 그대로 아래에 둔다) */
   try { var ns = document.getElementById('rk-now-sheet'); if (ns && !ns.hidden) rkNowClose(); } catch (e2) {}
+  try { if (typeof rkHistPushOpen === 'function') rkHistPushOpen('cctv-sheet'); } catch (eH) {}
+  try { if (window.__rkIdleReset) window.__rkIdleReset(); } catch (eIdle) {}
   try { if (typeof rkStageSync === 'function') rkStageSync(); } catch (e3) {}
+  if (opts.place) { rkCctvGeo(String(opts.place)); return true; }
+  rkCctvLoad({ restart: true });
   return true;
 }
 function rkCctvClose() {
+  try { rkCctvFull(false); } catch (e0) {}
+  rkCctvStopTimers();
+  if (rkCctv.rec) { try { rkCctv.rec.stop(); } catch (e1) {} }
+  if (rkCctv.hls) { try { rkCctv.hls.destroy(); } catch (e2) {} rkCctv.hls = null; }
+  var v = document.getElementById('cctv-video');
+  if (v) { try { v.pause(); } catch (e3) {} try { v.removeAttribute('src'); v.load(); } catch (e4) {} }
+  rkCctv.sel = null;
+  rkCctv.items = [];
+  rkCctv.point = null;
+  try { rkCctvFavRender(); } catch (eFv3) {}
+  var p = document.getElementById('cctv-player');
+  if (p) p.hidden = true;
   var sh = document.getElementById('cctv-sheet');
   if (sh) sh.hidden = true;
-  try { if (typeof rkStageSync === 'function') rkStageSync(); } catch (e0) {}
+  try { if (typeof rkStageSync === 'function') rkStageSync(); } catch (e5) {}
+  try { if (window.__rkIdleReset) window.__rkIdleReset(); } catch (eIdle2) {}
   return false;
 }
+function rkCctvStopTimers() {
+  if (rkCctv.listTimer) { try { clearInterval(rkCctv.listTimer); } catch (e0) {} rkCctv.listTimer = 0; }
+  if (rkCctv.watchTimer) { try { clearInterval(rkCctv.watchTimer); } catch (e1) {} rkCctv.watchTimer = 0; }
+  if (rkCctv.cvTimer) { try { clearInterval(rkCctv.cvTimer); } catch (e2) {} rkCctv.cvTimer = 0; }
+  if (rkCctv.recTimer) { try { clearInterval(rkCctv.recTimer); } catch (e3) {} rkCctv.recTimer = 0; }
+}
+
+/* ── 지역 이름(지오코딩) ───────────────────────────────────────────── */
+function rkCctvGeo(name) {
+  var q = String(name || '').replace(/\s+/g, ' ').trim();
+  var lab = q ? ('‘' + q + '’ 부근') : '';
+  if (!q) { rkCctvLoad({ restart: true }); return; }
+  rkCctvSetAddr(lab + ' 위치 확인 중…', '위도 확인 중…');
+  rkCctvListNote('‘' + q + '’ 주변 CCTV를 찾는 중…');
+  var done = false;
+  function pick(j) {
+    if (done) return true;
+    if (!j || !j.length) return false;
+    for (var i = 0; i < j.length; i++) {
+      var la = Number(j[i].lat), ln = Number(j[i].lon);
+      if (isFinite(la) && isFinite(ln) && Math.abs(la) <= 90 && Math.abs(ln) <= 180) {
+        done = true;
+        rkCctv.point = { lat: la, lng: ln, label: lab };
+        rkCctvPaint();
+        rkCctvLoad({ restart: true });
+        return true;
+      }
+    }
+    return false;
+  }
+  function fail() {
+    if (done) return;
+    done = true;
+    rkCctvSetAddr('‘' + q + '’ 위치를 찾지 못했습니다', '위도 —, 경도 —');
+    rkCctvListNote('동네 이름을 조금 더 정확히 적거나, 현위치로 다시 찾아 주세요.');
+  }
+  try {
+    nearbyJson('geocode', { q: q }, 7000, function (j) {
+      if (pick(j)) return;
+      nearbyJson('geocode', { q: q + ' 대한민국' }, 6000, function (k) {
+        if (!pick(k)) fail();
+      });
+    });
+  } catch (e) { fail(); }
+}
+function rkCctvSearch() {
+  var q = document.getElementById('cctv-q');
+  var val = q ? String(q.value || '').trim() : '';
+  if (!val) { rkCctv.point = null; rkCctvPaint(); rkCctvLoad({ restart: true }); return; }
+  rkCctvGeo(val);
+}
+function rkCctvHereAgain() {
+  var q = document.getElementById('cctv-q');
+  if (q) q.value = '';
+  rkCctv.point = null;
+  try { if (typeof rkGeoNow === 'function') rkGeoNow(); } catch (e) {}
+  rkCctvPaint();
+  setTimeout(function () { rkCctvLoad({ restart: true }); }, 900);
+}
+
+/* ── 목록 받아 오기 ───────────────────────────────────────────────── */
+function rkCctvLoad(opts) {
+  opts = opts || {};
+  var h = rkCctvHere();
+  if (h.lat == null || h.lng == null) {
+    rkCctvListNote('현위치를 아직 확인하지 못했습니다 — [현위치로 찾기]를 눌러 주세요.');
+    rkCctvPaint();
+    return;
+  }
+  var url = RK_CCTV_API + '/api/cctv?lat=' + encodeURIComponent(h.lat.toFixed(5)) + '&lng=' + encodeURIComponent(h.lng.toFixed(5)) + '&radiusKm=15';
+  if (!opts.silent) rkCctvListNote(opts.restart ? '가까운 CCTV를 찾는 중…' : '새 영상 주소 확인 중…');
+  var done = false;
+  var finish = function (j) {
+    if (done) return;
+    done = true;
+    if (!j || !j.ok) {
+      rkCctvListNote('CCTV 목록을 받지 못했습니다 — 잠시 뒤 [새로 찾기]를 눌러 주세요.');
+      return;
+    }
+    rkCctv.items = j.items || [];
+    if (!rkCctv.items.length) {
+      rkCctvListNote(j.quota && j.quota.blocked ? '이번 달 영상 목록 한도에 닿아 잠시 쉬는 중입니다.' : '이 근처에는 실시간 도로 CCTV가 없습니다 — 다른 지역 이름으로 찾아보세요.');
+      rkCctvRender();
+      return;
+    }
+    rkCctvListNote(rkCctv.items.length + '곳 · 가까운 순 · 90초마다 자동 재연결');
+    rkCctvRender();
+    var want = rkCctv.sel;
+    var same = want ? rkCctvFind(want.name) : null;
+    if (same) {
+      if (opts.restart || same.url !== want.url) rkCctvStartSource(same, true);
+      else rkCctv.sel = same;
+    } else if (opts.restart || !rkCctv.sel) {
+      rkCctvPlay(0);
+    }
+  };
+  try {
+    fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(finish).catch(function () { finish(null); });
+  } catch (e) { finish(null); }
+}
+function rkCctvFind(name) {
+  var n = String(name || '');
+  for (var i = 0; i < rkCctv.items.length; i++) {
+    if (rkCctv.items[i].name === n) return rkCctv.items[i];
+  }
+  return null;
+}
+function rkCctvRender() {
+  var box = document.getElementById('cctv-list');
+  if (!box) return;
+  var out = [], i;
+  for (i = 0; i < rkCctv.items.length; i++) {
+    var it = rkCctv.items[i];
+    var on = (rkCctv.sel && rkCctv.sel.name === it.name) ? ' on' : '';
+    var fmt = (it.kind === 'hls') ? '실시간' : (it.kind === 'img' ? '정지영상' : '동영상');
+    out.push('<button type="button" class="cctv-row' + on + '" onclick="rkCctvPlay(' + i + ')" aria-label="' +
+      rkCctvEsc(it.name) + ' ' + it.distKm + '킬로미터 — 앱에서 바로 재생">' +
+      '<span class="cctv-row-i" aria-hidden="true"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></span>' +
+      '<span class="cctv-row-t"><b>' + rkCctvEsc(it.name) + '</b>' +
+      '<span>' + it.distKm + 'km · ' + fmt + ' · 녹화·이미지 저장</span></span>' +
+      '<span class="cctv-row-go" aria-hidden="true">' + (on ? '재생 중' : '보기') + '</span></button>');
+  }
+  box.innerHTML = out.join('');
+}
+function rkCctvEsc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* ── 재생 ─────────────────────────────────────────────────────────── */
+function rkCctvPlay(i) {
+  var it = rkCctv.items[i | 0];
+  if (!it) return false;
+  var p = document.getElementById('cctv-player');
+  if (p) p.hidden = false;
+  rkCctvStartSource(it, false);
+  rkCctvRender();
+  try { rkCctvFavRender(); } catch (eFv2) {}
+  return false;
+}
+function rkCctvHls(cb) {
+  if (window.Hls) { cb(); return; }
+  if (rkCctv.hlsLoading) { setTimeout(function () { rkCctvHls(cb); }, 140); return; }
+  rkCctv.hlsLoading = 1;
+  var s = document.createElement('script');
+  s.src = 'assets/hls.min.js?v=556';
+  s.async = true;
+  s.onload = function () { rkCctv.hlsLoading = 0; cb(); };
+  s.onerror = function () { rkCctv.hlsLoading = 0; rkCctvState('영상 엔진을 불러오지 못했습니다 — 잠시 뒤 다시 눌러 주세요.'); };
+  document.head.appendChild(s);
+}
+function rkCctvStartSource(item, seamless) {
+  if (!item) return;
+  var v = document.getElementById('cctv-video');
+  rkCctv.sel = item;
+  rkCctv.lastT = 0;
+  rkCctv.lastMove = Date.now();
+  rkCctvName(item.name + ' · ' + item.distKm + 'km');
+  if (!seamless) rkCctvState('');
+  rkCctvWatchOn();
+  if (!v) return;
+  if (!seamless) {
+    try { if (rkCctv.hls) { rkCctv.hls.destroy(); rkCctv.hls = null; } } catch (eNew0) {}
+    try { v.removeAttribute('src'); v.load(); } catch (eNew1) {}
+  }
+  try { v.muted = true; v.setAttribute('muted', ''); v.playsInline = true; } catch (e0) {}
+  if (!v._rkCctvHook) {
+    v._rkCctvHook = 1;
+    try {
+      v.addEventListener('playing', function () { rkCctvState(''); rkCctv.fails = 0; });
+      v.addEventListener('canplay', function () { rkCctvState(''); });
+    } catch (eHk) {}
+  }
+  if (item.kind === 'hls') {
+    if (v.canPlayType && v.canPlayType('application/vnd.apple.mpegurl')) {
+      if (rkCctv.hls) { try { rkCctv.hls.destroy(); } catch (e1) {} rkCctv.hls = null; }
+      if (!seamless || v.src !== item.stream) v.src = item.stream;
+      try { rkCctvPlaySafe(v); } catch (e2) {}
+      return;
+    }
+    rkCctvHls(function () {
+      if (!window.Hls || !Hls.isSupported()) {
+        v.src = item.stream;
+        try { rkCctvPlaySafe(v); } catch (e3) {}
+        return;
+      }
+      var h = rkCctv.hls;
+      if (!h) {
+        h = new Hls({
+          enableWorker: true, lowLatencyMode: false,
+          /* 15초짜리 세그먼트라 라이브 끝에 딱 붙이면 한 칸씩 멈춘다 — 3칸(약 45초) 뒤에서 재생해 끊김을 없앤다 */
+          maxBufferLength: 45, maxMaxBufferLength: 90, backBufferLength: 60,
+          liveSyncDurationCount: 3, liveMaxLatencyDurationCount: 12,
+          manifestLoadingTimeOut: 12000, levelLoadingTimeOut: 12000, fragLoadingTimeOut: 18000,
+          manifestLoadingMaxRetry: 2, fragLoadingMaxRetry: 3
+        });
+        rkCctv.hls = h;
+        h.on(Hls.Events.ERROR, function (ev, d) {
+          if (d && d.fatal) rkCctvReconnect('영상 오류');
+        });
+        h.on(Hls.Events.MANIFEST_PARSED, function () { try { rkCctvPlaySafe(v); } catch (e4) {} });
+        h.attachMedia(v);
+      }
+      try { h.loadSource(item.stream); } catch (e5) { return; }
+      try { h.startLoad(); } catch (e6) {}
+      try { rkCctvPlaySafe(v); } catch (e7) {}
+    });
+  } else {
+    if (rkCctv.hls) { try { rkCctv.hls.destroy(); } catch (e8) {} rkCctv.hls = null; }
+    v.loop = true;
+    v.src = item.stream + '&t=' + Date.now();
+    try { rkCctvPlaySafe(v); } catch (e9) {}
+  }
+}
+function rkCctvWatchOn() {
+  if (rkCctv.watchTimer) return;
+  rkCctv.watchTimer = setInterval(function () {
+    var v = document.getElementById('cctv-video');
+    if (!v || !rkCctv.sel) return;
+    if (v.error) { rkCctv.lastMove = 0; rkCctvReconnect('영상 오류'); return; }
+    if (v.paused) { try { rkCctvPlaySafe(v); } catch (e0) {} }
+    if (v.currentTime > rkCctv.lastT + 0.05) { rkCctv.lastT = v.currentTime; rkCctv.lastMove = Date.now(); return; }
+    if (Date.now() - rkCctv.lastMove > 15000) { rkCctv.lastMove = Date.now(); rkCctvReconnect('멈춤'); }
+  }, 2000);
+  rkCctv.listTimer = setInterval(function () {
+    if (!rkCctv.sel) return;
+    var sh = document.getElementById('cctv-sheet');
+    if (!sh || sh.hidden) return;
+    rkCctvLoad({ keep: true, silent: true });
+  }, 95000);
+}
+function rkCctvReconnect(reason) {
+  if (!rkCctv.sel) return;
+  var now = Date.now();
+  if (rkCctv.busy && (now - rkCctv.retryAt) < 3500) return;
+  rkCctv.busy = true;
+  rkCctv.retryAt = now;
+  rkCctv.fails = (rkCctv.fails || 0) + 1;
+  if (rkCctv.fails > 7) {
+    rkCctv.busy = false;
+    rkCctvState('지금은 이 CCTV 영상이 어렵습니다 — 다른 CCTV를 누르거나 잠시 뒤 다시 눌러 주세요.');
+    return;
+  }
+  rkCctvState('다시 연결 중…');
+  /* hls 를 새로 만들어야 '소스 없음' 상태에서 확실히 벗어난다 */
+  try { if (rkCctv.hls) { rkCctv.hls.destroy(); rkCctv.hls = null; } } catch (eH0) {}
+  var v = document.getElementById('cctv-video');
+  if (v) { try { v.removeAttribute('src'); v.load(); } catch (eH1) {} }
+  setTimeout(function () {
+    rkCctvLoad({ keep: true, restart: true, silent: true });
+  }, 500);
+  setTimeout(function () { rkCctv.busy = false; }, 4000);
+}
+
+/* ── 전체화면(확대) ───────────────────────────────────────────────── */
+function rkCctvFull(on) {
+  var p = document.getElementById('cctv-player');
+  if (!p) return false;
+  on = (on !== false);
+  rkCctv.fs = on;
+  if (on) {
+    p.classList.add('rk-fs');
+    var st = document.getElementById('cctv-stage');
+    try { if (st && st.requestFullscreen && !document.fullscreenElement) st.requestFullscreen().catch(function () {}); } catch (e0) {}
+  } else {
+    p.classList.remove('rk-fs');
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); } catch (e1) {}
+  }
+  var z = document.getElementById('cctv-zoomin'), x = document.getElementById('cctv-fsx');
+  if (z) z.hidden = on;
+  if (x) x.hidden = !on;
+  return false;
+}
+function rkCctvTap(ev) {
+  var t = ev && ev.target;
+  if (t && (t.tagName === 'BUTTON' || (t.closest && t.closest('button')))) return;
+  rkCctvFull(!rkCctv.fs);
+}
+try {
+  document.addEventListener('fullscreenchange', function () {
+    if (!document.fullscreenElement) {
+      var p = document.getElementById('cctv-player');
+      if (p && p.classList.contains('rk-fs')) {
+        p.classList.remove('rk-fs');
+        rkCctv.fs = false;
+        var z = document.getElementById('cctv-zoomin'), x = document.getElementById('cctv-fsx');
+        if (z) z.hidden = false;
+        if (x) x.hidden = true;
+      }
+    }
+  });
+} catch (eFC) {}
+
+/* ── 녹화 · 이미지 저장 ───────────────────────────────────────────── */
+function rkCctvStamp() {
+  var d = new Date();
+  function p(n) { return (n < 10 ? '0' : '') + n; }
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+}
+function rkCctvSave(blob, name) {
+  try {
+    var a = document.createElement('a');
+    var u = URL.createObjectURL(blob);
+    a.href = u;
+    a.download = name;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { URL.revokeObjectURL(u); } catch (e0) {}
+      try { a.parentNode.removeChild(a); } catch (e1) {}
+    }, 6000);
+    return true;
+  } catch (e) { return false; }
+}
+function rkCctvPlaySafe(v) {
+  /* play() 는 '새 load 로 끊겼다'는 약속 거절을 던진다 — 화면에 오류로 뜨지 않게 삼킨다 */
+  if (!v) return;
+  try { var p = v.play(); if (p && p['catch']) p['catch'](function () {}); } catch (e) {}
+}
+function rkCctvCanvas() {
+  var v = document.getElementById('cctv-video');
+  if (!v || !v.videoWidth) return null;
+  var w = v.videoWidth, h = v.videoHeight;
+  if (w > 1600) { h = Math.round(h * (1600 / w)); w = 1600; }
+  if (!rkCctv.cv) {
+    var cv = document.createElement('canvas');
+    rkCctv.cv = { el: cv, ctx: null };
+  }
+  var c = rkCctv.cv;
+  if (c.el.width !== w || c.el.height !== h) { c.el.width = w; c.el.height = h; c.ctx = null; }
+  if (!c.ctx) { try { c.ctx = c.el.getContext('2d'); } catch (e) { return null; } }
+  if (!c.ctx) return null;
+  try { c.ctx.drawImage(v, 0, 0, w, h); } catch (e2) { return null; }
+  return c;
+}
+function rkCctvMime() {
+  if (!window.MediaRecorder) return '';
+  var list = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+  for (var i = 0; i < list.length; i++) {
+    try { if (MediaRecorder.isTypeSupported(list[i])) return list[i]; } catch (e) {}
+  }
+  return '';
+}
+function rkCctvRecToggle() { if (rkCctv.rec) rkCctvRecStop(); else rkCctvRecStart(); return false; }
+function rkCctvRecStart() {
+  var v = document.getElementById('cctv-video');
+  if (!v || !rkCctv.sel) { try { setToast('먼저 아래 목록에서 CCTV를 눌러 영상을 재생해 주세요.'); } catch (e0) {} return; }
+  if (!window.MediaRecorder) { try { setToast('이 폰에서는 영상 녹화를 지원하지 않습니다 — 이미지 저장을 이용해 주세요.'); } catch (e1) {} return; }
+  var c = rkCctvCanvas();
+  if (!c) { try { setToast('영상이 아직 나오지 않았습니다 — 재생된 뒤에 녹화를 눌러 주세요.'); } catch (e2) {} return; }
+  var stream = null;
+  try { stream = c.el.captureStream(15); } catch (e3) { stream = null; }
+  if (!stream || !stream.getVideoTracks().length) { try { setToast('이 폰에서는 영상 녹화를 지원하지 않습니다 — 이미지 저장을 이용해 주세요.'); } catch (e4) {} return; }
+  var mime = rkCctvMime();
+  var rec = null;
+  try { rec = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 }) : new MediaRecorder(stream); }
+  catch (e5) { try { rec = new MediaRecorder(stream); } catch (e6) { rec = null; } }
+  if (!rec) { try { setToast('녹화를 시작하지 못했습니다 — 잠시 뒤 다시 눌러 주세요.'); } catch (e7) {} return; }
+  rkCctv.recChunks = [];
+  rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) rkCctv.recChunks.push(ev.data); };
+  rec.onstop = function () { rkCctvRecFinish(); };
+  try { rec.start(1000); } catch (e8) { try { setToast('녹화를 시작하지 못했습니다.'); } catch (e9) {} return; }
+  rkCctv.rec = rec;
+  rkCctv.recAt = Date.now();
+  rkCctv.cvTimer = setInterval(function () { rkCctvCanvas(); }, 70);
+  var b = document.getElementById('cctv-rec');
+  if (b) { b.classList.add('on'); b.innerHTML = '<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-stop"/></svg> 녹화 중지'; }
+  var bar = document.getElementById('cctv-recinfo');
+  if (bar) { bar.hidden = false; }
+  if (rkCctv.recTimer) { try { clearInterval(rkCctv.recTimer); } catch (e10) {} }
+  rkCctv.recTimer = setInterval(function () {
+    var t = Math.floor((Date.now() - rkCctv.recAt) / 1000);
+    var m = Math.floor(t / 60), s = t % 60;
+    var el = document.getElementById('cctv-rectime');
+    if (el) el.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }, 500);
+  try { setToast('녹화를 시작했습니다 — 멈추면 폰의 Download 폴더에 저장됩니다.'); } catch (e11) {}
+}
+function rkCctvRecStop() {
+  if (!rkCctv.rec) return;
+  try { rkCctv.rec.stop(); } catch (e) { rkCctvRecFinish(); }
+}
+function rkCctvRecFinish() {
+  if (rkCctv.cvTimer) { try { clearInterval(rkCctv.cvTimer); } catch (e0) {} rkCctv.cvTimer = 0; }
+  if (rkCctv.recTimer) { try { clearInterval(rkCctv.recTimer); } catch (e1) {} rkCctv.recTimer = 0; }
+  rkCctv.rec = null;
+  var b = document.getElementById('cctv-rec');
+  if (b) {
+    b.classList.remove('on');
+    b.innerHTML = '<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-dot-on"/></svg> 녹화 시작';
+  }
+  var bar = document.getElementById('cctv-recinfo');
+  if (bar) bar.hidden = true;
+  var chunks = rkCctv.recChunks || [];
+  rkCctv.recChunks = [];
+  if (!chunks.length) { try { setToast('녹화된 내용이 없습니다 — 영상이 나온 뒤 다시 시도해 주세요.'); } catch (e2) {} return; }
+  var type = (chunks[0] && chunks[0].type) || 'video/webm';
+  var ext = /mp4/i.test(type) ? 'mp4' : 'webm';
+  var name = 'rekka-cctv-' + rkCctvStamp() + '.' + ext;
+  var blob = null;
+  try { blob = new Blob(chunks, { type: type }); } catch (e3) { blob = null; }
+  if (!blob) { try { setToast('녹화 파일을 만들지 못했습니다.'); } catch (e4) {} return; }
+  var ok = rkCctvSave(blob, name);
+  try {
+    setToast(ok ? ('녹화 영상 저장 — ' + name + ' · 폰의 Download 폴더에서 확인하세요.')
+      : '저장 창이 막혔습니다 — 폰 설정에서 다운로드를 허용해 주세요.');
+  } catch (e5) {}
+}
+function rkCctvShot() {
+  var v = document.getElementById('cctv-video');
+  if (!v || !rkCctv.sel || !v.videoWidth) { try { setToast('먼저 CCTV를 눌러 영상을 재생해 주세요.'); } catch (e0) {} return false; }
+  var c = rkCctvCanvas();
+  if (!c) { try { setToast('화면을 저장하지 못했습니다 — 잠시 뒤 다시 눌러 주세요.'); } catch (e1) {} return false; }
+  var name = 'rekka-cctv-' + rkCctvStamp() + '.png';
+  var done = false;
+  function save(blob) {
+    if (done || !blob) return;
+    done = true;
+    var ok = rkCctvSave(blob, name);
+    try { setToast(ok ? ('이미지 저장 — ' + name + ' · 폰의 Download 폴더에서 확인하세요.') : '저장 창이 막혔습니다 — 다운로드를 허용해 주세요.'); } catch (e2) {}
+  }
+  try {
+    if (c.el.toBlob) c.el.toBlob(save, 'image/png');
+    else {
+      var d = c.el.toDataURL('image/png');
+      var bin = atob(String(d).split(',')[1] || '');
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      save(new Blob([arr], { type: 'image/png' }));
+    }
+  } catch (e3) {
+    try { setToast('이미지를 저장하지 못했습니다 — 잠시 뒤 다시 눌러 주세요.'); } catch (e4) {}
+  }
+  return false;
+}
+
+/* ── 말·글 명령: "매송 부근 CCTV 열어줘" ─────────────────────────── */
+function rkCctvCmdOf(text) {
+  var raw = String(text == null ? '' : text).trim();
+  if (!raw || raw.length > 60) return '';
+  if (!/cctv|씨씨티비|씨씨\s*tv|도로\s*(카메라|영상)|교통\s*(카메라|영상)/i.test(raw)) return '';
+  if (/(사용법|사용방법|쓰는법|설명서|어떻게\s*(써|사용|보)|무엇|뭐야|뭔가요)/.test(raw)) return '';
+  var hasOpen = /(열어|켜|보여|띄워|보자|열자|가자|찾아|검색|확인해)/.test(raw);
+  var hasNear = /(부근|근처|주변|인근|근방|일대)/.test(raw);
+  if (!hasOpen && !hasNear) return '';
+  var q = raw
+    .replace(/cctv/ig, ' ')
+    .replace(/씨씨\s*티비|씨씨\s*tv/ig, ' ')
+    .replace(/도로\s*(카메라|영상)|교통\s*(카메라|영상)|실시간|영상|카메라/gi, ' ')
+    .replace(/(부근|근처|주변|인근|근방|옆|앞|일대|방면|지역|동네|쪽)/g, ' ')
+    .replace(/(열어\s*줘|열어|켜\s*줘|켜|보여\s*줘|보여|띄워\s*줘|띄워|보자|열자|가자|찾아\s*줘|찾아|검색\s*해\s*줘|검색|확인해\s*줘|확인해|좀|please)/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  q = q.replace(/^[에은는이가을를의로]\s*/, '').replace(/[에은는이가을를의로]$/, '').trim();
+  if (!q) return 'cctv:open';
+  if (!/^[가-힣a-zA-Z0-9]+([\s가-힣a-zA-Z0-9]*)$/.test(q)) return 'cctv:open';
+  return 'cctv:place:' + q;
+}
+/* ── 관심 CCTV (개수 제한 없이) + 상황실 멀티뷰 ──────────────────────
+   · 자주 출동하는 거점을 원하는 만큼 저장하고, 위 칩 번호만 누르면 바로 전환한다.
+   · [+ 관심 CCTV 추가]는 지금 보고 있는 CCTV를 넣고, 이미 들어 있으면 뺀다(토글).
+   · 칩을 길게 누르면 그 번호를 지운다. 저장은 이 폰(localStorage)에만 남는다.
+   · [상황실 멀티뷰]는 저장한 CCTV를 모니터 크기에 맞춰 여러 칸으로 한꺼번에 띄운다
+     (PC 큰 모니터는 4~6열, 폰은 2열). 부하를 줄이려고 화면에 보이는 칸부터 순차 연결하고,
+     스크롤해서 보이는 칸을 이어서 연결한다. */
+var RK_CCTV_FAV_KEY = 'rk_cctv_fav_v556';
+function rkCctvFavLoad() {
+  var arr = [];
+  try {
+    var j = JSON.parse(localStorage.getItem(RK_CCTV_FAV_KEY) || '[]');
+    if (j && j.length) {
+      for (var i = 0; i < j.length; i++) {
+        var it = j[i];
+        if (it && it.name && it.lat != null && it.lng != null) arr.push(it);
+      }
+    }
+  } catch (e) {}
+  rkCctv.fav = arr;
+  return arr;
+}
+function rkCctvFavSave() {
+  try { localStorage.setItem(RK_CCTV_FAV_KEY, JSON.stringify(rkCctv.fav || [])); } catch (e) {}
+}
+function rkCctvFavShort(name) {
+  var n = String(name || 'CCTV').replace(/^\s*\[([^\]]+)\]\s*/, '$1 ').replace(/\s+/g, ' ').trim();
+  return n.length > 10 ? n.slice(0, 10) : n;
+}
+function rkCctvFavIndex(name) {
+  var fav = rkCctv.fav || [];
+  for (var i = 0; i < fav.length; i++) {
+    if (fav[i].name === name) return i;
+  }
+  return -1;
+}
+function rkCctvFavRender() {
+  var box = document.getElementById('cctv-chips');
+  var cnt = document.getElementById('cctv-favcnt');
+  var add = document.getElementById('cctv-favadd');
+  var fav = rkCctv.fav || rkCctvFavLoad();
+  if (cnt) cnt.textContent = String(fav.length);
+  var here = rkCctv.sel ? rkCctvFavIndex(rkCctv.sel.name) : -1;
+  if (add) {
+    add.classList.toggle('on', here >= 0);
+    add.innerHTML = (here >= 0 ? '− 관심 CCTV 해제' : '+ 관심 CCTV 추가');
+  }
+  if (!box) return;
+  var out = [], i;
+  for (i = 0; i < fav.length; i++) {
+    var on = (rkCctv.sel && rkCctv.sel.name === fav[i].name) ? ' on' : '';
+    out.push('<button type="button" class="cctv-chip' + on + '" data-i="' + i + '" onclick="rkCctvFavTap(' + i + ')" aria-label="' + (i + 1) + '번 ' + rkCctvEsc(fav[i].name) + ' — 누르면 바로 전환, 길게 누르면 삭제">' +
+      '<b>' + (i + 1) + '</b> ' + rkCctvEsc(rkCctvFavShort(fav[i].name)) + '</button>');
+  }
+  box.innerHTML = out.join(fav.length ? '' : '<span class="cctv-chip-none">저장한 관심 CCTV가 없습니다 — 아래 목록에서 CCTV를 고른 뒤 [+ 관심 CCTV 추가]를 누르세요. 원하는 만큼 저장할 수 있습니다.</span>');
+  try {
+    var bs = box.querySelectorAll('.cctv-chip');
+    for (i = 0; i < bs.length; i++) rkCctvChipBind(bs[i], i);
+  } catch (e) {}
+}
+function rkCctvChipBind(btn, idx) {
+  var timer = 0;
+  function down() {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () {
+      timer = 0;
+      rkCctv._favLong = 1;
+      rkCctvFavDel(idx);
+      setTimeout(function () { rkCctv._favLong = 0; }, 800);
+    }, 600);
+  }
+  function up() { if (timer) { clearTimeout(timer); timer = 0; } }
+  try {
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('pointerleave', up);
+    btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  } catch (e) {}
+}
+function rkCctvFavTap(i) {
+  if (rkCctv._favLong) { rkCctv._favLong = 0; return false; }
+  rkCctvFavPlay(i);
+  return false;
+}
+function rkCctvFavToggle() {
+  var it = rkCctv.sel;
+  if (!it) { try { setToast('먼저 아래 목록에서 CCTV를 눌러 영상을 재생해 주세요.'); } catch (e0) {} return false; }
+  if (!rkCctv.fav) rkCctvFavLoad();
+  var at = rkCctvFavIndex(it.name);
+  if (at >= 0) { rkCctvFavDel(at); return false; }
+  rkCctv.fav.push({
+    name: it.name, lat: it.lat, lng: it.lng, url: it.url, kind: it.kind || 'hls',
+    short: rkCctvFavShort(it.name), at: Date.now()
+  });
+  rkCctvFavSave();
+  rkCctvFavRender();
+  try { setToast('관심 CCTV ' + rkCctv.fav.length + '번에 저장했습니다 — ' + rkCctvFavShort(it.name) + '. 번호만 누르면 바로 전환됩니다.'); } catch (e2) {}
+  try { speak('관심 CCTV ' + rkCctv.fav.length + '번에 ' + rkCctvFavShort(it.name) + '를 저장했습니다.'); } catch (e3) {}
+  return false;
+}
+function rkCctvFavDel(i) {
+  var fav = rkCctv.fav || rkCctvFavLoad();
+  var f = fav[i];
+  if (!f) return false;
+  fav.splice(i, 1);
+  rkCctvFavSave();
+  rkCctvFavRender();
+  try { setToast('관심 CCTV에서 ' + rkCctvFavShort(f.name) + '를 지웠습니다.'); } catch (e0) {}
+  return false;
+}
+function rkCctvFavPlay(i) {
+  var fav = rkCctv.fav || rkCctvFavLoad();
+  var f = fav[i];
+  if (!f) return false;
+  var p = document.getElementById('cctv-player');
+  if (p) p.hidden = false;
+  rkCctv.point = { lat: Number(f.lat), lng: Number(f.lng), label: (i + 1) + '. ' + rkCctvFavShort(f.name) + ' 부근' };
+  rkCctvPaint();
+  var q = document.getElementById('cctv-q');
+  if (q) q.value = '';
+  var item = {
+    name: f.name, lat: Number(f.lat), lng: Number(f.lng), distKm: 0,
+    kind: f.kind || 'hls', url: f.url,
+    stream: RK_CCTV_API + '/api/cctv/stream?url=' + encodeURIComponent(f.url)
+  };
+  rkCctv.items = [item];
+  rkCctvRender();
+  rkCctvStartSource(item, false);
+  rkCctvFavRender();
+  rkCctvListNote((i + 1) + '. ' + rkCctvFavShort(f.name) + ' — 바로 전환 · 주변 목록 새로 받는 중…');
+  setTimeout(function () { rkCctvLoad({ keep: true, silent: true }); }, 1200);
+  try { setToast((i + 1) + '. ' + rkCctvFavShort(f.name) + '로 전환했습니다.'); } catch (e0) {}
+  return false;
+}
+
+/* ── 상황실 멀티뷰 ────────────────────────────────────────────────── */
+var rkCctvMv = { on: 0, queue: [], busy: 0, max: 1, timer: 0, tiles: [], io: null };
+function rkCctvMvCols() {
+  var w = window.innerWidth || 400;
+  if (w >= 1900) return 6;
+  if (w >= 1400) return 5;
+  if (w >= 1000) return 4;
+  if (w >= 700) return 3;
+  return 2;
+}
+function rkCctvMvOpen() {
+  var fav = rkCctv.fav || rkCctvFavLoad();
+  if (!fav.length) {
+    try { setToast('먼저 [+ 관심 CCTV 추가]로 관제할 CCTV를 저장해 주세요. 원하는 만큼 담을 수 있습니다.'); } catch (e0) {}
+    return false;
+  }
+  var box = document.getElementById('cctv-mv');
+  var grid = document.getElementById('cctv-mv-grid');
+  if (!box || !grid) return false;
+  rkCctvMvClose(true);
+  var cols = rkCctvMvCols();
+  grid.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
+  var out = [], i;
+  for (i = 0; i < fav.length; i++) {
+    out.push('<div class="mv-cell" data-k="' + i + '" onclick="rkCctvMvTap(' + i + ')" role="button" tabindex="0" aria-label="' + (i + 1) + '번 ' + rkCctvEsc(fav[i].name) + ' — 누르면 크게 봅니다">' +
+      '<video class="mv-video" playsinline muted preload="none"></video>' +
+      '<span class="mv-tag"><b>' + (i + 1) + '</b> ' + rkCctvEsc(rkCctvFavShort(fav[i].name)) + '</span>' +
+      '<span class="mv-state" data-st>연결 대기…</span></div>');
+  }
+  grid.innerHTML = out.join('');
+  var cnt = document.getElementById('cctv-mv-cnt');
+  if (cnt) cnt.textContent = fav.length + '곳 동시 관제 · 화면에 보이는 칸부터 연결';
+  box.hidden = false;
+  rkCctvMv.on = 1;
+  try { if (window.__rkIdleReset) window.__rkIdleReset(); } catch (eIdle3) {}
+  rkCctvMv.tiles = [];
+  var cells = grid.querySelectorAll('.mv-cell');
+  for (i = 0; i < cells.length; i++) {
+    rkCctvMv.tiles.push({ el: cells[i], v: cells[i].querySelector('video'), st: cells[i].querySelector('[data-st]'), h: null, i: i, lastT: 0, lastMove: 0, tries: 0, ok: 0, queued: 0, done: 0 });
+  }
+  rkCctvMv.queue = [];
+  rkCctvMv.busy = 0;
+  rkCctvMv.max = (rkCctvMvCols() >= 3) ? 3 : 1;
+  /* 화면에 보이는 칸부터 — 나머지는 스크롤해서 보이면 연결한다 */
+  var vh = window.innerHeight || 800;
+  for (i = 0; i < rkCctvMv.tiles.length; i++) {
+    var r = rkCctvMv.tiles[i].el.getBoundingClientRect();
+    if (r.top < vh + 160) { rkCctvMv.tiles[i].queued = 1; rkCctvMv.queue.push(i); }
+  }
+  rkCctvMvPump();
+  try {
+    if (window.IntersectionObserver) {
+      rkCctvMv.io = new IntersectionObserver(function (list) {
+        for (var k = 0; k < list.length; k++) {
+          if (!list[k].isIntersecting) continue;
+          var idx = Number(list[k].target.getAttribute('data-k'));
+          var t = rkCctvMv.tiles[idx];
+          if (t && !t.queued && !t.done) { t.queued = 1; rkCctvMv.queue.push(idx); rkCctvMvPump(); }
+        }
+      }, { root: box, rootMargin: '220px' });
+      for (i = 0; i < cells.length; i++) rkCctvMv.io.observe(cells[i]);
+    }
+  } catch (eIo) {}
+  if (rkCctvMv.timer) { try { clearInterval(rkCctvMv.timer); } catch (e1) {} }
+  rkCctvMv.timer = setInterval(rkCctvMvWatch, 8000);
+  return false;
+}
+function rkCctvMvFull() {
+  var box = document.getElementById('cctv-mv');
+  if (!box) return false;
+  try {
+    if (document.fullscreenElement) { document.exitFullscreen(); }
+    else if (box.requestFullscreen) { box.requestFullscreen().catch(function () {}); }
+  } catch (e) {}
+  return false;
+}
+function rkCctvMvClose(quiet) {
+  rkCctvMv.on = 0;
+  if (rkCctvMv.timer) { try { clearInterval(rkCctvMv.timer); } catch (e0) {} rkCctvMv.timer = 0; }
+  try { if (rkCctvMv.io) { rkCctvMv.io.disconnect(); rkCctvMv.io = null; } } catch (eIo2) {}
+  var t = rkCctvMv.tiles || [];
+  for (var i = 0; i < t.length; i++) {
+    try { if (t[i].h) t[i].h.destroy(); } catch (e1) {}
+    try { t[i].v.pause(); t[i].v.removeAttribute('src'); t[i].v.load(); } catch (e2) {}
+  }
+  rkCctvMv.tiles = [];
+  rkCctvMv.queue = [];
+  rkCctvMv.busy = 0;
+  if (!quiet) {
+    var box = document.getElementById('cctv-mv');
+    if (box) box.hidden = true;
+    var grid = document.getElementById('cctv-mv-grid');
+    if (grid) grid.innerHTML = '';
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e3) {}
+  }
+  return false;
+}
+function rkCctvMvPump() {
+  if (!rkCctvMv.on) return;
+  while (rkCctvMv.busy < rkCctvMv.max && rkCctvMv.queue.length) {
+    var k = rkCctvMv.queue.shift();
+    rkCctvMv.busy++;
+    (function (idx) {
+      setTimeout(function () {
+        try { rkCctvMvConnect(idx); } catch (e) {}
+        rkCctvMv.busy = Math.max(0, rkCctvMv.busy - 1);
+        rkCctvMvPump();
+      }, 300);
+    })(k);
+  }
+}
+function rkCctvMvConnect(idx) {
+  var t = rkCctvMv.tiles[idx];
+  if (!t || !rkCctvMv.on) return;
+  var fav = rkCctv.fav || [];
+  var f = fav[t.i];
+  if (!f) return;
+  var url = RK_CCTV_API + '/api/cctv/stream?url=' + encodeURIComponent(f.url);
+  var v = t.v;
+  t.ok = 0;
+  t.done = 1;
+  if (t.st) { t.st.textContent = '연결 중…'; t.st.hidden = false; }
+  try { if (t.h) { t.h.destroy(); t.h = null; } } catch (e0) {}
+  if (f.kind !== 'hls') {
+    try {
+      v.loop = true; v.src = url + '&t=' + Date.now();
+      rkCctvPlaySafe(v);
+      t.ok = 1; if (t.st) t.st.hidden = true;
+    } catch (e1) {}
+    return;
+  }
+  if (v.canPlayType && v.canPlayType('application/vnd.apple.mpegurl')) {
+    try { v.src = url; rkCctvPlaySafe(v); t.ok = 1; if (t.st) t.st.hidden = true; } catch (e2) {}
+    return;
+  }
+  rkCctvHls(function () {
+    if (!rkCctvMv.on || !rkCctvMv.tiles[idx]) return;
+    var t2 = rkCctvMv.tiles[idx];
+    if (!window.Hls || !Hls.isSupported()) {
+      try { t2.v.src = url; rkCctvPlaySafe(t2.v); t2.ok = 1; if (t2.st) t2.st.hidden = true; } catch (e3) {}
+      return;
+    }
+    var h = new Hls({
+      enableWorker: true, lowLatencyMode: false,
+      maxBufferLength: 12, backBufferLength: 20,
+      liveSyncDurationCount: 3, liveMaxLatencyDurationCount: 12,
+      manifestLoadingTimeOut: 12000, fragLoadingTimeOut: 18000,
+      manifestLoadingMaxRetry: 1, fragLoadingMaxRetry: 2
+    });
+    t2.h = h;
+    h.on(Hls.Events.ERROR, function (ev, d) {
+      if (d && d.fatal) {
+        t2.ok = 0;
+        if (t2.st) { t2.st.textContent = '다시 연결 중…'; t2.st.hidden = false; }
+        if (t2.tries < 4) {
+          t2.tries++;
+          setTimeout(function () { if (rkCctvMv.on) { rkCctvMv.queue.push(idx); rkCctvMvPump(); } }, 1600 + t2.tries * 900);
+        } else if (t2.st) {
+          t2.st.textContent = '연결 실패 — 칸을 누르면 크게 봅니다';
+        }
+      }
+    });
+    h.on(Hls.Events.MANIFEST_PARSED, function () { t2.ok = 1; if (t2.st) t2.st.textContent = '영상 준비 중…'; try { rkCctvPlaySafe(t2.v); } catch (e4) {} });
+    h.on(Hls.Events.LEVEL_LOADED, function () { if (t2.st && t2.v.readyState >= 2) t2.st.hidden = true; });
+    t2.v.addEventListener('playing', function () { t2.ok = 1; if (t2.st) t2.st.hidden = true; });
+    try { h.attachMedia(t2.v); h.loadSource(url); } catch (e5) { if (t2.st) t2.st.textContent = '연결 실패'; }
+    try { rkCctvPlaySafe(t2.v); } catch (e6) {}
+  });
+}
+function rkCctvMvWatch() {
+  if (!rkCctvMv.on) return;
+  var now = Date.now();
+  var box = document.getElementById('cctv-mv');
+  var vh = window.innerHeight || 800;
+  for (var i = 0; i < rkCctvMv.tiles.length; i++) {
+    var t = rkCctvMv.tiles[i];
+    if (!t || !t.v) continue;
+    if (!t.done) continue;
+    if (t.v.readyState >= 3 && t.v.videoWidth > 0 && t.st && !t.st.hidden) t.st.hidden = true;
+    if (t.v.currentTime > t.lastT + 0.05) { t.lastT = t.v.currentTime; t.lastMove = now; t.ok = 1; t.tries = 0; if (t.st) t.st.hidden = true; continue; }
+    if (!t.lastMove) { t.lastMove = now; continue; }
+    var r = t.el.getBoundingClientRect();
+    var visible = (r.bottom > -120 && r.top < vh + 120);
+    if (visible && now - t.lastMove > 30000 && rkCctvMv.queue.length < 4) {
+      t.lastMove = now;
+      if (t.st) { t.st.textContent = '다시 연결 중…'; t.st.hidden = false; }
+      rkCctvMv.queue.push(i);
+      rkCctvMvPump();
+    }
+  }
+}
+function rkCctvMvTap(k) {
+  var fav = rkCctv.fav || [];
+  if (!fav[k]) return false;
+  rkCctvMvClose(false);
+  var p = document.getElementById('cctv-player');
+  if (p) p.hidden = false;
+  rkCctvFavPlay(k);
+  try { setTimeout(function () { rkCctvFull(true); }, 1500); } catch (e) {}
+  return false;
+}
+try { rkCctvFavLoad(); } catch (eFav0) {}
 function rkCctvCopy() {
   var h = rkCctvHere();
-  var txt = (h.addr ? h.addr : '현위치') + (h.lat == null ? '' : (' (' + h.lat.toFixed(6) + ', ' + h.lng.toFixed(6) + ')'));
+  var txt = (h.label ? h.label : '현위치') + (h.lat == null ? '' : (' (' + h.lat.toFixed(6) + ', ' + h.lng.toFixed(6) + ')'));
   try {
     copyText(txt, function (ok) {
-      setToast(ok ? '주소를 복사했어요. 연 CCTV 지도의 주소·CCTV명 검색에 붙여 넣으세요.' : '복사가 안 되면 화면을 길게 눌러 복사해 주세요.');
+      setToast(ok ? '주소를 복사했어요. 국토부·도시 CCTV 지도 검색에 붙여 넣으세요.' : '복사가 안 되면 화면을 길게 눌러 복사해 주세요.');
     });
   } catch (e) {}
   return true;
 }
-try { window.rkCctvOpen = rkCctvOpen; window.rkCctvClose = rkCctvClose; window.rkCctvCopy = rkCctvCopy; window.rkCctvPaint = rkCctvPaint; } catch (eC) {}
+try {
+  window.rkCctvOpen = rkCctvOpen; window.rkCctvClose = rkCctvClose; window.rkCctvCopy = rkCctvCopy;
+  window.rkCctvPaint = rkCctvPaint; window.rkCctvPlay = rkCctvPlay; window.rkCctvLoad = rkCctvLoad;
+  window.rkCctvSearch = rkCctvSearch; window.rkCctvHereAgain = rkCctvHereAgain; window.rkCctvGeo = rkCctvGeo;
+  window.rkCctvRecToggle = rkCctvRecToggle; window.rkCctvShot = rkCctvShot; window.rkCctvFull = rkCctvFull;
+  window.rkCctvTap = rkCctvTap; window.rkCctvCmdOf = rkCctvCmdOf;
+  window.rkCctvFavTap = rkCctvFavTap; window.rkCctvFavToggle = rkCctvFavToggle; window.rkCctvFavDel = rkCctvFavDel;
+  window.rkCctvFavPlay = rkCctvFavPlay; window.rkCctvFavRender = rkCctvFavRender; window.rkCctvFavLoad = rkCctvFavLoad;
+  window.rkCctvMvOpen = rkCctvMvOpen; window.rkCctvMvClose = rkCctvMvClose; window.rkCctvMvTap = rkCctvMvTap;
+} catch (eC) {}
 </script>
 <script>
 /* ══ v518 —  메뉴판 위 시트 스택 ══════════════════════════════════
@@ -69528,6 +70622,9 @@ function rkAdPlay(ad) {
   if (!v) return false;
   if (!rkAd.on) rkAd.prevI = rkTv.i || 0;
   rkAd.on = 1;
+  /* v556 — 광고·기본영상 2/3/4 로 바꾸면 기본영상 배경음(#tv-bgm-a·b)과 사이렌·에어혼을 즉시 멈춘다 */
+  try { rkBgmPauseAll(); } catch (eBg2) {}
+  try { rkSirenHalt(); rkHornHalt(); } catch (eSn2) {}
   rkAd.id = String(ad.id || '');
   rkAd.at = Date.now();
   rkAd.src = url;
@@ -69574,6 +70671,11 @@ function rkAdReset(quiet) {
   for (var k = 0; k < els.length; k++) { try { els[k].loop = false; } catch (e0) {} }
   rkAdPaint(null);
   try { if (typeof rkTvScene === 'function') rkTvScene(rkAd.prevI || 0, true); } catch (e1) {}
+  /* v556 — 기본영상으로 돌아오면 배경음이 다시 정상으로 나온다 */
+  try { if (typeof rkTvPlay === 'function') rkTvPlay(); } catch (eBgm3) {}
+  try {
+    if (rkTv.mode === 'tv' && !(window.rkAd && rkAd.on)) rkBgmPlay((RK_TV_SCENES[rkTv.i] || {}).bgm || 'heavy', false);
+  } catch (eBgm4) {}
   if (!quiet && was) { try { setToast('↩ 렉카연대 기본 영상으로 돌아왔습니다.'); } catch (e2) {} }
   return true;
 }
@@ -70089,9 +71191,60 @@ function adTabPick(k, el) {
   if (k === 'ctr') { try { adCtrOpen(); } catch (e4) {} return false; }
   return false;
 }
+/* v556 — 판플렛 두 시안: 가로형(PC·태블릿) · 세로형(모바일)
+   앱을 열었을 때 화면이 넓거나 가로면 가로형, 스마트폰 세로면 세로형이 자동으로 뜬다.
+   탭을 직접 고르면 그 시안을 기억하고, 고른 시안 파일이 [이미지 저장]·[공유]에 그대로 쓰인다. */
+var RK_PAM = {
+  land: { src: 'assets/cctv-pamphlet-landscape.png', name: '렉카연대-24시-도로CCTV-가로형.png', label: '가로형' },
+  port: { src: 'assets/cctv-pamphlet-portrait.png', name: '렉카연대-24시-도로CCTV-세로형.png', label: '세로형' },
+  old: { src: 'assets/rekka-ad-pamphlet-v546.png', name: '렉카연대-24시-광고안내-판플렛.png', label: '이전 광고 안내' }
+};
+var adPamSel = '';
+function adPamAuto() {
+  var w = window.innerWidth || 0, h = window.innerHeight || 0;
+  return (w >= 768 || w > h) ? 'land' : 'port';
+}
+function adPamPick(k, quiet) {
+  var it = RK_PAM[k] || RK_PAM.land;
+  adPamSel = k;
+  var img = document.getElementById('ad-pam-img');
+  var save = document.getElementById('ad-pam-save');
+  var note = document.getElementById('ad-pam-note');
+  if (img) {
+    img.src = it.src;
+    img.alt = (k === 'old'
+      ? '렉카연대 24시 앱 광고 안내 판플렛 — 손님 전화 통로, 실사 사진 15초 광고, 지역·업종·시간대 맞춤 노출, 5칸 슬롯, 제작·등록 대행, 광고 문의 1599-4984'
+      : '렉카연대 24시 24시간 도로 CCTV 안내 판플렛 ' + it.label + ' — 지역만 말하면 주변 도로 CCTV 자동 검색·24시간 관제, 원터치 녹화·사진 저장, 개수 제한 없는 거점 등록과 PC 상황실 멀티뷰, 대표번호 1599-4984');
+  }
+  if (save) { save.href = it.src; save.setAttribute('download', it.name); }
+  var tl = document.getElementById('pam-t-land'), tp = document.getElementById('pam-t-port');
+  if (tl) { tl.classList.toggle('on', k === 'land'); tl.setAttribute('aria-pressed', k === 'land' ? 'true' : 'false'); }
+  if (tp) { tp.classList.toggle('on', k === 'port'); tp.setAttribute('aria-pressed', k === 'port' ? 'true' : 'false'); }
+  if (note) {
+    note.innerHTML = (k === 'old')
+      ? '이전 <b>광고 안내</b> 판플렛입니다 — [가로형]·[세로형] 탭을 누르면 24시간 도로 CCTV 안내로 돌아옵니다.'
+      : ('지금 보고 있는 시안은 <b>' + it.label + '</b>입니다 — [이미지 저장]을 누르면 이 파일이 그대로 저장됩니다.');
+  }
+  if (!quiet) { try { setToast(it.label + ' 판플렛으로 바꿨습니다.'); } catch (e) {} }
+  return false;
+}
+function adPamOld() {
+  adPamPick('old');
+  return false;
+}
+try {
+  window.addEventListener('resize', function () {
+    var b = document.getElementById('ad-pam-sheet');
+    if (!b || b.hidden) return;
+    if (!adPamSel || adPamSel === 'land' || adPamSel === 'port') adPamPick(adPamAuto(), true);
+  });
+} catch (eRv) {}
 function adPamOpen() {
   try { closeAdSheet(); } catch (e0) {}
   var b = document.getElementById('ad-pam-sheet');
+  if (!adPamSel || adPamSel === 'old') adPamSel = adPamAuto();
+  else adPamSel = adPamAuto();          /* 열 때마다 지금 화면 모양에 맞춰 자동 세팅 */
+  adPamPick(adPamSel, true);
   if (b) { b.hidden = false; try { b.querySelector('.rg-card').scrollTop = 0; } catch (e1) {} }
   return false;
 }
@@ -70101,12 +71254,13 @@ function adPamClose() {
   return false;
 }
 function adPamShare() {
-  var url = 'assets/rekka-ad-pamphlet-v546.png';
+  var cur = RK_PAM[adPamSel] || RK_PAM.land;
+  var url = cur.src;
   try {
     fetch(url).then(function (r) { return r.blob(); }).then(function (blob) {
-      var f = new File([blob], '렉카연대-24시-광고안내.png', { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: '렉카연대 24시 광고 안내' });
-      return navigator.share({ title: '렉카연대 24시 광고 안내', text: '지역·업종·시간대 맞춤 노출 · 광고 문의 1599-4984', url: location.origin + location.pathname.replace(/[^/]*$/, '') + url });
+      var f = new File([blob], cur.name, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: '렉카연대 24시 안내 판플렛' });
+      return navigator.share({ title: '렉카연대 24시 안내 판플렛', text: '24시간 도로 CCTV · 관심 거점 원하는 만큼 · 상황실 멀티뷰 · 문의 1599-4984', url: location.origin + location.pathname.replace(/[^/]*$/, '') + url });
     })['catch'](function () { try { setToast('이미지를 길게 눌러 저장하거나 공유해 주세요.'); } catch (e) {} });
   } catch (e2) { try { setToast('이미지를 길게 눌러 저장해 주세요.'); } catch (e3) {} }
   return false;
@@ -70300,6 +71454,7 @@ function adCtrPrint() {
   return false;
 }
 window.adTabPick = adTabPick; window.adPamOpen = adPamOpen; window.adPamClose = adPamClose;
+window.adPamPick = adPamPick; window.adPamOld = adPamOld; window.adPamAuto = adPamAuto;
 window.adPamShare = adPamShare; window.adPartnerOpen = adPartnerOpen; window.adPartnerClose = adPartnerClose;
 window.adCtrOpen = adCtrOpen; window.adCtrClose = adCtrClose; window.adCtrBuild = adCtrBuild;
 window.adCtrPrint = adCtrPrint; window.adCtrCopy = adCtrCopy; window.adCtrShare = adCtrShare;
