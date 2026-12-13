@@ -14533,7 +14533,7 @@
     gap: 5px;                 /* v530 — 버튼 사이 빈 공백을 좁힌다 / v542 — 320px 에서도 한 줄 */
     width: 100%;
     flex-wrap: nowrap;
-    font-size: clamp(7.6px, 2.25vw, 11px);   /* v542 — 393·360·320px 에서 ON/OFF 스위치가 잘리지 않게 */
+    font-size: clamp(7.2px, 2.2vw, 11px);   /* v542 — 393·360·320px 에서도 세 버튼·ON/OFF 스위치가 온전히 */
   }
   .rk-hf-row .rk-hf-l,
   .rk-hf-row .rk-hf-r {
@@ -14543,7 +14543,7 @@
     flex: 0 1 auto;           /* v530 — 양쪽은 제 너비만큼만 (남는 칸은 가운데 버튼이 받는다) */
   }
   .rk-hf-row .rk-hf-l { justify-content: flex-start; }
-  .rk-hf-row .rk-hf-r { justify-content: flex-end; gap: .24em; flex: 0 0 auto; }   /* v542 — 오른쪽 음성 알약은 제 너비를 지키고 가운데가 줄어든다 */
+  .rk-hf-row .rk-hf-r { justify-content: flex-end; gap: .24em; flex: 0 0 auto; min-width: max-content; }   /* v542 — 오른쪽 음성 알약은 제 너비를 지키고 가운데가 줄어든다 */
 
   /* ── 왼쪽: AI 음성 볼륨 알약 (em 으로 축소) ── */
   .rk-hf-row .rk-vvol-pill {
@@ -14622,18 +14622,36 @@
     height: 2.75em;
     min-height: 0;
     flex: 0 0 auto;           /* v542 — 제 너비를 지킨다(줄어들며 스위치가 잘리지 않게) */
-    padding: 0 .46em 0 .42em;
-    gap: .28em;
+    min-width: max-content;   /* v542 — 글씨·ON/OFF 토글 전체가 항상 온전히 보이게 */
+    max-width: none;
+    padding: 0 .5em 0 .44em;  /* v542 — 기존(09:44) 비율 그대로 */
+    gap: .3em;
     font-size: 1em;
     box-sizing: border-box;
   }
-  .act-row .rk-hf-row .act-handsfree .hf-ic { font-size: .92em; flex: 0 0 auto; }
-  .act-row .rk-hf-row .act-handsfree .hf-tx { font-size: .9em; letter-spacing: -.6px; flex: 0 0 auto; }
-  .act-row .rk-hf-row .act-handsfree .hf-tx-s { display: none; font-size: .9em; letter-spacing: -.5px; white-space: nowrap; }
-  .act-row .rk-hf-row .act-handsfree .hf-st { font-size: .82em; flex: 0 0 auto; }
-  .act-row .rk-hf-row .act-handsfree .hf-sw { width: 1.7em; height: 1em; flex: 0 0 auto; }
-  .act-row .rk-hf-row .act-handsfree .hf-sw i { top: .13em; left: .13em; width: .74em; height: .74em; }
-  .act-row .rk-hf-row .act-handsfree.on .hf-sw i { transform: translateX(.69em); }
+  .act-row .rk-hf-row .act-handsfree .hf-ic { font-size: 1.05em; flex: 0 0 auto; }
+  .act-row .rk-hf-row .act-handsfree .hf-tx { font-size: 1em; flex: 0 0 auto; }
+  .act-row .rk-hf-row .act-handsfree .hf-tx-s { display: none; font-size: 1em; white-space: nowrap; }
+  .act-row .rk-hf-row .act-handsfree .hf-st { display: none; }   /* v542 — 상태는 ON/OFF 글씨 배지가 보여 준다 */
+  /* v542 — 슬라이드 스위치 대신 ON/OFF 글씨 배지(좁은 화면에서도 절대 잘리지 않음) */
+  .act-row .rk-hf-row .act-handsfree .hf-sw {
+    width: auto; min-width: 1.9em; height: auto;
+    flex: 0 0 auto;
+    padding: .1em .4em;
+    border-radius: 999px;
+    font-size: .8em; font-weight: 900; letter-spacing: .3px; line-height: 1.3;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #6d5bb5;
+    background: #ede9fe;
+    background-image: none;
+    box-shadow: none;
+    animation: none;
+  }
+  .act-row .rk-hf-row .act-handsfree .hf-sw::before { content: 'OFF'; }
+  .act-row .rk-hf-row .act-handsfree.on .hf-sw { color: #fff; background: #10b981; background-image: none; }
+  .act-row .rk-hf-row .act-handsfree.on .hf-sw::before { content: 'ON'; }
+  .act-row .rk-hf-row .act-handsfree .hf-sw i { display: none; }
+  .act-row .rk-hf-row .act-handsfree .hf-sw::after { content: none !important; animation: none !important; }
 
   /* ── v542 — 가운데 [위치기반] 은 남는 칸에 맞춰 줄고, 글씨·스위치는 알약 안에 머문다 ── */
   .rk-hf-row .rk-geo-btn { overflow: hidden; }
@@ -14688,9 +14706,7 @@
   }
   /* ── v542 — 380px 이하: 마이크 아이콘을 빼고 글씨·스위치를 더 줄여 한 줄 유지 ── */
   @media (max-width: 380px) {
-    .act-row .rk-hf-row .act-handsfree .hf-ic { display: none; }
-    .act-row .rk-hf-row .act-handsfree .hf-tx { font-size: .9em; letter-spacing: -.6px; }
-    .act-row .rk-hf-row button.act-handsfree { padding: 0 .42em 0 .42em; gap: .3em; }
+    .act-row .rk-hf-row button.act-handsfree { padding: 0 .46em 0 .42em; gap: .28em; }
     .rk-hf-row .rk-geo-btn .rkg-tx { font-size: .9em; letter-spacing: -.5px; }
   }
   /* ── v530 — 320px 폰: 버튼 사이는 4px 로 더 좁혀 세 버튼이 꽉 차게 ── */
@@ -35891,22 +35907,19 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
       var _sp1 = rkVisionSpecialLines(res);
       for (var _spi = 0; _spi < _sp1.length; _spi++) lines.push(_sp1[_spi]);
       /* v541 — 판독이 안 되거나 불확실한 항목만 골라서 안내한다 */
+      /* v542 — 판독 안 된 항목만 부수 설명 없이 짧은 한 줄로 */
       var _unclear = [];
       var _dmg = (String(res.workType || '').indexOf('사고 파손') >= 0) || (Object.prototype.toString.call(res.damaged_parts) === '[object Array]' && res.damaged_parts.length > 0);
       if (!(tier >= 1 && tier <= 5) || !String(res.carType || '').trim()) {
-        _unclear.push(_dmg
-          ? '사고 파손으로 차량 형태·톤수 파악이 어렵습니다. 추가 사진 또는 표준요금계산서 직접 입력이 필요합니다.'
-          : '차량 톤수 파악이 안 되니 정확한 사진을 추가해 주세요.');
+        _unclear.push(_dmg ? '톤수 미확인(파손) — 계산서 직접 입력' : '톤수 미확인 — 사진 추가');
       }
-      if (res.specialEquip) _unclear.push('특장 장비 무게로 공차중량이 달라질 수 있습니다. 차량등록증 확인이 필요합니다.');
-      if (!String(res.plateNumber || '').trim()) _unclear.push('피견인차 번호판을 읽지 못했습니다. 계산서에서 직접 입력해 주세요.');
-      if (String(res.workType || '').indexOf('견인') >= 0 && !String(res.towDirection || '').trim()) _unclear.push('전방·후방 견인 방향이 확인되지 않았습니다. 핸들고정작업 해당 여부를 확인해 주세요.');
-      if ((parseInt(res.cranes, 10) || 0) >= 1 && !res.winchVisible && String(res.workType || '').indexOf('구난') >= 0) _unclear.push('윈치 작업 확인을 위해 사진을 추가해 주세요.');
+      if (res.specialEquip) _unclear.push('특장 공차중량 — 등록증 확인');
+      if (!String(res.plateNumber || '').trim()) _unclear.push('번호판 미확인 — 직접 입력');
+      if (String(res.workType || '').indexOf('견인') >= 0 && !String(res.towDirection || '').trim()) _unclear.push('견인 방향 미확인 — 핸들고정 확인');
+      var _lifted = String(res.rigKind || '') === 'towing_bar' || String(res.rigKind || '') === 'crane_lift' || res.rigLift === true;
+      if ((parseInt(res.cranes, 10) || 0) >= 1 && !res.winchVisible && !_lifted && String(res.workType || '').indexOf('구난') >= 0) _unclear.push('윈치 미확인 — 사진 추가');
       var _unsure = _unclear.length > 0;
-      if (_unsure) {
-        lines.push('');
-        for (var _ui = 0; _ui < _unclear.length; _ui++) lines.push('⚠️ ' + _unclear[_ui]);
-      }
+      if (_unsure) lines.push('⚠️ 확인 필요: ' + _unclear.join(' · '));
       if (res.plateNumber) lines.push('• 피견인차 차량번호: ' + String(res.plateNumber).replace(/\s+/g, '') + ' (계산서 자동 입력)');
       if (res.plateWarn) lines.push('• ⚠️ ' + String(res.plateWarn).slice(0, 120));
       lines.push('• 하체작업(챔버·에어·샤프트): ' + (under ? ('필요/감지 — ' + (res.undercarDetail || (air ? '에어공급(에어호스 연결)' : '하체작업'))) : '특이 부위 미감지'));
@@ -42946,8 +42959,7 @@ function calcData() {
   if (hbN) notes.push(hbFromHandle
     ? '하체작업 1건은 후방(후면) 견인 핸들고정작업(' + won0(HB_FEE[i]) + ')으로 견인운임에 합산했습니다. ' + RK_HB_NOTICE
     : '하체작업은 국토교통부 표준요금표 기준으로 1건만 기본 적용했습니다. ' + RK_HB_NOTICE);
-  if (handle && hbFromHandle) notes.push('후방(후면) 견인이라 핸들고정작업을 하체작업 1건 단가(' + won0(HB_FEE[i]) + ')로 견인운임에 합산했습니다.');
-  else if (handle) notes.push('후방(후면) 견인 핸들고정작업은 이미 포함된 하체작업 1건에 함께 적용되어 중복 가산하지 않았습니다.');
+  if (handle && !hbFromHandle) notes.push('후방(후면) 견인 핸들고정작업은 이미 포함된 하체작업 1건에 함께 적용되어 중복 가산하지 않았습니다.');
   if (equip) notes.push('구난장비 사용료는 기본 4시간 기준이고, 초과 시 1시간마다 ' + won0(CRANE_HOUR[i]) + '이 가산됩니다. 할증 기준금액에는 포함되지 않습니다.');
   if (eqc && eqHours > 0) notes.push('구난장비 추가 ' + eqHours + '시간 × ' + won0(CRANE_HOUR[i]) + ' × ' + eqCount + '대 = ' + won0(eqHours * CRANE_HOUR[i] * eqCount) + '을 기본 4시간 사용료에 더했습니다.');
   if (eqc && eqCount > 1) notes.push('구난장비 ' + eqCount + '대 동원 기준입니다. 대수는 현장 상황에 따라 조정해 다시 계산하세요.');
