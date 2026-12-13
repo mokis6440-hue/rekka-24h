@@ -16388,6 +16388,15 @@
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
 
+        <section class="block" id="v546-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
+            <b style="font-size:13.5px;color:#0369a1;">🆕 2026-12-13 최신 기능 (v546)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>사장님께 — 24시 앱 광고 3가지 실속</b> — [📢 광고현황] 창과 [🎬 광고 영상 제작 의뢰] 창에 <b>지금 앱에서 실제로 돌아가는 것만</b> 골라 넣었습니다(과장 없음). ① 앱 첫 화면 영상 + 영상 위 원터치 전화 + 전용 홍보 페이지(네이버·구글 검색) + AI 상담 중 주변 업체 추천까지 <b>손님 전화 통로를 한 번에</b> ② 가짜 그림이 아닌 <b>내 매장·간판·차량 실제 사진 3~4장</b> 기반 15초 광고(최대 30초) ③ 사진·요청사항만 보내면 <b>샘플 먼저 확인 → 확정 시 전용 광고주 코드로 바로 적용</b>.</li>
+            </ul>
+          </div>
+        </section>
+
         <section class="block" id="v545-block">
           <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
             <b style="font-size:13.5px;color:#0369a1;">🆕 2026-12-13 최신 기능 (v545)</b>
@@ -17579,6 +17588,25 @@
     font-size: 11.5px; font-weight: 700; color: #075985; line-height: 1.6; }
   .ad-hint .rk-ico { color: #f97316; }
   .ad-hint b { color: #0369a1; }
+  /* ── v546 📢 광고현황 — 지금 실제로 되는 광고 3가지(실속 카드) ── */
+  .ad-win { display: flex; flex-direction: column; margin: 10px 0 2px; padding: 10px 11px 9px;
+    border: 1.6px solid #7dd3fc; border-radius: 14px;
+    background-image: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 56%, #fff7ed 100%); }
+  .ad-win-ttl { display: flex; align-items: center; gap: 5px; margin: 0 0 7px; font-size: 12px; font-weight: 900;
+    color: #0c4a6e; letter-spacing: -0.35px; word-break: keep-all; }
+  .ad-win-ttl .rk-ico { flex: 0 0 auto; color: #f97316; }
+  .ad-win-row { display: flex; align-items: flex-start; gap: 8px; }
+  .ad-win-row + .ad-win-row { margin-top: 7px; padding-top: 7px; border-top: 1px dashed #bae6fd; }
+  .ad-win-ico { flex: 0 0 auto; display: inline-grid; place-items: center; width: 25px; height: 25px; border-radius: 9px;
+    border: 1.4px solid #7dd3fc; background-color: #fff; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.13); }
+  .ad-win-ico .rk-ico { color: #0284c7; }
+  .ad-win-row.o .ad-win-ico { border-color: #fdba74; background-image: linear-gradient(#fff7ed, #ffedd5);
+    box-shadow: 0 2px 6px rgba(249, 115, 22, 0.16); }
+  .ad-win-row.o .ad-win-ico .rk-ico { color: #ea580c; }
+  .ad-win-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .ad-win-tx b { font-size: 12px; font-weight: 900; color: #0c4a6e; letter-spacing: -0.35px; line-height: 1.32; word-break: keep-all; }
+  .ad-win-row.o .ad-win-tx b { color: #c2410c; }
+  .ad-win-tx i { font-style: normal; font-size: 10.8px; font-weight: 700; color: #52707e; line-height: 1.48; word-break: keep-all; }
   /* v543 — 기본영상 1·2·3·4 (렉카연대 기본 + 플레이스토어 홍보영상 3편) */
   .ad-base-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 7px; }
   .ad-bnum { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 7px; border-radius: 11px;
@@ -17788,6 +17816,17 @@
   .adp-spec b { color: #c2410c; }
   .adp-spec .rk-ico { color: #ea580c; }
   .adp-dot { color: #94a3b8; margin: 0 2px; }
+  /* v546 — 제작 의뢰 창: 지금 실제로 되는 3가지 */
+  .adp-win3 { margin: 0 0 9px; padding: 9px 11px 8px; border-radius: 13px; border: 1.4px solid #fdba74;
+    background-image: linear-gradient(#fffdfa 0%, #fff7ed 100%); }
+  .adp-win3 > b { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; font-size: 11.5px; font-weight: 900;
+    color: #c2410c; letter-spacing: -0.35px; }
+  .adp-win3 > b .rk-ico { flex: 0 0 auto; color: #f97316; }
+  .adp-win3 ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .adp-win3 li { display: flex; align-items: flex-start; gap: 5px; font-size: 10.8px; font-weight: 700; color: #475569;
+    line-height: 1.45; word-break: keep-all; }
+  .adp-win3 li .rk-ico { flex: 0 0 auto; margin-top: 2px; color: #0284c7; }
+  .adp-win3 li em { font-style: normal; font-weight: 900; color: #0369a1; }
   .adp-fields { display: flex; flex-direction: column; gap: 7px; }
   .adp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .adp-f { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 11px; font-weight: 900; color: #0369a1; }
@@ -20635,6 +20674,22 @@ function bfgFeedback() {
     <p class="rg-sub">지금 <b>24시 앱에서 광고 중인 업체</b>입니다. 업체를 <b>한 번 누르면 창이 닫히고 맨 위 영상이 그 업체 광고 영상으로 바뀝니다.</b> 맨 위 영상은 <b>1·2·3·4</b> 버튼이나 영상 좌우 <b>‹ ›</b>·손으로 쓱 밀어 바로 바꿀 수 있어요.</p>
     <div class="ad-list" id="ad-list"></div>
     <p class="ad-hint" id="ad-hint"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>업체 전화는 카드의 <b>전화</b> 버튼으로 바로 걸 수 있습니다. 광고 문의·등록은 <b>1599-4984</b>로 연락 주세요.</p>
+    <!-- ══ v546 — 사장님께: 지금 앱에서 실제로 되는 3가지만(과장 없이) ══ -->
+    <div class="ad-win" aria-label="24시 앱 광고로 지금 실제로 되는 3가지">
+      <p class="ad-win-ttl"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg>사장님께 — 24시 앱 광고, 지금 실제로 되는 3가지</p>
+      <div class="ad-win-row">
+        <span class="ad-win-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></span>
+        <span class="ad-win-tx"><b>영상에서 손님 전화까지 한 번에</b><i>앱 첫 화면 영상 + 영상 위 원터치 전화 + 전용 홍보 페이지(네이버·구글 검색) + AI 상담 중 주변 업체 추천까지</i></span>
+      </div>
+      <div class="ad-win-row o">
+        <span class="ad-win-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></span>
+        <span class="ad-win-tx"><b>가짜 그림 아닌 내 가게 실제 사진 15초</b><i>매장·간판·차량 사진 3~4장을 살려 만드는 우리 가게 실사 기반 광고 · 권장 15초(최대 30초)</i></span>
+      </div>
+      <div class="ad-win-row">
+        <span class="ad-win-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-send"/></svg></span>
+        <span class="ad-win-tx"><b>바빠도 사진만 보내면 제작·등록 대행</b><i>사진과 요청사항만 보내면 샘플 영상 먼저 확인 → 확정하면 전용 광고주 코드로 바로 적용</i></span>
+      </div>
+    </div>
     <!-- v544 — 광고주 전용 코드 · 광고 영상 제작 의뢰 -->
     <button type="button" class="ad-cta ad-own" onclick="adOwnOpen()" aria-label="광고주 코드 입력 — 우리 업체 카드만 열어 영상·노출 방식을 직접 관리"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-key"/></svg>광고주 코드 입력</button>
     <button type="button" class="ad-cta ad-prod" onclick="adProdOpen()" aria-label="광고 영상 제작 의뢰 — 사진과 요청사항을 남기면 샘플 영상을 만들어 드립니다"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-film"/></svg>광고 영상 제작 의뢰</button>
@@ -20677,6 +20732,15 @@ function bfgFeedback() {
       <b>영상이 없어도 광고는 바로 시작할 수 있습니다</b>
       <span class="adp-flow"><i>1</i>사진·요청사항 접수<i>2</i>샘플 영상 전달<i>3</i>확정하면 <b>전용 코드로 바로 적용</b></span>
       <span class="adp-spec"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>권장 <b>15초</b> · 최대 <b>30초</b> 이내<span class="adp-dot" aria-hidden="true">·</span><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-mega"/></svg><b>앱 첫 화면</b> + <b>전용 홍보 페이지</b> + <b>네이버·구글 외부 검색</b> 동시 노출</span>
+    </div>
+    <!-- ══ v546 — 지금 앱에서 실제로 되는 3가지만(과장 없이) ══ -->
+    <div class="adp-win3">
+      <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg>24시 앱 광고라서 다른 3가지</b>
+      <ul>
+        <li><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg><span>영상만 주고 끝이 아니라 <em>영상 위 원터치 전화 · AI 주변 추천</em>까지 손님 전화 통로를 한 번에</span></li>
+        <li><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg><span>AI 가짜 그림이 아닌 <em>내 매장·간판·차량 사진 3~4장</em> 기반 15초 광고</span></li>
+        <li><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-send"/></svg><span><em>사진·요청사항만</em> 보내면 제작·등록 대행 — 샘플 영상 먼저 확인</span></li>
+      </ul>
     </div>
     <div class="adp-fields">
       <label class="adp-f wide">상호<input id="adp-name" type="text" maxlength="30" placeholder="예) ○○공업사" aria-label="상호"></label>
