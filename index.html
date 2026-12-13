@@ -15178,7 +15178,11 @@
     flex: 0 0 auto; width: 30px; height: 30px; padding: 0; border-radius: 999px;
     border: 1px solid #e2e8f0; background-color: #f8fafc; color: #475569;
     font-family: inherit; font-size: 13px; font-weight: 900; line-height: 1; cursor: pointer;
+    /* v542 — ✕ 가 원 정중앙에 오게(위아래·좌우 여백 0) */
+    display: inline-flex; align-items: center; justify-content: center;
+    text-align: center; text-indent: 0; vertical-align: middle;
   }
+  .rk-mode-panel .rmp-x span { display: block; line-height: 1; transform: translateY(-.02em); }
   .rk-mode-panel .rmp-x:active { transform: scale(.94); }
   body.mode-panel-open { overflow: hidden; overscroll-behavior: none; }
 
@@ -16113,8 +16117,8 @@
       <div class="rk-mode-panel" id="rk-mode-panel" role="dialog" aria-modal="true" aria-label="음성 대화 모드 선택" hidden onclick="if (event.target === this) rkModePanelClose()">
       <div class="rmp-card" role="document">
         <div class="rmp-head">
-          <span class="rmp-ttl">🎙️ 어떤 모드로 말할까요?</span>
-          <button type="button" class="rmp-x" id="rmp-x" onclick="rkModePanelClose()" aria-label="모드 선택 창 닫기">✕</button>
+          <span class="rmp-ttl"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px;margin-right:4px"><use href="#i-mic"/></svg>어떤 모드로 말할까요?</span>
+          <button type="button" class="rmp-x" id="rmp-x" onclick="rkModePanelClose()" aria-label="모드 선택 창 닫기"><span>✕</span></button>
         </div>
         <span class="rmp-sub">일상모드는 맛집·노래·지명 같은 보통 질문에 답하고, 견인차모드는 사고·고장·견인·정비·긴급출동(배터리·타이어·잠금)·요금을 빠르게 안내합니다. 고르면 바로 음성 대화가 시작됩니다.</span>
         <div class="rmp-btns">
@@ -66741,6 +66745,21 @@ function rkModeStartVoice() {
 /* 파란 막대를 누르면: 패널이 접혀 있으면 먼저 모드를 고르게 하고, 한 번 더 누르면 바로 듣는다 */
 function rkTalkTap(ev) {
   try { if (ev && ev.stopPropagation) ev.stopPropagation(); } catch (e) {}
+  /* v542 — 이미 켜져 있으면(실시간 대화·음성 대기) 모드 창 없이 바로 끈다 */
+  var _live = false;
+  try { _live = (typeof rkRtActive !== 'undefined' && rkRtActive) || (typeof rkHfOn !== 'undefined' && rkHfOn) || !!window._rkVoiceStandby; } catch (eL) {}
+  if (_live) {
+    try { if (typeof rkModePanelClose === 'function') rkModePanelClose(); } catch (eC) {}
+    try { if (typeof rkRtStop === 'function') rkRtStop(true); } catch (eS) {}
+    try { if (typeof rkHfSet === 'function') rkHfSet(false); } catch (eH) {}
+    try {
+      var hb2 = document.getElementById('rk-hf-btn');
+      if (hb2) { hb2.classList.remove('on', 'live'); hb2.setAttribute('aria-pressed', 'false'); }
+    } catch (eB) {}
+    window._rkVoiceStandby = false;
+    try { setToast('🎙️ 음성 대화를 껐어요.'); } catch (eT2) {}
+    return false;
+  }
   var p = document.getElementById('rk-mode-panel');
   if (p && p.hidden) { rkModePanelOpen('bar'); return false; }
   rkModePanelClose();
@@ -66749,9 +66768,24 @@ function rkTalkTap(ev) {
 }
 /* 🎤 음성으로 실행 스위치 — 켜기 전에 모드 선택 패널을 먼저 보여 준다 */
 function rkHfToggleWithMode() {
+  /* v542 — ON(실시간 대화 중·음성 대기 중·버튼 켜짐)일 때는 모드 창을 띄우지 않고 무조건 바로 OFF */
   var on = false;
   try { on = (typeof rkHfOn !== 'undefined' && rkHfOn) || (typeof rkRtActive !== 'undefined' && rkRtActive); } catch (e) {}
-  if (on) { try { rkHfToggle(); } catch (e1) {} return; }
+  var hb = document.getElementById('rk-hf-btn');
+  if (!on && hb && hb.classList.contains('on')) on = true;
+  try { if (!on && window._rkVoiceStandby) on = true; } catch (eSb) {}
+  try { if (!on && typeof rkRtDc !== 'undefined' && rkRtDc && rkRtDc.readyState === 'open') on = true; } catch (eDc) {}
+  if (on) {
+    try { if (typeof rkModePanelClose === 'function') rkModePanelClose(); } catch (e0) {}
+    try {
+      if (typeof rkRtActive !== 'undefined' && rkRtActive && typeof rkRtStop === 'function') rkRtStop(true);
+      if (typeof rkHfSet === 'function') rkHfSet(false);
+      if (hb) { hb.classList.remove('on', 'live'); hb.setAttribute('aria-pressed', 'false'); hb.setAttribute('aria-label', '음성으로 실행 꺼짐 — 눌러서 켜기'); }
+      window._rkVoiceStandby = false;
+      try { setToast('🎙️ 음성으로 실행을 껐어요.'); } catch (eT) {}
+    } catch (e1) { try { rkHfToggle(); } catch (e2) {} }
+    return;
+  }
   rkModePanelOpen('hf');
 }
 function rkModeName() { return (RK_MODE === 'tow') ? '견인차모드' : '일상모드'; }
