@@ -1,7 +1,18 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v600 (2026-12-15)
+<!-- 렉카연대 24시 고객 앱 — v601 (2026-12-15)
+     · (v601) 목인수 님 지시(#88971·#88997·#89041·#89080·#89091) — 음성 대화방을 「손안의 티비앱」으로.
+       — 1중(기본) 지금 그대로의 전체화면 레키 라이브 TV · 2·3·4중은 서류·지도·카메라·CCTV·네이버·유튜브 채널을
+         열면 저절로 늘어나는 자동 분할(#vs-wall). 채널을 톡 누르면 전체화면 확대, 위 [분할로 복귀]로 원래 분할로.
+       — 4중 = 레키 AI · 기사 GPS · 도로 CCTV · 요금·서류이 현황(PC 와이드 관제).
+       — 말로 바로 실행(모델을 거치지 않는다): 요금계산서·표준요금계산서·구난동의서·2/3/4분할·전체 관제·
+         분할 돌아가·지도·CCTV·카메라·네이버·유튜브·찍어·녹화해·버려/삭제.
+       — 카메라 채널은 양방향: 프리뷰를 보면서 레키와 계속 말하고, 물으면 그 순간 화면을 판독해 바로 답한다
+         (차종·톤수·특장 / 적재물 실림·공차 / 쪼인트·하체·차축·타이어 / 필요한 작업 + 옆 요금·서류 채널 연동).
+       — 찍은 사진·녹화 영상은 채널 안에 바로 뜨고 [판독] [저장] [버리기] — 말로 "버려·삭제"도 된다.
+       — 채널이 열릴 때 0.25초 4모서리 AF 브래킷 + 레이더 파동. 눈·비에는 레키 보닛·앞범퍼 눈, 차체·바퀴 빗방울.
+     · 서비스워커 캐시 rekka-24h-v601.
      · (v600) 목인수 님 지시(#88310) — 가운데 앱카드를 「작은 티비 모니터」로 바꿨다.
        — 왼쪽에 16:9 미니 스크린(다크 슬림 베젤 + MINI TV · LIVE 표시등), 오른쪽에 그 카드의 제목·키워드·한 줄 설명.
        — 장면마다 주제에 맞는 영상이 흐른다(무음·반복·자동재생). <video> 는 앱 전체에 1개만 두고 data-vid 로 갈아 끼운다.
@@ -36829,6 +36840,16 @@ function rkRtStart() {
               if (rkRtEchoLocked() || rkRtEchoFragment(curUserText)) { try { rkRtSubClear(); } catch (eLk2) {} return; }
               try { window._rkSrvMeAt = Date.now(); } catch (eSrvAt) {}
               setRtSub('[me] ' + curUserText);
+              /* v601 — 말이 끝나기 전에도 확실한 티비 명령은 한 번만 바로 실행(0.1초 직통) */
+              try {
+                if (!window._rkQuickFired && window.rkTvVoiceStrong && rkTvVoiceStrong(curUserText)) {
+                  window._rkQuickFired = 1;
+                  try { dc.send(JSON.stringify({ type: 'response.cancel' })); } catch (eQ601a) {}
+                  try { if (window.rkTvVoiceCmd) rkTvVoiceCmd(curUserText); } catch (eQ601b) {}
+                  try { dc.send(JSON.stringify({ type: 'input_audio_buffer.clear' })); } catch (eQ601c) {}
+                  return;
+                }
+              } catch (eQ601d) {}
               /* v547 — 확정 전이라도 "전화 걸어"처럼 확실한 한 마디는 바로 창을 연다(1회) */
               try {
                 if (!window._rkQuickFired && (typeof rkPhoneIntent === 'function')) {
@@ -36893,6 +36914,22 @@ function rkRtStart() {
               if (ut) {
                 try { window._rkSrvMeAt = Date.now(); } catch (eSrvAt2) {}
                 setRtSub('[me] ' + ut);
+                /* v601 — 손안의 티비앱: 서류·분할·지도·카메라·찍어·버려 같은 말은 모델을 거치지 않고 즉시 실행 */
+                try {
+                  if (window.rkTvVoiceCmd && rkTvVoiceCmd(ut)) {
+                    try { dc.send(JSON.stringify({ type: 'response.cancel' })); } catch (eV601a) {}
+                    try { dc.send(JSON.stringify({ type: 'input_audio_buffer.clear' })); } catch (eV601b) {}
+                    return;
+                  }
+                } catch (eV601c) {}
+                /* v601 — 카메라 채널이 켜져 있으면 그 순간의 화면을 읽어 레키가 바로 답한다(양방향) */
+                try {
+                  if (window.rkTvCamAsk && rkTvCamAsk(ut)) {
+                    try { dc.send(JSON.stringify({ type: 'response.cancel' })); } catch (eC601a) {}
+                    try { dc.send(JSON.stringify({ type: 'input_audio_buffer.clear' })); } catch (eC601b) {}
+                    return;
+                  }
+                } catch (eC601c) {}
                 /* v547 — 생활↔견인 모드 자동 전환(확실한 신호에서만, 음성 방송 후 전환) */
                 try { if (window.rkModeAutoScan) rkModeAutoScan(ut); } catch (eMs0) {}
                 /* v546 — "전화 걸기"·"010-... 연결" 이면 묻지 않고 즉시 말로 전화걸기(+tel:) */
@@ -79400,6 +79437,9 @@ body.rk-vmini-on #v-log { padding-bottom: 62px; }
     <!-- v576 — 눈이 오면 지붕 경광등 위에 눈이 쌓였다 녹고, 비가 오면 빗방울이 톡톡 튄다 -->
     <span class="vs-roof-cap" aria-hidden="true"><i></i></span>
     <span class="vs-roof-splash" aria-hidden="true"><i></i></span>
+    <!-- v601 — 눈이 오면 보닛·앞범퍼에 눈이 쌓이고, 비가 오면 차체·바퀴에 빗방울이 맺힌다 -->
+    <span class="vs-bonnet-cap" aria-hidden="true"><i></i></span>
+    <span class="vs-body-wet" aria-hidden="true"><i></i></span>
     </span>
     </span>
     <!-- v563 — 모드 배지: 대화 카드 바로 위 오른쪽 끝 (v579 — 레키를 위쪽 중앙으로 올린 뒤에는 자기 줄을 가진다) -->
@@ -92204,6 +92244,1871 @@ if (typeof _tipSend === 'function') {
     rates: loadRates, entries: loadEntries, calc: invCalc,
     save: function (e) { var a = loadEntries(); var id = (e && e.id) || newId(); var hit = -1; for (var i = 0; i < a.length; i++) if (a[i].id === id) { hit = i; break; } if (hit >= 0) a[hit] = e; else a.unshift(e); persist(); return id; },
     clear: function () { ENTRIES = []; persist(); }
+  };
+})();
+</script>
+<style id="rk-v601-style">
+/* ═══════════════════════════════════════════════════════════════════════════
+   v601 (#88971·#88997·#89041) — 손안의 티비앱
+   ① 음성 대화방(#rk-vs)을 1·2·3·4중 자동 분할 TV 벽(#vs-wall)으로 개편
+      · 1중 = 지금 그대로의 전체화면 레키 라이브 TV(날씨·시간 배경 + 3D 레키 + 자막 + 이퀄라이저)
+      · 서류·지도·카메라·CCTV·네이버·유튜브·GPS·광고 채널을 열면 2 → 3 → 4중으로 저절로 늘어난다
+      · 채널을 톡 누르면 전체화면 확대, 위 [분할로 복귀] 로 원래 분할로 돌아온다
+   ② 채널이 열릴 때 0.25초 4모서리 AF 브래킷 + 레이더 파동
+   ③ 눈·비가 오면 레키 보닛·앞범퍼에 눈이 쌓이고 차체·바퀴에 빗방울이 맺힌다
+   ④ 카메라 채널 = 양방향 대화(프리뷰를 보면서 레키와 계속 말한다)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① TV 벽 ─────────────────────────────────────────────────────────────── */
+#vs-wall {
+  flex: 1 1 auto; display: grid; gap: 6px; min-height: 0; min-width: 0;
+  padding: 2px 8px 4px; box-sizing: border-box;
+}
+#vs-wall[data-tv="1"],
+#vs-wall[data-tv="solo"] {
+  grid-template-areas: "main";
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+}
+#vs-wall[data-tv="2"] {
+  grid-template-areas: "main" "sa";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1.04fr) minmax(0, .96fr);
+}
+#vs-wall[data-tv="3"] {
+  grid-template-areas: "main main" "sa sb";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1.06fr) minmax(0, .94fr);
+}
+#vs-wall[data-tv="4"] {
+  grid-template-areas: "main sa" "sb sc";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+}
+@media (min-width: 1024px) {
+  #vs-wall[data-tv="2"] {
+    grid-template-areas: "main sa";
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  #vs-wall[data-tv="3"] {
+    grid-template-areas: "main sa" "main sb";
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (min-width: 900px) and (max-height: 560px) {
+  #vs-wall[data-tv="4"] { grid-template-areas: "main sa sb sc"; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+}
+
+.vs-tv {
+  position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+  border-radius: 14px; overflow: hidden; box-sizing: border-box;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .82) 0%, rgba(238, 248, 255, .74) 100%);
+  border: 1px solid rgba(2, 132, 199, .20);
+  box-shadow: 0 4px 12px rgba(2, 40, 70, .10), inset 0 1px 0 #fff;
+}
+.vs-tv[hidden] { display: none !important; }
+/* 1중 = 지금까지의 전체화면 대화방 그대로(테두리·배경 없이) */
+#vs-wall[data-tv="1"] .vs-tv[data-app="main"],
+#vs-wall[data-tv="solo"] .vs-tv[data-app="main"] {
+  border: none; border-radius: 0; background: none; box-shadow: none;
+}
+#vs-wall[data-tv="1"] .vs-tv[data-app="main"] > .vs-tv-hd { display: none; }
+/* 분할일 때만 채널 머리줄이 보인다 */
+.vs-tv-hd {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 5px;
+  padding: 5px 7px 3px; min-height: 20px;
+  font-size: 11px; font-weight: 900; color: #0b3a53; letter-spacing: -.2px;
+}
+.vs-tv-hd .vs-tv-no {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: 15px; height: 15px; border-radius: 5px; background-image: linear-gradient(180deg, #38bdf8, #0369a1);
+  color: #fff; font-size: 9.5px; font-weight: 900;
+}
+.vs-tv-hd .vs-tv-ttl { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.vs-tv-hd .vs-tv-lb {
+  flex: 0 0 auto; font-size: 8.5px; font-weight: 900; letter-spacing: .4px; color: #0284c7;
+  padding: 1px 4px; border-radius: 4px; background: rgba(56, 189, 248, .16);
+}
+.vs-tv-hd .vs-tv-lb.rec { color: #b91c1c; background: rgba(248, 113, 113, .18); animation: vsTvRec 1.4s ease-in-out infinite; }
+.vs-tv-hd .vs-tv-grow { flex: 1 1 auto; }
+.vs-tv-hd .vs-tv-btn {
+  flex: 0 0 auto; border: none; cursor: pointer; font-family: inherit;
+  padding: 3px 6px; border-radius: 6px; font-size: 10px; font-weight: 900;
+  color: #0369a1; background: rgba(255, 255, 255, .9); box-shadow: 0 1px 3px rgba(2, 40, 70, .14);
+}
+.vs-tv-hd .vs-tv-btn:active { transform: scale(.95); }
+.vs-tv-hd .vs-tv-btn.x { color: #b91c1c; }
+.vs-tv-bd { flex: 1 1 auto; min-height: 0; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+@keyframes vsTvRec { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* 분할일 때 대화방(레키 TV) 안쪽 여백·레키 크기를 채널에 맞춰 줄인다 */
+#vs-wall[data-tv="2"] #vs-scroll,
+#vs-wall[data-tv="3"] #vs-scroll,
+#vs-wall[data-tv="4"] #vs-scroll,
+#vs-wall[data-tv="solo"] #vs-scroll { padding: 4px 10px 6px; }
+#vs-wall[data-tv="2"] .vs-hero,
+#vs-wall[data-tv="3"] .vs-hero,
+#vs-wall[data-tv="4"] .vs-hero { height: clamp(64px, 10.5vh, 104px); margin: 2px 0 4px; }
+#vs-wall[data-tv="2"] .vs-hero-q,
+#vs-wall[data-tv="3"] .vs-hero-q,
+#vs-wall[data-tv="4"] .vs-hero-q { width: 24px; height: 24px; right: -2px; }
+#vs-wall[data-tv="2"] .vs-hi,
+#vs-wall[data-tv="3"] .vs-hi,
+#vs-wall[data-tv="4"] .vs-hi { font-size: 11px; }
+#vs-wall[data-tv="2"] .vs-ans,
+#vs-wall[data-tv="3"] .vs-ans,
+#vs-wall[data-tv="4"] .vs-ans { gap: 7px; font-size: 12px; }
+#vs-wall[data-tv="2"] .vs-camhint,
+#vs-wall[data-tv="3"] .vs-camhint,
+#vs-wall[data-tv="4"] .vs-camhint { display: none; }
+
+/* ── 채널 줄(톡 눌러 여는 손안의 리모컨) ─────────────────────────────────── */
+#vs-chips {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 4px;
+  padding: 0 10px 3px; overflow-x: auto; overflow-y: hidden;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+#vs-chips::-webkit-scrollbar { display: none; }
+#vs-chips button {
+  flex: 0 0 auto; border: 1px solid rgba(2, 132, 199, .22); cursor: pointer; font-family: inherit;
+  padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 900; letter-spacing: -.2px;
+  color: #0b3a53; background: rgba(255, 255, 255, .78); box-shadow: 0 1px 3px rgba(2, 40, 70, .08);
+  white-space: nowrap;
+}
+#vs-chips button[data-on="1"] { color: #fff; background-image: linear-gradient(180deg, #0ea5e9, #0369a1); border-color: transparent; }
+#vs-chips button:active { transform: scale(.96); }
+
+/* ── 분할로 복귀 ─────────────────────────────────────────────────────────── */
+#vs-tv-ret {
+  position: absolute; left: 50%; top: calc(4px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
+  z-index: 40; display: flex; gap: 5px;
+}
+#vs-tv-ret[hidden] { display: none !important; }
+#vs-tv-ret button {
+  border: none; cursor: pointer; font-family: inherit;
+  padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 900; color: #fff;
+  background-image: linear-gradient(180deg, rgba(2, 132, 199, .96), rgba(3, 105, 161, .96));
+  box-shadow: 0 4px 12px rgba(2, 40, 70, .28), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+#vs-tv-ret button:active { transform: scale(.96); }
+
+/* ── ② AF 브래킷 + 레이더 스캔 ────────────────────────────────────────────── */
+.vs-tv .af-i { position: absolute; inset: 4px; border-radius: 10px; pointer-events: none; opacity: 0; z-index: 7; }
+.vs-tv .af-i > i { position: absolute; width: 13px; height: 13px; border: 2.4px solid #38bdf8; filter: drop-shadow(0 0 4px rgba(56, 189, 248, .85)); }
+.vs-tv .af-i > .tl { left: 0; top: 0; border-right: none; border-bottom: none; border-top-left-radius: 7px; }
+.vs-tv .af-i > .tr { right: 0; top: 0; border-left: none; border-bottom: none; border-top-right-radius: 7px; }
+.vs-tv .af-i > .bl { left: 0; bottom: 0; border-right: none; border-top: none; border-bottom-left-radius: 7px; }
+.vs-tv .af-i > .br { right: 0; bottom: 0; border-left: none; border-top: none; border-bottom-right-radius: 7px; }
+.vs-tv.af .af-i { animation: vsTvAfIn .42s ease-out both; }
+.vs-tv .af-ring {
+  position: absolute; left: 50%; top: 50%; width: 118%; aspect-ratio: 1; margin: 0;
+  transform: translate(-50%, -50%) scale(.2); border-radius: 50%;
+  border: 2px solid rgba(56, 189, 248, .6); opacity: 0; pointer-events: none; z-index: 6;
+}
+.vs-tv.af .af-ring { animation: vsTvRadar .52s ease-out both; }
+@keyframes vsTvAfIn {
+  0%   { opacity: 0; transform: scale(1.05); }
+  22%  { opacity: 1; transform: scale(1); }
+  70%  { opacity: .9; }
+  100% { opacity: 0; }
+}
+@keyframes vsTvRadar {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(.18); }
+  28%  { opacity: .8; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vs-tv .af-i, .vs-tv .af-ring { animation: none !important; opacity: 0 !important; }
+}
+
+/* ── 서브 채널 공통 부품 ─────────────────────────────────────────────────── */
+.vt-pad { padding: 2px 8px 8px; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.vt-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.vt-note { font-size: 10.5px; font-weight: 800; color: #475569; line-height: 1.45; word-break: keep-all; }
+.vt-note b { color: #0369a1; }
+.vt-btn {
+  border: none; cursor: pointer; font-family: inherit; text-align: center;
+  padding: 7px 8px; border-radius: 9px; font-size: 11.5px; font-weight: 900; letter-spacing: -.2px;
+  color: #fff; background-image: linear-gradient(180deg, #0ea5e9, #0369a1);
+  box-shadow: 0 2px 6px rgba(2, 40, 70, .16);
+}
+.vt-btn:active { transform: scale(.97); }
+.vt-btn.gray { color: #0b3a53; background-image: linear-gradient(180deg, #fff, #eaf4fd); box-shadow: inset 0 0 0 1px rgba(2, 132, 199, .24); }
+.vt-btn.teal { background-image: linear-gradient(180deg, #14b8a6, #0f766e); }
+.vt-btn.warn { background-image: linear-gradient(180deg, #fb923c, #c2410c); }
+.vt-row { display: flex; gap: 5px; }
+.vt-row > * { flex: 1 1 0; min-width: 0; }
+.vt-tabs { display: flex; gap: 4px; }
+.vt-tabs button {
+  flex: 1 1 0; border: 1px solid rgba(2, 132, 199, .24); cursor: pointer; font-family: inherit;
+  padding: 5px 4px; border-radius: 8px; font-size: 11px; font-weight: 900; color: #0b3a53; background: rgba(255, 255, 255, .86);
+}
+.vt-tabs button[data-on="1"] { color: #fff; background-image: linear-gradient(180deg, #0ea5e9, #0369a1); border-color: transparent; }
+.vt-tier { display: grid; grid-template-columns: 22px 1fr auto; gap: 2px 6px; align-items: center; }
+.vt-tier button {
+  grid-column: 1 / -1; display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; align-items: center;
+  border: 1px solid rgba(2, 132, 199, .18); cursor: pointer; font-family: inherit; text-align: left;
+  padding: 5px 7px; border-radius: 8px; background: rgba(255, 255, 255, .9); color: #0b3a53;
+  font-size: 11px; font-weight: 900;
+}
+.vt-tier button[data-on="1"] { background-image: linear-gradient(180deg, #e0f2fe, #bae6fd); border-color: #38bdf8; }
+.vt-tier b { font-size: 9.5px; color: #0284c7; }
+.vt-tier em { font-style: normal; font-weight: 900; color: #0f172a; font-variant-numeric: tabular-nums; }
+.vt-fee-big { font-size: 15px; font-weight: 900; color: #0f172a; font-variant-numeric: tabular-nums; letter-spacing: -.4px; }
+.vt-card {
+  display: block; text-decoration: none; color: inherit; padding: 6px 7px; border-radius: 9px;
+  background: rgba(255, 255, 255, .92); border: 1px solid rgba(2, 132, 199, .16);
+  box-shadow: 0 1px 3px rgba(2, 40, 70, .07);
+}
+.vt-card b { display: block; font-size: 11.5px; font-weight: 900; color: #0f172a; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.vt-card span { display: block; font-size: 10px; font-weight: 800; color: #64748b; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.vt-input {
+  flex: 1 1 auto; min-width: 0; border: 1px solid rgba(2, 132, 199, .28); border-radius: 8px;
+  padding: 6px 8px; font-family: inherit; font-size: 11.5px; font-weight: 800; color: #0f172a;
+  background: rgba(255, 255, 255, .95);
+}
+.vt-list { display: flex; flex-direction: column; gap: 4px; }
+.vt-chiprow { display: flex; flex-wrap: wrap; gap: 4px; }
+.vt-chiprow button {
+  border: 1px solid rgba(2, 132, 199, .24); cursor: pointer; font-family: inherit;
+  padding: 3px 7px; border-radius: 999px; font-size: 10px; font-weight: 900; color: #0b3a53;
+  background: rgba(255, 255, 255, .9);
+}
+.vt-chiprow button[data-on="1"] { color: #fff; background-image: linear-gradient(180deg, #0ea5e9, #0369a1); border-color: transparent; }
+
+/* 지도 채널 */
+.vt-map { flex: 1 1 auto; min-height: 70px; border-radius: 10px; overflow: hidden; background: #eaf4fd; }
+.vt-map .leaflet-container { background: #eaf4fd; font-family: inherit; }
+.vt-map .leaflet-control-attribution { display: none; }
+
+/* CCTV 채널 */
+.vt-cctv-vidbox { position: relative; flex: 1 1 auto; min-height: 70px; border-radius: 10px; overflow: hidden; background: #0b1622; }
+.vt-cctv-vidbox video { width: 100%; height: 100%; object-fit: cover; display: block; background: #0b1622; }
+.vt-cctv-state {
+  position: absolute; left: 6px; right: 6px; bottom: 6px; font-size: 10px; font-weight: 900; color: #e0f2fe;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .8); pointer-events: none;
+}
+
+/* 카메라 채널 — 양방향 */
+.vt-cam { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.vt-cam-v { position: relative; flex: 1 1 auto; min-height: 70px; border-radius: 10px; overflow: hidden; background: #0b1622; }
+.vt-cam-v video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vt-cam-badge {
+  position: absolute; left: 6px; top: 6px; z-index: 3; display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 6px; border-radius: 999px; font-size: 9.5px; font-weight: 900; color: #fff;
+  background: rgba(15, 23, 42, .62); backdrop-filter: blur(4px);
+}
+.vt-cam-badge i { width: 6px; height: 6px; border-radius: 50%; background: #ef4444; animation: vsTvRec 1.3s ease-in-out infinite; }
+.vt-cam-badge.bi i { background: #22c55e; }
+.vt-cam-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 4; }
+.vt-cam-flash.on { animation: vtCamFlash .42s ease-out both; }
+@keyframes vtCamFlash { 0% { opacity: .82; } 100% { opacity: 0; } }
+.vt-cam-shot {
+  position: absolute; right: 6px; top: 6px; z-index: 3; width: 42px; height: 30px; border-radius: 5px;
+  border: 1.5px solid rgba(255, 255, 255, .85); object-fit: cover; box-shadow: 0 2px 6px rgba(0, 0, 0, .4);
+  background: #0f172a;
+}
+.vt-cam-bar { flex: 0 0 auto; display: flex; gap: 4px; padding-top: 5px; }
+.vt-cam-shot-bk { display: none; }
+.vt-cam-prev {
+  position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column;
+  background: #0b1622;
+}
+.vt-cam-prev[hidden] { display: none !important; }
+.vt-cam-prev > img, .vt-cam-prev > video {
+  flex: 1 1 auto; min-height: 0; width: 100%; object-fit: contain; display: block; background: #0b1622;
+}
+.vt-cam-prev > video { object-fit: contain; }
+.vt-cam-prevlb {
+  position: absolute; left: 6px; top: 6px; z-index: 2; padding: 2px 7px; border-radius: 999px;
+  font-size: 9.5px; font-weight: 900; color: #fff; background: rgba(2, 132, 199, .88);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+}
+.vt-cam-prevbar {
+  flex: 0 0 auto; display: flex; gap: 4px; padding: 5px; background: rgba(9, 20, 32, .92);
+}
+.vt-cam-prevbar > * {
+  flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none;
+}
+.vt-cam-prevbar a.vt-btn[hidden] { display: none !important; }
+.vt-cam-bar > * { flex: 1 1 0; min-width: 0; }
+.vt-cam-tip { flex: 0 0 auto; margin: 4px 0 0; font-size: 10px; font-weight: 800; color: #0369a1; line-height: 1.4; word-break: keep-all; }
+.vt-cam-res {
+  flex: 0 0 auto; margin-top: 5px; padding: 6px 7px; border-radius: 9px; max-height: 38%;
+  overflow-y: auto; font-size: 10.5px; line-height: 1.5; font-weight: 800; color: #0f172a;
+  background: rgba(240, 249, 255, .96); border: 1px solid #bae6fd; white-space: pre-line;
+}
+.vt-cam-res[hidden] { display: none !important; }
+
+/* ── ③ 눈·비 — 레키 보닛·앞범퍼 눈 쌓임 / 차체·바퀴 빗방울 ────────────────────
+   레키 그림(512×380) 기준 좌표. 보닛(후드) 윗선은 세로 44~47%, 앞범퍼 턱은 74~77%.
+   눈은 상자 테두리가 보이지 않게 좌우를 mask 로 지우고, 흰 덩어리(radial)만 얹는다. */
+#rk-vs .vs-bonnet-cap, #rk-vs .vs-body-wet {
+  position: absolute; display: block; pointer-events: none; opacity: 0;
+  transition: opacity .3s ease;
+}
+#rk-vs .vs-bonnet-cap {
+  left: 19%; top: 43.4%; width: 48%; height: 6.2%; z-index: 3;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 15%, #000 85%, rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 15%, #000 85%, rgba(0,0,0,0) 100%);
+}
+#rk-vs .vs-body-wet { left: 8%; top: 33%; width: 84%; height: 62%; z-index: 2; }
+#rk-vs .vs-bonnet-cap > i, #rk-vs .vs-body-wet > i { position: absolute; inset: 0; display: block; }
+html[data-rkwx="snow"] #rk-vs .vs-bonnet-cap { opacity: 1; }
+html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
+/* 눈 — 후드 윗선에 흰 덩어리가 앉고, 앞범퍼 턱에도 조금 쌓인다(쌓였다 서서히 녹는다) */
+#rk-vs .vs-bonnet-cap > i {
+  background-repeat: no-repeat;
+  background-position: 0 0, 0 0, 0 0, 0 0, 0 0;
+  background-size: 100% 0, 100% 0, 100% 0, 100% 0, 100% 0;
+  background-image:
+    radial-gradient(ellipse 24% 76% at 16% 2%, #ffffff 0 48%, rgba(255,255,255,.9) 68%, rgba(226,244,255,.3) 88%, rgba(226,244,255,0) 100%),
+    radial-gradient(ellipse 30% 108% at 46% -4%, #ffffff 0 48%, rgba(255,255,255,.9) 68%, rgba(226,244,255,.3) 88%, rgba(226,244,255,0) 100%),
+    radial-gradient(ellipse 26% 64% at 78% 6%, #ffffff 0 48%, rgba(255,255,255,.9) 68%, rgba(226,244,255,.3) 88%, rgba(226,244,255,0) 100%),
+    radial-gradient(ellipse 7% 34% at 34% 78%, #ffffff 0 44%, rgba(255,255,255,.72) 66%, rgba(226,244,255,0) 100%),
+    radial-gradient(ellipse 6% 28% at 62% 88%, #ffffff 0 44%, rgba(255,255,255,.72) 66%, rgba(226,244,255,0) 100%);
+  filter: drop-shadow(0 1px 1.3px rgba(12, 40, 70, .2));
+  animation: rkBonnetSnow 13.5s ease-in-out infinite;
+}
+@keyframes rkBonnetSnow {
+  0%, 5%    { background-size: 100% 0, 100% 0, 100% 0, 100% 0, 100% 0; opacity: 0; }
+  13%       { background-size: 100% 54%, 100% 60%, 100% 48%, 100% 40%, 100% 34%; opacity: 1; }
+  20%, 58%  { background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%; opacity: 1; }
+  76%       { background-size: 100% 70%, 100% 62%, 100% 68%, 100% 58%, 100% 52%; opacity: .9; }
+  91%       { background-size: 100% 24%, 100% 20%, 100% 26%, 100% 20%, 100% 18%; opacity: .5; }
+  98%, 100% { background-size: 100% 0, 100% 0, 100% 0, 100% 0, 100% 0; opacity: 0; }
+}
+/* 빗방울 — 차체·바퀴에 맺힌 물방울이 아래로 흘러내린다(레키 그림 크기에 맞춰 큼직하게) */
+#rk-vs .vs-body-wet > i {
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-image:
+    radial-gradient(ellipse 2.6% 5.2% at 26% 30%, #ffffff 0 20%, rgba(186,230,253,.98) 46%, rgba(56,189,248,.9) 72%, rgba(2,132,199,.55) 88%, rgba(2,132,199,0) 100%),
+    radial-gradient(ellipse 2.2% 4.4% at 34% 48%, #ffffff 0 20%, rgba(186,230,253,.98) 46%, rgba(56,189,248,.9) 72%, rgba(2,132,199,.55) 88%, rgba(2,132,199,0) 100%),
+    radial-gradient(ellipse 3% 6% at 52% 36%, #ffffff 0 20%, rgba(186,230,253,.98) 46%, rgba(56,189,248,.9) 72%, rgba(2,132,199,.55) 88%, rgba(2,132,199,0) 100%),
+    radial-gradient(ellipse 2.4% 4.6% at 62% 56%, #ffffff 0 20%, rgba(186,230,253,.98) 46%, rgba(56,189,248,.9) 72%, rgba(2,132,199,.55) 88%, rgba(2,132,199,0) 100%),
+    radial-gradient(ellipse 2.8% 5.4% at 72% 28%, #ffffff 0 20%, rgba(186,230,253,.98) 46%, rgba(56,189,248,.9) 72%, rgba(2,132,199,.55) 88%, rgba(2,132,199,0) 100%),
+    radial-gradient(ellipse 2.2% 4.2% at 80% 50%, #ffffff 0 20%, rgba(186,230,253,.98) 46%, rgba(56,189,248,.9) 72%, rgba(2,132,199,.55) 88%, rgba(2,132,199,0) 100%),
+    radial-gradient(ellipse 2.5% 4.8% at 18% 62%, #ffffff 0 20%, rgba(186,230,253,.98) 46%, rgba(56,189,248,.9) 72%, rgba(2,132,199,.55) 88%, rgba(2,132,199,0) 100%),
+    radial-gradient(ellipse 2.3% 4.4% at 44% 70%, #ffffff 0 20%, rgba(186,230,253,.98) 46%, rgba(56,189,248,.9) 72%, rgba(2,132,199,.55) 88%, rgba(2,132,199,0) 100%),
+    radial-gradient(ellipse 2.1% 4% at 66% 78%, #ffffff 0 20%, rgba(186,230,253,.98) 46%, rgba(56,189,248,.9) 72%, rgba(2,132,199,.55) 88%, rgba(2,132,199,0) 100%),
+    radial-gradient(ellipse 2.4% 4.6% at 30% 84%, #ffffff 0 20%, rgba(186,230,253,.98) 46%, rgba(56,189,248,.9) 72%, rgba(2,132,199,.55) 88%, rgba(2,132,199,0) 100%);
+  filter: drop-shadow(0 0 1.4px rgba(125, 211, 252, .9));
+  animation: rkBodyWet 5.2s linear infinite;
+}
+@keyframes rkBodyWet {
+  0%   { background-position: 0 0; opacity: .82; }
+  40%  { background-position: -1px 5px; opacity: 1; }
+  72%  { background-position: 1px 9px; opacity: .7; }
+  100% { background-position: 0 13px; opacity: .28; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #rk-vs .vs-bonnet-cap > i, #rk-vs .vs-body-wet > i { animation: none !important; }
+}
+
+/* 좁은 화면(360) — 채널 머리줄·부품 글씨를 한 단계 줄인다 */
+@media (max-width: 380px) {
+  #vs-wall { padding: 2px 6px 3px; gap: 5px; }
+  .vs-tv-hd { padding: 4px 6px 2px; font-size: 10px; }
+  .vs-tv-hd .vs-tv-btn { padding: 2px 5px; font-size: 9.5px; }
+  .vt-btn { font-size: 10.5px; padding: 6px 6px; }
+  .vt-fee-big { font-size: 13px; }
+  .vt-tier button { font-size: 10px; padding: 4px 6px; }
+}
+
+/* 좁은 채널(4중·3중 칸) — 머리줄·글씨를 줄여 잘림 없이 */
+.vs-tv.narrow .vs-tv-hd { font-size: 9.5px; gap: 3px; padding: 4px 5px 2px; }
+.vs-tv.narrow .vs-tv-hd .vs-tv-btn { font-size: 9px; padding: 2px 4px; }
+.vs-tv.narrow .vs-tv-hd .vs-tv-lb { font-size: 7.5px; padding: 0 3px; }
+.vs-tv.narrow .vs-tv-hd .vs-tv-no { width: 13px; height: 13px; font-size: 8.5px; }
+.vs-tv.narrow .vt-pad { padding: 2px 6px 6px; gap: 5px; }
+.vs-tv.narrow .vt-tabs button { font-size: 9.5px; padding: 4px 2px; white-space: nowrap; }
+.vs-tv.narrow .vt-tier button { font-size: 9.5px; padding: 4px 5px; gap: 4px; grid-template-columns: 15px minmax(0, 1fr) auto; }
+.vs-tv.narrow .vt-tier button em { font-size: 9.5px; }
+.vs-tv.narrow .vt-fee-big { font-size: 12px; }
+.vs-tv.narrow .vt-btn { font-size: 10px; padding: 6px 4px; }
+.vs-tv.narrow .vt-note { font-size: 9.5px; line-height: 1.35; }
+.vs-tv.narrow .vt-cam-tip { display: none; }
+.vs-tv.narrow .vt-cam-prevbar { gap: 3px; padding: 4px; }
+.vs-tv.narrow .vt-cam-prevbar .vt-btn { font-size: 9.5px; padding: 5px 2px; }
+.vs-tv.narrow .vt-cam-res { font-size: 9.5px; max-height: 44%; }
+.vs-tv.narrow .vt-card b { font-size: 10.5px; }
+.vs-tv.narrow .vt-card span { font-size: 9px; }
+.vs-tv.narrow .vt-input { font-size: 10.5px; padding: 5px 6px; }
+.vs-tv.narrow .vs-hero { height: clamp(52px, 8.5vh, 84px); }
+.vs-tv.narrow .vs-ans { font-size: 11px; }
+/* 구간 줄은 한 줄로 — 넘치는 설명만 줄임표 */
+.vt-tier button span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+.vt-tier button em { white-space: nowrap; }
+.vt-cam-prevbar .vt-btn { white-space: nowrap; }
+.vt-tabs button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+<script id="rk-v601-script">
+/* ══════════════════════════════════════════════════════════════════════════
+   v601 (#88971 · #88997 · #89041 · #89080) — 손안의 티비앱
+   음성 대화방(#rk-vs)을 1·2·3·4중 자동 분할 TV 벽으로 만든다.
+   · 1중  : 지금 그대로의 전체화면 레키 라이브 TV
+   · 2중  : 레키 TV + 연 서류·지도·카메라·CCTV·네이버·유튜브 채널 하나
+   · 3중  : 레키 TV + 두 채널(현장에서 위치·CCTV를 같이 볼 때)
+   · 4중  : 레키 AI · 기사 GPS · 도로 CCTV · 요금·서류 현황 (PC 관제)
+   · 채널을 톡 누르면 전체화면 확대, [분할로 복귀] 로 되돌아온다
+   · 서류·분할·지도·카메라·찍어 같은 말은 OpenAI 를 거치지 않고 즉시 실행한다
+   · 카메라 채널은 양방향 — 프리뷰를 보면서 레키와 계속 말하고,
+     물으면 그 순간의 화면을 판독해 레키가 바로 답한다
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  var API = 'https://rekka-ai-proxy.mokis6440.workers.dev';
+  var VS = null, WALL = null, RET = null, CHIPS = null;
+  var APPS = {
+    doc:     { ttl: '요금·서류' },
+    map:     { ttl: '지도' },
+    gps:     { ttl: '기사 GPS' },
+    cam:     { ttl: '카메라' },
+    cctv:    { ttl: 'CCTV' },
+    naver:   { ttl: '네이버' },
+    youtube: { ttl: '유튜브' },
+    ads:     { ttl: '광고' }
+  };
+  var CHIP_LIST = [
+    ['doc', '요금·서류'], ['map', '지도'], ['cam', '카메라'],
+    ['cctv', 'CCTV'], ['naver', '네이버'], ['youtube', '유튜브'],
+    ['gps', '기사GPS'], ['ads', '광고']
+  ];
+  var ORDER = ['main'];
+
+  var TV = {
+    lay: 1, solo: '',
+    el: {}, bd: {},
+    doc: { tab: 'calc', tier: 0, km: 10 },
+    map: { m: null, mode: 'me', watch: 0 },
+    gps: { m: null },
+    cctv: { hls: null, items: [], sel: '' },
+    naver: { q: '' },
+    yt: { q: '' },
+    cam: { stream: null, live: false, facing: 'environment', busy: false, rec: null, recChunks: [] }
+  };
+
+  /* ── 작은 도구 ─────────────────────────────────────────────────────────── */
+  function $(id) { return document.getElementById(id); }
+  function mk(tag, cls, html) {
+    var d = document.createElement(tag);
+    if (cls) d.className = cls;
+    if (html != null) d.innerHTML = html;
+    return d;
+  }
+  function won(n) { try { return Math.round(Number(n) || 0).toLocaleString('ko-KR') + '원'; } catch (e) { return String(n) + '원'; } }
+  function isOpen() { return !!(VS && !VS.hidden); }
+  function norm(t) { return String(t == null ? '' : t).toLowerCase().replace(/\s+/g, '').replace(/[.!?,~]/g, ''); }
+
+  /* 대화방에 말로 안내 — 자막·말풍선·목소리를 한 번에 */
+  function tvSay(txt, opts) {
+    opts = opts || {};
+    var s = String(txt || '').trim();
+    if (!s) return;
+    try { if (window.rkVsSub) window.rkVsSub('[ai] ' + s); } catch (e0) {}
+    if (!opts.quietBub) {
+      try {
+        if (typeof addBub === 'function') {
+          if (typeof enterChat === 'function') enterChat();
+          addBub('ai', s);
+        }
+      } catch (e1) {}
+    }
+    if (!opts.quietVoice) {
+      try {
+        if (typeof rkPendSay === 'function') rkPendSay(s.replace(/\n+/g, ' '));
+        else if (typeof say === 'function') say(s);
+      } catch (e2) {}
+    }
+  }
+
+  /* ── 벽 만들기 ─────────────────────────────────────────────────────────── */
+  function build() {
+    if (WALL) return true;
+    VS = $('rk-vs');
+    var scroll = $('vs-scroll');
+    if (!VS || !scroll) return false;
+    WALL = mk('div'); WALL.id = 'vs-wall'; WALL.setAttribute('data-tv', '1');
+    scroll.parentNode.insertBefore(WALL, scroll);
+    var main = mkPane('main');
+    WALL.appendChild(main);
+    main.querySelector('.vs-tv-bd').appendChild(scroll);
+    TV.el.main = main; TV.bd.main = main.querySelector('.vs-tv-bd');
+
+    RET = mk('div'); RET.id = 'vs-tv-ret'; RET.hidden = true;
+    RET.innerHTML = '<button type="button" onclick="rkTvUnSolo()">← 분할로 복귀</button>';
+    VS.insertBefore(RET, WALL);
+
+    CHIPS = mk('div'); CHIPS.id = 'vs-chips'; CHIPS.setAttribute('role', 'group');
+    CHIPS.setAttribute('aria-label', '티비 채널 열기');
+    CHIPS.innerHTML = CHIP_LIST.map(function (c) {
+      return '<button type="button" data-app="' + c[0] + '">' + c[1] + '</button>';
+    }).join('');
+    CHIPS.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('button[data-app]') : null;
+      if (!b) return;
+      var id = b.getAttribute('data-app');
+      if (ORDER.indexOf(id) >= 0) { af(id); return; }
+      window.rkTvOpen(id);
+    });
+    WALL.parentNode.insertBefore(CHIPS, WALL);
+
+    /* 채널 머리줄 버튼(확대·닫기) */
+    WALL.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('.vs-tv-btn') : null;
+      if (!b) return;
+      var pane = b.closest('.vs-tv');
+      if (!pane) return;
+      var app = pane.getAttribute('data-app');
+      var a = b.getAttribute('data-a');
+      if (a === 'solo') { window.rkTvSolo(app); }
+      else if (a === 'close') {
+        if (app === 'main') { try { if (window.rkVsMin) window.rkVsMin(); } catch (eC) {} }
+        else window.rkTvClose(app);
+      }
+    });
+    paintChips();
+    return true;
+  }
+
+  function mkPane(app) {
+    var p = mk('section', 'vs-tv');
+    p.id = 'vs-tv-' + app;
+    p.setAttribute('data-app', app);
+    var ttl = app === 'main' ? '레키 AI' : (APPS[app] ? APPS[app].ttl : app);
+    p.innerHTML = '<div class="vs-tv-hd">'
+      + '<b class="vs-tv-no">1</b>'
+      + '<span class="vs-tv-ttl">' + ttl + '</span>'
+      + '<span class="vs-tv-lb" data-lb>' + (app === 'main' ? 'LIVE' : '') + '</span>'
+      + '<span class="vs-tv-grow"></span>'
+      + '<button type="button" class="vs-tv-btn" data-a="solo" aria-label="전체화면으로 확대">확대</button>'
+      + '<button type="button" class="vs-tv-btn x" data-a="close" aria-label="이 채널 닫기">닫기</button>'
+      + '</div>'
+      + '<div class="vs-tv-bd"></div>'
+      + '<span class="af-i" aria-hidden="true"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></span>'
+      + '<span class="af-ring" aria-hidden="true"></span>';
+    p.querySelector('.vs-tv-bd').addEventListener('click', function (ev) {
+      /* 채널 안의 버튼은 채널별 처리기가 맡는다 */
+      void ev;
+    });
+    TV.bd[app] = p.querySelector('.vs-tv-bd');
+    return p;
+  }
+
+  function ensurePane(app) {
+    if (TV.el[app]) return TV.el[app];
+    var p = mkPane(app);
+    WALL.appendChild(p);
+    TV.el[app] = p;
+    return p;
+  }
+
+  /* TV·지도 화면을 톡 누르면 그 채널을 전체화면으로 키운다(버튼·입력칸은 그대로 동작) */
+  function bindTapSolo(app, sel) {
+    var b = TV.bd[app];
+    if (!b || b.getAttribute('data-tapsolo')) return;
+    b.setAttribute('data-tapsolo', '1');
+    b.addEventListener('pointerup', function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      if (t.closest('button, a, input, select, textarea, .vt-cam-bar, .vt-cam-prevbar, .leaflet-control')) return;
+      if (!sel || !t.closest(sel)) return;
+      if (TV.solo === app) return;
+      window.rkTvSolo(app);
+    });
+  }
+
+  /* PC 키보드 — 1·2·3·4 로 분할, Esc 로 확대 풀기 */
+  try {
+    document.addEventListener('keydown', function (ev) {
+      if (!isOpen()) return;
+      var t = ev.target;
+      var tag = t && t.tagName ? String(t.tagName).toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable)) return;
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var k = ev.key;
+      if (k === '1' || k === '2' || k === '3' || k === '4') {
+        var n = parseInt(k, 10);
+        if (n === 1) { resetAll(); }
+        else ensureFill(n);
+        ev.preventDefault();
+        ev.stopPropagation();
+      } else if (k === 'Escape') {
+        if (TV.solo) {
+          unSolo();
+          ev.preventDefault();
+          ev.stopPropagation();
+        }
+      }
+    }, true);
+  } catch (eK) {}
+
+  function af(app, ms) {
+    var p = TV.el[app] || TV.el.main;
+    if (!p) return;
+    p.classList.remove('af');
+    void p.offsetWidth;
+    p.classList.add('af');
+    try { clearTimeout(p._afT); } catch (e) {}
+    p._afT = setTimeout(function () { try { p.classList.remove('af'); } catch (e) {} }, ms || 430);
+  }
+
+  function paintChips() {
+    if (!CHIPS) return;
+    var bs = CHIPS.querySelectorAll('button[data-app]');
+    for (var i = 0; i < bs.length; i++) {
+      var on = ORDER.indexOf(bs[i].getAttribute('data-app')) >= 0 ? '1' : '0';
+      bs[i].setAttribute('data-on', on);
+      bs[i].setAttribute('aria-pressed', on === '1' ? 'true' : 'false');
+    }
+  }
+
+  /* ── 배치 ─────────────────────────────────────────────────────────────── */
+  function areasFor(n) { return ['main', 'sa', 'sb', 'sc'].slice(0, n); }
+
+  function applyLayout(n) {
+    if (!WALL) return;
+    n = Math.max(1, Math.min(4, n | 0));
+    TV.lay = n;
+    var live = ORDER.slice(0, n);
+    var areas = areasFor(n);
+    var i, id;
+    for (i = 0; i < ORDER.length; i++) {
+      id = ORDER[i];
+      var p0 = TV.el[id];
+      if (!p0) continue;
+      var at = live.indexOf(id);
+      p0.hidden = (at < 0);
+      if (at >= 0) p0.style.gridArea = areas[at];
+    }
+    if (TV.solo) {
+      WALL.setAttribute('data-tv', 'solo');
+      for (i = 0; i < ORDER.length; i++) {
+        id = ORDER[i];
+        if (!TV.el[id]) continue;
+        TV.el[id].hidden = (id !== TV.solo);
+        TV.el[id].style.gridArea = 'main';
+      }
+      if (RET) RET.hidden = false;
+    } else {
+      WALL.setAttribute('data-tv', String(n));
+      if (RET) RET.hidden = true;
+    }
+    paintChips();
+    paintNumbers();
+    setTimeout(afterShow, 60);
+    setTimeout(afterShow, 320);
+  }
+
+  function paintNumbers() {
+    var n = 0;
+    for (var i = 0; i < ORDER.length; i++) {
+      var p = TV.el[ORDER[i]];
+      if (!p || p.hidden) continue;
+      n++;
+      var b = p.querySelector('.vs-tv-no');
+      if (b) b.textContent = String(n);
+    }
+  }
+
+  function afterShow() {
+    if (!WALL) return;
+    var vis = currentVisible();
+    /* 좁은 채널 — 머리줄·글씨를 한 단계 작게 */
+    for (var i = 0; i < vis.length; i++) {
+      var pe = TV.el[vis[i]];
+      if (!pe) continue;
+      var w = pe.clientWidth || 0;
+      if (w) pe.classList.toggle('narrow', w < 250);
+    }
+    if (vis.indexOf('map') >= 0 && TV.map.m) { try { TV.map.m.invalidateSize(); } catch (e0) {} }
+    if (vis.indexOf('gps') >= 0 && TV.gps.m) { try { TV.gps.m.invalidateSize(); } catch (e1) {} }
+    if (vis.indexOf('cam') >= 0) { try { var v = $('vt-cam-vid'); if (v && v.paused) v.play(); } catch (e2) {} }
+    if (vis.indexOf('cctv') < 0) { /* 영상은 채널을 닫을 때만 멈춘다 */ }
+  }
+
+  function currentVisible() {
+    var out = [];
+    for (var i = 0; i < ORDER.length; i++) {
+      var p = TV.el[ORDER[i]];
+      if (p && !p.hidden) out.push(ORDER[i]);
+    }
+    return out;
+  }
+
+  /* ── 채널 열기·닫기 ───────────────────────────────────────────────────── */
+  function openApp(app, opts) {
+    opts = opts || {};
+    if (!build()) return false;
+    if (!APPS[app]) return false;
+    var isNew = ORDER.indexOf(app) < 0;
+    if (isNew) {
+      /* 자리가 꽉 찼으면 가장 오래된 서브 채널을 접는다(영상이 흐르는 채널은 뒤로 미룬다) */
+      if (ORDER.length >= 4) {
+        var drop = -1;
+        for (var i = 1; i < ORDER.length; i++) {
+          if (ORDER[i] !== 'youtube' && ORDER[i] !== 'cctv') { drop = i; break; }
+        }
+        if (drop < 0) drop = 1;
+        closeApp(ORDER[drop], true);
+      }
+      ORDER.push(app);
+    }
+    var p = ensurePane(app);
+    p.hidden = false;
+    render(app, opts);
+    if (TV.solo) { TV.solo = ''; }
+    applyLayout(Math.max(2, Math.min(4, ORDER.length)));
+    af(app);
+    return true;
+  }
+
+  function closeApp(app, silent) {
+    if (!app || app === 'main') return false;
+    var at = ORDER.indexOf(app);
+    if (at < 0) return false;
+    ORDER.splice(at, 1);
+    stopApp(app);
+    var p = TV.el[app];
+    if (p) p.hidden = true;
+    if (TV.solo === app) TV.solo = '';
+    applyLayout(Math.max(1, Math.min(4, ORDER.length)));
+    if (!silent) { /* 말로 알리지 않는다 — 채널만 접는다 */ }
+    return true;
+  }
+
+  function stopApp(app) {
+    if (app === 'cam') camStop();
+    if (app === 'cctv') cctvStop();
+    if (app === 'map' && TV.map.m) { try { TV.map.m.remove(); } catch (e0) {} TV.map.m = null; }
+    if (app === 'gps' && TV.gps.m) { try { TV.gps.m.remove(); } catch (e1) {} TV.gps.m = null; }
+  }
+
+  function resetAll() {
+    for (var i = ORDER.length - 1; i >= 1; i--) { try { stopApp(ORDER[i]); } catch (e) {} }
+    ORDER = ['main'];
+    TV.solo = '';
+    TV.lay = 1;
+    if (WALL) {
+      for (var k in TV.el) { if (k !== 'main' && TV.el[k]) TV.el[k].hidden = true; }
+      applyLayout(1);
+    }
+  }
+
+  /* ── 확대 / 복귀 ───────────────────────────────────────────────────────── */
+  function solo(app) {
+    if (!build()) return false;
+    if (!TV.el[app]) return false;
+    TV.solo = app;
+    applyLayout(TV.lay);
+    af(app);
+    try { if (typeof setToast === 'function') setToast(APPS[app] ? (APPS[app].ttl + ' — 전체화면. 위 [분할로 복귀]를 누르면 원래 분할로 돌아갑니다.') : '전체화면으로 봅니다.'); } catch (e) {}
+    return true;
+  }
+
+  function unSolo() {
+    if (!TV.solo) {
+      if (TV.lay > 1) { /* 이미 분할 */ }
+      return false;
+    }
+    var was = TV.solo;
+    TV.solo = '';
+    applyLayout(Math.max(1, Math.min(4, ORDER.length)));
+    if (TV.el[was]) af(was, 320);
+    try { if (typeof setToast === 'function') setToast('분할 화면으로 돌아왔습니다.'); } catch (e) {}
+    return true;
+  }
+
+  /* ── ① 요금·서류 채널 ─────────────────────────────────────────────────── */
+  function renderDoc(opts) {
+    var b = TV.bd.doc;
+    if (!b) return;
+    var tab = (opts && opts.tab) || TV.doc.tab || 'calc';
+    if (opts && opts.tier) TV.doc.tier = opts.tier | 0;
+    TV.doc.tab = tab;
+    var tiers = ['1구간', '2구간', '3구간', '4구간', '5구간'];
+    var desc = ['1톤 이하', '1톤 초과~2.5톤', '2.5톤 초과~5톤', '5톤 초과~10톤', '10톤 초과'];
+    var fee = [];
+    try {
+      for (var i = 0; i < 5; i++) fee.push(FEE5[0][1][i]);
+    } catch (eF) { fee = [0, 0, 0, 0, 0]; }
+    var t = TV.doc.tier;
+    var html = '<div class="vt-pad" style="flex:1 1 auto;min-height:0">';
+    html += '<div class="vt-tabs">'
+      + '<button type="button" data-tab="calc"' + (tab === 'calc' ? ' data-on="1"' : '') + '>표준요금계산서</button>'
+      + '<button type="button" data-tab="consent"' + (tab === 'consent' ? ' data-on="1"' : '') + '>구난동의서</button>'
+      + '</div>';
+    html += '<div class="vt-scroll" style="display:flex;flex-direction:column;gap:5px">';
+    html += '<div class="vt-tier">';
+    for (var k = 0; k < 5; k++) {
+      html += '<button type="button" data-tier="' + (k + 1) + '"' + (t === k + 1 ? ' data-on="1"' : '') + '>'
+        + '<b>' + (k + 1) + '</b><span>' + tiers[k] + ' · ' + desc[k] + '</span><em>' + won(fee[k]) + '</em></button>';
+    }
+    html += '</div>';
+    html += '<p class="vt-note" style="margin:2px 0 0">10km 기본요금(국토부 표준). 구간을 톡 누르면 그 요금으로 서류를 엽니다.</p>';
+    if (TV.doc.hb) html += '<p class="vt-note" style="color:#b45309"><b>판독:</b> ' + String(TV.doc.hb) + ' → 계산서에 하체작업 1건이 함께 들어갑니다.</p>';
+    html += '<div class="vt-fee-big">' + (t ? (tiers[t - 1] + ' 10km 기본 ' + won(fee[t - 1] || 0)) : '구간을 골라 주세요') + '</div>';
+    html += '</div>';
+    html += '<div class="vt-row">'
+      + '<button type="button" class="vt-btn" data-act="calc">계산서 작성</button>'
+      + '<button type="button" class="vt-btn teal" data-act="consent">동의서 작성</button>'
+      + '</div>';
+    html += '<div class="vt-row">'
+      + '<button type="button" class="vt-btn gray" data-act="img">이미지로 저장</button>'
+      + '<button type="button" class="vt-btn gray" data-act="km">거리 계산</button>'
+      + '</div>';
+    html += '</div>';
+    b.innerHTML = html;
+
+    b.querySelectorAll('[data-tab]').forEach(function (bt) {
+      bt.addEventListener('click', function () { renderDoc({ tab: bt.getAttribute('data-tab') }); });
+    });
+    b.querySelectorAll('[data-tier]').forEach(function (bt) {
+      bt.addEventListener('click', function () {
+        TV.doc.tier = parseInt(bt.getAttribute('data-tier'), 10) || 0;
+        try { window._vsLastTier = TV.doc.tier; } catch (eT) {}
+        renderDoc({ tab: TV.doc.tab });
+      });
+    });
+    b.querySelectorAll('[data-act]').forEach(function (bt) {
+      bt.addEventListener('click', function () {
+        var a = bt.getAttribute('data-act');
+        toast('요금·서류 채널 — 잠시만요.');
+        try {
+          if (a === 'calc') { goFull('표준요금계산서', function () { if (typeof openCalc === 'function') openCalc(); }); }
+          else if (a === 'consent') {
+            goFull('구난동의서', function () {
+              if (typeof docPickRun === 'function') docPickRun('consent');
+              else if (typeof openConsent === 'function') openConsent();
+              else if (typeof openCalc === 'function') openCalc();
+            });
+          } else if (a === 'img') {
+            goFull('서류 이미지', function () {
+              if (typeof docImgRun === 'function') docImgRun('calc');
+              else if (typeof openCalc === 'function') openCalc();
+            });
+          } else if (a === 'km') {
+            goFull('거리 계산', function () {
+              if (typeof openCalcWithKm === 'function') openCalcWithKm(TV.doc.km);
+              else if (typeof openCalc === 'function') openCalc();
+            });
+          }
+        } catch (eA) {}
+      });
+    });
+  }
+
+  /* 서류·광고처럼 큰 화면이 필요할 때 — 대화방을 유리 미니 탭으로 잠시 내리고 그 화면을 보여 준다
+     (대화방이 더 위에 있어 아래 계산서 창이 가려지는 것을 막는다) */
+  function goFull(label, fn) {
+    try { if (window.rkVsMin) window.rkVsMin(); } catch (e0) {}
+    try { if (window.rkVsMiniForSite) window.rkVsMiniForSite(label || ''); } catch (e1) {}
+    setTimeout(function () { try { fn(); } catch (e2) {} }, 70);
+  }
+
+  /* ── ② 지도 채널 / 기사 GPS ───────────────────────────────────────────── */
+  function here() {
+    try {
+      if (typeof lastLat !== 'undefined' && lastLat && typeof lastLng !== 'undefined' && lastLng) {
+        return { lat: Number(lastLat), lng: Number(lastLng), place: String(typeof lastPlace !== 'undefined' ? lastPlace : '') };
+      }
+    } catch (e0) {}
+    return null;
+  }
+
+  function askHere(cb) {
+    var h = here();
+    if (h) { cb(h); return; }
+    var done = false;
+    var fin = function (v) { if (done) return; done = true; cb(v); };
+    var fallback = function () {
+      var h2 = here();
+      fin(h2 || { lat: 37.5665, lng: 126.9780, place: '서울' });
+    };
+    try {
+      if (typeof findMyLocation === 'function') {
+        findMyLocation(function (ok) { fin(here() || { lat: 37.5665, lng: 126.9780, place: '' }); });
+        setTimeout(fallback, 6000);
+        return;
+      }
+    } catch (e0) {}
+    fallback();
+  }
+
+  function renderMap(app) {
+    var b = TV.bd[app];
+    if (!b) return;
+    var isGps = (app === 'gps');
+    var st = isGps ? TV.gps : TV.map;
+    b.innerHTML = '<div class="vt-pad" style="flex:1 1 auto;min-height:0">'
+      + '<div class="vt-map" id="vt-map-' + app + '"></div>'
+      + '<div class="vt-row">'
+      + '<button type="button" class="vt-btn gray" data-m="me">내 위치</button>'
+      + (isGps
+        ? '<button type="button" class="vt-btn" data-m="fleet">관제 열기</button>'
+        : '<button type="button" class="vt-btn" data-m="cctv">주변 CCTV</button>')
+      + '</div>'
+      + '<p class="vt-note" data-note>' + (isGps
+        ? '기사 내 위치를 실시간으로 잡습니다. 회사 코드를 넣으면 소속 기사 전원이 같은 지도에 표시됩니다.'
+        : '내 위치와 주변을 지도에서 봅니다. 손가락으로 확대·이동할 수 있습니다.') + '</p>'
+      + '</div>';
+    var box = $('vt-map-' + app);
+    if (typeof rkCmapLeaf !== 'function') {
+      if (box) box.innerHTML = '<p class="vt-note" style="padding:8px">지도를 불러오지 못했습니다.</p>';
+      return;
+    }
+    rkCmapLeaf(function (ok) {
+      if (!ok) {
+        if (box) box.innerHTML = '<p class="vt-note" style="padding:8px">지도를 불러오지 못했습니다 — 잠시 뒤 다시 열어 주세요.</p>';
+        return;
+      }
+      askHere(function (h) {
+        try {
+          var m = L.map(box, {
+            zoomControl: false, attributionControl: false, minZoom: 7, maxZoom: 19,
+            dragging: true, touchZoom: true, scrollWheelZoom: true, doubleClickZoom: false,
+            boxZoom: false, keyboard: false
+          }).setView([h.lat, h.lng], 15);
+          st.m = m;
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(m);
+          var dot = L.divIcon({
+            className: 'vt-me',
+            html: '<span style="display:block;width:14px;height:14px;border-radius:50%;background:#0ea5e9;border:3px solid #fff;box-shadow:0 0 0 3px rgba(14,165,233,.28),0 2px 6px rgba(2,40,70,.4)"></span>',
+            iconSize: [14, 14], iconAnchor: [7, 7]
+          });
+          L.marker([h.lat, h.lng], { icon: dot }).addTo(m);
+          L.circle([h.lat, h.lng], { radius: 120, color: '#0ea5e9', weight: 1, opacity: .45, fillColor: '#38bdf8', fillOpacity: .12 }).addTo(m);
+          setTimeout(function () { try { m.invalidateSize(); } catch (eS) {} }, 180);
+        } catch (eM) {}
+      });
+    });
+    bindTapSolo(app, '.vt-map');
+    b.querySelectorAll('[data-m]').forEach(function (bt) {      bt.addEventListener('click', function () {
+        var k = bt.getAttribute('data-m');
+        if (k === 'me' || k === 'fleet') {
+          askHere(function (h) {
+            try { if (st.m) st.m.setView([h.lat, h.lng], 16); } catch (e0) {}
+          });
+          if (k === 'fleet') { try { if (typeof openFleetMap === 'function') openFleetMap(); } catch (e1) {} }
+        } else if (k === 'cctv') { window.rkTvOpen('cctv'); }
+      });
+    });
+  }
+
+  /* ── ③ 도로 CCTV 채널 ─────────────────────────────────────────────────── */
+  function cctvStop() {
+    if (TV.cctv.hls) { try { TV.cctv.hls.destroy(); } catch (e0) {} TV.cctv.hls = null; }
+    var v = $('vt-cctv-vid');
+    if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e1) {} }
+  }
+
+  function renderCctv(opts) {
+    var b = TV.bd.cctv;
+    if (!b) return;
+    if (!b.getAttribute('data-built')) {
+      b.setAttribute('data-built', '1');
+      b.innerHTML = '<div class="vt-pad" style="flex:1 1 auto;min-height:0">'
+        + '<div class="vt-cctv-vidbox"><video id="vt-cctv-vid" playsinline muted autoplay></video>'
+        + '<span class="vt-cctv-state" id="vt-cctv-st">가까운 도로 CCTV를 찾고 있어요…</span></div>'
+        + '<div class="vt-list vt-scroll" id="vt-cctv-list" style="max-height:38%"></div>'
+        + '</div>';
+    }
+    if (!TV.cctv.items.length || (opts && opts.refresh)) cctvLoad();
+    else cctvPaint();
+    bindTapSolo('cctv', '.vt-cctv-vidbox');
+  }
+
+  function cctvLoad() {
+    askHere(function (h) {
+      var url = API + '/api/cctv?lat=' + encodeURIComponent(Number(h.lat).toFixed(5))
+        + '&lng=' + encodeURIComponent(Number(h.lng).toFixed(5)) + '&radiusKm=15&limit=8';
+      cctvState('가까운 도로 CCTV를 찾고 있어요…');
+      fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !j.ok) { cctvState('CCTV 목록을 받지 못했습니다 — 잠시 뒤 다시 열어 주세요.'); return; }
+        TV.cctv.items = j.items || [];
+        if (!TV.cctv.items.length) { cctvState('이 근처에는 실시간 도로 CCTV가 없습니다.'); cctvPaint(); return; }
+        cctvPaint();
+        cctvPlay(0);
+      }).catch(function () { cctvState('CCTV 목록을 받지 못했습니다 — 잠시 뒤 다시 열어 주세요.'); });
+    });
+  }
+
+  function cctvState(t) {
+    var e = $('vt-cctv-st');
+    if (e) e.textContent = t;
+  }
+
+  function cctvPaint() {
+    var box = $('vt-cctv-list');
+    if (!box) return;
+    var it = TV.cctv.items || [];
+    if (!it.length) { box.innerHTML = ''; return; }
+    box.innerHTML = it.slice(0, 8).map(function (x, i) {
+      return '<button type="button" class="vt-card" data-i="' + i + '" style="text-align:left;cursor:pointer">'
+        + '<b>' + esc(String(x.name || ('CCTV ' + (i + 1)))) + '</b>'
+        + '<span>' + (x.distKm != null ? (x.distKm + 'km') : '') + (i === 0 ? ' · 가장 가까움' : '') + '</span></button>';
+    }).join('');
+    box.querySelectorAll('[data-i]').forEach(function (bt) {
+      bt.addEventListener('click', function () {
+        var i = parseInt(bt.getAttribute('data-i'), 10) || 0;
+        cctvPlay(i);
+      });
+    });
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function cctvPlay(i) {
+    var it = (TV.cctv.items || [])[i];
+    var v = $('vt-cctv-vid');
+    if (!it || !v) return;
+    TV.cctv.sel = it.name || '';
+    TV.cctv.idx = i;
+    var stream = API + '/api/cctv/stream?url=' + encodeURIComponent(it.url || '');
+    it.stream = stream;
+    cctvState('연결 중… · ' + String(it.name || ''));
+    if (!v._vtHook) {
+      v._vtHook = 1;
+      try {
+        v.addEventListener('playing', function () { cctvState('실시간 재생 중 · ' + (TV.cctv.sel || '')); });
+        v.addEventListener('waiting', function () { cctvState('다시 연결 중… · ' + (TV.cctv.sel || '')); });
+      } catch (eH) {}
+    }
+    try { clearTimeout(TV.cctv.t1); } catch (eT) {}
+    TV.cctv.t1 = setTimeout(function () {
+      if (v.videoWidth) return;
+      var box = v.parentNode;
+      if (box && !box.querySelector('.vt-cctv-alt')) {
+        var a = mk('a', 'vt-btn gray vt-cctv-alt', '국토부 CCTV 지도로 보기');
+        a.href = 'https://www.its.go.kr/map/cctv';
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.style.cssText = 'position:absolute;left:8px;right:8px;bottom:8px;z-index:3;font-size:10px;';
+        box.appendChild(a);
+      }
+      cctvState('영상이 늦게 열립니다 — [국토부 CCTV 지도로 보기]를 늘러 보세요.');
+    }, 12000);
+    try { if (TV.cctv.hls) { TV.cctv.hls.destroy(); TV.cctv.hls = null; } } catch (e0) {}
+    try { v.removeAttribute('src'); v.load(); } catch (e1) {}
+    if (typeof rkCctvHls !== 'function') { v.src = stream; return; }
+    rkCctvHls(function () {
+      if (window.Hls && Hls.isSupported()) {
+        var h = new Hls({
+          enableWorker: true, maxBufferLength: 40, backBufferLength: 30,
+          liveSyncDurationCount: 4, liveMaxLatencyDurationCount: 14,
+          manifestLoadingTimeOut: 12000, levelLoadingTimeOut: 12000, fragLoadingTimeOut: 20000
+        });
+        TV.cctv.hls = h;
+        h.on(Hls.Events.MANIFEST_PARSED, function () { try { v.play(); } catch (e2) {} });
+        h.on(Hls.Events.ERROR, function (ev, d) { if (d && d.fatal) cctvState('영상이 잠시 끊겼습니다 — 다른 CCTV를 눌러 보세요.'); });
+        h.attachMedia(v);
+        try { h.loadSource(stream); h.startLoad(); } catch (e3) {}
+      } else {
+        v.src = stream;
+        try { v.play(); } catch (e4) {}
+      }
+    });
+  }
+
+  /* ── ④ 카메라 양방향 채널 ─────────────────────────────────────────────── */
+  var CAM_PROMPT = '현장 렉카·긴급출동 판독. ①차종·톤수·특장 여부(카고·윙바디·트랙터·트레일러) '
+    + '②적재물(짐) 실림/공차 여부, 과적·낙하·하역·크레인 필요 여부 '
+    + '③쪼인트(프로펠러 샤프트·구동축) 탈거·파손, 하체 걸림, 차축·타이어 파손 여부 '
+    + '④필요한 작업(쪼인트 탈거·윈치 구난·언더리프트)을 판단해 summary 에 적어 주세요.';
+
+  function renderCam(opts) {
+    var b = TV.bd.cam;
+    if (!b) return;
+    if (!b.getAttribute('data-built')) {
+      b.setAttribute('data-built', '1');
+      b.innerHTML = '<div class="vt-cam" style="padding:2px 8px 8px">'
+        + '<div class="vt-cam-v">'
+        + '<video id="vt-cam-vid" playsinline autoplay muted></video>'
+        + '<span class="vt-cam-badge bi" id="vt-cam-badge"><i></i>양방향</span>'
+        + '<span class="vt-cam-flash" id="vt-cam-flash"></span>'
+        + '<div class="vt-cam-prev" id="vt-cam-prev" hidden>'
+        + '<img id="vt-cam-shot" alt="방금 찍은 화면">'
+        + '<video id="vt-cam-recv" playsinline controls muted hidden></video>'
+        + '<span class="vt-cam-prevlb" id="vt-cam-prevlb">방금 찍은 화면</span>'
+        + '<div class="vt-cam-prevbar">'
+        + '<button type="button" class="vt-btn" data-c="keep">판독</button>'
+        + '<a class="vt-btn gray" id="vt-cam-dl" download hidden>저장</a>'
+        + '<button type="button" class="vt-btn warn" data-c="drop">버리기</button>'
+        + '</div>'
+        + '</div>'
+        + '</div>'
+        + '<div class="vt-cam-bar">'
+        + '<button type="button" class="vt-btn" data-c="shot">찍어</button>'
+        + '<button type="button" class="vt-btn teal" data-c="ask">판독</button>'
+        + '<button type="button" class="vt-btn gray" data-c="flip">앞·뒤</button>'
+        + '</div>'
+        + '<p class="vt-cam-tip">카메라를 보며 “이 차 몇 톤이야”·“짐 실렸어?”·“쪼인트 봐줘”라고 말하면 레키가 화면을 읽고 바로 답합니다.</p>'
+        + '<div class="vt-cam-res" id="vt-cam-res" hidden></div>'
+        + '</div>';
+      b.querySelectorAll('[data-c]').forEach(function (bt) {
+        bt.addEventListener('click', function () {
+          var k = bt.getAttribute('data-c');
+          if (k === 'shot') { camSnap(true); }
+          else if (k === 'ask') { if (TV.cam.shot && TV.cam.shot.kind === 'photo') camReadWith(TV.cam.shot.url, '방금 찍은 사진'); else camRead('이 화면 판독해 줘'); }
+          else if (k === 'flip') { camFlip(); }
+          else if (k === 'keep') { if (TV.cam.shot) camReadWith(TV.cam.shot.url, '방금 찍은 사진'); }
+          else if (k === 'drop') { camDiscard(true); }
+        });
+      });
+    }
+    if (!TV.cam.live) camStart();
+    else camPaint();
+    bindTapSolo('cam', '.vt-cam-v');
+  }
+
+  function camPaint() {
+    var badge = $('vt-cam-badge');
+    if (badge) badge.className = 'vt-cam-badge' + (TV.cam.live ? ' bi' : '');
+    var t = badge ? badge.lastChild : null;
+    if (t && t.nodeType === 3) t.nodeValue = TV.cam.live ? '양방향' : '연결 중';
+    var lb = TV.el.cam ? TV.el.cam.querySelector('[data-lb]') : null;
+    if (lb) { lb.textContent = TV.cam.live ? '양방향' : '대기'; lb.className = 'vs-tv-lb' + (TV.cam.live ? ' rec' : ''); }
+  }
+
+  function camStart() {
+    var v = $('vt-cam-vid');
+    if (!v) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      camNote('이 기기에서는 카메라를 열 수 없습니다.');
+      return;
+    }
+    camNote('');
+    var got = function (s) {
+      TV.cam.stream = s;
+      TV.cam.live = true;
+      try {
+        v.srcObject = s;
+        var pp = v.play();
+        if (pp && pp.catch) pp.catch(function () {});
+      } catch (e0) {}
+      camPaint();
+    };
+    var opts = { video: { facingMode: TV.cam.facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false };
+    navigator.mediaDevices.getUserMedia(opts).catch(function () {
+      return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    }).then(got).catch(function () {
+      TV.cam.live = false;
+      camPaint();
+      camNote('카메라 권한이 꺼져 있어 화면이 안 나옵니다. 폰 설정에서 이 페이지의 카메라를 허용해 주세요.');
+    });
+  }
+
+  function camStop() {
+    if (TV.cam.rec) { try { TV.cam.rec.stop(); } catch (e0) {} TV.cam.rec = null; }
+    try { camDiscard(false); } catch (eD) {}
+    if (TV.cam.stream) {
+      try { TV.cam.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e1) {}
+      TV.cam.stream = null;
+    }
+    TV.cam.live = false;
+    var v = $('vt-cam-vid');
+    if (v) { try { v.srcObject = null; } catch (e2) {} }
+    camPaint();
+  }
+
+  function camFlip() {
+    TV.cam.facing = (TV.cam.facing === 'environment') ? 'user' : 'environment';
+    camStop();
+    camStart();
+  }
+
+  function camNote(t) {
+    var r = $('vt-cam-res');
+    if (!r) return;
+    if (!t) { r.hidden = true; r.textContent = ''; return; }
+    r.hidden = false;
+    r.textContent = t;
+  }
+
+  function camFlash() {
+    var f = $('vt-cam-flash');
+    if (!f) return;
+    f.classList.remove('on');
+    void f.offsetWidth;
+    f.classList.add('on');
+  }
+
+  /* 방금 찍은 것을 채널 안에 바로 보여 준다 — [판독] [저장] [버리기] */
+  function camShowShot(kind, url, dur) {
+    var wrap = $('vt-cam-prev');
+    var im = $('vt-cam-shot');
+    var rv = $('vt-cam-recv');
+    var dl = $('vt-cam-dl');
+    var lb = $('vt-cam-prevlb');
+    if (!wrap) return;
+    camDiscard(false);
+    TV.cam.shot = { kind: kind, url: url, at: Date.now(), blob: (kind === 'video' ? url : '') };
+    if (kind === 'video') {
+      if (im) { im.hidden = true; im.removeAttribute('src'); }
+      if (rv) { rv.hidden = false; rv.src = url; try { rv.play(); } catch (e0) {} }
+      if (lb) lb.textContent = '방금 찍은 영상' + (dur ? (' · ' + dur + '초') : '');
+      if (dl) { dl.href = url; dl.setAttribute('download', '렉카현장_' + Date.now() + '.webm'); dl.hidden = false; }
+    } else {
+      if (rv) { rv.hidden = true; rv.removeAttribute('src'); }
+      if (im) { im.hidden = false; im.src = url; }
+      if (lb) lb.textContent = '방금 찍은 화면';
+      if (dl) { dl.href = url; dl.setAttribute('download', '렉카현장_' + Date.now() + '.jpg'); dl.hidden = false; }
+    }
+    wrap.hidden = false;
+    af('cam', 320);
+  }
+
+  /* 버리기 — 찍은 것을 지우고 실시간 화면으로 되돌린다 */
+  function camDiscard(announce) {
+    var wrap = $('vt-cam-prev');
+    var rv = $('vt-cam-recv');
+    var im = $('vt-cam-shot');
+    if (TV.cam.shot && TV.cam.shot.kind === 'video' && TV.cam.shot.url) {
+      try { URL.revokeObjectURL(TV.cam.shot.url); } catch (e0) {}
+    }
+    TV.cam.shot = null;
+    if (rv) { try { rv.pause(); } catch (e1) {} rv.removeAttribute('src'); rv.hidden = true; }
+    if (im) { im.hidden = true; im.removeAttribute('src'); }
+    if (wrap) wrap.hidden = true;
+    var v = $('vt-cam-vid');
+    if (v && TV.cam.live) { try { v.play(); } catch (e2) {} }
+    if (announce) {
+      camNote('실시간 화면으로 돌아왔습니다.');
+      tvSay('방금 찍은 것을 버렸습니다. 다시 실시간 화면입니다.', { quietBub: true });
+    }
+    return true;
+  }
+
+  /* 지금 화면 한 장 — dataURL */
+  function camFrame() {
+    var v = $('vt-cam-vid');
+    if (!v || !v.videoWidth) return '';
+    var w = v.videoWidth, h = v.videoHeight;
+    var sc = Math.min(1, 1280 / Math.max(w, h));
+    var c = document.createElement('canvas');
+    c.width = Math.max(2, Math.round(w * sc));
+    c.height = Math.max(2, Math.round(h * sc));
+    try {
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.86);
+    } catch (e) { return ''; }
+  }
+
+  /* 화면 없이 한 장만 찍는다 — 다른 채널(유튜브·CCTV)이 흐르는 중에도 그대로 둔다 */
+  function camSnapNoPane(cb) {
+    if (TV.cam.stream) { cb(camFrame()); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { cb(''); return; }
+    var tmpV = document.createElement('video');
+    tmpV.setAttribute('playsinline', '');
+    tmpV.muted = true;
+    tmpV.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+    document.body.appendChild(tmpV);
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: TV.cam.facing, width: { ideal: 1280 } }, audio: false })
+      .catch(function () { return navigator.mediaDevices.getUserMedia({ video: true, audio: false }); })
+      .then(function (s) {
+        tmpV.srcObject = s;
+        var done = function () {
+          var url = '';
+          try {
+            var w = tmpV.videoWidth, h = tmpV.videoHeight;
+            if (w && h) {
+              var sc = Math.min(1, 1280 / Math.max(w, h));
+              var c = document.createElement('canvas');
+              c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+              c.getContext('2d').drawImage(tmpV, 0, 0, c.width, c.height);
+              url = c.toDataURL('image/jpeg', 0.86);
+            }
+          } catch (e0) {}
+          try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (e1) {}
+          try { tmpV.srcObject = null; tmpV.parentNode.removeChild(tmpV); } catch (e2) {}
+          cb(url);
+        };
+        try { tmpV.play(); } catch (e3) {}
+        setTimeout(done, 420);
+      })
+      .catch(function () {
+        try { tmpV.parentNode.removeChild(tmpV); } catch (e4) {}
+        cb('');
+      });
+  }
+
+  /* 찍어 — 사진 한 장 + 바로 판독 */
+  function camSnap(andRead) {
+    camFlash();
+    var url = camFrame();
+    if (url) {
+      camShowShot('photo', url);
+      if (andRead === false) { camNote('사진을 찍었습니다. [판독]을 누르면 레키가 읽습니다.'); return true; }
+      camReadWith(url, '방금 찍은 사진');
+      return true;
+    }
+    camSnapNoPane(function (u2) {
+      if (!u2) { tvSay('카메라를 열지 못했어요. 폰 설정에서 카메라 권한을 확인해 주세요.'); return; }
+      camShowShot('photo', u2);
+      camReadWith(u2, '방금 찍은 사진');
+    });
+    return true;
+  }
+
+  /* ── 카메라 판독(양방향) ───────────────────────────────────────────────── */
+  function camRead(ut) {
+    if (TV.cam.busy) return true;
+    camFlash();
+    var url = camFrame();
+    if (!url) {
+      camSnapNoPane(function (u) {
+        if (!u) { tvSay('카메라 화면을 아직 받지 못했어요. 카메라 채널을 켜 주세요.'); return; }
+        camReadWith(u, ut);
+      });
+      return true;
+    }
+    camReadWith(url, ut);
+    return true;
+  }
+
+  function camReadWith(dataUrl, ut) {
+    if (!dataUrl || TV.cam.busy) return;
+    TV.cam.busy = true;
+    camNote('레키가 화면을 읽고 있어요…');
+    try {
+      fetch(API + '/api/vision', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: dataUrl, prompt: CAM_PROMPT })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        TV.cam.busy = false;
+        if (!j || !j.ok || !j.result) { camFail(ut); return; }
+        camAnswer(j.result, ut);
+      }).catch(function () { TV.cam.busy = false; camFail(ut); });
+    } catch (e) { TV.cam.busy = false; camFail(ut); }
+  }
+
+  function camFail(ut) {
+    camNote('화면을 읽지 못했어요. 한 번 더 비춰 주세요.');
+    tvSay('화면을 읽지 못했어요. 차가 잘 보이게 한 번 더 비춰 주시면 바로 판독할게요.');
+    void ut;
+  }
+
+  /* 판독 결과 → 렉카·구난 4가지 항목으로 정리 */
+  function camFacts(res) {
+    var all = [
+      res.summary, res.notes, res.workDetail, res.undercarDetail,
+      (res.features || []).join(' '), (res.underParts || []).join(' '),
+      (res.damaged_parts || []).join(' '), (res.rescueSignals || []).join(' ')
+    ].join(' ');
+
+    var car = String(res.carType || '').trim();
+    var tier = parseInt(res.tier, 10) || 0;
+    var spec = !!res.specialEquip;
+    var l1 = '① 차종·톤수: ' + (car ? (car + (tier >= 1 && tier <= 5 ? ' (' + tier + '구간)' : '')) : '확인 안 됨')
+      + (spec ? ' · 특장' : '');
+
+    var l2;
+    if (/(적재|짐|화물|만재|과적|하역|낙하|적재함)/.test(all)) {
+      var extra = /(과적)/.test(all) ? '과적 의심' : (/(낙하|떨어|쏟)/.test(all) ? '낙하·쏟아짐' : '');
+      l2 = '② 적재물: 있음' + (extra ? ' — ' + extra : '') + ' → 하역·크레인 필요 여부 현장 확인';
+    } else if (/(공차|빈 차|비어|짐이 없)/.test(all)) {
+      l2 = '② 적재물: 공차(짐 없음)';
+    } else {
+      l2 = '② 적재물: 화면으로는 확인이 어려움 — 적재함 쪽을 한 번 더 비춰 주세요';
+    }
+
+    var jl = [];
+    if (/(쪼인트|프로펠러|샤프트|구동축)/.test(all)) jl.push('쪼인트(프로펠러 샤프트) 탈거·파손 흔적');
+    if (/(하체|걸림|걸려|빠짐|받침)/.test(all) || res.undercar) jl.push('하체 걸림' + (res.undercarDetail && res.undercarDetail !== '해당 없음' ? ' — ' + res.undercarDetail : ''));
+    if (/(차축|액슬)/.test(all)) jl.push('차축 파손');
+    if (/(타이어|펑크|휠)/.test(all) || /타이어/.test(String(res.workType || ''))) jl.push('타이어·휠 손상');
+    if ((res.damaged_parts || []).length) jl.push('파손 부위 ' + res.damaged_parts.slice(0, 4).join('·'));
+    var l3 = '③ 하체·쪼인트: ' + (jl.length ? jl.join(' / ') : '특이 부위 미감지');
+
+    var work = [];
+    if (/쪼인트|프로펠러|샤프트|구동축/.test(all)) work.push('쪼인트 탈거');
+    if (res.winchVisible || /윈치/.test(all)) work.push('윈치 구난');
+    if (res.rigKind === 'towing_bar' || /토잉바|인양바/.test(all)) work.push('토잉바(인양바)');
+    if (res.rigKind === 'crane_lift' || (/크레인/.test(all) && (parseInt(res.cranes, 10) || 0) > 0)) work.push('크레인 인양');
+    if (/언더리프트|들어올/.test(all)) work.push('언더리프트');
+    if (!work.length && /(견인|구난)/.test(all)) work.push('기본 견인');
+    var l4 = '④ 필요한 작업: ' + (work.length ? work.join(' · ') : '현장 확인 후 결정');
+
+    return {
+      lines: [l1, l2, l3, l4],
+      text: [l1, l2, l3, l4].join('\n'),
+      tier: tier, work: work, summary: String(res.summary || '').trim()
+    };
+  }
+
+  function camAnswer(res, ut) {
+    var f = camFacts(res);
+    var head = String(res.summary || '').trim();
+    var body = f.text + (head ? '\n· 현장 요약: ' + head : '');
+    camNote(body);
+    TV.doc.hb = f.work.length ? f.work.join(' · ') : '';
+    try { if (f.tier) { TV.doc.tier = f.tier; window._vsLastTier = f.tier; } } catch (e0) {}
+
+    var spoken = f.lines.join('. ') + (head ? '. ' + head : '');
+
+    /* 레키 실시간 대화가 살아 있으면 — 그 목소리로 바로 답한다(양방향 유지) */
+    var sent = false;
+    try {
+      if (window.rkRtActive && window.rkRtDc) {
+        var note = '[카메라 화면 판독] 지금 카메라 화면을 읽은 결과입니다. '
+          + '질문: "' + String(ut || '이 화면') + '". '
+          + f.lines.join(' ') + '. '
+          + (head ? '요약: ' + head + '. ' : '')
+          + '이 결과만 근거로, 사람과 통화하듯 1~2문장(40~110자)으로 바로 답하세요. '
+          + '판독되지 않은 항목은 지어내지 말고 "한 번 더 비춰 주세요"라고 하세요.';
+        window.rkRtDc.send(JSON.stringify({
+          type: 'conversation.item.create',
+          item: { type: 'message', role: 'system', content: [{ type: 'input_text', text: note }] }
+        }));
+        window.rkRtDc.send(JSON.stringify({
+          type: 'response.create',
+          response: { instructions: '카메라 판독 결과만 근거로 1~2문장으로 짧고 또렷하게 답하세요.' }
+        }));
+        sent = true;
+      }
+    } catch (e1) { sent = false; }
+
+    if (!sent) {
+      tvSay('카메라 판독 결과입니다. ' + spoken);
+    } else {
+      try { if (window.rkVsSub) window.rkVsSub('[ai] ' + f.lines[0]); } catch (e2) {}
+    }
+
+    /* 옆 TV(요금·서류)로 바로 이어 준다 */
+    if (f.work.length) {
+      try {
+        var b = TV.bd.cam;
+        if (b) {
+          var row = b.querySelector('.vt-cam-extra');
+          if (!row) {
+            row = mk('div', 'vt-row vt-cam-extra');
+            row.style.paddingTop = '5px';
+            b.appendChild(row);
+          }
+          row.innerHTML = '<button type="button" class="vt-btn warn" data-x="doc">옆 TV · 요금계산서</button>'
+            + '<button type="button" class="vt-btn gray" data-x="consent">구난동의서</button>';
+          row.querySelector('[data-x="doc"]').onclick = function () { window.rkTvOpen('doc', { tab: 'calc', tier: f.tier }); };
+          row.querySelector('[data-x="consent"]').onclick = function () { window.rkTvOpen('doc', { tab: 'consent', tier: f.tier }); };
+        }
+      } catch (e3) {}
+    }
+  }
+
+  /* 말로 물었을 때 — 카메라가 켜져 있으면 화면을 읽어 답한다 */
+  window.rkTvCamAsk = function (ut) {
+    if (!TV.cam.live) return false;
+    var s = norm(ut);
+    if (!s) return false;
+    if (/(날씨|미세먼지|기온|비와|눈와|전화|문자|유튜브|네이버|지도|길찾기|cctv|계산서|동의서|분할|광고|라디오|뉴스|주가|시간|몇시)/.test(s)) return false;
+    if (!/(몇톤|톤수|차종|무슨차|뭐야|뭔데|뭐지|이거|이게|저거|저게|판독|읽어|봐줘|봐봐|보여|어때|어떻게|상태|번호판|얼마|요금|가능|되나|확인|분석|실렸|실려|짐|적재|쪼인트|하체|타이어|파손|고장|사고)/.test(s)) return false;
+    if (TV.cam.busy) return true;
+    camRead(String(ut));
+    return true;
+  };
+
+  /* ── ⑤ 네이버 채널 ────────────────────────────────────────────────────── */
+  function renderNaver(opts) {
+    var b = TV.bd.naver;
+    if (!b) return;
+    var q = (opts && opts.q) || TV.naver.q || '';
+    TV.naver.q = q;
+    if (!b.getAttribute('data-built')) {
+      b.setAttribute('data-built', '1');
+      b.innerHTML = '<div class="vt-pad" style="flex:1 1 auto;min-height:0">'
+        + '<div class="vt-row"><input class="vt-input" id="vt-nv-q" type="search" placeholder="네이버에 찾을 말 (예: 안산 렉카)" aria-label="네이버 검색어">'
+        + '<button type="button" class="vt-btn" style="flex:0 0 auto;padding:6px 10px" data-n="go">검색</button></div>'
+        + '<div class="vt-list vt-scroll" id="vt-nv-list"></div>'
+        + '<p class="vt-note">카드를 톡 누르면 네이버에서 바로 열립니다. 말로 이어서 물어보셔도 됩니다.</p>'
+        + '</div>';
+      b.querySelector('[data-n="go"]').addEventListener('click', function () { naverSearch($('vt-nv-q').value); });
+      b.querySelector('#vt-nv-q').addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); naverSearch(this.value); }
+      });
+    }
+    var inp = $('vt-nv-q');
+    if (inp && q && inp.value !== q) inp.value = q;
+    if (q) naverSearch(q);
+  }
+
+  function naverSearch(q) {
+    q = String(q || '').trim();
+    if (!q) return;
+    TV.naver.q = q;
+    var box = $('vt-nv-list');
+    if (box) box.innerHTML = '<p class="vt-note">“' + esc(q) + '” 찾는 중…</p>';
+    if (typeof rkPlaceFetch !== 'function') {
+      if (box) box.innerHTML = '<a class="vt-card" href="https://search.naver.com/search.naver?query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener"><b>네이버에서 “' + esc(q) + '” 검색</b><span>새 화면으로 엽니다</span></a>';
+      return;
+    }
+    rkPlaceFetch(q, { want: 'shop' }, function (j) {
+      if (!box) return;
+      var items = (j && j.ok && j.items) ? j.items : [];
+      if (!items.length) {
+        box.innerHTML = '<a class="vt-card" href="https://search.naver.com/search.naver?query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener"><b>네이버에서 “' + esc(q) + '” 검색</b><span>앱 안 카드로는 결과가 없어 새 화면으로 엽니다</span></a>';
+        return;
+      }
+      var html = '';
+      if (j.comment) html += '<p class="vt-note">' + esc(String(j.comment).slice(0, 90)) + '</p>';
+      html += items.slice(0, 6).map(function (it) {
+        var nm = it.name || it.title || '';
+        var sub = [it.cat || it.category || '', it.addr || it.address || '', it.tel || it.phone || ''].filter(Boolean).join(' · ');
+        var link = it.link || it.url || ('https://search.naver.com/search.naver?query=' + encodeURIComponent(nm));
+        return '<a class="vt-card" href="' + esc(link) + '" target="_blank" rel="noopener"><b>' + esc(nm) + '</b><span>' + esc(sub) + '</span></a>';
+      }).join('');
+      box.innerHTML = html;
+    });
+  }
+
+  /* ── ⑥ 유튜브 채널 ────────────────────────────────────────────────────── */
+  function renderYt(opts) {
+    var b = TV.bd.youtube;
+    if (!b) return;
+    var q = (opts && opts.q) || TV.yt.q || '';
+    TV.yt.q = q;
+    if (!b.getAttribute('data-built')) {
+      b.setAttribute('data-built', '1');
+      b.innerHTML = '<div class="vt-pad" style="flex:1 1 auto;min-height:0">'
+        + '<div class="vt-row"><input class="vt-input" id="vt-yt-q" type="search" placeholder="유튜브에서 볼 것 (예: 렉카 견인 현장)" aria-label="유튜브 검색어">'
+        + '<button type="button" class="vt-btn" style="flex:0 0 auto;padding:6px 10px" data-y="go">열기</button></div>'
+        + '<div class="vt-chiprow" id="vt-yt-chips"></div>'
+        + '<div class="vt-list vt-scroll" id="vt-yt-list"></div>'
+        + '<p class="vt-note">유튜브는 앱 안 화면에 담을 수 없어(보안 정책) 새 화면으로 엽니다. 그동안 레키는 아래 유리 탭에서 계속 듣습니다.</p>'
+        + '</div>';
+      var chips = ['렉카 견인 현장', '쪼인트 탈거', '윈치 구난', '5톤 견인 요령', '사고차 인양'];
+      var cw = b.querySelector('#vt-yt-chips');
+      cw.innerHTML = chips.map(function (c) { return '<button type="button" data-yq="' + esc(c) + '">' + esc(c) + '</button>'; }).join('');
+      b.querySelectorAll('[data-yq]').forEach(function (bt) {
+        bt.addEventListener('click', function () { ytGo(bt.getAttribute('data-yq')); });
+      });
+      b.querySelector('[data-y="go"]').addEventListener('click', function () { ytGo($('vt-yt-q').value); });
+      b.querySelector('#vt-yt-q').addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); ytGo(this.value); }
+      });
+    }
+    var inp = $('vt-yt-q');
+    if (inp && q && inp.value !== q) inp.value = q;
+    ytList(q);
+  }
+
+  function ytList(q) {
+    var box = $('vt-yt-list');
+    if (!box) return;
+    if (!q) { box.innerHTML = '<p class="vt-note">보고 싶은 것을 말하거나 위에서 골라 주세요.</p>'; return; }
+    box.innerHTML = '<a class="vt-card" href="https://m.youtube.com/results?search_query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener"><b>유튜브에서 “' + esc(q) + '” 검색</b><span>새 화면으로 엽니다</span></a>';
+  }
+
+  function ytGo(q) {
+    q = String(q || '').trim();
+    if (!q) return;
+    TV.yt.q = q;
+    var inp = $('vt-yt-q');
+    if (inp) inp.value = q;
+    ytList(q);
+    openYt(q);
+  }
+
+  function openYt(q) {
+    var url = q ? ('https://m.youtube.com/results?search_query=' + encodeURIComponent(q)) : 'https://m.youtube.com';
+    try { if (window.rkVsMiniForSite) window.rkVsMiniForSite('유튜브 “' + q + '”'); } catch (e0) {}
+    try { window.location.href = url; } catch (e1) {}
+  }
+
+  /* ── ⑦ 광고현황 채널 ──────────────────────────────────────────────────── */
+  function renderAds() {
+    var b = TV.bd.ads;
+    if (!b) return;
+    if (b.getAttribute('data-built')) return;
+    b.setAttribute('data-built', '1');
+    b.innerHTML = '<div class="vt-pad" style="flex:1 1 auto;min-height:0">'
+      + '<p class="vt-note">지금 앱에 나가는 광고를 채널 안에서 봅니다. 업체를 누르면 맨 위 영상이 그 업체 광고로 바뀝니다.</p>'
+      + '<div class="vt-row"><button type="button" class="vt-btn" data-ad="open">광고현황 열기</button>'
+      + '<button type="button" class="vt-btn gray" data-ad="mine">내 광고 만들기</button></div>'
+      + '<p class="vt-note">광고 영상은 큰 화면에서 보는 것이 좋아 광고현황 창으로 엽니다.</p>'
+      + '</div>';
+    b.querySelector('[data-ad="open"]').onclick = function () {
+      goFull('광고현황', function () { try { if (typeof openAdSheet === 'function') openAdSheet('voice'); } catch (e) {} });
+    };
+    b.querySelector('[data-ad="mine"]').onclick = function () {
+      goFull('광고 만들기', function () { try { if (typeof openAdSheet === 'function') openAdSheet('panel'); } catch (e) {} });
+    };
+  }
+
+  /* ── 렌더 분기 ────────────────────────────────────────────────────────── */
+  function render(app, opts) {
+    if (app === 'doc') return renderDoc(opts);
+    if (app === 'map') return renderMap('map');
+    if (app === 'gps') return renderMap('gps');
+    if (app === 'cam') return renderCam(opts);
+    if (app === 'cctv') return renderCctv(opts);
+    if (app === 'naver') return renderNaver(opts);
+    if (app === 'youtube') return renderYt(opts);
+    if (app === 'ads') return renderAds();
+  }
+
+  function toast(t) { try { if (typeof setToast === 'function') setToast(t); } catch (e) {} }
+
+  /* ── ⑧ 말로 바로 실행 (모델을 거치지 않는다) ──────────────────────────── */
+  var RE_SPLIT_RETURN = /(분할로?복귀|분할돌아|분할로돌아|원래분할|분할화면으로|분할보기로|채널돌아)/;
+
+  /* 부분 전사에서도 바로 실행할 만큼 확실한 한 마디인지 */
+  window.rkTvVoiceStrong = function (raw) {
+    if (!isOpen()) return false;
+    var s = norm(raw);
+    if (!s || s.length > 24) return false;
+    return /^(표준요금계산서|요금계산서|계산서|요금표|구난동의서|동의서|2분할|3분할|4분할|전체관제|분할로복귀|분할돌아가|카메라켜줘|카메라열어|보면서얘기하자|지도보여줘|cctv열어줘|찍어|사진찍어|녹화해|버려|삭제해|지워|관리자|관리자창)$/.test(s);
+  };
+
+  window.rkTvVoiceCmd = function (raw) {    if (!isOpen()) return false;
+    var s = norm(raw);
+    if (!s || s.length > 60) return false;
+
+    /* 0) 방금 찍은 것 버리기 — 삭제·지워·다시 찍어 */
+    if (/(버려|버리기|버릴래|삭제|삭제해|지워|지우|다시찍|다시찍어|찍은거지워|찍은것지워)/.test(s)) {
+      if (TV.cam.shot) { camDiscard(true); return true; }
+      return false;
+    }
+    /* 1) 분할로 복귀 */
+    if (RE_SPLIT_RETURN.test(s)) {
+      if (TV.solo) { unSolo(); tvSay('네, 분할 화면으로 돌아왔습니다.', { quietBub: true }); return true; }
+      return false;
+    }
+    /* 2) 4·3·2분할 / 전체 관제 */
+    if (/(4분할|사분할|네분할|전체관제|관제화면|관제모드)/.test(s)) {
+      ensureFill(4);
+      tvSay('네, 4분할 관제입니다. 왼쪽 위 레키 AI, 오른쪽 위 기사 GPS, 왼쪽 아래 도로 CCTV, 오른쪽 아래 요금·서류입니다.', { quietBub: true });
+      return true;
+    }
+    if (/(3분할|삼분할|세분할)/.test(s)) {
+      ensureFill(3);
+      tvSay('네, 3분할로 열었습니다. 레키와 함께 지도·CCTV를 같이 봅니다.', { quietBub: true });
+      return true;
+    }
+    if (/(2분할|이분할|두분할|화면나눠|나눠서보)/.test(s)) {
+      ensureFill(2);
+      tvSay('네, 2분할로 열었습니다.', { quietBub: true });
+      return true;
+    }
+    /* 3) 전체화면 확대 / 한 화면 */
+    if (/(한화면|1중|일중|전체화면으로돌려|분할해제|채널다닫아|모두닫아)/.test(s)) {
+      if (TV.solo) unSolo();
+      else if (ORDER.length > 1) { resetAll(); tvSay('전체화면 레키 TV로 돌아왔습니다.', { quietBub: true }); return true; }
+      return true;
+    }
+    if (/(전체화면|크게보기|확대해|확대해서)/.test(s)) {
+      var target = ORDER.length > 1 ? ORDER[ORDER.length - 1] : 'main';
+      solo(target);
+      tvSay('전체화면으로 크게 봅니다. “분할 돌아가”라고 하시면 원래대로 돌아옵니다.', { quietBub: true });
+      return true;
+    }
+
+    /* 4) 찍어 / 녹화해 — 영상이 흐르는 중에도 그 채널은 그대로 둔다 */
+    if (/(녹화|동영상찍|영상찍|녹음해)/.test(s) && isOpen()) {
+      tvSnapCmd(true);
+      return true;
+    }
+    if (/(찍어|찍어줘|사진찍|한장찍|카메라찍|스냅|캡처)/.test(s)) {
+      tvSnapCmd(false);
+      return true;
+    }
+
+    /* 5) 서류 */
+    if (/(구난동의서|동의서)/.test(s)) {
+      openApp('doc', { tab: 'consent' });
+      tvSay('구난동의서 채널을 열었습니다. 차주 서명·음성 동의까지 그 자리에서 받습니다.', { quietBub: true });
+      return true;
+    }
+    if (/(표준요금계산서|요금계산서|계산서|요금표)/.test(s)) {
+      openApp('doc', { tab: 'calc' });
+      tvSay('요금·서류 채널을 열었습니다. 구간을 톡 누르면 그 요금으로 계산서가 열립니다.', { quietBub: true });
+      return true;
+    }
+
+    /* 6) 카메라 — 양방향 */
+    if (/(보면서얘기|보면서대화|보면서이야기|양방향|카메라켜|카메라열|카메라보|카메라띄|카메라실행|카메라같이|카메라함께|카메라로보)/.test(s)) {
+      openApp('cam');
+      tvSay('카메라를 켰습니다. 이제 화면을 보면서 바로 물어보세요. “이 차 몇 톤이야”라고 하면 레키가 화면을 읽고 답합니다.', { quietBub: true });
+      return true;
+    }
+    /* 7) 지도 · CCTV */
+    if (/(cctv|씨씨티비)/.test(s) && !/지도/.test(s)) {
+      openApp('cctv');
+      tvSay('도로 CCTV 채널을 열었습니다. 가장 가까운 곳부터 바로 재생됩니다.', { quietBub: true });
+      return true;
+    }
+    if (/(지도|기사gps|기사위치|관제지도)/.test(s)) {
+      var isGps = /(기사|관제)/.test(s);
+      openApp(isGps ? 'gps' : 'map');
+      tvSay(isGps ? '기사 GPS 채널을 열었습니다.' : '지도 채널을 열었습니다. 내 위치부터 보여 드립니다.', { quietBub: true });
+      return true;
+    }
+    /* 8) 네이버 · 유튜브 */
+    if (/네이버/.test(s)) {
+      var nq = String(raw).replace(/네이버(에|에서|를|을)?|검색(해|해서)?(줘|주세요)?|찾아(줘|주세요)?|보여(줘|주세요)?|열어(줘|주세요)?|화면|창|좀|바로|[.!?~]/g, ' ').replace(/\s+/g, ' ').trim();
+      openApp('naver', { q: nq });
+      tvSay(nq ? ('네이버 채널에서 “' + nq + '” 찾았습니다. 카드를 톡 누르면 열립니다.') : '네이버 채널을 열었습니다.', { quietBub: true });
+      return true;
+    }
+    if (/유튜브/.test(s)) {
+      var yq = String(raw).replace(/유튜브(에|에서|를|을)?|검색(해|해서)?(줘|주세요)?|찾아(줘|주세요)?|보여(줘|주세요)?|틀어(줘|주세요)?|열어(줘|주세요)?|화면|창|좀|바로|[.!?~]/g, ' ').replace(/\s+/g, ' ').trim();
+      openApp('youtube', { q: yq });
+      if (yq) openYt(yq);
+      else tvSay('유튜브 채널을 열었습니다.', { quietBub: true });
+      return true;
+    }
+    /* 9) 광고 */
+    if (/^(광고|광고현황|광고보여줘|광고영상)$/.test(s)) {
+      openApp('ads');
+      tvSay('광고현황 채널을 열었습니다.', { quietBub: true });
+      return true;
+    }
+    /* 10) 관리자 */
+    if (/^(관리자|관리자창|관리자화면|관리자열어|관리자열어줘)$/.test(s)) {
+      goFull('관리자', function () { try { if (typeof openAdminSheet === 'function') openAdminSheet(); } catch (eA) {} });
+      tvSay('관리자 창을 열었습니다. 대화는 아래 유리 탭에서 계속 이어집니다.', { quietBub: true });
+      return true;
+    }
+    return false;
+  };
+
+  /* 찍어·녹화해 — 카메라 채널을 앞으로 올리고(다른 채널은 그대로) 바로 찍는다 */
+  function tvSnapCmd(rec) {
+    var camOn = ORDER.indexOf('cam') >= 0;
+    if (!camOn) {
+      openApp('cam');
+      setTimeout(function () {
+        if (rec) camRecord(); else camSnap(true);
+      }, TV.cam.live ? 60 : 900);
+      tvSay(rec ? '카메라를 켜고 녹화를 시작합니다.' : '카메라를 켜고 바로 찍었습니다.', { quietBub: true });
+      return;
+    }
+    if (TV.solo !== 'cam') af('cam', 320);
+    if (rec) { camRecord(); return; }
+    camSnap(true);
+  }
+
+  /* 짧은 녹화(6초) — 끝나면 바로 저장할 수 있게 한다 */
+  function camRecord() {
+    if (!TV.cam.stream) { camSnap(true); return; }
+    if (TV.cam.rec) { return; }
+    var mt = 'video/webm';
+    try { if (!window.MediaRecorder) { camSnap(true); return; } } catch (e0) { camSnap(true); return; }
+    try {
+      var rec = new MediaRecorder(TV.cam.stream, { mimeType: mt, videoBitsPerSecond: 1600000 });
+      TV.cam.recChunks = [];
+      rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) TV.cam.recChunks.push(ev.data); };
+      rec.onstop = function () {
+        TV.cam.rec = null;
+        var blob = new Blob(TV.cam.recChunks, { type: mt });
+        var url = URL.createObjectURL(blob);
+        var lb0 = TV.el.cam ? TV.el.cam.querySelector('[data-lb]') : null;
+        if (lb0) camPaint();
+        camShowShot('video', url, 6);
+        camNote('6초 녹화를 마쳤습니다. [저장]으로 폰에 담고, [버리기]로 지웁니다.');
+        tvSay('6초 녹화를 마쳤습니다. 채널 안에 방금 찍은 영상이 떴습니다. 저장하거나 버릴 수 있습니다.', { quietBub: true });
+      };
+      TV.cam.rec = rec;
+      rec.start();
+      camNote('녹화 중… 6초');
+      var lb = TV.el.cam ? TV.el.cam.querySelector('[data-lb]') : null;
+      if (lb) { lb.textContent = 'REC'; lb.className = 'vs-tv-lb rec'; }
+      setTimeout(function () { if (TV.cam.rec) { try { TV.cam.rec.stop(); } catch (e1) {} } }, 6000);
+    } catch (e2) { camSnap(true); }
+  }
+
+  function ensureFill(n) {
+    n = Math.max(1, Math.min(4, n | 0));
+    var need = n - 1;
+    var fill = (n === 4) ? ['gps', 'cctv', 'doc'] : (n === 3 ? ['map', 'cctv'] : ['doc']);
+    var i = 0;
+    while (ORDER.length - 1 < need && i < fill.length) {
+      var id = fill[i++];
+      if (ORDER.indexOf(id) < 0) openApp(id);
+      else if (ORDER.length - 1 < need) {
+        var alt = ['doc', 'map', 'cctv', 'gps'].filter(function (x) { return ORDER.indexOf(x) < 0; })[0];
+        if (alt) openApp(alt); else break;
+      }
+    }
+    if (TV.solo) TV.solo = '';
+    applyLayout(Math.max(2, n));
+  }
+
+  /* ── ⑨ 밖으로 내보내는 손잡이 ─────────────────────────────────────────── */
+  window.rkTvOpen = openApp;
+  window.rkTvClose = closeApp;
+  window.rkTvSolo = solo;
+  window.rkTvUnSolo = unSolo;
+  window.rkTvLayout = ensureFill;
+  window.rkTvReset = resetAll;
+  window.rkTvAf = af;
+  window.rkTvState = function () {
+    return { lay: TV.lay, solo: TV.solo, order: ORDER.slice(), cam: TV.cam.live, chips: !!CHIPS };
+  };
+
+  /* 대화방을 닫으면 채널도 정리한다 */
+  ['rkVsEnd', 'rkVsMin'].forEach(function (n) {
+    var f = window[n];
+    if (typeof f !== 'function') return;
+    window[n] = function () {
+      var r = f.apply(this, arguments);
+      if (n === 'rkVsEnd') { try { resetAll(); } catch (e0) {} }
+      else {
+        /* 최소화 — 카메라·CCTV 영상은 잠시 멈춰 베터리를 아끼고, 다시 열면 되살린다 */
+        try { camStop(); } catch (e1) {}
+        try { cctvStop(); } catch (e2) {}
+      }
+      return r;
+    };
+  });
+  /* 다시 열면 보고 있던 카메라·CCTV 채널을 되살린다 */
+  (function () {
+    var f = window.rkVsOpen;
+    if (typeof f !== 'function') return;
+    window.rkVsOpen = function () {
+      var r = f.apply(this, arguments);
+      try {
+        if (ORDER.indexOf('cam') >= 0 && !TV.cam.live && TV.el.cam && !TV.el.cam.hidden) camStart();
+        if (ORDER.indexOf('cctv') >= 0 && TV.cctv.sel) cctvPlay(0);
+      } catch (e0) {}
+      /* PC 와이드(1024px 이상)에서는 관제 4분할로 시작한다(한 번만) */
+      try {
+        if (!TV.auto4 && (window.innerWidth || 0) >= 1024 && ORDER.length === 1 && !TV.solo) {
+          TV.auto4 = 1;
+          setTimeout(function () { try { ensureFill(4); } catch (eA4) {} }, 420);
+        }
+      } catch (e1) {}
+      return r;
+    };
+  })();
+
+  /* 처음 한 번 — 벽을 만들어 두고 1중으로 둔다 */
+  function boot() {
+    if (!build()) return;
+    applyLayout(1);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+<script>
+/* v601 — 글로 적어 물어도 티비 채널 명령은 그대로 실행된다 */
+(function () {
+  var f = window.handleUser;
+  if (typeof f !== 'function') return;
+  window.handleUser = function (raw, fromVoice) {
+    try {
+      var vs = document.getElementById('rk-vs');
+      if (vs && !vs.hidden && window.rkTvVoiceCmd && rkTvVoiceCmd(raw)) return;
+    } catch (e) {}
+    return f.apply(this, arguments);
   };
 })();
 </script>
