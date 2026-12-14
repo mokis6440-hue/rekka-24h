@@ -1,7 +1,28 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v601 (2026-12-15)
+<!-- 렉카연대 24시 고객 앱 — v602 (2026-12-15)
+     · (v602) 목인수 님 지시(#89221·#89231·#89241·#89255·#89260) — 손안의 티비앱을 폰 런처식 16채널(4×4)로.
+       — 4페이지 × 4채널 = 16채널. 좌우 스와이프(폰 터치 + PC 마우스 드래그 공용) · 위 페이지 탭 4개 ·
+         아래 페이지 점 ● ○ ○ ○ · 보고 있는 페이지의 4채널만 활성 구동(나머지 12채널 대기 → 폰 메모리·속도 유지).
+         1페이지 현장·출동(레키 AI·현장 카메라·실시간 위치·요금·서류) / 2페이지 검색·영상(CCTV·네이버·유튜브·홍보TV)
+         3페이지 제휴·입점(모임방·전국관제·물류B2B·무료입점·외국인통역) / 4페이지 관리·안내(관리자4984·청구정산·이용설명서·톡톡박사).
+       — 말로도 이동: "다음 페이지" "이전 페이지" "제휴 페이지" "5번 채널" "13번 채널" "16채널" "4채널" "홈".
+     · (v602) 목인수 님 지시(#89269·#89318·#89344·#89349·#89360·#89390) — 하단 시그니처 3버튼.
+       — ⊞ 4채널(1중 홈 → 4채널 펼치기, 4채널이면 1→2→3→4 페이지 순환) ·
+         레키 홈 엠블럼(assets/rekki-home-logo.png — 1599-4984 푯말을 든 레키, 어느 화면에서든 1중 레키 홈) ·
+         ↩ 뒤로(확대 풀기 · 직전 페이지·직전 채널). 폰 < 버튼(popstate)과도 이어진다.
+     · (v602) 목인수 님 지시(#89539·#89545) — 홈 화면 가운데 앱카드를 v600 「MINI TV」에서 v600 이전의
+       깔끔한 카드형으로 원복(레키 스티커 3장면 복원). 레키 그림은 최신 1599-4984 번호판(?v=602) 그대로.
+     · (v602) 목인수 님 지시(#89601·#89612·#89623) — 자막 즉시 반응.
+       — 내 말 자막은 받는 즉시, 레키 답 자막은 말이 나가는 속도에 맞춰 한 글자씩(글이 음성보다 앞서지 않게).
+       — 발화 종료·글 전송 직후 0ms 로 '생각 중…' 표시 → 첫 글자부터 이어서 찍힘.
+       — 어느 페이지에서도 보이는 한 줄 자막 + 빠른 글 입력(엔터 = 0.1초 직통 명령 → 바로 응답).
+     · (v602) 목인수 님 지시(#89667) — 사용탭(이용설명서)을 「손안의 플랫폼 · 16채널 TV」 구성으로 재구성
+       (핵심 4카드 · 4페이지 16채널 한눈에 · 카메라 양방향·요금/동의서 안내). 기본 탭이 '손안의 TV'로 열린다.
+     · (v602) 눈·비 보닛 보정 — 눈이 말풍선 테두리가 아니라 레키 파란 보닛·운전석 지붕 위에 앉는다.
+     · 서비스워커 캐시 rekka-24h-v602.
+     · (v601) 목인수 님 지시(#88971·#88997·#89041·#89080·#89091) — 음성 대화방을 「손안의 티비앱」으로.
      · (v601) 목인수 님 지시(#88971·#88997·#89041·#89080·#89091) — 음성 대화방을 「손안의 티비앱」으로.
        — 1중(기본) 지금 그대로의 전체화면 레키 라이브 TV · 2·3·4중은 서류·지도·카메라·CCTV·네이버·유튜브 채널을
          열면 저절로 늘어나는 자동 분할(#vs-wall). 채널을 톡 누르면 전체화면 확대, 위 [분할로 복귀]로 원래 분할로.
@@ -1429,6 +1450,13 @@
     white-space: nowrap;
     color: #fff;
     text-shadow: 0 1px 2px rgba(136, 19, 55, 0.45), 0 0 8px rgba(255, 255, 255, 0.45);
+  }
+  /* v602 — 브랜드 슬로건(전광판 맨 앞에 고정으로 흐른다) */
+  .sign-text .sign-brand {
+    color: #fff7cc;
+    font-weight: 900;
+    letter-spacing: .2px;
+    text-shadow: 0 1px 2px rgba(136, 19, 55, .5), 0 0 10px rgba(253, 224, 71, .65);
   }
   /* 전광판 안에서 유독 돋보이는 강조 구절 */
   .sign-text .sign-hl {
@@ -17257,7 +17285,7 @@
 </script>
 
 <header class="top">
-    <h1 class="sign" aria-label="레키와 말로·사진으로 모두 다한다 — 레키와 분석·검색·위치기반까지 — 렉카연대 1599-4984 · 레키와 함께"><span class="sign-track" aria-hidden="true"><span class="sign-text">&nbsp;&nbsp;레키와 말로·사진으로 모두 다한다&nbsp;&nbsp;&nbsp;&nbsp;레키와 분석·검색·위치기반까지&nbsp;&nbsp;&nbsp;&nbsp;<span class="sign-hl">렉카연대 1599-4984 · 레키와 함께</span>&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="sign-text" aria-hidden="true">&nbsp;&nbsp;레키와 말로·사진으로 모두 다한다&nbsp;&nbsp;&nbsp;&nbsp;레키와 분석·검색·위치기반까지&nbsp;&nbsp;&nbsp;&nbsp;<span class="sign-hl">렉카연대 1599-4984 · 레키와 함께</span>&nbsp;&nbsp;&nbsp;&nbsp;</span></span></h1>
+    <h1 class="sign" aria-label="미래를 보다, 미래에 산다 — 손안의 플랫폼 렉카연대 — 레키와 말로·사진으로 모두 다한다 — 레키와 분석·검색·위치기반까지 — 렉카연대 1599-4984 · 레키와 함께"><span class="sign-track" aria-hidden="true"><span class="sign-text">&nbsp;&nbsp;<span class="sign-brand">미래를 보다, 미래에 산다</span>&nbsp;·&nbsp;손안의 플랫폼 렉카연대&nbsp;&nbsp;&nbsp;&nbsp;레키와 말로·사진으로 모두 다한다&nbsp;&nbsp;&nbsp;&nbsp;레키와 분석·검색·위치기반까지&nbsp;&nbsp;&nbsp;&nbsp;<span class="sign-hl">렉카연대 1599-4984 · 레키와 함께</span>&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="sign-text">&nbsp;&nbsp;<span class="sign-brand">미래를 보다, 미래에 산다</span>&nbsp;·&nbsp;손안의 플랫폼 렉카연대&nbsp;&nbsp;&nbsp;&nbsp;레키와 말로·사진으로 모두 다한다&nbsp;&nbsp;&nbsp;&nbsp;레키와 분석·검색·위치기반까지&nbsp;&nbsp;&nbsp;&nbsp;<span class="sign-hl">렉카연대 1599-4984 · 레키와 함께</span>&nbsp;&nbsp;&nbsp;&nbsp;</span></span></h1>
   </header>
 
   
@@ -17700,7 +17728,7 @@
     <div class="center-spacer" aria-hidden="true"></div>
 
     <div class="log" id="v-log" aria-live="polite">
-      <div class="bub ai hello"><div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-tv" aria-hidden="true"><span class="hello-tv-bar"><i class="htv-lamp"></i><b>MINI TV</b><em class="htv-live">LIVE</em></span><span class="hello-tv-scr"><video class="hello-tv-vid" id="hello-tv-vid" muted loop playsinline autoplay preload="auto" disablepictureinpicture aria-hidden="true"></video><i class="hello-tv-glare" aria-hidden="true"></i></span></div><div class="hello-pane tv on" data-ms="4200" data-vid="mini-tv-rekki-hello.mp4"><span class="hello-tv-ttl">무엇을 도와 드릴까요?</span><span class="hello-tv-kw"><span>음성 대화</span><span>카메라</span><span>24시간</span></span><span class="hello-tv-sub">음성이나 카메라로 궁금한 점을 물어보세요.</span></div><div class="hello-pane tv" data-ms="4200" data-vid="mini-tv-night-brake.mp4" aria-hidden="true"><span class="hello-tv-ttl">필요한 순간, 당신과 일상 속으로</span><span class="hello-tv-kw"><span>전국 출동</span><span>24시 365일</span><span>1599-4984</span></span><span class="hello-tv-sub">차가 멈춘 순간, 렉카연대가 달려갑니다.</span></div><div class="hello-pane tv" data-ms="5400" data-vid="mini-tv-rekki-hello.mp4" aria-hidden="true"><span class="hello-tv-ttl">렉카연대 레키</span><span class="hello-tv-kw"><span>인사</span><span>음성대화</span><span>눌러서 시작</span></span><span class="hello-tv-sub hello-wave-tx">렉카연대 레키와 함께 하세요~~</span></div></div></div>
+      <div class="bub ai hello"><div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-pane on" data-ms="4200"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div><div class="hello-pane center" data-ms="4200" aria-hidden="true"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane center" data-ms="5400" aria-hidden="true"><span class="hello-rekki"><span class="hello-rekki-ava"><span class="hello-rekki-wind" aria-hidden="true"></span><span class="hello-rekki-flash" aria-hidden="true"></span><img class="hello-rekki-img" src="assets/rekki-3d-pin.png?v=602" width="256" height="256" alt="" decoding="async"></span><span class="hello-line hello-rekki-tx rk-wave"><span class="hw-w"><span class="hw" style="--i:0;--c:#1e3a8a">렉</span><span class="hw" style="--i:1;--c:#1d4ed8">카</span><span class="hw" style="--i:2;--c:#0284c7">연</span><span class="hw" style="--i:3;--c:#0ea5e9">대</span></span> <span class="hw-w"><span class="hw hw-lekki" style="--i:4;--c:#e11d48">레</span><span class="hw hw-lekki" style="--i:5;--c:#e11d48">키</span><span class="hw" style="--i:6;--c:#8b5cf6">와</span></span> <span class="hw-w"><span class="hw" style="--i:7;--c:#a855f7">함</span><span class="hw" style="--i:8;--c:#c026d3">께</span></span> <span class="hw-w"><span class="hw" style="--i:9;--c:#db2777">하</span><span class="hw" style="--i:10;--c:#be185d">세</span><span class="hw" style="--i:11;--c:#db2777">요</span><span class="hw" style="--i:12;--c:#be185d">~</span><span class="hw" style="--i:13;--c:#db2777">~</span></span></span></span></div></div></div>
     </div>
 
     <!-- ══ v548 — 채팅 줄풍선 글자 크기: 작게 14 · 보통 17 · 크게 20 (사람마다 보이는 크기가 달라서 고를 수 있게).
@@ -19964,7 +19992,8 @@
       <button type="button" class="gd-chip warn" onclick="guideToFeedback();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 개선문의 신청</button>
     </div>
     <div class="cr-tabs" role="tablist" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;">
-      <button type="button" class="cr-tab on" id="gd-t-install" role="tab" aria-selected="true" onclick="guideTab('install')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 설치·시작</button>
+      <button type="button" class="cr-tab on" id="gd-t-tv" role="tab" aria-selected="true" onclick="guideTab('tv')" style="grid-column:1/-1;background:linear-gradient(135deg,#0c4a6e,#0284c7);border-color:#0369a1;color:#fff;font-size:12.5px;">손안의 TV · 16채널<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false" style="margin-left:4px;"><use href="#i-film"/></svg></button>
+      <button type="button" class="cr-tab" id="gd-t-install" role="tab" aria-selected="false" onclick="guideTab('install')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 설치·시작</button>
       <button type="button" class="cr-tab" id="gd-t-talk" role="tab" aria-selected="false" onclick="guideTab('talk')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 음성대화</button>
       <button type="button" class="cr-tab" id="gd-t-call" role="tab" aria-selected="false" onclick="guideTab('call')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 전화·검색</button>
       <button type="button" class="cr-tab" id="gd-t-photo" role="tab" aria-selected="false" onclick="guideTab('photo')" style="line-height:1.15;padding-top:6px;padding-bottom:6px;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 카메라·사진<br><span style="font-size:10px;font-weight:600;opacity:.85;">만능 판독·간판·문서</span></button>
@@ -19973,6 +20002,78 @@
       <button type="button" class="cr-tab" id="gd-t-settle" role="tab" aria-selected="false" onclick="guideTab('settle')" style="line-height:1.15;padding-top:6px;padding-bottom:6px;background:#fff7ed;border-color:#fdba74;color:#c2410c;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 정산·사진연동<br><span style="font-size:10px;font-weight:600;opacity:.85;">자동알림·ERP·계좌</span></button>
       <button type="button" class="cr-tab" id="gd-t-foreign" role="tab" aria-selected="false" onclick="guideTab('foreign')" style="grid-column:2/4;line-height:1.15;padding-top:6px;padding-bottom:6px;background:#e0f2fe;border-color:#38bdf8;color:#075985;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 외국인 통역<br><span style="font-size:10px;font-weight:600;opacity:.85;">5개국어 양방향 · 번역 상담방</span></button>
       <button type="button" class="cr-tab" id="gd-t-all" role="tab" aria-selected="false" onclick="guideTab('all')" style="grid-column:1/-1;background:#eff6ff;border-color:#93c5fd;color:#1e40af;"> 전체 사용법 · 품목별 (검색 · 터치 시 바로 실행)</button>
+    </div>
+
+<div id="gd-p-tv" class="gd-pane" hidden style="display:flex;flex-direction:column;gap:9px;font-size:13px;line-height:1.58;color:#1e293b;">
+      <div class="gtv-hero">
+        <span style="display:block;font-size:10.5px;font-weight:900;letter-spacing:.1px;color:#fde68a;">미래를 보다, 미래에 산다 · 손안의 플랫폼 렉카연대</span>
+        <b style="font-size:14px;letter-spacing:-.4px;display:block;margin-top:2px;">16채널(4×4) TV</b>
+        <span style="display:block;margin-top:3px;font-size:11.5px;font-weight:700;opacity:.94;line-height:1.5;word-break:keep-all;">음성 대화방이 이제 「손안의 티비」입니다. 4개 묶음 페이지에 16개 채널을 담고, 폰 바탕화면처럼 좌우로 넘겨 씁니다.</span>
+      </div>
+
+      <!-- ① 핵심 4가지 -->
+      <div class="gtv-sum">
+        <div class="gtv-card"><b><span class="gtv-n">1</span>말로 0.1초 직통</b><span>“카메라” · “2분할” · “5번 채널”처럼 확실한 말은 모델을 거치지 않고 그 자리에서 바로 실행합니다.</span></div>
+        <div class="gtv-card"><b><span class="gtv-n">2</span>4×4 · 16채널</b><span>4채널씩 4페이지. 화면을 <b>좌우로 쓸어</b> 넘기고, 위 <b>페이지 탭</b>·아래 <b>● ○ ○ ○</b> 점으로도 이동합니다.</span></div>
+        <div class="gtv-card"><b><span class="gtv-n">3</span>시그니처 3버튼</b><span><b>⊞ 4채널</b>(1→2→3→4 순환) · <b>레키 홈</b>(1중 전체화면) · <b>↩ 뒤로</b>(확대 풀기·직전 페이지). 폰 버튼만으로 전체 탐색.</span></div>
+        <div class="gtv-card"><b><span class="gtv-n">4</span>PC·태블릿 공용</b><span>마우스로 끌어 넘기고, <b>1·2·3·4</b> 키로 분할, <b>← →</b> 로 페이지, <b>Esc</b> 로 확대 풀기.</span></div>
+      </div>
+
+      <!-- ② 4페이지 × 4채널 -->
+      <div class="gtv-pg">
+        <h4><span class="gtv-pn">1</span>현장·출동 <em>1~4번</em></h4>
+        <div class="gtv-grid">
+          <span class="gtv-ch"><i>1</i><span><b>레키 AI</b> — 말로 묻고 바로 실행하는 라이브 TV</span></span>
+          <span class="gtv-ch"><i>2</i><span><b>현장 카메라</b> — 켜면 양방향 판독(차종·짐·쪼인트)</span></span>
+          <span class="gtv-ch"><i>3</i><span><b>실시간 위치</b> — 내 위치·주변 지도, 손가락 확대</span></span>
+          <span class="gtv-ch"><i>4</i><span><b>요금·서류</b> — 표준요금계산서·구난동의서</span></span>
+        </div>
+      </div>
+      <div class="gtv-pg">
+        <h4><span class="gtv-pn">2</span>검색·영상 <em>5~8번</em></h4>
+        <div class="gtv-grid">
+          <span class="gtv-ch"><i>5</i><span><b>도로 CCTV</b> — 가장 가까운 도로부터 바로 재생</span></span>
+          <span class="gtv-ch"><i>6</i><span><b>네이버 검색</b> — 업체·매장을 앱 안 카드로</span></span>
+          <span class="gtv-ch"><i>7</i><span><b>유튜브</b> — 견인 현장 영상 찾기</span></span>
+          <span class="gtv-ch"><i>8</i><span><b>홍보 TV·광고</b> — 지금 나가는 광고·내 광고 만들기</span></span>
+        </div>
+      </div>
+      <div class="gtv-pg">
+        <h4><span class="gtv-pn">3</span>제휴·입점 <em>9~12번</em></h4>
+        <div class="gtv-grid">
+          <span class="gtv-ch"><i>9</i><span><b>모임방·전국 관제</b> — 약속 장소·기사 전원 위치</span></span>
+          <span class="gtv-ch"><i>10</i><span><b>물류·B2B</b> — 법인·거래처 ERP 연동</span></span>
+          <span class="gtv-ch"><i>11</i><span><b>무료 입점</b> — 사진 한 장, 입점비 0원</span></span>
+          <span class="gtv-ch"><i>12</i><span><b>외국인 통역</b> — 5개국어 말·글·사진</span></span>
+        </div>
+      </div>
+      <div class="gtv-pg">
+        <h4><span class="gtv-pn">4</span>관리·안내 <em>13~16번</em></h4>
+        <div class="gtv-grid">
+          <span class="gtv-ch"><i>13</i><span><b>관리자 4984</b> — 접수·제보·업체 DB·정산</span></span>
+          <span class="gtv-ch"><i>14</i><span><b>청구·정산표</b> — 주간 청구표·미수금·회원 지급</span></span>
+          <span class="gtv-ch"><i>15</i><span><b>이용설명서</b> — 지금 이 설명서</span></span>
+          <span class="gtv-ch"><i>16</i><span><b>톡톡박사</b> — 오픈 연동 준비 중</span></span>
+        </div>
+      </div>
+
+      <!-- ③ 카메라 양방향 · 서류 -->
+      <div class="gtv-note green">
+        <b>2번 카메라 — 보면서 바로 물어보기</b><br>
+        카메라 채널을 켠 뒤 <b>“이 차 몇 톤이야”</b> → 차종·톤수, <b>“짐 실렸어?”</b> → 적재·과적, <b>“쪼인트 봐줘”</b> → 하체·쪼인트까지 <b>4항목으로 정리</b>해 답합니다. 판독 결과는 <b>4번 요금·서류</b>로 바로 이어져 계산서·구난동의서가 그 자리에서 만들어집니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="rkGuideOpenTv(2)"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 2번 카메라 채널 열기</button></div>
+      </div>
+      <div class="gtv-note blue">
+        <b>4번 요금·서류 — 구간만 톡</b><br>
+        1~5구간(1톤 이하 ~ 10톤 초과)을 누르면 <b>국토부 표준요금(10km 기준)</b>으로 계산서가 열립니다. 구난동의서는 <b>차주 서명·음성 동의</b>까지 그 자리에서 받습니다.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="rkGuideOpenTv(4)"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-calc"/></svg> 4번 요금·서류 열기</button></div>
+      </div>
+      <div class="gtv-note orange">
+        <b>자막은 언제나 화면 아래 한 줄</b><br>
+        어느 페이지에 있든 <b>내 말·레키 답</b>이 한 줄 자막으로 바로 뜹니다(레키 답은 말하는 속도에 맞춰 순서대로). 옆 입력칸에 <b>글로 적고 엔터</b>를 누르면 <b>0.1초 직통 명령 → 바로 답</b>입니다.
+      </div>
+
+      <button type="button" class="gd-act go" style="padding:11px;border-radius:11px;font-size:13px;" onclick="closeGuideSheet();rkGuideOpenTv(1)">손안의 TV 열어 보기</button>
     </div>
 
     <div id="gd-p-install" class="gd-pane" style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
@@ -20363,6 +20464,12 @@
 </div>
 <script>
 var RK_GUIDE_105 = [
+  /* v602 — 손안의 티비앱 16채널(4×4) */
+  ['설치·화면', '손안의 TV · 16채널(4×4) — 좌우 스와이프 · 페이지 탭 · ● ○ ○ ○', '음성 대화방이 손안의 티비가 됐습니다. 4채널씩 4페이지(현장·출동 / 검색·영상 / 제휴·입점 / 관리·안내) 16채널을 폰 바탕화면처럼 좌우로 쓸어 넘기고, 위 페이지 탭·아래 점으로도 이동합니다. 보고 있는 페이지의 4채널만 살아 있어 폰이 가볍습니다.', 'fn:rkGuideOpenTv'],
+  ['설치·화면', '시그니처 3버튼 — ⊞ 4채널 · 레키 홈 · ↩ 뒤로', '화면 맨 아래 세 버튼만으로 전체를 다 다닐 수 있습니다. ⊞ 4채널은 1중 홈을 4채널로 펼치고 한 번 더 누를 때마다 1→2→3→4 페이지로 넘어갑니다. 가운데 레키 홈은 어느 화면에서든 1중 전체화면 레키로, ↩ 뒤로는 확대를 풀고 직전 페이지·직전 채널로 돌아갑니다.', 'fn:rkGuideOpenTv'],
+  ['설치·화면', '페이지·채널 말로 이동 — “다음 페이지” · “제휴 페이지” · “5번 채널”', '말로도 바로 넘어갑니다. “다음 페이지 / 이전 페이지”, “현장 페이지 / 검색 페이지 / 제휴 페이지 / 관리 페이지”, “5번 채널”·“13번 채널”처럼 번호로도 그 칸이 열립니다. “16채널”·“런처”라고 하면 전체 구성부터 안내합니다.', 'fn:rkGuideOpenTv'],
+  ['설치·화면', '한 줄 자막 · 빠른 글 입력 — 엔터로 0.1초 직통', '어느 페이지에 있든 화면 아래 한 줄 자막에 내 말과 레키 답이 바로 뜹니다(레키 답은 말하는 속도에 맞춰 순서대로 찍힘). 옆 입력칸에 글로 적고 엔터를 누르면 페이지·채널·카메라·서류 같은 명령은 모델을 거치지 않고 바로 실행하고, 나머지는 레키가 즉시 답합니다.', 'fn:rkGuideOpenTv'],
+  ['설치·화면', '카메라 양방향 판독 — 차종·짐·쪼인트를 보면서 묻기', '카메라 채널을 켠 채 “이 차 몇 톤이야”·“짐 실렸어?”·“쪼인트 봐줘”라고 말하면 화면을 읽어 차종·톤수, 적재·과적, 하체·쪼인트, 필요한 작업 4항목으로 정리합니다. 결과는 요금·서류 채널로 이어져 계산서·구난동의서까지 그 자리에서 만듭니다.', 'fn:rkGuideOpenTv'],
   /* v545 — 말로 전화걸기 이퀄라이저 길게·컬러풀 · 인식 결과 박스 확대 */
   ['전화·출동', ' 말로 전화걸기 — 이퀄라이저를 화면 폭 가득 컬러풀하게', '말로 전화걸기 화면의 이퀄라이저가 화면 가로폭 전체 20막대로 길어지고, 스카이·민트·라임·옐로우·오렌지·코랄·핑크·바이올렛 색이 이어집니다. 말하는 동안 막대가 더 빠르게 움직여 듣고 있는지 바로 보입니다.', 'fn:rkVoiceDialOpen'],
   ['전화·출동', ' 인식된 번호·이름 박스 — 배지·큰 글씨로 또렷하게', '번호를 말하는 칸 위에 [ 인식된 번호 · 이름] 배지가 붙고 스카이 블루 테두리로 바뀌었습니다. 예시와 인식 결과가 18~21px 굵은 글씨, 진한 남색으로 보여 한눈에 확인됩니다.', 'fn:rkVoiceDialOpen'],
@@ -20650,7 +20757,7 @@ function guideOpenForeign(act) {
 }
 try { window.guideOpenForeign = guideOpenForeign; } catch (eGW) {}
 function guideTab(id) {
-  var tabs = ['install', 'talk', 'call', 'photo', 'fee', 'role', 'settle', 'foreign', 'all'];
+  var tabs = ['tv', 'install', 'talk', 'call', 'photo', 'fee', 'role', 'settle', 'foreign', 'all'];
   tabs.forEach(function (k) {
     var b = document.getElementById('gd-t-' + k);
     var p = document.getElementById('gd-p-' + k);
@@ -20773,7 +20880,7 @@ function openGuideSheet(tabId) {
   try { gdFbLines(); } catch (eFb) {}
   var q = document.getElementById('gd-q');
   if (q && !tabId) q.value = '';
-  guideTab(tabId || 'install');
+  guideTab(tabId || 'tv');
   /* v543 — 사용방법 시트에 남아 있던 구형 이모지를 최신 SVG 아이콘으로 */
   try { rkIcoSweepEl(s, 14); } catch (eIco) {}
   s.removeAttribute('hidden');
@@ -26058,7 +26165,7 @@ function deleteBub(btn) {
 /* ── 첫 인사 카드 — 세 장면(안내 → 감성 → 레키)을 번갈아 안내 ──
    v560 — 1) 무엇을 도와 드릴까요? / 음성·카메라 안내  2) 필요한 순간, 당신과 일상 속으로
           3) 레키가 박스 밖에서 쌩~ 달려와 경광등을 팟! 켜고 함께 인사 */
-var HELLO_HTML = '<div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-tv" aria-hidden="true"><span class="hello-tv-bar"><i class="htv-lamp"></i><b>MINI TV</b><em class="htv-live">LIVE</em></span><span class="hello-tv-scr"><video class="hello-tv-vid" id="hello-tv-vid" muted loop playsinline autoplay preload="auto" disablepictureinpicture aria-hidden="true"></video><i class="hello-tv-glare" aria-hidden="true"></i></span></div><div class="hello-pane tv on" data-ms="4200" data-vid="mini-tv-rekki-hello.mp4"><span class="hello-tv-ttl">무엇을 도와 드릴까요?</span><span class="hello-tv-kw"><span>음성 대화</span><span>카메라</span><span>24시간</span></span><span class="hello-tv-sub">음성이나 카메라로 궁금한 점을 물어보세요.</span></div><div class="hello-pane tv" data-ms="4200" data-vid="mini-tv-night-brake.mp4" aria-hidden="true"><span class="hello-tv-ttl">필요한 순간, 당신과 일상 속으로</span><span class="hello-tv-kw"><span>전국 출동</span><span>24시 365일</span><span>1599-4984</span></span><span class="hello-tv-sub">차가 멈춘 순간, 렉카연대가 달려갑니다.</span></div><div class="hello-pane tv" data-ms="5400" data-vid="mini-tv-rekki-hello.mp4" aria-hidden="true"><span class="hello-tv-ttl">렉카연대 레키</span><span class="hello-tv-kw"><span>인사</span><span>음성대화</span><span>눌러서 시작</span></span><span class="hello-tv-sub hello-wave-tx">렉카연대 레키와 함께 하세요~~</span></div>';
+var HELLO_HTML = '<div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-pane on" data-ms="4200"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div><div class="hello-pane center" data-ms="4200" aria-hidden="true"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane center" data-ms="5400" aria-hidden="true"><span class="hello-rekki"><span class="hello-rekki-ava"><span class="hello-rekki-wind" aria-hidden="true"></span><span class="hello-rekki-flash" aria-hidden="true"></span><img class="hello-rekki-img" src="assets/rekki-3d-pin.png?v=602" width="256" height="256" alt="" decoding="async"></span><span class="hello-line hello-rekki-tx rk-wave"><span class="hw-w"><span class="hw" style="--i:0;--c:#1e3a8a">렉</span><span class="hw" style="--i:1;--c:#1d4ed8">카</span><span class="hw" style="--i:2;--c:#0284c7">연</span><span class="hw" style="--i:3;--c:#0ea5e9">대</span></span> <span class="hw-w"><span class="hw hw-lekki" style="--i:4;--c:#e11d48">레</span><span class="hw hw-lekki" style="--i:5;--c:#e11d48">키</span><span class="hw" style="--i:6;--c:#8b5cf6">와</span></span> <span class="hw-w"><span class="hw" style="--i:7;--c:#a855f7">함</span><span class="hw" style="--i:8;--c:#c026d3">께</span></span> <span class="hw-w"><span class="hw" style="--i:9;--c:#db2777">하</span><span class="hw" style="--i:10;--c:#be185d">세</span><span class="hw" style="--i:11;--c:#db2777">요</span><span class="hw" style="--i:12;--c:#be185d">~</span><span class="hw" style="--i:13;--c:#db2777">~</span></span></span></span></div></div>';
 var helloTimer = 0, helloIdx = 0, helloResizeT = 0;
 
 function helloRot() { return document.querySelector('.bub.ai.hello .hello-rot'); }
@@ -26076,33 +26183,6 @@ function helloDeco() {
       + '<img src="assets/rekki-3d-pin.png?v=600" width="256" height="256" alt="" decoding="async">';
     card.appendChild(m);
   } catch (e) {}
-}
-
-/* v600 (#88310) — 카드마다 영상이 흐르는 작은 티비.
-   <video> 는 앱 전체에 한 개만 두고(모바일 메모리·발열 보호), 지금 보이는 장면의
-   data-vid 로만 바꿔 끼운다. 무음·자동재생·반복이라 폰에서도 그냥 흐른다. */
-function helloTv() {
-  var rot = helloRot();
-  if (!rot) return;
-  var v = rot.querySelector('#hello-tv-vid');
-  if (!v) return;
-  var panes = rot.querySelectorAll('.hello-pane');
-  var pane = panes[helloIdx] || null;
-  var name = pane ? (pane.getAttribute('data-vid') || '') : '';
-  if (!name) name = 'mini-tv-rekki-hello.mp4';
-  if (v.getAttribute('data-name') === name) {
-    try { if (v.paused) { var p0 = v.play(); if (p0 && p0.catch) p0.catch(function () {}); } } catch (e0) {}
-    return;
-  }
-  v.setAttribute('data-name', name);
-  try {
-    v.src = 'assets/' + name + '?v=600';
-    v.load();
-  } catch (e1) {}
-  try {
-    var p = v.play();
-    if (p && p.catch) p.catch(function () {});
-  } catch (e2) {}
 }
 
 /* ══ v579 — 앞면 인사 카드: 메뉴판(#below-fold)의 모든 기능을 3단 슬라이드로 순환 ════
@@ -26156,558 +26236,16 @@ function helloMenus() {
     m = RK_HELLO_MENUS[i];
     k = '';
     for (j = 0; j < m.kw.length; j++) k += '<span>' + m.kw[j] + '</span>';
-    out.push('<div class="hello-pane mnu tv" data-ms="3400" data-act="' + m.act
-      + '" data-vid="' + (m.v || '') + '" aria-hidden="true">'
-      + '<span class="hello-tv-ttl">' + m.t + '</span>'
-      + '<span class="hello-tv-kw">' + k + '</span>'
-      + '<span class="hello-tv-sub">' + m.s + '</span>'
+    out.push('<div class="hello-pane mnu" data-ms="3400" data-act="' + m.act + '" aria-hidden="true">'
+      + '<span class="hello-mnu-ttl">' + m.t + '</span>'
+      + '<span class="hello-mnu-kw">' + k + '</span>'
+      + '<span class="hello-mnu-sub">' + m.s + '</span>'
       + '</div>');
   }
   try {
     rot.insertAdjacentHTML('beforeend', out.join(''));
     rot.setAttribute('data-mnu', '1');
   } catch (e2) {}
-}
-
-/* v560 — 카드 높이는 가장 큰 장면에 맞춰 한 번 재서 --hello-h 에 넣는다.
-   장면이 바뀌어도 높이가 그대로라 아래 [위치기반]·[전국 CCTV] 버튼이 출렁이지 않고,
-   넘치는 그림은 카드의 overflow: hidden 이 잘라 낸다(레키가 밖에서 달려오는 연출). */
-function helloFit() {
-  var rot = helloRot();
-  if (!rot) return;
-  var card = rot.parentNode;
-  /* 애니메이션(transform)이 켜져 있으면 그림자·움직임까지 높이에 섮여 상자가 부풀어 오르므로,
-     재는 동안만 애니메이션·변형을 꺼 둔다 */
-  var froze = false;
-  try { if (card && card.classList) { card.classList.add('rf-hfit'); froze = true; } } catch (e0) {}
-  rot.style.height = 'auto';
-  var h = 0, panes = rot.querySelectorAll('.hello-pane'), i;
-  for (i = 0; i < panes.length; i++) {
-    var ph = panes[i].getBoundingClientRect().height;
-    if (ph > h) h = ph;
-  }
-  var rh = rot.getBoundingClientRect().height;
-  if (rh > h) h = rh;
-  rot.style.height = '';
-  if (froze) { try { card.classList.remove('rf-hfit'); } catch (e1) {} }
-  h = Math.ceil(h);
-  if (h > 0 && card && card.style && card.style.setProperty) card.style.setProperty('--hello-h', h + 'px');
-  /* 레키 그림은 CSS 로 높이를 정해 두어 그림이 늦게 와도 칸이 흐들리지 않는다 — 그래도 한 번 더 맞춘다 */
-  var im = rot.querySelector('.hello-rekki-img');
-  if (im && !im.complete) {
-    im.onload = function () { im.onload = null; helloFit(); };
-  }
-}
-
-/* v560 — 글꼴·줄바꿈이 늦게 정해지는 폰(360px대)에서도 상자 높이를 한 번 더 맞춘다 */
-function helloFitLater() {
-  setTimeout(function () { try { helloFit(); } catch (e) {} }, 300);
-  setTimeout(function () { try { helloFit(); } catch (e) {} }, 1200);
-}
-
-/* 장면마다 머무는 시간이 달라 setInterval 대신 다음 장면까지의 시간을 그때그때 다시 잡는다 */
-function helloDelay() {
-  var rot = helloRot();
-  if (!rot) return 4000;
-  var pane = rot.querySelectorAll('.hello-pane')[helloIdx];
-  var ms = pane ? parseInt(pane.getAttribute('data-ms'), 10) : 0;
-  return (ms && ms > 1000) ? ms : 4000;
-}
-
-function helloSwap() {
-  var rot = helloRot();
-  if (!rot) return;
-  var panes = rot.querySelectorAll('.hello-pane'), i;
-  if (panes.length < 2) return;
-  helloIdx = (helloIdx + 1) % panes.length;
-  for (i = 0; i < panes.length; i++) {
-    if (i === helloIdx) { panes[i].classList.add('on'); panes[i].setAttribute('aria-hidden', 'false'); }
-    else { panes[i].classList.remove('on'); panes[i].setAttribute('aria-hidden', 'true'); }
-  }
-  try { helloTv(); } catch (eTV) {}
-  /* v579 — 지금 떠 있는 장면이 메뉴면 "눌러서 바로 열기"로 안내를 바꿔 준다 */
-  try {
-    var cur = panes[helloIdx];
-    var act = cur ? cur.getAttribute('data-act') : '';
-    if (act) {
-      var tt = cur.querySelector('.hello-mnu-ttl');
-      rot.setAttribute('title', (tt ? tt.textContent : '메뉴') + ' — 눌러서 바로 열기');
-      rot.setAttribute('aria-label', (tt ? tt.textContent : '메뉴') + ' — 누르면 그 기능이 바로 열립니다');
-    } else {
-      rot.setAttribute('title', '렉키에게 말 걸기 — 음성 대화');
-      rot.removeAttribute('aria-label');
-    }
-  } catch (eT) {}
-}
-
-/* v599(#88141) — 사장님 지시: 오토로 도는 카드를 손으로도 넘긴다.
-   좌우로 36px 넘게 쓸면 다음·이전 장면으로 바로 넘어가고, 자동 순환 타이머는 그 장면 기준으로 다시 시작한다.
-   살짝 눌렀다 떼면(쓸지 않았으면) 지금처럼 그 기능이 열린다 — 누르기는 그대로 살아 있다. */
-function helloStep(d) {
-  var rot = helloRot();
-  if (!rot) return false;
-  var panes = rot.querySelectorAll('.hello-pane'), i;
-  if (panes.length < 2) return false;
-  helloIdx = (helloIdx + (d >= 0 ? 1 : -1) + panes.length) % panes.length;
-  for (i = 0; i < panes.length; i++) {
-    if (i === helloIdx) { panes[i].classList.add('on'); panes[i].setAttribute('aria-hidden', 'false'); }
-    else { panes[i].classList.remove('on'); panes[i].setAttribute('aria-hidden', 'true'); }
-  }
-  try {
-    var cur = panes[helloIdx];
-    var act = cur ? cur.getAttribute('data-act') : '';
-    if (act) {
-      var tt = cur.querySelector('.hello-mnu-ttl');
-      rot.setAttribute('title', (tt ? tt.textContent : '메뉴') + ' — 눌러서 바로 열기');
-      rot.setAttribute('aria-label', (tt ? tt.textContent : '메뉴') + ' — 누르면 그 기능이 바로 열립니다');
-    } else {
-      rot.setAttribute('title', '렉키에게 말 걸기 — 음성 대화');
-      rot.removeAttribute('aria-label');
-    }
-  } catch (eT) {}
-  try { helloTv(); } catch (eTV) {}
-  helloStop();
-  helloTimer = setTimeout(helloTick, helloDelay());
-  return true;
-}
-window.rkHelloStep = helloStep;
-function helloBindSwipe() {
-  var rot = helloRot();
-  if (!rot) return;
-  var card = rot.parentNode || rot;
-  if (!card || card.getAttribute('data-swipe') === '1') return;
-  card.setAttribute('data-swipe', '1');
-  var sx = 0, sy = 0, sw = 0, touched = false;
-  card.addEventListener('touchstart', function (e) {
-    var t = (e.touches && e.touches[0]) || null;
-    if (!t) return;
-    sx = t.clientX; sy = t.clientY; sw = 0; touched = true;
-  }, { passive: true });
-  card.addEventListener('touchmove', function (e) {
-    var t = (e.touches && e.touches[0]) || null;
-    if (!t || !touched) return;
-    sw = t.clientX - sx;
-  }, { passive: true });
-  card.addEventListener('touchend', function (e) {
-    if (!touched) return;
-    touched = false;
-    var t = (e.changedTouches && e.changedTouches[0]) || null;
-    var dy = t ? (t.clientY - sy) : 0;
-    if (Math.abs(sw) >= 36 && Math.abs(sw) > Math.abs(dy)) {
-      try { rot.__swipedAt = Date.now(); } catch (e0) {}
-      try { if (e.cancelable) e.preventDefault(); } catch (e1) {}
-      try { e.stopPropagation(); } catch (e2) {}
-      helloStep(sw < 0 ? 1 : -1);
-    }
-    sw = 0;
-  }, { passive: false });
-  /* 쓸고 나서 손을 떼면 브라우저가 click 을 한 번 더 보낸다 — 그때는 기능을 열지 않는다 */
-  card.addEventListener('touchcancel', function () { touched = false; sw = 0; }, { passive: true });
-}
-
-function helloTick() {
-  helloSwap();
-  helloTimer = setTimeout(helloTick, helloDelay());
-}
-
-function helloStart() {
-  var rot = helloRot();
-  if (!rot) return;
-  helloDeco();
-  try { helloMenus(); } catch (eMnu) {}   /* v579 — 전 메뉴 3단 슬라이드를 한 번만 끼워 넣는다 */
-  try { helloBindSwipe(); } catch (eSwp) {}   /* v599 — 좌우로 쓸어 장면 넘기기 */
-  try { helloTv(); } catch (eTV) {}   /* v600 — 첫 장면의 영상도 바로 켠다 */
-  helloFit();
-  if (!rot.onclick) rot.onclick = helloTap;   /* 카드를 누르면 레키와 바로 음성 대화 */
-  if (helloTimer) return;
-  helloTimer = setTimeout(helloTick, helloDelay());
-}
-
-function helloStop() {
-  if (helloTimer) { clearTimeout(helloTimer); helloTimer = 0; }
-}
-
-/* v560 — 첫 화면 인사 카드(레키)를 누르면 바로 음성 대화로 들어간다.
-   앱의 기존 음성 진입(startListening → rkRtStart)을 그대로 쓰므로 마이크·모드 처리가 같다. */
-function helloTap(ev) {
-  try { if (ev && ev.preventDefault) ev.preventDefault(); if (ev && ev.stopPropagation) ev.stopPropagation(); } catch (e0) {}
-  /* v599 — 좌우로 쓸어 넘긴 직후의 click 은 무시한다(쓸었는데 그 기능이 열리면 안 된다) */
-  try {
-    var rot0 = helloRot();
-    if (rot0 && rot0.__swipedAt && (Date.now() - rot0.__swipedAt) < 600) return;
-  } catch (eSw0) {}
-  /* v579 — 메뉴 슬라이드가 떠 있으면 그 기능을 바로 연다(기본 3장면은 음성 대화) */
-  try {
-    var rot = helloRot();
-    var pane = rot ? rot.querySelectorAll('.hello-pane')[helloIdx] : null;
-    var act = pane ? pane.getAttribute('data-act') : '';
-    if (act && rkHelloRun(act)) {
-      helloStop();
-      /* 그 창을 보고 돌아오면 다시 메뉴 순환을 이어간다(카드가 한 장면에 멈춰 있지 않게) */
-      setTimeout(function () {
-        try { if (!document.hidden && !document.body.classList.contains('chatting')) helloStart(); } catch (eRS) {}
-      }, 18000);
-      return;
-    }
-  } catch (eA) {}
-  helloStop();
-  try { if (typeof startListening === 'function') { startListening(); return; } } catch (e1) {}
-  try { var b = document.getElementById('rk-talk-bar'); if (b) b.click(); } catch (e2) {}
-}
-
-/* 화면이 가려지면 장면 넘김을 멈추고, 돌아오면 다시 넘긴다 */
-document.addEventListener('visibilitychange', function () {
-  try {
-    if (document.hidden) { helloStop(); return; }
-    var rot = helloRot();
-    if (!rot || !rot.getClientRects().length) return;                  /* 대화·모드 창에 가려 보이지 않으면 그대로 */
-    if (document.body.classList.contains('chatting')) return;
-    helloStart();
-  } catch (e) {}
-});
-
-window.addEventListener('resize', function () {
-  if (helloResizeT) clearTimeout(helloResizeT);
-  helloResizeT = setTimeout(function () { helloFit(); }, 120);
-});
-
-(function helloInit() {
-  helloStart();
-  helloFitLater();
-  try {
-    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
-      document.fonts.ready.then(function () { helloFit(); helloFitLater(); }).catch(function () {});
-    }
-  } catch (e) {}
-  var inp = document.getElementById('v-input');
-  if (inp) {
-    inp.addEventListener('focus', helloStop);
-    inp.addEventListener('input', helloStop);
-  }
-})();
-
-/* 모든 말풍선을 지웠을 때 — 첫 화면(인사말 카드) 상태로 되돌린다.
-   대화 중 숨겨 두었던 카드가 있으면 그것을 다시 쓰고( 삭제 버튼 없음), 없을 때만 새로 만든다. */
-function restoreHelloBubble(log) {
-  var hello = log.querySelector('.bub.ai.hello');
-  if (!hello) {
-    hello = document.createElement('div');
-    hello.className = 'bub ai hello';
-    hello.innerHTML = HELLO_HTML;
-    log.appendChild(hello);
-  }
-  helloStart();
-  try { helloFit(); } catch (e) {}
-  document.body.classList.remove('chatting');
-  document.body.classList.remove('typing');
-  document.body.classList.remove('details-open');
-  try { window.speechSynthesis.cancel(); } catch (e) {}
-  try { if (listening || recog) stopListening(); } catch (e) {}
-  resetSpeakButtons();
-}
-
-/* 서로게이트 쌍(이모지 등)을 반토막 내지 않는 자를 위치로 맞춘다 */
-function typeCut(s, i) {
-  if (i <= 0) return 0;
-  if (i >= s.length) return s.length;
-  var c = s.charCodeAt(i - 1), n = s.charCodeAt(i);
-  if (c >= 0xD800 && c <= 0xDBFF && n >= 0xDC00 && n <= 0xDFFF) return i + 1;
-  return i;
-}
-
-/* 진행 중인 타이핑을 즉시 끝낸다 — 새 질문이 오거나 말풍선이 밀려날 때 */
-/* 본 답변과 꼬리 안내(LIFE_TAIL) 사이에 구분선을 넣는다 — 타이핑이 끝난 뒤 한 번 */
-function clearTailDivider(bub) {
-  if (!bub) return;
-  var d = bub.querySelectorAll('.bub-divider, .bub-tail'), i;
-  for (i = 0; i < d.length; i++) if (d[i].parentNode) d[i].parentNode.removeChild(d[i]);
-}
-function applyTailDivider(bub) {
-  if (!bub || !bub._fullText || bub.querySelector('.bub-divider')) return;
-  var full = String(bub._fullText);
-  var mark = '자동차 관련 업무 처리를 안내해 드릴까요?';   /* LIFE_TAIL 첫 문장 — 문단 여백이 달라도 찾는다 */
-  var at = full.lastIndexOf(mark);
-  if (at <= 0) return;
-  var body = full.slice(0, at).replace(/\s+$/, '');
-  var tail = full.slice(at).replace(/\n{2,}/g, '\n');
-  if (!body.trim() || !tail.trim()) return;
-  var tx = bub.querySelector('.bub-tx');
-  if (!tx || bub.querySelector('.bub-tail')) return;
-  tx.textContent = body;
-  var line = document.createElement('div');
-  line.className = 'bub-divider';
-  line.setAttribute('aria-hidden', 'true');
-  var t = document.createElement('div');
-  t.className = 'bub-tail';
-  t.textContent = tail;
-  bub.insertBefore(line, tx.nextSibling);
-  bub.insertBefore(t, line.nextSibling);
-}
-
-function finishAiTyping() {
-  var _rkTyB = typeState && typeState.bub;
-  var st = typeState;
-  if (!st) return;
-  typeState = null;
-  try { clearTimeout(st.timer); } catch (e) {}
-  if (st.tx) st.tx.textContent = st.full;
-  applyTailDivider(st.bub);
-  if (st.cur && st.cur.parentNode) st.cur.parentNode.removeChild(st.cur);
-  if (st.bub) {
-    st.bub.classList.remove('typing');
-    st.bub.classList.add('typed');
-    try { st.bub.removeAttribute('aria-busy'); } catch (e) {}
-  }
-  var orb = document.getElementById('orb');
-  if (orb) orb.classList.remove('writing');
-  if (st.log && st.bub) scrollBubIntoRead(st.log, st.bub);
-}
-
-function startAiTyping(bub, full, log) {
-  finishAiTyping();                 /* 이전 답변이 아직 써지는 중이면 먼저 마저 완성한다 */
-  clearTailDivider(bub);
-  var tx = document.createElement('span');
-  tx.className = 'bub-tx';
-  var cur = document.createElement('span');
-  cur.className = 'bub-cursor';
-  cur.setAttribute('aria-hidden', 'true');
-  cur.textContent = '▍';
-  bub.appendChild(tx);
-  bub.appendChild(cur);
-  bub.classList.add('typing');
-  bub.setAttribute('aria-busy', 'true');
-  var len = full.length;
-  var reduce = false;
-  try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
-  var st = {bub: bub, tx: tx, cur: cur, full: full, log: log, timer: null};
-  typeState = st;
-  /* 2~4자씩 12ms 간격 — 200~300자 답변은 약 0.9초, 아주 긴 상세 안내도 1초 안팎에 끝난다.
-     (한 번에 쓰는 글자 수만 늘려 아주 긴 답변도 같은 시간 안에 마치게) */
-  var step = Math.max(2, Math.min(18, Math.ceil(len / 85)));
-  var i = 0;
-  if (reduce || !len) { finishAiTyping(); return; }
-  var orb = document.getElementById('orb');
-  if (orb) orb.classList.add('writing');
-  function tick() {
-    if (typeState !== st) return;
-    if (!bub.parentNode) { typeState = null; return; }   /* 말풍선이 정리됐으면 중단 */
-    i = typeCut(full, i + step);
-    if (i >= len) { tx.textContent = full; finishAiTyping(); return; }
-    tx.textContent = full.slice(0, i);
-    scrollBubIntoRead(log, bub);   /* 첫 줄이 위로 날아가지 않게 매 글자마다 위치를 잡는다 */
-    st.timer = setTimeout(tick, 12);
-  }
-  st.timer = setTimeout(tick, 12);
-}
-
-/* ══ v51(#25633 · #25645 · #25656 · #25663) 말풍선 하단 액션 박스 ══
-   · '확인하고 있어요 | 잠시만 기다려 주세요' 로딩 안내에는 버튼을 붙이지 않는다.
-   · 액션 박스(차량정보입력 | 상황실전송 | 공유 | 복사 | 이미지저장 | 음성듣기 | 대표번호)는
-     가장 마지막 봇 답변에만 보이고, 이전 답변 것은 숨긴다. 지우지 않고 display만 바꾸므로
-     마지막 말풍선을 로 지우면 그 앞 답변의 박스가 다시 보인다. */
-function rkIsLoadingText(t) {
-  var s = String(t || '').trim();
-  if (!s || s.length > 70) return false;
-  return /(?:확인하고\s*있(?:어요|습니다)|잠시만\s*기다려\s*주세요|불러오고\s*있)/.test(s);
-}
-function refreshLastBotActions() {
-  var log = document.getElementById('v-log');
-  if (!log) return;
-  var bubs = log.querySelectorAll('.bub.ai');
-  var last = null;
-  for (var i = 0; i < bubs.length; i++) {
-    if (bubs[i].querySelector('.bub-acts')) last = bubs[i];
-  }
-  for (var k = 0; k < bubs.length; k++) {
-    var rows = bubs[k].querySelectorAll('.bub-acts');
-    var on = (bubs[k] === last);          /* 말풍선 하나에 버튼 줄이 둘일 수도 있다 — 함께 처리 */
-    for (var j = 0; j < rows.length; j++) {
-      if (on) {
-        rows[j].classList.remove('acts-old');
-        rows[j].style.display = '';
-        rows[j].setAttribute('aria-hidden', 'false');
-      } else {
-        rows[j].classList.add('acts-old');
-        rows[j].style.display = 'none';
-        rows[j].setAttribute('aria-hidden', 'true');
-      }
-    }
-  }
-}
-
-function addBub(kind, text) {
-  var log = document.getElementById('v-log');
-  if (!log) return null;
-  var d = document.createElement('div');
-  d.className = 'bub ' + kind;
-  var loading = (kind === 'ai') && rkIsLoadingText(text);
-  var full = '';
-  if (kind === 'ai') {
-    /* 자동차 관련 문의의 답변에는 현장 출동 접수 안내 한 줄과 차량 정보 입력 막대를 붙인다
-       (로딩 안내에는 붙이지 않고, 진짜 답변이 나올 때 붙인다) */
-    if (!loading && rkVehLeft > 0 && String(text == null ? '' : text).trim()) {
-      rkVehLeft = 0;
-      d._veh = 1;
-      text = String(text).replace(/\s+$/, '') + '\n\n' + VEH_LINE;
-      window._vehAt = Date.now();
-    }
-    /* v344 — 도구 결과로 넘길 답변. '확인하고 있습니다' 로딩이면 실제 답이 올 때까지 기다린다 */
-    try {
-      if (typeof rkRtCap !== 'undefined' && rkRtCap) {
-        if (loading) window._rkRtPending = 1;
-        else { window._rkRtPending = 0; rkRtCapAdd(text); }
-      }
-    } catch (eCap) {}
-    full = paraFormat(text);
-    d._fullText = full;                 /* 완성 원문 — 읽기 | 문자 | 복사 | 재안내가 쓰는 원본 */
-    rememberAiReply(full);
-    /* v76 — AI 두뇌가 앞선 답변까지 기억하고 이어 갈 수 있게 대화에 남긴다(로딩 안내는 뺀다) */
-    if (!loading) { try { if (typeof rkAiHistPush === 'function') rkAiHistPush('assistant', text); } catch (eAh76) {} }
-  } else {
-    d.textContent = text;
-  }
-  appendBubX(d);                      /* 말풍선 오른쪽 위 개별 삭제() */
-  if (loading) { d._loading = 1; d.classList.add('bub-loading'); }
-  /* v548 — 짧은 말풍선(현재위치 등)은 위아래 여백을 줄여 균형 있게 */
-  try {
-    var _plainTxt = (kind === 'ai') ? '' : String(text == null ? '' : text).trim();
-    if (_plainTxt && _plainTxt.length <= 14 && !d.querySelector('img,iframe,.rk-route-map,.bub-map')) d.classList.add('rk-short');
-  } catch (eSh) {}
-  log.appendChild(d);
-  try { rkQHit(); } catch (e) {}        /* v62 — 새 말풍선이 오면 자동 접기 타이머를 처음부터 */
-  while (log.children.length > 14) {
-    if (typeState && typeState.bub === log.firstChild) finishAiTyping();
-    log.removeChild(log.firstChild);
-  }
-  if (kind === 'ai' && !loading) {
-    if (String(text || '').trim()) {
-      startAiTyping(d, full, log);       /* 타자기 자막 */
-      addListenActionLater(d);           /* 답변은 조용히 —  원할 때만 읽기(맨 오른쪽) */
-    }
-  } else if (loading) {
-    /* 로딩 안내는 타자기 없이 그대로 보여 주고, 버튼은 붙이지 않는다 */
-    var ltx = document.createElement('span');
-    ltx.className = 'bub-tx';
-    ltx.textContent = full;
-    d.insertBefore(ltx, d.firstChild);
-    d.classList.add('typed');
-  }
-  if (d._veh) addVehicleIntake(d);   /* 차량 정보 입력(현장 출동 접수) 막대 + 공유 | 상황실전송 | 복사 */
-  /* v44(#23737) — 모든 AI 답변에 ' 이미지 저장' (3등분 줄이 있으면 그 안에) */
-  if (d._veh || (kind === 'ai' && !loading && String(text == null ? '' : text).trim())) appendSaveImgAction(d); rkMoveTsBottom(d);
-  try { refreshLastBotActions(); } catch (e) {}
-  try { if (typeof rkMoveTsBottom === 'function') rkMoveTsBottom(d); } catch (eTsD) {}
-  /* v77 — 자막으로 답한 뒤 '음성으로 실행'이 꺼져 있으면 한 번 '서로 대화할까요?' 하고 물어본다 */
-  try { if (kind === 'ai' && !loading && !(typeof rkRtActive !== 'undefined' && rkRtActive) && String(text == null ? '' : text).trim()) rkChatAskSchedule(); } catch (eCA) {}
-  /* v180·v181 — 무음/텍스트 대화 중에도 음성이 가능해지면 말로 할 수 있다고 작은 글씨 팝업으로 조용히 안내하고, 떠 있는 동안 '네/응/그래' 들으면 음성 전환 */
-  try {
-    if (kind === 'ai' && !loading && !rkHfOn && !(typeof rkRtActive !== 'undefined' && rkRtActive) && !d.classList.contains('hello')
-        && (!window._rkVoiceHintAt || Date.now() - window._rkVoiceHintAt > 120000)
-        && ((typeof rkQuietMeetingUntil !== 'undefined' && Date.now() < rkQuietMeetingUntil) || rkChatAskAsked)) {
-      window._rkVoiceHintAt = Date.now();
-      setTimeout(function () {
-        try {
-          if (rkHfOn || rkChatAskWait || (typeof listening !== 'undefined' && listening)) return;
-          setToast(' 음성이 가능해지면 “네”라고 말씀하거나 위 버튼을 눌러 주세요.');
-          if (typeof rkStandbyListen === 'function' && typeof rkStandbyStop === 'function') {
-            rkQuietMeetingUntil = 0;
-            rkStandbyEndAt = Date.now() + 6500;
-            rkStandbyListen();
-            setTimeout(function () {
-              try { if (!rkHfOn && Date.now() >= rkStandbyEndAt) rkStandbyStop(); } catch (eS) {}
-            }, 6700);
-          }
-        } catch (eT) {}
-      }, 1600);
-    }
-  } catch (eVH) {}
-  /* v168·v171 — 첫 화면이 아닌 대화·안내 상황에서는 영상 탭을 무조건 숨기고 화면을 확장한다 */
-  try {
-    if (String(kind || '').indexOf('hello') < 0 && !d.classList.contains('hello')) {
-      document.body.classList.remove('stage-forced');
-      document.body.classList.add('chatting');
-      if (typeof rkEnterChat === 'function') rkEnterChat(false);
-    }
-  } catch (eEC) {}
-  /* v532 — 이번 질문이 가사·노래·뮤비면 답변 아래에 '네이버 · 유튜브로 연결해 드릴까요?' 안내와 버튼을 붙인다 */
-  try { if (kind === 'ai' && !loading && String(text == null ? '' : text).trim()) rkMusicOfferOn(d, text); } catch (eMus532) {}
-  scrollBubIntoRead(log, d);
-  return d;
-}
-
-/* 이번 질문의 답변에 차량 정보 입력 막대를 붙일지 (1이면 다음 AI 답변 하나에만) */
-var rkVehLeft = 0;
-var rkLastDetailPrev = null;   /* v44(#23956) — '자세히 알려줘'에 쓸 직전 답변의 상세 */
-
-/* ── 말풍선 ' 음성으로 듣기' ──
-   답변은 기본으로 조용히 보여 주고, 고객이 이 버튼을 누를 때만 그 말풍선을 읽는다.
-   읽는 동안 버튼은 ' 음성 멈추기'로 바뀌고, 다시 누르면 즉시 멈춘다. */
-function bubbleSpeechText(bub) {
-  if (!bub) return '';
-  if (bub._fullText != null) return String(bub._fullText).replace(/\s+/g, ' ').trim();   /* 타이핑 중에도 완성 원문 */
-  var clone = bub.cloneNode(true);
-  var kill = clone.querySelectorAll('.bub-acts, .bub-map, .ph-strip, .bub-sms, .bub-x');
-  for (var i = 0; i < kill.length; i++) if (kill[i].parentNode) kill[i].parentNode.removeChild(kill[i]);
-  return String(clone.textContent || '').replace(/\s+/g, ' ').trim();
-}
-function resetSpeakButtons() {
-  var bs = document.querySelectorAll('.bub-act.speak');
-  for (var i = 0; i < bs.length; i++) {
-    if (bs[i].getAttribute('data-on') === '1') {
-      bs[i].setAttribute('data-on', '0');
-      bs[i].textContent = speakLabels(bs[i].parentNode).idle;
-    }
-  }
-}
-/* 3등분 한 줄(공유 | 내용 복사 | 음성 듣기)에 들어가면 버튼이 좁아 짧은 문구를 쓴다 */
-function speakLabels(host) {
-  /* v44(#23934) — 어디서든 같은 문구: ' 음성으로 듣기' (3등분 줄도 이제 한 줄을 다 쓴다) */
-  return {idle: ' 음성으로 듣기', busy: ' 음성 멈추기'};
-}
-/* v538(#66708) — 말풍선마다 붙던 [ 이미지 저장] · [ 음성으로 듣기] 는 걷었다.
-   상단 바의  음성으로 듣기(rk-tts-chip)와 계산서·동의서·가사/유튜브·네이버 연결 같은
-   기능성 버튼은 그대로 둔다. 다시 쓰고 싶으면 이 값을 false 로 바꾸면 된다. */
-var RK_BUB_UTIL_OFF = true;
-
-function addListenAction(bub, text) {
-  if (!bub) return null;
-  if (RK_BUB_UTIL_OFF) return null;          /* v538(#66708) — 말풍선 음성 듣기 버튼 없음 */
-
-  var row = bub.querySelector('.bub-acts');
-  if (!row) { row = document.createElement('div'); row.className = 'bub-acts'; bub.appendChild(row); }
-  var host = row.querySelector('.vh-trio') || row;   /* 3등분 줄이 있으면 그 오른쪽 끝으로 */
-  var L = speakLabels(host);
-  var b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'bub-act speak';
-  b.setAttribute('data-on', '0');
-  b.textContent = L.idle;
-  b.onclick = function () {
-    if (b.getAttribute('data-on') === '1') {   /* 읽는 중 → 즉시 멈춤 */
-      stopSpeaking();
-      b.setAttribute('data-on', '0');
-      b.textContent = L.idle;
-      return;
-    }
-    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
-      b.textContent = '이 브라우저는 음성 재생을 지원하지 않아요';
-      setTimeout(function () { b.textContent = L.idle; }, 2000);
-      return;
-    }
-    resetSpeakButtons();
-    b.setAttribute('data-on', '1');
-    b.textContent = L.busy;
-    try { rkSpeakMark(20000); } catch (eKm1) {}   /* v518 — 말풍선 읽기 버튼도 허용 */
-    var msg = (text == null ? bubbleSpeechText(bub) : String(text));
-    speak(msg, null, function () {   /* 끝까지 다 읽으면 버튼 원복 */
-      if (b.getAttribute('data-on') === '1') {
-        b.setAttribute('data-on', '0');
-        b.textContent = L.idle;
-      }
-    });
-  };
-  host.appendChild(b);
-  return b;
 }
 
 /* 다른 액션 버튼(자세히 | 문자 | 복사)이 먼저 붙은 뒤  버튼을 맨 끝(오른쪽)에 붙인다 */
@@ -37049,6 +36587,7 @@ function rkRtStart() {
                 try { rkRtAiSpokenPush(at); } catch (eSp0) {}
                 try { window._rkAiLastText = at; rkRtEchoLock(700); } catch (eLk9) {}   /* v538 — 말이 끝난 뒤 0.7초까지 잠금 */
                 setRtSub('[ai] ' + at);
+                try { if (window.rkCapFinish) rkCapFinish(at); } catch (eCF2) {}
                 /* v565 — 자막만 뜨고 소리가 안 나오면 같은 문장을 TTS 로 즉시 읽어 준다 */
                 try { if (rkRtAudioBroken()) rkVoiceSpeakFallback(at); } catch (eVf) {}
                 try { if (window.rkVsSuggest) rkVsSuggest(at); } catch (eVsS) {}   /* v547 — 필요할 때만 뜨는 정보 칩 */
@@ -79439,6 +78978,7 @@ body.rk-vmini-on #v-log { padding-bottom: 62px; }
     <span class="vs-roof-splash" aria-hidden="true"><i></i></span>
     <!-- v601 — 눈이 오면 보닛·앞범퍼에 눈이 쌓이고, 비가 오면 차체·바퀴에 빗방울이 맺힌다 -->
     <span class="vs-bonnet-cap" aria-hidden="true"><i></i></span>
+    <span class="vs-cab-cap" aria-hidden="true"><i></i></span>
     <span class="vs-body-wet" aria-hidden="true"><i></i></span>
     </span>
     </span>
@@ -89346,112 +88886,6 @@ if (typeof _tipSend === 'function') {
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── ① 작은 티비 ─────────────────────────────────────────────────────────── */
-.bub.ai.hello .hello-rot {
-  position: relative; display: grid; width: 100%;
-  grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
-  column-gap: 8px; align-items: center;
-  height: var(--hello-h, auto); transition: none;
-}
-.bub.ai.hello .hello-tv {
-  grid-column: 1; grid-row: 1; position: relative; width: 100%; box-sizing: border-box;
-  align-self: center; padding: 3px 3px 5px; border-radius: 11px;
-  background-image: linear-gradient(155deg, #3d4855 0%, #1d2530 44%, #0a0f16 100%);
-  box-shadow: 0 8px 16px rgba(2, 20, 40, .26), 0 2px 5px rgba(2, 20, 40, .22),
-              inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -2px 3px rgba(0, 0, 0, .5);
-}
-.bub.ai.hello .hello-tv::after {
-  content: ''; position: absolute; inset: 0; border-radius: 11px; pointer-events: none;
-  border: 1px solid rgba(255, 255, 255, .13);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0) 44%);
-}
-.bub.ai.hello .hello-tv-bar {
-  position: relative; z-index: 2; display: flex; align-items: center; gap: 3px;
-  height: 8px; margin: 0 2px 2px;
-}
-.bub.ai.hello .hello-tv-bar .htv-lamp {
-  flex: 0 0 auto; width: 4px; height: 4px; border-radius: 50%;
-  background-image: radial-gradient(circle at 35% 30%, #fde68a, #f59e0b 58%, #b45309);
-  box-shadow: 0 0 5px 1px rgba(245, 158, 11, .8);
-  animation: htvLamp 1.7s ease-in-out infinite;
-}
-@keyframes htvLamp { 0%, 100% { opacity: .42; } 50% { opacity: 1; } }
-.bub.ai.hello .hello-tv-bar b {
-  font-size: 6px; line-height: 1; letter-spacing: .55px; font-weight: 900; color: #aebfd2;
-}
-.bub.ai.hello .hello-tv-bar .htv-live {
-  margin-left: auto; font-style: normal; font-size: 6px; line-height: 1;
-  letter-spacing: .5px; font-weight: 900; color: #fca5a5;
-  text-shadow: 0 0 5px rgba(248, 113, 113, .7);
-}
-.bub.ai.hello .hello-tv-scr {
-  position: relative; display: block; width: 100%; aspect-ratio: 16 / 9;
-  overflow: hidden; border-radius: 6px; background-color: #0a1424;
-  background-image: radial-gradient(circle at 50% 62%, #16305e 0%, #0a1526 52%, #05080f 100%);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .62), inset 0 0 12px rgba(56, 189, 248, .10);
-}
-@supports not (aspect-ratio: 16 / 9) {
-  .bub.ai.hello .hello-tv-scr { height: 0; padding-bottom: 56.25%; }
-}
-.bub.ai.hello .hello-tv-vid {
-  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
-  object-fit: cover; background: transparent;
-}
-.bub.ai.hello .hello-tv-glare {
-  position: absolute; inset: 0; pointer-events: none;
-  background-image:
-    linear-gradient(118deg, rgba(255, 255, 255, .17) 0%, rgba(255, 255, 255, 0) 34%),
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, .085) 0, rgba(0, 0, 0, .085) 1px, rgba(0, 0, 0, 0) 1px, rgba(0, 0, 0, 0) 3px);
-}
-/* 오른쪽 글 — 제목 · 키워드 칩 · 한 줄 설명 */
-.bub.ai.hello .hello-pane { grid-column: 2; grid-row: 1; padding: 0 0 0 1px; text-align: left; }
-.bub.ai.hello .hello-pane.tv {
-  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
-}
-.bub.ai.hello .hello-tv-ttl {
-  display: block; max-width: 100%; padding-right: 28px;
-  font-size: clamp(12.5px, 3.55vw, 15px); font-weight: 900; letter-spacing: -.55px;
-  line-height: 1.2; color: #0f172a; word-break: keep-all;
-}
-.bub.ai.hello .hello-pane.mnu.on .hello-tv-ttl { color: #0c4a6e; }
-.bub.ai.hello .hello-tv-kw {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 3px;
-  margin-top: 2px; max-width: 100%;
-}
-.bub.ai.hello .hello-tv-kw span {
-  display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px;
-  border: 1px solid #bae6fd; background-image: linear-gradient(#f0f9ff, #e0f2fe);
-  color: #0369a1; font-size: 8.4px; font-weight: 900; letter-spacing: -.25px;
-  line-height: 1.45; white-space: nowrap;
-}
-.bub.ai.hello .hello-tv-sub {
-  display: block; max-width: 100%; margin-top: 2px;
-  font-size: 9.4px; font-weight: 700; letter-spacing: -.25px; line-height: 1.32;
-  color: #475569; word-break: keep-all;
-}
-.bub.ai.hello .hello-tv-sub.hello-wave-tx {
-  background-image: linear-gradient(90deg, #1e3a8a, #0284c7, #e11d48, #8b5cf6, #1e3a8a);
-  background-size: 220% 100%;
-  -webkit-background-clip: text; background-clip: text;
-  color: transparent; -webkit-text-fill-color: transparent;
-  font-weight: 900; animation: htvShimmer 5.4s linear infinite;
-}
-@keyframes htvShimmer { 0% { background-position: 0% 50%; } 100% { background-position: 220% 50%; } }
-/* 태블릿·PC — 화면이 넓으면 스크린은 조금 줄이고 글씨를 키워 오른쪽이 비지 않게 */
-@media (min-width: 700px) {
-  .bub.ai.hello .hello-rot { grid-template-columns: minmax(0, 38%) minmax(0, 1fr); column-gap: 14px; }
-  .bub.ai.hello .hello-tv-ttl { font-size: 18px; padding-right: 32px; }
-  .bub.ai.hello .hello-tv-kw { margin-top: 4px; gap: 4px; }
-  .bub.ai.hello .hello-tv-kw span { font-size: 10.5px; padding: 2px 9px; }
-  .bub.ai.hello .hello-tv-sub { margin-top: 4px; font-size: 12.5px; }
-  .bub.ai.hello .hello-tv-bar { height: 10px; }
-  .bub.ai.hello .hello-tv-bar b, .bub.ai.hello .hello-tv-bar .htv-live { font-size: 7px; }
-}
-@media (min-width: 900px) {
-  .bub.ai.hello .hello-tv-ttl { font-size: 20px; }
-  .bub.ai.hello .hello-tv-kw span { font-size: 11.5px; }
-  .bub.ai.hello .hello-tv-sub { font-size: 14px; }
-}
-
 /* ── ② 대화방 물음표 배지 — 레키와 무관하게 오른쪽 위 하늘에 고정 ────────────── */
 #rk-vs .vs-mid { position: relative; }
 #rk-vs .vs-mid > .vs-hero-q {
@@ -89483,10 +88917,6 @@ if (typeof _tipSend === 'function') {
     width: 40px !important; height: 40px !important;
     top: -2px !important; right: -2px !important;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bub.ai.hello .hello-tv-bar .htv-lamp,
-  .bub.ai.hello .hello-tv-sub.hello-wave-tx { animation: none !important; }
 }
 </style>
 <script>
@@ -92247,6 +91677,221 @@ if (typeof _tipSend === 'function') {
   };
 })();
 </script>
+<script id="rk-v602-caption-script">
+/* v602 — 예전 타자기 함수 이름(finishAiTyping)이 지워져 undefined 로 남아 있던 것 보충
+   (대화방을 닫거나 화면을 정리할 때 불려 페이지 오류가 났다) */
+try {
+  if (typeof window.finishAiTyping !== 'function') {
+    window.finishAiTyping = function () {
+      try { if (window.rkCapFinish && window._rkAiLastText) rkCapFinish(window._rkAiLastText); } catch (e0) {}
+      try { window.typeState = null; } catch (e1) {}
+      return false;
+    };
+  }
+} catch (eFAT) {}
+
+/* v602 — 영상 전환 중 생기는 무해한 재생 중단(AbortError: play() interrupted)은
+   페이지 오류로 남기지 않는다(첫 화면 영상·광고 영상이 장면을 바꿀 때 흔히 난다) */
+try {
+  window.addEventListener('unhandledrejection', function (ev) {
+    try {
+      var r = ev && ev.reason;
+      var nm = r && r.name ? String(r.name) : '';
+      var msg = r && r.message ? String(r.message) : String(r || '');
+      if (nm === 'AbortError' || /play\(\) request was interrupted|The play\(\) request/i.test(msg)) {
+        if (ev.preventDefault) ev.preventDefault();
+      }
+    } catch (e0) {}
+  });
+} catch (e1) {}
+
+/* v602 — 사용탭에서 「손안의 TV」 채널을 바로 열어 준다 */
+window.rkGuideOpenTv = function (n) {
+  try { if (typeof closeGuideSheet === 'function') closeGuideSheet(); } catch (e0) {}
+  try { if (window.rkVsOpen) window.rkVsOpen(); } catch (e1) {}
+  setTimeout(function () {
+    try {
+      var k = parseInt(n, 10) || 0;
+      if (k === 2 && window.rkTvOpen) { window.rkTvOpen('cam'); return; }
+      if (k && window.rkTvChannel) { window.rkTvChannel(k, true); return; }
+      if (window.rkTvPage) window.rkTvPage(1);
+    } catch (e2) {}
+  }, 220);
+};
+
+/* ══ v602 (#89601·#89612·#89623) — 자막 즉시 반응 + 말하는 속도에 맞춰 순서대로 찍히는 자막 ══
+   ① 사용자 발화 자막([me])은 받는 즉시 그대로 (지연·스로틀 없음)
+   ② 레키 답변 자막([ai])은 받은 글자보다 조금 뒤에서, 말이 나가는 속도에 맞춰 한 글자씩 찍는다
+      — 글만 먼저 다 나가거나, 음성보다 글이 앞서 나가지 않게
+   ③ 발화가 끝나거나 글이 전송되면 0ms 로 '생각 중…' 상태가 먼저 뜬다
+   ④ 손안의 티비앱(4채널·16채널) 어느 페이지에서도 보이는 한 줄 자막 + 빠른 글 입력 */
+(function () {
+  'use strict';
+  var CAP = { full: '', shown: 0, lastGrow: 0, lastN: 0, timer: 0, final: 0, started: 0 };
+
+  function nowMs() { return Date.now(); }
+
+  function tick() {
+    var full = CAP.full;
+    if (!full) { if (CAP.timer) { clearInterval(CAP.timer); CAP.timer = 0; } return; }
+    var t = nowMs();
+    var quiet = t - (CAP.lastGrow || t);
+    /* 말이 끝난 뒤(또는 글이 다 온 뒤) 0.45초가 지나면 남은 글자를 마저 찍는다 */
+    var goal = (CAP.final || quiet > 450) ? full.length : Math.max(0, full.length - 6);
+    if (CAP.shown >= full.length) { if (CAP.timer) { clearInterval(CAP.timer); CAP.timer = 0; } return; }
+    /* 기본 속도: 사람이 말하는 속도(초당 13~22자). 많이 밀리면 따라잡기 */
+    var rate = Math.max(13, Math.min(30, full.length / 2.6));
+    if (full.length - CAP.shown > 45) rate = 90;
+    else if (full.length - CAP.shown > 18) rate = 34;
+    CAP.shown = Math.min(goal, CAP.shown + rate * 0.05);
+    var n = Math.floor(CAP.shown);
+    if (n > CAP.lastN) {
+      CAP.lastN = n;
+      var part = full.slice(0, n);
+      try { window._rkCapFromTick = 1; if (window.rkVsSub) window.rkVsSub('[ai] ' + part); } catch (e0) {}
+      try { paintQuick('ai', part); } catch (e1) {}
+    }
+  }
+
+  /* 받은 전체 글을 '지금 찍을 부분'으로 잘라 준다(호출한 쪽이 그 부분을 자막에 넣는다) */
+  window.rkCapPace = function (full) {
+    full = String(full == null ? '' : full);
+    if (!full) return '';
+    if (!CAP.started) { CAP.started = 1; }
+    var same = CAP.full && full.indexOf(CAP.full.slice(0, Math.min(10, CAP.full.length))) === 0;
+    if (!same || full.length < CAP.full.length) { CAP.shown = 0; CAP.lastN = 0; }
+    CAP.full = full;
+    CAP.lastGrow = nowMs();
+    CAP.final = 0;
+    if (!CAP.timer) CAP.timer = setInterval(tick, 50);
+    return full.slice(0, Math.max(1, Math.floor(CAP.shown)));
+  };
+  /* 답변이 끝났을 때 — 남은 글자를 빠르게 마저 찍는다 */
+  window.rkCapFinish = function (full) {
+    full = String(full == null ? '' : full);
+    if (!full) return;
+    CAP.full = full;
+    CAP.final = 1;
+    CAP.lastGrow = 0;
+    if (!CAP.timer) CAP.timer = setInterval(tick, 50);
+  };
+  window.rkCapReset = function () {
+    CAP.full = ''; CAP.shown = 0; CAP.lastN = 0; CAP.final = 0;
+    if (CAP.timer) { clearInterval(CAP.timer); CAP.timer = 0; }
+  };
+
+  /* ── 한 줄 자막 + 빠른 글 입력 ─────────────────────────────────────────── */
+  var Q = { built: 0, el: null, cap: null, inp: null, hold: '' };
+
+  function paintQuick(who, text) {
+    if (!Q.cap) return;
+    var s = String(text == null ? '' : text).trim();
+    if (!s) return;
+    Q.cap.innerHTML = '<b class="q-' + (who === 'me' ? 'me' : 'ai') + '">' + (who === 'me' ? '나' : '레키') + '</b> '
+      + escQ(s.length > 180 ? '…' + s.slice(-180) : s);
+    /* 글이 길면 늘 최신 끝부분이 보이게 따라간다(자막이 흘러가는 느낌) */
+    try { Q.cap.scrollLeft = Q.cap.scrollWidth; } catch (e0) {}
+  }
+  function escQ(t) {
+    return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function thinkQuick(label) {
+    if (!Q.cap) return;
+    Q.cap.innerHTML = '<b class="q-wait">' + escQ(label || '생각 중') + '</b>'
+      + '<span class="q-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+  }
+  window.rkCapThink = thinkQuick;
+
+  function buildQuick() {
+    if (Q.built) return true;
+    var vs = document.getElementById('rk-vs');
+    if (!vs) return false;
+    var bar = document.createElement('div');
+    bar.id = 'vs-quick';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', '자막 — 말한 내용과 레키 답을 한 줄로 보고, 글로 바로 보내기');
+    bar.innerHTML = '<span class="qcap" id="vs-cap" aria-live="polite">말하면 여기에 자막이 바로 뜹니다</span>'
+      + '<input id="vs-qi" class="qin" type="text" autocomplete="off" enterkeyhint="send" placeholder="글로 바로 보내기" aria-label="빠른 자막 입력 — 엔터로 바로 실행">'
+      + '<button type="button" class="qsend" id="vs-qsend" aria-label="적은 글 바로 보내기">보내기</button>';
+    var dock = vs.querySelector('.vs-dock');
+    if (dock && dock.parentNode === vs) vs.insertBefore(bar, dock);
+    else vs.appendChild(bar);
+    Q.el = bar;
+    Q.cap = bar.querySelector('#vs-cap');
+    Q.inp = bar.querySelector('#vs-qi');
+    Q.built = 1;
+    Q.inp.addEventListener('keydown', function (ev) {
+      ev.stopPropagation();
+      if (ev.key === 'Enter') { ev.preventDefault(); sendQuick(); }
+    });
+    Q.inp.addEventListener('input', function () { if (Q.inp.value) paintQuick('me', Q.inp.value); });
+    bar.querySelector('#vs-qsend').addEventListener('click', sendQuick);
+    return true;
+  }
+
+  function sendQuick() {
+    if (!Q.inp) return;
+    var t = String(Q.inp.value || '').trim();
+    if (!t) return;
+    Q.inp.value = '';
+    paintQuick('me', t);
+    thinkQuick('생각 중');
+    /* 0.1초 직통 — 페이지·채널·카메라·서류 같은 확실한 명령은 모델을 거치지 않는다 */
+    try {
+      if (window.rkTvVoiceCmd && document.getElementById('rk-vs') && !document.getElementById('rk-vs').hidden) {
+        if (window.rkTvVoiceCmd(t)) return;
+      }
+    } catch (e0) {}
+    try {
+      if (typeof window.handleUser === 'function') { window.handleUser(t, false); return; }
+    } catch (e1) {}
+    try {
+      var main = document.getElementById('v-input');
+      if (main) main.value = t;
+      if (typeof window.submitVoiceForm === 'function') window.submitVoiceForm({ preventDefault: function () {} });
+    } catch (e2) {}
+  }
+  window.rkQuickSend = sendQuick;
+
+  /* 자막 흐름 — 앱의 자막 함수(rkVsSub)를 한 번만 감싼다 */
+  function wrapSub() {
+    var prev = window.rkVsSub;
+    if (typeof prev !== 'function' || prev._rk602) return;
+    window.rkVsSub = function (txt) {
+      var s = String(txt == null ? '' : txt);
+      var r;
+      try { r = prev.apply(this, arguments); } catch (e0) {}
+      try {
+        var m = s.match(/^\s*\[(\w+)\]\s*([\s\S]*)$/);
+        var kind = m ? m[1] : '';
+        var body = m ? m[2] : s;
+        if (kind === 'me') { paintQuick('me', body); }
+        else if (kind === 'ai') {
+          if (window._rkCapFromTick) { window._rkCapFromTick = 0; paintQuick('ai', body); }
+          else if (body && body.length > 16 && window.rkCapPace) {
+            /* 레키 답은 말이 나가는 속도에 맞춰 한 글자씩 — 글이 음성보다 앞서지 않게 */
+            paintQuick('ai', window.rkCapPace(body));
+          } else { paintQuick('ai', body); }
+        }
+        else if (kind === 'wait') { thinkQuick(body || '생각 중'); }
+        else if (kind === 'mic') { thinkQuick('듣고 있어요'); }
+      } catch (e1) {}
+      return r;
+    };
+    window.rkVsSub._rk602 = 1;
+  }
+
+  function boot() {
+    try { buildQuick(); } catch (e0) {}
+    try { wrapSub(); } catch (e1) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else setTimeout(boot, 0);
+  setTimeout(boot, 900);
+  setTimeout(function () { try { wrapSub(); } catch (e) {} }, 2500);
+  try { window.rkQuickBoot = boot; } catch (eW) {}
+})();
+</script>
 <style id="rk-v601-style">
 /* ═══════════════════════════════════════════════════════════════════════════
    v601 (#88971·#88997·#89041) — 손안의 티비앱
@@ -92644,6 +92289,273 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
 .vt-tier button em { white-space: nowrap; }
 .vt-cam-prevbar .vt-btn { white-space: nowrap; }
 .vt-tabs button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v602 (#89221·#89231·#89241·#89255·#89260·#89269·#89318·#89344·#89349·#89360)
+   — 폰 런처식 16채널(4페이지 × 4채널) + 렉카연대 시그니처 3버튼
+     · 위: 4페이지 묶음 탭 / 아래: 페이지 점 ● ○ ○ ○ / 좌우 스와이프
+     · 아래: ⊞ 4채널 · 레키 홈 엠블럼 · ↩ 뒤로 (폰 버튼만으로 전체 탐색)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 브랜드 슬로건 (TV 머리줄) ────────────────────────────────────────────── */
+#vs-brand {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 0 8px 4px; font-size: 9.8px; font-weight: 900; letter-spacing: -.25px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;
+}
+#vs-brand i { font-style: normal; color: #0284c7; opacity: .55; }
+#vs-brand span {
+  background-image: linear-gradient(90deg, #0c4a6e 0%, #0284c7 52%, #be185d 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+}
+#vs-brand em { font-style: normal; font-weight: 800; color: #0b3a53; opacity: .78; }
+#rk-vs[data-part="night"] #vs-brand em { color: #dbeafe; opacity: .82; }
+#rk-vs[data-part="night"] #vs-brand span { background-image: linear-gradient(90deg, #bae6fd 0%, #7dd3fc 52%, #fda4af 100%); }
+@media (max-width: 360px) { #vs-brand { font-size: 9px; padding-bottom: 3px; } }
+
+/* ── 위 페이지 탭 ─────────────────────────────────────────────────────────── */
+#vs-pages {
+  flex: 0 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px; padding: 0 8px 4px; box-sizing: border-box;
+}
+#vs-pages button {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  border: 1px solid rgba(2, 132, 199, .22); border-radius: 10px; cursor: pointer;
+  padding: 4px 2px 5px; font-family: inherit; font-size: 10px; font-weight: 900;
+  letter-spacing: -.4px; line-height: 1.12; color: #0b3a53;
+  background: rgba(255, 255, 255, .8); box-shadow: 0 1px 3px rgba(2, 40, 70, .07);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#vs-pages button b {
+  font-size: 8.5px; font-weight: 900; color: #0284c7; letter-spacing: 0;
+  background: rgba(56, 189, 248, .18); border-radius: 4px; padding: 0 3px; line-height: 1.3;
+}
+#vs-pages button[data-on="1"] {
+  color: #fff; border-color: transparent;
+  background-image: linear-gradient(180deg, #0ea5e9, #0369a1);
+  box-shadow: 0 3px 9px rgba(2, 40, 70, .2), inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+#vs-pages button[data-on="1"] b { color: #0369a1; background: rgba(255, 255, 255, .94); }
+#vs-pages button:active { transform: scale(.97); }
+@media (max-width: 380px) {
+  #vs-pages { gap: 3px; padding: 0 6px 3px; }
+  #vs-pages button { font-size: 9px; padding: 3px 1px 4px; border-radius: 9px; }
+}
+
+/* ── 아래 페이지 점 ● ○ ○ ○ ─────────────────────────────────────────────── */
+#vs-dots {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+  gap: 7px; padding: 2px 0 3px;
+}
+#vs-dots button {
+  width: 8px; height: 8px; padding: 0; border: none; border-radius: 50%; cursor: pointer;
+  background: rgba(2, 132, 199, .26); transition: width .18s ease, background-color .18s ease;
+}
+#vs-dots button[data-on="1"] {
+  width: 18px; border-radius: 5px;
+  background-image: linear-gradient(90deg, #38bdf8, #0369a1);
+}
+#rk-vs[data-part="night"] #vs-dots button { background: rgba(186, 230, 253, .35); }
+
+/* ── 손안의 티비앱 시그니처 3버튼 ─────────────────────────────────────────
+   ⊞ 4채널 (1→2→3→4 페이지 순환) · 레키 홈 엠블럼 · ↩ 뒤로
+   폰·PC 모두 엄지로 큼직하게 — 라벨은 버튼 아래 작게 */
+#rk-vs-nav {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+  gap: clamp(18px, 9vw, 42px);
+  padding: 7px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(2, 132, 199, .14);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .48), rgba(226, 244, 255, .92));
+  position: relative; z-index: 34;
+}
+#rk-vs[data-part="night"] #rk-vs-nav {
+  border-top-color: rgba(125, 211, 252, .22);
+  background-image: linear-gradient(180deg, rgba(10, 22, 38, .1), rgba(8, 17, 28, .82));
+}
+#rk-vs-nav .nvn {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  border: none; background: none; padding: 0; cursor: pointer; font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+#rk-vs-nav .nvn-ic {
+  display: flex; align-items: center; justify-content: center;
+  width: 46px; height: 46px; border-radius: 15px; color: #0369a1;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: inset 0 0 0 1.5px rgba(2, 132, 199, .24), 0 2px 7px rgba(2, 40, 70, .1);
+  transition: transform .12s ease, box-shadow .16s ease;
+}
+#rk-vs-nav .nvn-ic svg { width: 22px; height: 22px; }
+#rk-vs-nav .nvn-lb { font-size: 10px; font-weight: 900; letter-spacing: -.3px; color: #0b3a53; }
+#rk-vs-nav[data-part="night"] .nvn-lb { color: #dbeafe; }
+#rk-vs-nav .nvn:active .nvn-ic { transform: scale(.93); }
+#rk-vs-nav .nvn[data-on="1"] .nvn-ic {
+  color: #fff; background-image: linear-gradient(180deg, #0ea5e9, #0369a1);
+  box-shadow: 0 4px 12px rgba(2, 132, 199, .34), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+#rk-vs-nav .nvn[data-off="1"] .nvn-ic { opacity: .45; }
+/* 가운데 — 레키 홈 엠블럼(1599-4984 푯말을 든 레키) */
+#rk-vs-nav .nvn-home .nvn-ic {
+  width: 56px; height: 56px; border-radius: 50%; padding: 0; overflow: hidden;
+  background-image: radial-gradient(circle at 50% 30%, #ffffff 0%, #e0f2fe 62%, #bae6fd 100%);
+  box-shadow: inset 0 0 0 2px #38bdf8, 0 4px 14px rgba(2, 132, 199, .3);
+}
+#rk-vs-nav .nvn-home .nvn-ic img {
+  width: 46px; height: 46px; display: block; object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(2, 40, 70, .22));
+}
+#rk-vs-nav .nvn-home[data-on="1"] .nvn-ic {
+  background-image: radial-gradient(circle at 50% 30%, #ffffff 0%, #c7ecff 60%, #7dd3fc 100%);
+  box-shadow: inset 0 0 0 2.5px #0284c7, 0 5px 16px rgba(2, 132, 199, .38);
+}
+#rk-vs[data-part="night"] #rk-vs-nav .nvn-ic { background: rgba(226, 244, 255, .88); }
+
+/* ── 아직 안 켠 칸 · 닫은 칸 — 큰 타일 하나 ─────────────────────────────── */
+.vs-off {
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6px; padding: 10px 8px; text-align: center;
+}
+.vs-off b { font-size: 12px; font-weight: 900; color: #0b3a53; letter-spacing: -.3px; }
+.vs-off span { font-size: 10.5px; font-weight: 800; color: #64748b; line-height: 1.45; word-break: keep-all; }
+.vs-off .vt-btn { padding: 7px 14px; font-size: 11.5px; }
+.vs-tv.narrow .vs-off b { font-size: 10.5px; }
+.vs-tv.narrow .vs-off span { font-size: 9.5px; }
+
+/* ── 9~16번 채널 안내 카드 ──────────────────────────────────────────────── */
+.vt-head { flex: 0 0 auto; display: block; }
+.vt-head b { display: block; font-size: 12.5px; font-weight: 900; color: #0f172a; letter-spacing: -.3px; }
+.vt-head span { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 800; color: #475569; line-height: 1.45; word-break: keep-all; }
+.vt-lines { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.vt-line { margin: 0 0 4px; font-size: 10.5px; font-weight: 800; color: #334155; line-height: 1.45; word-break: keep-all; }
+.vt-line::before { content: '· '; color: #0284c7; font-weight: 900; }
+.vs-tv.narrow .vt-head b { font-size: 11px; }
+.vs-tv.narrow .vt-head span { font-size: 9.5px; }
+.vs-tv.narrow .vt-line { font-size: 9.5px; }
+
+/* ── 좌우 스와이프 — 새 페이지가 옆에서 미끄러져 들어온다 ─────────────────── */
+#vs-wall { touch-action: pan-y; }
+#vs-wall.sw-l { animation: vsSwInL .3s cubic-bezier(.22, .8, .3, 1) both; }
+#vs-wall.sw-r { animation: vsSwInR .3s cubic-bezier(.22, .8, .3, 1) both; }
+@keyframes vsSwInL { from { transform: translate3d(9%, 0, 0); opacity: .45; } to { transform: none; opacity: 1; } }
+@keyframes vsSwInR { from { transform: translate3d(-9%, 0, 0); opacity: .45; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  #vs-wall.sw-l, #vs-wall.sw-r { animation: none !important; }
+  #vs-dots button { transition: none; }
+}
+
+/* ── 눈 — 레키 차체 보닛·운전석 지붕 위에 정확히 밀착 (v602 보정) ──────────
+   레키 그림(512×380) 기준: 보닛(파란 후드)은 가로 23~61% · 세로 33.5~43%,
+   운전석 지붕은 경광등 왼쪽 가로 27~44% · 세로 6.5~13.5%. */
+#rk-vs .vs-bonnet-cap {
+  left: 24.5%; top: 34.2%; width: 35%; height: 8.2%; z-index: 3;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 12%, #000 88%, rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 12%, #000 88%, rgba(0,0,0,0) 100%);
+}
+#rk-vs .vs-cab-cap {
+  position: absolute; display: block; pointer-events: none; opacity: 0;
+  transition: opacity .3s ease;
+  left: 27%; top: 6.4%; width: 17%; height: 7.4%; z-index: 3;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 18%, #000 82%, rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 18%, #000 82%, rgba(0,0,0,0) 100%);
+}
+#rk-vs .vs-cab-cap > i { position: absolute; inset: 0; display: block; }
+html[data-rkwx="snow"] #rk-vs .vs-cab-cap { opacity: 1; }
+#rk-vs .vs-cab-cap > i {
+  background-repeat: no-repeat;
+  background-position: 0 0, 0 0, 0 0;
+  background-size: 100% 0, 100% 0, 100% 0;
+  background-image:
+    radial-gradient(ellipse 40% 96% at 22% 4%, #ffffff 0 52%, rgba(255,255,255,.92) 72%, rgba(226,244,255,.28) 90%, rgba(226,244,255,0) 100%),
+    radial-gradient(ellipse 34% 108% at 58% 0%, #ffffff 0 52%, rgba(255,255,255,.92) 72%, rgba(226,244,255,.28) 90%, rgba(226,244,255,0) 100%),
+    radial-gradient(ellipse 22% 84% at 88% 10%, #ffffff 0 52%, rgba(255,255,255,.9) 72%, rgba(226,244,255,.26) 90%, rgba(226,244,255,0) 100%);
+  filter: drop-shadow(0 1px 1.2px rgba(12, 40, 70, .22));
+  animation: rkCabSnow 13.5s ease-in-out infinite;
+}
+@keyframes rkCabSnow {
+  0%, 6%    { background-size: 100% 0, 100% 0, 100% 0; opacity: 0; }
+  15%       { background-size: 100% 58%, 100% 62%, 100% 50%; opacity: 1; }
+  22%, 60%  { background-size: 100% 100%, 100% 100%, 100% 100%; opacity: 1; }
+  78%       { background-size: 100% 68%, 100% 64%, 100% 70%; opacity: .9; }
+  92%       { background-size: 100% 22%, 100% 20%, 100% 24%; opacity: .5; }
+  98%, 100% { background-size: 100% 0, 100% 0, 100% 0; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #rk-vs .vs-cab-cap > i { animation: none !important; }
+}
+
+/* ── v602 — 한 줄 자막 + 빠른 글 입력(어느 페이지에서도 보인다) ─────────────── */
+#vs-quick {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 6px;
+  padding: 3px 10px; min-height: 34px; box-sizing: border-box;
+  border-top: 1px solid rgba(2, 132, 199, .13);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .35), rgba(238, 248, 255, .6));
+  position: relative; z-index: 33;
+}
+#vs-quick .qcap {
+  flex: 1 1 auto; min-width: 0; font-size: 11.5px; font-weight: 800; color: #0b3a53;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.2px;
+}
+#vs-quick .qcap b { font-weight: 900; margin-right: 2px; }
+#vs-quick .qcap b.q-me { color: #0284c7; }
+#vs-quick .qcap b.q-ai { color: #be185d; }
+#vs-quick .qcap b.q-wait { color: #b45309; }
+#vs-quick .q-dots { display: inline-flex; gap: 3px; margin-left: 3px; vertical-align: middle; }
+#vs-quick .q-dots i {
+  width: 4px; height: 4px; border-radius: 50%; background: #0ea5e9;
+  animation: qDot 1s ease-in-out infinite;
+}
+#vs-quick .q-dots i:nth-child(2) { animation-delay: .14s; }
+#vs-quick .q-dots i:nth-child(3) { animation-delay: .28s; }
+@keyframes qDot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+#vs-quick .qin {
+  flex: 0 0 40%; min-width: 74px; border: 1px solid rgba(2, 132, 199, .26); border-radius: 9px;
+  padding: 6px 8px; font-family: inherit; font-size: 11.5px; font-weight: 800; color: #0f172a;
+  background: rgba(255, 255, 255, .96); box-sizing: border-box;
+}
+#vs-quick .qin::placeholder { color: #94a3b8; font-weight: 700; }
+#vs-quick .qsend {
+  flex: 0 0 auto; border: none; border-radius: 9px; padding: 7px 10px; cursor: pointer;
+  font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -.2px; color: #fff;
+  background-image: linear-gradient(180deg, #0ea5e9, #0369a1);
+  box-shadow: 0 2px 6px rgba(2, 40, 70, .16);
+}
+#vs-quick .qsend:active { transform: scale(.96); }
+#vs-quick:focus-within .qcap { display: none; }
+#vs-quick:focus-within .qin { flex: 1 1 auto; }
+#rk-vs[data-part="night"] #vs-quick { background-image: linear-gradient(180deg, rgba(10, 22, 38, .4), rgba(8, 17, 28, .75)); border-top-color: rgba(125, 211, 252, .18); }
+#rk-vs[data-part="night"] #vs-quick .qcap { color: #dbeafe; }
+#rk-vs[data-part="night"] #vs-quick .qin { background: rgba(15, 28, 46, .9); color: #e0f2fe; border-color: rgba(125, 211, 252, .3); }
+@media (prefers-reduced-motion: reduce) { #vs-quick .q-dots i { animation: none; opacity: .8; } }
+@media (max-width: 380px) {
+  #vs-quick { gap: 4px; padding: 3px 6px; min-height: 32px; }
+  #vs-quick .qcap { font-size: 10.5px; }
+  #vs-quick .qin { font-size: 10.5px; padding: 5px 6px; }
+  #vs-quick .qsend { padding: 6px 8px; font-size: 10.5px; }
+}
+
+/* ── 사용탭 — 손안의 TV 16채널 안내(v602) ───────────────────────────────── */
+.gtv-hero { padding: 10px 12px; border-radius: 14px; background-image: linear-gradient(135deg, #0c4a6e, #0284c7); color: #fff; }
+.gtv-note { padding: 11px 12px; border-radius: 12px; }
+.gtv-note.green { background: #f0fdf4; border: 1.5px solid #86efac; }
+.gtv-note.blue { background: #eff6ff; border: 1px solid #bfdbfe; }
+.gtv-note.orange { background: #fff7ed; border: 1px solid #fdba74; }
+.gtv-sum { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.gtv-card { border-radius: 12px; padding: 8px 9px; background: #f0f9ff; border: 1.5px solid #7dd3fc; }
+.gtv-card b { display: block; font-size: 12px; font-weight: 900; color: #0c4a6e; letter-spacing: -.3px; }
+.gtv-card span { display: block; margin-top: 2px; font-size: 10.8px; font-weight: 700; color: #334155; line-height: 1.5; word-break: keep-all; }
+.gtv-n { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; margin-right: 3px; border-radius: 5px; background-image: linear-gradient(180deg, #38bdf8, #0369a1); color: #fff; font-size: 9.5px; font-weight: 900; vertical-align: middle; }
+.gtv-pg { border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; padding: 8px 9px; }
+.gtv-pg h4 { margin: 0 0 5px; display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 900; color: #0f172a; letter-spacing: -.3px; }
+.gtv-pg h4 em { margin-left: auto; font-style: normal; font-size: 10px; font-weight: 800; color: #0284c7; }
+.gtv-pn { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 6px; background-image: linear-gradient(180deg, #0ea5e9, #0369a1); color: #fff; font-size: 10px; font-weight: 900; }
+.gtv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.gtv-ch { display: flex; align-items: flex-start; gap: 5px; padding: 5px 6px; border-radius: 9px; background: #fff; border: 1px solid #e2e8f0; font-size: 10.6px; font-weight: 700; color: #334155; line-height: 1.45; word-break: keep-all; }
+.gtv-ch i { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 5px; background-image: linear-gradient(180deg, #38bdf8, #0369a1); color: #fff; font-style: normal; font-size: 8.5px; font-weight: 900; }
+.gtv-ch b { color: #0f172a; font-weight: 900; }
+@media (max-width: 380px) {
+  .gtv-sum { grid-template-columns: 1fr; }
+  .gtv-ch { font-size: 10px; }
+}
 </style>
 <script id="rk-v601-script">
 /* ══════════════════════════════════════════════════════════════════════════
@@ -92662,34 +92574,44 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
   'use strict';
 
   var API = 'https://rekka-ai-proxy.mokis6440.workers.dev';
-  var VS = null, WALL = null, RET = null, CHIPS = null;
+  var VS = null, WALL = null, RET = null, PAGESBAR = null, DOTS = null, NAV = null, BRAND = null;
+  /* v602 — 16채널: 4페이지 × 4채널 (폰 바탕화면 런처식) */
   var APPS = {
+    main:    { ttl: '레키 AI' },
+    cam:     { ttl: '현장 카메라' },
+    map:     { ttl: '실시간 위치' },
     doc:     { ttl: '요금·서류' },
-    map:     { ttl: '지도' },
-    gps:     { ttl: '기사 GPS' },
-    cam:     { ttl: '카메라' },
-    cctv:    { ttl: 'CCTV' },
-    naver:   { ttl: '네이버' },
+    cctv:    { ttl: '도로 CCTV' },
+    naver:   { ttl: '네이버 검색' },
     youtube: { ttl: '유튜브' },
-    ads:     { ttl: '광고' }
+    ads:     { ttl: '홍보 TV·광고' },
+    meet:    { ttl: '모임방·관제' },
+    b2b:     { ttl: '물류·B2B' },
+    join:    { ttl: '무료 입점' },
+    trans:   { ttl: '외국인 통역' },
+    admin:   { ttl: '관리자 4984' },
+    bill:    { ttl: '청구·정산표' },
+    guide:   { ttl: '이용설명서' },
+    talk:    { ttl: '톡톡박사' }
   };
-  var CHIP_LIST = [
-    ['doc', '요금·서류'], ['map', '지도'], ['cam', '카메라'],
-    ['cctv', 'CCTV'], ['naver', '네이버'], ['youtube', '유튜브'],
-    ['gps', '기사GPS'], ['ads', '광고']
+  var PAGES = [
+    { t: '현장·출동', ch: ['main', 'cam', 'map', 'doc'] },
+    { t: '검색·영상', ch: ['cctv', 'naver', 'youtube', 'ads'] },
+    { t: '제휴·입점', ch: ['meet', 'b2b', 'join', 'trans'] },
+    { t: '관리·안내', ch: ['admin', 'bill', 'guide', 'talk'] }
   ];
   var ORDER = ['main'];
 
   var TV = {
-    lay: 1, solo: '',
-    el: {}, bd: {},
+    lay: 1, solo: '', page: 1, view: 'home', cap: 4,
+    el: {}, bd: {}, built: {}, off: {}, navStack: [], navMark: 0, noPush: 0,
     doc: { tab: 'calc', tier: 0, km: 10 },
     map: { m: null, mode: 'me', watch: 0 },
     gps: { m: null },
     cctv: { hls: null, items: [], sel: '' },
     naver: { q: '' },
     yt: { q: '' },
-    cam: { stream: null, live: false, facing: 'environment', busy: false, rec: null, recChunks: [] }
+    cam: { stream: null, live: false, want: false, facing: 'environment', busy: false, rec: null, recChunks: [] }
   };
 
   /* ── 작은 도구 ─────────────────────────────────────────────────────────── */
@@ -92727,6 +92649,33 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
   }
 
   /* ── 벽 만들기 ─────────────────────────────────────────────────────────── */
+  function pageOf(app) {
+    for (var i = 0; i < PAGES.length; i++) if (PAGES[i].ch.indexOf(app) >= 0) return i + 1;
+    return 1;
+  }
+  function chanNo(app) {
+    for (var i = 0; i < PAGES.length; i++) {
+      var at = PAGES[i].ch.indexOf(app);
+      if (at >= 0) return i * 4 + at + 1;
+    }
+    return 0;
+  }
+  function pageChans(p) {
+    var pg = PAGES[(p | 0) - 1];
+    if (!pg) return ['main'];
+    var out = [];
+    for (var i = 0; i < pg.ch.length; i++) if (!TV.off[pg.ch[i]]) out.push(pg.ch[i]);
+    if (!out.length) out = [pg.ch[0]];
+    return out;
+  }
+  function chanList(n) {
+    var pg = PAGES[(n | 0) - 1];
+    if (!pg) return '';
+    return pg.ch.map(function (id, i) {
+      return (chanNo(id) + '번 ' + (APPS[id] ? APPS[id].ttl : id));
+    }).join(' · ');
+  }
+
   function build() {
     if (WALL) return true;
     VS = $('rk-vs');
@@ -92743,19 +92692,41 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
     RET.innerHTML = '<button type="button" onclick="rkTvUnSolo()">← 분할로 복귀</button>';
     VS.insertBefore(RET, WALL);
 
-    CHIPS = mk('div'); CHIPS.id = 'vs-chips'; CHIPS.setAttribute('role', 'group');
-    CHIPS.setAttribute('aria-label', '티비 채널 열기');
-    CHIPS.innerHTML = CHIP_LIST.map(function (c) {
-      return '<button type="button" data-app="' + c[0] + '">' + c[1] + '</button>';
-    }).join('');
-    CHIPS.addEventListener('click', function (ev) {
-      var b = ev.target.closest ? ev.target.closest('button[data-app]') : null;
+    /* 위 — 4페이지 묶음 탭(현장·출동 / 검색·영상 / 제휴·입점 / 관리·안내) */
+    PAGESBAR = mk('div'); PAGESBAR.id = 'vs-pages';
+    PAGESBAR.setAttribute('role', 'tablist');
+    PAGESBAR.setAttribute('aria-label', '채널 페이지 1~4');
+    var ph = '';
+    for (var i = 0; i < PAGES.length; i++) {
+      ph += '<button type="button" role="tab" data-p="' + (i + 1) + '" aria-selected="false">'
+        + '<b>' + (i + 1) + '</b>' + esc(PAGES[i].t) + '</button>';
+    }
+    PAGESBAR.innerHTML = ph;
+    PAGESBAR.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('button[data-p]') : null;
       if (!b) return;
-      var id = b.getAttribute('data-app');
-      if (ORDER.indexOf(id) >= 0) { af(id); return; }
-      window.rkTvOpen(id);
+      goPage(parseInt(b.getAttribute('data-p'), 10) || 1, { say: true });
     });
-    WALL.parentNode.insertBefore(CHIPS, WALL);
+    /* 브랜드 슬로건 — 손안의 플랫폼 렉카연대 (TV 머리줄에 고정) */
+    BRAND = mk('div'); BRAND.id = 'vs-brand';
+    BRAND.setAttribute('aria-label', '미래를 보다, 미래에 산다 · 손안의 플랫폼 렉카연대');
+    BRAND.innerHTML = '<span>미래를 보다, 미래에 산다</span><i aria-hidden="true">·</i><em>손안의 플랫폼 렉카연대</em>';
+    WALL.parentNode.insertBefore(PAGESBAR, WALL);
+    WALL.parentNode.insertBefore(BRAND, PAGESBAR);
+
+    /* 아래 — 페이지 점 ● ○ ○ ○ */
+    DOTS = mk('div'); DOTS.id = 'vs-dots';
+    DOTS.setAttribute('role', 'group');
+    DOTS.setAttribute('aria-label', '페이지 점 — 눌러서 페이지 이동');
+    DOTS.innerHTML = PAGES.map(function (pg, i) {
+      return '<button type="button" data-p="' + (i + 1) + '" aria-label="' + (i + 1) + '페이지 ' + esc(pg.t) + '"></button>';
+    }).join('');
+    DOTS.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('button[data-p]') : null;
+      if (!b) return;
+      goPage(parseInt(b.getAttribute('data-p'), 10) || 1, { say: true });
+    });
+    WALL.parentNode.insertBefore(DOTS, WALL.nextSibling);
 
     /* 채널 머리줄 버튼(확대·닫기) */
     WALL.addEventListener('click', function (ev) {
@@ -92771,8 +92742,314 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
         else window.rkTvClose(app);
       }
     });
-    paintChips();
+    /* 빈 칸(닫았거나 아직 안 켠 칸)을 톡 누르면 그 채널을 켠다 */
+    WALL.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-vsopen]') : null;
+      if (!b) return;
+      window.rkTvOpen(b.getAttribute('data-vsopen'));
+    });
+
+    buildNav();
+    buildSwipe();
+    bindNavHistory();
+
+    /* 16칸 그릇을 미리 만들어 두고, 속은 그 페이지를 볼 때 그린다(지연 로딩) */
+    for (var pi = 0; pi < PAGES.length; pi++) {
+      for (var ci = 0; ci < PAGES[pi].ch.length; ci++) {
+        var id0 = PAGES[pi].ch[ci];
+        if (!TV.el[id0]) {
+          var pe = mkPane(id0);
+          WALL.appendChild(pe);
+          TV.el[id0] = pe;
+        }
+        TV.el[id0].hidden = true;
+      }
+    }
+    TV.el.main.hidden = false;
+    paintPages(); paintNav();
     return true;
+  }
+
+  /* ── 시그니처 3버튼 — ⊞ 4채널 · 레키 홈 · ↩ 뒤로 ───────────────────────── */
+  function buildNav() {
+    if (NAV || !VS) return;
+    NAV = mk('div'); NAV.id = 'rk-vs-nav';
+    NAV.setAttribute('role', 'group');
+    NAV.setAttribute('aria-label', '손안의 티비앱 — 4채널 · 홈 · 뒤로');
+    NAV.innerHTML =
+      '<button type="button" class="nvn nvn-split" data-nv="split" aria-label="4채널 — 4채널 화면으로 펼치기, 누를 때마다 다음 페이지">'
+      + '<span class="nvn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+      + '<rect x="3" y="3" width="7.6" height="7.6" rx="1.7"/><rect x="13.4" y="3" width="7.6" height="7.6" rx="1.7"/>'
+      + '<rect x="3" y="13.4" width="7.6" height="7.6" rx="1.7"/><rect x="13.4" y="13.4" width="7.6" height="7.6" rx="1.7"/></svg></span>'
+      + '<span class="nvn-lb">4채널</span></button>'
+      + '<button type="button" class="nvn nvn-home" data-nv="home" aria-label="홈 — 기본 1중 전체화면 레키 홈으로">'
+      + '<span class="nvn-ic"><img src="assets/rekki-home-logo.png?v=602" width="42" height="42" alt="" decoding="async"></span>'
+      + '<span class="nvn-lb">홈</span></button>'
+      + '<button type="button" class="nvn nvn-back" data-nv="back" aria-label="뒤로 — 확대 풀기, 직전 페이지·직전 채널로">'
+      + '<span class="nvn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+      + '<path d="M20 19v-6.4a4.1 4.1 0 0 0-4.1-4.1H4.6"/><path d="M8.6 4.6 4.4 8.5l4.2 3.9"/></svg></span>'
+      + '<span class="nvn-lb">뒤로</span></button>';
+    NAV.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('button[data-nv]') : null;
+      if (!b) return;
+      var k = b.getAttribute('data-nv');
+      if (k === 'split') navSplit();
+      else if (k === 'home') navHome();
+      else navBackBtn();
+    });
+    VS.appendChild(NAV);
+  }
+
+  function paintNav() {
+    if (!NAV) return;
+    var sp = NAV.querySelector('[data-nv="split"]');
+    var on = (TV.view === 'page' && !TV.solo) ? '1' : '0';
+    if (sp) { sp.setAttribute('data-on', on); sp.setAttribute('aria-pressed', on === '1' ? 'true' : 'false'); }
+    var hm = NAV.querySelector('[data-nv="home"]');
+    var ho = (TV.view === 'home' && !TV.solo) ? '1' : '0';
+    if (hm) { hm.setAttribute('data-on', ho); hm.setAttribute('aria-pressed', ho === '1' ? 'true' : 'false'); }
+    var bk = NAV.querySelector('[data-nv="back"]');
+    var canBack = !!(TV.solo || TV.navStack.length || TV.view === 'page');
+    if (bk) { bk.setAttribute('data-off', canBack ? '0' : '1'); }
+  }
+
+  function paintPages() {
+    if (PAGESBAR) {
+      var bs = PAGESBAR.querySelectorAll('button[data-p]');
+      for (var i = 0; i < bs.length; i++) {
+        var on = (parseInt(bs[i].getAttribute('data-p'), 10) === TV.page && TV.view === 'page' && !TV.solo) ? '1' : '0';
+        bs[i].setAttribute('data-on', on);
+        bs[i].setAttribute('aria-selected', on === '1' ? 'true' : 'false');
+      }
+    }
+    if (DOTS) {
+      var ds = DOTS.querySelectorAll('button[data-p]');
+      for (var j = 0; j < ds.length; j++) {
+        ds[j].setAttribute('data-on', parseInt(ds[j].getAttribute('data-p'), 10) === TV.page ? '1' : '0');
+      }
+    }
+  }
+
+  /* ── 손가락·마우스 좌우 스와이프 (폰 터치 + PC 터치·드래그 공용) ────────── */
+  function buildSwipe() {
+    var sx = 0, sy = 0, pid = 0, active = 0, moved = 0;
+    var SKIP = 'input, textarea, select, video, a, .vs-tv-btn, .leaflet-container, .leaflet-control, .vt-cam-prevbar';
+    WALL.addEventListener('pointerdown', function (ev) {
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      var t = ev.target;
+      if (t && t.closest && t.closest(SKIP)) { active = 0; return; }
+      active = 1; pid = ev.pointerId; sx = ev.clientX; sy = ev.clientY; moved = 0;
+    }, true);
+    WALL.addEventListener('pointermove', function (ev) {
+      if (!active || ev.pointerId !== pid) return;
+      var dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (Math.abs(dx) > 20 && Math.abs(dx) > Math.abs(dy) * 1.25) moved = 1;
+    }, true);
+    WALL.addEventListener('pointerup', function (ev) {
+      if (!active || ev.pointerId !== pid) return;
+      active = 0;
+      var dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (!moved || Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.05) return;
+      if (dx < 0) goPage(TV.page + 1);
+      else goPage(TV.page - 1);
+    }, true);
+    WALL.addEventListener('pointercancel', function () { active = 0; }, true);
+  }
+
+  function slideTo(dir) {
+    if (!WALL) return;
+    WALL.classList.remove('sw-l', 'sw-r');
+    void WALL.offsetWidth;
+    WALL.classList.add(dir === 'r' ? 'sw-r' : 'sw-l');
+    try { clearTimeout(TV.slideT); } catch (e) {}
+    TV.slideT = setTimeout(function () { try { WALL.classList.remove('sw-l', 'sw-r'); } catch (e) {} }, 320);
+  }
+
+  /* ── 뒤로가기 기록(폰 < 버튼과도 이어진다) ─────────────────────────────── */
+  function navState() { return { page: TV.page, view: TV.view, solo: TV.solo, cap: TV.cap }; }
+  function pushNav() {
+    try {
+      TV.navStack.push(navState());
+      if (TV.navStack.length > 12) TV.navStack.shift();
+    } catch (e0) {}
+    if (TV.noPush) return;
+    try {
+      if (!TV.navMark) { history.pushState({ rkvsNav: 1 }, ''); TV.navMark = 1; }
+    } catch (e1) {}
+  }
+  function hasBackStep() {
+    return !!(TV.solo || TV.navStack.length || TV.view === 'page');
+  }
+  /* 폰의 < 버튼 — 앱의 기본 처리(rkVsEnd)가 대화방을 먼저 닫아 버리므로,
+     「뒤로 갈 곳이 남아 있으면 닫지 않고 한 걸음만 되돌린다」를 rkVsEnd 안에서 가른다.
+     × 버튼으로 직접 닫을 때는 그대로 닫는다(클릭 표시로 구분). */
+  function bindNavHistory() {
+    try {
+      document.addEventListener('click', function (ev) {
+        var t = ev.target;
+        if (t && t.closest && t.closest('#rk-vs .vs-hbtn.x, #rk-vs .vs-hbtn')) {
+          window._rk602UiEnd = Date.now();
+        }
+      }, true);
+    } catch (e0) {}
+    try {
+      var prevEnd = window.rkVsEnd;
+      if (typeof prevEnd === 'function' && !prevEnd._rk602) {
+        var wrapped = function () {
+          var ui = (Date.now() - (window._rk602UiEnd || 0)) < 900;
+          try {
+            if (!ui && isOpen() && (TV.navMark || hasBackStep())) {
+              TV.navMark = 0;
+              TV.noPush = 1;
+              var did = false;
+              try { did = navBack(true); } catch (e0) { did = false; }
+              TV.noPush = 0;
+              if (did) return false;
+            }
+          } catch (e1) {}
+          return prevEnd.apply(this, arguments);
+        };
+        wrapped._rk602 = 1;
+        window.rkVsEnd = wrapped;
+      }
+    } catch (e2) {}
+  }
+
+  function navBack(silent) {
+    if (!build()) return false;
+    if (TV.solo) { unSolo(); return true; }
+    var st = TV.navStack.length ? TV.navStack.pop() : null;
+    if (st) {
+      if (st.solo) { TV.solo = st.solo; TV.page = st.page; TV.view = 'page'; activatePage(TV.page); applyLayout(); return true; }
+      if (st.view === 'page' && st.page !== TV.page) { pausePage(TV.page); TV.page = st.page; TV.view = 'page'; TV.solo = ''; if (st.cap) TV.cap = st.cap; activatePage(TV.page); applyLayout(); return true; }
+      if (st.view === 'home') { TV.view = 'home'; TV.solo = ''; pausePage(TV.page); applyLayout(); return true; }
+      if (st.view === 'page') { TV.view = 'page'; TV.solo = ''; activatePage(TV.page); applyLayout(); return true; }
+    }
+    if (TV.view === 'page' && TV.page > 1) { goPage(TV.page - 1); return true; }
+    if (TV.view === 'page') { navHome(); return true; }
+    if (!silent) { try { if (typeof setToast === 'function') setToast('되돌아갈 화면이 없습니다 — 지금이 기본 레키 홈입니다.'); } catch (e) {} }
+    return false;
+  }
+
+  function navBackBtn() { return navBack(false); }
+
+  function navSplit() {
+    if (!build()) return false;
+    if (TV.solo) { unSolo(); return true; }
+    if (TV.view !== 'page') { goPage(TV.page || 1, { say: true }); return true; }
+    goPage(TV.page >= PAGES.length ? 1 : TV.page + 1, { say: true });
+    return true;
+  }
+
+  function navHome() {
+    if (!build()) return false;
+    var was = TV.view + ':' + TV.page + ':' + TV.solo;
+    if (was === 'home:1:') { af('main', 320); return true; }
+    pushNav();
+    TV.view = 'home'; TV.solo = ''; TV.cap = 4;
+    pausePage(TV.page);
+    TV.page = 1;
+    activatePage(1);
+    applyLayout();
+    af('main', 320);
+    try { if (typeof setToast === 'function') setToast('기본 화면 — 레키 AI 전체화면'); } catch (e) {}
+    return true;
+  }
+
+  /* ── 페이지 이동 ───────────────────────────────────────────────────────── */
+  function goPage(p, opts) {
+    opts = opts || {};
+    if (!build()) return false;
+    var n = ((p | 0) - 1) % PAGES.length;
+    if (n < 0) n += PAGES.length;
+    n += 1;
+    if (n === TV.page && TV.view === 'page' && !TV.solo) { activatePage(n); applyLayout(); return true; }
+    pushNav();
+    var dir = (TV.view === 'page' && n < TV.page) ? 'r' : 'l';
+    if (TV.view === 'page' && TV.page !== n) pausePage(TV.page);
+    if (opts.cap) TV.cap = opts.cap;
+    TV.page = n; TV.view = 'page'; TV.solo = '';
+    slideTo(dir);
+    activatePage(n);
+    applyLayout();
+    if (opts.say) {
+      tvSay(n + '페이지, ' + PAGES[n - 1].t + '입니다.', { quietBub: true });
+    }
+    return true;
+  }
+
+  function nextPage(say) { return goPage(TV.page + 1, { say: say }); }
+  function prevPage(say) { return goPage(TV.page - 1, { say: say }); }
+
+  /* 채널 번호(1~16)로 바로 가기 */
+  function openChannel(n, say) {
+    n = parseInt(n, 10);
+    if (!(n >= 1 && n <= 16)) return false;
+    var pg = Math.floor((n - 1) / 4) + 1;
+    var id = PAGES[pg - 1].ch[(n - 1) % 4];
+    if (!build()) return false;
+    TV.off[id] = false;
+    if (TV.view === 'page' && TV.page !== pg) pausePage(TV.page);
+    pushNav();
+    TV.page = pg; TV.view = 'page'; TV.solo = '';
+    slideTo('l');
+    activatePage(pg);
+    applyLayout();
+    af(id);
+    if (say) tvSay(chanNo(id) + '번 채널 — ' + (APPS[id] ? APPS[id].ttl : id) + '입니다.', { quietBub: true });
+    return true;
+  }
+
+  /* ── 페이지 활성/일시정지 — 보고 있는 4채널만 살아 있게 ──────────────────── */
+  function pausePage(p) {
+    var pg = PAGES[(p | 0) - 1];
+    if (!pg) return;
+    for (var i = 0; i < pg.ch.length; i++) {
+      var id = pg.ch[i];
+      if (id === 'cam') { TV.cam.want = TV.cam.live; try { camStop(); } catch (e0) {} }
+      if (id === 'cctv') { try { cctvStop(); } catch (e1) {} }
+    }
+  }
+
+  function activatePage(p, optsMap) {
+    var pg = PAGES[(p | 0) - 1];
+    if (!pg) return;
+    for (var i = 0; i < pg.ch.length; i++) {
+      var id = pg.ch[i];
+      if (TV.off[id]) { paintOff(id); continue; }
+      var o = (optsMap && optsMap[id]) || null;
+      var heavy = (id === 'cam') && !TV.cam.want && !o;
+      if (heavy) { paintOff(id, true); continue; }
+      if (!TV.built[id] || o) {
+        TV.built[id] = 1;
+        try { render(id, o || {}); } catch (e0) {}
+      }
+      if (id === 'cam' && TV.cam.want && !TV.cam.live) { try { camStart(); } catch (e1) {} }
+    }
+  }
+
+  /* 아직 켜지 않은 칸·닫은 칸 — 큰 타일 하나로 안내하고 톡 누르면 켠다 */
+  function paintOff(app, dormant) {
+    var b = TV.bd[app];
+    var p = TV.el[app];
+    if (!b || !p) return;
+    if (p.getAttribute('data-offpaint') === (dormant ? 'd' : 'x') && b.querySelector('.vs-off')) return;
+    p.setAttribute('data-offpaint', dormant ? 'd' : 'x');
+    var ttl = APPS[app] ? APPS[app].ttl : app;
+    var tip = dormant
+      ? (app === 'cam' ? '카메라를 켜면 레키가 현장을 보면서 바로 답합니다.' : '톡 누르면 이 채널이 켜집니다.')
+      : '이 칸을 닫았습니다. 톡 누르면 다시 켭니다.';
+    b.innerHTML = '<div class="vs-off">'
+      + '<b>' + chanNo(app) + '번 · ' + esc(ttl) + '</b>'
+      + '<span>' + esc(tip) + '</span>'
+      + '<button type="button" class="vt-btn" data-vsopen="' + esc(app) + '">' + (app === 'cam' ? '카메라 켜기' : '켜기') + '</button>'
+      + '</div>';
+    p.hidden = p.hidden;
+  }
+
+  function clearOff(app) {
+    var p = TV.el[app];
+    if (p) p.removeAttribute('data-offpaint');
   }
 
   function mkPane(app) {
@@ -92781,7 +93058,7 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
     p.setAttribute('data-app', app);
     var ttl = app === 'main' ? '레키 AI' : (APPS[app] ? APPS[app].ttl : app);
     p.innerHTML = '<div class="vs-tv-hd">'
-      + '<b class="vs-tv-no">1</b>'
+      + '<b class="vs-tv-no">' + (chanNo(app) || 1) + '</b>'
       + '<span class="vs-tv-ttl">' + ttl + '</span>'
       + '<span class="vs-tv-lb" data-lb>' + (app === 'main' ? 'LIVE' : '') + '</span>'
       + '<span class="vs-tv-grow"></span>'
@@ -92791,10 +93068,6 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
       + '<div class="vs-tv-bd"></div>'
       + '<span class="af-i" aria-hidden="true"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></span>'
       + '<span class="af-ring" aria-hidden="true"></span>';
-    p.querySelector('.vs-tv-bd').addEventListener('click', function (ev) {
-      /* 채널 안의 버튼은 채널별 처리기가 맡는다 */
-      void ev;
-    });
     TV.bd[app] = p.querySelector('.vs-tv-bd');
     return p;
   }
@@ -92822,7 +93095,7 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
     });
   }
 
-  /* PC 키보드 — 1·2·3·4 로 분할, Esc 로 확대 풀기 */
+  /* PC 키보드 — 1·2·3·4 로 분할, Esc 로 확대 풀기, ←/→ 페이지 */
   try {
     document.addEventListener('keydown', function (ev) {
       if (!isOpen()) return;
@@ -92833,7 +93106,7 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
       var k = ev.key;
       if (k === '1' || k === '2' || k === '3' || k === '4') {
         var n = parseInt(k, 10);
-        if (n === 1) { resetAll(); }
+        if (n === 1) { navHome(); }
         else ensureFill(n);
         ev.preventDefault();
         ev.stopPropagation();
@@ -92843,7 +93116,8 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
           ev.preventDefault();
           ev.stopPropagation();
         }
-      }
+      } else if (k === 'ArrowRight') { nextPage(false); }
+      else if (k === 'ArrowLeft') { prevPage(false); }
     }, true);
   } catch (eK) {}
 
@@ -92857,68 +93131,50 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
     p._afT = setTimeout(function () { try { p.classList.remove('af'); } catch (e) {} }, ms || 430);
   }
 
-  function paintChips() {
-    if (!CHIPS) return;
-    var bs = CHIPS.querySelectorAll('button[data-app]');
-    for (var i = 0; i < bs.length; i++) {
-      var on = ORDER.indexOf(bs[i].getAttribute('data-app')) >= 0 ? '1' : '0';
-      bs[i].setAttribute('data-on', on);
-      bs[i].setAttribute('aria-pressed', on === '1' ? 'true' : 'false');
-    }
-  }
-
   /* ── 배치 ─────────────────────────────────────────────────────────────── */
-  function areasFor(n) { return ['main', 'sa', 'sb', 'sc'].slice(0, n); }
-
-  function applyLayout(n) {
+  function applyLayout() {
     if (!WALL) return;
-    n = Math.max(1, Math.min(4, n | 0));
-    TV.lay = n;
-    var live = ORDER.slice(0, n);
-    var areas = areasFor(n);
-    var i, id;
-    for (i = 0; i < ORDER.length; i++) {
-      id = ORDER[i];
-      var p0 = TV.el[id];
-      if (!p0) continue;
-      var at = live.indexOf(id);
-      p0.hidden = (at < 0);
-      if (at >= 0) p0.style.gridArea = areas[at];
+    var list;
+    if (TV.view === 'home' && !TV.solo) list = ['main'];
+    else {
+      list = pageChans(TV.page);
+      if (TV.cap > 0 && TV.cap < list.length) list = list.slice(0, TV.cap);
+    }
+    ORDER = list.slice();
+    var visible = TV.solo ? [TV.solo] : list;
+    var areas = ['main', 'sa', 'sb', 'sc'];
+    for (var id in TV.el) {
+      var p = TV.el[id];
+      if (!p) continue;
+      var at = visible.indexOf(id);
+      p.hidden = (at < 0);
+      if (at >= 0) p.style.gridArea = TV.solo ? 'main' : areas[at];
     }
     if (TV.solo) {
       WALL.setAttribute('data-tv', 'solo');
-      for (i = 0; i < ORDER.length; i++) {
-        id = ORDER[i];
-        if (!TV.el[id]) continue;
-        TV.el[id].hidden = (id !== TV.solo);
-        TV.el[id].style.gridArea = 'main';
-      }
-      if (RET) RET.hidden = false;
+      TV.lay = Math.max(1, list.length);
     } else {
-      WALL.setAttribute('data-tv', String(n));
-      if (RET) RET.hidden = true;
+      TV.lay = list.length;
+      WALL.setAttribute('data-tv', String(list.length));
     }
-    paintChips();
-    paintNumbers();
+    if (RET) RET.hidden = !TV.solo;
+    paintPages(); paintNumbers(); paintNav();
     setTimeout(afterShow, 60);
     setTimeout(afterShow, 320);
   }
 
   function paintNumbers() {
-    var n = 0;
     for (var i = 0; i < ORDER.length; i++) {
       var p = TV.el[ORDER[i]];
       if (!p || p.hidden) continue;
-      n++;
       var b = p.querySelector('.vs-tv-no');
-      if (b) b.textContent = String(n);
+      if (b) b.textContent = String(chanNo(ORDER[i]) || (i + 1));
     }
   }
 
   function afterShow() {
     if (!WALL) return;
     var vis = currentVisible();
-    /* 좁은 채널 — 머리줄·글씨를 한 단계 작게 */
     for (var i = 0; i < vis.length; i++) {
       var pe = TV.el[vis[i]];
       if (!pe) continue;
@@ -92928,7 +93184,6 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
     if (vis.indexOf('map') >= 0 && TV.map.m) { try { TV.map.m.invalidateSize(); } catch (e0) {} }
     if (vis.indexOf('gps') >= 0 && TV.gps.m) { try { TV.gps.m.invalidateSize(); } catch (e1) {} }
     if (vis.indexOf('cam') >= 0) { try { var v = $('vt-cam-vid'); if (v && v.paused) v.play(); } catch (e2) {} }
-    if (vis.indexOf('cctv') < 0) { /* 영상은 채널을 닫을 때만 멈춘다 */ }
   }
 
   function currentVisible() {
@@ -92937,6 +93192,7 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
       var p = TV.el[ORDER[i]];
       if (p && !p.hidden) out.push(ORDER[i]);
     }
+    if (TV.solo) return [TV.solo];
     return out;
   }
 
@@ -92945,24 +93201,19 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
     opts = opts || {};
     if (!build()) return false;
     if (!APPS[app]) return false;
-    var isNew = ORDER.indexOf(app) < 0;
-    if (isNew) {
-      /* 자리가 꽉 찼으면 가장 오래된 서브 채널을 접는다(영상이 흐르는 채널은 뒤로 미룬다) */
-      if (ORDER.length >= 4) {
-        var drop = -1;
-        for (var i = 1; i < ORDER.length; i++) {
-          if (ORDER[i] !== 'youtube' && ORDER[i] !== 'cctv') { drop = i; break; }
-        }
-        if (drop < 0) drop = 1;
-        closeApp(ORDER[drop], true);
-      }
-      ORDER.push(app);
-    }
-    var p = ensurePane(app);
-    p.hidden = false;
-    render(app, opts);
-    if (TV.solo) { TV.solo = ''; }
-    applyLayout(Math.max(2, Math.min(4, ORDER.length)));
+    var pg = pageOf(app);
+    var wasSame = (TV.view === 'page' && TV.page === pg && !TV.solo && !TV.off[app]);
+    TV.off[app] = false;
+    clearOff(app);
+    if (app === 'cam') TV.cam.want = true;
+    if (!wasSame) pushNav();
+    if (TV.view === 'page' && TV.page !== pg) pausePage(TV.page);
+    TV.view = 'page'; TV.page = pg; TV.solo = '';
+    if (TV.cap < 2) TV.cap = 4;
+    if (!wasSame) slideTo('l');
+    var o = {}; o[app] = opts;
+    activatePage(pg, o);
+    applyLayout();
     af(app);
     return true;
   }
@@ -92970,14 +93221,14 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
   function closeApp(app, silent) {
     if (!app || app === 'main') return false;
     var at = ORDER.indexOf(app);
-    if (at < 0) return false;
-    ORDER.splice(at, 1);
-    stopApp(app);
-    var p = TV.el[app];
-    if (p) p.hidden = true;
+    TV.off[app] = true;
     if (TV.solo === app) TV.solo = '';
-    applyLayout(Math.max(1, Math.min(4, ORDER.length)));
-    if (!silent) { /* 말로 알리지 않는다 — 채널만 접는다 */ }
+    if (app === 'cam') { TV.cam.want = false; try { camStop(); } catch (e0) {} }
+    if (app === 'cctv') { try { cctvStop(); } catch (e1) {} }
+    TV.built[app] = 0;
+    paintOff(app);
+    applyLayout();
+    void at; void silent;
     return true;
   }
 
@@ -92989,35 +93240,38 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
   }
 
   function resetAll() {
-    for (var i = ORDER.length - 1; i >= 1; i--) { try { stopApp(ORDER[i]); } catch (e) {} }
-    ORDER = ['main'];
     TV.solo = '';
-    TV.lay = 1;
-    if (WALL) {
-      for (var k in TV.el) { if (k !== 'main' && TV.el[k]) TV.el[k].hidden = true; }
-      applyLayout(1);
-    }
+    TV.view = 'home';
+    TV.cap = 4;
+    pausePage(TV.page);
+    TV.page = 1;
+    if (WALL) applyLayout();
+    paintPages(); paintNav();
+    return true;
   }
 
   /* ── 확대 / 복귀 ───────────────────────────────────────────────────────── */
   function solo(app) {
     if (!build()) return false;
     if (!TV.el[app]) return false;
-    TV.solo = app;
-    applyLayout(TV.lay);
+    var pg = pageOf(app);
+    if (TV.view === 'page' && TV.page !== pg) pausePage(TV.page);
+    pushNav();
+    TV.page = pg; TV.view = 'page'; TV.solo = app;
+    TV.off[app] = false;
+    if (!TV.built[app]) { TV.built[app] = 1; try { render(app, {}); } catch (e0) {} }
+    applyLayout();
     af(app);
-    try { if (typeof setToast === 'function') setToast(APPS[app] ? (APPS[app].ttl + ' — 전체화면. 위 [분할로 복귀]를 누르면 원래 분할로 돌아갑니다.') : '전체화면으로 봅니다.'); } catch (e) {}
+    try { if (typeof setToast === 'function') setToast((APPS[app] ? APPS[app].ttl : '') + ' — 전체화면. 위 [분할로 복귀]를 누르면 원래 분할로 돌아갑니다.'); } catch (e) {}
     return true;
   }
 
   function unSolo() {
-    if (!TV.solo) {
-      if (TV.lay > 1) { /* 이미 분할 */ }
-      return false;
-    }
+    if (!TV.solo) return false;
     var was = TV.solo;
     TV.solo = '';
-    applyLayout(Math.max(1, Math.min(4, ORDER.length)));
+    if (TV.view !== 'page') TV.view = 'page';
+    applyLayout();
     if (TV.el[was]) af(was, 320);
     try { if (typeof setToast === 'function') setToast('분할 화면으로 돌아왔습니다.'); } catch (e) {}
     return true;
@@ -93842,6 +94096,126 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
     };
   }
 
+  /* ── 9~16번 채널 — 큰 창(시트)으로 이어 주는 안내 카드 ─────────────────── */
+  function renderCard(app, head, note, acts, list) {
+    var b = TV.bd[app];
+    if (!b) return;
+    var h = '<div class="vt-pad" style="flex:1 1 auto;min-height:0">';
+    if (head) h += '<div class="vt-head"><b>' + esc(head) + '</b></div>';
+    if (note) h += '<p class="vt-note" style="margin:0">' + esc(note) + '</p>';
+    if (list && list.length) {
+      h += '<div class="vt-lines vt-scroll">';
+      for (var i = 0; i < list.length; i++) h += '<p class="vt-line">' + esc(list[i]) + '</p>';
+      h += '</div>';
+    }
+    if (acts && acts.length) {
+      h += '<div class="vt-row">';
+      for (var j = 0; j < acts.length; j++) {
+        h += '<button type="button" class="vt-btn' + (acts[j].g ? ' gray' : '') + '" data-ci="' + j + '">'
+          + esc(acts[j].t) + '</button>';
+      }
+      h += '</div>';
+    }
+    h += '</div>';
+    b.innerHTML = h;
+    var bs = b.querySelectorAll('[data-ci]');
+    for (var k = 0; k < bs.length; k++) {
+      (function (bt) {
+        bt.addEventListener('click', function () {
+          var a = acts[parseInt(bt.getAttribute('data-ci'), 10) || 0];
+          if (!a || typeof a.fn !== 'function') return;
+          try { a.fn(); } catch (e) {}
+        });
+      })(bs[k]);
+    }
+  }
+
+  function callIf(name, arg) {
+    try {
+      var f = window[name];
+      if (typeof f !== 'function') { toast('이 기기에서는 지금 열 수 없습니다.'); return; }
+      if (arg == null) f(); else f(arg);
+    } catch (e) {}
+  }
+
+  function renderMeet() {
+    renderCard('meet', '', '가족·모임 약속 장소와 소속 기사 전 차량 위치를 한 화면에서 봅니다.',
+      [
+        { t: '모임방 열기', fn: function () { goFull('모임방', function () { callIf('rkGrpOpen'); }); } },
+        { t: '전국 관제', g: 1, fn: function () { goFull('전국 관제', function () { callIf('openFleetMap'); }); } }
+      ],
+      ['모임방 — 초대 코드로 들어와 약속 장소까지 남은 거리',
+       '전국 관제 — 회사 코드로 소속 기사 전원을 지도 한 장에']);
+  }
+
+  function renderB2b() {
+    renderCard('b2b', '', '거래처 ERP·물류사와 기사 위치·출동을 그대로 잇습니다.',
+      [
+        { t: '물류·법인 열기', fn: function () { goFull('물류·법인', function () { callIf('openFleet'); }); } },
+        { t: '제휴 안내', g: 1, fn: function () { goFull('제휴 안내', function () { callIf('openBfGuide', 'erp'); }); } }
+      ],
+      ['ERP·DB·API·Webhook 으로 기사 위치를 직접 받아 갑니다.',
+       '법인 차량 일괄 등록 → 고장 접수 → 정산까지 한 흐름']);
+  }
+
+  function renderJoin() {
+    renderCard('join', '', '등록증 사진 한 장이면 전국 검색·홍보 페이지까지 생깁니다.',
+      [
+        { t: '입점 등록', fn: function () { goFull('무료 입점', function () { callIf('openPartnerReg'); }); } },
+        { t: '혜택 보기', g: 1, fn: function () { goFull('입점 혜택', function () { callIf('openPrtBenefit', 'panel'); }); } }
+      ],
+      ['입점비·관리비 0원 — 전국 전 업종',
+       '검색·레키 추천·홍보 페이지·공유 링크까지 자동']);
+  }
+
+  function renderTrans() {
+    renderCard('trans', '', 'English · 中文 · 日本語 · Tiếng Việt — 말·글·사진으로 바로 통역합니다.',
+      [
+        { t: '통역 열기', fn: function () { goFull('외국인 통역', function () { if (typeof window.openBfTranslate === 'function') window.openBfTranslate(); else callIf('rkTrOpen'); }); } },
+        { t: '사진 통역', g: 1, fn: function () { goFull('사진 통역', function () { callIf('guideOpenForeign', 'cam'); }); } }
+      ],
+      ['현장에서 외국인 차주와 바로 대화 — 상대 언어로 들려 줍니다.',
+       '계기판·서류·간판은 사진 한 장으로 읽어 통역']);
+  }
+
+  function renderAdmin() {
+    renderCard('admin', '', '렉카연대 관리자 전용 창입니다. 관리자 번호 4984 로만 열립니다.',
+      [
+        { t: '관리자 창 열기', fn: function () { goFull('관리자', function () { callIf('openAdminSheet'); }); } }
+      ],
+      ['접수 현황·사고 제보·등록 업체 DB·정산을 한 창에서']);
+  }
+
+  function renderBill() {
+    renderCard('bill', '', '출동 건 하나에서 견적·청구·회원 정산까지 이어서 만듭니다.',
+      [
+        { t: '청구·정산 열기', fn: function () { goFull('청구·정산', function () { callIf('rkSettleOpen', 'pay'); }); } },
+        { t: '계산서·동의서', g: 1, fn: function () { goFull('계산서·동의서', function () { callIf('openDocPick'); }); } }
+      ],
+      ['주간 청구표·미수금·회원 지급액을 한 표에서',
+       '장부 숫자는 사장님과 이든만 보는 화면입니다']);
+  }
+
+  function renderGuide() {
+    renderCard('guide', '', '모든 기능의 사용법을 한 창에서 찾아 보고, 그 자리에서 실행합니다.',
+      [
+        { t: '이용설명서 열기', fn: function () { goFull('이용설명서', function () { callIf('openGuideSheet'); }); } },
+        { t: '전체 사용법', g: 1, fn: function () { goFull('전체 사용법', function () { callIf('openGuideSheet', 'all'); }); } }
+      ],
+      ['이 창(손안의 티비앱) 사용법은 [설치·시작] 탭의 「손안의 티비앱」 카드',
+       '음성으로 “이용설명서”라고 말해도 바로 열립니다']);
+  }
+
+  function renderTalk() {
+    renderCard('talk', '', '손안의 티비앱 16번째 채널 — 오픈 연동 준비 중입니다.',
+      [
+        { t: '준비 중 안내', fn: function () { tvSay('톡톡박사는 지금 오픈 연동을 준비하고 있습니다. 열리면 이 16번 채널에서 바로 쓸 수 있습니다.', { quietBub: true }); } },
+        { t: '개선 의견', g: 1, fn: function () { goFull('개선 의견', function () { callIf('openFeedback'); }); } }
+      ],
+      ['말로 물으면 서류·문서를 톡톡 눌러 만들던 일을 대신합니다.',
+       '오픈 연동이 끝나면 이 채널에서 바로 열립니다']);
+  }
+
   /* ── 렌더 분기 ────────────────────────────────────────────────────────── */
   function render(app, opts) {
     if (app === 'doc') return renderDoc(opts);
@@ -93852,6 +94226,14 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
     if (app === 'naver') return renderNaver(opts);
     if (app === 'youtube') return renderYt(opts);
     if (app === 'ads') return renderAds();
+    if (app === 'meet') return renderMeet();
+    if (app === 'b2b') return renderB2b();
+    if (app === 'join') return renderJoin();
+    if (app === 'trans') return renderTrans();
+    if (app === 'admin') return renderAdmin();
+    if (app === 'bill') return renderBill();
+    if (app === 'guide') return renderGuide();
+    if (app === 'talk') return renderTalk();
   }
 
   function toast(t) { try { if (typeof setToast === 'function') setToast(t); } catch (e) {} }
@@ -93864,7 +94246,7 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
     if (!isOpen()) return false;
     var s = norm(raw);
     if (!s || s.length > 24) return false;
-    return /^(표준요금계산서|요금계산서|계산서|요금표|구난동의서|동의서|2분할|3분할|4분할|전체관제|분할로복귀|분할돌아가|카메라켜줘|카메라열어|보면서얘기하자|지도보여줘|cctv열어줘|찍어|사진찍어|녹화해|버려|삭제해|지워|관리자|관리자창)$/.test(s);
+    return /^(표준요금계산서|요금계산서|계산서|요금표|구난동의서|동의서|2분할|3분할|4분할|전체관제|분할로복귀|분할돌아가|카메라켜줘|카메라열어|보면서얘기하자|지도보여줘|cctv열어줘|찍어|사진찍어|녹화해|버려|삭제해|지워|관리자|관리자창|4채널|16채널|다음페이지|이전페이지|다음채널|홈|레키홈|처음으로|런처|바탕화면)$/.test(s);
   };
 
   window.rkTvVoiceCmd = function (raw) {    if (!isOpen()) return false;
@@ -93876,6 +94258,33 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
       if (TV.cam.shot) { camDiscard(true); return true; }
       return false;
     }
+    /* 0-b) 폰 바탕화면식 페이지 · 채널 이동 (v602) */
+    var mCh = s.match(/^(?:(\d{1,2})번(?:채널|화면|칸)?|채널(\d{1,2}))$/);
+    if (mCh) {
+      var cn0 = parseInt(mCh[1] || mCh[2], 10);
+      if (cn0 >= 1 && cn0 <= 16) { openChannel(cn0, true); return true; }
+    }
+    if (/(다음페이지|다음화면|페이지넘겨|넘겨줘|옆으로|다음묶음|다음채널)/.test(s)) { nextPage(true); return true; }
+    if (/(이전페이지|앞페이지|전페이지|이전화면|이전채널|앞으로|뒤로페이지)/.test(s)) { prevPage(true); return true; }
+    if (/(현장|출동)페이지/.test(s)) { goPage(1, { say: true }); return true; }
+    if (/(검색|영상)페이지/.test(s)) { goPage(2, { say: true }); return true; }
+    if (/(제휴|입점)페이지/.test(s)) { goPage(3, { say: true }); return true; }
+    if (/(관리|안내)페이지/.test(s)) { goPage(4, { say: true }); return true; }
+    if (/(16채널|열여섯채널|런처|바탕화면|페이지보여|페이지목록)/.test(s)) {
+      goPage(1);
+      tvSay('16채널입니다. 1페이지 현장·출동, 2페이지 검색·영상, 3페이지 제휴·입점, 4페이지 관리·안내. 좌우로 넘기세요.', { quietBub: true });
+      return true;
+    }
+    if (/(4채널|네채널|포채널|멀티화면|멀티뷰)/.test(s)) {
+      navSplit();
+      tvSay('4채널 — ' + TV.page + '페이지 ' + PAGES[TV.page - 1].t + '입니다.', { quietBub: true });
+      return true;
+    }
+    if (/^(홈|레키홈|홈으로|처음으로|처음화면|기본화면)$/.test(s)) {
+      navHome();
+      tvSay('기본 1중 레키 홈으로 돌아왔습니다.', { quietBub: true });
+      return true;
+    }
     /* 1) 분할로 복귀 */
     if (RE_SPLIT_RETURN.test(s)) {
       if (TV.solo) { unSolo(); tvSay('네, 분할 화면으로 돌아왔습니다.', { quietBub: true }); return true; }
@@ -93885,17 +94294,17 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
     /* 2) 4·3·2분할 / 전체 관제 */
     if (/(4분할|사분할|네분할|전체관제|관제화면|관제모드)/.test(s)) {
       ensureFill(4);
-      tvSay('네, 4분할 관제입니다. 왼쪽 위 레키 AI, 오른쪽 위 기사 GPS, 왼쪽 아래 도로 CCTV, 오른쪽 아래 요금·서류입니다.', { quietBub: true });
+      tvSay('네, 4채널 — ' + TV.page + '페이지 ' + PAGES[TV.page - 1].t + '입니다.', { quietBub: true });
       return true;
     }
     if (/(3분할|삼분할|세분할)/.test(s)) {
       ensureFill(3);
-      tvSay('네, 3분할로 열었습니다. 레키와 함께 지도·CCTV를 같이 봅니다.', { quietBub: true });
+      tvSay('네, 3채널로 열었습니다.', { quietBub: true });
       return true;
     }
     if (/(2분할|이분할|두분할|화면나눠|나눠서보)/.test(s)) {
       ensureFill(2);
-      tvSay('네, 2분할로 열었습니다.', { quietBub: true });
+      tvSay('네, 2채널로 열었습니다.', { quietBub: true });
       return true;
     }
     /* 3) 전체화면 확대 / 한 화면 */
@@ -93947,8 +94356,14 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
     }
     if (/(기사gps|기사위치|관제지도)/.test(s) || /^지도(좀|한번|화면|창|보여|열어|띄워|켜|보자|보기)?(줘|주세요|보여줘|열어줘)?$/.test(s)) {
       var isGps = /(기사|관제)/.test(s);
-      openApp(isGps ? 'gps' : 'map');
-      tvSay(isGps ? '기사 GPS 채널을 열었습니다.' : '지도 채널을 열었습니다. 내 위치부터 보여 드립니다.', { quietBub: true });
+      if (isGps) {
+        openApp('meet');
+        tvSay('모임방·전국 관제 채널입니다. 관제 지도를 바로 엽니다.', { quietBub: true });
+        goFull('전국 관제', function () { callIf('openFleetMap'); });
+      } else {
+        openApp('map');
+        tvSay('실시간 위치 채널을 열었습니다. 내 위치부터 보여 드립니다.', { quietBub: true });
+      }
       return true;
     }
     /* 8) 네이버 · 유튜브 */
@@ -94027,19 +94442,14 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
 
   function ensureFill(n) {
     n = Math.max(1, Math.min(4, n | 0));
-    var need = n - 1;
-    var fill = (n === 4) ? ['gps', 'cctv', 'doc'] : (n === 3 ? ['map', 'cctv'] : ['doc']);
-    var i = 0;
-    while (ORDER.length - 1 < need && i < fill.length) {
-      var id = fill[i++];
-      if (ORDER.indexOf(id) < 0) openApp(id);
-      else if (ORDER.length - 1 < need) {
-        var alt = ['doc', 'map', 'cctv', 'gps'].filter(function (x) { return ORDER.indexOf(x) < 0; })[0];
-        if (alt) openApp(alt); else break;
-      }
-    }
-    if (TV.solo) TV.solo = '';
-    applyLayout(Math.max(2, n));
+    if (n === 1) return navHome();
+    if (!build()) return false;
+    TV.solo = '';
+    TV.view = 'page';
+    TV.cap = n;
+    activatePage(TV.page);
+    applyLayout();
+    return true;
   }
 
   /* ── ⑨ 밖으로 내보내는 손잡이 ─────────────────────────────────────────── */
@@ -94050,8 +94460,16 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
   window.rkTvLayout = ensureFill;
   window.rkTvReset = resetAll;
   window.rkTvAf = af;
+  window.rkTvPage = goPage;
+  window.rkTvNextPage = nextPage;
+  window.rkTvPrevPage = prevPage;
+  window.rkTvChannel = openChannel;
+  window.rkTvNavSplit = navSplit;
+  window.rkTvHome = navHome;
+  window.rkTvBack = navBack;
   window.rkTvState = function () {
-    return { lay: TV.lay, solo: TV.solo, order: ORDER.slice(), cam: TV.cam.live, chips: !!CHIPS };
+    return { lay: TV.lay, solo: TV.solo, page: TV.page, view: TV.view, cap: TV.cap,
+             order: ORDER.slice(), cam: TV.cam.live, off: Object.keys(TV.off).filter(function (k) { return TV.off[k]; }) };
   };
 
   /* 대화방을 닫으면 채널도 정리한다 */
@@ -94069,31 +94487,38 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
       return r;
     };
   });
-  /* 다시 열면 보고 있던 카메라·CCTV 채널을 되살린다 */
+  /* 다시 열면 보고 있던 페이지·카메라·CCTV 채널을 그대로 되살린다 */
   (function () {
     var f = window.rkVsOpen;
     if (typeof f !== 'function') return;
     window.rkVsOpen = function () {
       var r = f.apply(this, arguments);
       try {
-        if (ORDER.indexOf('cam') >= 0 && !TV.cam.live && TV.el.cam && !TV.el.cam.hidden) camStart();
+        if (TV.view === 'page') {
+          activatePage(TV.page);
+          applyLayout();
+        }
+      } catch (e0x) {}
+      try {
+        if (ORDER.indexOf('cam') >= 0 && TV.cam.want && !TV.cam.live && TV.el.cam && !TV.el.cam.hidden) camStart();
         if (ORDER.indexOf('cctv') >= 0 && TV.cctv.sel) cctvPlay(0);
       } catch (e0) {}
-      /* PC 와이드(1024px 이상)에서는 관제 4분할로 시작한다(한 번만) */
+      /* PC 와이드(1024px 이상)에서는 4채널로 시작한다(한 번만) */
       try {
-        if (!TV.auto4 && (window.innerWidth || 0) >= 1024 && ORDER.length === 1 && !TV.solo) {
+        if (!TV.auto4 && (window.innerWidth || 0) >= 1024 && TV.view === 'home' && !TV.solo) {
           TV.auto4 = 1;
-          setTimeout(function () { try { ensureFill(4); } catch (eA4) {} }, 420);
+          setTimeout(function () { try { goPage(1); } catch (eA4) {} }, 420);
         }
       } catch (e1) {}
       return r;
     };
   })();
 
-  /* 처음 한 번 — 벽을 만들어 두고 1중으로 둔다 */
+  /* 처음 한 번 — 벽을 만들어 두고 1중 레키 홈으로 둔다 */
   function boot() {
     if (!build()) return;
-    applyLayout(1);
+    TV.view = 'home'; TV.page = 1; TV.solo = ''; TV.cap = 4;
+    applyLayout();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
