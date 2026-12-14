@@ -80607,6 +80607,8 @@ try { window.rkCctvMvDel = rkCctvMvDel; } catch (eMv579) {}
   #cctv-arch-video { display: block; width: 100%; max-height: 300px; border-radius: 8px; background: #000; }
 
   /* ── 무료 입점 유도 ── */
+  /* v581 — 검색 탭을 열면 탭 안 배너와 같은 배너가 두 번 보이지 않게 바깥 배너는 숨긴다 */
+  #cctv-player.tab-arch + #cctv-freejoin { display: none !important; }
   .rk-freejoin {
     display: flex; align-items: center; gap: 9px; width: 100%; box-sizing: border-box;
     margin: 9px 0 0; padding: 10px 11px; border-radius: 12px; border: 1.6px solid #34d399;
