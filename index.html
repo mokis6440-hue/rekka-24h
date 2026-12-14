@@ -25582,7 +25582,14 @@ function helloTap(ev) {
     var rot = helloRot();
     var pane = rot ? rot.querySelectorAll('.hello-pane')[helloIdx] : null;
     var act = pane ? pane.getAttribute('data-act') : '';
-    if (act && rkHelloRun(act)) { helloStop(); return; }
+    if (act && rkHelloRun(act)) {
+      helloStop();
+      /* 그 창을 보고 돌아오면 다시 메뉴 순환을 이어간다(카드가 한 장면에 멈춰 있지 않게) */
+      setTimeout(function () {
+        try { if (!document.hidden && !document.body.classList.contains('chatting')) helloStart(); } catch (eRS) {}
+      }, 18000);
+      return;
+    }
   } catch (eA) {}
   helloStop();
   try { if (typeof startListening === 'function') { startListening(); return; } } catch (e1) {}
