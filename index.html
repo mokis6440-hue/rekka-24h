@@ -57925,7 +57925,14 @@ function rkAgtData() {
     d: pick('agt-date-d', 'd', now.d)
   };
 }
-function rkAgtKeep() { try { rkAgtStore(rkAgtData()); } catch (e) {} }
+function rkAgtKeep() {
+  try {
+    var d = rkAgtData();
+    rkAgtStore(d);
+    var f = document.getElementById('agt-fee-show');
+    if (f) f.value = rkAgtFeeText(d);   /* 금액을 고치면 [수수료 표시]도 바로 따라 바뀐다 */
+  } catch (e) {}
+}
 function rkAgtFeeText(d) {
   if (d.feeType === 'month') return '월 정액 ' + (rkAgtWon(d.feeMonth) || '________ 원');
   return '건당 ' + (d.feeRate ? d.feeRate + ' %' : '______ %');
@@ -58328,7 +58335,7 @@ function admAgtRender(list) {
     + '<label><span style="' + lb + '">건당 수수료 (%)</span><input id="agt-fee-rate" type="number" step="0.1" min="0" max="100" placeholder="예) 3" style="' + inp + '" value="' + admEsc(d.feeRate) + '" oninput="rkAgtKeep()"></label>'
     + '<label><span style="' + lb + '">월 정액 (원)</span><input id="agt-fee-month" type="number" step="10000" min="0" placeholder="예) 300000" style="' + inp + '" value="' + admEsc(d.feeMonth) + '" oninput="rkAgtKeep()"></label>'
     + '<label><span style="' + lb + '">정산일 (매월)</span><input id="agt-settle-day" type="number" min="1" max="31" placeholder="예) 15" style="' + inp + '" value="' + admEsc(d.settleDay) + '" oninput="rkAgtKeep()"></label>'
-    + '<label><span style="' + lb + '">수수료 표시</span><input type="text" readonly value="' + admEsc(rkAgtFeeText(d)) + '" style="' + inp + 'background:#f1f5f9;color:#475569;font-size:12px;"></label>'
+    + '<label><span style="' + lb + '">수수료 표시</span><input id="agt-fee-show" type="text" readonly value="' + admEsc(rkAgtFeeText(d)) + '" style="' + inp + 'background:#f1f5f9;color:#475569;font-size:12px;"></label>'
     + '</div></div>'
     + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">'
     + '<button type="button" onclick="admAgtPrev()" style="padding:11px 4px;border:none;border-radius:10px;background-image:linear-gradient(#8b5cf6,#6d28d9);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;">미리보기</button>'
