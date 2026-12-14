@@ -1,8 +1,29 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v592 (2026-12-14)
-     · 목인수 님 지시(#85640·#85651·#85733·#85772·#85823) 반영
+<!-- 렉카연대 24시 고객 앱 — v593 (2026-12-14)
+     · 목인수 님 지시(#86013·#86042·#86221·#86229) 반영
+       — ① (#86013·#86042) 광고현황 [[고정] 선택한 영상 고정] — 2·3번 영상을 고정해도 영상이 끝나는 순간
+         무조건 1번으로 돌아가 1번만 반복되던 문제. 원인 세 가지(끝났을 때 순환 목록이 1번으로 되돌림 ·
+         rkAdPlay 가 v.loop=false 로 강제 해제 · rkBaseSetDone 이 1번 세트 끝에서 2번으로 넘김)를 모두 고쳤다.
+         이제 고정 중에는 그 번호 영상만 끊김 없이 자체 반복(loop)하고, 고정을 풀어야 다음 편으로 넘어간다.
+         고정 중에 [2][3][4] 를 누르면 그 번호로 고정이 따라가고, 버튼에는 'N번 영상 고정 중' 이라고 적힌다.
+       — ② (#86013·#86042) 광고현황 기본영상 카드 — 눌러도 아무것도 안 되던 껍데기 문구
+         '▶ 1·2·3·4 로 영상 바꾸기' 를 지우고, [전화]와 [📌 영상 고정] 을 한 줄에 나란히 두어
+         비어 보이던 카드 아래를 반듯하게 정리했다. 번호를 누르면 '▶ 기본영상 N / 4 — 이름' 토스트와 함께
+         맨 위 TV 영상이 즉시 바뀐다(고정 중이면 그 번호로 고정 유지).
+       — ③ (#86221·#86229) 음성 대화방 '나' 말풍선([나] 마이크 열어줘봐.)이 화면 가운데 좁은 알약으로 떠 있던 것을
+         답변 카드(.vs-ans)·카메라 힌트 바(.vs-camhint)와 같은 전폭 긴 막대(최대 640px · 좌측 정렬 · 모서리 18px)로 키웠다.
+         밝은 스카이 블루 톤은 그대로.
+       — ④ (#86318·#86330·#86369) 크레인 붐대와 겹쳐 보이던 물음표 배지(#vs-hero-q)를 붐대 밖 오른쪽 빈 공간으로 옮기고
+         (right: clamp(-46px,-10vw,-34px) · top: 2px), 배지가 나타날 때 하늘빛·흰색 3겹 파장 물결이 3배 크기로
+         넓게 퍼지게 했다(2.7초 주기 · 0.9초 간격). 360px 좁은 화면에서도 화면 밖으로 잘리지 않는다.
+       — ⑤ (#86336) 3D 레키 네 클립(idle-listen·happy·speaking·empathy)의 크레인 붐대 사이 삼각형 틈새에 남아
+         밤 배경에서 반짝이던 스튜디오 흰 바탕과 외곽 흰 테두리를 지워 다시 인코딩했다(512×380 알파 VP9 · crf 34).
+         `scripts/v593_alpha_clean.py` — 갇힌 흰 바탕 덩어리 제거 + v592 가장자리 보정. `?v=593` 으로 새로 받는다.
+       — ⑥ (#86472·#86480) 흰 자막 카드 머리줄의 [● 안내 펼치기] 칩을 왼쪽에서 떼어 [레키] 배지 바로 뒤(오른쪽)로 옮겼다
+         (우측 정렬 · 360px 에서도 한 줄).
+     · (v592) 목인수 님 지시(#85640·#85651·#85733·#85772·#85823) 반영
        — ① (#85772) 대화방에서 이퀼라이저(마이크 끄기)를 누르면 대화방이 닫히고 메인화면으로 튕기던 문제 —
          micTap() 이 endIt() → minIt() 을 불러 방을 닫았다. 이제 마이크 끄기는 방을 그대로 둔 채
          실시간 듣기·TTS 만 일시 정지하고 '마이크가 꺼졌어요 · 누르면 다시 들어요' 로 바뀐다(다시 누르면 즉시 재개).
@@ -80,7 +101,7 @@
        — 메인 TV 영상 전환에서 이전 영상이 먼저 꺼지며 깜빡이던 문제를 없애 opacity 크로스페이드로 바꿨다(#83368).
      · (v587) 화면 수정분만 배포 — 레키(그림·3D·입·눈 좌표·모션)는 v586 그대로 두고 나머지만 반영(#82680)
        — 메인 TV 전체화면에서 영상이 잘리지 않게 contain(#81975·#81987).
-       — 광고현황 1·2·3·4를 눌러도 창이 닫히지 않고, [📌 선택한 영상 고정] / [🔄 1→2→3→4 순환] 토글(이 폰에 기억).
+       — 광고현황 1·2·3·4를 눌러도 창이 닫히지 않고, [[고정] 선택한 영상 고정] / [🔄 1→2→3→4 순환] 토글(이 폰에 기억).
        — CCTV 창을 열면 2창 + 지도가 바로 보이고(#82099), 전체화면은 위 [‹ 뒤로가기 · ● LIVE · 탭] 한 줄,
          영상 바로 아래 [2창/1창] + 조작 줄, 하단 [이전 화면]·시스템 뒤로가기로 나간다(#82165·#82254).
        — 접기/펼치기가 ● [이름] 펼치기 ↔ ▲ [이름] 접기 표준 칩으로 통일(#82341·#82353), 넓은 안내 박스는 기본 접힘.
@@ -19394,6 +19415,17 @@
   .ad-base-pin.on { border-color: #fdba74; background-image: linear-gradient(#fff7ed, #ffedd5); color: #c2410c; }
   .ad-base-pin.on span { color: #9a3412; }
   .ad-base-pin:active { transform: translateY(1px); }
+  /* v593(#86013·#86042) — 누르면 아무것도 안 되는 껍데기 안내문을 없애고,
+     [전화]와 [[고정] 영상 고정]을 한 줄에 나란히 놓아 카드 아래를 반듯하게 마무리한다 */
+  .ad-base-row { margin-top: 8px; gap: 7px; }
+  .ad-base-row .ad-tel { flex: 0 0 auto; }
+  .ad-base-row .ad-base-pin {
+    flex: 1 1 auto; min-width: 0; justify-content: center;
+    margin-top: 0; padding: 8px 10px; border-radius: 10px;
+  }
+  .ad-base-row .ad-base-pin span {
+    min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .ad-cta { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; margin-top: 8px; padding: 12px 10px;
     border: none; border-radius: 12px; cursor: pointer; text-decoration: none; font-family: inherit; font-size: 13.5px; font-weight: 900;
     letter-spacing: -0.4px; color: #fff; background-image: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
@@ -35678,7 +35710,9 @@ function rkRtRunJob(job) {
    ② 그래도 VAD 가 걸린 경우를 위해 안전장치 — 전사(transcript)가 없거나 1글자 이하,
       또는 어/음/아 같은 잡음뿐이면 그 응답을 즉시 취소하고 말풍선·자막도 남기지 않는다.
    ══════════════════════════════════════════════════════════════════════════ */
-var RK_VAD = { threshold: 0.80, prefix_padding_ms: 350, silence_duration_ms: 1500 };
+/* v593(#86532) — 목인수 님 "렉키와 대화 반응이 좀 늦어" — 말을 끝낸 뒤 1.5초를 멍하니 기다리던 것을 0.65초로 줄였다
+   (threshold 0.78 · prefix 280ms). 잡음 판정은 RK_NOISE_WORDS 안전장치가 그대로 받쳐 준다. */
+var RK_VAD = { threshold: 0.78, prefix_padding_ms: 280, silence_duration_ms: 650 };
 /* VAD 설정 한 줄 — create_response 만 켜고 끈다(대기 중에는 응답을 만들지 않는다) */
 function rkVadJson(create) {
   return JSON.stringify({ type: 'session.update', session: { type: 'realtime', audio: {
@@ -36676,7 +36710,7 @@ function rkRtStart() {
                   window._rkVoiceStandby = true;
                   try {
                     dc.send(JSON.stringify({ type: 'response.cancel' }));
-                    dc.send(JSON.stringify({ type: 'session.update', session: { type: 'realtime', audio: { input: { turn_detection: { type: 'server_vad', threshold: RK_VAD.threshold, prefix_padding_ms: 250, silence_duration_ms: 900, create_response: false, interrupt_response: true } } } } }));
+                    dc.send(JSON.stringify({ type: 'session.update', session: { type: 'realtime', audio: { input: { turn_detection: { type: 'server_vad', threshold: RK_VAD.threshold, prefix_padding_ms: 280, silence_duration_ms: RK_VAD.silence_duration_ms, create_response: false, interrupt_response: true } } } } }));
                   } catch (eSb1) {}
                   addBub('ai', ' 조용히 대기 중이에요. "말하자" · "다시실행"이라고 말씀하시면 바로 다시 대답할게요.');
                   try { setToast(' 음성 대기 모드 — "말하자"라고 하시면 다시 시작해요'); } catch (eTb1) {}
@@ -41901,6 +41935,14 @@ function rkTvBoot() {
       el.addEventListener('ended', function () {
         if (rkTv.mode !== 'tv') return;
         if (window.rkAd && rkAd.on) {      /* v546 — 기본영상 2·3·광고도 끝나면 다음 편으로 이어서 */
+          /* v593(#86013·#86042) — [고정] 고정 중이면 다음 번호·1번으로 넘어가지 않고 그 고정 영상만 다시 튼다 */
+          try {
+            if (typeof rkAdBasePin === 'function' && rkAdBasePin()) {
+              var _pin = (typeof rkAdBasePinN === 'function' ? rkAdBasePinN() : 0) || parseInt(rkAd.baseN, 10) || 1;
+              rkBasePick(_pin, true);
+              return;
+            }
+          } catch (ePinEnd) {}
           try {
             var bn = parseInt(rkAd.baseN, 10) || 0;
             if (bn >= 1) {
@@ -75588,8 +75630,9 @@ function rkAdPlay(ad) {
   /* v552 — 사용자가 [1][2][3][4]·‹›·스와이프·업체 광고로 직접 고른 경우에는 소리(내레이션·BGM)를 켜 둔다.
      rkTvPlay 가 다시 muted=true 로 되돌리지 않도록 rkAd.sound 를 보고 판단한다. */
   if (rkAd.sound) rkAdSoundUp(v);
-  /* v546 — 기본영상 2·3·4·광고는 한 편이 끝나면 다음 편(1→2→3→4→선별광고→1)으로 이어서 재생한다 */
-  try { v.loop = false; } catch (e5) {}
+  /* v546 — 기본영상 2·3·4·광고는 한 편이 끝나면 다음 편(1→2→3→4→선별광고→1)으로 이어서 재생한다
+     v593(#86013·#86042) — [고정] 고정 중인 기본영상은 한 편이 끝나면 1번으로 돌아가지 않고 그 영상만 자체 반복(loop)한다 */
+  try { v.loop = (typeof rkAdPinVideoOn === 'function') ? rkAdPinVideoOn() : false; } catch (e5) {}
   if (v.getAttribute('src') !== url) {
     try { v.setAttribute('src', url); } catch (e6) {}
     try { v.load(); } catch (e7) {}
@@ -75660,9 +75703,10 @@ function rkAdBaseCardHtml() {
     + '<span class="ad-sub">' + RK_ICO_TAG + rkAdEsc(RK_AD_BASE.kind) + ' · ' + RK_ICO_TEL + rkAdEsc(RK_AD_BASE.tel) + '</span>'
     + '<span class="ad-desc">번호를 누르면 맨 위 영상이 바로 바뀝니다. 영상 위 <b>‹ ›</b> 를 누르거나 좌우로 쓱 밀어도 됩니다.</span>'
     + '<span class="ad-base-strip" id="ad-base-strip">' + btns + '</span>'
-    + '<button type="button" class="ad-base-pin" id="ad-base-pin" onclick="event.stopPropagation(); return rkAdBasePinToggle()" aria-pressed="false"><b aria-hidden="true">🔄</b>1→2→3→4 순환 중<span>누르면 지금 영상 고정</span></button>'
-    + '<span class="ad-row2"><a class="ad-tel" href="tel:15994984" onclick="event.stopPropagation();" aria-label="렉카연대 1599-4984 전화">' + rkIcoUse('i-phone', 13, '') + '전화</a>'
-    + '<span class="ad-play" style="pointer-events:none;">▶ 1·2·3·4 로 영상 바꾸기</span></span>'
+    /* v593(#86013·#86042) — 누르면 아무것도 안 되는 껍데기 안내문(ad-play)을 없애고,
+       [전화]와 [[고정] 영상 고정]을 한 줄에 나란히 놓아 카드 아래를 반듯하게 마무리한다 */
+    + '<span class="ad-row2 ad-base-row"><a class="ad-tel" href="tel:15994984" onclick="event.stopPropagation();" aria-label="렉카연대 1599-4984 전화">' + rkIcoUse('i-phone', 13, '') + '전화</a>'
+    + '<button type="button" class="ad-base-pin" id="ad-base-pin" onclick="event.stopPropagation(); return rkAdBasePinToggle()" aria-pressed="false"><b aria-hidden="true">🔄</b>1→2→3→4 순환 중<span>· 누르면 지금 고정</span></button></span>'
     + '<button type="button" class="ad-adm-set" onclick="event.stopPropagation(); return rkAdAdminVideo()" aria-label="관리자 영상 설정 — 기본영상 4번 교체와 첫 화면 시작영상 지정(관리자 4984 인증)">'
     + rkIcoUse('i-lock', 12, '') + '<span>관리자 영상 설정</span></button>'
     + '</div>';
@@ -75762,7 +75806,8 @@ try {
   setTimeout(function () {
     try {
       var n = rkAdStartBase();
-      if (n > 1 && typeof rkBasePick === 'function') rkBasePick(n, true);
+      /* v593 — [고정] 고정한 영상이 있으면 관리자가 정한 시작영상보다 고정이 우선이다 */
+      if (n > 1 && typeof rkBasePick === 'function' && !(typeof rkAdBasePin === 'function' && rkAdBasePin())) rkBasePick(n, true);
     } catch (e) {}
   }, 2600);
 } catch (eSt) {}
@@ -75801,7 +75846,14 @@ function rkBasePick(n, quiet) {
   if (!b.video) { rkAd.baseN = 1; try { rkAdReset(true); } catch (e0) {} }
   else { try { if (rkAdPlay(b)) rkAd.baseN = n; } catch (e1) {} }
   try { rkAdBasePaint(); } catch (e2) {}
-  try { if (rkAdBasePin()) localStorage.setItem(RK_AD_PIN_KEY + '_n', String(parseInt(rkAd.baseN, 10) || n)); } catch (eP1) {}
+  /* v593(#86013·#86042) — [고정] 고정 중에 번호를 누르면 그 번호로 고정이 따라가고, 그 영상만 자체 반복한다 */
+  try {
+    if (rkAdBasePin()) {
+      localStorage.setItem(RK_AD_PIN_KEY + '_n', String(n));
+      rkAdPinLoop(n >= 2);
+      try { rkAdBasePinPaint(); } catch (ePp) {}
+    }
+  } catch (eP1) {}
   if (!quiet) {
     try { setToast('▶ 기본영상 ' + n + ' / ' + RK_AD_BASES.length + ' — ' + b.name); } catch (e3) {}
   }
@@ -75810,7 +75862,7 @@ function rkBasePick(n, quiet) {
 function rkBaseStep(d) {
   var all = RK_AD_BASES.length || 1;
   var n = parseInt(rkAd.baseN, 10) || 0;
-  /* v588(#82031) — 고정(📌) 중이면 다른 번호로 넘어가지 않고 그 영상만 반복 */
+  /* v588(#82031) — 고정([고정]) 중이면 다른 번호로 넘어가지 않고 그 영상만 반복 */
   try { if (rkAdBasePin()) { var pin = rkAdBasePinN(); if (pin) return rkBasePick(pin, true); } } catch (eP0) {}
   if (n < 1) return rkBasePick(1);          /* 업체 광고를 보던 중이면 기본영상 1번부터 */
   n += (d > 0 ? 1 : -1);
@@ -75818,7 +75870,7 @@ function rkBaseStep(d) {
   if (n > all) n = 1;
   return rkBasePick(n);
 }
-/* ══ v588(#82031) — [📌 선택한 영상 고정] / [🔄 1→2→3→4 순환] ══ */
+/* ══ v588(#82031) — [[고정] 선택한 영상 고정] / [🔄 1→2→3→4 순환] ══ */
 var RK_AD_PIN_KEY = 'rk_ad_base_pin';
 function rkAdBasePin() {
   try { return localStorage.getItem(RK_AD_PIN_KEY) === '1'; } catch (e) { return false; }
@@ -75826,15 +75878,33 @@ function rkAdBasePin() {
 function rkAdBasePinN() {
   try { return parseInt(localStorage.getItem(RK_AD_PIN_KEY + '_n') || '0', 10) || 0; } catch (e) { return 0; }
 }
+/* v593 — 지금 화면에 고정된 기본영상(2·3·4번 영상)이 돌고 있는지 */
+function rkAdPinVideoOn() {
+  try {
+    if (!rkAdBasePin()) return false;
+    if (!(window.rkAd && rkAd.on)) return false;
+    return (parseInt(rkAd.baseN, 10) || 0) >= 2;      /* 1번은 영상이 아니라 장면 세트 — 세트가 한 바퀴 돌게 둔다 */
+  } catch (e) { return false; }
+}
+/* v593 — 고정/순환을 지금 재생 중인 영상 레이어에 바로 반영 */
+function rkAdPinLoop(on) {
+  try {
+    var vs = (typeof rkTvLayers === 'function') ? rkTvLayers() : [];
+    for (var i = 0; i < vs.length; i++) { try { vs[i].loop = !!on; } catch (e0) {} }
+  } catch (e1) {}
+  return true;
+}
 function rkAdBasePinPaint() {
   var b = document.getElementById('ad-base-pin');
   if (!b) return false;
   var on = rkAdBasePin();
   b.classList.toggle('on', on);
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  /* v593(#86013) — 고정 중에는 몇 번 영상이 고정됐는지 버튼에 그대로 적는다 */
+  var pn = on ? (rkAdBasePinN() || parseInt(rkAd.baseN, 10) || 1) : 0;
   b.innerHTML = on
-    ? '<b aria-hidden="true">📌</b>선택한 영상 고정 중<span>누르면 1→2→3→4 순환</span>'
-    : '<b aria-hidden="true">🔄</b>1→2→3→4 순환 중<span>누르면 지금 영상 고정</span>';
+    ? '<b aria-hidden="true">📌</b>' + pn + '번 영상 고정 중<span>· 누르면 순환</span>'
+    : '<b aria-hidden="true">🔄</b>1→2→3→4 순환 중<span>· 누르면 지금 고정</span>';
   return true;
 }
 function rkAdBasePinToggle() {
@@ -75851,11 +75921,15 @@ function rkAdBasePinToggle() {
       try { setToast('🔄 1→2→3→4 순환 — 차례로 넘어갑니다.'); } catch (e1) {}
     }
   } catch (e2) {}
+  /* v593(#86013·#86042) — 고정 켜면 지금 영상이 끊김 없이 자체 반복, 해제하면 끝날 때 다음 편으로 */
+  try { rkAdPinLoop(on && rkAdPinVideoOn()); } catch (eL) {}
   try { rkAdBasePinPaint(); } catch (e3) {}
   return false;
 }
 window.rkAdBasePinToggle = rkAdBasePinToggle;
 window.rkAdBasePinPaint = rkAdBasePinPaint;
+window.rkAdPinVideoOn = rkAdPinVideoOn;
+window.rkAdPinLoop = rkAdPinLoop;
 /* 처음 열 때도 고정 상태를 적용 */
 try {
   document.addEventListener('DOMContentLoaded', function () {
@@ -76027,6 +76101,8 @@ function bkBaseKeep() { return false; }     /* 광고는 끝나면 다음 광고
 function rkBaseSetDone() {
   if (!window.rkAd || rkAd.on) return false;
   if ((parseInt(rkAd.baseN, 10) || 0) !== 1) return false;
+  /* v593(#86013·#86042) — [고정] 1번(엑시언트 장면 세트)을 고정한 상태면 2번으로 넘기지 않고 세트를 다시 돈다 */
+  try { if (rkAdBasePin() && (rkAdBasePinN() === 1 || !rkAdBasePinN())) return false; } catch (ePinD) {}
   var sh = document.getElementById('ad-sheet');
   if (sh && !sh.hidden) return false;
   if (typeof rkBasePick !== 'function') return false;
@@ -78567,7 +78643,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
         <circle cx="32" cy="41.6" r="3.4" fill="#0d2568" fill-opacity=".45" transform="translate(0,1.7)"/>
         <circle cx="32" cy="41.6" r="3.3" fill="url(#rkqGlyph)"/>
       </g>
-    </svg></span>
+    </svg><span class="vs-q-wave" aria-hidden="true"></span></span>
     <!-- v580 — 레키 그림과 같은 상자 안에 눈·입 오버레이를 겹쳐 둔다(그림 좌표 그대로 %로 맞춤) -->
     <span class="vs-face" id="vs-face" data-face="greet">
       <img class="vs-hero-img" id="vs-hero-img" src="assets/rekki-3d-base.png?v=588b" width="512" height="380" alt="" decoding="async">      <!-- v581 — 눈이 실제로 내릴 때만 두르는 겨울 목도리 (REKKI 그릴·헤드라이트·원형 로고를 가리지 않는 목선) -->
@@ -80313,16 +80389,18 @@ body.bf-panel-open .bf-panel-x { top: calc(8px + env(safe-area-inset-top, 0px));
 /* ══ v558 — 음성 대화: 글은 가운데, ‘나’(스카이 카드) / ‘AI’(흰 카드 + 오렌지·로즈 배지)로 구분 ══ */
 #rk-vs .vs-scroll { display: flex; flex-direction: column; padding: 8px 18px 10px; }
 #rk-vs .vs-mid { width: 100%; margin: auto 0; min-height: 0; }
-/* 내 말 — 밝은 스카이 블루 카드 + ‘나’ 배지 */
+/* 내 말 — 밝은 스카이 블루 카드 + ‘나’ 배지 (v593 — 좁은 알약 대신 답변 카드·카메라 힌트와 같은 전폭 긴 막대) */
 #rk-vs .vs-heard {
-  width: fit-content; max-width: min(100%, 560px); margin: 12px auto 0; padding: 9px 15px 9px 10px;
-  border: 1.6px solid #38bdf8; border-radius: 999px;
+  width: 100%; max-width: min(100%, 640px); margin: 10px auto 0; padding: 12px 18px;
+  display: flex; align-items: center; justify-content: flex-start; gap: 8px;
+  border: 1.6px solid #38bdf8; border-radius: 18px;
   background-color: #e0f2fe;
   background-image: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 52%, #7dd3fc 100%);
   color: #0f172a; font-size: 14.5px; font-weight: 800; letter-spacing: -.3px; line-height: 1.45;
-  text-align: center;
+  text-align: left; word-break: keep-all; overflow-wrap: anywhere;
   box-shadow: 0 6px 18px rgba(2, 132, 199, .18), inset 0 0 0 1px rgba(255, 255, 255, .75);
 }
+#rk-vs .vs-heard #vs-heard-tx { flex: 1 1 auto; min-width: 0; }
 #rk-vs .vs-heard[hidden] { display: none !important; }
 #rk-vs .vs-heard::before {
   content: '나'; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
@@ -85886,9 +85964,9 @@ if (typeof _tipSend === 'function') {
     v.setAttribute('disablepictureinpicture', '');
     v.setAttribute('tabindex', '-1');
     /* v590 — 말하기 클립만 '하마 입'으로 교체됐다. 나머지 클립은 v588b 그대로(같은 파일을 다시 받지 않게). */
-    /* v592 — idle-listen·happy 클립은 손가락 틈새 흰 알파 잔여 픽셀을 보정해 다시 인코딩했다 */
-    v.src = 'assets/rekki-3d-' + k + '.webm?v='
-      + (k === 'speaking' ? '590' : ((k === 'idle-listen' || k === 'happy') ? '592' : '588b'));
+    /* v592 — idle-listen·happy 클립은 손가락 틈새 흰 알파 잔여 픽셀을 보정해 다시 인코딩했다
+       v593(#86336) — 네 클립 모두 크레인 붐대 사이 삼각형 틈새의 흰 바탕과 외곽 흰 테두리를 지워 다시 인코딩했다 */
+    v.src = 'assets/rekki-3d-' + k + '.webm?v=593';
     v.addEventListener('playing', onPlaying);
     face.appendChild(v);
     RK.els[k] = v;
@@ -86097,13 +86175,14 @@ if (typeof _tipSend === 'function') {
     -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 15px), rgba(0, 0, 0, .15) 100%);
     mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 15px), rgba(0, 0, 0, .15) 100%);
   }
-  /* 내 말 말풍선도 여러 줄이면 알약 대신 둥근 말풍선으로(글자가 테두리에 걸리지 않게) */
+  /* 내 말 말풍선도 여러 줄이면 알약 대신 둥근 말풍선으로(글자가 테두리에 걸리지 않게)
+     v593(#86221·#86229) — 한 줄이어도 답변 카드와 같은 전폭 긴 막대(640px)로 채운다 */
   #rk-vs .vs-heard {
-    border-radius: 22px !important;
+    border-radius: 18px !important;
     word-break: keep-all;
     overflow-wrap: anywhere;
     line-height: 1.5;
-    max-width: min(100%, 560px);
+    max-width: min(100%, 640px);
   }
   #rk-vs .vs-heard #vs-heard-tx { display: inline; }
 
@@ -88301,5 +88380,61 @@ if (typeof _tipSend === 'function') {
 })();
 
 </script>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     v593(#86318·#86330·#86369) — 레키 오른쪽 크레인 붐대와 겹쳐 보이던 물음표를 붐대 밖
+       오른쪽 빈 공간으로 옮기고, 물음표가 나타날 때 넓은 파장 물결(3겹)이 사방으로 퍼진다.
+     v593(#86472·#86480) — 흰 자막 카드 머리줄의 [● 안내 펼치기] 칩을 왼쪽에서 떼어,
+       오른쪽 [레키] 배지 바로 뒤(오른쪽)에 나란히 붙인다.
+     ══════════════════════════════════════════════════════════════════════════ -->
+<style id="rk-v593-style">
+  /* ══ ① 물음표 배지 — 크레인 붐대·후크와 겹치지 않는 오른쪽 빈 공간 ══════════ */
+  #rk-vs .vs-hero-q {
+    width: clamp(32px, 8.8vw, 40px) !important;
+    height: clamp(32px, 8.8vw, 40px) !important;
+    right: clamp(-46px, -10vw, -34px) !important;
+    top: 2px !important;
+  }
+  @media (max-height: 740px) {
+    #rk-vs .vs-hero-q {
+      width: clamp(30px, 8.4vw, 38px) !important;
+      height: clamp(30px, 8.4vw, 38px) !important;
+      right: clamp(-42px, -9.5vw, -32px) !important;
+    }
+  }
+  /* ══ ② 파장 물결 — 배지가 나타날 때 넓게(3배) 3겹이 번갈아 퍼진다 ══════════
+     v580 이후 2D 테두리·파문은 꺼져 있었으므로(!important) 여기서 다시 켠다 */
+  #rk-vs .vs-hero-q::before,
+  #rk-vs .vs-hero-q::after,
+  #rk-vs .vs-hero-q .vs-q-wave {
+    content: ''; position: absolute; inset: -1px; display: block !important;
+    border-radius: 50%; pointer-events: none; opacity: 0;
+    border: 2.5px solid rgba(56, 189, 248, .85) !important;
+    box-shadow: 0 0 10px rgba(125, 211, 252, .45);
+  }
+  #rk-vs .vs-hero-q .vs-q-wave {
+    border-color: rgba(255, 255, 255, .92) !important;
+    box-shadow: 0 0 12px rgba(224, 242, 254, .55);
+  }
+  #rk-vs[data-st] .vs-hero-q.vs-q-idle-pop::before { animation: v593QRingWide 2.7s ease-out infinite !important; }
+  #rk-vs[data-st] .vs-hero-q.vs-q-idle-pop::after { animation: v593QRingWide 2.7s ease-out .9s infinite !important; }
+  #rk-vs[data-st] .vs-hero-q.vs-q-idle-pop .vs-q-wave { animation: v593QRingWide 2.7s ease-out 1.8s infinite !important; }
+  @keyframes v593QRingWide {
+    0%   { transform: scale(.94); opacity: .62; }
+    55%  { opacity: .22; }
+    100% { transform: scale(3); opacity: 0; }
+  }
+  /* ══ ③ 흰 자막 카드 머리줄 — [레키] 배지 먼저, 그 바로 뒤에 [● 안내 펼치기] ══ */
+  #rk-vs .vs-ans > li.vs-ans-head { justify-content: flex-end !important; }
+  #rk-vs .vs-ans-head .vs-ans-badge { order: -1; margin-left: 0 !important; }
+  #rk-vs .vs-ans-head .vs-hifold { order: 0; margin-left: 0 !important; }
+  #rk-vs .vs-ans-head .rktog-chip { white-space: nowrap; }
+  @media (max-width: 360px) {
+    #rk-vs .vs-ans-head .rktog-chip { font-size: 11px !important; padding: 4px 8px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #rk-vs .vs-hero-q .vs-q-wave { display: none !important; }
+  }
+</style>
 </body>
 </html>
