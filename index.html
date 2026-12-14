@@ -58687,6 +58687,7 @@ try { if (document.readyState === 'loading') document.addEventListener('DOMConte
       }
       box.classList.add('cctv-stuck');
       try { rkCctvTipsFold(); } catch (eT) {}
+      try { rkCctvRecFold(); } catch (eR2) {}
     } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rkCctvArrange);
@@ -58750,6 +58751,68 @@ function rkCctvTipsSet(off) {
 }
 
 var RK_SUBFOLD_LS = 'rk-subfold-v1';
+/* ══ v583(#80253) — CCTV 영상 아래 [예약 녹화]·[24시간 연속 분할 녹화] 두 박스 접기 ═══
+   · 오른쪽 위 ×(접기) → 지도·영상이 더 바짝 보이고, [예약 · 24시간 연속 녹화 펼치기] 칩이 남는다.
+   · 녹화가 실제로 돌고 있을 때는 실수로 조작부를 감추지 않도록 접지 않고 알려 준다. */
+function rkCctvRecBusy() {
+  var b1 = false, b2 = false;
+  try { b1 = !!(window.rkLong && rkLong.on); } catch (e0) {}
+  try {
+    var l = document.getElementById('cctv-recinfo');
+    b2 = !!(l && !l.hidden);
+  } catch (e1) {}
+  return b1 || b2;
+}
+function rkCctvRecFold() {
+  var player = document.getElementById('cctv-player');
+  if (!player || player.__rkRecFold) return false;
+  var sched = document.getElementById('cctv-sched');
+  var long = document.getElementById('cctv-long');
+  if (!sched && !long) return false;
+  player.__rkRecFold = 1;
+  var first = sched || long;
+  var wrap = document.createElement('div');
+  wrap.className = 'rk-recfold';
+  first.parentNode.insertBefore(wrap, first);
+  if (sched) wrap.appendChild(sched);
+  if (long) wrap.appendChild(long);
+  var x = document.createElement('button');
+  x.type = 'button';
+  x.className = 'rk-subfold-x';
+  x.setAttribute('aria-label', '예약 녹화·24시간 연속 녹화 접기');
+  x.setAttribute('title', '예약 녹화·24시간 연속 녹화 접기');
+  x.innerHTML = '<svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>';
+  x.onclick = function (ev) {
+    if (ev) { try { ev.preventDefault(); } catch (e0) {} try { ev.stopPropagation(); } catch (e1) {} }
+    if (rkCctvRecBusy()) { try { setToast('녹화가 진행 중입니다 — [녹화 중지]를 누른 뒤 접어 주세요.'); } catch (e2) {} return false; }
+    rkCctvRecSet(true);
+    return false;
+  };
+  wrap.appendChild(x);
+  var open = document.createElement('button');
+  open.type = 'button';
+  open.className = 'rk-recfold-open';
+  open.innerHTML = '<svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-dot-on"/></svg>예약 · 24시간 연속 녹화 펼치기';
+  open.setAttribute('aria-label', '접은 예약·24시간 연속 녹화 다시 보기');
+  open.onclick = function (ev) {
+    if (ev) { try { ev.preventDefault(); } catch (e3) {} try { ev.stopPropagation(); } catch (e4) {} }
+    rkCctvRecSet(false);
+    return false;
+  };
+  wrap.parentNode.insertBefore(open, wrap.nextSibling);
+  if (rkTipFoldStore().rec) player.classList.add('rk-rec-off');
+  return true;
+}
+function rkCctvRecSet(off) {
+  var player = document.getElementById('cctv-player');
+  if (!player) return false;
+  player.classList.toggle('rk-rec-off', !!off);
+  var st = rkTipFoldStore();
+  if (off) st.rec = 1; else delete st.rec;
+  rkTipFoldSave(st);
+  return true;
+}
+
 function rkSubFoldStore() {
   try { var o = JSON.parse(localStorage.getItem(RK_SUBFOLD_LS) || '{}'); return (o && typeof o === 'object' && !(o instanceof Array)) ? o : {}; } catch (e) { return {}; }
 }
@@ -71823,6 +71886,52 @@ function rkCctvFind(name) {
   }
   return null;
 }
+/* ══ v583(#80203) — [가까운 도로 CCTV] 목록에서 지금 화면에 걸린 2번째 칸을 강조 ═══
+   · 스크롤할 때마다 "화면 기준 2번째로 보이는" 칸에 하늘색 강조를 입혀 눌러 보기 쉽게 한다.
+   · 고정 2번 인덱스가 아니라, 스크롤 위치에 따라 강조가 따라 움직인다. */
+var RK_CCTV2_RAF = 0;
+function rkCctvListSecond() {
+  var box = document.getElementById('cctv-list');
+  if (!box) return null;
+  var rows = box.querySelectorAll('.cctv-row');
+  if (rows.length < 2) return null;
+  var br = box.getBoundingClientRect();
+  if (!br.height) return null;
+  var vis = [], i;
+  for (i = 0; i < rows.length; i++) {
+    var r = rows[i].getBoundingClientRect();
+    var top = Math.max(r.top, br.top + 1), bot = Math.min(r.bottom, br.bottom - 1);
+    var seen = bot - top;
+    if (seen > 0 && seen >= Math.min(r.height * 0.6, 22)) vis.push(rows[i]);
+  }
+  return vis.length >= 2 ? vis[1] : null;
+}
+function rkCctvListMark() {
+  var box = document.getElementById('cctv-list');
+  if (!box) return;
+  var rows = box.querySelectorAll('.cctv-row');
+  var pick = rkCctvListSecond(), i;
+  for (i = 0; i < rows.length; i++) rows[i].classList.toggle('second', rows[i] === pick);
+}
+function rkCctvListMarkSoon() {
+  if (RK_CCTV2_RAF) return;
+  try {
+    RK_CCTV2_RAF = requestAnimationFrame(function () { RK_CCTV2_RAF = 0; try { rkCctvListMark(); } catch (e) {} });
+  } catch (e) { RK_CCTV2_RAF = 0; try { rkCctvListMark(); } catch (e2) {} }
+}
+/* 목록이 그려질 때·스크롤할 때·창 크기가 바뀔 때 다시 계산 */
+try {
+  var _lst = document.getElementById('cctv-list');
+  if (_lst && !_lst.__rkSecond) {
+    _lst.__rkSecond = 1;
+    _lst.addEventListener('scroll', rkCctvListMarkSoon, { passive: true });
+  }
+} catch (eL) {}
+try {
+  window.addEventListener('resize', function () { try { rkCctvListMarkSoon(); } catch (e) {} });
+} catch (eR) {}
+try { window.rkCctvListMark = rkCctvListMark; window.rkCctvListMarkSoon = rkCctvListMarkSoon; } catch (eW) {}
+
 function rkCctvRender() {
   var box = document.getElementById('cctv-list');
   if (!box) return;
@@ -71840,6 +71949,7 @@ function rkCctvRender() {
   }
   box.innerHTML = out.join('');
   try { rkCmapPaint(); } catch (eMap) {}   /* v577 — 지도 카메라 핀도 목록과 같은 순서·같은 강조 */
+  try { if (!box.__rkSecond) { box.__rkSecond = 1; box.addEventListener('scroll', rkCctvListMarkSoon, { passive: true }); } rkCctvListMarkSoon(); } catch (eSec2) {}
 }
 function rkCctvEsc(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -84375,6 +84485,30 @@ if (typeof _tipSend === 'function') {
 
   /* v583 — 약정서 PNG 미리보기 창은 관리자 창(128) 위로 올린다 */
   .qimg-sheet.agt { z-index: 133; }
+
+  /* ══ v583(#80253) — 예약 녹화·24시간 연속 녹화 두 박스 접기(×) ═════════ */
+  .rk-recfold { position: relative; display: flex; flex-direction: column; gap: 6px; padding-top: 1px; }
+  .rk-recfold .rk-subfold-x { top: 1px; right: 0; }
+  .rk-recfold-open { display: none; }
+  #cctv-player.rk-rec-off .rk-recfold { display: none; }
+  #cctv-player.rk-rec-off .rk-recfold-open {
+    display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
+    margin: 2px 0 2px; padding: 5px 11px; border-radius: 999px;
+    border: 1px solid #fecdd3; background: #fff1f2; color: #be123c;
+    font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: -.2px; cursor: pointer;
+  }
+  #cctv-player.rk-rec-off .rk-recfold-open:active { transform: scale(.97); }
+
+  /* ══ v583(#80203) — 목록에서 지금 2번째로 보이는 칸 강조(스크롤을 따라 움직인다) ══ */
+  #cctv-list .cctv-row.second {
+    border-color: #0284c7;
+    background-image: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, .45), 0 4px 12px rgba(2, 132, 199, .18);
+    transform: translateZ(0);
+  }
+  #cctv-list .cctv-row.second .cctv-row-i { background: #0284c7; color: #fff; }
+  #cctv-list .cctv-row.second .cctv-row-t b { color: #075985; }
+  #cctv-list .cctv-row.second .cctv-row-go { background: #075985; }
 
   /* ══ v583(#80179) — CCTV 하단 상세 안내 3단 접기(×) · [상세 사용 안내 펼치기] ══ */
   .rk-tipfold { position: relative; padding-top: 2px; }
