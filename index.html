@@ -89757,7 +89757,11 @@ if (typeof _tipSend === 'function') {
   function invPack(e) {
     return {
       id: e.id, plate: e.plate, date: e.date, time: e.time, from: e.from, to: e.to,
-      work: e.work, tons: e.tons, sec: e.sec, km: e.km, empty: e.empty, load: e.load,
+      work: e.work, tons: e.tons, sec: e.sec,
+      /* v599 — 12월 장부 건은 km 를 보내지 않는다(미니앱이 메모 뒤에 ' | 87km'를 덧붙여 장부 메모가 바뀌기 때문).
+         거리는 이 앱이 LED 값으로 들고 있어 화면·견적서에는 그대로 나온다. */
+      km: /^D25-/.test(String(e.id || '')) ? '' : e.km,
+      empty: e.empty, load: e.load,
       toll: e.toll, etc: e.etc, member: e.member, memberRate: e.memberRate,
       supply: e.supply, supplyAuto: e.supplyAuto, vat: e.vat, total: e.total,
       ride: e.ride, tax: e.tax, payout: e.payout, net: e.net,
