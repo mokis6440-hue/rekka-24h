@@ -1,7 +1,24 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v581 (2026-12-14)
+<!-- 렉카연대 24시 고객 앱 — v582 (2026-12-14)
+     · (v582) 렉카연대 정회원 / 일반회원(무료 입점) 구분 가입 — 등록 화면 맨 위에서 하나를 골라 등록.
+       관리자(4984)가 미리 등록한 '우리 식구' 번호면 즉시 정회원 확정, 미등록 번호가 정회원을 고르면
+       '정회원 승인 대기(일반 출동 먼저 가능)' → 관리자 원터치 승인.
+     · (v582) 2단계 우선 지령 — ① 1단계 정회원 우선 지령(설정 60/120/180초 카운트다운) → 수락이 없으면
+       ② 2단계 누구나 출동으로 자동 전환(주변 일반회원·전국 견인업체, 선착순 1명 수락 시 즉시 마감).
+       관리자 [정회원] 탭에서 우리 식구 추가·해제(여러 명 붙여넣기)·승인·대기 시간·지령 상황을 한 화면에서.
+     · (v582) 레키 말할 때 앞바퀴(두 손)가 입 가림막보다 앞으로 — 바퀴만 떠 둔 전경 레이어(1px 겹침 0).
+       문짝 원형 로고(1599-4984 렉카연대)를 3종 상태 모두 패널 정중앙에 원근 맞춰 다시 합성, 옛 앰블럼 잔상 제거.
+     · (v582) 가만히 있을 때도 입이 3~4초 주기로 살짝 움직이고, 소리가 크게 터질 때는 입이 활짝(가로 1.35배).
+       눈은 듣기 전환·질문 인식·무작위로 똥그랗게 번쩍(scale 1.26), 한쪽 입꼬리 씰룩·차체 씰룩 모션도 섞는다.
+     · (v582) 음성-입-자막 실시간 싱크 — 실제 목소리(AnalyserNode) 크기로 입을 벌리고, 무음이면 다문다.
+       답변 자막도 한꺼번에 뜨지 않고 레키가 읽는 흐름대로 따라 내려온다.
+     · (v582) 생활 모드 / 견인 모드 완전 분리 — 환영 문구·타이핑 예시글·답변 톤을 모드별로 따로 두고
+       모드 버튼을 누르면 그 모드 전용 세트로 즉시 갈아끼운다(공통은 마이크·이퀄라이저·볼륨·닫기).
+     · (v582) 실물감 3D 모션 — perspective·rotateY/rotateX 서스펜션, 바닥 타원 그림자 거리 연동(blur),
+       경광등·전조등 글로우 맥동, 크레인 후크 진자 스윙. 첫 화면 대문 카드도 브레이크 반동으로 안착 후
+       디젤 공회전 호흡. 자막·대문 문구는 부드러운 둥근 서체(Gowun Dodum)로.
      · (v581) 24시간 PC 연속 분할 녹화 — 30분/1시간마다 조각을 보관함에 저장하고 곧바로 다음 조각을 이어 찍는다.
        선택한 창(1번·2번) 기준, 경과 시간·분할 회차·저장 건수·공간 % 배지, [연속 녹화 중지].
      · (v581) [지난 녹화 영상 검색하기] 탭 — 수동·예약·연속 녹화를 IndexedDB 에 메타데이터(날짜·시작~끝·이름·창·길이·용량)와
@@ -149,7 +166,7 @@
 <link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Nanum+Pen+Script&family=Nanum+Brush+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Nanum+Pen+Script&family=Nanum+Brush+Script&family=Gowun+Dodum&display=swap">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17366,7 +17383,7 @@
     <div class="center-spacer" aria-hidden="true"></div>
 
     <div class="log" id="v-log" aria-live="polite">
-      <div class="bub ai hello"><div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-pane on" data-ms="4200"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div><div class="hello-pane center" data-ms="4200" aria-hidden="true"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane center" data-ms="5400" aria-hidden="true"><span class="hello-rekki"><span class="hello-rekki-ava"><span class="hello-rekki-wind" aria-hidden="true"></span><span class="hello-rekki-flash" aria-hidden="true"></span><img class="hello-rekki-img" src="assets/rekki-mascot.png" width="320" height="320" alt="" decoding="async"></span><span class="hello-line hello-rekki-tx rk-wave"><span class="hw-w"><span class="hw" style="--i:0;--c:#1e3a8a">렉</span><span class="hw" style="--i:1;--c:#1d4ed8">카</span><span class="hw" style="--i:2;--c:#0284c7">연</span><span class="hw" style="--i:3;--c:#0ea5e9">대</span></span> <span class="hw-w"><span class="hw hw-lekki" style="--i:4;--c:#e11d48">레</span><span class="hw hw-lekki" style="--i:5;--c:#e11d48">키</span><span class="hw" style="--i:6;--c:#8b5cf6">와</span></span> <span class="hw-w"><span class="hw" style="--i:7;--c:#a855f7">함</span><span class="hw" style="--i:8;--c:#c026d3">께</span></span> <span class="hw-w"><span class="hw" style="--i:9;--c:#db2777">하</span><span class="hw" style="--i:10;--c:#be185d">세</span><span class="hw" style="--i:11;--c:#db2777">요</span><span class="hw" style="--i:12;--c:#be185d">~</span><span class="hw" style="--i:13;--c:#db2777">~</span></span></span></span></div></div></div>
+      <div class="bub ai hello"><div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-pane on" data-ms="4200"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div><div class="hello-pane center" data-ms="4200" aria-hidden="true"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane center" data-ms="5400" aria-hidden="true"><span class="hello-rekki"><span class="hello-rekki-ava"><span class="hello-rekki-wind" aria-hidden="true"></span><span class="hello-rekki-flash" aria-hidden="true"></span><img class="hello-rekki-img" src="assets/rekki-mascot-nohook.png?v=582" width="320" height="320" alt="" decoding="async"></span><span class="hello-line hello-rekki-tx rk-wave"><span class="hw-w"><span class="hw" style="--i:0;--c:#1e3a8a">렉</span><span class="hw" style="--i:1;--c:#1d4ed8">카</span><span class="hw" style="--i:2;--c:#0284c7">연</span><span class="hw" style="--i:3;--c:#0ea5e9">대</span></span> <span class="hw-w"><span class="hw hw-lekki" style="--i:4;--c:#e11d48">레</span><span class="hw hw-lekki" style="--i:5;--c:#e11d48">키</span><span class="hw" style="--i:6;--c:#8b5cf6">와</span></span> <span class="hw-w"><span class="hw" style="--i:7;--c:#a855f7">함</span><span class="hw" style="--i:8;--c:#c026d3">께</span></span> <span class="hw-w"><span class="hw" style="--i:9;--c:#db2777">하</span><span class="hw" style="--i:10;--c:#be185d">세</span><span class="hw" style="--i:11;--c:#db2777">요</span><span class="hw" style="--i:12;--c:#be185d">~</span><span class="hw" style="--i:13;--c:#db2777">~</span></span></span></span></div></div></div>
     </div>
 
     <!-- ══ v548 — 채팅 줄풍선 글자 크기: 작게 14 · 보통 17 · 크게 20 (사람마다 보이는 크기가 달라서 고를 수 있게).
@@ -17573,6 +17590,24 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v582-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#fffbeb;border:1.5px solid #fcd34d;">
+            <b style="font-size:13.5px;color:#92400e;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v582)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>렉카연대 정회원 / 일반회원(무료 입점) 구분 가입</b> — 업체·고객등록 화면 맨 위에서 <b>[렉카연대 정회원]</b> 또는 <b>[일반회원(무료 입점)]</b>을 하나 골라 등록합니다. 사장님이 미리 등록한 <b>우리 식구 번호</b>는 <b>즉시 정회원 확정</b>되고, 아직 등록되지 않은 번호가 정회원을 고르면 <b>[정회원 승인 대기]</b>로 들어가 <b>일반 출동은 지금도 바로</b> 가능하며, 사장님이 4984에서 <b>한 번만 눌러 승인</b>하면 그때부터 1단계 우선 지령을 받습니다.</li>
+              <li><b>2단계 우선 지령</b> — 출동 요청이 오면 ① <b>1단계 정회원 우선 지령</b>이 먼저 가고 <b>60·120·180초</b> 가운데 정한 시간만큼 카운트다운합니다. 그 안에 정회원이 수락하면 <b>바로 배차 확정·마감</b>, 없으면 ② <b>2단계 누구나 출동</b>으로 <b>자동 전환</b>되어 주변 일반회원·전국 견인업체에게 열리고 <b>선착순 1명</b>이 수락하면 즉시 마감됩니다.</li>
+              <li><b>관리자 [정회원] 탭</b> — 우리 식구를 <b>이름·연락처·차량·지역</b>으로 추가하거나 <b>여러 명을 한 번에 붙여넣어</b> 등록하고, 잘못 들어간 번호는 <b>[해제]</b>합니다. <b>승인 대기</b> 명단은 <b>[승인]</b> 한 번으로 정회원이 되고, <b>1단계 대기 시간(60/120/180초)</b>을 고르고, <b>[출동 요청 시험]</b>으로 1단계 → 2단계 흐름과 수락·마감을 그 자리에서 확인합니다. 배지는 <b>정회원 골드</b>, <b>승인 대기 주황</b>, <b>일반회원·전국 견인업체 그린</b>입니다.</li>
+              <li><b>레키가 말할 때 앞바퀴(두 손)가 입 앞으로</b> — 입 가림막이 손 위에 겹쳐 파랗게 비치던 문제를 없앴습니다. 바퀴만 따로 띄운 전경 레이어를 입 위에 올려 <b>겹침 0</b>입니다.</li>
+              <li><b>문짝 원형 로고 정교화</b> — 인사·듣기·말하기 세 상태 모두 문짝 패널 <b>정중앙</b>에 <b>1599-4984 렉카연대 원형 로고</b>를 원근·기울기 맞춰 다시 합성하고, 뒤에 비치던 옛 앰블럼·흰 테두리 잔상을 <b>문짝 색으로 완전히</b> 지웠습니다.</li>
+              <li><b>가만히 있을 때도 입이 살짝살짝</b> — 인사·듣기 상태에서 3~4초 주기로 입 주변이 부드럽게 움직이고, 듣기로 넘어가거나 질문을 알아들으면 <b>눈이 똥그랗게 번쩍</b> 커집니다. 가끔 <b>한쪽 입꼬리가 씰룩</b> 올라가고 차체도 <b>씰룩</b> 흔들립니다.</li>
+              <li><b>음성-입-자막 실시간 싱크</b> — 실제 목소리 크기를 재서 <b>소리가 날 때만 입이 벙긋</b>거리고, 소리가 크게 터지는 순간엔 <b>입이 활짝</b> 커집니다. 답변 자막도 한꺼번에 뜨지 않고 <b>레키가 읽는 흐름대로</b> 따라 내려옵니다.</li>
+              <li><b>생활 모드 / 견인 모드 완전 분리</b> — 마이크·이퀄라이저·볼륨·닫기는 공통이고, <b>환영 문구·예시글·답변 톤</b>은 모드마다 따로입니다. 생활 모드는 <b>날씨·뉴스·길찾기·CCTV·5개국어 번역·일상 질문</b>, 견인 모드는 <b>3.5톤·5톤 견인·구난·표준요금계산서·동의서·출동 접수</b> 중심으로 바뀌고, 모드 버튼을 누르면 <b>즉시</b> 그 모드 세트로 갈아끼웁니다.</li>
+              <li><b>실물감 있는 움직임</b> — 평면 스티커처럼 뚝뚝 끊기지 않고 <b>무거운 렉카의 서스펜션</b>처럼 부드럽게 기울고 출렁입니다(3D rotateY·rotateX). <b>바닥 그림자</b>는 차체가 뜨면 작고 진하게, 내려앉으면 크고 흐리게 바뀌고, 경광등·전조등은 숨 쉬듯 밝아집니다. 뒤편 <b>크레인 후크</b>도 관성으로 살랑살랑 출렁입니다. 첫 화면 대문 카드의 레키도 달려와 <b>브레이크 반동</b>으로 안착한 뒤 디젤 공회전처럼 미세하게 움직입니다.</li>
+              <li><b>부드러운 둥근 서체</b> — 자막과 대문 문구를 딱딱한 고딕 대신 <b>부드러운 둥근 서체</b>로 바꾸고 자간·행간을 편하게 넓혔습니다.</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v581-block">
           <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
@@ -21177,6 +21212,8 @@ function bfgFeedback() {
     <div id="adm-body" hidden>
       <div id="adm-tabs">
         <button type="button" class="cr-tab on" id="adm-t-tip" onclick="admTab('tip')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg>사고제보</button>
+        <!-- v582 —  정회원 : 우리 식구·승인 대기· 1단계 우선 지령 → 2단계 누구나 출동 -->
+        <button type="button" class="cr-tab" id="adm-t-vip" onclick="admTab('vip')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-crown"/></svg>정회원</button>
         <button type="button" class="cr-tab" id="adm-t-prt" onclick="admTab('prt')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-truck-check"/></svg>출동업체</button>
         <button type="button" class="cr-tab" id="adm-t-dsp" onclick="admTab('dsp')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-dispatch"/></svg>배차내역</button>
         <button type="button" class="cr-tab" id="adm-t-erp" onclick="admTab('erp')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-erp"/></svg>ERP</button>
@@ -22229,6 +22266,22 @@ function bfgFeedback() {
     <button type="button" class="prt-benefit-hero" id="pt-benefit-go" onclick="openPrtBenefit('prt')" aria-label="사업자등록증 1장으로 광고가 어디까지 확장되는지 4단계 보기 — 앱 검색 · AI 추천 · 네이버 구글 홍보 페이지 · 카톡 공유, 0원">
       <span class="pbh-l"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 사진 한 장 무료 입점 4단계</span><span class="pbh-r">자세히 ›</span>
     </button>
+
+    <!-- ══ v582 — 렉카연대 정회원 / 일반회원(무료 입점) 구분 가입 ( #79055 · #79061 · #79071 ) ══ -->
+    <div class="rg-vip" id="pt-vip">
+      <div class="rg-vip-head"><svg class="rk-ico rk-ico-tx" aria-hidden="true" focusable="false"><use href="#i-crown"/></svg>회원 구분 <span>꼭 하나 골라 주세요</span></div>
+      <div class="rg-vip-pick" role="group" aria-label="회원 구분 — 렉카연대 정회원 또는 일반회원(무료 입점)">
+        <button type="button" class="rg-vip-btn gold" id="pt-vip-pro" aria-pressed="false" onclick="return rkVipPick('pro')" aria-label="렉카연대 정회원 — 우리 식구 우선 배차, 1단계 우선 지령">
+          <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-crown"/></svg>렉카연대 정회원</b>
+          <i>우리 식구 · 출동 요청 때 1단계 우선 지령</i>
+        </button>
+        <button type="button" class="rg-vip-btn green" id="pt-vip-free" aria-pressed="false" onclick="return rkVipPick('free')" aria-label="일반회원 — 무료 입점, 정회원이 없으면 2단계 누구나 출동">
+          <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg>일반회원(무료 입점)</b>
+          <i>견인차·물류·보험사 · 입점비 0원</i>
+        </button>
+      </div>
+      <div class="rg-vip-state" id="pt-vip-state">가입 구분을 골라 주세요 — <b>렉카연대 정회원</b>은 우리 식구 우선 배차, <b>일반회원</b>은 무료 입점입니다.</div>
+    </div>
 
     <!-- ══ v491 — 시트 상단  업체·매장 검색 전환 (검색 접근성 유지) ══ -->
     <button type="button" class="rg-hero-search" id="pt-search-go" onclick="regToSearch()" aria-label="업체·매장 검색 화면으로 전환 — 등록한 업체·매장을 상호·업종·지역으로 찾기"><span class="rhs-l"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 업체·매장 검색하기</span><span class="rhs-r">등록한 매장 찾기 ›</span></button>
@@ -25576,7 +25629,7 @@ function deleteBub(btn) {
 /* ── 첫 인사 카드 — 세 장면(안내 → 감성 → 레키)을 번갈아 안내 ──
    v560 — 1) 무엇을 도와 드릴까요? / 음성·카메라 안내  2) 필요한 순간, 당신과 일상 속으로
           3) 레키가 박스 밖에서 쌩~ 달려와 경광등을 팟! 켜고 함께 인사 */
-var HELLO_HTML = '<div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-pane on" data-ms="4200"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div><div class="hello-pane center" data-ms="4200" aria-hidden="true"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane center" data-ms="5400" aria-hidden="true"><span class="hello-rekki"><span class="hello-rekki-ava"><span class="hello-rekki-wind" aria-hidden="true"></span><span class="hello-rekki-flash" aria-hidden="true"></span><img class="hello-rekki-img" src="assets/rekki-mascot.png" width="320" height="320" alt="" decoding="async"></span><span class="hello-line hello-rekki-tx rk-wave"><span class="hw-w"><span class="hw" style="--i:0;--c:#1e3a8a">렉</span><span class="hw" style="--i:1;--c:#1d4ed8">카</span><span class="hw" style="--i:2;--c:#0284c7">연</span><span class="hw" style="--i:3;--c:#0ea5e9">대</span></span> <span class="hw-w"><span class="hw hw-lekki" style="--i:4;--c:#e11d48">레</span><span class="hw hw-lekki" style="--i:5;--c:#e11d48">키</span><span class="hw" style="--i:6;--c:#8b5cf6">와</span></span> <span class="hw-w"><span class="hw" style="--i:7;--c:#a855f7">함</span><span class="hw" style="--i:8;--c:#c026d3">께</span></span> <span class="hw-w"><span class="hw" style="--i:9;--c:#db2777">하</span><span class="hw" style="--i:10;--c:#be185d">세</span><span class="hw" style="--i:11;--c:#db2777">요</span><span class="hw" style="--i:12;--c:#be185d">~</span><span class="hw" style="--i:13;--c:#db2777">~</span></span></span></span></div></div>';
+var HELLO_HTML = '<div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-pane on" data-ms="4200"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div><div class="hello-pane center" data-ms="4200" aria-hidden="true"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane center" data-ms="5400" aria-hidden="true"><span class="hello-rekki"><span class="hello-rekki-ava"><span class="hello-rekki-wind" aria-hidden="true"></span><span class="hello-rekki-flash" aria-hidden="true"></span><img class="hello-rekki-img" src="assets/rekki-mascot-nohook.png?v=582" width="320" height="320" alt="" decoding="async"></span><span class="hello-line hello-rekki-tx rk-wave"><span class="hw-w"><span class="hw" style="--i:0;--c:#1e3a8a">렉</span><span class="hw" style="--i:1;--c:#1d4ed8">카</span><span class="hw" style="--i:2;--c:#0284c7">연</span><span class="hw" style="--i:3;--c:#0ea5e9">대</span></span> <span class="hw-w"><span class="hw hw-lekki" style="--i:4;--c:#e11d48">레</span><span class="hw hw-lekki" style="--i:5;--c:#e11d48">키</span><span class="hw" style="--i:6;--c:#8b5cf6">와</span></span> <span class="hw-w"><span class="hw" style="--i:7;--c:#a855f7">함</span><span class="hw" style="--i:8;--c:#c026d3">께</span></span> <span class="hw-w"><span class="hw" style="--i:9;--c:#db2777">하</span><span class="hw" style="--i:10;--c:#be185d">세</span><span class="hw" style="--i:11;--c:#db2777">요</span><span class="hw" style="--i:12;--c:#be185d">~</span><span class="hw" style="--i:13;--c:#db2777">~</span></span></span></span></div></div>';
 var helloTimer = 0, helloIdx = 0, helloResizeT = 0;
 
 function helloRot() { return document.querySelector('.bub.ai.hello .hello-rot'); }
@@ -57535,7 +57588,7 @@ function admTab(which) {
   /* v533 — 탭을 옮기면 지도 전체화면은 조용히 내린다 */
   try { if (typeof rkMapFsSilentExit === 'function') rkMapFsSilentExit(); } catch (eFsT) {}
   admState.tab = which || 'tip';
-  var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle', 'mng', 'pact', 'sys', 'ads'];
+  var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle', 'mng', 'pact', 'sys', 'ads', 'vip'];
   for (var i = 0; i < ts.length; i++) {
     var b = custE('adm-t-' + ts[i]);
     if (b) b.classList.toggle('on', ts[i] === admState.tab);
@@ -57730,6 +57783,7 @@ function admLoad() {
   if (tabNow === 'pact') { try { dspEmbedHost(false); } catch (ePact0) {} admPactRender(list); return; }
   if (tabNow === 'sys') { try { dspEmbedHost(false); } catch (eSys0) {} admSysRender(list); return; }
   if (tabNow === 'ads') { try { dspEmbedHost(false); } catch (eAds0) {} admAdsRender(list); return; }   /* v539 —  광고 관리 */
+  if (tabNow === 'vip') { try { dspEmbedHost(false); } catch (eVip0) {} try { rkVipAdminRender(list); rkVipTick(); } catch (eVip1) { list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">정회원 관제를 열지 못했습니다.</div>'; } return; }   /* v582 — 정회원 우선 지령 */
   try { if (typeof dspEmbedHost === 'function') dspEmbedHost(false); } catch (eOut) {}
   list.innerHTML = '<div style="padding:16px;text-align:center;color:#64748b;font-weight:800;">불러오는 중…</div>';
   var ep = admState.tab === 'prt' ? '/api/partner/list'
@@ -76602,17 +76656,24 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     <!-- v564 — 순서: 레키·모드배지 → 레키 답변 카드 → 그 아래 '나' 말풍선 → 바로 할 수 있는 일 -->
     <div class="vs-hero" id="vs-hero">
     <span class="vs-hero-lekki" aria-hidden="true">
+    <!-- v582 — 바닥 타원 그림자: 레키가 떠오르면 작고 진하게, 내려앉으면 크고 흐리게(실물 렉카의 무게감) -->
+    <span class="vs-ground" id="vs-ground" aria-hidden="true"></span>
     <span class="vs-hero-in" id="vs-hero-in">
     <span class="vs-hero-glow" aria-hidden="true"></span>
     <span class="vs-hero-q" id="vs-hero-q" aria-hidden="true"><span class="vs-q-dots" aria-hidden="true"><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.1 9a3 3 0 1 1 4.3 2.8c-.9.4-1.4 1-1.4 2.1v.4"/><circle cx="12" cy="18.2" r="1.15" fill="currentColor" stroke="none"/></svg></span>
     <!-- v580 — 레키 그림과 같은 상자 안에 눈·입 오버레이를 겹쳐 둔다(그림 좌표 그대로 %로 맞춤) -->
     <span class="vs-face" id="vs-face" data-face="greet">
-      <img class="vs-hero-img" id="vs-hero-img" src="assets/rekki-mascot.png" width="320" height="320" alt="" decoding="async">
-      <!-- v581 — 눈이 실제로 내릴 때만 두르는 겨울 목도리 (REKKI 그릴·헤드라이트·원형 로고를 가리지 않는 목선) -->
+      <img class="vs-hero-img" id="vs-hero-img" src="assets/rekki-mascot.png" width="320" height="320" alt="" decoding="async">      <!-- v581 — 눈이 실제로 내릴 때만 두르는 겨울 목도리 (REKKI 그릴·헤드라이트·원형 로고를 가리지 않는 목선) -->
       <span class="vs-scarf" id="vs-scarf" aria-hidden="true"><i class="sc"></i><i class="kn"></i><i class="tk"></i><i class="tk b"></i></span>
       <span class="vs-eye" id="vs-eye-l" aria-hidden="true"><i class="lid"></i><i class="lash"></i></span>
       <span class="vs-eye" id="vs-eye-r" aria-hidden="true"><i class="lid"></i><i class="lash"></i></span>
+      <!-- v582 — 가만히 있을 때도 입이 살짝살짝 숨 쉬듯 움직이는 층(그림을 입 주변만 부드럽게 떠서 아주 조금 늘렸다 줄인다) -->
+      <span class="vs-breathe" id="vs-breathe" aria-hidden="true"><img id="vs-breathe-img" src="assets/rekki-state-greet.png?v=582" alt="" decoding="async"></span>
       <span class="vs-mouth" id="vs-mouth" aria-hidden="true"><i></i></span>
+      <!-- v582 — 말할 때 앞바퀴(두 손)가 입 가림막보다 확실히 앞에 오도록, 바퀴만 따로 떠 둔 층 -->
+      <span class="vs-hands" id="vs-hands" aria-hidden="true"></span>
+      <!-- v582 — 크레인 후크: 차체가 흔들릴 때 매다는 점을 축으로 진자처럼 살랑살랑 -->
+      <span class="vs-hook" id="vs-hook" aria-hidden="true"></span>
     </span>
     <!-- v574 — 밤에는 지붕 경광등·전조등 불빛이 밤하늘 위에서 더 환하게 (낮*노을에는 보이지 않는다) -->
     <span class="vs-hero-beam" aria-hidden="true"></span>
@@ -76629,6 +76690,14 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
       <button type="button" class="vs-mode on" id="vs-mode-daily" data-m="daily" data-on="1" aria-pressed="true" onclick="rkVsModePick('daily')"><span class="dot" aria-hidden="true"></span><span>생활 모드</span></button>
       <button type="button" class="vs-mode" id="vs-mode-tow" data-m="tow" data-on="0" aria-pressed="false" onclick="rkVsModePick('tow')"><span class="dot" aria-hidden="true"></span><span>견인 모드</span></button>
     </div>
+    <!-- v582 — 모드별 환영·대기 안내(생활 모드 / 견인 모드 완전 분리 · 모드를 바꾸면 즉시 교체) -->
+    <div class="vs-hi" id="vs-hi" data-m="daily">
+      <b><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg><span id="vs-hi-ttl">생활 모드</span></b>
+      <span class="vs-hi-sub" id="vs-hi-sub">날씨·뉴스·길찾기·CCTV·번역·일상 질문 — 무엇이든 편하게 물어보세요.</span>
+      <span class="vs-hi-chips" id="vs-hi-chips" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;"></span>
+    </div>
+    <!-- v582 — 고객 화면: 출동 요청이 들어오면 1단계(정회원 우선) → 2단계(누구나 출동) 진행을 그대로 보여 준다 -->
+    <div id="rk-vip-cust" class="vs-vip-cust" hidden></div>
     <ul class="vs-ans" id="vs-ans" aria-live="polite"><li class="ph">말씀하시면 바로 대답해 드려요.</li></ul>
     <div class="vs-heard" id="vs-heard" hidden>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
@@ -77057,6 +77126,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   window.rkVsAct = act;
   window.rkVsSuggest = suggest;
   window.rkVsHideActs = hideActs;
+  window.rkVsPaintAns = paintAns;   /* v582 — 자막을 읽는 흐름대로 한 글자씩 그리는 층이 쓴다 */
   window.rkVsSub = sub;
   window.rkVsHeard = heard;
   window.rkVsSpeak = speak;
@@ -77083,6 +77153,18 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     '예) "레키야, 오늘 안산 날씨 어때?"',
     '예) "010-1234-5678로 전화 걸어줘"'
   ];
+  /* v582 — 모드마다 예시글이 다르다. 모드를 바꾸면 이 함수가 목록을 갈아끼우고 타이머를 즉시 리셋한다 */
+  function setLines(arr, base) {
+    if (!arr || !arr.length) return false;
+    LINES = arr.slice();
+    if (base) LINES[0] = base;
+    halt();
+    idx = 0; ci = 0; phase = 'rest';
+    try { var li0 = phLi(); if (li0) { build(li0); fit(LINES[0]); write(LINES[0]); setTyping(false); } } catch (e0) {}
+    if (!why() && !reduce) { start(); }
+    return true;
+  }
+  try { window.rkVsPhSetLines = setLines; } catch (eSet) {}
   var ul = null, tx = null, caret = null;
   var idx = 0, ci = 0, phase = 'rest', timer = null, running = false;
   var reduce = false;
@@ -81667,5 +81749,1381 @@ try {
   else rkMoStart();
 } catch (eMo) {}
 </script>
+<!-- ══════════════════════════════════════════════════════════════════════════
+     v582 — 사장님 지시 11건을 한 묶음으로
+       #79055 · #79061 · #79071 · #79086 · #79099  정회원/일반회원 구분 가입 + 2단계 우선 지령(정회원 우선 → 누구나 출동)
+                                                    + 관리자(4984) 우리 식구 관리·대기 시간 설정·원터치 승인
+       #79144  레키: 말할 때 앞바퀴(두 손)가 입 가림막보다 앞으로 · 문짝 원형 로고 정교화 · 가만히 있을 때도 미세 입 모션
+       #79164  레키 음성-입-자막 실시간 싱크(실제 목소리 크기로 입 벌림 · 자막도 읽는 흐름대로)
+       #79172 · #79186  생활 모드 / 견인 모드 완전 분리(환영 문구 · 예시글 · 답변 톤)
+       #79357 · #79366  실물감 3D 모션 — 서스펜션 · 바닥 그림자 · 경광등 글로우 (음성창 + 첫 화면 카드)
+     ══════════════════════════════════════════════════════════════════════════ -->
+<style>
+  /* ══ ① 실물감 3D — 평면 스티커가 아니라 무거운 렉카가 서 있는 느낌 ══════════
+     · 부모(.vs-hero)에 perspective, 차체(.vs-face)에 preserve-3d
+     · 좌우로 딱딱 꺾이던 rotate 대신 rotateY·rotateX 를 아주 조금 섞어 입체로 흔들린다
+     · easing 은 전부 cubic-bezier(.37,0,.63,1) — 서스펜션처럼 부드럽게 멎는다 */
+  #rk-vs .vs-hero { perspective: 780px; perspective-origin: 50% 84%; }
+  #rk-vs .vs-hero-in { transform-style: preserve-3d; }
+  #rk-vs .vs-face {
+    transform-style: preserve-3d; backface-visibility: hidden;
+    transform-origin: 50% 92%; will-change: transform;
+  }
+  #rk-vs[data-st="idle"] #vs-face,
+  #rk-vs[data-st="boot"] #vs-face,
+  #rk-vs[data-st="hear"] #vs-face,
+  #rk-vs[data-st="think"] #vs-face { animation: rk3dSusp 4.4s cubic-bezier(.37, 0, .63, 1) infinite; }
+  #rk-vs[data-st="listen"] #vs-face { animation: rk3dSuspListen 3.8s cubic-bezier(.37, 0, .63, 1) infinite; }
+  #rk-vs[data-st="answer"] #vs-face,
+  #rk-vs[data-st="speak"] #vs-face { animation: rk3dTalk .92s cubic-bezier(.37, 0, .63, 1) infinite; }
+  /* 대기 — 시동 걸린 채 공회전하는 차체: 아주 느린 상하 호흡 + 좌우 3D 흔들림 */
+  @keyframes rk3dSusp {
+    0%, 100% { transform: rotateY(-4.6deg) rotateX(1.1deg) translateY(0) scale(1, 1); }
+    28%      { transform: rotateY(-1.2deg) rotateX(-.4deg) translateY(-1.5px) scale(1.004, .993); }
+    52%      { transform: rotateY(3.4deg) rotateX(-1.2deg) translateY(-.4px) scale(.998, 1.005); }
+    76%      { transform: rotateY(4.8deg) rotateX(.2deg) translateY(-1px) scale(1.002, .996); }
+  }
+  /* 듣는 중 — 고개를 살짝 갸우뚱하며 귀 기울이는 3D 리듬 */
+  @keyframes rk3dSuspListen {
+    0%, 100% { transform: rotateY(-5.6deg) rotateX(.6deg) translateY(0) scale(1, 1); }
+    34%      { transform: rotateY(-1deg) rotateX(-1.4deg) translateY(-2px) scale(1.006, .992); }
+    68%      { transform: rotateY(4.2deg) rotateX(.4deg) translateY(-.6px) scale(.997, 1.004); }
+  }
+  /* 말하는 중 — 실제 차가 제자리에서 시동 반동으로 앞뒤로 꿀렁이는 느낌 */
+  @keyframes rk3dTalk {
+    0%, 100% { transform: rotateY(-3.4deg) rotateX(1.2deg) translateY(0) scale(1, 1); }
+    22%      { transform: rotateY(-1deg) rotateX(-.6deg) translateY(-2.4px) scale(.996, 1.006); }
+    46%      { transform: rotateY(2.6deg) rotateX(-1.4deg) translateY(.6px) scale(1.008, .992); }
+    70%      { transform: rotateY(3.8deg) rotateX(.4deg) translateY(-1.2px) scale(1, 1.003); }
+  }
+  /* 바닥 타원 그림자 — 차체가 떠오르면 작고 진하게, 내려앉으면 크고 흐리게 (거리 연동) */
+  #rk-vs .vs-ground {
+    position: absolute; left: 50%; bottom: -1px; width: 56%; height: 9%;
+    transform: translateX(-50%); border-radius: 50%; pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(8, 36, 66, .40) 0%, rgba(8, 36, 66, .26) 44%, rgba(8, 36, 66, .10) 68%, rgba(8, 36, 66, 0) 86%);
+    filter: blur(3.4px); opacity: .9;
+    animation: rk3dGroundIdle 4.4s cubic-bezier(.37, 0, .63, 1) infinite;
+  }
+  #rk-vs[data-part="night"] .vs-ground {
+    background: radial-gradient(ellipse at 50% 50%, rgba(0, 10, 24, .62) 0%, rgba(0, 10, 24, .40) 44%, rgba(0, 10, 24, .14) 68%, rgba(0, 10, 24, 0) 86%);
+  }
+  #rk-vs[data-st="listen"] .vs-ground { animation-name: rk3dGroundListen; animation-duration: 3.8s; }
+  #rk-vs[data-st="answer"] .vs-ground,
+  #rk-vs[data-st="speak"] .vs-ground { animation-name: rk3dGroundTalk; animation-duration: .92s; }
+  @keyframes rk3dGroundIdle {
+    0%, 100% { transform: translateX(-50%) scale(1, 1); opacity: .82; filter: blur(3.2px); }
+    28%      { transform: translateX(-50%) scale(.965, .90); opacity: .62; filter: blur(4.4px); }
+    52%      { transform: translateX(-50%) scale(1.005, 1.02); opacity: .88; filter: blur(3px); }
+    76%      { transform: translateX(-50%) scale(.98, .95); opacity: .74; filter: blur(3.8px); }
+  }
+  @keyframes rk3dGroundListen {
+    0%, 100% { transform: translateX(-50%) scale(1, 1); opacity: .84; filter: blur(3.2px); }
+    34%      { transform: translateX(-50%) scale(.95, .88); opacity: .58; filter: blur(4.8px); }
+    68%      { transform: translateX(-50%) scale(1.01, 1.02); opacity: .88; filter: blur(2.9px); }
+  }
+  @keyframes rk3dGroundTalk {
+    0%, 100% { transform: translateX(-50%) scale(1, 1); opacity: .84; filter: blur(3.2px); }
+    22%      { transform: translateX(-50%) scale(.955, .90); opacity: .62; filter: blur(4.6px); }
+    46%      { transform: translateX(-50%) scale(1.02, 1.03); opacity: .9; filter: blur(2.8px); }
+    70%      { transform: translateX(-50%) scale(.985, .96); opacity: .76; filter: blur(3.6px); }
+  }
+  /* 경광등·전조등 글로우 — 숨 쉬듯 아주 느리게 밝아졌다 어두워진다 */
+  #rk-vs .vs-hero-lamp { animation: rkLampGlow 3.6s cubic-bezier(.37, 0, .63, 1) infinite; }
+  #rk-vs .vs-hero-lit { animation: rkLitGlow 5.2s cubic-bezier(.37, 0, .63, 1) infinite; }
+  @keyframes rkLampGlow { 0%, 100% { opacity: .62; } 45% { opacity: .92; } 70% { opacity: .74; } }
+  @keyframes rkLitGlow  { 0%, 100% { opacity: .58; } 52% { opacity: .84; } }
+  /* 기존 무작위 모션(mo-*)도 딱딱한 꺾임 없이 서스펜션 곡선으로 */
+  #rk-vs #vs-hero-in.mo-tilt   { animation: vsMoTilt   1.15s cubic-bezier(.37, 0, .63, 1); }
+  #rk-vs #vs-hero-in.mo-hop    { animation: vsMoHop    .86s cubic-bezier(.37, 0, .63, 1); }
+  #rk-vs #vs-hero-in.mo-swing  { animation: vsMoSwing  1.25s cubic-bezier(.37, 0, .63, 1); }
+  #rk-vs #vs-hero-in.mo-rumble { animation: vsMoRumble .72s cubic-bezier(.37, 0, .63, 1); }
+  #rk-vs #vs-hero-in.mo-shiver { animation: vsMoShiver  1.35s cubic-bezier(.37, 0, .63, 1); }
+  #rk-vs #vs-hero-in.mo-wiper  { animation: vsMoWiper   1.45s cubic-bezier(.37, 0, .63, 1); }
+  #rk-vs #vs-hero-in.mo-peek   { animation: vsMoPeek    1.3s cubic-bezier(.37, 0, .63, 1); }
+
+  /* ══ ② 말할 때 앞바퀴(두 손)를 입 가림막 위로 · 가만히 있을 때도 입 모션 ══ */
+  #rk-vs .vs-hands {
+    position: absolute; z-index: 5; left: 0; top: 0; width: 100%; height: 100%;
+    display: none; pointer-events: none;
+    background-image: url(assets/rekki-talk-hands.png?v=582);
+    background-size: 100% 100%; background-repeat: no-repeat;
+  }
+  #rk-vs .vs-face[data-face="talk"] .vs-hands { display: block; }
+  /* 가만히 있을 때(인사·듣기) 입 주변만 부드럽게 떠서 살짝 늘렸다 줄인다 */
+  #rk-vs .vs-breathe {
+    position: absolute; inset: 0; z-index: 2; display: none; pointer-events: none;
+    transform-origin: var(--mbx, 45%) var(--mby, 78%);
+    -webkit-mask-image: radial-gradient(ellipse var(--mrx, 11%) var(--mry, 8%) at var(--mbx, 45%) var(--mby, 78%), #000 44%, rgba(0, 0, 0, .55) 68%, rgba(0, 0, 0, 0) 100%);
+    mask-image: radial-gradient(ellipse var(--mrx, 11%) var(--mry, 8%) at var(--mbx, 45%) var(--mby, 78%), #000 44%, rgba(0, 0, 0, .55) 68%, rgba(0, 0, 0, 0) 100%);
+    animation: rkMouthBreath 3.9s cubic-bezier(.37, 0, .63, 1) infinite;
+    will-change: transform;
+  }
+  #rk-vs .vs-breathe img { display: block; width: 100%; height: 100%; }
+  #rk-vs[data-st="idle"] .vs-breathe,
+  #rk-vs[data-st="boot"] .vs-breathe,
+  #rk-vs[data-st="listen"] .vs-breathe,
+  #rk-vs[data-st="hear"] .vs-breathe,
+  #rk-vs[data-st="think"] .vs-breathe { display: block; }
+  @keyframes rkMouthBreath {
+    0%, 100% { transform: scale(1, 1) translateY(0); }
+    40%      { transform: scale(1.012, 1.075) translateY(-.5%); }
+    58%      { transform: scale(1.004, 1.03) translateY(-.2%); }
+    78%      { transform: scale(1.008, 1.05) translateY(-.35%); }
+  }
+  /* 입 벌림은 자바스크립트가 실제 목소리 크기로 그린다(립싱크) — CSS 애니메이션은 끈다 */
+  #rk-vs .lips-js .vs-mouth i { animation: none !important; }
+  #rk-vs .vs-mouth { z-index: 3; }
+  #rk-vs .vs-mouth i { will-change: transform; }
+
+  /* ══ ③ 모드별 환영·대기 안내 (생활 모드 / 견인 모드 완전 분리) ══════════ */
+  #rk-vs .vs-hi {
+    flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px;
+    margin: 0 0 7px; padding: 8px 11px; border-radius: 13px;
+    border: 1.4px solid #bbf7d0; background-image: linear-gradient(135deg, #f0fdf4, #dcfce7);
+  }
+  #rk-vs .vs-hi[data-m="tow"] { border-color: #fcd34d; background-image: linear-gradient(135deg, #fffbeb, #fef3c7); }
+  #rk-vs .vs-hi b {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11.5px; font-weight: 900; letter-spacing: -.3px; color: #047857;
+  }
+  #rk-vs .vs-hi[data-m="tow"] b { color: #b45309; }
+  #rk-vs .vs-hi .vs-hi-sub {
+    flex: 1 1 100%; font-size: 10.5px; font-weight: 800; color: #0f766e; line-height: 1.5; word-break: keep-all;
+  }
+  #rk-vs .vs-hi[data-m="tow"] .vs-hi-sub { color: #92400e; }
+  #rk-vs .vs-hi .vs-hi-chip {
+    padding: 3px 8px; border-radius: 999px; background: #ffffff;
+    border: 1px solid #86efac; font-size: 10px; font-weight: 900; color: #15803d; white-space: nowrap;
+  }
+  #rk-vs .vs-hi[data-m="tow"] .vs-hi-chip { border-color: #fcd34d; color: #b45309; }
+  #rk-vs.vs-hi-off .vs-hi { display: none; }
+
+  /* ══ ④ 정회원 / 일반회원 — 가입 화면 ══════════════════════════════════ */
+  .rg-vip {
+    margin: 9px 0 2px; padding: 10px 11px; border-radius: 14px;
+    border: 1.6px solid #fcd34d; background-image: linear-gradient(135deg, #fffdf5, #fffbeb);
+  }
+  .rg-vip-head { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 900; color: #92400e; letter-spacing: -.3px; }
+  .rg-vip-head .rk-ico { width: 14px; height: 14px; }
+  .rg-vip-head span { margin-left: auto; font-size: 10px; font-weight: 800; color: #b45309; }
+  .rg-vip-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
+  .rg-vip-btn {
+    display: flex; flex-direction: column; gap: 3px; padding: 9px 9px; border-radius: 12px;
+    border: 1.8px solid #e2e8f0; background: #fff; color: #334155;
+    font-family: inherit; text-align: left; cursor: pointer; transition: box-shadow .18s, transform .18s, border-color .18s;
+  }
+  .rg-vip-btn b { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 900; letter-spacing: -.4px; }
+  .rg-vip-btn i { font-style: normal; font-size: 9.5px; font-weight: 800; color: #64748b; line-height: 1.45; word-break: keep-all; }
+  .rg-vip-btn.gold { border-color: #fcd34d; background-image: linear-gradient(135deg, #fffbeb, #fef3c7); color: #92400e; }
+  .rg-vip-btn.gold i { color: #b45309; }
+  .rg-vip-btn.green { border-color: #a7f3d0; background-image: linear-gradient(135deg, #f0fdf4, #dcfce7); color: #047857; }
+  .rg-vip-btn.green i { color: #0f766e; }
+  .rg-vip-btn[aria-pressed="true"] { box-shadow: 0 0 0 2.5px rgba(2, 132, 199, .35), 0 5px 14px rgba(15, 23, 42, .12); transform: translateY(-1px); }
+  .rg-vip-state {
+    display: flex; align-items: flex-start; gap: 6px; margin-top: 8px; padding: 8px 9px;
+    border-radius: 11px; border: 1.3px solid #e2e8f0; background: #fff;
+    font-size: 10.5px; font-weight: 800; color: #475569; line-height: 1.55; word-break: keep-all;
+  }
+  .rg-vip-state b { color: #0f172a; }
+  .rg-vip-state.gold { border-color: #fcd34d; background-image: linear-gradient(#fffbeb, #fef9e7); color: #92400e; }
+  .rg-vip-state.wait { border-color: #fdba74; background-image: linear-gradient(#fff7ed, #ffedd5); color: #9a3412; }
+  .rg-vip-state.free { border-color: #a7f3d0; background-image: linear-gradient(#f0fdf4, #ecfdf5); color: #047857; }
+  .rg-vip-badge {
+    display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px;
+    font-size: 9.5px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap; vertical-align: middle;
+  }
+  .rg-vip-badge.pro { background-image: linear-gradient(135deg, #f59e0b, #b45309); color: #fff; box-shadow: 0 2px 7px rgba(180, 83, 9, .32); }
+  .rg-vip-badge.blue { background-image: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; box-shadow: 0 2px 7px rgba(2, 132, 199, .3); }
+  .rg-vip-badge.free { background-image: linear-gradient(135deg, #34d399, #059669); color: #fff; }
+  .rg-vip-badge.slate { background-image: linear-gradient(135deg, #94a3b8, #64748b); color: #fff; }
+  .rg-vip-badge.wait { background-image: linear-gradient(135deg, #fb923c, #ea580c); color: #fff; }
+
+  /* ══ ⑤ 관리자(4984) 정회원 관제 ══════════════════════════════════════ */
+  .vp-wrap { display: flex; flex-direction: column; gap: 9px; }
+  .vp-card { padding: 11px 12px; border-radius: 13px; border: 1.5px solid #fcd34d; background-image: linear-gradient(135deg, #fffdf5, #fffbeb); }
+  .vp-card.blue { border-color: #bae6fd; background-image: linear-gradient(135deg, #f0f9ff, #e0f2fe); }
+  .vp-card.warn { border-color: #fdba74; background-image: linear-gradient(135deg, #fff7ed, #ffedd5); }
+  .vp-card.gray { border-color: #cbd5e1; background-image: linear-gradient(#f8fafc, #f1f5f9); }
+  .vp-h { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 900; color: #92400e; letter-spacing: -.3px; }
+  .vp-card.blue .vp-h { color: #075985; }
+  .vp-card.warn .vp-h { color: #9a3412; }
+  .vp-card.gray .vp-h { color: #334155; }
+  .vp-h .rk-ico { width: 14px; height: 14px; }
+  .vp-h span { margin-left: auto; font-size: 10px; font-weight: 800; color: #b45309; }
+  .vp-card.blue .vp-h span { color: #0369a1; }
+  .vp-sub { display: block; margin-top: 4px; font-size: 10.5px; font-weight: 800; color: #64748b; line-height: 1.55; word-break: keep-all; }
+  .vp-wait-row { display: flex; gap: 5px; margin-top: 8px; }
+  .vp-wait-row button {
+    flex: 1 1 0; padding: 8px 4px; border-radius: 10px; border: 1.6px solid #fcd34d; background: #fff;
+    color: #b45309; font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer;
+  }
+  .vp-wait-row button.on { background-image: linear-gradient(135deg, #f59e0b, #b45309); border-color: #b45309; color: #fff; box-shadow: 0 3px 10px rgba(180, 83, 9, .3); }
+  .vp-form { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 8px; }
+  .vp-form input, .vp-form select, .vp-bulk textarea {
+    width: 100%; box-sizing: border-box; padding: 8px 9px; border-radius: 9px; border: 1.4px solid #e2e8f0;
+    font-family: inherit; font-size: 11.5px; font-weight: 800; color: #0f172a; background: #fff;
+  }
+  .vp-form .full { grid-column: 1 / -1; }
+  .vp-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 8px 11px; border-radius: 10px; border: none; cursor: pointer;
+    font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -.3px; color: #fff;
+    background-image: linear-gradient(135deg, #f59e0b, #b45309);
+  }
+  .vp-btn.blue { background-image: linear-gradient(135deg, #38bdf8, #0284c7); }
+  .vp-btn.green { background-image: linear-gradient(135deg, #34d399, #059669); }
+  .vp-btn.gray { background: #e2e8f0; color: #334155; }
+  .vp-btn.red { background-image: linear-gradient(135deg, #fb7185, #be123c); }
+  .vp-btn.block { width: 100%; margin-top: 7px; }
+  .vp-row { display: flex; align-items: center; gap: 7px; padding: 8px 9px; margin-top: 5px; border-radius: 11px; border: 1.3px solid #e2e8f0; background: #fff; }
+  .vp-row .vp-nm { flex: 1 1 auto; min-width: 0; }
+  .vp-row .vp-nm b { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 900; color: #0f172a; }
+  .vp-row .vp-nm i { display: block; margin-top: 1px; font-style: normal; font-size: 10px; font-weight: 800; color: #64748b; }
+  .vp-row .vp-x { flex: 0 0 auto; width: 30px; height: 28px; padding: 0; border-radius: 8px; border: 1.3px solid #fecaca; background: #fef2f2; color: #b91c1c; font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer; }
+  .vp-empty { padding: 12px 8px; text-align: center; font-size: 11px; font-weight: 800; color: #94a3b8; }
+  .vp-stage {
+    margin-top: 8px; padding: 10px 11px; border-radius: 12px; border: 1.6px solid #fcd34d;
+    background-image: linear-gradient(135deg, #fffbeb, #fef3c7);
+  }
+  .vp-stage.s2 { border-color: #34d399; background-image: linear-gradient(135deg, #f0fdf4, #dcfce7); }
+  .vp-stage.done { border-color: #60a5fa; background-image: linear-gradient(135deg, #eff6ff, #dbeafe); }
+  .vp-stage-top { display: flex; align-items: center; gap: 6px; }
+  .vp-stage-top b { font-size: 13px; font-weight: 900; color: #92400e; letter-spacing: -.4px; }
+  .vp-stage.s2 .vp-stage-top b { color: #047857; }
+  .vp-stage.done .vp-stage-top b { color: #1d4ed8; }
+  .vp-stage-top em { margin-left: auto; font-style: normal; font-size: 15px; font-weight: 900; color: #b45309; font-variant-numeric: tabular-nums; }
+  .vp-stage.s2 .vp-stage-top em { color: #047857; }
+  .vp-stage-bar { position: relative; height: 6px; margin-top: 7px; border-radius: 999px; background: rgba(180, 83, 9, .18); overflow: hidden; }
+  .vp-stage-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background-image: linear-gradient(90deg, #fbbf24, #ea580c); }
+  .vp-stage.s2 .vp-stage-bar { background: rgba(5, 150, 105, .18); }
+  .vp-stage.s2 .vp-stage-bar i { background-image: linear-gradient(90deg, #34d399, #059669); }
+  .vp-stage-sub { display: block; margin-top: 6px; font-size: 10.5px; font-weight: 800; color: #92400e; line-height: 1.5; word-break: keep-all; }
+  .vp-stage.s2 .vp-stage-sub { color: #065f46; }
+  .vp-stage-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+  .vp-chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 900; background: #fff; border: 1px solid #fcd34d; color: #92400e; }
+  .vp-chip.pro { background-image: linear-gradient(135deg, #f59e0b, #b45309); border-color: #b45309; color: #fff; }
+  .vp-chip.free { background-image: linear-gradient(135deg, #34d399, #059669); border-color: #059669; color: #fff; }
+  .vp-acts { display: flex; gap: 5px; margin-top: 8px; }
+  .vp-acts .vp-btn { flex: 1 1 0; }
+  .vp-bulk { margin-top: 7px; }
+  .vp-bulk textarea { min-height: 76px; resize: vertical; line-height: 1.55; }
+  .vp-note { margin: 6px 0 0; font-size: 10px; font-weight: 800; color: #b45309; line-height: 1.55; word-break: keep-all; }
+  .vp-card.gray .vp-note { color: #475569; }
+
+  /* ══ ⑥ 첫 화면 대문 카드 — 달려와 안착할 때 실제 렉카처럼 브레이크 반동 ══════ */
+  .bub.ai.hello .hello-rekki { perspective: 640px; }
+  .bub.ai.hello .hello-rekki-ava { position: relative; transform-style: preserve-3d; }
+  /* 바닥 타원 그림자 (마크업을 건드리지 않고 ::after 로) */
+  .bub.ai.hello .hello-rekki-ava::after {
+    content: ''; position: absolute; left: 50%; bottom: -3px; width: 74%; height: 9%;
+    transform: translateX(-50%); border-radius: 50%; pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(8, 36, 66, .38) 0%, rgba(8, 36, 66, .22) 46%, rgba(8, 36, 66, 0) 86%);
+    filter: blur(2.6px); opacity: 0;
+  }
+  .bub.ai.hello .hello-rekki-img { position: relative; z-index: 1; }
+  .bub.ai.hello .hello-pane.on .hello-rekki-ava {
+    animation: rkRekkiDash2 1.55s cubic-bezier(.37, 0, .63, 1) both,
+               rkRekkiIdle 3.4s cubic-bezier(.37, 0, .63, 1) 1.55s infinite;
+  }
+  .bub.ai.hello .hello-pane.on .hello-rekki-ava::after {
+    animation: rkRekkiShadowIn .6s ease-out .95s both,
+               rkRekkiShadowIdle 3.4s cubic-bezier(.37, 0, .63, 1) 1.55s infinite;
+  }
+  /* 우측에서 달려와 — 마지막에 앞으로 꿀렁(브레이크) → 뒤로 살짝 → 잦아들며 안착 */
+  @keyframes rkRekkiDash2 {
+    0%   { transform: translateX(212%) rotateY(-16deg) translateY(-2px) scale(.96); opacity: 0; }
+    6%   { opacity: 1; }
+    34%  { transform: translateX(140%) rotateY(-10deg) translateY(-4px) scale(.985); }
+    56%  { transform: translateX(66%) rotateY(-5deg) translateY(-6px) scale(.995); }
+    70%  { transform: translateX(4%) rotateY(2deg) translateY(-7px) scaleY(1.06) scaleX(.97); }
+    80%  { transform: translateX(-3.4%) rotateY(4deg) translateY(4px) scaleY(.9) scaleX(1.04); }
+    88%  { transform: translateX(1.8%) rotateY(-1.6deg) translateY(-2.6px) scaleY(1.03) scaleX(.99); }
+    94%  { transform: translateX(-.8%) rotateY(.6deg) translateY(1px) scaleY(.985) scaleX(1.005); }
+    100% { transform: translateX(0) rotateY(0) translateY(0) scale(1); opacity: 1; }
+  }
+  /* 안착 후 — 디젤 공회전처럼 아주 느린 상하 호흡 + 미세 3D 흔들림 */
+  @keyframes rkRekkiIdle {
+    0%, 100% { transform: translateY(0) rotateY(-2.6deg) rotateX(.6deg) scale(1, 1); }
+    32%      { transform: translateY(-1.6px) rotateY(.6deg) rotateX(-.5deg) scale(.996, 1.008); }
+    64%      { transform: translateY(-.4px) rotateY(2.8deg) rotateX(-.2deg) scale(1.004, .994); }
+  }
+  @keyframes rkRekkiShadowIn { 0% { opacity: 0; transform: translateX(-50%) scale(.6, .5); } 100% { opacity: .8; transform: translateX(-50%) scale(1, 1); } }
+  @keyframes rkRekkiShadowIdle {
+    0%, 100% { transform: translateX(-50%) scale(1, 1); opacity: .8; filter: blur(2.4px); }
+    32%      { transform: translateX(-50%) scale(.95, .88); opacity: .6; filter: blur(3.2px); }
+    64%      { transform: translateX(-50%) scale(1.02, 1.03); opacity: .84; filter: blur(2.1px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #rk-vs .vs-face, #rk-vs .vs-ground, #rk-vs .vs-breathe,
+    #rk-vs .vs-hero-lamp, #rk-vs .vs-hero-lit { animation: none !important; }
+    #rk-vs .vs-hands { display: none !important; }
+    .bub.ai.hello .hello-pane.on .hello-rekki-ava,
+    .bub.ai.hello .hello-pane.on .hello-rekki-ava::after { animation: none !important; opacity: 1; }
+  }
+</style>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   v582 ①②③ — 레키: 앞바퀴 전경 · 가만히 있을 때 입 · 실제 목소리 립싱크 · 자막 흐름 표시
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  function $(id) { try { return document.getElementById(id); } catch (e) { return null; } }
+  function vsBox() { return $('rk-vs'); }
+  function st() { var b = vsBox(); return (b && b.getAttribute('data-st')) || 'idle'; }
+
+  /* ── 입 주변(micro mouth) 좌표 — 상태별 그림에서 실제 입 자리를 %로 (480×373 · 478×446) ── */
+  var MOUTH_AT = {
+    greet:  { cx: 45.2, cy: 77.6, rx: 11.5, ry: 8.6 },
+    listen: { cx: 57.6, cy: 72.2, rx: 12.5, ry: 6.4 },
+    talk:   { cx: 45.5, cy: 52.6, rx: 12.0, ry: 7.5 }
+  };
+  function paintMouthPlace(key) {
+    var face = $('vs-face');
+    var m = MOUTH_AT[key] || MOUTH_AT.greet;
+    if (face) {
+      face.style.setProperty('--mbx', m.cx + '%');
+      face.style.setProperty('--mby', m.cy + '%');
+      face.style.setProperty('--mrx', m.rx + '%');
+      face.style.setProperty('--mry', m.ry + '%');
+    }
+  }
+  /* 상태 그림이 바뀔 때마다 가만히 있을 때의 입 자리도 같이 옮긴다 */
+  var _heroImg = window.rkVsHeroImg;
+  if (typeof _heroImg === 'function') {
+    window.rkVsHeroImg = function (s) {
+      var r = _heroImg.apply(this, arguments);
+      try {
+        var k = (typeof window.rkVsFaceKey === 'function') ? window.rkVsFaceKey(s) : 'greet';
+        paintMouthPlace(k);
+        var bi = $('vs-breathe-img');
+        var srcMap = { greet: 'assets/rekki-state-greet.png?v=582', listen: 'assets/rekki-state-listen.png?v=582', talk: 'assets/rekki-state-talk.png?v=582' };
+        if (bi && bi.getAttribute('src') !== srcMap[k]) bi.src = srcMap[k];
+      } catch (e0) {}
+      return r;
+    };
+  }
+
+  /* ── ① 실제 목소리 크기 — 실시간 통화 오디오 또는 TTS 오디오의 AnalyserNode ── */
+  var AUD = { buf: null };
+  function activeAudio() {
+    try {
+      if (typeof rkRtAudio !== 'undefined' && rkRtAudio && rkRtAudio.srcObject && !rkRtAudio.paused) return rkRtAudio;
+    } catch (e0) {}
+    try {
+      var t = window._rkTtsAudio;
+      if (t && !t.paused && !t.ended && t.currentTime > 0) return t;
+    } catch (e1) {}
+    return null;
+  }
+  function audioLevel() {
+    var el = activeAudio();
+    if (!el) return { v: 0, live: false };
+    var an = el.__rkAn || el.__rkEqSrc && el.__rkEq;
+    if (!an) {
+      try { if (typeof window.rkLoudBoost === 'function') { window.rkLoudBoost(el); an = el.__rkAn; } } catch (e0) {}
+    }
+    if (!an) return { v: 0, live: true };
+    try {
+      var n = an.fftSize || 512;
+      if (!AUD.buf || AUD.buf.length !== n) AUD.buf = new Uint8Array(n);
+      an.getByteTimeDomainData(AUD.buf);
+      var sum = 0, d;
+      for (var i = 0; i < n; i++) { d = (AUD.buf[i] - 128) / 128; sum += d * d; }
+      var rms = Math.sqrt(sum / n);
+      var v = Math.max(0, Math.min(1, (rms - 0.011) * 8.4));
+      return { v: Math.pow(v, .72), live: true };
+    } catch (e1) { return { v: 0, live: true }; }
+  }
+  /* 소리를 잴 수 없을 때(분석 불가·무음 요소) — 말하는 타이밍에 맞춘 자연스러운 입놀림 */
+  function fakeLevel(t) {
+    var a = Math.sin(t * 11.2) * .46 + Math.sin(t * 6.7 + 1.1) * .26 + Math.sin(t * 21.5) * .12;
+    var gate = 0.5 + 0.5 * Math.sin(t * 2.1);
+    return Math.max(.06, Math.min(.95, .52 + a * .42 * (.55 + gate * .45)));
+  }
+
+  /* ── ② 립싱크 루프 — 입 벌림(scaleY)을 실제 소리에 맞춰 ── */
+  var LIP = { raf: 0, last: 0, cur: .06, on: false, t0: 0, silentAt: 0 };
+  function lipTarget() {
+    var s = st();
+    if (s !== 'answer' && s !== 'speak') return null;
+    var L = audioLevel();
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    var speakingRecent = false;
+    try { speakingRecent = !!window._rkAiSpeakAt && (Date.now() - window._rkAiSpeakAt) < 9000; } catch (e0) { speakingRecent = true; }
+    var tt = (now - LIP.t0) / 1000;
+    if (L.live) {
+      if (L.v > 0.045) { LIP.silentAt = 0; return L.v; }
+      /* 무음 — 입을 다물되, 말이 이어지는 중이면 아주 살짝만 벌린 채 대기 */
+      if (speakingRecent) { if (!LIP.silentAt) LIP.silentAt = now; return (now - LIP.silentAt > 420) ? 0.05 : Math.max(0.05, fakeLevel(tt) * .35); }
+      return 0.05;
+    }
+    /* 분석 불가 — 말하는 중이면 타이밍으로, 아니면 다문 입 */
+    return speakingRecent ? fakeLevel(tt) : 0.05;
+  }
+  function lipLoop() {
+    var box = vsBox(), mouth = $('vs-mouth'), inner = mouth && mouth.querySelector('i');
+    if (!box || !inner) { LIP.raf = 0; LIP.on = false; return; }
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    var dt = LIP.last ? Math.min(120, now - LIP.last) : 16;
+    LIP.last = now;
+    var tgt = lipTarget();
+    if (tgt == null) {          /* 말하기가 끝났다 — 부드럽게 다물고 멈춘다 */
+      inner.style.opacity = '0';
+      LIP.cur += (0.05 - LIP.cur) * Math.min(1, dt / 110);
+      inner.style.transform = 'scaleY(' + LIP.cur.toFixed(3) + ')';
+      if (LIP.cur < 0.09) { inner.style.transform = ''; box.classList.remove('lips-js'); LIP.raf = 0; LIP.on = false; LIP.last = 0; return; }
+      LIP.raf = requestAnimationFrame(lipLoop);
+      return;
+    }
+    /* 벌릴 때는 빠르게, 오므릴 때는 조금 느리게 — 사람 입과 같게 */
+    var k = tgt > LIP.cur ? Math.min(1, dt / 52) : Math.min(1, dt / 96);
+    LIP.cur += (tgt - LIP.cur) * k;
+    var v = Math.max(0.04, Math.min(0.96, LIP.cur));
+    /* 다물었을 때는 파란 가림막을 숨겨 그림의 미소가 그대로 보이게 */
+    inner.style.opacity = (v < 0.12) ? '0' : '1';
+    /* v582 — 소리가 크게 터지는 순간(피크)에는 입을 시원하게 활짝 — 가로 1.2~1.35배 */
+    var peak = Math.max(0, (v - 0.52) / 0.44);
+    var sx = 1 + 0.34 * peak * peak;
+    inner.style.transform = 'scale(' + sx.toFixed(3) + ', ' + v.toFixed(3) + ')';
+    LIP.raf = requestAnimationFrame(lipLoop);
+  }
+  function lipStart() {
+    var box = vsBox();
+    if (!box) return;
+    box.classList.add('lips-js');
+    LIP.t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    LIP.last = 0; LIP.silentAt = 0;
+    if (!LIP.on) { LIP.on = true; LIP.raf = requestAnimationFrame(lipLoop); }
+  }
+  function lipStop() {
+    if (LIP.raf) { try { cancelAnimationFrame(LIP.raf); } catch (e) {} }
+    LIP.raf = 0; LIP.on = false; LIP.last = 0;
+    var box = vsBox(), inner = $('vs-mouth') && $('vs-mouth').querySelector('i');
+    if (inner) inner.style.transform = '';
+    if (box) box.classList.remove('lips-js');
+  }
+  /* 상태가 바뀌면 입 루프도 따라 켜고 끈다 */
+  var _setState = window.rkVsSet;
+  if (typeof _setState === 'function') {
+    window.rkVsSet = function (s) {
+      var r = _setState.apply(this, arguments);
+      try { if (s === 'answer' || s === 'speak') lipStart(); else lipStop(); } catch (e0) {}
+      return r;
+    };
+  }
+  try {
+    var b0 = vsBox();
+    if (b0) {
+      new MutationObserver(function () {
+        var s = st();
+        if (s === 'answer' || s === 'speak') lipStart(); else if (!LIP.on) lipStop();
+      }).observe(b0, { attributes: true, attributeFilter: ['data-st'] });
+    }
+  } catch (eM) {}
+  window.rkLipsLevel = function () { return LIP.cur; };
+
+  /* ── ③ 자막도 레키가 읽는 흐름대로 — 소리가 나는 동안 글자가 따라 내려온다 ── */
+  var RV = { full: '', shown: 0, timer: 0, last: 0, waiting: 0 };
+  function rvPick() {
+   	var p = (typeof window.rkVsPaintAns === 'function') ? window.rkVsPaintAns : null;
+    if (!p) return false;
+    var n = Math.floor(RV.shown);
+    p(RV.full.slice(0, n));
+    return true;
+  }
+  function rvLoop() {
+    RV.timer = 0;
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    var dt = Math.min(140, RV.last ? now - RV.last : 60);
+    RV.last = now;
+    if (RV.shown >= RV.full.length) { rvDone(); return; }
+    var s = st();
+    var L = audioLevel();
+    var perSec = 26;                       /* 기본 읽기 속도(초당 글자) */
+    if (s === 'answer' || s === 'speak') {
+      perSec = L.live ? (L.v > 0.04 ? 16 + L.v * 74 : 5) : 22;
+    } else {
+      perSec = 60;                         /* 말이 끝났으면 남은 글자는 빠르게 채운다 */
+    }
+    RV.shown += perSec * (dt / 1000);
+    if (RV.shown > RV.full.length) RV.shown = RV.full.length;
+    rvPick();
+    RV.timer = setTimeout(rvLoop, 55);
+  }
+  function rvDone() {
+    RV.shown = RV.full.length;
+    rvPick();
+    try { if (RV.full && typeof window.rkVsSuggest === 'function') window.rkVsSuggest(RV.full); } catch (e0) {}
+    RV.full = ''; RV.shown = 0; RV.timer = 0; RV.last = 0;
+  }
+  function rvSet(body) {
+    body = String(body == null ? '' : body);
+    var head = function (t) { return String(t).replace(/\s+/g, '').slice(0, 10); };
+    var fresh = !RV.full || (head(body) !== head(RV.full) && body.indexOf(RV.full.slice(0, Math.min(12, RV.full.length))) !== 0 && RV.full.indexOf(body.slice(0, Math.min(12, body.length))) !== 0);
+    if (fresh) { RV.shown = 0; RV.last = 0; }
+    RV.full = body;
+    if (RV.shown > body.length) RV.shown = body.length;
+    if (!RV.timer) RV.timer = setTimeout(rvLoop, 40);
+  }
+  var _sub = window.rkVsSub;
+  if (typeof _sub === 'function') {
+    window.rkVsSub = function (txt) {
+      var s = String(txt == null ? '' : txt);
+      if (/^\s*\[ai\]/.test(s)) {
+        var body = s.replace(/^\s*\[ai\]\s*/, '');
+        if (!body) return _sub.call(this, txt);
+        try {
+          if (st() !== 'answer' && st() !== 'speak') { if (typeof window.rkVsSet === 'function') window.rkVsSet('answer'); }
+          if (typeof window.rkVsHideActs === 'function') window.rkVsHideActs();
+          try { var hi = vsBox(); if (hi) hi.classList.add('vs-hi-off'); } catch (eHi) {}
+        } catch (e0) {}
+        rvSet(body);
+        return;
+      }
+      if (/^\s*\[(?:mic|me|wait|idle)\b/.test(s) || /^\s*\[mic\]/.test(s)) {
+        /* 내 말·대기로 넘어가면 남은 자막은 바로 다 보여 준다 */
+        if (RV.full && RV.shown < RV.full.length) { RV.shown = RV.full.length; rvPick(); }
+      }
+      if (/^\s*\[ai\]/.test(s)) { }
+      return _sub.call(this, txt);
+    };
+  }
+  /* 말하기가 끝나면(자막 done) 남은 글자를 즉시 채운다 */
+  var _speak = window.rkVsSpeak;
+  if (typeof _speak === 'function') {
+    window.rkVsSpeak = function (on) {
+      var r = _speak.apply(this, arguments);
+      try { if (on === false && RV.full && RV.shown < RV.full.length) { RV.shown = RV.full.length * 0.96; } } catch (e0) {}
+      return r;
+    };
+  }
+  try {
+    var b1 = vsBox();
+    if (b1) {
+      new MutationObserver(function () {
+        var s = st();
+        if ((s === 'listen' || s === 'idle' || s === 'hear') && RV.full && RV.shown < RV.full.length) {
+          RV.shown = Math.max(RV.shown, RV.full.length - 30);
+        }
+      }).observe(b1, { attributes: true, attributeFilter: ['data-st'] });
+    }
+  } catch (eM2) {}
+
+  /* 처음 한 번 자리 잡기 */
+  try {
+    paintMouthPlace('greet');
+    var pre = { greet: 'assets/rekki-state-greet.png?v=582', listen: 'assets/rekki-state-listen.png?v=582', talk: 'assets/rekki-state-talk.png?v=582' };
+    Object.keys(pre).forEach(function (k) { var im = new Image(); im.src = pre[k]; });
+  } catch (eIn) {}
+  try { window.rkMouthPlace = paintMouthPlace; } catch (eW) {}
+})();
+</script>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   v582 ④ — 생활 모드 / 견인 모드 완전 분리 (공통: 마이크·이퀄라이저·볼륨·닫기)
+     · 모드마다 환영 문구 · 타이핑 예시글 · 답변 톤이 따로 있고,
+       [생활 모드]·[견인 모드]를 누르면 그 모드 전용 세트로 즉시 갈아끼운다.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  function $(id) { try { return document.getElementById(id); } catch (e) { return null; } }
+  function towNow() { try { return typeof RK_MODE === 'string' && RK_MODE === 'tow'; } catch (e) { return false; } }
+
+  var SET = {
+    daily: {
+      title: '생활 모드',
+      sub: '날씨·뉴스·길찾기·CCTV·번역·일상 질문 — 무엇이든 편하게 물어보세요.',
+      chips: ['오늘 날씨', '뉴스 브리핑', '길찾기·교통', 'CCTV', '5개국어 번역', '생활 상식'],
+      base: '생활 모드 — 말씀하시면 바로 대답해 드려요.',
+      status: '생활 모드 · 대기 중이에요',
+      lines: [
+        '생활 모드 — 말씀하시면 바로 대답해 드려요.',
+        '예) "레키야, 오늘 안산 날씨 어때?"',
+        '예) "내일 서울 미세먼지 괜찮아?"',
+        '예) "오늘 아침 뉴스 요약해 줘."',
+        '예) "수원역까지 얼마나 걸려? 길 막혀?"',
+        '예) "매송 CCTV 지도 열어줘."',
+        '예) "고속도로 정체 구간 알려줘."',
+        '예) "이 문장 영어로 번역해 줘."',
+        '예) "중국어로 5톤 트럭 견인 문의 통역해 줘."',
+        '예) "기름값 오늘 얼마야?"',
+        '예) "010-1234-5678로 전화 걸어줘."'
+      ]
+    },
+    tow: {
+      title: '견인 모드',
+      sub: '사고·고장·방전·펑크·구난 접수 — 견적·표준요금계산서·동의서까지 바로.',
+      chips: ['3.5톤 견인', '5톤 구난', '표준요금계산서', '구난동의서', '출동 접수', '보험 청구'],
+      base: '견인 모드 — 사고·고장·견인 접수는 바로 받습니다.',
+      status: '견인 모드 · 출동 대기 중이에요',
+      lines: [
+        '견인 모드 — 사고·고장·견인 접수는 바로 받습니다.',
+        '예) "3.5톤 적재 3톤 견인 얼마야?"',
+        '예) "5톤 탑차 매송IC에서 구난 가능해?"',
+        '예) "11톤 윙바디 고속도로 갓길이야."',
+        '예) "방전됐어, 지금 출동해 줘."',
+        '예) "펑크 났어, 타이어 교체 얼마야?"',
+        '예) "표준요금계산서 발행해 줘."',
+        '예) "구난동의서 작성해 줘."',
+        '예) "보험사 청구 서류 준비해 줘."',
+        '예) "현장 사진 찍어서 견적 내줘."',
+        '예) "출동 접수하고 기사님 연결해 줘."'
+      ]
+    }
+  };
+
+  function paintHi(m) {
+    var hi = $('vs-hi');
+    if (!hi) return;
+    var s = SET[m] || SET.daily;
+    hi.setAttribute('data-m', (m === 'tow') ? 'tow' : 'daily');
+    var t = $('vs-hi-ttl'), su = $('vs-hi-sub'), ch = $('vs-hi-chips');
+    if (t) t.textContent = s.title;
+    if (su) su.textContent = s.sub;
+    if (ch) {
+      var h = '';
+      for (var i = 0; i < s.chips.length; i++) h += '<span class="vs-hi-chip">' + s.chips[i] + '</span>';
+      ch.innerHTML = h;
+    }
+    try {
+      var box = $('rk-vs'), el = $('vs-status');
+      var stt = box && box.getAttribute('data-st');
+      if (el && (stt === 'idle' || !stt)) el.textContent = s.status;
+    } catch (e0) {}
+  }
+
+  /* 타이핑 예시 모듈에 지금 모드의 예시를 넘긴다(모듈이 자기 타이머를 즉시 리셋) */
+  function pushLines(m) {
+    var s = SET[m] || SET.daily;
+    try {
+      if (typeof window.rkVsPhSetLines === 'function') window.rkVsPhSetLines(s.lines, s.base);
+      else window._rkVsPhWant = s.lines;
+    } catch (e) {}
+  }
+
+  var _pick = window.rkVsModePick;
+  if (typeof _pick === 'function') {
+    window.rkVsModePick = function (m) {
+      var r = _pick.apply(this, arguments);
+      var want = (m === 'tow') ? 'tow' : 'daily';
+      try {
+        paintHi(want);
+        pushLines(want);
+        var box = $('rk-vs');
+        if (box) box.classList.remove('vs-hi-off');
+        /* 모드를 바꾸면 이전 모드의 답변 카드는 비우고 새 모드 인사로 */
+        if (typeof window.rkVsPaintAns === 'function') window.rkVsPaintAns('');
+        if (typeof window.rkVsHeard === 'function') window.rkVsHeard('');
+      } catch (e0) {}
+      return r;
+    };
+  }
+  /* 모드 자동 전환(rkModeAnnounceGo 등)도 같은 세트를 쓴다 */
+  var _ann = window.rkVsAnnounce;
+  if (typeof _ann === 'function') {
+    window.rkVsAnnounce = function (txt, mode) {
+      var r = _ann.apply(this, arguments);
+      try {
+        if (mode === 'tow' || mode === 'daily') { paintHi(mode); pushLines(mode); }
+      } catch (e0) {}
+      return r;
+    };
+  }
+  /* 모드 버튼을 그리는 함수(rkVsPaintMode)가 불릴 때마다 환영 문구도 최신 모드로 */
+  var _pm = window.rkVsPaintMode;
+  if (typeof _pm === 'function') {
+    window.rkVsPaintMode = function () {
+      var r = _pm.apply(this, arguments);
+      try { paintHi(towNow() ? 'tow' : 'daily'); pushLines(towNow() ? 'tow' : 'daily'); } catch (e0) {}
+      return r;
+    };
+  }
+  /* 상태 문구도 모드별로 */
+  var _set = window.rkVsSet;
+  if (typeof _set === 'function') {
+    window.rkVsSet = function (s, opt) {
+      var r = _set.apply(this, arguments);
+      try {
+        if (s === 'idle' || s === 'listen') {
+          var m = towNow() ? 'tow' : 'daily';
+          var el = $('vs-status');
+          if (el && (!opt || !opt.text)) el.textContent = (s === 'listen') ? '듣고 있어요 · 편하게 말씀하세요' : SET[m].status;
+        }
+      } catch (e0) {}
+      return r;
+    };
+  }
+  /* 창을 열 때도 그 모드의 환영 문구·상태줄로 시작한다 */
+  var _open = window.rkVsOpen;
+  if (typeof _open === 'function') {
+    window.rkVsOpen = function () {
+      var r = _open.apply(this, arguments);
+      try { setTimeout(function () { paintHi(towNow() ? 'tow' : 'daily'); pushLines(towNow() ? 'tow' : 'daily'); }, 80); } catch (e0) {}
+      return r;
+    };
+  }
+  function boot() {
+    var m = towNow() ? 'tow' : 'daily';
+    paintHi(m);
+    pushLines(m);
+  }
+  try {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  } catch (eB) {}
+  window.rkVsModeSet = SET;
+  window.rkVsModePaintHi = paintHi;
+})();
+</script>
+
+<style>
+  #rk-vs .vs-vip-cust { flex: 0 0 auto; margin: 0 0 7px; }
+  #rk-vs .vs-vip-cust[hidden] { display: none !important; }
+  #rk-vs .vs-vip-cust .vp-stage { margin-top: 0; }
+
+  /* ══ v582 ⑦ 크레인 후크 진자 스윙 — 차체가 흔들리면 무거운 쇠 후크가 한 박자 늦게 살랑살랑 ══ */
+  #rk-vs .vs-hook {
+    position: absolute; inset: 0; z-index: 4; display: none; pointer-events: none;
+    background-size: 100% 100%; background-repeat: no-repeat;
+    animation: rkHookIdle 4.4s cubic-bezier(.37, 0, .63, 1) infinite;
+    will-change: transform;
+  }
+  #rk-vs .vs-face[data-face="greet"] .vs-hook { display: block; background-image: url(assets/rekki-hook-greet.png?v=582); transform-origin: 87.7% 21.6%; }
+  #rk-vs .vs-face[data-face="listen"] .vs-hook { display: block; background-image: url(assets/rekki-hook-listen.png?v=582); transform-origin: 7.7% 32.7%; animation-name: rkHookListen; animation-duration: 3.8s; }
+  #rk-vs .vs-face[data-face="talk"] .vs-hook { display: block; background-image: url(assets/rekki-hook-talk.png?v=582); transform-origin: 94.3% 41.7%; animation-name: rkHookTalk; animation-duration: .92s; }
+  @keyframes rkHookIdle {
+    0%, 100% { transform: rotate(0deg); }
+    26%      { transform: rotate(2.6deg); }
+    52%      { transform: rotate(-2.1deg); }
+    78%      { transform: rotate(1.2deg); }
+  }
+  @keyframes rkHookListen {
+    0%, 100% { transform: rotate(0deg); }
+    32%      { transform: rotate(-3.1deg); }
+    66%      { transform: rotate(2.4deg); }
+  }
+  @keyframes rkHookTalk {
+    0%, 100% { transform: rotate(0deg); }
+    24%      { transform: rotate(3.4deg); }
+    48%      { transform: rotate(-3deg); }
+    72%      { transform: rotate(2deg); }
+  }
+  /* 대기 중 가끔 씰룩 — 차체가 좌우로 가볍게 흔들리면 후크도 크게 한 번 출렁 */
+  #rk-vs #vs-hero-in.mo-wiggle { animation: vsMoWiggle 1.5s cubic-bezier(.37, 0, .63, 1); }
+  @keyframes vsMoWiggle {
+    0%, 100% { transform: rotate(0) translateX(0); }
+    14%      { transform: rotate(2.2deg) translateX(2.4px); }
+    30%      { transform: rotate(-2.6deg) translateX(-2.8px); }
+    46%      { transform: rotate(2deg) translateX(2.2px); }
+    62%      { transform: rotate(-1.6deg) translateX(-1.6px); }
+    80%      { transform: rotate(.9deg) translateX(.9px); }
+  }
+  #rk-vs #vs-hero-in.mo-wiggle .vs-hook { animation: rkHookWiggle 1.5s cubic-bezier(.37, 0, .63, 1); }
+  @keyframes rkHookWiggle {
+    0%, 100% { transform: rotate(0deg); }
+    18%      { transform: rotate(-5.2deg); }
+    38%      { transform: rotate(5.6deg); }
+    58%      { transform: rotate(-4.2deg); }
+    78%      { transform: rotate(2.4deg); }
+  }
+
+  /* ══ v582 ⑧ 눈이 똥그랗게 번쩍 · 입꼬리 씰룩 (표정 다채롭게) ══ */
+  #rk-vs .vs-eye-wow {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
+    background-size: 100% 100%; background-repeat: no-repeat; will-change: transform, opacity;
+  }
+  #rk-vs .vs-face[data-face="greet"] .vs-eye-wow { background-image: url(assets/rekki-state-greet.png?v=582); }
+  #rk-vs .vs-face[data-face="listen"] .vs-eye-wow { background-image: url(assets/rekki-state-listen.png?v=582); }
+  #rk-vs .vs-face[data-face="talk"] .vs-eye-wow { background-image: url(assets/rekki-state-talk.png?v=582); }
+  #rk-vs .vs-eye-wow.l {
+    transform-origin: var(--elx, 39%) var(--ely, 37%);
+    -webkit-mask-image: radial-gradient(ellipse var(--erx, 5.2%) var(--ery, 5.4%) at var(--elx, 39%) var(--ely, 37%), #000 52%, rgba(0, 0, 0, .5) 76%, rgba(0, 0, 0, 0) 100%);
+    mask-image: radial-gradient(ellipse var(--erx, 5.2%) var(--ery, 5.4%) at var(--elx, 39%) var(--ely, 37%), #000 52%, rgba(0, 0, 0, .5) 76%, rgba(0, 0, 0, 0) 100%);
+  }
+  #rk-vs .vs-eye-wow.r {
+    transform-origin: var(--erx2x, 49%) var(--erx2y, 34%);
+    -webkit-mask-image: radial-gradient(ellipse var(--erx, 5.2%) var(--ery, 5.4%) at var(--erx2x, 49%) var(--erx2y, 34%), #000 52%, rgba(0, 0, 0, .5) 76%, rgba(0, 0, 0, 0) 100%);
+    mask-image: radial-gradient(ellipse var(--erx, 5.2%) var(--ery, 5.4%) at var(--erx2x, 49%) var(--erx2y, 34%), #000 52%, rgba(0, 0, 0, .5) 76%, rgba(0, 0, 0, 0) 100%);
+  }
+  #rk-vs .vs-eye-wow.wow { animation: rkEyeWow 1.05s cubic-bezier(.37, 0, .63, 1); }
+  @keyframes rkEyeWow {
+    0%   { opacity: 0; transform: scale(1); }
+    16%  { opacity: .96; transform: scale(1.22, 1.26); }
+    46%  { opacity: .96; transform: scale(1.26, 1.28); }
+    76%  { opacity: .9; transform: scale(1.16, 1.2); }
+    100% { opacity: 0; transform: scale(1); }
+  }
+  /* 입꼬리 한쪽만 씩 — 입 주변 층을 한쪽 아래로 비스듬히 늘려 씰룩 미소 */
+  #rk-vs .vs-breathe.smirk {
+    animation: rkSmirk 1.65s cubic-bezier(.37, 0, .63, 1);
+  }
+  @keyframes rkSmirk {
+    0%, 100% { transform: scale(1, 1) rotate(0); }
+    22%      { transform: scale(1.03, 1.09) rotate(-2.6deg); }
+    44%      { transform: scale(1.02, 1.14) rotate(-3.4deg); }
+    66%      { transform: scale(1.01, 1.06) rotate(-1.6deg); }
+    84%      { transform: scale(1, 1.02) rotate(-.5deg); }
+  }
+
+  /* ══ v582 ⑨ 부드러운 둥근 서체 — 자막·대문 문구가 딱딱한 고딕으로 보이지 않게 ══ */
+  #rk-vs .vs-ans li,
+  #rk-vs .vs-hi .vs-hi-sub,
+  #rk-vs .vs-hi .vs-hi-chip,
+  #rk-vs .vs-status,
+  #rk-vs .vs-announce,
+  .bub.ai.hello .hello-ttl,
+  .bub.ai.hello .hello-main,
+  .bub.ai.hello .hello-line,
+  .bub.ai.hello .hello-mnu-ttl,
+  .bub.ai.hello .hello-mnu-sub {
+    font-family: 'Gowun Dodum', 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, system-ui, sans-serif;
+    letter-spacing: .1px;
+    word-break: keep-all;
+  }
+  #rk-vs .vs-ans li { line-height: 1.72; font-weight: 400; color: #16324a; }
+  #rk-vs .vs-ans li.ph { color: #3f6f8c; }
+  #rk-vs .vs-hi .vs-hi-sub { font-weight: 400; }
+  #rk-vs .vs-hi b { font-family: 'Gowun Dodum', 'Pretendard', sans-serif; font-weight: 400; font-size: 12.5px; }
+  #rk-vs .vs-hi .vs-hi-chip { font-weight: 400; background: #fff; }
+  .bub.ai.hello .hello-ttl { font-weight: 400; letter-spacing: .2px; }
+  .bub.ai.hello .hello-main { font-weight: 400; letter-spacing: .3px; }
+  .bub.ai.hello .hello-line { font-weight: 400; letter-spacing: .2px; }
+  .bub.ai.hello .hello-rekki-tx .hw-lekki { font-weight: 400; text-shadow: 0 0 10px rgba(225, 29, 72, .34), 0 0 2px rgba(225, 29, 72, .28); }
+
+  /* ══ v582 ⑩ 정회원 가입 · 2단계 우선 지령 (관리자 관제) — 위 정회원 스타일에 이어 ══ */
+  .vp-stage-time { display: flex; align-items: center; gap: 5px; margin-top: 7px; }
+  .vp-stage-time .vp-chip { font-size: 10px; }
+  .vp-hist { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+  .vp-hist div { display: flex; justify-content: space-between; gap: 6px; padding: 6px 8px; border-radius: 9px; background: #fff; border: 1px solid #e2e8f0; font-size: 10.5px; font-weight: 800; color: #334155; }
+  .vp-hist div b { color: #0f172a; }
+  .vp-reg-hint { display: flex; gap: 6px; align-items: flex-start; margin-top: 6px; font-size: 10px; font-weight: 800; color: #b45309; line-height: 1.55; word-break: keep-all; }
+</style>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   v582 ⑧ — 표정: 눈 똥그랗게 번쩍 · 입꼬리 씰룩 · 몸 씰룩 (무작위 변수)
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  function $(id) { try { return document.getElementById(id); } catch (e) { return null; } }
+  var EYE = {
+    greet:  { l: [38.5, 37.6], r: [49.0, 34.3], rx: 5.6, ry: 5.8 },
+    listen: { l: [44.4, 31.9], r: [59.0, 29.8], rx: 7.0, ry: 7.4 },
+    talk:   { l: [45.9, 30.6], r: [58.4, 33.5], rx: 6.4, ry: 6.6 }
+  };
+  function laceFace(key) {
+    var face = $('vs-face');
+    var e = EYE[key] || EYE.greet;
+    if (!face) return;
+    face.style.setProperty('--elx', e.l[0] + '%'); face.style.setProperty('--ely', e.l[1] + '%');
+    face.style.setProperty('--erx2x', e.r[0] + '%'); face.style.setProperty('--erx2y', e.r[1] + '%');
+    face.style.setProperty('--erx', e.rx + '%'); face.style.setProperty('--ery', e.ry + '%');
+  }
+  var _hero = window.rkVsHeroImg;
+  if (typeof _hero === 'function') {
+    window.rkVsHeroImg = function (s) {
+      var r = _hero.apply(this, arguments);
+      try { laceFace((typeof window.rkVsFaceKey === 'function') ? window.rkVsFaceKey(s) : 'greet'); } catch (e0) {}
+      return r;
+    };
+  }
+  function wow() {
+    var box = $('rk-vs');
+    if (!box || box.hidden) return;
+    var els = [$('vs-eye-wow-l'), $('vs-eye-wow-r')];
+    for (var i = 0; i < els.length; i++) {
+      if (!els[i]) continue;
+      els[i].classList.remove('wow');
+      void els[i].offsetWidth;
+      els[i].classList.add('wow');
+      (function (el) { setTimeout(function () { try { el.classList.remove('wow'); } catch (e) {} }, 1150); })(els[i]);
+    }
+  }
+  function smirk() {
+    var b = $('vs-breathe'), box = $('rk-vs');
+    if (!b || !box || box.hidden) return;
+    if (box.getAttribute('data-st') !== 'idle' && box.getAttribute('data-st') !== 'listen') return;
+    b.classList.remove('smirk');
+    void b.offsetWidth;
+    b.classList.add('smirk');
+    setTimeout(function () { try { b.classList.remove('smirk'); } catch (e) {} }, 1700);
+  }
+  function wiggle() {
+    var hero = $('vs-hero-in'), box = $('rk-vs');
+    if (!hero || !box || box.hidden) return;
+    /* 다른 무작위 모션이 도는 중이면 양보한다(두 애니메이션이 겹치면 딱딱해진다) */
+    var cls = hero.className || '';
+    if (/mo-(tilt|hop|swing|rumble|shiver|wiper|peek|wiggle)/.test(cls)) return;
+    hero.classList.add('mo-wiggle');
+    setTimeout(function () { try { hero.classList.remove('mo-wiggle'); } catch (e) {} }, 1560);
+  }
+  function loop() {
+    var d1 = 9000 + Math.random() * 7000;
+    var d2 = 11000 + Math.random() * 9000;
+    var d3 = 15000 + Math.random() * 12000;
+    setTimeout(function () { wow(); loop3(); }, d1);
+    setTimeout(function () { smirk(); }, d2);
+    setTimeout(function () { wiggle(); }, d3);
+    function loop3() {}
+  }
+  try {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', laceFaceStart);
+    else laceFaceStart();
+    function laceFaceStart() { try { laceFace('greet'); } catch (e) {} loop(); }
+  } catch (e0) {}
+  window.rkFaceWow = wow;
+  window.rkFaceSmirk = smirk;
+  window.rkFaceWiggle = wiggle;
+  /* 듣기로 넘어가거나 질문을 알아들었을 때 — 눈이 한 번 번쩍 */
+  var _set = window.rkVsSet;
+  if (typeof _set === 'function') {
+    window.rkVsSet = function (s) {
+      var r = _set.apply(this, arguments);
+      try { if (s === 'hear' || s === 'think') setTimeout(wow, 160); } catch (e1) {}
+      return r;
+    };
+  }
+})();
+</script>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   v582 ⑩ — 렉카연대 정회원 / 일반회원 + 2단계 우선 지령
+     · 가입: [렉카연대 정회원] / [일반회원(무료 입점)] 을 확실히 골라 등록
+       - 관리자(4984)가 미리 등록한 '우리 식구' 번호면 즉시 정회원 확정
+       - 미등록 번호가 정회원을 고르면 '정회원 승인 대기(일반 출동 먼저 가능)' → 관리자 원터치 승인
+     · 관제(4984): 우리 식구 추가/해제(여러 명 붙여넣기) · 1단계 대기 시간(60/120/180초)
+                    · 1단계 정회원 우선 지령 → 2단계 누구나 출동 자동 전환 · 선착순 1명 수락 시 즉시 마감
+     ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var K_LIST = 'rk_vip_list_v1', K_PEND = 'rk_vip_pend_v1', K_WAIT = 'rk_vip_wait_v1', K_JOB = 'rk_vip_job_v1', K_HIST = 'rk_vip_hist_v1';
+  function $(id) { try { return document.getElementById(id); } catch (e) { return null; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function norm(t) { return String(t || '').replace(/[^0-9]/g, ''); }
+  function fmtTel(t) {
+    var n = norm(t);
+    if (n.length === 11) return n.slice(0, 3) + '-' + n.slice(3, 7) + '-' + n.slice(7);
+    if (n.length === 10) return n.slice(0, 3) + '-' + n.slice(3, 6) + '-' + n.slice(6);
+    if (n.length === 9) return n.slice(0, 2) + '-' + n.slice(2, 5) + '-' + n.slice(5);
+    if (n.length === 8) return n.slice(0, 4) + '-' + n.slice(4);
+    return String(t || '');
+  }
+  function list() { var a = jget(K_LIST, []); return Array.isArray(a) ? a : []; }
+  function pend() { var a = jget(K_PEND, []); return Array.isArray(a) ? a : []; }
+  function hist() { var a = jget(K_HIST, []); return Array.isArray(a) ? a : []; }
+  function waitSec() { var n = parseInt(jget(K_WAIT, 60), 10); return (n === 120 || n === 180) ? n : 60; }
+  function findVip(tel) {
+    var n = norm(tel), a = list();
+    for (var i = 0; i < a.length; i++) if (norm(a[i].tel) === n && n) return a[i];
+    return null;
+  }
+  function addVip(name, tel, car, region, memo) {
+    var n = norm(tel);
+    if (!n || n.length < 8) return false;
+    var a = list(), ex = findVip(n);
+    if (ex) { ex.name = name || ex.name; ex.car = car || ex.car; ex.region = region || ex.region; ex.memo = memo || ex.memo; }
+    else a.unshift({ name: name || '이름없음', tel: n, car: car || '', region: region || '', memo: memo || '', at: Date.now() });
+    jset(K_LIST, a.slice(0, 400));
+    /* 승인 대기 중이던 같은 번호는 자동으로 정리 */
+    jset(K_PEND, pend().filter(function (x) { return norm(x.tel) !== n; }));
+    return true;
+  }
+  function delVip(tel) {
+    var n = norm(tel);
+    jset(K_LIST, list().filter(function (x) { return norm(x.tel) !== n; }));
+    return true;
+  }
+  function bulk(text) {
+    var lines = String(text || '').split(/\r?\n/), ok = 0, bad = 0;
+    for (var i = 0; i < lines.length; i++) {
+      var row = lines[i].trim();
+      if (!row) continue;
+      var parts = row.split(/[\t,;|]+|\s{2,}/).map(function (s) { return s.trim(); }).filter(function (s) { return s; });
+      var tel = '';
+      for (var j = 0; j < parts.length; j++) { if (norm(parts[j]).length >= 8) { tel = parts[j]; parts.splice(j, 1); break; } }
+      if (!tel) { bad++; continue; }
+      addVip(parts[0] || '', tel, parts[1] || '', parts[2] || '', parts[3] || '');
+      ok++;
+    }
+    return { ok: ok, bad: bad };
+  }
+  function pendAdd(m) {
+    var n = norm(m && m.tel);
+    if (!n) return false;
+    if (findVip(n)) return false;
+    var a = pend().filter(function (x) { return norm(x.tel) !== n; });
+    a.unshift({ name: (m && m.name) || '', tel: n, car: (m && m.car) || '', region: (m && m.region) || '', at: Date.now() });
+    jset(K_PEND, a.slice(0, 200));
+    return true;
+  }
+  function approve(tel) {
+    var n = norm(tel), a = pend(), hit = null;
+    for (var i = 0; i < a.length; i++) if (norm(a[i].tel) === n) hit = a[i];
+    if (!hit) return false;
+    addVip(hit.name, hit.tel, hit.car, hit.region, '관리자 승인');
+    try { setToast(' 정회원으로 승인했습니다 — ' + (hit.name || fmtTel(hit.tel))); } catch (e) {}
+    return true;
+  }
+  function deny(tel) {
+    var n = norm(tel);
+    jset(K_PEND, pend().filter(function (x) { return norm(x.tel) !== n; }));
+    return true;
+  }
+
+  /* ── 2단계 지령 ─────────────────────────────────────────────────────── */
+  function job() { var j = jget(K_JOB, null); return (j && j.id) ? j : null; }
+  function jobSave(j) { jset(K_JOB, j || null); }
+  function jobStart(region, memo, tel) {
+    var j = {
+      id: 'J' + Date.now().toString(36),
+      region: String(region || '전국'),
+      memo: String(memo || ''),
+      tel: norm(tel),
+      at: Date.now(),
+      waitSec: waitSec(),
+      endsAt: Date.now() + waitSec() * 1000,
+      stage: 1,
+      accepted: null,
+      targets: list().map(function (x) { return { name: x.name, tel: x.tel, region: x.region }; })
+    };
+    jobSave(j);
+    try { setToast(' 1단계 — ' + j.region + ' 렉카연대 정회원에게 먼저 지령을 보냈습니다(' + j.waitSec + '초)'); } catch (e) {}
+    rkVipTick();
+    return j;
+  }
+  function jobStage2(j) {
+    j = j || job();
+    if (!j || j.accepted) return j;
+    j.stage = 2;
+    j.endsAt = 0;
+    j.openedAt = Date.now();
+    jobSave(j);
+    try { setToast(' 2단계 — 누구나 출동으로 전환 · 주변 일반회원·전국 견인업체에 지령이 열렸습니다'); } catch (e) {}
+    rkVipTick();
+    return j;
+  }
+  function jobAccept(tel, name) {
+    var j = job();
+    if (!j) return null;
+    if (j.accepted) return j;
+    j.accepted = { tel: norm(tel), name: String(name || ''), at: Date.now(), stage: j.stage };
+    jobSave(j);
+    var h = hist();
+    h.unshift({ id: j.id, region: j.region, stage: j.stage, winner: j.accepted.name || fmtTel(tel), at: Date.now(), memo: j.memo });
+    jset(K_HIST, h.slice(0, 30));
+    try { setToast(' 배차 확정 — ' + (j.accepted.name || fmtTel(tel)) + ' 님이 수락했습니다. 지령을 마감합니다.'); } catch (e) {}
+    rkVipTick();
+    return j;
+  }
+  function jobEnd() { jobSave(null); rkVipTick(); return true; }
+  function leftSec(j) { return j && j.endsAt ? Math.max(0, Math.round((j.endsAt - Date.now()) / 1000)) : 0; }
+
+  /* 1초마다 — 1단계 시간이 다 되면 자동으로 2단계 */
+  var tickT = 0;
+  function rkVipTick() {
+    var j = job();
+    if (j && j.stage === 1 && !j.accepted && j.endsAt && Date.now() >= j.endsAt) jobStage2(j);
+    paintJob();
+    if (!tickT) tickT = setInterval(function () { rkVipTick(); }, 1000);
+  }
+  function paintJob() {
+    var box = $('vp-job');
+    if (box) box.innerHTML = jobHtml();
+    var cust = $('rk-vip-cust');
+    if (cust) {
+      var j = job();
+      cust.innerHTML = j ? custHtml(j) : '';
+      cust.hidden = !j;
+    }
+  }
+  function jobHtml() {
+    var j = job();
+    if (!j) {
+      return '<div class="vp-empty">지금 진행 중인 지령이 없습니다. 지역을 골라 <b>[출동 요청 시험]</b>을 눌러 2단계 흐름을 확인하세요.</div>';
+    }
+    var n = list().length, left = leftSec(j), s1 = j.stage === 1 && !j.accepted;
+    var st = 'vp-stage' + (j.accepted ? ' done' : (j.stage === 2 ? ' s2' : ''));
+    var tt = j.accepted ? '배차 확정 · 마감' : (j.stage === 1 ? '1단계 · 정회원 우선 지령' : '2단계 · 누구나 출동');
+    var pct = (s1 && j.waitSec) ? Math.max(0, Math.min(100, left / j.waitSec * 100)) : 100;
+    var chips = '';
+    if (j.stage === 1 && !j.accepted) {
+      for (var i = 0; i < j.targets.length; i++) chips += '<span class="vp-chip pro">' + esc(j.targets[i].name || fmtTel(j.targets[i].tel)) + '</span>';
+      if (!j.targets.length) chips = '<span class="vp-chip free">등록된 정회원이 없습니다 — 곧바로 2단계로 넘어갑니다</span>';
+    } else if (!j.accepted) {
+      chips = '<span class="vp-chip free">일반회원·전국 견인업체 전체에게 열림</span><span class="vp-chip free">선착순 1명 수락 시 즉시 마감</span>';
+    }
+    return '<div class="' + st + '">'
+      + '<div class="vp-stage-top"><b>' + tt + '</b>' + (s1 ? '<em>' + left + '초</em>' : '') + '</div>'
+      + (s1 ? '<div class="vp-stage-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : '')
+      + '<span class="vp-stage-sub">' + esc(j.region) + ' · ' + esc(j.memo || '출동 요청') + (j.accepted ? (' · 수락 ' + esc(j.accepted.name || fmtTel(j.accepted.tel))) : '') + '</span>'
+      + '<div class="vp-stage-list">' + chips + '</div>'
+      + '<div class="vp-acts">'
+      + (s1 ? '<button type="button" class="vp-btn blue" onclick="rkVipStage2()">지금 2단계로 전환</button>' : '')
+      + (!j.accepted ? '<button type="button" class="vp-btn green" onclick="rkVipAccept()">수락 처리(배차 확정)</button>' : '<button type="button" class="vp-btn gray" onclick="rkVipEnd()">지령 닫기</button>')
+      + '</div>'
+      + '</div>';
+  }
+  /* 고객 화면용(출동 요청 결과) — 단계·남은 시간만 크게 */
+  function custHtml(j) {
+    var left = leftSec(j), s1 = j.stage === 1 && !j.accepted;
+    var tt = j.accepted ? '배차가 확정되었습니다' : (s1 ? '1단계 · 렉카연대 정회원에게 먼저 지령 중' : '2단계 · 누구나 출동으로 열렸습니다');
+    return '<div class="vp-stage' + (j.accepted ? ' done' : (s1 ? '' : ' s2')) + '" style="margin-top:8px;">'
+      + '<div class="vp-stage-top"><b>' + tt + '</b>' + (s1 ? '<em>' + left + '초</em>' : '') + '</div>'
+      + (s1 ? '<div class="vp-stage-bar"><i style="width:' + (j.waitSec ? (left / j.waitSec * 100).toFixed(1) : 0) + '%"></i></div>' : '')
+      + '<span class="vp-stage-sub">' + (j.accepted ? ('기사님: ' + esc(j.accepted.name || fmtTel(j.accepted.tel))) : (s1 ? '정회원이 수락하면 바로 확정됩니다. 없으면 설정한 시간 뒤 누구나 출동으로 자동 전환됩니다.' : '주변 일반회원·전국 견인업체가 수락하면 바로 마감됩니다.')) + '</span>'
+      + '</div>';
+  }
+
+  /* ── 가입 화면: 정회원 / 일반회원 ──────────────────────────────────── */
+  function regTel() {
+    var a = $('pt-mobile-quick'), b = $('pt-tel-quick');
+    var t = (a && a.value || '').trim();
+    if (!t && b) t = (b && b.value || '').trim();
+    return t;
+  }
+  function pick() { try { return localStorage.getItem('rk_vip_pick') || ''; } catch (e) { return ''; } }
+  function pickSet(v) { try { localStorage.setItem('rk_vip_pick', v || ''); } catch (e) {} }
+  function paintReg() {
+    var p = pick(), tel = regTel(), vip = findVip(tel);
+    var bp = $('pt-vip-pro'), bf = $('pt-vip-free'), stt = $('pt-vip-state');
+    if (bp) bp.setAttribute('aria-pressed', p === 'pro' ? 'true' : 'false');
+    if (bf) bf.setAttribute('aria-pressed', p === 'free' ? 'true' : 'false');
+    if (!stt) return;
+    if (vip) {
+      stt.className = 'rg-vip-state gold';
+      stt.innerHTML = '<span class="rg-vip-badge pro">정회원 확정</span> <b>우리 식구</b> — 관리자(4984)가 미리 등록한 번호입니다. '
+        + '출동 요청이 오면 <b>1단계 정회원 우선 지령</b>을 가장 먼저 받습니다.';
+      return;
+    }
+    if (!tel) {
+      stt.className = 'rg-vip-state';
+      stt.innerHTML = (p === 'pro')
+        ? '<span class="rg-vip-badge wait">정회원</span> 위 <b>폰번호(휴대폰)</b>를 적으시면 우리 식구인지 <b>바로 확인</b>해 드립니다. 미등록 번호면 사장님 승인 뒤 1단계 우선 지령을 받습니다.'
+        : (p === 'free'
+          ? '<span class="rg-vip-badge free">일반회원</span> <b>폰번호</b>를 적으시면 무료 입점으로 바로 등록됩니다(입점비 0원).'
+          : '가입 구분을 골라 주세요 — <b>렉카연대 정회원</b>은 우리 식구 우선 배차, <b>일반회원</b>은 무료 입점입니다.');
+      return;
+    }
+    if (p === 'pro') {
+      stt.className = 'rg-vip-state wait';
+      stt.innerHTML = '<span class="rg-vip-badge wait">정회원 승인 대기</span> 아직 관리자가 등록하지 않은 번호입니다. '
+        + '<b>지금도 일반 출동은 바로 가능</b>하고, 사장님이 <b>4984</b>에서 한 번만 눌러 승인하면 그때부터 1단계 우선 지령을 받습니다.';
+      return;
+    }
+    if (p === 'free') {
+      stt.className = 'rg-vip-state free';
+      stt.innerHTML = '<span class="rg-vip-badge free">일반회원</span> 견인차·물류회사·보험사 <b>무료 입점(입점비 0원)</b> — '
+        + '정회원이 수락하지 않으면 <b>2단계 누구나 출동</b>으로 지령이 열립니다(선착순 1명).';
+      return;
+    }
+    stt.className = 'rg-vip-state';
+    stt.innerHTML = '가입 구분을 골라 주세요 — <b>렉카연대 정회원</b>은 우리 식구 우선 배차, <b>일반회원</b>은 무료 입점입니다.';
+  }
+  function pickMode(v) {
+    pickSet(v);
+    var tel = regTel();
+    if (v === 'pro' && tel && !findVip(tel)) pendAdd({ name: '', tel: tel, region: '' });
+    paintReg();
+    return false;
+  }
+
+  /* ── 관리자(4984) 정회원 관제 ─────────────────────────────────────── */
+  function adminRender(el) {
+    if (!el) return;
+    var a = list(), p = pend(), h = hist(), w = waitSec();
+    var html = '<div class="vp-wrap">';
+    html += '<div class="vp-card"><div class="vp-h"><svg class="rk-ico" aria-hidden="true"><use href="#i-clock"/></svg>1단계 정회원 우선 대기 시간<span>지금 ' + w + '초</span></div>'
+      + '<span class="vp-sub">출동 요청이 오면 이 시간 동안 <b>정회원에게만</b> 지령이 갑니다. 시간이 지나면 자동으로 <b>2단계 누구나 출동</b>으로 열립니다.</span>'
+      + '<div class="vp-wait-row">'
+      + '<button type="button" class="' + (w === 60 ? 'on' : '') + '" onclick="rkVipWait(60)">60초</button>'
+      + '<button type="button" class="' + (w === 120 ? 'on' : '') + '" onclick="rkVipWait(120)">120초</button>'
+      + '<button type="button" class="' + (w === 180 ? 'on' : '') + '" onclick="rkVipWait(180)">180초</button>'
+      + '</div></div>';
+
+    html += '<div class="vp-card blue"><div class="vp-h"><svg class="rk-ico" aria-hidden="true"><use href="#i-crown"/></svg>우리 식구(정회원)<span>' + a.length + '명</span></div>'
+      + '<span class="vp-sub">여기 등록된 연락처는 가입할 때 <b>곧바로 정회원 확정</b>되고, 출동 요청 시 <b>1단계 우선 지령</b>을 받습니다.</span>'
+      + '<div class="vp-form">'
+      + '<input id="vp-in-name" type="text" placeholder="이름(상호)" autocomplete="off">'
+      + '<input id="vp-in-tel" type="tel" inputmode="tel" placeholder="010-0000-0000" autocomplete="off">'
+      + '<input id="vp-in-car" type="text" placeholder="차량(예: 5톤 윙바디)" autocomplete="off">'
+      + '<input id="vp-in-region" type="text" placeholder="지역(예: 경기 화성)" autocomplete="off">'
+      + '</div>'
+      + '<button type="button" class="vp-btn block" onclick="rkVipAddForm()">정회원으로 추가</button>'
+      + '<div class="vp-bulk"><textarea id="vp-in-bulk" placeholder="여러 명 한 번에 — 한 줄에 한 명&#10;김기사, 010-1234-5678, 5톤 윙바디, 경기 화성&#10;박기사, 010-2222-3333, 3.5톤, 충남 천안"></textarea>'
+      + '<button type="button" class="vp-btn blue block" onclick="rkVipBulkRun()">붙여넣은 명단 일괄 등록</button></div>';
+    if (!a.length) html += '<div class="vp-empty">아직 등록된 우리 식구가 없습니다.</div>';
+    for (var i = 0; i < a.length; i++) {
+      html += '<div class="vp-row"><span class="vp-nm"><b><span class="rg-vip-badge pro">정회원</span>' + esc(a[i].name || '이름없음') + '</b>'
+        + '<i>' + esc(fmtTel(a[i].tel)) + (a[i].car ? ' · ' + esc(a[i].car) : '') + (a[i].region ? ' · ' + esc(a[i].region) : '') + '</i></span>'
+        + '<button type="button" class="vp-x" onclick="rkVipDel(\'' + esc(norm(a[i].tel)) + '\')" aria-label="정회원 해제">해제</button></div>';
+    }
+    html += '</div>';
+
+    html += '<div class="vp-card warn"><div class="vp-h"><svg class="rk-ico" aria-hidden="true"><use href="#i-person"/></svg>정회원 승인 대기<span>' + p.length + '명</span></div>'
+      + '<span class="vp-sub">정회원을 골랐지만 아직 우리 식구 명단에 없는 번호입니다. <b>일반 출동은 지금도 가능</b>하고, 승인하면 1단계 우선 지령을 받습니다.</span>';
+    if (!p.length) html += '<div class="vp-empty">승인을 기다리는 번호가 없습니다.</div>';
+    for (var k = 0; k < p.length; k++) {
+      html += '<div class="vp-row"><span class="vp-nm"><b><span class="rg-vip-badge wait">대기</span>' + esc(p[k].name || '이름 미입력') + '</b><i>' + esc(fmtTel(p[k].tel)) + '</i></span>'
+        + '<button type="button" class="vp-btn green" style="padding:7px 10px;" onclick="rkVipApprove(\'' + esc(norm(p[k].tel)) + '\')">승인</button>'
+        + '<button type="button" class="vp-x" onclick="rkVipDeny(\'' + esc(norm(p[k].tel)) + '\')" aria-label="승인 거절">거절</button></div>';
+    }
+    html += '</div>';
+
+    html += '<div class="vp-card gray"><div class="vp-h"><svg class="rk-ico" aria-hidden="true"><use href="#i-dispatch"/></svg>2단계 우선 지령 상황<span>실시간</span></div>'
+      + '<span class="vp-sub">1단계 <b>정회원 우선</b> → 시간 안에 수락이 없으면 2단계 <b>누구나 출동</b>으로 자동 전환 · 선착순 1명 수락 시 즉시 마감.</span>'
+      + '<div class="vp-form" style="grid-template-columns:1fr 1fr;">'
+      + '<input id="vp-job-region" type="text" placeholder="지역(예: 경기 화성)" autocomplete="off">'
+      + '<input id="vp-job-memo" type="text" placeholder="상황(예: 3.5톤 견인)" autocomplete="off">'
+      + '</div>'
+      + '<button type="button" class="vp-btn block" onclick="rkVipJobStart()">출동 요청 시험 — 1단계 지령 시작</button>'
+      + '<div id="vp-job">' + jobHtml() + '</div>'
+      + (h.length ? ('<div class="vp-hist">' + h.slice(0, 5).map(function (x) {
+        return '<div><b>' + esc(x.region) + '</b><span>' + esc(x.winner) + ' · ' + (x.stage === 1 ? '1단계 정회원' : '2단계 누구나') + '</span></div>';
+      }).join('') + '</div>') : '')
+      + '<p class="vp-note">배지 — 정회원은 <b>골드</b>, 승인 대기는 <b>주황</b>, 일반회원·전국 견인업체는 <b>그린</b>으로 표시됩니다. 이 설정은 이 폰에만 저장됩니다.</p>'
+      + '</div></div>';
+    el.innerHTML = html;
+    paintJob();
+  }
+  function adminTab() {
+    var listEl = $('adm-list');
+    if (!listEl) return;
+    adminRender(listEl);
+    rkVipTick();
+  }
+
+  /* 관리자 화면에서 부르는 동작들 */
+  window.rkVipWait = function (n) {
+    jset(K_WAIT, (n === 120 || n === 180) ? n : 60);
+    var j = job();
+    if (j && j.stage === 1 && !j.accepted) { j.waitSec = waitSec(); j.endsAt = j.at + j.waitSec * 1000; jobSave(j); }
+    adminTab();
+    try { setToast(' 1단계 정회원 우선 대기 시간을 ' + waitSec() + '초로 정했습니다.'); } catch (e) {}
+    return false;
+  };
+  window.rkVipAddForm = function () {
+    var n = $('vp-in-name'), t = $('vp-in-tel'), c = $('vp-in-car'), r = $('vp-in-region');
+    if (!addVip(n && n.value, t && t.value, c && c.value, r && r.value)) { try { setToast(' 연락처를 확인해 주세요(숫자 8자리 이상).'); } catch (e) {} return false; }
+    try { setToast(' 우리 식구로 등록했습니다 — 이 번호는 정회원으로 확정됩니다.'); } catch (e2) {}
+    adminTab();
+    return false;
+  };
+  window.rkVipBulkRun = function () {
+    var b = $('vp-in-bulk');
+    var res = bulk(b && b.value);
+    try { setToast(' 정회원 ' + res.ok + '명 등록' + (res.bad ? (' · 번호가 없어 건너뛴 줄 ' + res.bad) : '')); } catch (e) {}
+    if (b) b.value = '';
+    adminTab();
+    return false;
+  };
+  window.rkVipDel = function (tel) { delVip(tel); adminTab(); try { setToast(' 정회원에서 해제했습니다.'); } catch (e) {} return false; };
+  window.rkVipApprove = function (tel) { approve(tel); adminTab(); return false; };
+  window.rkVipDeny = function (tel) { deny(tel); adminTab(); return false; };
+  window.rkVipJobStart = function (region, memo) {
+    var r = $('vp-job-region'), m = $('vp-job-memo');
+    jobStart((region || (r && r.value) || '전국'), (memo || (m && m.value) || '출동 요청'));
+    adminTab();
+    return false;
+  };
+  window.rkVipStage2 = function () { jobStage2(); adminTab(); return false; };
+  window.rkVipAccept = function () {
+    var j = job();
+    if (!j) return false;
+    var who = (j.targets && j.targets[0]) || { name: '일반회원 기사', tel: '01000000000' };
+    jobAccept(who.tel, who.name);
+    adminTab();
+    return false;
+  };
+  window.rkVipEnd = function () { jobEnd(); adminTab(); return false; };
+  window.rkVipPick = pickMode;
+  window.rkVipRegPaint = paintReg;
+  window.rkVipList = list;
+  window.rkVipFind = findVip;
+  window.rkVipWaitSec = waitSec;
+  window.rkVipJobStart2 = jobStart;
+  window.rkVipTick = rkVipTick;
+  window.rkVipAdminRender = adminRender;
+  window.rkVipPendAdd = pendAdd;
+  window.rkVipApproveTel = approve;
+
+  /* 가입 화면: 연락처를 치면 회원 구분 안내가 바로 따라 바뀐다 */
+  function watchReg() {
+    ['pt-mobile-quick', 'pt-tel-quick'].forEach(function (id) {
+      var el = $(id);
+      if (!el || el.__rkVipW) return;
+      el.__rkVipW = 1;
+      el.addEventListener('input', function () { paintReg(); });
+      el.addEventListener('change', function () { paintReg(); });
+    });
+    paintReg();
+  }
+  var _openReg = window.openPartnerReg;
+  if (typeof _openReg === 'function') {
+    window.openPartnerReg = function () {
+      var r = _openReg.apply(this, arguments);
+      try { watchReg(); } catch (e0) {}
+      return r;
+    };
+  }
+  var _save = window.prtSave;
+  if (typeof _save === 'function') {
+    window.prtSave = function () {
+      try {
+        var tel = regTel();
+        if (pick() === 'pro' && tel && !findVip(tel)) {
+          var nm = $('pt-name-quick') || $('pt-name');
+          pendAdd({ name: (nm && nm.value) || '', tel: tel });
+        }
+      } catch (e0) {}
+      return _save.apply(this, arguments);
+    };
+  }
+  try {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchReg);
+    else watchReg();
+  } catch (eB) {}
+  try { rkVipTick(); } catch (eT) {}
+})();
+</script>
+
+<style>
+  /* ══ v582 ⑪ 첫 화면 대문 카드 — 크레인 후크도 함께 출렁 (#79431) ══════ */
+  .bub.ai.hello .hello-rekki-ava::before {
+    content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background-image: url(assets/rekki-hook-mascot.png?v=582);
+    background-size: 100% 100%; background-repeat: no-repeat;
+    transform-origin: 90.9% 25%;
+    opacity: 0;
+  }
+  .bub.ai.hello .hello-pane.on .hello-rekki-ava::before {
+    animation: rkHelloHookIn 1.55s cubic-bezier(.37, 0, .63, 1) both,
+               rkHelloHookIdle 3.4s cubic-bezier(.37, 0, .63, 1) 1.55s infinite;
+  }
+  /* 달려오는 동안 후크는 관성으로 뒤로 쏠렸다가, 브레이크 순간 앞으로 크게 출렁이고 잦아든다 */
+  @keyframes rkHelloHookIn {
+    0%   { opacity: 0; transform: rotate(9deg); }
+    8%   { opacity: 1; }
+    40%  { transform: rotate(7deg); }
+    62%  { transform: rotate(-11deg); }
+    72%  { transform: rotate(12.5deg); }
+    82%  { transform: rotate(-7deg); }
+    90%  { transform: rotate(4deg); }
+    96%  { transform: rotate(-1.6deg); }
+    100% { opacity: 1; transform: rotate(0deg); }
+  }
+  @keyframes rkHelloHookIdle {
+    0%, 100% { transform: rotate(0deg); }
+    30%      { transform: rotate(-3.4deg); }
+    62%      { transform: rotate(2.8deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bub.ai.hello .hello-pane.on .hello-rekki-ava::before { animation: none !important; opacity: 1; }
+  }
+</style>
 </body>
 </html>
