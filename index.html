@@ -1,7 +1,19 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v589 (2026-12-14)
+<!-- 렉카연대 24시 고객 앱 — v590 (2026-12-14)
+     · (v590) 목인수 님 지시(#85253·#85258·#85271)
+       — ① 3D 레키 말하기 루프를 '하마 입' 클립으로 교체(입을 크게 벌려 흰 이빨·혀가 보이는 말하기).
+         `work/rekki-3d-loops/rekki-3d-speaking-wide.webm` → `assets/rekki-3d-speaking.webm`(512×380 알파 VP9).
+         나머지 상태 클립(idle-listen·empathy·happy)과 기준 그림은 v588b 그대로다.
+       — ② (#85253) 레키 대화방(#rk-vs) 상단 좌측에 [기상예보] 표시 탭 — 지금 시간대(낮·노을·밤)·기상(맑음·비·눈)과
+         현재 기온을 한 줄 유리 칩으로 보여 준다(예: 🌙 맑음 3°C · 자동배경). 날씨를 받기 전에는 '🌙 기상·시간 자동배경'.
+         누르면 칩 아래로 '기상예보 · 자동배경' 패널이 열려 ① 자동배경 안내 ② 오늘·내일 날씨(최저/최고·강수확률)를 보여 주고,
+         다시 누르거나 바깥을 누르면 닫힌다. 야간엔 밝은 글씨·주간엔 어두운 글씨로 대비를 맞추고,
+         좁은 화면(360~412px)에서도 우측 [⌄] [×] 버튼과 겹치지 않게 말줄임한다.
+       — ③ (#85271) 메인(홈) 화면에는 시간대(낮·밤) 설정을 두지 않는다 — 밤에도 늘 낮(밝은) 톤 그대로.
+         시간대·기상에 따른 배경 자동 변경은 레키 대화방(#rk-vs)에만 적용하고,
+         TV 영상 안쪽(#tv-wx)의 눈·비 효과는 지금 기상대로 그대로 둔다.
      · (v589) 목인수 님 지시(#84278·#84289·#84301·#84315·#84320·#84341·#84346·#84355·#84360·
        #84372·#84412·#84420·#84463·#84468·#84493·#84512·#84515·#84553) 통합 반영
        — ① 눈·비는 첫 화면 TV 영상(#tv-frame 안쪽 #tv-wx)에만, 로고 주변(.wx-stage)·홈 배경에서는 걷었다.
@@ -45428,12 +45440,14 @@ function wxQuery(lat, lng, cb) {
                popNow: popNow,
                hi2: at(dd.temperature_2m_max, 1), lo2: at(dd.temperature_2m_min, 1),
                code2: at(dd.weather_code, 1),
+               pop2: at(dd.precipitation_probability_max, 1),   /* v590 — 내일 강수확률(대화방 기상 패널) */
                at: Date.now()};
       if (d.hi != null) d.hi = Math.round(d.hi);
       if (d.lo != null) d.lo = Math.round(d.lo);
       if (d.hi2 != null) d.hi2 = Math.round(d.hi2);
       if (d.lo2 != null) d.lo2 = Math.round(d.lo2);
       if (d.pop != null) d.pop = Math.round(d.pop);
+      if (d.pop2 != null) d.pop2 = Math.round(d.pop2);   /* v590 — 내일 강수확률 */
       wxCache[key] = d;
       wxNow = d;
       wxKey = key;
@@ -45547,8 +45561,10 @@ function wxThemeApply() {
   var st = document.querySelector('.wx-stage');
   if (!st) return;
   var oz = st.parentNode;
-  var part = 't-' + wxPartOf(new Date().getHours());
-  wxHero.part = part.slice(2);
+  /* v590(#85271) — 메인(홈) 화면은 시간대(낮·밤)를 입지 않는다. 밤에도 늘 낮 톤 그대로.
+     시간대·기상에 따른 배경 자동 변경은 레키 대화방(#rk-vs)에만 적용한다. */
+  var part = 't-day';
+  wxHero.part = 'day';
   wxSkyBuild();
   try { wxMoonDraw(); } catch (e) {}   /* v62 — 시간이 바뀌어도 그날 달 모양은 그대로 */
   try { wxSunPlace(); } catch (e) {}   /* v62 — 1분마다 태양 위치를 지금 시각에 맞춘다 */
@@ -77768,6 +77784,101 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     box-shadow: 0 12px 30px rgba(190, 90, 40, .12), 0 2px 6px rgba(190, 90, 40, .07), inset 0 0 0 1.5px #f4d3bf, inset 0 0 0 3px rgba(255, 255, 255, .55);
   }
   .vs-head { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 14px 6px; }
+  /* ══ v590(#85253) — 상단 좌측 [기상예보] 표시 탭 — 콤팩트 1줄 반투명 유리 칩.
+     우측 [⌄] [×] 버튼(38px)과 같은 높이 · 같은 14px 여백으로 좌우 대치한다. ══ */
+  #rk-vs .vs-wx-chip {
+    flex: 0 1 auto; min-width: 0; max-width: min(64%, calc(100% - 104px));
+    height: 38px; box-sizing: border-box;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 0 11px 0 9px; margin: 0;
+    border: 1px solid rgba(255, 255, 255, .88); border-radius: 999px;
+    background: rgba(255, 255, 255, .62);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+    box-shadow: 0 1px 6px rgba(2, 132, 199, .16), inset 0 1px 0 rgba(255, 255, 255, .92);
+    color: #0c4a6e; font-family: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -.3px;
+    line-height: 1; cursor: pointer; overflow: hidden; white-space: nowrap;
+    transition: transform .14s ease, background-color .18s ease;
+  }
+  #rk-vs .vs-wx-chip:active { transform: scale(.96); }
+  #rk-vs .vs-wx-chip .vs-wx-ico { flex: 0 0 auto; font-size: 14px; line-height: 1; }
+  #rk-vs .vs-wx-chip .vs-wx-tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #rk-vs .vs-wx-chip .vs-wx-caret { flex: 0 0 auto; width: 11px; height: 11px; opacity: .7; transition: transform .18s ease; }
+  #rk-vs .vs-wx-chip[aria-expanded="true"] { background: rgba(255, 255, 255, .9); }
+  #rk-vs .vs-wx-chip[aria-expanded="true"] .vs-wx-caret { transform: rotate(180deg); }
+  /* 밤(어두운 배경) — 밝은 글씨 + 은은한 유리 테두리로 또렷하게 */
+  #rk-vs[data-part="night"] .vs-wx-chip {
+    background: rgba(255, 255, 255, .15); border-color: rgba(255, 255, 255, .32);
+    box-shadow: 0 1px 6px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .2);
+    color: #eaf5ff; text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+  }
+  #rk-vs[data-part="night"] .vs-wx-chip[aria-expanded="true"] { background: rgba(255, 255, 255, .26); }
+  @media (max-width: 374px) {
+    #rk-vs .vs-wx-chip { font-size: 11.5px; padding: 0 9px 0 7px; gap: 4px; }
+  }
+  /* ── 기상예보 · 자동배경 안내 패널(칩 아래로 열린다) ── */
+  #rk-vs .vs-wx-pop {
+    position: absolute; z-index: 30;
+    top: calc(env(safe-area-inset-top, 0px) + 56px);
+    left: 14px; right: 14px; max-width: 392px;
+    box-sizing: border-box; padding: 12px 13px 13px; text-align: left;
+    border: 1px solid rgba(255, 255, 255, .92); border-radius: 18px;
+    background: rgba(255, 255, 255, .96);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 14px 32px rgba(2, 40, 90, .22), inset 0 1px 0 #ffffff;
+    color: #0c4a6e; font-family: inherit;
+    animation: vsWxPop .18s ease;
+  }
+  #rk-vs .vs-wx-pop[hidden] { display: none !important; }
+  @keyframes vsWxPop { 0% { opacity: 0; transform: translateY(-7px) scale(.98); } 100% { opacity: 1; transform: none; } }
+  #rk-vs[data-part="night"] .vs-wx-pop {
+    background: rgba(13, 29, 53, .96); border-color: rgba(255, 255, 255, .24);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, .55);
+    color: #eaf5ff;
+  }
+  #rk-vs .vs-wx-pop .wxp-h {
+    display: flex; align-items: center; gap: 5px; margin: 0 0 8px;
+    font-size: 12.5px; font-weight: 900; letter-spacing: -.3px; color: inherit;
+  }
+  #rk-vs .vs-wx-pop .wxp-hi { font-size: 13px; line-height: 1; }
+  #rk-vs .vs-wx-pop .wxp-area { margin-left: auto; font-size: 11.5px; font-weight: 800; opacity: .78; }
+  #rk-vs .vs-wx-pop .wxp-note {
+    margin: 0 0 8px; padding: 8px 10px; border-radius: 12px;
+    background: rgba(224, 242, 254, .85); border: 1px solid rgba(186, 230, 253, .9);
+    font-size: 12px; font-weight: 800; line-height: 1.5; letter-spacing: -.3px; color: #075985;
+    word-break: keep-all;
+  }
+  #rk-vs[data-part="night"] .vs-wx-pop .wxp-note {
+    background: rgba(56, 189, 248, .16); border-color: rgba(125, 211, 252, .34); color: #cfe8ff;
+  }
+  #rk-vs .vs-wx-pop .wxp-now {
+    margin: 0 0 4px; font-size: 12px; font-weight: 800; line-height: 1.45;
+    letter-spacing: -.3px; color: #0369a1; word-break: keep-all;
+  }
+  #rk-vs[data-part="night"] .vs-wx-pop .wxp-now { color: #a5cdea; }
+  #rk-vs .vs-wx-pop .wxp-days { display: block; }
+  #rk-vs .vs-wx-pop .wxp-wait {
+    margin: 4px 0 0; font-size: 12px; font-weight: 800; color: #0369a1;
+  }
+  #rk-vs[data-part="night"] .vs-wx-pop .wxp-wait { color: #a5cdea; }
+  #rk-vs .vs-wx-pop .wxp-d {
+    display: flex; align-items: center; gap: 7px; padding: 7px 0 0; margin-top: 6px;
+    border-top: 1px dashed rgba(2, 132, 199, .22); font-size: 12.5px; font-weight: 800; letter-spacing: -.3px;
+  }
+  #rk-vs[data-part="night"] .vs-wx-pop .wxp-d { border-top-color: rgba(125, 211, 252, .26); }
+  #rk-vs .vs-wx-pop .wxp-k { flex: 0 0 26px; color: #0369a1; }
+  #rk-vs[data-part="night"] .vs-wx-pop .wxp-k { color: #93c5fd; }
+  #rk-vs .vs-wx-pop .wxp-w { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 4px; overflow: hidden; }
+  #rk-vs .vs-wx-pop .wxp-w i { font-style: normal; font-size: 13px; line-height: 1; }
+  #rk-vs .vs-wx-pop .wxp-w span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #rk-vs .vs-wx-pop .wxp-t { flex: 0 0 auto; font-weight: 900; }
+  #rk-vs .vs-wx-pop .wxp-t b { font-weight: 900; }
+  #rk-vs .vs-wx-pop .wxp-p { flex: 0 0 auto; min-width: 52px; text-align: right; font-size: 11.5px; color: #0284c7; }
+  #rk-vs[data-part="night"] .vs-wx-pop .wxp-p { color: #7dd3fc; }
+  #rk-vs .vs-wx-pop .wxp-foot { margin: 6px 0 0; font-size: 10.5px; font-weight: 700; opacity: .62; letter-spacing: -.2px; }
+  @media (prefers-reduced-motion: reduce) {
+    #rk-vs .vs-wx-pop { animation: none; }
+    #rk-vs .vs-wx-chip { transition: none; }
+  }
   /* ══ v561 — 모드 배지 아래·대화 카드 위 레키 캐릭터 (듣는 중 ? 반짝 / 말할 땐 통통) ══ */
   /* v562 — 화면 맨 위에 혼자 떠 있던 레키를 대화 카드 바로 위·왼쪽 모서리에 걸치게 내렸다.
      레키가 직접 카드를 띄워 말하는 것처럼 보이도록 카드 위에 살짝 겹치고(z-index 3), 왼쪽에 붙인다. */
@@ -78257,6 +78368,12 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
 <div id="rk-vs" data-st="idle" role="dialog" aria-modal="false" aria-label="음성 대화" hidden>
   <div class="vs-sky" id="vs-sky" aria-hidden="true"></div>
   <div class="vs-head">
+    <!-- v590(#85253) — 상단 좌측 기상예보 표시 탭(우측 [⌄] [×] 와 같은 높이·좌우 대칭) -->
+    <button type="button" class="vs-wx-chip" id="vs-wx-chip" onclick="rkVsWxToggle(event)" aria-expanded="false" aria-controls="vs-wx-pop" aria-label="기상예보 보기" title="기상예보 · 자동배경">
+      <span class="vs-wx-ico" id="vs-wx-chip-ico" aria-hidden="true">🌙</span>
+      <span class="vs-wx-tx" id="vs-wx-chip-tx">기상·시간 자동배경</span>
+      <svg class="vs-wx-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
     <span class="vs-grow"></span>
     <button type="button" class="vs-hbtn" onclick="rkVsMin()" aria-label="최소화 — 대화는 계속" title="최소화">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
@@ -78264,6 +78381,13 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     <button type="button" class="vs-hbtn x" onclick="rkVsEnd()" aria-label="음성 대화 끝내기" title="끝내기">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
+  </div>
+  <!-- v590(#85253) — 기상 칩을 누르면 아래로 열리는 기상예보 · 자동배경 안내 패널 -->
+  <div class="vs-wx-pop" id="vs-wx-pop" role="dialog" aria-label="기상예보 · 자동배경 안내" hidden>
+    <p class="wxp-h"><span class="wxp-hi" aria-hidden="true">🌤️</span><b>기상예보 · 자동배경</b><span class="wxp-area" id="vs-wx-pop-area"></span></p>
+    <p class="wxp-note">시간대·기상 상태에 따라 레키 대화방 배경이 자동으로 바뀝니다.</p>
+    <p class="wxp-now" id="vs-wx-pop-now">지금 상태를 확인하고 있어요…</p>
+    <div class="wxp-days" id="vs-wx-pop-days"><p class="wxp-wait">기상 정보를 받아오는 중입니다…</p></div>
   </div>
   <div class="vs-boot" id="vs-boot" hidden>
     <!-- v568 — 로딩 중에도 '레키와 함께 실행 중'이 보이게: 스피너 자리에 레키 캐릭터(통통 + 경광등 반짝) -->
@@ -81302,7 +81426,9 @@ try {
     part = p; wx = w;
     try {
       var de = document.documentElement;
-      de.setAttribute('data-rkpart', p);
+      /* v590(#85271) — 메인(홈) 화면은 밤에도 항상 낮(밝은) 톤. 시간대 표기는 늘 day 로 고정하고,
+         밤·노을 톤은 레키 대화방(#rk-vs)의 data-part 로만 간다(대화방은 아래에서 p 를 그대로 받는다). */
+      de.setAttribute('data-rkpart', 'day');
       de.setAttribute('data-rkwx', w);
     } catch (e0) {}
     try {
@@ -81310,8 +81436,9 @@ try {
       if (vs) { vs.setAttribute('data-part', p); vs.setAttribute('data-wx', w); }
     } catch (e1) {}
     fill('vs-sky', p, w);
-    /* v589 — 홈 배경(#rk-sky)에는 밤 별·유성만 남기고 눈·비는 걷었다(TV 영상 안쪽 #tv-wx 로 옮김) */
-    fill('rk-sky', p, '');
+    /* v589 — 홈 배경(#rk-sky)에는 밤 별·유성만 남기고 눈·비는 걷었다(TV 영상 안쪽 #tv-wx 로 옮김)
+       v590(#85271) — 홈은 시간대를 입지 않으므로 별·유성도 뿌리지 않는다(늘 낮 톤). */
+    fill('rk-sky', 'day', '');
     fill('tv-wx', '', w);
     /* v576 — 로고 주변 날씨 무대(.wx-stage)도 같은 시간대·날씨를 따르게 한다
        (?wtest=night,snow 로 볼 때 무대만 낮으로 남아 어긋나던 것도 함께 맞춘다) */
@@ -81357,6 +81484,204 @@ try {
       if (tries > 40) clearInterval(t);
     }, 5000);
   } catch (e2) {}
+})();
+</script>
+
+<!-- ══ v590(#85253) — 레키 대화방 상단 좌측 [기상예보] 탭 · 기상예보 & 자동배경 안내 패널
+     · 지금 시간대(낮·노을·밤)와 기상(맑음·비·눈), 현재 기온을 한 줄 유리 칩으로 보여 준다(예: 🌙 맑음 3°C · 자동배경).
+     · 누르면 아래로 오늘·내일 예보(최저/최고 · 강수확률)와 자동배경 안내가 열리고, 다시 누르거나 바깥을 누르면 닫힌다.
+     · 날씨는 앱이 이미 받아 둔 open-meteo 결과(wxNow · wxFxKind)를 그대로 쓰고, 없을 때만 경량으로 한 번 받아 온다.
+     · 홈(메인) 화면은 이 시간대 톤을 입지 않는다(#85271) — 톤 변경은 이 대화방(#rk-vs)에만 적용된다. -->
+<script>
+(function () {
+  var CID = 'vs-wx-chip', TID = 'vs-wx-chip-tx', IID = 'vs-wx-chip-ico';
+  var PID = 'vs-wx-pop', NID = 'vs-wx-pop-now', DID = 'vs-wx-pop-days', AID = 'vs-wx-pop-area';
+  var open = false;
+  var PART_KO = { day: '낮', sunset: '노을', night: '밤' };
+  function $(id) { try { return document.getElementById(id); } catch (e) { return null; } }
+  function nowWx() {
+    try { if (typeof wxNow !== 'undefined' && wxNow) return wxNow; } catch (e0) {}
+    return null;
+  }
+  function theme() {
+    var out = { part: '', wx: '' };
+    try {
+      if (typeof rkThemeNow === 'function') {
+        var t = rkThemeNow();
+        if (t) { out.part = t.part || ''; out.wx = t.wx || ''; }
+      }
+    } catch (e0) {}
+    if (!out.part) {
+      var h = new Date().getHours();
+      out.part = (h >= 6 && h < 17) ? 'day' : (h >= 17 && h < 19 ? 'sunset' : 'night');
+    }
+    if (!out.wx) {
+      out.wx = 'clear';
+      try {
+        var d = nowWx();
+        if (d && typeof d.code === 'number' && typeof wxFxKind === 'function') {
+          var k = wxFxKind(d.code);
+          if (k === 'rain' || k === 'snow') out.wx = k;
+        }
+      } catch (e1) {}
+    }
+    return out;
+  }
+  /* 칩 아이콘 — 비·눈이 먼저, 그다음 밤·노을. 낮에는 지금 하늘 그대로(해·구름·흐림) */
+  function chipIco(p, w, code) {
+    if (w === 'rain') return '🌧️';
+    if (w === 'snow') return '❄️';
+    if (p === 'night') return '🌙';
+    if (p === 'sunset') return '🌇';
+    return codeIco(code);
+  }
+  /* 날짜별 기상 코드 아이콘(오늘·내일 줄) */
+  function codeIco(c) {
+    if (c == null || !isFinite(c)) return '·';
+    c = Number(c);
+    if (c >= 95) return '⛈️';
+    if (c === 85 || c === 86) return '🌨️';
+    if (c >= 80 && c <= 82) return '🌦️';
+    if (c >= 71 && c <= 77) return '🌨️';
+    if (c === 66 || c === 67) return '🌧️';
+    if (c >= 61 && c <= 65) return '🌧️';
+    if (c >= 51 && c <= 57) return '🌦️';
+    if (c === 45 || c === 48) return '🌫️';
+    if (c === 3) return '☁️';
+    if (c === 2) return '⛅';
+    if (c === 1) return '🌤️';
+    return '☀️';
+  }
+  function areaKo() {
+    try {
+      if (typeof wxHero !== 'undefined' && wxHero && wxHero.area) {
+        return (typeof wxAreaKo === 'function' ? (wxAreaKo(wxHero.area) || wxHero.area) : String(wxHero.area)) || '';
+      }
+    } catch (e0) {}
+    return '';
+  }
+
+  /* ── 칩 한 줄 문구 ── */
+  function paintChip() {
+    var tx = $(TID), ic = $(IID), btn = $(CID);
+    if (!tx) return;
+    var t = theme(), d = nowWx();
+    if (ic) ic.textContent = chipIco(t.part, t.wx, d ? d.code : null);
+    if (d && typeof d.temp === 'number') tx.textContent = (d.label || '맑음') + ' ' + d.temp + '°C · 자동배경';
+    else tx.textContent = '기상·시간 자동배경';
+    if (btn) {
+      var full = PART_KO[t.part] + ' · ' + (d ? (d.label + ' ' + d.temp + '°C') : '기상 확인 중') + ' — 눌러서 오늘·내일 예보 보기';
+      try { btn.setAttribute('aria-label', '기상예보 — ' + full); } catch (eL) {}
+    }
+  }
+
+  /* ── 패널 내용: 지금 상태 + 오늘·내일 예보 ── */
+  function paintPop() {
+    var no = $(NID), days = $(DID), ar = $(AID);
+    var t = theme(), d = nowWx();
+    var nm = areaKo();
+    if (ar) ar.textContent = nm ? '· ' + nm : '';
+    var state = '지금 ' + PART_KO[t.part] + ' · '
+      + ((d && d.label) ? d.label : (t.wx === 'rain' ? '비' : t.wx === 'snow' ? '눈' : '맑음'));
+    if (d && typeof d.temp === 'number') state += ' ' + d.temp + '°C';
+    state += ' → 대화방 ' + (t.part === 'night' ? '밤하늘 배경' : t.part === 'sunset' ? '노을 배경' : '낮 배경')
+      + (t.wx === 'rain' ? ' · 빗방울' : t.wx === 'snow' ? ' · 눈송이' : '');
+    if (no) no.textContent = state;
+    if (!days) return;
+    if (!d) { days.innerHTML = '<p class="wxp-wait">기상 정보를 받아오는 중입니다…</p>'; return; }
+    var rows = [
+      { k: '오늘', code: d.code, lo: d.lo, hi: d.hi, pop: d.pop },
+      { k: '내일', code: d.code2, lo: d.lo2, hi: d.hi2, pop: d.pop2 }
+    ];
+    var h = '';
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var lab = (r.code != null && typeof wxLabel === 'function') ? wxLabel(r.code) : '—';
+      var tl = (r.lo != null && r.hi != null) ? (r.lo + '° / ' + r.hi + '°') : '—';
+      var pp = (r.pop != null) ? ('강수 ' + r.pop + '%') : '';
+      h += '<div class="wxp-d"><span class="wxp-k">' + r.k + '</span>'
+        + '<span class="wxp-w"><i aria-hidden="true">' + codeIco(r.code) + '</i><span>' + lab + '</span></span>'
+        + '<span class="wxp-t">' + tl + '</span>'
+        + '<span class="wxp-p">' + pp + '</span></div>';
+    }
+    h += '<p class="wxp-foot">기온은 최저 / 최고</p>';
+    days.innerHTML = h;
+  }
+
+  function place() {
+    var b = $(PID), btn = $(CID), box = document.getElementById('rk-vs');
+    if (!b || !btn || !box) return;
+    try {
+      var hr = btn.getBoundingClientRect(), vr = box.getBoundingClientRect();
+      b.style.top = Math.round(hr.bottom - vr.top + 6) + 'px';
+    } catch (e0) {}
+  }
+  function openPop() {
+    var b = $(PID);
+    if (!b) return;
+    paintPop();
+    b.hidden = false;
+    place();
+    var c = $(CID); if (c) c.setAttribute('aria-expanded', 'true');
+    open = true;
+    /* 날씨를 아직 못 받았으면 지금 위치로 한 번 받아 온다(있으면 10분 캐시를 그대로 쓴다) */
+    if (!nowWx()) {
+      try {
+        if (typeof wxQuery === 'function' && typeof lastLat !== 'undefined' && lastLat && typeof lastLng !== 'undefined' && lastLng) {
+          wxQuery(lastLat, lastLng, function () { try { paintChip(); paintPop(); } catch (e0) {} });
+        }
+      } catch (e1) {}
+    }
+  }
+  function closePop() {
+    var b = $(PID); if (b) b.hidden = true;
+    var c = $(CID); if (c) c.setAttribute('aria-expanded', 'false');
+    open = false;
+  }
+  function toggle(e) {
+    try { if (e && e.stopPropagation) e.stopPropagation(); } catch (e0) {}
+    if (open) closePop(); else openPop();
+    return false;
+  }
+  window.rkVsWxToggle = toggle;
+  window.rkVsWxClose = closePop;
+
+  /* 바깥을 터치하면 닫는다(칩·패널 안은 제외) */
+  try {
+    document.addEventListener('pointerdown', function (ev) {
+      if (!open) return;
+      var n = ev.target;
+      try {
+        if (n && n.closest) {
+          if (n.closest('#' + CID) || n.closest('#' + PID)) return;
+        }
+      } catch (e0) {}
+      closePop();
+    }, true);
+    document.addEventListener('keydown', function (ev) {
+      if (open && (ev.key === 'Escape' || ev.key === 'Esc')) closePop();
+    });
+  } catch (eK) {}
+
+  function tick() { try { paintChip(); if (open) paintPop(); } catch (e0) {} }
+  try { tick(); } catch (eT0) {}
+  try { setInterval(tick, 30000); } catch (eT1) {}
+  try {
+    document.addEventListener('DOMContentLoaded', tick);
+    window.addEventListener('load', function () { tick(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+    window.addEventListener('resize', function () { if (open) place(); });
+  } catch (eT2) {}
+  /* 대화방이 닫히면 패널도 같이 닫고, 열릴 때는 그 순간의 기상·시간대로 다시 그린다 */
+  try {
+    var box = document.getElementById('rk-vs');
+    if (box && window.MutationObserver) {
+      new MutationObserver(function () {
+        if (box.hidden) { closePop(); }
+        else { try { paintChip(); if (open) { paintPop(); place(); } } catch (e0) {} }
+      }).observe(box, { attributes: true, attributeFilter: ['hidden'] });
+    }
+  } catch (eM) {}
 })();
 </script>
 
@@ -85448,7 +85773,8 @@ if (typeof _tipSend === 'function') {
     v.setAttribute('aria-hidden', 'true');
     v.setAttribute('disablepictureinpicture', '');
     v.setAttribute('tabindex', '-1');
-    v.src = 'assets/rekki-3d-' + k + '.webm?v=588b';
+    /* v590 — 말하기 클립만 '하마 입'으로 교체됐다. 나머지 클립은 v588b 그대로(같은 파일을 다시 받지 않게). */
+    v.src = 'assets/rekki-3d-' + k + '.webm?v=' + (k === 'speaking' ? '590' : '588b');
     v.addEventListener('playing', onPlaying);
     face.appendChild(v);
     RK.els[k] = v;
