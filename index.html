@@ -89396,10 +89396,20 @@ if (typeof _tipSend === 'function') {
   font-weight: 900; animation: htvShimmer 5.4s linear infinite;
 }
 @keyframes htvShimmer { 0% { background-position: 0% 50%; } 100% { background-position: 220% 50%; } }
+/* 태블릿·PC — 화면이 넓으면 스크린은 조금 줄이고 글씨를 키워 오른쪽이 비지 않게 */
+@media (min-width: 700px) {
+  .bub.ai.hello .hello-rot { grid-template-columns: minmax(0, 38%) minmax(0, 1fr); column-gap: 14px; }
+  .bub.ai.hello .hello-tv-ttl { font-size: 18px; padding-right: 32px; }
+  .bub.ai.hello .hello-tv-kw { margin-top: 4px; gap: 4px; }
+  .bub.ai.hello .hello-tv-kw span { font-size: 10.5px; padding: 2px 9px; }
+  .bub.ai.hello .hello-tv-sub { margin-top: 4px; font-size: 12.5px; }
+  .bub.ai.hello .hello-tv-bar { height: 10px; }
+  .bub.ai.hello .hello-tv-bar b, .bub.ai.hello .hello-tv-bar .htv-live { font-size: 7px; }
+}
 @media (min-width: 900px) {
-  .bub.ai.hello .hello-tv-ttl { font-size: 17px; }
-  .bub.ai.hello .hello-tv-kw span { font-size: 10px; padding: 2px 8px; }
-  .bub.ai.hello .hello-tv-sub { font-size: 11.5px; }
+  .bub.ai.hello .hello-tv-ttl { font-size: 20px; }
+  .bub.ai.hello .hello-tv-kw span { font-size: 11.5px; }
+  .bub.ai.hello .hello-tv-sub { font-size: 14px; }
 }
 
 /* ── ② 대화방 물음표 배지 — 레키와 무관하게 오른쪽 위 하늘에 고정 ────────────── */
