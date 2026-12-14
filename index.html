@@ -80795,7 +80795,7 @@ try { window.rkCctvMvDel = rkCctvMvDel; } catch (eMv579) {}
      · 날짜 · 시간대 · 위치/CCTV 이름으로 즉시 찾고, 앱 안에서 바로 재생·파일 저장·삭제
      · 저장 공간 80% 경고 → 가장 오래된 녹화부터 자동 정리(끄기 가능) · [전체 포맷(초기화)]
    ══════════════════════════════════════════════════════════════════════════ */
-var RK_ARCH_DB = 'rk_rec_archive_v1', RK_ARCH_ST = 'recs';
+var RK_ARCH_DB = 'rk_rec_archive_v1', RK_ARCH_ST = 'recs', RK_ARCH_PT = 'parts';
 var RK_ARCH_CAP = 2 * 1024 * 1024 * 1024;   /* 보관함 자체 상한 2GB */
 var RK_ARCH_WARN = 0.8;                     /* 80% 차면 경고 + 자동 정리 */
 var RK_ARCH_TARGET = 0.62;                  /* 자동 정리 뒤 목표 */
@@ -80812,6 +80812,75 @@ function rkArchAutoSet(on) {
   rkArchWarnPaint();
   return false;
 }
+/* ── 24시간 연속 녹화 조각(part) — 메모리에 다 쌓지 않고 4MB 마다 보관소에 넣어 둔다 ── */
+function rkArchPartPut(segId, n, blob, cb) {
+  rkArchIdb(function (db) {
+    if (!db) { if (cb) cb(false); return; }
+    var tx = null;
+    try { tx = db.transaction(RK_ARCH_PT, 'readwrite'); } catch (e) { if (cb) cb(false); return; }
+    try { tx.objectStore(RK_ARCH_PT).put({ id: segId + '#' + (100000 + n), seg: segId, n: n, at: Date.now(), blob: blob }); }
+    catch (e2) { if (cb) cb(false); return; }
+    tx.oncomplete = function () { if (cb) cb(true); };
+    tx.onerror = function () { if (cb) cb(false); };
+    tx.onabort = function () { if (cb) cb(false); };
+  });
+}
+function rkArchPartList(segId, cb) {
+  rkArchIdb(function (db) {
+    if (!db) { cb([]); return; }
+    var out = [];
+    var tx = null;
+    try { tx = db.transaction(RK_ARCH_PT, 'readonly'); } catch (e) { cb([]); return; }
+    var rq = tx.objectStore(RK_ARCH_PT).openCursor();
+    rq.onsuccess = function (ev) {
+      var c = ev.target.result;
+      if (!c) return;
+      var v = c.value;
+      if (v && v.seg === segId) out.push(v);
+      c['continue']();
+    };
+    tx.oncomplete = function () {
+      out.sort(function (a, b) { return (a.n || 0) - (b.n || 0); });
+      cb(out.map(function (x) { return x.blob; }));
+    };
+    tx.onerror = function () { cb([]); };
+  });
+}
+function rkArchPartClear(segId, cb) {
+  rkArchIdb(function (db) {
+    if (!db) { if (cb) cb(); return; }
+    var tx = null;
+    try { tx = db.transaction(RK_ARCH_PT, 'readwrite'); } catch (e) { if (cb) cb(); return; }
+    var st = tx.objectStore(RK_ARCH_PT);
+    var rq = st.openCursor();
+    rq.onsuccess = function (ev) {
+      var c = ev.target.result;
+      if (!c) return;
+      if (c.value && c.value.seg === segId) { try { st['delete'](c.value.id); } catch (e2) {} }
+      c['continue']();
+    };
+    tx.oncomplete = function () { if (cb) cb(); };
+    tx.onerror = function () { if (cb) cb(); };
+  });
+}
+/* 청소 — 브라우저가 중간에 꺼져 남은 조각(3시간 지난 것)은 시작할 때 지운다 */
+function rkArchPartPurge() {
+  rkArchIdb(function (db) {
+    if (!db) return;
+    var tx = null;
+    try { tx = db.transaction(RK_ARCH_PT, 'readwrite'); } catch (e) { return; }
+    var st = tx.objectStore(RK_ARCH_PT);
+    var lim = Date.now() - 3 * 3600 * 1000;
+    var rq = st.openCursor();
+    rq.onsuccess = function (ev) {
+      var c = ev.target.result;
+      if (!c) return;
+      if (c.value && (c.value.at || 0) < lim) { try { st['delete'](c.value.id); } catch (e2) {} }
+      c['continue']();
+    };
+  });
+}
+try { setTimeout(rkArchPartPurge, 4000); } catch (ePg) {}
 function rkArchPad(n) { return (n < 10 ? '0' : '') + n; }
 function rkArchYmd(t) {
   var d = new Date(t);
@@ -80844,12 +80913,17 @@ function rkArchIdb(cb) {
   if (rkArch.db) { cb(rkArch.db); return; }
   if (!window.indexedDB) { rkArch.bad = true; cb(null); return; }
   var rq = null;
-  try { rq = indexedDB.open(RK_ARCH_DB, 1); } catch (e) { rkArch.bad = true; cb(null); return; }
+  /* v581 — 2: 24시간 연속 녹화의 조각(part)을 조금씩 먼저 넣어 두는 보관소(parts) 추가 */
+  try { rq = indexedDB.open(RK_ARCH_DB, 2); } catch (e) { rkArch.bad = true; cb(null); return; }
   rq.onupgradeneeded = function (ev) {
     var db = ev.target.result;
     if (!db.objectStoreNames.contains(RK_ARCH_ST)) {
       var st = db.createObjectStore(RK_ARCH_ST, { keyPath: 'id' });
       try { st.createIndex('at', 'at'); } catch (e0) {}
+    }
+    if (!db.objectStoreNames.contains(RK_ARCH_PT)) {
+      var pt = db.createObjectStore(RK_ARCH_PT, { keyPath: 'id' });
+      try { pt.createIndex('seg', 'seg'); } catch (e1) {}
     }
   };
   rq.onsuccess = function () { rkArch.db = rq.result; cb(rkArch.db); };
@@ -81230,8 +81304,11 @@ try {
 var rkLong = {
   on: 0, min: 30, slot: 0, name: '', rec: null, stream: null,
   cv: null, ctx: null, drawT: 0, tickT: 0, segAt: 0, totalAt: 0, chunksAt: 0,
-  seg: 1, saved: 0, chunks: [], stopping: 0, spaceAt: 0, fail: 0
+  seg: 1, saved: 0, chunks: [], stopping: 0, spaceAt: 0, fail: 0,
+  /* v581 — 조각(part)을 4MB 마다 보관소에 먼저 쌓아 메모리를 비운다 */
+  segId: '', partNo: 0, bufBytes: 0, pending: 0
 };
+var RK_LONG_PART_BYTES = 4 * 1024 * 1024;
 function rkLongDiskOn() {
   var c = document.getElementById('cctv-long-disk');
   return !!(c && c.checked);
@@ -81245,7 +81322,8 @@ function rkLongDraw() {
   var v = rkLongVid();
   if (!v || !v.videoWidth) return false;
   var w = v.videoWidth, h = v.videoHeight;
-  if (w > 1280) { h = Math.round(h * (1280 / w)); w = 1280; }
+  /* v581 — 24시간 상시 녹화라 해상도를 960px 로 제한해 용량·메모리를 아낀다 */
+  if (w > 960) { h = Math.round(h * (960 / w)); w = 960; }
   if (!rkLong.cv) { try { rkLong.cv = document.createElement('canvas'); } catch (e0) { return false; } }
   if (rkLong.cv.width !== w || rkLong.cv.height !== h) {
     rkLong.cv.width = w; rkLong.cv.height = h; rkLong.ctx = null;
@@ -81289,7 +81367,7 @@ function rkLongStart(min) {
     try { setToast('영상이 아직 나오지 않았습니다 — 재생된 뒤에 다시 눌러 주세요.'); } catch (e4) {}
     return false;
   }
-  try { rkLong.stream = rkLong.cv.captureStream(12); } catch (e5) { rkLong.stream = null; }
+  try { rkLong.stream = rkLong.cv.captureStream(10); } catch (e5) { rkLong.stream = null; }
   if (!rkLong.stream || !rkLong.stream.getVideoTracks().length) {
     rkLong.stream = null; rkLong.on = 0;
     try { setToast('연속 녹화를 시작하지 못했습니다 — 잠시 뒤 다시 눌러 주세요.'); } catch (e6) {}
@@ -81303,7 +81381,7 @@ function rkLongStart(min) {
     return false;
   }
   if (rkLong.drawT) { try { clearInterval(rkLong.drawT); } catch (e9) {} }
-  rkLong.drawT = setInterval(function () { rkLongDraw(); }, 85);
+  rkLong.drawT = setInterval(function () { rkLongDraw(); }, 100);
   if (rkLong.tickT) { try { clearInterval(rkLong.tickT); } catch (e10) {} }
   rkLong.tickT = setInterval(rkLongTick, 500);
   rkLongPaint();
@@ -81325,7 +81403,7 @@ function rkLongSegBegin() {
   } catch (e1) {}
   var rec = null;
   try {
-    rec = mime ? new MediaRecorder(rkLong.stream, { mimeType: mime, videoBitsPerSecond: 1200000 })
+    rec = mime ? new MediaRecorder(rkLong.stream, { mimeType: mime, videoBitsPerSecond: 700000 })
       : new MediaRecorder(rkLong.stream);
   } catch (e2) {
     try { rec = new MediaRecorder(rkLong.stream); } catch (e3) { rec = null; }
@@ -81336,7 +81414,13 @@ function rkLongSegBegin() {
     return;
   }
   rkLong.chunks = [];
-  rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) rkLong.chunks.push(ev.data); };
+  rkLong.partNo = 0; rkLong.bufBytes = 0; rkLong.segId = 's' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+  rec.ondataavailable = function (ev) {
+    if (!ev.data || !ev.data.size) return;
+    rkLong.chunks.push(ev.data);
+    rkLong.bufBytes += ev.data.size;
+    if (rkLong.bufBytes >= RK_LONG_PART_BYTES) rkLongFlushPart(rkLong.segId);
+  };
   rec.onstop = rkLongSegSaved;
   rec.onerror = function () { rkLong.fail++; };
   try { rec.start(2000); } catch (e4) {
@@ -81360,26 +81444,65 @@ function rkLongFail(msg) {
     if (rkLong.on && (!rkLong.rec || rkLong.rec.state === 'inactive')) rkLongSegBegin();
   }, 2500);
 }
-/* 조각 마무리 — 저장하고 곧바로 다음 조각 시작(끊김 최소) */
-function rkLongSegSaved() {
-  var chunks = rkLong.chunks || [];
-  rkLong.chunks = [];
-  var dur = Math.max(1, Math.round((Date.now() - (rkLong.chunksAt || Date.now())) / 1000));
+/* 조각 마무리 — 저장하고 곧바로 다음 조각 시작(끊김 최소)
+   30분·1시간짜리 조각을 메모리에 통째로 들고 있으면 브라우저가 버티지 못한다.
+   그래서 녹화 중에 4MB 마다 조각(part)을 IndexedDB 에 넣어 두고, 끝날 때 그것들을 이어 붙인다. */
+function rkLongFlushPart(segId) {
+  var ch = rkLong.chunks || [];
+  rkLong.chunks = []; rkLong.bufBytes = 0;
+  if (!ch.length) return;
+  var type = (ch[0] && ch[0].type) || 'video/webm';
   var blob = null;
-  if (chunks.length) {
-    var type = (chunks[0] && chunks[0].type) || 'video/webm';
-    try { blob = new Blob(chunks, { type: type }); } catch (e0) { blob = null; }
-  }
-  if (blob && blob.size) {
+  try { blob = new Blob(ch, { type: type }); } catch (e0) { return; }
+  if (!blob || !blob.size) return;
+  var n = rkLong.partNo++;
+  rkLong.pending++;
+  try {
+    rkArchPartPut(segId, n, blob, function () {
+      rkLong.pending = Math.max(0, rkLong.pending - 1);
+    });
+  } catch (e1) { rkLong.pending = Math.max(0, rkLong.pending - 1); }
+}
+function rkLongSegSaved() {
+  var segId = rkLong.segId || ('s' + Date.now());
+  var at = rkLong.chunksAt || Date.now();
+  var dur = Math.max(1, Math.round((Date.now() - at) / 1000));
+  var buf = rkLong.chunks || [];
+  rkLong.chunks = []; rkLong.bufBytes = 0;
+  var hadParts = rkLong.partNo > 0;
+  var meta = { at: at, dur: dur, name: rkLong.name, slot: rkLong.slot + 1, kind: 'long' };
+  function deliver(blob) {
+    rkLongPaint();
+    if (!blob || !blob.size) return;
     rkLong.saved++;
-    var meta = { at: rkLong.chunksAt || Date.now(), dur: dur, name: rkLong.name, slot: rkLong.slot + 1, kind: 'long' };
+    rkLongPaint();
     try { rkArchSave(blob, meta); } catch (e1) {}
     if (rkLongDiskOn()) {
       var ext = /mp4/i.test(blob.type || '') ? 'mp4' : 'webm';
       try { rkCctvSave(blob, 'rekka-cctv-long-' + rkCctvStamp() + '.' + ext); } catch (e2) {}
     }
   }
-  rkLongPaint();
+  if (!hadParts) {
+    var one = null;
+    if (buf.length) { try { one = new Blob(buf, { type: (buf[0] && buf[0].type) || 'video/webm' }); } catch (e3) { one = null; } }
+    deliver(one);
+  } else {
+    var tail = null;
+    if (buf.length) { try { tail = new Blob(buf, { type: (buf[0] && buf[0].type) || 'video/webm' }); } catch (e4) { tail = null; } }
+    var need = rkLong.partNo, tries = 0;
+    (function assemble() {
+      if (rkLong.pending > 0 && tries++ < 25) { setTimeout(assemble, 160); return; }
+      rkArchPartList(segId, function (list) {
+        if (list.length < need && tries++ < 25) { setTimeout(assemble, 160); return; }
+        var all = list.slice();
+        if (tail) all.push(tail);
+        var blob = null;
+        try { blob = all.length ? new Blob(all, { type: (all[0] && all[0].type) || 'video/webm' }) : null; } catch (e5) { blob = null; }
+        rkArchPartClear(segId);
+        deliver(blob);
+      });
+    })();
+  }
   if (rkLong.on && !rkLong.stopping) {
     rkLong.seg++;
     rkLongSegBegin();
