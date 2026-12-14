@@ -78753,7 +78753,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     /* v591(#85382·#85384) — 잡음이 만든 제3외국어 환각("나 [마이크] দেখিয়া।")은 말풍선에 띄우지 않는다 */
     if (s && rkRtForeignHalluc(s)) { s = ''; }
     var w = $('vs-heard'), t = $('vs-heard-tx');
-    if (!s) { vs.heard = ''; if (w) w.hidden = true; return; }   /* v547 — 빈 말풍선은 감춘다 */
+    if (!s) { vs.heard = ''; if (t) t.textContent = ''; if (w) w.hidden = true; return; }   /* v547 — 빈 말풍선은 감춘다 */
     vs.heard = s;
     if (w) w.hidden = false;
     if (t) t.textContent = s;
