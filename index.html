@@ -76667,6 +76667,9 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
       <span class="vs-scarf" id="vs-scarf" aria-hidden="true"><i class="sc"></i><i class="kn"></i><i class="tk"></i><i class="tk b"></i></span>
       <span class="vs-eye" id="vs-eye-l" aria-hidden="true"><i class="lid"></i><i class="lash"></i></span>
       <span class="vs-eye" id="vs-eye-r" aria-hidden="true"><i class="lid"></i><i class="lash"></i></span>
+      <!-- v582 — 눈이 똥그랗게 번쩍 커지는 층(양쪽 눈만 따로 떠서 확대) -->
+      <span class="vs-eye-wow l" id="vs-eye-wow-l" aria-hidden="true"></span>
+      <span class="vs-eye-wow r" id="vs-eye-wow-r" aria-hidden="true"></span>
       <!-- v582 — 가만히 있을 때도 입이 살짝살짝 숨 쉬듯 움직이는 층(그림을 입 주변만 부드럽게 떠서 아주 조금 늘렸다 줄인다) -->
       <span class="vs-breathe" id="vs-breathe" aria-hidden="true"><img id="vs-breathe-img" src="assets/rekki-state-greet.png?v=582" alt="" decoding="async"></span>
       <span class="vs-mouth" id="vs-mouth" aria-hidden="true"><i></i></span>
@@ -82543,20 +82546,20 @@ try {
   #rk-vs .vs-face[data-face="talk"] .vs-eye-wow { background-image: url(assets/rekki-state-talk.png?v=582); }
   #rk-vs .vs-eye-wow.l {
     transform-origin: var(--elx, 39%) var(--ely, 37%);
-    -webkit-mask-image: radial-gradient(ellipse var(--erx, 5.2%) var(--ery, 5.4%) at var(--elx, 39%) var(--ely, 37%), #000 52%, rgba(0, 0, 0, .5) 76%, rgba(0, 0, 0, 0) 100%);
-    mask-image: radial-gradient(ellipse var(--erx, 5.2%) var(--ery, 5.4%) at var(--elx, 39%) var(--ely, 37%), #000 52%, rgba(0, 0, 0, .5) 76%, rgba(0, 0, 0, 0) 100%);
+    -webkit-mask-image: radial-gradient(ellipse var(--erx, 5.2%) var(--ery, 5.4%) at var(--elx, 39%) var(--ely, 37%), #000 34%, rgba(0, 0, 0, .62) 58%, rgba(0, 0, 0, .22) 78%, rgba(0, 0, 0, 0) 100%);
+    mask-image: radial-gradient(ellipse var(--erx, 5.2%) var(--ery, 5.4%) at var(--elx, 39%) var(--ely, 37%), #000 34%, rgba(0, 0, 0, .62) 58%, rgba(0, 0, 0, .22) 78%, rgba(0, 0, 0, 0) 100%);
   }
   #rk-vs .vs-eye-wow.r {
     transform-origin: var(--erx2x, 49%) var(--erx2y, 34%);
-    -webkit-mask-image: radial-gradient(ellipse var(--erx, 5.2%) var(--ery, 5.4%) at var(--erx2x, 49%) var(--erx2y, 34%), #000 52%, rgba(0, 0, 0, .5) 76%, rgba(0, 0, 0, 0) 100%);
-    mask-image: radial-gradient(ellipse var(--erx, 5.2%) var(--ery, 5.4%) at var(--erx2x, 49%) var(--erx2y, 34%), #000 52%, rgba(0, 0, 0, .5) 76%, rgba(0, 0, 0, 0) 100%);
+    -webkit-mask-image: radial-gradient(ellipse var(--erx, 5.2%) var(--ery, 5.4%) at var(--erx2x, 49%) var(--erx2y, 34%), #000 34%, rgba(0, 0, 0, .62) 58%, rgba(0, 0, 0, .22) 78%, rgba(0, 0, 0, 0) 100%);
+    mask-image: radial-gradient(ellipse var(--erx, 5.2%) var(--ery, 5.4%) at var(--erx2x, 49%) var(--erx2y, 34%), #000 34%, rgba(0, 0, 0, .62) 58%, rgba(0, 0, 0, .22) 78%, rgba(0, 0, 0, 0) 100%);
   }
   #rk-vs .vs-eye-wow.wow { animation: rkEyeWow 1.05s cubic-bezier(.37, 0, .63, 1); }
   @keyframes rkEyeWow {
     0%   { opacity: 0; transform: scale(1); }
-    16%  { opacity: .96; transform: scale(1.22, 1.26); }
-    46%  { opacity: .96; transform: scale(1.26, 1.28); }
-    76%  { opacity: .9; transform: scale(1.16, 1.2); }
+    16%  { opacity: .94; transform: scale(1.17, 1.2); }
+    46%  { opacity: .94; transform: scale(1.2, 1.24); }
+    76%  { opacity: .88; transform: scale(1.12, 1.15); }
     100% { opacity: 0; transform: scale(1); }
   }
   /* 입꼬리 한쪽만 씩 — 입 주변 층을 한쪽 아래로 비스듬히 늘려 씰룩 미소 */
@@ -82613,8 +82616,8 @@ try {
   'use strict';
   function $(id) { try { return document.getElementById(id); } catch (e) { return null; } }
   var EYE = {
-    greet:  { l: [38.5, 37.6], r: [49.0, 34.3], rx: 5.6, ry: 5.8 },
-    listen: { l: [44.4, 31.9], r: [59.0, 29.8], rx: 7.0, ry: 7.4 },
+    greet:  { l: [38.5, 37.6], r: [49.0, 34.3], rx: 6.4, ry: 6.6 },
+    listen: { l: [44.4, 31.9], r: [59.0, 29.8], rx: 7.8, ry: 8.2 },
     talk:   { l: [45.9, 30.6], r: [58.4, 33.5], rx: 6.4, ry: 6.6 }
   };
   function laceFace(key) {
@@ -83092,6 +83095,20 @@ try {
     else watchReg();
   } catch (eB) {}
   try { rkVipTick(); } catch (eT) {}
+
+/* 고객이 실제로 출동을 요청하면(사고 목격 제보 등) 그 순간 1단계 정회원 우선 지령이 시작된다.
+   고객 화면(음성 대화창)에도 단계·남은 시간이 그대로 보인다. */
+var _tipSend = window.tipSend;
+if (typeof _tipSend === 'function') {
+  window.tipSend = function () {
+    var loc = '', memo = '';
+    try { var a = document.getElementById('tip-loc'); if (a) loc = String(a.value || ''); } catch (e0) {}
+    try { var b = document.getElementById('tip-memo'); if (b) memo = String(b.value || ''); } catch (e1) {}
+    var r = _tipSend.apply(this, arguments);
+    try { rkVipJobStart2(loc || '현장 위치 미입력', memo || '출동 요청'); } catch (e2) {}
+    return r;
+  };
+}
 })();
 </script>
 
