@@ -1,7 +1,23 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v579 (2026-12-14)
+<!-- 렉카연대 24시 고객 앱 — v580 (2026-12-14)
+     · (v580) 24시간 도로 CCTV 를 열면 기본으로 영상 2개 창이 동시에 뜬다 — 1번 창 가장 가까운 CCTV,
+       2번 창 그다음 가까운 CCTV. 폰은 위·아래, PC(900px~)는 좌·우 두 열. [2창 동시 보기]/[1창만 보기] 전환,
+       창을 누르면 그 창이 골라져(파란 테두리) [녹화]·[촬영]·[전체화면]이 그 창에 작동. 2번 창은 ×로 따로 끄고,
+       두 창이 저마다 90초 자동 재연결·멈춤 복구를 한다. 지도 핀·목록은 지금 고른 창에 재생.
+     · (v580) 음성 대화창(#rk-vs)의 레키 답변 카드가 상단 레키와 하단 이퀄라이저 사이 남는 세로를 채운다
+       (짧은 글은 가운데, 긴 글은 카드 안 스크롤).
+     · (v580) 레키 눈 깜빡임(3~4초마다) + 말하는 동안 입 벙긋(0.42초에 두 번) — 상태별 그림의 실제 눈·입
+       좌표(480×373 · 478×446 · 473×480)를 재서 %로 맞춘 오버레이. 흔들림·폴짝 모션은 .vs-face 로 옮겨
+       눈·입이 그림과 함께 움직인다.
+     · (v580) 상태별 레키 그림 문짝에 1599-4984 렉카연대 원형 로고(공식 wreckcar-circle-logo 에서 뽑은 배지),
+       듣기 상태 앞면 날개 R 앰블럼 자리에는 공식 레키와 같은 크롬 그릴 + REKKI.
+     · (v580) 현위치·위치기반 지도(#rkn-map) 두 손가락 핀치·한 손가락 드래그(touch-action:none + 손가락 전용
+       처리기) + CCTV 지도와 같은 [확대]/[복원] (화면 전체 100dvh, Esc·창 닫기로 복귀, 크기 바뀌면 타일 재계산).
+     · (v580) 주소창 때문에 세로가 줄어든 폰(max-height:780px)에서 위 영상 무대(.tv-frame)를 가로 100%·높이 130px
+       고정(aspect-ratio:auto)으로 — 양옆이 오므라들어 배지·날씨·볼륨이 겹치던 문제 해결.
+     · (v580) 앞면 인사 카드 오른쪽 여백 36px — 끝의 ~~ 가 오른쪽 위 작은 레키 배지(.hello-mini)에 닿지 않게.
      · (v579) 전국 CCTV 지도에서 그 자리 더 보기 — 지도를 끌거나 줌을 바꾸면 [이 지역 CCTV 더 보기]가
        빨갛게 뜨고, 누르면 지도 중심 기준 최대 60곳(줌에 따라 15·20·30·45km 로 넓혀)을 불러와 핀·목록을 갱신.
        서버 /api/cctv 는 limit(최대 60)·radiusKm(최대 45)를 받고, 캐시에 60곳을 담아 limit 이 바뀌어도
@@ -2192,6 +2208,8 @@
     transition: none;
     pointer-events: none;
     padding: 1px 0;
+    /* v580 (#78313) — 오른쪽 위 작은 레키 배지(.hello-mini, 30px)에 글씨 끝이 닿지 않게 오른쪽 여백 */
+    padding-right: 36px;
   }
   .bub.ai.hello .hello-pane.on {
     opacity: 1;
@@ -13583,7 +13601,10 @@
   @media (max-height: 780px) {
     body:not(.chatting):not(.kb-open) .page { padding-top: 4px; }
     body:not(.chatting) .tv-frame {
-      height: 130px; width: auto; aspect-ratio: 16 / 9; max-width: 100%; margin: 0 auto;
+      /* v580 (#78313) — 세로가 줄어든 폰(주소창 때문에 750px 안팍)에서도 영상 무대는 가로를 꽉 채운다.
+         높이만 130px 로 고정하고 폭은 100% — 예전처럼 width:auto + aspect-ratio 로
+         양옆이 오무라들어 내부 배지·날씨·볼륨이 겹치던 문제를 없앤다. */
+      height: 130px; width: 100%; aspect-ratio: auto; max-width: 100%; margin: 0;
     }
     body:not(.chatting):not(.kb-open) .center { gap: 4px; padding: 2px 0; }
     body:not(.chatting):not(.kb-open) .act-row { margin: 0 !important; }
@@ -17528,6 +17549,22 @@
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
 
+        <section class="block" id="v580-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
+            <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v580)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>도로 CCTV 영상 2개를 동시에</b> — 24시간 도로 CCTV 창을 열면 <b>기본으로 영상 2개 창</b>이 바로 뜨습니다. 1번 창은 <b>가장 가까운 CCTV</b>, 2번 창은 <b>그다음 가까운 CCTV</b>이고, 폰에서는 <b>위·아래</b>, PC에서는 <b>좌·우 두 열</b>로 나란히 재생됩니다. <b>[2창 동시 보기]·[1창만 보기]</b>로 언제든 바꿀 수 있습니다.</li>
+              <li><b>창마다 따로</b> — 두 창은 저마다 <b>90초 자동 재연결·멈춤 복구</b>를 하고, 창을 누르면 그 창이 골라져(<b>파란 테두리</b>) <b>[녹화]·[촬영]·[전체화면]</b>이 그 창에 작동합니다. 2번 창은 오른쪽 위 <b>×</b>로 따로 끌 수 있고, 지도 핀·목록을 누르면 <b>지금 고른 창</b>에 바로 재생됩니다.</li>
+              <li><b>음성 대화창이 넓어졌습니다</b> — 레키 아래 남아 있던 빈 자리를 <b>레키 답변 카드가 넉넉히 채웁니다</b>. 글이 짧으면 카드 가운데에 크게, 길면 카드 안에서 스크롤됩니다.</li>
+              <li><b>레키가 눈을 깜박이고 말할 때 입을 움직입니다</b> — 3~4초마다 <b>눈을 감았다 뜨고</b>, 대답하는 동안 <b>입이 0.2초 리듬으로 벌렸다 오므라집니다</b>(상태별 레키 그림의 실제 눈·입 위치에 1px 단위로 맞춤).</li>
+              <li><b>레키 차체에 우리 빨간 원형 로고</b> — 인사·듣기·말하기 세 상태 모두 <b>문짝에 1599-4984 렉카연대 원형 로고</b>가 들어갔고, 듣기 상태 앞면에는 <b>공식 레키와 같은 크롬 그릴 + REKKI</b>가 붙었습니다.</li>
+              <li><b>현위치 지도도 손가락으로</b> — 위치기반(현위치) 지도에서 <b>두 손가락 핀치 확대·축소</b>와 <b>한 손가락 드래그</b>가 그대로 됩니다. CCTV 지도와 같이 <b>[확대]</b>를 누르면 지도가 <b>화면 전체(100dvh)</b>로 커지고 <b>[복원]·Esc·창 닫기</b>로 원래 높이로 돌아옵니다.</li>
+              <li><b>주소창 때문에 화면이 짧아져도 영상 무대는 가로 꽉</b> — 세로가 780px 아래로 줄어든 폰에서도 위 영상 무대를 <b>가로 100%</b>로 유지해 <b>양옆이 오므라들거나 배지·날씨·볼륨이 겹치던 문제</b>를 없앴습니다.</li>
+              <li><b>인사 카드 오른쪽 여백</b> — “렉카연대 레키와 함께 하세요~~” 끝이 <b>오른쪽 위 작은 레키 배지</b>에 닿지 않게 오른쪽 여백을 두었습니다.</li>
+            </ul>
+          </div>
+        </section>
+
         <section class="block" id="v579-block">
           <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
             <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v579)</b>
@@ -21249,6 +21286,9 @@ function bfgFeedback() {
         <div class="rkn-zoom">
           <button type="button" onclick="rkNowZoom(1)" aria-label="지도 확대">+</button>
           <button type="button" onclick="rkNowZoom(-1)" aria-label="지도 축소">−</button>
+          <!-- v580 — CCTV 지도와 같은 [확대]/[복원]: 지도를 화면 전체(100dvh)로 / 원래 높이로 -->
+          <button type="button" class="rkn-full wide" id="rkn-full" onclick="return rkNowFull()" aria-label="지도를 화면 전체로 확대 — 다시 누르면 원래 크기로 돌아옵니다" aria-pressed="false"><svg class="rk-ico" id="rkn-full-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-expand"/></svg><span id="rkn-full-tx">확대</span></button>
+          <button type="button" class="rkn-full wide" id="rkn-full-x" onclick="return rkNowFull(false)" aria-label="지도 전체화면 닫기 — 원래 크기로 돌아갑니다" hidden><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-collapse"/></svg><span>복원</span></button>
         </div>
         <button type="button" class="rkn-now" onclick="rkNowRecenter()" aria-label="내 위치로 지도 다시 맞추기"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-target"/></svg></button>
         <span class="lt-attr">© Google · OpenStreetMap</span>
@@ -21285,6 +21325,7 @@ function bfgFeedback() {
 
     <span class="rcg-sec"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>설명서 — 이렇게 쓰면 됩니다</span>
     <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg></span><span class="rcg-tx"><b>실시간 시청</b><i>내 위치·찾는 지역 주변 고속도로·국도 CCTV를 가까운 순 <b>기본 20곳</b>으로 보여 주고 가장 가까운 영상을 바로 재생합니다. 지도를 옮기면 <b>[이 지역 CCTV 더 보기]</b>로 <b>최대 60곳</b>까지 넓혀 불러옵니다.</i></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-fleet-map"/></svg></span><span class="rcg-tx"><b>영상 2개를 동시에 (기본)</b><i>창을 열면 <b>영상 2개 창</b>이 바로 뜽니다. 1번 창은 <b>가장 가까운 CCTV</b>, 2번 창은 <b>그다음 가까운 CCTV</b>이고, 폰에서는 <b>위·아래</b>, PC에서는 <b>좌·우</b>로 나란히 나옵니다. <b>[2창 동시 보기]·[1창만 보기]</b>로 바꿀 수 있고, 창을 누르면 그 창이 골라져 <b>[녹화]·[촬영]·[전체화면]</b>이 그 창에 작동합니다.</i></span></div>
     <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg></span><span class="rcg-tx"><b>24시간 끊기지 않는 시청</b><i>90초마다 영상 주소를 새로 받아 이어 붙이고, 영상이 멈추면 스스로 다시 연결합니다.</i></span></div>
     <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg></span><span class="rcg-tx"><b>터치 전체화면</b><i>영상 화면을 누르면 전체화면으로 커지고, 오른쪽 위 <b>X</b>로 원래 크기로 돌아옵니다.</i></span></div>
     <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-swipe"/></svg></span><span class="rcg-tx"><b>좌우 스와이프로 이전·다음 CCTV</b><i>영상 화면(전체화면 포함)에서 <b>왼쪽으로 밀면 다음</b>, <b>오른쪽으로 밀면 이전</b> CCTV로 넘어갑니다. <b>[영상 끄기]</b>를 누르면 재생·녹화를 멈추고 플레이어만 닫습니다(이전 영상 닫기).</i></span></div>
@@ -21345,6 +21386,13 @@ function bfgFeedback() {
     </div>
     <div class="cctv-chips" id="cctv-chips" role="group" aria-label="관심 CCTV 번호 — 누르면 바로 전환, 길게 누르면 삭제"></div>
     <div class="cctv-player" id="cctv-player" hidden>
+      <!-- v580 — 기본 2창 동시 보기: [2창 동시 보기] / [1창만 보기] -->
+      <div class="cctv-duotoggle" id="cctv-duotoggle" role="group" aria-label="영상 창 수 — 1창만 보기 / 2창 동시 보기">
+        <button type="button" id="cctv-duo-on" onclick="return rkCctvDuoSet(true)" aria-pressed="true"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-fleet-map"/></svg>2창 동시 보기</button>
+        <button type="button" id="cctv-duo-off" onclick="return rkCctvDuoSet(false)" aria-pressed="false"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>1창만 보기</button>
+      </div>
+      <div class="cctv-duo" id="cctv-duo">
+      <div class="cctv-slot focus" id="cctv-slot1" data-slot="0">
       <div class="cctv-stage" id="cctv-stage" onclick="rkCctvTap(event)" role="group" aria-label="실시간 도로 CCTV 영상 — 누르면 전체화면으로 커집니다">
         <video id="cctv-video" class="cctv-video" playsinline muted crossorigin="anonymous" preload="none" aria-label="실시간 도로 CCTV 영상"></video>
         <div class="cctv-badges"><span class="cctv-live"><i aria-hidden="true"></i>LIVE</span><b id="cctv-now-name">CCTV를 고르는 중…</b></div>
@@ -21353,6 +21401,20 @@ function bfgFeedback() {
         <div class="cctv-state" id="cctv-state" hidden><span id="cctv-state-tx">다시 연결 중…</span></div>
         <button type="button" class="cctv-zoomin" id="cctv-zoomin" onclick="rkCctvFull(true)" aria-label="영상 전체화면으로 크게 보기"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>확대</button>
         <button type="button" class="cctv-fsx" id="cctv-fsx" hidden onclick="rkCctvFull(false)" aria-label="전체화면 닫고 원래 크기로 되돌리기"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+      </div>
+      <span class="cctv-slotno" aria-hidden="true">1번 창</span>
+      </div>
+      <!-- v580 — 2번 창: 2번째로 가까운 CCTV를 동시에 재생(독립 재생·재연결·끄기) -->
+      <div class="cctv-slot" id="cctv-slot2" data-slot="1" hidden>
+        <div class="cctv-stage" id="cctv-stage2" onclick="rkCctvTap2(event)" role="group" aria-label="두 번째 실시간 CCTV 영상 — 누르면 이 창을 골라 전체화면으로 봅니다">
+          <video id="cctv-video2" class="cctv-video" playsinline muted crossorigin="anonymous" preload="none" aria-label="두 번째 실시간 CCTV 영상"></video>
+          <div class="cctv-badges"><span class="cctv-live"><i aria-hidden="true"></i>LIVE</span><b id="cctv-now-name2">2번 창</b></div>
+          <div class="cctv-state" id="cctv-state2" hidden><span id="cctv-state2-tx">다시 연결 중…</span></div>
+          <button type="button" class="cctv-slotx" id="cctv-slot2-x" onclick="return rkCctvSlotClose2()" aria-label="2번 창 영상 끄기 — 1번 창은 그대로 재생됩니다"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+          <button type="button" class="cctv-zoomin" id="cctv-zoomin2" onclick="return rkCctvFull2()" aria-label="2번 창 영상 전체화면으로 크게 보기"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>확대</button>
+        </div>
+        <span class="cctv-slotno" aria-hidden="true">2번 창</span>
+      </div>
       </div>
       <div class="cctv-tools">
         <button type="button" class="cctv-tool rec" id="cctv-rec" onclick="rkCctvRecToggle()" aria-label="실시간 영상 녹화 시작 — 멈추면 폰에 파일로 저장"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-dot-on"/></svg>녹화 시작</button>
@@ -52300,6 +52362,7 @@ function rkMvBind(id) {
     rkMvDraw(id, true);
   }
   box.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch') return;   /* v580 — 손가락은 아래 touch 처리기가 맡는다(중복 방지) */
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (e.target && e.target.closest && e.target.closest('.rkn-zoom, .rkn-now')) return;
     rkMvStop(v);
@@ -52325,6 +52388,45 @@ function rkMvBind(id) {
   }
   box.addEventListener('pointerup', endPt);
   box.addEventListener('pointercancel', endPt);
+  /* ── v580 — 손가락 전용 경로 ──
+     폰·앱(WebView)에서는 pointer 이벤트가 두 번째 손가락에서 cancel 되는 경우가 있어,
+     touchstart/touchmove 로 한 손가락 드래그와 두 손가락 핀치를 직접 계산한다.
+     (touch-action:none 이라야 여기서 preventDefault 로 페이지 확대·스크롤을 막을 수 있다) */
+  function touchPts(e) {
+    var o = {}, n = 0;
+    if (e && e.touches) {
+      for (var i = 0; i < e.touches.length; i++) {
+        var t = e.touches[i];
+        o['t' + i] = { x: t.clientX, y: t.clientY }; n++;
+      }
+    }
+    return { pts: o, n: n };
+  }
+  box.addEventListener('touchstart', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.rkn-zoom, .rkn-now, .rkn-full')) return;
+    if (e.cancelable) { try { e.preventDefault(); } catch (e0) {} }
+    rkMvStop(v);
+    var g = touchPts(e);
+    pts = g.pts; ids = Object.keys(pts);
+    snap();
+    box.classList.add('rkn-drag');
+  }, { passive: false });
+  box.addEventListener('touchmove', function (e) {
+    if (!ids.length) return;
+    if (e.cancelable) { try { e.preventDefault(); } catch (e0) {} }
+    var g = touchPts(e);
+    pts = g.pts; ids = Object.keys(pts);
+    apply();
+  }, { passive: false });
+  function touchEnd(e) {
+    var left = (e && e.touches) ? e.touches.length : 0;
+    if (!left) { pts = {}; ids = []; g0 = null; box.classList.remove('rkn-drag'); return; }
+    var g = touchPts(e);
+    pts = g.pts; ids = Object.keys(pts);
+    snap();
+  }
+  box.addEventListener('touchend', touchEnd);
+  box.addEventListener('touchcancel', touchEnd);
   box.addEventListener('wheel', function (e) {
     if (v.lat == null) return;
     if (e.cancelable) { try { e.preventDefault(); } catch (eW) {} }
@@ -69369,6 +69471,7 @@ function rkNowOpen() {
   return true;
 }
 function rkNowClose() {
+  try { rkNowFull(false); } catch (eNF0) {}
   var sh = rknEl('rk-now-sheet');
   if (sh) sh.hidden = true;
   try { document.body.classList.remove('rkn-open'); } catch (e) {}
@@ -69562,6 +69665,47 @@ function rkNowRecenter() {
 }
 function rknBindMap() { return rkMvBind('rkn-map'); }
 
+/* ── v580 — 현위치 지도 [확대]/[복원] : CCTV 지도와 같은 동작 ──
+   · 지도를 화면 전체(100dvh)로 키우고, 다시 누르면 원래 높이(남는 세로)로 돌아온다
+   · 이 지도는 Leaflet 이 아니라 자체 타일 엔진(RK_MV)이므로 크기가 바뀐 뒤
+     rkMvDraw() 로 타일을 다시 재고 그린다(invalidateSize 와 같은 역할).
+     ※ 혹시 이 상자에 Leaflet 지도가 붙어 있으면 invalidateSize() 도 함께 부른다. */
+function rkNowFull(on) {
+  var mapEl = rknEl('rkn-map');
+  if (!mapEl) return false;
+  var want = (on === false) ? false : !mapEl.classList.contains('full');
+  mapEl.classList.toggle('full', want);
+  try { document.body.classList.toggle('rkn-map-full', want); } catch (e0) {}
+  var tx = rknEl('rkn-full-tx');
+  if (tx) tx.textContent = want ? '복원' : '확대';
+  var ic = rknEl('rkn-full-ico');
+  if (ic) { var u = ic.querySelector('use'); if (u) u.setAttribute('href', want ? '#i-collapse' : '#i-expand'); }
+  var b = rknEl('rkn-full');
+  if (b) { b.setAttribute('aria-pressed', want ? 'true' : 'false'); b.hidden = want; }
+  var x = rknEl('rkn-full-x');
+  if (x) x.hidden = !want;
+  function redraw() {
+    try { rkMvDraw('rkn-map', true); } catch (e1) {}
+    try {
+      var lm = mapEl._rkLeaflet;
+      if (lm && lm.invalidateSize) lm.invalidateSize();
+    } catch (e2) {}
+  }
+  setTimeout(redraw, 60);
+  setTimeout(redraw, 280);
+  return false;
+}
+try { window.rkNowFull = rkNowFull; } catch (eNF) {}
+/* Esc 로도 전체화면에서 빠진다(현위치 창이 열려 있을 때만) */
+try {
+  document.addEventListener('keydown', function (ev) {
+    if (ev && (ev.key === 'Escape' || ev.key === 'Esc')) {
+      var m = document.getElementById('rkn-map');
+      if (m && m.classList.contains('full')) rkNowFull(false);
+    }
+  });
+} catch (eK580) {}
+
 /* ── 구성 탭 ──────────────────────────────────────── */
 function rkNowText() {
   var t = ' 현위치\n';
@@ -69634,7 +69778,9 @@ var rkCctv = {
   listTimer: 0, watchTimer: 0, lastT: 0, lastMove: 0,
   busy: false, retryAt: 0, fs: false, rot: 0,
   rec: null, recChunks: [], recTimer: 0, recAt: 0,
-  cv: null, cvTimer: 0
+  cv: null, cvTimer: 0,
+  /* v580 — 2창 동시 보기: sel2·hls2·watch2 는 2번 창, focus 는 지금 고른 창(0=1번, 1=2번) */
+  duo: true, focus: 0, sel2: null, hls2: null, watch2: 0, lastT2: 0, lastMove2: 0, fails2: 0, busy2: 0, retryAt2: 0
 };
 
 function rkCctvHere() {
@@ -69712,6 +69858,7 @@ function rkCctvClose() {
   /* v557 — 예약 녹화 중이면 닫기 전에 지금까지를 파일로 저장한다 */
   try { if (window.RK_SCHED && RK_SCHED.on && RK_SCHED.kind === 'cctv') rkSchedFinish(); } catch (eSc0) {}
   try { rkCctvFull(false); } catch (e0) {}
+  try { rkCctvStop2(); } catch (eDuo1) {}
   rkCctvStopTimers();
   try { rkCctvQExStop(); rkCctvVoiceStop(true, true); } catch (eQx0) {}   /* v559 — 예시 커서·마이크 타이머 정리 */
   if (rkCctv.rec) { try { rkCctv.rec.stop(); } catch (e1) {} }
@@ -70390,6 +70537,8 @@ function rkCctvLoad(opts) {
       else rkCctv.sel = same;
     } else if (opts.restart || !rkCctv.sel) {
       rkCctvPlay(0);
+      /* v580 — 창을 열면 기본으로 2번 창(그다음 가까운 CCTV)까지 같이 켠다 */
+      try { rkCctvDuoAuto(); } catch (eDuo0) {}
     }
   };
   try {
@@ -70429,6 +70578,13 @@ function rkCctvEsc(s) {
 function rkCctvPlay(i) {
   var it = rkCctv.items[i | 0];
   if (!it) return false;
+  /* v580 — 지도 핀·목록을 누르면 지금 고른 창에 재생(2번 창을 고른 상태면 2번 창에) */
+  if (rkCctv.duo && rkCctvFocusSlot() === 1) {
+    var p2 = document.getElementById('cctv-player');
+    if (p2) p2.hidden = false;
+    rkCctvPlay2(it);
+    return false;
+  }
   var p = document.getElementById('cctv-player');
   if (p) p.hidden = false;
   rkCctvStartSource(it, false);
@@ -71040,7 +71196,7 @@ function rkCctvPlaySafe(v) {
   try { var p = v.play(); if (p && p['catch']) p['catch'](function () {}); } catch (e) {}
 }
 function rkCctvCanvas() {
-  var v = document.getElementById('cctv-video');
+  var v = (typeof rkCctvVid === 'function') ? rkCctvVid() : document.getElementById('cctv-video');
   if (!v || !v.videoWidth) return null;
   var w = v.videoWidth, h = v.videoHeight;
   if (w > 1600) { h = Math.round(h * (1600 / w)); w = 1600; }
@@ -71065,8 +71221,9 @@ function rkCctvMime() {
 }
 function rkCctvRecToggle() { if (rkCctv.rec) rkCctvRecStop(); else rkCctvRecStart(); return false; }
 function rkCctvRecStart() {
-  var v = document.getElementById('cctv-video');
-  if (!v || !rkCctv.sel) { try { setToast('먼저 아래 목록에서 CCTV를 눌러 영상을 재생해 주세요.'); } catch (e0) {} return; }
+  var v = (typeof rkCctvVid === 'function') ? rkCctvVid() : document.getElementById('cctv-video');
+  var it = (typeof rkCctvFocusItem === 'function') ? rkCctvFocusItem() : rkCctv.sel;
+  if (!v || !it) { try { setToast('먼저 아래 목록에서 CCTV를 눌러 영상을 재생해 주세요.'); } catch (e0) {} return; }
   if (!window.MediaRecorder) { try { setToast('이 폰에서는 영상 녹화를 지원하지 않습니다 — 이미지 저장을 이용해 주세요.'); } catch (e1) {} return; }
   var c = rkCctvCanvas();
   if (!c) { try { setToast('영상이 아직 나오지 않았습니다 — 재생된 뒤에 녹화를 눌러 주세요.'); } catch (e2) {} return; }
@@ -71129,8 +71286,9 @@ function rkCctvRecFinish() {
   } catch (e5) {}
 }
 function rkCctvShot() {
-  var v = document.getElementById('cctv-video');
-  if (!v || !rkCctv.sel || !v.videoWidth) { try { setToast('먼저 CCTV를 눌러 영상을 재생해 주세요.'); } catch (e0) {} return false; }
+  var v = (typeof rkCctvVid === 'function') ? rkCctvVid() : document.getElementById('cctv-video');
+  var it = (typeof rkCctvFocusItem === 'function') ? rkCctvFocusItem() : rkCctv.sel;
+  if (!v || !it || !v.videoWidth) { try { setToast('먼저 CCTV를 눌러 영상을 재생해 주세요.'); } catch (e0) {} return false; }
   var c = rkCctvCanvas();
   if (!c) { try { setToast('화면을 저장하지 못했습니다 — 잠시 뒤 다시 눌러 주세요.'); } catch (e1) {} return false; }
   var name = 'rekka-cctv-' + rkCctvStamp() + '.png';
@@ -76311,7 +76469,13 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     <span class="vs-hero-in">
     <span class="vs-hero-glow" aria-hidden="true"></span>
     <span class="vs-hero-q" id="vs-hero-q" aria-hidden="true"><span class="vs-q-dots" aria-hidden="true"><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.1 9a3 3 0 1 1 4.3 2.8c-.9.4-1.4 1-1.4 2.1v.4"/><circle cx="12" cy="18.2" r="1.15" fill="currentColor" stroke="none"/></svg></span>
-    <img class="vs-hero-img" id="vs-hero-img" src="assets/rekki-mascot.png" width="320" height="320" alt="" decoding="async">
+    <!-- v580 — 레키 그림과 같은 상자 안에 눈·입 오버레이를 겹쳐 둔다(그림 좌표 그대로 %로 맞춤) -->
+    <span class="vs-face" id="vs-face" data-face="greet">
+      <img class="vs-hero-img" id="vs-hero-img" src="assets/rekki-mascot.png" width="320" height="320" alt="" decoding="async">
+      <span class="vs-eye" id="vs-eye-l" aria-hidden="true"><i class="lid"></i><i class="lash"></i></span>
+      <span class="vs-eye" id="vs-eye-r" aria-hidden="true"><i class="lid"></i><i class="lash"></i></span>
+      <span class="vs-mouth" id="vs-mouth" aria-hidden="true"><i></i></span>
+    </span>
     <!-- v574 — 밤에는 지붕 경광등·전조등 불빛이 밤하늘 위에서 더 환하게 (낮*노을에는 보이지 않는다) -->
     <span class="vs-hero-beam" aria-hidden="true"></span>
     <span class="vs-hero-lit" aria-hidden="true"></span>
@@ -79403,6 +79567,450 @@ try {
     for (var k in RK_VS_HERO_IMG) { try { var im = new Image(); im.src = RK_VS_HERO_IMG[k]; } catch (e2) {} }
   }, 2500);
 } catch (ePv) {}
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     v580 — 음성 대화창(#rk-vs) 세 가지 (사장님 피드백 #78221 · #78224 · #78233)
+       ① 아래 이퀄라이저까지 남는 세로 공간을 답변 카드(.vs-ans)가 넉넉히 채운다
+       ② 레키 그림 위에 눈 깜빡임 오버레이 — 3~4초마다 자연스럽게 감았다 뜬다
+       ③ 말하는 중(talk)에는 입이 0.18~0.25초 리듬으로 벌렸다 오무렸다(립싱크)
+     · 눈·입 좌표는 상태별 그림의 실제 픽셀 위치를 재서 %로 넣는다(그림 상자와 1:1)
+     · 레키의 흔들림·폴짝 모션은 그림이 아니라 .vs-face 로 옮겨
+       눈·입 오버레이가 그림과 어긋나지 않고 함께 움직이게 한다
+     ══════════════════════════════════════════════════════════════════════════ -->
+<style>
+  /* ── ① 답변 카드가 남는 세로를 채운다 ── */
+  #rk-vs .vs-mid {
+    flex: 1 1 auto; min-height: 0; margin: 0;
+    display: flex; flex-direction: column;
+  }
+  #rk-vs .vs-hero, #rk-vs .vs-modes, #rk-vs .vs-heard,
+  #rk-vs .vs-acts, #rk-vs .vs-announce { flex: 0 0 auto; }
+  #rk-vs .vs-ans {
+    flex: 1 1 auto; min-height: 104px;
+    justify-content: flex-start;
+    overflow-y: auto; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  /* 글이 짧을 때만 위아래로 가운데 — 길어 스크롤될 때는 여백이 0 으로 줄어 잘리지 않는다 */
+  #rk-vs .vs-ans > li:first-of-type { margin-top: auto; }
+  #rk-vs .vs-ans > li:last-of-type { margin-bottom: auto; }
+  #rk-vs .vs-ans::-webkit-scrollbar { width: 0; height: 0; }
+  /* 카드가 커져도 글씨가 너무 위/아래로 흩어지지 않게 안쪽 여백을 조금 준다 */
+  #rk-vs .vs-ans { padding-top: 17px; padding-bottom: 19px; }
+  @media (max-height: 740px) {
+    #rk-vs .vs-ans { min-height: 88px; padding-top: 13px; padding-bottom: 15px; }
+  }
+
+  /* ── ②③ 그림과 같은 크기의 상자 + 눈·입 오버레이 ── */
+  #rk-vs .vs-face {
+    position: relative; display: inline-block; height: 100%; vertical-align: top; line-height: 0;
+  }
+  #rk-vs .vs-face .vs-hero-img { display: block; height: 100%; width: auto; max-width: none; animation: none !important; }
+  #rk-vs[data-st="idle"] .vs-face,
+  #rk-vs[data-st="listen"] .vs-face,
+  #rk-vs[data-st="hear"] .vs-face,
+  #rk-vs[data-st="think"] .vs-face,
+  #rk-vs[data-st="boot"] .vs-face { animation: vsHeroTilt 3s ease-in-out infinite; }
+  #rk-vs[data-st="listen"] .vs-face { animation: vsHeroListenTilt 2.8s ease-in-out infinite; }
+  #rk-vs[data-st="answer"] .vs-face,
+  #rk-vs[data-st="speak"] .vs-face { animation: vsHeroSpeak .64s ease-in-out infinite; }
+
+  /* 눈꺼풀 — 눈 위에 흰 눈꺼풀이 내려앉고, 그 위에 감은 눈금이 그려진다(3~4초에 한 번) */
+  #rk-vs .vs-eye {
+    position: absolute; z-index: 3; display: block; pointer-events: none;
+    opacity: 0;
+    animation: vsEyeBlink 4.05s infinite;
+    will-change: opacity;
+  }
+  #rk-vs .vs-eye .lid {
+    position: absolute; inset: 0; display: block; border-radius: 50%;
+    background-image: radial-gradient(130% 130% at 50% 12%, #f7f9fc 0%, #f0f3f8 46%, #e5ebf3 100%);
+    filter: blur(.8px);
+  }
+  #rk-vs .vs-eye .lash {
+    position: absolute; left: 4%; right: 4%; top: 40%; height: 28%;
+    display: block; border-radius: 50%;
+    border-bottom: 2.6px solid rgba(24, 40, 66, .95);
+    filter: blur(.3px);
+  }
+  #rk-vs #vs-eye-r { animation-delay: .05s; }
+  #rk-vs .vs-face[data-face="listen"] .vs-eye .lid { background-image: radial-gradient(130% 130% at 50% 12%, #f9f3ec 0%, #f2eadf 46%, #e7ddd4 100%); }
+  #rk-vs .vs-face[data-face="talk"] .vs-eye .lid { background-image: radial-gradient(130% 130% at 50% 12%, #f9f3f1 0%, #f2eae7 46%, #e8ded9 100%); }
+  @keyframes vsEyeBlink {
+    0%, 47%      { opacity: 0; }
+    47.8%        { opacity: .9; }
+    48.6%        { opacity: 1; }
+    49.8%        { opacity: 1; }
+    50.4%, 89%   { opacity: 0; }
+    89.8%        { opacity: .9; }
+    90.6%        { opacity: 1; }
+    91.8%        { opacity: 1; }
+    92.4%, 100%  { opacity: 0; }
+  }
+
+  /* 입 — 말하는 동안 아래턱이 오므라졌다 벌어졌다(0.42초에 두 번) */
+  #rk-vs .vs-mouth { position: absolute; z-index: 3; display: none; pointer-events: none; }
+  #rk-vs .vs-face[data-face="talk"] .vs-mouth { display: block; }
+  #rk-vs .vs-mouth i {
+    position: absolute; inset: 0; display: block;
+    transform-origin: 50% 4%;
+    border-radius: 46% 46% 48% 48% / 34% 34% 62% 62%;
+    background-image: linear-gradient(180deg, #3f8de8 0%, #3576d5 34%, #2d64c2 66%, #2a4e92 100%);
+    box-shadow: inset 0 -4px 7px rgba(10, 28, 60, .42), 0 1px 2px rgba(10, 28, 60, .22);
+    transform: scaleY(.9);
+    animation: vsLipSync .42s linear infinite;
+    will-change: transform;
+  }
+  @keyframes vsLipSync {
+    0%   { transform: scaleY(.86); }
+    12%  { transform: scaleY(.20); }
+    24%  { transform: scaleY(.90); }
+    37%  { transform: scaleY(.44); }
+    50%  { transform: scaleY(.08); }
+    62%  { transform: scaleY(.84); }
+    74%  { transform: scaleY(.32); }
+    86%  { transform: scaleY(.92); }
+    100% { transform: scaleY(.86); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #rk-vs .vs-eye { animation: none !important; opacity: 0 !important; }
+    #rk-vs .vs-mouth i { animation: none !important; transform: scaleY(.9) !important; }
+  }
+</style>
+<style>
+  /* ══ v580 — 현위치·위치기반 지도(#rkn-map)도 CCTV 지도처럼 손가락으로 확대·이동 + [확대]/[복원] ══
+     · 두 손가락 핀치·한 손가락 드래그가 페이지 확대·스크롤에 빼앗기지 않도록 touch-action:none 을 확실히
+     · [확대]를 누르면 지도가 화면 전체(100dvh)로 커지고 [복원]·Esc·창 닫기로 원래 높이로 돌아온다 */
+  #rkn-map, #rkn-map .lt-tiles, #rkn-map .lt-tiles img, #rkn-map .lt-attr {
+    touch-action: none !important;
+    -webkit-user-select: none; user-select: none;
+  }
+  #rkn-map { overscroll-behavior: contain; cursor: grab; }
+  #rkn-map.rkn-drag { cursor: grabbing; }
+  .rkn-zoom .rkn-full.wide {
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+    width: auto; min-width: 30px; height: 27px; padding: 0 7px;
+    font-size: 10px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap;
+  }
+  .rkn-zoom .rkn-full.wide .rk-ico { width: 11px; height: 11px; }
+  .rkn-zoom .rkn-full.wide[hidden] { display: none !important; }
+  #rkn-map.full {
+    position: fixed; inset: 0; z-index: 100000;
+    width: 100vw; height: 100vh; height: 100dvh;
+    max-height: none; border-radius: 0; border: 0; margin: 0;
+  }
+  #rkn-map.full .rkn-zoom { top: calc(8px + env(safe-area-inset-top, 0px)); right: 8px; }
+  #rkn-map.full .rkn-zchip { top: calc(8px + env(safe-area-inset-top, 0px)); left: 8px; }
+  #rkn-map.full .rkn-now { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  #rkn-map.full .lt-attr { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  body.rkn-map-full { overflow: hidden; }
+
+  /* ══ v580 — 24시간 도로 CCTV 2분할(기본 2창 동시 보기) ══
+     · 폰: 위·아래 두 창 / PC(900px~): 좌·우 두 열 — 두 영상이 한눈에 동시에 보인다
+     · 각 창은 독립 재생·재연결·끄기, 누르면 그 창이 골라져 [녹화][촬영][전체화면]이 그 창에 작동 */
+  .cctv-duotoggle { display: flex; gap: 5px; margin: 0 0 5px; }
+  .cctv-duotoggle[hidden] { display: none !important; }
+  .cctv-duotoggle button {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 6px 10px; border-radius: 999px; border: 1.5px solid #bae6fd;
+    background-image: linear-gradient(#f0f9ff, #e0f2fe); color: #0369a1;
+    font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -.3px; cursor: pointer;
+  }
+  .cctv-duotoggle button .rk-ico { width: 11px; height: 11px; }
+  .cctv-duotoggle button.on {
+    border-color: #0284c7; color: #fff;
+    background-image: linear-gradient(135deg, #38bdf8, #0284c7);
+    box-shadow: 0 3px 12px rgba(2, 132, 199, .3);
+  }
+  .cctv-duo { display: flex; flex-direction: column; gap: 7px; }
+  .cctv-duo .cctv-slot { position: relative; min-width: 0; }
+  .cctv-duo .cctv-slot[hidden] { display: none !important; }
+  .cctv-duo .cctv-slot .cctv-stage { width: 100%; }
+  #cctv-player.duo .cctv-duo .cctv-stage { aspect-ratio: 16 / 9; }
+  .cctv-slotno {
+    position: absolute; left: 7px; bottom: 7px; z-index: 4;
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(2, 20, 36, .62); color: #ffffff;
+    font-size: 10px; font-weight: 900; letter-spacing: -.2px;
+    pointer-events: none; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  }
+  .cctv-duo .cctv-slot.focus .cctv-stage { box-shadow: 0 0 0 2.5px #38bdf8, 0 0 14px rgba(56, 189, 248, .5); }
+  .cctv-duo .cctv-slot.focus .cctv-slotno { background: rgba(2, 132, 199, .88); }
+  .cctv-slotx {
+    position: absolute; right: 6px; top: 6px; z-index: 6;
+    width: 26px; height: 26px; padding: 0; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(255, 255, 255, .58); background: rgba(2, 20, 36, .58); color: #ffffff;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .cctv-slotx:active { transform: scale(.94); }
+  @media (min-width: 900px) {
+    .cctv-duo { flex-direction: row; align-items: stretch; }
+    .cctv-duo .cctv-slot { flex: 1 1 0; }
+  }
+</style>
+<script>
+/* ══════════════════════════════════════════════════════════════════════
+   v580 — 24시간 도로 CCTV: 창을 열면 기본으로 영상 2개가 동시에 뜨는 2분할
+     · 1번 창 = 가장 가까운 CCTV / 2번 창 = 그다음 가까운 CCTV
+     · 두 창은 저마다 독립해서 90초 자동 재연결·멈춤 복구를 하고, 따로 끌 수 있다
+     · 지도 핀·목록을 누르면 지금 고른 창(focus)에 바로 재생된다
+     · [녹화][촬영][전체화면]은 지금 고른 창에 작동한다(창을 누르면 그 창이 골라짐)
+   ══════════════════════════════════════════════════════════════════════ */
+var RK_CCTV_DUO_KEY = 'rk-cctv-duo';
+function rkCctvDuoOn() {
+  try { var v = localStorage.getItem(RK_CCTV_DUO_KEY); if (v === '0') return false; if (v === '1') return true; } catch (e) {}
+  return rkCctv.duo !== false;
+}
+function rkCctvFocusSlot() { return rkCctv.focus === 1 ? 1 : 0; }
+function rkCctvVid() {
+  return document.getElementById(rkCctvFocusSlot() === 1 ? 'cctv-video2' : 'cctv-video');
+}
+function rkCctvFocusItem() { return rkCctvFocusSlot() === 1 ? rkCctv.sel2 : rkCctv.sel; }
+function rkCctvState2(txt) {
+  var b = document.getElementById('cctv-state2'), t = document.getElementById('cctv-state2-tx');
+  if (!b) return;
+  if (!txt) { b.hidden = true; return; }
+  if (t) t.textContent = txt;
+  b.hidden = false;
+}
+function rkCctvFocusSet(n, quiet) {
+  rkCctv.focus = (n === 1) ? 1 : 0;
+  var a = document.getElementById('cctv-slot1'), b = document.getElementById('cctv-slot2');
+  if (a) a.classList.toggle('focus', rkCctv.focus === 0);
+  if (b) b.classList.toggle('focus', rkCctv.focus === 1);
+  if (!quiet) {
+    try { setToast((rkCctv.focus === 1 ? '2번 창' : '1번 창') + '을 골랐습니다 — [녹화]·[촬영]·[전체화면]이 이 창에 작동합니다.'); } catch (e) {}
+  }
+}
+function rkCctvDuoPaint() {
+  var on = !!rkCctv.duo, b1 = document.getElementById('cctv-duo-on'), b2 = document.getElementById('cctv-duo-off');
+  if (b1) { b1.classList.toggle('on', on); b1.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  if (b2) { b2.classList.toggle('on', !on); b2.setAttribute('aria-pressed', !on ? 'true' : 'false'); }
+}
+/* 2번 창에 올릴 CCTV — 2번째로 가까운 것(정지영상은 건너뜀) */
+function rkCctvItem2() {
+  var items = rkCctv.items || [], i;
+  for (i = 1; i < items.length; i++) { if (items[i] && items[i].kind !== 'img') return items[i]; }
+  for (i = 0; i < items.length; i++) { if (items[i] && items[i].kind !== 'img') return items[i]; }
+  return null;
+}
+function rkCctvStop2() {
+  if (rkCctv.watch2) { try { clearInterval(rkCctv.watch2); } catch (e0) {} rkCctv.watch2 = 0; }
+  try { if (rkCctv.hls2) { rkCctv.hls2.destroy(); } } catch (e1) {}
+  rkCctv.hls2 = null;
+  var v = document.getElementById('cctv-video2');
+  if (v) { try { v.pause(); } catch (e2) {} try { v.removeAttribute('src'); v.load(); } catch (e3) {} }
+  rkCctv.sel2 = null;
+  rkCctv.fails2 = 0;
+}
+function rkCctvAttach2(it) {
+  var v = document.getElementById('cctv-video2');
+  if (!v || !it) return;
+  rkCctv.lastT2 = 0;
+  rkCctv.lastMove2 = Date.now();
+  try { if (rkCctv.hls2) { rkCctv.hls2.destroy(); } } catch (e0) {}
+  rkCctv.hls2 = null;
+  try { v.removeAttribute('src'); v.load(); } catch (e1) {}
+  try { v.muted = true; v.setAttribute('muted', ''); v.playsInline = true; } catch (e2) {}
+  if (!v._rkDuoHook) {
+    v._rkDuoHook = 1;
+    try {
+      v.addEventListener('playing', function () { rkCctvState2(''); rkCctv.fails2 = 0; });
+      v.addEventListener('canplay', function () { rkCctvState2(''); });
+    } catch (e3) {}
+  }
+  if (it.kind === 'hls') {
+    if (v.canPlayType && v.canPlayType('application/vnd.apple.mpegurl')) {
+      v.src = it.stream;
+      try { rkCctvPlaySafe(v); } catch (e4) {}
+      return;
+    }
+    rkCctvHls(function () {
+      var vv = document.getElementById('cctv-video2');
+      if (!vv) return;
+      if (!window.Hls || !Hls.isSupported()) {
+        vv.src = it.stream;
+        try { rkCctvPlaySafe(vv); } catch (e5) {}
+        return;
+      }
+      try {
+        var h = new Hls({
+          enableWorker: true, lowLatencyMode: false,
+          maxBufferLength: 60, maxMaxBufferLength: 120, backBufferLength: 60,
+          liveSyncDurationCount: 5, liveMaxLatencyDurationCount: 16,
+          manifestLoadingTimeOut: 12000, levelLoadingTimeOut: 12000, fragLoadingTimeOut: 20000,
+          manifestLoadingMaxRetry: 2, fragLoadingMaxRetry: 3
+        });
+        rkCctv.hls2 = h;
+        h.on(Hls.Events.ERROR, function (ev, d) { if (d && d.fatal) rkCctvReconnect2('영상 오류'); });
+        h.on(Hls.Events.MANIFEST_PARSED, function () { try { rkCctvPlaySafe(vv); } catch (e6) {} });
+        h.attachMedia(vv);
+        h.loadSource(it.stream);
+        h.startLoad();
+        try { rkCctvPlaySafe(vv); } catch (e7) {}
+      } catch (e8) {
+        vv.src = it.stream;
+        try { rkCctvPlaySafe(vv); } catch (e9) {}
+      }
+    });
+  } else {
+    v.loop = true;
+    v.src = it.stream + '&t=' + Date.now();
+    try { rkCctvPlaySafe(v); } catch (e10) {}
+  }
+}
+function rkCctvWatch2Start() {
+  if (rkCctv.watch2) return;
+  rkCctv.watch2 = setInterval(function () {
+    var v = document.getElementById('cctv-video2');
+    if (!v || !rkCctv.sel2) return;
+    var sh = document.getElementById('cctv-sheet');
+    if (sh && sh.hidden) return;
+    if (v.error) { rkCctv.lastMove2 = 0; rkCctvReconnect2('영상 오류'); return; }
+    if (v.paused) { try { rkCctvPlaySafe(v); } catch (e0) {} }
+    if (v.currentTime > rkCctv.lastT2 + 0.05) { rkCctv.lastT2 = v.currentTime; rkCctv.lastMove2 = Date.now(); return; }
+    if (Date.now() - rkCctv.lastMove2 > 18000) { rkCctv.lastMove2 = Date.now(); rkCctvReconnect2('멈춤'); }
+  }, 2500);
+}
+function rkCctvReconnect2(reason) {
+  if (!rkCctv.sel2) return;
+  var now = Date.now();
+  if (rkCctv.busy2 && (now - rkCctv.retryAt2) < 4000) return;
+  rkCctv.busy2 = 1; rkCctv.retryAt2 = now;
+  rkCctv.fails2 = (rkCctv.fails2 || 0) + 1;
+  if (rkCctv.fails2 > 6) { rkCctv.busy2 = 0; rkCctvState2('이 CCTV는 지금 영상이 어렵습니다 — 다른 CCTV를 골라 주세요.'); return; }
+  rkCctvState2('다시 연결 중…');
+  var it = rkCctv.sel2;
+  setTimeout(function () {
+    rkCctv.busy2 = 0;
+    if (!rkCctv.sel2) return;
+    var live = rkCctvFind(it.name);
+    if (live && live.url !== it.url) rkCctv.sel2 = live;
+    rkCctvAttach2(rkCctv.sel2);
+  }, 600);
+}
+function rkCctvPlay2(it) {
+  if (!it) return false;
+  rkCctv.sel2 = it;
+  var s2 = document.getElementById('cctv-slot2');
+  if (s2) s2.hidden = false;
+  var n = document.getElementById('cctv-now-name2');
+  if (n) n.textContent = (it.name || 'CCTV') + ' · ' + it.distKm + 'km';
+  rkCctvState2('연결 중…');
+  rkCctvAttach2(it);
+  rkCctvWatch2Start();
+  try { rkCmapSel(it); } catch (e0) {}
+  return false;
+}
+function rkCctvDuoSet(on, silent) {
+  on = (on !== false);
+  rkCctv.duo = on;
+  try { localStorage.setItem(RK_CCTV_DUO_KEY, on ? '1' : '0'); } catch (e0) {}
+  var p = document.getElementById('cctv-player');
+  if (p) p.classList.toggle('duo', on);
+  rkCctvDuoPaint();
+  if (!on) {
+    rkCctvStop2();
+    var s = document.getElementById('cctv-slot2');
+    if (s) s.hidden = true;
+    if (rkCctv.focus === 1) rkCctvFocusSet(0, true);
+    if (!silent) { try { setToast('1창만 보기로 바꿨습니다.'); } catch (e1) {} }
+    return false;
+  }
+  var it = rkCctvItem2();
+  if (it && (!rkCctv.sel2 || rkCctv.sel2.name !== it.name)) rkCctvPlay2(it);
+  else {
+    var s2 = document.getElementById('cctv-slot2');
+    if (s2 && rkCctv.sel2) s2.hidden = false;
+  }
+  if (!silent) { try { setToast('2창 동시 보기 — 아래(PC는 오른쪽) 창은 그다음 가까운 CCTV입니다. 창을 누르면 그 창이 골라집니다.'); } catch (e2) {} }
+  return false;
+}
+/* 창이 열리고 목록이 처음 들어왔을 때 2번 창까지 저절로 켠다 */
+function rkCctvDuoAuto() {
+  if (!rkCctvDuoOn()) { rkCctvDuoSet(false, true); return; }
+  rkCctvDuoSet(true, true);
+}
+function rkCctvTap2(ev) {
+  var t = ev && ev.target;
+  if (t && (t.tagName === 'BUTTON' || (t.closest && t.closest('button')))) return;
+  rkCctvFocusSet(1, true);
+  rkCctvFull(!rkCctv.fs);
+}
+function rkCctvFull2() {
+  rkCctvFocusSet(1, true);
+  rkCctvFull(true);
+  return false;
+}
+function rkCctvSlotClose2() {
+  rkCctvStop2();
+  var s = document.getElementById('cctv-slot2');
+  if (s) s.hidden = true;
+  if (rkCctv.focus === 1) rkCctvFocusSet(0, true);
+  rkCctvDuoSet(false, true);
+  try { setToast('2번 창 영상을 껐습니다 — 위 창은 그대로 재생 중입니다.'); } catch (e) {}
+  return false;
+}
+try {
+  window.rkCctvDuoSet = rkCctvDuoSet; window.rkCctvPlay2 = rkCctvPlay2;
+  window.rkCctvFocusSet = rkCctvFocusSet; window.rkCctvSlotClose2 = rkCctvSlotClose2;
+  window.rkCctvFull2 = rkCctvFull2; window.rkCctvTap2 = rkCctvTap2;
+  window.rkCctvVid = rkCctvVid; window.rkCctvFocusItem = rkCctvFocusItem;
+} catch (eW580) {}
+</script>
+<script>
+/* ── v580 — 상태별 레키 그림의 실제 눈·입 좌표(픽셀) → 그림 상자 안 % 로 배치 ──
+   좌표는 480×373(greet) · 478×446(listen) · 473×480(talk) 원본에서 직접 잰 값이다.
+   [왼쪽, 위, 너비, 높이] 이며, 눈은 흰자·홍채를 모두 덮도록 2px 여유를 뒀다. */
+var RK_VS_FACE = {
+  greet:  { w: 480, h: 373, eye: [[167, 121.5, 36, 37], [215.5, 107.5, 39, 41]], mouth: null },
+  listen: { w: 478, h: 446, eye: [[182, 111.5, 60, 62], [252.5, 101.5, 59, 63]], mouth: null },
+  talk:   { w: 473, h: 480, eye: [[190, 119.5, 54, 55], [250, 134, 52, 54]], mouth: [167, 221, 115, 56] }
+};
+function rkVsFaceKey(st) {
+  return (st === 'listen' || st === 'hear') ? 'listen' : ((st === 'answer' || st === 'speak') ? 'talk' : 'greet');
+}
+function rkVsFaceLayout(key) {
+  key = RK_VS_FACE[key] ? key : 'greet';
+  var f = RK_VS_FACE[key], face = document.getElementById('vs-face');
+  if (!face) return;
+  face.setAttribute('data-face', key);
+  function put(id, b) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (!b) { el.style.display = 'none'; return; }
+    el.style.display = '';
+    el.style.left = (b[0] / f.w * 100).toFixed(3) + '%';
+    el.style.top = (b[1] / f.h * 100).toFixed(3) + '%';
+    el.style.width = (b[2] / f.w * 100).toFixed(3) + '%';
+    el.style.height = (b[3] / f.h * 100).toFixed(3) + '%';
+  }
+  put('vs-eye-l', f.eye[0]);
+  put('vs-eye-r', f.eye[1]);
+  put('vs-mouth', f.mouth);
+}
+try {
+  var _rkVsFaceImgOld = window.rkVsHeroImg;
+  window.rkVsHeroImg = function (st) {
+    if (typeof _rkVsFaceImgOld === 'function') _rkVsFaceImgOld(st);
+    try { rkVsFaceLayout(rkVsFaceKey(st)); } catch (e0) {}
+  };
+  var _hvImg = document.getElementById('vs-hero-img');
+  if (_hvImg) {
+    _hvImg.addEventListener('load', function () {
+      try {
+        var k = _hvImg.getAttribute('data-st-img');
+        if (k) rkVsFaceLayout(k);
+      } catch (e1) {}
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { try { rkVsFaceLayout('greet'); } catch (e2) {} });
+  else { try { rkVsFaceLayout(document.getElementById('vs-face') ? (document.getElementById('vs-face').getAttribute('data-face') || 'greet') : 'greet'); } catch (e3) {} }
+  window.rkVsFaceLayout = rkVsFaceLayout; window.rkVsFaceKey = rkVsFaceKey;
+} catch (eF) {}
 </script>
 
 <!-- ══════════════════════════════════════════════════════════════════════════
