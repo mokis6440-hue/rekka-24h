@@ -17,6 +17,11 @@
        — ⑥ 채팅 글씨 3단계 자동 규격(짧은 핵심·긴급 19px / 일반 15.5px / 긴 안내 14px) — 말풍선 밖 남침 0.
        — ⑦ 사용법 질문에 맞는 가이드 이미지 카드(설치·CCTV·요금·사진·전화·입점·대화)를 함께 띄운다.
        — ⑧ 홈 흰 안내 카드(.bub.ai.hello) 왼쪽 아래 모서리만 각지던 문제 — 네 모서리 대칭 라운드.
+       — ⑨ (#84599) 음성 대화방 흰 자막 박스의 [레키] 그라데이션 배지를 오른쪽 상단으로.
+       — ⑩ (#84624) 자막 타이핑을 실제 음성 길이 ↔ 글자 수에 1:1로 맞춤(오디오 시작·종료 반영).
+       — ⑪ (#84735·#84740) 첫 화면 안내 음성(assets/welcome-guide.mp3) 세션당 1회 —
+         PWA·스토어 앱은 부팅 시 자동 재생 시도, 브라우저가 막으면 첫 터치에서 1회.
+         첫 터치가 음성 버튼이거나 대화방이 열리면 즉시 멈추고 재생하지 않는다(대화와 겹침 0).
      · (v588b) 3D 레키 외곽 정교 키잉 재배포 + 모드 통합 + 지연 감지(#84097·#84112·#84124·#84136·#83983·#83947·#84240)
        — 키잉: 차분 매트(difference matte)로 외곽 1~2px 커버리지를 되살려 흰 배경 오염을 역혼합 —
          검은 손가락·타이어 외곽의 1px 회백색 잔상 제거. 바닥 흰 그림자·범퍼 아래 흰 주머니까지 투명,
@@ -87264,6 +87269,123 @@ if (typeof _tipSend === 'function') {
   window.rkV589SayScreen = sayScreen;
   window.rkV589Paint = paintAll;
   window.rkV589Noise = rtAnnounce;      /* 소음·작은 목소리 안내(쿨다운 포함) — 검증용 공개 */
+
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ⑪ (#84735 · #84740) 첫 화면 안내 음성 — 세션당 1회
+        · 플레이 스토어 앱(PWA·TWA)은 부팅 시 자동 재생을 먼저 시도한다.
+        · 일반 브라우저가 막으면 화면 첫 터치(pointerdown once)에서 1회 재생한다.
+        · 그 첫 터치가 음성 대화 버튼이거나 음성 대화방이 열리면 안내를 즉시 멈추고
+          다시 재생하지 않는다(실제 대화와 절대 겹치지 않게).
+     ══════════════════════════════════════════════════════════════════════ */
+  var WG = { a: null, played: false, armed: false, key: 'rk-welcome-guide-v589' };
+  function wgSeen() { try { return sessionStorage.getItem(WG.key) === '1'; } catch (e) { return WG.played; } }
+  function wgMark() { WG.played = true; try { sessionStorage.setItem(WG.key, '1'); } catch (e) {} }
+  function wgVoiceOn() {
+    try {
+      var vs = $('rk-vs');
+      if (vs && !vs.hidden && (vs.className || '').indexOf('on') >= 0) return true;
+    } catch (e) {}
+    try { if (typeof rkRtActive !== 'undefined' && rkRtActive) return true; } catch (e) {}
+    try { if (typeof rkHfOn !== 'undefined' && rkHfOn) return true; } catch (e) {}
+    try { if (typeof listening !== 'undefined' && listening) return true; } catch (e) {}
+    try { if (typeof rkCamIsOpen === 'function' && rkCamIsOpen()) return true; } catch (e) {}
+    return false;
+  }
+  function wgStop() {
+    try { if (WG.a) { WG.a.onended = null; WG.a.pause(); WG.a.currentTime = 0; } } catch (e) {}
+    try { if (typeof rkBgmDuck === 'function') rkBgmDuck('tts', false); } catch (e) {}
+    wgMark();
+  }
+  function wgPlay() {
+    if (WG.played || wgSeen()) return false;
+    if (wgVoiceOn()) { wgMark(); return false; }
+    try {
+      if (!WG.a) {
+        WG.a = new Audio('assets/welcome-guide.mp3?v=589');
+        WG.a.preload = 'auto';
+        WG.a.setAttribute('playsinline', '');
+      }
+      try { WG.a.volume = (typeof rkGetVoiceVol === 'function') ? Math.max(0, Math.min(1, rkGetVoiceVol())) : 0.9; } catch (eV) {}
+      WG.a.onended = function () {
+        try { if (typeof rkBgmDuck === 'function') rkBgmDuck('tts', false); } catch (e) {}
+        wgMark();
+      };
+      try { if (typeof rkBgmDuck === 'function') rkBgmDuck('tts', true); } catch (eD) {}
+      var pr = WG.a.play();
+      if (pr && pr.then) {
+        pr.then(function () { wgMark(); }).catch(function () {
+          try { if (typeof rkBgmDuck === 'function') rkBgmDuck('tts', false); } catch (e) {}
+          wgArm();                      /* 자동 재생 차단 — 첫 터치를 기다린다 */
+        });
+      } else {
+        wgMark();
+      }
+      return true;
+    } catch (e) { wgArm(); return false; }
+  }
+  function wgArm() {
+    if (WG.armed || WG.played || wgSeen()) return;
+    WG.armed = true;
+    var onFirst = function (ev) {
+      try { document.removeEventListener('pointerdown', onFirst, true); } catch (e0) {}
+      WG.armed = false;
+      var t = ev && ev.target, voiceHit = false;
+      try {
+        voiceHit = !!(t && t.closest && t.closest(
+          '#orb, .orb, .orb-zone, [onclick*="rkVs"], [onclick*="openVoice"], [onclick*="startListening"],' +
+          ' [onclick*="rkTalk"], [onclick*="rkHf"], [onclick*="rkRt"], #rk-vs, .vs-eq'));
+      } catch (e1) {}
+      if (voiceHit || wgVoiceOn()) { wgStop(); return; }   /* 음성 대화로 바로 들어가면 안내는 하지 않는다 */
+      wgPlay();
+    };
+    try { document.addEventListener('pointerdown', onFirst, true); } catch (e2) {}
+  }
+  /* 음성 대화가 시작되면(어떤 경로로든) 안내 음성은 즉시 멈춘다 */
+  ['rkVsSync', 'rkVsSet', 'startListening', 'rkVoiceDialOpen'].forEach(function (n) {
+    try {
+      var f = window[n];
+      if (typeof f !== 'function' || f.__rk585) return;
+      var always = (n === 'rkVsSync' || n === 'startListening');
+      var w = function () {
+        try {
+          if (always || wgVoiceOn() || (WG.a && !WG.a.paused)) wgStop();
+        } catch (e) {}
+        return f.apply(this, arguments);
+      };
+      w.__rk585 = 1;
+      window[n] = w;
+    } catch (e) {}
+  });
+  try {
+    var vsBox = $('rk-vs');
+    if (vsBox && window.MutationObserver) {
+      new MutationObserver(function () {
+        if (!vsBox.hidden) { try { if (WG.a && !WG.a.paused) wgStop(); } catch (e) {} }
+      }).observe(vsBox, { attributes: true, attributeFilter: ['hidden', 'class'] });
+    }
+  } catch (eM) {}
+  /* 확인용(사용자에게는 보이지 않음) — 안내 음성 상태 */
+  try {
+    window.rkWelcomeGuide = {
+      play: wgPlay, stop: wgStop,
+      state: function () {
+        return { played: WG.played, seen: wgSeen(),
+                 playing: !!(WG.a && !WG.a.paused && !WG.a.ended),
+                 t: WG.a ? Math.round(WG.a.currentTime * 100) / 100 : 0,
+                 dur: WG.a ? Math.round((WG.a.duration || 0) * 100) / 100 : 0 };
+      }
+    };
+  } catch (eDbg) {}
+
+  /* 부팅 — PWA·스토어 앱이면 곧바로 시도, 막히면 첫 터치로 */
+  try {
+    setTimeout(function () {
+      if (wgSeen() || wgVoiceOn()) return;
+      wgPlay();
+      wgArm();      /* 자동 재생이 성공해도 터치는 걸어 두지 않는다(played 면 스스로 빠진다) */
+    }, 1600);
+  } catch (eW) {}
 
   /* 처음 화면이 다 뜨면 글씨 규격·읽기 버튼 정리를 한 번 더 */
   try { setTimeout(function () { paintAll(); }, 2500); } catch (eF1) {}
