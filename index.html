@@ -87042,7 +87042,19 @@ if (typeof _tipSend === 'function') {
     zActive = true;
     zTipRestart();
   }
-  try { setTimeout(zTipArm, 1200); setTimeout(zTipArm, 6000); } catch (eZT) {}
+  /* 첫 화면(영상)이 실제로 보이는 순간에 맞춰 5.5초를 세기 시작한다 — 부팅 중에 세면 안내가 늦게 뜬다 */
+  try {
+    var zTries = 0;
+    var zTick = setInterval(function () {
+      zTries++;
+      if (zActive || zTipSeen() || zTries > 40) { clearInterval(zTick); return; }
+      var f = $('tv-frame');
+      if (!f || !onScreen(f)) return;
+      if (document.body.classList.contains('booting')) return;
+      zTipArm();
+      clearInterval(zTick);
+    }, 400);
+  } catch (eZT) {}
 
   /* ══════════════════════════════════════════════════════════════════════
      ⑥⑦ addBub 한 곳에서 — 3단계 글씨 규격 + 가이드 이미지 카드
