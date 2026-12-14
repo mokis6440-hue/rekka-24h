@@ -1,7 +1,19 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v598 (2026-12-15)
+<!-- 렉카연대 24시 고객 앱 — v599 (2026-12-15)
+     · (v599) 목인수 님 지시 — 24시 앱을 벗어나지 않고 청구표·회원결재·서류함까지 끝낸다.
+       — 관리자 15번째 칸 [청구·견적](#88040·#88052)을 [라이드청구] 바로 옆에 신설. .cr-tab 그대로, 5칸 줄에 맞춤.
+       — [청구·견적] 안 3칸: [주차별 청구표] · [회원결재] · [서류함] (라이드청구는 작성·수정/등록 목록/계약단가 그대로).
+       — 12월 장부 25건(1주 10 · 2주 14 · 3주 1)을 미니앱 두 곳의 실제 값 그대로 넣고, 선결재 4건 상태까지 맞춤.
+       — [주차별 청구표] 머리: 청구 합계(VAT별도/포함) · 종소세 5% 누적 · 매출 합계(5% 공제후) · 월간 건수 + 주차 칩 5개.
+       — [주간 청구표 PNG] — 쿠팡 라이드(주)로 보내는 그 청구표(공급가+부가세·합계·특이사항)를 폰에서 바로 PNG로.
+       — [회원결재] 회원 칩(누적 건수·금액) + 월간·연간 누적 + 건별 카드, [미결제]/[선결재] 한 번에 전환(서버에도 저장).
+       — [서류함] 차량번호·날짜·지역·회원명 검색 + 건마다 [견적서 PNG]·[청구서 PNG]·[메세지청구 PNG].
+     · (v599) 목인수 님 지시(#88083·#88103) — [▼ 홍보영상 더보기] 목록을 CCTV 목록처럼 안에서만 스크롤(230px,
+       touch-action: pan-y · overscroll-behavior: contain). 아래 [전화]·[고정]·[관리자 영상 설정]·광고 카드가 밀리지 않음.
+     · (v599) 목인수 님 지시(#88094) — 처음 쓰는 폰은 기본영상 2번(올인원 AI 레키 소개 · 12/15)을 고정해서 시작.
+       한 번이라도 [고정/순환]을 손대면 그 선택을 그대로 따른다(첫 화면 시작 기본영상도 2번).
      · (v598) 목인수 님 지시(#87777) — 광고현황에서 1·2·3·4 버튼만 보고는 무슨 영상인지 알 수 없던 문제.
        — 기본영상마다 손님이 읽을 「제목 · 발행일」을 붙임: 1번 24시 전국 출동(12/11) · 2번 올인원 AI 레키 소개(12/15)
          · 3번 가게 광고 제작 안내(12/13) · 4번 긴급출동 홍보 2편(12/12). v14 같은 내부 이름은 제목에서 뺐다.
@@ -19469,7 +19481,11 @@
     color: #0369a1; font-family: inherit; font-size: 11.4px; font-weight: 900; letter-spacing: -0.35px; cursor: pointer; }
   .ad-base-more b { font-size: 9.5px; line-height: 1; color: #0284c7; }
   .ad-base-more:active { transform: translateY(1px); }
-  .ad-promo-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+  /* v599(#88083·#88103) — [▼ 홍보영상 더보기] 목록은 CCTV 목록처럼 안에서만 스크롤한다.
+     목록이 길어져도 아래 [전화]·[고정]·[관리자 영상 설정]·광고 카드가 화면 밖으로 밀리지 않는다. */
+  .ad-promo-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px;
+    max-height: 230px; overflow-y: auto; padding-right: 2px;
+    touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .ad-promo-list[hidden] { display: none !important; }
   .ad-pl { display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: 10px;
     border: 1.3px solid #e0f2fe; background-color: #fbfeff; }
@@ -21592,6 +21608,8 @@ function bfgFeedback() {
         <button type="button" class="cr-tab" id="adm-t-ntc" onclick="admTab('ntc')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg>공지</button>
         <!-- v595 —  라이드·쿠팡 청구·견적서 : 사진 자르기·문자 분석·회원 연결·계약단가·자동정산·PNG -->
         <button type="button" class="cr-tab" id="adm-t-inv" onclick="admTab('inv')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-receipt"/></svg>라이드청구</button>
+        <!-- v599(#88040·#88052) — 15번째 칸 : 주차별 청구표 · 회원결재 · 서류함을 바로 연다 -->
+        <button type="button" class="cr-tab" id="adm-t-bill" onclick="admTab('bill')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>청구·견적</button>
       </div>
       <div id="adm-list" style="display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;padding-bottom:6px;"></div>
       <button type="button" class="adm-logout" onclick="admLogout()" style="margin-top:8px;width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>잠그기 (키 지우기)</button>
@@ -26166,6 +26184,70 @@ function helloSwap() {
   } catch (eT) {}
 }
 
+/* v599(#88141) — 사장님 지시: 오토로 도는 카드를 손으로도 넘긴다.
+   좌우로 36px 넘게 쓸면 다음·이전 장면으로 바로 넘어가고, 자동 순환 타이머는 그 장면 기준으로 다시 시작한다.
+   살짝 눌렀다 떼면(쓸지 않았으면) 지금처럼 그 기능이 열린다 — 누르기는 그대로 살아 있다. */
+function helloStep(d) {
+  var rot = helloRot();
+  if (!rot) return false;
+  var panes = rot.querySelectorAll('.hello-pane'), i;
+  if (panes.length < 2) return false;
+  helloIdx = (helloIdx + (d >= 0 ? 1 : -1) + panes.length) % panes.length;
+  for (i = 0; i < panes.length; i++) {
+    if (i === helloIdx) { panes[i].classList.add('on'); panes[i].setAttribute('aria-hidden', 'false'); }
+    else { panes[i].classList.remove('on'); panes[i].setAttribute('aria-hidden', 'true'); }
+  }
+  try {
+    var cur = panes[helloIdx];
+    var act = cur ? cur.getAttribute('data-act') : '';
+    if (act) {
+      var tt = cur.querySelector('.hello-mnu-ttl');
+      rot.setAttribute('title', (tt ? tt.textContent : '메뉴') + ' — 눌러서 바로 열기');
+      rot.setAttribute('aria-label', (tt ? tt.textContent : '메뉴') + ' — 누르면 그 기능이 바로 열립니다');
+    } else {
+      rot.setAttribute('title', '렉키에게 말 걸기 — 음성 대화');
+      rot.removeAttribute('aria-label');
+    }
+  } catch (eT) {}
+  helloStop();
+  helloTimer = setTimeout(helloTick, helloDelay());
+  return true;
+}
+window.rkHelloStep = helloStep;
+function helloBindSwipe() {
+  var rot = helloRot();
+  if (!rot) return;
+  var card = rot.parentNode || rot;
+  if (!card || card.getAttribute('data-swipe') === '1') return;
+  card.setAttribute('data-swipe', '1');
+  var sx = 0, sy = 0, sw = 0, touched = false;
+  card.addEventListener('touchstart', function (e) {
+    var t = (e.touches && e.touches[0]) || null;
+    if (!t) return;
+    sx = t.clientX; sy = t.clientY; sw = 0; touched = true;
+  }, { passive: true });
+  card.addEventListener('touchmove', function (e) {
+    var t = (e.touches && e.touches[0]) || null;
+    if (!t || !touched) return;
+    sw = t.clientX - sx;
+  }, { passive: true });
+  card.addEventListener('touchend', function (e) {
+    if (!touched) return;
+    touched = false;
+    var t = (e.changedTouches && e.changedTouches[0]) || null;
+    var dy = t ? (t.clientY - sy) : 0;
+    if (Math.abs(sw) >= 36 && Math.abs(sw) > Math.abs(dy)) {
+      try { rot.__swipedAt = Date.now(); } catch (e0) {}
+      try { if (e.cancelable) e.preventDefault(); } catch (e1) {}
+      try { e.stopPropagation(); } catch (e2) {}
+      helloStep(sw < 0 ? 1 : -1);
+    }
+    sw = 0;
+  }, { passive: false });
+  /* 쓸고 나서 손을 떼면 브라우저가 click 을 한 번 더 보낸다 — 그때는 기능을 열지 않는다 */
+  card.addEventListener('touchcancel', function () { touched = false; sw = 0; }, { passive: true });
+}
+
 function helloTick() {
   helloSwap();
   helloTimer = setTimeout(helloTick, helloDelay());
@@ -26176,6 +26258,7 @@ function helloStart() {
   if (!rot) return;
   helloDeco();
   try { helloMenus(); } catch (eMnu) {}   /* v579 — 전 메뉴 3단 슬라이드를 한 번만 끼워 넣는다 */
+  try { helloBindSwipe(); } catch (eSwp) {}   /* v599 — 좌우로 쓸어 장면 넘기기 */
   helloFit();
   if (!rot.onclick) rot.onclick = helloTap;   /* 카드를 누르면 레키와 바로 음성 대화 */
   if (helloTimer) return;
@@ -26190,6 +26273,11 @@ function helloStop() {
    앱의 기존 음성 진입(startListening → rkRtStart)을 그대로 쓰므로 마이크·모드 처리가 같다. */
 function helloTap(ev) {
   try { if (ev && ev.preventDefault) ev.preventDefault(); if (ev && ev.stopPropagation) ev.stopPropagation(); } catch (e0) {}
+  /* v599 — 좌우로 쓸어 넘긴 직후의 click 은 무시한다(쓸었는데 그 기능이 열리면 안 된다) */
+  try {
+    var rot0 = helloRot();
+    if (rot0 && rot0.__swipedAt && (Date.now() - rot0.__swipedAt) < 600) return;
+  } catch (eSw0) {}
   /* v579 — 메뉴 슬라이드가 떠 있으면 그 기능을 바로 연다(기본 3장면은 음성 대화) */
   try {
     var rot = helloRot();
@@ -58144,7 +58232,7 @@ function admTab(which) {
     return false;
   }
   admState.tab = which || 'tip';
-  var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle', 'mng', 'pact', 'sys', 'ads', 'vip', 'agt', 'ntc', 'inv'];   /* v583 — 약정서 · 공지 / v595 — 라이드·쿠팡 청구·견적서 */
+  var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle', 'mng', 'pact', 'sys', 'ads', 'vip', 'agt', 'ntc', 'inv', 'bill'];   /* v583 — 약정서 · 공지 / v595 — 라이드·쿠팡 청구·견적서 / v599 — 청구·견적 */
   for (var i = 0; i < ts.length; i++) {
     var b = custE('adm-t-' + ts[i]);
     if (b) b.classList.toggle('on', ts[i] === admState.tab);
@@ -59520,6 +59608,21 @@ function admLoad() {
         try { setToast('서버 동기화 — 새 건 ' + added + ' · 갱신 ' + upd); } catch (eInv3) {}
       });
     } catch (eInv4) {}
+    return;
+  }
+  /* v599(#88040) — 15번째 칸 [청구·견적] : 주차별 청구표 · 회원결재 · 서류함 */
+  if (tabNow === 'bill') {
+    try { dspEmbedHost(false); } catch (eBill0) {}
+    try { admInvRender(list); } catch (eBill1) {
+      list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">청구표 화면을 열지 못했습니다.</div>';
+    }
+    try {
+      window.rkInvPull(function (ok, added, upd) {
+        if (!ok || !(added || upd)) return;
+        if (admState.tab !== 'bill') return;
+        try { admInvRender(list); } catch (eBill2) {}
+      });
+    } catch (eBill3) {}
     return;
   }
   if (tabNow === 'erp') { try { dspEmbedHost(false); } catch (eErp0) {} admErpRender(list); return; }
@@ -75553,9 +75656,10 @@ function rkAdBase4Set(v) {
 function rkAdStartBase() {
   /* v554 — 재생 순서를 정해 두었으면 그 첫 번째 영상부터 시작한다 */
   try { var o = rkAdOrder(); if (o.length) return o[0]; } catch (eO) {}
-  var n = 1;
-  try { n = parseInt(localStorage.getItem(RK_AD_START_KEY) || '1', 10) || 1; } catch (e) {}
-  if (n < 1 || n > RK_AD_BASES.length) n = 1;
+  /* v599(#88094) — 처음 쓰는 폰은 2번(올인원 AI 레키 소개 · 12/15)부터 시작한다 */
+  var n = 2;
+  try { n = parseInt(localStorage.getItem(RK_AD_START_KEY) || '2', 10) || 2; } catch (e) {}
+  if (n < 1 || n > RK_AD_BASES.length) n = 2;
   return n;
 }
 function rkAdStartPick(n) {
@@ -76296,6 +76400,30 @@ try {
     try { if (rkAdBasePin()) { var n = rkAdBasePinN(); if (n) setTimeout(function () { try { rkBasePick(n, true); } catch (e1) {} }, 900); } } catch (e2) {}
   });
 } catch (ePin) {}
+/* v599(#88094) — 사장님 지시: 처음 쓰는 폰에서는 2번(올인원 AI 레키 소개 · 12/15)을 고정해 두고 시작한다.
+   · 한 번이라도 [고정/순환] 버튼을 손대거나 재생 순서·시작영상을 고르면 그 선택을 그대로 둔다(아래 rk_ad_pin_default_v599 표시).
+   · 1→2→3→4 순환으로 되돌리고 싶으면 [고정] 버튼을 한 번 더 누르면 된다. */
+try {
+  document.addEventListener('DOMContentLoaded', function () {
+    try {
+      var done = localStorage.getItem('rk_ad_pin_default_v599');
+      var pinNow = localStorage.getItem(RK_AD_PIN_KEY);
+      var ord0 = [];
+      try { ord0 = rkAdOrder(); } catch (eOrd0) { ord0 = []; }
+      var st0 = localStorage.getItem(RK_AD_START_KEY);
+      if (!done && pinNow === null && !ord0.length && !st0) {
+        localStorage.setItem(RK_AD_PIN_KEY, '1');
+        localStorage.setItem(RK_AD_PIN_KEY + '_n', '2');
+        localStorage.setItem('rk_ad_pin_default_v599', '1');
+        try { rkAdBasePinPaint(); } catch (e0) {}
+        setTimeout(function () {
+          try { if (typeof rkBasePick === 'function') rkBasePick(2, true); } catch (e1) {}
+          try { rkAdBasePinPaint(); } catch (e2) {}
+        }, 320);
+      }
+    } catch (e3) {}
+  });
+} catch (e4) {}
 /* ══════════════════════════════════════════════════════════════════════
    v546 — 광고 노출 설계
    · 지역: 읍·면·동(1순위) → 시·군·구(2순위) → 시·도(3순위) → 전국(4순위)
@@ -79026,6 +79154,50 @@ body.rk-vmini-on #v-log { padding-bottom: 62px; }
   font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer; text-decoration: none; }
 #adi-png .bar a { background: #0ea5e9; color: #fff; }
 #adi-png .bar button { background: #e2e8f0; color: #0f172a; }
+/* ── v599 — [라이드청구] 6칸 서브탭(2줄) · 주차별 청구표 · 회원결재 · 서류함 ───── */
+.adi-sub { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.adi-sub button { min-width: 0; padding: 7px 2px; overflow: hidden; text-overflow: ellipsis; }
+.adi-grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.adi-kbox { border: 1.3px solid #dbeafe; border-radius: 10px; background-color: #f7fbff; background-image: none; padding: 7px 8px; min-width: 0; }
+.adi-kbox .k { font-size: 10px; font-weight: 900; color: #64748b; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adi-kbox .v { font-size: 14px; font-weight: 900; color: #0c4a6e; margin-top: 2px; font-variant-numeric: tabular-nums; letter-spacing: -.5px; white-space: nowrap; }
+.adi-kbox.net .v { color: #047857; }
+.adi-kbox.tax .v { color: #b91c1c; }
+.wk-bar { display: flex; gap: 5px; overflow-x: auto; padding: 2px 0 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.wk-bar::-webkit-scrollbar { display: none; }
+.wk-chip { flex: 0 0 auto; min-width: 74px; padding: 6px 9px; border-radius: 12px; border: 1.4px solid #cbd5e1; background: #fff;
+  font-family: inherit; font-size: 11px; font-weight: 900; color: #334155; display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer; }
+.wk-chip b { font-size: 11.5px; letter-spacing: -.4px; white-space: nowrap; }
+.wk-chip span { font-size: 10px; color: #64748b; font-variant-numeric: tabular-nums; }
+.wk-chip.on { background-image: linear-gradient(180deg, #2563eb, #1d4ed8); border-color: #1d4ed8; color: #fff; }
+.wk-chip.on span { color: #dbeafe; }
+.adi-tb { width: 100%; border-collapse: collapse; font-size: 10.5px; font-weight: 800; color: #0f172a; }
+.adi-tb th { background: #16305e; color: #fff; font-size: 10px; font-weight: 900; padding: 6px 4px; text-align: left; letter-spacing: -.3px; }
+.adi-tb th.r, .adi-tb td.r { text-align: right; font-variant-numeric: tabular-nums; }
+.adi-tb td { padding: 6px 4px; border-bottom: 1px solid #e2e8f0; white-space: nowrap; overflow: hidden; }
+.adi-tb tr:nth-child(even) td { background: #f6f9fe; }
+.adi-tb td.pl { font-weight: 900; letter-spacing: -.4px; }
+.adi-mem-bar { display: flex; gap: 5px; overflow-x: auto; padding: 2px 0 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.adi-mem-bar::-webkit-scrollbar { display: none; }
+.adi-mem2 { flex: 0 0 auto; padding: 6px 9px; border-radius: 12px; border: 1.4px solid #cbd5e1; background: #fff; font-family: inherit;
+  font-size: 11px; font-weight: 900; color: #334155; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+.adi-mem2 span { font-size: 9.5px; color: #64748b; font-variant-numeric: tabular-nums; }
+.adi-mem2.on { background-image: linear-gradient(180deg, #2563eb, #1d4ed8); border-color: #1d4ed8; color: #fff; }
+.adi-mem2.on span { color: #dbeafe; }
+.pp-btn { flex: 0 0 auto; padding: 5px 9px; border-radius: 8px; border: none; font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; }
+.pp-btn.no { background-color: #0066ff; color: #fff; }
+.pp-btn.ok { background-color: #dc2626; color: #fff; }
+.pp-when { font-size: 9.5px; font-weight: 800; color: #64748b; margin-left: 4px; }
+.adi-qbar { display: flex; gap: 6px; align-items: center; }
+.adi-q { flex: 1 1 auto; min-width: 0; padding: 8px 10px; border: 1.5px solid #2563eb; border-radius: 10px; font-family: inherit; font-size: 12px; font-weight: 800; color: #0f172a; background: #fff; }
+.adi-q:focus { outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, .14); }
+.doc-row { display: flex; gap: 5px; margin-top: 7px; }
+.doc-row button { flex: 1 1 0; padding: 7px 2px; border-radius: 8px; border: 1.2px solid #93c5fd; background-color: #eff6ff; background-image: none;
+  font-family: inherit; font-size: 10px; font-weight: 900; color: #1d4ed8; cursor: pointer; white-space: nowrap; }
+.doc-row button.alt { border-color: #a7f3d0; background-color: #f0fdf4; color: #047857; }
+.doc-row button.msg { border-color: #fed7aa; background-color: #fff7ed; color: #c2410c; }
+#adi-png .cap { color: #e2e8f0; font-size: 12px; font-weight: 900; text-align: center; letter-spacing: -.3px; }
+#adi-png .bar button[hidden], #adi-png .bar a[hidden] { display: none !important; }
 
 /* ── ②-1 사진 자르기(크롭) ─────────────────────────────────────────── */
 #rk-crop { position: fixed; inset: 0; z-index: 224; background: #0b1220; display: flex; flex-direction: column;
@@ -79261,11 +79433,13 @@ body.rk-vmini-on #v-log { padding-bottom: 62px; }
 </div>
 
 <!-- ══ v595 — 청구서 PNG 미리보기 · 저장 ══ -->
-<div id="adi-png" hidden role="dialog" aria-modal="true" aria-label="청구서 이미지">
+<div id="adi-png" hidden role="dialog" aria-modal="true" aria-label="서류 이미지">
   <div class="box">
-    <img id="adi-png-img" alt="청구서 이미지">
+    <div id="adi-png-cap" class="cap"></div>
+    <img id="adi-png-img" alt="서류 이미지">
     <div class="bar">
       <a id="adi-png-save" download="청구서.png" href="#">폰에 저장</a>
+      <button type="button" id="adi-png-share" onclick="adiPngShare()">공유</button>
       <button type="button" id="adi-png-more" onclick="adiPngMore()">정산 포함해 다시</button>
       <button type="button" onclick="adiPngClose()">닫기</button>
     </div>
@@ -89587,7 +89761,9 @@ if (typeof _tipSend === 'function') {
       toll: e.toll, etc: e.etc, member: e.member, memberRate: e.memberRate,
       supply: e.supply, supplyAuto: e.supplyAuto, vat: e.vat, total: e.total,
       ride: e.ride, tax: e.tax, payout: e.payout, net: e.net,
-      memo: e.memo, estNo: e.estNo, createdAt: e.createdAt, updatedAt: e.updatedAt
+      memo: e.memo, estNo: e.estNo, createdAt: e.createdAt, updatedAt: e.updatedAt,
+      /* v599 — 선결재 상태도 서버에 함께 남긴다(다른 기기에서 열어도 그대로) */
+      prepaid: e.prepaid ? 1 : 0, prepaidDate: e.prepaidDate || '', ledger: e.ledger ? 1 : 0
     };
   }
   /* 한 건 올리기 — 실패해도 화면 저장은 그대로 둔다(다음에 열 때 다시 올린다) */
@@ -89630,6 +89806,7 @@ if (typeof _tipSend === 'function') {
       tax: Number(sv.tax || 0), payout: Number(sv.payout || 0), net: Number(sv.net || 0),
       pLines: [], qLines: [], memo: String(sv.memo || ''), estNo: String(sv.estNo || ''), photo: '',
       createdAt: String(sv.createdAt || sv.updatedAt || ''), updatedAt: String(sv.updatedAt || ''),
+      prepaid: !!sv.prepaid, prepaidDate: String(sv.prepaidDate || ''),
       syncedAt: String(sv.saved_at || ''), fromServer: 1
     };
   }
@@ -89648,7 +89825,7 @@ if (typeof _tipSend === 'function') {
   }
   /* 서버 목록을 앱 장부에 병합 — 지우지 않고 더하고, 같은 건은 더 새로운 값만 반영 */
   function invMergeServer(items) {
-    var a = loadEntries(), byId = {}, i;
+    var a = loadEntries(), look = allEntries(), byId = {}, i;
     for (i = 0; i < a.length; i++) byId[a[i].id] = a[i];
     var added = 0, upd = 0;
     var DEL = loadDeleted();
@@ -89657,7 +89834,17 @@ if (typeof _tipSend === 'function') {
       if (!sv.id) continue;
       /* 이 기기에서 지운 건은 서버가 아직 목록에 들고 있어도 다시 넣지 않는다(최신 저장이면 다시 살린다) */
       if (DEL[sv.id] && String(DEL[sv.id]) >= String(sv.updatedAt || '')) continue;
-      var hit = byId[sv.id] || invSameJob(a, sv);
+      /* v599 — 12월 장부 25건(D25-xx)은 앱 장부에 또 만들지 않고, 서버의 선결재 상태만 받아 온다 */
+      if (/^D25-[0-9]+$/.test(String(sv.id))) {
+        var ppo = loadPp(), cur = ppo[sv.id] || null;
+        var svAt = String(sv.updatedAt || '');
+        if ((sv.prepaid !== undefined && sv.prepaid !== null) && (!cur || svAt > String(cur.at || ''))) {
+          ppo[sv.id] = { p: sv.prepaid ? 1 : 0, d: String(sv.prepaidDate || ''), at: svAt };
+          savePp();
+        }
+        continue;
+      }
+      var hit = byId[sv.id] || invSameJob(look, sv);
       if (hit) {
         var newer = String(sv.updatedAt || '') > String(hit.updatedAt || '');
         if (newer) {
@@ -89996,7 +90183,7 @@ if (typeof _tipSend === 'function') {
     };
   }
   function findEntry(id) {
-    var a = loadEntries();
+    var a = allEntries();
     for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i];
     return null;
   }
@@ -90062,7 +90249,13 @@ if (typeof _tipSend === 'function') {
 
   /* ══ 화면 ══ */
   window.adiSub = function (w) {
-    INV.sub = (w === 'list' || w === 'rate') ? w : 'new';
+    /* v599 — [주차별 청구표]·[회원결재]·[서류함]은 관리자 15번째 칸 [청구·견적]에서 연다 */
+    var bill = (w === 'week' || w === 'member' || w === 'doc');
+    INV.sub = bill ? w : ((w === 'list' || w === 'rate') ? w : 'new');
+    var want = bill ? 'bill' : 'inv';
+    try {
+      if (typeof admState !== 'undefined' && admState.tab !== want && typeof admTab === 'function') { admTab(want); return false; }
+    } catch (eT) {}
     try { admLoad(); } catch (e0) {}
     return false;
   };
@@ -90095,11 +90288,7 @@ if (typeof _tipSend === 'function') {
     var sec = d.sec || '';
     var mem = memberOf(d.member);
     return '<div class="adi-wrap">'
-      + '<div class="adi-sub">'
-      + '<button type="button" class="' + (INV.sub === 'new' ? 'on' : '') + '" onclick="adiSub(\'new\')">작성·수정</button>'
-      + '<button type="button" class="' + (INV.sub === 'list' ? 'on' : '') + '" onclick="adiSub(\'list\')">등록 목록</button>'
-      + '<button type="button" class="' + (INV.sub === 'rate' ? 'on' : '') + '" onclick="adiSub(\'rate\')">계약단가 설정</button>'
-      + '</div>'
+      + subBar('inv')
       + (INV.editId ? '<div class="adi-note" style="color:#1d4ed8;"><b>수정 중</b> — 저장하면 이 건이 바뀌고 자동정산도 다시 계산됩니다.</div>' : '')
 
       /* 사진 */
@@ -90194,14 +90383,11 @@ if (typeof _tipSend === 'function') {
     } catch (e) { return ''; }
   }
   function listHtml() {
-    var a = loadEntries(), i, e, h = '';
+    var a = allEntries(), i, e, h = '';
     var tp = 0, tc = 0, tn = 0;
     for (i = 0; i < a.length; i++) { tp += Number(a[i].payout || 0); tc += Number(a[i].total || 0); tn += Number(a[i].net || 0); }
-    h += '<div class="adi-wrap"><div class="adi-sub">'
-      + '<button type="button" class="' + (INV.sub === 'new' ? 'on' : '') + '" onclick="adiSub(\'new\')">작성·수정</button>'
-      + '<button type="button" class="' + (INV.sub === 'list' ? 'on' : '') + '" onclick="adiSub(\'list\')">등록 목록</button>'
-      + '<button type="button" class="' + (INV.sub === 'rate' ? 'on' : '') + '" onclick="adiSub(\'rate\')">계약단가 설정</button>'
-      + '</div>';
+    h += '<div class="adi-wrap">' + subBar('inv');
+    h += '<div class="adi-row2"><button type="button" class="adi-btn go" onclick="adiSub(\'week\')">주차별 청구표 · 회원결재 · 서류함 열기</button></div>';
     h += '<div class="adi-syncbar">'
       + '<span>' + (INV_SYNC.err ? '서버 연결이 안 됩니다 — 다시 눌러 주세요'
         : (INV_SYNC.at ? ('서버 동기화 ' + invHhmm(INV_SYNC.at) + ' · 새 건 ' + INV_SYNC.added + ' · 갱신 ' + INV_SYNC.upd)
@@ -90216,18 +90402,21 @@ if (typeof _tipSend === 'function') {
     }
     for (i = 0; i < a.length; i++) {
       e = a[i];
+      var isLed = /^D25-[0-9]+$/.test(String(e.id || ''));
       h += '<div class="adi-item' + (e.syncedAt ? ' sync' : '') + '">'
         + '<div class="tp"><span>' + esc(e.plate || '-') + ' · ' + esc(e.work || '') + '</span><span class="amt">' + won(e.total) + '원</span></div>'
         + '<div class="sm">' + esc(e.date || '') + (e.time ? ' ' + esc(e.time) : '') + ' · ' + esc(e.member || '회원 미지정')
         + ' · ' + esc(e.sec || '-') + '구간' + (e.km ? ' · ' + esc(e.km) + 'km' : '')
-        + ' · 회원지급 ' + won(e.payout) + '원' + (e.syncedAt ? ' · 서버 동기화됨' : '') + '</div>'
+        + ' · 회원지급 ' + won(e.payout) + '원' + (e.prepaid ? ' · 선결재' : ' · 미결제') + (isLed ? ' · 12월 장부' : '') + '</div>'
         + '<div class="sm">' + esc(e.from || '-') + ' → ' + esc(e.to || '-') + (e.memo ? ' · ' + esc(e.memo).slice(0, 40) : '') + '</div>'
         + '<div class="acts">'
         + '<button type="button" class="pri" onclick="adiEdit(\'' + esc(e.id) + '\')">수정</button>'
-        + '<button type="button" onclick="adiPng(\'' + esc(e.id) + '\')">PNG</button>'
+        + '<button type="button" onclick="adiPng(\'' + esc(e.id) + '\')">청구서</button>'
+        + '<button type="button" onclick="adiDoc(\'' + esc(e.id) + '\',\'est\')">견적서</button>'
         + '<button type="button" onclick="adiSyncSettle(\'' + esc(e.id) + '\')">정산 반영</button>'
-        + '<button type="button" onclick="adiCopyLedger(\'' + esc(e.id) + '\')">장부 복사</button>'
-        + '<button type="button" onclick="adiDel(\'' + esc(e.id) + '\')">삭제</button>'
+        + (isLed ? '<button type="button" onclick="adiCopyLedger(\'' + esc(e.id) + '\')">장부 복사</button>'
+          : '<button type="button" onclick="adiCopyLedger(\'' + esc(e.id) + '\')">장부 복사</button>'
+            + '<button type="button" onclick="adiDel(\'' + esc(e.id) + '\')">삭제</button>')
         + '</div></div>';
     }
     h += '</div>';
@@ -90239,11 +90428,7 @@ if (typeof _tipSend === 'function') {
   }
   function ratesHtml() {
     var R = loadRates(), i, h = '';
-    h += '<div class="adi-wrap"><div class="adi-sub">'
-      + '<button type="button" class="' + (INV.sub === 'new' ? 'on' : '') + '" onclick="adiSub(\'new\')">작성·수정</button>'
-      + '<button type="button" class="' + (INV.sub === 'list' ? 'on' : '') + '" onclick="adiSub(\'list\')">등록 목록</button>'
-      + '<button type="button" class="' + (INV.sub === 'rate' ? 'on' : '') + '" onclick="adiSub(\'rate\')">계약단가 설정</button>'
-      + '</div>';
+    h += '<div class="adi-wrap">' + subBar('inv');
     h += '<div class="adi-card"><div class="adi-h"><b>회원 지급 단가</b><span class="k">미니앱 장부와 같은 기준</span></div><div class="adi-f">';
     ['3', '4', '5'].forEach(function (s) {
       h += rateField('ads-sec' + s + 'b', s + '구간 기본', (R.sec[s] || {}).base);
@@ -90327,6 +90512,21 @@ if (typeof _tipSend === 'function') {
 
   window.admInvRender = function (list) {
     if (!list) return;
+    if (curTab() === 'bill') {
+      if (INV.sub !== 'member' && INV.sub !== 'doc') INV.sub = 'week';
+      var tag = 'bill|' + INV.sub;
+      if (INV.lastRender !== tag) { try { list.scrollTop = 0; } catch (eSc0) {} INV.lastRender = tag; }
+      if (INV.sub === 'member') list.innerHTML = memberHtml();
+      else if (INV.sub === 'doc') list.innerHTML = docHtml();
+      else list.innerHTML = weekHtml();
+      /* 고른 주차·회원 칩만 가로로 가운데 — 세로 스크롤은 건드리지 않는다 */
+      try {
+        var bar = list.querySelector('.wk-bar') || list.querySelector('.adi-mem-bar');
+        var on = bar ? bar.querySelector('.on') : null;
+        if (bar && on) bar.scrollLeft = Math.max(0, on.offsetLeft - Math.round((bar.clientWidth - on.offsetWidth) / 2));
+      } catch (eBillS) {}
+      return;
+    }
     if (INV.sub === 'list') list.innerHTML = listHtml();
     else if (INV.sub === 'rate') list.innerHTML = ratesHtml();
     else { list.innerHTML = formHtml(); adiCalcShow(); }
@@ -90820,16 +91020,16 @@ if (typeof _tipSend === 'function') {
     return m ? (m[1] + m[2] + m[3]) : '';
   }
   function latestEntry() {
-    var a = loadEntries();
+    var a = allEntries();
     return a.length ? a[0] : null;
   }
   function entryByPlate(p) {
-    var a = loadEntries(), pp = String(p || '').replace(/\s/g, '');
+    var a = allEntries(), pp = String(p || '').replace(/\s/g, '');
     for (var i = 0; i < a.length; i++) if (String(a[i].plate || '').replace(/\s/g, '') === pp) return a[i];
     return null;
   }
   function memberSummary(name) {
-    var a = loadEntries(), list = [], i, pay = 0, chg = 0, net = 0;
+    var a = allEntries(), list = [], i, pay = 0, chg = 0, net = 0;
     for (i = 0; i < a.length; i++) {
       if (String(a[i].member || '') !== name) continue;
       list.push(a[i]); pay += Number(a[i].payout || 0); chg += Number(a[i].total || 0); net += Number(a[i].net || 0);
@@ -90940,6 +91140,855 @@ if (typeof _tipSend === 'function') {
       ent.plate + ' 건을 고쳤습니다. 회원지급 ' + won(ent.payout) + '원, 청구 ' + won(ent.total) + '원입니다.');
     try { if (typeof admState !== 'undefined' && admState.tab === 'inv') admLoad(); } catch (e0) {}
   }
+
+
+  /* ══════════════════════════════════════════════════════════════════════
+     v599 — 24시 앱 하나로 12월 청구표·회원결재·서류함까지 끝낸다
+     · 12월 장부 25건 = 「렉카연대 청구·견적서」·「라이드 출동내역」 장부의 실제 값
+       (차량·일자·시각·출발/도착·품목·회원·회원지급·청구·메모·선결재·견적번호)
+     · 이 25건은 미니앱 장부의 원본이라 지우지 않는다(고치면 이 앱 장부가 이긴다).
+     · [선결재]/[미결제]는 이 기기 저장값 + 렉카연대 서버(/api/inv/save)에 함께 남는다.
+     · 관리자 15번째 칸 [청구·견적] = 주차별 청구표 / 회원결재 / 서류함
+     ══════════════════════════════════════════════════════════════════════ */
+  var LED = [
+    {"n": 1, "d": "2026-11-30", "t": "16:17", "c": "94두6390", "m": "8.5T 구쎈", "l": "곤지암 광여로 189-9→포천 신북면 중앙로 350", "f1": "곤지암 광여로 189-9", "f2": "포천 신북면 중앙로 350", "w": "견인", "nt": "87km", "mb": "신훈철", "ct": "010-6284-3366", "p": 640000, "ch": 870000, "pp": 0, "en": "", "wk": "w1", "km": "87", "sec": ""},
+    {"n": 2, "d": "2026-12-01", "t": "08:21", "c": "87모1636", "m": "8.5T 파비스", "l": "쿠팡 남양주3캠프(화도)", "f1": "쿠팡 남양주3캠프(화도)", "f2": "", "w": "잠금해제", "nt": "", "mb": "김민주", "ct": "김준오 010-9912-6180", "p": 50000, "ch": 100000, "pp": 1, "en": "", "wk": "w1", "km": "", "sec": ""},
+    {"n": 3, "d": "2026-12-02", "t": "09:27", "c": "95주2733", "m": "8.5T 파비스", "l": "시흥 광석동 548", "f1": "시흥 광석동 548", "f2": "", "w": "배터리충전", "nt": "", "mb": "전승우", "ct": "미확인 010-8932-6996", "p": 50000, "ch": 100000, "pp": 1, "en": "", "wk": "w1", "km": "", "sec": ""},
+    {"n": 4, "d": "2026-12-03", "t": "09:56", "c": "82가0291", "m": "5T 메가트럭", "l": "대전IC→벌곡휴게소→광주 그린자동차공업사", "f1": "대전IC", "f2": "벌곡휴게소→광주 그린자동차공업사", "w": "견인", "nt": "공차거리 40km/견인 161km/통행료 11,200", "mb": "최종화", "ct": "최현서 010-2581-1646", "p": 1060000, "ch": 1680000, "pp": 0, "en": "", "wk": "w1", "km": "161", "sec": ""},
+    {"n": 5, "d": "2026-12-03", "t": "12:33", "c": "82가0261", "m": "5T 메가트럭", "l": "부천 오정구 오정동", "f1": "부천 오정구 오정동", "f2": "", "w": "배터리충전", "nt": "", "mb": "정경섭", "ct": "김아람 010-8283-5805", "p": 50000, "ch": 100000, "pp": 1, "en": "", "wk": "w1", "km": "", "sec": ""},
+    {"n": 6, "d": "2026-12-04", "t": "00:01", "c": "94두6528", "m": "타타대우 KUXEN", "l": "인천항동", "f1": "인천항동", "f2": "", "w": "배터리충전", "nt": "티제이물류센터 6층", "mb": "홍규화", "ct": "천재홍 010-8960-4040", "p": 60000, "ch": 130000, "pp": 0, "en": "", "wk": "w1", "km": "", "sec": ""},
+    {"n": 7, "d": "2026-12-04", "t": "08:39", "c": "서울90바7087", "m": "볼보 대형 윙바디", "l": "양주 쿠팡센터→화도 볼보사업소", "f1": "양주 쿠팡센터", "f2": "화도 볼보사업소", "w": "견인", "nt": "49.1km", "mb": "김영민", "ct": "조종민 010-5215-3595", "p": 450000, "ch": 730000, "pp": 0, "en": "", "wk": "w1", "km": "49.1", "sec": ""},
+    {"n": 8, "d": "2026-12-04", "t": "09:20", "c": "95주2733", "m": "8.5T 파비스", "l": "시흥 광석동 548", "f1": "시흥 광석동 548", "f2": "", "w": "배터리충전", "nt": "", "mb": "전승우", "ct": "김태형 010-8932-6996", "p": 50000, "ch": 100000, "pp": 1, "en": "", "wk": "w1", "km": "", "sec": ""},
+    {"n": 9, "d": "2026-12-04", "t": "10:15", "c": "87모1520", "m": "8.5T 파비스", "l": "쿠팡 양주2캠프", "f1": "쿠팡 양주2캠프", "f2": "", "w": "배터리충전", "nt": "견인접수 | 현장충전", "mb": "이광렬", "ct": "김동해 010-8988-0478", "p": 50000, "ch": 100000, "pp": 0, "en": "", "wk": "w1", "km": "", "sec": ""},
+    {"n": 10, "d": "2026-12-05", "t": "14:52", "c": "94두6381", "m": "8.5T 구쎈", "l": "인천 서구 남청라IC→김포 타타대우사업소", "f1": "인천 서구 남청라IC", "f2": "김포 타타대우사업소", "w": "견인", "nt": "견인 19km/우천 +3만", "mb": "이제수", "ct": "", "p": 330000, "ch": 630000, "pp": 0, "en": "", "wk": "w1", "km": "19", "sec": ""},
+    {"n": 11, "d": "2026-12-07", "t": "09:18", "c": "경기88바8195", "m": "8.5T FE", "l": "화도읍 차산리→화도 볼보사업소", "f1": "화도읍 차산리", "f2": "화도 볼보사업소", "w": "견인", "nt": "기본 2.7km | 액슬샤프트 1건 | 우천 +3만", "mb": "김영민", "ct": "", "p": 280000, "ch": 400000, "pp": 0, "en": "", "wk": "w2", "km": "2.7", "sec": ""},
+    {"n": 12, "d": "2026-12-08", "t": "15:50", "c": "경기88바8190", "m": "8.5t 윙바디", "l": "양지 주북리(세종포천고속도로)→포천 대성공업사", "f1": "양지 주북리(세종포천고속도로)", "f2": "포천 대성공업사", "w": "견인", "nt": "공차 45km | 견인 122km | 액슬샤프트 1건 | 비 +3만", "mb": "장기해", "ct": "홍승화 010-8777-9880", "p": 950000, "ch": 1520000, "pp": 0, "en": "", "wk": "w2", "km": "122", "sec": ""},
+    {"n": 13, "d": "2026-12-09", "t": "07:30", "c": "인천85자3018", "m": "8.5T 구쎈", "l": "인천 계양구 봉오대로894번길 33-12→김포 타타대우", "f1": "인천 계양구 봉오대로894번길 33-12", "f2": "김포 타타대우", "w": "견인", "nt": "공차 20km | 견인 18km | 액슬·에어 1건 | 비 +3만", "mb": "이제수", "ct": "김민철 010-3438-0856", "p": 350000, "ch": 510000, "pp": 0, "en": "", "wk": "w2", "km": "18", "sec": ""},
+    {"n": 14, "d": "2026-12-09", "t": "11:00", "c": "95주2733", "m": "8.5T 파비스", "l": "경기 부천시 오정구 신흥로511번길 112 부천 저온물류센터", "f1": "경기 부천시 오정구 신흥로511번길 112 부천 저온물류센터", "f2": "", "w": "배터리충전", "nt": "", "mb": "정경섭", "ct": "박서준 010-5179-0927", "p": 50000, "ch": 100000, "pp": 0, "en": "", "wk": "w2", "km": "", "sec": ""},
+    {"n": 15, "d": "2026-12-09", "t": "14:01", "c": "95부1373", "m": "8.5T 파비스", "l": "완주 봉동읍(익산IC)→광주 그린자동차공업사", "f1": "완주 봉동읍(익산IC)", "f2": "광주 그린자동차공업사", "w": "견인", "nt": "견인 113.4km | 챔버·샤프트 2건 | 비 +3만", "mb": "박상민", "ct": "박선필 010-4123-9441", "p": 800000, "ch": 1450000, "pp": 0, "en": "", "wk": "w2", "km": "113.4", "sec": ""},
+    {"n": 16, "d": "2026-12-09", "t": "15:50", "c": "광주82바3764", "m": "13.5T 파비스", "l": "광주 광산구 평동산단7번로 1 쿠팡 광주2서브허브→광주 북구 삼소로 452-47 그린자동차공업사", "f1": "광주 광산구 평동산단7번로 1 쿠팡 광주2서브허브", "f2": "광주 북구 삼소로 452-47 그린자동차공업사", "w": "견인", "nt": "공차 25.4km | 견인 27.1km | 하체 핸들교정 1건 | 할증 110%(후방견인 별건 50% 포함) | 분배기 에어관련고장 우천관계로 하체작업 수행불능으로 후방위험견인", "mb": "이기채", "ct": "범준호 010-5912-1259", "p": 410000, "ch": 840000, "pp": 0, "en": "", "wk": "w2", "km": "27.1", "sec": ""},
+    {"n": 17, "d": "2026-12-10", "t": "13:01", "c": "인천85자3018", "m": "8.5T 구쎈", "l": "원창동 쿠팡 인천22센터→계양구 서운동 130-3", "f1": "원창동 쿠팡 인천22센터", "f2": "계양구 서운동 130-3", "w": "견인", "nt": "공차 15km | 견인 20.2km | 에어연결·액슬작업 2건 | 비 +3만", "mb": "서동진", "ct": "김성빈 010-9504-0745", "p": 350000, "ch": 670000, "pp": 0, "en": "E02612-0020", "wk": "w2", "km": "20.2", "sec": ""},
+    {"n": 18, "d": "2026-12-10", "t": "23:57", "c": "89보1317", "m": "5T 메가트럭", "l": "인천 제물포구 서해대로209번길 74 쿠팡 인천15센터", "f1": "인천 제물포구 서해대로209번길 74 쿠팡 인천15센터", "f2": "", "w": "배터리충전", "nt": "쿠팡 인천15센터 | 심야 +30% | ERP 등록", "mb": "서동진", "ct": "최윤필 010-8636-5834", "p": 60000, "ch": 130000, "pp": 0, "en": "E02612-0021", "wk": "w2", "km": "", "sec": ""},
+    {"n": 19, "d": "2026-12-11", "t": "04:10", "c": "95주2713", "m": "8.5T 파비스", "l": "서울 서초구 양재대로12길 25 한국화물터미널", "f1": "서울 서초구 양재대로12길 25 한국화물터미널", "f2": "", "w": "타이어교체", "nt": "295/80R/22.5 · 야간 +30% · ERP 등록", "mb": "김성균", "ct": "도준우 010-2990-2180", "p": 620000, "ch": 750000, "pp": 0, "en": "E02612-0022", "wk": "w2", "km": "", "sec": ""},
+    {"n": 20, "d": "2026-12-11", "t": "07:40", "c": "인천85자3018", "m": "8.5T 구쎈", "l": "인천 계양구 서운동 130-3(봉오대로894번길 33-12)→김포 타타대우", "f1": "인천 계양구 서운동 130-3(봉오대로894번길 33-12)", "f2": "김포 타타대우", "w": "견인", "nt": "공차 19km | 견인 18km | 하체작업 2건 | 특수용도형 +30%", "mb": "지준명", "ct": "김민철 010-3438-0856", "p": 320000, "ch": 540000, "pp": 0, "en": "E02612-0023", "wk": "w2", "km": "18", "sec": ""},
+    {"n": 21, "d": "2026-12-12", "t": "04:48", "c": "서울81배8091", "m": "소형 봉고3 탑차", "l": "경기 부천시 오정구 신흥로511번길 80 켄달스퀘어 부천 로지스틱스파크", "f1": "경기 부천시 오정구 신흥로511번길 80 켄달스퀘어 부천 로지스틱스파크", "f2": "", "w": "타이어펑크", "nt": "타이어 지렁이(플러그) 수리 | 야간 +1만", "mb": "정경섭", "ct": "유병수 010-9781-4044", "p": 30000, "ch": 80000, "pp": 0, "en": "E02612-0024", "wk": "w2", "km": "", "sec": ""},
+    {"n": 22, "d": "2026-12-12", "t": "12:04", "c": "94두6528", "m": "타타대우 KUXEN 대형화물", "l": "경기 부천시 오정구 신흥로511번길 112 쿠팡 부천2센터", "f1": "경기 부천시 오정구 신흥로511번길 112 쿠팡 부천2센터", "f2": "", "w": "배터리충전", "nt": "", "mb": "정경섭", "ct": "이학근 010-7361-0111", "p": 50000, "ch": 100000, "pp": 0, "en": "E02612-0025", "wk": "w2", "km": "", "sec": ""},
+    {"n": 23, "d": "2026-12-12", "t": "15:51", "c": "87고8139", "m": "5T 메가트럭", "l": "경기 광주시 곤지암읍 광여로 189-9 쿠팡 곤지암1센터→경기 과천시 주암동 162", "f1": "경기 광주시 곤지암읍 광여로 189-9 쿠팡 곤지암1센터", "f2": "경기 과천시 주암동 162", "w": "견인", "nt": "4구간 | 견인 39km | 하체 샤프트 탈거·에어공급 2건 | 특수용도형 +30%", "mb": "신훈철", "ct": "조성범 010-9439-4004", "p": 345000, "ch": 540000, "pp": 0, "en": "E02612-0026", "wk": "w2", "km": "39", "sec": "4"},
+    {"n": 24, "d": "2026-12-12", "t": "21:47", "c": "경기88바8210", "m": "8.5T 구쎈", "l": "경기 시흥시 군자로 110(월곶동)→인천 (주)대우트럭 김포정비사업소", "f1": "경기 시흥시 군자로 110(월곶동)", "f2": "인천 (주)대우트럭 김포정비사업소", "w": "견인", "nt": "견인 42km(5구간) | 하체 샤프트 탈거·에어공급 2건 | 특수용도형 30% + 야간 30%", "mb": "설동철", "ct": "박순호 010-6666-6637", "p": 440000, "ch": 830000, "pp": 0, "en": "E02612-0027", "wk": "w2", "km": "42", "sec": "5"},
+    {"n": 25, "d": "2026-12-14", "t": "11:24", "c": "95주2712", "m": "8.5T 파비스", "l": "경기 용인시 처인구 양지읍 남평로 113 쿠팡 양지4신선센터", "f1": "경기 용인시 처인구 양지읍 남평로 113 쿠팡 양지4신선센터", "f2": "", "w": "배터리충전", "nt": "ERP 등록", "mb": "홍영주", "ct": "이민규 010-8783-7603", "p": 50000, "ch": 100000, "pp": 0, "en": "E02612-0028", "wk": "w3", "km": "", "sec": ""}]
+
+  var LS_PP = 'rk_inv_prepaid_v1', PP_D = null;
+  function loadPp() {
+    if (PP_D) return PP_D;
+    try { PP_D = JSON.parse(localStorage.getItem(LS_PP) || '{}') || {}; } catch (e0) { PP_D = {}; }
+    if (!PP_D || typeof PP_D !== 'object') PP_D = {};
+    return PP_D;
+  }
+  function savePp() { try { localStorage.setItem(LS_PP, JSON.stringify(PP_D || {})); } catch (e0) {} }
+  function ledId(n) { var s = String(n); while (s.length < 2) s = '0' + s; return 'D25-' + s; }
+  function isLed(id) { return /^D25-[0-9]+$/.test(String(id || '')); }
+  function dowOf(d) {
+    var t = new Date(String(d || '').slice(0, 10) + 'T00:00:00');
+    if (!isFinite(t.getTime())) return '';
+    return ['일', '월', '화', '수', '목', '금', '토'][t.getDay()];
+  }
+  function mdOf(d) {
+    var p = String(d || '').slice(0, 10).split('-');
+    if (p.length < 3) return String(d || '');
+    return Number(p[1]) + '/' + Number(p[2]);
+  }
+  function korDate(d) {
+    var p = String(d || '').slice(0, 10).split('-');
+    if (p.length < 3) return String(d || '');
+    return p[0] + '년 ' + Number(p[1]) + '월 ' + Number(p[2]) + '일 (' + dowOf(d) + '요일)';
+  }
+  function wonDot(d) { return String(d || '').slice(0, 10).replace(/-/g, '.'); }
+  function monthOf(e) {
+    var d = String((e && e.date) || '').slice(0, 10);
+    if (String(e && e.week) === 'w1' && d === '2026-11-30') return '2026-12';
+    return d.slice(0, 7);
+  }
+  function round10(v) { return Math.round(Number(v || 0) / 10000) * 10000; }
+
+  /* 12월 장부 25건 → 앱 장부 한 건 */
+  function ledEntry(r) {
+    var id = ledId(r.n), ov = loadPp()[id] || null;
+    var ch = Number(r.ch || 0), p = Number(r.p || 0);
+    var vat = Math.round(ch * 0.1);
+    return {
+      id: id, plate: r.c, date: r.d, time: r.t, from: r.f1 || '', to: r.f2 || '',
+      work: r.w, tons: r.m, sec: r.sec || '', km: r.km || '', empty: '', load: '', toll: '', etc: '',
+      f: {}, member: r.mb, memberRate: 100,
+      supplyOver: '', supply: ch, supplyAuto: ch, vat: vat, total: ch + vat,
+      ride: round10(ch * 0.9), tax: Math.round(ch * 0.05), payout: p, net: Math.round(ch * 0.95 - p),
+      pLines: [], qLines: [], memo: r.nt || '', estNo: r.en || '',
+      prepaid: ov ? !!ov.p : !!r.pp, prepaidDate: ov ? String(ov.d || '') : '',
+      ledger: 1, week: r.wk || '', loc: r.l || '', contact: r.ct || '', noteRaw: r.nt || '',
+      createdAt: r.d, updatedAt: r.d, syncedAt: ''
+    };
+  }
+  function ledEntries() {
+    var out = [];
+    for (var i = 0; i < LED.length; i++) out.push(ledEntry(LED[i]));
+    return out;
+  }
+  /* 장부 25건 + 앱에서 만든 건 (같은 id 면 앱에 저장된 값이 이긴다) */
+  function allEntries() {
+    var base = ledEntries(), st = loadEntries(), by = {}, led = {}, out = [], i;
+    for (i = 0; i < base.length; i++) { by[base[i].id] = base[i]; led[base[i].id] = 1; }
+    for (i = 0; i < st.length; i++) { if (st[i] && st[i].id) by[st[i].id] = st[i]; }
+    for (i = 0; i < base.length; i++) out.push(by[base[i].id] || base[i]);
+    for (i = 0; i < st.length; i++) { if (st[i] && st[i].id && !led[st[i].id]) out.push(st[i]); }
+    out.sort(function (x, y) {
+      var a = String(y.date || '') + ' ' + String(y.time || ''), b = String(x.date || '') + ' ' + String(x.time || '');
+      return a < b ? -1 : (a > b ? 1 : 0);
+    });
+    return out;
+  }
+  function byDateAsc(x, y) {
+    var a = String(x.date || '') + ' ' + String(x.time || ''), b = String(y.date || '') + ' ' + String(y.time || '');
+    return a < b ? -1 : (a > b ? 1 : 0);
+  }
+
+  /* ── 주차 ── */
+  var WEEKS = [
+    { k: 'w1', label: '1주차', from: '2026-11-30', to: '2026-12-05' },
+    { k: 'w2', label: '2주차', from: '2026-12-06', to: '2026-12-12' },
+    { k: 'w3', label: '3주차', from: '2026-12-13', to: '2026-12-19' },
+    { k: 'w4', label: '4주차', from: '2026-12-20', to: '2026-12-26' },
+    { k: 'w5', label: '5주차', from: '2026-12-27', to: '2026-12-31' }
+  ];
+  function weekOf(date) {
+    var d = String(date || '').slice(0, 10);
+    for (var i = 0; i < WEEKS.length; i++) if (d >= WEEKS[i].from && d <= WEEKS[i].to) return WEEKS[i].k;
+    return '';
+  }
+  function weekDef(k) { for (var i = 0; i < WEEKS.length; i++) if (WEEKS[i].k === k) return WEEKS[i]; return WEEKS[1]; }
+  function weekOfEntry(e) { var k = weekOf(e.date); return k || String(e.week || ''); }
+  function weekRange(k) {
+    var w = weekDef(k);
+    return mdOf(w.from) + '~' + mdOf(w.to);
+  }
+
+  /* ── 합계 (미니앱 머리글과 같은 셈) ── */
+  function agg(list) {
+    var o = { n: 0, supply: 0, vat: 0, total: 0, tax: 0, net: 0, payout: 0, paid: 0, unpaid: 0, unpaidPay: 0 };
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i], ch = Number(e.supply || 0), p = Number(e.payout || 0);
+      o.n++;
+      o.supply += ch;
+      o.vat += Number(e.vat || 0);
+      o.total += Number(e.total || 0);
+      o.tax += Math.round(ch * 0.05);
+      o.net += Math.round(ch * 0.95 - p);
+      o.payout += p;
+      if (e.prepaid) o.paid++;
+      else { o.unpaid++; o.unpaidPay += p; }
+    }
+    return o;
+  }
+
+  function curTab() { try { return (typeof admState !== 'undefined' && admState.tab) ? admState.tab : 'inv'; } catch (e) { return 'inv'; } }
+  function subBar(mode) {
+    var items = mode === 'bill'
+      ? [['week', '주차별 청구표'], ['member', '회원결재'], ['doc', '서류함']]
+      : [['new', '작성·수정'], ['list', '등록 목록'], ['rate', '계약단가']];
+    var h = '<div class="adi-sub">', i;
+    for (i = 0; i < items.length; i++) {
+      h += '<button type="button" class="' + (INV.sub === items[i][0] ? 'on' : '') + '" onclick="adiSub(\'' + items[i][0] + '\')">' + items[i][1] + '</button>';
+    }
+    return h + '</div>';
+  }
+  function kbox(k, v, cls) {
+    return '<div class="adi-kbox' + (cls ? ' ' + cls : '') + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div></div>';
+  }
+
+  /* ══ [주차별 청구표] ══ */
+  window.adiWeekSel = function (k) {
+    INV.wk = k || 'w2';
+    try { admLoad(); } catch (e0) {}
+    return false;
+  };
+  function weekHtml() {
+    var all = allEntries(), list = [], i;
+    for (i = 0; i < all.length; i++) if (monthOf(all[i]) === '2026-12') list.push(all[i]);
+    var k = agg(list);
+    var wk = INV.wk || '';
+    if (!wk) {
+      for (i = WEEKS.length - 1; i >= 0; i--) {
+        var has = null;
+        for (var j = 0; j < list.length; j++) if (weekOfEntry(list[j]) === WEEKS[i].k) { has = WEEKS[i].k; break; }
+        if (has) { wk = has; break; }
+      }
+      if (!wk) wk = 'w2';
+    }
+    INV.wk = wk;
+    var wl = [], w;
+    for (i = 0; i < list.length; i++) if (weekOfEntry(list[i]) === wk) wl.push(list[i]);
+    wl.sort(byDateAsc);
+    w = agg(wl);
+    var def = weekDef(wk);
+    var h = '<div class="adi-wrap">' + subBar('bill');
+
+    /* 이번 달 요약 — 미니앱 머리글과 같은 숫자 */
+    h += '<div class="adi-card"><div class="adi-h"><b>2026년 12월 청구표</b><span class="k">' + k.n + '건 · 선결재 ' + k.paid + ' · 미결제 ' + k.unpaid + '</span></div>'
+      + '<div class="adi-grid4">'
+      + kbox('청구 합계 (VAT별도)', won(k.supply) + '원')
+      + kbox('청구 (VAT포함)', won(k.total) + '원')
+      + kbox('종소세 5% 누적', won(k.tax) + '원', 'tax')
+      + kbox('매출 합계 (5% 공제후)', won(k.net) + '원', 'net')
+      + '</div></div>';
+
+    /* 주차 칩 */
+    h += '<div class="wk-bar">';
+    for (i = 0; i < WEEKS.length; i++) {
+      var c = 0;
+      for (var q = 0; q < list.length; q++) if (weekOfEntry(list[q]) === WEEKS[i].k) c++;
+      h += '<button type="button" class="wk-chip' + (WEEKS[i].k === wk ? ' on' : '') + '" onclick="adiWeekSel(\'' + WEEKS[i].k + '\')">'
+        + '<b>12월 ' + WEEKS[i].label + '</b><span>' + (c ? (c + '건') : '예정') + '</span></button>';
+    }
+    h += '</div>';
+
+    /* 선택 주차 청구표 */
+    h += '<div class="adi-card"><div class="adi-h"><b>12월 ' + esc(def.label) + ' 청구표</b><span class="k">' + esc(weekRange(wk)) + '</span></div>'
+      + '<div class="adi-tot"><div class="row"><span>출동 ' + w.n + '건</span><span>공급가 ' + won(w.supply) + '원</span></div>'
+      + '<div class="row"><span>부가세 10%</span><span>' + won(w.vat) + '원</span></div>'
+      + '<div class="row"><span>청구 합계(VAT 포함)</span><span>' + won(w.total) + '원</span></div></div>';
+    if (!wl.length) {
+      h += '<div class="adi-empty">이 주차에는 아직 출동 내역이 없습니다.</div>';
+    } else {
+      h += '<table class="adi-tb"><thead><tr><th>No</th><th>일자</th><th>차량번호</th><th>품목</th><th class="r">금액(원)</th></tr></thead><tbody>';
+      for (i = 0; i < wl.length; i++) {
+        var e = wl[i];
+        h += '<tr><td>' + (i + 1) + '</td><td>' + mdOf(e.date) + '(' + dowOf(e.date) + ')</td>'
+          + '<td class="pl">' + esc(e.plate || '-') + '</td><td>' + esc(e.work || '') + '</td>'
+          + '<td class="r">' + won(e.supply) + '</td></tr>';
+      }
+      h += '</tbody></table>';
+    }
+    h += '<div class="adi-note">쿠팡 라이드(주)로 매주 월요일 오전 9시에 보내는 청구표입니다. 아래 버튼을 누르면 그대로 보낼 수 있는 청구표 PNG가 만들어집니다.</div>'
+      + '<div class="adi-row2"><button type="button" class="adi-btn save" onclick="adiWeekPng()">12월 ' + esc(def.label) + ' 청구표 PNG 저장·공유</button></div>'
+      + '</div></div>';
+    return h;
+  }
+
+  /* ══ [회원결재] ══ */
+  window.adiMemSel = function (n) {
+    INV.memSel = n || '';
+    try { admLoad(); } catch (e0) {}
+    return false;
+  };
+  function memberHtml() {
+    var all = allEntries(), list = [], i, byMem = {}, order = [];
+    for (i = 0; i < all.length; i++) if (monthOf(all[i]) === '2026-12') list.push(all[i]);
+    for (i = 0; i < list.length; i++) {
+      var n = String(list[i].member || '회원 미지정');
+      if (!byMem[n]) { byMem[n] = { name: n, n: 0, pay: 0, ch: 0, paid: 0 }; order.push(n); }
+      byMem[n].n++; byMem[n].pay += Number(list[i].payout || 0); byMem[n].ch += Number(list[i].supply || 0);
+      if (list[i].prepaid) byMem[n].paid++;
+    }
+    order.sort(function (a, b) { return byMem[b].pay - byMem[a].pay; });
+    var k = agg(list);
+    var sel = INV.memSel || '';
+    var show = sel ? list.filter(function (e) { return String(e.member || '회원 미지정') === sel; }) : list;
+    show.sort(byDateAsc);
+    var sk = agg(show);
+
+    var h = '<div class="adi-wrap">' + subBar('bill');
+    h += '<div class="adi-card"><div class="adi-h"><b>회원결재</b><span class="k">12월 ' + k.n + '건 · ' + (sel ? esc(sel) : '전체') + '</span></div>'
+      + '<div class="adi-grid4">'
+      + kbox('회원결재 합계', won(sk.payout) + '원')
+      + kbox('■ 선결재', won(sk.payout - sk.unpaidPay) + '원', 'net')
+      + kbox('미결제 잔여', won(sk.unpaidPay) + '원', 'tax')
+      + kbox('청구 합계 (VAT별도)', won(sk.supply) + '원')
+      + '</div></div>';
+    /* 회원 칩 */
+    h += '<div class="adi-mem-bar">'
+      + '<button type="button" class="adi-mem2' + (!sel ? ' on' : '') + '" onclick="adiMemSel(\'\')">전체<span>' + k.n + '건 · ' + won(k.payout) + '원</span></button>';
+    for (i = 0; i < order.length; i++) {
+      var m = byMem[order[i]];
+      h += '<button type="button" class="adi-mem2' + (sel === m.name ? ' on' : '') + '" onclick="adiMemSel(\'' + esc(m.name).replace(/'/g, '') + '\')">'
+        + esc(m.name) + '<span>' + m.n + '건 · ' + won(m.pay) + '원</span></button>';
+    }
+    h += '</div>';
+
+    /* 월간·연간 누적 */
+    h += '<div class="adi-card"><div class="adi-h"><b>' + (sel ? esc(sel) + ' 님' : '전체') + ' 누적</b><span class="k">선결재 ' + (sk.n - sk.unpaid) + ' · 미결제 ' + sk.unpaid + '</span></div>'
+      + '<div class="adi-tot">'
+      + '<div class="row"><span>12월 누적</span><span>' + sk.n + '건 · 지급 ' + won(sk.payout) + '원</span></div>'
+      + '<div class="row"><span>2026년 누적</span><span>' + sk.n + '건 · 지급 ' + won(sk.payout) + '원</span></div>'
+      + '<div class="row"><span>■ 선결재 ' + (sk.n - sk.unpaid) + '건</span><span>' + won(sk.payout - sk.unpaidPay) + '원</span></div>'
+      + '<div class="row"><span>미결제 잔여 ' + sk.unpaid + '건</span><span>' + won(sk.unpaidPay) + '원</span></div>'
+      + '</div></div>';
+
+    if (!show.length) {
+      h += '<div class="adi-empty">이 회원의 12월 출동 내역이 없습니다.</div></div>';
+      return h;
+    }
+    for (i = 0; i < show.length; i++) {
+      var e = show[i];
+      var pp = !!e.prepaid;
+      h += '<div class="adi-item">'
+        + '<div class="tp"><span>' + esc(e.plate || '-') + ' · ' + esc(e.work || '') + '</span><span class="amt">' + won(e.supply) + '원</span></div>'
+        + '<div class="sm">' + mdOf(e.date) + '(' + dowOf(e.date) + ')' + (e.time ? ' ' + esc(e.time) : '') + ' · ' + esc(e.member || '회원 미지정') + (e.tons ? ' · ' + esc(e.tons) : '') + '</div>'
+        + '<div class="sm">' + esc(e.from || '-') + (e.to ? ' → ' + esc(e.to) : '') + '</div>'
+        + '<div class="sm">회원지급 <b>' + won(e.payout) + '원</b> · 청구 ' + won(e.supply) + '원 (VAT별도)</div>'
+        + '<div class="pp-row"><button type="button" class="pp-btn ' + (pp ? 'ok' : 'no') + '" onclick="adiPrepaid(\'' + esc(e.id) + '\')">'
+        + (pp ? '■ 선결재' : '미결제') + '</button>'
+        + (pp ? '<span class="pp-when">' + (e.prepaidDate ? wonDot(e.prepaidDate) + ' 선결재' : '선결재 (날짜 미기록)') + '</span>' : '')
+        + '<span style="flex:1"></span>'
+        + '<button type="button" class="adi-btn ghost" style="flex:0 0 auto;padding:5px 9px;font-size:10.5px;" onclick="adiDoc(\'' + esc(e.id) + '\',\'msg\')">메세지청구</button>'
+        + '</div></div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  /* 선결재 ↔ 미결제 — 이 기기 + 서버에 함께 남긴다 */
+  window.adiPrepaid = function (id) {
+    var a = allEntries(), e = null, i;
+    for (i = 0; i < a.length; i++) if (a[i].id === id) { e = a[i]; break; }
+    if (!e) return false;
+    var next = !e.prepaid;
+    var p = loadPp();
+    var nowIso = (new Date()).toISOString();
+    p[id] = { p: next ? 1 : 0, d: next ? nowIso.slice(0, 10) : '', at: nowIso };
+    savePp();
+    e.prepaid = next;
+    e.prepaidDate = p[id].d;
+    if (!isLed(id)) {
+      var st = loadEntries();
+      for (i = 0; i < st.length; i++) if (st[i].id === id) { st[i].prepaid = next; st[i].prepaidDate = e.prepaidDate; break; }
+      ENTRIES = st; persist();
+    }
+    try { setToast((e.plate || '') + ' ' + mdOf(e.date) + ' — ' + (next ? '선결재' : '미결제') + '로 바꿨습니다.'); } catch (e0) {}
+    try { invPush(e); } catch (e1) {}
+    try { admLoad(); } catch (e2) {}
+    return false;
+  };
+
+  /* ══ [서류함] ══ */
+  var DOC_Q = '';
+  window.adiSearch = function (v) {
+    DOC_Q = String(v || '');
+    var box = $('adi-doclist');
+    if (box) box.innerHTML = docListHtml();
+    var c = $('adi-doc-count');
+    if (c) c.textContent = docCountText();
+    return false;
+  };
+  function docCountText() {
+    var a = allEntries().filter(function (e) { return monthOf(e) === '2026-12'; });
+    var n = docMatch(a).length;
+    if (!normQ(DOC_Q)) return '12월 장부 ' + a.length + '건';
+    return n + '건 / 12월 장부 ' + a.length + '건';
+  }
+  function normQ(s) {
+    return String(s || '').toLowerCase().replace(/[\s\-\.\/()]/g, '');
+  }
+  function docMatch(list) {
+    var q = normQ(DOC_Q);
+    if (!q) return list;
+    var out = [], i;
+    for (i = 0; i < list.length; i++) {
+      var e = list[i];
+      var bag = normQ([e.plate, e.date, mdOf(e.date), e.from, e.to, e.loc, e.member, e.work, e.tons, e.memo].join(' '));
+      if (bag.indexOf(q) >= 0) out.push(e);
+    }
+    return out;
+  }
+  function docListHtml() {
+    var a = allEntries().filter(function (e) { return monthOf(e) === '2026-12'; });
+    var list = docMatch(a);
+    if (!list.length) return '<div class="adi-empty">찾는 출동 건이 없습니다.</div>';
+    var h = '', i;
+    for (i = 0; i < list.length; i++) {
+      var e = list[i];
+      h += '<div class="adi-item">'
+        + '<div class="tp"><span>' + esc(e.plate || '-') + ' · ' + esc(e.work || '') + '</span><span class="amt">' + won(e.supply) + '원</span></div>'
+        + '<div class="sm">' + mdOf(e.date) + '(' + dowOf(e.date) + ')' + (e.time ? ' ' + esc(e.time) : '') + ' · ' + esc(e.member || '회원 미지정') + (e.tons ? ' · ' + esc(e.tons) : '') + (e.estNo ? ' · ' + esc(e.estNo) : '') + '</div>'
+        + '<div class="sm">' + esc(e.from || '-') + (e.to ? ' → ' + esc(e.to) : '') + '</div>'
+        + '<div class="doc-row">'
+        + '<button type="button" class="alt" onclick="adiDoc(\'' + esc(e.id) + '\',\'est\')">견적서 PNG</button>'
+        + '<button type="button" onclick="adiDoc(\'' + esc(e.id) + '\',\'inv\')">청구서 PNG</button>'
+        + '<button type="button" class="msg" onclick="adiDoc(\'' + esc(e.id) + '\',\'msg\')">메세지청구 PNG</button>'
+        + '</div></div>';
+    }
+    return h;
+  }
+  function docHtml() {
+    var h = '<div class="adi-wrap">' + subBar('bill');
+    h += '<div class="adi-card"><div class="adi-h"><b>서류함</b><span class="k" id="adi-doc-count">' + esc(docCountText()) + '</span></div>'
+      + '<div class="adi-qbar"><input id="adi-q" class="adi-q" type="search" autocomplete="off" placeholder="차량번호 · 날짜 · 지역 · 회원명" value="' + esc(DOC_Q) + '" oninput="adiSearch(this.value)"></div>'
+      + '<div class="adi-note">버튼 한 번이면 그 건의 서류가 PNG로 만들어집니다. 만들어 둔 문서는 미니앱 서류함에도 그대로 있습니다.</div></div>'
+      + '<div id="adi-doclist" style="display:flex;flex-direction:column;gap:8px;">' + docListHtml() + '</div>'
+      + '</div>';
+    return h;
+  }
+
+  /* ══ 서류 PNG 만들기 (공통) ══ */
+  var DOCF = '"Noto Sans CJK KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+  function ncv(W, H) {
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var c = cv.getContext('2d');
+    c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+    return { cv: cv, c: c };
+  }
+  function txt(c, s, x, y, size, weight, color, align) {
+    c.font = (weight || 800) + ' ' + size + 'px ' + DOCF;
+    c.fillStyle = color || '#0f172a';
+    c.textAlign = align || 'left';
+    c.fillText(String(s == null ? '' : s), x, y);
+    c.textAlign = 'left';
+  }
+  function txtFit(c, s, x, y, size, weight, color, maxW, align) {
+    c.font = (weight || 800) + ' ' + size + 'px ' + DOCF;
+    c.fillStyle = color || '#0f172a';
+    c.textAlign = align || 'left';
+    var t = String(s == null ? '' : s);
+    if (c.measureText(t).width > maxW) {
+      while (t.length > 1 && c.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+      t += '…';
+    }
+    c.fillText(t, x, y);
+    c.textAlign = 'left';
+  }
+  function rrect(c, x, y, w, h, r) {
+    var rr = Math.min(r || 8, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.lineTo(x + w - rr, y); c.quadraticCurveTo(x + w, y, x + w, y + rr);
+    c.lineTo(x + w, y + h - rr); c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    c.lineTo(x + rr, y + h); c.quadraticCurveTo(x, y + h, x, y + h - rr);
+    c.lineTo(x, y + rr); c.quadraticCurveTo(x, y, x + rr, y);
+    c.closePath();
+  }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function korAmt(n) {
+    var D = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+    var U = ['', '십', '백', '천'];
+    var BIG = ['', '만', '억', '조'];
+    function four(v) {
+      var s = '', i, d;
+      for (i = 3; i >= 0; i--) {
+        d = Math.floor(v / Math.pow(10, i)) % 10;
+        if (!d) continue;
+        s += (d === 1 && i > 0 ? '' : D[d]) + U[i];
+      }
+      return s;
+    }
+    var v = Math.round(Number(n || 0)), out = '', g = 0, part;
+    if (!v) return '영';
+    while (v > 0 && g < BIG.length) {
+      part = v % 10000;
+      if (part) out = four(part) + BIG[g] + out;
+      v = Math.floor(v / 10000);
+      g++;
+    }
+    return out;
+  }
+  function surPct(memo) {
+    var s = String(memo || ''), p = 0, m;
+    var re = /(야간|심야|비|우천|눈|폭설|휴일|공휴일|특수용도형|악천후)\s*\+?\s*(\d{1,3})\s*%/g;
+    while ((m = re.exec(s))) p += Number(m[2]);
+    if (!p) {
+      var m2 = s.match(/할증\s*(\d{1,3})\s*%/);
+      if (m2) p = Number(m2[1]);
+    }
+    if (p > 200) p = 200;
+    return p;
+  }
+  function noteOf(e) {
+    var s = String(e.memo || '');
+    if (!s) return '';
+    var parts = s.split(/\s*[|·]\s*|\s*\/\s*/), out = [], i;
+    for (i = 0; i < parts.length; i++) {
+      var p = String(parts[i] || '').trim();
+      if (!p) continue;
+      if (/^(공차|견인|출동거리|기본|주행)\s*[\d.]+\s*km/.test(p)) continue;
+      if (/^[\d.]+\s*km$/.test(p)) continue;
+      if (/^(비|우천|눈|야간|심야|휴일)\s*\+?\s*\d+(만|원|%)$/.test(p)) continue;
+      if (/^쿠팡\s.*(센터|캠프)$/.test(p)) continue;
+      if (/^할증\s*\d+%/.test(p)) p = p.replace(/\s*\(.*$/, '');
+      out.push(p);
+    }
+    var t = out.join(' · ');
+    if (t.length > 32) t = t.slice(0, 31) + '…';
+    return t;
+  }
+  function pngOpen(url, name, cap, kind) {
+    var img = $('adi-png-img'), save = $('adi-png-save'), wrap = $('adi-png'), more = $('adi-png-more'), capEl = $('adi-png-cap');
+    if (img) img.src = url;
+    if (save) { save.href = url; save.setAttribute('download', name); }
+    if (more) more.hidden = (kind !== 'inv');
+    if (capEl) capEl.textContent = cap || '';
+    if (wrap) wrap.hidden = false;
+    INV.pngUrl = url; INV.pngName = name; INV.pngKind = kind || '';
+  }
+  window.adiPngShare = function () {
+    var u = INV.pngUrl, n = INV.pngName || '렉카연대.png';
+    if (!u) return false;
+    try {
+      if (navigator.share && window.File && window.atob) {
+        var bin = atob(String(u).split(',')[1] || '');
+        var arr = new Uint8Array(bin.length), i;
+        for (i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        var f = new File([arr], n, { type: 'image/png' });
+        if (navigator.canShare && !navigator.canShare({ files: [f] })) throw new Error('nos');
+        navigator.share({ files: [f], title: n })['catch'](function () {});
+        return false;
+      }
+    } catch (e0) {}
+    try { setToast('[폰에 저장]을 누른 뒤 사진첩에서 카톡·문자로 보내 주세요.'); } catch (e1) {}
+    return false;
+  };
+
+  /* ══ ① 주간 청구표 PNG — 쿠팡 라이드(주)로 보내는 그 청구표 ══ */
+  window.adiWeekPng = function () {
+    var wk = INV.wk || 'w2';
+    var all = allEntries(), list = [], i;
+    for (i = 0; i < all.length; i++) if (monthOf(all[i]) === '2026-12' && weekOfEntry(all[i]) === wk) list.push(all[i]);
+    list.sort(byDateAsc);
+    if (!list.length) {
+      try { setToast('이 주차에는 출동 내역이 없어 청구표를 만들 수 없습니다.'); } catch (e0) {}
+      return false;
+    }
+    var url = '';
+    try { url = drawWeekly(list, wk).toDataURL('image/png'); } catch (e1) { url = ''; }
+    if (!url) { try { setToast('이미지를 만들지 못했습니다.'); } catch (e2) {} return false; }
+    var def = weekDef(wk);
+    pngOpen(url, '쿠팡라이드_청구표_12월' + def.label + '.png', '12월 ' + def.label + ' 청구표 · ' + list.length + '건', 'week');
+    return false;
+  };
+  function drawWeekly(list, wk) {
+    var W = 1240, P = 64, RP = W - P, i, k, y;
+    var w = weekDef(wk), s = agg(list);
+    var rows = list.slice(0).sort(byDateAsc);
+    var TH = 54, RH = 52;
+    var headH = 330;
+    var H = headH + TH + RH * rows.length + 118 + 120;
+    var o = ncv(W, H), c = o.c;
+
+    c.fillStyle = '#16305e'; c.fillRect(0, 0, W, 12);
+    c.font = '900 26px ' + DOCF;
+    var cw = c.measureText('coupang').width;
+    txt(c, 'coupang', P, 64, 26, 900, '#c2410c');
+    txt(c, '/ RIDE CARE SERVICE STATEMENT', P + cw + 12, 64, 14, 700, '#64748b');
+    txt(c, '12월 긴급출동 서비스내역', P, 118, 44, 900, '#10233f');
+    txt(c, '기간: ' + w.from + ' ~ ' + w.to + '   ·   발행일: ' + todayStr(), P, 154, 18, 700, '#64748b');
+
+    var rx = RP - 78;
+    txt(c, '렉카연대 대형렉카', rx, 64, 23, 900, '#10233f', 'right');
+    txt(c, '사업자번호 133-57-00925  |  대표 목지수', rx, 94, 15.5, 700, '#334155', 'right');
+    txt(c, '대표번호 1599-4984  |  담당 목인수', rx, 118, 15.5, 700, '#334155', 'right');
+    txt(c, '수신  라이드(주) 귀중 (참조: 석호민 부장)', rx, 142, 15.5, 700, '#334155', 'right');
+    c.strokeStyle = '#b91c1c'; c.lineWidth = 2.5;
+    c.beginPath(); c.arc(RP - 36, 86, 34, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.arc(RP - 36, 86, 28, 0, Math.PI * 2); c.stroke();
+    txt(c, '렉카', RP - 36, 81, 12, 900, '#b91c1c', 'center');
+    txt(c, '연대', RP - 36, 97, 12, 900, '#b91c1c', 'center');
+
+    c.strokeStyle = '#10233f'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(P, 180); c.lineTo(RP, 180); c.stroke();
+
+    rrect(c, P, 204, RP - P, 92, 10);
+    c.fillStyle = '#eef4fc'; c.fill();
+    c.strokeStyle = '#cfe0f5'; c.lineWidth = 1.5; c.stroke();
+    txt(c, '총 출동건수', P + 26, 236, 16, 700, '#64748b');
+    txt(c, s.n + '건', P + 26, 274, 28, 900, '#10233f');
+    c.strokeStyle = '#d6e4f7'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(P + 212, 218); c.lineTo(P + 212, 282); c.stroke();
+    txt(c, '청구 합계금액 (VAT 포함)', P + 242, 236, 16, 700, '#64748b');
+    txt(c, '공급가액 ' + won(s.supply) + ' + 부가세 ' + won(s.vat), P + 242, 270, 15, 700, '#475569');
+    txt(c, 'W ' + won(s.total), RP - 26, 276, 34, 900, '#10233f', 'right');
+
+    var cx = [P, P + 58, P + 122, P + 180, P + 396, P + 604, P + 790, RP];
+    y = headH;
+    c.fillStyle = '#16305e'; c.fillRect(P, y, RP - P, TH);
+    var heads = ['No.', '일자', '요일', '차량번호', '품목', '금액 (원)', '특이사항'];
+    var al = ['center', 'center', 'center', 'left', 'left', 'right', 'left'];
+    for (i = 0; i < heads.length; i++) {
+      var wcol = cx[i + 1] - cx[i];
+      var xh = al[i] === 'center' ? cx[i] + wcol / 2 : (al[i] === 'right' ? cx[i + 1] - 18 : cx[i] + 16);
+      txt(c, heads[i], xh, y + TH / 2 + 7, 18, 900, '#ffffff', al[i]);
+    }
+    y += TH;
+
+    /* 같은 날짜끼리 일자·요일 칸을 합친다 */
+    var groups = [], g0 = 0;
+    for (i = 0; i < rows.length; i++) {
+      if (i === rows.length - 1 || String(rows[i + 1].date) !== String(rows[i].date)) {
+        groups.push({ a: g0, b: i, date: rows[i].date });
+        g0 = i + 1;
+      }
+    }
+    var top = y;
+    for (i = 0; i < rows.length; i++) {
+      if (i % 2 === 1) { c.fillStyle = '#f4f8fd'; c.fillRect(P, y, RP - P, RH); }
+      var e = rows[i];
+      txt(c, String(i + 1), cx[0] + (cx[1] - cx[0]) / 2, y + 34, 19, 800, '#10233f', 'center');
+      txtFit(c, e.plate || '-', cx[3] + 16, y + 34, 19, 900, '#10233f', cx[4] - cx[3] - 26);
+      txtFit(c, e.work || '', cx[4] + 16, y + 34, 19, 800, '#10233f', cx[5] - cx[4] - 26);
+      txt(c, won(e.supply), cx[6] - 18, y + 34, 19, 900, '#10233f', 'right');
+      txtFit(c, noteOf(e), cx[6] + 16, y + 34, 15.5, 700, '#1d4ed8', RP - cx[6] - 30);
+      y += RH;
+    }
+    var bot = y;
+    c.strokeStyle = '#cfdcf0'; c.lineWidth = 1;
+    c.strokeRect(P, top, RP - P, bot - top);
+    for (k = 3; k < cx.length - 1; k++) {
+      c.beginPath(); c.moveTo(cx[k], top); c.lineTo(cx[k], bot); c.stroke();
+    }
+    for (i = 0; i < groups.length; i++) {
+      var gy = top + groups[i].a * RH, gh = (groups[i].b - groups[i].a + 1) * RH;
+      if (i > 0) { c.beginPath(); c.moveTo(P, gy); c.lineTo(cx[3], gy); c.stroke(); }
+      txt(c, String(Number(String(groups[i].date).slice(8, 10))), cx[1] + (cx[2] - cx[1]) / 2, gy + gh / 2 + 7, 19, 800, '#10233f', 'center');
+      txt(c, dowOf(groups[i].date), cx[2] + (cx[3] - cx[2]) / 2, gy + gh / 2 + 7, 19, 800, '#10233f', 'center');
+    }
+    c.beginPath(); c.moveTo(cx[1], top); c.lineTo(cx[1], bot); c.stroke();
+    for (k = 1; k <= 2; k++) { c.beginPath(); c.moveTo(P, top); c.lineTo(P, top); c.stroke(); }
+
+    /* 합계 줄 */
+    y = bot + 26;
+    rrect(c, P, y, RP - P, 56, 8);
+    c.fillStyle = '#eef4fc'; c.fill();
+    c.strokeStyle = '#16305e'; c.lineWidth = 2; c.stroke();
+    txt(c, '합  계', P + 26, y + 36, 21, 900, '#10233f');
+    txt(c, '총 ' + s.n + '건', P + 240, y + 36, 20, 800, '#10233f');
+    txt(c, won(s.supply), RP - 132, y + 36, 22, 900, '#10233f', 'right');
+    txt(c, '원 (VAT 별도)', RP - 26, y + 36, 20, 800, '#10233f', 'right');
+
+    c.strokeStyle = '#e2e8f0'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(P, H - 86); c.lineTo(RP, H - 86); c.stroke();
+    txt(c, '렉카연대 대형렉카  ·  전국 24시 대형렉카  ·  긴급출동 1599-4984', P, H - 56, 15, 700, '#94a3b8');
+    txt(c, '1 / 1', RP, H - 56, 15, 700, '#94a3b8', 'right');
+    return o.cv;
+  }
+
+  /* ══ ② 견적서 PNG ══ */
+  function estLines(e) {
+    var sup = Number(e.supply || 0), pct = surPct(e.memo);
+    var base = pct ? Math.round(sup / (1 + pct / 100)) : sup;
+    var sur = sup - base, lines = [];
+    var km = Number(e.km || 0), dist = 0;
+    if (km > 10) { var over = Math.round(km) - 10; dist = over * 3000; if (dist > base) dist = base; }
+    var toll = 0, tm = String(e.memo || '').match(/통행료\s*([\d,]+)/);
+    if (tm) toll = Number(String(tm[1]).replace(/,/g, '')) || 0;
+    if (toll + dist > base) toll = Math.max(0, base - dist);
+    var workAmt = base - dist - toll;
+    if (dist > 0) lines.push({ n: '출동거리', s: Math.round(km) + 'km', q: Math.round(dist / 3000), u: 3000, a: dist });
+    if (toll > 0) lines.push({ n: '통행료(실비)', s: '', q: 1, u: toll, a: toll });
+    lines.push({ n: (e.work || '견인') + ' (현장 출동·작업)', s: e.tons || '', q: 1, u: workAmt, a: workAmt });
+    if (sur > 0) lines.push({ n: '할증', s: pct + '%', q: 1, u: sur, a: sur });
+    return lines;
+  }
+  function drawEstimate(e) {
+    var W = 1240, P = 64, RP = W - P, i;
+    var lines = estLines(e), sup = Number(e.supply || 0);
+    var vat = Math.round(sup * 0.1), tot = sup + vat;
+    var yAmt = 520;
+    var H = 1400;                     /* 내용에 맞춰 아래에서 다시 만든다 */
+    var o = ncv(W, H), c = o.c;
+    var y;
+
+    txt(c, '견 적 서', W / 2, 118, 44, 900, '#0f172a', 'center');
+    txt(c, 'No. ' + (e.estNo || ('D25-' + String(e.id || '').slice(-2))), P, 166, 20, 700, '#334155');
+    c.strokeStyle = '#0f172a'; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(P, 182); c.lineTo(RP, 182); c.stroke();
+
+    /* 받는 곳 */
+    txt(c, (e.plate || '') + '  라이드(주) 귀중', P, 224, 25, 900, '#0f172a');
+    var rows = [
+      ['견 적 일', String(e.date || '').replace(/-/g, '-')],
+      ['납 기 일', ''],
+      ['유 효 일', ''],
+      ['결제조건', ''],
+      ['참 조', '귀사 담당자'],
+      ['전화번호', String(e.contact || '').replace(/^[^0-9]*/, '')],
+      ['이 메 일', '']
+    ];
+    y = 258;
+    for (i = 0; i < rows.length; i++) {
+      txt(c, rows[i][0], P + 10, y, 17, 700, '#334155');
+      txt(c, rows[i][1], P + 130, y, 17, 800, '#0f172a');
+      y += 30;
+    }
+    txt(c, '아래와 같이 견적 합니다.', P, y + 22, 18, 800, '#0f172a');
+    yAmt = Math.max(520, y + 62);
+
+    /* 주는 곳 */
+    var bx = 660, by = 220;
+    txt(c, '렉카연대 대형렉카', bx, by, 24, 900, '#0f172a');
+    c.strokeStyle = '#b91c1c'; c.lineWidth = 2;
+    c.beginPath(); c.arc(RP - 56, by - 8, 32, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.arc(RP - 56, by - 8, 26, 0, Math.PI * 2); c.stroke();
+    txt(c, '렉카', RP - 56, by - 13, 11, 900, '#b91c1c', 'center');
+    txt(c, '연대', RP - 56, by + 2, 11, 900, '#b91c1c', 'center');
+    var info = [
+      ['등 록 번 호', '133-57-00925'],
+      ['대    표', '목지수'],
+      ['업    태', '운송업'],
+      ['종    목', '긴급출동서비스'],
+      ['전화번호', '1599-4984  FAX: 031-405-7207'],
+      ['주    소', '경기도 고양시 일산서구 구산로 105, 2층 (구산동)'],
+      ['담    당', '목인수']
+    ];
+    by = 258;
+    for (i = 0; i < info.length; i++) {
+      txt(c, info[i][0], bx + 6, by, 17, 700, '#334155');
+      txtFit(c, info[i][1], bx + 150, by, 17, 800, '#0f172a', RP - (bx + 150) - 6);
+      by += 30;
+    }
+    txt(c, '(M: 010-8753-4982  E: mokis6440@gmail.com)', bx + 150, by + 4, 15, 700, '#475569');
+
+    /* 견적금액 — 받는 곳·주는 곳 글자가 끝난 바로 아래 */
+    y = yAmt;
+    c.strokeStyle = '#0f172a'; c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(P, y - 40); c.lineTo(RP, y - 40); c.stroke();
+    txt(c, '견적금액', P + 22, y, 18, 800, '#334155');
+    txt(c, '(VAT포함)', P + 22, y + 24, 14, 700, '#64748b');
+    txt(c, '일금 ' + korAmt(tot) + '원정(W' + won(tot) + ')', RP - 22, y + 4, 26, 900, '#0f172a', 'right');
+
+    /* 표 */
+    y += 44;
+    var cx = [P, P + 64, P + 300, P + 470, P + 556, P + 686, P + 856, P + 986, RP];
+    var heads = ['No.', '품 명', '규격', '수량', '단가', '공급가액', '세액', '합계'];
+    c.fillStyle = '#e8eef7'; c.fillRect(P, y, RP - P, 44);
+    for (i = 0; i < heads.length; i++) {
+      var alc = i >= 3 ? 'right' : 'center';
+      var xx = alc === 'right' ? cx[i + 1] - 12 : cx[i] + (cx[i + 1] - cx[i]) / 2;
+      txt(c, heads[i], xx, y + 28, 16, 900, '#0f172a', alc);
+    }
+    y += 44;
+    var vatSum = 0, vatEach = [];
+    for (i = 0; i < lines.length; i++) vatEach.push(Math.round(lines[i].a * 0.1));
+    var sumEach = 0;
+    for (i = 0; i < vatEach.length - 1; i++) sumEach += vatEach[i];
+    vatEach[vatEach.length - 1] = Math.max(0, vat - sumEach);
+    for (i = 0; i < lines.length; i++) {
+      var L = lines[i];
+      c.strokeStyle = '#dbe3ee'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(P, y + 44); c.lineTo(RP, y + 44); c.stroke();
+      txt(c, String(i + 1), cx[0] + (cx[1] - cx[0]) / 2, y + 30, 16, 700, '#0f172a', 'center');
+      txtFit(c, L.n, cx[1] + 10, y + 30, 16, 800, '#0f172a', cx[2] - cx[1] - 20);
+      txtFit(c, L.s, cx[2] + 10, y + 30, 15, 700, '#334155', cx[3] - cx[2] - 16);
+      txt(c, won(L.q), cx[4] - 12, y + 30, 16, 700, '#0f172a', 'right');
+      txt(c, won(L.u), cx[5] - 12, y + 30, 16, 700, '#0f172a', 'right');
+      txt(c, won(L.a), cx[6] - 12, y + 30, 16, 800, '#0f172a', 'right');
+      txt(c, won(vatEach[i]), cx[7] - 12, y + 30, 16, 700, '#334155', 'right');
+      txt(c, won(L.a + vatEach[i]), cx[8] - 12, y + 30, 16, 800, '#0f172a', 'right');
+      vatSum += vatEach[i];
+      y += 44;
+    }
+    c.fillStyle = '#eef4fc'; c.fillRect(P, y, RP - P, 48);
+    c.strokeStyle = '#0f172a'; c.lineWidth = 1.2; c.strokeRect(P, y, RP - P, 48);
+    txt(c, '합계', cx[2] + 10, y + 32, 17, 900, '#0f172a');
+    txt(c, won(sup), cx[6] - 12, y + 32, 17, 900, '#0f172a', 'right');
+    txt(c, won(vatSum), cx[7] - 12, y + 32, 17, 900, '#0f172a', 'right');
+    txt(c, won(sup + vatSum), cx[8] - 12, y + 32, 17, 900, '#0f172a', 'right');
+    y += 48;
+
+    /* 꼬리 — 실제 내용 높이에 맞춰 자른다 */
+    H = y + 300;
+    var cut2 = document.createElement('canvas');
+    cut2.width = W; cut2.height = H;
+    var c2 = cut2.getContext('2d');
+    c2.fillStyle = '#ffffff'; c2.fillRect(0, 0, W, H);
+    try { c2.drawImage(o.cv, 0, 0); } catch (eCut) {}
+    c = c2;
+    var fy = H - 210;
+    c.strokeStyle = '#0f172a'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(P, fy); c.lineTo(RP, fy); c.stroke();
+    txtFit(c, e.loc || ((e.from || '') + (e.to ? ' → ' + e.to : '')), W / 2, fy + 44, 17, 800, '#0f172a', RP - P - 40, 'center');
+    txt(c, e.tons ? e.tons : '', W / 2, fy + 74, 15, 700, '#475569', 'center');
+    if (e.memo) txtFit(c, '※ ' + e.memo, W / 2, fy + 106, 14, 700, '#475569', RP - P - 40, 'center');
+    txt(c, '※ 공급 ' + won(sup) + '원 (VAT ' + won(vat) + '원 별도)', W / 2, fy + 136, 14, 700, '#475569', 'center');
+    txt(c, '렉카연대 대형렉카 · 1599-4984 · 담당 목인수', W / 2, fy + 172, 14, 700, '#94a3b8', 'center');
+    c.beginPath(); c.moveTo(P, fy + 190); c.lineTo(RP, fy + 190); c.stroke();
+    txt(c, '1 / 1', W / 2, fy + 208, 14, 700, '#94a3b8', 'center');
+    return cut2;
+  }
+
+  /* ══ ③ 메세지청구 PNG — 접수 문자를 정리한 장 ══ */
+  function drawMsg(e) {
+    var W = 1240, P = 60, RP = W - P, i;
+    var rows = [
+      ['요청내용', (isTireWork(e.work) ? '긴급출동 · ' : '') + (e.work || '견인')],
+      ['차량번호 / 차종', (e.plate || '-') + (e.tons ? ' / ' + e.tons : '')],
+      ['고객명', String(e.contact || '').replace(/\s*0\d[\d-]*\s*$/, '').trim() || '-'],
+      ['연락처', (String(e.contact || '').match(/0\d[\d-]{7,}/) || [''])[0] || '-'],
+      ['출동지', e.loc || ((e.from || '') + (e.to ? ' → ' + e.to : ''))],
+      ['접수일시', String(e.date || '') + ' ' + String(e.time || '')],
+      ['전달사항', e.memo || '-'],
+      ['담당', e.member || '-']
+    ];
+    var rowH = 62, top = 384;
+    var H = top + rows.length * rowH + 300;
+    var o = ncv(W, H), c = o.c;
+
+    c.fillStyle = '#eef1f6'; c.fillRect(0, 0, W, H);
+    rrect(c, 40, 26, W - 80, H - 52, 26);
+    c.fillStyle = '#ffffff'; c.fill();
+    c.strokeStyle = '#e2e8f0'; c.lineWidth = 1.5; c.stroke();
+
+    var x0 = 132;
+    txt(c, korDate(e.date) + (e.time ? '  ·  관제 ' + String(e.time).slice(0, 5) : ''), x0, 118, 22, 700, '#64748b');
+    txt(c, '[Web발신] [라이드케어] 긴급출동 요청', x0, 172, 28, 900, '#0f172a');
+    txt(c, '긴급출동 진행 부탁드립니다.', x0, 212, 22, 700, '#334155');
+    txt(c, '출동 접수 정보', x0, 292, 26, 900, '#10233f');
+
+    rrect(c, P + 44, top - 36, W - 2 * (P + 44), rows.length * rowH + 28, 16);
+    c.fillStyle = '#f4f7fb'; c.fill();
+    c.strokeStyle = '#e2e8f0'; c.lineWidth = 1; c.stroke();
+    var ly = top - 6;
+    for (i = 0; i < rows.length; i++) {
+      txt(c, rows[i][0], x0, ly + 38, 20, 700, '#64748b');
+      txtFit(c, rows[i][1], x0 + 260, ly + 38, 20, 800, '#0f172a', RP - (x0 + 260) - 40);
+      if (i < rows.length - 1) {
+        c.strokeStyle = '#e6ebf3';
+        c.beginPath(); c.moveTo(x0, ly + rowH - 4); c.lineTo(RP - 60, ly + rowH - 4); c.stroke();
+      }
+      ly += rowH;
+    }
+
+    var by = top + rows.length * rowH + 12;
+    rrect(c, P + 44, by, W - 2 * (P + 44), 150, 14);
+    c.fillStyle = '#fdf2f2'; c.fill();
+    c.strokeStyle = '#fecaca'; c.lineWidth = 1.5; c.stroke();
+    txt(c, '청구금액', x0, by + 46, 21, 700, '#7f1d1d');
+    txt(c, 'W' + won(e.total), x0, by + 112, 44, 900, '#dc2626');
+    txt(c, '(공급가 ' + won(e.supply) + '원 + 부가세 ' + won(e.vat) + '원)', x0 + 380, by + 108, 18, 700, '#b91c1c');
+    txt(c, '※ 접수 문자·현장 확인서 기준으로 정리했습니다.', x0, by + 210, 16, 700, '#94a3b8');
+    txt(c, '렉카연대 대형렉카 · 긴급출동 1599-4984', W - x0, by + 210, 16, 800, '#94a3b8', 'right');
+    return o.cv;
+  }
+
+  /* ══ 서류함 버튼 → PNG ══ */
+  window.adiDoc = function (id, kind) {
+    var a = allEntries(), e = null, i;
+    for (i = 0; i < a.length; i++) if (a[i].id === id) { e = a[i]; break; }
+    if (!e) return false;
+    if (kind === 'inv') { INV.pngId = id; INV.pngSettle = false; return window.adiPng(id, false); }
+    var url = '', cap = '', name = '';
+    try {
+      if (kind === 'est') {
+        url = drawEstimate(e).toDataURL('image/png');
+        cap = '견적서 · ' + (e.plate || '') + ' · ' + mdOf(e.date);
+        name = '견적서_' + (e.plate || '') + '_' + String(e.date || '').replace(/-/g, '') + '.png';
+      } else {
+        url = drawMsg(e).toDataURL('image/png');
+        cap = '메세지청구 · ' + (e.plate || '') + ' · ' + mdOf(e.date);
+        name = '메세지청구_' + (e.plate || '') + '_' + String(e.date || '').replace(/-/g, '') + '.png';
+      }
+    } catch (e0) { url = ''; }
+    if (!url) { try { setToast('이미지를 만들지 못했습니다.'); } catch (e1) {} return false; }
+    pngOpen(url, name, cap, kind);
+    return false;
+  };
 
   /* 바깥에서 쓰는 손잡이 */
   window.rkInv = {
