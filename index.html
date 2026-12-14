@@ -1,7 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v586 (2026-12-14)
+<!-- 렉카연대 24시 고객 앱 — v587 (2026-12-14)
+     · (v587) 화면 수정분만 배포 — 레키(그림·3D·입·눈 좌표·모션)는 v586 그대로 두고 나머지만 반영(#82680)
+       — 메인 TV 전체화면에서 영상이 잘리지 않게 contain(#81975·#81987).
+       — 광고현황 1·2·3·4를 눌러도 창이 닫히지 않고, [📌 선택한 영상 고정] / [🔄 1→2→3→4 순환] 토글(이 폰에 기억).
+       — CCTV 창을 열면 2창 + 지도가 바로 보이고(#82099), 전체화면은 위 [‹ 뒤로가기 · ● LIVE · 탭] 한 줄,
+         영상 바로 아래 [2창/1창] + 조작 줄, 하단 [이전 화면]·시스템 뒤로가기로 나간다(#82165·#82254).
+       — 접기/펼치기가 ● [이름] 펼치기 ↔ ▲ [이름] 접기 표준 칩으로 통일(#82341·#82353), 넓은 안내 박스는 기본 접힘.
+       — 현장 카메라: 상단 아이콘+글씨 한 줄, 기본값 사진 / 자동(만능) / 타임마크 ON / 예약 녹화 접힘(#82411·#82431).
      · (v586) 24시간 도로 CCTV 창을 넓게 쓰기(#80919·#80956·#80971·#80984)
        — 영상 창을 위로, 지도를 그 바로 아래로 바꿨다(예약·24시간 연속 녹화 박스는 지도 아래로 내려
        영상과 지도 사이에 끼는 것 없이 바로 붙어 보인다).
@@ -3394,6 +3401,18 @@
     cursor: zoom-out;
   }
   .tv-frame.tv-expanded .tv-video { object-fit: contain; border-radius: 0; }   /* 잘리지 않고 화면에 꽉 차게 */
+  /* ══ v588(#81975·#81987) — 전체화면에서도 13642행의 `body:not(.chatting) … object-fit:cover` 가
+     명시도로 이겨 영상 양옆이 잘렸다. 확대 상태에서는 무조건 contain 으로 온전히 맞춘다. ══ */
+  body:not(.chatting) .tv-frame.tv-expanded .tv-video,
+  body.tv-mode .tv-frame.tv-expanded .tv-video,
+  .tv-frame.tv-expanded .tv-video {
+    object-fit: contain !important;
+    clip-path: none !important;
+    border-radius: 0 !important;
+    background: #000;
+  }
+  body:not(.chatting) .tv-frame.tv-expanded .tv-video.tv-drama,
+  .tv-frame.tv-expanded .tv-drama .tv-video { object-fit: contain !important; }
   .tv-frame.tv-expanded .tv-play { border-radius: 0; }
   /* v72(#30526) — 크게 보기에서는  닫기 바로 왼쪽으로 비켜서 겹치지 않게 */
   .tv-frame.tv-expanded .tv-snd { right: 56px; top: max(14px, calc(env(safe-area-inset-top, 0px) + 4px)); }
@@ -16204,10 +16223,73 @@
     .mv-grid { gap: 6px; padding: 6px; }
     .mv-tag { font-size: 10.5px; }
   }
-  /* 전체화면(확대) — 영상만 화면 가득, 조작 줄은 아래에 겹쳐 둔다 */
-  .cctv-player.rk-fs { position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column; justify-content: center; gap: 0; padding: 0; background: #000; }
-  .cctv-player.rk-fs .cctv-stage { flex: 1 1 auto; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; cursor: zoom-out; }
+  /* ══ v588(#82165·#82174·#82180·#82204·#82216·#82225·#82254) — CCTV 전체화면 재정리
+     · 상단 탭은 흐름에서 빼서 화면 맨 위 [● LIVE / 도로명 / X] 줄과 같은 높이에 띄우고,
+     · 영상(2창)이 화면을 최대한 채우고, [2창/1창] + 조작 줄은 영상 바로 아래 한 덩어리로 붙인다 */
+  .cctv-player.rk-fs { position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column;
+    justify-content: flex-start; gap: 6px; padding: 0 0 env(safe-area-inset-bottom, 0px); background: #000; }
+  .cctv-player.rk-fs .cctv-tabs {
+    position: absolute; top: max(8px, env(safe-area-inset-top, 0px)); left: 96px; right: 46px;
+    z-index: 30; margin: 0; padding: 0; height: 22px;
+    display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+    background: none; border: none; box-shadow: none; pointer-events: auto;
+  }
+  .cctv-player.rk-fs .cctv-tab {
+    height: 22px; min-height: 0; padding: 0 9px; border-radius: 999px; font-size: 9.5px; font-weight: 900;
+    background: rgba(15, 23, 42, .62); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, .55);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); white-space: nowrap;
+    max-width: 132px; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cctv-player.rk-fs .cctv-tab .rk-ico { width: 10px; height: 10px; }
+  .cctv-player.rk-fs .cctv-tab#cctv-arch-n { display: none; }
+  .cctv-player.rk-fs .cctv-tab.on { background: rgba(2, 132, 199, .9); color: #fff; border-color: rgba(125, 211, 252, .9); }
+  .cctv-player.rk-fs .cctv-duo { order: 1; flex: 1 1 auto; min-height: 0; height: auto; gap: 4px; }
+  .cctv-player.rk-fs .cctv-slot { min-height: 0; flex: 1 1 auto; display: flex; flex-direction: column; }
+  .cctv-player.rk-fs .cctv-slot .cctv-stage { flex: 1 1 auto; }
+  .cctv-player.rk-fs .cctv-stage { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; aspect-ratio: auto;
+    border-radius: 0; cursor: zoom-out; }
+  #cctv-player.cctv-player.rk-fs.duo .cctv-duo .cctv-stage { aspect-ratio: auto !important; }
   .cctv-player.rk-fs .cctv-video { width: 100%; height: 100%; object-fit: contain; }
+  .cctv-player.rk-fs .cctv-duotoggle { order: 2; position: static; margin: 0 auto; padding: 0; }
+  .cctv-player.rk-fs .cctv-tools { order: 3; position: static !important; left: auto !important; right: auto !important;
+    bottom: auto !important; margin: 0; padding: 0 10px 6px; }
+  /* 상단 줄 정리 — 뒤로가기 · ● LIVE · 탭 · X 가 한 줄에 겹치지 않게 */
+  .cctv-player.rk-fs .cctv-badges { left: 92px; right: auto; }
+  .cctv-player.rk-fs #cctv-slot1 .cctv-badges b { display: none; }
+  .cctv-player.rk-fs .cctv-tabs { left: auto; right: 46px; justify-content: flex-end; }
+  .cctv-player.rk-fs .cctv-tab { max-width: 112px; font-size: 9px; padding: 0 8px; }
+  /* 전체화면에서는 영상만 남긴다 — 배지·번호표·녹화 안내판 숨김 */
+  .cctv-player.rk-fs .cctv-slotno,
+  .cctv-player.rk-fs .rk-long,
+  .cctv-player.rk-fs .rk-sched,
+  .cctv-player.rk-fs .cctv-swhint { display: none !important; }
+  /* [회전] — ● LIVE 배지와 겹치지 않게 아래로 내린다 */
+  .cctv-player.rk-fs .cctv-rotbtn {
+    top: auto; bottom: calc(118px + env(safe-area-inset-bottom, 0px)); left: 10px;
+  }
+  /* v588(#82254) 뒤로가기 — 이전 화면으로 나가는 확실한 길 */
+  .cctv-fsback { display: none; }
+  .cctv-player.rk-fs .cctv-fsback {
+    position: absolute; z-index: 31; left: 8px; top: max(6px, env(safe-area-inset-top, 0px));
+    display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 10px 0 7px;
+    border-radius: 999px; border: 1px solid rgba(148, 163, 184, .6);
+    background: rgba(15, 23, 42, .78); color: #fff; font-family: inherit; font-size: 10.5px; font-weight: 900;
+    letter-spacing: -.2px; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    box-shadow: 0 2px 10px rgba(2, 8, 20, .45);
+  }
+  .cctv-player.rk-fs .cctv-fsback:active { transform: scale(.96); }
+  .cctv-player.rk-fs .cctv-fsback b { font-size: 14px; line-height: 1; margin-right: 1px; }
+  /* 가로 모드 — 영상이 화면 높이를 최대한 채우고 하단 줄은 얇게 */
+  @media (orientation: landscape) and (max-height: 560px) {
+    .cctv-player.rk-fs .cctv-tabs { display: none; }
+    .cctv-player.rk-fs .cctv-duo { flex: 1 1 auto; min-height: 0; }
+    .cctv-player.rk-fs .cctv-stage { flex: 1 1 auto; min-height: 0; max-height: none; }
+    .cctv-player.rk-fs .cctv-duotoggle { margin: 0 auto 2px; }
+    .cctv-player.rk-fs .cctv-duotoggle button { height: 20px; font-size: 9.5px; padding: 0 8px; }
+    .cctv-player.rk-fs .cctv-tools { padding: 0 8px 2px; gap: 4px; }
+    .cctv-player.rk-fs .cctv-tool { height: 26px; font-size: 10px; }
+    .cctv-player.rk-fs .cctv-rotbtn { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  }
   /* v558 — 영상 왼쪽 아래 [폰 회전] 버튼: 누르면 전체화면 + 가로 꽉찬 화면, 다시 누르면 세로로 복원 */
   /* v575 — [회전] 탭도 [확대]와 같은 슬림 규격(여백 3·7, 글씨 10, 아이콘 11)으로 모서리에 바짝 */
   .cctv-rotbtn { position: absolute; left: 6px; bottom: 6px; z-index: 3; display: inline-flex; align-items: center; gap: 3px;
@@ -19219,6 +19301,18 @@
   .ad-bnum.on { border-color: #fb923c; background-image: linear-gradient(#fff7ed, #ffedd5); color: #c2410c;
     box-shadow: 0 3px 10px rgba(249, 115, 22, 0.22); }
   .ad-bnum:active { transform: translateY(1px); }
+  /* v588(#82031) — 고정/순환 토글 */
+  .ad-base-pin {
+    display: inline-flex; align-items: center; gap: 5px; align-self: flex-start;
+    margin-top: 8px; padding: 7px 12px; border-radius: 999px;
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+    font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: -.2px; cursor: pointer;
+  }
+  .ad-base-pin b { font-size: 12px; line-height: 1; }
+  .ad-base-pin span { font-size: 9px; font-weight: 800; color: #64748b; }
+  .ad-base-pin.on { border-color: #fdba74; background-image: linear-gradient(#fff7ed, #ffedd5); color: #c2410c; }
+  .ad-base-pin.on span { color: #9a3412; }
+  .ad-base-pin:active { transform: translateY(1px); }
   .ad-cta { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; margin-top: 8px; padding: 12px 10px;
     border: none; border-radius: 12px; cursor: pointer; text-decoration: none; font-family: inherit; font-size: 13.5px; font-weight: 900;
     letter-spacing: -0.4px; color: #fff; background-image: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
@@ -21554,12 +21648,14 @@ function bfgFeedback() {
     <div class="cctv-chips" id="cctv-chips" role="group" aria-label="관심 CCTV 번호 — 누르면 바로 전환, 길게 누르면 삭제"></div>
       </div>
     </div>
-    <div class="cctv-player" id="cctv-player" hidden>
+    <div class="cctv-player" id="cctv-player">
       <!-- v581 — [실시간 보기] / [지난 녹화 영상 검색하기] 두 탭 -->
       <div class="cctv-tabs" id="cctv-tabs" role="tablist" aria-label="CCTV 창 — 실시간 보기 / 지난 녹화 영상 검색">
         <button type="button" class="cctv-tab on" id="cctv-tab-live" role="tab" aria-selected="true" onclick="return rkArchTab(0)"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>실시간 보기</button>
         <button type="button" class="cctv-tab arch" id="cctv-tab-arch" role="tab" aria-selected="false" onclick="return rkArchTab(1)"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg>지난 녹화 영상 검색하기<b id="cctv-arch-n">0</b></button>
       </div>
+      <!-- v588(#82254) 전체화면에서 이전 화면으로 나가는 확실한 뒤로가기 -->
+      <button type="button" class="cctv-fsback" id="cctv-fsback" onclick="rkCctvFsBack(event)" aria-label="전체화면을 닫고 이전 화면으로 돌아가기"><b aria-hidden="true">‹</b>뒤로가기</button>
       <!-- v580 — 기본 2창 동시 보기: [2창 동시 보기] / [1창만 보기] -->
       <div class="cctv-duotoggle" id="cctv-duotoggle" role="group" aria-label="영상 창 수 — 1창만 보기 / 2창 동시 보기">
         <button type="button" id="cctv-duo-on" onclick="return rkCctvDuoSet(true)" aria-pressed="true"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-fleet-map"/></svg>2창 동시 보기</button>
@@ -58774,7 +58870,7 @@ function rkCctvTopPaint(off) {
     btn.setAttribute('title', off ? '검색·관심 CCTV 펼치기' : '검색·관심 CCTV 접기');
   }
   var tx = document.getElementById('cctv-topfold-tx');
-  if (tx) tx.textContent = off ? '검색 · 관심 CCTV 펼치기' : '검색 · 관심 CCTV 접기';
+  if (tx) tx.textContent = off ? '● 검색 · 관심 CCTV 펼치기' : '검색 · 관심 CCTV 접기';
   return true;
 }
 function rkCctvTopSet(off) {
@@ -58792,6 +58888,45 @@ try { window.rkCctvTopFold = rkCctvTopFold; window.rkCctvTopSet = rkCctvTopSet; 
 /* ══ v583(#80179) — CCTV 시트 하단 3단 안내(관심 CCTV·끊기지 않는 시청·연속 분할 녹화) 접기 ═══
    · 안내 카드 오른쪽 위 ×(접기) → 아래 화면이 넓어지고 [상세 사용 안내 펼치기] 칩이 남는다.
    · 한 번 접으면 이 폰에 기억해 다음에 열 때도 접힌 채로 연다. */
+/* ══ v588(#82341) — 접기/펼치기 표준 칩 만들기: ● [이름] 펼치기 ↔ ▲ [이름] 접기 ══ */
+function rkMakeFoldChip(name, isOff, setOff, host, before, id) {
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'rktog-chip';
+  if (id) b.id = id;
+  function paint() {
+    var off = !!isOff();
+    b.innerHTML = off
+      ? '<svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-dot-on"/></svg>' + name + ' 펼치기<span class="rktog-hint">누르면 열림</span>'
+      : '<span class="rktog-up" aria-hidden="true">▲</span>' + name + ' 접기<span class="rktog-hint">누르면 닫힘</span>';
+    b.setAttribute('aria-expanded', off ? 'false' : 'true');
+    b.setAttribute('aria-label', name + (off ? ' 펼치기 — 누르면 내용이 열립니다' : ' 접기 — 누르면 접혀 화면이 넓어집니다'));
+    b.title = name + (off ? ' 펼치기 — 누르면 내용이 열립니다' : ' 접기 — 누르면 접혀 화면이 넓어집니다');
+  }
+  b.onclick = function (ev) {
+    if (ev) { try { ev.preventDefault(); } catch (e0) {} try { ev.stopPropagation(); } catch (e1) {} }
+    setOff(!isOff());
+    paint();
+    return false;
+  };
+  b.__rkPaint = paint;
+  paint();
+  if (before && before.parentNode) before.parentNode.insertBefore(b, before);
+  else if (host) host.appendChild(b);
+  /* v588(#82353) — 처음 보는 사람을 위한 한 줄 안내(화면당 한 번) */
+  try {
+    if (!document.getElementById('rk-foldguide') && b.parentNode) {
+      var g = document.createElement('span');
+      g.id = 'rk-foldguide';
+      g.className = 'rk-foldguide';
+      g.innerHTML = '💡 초록 불빛 <b>● 펼치기</b>를 누르면 내용이 열리고, <b>▲ 접기</b>를 누르면 화면이 넓어집니다.';
+      b.parentNode.insertBefore(g, b.nextSibling);
+    }
+  } catch (eG) {}
+  return b;
+}
+try { window.rkMakeFoldChip = rkMakeFoldChip; } catch (eFC) {}
+
 var RK_TIPFOLD_LS = 'rk-tipfold-v1';
 function rkTipFoldStore() {
   try { var o = JSON.parse(localStorage.getItem(RK_TIPFOLD_LS) || '{}'); return (o && typeof o === 'object' && !(o instanceof Array)) ? o : {}; } catch (e) { return {}; }
@@ -58808,29 +58943,12 @@ function rkCctvTipsFold() {
   wrap.className = 'rk-tipfold';
   host.insertBefore(wrap, tips[0]);
   for (var i = 0; i < tips.length; i++) wrap.appendChild(tips[i]);
-  var x = document.createElement('button');
-  x.type = 'button';
-  x.className = 'rk-subfold-x';
-  x.setAttribute('aria-label', '상세 사용 안내 접기 — 아래 화면을 넓게 씁니다');
-  x.setAttribute('title', '상세 사용 안내 접기');
-  x.innerHTML = '<svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>';
-  x.onclick = function (ev) {
-    if (ev) { try { ev.preventDefault(); } catch (e0) {} try { ev.stopPropagation(); } catch (e1) {} }
-    rkCctvTipsSet(true);
-    return false;
-  };
-  wrap.appendChild(x);
-  var open = document.createElement('button');
-  open.type = 'button';
-  open.className = 'rk-tipfold-open';
-  open.innerHTML = '<svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>상세 사용 안내 펼치기';
-  open.setAttribute('aria-label', '접은 상세 사용 안내 다시 보기');
-  open.onclick = function (ev) {
-    if (ev) { try { ev.preventDefault(); } catch (e2) {} try { ev.stopPropagation(); } catch (e3) {} }
-    rkCctvTipsSet(false);
-    return false;
-  };
-  host.insertBefore(open, wrap.nextSibling);
+  /* v588(#82341) — 표준 칩으로 통일(×·회색 칩 없음). 접힘 상태를 먼저 정한 뒤 칩을 그린다 */
+  if (!('cctv' in rkTipFoldStore())) { try { rkCctvTipsSet(true); } catch (eT0) {} }
+  rkMakeFoldChip('상세 사용 안내',
+    function () { return card.classList.contains('rk-tip-off'); },
+    function (off) { rkCctvTipsSet(off); },
+    host, wrap);
   if (rkTipFoldStore().cctv) card.classList.add('rk-tip-off');
   return true;
 }
@@ -58873,32 +58991,12 @@ function rkCctvRecFold() {
   else first.parentNode.insertBefore(wrap, first);
   if (sched) wrap.appendChild(sched);
   if (long) wrap.appendChild(long);
-  var x = document.createElement('button');
-  x.type = 'button';
-  x.className = 'rk-subfold-x';
-  x.setAttribute('aria-label', '예약 녹화·24시간 연속 녹화 접기');
-  x.setAttribute('title', '예약 녹화·24시간 연속 녹화 접기');
-  x.innerHTML = '<svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>';
-  x.onclick = function (ev) {
-    if (ev) { try { ev.preventDefault(); } catch (e0) {} try { ev.stopPropagation(); } catch (e1) {} }
-    if (rkCctvRecBusy()) { try { setToast('녹화가 진행 중입니다 — [녹화 중지]를 누른 뒤 접어 주세요.'); } catch (e2) {} return false; }
-    rkCctvRecSet(true);
-    return false;
-  };
-  wrap.appendChild(x);
-  var open = document.createElement('button');
-  open.type = 'button';
-  open.className = 'rk-recfold-open';
-  open.id = 'cctv-recbox-open';   /* v586 — 지도 아래로 옮길 때 찾는 이름 */
-  open.innerHTML = '<svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-dot-on"/></svg>예약 · 24시간 연속 녹화 펼치기';
-  open.setAttribute('aria-label', '접은 예약·24시간 연속 녹화 다시 보기');
-  open.onclick = function (ev) {
-    if (ev) { try { ev.preventDefault(); } catch (e3) {} try { ev.stopPropagation(); } catch (e4) {} }
-    rkCctvRecSet(false);
-    return false;
-  };
-  wrap.parentNode.insertBefore(open, wrap.nextSibling);
-  if (rkTipFoldStore().rec) { player.classList.add('rk-rec-off'); wrap.classList.add('rk-rec-off'); }
+  /* v588(#82341) — 표준 칩 하나로 접기/펼치기. 접힘 상태를 먼저 정하고 칩을 그린다 */
+  if (!('rec' in rkTipFoldStore())) { try { rkCctvRecSet(true); } catch (eR0) {} }
+  rkMakeFoldChip('예약 · 24시간 연속 녹화',
+    function () { return player.classList.contains('rk-rec-off'); },
+    function (off) { rkCctvRecSet(off); },
+    wrap.parentNode, wrap.nextSibling, 'cctv-recbox-open');
   try { rkCctvStack(); } catch (eS) {}
   return true;
 }
@@ -58947,31 +59045,14 @@ function rkSubFoldApply(sheet) {
   wrap.className = 'rk-subfold';
   sub.parentNode.insertBefore(wrap, sub);
   wrap.appendChild(sub);
-  var x = document.createElement('button');
-  x.type = 'button';
-  x.className = 'rk-subfold-x';
-  x.setAttribute('aria-label', '이 안내 문구 접기 — 아래 화면을 넓게 씁니다');
-  x.setAttribute('title', '안내 접기');
-  x.innerHTML = '<svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>';
-  x.onclick = function (ev) {
-    if (ev) { try { ev.preventDefault(); } catch (e0) {} try { ev.stopPropagation(); } catch (e1) {} }
-    rkSubFoldSet(sheet, true);
-    return false;
-  };
-  wrap.appendChild(x);
-  var open = document.createElement('button');
-  open.type = 'button';
-  open.className = 'rk-subfold-open';
-  open.innerHTML = '<svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>안내 보기';
-  open.setAttribute('aria-label', '접은 안내 문구 다시 보기');
-  open.onclick = function (ev) {
-    if (ev) { try { ev.preventDefault(); } catch (e2) {} try { ev.stopPropagation(); } catch (e3) {} }
-    rkSubFoldSet(sheet, false);
-    return false;
-  };
-  wrap.parentNode.insertBefore(open, wrap.nextSibling);
   var st = rkSubFoldStore();
   if (st[sheet.id]) card.classList.add('rk-sub-off');
+  else if (sheet.id === 'cctv-guide' || sheet.id === 'cctv-sheet') { try { rkSubFoldSet(sheet, true); } catch (eS0) {} }
+  /* v588(#82341) — 모든 시트의 안내 문구도 같은 표준 칩으로 (상태를 먼저 정하고 칩을 그린다) */
+  rkMakeFoldChip('안내',
+    function () { return card.classList.contains('rk-sub-off'); },
+    function (off) { rkSubFoldSet(sheet, off); },
+    wrap.parentNode, wrap);
   return true;
 }
 function rkSubFoldSet(sheet, off) {
@@ -71268,6 +71349,18 @@ function rkCctvOpen(opts) {
   rkCctvPaint();
   try { rkCctvFavLoad(); } catch (eFv0) {}
   sh.hidden = false;
+  /* v588(#82099) — 창을 열면 영상 두 칸을 즉시 보여 준다. hidden 이 남아 있으면
+     API 응답 전·오류 때 CCTV 창이 통째로 사라져 지도만 덩그러니 보인다. */
+  try {
+    var pl0 = document.getElementById('cctv-player');
+    if (pl0) pl0.hidden = false;
+    if (typeof rkCctvDuoOn === 'function' && rkCctvDuoOn()) { try { rkCctvDuoSet(true, true); } catch (eD0) {} }
+    var dg = document.getElementById('cctv-duo');
+    if (dg) dg.hidden = false;
+    var st1 = document.getElementById('cctv-state'), st2 = document.getElementById('cctv-state2');
+    if (st1 && !st1.textContent) st1.textContent = '연결 중…';
+    if (st2 && !st2.textContent) st2.textContent = '연결 중…';
+  } catch (ePl) {}
   try { rkCmapOpen(); } catch (eMap2) {}   /* v577 — 주변 CCTV 지도(카메라 핀) */
   try { rkCctvQExStart(); } catch (eQx) {}
   try { rkCctvFavRender(); } catch (eFv1) {}
@@ -72210,8 +72303,39 @@ function rkCctvFull(on) {
   var z = document.getElementById('cctv-zoomin'), x = document.getElementById('cctv-fsx');
   if (z) z.hidden = on;
   if (x) x.hidden = !on;
+  /* v588(#82254) — 하단 [전체화면] 버튼이 전체화면에서는 [‹ 이전 화면]으로 바뀐다 */
+  try {
+    var fb = document.getElementById('cctv-full');
+    if (fb) {
+      fb.innerHTML = on
+        ? '<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-collapse"/></svg>이전 화면'
+        : '<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>전체화면';
+      fb.setAttribute('aria-label', on ? '전체화면을 닫고 이전 화면으로 돌아가기' : '영상 전체화면으로 보기');
+    }
+  } catch (eFB) {}
+  /* 안드로이드 뒤로가기(시스템)로도 안전하게 닫히도록 히스토리 한 칸 */
+  try {
+    if (on && !rkCctv.__fsHist) { rkCctv.__fsHist = 1; history.pushState({ rkCctvFs: 1 }, ''); }
+    if (!on && rkCctv.__fsHist) { rkCctv.__fsHist = 0; }
+  } catch (eH) {}
   return false;
 }
+/* v588(#82254) — 전체화면에서 뒤로가기: 상단 버튼·하단 버튼·시스템 뒤로가기 모두 같은 길 */
+function rkCctvFsBack(ev) {
+  if (ev) { try { ev.preventDefault(); } catch (e0) {} try { ev.stopPropagation(); } catch (e1) {} }
+  try { rkCctvFull(false); } catch (e2) {}
+  try { setToast('이전 화면으로 돌아왔습니다.'); } catch (e3) {}
+  return false;
+}
+try { window.rkCctvFsBack = rkCctvFsBack; } catch (eFB2) {}
+try {
+  window.addEventListener('popstate', function () {
+    try {
+      var p = document.getElementById('cctv-player');
+      if (p && p.classList.contains('rk-fs')) { rkCctv.__fsHist = 0; rkCctvFull(false); }
+    } catch (e0) {}
+  });
+} catch (ePop) {}
 /* X 닫기·시스템 뒤로가기로 전체화면이 풀리면 세로 화면으로 되돌린다 */
 try {
   document.addEventListener('fullscreenchange', function () {
@@ -75179,6 +75303,7 @@ function rkAdBasePaint() {
   var cnt = document.getElementById('tv-count');
   if (cnt) cnt.textContent = (n || 1) + ' / ' + all;
   var bs = document.querySelectorAll('#ad-base-strip .ad-bnum');
+  try { rkAdBasePinPaint(); } catch (ePin0) {}
   for (var i = 0; i < bs.length; i++) {
     bs[i].classList.toggle('on', String(bs[i].getAttribute('data-ord')) === String(n));
     bs[i].setAttribute('aria-pressed', String(bs[i].getAttribute('data-ord')) === String(n) ? 'true' : 'false');
@@ -75333,6 +75458,7 @@ function rkAdBaseCardHtml() {
     + '<span class="ad-sub">' + RK_ICO_TAG + rkAdEsc(RK_AD_BASE.kind) + ' · ' + RK_ICO_TEL + rkAdEsc(RK_AD_BASE.tel) + '</span>'
     + '<span class="ad-desc">번호를 누르면 맨 위 영상이 바로 바뀝니다. 영상 위 <b>‹ ›</b> 를 누르거나 좌우로 쓱 밀어도 됩니다.</span>'
     + '<span class="ad-base-strip" id="ad-base-strip">' + btns + '</span>'
+    + '<button type="button" class="ad-base-pin" id="ad-base-pin" onclick="event.stopPropagation(); return rkAdBasePinToggle()" aria-pressed="false"><b aria-hidden="true">🔄</b>1→2→3→4 순환 중<span>누르면 지금 영상 고정</span></button>'
     + '<span class="ad-row2"><a class="ad-tel" href="tel:15994984" onclick="event.stopPropagation();" aria-label="렉카연대 1599-4984 전화">' + rkIcoUse('i-phone', 13, '') + '전화</a>'
     + '<span class="ad-play" style="pointer-events:none;">▶ 1·2·3·4 로 영상 바꾸기</span></span>'
     + '<button type="button" class="ad-adm-set" onclick="event.stopPropagation(); return rkAdAdminVideo()" aria-label="관리자 영상 설정 — 기본영상 4번 교체와 첫 화면 시작영상 지정(관리자 4984 인증)">'
@@ -75469,10 +75595,11 @@ function rkBasePick(n, quiet) {
   if (!b) return false;
   /* v546 — 사용자가 직접 고르면(quiet 아님) 소리 켬, 자동 이어짐(quiet)은 무음 유지 */
   rkAd.sound = quiet ? 0 : 1;
-  try { if (!document.getElementById('ad-sheet').hidden) closeAdSheet(); } catch (eCl) {}
+  /* v588(#82031) — 번호를 누를 때마다 광고현황 창을 닫아 메인으로 튕기게 하던 줄을 없앴다 */
   if (!b.video) { rkAd.baseN = 1; try { rkAdReset(true); } catch (e0) {} }
   else { try { if (rkAdPlay(b)) rkAd.baseN = n; } catch (e1) {} }
   try { rkAdBasePaint(); } catch (e2) {}
+  try { if (rkAdBasePin()) localStorage.setItem(RK_AD_PIN_KEY + '_n', String(parseInt(rkAd.baseN, 10) || n)); } catch (eP1) {}
   if (!quiet) {
     try { setToast('▶ 기본영상 ' + n + ' / ' + RK_AD_BASES.length + ' — ' + b.name); } catch (e3) {}
   }
@@ -75481,12 +75608,59 @@ function rkBasePick(n, quiet) {
 function rkBaseStep(d) {
   var all = RK_AD_BASES.length || 1;
   var n = parseInt(rkAd.baseN, 10) || 0;
+  /* v588(#82031) — 고정(📌) 중이면 다른 번호로 넘어가지 않고 그 영상만 반복 */
+  try { if (rkAdBasePin()) { var pin = rkAdBasePinN(); if (pin) return rkBasePick(pin, true); } } catch (eP0) {}
   if (n < 1) return rkBasePick(1);          /* 업체 광고를 보던 중이면 기본영상 1번부터 */
   n += (d > 0 ? 1 : -1);
   if (n < 1) n = all;
   if (n > all) n = 1;
   return rkBasePick(n);
 }
+/* ══ v588(#82031) — [📌 선택한 영상 고정] / [🔄 1→2→3→4 순환] ══ */
+var RK_AD_PIN_KEY = 'rk_ad_base_pin';
+function rkAdBasePin() {
+  try { return localStorage.getItem(RK_AD_PIN_KEY) === '1'; } catch (e) { return false; }
+}
+function rkAdBasePinN() {
+  try { return parseInt(localStorage.getItem(RK_AD_PIN_KEY + '_n') || '0', 10) || 0; } catch (e) { return 0; }
+}
+function rkAdBasePinPaint() {
+  var b = document.getElementById('ad-base-pin');
+  if (!b) return false;
+  var on = rkAdBasePin();
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.innerHTML = on
+    ? '<b aria-hidden="true">📌</b>선택한 영상 고정 중<span>누르면 1→2→3→4 순환</span>'
+    : '<b aria-hidden="true">🔄</b>1→2→3→4 순환 중<span>누르면 지금 영상 고정</span>';
+  return true;
+}
+function rkAdBasePinToggle() {
+  var on = !rkAdBasePin();
+  try {
+    if (on) {
+      var n = parseInt(rkAd.baseN, 10) || parseInt(rkAdBasePinN(), 10) || 1;
+      localStorage.setItem(RK_AD_PIN_KEY, '1');
+      localStorage.setItem(RK_AD_PIN_KEY + '_n', String(n));
+      try { setToast('📌 기본영상 ' + n + '번 고정 — 이 영상만 반복 재생합니다.'); } catch (e0) {}
+    } else {
+      localStorage.removeItem(RK_AD_PIN_KEY);
+      localStorage.removeItem(RK_AD_PIN_KEY + '_n');
+      try { setToast('🔄 1→2→3→4 순환 — 차례로 넘어갑니다.'); } catch (e1) {}
+    }
+  } catch (e2) {}
+  try { rkAdBasePinPaint(); } catch (e3) {}
+  return false;
+}
+window.rkAdBasePinToggle = rkAdBasePinToggle;
+window.rkAdBasePinPaint = rkAdBasePinPaint;
+/* 처음 열 때도 고정 상태를 적용 */
+try {
+  document.addEventListener('DOMContentLoaded', function () {
+    try { rkAdBasePinPaint(); } catch (e0) {}
+    try { if (rkAdBasePin()) { var n = rkAdBasePinN(); if (n) setTimeout(function () { try { rkBasePick(n, true); } catch (e1) {} }, 900); } } catch (e2) {}
+  });
+} catch (ePin) {}
 /* ══════════════════════════════════════════════════════════════════════
    v546 — 광고 노출 설계
    · 지역: 읍·면·동(1순위) → 시·군·구(2순위) → 시·도(3순위) → 전국(4순위)
@@ -81521,6 +81695,8 @@ function rkCctvDuoSet(on, silent) {
     return false;
   }
   var it = rkCctvItem2();
+  var s2a = document.getElementById('cctv-slot2');
+  if (s2a) s2a.hidden = false;   /* v588(#82099) — 목록이 오기 전에도 2번 창 자리를 먼저 보여 준다 */
   if (it && (!rkCctv.sel2 || rkCctv.sel2.name !== it.name)) rkCctvPlay2(it);
   else {
     var s2 = document.getElementById('cctv-slot2');
@@ -84678,6 +84854,30 @@ if (typeof _tipSend === 'function') {
   #cctv-list .cctv-row.second .cctv-row-t b { color: #075985; }
   #cctv-list .cctv-row.second .cctv-row-go { background: #075985; }
 
+  /* ══ v588(#82341) — 접기/펼치기 표준 칩: ● 초록 형광점 + [이름] 펼치기 ↔ ▲ [이름] 접기 ══ */
+  .rktog-chip {
+    display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
+    margin: 2px 0 6px; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d;
+    font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: -.2px;
+    cursor: pointer; box-shadow: 0 1px 6px rgba(21, 128, 61, .12);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .rktog-chip .rk-ico { width: 11px; height: 11px; color: #22c55e; }
+  .rktog-chip .rktog-up { font-size: 9px; line-height: 1; color: #16a34a; }
+  .rktog-chip .rktog-hint { font-size: 9px; font-weight: 800; color: #64748b; letter-spacing: -.2px; }
+  /* v588(#82353) — 처음 보는 사람도 바로 알게 하는 한 줄 설명 */
+  .rk-foldguide {
+    display: block; margin: 0 0 6px; padding: 6px 10px; border-radius: 10px;
+    background: #f8fafc; border: 1px dashed #cbd5e1; color: #475569;
+    font-family: inherit; font-size: 10.5px; font-weight: 700; line-height: 1.55; letter-spacing: -.2px;
+  }
+  .rk-foldguide b { color: #15803d; font-weight: 900; }
+  .rktog-chip:active { transform: scale(.97); }
+  .rktog-chip[aria-expanded="true"] { border-color: #e2e8f0; background: #f8fafc; color: #334155; }
+  /* 예전 × · 회색 칩은 표준 칩으로 바뀌었으니 숨긴다 */
+  .rk-subfold-x, .rk-subfold-open, .rk-tipfold-open, .rk-recfold-open { display: none !important; }
+
   /* ══ v583(#80179) — CCTV 하단 상세 안내 3단 접기(×) · [상세 사용 안내 펼치기] ══ */
   .rk-tipfold { position: relative; padding-top: 2px; }
   .rk-tipfold .rk-subfold-x { top: 0; right: 0; }
@@ -84897,5 +85097,74 @@ if (typeof _tipSend === 'function') {
   #cctv-sheet .cctv-map { height: 320px; }
 }
 </style>
+<style>
+/* ══ v588(#82411·#82422·#82431) — 현장 카메라: 상단 한 줄 · 예약 녹화 접기 · 기본값 고정 ══ */
+#cam-sheet .cam-title { flex: 0 0 auto; white-space: nowrap; overflow: visible; letter-spacing: -.4px; font-size: 12.5px; margin-left: 10px; }
+#cam-sheet .cam-head { padding-left: 6px; }
+#cam-sheet .cam-tab, #cam-sheet .cam-mode {
+  display: inline-flex !important; flex-direction: row !important; white-space: nowrap; align-items: center; gap: 4px;
+  font-family: inherit; font-weight: 800; letter-spacing: -.3px; border-radius: 999px;
+  line-height: 1.15; flex: 0 0 auto;
+}
+#cam-sheet .cam-mode { padding: 6px 10px; }
+#cam-sheet .cam-head { gap: 5px; flex-wrap: wrap; overflow: visible; }
+#cam-sheet .cam-modes { padding: 1px 10px 7px; }
+/* 예약 녹화 접힘 — 남는 세로 공간은 뷰파인더가 차지 */
+#cam-sheet .cam-card.rk-camfold #cam-sched { display: none !important; }
+#cam-sheet .cam-card.rk-camfold .cam-stage { flex: 1 1 auto; min-height: 0; }
+#cam-sheet .rk-camfold .rktog-chip { margin: 6px 10px 8px; }
+</style>
+<script>
+/* ══ v588(#82411·#82431) — 카메라 기본값 고정 + 예약 녹화 접기(처음부터 시원하게) ══ */
+(function () {
+  function camCard() { return document.querySelector('#cam-sheet .cam-card'); }
+  function schedFolded() { try { return localStorage.getItem('rk_cam_sched_fold') !== '0'; } catch (e) { return true; } }
+  function setFolded(off) {
+    var card = camCard(); if (!card) return;
+    card.classList.toggle('rk-camfold', !!off);
+    try { localStorage.setItem('rk_cam_sched_fold', off ? '1' : '0'); } catch (e) {}
+  }
+  function buildChip() {
+    var card = camCard(); if (!card || card.__rkCamChip) return;
+    var sched = document.getElementById('cam-sched'); if (!sched) return;
+    card.__rkCamChip = 1;
+    if (!window.rkMakeFoldChip) return;
+    var before = sched;
+    var chip = rkMakeFoldChip('예약 녹화',
+      function () { return !!(camCard() && camCard().classList.contains('rk-camfold')); },
+      function (off) { setFolded(off); },
+      card, before);
+    setFolded(schedFolded());
+    try { chip.__rkPaint(); } catch (e) {}
+  }
+  function initCam() {
+    try {
+      /* ① 기본값 — 사진 모드 · 자동(만능) · 타임마크 ON */
+      if (document.getElementById('cam-tab-video') && document.getElementById('cam-tab-video').classList.contains('on')) {
+        try { rkCamMode('photo'); } catch (e0) {}
+      }
+      var modes = document.querySelectorAll('#cam-modes .cam-mode');
+      for (var i = 0; i < modes.length; i++) {
+        var on = modes[i].classList.contains('on');
+        var isAuto = String(modes[i].getAttribute('data-p') || '') === '';
+        if (isAuto && !on) { try { rkCamSetPurpose(''); } catch (e1) {} break; }
+        if (!isAuto && on) { try { rkCamSetPurpose(''); } catch (e2) {} break; }
+      }
+      var wm = document.getElementById('cam-wm-btn');
+      if (wm && !wm.classList.contains('on')) { try { wmToggle(); } catch (e3) {} }
+      /* ② 예약 녹화는 처음부터 접힘 */
+      buildChip();
+      setFolded(schedFolded());
+    } catch (e) {}
+  }
+  var orig = window.rkCamOpen;
+  window.rkCamOpen = function () {
+    var r = orig ? orig.apply(this, arguments) : undefined;
+    setTimeout(initCam, 80);
+    return r;
+  };
+  try { document.addEventListener('DOMContentLoaded', function () { setTimeout(function () { try { buildChip(); } catch (e) {} }, 1200); }); } catch (e) {}
+})();
+</script>
 </body>
 </html>
