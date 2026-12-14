@@ -79883,9 +79883,12 @@ try {
   #rk-vs .vs-mouth i {
     position: absolute; inset: 0; display: block;
     transform-origin: 50% 4%;
-    border-radius: 46% 46% 48% 48% / 34% 34% 62% 62%;
-    background-image: linear-gradient(180deg, #3f8de8 0%, #3576d5 34%, #2d64c2 66%, #2a4e92 100%);
-    box-shadow: inset 0 -4px 7px rgba(10, 28, 60, .42), 0 1px 2px rgba(10, 28, 60, .22);
+    border-radius: 46% 46% 48% 48% / 26% 26% 68% 68%;
+    /* v582 — 파란 얼룩 대신 진짜 입: 위쪽 흰 이 → 어두운 입 안 → 아래 붉은 혀 */
+    background-image:
+      radial-gradient(ellipse 58% 42% at 50% 98%, #b8505a 0%, #a33c47 58%, rgba(163, 60, 71, 0) 82%),
+      linear-gradient(180deg, #fdfeff 0%, #f7fbff 12%, #2b1b28 15%, #1a1020 62%, #251427 100%);
+    box-shadow: inset 0 3px 5px rgba(255, 255, 255, .55), inset 0 -5px 8px rgba(10, 6, 18, .5), 0 1px 2px rgba(10, 28, 60, .22);
     transform: scaleY(.9);
     animation: vsLipSync .42s linear infinite;
     will-change: transform;
@@ -80195,7 +80198,7 @@ try {
 var RK_VS_FACE = {
   greet:  { w: 480, h: 373, eye: [[167, 121.5, 36, 37], [215.5, 107.5, 39, 41]], mouth: null },
   listen: { w: 478, h: 446, eye: [[182, 111.5, 60, 62], [252.5, 101.5, 59, 63]], mouth: null },
-  talk:   { w: 473, h: 480, eye: [[190, 119.5, 54, 55], [250, 134, 52, 54]], mouth: [167, 221, 115, 56] }
+  talk:   { w: 473, h: 480, eye: [[190, 119.5, 54, 55], [250, 134, 52, 54]], mouth: [176, 224, 96, 54] }
 };
 function rkVsFaceKey(st) {
   return (st === 'listen' || st === 'hear') ? 'listen' : ((st === 'answer' || st === 'speak') ? 'talk' : 'greet');
