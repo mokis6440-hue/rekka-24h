@@ -58688,6 +58688,13 @@ try { if (document.readyState === 'loading') document.addEventListener('DOMConte
       box.classList.add('cctv-stuck');
       try { rkCctvTipsFold(); } catch (eT) {}
       try { rkCctvRecFold(); } catch (eR2) {}
+      /* 목록이 화면에 올라온 뒤 2번째 칸 강조 — 처음 열 때도 바로 칠해진다 */
+      try {
+        var lst0 = document.getElementById('cctv-list');
+        if (lst0 && !lst0.__rkSecond) { lst0.__rkSecond = 1; lst0.addEventListener('scroll', rkCctvListMarkSoon, { passive: true }); }
+        setTimeout(function () { try { rkCctvListMarkSoon(); } catch (e1) {} }, 80);
+        setTimeout(function () { try { rkCctvListMarkSoon(); } catch (e2) {} }, 420);
+      } catch (e3) {}
     } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rkCctvArrange);
