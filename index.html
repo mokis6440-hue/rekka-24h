@@ -1,7 +1,17 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v590 (2026-12-14)
+<!-- 렉카연대 24시 고객 앱 — v591 (2026-12-14)
+     · 목인수 님 지시(#85306·#85345·#85382·#85384·#85498) 반영
+       — ① (#85306·#85345) 홈 TV 영상 왼쪽에 반투명 어두운 네모 박스·세로 테두리가 남아 이중분할처럼 보이던 문제 —
+         눈·비 레이어(#tv-wx)가 날씨 알약(.tv-wx) 클래스를 함께 물려받은 것이 원인. 클래스를 tv-wx-stage 로 바꾸고
+         테두리·배경·그림자·최대폭·안쪽 여백을 모두 걷어 100% 영상 위에 눈·비만 그린다.
+         확대하지 않은 기본 TV 화면 왼쪽 위에 남아 있던 닫기(×)도 확대 상태에서만 보이게 했다.
+       — ② (#85382·#85384) 레키 대화방 음성인식이 숨소리·잡음만 듣고 벵골어 「দেখিয়া।」 같은 제3외국어로
+         환각 전사해 [나] 말풍선에 띄우던 문제 — 한글이 없고 특수 외국어 문자만 있는 전사는 빈 값으로 버리고
+         자막·말풍선·응답을 모두 취소한다(5개국어 통역 창이 열려 있을 때는 그대로).
+       — ③ (#85498) 레키 바퀴 밑에 혼자 떠 있던 [● 레키 안내 펼치기] 를 흰 채팅창(#vs-ans) 안쪽 상단으로 옮겨
+         오른쪽 [레키] 배지 옆에 나란히 두고, 문구는 [● 안내 펼치기] / [▲ 안내 접기] 로 바꿨다.
      · (v590) 목인수 님 지시(#85253·#85258·#85271)
        — ① 3D 레키 말하기 루프를 '하마 입' 클립으로 교체(입을 크게 벌려 흰 이빨·혀가 보이는 말하기).
          `work/rekki-3d-loops/rekki-3d-speaking-wide.webm` → `assets/rekki-3d-speaking.webm`(512×380 알파 VP9).
@@ -17143,8 +17153,11 @@
              autoplay muted playsinline preload="auto" tabindex="-1"
              aria-label="렉카연대 대형렉카 엑시언트 앞사바리 — 봄·여름·가을·겨울과 날씨가 이어지는 영상(소리 없이 재생)"></video>
       <video class="tv-video" id="tv-vid-b" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
-      <!-- v589 — 실시간 지역 날씨 눈·비는 이 TV 영상 안쪽에만 그린다(영상 위·조작 버튼 아래 레이어) -->
-      <div class="rk-sky tv-wx" id="tv-wx" aria-hidden="true"></div>
+      <!-- v589 — 실시간 지역 날씨 눈·비는 이 TV 영상 안쪽에만 그린다(영상 위·조작 버튼 아래 레이어)
+           v591(#85306·#85345) — 클래스 이름을 tv-wx → tv-wx-stage 로 바꿨다.
+           예전에는 날씨 알약(#wx-chip)용 `.tv-wx` 규칙(테두리·반투명 어두운 배경·max-width)까지
+           함께 물려받아, TV 왼쪽에 어두운 네모 박스와 세로 선이 남아 이중분할처럼 보였다. -->
+      <div class="rk-sky tv-wx-stage" id="tv-wx" aria-hidden="true"></div>
       <!-- v73(#30883) —  쌍라이트(상향등) 번쩍: 영상 속 전조등 자리에 밝은 빔을 얹는다 -->
       <div class="tv-beam" id="tv-beam" aria-hidden="true"><i class="bg-l"></i><i class="bg-r"></i><span class="bg-wash"></span></div>
       <!-- v74(#31040)  항시 비상등 — 트럭을 따라가며 주황 램프 5개가 계속 깜빡인다(첫 램프에 번짐 b) -->
@@ -35282,8 +35295,31 @@ function rkRtCapTake() {
   rkRtCap = null;
   return t.slice(0, 700);
 }
+/* ══ v591(#85382·#85384) — 마이크 잡음이 제3외국어로 '환각 전사'되는 것을 막는다 ══
+   마이크에 숨소리·TV 소리만 들어와도 OpenAI Realtime 전사기가 벵골어 「দেখিয়া।」 같은 문장을
+   지어내고, 그것이 레키 한국어 대화방의 [나] 말풍선에 그대로 떴다.
+   한국어·영어·숫자·문장부호·이모지가 아닌 특수 외국어 문자(벵골어·데바나가리·아랍어·키릴·태국어·
+   타밀·구자라트·칸나다·말라얄람·미얀마·티베트 등)가 들어 있고 한글이 한 자도 없는 전사는 잡음으로 본다.
+   5개국어 통역 창(외국인 집중 모드)이 열려 있을 때는 그대로 둔다 — 정상 외국어 발화이기 때문. */
+var RK_HALLUC_SCRIPT = /[\u0400-\u04FF\u0530-\u058F\u0590-\u05FF\u0600-\u06FF\u0700-\u074F\u0750-\u077F\u0780-\u07BF\u08A0-\u08FF\u0900-\u097F\u0980-\u09FF\u0A00-\u0A7F\u0A80-\u0AFF\u0B00-\u0B7F\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F\u0D80-\u0DFF\u0E00-\u0E7F\u0E80-\u0EFF\u0F00-\u0FFF\u1000-\u109F\u10A0-\u10FF\u1200-\u137F\u1780-\u17FF\u1800-\u18AF\uAA60-\uAA7F]/;
+function rkTrInterpretOn() {
+  try { if (document.body && document.body.classList.contains('tr-open')) return true; } catch (e0) {}
+  try { var sh = document.getElementById('tr-sheet'); if (sh && !sh.hidden) return true; } catch (e1) {}
+  return false;
+}
+function rkRtForeignHalluc(t) {
+  var s = String(t == null ? '' : t);
+  if (!s) return false;
+  if (!RK_HALLUC_SCRIPT.test(s)) return false;   /* 특수 외국어 문자 없음 — 한국어·영어·중국어·일본어·베트남어·숫자 */
+  if (/[가-힣]/.test(s)) return false;           /* 한글이 섞여 있으면 한국어 발화 */
+  if (rkTrInterpretOn()) return false;           /* 5개국어 통역 창이 열려 있으면 그대로 */
+  return true;
+}
+try { window.rkRtForeignHalluc = rkRtForeignHalluc; } catch (eFH) {}
 /* 음성 인식이 자주 틀리는 렉카 현장 용어를 자막·앱 실행 전에 바로잡는다 */
 function rkRtFixHeard(s) {
+  /* v591(#85382·#85384) — 잡음이 만든 제3외국어 환각 전사는 빈 문자열로 버린다(자막·말풍선 0) */
+  if (rkRtForeignHalluc(s)) return '';
   s = String(s || '')
     .replace(/([가-힣0-9.]+)\s+\1(\s+\1)*/g, '$1')
     .replace(/(견인|구난|요금|비용|출동|윈치|크레인|특장차|위험물)\1+/g, '$1')
@@ -36490,6 +36526,13 @@ function rkRtStart() {
             } else if (m.type === 'conversation.item.input_audio_transcription.delta' && m.delta) {
               /* v538(#66730) — 서버 전사 프롬프트가 새어 나온 문장은 자막에도 적지 않는다 */
               curUserText += String(m.delta);
+              /* v591(#85382·#85384) — 잡음이 벵골어·아랍어 같은 제3외국어로 환각 전사되면 자막·말풍선에 절대 띄우지 않는다 */
+              if (rkRtForeignHalluc(curUserText)) {
+                window._rkForeignDrop = 1; curUserText = '';
+                try { rkRtSubClear(); } catch (eFD0) {}
+                try { if (window.rkVsHeard) window.rkVsHeard(''); } catch (eFD1) {}
+                return;
+              }
               if (RK_RT_LEAK.test(curUserText)) {
                 window._rkLeakDrop = true; curUserText = '';
                 try { rkRtSubClear(); } catch (eLk1) {}
@@ -36516,6 +36559,13 @@ function rkRtStart() {
             } else if (m.type === 'conversation.item.input_audio_transcription.completed' && m.transcript) {
               rkRtSpeakingNow = false; curUserText = '';
               window._rkQuickFired = 0;            /* v552 — 다음 말에서도 "전화" 즉시 실행이 된다 */
+              /* v591(#85382·#85384) — 숨소리·잡음이 제3외국어로 환각 전사된 것은 고객 말이 아니다.
+                 자막·말풍선을 남기지 않고, 레키가 혼자 대답하지 않게 응답까지 취소한다. */
+              if (window._rkForeignDrop || rkRtForeignHalluc(m.transcript)) {
+                window._rkForeignDrop = 0;
+                try { rkRtNoiseCancel(dc); } catch (eFD2) {}
+                return;
+              }
               /* v538(#66730) — Whisper 전사 프롬프트 누출 문장은 고객 말이 아니다 — 말풍선으로 절대 띄우지 않는다 */
               if (window._rkLeakDrop || RK_RT_LEAK.test(String(m.transcript || ''))) {
                 window._rkLeakDrop = false;
@@ -59024,6 +59074,42 @@ function rkMakeFoldChip(name, isOff, setOff, host, before, id) {
 }
 try { window.rkMakeFoldChip = rkMakeFoldChip; } catch (eFC) {}
 
+/* ══ v591(#85498) — 흰 자막 박스(#vs-ans) 상단 머리줄([● 안내 펼치기] + [레키] 배지) 보존 ══
+   자막을 다시 그릴 때 ul.innerHTML 을 통째로 갈아 끼우면 그 안의 접기 칩(#vs-hifold)까지 사라진다.
+   머리줄 노드를 잠시 떼어 두었다가 첫 자식으로 다시 꽂아, 칩과 누름 동작이 그대로 살아 있게 한다. */
+function rkAnsHead() {
+  return document.getElementById('vs-ans-head');
+}
+function rkAnsSetHtml(ul, html) {
+  if (!ul) return;
+  var head = rkAnsHead();
+  if (!head) { head = rkAnsHeadMake(ul); }
+  if (!head) { ul.innerHTML = String(html == null ? '' : html); return; }
+  if (head.parentNode !== ul) {
+    ul.innerHTML = String(html == null ? '' : html);
+    try { ul.insertBefore(head, ul.firstChild); } catch (e1) { ul.appendChild(head); }
+    return;
+  }
+  /* v591 — 머리줄 노드는 그대로 두고(포커스·누름 동작 유지) 그 뒤의 자막만 갈아 끼운다.
+     레키가 읽는 동안 자막을 한 글자씩 다시 그리는 층이 1초에 수십 번 부르므로 이 방식이 가볍다. */
+  var tmp = document.createElement('div');
+  tmp.innerHTML = String(html == null ? '' : html);
+  while (head.nextSibling) { try { ul.removeChild(head.nextSibling); } catch (e2) { break; } }
+  while (tmp.firstChild) { ul.appendChild(tmp.firstChild); }
+}
+/* v591 — 머리줄이 통째로 사라졌을 때(다른 스크립트가 갈아 끼운 경우) 새로 만들고 접기 층을 다시 그린다 */
+function rkAnsHeadMake(ul) {
+  try {
+    var head = document.createElement('li');
+    head.className = 'vs-ans-head'; head.id = 'vs-ans-head';
+    head.innerHTML = '<div class="vs-hifold" id="vs-hifold"></div><span class="vs-ans-badge" aria-hidden="true">레키</span>';
+    if (ul) ul.insertBefore(head, ul.firstChild);
+    if (typeof window.rkVsFoldBuild === 'function') window.rkVsFoldBuild();
+    return head;
+  } catch (e2) { return null; }
+}
+try { window.rkAnsSetHtml = rkAnsSetHtml; } catch (eAH) {}
+
 var RK_TIPFOLD_LS = 'rk-tipfold-v1';
 function rkTipFoldStore() {
   try { var o = JSON.parse(localStorage.getItem(RK_TIPFOLD_LS) || '{}'); return (o && typeof o === 'object' && !(o instanceof Array)) ? o : {}; } catch (e) { return {}; }
@@ -78502,8 +78588,8 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
       <button type="button" class="vs-mode on" id="vs-mode-daily" data-m="daily" data-on="1" aria-pressed="true" style="display:none" onclick="rkVsModePick('daily')"><span class="dot" aria-hidden="true"></span><span>생활 모드</span></button>
       <button type="button" class="vs-mode" id="vs-mode-tow" data-m="tow" data-on="0" aria-pressed="false" style="display:none" onclick="rkVsModePick('tow')"><span class="dot" aria-hidden="true"></span><span>견인 모드</span></button>
     </div>
-    <!-- v582 — 모드별 환영·대기 안내(생활 모드 / 견인 모드 완전 분리 · 모드를 바꾸면 즉시 교체) -->
-    <div class="vs-hifold" id="vs-hifold"></div>
+    <!-- v582 — 모드별 환영·대기 안내(생활 모드 / 견인 모드 완전 분리 · 모드를 바꾸면 즉시 교체)
+         v591(#85498) — 접기 칩이 들어 있던 #vs-hifold 는 흰 자막 박스(#vs-ans) 안쪽 상단 머리줄로 옮겼다 -->
     <div class="vs-hi" id="vs-hi" data-m="daily">
       <b><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg><span id="vs-hi-ttl">레키</span></b>
       <span class="vs-hi-sub" id="vs-hi-sub">날씨·길찾기·CCTV·번역도, 사고·고장·견인·요금·서류도 — 무엇이든 편하게 물어보세요.</span>
@@ -78511,7 +78597,9 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     </div>
     <!-- v582 — 고객 화면: 출동 요청이 들어오면 1단계(정회원 우선) → 2단계(누구나 출동) 진행을 그대로 보여 준다 -->
     <div id="rk-vip-cust" class="vs-vip-cust" hidden></div>
-    <ul class="vs-ans" id="vs-ans" aria-live="polite"><li class="ph">말씀하시면 바로 대답해 드려요.</li></ul>
+    <!-- v591(#85498) — 흰 자막 박스 안쪽 상단 머리줄: 왼쪽 [● 안내 펼치기] ↔ 오른쪽 [레키] 배지.
+         이 머리줄(li.vs-ans-head)은 자막을 다시 그려도(innerHTML 교체) rkAnsSetHtml 이 그대로 살려 둔다. -->
+    <ul class="vs-ans" id="vs-ans" aria-live="polite"><li class="vs-ans-head" id="vs-ans-head"><div class="vs-hifold" id="vs-hifold"></div><span class="vs-ans-badge" aria-hidden="true">레키</span></li><li class="ph">말씀하시면 바로 대답해 드려요.</li></ul>
     <p class="vs-camhint" id="vs-camhint"><span class="vs-camhint-i" aria-hidden="true">💡</span> 모를 땐 레키에게 <b>“카메라 실행”</b>이라고 말씀하세요</p>
     <div class="vs-heard" id="vs-heard" hidden>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
@@ -78622,12 +78710,12 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     if (!ul) return;
     var arr = bullets(text);
     if (!arr.length) {
-      ul.innerHTML = '<li class="ph">말씀하시면 바로 대답해 드려요.</li>';
+      rkAnsSetHtml(ul, '<li class="ph">말씀하시면 바로 대답해 드려요.</li>');
       return;
     }
     var html = '';
     for (var i = 0; i < arr.length; i++) html += '<li>' + String(arr[i]).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</li>';
-    ul.innerHTML = html;
+    rkAnsSetHtml(ul, html);
     var sc = $('vs-scroll');
     if (sc) { try { sc.scrollTop = 0; } catch (e0) {} }
   }
@@ -78662,8 +78750,10 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
   }
   function heard(text) {
     var s = String(text == null ? '' : text).replace(/^\s*\[(?:ai|me|mic|wait|idle)\]\s*/i, '').trim();
+    /* v591(#85382·#85384) — 잡음이 만든 제3외국어 환각("나 [마이크] দেখিয়া।")은 말풍선에 띄우지 않는다 */
+    if (s && rkRtForeignHalluc(s)) { s = ''; }
     var w = $('vs-heard'), t = $('vs-heard-tx');
-    if (!s) { if (w) w.hidden = true; return; }   /* v547 — 빈 말풍선은 감춘다 */
+    if (!s) { vs.heard = ''; if (w) w.hidden = true; return; }   /* v547 — 빈 말풍선은 감춘다 */
     vs.heard = s;
     if (w) w.hidden = false;
     if (t) t.textContent = s;
@@ -78768,7 +78858,7 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     var st = $('vs-status');
     if (st) { st.textContent = '음성 연결하고 있어요'; st.className = 'vs-status idle'; }
     var ul = $('vs-ans');
-    if (ul) ul.innerHTML = '<li class="ph">연결되면 바로 듣고 대답해 드릴게요.</li>';
+    if (ul) rkAnsSetHtml(ul, '<li class="ph">연결되면 바로 듣고 대답해 드릴게요.</li>');
     var tip = $('vs-tip');
     if (tip) tip.textContent = '연결이 끝나면 자동으로 듣기 시작합니다';
     var hw = $('vs-heard'); if (hw) hw.hidden = true;
@@ -86255,13 +86345,16 @@ if (typeof _tipSend === 'function') {
       if (host.childElementCount) return;
       if (typeof window.rkMakeFoldChip !== 'function') return;
       try {
-        window.rkMakeFoldChip('레키 안내', isFold, setFold, host);
+        /* v591(#85498) — 문구에서 '레키' 를 빼고 [● 안내 펼치기] ↔ [▲ 안내 접기] 로 바꿨다
+           (오른쪽 [레키] 배지와 나란히 있어 '레키 안내' 는 같은 말이 두 번 보였다) */
+        window.rkMakeFoldChip('안내', isFold, setFold, host);
         /* 대화방 안에서는 안내 문장이 자리를 차지하지 않게 뺀다 */
         var g = document.getElementById('rk-foldguide');
         if (g && g.parentNode && host.parentNode && host.parentNode.contains(g)) g.parentNode.removeChild(g);
       } catch (e3) {}
     }
     build();
+    try { window.rkVsFoldBuild = build; } catch (eFB) {}
     setTimeout(build, 1500);
     try { document.addEventListener('DOMContentLoaded', build); } catch (e4) {}
   })();
@@ -86735,6 +86828,10 @@ if (typeof _tipSend === 'function') {
   /* ══ v589 ① 홈 눈·비는 TV 영상 안쪽(#tv-wx)에만 — 영상 위, 조작 버튼 아래 ══ */
   #tv-frame > #tv-wx {
     position: absolute; inset: 0; z-index: 3; overflow: hidden;
+    /* v591(#85306·#85345) — 눈·비 레이어는 영상 위에 '아무것도 그리지 않는' 투명 판이어야 한다.
+       날씨 알약(.tv-wx) 규칙이 남긴 테두리·배경·그림자·최대폭·안쪽 여백을 모두 걷어 낸다. */
+    border: none !important; background: none !important; background-image: none !important;
+    box-shadow: none !important; max-width: none !important; padding: 0 !important;
     border-radius: inherit; pointer-events: none; opacity: .62;
   }
   .tv-frame.tv-expanded > #tv-wx { border-radius: 0; opacity: .72; }
@@ -86818,6 +86915,51 @@ if (typeof _tipSend === 'function') {
   @media (prefers-reduced-motion: reduce) { #rk-zoom-tip { transition: none; } }
   /* ══ v589 ⑨ 음성 대화방 흰 자막 박스 위 '레키' 그라데이션 배지 — 왼쪽 → 오른쪽 상단(우측 정렬) ══ */
   #rk-vs .vs-ans::before { align-self: flex-end; margin-left: auto; margin-right: 0; }
+</style>
+
+<!-- ══ v591(#85306·#85345·#85382·#85384·#85498) — TV 이중분할 네모 제거 · 자막 박스 상단 안내 탭 이동 ══ -->
+<style id="rk-v591-style">
+  /* ══ ① (#85306·#85345) TV 닫기(×)는 '크게 보기'일 때만 ══
+     v76 의 `.ib-x, .tv-close { display: inline-flex }` 규칙이 `.tv-close { display: none }` 을 덮어써
+     확대하지 않은 기본 TV 화면 왼쪽 위에도 X 가 떠 있었다 — 확대 상태가 아니면 무조건 숨긴다. */
+  .tv-frame:not(.tv-expanded) .tv-close,
+  #tv-frame:not(.tv-expanded) .tv-close { display: none !important; }
+  /* (#85306·#85345) 눈·비 레이어(#tv-wx)는 영상 크기 그대로 — 테두리·배경·그림자·여백 0 */
+  #tv-frame > #tv-wx {
+    border: none !important; background: none !important; background-image: none !important;
+    box-shadow: none !important; max-width: none !important; padding: 0 !important;
+  }
+
+  /* ══ ② (#85498) 흰 자막 박스(#vs-ans) 안쪽 상단 머리줄 ══
+     왼쪽 위(레키 바퀴 밑)에 혼자 떠 있던 [● 레키 안내 펼치기] 를 채팅창 안쪽 상단으로 옮기고,
+     오른쪽 [레키] 그라데이션 배지와 같은 줄에 나란히 둔다(글씨에서 '레키' 는 뺐다). */
+  #rk-vs .vs-ans::before { content: none !important; display: none !important; }
+  #rk-vs .vs-ans > li.vs-ans-head {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 22px;
+    margin: 0 0 1px !important;
+    padding: 0 !important;
+    text-align: left;
+    overflow: visible;
+  }
+  #rk-vs .vs-ans-head .vs-hifold { flex: 0 0 auto; margin: 0 !important; z-index: 1; }
+  #rk-vs .vs-ans-head .rktog-chip { margin: 0; font-size: 12px; padding: 5px 10px; }
+  #rk-vs .vs-ans-head .rktog-hint { display: none; }
+  /* 오른쪽 [레키] 그라데이션 배지 — 예전 #vs-ans::before 와 같은 모양 */
+  #rk-vs .vs-ans-head .vs-ans-badge {
+    flex: 0 0 auto;
+    margin-left: auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 34px; height: 22px; padding: 0 9px; border-radius: 999px;
+    background-image: linear-gradient(135deg, #fb923c 0%, #f43f5e 58%, #a855f7 100%);
+    color: #fff; font-size: 11px; font-weight: 900; letter-spacing: .2px;
+    box-shadow: 0 2px 10px rgba(244, 63, 94, .35);
+  }
+  #rk-vs.vs-hi-off .vs-ans-head .vs-hifold { display: none !important; }
 </style>
 
 <script id="rk-v589-script">
