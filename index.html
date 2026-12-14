@@ -93879,6 +93879,7 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
     /* 1) 분할로 복귀 */
     if (RE_SPLIT_RETURN.test(s)) {
       if (TV.solo) { unSolo(); tvSay('네, 분할 화면으로 돌아왔습니다.', { quietBub: true }); return true; }
+      if (TV.lay > 1) { tvSay('지금은 ' + TV.lay + '분할 화면입니다. 채널을 크게 보시려면 채널 위 [확대]를 누르세요.', { quietBub: true }); return true; }
       return false;
     }
     /* 2) 4·3·2분할 / 전체 관제 */
@@ -93938,13 +93939,13 @@ html[data-rkwx="rain"] #rk-vs .vs-body-wet { opacity: 1; }
       tvSay('카메라를 켰습니다. 이제 화면을 보면서 바로 물어보세요. “이 차 몇 톤이야”라고 하면 레키가 화면을 읽고 답합니다.', { quietBub: true });
       return true;
     }
-    /* 7) 지도 · CCTV */
-    if (/(cctv|씨씨티비)/.test(s) && !/지도/.test(s)) {
+    /* 7) CCTV · 지도 — 길안내(내비·경로·출발·도착)는 건드리지 않는다 */
+    if (/(cctv|씨씨티비)/.test(s)) {
       openApp('cctv');
       tvSay('도로 CCTV 채널을 열었습니다. 가장 가까운 곳부터 바로 재생됩니다.', { quietBub: true });
       return true;
     }
-    if (/(지도|기사gps|기사위치|관제지도)/.test(s)) {
+    if (/(기사gps|기사위치|관제지도)/.test(s) || /^지도(좀|한번|화면|창|보여|열어|띄워|켜|보자|보기)?(줘|주세요|보여줘|열어줘)?$/.test(s)) {
       var isGps = /(기사|관제)/.test(s);
       openApp(isGps ? 'gps' : 'map');
       tvSay(isGps ? '기사 GPS 채널을 열었습니다.' : '지도 채널을 열었습니다. 내 위치부터 보여 드립니다.', { quietBub: true });
