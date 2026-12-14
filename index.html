@@ -58662,6 +58662,93 @@ try { if (document.readyState === 'loading') document.addEventListener('DOMConte
    · 시트별로 이 폰에 기억한다(localStorage rk-subfold-v1) — 한 번 접으면 다음에도 접힌 채로 열린다.
    · 시트 자체를 닫는 기능(손잡이·바깥 클릭·창 닫기 ×)은 그대로 둔다.
    ══════════════════════════════════════════════════════════════════════════ */
+/* ══ v583(#80155) — 지도와 영상 창을 바로 붙여 놓는다 ══════════════════
+   · 지도(주변 CCTV 핀) 바로 아래에 영상 창이 오도록 순서를 바꾸고,
+     그 아래로 [무료 입점] 배너와 [가까운 도로 CCTV] 목록을 내린다.
+   · 지도에서 핀을 누르면 바로 아래(폰) / 바로 옆(PC 가로)에서 영상이 켜진다. */
+(function () {
+  function rkCctvArrange() {
+    try {
+      var box = document.getElementById('cctv-mapbox');
+      var player = document.getElementById('cctv-player');
+      var free = document.getElementById('cctv-freejoin');
+      if (!box || !player || !box.parentNode || box.parentNode !== player.parentNode) return;
+      if (player.previousElementSibling !== box) {
+        player.parentNode.insertBefore(box, player);          /* 지도를 영상 바로 위로 */
+      }
+      if (free && free.parentNode === player.parentNode) {
+        if (player.nextSibling !== free) player.parentNode.insertBefore(free, player.nextSibling);
+      }
+      /* [1창만/2창 동시] 단추를 영상 아래로 내려, 지도 바로 밑에 영상이 오게 한다 */
+      var duoT = document.getElementById('cctv-duotoggle');
+      var duoBox = document.getElementById('cctv-duo');
+      if (duoT && duoBox && duoBox.nextElementSibling !== duoT) {
+        duoBox.parentNode.insertBefore(duoT, duoBox.nextSibling);
+      }
+      box.classList.add('cctv-stuck');
+      try { rkCctvTipsFold(); } catch (eT) {}
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rkCctvArrange);
+  else rkCctvArrange();
+  try { window.rkCctvArrange = rkCctvArrange; } catch (e) {}
+})();
+
+/* ══ v583(#80179) — CCTV 시트 하단 3단 안내(관심 CCTV·끊기지 않는 시청·연속 분할 녹화) 접기 ═══
+   · 안내 카드 오른쪽 위 ×(접기) → 아래 화면이 넓어지고 [상세 사용 안내 펼치기] 칩이 남는다.
+   · 한 번 접으면 이 폰에 기억해 다음에 열 때도 접힌 채로 연다. */
+var RK_TIPFOLD_LS = 'rk-tipfold-v1';
+function rkTipFoldStore() {
+  try { var o = JSON.parse(localStorage.getItem(RK_TIPFOLD_LS) || '{}'); return (o && typeof o === 'object' && !(o instanceof Array)) ? o : {}; } catch (e) { return {}; }
+}
+function rkTipFoldSave(o) { try { localStorage.setItem(RK_TIPFOLD_LS, JSON.stringify(o || {})); } catch (e) {} }
+function rkCctvTipsFold() {
+  var card = document.querySelector('#cctv-sheet .rg-card');
+  if (!card || card.__rkTipsFold) return false;
+  var tips = card.querySelectorAll('p.cctv-tip');
+  if (!tips.length) return false;
+  card.__rkTipsFold = 1;
+  var host = tips[0].parentNode;
+  var wrap = document.createElement('div');
+  wrap.className = 'rk-tipfold';
+  host.insertBefore(wrap, tips[0]);
+  for (var i = 0; i < tips.length; i++) wrap.appendChild(tips[i]);
+  var x = document.createElement('button');
+  x.type = 'button';
+  x.className = 'rk-subfold-x';
+  x.setAttribute('aria-label', '상세 사용 안내 접기 — 아래 화면을 넓게 씁니다');
+  x.setAttribute('title', '상세 사용 안내 접기');
+  x.innerHTML = '<svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>';
+  x.onclick = function (ev) {
+    if (ev) { try { ev.preventDefault(); } catch (e0) {} try { ev.stopPropagation(); } catch (e1) {} }
+    rkCctvTipsSet(true);
+    return false;
+  };
+  wrap.appendChild(x);
+  var open = document.createElement('button');
+  open.type = 'button';
+  open.className = 'rk-tipfold-open';
+  open.innerHTML = '<svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>상세 사용 안내 펼치기';
+  open.setAttribute('aria-label', '접은 상세 사용 안내 다시 보기');
+  open.onclick = function (ev) {
+    if (ev) { try { ev.preventDefault(); } catch (e2) {} try { ev.stopPropagation(); } catch (e3) {} }
+    rkCctvTipsSet(false);
+    return false;
+  };
+  host.insertBefore(open, wrap.nextSibling);
+  if (rkTipFoldStore().cctv) card.classList.add('rk-tip-off');
+  return true;
+}
+function rkCctvTipsSet(off) {
+  var card = document.querySelector('#cctv-sheet .rg-card');
+  if (!card) return false;
+  card.classList.toggle('rk-tip-off', !!off);
+  var st = rkTipFoldStore();
+  if (off) st.cctv = 1; else delete st.cctv;
+  rkTipFoldSave(st);
+  return true;
+}
+
 var RK_SUBFOLD_LS = 'rk-subfold-v1';
 function rkSubFoldStore() {
   try { var o = JSON.parse(localStorage.getItem(RK_SUBFOLD_LS) || '{}'); return (o && typeof o === 'object' && !(o instanceof Array)) ? o : {}; } catch (e) { return {}; }
@@ -84288,6 +84375,25 @@ if (typeof _tipSend === 'function') {
 
   /* v583 — 약정서 PNG 미리보기 창은 관리자 창(128) 위로 올린다 */
   .qimg-sheet.agt { z-index: 133; }
+
+  /* ══ v583(#80179) — CCTV 하단 상세 안내 3단 접기(×) · [상세 사용 안내 펼치기] ══ */
+  .rk-tipfold { position: relative; padding-top: 2px; }
+  .rk-tipfold .rk-subfold-x { top: 0; right: 0; }
+  .rk-tipfold p.cctv-tip:first-of-type { padding-right: 28px; }
+  .rk-tipfold-open { display: none; }
+  #cctv-sheet .rg-card.rk-tip-off .rk-tipfold { display: none; }
+  #cctv-sheet .rg-card.rk-tip-off .rk-tipfold-open {
+    display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
+    margin: 2px 0 4px; padding: 5px 11px; border-radius: 999px;
+    border: 1px solid #dbeafe; background: #f0f9ff; color: #0369a1;
+    font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: -.2px; cursor: pointer;
+  }
+  #cctv-sheet .rg-card.rk-tip-off .rk-tipfold-open:active { transform: scale(.97); }
+
+  /* ══ v583(#80155) — 지도와 영상 창은 틈 없이 붙여, 그 아래로 배너·목록 ══ */
+  #cctv-sheet .cctv-mapbox.cctv-stuck { margin: 0 0 5px; }
+  #cctv-sheet .cctv-mapbox.cctv-stuck + .cctv-player { margin: 0 0 8px; }
+  #cctv-sheet .cctv-player + .rk-freejoin { margin: 0 0 8px; }
 
   /* ══ v583(#80062) — 메뉴 시트 상단 안내 접기(×) · [안내 보기] ═════════ */
   .rk-subfold { position: relative; }
