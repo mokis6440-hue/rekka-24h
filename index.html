@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v595 (2026-12-14)
+<!-- 렉카연대 24시 고객 앱 — v596 (2026-12-15)
+     · (v596) 목인수 님 지시(#87466) — 관리자 [라이드청구] 등록·수정 건을 서버(렉카연대 fleet Worker)에 함께 저장하고,
+       미니앱 「렉카연대 청구·견적서」(33e3ba67) · 「라이드 출동내역」(3f3fc292)이 열릴 때 그 목록을 당겨 가
+       자기 장부와 병합한다(같은 id·같은 차량·같은 날은 중복 없이 최신 값만). 기존 25건·선결재 표시는 그대로 둔다.
+       [라이드청구]를 열 때 서버 목록을 당기고, 저장·수정·삭제할 때마다 서버에도 올린다(등록 목록 위 [서버 동기화]).
+     · (v596) 목인수 님 지시(#87466) — 음성 대화방에서 "내 관리자 페이지 열어줘"·"관리자 창 열어줘"·"라이드청구 열어줘"가
+       말만 하고 창이 안 열리던 문제. 이제 대화방(#rk-vs)을 바로 접고 관리자 창(#admin-sheet)을 실제로 띄운다.
      · (v595) 목인수 님 지시(#87132·#87183·#87215) — 네이버·유튜브·지도·검색 결과를 보고 있을 때
        거대한 대화방(#rk-vs)이 화면을 가려 결과를 볼 수 없던 문제.
        — ① "메시지 창 보여줘"·"메시지 창에 보여줘"·"메시 창 보여줘"·"채팅창 보여줘"·"검색 결과 보여줘"·
@@ -53365,6 +53371,43 @@ function respond(text) {
     }
   } catch (e518r) {}
 
+  /* ══ v596(#87466) — "내 관리자 페이지 열어줘" · "관리자 창 열어줘" · "라이드청구 열어줘" ══
+     전에는 말만 하고 창이 안 열렸다(레키가 "꺼내 드렸어요"라고만 답함).
+     이제는 대화방을 바로 접고(#rk-vs) 관리자 창(#admin-sheet)을 실제로 띄운다. */
+  try {
+    var _v596s = String(text || '').replace(/\s+/g, '');
+    var _v596No = /(닫|꺼|그만|지워|삭제|전화|문자|메시지|설명|사용법|쓰는법|알려|뭐야|뭐니|어떻게|가르쳐|누구)/.test(_v596s);
+    var _v596Open = /(열어|열기|열자|보여|보이|띄워|띄우|켜|들어가|접속|가자|이동|열어줘)/.test(_v596s);
+    if (!_v596No && _v596s.length > 0 && _v596s.length <= 40) {
+      var _v596tab = '';
+      if (/(라이드청구|라이드청구서|청구견적서|청구견적|라이드청구탭|청구부분)/.test(_v596s)) _v596tab = 'inv';
+      else if (_v596Open && /(청구서|청구내역|청구목록|청구창|청구탭|청구서창)/.test(_v596s)) _v596tab = 'inv';
+      else if (/관리자/.test(_v596s) && (_v596Open || /^(관리자|내관리자|관리자페이지|관리자창|관리자화면|관리자탭|관리자페이지열어|관리자페이지보여)$/.test(_v596s))) _v596tab = 'AUTO';
+      else if (/(정산|결재)/.test(_v596s) && /관리자/.test(_v596s) && _v596Open) _v596tab = 'settle';
+      if (_v596tab) {
+        awaiting = '';
+        try { if (typeof window.rkVsMin === 'function') window.rkVsMin(); } catch (e596a) {}
+        var _v596want = (_v596tab === 'AUTO') ? (admState.tab || 'tip') : _v596tab;
+        try { window._rkAdminWant = _v596want; } catch (e596b) {}
+        setTimeout(function () {
+          try { openAdminSheet(); } catch (e596c) {}
+          /* 열어 놓은 탭을 한 번 더 확실히 고른다(잠금 화면이면 열쇠를 넣은 뒤 그 탭) */
+          setTimeout(function () {
+            try { if (admKey()) { if (admState.tab !== _v596want) admTab(_v596want); } } catch (e596d) {}
+          }, 220);
+        }, 90);
+        var _v596locked = false;
+        try { _v596locked = !admKey(); } catch (e596e) {}
+        addBub('ai', _v596locked
+          ? '관리자 창을 열어 드렸어요. 처음 한 번만 4984를 넣고 [열기]를 눌러 주세요.'
+          : ('관리자 창을 열어 드렸어요.' + (_v596want === 'inv' ? '\n[라이드청구] 탭입니다 — 사진·문자로 건을 만들면 두 미니앱에 그대로 동기화됩니다.'
+            : (_v596want === 'settle' ? '\n[정산] 탭입니다.' : ''))));
+        try { if (typeof rkPendSay === 'function') rkPendSay('관리자 창을 열어 드렸어요.'); } catch (e596f) {}
+        return;
+      }
+    }
+  } catch (e596) {}
+
   /* ══ v520 — ‍‍‍ 가족·모임 안심 위치 ·  ERP 위치 연동 (자연어 변형 모두) ══
      "가족 위치", "가족 위치 켜줘", "모임 만들어줘", "가족 안심", "친구 위치", "부모님 어디",
      "약속 장소", "위치 공유 꺼줘", "ERP", "물류 연동 API" … 되묻지 않고 그 화면을 연다. */
@@ -59393,6 +59436,16 @@ function admLoad() {
     try { admInvRender(list); } catch (eInv1) {
       list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">청구·견적서 화면을 열지 못했습니다.</div>';
     }
+    /* v596(#87466) — 서버에 올라간 최신 건을 당겨 병합하고, 새 건·바뀐 건이 있으면 다시 그린다
+       (admLoad 는 모듈 밖 함수라 안쪽 invPull 을 직접 못 본다 — window.rkInvPull 로 부른다) */
+    try {
+      window.rkInvPull(function (ok, added, upd) {
+        if (!ok || !(added || upd)) return;
+        if (admState.tab !== 'inv') return;
+        try { admInvRender(list); } catch (eInv2) {}
+        try { setToast('서버 동기화 — 새 건 ' + added + ' · 갱신 ' + upd); } catch (eInv3) {}
+      });
+    } catch (eInv4) {}
     return;
   }
   if (tabNow === 'erp') { try { dspEmbedHost(false); } catch (eErp0) {} admErpRender(list); return; }
@@ -78685,6 +78738,11 @@ body.rk-vmini-on #v-log { padding-bottom: 62px; }
 .adi-note b { color: #334155; }
 .adi-item { border: 1.4px solid #dbe3ee; border-radius: 11px; background: #fff; padding: 9px; }
 .adi-item.sync { border-color: #bbf7d0; background-color: #f7fef9; background-image: none; }
+/* v596 — 서버 동기화 줄(등록 목록 위) */
+.adi-syncbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 9px;
+  border: 1.3px solid #bfdbfe; border-radius: 10px; background: #f5faff; font-size: 10.5px; font-weight: 800; color: #1d4ed8; word-break: keep-all; }
+.adi-syncbar button { flex: 0 0 auto; padding: 6px 9px; border: 1.3px solid #93c5fd; border-radius: 8px; background: #fff;
+  color: #1d4ed8; font: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; }
 .adi-item .tp { display: flex; justify-content: space-between; gap: 6px; font-size: 12.5px; font-weight: 900; color: #0f172a; letter-spacing: -.3px; }
 .adi-item .tp .amt { color: #0369a1; font-variant-numeric: tabular-nums; }
 .adi-item .sm { font-size: 10.5px; color: #64748b; font-weight: 800; margin-top: 3px; line-height: 1.45; word-break: keep-all; }
@@ -89209,6 +89267,15 @@ if (typeof _tipSend === 'function') {
     };
   }
   var RATES = null, ENTRIES = null;
+  /* v596 — 이 기기에서 지운 서버 건 표시. 지운 직후 서버 목록을 당겨도 다시 살아나지 않게 한다. */
+  var LS_DEL = 'rk_inv_deleted_v1';
+  var INV_DEL = null;
+  function loadDeleted() {
+    if (INV_DEL) return INV_DEL;
+    try { INV_DEL = JSON.parse(localStorage.getItem(LS_DEL) || '{}') || {}; } catch (e) { INV_DEL = {}; }
+    return INV_DEL;
+  }
+  function saveDeleted() { try { localStorage.setItem(LS_DEL, JSON.stringify(INV_DEL || {})); } catch (e0) {} }
   function loadRates() {
     if (RATES) return RATES;
     var d = defRates();
@@ -89241,6 +89308,168 @@ if (typeof _tipSend === 'function') {
     try { localStorage.setItem(LS_E, JSON.stringify(ENTRIES || [])); } catch (e0) {}
   }
   function newId() { return 'IV' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100); }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     v596(#87466) — 24시 앱 [라이드청구] ↔ 서버(렉카연대 fleet Worker) ↔ 미니앱 두 곳 동기화
+     · 저장·수정·삭제할 때마다 서버 KV 에도 같은 건을 올린다(POST /api/inv/save·delete).
+     · [라이드청구]를 열 때 서버 목록을 당겨(GET /api/inv/list) 같은 id·같은 차량·같은 날짜는
+       중복으로 만들지 않고 최신 값만 채워 넣는다. 서버에 아직 없는 예전 건은 한 번 올려 둔다.
+     · 미니앱 「렉카연대 청구·견적서」(33e3ba67) · 「라이드 출동내역」(3f3fc292)의 백엔드가
+       같은 주소를 당겨 가 자기 장부와 병합한다.
+     ══════════════════════════════════════════════════════════════════════ */
+  var INV_SRV = 'https://rekka-fleet.mokis6440.workers.dev';
+  var INV_SYNC = { busy: 0, at: 0, added: 0, upd: 0, err: '' };
+  function invSrvKey() { try { return admKey() || '4984'; } catch (e) { return '4984'; } }
+  function invPack(e) {
+    return {
+      id: e.id, plate: e.plate, date: e.date, time: e.time, from: e.from, to: e.to,
+      work: e.work, tons: e.tons, sec: e.sec, km: e.km, empty: e.empty, load: e.load,
+      toll: e.toll, etc: e.etc, member: e.member, memberRate: e.memberRate,
+      supply: e.supply, supplyAuto: e.supplyAuto, vat: e.vat, total: e.total,
+      ride: e.ride, tax: e.tax, payout: e.payout, net: e.net,
+      memo: e.memo, estNo: e.estNo, createdAt: e.createdAt, updatedAt: e.updatedAt
+    };
+  }
+  /* 한 건 올리기 — 실패해도 화면 저장은 그대로 둔다(다음에 열 때 다시 올린다) */
+  function invPush(ent, cb) {
+    if (!ent || !ent.id) { if (cb) cb(false, null); return; }
+    var body = JSON.stringify({ key: invSrvKey(), item: invPack(ent) });
+    fetch(INV_SRV + '/api/inv/save', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.ok) {
+        var st = (d.item && d.item.saved_at) || '';
+        ent.syncedAt = st || new Date().toISOString();
+        INV_SYNC.at = Date.now();
+        INV_SYNC.err = '';
+        try { persist(); } catch (e0) {}
+        if (cb) cb(true, d);
+      } else if (cb) cb(false, d);
+    })['catch'](function () { if (cb) cb(false, null); });
+  }
+  function invDelete(id, cb) {
+    if (!id) return;
+    fetch(INV_SRV + '/api/inv/delete', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: invSrvKey(), id: id })
+    }).then(function (r) { return r.json(); }).then(function (d) { if (cb) cb(!!(d && d.ok)); })
+      ['catch'](function () { if (cb) cb(false); });
+  }
+  /* 서버 건 → 앱 건 */
+  function invFromServer(sv) {
+    sv = sv || {};
+    return {
+      id: String(sv.id || ''), plate: String(sv.plate || ''), date: String(sv.date || ''),
+      time: String(sv.time || ''), from: String(sv.from || ''), to: String(sv.to || ''),
+      work: String(sv.work || '견인'), tons: String(sv.tons || ''), sec: String(sv.sec || ''),
+      km: String(sv.km || ''), empty: String(sv.empty || ''), load: String(sv.load || ''),
+      toll: String(sv.toll || ''), etc: String(sv.etc || ''),
+      member: String(sv.member || ''), memberRate: 100,
+      supplyOver: '', supply: Number(sv.supply || 0), supplyAuto: Number(sv.supplyAuto || sv.supply || 0),
+      vat: Number(sv.vat || 0), total: Number(sv.total || 0), ride: Number(sv.ride || 0),
+      tax: Number(sv.tax || 0), payout: Number(sv.payout || 0), net: Number(sv.net || 0),
+      pLines: [], qLines: [], memo: String(sv.memo || ''), estNo: String(sv.estNo || ''), photo: '',
+      createdAt: String(sv.createdAt || sv.updatedAt || ''), updatedAt: String(sv.updatedAt || ''),
+      syncedAt: String(sv.saved_at || ''), fromServer: 1
+    };
+  }
+  /* 같은 차량 · 같은 날 · 같은 작업이 이미 있는지(앱이 계산한 예전 건과 중복 방지) */
+  function invSameJob(a, sv) {
+    var p = String(sv.plate || '').replace(/\s/g, ''), d = String(sv.date || ''), w = String(sv.work || '');
+    if (!p || !d) return null;
+    for (var i = 0; i < a.length; i++) {
+      var e = a[i];
+      if (String(e.plate || '').replace(/\s/g, '') !== p) continue;
+      if (String(e.date || '') !== d) continue;
+      if (w && String(e.work || '') && String(e.work || '') !== w) continue;
+      return e;
+    }
+    return null;
+  }
+  /* 서버 목록을 앱 장부에 병합 — 지우지 않고 더하고, 같은 건은 더 새로운 값만 반영 */
+  function invMergeServer(items) {
+    var a = loadEntries(), byId = {}, i;
+    for (i = 0; i < a.length; i++) byId[a[i].id] = a[i];
+    var added = 0, upd = 0;
+    var DEL = loadDeleted();
+    for (i = 0; i < items.length; i++) {
+      var sv = items[i] || {};
+      if (!sv.id) continue;
+      /* 이 기기에서 지운 건은 서버가 아직 목록에 들고 있어도 다시 넣지 않는다(최신 저장이면 다시 살린다) */
+      if (DEL[sv.id] && String(DEL[sv.id]) >= String(sv.updatedAt || '')) continue;
+      var hit = byId[sv.id] || invSameJob(a, sv);
+      if (hit) {
+        var newer = String(sv.updatedAt || '') > String(hit.updatedAt || '');
+        if (newer) {
+          hit.plate = String(sv.plate || hit.plate); hit.date = String(sv.date || hit.date);
+          hit.time = String(sv.time || hit.time); hit.from = String(sv.from || hit.from);
+          hit.to = String(sv.to || hit.to); hit.work = String(sv.work || hit.work);
+          hit.tons = String(sv.tons || hit.tons); hit.sec = String(sv.sec || hit.sec);
+          hit.km = String(sv.km || hit.km); hit.member = String(sv.member || hit.member);
+          hit.supply = Number(sv.supply || hit.supply); hit.vat = Number(sv.vat || hit.vat);
+          hit.total = Number(sv.total || hit.total); hit.ride = Number(sv.ride || hit.ride);
+          hit.tax = Number(sv.tax || hit.tax); hit.payout = Number(sv.payout || hit.payout);
+          hit.net = Number(sv.net || hit.net); hit.memo = String(sv.memo || hit.memo);
+          hit.updatedAt = String(sv.updatedAt || hit.updatedAt);
+          upd++;
+        }
+        hit.syncedAt = String(sv.saved_at || hit.syncedAt || '');
+        byId[sv.id] = hit;
+        continue;
+      }
+      var ent = invFromServer(sv);
+      a.push(ent); byId[ent.id] = ent; added++;
+    }
+    if (added || upd) {
+      a.sort(function (x, y) { return String(y.updatedAt || '').localeCompare(String(x.updatedAt || '')); });
+      ENTRIES = a;
+      persist();
+    }
+    return { added: added, upd: upd };
+  }
+  /* 아직 서버에 안 올라간 예전 건을 한 번에 올린다(한 번에 12건까지) */
+  function invUploadUnsynced() {
+    var a = loadEntries(), n = 0, i;
+    for (i = 0; i < a.length && n < 12; i++) {
+      if (a[i].syncedAt) continue;
+      n++;
+      invPush(a[i]);
+    }
+    return n;
+  }
+  /* 서버에서 당기기 */
+  function invPull(cb) {
+    if (INV_SYNC.busy) { if (cb) cb(false, 0, 0); return; }
+    INV_SYNC.busy = 1;
+    fetch(INV_SRV + '/api/inv/list?key=' + encodeURIComponent(invSrvKey()), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        INV_SYNC.busy = 0;
+        INV_SYNC.at = Date.now();
+        if (!d || !d.ok) { INV_SYNC.err = (d && d.error) || 'error'; if (cb) cb(false, 0, 0); return; }
+        INV_SYNC.err = '';
+        var res = invMergeServer(d.items || []);
+        INV_SYNC.added = res.added; INV_SYNC.upd = res.upd;
+        invUploadUnsynced();
+        if (cb) cb(true, res.added, res.upd);
+      })['catch'](function () {
+        INV_SYNC.busy = 0; INV_SYNC.err = 'network';
+        if (cb) cb(false, 0, 0);
+      });
+  }
+  window.rkInvPull = invPull;
+  window.adiSyncNow = function () {
+    try { setToast('서버에서 최신 청구 건을 받는 중…'); } catch (e0) {}
+    invPull(function (ok, added, upd) {
+      try {
+        setToast(ok
+          ? ('서버 동기화 완료 — 새 건 ' + added + ' · 갱신 ' + upd + ' · 모두 ' + loadEntries().length + '건')
+          : '서버에 연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+      } catch (e1) {}
+      try { if (admState && admState.tab === 'inv') admInvRender($('adm-list')); } catch (e2) {}
+    });
+    return false;
+  };
 
   function memberOf(name) {
     var R = loadRates(), n = String(name || '').trim();
@@ -89534,6 +89763,14 @@ if (typeof _tipSend === 'function') {
     a.sort(function (x, y) { return String(y.updatedAt || '').localeCompare(String(x.updatedAt || '')); });
     ENTRIES = a;
     persist();
+    try { loadDeleted(); if (INV_DEL[ent.id]) { delete INV_DEL[ent.id]; saveDeleted(); } } catch (eD2) {}
+    /* v596(#87466) — 저장과 동시에 서버에도 올린다(미니앱 두 곳이 이 목록을 당겨 간다) */
+    try {
+      invPush(ent, function (ok) {
+        try { if (admState && admState.tab === 'inv') admInvRender($('adm-list')); } catch (eP) {}
+        if (!ok) { try { setToast('서버 동기화는 잠시 뒤 다시 시도합니다 — 화면에는 저장됐습니다.'); } catch (eP2) {} }
+      });
+    } catch (eP3) {}
     INV.editId = '';
     INV.draft = null;
     INV.photo = '';
@@ -89567,6 +89804,8 @@ if (typeof _tipSend === 'function') {
     if (!window.confirm(e.plate + ' ' + e.date + ' 건을 지울까요?')) return false;
     var a = loadEntries().filter(function (x) { return x.id !== id; });
     ENTRIES = a; persist();
+    try { loadDeleted(); INV_DEL[id] = new Date().toISOString(); saveDeleted(); } catch (eD1) {}
+    try { invDelete(id); } catch (eD0) {}
     try { setToast('지웠습니다.'); } catch (e0) {}
     admLoad();
     return false;
@@ -89698,6 +89937,13 @@ if (typeof _tipSend === 'function') {
     return false;
   };
 
+  function invHhmm(ts) {
+    try {
+      var d = new Date(ts);
+      return ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2) + ' '
+        + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    } catch (e) { return ''; }
+  }
   function listHtml() {
     var a = loadEntries(), i, e, h = '';
     var tp = 0, tc = 0, tn = 0;
@@ -89707,6 +89953,11 @@ if (typeof _tipSend === 'function') {
       + '<button type="button" class="' + (INV.sub === 'list' ? 'on' : '') + '" onclick="adiSub(\'list\')">등록 목록</button>'
       + '<button type="button" class="' + (INV.sub === 'rate' ? 'on' : '') + '" onclick="adiSub(\'rate\')">계약단가 설정</button>'
       + '</div>';
+    h += '<div class="adi-syncbar">'
+      + '<span>' + (INV_SYNC.err ? '서버 연결이 안 됩니다 — 다시 눌러 주세요'
+        : (INV_SYNC.at ? ('서버 동기화 ' + invHhmm(INV_SYNC.at) + ' · 새 건 ' + INV_SYNC.added + ' · 갱신 ' + INV_SYNC.upd)
+          : '서버와 아직 맞추지 않았습니다')) + '</span>'
+      + '<button type="button" onclick="adiSyncNow()">서버 동기화</button></div>';
     h += '<div class="adi-tot"><div class="row"><span>등록 ' + a.length + '건</span><span>회원지급 ' + won(tp) + '원</span></div>'
       + '<div class="row"><span>청구 합계(VAT 포함)</span><span>' + won(tc) + '원</span></div>'
       + '<div class="row"><span>회사 몫 합계</span><span>' + won(tn) + '원</span></div></div>';
@@ -89720,7 +89971,7 @@ if (typeof _tipSend === 'function') {
         + '<div class="tp"><span>' + esc(e.plate || '-') + ' · ' + esc(e.work || '') + '</span><span class="amt">' + won(e.total) + '원</span></div>'
         + '<div class="sm">' + esc(e.date || '') + (e.time ? ' ' + esc(e.time) : '') + ' · ' + esc(e.member || '회원 미지정')
         + ' · ' + esc(e.sec || '-') + '구간' + (e.km ? ' · ' + esc(e.km) + 'km' : '')
-        + ' · 회원지급 ' + won(e.payout) + '원</div>'
+        + ' · 회원지급 ' + won(e.payout) + '원' + (e.syncedAt ? ' · 서버 동기화됨' : '') + '</div>'
         + '<div class="sm">' + esc(e.from || '-') + ' → ' + esc(e.to || '-') + (e.memo ? ' · ' + esc(e.memo).slice(0, 40) : '') + '</div>'
         + '<div class="acts">'
         + '<button type="button" class="pri" onclick="adiEdit(\'' + esc(e.id) + '\')">수정</button>'
