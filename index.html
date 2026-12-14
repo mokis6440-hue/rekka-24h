@@ -81664,6 +81664,17 @@ try {
   } catch (eK) {}
 
   function tick() { try { paintChip(); if (open) paintPop(); } catch (e0) {} }
+  /* 날씨를 새로 받아 칩(#wx-chip)을 다시 그리는 순간, 대화방 칩도 같이 맞춘다 */
+  try {
+    var _hc = window.wxHeroChip;
+    if (typeof _hc === 'function') {
+      window.wxHeroChip = function () {
+        var r = _hc.apply(this, arguments);
+        try { paintChip(); if (open) paintPop(); } catch (e0) {}
+        return r;
+      };
+    }
+  } catch (eHC) {}
   try { tick(); } catch (eT0) {}
   try { setInterval(tick, 30000); } catch (eT1) {}
   try {
