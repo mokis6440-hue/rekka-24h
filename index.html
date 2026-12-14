@@ -1,7 +1,16 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v585 (2026-12-14)
+<!-- 렉카연대 24시 고객 앱 — v586 (2026-12-14)
+     · (v586) 24시간 도로 CCTV 창을 넓게 쓰기(#80919·#80956·#80971·#80984)
+       — 영상 창을 위로, 지도를 그 바로 아래로 바꿨다(예약·24시간 연속 녹화 박스는 지도 아래로 내려
+       영상과 지도 사이에 끼는 것 없이 바로 붙어 보인다).
+       — 창 상단 [검색 · 관심 CCTV] 묶음(현위치·검색창·관심 CCTV 머리·추가/멀티뷰 단추·칩 줄)을
+       한 번에 접고 펼치는 막대를 넣었다(접으면 파란 [검색 · 관심 CCTV 펼치기] 단추가 남고,
+       한 번 접으면 이 폰에 기억해 다음에도 접힌 채로 연다).
+       — 접기 × 단추를 26px·진한 회색으로 키워 잘 보이고 잘 눌리게 했다(상단 안내·예약·연속·하단 안내 셋 다).
+       — 지도를 가볍게 터치하면 바로 전체화면. 카메라 핀·지도 끝기·핀치·[+][−][내 위치][확대]·
+       [이 지역 CCTV 더 보기] 는 원래 기능 그대로다(전체화면에서 나오기는 [복원]·Esc).
      · (v585) 레키 전면 검은 그릴 완전 삭제(#80593·#80609·#80625·#80760) — 인사(greet)·말하기(speak)·듣기(listen)
        세 그림 모두 앞면의 검은 라디에이터 그릴과 크롬 테두리, 코에 붙어 있던 검은 REKKI 명판을 100% 지우고
        파란 차체로 메웠다. 그릴이 있던 바로 그 자리에 진짜 웃는 입(assets/rekki-mouth.png)이 앉고,
@@ -17423,7 +17432,7 @@
     <div class="center-spacer" aria-hidden="true"></div>
 
     <div class="log" id="v-log" aria-live="polite">
-      <div class="bub ai hello"><div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-pane on" data-ms="4200"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div><div class="hello-pane center" data-ms="4200" aria-hidden="true"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane center" data-ms="5400" aria-hidden="true"><span class="hello-rekki"><span class="hello-rekki-ava"><span class="hello-rekki-wind" aria-hidden="true"></span><span class="hello-rekki-flash" aria-hidden="true"></span><img class="hello-rekki-img" src="assets/rekki-mascot-nohook.png?v=585" width="320" height="320" alt="" decoding="async"></span><span class="hello-line hello-rekki-tx rk-wave"><span class="hw-w"><span class="hw" style="--i:0;--c:#1e3a8a">렉</span><span class="hw" style="--i:1;--c:#1d4ed8">카</span><span class="hw" style="--i:2;--c:#0284c7">연</span><span class="hw" style="--i:3;--c:#0ea5e9">대</span></span> <span class="hw-w"><span class="hw hw-lekki" style="--i:4;--c:#e11d48">레</span><span class="hw hw-lekki" style="--i:5;--c:#e11d48">키</span><span class="hw" style="--i:6;--c:#8b5cf6">와</span></span> <span class="hw-w"><span class="hw" style="--i:7;--c:#a855f7">함</span><span class="hw" style="--i:8;--c:#c026d3">께</span></span> <span class="hw-w"><span class="hw" style="--i:9;--c:#db2777">하</span><span class="hw" style="--i:10;--c:#be185d">세</span><span class="hw" style="--i:11;--c:#db2777">요</span><span class="hw" style="--i:12;--c:#be185d">~</span><span class="hw" style="--i:13;--c:#db2777">~</span></span></span></span></div></div></div>
+      <div class="bub ai hello"><div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-pane on" data-ms="4200"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div><div class="hello-pane center" data-ms="4200" aria-hidden="true"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane center" data-ms="5400" aria-hidden="true"><span class="hello-rekki"><span class="hello-rekki-ava"><span class="hello-rekki-wind" aria-hidden="true"></span><span class="hello-rekki-flash" aria-hidden="true"></span><img class="hello-rekki-img" src="assets/rekki-mascot-nohook.png?v=586" width="320" height="320" alt="" decoding="async"></span><span class="hello-line hello-rekki-tx rk-wave"><span class="hw-w"><span class="hw" style="--i:0;--c:#1e3a8a">렉</span><span class="hw" style="--i:1;--c:#1d4ed8">카</span><span class="hw" style="--i:2;--c:#0284c7">연</span><span class="hw" style="--i:3;--c:#0ea5e9">대</span></span> <span class="hw-w"><span class="hw hw-lekki" style="--i:4;--c:#e11d48">레</span><span class="hw hw-lekki" style="--i:5;--c:#e11d48">키</span><span class="hw" style="--i:6;--c:#8b5cf6">와</span></span> <span class="hw-w"><span class="hw" style="--i:7;--c:#a855f7">함</span><span class="hw" style="--i:8;--c:#c026d3">께</span></span> <span class="hw-w"><span class="hw" style="--i:9;--c:#db2777">하</span><span class="hw" style="--i:10;--c:#be185d">세</span><span class="hw" style="--i:11;--c:#db2777">요</span><span class="hw" style="--i:12;--c:#be185d">~</span><span class="hw" style="--i:13;--c:#db2777">~</span></span></span></span></div></div></div>
     </div>
 
     <!-- ══ v548 — 채팅 줄풍선 글자 크기: 작게 14 · 보통 17 · 크게 20 (사람마다 보이는 크기가 달라서 고를 수 있게).
@@ -21514,7 +21523,13 @@ function bfgFeedback() {
       <h3 class="rg-title" id="cctv-title"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false" style="color:#dc2626"><use href="#i-cctv"/></svg> 24시간 도로 CCTV</h3>
       <button type="button" class="rg-x" onclick="rkCctvClose()" aria-label="주변 도로 CCTV 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
     </div>
-    <p class="rg-sub" style="margin:0 0 2px;">내 위치·찾는 지역 주변의 <b>실시간 도로 CCTV</b>를 <b>앱 안에서 바로</b> 보고, <b>영상 녹화</b>와 <b>이미지 저장</b>까지 합니다. 아래 <b>지도에서 카메라 핀</b>을 누르면 그 CCTV가 바로 재생되고, 영상 화면을 누르면 <b>전체화면</b>으로 커집니다.</p>
+    <p class="rg-sub" style="margin:0 0 2px;">내 위치·찾는 지역 주변의 <b>실시간 도로 CCTV</b>를 <b>앱 안에서 바로</b> 보고, <b>영상 녹화</b>와 <b>이미지 저장</b>까지 합니다. 영상 <b>바로 아래 지도에서 카메라 핀</b>을 누르면 그 CCTV가 바로 재생되고, 영상 화면을 누르면 <b>영상이·지도를 가볍게 누르면 지도가</b> 전체화면으로 커집니다.</p>
+    <!-- ══ v586(#80956·#80971) — 검색·관심 CCTV 상단 묶음: 한 번에 접어 영상·지도를 위에서부터 넓게 쓴다 ══ -->
+    <div class="cctv-topfold" id="cctv-topfold">
+      <button type="button" class="cctv-topfold-btn" id="cctv-topfold-btn" aria-expanded="true" aria-controls="cctv-topfold-body" onclick="return rkCctvTopSet()" aria-label="검색·관심 CCTV 영역 접기 — 접으면 영상과 지도를 화면 위에서부터 넓게 봅니다">
+        <svg class="rk-ico cctv-topfold-ico" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="cctv-topfold-tx">검색 · 관심 CCTV 접기</b>
+      </button>
+      <div class="cctv-topfold-body" id="cctv-topfold-body">
     <div class="cctv-now">
       <b id="cctv-addr">현위치 확인 중…</b>
       <span id="cctv-coord">위도 —, 경도 —</span>
@@ -21537,6 +21552,8 @@ function bfgFeedback() {
       <button type="button" class="cctv-mvbtn" id="cctv-mvbtn" onclick="rkCctvMvOpen()" aria-label="상황실 멀티뷰 — 저장한 관심 CCTV를 모니터 크기에 맞춰 여러 칸으로 동시에 봅니다"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-fleet-map"/></svg>상황실 멀티뷰</button>
     </div>
     <div class="cctv-chips" id="cctv-chips" role="group" aria-label="관심 CCTV 번호 — 누르면 바로 전환, 길게 누르면 삭제"></div>
+      </div>
+    </div>
     <div class="cctv-player" id="cctv-player" hidden>
       <!-- v581 — [실시간 보기] / [지난 녹화 영상 검색하기] 두 탭 -->
       <div class="cctv-tabs" id="cctv-tabs" role="tablist" aria-label="CCTV 창 — 실시간 보기 / 지난 녹화 영상 검색">
@@ -21657,7 +21674,7 @@ function bfgFeedback() {
         <button type="button" class="cctv-maptab" data-layer="terrain" role="tab" aria-selected="false" onclick="return rkCmapSetLayer('terrain')">지형</button>
         <button type="button" class="cctv-maptab" data-layer="traffic" role="tab" aria-selected="false" onclick="return rkCmapSetLayer('traffic')">교통정보</button>
       </div>
-      <div class="cctv-map" id="cctv-map" role="application" aria-label="주변 CCTV 카메라 지도 — 카메라 핀을 누르면 그 CCTV 영상이 바로 재생됩니다">
+      <div class="cctv-map" id="cctv-map" role="application" aria-label="주변 CCTV 카메라 지도 — 카메라 핀을 누르면 그 CCTV 영상이 바로 재생되고, 지도를 가볍게 누르면 전체화면으로 커집니다">
         <p class="cctv-mapmsg" id="cctv-mapmsg">지도를 준비하는 중…</p>
         <div class="cctv-mapctl">
           <button type="button" class="cctv-mapbtn" onclick="return rkCmapZoom(1)" aria-label="지도 확대">+</button>
@@ -25695,7 +25712,7 @@ function deleteBub(btn) {
 /* ── 첫 인사 카드 — 세 장면(안내 → 감성 → 레키)을 번갈아 안내 ──
    v560 — 1) 무엇을 도와 드릴까요? / 음성·카메라 안내  2) 필요한 순간, 당신과 일상 속으로
           3) 레키가 박스 밖에서 쌩~ 달려와 경광등을 팟! 켜고 함께 인사 */
-var HELLO_HTML = '<div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-pane on" data-ms="4200"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div><div class="hello-pane center" data-ms="4200" aria-hidden="true"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane center" data-ms="5400" aria-hidden="true"><span class="hello-rekki"><span class="hello-rekki-ava"><span class="hello-rekki-wind" aria-hidden="true"></span><span class="hello-rekki-flash" aria-hidden="true"></span><img class="hello-rekki-img" src="assets/rekki-mascot-nohook.png?v=585" width="320" height="320" alt="" decoding="async"></span><span class="hello-line hello-rekki-tx rk-wave"><span class="hw-w"><span class="hw" style="--i:0;--c:#1e3a8a">렉</span><span class="hw" style="--i:1;--c:#1d4ed8">카</span><span class="hw" style="--i:2;--c:#0284c7">연</span><span class="hw" style="--i:3;--c:#0ea5e9">대</span></span> <span class="hw-w"><span class="hw hw-lekki" style="--i:4;--c:#e11d48">레</span><span class="hw hw-lekki" style="--i:5;--c:#e11d48">키</span><span class="hw" style="--i:6;--c:#8b5cf6">와</span></span> <span class="hw-w"><span class="hw" style="--i:7;--c:#a855f7">함</span><span class="hw" style="--i:8;--c:#c026d3">께</span></span> <span class="hw-w"><span class="hw" style="--i:9;--c:#db2777">하</span><span class="hw" style="--i:10;--c:#be185d">세</span><span class="hw" style="--i:11;--c:#db2777">요</span><span class="hw" style="--i:12;--c:#be185d">~</span><span class="hw" style="--i:13;--c:#db2777">~</span></span></span></span></div></div>';
+var HELLO_HTML = '<div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-pane on" data-ms="4200"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div><div class="hello-pane center" data-ms="4200" aria-hidden="true"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane center" data-ms="5400" aria-hidden="true"><span class="hello-rekki"><span class="hello-rekki-ava"><span class="hello-rekki-wind" aria-hidden="true"></span><span class="hello-rekki-flash" aria-hidden="true"></span><img class="hello-rekki-img" src="assets/rekki-mascot-nohook.png?v=586" width="320" height="320" alt="" decoding="async"></span><span class="hello-line hello-rekki-tx rk-wave"><span class="hw-w"><span class="hw" style="--i:0;--c:#1e3a8a">렉</span><span class="hw" style="--i:1;--c:#1d4ed8">카</span><span class="hw" style="--i:2;--c:#0284c7">연</span><span class="hw" style="--i:3;--c:#0ea5e9">대</span></span> <span class="hw-w"><span class="hw hw-lekki" style="--i:4;--c:#e11d48">레</span><span class="hw hw-lekki" style="--i:5;--c:#e11d48">키</span><span class="hw" style="--i:6;--c:#8b5cf6">와</span></span> <span class="hw-w"><span class="hw" style="--i:7;--c:#a855f7">함</span><span class="hw" style="--i:8;--c:#c026d3">께</span></span> <span class="hw-w"><span class="hw" style="--i:9;--c:#db2777">하</span><span class="hw" style="--i:10;--c:#be185d">세</span><span class="hw" style="--i:11;--c:#db2777">요</span><span class="hw" style="--i:12;--c:#be185d">~</span><span class="hw" style="--i:13;--c:#db2777">~</span></span></span></span></div></div>';
 var helloTimer = 0, helloIdx = 0, helloResizeT = 0;
 
 function helloRot() { return document.querySelector('.bub.ai.hello .hello-rot'); }
@@ -58678,30 +58695,26 @@ try { if (document.readyState === 'loading') document.addEventListener('DOMConte
    · 시트별로 이 폰에 기억한다(localStorage rk-subfold-v1) — 한 번 접으면 다음에도 접힌 채로 열린다.
    · 시트 자체를 닫는 기능(손잡이·바깥 클릭·창 닫기 ×)은 그대로 둔다.
    ══════════════════════════════════════════════════════════════════════════ */
-/* ══ v583(#80155) — 지도와 영상 창을 바로 붙여 놓는다 ══════════════════
-   · 지도(주변 CCTV 핀) 바로 아래에 영상 창이 오도록 순서를 바꾸고,
-     그 아래로 [무료 입점] 배너와 [가까운 도로 CCTV] 목록을 내린다.
-   · 지도에서 핀을 누르면 바로 아래(폰) / 바로 옆(PC 가로)에서 영상이 켜진다. */
+/* ══ v586(#80919) — 영상 창을 위로, 지도를 그 바로 아래로 붙여 놓는다 ══════════
+   · v583에서는 지도가 영상 위였는데, 사장님 지시로 순서를 바꿨다:
+       [검색·관심 CCTV] → [CCTV 영상] → [지도] → [무료 입점] → [가까운 도로 CCTV 목록]
+   · 두 화면은 사이를 바짝 붙여 한 화면에서 영상과 지도를 같이 보게 한다. */
 (function () {
   function rkCctvArrange() {
     try {
       var box = document.getElementById('cctv-mapbox');
       var player = document.getElementById('cctv-player');
-      var free = document.getElementById('cctv-freejoin');
       if (!box || !player || !box.parentNode || box.parentNode !== player.parentNode) return;
-      if (player.previousElementSibling !== box) {
-        player.parentNode.insertBefore(box, player);          /* 지도를 영상 바로 위로 */
-      }
-      if (free && free.parentNode === player.parentNode) {
-        if (player.nextSibling !== free) player.parentNode.insertBefore(free, player.nextSibling);
-      }
-      /* [1창만/2창 동시] 단추를 영상 아래로 내려, 지도 바로 밑에 영상이 오게 한다 */
+      rkCctvStack();
+      /* [1창만/2창 동시] 단추를 영상 아래로 내린다 */
       var duoT = document.getElementById('cctv-duotoggle');
       var duoBox = document.getElementById('cctv-duo');
       if (duoT && duoBox && duoBox.nextElementSibling !== duoT) {
         duoBox.parentNode.insertBefore(duoT, duoBox.nextSibling);
       }
       box.classList.add('cctv-stuck');
+      player.classList.add('cctv-stuck');
+      try { rkCctvTopFold(); } catch (eT0) {}
       try { rkCctvTipsFold(); } catch (eT) {}
       try { rkCctvRecFold(); } catch (eR2) {}
       /* 목록이 화면에 올라온 뒤 2번째 칸 강조 — 처음 열 때도 바로 칠해진다 */
@@ -58717,6 +58730,64 @@ try { if (document.readyState === 'loading') document.addEventListener('DOMConte
   else rkCctvArrange();
   try { window.rkCctvArrange = rkCctvArrange; } catch (e) {}
 })();
+
+/* ══ v586(#80919) — CCTV 창 새로 묶기: [영상] → [지도] → [예약·연속 녹화] → [무료 입점] ══
+   · 예약 녹화·24시간 연속 녹화 박스는 지도 아래로 내려, 영상과 지도가 가운데 끼는 것 없이
+     바로 붙어 있게 한다(녹화 조작 4단추는 영상에 붙어 그대로 남는다). */
+function rkCctvStack() {
+  var player = document.getElementById('cctv-player');
+  var box = document.getElementById('cctv-mapbox');
+  if (!player || !box || !player.parentNode || box.parentNode !== player.parentNode) return false;
+  var host = player.parentNode;
+  if (box.previousElementSibling !== player) host.insertBefore(box, player.nextSibling);   /* 지도는 영상 바로 아래 */
+  var rec = document.getElementById('cctv-recbox');
+  var op = document.getElementById('cctv-recbox-open');
+  if (rec && rec.parentNode === host && rec.previousElementSibling !== box) host.insertBefore(rec, box.nextSibling);
+  if (op && op.parentNode === host && rec && op.previousElementSibling !== rec) host.insertBefore(op, rec.nextSibling);
+  var tail = (op && op.parentNode === host) ? op : ((rec && rec.parentNode === host) ? rec : box);
+  var free = document.getElementById('cctv-freejoin');
+  if (free && free.parentNode === host && free.previousElementSibling !== tail) host.insertBefore(free, tail.nextSibling);
+  return true;
+}
+try { window.rkCctvStack = rkCctvStack; } catch (eStk) {}
+
+/* ══ v586(#80956·#80971) — CCTV 창 상단 [검색·관심 CCTV] 묶음 통째로 접기 ═══
+   · 현위치 · 검색창 · 관심 CCTV 머리·추가/멀티뷰 단추·칩 줄을 한 번에 접어,
+     접었을 때 영상과 지도가 창 위쪽부터 넓게 보이게 한다.
+   · 접기 바(▴ 검색·관심 CCTV 접기 / ▾ 검색·관심 CCTV 펼치기)는 늘 같은 자리에 남아
+     한 번 더 누르면 바로 되살아난다(22px 작은 ×가 잘 안 보이던 문제 보완).
+   · 한 번 접으면 이 폰에 기억해 다음에 열 때도 접힌 채로 연다. */
+function rkCctvTopFold() {
+  var wrap = document.getElementById('cctv-topfold');
+  if (!wrap) return false;
+  rkCctvTopPaint(!!rkTipFoldStore().top);
+  return true;
+}
+function rkCctvTopPaint(off) {
+  var wrap = document.getElementById('cctv-topfold');
+  if (!wrap) return false;
+  wrap.classList.toggle('rk-top-off', !!off);
+  var btn = document.getElementById('cctv-topfold-btn');
+  if (btn) {
+    btn.setAttribute('aria-expanded', off ? 'false' : 'true');
+    btn.setAttribute('aria-label', off ? '검색·관심 CCTV 영역 펼치기 — 현위치·검색·관심 CCTV를 다시 보여 줍니다' : '검색·관심 CCTV 영역 접기 — 접으면 영상과 지도를 화면 위에서부터 넓게 봅니다');
+    btn.setAttribute('title', off ? '검색·관심 CCTV 펼치기' : '검색·관심 CCTV 접기');
+  }
+  var tx = document.getElementById('cctv-topfold-tx');
+  if (tx) tx.textContent = off ? '검색 · 관심 CCTV 펼치기' : '검색 · 관심 CCTV 접기';
+  return true;
+}
+function rkCctvTopSet(off) {
+  var wrap = document.getElementById('cctv-topfold');
+  if (!wrap) return false;
+  var now = (typeof off === 'boolean') ? off : !wrap.classList.contains('rk-top-off');
+  rkCctvTopPaint(now);
+  var st = rkTipFoldStore();
+  if (now) st.top = 1; else delete st.top;
+  rkTipFoldSave(st);
+  return false;
+}
+try { window.rkCctvTopFold = rkCctvTopFold; window.rkCctvTopSet = rkCctvTopSet; } catch (eTop) {}
 
 /* ══ v583(#80179) — CCTV 시트 하단 3단 안내(관심 CCTV·끊기지 않는 시청·연속 분할 녹화) 접기 ═══
    · 안내 카드 오른쪽 위 ×(접기) → 아래 화면이 넓어지고 [상세 사용 안내 펼치기] 칩이 남는다.
@@ -58796,7 +58867,10 @@ function rkCctvRecFold() {
   var first = sched || long;
   var wrap = document.createElement('div');
   wrap.className = 'rk-recfold';
-  first.parentNode.insertBefore(wrap, first);
+  wrap.id = 'cctv-recbox';   /* v586 — 지도 바로 아래로 옮길 때 찾는 이름 */
+  var mb = document.getElementById('cctv-mapbox');
+  if (mb && mb.parentNode) mb.parentNode.insertBefore(wrap, mb.nextSibling);   /* v586 — 영상·지도 아래 */
+  else first.parentNode.insertBefore(wrap, first);
   if (sched) wrap.appendChild(sched);
   if (long) wrap.appendChild(long);
   var x = document.createElement('button');
@@ -58815,6 +58889,7 @@ function rkCctvRecFold() {
   var open = document.createElement('button');
   open.type = 'button';
   open.className = 'rk-recfold-open';
+  open.id = 'cctv-recbox-open';   /* v586 — 지도 아래로 옮길 때 찾는 이름 */
   open.innerHTML = '<svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-dot-on"/></svg>예약 · 24시간 연속 녹화 펼치기';
   open.setAttribute('aria-label', '접은 예약·24시간 연속 녹화 다시 보기');
   open.onclick = function (ev) {
@@ -58823,13 +58898,16 @@ function rkCctvRecFold() {
     return false;
   };
   wrap.parentNode.insertBefore(open, wrap.nextSibling);
-  if (rkTipFoldStore().rec) player.classList.add('rk-rec-off');
+  if (rkTipFoldStore().rec) { player.classList.add('rk-rec-off'); wrap.classList.add('rk-rec-off'); }
+  try { rkCctvStack(); } catch (eS) {}
   return true;
 }
 function rkCctvRecSet(off) {
   var player = document.getElementById('cctv-player');
   if (!player) return false;
   player.classList.toggle('rk-rec-off', !!off);
+  var wrap = document.getElementById('cctv-recbox');
+  if (wrap) wrap.classList.toggle('rk-rec-off', !!off);
   var st = rkTipFoldStore();
   if (off) st.rec = 1; else delete st.rec;
   rkTipFoldSave(st);
@@ -72379,7 +72457,7 @@ function rkCmapOpen() {
       rkCmap.map = L.map(host, {
         zoomControl: false, attributionControl: false,
         minZoom: 6, maxZoom: 19, zoomSnap: 0.5, zoomDelta: 1,
-        dragging: true, touchZoom: true, scrollWheelZoom: true, doubleClickZoom: true,
+        dragging: true, touchZoom: true, scrollWheelZoom: true, doubleClickZoom: false,
         boxZoom: false, keyboard: false, tap: false, inertia: true
       }).setView([la, ln], 13);
       rkCmap.map.on('zoomend', function () { try { rkCmapTrafficLevel(); } catch (e0) {} try { rkCmapMoved(); } catch (eM0) {} });
@@ -77958,9 +78036,9 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
       <span class="vs-eye-wow l" id="vs-eye-wow-l" aria-hidden="true"></span>
       <span class="vs-eye-wow r" id="vs-eye-wow-r" aria-hidden="true"></span>
       <!-- v582 — 가만히 있을 때도 입이 살짝살짝 숨 쉬듯 움직이는 층(그림을 입 주변만 부드럽게 떠서 아주 조금 늘렸다 줄인다) -->
-      <span class="vs-breathe" id="vs-breathe" aria-hidden="true"><img id="vs-breathe-img" src="assets/rekki-state-greet.png?v=585" alt="" decoding="async"></span>
+      <span class="vs-breathe" id="vs-breathe" aria-hidden="true"><img id="vs-breathe-img" src="assets/rekki-state-greet.png?v=586" alt="" decoding="async"></span>
       <!-- v585 — 왼쪽 앞바퀴를 든 손을 손목 축으로 흔든다(그림을 손 주변만 떠서 돌린다) -->
-      <span class="vs-wave" id="vs-wave" aria-hidden="true"><img id="vs-wave-img" src="assets/rekki-state-greet.png?v=585" alt="" decoding="async"></span>
+      <span class="vs-wave" id="vs-wave" aria-hidden="true"><img id="vs-wave-img" src="assets/rekki-state-greet.png?v=586" alt="" decoding="async"></span>
       <span class="vs-mouth" id="vs-mouth" aria-hidden="true"><i></i></span>
       <!-- v582 — 말할 때 앞바퀴(두 손)가 입 가림막보다 확실히 앞에 오도록, 바퀴만 따로 떠 둔 층 -->
       <span class="vs-hands" id="vs-hands" aria-hidden="true"></span>
@@ -81062,7 +81140,7 @@ var RK_VS_HERO_IMG = {
   greet: 'assets/rekki-state-greet.png',
   listen: 'assets/rekki-state-listen.png',
   /* v584(#80436) — 말할 때는 원래 입을 지운 같은 포즈 그림을 쓴다(뒷그림 입 비침 0) */
-  talk: 'assets/rekki-state-speak.png?v=585'
+  talk: 'assets/rekki-state-speak.png?v=586'
 };
 function rkVsHeroImg(st) {
   var img = document.getElementById('vs-hero-img');
@@ -81182,7 +81260,7 @@ try {
     position: absolute; inset: 0; display: block;
     transform-origin: 50% 12%;
     /* v585 — 그라데이션 가짜 입 대신 진짜 웃는 입 그림(흰 이·붉은 혀·입술 그늘)을 그대로 쓴다 */
-    background-image: url(assets/rekki-mouth.png?v=585);
+    background-image: url(assets/rekki-mouth.png?v=586);
     background-size: 100% 100%; background-repeat: no-repeat;
     transform: scaleY(.88);
     animation: vsLipSync 1.05s cubic-bezier(.37, 0, .63, 1) infinite;
@@ -81656,6 +81734,54 @@ try {
   });
 } catch (eK579) {}
 
+/* ══ v586(#80984) — 지도를 가볍게 터치하면 지도가 바로 전체화면 ══════════
+   · [확대] 단추뿐 아니라 지도 빈 자리를 짧게 톡 치면 #cctv-map.full 로 커진다.
+   · 이렇게 하면 안 된다: 지도 끝기·손가락 확대(핀치) · 카메라 핀(마커) · [+] [−] [내 위치]
+     [확대/복원] · [이 지역 CCTV 더 보기] · 교통정보 범례 — 이때는 원래 기능만 한다.
+   · 전체화면에서 나오는 길은 기존대로 [복원] 단추와 Esc 키다(지도 터치로는 안 닫힌다 —
+     전체화면에서 지도를 끝며 보다가 실수로 닫히지 않게).
+   · 더블클릭 확대는 한 번 치면 바로 전체화면이 되는 이상 쓸 수 없어 지도 생성 때 꺼 두었다. */
+(function () {
+  var el = document.getElementById('cctv-map');
+  if (!el || el.__rkTapFs) return;
+  el.__rkTapFs = 1;
+  var BLOCK = '.cctv-mapctl, .cctv-more, .cctv-maplegend, .cctv-mapmsg, .leaflet-marker-icon, .leaflet-control, .leaflet-popup, .leaflet-marker-pane, .leaflet-popup-pane, .leaflet-shadow-pane, button, a, input, select, textarea';
+  var touches = 0, sx = 0, sy = 0, moved = false, multi = false, t0 = 0, tgt = null;
+  function isT(ev) { return ev.pointerType === 'touch' || ev.pointerType === 'pen'; }
+  function blocked(t) {
+    try { return !!(t && t.closest && t.closest(BLOCK)); } catch (e) { return true; }
+  }
+  el.addEventListener('pointerdown', function (ev) {
+    if (isT(ev)) {
+      touches++;
+      if (touches > 1) { multi = true; return; }
+    } else if (ev.button !== 0) { return; }
+    sx = ev.clientX; sy = ev.clientY; moved = false; t0 = Date.now(); tgt = ev.target;
+  }, true);
+  el.addEventListener('pointermove', function (ev) {
+    if (multi) { moved = true; return; }
+    if (Math.abs(ev.clientX - sx) > 9 || Math.abs(ev.clientY - sy) > 9) moved = true;
+  }, true);
+  function down1(ev) {
+    if (!isT(ev)) return;
+    touches = Math.max(0, touches - 1);
+    if (touches === 0) multi = false;
+  }
+  el.addEventListener('pointercancel', down1, true);
+  el.addEventListener('pointerup', function (ev) {
+    if (isT(ev)) {
+      touches = Math.max(0, touches - 1);
+      if (multi) { if (touches === 0) multi = false; return; }
+    }
+    if (moved) return;
+    if (!t0 || Date.now() - t0 > 900) return;   /* 오래 눌러 머무는 건 누르기로 안 본다 */
+    t0 = 0;
+    if (blocked(tgt) || blocked(ev.target)) return;   /* 핀·단추·범례·더 보기는 원래 기능대로 */
+    if (el.classList.contains('full')) return;        /* 전체화면은 [복원]·Esc 으로만 나온다 */
+    try { rkCmapFull(true); } catch (e) {}
+  }, true);
+})();
+
 /* ── ③ 전체화면 영상: 두 손가락 확대(1~4배) · 한 손가락 드래그 · 더블탭 1배 복원 ── */
 var rkCctvZoom = { s: 1, x: 0, y: 0, on: 0 };
 (function () {
@@ -81845,9 +81971,9 @@ try { window.rkCctvMvDel = rkCctvMvDel; } catch (eMv579) {}
   .cctv-tabs .cctv-tab.on b { background: rgba(255, 255, 255, .94); }
   #cctv-player.tab-arch .cctv-duotoggle,
   #cctv-player.tab-arch .cctv-tools,
-  #cctv-player.tab-arch .cctv-recinfo,
-  #cctv-player.tab-arch #cctv-sched,
-  #cctv-player.tab-arch #cctv-long { display: none !important; }
+  #cctv-player.tab-arch .cctv-recinfo { display: none !important; }
+  /* v586 — 예약·연속 녹화 박스는 지도 아래로 옮겨져 플레이어 밖에 있다 */
+  #cctv-recbox.tab-arch { display: none !important; }
   /* 녹화가 계속되는 동안 영상은 화면 밖에 두어 계속 그려지게 한다(멈추면 캔버스가 빈 화면이 된다) */
   #cctv-player.tab-arch .cctv-duo {
     position: absolute; left: -10000px; top: 0;
@@ -81994,7 +82120,7 @@ try { window.rkCctvMvDel = rkCctvMvDel; } catch (eMv579) {}
 
   /* ── 무료 입점 유도 ── */
   /* v581 — 검색 탭을 열면 탭 안 배너와 같은 배너가 두 번 보이지 않게 바깥 배너는 숨긴다 */
-  #cctv-player.tab-arch + #cctv-freejoin { display: none !important; }
+  #cctv-sheet.rk-arch-on #cctv-freejoin { display: none !important; }
   .rk-freejoin {
     display: flex; align-items: center; gap: 9px; width: 100%; box-sizing: border-box;
     margin: 9px 0 0; padding: 10px 11px; border-radius: 12px; border: 1.6px solid #34d399;
@@ -82519,6 +82645,11 @@ function rkArchTab(n) {
   var live = (Number(n) === 1) ? false : true;
   if (p) p.classList.toggle('tab-arch', !live);
   if (arch) arch.hidden = live;
+  /* v586 — 지난 녹화 탭이면 지도 아래의 녹화 박스·무료 입점 배너도 같이 숨긴다 */
+  try {
+    var rb = document.getElementById('cctv-recbox'); if (rb) rb.classList.toggle('tab-arch', !live);
+    var sh0 = document.getElementById('cctv-sheet'); if (sh0) sh0.classList.toggle('rk-arch-on', !live);
+  } catch (eA0) {}
   var b1 = document.getElementById('cctv-tab-live'), b2 = document.getElementById('cctv-tab-arch');
   if (b1) { b1.classList.toggle('on', live); b1.setAttribute('aria-selected', live ? 'true' : 'false'); }
   if (b2) { b2.classList.toggle('on', !live); b2.setAttribute('aria-selected', live ? 'false' : 'true'); }
@@ -83149,7 +83280,7 @@ try {
   #rk-vs .vs-hands {
     position: absolute; z-index: 5; left: 0; top: 0; width: 100%; height: 100%;
     display: none; pointer-events: none;
-    background-image: url(assets/rekki-talk-hands.png?v=585);
+    background-image: url(assets/rekki-talk-hands.png?v=586);
     background-size: 100% 100%; background-repeat: no-repeat;
   }
   /* v583(#79831) — 말할 때는 greet 포즈(바퀴 바닥)라 앞으로 내미는 바퀴 층을 쓰지 않는다(입과 겹침 0) */
@@ -83403,7 +83534,7 @@ try {
         var k = (typeof window.rkVsFaceKey === 'function') ? window.rkVsFaceKey(s) : 'greet';
         paintMouthPlace(k);
         var bi = $('vs-breathe-img');
-        var srcMap = { greet: 'assets/rekki-state-greet.png?v=585', listen: 'assets/rekki-state-listen.png?v=585', talk: 'assets/rekki-state-speak.png?v=585' };
+        var srcMap = { greet: 'assets/rekki-state-greet.png?v=586', listen: 'assets/rekki-state-listen.png?v=586', talk: 'assets/rekki-state-speak.png?v=586' };
         if (bi && bi.getAttribute('src') !== srcMap[k]) bi.src = srcMap[k];
         var wi = $('vs-wave-img');
         if (wi && wi.getAttribute('src') !== srcMap[k]) wi.src = srcMap[k];
@@ -83624,7 +83755,7 @@ try {
   /* 처음 한 번 자리 잡기 */
   try {
     paintMouthPlace('greet');
-    var pre = { greet: 'assets/rekki-state-greet.png?v=585', listen: 'assets/rekki-state-listen.png?v=585', talk: 'assets/rekki-state-speak.png?v=585' };
+    var pre = { greet: 'assets/rekki-state-greet.png?v=586', listen: 'assets/rekki-state-listen.png?v=586', talk: 'assets/rekki-state-speak.png?v=586' };
     Object.keys(pre).forEach(function (k) { var im = new Image(); im.src = pre[k]; });
   } catch (eIn) {}
   try { window.rkMouthPlace = paintMouthPlace; } catch (eW) {}
@@ -83803,9 +83934,9 @@ try {
     animation: rkHookIdle 4.4s cubic-bezier(.37, 0, .63, 1) infinite;
     will-change: transform;
   }
-  #rk-vs .vs-face[data-face="greet"] .vs-hook { display: block; background-image: url(assets/rekki-hook-greet.png?v=585); transform-origin: 87.7% 21.6%; }
-  #rk-vs .vs-face[data-face="listen"] .vs-hook { display: block; background-image: url(assets/rekki-hook-listen.png?v=585); transform-origin: 7.7% 32.7%; animation-name: rkHookListen; animation-duration: 3.8s; }
-  #rk-vs .vs-face[data-face="talk"] .vs-hook { display: block; background-image: url(assets/rekki-hook-talk.png?v=585); transform-origin: 94.3% 41.7%; animation-name: rkHookTalk; animation-duration: .92s; }
+  #rk-vs .vs-face[data-face="greet"] .vs-hook { display: block; background-image: url(assets/rekki-hook-greet.png?v=586); transform-origin: 87.7% 21.6%; }
+  #rk-vs .vs-face[data-face="listen"] .vs-hook { display: block; background-image: url(assets/rekki-hook-listen.png?v=586); transform-origin: 7.7% 32.7%; animation-name: rkHookListen; animation-duration: 3.8s; }
+  #rk-vs .vs-face[data-face="talk"] .vs-hook { display: block; background-image: url(assets/rekki-hook-talk.png?v=586); transform-origin: 94.3% 41.7%; animation-name: rkHookTalk; animation-duration: .92s; }
   @keyframes rkHookIdle {
     0%, 100% { transform: rotate(0deg); }
     26%      { transform: rotate(2.6deg); }
@@ -83847,9 +83978,9 @@ try {
     position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
     background-size: 100% 100%; background-repeat: no-repeat; will-change: transform, opacity;
   }
-  #rk-vs .vs-face[data-face="greet"] .vs-eye-wow { background-image: url(assets/rekki-state-greet.png?v=585); }
-  #rk-vs .vs-face[data-face="listen"] .vs-eye-wow { background-image: url(assets/rekki-state-listen.png?v=585); }
-  #rk-vs .vs-face[data-face="talk"] .vs-eye-wow { background-image: url(assets/rekki-state-speak.png?v=585); }
+  #rk-vs .vs-face[data-face="greet"] .vs-eye-wow { background-image: url(assets/rekki-state-greet.png?v=586); }
+  #rk-vs .vs-face[data-face="listen"] .vs-eye-wow { background-image: url(assets/rekki-state-listen.png?v=586); }
+  #rk-vs .vs-face[data-face="talk"] .vs-eye-wow { background-image: url(assets/rekki-state-speak.png?v=586); }
   #rk-vs .vs-eye-wow.l {
     transform-origin: var(--elx, 39%) var(--ely, 37%);
     -webkit-mask-image: radial-gradient(ellipse var(--erx, 5.2%) var(--ery, 5.4%) at var(--elx, 39%) var(--ely, 37%), #000 34%, rgba(0, 0, 0, .62) 58%, rgba(0, 0, 0, .22) 78%, rgba(0, 0, 0, 0) 100%);
@@ -84442,7 +84573,7 @@ if (typeof _tipSend === 'function') {
   /* ══ v582 ⑪ 첫 화면 대문 카드 — 크레인 후크도 함께 출렁 (#79431) ══════ */
   .bub.ai.hello .hello-rekki-ava::before {
     content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-    background-image: url(assets/rekki-hook-mascot.png?v=585);
+    background-image: url(assets/rekki-hook-mascot.png?v=586);
     background-size: 100% 100%; background-repeat: no-repeat;
     transform-origin: 90.9% 25%;
     opacity: 0;
@@ -84523,14 +84654,18 @@ if (typeof _tipSend === 'function') {
   .rk-recfold { position: relative; display: flex; flex-direction: column; gap: 6px; padding-top: 1px; }
   .rk-recfold .rk-subfold-x { top: 1px; right: 0; }
   .rk-recfold-open { display: none; }
-  #cctv-player.rk-rec-off .rk-recfold { display: none; }
-  #cctv-player.rk-rec-off .rk-recfold-open {
+  /* v586 — 녹화 박스는 지도 아래로 내려갔지만 접힘 규칙은 그대로: 박스 자신에 붙은 rk-rec-off 로 판다 */
+  .rk-recfold.rk-rec-off { display: none !important; }
+  .rk-recfold.rk-rec-off + .rk-recfold-open {
     display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
     margin: 2px 0 2px; padding: 5px 11px; border-radius: 999px;
     border: 1px solid #fecdd3; background: #fff1f2; color: #be123c;
     font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: -.2px; cursor: pointer;
   }
-  #cctv-player.rk-rec-off .rk-recfold-open:active { transform: scale(.97); }
+  .rk-recfold.rk-rec-off + .rk-recfold-open:active { transform: scale(.97); }
+  /* 영상 창을 끄면(플레이어 숨김) 녹화 박스도 같이 사라진다 */
+  #cctv-player[hidden] ~ #cctv-recbox,
+  #cctv-player[hidden] ~ #cctv-recbox-open { display: none !important; }
 
   /* ══ v583(#80203) — 목록에서 지금 2번째로 보이는 칸 강조(스크롤을 따라 움직인다) ══ */
   #cctv-list .cctv-row.second {
@@ -84557,10 +84692,10 @@ if (typeof _tipSend === 'function') {
   }
   #cctv-sheet .rg-card.rk-tip-off .rk-tipfold-open:active { transform: scale(.97); }
 
-  /* ══ v583(#80155) — 지도와 영상 창은 틈 없이 붙여, 그 아래로 배너·목록 ══ */
-  #cctv-sheet .cctv-mapbox.cctv-stuck { margin: 0 0 5px; }
-  #cctv-sheet .cctv-mapbox.cctv-stuck + .cctv-player { margin: 0 0 8px; }
-  #cctv-sheet .cctv-player + .rk-freejoin { margin: 0 0 8px; }
+  /* ══ v586(#80919) — 영상 창 바로 밑에 지도를 틈 없이 붙이고, 그 아래로 배너·목록 ══ */
+  #cctv-sheet .cctv-player.cctv-stuck { margin: 0 0 4px; }
+  #cctv-sheet .cctv-player.cctv-stuck + .cctv-mapbox { margin: 0 0 8px; }
+  #cctv-sheet .cctv-mapbox.cctv-stuck + .rk-freejoin { margin: 0 0 8px; }
 
   /* ══ v583(#80062) — 메뉴 시트 상단 안내 접기(×) · [안내 보기] ═════════ */
   .rk-subfold { position: relative; }
@@ -84568,12 +84703,14 @@ if (typeof _tipSend === 'function') {
   .rk-subfold-x {
     position: absolute; right: 0; top: -1px; z-index: 2;
     display: inline-flex; align-items: center; justify-content: center;
-    width: 22px; height: 22px; padding: 0; border-radius: 7px;
-    border: 1px solid #e2e8f0; background: #ffffff; color: #94a3b8;
-    font-family: inherit; cursor: pointer; box-shadow: 0 1px 4px rgba(15, 23, 42, .08);
+    width: 26px; height: 26px; padding: 0; border-radius: 8px;
+    /* v586 — 22px 연한 회색 ×가 잘 안 보인다던 지시 → 26px·진한 회색·선명한 테두리 */
+    border: 1.5px solid #cbd5e1; background: #ffffff; color: #475569;
+    font-family: inherit; cursor: pointer; box-shadow: 0 1px 6px rgba(15, 23, 42, .14);
     -webkit-tap-highlight-color: transparent;
   }
-  .rk-subfold-x:hover, .rk-subfold-x:focus-visible { color: #475569; border-color: #cbd5e1; background: #f8fafc; }
+  .rk-subfold-x .rk-ico { width: 12px; height: 12px; }
+  .rk-subfold-x:hover, .rk-subfold-x:focus-visible { color: #0f172a; border-color: #94a3b8; background: #f8fafc; }
   .rk-subfold-x:active { transform: scale(.94); }
   .rk-subfold-open { display: none; }
   .rg-card.rk-sub-off .rk-subfold { display: none; }
@@ -84713,6 +84850,51 @@ if (typeof _tipSend === 'function') {
 /* ⑥ 똥그랗게 번쩍이는 눈은 기존 JS(rkFaceWow)가 무작위로 돌린다 — 그대로 둔다 */
 @media (prefers-reduced-motion: reduce) {
   #rk-vs .vs-wave { animation: none !important; display: none !important; }
+}
+</style>
+<style>
+/* ══════════════════════════════════════════════════════════════════════════
+   v586(#80919·#80956·#80971·#80984) — CCTV 창을 넓게 쓰기
+     · ① 영상 창을 위로, 지도를 그 바로 아래로 (rkCctvArrange 가 순서를 바꾸고 여기서 틈을 줄인다)
+     · ② 상단 [검색·관심 CCTV] 묶음 통째로 접기 — 접으면 영상·지도가 창 위부터 넓게
+     · ③ 접기 × 단추를 26px·진한 회색으로 또렷하게(예약·연속 녹화 박스 안 제목줄과 안 겹치게)
+     · ④ PC 가로 화면에서 영상이 너무 커지지 않게 높이를 다스린다
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ② 상단 검색·관심 CCTV 묶음 접기 — 접기 바는 늘 같은 자리에 남는다 */
+.cctv-topfold { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; }
+.cctv-topfold-body { display: flex; flex-direction: column; gap: 8px; }
+.cctv-topfold.rk-top-off .cctv-topfold-body { display: none; }
+.cctv-topfold-btn {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  width: 100%; height: 30px; padding: 0 10px;
+  border: 1.5px solid #cbd5e1; border-radius: 10px;
+  background-color: #f8fafc; background-image: linear-gradient(#ffffff, #f1f5f9);
+  color: #475569; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -.3px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, .06);
+}
+.cctv-topfold-btn b { font-weight: 900; }
+.cctv-topfold-btn:active { transform: translateY(1px); }
+.cctv-topfold-ico { width: 12px; height: 12px; transition: transform .18s ease; transform: rotate(180deg); }
+/* 접혔을 때 — 눈에 띄는 파란 단추로 바뀐다 */
+.cctv-topfold.rk-top-off .cctv-topfold-btn {
+  border-color: #7dd3fc; color: #ffffff;
+  background-color: #0284c7; background-image: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  box-shadow: 0 2px 10px rgba(2, 132, 199, .3);
+}
+.cctv-topfold.rk-top-off .cctv-topfold-ico { transform: rotate(0deg); }
+
+/* ③ 예약·연속 녹화 박스의 제목 오른쪽 글씨가 커진 ×와 겹치지 않게 */
+.rk-recfold .rk-sched-head span,
+.rk-recfold .rk-long-head span { padding-right: 28px; }
+
+/* ④ PC·태블릿 가로 — 두 창이 나란한 때도 영상 높이가 화면을 다 먹지 않게 */
+@media (min-width: 900px) {
+  #cctv-sheet .cctv-player.cctv-stuck .cctv-duo { gap: 8px; }
+  #cctv-sheet #cctv-stage,
+  #cctv-sheet #cctv-stage2 { max-height: 46vh; }
+  #cctv-sheet .cctv-map { height: 320px; }
 }
 </style>
 </body>
