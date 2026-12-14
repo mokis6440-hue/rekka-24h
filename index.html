@@ -16079,6 +16079,29 @@
   .cctv-zoomin .rk-ico { width: 11px; height: 11px; }
   .cctv-zoomin .rk-ico, .cctv-fsx .rk-ico { color: #ffffff; filter: brightness(0) invert(1); }
   .cctv-fsx { top: 8px; right: 8px; bottom: auto; padding: 6px 10px; font-size: 12px; }
+  /* v583(#80008) — PC에서도 넘길 수 있게 영상 좌우 끝의 ‹ › 버튼(옅은 반투명 검정 알약) */
+  .cctv-nav {
+    position: absolute; top: 50%; z-index: 4; transform: translateY(-50%);
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 46px; padding: 0;
+    border: 1px solid rgba(255, 255, 255, .42); border-radius: 12px;
+    background: rgba(15, 23, 42, .44); color: #ffffff;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    font-family: inherit; font-size: 19px; font-weight: 900; line-height: 1;
+    cursor: pointer; opacity: .58; transition: opacity .16s ease, background .16s ease, transform .16s ease;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .6); -webkit-tap-highlight-color: transparent;
+  }
+  .cctv-nav.prev { left: 8px; }
+  .cctv-nav.next { right: 8px; }
+  .cctv-nav i { font-style: normal; pointer-events: none; margin-top: -2px; }
+  .cctv-nav:hover, .cctv-nav:focus-visible { opacity: 1; background: rgba(15, 23, 42, .66); }
+  .cctv-nav:hover { transform: translateY(-50%) scale(1.04); }
+  .cctv-nav:active { transform: translateY(-50%) scale(.94); opacity: 1; }
+  @media (hover: none) { .cctv-nav { opacity: .5; } }   /* 손가락 화면에서는 더 옅게(영상을 덜 가리게) */
+  @media (min-width: 900px) { .cctv-nav { width: 34px; height: 56px; font-size: 22px; } }
+  /* 2번 창은 오른쪽 위에 [×] 닫기 버튼이 있어 스와이프 안내를 그 왼쪽으로, 도로명 줄도 그만큼 비켜 준다 */
+  #cctv-slot2 .cctv-swhint { right: 38px; }
+  #cctv-slot2 .cctv-badges { right: 44px; }
   /* v558 — 영상 오른쪽 위 ‘좌우 스와이프’ 안내 배지 — 확대 버튼과 같은 옅은 검정 톤 */
   /* v575 — 좌측 ● LIVE + 도로명 줄과 같은 높이·수직 중심·모서리(6px) 규격으로 — 두 배지가 한 줄에 나란히 선다 */
   .cctv-swhint { position: absolute; right: 8px; top: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 3px;
@@ -21518,10 +21541,13 @@ function bfgFeedback() {
       </div>
       <div class="cctv-duo" id="cctv-duo">
       <div class="cctv-slot focus" id="cctv-slot1" data-slot="0">
-      <div class="cctv-stage" id="cctv-stage" onclick="rkCctvTap(event)" role="group" aria-label="실시간 도로 CCTV 영상 — 누르면 전체화면으로 커집니다">
+      <div class="cctv-stage" id="cctv-stage" data-cctv-slot="0" onclick="rkCctvTap(event)" role="group" aria-label="실시간 도로 CCTV 영상 — 누르면 전체화면으로 커집니다">
         <video id="cctv-video" class="cctv-video" playsinline muted crossorigin="anonymous" preload="none" aria-label="실시간 도로 CCTV 영상"></video>
         <div class="cctv-badges"><span class="cctv-live"><i aria-hidden="true"></i>LIVE</span><b id="cctv-now-name">CCTV를 고르는 중…</b></div>
         <span class="cctv-swhint" aria-hidden="true"><svg class="rk-ico" viewBox="0 0 24 24" width="11" height="11" focusable="false"><use href="#i-swipe"/></svg><i>‹</i>좌우 스와이프<i>›</i></span>
+        <!-- v583(#80008) — PC는 손가락 스와이프가 안 되니 영상 좌우 끝에 이전/다음 버튼(모바일은 터치) -->
+        <button type="button" class="cctv-nav prev" data-slot="0" data-dir="-1" onclick="return rkCctvNavClick(event)" aria-label="이전 CCTV 영상으로"><i aria-hidden="true">‹</i></button>
+        <button type="button" class="cctv-nav next" data-slot="0" data-dir="1" onclick="return rkCctvNavClick(event)" aria-label="다음 CCTV 영상으로"><i aria-hidden="true">›</i></button>
         <button type="button" class="cctv-rotbtn" id="cctv-rot" onclick="return rkCctvRotate()" aria-label="가로 꽉찬 화면 — 누르면 폰을 돌려 영상을 화면에 꽉 채우고, 다시 누르면 세로로 돌아옵니다"><svg class="rk-ico" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-rotate-phone"/></svg><span id="cctv-rot-tx">회전</span></button>
         <div class="cctv-state" id="cctv-state" hidden><span id="cctv-state-tx">다시 연결 중…</span></div>
         <button type="button" class="cctv-zoomin" id="cctv-zoomin" onclick="rkCctvFull(true)" aria-label="영상 전체화면으로 크게 보기"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>확대</button>
@@ -21531,9 +21557,13 @@ function bfgFeedback() {
       </div>
       <!-- v580 — 2번 창: 2번째로 가까운 CCTV를 동시에 재생(독립 재생·재연결·끄기) -->
       <div class="cctv-slot" id="cctv-slot2" data-slot="1" hidden>
-        <div class="cctv-stage" id="cctv-stage2" onclick="rkCctvTap2(event)" role="group" aria-label="두 번째 실시간 CCTV 영상 — 누르면 이 창을 골라 전체화면으로 봅니다">
+        <div class="cctv-stage" id="cctv-stage2" data-cctv-slot="1" onclick="rkCctvTap2(event)" role="group" aria-label="두 번째 실시간 CCTV 영상 — 누르면 이 창을 골라 전체화면으로 봅니다">
           <video id="cctv-video2" class="cctv-video" playsinline muted crossorigin="anonymous" preload="none" aria-label="두 번째 실시간 CCTV 영상"></video>
           <div class="cctv-badges"><span class="cctv-live"><i aria-hidden="true"></i>LIVE</span><b id="cctv-now-name2">2번 창</b></div>
+          <!-- v583(#79983) — 2번 창에도 좌우 스와이프 안내 + 좌우 화살표(이 창의 이전/다음 CCTV) -->
+          <span class="cctv-swhint" aria-hidden="true"><svg class="rk-ico" viewBox="0 0 24 24" width="11" height="11" focusable="false"><use href="#i-swipe"/></svg><i>‹</i>좌우 스와이프<i>›</i></span>
+          <button type="button" class="cctv-nav prev" data-slot="1" data-dir="-1" onclick="return rkCctvNavClick(event)" aria-label="2번 창 이전 CCTV 영상으로"><i aria-hidden="true">‹</i></button>
+          <button type="button" class="cctv-nav next" data-slot="1" data-dir="1" onclick="return rkCctvNavClick(event)" aria-label="2번 창 다음 CCTV 영상으로"><i aria-hidden="true">›</i></button>
           <div class="cctv-state" id="cctv-state2" hidden><span id="cctv-state2-tx">다시 연결 중…</span></div>
           <button type="button" class="cctv-slotx" id="cctv-slot2-x" onclick="return rkCctvSlotClose2()" aria-label="2번 창 영상 끄기 — 1번 창은 그대로 재생됩니다"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
           <button type="button" class="cctv-zoomin" id="cctv-zoomin2" onclick="return rkCctvFull2()" aria-label="2번 창 영상 전체화면으로 크게 보기"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>확대</button>
@@ -71861,9 +71891,47 @@ function rkCctvStep(dir) {
   } catch (e2) {}
   return false;
 }
-function rkCctvSwipeBind() {
-  var st = document.getElementById('cctv-stage');
+/* v583(#79960·#79983) — 2번 창의 이전/다음 CCTV (1번 창 목록과 같은 순서 안에서만 움직인다) */
+function rkCctvSeq2() {
+  var sel = rkCctv.sel2, i;
+  var fav = rkCctv.fav || [], items = rkCctv.items || [];
+  if (sel) {
+    for (i = 0; i < fav.length; i++) { if (fav[i] && fav[i].name === sel.name) return { list: fav, i: i, kind: 'fav' }; }
+    for (i = 0; i < items.length; i++) { if (items[i] && items[i].name === sel.name) return { list: items, i: i, kind: 'list' }; }
+  }
+  if (!items.length && fav.length) return { list: fav, i: -1, kind: 'fav' };
+  return { list: items, i: -1, kind: 'list' };
+}
+function rkCctvStep2(dir) {
+  dir = (dir < 0) ? -1 : 1;
+  var s = rkCctvSeq2(), n = s.list.length;
+  if (!n) { try { setToast('아직 목록이 없습니다 — 지역을 찾거나 [현위치]를 눌러 주세요.'); } catch (e0) {} return false; }
+  var i = (s.i < 0) ? (dir > 0 ? 0 : n - 1) : (s.i + dir + n) % n;
+  var it = s.list[i];
+  if (!it) return false;
+  try { rkCctvPlay2(it); } catch (e1) { return false; }
+  try {
+    setToast('2번 창 ' + (i + 1) + '/' + n + ' · ' + (it.name || 'CCTV') + (s.kind === 'fav' ? ' (관심 CCTV)' : ''));
+  } catch (e2) {}
+  return false;
+}
+/* 슬롯 번호 → 그 창의 이전/다음 함수. 창이 더 늘면 여기에 한 줄만 더하면 된다. */
+var RK_CCTV_STEP = { 0: rkCctvStep, 1: rkCctvStep2 };
+/* 화살표(‹ ›) 누르기 — 자기 창 기준으로만 넘긴다(전체화면 탭으로 새지 않게 막는다) */
+function rkCctvNavClick(ev) {
+  if (ev) { try { ev.preventDefault(); } catch (e0) {} try { ev.stopPropagation(); } catch (e1) {} }
+  var el = (ev && ev.currentTarget) ? ev.currentTarget : null;
+  var slot = el ? (parseInt(el.getAttribute('data-slot') || '0', 10) || 0) : 0;
+  var dir = el ? ((parseInt(el.getAttribute('data-dir') || '1', 10) < 0) ? -1 : 1) : 1;
+  var fn = RK_CCTV_STEP[slot] || rkCctvStep;
+  try { fn(dir); } catch (e2) {}
+  return false;
+}
+/* 한 창에 좌우 스와이프를 건다 — 그 창이 자기 슬롯의 목록을 넘긴다 */
+function rkCctvBindStage(st) {
   if (!st || st.__rkSwipe) return false;
+  var slot = parseInt(st.getAttribute('data-cctv-slot') || '0', 10);
+  if (isNaN(slot)) slot = 0;
   st.__rkSwipe = 1;
   var x0 = 0, y0 = 0, t0 = 0, on = false;
   st.addEventListener('pointerdown', function (e) {
@@ -71878,11 +71946,30 @@ function rkCctvSwipeBind() {
     var dx = e.clientX - x0, dy = e.clientY - y0, dt = Date.now() - t0;
     if (dt > 900 || Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
     rkCctv._swipeAt = Date.now();
-    rkCctvStep(dx < 0 ? 1 : -1);      /* 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전 */
+    var fn = RK_CCTV_STEP[slot] || rkCctvStep;
+    try { fn(dx < 0 ? 1 : -1); } catch (e2) {}      /* 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전 */
   }, { passive: true });
   st.addEventListener('pointercancel', function () { on = false; }, { passive: true });
   return true;
 }
+function rkCctvSwipeBind() {
+  var list = document.querySelectorAll('.cctv-stage[data-cctv-slot]');
+  var n = 0;
+  for (var i = 0; i < list.length; i++) { try { if (rkCctvBindStage(list[i])) n++; } catch (e0) {} }
+  return n > 0;
+}
+/* 창이 새로 생기면(2번·3번…) 그때그때 자동으로 스와이프를 건다 */
+try {
+  var _duoHost = document.getElementById('cctv-duo');
+  if (_duoHost && window.MutationObserver) {
+    new MutationObserver(function () { try { rkCctvSwipeBind(); } catch (e) {} })
+      .observe(_duoHost, { childList: true, subtree: true });
+  }
+} catch (eObs) {}
+try {
+  window.rkCctvStep2 = rkCctvStep2; window.rkCctvNavClick = rkCctvNavClick;
+  window.rkCctvBindStage = rkCctvBindStage; window.rkCctvSwipeBind = rkCctvSwipeBind;
+} catch (eW583) {}
 try { document.addEventListener('DOMContentLoaded', function () { try { rkCctvSwipeBind(); } catch (e0) {} }); } catch (e1) {}
 /* ══ v577 — 주변 CCTV 지도 (네이버 지도 CCTV 화면처럼) ══════════════════════
    · rkCctv.items(주변 CCTV 기본 20곳 · 더 보기로 최대 60곳, 위도·경도 보유)를 카메라 핀으로 띄운다.
@@ -81031,6 +81118,9 @@ function rkCctvDuoAuto() {
 function rkCctvTap2(ev) {
   var t = ev && ev.target;
   if (t && (t.tagName === 'BUTTON' || (t.closest && t.closest('button')))) return;
+  /* v583 — 방금 좌우로 밀어 CCTV를 넘겼으면 전체화면으로 열지 않는다(1번 창과 같은 규칙) */
+  if (rkCctv._swipeAt && (Date.now() - rkCctv._swipeAt) < 420) return;
+  if (rkCctv._panAt && (Date.now() - rkCctv._panAt) < 420) return;
   rkCctvFocusSet(1, true);
   rkCctvFull(!rkCctv.fs);
 }
