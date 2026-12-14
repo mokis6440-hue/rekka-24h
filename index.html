@@ -87373,7 +87373,10 @@ if (typeof _tipSend === 'function') {
     var vsBox = $('rk-vs');
     if (vsBox && window.MutationObserver) {
       new MutationObserver(function () {
-        if (!vsBox.hidden) { try { if (WG.a && !WG.a.paused) wgStop(); } catch (e) {} }
+        if (!vsBox.hidden) {
+          try { if (WG.a && !WG.a.paused) wgStop(); } catch (e) {}
+          try { zTipHide(); } catch (e2) {}      /* 대화방이 열리면 확대 안내 말풍선도 걷는다 */
+        }
       }).observe(vsBox, { attributes: true, attributeFilter: ['hidden', 'class'] });
     }
   } catch (eM) {}
