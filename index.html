@@ -1,7 +1,18 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v597 (2026-12-15)
+<!-- 렉카연대 24시 고객 앱 — v598 (2026-12-15)
+     · (v598) 목인수 님 지시(#87777) — 광고현황에서 1·2·3·4 버튼만 보고는 무슨 영상인지 알 수 없던 문제.
+       — 기본영상마다 손님이 읽을 「제목 · 발행일」을 붙임: 1번 24시 전국 출동(12/11) · 2번 올인원 AI 레키 소개(12/15)
+         · 3번 가게 광고 제작 안내(12/13) · 4번 긴급출동 홍보 2편(12/12). v14 같은 내부 이름은 제목에서 뺐다.
+       — 1·2·3·4 버튼 안에 번호 + 짧은 제목 + 발행일(12/15 · 12/13 · 12/12 · 12/11)을 함께 표시.
+       — 버튼 바로 아래에 지금 트는 영상 줄(▶ 2번 · 올인원 AI 레키 소개 · 2026-12-15 발행)이 따라 바뀜.
+       — [▼ 홍보영상 더보기 · 전체 목록] — 1~4번 + 앱에 같이 들어 있는 홍보영상(소개영상·30초판·1분판)을
+         제목·발행일·길이와 [▶ 재생] 버튼으로 한 번에 보여 주고, 누르면 맨 위 TV에서 바로 재생하고 창을 닫는다.
+       — 업체 광고 카드에도 「영상 제목 + 등록일(노출 기간)」을 표시. 새로 등록하는 광고는 등록일을 함께 저장.
+     · (v598) 목인수 님 지시(#87799) — 관리자 창이 잠겨 있는데도 14칸 탭·[라이드청구] 본문이 화면에 남아
+       누르면 빈 화면이 되던 문제. 잠금 중에는 본문을 확실히 숨기고(display:none), 탭을 누르면
+       "먼저 관리자 키(4984)를 입력해 주세요" 안내와 함께 키 입력칸으로 돌린다.
      · (v597) 목인수 님 지시 — 올인원 v14 홍보영상(1분 22초 · 1280x720) 배포.
        — 기본영상 2번(플레이스토어 홍보영상)을 「올인원 AI 앱 레키 — 이젠 말로 다 합니다」
          (assets/rekka-promo-allinone-v14.mp4, TV용 7.8MB)로 교체. 1→2→3→4 순서·[고정]·[전화]는 그대로.
@@ -19296,6 +19307,10 @@
   #admin-sheet { z-index: 165; }
   /* v519 — 관리자 키를 넣은 뒤에도 잠금 안내 줄이 남아 화면이 안 열린 것처럼 보이던 문제 */
   #adm-lock[hidden] { display: none !important; }
+  /* v598(#87799) — 잠금 화면에서도 14칸 탭·[라이드청구] 본문이 그대로 보이던 문제:
+     위쪽 #admin-sheet #adm-body { display:flex } 가 [hidden] 을 이겨 버려서 hidden 이 듣지 않았다. */
+  #admin-sheet #adm-body[hidden] { display: none !important; }
+  #admin-sheet #adm-ref-btn[hidden] { display: none !important; }
   .tr-sheet { position: fixed; inset: 0; z-index: 205; display: flex; background-image: linear-gradient(#0b1220, #0b1220); }
   .tr-sheet[hidden] { display: none !important; }
   .tr-card {
@@ -19439,6 +19454,45 @@
   .ad-bnum.on { border-color: #fb923c; background-image: linear-gradient(#fff7ed, #ffedd5); color: #c2410c;
     box-shadow: 0 3px 10px rgba(249, 115, 22, 0.22); }
   .ad-bnum:active { transform: translateY(1px); }
+  /* ══ v598 — 1·2·3·4 버튼에 「제목 · 발행일」 / 지금 영상 줄 / [▼ 홍보영상 더보기] 전체 목록 ══ */
+  .ad-bnum { padding: 7px 2px 6px; gap: 1px; }
+  .ad-bnum .ad-bt { max-width: 100%; font-size: 9.4px; font-weight: 800; letter-spacing: -0.35px; line-height: 1.15;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ad-bnum .ad-bd { font-style: normal; font-size: 8.4px; font-weight: 800; color: #7b94a4; letter-spacing: -0.1px; line-height: 1; }
+  .ad-bnum.on .ad-bd { color: #b45309; }
+  .ad-base-now { display: block; margin-top: 7px; padding: 7px 9px; border-radius: 10px;
+    border: 1.4px solid #7dd3fc; background-image: linear-gradient(#f0f9ff, #e0f2fe);
+    font-size: 10.8px; font-weight: 800; color: #0c4a6e; letter-spacing: -0.3px; line-height: 1.45; word-break: keep-all; }
+  .ad-base-now b { color: #c2410c; font-weight: 900; }
+  .ad-base-more { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; margin-top: 6px; padding: 8px 10px;
+    border: 1.4px solid #7dd3fc; border-radius: 10px; background-color: #fff; background-image: linear-gradient(#ffffff, #f6fcff);
+    color: #0369a1; font-family: inherit; font-size: 11.4px; font-weight: 900; letter-spacing: -0.35px; cursor: pointer; }
+  .ad-base-more b { font-size: 9.5px; line-height: 1; color: #0284c7; }
+  .ad-base-more:active { transform: translateY(1px); }
+  .ad-promo-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+  .ad-promo-list[hidden] { display: none !important; }
+  .ad-pl { display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: 10px;
+    border: 1.3px solid #e0f2fe; background-color: #fbfeff; }
+  .ad-pl.on { border-color: #fb923c; background-image: linear-gradient(#fff7ed, #ffedd5); }
+  .ad-pl-n { flex: 0 0 auto; display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 7px;
+    background-color: #e0f2fe; color: #0369a1; font-size: 10.5px; font-weight: 900; }
+  .ad-pl.on .ad-pl-n { background-color: #fed7aa; color: #c2410c; }
+  .ad-pl-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+  .ad-pl-tx b { font-size: 11.4px; font-weight: 900; color: #0c4a6e; letter-spacing: -0.35px; line-height: 1.3; word-break: keep-all; }
+  .ad-pl-tx i { font-style: normal; font-size: 9.6px; font-weight: 800; color: #64748b; letter-spacing: -0.2px; }
+  .ad-pl-play { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; padding: 6px 9px; border: none; border-radius: 8px;
+    background-image: linear-gradient(#38bdf8, #0284c7); color: #fff; font-family: inherit; font-size: 10.6px; font-weight: 900;
+    letter-spacing: -0.2px; cursor: pointer; box-shadow: 0 2px 7px rgba(2, 132, 199, 0.24); }
+  .ad-pl-play b { font-size: 8.6px; line-height: 1; }
+  .ad-pl-play:active { transform: translateY(1px); }
+  /* v598 — 업체 광고 카드: 영상 제목 · 등록일(노출 기간) */
+  .ad-vid { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 1px; }
+  .ad-vid-l { display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 999px;
+    border: 1px solid #bae6fd; background-color: #f0f9ff; color: #0369a1; font-size: 9.8px; font-weight: 900;
+    letter-spacing: -0.25px; max-width: 100%; }
+  .ad-vid-l.v { border-color: #a7f3d0; background-color: #ecfdf5; color: #047857; }
+  .ad-vid-l .rk-ico { flex: 0 0 auto; color: currentColor; }
+  .ad-vid-l span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* v588(#82031) — 고정/순환 토글 */
   .ad-base-pin {
     display: inline-flex; align-items: center; gap: 5px; align-self: flex-start;
@@ -58078,6 +58132,17 @@ try { window.admReload = admReload; } catch (eAR) {}
 function admTab(which) {
   /* v533 — 탭을 옮기면 지도 전체화면은 조용히 내린다 */
   try { if (typeof rkMapFsSilentExit === 'function') rkMapFsSilentExit(); } catch (eFsT) {}
+  /* v598(#87799) — 잠긴 상태(관리자 키 없음)에서는 탭을 눌러도 본문이 열리지 않게 잠금 화면으로 되돌리고 안내한다.
+     예전에는 탭이 보여서 [라이드청구]를 누르면 admLoad 가 if (!k) return 으로 그냥 끝나 #adm-list 가 빈 채로 남았다. */
+  if (!admKey()) {
+    var _body = custE('adm-body'), _lock = custE('adm-lock'), _ref = custE('adm-ref-btn');
+    if (_body) _body.hidden = true;
+    if (_lock) _lock.hidden = false;
+    if (_ref) _ref.hidden = true;
+    try { setToast('먼저 관리자 키(4984)를 입력해 주세요.'); } catch (eLk0) {}
+    try { var _inp = custE('adm-key-inp'); if (_inp) { _inp.value = _inp.value || ''; _inp.focus({ preventScroll: true }); } } catch (eLk1) {}
+    return false;
+  }
   admState.tab = which || 'tip';
   var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle', 'mng', 'pact', 'sys', 'ads', 'vip', 'agt', 'ntc', 'inv'];   /* v583 — 약정서 · 공지 / v595 — 라이드·쿠팡 청구·견적서 */
   for (var i = 0; i < ts.length; i++) {
@@ -75374,21 +75439,37 @@ var RK_AD_PRESETS = [
   ['assets/rekka-promo-v5-hero.mp4', ' 렉카연대 홍보 영상'],
   ['assets/rekka-promo-allinone-v14.mp4', ' 올인원 홍보영상 v14 (레키 · 1분 22초)']
 ];
-var RK_AD_BASE = { id: 'base', base: 1, ord: 1, tag: '24시 기본', name: '렉카연대 24시 전국긴급출동', kind: '긴급출동 · 견인 · 구난 · 정비',
+/* v598 — 기본영상마다 손님이 바로 알아볼 수 있는 「제목 · 발행일」을 붙인다.
+   (예전에는 1·2·3·4 숫자와 v14 같은 내부 이름뿐이라 광고주·손님이 무슨 영상인지 알 수 없었다) */
+var RK_AD_BASE = { id: 'base', base: 1, ord: 1, tag: '24시 출동', short: '24시 출동', pub: '2026-12-11', len: '엑시언트 9편',
+  name: '24시 전국 출동', kind: '긴급출동 · 견인 · 구난 · 정비 · 9편 자동',
   desc: '전국 어디서나 24시간 사고·고장·견인·구난·정비 출동 — 엑시언트 9편이 차례로 이어집니다.', tel: '1599-4984', video: '' };
 /* v546 — 기본영상 1·2·3 : ① 렉카연대 기본(엑시언트 세트) ② 플레이스토어 홍보영상 ③ 광고제작 안내영상
    한 편이 끝나면 1 → 2 → 3 → (선별 광고) → 1 로 끊김 없이 이어서 재생한다. */
 var RK_AD_BASES = [
   RK_AD_BASE,
-  { id: 'base-ps5', base: 1, ord: 2, tag: '플레이스토어', name: '올인원 AI 앱 레키 홍보영상', kind: '앱 소개 · 1분 22초',
+  { id: 'base-ps5', base: 1, ord: 2, tag: '올인원 AI', short: '올인원 AI', pub: '2026-12-15', len: '1분 22초',
+    name: '올인원 AI 레키 소개', kind: '앱 소개 · 1분 22초',
     desc: '말로 다 하는 전국 대형렉카·긴급출동 올인원 AI 앱 "레키" — 견인·구난·크레인, 표준요금계산서·구난동의서, 실시간 통역·위치 전송까지 한 편에 담았습니다.', tel: '1599-4984', video: 'rekka-promo-allinone-v14.mp4' },
-  { id: 'base-ad546', base: 1, ord: 3, tag: '광고제작', name: '광고제작 안내영상', kind: '입점·광고 안내 · 26초',
+  { id: 'base-ad546', base: 1, ord: 3, tag: '광고제작', short: '가게광고', pub: '2026-12-13', len: '26초',
+    name: '가게 광고 제작 안내', kind: '입점·광고 안내 · 26초',
     desc: '사진 3~4장이면 우리 가게 광고 — 영상 + 원터치 전화 + 홍보 페이지, 제작·등록 대행 안내입니다.', tel: '1599-4984', video: 'rekka-ad-promo-v546.mp4' },
   /* v552 — 4번 자리 정상화: 비어 있던 '보관' 슬롯을 실제 영상(플레이스토어 홍보영상 2편)이 재생되는
      정식 기본영상으로 되돌렸다. 관리자는 [ 광고]에서 다른 영상으로 바꿀 수 있다. */
-  { id: 'base-4', base: 1, ord: 4, tag: '홍보 2편', name: '플레이스토어 홍보영상 2편', kind: '앱 소개 · 26초',
+  { id: 'base-4', base: 1, ord: 4, tag: '홍보 2편', short: '홍보 2편', pub: '2026-12-12', len: '26초',
+    name: '긴급출동 홍보 2편', kind: '앱 소개 · 26초',
     desc: '24시간 전국 긴급출동을 담은 플레이스토어 홍보영상 2편입니다. 관리자는 [ 광고]에서 다른 영상으로 바꿀 수 있습니다.', tel: '1599-4984', video: 'rekka-playstore-promo-v3.mp4' }
 ];
+/* v598 — [▼ 홍보영상 더보기 · 전체 목록]에 함께 보이는 앱 안의 다른 홍보영상(기본영상 1~4 밖).
+   기본영상 슬롯에 같은 영상이 들어 있으면 그 줄과 겹치지 않도록 목록에서 빼고 한 번만 보여 준다. */
+var RK_AD_EXTRA_PROMOS = [
+  { file: 'rekka-promo-v5-hero.mp4', name: '렉카연대 24시 소개영상', len: '1분', pub: '2026-12-12' },
+  { file: 'rekka-playstore-promo-v4.mp4', name: '플레이스토어 홍보영상 (30초판)', len: '30초', pub: '2026-12-13' },
+  { file: 'rekka-playstore-promo-v5.mp4', name: '플레이스토어 홍보영상 (1분판)', len: '1분', pub: '2026-12-13' }
+];
+/* v598 — [더보기] 목록에서 [재생]한 홍보영상은 광고 목록에 없는 영상이라, 지금 무엇을 트는지
+   rkAdsFind 가 알아볼 수 있게 여기에 담아 둔다(광고현황 창을 다시 열어도 배지가 그대로). */
+var RK_PROMO_ADS = {};
 /* v552 — 4번 자리 기본 영상(관리자가 지우면 이 영상으로 돌아온다) */
 var RK_AD_BASE4_DEF = 'rekka-playstore-promo-v3.mp4';
 /* v554 — 1~4번 슬롯의 처음 영상. [삭제]를 눌렀을 때 이 값으로 돌아간다. 1번은 빈 값(엑시언트 9편 자동) */
@@ -75574,6 +75655,8 @@ function rkAdNorm(a) {
     mode: rkAdModeNorm(a.mode),
     from: /^\d{4}-\d{2}-\d{2}$/.test(String(a.from || '')) ? String(a.from) : '',
     to: /^\d{4}-\d{2}-\d{2}$/.test(String(a.to || '')) ? String(a.to) : '',
+    /* v598 — 광고 등록일(발행일). 처음 저장할 때 넣고, 그 뒤로는 바뀌지 않는다. */
+    pub: /^\d{4}-\d{2}-\d{2}$/.test(String(a.pub || '')) ? String(a.pub) : '',
     on: a.on === 0 ? 0 : 1
   };
 }
@@ -75609,6 +75692,8 @@ function rkAdsLive() {
 function rkAdsFind(id) {
   id = String(id || '');
   if (id === 'base') return RK_AD_BASE;
+  /* v598 — [▼ 더보기]에서 고른 홍보영상도 찾을 수 있게 */
+  if (RK_PROMO_ADS[id]) return RK_PROMO_ADS[id];
   var i;
   for (i = 0; i < RK_AD_BASES.length; i++) if (RK_AD_BASES[i].id === id) return RK_AD_BASES[i];
   var L = rkAdsMerge();
@@ -75665,6 +75750,8 @@ function rkAdBasePaint() {
     bs[i].classList.toggle('on', String(bs[i].getAttribute('data-ord')) === String(n));
     bs[i].setAttribute('aria-pressed', String(bs[i].getAttribute('data-ord')) === String(n) ? 'true' : 'false');
   }
+  /* v598 — 지금 트는 영상 줄(▶ 2번 · 올인원 AI 레키 소개 · 2026-12-15 발행)과 [더보기] 목록을 같이 맞춘다 */
+  try { rkAdMorePaint(n); } catch (eMore) {}
   return true;
 }
 function rkAdPaint(ad) {
@@ -75787,6 +75874,22 @@ window.rkAdPlay = rkAdPlay; window.rkAdReset = rkAdReset; window.rkAdFail = rkAd
 /* ── ③ 고객  광고현황 창 ── */
 var RK_ICO_TAG = '<svg class="rk-ico rk-ico-in" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-tag"/></svg>';
 var RK_ICO_TEL = '<svg class="rk-ico rk-ico-in" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>';
+/* v598 — 업체 광고 카드에도 「영상 제목 · 등록일(노출 기간)」을 적어, 광고주가 자기 광고현황에서
+   어떤 영상이 걸려 있는지 바로 알 수 있게 한다 */
+function rkAdVidChips(ad) {
+  if (!ad) return '';
+  var h = '', title = '';
+  try { title = rkAdVideoTitle(rkAdMainVideo(ad)); } catch (e0) { title = ''; }
+  if (title) h += '<span class="ad-vid-l v">' + rkIcoUse('i-film', 11, '') + '<span>' + rkAdEsc(title) + '</span></span>';
+  var pub = rkAdPubFull(ad.pub);
+  if (pub) h += '<span class="ad-vid-l"><span>' + rkAdPubShort(pub) + ' 등록</span></span>';
+  else if (ad.from || ad.to) {
+    var f = rkAdPubShort(ad.from), t = rkAdPubShort(ad.to);
+    var tx = (f && t) ? ('노출 ' + f + '~' + t) : (f ? ('노출 ' + f + '~') : (t ? ('노출 ~' + t) : ''));
+    if (tx) h += '<span class="ad-vid-l"><span>' + rkAdEsc(tx) + '</span></span>';
+  }
+  return h ? ('<span class="ad-vid">' + h + '</span>') : '';
+}
 function rkAdCardHtml(ad, tagTx, tagCls) {
   var tel = String(ad.tel || '').replace(/[^0-9]/g, '');
   return '<div class="ad-item' + (ad.sample ? ' sample' : '') + (!ad.sample && !ad.base ? ' live' : '') + (!ad.sample && !ad.base && rkAdMode(ad) === 'phone' ? ' mode-phone' : '') + '" role="button" tabindex="0" data-id="' + rkAdEsc(ad.id) + '"'
@@ -75797,25 +75900,168 @@ function rkAdCardHtml(ad, tagTx, tagCls) {
     + '<span class="ad-tag ' + (ad.sample ? 'sample' : tagCls) + '">' + rkAdEsc(ad.sample ? '예시' : tagTx) + '</span></span>'
     + (ad.sample ? '<span class="ad-exnote">예시로 올린 광고입니다. 정확한 견적이 아닙니다. 참고용으로 봐 주세요.</span>' : '')
     + '<span class="ad-sub">' + RK_ICO_TAG + rkAdEsc(ad.kind || '업종 미입력') + (tel ? ' · ' + RK_ICO_TEL + rkAdEsc(ad.tel) : '') + '</span>'
+    + rkAdVidChips(ad)
     + '<span class="ad-desc">' + rkAdEsc(ad.desc || '') + '</span>'
     + '<span class="ad-row2">' + (tel ? '<a class="ad-tel" href="tel:' + tel + '" onclick="event.stopPropagation();" aria-label="' + rkAdEsc(ad.name) + ' 전화 걸기">' + rkIcoUse('i-phone', 13, '') + '전화</a>' : '')
     + '<span class="ad-play" style="pointer-events:none;">' + (ad.base ? '↩ 기본 영상으로' : '▶ 누르면 영상 전환') + '</span></span>'
     + '</div>';
 }
+/* ══ v598 — 「제목 · 발행일」 도우미 ══ */
+function rkAdPubOk(p) { return /^\d{4}-\d{2}-\d{2}$/.test(String(p || '')); }
+function rkAdPubShort(p) {
+  var m = String(p || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? (parseInt(m[2], 10) + '/' + parseInt(m[3], 10)) : '';
+}
+function rkAdPubFull(p) {
+  var m = String(p || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? p : '';
+}
+/* v598 — 영상 파일 이름으로 손님이 읽을 제목 찾기(기본영상 → 프리셋 → 추가 홍보영상 순) */
+function rkAdVideoTitle(v) {
+  var f = String(v || '');
+  if (!f) return '';
+  if (/^idb:/.test(f)) return '광고주가 올린 영상';
+  var base = f.replace(/^.*\//, '');
+  var i;
+  for (i = 0; i < RK_AD_BASES.length; i++) if (String(RK_AD_BASES[i].video || '').replace(/^.*\//, '') === base) return String(RK_AD_BASES[i].name || '');
+  for (i = 0; i < RK_AD_EXTRA_PROMOS.length; i++) if (RK_AD_EXTRA_PROMOS[i].file === base) return RK_AD_EXTRA_PROMOS[i].name;
+  for (i = 0; i < RK_AD_PRESETS.length; i++) if (String(RK_AD_PRESETS[i][0]).replace(/^.*\//, '') === base) return String(RK_AD_PRESETS[i][1]).trim();
+  return base.replace(/\.(mp4|webm|mov|m4v)$/i, '').slice(0, 28);
+}
+/* v598 — 슬롯 제목: 관리자가 [교체]로 다른 영상을 넣었으면 그 영상의 이름을 쓴다 */
+function rkAdSlotTitle(i) {
+  var b = RK_AD_BASES[i] || {};
+  var raw = String(b.video || '');
+  if (/^idb:/.test(raw)) return '관리자가 바꾼 영상';
+  var cur = raw.replace(/^assets\//, '');
+  var def = String(RK_AD_BASE_DEF[i] || '');
+  if (cur && def && cur !== def) return rkAdVideoTitle(cur) || String(b.name || '');
+  return String(b.name || '');
+}
+/* v598 — [더보기] 전체 목록: 지금 슬롯에 들어 있는 기본영상 1~4 + 앱에 같이 들어 있는 홍보영상 */
+function rkAdPromoRows() {
+  var rows = [], used = {}, i, b;
+  for (i = 0; i < RK_AD_BASES.length; i++) {
+    b = RK_AD_BASES[i];
+    rows.push({ ord: i + 1, file: String(b.video || '').replace(/^assets\//, ''), name: rkAdSlotTitle(i),
+      len: String(b.len || b.kind || ''), pub: String(b.pub || '') });
+    if (b.video) used[String(b.video).replace(/^assets\//, '')] = 1;
+  }
+  for (i = 0; i < RK_AD_EXTRA_PROMOS.length; i++) {
+    var p = RK_AD_EXTRA_PROMOS[i];
+    if (used[p.file]) continue;
+    rows.push({ ord: 0, file: p.file, name: p.name, len: p.len, pub: p.pub });
+  }
+  return rows;
+}
+function rkAdPromoListHtml(curN) {
+  var rows = rkAdPromoRows(), h = '', i, r, pf;
+  for (i = 0; i < rows.length; i++) {
+    r = rows[i];
+    pf = rkAdPubFull(r.pub);
+    h += '<span class="ad-pl' + (r.ord && r.ord === curN ? ' on' : '') + '">'
+      + '<span class="ad-pl-n">' + (r.ord ? r.ord : '＋') + '</span>'
+      + '<span class="ad-pl-tx"><b>' + rkAdEsc(r.name) + '</b><i>'
+      + (pf ? (pf + ' 발행 · ') : '') + rkAdEsc(r.len || '홍보영상') + '</i></span>'
+      + '<button type="button" class="ad-pl-play" onclick="event.stopPropagation(); return rkAdPromoPlayAt(' + i + ')" aria-label="'
+      + rkAdEsc(r.name) + ' 재생"><b aria-hidden="true">▶</b> 재생</button></span>';
+  }
+  return h;
+}
+/* v598 — 지금 맨 위 TV에 걸려 있는 영상 = 몇 번인지 · 제목 · 발행일 */
+function rkAdNowHtml(n) {
+  if (n >= 1 && n <= RK_AD_BASES.length) {
+    var b = RK_AD_BASES[n - 1], pf = rkAdPubFull(b.pub);
+    return '<b>▶ ' + n + '번</b> · ' + rkAdEsc(rkAdSlotTitle(n - 1)) + (pf ? (' · ' + pf + ' 발행') : '');
+  }
+  var ad = null;
+  try { ad = rkAd.id ? rkAdsFind(rkAd.id) : null; } catch (e0) { ad = null; }
+  if (ad) return '<b>▶ ' + rkAdEsc(ad.name) + '</b> · ' + (ad.base ? '홍보영상' : '업체 광고') + ' 재생 중';
+  return '<b>▶ 1번</b> · ' + rkAdEsc(RK_AD_BASES[0].name) + '부터 시작합니다';
+}
+/* v598 — 여닫이 상태(창을 닫았다 열어도 이어서) */
+var rkAdMoreOpen = false;
+function rkAdMorePaint(curN) {
+  var btn = document.getElementById('ad-promo-more');
+  var list = document.getElementById('ad-promo-list');
+  var now = document.getElementById('ad-base-now');
+  if (now) now.innerHTML = rkAdNowHtml(curN);
+  if (btn) {
+    btn.innerHTML = rkAdMoreOpen
+      ? '<b aria-hidden="true">▲</b> 홍보영상 목록 접기'
+      : '<b aria-hidden="true">▼</b> 홍보영상 더보기 · 전체 목록 (' + rkAdPromoRows().length + '편)';
+    btn.setAttribute('aria-expanded', rkAdMoreOpen ? 'true' : 'false');
+  }
+  if (list) {
+    list.hidden = !rkAdMoreOpen;
+    list.innerHTML = rkAdMoreOpen ? rkAdPromoListHtml(curN) : '';
+  }
+  return true;
+}
+function rkAdMoreToggle() {
+  rkAdMoreOpen = !rkAdMoreOpen;
+  var n = parseInt(rkAd.baseN, 10);
+  if (!n || n < 1 || n > RK_AD_BASES.length) n = 0;
+  try { rkAdMorePaint(n); } catch (e0) {}
+  if (rkAdMoreOpen) {
+    try {
+      var list = document.getElementById('ad-promo-list');
+      if (list) list.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    } catch (e1) {}
+  }
+  return false;
+}
+window.rkAdMoreToggle = rkAdMoreToggle;
+/* v598 — [재생]: 1~4번은 그 슬롯 그대로, 앱 안의 다른 홍보영상은 한 편짜리로 맨 위 TV에서 바로 튼다 */
+function rkPromoAdOf(r) {
+  var file = String(r.file || '').replace(/^assets\//, '');
+  var id = 'promo-' + file.replace(/[^A-Za-z0-9]/g, '').slice(-20);
+  var pf = rkAdPubFull(r.pub);
+  RK_PROMO_ADS[id] = { id: id, base: 1, ord: 0, tag: '홍보영상',
+    name: String(r.name || '렌카연대 홍보영상'),
+    kind: String(r.len || '홍보영상') + (pf ? (' · ' + pf + ' 발행') : ''),
+    desc: '', tel: '1599-4984', video: file };
+  return RK_PROMO_ADS[id];
+}
+function rkAdPromoPlayAt(i) {
+  var rows = rkAdPromoRows(), r = rows[parseInt(i, 10) || 0];
+  if (!r) return false;
+  if (r.ord) { try { closeAdSheet(); } catch (e0) {} return rkBasePick(r.ord); }
+  try { closeAdSheet(); } catch (e1) {}
+  rkAd.sound = 1;
+  var a = rkPromoAdOf(r);
+  var ok = false;
+  try { ok = rkAdPlay(a); } catch (e2) { ok = false; }
+  if (ok) {
+    rkAd.baseN = 0;                       /* 슬롯 영상이 아니므로 1~4번 어느 것도 켜지 않는다 */
+    try { rkAdBasePaint(); } catch (e3) {}
+    try { rkAdPaint(a); } catch (e4) {}
+  }
+  try { setToast(ok ? ('▶ ' + r.name + (rkAdPubFull(r.pub) ? (' · ' + rkAdPubFull(r.pub) + ' 발행') : '') + ' 재생') : '영상을 열지 못했습니다 — 잠시 뒤 다시 눌러 주세요.'); } catch (e5) {}
+  return false;
+}
+window.rkAdPromoPlayAt = rkAdPromoPlayAt;
 /* v543 — 기본영상 카드: 1·2·3·4 번호를 눌러 맨 위 영상을 바꾼다 */
 function rkAdBaseCardHtml() {
   var btns = '';
   for (var i = 0; i < RK_AD_BASES.length; i++) {
     var b = RK_AD_BASES[i];
+    var ps = rkAdPubShort(b.pub), pf = rkAdPubFull(b.pub);
     btns += '<button type="button" class="ad-bnum" data-ord="' + b.ord + '" aria-pressed="false"'
-      + ' onclick="event.stopPropagation(); rkBasePick(' + b.ord + ')"'
-      + ' aria-label="기본영상 ' + b.ord + ' — ' + rkAdEsc(b.name) + '"><b>' + b.ord + '</b><span>' + rkAdEsc(b.tag || '') + '</span></button>';
+      + ' onclick="event.stopPropagation(); return rkBasePick(' + b.ord + ')"'
+      + ' aria-label="' + b.ord + '번 — ' + rkAdEsc(b.name) + (pf ? (' · ' + pf + ' 발행') : '') + '">'
+      + '<b>' + b.ord + '</b><span class="ad-bt">' + rkAdEsc(b.short || b.tag || '') + '</span>'
+      + '<i class="ad-bd">' + rkAdEsc(ps) + '</i></button>';
   }
   return '<div class="ad-item ad-base" data-base="1" role="group" aria-label="기본영상 1·2·3·4 고르기">'
     + '<span class="ad-top"><span class="ad-name">' + rkAdEsc(RK_AD_BASE.name) + '</span><span class="ad-tag base">기본 영상</span></span>'
     + '<span class="ad-sub">' + RK_ICO_TAG + rkAdEsc(RK_AD_BASE.kind) + ' · ' + RK_ICO_TEL + rkAdEsc(RK_AD_BASE.tel) + '</span>'
-    + '<span class="ad-desc">번호를 누르면 맨 위 영상이 바로 바뀝니다. 영상 위 <b>‹ ›</b> 를 누르거나 좌우로 쓱 밀어도 됩니다.</span>'
+    + '<span class="ad-desc">번호를 누르면 맨 위 영상이 바로 바뀝니다. 버튼마다 <b>제목과 발행일</b>이 적혀 있어 어떤 영상인지 한눈에 보입니다.</span>'
     + '<span class="ad-base-strip" id="ad-base-strip">' + btns + '</span>'
+    + '<span class="ad-base-now" id="ad-base-now" role="status" aria-live="polite"><b>▶ 1번</b> · ' + rkAdEsc(RK_AD_BASE.name) + '</span>'
+    + '<button type="button" class="ad-base-more" id="ad-promo-more" aria-expanded="false" aria-controls="ad-promo-list"'
+    + ' onclick="event.stopPropagation(); return rkAdMoreToggle()"><b aria-hidden="true">▼</b> 홍보영상 더보기 · 전체 목록 (4편)</button>'
+    + '<span class="ad-promo-list" id="ad-promo-list" hidden></span>'
     /* v593(#86013·#86042) — 누르면 아무것도 안 되는 껍데기 안내문(ad-play)을 없애고,
        [전화]와 [[고정] 영상 고정]을 한 줄에 나란히 놓아 카드 아래를 반듯하게 마무리한다 */
     + '<span class="ad-row2 ad-base-row"><a class="ad-tel" href="tel:15994984" onclick="event.stopPropagation();" aria-label="렉카연대 1599-4984 전화">' + rkIcoUse('i-phone', 13, '') + '전화</a>'
@@ -76646,6 +76892,8 @@ function openAdSheet(src) {
   try { closeRadioSheet(); } catch (eR0) {}
   try { if (document.body.classList.contains('bf-panel-open')) toggleBelowFold(false); } catch (e0) {}
   try { rkCloseOtherSheets(''); } catch (e1) {}
+  /* v598 — 창을 새로 열면 [더보기] 목록은 접힌 상태로 시작(지난번에 펼쳐 둔 채 남지 않게) */
+  rkAdMoreOpen = false;
   rkAdsPaint();
   box.hidden = false;
   try { box.querySelector('.rg-card').scrollTop = 0; } catch (e2) {}
@@ -76981,6 +77229,8 @@ function admAdsSave() {
     name: g('ad-f-name'), kind: g('ad-f-kind'), desc: g('ad-f-desc'), tel: g('ad-f-tel'),
     video: slots[pick - 1] || '', slots: slots, pick: pick, mode: g('ad-f-mode'), code: code,
     from: g('ad-f-from'), to: g('ad-f-to'), on: (onBox && onBox.checked) ? 1 : 0,
+    /* v598 — 광고현황 카드에 보여 줄 등록일. 처음 저장한 날로 두고, 수정해도 바꾸지 않는다. */
+    pub: (old && old.pub) || rkAdDay(),
     region: (g('ad-f-scope') === 'nationwide' ? '전국' : regionStr),
     category: g('ad-f-cat') || g('ad-f-kind'),
     scope: g('ad-f-scope') || 'district', radiusKm: parseInt(g('ad-f-radius'), 10) || 10,
