@@ -90385,7 +90385,12 @@ if (typeof _tipSend === 'function') {
   function listHtml() {
     var a = allEntries(), i, e, h = '';
     var tp = 0, tc = 0, tn = 0;
-    for (i = 0; i < a.length; i++) { tp += Number(a[i].payout || 0); tc += Number(a[i].total || 0); tn += Number(a[i].net || 0); }
+    /* v599 — 매출은 미니앱 머리글과 같은 셈(청구 × 0.95 − 회원지급)으로 센다 */
+    for (i = 0; i < a.length; i++) {
+      tp += Number(a[i].payout || 0);
+      tc += Number(a[i].total || 0);
+      tn += Math.round(Number(a[i].supply || 0) * 0.95 - Number(a[i].payout || 0));
+    }
     h += '<div class="adi-wrap">' + subBar('inv');
     h += '<div class="adi-row2"><button type="button" class="adi-btn go" onclick="adiSub(\'week\')">주차별 청구표 · 회원결재 · 서류함 열기</button></div>';
     h += '<div class="adi-syncbar">'
@@ -90395,7 +90400,7 @@ if (typeof _tipSend === 'function') {
       + '<button type="button" onclick="adiSyncNow()">서버 동기화</button></div>';
     h += '<div class="adi-tot"><div class="row"><span>등록 ' + a.length + '건</span><span>회원지급 ' + won(tp) + '원</span></div>'
       + '<div class="row"><span>청구 합계(VAT 포함)</span><span>' + won(tc) + '원</span></div>'
-      + '<div class="row"><span>회사 몫 합계</span><span>' + won(tn) + '원</span></div></div>';
+      + '<div class="row"><span>매출 합계 (5% 공제후)</span><span>' + won(tn) + '원</span></div></div>';
     if (!a.length) {
       h += '<div class="adi-empty">아직 등록한 건이 없습니다. [작성·수정]에서 첫 건을 만들어 보세요.</div></div>';
       return h;
