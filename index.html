@@ -1,7 +1,16 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v580 (2026-12-14)
+<!-- 렉카연대 24시 고객 앱 — v581 (2026-12-14)
+     · (v581) 24시간 PC 연속 분할 녹화 — 30분/1시간마다 조각을 보관함에 저장하고 곷바로 다음 조각을 이어 찍는다.
+       선택한 창(1번·2번) 기준, 경과 시간·분할 회차·저장 건수·공간 % 배지, [연속 녹화 중지].
+     · (v581) [지난 녹화 영상 검색하기] 탭 — 수동·예약·연속 녹화를 IndexedDB 에 메타데이터(날짜·시작~끝·이름·창·길이·용량)와
+       함께 보관하고 날짜·시간대·이름으로 걸러 [바로 재생]·[파일 저장]·[삭제]. 80% 경고 + 오래된 것부터 자동 정리 + [전체 포맷].
+     · (v581) PC용 vs 모바일용 장단점·사용법·세팅 가이드 — CCTV 설명서·앱 사용방법·레키 음성 읽기에 반영.
+     · (v581) 견인차·물류회사·보험사 [사진 한 장 무료 입점·관제 가입하기] 배너 (CCTV 창·검색 탭·설명서).
+     · (v581) 레키 날씨 모션 — 비엔 와이퍼 흔들기·헤드라이트 강조, 눈엔 부르르+폴짝·경광등 반짝임.
+       몇 초마다 갑자기 고개 갸우뚱·껑충·스윙·부르릉·헤드라이트 윙크를 무작위로 섞어(듣기·말하기 중에도) 움직인다.
+     · (v581) 눈이 실제로 내릴 때(snow)만 레키가 빨간 겨울 목도리를 두른다 — REKKI 그릴·헤드라이트·원형 로고를 가리지 않는 목선.
      · (v580) 24시간 도로 CCTV 를 열면 기본으로 영상 2개 창이 동시에 뜬다 — 1번 창 가장 가까운 CCTV,
        2번 창 그다음 가까운 CCTV. 폰은 위·아래, PC(900px~)는 좌·우 두 열. [2창 동시 보기]/[1창만 보기] 전환,
        창을 누르면 그 창이 골라져(파란 테두리) [녹화]·[촬영]·[전체화면]이 그 창에 작동. 2번 창은 ×로 따로 끄고,
@@ -13585,9 +13594,10 @@
     /* v554 — 폰에서는 페이지 높이를 화면(100dvh-16px)에 고정한다. 내용이 더 길면 페이지 안에서만 스크롤.
        (예전처럼 페이지가 늘어나며 화면 전체가 움직이던 문제) */
     body:not(.chatting) .page { height: auto; max-height: calc(100dvh - 16px); min-height: calc(100dvh - 16px); }
-    body:not(.chatting) .tv-frame { max-height: none; aspect-ratio: 16 / 9; }
-    body:not(.chatting) .tv-frame .tv-video { object-fit: contain; clip-path: inset(0 round 18px); transform: none !important; transition: opacity 0.65s ease; }
-    body:not(.chatting) .tv-frame.tv-drama .tv-video { object-fit: contain; clip-path: inset(0 round 18px); transform: none !important; transition: opacity 0.65s ease; }
+    /* v581 — 폰에서도 영상 무대는 대문 카드와 같은 가로폭 · 16:9 그대로 (좌우 검은 기둥 없음) */
+    body:not(.chatting) .tv-frame { width: 100%; max-width: 100%; height: auto; max-height: none; aspect-ratio: 16 / 9; }
+    body:not(.chatting) .tv-frame .tv-video { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; clip-path: inset(0 round 18px); transform: none !important; transition: opacity 0.65s ease; }
+    body:not(.chatting) .tv-frame.tv-drama .tv-video { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; clip-path: inset(0 round 18px); transform: none !important; transition: opacity 0.65s ease; }
     /* v579 — 맨 아래 빨간 [대표번호]가 분홍 테두리에 바짝 붙던 문제: 하단 여백을 12px 이상 확보 */
     body:not(.chatting):not(.kb-open) .page { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
     body:not(.chatting) .bottom { padding-bottom: 0; margin-top: 2px; }
@@ -13600,21 +13610,36 @@
      맨 아래 빨간 [대표번호]가 분홍 테두리에서 12px 이상 떠 있게 한다 ══ */
   @media (max-height: 780px) {
     body:not(.chatting):not(.kb-open) .page { padding-top: 4px; }
+    /* v581 (#78889 · #78892 · #78909) — 사장님 지시: 세로가 짧은 폰에서도 영상 무대를 찌그러뜨리지 않는다.
+       v580 의 '높이 130px 고정'을 걷어 내고, 영상은 언제나 대문 카드와 같은 폭의 16:9 를 그대로 유지한다.
+       (130px 로 눌리면 영상이 contain 되며 좌우에 검은 기둥이 생겨 영상이 잘려 보였다.) */
     body:not(.chatting) .tv-frame {
-      /* v580 (#78313) — 세로가 줄어든 폰(주소창 때문에 750px 안팍)에서도 영상 무대는 가로를 꽉 채운다.
-         높이만 130px 로 고정하고 폭은 100% — 예전처럼 width:auto + aspect-ratio 로
-         양옆이 오무라들어 내부 배지·날씨·볼륨이 겹치던 문제를 없앤다. */
-      height: 130px; width: 100%; aspect-ratio: auto; max-width: 100%; margin: 0;
+      width: 100%; height: auto; max-width: 100%; margin: 0; aspect-ratio: 16 / 9;
     }
-    body:not(.chatting):not(.kb-open) .center { gap: 4px; padding: 2px 0; }
+    body:not(.chatting):not(.kb-open) .center { gap: 2px; padding: 0; }
     body:not(.chatting):not(.kb-open) .act-row { margin: 0 !important; }
-    #v-log .bub.ai.hello { padding: 6px 12px; }
-    .rk-vol-row { margin-bottom: 4px; padding-top: 4px; padding-bottom: 3px; }
-    .bottom { gap: 4px; }
-    .install-bar { margin-bottom: 3px; padding: 3px 6px 3px 8px; }
+    #v-log .bub.ai.hello { padding: 5px 11px; }
+    .rk-vol-row { margin-bottom: 2px; padding-top: 2px; padding-bottom: 2px; }
+    .bottom { gap: 2px; }
+    .install-bar { margin-bottom: 2px; padding: 2px 6px 2px 8px; }
     .install-bar .ib-body i { display: none; }      /* 짧은 폰 — 설치 안내를 한 줄로(자리는 그대로 유지) */
     .install-bar .ib-go { padding: 4px 8px; }
     .top { padding: 0 0 1px; }
+    /* v581 — 영상이 16:9 로 커진 만큼(약 50px) 아래 버튼 줄의 안쪽 여백으로 세로를 회수한다.
+       버튼 높이는 44px 이상을 지켜 손가락으로 누르기 편하게 둔다. (아이디 규칙이라 !important) */
+    #shop-search-cta { margin-bottom: 4px !important; padding: 7px 10px; min-height: 44px; }
+    #below-toggle { margin-bottom: 8px !important; padding: 7px 12px; min-height: 44px; }
+    #main-call { min-height: 44px; padding: 8px 40px; }
+    .ask-box { padding-top: 4px; padding-bottom: 4px; }
+  }
+  /* ══ v581 — 주소창까지 포함해 800~880px 안팍인 폰(393×851 등)에서도 16:9 영상과
+     맨 아래 [대표번호]가 함께 들어오게, 바닥 버튼 사이 여백만 조금 줄인다 ══ */
+  @media (max-width: 899px) and (min-height: 781px) and (max-height: 880px) {
+    #shop-search-cta { margin-bottom: 4px !important; padding: 7px 10px; min-height: 44px; }
+    #below-toggle { margin-bottom: 8px !important; padding: 7px 12px; min-height: 44px; }
+    #main-call { min-height: 44px; padding: 8px 40px; }
+    body:not(.chatting):not(.kb-open) .center { gap: 2px; }
+    .bottom { gap: 2px; }
   }
   /* 넓은 화면에서도 폰과 같은 여백 감각을 유지하는 중간 구간(900~1100px) */
   @media (min-width: 900px) and (max-width: 1100px) {
@@ -17549,6 +17574,22 @@
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
 
+        <section class="block" id="v581-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
+            <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v581)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>24시간 PC 연속 분할 녹화</b> — CCTV 창 아래 <b>[24시간 연속 분할 녹화]</b>에 <b>30분마다 자동 저장 · 연속 실행</b>·<b>1시간마다 자동 저장 · 연속 실행</b>을 넣었습니다. 한 번 누르면 그 주기마다 조각을 보관함에 저장하고 <b>곷바로 다음 조각</b>을 이어 찍어, <b>24시간 내내</b> 메모리 과부하 없이 계속됩니다. 지금 고른 창(1번·2번) 기준이며, <b>경과 시간·분할 회차·저장 건수·공간 %</b> 배지와 <b>[연속 녹화 중지]</b>가 있습니다.</li>
+              <li><b>[지난 녹화 영상 검색하기] 탭</b> — CCTV 창 위에 탭을 만들었습니다. 수동 녹화·예약 녹화·연속 분할 녹화가 <b>날짜·시작~끝 시킼·위치/CCTV 이름·창 번호·길이·용량</b>과 함께 <b>이 기기의 IndexedDB</b>에 차곡차곡 쌓이고, <b>날짜 · 시간대(00~24시·06~12시 등) · 이름 검색어</b>로 바로 걸러 <b>[바로 재생]</b>·<b>[파일 저장]</b>·<b>[삭제]</b>를 합니다.</li>
+              <li><b>용량 80% 경고 · 오래된 녹화 자동 정리 · 전체 포맷</b> — 보관함이 <b>80%</b>를 넘거나 저장 공간이 부족하면 경고를 띄우고 <b>가장 오래된 녹화부터 자동으로 지워</b> 새 녹화가 끊기지 않게 합니다(기본 켜짐, 끄기 가능). 상단에 사용 용량이 보이고 <b>[전체 포맷(초기화)]</b>은 확인창을 거쳐 모두 비웁니다.</li>
+              <li><b>PC용 vs 모바일용 장단점·세팅</b> — CCTV 설명서·앱 사용방법·레키 음성 읽기에 PC(상시 관제·좌우 2창·연속 분할 녹화·대용량 검색)와 모바일(현장 긴급 확인·15~30분 단기 녹화·화면 꺼짐 시 중단)의 장단점과 세팅 순서를 빠짐없이 적었습니다.</li>
+              <li><b>견인차·물류회사·보험사 무료 입점</b> — CCTV 창·검색 탭·설명서에 <b>[사진 한 장 무료 입점·관제 가입하기]</b> 배너를 넣어, 입점비 0원으로 이 관제·녹화·검색을 그대로 쓰게 연결했습니다(기존 CCTV 사용은 그대로 무료).</li>
+              <li><b>레키가 날씨에 맞춰 움직입니다</b> — 비가 오면 <b>와이퍼처럼 좌우로 닦고</b> 헤드라이트·경광등이 물빛 위에서 더 또렷하게 켜지고, 눈이 오면 <b>부르르 떨다가 폴짝</b> 뛰어 눈을 털고 경광등이 반짝입니다.</li>
+              <li><b>같은 동작만 반복하지 않습니다</b> — 몇 초마다 <b>고개 갸우뚱 · 살짝 껑충 · 기분 좋은 스윙 · 시동 부르릉 · 헤드라이트 윙크 · 고개 내밀기</b>를 무작위로 섞고, <b>듣기·말하기 중에도</b> 눈 깜박임·입 벅긋과 어우러져 계속 움직입니다.</li>
+              <li><b>눈 올 땐 목도리</b> — 해당 지역 날씨가 실제로 <b>눈(snow)</b>일 때만 레키가 <b>빨간 니트 목도리</b>를 두르고 끝자락이 흔들립니다(REKKI 그릴·헤드라이트·원형 로고를 가리지 않음).</li>
+            </ul>
+          </div>
+        </section>
+
         <section class="block" id="v580-block">
           <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
             <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v580)</b>
@@ -20018,6 +20059,11 @@ var RK_GUIDE_105 = [
   ['위치·내비', '카카오내비로 사고 좌표 바로 길안내', '위치 창에서 카카오내비 버튼으로 원터치 길안내', 'fn:openLocTrack'],
   ['위치·내비', '네이버 지도로 현장 위치 확인·공유', '위치 창에서 네이버 지도 열기 및 주소 복사', 'fn:openLocTrack'],
   ['위치·내비', '24시간 도로 CCTV 실시간 시청·영상 녹화·이미지 저장·예약 녹화', '첫 화면 [전국 CCTV] 또는 더보기 메뉴판 [24시간 도로 CCTV], 또는 “매송 부근 CCTV 열어줘” — <b>설명서 팝업</b>이 먼저 뜨고 [바로가기 실행]을 누르면 가장 가까운 고속도로·국도 CCTV가 앱 안에서 바로 재생됩니다. 90초마다 저절로 이어 붙음 · 영상 터치=전체화면 · [녹화 시작]·[촬영]으로 폰에 저장 · <b>[예약 녹화] 5·10·15·30분</b>은 시간이 되면 저절로 멈춰 저장합니다.', 'fn:rkCctvGuide'],
+  ['위치·내비', '24시간 연속 분할 녹화 — 30분·1시간마다 자동 저장 · 곷바로 이어서 계속', 'CCTV 영상 창 아래 <b>[24시간 연속 분할 녹화]</b>의 <b>30분마다 자동 저장 · 연속 실행</b> 또는 <b>1시간마다 자동 저장 · 연속 실행</b>을 한 번 누르면, 그 주기마다 지금 조각을 안전하게 맡어 <b>지난 녹화 보관함</b>에 저장하고 <b>곷바로 다음 조각</b>을 이어 찍습니다. 조각마다 메모리를 비우므로 <b>24시간 내내</b> 메모리 과부하·크래시 없이 계속되고, 지금 고른 창(1번·2번)을 기준으로 녹화합니다. 버튼을 다시 누르거나 <b>[연속 녹화 중지]</b>로 마무리하며, 녹화 중에는 <b>경과 시간·분할 회차·저장 건수·공간 %</b> 배지가 보입니다. 화면이 꺼지거나 다른 앱으로 가면 브라우저 정책상 중단될 수 있습니다.', 'fn:rkCctvGuide'],
+  ['위치·내비', '지난 녹화 영상 검색 — 날짜·시간대·위치 이름으로 바로 재생', 'CCTV 창 위 <b>[지난 녹화 영상 검색하기]</b> 탭을 열면 그 기기(PC·폰 브라우저)에 저장된 녹화가 <b>날짜 · 시작~끝 시킼 · 위치/CCTV 이름 · 창 번호 · 길이 · 용량</b>과 함께 나옵니다. <b>날짜 선택</b>·<b>시간대(00~24시 · 06~12시 · 12~18시 · 18~24시 또는 시각 직접 입력)</b>·<b>이름 검색어</b>로 즉시 걸러 내고, 각 항목의 <b>[바로 재생]</b>은 앱 안 플레이어에서 바로 뜨고 <b>[파일 저장]</b>은 Download 폴더로, <b>[삭제]</b>는 그 기록 한 건을 지웁니다. 수동 녹화·예약 녹화·24시간 연속 분할 녹화가 자동으로 쌓입니다.', 'fn:rkCctvGuide'],
+  ['위치·내비', '녹화 용량 80% 경고 · 오래된 녹화 자동 정리 · 전체 포맷(초기화)', '보관함이 <b>80%</b>를 넘거나 브라우저 저장 공간이 부족하면 화면에 <b>저장 공간이 부족해 가장 오래된 녹화부터 자동 정리합니다</b> 경고가 뜨고, <b>가장 오래된 녹화부터 자동으로 지워</b> 새 녹화가 끊기지 않고 계속 저장됩니다. 자동 정리는 <b>기본 켜짐</b>이며 보관함의 체크박스로 끌 수 있습니다. 상단에 <b>현재 사용 용량과 2GB 기준 %</b>가 보이고, <b>[전체 포맷(초기화)]</b>은 확인창을 거친 뒤 저장된 녹화를 한 번에 비웁니다.', 'fn:rkCctvGuide'],
+  ['설치·화면', 'PC용 vs 모바일용 — 장단점 · 사용법 · 세팅 가이드', '<b>PC용</b>은 사무실 모니터 <b>24시간 상시 관제</b>, 두 CCTV <b>좌·우 동시 시청</b>, <b>30분·1시간 연속 분할 녹화</b>, 대용량 지난 녹화 검색에 최적입니다 — PC 크롬·엣지로 열고 [2창 동시 보기] → [24시간 연속 분할 녹화] 30분이나 1시간 → 필요하면 [PC에도 파일로 저장] → 창을 두고 [지난 녹화 영상 검색하기]로 확인합니다. <b>모바일용</b>은 현장 긴급 확인과 <b>15~30분 화면 켜짐 상태 단기 녹화</b>에 적합하고, 폰에서는 두 창이 위·아래로 나오며 전화·다른 앱·화면 꺼짐 때 브라우저 정책상 중단될 수 있습니다 — 충전기를 꿇고 화면 자동 잠금을 길게, [예약 녹화] 5·10·15·30분을 권장합니다.', 'fn:rkCctvGuide'],
+  ['출동자·업체', '견인차·물류회사·보험사 무료 입점·관제 가입 — 사진 한 장', 'CCTV 창·지난 녹화 검색 탭·설명서의 <b>[사진 한 장 무료 입점·관제 가입하기]</b>를 누르면 업체·고객등록 화면이 열려 <b>사업자등록증 사진 한 장</b>으로 자동 입력됩니다. 입점비 <b>0원</b>으로 24시간 CCTV 관제·분할 녹화·지난 영상 검색을 그대로 쓰고 전국 배차·고객 검색에 바로 연결됩니다(가입 전에도 CCTV 보기는 그대로 무료).', 'fn:openPartnerReg'],
   /* v557 — 첫 화면 버튼·음성 대기 자막·이퀄라이저 색·예약 녹화 */
   ['설치·화면', '첫 화면 [전국 CCTV] 버튼 — [위치기반(현위치)]와 같은 크기', '첫 화면 위 줄은 [볼륨] · [위치기반(현위치)] · [전국 CCTV] 세 버튼입니다. 오른쪽 [음성으로 실행] 자리에 [전국 CCTV]가 들어갔고, 위치기반과 폭·높이·모서리·글씨가 똑같습니다. 누르면 설명서 팝업이 먼저 뜨고 [바로가기 실행]으로 CCTV 창이 열립니다.', 'fn:rkCctvGuide'],
   ['설치·화면', '음성 켜짐·꺼짐 — 파란 막대 오른쪽 OFF(빨강)·ON(초록) 배지', '음성 상태는 아래 파란 막대(실시간 반응형 이제 말로 다한다) 오른쪽 흰 원형 아이콘 안의 배지로 봅니다. 꺼져 있으면 빨간 OFF, 켜져 있으면 초록 ON이며, 막대를 누르면 모드 선택 창이 열리거나 바로 켜지고 꺼집니다.', 'fn:rkTalkTap'],
@@ -21342,6 +21388,16 @@ function bfgFeedback() {
     <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-radar"/></svg></span><span class="rcg-tx"><b>내 위치는 레키 + 레이더 파동</b><i>CCTV 지도와 현위치 지도 모두 내 위치가 <b>작은 레키</b>와 <b>파란 레이더 파동</b>으로 보입니다.</i></span></div>
     <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg></span><span class="rcg-tx"><b>말로·글로 바로 열기</b><i>지역 이름을 붙여 말하면 그 주변 CCTV를 찾아 바로 틀어 주고, <b>“수원역 교통정보 켜줘”·“강릉 위성지도 CCTV”</b>처럼 말하면 그 지도(일반·위성·지형·교통정보)로 열어 줍니다.</i><span class="rcg-cmd"><span>매송 CCTV 지도 열어줘</span><span>수원역 교통정보 켜줘</span><span>강릉 위성지도 CCTV</span></span></span></div>
 
+    <!-- ══ v581 — 24시간 연속 분할 녹화 · 지난 녹화 검색 · PC/모바일 장단점 · 무료 입점 ══ -->
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-film"/></svg></span><span class="rcg-tx"><b>24시간 연속 분할 녹화 (PC 상황실)</b><i>CCTV 창 안 <b>[24시간 연속 분할 녹화]</b>에서 <b>30분마다 자동 저장 · 연속 실행</b> 또는 <b>1시간마다 자동 저장 · 연속 실행</b>을 한 번 누르면, 그 주기마다 녹화 조각을 안전하게 맡게 <b>보관함에 저장</b>하고 <b>곷바로 다음 조각</b>을 이어 찍습니다. 조각마다 메모리를 비우므로 <b>24시간 내내</b> 멈추지 않고, 지금 고른 창(<b>1번 창·2번 창</b>)을 기준으로 녹화합니다. 버튼을 다시 누르거나 <b>[연속 녹화 중지]</b>를 누르면 그 자리에서 조각을 저장하고 멈춥니다.</i></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-radar"/></svg></span><span class="rcg-tx"><b>녹화 중 배지 — 경과 시간·분할 회차·저장 건수</b><i>녹화가 도는 동안 창 안에 <b>연속 녹화 중</b> 배지가 뜨고 <b>경과 시간(시:분:초) · 분할 회차 · 저장 건수 · 공간 사용률</b>이 계속 새로고침됩니다. PC에서는 이 화면을 모니터에 띄워 두면 사무실 상황실이 됩니다.</i></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg></span><span class="rcg-tx"><b>지난 녹화 영상 검색하기 탭</b><i>CCTV 창 위 <b>[지난 녹화 영상 검색하기]</b> 탭을 누르면 보관함이 열립니다. 수동 녹화·예약 녹화·24시간 연속 분할 녹화가 <b>날짜 · 시작~끝 시킼 · 위치/CCTV 이름 · 창 번호 · 길이 · 용량</b>과 함께 자동으로 쌓이고, <b>날짜와 시간대(00~24시 · 06~12시 등)·이름</b>으로 바로 걸러 <b>[바로 재생]</b>으로 앱 안에서 재생합니다. <b>[파일 저장]</b>·<b>[삭제]</b>도 그 자리에서 됩니다.</i></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg></span><span class="rcg-tx"><b>용량 80% 경고 · 오래된 녹화 자동 정리 · 전체 포맷</b><i>보관함이 <b>80%</b>를 넘거나 브라우저 저장 공간이 부족해지면 <b>경고</b>를 띄우고 <b>가장 오래된 녹화부터 자동으로 지워</b> 새 녹화가 끊기지 않게 합니다(자동 정리 <b>기본 켜짐</b>, 끄기 가능). 상단에 <b>현재 사용 용량</b>이 보이고, <b>[전체 포맷(초기화)]</b>은 <b>확인창</b>을 거친 뒤 저장된 녹화를 한 번에 비웁니다.</i></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg></span><span class="rcg-tx"><b>녹화는 녹화한 기기 안에만</b><i>보관함은 <b>녹화를 돌린 그 PC·폰의 브라우저(IndexedDB)</b>에만 저장됩니다 — 서버로 올라가지 않고 다른 기기에서 보이지 않습니다. PC를 바꾸면 그 PC 보관함에 따로 쌓입니다.</i></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-fleet-map"/></svg></span><span class="rcg-tx"><b>PC용 — 이렇게 세팅하면 사무실 관제가 됩니다</b><i>사무실 모니터에서 <b>24시간 상시 관제</b>에 가장 좋습니다. <b>①</b> PC 크롬·엣지로 앱을 열고 <b>[2창 동시 보기]</b>로 두 CCTV를 <b>좌·우</b>로 나란히 둡니다. <b>②</b> <b>[24시간 연속 분할 녹화]</b>에서 <b>30분</b>이나 <b>1시간</b>을 누릅니다(큰 화면·긴 보관은 1시간 권장). <b>③</b> 필요하면 <b>PC에도 파일로 저장</b>을 켜 Download 폴더에 원본을 남깁니다. <b>④</b> 창을 닫지 말고 두고, 지난 영상은 <b>[지난 녹화 영상 검색하기]</b>에서 날짜·시간대로 찾아 바로 재생합니다. 대용량 지난 녹화 검색은 <b>PC</b>가 훨씬 편합니다.</i></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-rotate-phone"/></svg></span><span class="rcg-tx"><b>모바일용 — 현장에서 짧게 확인할 때</b><i>현장 긴급 확인과 <b>15~30분 화면 켜짐 상태의 단기 녹화</b>에 적합합니다. 폰에서는 두 창이 <b>위·아래</b>로 나오고, <b>[예약 녹화] 5·10·15·30분</b>으로 짧게 찍는 것이 안전합니다. <b>전화가 오거나 화면이 꺼지거나 다른 앱으로 가면 브라우저 정책상 녹화가 중단</b>될 수 있고, 24시간 연속 녹화는 PC에서 돌리는 것이 좋습니다. 폰은 <b>충전기를 꿇고 화면 자동 잠금을 길게</b> 두세요. 녹화 화면이 길게 유지되는지 중간중간 <b>배지의 경과 시간</b>을 확인하세요.</i></span></div>
+    <div class="rcg-row"><span class="rcg-ico"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg></span><span class="rcg-tx"><b>견인차 · 물류회사 · 보험사 무료 입점</b><i>CCTV 창의 <b>[사진 한 장 무료 입점·관제 가입하기]</b>를 누르면 <b>사업자등록증 사진 한 장</b>으로 업체·고객등록 화면이 열립니다. 입점비 <b>0원</b>으로 이 24시간 관제·분할 녹화·지난 영상 검색을 그대로 쓰고, 전국 배차·고객 검색에 바로 연결됩니다(가입 전에도 CCTV 보기는 그대로 무료입니다).</i></span></div>
+
     <div class="rkcg-acts">
       <button type="button" class="rkcg-go" onclick="return rkCctvGuideGo()"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>바로가기 실행</button>
       <button type="button" class="rkcg-fb" onclick="return rkCctvGuideFb()"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg>개선 피드백</button>
@@ -21386,6 +21442,11 @@ function bfgFeedback() {
     </div>
     <div class="cctv-chips" id="cctv-chips" role="group" aria-label="관심 CCTV 번호 — 누르면 바로 전환, 길게 누르면 삭제"></div>
     <div class="cctv-player" id="cctv-player" hidden>
+      <!-- v581 — [실시간 보기] / [지난 녹화 영상 검색하기] 두 탭 -->
+      <div class="cctv-tabs" id="cctv-tabs" role="tablist" aria-label="CCTV 창 — 실시간 보기 / 지난 녹화 영상 검색">
+        <button type="button" class="cctv-tab on" id="cctv-tab-live" role="tab" aria-selected="true" onclick="return rkArchTab(0)"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>실시간 보기</button>
+        <button type="button" class="cctv-tab arch" id="cctv-tab-arch" role="tab" aria-selected="false" onclick="return rkArchTab(1)"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg>지난 녹화 영상 검색하기<b id="cctv-arch-n">0</b></button>
+      </div>
       <!-- v580 — 기본 2창 동시 보기: [2창 동시 보기] / [1창만 보기] -->
       <div class="cctv-duotoggle" id="cctv-duotoggle" role="group" aria-label="영상 창 수 — 1창만 보기 / 2창 동시 보기">
         <button type="button" id="cctv-duo-on" onclick="return rkCctvDuoSet(true)" aria-pressed="true"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-fleet-map"/></svg>2창 동시 보기</button>
@@ -21435,7 +21496,56 @@ function bfgFeedback() {
         <div class="rk-sched-run" id="cctv-sched-run" hidden><span class="rk-sched-left">남은 시간 <b id="cctv-sched-left">00:00</b> · 저장 <i id="cctv-sched-seg">1/1</i></span><button type="button" onclick="return rkSchedFinish()">예약 취소·지금 저장</button></div>
         <p class="rk-sched-note">화면이 켜져 있는 동안만 녹화되며, 다른 앱 이동·화면 꺼짐 시 브라우저 정책상 중단될 수 있습니다. 30분은 <b>15분씩 나눠</b> 저장됩니다.</p>
       </div>
+      <!-- ══ v581 — 24시간 PC 연속 분할 녹화: 저장하고 곧바로 다음 조각을 이어 찍는다 ══ -->
+      <div class="rk-long" id="cctv-long" role="group" aria-label="24시간 연속 분할 녹화 — 30분 또는 1시간마다 자동 저장하고 곧바로 이어서 녹화합니다">
+        <div class="rk-long-head"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-film"/></svg>24시간 연속 분할 녹화<span>PC 상황실용 · 저장하고 곧바로 이어서 계속</span></div>
+        <div class="rk-long-btns">
+          <button type="button" data-min="30" onclick="return rkLongStart(30)">30분마다 자동 저장 · 연속 실행</button>
+          <button type="button" data-min="60" onclick="return rkLongStart(60)">1시간마다 자동 저장 · 연속 실행</button>
+        </div>
+        <div class="rk-long-run" id="cctv-long-run" hidden>
+          <span class="rk-long-badge"><i aria-hidden="true"></i>연속 녹화 중 · <b id="cctv-long-el">00:00:00</b></span>
+          <span class="rk-long-meta"><b id="cctv-long-seg">1</b>회차 · 저장 <b id="cctv-long-saved">0</b>건 · 공간 <b id="cctv-long-pt">0%</b></span>
+          <button type="button" class="rk-long-stop" onclick="return rkLongStop()"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-stop"/></svg>연속 녹화 중지</button>
+        </div>
+        <label class="rk-long-chk"><input type="checkbox" id="cctv-long-disk" onchange="rkLongDiskSave()">PC의 Download 폴더에도 파일로 저장 (기본: 보관함에만)</label>
+        <p class="rk-long-note">한 번 누르면 <b>30분(또는 1시간)</b>마다 그 조각을 안전하게 마무리해 <b>지난 녹화 보관함</b>에 저장하고 <b>곧바로 다음 조각</b>을 이어 찍습니다. 조각마다 메모리를 비우므로 <b>24시간 내내</b> 멈추지 않고, 화면이 켜져 있는 동안만 녹화됩니다(화면 꺼짐·다른 앱 이동 시 브라우저 정책상 중단될 수 있음).</p>
+      </div>
+      <!-- ══ v581 — 지난 녹화 영상 검색: 날짜·시간대·위치 이름으로 찾아 바로 재생 ══ -->
+      <div class="rk-arch" id="cctv-arch" hidden role="region" aria-label="지난 녹화 영상 검색 — 이 기기에 저장된 녹화를 날짜·시간대·이름으로 찾아 바로 재생합니다">
+        <div class="rk-arch-head">
+          <b><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg>지난 녹화 영상 검색</b>
+          <span id="cctv-arch-usage">저장 공간 확인 중…</span>
+        </div>
+        <div class="rk-arch-space" aria-hidden="true"><i id="cctv-arch-bar"></i><b id="cctv-arch-pct">0%</b></div>
+        <p class="rk-arch-warn" id="cctv-arch-warn" hidden><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg>저장 공간이 80%를 넘었습니다 — 가장 오래된 녹화부터 자동으로 정리합니다.</p>
+        <p class="rk-arch-trim" id="cctv-arch-trim" hidden></p>
+        <label class="rk-arch-auto"><input type="checkbox" id="cctv-arch-auto" checked onchange="rkArchAutoSet(this.checked)">용량이 차면 오래된 녹화 자동 정리 (기본 켜짐)</label>
+        <div class="rk-arch-filters">
+          <label>날짜<input type="date" id="cctv-arch-date" onchange="rkArchRender()" aria-label="날짜로 찾기"></label>
+          <label>시작<input type="time" id="cctv-arch-from" value="00:00" onchange="rkArchRender()" aria-label="시작 시각"></label>
+          <label>끝<input type="time" id="cctv-arch-to" value="23:59" onchange="rkArchRender()" aria-label="끝 시각"></label>
+        </div>
+        <div class="rk-arch-q"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><input id="cctv-arch-q" type="search" placeholder="위치·CCTV 이름으로 찾기 (예: 매송IC · 세류사거리)" autocomplete="off" oninput="rkArchRender()" aria-label="위치·CCTV 이름으로 지난 녹화 찾기"></div>
+        <div class="rk-arch-quick" role="group" aria-label="시간대 빠른 선택 · 전체 포맷">
+          <button type="button" onclick="return rkArchQuick(0,24)">00~24시</button>
+          <button type="button" onclick="return rkArchQuick(6,12)">06~12시</button>
+          <button type="button" onclick="return rkArchQuick(12,18)">12~18시</button>
+          <button type="button" onclick="return rkArchQuick(18,24)">18~24시</button>
+          <button type="button" class="fmt" onclick="return rkArchFormatAll()"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg>전체 포맷(초기화)</button>
+        </div>
+        <p class="rk-arch-note"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>녹화 영상은 <b>녹화한 이 기기(PC·폰 브라우저)</b> 안에만 저장됩니다 — 서버·다른 기기로는 가지 않습니다.</p>
+        <div id="cctv-arch-list" class="rk-arch-list" role="list"></div>
+        <div id="cctv-arch-empty" class="rk-arch-empty">아직 저장된 녹화가 없습니다 — <b>[녹화 시작]</b>·<b>[예약 녹화]</b>·<b>[24시간 연속 분할 녹화]</b>로 녹화하면 여기에 차곡차곡 쌓입니다.</div>
+        <div class="rk-arch-player" id="cctv-arch-player" hidden>
+          <div class="rk-arch-phead"><b id="cctv-arch-ptitle">녹화 영상</b><button type="button" onclick="return rkArchPlayClose()">닫기</button></div>
+          <video id="cctv-arch-video" controls playsinline preload="metadata" aria-label="지난 녹화 영상 재생"></video>
+        </div>
+        <button type="button" class="rk-freejoin in-arch" onclick="return rkCctvFreeJoin()" aria-label="견인차·물류회사·보험사 무료 입점 — 사진 한 장으로 가입하고 24시간 CCTV 관제·분할 녹화·지난 영상 검색을 무료로 쓰세요"><span class="fj-ico" aria-hidden="true"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg></span><span class="fj-tx"><b>사진 한 장 무료 입점·관제 가입하기</b><i>견인차·물류회사·보험사 — 이 관제·녹화·검색을 무료로</i></span><span class="fj-go" aria-hidden="true">›</span></button>
+      </div>
     </div>
+    <!-- ══ v581 — 견인차·물류회사·보험사 무료 입점 유도 (CCTV 창 안) ══ -->
+    <button type="button" class="rk-freejoin" id="cctv-freejoin" onclick="return rkCctvFreeJoin()" aria-label="견인차·물류회사·보험사 무료 입점 — 사진 한 장으로 가입하고 24시간 CCTV 관제·분할 녹화·지난 영상 검색을 무료로 쓰세요"><span class="fj-ico" aria-hidden="true"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg></span><span class="fj-tx"><b>사진 한 장 무료 입점·관제 가입하기</b><i>견인차 · 물류회사 · 보험사 — 24시간 CCTV 관제·분할 녹화·지난 영상 검색 무료</i></span><span class="fj-go" aria-hidden="true">›</span></button>
     <!-- ══ v577 — 주변 CCTV 지도: 카메라 핀을 누르면 그 영상이 바로 재생 (일반·위성·지형·교통정보) ══ -->
     <div class="cctv-mapbox" id="cctv-mapbox">
       <div class="cctv-maptabs" role="tablist" aria-label="지도 종류 — 일반 · 위성 · 지형 · 교통정보">
@@ -21478,6 +21588,8 @@ function bfgFeedback() {
     <button type="button" class="cctv-copy" id="cctv-copy" onclick="rkCctvCopy()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg>여기 위치 주소 복사 — CCTV 지도 검색에 붙여 넣기</button>
     <p class="cctv-tip"><b>관심 CCTV · 상황실 멀티뷰</b> — 자주 출동하는 주요 거점(예: 매송IC·비봉·팔탄)을 <b>원하는 만큼 개수 제한 없이</b> 저장해 두고 <b>번호만 누르면 1초 만에</b> 그 CCTV로 전환됩니다([+ 관심 CCTV 추가], 칩을 길게 누르면 삭제). <b>[상황실 멀티뷰]</b>를 누르면 저장한 CCTV 전체를 <b>모니터 크기에 맞춘 여러 칸</b>으로 한꺼번에 관제하고(큰 화면 4~6열), 칸을 누르면 그 CCTV가 크게 열려 녹화·촬영도 됩니다. 화면에 보이는 칸부터 순차 연결해 부하를 줄입니다.</p>
     <p class="cctv-tip"><b>24시간 끊기지 않는 시청</b> — 영상 주소는 90초마다 저절로 새로 받아 이어 붙이고, 멈추면 스스로 다시 연결합니다. <b>[녹화 시작]</b>으로 실시간 영상을 <b>rekka-cctv-날짜-시간.webm</b> 파일로, <b>[촬영]</b>으로 지금 화면을 <b>PNG 이미지</b>로 저장합니다(폰의 <b>Download</b> 폴더). <b>“매송 부근 CCTV 열어줘”</b>처럼 지역 이름으로도 바로 엽니다. <b>영상 화면을 좌우로 밀면(스와이프) 이전·다음 CCTV로 바로 넘어가고</b>, <b>[영상 끄기]</b>를 누르면 재생·녹화를 멈추고 플레이어만 깔끔히 닫습니다.</p>
+    <!-- ══ v581 — 24시간 연속 분할 녹화 · 지난 녹화 검색 안내 (창 안) ══ -->
+    <p class="cctv-tip"><b>24시간 연속 분할 녹화 · 지난 녹화 검색</b> — CCTV 창 위 <b>[24시간 연속 분할 녹화]</b>에서 <b>30분</b>이나 <b>1시간</b>을 한 번 누르면 그 주기마다 조각을 저장하고 <b>곷바로 이어서</b> 계속 녹화합니다(PC 상황실용, 선택한 창 기준). 저장된 조각은 <b>[지난 녹화 영상 검색하기]</b> 탭에서 <b>날짜·시간대·위치 이름</b>으로 찾아 <b>바로 재생</b>하며, 용량이 <b>80%</b>를 넘으면 가장 오래된 녹화부터 자동으로 정리합니다. 모든 녹화는 <b>녹화한 이 기기 안에만</b> 저장됩니다. 견인차·물류회사·보험사는 <b>[사진 한 장 무료 입점·관제 가입하기]</b>로 입점비 0원에 바로 연결됩니다.</p>
     <p class="cctv-note">영상은 국토교통부·경찰청이 제공하며, 점검·통신 상태에 따라 잠시 나오지 않을 수 있습니다. 운전 중에는 조작하지 마세요.</p>
   </div>
 </div>
@@ -24499,7 +24611,9 @@ var RK_HELP = [
   { k: 'loc', re: /실시간\s*위치|기사\s*위치|출동\s*위치/, guide: 'loc',
     say: '실시간 위치는 기사님이 [내 위치 보내기]를 켜면 5초마다 고객님께 위치가 가고, 고객님은 출동 코드나 링크로 기사님 위치와 도착 시간을 지도에서 봅니다.' },
   { k: 'cctv', re: /cctv|씨씨티비|도로\s*(카메라|영상)|교통\s*(카메라|영상)|주변\s*도로|24시간\s*(도로)?\s*(cctv|카메라)/, fn: 'rkCctvGuide',
-    say: '24시간 도로 CCTV입니다. 첫 화면의 전국 CCTV 버튼이나 더보기 메뉴판의 24시간 도로 CCTV를 누르면 설명서 팝업이 먼저 뜨고, 바로가기 실행을 누르면 창이 열립니다. 매송 부근 CCTV 열어줘 처럼 지역 이름을 말해도 그 부근 고속도로·국도 CCTV를 가까운 순서로 보여 주고 가장 가까운 영상이 앱 안에서 바로 재생됩니다. 영상은 90초마다 주소를 새로 받아 24시간 끊기지 않게 이어지고, 영상 화면을 누르면 전체화면으로 커집니다. 녹화 시작을 누르면 지금부터의 실시간 영상이 파일로, 촬영을 누르면 지금 화면이 이미지로 폰의 다운로드 폴더에 저장됩니다. 예약 녹화는 5분·10분·15분·30분 중에 고르면 바로 시작되고 시간이 되면 저절로 멈춰 저장하며, 30분은 15분씩 두 조각으로 나뉩니다. 화면이 켜져 있는 동안만 녹화됩니다. 영상 화면을 좌우로 밀면 이전·다음 CCTV로 넘어가고, 영상 끄기를 누르면 재생과 녹화를 즉시 멈추고 플레이어만 닫습니다. 주변 CCTV 지도에서 카메라 핀을 누르면 그 영상이 바로 재생되고, 지도를 끌거나 확대하면 이 지역 CCTV 더 보기 버튼이 빨갛게 떠서 지도 중심 기준 최대 육십 곳까지 다시 불러옵니다. 지도는 일반, 위성, 지형, 교통정보로 바꿔 볼 수 있고, 확대를 누르면 화면 전체로 커지며 복원이나 에스크 키로 원래 크기로 돌아옵니다. 전체화면 영상은 두 손가락으로 최대 사배까지 확대하고 한 손가락으로 옮겨 볼 수 있으며, 더블탭하면 일 배 원위치로 돌아옵니다. 자주 출동하는 거점은 관심 CCTV에 원하는 만큼 담아 번호만 눌러 전환하고, 상황실 멀티뷰로 여러 칸을 동시에 보며 필요 없는 칸은 오른쪽 위 엑스로 바로 빼냅니다.' },
+    say: '24시간 도로 CCTV입니다. 첫 화면의 전국 CCTV 버튼이나 더보기 메뉴판의 24시간 도로 CCTV를 누르면 설명서 팝업이 먼저 뜨고, 바로가기 실행을 누르면 창이 열립니다. 매송 부근 CCTV 열어줘 처럼 지역 이름을 말해도 그 부근 고속도로·국도 CCTV를 가까운 순서로 보여 주고 가장 가까운 영상이 앱 안에서 바로 재생됩니다. 영상은 90초마다 주소를 새로 받아 24시간 끊기지 않게 이어지고, 영상 화면을 누르면 전체화면으로 커집니다. 녹화 시작을 누르면 지금부터의 실시간 영상이 파일로, 촬영을 누르면 지금 화면이 이미지로 폰의 다운로드 폴더에 저장됩니다. 예약 녹화는 5분·10분·15분·30분 중에 고르면 바로 시작되고 시간이 되면 저절로 멈춰 저장하며, 30분은 15분씩 두 조각으로 나뉩니다. 화면이 켜져 있는 동안만 녹화됩니다. 영상 화면을 좌우로 밀면 이전·다음 CCTV로 넘어가고, 영상 끄기를 누르면 재생과 녹화를 즉시 멈추고 플레이어만 닫습니다. 주변 CCTV 지도에서 카메라 핀을 누르면 그 영상이 바로 재생되고, 지도를 끌거나 확대하면 이 지역 CCTV 더 보기 버튼이 빨갛게 떠서 지도 중심 기준 최대 육십 곳까지 다시 불러옵니다. 지도는 일반, 위성, 지형, 교통정보로 바꿔 볼 수 있고, 확대를 누르면 화면 전체로 커지며 복원이나 에스크 키로 원래 크기로 돌아옵니다. 전체화면 영상은 두 손가락으로 최대 사배까지 확대하고 한 손가락으로 옮겨 볼 수 있으며, 더블탭하면 일 배 원위치로 돌아옵니다. 자주 출동하는 거점은 관심 CCTV에 원하는 만큼 담아 번호만 눌러 전환하고, 상황실 멀티뷰로 여러 칸을 동시에 보며 필요 없는 칸은 오른쪽 위 엑스로 바로 빼냅니다. 24시간 연속 분할 녹화는 영상 창 아래에서 30분마다 또는 1시간마다 자동 저장 연속 실행을 누르면 그 주기마다 조각을 보관함에 저장하고 곧바로 이어서 계속 녹화합니다. 저장한 녹화는 창 위 지난 녹화 영상 검색하기 탭에서 날짜와 시간대, 위치 이름으로 찾아 바로 재생하고 파일로 저장하거나 지울 수 있습니다. 보관함은 녹화한 그 기기 안에만 저장되며, 용량이 팔십 퍼센트를 넘으면 가장 오래된 녹화부터 자동으로 정리합니다. 견인차와 물류회사, 보험사는 사진 한 장 무료 입점으로 가입하면 이 관제와 녹화를 입점비 없이 그대로 씁니다.' },
+  { k: 'arch', re: /지난\s*녹화|녹화\s*(영상\s*)?검색|녹화\s*보관함|보관함|지난\s*영상|연속\s*녹화|분할\s*녹화/, fn: 'rkCctvGuide',
+    say: '지난 녹화 영상 검색은 24시간 도로 CCTV 창 위의 지난 녹화 영상 검색하기 탭에서 합니다. 수동 녹화와 예약 녹화, 24시간 연속 분할 녹화가 날짜와 시작·끝 시각, 위치와 CCTV 이름, 창 번호, 길이, 용량과 함께 그 기기에 저장됩니다. 날짜를 고르고 시간대를 0시부터 24시, 6시부터 12시처럼 고르고, 위치나 CCTV 이름을 적으면 바로 걸러 줍니다. 각 항목에서 바로 재생을 누르면 앱 안에서 재생되고, 파일 저장은 다운로드 폴더로, 삭제는 그 영상 한 건만 지웁니다. 용량이 80퍼센트를 넘으면 가장 오래된 녹화부터 자동으로 정리하고, 전체 포맷 초기화는 확인창을 거쳐 모두 비웁니다. 녹화 영상은 녹화한 그 기기 안에만 저장되고 서버로는 가지 않습니다.' },
   { k: 'rec', re: /예약\s*녹화|타이머\s*녹화|자동\s*녹화|녹화\s*예약|예약\s*촬영/, fn: 'rkCctvGuide',
     say: '예약 녹화는 도로 CCTV 창과 현장 카메라 창 아래에 있습니다. 5분·10분·15분·30분 중 하나를 누르면 바로 녹화가 시작되고, 시간이 되면 저절로 멈춰 폰의 다운로드 폴더에 저장합니다. 30분은 15분씩 두 조각으로 나뉘고, 화면 아래에 남은 시간과 저장 조각 수가 보입니다. 화면이 켜져 있는 동안만 녹화되며, 다른 앱으로 가거나 화면이 꺼지면 브라우저 정책상 중단될 수 있습니다. 같은 시간 버튼을 다시 누르거나 예약 취소·지금 저장을 누르면 그 자리에서 저장하고 멈춥니다.' },
   { k: 'app', re: /우리\s*앱|앱|어플|프로그램|전체|기능|렉카연대|24시|이용방법|사용설명서|설명서/,
@@ -69857,6 +69971,10 @@ function rkCctvClose() {
   try { if (window.rkCctvZoomReset) window.rkCctvZoomReset(); } catch (eZ4) {}
   /* v557 — 예약 녹화 중이면 닫기 전에 지금까지를 파일로 저장한다 */
   try { if (window.RK_SCHED && RK_SCHED.on && RK_SCHED.kind === 'cctv') rkSchedFinish(); } catch (eSc0) {}
+  /* v581 — 24시간 연속 녹화도 창을 닫으면 지금 조각을 저장하고 멈춘다 */
+  try { if (typeof rkLongStop === 'function') rkLongStop(true); } catch (eLg0) {}
+  try { if (typeof rkArchPlayClose === 'function') rkArchPlayClose(); } catch (eAr0) {}
+  try { if (typeof rkArchTab === 'function') rkArchTab(0); } catch (eAr1) {}
   try { rkCctvFull(false); } catch (e0) {}
   try { rkCctvStop2(); } catch (eDuo1) {}
   rkCctvStopTimers();
@@ -69886,6 +70004,8 @@ function rkCctvStopTimers() {
 /* v558 — [영상 끄기] 이전 영상 닫기: 재생 중인 스트림·타이머·녹화를 바로 멈추고 플레이어만 닫는다(창은 그대로) */
 function rkCctvVideoOff(silent) {
   try { if (window.RK_SCHED && RK_SCHED.on && RK_SCHED.kind === 'cctv') rkSchedFinish(); } catch (e0) {}
+  /* v581 — 영상을 끄면 연속 녹화도 지금 조각을 저장하고 멈춘다 */
+  try { if (typeof rkLongStop === 'function') rkLongStop(true); } catch (eLg1) {}
   try { rkCctvFull(false); } catch (e1) {}
   rkCctvStopTimers();
   if (rkCctv.rec) { try { rkCctv.rec.stop(); } catch (e2) {} }
@@ -71225,6 +71345,8 @@ function rkCctvRecStart() {
   var it = (typeof rkCctvFocusItem === 'function') ? rkCctvFocusItem() : rkCctv.sel;
   if (!v || !it) { try { setToast('먼저 아래 목록에서 CCTV를 눌러 영상을 재생해 주세요.'); } catch (e0) {} return; }
   if (!window.MediaRecorder) { try { setToast('이 폰에서는 영상 녹화를 지원하지 않습니다 — 이미지 저장을 이용해 주세요.'); } catch (e1) {} return; }
+  /* v581 — 24시간 연속 녹화 중에는 수동 녹화를 겹치지 않게 한다(한 캔버스에 두 녹화가 붙는 것을 방지) */
+  if (typeof rkLong !== 'undefined' && rkLong.on) { try { setToast('24시간 연속 녹화 중입니다 — [연속 녹화 중지]를 먼저 누른 뒤 [녹화 시작]을 눌러 주세요.'); } catch (eLg2) {} return; }
   var c = rkCctvCanvas();
   if (!c) { try { setToast('영상이 아직 나오지 않았습니다 — 재생된 뒤에 녹화를 눌러 주세요.'); } catch (e2) {} return; }
   var stream = null;
@@ -71236,6 +71358,7 @@ function rkCctvRecStart() {
   catch (e5) { try { rec = new MediaRecorder(stream); } catch (e6) { rec = null; } }
   if (!rec) { try { setToast('녹화를 시작하지 못했습니다 — 잠시 뒤 다시 눌러 주세요.'); } catch (e7) {} return; }
   rkCctv.recChunks = [];
+  rkCctv.kind = 'manual';   /* v581 — 지난 녹화 보관함에 '수동 녹화'로 남긴다 */
   rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) rkCctv.recChunks.push(ev.data); };
   rec.onstop = function () { rkCctvRecFinish(); };
   try { rec.start(1000); } catch (e8) { try { setToast('녹화를 시작하지 못했습니다.'); } catch (e9) {} return; }
@@ -71272,6 +71395,8 @@ function rkCctvRecFinish() {
   if (bar) bar.hidden = true;
   var chunks = rkCctv.recChunks || [];
   rkCctv.recChunks = [];
+  var recSec = Math.max(1, Math.round((Date.now() - (rkCctv.recAt || Date.now())) / 1000));
+  var recAt = rkCctv.recAt || Date.now();
   if (!chunks.length) { try { setToast('녹화된 내용이 없습니다 — 영상이 나온 뒤 다시 시도해 주세요.'); } catch (e2) {} return; }
   var type = (chunks[0] && chunks[0].type) || 'video/webm';
   var ext = /mp4/i.test(type) ? 'mp4' : 'webm';
@@ -71280,9 +71405,20 @@ function rkCctvRecFinish() {
   try { blob = new Blob(chunks, { type: type }); } catch (e3) { blob = null; }
   if (!blob) { try { setToast('녹화 파일을 만들지 못했습니다.'); } catch (e4) {} return; }
   var ok = rkCctvSave(blob, name);
+  /* v581 — 같은 영상을 [지난 녹화 영상 검색하기] 보관함에도 자동으로 남긴다 */
   try {
-    setToast(ok ? ('녹화 영상 저장 — ' + name + ' · 폰의 Download 폴더에서 확인하세요.')
-      : '저장 창이 막혔습니다 — 폰 설정에서 다운로드를 허용해 주세요.');
+    var itR = (typeof rkCctvFocusItem === 'function') ? rkCctvFocusItem() : rkCctv.sel;
+    var slotR = (typeof rkCctvFocusSlot === 'function') ? (rkCctvFocusSlot() + 1) : 1;
+    rkArchSave(blob, {
+      at: recAt, dur: recSec,
+      name: (itR && itR.name) ? itR.name : '24시간 도로 CCTV',
+      slot: slotR, kind: (rkCctv.kind === 'sched') ? 'sched' : 'manual'
+    });
+  } catch (eAr) {}
+  rkCctv.kind = '';
+  try {
+    setToast(ok ? ('녹화 영상 저장 — ' + name + ' · Download 폴더와 [지난 녹화 보관함]에 저장했습니다.')
+      : '저장 창이 막혔습니다 — 폰 설정에서 다운로드를 허용해 주세요. (지난 녹화 보관함에는 저장됨)');
   } catch (e5) {}
 }
 function rkCctvShot() {
@@ -76466,12 +76602,14 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     <!-- v564 — 순서: 레키·모드배지 → 레키 답변 카드 → 그 아래 '나' 말풍선 → 바로 할 수 있는 일 -->
     <div class="vs-hero" id="vs-hero">
     <span class="vs-hero-lekki" aria-hidden="true">
-    <span class="vs-hero-in">
+    <span class="vs-hero-in" id="vs-hero-in">
     <span class="vs-hero-glow" aria-hidden="true"></span>
     <span class="vs-hero-q" id="vs-hero-q" aria-hidden="true"><span class="vs-q-dots" aria-hidden="true"><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.1 9a3 3 0 1 1 4.3 2.8c-.9.4-1.4 1-1.4 2.1v.4"/><circle cx="12" cy="18.2" r="1.15" fill="currentColor" stroke="none"/></svg></span>
     <!-- v580 — 레키 그림과 같은 상자 안에 눈·입 오버레이를 겹쳐 둔다(그림 좌표 그대로 %로 맞춤) -->
     <span class="vs-face" id="vs-face" data-face="greet">
       <img class="vs-hero-img" id="vs-hero-img" src="assets/rekki-mascot.png" width="320" height="320" alt="" decoding="async">
+      <!-- v581 — 눈이 실제로 내릴 때만 두르는 겨울 목도리 (REKKI 그릴·헤드라이트·원형 로고를 가리지 않는 목선) -->
+      <span class="vs-scarf" id="vs-scarf" aria-hidden="true"><i class="sc"></i><i class="kn"></i><i class="tk"></i><i class="tk b"></i></span>
       <span class="vs-eye" id="vs-eye-l" aria-hidden="true"><i class="lid"></i><i class="lash"></i></span>
       <span class="vs-eye" id="vs-eye-r" aria-hidden="true"><i class="lid"></i><i class="lash"></i></span>
       <span class="vs-mouth" id="vs-mouth" aria-hidden="true"><i></i></span>
@@ -78433,6 +78571,8 @@ function rkSchedRecStart(kind) {
     } catch (e2) {}
     try { rkCamRecStart(); } catch (e3) {}
   }
+  /* v581 — 지난 녹화 보관함에 '예약 녹화'로 남기기 위한 표시 */
+  try { if (kind === 'cctv') rkCctv.kind = 'sched'; } catch (eK1) {}
   return rkSchedIsRec(kind);
 }
 function rkSchedRecStop(kind) {
@@ -78445,6 +78585,11 @@ function rkSchedStart(kind, minutes, btn) {
   kind = (kind === 'cam') ? 'cam' : 'cctv';
   minutes = parseInt(minutes, 10) || 5;
   if ([5, 10, 15, 30].indexOf(minutes) < 0) minutes = 5;
+  /* v581 — 24시간 연속 녹화와 예약 녹화는 한 캔버스를 함께 쓰므로 겹치지 않게 안내 */
+  if (kind === 'cctv' && typeof rkLong !== 'undefined' && rkLong.on) {
+    try { setToast('24시간 연속 녹화 중입니다 — [연속 녹화 중지]를 먼저 누른 뒤 예약 녹화를 시작해 주세요.'); } catch (eLg3) {}
+    return false;
+  }
   /* 같은 버튼을 다시 누르면 예약을 끝낸다(지금까지 저장) */
   if (RK_SCHED.on && RK_SCHED.kind === kind && RK_SCHED.total === minutes) { rkSchedFinish(); return false; }
   if (RK_SCHED.on) rkSchedFinish(true);
@@ -80276,6 +80421,1126 @@ function rkCctvMvDel(ev, k) {
   return false;
 }
 try { window.rkCctvMvDel = rkCctvMvDel; } catch (eMv579) {}
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     v581 — 24시간 CCTV 관제 보강 (사장님 지시 #78795 · #78815 · #78829 · #78843 · #78857)
+       ① 24시간 PC 연속 분할 녹화 (30분 / 1시간마다 자동 저장 · 곧바로 이어서 계속)
+       ② [지난 녹화 영상 검색하기] 탭 — IndexedDB 보관함 · 날짜/시간대/이름 검색 · 바로 재생
+       ③ 용량 80% 경고 + 가장 오래된 녹화 자동 정리 + [전체 포맷(초기화)]
+       ④ 레키 날씨 모션(비 와이퍼 · 눈 털기) + 무작위 모션 변수 + 겨울 눈 올 때 목도리
+       ⑤ 견인차·물류회사·보험사 무료 입점 유도
+     ══════════════════════════════════════════════════════════════════════════ -->
+<style>
+  /* ── v581 — [실시간 보기] / [지난 녹화 영상 검색하기] 탭 ── */
+  .cctv-tabs { display: flex; gap: 5px; margin: 0 0 6px; }
+  .cctv-tabs .cctv-tab {
+    flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 8px 7px; border-radius: 11px; border: 1.6px solid #bae6fd;
+    background-image: linear-gradient(#f8fcff, #eaf6ff); color: #0369a1;
+    font-family: inherit; font-size: 12px; font-weight: 900; letter-spacing: -.3px;
+    cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  }
+  .cctv-tabs .cctv-tab .rk-ico { flex: 0 0 auto; }
+  .cctv-tabs .cctv-tab.on {
+    border-color: #0284c7; color: #fff;
+    background-image: linear-gradient(135deg, #38bdf8, #0284c7);
+    box-shadow: 0 3px 12px rgba(2, 132, 199, .28);
+  }
+  .cctv-tabs .cctv-tab.arch.on {
+    border-color: #fb923c;
+    background-image: linear-gradient(135deg, #fbbf24, #f97316);
+    box-shadow: 0 3px 12px rgba(249, 115, 22, .3);
+  }
+  .cctv-tabs .cctv-tab b {
+    flex: 0 0 auto; min-width: 17px; padding: 0 4px; border-radius: 999px;
+    background: #fff; color: #c2410c; font-size: 10px; font-weight: 900; line-height: 16px;
+  }
+  .cctv-tabs .cctv-tab.on b { background: rgba(255, 255, 255, .94); }
+  #cctv-player.tab-arch .cctv-duotoggle,
+  #cctv-player.tab-arch .cctv-tools,
+  #cctv-player.tab-arch .cctv-recinfo,
+  #cctv-player.tab-arch #cctv-sched,
+  #cctv-player.tab-arch #cctv-long { display: none !important; }
+  /* 녹화가 계속되는 동안 영상은 화면 밖에 두어 계속 그려지게 한다(멈추면 캔버스가 빈 화면이 된다) */
+  #cctv-player.tab-arch .cctv-duo {
+    position: absolute; left: -10000px; top: 0;
+    width: 320px; height: 180px; overflow: hidden;
+  }
+
+  /* ── 24시간 연속 분할 녹화 ── */
+  .rk-long {
+    margin: 9px 0 0; padding: 9px 10px 8px; border-radius: 12px;
+    border: 1.6px solid #bae6fd; background-image: linear-gradient(#f7fcff, #eef8ff);
+  }
+  .rk-long-head { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 900; color: #075985; letter-spacing: -.3px; }
+  .rk-long-head span { margin-left: auto; font-size: 9.5px; font-weight: 800; color: #64748b; }
+  .rk-long-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 7px; }
+  .rk-long-btns button {
+    padding: 9px 6px; border-radius: 10px; border: 1.6px solid #7dd3fc;
+    background-image: linear-gradient(#ffffff, #e0f2fe); color: #075985;
+    font-family: inherit; font-size: 11px; font-weight: 900; line-height: 1.3;
+    letter-spacing: -.3px; cursor: pointer; word-break: keep-all;
+  }
+  .rk-long-btns button:active { transform: scale(.98); }
+  .rk-long-btns button.on {
+    border-color: #0284c7; color: #fff;
+    background-image: linear-gradient(135deg, #0ea5e9, #0369a1);
+    box-shadow: 0 3px 12px rgba(3, 105, 161, .3);
+  }
+  .rk-long-run {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px;
+    padding: 7px 9px; border-radius: 10px; border: 1.5px solid #fca5a5;
+    background: #fff1f2; color: #9f1239; font-size: 10.5px; font-weight: 900;
+  }
+  .rk-long-run[hidden] { display: none !important; }
+  .rk-long-badge { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+  .rk-long-badge i {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e11d48;
+    box-shadow: 0 0 0 0 rgba(225, 29, 72, .55); animation: rkLongDot 1.3s ease-out infinite;
+  }
+  @keyframes rkLongDot {
+    0%   { box-shadow: 0 0 0 0 rgba(225, 29, 72, .55); }
+    70%  { box-shadow: 0 0 0 7px rgba(225, 29, 72, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+  }
+  .rk-long-meta { color: #b45309; font-variant-numeric: tabular-nums; }
+  .rk-long-stop {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 4px;
+    padding: 6px 10px; border-radius: 9px; border: 1.5px solid #fb7185;
+    background: #fff; color: #be123c; font-family: inherit; font-size: 10.5px; font-weight: 900;
+    cursor: pointer; white-space: nowrap;
+  }
+  .rk-long-chk { display: flex; align-items: center; gap: 5px; margin-top: 7px; font-size: 10px; font-weight: 800; color: #475569; word-break: keep-all; }
+  .rk-long-chk input { flex: 0 0 auto; width: 15px; height: 15px; accent-color: #0284c7; }
+  .rk-long-note { margin: 6px 0 0; font-size: 10px; font-weight: 700; line-height: 1.5; color: #64748b; word-break: keep-all; }
+  .rk-long-note b { color: #b45309; }
+
+  /* ── 지난 녹화 영상 검색 · 보관함 ── */
+  .rk-arch {
+    margin: 0; padding: 9px 10px 10px; border-radius: 13px;
+    border: 1.6px solid #fdba74; background-image: linear-gradient(#fffaf5, #fff3e6);
+  }
+  .rk-arch[hidden] { display: none !important; }
+  .rk-arch-head { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 900; color: #9a3412; letter-spacing: -.3px; }
+  .rk-arch-head b { display: inline-flex; align-items: center; gap: 5px; }
+  .rk-arch-head span { margin-left: auto; font-size: 9.5px; font-weight: 800; color: #b45309; text-align: right; }
+  .rk-arch-space { position: relative; height: 11px; margin: 7px 0 0; border-radius: 999px; background: #fde8cf; overflow: hidden; }
+  .rk-arch-space i {
+    display: block; height: 100%; width: 0; border-radius: 999px;
+    background-image: linear-gradient(90deg, #34d399, #fbbf24); transition: width .35s ease;
+  }
+  .rk-arch-space.hot i { background-image: linear-gradient(90deg, #fbbf24, #ef4444); }
+  .rk-arch-space b {
+    position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+    font-size: 8.5px; font-weight: 900; color: #7c2d12; font-variant-numeric: tabular-nums;
+  }
+  .rk-arch-warn {
+    display: flex; align-items: flex-start; gap: 5px; margin: 7px 0 0; padding: 7px 9px;
+    border-radius: 9px; border: 1.5px solid #fca5a5; background: #fef2f2; color: #b91c1c;
+    font-size: 10.5px; font-weight: 900; line-height: 1.45; word-break: keep-all;
+  }
+  .rk-arch-warn[hidden] { display: none !important; }
+  .rk-arch-trim {
+    display: flex; align-items: flex-start; gap: 5px; margin: 7px 0 0; padding: 6px 9px;
+    border-radius: 9px; border: 1.5px solid #fcd34d; background: #fffbeb; color: #92400e;
+    font-size: 10px; font-weight: 800; line-height: 1.45; word-break: keep-all;
+  }
+  .rk-arch-trim[hidden] { display: none !important; }
+  .rk-arch-auto { display: flex; align-items: center; gap: 5px; margin: 7px 0 0; font-size: 10px; font-weight: 800; color: #475569; word-break: keep-all; }
+  .rk-arch-auto input { flex: 0 0 auto; width: 15px; height: 15px; accent-color: #ea580c; }
+  .rk-arch-filters { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 5px; margin-top: 7px; }
+  .rk-arch-filters label { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 9.5px; font-weight: 900; color: #9a3412; }
+  .rk-arch-filters input {
+    width: 100%; box-sizing: border-box; padding: 6px 5px; border: 1.5px solid #fdba74;
+    border-radius: 9px; background: #fff; color: #0f172a; font-family: inherit;
+    font-size: 11px; font-weight: 800; min-width: 0;
+  }
+  .rk-arch-q { display: flex; align-items: center; gap: 5px; margin-top: 6px; padding: 0 9px; border: 1.5px solid #fdba74; border-radius: 10px; background: #fff; }
+  .rk-arch-q .rk-ico { flex: 0 0 auto; color: #ea580c; }
+  .rk-arch-q input {
+    flex: 1 1 auto; min-width: 0; padding: 8px 0; border: 0; background: transparent;
+    color: #0f172a; font-family: inherit; font-size: 11.5px; font-weight: 800; outline: none;
+  }
+  .rk-arch-quick { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .rk-arch-quick button {
+    padding: 5px 9px; border-radius: 999px; border: 1.4px solid #fdba74; background: #fff;
+    color: #9a3412; font-family: inherit; font-size: 10px; font-weight: 900; cursor: pointer; white-space: nowrap;
+  }
+  .rk-arch-quick button.fmt { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; border-color: #fca5a5; color: #b91c1c; }
+  .rk-arch-note {
+    display: block; margin: 7px 0 0;
+    font-size: 9.5px; font-weight: 700; line-height: 1.55; color: #7c2d12; word-break: keep-all;
+  }
+  .rk-arch-note .rk-ico { vertical-align: -2px; margin-right: 3px; }
+  .rk-arch-list { margin-top: 7px; display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow-y: auto; overscroll-behavior: contain; }
+  .rk-arch-item { padding: 8px 9px; border-radius: 11px; border: 1.5px solid #e2e8f0; background: #fff; }
+  .rk-arch-item .ai-top { display: flex; align-items: center; gap: 5px; }
+  .rk-arch-item .ai-name { flex: 1 1 auto; min-width: 0; font-size: 11.5px; font-weight: 900; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rk-arch-item .ai-kind { flex: 0 0 auto; padding: 2px 6px; border-radius: 999px; background: #e0f2fe; color: #0369a1; font-size: 9px; font-weight: 900; white-space: nowrap; }
+  .rk-arch-item .ai-kind.long { background: #ffe4e6; color: #be123c; }
+  .rk-arch-item .ai-kind.sched { background: #ffedd5; color: #c2410c; }
+  .rk-arch-item .ai-meta { display: flex; flex-wrap: wrap; gap: 3px 8px; margin-top: 3px; font-size: 10px; font-weight: 800; color: #64748b; font-variant-numeric: tabular-nums; }
+  .rk-arch-item .ai-btns { display: grid; grid-template-columns: 1.2fr 1fr .85fr; gap: 5px; margin-top: 6px; }
+  .rk-arch-item .ai-btns button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 6px 4px; border-radius: 8px; border: 1.4px solid #bae6fd;
+    background-image: linear-gradient(#f8fcff, #eaf6ff); color: #0369a1;
+    font-family: inherit; font-size: 10px; font-weight: 900; cursor: pointer; white-space: nowrap;
+  }
+  .rk-arch-item .ai-btns button.play { border-color: #0284c7; color: #fff; background-image: linear-gradient(135deg, #38bdf8, #0284c7); }
+  .rk-arch-item .ai-btns button.del { border-color: #fca5a5; color: #b91c1c; background: #fff5f5; background-image: none; }
+  .rk-arch-empty {
+    margin-top: 8px; padding: 12px 10px; border-radius: 11px; border: 1.5px dashed #fdba74;
+    background: #fffaf5; color: #9a3412; font-size: 10.5px; font-weight: 800; line-height: 1.6;
+    text-align: center; word-break: keep-all;
+  }
+  .rk-arch-empty[hidden] { display: none !important; }
+  .rk-arch-player { margin-top: 8px; padding: 7px; border-radius: 11px; border: 1.5px solid #f97316; background: #0f172a; }
+  .rk-arch-player[hidden] { display: none !important; }
+  .rk-arch-phead { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .rk-arch-phead b { flex: 1 1 auto; min-width: 0; color: #fed7aa; font-size: 10.5px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rk-arch-phead button {
+    padding: 4px 9px; border-radius: 7px; border: 1px solid #fdba74; background: transparent;
+    color: #fed7aa; font-family: inherit; font-size: 10px; font-weight: 900; cursor: pointer;
+  }
+  #cctv-arch-video { display: block; width: 100%; max-height: 300px; border-radius: 8px; background: #000; }
+
+  /* ── 무료 입점 유도 ── */
+  .rk-freejoin {
+    display: flex; align-items: center; gap: 9px; width: 100%; box-sizing: border-box;
+    margin: 9px 0 0; padding: 10px 11px; border-radius: 12px; border: 1.6px solid #34d399;
+    background-image: linear-gradient(135deg, #ecfdf5, #d1fae5); color: #065f46;
+    font-family: inherit; text-align: left; cursor: pointer;
+  }
+  .rk-freejoin.in-arch { margin-top: 9px; }
+  .rk-freejoin .fj-ico {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 9px; color: #fff;
+    background-image: linear-gradient(135deg, #10b981, #059669);
+  }
+  .rk-freejoin .fj-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .rk-freejoin .fj-tx b { font-size: 11.5px; font-weight: 900; letter-spacing: -.3px; }
+  .rk-freejoin .fj-tx i { font-style: normal; font-size: 9.5px; font-weight: 800; color: #047857; line-height: 1.4; word-break: keep-all; }
+  .rk-freejoin .fj-go { flex: 0 0 auto; font-size: 16px; font-weight: 900; color: #059669; }
+
+  /* ── v581 — 레키 날씨 모션 · 무작위 모션 변수 · 겨울 목도리 ──
+     · 모션은 눈·입·지붕 눈이 함께 움직이도록 레키 그림 상자의 부모 상자(#vs-hero-in)에 건다
+     · 상태별 기본 모션(.vs-face)과 겹치지 않게 무작위 모션은 클래스를 하나씩만 붙였다 뗀다 */
+  #rk-vs #vs-hero-in.mo-tilt   { animation: vsMoTilt   1.05s ease-in-out; }
+  #rk-vs #vs-hero-in.mo-hop    { animation: vsMoHop    .78s cubic-bezier(.3,.9,.3,1); }
+  #rk-vs #vs-hero-in.mo-swing  { animation: vsMoSwing  1.15s ease-in-out; }
+  #rk-vs #vs-hero-in.mo-rumble { animation: vsMoRumble  .62s linear; }
+  #rk-vs #vs-hero-in.mo-shiver { animation: vsMoShiver  1.25s ease-in-out; }
+  #rk-vs #vs-hero-in.mo-wiper  { animation: vsMoWiper   1.35s ease-in-out; }
+  #rk-vs #vs-hero-in.mo-peek   { animation: vsMoPeek    1.2s ease-in-out; }
+  @keyframes vsMoTilt {
+    0%, 100% { transform: rotate(0) translateY(0); }
+    18%      { transform: rotate(-7deg) translateY(-1px); }
+    46%      { transform: rotate(-5.5deg) translateY(0); }
+    72%      { transform: rotate(6.5deg) translateY(-1px); }
+  }
+  @keyframes vsMoHop {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    16%      { transform: translateY(2px) scale(1.04, .96); }
+    42%      { transform: translateY(-11px) scale(.97, 1.05); }
+    62%      { transform: translateY(0) scale(1.03, .97); }
+    78%      { transform: translateY(-3px) scale(1, 1); }
+  }
+  @keyframes vsMoSwing {
+    0%, 100% { transform: rotate(0) translateX(0); }
+    22%      { transform: rotate(5.5deg) translateX(3px); }
+    50%      { transform: rotate(-4.5deg) translateX(-3px); }
+    76%      { transform: rotate(3deg) translateX(2px); }
+  }
+  @keyframes vsMoRumble {
+    0%, 100% { transform: translate(0, 0) rotate(0); }
+    12%      { transform: translate(-1.4px, .6px) rotate(-.5deg); }
+    26%      { transform: translate(1.6px, -.7px) rotate(.6deg); }
+    40%      { transform: translate(-1.7px, .5px) rotate(-.6deg); }
+    54%      { transform: translate(1.5px, -.5px) rotate(.5deg); }
+    68%      { transform: translate(-1.2px, .4px) rotate(-.4deg); }
+    82%      { transform: translate(1px, -.3px) rotate(.3deg); }
+  }
+  @keyframes vsMoShiver {
+    0%, 100% { transform: translate(0, 0) rotate(0); }
+    8%       { transform: translate(-2.4px, 0) rotate(-1.4deg); }
+    16%      { transform: translate(2.6px, -1px) rotate(1.5deg); }
+    24%      { transform: translate(-2.8px, .4px) rotate(-1.6deg); }
+    32%      { transform: translate(2.4px, -1px) rotate(1.4deg); }
+    40%      { transform: translate(-2px, .3px) rotate(-1.1deg); }
+    50%      { transform: translate(0, -9px) rotate(0) scale(.99, 1.03); }
+    62%      { transform: translate(0, 0) rotate(0) scale(1.03, .96); }
+    74%      { transform: translate(0, -3px) rotate(0); }
+  }
+  @keyframes vsMoWiper {
+    0%, 100% { transform: rotate(0) translateY(0); }
+    12%      { transform: rotate(-6deg) translateY(-1px); }
+    26%      { transform: rotate(6.5deg) translateY(0); }
+    40%      { transform: rotate(-6.5deg) translateY(-1px); }
+    54%      { transform: rotate(6deg) translateY(0); }
+    70%      { transform: rotate(-2.5deg) translateY(0); }
+    86%      { transform: rotate(1.5deg) translateY(0); }
+  }
+  @keyframes vsMoPeek {
+    0%, 100% { transform: translateX(0) rotate(0); }
+    24%      { transform: translateX(-6px) rotate(-4deg); }
+    52%      { transform: translateX(-6px) rotate(-4deg) scale(1.01); }
+    78%      { transform: translateX(3px) rotate(2deg); }
+  }
+  /* 헤드라이트 윙크 · 경광등 번쩍 — 잠깐 두 번 켰다 끈다 */
+  #rk-vs #vs-hero-in.mo-lamp .vs-hero-lit { animation: vsMoLampFlash .95s ease-in-out; }
+  #rk-vs #vs-hero-in.mo-lamp .vs-hero-lamp { animation: vsMoLampGlint .95s ease-in-out; }
+  #rk-vs #vs-hero-in.mo-lamp .vs-hero-beam { animation: vsMoLampBeam .95s ease-in-out; }
+  @keyframes vsMoLampFlash {
+    0%, 100% { opacity: 0; }
+    14%      { opacity: 1; }
+    34%      { opacity: .18; }
+    54%      { opacity: 1; }
+    76%      { opacity: .12; }
+  }
+  @keyframes vsMoLampGlint {
+    0%, 100% { opacity: 0; transform: scale(.9); }
+    18%      { opacity: 1; transform: scale(1.16); }
+    48%      { opacity: .3; transform: scale(1); }
+    66%      { opacity: 1; transform: scale(1.12); }
+  }
+  @keyframes vsMoLampBeam {
+    0%, 100% { opacity: 0; }
+    22%      { opacity: .45; }
+    60%      { opacity: .2; }
+  }
+  /* 비 올 때 — 헤드라이트·경광등이 물빛 위에서 더 또렷하게 켜진다 */
+  #rk-vs[data-wx="rain"] .vs-hero-lit { opacity: .82; animation: vsWxRainLit 2.6s ease-in-out infinite; }
+  #rk-vs[data-wx="rain"] .vs-hero-lamp { opacity: .78; animation: vsWxRainLamp 1.7s ease-in-out infinite; }
+  #rk-vs[data-wx="rain"] .vs-hero-beam { opacity: .55; animation: vsWxRainBeam 3.1s ease-in-out infinite; }
+  @keyframes vsWxRainLit  { 0%, 100% { opacity: .58; } 50% { opacity: .95; } }
+  @keyframes vsWxRainLamp { 0%, 100% { opacity: .55; filter: blur(.6px); } 50% { opacity: 1; filter: blur(.1px); } }
+  @keyframes vsWxRainBeam { 0%, 100% { opacity: .32; transform: scale(1); } 55% { opacity: .62; transform: scale(1.06); } }
+  /* 눈 올 때 — 경광등이 눈송이에 반사되어 반짝이고, 지붕 눈이 더 도톰하게 */
+  #rk-vs[data-wx="snow"] .vs-hero-lamp { opacity: .9; animation: vsWxSnowLamp 1.25s ease-in-out infinite; }
+  #rk-vs[data-wx="snow"] .vs-hero-lit { opacity: .62; animation: vsWxSnowLit 3.4s ease-in-out infinite; }
+  #rk-vs[data-wx="snow"] .vs-roof-cap > i { filter: drop-shadow(0 1px 2px rgba(12, 40, 70, .4)) brightness(1.04); }
+  @keyframes vsWxSnowLamp {
+    0%, 100% { opacity: .55; transform: scale(.96); }
+    38%      { opacity: 1; transform: scale(1.14); }
+    52%      { opacity: .82; transform: scale(1.02); }
+    70%      { opacity: 1; transform: scale(1.1); }
+  }
+  @keyframes vsWxSnowLit { 0%, 100% { opacity: .44; } 48% { opacity: .8; } }
+  /* 겨울 목도리 — 눈이 실제로 내릴 때(snow)만 착용. REKKI 그릴·헤드라이트·원형 로고를 가리지 않는 목선에 */
+  #rk-vs .vs-scarf { position: absolute; z-index: 4; display: none; pointer-events: none; }
+  #rk-vs[data-wx="snow"] .vs-face .vs-scarf { display: block; }
+  /* 그림(480×373 · 478×446 · 473×480)의 목선(앞유리 아래·보닛·REKKI 그릴 윗선)에 맞춘 자리 —
+     REKKI 그릴 글씨·헤드라이트·문짝 원형 로고를 가리지 않는다 */
+  #rk-vs .vs-face[data-face="greet"] .vs-scarf { left: 22%; top: 45.6%; width: 41.5%; height: 6.8%; transform: rotate(-3deg); }
+  #rk-vs .vs-face[data-face="listen"] .vs-scarf { left: 32%; top: 41.6%; width: 37.5%; height: 6.2%; transform: rotate(-2deg); }
+  #rk-vs .vs-face[data-face="talk"] .vs-scarf { left: 30%; top: 53%; width: 38.5%; height: 6.2%; transform: rotate(-2.5deg); }
+  #rk-vs .vs-scarf .sc {
+    position: absolute; inset: 0; display: block;
+    border-radius: 50% 50% 46% 46% / 68% 68% 32% 32%;
+    background-color: #e11d48;
+    background-image:
+      repeating-linear-gradient(58deg, rgba(255, 241, 242, .42) 0 1.4px, rgba(255, 241, 242, 0) 1.4px 6.2px),
+      repeating-linear-gradient(-34deg, rgba(136, 8, 40, .34) 0 1.2px, rgba(136, 8, 40, 0) 1.2px 5.4px),
+      linear-gradient(180deg, #fb7185 0%, #ef2d55 34%, #d61d45 66%, #a8102f 100%);
+    box-shadow: 0 2px 3px rgba(60, 6, 20, .36), inset 0 1.4px 0 rgba(255, 255, 255, .5), inset 0 -2px 3px rgba(90, 6, 24, .32);
+  }
+  #rk-vs .vs-scarf .sc::after {
+    content: ''; position: absolute; left: 4%; right: 4%; bottom: 6%; height: 22%;
+    border-radius: 999px; background: rgba(255, 241, 242, .2);
+  }
+  #rk-vs .vs-scarf .kn {
+    position: absolute; left: 5%; top: 28%; width: 15%; height: 128%;
+    display: block; border-radius: 44% 44% 40% 40%;
+    background-image:
+      repeating-linear-gradient(58deg, rgba(255, 241, 242, .4) 0 1.2px, rgba(255, 241, 242, 0) 1.2px 5.6px),
+      linear-gradient(165deg, #fb7185, #e11d48 48%, #9f1239);
+    box-shadow: 0 2px 3px rgba(60, 6, 20, .34), inset 0 1px 0 rgba(255, 255, 255, .42);
+  }
+  #rk-vs .vs-scarf .tk {
+    position: absolute; left: 6.5%; top: 118%; width: 11%; height: 150%;
+    display: block; border-radius: 2px 2px 46% 46%;
+    transform-origin: 50% 0;
+    background-image:
+      repeating-linear-gradient(58deg, rgba(255, 241, 242, .38) 0 1.3px, rgba(255, 241, 242, 0) 1.3px 5.6px),
+      repeating-linear-gradient(-34deg, rgba(136, 8, 40, .3) 0 1.1px, rgba(136, 8, 40, 0) 1.1px 5px),
+      linear-gradient(180deg, #e11d48, #c4183f 66%, #8f0c28);
+    box-shadow: 0 2px 3px rgba(60, 6, 20, .3);
+    animation: vsScarfWave 2.7s ease-in-out infinite;
+  }
+  #rk-vs .vs-scarf .tk.b { left: 17%; height: 118%; background-image:
+      repeating-linear-gradient(58deg, rgba(255, 241, 242, .34) 0 1.3px, rgba(255, 241, 242, 0) 1.3px 5.6px),
+      linear-gradient(180deg, #fb7185, #e11d48 68%, #b31237);
+    animation-duration: 3.3s; animation-delay: .4s; }
+  #rk-vs .vs-face[data-face="listen"] .vs-scarf .tk { height: 118%; }
+  #rk-vs .vs-face[data-face="listen"] .vs-scarf .tk.b { height: 96%; }
+  #rk-vs .vs-face[data-face="talk"] .vs-scarf .tk { height: 124%; }
+  #rk-vs .vs-face[data-face="talk"] .vs-scarf .tk.b { height: 100%; }
+  @keyframes vsScarfWave {
+    0%, 100% { transform: rotate(-4deg) skewX(2deg); }
+    50%      { transform: rotate(7deg) skewX(-3deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #rk-vs #vs-hero-in[class*="mo-"] { animation: none !important; }
+    #rk-vs .vs-scarf .tk { animation: none !important; }
+  }
+</style>
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   v581 ① 지난 녹화 영상 보관함 (IndexedDB) — 같은 기기 안에만 저장
+     · 수동 녹화 · 예약 녹화 · 24시간 연속 분할 녹화 조각을 메타데이터와 함께 보관
+     · 날짜 · 시간대 · 위치/CCTV 이름으로 즉시 찾고, 앱 안에서 바로 재생·파일 저장·삭제
+     · 저장 공간 80% 경고 → 가장 오래된 녹화부터 자동 정리(끄기 가능) · [전체 포맷(초기화)]
+   ══════════════════════════════════════════════════════════════════════════ */
+var RK_ARCH_DB = 'rk_rec_archive_v1', RK_ARCH_ST = 'recs';
+var RK_ARCH_CAP = 2 * 1024 * 1024 * 1024;   /* 보관함 자체 상한 2GB */
+var RK_ARCH_WARN = 0.8;                     /* 80% 차면 경고 + 자동 정리 */
+var RK_ARCH_TARGET = 0.62;                  /* 자동 정리 뒤 목표 */
+var RK_ARCH_AUTO_KEY = 'rk-rec-autoclean';
+var rkArch = { db: null, bad: false, meta: [], url: '', pid: '', ratio: 0, used: 0, limit: RK_ARCH_CAP, busy: 0 };
+
+function rkArchAutoOn() {
+  try { var v = localStorage.getItem(RK_ARCH_AUTO_KEY); if (v === '0') return false; } catch (e) {}
+  return true;
+}
+function rkArchAutoSet(on) {
+  try { localStorage.setItem(RK_ARCH_AUTO_KEY, on ? '1' : '0'); } catch (e) {}
+  try { setToast(on ? '용량이 차면 오래된 녹화부터 자동 정리합니다.' : '자동 정리를 껐습니다 — 용량이 차면 새 녹화가 저장되지 않을 수 있습니다.'); } catch (e2) {}
+  rkArchWarnPaint();
+  return false;
+}
+function rkArchPad(n) { return (n < 10 ? '0' : '') + n; }
+function rkArchYmd(t) {
+  var d = new Date(t);
+  return d.getFullYear() + '-' + rkArchPad(d.getMonth() + 1) + '-' + rkArchPad(d.getDate());
+}
+function rkArchHms(t) {
+  var d = new Date(t);
+  return rkArchPad(d.getHours()) + ':' + rkArchPad(d.getMinutes()) + ':' + rkArchPad(d.getSeconds());
+}
+function rkArchDur(sec) {
+  sec = Math.max(0, Math.round(sec || 0));
+  var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  if (h) return h + ':' + rkArchPad(m) + ':' + rkArchPad(s);
+  return rkArchPad(m) + ':' + rkArchPad(s);
+}
+function rkArchSize(b) {
+  b = Number(b) || 0;
+  if (b >= 1073741824) return (b / 1073741824).toFixed(2) + 'GB';
+  if (b >= 1048576) return (b / 1048576).toFixed(1) + 'MB';
+  if (b >= 1024) return Math.round(b / 1024) + 'KB';
+  return b + 'B';
+}
+function rkArchKindTx(k) {
+  if (k === 'long') return '24시간 연속';
+  if (k === 'sched') return '예약 녹화';
+  if (k === 'cam') return '현장 카메라';
+  return '수동 녹화';
+}
+function rkArchIdb(cb) {
+  if (rkArch.db) { cb(rkArch.db); return; }
+  if (!window.indexedDB) { rkArch.bad = true; cb(null); return; }
+  var rq = null;
+  try { rq = indexedDB.open(RK_ARCH_DB, 1); } catch (e) { rkArch.bad = true; cb(null); return; }
+  rq.onupgradeneeded = function (ev) {
+    var db = ev.target.result;
+    if (!db.objectStoreNames.contains(RK_ARCH_ST)) {
+      var st = db.createObjectStore(RK_ARCH_ST, { keyPath: 'id' });
+      try { st.createIndex('at', 'at'); } catch (e0) {}
+    }
+  };
+  rq.onsuccess = function () { rkArch.db = rq.result; cb(rkArch.db); };
+  rq.onerror = function () { rkArch.bad = true; cb(null); };
+}
+/* 보관함이 쓰는 용량 — 브라우저 전체 사용량과 보관함 상한(2GB)을 함께 본다 */
+function rkArchSpace(cb) {
+  var used = 0, n = rkArch.meta.length, i;
+  for (i = 0; i < n; i++) used += Number(rkArch.meta[i].size) || 0;
+  rkArch.used = used;
+  var quota = 0, browserUse = 0;
+  function after() {
+    var limit = RK_ARCH_CAP;
+    if (quota && quota < limit) limit = quota;
+    rkArch.limit = limit || RK_ARCH_CAP;
+    rkArch.ratio = rkArch.limit ? (used / rkArch.limit) : 0;
+    rkArch.browser = quota ? (browserUse / quota) : 0;
+    rkArchPaint();
+    if (cb) cb();
+  }
+  try {
+    if (navigator.storage && navigator.storage.estimate) {
+      navigator.storage.estimate().then(function (est) {
+        quota = Number(est && est.quota) || 0;
+        browserUse = Number(est && est.usage) || 0;
+        after();
+      })['catch'](function () { after(); });
+      return;
+    }
+  } catch (e) {}
+  after();
+}
+function rkArchPaint() {
+  var pct = Math.min(100, Math.round((rkArch.ratio || 0) * 100));
+  var bar = document.getElementById('cctv-arch-bar'), pt = document.getElementById('cctv-arch-pct');
+  if (bar) bar.style.width = Math.max(2, pct) + '%';
+  if (pt) pt.textContent = pct + '%';
+  var sp = document.querySelector('.rk-arch-space');
+  if (sp) sp.classList.toggle('hot', pct >= 80);
+  var us = document.getElementById('cctv-arch-usage');
+  if (us) us.textContent = '보관함 ' + rkArchSize(rkArch.used) + ' / ' + rkArchSize(rkArch.limit) + ' · ' + rkArch.meta.length + '건';
+  var lp = document.getElementById('cctv-long-pt');
+  if (lp) lp.textContent = pct + '%';
+  rkArchTrimPaint();
+  rkArchWarnPaint();
+}
+function rkArchTrimPaint() {
+  var el = document.getElementById('cctv-arch-trim');
+  if (!el) return;
+  var t = rkArch.lastTrim;
+  if (!t) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = '<svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>저장 공간을 지키려고 가장 오래된 녹화 <b>' + t.n + '건</b>을 자동으로 정리했습니다 (' + t.at + ').';
+}
+function rkArchWarnPaint() {
+  var w = document.getElementById('cctv-arch-warn');
+  if (!w) return;
+  var over = (rkArch.ratio >= RK_ARCH_WARN) || (rkArch.browser >= RK_ARCH_WARN);
+  w.hidden = !over;
+  if (over && rkArchAutoOn()) {
+    w.innerHTML = '<svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg>저장 공간이 80%를 넘었습니다 — 가장 오래된 녹화부터 자동으로 정리합니다.';
+  } else if (over) {
+    w.innerHTML = '<svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg>저장 공간이 80%를 넘었습니다 — 자동 정리가 꺼져 있어 새 녹화가 저장되지 않을 수 있습니다.';
+  }
+}
+/* 목록(메타데이터만) — 영상 알맹이(blob)는 읽지 않아 메모리를 쓰지 않는다 */
+function rkArchLoad(cb) {
+  rkArchIdb(function (db) {
+    if (!db) { rkArch.meta = []; if (cb) cb(); return; }
+    var out = [];
+    var tx = null;
+    try { tx = db.transaction(RK_ARCH_ST, 'readonly'); } catch (e) { rkArch.meta = []; if (cb) cb(); return; }
+    var rq = tx.objectStore(RK_ARCH_ST).openCursor();
+    rq.onsuccess = function (ev) {
+      var cur = ev.target.result;
+      if (!cur) return;
+      var r = cur.value || {};
+      out.push({ id: r.id, at: r.at, date: r.date, start: r.start, end: r.end, name: r.name,
+        slot: r.slot, kind: r.kind, dur: r.dur, size: r.size, mime: r.mime });
+      cur['continue']();
+    };
+    tx.oncomplete = function () {
+      out.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+      rkArch.meta = out;
+      rkArchSpace(function () { if (cb) cb(); });
+    };
+    tx.onerror = function () { rkArch.meta = out; if (cb) cb(); };
+  });
+}
+function rkArchPut(db, rec, tries, done) {
+  var tx = null;
+  try { tx = db.transaction(RK_ARCH_ST, 'readwrite'); } catch (e) { if (done) done(false); return; }
+  try { tx.objectStore(RK_ARCH_ST).put(rec); } catch (e2) { if (done) done(false); return; }
+  tx.oncomplete = function () {
+    rkArchLoad(function () {
+      rkArchRender();
+      if (done) done(true);
+    });
+  };
+  tx.onerror = function (ev) {
+    try { ev.preventDefault(); } catch (e3) {}
+    rkArchQuotaHit(tries || 0, function (ok) {
+      if (ok && (tries || 0) < 3) rkArchPut(db, rec, (tries || 0) + 1, done);
+      else if (done) done(false);
+    });
+  };
+  tx.onabort = function () {
+    rkArchQuotaHit(tries || 0, function (ok) {
+      if (ok && (tries || 0) < 3) rkArchPut(db, rec, (tries || 0) + 1, done);
+      else if (done) done(false);
+    });
+  };
+}
+/* 저장 — 80%를 넘었거나 QuotaExceededError 면 오래된 것부터 지우고 다시 넣는다 */
+function rkArchSave(blob, meta, done) {
+  if (!blob || !blob.size) { if (done) done(false); return; }
+  meta = meta || {};
+  var at = Number(meta.at) || Date.now();
+  var dur = Math.max(1, Math.round(Number(meta.dur) || 0));
+  var rec = {
+    id: 'r' + at + '-' + Math.random().toString(36).slice(2, 7),
+    at: at, date: rkArchYmd(at), start: rkArchHms(at), end: rkArchHms(at + dur * 1000),
+    name: String(meta.name || '24시간 도로 CCTV').slice(0, 80),
+    slot: Number(meta.slot) || 1, kind: meta.kind || 'manual',
+    dur: dur, size: blob.size, mime: blob.type || 'video/webm', blob: blob
+  };
+  rkArchIdb(function (db) {
+    if (!db) { if (done) done(false); return; }
+    rkArchSpace(function () {
+      var over = (rkArch.ratio >= RK_ARCH_WARN) || (rkArch.browser >= RK_ARCH_WARN);
+      if (over) rkArchWarn(rec.size);
+      rkArchTrim(over ? RK_ARCH_WARN : 0, function () {
+        rkArchPut(db, rec, 0, function (ok) {
+          if (ok) {
+            try { setToast('지난 녹화 보관함에 저장 — ' + rkArchYmd(rec.at) + ' ' + rec.start + ' · ' + rec.name + ' (' + rkArchSize(rec.size) + ')'); } catch (eT) {}
+          }
+          if (done) done(ok);
+        });
+      });
+    });
+  });
+}
+function rkArchWarn(need) {
+  var w = document.getElementById('cctv-arch-warn');
+  if (w && w.hidden) {
+    w.hidden = false;
+    w.innerHTML = '<svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg>저장 공간이 부족해 가장 오래된 녹화부터 자동 정리합니다.';
+  }
+  try { setToast('저장 공간이 부족해 가장 오래된 녹화부터 자동 정리합니다 — 새 녹화는 계속 저장됩니다.'); } catch (e) {}
+}
+/* 오래된 것부터 지워 목표 비율 아래로 — 자동 정리가 꺼져 있으면 아무것도 지우지 않는다 */
+function rkArchTrim(targetRatio, cb) {
+  if (!rkArchAutoOn()) { if (cb) cb(); return; }
+  if (!rkArch.meta.length) { if (cb) cb(); return; }
+  var over = (rkArch.ratio >= RK_ARCH_WARN) || (rkArch.browser >= RK_ARCH_WARN) || (targetRatio >= RK_ARCH_WARN);
+  if (!over) { if (cb) cb(); return; }
+  var list = rkArch.meta.slice().sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
+  var need = rkArch.used - rkArch.limit * RK_ARCH_TARGET;
+  var del = [], i, cut = 0;
+  for (i = 0; i < list.length && cut < need; i++) { del.push(list[i].id); cut += Number(list[i].size) || 0; }
+  if (!del.length) { if (cb) cb(); return; }
+  rkArchDelIds(del, function () {
+    rkArch.lastTrim = { n: del.length, at: rkArchHms(Date.now()) };
+    try { setToast('저장 공간 확보 — 가장 오래된 녹화 ' + del.length + '건을 자동으로 지웠습니다.'); } catch (e) {}
+    rkArchLoad(function () { rkArchTrimPaint(); if (cb) cb(); });
+  });
+}
+function rkArchDelIds(ids, cb) {
+  rkArchIdb(function (db) {
+    if (!db) { if (cb) cb(); return; }
+    var tx = null;
+    try { tx = db.transaction(RK_ARCH_ST, 'readwrite'); } catch (e) { if (cb) cb(); return; }
+    var st = tx.objectStore(RK_ARCH_ST);
+    for (var i = 0; i < ids.length; i++) { try { st['delete'](ids[i]); } catch (e2) {} }
+    tx.oncomplete = function () { if (cb) cb(); };
+    tx.onerror = function () { if (cb) cb(); };
+  });
+}
+/* 용량이 꽉 차서 실패(QuotaExceededError)했을 때 — 한 건씩 지우고 다시 시도 */
+function rkArchQuotaHit(tries, cb) {
+  if (!rkArchAutoOn()) { cb(false); return; }
+  var old = rkArch.meta.slice().sort(function (a, b) { return (a.at || 0) - (b.at || 0); })[0];
+  if (!old) { cb(false); return; }
+  rkArchWarn();
+  rkArchDelIds([old.id], function () {
+    rkArchLoad(function () { cb(true); });
+  });
+}
+function rkArchFind(id) {
+  for (var i = 0; i < rkArch.meta.length; i++) if (rkArch.meta[i].id === id) return rkArch.meta[i];
+  return null;
+}
+function rkArchBlob(id, cb) {
+  rkArchIdb(function (db) {
+    if (!db) { cb(null); return; }
+    var tx = null;
+    try { tx = db.transaction(RK_ARCH_ST, 'readonly'); } catch (e) { cb(null); return; }
+    var rq = tx.objectStore(RK_ARCH_ST).get(id);
+    rq.onsuccess = function () { cb(rq.result ? rq.result.blob : null); };
+    rq.onerror = function () { cb(null); };
+  });
+}
+/* ── 탭 · 화면 ─────────────────────────────────────────────────────── */
+function rkArchTab(n) {
+  var p = document.getElementById('cctv-player');
+  var arch = document.getElementById('cctv-arch');
+  var live = (Number(n) === 1) ? false : true;
+  if (p) p.classList.toggle('tab-arch', !live);
+  if (arch) arch.hidden = live;
+  var b1 = document.getElementById('cctv-tab-live'), b2 = document.getElementById('cctv-tab-arch');
+  if (b1) { b1.classList.toggle('on', live); b1.setAttribute('aria-selected', live ? 'true' : 'false'); }
+  if (b2) { b2.classList.toggle('on', !live); b2.setAttribute('aria-selected', live ? 'false' : 'true'); }
+  if (!live) {
+    var ac = document.getElementById('cctv-arch-auto');
+    if (ac) ac.checked = rkArchAutoOn();
+    rkArchLoad(function () { rkArchRender(); });
+  } else {
+    try { rkArchPlayClose(); } catch (e) {}
+  }
+  return false;
+}
+function rkArchRender() {
+  var box = document.getElementById('cctv-arch-list');
+  var emp = document.getElementById('cctv-arch-empty');
+  var nb = document.getElementById('cctv-arch-n');
+  if (nb) nb.textContent = String(rkArch.meta.length);
+  if (!box) return;
+  var q = String((document.getElementById('cctv-arch-q') || {}).value || '').trim().toLowerCase();
+  var dt = String((document.getElementById('cctv-arch-date') || {}).value || '').trim();
+  var fr = rkArchMinOf((document.getElementById('cctv-arch-from') || {}).value, 0);
+  var to = rkArchMinOf((document.getElementById('cctv-arch-to') || {}).value, 24 * 60 - 1);
+  if (fr > to) { var t0 = fr; fr = to; to = t0; }
+  var out = [], i;
+  for (i = 0; i < rkArch.meta.length; i++) {
+    var r = rkArch.meta[i];
+    if (dt && r.date !== dt) continue;
+    var m0 = rkArchMinOf(r.start, 0);
+    if (m0 < fr || m0 > to) continue;
+    if (q && String(r.name || '').toLowerCase().indexOf(q) < 0) continue;
+    out.push(r);
+  }
+  var h = [];
+  for (i = 0; i < out.length; i++) {
+    var r2 = out[i];
+    var kc = (r2.kind === 'long') ? 'long' : ((r2.kind === 'sched') ? 'sched' : '');
+    var nm = rkCctvEsc ? rkCctvEsc(r2.name || '') : String(r2.name || '').replace(/</g, '&lt;');
+    h.push('<div class="rk-arch-item" role="listitem" data-id="' + rkCctvEsc(r2.id) + '">' +
+      '<div class="ai-top"><span class="ai-name">' + nm + '</span><span class="ai-kind ' + kc + '">' + rkArchKindTx(r2.kind) + '</span></div>' +
+      '<div class="ai-meta"><span>' + r2.date + '</span><span>' + r2.start + ' ~ ' + r2.end + '</span><span>' + rkArchDur(r2.dur) + '</span><span>' + rkArchSize(r2.size) + '</span><span>' + r2.slot + '번 창</span></div>' +
+      '<div class="ai-btns">' +
+      '<button type="button" class="play" onclick="return rkArchPlay(\'' + rkCctvEsc(r2.id) + '\')"><svg class="rk-ico" width="10" height="10" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>바로 재생</button>' +
+      '<button type="button" onclick="return rkArchSaveFile(\'' + rkCctvEsc(r2.id) + '\')"><svg class="rk-ico" width="10" height="10" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>파일 저장</button>' +
+      '<button type="button" class="del" onclick="return rkArchDel(\'' + rkCctvEsc(r2.id) + '\')"><svg class="rk-ico" width="10" height="10" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg>삭제</button>' +
+      '</div></div>');
+  }
+  box.innerHTML = h.join('');
+  if (emp) emp.hidden = (out.length > 0);
+  if (emp && !out.length) {
+    emp.innerHTML = rkArch.meta.length
+      ? '조건에 맞는 녹화가 없습니다 — 날짜·시간대를 넓히거나 검색어를 지워 보세요.'
+      : '아직 저장된 녹화가 없습니다 — <b>[녹화 시작]</b>·<b>[예약 녹화]</b>·<b>[24시간 연속 분할 녹화]</b>로 녹화하면 여기에 차곡차곡 쌓입니다.';
+  }
+}
+function rkArchMinOf(v, dflt) {
+  var m = String(v || '').match(/^(\d{1,2}):(\d{1,2})/);
+  if (!m) return dflt;
+  var h = Math.min(24, Number(m[1]) || 0), mi = Math.min(59, Number(m[2]) || 0);
+  return h * 60 + mi;
+}
+function rkArchQuick(a, b) {
+  var f = document.getElementById('cctv-arch-from'), t = document.getElementById('cctv-arch-to');
+  if (f) f.value = (a < 10 ? '0' : '') + a + ':00';
+  if (t) t.value = (b >= 24 ? '23' : (b < 10 ? '0' : '') + b) + ':59';
+  rkArchRender();
+  return false;
+}
+function rkArchPlay(id) {
+  var r = rkArchFind(id);
+  if (!r) return false;
+  rkArchBlob(id, function (blob) {
+    if (!blob) { try { setToast('녹화 영상을 불러오지 못했습니다.'); } catch (e) {} return; }
+    var box = document.getElementById('cctv-arch-player');
+    var v = document.getElementById('cctv-arch-video');
+    var ti = document.getElementById('cctv-arch-ptitle');
+    if (ti) ti.textContent = r.date + ' ' + r.start + '~' + r.end + ' · ' + r.name + ' · ' + r.slot + '번 창';
+    try { if (rkArch.url) URL.revokeObjectURL(rkArch.url); } catch (e2) {}
+    rkArch.url = URL.createObjectURL(blob);
+    rkArch.pid = id;
+    if (box) box.hidden = false;
+    if (v) {
+      v.src = rkArch.url;
+      try { var p = v.play(); if (p && p['catch']) p['catch'](function () {}); } catch (e3) {}
+    }
+    try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e4) {}
+  });
+  return false;
+}
+function rkArchPlayClose() {
+  var box = document.getElementById('cctv-arch-player');
+  var v = document.getElementById('cctv-arch-video');
+  if (v) { try { v.pause(); } catch (e0) {} try { v.removeAttribute('src'); v.load(); } catch (e1) {} }
+  if (box) box.hidden = true;
+  try { if (rkArch.url) URL.revokeObjectURL(rkArch.url); } catch (e2) {}
+  rkArch.url = '';
+  rkArch.pid = '';
+  return false;
+}
+function rkArchSaveFile(id) {
+  var r = rkArchFind(id);
+  if (!r) return false;
+  rkArchBlob(id, function (blob) {
+    if (!blob) { try { setToast('녹화 영상을 불러오지 못했습니다.'); } catch (e) {} return; }
+    var ext = /mp4/i.test(blob.type || '') ? 'mp4' : 'webm';
+    var nm = 'rekka-cctv-' + r.date.replace(/-/g, '') + '-' + r.start.replace(/:/g, '') + '.' + ext;
+    var ok = rkCctvSave(blob, nm);
+    try { setToast(ok ? ('파일 저장 — ' + nm + ' · Download 폴더에서 확인하세요.') : '저장 창이 막혔습니다 — 다운로드를 허용해 주세요.'); } catch (e2) {}
+  });
+  return false;
+}
+function rkArchDel(id) {
+  var r = rkArchFind(id);
+  if (!r) return false;
+  if (!window.confirm('이 녹화 영상을 지울까요?\n' + r.date + ' ' + r.start + '~' + r.end + ' · ' + r.name + ' (' + rkArchSize(r.size) + ')')) return false;
+  rkArchDelIds([id], function () {
+    if (rkArch.pid === id) rkArchPlayClose();
+    rkArchLoad(function () { rkArchRender(); });
+    try { setToast('녹화 영상 1건을 지웠습니다.'); } catch (e) {}
+  });
+  return false;
+}
+function rkArchFormatAll() {
+  var n = rkArch.meta.length;
+  if (!n) { try { setToast('지울 녹화가 없습니다 — 보관함이 비어 있습니다.'); } catch (e) {} return false; }
+  var used = rkArchSize(rkArch.used);
+  if (!window.confirm('전체 포맷(초기화) — 저장된 녹화 ' + n + '건(' + used + ')을 모두 지웁니다.\n지운 영상은 되살릴 수 없습니다. 계속할까요?')) return false;
+  rkArchIdb(function (db) {
+    if (!db) return;
+    var tx = null;
+    try { tx = db.transaction(RK_ARCH_ST, 'readwrite'); } catch (e) { return; }
+    try { tx.objectStore(RK_ARCH_ST).clear(); } catch (e2) { return; }
+    tx.oncomplete = function () {
+      rkArchPlayClose();
+      rkArch.lastTrim = null;
+      rkArchLoad(function () {
+        rkArchRender();
+        try { setToast('보관함을 비웠습니다 — 녹화 ' + n + '건을 모두 지웠습니다.'); } catch (e3) {}
+      });
+    };
+  });
+  return false;
+}
+/* ── 무료 입점 유도 ───────────────────────────────────────────────── */
+function rkCctvFreeJoin() {
+  try { setToast('견인차·물류회사·보험사 — 사진 한 장으로 무료 입점하고 이 관제를 그대로 쓰세요.'); } catch (e0) {}
+  try { if (window.RK_SCHED && RK_SCHED.on) rkSchedFinish(true); } catch (e1) {}
+  try { if (typeof rkLongStop === 'function') rkLongStop(true); } catch (e2) {}
+  try { rkCctvClose(); } catch (e3) {}
+  try { if (typeof openPartnerReg === 'function') { openPartnerReg(); return false; } } catch (e4) {}
+  try { if (typeof openPartnerRegCam === 'function') { openPartnerRegCam(); return false; } } catch (e5) {}
+  try { if (typeof openBfGuide === 'function') { openBfGuide('partner'); return false; } } catch (e6) {}
+  return false;
+}
+try {
+  window.rkArchTab = rkArchTab; window.rkArchRender = rkArchRender; window.rkArchPlay = rkArchPlay;
+  window.rkArchPlayClose = rkArchPlayClose; window.rkArchSaveFile = rkArchSaveFile;
+  window.rkArchDel = rkArchDel; window.rkArchFormatAll = rkArchFormatAll;
+  window.rkArchQuick = rkArchQuick; window.rkArchAutoSet = rkArchAutoSet;
+  window.rkArchSave = rkArchSave; window.rkCctvFreeJoin = rkCctvFreeJoin;
+} catch (eW581a) {}
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   v581 ② 24시간 연속 분할 녹화 (PC 상황실용)
+     · 고른 창(1번/2번)의 영상을 캔버스에 계속 그려 두고, 그 캔버스를 녹화한다
+     · 30분(또는 1시간)마다 MediaRecorder 를 멈춰 조각을 저장한 뒤 곧바로 다음 조각을 시작
+       → 조각마다 메모리를 비우므로 24시간을 이어도 브라우저가 버티고, 영상은 끊기지 않는다
+   ══════════════════════════════════════════════════════════════════════════ */
+var rkLong = {
+  on: 0, min: 30, slot: 0, name: '', rec: null, stream: null,
+  cv: null, ctx: null, drawT: 0, tickT: 0, segAt: 0, totalAt: 0, chunksAt: 0,
+  seg: 1, saved: 0, chunks: [], stopping: 0, spaceAt: 0, fail: 0
+};
+function rkLongDiskOn() {
+  var c = document.getElementById('cctv-long-disk');
+  return !!(c && c.checked);
+}
+function rkLongDiskSave() {
+  try { setToast(rkLongDiskOn() ? '녹화 조각을 보관함과 PC의 Download 폴더에 함께 저장합니다.' : '녹화 조각을 지난 녹화 보관함에만 저장합니다.'); } catch (e) {}
+  return false;
+}
+function rkLongVid() { return document.getElementById(rkLong.slot === 1 ? 'cctv-video2' : 'cctv-video'); }
+function rkLongDraw() {
+  var v = rkLongVid();
+  if (!v || !v.videoWidth) return false;
+  var w = v.videoWidth, h = v.videoHeight;
+  if (w > 1280) { h = Math.round(h * (1280 / w)); w = 1280; }
+  if (!rkLong.cv) { try { rkLong.cv = document.createElement('canvas'); } catch (e0) { return false; } }
+  if (rkLong.cv.width !== w || rkLong.cv.height !== h) {
+    rkLong.cv.width = w; rkLong.cv.height = h; rkLong.ctx = null;
+  }
+  if (!rkLong.ctx) { try { rkLong.ctx = rkLong.cv.getContext('2d'); } catch (e1) { return false; } }
+  if (!rkLong.ctx) return false;
+  try { rkLong.ctx.drawImage(v, 0, 0, w, h); } catch (e2) { return false; }
+  return true;
+}
+function rkLongMinTx(min) {
+  return (min === 60) ? '1시간마다 자동 저장' : ((min === 30) ? '30분마다 자동 저장' : (Math.round(min * 60) + '초마다 자동 저장(시험용)'));
+}
+function rkLongStart(min) {
+  min = Number(min) || 30;
+  if (rkLong.on && Math.abs(rkLong.min - min) < 1e-6) return rkLongStop();
+  if (rkLong.on) rkLongStop(true);
+  if (window.RK_SCHED && RK_SCHED.on && RK_SCHED.kind === 'cctv') {
+    try { setToast('예약 녹화 중입니다 — [예약 취소·지금 저장]을 먼저 누른 뒤 연속 녹화를 시작해 주세요.'); } catch (e0) {}
+    return false;
+  }
+  if (rkCctv.rec) {
+    try { setToast('지금 녹화 중입니다 — [녹화 중지]를 먼저 누르면 이어서 연속 녹화를 시작할 수 있습니다.'); } catch (e1) {}
+    return false;
+  }
+  var it = rkCctvFocusItem(), v = rkCctvVid();
+  if (!it || !v || !v.videoWidth) {
+    try { setToast('먼저 목록·지도에서 CCTV를 눌러 영상을 재생한 뒤 연속 녹화를 눌러 주세요.'); } catch (e2) {}
+    return false;
+  }
+  if (!window.MediaRecorder || !document.createElement('canvas').captureStream) {
+    try { setToast('이 브라우저는 연속 녹화를 지원하지 않습니다 — PC 크롬·엣지에서 이용해 주세요.'); } catch (e3) {}
+    return false;
+  }
+  rkLong.slot = rkCctvFocusSlot();
+  rkLong.name = String(it.name || '24시간 도로 CCTV');
+  rkLong.min = min;
+  rkLong.on = 1; rkLong.seg = 1; rkLong.saved = 0; rkLong.stopping = 0; rkLong.fail = 0;
+  rkLong.totalAt = Date.now(); rkLong.segAt = Date.now();
+  if (!rkLongDraw()) {
+    rkLong.on = 0;
+    try { setToast('영상이 아직 나오지 않았습니다 — 재생된 뒤에 다시 눌러 주세요.'); } catch (e4) {}
+    return false;
+  }
+  try { rkLong.stream = rkLong.cv.captureStream(12); } catch (e5) { rkLong.stream = null; }
+  if (!rkLong.stream || !rkLong.stream.getVideoTracks().length) {
+    rkLong.stream = null; rkLong.on = 0;
+    try { setToast('연속 녹화를 시작하지 못했습니다 — 잠시 뒤 다시 눌러 주세요.'); } catch (e6) {}
+    return false;
+  }
+  rkLongSegBegin();
+  if (!rkLong.rec) {
+    rkLong.on = 0;
+    try { rkLong.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e7) {} }); } catch (e8) {}
+    rkLong.stream = null;
+    return false;
+  }
+  if (rkLong.drawT) { try { clearInterval(rkLong.drawT); } catch (e9) {} }
+  rkLong.drawT = setInterval(function () { rkLongDraw(); }, 85);
+  if (rkLong.tickT) { try { clearInterval(rkLong.tickT); } catch (e10) {} }
+  rkLong.tickT = setInterval(rkLongTick, 500);
+  rkLongPaint();
+  rkArchSpace();
+  try { setToast('24시간 연속 분할 녹화 시작 — ' + rkLongMinTx(min) + ', 저장하고 곧바로 이어서 계속합니다.'); } catch (e11) {}
+  try { if (navigator.vibrate) navigator.vibrate(30); } catch (e12) {}
+  return false;
+}
+function rkLongSegBegin() {
+  if (!rkLong.on || !rkLong.stream) return;
+  var mime = '';
+  try {
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported) {
+      var list = ['video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+      for (var i = 0; i < list.length; i++) {
+        try { if (MediaRecorder.isTypeSupported(list[i])) { mime = list[i]; break; } } catch (e0) {}
+      }
+    }
+  } catch (e1) {}
+  var rec = null;
+  try {
+    rec = mime ? new MediaRecorder(rkLong.stream, { mimeType: mime, videoBitsPerSecond: 1200000 })
+      : new MediaRecorder(rkLong.stream);
+  } catch (e2) {
+    try { rec = new MediaRecorder(rkLong.stream); } catch (e3) { rec = null; }
+  }
+  if (!rec) {
+    rkLong.fail++;
+    rkLongFail('녹화 조각을 시작하지 못했습니다 — 잠시 뒤 저절로 다시 시도합니다.');
+    return;
+  }
+  rkLong.chunks = [];
+  rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) rkLong.chunks.push(ev.data); };
+  rec.onstop = rkLongSegSaved;
+  rec.onerror = function () { rkLong.fail++; };
+  try { rec.start(2000); } catch (e4) {
+    try { rec.start(); } catch (e5) {
+      rkLong.rec = null; rkLong.fail++;
+      rkLongFail('녹화를 이어 가지 못했습니다 — 잠시 뒤 저절로 다시 시도합니다.');
+      return;
+    }
+  }
+  rkLong.rec = rec;
+  rkLong.chunksAt = Date.now();
+  rkLong.segAt = rkLong.chunksAt;
+}
+function rkLongFail(msg) {
+  try { setToast(msg); } catch (e0) {}
+  if (!rkLong.on) return;
+  if (rkLong.fail > 6) { rkLongStop(true); try { setToast('연속 녹화를 계속할 수 없어 멈췄습니다 — 지금까지 저장한 조각은 보관함에 있습니다.'); } catch (e1) {} return; }
+  if (rkLong.retryT) { try { clearTimeout(rkLong.retryT); } catch (e2) {} }
+  rkLong.retryT = setTimeout(function () {
+    rkLong.retryT = 0;
+    if (rkLong.on && (!rkLong.rec || rkLong.rec.state === 'inactive')) rkLongSegBegin();
+  }, 2500);
+}
+/* 조각 마무리 — 저장하고 곧바로 다음 조각 시작(끊김 최소) */
+function rkLongSegSaved() {
+  var chunks = rkLong.chunks || [];
+  rkLong.chunks = [];
+  var dur = Math.max(1, Math.round((Date.now() - (rkLong.chunksAt || Date.now())) / 1000));
+  var blob = null;
+  if (chunks.length) {
+    var type = (chunks[0] && chunks[0].type) || 'video/webm';
+    try { blob = new Blob(chunks, { type: type }); } catch (e0) { blob = null; }
+  }
+  if (blob && blob.size) {
+    rkLong.saved++;
+    var meta = { at: rkLong.chunksAt || Date.now(), dur: dur, name: rkLong.name, slot: rkLong.slot + 1, kind: 'long' };
+    try { rkArchSave(blob, meta); } catch (e1) {}
+    if (rkLongDiskOn()) {
+      var ext = /mp4/i.test(blob.type || '') ? 'mp4' : 'webm';
+      try { rkCctvSave(blob, 'rekka-cctv-long-' + rkCctvStamp() + '.' + ext); } catch (e2) {}
+    }
+  }
+  rkLongPaint();
+  if (rkLong.on && !rkLong.stopping) {
+    rkLong.seg++;
+    rkLongSegBegin();
+  }
+}
+function rkLongSegCut() {
+  var rec = rkLong.rec;
+  if (!rec) { rkLongSegBegin(); return; }
+  if (rec.state === 'inactive') { rkLongSegSaved(); return; }
+  try { rec.stop(); } catch (e) { rkLongSegSaved(); }
+}
+function rkLongTick() {
+  if (!rkLong.on) return;
+  var now = Date.now();
+  if (now - rkLong.segAt >= rkLong.min * 60000) rkLongSegCut();
+  if (now - (rkLong.spaceAt || 0) > 9000) { rkLong.spaceAt = now; rkArchSpace(); }
+  rkLongPaint(now);
+}
+function rkLongPaint(now) {
+  now = now || Date.now();
+  var run = document.getElementById('cctv-long-run');
+  if (run) run.hidden = !rkLong.on;
+  var box = document.getElementById('cctv-long');
+  if (box) {
+    var bs = box.querySelectorAll('.rk-long-btns button');
+    for (var i = 0; i < bs.length; i++) {
+      var on = !!rkLong.on && Math.abs(Number(bs[i].getAttribute('data-min')) - rkLong.min) < 1e-6;
+      bs[i].classList.toggle('on', on);
+      bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  if (!rkLong.on) return;
+  var el = document.getElementById('cctv-long-el');
+  if (el) {
+    var t = Math.max(0, Math.floor((now - rkLong.totalAt) / 1000));
+    var h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+    el.textContent = rkArchPad(h) + ':' + rkArchPad(m) + ':' + rkArchPad(s);
+  }
+  var sg = document.getElementById('cctv-long-seg');
+  if (sg) sg.textContent = String(rkLong.seg);
+  var sv = document.getElementById('cctv-long-saved');
+  if (sv) sv.textContent = String(rkLong.saved);
+}
+function rkLongStop(quiet) {
+  if (!rkLong.on) return false;
+  var saved = rkLong.saved;
+  rkLong.on = 0; rkLong.stopping = 1;
+  if (rkLong.tickT) { try { clearInterval(rkLong.tickT); } catch (e0) {} rkLong.tickT = 0; }
+  if (rkLong.drawT) { try { clearInterval(rkLong.drawT); } catch (e1) {} rkLong.drawT = 0; }
+  if (rkLong.retryT) { try { clearTimeout(rkLong.retryT); } catch (e2) {} rkLong.retryT = 0; }
+  var rec = rkLong.rec;
+  rkLong.rec = null;
+  if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (e3) { try { rkLongSegSaved(); } catch (e4) {} } }
+  else if (rec) { try { rkLongSegSaved(); } catch (e5) {} }
+  setTimeout(function () {
+    try { if (rkLong.stream) rkLong.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e6) {} }); } catch (e7) {}
+    rkLong.stream = null;
+    rkLong.stopping = 0;
+  }, 1200);
+  rkLongPaint();
+  if (!quiet) {
+    try { setToast('연속 녹화를 멈췄습니다 — 조각 ' + saved + '건을 지난 녹화 보관함에 저장했습니다.'); } catch (e8) {}
+  }
+  return false;
+}
+try {
+  window.rkLongStart = rkLongStart; window.rkLongStop = rkLongStop;
+  window.rkLongPaint = rkLongPaint; window.rkLongDiskSave = rkLongDiskSave;
+  window.rkLongTest = function (sec) { return rkLongStart(Math.max(0.02, Number(sec || 4) / 60)); };
+} catch (eW581b) {}
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   v581 ③ 레키 무작위 모션 변수 · 날씨 모션 · 겨울 목도리
+     · 몇 초마다 고개 갸우뚱 · 껑충 · 스윙 · 부르릉 · 눈/비 털기 · 윙크 중 하나를 골라 실행
+     · 비(rain)면 와이퍼 흔들기와 헤드라이트 강조, 눈(snow)이면 부르르+폴짝과 경광등 반짝임
+     · 듣기(listen)·말하기(talk) 중에도 계속 돈다 — 눈 깜빡임·입 벅긋과 겹치지 않게 한 동작씩만
+     · 눈이 실제로 내릴 때만 목도리를 두른다(#rk-vs[data-wx="snow"])
+   ══════════════════════════════════════════════════════════════════════════ */
+var rkMo = { t: 0, cur: '', w: 0, last: '', n: 0 };
+var RK_MO_DUR = { tilt: 1050, hop: 800, swing: 1150, rumble: 640, shiver: 1270, wiper: 1370, peek: 1220 };
+function rkMoState() {
+  var vs = document.getElementById('rk-vs');
+  return vs ? String(vs.getAttribute('data-st') || 'idle') : 'idle';
+}
+function rkMoWx() {
+  var vs = document.getElementById('rk-vs');
+  return vs ? String(vs.getAttribute('data-wx') || '') : '';
+}
+function rkMoVisible() {
+  var vs = document.getElementById('rk-vs');
+  if (!vs || vs.hidden) return false;
+  if (vs.classList.contains('vs-rise')) return true;
+  try { return vs.getBoundingClientRect().height > 20; } catch (e) { return false; }
+}
+function rkMoPick() {
+  var wx = rkMoWx(), st = rkMoState();
+  var talk = (st === 'answer' || st === 'speak' || st === 'listen' || st === 'hear');
+  var pool;
+  if (wx === 'snow') pool = ['shiver', 'shiver', 'hop', 'tilt', 'lamp', 'swing', 'peek', 'rumble'];
+  else if (wx === 'rain') pool = ['wiper', 'wiper', 'tilt', 'lamp', 'swing', 'rumble', 'peek'];
+  else pool = ['tilt', 'hop', 'swing', 'lamp', 'rumble', 'peek', 'tilt', 'swing'];
+  if (talk) {
+    /* 말하는 중에는 크게 튀는 동작을 줄이고 잔잔한 동작 위주로 */
+    pool = pool.filter(function (m) { return m !== 'hop' && m !== 'shiver'; });
+    if (!pool.length) pool = ['tilt', 'swing'];
+    popEvery(pool, 'shiver'); popEvery(pool, 'wiper');
+    if (wx === 'rain') pool.push('wiper');
+    if (wx === 'snow') pool.push('shiver');
+  } else {
+    popEvery(pool, 'wiper');
+  }
+  function popEvery(arr, v) { for (var i = arr.length - 1; i >= 0; i--) if (arr[i] === v) arr.splice(i, 1); }
+  var pick = pool[Math.floor(Math.random() * pool.length)] || 'tilt';
+  /* 같은 동작이 연달아 나오지 않게 한 번 더 고른다 */
+  if (pick === rkMo.last && pool.length > 1) pick = pool[Math.floor(Math.random() * pool.length)] || pick;
+  return pick;
+}
+function rkMoRun(name) {
+  var box = document.getElementById('vs-hero-in');
+  if (!box) return;
+  if (name === 'lamp' || name === 'wink') {
+    box.classList.remove('mo-lamp');
+    try { void box.offsetWidth; } catch (e0) {}
+    box.classList.add('mo-lamp');
+    rkMo.cur = 'mo-lamp';
+    setTimeout(function () { try { box.classList.remove('mo-lamp'); } catch (e1) {} }, 1000);
+    return;
+  }
+  var dur = RK_MO_DUR[name] || 1000;
+  box.classList.remove('mo-tilt', 'mo-hop', 'mo-swing', 'mo-rumble', 'mo-shiver', 'mo-wiper', 'mo-peek');
+  try { void box.offsetWidth; } catch (e2) {}
+  box.classList.add('mo-' + name);
+  rkMo.cur = 'mo-' + name;
+  if (rkMo.w) { try { clearTimeout(rkMo.w); } catch (e3) {} }
+  rkMo.w = setTimeout(function () {
+    try { box.classList.remove('mo-' + name); } catch (e4) {}
+    if (rkMo.cur === 'mo-' + name) rkMo.cur = '';
+  }, dur + 30);
+}
+function rkMoTick() {
+  if (!rkMoVisible()) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var st = rkMoState();
+  if (st === 'boot') return;
+  var name = rkMoPick();
+  rkMo.last = name;
+  rkMoRun(name);
+  var base = (st === 'listen' || st === 'hear' || st === 'answer' || st === 'speak') ? 2400 : 3400;
+  var wait = base + Math.random() * (base * 0.85);
+  if (rkMoWx() === 'snow') wait *= 0.82;
+  if (rkMoWx() === 'rain') wait *= 0.88;
+  rkMo.t = setTimeout(rkMoTick, Math.max(1500, wait));
+}
+function rkMoStart() {
+  if (rkMo.t) { try { clearTimeout(rkMo.t); } catch (e) {} }
+  rkMo.t = setTimeout(rkMoTick, 1800);
+}
+try {
+  window.rkMoRun = rkMoRun; window.rkMoStart = rkMoStart;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rkMoStart);
+  else rkMoStart();
+} catch (eMo) {}
 </script>
 </body>
 </html>
