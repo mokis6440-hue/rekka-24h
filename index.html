@@ -1,8 +1,22 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v591 (2026-12-14)
-     · 목인수 님 지시(#85306·#85345·#85382·#85384·#85498) 반영
+<!-- 렉카연대 24시 고객 앱 — v592 (2026-12-14)
+     · 목인수 님 지시(#85640·#85651·#85733·#85772·#85823) 반영
+       — ① (#85772) 대화방에서 이퀼라이저(마이크 끄기)를 누르면 대화방이 닫히고 메인화면으로 튕기던 문제 —
+         micTap() 이 endIt() → minIt() 을 불러 방을 닫았다. 이제 마이크 끄기는 방을 그대로 둔 채
+         실시간 듣기·TTS 만 일시 정지하고 '마이크가 꺼졌어요 · 누르면 다시 들어요' 로 바뀐다(다시 누르면 즉시 재개).
+         방을 닫는 것은 상단 최소화 · 끝내기 · Android 뒤로가기 세 가지뿐이다.
+       — ② (#85772) 음표 3개 + 네모 96px 박스의 옛 이퀼라이저를 ChatGPT Voice·Gemini Live 풍
+         중앙 대칭 알약 파형 26개로 바꿨다. 듣기=시안~블루, 답변=오렌지~로즈, 생각=바이올렛~블루,
+         마이크 꺼짐=차분한 낮은 정지 파형. 실제 마이크·목소리 음량으로도 움직인다.
+       — ③ (#85733) 대화방 물음표(?) 배지가 모든 상태에서 한자리에 박혀 있던 것을, 아무 말 없이
+         3.7초가 지나야 3D 탄성 팝으로 살짝 떠오르는 반응으로 바꿨다(말하거나 답이 시작되면 즉시 사라짐).
+       — ④ (#85640) 상단 좌측 기상 칩 겉면에 '기상예보' 와 '자동배경' 을 함께 적는다.
+       — ⑤ (#85823) 대화방 첫 등장은 활짝 웃는 3D 레키(rekki-3d-happy)로 반갑게 맞이한다.
+       — ⑥ (#85651) 3D 레키 손가락 사이 하얀 알파 잔여 픽셀을 침식 보정하고 밤 배경의 drop-shadow 를 걷어
+         손을 흔들 때 생기던 반짝임을 없앴다.
+     · (v591) 목인수 님 지시(#85306·#85345·#85382·#85384·#85498) 반영
        — ① (#85306·#85345) 홈 TV 영상 왼쪽에 반투명 어두운 네모 박스·세로 테두리가 남아 이중분할처럼 보이던 문제 —
          눈·비 레이어(#tv-wx)가 날씨 알약(.tv-wx) 클래스를 함께 물려받은 것이 원인. 클래스를 tv-wx-stage 로 바꾸고
          테두리·배경·그림자·최대폭·안쪽 여백을 모두 걷어 100% 영상 위에 눈·비만 그린다.
@@ -78613,9 +78627,6 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
     <button type="button" class="vs-eq" id="vs-eq" onclick="rkVsMicTap()" aria-label="마이크 켜기·끄기 — 이퀼라이저 영역을 누르세요">
       <p class="vs-tip" id="vs-tip">이퀼라이저를 누르면 말하기 시작합니다</p>
       <span class="vs-bars" id="vs-bars" aria-hidden="true"></span>
-      <svg class="vs-note n1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 17.5V6.2l10-2v9.6a3.2 3.2 0 1 1-1.8-2.9V7.4l-6.4 1.3v8.2A3.2 3.2 0 1 1 9 17.5Z"/></svg>
-      <svg class="vs-note n2" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 17.5V6.2l10-2v9.6a3.2 3.2 0 1 1-1.8-2.9V7.4l-6.4 1.3v8.2A3.2 3.2 0 1 1 9 17.5Z"/></svg>
-      <svg class="vs-note n3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 17.5V6.2l10-2v9.6a3.2 3.2 0 1 1-1.8-2.9V7.4l-6.4 1.3v8.2A3.2 3.2 0 1 1 9 17.5Z"/></svg>
     </button>
     <!-- v574 — 사장님 지시: 볼륨 탭을 이퀄라이저 바로 밑으로 → 상태·안내 문구는 그 아래 -->
     <div class="rk-vol-row" id="rk-vol-row-vs" role="group" aria-label="음성 안내 볼륨 0~100%">
@@ -85875,7 +85886,9 @@ if (typeof _tipSend === 'function') {
     v.setAttribute('disablepictureinpicture', '');
     v.setAttribute('tabindex', '-1');
     /* v590 — 말하기 클립만 '하마 입'으로 교체됐다. 나머지 클립은 v588b 그대로(같은 파일을 다시 받지 않게). */
-    v.src = 'assets/rekki-3d-' + k + '.webm?v=' + (k === 'speaking' ? '590' : '588b');
+    /* v592 — idle-listen·happy 클립은 손가락 틈새 흰 알파 잔여 픽셀을 보정해 다시 인코딩했다 */
+    v.src = 'assets/rekki-3d-' + k + '.webm?v='
+      + (k === 'speaking' ? '590' : ((k === 'idle-listen' || k === 'happy') ? '592' : '588b'));
     v.addEventListener('playing', onPlaying);
     face.appendChild(v);
     RK.els[k] = v;
@@ -87883,6 +87896,408 @@ if (typeof _tipSend === 'function') {
 
   /* 처음 화면이 다 뜨면 글씨 규격·읽기 버튼 정리를 한 번 더 */
   try { setTimeout(function () { paintAll(); }, 2500); } catch (eF1) {}
+})();
+
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     v592(#85772·#85733·#85640·#85823) — 레키 대화방 다듬기
+       ① 마이크 끄기는 방을 닫지 않는다 (튕김 버그)
+       ② 최신 대화 모드 반응형 웨이브 이퀄라이저(중앙 대칭 알약 파형 26개)
+       ③ 물음표 배지는 아무 말 없이 3.7초 지났을 때만 살짝 반응
+       ④ 기상 칩 겉면에 '기상예보' + '자동배경'
+       ⑤ 방에 처음 들어오면 활짝 웃는(happy) 3D 레키로 맞이
+     ══════════════════════════════════════════════════════════════════════════ -->
+<style id="rk-v592-style">
+  /* ══ ② 최신 대화 모드 반응형 웨이브 이퀄라이저 ═══════════════════════════
+     · 96px 네모 박스 + 음표 3개 + 딱딱한 20막대 → 중앙 대칭 알약 파형 26개
+     · 상태별 색: 듣기 시안~블루 / 답변 오렌지~로즈~코랄 / 생각 바이올렛~블루 / 꺼짐 낮은 정지 파형 */
+  #rk-vs .vs-eq {
+    --w1: #a5f3fc;
+    --w2: #22d3ee;
+    --w3: #2563eb;
+    --wg: rgba(34, 211, 238, .45);
+    --wglow: rgba(56, 189, 248, .30);
+    position: relative; display: block; height: 96px; padding: 0;
+    overflow: hidden; border-radius: 26px; box-sizing: border-box;
+    background-image:
+      radial-gradient(118% 96% at 50% 116%, rgba(56, 189, 248, .14) 0%, rgba(255, 255, 255, 0) 64%),
+      linear-gradient(180deg, #ffffff 0%, #f6fbff 100%);
+    box-shadow: 0 8px 24px rgba(2, 132, 199, .15), inset 0 0 0 1px rgba(186, 230, 253, .95);
+    transition: box-shadow .28s ease, background-color .28s ease;
+  }
+  /* 파형 뒤 은은한 숨쉬는 빛 — 상태 색을 따라간다 */
+  #rk-vs .vs-eq::after {
+    content: ''; position: absolute; left: 50%; top: 50%;
+    width: 78%; height: 96px; margin: -48px 0 0 -39%;
+    border-radius: 50%; pointer-events: none; z-index: 0;
+    background-image: radial-gradient(closest-side, var(--wglow) 0%, rgba(255, 255, 255, 0) 100%);
+    opacity: .85; filter: blur(7px);
+    animation: v592Glow 3.4s ease-in-out infinite;
+  }
+  @keyframes v592Glow {
+    0%, 100% { opacity: .55; transform: scale(.94); }
+    50%      { opacity: .95; transform: scale(1.04); }
+  }
+  #rk-vs .vs-eq .vs-bars {
+    position: absolute; inset: 27px 16px 13px;
+    display: flex; align-items: center; justify-content: space-between; gap: 3px;
+    z-index: 1;
+  }
+  #rk-vs .vs-eq .vs-bars i {
+    display: block; flex: 1 1 0; min-width: 2px; max-width: 9px;
+    height: var(--h, 62%); border-radius: 999px;
+    transform-origin: 50% 50%;
+    background-image: linear-gradient(180deg, var(--w1) 0%, var(--w2) 48%, var(--w3) 100%);
+    box-shadow: 0 0 8px var(--wg), inset 0 1px 0 rgba(255, 255, 255, .62);
+    opacity: .96;
+    animation: v592Wave var(--du, .9s) ease-in-out var(--de, 0s) infinite;
+  }
+  @keyframes v592Wave {
+    0%, 100% { transform: scaleY(.34); }
+    18%      { transform: scaleY(1); }
+    38%      { transform: scaleY(.50); }
+    62%      { transform: scaleY(.90); }
+    82%      { transform: scaleY(.42); }
+  }
+  /* 듣는 중 — 시원한 시안 → 블루 */
+  #rk-vs[data-st="listen"] .vs-eq,
+  #rk-vs[data-st="hear"] .vs-eq {
+    --w1: #a5f3fc; --w2: #22d3ee; --w3: #2563eb;
+    --wg: rgba(34, 211, 238, .50); --wglow: rgba(56, 189, 248, .34);
+  }
+  #rk-vs[data-st="hear"] .vs-eq .vs-bars i { animation-duration: calc(var(--du, .9s) * .62); }
+  /* AI 말하기 — 따뜻한 오렌지 → 로즈 → 코랄 */
+  #rk-vs[data-st="answer"] .vs-eq,
+  #rk-vs[data-st="speak"] .vs-eq {
+    --w1: #fdba74; --w2: #fb7185; --w3: #f43f5e;
+    --wg: rgba(244, 63, 94, .46); --wglow: rgba(251, 113, 133, .34);
+    box-shadow: 0 8px 26px rgba(244, 63, 94, .18), inset 0 0 0 1px rgba(253, 186, 116, .9);
+  }
+  #rk-vs[data-st="answer"] .vs-eq .vs-bars i,
+  #rk-vs[data-st="speak"] .vs-eq .vs-bars i {
+    background-image: linear-gradient(180deg, #fdba74 0%, #fb7185 52%, #f43f5e 100%) !important;
+    box-shadow: 0 0 9px rgba(244, 63, 94, .46), inset 0 1px 0 rgba(255, 255, 255, .6) !important;
+  }
+  #rk-vs[data-st="answer"] .vs-eq .vs-bars i { animation-duration: calc(var(--du, .9s) * .42); }
+  /* 생각 중 — 은은한 바이올렛 → 블루 */
+  #rk-vs[data-st="think"] .vs-eq {
+    --w1: #ddd6fe; --w2: #a78bfa; --w3: #4f46e5;
+    --wg: rgba(139, 92, 246, .46); --wglow: rgba(139, 92, 246, .32);
+  }
+  #rk-vs[data-st="think"] .vs-eq .vs-bars i { animation-duration: calc(var(--du, .9s) * .7); }
+  /* 마이크 꺼짐 — 차분한 낮은 정지 파형(점선처럼) */
+  #rk-vs[data-st="idle"] .vs-eq,
+  #rk-vs[data-st="error"] .vs-eq,
+  #rk-vs[data-st="boot"] .vs-eq {
+    --w1: #e0f2fe; --w2: #bae6fd; --w3: #7dd3fc;
+    --wg: rgba(125, 211, 252, .45); --wglow: rgba(147, 197, 253, .22);
+  }
+  #rk-vs[data-st="idle"] .vs-eq .vs-bars i,
+  #rk-vs[data-st="error"] .vs-eq .vs-bars i,
+  #rk-vs[data-st="boot"] .vs-eq .vs-bars i {
+    animation: none !important;
+    height: calc(var(--h, 62%) * .30);
+    opacity: .82;
+    box-shadow: 0 0 5px rgba(147, 197, 253, .45), inset 0 1px 0 rgba(255, 255, 255, .7);
+  }
+  #rk-vs[data-st="idle"] .vs-eq::after,
+  #rk-vs[data-st="error"] .vs-eq::after { animation: none !important; opacity: .5; }
+  /* 안내 문구 — 파형과 겹치지 않게 위쪽 한 줄 */
+  #rk-vs .vs-eq .vs-tip {
+    position: absolute; left: 0; right: 0; top: 8px; z-index: 2; margin: 0;
+    font-size: 10.5px; font-weight: 800; letter-spacing: -.2px; line-height: 1;
+    color: #9db3c6; text-align: center; text-shadow: 0 1px 0 rgba(255, 255, 255, .9);
+    pointer-events: none;
+  }
+  #rk-vs[data-part="night"] .vs-eq {
+    background-image:
+      radial-gradient(118% 96% at 50% 116%, rgba(56, 189, 248, .16) 0%, rgba(255, 255, 255, 0) 64%),
+      linear-gradient(180deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .06) 100%);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .34), inset 0 0 0 1px rgba(255, 255, 255, .24);
+  }
+  #rk-vs[data-part="night"] .vs-eq .vs-tip { color: #a9c6df; text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+  @media (prefers-reduced-motion: reduce) {
+    #rk-vs .vs-eq::after { animation: none !important; }
+    #rk-vs .vs-eq .vs-bars i { animation: none !important; }
+  }
+
+  /* ══ ③ 물음표 배지 — 평소엔 숨김, 아무 말 없이 3.7초 지나야 반응 ═══════════ */
+  #rk-vs[data-st] .vs-hero-q {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: scale3d(.44, .44, 1) rotateY(-40deg) translateY(3px);
+    animation: none !important;
+    transition: opacity .26s ease, transform .46s cubic-bezier(.3, 1.52, .6, 1);
+  }
+  #rk-vs[data-st] .vs-hero-q.vs-q-idle-pop {
+    opacity: 1 !important;
+    transform: none;
+    animation: v592QFloat 2.8s ease-in-out .1s infinite !important;
+  }
+  @keyframes v592QFloat {
+    0%, 100% { transform: translateY(0) rotate(0) scale(1); }
+    50%      { transform: translateY(-3px) rotate(-2.6deg) scale(1.04); }
+  }
+  /* 생각 중에는 기존 ··· 점만 */
+  #rk-vs[data-st="think"] .vs-hero-q { opacity: 1 !important; transform: none; }
+  #rk-vs[data-st="think"] .vs-hero-q.vs-q3d .rkq-q { display: none !important; }
+  #rk-vs[data-st="think"] .vs-q3d .rkq-dots { display: block !important; }
+
+  /* ══ ④ 기상 칩 — '기상예보' + '자동배경' 두 글씨를 함께 ════════════════════ */
+  #rk-vs .vs-wx-chip .vs-wx-tx { letter-spacing: -.4px; }
+
+  /* ══ ⑥ (#85651) 밤 배경 — 손 틈새 잔여 픽셀을 비추던 하늘빛 외곽 그림자를 걷고
+        차체 바깥쪽 은은한 바닥 글로우로 바꾼다(손을 흔들 때 반짝이던 원인) ═══════════ */
+  #rk-vs[data-part="night"] .vs-hero-3d {
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .50)) !important;
+  }
+  #rk-vs[data-part="night"] .vs-hero-img {
+    filter: drop-shadow(0 5px 9px rgba(2, 12, 27, .55)) !important;
+  }
+  #rk-vs[data-part="night"] .vs-face::after {
+    content: ''; position: absolute; left: 6%; right: 6%; bottom: -5%; height: 34%;
+    z-index: 0; pointer-events: none; border-radius: 50%;
+    background-image: radial-gradient(closest-side, rgba(125, 211, 252, .20) 0%, rgba(125, 211, 252, .07) 46%, rgba(125, 211, 252, 0) 100%);
+    filter: blur(7px);
+  }
+</style>
+<script id="rk-v592-script">
+/* ══════════════════════════════════════════════════════════════════════════
+   v592 — 목인수 님 지시(#85772·#85733·#85640·#85823)
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var VS = document.getElementById('rk-vs');
+  if (!VS) return;
+  function $(id) { try { return document.getElementById(id); } catch (e) { return null; } }
+  function stNow() { return VS.getAttribute('data-st') || 'idle'; }
+  function liveOn() {
+    var live = false;
+    try { live = (typeof rkRtActive !== 'undefined' && rkRtActive) || (typeof rkHfOn !== 'undefined' && rkHfOn); } catch (e) {}
+    return !!live;
+  }
+
+  /* ══ ① 마이크 끄기 — 대화방은 그대로 두고 듣기만 멈춘다 ══════════════════ */
+  function micPause() {
+    try { if (typeof rkRtStop === 'function') rkRtStop(true); } catch (e0) {}
+    try { if (typeof rkHfSet === 'function') rkHfSet(false); } catch (e1) {}
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e2) {}
+    try { if (window.rkVsSet) window.rkVsSet('idle', { text: '마이크가 꺼졌어요 · 누르면 다시 들어요' }); } catch (e3) {}
+    qHide();
+    tipPaint();
+    return false;
+  }
+  function micGo() {
+    try { if (window.rkVsOpen) window.rkVsOpen(); else VS.hidden = false; } catch (e0) {}
+    try {
+      if (typeof rkRtStart === 'function') rkRtStart();
+      else if (typeof rkModeStartVoice === 'function') rkModeStartVoice();
+    } catch (e1) {}
+    try { if (window.rkVsSet) window.rkVsSet('listen', { text: '듣고 있어요 · 편하게 말씀하세요' }); } catch (e2) {}
+    tipPaint();
+    return false;
+  }
+  /* 이퀼라이저를 누를 때 — 켜져 있으면 '멈춤'(방 유지), 꺼져 있으면 '다시 듣기' */
+  window.rkVsMicTap = function () { return liveOn() ? micPause() : micGo(); };
+
+  /* ══ ② 웨이브 이퀼라이저 ═══════════════════════════════════════════════════ */
+  var BARS = 26;
+  function buildWave() {
+    var box = $('vs-bars');
+    if (!box) return;
+    var mid = (BARS - 1) / 2, html = '';
+    for (var i = 0; i < BARS; i++) {
+      var d = Math.abs(i - mid) / mid;                       /* 0(가운데) ~ 1(양 끝) */
+      var h = (32 + 56 * Math.pow(1 - d, 1.35)).toFixed(1);   /* 가운데가 높은 종 모양 */
+      var du = (0.80 + ((i * 7) % 26) / 100).toFixed(2);
+      var de = (-(d * 0.34)).toFixed(2);
+      html += '<i style="--h:' + h + '%;--du:' + du + 's;--de:' + de + 's"></i>';
+    }
+    box.innerHTML = html;
+  }
+  buildWave();
+  /* 상태가 바뀌어도 파형이 다시 그려지지 않게 지킨다(다른 스크립트가 20막대로 되돌리는 경우 대비) */
+  function keepWave() {
+    var box = $('vs-bars');
+    if (!box) return;
+    if (box.querySelectorAll('i').length !== BARS) buildWave();
+  }
+
+  /* 안내 문구 — 짧고 깔끔하게 */
+  function tipPaint() {
+    var t = $('vs-tip');
+    if (!t) return;
+    var want = liveOn() ? '터치해서 마이크 끄기' : '터치해서 말하기';
+    if (t.textContent !== want) t.textContent = want;
+  }
+
+  /* ══ ③ 물음표 배지 — 3.7초 침묵 뒤에만 ═══════════════════════════════════ */
+  var Q = $('vs-hero-q'), qT = 0;
+  function qHide() {
+    if (qT) { try { clearTimeout(qT); } catch (e0) {} qT = 0; }
+    if (Q) Q.classList.remove('vs-q-idle-pop');
+  }
+  function qArm() {
+    qHide();
+    if (VS.hidden) return;
+    var st = stNow();
+    if (st !== 'idle' && st !== 'listen') return;   /* 말하거나(M /답변) 생각하는 중에는 띄우지 않는다 */
+    qT = setTimeout(function () {
+      qT = 0;
+      var s2 = stNow();
+      if (VS.hidden || (s2 !== 'idle' && s2 !== 'listen')) return;
+      if (Q) Q.classList.add('vs-q-idle-pop');
+    }, 3700);
+  }
+
+  /* ══ ⑤ 첫 등장 — 활짝 웃는(happy) 3D 레키로 맞이 ════════════════════════ */
+  var greetHold = false, greeted = false;
+  function rk3d() { try { return window.rkRekki3D || null; } catch (e) { return null; } }
+  function showHappy() {
+    var r = rk3d();
+    if (!r || typeof r.show !== 'function') return;
+    try { r.show('happy'); } catch (e) {}
+  }
+  function greetEnd() {
+    if (!greetHold) return;
+    greetHold = false;
+    try { if (window.rkVsHeroImg) window.rkVsHeroImg(stNow()); } catch (e) {}
+  }
+  function greetStart() {
+    if (VS.hidden || greeted) return;
+    greeted = true;
+    greetHold = true;
+    showHappy();
+    setTimeout(showHappy, 260);
+    setTimeout(function () { greetEnd(); }, 3400);
+  }
+  try {
+    setInterval(function () { if (greetHold && !VS.hidden) showHappy(); }, 380);
+  } catch (eGi) {}
+  var prevHero = window.rkVsHeroImg;
+  if (typeof prevHero === 'function') {
+    window.rkVsHeroImg = function (s) {
+      var r = prevHero.apply(this, arguments);
+      if (greetHold) showHappy();
+      return r;
+    };
+  }
+
+  /* ══ ④ 기상 칩 문구 — '기상예보' + '자동배경' ════════════════════════════ */
+  var CT = $('vs-wx-chip-tx'), CB = $('vs-wx-chip');
+  function chipPaint() {
+    if (!CT) return;
+    var raw = String(CT.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!raw) return;
+    if (raw.indexOf('기상예보') === 0) return;                        /* 이미 붙였다 */
+    var body = raw.replace(/\s*·\s*자동배경\s*$/, '').trim();
+    if (!body || body === '기상·시간 자동배경') body = '';            /* 날씨 오기 전 기본 문구 */
+    var cands = body ? ['기상예보 · ' + body + ' · 자동배경', '기상예보 · 자동배경'] : ['기상예보 · 자동배경'];
+    for (var i = 0; i < cands.length; i++) {
+      CT.textContent = cands[i];
+      if (CT.scrollWidth <= CT.clientWidth + 1) break;                /* 말줄임 없이 들어가는 길이 */
+    }
+    if (CB) { try { CB.setAttribute('aria-label', '기상예보 · 자동배경 — 눌러서 오늘·내일 예보 보기'); } catch (e0) {} }
+  }
+
+  /* ══ 상태 변화 감시 ═════════════════════════════════════════════════════ */
+  try {
+    new MutationObserver(function () {
+      var st = stNow();
+      if (VS.hidden) { qHide(); return; }
+      keepWave();
+      tipPaint();
+      chipPaint();
+      if (st === 'idle' || st === 'listen') qArm();
+      else qHide();
+    }).observe(VS, { attributes: true, attributeFilter: ['data-st', 'hidden', 'data-part'] });
+  } catch (eOb) {}
+
+  /* 방이 열릴 때 / 닫힐 때 */
+  try {
+    new MutationObserver(function () {
+      if (VS.hidden) { greetHold = false; greeted = false; qHide(); return; }
+      setTimeout(greetStart, 300);
+      qArm();
+      chipPaint();
+      tipPaint();
+    }).observe(VS, { attributes: true, attributeFilter: ['hidden'] });
+  } catch (eOb2) {}
+
+  /* 사용자가 말하거나 AI 가 답을 시작하면 — 물음표 즉시 숨김·웃는 인사 종료 */
+  var prevSub = window.rkVsSub;
+  if (typeof prevSub === 'function') {
+    window.rkVsSub = function (txt) {
+      var r = prevSub.apply(this, arguments);
+      var s = String(txt == null ? '' : txt);
+      if (/^\s*\[(me|mic|ai|wait|idle)\]/.test(s)) {
+        qHide();
+        if (greetHold) greetEnd();
+      }
+      return r;
+    };
+  }
+
+  /* 기상 칩 글씨가 바뀌면(날씨 갱신·테마 적용) 그때마다 다시 붙인다 */
+  if (CT && window.MutationObserver) {
+    try {
+      new MutationObserver(function () {
+        var t = String(CT.textContent || '').trim();
+        if (t && t.indexOf('기상예보') !== 0) chipPaint();
+      }).observe(CT, { childList: true, characterData: true, subtree: true });
+    } catch (eCm) {}
+  }
+
+  /* ══ Android 뒤로가기 — 대화방만 닫는다(메인화면으로) ═══════════════════
+     · 방을 열 때 히스토리 한 칸을 쌓아, 폰의 < 가 앱을 닫지 않고 방만 닫게 한다
+     · 방을 닫을 때(최소화·끝내기)는 그 칸을 물려 다음 < 가 바로 첫 화면으로 가게 한다 */
+  function histPush() {
+    try { if (!VS.hidden && typeof rkHistPush === 'function') rkHistPush('rk-vs'); } catch (e) {}
+  }
+  function histWithdraw() {
+    try { if (typeof rkHistWithdraw === 'function') rkHistWithdraw('rk-vs'); } catch (e) {}
+  }
+  ['rkVsOpen', 'rkVsSync'].forEach(function (n) {
+    var f = window[n];
+    if (typeof f !== 'function') return;
+    window[n] = function () {
+      var r = f.apply(this, arguments);
+      histPush();
+      return r;
+    };
+  });
+  ['rkVsEnd', 'rkVsMin'].forEach(function (n) {
+    var f = window[n];
+    if (typeof f !== 'function') return;
+    window[n] = function () {
+      var r = f.apply(this, arguments);
+      histWithdraw();
+      return r;
+    };
+  });
+  /* 폰의 < — 방이 떠 있으면 앱을 닫지 않고 방먼 닫는다(앱의 기본 처리보다 먼저 막는다) */
+  try {
+    var _leaveIfHome = window.rkLeaveIfHome;
+    if (typeof _leaveIfHome === 'function') {
+      window.rkLeaveIfHome = function () {
+        if (!VS.hidden) {
+          try { if (typeof window.rkVsEnd === 'function') window.rkVsEnd(); } catch (e0) {}
+          return undefined;
+        }
+        return _leaveIfHome.apply(this, arguments);
+      };
+    }
+  } catch (eLh) {}
+  try {
+    window.addEventListener('popstate', function () {
+      if (!VS.hidden) { try { if (typeof window.rkVsEnd === 'function') window.rkVsEnd(); } catch (e) {} }
+    });
+  } catch (ePs) {}
+
+  /* 처음 한 번 */
+  setTimeout(function () { keepWave(); chipPaint(); tipPaint(); }, 400);
+  setTimeout(function () { chipPaint(); }, 2600);
 })();
 
 </script>
