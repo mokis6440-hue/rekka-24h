@@ -91768,8 +91768,7 @@ if (typeof _tipSend === 'function') {
     c.strokeStyle = '#16305e'; c.lineWidth = 2; c.stroke();
     txt(c, '합  계', P + 26, y + 36, 21, 900, '#10233f');
     txt(c, '총 ' + s.n + '건', P + 240, y + 36, 20, 800, '#10233f');
-    txt(c, won(s.supply), RP - 132, y + 36, 22, 900, '#10233f', 'right');
-    txt(c, '원 (VAT 별도)', RP - 26, y + 36, 20, 800, '#10233f', 'right');
+    txt(c, won(s.supply) + '원 (VAT 별도)', RP - 26, y + 36, 21, 900, '#10233f', 'right');
 
     c.strokeStyle = '#e2e8f0'; c.lineWidth = 1;
     c.beginPath(); c.moveTo(P, H - 86); c.lineTo(RP, H - 86); c.stroke();
