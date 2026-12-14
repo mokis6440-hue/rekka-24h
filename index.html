@@ -1,7 +1,15 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v582 (2026-12-14)
+<!-- 렉카연대 24시 고객 앱 — v583 (2026-12-14)
+     · (v583) 관리자(4984) [약정서] 탭 — 업무 제휴 및 플랫폼 정산 약정서를 폰에서 작성.
+       갑(협력 정회원 업체) 상호·사업자번호·대표자·연락처·주소·수수료(건당 %/월 정액)·정산일을 적고
+       미리보기 → 고해상도 PNG 저장·공유 / 인쇄·PDF(A4). 을(렉카연대 348-12-03479 · 목인수 · 1599-4984)은 고정.
+     · (v583) 관리자(4984) [공지] 탭 — 제목·내용을 쓰고 [출동기사 전용] / [고객 전용] / [전체]로 등록·삭제.
+       앱을 열면 위쪽 배너 + 처음 보는 공지는 팝업. 기사 모드(업체·기사 등록 폰·?flshare=1)에는 기사·전체,
+       일반 고객에게는 고객·전체 공지만 보인다(rekka-fleet Worker /api/notice/*, KV FLEET).
+     · (v583) 출동 종목 이륜차 세분화 — 밧데리충전(소형차량) · 밧데리충전(이륜차) · 이륜차(오토바이) 견인·탁송.
+       업체·고객등록 업종/세부 업종, 견적 계산기 출동 유형, 접수 문자 품목 세 곳에 함께 반영.
      · (v582) 렉카연대 정회원 / 일반회원(무료 입점) 구분 가입 — 등록 화면 맨 위에서 하나를 골라 등록.
        관리자(4984)가 미리 등록한 '우리 식구' 번호면 즉시 정회원 확정, 미등록 번호가 정회원을 고르면
        '정회원 승인 대기(일반 출동 먼저 가능)' → 관리자 원터치 승인.
@@ -17591,6 +17599,16 @@
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
 
+        <section class="block" id="v583-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#faf5ff;border:1.5px solid #c4b5fd;">
+            <b style="font-size:13.5px;color:#6d28d9;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v583)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>관리자 [약정서] 탭 — 업무 제휴 및 플랫폼 정산 약정서</b> — 갑(협력 정회원 업체)의 <b>상호·사업자등록번호·대표자·연락처·주소</b>와 <b>수수료(건당 % / 월 정액 원)·정산일·약정일</b>을 폰에서 적고 <b>[미리보기]</b>로 바로 확인합니다. 을(렉카연대 긴급출동 서비스 · 348-12-03479 · 목인수 · 1599-4984)은 고정이고, 조항은 <b>제1조 목적부터 제6조 기간·해지까지 6개</b> 표준양식 그대로입니다. <b>[PNG 저장·공유]</b>는 A4 비율 고해상도 이미지로 만들어 카톡·문자·메일로 바로 보내고, <b>[인쇄·PDF]</b>는 A4 그대로 인쇄하거나 PDF로 저장합니다.</li>
+              <li><b>관리자 [공지] 탭 — 출동기사 전용 / 고객 전용 / 전체로 나눠 보내기</b> — 제목·내용을 쓰고 대상을 하나 골라 등록하면, 앱을 열 때 <b>위쪽 공지 배너</b>가 뜨고 처음 보는 공지는 <b>팝업</b>으로도 한 번 보입니다. 업체·기사로 등록된 폰(<b>기사 모드</b>)에는 <b>[출동기사 전용]·[전체]</b>만, 내 차를 등록한 <b>일반 고객</b>에게는 <b>[고객 전용]·[전체]</b>만 보입니다. 보낸 공지는 목록에서 <b>[삭제]</b>할 수 있습니다.</li>
+              <li><b>출동 종목 이륜차 세분화</b> — <b>밧데리충전(소형차량)</b> · <b>밧데리충전(이륜차)</b> · <b>이륜차(오토바이) 견인·탁송</b>을 업체·고객등록(업종·세부 업종)과 <b>견적 계산기 출동 유형</b>, <b>접수 문자 품목</b>에서 각각 골라 구분합니다.</li>
+            </ul>
+          </div>
+        </section>
         <section class="block" id="v582-block">
           <div style="padding:12px 13px;border-radius:12px;background:#fffbeb;border:1.5px solid #fcd34d;">
             <b style="font-size:13.5px;color:#92400e;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v582)</b>
@@ -18664,6 +18682,7 @@
           <button type="button" class="chip" onclick="pickCar(this, '1톤~3.5톤 화물')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 1톤~3.5톤</button>
           <button type="button" class="chip" onclick="pickCar(this, '5톤 이상 대형트럭')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 5톤+ 대형</button>
           <button type="button" class="chip" onclick="pickCar(this, '수입차 | 전기차')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-plug"/></svg> 수입 | 전기차</button>
+          <button type="button" class="chip" onclick="pickCar(this, '이륜차 | 오토바이')"> 이륜차 | 오토바이</button>
           <button type="button" class="chip" onclick="pickCar(this, '버스 | 특수차')"> 버스 | 특수</button>
           </div>
           <div class="chips" id="svc-chips">
@@ -18674,6 +18693,10 @@
           <button type="button" class="chip" onclick="pickSvc(this, '타이어교체')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-wrench"/></svg> 타이어교체</button>
           <button type="button" class="chip" onclick="pickSvc(this, '잠금해제')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-key"/></svg> 잠금해제</button>
           <button type="button" class="chip" onclick="pickSvc(this, '배터리충전')"> 배터리충전</button>
+          <!-- v583 — 이륜차 세분화 -->
+          <button type="button" class="chip" onclick="pickSvc(this, '밧데리충전(소형차량)')"> 밧데리충전(소형차량)</button>
+          <button type="button" class="chip" onclick="pickSvc(this, '밧데리충전(이륜차)')"> 밧데리충전(이륜차)</button>
+          <button type="button" class="chip" onclick="pickSvc(this, '이륜차(오토바이) 견인·탁송')"> 이륜차 견인·탁송</button>
           <button type="button" class="chip" onclick="pickSvc(this, '셀프(어부바)')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 셀프(어부바)</button>
           </div>
           <div class="pre-label"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg> 문자 내용 미리보기</div>
@@ -21227,6 +21250,10 @@ function bfgFeedback() {
         <button type="button" class="cr-tab" id="adm-t-sys" onclick="admTab('sys')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-code"/></svg>프로그램</button>
         <!-- v539 —  광고 : 업체 광고 등록·수정·삭제 (고객 [ 광고현황] 탭·상단 영상 전환과 연결) -->
         <button type="button" class="cr-tab" id="adm-t-ads" onclick="admTab('ads')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-mega"/></svg>광고</button>
+        <!-- v583 —  약정서 : 업무 제휴·플랫폼 정산 약정서를 폰에서 작성 → 미리보기 → PNG/PDF 저장·공유 -->
+        <button type="button" class="cr-tab" id="adm-t-agt" onclick="admTab('agt')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg>약정서</button>
+        <!-- v583 —  공지 : 출동기사 전용 / 고객 전용 / 전체 공지 등록·삭제 -->
+        <button type="button" class="cr-tab" id="adm-t-ntc" onclick="admTab('ntc')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg>공지</button>
       </div>
       <div id="adm-list" style="display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;padding-bottom:6px;"></div>
       <button type="button" class="adm-logout" onclick="admLogout()" style="margin-top:8px;width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>잠그기 (키 지우기)</button>
@@ -43117,7 +43144,8 @@ var PFQ_GROUPS = [
   {key: 'truckImp', label: ['수입', '화물'], options: ['볼보트럭', '스카니아', '만트럭', '벤츠트럭', '이베코', '헤드', '트레일러']},
   {key: 'special', label: ['특장', '중장비'], options: ['특장차', '윙바디', '탑차', '냉동탑차', '집게차', '스카이', '사다리차', '카고크레인', '크레인', '탱크로리', '레미콘', '지게차', '굴착기', '중장비']},
   {key: 'load', label: ['적재여부'], options: ['적재 있음', '적재 없음', '만짐']},
-  {key: 'type', label: ['출동 유형'], options: ['긴급견인', '긴급구난', '출장정비', '출장빵구', '긴출', '잠금해제', '비상급유', '배터리충전', '배터리교체', '타이어펑크', '타이어교체']}
+  /* v583 — 이륜차(오토바이) 세분화: 밧데리충전(소형차량) · 밧데리충전(이륜차) · 이륜차(오토바이) 견인·탁송 */
+  {key: 'type', label: ['출동 유형'], options: ['긴급견인', '긴급구난', '출장정비', '출장빵구', '긴출', '잠금해제', '비상급유', '밧데리충전(소형차량)', '밧데리충전(이륜차)', '이륜차(오토바이) 견인·탁송', '배터리충전', '배터리교체', '타이어펑크', '타이어교체']}
 ];
 /* 조합 순서: 톤수 → 승용·RV → 수입 승용 → 국산 화물 → 수입 화물 → 특장 (차량 설명), 그다음 '|' 유형 */
 var PFQ_VEH_KEYS = ['ton', 'carDom', 'carImp', 'truckDom', 'truckImp', 'special'];
@@ -43152,6 +43180,20 @@ function pfqParse(v) {
       part = t.text;
       if (!part) return;
     }
+    /* v583 — 띄어쓰기가 들어간 선택값(예: '이륜차(오토바이) 견인·탁송')은 낱말로 쪼개기 전에 통째로 읽는다 */
+    for (var gi = 0; gi < PFQ_GROUPS.length; gi++) {
+      var gg = PFQ_GROUPS[gi];
+      for (var oi = 0; oi < gg.options.length; oi++) {
+        var ov = gg.options[oi];
+        if (ov.indexOf(' ') < 0) continue;
+        var at = part.indexOf(ov);
+        if (at < 0) continue;
+        if (!out[gg.key]) out[gg.key] = ov;
+        part = (part.slice(0, at) + ' ' + part.slice(at + ov.length)).replace(/\s+/g, ' ').trim();
+        break;
+      }
+    }
+    if (!part) return;
     part.split(' ').filter(Boolean).forEach(function (tok) {
       var val = tok === '승용' ? '승용차' : (tok === '펑크' ? '타이어펑크' : tok);   /* 예전 표기는 지금 말로 읽는다 */
       var key = '';
@@ -56710,7 +56752,7 @@ var CUST_SYMS = [
 ];
 var CUST_Q = [
   {k: '톤수', g: 'ton', v: ['1톤', '2.5톤', '3.5톤', '5톤', '8.5톤', '11톤', '14톤', '15톤', '25톤', '추레라']},
-  {k: '차종', g: 'car', v: ['승용차', 'SUV', '승합차', '경차', '포터/봉고', '마이티', '메가트럭', '파비스', '엑시언트', '윙바디', '탑차', '냉동탑차', '덤프', '버스', '볼보트럭', '스카니아']}
+  {k: '차종', g: 'car', v: ['승용차', 'SUV', '승합차', '경차', '이륜차(오토바이)', '포터/봉고', '마이티', '메가트럭', '파비스', '엑시언트', '윙바디', '탑차', '냉동탑차', '덤프', '버스', '볼보트럭', '스카니아']}
 ];
 
 function custLoad() { try { var r = localStorage.getItem(CUST_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
@@ -57588,7 +57630,7 @@ function admTab(which) {
   /* v533 — 탭을 옮기면 지도 전체화면은 조용히 내린다 */
   try { if (typeof rkMapFsSilentExit === 'function') rkMapFsSilentExit(); } catch (eFsT) {}
   admState.tab = which || 'tip';
-  var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle', 'mng', 'pact', 'sys', 'ads', 'vip'];
+  var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle', 'mng', 'pact', 'sys', 'ads', 'vip', 'agt', 'ntc'];   /* v583 — 약정서 · 공지 */
   for (var i = 0; i < ts.length; i++) {
     var b = custE('adm-t-' + ts[i]);
     if (b) b.classList.toggle('on', ts[i] === admState.tab);
@@ -57772,6 +57814,816 @@ function admPrtShortcutHtml() {
 function admEsc(s) {
   return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
+/* ══════════════════════════════════════════════════════════════════════════
+   v583 — 관리자 [약정서] 탭 : 업무 제휴 및 플랫폼 정산 약정서
+   · 갑(협력 정회원 업체)의 상호·사업자등록번호·대표자·연락처·주소와
+     수수료(건당 % / 월 정액 원)·정산일·약정일을 폰에서 적고
+     미리보기 → 고해상도 PNG 저장·공유 / 인쇄·PDF(A4) 저장까지 한 자리에서.
+   · 을(렉카연대 긴급출동 서비스 348-12-03479 · 목인수 · 1599-4984)은 고정.
+   · 조항 6개 구성은 documents/partnership-agreement-20261214 표준양식과 같다.
+   · 서버 저장 없음(이 폰 localStorage 에 마지막 입력만 기억).
+   ══════════════════════════════════════════════════════════════════════════ */
+var RK_AGT_LS = 'rk-agt-v1';
+var RK_AGT_YI = {
+  name: '렉카연대 긴급출동 서비스', no: '348-12-03479', ceo: '목인수',
+  tel: '1599-4984', addr: '경기도 안산시 상록구 정재로1길 14, 402호'
+};
+var RK_AGT_ARTS = [
+  { no: '제1조', t: '(목적)', p: [
+    '이 약정은 ‘을’이 운영하는 「렉카연대 24시」 출동 관제·중개 플랫폼을 통해 연계되는 B2B 거래처(물류·법인·운수 등) 출동 건에 대하여, ‘갑’이 원청 정산 창구 역할을 수행하고 ‘을’에게 플랫폼·관제 수수료를 정산하는 업무 제휴의 기준을 정함을 목적으로 한다.'
+  ] },
+  { no: '제2조', t: '(역할 분담)', p: [
+    '① ‘을’은 24시 앱을 통한 출동 접수·관제·배차, 홍보, 고객 및 출동기사 연계를 담당한다.',
+    '② ‘갑’은 원청 거래처에 대한 출동 수행과 세금계산서 발행·대금 수령, 실제 출동 기사(업체)에 대한 용역비 정산을 수행한다.'
+  ] },
+  { no: '제3조', t: '(플랫폼 수수료 및 정산)', p: [
+    '① ‘갑’은 ‘을’에게 플랫폼 관제·중개 수수료로 아래 합의 방식의 금액을 매월 지급한다. (부가세 별도)',
+    '@FEE@',
+    '② 수수료는 매월 @SDAY@ 일까지 정산하며, ‘을’은 해당 금액에 대해 전자세금계산서를 발행한다.',
+    '③ 세무상 ‘을’의 매출은 실제 운송 운임이 아닌 플랫폼·정보 매개(관제) 수수료에 한정되고, 운송 운임은 ‘갑’의 매출로 계상한다.'
+  ] },
+  { no: '제4조', t: '(거래처 및 영업권 보호)', p: [
+    '① ‘을’의 플랫폼과 영업을 통해 연계된 원청 거래처 및 고객에 대한 영업권은 ‘을’에게 귀속된다.',
+    '② ‘갑’은 약정 기간 및 종료 후 1년간 ‘을’의 사전 서면 동의 없이 해당 거래처와 직접 거래하거나 제3자를 통한 우회 거래를 하지 아니한다.'
+  ] },
+  { no: '제5조', t: '(운송 책임 및 법적 준수)', p: [
+    '① 실제 현장의 견인·구난·운송 행위와 「화물자동차 운수사업법」상 인허가·차량 보험·안전 관리 책임은 실제 출동한 유상운송 사업자(및 정산 주체인 ‘갑’)에게 있다.',
+    '② ‘을’은 앱·정보 중개 및 관제 플랫폼의 운영자로서의 역할만 수행하며, 운송의 주체가 되지 아니한다.'
+  ] },
+  { no: '제6조', t: '(기간 및 해지)', p: [
+    '① 이 약정은 약정일로부터 1년간 유효하며, 만료 전 상호 이의가 없으면 동일한 조건으로 1년씩 자동 연장된다.',
+    '② 어느 일방이 해지하고자 하는 경우에는 30일 전까지 서면 또는 문자메시지로 상대방에게 통지한다.'
+  ] }
+];
+
+function rkAgtSaved() {
+  try { var o = JSON.parse(localStorage.getItem(RK_AGT_LS) || '{}'); return (o && typeof o === 'object' && !(o instanceof Array)) ? o : {}; } catch (e) { return {}; }
+}
+function rkAgtStore(o) { try { localStorage.setItem(RK_AGT_LS, JSON.stringify(o || {})); } catch (e) {} }
+function rkAgtToday() {
+  var d = new Date();
+  return { y: String(d.getFullYear()), m: String(d.getMonth() + 1), d: String(d.getDate()) };
+}
+function rkAgtWon(v) {
+  var n = String(v == null ? '' : v).replace(/[^0-9]/g, '');
+  if (!n) return '';
+  return Number(n).toLocaleString('ko-KR') + ' 원';
+}
+/* 지금 화면에 적힌 값 → 약정서 데이터 (칸이 없으면 마지막에 적어 둔 값) */
+function rkAgtData() {
+  var rc = rkAgtSaved(), now = rkAgtToday();
+  function pick(id, key, dflt) {
+    var e = document.getElementById(id);
+    var v = e ? String(e.value == null ? '' : e.value).trim() : '';
+    if (!v && rc[key] != null) v = String(rc[key]);
+    if (!v && dflt != null) v = String(dflt);
+    return v;
+  }
+  var rad = document.querySelector('input[name="agt-fee-type"]:checked');
+  return {
+    gName: pick('agt-g-name', 'gName'),
+    gNo: pick('agt-g-no', 'gNo'),
+    gCeo: pick('agt-g-ceo', 'gCeo'),
+    gTel: pick('agt-g-tel', 'gTel'),
+    gAddr: pick('agt-g-addr', 'gAddr'),
+    feeType: rad ? String(rad.value) : String(rc.feeType || 'rate'),
+    feeRate: pick('agt-fee-rate', 'feeRate'),
+    feeMonth: pick('agt-fee-month', 'feeMonth'),
+    settleDay: pick('agt-settle-day', 'settleDay'),
+    y: pick('agt-date-y', 'y', now.y),
+    m: pick('agt-date-m', 'm', now.m),
+    d: pick('agt-date-d', 'd', now.d)
+  };
+}
+function rkAgtKeep() { try { rkAgtStore(rkAgtData()); } catch (e) {} }
+function rkAgtFeeText(d) {
+  if (d.feeType === 'month') return '월 정액 ' + (rkAgtWon(d.feeMonth) || '________ 원');
+  return '건당 ' + (d.feeRate ? d.feeRate + ' %' : '______ %');
+}
+function rkAgtDayText(d) { return (d.settleDay ? d.settleDay : '__') + ' 일'; }
+
+/* ── 폰 미리보기 (흐르는 조판) ── */
+function rkAgtPreviewHtml(d) {
+  var e = admEsc;
+  function row(k, v) {
+    return '<tr><th>' + e(k) + '</th><td>' + (v ? e(v) : '<span style="color:#cbd5e1;">&nbsp;</span>') + '</td></tr>';
+  }
+  var h = '<div class="agt-doc">'
+    + '<div class="agt-doc-hd"><b>렉카연대</b><span>긴급출동 서비스</span>'
+    + '<em>서식번호 LR-FRM-AGR-01 · 표준양식 v1.0</em></div>'
+    + '<div class="agt-doc-tt">업무 제휴 및 플랫폼 정산 약정서</div>'
+    + '<div class="agt-doc-sub">렉카연대 24시 관제·중개 플랫폼 연계 B2B 출동 업무의 제휴와 정산 기준</div>'
+    + '<div class="agt-pbox"><div class="agt-ph" style="background:#0E5A8A;">갑 <i>정산 주관 협력사</i></div><table>'
+    + row('상호', d.gName) + row('사업자등록번호', d.gNo) + row('대표자', d.gCeo) + row('연락처', d.gTel) + row('주소', d.gAddr)
+    + '</table></div>'
+    + '<div class="agt-pbox"><div class="agt-ph" style="background:#0B2545;">을 <i>플랫폼·관제 운영사</i></div><table>'
+    + row('상호', RK_AGT_YI.name) + row('사업자등록번호', RK_AGT_YI.no) + row('대표자', RK_AGT_YI.ceo) + row('연락처', RK_AGT_YI.tel) + row('주소', RK_AGT_YI.addr)
+    + '</table></div>'
+    + '<p class="agt-note"><b>‘갑’</b>과 <b>‘을’</b>은 「렉카연대 24시」 출동 관제·중개 플랫폼을 통한 B2B 출동 업무의 제휴와 정산에 관하여 상호 신뢰를 바탕으로 다음과 같이 약정한다.</p>';
+  for (var i = 0; i < RK_AGT_ARTS.length; i++) {
+    var a = RK_AGT_ARTS[i];
+    h += '<div class="agt-art"><h4><span>' + e(a.no) + '</span>' + e(a.t) + '</h4>';
+    for (var j = 0; j < a.p.length; j++) {
+      var p = a.p[j];
+      if (p === '@FEE@') {
+        h += '<div class="agt-fee"><span class="' + (d.feeType === 'month' ? '' : 'on') + '">건당 ' + e(d.feeRate || '______') + ' %</span>'
+          + '<span class="' + (d.feeType === 'month' ? 'on' : '') + '">월 정액 ' + e(rkAgtWon(d.feeMonth) || '________ 원') + '</span></div>';
+        continue;
+      }
+      h += '<p>' + e(p.replace('@SDAY@', d.settleDay || '__')) + '</p>';
+    }
+    h += '</div>';
+  }
+  h += '<p class="agt-close">이 약정의 성립을 증명하기 위하여 약정서 2부를 작성하고, ‘갑’과 ‘을’이 각각 기명날인한 후 1부씩 보관한다.</p>'
+    + '<p class="agt-when">' + e(d.y) + ' 년 ' + e(d.m) + ' 월 ' + e(d.d) + ' 일</p>'
+    + '<div class="agt-sign"><div><b>갑 · 정산 주관 협력사</b><span>상호 ' + e(d.gName || '　') + '</span><span>대표자 ' + e(d.gCeo || '　') + '</span><em>(인)</em></div>'
+    + '<div><b>을 · 플랫폼·관제 운영사</b><span>상호 ' + e(RK_AGT_YI.name) + '</span><span>대표자 ' + e(RK_AGT_YI.ceo) + '</span><em>(인)</em></div></div>'
+    + '<p class="agt-foot">렉카연대 긴급출동 서비스 · 사업자등록번호 348-12-03479 · 대표 목인수 · 경기도 안산시 상록구 정재로1길 14, 402호 · 대표전화 1599-4984</p>'
+    + '</div>';
+  return h;
+}
+
+/* ── 고해상도 PNG (A4 비율 · 2배 해상도) ── */
+function rkAgtPngCanvas(d) {
+  var FT = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  var BASE = 1000, P = 76, AW = BASE - P * 2, SC = 2;
+  var A4H = Math.round(BASE * 297 / 210);        /* 1000 × 1414 */
+  var meas = document.createElement('canvas').getContext('2d');
+  var ops = [], y = 0;
+  function F(sz, b) { return (b ? '800 ' : '400 ') + sz + 'px ' + FT; }
+  function mw(s, sz, b) { meas.font = F(sz, b); return meas.measureText(String(s == null ? '' : s)).width; }
+  function wrap(s, sz, b, maxW) {
+    meas.font = F(sz, b);
+    var src = String(s == null ? '' : s), out = [], line = '';
+    var words = src.split(/(\s+)/);
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      if (!w) continue;
+      if (!line && /^\s+$/.test(w)) continue;
+      if (meas.measureText(line + w).width <= maxW) { line += w; continue; }
+      if (/^\s+$/.test(w)) { out.push(line.replace(/\s+$/, '')); line = ''; continue; }
+      if (line) { out.push(line.replace(/\s+$/, '')); line = ''; }
+      if (meas.measureText(w).width <= maxW) { line = w; continue; }
+      var cur = '';
+      for (var j = 0; j < w.length; j++) {
+        var c = w.charAt(j);
+        if (cur && meas.measureText(cur + c).width > maxW) { out.push(cur); cur = c; } else cur += c;
+      }
+      line = cur;
+    }
+    if (line.trim()) out.push(line.replace(/\s+$/, ''));
+    return out.length ? out : [''];
+  }
+  function T(x, yy, s, sz, b, col, al) { ops.push({ k: 't', x: x, y: yy, s: String(s == null ? '' : s), f: F(sz, b), c: col || '#1f2937', a: al || 'left' }); }
+  function L(x1, y1, x2, y2, w, col, dash) { ops.push({ k: 'l', x1: x1, y1: y1, x2: x2, y2: y2, w: w || 1, c: col || '#cfd9e2', d: dash || null }); }
+  function R(x, yy, w, h, fill, stroke, radius) { ops.push({ k: 'r', x: x, y: yy, w: w, h: h, f: fill || null, s: stroke || null, r: radius || 0 }); }
+  function TXT(lines, x, yy, sz, b, col, lh) { for (var i = 0; i < lines.length; i++) T(x, yy + i * lh, lines[i], sz, b, col); }
+
+  /* 머리글 */
+  y = 58;
+  T(P, y, '렉카연대', 21, 1, '#0B2545');
+  T(P + mw('렉카연대', 21, 1) + 8, y + 6, '긴급출동 서비스', 10.5, 0, '#64748b');
+  T(BASE - P, y + 2, '서식번호 LR-FRM-AGR-01', 9.5, 0, '#94a3b8', 'right');
+  T(BASE - P, y + 17, '표준양식 v1.0 · ' + d.y + '. ' + (Number(d.m) || d.m) + '.', 9.5, 0, '#94a3b8', 'right');
+  y += 34;
+  L(P, y, BASE - P, y, 1.6, '#0B2545');
+  L(P, y + 5, BASE - P, y + 5, 0.6, '#0E5A8A');
+  y += 32;
+  T(BASE / 2, y, '표 준 약 정 서 · 정 회 원 협 력 사 용', 9.5, 1, '#0E5A8A', 'center');
+  y += 18;
+  T(BASE / 2, y, '업무 제휴 및 플랫폼 정산 약정서', 27, 1, '#0B2545', 'center');
+  y += 38;
+  T(BASE / 2, y, '렉카연대 24시 관제·중개 플랫폼 연계 B2B 출동 업무의 제휴와 정산 기준', 11.5, 0, '#64748b', 'center');
+  y += 28;
+
+  /* 당사자 두 칸 */
+  function partyBox(x, bx, w, tag, sub, head, rows) {
+    var innerW = w - 26, labW = 96, hs = [], i;   /* v583 — '사업자등록번호' 라벨이 값과 겹치지 않게 */
+    for (i = 0; i < rows.length; i++) {
+      var val = rows[i][1];
+      var ls = val ? wrap(val, 12.5, 1, innerW - labW - 8) : [''];
+      hs.push({ lab: rows[i][0], ls: ls, h: Math.max(25, ls.length * 18 + 7) });
+    }
+    var bodyH = 8, i2;
+    for (i2 = 0; i2 < hs.length; i2++) bodyH += hs[i2].h;
+    var h = 26 + bodyH + 6;
+    R(x, bx, w, h, '#ffffff', '#cfd9e2', 0);
+    R(x, bx, w, 26, head, null, 0);
+    T(x + 12, bx + 6, tag, 12.5, 1, '#ffffff');
+    T(x + 12 + mw(tag, 12.5, 1) + 8, bx + 9, sub, 9.5, 0, '#dbeafe');
+    var cy = bx + 26 + 7;
+    for (i2 = 0; i2 < hs.length; i2++) {
+      var r = hs[i2];
+      T(x + 12, cy + 6, r.lab, 9.6, 0, '#6b7d8f');
+      if (r.ls.length && r.ls[0]) TXT(r.ls, x + 12 + labW, cy + 3, 12.5, 1, '#0B2545', 18);
+      else L(x + 12 + labW, cy + 19, x + 12 + labW + Math.min(innerW - labW - 8, 190), cy + 19, 0.9, '#9db0c2', [3, 3]);
+      cy += r.h;
+    }
+    return h;
+  }
+  var gap = 14, bw = (AW - gap) / 2, y0 = y;
+  var hB = partyBox(P + bw + gap, y, bw, '을', '플랫폼·관제 운영사', '#0B2545',
+    [['상호', RK_AGT_YI.name], ['사업자등록번호', RK_AGT_YI.no], ['대표자', RK_AGT_YI.ceo], ['연락처', RK_AGT_YI.tel], ['주소', RK_AGT_YI.addr]]);
+  var hA = partyBox(P, y, bw, '갑', '정산 주관 협력사', '#0E5A8A',
+    [['상호', d.gName], ['사업자등록번호', d.gNo], ['대표자', d.gCeo], ['연락처', d.gTel], ['주소', d.gAddr]]);
+  y = y0 + Math.max(hA, hB) + 14;
+
+  /* 전문 */
+  var note = '‘갑’과 ‘을’은 「렉카연대 24시」 출동 관제·중개 플랫폼을 통한 B2B 출동 업무의 제휴와 정산에 관하여 상호 신뢰를 바탕으로 다음과 같이 약정한다.';
+  var noteLs = wrap(note, 12.5, 0, AW - 34);
+  var noteH = 22 + noteLs.length * 19;
+  R(P, y, AW, noteH, '#F5F9FC', null, 0);
+  R(P, y, 4, noteH, '#0E5A8A', null, 0);
+  TXT(noteLs, P + 16, y + 11, 12.5, 0, '#1e293b', 19);
+  y += noteH + 6;
+
+  /* 조항 */
+  function feeLine() {
+    var x = P + 18;
+    var o1 = '건당 ' + (d.feeRate ? d.feeRate + ' %' : '______ %');
+    var o2 = '월 정액 ' + (rkAgtWon(d.feeMonth) || '________ 원');
+    var on1 = d.feeType !== 'month', on2 = d.feeType === 'month';
+    R(x, y + 2, 12, 12, on1 ? '#0E5A8A' : '#ffffff', '#64748b', 2);
+    if (on1) { L(x + 2.6, y + 8, x + 5.2, y + 11, 1.8, '#ffffff'); L(x + 5.2, y + 11, x + 9.6, y + 4.6, 1.8, '#ffffff'); }
+    T(x + 19, y, o1, 12.5, on1 ? 1 : 0, '#0B2545');
+    x += 19 + mw(o1, 12.5, on1 ? 1 : 0) + 30;
+    R(x, y + 2, 12, 12, on2 ? '#0E5A8A' : '#ffffff', '#64748b', 2);
+    if (on2) { L(x + 2.6, y + 8, x + 5.2, y + 11, 1.8, '#ffffff'); L(x + 5.2, y + 11, x + 9.6, y + 4.6, 1.8, '#ffffff'); }
+    T(x + 19, y, o2, 12.5, on2 ? 1 : 0, '#0B2545');
+    y += 24;
+  }
+  for (var ai = 0; ai < RK_AGT_ARTS.length; ai++) {
+    var a = RK_AGT_ARTS[ai];
+    y += 8;
+    T(P, y, a.no, 14, 1, '#0E5A8A');
+    T(P + mw(a.no, 14, 1) + 7, y, a.t, 14, 1, '#0B2545');
+    y += 23;
+    for (var pj = 0; pj < a.p.length; pj++) {
+      var pp = a.p[pj];
+      if (pp === '@FEE@') { feeLine(); continue; }
+      var ind = /^[①②③④⑤]/.test(pp) ? 18 : 0;
+      var ls = wrap(pp.replace('@SDAY@', d.settleDay || '__'), 12.5, 0, AW - ind);
+      TXT(ls, P + ind, y, 12.5, 0, '#1f2937', 19);
+      y += ls.length * 19 + 4;
+    }
+  }
+
+  /* 끝맺음 · 약정일 · 서명 */
+  y += 8;
+  var cl = wrap('이 약정의 성립을 증명하기 위하여 약정서 2부를 작성하고, ‘갑’과 ‘을’이 각각 기명날인한 후 1부씩 보관한다.', 12.5, 0, AW);
+  TXT(cl, P, y, 12.5, 0, '#1f2937', 19);
+  y += cl.length * 19 + 14;
+  T(BASE / 2, y, d.y + ' 년 ' + d.m + ' 월 ' + d.d + ' 일', 16, 1, '#0B2545', 'center');
+  y += 34;
+  var sH = 92, sy = y;
+  R(P, sy, bw, sH, '#ffffff', '#cfd9e2', 0);
+  R(P + bw + gap, sy, bw, sH, '#ffffff', '#cfd9e2', 0);
+  T(P + 14, sy + 12, '갑 · 정산 주관 협력사', 9.5, 1, '#8fa1b3');
+  T(P + 14, sy + 26, '서명 또는 날인', 9.5, 0, '#64748b');
+  L(P + 14, sy + 58, P + 74, sy + 58, 0.9, '#b9c5d1', [3, 3]);
+  TXT(wrap(d.gName || '', 11.5, 1, 200), P + 80, sy + 48, 11.5, 1, '#0B2545', 15);
+  L(P + 14, sy + 78, P + 74, sy + 78, 0.9, '#b9c5d1', [3, 3]);
+  TXT(wrap(d.gCeo || '', 11.5, 1, 200), P + 80, sy + 68, 11.5, 1, '#0B2545', 15);
+  ops.push({ k: 'c', x: P + bw - 34, y: sy + sH / 2, r: 22, s: '#b9c5d1', t: '(인)' });
+  var x2b = P + bw + gap;
+  T(x2b + 14, sy + 12, '을 · 플랫폼·관제 운영사', 9.5, 1, '#8fa1b3');
+  T(x2b + 14, sy + 26, '서명 또는 날인', 9.5, 0, '#64748b');
+  L(x2b + 14, sy + 58, x2b + 74, sy + 58, 0.9, '#e2e8f0');
+  TXT(wrap(RK_AGT_YI.name, 10.5, 1, 200), x2b + 80, sy + 49, 10.5, 1, '#0B2545', 14);
+  L(x2b + 14, sy + 78, x2b + 74, sy + 78, 0.9, '#e2e8f0');
+  TXT(wrap(RK_AGT_YI.ceo, 11.5, 1, 200), x2b + 80, sy + 68, 11.5, 1, '#0B2545', 15);
+  ops.push({ k: 'c', x: x2b + bw - 34, y: sy + sH / 2, r: 22, s: '#b9c5d1', t: '(인)' });
+  y = sy + sH;
+
+  /* 바닥글 · A4 최소 높이 */
+  var H = Math.max(Math.round(y + 66), A4H);
+  L(P, H - 50, BASE - P, H - 50, 0.6, '#e2e8f0');
+  T(P, H - 38, '렉카연대 긴급출동 서비스 · 사업자등록번호 348-12-03479 · 대표 목인수 · 경기도 안산시 상록구 정재로1길 14, 402호 · 대표전화 1599-4984', 8.6, 0, '#94a3b8');
+  T(BASE - P, H - 38, '1 / 1', 8.6, 1, '#7d8ea0', 'right');
+
+  /* 그리기 */
+  var cv = document.createElement('canvas');
+  cv.width = Math.round(BASE * SC);
+  cv.height = Math.round(H * SC);
+  var g = cv.getContext('2d');
+  g.scale(SC, SC);
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, 0, BASE, H);
+  g.textBaseline = 'top';
+  for (var oi = 0; oi < ops.length; oi++) {
+    var o = ops[oi];
+    if (o.k === 't') {
+      g.font = o.f; g.fillStyle = o.c; g.textAlign = o.a;
+      g.fillText(o.s, o.x, o.y);
+    } else if (o.k === 'l') {
+      g.strokeStyle = o.c; g.lineWidth = o.w; g.setLineDash(o.d || []);
+      g.beginPath(); g.moveTo(o.x1, o.y1); g.lineTo(o.x2, o.y2); g.stroke(); g.setLineDash([]);
+    } else if (o.k === 'r') {
+      g.setLineDash([]);
+      if (o.f) { g.fillStyle = o.f; if (o.r) { g.beginPath(); g.roundRect(o.x, o.y, o.w, o.h, o.r); g.fill(); } else g.fillRect(o.x, o.y, o.w, o.h); }
+      if (o.s) { g.strokeStyle = o.s; g.lineWidth = 0.9; if (o.r) { g.beginPath(); g.roundRect(o.x, o.y, o.w, o.h, o.r); g.stroke(); } else g.strokeRect(o.x, o.y, o.w, o.h); }
+    } else if (o.k === 'c') {
+      g.setLineDash([3, 3]); g.strokeStyle = o.s; g.lineWidth = 0.9;
+      g.beginPath(); g.arc(o.x, o.y, o.r, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+      g.fillStyle = '#aab8c6'; g.font = F(9, 0); g.textAlign = 'center';
+      g.fillText(o.t, o.x, o.y - 5);
+    }
+  }
+  return cv;
+}
+
+function rkAgtPngName(d) {
+  var dd = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  var who = String(d.gName || '').replace(/[\\/:*?"<>|]/g, '').slice(0, 18);
+  return '렉카연대_업무제휴_정산약정서' + (who ? '_' + who : '') + '_' + dd.getFullYear() + p2(dd.getMonth() + 1) + p2(dd.getDate()) + '.png';
+}
+/* PNG 저장·공유 — 서류 미리보기 창(qimg-sheet)의 [내 폰에 저장]·[바로 공유]를 그대로 쓴다 */
+function admAgtPng() {
+  var d = rkAgtData();
+  rkAgtKeep();
+  try {
+    var cv = rkAgtPngCanvas(d);
+    var b = quotePngBytes(cv);
+    quoteImgState.src = b.url;
+    quoteImgState.blob = b.blob;
+    quoteImgState.name = rkAgtPngName(d);
+    try { var sh0 = document.getElementById('qimg-sheet'); if (sh0) sh0.classList.add('agt'); } catch (eSh0) {}
+    quoteImgOpen(b.url, '아래 이미지를 길게 눌러 저장하거나, 공유 버튼으로 카톡 | 문자 | 메일에 보내세요. (A4 비율 고해상도)', '업무 제휴 및 플랫폼 정산 약정서', {});
+    try { setToast('약정서 PNG 를 만들었습니다 — [내 폰에 저장] 또는 [바로 공유]를 누르세요.'); } catch (e1) {}
+  } catch (e2) {
+    try { setToast('약정서 이미지를 만들지 못했습니다. [미리보기]로 확인해 주세요.'); } catch (e3) {}
+  }
+  return false;
+}
+
+/* ── 인쇄 · PDF(A4) ── */
+function rkAgtPrintHtml(d) {
+  var e = admEsc;
+  function row(k, v) { return '<tr><th>' + e(k) + '</th><td>' + (v ? e(v) : '') + '</td></tr>'; }
+  var art = '';
+  for (var i = 0; i < RK_AGT_ARTS.length; i++) {
+    var a = RK_AGT_ARTS[i];
+    art += '<h2><span>' + e(a.no) + '</span>' + e(a.t) + '</h2>';
+    for (var j = 0; j < a.p.length; j++) {
+      var p = a.p[j];
+      if (p === '@FEE@') {
+        art += '<div class="fee"><span>' + (d.feeType === 'month' ? '<i></i>' : '<i class="on">V</i>') + '건당 ' + e(d.feeRate || '______') + ' %</span>'
+          + '<span>' + (d.feeType === 'month' ? '<i class="on">V</i>' : '<i></i>') + '월 정액 ' + e(rkAgtWon(d.feeMonth) || '________ 원') + '</span></div>';
+        continue;
+      }
+      art += '<p>' + e(p.replace('@SDAY@', d.settleDay || '__')) + '</p>';
+    }
+  }
+  var css = '@page{size:A4;margin:16mm 17mm}*{box-sizing:border-box}html,body{margin:0;padding:0}'
+    + 'body{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#1f2937;font-size:10.2pt;line-height:1.6;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+    + '.hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1.4pt solid #0B2545;padding-bottom:4mm}'
+    + '.hd b{font-size:13pt;color:#0B2545}.hd b span{font-size:8pt;color:#64748b;font-weight:400;margin-left:2mm}'
+    + '.hd em{font-style:normal;font-size:7.4pt;color:#94a3b8;text-align:right;line-height:1.7}'
+    + '.tt{text-align:center;margin:7mm 0 0}.tt .eb{font-size:7.4pt;color:#0E5A8A;letter-spacing:2px}'
+    + '.tt h1{margin:2mm 0 0;font-size:19pt;color:#0B2545;letter-spacing:-.5px}'
+    + '.tt .sb{font-size:8.4pt;color:#64748b;margin-top:1.6mm}'
+    + '.pty{display:flex;gap:3mm;margin-top:5mm}.pb{flex:1 1 0;border:.6pt solid #cfd9e2}'
+    + '.pb .ph{padding:1.6mm 2.6mm;color:#fff;font-size:8pt}.pb .ph i{font-style:normal;font-size:7pt;opacity:.85;margin-left:1.8mm}'
+    + '.pb table{width:100%;border-collapse:collapse;font-size:8.4pt}.pb th{width:25mm;text-align:left;font-weight:400;color:#6b7d8f;font-size:7.6pt;padding:1.4mm 2.6mm;border-top:.5pt solid #e3eaf1;vertical-align:top}'
+    + '.pb td{padding:1.4mm 2.6mm;border-top:.5pt solid #e3eaf1;color:#0B2545;font-weight:700;vertical-align:top;word-break:break-all}'
+    + '.pb tr:first-child th,.pb tr:first-child td{border-top:0}'
+    + '.note{margin-top:4mm;background:#F5F9FC;border-left:2.2pt solid #0E5A8A;padding:2.6mm 3.4mm;font-size:9pt;word-break:keep-all}'
+    + 'h2{font-size:10.6pt;color:#0B2545;margin:4mm 0 1.4mm;font-weight:700}h2 span{color:#0E5A8A;margin-right:2mm}'
+    + 'p{margin:0 0 1.4mm;font-size:9.6pt;text-align:justify;word-break:keep-all}'
+    + '.fee{display:flex;gap:10mm;margin:1.6mm 0 2mm 4mm;font-size:9.6pt;color:#0B2545}'
+    + '.fee i{display:inline-block;width:3mm;height:3mm;border:.7pt solid #64748b;margin-right:1.6mm;text-align:center;line-height:2.9mm;font-size:6pt;font-style:normal}'
+    + '.fee i.on{background:#0E5A8A;color:#fff;border-color:#0E5A8A}'
+    + '.when{text-align:center;font-size:12pt;color:#0B2545;margin:6mm 0 4mm}'
+    + '.sign{display:flex;gap:3mm}.sb{flex:1 1 0;border:.6pt solid #cfd9e2;padding:3mm 4mm;position:relative;min-height:26mm}'
+    + '.sb b{display:block;font-size:8pt;color:#8fa1b3;letter-spacing:1.5px}.sb span{display:block;font-size:8.8pt;color:#0B2545;margin-top:2.4mm;border-bottom:.5pt dotted #9db0c2;padding-bottom:.8mm}'
+    + '.sb em{position:absolute;right:4mm;top:50%;transform:translateY(-50%);width:14mm;height:14mm;border:.6pt dashed #b9c5d1;border-radius:50%;font-size:6.6pt;color:#aab8c6;font-style:normal;text-align:center;line-height:13mm}'
+    + '.ft{margin-top:7mm;border-top:.6pt solid #e2e8f0;padding-top:2mm;font-size:6.6pt;color:#94a3b8}';
+  return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>업무 제휴 및 플랫폼 정산 약정서</title><style>' + css + '</style></head><body>'
+    + '<div class="hd"><b>렉카연대<span>긴급출동 서비스</span></b><em>서식번호 LR-FRM-AGR-01<br>표준양식 v1.0 · ' + e(d.y) + '. ' + e(d.m) + '.</em></div>'
+    + '<div class="tt"><div class="eb">표 준 약 정 서 · 정 회 원 협 력 사 용</div><h1>업무 제휴 및 플랫폼 정산 약정서</h1>'
+    + '<div class="sb">렉카연대 24시 관제·중개 플랫폼 연계 B2B 출동 업무의 제휴와 정산 기준</div></div>'
+    + '<div class="pty"><div class="pb"><div class="ph" style="background:#0E5A8A">갑<i>정산 주관 협력사</i></div><table>'
+    + row('상호', d.gName) + row('사업자등록번호', d.gNo) + row('대표자', d.gCeo) + row('연락처', d.gTel) + row('주소', d.gAddr)
+    + '</table></div><div class="pb"><div class="ph" style="background:#0B2545">을<i>플랫폼·관제 운영사</i></div><table>'
+    + row('상호', RK_AGT_YI.name) + row('사업자등록번호', RK_AGT_YI.no) + row('대표자', RK_AGT_YI.ceo) + row('연락처', RK_AGT_YI.tel) + row('주소', RK_AGT_YI.addr)
+    + '</table></div></div>'
+    + '<div class="note"><b>‘갑’</b>과 <b>‘을’</b>은 「렉카연대 24시」 출동 관제·중개 플랫폼을 통한 B2B 출동 업무의 제휴와 정산에 관하여 상호 신뢰를 바탕으로 다음과 같이 약정한다.</div>'
+    + art
+    + '<p>이 약정의 성립을 증명하기 위하여 약정서 2부를 작성하고, ‘갑’과 ‘을’이 각각 기명날인한 후 1부씩 보관한다.</p>'
+    + '<div class="when">' + e(d.y) + ' 년 ' + e(d.m) + ' 월 ' + e(d.d) + ' 일</div>'
+    + '<div class="sign"><div class="sb"><b>갑 · 정산 주관 협력사</b><span>상호 ' + e(d.gName || '　') + '</span><span>대표자 ' + e(d.gCeo || '　') + '</span><em>(인)</em></div>'
+    + '<div class="sb"><b>을 · 플랫폼·관제 운영사</b><span>상호 ' + e(RK_AGT_YI.name) + '</span><span>대표자 ' + e(RK_AGT_YI.ceo) + '</span><em>(인)</em></div></div>'
+    + '<div class="ft">렉카연대 긴급출동 서비스 · 사업자등록번호 348-12-03479 · 대표 목인수 · 경기도 안산시 상록구 정재로1길 14, 402호 · 대표전화 1599-4984 · 1 / 1</div>'
+    + '</body></html>';
+}
+function admAgtPrint() {
+  var d = rkAgtData();
+  rkAgtKeep();
+  var html = rkAgtPrintHtml(d);
+  var w = null;
+  try { w = window.open('', '_blank'); } catch (eW) { w = null; }
+  if (w && w.document) {
+    try {
+      w.document.open(); w.document.write(html); w.document.close();
+      try { w.document.title = '업무 제휴 및 플랫폼 정산 약정서'; } catch (eT) {}
+      try { w.addEventListener('afterprint', function () { setTimeout(function () { try { w.close(); } catch (eC) {} }, 1200); }); } catch (eA) {}
+      setTimeout(function () {
+        try { w.focus(); w.print(); setToast('인쇄 창이 열렸습니다. "PDF로 저장"을 고르면 A4 그대로 저장됩니다.'); } catch (e2) { try { w.close(); } catch (e3) {} }
+      }, 650);
+      return false;
+    } catch (e4) { try { w.close(); } catch (e5) {} }
+  }
+  var host = document.getElementById('agt-printhost');
+  if (!host) { host = document.createElement('div'); host.id = 'agt-printhost'; host.setAttribute('aria-hidden', 'true'); document.body.appendChild(host); }
+  host.innerHTML = '';
+  var f = document.createElement('iframe');
+  f.setAttribute('title', '약정서 A4 인쇄'); f.setAttribute('aria-hidden', 'true');
+  f.style.cssText = 'position:fixed;left:-9999px;top:0;width:800px;height:1100px;border:0;';
+  host.appendChild(f);
+  try { var doc = f.contentWindow.document; doc.open(); doc.write(html); doc.close(); } catch (e6) { setToast('인쇄 준비를 못 했습니다. [PNG 저장]으로 보내 주세요.'); return false; }
+  var done = false;
+  var go = function () { if (done) return; done = true; try { f.contentWindow.focus(); f.contentWindow.print(); setToast('인쇄 창이 열렸습니다. "PDF로 저장"을 고르면 A4 그대로 저장됩니다.'); } catch (e7) { setToast('이 화면에서는 인쇄 창이 안 열립니다. 크롬에서 열어 다시 눌러 주세요.'); } };
+  try { f.onload = function () { setTimeout(go, 250); }; } catch (e8) {}
+  setTimeout(go, 900);
+  return false;
+}
+function admAgtPrev() {
+  var box = document.getElementById('agt-prev');
+  if (!box) return false;
+  var d = rkAgtData();
+  rkAgtKeep();
+  box.innerHTML = rkAgtPreviewHtml(d);
+  box.hidden = false;
+  try { setToast('아래에 약정서 미리보기를 폈습니다.'); } catch (e) {}
+  return false;
+}
+function admAgtClear() {
+  rkAgtStore({});
+  var ids = ['agt-g-name', 'agt-g-no', 'agt-g-ceo', 'agt-g-tel', 'agt-g-addr', 'agt-fee-rate', 'agt-fee-month', 'agt-settle-day'];
+  for (var i = 0; i < ids.length; i++) { var e = document.getElementById(ids[i]); if (e) e.value = ''; }
+  var pv = document.getElementById('agt-prev'); if (pv) { pv.hidden = true; pv.innerHTML = ''; }
+  try { setToast('약정서 입력칸을 비웠습니다.'); } catch (e2) {}
+  return false;
+}
+
+function admAgtRender(list) {
+  var d = rkAgtData();
+  var inp = 'width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;font-family:inherit;font-size:13px;font-weight:700;color:#0f172a;background:#fff;box-sizing:border-box;';
+  var lb = 'display:block;font-size:11px;font-weight:900;color:#475569;margin:0 0 3px;';
+  var h = ''
+    + '<div style="padding:11px 12px;border:1px solid #ddd6fe;border-radius:12px;background:#f5f3ff;">'
+    + '<b style="font-size:13px;color:#5b21b6;">업무 제휴 및 플랫폼 정산 약정서</b>'
+    + '<div style="margin-top:4px;font-size:11.5px;font-weight:700;line-height:1.55;color:#4c1d95;">'
+    + '협력 <b>정회원 업체(갑)</b>와 <b>렉카연대 긴급출동 서비스(을 · 348-12-03479 · 목인수 · 1599-4984)</b> 사이의 약정서입니다. '
+    + '갑의 정보·수수료·정산일을 적고 <b>[미리보기]</b>로 확인한 뒤 <b>[PNG 저장·공유]</b> 또는 <b>[인쇄·PDF]</b>로 보내세요. 조항 6개는 표준양식 그대로입니다.</div></div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">'
+    + '<label style="grid-column:1/-1;"><span style="' + lb + '">갑 · 상호</span><input id="agt-g-name" type="text" maxlength="40" placeholder="예) OO렉카" style="' + inp + '" value="' + admEsc(d.gName) + '" oninput="rkAgtKeep()"></label>'
+    + '<label><span style="' + lb + '">사업자등록번호</span><input id="agt-g-no" type="text" inputmode="numeric" maxlength="20" placeholder="000-00-00000" style="' + inp + '" value="' + admEsc(d.gNo) + '" oninput="rkAgtKeep()"></label>'
+    + '<label><span style="' + lb + '">대표자</span><input id="agt-g-ceo" type="text" maxlength="20" placeholder="대표자 성명" style="' + inp + '" value="' + admEsc(d.gCeo) + '" oninput="rkAgtKeep()"></label>'
+    + '<label><span style="' + lb + '">연락처</span><input id="agt-g-tel" type="tel" maxlength="20" placeholder="010-0000-0000" style="' + inp + '" value="' + admEsc(d.gTel) + '" oninput="rkAgtKeep()"></label>'
+    + '<label><span style="' + lb + '">약정일</span><span style="display:flex;gap:4px;">'
+    + '<input id="agt-date-y" type="number" min="2024" max="2100" style="' + inp + '" value="' + admEsc(d.y) + '" oninput="rkAgtKeep()" aria-label="약정 연도">'
+    + '<input id="agt-date-m" type="number" min="1" max="12" style="' + inp + '" value="' + admEsc(d.m) + '" oninput="rkAgtKeep()" aria-label="약정 월">'
+    + '<input id="agt-date-d" type="number" min="1" max="31" style="' + inp + '" value="' + admEsc(d.d) + '" oninput="rkAgtKeep()" aria-label="약정 일"></span></label>'
+    + '<label style="grid-column:1/-1;"><span style="' + lb + '">주소</span><input id="agt-g-addr" type="text" maxlength="80" placeholder="예) 경기도 화성시 봉담읍 ..." style="' + inp + '" value="' + admEsc(d.gAddr) + '" oninput="rkAgtKeep()"></label>'
+    + '</div>'
+    + '<div style="padding:9px 11px;border:1px solid #e2e8f0;border-radius:11px;background:#f8fafc;">'
+    + '<span style="' + lb + '">플랫폼 수수료 (제3조 · 부가세 별도)</span>'
+    + '<div style="display:flex;gap:6px;margin:0 0 7px;">'
+    + '<label style="flex:1 1 0;display:flex;align-items:center;gap:5px;padding:8px 9px;border:1px solid ' + (d.feeType === 'month' ? '#cbd5e1' : '#7c3aed') + ';border-radius:9px;background:' + (d.feeType === 'month' ? '#fff' : '#f5f3ff') + ';font-size:12px;font-weight:900;color:#5b21b6;cursor:pointer;">'
+    + '<input type="radio" name="agt-fee-type" value="rate" ' + (d.feeType === 'month' ? '' : 'checked') + ' onchange="rkAgtKeep()">건당 %</label>'
+    + '<label style="flex:1 1 0;display:flex;align-items:center;gap:5px;padding:8px 9px;border:1px solid ' + (d.feeType === 'month' ? '#7c3aed' : '#cbd5e1') + ';border-radius:9px;background:' + (d.feeType === 'month' ? '#f5f3ff' : '#fff') + ';font-size:12px;font-weight:900;color:#5b21b6;cursor:pointer;">'
+    + '<input type="radio" name="agt-fee-type" value="month" ' + (d.feeType === 'month' ? 'checked' : '') + ' onchange="rkAgtKeep()">월 정액</label></div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
+    + '<label><span style="' + lb + '">건당 수수료 (%)</span><input id="agt-fee-rate" type="number" step="0.1" min="0" max="100" placeholder="예) 3" style="' + inp + '" value="' + admEsc(d.feeRate) + '" oninput="rkAgtKeep()"></label>'
+    + '<label><span style="' + lb + '">월 정액 (원)</span><input id="agt-fee-month" type="number" step="10000" min="0" placeholder="예) 300000" style="' + inp + '" value="' + admEsc(d.feeMonth) + '" oninput="rkAgtKeep()"></label>'
+    + '<label><span style="' + lb + '">정산일 (매월)</span><input id="agt-settle-day" type="number" min="1" max="31" placeholder="예) 15" style="' + inp + '" value="' + admEsc(d.settleDay) + '" oninput="rkAgtKeep()"></label>'
+    + '<label><span style="' + lb + '">수수료 표시</span><input type="text" readonly value="' + admEsc(rkAgtFeeText(d)) + '" style="' + inp + 'background:#f1f5f9;color:#475569;font-size:12px;"></label>'
+    + '</div></div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">'
+    + '<button type="button" onclick="admAgtPrev()" style="padding:11px 4px;border:none;border-radius:10px;background-image:linear-gradient(#8b5cf6,#6d28d9);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;">미리보기</button>'
+    + '<button type="button" onclick="admAgtPng()" style="padding:11px 4px;border:none;border-radius:10px;background-image:linear-gradient(#0ea5e9,#0369a1);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;">PNG 저장·공유</button>'
+    + '<button type="button" onclick="admAgtPrint()" style="padding:11px 4px;border:none;border-radius:10px;background-image:linear-gradient(#334155,#0f172a);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;">인쇄·PDF</button>'
+    + '</div>'
+    + '<button type="button" onclick="admAgtClear()" style="padding:8px;border:1px solid #cbd5e1;border-radius:9px;background:#f8fafc;color:#64748b;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;">입력칸 비우기</button>'
+    + '<div id="agt-prev" hidden style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 12px 14px;"></div>'
+    + '<p style="margin:2px 0 0;font-size:11px;font-weight:700;color:#64748b;line-height:1.55;">을(렉카연대 긴급출동 서비스)의 사업자 정보는 고정입니다. 입력한 갑 정보는 이 폰에만 저장되어 다음에 열면 그대로 채워집니다.</p>';
+  list.innerHTML = h;
+}
+try { window.admAgtRender = admAgtRender; window.admAgtPng = admAgtPng; window.admAgtPrint = admAgtPrint; window.admAgtPrev = admAgtPrev; window.admAgtClear = admAgtClear; window.rkAgtData = rkAgtData; window.rkAgtPngCanvas = rkAgtPngCanvas; } catch (eAgtX) {}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v583 — 공지사항 (관리자 [공지] 탭 · 앱을 열면 대상별 배너·팝업)
+   · 관리자(4984)가 제목·내용을 쓰고 [출동기사 전용] / [고객 전용] / [전체] 를 골라 등록·삭제.
+   · 기사 모드(업체·기사로 등록된 폰, ?flshare=1)에는 [출동기사 전용] + [전체] 만,
+     일반 고객에게는 [고객 전용] + [전체] 만 보인다.
+   · 서버: rekka-fleet Worker /api/notice/save·list·del·feed (KV FLEET · 'not:' 키)
+   · 서버가 잠깐 안 되면 이 폰에만 남겨 두고 화면에는 [이 폰에만] 표시한다.
+   ══════════════════════════════════════════════════════════════════════════ */
+var RK_NTC_API = 'https://rekka-fleet.mokis6440.workers.dev';
+var RK_NTC_CACHE = 'rk-ntc-cache-v1';
+var RK_NTC_SEEN = 'rk-ntc-seen-v1';
+var RK_NTC_LOCAL = 'rk-ntc-local-v1';
+var rkNtcState = { items: [], ready: false, busy: false };
+
+function rkNtcTargetText(t, short) {
+  if (t === 'driver') return short ? '기사' : '출동기사 전용';
+  if (t === 'customer') return short ? '고객' : '고객 전용';
+  return short ? '전체' : '전체';
+}
+function rkNtcTargetColor(t) {
+  return t === 'driver' ? '#0f766e' : (t === 'customer' ? '#0369a1' : '#7c3aed');
+}
+function rkNtcRead(key) {
+  try { var a = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function rkNtcWrite(key, a) { try { localStorage.setItem(key, JSON.stringify((a || []).slice(0, 40))); } catch (e) {} }
+function rkNtcNorm(n) {
+  if (!n) return null;
+  var t = String(n.target || 'all');
+  if (t !== 'driver' && t !== 'customer') t = 'all';
+  return {
+    id: String(n.id || ''),
+    title: String(n.title || '').slice(0, 80),
+    body: String(n.body || '').slice(0, 1200),
+    target: t,
+    at: String(n.at || ''),
+    local: n.local ? 1 : 0
+  };
+}
+/* 이 폰이 ‘기사 모드’인지 — 업체·기사로 등록해 둔 기록이 있으면 기사, 없으면 고객 */
+function rkNtcDriverMode() {
+  try {
+    if (/[?&]flshare=1/.test(String(location.search) + ' ' + String(location.hash))) return true;
+    var mine = JSON.parse(localStorage.getItem('rk-prt-mine-v1') || '{}');
+    if (mine && typeof mine === 'object' && !(mine instanceof Array) && Object.keys(mine).length) return true;
+    var last = JSON.parse(localStorage.getItem('rk-partner-last-v1') || 'null');
+    if (last && (last.name || last.no || last.tel || last.truck)) return true;
+  } catch (e) {}
+  return false;
+}
+function rkNtcForRole(drv) {
+  var out = [];
+  var all = (rkNtcState.items || []);
+  for (var i = 0; i < all.length; i++) {
+    var n = all[i];
+    if (!n || !n.title) continue;
+    if (n.target === 'all' || (drv ? n.target === 'driver' : n.target === 'customer')) out.push(n);
+  }
+  return out;
+}
+/* 서버 → 이 폰 (서버 + 이 폰에만 있는 것 합치기) */
+function rkNtcFetch(cb) {
+  if (rkNtcState.busy) { if (cb) cb(); return; }
+  rkNtcState.busy = true;
+  fetch(RK_NTC_API + '/api/notice/feed?_=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      var srv = [];
+      if (j && j.ok && Array.isArray(j.items)) srv = j.items.map(rkNtcNorm).filter(Boolean);
+      else srv = rkNtcRead(RK_NTC_CACHE).map(rkNtcNorm).filter(Boolean);
+      var loc = rkNtcRead(RK_NTC_LOCAL).map(rkNtcNorm).filter(Boolean);
+      var seen = {}, out = [], i;
+      for (i = 0; i < srv.length; i++) { if (!seen[srv[i].id]) { seen[srv[i].id] = 1; out.push(srv[i]); } }
+      for (i = 0; i < loc.length; i++) { if (!seen[loc[i].id]) { seen[loc[i].id] = 1; out.push(loc[i]); } }
+      out.sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); });
+      rkNtcState.items = out;
+      rkNtcState.ready = true;
+      rkNtcState.busy = false;
+      rkNtcWrite(RK_NTC_CACHE, out);
+      if (cb) cb();
+    })['catch'](function () {
+      var c = rkNtcRead(RK_NTC_CACHE);
+      rkNtcState.items = c.map(rkNtcNorm).filter(Boolean);
+      rkNtcState.ready = true;
+      rkNtcState.busy = false;
+      if (cb) cb();
+    });
+}
+function rkNtcSeenIds() { try { return rkNtcRead(RK_NTC_SEEN); } catch (e) { return []; } }
+function rkNtcMarkSeen(ids) {
+  var cur = rkNtcSeenIds(), seen = {}, i;
+  for (i = 0; i < cur.length; i++) seen[String(cur[i])] = 1;
+  for (i = 0; i < (ids || []).length; i++) seen[String(ids[i])] = 1;
+  rkNtcWrite(RK_NTC_SEEN, Object.keys(seen));
+}
+function rkNtcAnySheetOpen() {
+  try {
+    var ids = ['admin-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'qimg-sheet', 'guide-sheet', 'rk-vs', 'doc-pick-sheet'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el && !el.hidden && el.offsetParent !== null) return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+/* ── 앱을 열었을 때 위쪽 공지 배너 ── */
+function rkNtcBanner() {
+  var bar = document.getElementById('rk-ntc-bar');
+  if (!bar) return;
+  var drv = rkNtcDriverMode();
+  var list = rkNtcForRole(drv);
+  if (!list.length) { bar.hidden = true; return; }
+  var top = list[0];
+  var tx = document.getElementById('rk-ntc-bar-tx');
+  var n = document.getElementById('rk-ntc-bar-n');
+  var tg = document.getElementById('rk-ntc-bar-tag');
+  if (tx) tx.textContent = top.title;
+  if (n) { n.textContent = list.length > 1 ? '+' + (list.length - 1) : ''; n.hidden = list.length < 2; }
+  if (tg) { tg.textContent = rkNtcTargetText(top.target, true); tg.style.background = rkNtcTargetColor(top.target); }
+  bar.hidden = false;
+  try { bar.setAttribute('data-role', drv ? 'driver' : 'customer'); } catch (e) {}
+}
+/* ── 공지 팝업 (누르면 전체 내용) ── */
+function rkNtcSheet() {
+  var sh = document.getElementById('rk-ntc-sheet');
+  var body = document.getElementById('rk-ntc-list');
+  if (!sh || !body) return;
+  var drv = rkNtcDriverMode();
+  var list = rkNtcForRole(drv);
+  var h = '';
+  if (!list.length) h = '<div class="rk-ntc-empty">지금은 새 공지가 없습니다.</div>';
+  for (var i = 0; i < list.length; i++) {
+    var n = list[i];
+    h += '<article class="rk-ntc-item">'
+      + '<div class="rk-ntc-meta"><span class="rk-ntc-tag" style="background:' + rkNtcTargetColor(n.target) + '">' + admEsc(rkNtcTargetText(n.target)) + '</span>'
+      + '<time>' + admEsc(String(n.at || '').slice(0, 16)) + '</time>'
+      + (n.local ? '<em>이 폰에만</em>' : '') + '</div>'
+      + '<b>' + admEsc(n.title) + '</b>'
+      + (n.body ? '<p>' + admEsc(n.body).replace(/\n/g, '<br>') + '</p>' : '')
+      + '</article>';
+  }
+  body.innerHTML = h;
+  var who = document.getElementById('rk-ntc-who');
+  if (who) who.textContent = drv ? '출동기사 전용 · 전체 공지를 보고 있습니다.' : '고객 전용 · 전체 공지를 보고 있습니다.';
+  sh.hidden = false;
+  try { if (typeof rkHistPushOpen === 'function') rkHistPushOpen('rk-ntc-sheet'); } catch (e) {}
+  rkNtcMarkSeen(list.map(function (x) { return x.id; }));
+  return false;
+}
+function rkNtcClose() {
+  var sh = document.getElementById('rk-ntc-sheet');
+  if (sh) sh.hidden = true;
+  try { if (typeof rkHistWithdraw === 'function') rkHistWithdraw('rk-ntc-sheet'); } catch (e) {}
+  return false;
+}
+function rkNtcBarClose(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  var bar = document.getElementById('rk-ntc-bar');
+  if (bar) bar.hidden = true;
+  try { sessionStorage.setItem('rk-ntc-hide', '1'); } catch (e) {}
+  return false;
+}
+/* 앱을 열 때 한 번 — 배너를 띄우고, 처음 보는 공지가 있으면 팝업도 한 번 */
+function rkNtcBoot() {
+  rkNtcFetch(function () {
+    rkNtcBanner();
+    var hide = '';
+    try { hide = sessionStorage.getItem('rk-ntc-hide') || ''; } catch (e) {}
+    if (hide) { var bar = document.getElementById('rk-ntc-bar'); if (bar) bar.hidden = true; }
+    var seen = {}, cur = rkNtcSeenIds(), i;
+    for (i = 0; i < cur.length; i++) seen[String(cur[i])] = 1;
+    var list = rkNtcForRole(rkNtcDriverMode());
+    var fresh = list.filter(function (n) { return n.id && !seen[n.id]; });
+    if (fresh.length && !rkNtcAnySheetOpen()) {
+      setTimeout(function () { try { if (!rkNtcAnySheetOpen()) rkNtcSheet(); } catch (e) {} }, 2400);
+    }
+  });
+}
+
+/* ── 관리자 [공지] 탭 ── */
+function admNtcRender(list) {
+  var tg = (document.querySelector('input[name="ntc-target"]:checked') || {}).value || 'all';
+  var inp = 'width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;font-family:inherit;font-size:13px;font-weight:700;color:#0f172a;background:#fff;box-sizing:border-box;';
+  var lb = 'display:block;font-size:11px;font-weight:900;color:#475569;margin:0 0 3px;';
+  function radio(v, label, desc) {
+    var on = tg === v;
+    return '<label style="flex:1 1 0;display:flex;flex-direction:column;gap:2px;padding:8px 7px;border:1px solid ' + (on ? '#7c3aed' : '#cbd5e1')
+      + ';border-radius:10px;background:' + (on ? '#f5f3ff' : '#fff') + ';cursor:pointer;">'
+      + '<span style="display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:900;color:#4c1d95;">'
+      + '<input type="radio" name="ntc-target" value="' + v + '" ' + (on ? 'checked' : '') + ' onchange="admNtcRender(custE(\'adm-list\'))">' + label + '</span>'
+      + '<span style="font-size:9.5px;font-weight:700;color:#64748b;line-height:1.3;">' + desc + '</span></label>';
+  }
+  var h = ''
+    + '<div style="padding:11px 12px;border:1px solid #ddd6fe;border-radius:12px;background:#f5f3ff;">'
+    + '<b style="font-size:13px;color:#5b21b6;">공지사항 보내기</b>'
+    + '<div style="margin-top:4px;font-size:11.5px;font-weight:700;line-height:1.55;color:#4c1d95;">'
+    + '제목·내용을 쓰고 대상을 고르면 <b>앱을 여는 순간</b> 위쪽 배너와 팝업으로 보입니다. '
+    + '<b>출동기사 전용</b>은 업체·기사로 등록된 폰에만, <b>고객 전용</b>은 내 차를 등록한 일반 고객에게만, <b>전체</b>는 모두에게 갑니다.</div></div>'
+    + '<label><span style="' + lb + '">제목</span><input id="ntc-title" type="text" maxlength="80" placeholder="예) 설 연휴 정산 일정 안내" style="' + inp + '"></label>'
+    + '<label><span style="' + lb + '">내용</span><textarea id="ntc-body" rows="4" maxlength="1200" placeholder="공지 내용을 적어 주세요. 줄바꿈 그대로 보입니다." style="' + inp + 'resize:vertical;line-height:1.5;font-weight:600;"></textarea></label>'
+    + '<div style="display:flex;gap:5px;">' + radio('driver', '출동기사 전용', '업체·기사 등록 폰') + radio('customer', '고객 전용', '내 차 등록 고객') + radio('all', '전체', '모두에게') + '</div>'
+    + '<div style="display:grid;grid-template-columns:1fr auto;gap:6px;">'
+    + '<button type="button" onclick="admNtcSend()" style="padding:12px;border:none;border-radius:10px;background-image:linear-gradient(#8b5cf6,#6d28d9);color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;">공지 등록·보내기</button>'
+    + '<button type="button" onclick="admNtcReload()" style="padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;">새로고침</button>'
+    + '</div>'
+    + '<div id="ntc-listbox" style="display:flex;flex-direction:column;gap:6px;"></div>';
+  list.innerHTML = h;
+  admNtcListInto();
+}
+function admNtcListInto() {
+  var box = document.getElementById('ntc-listbox');
+  if (!box) return;
+  var a = (rkNtcState.items || []).slice(0, 20);
+  if (!a.length) {
+    box.innerHTML = '<div style="padding:12px;border:1px dashed #cbd5e1;border-radius:10px;text-align:center;font-size:11.5px;font-weight:800;color:#94a3b8;">'
+      + (rkNtcState.ready ? '등록된 공지가 없습니다.' : '공지를 불러오는 중…') + '</div>';
+    return;
+  }
+  var h = '<div style="font-size:11px;font-weight:900;color:#475569;margin:2px 0 0;">보낸 공지 ' + a.length + '건</div>';
+  for (var i = 0; i < a.length; i++) {
+    var n = a[i];
+    h += '<div style="padding:9px 10px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;">'
+      + '<div style="display:flex;align-items:center;gap:5px;font-size:10px;font-weight:900;">'
+      + '<span style="padding:2px 6px;border-radius:6px;background:' + rkNtcTargetColor(n.target) + ';color:#fff;">' + admEsc(rkNtcTargetText(n.target)) + '</span>'
+      + '<time style="color:#94a3b8;font-weight:700;">' + admEsc(String(n.at || '').slice(0, 16)) + '</time>'
+      + (n.local ? '<em style="font-style:normal;color:#b45309;">이 폰에만</em>' : '')
+      + '<button type="button" onclick="admNtcDel(\'' + admEsc(n.id) + '\')" style="margin-left:auto;padding:4px 8px;border:1px solid #fecdd3;border-radius:7px;background:#fff1f2;color:#be123c;font-family:inherit;font-size:10.5px;font-weight:900;cursor:pointer;">삭제</button>'
+      + '</div>'
+      + '<b style="display:block;margin-top:3px;font-size:12.5px;color:#0f172a;line-height:1.35;">' + admEsc(n.title) + '</b>'
+      + (n.body ? '<p style="margin:3px 0 0;font-size:11.5px;font-weight:600;color:#475569;line-height:1.45;white-space:pre-wrap;">' + admEsc(n.body) + '</p>' : '')
+      + '</div>';
+  }
+  box.innerHTML = h;
+}
+function admNtcReload() {
+  rkNtcFetch(function () { admNtcListInto(); rkNtcBanner(); });
+  return false;
+}
+function admNtcLocalAdd(n) {
+  var a = rkNtcRead(RK_NTC_LOCAL);
+  a.unshift(n);
+  rkNtcWrite(RK_NTC_LOCAL, a);
+  rkNtcState.items = [n].concat(rkNtcState.items || []);
+  rkNtcWrite(RK_NTC_CACHE, rkNtcState.items);
+  try { setToast('서버에 못 보냈습니다 — 이 폰에만 남겼어요(인터넷 확인 후 다시 등록).'); } catch (e) {}
+  admNtcListInto();
+  rkNtcBanner();
+}
+function admNtcSend() {
+  var te = document.getElementById('ntc-title'), be = document.getElementById('ntc-body');
+  var title = te ? String(te.value || '').trim() : '';
+  var body = be ? String(be.value || '').trim() : '';
+  var rad = document.querySelector('input[name="ntc-target"]:checked');
+  var target = rad ? String(rad.value) : 'all';
+  if (!title) { try { setToast('공지 제목을 적어 주세요.'); } catch (e) { } if (te) te.focus(); return false; }
+  var rec = { id: 'n' + Date.now().toString(36), title: title, body: body, target: target, at: rkNtcStamp(), local: 1 };
+  fetch(RK_NTC_API + '/api/notice/save', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key: admKey() || '', title: title, body: body, target: target })
+  }).then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (j && j.ok) {
+        if (te) te.value = '';
+        if (be) be.value = '';
+        /* 서버 KV 목록은 몇 초 늦게 보일 때가 있어, 방금 보낸 공지를 먼저 목록에 올려 두고 곧 다시 당긴다 */
+        try {
+          var just = { id: String(j.id || rec.id), title: title, body: body, target: target, at: String(j.at || rec.at) };
+          rkNtcState.items = [just].concat((rkNtcState.items || []).filter(function (x) { return x.id !== just.id; }));
+          rkNtcState.ready = true;
+          rkNtcWrite(RK_NTC_CACHE, rkNtcState.items);
+          admNtcListInto(); rkNtcBanner();
+        } catch (eJ) {}
+        try { setToast('공지 등록 완료 — ' + rkNtcTargetText(target)); } catch (e) {}
+        rkNtcFetch(function () { admNtcListInto(); rkNtcBanner(); });
+        setTimeout(function () { rkNtcFetch(function () { admNtcListInto(); rkNtcBanner(); }); }, 1600);
+      } else {
+        admNtcLocalAdd(rec);
+      }
+    })['catch'](function () { admNtcLocalAdd(rec); });
+  return false;
+}
+function rkNtcStamp() {
+  var d = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+}
+function admNtcDel(id) {
+  if ('confirm' in window && !window.confirm('이 공지를 삭제할까요?')) return false;
+  var sid = String(id || '');
+  var loc = rkNtcRead(RK_NTC_LOCAL).filter(function (n) { return String(n.id) !== sid; });
+  rkNtcWrite(RK_NTC_LOCAL, loc);
+  rkNtcState.items = (rkNtcState.items || []).filter(function (n) { return String(n.id) !== sid; });
+  rkNtcWrite(RK_NTC_CACHE, rkNtcState.items);
+  admNtcListInto();
+  rkNtcBanner();
+  fetch(RK_NTC_API + '/api/notice/del', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key: admKey() || '', id: sid })
+  }).then(function (r) { return r.json(); })
+    .then(function (j) { if (j && j.ok) { try { setToast('공지를 삭제했습니다.'); } catch (e) {} } })['catch'](function () {});
+  return false;
+}
+try {
+  window.admNtcRender = admNtcRender; window.admNtcSend = admNtcSend; window.admNtcDel = admNtcDel;
+  window.admNtcReload = admNtcReload; window.rkNtcSheet = rkNtcSheet; window.rkNtcClose = rkNtcClose;
+  window.rkNtcBarClose = rkNtcBarClose; window.rkNtcBoot = rkNtcBoot;
+} catch (eNtcX) {}
+try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(function () { try { rkNtcBoot(); } catch (e) {} }, 1500); }); else setTimeout(function () { try { rkNtcBoot(); } catch (e) {} }, 1500); } catch (eNtcB) {}
+
 function admLoad() {
   var k = admKey(), list = custE('adm-list');
   if (!k || !list) return;
@@ -57784,6 +58636,8 @@ function admLoad() {
   if (tabNow === 'sys') { try { dspEmbedHost(false); } catch (eSys0) {} admSysRender(list); return; }
   if (tabNow === 'ads') { try { dspEmbedHost(false); } catch (eAds0) {} admAdsRender(list); return; }   /* v539 —  광고 관리 */
   if (tabNow === 'vip') { try { dspEmbedHost(false); } catch (eVip0) {} try { rkVipAdminRender(list); rkVipTick(); } catch (eVip1) { list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">정회원 관제를 열지 못했습니다.</div>'; } return; }   /* v582 — 정회원 우선 지령 */
+  if (tabNow === 'agt') { try { dspEmbedHost(false); } catch (eAg0) {} try { admAgtRender(list); } catch (eAg1) { list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">약정서 화면을 열지 못했습니다.</div>'; } return; }   /* v583 — 업무 제휴·정산 약정서 */
+  if (tabNow === 'ntc') { try { dspEmbedHost(false); } catch (eNt0) {} try { admNtcRender(list); rkNtcFetch(function () { admNtcListInto(); }); } catch (eNt1) { list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">공지 화면을 열지 못했습니다.</div>'; } return; }   /* v583 — 공지사항 */
   try { if (typeof dspEmbedHost === 'function') dspEmbedHost(false); } catch (eOut) {}
   list.innerHTML = '<div style="padding:16px;text-align:center;color:#64748b;font-weight:800;">불러오는 중…</div>';
   var ep = admState.tab === 'prt' ? '/api/partner/list'
@@ -61174,6 +62028,7 @@ var RK_KIND_MASTER_SRC = [
   ['대형 정비', '대형정비|대형공업사|1급|종합정비|공업사'],
   ['소형 정비', '소형정비|소형공업사'],
   ['공업사·정비', '정비|공업사|부품교체|타이어|빵구|빵꾸|펑크'],
+  ['이륜차·오토바이', '이륜차|오토바이|바이크|스쿠터|원동기|PCX|NMAX'],
   ['자동차 부품', '자동차부품|부품|오토바이|모터스|카오디오|튜닝|액세서리'],
   ['화물·용달', '화물|운송|택배|이사|용달|운수|물류'],
   /* ── 먹거리 · 생활 매장 ── */
@@ -67066,7 +67921,7 @@ function locsBoot() {
 var RK_DRV_LS = 'rk-driver-loc-v1';      /* {on, at, id} — 이 폰의 위치공유 상태 */
 var RK_DRV_REQ_LS = 'rk-drv-req-seen-v1';/* 마지막으로 본 관리자 요청 시각 */
 var rkDrv = { watch: 0, timer: 0, poll: 0, pos: null, busy: false, asking: false };
-var RK_DRV_RE = /렉카|레카|견인|구난|긴급출동|크레인|출동|공업사|카센터|카센타|정비|경정비|빵구|빵꾸|펑크|타이어|배터리|밧데리|열쇠|차키|탁송|특장|윙바디|리프트|스카이|사다리|폐차|중고차|렌트카|렌터카|사고대차|세차|광택|자동차|화물|용달|탱크로리|굴삭기|중장비|부품/;
+var RK_DRV_RE = /렉카|레카|견인|구난|긴급출동|크레인|출동|공업사|카센터|카센타|정비|경정비|빵구|빵꾸|펑크|타이어|배터리|밧데리|열쇠|차키|탁송|특장|윙바디|리프트|스카이|사다리|폐차|중고차|렌트카|렌터카|사고대차|세차|광택|자동차|화물|용달|탱크로리|굴삭기|중장비|부품|이륜차|오토바이|바이크|스쿠터/;   /* v583 — 이륜차·오토바이 업체도 출동회원 칸이 열린다 */
 
 function rkDrvKindIs(kind, text) {
   var s = String([kind, text].filter(Boolean).join(' '));
@@ -67657,6 +68512,13 @@ var rkDsp = { data: null, filter: 'all', cat: '', sub: '', region: '', listOpen:
      없으면 업종·업태·종목·장비 글자에서 찾는다(예전에 등록한 회원도 걸러진다).
    ══════════════════════════════════════════════════════════════════════════════ */
 var DSP_CATS = [
+  /* v583 — 이륜차(오토바이)는 가장 먼저 본다: '이륜차 견인'·'오토바이 배터리' 글이 렉카·출장정비로 새지 않게 */
+  { k: '이륜차·오토바이', c: '#9333ea', re: /이륜차|오토바이|바이크|스쿠터|원동기|125cc|PCX|NMAX/,
+    subs: [
+      { k: '이륜차 견인·탁송', d: 1, re: /견인|탁송|운반|이송/ },
+      { k: '밧데리충전(이륜차)', d: 2, re: /배터리|밧데리|점프|충전/ },
+      { k: '이륜차 정비·부품', d: 3, re: /정비|수리|부품|소모품/ }
+    ] },
   { k: '렉카·견인', c: '#2563eb', re: /렉카|레카|견인|긴급출동/,
     subs: [
       { k: '대형렉카', d: 4, re: /대형\s*(렉카|레카|견인|구난)|대형렉카|25톤|11톤/ },
@@ -67692,7 +68554,8 @@ var DSP_CATS = [
     ] },
   { k: '출장정비', c: '#ea580c', re: /출장|방문|배터리|밧데리|점프|오일|에어|경정비|정비/,
     subs: [
-      { k: '배터리', d: 1, re: /배터리|밧데리|점프/ },
+      /* v583 — 밧데리충전을 소형차량 / 이륜차로 나눠 고른다(예전 '배터리'는 소형차량으로 잇는다) */
+      { k: '밧데리충전(소형차량)', d: 1, re: /배터리|밧데리|점프/ },
       { k: '오일', d: 2, re: /오일|엔진오일|윤활/ },
       { k: '에어', d: 3, re: /에어|타이어\s*바람|공기압/ },
       { k: '경정비', d: 4, re: /경정비|간단정비|출장정비|방문정비|소모품|정비/ }
@@ -67711,7 +68574,8 @@ var DSP_CATS = [
 /* v526 — 예전에 저장된 세부 업종 이름을 새 표의 이름으로 잇는다(기존 회원도 정확히 분류) */
 var DSP_SUB_ALIAS = {
   '출장빵구': '승용빵구', '승용타이어': '승용빵구', '화물대형타이어': '화물·대형타이어', '화물 대형타이어': '화물·대형타이어',
-  '배터리·점프': '배터리', '밧데리': '배터리', '오일교환': '오일',
+  '배터리·점프': '밧데리충전(소형차량)', '밧데리': '밧데리충전(소형차량)', '배터리': '밧데리충전(소형차량)', '오일교환': '오일',
+  '이륜차': '이륜차 견인·탁송', '오토바이': '이륜차 견인·탁송', '밧데리(이륜차)': '밧데리충전(이륜차)', '배터리충전': '밧데리충전(소형차량)',
   '출장정비': '', '방문정비': '경정비', '간단정비': '경정비', '카센타': '카센터', '정비공장': '정비소',
   '셀프견인': '셀프렉카', '레카': '일반렉카', '견인': '일반렉카', '구난': '대형구난',
   '스카이': '스카이·사다리', '사다리': '스카이·사다리', '폐차': '', '렌트': '폐차·렌트'
@@ -83112,6 +83976,26 @@ if (typeof _tipSend === 'function') {
 })();
 </script>
 
+<!-- ══ v583 — 공지 배너(화면 위 띠) · 공지 팝업 — 기사 모드/고객 모드에 따라 보이는 공지가 다르다 ══ -->
+<div class="rk-ntc-bar" id="rk-ntc-bar" role="button" tabindex="0" hidden onclick="rkNtcSheet()" onkeydown="if(event.key==='Enter'){event.preventDefault();rkNtcSheet();}">
+  <span class="rk-ntc-bell" aria-hidden="true"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg></span>
+  <span class="rk-ntc-tag" id="rk-ntc-bar-tag">전체</span>
+  <span class="rk-ntc-tx" id="rk-ntc-bar-tx"></span>
+  <span class="rk-ntc-n" id="rk-ntc-bar-n" hidden></span>
+  <button type="button" class="rk-ntc-x" onclick="return rkNtcBarClose(event)" aria-label="공지 배너 닫기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
+</div>
+<div class="rk-ntc-sheet" id="rk-ntc-sheet" role="dialog" aria-modal="true" aria-labelledby="rk-ntc-ttl" hidden onclick="if(event.target===this) rkNtcClose()">
+  <div class="rk-ntc-card" role="document">
+    <div class="rk-ntc-hd">
+      <h3 id="rk-ntc-ttl"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg> 공지사항</h3>
+      <button type="button" class="rk-ntc-hx" onclick="rkNtcClose()" aria-label="공지 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="rk-ntc-who" id="rk-ntc-who"></p>
+    <div class="rk-ntc-list" id="rk-ntc-list"></div>
+    <button type="button" class="rk-ntc-ok" onclick="rkNtcClose()">확인</button>
+  </div>
+</div>
+
 <style>
   /* ══ v582 ⑪ 첫 화면 대문 카드 — 크레인 후크도 함께 출렁 (#79431) ══════ */
   .bub.ai.hello .hello-rekki-ava::before {
@@ -83144,6 +84028,90 @@ if (typeof _tipSend === 'function') {
   }
   @media (prefers-reduced-motion: reduce) {
     .bub.ai.hello .hello-pane.on .hello-rekki-ava::before { animation: none !important; opacity: 1; }
+  }
+  /* ══ v583 — 공지 배너 · 공지 팝업 ══════════════════════════════════════ */
+  .rk-ntc-bar {
+    position: fixed; left: 8px; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 6px);
+    z-index: 92; display: flex; align-items: center; gap: 7px;
+    padding: 9px 10px 9px 11px; border-radius: 14px;
+    background-image: linear-gradient(135deg, #4c1d95, #6d28d9 55%, #7c3aed);
+    color: #fff; font-family: inherit; cursor: pointer;
+    box-shadow: 0 8px 22px rgba(76, 29, 149, .34), inset 0 1px 0 rgba(255, 255, 255, .18);
+    border: 1px solid rgba(255, 255, 255, .16);
+  }
+  .rk-ntc-bar[hidden] { display: none; }
+  .rk-ntc-bell { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 8px; background: rgba(255, 255, 255, .16); flex: 0 0 auto; }
+  .rk-ntc-tag { flex: 0 0 auto; padding: 2px 7px; border-radius: 7px; background: #7c3aed; font-size: 10px; font-weight: 900; letter-spacing: -.2px; }
+  .rk-ntc-tx { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 900; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rk-ntc-n { flex: 0 0 auto; padding: 1px 6px; border-radius: 8px; background: #fbbf24; color: #4c1d95; font-size: 10.5px; font-weight: 900; }
+  .rk-ntc-n[hidden] { display: none; }
+  .rk-ntc-x { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: none; border-radius: 8px; background: rgba(255, 255, 255, .18); color: #fff; font-family: inherit; cursor: pointer; }
+  .rk-ntc-sheet {
+    position: fixed; inset: 0; z-index: 129; display: flex; align-items: flex-end; justify-content: center;
+    padding: 0 0 calc(env(safe-area-inset-bottom, 0px));
+    background-color: transparent; background-image: linear-gradient(rgba(15, 23, 42, .62), rgba(15, 23, 42, .62));
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  }
+  .rk-ntc-sheet[hidden] { display: none; }
+  .rk-ntc-card {
+    width: 100%; max-width: 520px; max-height: 86vh; display: flex; flex-direction: column;
+    background: #fff; border-radius: 20px 20px 0 0; padding: 16px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -10px 30px rgba(15, 23, 42, .28); font-family: inherit;
+  }
+  @media (min-width: 560px) { .rk-ntc-sheet { align-items: center; } .rk-ntc-card { border-radius: 20px; max-height: 80vh; } }
+  .rk-ntc-hd { display: flex; align-items: center; gap: 8px; }
+  .rk-ntc-hd h3 { margin: 0; flex: 1 1 auto; font-size: 15.5px; font-weight: 900; color: #0f172a; letter-spacing: -.4px; display: flex; align-items: center; gap: 6px; }
+  .rk-ntc-hx { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: none; border-radius: 10px; background: #f1f5f9; color: #475569; cursor: pointer; }
+  .rk-ntc-who { margin: 6px 0 8px; font-size: 11px; font-weight: 800; color: #7c3aed; }
+  .rk-ntc-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-bottom: 4px; }
+  .rk-ntc-item { padding: 11px 12px; border: 1px solid #e9d5ff; border-radius: 13px; background: #faf5ff; }
+  .rk-ntc-meta { display: flex; align-items: center; gap: 6px; }
+  .rk-ntc-tag { padding: 2px 7px; border-radius: 7px; color: #fff; font-size: 10px; font-weight: 900; }
+  .rk-ntc-meta time { font-size: 10px; font-weight: 800; color: #a3aec2; }
+  .rk-ntc-meta em { font-style: normal; font-size: 10px; font-weight: 900; color: #b45309; }
+  .rk-ntc-item b { display: block; margin-top: 5px; font-size: 13.5px; font-weight: 900; color: #0f172a; line-height: 1.35; letter-spacing: -.3px; }
+  .rk-ntc-item p { margin: 5px 0 0; font-size: 12.5px; font-weight: 600; line-height: 1.55; color: #334155; white-space: pre-wrap; word-break: keep-all; }
+  .rk-ntc-empty { padding: 22px 10px; text-align: center; font-size: 12.5px; font-weight: 800; color: #94a3b8; }
+  .rk-ntc-ok { margin-top: 10px; width: 100%; padding: 13px; border: none; border-radius: 13px; background-image: linear-gradient(135deg, #7c3aed, #5b21b6); color: #fff; font-family: inherit; font-size: 14px; font-weight: 900; cursor: pointer; }
+
+  /* v583 — 약정서 PNG 미리보기 창은 관리자 창(128) 위로 올린다 */
+  .qimg-sheet.agt { z-index: 133; }
+
+  /* ══ v583 — 관리자 [약정서] 탭 미리보기 (폰에서 읽는 조판) ══════════ */
+  .agt-doc { font-family: inherit; color: #1f2937; }
+  .agt-doc-hd { display: flex; align-items: baseline; gap: 6px; padding-bottom: 8px; border-bottom: 2px solid #0B2545; }
+  .agt-doc-hd b { font-size: 15px; font-weight: 900; color: #0B2545; letter-spacing: -.4px; }
+  .agt-doc-hd span { font-size: 9.5px; font-weight: 800; color: #64748b; }
+  .agt-doc-hd em { margin-left: auto; font-style: normal; font-size: 9px; font-weight: 800; color: #94a3b8; text-align: right; line-height: 1.5; }
+  .agt-doc-tt { margin-top: 12px; text-align: center; font-size: 17px; font-weight: 900; color: #0B2545; letter-spacing: -.6px; }
+  .agt-doc-sub { margin-top: 4px; text-align: center; font-size: 10.5px; font-weight: 700; color: #64748b; line-height: 1.5; }
+  .agt-pbox { margin-top: 10px; border: 1px solid #cfd9e2; border-radius: 4px; overflow: hidden; }
+  .agt-ph { padding: 5px 9px; color: #fff; font-size: 11px; font-weight: 900; }
+  .agt-ph i { font-style: normal; font-size: 9px; font-weight: 700; opacity: .86; margin-left: 6px; }
+  .agt-pbox table { width: 100%; border-collapse: collapse; }
+  .agt-pbox th { width: 96px; padding: 6px 8px; text-align: left; vertical-align: top; font-size: 10px; font-weight: 800; color: #6b7d8f; border-top: 1px solid #eef2f6; }
+  .agt-pbox td { padding: 6px 8px; vertical-align: top; font-size: 11.5px; font-weight: 800; color: #0B2545; border-top: 1px solid #eef2f6; word-break: break-all; }
+  .agt-pbox tr:first-child th, .agt-pbox tr:first-child td { border-top: 0; }
+  .agt-note { margin: 10px 0 0; padding: 9px 11px; border-left: 3px solid #0E5A8A; background: #F5F9FC; font-size: 11.5px; font-weight: 600; line-height: 1.6; color: #1e293b; word-break: keep-all; }
+  .agt-art h4 { margin: 12px 0 3px; font-size: 12px; font-weight: 900; color: #0B2545; }
+  .agt-art h4 span { color: #0E5A8A; margin-right: 5px; }
+  .agt-art p { margin: 0 0 3px; font-size: 11.5px; font-weight: 600; line-height: 1.62; color: #1f2937; word-break: keep-all; }
+  .agt-fee { display: flex; gap: 10px; margin: 3px 0 6px 4px; font-size: 11.5px; font-weight: 800; color: #475569; }
+  .agt-fee span { display: inline-flex; align-items: center; gap: 5px; }
+  .agt-fee span::before { content: ''; width: 11px; height: 11px; border: 1px solid #94a3b8; border-radius: 2px; flex: 0 0 auto; }
+  .agt-fee span.on { color: #0B2545; font-weight: 900; }
+  .agt-fee span.on::before { background: #0E5A8A; border-color: #0E5A8A; }
+  .agt-close { margin: 12px 0 0; font-size: 11.5px; font-weight: 600; line-height: 1.6; color: #1f2937; }
+  .agt-when { margin: 12px 0; text-align: center; font-size: 14px; font-weight: 900; color: #0B2545; }
+  .agt-sign { display: flex; flex-direction: column; gap: 6px; }
+  .agt-sign > div { position: relative; padding: 8px 10px; border: 1px solid #cfd9e2; border-radius: 4px; }
+  .agt-sign b { display: block; font-size: 9.5px; font-weight: 900; color: #8fa1b3; letter-spacing: .4px; }
+  .agt-sign span { display: block; margin-top: 5px; padding-bottom: 3px; border-bottom: 1px dotted #9db0c2; font-size: 11.5px; font-weight: 800; color: #0B2545; }
+  .agt-sign em { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 1px dashed #b9c5d1; border-radius: 50%; font-style: normal; font-size: 9px; font-weight: 800; color: #aab8c6; text-align: center; line-height: 40px; }
+  .agt-foot { margin: 12px 0 0; padding-top: 8px; border-top: 1px solid #e2e8f0; font-size: 9px; font-weight: 700; color: #94a3b8; line-height: 1.5; }
+  @media (min-width: 560px) {
+    .agt-sign { flex-direction: row; gap: 8px; }
+    .agt-sign > div { flex: 1 1 0; }
   }
 </style>
 </body>
