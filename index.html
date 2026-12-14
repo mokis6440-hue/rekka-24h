@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v584 (2026-12-14)
+<!-- 렉카연대 24시 고객 앱 — v585 (2026-12-14)
+     · (v585) 레키 전면 검은 그릴 완전 삭제(#80593·#80609·#80625·#80760) — 인사(greet)·말하기(speak)·듣기(listen)
+       세 그림 모두 앞면의 검은 라디에이터 그릴과 크롬 테두리, 코에 붙어 있던 검은 REKKI 명판을 100% 지우고
+       파란 차체로 메웠다. 그릴이 있던 바로 그 자리에 진짜 웃는 입(assets/rekki-mouth.png)이 앉고,
+       말할 때는 그 입이 실제 목소리 크기에 맞춰 열리고 닫힌다(그릴·잔상 비침 0).
+     · (v585) 레키가 살아 움직이게(#80760) — 손 흔들기(앞바퀴 든 손) · 눈 깜빡임 · 가만히 있을 때 입 숨쉬기 ·
+       크레인 후크 출렁임의 폭과 횟수를 키워 폰 화면에서도 또렷하게 보이게 했다.
      · (v584) 음성창 레키 입(#80436) — 말할 때 쓰는 그림(assets/rekki-state-speak.png)에서 원래 미소를 주변 범퍼 색으로
        깔끔히 메우고(그릴은 그대로 둔다), 그 자리에 입만 따로 그린다. 입이 열리고 닫히는 모든 순간에
        뒷그림의 원래 입·그릴이 비쳐 보이지 않는다. 미소의 원근(-17.5°)에 맞춰 앉히고, 다물어도 얇은 입술선이 남는다.
@@ -17417,7 +17423,7 @@
     <div class="center-spacer" aria-hidden="true"></div>
 
     <div class="log" id="v-log" aria-live="polite">
-      <div class="bub ai hello"><div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-pane on" data-ms="4200"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div><div class="hello-pane center" data-ms="4200" aria-hidden="true"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane center" data-ms="5400" aria-hidden="true"><span class="hello-rekki"><span class="hello-rekki-ava"><span class="hello-rekki-wind" aria-hidden="true"></span><span class="hello-rekki-flash" aria-hidden="true"></span><img class="hello-rekki-img" src="assets/rekki-mascot-nohook.png?v=584" width="320" height="320" alt="" decoding="async"></span><span class="hello-line hello-rekki-tx rk-wave"><span class="hw-w"><span class="hw" style="--i:0;--c:#1e3a8a">렉</span><span class="hw" style="--i:1;--c:#1d4ed8">카</span><span class="hw" style="--i:2;--c:#0284c7">연</span><span class="hw" style="--i:3;--c:#0ea5e9">대</span></span> <span class="hw-w"><span class="hw hw-lekki" style="--i:4;--c:#e11d48">레</span><span class="hw hw-lekki" style="--i:5;--c:#e11d48">키</span><span class="hw" style="--i:6;--c:#8b5cf6">와</span></span> <span class="hw-w"><span class="hw" style="--i:7;--c:#a855f7">함</span><span class="hw" style="--i:8;--c:#c026d3">께</span></span> <span class="hw-w"><span class="hw" style="--i:9;--c:#db2777">하</span><span class="hw" style="--i:10;--c:#be185d">세</span><span class="hw" style="--i:11;--c:#db2777">요</span><span class="hw" style="--i:12;--c:#be185d">~</span><span class="hw" style="--i:13;--c:#db2777">~</span></span></span></span></div></div></div>
+      <div class="bub ai hello"><div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-pane on" data-ms="4200"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div><div class="hello-pane center" data-ms="4200" aria-hidden="true"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane center" data-ms="5400" aria-hidden="true"><span class="hello-rekki"><span class="hello-rekki-ava"><span class="hello-rekki-wind" aria-hidden="true"></span><span class="hello-rekki-flash" aria-hidden="true"></span><img class="hello-rekki-img" src="assets/rekki-mascot-nohook.png?v=585" width="320" height="320" alt="" decoding="async"></span><span class="hello-line hello-rekki-tx rk-wave"><span class="hw-w"><span class="hw" style="--i:0;--c:#1e3a8a">렉</span><span class="hw" style="--i:1;--c:#1d4ed8">카</span><span class="hw" style="--i:2;--c:#0284c7">연</span><span class="hw" style="--i:3;--c:#0ea5e9">대</span></span> <span class="hw-w"><span class="hw hw-lekki" style="--i:4;--c:#e11d48">레</span><span class="hw hw-lekki" style="--i:5;--c:#e11d48">키</span><span class="hw" style="--i:6;--c:#8b5cf6">와</span></span> <span class="hw-w"><span class="hw" style="--i:7;--c:#a855f7">함</span><span class="hw" style="--i:8;--c:#c026d3">께</span></span> <span class="hw-w"><span class="hw" style="--i:9;--c:#db2777">하</span><span class="hw" style="--i:10;--c:#be185d">세</span><span class="hw" style="--i:11;--c:#db2777">요</span><span class="hw" style="--i:12;--c:#be185d">~</span><span class="hw" style="--i:13;--c:#db2777">~</span></span></span></span></div></div></div>
     </div>
 
     <!-- ══ v548 — 채팅 줄풍선 글자 크기: 작게 14 · 보통 17 · 크게 20 (사람마다 보이는 크기가 달라서 고를 수 있게).
@@ -25689,7 +25695,7 @@ function deleteBub(btn) {
 /* ── 첫 인사 카드 — 세 장면(안내 → 감성 → 레키)을 번갈아 안내 ──
    v560 — 1) 무엇을 도와 드릴까요? / 음성·카메라 안내  2) 필요한 순간, 당신과 일상 속으로
           3) 레키가 박스 밖에서 쌩~ 달려와 경광등을 팟! 켜고 함께 인사 */
-var HELLO_HTML = '<div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-pane on" data-ms="4200"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div><div class="hello-pane center" data-ms="4200" aria-hidden="true"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane center" data-ms="5400" aria-hidden="true"><span class="hello-rekki"><span class="hello-rekki-ava"><span class="hello-rekki-wind" aria-hidden="true"></span><span class="hello-rekki-flash" aria-hidden="true"></span><img class="hello-rekki-img" src="assets/rekki-mascot-nohook.png?v=584" width="320" height="320" alt="" decoding="async"></span><span class="hello-line hello-rekki-tx rk-wave"><span class="hw-w"><span class="hw" style="--i:0;--c:#1e3a8a">렉</span><span class="hw" style="--i:1;--c:#1d4ed8">카</span><span class="hw" style="--i:2;--c:#0284c7">연</span><span class="hw" style="--i:3;--c:#0ea5e9">대</span></span> <span class="hw-w"><span class="hw hw-lekki" style="--i:4;--c:#e11d48">레</span><span class="hw hw-lekki" style="--i:5;--c:#e11d48">키</span><span class="hw" style="--i:6;--c:#8b5cf6">와</span></span> <span class="hw-w"><span class="hw" style="--i:7;--c:#a855f7">함</span><span class="hw" style="--i:8;--c:#c026d3">께</span></span> <span class="hw-w"><span class="hw" style="--i:9;--c:#db2777">하</span><span class="hw" style="--i:10;--c:#be185d">세</span><span class="hw" style="--i:11;--c:#db2777">요</span><span class="hw" style="--i:12;--c:#be185d">~</span><span class="hw" style="--i:13;--c:#db2777">~</span></span></span></span></div></div>';
+var HELLO_HTML = '<div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-pane on" data-ms="4200"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div><div class="hello-pane center" data-ms="4200" aria-hidden="true"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane center" data-ms="5400" aria-hidden="true"><span class="hello-rekki"><span class="hello-rekki-ava"><span class="hello-rekki-wind" aria-hidden="true"></span><span class="hello-rekki-flash" aria-hidden="true"></span><img class="hello-rekki-img" src="assets/rekki-mascot-nohook.png?v=585" width="320" height="320" alt="" decoding="async"></span><span class="hello-line hello-rekki-tx rk-wave"><span class="hw-w"><span class="hw" style="--i:0;--c:#1e3a8a">렉</span><span class="hw" style="--i:1;--c:#1d4ed8">카</span><span class="hw" style="--i:2;--c:#0284c7">연</span><span class="hw" style="--i:3;--c:#0ea5e9">대</span></span> <span class="hw-w"><span class="hw hw-lekki" style="--i:4;--c:#e11d48">레</span><span class="hw hw-lekki" style="--i:5;--c:#e11d48">키</span><span class="hw" style="--i:6;--c:#8b5cf6">와</span></span> <span class="hw-w"><span class="hw" style="--i:7;--c:#a855f7">함</span><span class="hw" style="--i:8;--c:#c026d3">께</span></span> <span class="hw-w"><span class="hw" style="--i:9;--c:#db2777">하</span><span class="hw" style="--i:10;--c:#be185d">세</span><span class="hw" style="--i:11;--c:#db2777">요</span><span class="hw" style="--i:12;--c:#be185d">~</span><span class="hw" style="--i:13;--c:#db2777">~</span></span></span></span></div></div>';
 var helloTimer = 0, helloIdx = 0, helloResizeT = 0;
 
 function helloRot() { return document.querySelector('.bub.ai.hello .hello-rot'); }
@@ -77952,7 +77958,9 @@ try { setTimeout(function () { try { rkMediaResolveAll(); } catch (e0) {} }, 500
       <span class="vs-eye-wow l" id="vs-eye-wow-l" aria-hidden="true"></span>
       <span class="vs-eye-wow r" id="vs-eye-wow-r" aria-hidden="true"></span>
       <!-- v582 — 가만히 있을 때도 입이 살짝살짝 숨 쉬듯 움직이는 층(그림을 입 주변만 부드럽게 떠서 아주 조금 늘렸다 줄인다) -->
-      <span class="vs-breathe" id="vs-breathe" aria-hidden="true"><img id="vs-breathe-img" src="assets/rekki-state-greet.png?v=584" alt="" decoding="async"></span>
+      <span class="vs-breathe" id="vs-breathe" aria-hidden="true"><img id="vs-breathe-img" src="assets/rekki-state-greet.png?v=585" alt="" decoding="async"></span>
+      <!-- v585 — 왼쪽 앞바퀴를 든 손을 손목 축으로 흔든다(그림을 손 주변만 떠서 돌린다) -->
+      <span class="vs-wave" id="vs-wave" aria-hidden="true"><img id="vs-wave-img" src="assets/rekki-state-greet.png?v=585" alt="" decoding="async"></span>
       <span class="vs-mouth" id="vs-mouth" aria-hidden="true"><i></i></span>
       <!-- v582 — 말할 때 앞바퀴(두 손)가 입 가림막보다 확실히 앞에 오도록, 바퀴만 따로 떠 둔 층 -->
       <span class="vs-hands" id="vs-hands" aria-hidden="true"></span>
@@ -81054,7 +81062,7 @@ var RK_VS_HERO_IMG = {
   greet: 'assets/rekki-state-greet.png',
   listen: 'assets/rekki-state-listen.png',
   /* v584(#80436) — 말할 때는 원래 입을 지운 같은 포즈 그림을 쓴다(뒷그림 입 비침 0) */
-  talk: 'assets/rekki-state-speak.png?v=584'
+  talk: 'assets/rekki-state-speak.png?v=585'
 };
 function rkVsHeroImg(st) {
   var img = document.getElementById('vs-hero-img');
@@ -81167,19 +81175,15 @@ try {
      다물어도 얇은 입술선이 남게 최소 벌림을 0.30 으로 올렸다(0.1 아래로 줄면 이·혀 색이 점선처럼 보였다). */
   #rk-vs .vs-mouth {
     position: absolute; z-index: 3; display: none; pointer-events: none;
-    transform: rotate(-17.5deg);   /* v584 — 레키가 왼쪽을 보고 있어 미소도 오른쪽이 올라간다 */
+    transform: rotate(0deg);   /* v585 — 입 그림이 이미 레키 앞면 원근대로 그려져 있다 */
   }
   #rk-vs .vs-face[data-face="talk"] .vs-mouth { display: block; }
   #rk-vs .vs-mouth i {
     position: absolute; inset: 0; display: block;
-    transform-origin: 50% 8%;
-    border-radius: 44% 44% 48% 48% / 40% 40% 62% 62%;
-    /* v582 — 파란 얼룩 대신 진짜 입: 위쪽 흰 이 → 어두운 입 안 → 아래 붉은 혀
-       v584 — 맨 위에 얇은 윗입술 선을 두어 다물었을 때도 미소처럼 보이게, 이는 조금 얇게 */
-    background-image:
-      radial-gradient(ellipse 54% 38% at 50% 100%, #ad4b55 0%, #9c3843 55%, rgba(156, 56, 67, 0) 84%),
-      linear-gradient(180deg, #241726 0%, #1b1120 6%, #ffffff 9%, #f6f9fd 17%, #ece4e8 22%, #2b1b28 27%, #1a1020 62%, #221325 100%);
-    box-shadow: inset 0 1px 2px rgba(255, 255, 255, .28), inset 0 -4px 7px rgba(10, 6, 18, .55);
+    transform-origin: 50% 12%;
+    /* v585 — 그라데이션 가짜 입 대신 진짜 웃는 입 그림(흰 이·붉은 혀·입술 그늘)을 그대로 쓴다 */
+    background-image: url(assets/rekki-mouth.png?v=585);
+    background-size: 100% 100%; background-repeat: no-repeat;
     transform: scaleY(.88);
     animation: vsLipSync 1.05s cubic-bezier(.37, 0, .63, 1) infinite;
     will-change: transform;
@@ -81492,9 +81496,10 @@ var RK_VS_FACE = {
   /* v583(#79831) — 말할 때(talk)는 앞바퀴를 얼굴 앞으로 올린 그림 대신 greet 포즈를 쓴다.
      앞바퀴가 바닥에 있고 오른손만 옆으로 펼친 자세라 입과 절대 겹치지 않는다.
      눈 좌표는 greet 원본(480×373)에서 잰 값.
-     v584(#80436) — 그림은 원래 미소를 지운 rekki-state-speak.png 를 쓰고,
-     입 상자는 미소가 있던 자리(왼쪽 아래 160,282 · 84×34)에 -17.5° 로 앉힌다. */
-  talk:   { w: 480, h: 373, eye: [[167, 121.5, 36, 37], [215.5, 107.5, 39, 41]], mouth: [164, 281, 86, 38] }
+     v584(#80436) — 그림은 입을 지운 rekki-state-speak.png 를 쓴다(뒷그림 입 비침 0).
+     v585(#80625) — 검은 그릴을 지운 자리(150,236 · 98×64)에 진짜 웃는 입 스프라이트를 앉힌다.
+     그림이 이미 원근을 맞춰 그려져 있어 돌리지 않는다(rotate 0°). */
+  talk:   { w: 480, h: 373, eye: [[167, 121.5, 36, 37], [215.5, 107.5, 39, 41]], mouth: [150, 236, 98, 64] }
 };
 function rkVsFaceKey(st) {
   return (st === 'listen' || st === 'hear') ? 'listen' : ((st === 'answer' || st === 'speak') ? 'talk' : 'greet');
@@ -83144,7 +83149,7 @@ try {
   #rk-vs .vs-hands {
     position: absolute; z-index: 5; left: 0; top: 0; width: 100%; height: 100%;
     display: none; pointer-events: none;
-    background-image: url(assets/rekki-talk-hands.png?v=584);
+    background-image: url(assets/rekki-talk-hands.png?v=585);
     background-size: 100% 100%; background-repeat: no-repeat;
   }
   /* v583(#79831) — 말할 때는 greet 포즈(바퀴 바닥)라 앞으로 내미는 바퀴 층을 쓰지 않는다(입과 겹침 0) */
@@ -83375,9 +83380,9 @@ try {
 
   /* ── 입 주변(micro mouth) 좌표 — 상태별 그림에서 실제 입 자리를 %로 (480×373 · 478×446) ── */
   var MOUTH_AT = {
-    greet:  { cx: 45.2, cy: 77.6, rx: 11.5, ry: 8.6 },
+    greet:  { cx: 41.5, cy: 71.9, rx: 12.6, ry: 10.6 },   /* v585 — 그릴을 지운 자리에 앉은 입 */
     listen: { cx: 57.6, cy: 72.2, rx: 12.5, ry: 6.4 },
-    talk:   { cx: 45.2, cy: 77.6, rx: 11.5, ry: 8.6 }   /* v583 — greet 포즈의 미소 자리 */
+    talk:   { cx: 41.5, cy: 71.9, rx: 12.6, ry: 10.6 }   /* v585 — greet 와 같은 자리 */
   };
   function paintMouthPlace(key) {
     var face = $('vs-face');
@@ -83398,8 +83403,10 @@ try {
         var k = (typeof window.rkVsFaceKey === 'function') ? window.rkVsFaceKey(s) : 'greet';
         paintMouthPlace(k);
         var bi = $('vs-breathe-img');
-        var srcMap = { greet: 'assets/rekki-state-greet.png?v=584', listen: 'assets/rekki-state-listen.png?v=584', talk: 'assets/rekki-state-speak.png?v=584' };
+        var srcMap = { greet: 'assets/rekki-state-greet.png?v=585', listen: 'assets/rekki-state-listen.png?v=585', talk: 'assets/rekki-state-speak.png?v=585' };
         if (bi && bi.getAttribute('src') !== srcMap[k]) bi.src = srcMap[k];
+        var wi = $('vs-wave-img');
+        if (wi && wi.getAttribute('src') !== srcMap[k]) wi.src = srcMap[k];
       } catch (e0) {}
       return r;
     };
@@ -83617,7 +83624,7 @@ try {
   /* 처음 한 번 자리 잡기 */
   try {
     paintMouthPlace('greet');
-    var pre = { greet: 'assets/rekki-state-greet.png?v=584', listen: 'assets/rekki-state-listen.png?v=584', talk: 'assets/rekki-state-speak.png?v=584' };
+    var pre = { greet: 'assets/rekki-state-greet.png?v=585', listen: 'assets/rekki-state-listen.png?v=585', talk: 'assets/rekki-state-speak.png?v=585' };
     Object.keys(pre).forEach(function (k) { var im = new Image(); im.src = pre[k]; });
   } catch (eIn) {}
   try { window.rkMouthPlace = paintMouthPlace; } catch (eW) {}
@@ -83796,9 +83803,9 @@ try {
     animation: rkHookIdle 4.4s cubic-bezier(.37, 0, .63, 1) infinite;
     will-change: transform;
   }
-  #rk-vs .vs-face[data-face="greet"] .vs-hook { display: block; background-image: url(assets/rekki-hook-greet.png?v=584); transform-origin: 87.7% 21.6%; }
-  #rk-vs .vs-face[data-face="listen"] .vs-hook { display: block; background-image: url(assets/rekki-hook-listen.png?v=584); transform-origin: 7.7% 32.7%; animation-name: rkHookListen; animation-duration: 3.8s; }
-  #rk-vs .vs-face[data-face="talk"] .vs-hook { display: block; background-image: url(assets/rekki-hook-talk.png?v=584); transform-origin: 94.3% 41.7%; animation-name: rkHookTalk; animation-duration: .92s; }
+  #rk-vs .vs-face[data-face="greet"] .vs-hook { display: block; background-image: url(assets/rekki-hook-greet.png?v=585); transform-origin: 87.7% 21.6%; }
+  #rk-vs .vs-face[data-face="listen"] .vs-hook { display: block; background-image: url(assets/rekki-hook-listen.png?v=585); transform-origin: 7.7% 32.7%; animation-name: rkHookListen; animation-duration: 3.8s; }
+  #rk-vs .vs-face[data-face="talk"] .vs-hook { display: block; background-image: url(assets/rekki-hook-talk.png?v=585); transform-origin: 94.3% 41.7%; animation-name: rkHookTalk; animation-duration: .92s; }
   @keyframes rkHookIdle {
     0%, 100% { transform: rotate(0deg); }
     26%      { transform: rotate(2.6deg); }
@@ -83840,9 +83847,9 @@ try {
     position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
     background-size: 100% 100%; background-repeat: no-repeat; will-change: transform, opacity;
   }
-  #rk-vs .vs-face[data-face="greet"] .vs-eye-wow { background-image: url(assets/rekki-state-greet.png?v=584); }
-  #rk-vs .vs-face[data-face="listen"] .vs-eye-wow { background-image: url(assets/rekki-state-listen.png?v=584); }
-  #rk-vs .vs-face[data-face="talk"] .vs-eye-wow { background-image: url(assets/rekki-state-speak.png?v=584); }
+  #rk-vs .vs-face[data-face="greet"] .vs-eye-wow { background-image: url(assets/rekki-state-greet.png?v=585); }
+  #rk-vs .vs-face[data-face="listen"] .vs-eye-wow { background-image: url(assets/rekki-state-listen.png?v=585); }
+  #rk-vs .vs-face[data-face="talk"] .vs-eye-wow { background-image: url(assets/rekki-state-speak.png?v=585); }
   #rk-vs .vs-eye-wow.l {
     transform-origin: var(--elx, 39%) var(--ely, 37%);
     -webkit-mask-image: radial-gradient(ellipse var(--erx, 5.2%) var(--ery, 5.4%) at var(--elx, 39%) var(--ely, 37%), #000 34%, rgba(0, 0, 0, .62) 58%, rgba(0, 0, 0, .22) 78%, rgba(0, 0, 0, 0) 100%);
@@ -84435,7 +84442,7 @@ if (typeof _tipSend === 'function') {
   /* ══ v582 ⑪ 첫 화면 대문 카드 — 크레인 후크도 함께 출렁 (#79431) ══════ */
   .bub.ai.hello .hello-rekki-ava::before {
     content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-    background-image: url(assets/rekki-hook-mascot.png?v=584);
+    background-image: url(assets/rekki-hook-mascot.png?v=585);
     background-size: 100% 100%; background-repeat: no-repeat;
     transform-origin: 90.9% 25%;
     opacity: 0;
@@ -84615,6 +84622,98 @@ if (typeof _tipSend === 'function') {
     .agt-sign { flex-direction: row; gap: 8px; }
     .agt-sign > div { flex: 1 1 0; }
   }
+</style>
+<style>
+/* ══════════════════════════════════════════════════════════════════════════
+   v585(#80760) — 레키가 살아 움직이게: 손 흔들기 · 눈 깜빡임 · 입 숨쉬기 · 후크 출렁임
+     · 다른 이름의 keyframes 를 같은 이름으로 다시 적으면 이 정의가 이긴다(나중 정의 우선).
+     · 폰 화면에서도 눈에 보이게 흔름 폭과 횟수를 키웠다.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ① 왼쪽 앞바퀴를 든 손 흔들기 — 그림을 손 주변만 부드럽게 떠서 손목 축으로 돌린다 */
+#rk-vs .vs-wave {
+  position: absolute; inset: 0; z-index: 2; display: none; pointer-events: none;
+  transform-origin: 21% 71%;
+  -webkit-mask-image: radial-gradient(ellipse 11.5% 11% at 9.5% 67%, #000 46%, rgba(0, 0, 0, .5) 74%, rgba(0, 0, 0, 0) 100%);
+  mask-image: radial-gradient(ellipse 11.5% 11% at 9.5% 67%, #000 46%, rgba(0, 0, 0, .5) 74%, rgba(0, 0, 0, 0) 100%);
+  animation: rkHandWave 5.2s cubic-bezier(.37, 0, .63, 1) infinite;
+  will-change: transform;
+}
+#rk-vs .vs-wave img { display: block; width: 100%; height: 100%; }
+#rk-vs .vs-face[data-face="greet"] .vs-wave,
+#rk-vs .vs-face[data-face="listen"] .vs-wave { display: block; }
+@keyframes rkHandWave {
+  0%, 54%, 100% { transform: rotate(0deg) translateY(0); }
+  60%           { transform: rotate(-7.5deg) translateY(-1.6%); }
+  67%           { transform: rotate(5.8deg) translateY(.8%); }
+  74%           { transform: rotate(-5.2deg) translateY(-1.2%); }
+  81%           { transform: rotate(4.4deg) translateY(.6%); }
+  88%           { transform: rotate(-2.4deg) translateY(-.4%); }
+}
+
+/* ② 크레인 후크 — 가만히 있을 때도 눈에 보이게 크게 출렁인다 */
+@keyframes rkHookIdle {
+  0%, 100% { transform: rotate(0deg); }
+  8%       { transform: rotate(3.6deg); }
+  20%      { transform: rotate(-5.4deg); }
+  32%      { transform: rotate(4.8deg); }
+  44%      { transform: rotate(-4.2deg); }
+  56%      { transform: rotate(3.2deg); }
+  68%      { transform: rotate(-2.4deg); }
+  80%      { transform: rotate(1.4deg); }
+}
+@keyframes rkHookListen {
+  0%, 100% { transform: rotate(0deg); }
+  16%      { transform: rotate(-6.2deg); }
+  34%      { transform: rotate(5.4deg); }
+  52%      { transform: rotate(-4.6deg); }
+  70%      { transform: rotate(3.4deg); }
+  86%      { transform: rotate(-1.6deg); }
+}
+@keyframes rkHookTalk {
+  0%, 100% { transform: rotate(0deg); }
+  24%      { transform: rotate(7.2deg); }
+  48%      { transform: rotate(-6.4deg); }
+  72%      { transform: rotate(4.6deg); }
+}
+
+/* ③ 눈 깜빡임 — 한 번에 또렷하게 감았다 뜨다(4초에 한 번 + 2초 쉼) */
+@keyframes vsEyeBlink {
+  0%, 42%    { opacity: 0; transform: scaleY(1); }
+  44%        { opacity: 1; transform: scaleY(1.04); }
+  47.5%      { opacity: 1; transform: scaleY(1.04); }
+  50%, 86%   { opacity: 0; transform: scaleY(1); }
+  88%        { opacity: 1; transform: scaleY(1.04); }
+  91.5%      { opacity: 1; transform: scaleY(1.04); }
+  94%, 100%  { opacity: 0; transform: scaleY(1); }
+}
+
+/* ④ 차체 — 인사·듣기 때 좌우로 크게 기우러지고 살짝 들썩인다(서스펜션) */
+@keyframes vsHeroTilt {
+  0%, 100% { transform: rotate(-4.8deg) translateY(0); }
+  25%      { transform: rotate(0deg) translateY(-3px); }
+  50%      { transform: rotate(4.8deg) translateY(-1px); }
+  75%      { transform: rotate(0deg) translateY(2px); }
+}
+@keyframes vsHeroListenTilt {
+  0%, 100% { transform: rotate(-4.4deg) translateY(0); }
+  28%      { transform: rotate(1.2deg) translateY(-3px); }
+  52%      { transform: rotate(4.6deg) translateY(-1px); }
+  76%      { transform: rotate(-1deg) translateY(2px); }
+}
+
+/* ⑤ 가만히 있을 때 입 숨쉬기 — 그릴 대신 앉은 입이 살짝 벌어졌다 닫힌다 */
+@keyframes rkMouthBreath {
+  0%, 100% { transform: scale(1, 1) translateY(0); }
+  30%      { transform: scale(1.02, 1.14) translateY(-.8%); }
+  52%      { transform: scale(1.05, 1.02) translateY(.2%); }
+  74%      { transform: scale(1.03, 1.09) translateY(-.5%); }
+}
+
+/* ⑥ 똥그랗게 번쩍이는 눈은 기존 JS(rkFaceWow)가 무작위로 돌린다 — 그대로 둔다 */
+@media (prefers-reduced-motion: reduce) {
+  #rk-vs .vs-wave { animation: none !important; display: none !important; }
+}
 </style>
 </body>
 </html>
