@@ -216,13 +216,15 @@ body.rk-gate-on { overflow: hidden !important; }
   transition: height .09s linear;
 }
 
-/* 레키 — 인사 바 왼쪽 아이콘 자리(영상은 가리지 않는다). 숨쉬고 깜빡인다 */
-.gt-hello { position: relative; padding-left: 66px; }
+/* 레키 — 인사 바 왼쪽 아이콘 자리(영상은 가리지 않는다). 숨쉬고 깜빡인다.
+   절대 배치 대신 flex 흐름에 넣어 글자와 절대 겹치지 않게 한다 */
+.gt-hello { position: relative; display: flex; align-items: center; gap: 8px; }
 .gt-rk {
-  position: absolute;
-  left: 5px;
-  bottom: 4px;
-  width: 56px;
+  position: relative;
+  flex: 0 0 auto;
+  align-self: flex-end;
+  width: 52px;
+  margin: 0 -6px -2px 0;
   z-index: 3;
   cursor: pointer;
   filter: drop-shadow(0 3px 6px rgba(2, 40, 90, .2));
@@ -330,7 +332,7 @@ body.rk-gate-on { overflow: hidden !important; }
   box-shadow: 0 4px 12px rgba(2, 84, 140, .1);
   min-height: 42px;
 }
-.gt-hello-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.gt-hello-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding-right: 2px; }
 .gt-hello-tx b {
   font-size: 13px; font-weight: 900; letter-spacing: -.4px; color: #0b3d63;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -414,6 +416,8 @@ body.rk-gate-on { overflow: hidden !important; }
   overscroll-behavior-x: contain;
   border-radius: 16px;
   perspective: 1100px;
+  padding: 0 26px;   /* 좌우 화살표 자리 — 타일 제목과 겹치지 않게 */
+  box-sizing: border-box;
 }
 .gt-pages::-webkit-scrollbar { display: none; height: 0; }
 .gt-page[hidden] { display: none !important; }
@@ -584,8 +588,8 @@ body.rk-gate-on { overflow: hidden !important; }
   .gt-body { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 12px; align-items: start; }
   .gt-top { gap: 8px; }
   .gt-stage { padding: 9px; border-radius: 22px; }
-  .gt-rk { width: 68px; left: 8px; bottom: 6px; }
-  .gt-hello { padding-left: 88px; min-height: 46px; }
+  .gt-rk { width: 64px; }
+  .gt-hello { gap: 10px; min-height: 46px; }
   .gt-hello-tx b { font-size: 14.5px; }
   .gt-hello-tx em { font-size: 12px; }
   .gt-page { gap: 8px; }
@@ -698,8 +702,8 @@ body.rk-gate-on { overflow: hidden !important; }
   backdrop-filter: blur(6px);
   box-shadow: 0 3px 12px rgba(2, 84, 140, .2), inset 0 0 0 1px rgba(255, 255, 255, .7);
 }
-.gt-arw-l { left: -3px; animation: gtNudgeL 2.8s ease-in-out infinite; }
-.gt-arw-r { right: -3px; animation: gtNudgeR 2.8s ease-in-out infinite; }
+.gt-arw-l { left: 2px; animation: gtNudgeL 2.8s ease-in-out infinite; }
+.gt-arw-r { right: 2px; animation: gtNudgeR 2.8s ease-in-out infinite; }
 .gt-arw:active { transform: translateY(-50%) scale(.94); }
 @keyframes gtNudgeL {
   0%, 62%, 100% { translate: 0 0; opacity: .74; }
@@ -758,8 +762,8 @@ body.rk-gate-on { overflow: hidden !important; }
 
 /* 아주 작은 화면(≤360) */
 @media (max-width: 359px) {
-  .gt-rk { width: 50px; }
-  .gt-hello { padding-left: 60px; }
+  .gt-rk { width: 46px; }
+  .gt-hello { gap: 6px; }
   .gt-ch-tx em { display: none; }
   .gt-btn { font-size: 9.5px; min-height: 46px; }
   .gt-slogan span { font-size: 11.5px; }
