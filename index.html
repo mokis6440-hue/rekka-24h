@@ -1,7 +1,15 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v603 (2026-12-15)
+<!-- 렉카연대 24시 고객 앱 — v604 (2026-12-15)
+     · (v604) 목인수 님 승인 "이제 손님맞을 대문", "완전 신세계로 가자" — 신세계 대문 전면 개편:
+       — 대문(assets/gate-v604.js·css): 상단 3D 레키 환영 무대(숨쉬는 대기 · 김 나는 모드 · 낮/노을/밤 · 비·눈(보닛 눈·경광등·전조등) · 인사 자막·음성 바 · 네온 슬로건 "미래를 보다, 미래에 산다! 손안의 플랫폼 렉카연대 레키와 함께").
+       — 대문 TV는 v16b 최종 홍보영상(박진감 BGM·성우 내레이션·책장 자막, 1분 39초)을 무음 자동 루프 + [박진감 사운드 켜기] 한 번 터치에 소리.
+       — 레키 톡 터치 = 땡구르르 굴러 간지러워("히히, 간지러워요!") → 그대로 음성 대화방 직통("네! 말씀하세요").
+       — 중단 20채널 TV(5장 × 4칸): 좌·우 유리 화살표(살랑 넘김)·스와이프·PC 드래그·←→ 키. 채널 카드는 제목·설명을 화면 안 하단에.
+       — rkDispatchBus: 말·글로 물은 결과를 관련 채널에 동시 나열(요금→경로·계산서·구난동의서·내비 / 음악→라디오·유튜브·네이버 / 막힘·날씨→CCTV·교통·기상 등 17주제) + 전화번호는 전용 발신 버튼으로 꺼내 보여 준다.
+       — 하단: 이젠 말로 다 합니다 — 살아 움직이는 음성 파장(이퀄라이저) + 시그니처 3버튼 [4채널 멀티뷰]·[레키 홈]·[뒤로가기]. 모바일·PC 모두 터치·음성.
+     · (v604) 14번 채널(#vs-tv-bill) 제보 수정: [← 분할로 복귀]가 [등록 확인]·[저장] 왼쪽을 던 겹침(placeRet 버튼 줄 위 배치) · 확대 칸 아래 여백 92px 확보로 스크롤 맨 아래 [저장] 터치 가능 · "저장/저장해 줘/등록 확정" 음성 직통 명령 추가.
      · (v603) 목인수 님 지시(#90169·#90174·#90286·#90291·#90303·#90308·#90317·#90337·#86883~#86927)
        — 일반 고객·타사 기사도 쓰는 [만능 문서 만들기]: 표준요금계산서·구난동의서·사고·출동 확인서를
          말·타자·사진으로 채워 PNG·갤러리 저장·공유 링크·내 서류(차량번호 조회, 기기별 내 서류 코드)까지.
@@ -26,7 +34,7 @@
      · (v602e) 목인수 님 제보(#89973) — "라이드"·"쿠팡"·"라이드 쿠팡"·"쿠팡 청구"·"라이드 청구"·"청구 견적"이
        안 알아듣혀 떨어지던 문제. 이제 14번 채널(#vs-tv-bill, 청구·정산표)을 바로 열고,
        그 채널 안에서 [갤러리 사진(여러 장)]·[출동 문자]·[자동정산]·[등록 확정]·[크게 보기]를 그대로 쓴다.
-     · 서비스워커 캐시 rekka-24h-v603.
+     · 서비스워커 캐시 rekka-24h-v604.
      · (v602) 목인수 님 지시(#89221·#89231·#89241·#89255·#89260) — 손안의 티비앱을 폰 런처식 16채널(4×4)로.
        — 4페이지 × 4채널 = 16채널. 좌우 스와이프(폰 터치 + PC 마우스 드래그 공용) · 위 페이지 탭 4개 ·
          아래 페이지 점 ● ○ ○ ○ · 보고 있는 페이지의 4채널만 활성 구동(나머지 12채널 대기 → 폰 메모리·속도 유지).
@@ -92993,6 +93001,11 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
 /* ── 14번 채널 — 라이드 · 쿠팡 청구 (v602e) ─────────────────────────────── */
 .vt-bill-host { flex: 0 0 auto; min-height: 0; overflow: visible; padding-right: 1px; }
 #vs-tv-bill .vt-pad { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+/* v604 — 확대 칸 하단 액션([등록 확인]·[저장])이 [← 분할로 복귀]·페이지 점에 가려지지 않게
+   아래 여백을 두고, [← 분할로 복귀]는 그 여백 안(버튼 줄 위)에 붙인다 */
+#vs-tv-bill[data-app="bill"], .vs-tv[data-app="bill"] .vt-pad { --ret-safe: 0px; }
+.vs-tv[data-app="bill"] .vt-pad { padding-bottom: 92px; }
+#vs-tv-ret { transition: top .18s ease; }
 .vt-bill-host .adi-sub { display: none; }
 .vt-bill-host .adi-wrap { padding-top: 0; }
 .bill-pin {
@@ -93198,8 +93211,27 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
   function placeRet() {
     if (!RET || !WALL || !VS) return;
     var w = WALL.getBoundingClientRect(), v = VS.getBoundingClientRect();
-    /* 확대한 칸의 맨 아래(아래 페이지 점 바로 위) — 서류 제목·머리말을 가리지 않는다 */
     var top = Math.round(w.bottom - v.top) - 36;
+    /* v604 — 확대 칸에 하단 액션 버튼 줄([등록 확인]·[저장]·[청구표 PNG 저장·공유] 등)이 있으면
+       그 줄 위(버튼을 덮지 않는 자리)에 붙인다. 버튼 왼쪽과 겹치던 제보(#Screenshot_20261215_110155) 수정.
+       스크롤과 무관하게 버튼 줄의 화면상 위치를 그대로 따르므로 스크롤을 옮겨도 늦지 않게 따라간다. */
+    try {
+      var pane = TV.solo && TV.el[TV.solo] ? TV.el[TV.solo] : null;
+      if (pane) {
+        var acts = pane.querySelectorAll('.vt-pad .adi-row2 .adi-btn, .vt-pad .bill-actions button, .vt-pad .adi-row2 button, .vt-pad .wk-actions button');
+        var best = null, vph = v.height || window.innerHeight || 800;
+        for (var i = 0; i < acts.length; i++) {
+          var ar = acts[i].getBoundingClientRect();
+          if (ar.width > 0 && ar.height > 0 && ar.top >= 0 && ar.top < vph) {
+            if (!best || ar.top < best.top) best = { top: ar.top, h: ar.height };
+          }
+        }
+        if (best) {
+          var relTop = Math.round(best.top - v.top - 30);
+          if (relTop > 56 && relTop < top) top = relTop;   /* 머리줄 아래 · 맨 아래 사이에서만 */
+        }
+      }
+    } catch (eR) {}
     RET.style.top = Math.max(4, top) + 'px';
     RET.style.left = '8px';
   }
@@ -93715,7 +93747,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
       TV.lay = list.length;
       WALL.setAttribute('data-tv', String(list.length));
     }
-    if (RET) { RET.hidden = !TV.solo; if (!RET.hidden) { try { placeRet(); } catch (ePR) {} } }
+    if (RET) { RET.hidden = !TV.solo; if (!RET.hidden) { try { placeRet(); } catch (ePR) {} setTimeout(function () { try { placeRet(); } catch (ePR2) {} }, 260); setTimeout(function () { try { placeRet(); } catch (ePR3) {} }, 700); } }
     /* v603 — 5페이지(운전)일 때만 운전 모드 색·표시를 켠다 */
     try { WALL.setAttribute('data-drive', (!TV.solo && TV.view === 'page' && TV.page === 5) ? '1' : '0'); } catch (eDrv0) {}
     paintPages(); paintNumbers(); paintNav();
@@ -95289,6 +95321,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
   }
 
   function tvBillSave() {
+    window.tvBillSave = tvBillSave;   /* v604 — 음성(“저장/등록 확정”)에서도 바로 부른다 */
     var plate = $('adi-plate');
     if (plate && !String(plate.value || '').trim()) {
       try { toast('차량번호를 먼저 넣어 주세요 — 사진을 고르면 레키가 채웁니다.'); } catch (e0) {}
@@ -96055,6 +96088,22 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
       tvSay('네, 세팅합니다 — 사진과 문자를 읽어 자동정산하고, 견적서·메세지청구·라이드 청구서 세 장을 만들어 갤러리 저장과 보관 링크까지 준비합니다.', { quietBub: true });
       setTimeout(function () { try { tvBillSet(); } catch (eS2) {} }, 720);
       return true;
+    }
+
+    /* v604 — "저장/저장해 줘/등록 확정" — 14번(청구·정산표)이 열려 있으면 그 채널의 저장을 바로 실행(#Screenshot_20261215_110155) */
+    if (/^(저장|저장해|저장해줘|저장해주세요|저장좀|등록|등록해|등록확정|등록확정해줘|등록확정해|확정|확정해|확정해줘|등록하기)$/.test(s)
+        || /^저장(해|해줘|해주세요|좀)?$/.test(s)) {
+      if (TV.solo === 'bill' || ORDER.indexOf('bill') >= 0) {
+        var _saved = false;
+        try { if (typeof tvBillSave === 'function') { tvBillSave(); _saved = true; } } catch (eSv0) {}
+        if (!_saved) { try { if (window.adiSave) { window.adiSave(); _saved = true; } } catch (eSv1) {} }
+        if (_saved) {
+          tvSay('네, 등록 확정했습니다. 서버와 미니앱 두 곳에 함께 올렸습니다.', { quietBub: true });
+          try { if (window.rkDispatchBus) window.rkDispatchBus.emit('bill', { saved: true, at: Date.now() }); } catch (eSv2) {}
+          return true;
+        }
+      }
+      return false;
     }
 
     /* 11) v602e — 라이드 · 쿠팡 · 청구 견적 → 14번 채널(청구·정산표) 안에서 바로 (#89973·#89991)
