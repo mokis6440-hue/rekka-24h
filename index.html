@@ -97150,7 +97150,10 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
           _pos = (_rr && _rr.slot) ? (_rr.slot - 1) : ORDER.indexOf(_tgt);
         }
         try { solo(_tgt); } catch (eSol) {}
-        tvSay((_pos >= 0 ? (_pos + 1) + '번 창 ' : '') + ((APPS[_tgt] || {}).ttl || '창') + '을 크게 폈어요. “분할로 복귀”라고 하면 원래대로 돌아옵니다.', { quietBub: true });
+        var _ttl2 = (APPS[_tgt] || {}).ttl || '창';
+        var _josa = '를';
+        try { var _lc = _ttl2.charCodeAt(_ttl2.length - 1); if ((_lc - 0xAC00) % 28 > 0) _josa = '을'; } catch (eJ) {}
+        tvSay((_pos >= 0 ? (_pos + 1) + '번 창 ' : '') + _ttl2 + _josa + ' 크게 폈어요. “분할로 복귀”라고 하면 원래대로 돌아옵니다.', { quietBub: true });
         return true;
       }
       if (_tgt === 'main' || /(레키|홈|1번)/.test(s)) {
@@ -97234,9 +97237,11 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
       }
       var yq = rkSearchTerm(raw, 'youtube');
       var yres = openYt(yq);
+      /* v608 (#94573 ②) — 어느 창에 열었는지 반드시 알려 준다 */
+      var ySlot = (yres && yres.slot) ? (yres.slot + '번 창에 유튜브 열었어요.') : '유튜브 창을 열었어요.';
       tvSay(yq
-        ? ('유튜브 ' + (yres && yres.slot >= 2 ? yres.slot + '번 칸 — ' : '') + '“' + yq + '” 찾았습니다. 카드를 톡 누르면 이 화면 안에서 바로 재생되고, 레키는 계속 듣고 있습니다.')
-        : '유튜브 창을 열었습니다. 보고 싶은 것을 말하거나 카드를 톡 누르면 앱 안에서 바로 재생합니다.', { quietBub: true });
+        ? (ySlot + ' “' + yq + '” 찾았습니다. 카드를 톡 누르면 이 화면 안에서 바로 재생되고, 레키는 계속 듣고 있습니다.')
+        : (ySlot + ' 보고 싶은 것을 말하거나 카드를 톡 누르면 앱 안에서 바로 재생합니다.'), { quietBub: true });
       return true;
     }
     /* 9) 광고 */
