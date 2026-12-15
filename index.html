@@ -2,6 +2,11 @@
 <html lang="ko" data-wide class="rk-firstpaint">
 <head>
 <!-- 렉카연대 24시 고객 앱 — v611 (2026-12-15)
+     · (v611b) 목인수 님 지시(#96715) — 관리자 [홍보·도메인] 앱 비용·입금 카드에
+       **Cloudflare Workers Paid**(월 $5 · 약 7,200원 · 정기결제 · 다음 결제일 2027-01-15 ·
+       카카오뱅크 mastercard 5320 · 2026-12-15 결제 완료 Purchase complete)를 추가하고,
+       합계를 '약 10만 2천원($60 + 17,600원)'으로 맞췄다(OpenAI $30 수동충전 · 플레이 콘솔 $25 ·
+       가비아 rekka24h.kr 17,600원 롯데 9232 와 한 표에서 본다).
      · (v611) 목인수 님 지시(#95864·#95909·#95920·#95929·#95940·#95948·#96212·#96218·#96236)
        — 대문 메인 모니터를 톡 누르면 앱을 나가지 않고 **실시간 TV**(assets/gate-tv-v611.js·css):
          채널 바(리모컨)에서 YTN · 연합뉴스TV · KBS 뉴스 생방송, 유튜브 공식 무료영화,
@@ -26,7 +31,18 @@
          전 화면 끝 문구를 「렉카연대 레키와 함께 · 미래를 보다, 미래를 산다!」로 통일했다.
        — 레키 지침(Worker /api/chat · /realtime-token)에 공식 시그니처와 실시간 TV·긴급 제보 1순위·
          3분 교통정보 자막 규칙을 심었다.
-       — 서비스워커 캐시 rekka-24h-v611.
+       — 서비스워커 캐시 rekka-24h-v613.
+     · (v611b-2) 사장님 실기기 제보(#96742 · #96773 · #96825 · #96837) 반영 —
+       ① 12 실시간 위치 실행 창이 구대문/대문 아래로 깔리던 문제: 기능 창(#rkl-sheet 등)을
+          대문 위(z 620)로 올리고, 대문으로 돌아오면 남은 창을 정리(assets/nav-v611.css·js).
+       ② 1~20번 안내 화면 하단 [▷ 바로 실행]이 사라지던 문제: 화면 끝 문구 통일(paintFeet)이
+          단추가 든 하단 바(.rkm-foot)까지 지우던 것을 고치고, 하단 고정(sticky)으로 바꿨다.
+       ③ 폰 하단 < 뒤로가기: 실행 창 → 안내 화면 → 전체 메뉴 → 대문 순서로 한 단계씩
+          (앱의 rkView 히스토리를 건드리지 않고 popstate 에 얹어 처리).
+       ④ 20개 메뉴 전수 점검(#96825·#96837): 표준요금계산서·표준요금·요금계산서·명함·
+          세금계산서·CCTV는 이름만 말해도 되묻지 않고 해당 창을 맨 위에 연다.
+          단독 창(rkOpenSection)을 열 때 대문을 내려 창이 가리지 않게 했다.
+       — 서비스워커 캐시 rekka-24h-v613.
      · (v610) 목인수 님 지시(#95414·#95482·#95699) — "20개 채널 바로 다 실행하게끔 해놔야 된다."
        — 대문 20타일(1~20)과 [전체 메뉴] 20칸 어느 것을 눌러도 옛 화면으로 튕기지 않고
          전용 안내 화면(assets/menu-v610.css·js)이 열린다:
@@ -16973,10 +16989,15 @@
 <link rel="stylesheet" href="assets/gate-v611.css?v=611">
 <link rel="stylesheet" href="assets/report-v611.css?v=611">
 <link rel="stylesheet" href="assets/admin-v611.css?v=611">
+<!-- v611b(#96742·#96773) — 기능 창을 대문 위로 · 알약과 겹침 여백 · 폰 < 뒤로가기 한 단계씩 -->
+
+<link rel="stylesheet" href="assets/nav-v611.css?v=612">
 <script src="assets/gate-v611.js?v=611" defer></script>
 <script src="assets/gate-tv-v611.js?v=611" defer></script>
 <script src="assets/report-v611.js?v=611" defer></script>
 <script src="assets/admin-v611.js?v=611" defer></script>
+<script src="assets/nav-v611.js?v=612" defer></script>
+
 <style id="rk-v605-css">
   /* ══ v605 ① 관리자 [홍보·도메인] 현황판 — 업체명·성격·연락처·비용·상태 ══ */
   .admp-wrap { display: flex; flex-direction: column; gap: 8px; }
@@ -25020,6 +25041,7 @@ var voiceSessionId = 0, silenceTimer = null;   /* 인식 세션 고유 번호 | 
    안에서 동기로 쌓고, ② 첫 제스처 때 '첫 화면' 버팀목 칸을 하나 더 쌓아(가드 엔트리)
    음성 인식 콜백처럼 제스처 밖에서 쌓인 칸이 있어도 < 가 앱 밖으로 튀지 않게 한다. */
 var rkView = 'home', rkBackLock = false, rkGuardArmed = false, rkLeaving = false, rkCloseToBase = false;
+var rkLastDetailPrev = null;   /* v611b — '자세히' 요청이 참조하는 직전 안내(선언 없이 쓰여 오류가 났다) */
 var rkSheetJustClosed = false;   /* 이번 popstate에서 창(시트)을 닫았는지 — 한 걸음 더 나가기 전에 머문다 */
 var rkPopDepth = 0;              /* v537 — 대화 화면을 닫으며 뒤에 남은 히스토리 칸을 지나친 횟수(무한 반복 방지) */
 var RK_SHEETS = {install: 'install-sheet', sheet: 'txt-sheet', qimg: 'qimg-sheet', callask: 'call-ask', feesend: 'fee-send-sheet', loc: 'loc-sheet', smsto: 'sms-to-sheet', navi: 'navi-sheet', naviask: 'navi-ask', custreg: 'customer-reg-sheet', partnerreg: 'partner-reg-sheet', prtbenefit: 'prt-benefit-sheet', vfix: 'voice-fix-sheet'};   /* 화면 이름 → 시트 요소 id */
@@ -25514,6 +25536,8 @@ function rkOpenMenu() {
 /* 섹션 하나를 전체 화면 단독 창으로 (목차 카드 | 계산기 바로가기 공통) */
 function rkOpenSection(sec) {
   if (!sec) return;
+  /* v611b(#96825·#96837) — 단독 창(계산기·FAQ·동의서 등)이 대문 아래로 깔리지 않게 대문을 내린다 */
+  try { if (window.rkGateHide) window.rkGateHide(); } catch (eGate611) {}
   var view = document.getElementById('fold-view');
   var body = document.getElementById('fv-body');
   var menu = document.getElementById('fv-menu');
@@ -54742,6 +54766,18 @@ function rkEmergRun(text) {
   var rkPk = rkPanelOf(rkRawAsk);
   var rkPkSrc = rkRawAsk;
   if (!rkPk) { rkPkSrc = String(text || ''); rkPk = rkPanelOf(rkPkSrc); }
+  /* v611b(#96825) — 메뉴 이름만 말해도(되묻지 않고) 바로 여는 창들 */
+  try {
+    var _bn611 = String(rkPkSrc || '').replace(/[\s?!.,~]/g, '');
+    if (/^(표준요금계산서|표준요금표?|요금계산서|요금표|요금계산)$/.test(_bn611)) { awaiting = ''; rkPanelRun('calc'); return; }
+    if (/^(명함|명함첩|명함저장|명함등록)$/.test(_bn611)) { awaiting = ''; window.rkCardOpen(); return; }
+    if (/^(세금계산서|전자세금계산서|세금계산서발행)$/.test(_bn611)) { awaiting = ''; window.rkTaxOpen(null); return; }
+    if (/^(cctv|씨씨티브이|고속도로cctv|실시간cctv)$/i.test(_bn611)) {
+      awaiting = '';
+      if (window.rkCctvOpen) window.rkCctvOpen();
+      return;
+    }
+  } catch (eB611) {}
   /* v55(#26116 · #26127) — '내 차 등록 · 고객 등록 · 출동 업체 등록 · 업체 등록'은 되묻지 않고 바로 연다 */
   if (rkPk === 'custreg' || rkPk === 'partnerreg') { awaiting = ''; rkPanelRun(rkPk); return; }
   /* v511 — 무료 입점 장점·광고 확장 범위 질문은 되묻지 않고 4단계 카드를 바로 연다 */
@@ -54760,6 +54796,12 @@ function rkEmergRun(text) {
     /* v49(#24939 · #24945) '견적서 만들어 줘'는 전문 상담이 아니라 견적서(요금 안내표) | 계산서로 */
     if (/견적서/.test(rkPkSrc) && !/이미지|팩스|문자|메일|저장|공유/.test(rkPkSrc)) { rkQuoteDocRun(rkPk); return; }
     rkPanelRun(rkPk);
+    return;
+  }
+  /* v611b(#96837) — 메뉴 이름만 말해도(표준요금계산서 · 표준요금 · 요금계산서 · 요금표) 되묻지 않고 바로 연다 */
+  if (rkPk === 'calc' && /^(표준요금계산서|표준요금표?|요금계산서|요금표|계산서|요금계산)$/.test(String(rkPkSrc || '').replace(/[\s?!.,~]/g, ''))) {
+    awaiting = '';
+    rkPanelRun('calc');
     return;
   }
   if (rkPk && rkPanelBare(rkPkSrc)) { awaiting = ''; rkAskPanel(rkPk); return; }
@@ -60387,12 +60429,14 @@ var RK_PROMO_COST = [
   ['OpenAI API 선불 충전 (레키 AI·음성)', '$30 (약 4만 2천원)', '2026-12-09 · 카드 수동충전', '결제 완료 — 자동결제 없음'],
   ['솔라피 문자 발송 테스트', '45원 차감', '2026-12-15 · 무료 포인트 300원 중', '무료 포인트 사용 — 잔여 255원'],
   ['가비아 도메인 rekka24h.kr (1년)', '17,600원 (VAT 포함)', '2026-12-15 · 롯데 아멕스 9232', '결제 완료 (2026-12-15 · 롯데카드 9232)'],
-  ['서버·호스팅·DB (GitHub Pages · Cloudflare Worker/KV)', '0원', '무료 플랜 운영 중', '무료 한도 안에서 돌아가는 중'],
+  /* v611b(#96715) — Cloudflare Workers Paid 결제 완료(월 $5 정기결제) */
+  ['Cloudflare Workers Paid (월간 서버·KV 한도 해제)', '$5 / 월 (약 7,200원) · 정기결제 · 다음 결제일 2027-01-15', '2026-12-15 · 카카오뱅크 mastercard 5320', '결제 완료 (Purchase complete)'],
+  ['GitHub Pages (웹·홈화면 앱 호스팅)', '0원', '무료 플랜 운영 중', '무료 — 계속 0원'],
   ['입금(매출) 반영', '0원 — 앱에서는 아직 돈을 받지 않습니다', '—', '회원결재(렉카연대 장부)는 별도 장부에서 관리']
 ];
 var RK_PROMO_COST_WHY = [
   ['① OpenAI 충전금이 떨어질 때', '방문객 AI 상담·사진 판독이 늘면 선불 충전금이 빨리 준다 — 자동결제 없이 필요할 때 직접 충전'],
-  ['② Cloudflare 무료 한도를 넘을 때', '접속·KV 조회가 급증하면 유료 플랜(월 $5~)으로 올려야 한다'],
+  ['② Cloudflare 유료 플랜 — 매달 자동 결제', '서버·KV 한도를 풀어 두는 Workers Paid 월 $5(약 7,200원). 2026-12-15 결제 완료, 다음 결제일 2027-01-15, 카카오뱅크 mastercard 5320'],
   ['③ 문자를 실제로 보낼 때', '콜백·안내 문자는 건당 요금 — 보낸 만큼만 충전(무료 포인트 소진 후)'],
   ['④ 실시간 영상·결제창을 붙일 때', '실시간 영상처리·전용 서버(월 5만원~)와 PG 결제 수수료(건당 2~3%)가 붙는다']
 ];
@@ -60542,13 +60586,13 @@ function admPromoCostCardHtml() {
       + '<span class="st ' + (done ? 'ok' : (wait ? 'wait' : 'zero')) + '">' + admPromoEsc(c[3]) + '</span>'
       + '</div>';
   }
-  h += '<div class="admp-sum"><span class="free">실제 나간 돈 약 9만 5천원</span>'
-    + '<span>서버·DB 0원</span><span class="paid">앞으로 늘 수 있는 항목 4가지</span></div>';
+  h += '<div class="admp-sum"><span class="free">실제 나간 돈 약 10만 2천원 ($60 + 17,600원)</span>'
+    + '<span class="paid">서버 Cloudflare 월 $5 정기</span><span>웹 호스팅 GitHub Pages 0원</span></div>';
   h += '<p class="admp-why-t">앞으로 비용이 더 들어가는 이유</p><ul class="admp-why">';
   for (var j = 0; j < RK_PROMO_COST_WHY.length; j++) {
     h += '<li><b>' + admPromoEsc(RK_PROMO_COST_WHY[j][0]) + '</b>' + admPromoEsc(RK_PROMO_COST_WHY[j][1]) + '</li>';
   }
-  h += '</ul><p class="admp-note" style="margin-top:6px;">입금은 지금 <b>0원</b>입니다 — 앱은 무료로 열어 두고, 회원결재(렉카연대 장부)는 별도 장부에서 따로 관리합니다. 결제·충전은 모두 <b>사장님이 직접</b> 합니다(자동결제 없음).</p></div>';
+  h += '</ul><p class="admp-note" style="margin-top:6px;">입금은 지금 <b>0원</b>입니다 — 앱은 무료로 열어 두고, 회원결재(렉카연대 장부)는 별도 장부에서 따로 관리합니다. 결제·충전은 모두 <b>사장님이 직접</b> 합니다. OpenAI는 <b>수동 충전</b>(자동결제 없음), Cloudflare Workers Paid만 <b>월 정기결제</b>(다음 결제일 2027-01-15 · 카카오뱅크 mastercard 5320)입니다.</p></div>';
   return h;
 }
 function admPromoWhyCardHtml() {

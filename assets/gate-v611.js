@@ -69,13 +69,15 @@
   }
 
   /* ── ④ 전 화면 끝 문구 — 화면 아래 작은 안내줄까지 같은 문장으로 ─────── */
-  var FOOT_SEL = ['.rka-foot', '.rkm-foot', '#rk-apps .rka-foot'];
+  /* 화면 끝 '문구'만 바꾼다 — 단추가 들어 있는 하단 바(.rkm-foot 등)는 절대 건드리지 않는다 */
+  var FOOT_SEL = ['.rka-foot', '#rk-apps .rka-foot'];
   function paintFeet() {
     for (var i = 0; i < FOOT_SEL.length; i++) {
       var els = document.querySelectorAll(FOOT_SEL[i]);
       for (var j = 0; j < els.length; j++) {
         var e = els[j];
         if (e.getAttribute('data-sig') === '611') continue;
+        if (e.querySelector('button, a, input, video')) continue;   /* 단추·링크가 있으면 손대지 않는다 */
         e.setAttribute('data-sig', '611');
         e.textContent = SIG;
       }

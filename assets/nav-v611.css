@@ -1,0 +1,73 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v611b (#96742·#96773) — 시트를 대문 위로 · 따라다니는 알약과 겹치지 않게 · 뒤로가기 연동
+     · 기능 창(시트·모달)이 대문(#rk-gate, z 380) 아래로 깔려 조작이 막히던 문제를 고친다.
+     · [메뉴로][대문으로] 알약(#rkm-pill)이 떠 있을 때는 시트 아래에 그만큼 여백을 준다.
+   이모지 금지 — 그림문자 없이 도형/SVG 만.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 기능 시트는 언제나 대문 위(최상단) ───────────────────────────────── */
+#rkl-sheet,
+#cctv-sheet,
+#customer-reg-sheet,
+#partner-reg-sheet,
+#guide-sheet,
+#admin-sheet,
+#rk-now-sheet,
+#rk-fb-sheet,
+#rk-fleet-sheet,
+#group-loc-sheet,
+#shop-search-sheet,
+#rk-camguide-sheet,
+#txt-sheet,
+#loc-sheet,
+#install-sheet,
+#doc-pick-sheet,
+#voice-fix-sheet,
+#fold-view,
+#rk-vs,
+#wx-sheet,
+#rkd-doc,
+#rkd-tax,
+#rkd-card,
+#rkd-box {
+  z-index: 620 !important;
+}
+/* 그 위에 떠야 하는 작은 확인창 */
+#call-ask,
+#ton-ask,
+#rk-pin-ask,
+#rk-zoom-tip {
+  z-index: 700 !important;
+}
+
+/* ── ② 따라다니는 알약([메뉴로][대문으로])과 겹치지 않게 하단 여백 ──────── */
+body.rk-pill-on #rkl-sheet .rkl-card {
+  padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+}
+body.rk-pill-on #customer-reg-sheet .rg-card,
+body.rk-pill-on #partner-reg-sheet .rg-card,
+body.rk-pill-on #guide-sheet .rg-card,
+body.rk-pill-on #rk-now-sheet .rg-card,
+body.rk-pill-on #admin-sheet .rg-card,
+body.rk-pill-on #cctv-sheet .rg-card,
+body.rk-pill-on #rk-fleet-sheet .rg-card,
+body.rk-pill-on #group-loc-sheet .rg-card,
+body.rk-pill-on #shop-search-sheet .rg-card {
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+}
+/* 실시간 출동 위치 화면의 맨 아래 안내 글씨 */
+body.rk-pill-on #rkl-sheet .rkl-note,
+body.rk-pill-on #rkl-sheet .rkl-foot {
+  margin-bottom: 10px;
+}
+
+/* ── ③ 안내 화면 하단 [▷ 바로 실행]은 항상 보이게(스크롤과 무관하게 고정) ── */
+#rkm .rkm-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 12;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .82), #ffffff 42%);
+  box-shadow: 0 -8px 16px rgba(2, 24, 46, .08);
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+}
+#rkm .rkm-run[hidden] { display: inline-flex !important; }   /* 어떤 경우에도 숨기지 않는다 */
