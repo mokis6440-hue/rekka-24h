@@ -467,3 +467,10 @@
   .rkm-txt p.rkm-d { font-size: 12.4px; }
   .rkm-cbtn { padding: 0 8px; font-size: 11px; }
 }
+
+/* ── v613(#97635) — 안내 화면 '20개 메뉴 바로 가기' 칩이 아래 고정 [▷ 바로 실행] 띠에
+   가리지 않게 본문 끝 여백을 넉넉히 준다(스크롤 끝에서 모든 칩이 띠 위로 완전히 보인다). */
+#rkm .rkm-body { padding-bottom: calc(38px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 900px) {
+  #rkm .rkm-body { padding-bottom: 34px; }
+}

@@ -45,6 +45,7 @@
     tv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.6" y="7.2" width="18.8" height="12.6" rx="2.6"/><path d="M8 3.4 12 7.2 16 3.4"/></svg>',
     big: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9V5.6A1.6 1.6 0 0 1 5.6 4H9"/><path d="M20 15v3.4A1.6 1.6 0 0 1 18.4 20H15"/><path d="M20 9V5.6A1.6 1.6 0 0 0 18.4 4H15"/><path d="M4 15v3.4A1.6 1.6 0 0 0 5.6 20H9"/></svg>',
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    sh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4v3.4A1.6 1.6 0 0 1 7.4 9H4"/><path d="M15 20v-3.4A1.6 1.6 0 0 1 16.6 15H20"/><path d="M15 4v3.4A1.6 1.6 0 0 0 16.6 9H20"/><path d="M9 20v-3.4A1.6 1.6 0 0 0 7.4 15H4"/></svg>',
     siren: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 17v-3.6a6 6 0 0 1 12 0V17" fill="currentColor" fill-opacity=".18"/><path d="M3.4 20h17.2"/><path d="M12 3v1.6M4.6 6.4l1.2 1.2M19.4 6.4l-1.2 1.2"/></svg>',
     stop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="M8.6 12h6.8"/></svg>',
     snd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15.6 8.4a5 5 0 0 1 0 7.2"/><path d="M18.4 5.8a9 9 0 0 1 0 12.4"/></svg>',
@@ -233,7 +234,9 @@
     var v = $('rkt-v');
     if (v) v.addEventListener('ended', function () { nextPromo(); });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && S.open && !S.preempting) close();
+      if (e.key !== 'Escape' || !S.open || S.preempting) return;
+      if (S.big) { setBig(false); return; }   /* 확장 중 Esc 는 한 단계만 — 먼저 축소 */
+      close();
     }, true);
   }
 
@@ -401,8 +404,8 @@
     var box = $('rk-tv611');
     if (S.preempting) { /* 속보 재생 중이면 닫지 않는다 — 끝나면 저절로 돌아온다 */ return false; }
     S.open = false;
+    if (S.big) setBig(false);            /* 확장 상태면 먼저 원래 모니터 자리로 되돌린다(포털 복귀) */
     if (box) { box.hidden = true; box.classList.remove('on', 'big'); }
-    S.big = false;
     var g = gate();
     if (g) g.classList.remove('rk-tv-on');
     var fr = $('rkt-fr'); if (fr) { fr.hidden = true; fr.innerHTML = ''; }
@@ -421,11 +424,51 @@
   }
   function toggleBig() {
     if (!S.built) return;
-    S.big = !S.big;
+    setBig(!S.big);
+  }
+  /* v613 (#97485) — 확장하면 TV 판을 body 직속으로 옮긴다(포털).
+     .gt-stage 의 isolation 스택 컨텍스트에 갇히지 않아 환영 바·4채널·파형이
+     확장 화면 위로 뚫고 나오지 않는다. 축소하면 원래 모니터 자리로 되돌린다. */
+  function portal(on) {
+    var box = $('rk-tv611'), tk = $('rkt-tk');
+    if (box) {
+      if (on) {
+        if (!box.__home) box.__home = box.parentNode;
+        if (box.parentNode !== document.body) document.body.appendChild(box);
+      } else if (box.__home && box.parentNode !== box.__home) {
+        box.__home.appendChild(box);
+      }
+    }
+    if (tk) {
+      if (on) {
+        if (!tk.__home) tk.__home = tk.parentNode;
+        if (tk.parentNode !== document.body) document.body.appendChild(tk);
+      } else if (tk.__home && tk.parentNode !== tk.__home) {
+        tk.__home.appendChild(tk);
+      }
+    }
+  }
+  function paintBig(on) {
     var box = $('rk-tv611'), b = $('rkt-big');
-    if (box) box.classList.toggle('big', S.big);
-    if (b) b.setAttribute('aria-pressed', S.big ? 'true' : 'false');
-    try { document.documentElement.classList.toggle('rk-tv-big', S.big); } catch (e) {}
+    if (box) box.classList.toggle('big', !!on);
+    if (b) {
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-label', on ? 'TV 축소 — 원래 모니터 크기로' : 'TV 크게 보기 — 전체화면');
+      b.innerHTML = on ? SVG.sh : SVG.big;
+    }
+    try { document.documentElement.classList.toggle('rk-tv-big', !!on); } catch (e) {}
+  }
+  function setBig(on) {
+    on = !!on;
+    S.big = on;
+    if (on) {
+      portal(true);
+      paintBig(true);
+    } else {
+      paintBig(false);
+      portal(false);
+    }
+    return on;
   }
   function toggleSnd() {
     var on = !(muted() || !soundOn());
@@ -617,8 +660,8 @@
     if (back.open === false) {
       /* TV 를 열기 전(모니터 홍보영상) 상태였다면 TV 를 닫고 홍보영상 재생 */
       S.open = false;
-      var b2 = $('rk-tv611'); if (b2) { b2.hidden = true; b2.classList.remove('on', 'big'); }
-      S.big = false;
+      if (S.big) setBig(false);
+      var b2 = $('rk-tv611'); if (b2) { b2.hidden = true; b2.classList.remove('on'); }
       var g = gate(); if (g) g.classList.remove('rk-tv-on');
       try {
         var gv = $('gt-vid');
@@ -698,7 +741,9 @@
 
   /* ── 밖에 내주는 손잡이 ────────────────────────────────────────────── */
   window.rkTV611 = {
-    open: open, close: close, play: play, state: function () {
+    open: open, close: close, play: play, big: setBig,
+    shrink: function () { return S.big ? setBig(false) : false; },
+    state: function () {
       return {
         open: S.open, big: S.big, ch: S.ch, preempting: S.preempting,
         tickLeft: S.tickUntil ? Math.max(0, Math.round((S.tickUntil - Date.now()) / 1000)) : 0,

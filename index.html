@@ -2,6 +2,18 @@
 <html lang="ko" data-wide class="rk-firstpaint">
 <head>
 <!-- 렉카연대 24시 고객 앱 — v611 (2026-12-15)
+     · (v613) 사장님 실기기 제보 즉시 수정(#97485 · #97496 · #97499)
+       ① 대문 모니터 [확장] 버튼(전체화면)을 눌렀을 때 뒤의 환영 바·4채널·파형이 확장 화면 위로 뚫고 나와
+          겹치던 버그: 원인은 TV 판이 .gt-stage(isolation: isolate = 자체 스택 컨텍스트) 안에 있어
+          z 9000 이 그 안에서만 유효했던 것. 확장할 때 TV 판을 body 직속으로 옮겨(포털)
+          화면 맨 위(z 960)에 고정하고, 축소하면 원래 모니터 자리로 되돌린다.
+          상단 [축소](글자 병기)·[닫기] 유지, 폰 < 뒤로가기는 확장 중이면 '축소'부터 한 단계씩.
+       ② 4개 멀티화면(01~04) 배율 어긋남: v609 의 `flex: 0 1 auto · aspect-ratio 16/9` 가
+          세로 여유가 줄면 영상칸을 납작하게 눌러(393×700 에서 높이 29.6px) 비율이 깨졌다.
+          v605 기준으로 되돌려 4채널이 남은 세로를 flex 로 나눠 갖고(2행 꽉 채움),
+          영상은 잘리지 않게 contain, 제목 띠는 고정 높이로 잘림 없게 했다.
+       ③ 메인 모니터는 16:9 높이 고정(flex: 0 0 auto) — TV 채널 바가 열려도 높이가 변하지 않아
+          아래 4채널을 밀어내지 않는다. 서비스워커 캐시 rekka-24h-v622.
      · (v612) 사장님 지시 — ① 12 실시간 출동 위치(#rkl-sheet) 정리: 상단 [< 대문으로] 알약 제거(제목+✕만),
        대문 직통 실행이면 하단 [메뉴로][대문으로] 알약 숨김(전체 메뉴에서 들어온 경우만 [← 전체 메뉴로]).
        ② 고르기 카드 안에 미니 위치 지도 + 내 GPS 위치 핀·지역/좌표(권한 없으면 [내 위치 불러오기] + 기본 지도)
@@ -130,7 +142,7 @@
        — 레키 톡 터치 = 땡구르르 굴러 간지러워("히히, 간지러워요!") → 그대로 음성 대화방 직통("네! 말씀하세요").
        — 중단 20채널 TV(5장 × 4칸): 좌·우 유리 화살표(살랑 넘김)·스와이프·PC 드래그·←→ 키. 채널 카드는 제목·설명을 화면 안 하단에.
        — rkDispatchBus: 말·글로 물은 결과를 관련 채널에 동시 나열(요금→경로·계산서·구난동의서·내비 / 음악→라디오·유튜브·네이버 / 막힘·날씨→CCTV·교통·기상 등 17주제) + 전화번호는 전용 발신 버튼으로 꺼내 보여 준다.
-       — 하단: 이젠 말로 다 합니다 — 살아 움직이는 음성 파장(이퀄라이저) + 시그니처 3버튼 [4채널 멀티뷰]·[레키 홈]·[뒤로가기]. 모바일·PC 모두 터치·음성.
+       — 하단: 이젠 말로 다 합니다 — 살아 움직이는 음성 파장(이퀄라이저) + 시그니처 3버튼 [4채널 멀티×20]·[플랫폼 홈]·[뒤로가기]. 모바일·PC 모두 터치·음성.
      · (v604) 14번 채널(#vs-tv-bill) 제보 수정: [← 분할로 복귀]가 [등록 확인]·[저장] 왼쪽을 던 겹침(placeRet 버튼 줄 위 배치) · 확대 칸 아래 여백 92px 확보로 스크롤 맨 아래 [저장] 터치 가능 · "저장/저장해 줘/등록 확정" 음성 직통 명령 추가.
      · (v603) 목인수 님 지시(#90169·#90174·#90286·#90291·#90303·#90308·#90317·#90337·#86883~#86927)
        — 일반 고객·타사 기사도 쓰는 [만능 문서 만들기]: 표준요금계산서·구난동의서·사고·출동 확인서를
@@ -17009,7 +17021,7 @@
   }
 </style>
 <noscript><style>body.booting #rk-boot-veil { display: none !important; } html.rk-firstpaint .page { visibility: visible !important; }</style></noscript>
-<link rel="stylesheet" href="assets/gate-v604.css?v=606">
+<link rel="stylesheet" href="assets/gate-v604.css?v=613">
 <script src="assets/gate-v604.js?v=611" defer></script>
 <!-- v608 — 전체 메뉴 · 레키 표정/동작 공통 모션 · 대문 세로 잠금 -->
 <link rel="stylesheet" href="assets/rk-mood-v608.css?v=608">
@@ -17030,23 +17042,23 @@
 <!-- v610(#95414·#95482) — 20개 메뉴 「안내 영상 + 글 설명 + 바로 실행」 전용 화면
      대문 20타일(1~20)·[전체 메뉴] 20칸 어느 것을 눌러도 옛 화면으로 튕기지 않고
      위 TV(assets/guide-videos/01~20.mp4) · 가운데 글 설명 · 아래 [▶ 바로 실행]이 열린다. -->
-<link rel="stylesheet" href="assets/menu-v610.css?v=610">
+<link rel="stylesheet" href="assets/menu-v610.css?v=613">
 <script src="assets/menu-v610.js?v=610" defer></script>
 <!-- v611(#95864·#95909·#95929·#96212·#96236) — 대문 메인 모니터 실시간 TV + 긴급 제보 1순위 끼어들기
      + 3분(180초) 하단 속보 자막 · 사고제보 2탭(공지·AI 분석·현장 댓글) · 긴급 비상콜 통합
      · 관리자 [영상·속보] 탭(영상 순환 보드 · 속보 내리기) · 환영 바 배지·화살표 여백·공식 문구 -->
-<link rel="stylesheet" href="assets/gate-tv-v611.css?v=611">
+<link rel="stylesheet" href="assets/gate-tv-v611.css?v=613">
 <link rel="stylesheet" href="assets/gate-v611.css?v=611">
 <link rel="stylesheet" href="assets/report-v611.css?v=611">
 <link rel="stylesheet" href="assets/admin-v611.css?v=611">
 <!-- v611b(#96742·#96773) — 기능 창을 대문 위로 · 알약과 겹침 여백 · 폰 < 뒤로가기 한 단계씩 -->
 
-<link rel="stylesheet" href="assets/nav-v611.css?v=612">
+<link rel="stylesheet" href="assets/nav-v611.css?v=613">
 <script src="assets/gate-v611.js?v=611" defer></script>
-<script src="assets/gate-tv-v611.js?v=611" defer></script>
+<script src="assets/gate-tv-v611.js?v=613" defer></script>
 <script src="assets/report-v611.js?v=611" defer></script>
 <script src="assets/admin-v611.js?v=611" defer></script>
-<script src="assets/nav-v611.js?v=612" defer></script>
+<script src="assets/nav-v611.js?v=613" defer></script>
 
 <style id="rk-v605-css">
   /* ══ v605 ① 관리자 [홍보·도메인] 현황판 — 업체명·성격·연락처·비용·상태 ══ */
@@ -90641,7 +90653,14 @@ if (typeof _tipSend === 'function') {
     100% { transform: scale(3); opacity: 0; }
   }
   /* ══ ③ 흰 자막 카드 머리줄 — [레키] 배지 먼저, 그 바로 뒤에 [● 안내 펼치기] ══ */
-  #rk-vs .vs-ans > li.vs-ans-head { justify-content: flex-end !important; position: sticky; top: -13px; z-index: 3; background-image: linear-gradient(180deg,#fff 72%, rgba(255,255,255,0)); padding: 2px 0 4px; }
+  /* v613(#97635) — 배지 줄([레키]·[● 안내 펼치기])이 답변 첫 줄을 덮던 문제.
+     원인: sticky 머리줄의 바탕이 아래로 갈수록 투명해지는 그라데이션이라, 카드가 스크롤되면
+           글씨가 배지 뒤로 비쳐 겹쳐 보였다.
+     고침: 카드와 같은 흰 바탕(불투명)으로 바꿔 배지 줄 아래로 지나가는 글씨를 가리고,
+           머리줄 아래 여백을 줘 첫 줄이 배지에 붙지 않게 한다. */
+  #rk-vs .vs-ans > li.vs-ans-head { justify-content: flex-end !important; position: sticky; top: -13px; z-index: 3;
+    background-image: none !important; background-color: #fff !important;
+    padding: 4px 0 7px !important; margin-bottom: 2px !important; }
   #rk-vs .vs-ans-head .vs-ans-badge { order: -1; margin-left: 0 !important; }
   #rk-vs .vs-ans-head .vs-hifold { order: 0; margin-left: 0 !important; }
   #rk-vs .vs-ans-head .rktog-chip { white-space: nowrap; }

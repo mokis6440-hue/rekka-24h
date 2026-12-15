@@ -84,3 +84,12 @@ body.dsp-open #rk-gate-back {
   pointer-events: none !important;
   visibility: hidden !important;
 }
+
+/* ── v613(#97635) — 레키 상담(#rk-vs)이 열려 있으면 [메뉴로][대문으로] 알약이
+   상담 화면 맨 아래 3버튼(#rk-vs-nav: 4채널·홈·뒤로)을 덮지 않게 그 위로 올린다. */
+body.vs-open #rkm-pill {
+  bottom: calc(98px + env(safe-area-inset-bottom, 0px));
+}
+@media (max-width: 359px) {
+  body.vs-open #rkm-pill { bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
+}

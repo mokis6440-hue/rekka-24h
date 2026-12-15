@@ -967,3 +967,70 @@ body.rk-gate-on { overflow: hidden !important; }
 
 /* v606 — 피드백 창(z 430) 위로 열쇠 입력창이 올라오게 */
 .gt-lock { z-index: 460; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v613 (#97485 · #97496 · #97499) — 사장님 실기기 제보 두 가지를 v605 기준으로 되돌린다
+   · 제보 1 : TV 바가 열리거나 화면이 조금만 짧아도 4개 멀티화면(01~04)의 배율이
+              어긋나고 카드 아래가 비어 보인다.
+     원인   : v609 에서 카드 영상칸을 `flex: 0 1 auto; aspect-ratio: 16/9` 로 되돌려
+              세로 여유가 줄면 aspect-ratio 높이가 flex 로 눌려 16:9 칸이 납작하게
+              찌그러졌다(393×700 에서 영상칸 높이 29.6px · 360×640 에서 8.9px).
+              412×915 에서는 반대로 카드가 줄보다 작아 아래가 비었다.
+     고침   : v605 기준 — 4채널이 남은 세로를 flex 로 나눠 갖고(카드가 늘 2행을 꽉 채움)
+              영상은 잘리지 않게 contain, 제목 띠는 고정 높이로 잘림 없게 유지.
+   · 제보 2 : 메인 모니터(16:9) 높이가 TV 바가 열릴 때 불어나면 안 된다.
+     고침   : 모니터와 화면칸을 flex 로 줄어들지 않게(flex: 0 0 auto) 못 박아
+              어떤 상태에서도 16:9 높이가 변하지 않는다(TV 판은 absolute 로 그 위에 뜬다).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 메인 모니터 16:9 고정 — TV 판이 열려도 높이가 변하지 않는다 ───────── */
+#rk-gate .gt-stage { flex: 0 0 auto; }
+#rk-gate .gt-scr { flex: 0 0 auto; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+
+/* ── ② 폰(≤859px) — 4채널 2행이 남은 세로를 꽉 채운다(v605 기준) ────────── */
+@media (max-width: 859px) {
+  #rk-gate .gt-wrap { gap: 6px; }
+  #rk-gate .gt-body { display: flex; flex-direction: column; gap: 6px; min-height: 0; flex: 1 0 auto; }
+  #rk-gate .gt-top { flex: 0 0 auto; }
+  /* flex-shrink 0 — 화면이 아주 짧아도 카드를 납작하게 찌그러뜨리지 않고 대문이 살짝 스크롤된다 */
+  #rk-gate .gt-wall { flex: 1 0 auto; min-height: 242px; }
+  #rk-gate .gt-pages { flex: 1 1 auto; min-height: 0; align-items: stretch; }
+  #rk-gate .gt-page {
+    height: auto;
+    align-self: stretch;
+    grid-template-rows: repeat(2, minmax(104px, 1fr));
+    align-content: stretch;
+  }
+  #rk-gate .gt-ch { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
+  #rk-gate .gt-ch-scr {
+    flex: 1 1 auto;
+    aspect-ratio: auto;
+    height: auto;
+    min-height: 0;
+  }
+  /* 안내영상(16:9)은 좌우가 잘리지 않게 통째로 — 칸이 커지면 남는 자리는 화면색으로 채운다 */
+  #rk-gate .gt-ch-scr video, #rk-gate .gt-ch-scr img { object-fit: contain; object-position: center center; }
+  #rk-gate .gt-ch-tx { flex: 0 0 auto; }
+}
+
+/* ── v613 — 하단 가운데 버튼: [원형 로고 + 레키] 플랫폼 홈 (사장님 확정) ──────
+   · 전에는 동그란 로고 하나 + 「레키 홈」 이었다.
+   · 지금은 공식 원형 로고와 레키 캐릭터를 나란히 두고 문구를 「플랫폼 홈」으로 바꿨다.
+     두 아이콘과 글씨가 겹치거나 줄바꿈되지 않게 한 줄 고정(nowrap). */
+.gt-btn.gt-b2 { white-space: nowrap; }
+.gt-btn .gt-btn-ic.gt-ic-2 { gap: 4px; height: 23px; }
+.gt-btn .gt-btn-ic.gt-ic-2 .gt-ic-logo {
+  width: 18px; height: 18px; border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, .45), 0 1px 3px rgba(2, 84, 140, .2);
+  object-fit: contain;
+}
+.gt-btn .gt-btn-ic.gt-ic-2 .gt-ic-rk {
+  width: 23px; height: 23px; border-radius: 0;
+  object-fit: contain; object-position: center bottom;
+  filter: drop-shadow(0 1px 2px rgba(2, 40, 90, .22));
+}
+@media (max-width: 359px) {
+  .gt-btn .gt-btn-ic.gt-ic-2 { gap: 2px; }
+  .gt-btn .gt-btn-ic.gt-ic-2 .gt-ic-logo { width: 15px; height: 15px; }
+  .gt-btn .gt-btn-ic.gt-ic-2 .gt-ic-rk { width: 19px; height: 19px; }
+}

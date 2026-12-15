@@ -28,7 +28,15 @@
   /* ── ① 뒤로가기 한 단계씩 — 위에서부터 차례로 닫는다 ─────────────────── */
   function closeReport() { try { if (window.rkReportClose) window.rkReportClose(); } catch (e) {} }
   function closeSos() { try { if (window.rkEmergencyClose) window.rkEmergencyClose(); } catch (e) {} }
-  function closeTV() { try { if (window.rkTV611) window.rkTV611.close(); } catch (e) {} }
+  /* v613 — 확장(전체화면) 상태에서 폰 < 는 한 단계만: 먼저 [축소], 그다음에 [닫기] */
+  function closeTV() {
+    try {
+      if (!window.rkTV611) return;
+      var st = window.rkTV611.state ? window.rkTV611.state() : null;
+      if (st && st.big && window.rkTV611.shrink) { window.rkTV611.shrink(); return; }
+      window.rkTV611.close();
+    } catch (e) {}
+  }
   function hideSheet(id, bodyCls) {
     var e = $(id);
     if (e) e.hidden = true;

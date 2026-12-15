@@ -413,8 +413,11 @@
     btns.innerHTML =
       '<button type="button" class="gt-btn gt-b1" id="gt-b-multi" aria-label="4채널 멀티×20 — 앱의 4분할 TV 열기">'
         + '<span class="gt-btn-ic">' + SVG.grid + '</span>4채널 멀티×20</button>'
-      + '<button type="button" class="gt-btn gt-b2" id="gt-b-home" aria-label="레키 홈 레키 호출 — 대문으로 돌아와 레키 음성 호출">'
-        + '<span class="gt-btn-ic"><img src="assets/logo-orb.png" width="22" height="22" alt="" decoding="async"></span>레키 홈</button>'
+      + '<button type="button" class="gt-btn gt-b2" id="gt-b-home" aria-label="플랫폼 홈 — 렉카연대 대문으로 돌아와 레키 음성 호출">'
+        + '<span class="gt-btn-ic gt-ic-2">'
+        + '<img class="gt-ic-logo" src="assets/logo-orb.png" width="18" height="18" alt="" decoding="async">'
+        + '<img class="gt-ic-rk" src="assets/rekki-mascot.png" width="22" height="22" alt="" decoding="async">'
+        + '</span>플랫폼 홈</button>'
       + '<button type="button" class="gt-btn gt-b3" id="gt-b-back" aria-label="뒤로가기">'
         + '<span class="gt-btn-ic">' + SVG.back + '</span>뒤로가기</button>';
     bar.appendChild(btns);
