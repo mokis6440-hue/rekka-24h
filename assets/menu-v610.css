@@ -1,0 +1,404 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v610 — 20개 메뉴 「안내 영상 + 글 설명 + 바로 실행」 전용 화면
+   · 대문 20타일(1~20)과 [전체 메뉴] 20칸 어느 것을 눌러도 이 화면이 열린다.
+   · 위: 그 메뉴의 assets/guide-videos/01~20.mp4 (TV 모니터 · 소리/다시보기)
+     가운데: 글로 읽는 설명(무엇인지 · 어떻게 쓰는지 · 세 단계)
+     아래: [▶ 바로 실행] — 그 메뉴의 실제 기능이 그 자리에서 열린다.
+   · 화면 위 z-index 는 2600(대문 380 · 기능 창 118~320 보다 위),
+     관리자 잠금 팝업(z 2147483300)보다는 아래라 잠금 팝업이 늘 위에 뜬다.
+   · 이모지 금지 규칙 — 그림문자 없이 앱의 SVG 아이콘(#rk-ico-sprite)만 쓴다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+#rkm {
+  position: fixed;
+  inset: 0;
+  z-index: 2600;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background-color: #eef6ff;
+  background-image:
+    radial-gradient(120% 55% at 50% -10%, #ffffff 0%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(180deg, #f2f9ff 0%, #e8f2fc 52%, #f5f9fe 100%);
+  color: #0b2540;
+  font-family: Pretendard, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+#rkm[hidden] { display: none !important; }
+
+/* ── 위 고정 띠 ───────────────────────────────────────────────────────── */
+.rkm-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  background: rgba(255, 255, 255, .94);
+  border-bottom: 1px solid #dbeafe;
+  box-shadow: 0 1px 0 rgba(2, 132, 199, .05);
+}
+.rkm-back, .rkm-gate {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid #bae6fd;
+  background: #f0f9ff;
+  color: #0369a1;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: -.2px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.rkm-back:active, .rkm-gate:active { transform: scale(.97); background: #e0f2fe; }
+.rkm-back svg, .rkm-gate svg { width: 13px; height: 13px; }
+.rkm-ttl {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: -.35px;
+  color: #0c4a6e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rkm-no-i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 18px;
+  margin-right: 5px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background-image: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0;
+  vertical-align: 1px;
+}
+
+/* ── 가운데(스크롤) ──────────────────────────────────────────────────── */
+.rkm-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 11px 16px;
+  box-sizing: border-box;
+}
+
+/* TV 모니터 */
+.rkm-tv {
+  position: relative;
+  flex: 0 0 auto;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #04121f;
+  border: 1px solid #0b3a57;
+  box-shadow: 0 10px 24px rgba(2, 32, 56, .18);
+}
+.rkm-tv video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #04121f;
+}
+.rkm-prog {
+  height: 3px;
+  background: #0b3a57;
+  overflow: hidden;
+}
+.rkm-prog i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background-image: linear-gradient(90deg, #38bdf8, #0ea5e9);
+  transition: width .18s linear;
+}
+.rkm-tv-ctl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  background: #07243a;
+  border-top: 1px solid #0b3a57;
+}
+.rkm-tv-ctl .rkm-hint {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #7dd3fc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rkm-cbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 29px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid #1e5f86;
+  background: #0e3450;
+  color: #cbeafe;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: -.2px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.rkm-cbtn:active { transform: scale(.97); }
+.rkm-cbtn svg { width: 12px; height: 12px; }
+.rkm-cbtn.on { background: #0e7490; border-color: #22d3ee; color: #ecfeff; }
+/* 영상이 아직 없는 메뉴(라디오) — 같은 자리에 아이콘 카드 */
+.rkm-still {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-image: linear-gradient(135deg, #07243a, #0b3a57 60%, #0e4a6b);
+  color: #bae6fd;
+  text-align: center;
+  padding: 0 18px;
+  box-sizing: border-box;
+}
+.rkm-still svg { width: 40px; height: 40px; color: #38bdf8; }
+.rkm-still b { font-size: 15px; font-weight: 900; color: #e0f2fe; letter-spacing: -.3px; }
+.rkm-still span { font-size: 11.5px; font-weight: 800; color: #7dd3fc; line-height: 1.5; word-break: keep-all; }
+
+/* 글 설명 카드 */
+.rkm-txt {
+  flex: 1 1 auto;
+  background: #fff;
+  border: 1px solid #dbeafe;
+  border-radius: 16px;
+  padding: 13px 14px 14px;
+  box-shadow: 0 6px 16px rgba(2, 82, 140, .06);
+}
+.rkm-txt h2 {
+  margin: 0 0 3px;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -.55px;
+  color: #0c4a6e;
+  line-height: 1.34;
+  word-break: keep-all;
+}
+.rkm-txt .rkm-ss {
+  display: block;
+  margin: 0 0 9px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #0284c7;
+  letter-spacing: -.2px;
+}
+.rkm-txt p.rkm-d {
+  margin: 0 0 11px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.66;
+  color: #1e3a52;
+  word-break: keep-all;
+}
+.rkm-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px dashed #dbeafe;
+  padding-top: 10px;
+}
+.rkm-steps li {
+  display: flex;
+  gap: 7px;
+  font-size: 12.4px;
+  font-weight: 800;
+  line-height: 1.55;
+  color: #17547a;
+  word-break: keep-all;
+}
+.rkm-steps li i {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background-image: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 900;
+  font-style: normal;
+}
+.rkm-note {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  font-size: 11.8px;
+  font-weight: 800;
+  line-height: 1.55;
+  color: #0c4a6e;
+  word-break: keep-all;
+}
+.rkm-note svg { flex: 0 0 auto; width: 13px; height: 13px; margin-top: 2px; color: #0284c7; }
+
+/* ── 아래 고정 실행 띠 ────────────────────────────────────────────────── */
+.rkm-foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: rgba(255, 255, 255, .97);
+  border-top: 1px solid #dbeafe;
+  box-shadow: 0 -6px 18px rgba(2, 82, 140, .07);
+}
+.rkm-run {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 52px;
+  border-radius: 15px;
+  border: none;
+  background-image: linear-gradient(135deg, #0ea5e9, #0369a1);
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -.4px;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(3, 105, 161, .3);
+}
+.rkm-run:active { transform: scale(.985); box-shadow: 0 3px 10px rgba(3, 105, 161, .3); }
+.rkm-run svg { width: 17px; height: 17px; }
+.rkm-tel2 {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  border: 1px solid #bae6fd;
+  background: #f0f9ff;
+  color: #0369a1;
+  text-decoration: none;
+  font-size: 10.5px;
+  font-weight: 900;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.rkm-tel2 svg { width: 17px; height: 17px; }
+.rkm-tel2:active { background: #e0f2fe; }
+
+/* ── 실행 뒤 따라다니는 복귀 알약 ─────────────────────────────────────── */
+#rkm-pill {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 2650;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(6, 38, 60, .9);
+  border: 1px solid rgba(125, 211, 252, .45);
+  box-shadow: 0 10px 24px rgba(2, 24, 44, .3);
+  backdrop-filter: blur(6px);
+}
+#rkm-pill[hidden] { display: none !important; }
+#rkm-pill button, #rkm-pill a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, .12);
+  color: #e0f2fe;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: -.2px;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#rkm-pill button.on { background-image: linear-gradient(135deg, #0ea5e9, #0369a1); color: #fff; }
+#rkm-pill svg { width: 13px; height: 13px; }
+
+/* ── 넓은 화면(PC·TV) — 영상 왼쪽 · 글 오른쪽 ────────────────────────── */
+@media (min-width: 900px) {
+  .rkm-bar { padding: 11px 18px; }
+  .rkm-ttl { font-size: 15px; }
+  .rkm-back, .rkm-gate { height: 36px; font-size: 13.5px; padding: 0 15px; }
+  .rkm-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+    align-items: start;
+    align-content: center;
+    gap: 16px;
+    padding: 16px 18px 22px;
+    max-width: 1280px;
+  }
+  .rkm-tv { grid-column: 1; grid-row: 1 / span 2; }
+  .rkm-txt { grid-column: 2; grid-row: 1; padding: 18px 20px 20px; }
+  .rkm-txt h2 { font-size: 22px; }
+  .rkm-txt .rkm-ss { font-size: 13.5px; margin-bottom: 12px; }
+  .rkm-txt p.rkm-d { font-size: 14.5px; line-height: 1.72; }
+  .rkm-steps li { font-size: 13.5px; }
+  .rkm-note { font-size: 12.5px; }
+  .rkm-foot { padding: 12px 18px calc(13px + env(safe-area-inset-bottom, 0px)); }
+  .rkm-foot .rkm-run { height: 56px; font-size: 17.5px; max-width: 720px; margin: 0 auto; }
+  .rkm-foot .rkm-tel2 { height: 56px; width: 76px; }
+}
+@media (min-width: 1500px) {
+  .rkm-body { max-width: 1560px; }
+  .rkm-txt h2 { font-size: 25px; }
+  .rkm-txt p.rkm-d { font-size: 15.5px; }
+  .rkm-steps li { font-size: 14.5px; }
+}
+@media (max-width: 359px) {
+  .rkm-txt h2 { font-size: 15.5px; }
+  .rkm-txt p.rkm-d { font-size: 12.4px; }
+  .rkm-cbtn { padding: 0 8px; font-size: 11px; }
+}
