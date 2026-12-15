@@ -1379,6 +1379,7 @@
       + '<form class="vt-inp" onsubmit="return rkVtSend(event)"><input id="vt-in" placeholder="글로 적어도 됩니다" autocomplete="off" aria-label="레키에게 글로 말하기"><button type="submit">보내기</button></form>';
     box.appendChild(talk);
     box.classList.add('vs-split');
+    try { document.body.classList.add('vs-split-on'); } catch (eB) {}
     var wave = $('vt-wave');
     if (wave) {
       var h = '';
@@ -1534,6 +1535,8 @@
 
     duoSwipeBind();
     vsSplit();
+    ensureWipe();
+    iaStart();
     hooks();
     deepLink();
     try {
@@ -1548,7 +1551,126 @@
       if (!micEl) return;
       var hide = (vs && !vs.hidden);
       micEl.style.display = hide ? 'none' : '';
+      try { document.body.classList.toggle('vs-split-on', !!(vs && !vs.hidden && vs.classList.contains('vs-split'))); } catch (eB2) {}
     }, 1200);
+  }
+
+  /* ── v614 — 아무 말 없이 레키만 봐도 심심하지 않게: 4~7초마다 자율 모션 ── */
+  var IA_ACTS = ['stretch', 'look', 'wink', 'yawn', 'mouth', 'hook', 'wave', 'blink', 'talk', 'wow', 'handstand', 'giggle', 'wheel'];
+  var IA_TALK = ['오늘도 안전운전 하세요!', '필요하면 언제든 불러 주세요.', '비 오면 앞유리 꼭 닦으세요.', '졸리면 쉬었다 가세요!',
+    '긴급출동은 1599-4984.', '저는 여기서 기다리고 있을게요.', '날씨가 자주 바뀌네요.', '궁금한 건 말로 물어보세요!'];
+  function iaRun() {
+    var vs = $('rk-vs');
+    var hero = vs && vs.querySelector('#rk-vs .vs-hero, .vs-hero');
+    if (!hero || !vs || vs.hidden) return;
+    var h = new Date().getHours();
+    var pool = IA_ACTS.slice();
+    if (h >= 22 || h < 6) pool = pool.concat(['yawn', 'yawn', 'stretch', 'wink']);
+    var act = pool[Math.floor(Math.random() * pool.length)];
+    for (var i = 0; i < IA_ACTS.length; i++) hero.classList.remove('ia-' + IA_ACTS[i]);
+    void hero.offsetWidth;
+    hero.classList.add('ia-' + act);
+    try { if (window.rkMoodAct) window.rkMoodAct(act); } catch (e) {}
+    setTimeout(function () { try { hero.classList.remove('ia-' + act); } catch (e) {} }, 2200);
+    if (act === 'talk') {
+      var bub = vs.querySelector('.vs-ia-bub');
+      if (!bub) {
+        bub = document.createElement('span');
+        bub.className = 'vs-ia-bub';
+        hero.appendChild(bub);
+      }
+      bub.textContent = IA_TALK[Math.floor(Math.random() * IA_TALK.length)];
+      bub.classList.add('on');
+      setTimeout(function () { try { bub.classList.remove('on'); } catch (e) {} }, 3200);
+    }
+  }
+  /* 레키를 톡 치면 장난 반응 — 경광등·몸통·바퀴 */
+  function iaTouchBind() {
+    var hero = document.querySelector('#rk-vs .vs-hero');
+    if (!hero || hero._iaTouch) return;
+    hero._iaTouch = 1;
+    hero.addEventListener('pointerup', function (ev) {
+      var t = ev.target || {};
+      var kind = (t.closest && t.closest('.vs-hero-lamp')) ? 'lamp'
+        : (t.closest && t.closest('.vs-hands, .vs-hero-in')) ? 'wheel' : 'body';
+      var pick = kind === 'lamp' ? ['blink', 'wow'] : kind === 'wheel' ? ['wheel', 'handstand'] : ['giggle', 'wow', 'wink'];
+      var act = pick[Math.floor(Math.random() * pick.length)];
+      var vs = $('rk-vs');
+      if (!vs) return;
+      for (var i = 0; i < IA_ACTS.length; i++) hero.classList.remove('ia-' + IA_ACTS[i]);
+      void hero.offsetWidth;
+      hero.classList.add('ia-' + act);
+      setTimeout(function () { try { hero.classList.remove('ia-' + act); } catch (e) {} }, 2300);
+      var bub = vs.querySelector('.vs-ia-bub');
+      if (!bub) { bub = document.createElement('span'); bub.className = 'vs-ia-bub'; hero.appendChild(bub); }
+      bub.textContent = kind === 'lamp' ? '비상등 켰어요! 🚨' : kind === 'wheel' ? '바퀴 굴러갑니다~' : '간지러워요! ㅎㅎ';
+      bub.classList.add('on');
+      setTimeout(function () { try { bub.classList.remove('on'); } catch (e) {} }, 2600);
+    }, { passive: true });
+  }
+
+  function iaStart() {
+    setTimeout(iaTouchBind, 1200);
+    if (S.iaTimer) return;
+    function tick() {
+      var vs = $('rk-vs');
+      var st = vs ? (vs.getAttribute('data-st') || 'idle') : 'idle';
+      if (vs && !vs.hidden && st === 'idle') iaRun();
+      S.iaTimer = setTimeout(tick, 4000 + Math.floor(Math.random() * 3000));
+    }
+    S.iaTimer = setTimeout(tick, 4500);
+  }
+
+  function ensureWipe() {
+    var hero = document.querySelector('#rk-vs .vs-hero');
+    if (!hero) return;
+    if (!hero.querySelector('.vs-wipe')) {
+      var w = document.createElement('span');
+      w.className = 'vs-wipe';
+      w.setAttribute('aria-hidden', 'true');
+      w.innerHTML = '<i></i><b>💧</b>';
+      hero.appendChild(w);
+    }
+    if (!hero.querySelector('.vs-scarf-tie')) {
+      var sc = document.createElement('span');
+      sc.className = 'vs-scarf-tie';
+      sc.setAttribute('aria-hidden', 'true');
+      sc.innerHTML = '<i></i><b>🧣</b>';
+      hero.appendChild(sc);
+    }
+    if (!hero.querySelector('.vs-breath')) {
+      var br = document.createElement('span');
+      br.className = 'vs-breath';
+      br.setAttribute('aria-hidden', 'true');
+      br.innerHTML = '<i></i><i></i><i></i>';
+      hero.appendChild(br);
+    }
+    if (!hero.querySelector('.vs-sweat')) {
+      var sw = document.createElement('span');
+      sw.className = 'vs-sweat';
+      sw.setAttribute('aria-hidden', 'true');
+      sw.innerHTML = '<i></i><i></i><i></i>';
+      hero.appendChild(sw);
+      var fn = document.createElement('span');
+      fn.className = 'vs-fan';
+      fn.setAttribute('aria-hidden', 'true');
+      fn.innerHTML = '<i></i>';
+      hero.appendChild(fn);
+    }
+    /* 추운 날(체감 5℃ 이하) 표시 — 앱이 보여 주는 기온 글자를 읽어 data-cold 를 켠다 */
+    if (!S.coldTimer) {
+      S.coldTimer = setInterval(function () {
+        var box = $('rk-vs');
+        if (!box) return;
+        var cold = 0, hot = 0;
+        try {
+          var t = String(document.body.innerText || '').match(/(-?\d{1,2})\s*℃/);
+          if (t) { var n = parseInt(t[1], 10); if (isFinite(n)) { cold = n <= 5 ? 1 : 0; hot = n >= 28 ? 1 : 0; } }
+        } catch (e) {}
+        if (box.getAttribute('data-cold') !== (cold ? '1' : '0')) box.setAttribute('data-cold', cold ? '1' : '0');
+        if (box.getAttribute('data-hot') !== (hot ? '1' : '0')) box.setAttribute('data-hot', hot ? '1' : '0');
+      }, 4000);
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

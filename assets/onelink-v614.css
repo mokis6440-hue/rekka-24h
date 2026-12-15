@@ -335,3 +335,163 @@ body.rk-tv-big #rk-gate .gt-page,
   align-content: stretch !important;
 }
 html.rk-tv-big #rk-gate .gt-ch, body.rk-tv-big #rk-gate .gt-ch { min-width: 0 !important; min-height: 0 !important; }
+
+/* ── v614 — 레키 상담 창이 2분할일 때 [메뉴로][대문으로] 알약이 입력칸을 덮지 않게 ── */
+@media (max-width: 899px) {
+  body.vs-split-on #rkm-pill { bottom: calc(42vh + 10px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+@media (min-width: 900px) {
+  body.vs-split-on #rkm-pill { display: none !important; }
+}
+
+/* ── v614 — 비 오는 날 레키 앞유리 닦기(와이퍼) 모션 ─────────────────────── */
+.vs-wipe {
+  position: absolute; left: 6%; top: 22%; width: 88%; height: 52%;
+  pointer-events: none; z-index: 6; opacity: 0; display: none;
+}
+#rk-vs[data-wx="rain"] .vs-wipe, #rk-vs[data-wx="snow"] .vs-wipe { display: block; }
+#rk-vs[data-wx="rain"] .vs-wipe { animation: rkWipeShow 4.4s infinite; }
+#rk-vs[data-wx="snow"] .vs-wipe { animation: rkWipeShow 5.6s infinite; }
+.vs-wipe i {
+  position: absolute; left: 4%; bottom: 4%; width: 92%; height: 7px; border-radius: 999px;
+  background-image: linear-gradient(90deg, rgba(15,23,42,0), rgba(15,23,42,.55) 18%, rgba(15,23,42,.75) 50%, rgba(15,23,42,.55) 82%, rgba(15,23,42,0));
+  box-shadow: 0 2px 6px rgba(15,23,42,.28);
+  transform-origin: 6% 50%; transform: rotate(-58deg) scaleX(.2);
+}
+#rk-vs[data-wx="rain"] .vs-wipe i { animation: rkWipeArm 4.4s infinite cubic-bezier(.42,0,.2,1); }
+#rk-vs[data-wx="snow"] .vs-wipe i { animation: rkWipeArm 5.6s infinite cubic-bezier(.45,0,.2,1); }
+.vs-wipe b {
+  position: absolute; right: 10%; top: 8%; font-size: 18px; font-weight: 900; color: #0ea5e9;
+  opacity: 0; animation: rkWipeDrop 4.4s infinite;
+}
+@keyframes rkWipeShow { 0%, 72%, 100% { opacity: 0; } 78%, 96% { opacity: 1; } }
+@keyframes rkWipeArm {
+  0%, 74% { opacity: 0; transform: rotate(-58deg) scaleX(.2); }
+  78% { opacity: 1; transform: rotate(-30deg) scaleX(1); }
+  88% { opacity: 1; transform: rotate(26deg) scaleX(1); }
+  97% { opacity: .9; transform: rotate(44deg) scaleX(.96); }
+  100% { opacity: 0; transform: rotate(46deg) scaleX(.9); }
+}
+@keyframes rkWipeDrop { 0%, 76% { opacity: 0; transform: translateY(0); } 84% { opacity: .95; transform: translateY(6px); } 100% { opacity: 0; transform: translateY(26px); } }
+
+/* ── v614 — 눈 올 때 목도리 두르기 · 추울 때 입김 ────────────────────────── */
+.vs-scarf-tie, .vs-breath { position: absolute; pointer-events: none; display: none; z-index: 7; }
+#rk-vs[data-wx="snow"] .vs-scarf-tie, #rk-vs[data-cold="1"] .vs-breath { display: block; }
+.vs-scarf-tie {
+  left: 30%; top: 40%; width: 40%; height: 26%;
+  animation: rkScarfTie 6s infinite;
+}
+.vs-scarf-tie i {
+  position: absolute; left: 6%; right: 6%; top: 34%; height: 22%;
+  border-radius: 999px;
+  background-image: linear-gradient(180deg, #fda4af, #e11d48);
+  box-shadow: 0 2px 6px rgba(190, 18, 60, .28);
+  transform-origin: 12% 50%;
+  animation: rkScarfWrap 6s infinite cubic-bezier(.4,0,.2,1);
+}
+.vs-scarf-tie b {
+  position: absolute; right: 4%; top: 6%; font-size: 15px; opacity: 0;
+  animation: rkScarfHand 6s infinite;
+}
+@keyframes rkScarfTie { 0%, 62%, 100% { opacity: 0; } 68%, 96% { opacity: 1; } }
+@keyframes rkScarfWrap {
+  0%, 64% { transform: rotate(-24deg) scaleX(.3); opacity: 0; }
+  72% { transform: rotate(-8deg) scaleX(1); opacity: 1; }
+  84% { transform: rotate(6deg) scaleX(1); opacity: 1; }
+  94% { transform: rotate(0deg) scaleX(1); opacity: 1; }
+  100% { opacity: 0; transform: rotate(0deg) scaleX(1); }
+}
+@keyframes rkScarfHand {
+  0%, 66% { opacity: 0; transform: translate(-10px, 8px); }
+  74% { opacity: 1; transform: translate(0, 0); }
+  88% { opacity: 1; transform: translate(14px, -4px); }
+  100% { opacity: 0; transform: translate(18px, -6px); }
+}
+.vs-breath { left: 52%; top: 46%; width: 40%; height: 20%; }
+.vs-breath i {
+  position: absolute; left: 0; top: 30%; width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.95), rgba(226,242,255,.35) 60%, rgba(255,255,255,0) 72%);
+  animation: rkBreath 4.8s infinite;
+}
+.vs-breath i:nth-child(2) { animation-delay: 1.1s; width: 14px; height: 14px; top: 42%; }
+.vs-breath i:nth-child(3) { animation-delay: 2.2s; width: 22px; height: 22px; top: 22%; }
+@keyframes rkBreath {
+  0% { opacity: 0; transform: translate(0, 0) scale(.4); }
+  18% { opacity: .95; transform: translate(10px, -6px) scale(1); }
+  60% { opacity: .45; transform: translate(46px, -18px) scale(1.9); }
+  100% { opacity: 0; transform: translate(84px, -30px) scale(2.6); }
+}
+
+/* ── v614 — 더울 때 땀방울 + 손부채질 ────────────────────────────────────── */
+.vs-sweat, .vs-fan { position: absolute; pointer-events: none; display: none; z-index: 7; }
+#rk-vs[data-hot="1"] .vs-sweat, #rk-vs[data-hot="1"] .vs-fan { display: block; }
+.vs-sweat { left: 34%; top: 26%; width: 34%; height: 26%; }
+.vs-sweat i {
+  position: absolute; width: 9px; height: 13px; border-radius: 50% 50% 55% 55%;
+  background: linear-gradient(180deg, #bae6fd, #38bdf8);
+  box-shadow: 0 1px 3px rgba(2, 132, 199, .35);
+  animation: rkSweat 3.4s infinite;
+}
+.vs-sweat i:nth-child(1) { left: 68%; top: 4%; animation-delay: 0s; }
+.vs-sweat i:nth-child(2) { left: 78%; top: 16%; animation-delay: 1.1s; width: 7px; height: 11px; }
+.vs-sweat i:nth-child(3) { left: 58%; top: 12%; animation-delay: 2.2s; width: 8px; height: 12px; }
+@keyframes rkSweat {
+  0% { opacity: 0; transform: translate(0, 0) scale(.6); }
+  20% { opacity: 1; transform: translate(2px, 8px) scale(1); }
+  70% { opacity: .85; transform: translate(4px, 38px) scale(1); }
+  100% { opacity: 0; transform: translate(6px, 62px) scale(.9); }
+}
+.vs-fan { right: 6%; top: 34%; width: 34%; height: 30%; transform-origin: 90% 90%; animation: rkFan 1.6s infinite ease-in-out; }
+.vs-fan i {
+  position: absolute; right: 0; top: 0; width: 84%; height: 64%;
+  border-radius: 50% 50% 8% 50%; transform-origin: 100% 100%;
+  background-image: linear-gradient(135deg, rgba(251,191,36,.24), rgba(249,115,22,.42));
+  border: 2px solid rgba(249, 115, 22, .55);
+  box-shadow: 0 2px 8px rgba(194, 65, 12, .22);
+}
+@keyframes rkFan { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(12deg); } }
+
+/* ── v614 — 레키 자율 대기 모션 (4~7초마다 하나씩) ───────────────────────── */
+.vs-hero.ia-stretch { animation: iaStretch 1.8s ease-in-out; }
+.vs-hero.ia-look { animation: iaLook 2.0s ease-in-out; }
+.vs-hero.ia-wink .vs-eye-r { animation: iaWink 1.2s ease-in-out; }
+.vs-hero.ia-yawn .vs-mouth { animation: iaYawn 1.6s ease-in-out; }
+.vs-hero.ia-mouth .vs-mouth { animation: iaMouth 1.4s ease-in-out; }
+.vs-hero.ia-hook .vs-hook { animation: iaHook 1.8s ease-in-out; }
+.vs-hero.ia-wave .vs-wave { animation: iaWave 1.6s ease-in-out; }
+.vs-hero.ia-blink .vs-hero-lamp { animation: iaBlink 1.4s steps(1, end) 3; }
+@keyframes iaStretch { 0%,100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-10px) scale(1.03, 1.04); } 62% { transform: translateY(2px) scale(.99, .97); } }
+@keyframes iaLook { 0%,100% { transform: translateX(0) rotate(0); } 22% { transform: translateX(-9px) rotate(-1.4deg); } 55% { transform: translateX(9px) rotate(1.4deg); } 80% { transform: translateX(-3px) rotate(-.6deg); } }
+@keyframes iaWink { 0%,100% { transform: scaleY(1); } 40%,60% { transform: scaleY(.12); } }
+@keyframes iaYawn { 0%,100% { transform: scale(1); } 45%,65% { transform: scale(1.5, 1.9); } }
+@keyframes iaMouth { 0%,100% { transform: scaleX(1); } 30% { transform: scaleX(1.22) scaleY(.8); } 60% { transform: scaleX(.92); } }
+@keyframes iaHook { 0%,100% { transform: rotate(0); } 30% { transform: rotate(7deg); } 62% { transform: rotate(-6deg); } }
+@keyframes iaWave { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-13deg); } 50% { transform: rotate(10deg); } 75% { transform: rotate(-8deg); } }
+@keyframes iaBlink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+/* 자율 말풍선 */
+.vs-ia-bub {
+  position: absolute; left: 50%; top: 6%; transform: translate(-50%, -6px); z-index: 8;
+  max-width: 78%; padding: 7px 11px; border-radius: 13px; background: #fff;
+  border: 1.5px solid #bae6fd; box-shadow: 0 6px 16px rgba(15, 42, 84, .16);
+  font-size: 11.5px; font-weight: 900; color: #0c4a6e; text-align: center; line-height: 1.4;
+  opacity: 0; transition: opacity .25s ease, transform .25s ease; pointer-events: none;
+}
+.vs-ia-bub.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ── v614 — 눈 왕방울 · 물구나무 · 간지럼/바퀴 ─────────────────────────── */
+.vs-hero.ia-wow .vs-eye { animation: iaWowEye 1.5s ease-in-out; }
+.vs-hero.ia-wow .vs-eye-wow { animation: iaWowLayer 1.5s ease-in-out; }
+.vs-hero.ia-handstand { animation: iaHandstand 2.2s cubic-bezier(.34,1.4,.4,1); }
+.vs-hero.ia-giggle { animation: iaGiggle 1.2s ease-in-out; }
+.vs-hero.ia-wheel .vs-hands { animation: iaWheel 1.4s linear; }
+@keyframes iaWowEye { 0%,100% { transform: scale(1); } 35%,65% { transform: scale(1.55, 1.75); } }
+@keyframes iaWowLayer { 0%,100% { opacity: 0; transform: scale(.6); } 40%,60% { opacity: .95; transform: scale(1.15); } }
+@keyframes iaHandstand {
+  0% { transform: rotate(0) translateY(0); }
+  30% { transform: rotate(-186deg) translateY(-6px); }
+  66% { trasform: none; transform: rotate(-180deg) translateY(0) scale(1.02); }
+  84% { transform: rotate(-178deg) translateY(-3px); }
+  100% { transform: rotate(0) translateY(0); }
+}
+@keyframes iaGiggle { 0%,100% { transform: translateX(0) rotate(0); } 20% { transform: translateX(-5px) rotate(-1.4deg); } 40% { transform: translateX(5px) rotate(1.4deg); } 60% { transform: translateX(-4px) rotate(-1deg); } 80% { transform: translateX(3px) rotate(.8deg); } }
+@keyframes iaWheel { 0% { transform: rotate(0); } 100% { transform: rotate(360deg); } }

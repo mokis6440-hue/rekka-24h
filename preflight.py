@@ -144,6 +144,9 @@ if __name__ == "__main__":
     else:
         target = "https://rekka24h.kr/rekka-24h/"
     VIEWS = [("mo393", 393, 852, True), ("pc1280", 1280, 800, False), ("tv1920", 1920, 1080, False)]
+    only = sys.argv[2] if len(sys.argv) > 2 else "all"
+    if only != "all":
+        VIEWS = [v for v in VIEWS if v[0] in only.split(",")]
     all_res = []
     for tag, w, h, mo in VIEWS:
         all_res.append(run(target, tag, w, h, mo))
