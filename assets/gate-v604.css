@@ -824,7 +824,7 @@ body.rk-gate-on { overflow: hidden !important; }
 }
 /* 화살표는 가장자리에 두되 타일 글씨를 가리지 않게 — 작고 옅게 */
 .gt-arw-l, .gt-arw-r {
-  width: 21px; height: 36px; border-radius: 11px; opacity: .62;
+  width: 19px; height: 32px; border-radius: 10px; opacity: .5;
   background: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(226, 244, 255, .38));
   border-color: rgba(186, 226, 250, .7);
   box-shadow: 0 2px 8px rgba(2, 84, 140, .12);
@@ -853,9 +853,14 @@ body.rk-gate-on { overflow: hidden !important; }
 
 /* ── ② 폰(≤859px) — 타일은 '영상 화면 + 제목 띠' 두 칸으로 나눈다 ──────── */
 @media (max-width: 859px) {
-  .gt-ch { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  /* v609(#95020) — 실기기에서 03·04 카드의 부제 줄이 카드 바닥에 잘리고,
+     윗줄 카드의 이름표가 아랫줄 카드 위로 삐져나오던 문제.
+     원인: 영상칸(flex 0 0 auto · 16/9)이 높이를 다 차지해 이름표(flex 1 1 auto)가
+           줄어들며 글자가 잘렸다.
+     고침: 영상칸이 먼저 줄어들고(flex 0 1 auto), 이름표는 제 높이를 그대로 지킨다. */
+  .gt-ch { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
   .gt-ch-scr {
-    flex: 0 0 auto; aspect-ratio: 16 / 9; height: auto; min-height: 0;
+    flex: 0 1 auto; aspect-ratio: 16 / 9; height: auto; min-height: 0;
     border-radius: 11px 11px 0 0;
     background: #06121f;
     overflow: hidden;
@@ -870,7 +875,7 @@ body.rk-gate-on { overflow: hidden !important; }
   /* 제목·설명은 영상 아래 띠 — 그라데이션 겹침 없이 또렷하게 */
   .gt-ch-tx {
     position: static;
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     display: flex; flex-direction: column; justify-content: center;
     padding: 5px 7px 6px;
     border-radius: 0 0 11px 11px;

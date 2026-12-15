@@ -67,9 +67,10 @@
       run: [function () { return window.openDispatchAdmin && window.openDispatchAdmin(); }] },
     { k: 'tax', t: '세금계산서 도우미', ico: 'i-receipt',
       run: [function () { return window.rkTaxOpen && window.rkTaxOpen(null); }] },
-    { k: 'promo', t: '무료 입점 광고안내', ico: 'i-mega',
-      run: [function () { return window.openPrtBenefit && window.openPrtBenefit('menu'); },
-            function () { return window.openPartnerReg && window.openPartnerReg(); }] },
+    /* v609(#94981·#94986·#94991) — 사장님 최종 확정: 이 칸은 **광고주·제휴처 문의**용으로 이름을 분명히.
+       업체·기사 등록은 위쪽 밝은 고객 영역의 [무료 회원·업체등록] 배너가 맡는다. */
+    { k: 'promo', t: '광고·제휴 안내', ico: 'i-mega',
+      run: [function () { return window.openPrtBenefit && window.openPrtBenefit('menu'); }] },
     { k: 'admin', t: '개선·피드백 관리자모드', ico: 'i-wrench', lock: 1,
       run: [function () { return window.openFeedback && window.openFeedback(true); },
             function () { return window.rkTvOpenBill && window.rkTvOpenBill(); }] }
@@ -86,11 +87,13 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
   function tileHtml(it) {
+    /* v609 — t2 가 있으면 두 줄(예: '업체·기사' / '무료입점·광고')로 보여 준다 */
+    var tx = esc(it.t) + (it.t2 ? '<em class="t-tx2">' + esc(it.t2) + '</em>' : '');
     return '<button type="button" class="rka-tile' + (it.hot ? ' hot' : '') + (it.sos ? ' sos' : '') + '"'
-      + ' data-k="' + esc(it.k) + '" aria-label="' + esc(it.t) + ' — 바로 열기">'
+      + ' data-k="' + esc(it.k) + '" aria-label="' + esc(it.full || it.t) + ' — 바로 열기">'
       + (it.lock ? '<span class="rka-lock" aria-hidden="true">' + ICON('i-lock', 11) + '</span>' : '')
       + '<span class="t-ico" aria-hidden="true">' + ICON(it.ico) + '</span>'
-      + '<span class="t-tx">' + esc(it.t) + '</span></button>';
+      + '<span class="t-tx">' + tx + '</span></button>';
   }
 
   function build() {
@@ -123,6 +126,25 @@
 
     var body = el('div', 'rka-body');
     var inner = el('div', 'rka-inner');
+
+    /* ══ v609(#94981·#94986·#94991) — 무료 회원·업체등록 ══════════════════
+       사장님: "일반 고객·기사·신규 업체 누구나 바로 가입/등록 창으로 들어가게."
+       고객 영역 **맨 앞**에 큰 배너를 두고, 누르면 ① 고객(내 차) 등록 ② 기사·업체 등록
+       ③ 광고·제휴 문의 세 갈래를 그 자리에서 고르게 한다(1번 더 누르면 각 등록 창). */
+    var reg = el('div', 'rka-reg');
+    reg.innerHTML =
+      '<button type="button" class="rka-reg-btn" id="rka-reg" aria-expanded="false" '
+      + 'aria-label="무료 회원·업체등록 — 고객·기사·신규 업체 누구나 무료로 등록">'
+      + '<span class="rka-reg-ico" aria-hidden="true">' + ICON('i-person', 21) + '</span>'
+      + '<span class="rka-reg-tx"><b>무료 회원·업체등록</b><i>고객 · 기사 · 신규 업체 누구나 무료</i></span>'
+      + '<span class="rka-reg-go">등록하기</span></button>'
+      + '<div class="rka-reg-pick" id="rka-reg-pick" hidden>'
+      + '<button type="button" class="rka-reg-p" data-reg="cust"><span class="p-ico" aria-hidden="true">' + ICON('i-car', 16) + '</span><b>고객 · 내 차 등록</b><i>차량등록증 사진 한 장</i></button>'
+      + '<button type="button" class="rka-reg-p" data-reg="prt"><span class="p-ico" aria-hidden="true">' + ICON('i-truck', 16) + '</span><b>기사 · 업체 등록</b><i>사업자등록증 · 차량등록증</i></button>'
+      + '<button type="button" class="rka-reg-p" data-reg="ad"><span class="p-ico" aria-hidden="true">' + ICON('i-mega', 16) + '</span><b>광고 · 제휴 문의</b><i>무료 입점 · 제휴 안내</i></button>'
+      + '</div>';
+    inner.appendChild(reg);
+
     var h1 = el('div', 'rka-hd', '<b>고객 · 생활 · 현장 메뉴 (16)</b><span>원터치 실행</span>');
     var g1 = el('div', 'rka-grid');
     g1.innerHTML = TILES.map(tileHtml).join('');
@@ -159,6 +181,32 @@
     root.querySelectorAll('.rka-tile').forEach(function (b) {
       b.addEventListener('click', function (ev) { ev.preventDefault(); runTile(this.getAttribute('data-k')); });
     });
+    /* v609 — 무료 회원·업체등록 배너 → 고객/기사/광고 세 갈래 */
+    var regBtn = root.querySelector('#rka-reg'), regPick = root.querySelector('#rka-reg-pick');
+    if (regBtn && regPick) {
+      regBtn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var open = regPick.hidden;
+        regPick.hidden = !open;
+        regBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        regBtn.classList.toggle('on', open);
+      });
+      regPick.querySelectorAll('.rka-reg-p').forEach(function (b) {
+        b.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          var k = this.getAttribute('data-reg');
+          var ok = false;
+          try {
+            if (k === 'cust') ok = !!(window.openCustReg && window.openCustReg());
+            else if (k === 'prt') ok = !!(window.openPartnerReg && window.openPartnerReg());
+            else { window.openPrtBenefit && window.openPrtBenefit('menu'); ok = true; }
+          } catch (eReg) { ok = false; }
+          if (!ok) {
+            try { if (typeof window.setToast === 'function') window.setToast('등록 창을 여는 중입니다 — 잠시 뒤 다시 눌러 주세요.'); } catch (eReg2) {}
+          }
+        });
+      });
+    }
     return root;
   }
 
@@ -238,6 +286,13 @@
     root.hidden = false;
     try { document.body.classList.add('rk-apps-on'); } catch (e) {}
     try { document.documentElement.classList.add('rk-gate-lock'); } catch (e0) {}
+    /* v609(#95003) — 열려 있는 동안 하단을 가리는 안내 토스트는 즉시 걷는다 */
+    try {
+      var zt = document.getElementById('rk-zoom-tip');
+      if (zt) zt.classList.remove('on');
+      var st = document.getElementById('sms-toast');
+      if (st) { st.classList.remove('show'); st.textContent = ''; }
+    } catch (eT0) {}
     muteLegacyTvPlay();
     silenceMedia();
     startGuard();

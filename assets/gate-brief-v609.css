@@ -1,0 +1,203 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v609 (#94475 · #94489 · #94494) — 대문 상단 대표 메인 모니터 「레키 브리핑」
+   · 관리자 [공지]·[광고]에 활성 항목이 있으면, 앱을 열 때 대문 맨 위 모니터가
+     먼저 브리핑 화면으로 바뀐다(레키 + 큰 자막 + 음성 + [확인 · 다음으로]).
+   · 브리핑 동안만 대문 모니터가 화면 세로를 다 쓰도록 커지고, 20채널 벽·인사 바는
+     잠시 접어 둔다(브리핑이 끝나면 그대로 되돌아온다).
+   · 앱 안 음량은 고정값으로 잠그고(단추 disabled + '음량 고정' 배지) 끝나면 푼다.
+   · 이모지 금지 규칙(scripts/check_ui_rules.py) — 그림문자 대신 SVG 를 쓴다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 브리핑 동안 대문 모니터를 크게 ─────────────────────────────────────── */
+#rk-gate.rk-brief-on .gt-top { flex: 1 1 auto; min-height: 0; }
+#rk-gate.rk-brief-on .gt-stage { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+#rk-gate.rk-brief-on .gt-scr { aspect-ratio: auto; flex: 1 1 auto; min-height: 0; height: auto; }
+#rk-gate.rk-brief-on .gt-wall,
+#rk-gate.rk-brief-on .gt-hello,
+#rk-gate.rk-brief-on .gt-slogan { display: none !important; }
+#rk-gate.rk-brief-on .gt-body { display: flex; flex-direction: column; gap: 7px; }
+#rk-gate.rk-brief-on .gt-sky { opacity: .5; }
+@media (min-width: 860px) {
+  #rk-gate.rk-brief-on .gt-body { display: flex; flex-direction: column; align-items: stretch; }
+}
+
+/* ── 브리핑 카드 ─────────────────────────────────────────────────────────── */
+/* 카드 폭에 맞춰 글씨 크기를 정한다(폰 393 / PC 1280 / TV 1920 모두 같은 비율) */
+.gt-scr { container-type: inline-size; }
+#gt-brief {
+  position: absolute; inset: 0; z-index: 9;
+  display: flex; flex-direction: column;
+  padding: clamp(7px, 1.3cqw + 4px, 22px) clamp(8px, 1.7cqw + 4px, 28px) clamp(7px, 1.2cqw + 4px, 20px);
+  gap: clamp(4px, .9cqw + 2px, 14px);
+  background:
+    radial-gradient(120% 80% at 12% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(180deg, #f6fbff 0%, #dcecfb 62%, #cfe4f8 100%);
+  color: #0b2138;
+  font-family: inherit;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity .28s ease;
+}
+#gt-brief[hidden] { display: none !important; }
+#gt-brief.on { opacity: 1; }
+
+/* 머리줄 — 무엇에 대한 브리핑인지 + 단계 + 음량 잠금 */
+#gt-brief .gb-hd { display: flex; align-items: center; gap: clamp(4px, .9cqw + 2px, 12px); flex: 0 0 auto; min-width: 0; }
+#gt-brief .gb-tag {
+  display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto;
+  padding: 3px 9px; border-radius: 999px;
+  font-size: clamp(9.5px, 2.1cqw + 4px, 17px); font-weight: 900; letter-spacing: -.2px;
+  color: #ffffff; background-image: linear-gradient(180deg, #7c3aed, #5b21b6);
+  box-shadow: 0 2px 6px rgba(76, 29, 149, .28);
+}
+#gt-brief .gb-tag.ad { background-image: linear-gradient(180deg, #f97316, #c2410c); box-shadow: 0 2px 6px rgba(194, 65, 12, .3); }
+#gt-brief .gb-who {
+  flex: 1 1 auto; min-width: 0;
+  font-size: clamp(9.5px, 2.1cqw + 4px, 17px); font-weight: 900; color: #1d4ed8;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#gt-brief .gb-step {
+  flex: 0 0 auto; font-size: clamp(9.5px, 1.9cqw + 4px, 16px); font-weight: 900; color: #475569;
+  padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .85);
+  border: 1px solid #cbe3f8;
+}
+#gt-brief .gb-lock {
+  display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto;
+  padding: 2px 8px; border-radius: 999px;
+  font-size: clamp(9px, 1.8cqw + 4px, 15px); font-weight: 900;
+  color: #92400e; background: #fef3c7; border: 1px solid #fcd34d;
+}
+#gt-brief .gb-lock svg { width: 1em; height: 1em; }
+
+/* 본문 — 폰은 세로(레키 → 제목 → 자막), 넓은 화면은 가로(레키 | 제목·자막) */
+#gt-brief .gb-main {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  align-content: stretch; align-items: center;
+  gap: clamp(4px, 1cqw + 2px, 16px);
+  flex: 1 1 auto; min-height: 0;
+}
+#gt-brief .gb-rk {
+  position: relative; flex: 0 0 auto;
+  width: clamp(96px, 30cqw, 300px); aspect-ratio: 512 / 380;
+  border-radius: clamp(8px, 1.4cqw + 4px, 18px);
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(2, 60, 110, .18), inset 0 0 0 1px #dbeafe;
+  overflow: hidden;
+}
+#gt-brief .gb-rk video,
+#gt-brief .gb-rk img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#gt-brief .gb-rk img { display: none; }
+#gt-brief .gb-rk[data-fallback="1"] img { display: block; }
+#gt-brief .gb-rk[data-fallback="1"] video { display: none; }
+/* 말하는 동안 살짝 들썩 — 레키가 설명하는 느낌 */
+#gt-brief.speaking .gb-rk { animation: gbRkBob 1.1s ease-in-out infinite; }
+@keyframes gbRkBob {
+  0%, 100% { transform: translateY(0) rotate(-.4deg); }
+  50% { transform: translateY(-3px) rotate(.4deg); }
+}
+#gt-brief .gb-eq {
+  position: absolute; left: 6px; bottom: 5px; display: inline-flex; align-items: flex-end; gap: 2px; height: 12px;
+}
+#gt-brief .gb-eq i { width: 3px; height: 4px; border-radius: 2px; background: #2563eb; }
+#gt-brief.speaking .gb-eq i { animation: gbEq .62s ease-in-out infinite; }
+#gt-brief.speaking .gb-eq i:nth-child(2) { animation-delay: .12s; }
+#gt-brief.speaking .gb-eq i:nth-child(3) { animation-delay: .24s; }
+#gt-brief.speaking .gb-eq i:nth-child(4) { animation-delay: .06s; }
+#gt-brief.speaking .gb-eq i:nth-child(5) { animation-delay: .18s; }
+@keyframes gbEq { 0%, 100% { height: 4px; } 45% { height: 12px; } }
+
+#gt-brief .gb-txt {
+  flex: 1 1 auto; min-width: 0; min-height: 0; width: 100%;
+  display: flex; flex-direction: column; justify-content: center;
+  gap: clamp(3px, .8cqw + 2px, 12px);
+}
+#gt-brief .gb-ttl {
+  flex: 0 0 auto;
+  font-size: clamp(14px, 4.6cqw + 4px, 40px); font-weight: 900; line-height: 1.24;
+  letter-spacing: -.6px; color: #0f172a; word-break: keep-all;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+#gt-brief .gb-sub {
+  flex: 0 1 auto; min-height: 0; overflow: hidden;
+  padding: clamp(6px, 1.1cqw + 4px, 20px) clamp(8px, 1.4cqw + 4px, 26px);
+  border-radius: clamp(8px, 1.3cqw + 4px, 16px);
+  background-image: linear-gradient(180deg, #0b2138 0%, #0a1c30 100%);
+  color: #ffffff;
+  font-size: clamp(12px, 4.0cqw + 4px, 34px); font-weight: 800; line-height: 1.4;
+  letter-spacing: -.35px; word-break: keep-all;
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, .32);
+}
+#gt-brief .gb-sub .gb-line { display: block; }
+#gt-brief .gb-sub .gb-more { display: block; color: #93c5fd; font-size: .82em; font-weight: 900; margin-top: 4px; }
+
+/* 폰(760px 미만) — 첫 줄은 [레키 | 제목], 둘째 줄은 폭을 다 쓰는 큰 자막 */
+@media (max-width: 759px) {
+  #gt-brief .gb-rk { grid-column: 1; grid-row: 1; }
+  #gt-brief .gb-txt { display: contents; }
+  #gt-brief .gb-ttl { grid-column: 2; grid-row: 1; }
+  #gt-brief .gb-sub {
+    grid-column: 1 / -1; grid-row: 2;
+    align-self: stretch; display: flex; flex-direction: column; justify-content: center;
+    font-size: clamp(13px, 5.1cqw + 4px, 30px);
+  }
+}
+
+/* 넓은 화면(PC·TV) — 레키는 왼쪽, 글은 오른쪽 */
+@media (min-width: 760px) {
+  #gt-brief .gb-main {
+    display: flex; flex-direction: row; align-items: stretch; justify-content: center;
+    gap: clamp(8px, 1.6cqw, 28px);
+  }
+  #gt-brief .gb-rk { align-self: center; width: clamp(160px, 30cqw, 380px); }
+  #gt-brief .gb-txt { display: flex; width: auto; }
+}
+
+/* 바닥 — 진행 막대 + [확인 · 다음으로] */
+#gt-brief .gb-foot { flex: 0 0 auto; display: flex; align-items: center; gap: clamp(6px, 1.2cqw + 2px, 18px); }
+#gt-brief .gb-bar {
+  flex: 1 1 auto; height: clamp(4px, .8cqw + 2px, 10px); border-radius: 999px; overflow: hidden;
+  background: #c7dcf0;
+}
+#gt-brief .gb-bar i { display: block; height: 100%; width: 0%; border-radius: 999px; background-image: linear-gradient(90deg, #38bdf8, #2563eb); transition: width .18s linear; }
+#gt-brief .gb-ok {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: clamp(7px, 1.2cqw + 4px, 18px) clamp(12px, 2cqw + 6px, 34px);
+  border: none; border-radius: 999px;
+  font-family: inherit; font-size: clamp(11.5px, 3.2cqw + 4px, 24px); font-weight: 900; letter-spacing: -.3px;
+  color: #ffffff; background-image: linear-gradient(180deg, #22c55e, #15803d);
+  box-shadow: 0 4px 12px rgba(21, 128, 61, .32);
+  cursor: pointer;
+}
+#gt-brief .gb-ok svg { width: 1.05em; height: 1.05em; }
+#gt-brief .gb-ok:active { transform: scale(.97); }
+#gt-brief.done .gb-ok { animation: gbOkPulse 1.15s ease-in-out infinite; }
+@keyframes gbOkPulse {
+  0%, 100% { box-shadow: 0 4px 12px rgba(21, 128, 61, .32); }
+  50% { box-shadow: 0 4px 18px rgba(34, 197, 94, .72), 0 0 0 3px rgba(34, 197, 94, .28); }
+}
+
+/* 아주 작은 화면(≤359px) — 레키 그림을 줄여 자막 자리를 지킨다 */
+@media (max-width: 359px) {
+  #gt-brief .gb-rk { width: 74px; }
+  #gt-brief .gb-ttl { font-size: 13px; }
+  #gt-brief .gb-sub { font-size: 11.6px; line-height: 1.36; }
+}
+
+/* ── 음량 조절 잠금 — 앱 안 볼륨 단추를 잠근 표시 ─────────────────────── */
+#tv-vol.rk-vol-locked .tv-vbtn,
+#tv-vol.rk-vol-locked .tv-snd { opacity: .45; cursor: not-allowed; }
+#tv-vol.rk-vol-locked::after {
+  content: '음량 고정';
+  position: absolute; left: 50%; top: -17px; transform: translateX(-50%);
+  padding: 1px 6px; border-radius: 999px; white-space: nowrap;
+  font-size: 9px; font-weight: 900; color: #92400e; background: #fef3c7; border: 1px solid #fcd34d;
+}
+.gt-snd[disabled] { opacity: .55; cursor: not-allowed; }
+
+/* 아주 작은 화면(≤359px) — 레키 그림을 줄여 자막 자리를 지킨다 */
+@media (max-width: 359px) {
+  #gt-brief .gb-rk { width: 66px; }
+  #gt-brief .gb-ttl { font-size: 12.5px; }
+  #gt-brief .gb-sub { font-size: 11.5px; line-height: 1.38; }
+}

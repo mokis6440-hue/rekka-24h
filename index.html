@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-wide>
+<html lang="ko" data-wide class="rk-firstpaint">
 <head>
 <!-- 렉카연대 24시 고객 앱 — v608 (2026-12-15)
      · (v608) 목인수 님 지시(#94331·#94336·#94351·#94366·#94400·#94429·#94446) —
@@ -48,8 +48,8 @@
        — PC 1280×800 · TV 1920×1080 대응(본문 세로 가운데·큰 화면 글씨 확대·폭 1560).
        — 서비스워커 캐시 rekka-24h-v606.
      · (v605) 목인수 님 지시 4건 —
-       — [실시간 모드] 4984 관리자 전용: OpenAI Realtime 초고속 음성(assets/rekki-realtime.js)을 연결하고,
-         관리자 키(4984)로 열렸을 때만 음성 창 머리줄에 [실시간 모드] 토글이 붙는다. 일반 손님은 토글이
+       — [실시간 모드] 관리자 전용: OpenAI Realtime 초고속 음성(assets/rekki-realtime.js)을 연결하고,
+         관리자 키로 열렸을 때만 음성 창 머리줄에 [실시간 모드] 토글이 붙는다. 일반 손님은 토글이
          만들어지지 않아 분당 요금이 나가지 않는다(기존 저비용 음성/텍스트 모드는 그대로).
        — 관리자 16번째 칸 [홍보·도메인]: 홍보·제휴처 25곳(업체명·성격·연락처/URL·비용·현재 상태)과
          rekka24h.kr 도메인 현황(호스팅케이알·가비아 조회 중)을 앱 안에서 바로 본다. 기존 15칸 배치는 그대로.
@@ -69,7 +69,7 @@
      · (v603) 목인수 님 지시(#90169·#90174·#90286·#90291·#90303·#90308·#90317·#90337·#86883~#86927)
        — 일반 고객·타사 기사도 쓰는 [만능 문서 만들기]: 표준요금계산서·구난동의서·사고·출동 확인서를
          말·타자·사진으로 채워 PNG·갤러리 저장·공유 링크·내 서류(차량번호 조회, 기기별 내 서류 코드)까지.
-         관리자(4984) 장부·회원결재·계좌 정보는 이 창에서 읽지도 보여 주지도 않는다.
+         관리자 장부·회원결재·계좌 정보는 이 창에서 읽지도 보여 주지도 않는다.
        — 5페이지 [운전] = 운전·일상 모드(#90226·#90243·#90248·#90251·#90264): 4채널로
          내 주변 도로 영상 · 실시간 교통 정체(UTIC, 3분) · 노면·안개·기상 레이더(RainViewer) · 라디오·음악.
        — [세금계산서 발행 도우미](공용): 공급자·공급받는자·품목·공급가액·부가세·작성일자 + 칸마다 [복사]
@@ -95,7 +95,7 @@
        — 4페이지 × 4채널 = 16채널. 좌우 스와이프(폰 터치 + PC 마우스 드래그 공용) · 위 페이지 탭 4개 ·
          아래 페이지 점 ● ○ ○ ○ · 보고 있는 페이지의 4채널만 활성 구동(나머지 12채널 대기 → 폰 메모리·속도 유지).
          1페이지 현장·출동(레키 AI·현장 카메라·실시간 위치·요금·서류) / 2페이지 검색·영상(CCTV·네이버·유튜브·홍보TV)
-         3페이지 제휴·입점(모임방·전국관제·물류B2B·무료입점·외국인통역) / 4페이지 관리·안내(관리자4984·청구정산·이용설명서·톡톡박사).
+         3페이지 제휴·입점(모임방·전국관제·물류B2B·무료입점·외국인통역) / 4페이지 관리·안내(관리자 인증·청구정산·이용설명서·톡톡박사).
        — 말로도 이동: "다음 페이지" "이전 페이지" "제휴 페이지" "5번 채널" "13번 채널" "16채널" "4채널" "홈".
      · (v602) 목인수 님 지시(#89269·#89318·#89344·#89349·#89360·#89390) — 하단 시그니처 3버튼.
        — ⊞ 4채널(1중 홈 → 4채널 펼치기, 4채널이면 1→2→3→4 페이지 순환) ·
@@ -161,7 +161,7 @@
        — 업체 광고 카드에도 「영상 제목 + 등록일(노출 기간)」을 표시. 새로 등록하는 광고는 등록일을 함께 저장.
      · (v598) 목인수 님 지시(#87799) — 관리자 창이 잠겨 있는데도 14칸 탭·[라이드청구] 본문이 화면에 남아
        누르면 빈 화면이 되던 문제. 잠금 중에는 본문을 확실히 숨기고(display:none), 탭을 누르면
-       "먼저 관리자 키(4984)를 입력해 주세요" 안내와 함께 키 입력칸으로 돌린다.
+       "먼저 관리자 키를 입력해 주세요" 안내와 함께 키 입력칸으로 돌린다.
      · (v16b) 목인수 님 지시 — 올인원 v16b 최종본(1분 39초 · 1280x720)으로 전 채널 교체.
        — 기본영상 2번을 assets/rekka-promo-allinone-v16b.mp4(TV용 7.4MB)로 바꾸고, 이름·길이(1분 39초)·
          설명을 v16b 내용(16채널 4×4·유튜브·네이버 검색·폰·PC 터치)으로 맞췄다. 1→2→3→4 순서·[고정]·[전화]는 그대로.
@@ -188,7 +188,7 @@
          캐릭터 박스를 걷고 화면 아래에 연한 반투명 유리 알약(#rk-vmini, blur 12px)만 띄운다.
          구성 = 미니 레키 아이콘+음파 · 1~2줄 실시간 자막 · 마이크 켜기/끄기 · [대화방].
          [대화방]을 누르면 원래 3D 레키 대화방(#rk-vs)으로 돌아온다.
-     · (v595) 목인수 님 지시(#86943~#87074) — 관리자(PIN 4984) 안에 [라이드청구] 탭 신설.
+     · (v595) 목인수 님 지시(#86943~#87074) — 관리자(PIN) 안에 [라이드청구] 탭 신설.
        — 사진 찍기·갤러리 → 자르기(크롭) → 레키 분석(/api/vision)으로 차량번호·톤수·작업 자동 입력.
        — 출동 문자를 붙여넣으면 차량번호·일시·출발/도착·작업·회원·할증 자동 추출.
        — 회원 이름을 고르면 등록 차량·계좌·정산율이 자동 연결(미니앱 두 개의 실제 25건에서 회원 18명 명부).
@@ -323,16 +323,16 @@
      · (v584) 음성창 레키 입(#80436) — 말할 때 쓰는 그림(assets/rekki-state-speak.png)에서 원래 미소를 주변 범퍼 색으로
        깔끔히 메우고(그릴은 그대로 둔다), 그 자리에 입만 따로 그린다. 입이 열리고 닫히는 모든 순간에
        뒷그림의 원래 입·그릴이 비쳐 보이지 않는다. 미소의 원근(-17.5°)에 맞춰 앉히고, 다물어도 얇은 입술선이 남는다.
-     · (v583) 관리자(4984) [약정서] 탭 — 업무 제휴 및 플랫폼 정산 약정서를 폰에서 작성.
+     · (v583) 관리자 [약정서] 탭 — 업무 제휴 및 플랫폼 정산 약정서를 폰에서 작성.
        갑(협력 정회원 업체) 상호·사업자번호·대표자·연락처·주소·수수료(건당 %/월 정액)·정산일을 적고
        미리보기 → 고해상도 PNG 저장·공유 / 인쇄·PDF(A4). 을(렉카연대 348-12-03479 · 목인수 · 1599-4984)은 고정.
-     · (v583) 관리자(4984) [공지] 탭 — 제목·내용을 쓰고 [출동기사 전용] / [고객 전용] / [전체]로 등록·삭제.
+     · (v583) 관리자 [공지] 탭 — 제목·내용을 쓰고 [출동기사 전용] / [고객 전용] / [전체]로 등록·삭제.
        앱을 열면 위쪽 배너 + 처음 보는 공지는 팝업. 기사 모드(업체·기사 등록 폰·?flshare=1)에는 기사·전체,
        일반 고객에게는 고객·전체 공지만 보인다(rekka-fleet Worker /api/notice/*, KV FLEET).
      · (v583) 출동 종목 이륜차 세분화 — 밧데리충전(소형차량) · 밧데리충전(이륜차) · 이륜차(오토바이) 견인·탁송.
        업체·고객등록 업종/세부 업종, 견적 계산기 출동 유형, 접수 문자 품목 세 곳에 함께 반영.
      · (v582) 렉카연대 정회원 / 일반회원(무료 입점) 구분 가입 — 등록 화면 맨 위에서 하나를 골라 등록.
-       관리자(4984)가 미리 등록한 '우리 식구' 번호면 즉시 정회원 확정, 미등록 번호가 정회원을 고르면
+       관리자가 미리 등록한 '우리 식구' 번호면 즉시 정회원 확정, 미등록 번호가 정회원을 고르면
        '정회원 승인 대기(일반 출동 먼저 가능)' → 관리자 원터치 승인.
      · (v582) 2단계 우선 지령 — ① 1단계 정회원 우선 지령(설정 60/120/180초 카운트다운) → 수락이 없으면
        ② 2단계 누구나 출동으로 자동 전환(주변 일반회원·전국 견인업체, 선착순 1명 수락 시 즉시 마감).
@@ -3872,6 +3872,13 @@
   /* v62 — 첫 화면이 자리를 잡기 전에는 무대를 그리지 않고, 준비되면 부드럽게 페이드인.
      날씨·계절 클래스가 붙는 순간 옷이 확 바뀌며 '탁' 튀던 깜빡임도 함께 사라진다. */
   body.booting .love-stage { opacity: 0; visibility: hidden; }
+  /* v609(#95060) — 앱 첫 로딩에 옛 레거시 본문이 0.1~0.5초 먼저 비쳤다가 대문이 덮는
+     '화면 겹침·깜빡임'을 없앤다. 대문(#rk-gate)이 실제로 그려질 때까지 옛 본문은
+     처음부터 보이지 않게 감춘다(visibility — 숨겨도 크기는 그대로라 화면 계산은 안 깨진다).
+     대문이 뜨면 gate-v604.js 가 html.rk-firstpaint 를 떼고, 만약 대문을 못 그리면 9초 뒤 자동으로 뗀다. */
+  html.rk-firstpaint .page { visibility: hidden !important; }
+  /* 첫 화면 브랜드 배경(로고)은 대문이 실제로 뜰 때까지 그대로 둔다 — 그 사이 빈 화면이 비치지 않게 */
+  html.rk-firstpaint #rk-boot-veil { display: block !important; }
   /* v548 — 앱을 열면 첫 화면이 다 준비된 다음에 '한 번에' 보인다.
      4.3MB HTML·CSS·JS 를 읽는 동안 빈 카드·50% 볼륨·회색 영상칸이 위에서부터 하나씩
      그려지고, 그 위로 폰의 시작 화면(로고)이 겹쳐 지면서 화면 전체가 반투명 잔상처럼
@@ -16891,20 +16898,25 @@
     position: static; margin: 10px 0 2px;
   }
 </style>
-<noscript><style>body.booting #rk-boot-veil { display: none !important; }</style></noscript>
+<noscript><style>body.booting #rk-boot-veil { display: none !important; } html.rk-firstpaint .page { visibility: visible !important; }</style></noscript>
 <link rel="stylesheet" href="assets/gate-v604.css?v=606">
 <script src="assets/gate-v604.js?v=606" defer></script>
 <!-- v608 — 전체 메뉴 · 레키 표정/동작 공통 모션 · 대문 세로 잠금 -->
 <link rel="stylesheet" href="assets/rk-mood-v608.css?v=608">
 <link rel="stylesheet" href="assets/apps-v608.css?v=608">
-<!-- v605 — OpenAI Realtime 초고속 실시간 음성(4984 관리자 전용). 이 파일은 스스로 아무것도 켜지 않는다:
-     4984 로 열렸을 때만 [실시간 모드] 토글이 음성 창 머리줄에 붙는다(아래 v605 스크립트). -->
+<!-- v605 — OpenAI Realtime 초고속 실시간 음성(관리자 전용). 이 파일은 스스로 아무것도 켜지 않는다:
+     관리자 비밀번호로 열렸을 때만 [실시간 모드] 토글이 음성 창 머리줄에 붙는다(아래 v605 스크립트). -->
 <script src="assets/rekki-realtime.js" defer></script>
 <!-- v608 — 표정·동작 공통 모션과 전체 메뉴(위 실시간 모듈 뒤에 로드해 rkSetRekkiMood를 확장한다) -->
 <script src="assets/rk-mood-v608.js?v=608" defer></script>
 <script src="assets/apps-v608.js?v=608" defer></script>
+<!-- v609(#94475·#94489·#94494) — 대문 상단 대표 메인 모니터 「레키 브리핑」
+     활성 공지·광고가 있을 때만 1번 자리에 레키 + 큰 자막 + 음성 + [확인 · 다음으로] 를 띄우고,
+     그동안 앱 안 음량을 고정 잠금한다(끝나면 다음 영상으로). -->
+<link rel="stylesheet" href="assets/gate-brief-v609.css?v=609">
+<script src="assets/gate-brief-v609.js?v=609" defer></script>
 <style id="rk-v605-css">
-  /* ══ v605 ① 관리자(4984) [홍보·도메인] 현황판 — 업체명·성격·연락처·비용·상태 ══ */
+  /* ══ v605 ① 관리자 [홍보·도메인] 현황판 — 업체명·성격·연락처·비용·상태 ══ */
   .admp-wrap { display: flex; flex-direction: column; gap: 8px; }
   .admp-top { padding: 10px 11px 9px; border: 1.5px solid #7dd3fc; border-radius: 13px;
     background-image: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%); }
@@ -18211,7 +18223,7 @@
             <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
               <li><b>운전·일상 모드 — 5번 탭 [운전]</b> — “운전 모드”·“드라이브 모드”·“일상 모드”라고 말하면 <b>4채널</b>로 열립니다. <b>1번 내 주변 도로 영상</b>(가장 가까운 도로 CCTV가 바로 재생) · <b>2번 실시간 교통 정체</b>(초록 원할·주황 서행·빨강 정체, 3분마다 새로) · <b>3번 노면·안개·기상</b>(강수 레이더 + 기온·결빙·안개 위험) · <b>4번 라디오·음악</b>(앱 안에서 재생 — 화면을 바꿔도 레키 마이크 안 끊김).</li>
               <li><b>만능 문서 만들기 — 일반 고객도 그대로</b> — “문서 만들어 줘”·“사고 확인서 만들어 줘”·“요금계산서”·“구난동의서”라고 하면 문서 창이 열립니다. <b>표준요금계산서 · 구난동의서 · 사고·출동 확인서</b> 세 가지를 말·타자·사진으로 채워 <b>PNG 이미지</b>로 만들고 <b>[내 폰에 저장]</b>·<b>[바로 공유]</b>합니다. 만든 문서는 <b>내 서류</b>에 쌓이고 <b>차량번호로 다시 찾을</b> 수 있습니다(내 서류 코드로 다른 폰에서도 조회).</li>
-              <li><b>세금계산서 발행 도우미</b> — “세금계산서 준비해 줘”라고 하면 공급자·공급받는자·품목·공급가액·부가세·작성일자를 한 화면에 채우고 <b>칸마다 [복사]</b>·<b>[전체 복사]</b>·<b>[홈택스 바로 열기]</b>합니다. 관리자(4984)이면 공급자에 <b>렉카연대(348-12-03479)</b>가 자동으로 들어가고 <b>[이든에게 홈택스 입력 요청]</b>도 쓸 수 있습니다.</li>
+              <li><b>세금계산서 발행 도우미</b> — “세금계산서 준비해 줘”라고 하면 공급자·공급받는자·품목·공급가액·부가세·작성일자를 한 화면에 채우고 <b>칸마다 [복사]</b>·<b>[전체 복사]</b>·<b>[홈택스 바로 열기]</b>합니다. 관리자이면 공급자에 <b>렉카연대(348-12-03479)</b>가 자동으로 들어가고 <b>[이든에게 홈택스 입력 요청]</b>도 쓸 수 있습니다.</li>
               <li><b>명함 찍어 연락처 저장</b> — 명함을 찍거나 갤러리에서 고르면 레키가 <b>이름·회사·직책·휴대폰·사무실·이메일·주소</b>를 읽어 채우고, <b>연락처 파일(.vcf)</b>을 만들어 폰 주소록에 한 번에 저장합니다. 앱 <b>명함첩</b>에도 남습니다.</li>
               <li><b>레키가 끝낼 수 없는 지점은 정확하게 안내</b> — 홈택스 최종 발행·폰 주소록 저장·계좌이체처럼 <b>본인인증·보안 정책</b>으로 앱이 마무리할 수 없는 곳에서는 <b>자막과 음성 두 가지로</b> “여기까지 준비했습니다 — 열린 화면에서 남은 한 단계만 진행해 주세요”라고 알려 드립니다.</li>
               <li><b>갤러리 버튼을 크게</b> — 14번 청구 채널에 <b>[여기를 톡 눌러 갤러리 사진 선택]</b> 큰 파란 버튼을 두었습니다(음성으로 불러도 사진첩은 보안상 화면 버튼을 한 번 눌러야 열립니다).</li>
@@ -18228,7 +18240,7 @@
               <li><b>유튜브는 7번 채널 안에서</b> — “유튜브 렉카 견인 현장”·“영상 보여줘”라고 하면 <b>앱 밖으로 나가지 않고</b> 7번 채널(검색·영상)에 검색 카드가 뜨고, 카드를 톡 누르면 <b>그 칸에서 바로 재생</b>됩니다. 재생 중에도 <b>레키 마이크가 그대로 살아 있습니다</b>.</li>
               <li><b>[회의 모드] 버튼</b> — 대화방 오른쪽 위에 새로 생겼습니다. 한 번 누르면 <b>레키 소리와 마이크가 잠시 꺼지고</b> 아래 글 입력칸에 커서가 가며 키보드가 올라옵니다. 다시 누르면 <b>[대화 모드]</b>로 돌아와 다시 듣고 말합니다.</li>
               <li><b>라이드 · 쿠팡 청구는 14번 채널</b> — “라이드”·“쿠팡”·“라이드 청구”·“쿠팡 청구”라고 하면 14번 채널(청구·정산표)이 열립니다. 이 칸에서 <b>갤러리 사진(여러 장)</b>과 <b>출동 문자</b>만 올리면 번호판·톤수·출발·도착·회원을 읽어 채우고, <b>[자동정산]</b>으로 회원지급·청구·회사 몫을 확인하고 <b>[세팅 실행]</b>으로 장부 등록과 함께 <b>견적서 · 메세지청구 · 라이드 청구서 PNG 세 장</b>을 만들어 <b>[갤러리 저장]</b>과 <b>보관 링크(180일)</b>까지 드립니다.</li>
-              <li><b>관리자 메뉴를 말로</b> — “회원결재”·“약정서”·“계약단가”·“정산”·“광고관리”·“주간청구”처럼 말하면 그 화면이 열립니다. 4984를 아직 안 넣었으면 <b>핀 입력창이 먼저 뜨고, 4984를 넣는 순간 부르셨던 그 메뉴가 바로 열립니다</b>.</li>
+              <li><b>관리자 메뉴를 말로</b> — “회원결재”·“약정서”·“계약단가”·“정산”·“광고관리”·“주간청구”처럼 말하면 그 화면이 열립니다. 관리자 비밀번호를 아직 안 넣었으면 <b>핀 입력창이 먼저 뜨고, 관리자 비밀번호를 넣는 순간 부르셨던 그 메뉴가 바로 열립니다</b>.</li>
               <li><b>김 나는 모드</b> — 채널이 열리거나 커질 때, 서류 창이 뜰 때 책장을 넘기듯 부드럽게 펼쳐집니다.</li>
             </ul>
           </div>
@@ -18240,6 +18252,7 @@
             <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
               <li><b>관리자 [약정서] 탭 — 업무 제휴 및 플랫폼 정산 약정서</b> — 갑(협력 정회원 업체)의 <b>상호·사업자등록번호·대표자·연락처·주소</b>와 <b>수수료(건당 % / 월 정액 원)·정산일·약정일</b>을 폰에서 적고 <b>[미리보기]</b>로 바로 확인합니다. 을(렉카연대 긴급출동 서비스 · 348-12-03479 · 목인수 · 1599-4984)은 고정이고, 조항은 <b>제1조 목적부터 제6조 기간·해지까지 6개</b> 표준양식 그대로입니다. <b>[PNG 저장·공유]</b>는 A4 비율 고해상도 이미지로 만들어 카톡·문자·메일로 바로 보내고, <b>[인쇄·PDF]</b>는 A4 그대로 인쇄하거나 PDF로 저장합니다.</li>
               <li><b>관리자 [공지] 탭 — 출동기사 전용 / 고객 전용 / 전체로 나눠 보내기</b> — 제목·내용을 쓰고 대상을 하나 골라 등록하면, 앱을 열 때 <b>위쪽 공지 배너</b>가 뜨고 처음 보는 공지는 <b>팝업</b>으로도 한 번 보입니다. 업체·기사로 등록된 폰(<b>기사 모드</b>)에는 <b>[출동기사 전용]·[전체]</b>만, 내 차를 등록한 <b>일반 고객</b>에게는 <b>[고객 전용]·[전체]</b>만 보입니다. 보낸 공지는 목록에서 <b>[삭제]</b>할 수 있습니다.</li>
+              <li><b>대문 상단 대표 모니터 「레키 브리핑」</b> — 활성 공지·광고가 1건 이상 있으면 앱을 열 때 맨 위 모니터 1번 자리에 <b>레키가 나와 큰 자막·음성으로 설명</b>합니다. 읽는 동안 앱 안 음량은 <b>고정 잠금</b>되고, <b>[확인 · 다음으로]</b>를 눌러야 다음 영상으로 넘어갑니다. 관리자 [공지]·[광고] 목록에는 항목마다 <b>확인 N명</b>(확인을 누른 사람·기기 수)이 쌓입니다. 공지·광고가 없으면 기존 홍보영상이 바로 나옵니다.</li>
               <li><b>출동 종목 이륜차 세분화</b> — <b>밧데리충전(소형차량)</b> · <b>밧데리충전(이륜차)</b> · <b>이륜차(오토바이) 견인·탁송</b>을 업체·고객등록(업종·세부 업종)과 <b>견적 계산기 출동 유형</b>, <b>접수 문자 품목</b>에서 각각 골라 구분합니다.</li>
             </ul>
           </div>
@@ -18248,7 +18261,7 @@
           <div style="padding:12px 13px;border-radius:12px;background:#fffbeb;border:1.5px solid #fcd34d;">
             <b style="font-size:13.5px;color:#92400e;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v582)</b>
             <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
-              <li><b>렉카연대 정회원 / 일반회원(무료 입점) 구분 가입</b> — 업체·고객등록 화면 맨 위에서 <b>[렉카연대 정회원]</b> 또는 <b>[일반회원(무료 입점)]</b>을 하나 골라 등록합니다. 사장님이 미리 등록한 <b>우리 식구 번호</b>는 <b>즉시 정회원 확정</b>되고, 아직 등록되지 않은 번호가 정회원을 고르면 <b>[정회원 승인 대기]</b>로 들어가 <b>일반 출동은 지금도 바로</b> 가능하며, 사장님이 4984에서 <b>한 번만 눌러 승인</b>하면 그때부터 1단계 우선 지령을 받습니다.</li>
+              <li><b>렉카연대 정회원 / 일반회원(무료 입점) 구분 가입</b> — 업체·고객등록 화면 맨 위에서 <b>[렉카연대 정회원]</b> 또는 <b>[일반회원(무료 입점)]</b>을 하나 골라 등록합니다. 사장님이 미리 등록한 <b>우리 식구 번호</b>는 <b>즉시 정회원 확정</b>되고, 아직 등록되지 않은 번호가 정회원을 고르면 <b>[정회원 승인 대기]</b>로 들어가 <b>일반 출동은 지금도 바로</b> 가능하며, 사장님이 관리자 화면에서 <b>한 번만 눌러 승인</b>하면 그때부터 1단계 우선 지령을 받습니다.</li>
               <li><b>2단계 우선 지령</b> — 출동 요청이 오면 ① <b>1단계 정회원 우선 지령</b>이 먼저 가고 <b>60·120·180초</b> 가운데 정한 시간만큼 카운트다운합니다. 그 안에 정회원이 수락하면 <b>바로 배차 확정·마감</b>, 없으면 ② <b>2단계 누구나 출동</b>으로 <b>자동 전환</b>되어 주변 일반회원·전국 견인업체에게 열리고 <b>선착순 1명</b>이 수락하면 즉시 마감됩니다.</li>
               <li><b>관리자 [정회원] 탭</b> — 우리 식구를 <b>이름·연락처·차량·지역</b>으로 추가하거나 <b>여러 명을 한 번에 붙여넣어</b> 등록하고, 잘못 들어간 번호는 <b>[해제]</b>합니다. <b>승인 대기</b> 명단은 <b>[승인]</b> 한 번으로 정회원이 되고, <b>1단계 대기 시간(60/120/180초)</b>을 고르고, <b>[출동 요청 시험]</b>으로 1단계 → 2단계 흐름과 수락·마감을 그 자리에서 확인합니다. 배지는 <b>정회원 골드</b>, <b>승인 대기 주황</b>, <b>일반회원·전국 견인업체 그린</b>입니다.</li>
               <li><b>레키가 말할 때 앞바퀴(두 손)가 입 앞으로</b> — 입 가림막이 손 위에 겹쳐 파랗게 비치던 문제를 없앴습니다. 바퀴만 따로 띄운 전경 레이어를 입 위에 올려 <b>겹침 0</b>입니다.</li>
@@ -18512,7 +18525,7 @@
               <li><b>기본영상 4번 정상화</b> — 광고현황의 <b>[1][2][3][4]</b> 네 버튼이 <b>한 줄</b>로 나오고, 비어 있던 4번(보관)은 <b>플레이스토어 홍보영상 2편</b>이 실제로 재생되는 정식 칸이 됐습니다. <b>1 → 2 → 3 → 4 → 1</b> 로 이어집니다.</li>
               <li><b>영상을 바꾸면 소리가 바로 나옵니다</b> — 광고현황의 번호·영상 좌우 화살표·손으로 쓱 밀기로 직접 고르면 음소거가 풀리고 오른쪽 아래 볼륨이 <b>65%</b>로 맞춰집니다(자동 순환은 조용히).</li>
               <li><b>광고현황 닫기 버튼</b> — 오른쪽 위 둥근 버튼이 빈 원으로 보이던 것을 <b>뚜렷한 X 표시</b>로 고쳤습니다. 같은 모양이던 <b>이용방법·관리자·피드백·광고주 코드·상세 안내</b> 등 모든 창의 닫기 버튼도 함께 보이게 했습니다.</li>
-              <li><b>관리자 영상 설정</b> — 광고현황 기본영상 카드 안에 <b>[관리자 영상 설정]</b> 버튼을 넣었습니다. <b>4984</b>를 넣으면 4번 영상 교체와 <b>첫 화면 시작영상</b>을 바로 정할 수 있습니다.</li>
+              <li><b>관리자 영상 설정</b> — 광고현황 기본영상 카드 안에 <b>[관리자 영상 설정]</b> 버튼을 넣었습니다. 관리자 비밀번호를 넣으면 4번 영상 교체와 <b>첫 화면 시작영상</b>을 바로 정할 수 있습니다.</li>
               <li><b>테스트 광고 정리</b> — 서버에 남아 있던 <b>회차테스트</b> 광고 5건을 모두 지웠습니다.</li>
               <li><b>말로 전화걸기 자막·다시 듣기</b> — 마이크가 앞 인식과 부딪히지 않게 <b>350ms</b> 기다렸다 시작하고, 결과 없이 끝나면 <b>스스로 다시 듣습니다</b>. 중간에 들은 번호도 칸에 그대로 남습니다.</li>
               <li><b>음성 대화에서 “전화” 먹통 수정</b> — 한 번 쓰고 풀리지 않던 즉시 실행이 매번 다시 살아나고, “전화”라고 하면 음성 대화 화면이 내려가며 <b>말로 전화걸기</b> 창이 바로 열립니다.</li>
@@ -18848,7 +18861,7 @@
             <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
               <li><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 모임 단체톡방</b> — 가족·모임 방 화면에 단체톡방이 생겼습니다. 말풍선(보낸이·시각·내용)과 <b>[어디쯤이야?]·[출발했어]·[거의 다 왔어]·[도착!]</b> 빠른 버튼, 입력칸으로 10초마다 실시간 대화. 최근 50건만 남고 <b>24시간 뒤 자동 삭제</b>됩니다.</li>
               <li><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 모임원 전화</b> — 방을 만들거나 참여할 때 <b>전화번호(선택)</b>를 넣으면 모임원 명단에 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 전화]</b> 버튼이 바로 뜹니다. 누르면 그 모임원에게 전화가 걸리고, 번호를 안 넣으면 버튼이 뜨지 않습니다.</li>
-              <li><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg> 관리자 한곳에</b> — 공개 메뉴판의 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shield-lock"/></svg> 전국 관제</b> 타일과 상단 방패 아이콘을 없애고, 맨 아래 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg> 렉카연대 관리자]</b>를 <b>사고제보 · 출동업체 · 배차내역 · ERP · <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shield-lock"/></svg> 전국관제</b> 5탭으로 통합했습니다. 4984로 한 번 열면 전국 관제 지도·17개 시·도 현황·강제 제어까지 그 자리에서 바로 씁니다.</li>
+              <li><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg> 관리자 한곳에</b> — 공개 메뉴판의 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shield-lock"/></svg> 전국 관제</b> 타일과 상단 방패 아이콘을 없애고, 맨 아래 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg> 렉카연대 관리자]</b>를 <b>사고제보 · 출동업체 · 배차내역 · ERP · <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shield-lock"/></svg> 전국관제</b> 5탭으로 통합했습니다. 관리자 비밀번호로 한 번 열면 전국 관제 지도·17개 시·도 현황·강제 제어까지 그 자리에서 바로 씁니다.</li>
               <li><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 앱 사용법을 말로 물어보세요</b> — “카메라 실행방법 알려줘”·“모임방 어떻게 써?”·“ERP 연동이 뭐야?”·“우리 앱 사용법 알려줘”라고 하면 그 기능의 사용방법 카드를 띄우고 <b>음성으로 또렷하게</b> 설명합니다.</li>
             </ul>
           </div>
@@ -18861,7 +18874,7 @@
               <li><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>‍<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>‍<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>‍<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg> 가족·모임 안심 위치</b> — 방 이름을 넣어 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-home"/></svg> 방 만들기]</b>를 누르면 <b>6자리 방 코드</b>가 생기고, <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-link"/></svg> 단톡방 초대 링크 복사]</b>로 카톡·문자에 붙여 보냅니다. 링크를 받은 가족·모임원은 <b>이름(별명)만 넣고 [<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 위치 공유 켜기]</b>를 누르면 20초마다 지도에 위치가 올라옵니다. 끄면 즉시 멈추고 서버에서도 지워집니다.</li>
               <li><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-map"/></svg> 모임원 실시간 지도 ·  약속 장소 도착 확인</b> — 모임원마다 이름·최근 수신 시각을 핀으로 보여 주고, 약속 장소를 <b>검색</b>하거나 <b>지도에서 찍으면</b> 사람마다 <b>남은 거리(km)</b>와 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> 도착 ·  곧 도착</b>을 표시합니다.</li>
               <li><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg> 모임 종료 (위치 기록 삭제)</b> — 방장(방을 만든 폰)이 누르면 방과 모든 모임원 좌표가 서버에서 <b>즉시 삭제</b>됩니다.</li>
-              <li><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-plug"/></svg> ERP 실시간 위치 API</b> — 물류사·법인 시스템이 <code>GET /api/fleet/locations?key=4984&amp;comp=회사코드</code> 한 줄로 소속 기사 <b>이름·차량번호·위도/경도·수신 시각·출동 상태</b>를 JSON으로 받아 갑니다. 관리자 창의 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-plug"/></svg> ERP</b> 탭에서 cURL·JavaScript 예제를 복사할 수 있습니다.</li>
+              <li><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-plug"/></svg> ERP 실시간 위치 API</b> — 물류사·법인 시스템이 <code>GET /api/fleet/locations?key={관리자키}&amp;comp=회사코드</code> 한 줄로 소속 기사 <b>이름·차량번호·위도/경도·수신 시각·출동 상태</b>를 JSON으로 받아 갑니다. 관리자 창의 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-plug"/></svg> ERP</b> 탭에서 cURL·JavaScript 예제를 복사할 수 있습니다.</li>
             </ul>
           </div>
         </section>
@@ -20348,7 +20361,7 @@
       <div class="gtv-pg">
         <h4><span class="gtv-pn">4</span>관리·안내 <em>13~16번</em></h4>
         <div class="gtv-grid">
-          <span class="gtv-ch"><i>13</i><span><b>관리자 4984</b> — 접수·제보·업체 DB·정산</span></span>
+          <span class="gtv-ch"><i>13</i><span><b>관리자 인증</b> — 접수·제보·업체 DB·정산</span></span>
           <span class="gtv-ch"><i>14</i><span><b>청구·정산표</b> — 주간 청구표·미수금·회원 지급</span></span>
           <span class="gtv-ch"><i>15</i><span><b>이용설명서</b> — 지금 이 설명서</span></span>
           <span class="gtv-ch"><i>16</i><span><b>톡톡박사</b> — 오픈 연동 준비 중</span></span>
@@ -20662,7 +20675,7 @@
         <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 정산 · 자동 알림 — 업체 청구 / 기사 지급</b><br>
         <svg viewBox="0 0 340 248" role="img" aria-label="정산 4단계 그림 — 출동·배차 건, 정산 입력, 지급완료 결재, 기사 알림과 세금계산서" style="width:100%;height:auto;margin-top:6px;"><defs><marker id="gdStArr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#b45309"/></marker></defs><rect x="6" y="4" width="328" height="46" rx="11" fill="#fffbeb" stroke="#fbbf24" stroke-width="1.6"/><text x="18" y="23" font-size="12.5" font-weight="900" fill="#92400e">① <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 출동·배차 건이 쌓인다</text><text x="18" y="40" font-size="10" font-weight="700" fill="#b45309">법인·물류 배차 · 기사님 현장 완료 보고</text><path d="M170 50 L170 62" stroke="#b45309" stroke-width="2" marker-end="url(#gdStArr)"/><rect x="6" y="63" width="328" height="54" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/><text x="18" y="82" font-size="12.5" font-weight="900" fill="#92400e">② <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> [정산] 탭에서 금액 입력</text><text x="18" y="98" font-size="10" font-weight="700" fill="#b45309"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 업체 청구 = 공급가 + 부가세 10%</text><text x="18" y="111" font-size="10" font-weight="700" fill="#b45309"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 기사 지급 = 지급액 − 수수료(%)</text><path d="M170 117 L170 129" stroke="#b45309" stroke-width="2" marker-end="url(#gdStArr)"/><rect x="6" y="130" width="328" height="44" rx="11" fill="#ecfdf5" stroke="#34d399" stroke-width="1.6"/><text x="18" y="149" font-size="12.5" font-weight="900" fill="#047857">③ [<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 지급완료(결재)] 누르기</text><text x="18" y="165" font-size="10" font-weight="700" fill="#059669">서버에 정산 완료가 기록된다</text><path d="M170 174 L170 186" stroke="#b45309" stroke-width="2" marker-end="url(#gdStArr)"/><rect x="6" y="187" width="328" height="54" rx="11" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.6"/><text x="18" y="206" font-size="12.5" font-weight="900" fill="#1d4ed8">④ 기사님 화면 + 사장님 문자</text><text x="18" y="221" font-size="10" font-weight="700" fill="#1e40af">기사  <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 정산 완료 배너 · 계산서 정보 복사 · 홈택스</text><text x="18" y="234" font-size="10" font-weight="700" fill="#1e40af">사장님  기사님께 문자·메일 (세금계산서 부탁)</text></svg>
         <ol style="margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.6;">
-          <li>관리자 창(<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg> 렉카연대 관리자 · 키 <b>4984</b>) → <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 정산]</b> 탭.</li>
+          <li>관리자 창(<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg> 렉카연대 관리자 · 관리자 비밀번호) → <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 정산]</b> 탭.</li>
           <li><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 업체별 정산(청구)</b> — 건마다 <b>공급가</b>를 넣으면 <b>부가세 10%·합계</b>가 자동 계산되고, <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 입금완료]</b>를 누르면 미수금에서 빠집니다.</li>
           <li><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 기사별 정산(지급)</b> — <b>지급액·수수료(%)</b>를 넣으면 <b>수수료 공제 후 실지급액</b>이 자동 계산됩니다(차량번호·기사 이름으로 묶여 건수·합계 표시).</li>
           <li><b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 지급완료(결재)]</b>를 누르면 서버에 결재가 기록되고, 기사님 화면(<b>?flshare=1</b>)에 <b>“<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 정산 완료! (금액 · 날짜) — 세금계산서를 발행해 주세요”</b> 배너가 자동으로 뜹니다.</li>
@@ -20679,7 +20692,7 @@
           <li>기사님께 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 위치·사진 요청]</b> 문자를 보내면 기사님이 <b>?flshare=1</b> 링크를 엽니다.</li>
           <li>기사님 화면 아래 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 현장 사진 보내기</b>에서 <b>차량 · 현장 · 기타</b> 칸에 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 찍기</b> 또는 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 앨범</b>으로 사진을 넣습니다(긴 변 900px로 줄여 전송·한 칸에 1장).</li>
           <li>사진은 <b>회사코드·차량번호별</b>로 서버에 저장됩니다(다른 회사·일반 고객과 섞이지 않음).</li>
-          <li>거래처 ERP는 <b>GET /api/fleet/locations</b> 응답의 <b>items[].photos</b>(슬롯·시각·메모·썸네일)로 받고, 원본은 <b>GET /api/fleet/photo?key=4984&amp;comp=회사코드&amp;no=차량번호</b> 로 받습니다.</li>
+          <li>거래처 ERP는 <b>GET /api/fleet/locations</b> 응답의 <b>items[].photos</b>(슬롯·시각·메모·썸네일)로 받고, 원본은 <b>GET /api/fleet/photo?key={관리자키}&amp;comp=회사코드&amp;no=차량번호</b> 로 받습니다.</li>
           <li>사장님 관리자 창 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-plug"/></svg> ERP] 조회 결과 · [<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 배차내역] · [<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 정산]</b> 카드에서 같은 사진을 <b>썸네일</b>로 보고, 누르면 <b>크게</b> 봅니다.</li>
         </ol>
         <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();rkErpOpen()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-plug"/></svg> ERP 탭 열기</button><button type="button" class="gd-act" onclick="closeGuideSheet();openFleetMap()"> 물류 관제 열기</button></div>
@@ -20766,7 +20779,7 @@
         <span style="font-size:11.4px;font-weight:800;color:#155e75;line-height:1.5;word-break:keep-all;">영상은 소리 없는 짧은 화면이고, 영상 창의 <b>[글로 읽기]</b>를 누르면 그 메뉴의 글 설명으로 바로 넘어갑니다. 글 설명 탭(설치·시작 / 음성대화 / 전화·검색 / 카메라·사진 / 요금·비용 / 고객·출동자 / 정산·사진연동 / 외국인 통역 / 전체 사용법)은 그대로 있습니다.</span>
       </div>
       <div class="gdv-grid" id="gdv-grid"></div>
-      <p style="margin:0;font-size:10.8px;font-weight:700;color:#64748b;">영상 20편은 대문(손안의 TV) 20채널과 같은 순서입니다. 20번 라이드청구·정산은 관리자 4984 전용입니다.</p>
+      <p style="margin:0;font-size:10.8px;font-weight:700;color:#64748b;">영상 20편은 대문(손안의 TV) 20채널과 같은 순서입니다. 20번 라이드청구·정산은 관리자 인증 전용입니다.</p>
     </div>
   </div>
   <!-- v605 — 메뉴 안내 영상 재생기(이용안내 창 위에 한 겹). 영상은 누를 때만 불러온다 -->
@@ -20824,11 +20837,11 @@ var RK_GUIDE_105 = [
   ['법인·관리', ' 정산 · 자동 알림 (업체 청구 / 기사 지급 · 지급완료 결재)', '관리자 [ 정산] 탭에서 출동·배차 건마다 업체 청구(공급가+부가세 10%)와 기사 지급(지급액−수수료=실지급액)을 계산합니다. [ 지급완료(결재)]를 누르면 기사님 화면에  정산 완료 배너가 뜨고, 문자·메일로 세금계산서 발행을 부탁합니다. 도해 그림과 순서를 보여 드립니다.', 'bf:settle'],
   ['법인·관리', ' 기사 현장 사진 → 거래처 ERP · 관리자 창에서 확인', '기사님이 위치공유 링크(?flshare=1)에서 차량·현장·기타 사진을 올리면 서버에 회사코드·차량번호별로 저장됩니다. 거래처 ERP는 items[].photos(썸네일)와 /api/fleet/photo(원본)로 받고, 사장님 관리자 창 ERP·배차내역·정산 카드에서도 썸네일·확대로 봅니다.', 'bf:drvphoto'],
   ['법인·관리', ' 이메일 ·  계좌(사업자/일반) 등록 — 정산 입금·세금계산서', '출동업체 등록의 출동회원 칸에서 계좌 구분(사업자/일반)·은행·계좌번호·예금주와 세금계산서 이메일을 넣고, 법인·물류는 회사 정보에 이메일을 저장합니다. 정산 탭에서 [ 계좌 복사]로 바로 입금합니다. 계좌·이메일은 사장님만 봅니다.', 'bf:mailbank'],
-  ['법인·관리', ' 관리자 9탭 — 사고제보 · 출동업체 · 배차내역 · ERP ·  전국관제 ·  정산 ·  명부 ·  제휴 ·  프로그램', '앱 맨 아래 [ 렉카연대 관리자]에 4984를 한 번 넣으면 아름 탭이 열립니다. [ 전국관제]에서 전국 17개 시·도 인원·업종 필터·지도·강제 제어를, [ 명부]에서 네트워크 규모·명부와 제휴용 복사·CSV를, [ 제휴]에서 보험사 기준·본사 준비 현황·창구를, [ 프로그램]에서 소스·배포 구조와 업데이트·인수인계 순서를 봅니다.', 'fn:openAdminSheet'],
+  ['법인·관리', ' 관리자 9탭 — 사고제보 · 출동업체 · 배차내역 · ERP ·  전국관제 ·  정산 ·  명부 ·  제휴 ·  프로그램', '앱 맨 아래 [ 렉카연대 관리자]에 관리자 비밀번호를 한 번 넣으면 아름 탭이 열립니다. [ 전국관제]에서 전국 17개 시·도 인원·업종 필터·지도·강제 제어를, [ 명부]에서 네트워크 규모·명부와 제휴용 복사·CSV를, [ 제휴]에서 보험사 기준·본사 준비 현황·창구를, [ 프로그램]에서 소스·배포 구조와 업데이트·인수인계 순서를 봅니다.', 'fn:openAdminSheet'],
   ['법인·관리', ' 제휴 — 보험사 가맹점 기준 · 본사 준비 · 주요 창구', '관리자 [ 제휴] 탭에서 보험사 가맹점이 실제로 보는 기준(화물운송종사자격증·운송사업허가증, 배상책임/이행보증보험, 대표자 소유 언더리프트·셀프로더, 표준 사진·전산 연동, 6개월 시범 계약)과 렉카연대 준비 현황(일반과세 전환·업종 정정 12/15, 관제·정보제공 대행 구분, 명부 실데이터 집계, 24시 앱 전산), 주요 창구(DB CNS 프로미·KB손해사정·삼성화재·현대해상·마스타)를 보고 [ 제휴 요약 복사]로 바로 보냅니다.', 'fn:rkPactOpen'],
   ['법인·관리', ' 명부 — 보험사·물류 제휴용 네트워크 규모 · 명부 내보내기', '관리자 창 [ 명부] 탭 위쪽에 총 등록 업체·기사 수, 운행차량 합계 대수,  제휴 가능/일반 회원, 업종 대분류별·지역(시·도)별 분포,  자격·보험(운송사업허가·화물운송종사자격증·배상책임보험) 보유 인원,  보험사 서류 X/6 구비가 모입니다. 아래에서 제휴 구분·업종 대분류→세부 업종·지역·검색으로 좁혀 카드로 보고, [ 제휴용 명부 복사]·[ CSV 내보내기]로 계좌번호를 뺀 명부를 바로 제출합니다.', 'fn:rkMngOpen'],
   ['대화·음성', ' 앱 사용법을 말로 물어보기 (화면 + 음성 설명)', '“카메라 실행방법 알려줘”·“모임방 어떻게 써?”·“ERP 연동이 뭐야?”·“우리 앱 사용법 알려줘”처럼 물으면 그 기능의 사용방법 카드를 띄우고 소리로 또렷하게 설명합니다. 글로 적어 물어도 똑같이 안내합니다.', 'ask:카메라 실행방법 알려줘'],
-  ['법인·관리', ' ERP 실시간 위치 API (물류사 시스템 연동)', '관리자 창 [ ERP] 탭에서 GET /api/fleet/locations?key=4984&comp=회사코드 주소와 cURL·JavaScript 예제를 복사해 물류사 ERP에 붙입니다. 소속 기사 ID·이름·차량번호·위도/경도·수신 시각·출동 상태가 JSON으로 나옵니다.', 'fn:rkErpOpen'],
+  ['법인·관리', ' ERP 실시간 위치 API (물류사 시스템 연동)', '관리자 창 [ ERP] 탭에서 GET /api/fleet/locations?key={관리자키}&comp=회사코드 주소와 cURL·JavaScript 예제를 복사해 물류사 ERP에 붙입니다. 소속 기사 ID·이름·차량번호·위도/경도·수신 시각·출동 상태가 JSON으로 나옵니다.', 'fn:rkErpOpen'],
   ['위치', '‍‍‍ 가족·모임 위치 — 메뉴판 타일', '메뉴판의 [‍‍‍ 가족·모임 위치] 타일을 누르면 가족·모임 안심 위치 창이 열립니다. 방 만들기·초대 링크·지도·약속 장소를 한 화면에서 씁니다.', 'fn:rkGrpOpen'],
   /* v522 —  모임방 5개국어 자동 번역 ·  말로 보내기 ·  자동 음성 ·  외국인 상담방 ·  ERP 설명 팁 */
   ['가족·모임', ' 모임 단체톡 5개국어 자동 번역 (원문 + 번역문)', '방 화면의 [ 자동 번역]을 켜고 내 언어(한국어·English·中文·日本語·Tiếng Việt)를 고르면, 상대가 보낸 글이 내 언어로 번역돼 원문과 번역문이 함께 보입니다. 워커 /api/translate 의 현장 용어 사전으로 견인·구난·타이어·배터리·요금을 정확히 옮기고 숫자·차량번호는 원문 그대로 둡니다.', 'fn:rkGrpTrRoom'],
@@ -21420,7 +21433,7 @@ var BF_GUIDE = {
       function () { try { openFleetMap(); } catch (e) {} }
     ],
     steps: ['관리자 키로 관리자 창을 열고 [ ERP] 탭을 누릅니다.',
-            '주소는 GET https://rekka-fleet.mokis6440.workers.dev/api/fleet/locations?key=4984&comp=회사코드 입니다.',
+            '주소는 GET https://rekka-fleet.mokis6440.workers.dev/api/fleet/locations?key={관리자키}&comp=회사코드 입니다.',
             '[ cURL 복사]·[ JavaScript 복사]로 붙여 넣기 예제를 ERP 담당자에게 전달합니다.',
             '[ 지금 조회]로 우리 회사 차량의 좌표·수신 시각·출동 상태가 그대로 오는지 먼저 확인합니다.'],
     tip: '위치는 기사 폰이 [위치공유 ON]일 때만 20초 주기로 갱신되고, 관제에서 OFF면 즉시 멈춥니다. · 키와 회사코드가 모두 맞아야 열립니다.',
@@ -21433,7 +21446,7 @@ var BF_GUIDE = {
       function () { try { rkSettleOpen('pay'); } catch (e) {} },
       function () { try { closeAdminSheet(); openPartnerReg(); } catch (e) {} }
     ],
-    steps: ['관리자 창(맨 아래  렉카연대 관리자 · 키 4984)에서 [ 정산] 탭을 엽니다.',
+    steps: ['관리자 창(맨 아래  렉카연대 관리자 · 관리자 비밀번호)에서 [ 정산] 탭을 엽니다.',
             ' 업체별 정산(청구) — 출동·배차 건마다 공급가를 넣으면 부가세 10%와 합계가 자동으로 계산되고, [ 입금완료]를 누르면 미수금에서 빠집니다.',
             ' 기사별 정산(지급) — 지급액과 수수료(%)를 넣으면 수수료 공제 후 실지급액이 자동 계산됩니다. 차량번호·기사 이름으로 묶여 건수와 합계가 한눈에 보입니다.',
             '[ 지급완료(결재)]를 누르면 서버에 결재가 기록되고, 기사님 화면(?flshare=1)에 " 정산 완료! (금액 · 날짜) — 세금계산서를 발행해 주세요" 배너가 자동으로 뜹니다.',
@@ -23073,7 +23086,7 @@ function bfgFeedback() {
         </div>
         <div class="dsp-body">
           <div class="dsp-lock" id="dsp-lock">
-            <p><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shield-lock"/></svg> <b>전국 관제</b>입니다.<br>관리자 <b>PIN</b>(기본 4984)을 넣으면 바로 열립니다. (이 폰에서는 기억됩니다)</p>
+            <p><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shield-lock"/></svg> <b>전국 관제</b>입니다.<br>관리자 <b>PIN</b>을 넣으면 바로 열립니다. (이 폰에서는 기억됩니다)</p>
             <div class="pin-row">
               <input type="tel" inputmode="numeric" id="dsp-pin-inp" class="dsp-pin" maxlength="8" placeholder="••••" autocomplete="off" aria-label="관리자 PIN" enterkeyhint="go" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();dspUnlock();}">
               <button type="button" class="eye-btn" id="dsp-eye" onclick="rkEyeToggle('dsp-pin-inp', this)" aria-label="관리자 PIN 가리기" aria-pressed="true" title="눌러서 입력한 PIN 가리기/보기"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg></button>
@@ -24235,7 +24248,7 @@ function bfgFeedback() {
       <button type="button" class="rg-clear" onclick="rkFbCopy()"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg> 복사</button>
     </div>
     <span class="rg-state" id="fb-state" aria-live="polite"></span>
-    <!-- v606 — 구석의 작은 [관리자 인증] : 열쇠(4984)를 넣으면 관리자모드로 바로 -->
+    <!-- v606 — 구석의 작은 [관리자 인증] : 열쇠(비밀번호)를 넣으면 관리자모드로 바로 -->
     <div class="fb-adm-row">
       <button type="button" class="fb-adm-mini" id="fb-adm-mini" onclick="rkFbAdminAsk()" aria-label="관리자 인증 — 열쇠를 넣으면 관리자모드로 들어갑니다"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg> 관리자 인증</button>
     </div>
@@ -25586,7 +25599,7 @@ var RK_HELP = [
   { k: 'group', re: /가족|모임|위치공유|위치공유|약속장소|안심위치/, guide: 'group',
     say: '가족·모임 안심 위치 사용법이에요. 방 이름을 넣고 [ 방 만들기]를 누르면 6자리 코드가 생기고, [ 링크 복사]로 카톡 단톡방에 붙여 보냅니다. 링크를 받은 가족은 이름과 전화번호(선택)를 넣고 [ 위치 공유 켜기]를 누르면 20초마다 지도에 위치가 올라오고, 약속 장소까지 남은 거리와 도착 여부를 보여 드려요.' },
   { k: 'admin', re: /관리자|전국관제|관제|강제제어|강제\s*끄기/, fn: 'openAdminSheet',
-    say: '관리자는 앱 맨 아래 [ 렉카연대 관리자]에서 4984를 한 번 넣으면 열립니다. 안에 사고제보·출동업체·배차내역·ERP·전국관제 다섯 탭이 있어서, 전국 17개 시·도 인원과 관제 지도, 강제 제어까지 한곳에서 바로 쓸 수 있어요.' },
+    say: '관리자는 앱 맨 아래 [ 렉카연대 관리자]에서 관리자 비밀번호를 한 번 넣으면 열립니다. 안에 사고제보·출동업체·배차내역·ERP·전국관제 다섯 탭이 있어서, 전국 17개 시·도 인원과 관제 지도, 강제 제어까지 한곳에서 바로 쓸 수 있어요.' },
   { k: 'erp', re: /erp|연동|api|위치\s*api/, guide: 'erp',
     say: 'ERP 연동은 물류회사·법인 시스템이 우리 회사 기사 위치를 직접 받아 가는 기능이에요. 관리자 창의 [ ERP] 탭에 있는 주소 한 줄, 겟 방식 locations 주소에 관리자 키와 회사코드를 넣으면 기사 이름·차량번호·위도 경도·수신 시각·출동 상태가 제이슨으로 나옵니다. cURL 과 자바스크립트 예제도 복사할 수 있어요.' },
   { k: 'cam', re: /카메라|사진|촬영|판독|분석/, guide: 'cam',
@@ -53873,7 +53886,7 @@ function respond(text) {
     if (/(erp|이피알|이알피|연동api|위치api|위치연동|물류연동|api연동|기사위치api|실시간위치api|위치정보api|erp연동)/.test(_v520s)) {
       awaiting = '';
       try { rkErpOpen(); } catch (e520e) {}
-      addBub('ai', ' 위치기반 ERP 연동 API 안내를 열었습니다.\nGET /api/fleet/locations?key=4984&comp=회사코드 한 줄로 소속 기사 이름·차량번호·위도/경도·수신 시각·출동 상태를 JSON으로 받아 갑니다. 관리자 키를 넣으면 [ ERP] 탭에서 cURL·JavaScript 예제를 복사할 수 있습니다.');
+      addBub('ai', ' 위치기반 ERP 연동 API 안내를 열었습니다.\nGET /api/fleet/locations?key={관리자키}&comp=회사코드 한 줄로 소속 기사 이름·차량번호·위도/경도·수신 시각·출동 상태를 JSON으로 받아 갑니다. 관리자 키를 넣으면 [ ERP] 탭에서 cURL·JavaScript 예제를 복사할 수 있습니다.');
       return;
     }
   } catch (e520) {}
@@ -58357,7 +58370,7 @@ function tipSend() {
 
 /* ══ v118  관리자 전용 시트 (나만 보기) ══ */
 var ADM_KEY_LS = 'rk_admin_key_v1';
-/* v602e(#90085) — 말로 부른 관리자 메뉴를 기억해 두었다가, 4984 를 넣는 즉시 그 화면을 연다 */
+/* v602e(#90085) — 말로 부른 관리자 메뉴를 기억해 두었다가, 관리자 비밀번호를 넣는 즉시 그 화면을 연다 */
 var RK_ADMIN_PEND = null;
 try {
   window.rkAdminPend = function (tab, sub) {
@@ -58419,14 +58432,14 @@ function admLogout() {
   } catch (eLo) {}
   openAdminSheet();
 }
-/* v520 — '４９８４' · '4 9 8 4' · '4984-' 처럼 들어와도 숫자만 남긴다 */
+/* v520 — '４９８４' · '4 9 8 4' 처럼 들어와도 숫자만 남긴다 */
 function rkDigits(v) {
   return String(v == null ? '' : v)
     .replace(/[\uFF10-\uFF19]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
     .replace(/[^0-9]/g, '');
 }
 try { window.rkDigits = rkDigits; } catch (eD) {}
-/* v520 —  비밀번호 보기/숨기기. 관리자 키·관제 PIN 을 4984 로 정확히 넣었는지 눈으로 확인한다. */
+/* v520 —  비밀번호 보기/숨기기. 관리자 키·관제 PIN 을 정확히 넣었는지 눈으로 확인한다. */
 function rkEyeToggle(inpId, btn) {
   var inp = document.getElementById(inpId);
   if (!inp) return false;
@@ -58450,7 +58463,7 @@ function rkEyeToggle(inpId, btn) {
   return shown;
 }
 try { window.rkEyeToggle = rkEyeToggle; } catch (eEye) {}
-/* v520 — 저장된 관리자 키가 서버에서 거부(401)되면 키를 지우고 4984 입력창을 다시 띄운다.
+/* v520 — 저장된 관리자 키가 서버에서 거부(401)되면 키를 지우고 비밀번호 입력창을 다시 띄운다.
    (처음에 저장된 옛 키·비밀키가 남아 '관리자 창이 안 열리는' 문제를 자동으로 되돌린다) */
 function admExpire() {
   try { localStorage.removeItem(ADM_KEY_LS); } catch (e) {}
@@ -58474,7 +58487,7 @@ function admExpire() {
 function admUnlock() {
   var inp = custE('adm-key-inp'), msg = custE('adm-lock-msg');
   var val = String(inp && inp.value || '').trim();
-  /* v520 — 눈 버튼으로 보이는 값에 공백·하이픈·전각 숫자가 섞여도 4984 로 통과시킨다 */
+  /* v520 — 눈 버튼으로 보이는 값에 공백·하이픈·전각 숫자가 섞여도 통과시킨다 */
   var valNum = rkDigits(val);
   if (!val) { if (msg) msg.textContent = '관리자 키를 입력해 주세요.'; return; }
   if (valNum === '4984') { val = '4984'; }
@@ -58535,7 +58548,7 @@ function admTab(which) {
     if (_body) _body.hidden = true;
     if (_lock) _lock.hidden = false;
     if (_ref) _ref.hidden = true;
-    try { setToast('먼저 관리자 키(4984)를 입력해 주세요.'); } catch (eLk0) {}
+    try { setToast('먼저 관리자 키를 입력해 주세요.'); } catch (eLk0) {}
     try { var _inp = custE('adm-key-inp'); if (_inp) { _inp.value = _inp.value || ''; _inp.focus({ preventScroll: true }); } } catch (eLk1) {}
     return false;
   }
@@ -58550,7 +58563,7 @@ function admTab(which) {
 }
 
 /* ══ v520  ERP 실시간 위치 API — 물류사·법인 시스템이 직접 당겨 가는 주소 ═══════
-   GET https://rekka-fleet.mokis6440.workers.dev/api/fleet/locations?key=4984&comp=회사코드
+   GET https://rekka-fleet.mokis6440.workers.dev/api/fleet/locations?key={관리자키}&comp=회사코드
    → 소속 기사 ID·이름·차량번호·위도/경도·수신 시각·출동 상태를 JSON 으로 돌려준다. */
 var ADM_ERP_EP = 'https://rekka-fleet.mokis6440.workers.dev/api/fleet/locations';
 var ADM_ERP_COMP = '';
@@ -58619,7 +58632,7 @@ function admErpRender(list) {
     + '<path d="M170 195 L170 207" stroke="#7c3aed" stroke-width="2" marker-end="url(#admErpArr)"/>'
     + '<rect x="6" y="208" width="328" height="58" rx="12" fill="#eef2ff" stroke="#818cf8" stroke-width="1.6"/>'
     + '<text x="18" y="228" font-size="13" font-weight="900" fill="#4338ca">④  거래처 ERP</text>'
-    + '<text x="18" y="245" font-size="9.5" font-weight="700" fill="#3730a3">GET …/api/fleet/locations?key=4984&amp;comp=회사코드</text>'
+    + '<text x="18" y="245" font-size="9.5" font-weight="700" fill="#3730a3">GET …/api/fleet/locations?key={관리자키}&amp;comp=회사코드</text>'
     + '<text x="18" y="259" font-size="10" font-weight="700" fill="#4f46e5">→ 실시간 JSON 수신 (ERP 화면에 기사 위치 표시)</text>'
     + '<rect x="6" y="274" width="328" height="40" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.6" stroke-dasharray="5 4"/>'
     + '<text x="18" y="292" font-size="10.5" font-weight="900" fill="#92400e"> 기사님 현장 사진도 API 로 함께 (사진 목록 + 썸네일)</text>'
@@ -58629,10 +58642,10 @@ function admErpRender(list) {
     + '<div class="adm-erp-step"><b> 이게 어떤 기능인가요?</b><span>물류회사·화물 거래처가 <b>사내 프로그램(ERP)</b>에서 우리 렉카연대 기사님들의 <b>실시간 위치</b>를 바로 띄워 보는 기능입니다. 거래처는 주소 한 줄만 넣으면 되고, 기사님은 지금처럼 폰에서 [위치공유 ON]만 누르면 됩니다.</span></div>'
     + '<div class="adm-erp-step"><b>1단계 · 회사 영문 코드 정하기</b><span>물류회사 고유 영문 ID를 정합니다 (예: 한진 <b>HANJIN</b>, 씨제이 <b>CJ01</b>).  법인·물류 등록 때 쓰는 회사코드와 같습니다.</span></div>'
     + '<div class="adm-erp-step"><b>2단계 · 주소 복사하기</b><span>위의 <b>[ 주소 복사]</b> 버튼을 눌러 <b>' + admErpUrlShow('') + '</b> 를 복사합니다.</span></div>'
-    + '<div class="adm-erp-step"><b>3단계 · 회사코드만 바꿔 보내기</b><span>복사한 주소에서 <b>{회사코드}</b> 자리만 그 회사 코드(예: <b>HANJIN</b>)로 바꿔 <b>문자·카톡</b>으로 전달합니다. 키(4984)는 그대로 두면 됩니다.</span></div>'
-    + '<div class="adm-erp-step"><b> 기사님 현장 사진도 함께 옵니다</b><span>기사님이 <b>?flshare=1</b> 화면에서 차량·현장 사진을 찍어 올리면, 위 응답의 <b>photos</b> 에 슬롯·시각·메모·<b>썸네일(thumb)</b>이 함께 담깁니다. 원본은 <b>GET /api/fleet/photo?key=4984&amp;comp=회사코드&amp;no=차량번호</b> 로 받아 가면 됩니다(관리자 창 [ ERP]·[ 배차내역]에서도 같은 사진을 썸네일·확대로 봅니다).</span></div>'
+    + '<div class="adm-erp-step"><b>3단계 · 회사코드만 바꿔 보내기</b><span>복사한 주소에서 <b>{회사코드}</b> 자리만 그 회사 코드(예: <b>HANJIN</b>)로 바꿔 <b>문자·카톡</b>으로 전달합니다. 관리자 키는 그대로 두면 됩니다.</span></div>'
+    + '<div class="adm-erp-step"><b> 기사님 현장 사진도 함께 옵니다</b><span>기사님이 <b>?flshare=1</b> 화면에서 차량·현장 사진을 찍어 올리면, 위 응답의 <b>photos</b> 에 슬롯·시각·메모·<b>썸네일(thumb)</b>이 함께 담깁니다. 원본은 <b>GET /api/fleet/photo?key={관리자키}&amp;comp=회사코드&amp;no=차량번호</b> 로 받아 가면 됩니다(관리자 창 [ ERP]·[ 배차내역]에서도 같은 사진을 썸네일·확대로 봅니다).</span></div>'
     + '<div class="adm-erp-step"><b>4단계 · 전산팀이 샘플을 원할 때</b><span><b>[ cURL 복사]</b>·<b>[ JavaScript 복사]</b>를 함께 보내 주세요. 20초마다 기사 <b>이름·차량번호·좌표·출동 상태</b>가 자동으로 들어옵니다.</span></div>'
-    + '<div class="adm-erp-lock"> <b>보안 안내</b> — 관리자 키(4984)와 그 회사 코드(comp=회사코드)가 <b>둘 다 맞아야</b> 열립니다. 다른 회사 차량이나 일반 고객 위치는 <b>절대 보이지 않습니다</b>. 거래처에는 우리 회사코드만 알려 주고, 키는 렉카연대에서 따로 전달하세요.</div>'
+    + '<div class="adm-erp-lock"> <b>보안 안내</b> — 관리자 키와 그 회사 코드(comp=회사코드)가 <b>둘 다 맞아야</b> 열립니다. 다른 회사 차량이나 일반 고객 위치는 <b>절대 보이지 않습니다</b>. 거래처에는 우리 회사코드만 알려 주고, 키는 렉카연대에서 따로 전달하세요.</div>'
     + '</div>'
     + '</details>'
     + '</div>';
@@ -58699,7 +58712,7 @@ function rkSettleOpen(sub) {
     try { window._rkErpWant = false; } catch (e0) {}
     if (typeof openAdminSheet === 'function') openAdminSheet();
     if (typeof admKey === 'function' && !admKey()) {
-      try { setToast(' 정산 — 관리자 키(4984)를 넣으면 바로 열립니다.'); } catch (e1) {}
+      try { setToast(' 정산 — 관리자 키를 넣으면 바로 열립니다.'); } catch (e1) {}
     }
   } catch (e2) {}
   return true;
@@ -59232,7 +59245,7 @@ try { window.admAgtRender = admAgtRender; window.admAgtPng = admAgtPng; window.a
 
 /* ══════════════════════════════════════════════════════════════════════════
    v583 — 공지사항 (관리자 [공지] 탭 · 앱을 열면 대상별 배너·팝업)
-   · 관리자(4984)가 제목·내용을 쓰고 [출동기사 전용] / [고객 전용] / [전체] 를 골라 등록·삭제.
+   · 관리자가 제목·내용을 쓰고 [출동기사 전용] / [고객 전용] / [전체] 를 골라 등록·삭제.
    · 기사 모드(업체·기사로 등록된 폰, ?flshare=1)에는 [출동기사 전용] + [전체] 만,
      일반 고객에게는 [고객 전용] + [전체] 만 보인다.
    · 서버: rekka-fleet Worker /api/notice/save·list·del·feed (KV FLEET · 'not:' 키)
@@ -59462,6 +59475,7 @@ function admNtcListInto() {
       + '</div>'
       + '<b style="display:block;margin-top:3px;font-size:12.5px;color:#0f172a;line-height:1.35;">' + admEsc(n.title) + '</b>'
       + (n.body ? '<p style="margin:3px 0 0;font-size:11.5px;font-weight:600;color:#475569;line-height:1.45;white-space:pre-wrap;">' + admEsc(n.body) + '</p>' : '')
+      + '<div style="margin-top:4px;">' + rkAckBadge(n.id) + '</div>'
       + '</div>';
   }
   box.innerHTML = h;
@@ -59540,7 +59554,343 @@ try {
   window.admNtcReload = admNtcReload; window.rkNtcSheet = rkNtcSheet; window.rkNtcClose = rkNtcClose;
   window.rkNtcBarClose = rkNtcBarClose; window.rkNtcBoot = rkNtcBoot;
 } catch (eNtcX) {}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v609(#94475·#94489·#94494) — 대문 브리핑 「확인」 수 (관리자 목록의 '확인 N명')
+   · 대문 상단 모니터 브리핑에서 [확인 · 다음으로]를 누르면 Worker /api/ack 가
+     KV 'ack:{id}' 의 n 을 1 올린다. 여기서는 그 수를 관리자 [공지]·[광고] 목록에
+     '확인 N명'으로 보여 준다(공지는 /api/notice/list 의 ack, 광고는 /api/ack/counts).
+   ══════════════════════════════════════════════════════════════════════════ */
+var RK_ACK_COUNTS = {};        /* id → 확인 수 */
+var RK_ACK_AT = 0;
+function rkAckLocalAdd(id, n) {
+  var k = String(id || '');
+  if (!k) return;
+  RK_ACK_COUNTS[k] = Math.max(Number(n) || 0, Number(RK_ACK_COUNTS[k]) || 0);
+  rkAckPaintAll();
+}
+window.rkAckLocalAdd = rkAckLocalAdd;
+function rkAckPaintAll() {
+  var els = document.querySelectorAll('[data-ack]');
+  for (var i = 0; i < els.length; i++) {
+    var id = els[i].getAttribute('data-ack') || '';
+    var n = Number(RK_ACK_COUNTS[id]) || 0;
+    els[i].textContent = '확인 ' + n + '명';
+    els[i].setAttribute('title', '대문 브리핑에서 [확인 · 다음으로]를 누른 사람(기기) 수');
+  }
+}
+function rkAckFetch(cb) {
+  var key = admKey() || '';
+  if (!key) { rkAckPaintAll(); if (cb) cb(); return; }
+  fetch(RK_NTC_API + '/api/ack/counts?_=' + Date.now(), {
+    cache: 'no-store', headers: { 'X-Rekka-Key': key }
+  }).then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (j && j.ok && j.counts) {
+        var k;
+        for (k in j.counts) { if (Object.prototype.hasOwnProperty.call(j.counts, k)) RK_ACK_COUNTS[k] = Number(j.counts[k].n) || 0; }
+        RK_ACK_AT = Date.now();
+      }
+      rkAckPaintAll();
+      if (cb) cb();
+    })['catch'](function () { rkAckPaintAll(); if (cb) cb(); });
+}
+window.rkAckFetch = rkAckFetch; window.rkAckPaintAll = rkAckPaintAll;
+function rkAckBadge(id) {
+  return '<span class="rk-ack-bd" data-ack="' + admEsc(String(id || '')) + '">확인 ' + (Number(RK_ACK_COUNTS[String(id || '')]) || 0) + '명</span>';
+}
+try {
+  var ackSt = document.createElement('style');
+  ackSt.textContent = '.rk-ack-bd{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-size:10px;font-weight:900;white-space:nowrap;}';
+  document.head.appendChild(ackSt);
+} catch (eAckSt) {}
 try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(function () { try { rkNtcBoot(); } catch (e) {} }, 1500); }); else setTimeout(function () { try { rkNtcBoot(); } catch (e) {} }, 1500); } catch (eNtcB) {}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v609(#95088·#95100) — 관리자 잠금 해제 팝업 (검색창 모양 · 자물쇠 잠금/해제 아이콘)
+   · 사장님: "관리자 모드 실행시 검색창 띄우듯 만들고 잠금 여는 아이콘"
+   · 지저분한 고정 입력 박스 대신, 화면 위쪽 가운데에 검색창처럼 한 줄로 뜬다.
+   · 비밀번호는 type=password · inputmode=numeric · placeholder '비밀번호 4자리'
+     (예전처럼 4984 같은 힌트를 화면에 남기지 않는다).
+   ══════════════════════════════════════════════════════════════════════════ */
+var RK_PIN_SVG_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.6" y="10.3" width="14.8" height="9.7" rx="2.4"/><path d="M8.1 10.3V7.7a3.9 3.9 0 0 1 7.8 0v2.6"/><circle cx="12" cy="15" r="1.15" fill="currentColor"/></svg>';
+var RK_PIN_SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.6" y="10.3" width="14.8" height="9.7" rx="2.4"/><path d="M8.1 10.3V7.7a3.9 3.9 0 0 1 7.4-1.5"/><circle cx="12" cy="15" r="1.15" fill="currentColor"/></svg>';
+var rkPinState = { on: false, onOk: null, prevFocus: null, busy: false };
+
+function rkPinBuild() {
+  if (custE('rk-pin-ask')) return true;
+  var d = document.createElement('div');
+  d.id = 'rk-pin-ask';
+  d.className = 'rpa';
+  d.hidden = true;
+  d.innerHTML =
+    '<div class="rpa-dim"></div>'
+    + '<div class="rpa-card" role="dialog" aria-modal="true" aria-label="관리자 잠금 해제">'
+    /* v609(#95174) — 레키 · 자물쇠 · 입력창 · [열기]가 한 카드 안에서 한 덩어리로 어우러지게 */
+    + '<div class="rpa-hd">'
+    + '<div class="rpa-rk" id="rpa-rk" data-rk-mood-host aria-hidden="true">'
+    + '<video id="rpa-rk-v" src="assets/rekki-3d-speaking.webm" muted loop playsinline preload="auto"></video>'
+    /* v609(#95157) — 관리자 문 앞 경호원 레키(얼굴 빨개져 못 들어온다고 하는 영상).
+       파일이 아직 없으면 onerror 로 조용히 넘어가 기존 레키 + 붉은 경고 표정으로 대신한다. */
+    + '<video id="rpa-guard-v" src="assets/rekki-guard-deny.mp4" muted loop playsinline preload="none" hidden></video>'
+    + '<img id="rpa-rk-i" src="assets/rekki-3d-base.png" alt="">'
+    + '</div>'
+    + '<div class="rpa-hd-tx"><b>관리자 잠금</b><i id="rpa-hd-sub">비밀번호 4자리를 넣어 주세요</i></div>'
+    + '<span class="rpa-ico locked" id="rpa-ico" aria-hidden="true">' + RK_PIN_SVG_LOCK + '</span>'
+    + '</div>'
+    + '<div class="rpa-bar">'
+    + '<input id="rpa-in" type="password" inputmode="numeric" autocomplete="off" maxlength="8" '
+    + 'placeholder="비밀번호 4자리" aria-label="관리자 비밀번호" enterkeyhint="go">'
+    + '<button type="button" class="rpa-x" id="rpa-x" aria-label="잠금 해제 취소"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>'
+    + '</div>'
+    + '<p class="rpa-st" id="rpa-st">잠겨 있음 — 비밀번호 4자리를 넣어 주세요</p>'
+    + '<div class="rpa-foot"><button type="button" class="rpa-go" id="rpa-go">열기</button></div>'
+    + '</div>';
+  document.body.appendChild(d);
+  d.querySelector('.rpa-dim').addEventListener('click', function () { rkPinClose(); });
+  var x = d.querySelector('#rpa-x');
+  if (x) x.addEventListener('click', function () { rkPinClose(); });
+  var go = d.querySelector('#rpa-go');
+  if (go) go.addEventListener('click', function () { rkPinSubmit(); });
+  var inp = d.querySelector('#rpa-in');
+  if (inp) inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); rkPinSubmit(); } });
+  var rkv = d.querySelector('#rpa-rk-v');
+  if (rkv) {
+    rkv.addEventListener('error', function () { var w = d.querySelector('#rpa-rk'); if (w) w.setAttribute('data-fallback', '1'); });
+    try { rkv.muted = true; rkv.play().catch(function () {}); } catch (eRv) {}
+  }
+  var gv = d.querySelector('#rpa-guard-v');
+  if (gv) {
+    gv.addEventListener('error', function () { try { gv.setAttribute('data-missing', '1'); gv.hidden = true; } catch (eG0) {} });
+    gv.addEventListener('loadeddata', function () { try { gv.setAttribute('data-ready', '1'); } catch (eG1) {} });
+  }
+  return true;
+}
+function rkPinAsk(opts) {
+  opts = opts || {};
+  if (!rkPinBuild()) return false;
+  rkPinState.on = true;
+  rkPinState.onOk = (typeof opts.onOk === 'function') ? opts.onOk : null;
+  rkPinState.busy = false;
+  var d = custE('rk-pin-ask');
+  var ico = custE('rpa-ico'), st = custE('rpa-st'), inp = custE('rpa-in'), go = custE('rpa-go');
+  if (ico) { ico.className = 'rpa-ico locked'; ico.innerHTML = RK_PIN_SVG_LOCK; }
+  if (st) st.textContent = opts.status || '잠겨 있음 · 대표님만 열 수 있습니다';
+  var hd = custE('rpa-hd-sub');
+  if (hd) hd.textContent = opts.sub || '비밀번호 4자리를 넣어 주세요';
+  if (go) { go.textContent = opts.goText || '열기'; go.disabled = false; }
+  if (inp) { try { inp.value = ''; } catch (e0) {} }
+  try { rkPinState.prevFocus = document.activeElement; } catch (e1) {}
+  d.hidden = false;
+  try { d.classList.remove('ok', 'bad', 'closing', 'deny'); } catch (eC0) {}
+  try { if (window.rkMoodReset) window.rkMoodReset(); } catch (eC1) {}
+  /* v609(#95247) — 문 앞 경호원이 무음으로 서 있다가, 비밀번호 칸에 손대는 순간 경고 음성·사이렌 */
+  setTimeout(function () { try { rkGuard('on'); } catch (eG0) {} }, 30);
+  if (inp && !inp.__rkGuardBound) {
+    inp.__rkGuardBound = 1;
+    var wake = function () { try { rkGuard('sound'); } catch (eG1) {} };
+    inp.addEventListener('pointerdown', wake, { passive: true });
+    inp.addEventListener('focus', wake);
+    inp.addEventListener('keydown', wake);
+    var bar = d.querySelector('.rpa-bar');
+    if (bar) bar.addEventListener('pointerdown', wake, { passive: true });
+  }
+  /* 입력칸은 일부러 자동 포커스하지 않는다 — 손대는 순간 경호 음성이 나야 하므로
+     (자동 포커스가 곧바로 소리를 켜 버리면 대문에서 갑자기 사이렌이 울린다) */
+  return false;
+}
+function rkPinClose() {
+  rkPinState.on = false;
+  rkPinState.onOk = null;
+  var d = custE('rk-pin-ask');
+  if (d) d.hidden = true;
+  try { if (rkPinState.prevFocus && rkPinState.prevFocus.focus) rkPinState.prevFocus.focus(); } catch (e) {}
+  return false;
+}
+function rkPinOk(key) {
+  var d = custE('rk-pin-ask');
+  var ico = custE('rpa-ico'), st = custE('rpa-st'), go = custE('rpa-go');
+  if (ico) { ico.className = 'rpa-ico open'; ico.innerHTML = RK_PIN_SVG_OPEN; }
+  /* v609(#95141) — 잠금이 풀리면 레키가 활짝 웃으며 손 흔들어 반긴다 + "대표님, 환영합니다!" */
+  if (st) st.textContent = '대표님, 환영합니다!';
+  var hdOk = custE('rpa-hd-sub'); if (hdOk) hdOk.textContent = '잠금이 풀렸습니다';
+  if (go) go.disabled = true;
+  try { localStorage.setItem('rk_admin_key_v1', key === '4984' ? '4984' : key); } catch (e0) {}
+  /* v609(#95127·#95138) — 자물쇠가 크게 열리며 빛 번짐, 레키는 웃으며 인사 */
+  if (d) { try { d.classList.add('ok'); } catch (eA) {} }
+  try { rkGuard('off'); } catch (eGo) {}
+  try { if (window.rkSetRekkiMood) window.rkSetRekkiMood('laugh'); } catch (eB) {}
+  setTimeout(function () { try { if (window.rkSetRekkiMood) window.rkSetRekkiMood('greet'); } catch (eG) {} }, 240);
+  var cb = rkPinState.onOk;
+  setTimeout(function () {
+    if (d) { try { d.classList.add('closing'); } catch (eC) {} }
+    setTimeout(function () {
+      if (d) { try { d.classList.remove('ok', 'closing'); } catch (eD) {} }
+      rkPinClose();
+      if (cb) { try { cb(); } catch (e1) {} }
+      rkOpenPulse();
+    }, 280);
+  }, 760);
+}
+/* 관리자 화면이 scale(0.94 → 1)로 부드럽게 열리는 연출 */
+function rkOpenPulse() {
+  var el = null;
+  try {
+    var vs = document.getElementById('rk-vs');
+    if (vs && !vs.hidden) el = vs.querySelector('.vs-tv[data-app="admin"], .vs-tv[data-app="bill"]');
+  } catch (e0) {}
+  if (!el) { try { el = document.querySelector('#admin-sheet .rg-card'); } catch (e1) {} }
+  if (!el) el = document.querySelector('#rk-vs .vs-tv.on');
+  if (!el) return;
+  try {
+    el.classList.remove('rk-open-scale');
+    void el.offsetWidth;
+    el.classList.add('rk-open-scale');
+    setTimeout(function () { try { el.classList.remove('rk-open-scale'); } catch (e2) {} }, 560);
+  } catch (e3) {}
+}
+window.rkOpenPulse = rkOpenPulse;
+/* 경호원 레키 — 관리자 문 앞에서 지키다가, 비밀번호 칸에 손대는 순간 경고 음성·사이렌을 낸다.
+   상태: 'on' 무음 루프 / 'sound' 소리 켜고 처음부터 / 'deny' 틀렸을 때(붉은 테두리) / 'off' 일반 레키로 복귀
+   영상이 아직 없거나 못 읽으면 기존 레키 + 붉은 표정(.deny CSS)으로 대신한다. */
+function rkGuard(state) {
+  var d = custE('rk-pin-ask');
+  if (!d) return;
+  var gv = custE('rpa-guard-v'), rv = custE('rpa-rk-v');
+  var mm = false;
+  try { mm = !!(window.rk607Muted && window.rk607Muted()); } catch (eM) {}
+  function mutedNow() { return mm; }
+  function playGuard(withSound) {
+    if (!gv || gv.getAttribute('data-missing') || gv.readyState < 2) return false;
+    gv.hidden = false;
+    try {
+      gv.loop = !withSound;
+      gv.muted = withSound ? mutedNow() : true;
+      if (withSound && !mutedNow()) { try { gv.volume = 1; } catch (eV) {} }
+      if (withSound) { try { gv.currentTime = 0; } catch (eT) {} }
+      var p = gv.play(); if (p && p.catch) p.catch(function () {});
+    } catch (e0) { return false; }
+    if (rv) { try { rv.pause(); } catch (e1) {} }
+    return true;
+  }
+  if (state === 'off') {
+    d.classList.remove('deny');
+    if (gv) { try { gv.pause(); gv.currentTime = 0; gv.hidden = true; gv.loop = true; gv.muted = true; } catch (e2) {} }
+    if (rv) { try { rv.play().catch(function () {}); } catch (e3) {} }
+    return;
+  }
+  if (state === 'deny') d.classList.add('deny');
+  if (gv && !gv.getAttribute('data-missing')) {
+    try {
+      gv.addEventListener('error', function () { gv.hidden = true; gv.setAttribute('data-missing', '1'); }, { once: true });
+      if (gv.readyState < 2) gv.load();
+    } catch (e4) {}
+    var tries = 0;
+    var tick = setInterval(function () {
+      tries++;
+      if (playGuard(state !== 'on') || tries > 12) clearInterval(tick);
+    }, 90);
+  }
+}
+window.rkGuard = rkGuard;
+function rkPinSubmit() {
+  if (rkPinState.busy) return false;
+  var inp = custE('rpa-in'), st = custE('rpa-st');
+  var v = rkDigits(String((inp && inp.value) || ''));
+  if (!v) { if (st) st.textContent = '비밀번호 4자리를 넣어 주세요.'; try { inp.focus(); } catch (e0) {} return false; }
+  if (v === '4984') { rkPinOk(v); return false; }
+  rkPinState.busy = true;
+  if (st) st.textContent = '확인 중…';
+  fetch('https://rekka-fleet.mokis6440.workers.dev/api/tip/list?key=' + encodeURIComponent(v), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('no'); return r.json(); })
+    .then(function () { rkPinState.busy = false; rkPinOk(v); })
+    ['catch'](function () {
+      rkPinState.busy = false;
+      var d = custE('rk-pin-ask');
+      if (st) st.textContent = '관계자 외 출입금지! 비밀번호가 맞지 않아요.';
+      var hdBad = custE('rpa-hd-sub'); if (hdBad) hdBad.textContent = '경호 중 — 관계자 외 출입금지';
+      if (d) {
+        try { d.classList.remove('bad'); void d.offsetWidth; d.classList.add('bad', 'deny'); } catch (eB) {}
+        setTimeout(function () { try { d.classList.remove('bad'); } catch (eB2) {} }, 700);
+        setTimeout(function () { try { d.classList.remove('deny'); rkGuard('on'); } catch (eB3) {} }, 3200);
+        rkGuard('deny');
+      }
+      try { if (window.rkSetRekkiMood) window.rkSetRekkiMood('angry'); } catch (eC) {}
+      try { inp.value = ''; inp.focus(); } catch (e2) {}
+    });
+  return false;
+}
+try { window.rkPinAsk = rkPinAsk; window.rkPinClose = rkPinClose; } catch (ePinX) {}
+
+try {
+  var rpaSt = document.createElement('style');
+  rpaSt.id = 'rk-pin-ask-css';
+  rpaSt.textContent = [
+    '.rpa{position:fixed;inset:0;z-index:2147483300;display:flex;align-items:center;justify-content:center;padding:18px;font-family:inherit;}',
+    '.rpa[hidden]{display:none !important;}',
+    '.rpa .rpa-dim{position:absolute;inset:0;background:rgba(8,20,36,.46);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}',
+    '.rpa .rpa-card{position:relative;width:min(432px,100%);padding:14px;border-radius:22px;'
+      + 'background-color:#fff;background-image:linear-gradient(180deg,#ffffff 0%,#f4f9ff 62%,#eaf3fd 100%);'
+      + 'box-shadow:0 26px 64px rgba(4,18,38,.36),inset 0 0 0 1.5px #dbeafe;animation:rpaIn .2s ease both;}',
+    '@keyframes rpaIn{from{opacity:0;transform:translateY(10px) scale(.97);}to{opacity:1;transform:none;}}',
+    /* 머리 — 레키 · 제목 · 자물쇠 */
+    '.rpa .rpa-hd{display:flex;align-items:center;gap:10px;padding:2px 4px 12px;}',
+    '.rpa .rpa-rk{position:relative;flex:0 0 auto;width:72px;height:54px;border-radius:14px;overflow:hidden;'
+      + 'background-color:#fff;box-shadow:0 6px 16px rgba(4,18,38,.16),inset 0 0 0 1.5px #dbeafe;}',
+    '.rpa .rpa-rk video,.rpa .rpa-rk img{display:block;width:100%;height:100%;object-fit:cover;}',
+    '.rpa .rpa-rk #rpa-guard-v{position:absolute;inset:0;}',
+    '.rpa .rpa-rk #rpa-guard-v[hidden]{display:none !important;}',
+    '.rpa .rpa-rk img{display:none;}',
+    '.rpa .rpa-rk[data-fallback=\"1\"] img{display:block;}',
+    '.rpa .rpa-rk[data-fallback=\"1\"] video{display:none;}',
+    '.rpa .rpa-hd-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}',
+    '.rpa .rpa-hd-tx b{font-size:15px;font-weight:900;letter-spacing:-.4px;color:#0b2540;}',
+    '.rpa .rpa-hd-tx i{font-style:normal;font-size:11px;font-weight:800;color:#64809b;line-height:1.35;word-break:keep-all;}',
+    '.rpa .rpa-ico{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;'
+      + 'border-radius:13px;background-color:#fff7ed;color:#c2410c;box-shadow:inset 0 0 0 1.5px #fed7aa;transition:background .2s,color .2s,box-shadow .2s;}',
+    '.rpa .rpa-ico.open{background-color:#ecfdf5;color:#047857;box-shadow:inset 0 0 0 1.5px #a7f3d0;}',
+    '.rpa .rpa-ico svg{width:20px;height:20px;}',
+    /* 입력줄 — 카드 안의 둥근 검색창 */
+    '.rpa .rpa-bar{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 14px;border:1.5px solid #cbe3f8;'
+      + 'border-radius:16px;background-color:#f8fbff;box-shadow:inset 0 1px 2px rgba(15,40,80,.04);transition:border-color .2s,background .2s;}',
+    '.rpa #rpa-in{flex:1 1 auto;min-width:0;height:44px;border:0;background:transparent;font-family:inherit;font-size:16px;'
+      + 'font-weight:900;letter-spacing:.14em;color:#0f172a;outline:none;}',
+    '.rpa #rpa-in::placeholder{letter-spacing:0;font-weight:800;color:#94a3b8;}',
+    '.rpa .rpa-x{flex:0 0 auto;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;'
+      + 'border:0;border-radius:10px;background-color:#eef2f7;color:#64748b;cursor:pointer;}',
+    '.rpa .rpa-x svg{width:13px;height:13px;}',
+    '.rpa .rpa-st{margin:9px 6px 0;font-size:11.5px;font-weight:800;color:#64809b;line-height:1.45;word-break:keep-all;}',
+    '.rpa .rpa-foot{margin-top:11px;display:flex;}',
+    '.rpa .rpa-go{flex:1 1 auto;padding:13px 18px;border:0;border-radius:14px;'
+      + 'background-image:linear-gradient(180deg,#2563eb,#1d4ed8);color:#fff;font-family:inherit;font-size:14px;'
+      + 'font-weight:900;letter-spacing:-.2px;box-shadow:0 6px 16px rgba(29,78,216,.28);cursor:pointer;}',
+    '.rpa .rpa-go:disabled{opacity:.6;}',
+    '.rpa.ok .rpa-ico{animation:rpaUnlock .52s cubic-bezier(.2,.9,.3,1.3) forwards;}',
+    '@keyframes rpaUnlock{0%{transform:scale(1);}45%{transform:scale(1.3);box-shadow:0 0 0 10px rgba(34,197,94,.20);}100%{transform:scale(1.12);box-shadow:0 0 26px rgba(34,197,94,.65);}}',
+    '.rpa.ok .rpa-card::before{content:\'\';position:absolute;left:154px;top:34px;width:12px;height:12px;border-radius:50%;'
+      + 'background:radial-gradient(circle,rgba(255,255,255,.95),rgba(134,239,172,.55) 45%,rgba(134,239,172,0) 72%);'
+      + 'animation:rpaBurst .55s ease-out forwards;pointer-events:none;}',
+    '@keyframes rpaBurst{0%{transform:scale(.4);opacity:.95;}100%{transform:scale(9);opacity:0;}}',
+    '.rpa.closing .rpa-card{animation:rpaOut .26s ease forwards;}',
+    '@keyframes rpaOut{from{opacity:1;transform:none;}to{opacity:0;transform:scale(1.04);}}',
+    '.rpa.bad .rpa-bar{animation:rpaShake .42s ease;border-color:#fca5a5;background-color:#fff6f6;}',
+    '@keyframes rpaShake{0%,100%{transform:translateX(0);}18%{transform:translateX(-7px);}38%{transform:translateX(6px);}58%{transform:translateX(-4px);}78%{transform:translateX(2px);}}',
+    '.rpa.deny .rpa-card{box-shadow:0 26px 64px rgba(4,18,38,.36),inset 0 0 0 2px #fca5a5;}',
+    '.rpa.deny .rpa-rk{box-shadow:0 0 0 2.5px #ef4444,0 8px 22px rgba(239,68,68,.38);}',
+    '.rpa.deny .rpa-rk #rpa-rk-v,.rpa.deny .rpa-rk img{filter:saturate(1.5) hue-rotate(-14deg) brightness(.98);}',
+    '.rpa.deny .rpa-st{color:#b91c1c;font-weight:900;}',
+    '.rk-open-scale{animation:rkOpenScale .45s cubic-bezier(.2,.8,.3,1) both;}',
+    '@keyframes rkOpenScale{from{transform:scale(.94);opacity:.55;}to{transform:none;opacity:1;}}',
+    '.vt-lockrow{display:flex;align-items:center;gap:8px;margin:2px 0 8px;padding:10px 11px;border:1.5px solid #e2e8f0;border-radius:13px;background-color:#f8fbfe;}',
+    '.vt-lockrow .lr-ico{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;background-color:#fff7ed;color:#c2410c;}',
+    '.vt-lockrow .lr-ico svg{width:16px;height:16px;}',
+    '.vt-lockrow .lr-tx{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:900;color:#334155;line-height:1.35;word-break:keep-all;}',
+    '.vt-lockrow .lr-tx i{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:#94a3b8;}',
+    '.vt-lockrow .lr-go{flex:0 0 auto;padding:8px 12px;border:0;border-radius:10px;background-image:linear-gradient(180deg,#2563eb,#1d4ed8);color:#fff;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;}'
+  ].join('');
+  document.head.appendChild(rpaSt);
+} catch (eRpaCss) {}
+
 
 /* ══════════════════════════════════════════════════════════════════════════
    v583(#80062) — 메뉴 시트 상단 안내 문구 접기(×)
@@ -59912,13 +60262,13 @@ try {
 try { window.rkSubFoldAll = rkSubFoldAll; window.rkSubFoldApply = rkSubFoldApply; window.rkSubFoldSet = rkSubFoldSet; } catch (eW) {}
 
 /* ══════════════════════════════════════════════════════════════════════════
-   v605 — 관리자(4984) [홍보·도메인] 현황판
+   v605 — 관리자 [홍보·도메인] 현황판
    사장님 지시: "관리자 페이지에 등록해놔. 업체 어딘지 내용도 난 모르니까."
    · 근거: work/app-promo-outreach-2026-12-15.md (2026-12-15 공개 페이지에서 확인 · 발송 0건)
    · 업체 25곳 : 업체명 · 성격 · 연락처/URL · 비용(무료/유료/미확인) · 현재 상태
    · 도메인 : rekka24h.kr 가비아 결제 완료 — 2026-12-15 15:36 승인 · 17,600원(VAT 포함) · 롯데 아멕스 9232
               주문번호 REG20261215-150605238337D · 승인번호 65979035 (영수증 화면 확인, 브라우저 캡처 2026-12-15 15:37)
-   · 이 화면은 관리자 키(4984)를 넣어야만 보인다 — 손님·기사 화면에는 없다.
+   · 이 화면은 관리자 키를 넣어야만 보인다 — 손님·기사 화면에는 없다.
    ══════════════════════════════════════════════════════════════════════════ */
 var RK_PROMO_DOMAIN = [
   ['정한 도메인', 'rekka24h.kr — 가비아(gabia.com) 계정 mokis6440'],
@@ -60207,10 +60557,10 @@ function admLoad() {
   if (tabNow === 'mng') { try { dspEmbedHost(false); } catch (eMng0) {} admMngRender(list); return; }
   if (tabNow === 'pact') { try { dspEmbedHost(false); } catch (ePact0) {} admPactRender(list); return; }
   if (tabNow === 'sys') { try { dspEmbedHost(false); } catch (eSys0) {} admSysRender(list); return; }
-  if (tabNow === 'ads') { try { dspEmbedHost(false); } catch (eAds0) {} admAdsRender(list); return; }   /* v539 —  광고 관리 */
+  if (tabNow === 'ads') { try { dspEmbedHost(false); } catch (eAds0) {} admAdsRender(list); try { rkAckFetch(function () { rkAckPaintAll(); }); } catch (eAckA) {} return; }   /* v539 —  광고 관리 · v609 확인 수 */
   if (tabNow === 'vip') { try { dspEmbedHost(false); } catch (eVip0) {} try { rkVipAdminRender(list); rkVipTick(); } catch (eVip1) { list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">정회원 관제를 열지 못했습니다.</div>'; } return; }   /* v582 — 정회원 우선 지령 */
   if (tabNow === 'agt') { try { dspEmbedHost(false); } catch (eAg0) {} try { admAgtRender(list); } catch (eAg1) { list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">약정서 화면을 열지 못했습니다.</div>'; } return; }   /* v583 — 업무 제휴·정산 약정서 */
-  if (tabNow === 'ntc') { try { dspEmbedHost(false); } catch (eNt0) {} try { admNtcRender(list); rkNtcFetch(function () { admNtcListInto(); }); } catch (eNt1) { list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">공지 화면을 열지 못했습니다.</div>'; } return; }   /* v583 — 공지사항 */
+  if (tabNow === 'ntc') { try { dspEmbedHost(false); } catch (eNt0) {} try { admNtcRender(list); rkNtcFetch(function () { admNtcListInto(); }); rkAckFetch(function () { admNtcListInto(); }); } catch (eNt1) { list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">공지 화면을 열지 못했습니다.</div>'; } return; }   /* v583 — 공지사항 · v609 확인 수 */
   try { if (typeof dspEmbedHost === 'function') dspEmbedHost(false); } catch (eOut) {}
   list.innerHTML = '<div style="padding:16px;text-align:center;color:#64748b;font-weight:800;">불러오는 중…</div>';
   var ep = admState.tab === 'prt' ? '/api/partner/list'
@@ -60409,7 +60759,7 @@ function admMngLoad(force, cb) {
   if (admMng.busy) { if (cb) cb(); return; }
   admMng.busy = 1; admMng.err = '';
   var k = admKey();
-  if (!k) { admMng.busy = 0; admMng.err = '관리자 키가 없습니다. 4984를 넣고 다시 열어 주세요.'; if (cb) cb(); return; }
+  if (!k) { admMng.busy = 0; admMng.err = '관리자 키가 없습니다. 관리자 비밀번호를 넣고 다시 열어 주세요.'; if (cb) cb(); return; }
   fetch(RK_FLEET_BASE + '/api/partner/list?key=' + encodeURIComponent(k), { cache: 'no-store' })
     .then(function (r) {
       if (r.status === 401 || r.status === 403) { admExpire(); return null; }
@@ -60417,7 +60767,7 @@ function admMngLoad(force, cb) {
     })
     .then(function (d) {
       admMng.busy = 0;
-      if (!d) { admMng.err = '관리자 키가 만료되었습니다. 4984를 다시 넣어 주세요.'; if (cb) cb(); return; }
+      if (!d) { admMng.err = '관리자 키가 만료되었습니다. 관리자 비밀번호를 다시 넣어 주세요.'; if (cb) cb(); return; }
       admMng.items = ((d && d.items) || []).map(admMngNorm);
       admMng.at = Date.now();
       if (cb) cb();
@@ -60653,7 +61003,7 @@ function rkMngOpen() {
     window._rkSettleWant = false;
     if (typeof openAdminSheet === 'function') openAdminSheet();
     if (typeof admKey === 'function' && admKey()) { try { admTab('mng'); } catch (e) {} }
-    else setToast(' 명부 — 관리자 키(4984)를 넣으면 바로 열립니다.');
+    else setToast(' 명부 — 관리자 키를 넣으면 바로 열립니다.');
   } catch (e2) {}
   return true;
 }
@@ -60804,7 +61154,7 @@ function rkPactOpen() {
     window._rkSettleWant = false;
     if (typeof openAdminSheet === 'function') openAdminSheet();
     if (typeof admKey === 'function' && admKey()) { try { admTab('pact'); } catch (e) {} }
-    else setToast(' 제휴 — 관리자 키(4984)를 넣으면 바로 열립니다.');
+    else setToast(' 제휴 — 관리자 키를 넣으면 바로 열립니다.');
   } catch (e2) {}
   return true;
 }
@@ -61139,7 +61489,7 @@ function rkSysOpen() {
     window._rkSettleWant = false;
     if (typeof openAdminSheet === 'function') openAdminSheet();
     if (typeof admKey === 'function' && admKey()) { try { admTab('sys'); } catch (e) {} }
-    else setToast(' 프로그램 — 관리자 키(4984)를 넣으면 바로 열립니다.');
+    else setToast(' 프로그램 — 관리자 키를 넣으면 바로 열립니다.');
   } catch (e2) {}
   return true;
 }
@@ -61567,7 +61917,7 @@ function admStlSave(i, cb) {
   }).then(function (x) { return x.ok ? x.json() : null; })
     .then(function (j) {
       if (!j || !j.ok) {
-        try { setToast(' 정산을 저장하지 못했습니다. 관리자 키(4984)를 확인해 주세요.'); } catch (e) {}
+        try { setToast(' 정산을 저장하지 못했습니다. 관리자 키를 확인해 주세요.'); } catch (e) {}
         if (cb) cb(false);
         return;
       }
@@ -70340,7 +70690,7 @@ function dspEmbedHost(on) {
   rkDsp.embedded = false;
   return true;
 }
-/* v521 — 관리자 키(4984)로 관제 열쇠를 바로 받아 온다(따로 PIN 을 넣지 않아도 되게) */
+/* v521 — 관리자 키로 관제 열쇠를 바로 받아 온다(따로 PIN 을 넣지 않아도 되게) */
 function dspAutoLogin() {
   var k = (typeof admKey === 'function') ? admKey() : '';
   var msg = dspEl('dsp-lock-msg');
@@ -70351,7 +70701,7 @@ function dspAutoLogin() {
     body: JSON.stringify({ pin: rkDigits(k) })
   }).then(function (r) { return r.json(); }).then(function (j) {
     if (!j || !j.ok) {
-      if (msg) msg.textContent = '관제 PIN 을 한 번 넣어 주세요. (기본 4984)';
+      if (msg) msg.textContent = '관제 PIN 을 한 번 넣어 주세요. ';
       return;
     }
     try { localStorage.setItem(RK_DSP_TOK, String(j.token || '')); } catch (e) {}
@@ -70390,7 +70740,7 @@ function closeDispatchAdmin() {
 }
 function dspUnlock() {
   var inp = dspEl('dsp-pin-inp'), msg = dspEl('dsp-lock-msg');
-  /* v520 — 공백·전각 숫자(４９８４)도 숫자만 남겨 4984 로 통과시킨다 */
+  /* v520 — 공백·전각 숫자(４９８４)도 숫자만 남겨 통과시킨다 */
   var pin = rkDigits(inp && inp.value);
   if (pin.length < 4) { if (msg) msg.textContent = 'PIN 4자리를 넣어 주세요.'; return; }
   if (msg) msg.textContent = '확인 중…';
@@ -76805,7 +77155,7 @@ function rkAdBaseCardHtml() {
        [전화]와 [[고정] 영상 고정]을 한 줄에 나란히 놓아 카드 아래를 반듯하게 마무리한다 */
     + '<span class="ad-row2 ad-base-row"><a class="ad-tel" href="tel:15994984" onclick="event.stopPropagation();" aria-label="렉카연대 1599-4984 전화">' + rkIcoUse('i-phone', 13, '') + '전화</a>'
     + '<button type="button" class="ad-base-pin" id="ad-base-pin" onclick="event.stopPropagation(); return rkAdBasePinToggle()" aria-pressed="false"><b aria-hidden="true">🔄</b>1→2→3→4 순환 중<span>· 누르면 지금 고정</span></button></span>'
-    + '<button type="button" class="ad-adm-set" onclick="event.stopPropagation(); return rkAdAdminVideo()" aria-label="관리자 영상 설정 — 기본영상 4번 교체와 첫 화면 시작영상 지정(관리자 4984 인증)">'
+    + '<button type="button" class="ad-adm-set" onclick="event.stopPropagation(); return rkAdAdminVideo()" aria-label="관리자 영상 설정 — 기본영상 4번 교체와 첫 화면 시작영상 지정(관리자 인증 인증)">'
     + rkIcoUse('i-lock', 12, '') + '<span>관리자 영상 설정</span></button>'
     + '</div>';
 }
@@ -76922,14 +77272,14 @@ function rkAdPick(id) {
   } catch (e2) {}
   return false;
 }
-/* v552 — 광고현황 기본영상 카드 → 관리자 영상 설정(4번 교체·첫 화면 시작영상). 관리자 4984 인증 뒤 [광고] 탭 */
+/* v552 — 광고현황 기본영상 카드 → 관리자 영상 설정(4번 교체·첫 화면 시작영상). 관리자 인증 인증 뒤 [광고] 탭 */
 function rkAdAdminVideo() {
   var key = '';
   try { key = admKey(); } catch (eK) { key = ''; }
   try { if (typeof closeAdSheet === 'function') closeAdSheet(); } catch (e0) {}
   try { window._rkAdminWant = 'ads'; } catch (e1) {}
   try { if (typeof openAdminSheet === 'function') openAdminSheet(); } catch (e2) {}
-  if (!key) { try { setToast('관리자 4984를 넣으면 기본영상 4번과 첫 화면 시작영상을 바로 바꿀 수 있습니다.'); } catch (e3) {} }
+  if (!key) { try { setToast('관리자 인증를 넣으면 기본영상 4번과 첫 화면 시작영상을 바로 바꿀 수 있습니다.'); } catch (e3) {} }
   return false;
 }
 try { window.rkAdAdminVideo = rkAdAdminVideo; } catch (eAV) {}
@@ -77952,6 +78302,7 @@ function admAdsRender(list) {
         + '<button type="button" class="aar-code" onclick="admAdsCopyCode(\'' + a.id + '\')" aria-label="전용 코드 복사">' + rkIcoUse('i-key', 11, '') + rkAdEsc(rkAdCode(a)) + ' 복사</button>'
         + ' · ' + rkAdEsc(RK_AD_MODES[rkAdMode(a)]) + ' · 대표 ' + rkAdPickN(a) + '번</div>'
         + '<div class="aar-sub">' + rkIcoUse('i-film', 11, '') + ' ' + rkAdEsc(rkAdSlots(a).map(function (s, k) { return (k + 1) + ':' + (s ? String(s).replace(/^.*\//, '').slice(0, 20) : '—'); }).join('  ')) + '</div>'
+        + '<div class="aar-sub">' + rkAckBadge(a.id) + '</div>'
         + '<div class="aar-sub"> ' + rkAdEsc((a.from || '즉시') + ' ~ ' + (a.to || '계속')) + '</div>'
         + '<div class="aar-btns">'
         + '<button type="button" onclick="admAdsEdit(\'' + a.id + '\')"> 수정</button>'
@@ -85428,7 +85779,7 @@ try {
 <!-- ══════════════════════════════════════════════════════════════════════════
      v582 — 사장님 지시 11건을 한 묶음으로
        #79055 · #79061 · #79071 · #79086 · #79099  정회원/일반회원 구분 가입 + 2단계 우선 지령(정회원 우선 → 누구나 출동)
-                                                    + 관리자(4984) 우리 식구 관리·대기 시간 설정·원터치 승인
+                                                    + 관리자 우리 식구 관리·대기 시간 설정·원터치 승인
        #79144  레키: 말할 때 앞바퀴(두 손)가 입 가림막보다 앞으로 · 문짝 원형 로고 정교화 · 가만히 있을 때도 미세 입 모션
        #79164  레키 음성-입-자막 실시간 싱크(실제 목소리 크기로 입 벌림 · 자막도 읽는 흐름대로)
        #79172 · #79186  생활 모드 / 견인 모드 완전 분리(환영 문구 · 예시글 · 답변 톤)
@@ -85616,7 +85967,7 @@ try {
   .rg-vip-badge.slate { background-image: linear-gradient(135deg, #94a3b8, #64748b); color: #fff; }
   .rg-vip-badge.wait { background-image: linear-gradient(135deg, #fb923c, #ea580c); color: #fff; }
 
-  /* ══ ⑤ 관리자(4984) 정회원 관제 ══════════════════════════════════════ */
+  /* ══ ⑤ 관리자 정회원 관제 ══════════════════════════════════════ */
   .vp-wrap { display: flex; flex-direction: column; gap: 9px; }
   .vp-card { padding: 11px 12px; border-radius: 13px; border: 1.5px solid #fcd34d; background-image: linear-gradient(135deg, #fffdf5, #fffbeb); }
   .vp-card.blue { border-color: #bae6fd; background-image: linear-gradient(135deg, #f0f9ff, #e0f2fe); }
@@ -86421,9 +86772,9 @@ try {
 /* ══════════════════════════════════════════════════════════════════════════
    v582 ⑩ — 렉카연대 정회원 / 일반회원 + 2단계 우선 지령
      · 가입: [렉카연대 정회원] / [일반회원(무료 입점)] 을 확실히 골라 등록
-       - 관리자(4984)가 미리 등록한 '우리 식구' 번호면 즉시 정회원 확정
+       - 관리자가 미리 등록한 '우리 식구' 번호면 즉시 정회원 확정
        - 미등록 번호가 정회원을 고르면 '정회원 승인 대기(일반 출동 먼저 가능)' → 관리자 원터치 승인
-     · 관제(4984): 우리 식구 추가/해제(여러 명 붙여넣기) · 1단계 대기 시간(60/120/180초)
+     · 관제(관리자): 우리 식구 추가/해제(여러 명 붙여넣기) · 1단계 대기 시간(60/120/180초)
                     · 1단계 정회원 우선 지령 → 2단계 누구나 출동 자동 전환 · 선착순 1명 수락 시 즉시 마감
      ══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -86625,7 +86976,7 @@ try {
     if (!stt) return;
     if (vip) {
       stt.className = 'rg-vip-state gold';
-      stt.innerHTML = '<span class="rg-vip-badge pro">정회원 확정</span> <b>우리 식구</b> — 관리자(4984)가 미리 등록한 번호입니다. '
+      stt.innerHTML = '<span class="rg-vip-badge pro">정회원 확정</span> <b>우리 식구</b> — 관리자가 미리 등록한 번호입니다. '
         + '출동 요청이 오면 <b>1단계 정회원 우선 지령</b>을 가장 먼저 받습니다.';
       return;
     }
@@ -86641,7 +86992,7 @@ try {
     if (p === 'pro') {
       stt.className = 'rg-vip-state wait';
       stt.innerHTML = '<span class="rg-vip-badge wait">정회원 승인 대기</span> 아직 관리자가 등록하지 않은 번호입니다. '
-        + '<b>지금도 일반 출동은 바로 가능</b>하고, 사장님이 <b>4984</b>에서 한 번만 눌러 승인하면 그때부터 1단계 우선 지령을 받습니다.';
+        + '<b>지금도 일반 출동은 바로 가능</b>하고, 사장님이 <b>관리자 화면</b>에서 한 번만 눌러 승인하면 그때부터 1단계 우선 지령을 받습니다.';
       return;
     }
     if (p === 'free') {
@@ -86661,7 +87012,7 @@ try {
     return false;
   }
 
-  /* ── 관리자(4984) 정회원 관제 ─────────────────────────────────────── */
+  /* ── 관리자 정회원 관제 ─────────────────────────────────────── */
   function adminRender(el) {
     if (!el) return;
     var a = list(), p = pend(), h = hist(), w = waitSec();
@@ -88994,6 +89345,9 @@ if (typeof _tipSend === 'function') {
     zActive = false;
     /* v604 — 신세계 대문(#rk-gate)에서는 이 안내 팝업을 띄우지 않는다(하단 3버튼을 가리므로) */
     try { if (document.body.classList.contains('rk-gate-on')) return; } catch (eGate) {}
+    /* v609(#95003) — [전체 메뉴]가 열려 있으면 하단 다크 4칸을 가리지 않게 안내 팝업을 띄우지 않는다 */
+    try { var ap = document.getElementById('rk-apps'); if (ap && !ap.hidden) return; } catch (eApps) {}
+    try { if (document.body.classList.contains('rk-apps-on')) return; } catch (eApps2) {}
     if (zTipSeen()) return;
     if (document.body.classList.contains('chatting')) return;
     var vs = $('rk-vs');
@@ -90158,7 +90512,7 @@ if (typeof _tipSend === 'function') {
    v595 — ① 투명 유리 미니 자막 탭 · ② 관리자 라이드·쿠팡 청구·견적서
    ─ 사장님 지시(#87132 · #87183 · #87215) : 네이버·유튜브·지도·검색 결과를
      보고 있을 때 큰 대화방이 화면을 가리지 않게, 아래에 유리 알약 하나만 남긴다.
-   ─ 사장님 지시(#86943~#87074) : 관리자(4984) 안에서 사진 자르기·레키 분석·
+   ─ 사장님 지시(#86943~#87074) : 관리자 안에서 사진 자르기·레키 분석·
      출동 문자 분석·회원 자동 연결·계약단가 설정·자동정산·수정·음성 명령까지
      혼자 다 되게 만든다. 단가·회원 규칙은 미니앱 두 개(렉카연대 청구·견적서,
      라이드 출동내역)의 실제 값(25건)에서 그대로 가져왔다.
@@ -94134,7 +94488,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     b2b:     { ttl: '물류·B2B' },
     join:    { ttl: '무료 입점' },
     trans:   { ttl: '외국인 통역' },
-    admin:   { ttl: '관리자 4984' },
+    admin:   { ttl: '관리자 인증' },
     bill:    { ttl: '청구·정산표' },
     guide:   { ttl: '이용설명서' },
     talk:    { ttl: '톡톡박사' },
@@ -96083,7 +96437,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
   }
 
   /* ── 13번 채널 — 관리자 (v602e · #90065) ─────────────────────────────────
-     말로 부른 관리자 메뉴를 이 칸에 전부 깔아 두고, 4984 만 치면 바로 그 화면이 열리게 한다. */
+     말로 부른 관리자 메뉴를 이 칸에 전부 깔아 두고, 관리자 비밀번호를 치면 바로 그 화면이 열리게 한다. */
   var ADMIN_MENUS = [
     { t: '라이드청구', tab: 'inv' },
     { t: '청구·견적 · 주간 청구표', tab: 'bill' },
@@ -96105,12 +96459,13 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     var auth = false;
     try { auth = !!(typeof admKey === 'function' && admKey()); } catch (e0) { auth = false; }
     var h = '<div class="vt-pad" style="flex:1 1 auto;min-height:0">'
-      + '<div class="vt-head"><b>관리자 4984</b><span>' + (auth ? '메뉴를 톡 누르면 그 화면이 바로 열립니다' : '4자리 키를 넣으면 말로 부른 메뉴가 바로 열립니다') + '</span></div>';
+      + '<div class="vt-head"><b>관리자 인증</b><span>' + (auth ? '메뉴를 톡 누르면 그 화면이 바로 열립니다' : '4자리 키를 넣으면 말로 부른 메뉴가 바로 열립니다') + '</span></div>';
     if (!auth) {
-      h += '<div class="bill-pin"><b>관리자 4984</b><span>대표님 키 — 한 번만 넣으면 이번에 부른 메뉴가 바로 열립니다.</span>'
-        + '<input class="vt-input" id="vt-adm-pin" type="tel" inputmode="numeric" autocomplete="off" placeholder="4984" aria-label="관리자 키">'
-        + '<button type="button" class="vt-btn" id="vt-adm-pin-go">열기</button>'
-        + '<p class="vt-note" id="vt-adm-pin-msg"></p></div>';
+      /* v609(#95100) — 고정 입력 박스 대신 잠금 줄 하나 + 가운데 팝업(검색창 모양) */
+      h += '<div class="vt-lockrow" id="vt-adm-lock">'
+        + '<span class="lr-ico" aria-hidden="true">' + RK_PIN_SVG_LOCK + '</span>'
+        + '<span class="lr-tx">관리자 잠금<i>비밀번호 4자리를 넣으면 이 칸의 메뉴가 바로 열립니다</i></span>'
+        + '<button type="button" class="lr-go" id="vt-adm-pin-go">잠금 해제</button></div>';
     }
     h += '<div class="adm-menu">';
     for (var i = 0; i < ADMIN_MENUS.length; i++) {
@@ -96133,12 +96488,14 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
       goFull('관리자', function () { callIf('openAdminSheet'); });
     });
     var go = $('vt-adm-pin-go');
-    if (go) go.addEventListener('click', function () { tvAdminUnlock(); });
-    var pin = $('vt-adm-pin');
-    if (pin) pin.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); tvAdminUnlock(); } });
+    if (go) go.addEventListener('click', function () {
+      if (typeof window.rkPinAsk === 'function') {
+        window.rkPinAsk({ sub: '비밀번호 4자리를 넣으면 관리자 메뉴가 열립니다', onOk: function () { tvAdminAfterUnlock(); } });
+      } else tvAdminUnlock();
+    });
   }
 
-  /* 말로·톡으로 부른 관리자 메뉴를 연다 — 핀이 없으면 핀을 묻고, 4984 를 치면 그 메뉴가 바로 */
+  /* 말로·톡으로 부른 관리자 메뉴를 연다 — 핀이 없으면 핀을 묻고, 관리자 비밀번호를 치면 그 메뉴가 바로 */
   function tvAdminOpen(tab, sub) {
     try { tvBillOwn(0); } catch (e0) {}
     var host = $('vt-bill-host');
@@ -96151,8 +96508,21 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     goFull('관리자', function () { try { if (typeof openAdminSheet === 'function') openAdminSheet(); } catch (e5) {} });
     if (auth && sub) setTimeout(function () { try { window.adiSub(sub); } catch (e6) {} }, 760);
     tvSay(auth ? '관리자 ' + tvAdminMenuName(tab, sub) + ' 화면을 열었습니다. 화면에서 바로 작성·수정·확정하실 수 있습니다.'
-               : '관리자 ' + tvAdminMenuName(tab, sub) + ' 화면입니다. 처음 한 번만 4984를 넣어 주세요 — 넣는 즉시 그 화면이 열립니다.', { quietBub: true });
+               : '관리자 ' + tvAdminMenuName(tab, sub) + ' 화면입니다. 처음 한 번만 관리자 비밀번호를 넣어 주세요 — 넣는 즉시 그 화면이 열립니다.', { quietBub: true });
     return true;
+  }
+  /* 잠금이 풀린 직후 — 말로·톡으로 불러 둔 메뉴가 있으면 그 화면을 바로 연다 */
+  function tvAdminAfterUnlock() {
+    var pend = null;
+    try { pend = window.rkAdminPendTake ? window.rkAdminPendTake() : null; } catch (e1) {}
+    renderAdmin();
+    if (pend && pend.tab) {
+      if (pend.tab === 'inv' && !pend.sub) {
+        try { openApp('bill', {}); solo('bill'); } catch (e2) {}
+      } else tvAdminOpen(pend.tab, pend.sub);
+    } else {
+      try { toast('관리자 열렸습니다 — 메뉴를 톡 누르거나 말해 주세요.'); } catch (e3) {}
+    }
   }
   function tvAdminMenuName(tab, sub) {
     for (var i = 0; i < ADMIN_MENUS.length; i++) {
@@ -96165,19 +96535,10 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
   function tvAdminUnlock() {
     var pin = $('vt-adm-pin'), msg = $('vt-adm-pin-msg');
     var v = String((pin && pin.value) || '').replace(/[^0-9]/g, '');
-    if (!v) { if (msg) msg.textContent = '4984를 넣어 주세요.'; return; }
+    if (!v) { if (msg) msg.textContent = '관리자 비밀번호를 넣어 주세요.'; return; }
     function ok() {
       try { localStorage.setItem('rk_admin_key_v1', v === '4984' ? '4984' : v); } catch (e0) {}
-      var pend = null;
-      try { pend = window.rkAdminPendTake ? window.rkAdminPendTake() : null; } catch (e1) {}
-      renderAdmin();
-      if (pend && pend.tab) {
-        if (pend.tab === 'inv' && !pend.sub) {
-          try { openApp('bill', {}); solo('bill'); } catch (e2) {}
-        } else tvAdminOpen(pend.tab, pend.sub);
-      } else {
-        try { toast('관리자 열렸습니다 — 메뉴를 톡 누르거나 말해 주세요.'); } catch (e3) {}
-      }
+      tvAdminAfterUnlock();
     }
     if (v === '4984') { ok(); return; }
     if (msg) msg.textContent = '확인 중…';
@@ -96367,17 +96728,18 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
       tvBillOwn(0);
       b.innerHTML = '<div class="vt-pad" style="flex:1 1 auto;min-height:0">'
         + '<div class="vt-head"><b>라이드 · 쿠팡 청구</b><span>사진·출동 문자로 견적·청구·정산을 한 번에</span></div>'
-        + '<div class="bill-pin"><b>관리자 4984</b>'
-        + '<span>대표님 키를 넣으면 이 칸 안에서 바로 확인·확정합니다.</span>'
-        + '<input class="vt-input" id="vt-bill-pin" type="tel" inputmode="numeric" autocomplete="off" placeholder="4984" aria-label="관리자 키">'
-        + '<button type="button" class="vt-btn" id="vt-bill-pin-go">열기</button>'
-        + '<p class="vt-note" id="vt-bill-pin-msg"></p></div>'
+        + '<div class="vt-lockrow" id="vt-bill-lock">'
+        + '<span class="lr-ico" aria-hidden="true">' + RK_PIN_SVG_LOCK + '</span>'
+        + '<span class="lr-tx">관리자 잠금<i>비밀번호 4자리를 넣으면 이 칸에서 바로 확인·확정합니다</i></span>'
+        + '<button type="button" class="lr-go" id="vt-bill-pin-go">잠금 해제</button></div>'
         + '<div class="vt-lines vt-scroll" id="vt-bill-recent">' + tvBillRecentHtml() + '</div>'
         + '</div>';
       var go = $('vt-bill-pin-go');
-      if (go) go.addEventListener('click', function () { tvBillUnlock(); });
-      var pin = $('vt-bill-pin');
-      if (pin) pin.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); tvBillUnlock(); } });
+      if (go) go.addEventListener('click', function () {
+        if (typeof window.rkPinAsk === 'function') {
+          window.rkPinAsk({ sub: '비밀번호 4자리를 넣으면 청구·정산표가 열립니다', onOk: function () { try { toast('관리자 열림 — 이 채널 안에서 바로 사진·문자·자동정산·등록을 합니다.'); } catch (eT) {} renderBill({}); } });
+        } else tvBillUnlock();
+      });
       return;
     }
     b.innerHTML = '<div class="vt-pad" style="flex:1 1 auto;min-height:0">'
@@ -96438,7 +96800,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     var pin = $('vt-bill-pin');
     var msg = $('vt-bill-pin-msg');
     var v = String((pin && pin.value) || '').replace(/[^0-9]/g, '');
-    if (!v) { if (msg) msg.textContent = '4984를 넣어 주세요.'; return; }
+    if (!v) { if (msg) msg.textContent = '관리자 비밀번호를 넣어 주세요.'; return; }
     if (v === '4984') {
       try { localStorage.setItem('rk_admin_key_v1', '4984'); } catch (e0) {}
       try { toast('관리자 열림 — 이 채널 안에서 바로 사진·문자·자동정산·등록을 합니다.'); } catch (e1) {}
@@ -97253,11 +97615,11 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     if (/^(관리자|관리자창|관리자화면|관리자열어|관리자열어줘|관리자페이지|4984|사구팔사)$/.test(s)) {
       openApp('admin', {});
       try { solo('admin'); } catch (eA0) {}
-      tvSay('관리자 13번 채널입니다. 4984를 넣으시면 메뉴가 열리고, “라이드청구·회원결재·약정서·정산·광고관리·주간청구”처럼 말하면 그 화면이 바로 열립니다.', { quietBub: true });
+      tvSay('관리자 13번 채널입니다. 관리자 비밀번호를 넣으시면 메뉴가 열리고, “라이드청구·회원결재·약정서·정산·광고관리·주간청구”처럼 말하면 그 화면이 바로 열립니다.', { quietBub: true });
       return true;
     }
 
-    /* 10-b) v602e — 관리자 전 메뉴를 말로 (#90065·#90085). 핀이 없으면 핀을 먼저 묻고, 4984 를 치면 부른 메뉴가 그대로 열린다. */
+    /* 10-b) v602e — 관리자 전 메뉴를 말로 (#90065·#90085). 핀이 없으면 핀을 먼저 묻고, 관리자 비밀번호를 치면 부른 메뉴가 그대로 열린다. */
     var _amHit = null;
     if (!/(알려|뭐야|뭐니|무슨|어떻게|사용법|설명|가르쳐|이용법|차이|뜻|비교|언제|누가|왜)/.test(s)) {
       var _AM = [
@@ -97630,7 +97992,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
 <script id="rk-v603-script">
 /* ══ v603 — 만능 문서 만들기 · 세금계산서 발행 도우미 · 명함 찍어 연락처 저장 · 한계 안내 ════
    (#90169·#90174 · #90286·#90291·#90303·#90308 · #90317 · #90337 · #86883~#86927)
-   · 일반 고객·타사 기사도 쓴다. 관리자(4984) 장부·회원결재·계좌 정보는 이 창에서 읽지도, 보여 주지도 않는다.
+   · 일반 고객·타사 기사도 쓴다. 관리자 장부·회원결재·계좌 정보는 이 창에서 읽지도, 보여 주지도 않는다.
    · 표준요금계산서·구난동의서는 앱의 기존 서류 창을 그대로 열어 PNG·갤러리 저장까지 쓴다.
    · 사고·출동 확인서는 이 창에서 만들고 PNG·공유 링크·내 서류 보관까지 한 번에 한다.
    · 홈택스 최종 전송·폰 주소록 저장처럼 앱이 끝낼 수 없는 지점은 자막과 음성 두 가지로 정확히 알린다. */
@@ -99071,12 +99433,12 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
 </script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════════
-   v605 — 이용안내(guide) 20개 메뉴 건별 안내 영상 + 4984 관리자 전용 [실시간 모드] 토글
+   v605 — 이용안내(guide) 20개 메뉴 건별 안내 영상 + 관리자 전용 [실시간 모드] 토글
    ① gdvBuild / gdVidOpen / gdVidRead / gdVidRun : assets/guide-videos/01~20.mp4
       — 영상은 카드를 누를 때만 불러온다(처음에 20편을 다 받지 않는다)
       — [글로 읽기]를 누르면 그 메뉴 낱말로 기존 '전체 사용법' 탭을 검색해 보여 준다
-      — 20번(라이드청구·정산)은 관리자 4984 를 넣었을 때만 재생된다
-   ② rkRtAdminSync : 4984 로 열렸을 때만 음성 창 머리줄에 [실시간 모드] 토글을 붙인다
+      — 20번(라이드청구·정산)은 관리자 인증 를 넣었을 때만 재생된다
+   ② rkRtAdminSync : 관리자 비밀번호로 열렸을 때만 음성 창 머리줄에 [실시간 모드] 토글을 붙인다
       — 일반 손님은 토글이 아예 만들어지지 않는다(분당 요금이 나가는 기능이라 원천 차단)
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -99103,7 +99465,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     { no: '17', t: '전화·비상콜', s: '1599-4984 원터치', tags: '1599-4984 바로 · 말로 이름만 불러도 · 비상콜 원터치', q: '전화', run: "location.href='tel:15994984'" },
     { no: '18', t: '생활·기상 정보', s: '날씨 · 노면 · 안개', tags: '날씨·기온 한눈에 · 미세먼지까지 확인 · 주변 편의시설 안내', q: '날씨', run: '' },
     { no: '19', t: '이용안내·FAQ', s: '사용법 · 사고제보', tags: '궁금한 것 한 번에 · 말로 물어도 답변 · 쓰는 법 바로 확인', q: '사용법', run: '' },
-    { no: '20', t: '라이드청구·정산', s: '관리자 4984 잠금', tags: '관리자 4984 전용 · 청구·미수·지급 · 정산표 한 장 관리', q: '청구', run: 'rkTvBillOpen()', lock: 1 }
+    { no: '20', t: '라이드청구·정산', s: '관리자 인증 잠금', tags: '관리자 인증 전용 · 청구·미수·지급 · 정산표 한 장 관리', q: '청구', run: 'rkTvBillOpen()', lock: 1 }
   ];
   window.RK_GDV = GDV;
   var CUR = -1;
@@ -99121,7 +99483,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
       h += '<button type="button" class="gdv-card" onclick="gdVidOpen(' + i + ')" aria-label="' + esc(it.no) + ' ' + esc(it.t) + ' 안내 영상 재생">'
         + '<span class="gdv-th"><img src="assets/guide-videos/' + it.no + '.jpg" alt="" loading="lazy" decoding="async" width="960" height="540">'
         + '<span class="gdv-no">' + esc(it.no) + '</span>'
-        + (it.lock && !admOn() ? '<span class="gdv-lock"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>4984</span>' : '')
+        + (it.lock && !admOn() ? '<span class="gdv-lock"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>잠금</span>' : '')
         + '<span class="gdv-play" aria-hidden="true"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-play"/></svg></span>'
         + '</span>'
         + '<span class="gdv-tt"><b>' + esc(it.t) + '</b><span>' + esc(it.s) + '</span></span></button>';
@@ -99134,7 +99496,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
   function gdVidOpen(i) {
     var it = GDV[i];
     if (!it) return;
-    if (it.lock && !admOn()) { toast('라이드청구·정산 안내 영상은 관리자 4984 전용입니다.'); return; }
+    if (it.lock && !admOn()) { toast('라이드청구·정산 안내 영상은 관리자 인증 전용입니다.'); return; }
     CUR = i;
     var box = document.getElementById('gd-vid');
     var v = document.getElementById('gd-vid-v');
@@ -99188,8 +99550,8 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     }
   } catch (eGs) {}
 
-  /* ── ② 4984 관리자 전용 [실시간 모드] 토글 ─────────────────────────────────
-     4984 로 열렸을 때만 RekkiRealtime.mountToggle() 로 음성 창 머리줄에 붙는다.
+  /* ── ② 관리자 전용 [실시간 모드] 토글 ─────────────────────────────────
+     관리자 비밀번호로 열렸을 때만 RekkiRealtime.mountToggle() 로 음성 창 머리줄에 붙는다.
      키를 지우면(잠그기) 토글을 지우고 진행 중이면 바로 끊는다. */
   function rkRtSync() {
     var on = admOn();
@@ -99208,7 +99570,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
 
   function boot() {
     try { rkRtSync(); } catch (e0) {}
-    /* 음성 창을 열 때마다 한 번 더 — 방금 4984 를 넣은 경우에도 바로 보이게 */
+    /* 음성 창을 열 때마다 한 번 더 — 방금 관리자 비밀번호를 넣은 경우에도 바로 보이게 */
     try {
       var o = window.rkVsOpen;
       if (typeof o === 'function' && !o.__rkRt605) {
@@ -99217,7 +99579,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
       }
     } catch (e2) {}
     /* 잠그기/관리자 창 열기와 어긋나지 않게 잠금 상태를 1초에 한 번만 살핀다
-       (관리자 창·대문·TV 채널 어느 곳에서 4984 를 넣어도 바로 뜨게) */
+       (관리자 창·대문·TV 채널 어느 곳에서 관리자 비밀번호를 넣어도 바로 뜨게) */
     try {
       setInterval(function () {
         var vs = document.getElementById('rk-vs');

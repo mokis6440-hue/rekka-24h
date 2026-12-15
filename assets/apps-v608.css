@@ -115,10 +115,14 @@
   padding: 9px 10px 10px;
   touch-action: pan-y;
 }
+/* v609(#95003) — 위아래로 크게 비던 빈 여백을 없앤다:
+   본문 상자를 화면 높이에 맞추고, 타일 격자가 남는 세로 공간을 똑같이 나눠 갖는다. */
 .rka-inner {
   width: 100%;
   max-width: 1180px;
-  margin: auto auto;
+  margin: 0 auto;
+  display: flex; flex-direction: column;
+  flex: 1 1 auto; min-height: 0;
 }
 
 /* ── 구역 머리 ─────────────────────────────────────────────────────────── */
@@ -133,8 +137,15 @@
 .rka-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(min-content, 1fr);
   gap: 7px;
+  flex: 1 1 auto;
+  min-height: 0;
 }
+/* 다크 4칸은 자기 높이만 쓰되, 안쪽 타일은 고르게 */
+.rka-dark { display: flex; flex-direction: column; }
+.rka-dark .rka-grid { flex: 1 1 auto; grid-auto-rows: minmax(min-content, 1fr); }
+.rka-foot { flex: 0 0 auto; }
 .rka-tile {
   position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -164,6 +175,16 @@
   font-size: 11.4px; font-weight: 900; letter-spacing: -.2px; word-spacing: 1.5px; line-height: 1.22;
   text-align: center; word-break: keep-all;
 }
+/* v609(#94959·#94968) — 두 줄 타일 이름(첫 줄 진하게 / 둘째 줄 옅게) */
+.rka-tile .t-tx .t-tx2 {
+  display: block; margin-top: 1px;
+  font-style: normal; font-weight: 800; font-size: .88em; letter-spacing: -.55px;
+  color: #5b7ba3; white-space: nowrap;
+}
+.rka-dark .rka-tile .t-tx .t-tx2 { color: #9fc2e8; }
+@media (max-width: 359px) {
+  .rka-tile .t-tx .t-tx2 { font-size: .8em; letter-spacing: -.7px; }
+}
 /* 첫 줄(출동·현장 핫라인)은 옅은 하늘 바탕 */
 .rka-tile.hot { border-color: #bfdbfe; background-image: linear-gradient(180deg, #f4faff 0%, #e8f3ff 100%); }
 .rka-tile.hot .t-ico { background-image: linear-gradient(180deg, #e6f2ff 0%, #cfe6ff 100%); color: #1d4ed8; }
@@ -171,6 +192,57 @@
 .rka-tile.sos { border-color: #fbc4d4; background-image: linear-gradient(180deg, #fff8fa 0%, #ffeef4 100%); }
 .rka-tile.sos .t-ico { background-image: linear-gradient(180deg, #ffe4ec 0%, #ffd0de 100%); color: #e11d48; }
 .rka-tile.sos .t-tx { color: #be123c; }
+
+/* ══ v609(#94981·#94986·#94991) — 무료 회원·업체등록 배너(고객 영역 맨 앞) ══
+   사장님: "일반 고객·기사·신규 업체 누구나 바로 가입/등록 창으로."
+   누르면 그 자리에서 ① 고객(내 차) ② 기사·업체 ③ 광고·제휴 세 갈래가 열린다. */
+.rka-reg { margin: 0 0 9px; }
+.rka-reg-btn {
+  position: relative;
+  display: flex; align-items: center; gap: 9px; width: 100%;
+  padding: 11px 12px;
+  border: 1.5px solid #93c5fd; border-radius: 15px;
+  background-image: linear-gradient(135deg, #eaf4ff 0%, #d8ebff 58%, #cfe6ff 100%);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, .12), inset 0 1px 0 #ffffff;
+  color: #0b2540; font-family: inherit; text-align: left;
+  cursor: pointer;
+}
+.rka-reg-btn:active { transform: scale(.985); }
+.rka-reg-btn .rka-reg-ico {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 12px;
+  background-image: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  color: #ffffff; box-shadow: 0 3px 8px rgba(29, 78, 216, .3);
+}
+.rka-reg-btn .rka-reg-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rka-reg-btn .rka-reg-tx b { font-size: 14px; font-weight: 900; letter-spacing: -.4px; color: #0b2540; }
+.rka-reg-btn .rka-reg-tx i { font-style: normal; font-size: 11px; font-weight: 800; color: #2563eb; letter-spacing: -.2px; }
+.rka-reg-btn .rka-reg-go {
+  flex: 0 0 auto; padding: 6px 11px; border-radius: 999px;
+  background-image: linear-gradient(180deg, #2563eb, #1d4ed8); color: #ffffff;
+  font-size: 11.5px; font-weight: 900; letter-spacing: -.2px;
+  box-shadow: 0 2px 6px rgba(29, 78, 216, .28);
+}
+.rka-reg-btn.on .rka-reg-go { background-image: linear-gradient(180deg, #64748b, #475569); }
+.rka-reg-pick { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 6px; }
+.rka-reg-pick[hidden] { display: none !important; }
+.rka-reg-p {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 11px; border: 1.5px solid #cbe3f8; border-radius: 12px;
+  background-color: #ffffff; background-image: linear-gradient(180deg, #ffffff, #f7fbff);
+  color: #0b2540; font-family: inherit; text-align: left; cursor: pointer;
+}
+.rka-reg-p:active { transform: scale(.985); border-color: #93c5fd; }
+.rka-reg-p .p-ico {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 9px; background-color: #eff6ff; color: #2563eb;
+}
+.rka-reg-p b { font-size: 12.5px; font-weight: 900; letter-spacing: -.3px; color: #0b2540; }
+.rka-reg-p i { font-style: normal; font-size: 10.5px; font-weight: 700; color: #64748b; margin-left: 2px; }
+@media (min-width: 700px) {
+  .rka-reg-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rka-reg-p { flex-direction: column; align-items: flex-start; gap: 4px; }
+}
 
 /* ── 하단 다크 카드(기사·제휴·운영 4칸) ────────────────────────────────── */
 .rka-dark {

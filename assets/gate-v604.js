@@ -135,6 +135,20 @@
     gateLockShow();
   }
   function gateLockShow() {
+    /* v609(#95100·#95111) — 고정 박스 대신 화면 가운데 검색창 모양 잠금 팝업(자물쇠 아이콘) */
+    if (!adminKeyOk() && typeof window.rkPinAsk === 'function') {
+      window.rkPinAsk({
+        sub: '비밀번호 4자리를 넣으면 관리자모드가 열립니다',
+        onOk: function () {
+          try { if (window.closeFeedback) window.closeFeedback(); } catch (e0) {}
+          hide();
+          if (!call(function () { window.openAdminSheet && window.openAdminSheet(); window.admTab && window.admTab('sys'); })) {
+            if (!call(function () { window.rkTvOpenBill(); })) call(function () { window.rkTvOpen('bill'); });
+          }
+        }
+      });
+      return;
+    }
     var box = $('gt-lock');
     if (!box) return;
     box.hidden = false;
@@ -512,8 +526,16 @@
     if (G.touched) return;
     G.touched = 1;
     try { if (G.vid) { G.vid.play().catch(function () {}); } } catch (e) {}
-    if (!G.sound) soundOn();          /* 첫 터치 = 사용자 제스처 → 나레이션·BGM 을 켠다 */
+    /* v609(#94670) — 첫 터치 = 사용자 제스처. 기본이 소리 켜짐이므로
+       브라우저가 막아 두었던 유음 재생을 이 순간 확실히 푼다. */
+    if (!G.sound) soundOn();
+    else if (G.vid && G.vid.muted) soundOn(true);
   }
+  /* v609 — 브리핑(v609)이 도는 동안에는 대문 모니터 소리를 잠시 비켜 준다 */
+  function briefOn() {
+    try { return !!(window.rkBriefActive && window.rkBriefActive()); } catch (e) { return false; }
+  }
+  window.rkGateSoundOn = function () { return !!G.sound; };
 
   /* 간지러운 표정(땡구르르 + 까르르) → 바로 음성 대화방 */
   function tickle() {
@@ -588,32 +610,60 @@
     setTimeout(function () { say(from === 'hello' ? '네, 듣고 있어요. 말씀하세요.' : '네! 말씀하세요.'); }, from === 'tickle' ? 120 : 60);
   }
 
-  /* 사운드 — 처음엔 무음(브라우저 정책), 한 번 터치에 나레이션·BGM */
-  function soundOn() {
-    if (!G.vid) return;
+  /* 사운드 — v609(#94670): 기본이 **소리 켜짐**, 버튼은 [소리 끄기].
+     브라우저 자동재생 정책으로 첫 로드에 막히면 '기다리는' 상태로 두고,
+     화면 아무 곳이나 첫 터치하는 순간(firstTouch · 첫 터치 감시) 바로 푼다.
+     회의 모드(무음)면 켜지 않는다. */
+  function wantsSound() {
+    try { if (window.rk607Muted && window.rk607Muted()) return false; } catch (e) {}
+    return true;
+  }
+  function soundOn(quiet) {
+    if (!G.vid) return false;
+    if (briefOn()) return false;                 /* 브리핑이 소리를 쓴다 */
+    if (!wantsSound()) { paintSnd(); return false; }
     G.sound = true;
     try {
       G.vid.muted = false;
-      G.vid.volume = 0;
-      var v = 0, step = function () {
-        v = Math.min(0.95, v + 0.12);
-        try { G.vid.volume = v; } catch (e) {}
-        if (v < 0.95) setTimeout(step, 40);
-      };
-      step();
-      var p = G.vid.play(); if (p && p.catch) p.catch(function () {});
+      if (!quiet || !(G.vid.volume > 0)) {
+        G.vid.volume = 0;
+        var v = 0, step = function () {
+          v = Math.min(0.9, v + 0.12);
+          try { G.vid.volume = v; } catch (e) {}
+          if (v < 0.9) setTimeout(step, 40);
+        };
+        step();
+      }
+      var p = G.vid.play();
+      if (p && p.then) p.then(function () { paintSnd(); })['catch'](function () { paintSnd(); });
     } catch (e2) {}
-    if (G.snd) { G.snd.classList.add('on'); G.snd.setAttribute('aria-pressed', 'true'); }
-    if (G.sndLb) G.sndLb.textContent = '소리 끄기';
-    ls('rk_gate_snd_v604', '1');
+    paintSnd();
+    try { ls('rk_gate_snd_v604', '1'); } catch (e3) {}
+    return true;
   }
   function soundOff() {
     G.sound = false;
     if (G.vid) { try { G.vid.muted = true; } catch (e) {} }
-    if (G.snd) { G.snd.classList.remove('on'); G.snd.setAttribute('aria-pressed', 'false'); }
-    if (G.sndLb) G.sndLb.textContent = '박진감 사운드 켜기';
-    ls('rk_gate_snd_v604', '0');
+    paintSnd();
+    try { ls('rk_gate_snd_v604', '0'); } catch (e2) {}
+    return true;
   }
+  /* 버튼 글씨 — 켜져 있으면 [소리 끄기], 꺼져 있으면 [소리 켜기] (회의 모드면 무음 표시) */
+  function paintSnd() {
+    var on = !!G.sound && !briefOn();
+    if (G.snd) {
+      G.snd.classList.toggle('on', on);
+      G.snd.setAttribute('aria-pressed', on ? 'true' : 'false');
+      G.snd.setAttribute('aria-label', on ? '대표 모니터 소리 끄기' : '대표 모니터 소리 켜기 — 나레이션과 음악이 함께 납니다');
+      try {
+        var ic = G.snd.querySelector('svg');
+        if (ic) ic.outerHTML = (on ? SVG.speak : SVG.mute);
+      } catch (eIco) {}
+    }
+    if (G.sndLb) G.sndLb.textContent = on ? '소리 끄기' : (wantsSound() ? '소리 켜기' : '회의 모드 · 무음');
+  }
+  window.rkGateSoundOff = function () { return soundOff(); };
+  window.rkGateSoundPaint = function () { try { paintSnd(); } catch (e) {} }; 
 
   /* ══ ⑤ TV — 장 넘김·스와이프·채널 실행·결과 채움 ═══════════════════════ */
   function pageEls() {
@@ -1029,6 +1079,8 @@
     if (!G.root) return;
     G.root.hidden = false;
     document.body.classList.add('rk-gate-on');
+    /* v609(#95060) — 대문이 화면에 자리 잡은 순간 옛 본문 감춤을 푼다(첫 프레임 겹침 0) */
+    try { document.documentElement.classList.remove('rk-firstpaint'); } catch (eFP) {}
     paintSky(); seedStars(); seedWeatherFx();
     try { G.root.scrollTop = 0; window.scrollTo(0, 0); } catch (e) {}
     /* 복귀 시 지금 장 위치로 페이지 스냅 — 옆 장에 머물러 타일이 화면 밖으로 나가는 것을 막는다 */
@@ -1096,9 +1148,19 @@
         if (G.sound) soundOff(); else soundOn();
       });
     }
-    if (ls('rk_gate_snd_v604') === '1') {
-      /* 지난번에 켰어도 소리는 터치 뒤에 — 표시만 켜 둔다 */
-      if (G.sndLb) G.sndLb.textContent = '박진감 사운드 켜기';
+    /* v609(#94670) — 대표 메인 모니터는 **기본이 소리 켜짐**.
+       지난번에 [소리 끄기]를 눌러 둔 폰만 꺼진 상태로 시작한다. */
+    if (ls('rk_gate_snd_v604') === '0' || !wantsSound()) soundOff();
+    else {
+      G.sound = true;                 /* 표시·의도는 켜짐. 실제 유음은 시도하고, 막히면 첫 터치에 */
+      paintSnd();
+      setTimeout(function () { try { if (G.root && !G.root.hidden) soundOn(); } catch (e) {} }, 2500);
+      /* 화면 아무 곳이나 첫 터치 — 자동재생 정책으로 막힌 소리를 그 순간 푼다 */
+      var once = function () {
+        document.removeEventListener('pointerdown', once, true);
+        setTimeout(function () { try { if (G.sound && G.vid && (G.vid.muted || G.vid.paused) && !briefOn()) soundOn(); } catch (e) {} }, 0);
+      };
+      document.addEventListener('pointerdown', once, true);
     }
     /* 인사 바 — 오른쪽 [음성 대화] 단추, 글씨, 레키 모두 '말로 대화' 시작 */
     var sayBtn = $('gt-hello-say');
@@ -1227,6 +1289,11 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); });
   else setTimeout(boot, 0);
+
+  /* v609(#95060) 안전장치 — 어떤 이유로 대문이 못 떠도 옛 본문이 영영 감춰지지 않게 9초 뒤 푼다 */
+  setTimeout(function () {
+    try { document.documentElement.classList.remove('rk-firstpaint'); } catch (eFP2) {}
+  }, 9000);
 
   /* 앱의 첫 화면 「닫기」는 대문으로 돌아온다 */
   setTimeout(function () {
