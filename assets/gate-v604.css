@@ -800,3 +800,165 @@ body.rk-gate-on { overflow: hidden !important; }
   .gt-ch-tx { padding: 20px 8px 6px; }
   .gt-ch-tx b { font-size: 12px; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v606 — 실기기(갤럭시 393) 캡처로 확인된 4가지 대문 결손 고침
+   사장님 지시: "1페이지 왼쪽이 비고 오른쪽에 2페이지가 삐져나와 반쯤 잘려 보인다 /
+   타일 안내영상 좌우가 잘린다 / 인사말이 '...'로 잘린다 / 말로 다 합니다 바의 파란 점 20개가 어지럽다"
+   · 정렬 : .gt-pages 좌우 패딩(26px)을 없애 장 한 장이 화면 폭과 정확히 같아진다
+            (그 패딩 때문에 장 폭이 373-52=321 로 줄고, 옆 장이 26px 씩 보였다)
+   · 영상 : 타일 안내영상은 잘리지 않게 object-fit: contain — 영상 전체가 보이고
+            남는 자리는 어두운 화면색으로 채운다(제목은 영상 아래 띠에 둔다)
+   · 인사 : 폰 폭에서는 글씨를 줄이고 말줄임(...)을 없앤다
+   · 파장 : 22개 막대 → 5개 미니 이퀄라이저(가운데 정렬) — 점 줄무늬처럼 보이지 않게
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 채널 장 정렬 — 한 장 = 화면 폭 100% ─────────────────────────────── */
+.gt-pages { padding: 0 !important; }
+.gt-page {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  scroll-snap-align: start;
+}
+/* 화살표는 가장자리에 두되 타일 글씨를 가리지 않게 — 작고 옅게 */
+.gt-arw-l, .gt-arw-r {
+  width: 21px; height: 36px; border-radius: 11px; opacity: .62;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(226, 244, 255, .38));
+  border-color: rgba(186, 226, 250, .7);
+  box-shadow: 0 2px 8px rgba(2, 84, 140, .12);
+}
+.gt-arw-l { left: 0; }
+.gt-arw-r { right: 0; }
+.gt-arw-l svg, .gt-arw-r svg { width: 13px; height: 13px; }
+
+/* ── ③ 인사말 — 말줄임 없이 한 줄에 ────────────────────────────────────── */
+.gt-hello-tx b { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.18; }
+
+/* ── ④ '말로 다 합니다' 파장 — 5개 미니 이퀄라이저 ─────────────────────── */
+.gt-wave { justify-content: flex-start; gap: 4px; padding-right: 12px; align-items: center; }
+.gt-wave i { width: 4px; height: 6px; max-width: 4px; flex: 0 0 4px; }
+.gt-wave i:nth-child(6) ~ i { display: none; }
+
+@media (max-width: 430px) {
+  .gt-hello { gap: 7px; padding: 7px 9px 7px 10px; }
+  .gt-hello-tx b { font-size: 12px; letter-spacing: -.55px; }
+  .gt-hello-tx em { font-size: 10.5px; }
+  .gt-hello-say { padding: 6px 9px; font-size: 11px; }
+}
+@media (max-width: 359px) {
+  .gt-hello-tx b { font-size: 11.2px; letter-spacing: -.6px; }
+}
+
+/* ── ② 폰(≤859px) — 타일은 '영상 화면 + 제목 띠' 두 칸으로 나눈다 ──────── */
+@media (max-width: 859px) {
+  .gt-ch { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .gt-ch-scr {
+    flex: 0 0 auto; aspect-ratio: 16 / 9; height: auto; min-height: 0;
+    border-radius: 11px 11px 0 0;
+    background: #06121f;
+    overflow: hidden;
+  }
+  /* 안내영상(01~20.mp4)은 16:9 — 좌우가 잘리지 않게 통째로(contain) 보여 준다 */
+  .gt-ch-scr video, .gt-ch-scr img {
+    object-fit: contain;
+    object-position: center top;
+    opacity: 1;
+    background: #06121f;
+  }
+  /* 제목·설명은 영상 아래 띠 — 그라데이션 겹침 없이 또렷하게 */
+  .gt-ch-tx {
+    position: static;
+    flex: 1 1 auto;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 5px 7px 6px;
+    border-radius: 0 0 11px 11px;
+    background: linear-gradient(180deg, #0b2138, #081a2c);
+    box-shadow: 0 3px 10px rgba(2, 40, 90, .18);
+  }
+  .gt-ch-tx b { font-size: 11.5px; }
+  .gt-ch-tx em { font-size: 9.5px; }
+  /* 결과값(말로 물은 답)은 영상 화면 안쪽 위에 — 어두운 여백 위라 잘 읽힌다 */
+  .gt-ch-val { top: 20px; }
+  .gt-ch-scr::after { background: linear-gradient(180deg, rgba(4, 14, 28, .10) 0%, rgba(4, 14, 28, 0) 55%, rgba(4, 14, 28, .30) 100%); }
+}
+
+/* ── PC·태블릿(≥860px)도 같은 규칙(화면 폭 정확히) — 영상은 16:9 칸에 cover ── */
+@media (min-width: 860px) {
+  .gt-page { gap: 8px; }
+  .gt-arw-l { left: -2px; }
+  .gt-arw-r { right: -2px; }
+}
+
+/* ══ v606 — PC·태블릿·TV : 화면이 커져도 '가운데 빈 구멍' 없이, 늘어나거나 잘리지 않게 ══ */
+@media (min-width: 860px) {
+  /* 본문을 세로 가운데로 — 위아래 여백이 반씩 나뉘어 한 덩어리로 보인다 */
+  .gt-body { align-items: center; }
+  .gt-wall { align-self: center; }
+  .gt-pages { align-items: flex-start; }
+  .gt-page { grid-template-rows: auto auto; align-content: start; }
+  /* 타일은 '16:9 영상 + 제목 띠' — 영상이 잘리지 않는 모양을 PC에서도 그대로 쓴다 */
+  .gt-ch { display: flex; flex-direction: column; }
+  .gt-ch-scr { flex: 0 0 auto; aspect-ratio: 16 / 9; height: auto; }
+  .gt-ch-scr video, .gt-ch-scr img { object-fit: contain; object-position: center top; background: #06121f; opacity: 1; }
+  .gt-ch-tx {
+    position: static; flex: 0 0 auto; min-height: 46px; justify-content: center;
+    padding: 6px 8px 7px; border-radius: 0 0 11px 11px;
+    background: linear-gradient(180deg, #0b2138, #081a2c);
+    box-shadow: 0 3px 10px rgba(2, 40, 90, .18);
+  }
+  .gt-ch-scr::after { background: linear-gradient(180deg, rgba(4, 14, 28, .10) 0%, rgba(4, 14, 28, 0) 55%, rgba(4, 14, 28, .30) 100%); }
+}
+@media (min-width: 1180px) {
+  .gt-wrap { max-width: 1180px; }
+  .gt-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: 14px; }
+}
+/* 거실 TV·대형 모니터(1920×1080) — 폭을 더 쓰되 비율은 그대로 */
+@media (min-width: 1600px) {
+  .gt-wrap { max-width: 1700px; gap: 12px; padding: 16px 26px 18px; }
+  .gt-hd-tx b { font-size: 17px; }
+  .gt-hd-tx em { font-size: 12.5px; }
+  .gt-hello-tx b { font-size: 16px; }
+  .gt-hello-tx em { font-size: 12.5px; }
+  .gt-slogan span { font-size: 15px; }
+  .gt-wall-hd b { font-size: 14px; }
+  .gt-wall-hd em { font-size: 12px; }
+  .gt-ch-tx b { font-size: 14px; }
+  .gt-ch-tx em { font-size: 11.5px; }
+  .gt-btn { font-size: 12.5px; min-height: 60px; }
+  .gt-btn .gt-btn-ic svg { width: 22px; height: 22px; }
+  .gt-foot { font-size: 11px; }
+}
+
+/* ══ v606 — 인사 바 [음성 대화] 단추 : 어디를 눌러야 말로 하는지 한눈에 ══════ */
+.gt-hello-tx { cursor: pointer; }
+.gt-hello-say {
+  position: relative;
+  padding: 8px 13px 8px 11px;
+  font-size: 12.5px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #22c1f5 0%, #0369a1 100%);
+  box-shadow: 0 4px 14px rgba(2, 132, 199, .42), inset 0 0 0 1px rgba(255, 255, 255, .28);
+}
+.gt-hello-say svg { width: 14px; height: 14px; }
+.gt-hello-say::after {
+  content: '';
+  position: absolute; inset: -3px; border-radius: 999px;
+  border: 2px solid rgba(56, 189, 248, .55);
+  animation: gtMicRing 2.2s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes gtMicRing {
+  0% { opacity: .85; transform: scale(.96); }
+  70% { opacity: 0; transform: scale(1.14); }
+  100% { opacity: 0; transform: scale(1.14); }
+}
+@media (prefers-reduced-motion: reduce) { .gt-hello-say::after { animation: none; opacity: 0; } }
+@media (max-width: 430px) {
+  .gt-hello-say { padding: 7px 11px 7px 9px; font-size: 11.5px; }
+  .gt-hello-say svg { width: 13px; height: 13px; }
+}
+
+/* v606 — 피드백 창(z 430) 위로 열쇠 입력창이 올라오게 */
+.gt-lock { z-index: 460; }

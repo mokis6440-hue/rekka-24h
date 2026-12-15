@@ -62,6 +62,15 @@
       call(function () { window.rkVsOpen && window.rkVsOpen(); });
     };
   }
+  /* ══ 1번 [고속도로 CCTV] — 앱 첫 화면이 아니라 '진짜 CCTV 화면'을 바로 열다 ══
+     v605까지는 runApp('cctv') 라서 앱(레키 AI) 첫 화면으로 들어가 버렸다.
+     이제 국토부 ITS 실시간 CCTV 창(rkCctvOpen)을 곧바로 열고, 그것이 없을 때만 TV 채널로 물러난다. */
+  function runCctv() {
+    if (call(function () { window.rkCctvOpen({}); })) return true;
+    if (call(function () { window.rkTvOpen('cctv'); })) return true;
+    return call(function () { window.rkVsOpen && window.rkVsOpen(); });
+  }
+
   function runFn(name, arg) {
     return function () {
       var f = window[name];
@@ -79,7 +88,7 @@
 
   var REG = [
     /* guide-videos 01~20 — 20개 메뉴 1:1(사장님 확정 목록), 영상·포스터도 같은 번호 */
-    { k: 'cctv',   no: 1,  ttl: '고속도로 CCTV',      sub: '실시간 도로 4분할',        vid: '01.mp4', run: runApp('cctv') },
+    { k: 'cctv',   no: 1,  ttl: '고속도로 CCTV',      sub: '실시간 도로 4분할',        vid: '01.mp4', run: runCctv },
     { k: 'fee',    no: 2,  ttl: '표준요금 계산',       sub: '국토부 요금표 자동',       vid: '02.mp4', run: runApp('doc', { tab: 'calc' }) },
     { k: 'cam',    no: 3,  ttl: 'AI 카메라 판독',      sub: '찍으면 바로 분석',         vid: '03.mp4', run: function () { if (!call(function () { window.rkCamOpen('photo'); })) call(function () { window.rkTvOpen('cam'); }); } },
     { k: 'talk',   no: 4,  ttl: '레키 상담',           sub: '말로 바로 연결',           vid: '04.mp4', run: function () { if (!call(function () { window.rkVsOpen(); })) call(function () { openVoice(); }); } },
@@ -98,26 +107,42 @@
     { k: 'call',   no: 17, ttl: '전화·비상콜',         sub: '1599-4984 원터치',         vid: '17.mp4', run: function () { try { location.href = 'tel:15994984'; } catch (e) {} } },
     { k: 'life',   no: 18, ttl: '생활·기상 정보',      sub: '날씨 · 노면 · 안개',       vid: '18.mp4', run: runApp('wx') },
     { k: 'faq',    no: 19, ttl: '이용안내·FAQ',        sub: '사용법 · 사고제보',        vid: '19.mp4', run: function () { if (!call(function () { window.rkGuideOpenTv(); })) call(function () { window.rkTvOpen('guide'); }); } },
-    /* 20번 — 관리자 4984 잠금(라이드청구·정산) */
-    { k: 'bill',   no: 20, ttl: '라이드청구·정산',     sub: '관리자 4984 잠금',         vid: '20.mp4', lock: 1, run: gateBillLocked }
+    /* 20번 — 운영 전용(비밀번호 열쇠). 사장님 최종 확정 문구(#93498 · #93498+#93509+#93512):
+       큰 제목 '개선·피드백 관리' · 부제 '관리자모드' — '라이드청구·정산'과 '4984'는 완전 삭제 */
+    { k: 'bill',   no: 20, ttl: '개선·피드백 관리',    sub: '관리자모드',               vid: '20.mp4', lock: 1, run: gateBillLocked }
   ];
-  /* ── 20번 관리자 잠금 — 4984 를 넣어야 라이드청구·정산이 열린다 ── */
+  /* ── 20번 운영 전용 잠금 — 열쇠가 맞아야 운영 화면(라이드청구·정산)이 열린다 ── */
   function adminKeyOk() {
     try { return String(ls('rk_admin_key_v1') || '') === '4984'; } catch (e) { return false; }
   }
+  /* ── 20번 [개선·피드백 관리] ─────────────────────────────────────
+     v606 — 먼저 누구나 쓰는 '개선·피드백 접수창'이 열린다(앱의 피드백 창 + fleet /api/fb/save).
+     그 창 구석의 작은 [관리자 인증] 을 누르고 열쇠를 넣으면 관리자모드가 열린다. */
   function gateBillLocked() {
     if (adminKeyOk()) {
-      if (!call(function () { window.rkTvOpenBill(); })) call(function () { window.rkTvOpen('bill'); });
+      hide();
+      if (!call(function () { window.openAdminSheet && window.openAdminSheet(); window.admTab && window.admTab('sys'); })) {
+        if (!call(function () { window.rkTvOpenBill(); })) call(function () { window.rkTvOpen('bill'); });
+      }
       return;
     }
+    /* 일반 방문자 — 개선·피드백 접수창(대문 위로 띄운다) */
+    try { document.body.classList.add('rk-fb-over-gate'); } catch (eO0) {}
+    if (call(function () { return window.openFeedback ? window.openFeedback(true) : false; })) {
+      try { say('개선할 부분이나 불편한 점을 적어 주세요. 보내기를 누르면 사장님께 바로 접수됩니다.'); } catch (e0) {}
+      return;
+    }
+    gateLockShow();
+  }
+  function gateLockShow() {
     var box = $('gt-lock');
     if (!box) return;
     box.hidden = false;
     var pin = $('gt-lock-pin');
     var msg = $('gt-lock-msg');
     if (pin) { try { pin.value = ''; } catch (e0) {} setTimeout(function () { try { pin.focus(); } catch (e1) {} }, 80); }
-    if (msg) msg.textContent = '라이드청구·정산은 관리자 전용입니다 — 4984를 넣어 주세요.';
-    try { say('라이드 청구 정산은 관리자 전용입니다. 열쇠 네자리를 넣어 주세요.'); } catch (e2) {}
+    if (msg) msg.textContent = '열쇠가 필요한 화면입니다. 관리자모드입니다.';
+    try { say('개선 피드백 관리 관리자모드입니다. 열쇠 네 자리를 넣어 주세요.'); } catch (e2) {}
   }
   function gateBillTry() {
     var pin = $('gt-lock-pin'), msg = $('gt-lock-msg');
@@ -126,12 +151,17 @@
       ls('rk_admin_key_v1', '4984');
       var box = $('gt-lock');
       if (box) box.hidden = true;
-      try { toast('관리자 열림 — 라이드청구·정산을 엽니다.'); } catch (e0) {}
-      if (!call(function () { window.rkTvOpenBill(); })) call(function () { window.rkTvOpen('bill'); });
+      try { toast('열쇠가 확인됐습니다. 관리자모드를 엽니다.'); } catch (e0) {}
+      try { if (window.closeFeedback) window.closeFeedback(); } catch (e1) {}
+      hide();
+      if (!call(function () { window.openAdminSheet && window.openAdminSheet(); window.admTab && window.admTab('sys'); })) {
+        if (!call(function () { window.rkTvOpenBill(); })) call(function () { window.rkTvOpen('bill'); });
+      }
       return;
     }
-    if (msg) msg.textContent = '열쇠가 맞지 않습니다. 4984를 넣어 주세요.';
+    if (msg) msg.textContent = '열쇠가 맞지 않습니다. 다시 넣어 주세요.';
   }
+  window.rkGateAdminAsk = gateLockShow;
   function gateBillCancel() {
     var box = $('gt-lock');
     if (box) box.hidden = true;
@@ -142,7 +172,7 @@
     { t: '내 차·등록', em: '내 차 등록 · 정보 · 업체 등록' },
     { t: '검색·관제', em: '업체 검색 · ERS · 물류 관제' },
     { t: '모임·위치', em: '모임방 · 실시간 위치' },
-    { t: '문서·검색', em: '문서 · 세금계산서 · 명함 · 유튜브 · 전화 · 기상 · FAQ · 청구' }
+    { t: '문서·검색', em: '문서 · 세금계산서 · 명함 · 유튜브 · 전화 · 기상 · FAQ · 운영' }
   ];
 
   /* ══ ② rkDispatchBus — 주제 → 관련 채널(2~4칸 동시 나열) ══════════════════ */
@@ -258,10 +288,10 @@
       + '</div>';
     var hello = el('div', 'gt-hello');
     hello.innerHTML =
-      '<span class="gt-hello-tx"><b id="gt-hello-b">안녕하세요! 무엇이든 말씀만 하세요</b>'
-      + '<em id="gt-hello-e">레키를 톡 누르면 바로 대화해요</em></span>'
+      '<span class="gt-hello-tx"><b id="gt-hello-b">무엇이든 말씀만 하세요</b>'
+      + '<em id="gt-hello-e">마이크를 누르세요</em></span>'
       + '<span class="gt-hello-eq" id="gt-hello-eq"><i></i><i></i><i></i><i></i></span>'
-      + '<button type="button" class="gt-hello-say" id="gt-hello-say" aria-label="레키 인사 소리로 듣기">' + SVG.speak + ' 인사</button>';
+      + '<button type="button" class="gt-hello-say" id="gt-hello-say" aria-label="레키 음성 대화 시작 — 누르면 바로 말로 대화합니다">' + SVG.mic + ' 음성 대화</button>';
     hello.insertBefore(rk, hello.firstChild);
     top.appendChild(hello);
 
@@ -387,11 +417,11 @@
     lock.hidden = true;
     lock.setAttribute('role', 'dialog');
     lock.setAttribute('aria-modal', 'true');
-    lock.setAttribute('aria-label', '라이드청구·정산 관리자 잠금');
+    lock.setAttribute('aria-label', '개선·피드백 관리 열쇠 입력');
     lock.innerHTML = '<div class="gt-lock-card">'
-      + '<b>라이드청구·정산</b>'
-      + '<em>관리자 전용 — 4984 열쇠 필요</em>'
-      + '<input id="gt-lock-pin" type="tel" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="4984" aria-label="관리자 열쇠">'
+      + '<b>개선·피드백 관리</b>'
+      + '<em>관리자모드 — 열쇠가 있는 분만</em>'
+      + '<input id="gt-lock-pin" type="tel" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="열쇠 4자리" aria-label="열쇠 번호">'
       + '<span id="gt-lock-msg"></span>'
       + '<span class="gt-lock-btns"><button type="button" id="gt-lock-go" class="gt-lock-ok">열기</button>'
       + '<button type="button" id="gt-lock-x" class="gt-lock-no">닫기</button></span>'
@@ -507,7 +537,7 @@
       } catch (e3) {}
       G.tickling = 0;
       openTalk('tickle');
-    }, 620);
+    }, 380);
   }
 
   /* 귀여운 까르르 — 소리 파일 없이 만든다(웃음 3톤 + 톡) */
@@ -540,12 +570,22 @@
   }
 
   function openTalk(from) {
+    /* v606 — 인사 긴막대·[음성 대화] 단추·레키 — 어느 것을 눌러도 음성 대화방이 바로 열리고 마이크가 켜진다
+       (v605까지는 대문이 화면을 덮고 있어 음성방은 열려도 보이지 않았다 → 먼저 대문을 집어 둔다) */
+    var box = null, wasClosed = true;
+    try { box = document.getElementById('rk-vs'); wasClosed = !box || box.hidden; } catch (e0) {}
+    if (G.root && !G.root.hidden) hide();
     var opened = false;
     try { if (window.rkVsOpen) { window.rkVsOpen(); opened = true; } } catch (e) {}
     if (!opened) { try { if (typeof openVoice === 'function') { openVoice(); opened = true; } } catch (e2) {} }
-    if (opened) {
-      setTimeout(function () { say('네! 말씀하세요.'); }, from === 'tickle' ? 120 : 60);
+    if (!opened) { show(); return; }
+    if (wasClosed) {
+      /* 방을 새로 열었을 때만 마이크 시작 — 이미 말하는 중에 누르면 끝내지 않는다 */
+      try { if (window.rkVsMicTap) window.rkVsMicTap(); } catch (e3) {}
+      try { if (typeof rkMicPrewarm === 'function') rkMicPrewarm(); } catch (e4) {}
+      return;
     }
+    setTimeout(function () { say(from === 'hello' ? '네, 듣고 있어요. 말씀하세요.' : '네! 말씀하세요.'); }, from === 'tickle' ? 120 : 60);
   }
 
   /* 사운드 — 처음엔 무음(브라우저 정책), 한 번 터치에 나레이션·BGM */
@@ -1038,7 +1078,7 @@
 
     /* 레키 터치 → 간지럼 → 대화방 */
     if (G.rk) {
-      G.rk.addEventListener('click', function (ev) { ev.preventDefault(); tickle(); });
+      G.rk.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); tickle(); });
       G.rk.addEventListener('keydown', function (ev) {
         if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tickle(); }
       });
@@ -1060,11 +1100,25 @@
       /* 지난번에 켰어도 소리는 터치 뒤에 — 표시만 켜 둔다 */
       if (G.sndLb) G.sndLb.textContent = '박진감 사운드 켜기';
     }
-    /* 인사 — 소리는 터치 뒤에만 */
+    /* 인사 바 — 오른쪽 [음성 대화] 단추, 글씨, 레키 모두 '말로 대화' 시작 */
     var sayBtn = $('gt-hello-say');
     if (sayBtn) sayBtn.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      firstTouch();
+      openTalk('hello');
+    });
+    var helloTx = G.root.querySelector('.gt-hello-tx');
+    if (helloTx) helloTx.addEventListener('click', function (ev) { ev.preventDefault(); openTalk('hello'); });
+    /* 긴막대 어디를 눌러도 음성 대화 — 단추·레키는 각자 함수가 있으니 건너뛴다 */
+    var helloBar = G.root.querySelector('.gt-hello');
+    if (helloBar) helloBar.addEventListener('click', function (ev) {
+      var tg = ev.target;
+      try {
+        if (tg && tg.closest && (tg.closest('.gt-hello-say') || tg.closest('.gt-rk'))) return;
+      } catch (eH0) {}
       ev.preventDefault();
-      say('안녕하세요! 무엇이든 말씀만 하세요. 렉키가 도와드릴게요.');
+      firstTouch();
+      openTalk('hello');
     });
     $('gt-b-multi').addEventListener('click', function (ev) {
       ev.preventDefault();
