@@ -66,48 +66,83 @@
     return function () {
       var f = window[name];
       if (typeof f === 'function') return call(function () { arg === undefined ? f() : f(arg); });
-      return false;
+      /* window 에 없으면 onclick 문자열 경로로 임시 노출해 실행한다 */
+      return call(function () {
+        var fn = new Function('return typeof ' + name + "==='function'?function(a){" + name + "(a)}:null")();
+        if (fn) { arg === undefined ? fn() : fn(arg); return; }
+        var el = document.querySelector('[onclick*="' + name + '"]');
+        if (el) el.click();
+        else window[name] && window[name]();
+      });
     };
   }
 
   var REG = [
-    /* ── 1장 출동·긴급 ── */
-    { k: 'cctv', no: 1, ttl: '고속도로 CCTV', sub: '실시간 도로 4분할', vid: 'mini-tv-road.mp4', run: runApp('cctv') },
-    { k: 'fee', no: 2, ttl: '표준요금 계산', sub: '국토부 요금표 자동', vid: 'mini-tv-fee.mp4', run: runApp('doc', { tab: 'calc' }) },
-    { k: 'cam', no: 3, ttl: 'AI 카메라 판독', sub: '찍으면 바로 분석', vid: 'mini-tv-scan.mp4', run: function () { if (!call(function () { window.rkCamOpen('photo'); })) call(function () { window.rkTvOpen('cam'); }); } },
-    { k: 'talk', no: 4, ttl: '레키 상담', sub: '말로 바로 연결', vid: 'mini-tv-rekki-hello.mp4', run: function () { if (!call(function () { window.rkVsOpen(); })) call(function () { openVoice(); }); } },
-    /* ── 2장 운전·이동 ── */
-    { k: 'road', no: 5, ttl: '내 주변 도로', sub: '위치 기점 도로 영상', vid: 'mini-tv-drive.mp4', run: function () { if (!call(function () { window.rkDriveOpen(); })) call(function () { window.rkTvOpen('cctv'); }); } },
-    { k: 'traffic', no: 6, ttl: '실시간 교통 정체', sub: '소통 지도 · 3분 갱신', vid: 'mini-tv-map.mp4', run: runApp('traffic') },
-    { k: 'wx', no: 7, ttl: '노면·안개·기상', sub: '레이더 · 기온 · 결빙', vid: 'mini-tv-night-brake.mp4', run: runApp('wx') },
-    { k: 'radio', no: 8, ttl: '라디오·음악', sub: '앱 안에서 재생', vid: 'mini-tv-rekki-idle.mp4', run: runApp('radio') },
-    /* ── 3장 경로·내비 ── */
-    { k: 'route', no: 9, ttl: '경로·거리 지도', sub: '출발 → 도착 km', vid: 'mini-tv-map.mp4', run: function () { if (!call(function () { window.rkTvOpen('map'); })) call(function () { window.rkNowOpen(); }); } },
-    { k: 'navi', no: 10, ttl: '내비 실행', sub: '티맵 · 카카오 · 네이버', vid: 'mini-tv-drive.mp4', run: function () { gateNavSheet(); } },
-    { k: 'calc', no: 11, ttl: '표준요금계산서', sub: 'PNG 저장 · 바로 공유', vid: 'mini-tv-docs.mp4', run: runApp('doc', { tab: 'calc' }) },
-    { k: 'consent', no: 12, ttl: '구난동의서', sub: '현장 서명 · 저장', vid: 'mini-tv-docs.mp4', run: runApp('doc', { tab: 'consent' }) },
-    /* ── 4장 서류·정산 ── */
-    { k: 'docs', no: 13, ttl: '만능 문서', sub: '사고·출동 확인서', vid: 'mini-tv-docs.mp4', run: function () {} },
-    { k: 'tax', no: 14, ttl: '세금계산서', sub: '홈택스 준비 · 복사', vid: 'mini-tv-docs.mp4', run: function () { if (!call(function () { window.rkTaxOpen(null); })) call(function () { window.rkTvOpen('doc'); }); } },
-    { k: 'card', no: 15, ttl: '명함 저장', sub: '찍어서 연락처로', vid: 'mini-tv-docs.mp4', run: function () { if (!call(function () { window.rkCardOpen(); })) call(function () { window.rkTvOpen('doc'); }); } },
-    { k: 'bill', no: 16, ttl: '라이드청구·정산', sub: '주차별 청구표', vid: 'mini-tv-fleet.mp4', run: function () { if (!call(function () { window.rkTvOpenBill(); })) call(function () { window.rkTvOpen('bill'); }); } },
-    /* ── 5장 검색·관제 ── */
-    { k: 'youtube', no: 17, ttl: '유튜브', sub: '영상 · 노래 검색', vid: 'mini-tv-crane.mp4', run: function () { if (!call(function () { window.rkTvOpenYt(); })) call(function () { window.rkTvOpen('youtube'); }); } },
-    { k: 'naver', no: 18, ttl: '네이버 검색', sub: '업체 · 지도 · 정보', vid: 'mini-tv-menu.mp4', run: runApp('naver') },
-    { k: 'meet', no: 19, ttl: '전국 관제·모임방', sub: '실시간 배차 상황', vid: 'mini-tv-fleet.mp4', run: runApp('meet') },
-    { k: 'now', no: 20, ttl: '내 위치', sub: '주소 · 지도 한 번에', vid: 'mini-tv-map.mp4', run: function () { if (!call(function () { window.rkNowOpen(); })) call(function () { window.rkTvOpen('map'); }); } }
+    /* guide-videos 01~20 — 20개 메뉴 1:1(사장님 확정 목록), 영상·포스터도 같은 번호 */
+    { k: 'cctv',   no: 1,  ttl: '고속도로 CCTV',      sub: '실시간 도로 4분할',        vid: '01.mp4', run: runApp('cctv') },
+    { k: 'fee',    no: 2,  ttl: '표준요금 계산',       sub: '국토부 요금표 자동',       vid: '02.mp4', run: runApp('doc', { tab: 'calc' }) },
+    { k: 'cam',    no: 3,  ttl: 'AI 카메라 판독',      sub: '찍으면 바로 분석',         vid: '03.mp4', run: function () { if (!call(function () { window.rkCamOpen('photo'); })) call(function () { window.rkTvOpen('cam'); }); } },
+    { k: 'talk',   no: 4,  ttl: '레키 상담',           sub: '말로 바로 연결',           vid: '04.mp4', run: function () { if (!call(function () { window.rkVsOpen(); })) call(function () { openVoice(); }); } },
+    { k: 'carreg', no: 5,  ttl: '내 차 등록',          sub: '번호판·차종 저장',         vid: '05.mp4', run: function () { if (!call(function () { runFn('openCustReg')(); })) call(function () { window.openPartnerReg(); }); } },
+    { k: 'carinfo', no: 6, ttl: '내 차 정보',          sub: '정비·폐차·보험',           vid: '06.mp4', run: function () { if (!call(function () { window.rkVsOpen(); })) call(function () { openVoice(); }); } },
+    { k: 'reg',    no: 7,  ttl: '업체·고객 등록',      sub: '사진 한 장으로 등록',      vid: '07.mp4', run: function () { if (!call(function () { window.openPartnerReg(); })) runFn('openCustReg')(); } },
+    { k: 'search', no: 8,  ttl: '업체 검색',           sub: '네이버처럼 등록업체 먼저', vid: '08.mp4', run: function () { if (!call(function () { window.rkNowOpen(); })) call(function () { window.rkTvOpen('naver'); }); } },
+    { k: 'erp',    no: 9,  ttl: '법인·물류 ERS',       sub: '물류 관제 연동',           vid: '09.mp4', run: function () { if (!call(function () { window.rkErpOpen(); })) call(function () { window.rkTvOpen('meet'); }); } },
+    { k: 'meet',   no: 10, ttl: '물류 관제',           sub: '전국 배차 상황',           vid: '10.mp4', run: runApp('meet') },
+    { k: 'grp',    no: 11, ttl: '가족·모임방',         sub: '그룹 채팅 · 위치 공유',    vid: '11.mp4', run: function () { if (!call(function () { window.rkGrpOpen(); })) call(function () { window.rkTvOpen('meet'); }); } },
+    { k: 'now',    no: 12, ttl: '실시간 위치',         sub: '주소 · 지도 한 번에',      vid: '12.mp4', run: function () { if (!call(function () { window.rkNowOpen(); })) call(function () { window.rkTvOpen('map'); }); } },
+    { k: 'docs',   no: 13, ttl: '만능 문서·동의서',    sub: '사고·출동 확인서',         vid: '13.mp4', run: function () { if (!call(function () { window.rkDocCenter('check'); })) call(function () { window.rkTvOpen('doc'); }); } },
+    { k: 'tax',    no: 14, ttl: '세금계산서',          sub: '홈택스 준비 · 복사',       vid: '14.mp4', run: function () { if (!call(function () { window.rkTaxOpen(null); })) call(function () { window.rkTvOpen('doc'); }); } },
+    { k: 'card',   no: 15, ttl: '명함 저장',           sub: '찍어서 연락처로',          vid: '15.mp4', run: function () { if (!call(function () { window.rkCardOpen(); })) call(function () { window.rkTvOpen('doc'); }); } },
+    { k: 'search2', no: 16, ttl: '유튜브·네이버 검색', sub: '영상 · 업체 · 정보',       vid: '16.mp4', run: function () { if (!call(function () { window.rkTvOpenYt(); })) call(function () { window.rkTvOpen('youtube'); }); } },
+    { k: 'call',   no: 17, ttl: '전화·비상콜',         sub: '1599-4984 원터치',         vid: '17.mp4', run: function () { try { location.href = 'tel:15994984'; } catch (e) {} } },
+    { k: 'life',   no: 18, ttl: '생활·기상 정보',      sub: '날씨 · 노면 · 안개',       vid: '18.mp4', run: runApp('wx') },
+    { k: 'faq',    no: 19, ttl: '이용안내·FAQ',        sub: '사용법 · 사고제보',        vid: '19.mp4', run: function () { if (!call(function () { window.rkGuideOpenTv(); })) call(function () { window.rkTvOpen('guide'); }); } },
+    /* 20번 — 관리자 4984 잠금(라이드청구·정산) */
+    { k: 'bill',   no: 20, ttl: '라이드청구·정산',     sub: '관리자 4984 잠금',         vid: '20.mp4', lock: 1, run: gateBillLocked }
   ];
-  /* 13번 만능 문서 — 앱의 문서 창(사고·출동 확인서) */
-  REG[12].run = function () {
-    if (!call(function () { window.rkDocCenter('check'); })) call(function () { window.rkTvOpen('doc'); });
-  };
+  /* ── 20번 관리자 잠금 — 4984 를 넣어야 라이드청구·정산이 열린다 ── */
+  function adminKeyOk() {
+    try { return String(ls('rk_admin_key_v1') || '') === '4984'; } catch (e) { return false; }
+  }
+  function gateBillLocked() {
+    if (adminKeyOk()) {
+      if (!call(function () { window.rkTvOpenBill(); })) call(function () { window.rkTvOpen('bill'); });
+      return;
+    }
+    var box = $('gt-lock');
+    if (!box) return;
+    box.hidden = false;
+    var pin = $('gt-lock-pin');
+    var msg = $('gt-lock-msg');
+    if (pin) { try { pin.value = ''; } catch (e0) {} setTimeout(function () { try { pin.focus(); } catch (e1) {} }, 80); }
+    if (msg) msg.textContent = '라이드청구·정산은 관리자 전용입니다 — 4984를 넣어 주세요.';
+    try { say('라이드 청구 정산은 관리자 전용입니다. 열쇠 네자리를 넣어 주세요.'); } catch (e2) {}
+  }
+  function gateBillTry() {
+    var pin = $('gt-lock-pin'), msg = $('gt-lock-msg');
+    var v = String((pin && pin.value) || '').replace(/[^0-9]/g, '');
+    if (v === '4984') {
+      ls('rk_admin_key_v1', '4984');
+      var box = $('gt-lock');
+      if (box) box.hidden = true;
+      try { toast('관리자 열림 — 라이드청구·정산을 엽니다.'); } catch (e0) {}
+      if (!call(function () { window.rkTvOpenBill(); })) call(function () { window.rkTvOpen('bill'); });
+      return;
+    }
+    if (msg) msg.textContent = '열쇠가 맞지 않습니다. 4984를 넣어 주세요.';
+  }
+  function gateBillCancel() {
+    var box = $('gt-lock');
+    if (box) box.hidden = true;
+  }
 
   var PAGES = [
-    { t: '출동·긴급', em: '사고·고장·견인' },
-    { t: '운전·이동', em: '막힘·날씨·음악' },
-    { t: '경로·내비', em: '거리·길안내·서류' },
-    { t: '서류·정산', em: '계산서·동의서·청구' },
-    { t: '검색·관제', em: '유튜브·네이버·관제' }
+    { t: '출동·CCTV', em: 'CCTV · 요금 · 카메라 · 상담' },
+    { t: '내 차·등록', em: '내 차 등록 · 정보 · 업체 등록' },
+    { t: '검색·관제', em: '업체 검색 · ERS · 물류 관제' },
+    { t: '모임·위치', em: '모임방 · 실시간 위치' },
+    { t: '문서·검색', em: '문서 · 세금계산서 · 명함 · 유튜브 · 전화 · 기상 · FAQ · 청구' }
   ];
 
   /* ══ ② rkDispatchBus — 주제 → 관련 채널(2~4칸 동시 나열) ══════════════════ */
@@ -203,27 +238,31 @@
           + '<span class="gt-eq" id="gt-snd-eq"><i></i><i></i><i></i><i></i><i></i></span>'
         + '</button>'
       + '</div>'
-      + '<div class="gt-rk" id="gt-rk" role="button" tabindex="0" aria-label="레키 — 톡 누르면 간지럼 표정 뒤 바로 음성 대화가 열립니다">'
-        + '<div class="gt-rk-box">'
-          + '<video class="gt-rk-v is-on" id="gt-rk-idle" src="assets/rekki-3d-idle-listen.webm" muted loop playsinline preload="auto" aria-hidden="true"></video>'
-          + '<video class="gt-rk-v" id="gt-rk-happy" src="assets/rekki-3d-happy.webm" muted loop playsinline preload="auto" aria-hidden="true"></video>'
-          + '<span class="gt-beam"><i class="l"></i><i class="r"></i></span>'
-          + '<span class="gt-steam"><i></i><i></i><i></i><i></i><i></i></span>'
-          + '<span class="gt-warn"><i></i><i></i><i></i></span>'
-          + '<span class="gt-snowcap"><i></i><i></i><i></i></span>'
-          + '<span class="gt-haha"><b>히히, 간지러워요!</b></span>'
-        + '</div>'
-      + '</div>'
       + '<span class="gt-rain" id="gt-rain"></span>'
       + '<span class="gt-snow" id="gt-snow"></span>';
     top.appendChild(stage);
 
+    /* 레키는 영상을 가리지 않게 — 인사 바 왼쪽 아이콘 자리로 옮긴다(터치 재미는 그대로) */
+    var rk = el('div', 'gt-rk');
+    rk.id = 'gt-rk';
+    rk.setAttribute('role', 'button');
+    rk.tabIndex = 0;
+    rk.setAttribute('aria-label', '레키 — 톡 누르면 간지럼 표정 뒤 바로 음성 대화가 열립니다');
+    rk.innerHTML = '<div class="gt-rk-box">'
+      + '<video class="gt-rk-v is-on" id="gt-rk-idle" src="assets/rekki-3d-idle-listen.webm" muted loop playsinline preload="auto" aria-hidden="true"></video>'
+      + '<video class="gt-rk-v" id="gt-rk-happy" src="assets/rekki-3d-happy.webm" muted loop playsinline preload="auto" aria-hidden="true"></video>'
+      + '<span class="gt-steam"><i></i><i></i><i></i><i></i><i></i></span>'
+      + '<span class="gt-warn"><i></i><i></i><i></i></span>'
+      + '<span class="gt-snowcap"><i></i><i></i><i></i></span>'
+      + '<span class="gt-haha"><b>히히, 간지러워요!</b></span>'
+      + '</div>';
     var hello = el('div', 'gt-hello');
     hello.innerHTML =
       '<span class="gt-hello-tx"><b id="gt-hello-b">안녕하세요! 무엇이든 말씀만 하세요</b>'
       + '<em id="gt-hello-e">레키를 톡 누르면 바로 대화해요</em></span>'
       + '<span class="gt-hello-eq" id="gt-hello-eq"><i></i><i></i><i></i><i></i></span>'
       + '<button type="button" class="gt-hello-say" id="gt-hello-say" aria-label="레키 인사 소리로 듣기">' + SVG.speak + ' 인사</button>';
+    hello.insertBefore(rk, hello.firstChild);
     top.appendChild(hello);
 
     var slogan = el('div', 'gt-slogan');
@@ -264,7 +303,7 @@
         b.setAttribute('data-k', ch.k);
         b.setAttribute('aria-label', ch.no + '번 ' + ch.ttl + ' — ' + ch.sub);
         b.innerHTML = '<span class="gt-ch-scr">'
-          + '<video class="gt-ch-v" data-vid="assets/' + ch.vid + '" muted loop playsinline preload="none" aria-hidden="true"></video>'
+          + '<video class="gt-ch-v" data-vid="assets/guide-videos/' + ch.vid + '" muted loop playsinline preload="none" aria-hidden="true"></video>'
           + '<span class="gt-ch-no">' + (ch.no < 10 ? '0' + ch.no : ch.no) + '</span>'
           + '<span class="gt-ch-live"><i></i>LIVE</span>'
           + '<span class="gt-ch-val" hidden></span>'
@@ -326,9 +365,9 @@
 
     var btns = el('div', 'gt-btns');
     btns.innerHTML =
-      '<button type="button" class="gt-btn gt-b1" id="gt-b-multi" aria-label="4채널 멀티뷰 — 앱의 4분할 TV 열기">'
-        + '<span class="gt-btn-ic">' + SVG.grid + '</span>4채널 멀티뷰</button>'
-      + '<button type="button" class="gt-btn gt-b2" id="gt-b-home" aria-label="원조 로고 든 레키 홈 — 대문 처음으로">'
+      '<button type="button" class="gt-btn gt-b1" id="gt-b-multi" aria-label="4채널 멀티×20 — 앱의 4분할 TV 열기">'
+        + '<span class="gt-btn-ic">' + SVG.grid + '</span>4채널 멀티×20</button>'
+      + '<button type="button" class="gt-btn gt-b2" id="gt-b-home" aria-label="레키 홈 레키 호출 — 대문으로 돌아와 레키 음성 호출">'
         + '<span class="gt-btn-ic"><img src="assets/logo-orb.png" width="22" height="22" alt="" decoding="async"></span>레키 홈</button>'
       + '<button type="button" class="gt-btn gt-b3" id="gt-b-back" aria-label="뒤로가기">'
         + '<span class="gt-btn-ic">' + SVG.back + '</span>뒤로가기</button>';
@@ -342,6 +381,22 @@
       + '<span>사업자 348-12-03479</span>';
     wrap.appendChild(foot);
 
+    /* 관리자 잠금 창(20번 전용) */
+    var lock = el('div', 'gt-lock');
+    lock.id = 'gt-lock';
+    lock.hidden = true;
+    lock.setAttribute('role', 'dialog');
+    lock.setAttribute('aria-modal', 'true');
+    lock.setAttribute('aria-label', '라이드청구·정산 관리자 잠금');
+    lock.innerHTML = '<div class="gt-lock-card">'
+      + '<b>라이드청구·정산</b>'
+      + '<em>관리자 전용 — 4984 열쇠 필요</em>'
+      + '<input id="gt-lock-pin" type="tel" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="4984" aria-label="관리자 열쇠">'
+      + '<span id="gt-lock-msg"></span>'
+      + '<span class="gt-lock-btns"><button type="button" id="gt-lock-go" class="gt-lock-ok">열기</button>'
+      + '<button type="button" id="gt-lock-x" class="gt-lock-no">닫기</button></span>'
+      + '</div>';
+    document.body.appendChild(lock);   /* gate 밖에 둔다 — 앱이 열려 gate가 숨어도 잠금창은 보인다 */
     root.appendChild(wrap);
     return root;
   }
@@ -574,7 +629,10 @@
     [].slice.call(page.querySelectorAll('video.gt-ch-v')).forEach(function (v) {
       if (!v.getAttribute('src')) {
         var src = v.getAttribute('data-vid');
-        if (src) v.setAttribute('src', src);
+        if (src) {
+          try { v.setAttribute('poster', src.replace(/\.mp4$/, '.jpg')); } catch (eP) {}
+          v.setAttribute('src', src);
+        }
       }
       var on = isShown(v);
       if (on) { try { v.play().catch(function () {}); } catch (e) {} }
@@ -637,7 +695,7 @@
       b.setAttribute('aria-label', ch.ttl + ' — ' + ch.sub);
       var val = (values && values[k]) || BUS.values[k] || '';
       b.innerHTML = '<span class="gt-ch-scr">'
-        + '<video class="gt-ch-v" data-vid="assets/' + ch.vid + '" muted loop playsinline preload="none" aria-hidden="true"></video>'
+        + '<video class="gt-ch-v" data-vid="assets/guide-videos/' + ch.vid + '" muted loop playsinline preload="none" aria-hidden="true"></video>'
         + '<span class="gt-ch-no">' + (ch.no < 10 ? '0' + ch.no : ch.no) + '</span>'
         + '<span class="gt-ch-live"><i></i>LIVE</span>'
         + '<span class="gt-ch-val"' + (val ? '' : ' hidden') + '>' + esc(val) + '</span>'
@@ -926,12 +984,15 @@
   BUS.on('talk', function () { combo(THEMES.talk, {}); });
 
   /* ══ ⑧ 열기/닫기 ═══════════════════════════════════════════════════════ */
+  /* 첫 진입은 무음 고정 — 소리는 [박진감 사운드 켜기]·[인사]·[레키 홈] 터치 때만 */
   function show() {
     if (!G.root) return;
     G.root.hidden = false;
     document.body.classList.add('rk-gate-on');
     paintSky(); seedStars(); seedWeatherFx();
     try { G.root.scrollTop = 0; window.scrollTo(0, 0); } catch (e) {}
+    /* 복귀 시 지금 장 위치로 페이지 스냅 — 옆 장에 머물러 타일이 화면 밖으로 나가는 것을 막는다 */
+    try { goPage(G.pageIx || 0, true); } catch (ePg2) {}
     try { if (G.vid && G.vid.paused) G.vid.play().catch(function () {}); } catch (e2) {}
     try { if (G.rkIdle && G.rkIdle.paused) G.rkIdle.play().catch(function () {}); } catch (e3) {}
     syncPage(G.pageIx > 0 ? G.pageIx : 0);
@@ -982,6 +1043,12 @@
         if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tickle(); }
       });
     }
+    /* 관리자 잠금(20번) */
+    var lockGo = $('gt-lock-go'), lockX = $('gt-lock-x'), lockPin = $('gt-lock-pin');
+    if (lockGo) lockGo.addEventListener('click', function (ev) { ev.preventDefault(); gateBillTry(); });
+    if (lockX) lockX.addEventListener('click', function (ev) { ev.preventDefault(); gateBillCancel(); });
+    if (lockPin) lockPin.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); gateBillTry(); } });
+
     /* 사운드 */
     if (G.snd) {
       G.snd.addEventListener('click', function (ev) {
@@ -1008,10 +1075,16 @@
     });
     $('gt-b-home').addEventListener('click', function (ev) {
       ev.preventDefault();
+      /* 레키홈 = 레키 호출 — 다른 화면에 있으면 대문으로 돌아오고, 바로 레키 음성 호출 */
       try { window.rkTopClose && window.rkTopClose(ev); } catch (e) {}
       try { window.rkVsEnd && window.rkVsEnd(); } catch (e2) {}
       show();
-      goPage(G.combo && !G.combo.hidden ? 0 : 0);
+      goPage(0);
+      setTimeout(function () {
+        if (!call(function () { window.rkVsOpen(); })) call(function () { openVoice(); });
+        try { if (typeof rkMicPrewarm === 'function') rkMicPrewarm(); } catch (e3) {}
+        say('레키 여기 있습니다. 무엇이든 말씀하세요.');
+      }, 140);
     });
     $('gt-b-back').addEventListener('click', function (ev) {
       ev.preventDefault();

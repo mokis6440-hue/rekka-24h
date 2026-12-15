@@ -88235,6 +88235,8 @@ if (typeof _tipSend === 'function') {
   }
   function zTipShow() {
     zActive = false;
+    /* v604 — 신세계 대문(#rk-gate)에서는 이 안내 팝업을 띄우지 않는다(하단 3버튼을 가리므로) */
+    try { if (document.body.classList.contains('rk-gate-on')) return; } catch (eGate) {}
     if (zTipSeen()) return;
     if (document.body.classList.contains('chatting')) return;
     var vs = $('rk-vs');

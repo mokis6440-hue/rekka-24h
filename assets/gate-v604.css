@@ -58,6 +58,9 @@ body.rk-gate-on { overflow: hidden !important; }
   padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
+/* 사장님 지시 — 하단 빈 공간 없애기: 본문이 남은 높이를 꽉 채우고 꼬리는 맨 아래에 붙는다 */
+.gt-body { flex: 1 1 auto; min-height: 0; }
+.gt-foot { margin-top: auto; padding-bottom: 0; }
 
 /* ── 대문 머리줄 ─────────────────────────────────────────────────────────── */
 .gt-hd {
@@ -213,16 +216,16 @@ body.rk-gate-on { overflow: hidden !important; }
   transition: height .09s linear;
 }
 
-/* 레키 — 3D 웹엠(idle-listen)이 숨쉬고 깜빡인다 */
+/* 레키 — 인사 바 왼쪽 아이콘 자리(영상은 가리지 않는다). 숨쉬고 깜빡인다 */
+.gt-hello { position: relative; padding-left: 66px; }
 .gt-rk {
   position: absolute;
-  left: 1.5%;
-  bottom: 3px;
-  width: 53%;
-  max-width: 300px;
+  left: 5px;
+  bottom: 4px;
+  width: 56px;
   z-index: 3;
   cursor: pointer;
-  filter: drop-shadow(0 8px 12px rgba(2, 40, 90, .22));
+  filter: drop-shadow(0 3px 6px rgba(2, 40, 90, .2));
   transition: filter .4s ease;
   -webkit-user-select: none; user-select: none;
 }
@@ -235,10 +238,10 @@ body.rk-gate-on { overflow: hidden !important; }
   pointer-events: none;
 }
 .gt-rk-box .is-on { opacity: 1; }
-#rk-gate[data-part="night"] .gt-rk { filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .55)) drop-shadow(0 0 12px rgba(125, 211, 252, .2)); }
+#rk-gate[data-part="night"] .gt-rk { filter: drop-shadow(0 3px 7px rgba(0, 0, 0, .4)) drop-shadow(0 0 8px rgba(125, 211, 252, .18)); }
 
-/* 김 나는 모드 — 보닛에서 하얀 김이 모락모락 */
-.gt-steam { position: absolute; left: 30%; top: 34%; width: 44%; height: 40%; z-index: 2; pointer-events: none; }
+/* 김 나는 모드 — 보닛 위 하얀 김 (레키가 작아진 만큼 함께 축소) */
+.gt-steam { position: absolute; left: 28%; top: 30%; width: 48%; height: 44%; z-index: 2; pointer-events: none; }
 .gt-steam i {
   position: absolute; bottom: 0; width: 10px; height: 10px; border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 255, 255, .85) 0%, rgba(235, 248, 255, .42) 52%, rgba(235, 248, 255, 0) 100%);
@@ -259,8 +262,8 @@ body.rk-gate-on { overflow: hidden !important; }
   100% { transform: translate(-14px, -62px) scale(2.4); opacity: 0; }
 }
 
-/* 밤 — 경광등이 번쩍이고 전조등 두 줄기가 뻗는다 */
-.gt-warn { position: absolute; left: 43%; top: 2.5%; width: 30%; height: 7%; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+/* 밤 — 경광등 번쩍(레키 위 작은 램프) */
+.gt-warn { position: absolute; left: 40%; top: 0; width: 34%; height: 10%; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
 .gt-warn i {
   position: absolute; top: 0; width: 26%; height: 100%; border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 236, 160, .98) 0%, rgba(255, 190, 60, .78) 48%, rgba(255, 170, 40, 0) 100%);
@@ -286,8 +289,8 @@ body.rk-gate-on { overflow: hidden !important; }
 #rk-gate[data-part="night"] .gt-beam { opacity: .92; animation: gtBeamBreath 4.4s ease-in-out infinite; }
 @keyframes gtBeamBreath { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
 
-/* 눈 — 보닛·지붕에 눈이 얹힌다 */
-.gt-snowcap { position: absolute; left: 16%; top: 38%; width: 56%; height: 13%; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+/* 눈 — 보닛·지붕에 얹히는 눈 */
+.gt-snowcap { position: absolute; left: 14%; top: 34%; width: 60%; height: 16%; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
 .gt-snowcap i {
   position: absolute; border-radius: 50%;
   background: radial-gradient(circle at 50% 30%, #ffffff 0%, #f2f9ff 62%, rgba(240, 248, 255, .1) 100%);
@@ -581,9 +584,8 @@ body.rk-gate-on { overflow: hidden !important; }
   .gt-body { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 12px; align-items: start; }
   .gt-top { gap: 8px; }
   .gt-stage { padding: 9px; border-radius: 22px; }
-  .gt-rk { width: 50%; }
-  .gt-slogan span { font-size: 15.5px; }
-  .gt-hello { min-height: 46px; }
+  .gt-rk { width: 68px; left: 8px; bottom: 6px; }
+  .gt-hello { padding-left: 88px; min-height: 46px; }
   .gt-hello-tx b { font-size: 14.5px; }
   .gt-hello-tx em { font-size: 12px; }
   .gt-page { gap: 8px; }
@@ -603,6 +605,54 @@ body.rk-gate-on { overflow: hidden !important; }
   .gt-ch:hover .gt-ch-scr { box-shadow: 0 5px 16px rgba(2, 132, 199, .28), inset 0 0 0 1px rgba(190, 227, 255, .45); }
   .gt-btn:hover { box-shadow: 0 5px 15px rgba(2, 84, 140, .16); }
   .gt-rk:hover { filter: drop-shadow(0 10px 16px rgba(2, 40, 90, .3)); }
+}
+
+/* 관리자 잠금 창(20번 전용) — 대문 위 한 겹 */
+.gt-lock {
+  position: fixed;
+  left: 0; top: 0; right: 0; bottom: 0;
+  z-index: 420;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(6, 24, 42, .46);
+  backdrop-filter: blur(3px);
+}
+.gt-lock[hidden] { display: none !important; }
+.gt-lock-card {
+  display: flex; flex-direction: column; gap: 7px;
+  width: 320px;
+  max-width: calc(100vw - 48px);
+  padding: 16px 16px 14px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff, #f2faff);
+  border: 1.5px solid #b9e0f8;
+  box-shadow: 0 14px 34px rgba(2, 40, 90, .3);
+}
+.gt-lock-card b { font-size: 15px; font-weight: 900; color: #0b3d63; letter-spacing: -.3px; }
+.gt-lock-card em { font-style: normal; font-size: 11px; font-weight: 800; color: #4b7595; }
+.gt-lock-card input {
+  height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid #b9d7ee;
+  background: #fff;
+  padding: 0 12px;
+  font-size: 19px; font-weight: 900; letter-spacing: 4px;
+  color: #0b3d63; font-family: inherit;
+  text-align: center;
+}
+.gt-lock-card input:focus { outline: 2px solid rgba(56, 189, 248, .65); border-color: #38bdf8; }
+.gt-lock-card span#gt-lock-msg { font-size: 10.5px; font-weight: 800; color: #b4530a; min-height: 14px; }
+.gt-lock-btns { display: flex; gap: 7px; }
+.gt-lock-ok {
+  flex: 1 1 auto; padding: 11px; border-radius: 12px; border: 0;
+  background: linear-gradient(135deg, #38bdf8, #0369a1);
+  color: #fff; font-size: 13px; font-weight: 900; font-family: inherit;
+  cursor: pointer;
+}
+.gt-lock-no {
+  flex: 0 0 auto; padding: 11px 16px; border-radius: 12px;
+  border: 1.5px solid #c8e6fb; background: #fff;
+  color: #4a6b86; font-size: 13px; font-weight: 900; font-family: inherit;
+  cursor: pointer;
 }
 
 /* 간지러운 표정 — 레키를 톡 터치하면 땡구르르 구르고 까르르 */
@@ -708,7 +758,8 @@ body.rk-gate-on { overflow: hidden !important; }
 
 /* 아주 작은 화면(≤360) */
 @media (max-width: 359px) {
-  .gt-rk { width: 50%; }
+  .gt-rk { width: 50px; }
+  .gt-hello { padding-left: 60px; }
   .gt-ch-tx em { display: none; }
   .gt-btn { font-size: 9.5px; min-height: 46px; }
   .gt-slogan span { font-size: 11.5px; }
