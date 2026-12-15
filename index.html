@@ -13715,6 +13715,42 @@
   .rkl-pane .lt-acts, .rkl-pane .lt-eta, .rkl-pane .lt-status,
   .rkl-pane .rkl-codebar, .rkl-pane .rkl-codebox, .rkl-pane .rkl-note { flex: 0 0 auto; }
   .rkl-sub { margin: 2px 0 10px; font-size: 12.5px; line-height: 1.55; color: #4b5563; word-break: keep-all; }
+
+  /* ── v612 — 12 실시간 출동 위치: 고르기 카드 안 미니 지도 · 내 위치 ── */
+  .rkl-choose { justify-content: flex-start; }
+  .rkl-choose .lt-big { flex: 0 0 auto; grid-template-rows: auto auto auto auto auto auto; justify-items: stretch;
+    align-content: start; row-gap: 7px; padding: 14px 12px 12px; min-height: 0; }
+  .rkl-choose { overflow-y: auto; padding-bottom: 2px; }
+  .rkl-choose .lt-big .lb-ico { justify-self: center; }
+  .rkl-choose .lt-big .lb-t, .rkl-choose .lt-big .lb-s, .rkl-choose .lt-big .lb-line { text-align: center; }
+  .rkl-geobar { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; padding: 8px 10px;
+    border: 1.4px solid #bae6fd; border-radius: 13px; background-image: linear-gradient(180deg, #f0f9ff, #e0f2fe); }
+  .rkl-geobar .rkg-ico { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+    background: #0284c7; color: #fff; }
+  .rkl-geobar .rkg-ico .rk-ico { width: 13px; height: 13px; }
+  .rkl-geo-t { flex: 1 1 auto; min-width: 0; font-size: 11.5px; font-weight: 900; color: #0c4a6e; line-height: 1.35;
+    overflow: hidden; text-overflow: ellipsis; }
+  .rkl-geo-b { flex: none; padding: 6px 10px; border: 1px solid #7dd3fc; border-radius: 999px; background: #fff;
+    color: #0369a1; font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+  .rkl-geo-b:active { transform: translateY(1px); }
+  .lb-map { flex: none; display: block; width: 100%; height: 118px; margin: 2px 0 0; }
+  .lb-map .lb-pin { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -32px 0 0 -16px;
+    z-index: 3; pointer-events: none; }
+  .lb-map .lb-pin img { width: 100%; height: 100%; object-fit: contain; max-width: none;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .3)); }
+  .lb-map .lb-dot { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; z-index: 4;
+    border-radius: 50%; background: #0284c7; box-shadow: 0 0 0 4px rgba(2, 132, 199, .25); }
+  .lb-map .lb-mmsg { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 14px 6px 4px;
+    font-size: 9.5px; font-weight: 900; color: #0b5570; text-align: center; line-height: 1.3;
+    background-image: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .94) 48%); }
+  .lb-map .lt-attr { position: absolute; right: 4px; top: 3px; font-size: 7px; font-weight: 800; color: #fff;
+    background-image: linear-gradient(rgba(15, 23, 42, .55), rgba(15, 23, 42, .55)); padding: 1px 4px; border-radius: 4px; }
+  .lb-line { display: block; font-size: 11px; font-weight: 800; line-height: 1.45; color: #0f172a; opacity: .76; }
+  .lb-go { display: inline-flex; align-items: center; justify-content: center; gap: 4px; align-self: center; margin-top: 3px;
+    padding: 8px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 900; color: #fff;
+    background-image: linear-gradient(180deg, #22b0f5, #0284c7); box-shadow: 0 8px 16px -8px rgba(2, 132, 199, .9); }
+  .lt-big.drv .lb-go { background-image: linear-gradient(180deg, #fbbf24, #f59e0b); color: #4a2a03;
+    box-shadow: 0 8px 16px -8px rgba(245, 158, 11, .85); }
   .lt-big {
     display: grid;
     grid-template-columns: 36px 1fr;
@@ -14006,10 +14042,16 @@
       padding: 14px 18px 20px;
       box-shadow: 0 24px 60px rgba(15, 23, 42, 0.45);
     }
-    .rkl-card .rkl-choose .lt-big { flex: 0 0 auto; min-height: 84px; padding: 13px 12px; grid-template-columns: 36px 1fr; grid-template-rows: auto auto; justify-items: stretch; row-gap: 0; text-align: left; column-gap: 10px; }
-    .rkl-card .rkl-choose .lt-big .lb-ico { grid-row: 1 / span 2; font-size: 24px; }
+    /* v612 — 넓은 화면: 두 카드를 나란히, 카드 안 미니 지도까지 그대로 보이게 */
+    .rkl-card .rkl-choose { flex-direction: row; align-items: stretch; gap: 12px; }
+    .rkl-card .rkl-choose .rkl-geobar, .rkl-card .rkl-choose .rkl-sub { flex: 0 0 auto; }
+    .rkl-card .rkl-choose .lt-big { flex: 1 1 0; min-height: 84px; padding: 14px 14px 12px;
+      grid-template-columns: 1fr; grid-template-rows: auto auto auto auto auto auto;
+      justify-items: center; row-gap: 7px; text-align: center; }
+    .rkl-card .rkl-choose .lt-big .lb-ico { grid-row: auto; font-size: 24px; }
     .rkl-card .rkl-choose .lt-big .lb-t { font-size: 15px; }
     .rkl-card .rkl-choose .lt-big .lb-s { font-size: 11.5px; max-width: none; }
+    .rkl-card .rkl-choose .lt-big .lb-map { height: 150px; max-width: 100%; }
     .rkl-card .rkl-pane .lt-map { flex: 0 0 auto; height: 340px; min-height: 0; }
     .rkl-sub { font-size: 13.5px; }
     .lt-big { padding: 16px 16px; }
@@ -22235,16 +22277,37 @@ function bfgFeedback() {
 
     <!-- ① 처음 열면: 누구용인지 큰 버튼 두 개로 고른다 -->
     <div class="rkl-choose" id="rkl-choose">
+      <div class="rkl-geobar" id="rkl-geobar">
+        <span class="rkg-ico" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></span>
+        <span class="rkl-geo-t" id="rkl-geo-t">내 위치를 확인하고 있습니다…</span>
+        <button type="button" class="rkl-geo-b" id="rkl-geo-b" onclick="rkLocMiniGeo(true)">내 위치 불러오기</button>
+      </div>
       <p class="rkl-sub">기사님과 고객님이 <b>같은 출동 코드</b>로 연결되면, 지도에서 렉카가 오는 위치와 도착 시간을 실시간으로 확인할 수 있습니다.</p>
       <button type="button" class="lt-big cust" onclick="rkLocPick('cust')" aria-label="고객용 · 기사님 위치 보기">
         <span class="lb-ico" aria-hidden="true"><svg class="rk-ico" width="26" height="26" aria-hidden="true" focusable="false"><use href="#i-car"/></svg></span>
         <span class="lb-t">고객용 · 기사님 위치 보기</span>
         <span class="lb-s">출동 코드를 넣으면 기사님이 어디쯤 오는지 지도와 도착 시간으로 보여 드립니다</span>
+        <span class="lt-map lb-map" id="rkl-mini-c" aria-hidden="true">
+          <span class="lt-tiles"></span>
+          <span class="lb-pin" hidden><img src="assets/rekki-3d-pin.png?v=612" width="256" height="256" alt="" decoding="async"></span>
+          <span class="lb-mmsg" id="rkl-mini-c-msg">내 위치 불러오는 중…</span>
+          <span class="lt-attr">지도 © Google</span>
+        </span>
+        <span class="lb-line">기사님이 출동 코드를 만들어 보내면 고객님이 입력해서 봅니다</span>
+        <span class="lb-go">시작하기 →</span>
       </button>
       <button type="button" class="lt-big drv" onclick="rkLocPick('driver')" aria-label="기사님용 · 내 위치 보내기">
         <span class="lb-ico" aria-hidden="true"><svg class="rk-ico" width="26" height="26" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg></span>
         <span class="lb-t">기사님용 · 내 위치 보내기</span>
         <span class="lb-s">출동 출발을 누르면 5초마다 내 위치가 고객님께 전송됩니다</span>
+        <span class="lt-map lb-map" id="rkl-mini-d" aria-hidden="true">
+          <span class="lt-tiles"></span>
+          <span class="lb-pin" hidden><img src="assets/rekki-3d-pin.png?v=612" width="256" height="256" alt="" decoding="async"></span>
+          <span class="lb-mmsg" id="rkl-mini-d-msg">내 위치 불러오는 중…</span>
+          <span class="lt-attr">지도 © Google</span>
+        </span>
+        <span class="lb-line">기사님이 출동 코드를 만들어 보내면 고객님이 입력해서 봅니다</span>
+        <span class="lb-go">시작하기 →</span>
       </button>
     </div>
 
@@ -23815,10 +23878,10 @@ function bfgFeedback() {
       <button type="button" class="pam-tab" id="pam-t-land" onclick="adPamPick('land')" aria-label="가로형 시안 — PC·태블릿 큰 화면"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>가로형 (PC/태블릿)</button>
       <button type="button" class="pam-tab" id="pam-t-port" onclick="adPamPick('port')" aria-label="세로형 시안 — 스마트폰 세로 화면"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>세로형 (모바일)</button>
     </div>
-    <div class="pam-wrap"><img id="ad-pam-img" src="assets/cctv-pamphlet-landscape.png" alt="렉카연대 24시 24시간 도로 CCTV 안내 판플렛 — 지역만 말하면 주변 도로 CCTV 자동 검색·24시간 관제, 원터치 녹화·사진 저장, 개수 제한 없는 거점 등록과 PC 상황실 멀티뷰, 대표번호 1599-4984"></div>
+    <div class="pam-wrap"><img id="ad-pam-img" src="assets/rekka-pamphlet-v611-landscape.png" alt="렉카연대 24시 v611 판플렛 가로형 — 렉카연대 레키와 함께 · 미래를 보다, 미래를 산다! 대문 실시간 TV, 1순위 긴급 속보 3분 자막, 실시간 사고제보 2탭, 긴급 비상콜 1599-4984·112·119·1588-2504, 20개 말로 다 하는 멀티앱, 공식 홈페이지 rekka24h.kr"></div>
     <div class="pam-note" id="ad-pam-note">화면이 넓어 <b>가로형</b>으로 열었습니다 — 탭을 누르면 다른 시안으로 바뀝니다.</div>
     <div class="pam-acts">
-      <a class="ad-cta" id="ad-pam-save" href="assets/cctv-pamphlet-landscape.png" download="렉카연대-24시-도로CCTV-가로형.png"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>이미지 저장</a>
+      <a class="ad-cta" id="ad-pam-save" href="assets/rekka-pamphlet-v611-landscape.png" download="렉카연대-24시-v611-판플렛-가로형.png"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>이미지 저장</a>
       <button type="button" class="ad-cta ghost" onclick="adPamShare()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-locshare"/></svg>공유</button>
       <button type="button" class="ad-cta ghost" onclick="adPamClose()">닫기</button>
       <button type="button" class="pam-old" id="ad-pam-old" onclick="adPamOld()">이전 광고 안내 판플렛 보기</button>
@@ -53058,6 +53121,100 @@ function rkLocKmText(km) {
 }
 function rkLocEtaMin(km) { return Math.max(1, Math.round(km / 0.55)); }   /* 평균 33km/h 기준 */
 
+/* ── v612 — 12 고르기 화면: 카드 안 미니 지도 + 내 위치 ───────────────── */
+var RK_LOC_MINI_DEF = { lat: 37.3345, lng: 126.8636 };   /* 위치를 아직 모를 때 보여 주는 기본 지도(부곡동) */
+var rkLocMiniSt = { lat: null, lng: null, label: '', asking: false };
+function rkLocMiniMsg(t) {
+  ['c', 'd'].forEach(function (k) {
+    var m = rkLocEl('rkl-mini-' + k + '-msg');
+    if (m) m.textContent = t;
+  });
+}
+function rkLocMiniBar(t, btn) {
+  var g = rkLocEl('rkl-geo-t');
+  if (g) g.textContent = t;
+  var b = rkLocEl('rkl-geo-b');
+  if (b && btn) b.textContent = btn;
+}
+function rkLocMiniPaint() {
+  var has = (rkLocMiniSt.lat != null && isFinite(rkLocMiniSt.lat) && isFinite(rkLocMiniSt.lng));
+  var la = has ? rkLocMiniSt.lat : RK_LOC_MINI_DEF.lat;
+  var lo = has ? rkLocMiniSt.lng : RK_LOC_MINI_DEF.lng;
+  ['c', 'd'].forEach(function (k) {
+    var box = rkLocEl('rkl-mini-' + k);
+    if (!box) return;
+    var pin = box.querySelector('.lb-pin');
+    if (pin) pin.hidden = !has;
+    var dot = box.querySelector('.lb-dot');
+    if (has && !dot) {
+      dot = document.createElement('span');
+      dot.className = 'lb-dot';
+      box.appendChild(dot);
+    }
+    if (dot) dot.hidden = !has;
+    try {
+      rkMvSet('rkl-mini-' + k, la, lo, 15);
+      var v = rkMvOf('rkl-mini-' + k);
+      v.draw = null; v.user = false;
+      if (box.clientWidth > 40) rkMvDraw('rkl-mini-' + k);
+    } catch (eM) {}
+  });
+  if (has) {
+    var coord = rkLocMiniSt.lat.toFixed(4) + ', ' + rkLocMiniSt.lng.toFixed(4);
+    var short = rkLocMiniSt.label ? (rkLocMiniSt.label + ' · ' + coord) : coord;
+    rkLocMiniMsg('내 위치 · ' + short);
+    rkLocMiniBar('내 위치 · ' + (rkLocMiniSt.label || coord), '새로고침');
+  } else {
+    rkLocMiniMsg(rkLocMiniSt.asking ? '내 위치를 불러오는 중…' : '위치 권한을 허용하면 내 위치가 표시됩니다');
+    rkLocMiniBar(rkLocMiniSt.asking ? '내 위치를 불러오는 중…' : '현재 위치를 아직 몰라요 · 기본 지도', '내 위치 불러오기');
+  }
+}
+function rkLocMiniRev() {
+  if (rkLocMiniSt.lat == null) return;
+  fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=ko&lat='
+    + encodeURIComponent(rkLocMiniSt.lat) + '&lon=' + encodeURIComponent(rkLocMiniSt.lng))
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) {
+      if (!j) return;
+      var a = j.address || {};
+      var parts = [a.city || a.province || a.state || a.county || '',
+                   a.borough || a.city_district || a.district || '',
+                   a.suburb || a.quarter || a.neighbourhood || a.village || a.town || a.road || ''];
+      var lb = parts.filter(function (x) { return !!x; }).join(' ').trim();
+      if (!lb) return;
+      rkLocMiniSt.label = lb;
+      rkLocMiniPaint();
+    })
+    .catch(function () {});
+}
+function rkLocMiniGeo(ask) {
+  if (rkLocMiniSt.asking) return false;
+  if (!navigator.geolocation) {
+    rkLocMiniMsg('이 기기에서는 내 위치를 쓸 수 없습니다');
+    rkLocMiniBar('이 기기에서는 내 위치를 쓸 수 없습니다', '내 위치 불러오기');
+    return false;
+  }
+  rkLocMiniSt.asking = true;
+  if (rkLocMiniSt.lat == null) rkLocMiniPaint();
+  else rkLocMiniBar('내 위치를 다시 찾는 중…', '불러오는 중');
+  try {
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      rkLocMiniSt.asking = false;
+      rkLocMiniSt.lat = pos.coords.latitude;
+      rkLocMiniSt.lng = pos.coords.longitude;
+      rkLocMiniPaint();
+      rkLocMiniRev();
+      if (ask) setToast('내 위치를 지도에 표시했습니다.');
+    }, function () {
+      rkLocMiniSt.asking = false;
+      rkLocMiniPaint();
+      if (ask) setToast('위치 권한을 허용하면 내 위치가 지도에 바로 표시됩니다.');
+    }, { enableHighAccuracy: true, timeout: 9000, maximumAge: 60000 });
+  } catch (eG) { rkLocMiniSt.asking = false; rkLocMiniPaint(); }
+  return true;
+}
+try { window.rkLocMiniGeo = rkLocMiniGeo; window.rkLocMiniPaint = rkLocMiniPaint; } catch (eMini) {}
+
 /* ── 창 열기 · 닫기 ───────────────────────────────────────────────────── */
 function openLocTrack(voice, role) {
   var sheet = rkLocEl('rkl-sheet');
@@ -53070,6 +53227,10 @@ function openLocTrack(voice, role) {
   var auto = rkLocUrlCode();
   if (!r && auto) r = 'cust';
   rkLocPick(r, true);
+  try { rkLocMiniPaint(); if (!rkLocMiniSt.asking && rkLocMiniSt.lat == null) rkLocMiniGeo(false); } catch (eM612) {}
+  /* 시트가 다 올라온 뒤 지도 타일을 한 번 더 그린다(폭을 잘못 재면 오른쪽이 비어 보인다) */
+  try { setTimeout(function () { try { rkLocMiniPaint(); } catch (eM3) {} }, 320); } catch (eM4) {}
+  try { setTimeout(function () { try { rkLocMiniPaint(); } catch (eM5) {} }, 900); } catch (eM6) {}
   if (r === 'cust' && auto) {
     var inp = rkLocEl('rkl-cust-code');
     if (inp) inp.value = auto;
@@ -53088,7 +53249,7 @@ function rkLocPick(role, quiet) {
   ch.hidden = !!r;
   pc.hidden = r !== 'cust';
   pd.hidden = r !== 'driver';
-  if (!r) { rkLocSt.role = ''; return true; }
+  if (!r) { rkLocSt.role = ''; try { rkLocMiniPaint(); } catch (eM2) {} return true; }
   rkLocSt.role = r;
   if (r === 'cust') {
     var inp = rkLocEl('rkl-cust-code');
@@ -61552,7 +61713,7 @@ try { window.admCtrPrint = admCtrPrint; window.rkCtrPrintFrame = rkCtrPrintFrame
    ══════════════════════════════════════════════════════════════════════════ */
 var ADM_SYS_LINKS = [
   { k: '24시 앱 소스', url: 'https://github.com/mokis6440-hue/rekka-24h', note: 'index.html · sw.js · privacy/terms · 이미지' },
-  { k: '공식 홈페이지 소스', url: 'https://github.com/mokis6440-hue/mokis6440-hue.github.io', note: 'wreckcar.uriweb.kr 루트·검색 소유확인·사이트맵' },
+  { k: '공식 홈페이지 소스', url: 'https://github.com/mokis6440-hue/mokis6440-hue.github.io', note: '공식 도메인 rekka24h.kr · 검색 소유확인 · 사이트맵' },
   { k: 'Cloudflare Workers', url: 'https://dash.cloudflare.com', note: 'rekka-ai-proxy(레키·공용 디렉토리) · rekka-fleet(관제·ERP·정산·명부)' },
   { k: 'Google Play Console', url: 'https://play.google.com/console', note: 'kr.rekka24h.app · 업데이트 제출·비공개 테스트' }
 ];
@@ -61586,6 +61747,14 @@ function admSysRender(list) {
     + '<div class="adm-sys-step"><b>④ 다른 개발자·레키에 맡길 때</b><span>GitHub 저장소 <b>Collaborator</b> 로 초대하면 즉시 이어서 개발할 수 있습니다. 이 화면의 [ 구조·인수인계 복사]를 같이 보내면 설명 시간이 줄어듭니다.</span></div>'
     + '<div class="adm-sys-step"><b>⑤ 문제 생겼을 때 되돌리기</b><span>GitHub 커밋 기록에서 직전 정상 커밋을 확인해 되돌리기(revert)하면 화면이 원래대로 돌아옵니다. 서버는 Cloudflare 의 이전 버전(Deployments)으로 되돌립니다.</span></div></div>'
 
+    + '<div class="adm-sys-sec"><div class="adm-sys-sh">신메뉴·기능 추가 풀세트 고정 순서 <span style="font-weight:800;color:#b3123a">(사장님 확정 · 이 순서를 바꾸지 않습니다)</span></div>'
+    + '<div class="adm-sys-step"><b>1. 기능 구현</b><span>멀티앱 화면(20개 채널·안내 화면)과 <b>실행탭([▷ 바로 실행])</b>을 실제로 연결한다. 화면만 만들고 끝내지 않는다.</span></div>'
+    + '<div class="adm-sys-step"><b>2. 레키 입력</b><span>Worker 두뇌 지침(<b>rekka-ai-proxy</b> /api/chat · /realtime-token)에 새 기능·정확한 화면 이름·주소를 심고, <b>레키 애니메이션·자막</b>까지 그 기능에 맞게 연결한다.</span></div>'
+    + '<div class="adm-sys-step"><b>3. 설명서(사용탭) &amp; 신규 업데이트</b><span>사용탭 설명서 글·그림을 최신으로 맞추고, 앱 안 「신규 업데이트」에 이번 버전 내용을 올린다.</span></div>'
+    + '<div class="adm-sys-step"><b>4. 최신 홍보영상 &amp; 최신 판플렛 제작</b><span>홍보영상(v17 등)을 새로 렌더링해 유튜브·앱·홈페이지에 같은 내용으로 올리고, 고해상도 PNG(세로형·가로형)와 PDF 판플렛을 <b>downloads/</b> 에 새로 만든다. 대표번호·공식 주소·새 기능을 반드시 넣고, 만든 이미지·영상을 직접 열어 글자 잘림·겹침을 눈으로 검수한다.</span></div>'
+    + '<div class="adm-sys-step"><b>5. 공식 홈페이지 · 앱 · 연관 채널 전체 반영</b><span><b>rekka24h.kr</b>(mokis6440-hue.github.io) 홈페이지, 24시 앱 판플렛·홍보 보드, 유튜브·블로그까지 같은 내용으로 맞춘다. 홈페이지·앱 소개는 <b>쉬운 고객 혜택 설명 + 작은 기술 스택 태그</b>(예: WebRTC 초저지연 · Vision AI · ITS OpenAPI)를 한 줄로 함께 적는다.</span></div>'
+    + '<div class="adm-sys-step"><b>6. 실사용 테스트 &amp; 오류·버그 0건 검증 후 최종 보고</b><span>폰(393×852)·PC(1280×800)에서 실제로 눌러 보고 콘솔 오류 0건을 확인한 뒤에 최종 보고한다. 중간에 완료처럼 보고하지 않는다.</span></div></div>'
+
     + '<div class="adm-sys-sec"><div class="adm-sys-sh"> 꼭 지켜야 할 것</div>'
     + '<div class="adm-sys-warn">• 비밀번호·API 키·토큰·DISPATCH_KEY 실제 값은 앱 화면·깃허브·문서 어디에도 적지 않습니다.<br>'
     + '• 관리자 PIN 은 이 화면에 적지 않습니다(사장님만 보관).<br>'
@@ -61599,6 +61768,13 @@ function admSysRender(list) {
 function admSysText() {
   var L = ['[렉카연대 24시 앱 — 프로그램 구조 · 인수인계]', '기준 ' + admMngStamp(), '', '■ 소스·배포']; 
   for (var i = 0; i < ADM_SYS_LINKS.length; i++) L.push('· ' + ADM_SYS_LINKS[i].k + ' — ' + ADM_SYS_LINKS[i].url + ' (' + ADM_SYS_LINKS[i].note + ')');
+  L.push('', '■ 신메뉴·기능 추가 풀세트 고정 순서 (사장님 확정)',
+    '1) 기능 구현 — 멀티앱 화면 · 실행탭([바로 실행]) 연결',
+    '2) 레키 입력 — Worker 두뇌 지침(rekka-ai-proxy /api/chat · /realtime-token) + 레키 애니메이션·자막',
+    '3) 설명서(사용탭) & 신규 업데이트 반영',
+    '4) 최신 홍보영상 & 최신 판플렛 제작 — 영상 렌더링·유튜브 반영, 고해상도 PNG(세로·가로) + PDF를 downloads/ 에 저장, 눈으로 검수',
+    '5) 공식 홈페이지(rekka24h.kr) · 앱 · 연관 채널 전체 반영 (쉬운 말 + 작은 기술 스택 태그)',
+    '6) 실사용 테스트 & 오류·버그 0건 검증 후 최종 보고');
   L.push('', '■ 업데이트 순서',
     '1) 화면·기능: GitHub rekka-24h 저장소에서 index.html 수정 → sw.js CACHE 버전 +1(rekka-24h-vNNN) → 커밋·푸시(웹·홈화면 앱 자동 반영, 플레이스토어 앱은 다음 제출 때 반영)',
     '2) 서버: Cloudflare Workers 대시보드에서 편집·Deploy 또는 wrangler deploy (rekka-ai-proxy · rekka-fleet)',
@@ -77873,8 +78049,9 @@ function adTabPick(k, el) {
    앱을 열었을 때 화면이 넓거나 가로면 가로형, 스마트폰 세로면 세로형이 자동으로 뜬다.
    탭을 직접 고르면 그 시안을 기억하고, 고른 시안 파일이 [이미지 저장]·[공유]에 그대로 쓰인다. */
 var RK_PAM = {
-  land: { src: 'assets/cctv-pamphlet-landscape.png', name: '렉카연대-24시-도로CCTV-가로형.png', label: '가로형' },
-  port: { src: 'assets/cctv-pamphlet-portrait.png', name: '렉카연대-24시-도로CCTV-세로형.png', label: '세로형' },
+  land: { src: 'assets/rekka-pamphlet-v611-landscape.png', name: '렉카연대-24시-v611-판플렛-가로형.png', label: '가로형' },
+  port: { src: 'assets/rekka-pamphlet-v611-portrait.png', name: '렉카연대-24시-v611-판플렛-세로형.png', label: '세로형' },
+  cctv: { src: 'assets/cctv-pamphlet-portrait.png', name: '렉카연대-24시-도로CCTV-세로형.png', label: 'CCTV 안내' },
   old: { src: 'assets/rekka-ad-pamphlet-v546.png', name: '렉카연대-24시-광고안내-판플렛.png', label: '이전 광고 안내' }
 };
 var adPamSel = '';
@@ -77892,7 +78069,9 @@ function adPamPick(k, quiet) {
     img.src = it.src;
     img.alt = (k === 'old'
       ? '렉카연대 24시 앱 광고 안내 판플렛 — 손님 전화 통로, 실사 사진 15초 광고, 지역·업종·시간대 맞춤 노출, 5칸 슬롯, 제작·등록 대행, 광고 문의 1599-4984'
-      : '렉카연대 24시 24시간 도로 CCTV 안내 판플렛 ' + it.label + ' — 지역만 말하면 주변 도로 CCTV 자동 검색·24시간 관제, 원터치 녹화·사진 저장, 개수 제한 없는 거점 등록과 PC 상황실 멀티뷰, 대표번호 1599-4984');
+      : (k === 'cctv'
+        ? '렉카연대 24시 24시간 도로 CCTV 안내 판플렛 세로형 — 지역만 말하면 주변 도로 CCTV 자동 검색·24시간 관제, 원터치 녹화·사진 저장, PC 상황실 멀티뷰, 대표번호 1599-4984'
+        : '렉카연대 24시 v611 판플렛 ' + it.label + ' — 렉카연대 레키와 함께 · 미래를 보다, 미래를 산다! 대문 실시간 TV, 1순위 긴급 속보 3분 자막, 실시간 사고제보 2탭, 긴급 비상콜 1599-4984·112·119·1588-2504, 20개 말로 다 하는 멀티앱, 공식 홈페이지 rekka24h.kr'));
   }
   if (save) { save.href = it.src; save.setAttribute('download', it.name); }
   var tl = document.getElementById('pam-t-land'), tp = document.getElementById('pam-t-port');
@@ -77900,8 +78079,8 @@ function adPamPick(k, quiet) {
   if (tp) { tp.classList.toggle('on', k === 'port'); tp.setAttribute('aria-pressed', k === 'port' ? 'true' : 'false'); }
   if (note) {
     note.innerHTML = (k === 'old')
-      ? '이전 <b>광고 안내</b> 판플렛입니다 — [가로형]·[세로형] 탭을 누르면 24시간 도로 CCTV 안내로 돌아옵니다.'
-      : ('지금 보고 있는 시안은 <b>' + it.label + '</b>입니다 — [이미지 저장]을 누르면 이 파일이 그대로 저장됩니다.');
+      ? '이전 <b>광고 안내</b> 판플렛입니다 — [가로형]·[세로형] 탭을 누르면 <b>v611 최신 판플렛</b>으로 돌아옵니다.'
+      : ('지금 보고 있는 시안은 <b>' + it.label + (k === 'cctv' ? ' · 도로 CCTV 안내' : ' · v611 최신') + '</b>입니다 — [이미지 저장]을 누르면 이 파일이 그대로 저장됩니다.');
   }
   if (!quiet) { try { setToast(it.label + ' 판플렛으로 바꿨습니다.'); } catch (e) {} }
   return false;

@@ -484,12 +484,13 @@
 
   function showPill() {
     if (!pill) return;
+    /* v612 (사장님 지시) — 대문에서 바로 실행한 경우에는 하단 알약을 띄우지 않는다.
+       (제목 + X 만 남겨 화면을 시원하게) 전체 메뉴에서 들어온 경우에만 [← 전체 메뉴로] 하나. */
+    if (FROM !== 'apps') { hidePill(); return; }
     pill.hidden = false;
-    try { pill.querySelector('#rkm-p-menu').textContent = ''; } catch (e0) {}
-    try {
-      pill.querySelector('#rkm-p-menu').innerHTML = ico('i-exit', 13) + '메뉴로';
-      pill.querySelector('#rkm-p-gate').innerHTML = ico('i-home', 13) + '대문으로';
-    } catch (e1) {}
+    var pm = pill.querySelector('#rkm-p-menu'), pg = pill.querySelector('#rkm-p-gate');
+    try { if (pm) pm.innerHTML = ico('i-exit', 13) + '← 전체 메뉴로'; } catch (e0) {}
+    try { if (pg) pg.hidden = true; } catch (e1) {}
   }
   function hidePill() { if (pill) pill.hidden = true; }
 

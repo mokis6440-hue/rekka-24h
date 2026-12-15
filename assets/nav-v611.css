@@ -71,3 +71,16 @@ body.rk-pill-on #rkl-sheet .rkl-foot {
   padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
 }
 #rkm .rkm-run[hidden] { display: inline-flex !important; }   /* 어떤 경우에도 숨기지 않는다 */
+
+/* ── v612 — 12 실시간 출동 위치: 창 위에 겹치던 [← 대문으로] 알약을 감춘다 ──
+   (사장님 지시: 상단 < 대문으로 알약이 시트 둥근 모서리에 걸치고 ✕·하단 알약과 3중 중복)
+   창 안에는 제목 + ✕ 만 남긴다. 창을 닫으면 원래대로 다시 나타난다. */
+body.rkl-open #rk-gate-back,
+body.rg-open #rk-gate-back,
+body.cctv-open #rk-gate-back,
+body.dsp-open #rk-gate-back {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
