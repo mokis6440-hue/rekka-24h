@@ -14043,8 +14043,8 @@
       box-shadow: 0 24px 60px rgba(15, 23, 42, 0.45);
     }
     /* v612 — 넓은 화면: 두 카드를 나란히, 카드 안 미니 지도까지 그대로 보이게 */
-    .rkl-card .rkl-choose { flex-direction: row; align-items: stretch; gap: 12px; }
-    .rkl-card .rkl-choose .rkl-geobar, .rkl-card .rkl-choose .rkl-sub { flex: 0 0 auto; }
+    .rkl-card .rkl-choose { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; gap: 12px; }
+    .rkl-card .rkl-choose .rkl-geobar, .rkl-card .rkl-choose .rkl-sub { grid-column: 1 / -1; margin-left: 0; margin-right: 0; }
     .rkl-card .rkl-choose .lt-big { flex: 1 1 0; min-height: 84px; padding: 14px 14px 12px;
       grid-template-columns: 1fr; grid-template-rows: auto auto auto auto auto auto;
       justify-items: center; row-gap: 7px; text-align: center; }
