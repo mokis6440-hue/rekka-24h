@@ -9,6 +9,20 @@
        — 비용 카드 합계 '실제 나간 돈' 7만 7천원 → 9만 5천원(도메인 17,600원 포함 = 94,600원), 도메인 카드 요약 띠 '결제는 사장님 승인 뒤' → '도메인 결제 완료 · 2026-12-15'.
        — v606 기능·규칙은 그대로. 바뀐 곳은 이 두 카드의 문구와 합계·요약 띠뿐이다.
        — 서비스워커 캐시 rekka-24h-v607.
+     · (v607-b) 같은 날 이어서 받은 실기기 지시 8건 —
+       — 4채널(#rk-vs) 순번 배치: "네이버 필요해" → 2번, "유튜브" → 3번, "CCTV" → 4번 칸에 차례로(1번은 레키 AI 고정).
+         분할 화면 번호도 자리 그대로 1·2·3·4. 이미 그 칸에 있으면 새로 만들지 않고 그 창을 켠다.
+       — 1번 레키 카드: 레키는 40px 미니 아바타, 답변 글이 카드의 70%를 차지(12px·줄간격 1.35·안에서 스크롤, 첫 줄부터 끝까지).
+       — 실시간 위치 안내 둘째 줄 잘림 · [세금계산서] 버튼 두 줄 꺾임 수정.
+       — "슬픈 표정 해 줘"·"웃어"·"비상깜빡이" 같은 표정·감정 명령은 창 밖으로 나가지 않고 1번 카드 안에서 바로 연출(안전망 포함).
+       — 대문 첫 진입 오프닝(2.4초): 오른쪽에서 떼그르르 굴러(먼지 연기) 왼쪽 끝 → 중앙 정착 → 뭉게구름 퍽! → 레키 사라지고 메인 창 짠!
+         말소리(TTS) 0건, 잔잔한 차임만(회의 모드면 무음), 터치 방해 0.
+       — 첫 실행 자동 인사 음성(welcome-guide.mp3) 완전 차단 + 환영 바에 [회의 모드]·[음성 대화] 두 버튼.
+       — 글 입력창(글로 바로 보내기)을 터치하면 조용한 글 모드(마이크·소리 잠시 끔), 파형을 누르면 음성 모드 복귀.
+       — 안내 펼치기 초록 박스는 질문 칩만 빼고 아무 곳이나 탭해도 접힌다.
+       — 대문에서 [앱 전체]로 들어간 화면에 [← 대문으로] 버튼(대문으로 바로 복귀).
+       — [주차별 청구표] 방어 계산: 건별 vat/total 이 0 이어도 공급가의 10%로 되살려 합계가 0원으로 깎이지 않게.
+       — 서비스워커 캐시 rekka-24h-v607b.
      · (v606) 목인수 님 지시 —
        — 회원결재 양방향 연동: 24시 앱 [회원결재]·[청구·견적]과 「렉카연대 청구·견적서」미니앱·서버(fleet KV)가
          같은 선결재를 본다(prepaidAt 시각으로 새 값을 판단). 앱에서 켜든 미니앱에서 켜든 세 곳이 같이 바뀐다.
@@ -59719,6 +59733,9 @@ var RK_PROMO_DOMAIN = [
   ['정한 도메인', 'rekka24h.kr — 가비아(gabia.com) 계정 mokis6440'],
   ['지금 상태', '결제 완료 (2026-12-15 · 롯데 아멕스 9232 · 17,600원 VAT 포함)'],
   ['결제 증빙', '주문번호 REG20261215-150605238337D · 승인번호 65979035 (가비아 영수증 · 2026-12-15 15:36 승인)'],
+  ['만기일', '2027.12.15 — 1년 등록(2026-12-15 ~ 2027-12-15). 만기 전에 직접 갱신'],
+  ['소유자', '목인수 (가비아 계정 mokis6440 명의 · 사장님 명의로 보관)'],
+  ['네임서버', '가비아(DNS 연결 대기) — 지금은 rekka24h.kr 로 앱이 열리지 않고 GitHub Pages 주소로 열린다'],
   ['2년차부터', '연 24,200원(부가세 포함) — 자동결제 없이 해마다 직접 결제'],
   ['비용', '첫해 17,600원 — 가비아 1년 이벤트가 적용된 금액(VAT 포함)'],
   ['연결할 곳', '24시 앱 https://mokis6440-hue.github.io/rekka-24h/ (GitHub Pages)'],
@@ -89102,6 +89119,12 @@ if (typeof _tipSend === 'function') {
     wgMark();
   }
   function wgPlay() {
+    /* ══ v607 (#94121) — 사장님: "처음에 없애기로 했잖아. 그냥 무음으로 보기만 하기로 했잖아."
+       첫 화면 안내 음성(welcome-guide.mp3)은 이제 자동으로 틀지 않는다 — 말소리는
+       [🎤 음성 대화]를 눌러 시작할 때만 나간다(회의 모드면 그때도 무음). ══ */
+    wgMark();
+    return false;
+    /* eslint-disable no-unreachable */
     if (WG.played || wgSeen()) return false;
     if (wgVoiceOn()) { wgMark(); return false; }
     try {
@@ -90306,8 +90329,15 @@ if (typeof _tipSend === 'function') {
       ['catch'](function () { if (cb) cb(false); });
   }
   /* 서버 건 → 앱 건 */
+  /* v607 — 공급가만 있고 부가세·합계가 0 으로 저장된 건을 10% 기준으로 되살린다(합계 0원 방지) */
+  function invMoney(supply, vat, total) {
+    var ch = Number(supply || 0), v = Number(vat || 0), t = Number(total || 0);
+    if (ch > 0 && (v <= 0 || t <= 0)) { v = Math.round(ch * 0.1); t = ch + v; }
+    return { vat: v, total: t };
+  }
   function invFromServer(sv) {
     sv = sv || {};
+    var _m = invMoney(sv.supply, sv.vat, sv.total);
     return {
       id: String(sv.id || ''), plate: String(sv.plate || ''), date: String(sv.date || ''),
       time: String(sv.time || ''), from: String(sv.from || ''), to: String(sv.to || ''),
@@ -90316,7 +90346,7 @@ if (typeof _tipSend === 'function') {
       toll: String(sv.toll || ''), etc: String(sv.etc || ''),
       member: String(sv.member || ''), memberRate: 100,
       supplyOver: '', supply: Number(sv.supply || 0), supplyAuto: Number(sv.supplyAuto || sv.supply || 0),
-      vat: Number(sv.vat || 0), total: Number(sv.total || 0), ride: Number(sv.ride || 0),
+      vat: _m.vat, total: _m.total, ride: Number(sv.ride || 0),
       tax: Number(sv.tax || 0), payout: Number(sv.payout || 0), net: Number(sv.net || 0),
       pLines: [], qLines: [], memo: String(sv.memo || ''), estNo: String(sv.estNo || ''), photo: '',
       createdAt: String(sv.createdAt || sv.updatedAt || ''), updatedAt: String(sv.updatedAt || ''),
@@ -91829,8 +91859,12 @@ if (typeof _tipSend === 'function') {
       var e = list[i], ch = Number(e.supply || 0), p = Number(e.payout || 0);
       o.n++;
       o.supply += ch;
-      o.vat += Number(e.vat || 0);
-      o.total += Number(e.total || 0);
+      /* v607 — 건별 vat/total 이 0 으로 저장된 건(예: 82가0293 · IVmxo22vh8252)이
+         주차·월 합계를 0원으로 깎지 않게, 공급가가 있으면 부가세 10%로 되살려 더한다. */
+      var _vat = Number(e.vat || 0), _tot = Number(e.total || 0);
+      if (ch > 0 && (_vat <= 0 || _tot <= 0)) { _vat = Math.round(ch * 0.1); _tot = ch + _vat; }
+      o.vat += _vat;
+      o.total += _tot;
       o.tax += Math.round(ch * 0.05);
       o.net += Math.round(ch * 0.95 - p);
       o.payout += p;
@@ -93656,6 +93690,223 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
   #vs-wall.sw-l::after, #vs-wall.sw-r::after, body.fold-open .fold-view::after { display: none !important; }
 }
 </style>
+<script>
+/* v607 — resetSpeakButtons 가 정의되지 않아 마이크를 누를 때 페이지 오류가 났다(실기기 제보 #94053 점검 중 발견).
+   말풍선 읽기 상태만 조용히 되돌리는 안전한 기본 구현을 먼저 둔다. */
+(function () {
+  if (typeof window.resetSpeakButtons === 'function') return;
+  window.resetSpeakButtons = function () {
+    try {
+      var els = document.querySelectorAll('.bub.speaking, .bub .spk-on, .bub [data-on="1"].spk, .bub .bub-speak[aria-pressed="true"]');
+      for (var i = 0; i < els.length; i++) {
+        els[i].classList.remove('speaking', 'spk-on');
+        try { if (els[i].getAttribute && els[i].getAttribute('aria-pressed')) els[i].setAttribute('aria-pressed', 'false'); } catch (e0) {}
+      }
+    } catch (e) {}
+  };
+  /* helloStop·helloStart·helloFit 도 정의가 사라진 채 호출만 남아 있었다(대화방 진입 때 페이지 오류).
+     화면을 깨지 않는 안전한 기본 동작으로 채워 둔다. */
+  if (typeof window.helloStop !== 'function') window.helloStop = function () { try { clearTimeout(window.helloTimer); } catch (e) {} };
+  if (typeof window.helloStart !== 'function') window.helloStart = function () {};
+  if (typeof window.helloFit !== 'function') window.helloFit = function () {};
+})();
+</script>
+<style id="rk-v607-style">
+  /* ════════════════════════════════════════════════════════════════════
+     v607 (#94008 · #94018 · #94053 · #94084)
+     ① 분할 4채널의 1번 레키 AI 카드 — 레키는 작은 아바타, 답변 글이 카드의 대부분(70%↑)
+     ② 2·3·4번 칸 잘림·줄바꿈 정리(실시간 위치 안내줄 · 세금계산서 버튼)
+     ③ 표정·감정 연출은 카드 안에서만(밖으로 튀지 않게)
+     ④ 대문에서 들어온 앱 화면 — [← 대문으로] 버튼
+     ════════════════════════════════════════════════════════════════════ */
+
+  /* ①-1 레키 — 미니 아바타(46~52px)로 줄이고, 카드 세로를 답변에 넘긴다 */
+  #vs-wall[data-tv="2"] .vs-tv[data-app="main"] .vs-scroll,
+  #vs-wall[data-tv="3"] .vs-tv[data-app="main"] .vs-scroll,
+  #vs-wall[data-tv="4"] .vs-tv[data-app="main"] .vs-scroll { padding: 2px 6px 3px; }
+  #vs-wall[data-tv="2"] .vs-tv[data-app="main"] .vs-mid,
+  #vs-wall[data-tv="3"] .vs-tv[data-app="main"] .vs-mid,
+  #vs-wall[data-tv="4"] .vs-tv[data-app="main"] .vs-mid {
+    margin: 0; display: flex; flex-direction: column; gap: 3px; flex: 1 1 auto; min-height: 0;
+  }
+  #vs-wall[data-tv="2"] .vs-tv[data-app="main"] .vs-hero,
+  #vs-wall[data-tv="3"] .vs-tv[data-app="main"] .vs-hero,
+  #vs-wall[data-tv="4"] .vs-tv[data-app="main"] .vs-hero { height: 40px; margin: 0; }
+  /* 모드 배지 줄은 좁은 카드에서 접는다(빈 줄이 답변 자리를 먹지 않게) */
+  #vs-wall[data-tv="2"] .vs-tv[data-app="main"] .vs-modes,
+  #vs-wall[data-tv="3"] .vs-tv[data-app="main"] .vs-modes,
+  #vs-wall[data-tv="4"] .vs-tv[data-app="main"] .vs-modes { display: none; }
+  #vs-wall[data-tv="2"] .vs-tv[data-app="main"] .vs-mid,
+  #vs-wall[data-tv="3"] .vs-tv[data-app="main"] .vs-mid,
+  #vs-wall[data-tv="4"] .vs-tv[data-app="main"] .vs-mid { gap: 2px; }
+  #vs-wall[data-tv="2"] .vs-tv[data-app="main"] .vs-hero-q,
+  #vs-wall[data-tv="3"] .vs-tv[data-app="main"] .vs-hero-q,
+  #vs-wall[data-tv="4"] .vs-tv[data-app="main"] .vs-hero-q { width: 20px; height: 20px; top: -5px; right: -3px; }
+  /* 인사말·카메라힌트는 좁은 카드에서 답변 자리를 비켜 준다 */
+  #vs-wall[data-tv="2"] .vs-tv[data-app="main"] .vs-hi,
+  #vs-wall[data-tv="3"] .vs-tv[data-app="main"] .vs-hi,
+  #vs-wall[data-tv="4"] .vs-tv[data-app="main"] .vs-hi { display: none; }
+
+  /* ①-2 답변 카드 — 남는 높이 전부, 글씨 12px·줄간격 1.35, 안에서 스크롤 */
+  #vs-wall[data-tv="2"] .vs-tv[data-app="main"] .vs-ans,
+  #vs-wall[data-tv="3"] .vs-tv[data-app="main"] .vs-ans,
+  #vs-wall[data-tv="4"] .vs-tv[data-app="main"] .vs-ans {
+    flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain;
+    padding: 6px 9px 8px; border-radius: 13px; gap: 3px; border-width: 1.3px;
+  }
+  #vs-wall[data-tv="2"] .vs-tv[data-app="main"] .vs-ans > li,
+  #vs-wall[data-tv="3"] .vs-tv[data-app="main"] .vs-ans > li,
+  #vs-wall[data-tv="4"] .vs-tv[data-app="main"] .vs-ans > li {
+    font-size: 12px; line-height: 1.35; text-align: left; letter-spacing: -.2px; font-weight: 800;
+  }
+  /* 좁은 카드에서는 카드 안 머리줄([● 안내]·레키 배지)을 접어 답변 자리를 넓힌다.
+     레키 이름표는 채널 머리줄("1 레키 AI LIVE")에 이미 있으니 배지가 첫 줄을 덮을 일도 없다 — 사장님 제보(#94018 ①) */
+  #vs-wall[data-tv="2"] .vs-tv[data-app="main"] .vs-ans > li.vs-ans-head,
+  #vs-wall[data-tv="3"] .vs-tv[data-app="main"] .vs-ans > li.vs-ans-head,
+  #vs-wall[data-tv="4"] .vs-tv[data-app="main"] .vs-ans > li.vs-ans-head {
+    display: none !important;
+  }
+  #vs-wall[data-tv="2"] .vs-tv[data-app="main"] .vs-ans,
+  #vs-wall[data-tv="3"] .vs-tv[data-app="main"] .vs-ans,
+  #vs-wall[data-tv="4"] .vs-tv[data-app="main"] .vs-ans { justify-content: flex-start; }
+  #vs-wall[data-tv="2"] .vs-tv[data-app="main"] .vs-ans-head .vs-ans-badge,
+  #vs-wall[data-tv="3"] .vs-tv[data-app="main"] .vs-ans-head .vs-ans-badge,
+  #vs-wall[data-tv="4"] .vs-tv[data-app="main"] .vs-ans-head .vs-ans-badge { height: 17px; min-width: 28px; padding: 0 7px; font-size: 9.5px; }
+  #vs-wall[data-tv="2"] .vs-tv[data-app="main"] .vs-ans-head .rktog-chip,
+  #vs-wall[data-tv="3"] .vs-tv[data-app="main"] .vs-ans-head .rktog-chip,
+  #vs-wall[data-tv="4"] .vs-tv[data-app="main"] .vs-ans-head .rktog-chip { font-size: 9.5px; padding: 3px 7px; }
+
+  /* ②-1 좁은 칸의 안내글 — 둘째 줄까지 다 보이게(실시간 위치) */
+  .vs-tv.narrow .vt-pad { padding: 2px 7px 5px; gap: 4px; }
+  .vs-tv.narrow .vt-note { font-size: 9.8px; line-height: 1.32; }
+  .vs-tv.narrow .vt-map { min-height: 54px; }
+  /* ②-2 [만능 문서·세금계산서·명함 저장] 3칸 — 한 줄에 깔끔하게(사장님 제보 #94018 ③) */
+  .vs-tv .vt-row.trio > .vt-btn {
+    font-size: 9.6px; padding: 7px 2px; letter-spacing: -.45px; white-space: nowrap;
+    overflow: hidden; text-overflow: clip;
+  }
+
+  /* ③ 표정·감정 연출 안전망 — 실시간 엔진이 없어도 카드 안에서만 살짝 움직인다 */
+  #rk-vs .vs-hero-in.rk607-mo[data-rk-mo="sad_tear"] { animation: rk607Sad 2.4s ease-in-out 1 both; }
+  #rk-vs .vs-hero-in.rk607-mo[data-rk-mo="big_laugh"] { animation: rk607Laugh 1.4s ease-in-out 1 both; }
+  #rk-vs .vs-hero-in.rk607-mo[data-rk-mo="hazard_blink"] { animation: rk607Hop 1.2s ease-in-out 1 both; }
+  #rk-vs .vs-hero-in.rk607-mo { animation-name: rk607Nod; animation-duration: 1.1s; }
+  @keyframes rk607Nod { 0%,100% { transform: none; } 45% { transform: translateY(3px) rotate(1.2deg); } }
+  @keyframes rk607Sad { 0%,100% { transform: none; } 35% { transform: translateY(4px) rotate(-3deg); } 70% { transform: translateY(3px) rotate(-2deg); } }
+  @keyframes rk607Laugh { 0%,100% { transform: none; } 25% { transform: translateY(-4px); } 50% { transform: translateY(0); } 75% { transform: translateY(-3px); } }
+  @keyframes rk607Hop { 0%,100% { transform: none; } 40% { transform: translateY(-5px); } }
+  #rk-vs .vs-face[data-face="sad"] .vs-eye .lid { transform: translateY(1.8px) scaleY(.62); }
+  #rk-vs .vs-face[data-face="sad"]::after {
+    content: ''; position: absolute; left: 32%; top: 62%; width: 5px; height: 7px; border-radius: 50% 50% 50% 50%;
+    background-image: linear-gradient(180deg, rgba(125, 211, 252, .95), rgba(56, 189, 248, .35));
+    box-shadow: 14px 1px 0 -0.5px rgba(125, 211, 252, .8);
+    animation: rk607Tear 2.4s ease-in-out 1 both; pointer-events: none;
+  }
+  @keyframes rk607Tear { 0% { opacity: 0; transform: translateY(-3px); } 30% { opacity: 1; transform: translateY(3px); } 100% { opacity: 0; transform: translateY(11px); } }
+  @media (prefers-reduced-motion: reduce) {
+    #rk-vs .vs-hero-in.rk607-mo, #rk-vs .vs-face[data-face="sad"]::after { animation: none !important; }
+  }
+
+  /* ④ 대문 첫 진입 오프닝(#94100) — 오른쪽에서 떼그르르 굴러 와 왼쪽 끝까지 갔다가 중앙으로 돌아와 인사 */
+  .gt-rk.rk607-roll { animation: rk607Roll 2.4s cubic-bezier(.32, .04, .26, 1) both; will-change: transform; z-index: 9; }
+  @keyframes rk607Roll {
+    0%   { transform: translate3d(94vw, -4px, 0) rotate(0deg); opacity: 0; }
+    8%   { opacity: 1; }
+    32%  { transform: translate3d(-86vw, -4px, 0) rotate(-540deg); }
+    54%  { transform: translate3d(0, -3px, 0) rotate(-690deg); }
+    66%  { transform: translate3d(0, 0, 0) rotate(-720deg); }
+    74%  { transform: translate3d(-2px, -5px, 0) rotate(-724deg); }
+    82%  { transform: translate3d(2px, 0, 0) rotate(-716deg); }
+    90%  { transform: translate3d(0, -2px, 0) rotate(-721deg); }
+    100% { transform: none; opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gt-rk.rk607-roll { animation: none !important; }
+  }
+
+  /* ④ 대문에서 앱 전체로 들어왔을 때 — [← 대문으로] 로 바로 돌아간다 */
+  .rk-gate-back {
+    position: fixed; z-index: 1200; left: 8px; top: calc(env(safe-area-inset-top, 0px) + 6px);
+    display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px 6px 9px;
+    border-radius: 999px; border: 1px solid rgba(2, 132, 199, .34); cursor: pointer;
+    background: rgba(255, 255, 255, .95); color: #0369a1; font-family: inherit;
+    font-size: 11.5px; font-weight: 900; letter-spacing: -.2px;
+    box-shadow: 0 3px 12px rgba(2, 40, 70, .22); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .rk-gate-back[hidden] { display: none !important; }
+  .rk-gate-back:active { transform: scale(.96); }
+  .rk-gate-back svg { width: 13px; height: 13px; }
+
+  /* ⑤ 오프닝 파티클 — 바퀴 먼지(구를 때) · 뭉게구름(중앙 정착 순간). 회전에 휩쓸리지 않게 역회전 */
+  #rk-gate .gt-rk { transition: filter .4s ease, opacity .35s ease; }
+  #rk-gate .rk607-dust, #rk-gate .rk607-smoke { position: absolute; left: 8px; bottom: 2px; width: 0; height: 0; pointer-events: none; z-index: 2; }
+  #rk-gate .gt-rk.rk607-roll .rk607-dust { animation: rk607Counter 2.4s cubic-bezier(.32, .04, .26, 1) both; }
+  @keyframes rk607Counter {
+    0% { transform: rotate(0deg); } 32% { transform: rotate(540deg); } 54% { transform: rotate(690deg); }
+    66%, 100% { transform: rotate(720deg); }
+  }
+  #rk-gate .rk607-dust i {
+    position: absolute; left: 0; bottom: 0; border-radius: 50%; opacity: 0;
+    background: radial-gradient(circle at 40% 38%, rgba(248, 250, 252, .98) 0%, rgba(203, 213, 225, .55) 60%, rgba(203, 213, 225, 0) 74%);
+    animation: rk607Dust .9s ease-out forwards;
+  }
+  @keyframes rk607Dust {
+    0% { opacity: 0; transform: translate(0, 0) scale(.35); }
+    18% { opacity: .95; }
+    100% { opacity: 0; transform: translate(var(--dx, -20px), var(--dy, -10px)) scale(1.7); }
+  }
+  #rk-gate .rk607-smoke i {
+    position: absolute; left: 0; bottom: 0; margin: -9px 0 0 -9px; border-radius: 50%; opacity: 0;
+    background: radial-gradient(circle at 45% 42%, #fff 0%, rgba(248, 250, 252, .95) 54%, rgba(226, 232, 240, 0) 74%);
+    animation: rk607Puff .85s cubic-bezier(.2, .85, .3, 1) forwards;
+  }
+  @keyframes rk607Puff {
+    0% { opacity: 0; transform: translate(0, 0) scale(.25); }
+    22% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--ax, 0px), var(--ay, -14px)) scale(3.4); }
+  }
+  #rk-gate .gt-rk.rk607-puff { animation: rk607Gone .5s ease-in forwards !important; }
+  @keyframes rk607Gone { 0% { opacity: 1; } 100% { opacity: 0; transform: scale(.86); } }
+  /* 오프닝 동안 무대·슬로건은 살짝 가라앉았다가, 구름이 걷히면 메인 창이 짠! 하고 드러난다 */
+  #rk-gate .gt-stage, #rk-gate .gt-slogan { transition: opacity .55s ease, transform .55s ease; }
+  #rk-gate.rk607-intro .gt-stage, #rk-gate.rk607-intro .gt-slogan { opacity: .42; transform: scale(.985); }
+
+  /* ⑥ 대문 환영 바 — [🎤 음성 대화] 옆 [🔇 회의 모드]
+     좁은 폰에서는 글씨가 뭉개지지 않게 두 버튼이 아래 줄로 내려간다 */
+  @media (max-width: 560px) {
+    .gt-hello {
+      display: grid; align-items: center; row-gap: 7px; column-gap: 8px;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas: 'rk tx' 'say meet';
+    }
+    .gt-rk { grid-area: rk; }
+    .gt-hello-tx { grid-area: tx; min-width: 0; }
+    .gt-hello-eq { display: none; }
+    .gt-hello-say { grid-area: say; justify-content: center; }
+    .gt-hello-meet { grid-area: meet; justify-content: center; }
+  }
+  .gt-hello-meet {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+    padding: 7px 10px; border-radius: 999px; border: 1px solid rgba(2, 132, 199, .34);
+    background: rgba(255, 255, 255, .92); color: #0369a1;
+    font-size: 11px; font-weight: 900; font-family: inherit; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(2, 40, 70, .14);
+  }
+  .gt-hello-meet svg { width: 12px; height: 12px; }
+  .gt-hello-meet[data-on="1"] { color: #fff; background-image: linear-gradient(135deg, #334155, #0f172a); border-color: transparent; }
+  .gt-hello-meet:active { transform: scale(.97); }
+
+  /* ⑦ (#94174) 글 입력창을 터치하면 조용한 글 모드 표시 */
+  body.rk-quiet-text #vs-quick .qin {
+    border-color: #0284c7; box-shadow: 0 0 0 2px rgba(2, 132, 199, .18);
+  }
+  body.rk-quiet-text #vs-quick::before {
+    content: '조용한 글 모드 · 소리 끔'; position: absolute; left: 8px; top: -17px;
+    padding: 1px 7px; border-radius: 999px; background: #0f172a; color: #e2e8f0;
+    font-size: 9px; font-weight: 900; letter-spacing: -.2px;
+  }
+  #vs-quick { position: relative; }
+</style>
 <script id="rk-v601-script">
 /* ══════════════════════════════════════════════════════════════════════════
    v601 (#88971 · #88997 · #89041 · #89080) — 손안의 티비앱
@@ -93711,6 +93962,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
   var TV = {
     lay: 1, solo: '', page: 1, view: 'home', cap: 4,
     el: {}, bd: {}, built: {}, off: {}, navStack: [], navMark: 0, noPush: 0,
+    slots: {}, slotAt: {},
     doc: { tab: 'calc', tier: 0, km: 10 },
     map: { m: null, mode: 'me', watch: 0 },
     gps: { m: null },
@@ -93769,11 +94021,118 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
   function pageChans(p) {
     var pg = PAGES[(p | 0) - 1];
     if (!pg) return ['main'];
+    var list = slotList(p);
     var out = [];
-    for (var i = 0; i < pg.ch.length; i++) if (!TV.off[pg.ch[i]]) out.push(pg.ch[i]);
-    if (!out.length) out = [pg.ch[0]];
+    for (var i = 0; i < list.length; i++) if (!TV.off[list[i]]) out.push(list[i]);
+    if (!out.length) out = [list[0]];
     return out;
   }
+  /* ══ v607 (#94008) — 사장님: "네이버 필요해 하면 2번, 유튜브 필요해 하면 3번"
+     요청한 기능을 아래 페이지에 숨기지 않고, 지금 보이는 페이지의 2번 → 3번 → 4번 칸에
+     순서대로 올린다(1번은 언제나 레키 AI). 이미 그 칸에 있으면 새로 만들지 않고 그 창을 켜 준다. */
+  function slotList(p) {
+    var i = (p | 0) - 1;
+    var pg = PAGES[i];
+    if (!pg) return ['main'];
+    if (!TV.slots[i]) TV.slots[i] = pg.ch.slice(0, 4);
+    return TV.slots[i];
+  }
+  function nextSlotIdx(page) {
+    var c = TV.slotAt[page];
+    if (!(c >= 1 && c <= 3)) c = 1;
+    TV.slotAt[page] = (c >= 3) ? 1 : c + 1;
+    return c;
+  }
+  /* 칸에서 밀려나는 채널은 조용히 멈춘다(카메라·CCTV·유튜브 소리가 남지 않게) */
+  function evictApp(app) {
+    if (!app || app === 'main') return;
+    if (app === 'cam') { try { TV.cam.want = false; } catch (e0) {} try { camStop(); } catch (e1) {} }
+    if (app === 'cctv') { try { cctvStop(); } catch (e2) {} }
+    if (app === 'youtube') {
+      try {
+        if (TV.yt.play) {
+          TV.yt.play = ''; TV.yt.playTitle = '';
+          var p = $('vt-yt-play'); if (p) { p.innerHTML = ''; p.hidden = true; }
+          var q = $('vt-yt-pad'); if (q) q.hidden = false;
+        }
+      } catch (e3) {}
+    }
+  }
+  /* 요청한 채널을 지금 페이지의 2·3·4번 칸에 순서대로 — 반환 { slot: 2~4, fresh: 새로 올렸는지 } */
+  function openAppSlot(app, opts) {
+    opts = opts || {};
+    if (!build() || !APPS[app] || app === 'main') return openApp(app, opts) ? { slot: 1, fresh: false } : false;
+    var page = (TV.view === 'page' && !TV.solo) ? (TV.page || 1) : ((TV.view === 'page') ? (TV.page || 1) : 1);
+    var arr = slotList(page);
+    var at = arr.indexOf(app);
+    var fresh = (at < 0);
+    if (fresh) {
+      var idx = nextSlotIdx(page);
+      evictApp(arr[idx]);
+      arr[idx] = app;
+      at = idx;
+    }
+    TV.off[app] = false;
+    clearOff(app);
+    if (app === 'cam') TV.cam.want = true;
+    pushNav();
+    if (TV.view === 'page' && TV.page !== page) pausePage(TV.page);
+    TV.view = 'page'; TV.page = page; TV.solo = '';
+    if (TV.cap < 2) TV.cap = 4;
+    if (fresh) slideTo('l');
+    var o = {}; o[app] = opts;
+    activatePage(page, o);
+    applyLayout();
+    af(app);
+    return { slot: at + 1, fresh: fresh };
+  }
+  /* 칸 안내 말 — "2번 칸에 네이버 검색 창을 열었습니다." */
+  function tvSlotSay(r, ttl) {
+    var n = (r && r.slot) ? r.slot : 0;
+    if (n >= 2) return (n + '번 칸에 ' + ttl + ' 창을 열었습니다.');
+    return (ttl + ' 창을 열었습니다.');
+  }
+  /* ══ v607 (#94053) — 표정·감정 명령은 창을 닫거나 밖으로 나가지 않고 1번 레키 카드 안에서 바로 연출 ══ */
+  var EXPRS = [
+    { re: /(슬프|슬퍼|슬픈|슬픔|울어|울상|우는|눈물|안타깝|위로|속상|서러|시무룩)/, mood: 'sad', act: 'sad_tear', tx: '네… 마음이 무거우실 것 같아요. 제가 옆에 있을게요.' },
+    { re: /(웃어|웃는|웃음|미소|방긋|신나|기뻐|행복|즐거|헤헤)/, mood: 'joy', act: 'big_laugh', tx: '히히, 같이 웃어 볼게요!' },
+    { re: /(비상깜빡이|비상등|깜빡이|경광등|사이렌)/, mood: 'hazard', act: 'hazard_blink', tx: '비상깜빡이 켰습니다.' },
+    { re: /(화나|화내|화난|짜증|분노|열받|빡치)/, mood: 'urgent', act: 'shake', tx: '으음… 마음 상하셨군요. 제가 꼭 도와드릴게요.' },
+    { re: /(놀라|깜짝|헉|어머)/, mood: 'surprise', act: 'surprise_jump', tx: '깜짝이야!' },
+    { re: /(줄려|졸음|자자|잘래|피곤)/, mood: 'sleepy', act: 'sleepy', tx: '하암… 저도 잠깐 줄려 오네요.' },
+    { re: /(고마워|고맙|땡큐|감사)/, mood: 'cheer', act: 'thumb', tx: '천만에요, 사장님!' }
+  ];
+  function exprHit(s) {
+    if (!s) return null;
+    var isCmd = /(표정|모션|몸짓|연기|흉내)/.test(s)
+      || /^(웃어|웃어봐|울어|울어봐|슬퍼|슬픈표정|비상깜빡이|깜빡이)$/.test(s);
+    if (!isCmd) return null;
+    for (var i = 0; i < EXPRS.length; i++) if (EXPRS[i].re.test(s)) return EXPRS[i];
+    return { mood: 'empathy', act: 'nod', tx: '네, 표정 한번 지어 볼게요.' };
+  }
+  /* 실시간 음성 엔진이 없거나 끊겨도 카드 안에서 반드시 보이게 하는 안전망 */
+  function rkVsMoodLocal(mood, act) {
+    try {
+      var vs = $('rk-vs');
+      if (vs) vs.setAttribute('data-rk-mood', mood || 'calm');
+      var h = $('vs-hero-in') || $('vs-hero');
+      if (h) {
+        h.setAttribute('data-rk-mo', act || '');
+        h.classList.remove('rk607-mo');
+        void h.offsetWidth;
+        h.classList.add('rk607-mo');
+        clearTimeout(h._mo607T);
+        h._mo607T = setTimeout(function () { try { h.classList.remove('rk607-mo'); } catch (e0) {} }, 2600);
+      }
+      var f = $('vs-face');
+      if (f && /sad|tear|cry|empathy/.test((mood || '') + ' ' + (act || ''))) {
+        f.setAttribute('data-face', 'sad');
+        clearTimeout(f._sad607T);
+        f._sad607T = setTimeout(function () { try { f.setAttribute('data-face', ''); } catch (e1) {} }, 2600);
+      }
+    } catch (e2) {}
+  }
+  window.rkVsMoodLocal = rkVsMoodLocal;
   function chanList(n) {
     var pg = PAGES[(n | 0) - 1];
     if (!pg) return '';
@@ -94159,8 +94518,10 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
   function activatePage(p, optsMap) {
     var pg = PAGES[(p | 0) - 1];
     if (!pg) return;
-    for (var i = 0; i < pg.ch.length; i++) {
-      var id = pg.ch[i];
+    /* v607 — 2·3·4번 칸에 순서대로 올린 채널도 그 자리에서 그린다(PAGES 기본 목록만 보면 새 칸이 비어 보인다) */
+    var _ch = slotList(p);
+    for (var i = 0; i < _ch.length; i++) {
+      var id = _ch[i];
       if (TV.off[id]) { paintOff(id); continue; }
       var o = (optsMap && optsMap[id]) || null;
       var heavy = (id === 'cam') && !TV.cam.want && !o;
@@ -94332,13 +94693,15 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
   }
 
   function paintNumbers() {
-    /* v603 — 운전 모드에서는 1~4번·역할 이름으로 (일반 채널 번호와 섞이지 않게) */
+    /* v603 — 운전 모드에서는 1~4번·역할 이름으로 (일반 채널 번호와 섞이지 않게)
+       v607 (#94008) — 분할 화면은 어느 페이지든 보이는 자리 그대로 1·2·3·4번으로 적는다.
+       사장님: "멀티 앱에 2번, 3번, 4번. 그래야 헷갈리지가 않아." 확대(solo)했을 때만 원래 채널 번호. */
     var drive = !!(TV.view === 'page' && TV.page === 5 && !TV.solo);
     for (var i = 0; i < ORDER.length; i++) {
       var p = TV.el[ORDER[i]];
       if (!p || p.hidden) continue;
       var b = p.querySelector('.vs-tv-no');
-      if (b) b.textContent = drive ? String(i + 1) : String(chanNo(ORDER[i]) || (i + 1));
+      if (b) b.textContent = TV.solo ? String(chanNo(ORDER[i]) || (i + 1)) : String(i + 1);
       var t = p.querySelector('.vs-tv-ttl');
       if (t) t.textContent = drive ? (DRIVE_TTL[ORDER[i]] || (APPS[ORDER[i]] ? APPS[ORDER[i]].ttl : ORDER[i]))
                                    : (ORDER[i] === 'main' ? '레키 AI' : (APPS[ORDER[i]] ? APPS[ORDER[i]].ttl : ORDER[i]));
@@ -94420,6 +94783,9 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     TV.cap = 4;
     pausePage(TV.page);
     TV.page = 1;
+    /* v607 — 대화방을 닫으면 2·3·4번 칸도 기본(현장 카메라·실시간 위치·요금·서류)으로 돌려 둔다 */
+    try { for (var _k in TV.slots) if (TV.slots.hasOwnProperty(_k)) { evictApp(TV.slots[_k][1]); evictApp(TV.slots[_k][2]); evictApp(TV.slots[_k][3]); } } catch (eSl) {}
+    TV.slots = {}; TV.slotAt = {};
     if (WALL) applyLayout();
     paintPages(); paintNav();
     return true;
@@ -94491,7 +94857,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
       + '<button type="button" class="vt-btn gray" data-act="km">거리 계산</button>'
       + '</div>';
     /* v603 — 누구나 쓰는 공용 창: 만능 문서 · 세금계산서 · 명함 */
-    html += '<div class="vt-row">'
+    html += '<div class="vt-row trio">'
       + '<button type="button" class="vt-btn gray" data-act="all">만능 문서</button>'
       + '<button type="button" class="vt-btn gray" data-act="tax">세금계산서</button>'
       + '<button type="button" class="vt-btn gray" data-act="card">명함 저장</button>'
@@ -95404,17 +95770,14 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
   function openYt(q) {
     q = String(q || '').trim();
     TV.yt.q = q; TV.yt.play = ''; TV.yt.playTitle = ''; TV.yt.items = null; TV.yt.forQ = '';
-    openApp('youtube', { q: q });
-    setTimeout(function () {
-      var pane = TV.el.youtube;
-      if (pane && !TV.solo && pane.clientWidth && pane.clientWidth < 300) { try { solo('youtube'); } catch (e0) {} }
-    }, 140);
+    /* v607 (#94008) — 유튜브도 지금 보이는 페이지의 2·3·4번 칸에 올린다(전체화면으로 튀지 않게) */
+    var r = openAppSlot('youtube', { q: q });
     toast(q ? ('유튜브 — “' + q + '” 앱 안에서 찾습니다. 카드를 톡 누르면 여기서 바로 재생됩니다.')
-            : '유튜브 채널 — 앱 안에서 찾습니다. 앱 밖으로 나가지 않습니다.');
-    return true;
+            : '유튜브 — 앱 안에서 찾습니다. 앱 밖으로 나가지 않습니다.');
+    return r || true;
   }
   window.rkTvOpenYt = function (q) { if (!isOpen()) return false; return openYt(q); };
-  window.rkTvYtPlay = function (id, title) { if (!isOpen()) return false; openApp('youtube', {}); ytPlay(id, title); return true; };
+  window.rkTvYtPlay = function (id, title) { if (!isOpen()) return false; openAppSlot('youtube', {}); ytPlay(id, title); return true; };
   /* v602e — 라이드 · 쿠팡 · 청구 → 14번 채널(청구·정산표)을 앱 안에서 바로 */
   window.rkTvOpenBill = function () {
     if (!isOpen()) return false;
@@ -96459,6 +96822,17 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     var s = norm(raw);
     if (!s || s.length > 60) return false;
 
+    /* 0-a) v607 (#94053) — "슬픈 표정 해 줘"·"웃어 봐"·"비상깜빡이" — 창 밖으로 나가지 않고
+       1번 레키 카드 안에서 바로 표정·몸짓만 바꿔 보여 준다. */
+    var _ex = null;
+    try { _ex = exprHit(s); } catch (eEx0) { _ex = null; }
+    if (_ex) {
+      try { if (typeof window.rkSetRekkiMood === 'function') window.rkSetRekkiMood(_ex.mood, _ex.act, 82); } catch (eEx1) {}
+      try { rkVsMoodLocal(_ex.mood, _ex.act); } catch (eEx2) {}
+      tvSay(_ex.tx, { quietBub: true });
+      return true;
+    }
+
     /* 0) 방금 찍은 것 버리기 — 삭제·지워·다시 찍어 */
     if (/(버려|버리기|버릴래|삭제|삭제해|지워|지우|다시찍|다시찍어|찍은거지워|찍은것지워)/.test(s)) {
       if (TV.cam.shot) { camDiscard(true); return true; }
@@ -96545,27 +96919,24 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
 
     /* 5) 서류 */
     if (/(구난동의서|동의서)/.test(s)) {
-      openApp('doc', { tab: 'consent' });
-      tvSay('구난동의서 채널을 열었습니다. 차주 서명·음성 동의까지 그 자리에서 받습니다.', { quietBub: true });
+      tvSay(tvSlotSay(openAppSlot('doc', { tab: 'consent' }), '구난동의서') + ' 차주 서명·음성 동의까지 그 자리에서 받습니다.', { quietBub: true });
       return true;
     }
     if (/(표준요금계산서|요금계산서|계산서|요금표)/.test(s)) {
-      openApp('doc', { tab: 'calc' });
-      tvSay('요금·서류 채널을 열었습니다. 구간을 톡 누르면 그 요금으로 계산서가 열립니다.', { quietBub: true });
+      tvSay(tvSlotSay(openAppSlot('doc', { tab: 'calc' }), '요금·서류') + ' 구간을 톡 누르면 그 요금으로 계산서가 열립니다.', { quietBub: true });
       return true;
     }
 
     /* 6) 카메라 — 양방향 */
     if (/(보면서얘기|보면서대화|보면서이야기|양방향|카메라켜|카메라열|카메라보|카메라띄|카메라실행|카메라같이|카메라함께|카메라로보)/.test(s)
         || /^카메라(좀|한번|화면|창|켜줘|띄워|보여|실행)?(줘|주세요|보여줘|열어줘|켜줘|띄워줘)?$/.test(s)) {
-      openApp('cam');
+      openAppSlot('cam');
       tvSay('카메라를 켰습니다. 이제 화면을 보면서 바로 물어보세요. “이 차 몇 톤이야”라고 하면 레키가 화면을 읽고 답합니다.', { quietBub: true });
       return true;
     }
     /* 7) CCTV · 지도 — 길안내(내비·경로·출발·도착)는 건드리지 않는다 */
     if (/(cctv|씨씨티비)/.test(s)) {
-      openApp('cctv');
-      tvSay('도로 CCTV 채널을 열었습니다. 가장 가까운 곳부터 바로 재생됩니다.', { quietBub: true });
+      tvSay(tvSlotSay(openAppSlot('cctv'), '도로 CCTV') + ' 가장 가까운 곳부터 바로 재생됩니다.', { quietBub: true });
       return true;
     }
     if (/(기사gps|기사위치|관제지도)/.test(s) || /^지도(좀|한번|화면|창|보여|열어|띄워|켜|보자|보기)?(줘|주세요|보여줘|열어줘)?$/.test(s)) {
@@ -96575,16 +96946,15 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
         tvSay('모임방·전국 관제 채널입니다. 관제 지도를 바로 엽니다.', { quietBub: true });
         goFull('전국 관제', function () { callIf('openFleetMap'); });
       } else {
-        openApp('map');
-        tvSay('실시간 위치 채널을 열었습니다. 내 위치부터 보여 드립니다.', { quietBub: true });
+        tvSay(tvSlotSay(openAppSlot('map'), '실시간 위치') + ' 내 위치부터 보여 드립니다.', { quietBub: true });
       }
       return true;
     }
     /* 8) 네이버 · 유튜브 */
     if (/네이버/.test(s)) {
       var nq = String(raw).replace(/네이버(에|에서|를|을)?|검색(해|해서)?(줘|주세요)?|찾아(줘|주세요)?|보여(줘|주세요)?|열어(줘|주세요)?|화면|창|좀|바로|[.!?~]/g, ' ').replace(/\s+/g, ' ').trim();
-      openApp('naver', { q: nq });
-      tvSay(nq ? ('네이버 채널에서 “' + nq + '” 찾았습니다. 카드를 톡 누르면 열립니다.') : '네이버 채널을 열었습니다.', { quietBub: true });
+      var nres = openAppSlot('naver', { q: nq });
+      tvSay(nq ? (tvSlotSay(nres, '네이버 검색') + ' “' + nq + '” 찾았습니다. 카드를 톡 누르면 열립니다.') : (tvSlotSay(nres, '네이버 검색')), { quietBub: true });
       return true;
     }
     if (/유튜브/.test(s) || (/(영상|동영상|비디오)(를|좀|한번)?(보여|틀어|찾아|검색|재생|열어)(줘|주세요|줘봐)?$/.test(s) && !/(홍보|광고|녹화|찍|저장|보내)/.test(s)) || /^(영상|동영상|비디오)$/.test(s)) {
@@ -96593,16 +96963,15 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
         try { if (typeof rkCamIsOpen === 'function' && rkCamIsOpen()) return false; } catch (eYg0) {}
       }
       var yq = String(raw).replace(/유튜브(에|에서|를|을)?|검색(해|해서)?(줘|주세요)?|찾아(줘|주세요)?|보여(줘|주세요)?|틀어(줘|주세요)?|열어(줘|주세요)?|화면|창|좀|바로|[.!?~]/g, ' ').replace(/\s+/g, ' ').trim();
-      openYt(yq);
+      var yres = openYt(yq);
       tvSay(yq
-        ? ('유튜브 채널에서 “' + yq + '” 찾았습니다. 카드를 톡 누르면 이 화면 안에서 바로 재생되고, 레키는 계속 듣고 있습니다.')
-        : '유튜브 채널을 열었습니다. 보고 싶은 것을 말하거나 카드를 톡 누르면 앱 안에서 바로 재생합니다.', { quietBub: true });
+        ? ('유튜브 ' + (yres && yres.slot >= 2 ? yres.slot + '번 칸 — ' : '') + '“' + yq + '” 찾았습니다. 카드를 톡 누르면 이 화면 안에서 바로 재생되고, 레키는 계속 듣고 있습니다.')
+        : '유튜브 창을 열었습니다. 보고 싶은 것을 말하거나 카드를 톡 누르면 앱 안에서 바로 재생합니다.', { quietBub: true });
       return true;
     }
     /* 9) 광고 */
     if (/^(광고|광고현황|광고보여줘|광고영상)$/.test(s)) {
-      openApp('ads');
-      tvSay('광고현황 채널을 열었습니다.', { quietBub: true });
+      tvSay(tvSlotSay(openAppSlot('ads'), '광고현황'), { quietBub: true });
       return true;
     }
     /* 10) 관리자 — 13번 채널(관리자). 메뉴는 말로·톡으로 바로 (v602e #90065) */
@@ -98577,6 +98946,277 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+</script>
+<!-- ══ v607 (#94100·#94132·#94135·#94121·#94084) — 대문 첫 진입 오프닝 + 회의 모드 + [← 대문으로]
+     · 레키가 오른쪽에서 떼그르르 굴러 와(바퀴 먼지 연기) 왼쪽 끝까지 갔다가 중앙으로 돌아와 손 흔들고,
+       하얀 뭉게구름이 퍽! 터지며 레키가 사라지고 메인 대문 창이 짠! 하고 열린다(약 2.4초).
+     · 말소리(TTS) 인사는 0건 — 오프닝은 잔잔하고 신비한 차임 소리만. [회의 모드] 를 켜면 효과음까지 완전 무음.
+     · 연출 동안만 pointer-events:none(터치 방해 0%), transform 기반이라 레이아웃이 흔들리지 않는다. ══ -->
+<button type="button" id="rk-gate-back" class="rk-gate-back" hidden onclick="return rkGateBackToGate()" aria-label="대문으로 돌아가기 — 처음 화면으로">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 4.5 7.5 12 15 19.5"/></svg>
+  대문으로
+</button>
+<script id="rk-v607-gate">
+(function () {
+  'use strict';
+  var MUTE_LS = 'rk_meet_mute_v1';
+  var DONE = 0, T0 = Date.now();
+
+  /* ── ① 회의 모드(음소거) ─────────────────────────────────────────────── */
+  function muted() { try { return localStorage.getItem(MUTE_LS) === '1'; } catch (e) { return false; } }
+  function setMuted(on) {
+    try { localStorage.setItem(MUTE_LS, on ? '1' : '0'); } catch (e) {}
+    if (on) { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e0) {} }
+    paintMute();
+  }
+  window.rk607Muted = muted;
+  window.rk607SetMuted = setMuted;
+  /* 회의 모드인 동안에는 앱 어디서든 말소리(speechSynthesis)가 나지 않게 막는다 */
+  (function () {
+    try {
+      var ss = window.speechSynthesis;
+      if (!ss || ss.__rk607) return;
+      var orig = ss.speak;
+      ss.speak = function (u) {
+        if (muted()) { try { ss.cancel(); } catch (e) {} return; }
+        return orig.apply(ss, arguments);
+      };
+      ss.__rk607 = 1;
+    } catch (e) {}
+  })();
+  function paintMute() {
+    var b = document.getElementById('gt-meet');
+    if (!b) return;
+    var on = muted();
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('data-on', on ? '1' : '0');
+    var t = b.querySelector('.gt-meet-tx');
+    if (t) t.textContent = on ? '회의 모드 ON' : '회의 모드';
+  }
+
+  /* ── ② 환영 바 — [🎤 음성 대화] 옆에 [🔇 회의 모드] ───────────────────── */
+  function addMeetBtn() {
+    var say = document.getElementById('gt-hello-say');
+    if (!say) return false;
+    if (document.getElementById('gt-meet')) { paintMute(); return true; }
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'gt-meet';
+    b.className = 'gt-hello-meet';
+    b.setAttribute('aria-label', '회의 모드 — 소리를 모두 끕니다. 누를 때마다 켜고 끕니다');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+      + '<path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></svg>'
+      + '<span class="gt-meet-tx">회의 모드</span>';
+    b.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      setMuted(!muted());
+    }, true);
+    say.parentNode.insertBefore(b, say.nextSibling);
+    paintMute();
+    return true;
+  }
+
+  /* ── ③ 오프닝 — 잔잔하고 신비한 차임(말소리 아님) ─────────────────────── */
+  function chime() {
+    if (muted()) return;                                /* 회의 모드 = 완전 무음 */
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ac = new AC();
+      var go = function () {
+        try {
+          var t0 = ac.currentTime + 0.02;
+          [[523.25, 0.02], [659.25, 0.26], [783.99, 0.55], [1046.5, 0.92]].forEach(function (n, i) {
+            var o = ac.createOscillator(), g = ac.createGain();
+            o.type = i % 2 ? 'triangle' : 'sine';
+            o.frequency.setValueAtTime(n[0], t0 + n[1]);
+            g.gain.setValueAtTime(0.0001, t0 + n[1]);
+            g.gain.exponentialRampToValueAtTime(0.045, t0 + n[1] + 0.10);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + 1.05);
+            o.connect(g); g.connect(ac.destination);
+            o.start(t0 + n[1]); o.stop(t0 + n[1] + 1.1);
+          });
+          setTimeout(function () { try { ac.close(); } catch (e) {} }, 2800);
+        } catch (e) { try { ac.close(); } catch (e2) {} }
+      };
+      if (ac.state === 'suspended') {
+        /* 자동재생 정책에 막히면 — 재생 가능해지는 첫 터치 순간에만(6초 안) 울린다 */
+        var fired = 0;
+        var once = function () {
+          if (fired) return;
+          fired = 1;
+          try { ac.resume(); } catch (e) {}
+          setTimeout(function () { try { if (ac.state === 'running') go(); } catch (e) {} }, 80);
+          document.removeEventListener('pointerdown', once, true);
+        };
+        document.addEventListener('pointerdown', once, true);
+        setTimeout(function () { document.removeEventListener('pointerdown', once, true); }, 6500);
+        try { ac.resume().then(function () { if (ac.state === 'running') { fired = 1; go(); document.removeEventListener('pointerdown', once, true); } }).catch(function () {}); } catch (e) {}
+      } else go();
+    } catch (e0) {}
+  }
+
+  /* ── ④ 먼지 연기 · 뭉게구름 파티클 ──────────────────────────────────── */
+  function spawnDust(host) {
+    if (!host) return;
+    var d = document.createElement('span');
+    d.className = 'rk607-dust';
+    d.setAttribute('aria-hidden', 'true');
+    var h = '';
+    for (var i = 0; i < 14; i++) {
+      h += '<i style="--dx:' + (-12 - Math.round(Math.random() * 30)) + 'px;--dy:' + (-3 - Math.round(Math.random() * 18)) + 'px;'
+        + 'animation-delay:' + (i * 0.07).toFixed(2) + 's;width:' + (6 + Math.round(Math.random() * 7)) + 'px;height:' + (6 + Math.round(Math.random() * 7)) + 'px"></i>';
+    }
+    d.innerHTML = h;
+    host.appendChild(d);
+    setTimeout(function () { try { if (d.parentNode) d.parentNode.removeChild(d); } catch (e) {} }, 3200);
+  }
+  function spawnSmoke(host) {
+    if (!host) return;
+    var s = document.createElement('span');
+    s.className = 'rk607-smoke';
+    s.setAttribute('aria-hidden', 'true');
+    var h = '';
+    for (var i = 0; i < 7; i++) {
+      var a = (i * 51) % 360;
+      h += '<i style="--ax:' + Math.round(Math.cos(a * Math.PI / 180) * 18) + 'px;--ay:' + Math.round(Math.sin(a * Math.PI / 180) * 14) + 'px;'
+        + 'animation-delay:' + (i * 0.045).toFixed(2) + 's;width:' + (18 + (i % 3) * 9) + 'px;height:' + (18 + (i % 3) * 9) + 'px"></i>';
+    }
+    s.innerHTML = h;
+    host.appendChild(s);
+    setTimeout(function () { try { if (s.parentNode) s.parentNode.removeChild(s); } catch (e) {} }, 2200);
+  }
+
+  /* ── ⑤ 오프닝 시퀀스 ─────────────────────────────────────────────────── */
+  function runIntro() {
+    if (DONE) return true;
+    var gate = document.getElementById('rk-gate');
+    var rk = document.getElementById('gt-rk');
+    if (!gate || !rk) return false;
+    if (gate.hidden) return false;
+    DONE = 1;
+    addMeetBtn();
+    var bar = rk.parentNode;
+    try {
+      gate.classList.add('rk607-intro');
+      rk.style.pointerEvents = 'none';
+      rk.classList.remove('rk607-roll', 'rk607-puff');
+      void rk.offsetWidth;
+      rk.classList.add('rk607-roll');
+      spawnDust(rk);
+      chime();
+      setTimeout(function () { try { spawnDust(rk); } catch (e) {} }, 900);
+      setTimeout(function () { try { rk.classList.add('rk607-puff'); spawnSmoke(rk); } catch (e) {} }, 1640);
+      setTimeout(function () { try { gate.classList.remove('rk607-intro'); } catch (e) {} }, 2050);
+      setTimeout(function () {
+        try {
+          rk.classList.remove('rk607-roll', 'rk607-puff');
+          rk.style.pointerEvents = '';
+        } catch (e) {}
+      }, 2440);
+    } catch (e1) {}
+    return true;
+  }
+
+  /* ── ⑥ 대문 → 앱 전체 → [← 대문으로] ─────────────────────────────────── */
+  function backBtn() { return document.getElementById('rk-gate-back'); }
+  function showBack(on) {
+    try {
+      var b = backBtn();
+      if (!b) return;
+      b.hidden = !on;
+      document.body.classList.toggle('rk-gate-back-on', !!on);
+    } catch (e) {}
+  }
+  window.rkGateBackToGate = function () {
+    showBack(false);
+    try { if (typeof window.rkGateShow === 'function') window.rkGateShow(); } catch (e) {}
+    return false;
+  };
+  /* 대문의 [앱 전체]·다른 진입 버튼을 눌러 대문이 숨겨지면 버튼을 보인다 */
+  function vsOpen() {
+    try { var v = document.getElementById('rk-vs'); return !!(v && !v.hidden); } catch (e) { return false; }
+  }
+  function watchGate() {
+    var gate = document.getElementById('rk-gate');
+    if (!gate || gate.__rk607Obs) return !!gate;
+    gate.__rk607Obs = 1;
+    var sync = function () { showBack(!!gate.hidden && !vsOpen()); };
+    try {
+      new MutationObserver(sync).observe(gate, { attributes: true, attributeFilter: ['hidden'] });
+    } catch (e) {}
+    /* 음성방(#rk-vs)이 열려 있는 동안에는 [대문으로] 를 숨긴다(방 머리줄을 가리지 않게) */
+    try {
+      var vs = document.getElementById('rk-vs');
+      if (vs && !vs.__rk607Obs) {
+        vs.__rk607Obs = 1;
+        new MutationObserver(sync).observe(vs, { attributes: true, attributeFilter: ['hidden'] });
+      }
+    } catch (e2) {}
+    sync();
+    return true;
+  }
+
+  /* ── ⑥-a (#94209) 안내 펼치기로 열린 초록 안내 박스 — 질문 칩만 빼고 아무 곳이나 탭하면 접힌다 ── */
+  try {
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      var vs = document.getElementById('rk-vs');
+      if (!vs || vs.classList.contains('rk-hi-fold')) return;      /* 이미 접혀 있으면 그대로 */
+      var box = t.closest('#vs-hi');
+      if (!box) return;
+      /* 안의 질문 칩·링크·입력칸 자체를 누른 것은 그 기능대로 둔다 */
+      if (t.closest('button, a, input, select, textarea, .vs-hi-chips > *')) return;
+      var chip = document.querySelector('#vs-hifold .rktog-chip');
+      if (chip) { try { chip.click(); return; } catch (e0) {} }
+      vs.classList.add('rk-hi-fold');
+    }, true);
+  } catch (eHi) {}
+
+  /* ── ⑥-b (#94174) 글 입력창을 터치하면 조용한 글 모드(마이크·소리 잠시 끔), 파형을 누르면 음성 모드로 복귀 ── */
+  function quietText(on) {
+    try {
+      var vs = document.getElementById('rk-vs');
+      if (!vs) return;
+      var st = vs.getAttribute('data-st') || '';
+      var micOn = (st === 'listen' || st === 'hear');
+      if (on) {
+        if (window.rk607SetMuted) window.rk607SetMuted(true);
+        if (micOn) { try { if (window.rkVsMicTap) window.rkVsMicTap(); } catch (e0) {} }
+        document.body.classList.add('rk-quiet-text');
+        try { if (typeof setToast === 'function') setToast('글로 묻는 조용한 모드 — 마이크와 소리를 잠시 껐습니다. 다시 말하려면 아래 파형을 누르세요.'); } catch (e1) {}
+      } else {
+        if (window.rk607SetMuted) window.rk607SetMuted(false);
+        document.body.classList.remove('rk-quiet-text');
+        /* 파형 박스 자체가 마이크를 켜고 끄므로, 여기서는 소리만 되살린다 */
+        try { if (typeof setToast === 'function') setToast('음성 대화 모드로 돌아왔습니다.'); } catch (e2) {}
+      }
+    } catch (e) {}
+  }
+  window.rk607QuietText = quietText;
+  try {
+    document.addEventListener('focusin', function (ev) {
+      var t = ev.target;
+      if (t && t.id === 'vs-qi') quietText(true);
+    }, true);
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      try {
+        if (t && t.closest && t.closest('#vs-eq')) quietText(false);
+      } catch (e0) {}
+    }, true);
+  } catch (eQ) {}
+
+  /* ── ⑦ 부팅 — 대문과 레키가 화면에 뜨는 순간 한 번만 ──────────────────── */
+  (function boot() {
+    var iv = setInterval(function () {
+      addMeetBtn();
+      watchGate();
+      if (runIntro() || Date.now() - T0 > 20000) clearInterval(iv);
+    }, 100);
+  })();
 })();
 </script>
 </body>
