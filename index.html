@@ -1,7 +1,21 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v602e (2026-12-15)
+<!-- 렉카연대 24시 고객 앱 — v603 (2026-12-15)
+     · (v603) 목인수 님 지시(#90169·#90174·#90286·#90291·#90303·#90308·#90317·#90337·#86883~#86927)
+       — 일반 고객·타사 기사도 쓰는 [만능 문서 만들기]: 표준요금계산서·구난동의서·사고·출동 확인서를
+         말·타자·사진으로 채워 PNG·갤러리 저장·공유 링크·내 서류(차량번호 조회, 기기별 내 서류 코드)까지.
+         관리자(4984) 장부·회원결재·계좌 정보는 이 창에서 읽지도 보여 주지도 않는다.
+       — 5페이지 [운전] = 운전·일상 모드(#90226·#90243·#90248·#90251·#90264): 4채널로
+         내 주변 도로 영상 · 실시간 교통 정체(UTIC, 3분) · 노면·안개·기상 레이더(RainViewer) · 라디오·음악.
+       — [세금계산서 발행 도우미](공용): 공급자·공급받는자·품목·공급가액·부가세·작성일자 + 칸마다 [복사]
+         + [홈택스 바로 열기] + 관리자일 때 [이든에게 홈택스 입력 요청].
+       — [명함 찍어 연락처 저장](#90337): 사진 → 레키가 이름·회사·직책·전화·이메일·주소 판독 → .vcf 저장.
+       — 레키 한계 안내(#90317): 홈택스 최종 발행·폰 주소록 저장 등은 자막과 음성 두 가지로 정확히 알린다.
+       — 14번 청구 채널에 큰 [여기를 톡 눌러 갤러리 사진 선택] 배너(음성으로 불러도 사진첩은 한 번 눌러야 열림).
+       — [← 분할로 복귀]가 위 [기상예보]·[회의 모드]·[기록]·[닫기]를 가리지 않게 머리줄 아래로 내림.
+       — "라이드 청구서 쿠팡 앱 열어 줘"는 쿠팡 쇼핑몰이 아니라 14번 채널만 (#90571).
+       — 외부 창·다른 앱에서 돌아오면 죽은 음성 세션을 스스로 다시 잡는다 (#90582).
      · (v602e) 목인수 님 제보(#89947·#89950) — 유튜브를 말하면 앱 밖(m.youtube.com)으로 튕겨 나가
        안드로이드가 앱을 내리며 레키 마이크가 끊기던 문제. 이제 7번 채널(#vs-tv-youtube) 안에서 끝낸다.
        — "유튜브 ○○"·"유튜브 열어줘"·"영상 보여줘" → 7번 채널에 검색 카드(썸네일·제목·채널명·길이)
@@ -12,7 +26,7 @@
      · (v602e) 목인수 님 제보(#89973) — "라이드"·"쿠팡"·"라이드 쿠팡"·"쿠팡 청구"·"라이드 청구"·"청구 견적"이
        안 알아듣혀 떨어지던 문제. 이제 14번 채널(#vs-tv-bill, 청구·정산표)을 바로 열고,
        그 채널 안에서 [갤러리 사진(여러 장)]·[출동 문자]·[자동정산]·[등록 확정]·[크게 보기]를 그대로 쓴다.
-     · 서비스워커 캐시 rekka-24h-v602e.
+     · 서비스워커 캐시 rekka-24h-v603.
      · (v602) 목인수 님 지시(#89221·#89231·#89241·#89255·#89260) — 손안의 티비앱을 폰 런처식 16채널(4×4)로.
        — 4페이지 × 4채널 = 16채널. 좌우 스와이프(폰 터치 + PC 마우스 드래그 공용) · 위 페이지 탭 4개 ·
          아래 페이지 점 ● ○ ○ ○ · 보고 있는 페이지의 4채널만 활성 구동(나머지 12채널 대기 → 폰 메모리·속도 유지).
@@ -17948,6 +17962,22 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <section class="block" id="v603-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#ecfdf5;border:1.5px solid #6ee7b7;">
+            <b style="font-size:13.5px;color:#047857;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v603)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>운전·일상 모드 — 5번 탭 [운전]</b> — “운전 모드”·“드라이브 모드”·“일상 모드”라고 말하면 <b>4채널</b>로 열립니다. <b>1번 내 주변 도로 영상</b>(가장 가까운 도로 CCTV가 바로 재생) · <b>2번 실시간 교통 정체</b>(초록 원할·주황 서행·빨강 정체, 3분마다 새로) · <b>3번 노면·안개·기상</b>(강수 레이더 + 기온·결빙·안개 위험) · <b>4번 라디오·음악</b>(앱 안에서 재생 — 화면을 바꿔도 레키 마이크 안 끊김).</li>
+              <li><b>만능 문서 만들기 — 일반 고객도 그대로</b> — “문서 만들어 줘”·“사고 확인서 만들어 줘”·“요금계산서”·“구난동의서”라고 하면 문서 창이 열립니다. <b>표준요금계산서 · 구난동의서 · 사고·출동 확인서</b> 세 가지를 말·타자·사진으로 채워 <b>PNG 이미지</b>로 만들고 <b>[내 폰에 저장]</b>·<b>[바로 공유]</b>합니다. 만든 문서는 <b>내 서류</b>에 쌓이고 <b>차량번호로 다시 찾을</b> 수 있습니다(내 서류 코드로 다른 폰에서도 조회).</li>
+              <li><b>세금계산서 발행 도우미</b> — “세금계산서 준비해 줘”라고 하면 공급자·공급받는자·품목·공급가액·부가세·작성일자를 한 화면에 채우고 <b>칸마다 [복사]</b>·<b>[전체 복사]</b>·<b>[홈택스 바로 열기]</b>합니다. 관리자(4984)이면 공급자에 <b>렉카연대(348-12-03479)</b>가 자동으로 들어가고 <b>[이든에게 홈택스 입력 요청]</b>도 쓸 수 있습니다.</li>
+              <li><b>명함 찍어 연락처 저장</b> — 명함을 찍거나 갤러리에서 고르면 레키가 <b>이름·회사·직책·휴대폰·사무실·이메일·주소</b>를 읽어 채우고, <b>연락처 파일(.vcf)</b>을 만들어 폰 주소록에 한 번에 저장합니다. 앱 <b>명함첩</b>에도 남습니다.</li>
+              <li><b>레키가 끝낼 수 없는 지점은 정확하게 안내</b> — 홈택스 최종 발행·폰 주소록 저장·계좌이체처럼 <b>본인인증·보안 정책</b>으로 앱이 마무리할 수 없는 곳에서는 <b>자막과 음성 두 가지로</b> “여기까지 준비했습니다 — 열린 화면에서 남은 한 단계만 진행해 주세요”라고 알려 드립니다.</li>
+              <li><b>갤러리 버튼을 크게</b> — 14번 청구 채널에 <b>[여기를 톡 눌러 갤러리 사진 선택]</b> 큰 파란 버튼을 두었습니다(음성으로 불러도 사진첩은 보안상 화면 버튼을 한 번 눌러야 열립니다).</li>
+              <li><b>[분할로 복귀] 자리 정리</b> — 확대했을 때 뜨는 버튼이 위의 <b>[기상예보]·[회의 모드]·[기록]·[닫기]</b>를 더 이상 가리지 않습니다.</li>
+              <li><b>“라이드 청구서 쿠팡 앱 열어 줘”·“쿠팡 청구”</b> — 쿠팡 쇼핑몰로 나가지 않고 <b>14번 채널(라이드·쿠팡 청구)</b>만 열립니다.</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="block" id="v602e-block">
           <div style="padding:12px 13px;border-radius:12px;background:#ecfeff;border:1.5px solid #67e8f9;">
@@ -51368,7 +51398,7 @@ function rkAppOpenCmd(text) {
   var t = String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
   if (!t || t.length > 30) return false;
   /* 기존 기능·질문 문장은 그대로 둔다 (쿠팡 청구 · 카톡 전송 · 문자 보내 · 삼천당제약 …) */
-  if (/청구|견적|요금|정산|입금|출금|잔액|거래|이체|송금|내역|전송|보내|받아|충전|결제|주문|배송|조회|알림|설정|가입|로그인|비밀번호|주가|시세|종목|삼천당|렉카|견인|구난|요금표|청구서|세금계산서|전화\s?번호|전화\s?걸|걸어|연결해/.test(t)) return false;
+  if (/청구|견적|요금|정산|라이드|입금|출금|잔액|거래|이체|송금|내역|전송|보내|받아|충전|결제|주문|배송|조회|알림|설정|가입|로그인|비밀번호|주가|시세|종목|삼천당|렉카|견인|구난|요금표|청구서|세금계산서|전화\s?번호|전화\s?걸|걸어|연결해/.test(t)) return false;
   if (/(뭐야|뭐지|뭐예요|어때|설치|업데이트|사용법|차이|유료|광고|삭제|지워|종료|닫아|꺼줘|꺼|끄)/.test(t)) return false;
   var app = null;
   for (var i = 0; i < RK_OPEN_APPS.length; i++) {
@@ -52106,7 +52136,7 @@ function rkSiteOpenCmd(text) {
   var raw = String(text || '');
   var t = raw.toLowerCase().replace(/\s+/g, ' ').trim();
   if (!t || t.length > 40) return false;
-  if (/(스마트플레이스|플레이스|블로그|리뷰|후기|순위|노출|광고|가입|로그인|아이디|비밀번호|견적|청구|계정|환율|주가|날씨)/.test(t)) return false;
+  if (/(스마트플레이스|플레이스|블로그|리뷰|후기|순위|노출|광고|가입|로그인|아이디|비밀번호|견적|청구|계정|환율|주가|날씨|라이드|정산|서류|출동|회원)/.test(t)) return false;
   var site = null, i;
   for (i = 0; i < RK_OPEN_SITES.length; i++) {
     if (RK_OPEN_SITES[i].key.test(t)) { site = RK_OPEN_SITES[i]; break; }
@@ -65911,9 +65941,9 @@ try { window.addEventListener('pageshow', function () { try { custSavedView(); }
         navigator.serviceWorker.register('./sw.js').then(function (reg) {
           try { reg.update(); } catch (e) {}
           try {
-            setInterval(function () { reg.update().catch(function () {}); }, 3600000);
+            setInterval(function () { try { if (reg && reg.update) reg.update()['catch'](function () {}); } catch (eU0) {} }, 3600000);
             document.addEventListener('visibilitychange', function () {
-              if (document.visibilityState === 'visible') reg.update().catch(function () {});
+              if (document.visibilityState === 'visible') { try { if (reg && reg.update) reg.update()['catch'](function () {}); } catch (eU1) {} }
             });
           } catch (e) {}
         }).catch(function () {});
@@ -92281,18 +92311,42 @@ window.rkGuideOpenTv = function (n) {
 #vs-chips button:active { transform: scale(.96); }
 
 /* ── 분할로 복귀 ─────────────────────────────────────────────────────────── */
+/* v603 — 상단 [기상예보]·[회의 모드]·[기록]·[닫기]를 하나도 가리지 않게
+   머리줄 아래(확대한 칸의 머리줄 바로 밑) 왼쪽에 둔다. 위치는 placeRet() 이 계산한다. */
 #vs-tv-ret {
-  position: absolute; left: 50%; top: calc(4px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
+  position: absolute; left: 8px; top: calc(56px + env(safe-area-inset-top, 0px));
   z-index: 40; display: flex; gap: 5px;
 }
 #vs-tv-ret[hidden] { display: none !important; }
 #vs-tv-ret button {
   border: none; cursor: pointer; font-family: inherit;
-  padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 900; color: #fff;
-  background-image: linear-gradient(180deg, rgba(2, 132, 199, .96), rgba(3, 105, 161, .96));
-  box-shadow: 0 4px 12px rgba(2, 40, 70, .28), inset 0 1px 0 rgba(255, 255, 255, .3);
+  padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 900; color: #fff;
+  background-image: linear-gradient(180deg, rgba(2, 132, 199, .97), rgba(3, 105, 161, .97));
+  box-shadow: 0 3px 10px rgba(2, 40, 70, .30), inset 0 1px 0 rgba(255, 255, 255, .3);
 }
 #vs-tv-ret button:active { transform: scale(.96); }
+
+/* ── v603 운전·일상 모드(5페이지) ─────────────────────────────────────────── */
+#vs-wall[data-drive="1"] .vs-tv { border-color: rgba(2, 132, 199, .45); box-shadow: 0 6px 20px rgba(2, 40, 70, .20), inset 0 1px 0 #fff; }
+#vs-wall[data-drive="1"] .vs-tv-hd {
+  background-image: linear-gradient(180deg, #0c4a6e, #0b3a53); color: #e0f2fe;
+}
+#vs-wall[data-drive="1"] .vs-tv-hd .vs-tv-no { background: #0ea5e9; color: #fff; }
+#vs-wall[data-drive="1"] .vs-tv-hd .vs-tv-ttl { color: #e0f2fe; }
+#vs-wall[data-drive="1"] .vs-tv-hd .vs-tv-lb { color: #7dd3fc; background: rgba(56, 189, 248, .18); }
+#vs-wall[data-drive="1"] .vs-tv-hd .vs-tv-btn { color: #bae6fd; background: rgba(255, 255, 255, .14); }
+#vs-wall[data-drive="1"] .vs-tv-hd .vs-tv-btn.x { color: #fca5a5; }
+.drv-wxline { display: flex; flex-direction: column; gap: 1px; margin: 3px 0 0; padding: 3px 6px; border-radius: 8px; background: #f0f9ff; border: 1px solid #bae6fd; }
+.drv-wxline b { font-size: 10.5px; font-weight: 900; color: #0c4a6e; letter-spacing: -.3px; }
+.drv-wxline span { font-size: 9.5px; font-weight: 700; color: #0369a1; word-break: keep-all; }
+.drv-radnow { display: flex; flex-direction: column; gap: 1px; padding: 4px 6px; border-radius: 8px; background: #f0f9ff; border: 1px solid #bae6fd; }
+.drv-radnow b { font-size: 10.5px; font-weight: 900; color: #0c4a6e; }
+.drv-radnow span { font-size: 9.5px; font-weight: 700; color: #0369a1; }
+.drv-rlist { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.drv-rchip { border: 1px solid rgba(2, 132, 199, .3); border-radius: 999px; background: #fff; color: #0b3a53;
+  font-family: inherit; font-size: 9.5px; font-weight: 900; padding: 3px 7px; cursor: pointer; white-space: nowrap; }
+.drv-rchip[data-on="1"] { color: #fff; background-image: linear-gradient(180deg, #0ea5e9, #0369a1); border-color: transparent; }
+.drv-rchip:active { transform: scale(.96); }
 
 /* ── ② AF 브래킷 + 레이더 스캔 ────────────────────────────────────────────── */
 .vs-tv .af-i { position: absolute; inset: 4px; border-radius: 10px; pointer-events: none; opacity: 0; z-index: 7; }
@@ -92340,6 +92394,26 @@ window.rkGuideOpenTv = function (n) {
 .vt-btn.warn { background-image: linear-gradient(180deg, #fb923c, #c2410c); }
 .vt-row { display: flex; gap: 5px; }
 .vt-row > * { flex: 1 1 0; min-width: 0; }
+/* v603 — 갤러리 사진: 눈에 확 띄는 큰 버튼(음성으로 불러도 직접 한 번 눌러야 열리는 기기 대비) */
+.vt-galbig {
+  display: flex; align-items: center; gap: 7px; width: 100%; margin: 5px 0 4px;
+  padding: 10px 11px; border: 2px solid #0284c7; border-radius: 12px; cursor: pointer;
+  font-family: inherit; text-align: left; color: #fff;
+  background-image: linear-gradient(135deg, #0ea5e9, #0369a1);
+  box-shadow: 0 4px 14px rgba(2, 132, 199, .38), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+.vt-galbig .gbi { flex: 0 0 auto; display: inline-flex; width: 30px; height: 30px; border-radius: 9px;
+  align-items: center; justify-content: center; background: rgba(255, 255, 255, .22); }
+.vt-galbig .gbi svg { width: 19px; height: 19px; }
+.vt-galbig b { display: block; font-size: 12.5px; font-weight: 900; letter-spacing: -.3px; line-height: 1.25; }
+.vt-galbig .gbs { display: block; font-size: 9.5px; font-weight: 700; color: #e0f2fe; margin-top: 2px; word-break: keep-all; }
+.vt-galbig:active { transform: scale(.985); }
+.vt-galbig.pulse { animation: vtGalPulse 1.15s ease-in-out infinite; }
+@keyframes vtGalPulse {
+  0%, 100% { box-shadow: 0 4px 14px rgba(2, 132, 199, .38), 0 0 0 0 rgba(56, 189, 248, .55); }
+  50% { box-shadow: 0 6px 22px rgba(2, 132, 199, .55), 0 0 0 7px rgba(56, 189, 248, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .vt-galbig.pulse { animation: none !important; } }
 .vt-tabs { display: flex; gap: 4px; }
 .vt-tabs button {
   flex: 1 1 0; border: 1px solid rgba(2, 132, 199, .24); cursor: pointer; font-family: inherit;
@@ -93023,14 +93097,21 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     admin:   { ttl: '관리자 4984' },
     bill:    { ttl: '청구·정산표' },
     guide:   { ttl: '이용설명서' },
-    talk:    { ttl: '톡톡박사' }
+    talk:    { ttl: '톡톡박사' },
+    traffic: { ttl: '실시간 교통' },
+    wx:      { ttl: '노면·안개' },
+    radio:   { ttl: '라디오·음악' }
   };
   var PAGES = [
     { t: '현장·출동', ch: ['main', 'cam', 'map', 'doc'] },
     { t: '검색·영상', ch: ['cctv', 'naver', 'youtube', 'ads'] },
     { t: '제휴·입점', ch: ['meet', 'b2b', 'join', 'trans'] },
-    { t: '관리·안내', ch: ['admin', 'bill', 'guide', 'talk'] }
+    { t: '관리·안내', ch: ['admin', 'bill', 'guide', 'talk'] },
+    /* v603(#90226·#90243·#90248·#90251·#90264) — 5페이지는 운전·일상 모드:
+       내 위치 기점 도로 영상 · 실시간 교통 정체 · 노면·안개 기상 · 라디오·음악을 4채널로 한 번에 */
+    { t: '운전', ch: ['cctv', 'traffic', 'wx', 'radio'], drive: 1 }
   ];
+  var DRIVE_TTL = { cctv: '내 주변 도로 영상', traffic: '실시간 교통 정체', wx: '노면·안개·기상', radio: '라디오·음악' };
   var ORDER = ['main'];
 
   var TV = {
@@ -93107,6 +93188,16 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     }).join(' · ');
   }
 
+  /* v603 — [← 분할로 복귀] 자리: 확대한 칸의 머리줄 바로 밑, 왼쪽.
+     위 머리줄([기상예보]·[회의 모드]·[기록]·[닫기])은 건드리지 않는다. */
+  function placeRet() {
+    if (!RET || !WALL || !VS) return;
+    var w = WALL.getBoundingClientRect(), v = VS.getBoundingClientRect();
+    var top = Math.round(w.top - v.top) + 40;
+    RET.style.top = Math.max(4, top) + 'px';
+    RET.style.left = '8px';
+  }
+
   function build() {
     if (WALL) return true;
     VS = $('rk-vs');
@@ -93122,17 +93213,24 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     RET = mk('div'); RET.id = 'vs-tv-ret'; RET.hidden = true;
     RET.innerHTML = '<button type="button" onclick="rkTvUnSolo()">← 분할로 복귀</button>';
     VS.insertBefore(RET, WALL);
+    try {
+      window.addEventListener('resize', function () { try { if (RET && !RET.hidden) placeRet(); } catch (e0) {} });
+      window.addEventListener('orientationchange', function () { setTimeout(function () { try { if (RET && !RET.hidden) placeRet(); } catch (e1) {} }, 220); });
+    } catch (e2) {}
 
     /* 위 — 4페이지 묶음 탭(현장·출동 / 검색·영상 / 제휴·입점 / 관리·안내) */
     PAGESBAR = mk('div'); PAGESBAR.id = 'vs-pages';
     PAGESBAR.setAttribute('role', 'tablist');
     PAGESBAR.setAttribute('aria-label', '채널 페이지 1~4');
+    PAGESBAR.setAttribute('aria-label', '채널 페이지 1~' + PAGES.length);
     var ph = '';
     for (var i = 0; i < PAGES.length; i++) {
       ph += '<button type="button" role="tab" data-p="' + (i + 1) + '" aria-selected="false">'
         + '<b>' + (i + 1) + '</b>' + esc(PAGES[i].t) + '</button>';
     }
     PAGESBAR.innerHTML = ph;
+    /* v603 — 5페이지(운전)까지 한 줄에 같은 폭으로 */
+    try { PAGESBAR.style.gridTemplateColumns = 'repeat(' + PAGES.length + ', minmax(0, 1fr))'; } catch (ePg5) {}
     PAGESBAR.addEventListener('click', function (ev) {
       var b = ev.target.closest ? ev.target.closest('button[data-p]') : null;
       if (!b) return;
@@ -93611,18 +93709,25 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
       TV.lay = list.length;
       WALL.setAttribute('data-tv', String(list.length));
     }
-    if (RET) RET.hidden = !TV.solo;
+    if (RET) { RET.hidden = !TV.solo; if (!RET.hidden) { try { placeRet(); } catch (ePR) {} } }
+    /* v603 — 5페이지(운전)일 때만 운전 모드 색·표시를 켠다 */
+    try { WALL.setAttribute('data-drive', (!TV.solo && TV.view === 'page' && TV.page === 5) ? '1' : '0'); } catch (eDrv0) {}
     paintPages(); paintNumbers(); paintNav();
     setTimeout(afterShow, 60);
     setTimeout(afterShow, 320);
   }
 
   function paintNumbers() {
+    /* v603 — 운전 모드에서는 1~4번·역할 이름으로 (일반 채널 번호와 섞이지 않게) */
+    var drive = !!(TV.view === 'page' && TV.page === 5 && !TV.solo);
     for (var i = 0; i < ORDER.length; i++) {
       var p = TV.el[ORDER[i]];
       if (!p || p.hidden) continue;
       var b = p.querySelector('.vs-tv-no');
-      if (b) b.textContent = String(chanNo(ORDER[i]) || (i + 1));
+      if (b) b.textContent = drive ? String(i + 1) : String(chanNo(ORDER[i]) || (i + 1));
+      var t = p.querySelector('.vs-tv-ttl');
+      if (t) t.textContent = drive ? (DRIVE_TTL[ORDER[i]] || (APPS[ORDER[i]] ? APPS[ORDER[i]].ttl : ORDER[i]))
+                                   : (ORDER[i] === 'main' ? '레키 AI' : (APPS[ORDER[i]] ? APPS[ORDER[i]].ttl : ORDER[i]));
     }
   }
 
@@ -93771,6 +93876,12 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
       + '<button type="button" class="vt-btn gray" data-act="img">이미지로 저장</button>'
       + '<button type="button" class="vt-btn gray" data-act="km">거리 계산</button>'
       + '</div>';
+    /* v603 — 누구나 쓰는 공용 창: 만능 문서 · 세금계산서 · 명함 */
+    html += '<div class="vt-row">'
+      + '<button type="button" class="vt-btn gray" data-act="all">만능 문서</button>'
+      + '<button type="button" class="vt-btn gray" data-act="tax">세금계산서</button>'
+      + '<button type="button" class="vt-btn gray" data-act="card">명함 저장</button>'
+      + '</div>';
     html += '</div>';
     b.innerHTML = html;
 
@@ -93806,6 +93917,12 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
               if (typeof openCalcWithKm === 'function') openCalcWithKm(TV.doc.km);
               else if (typeof openCalc === 'function') openCalc();
             });
+          } else if (a === 'all') {
+            if (window.rkDocCenter) window.rkDocCenter('calc');
+          } else if (a === 'tax') {
+            if (window.rkTaxOpen) window.rkTaxOpen(null);
+          } else if (a === 'card') {
+            if (window.rkCardOpen) window.rkCardOpen();
           }
         } catch (eA) {}
       });
@@ -94985,16 +95102,28 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     /* “청구서 세팅해 줘”·“사진 올려줘”로 들어왔으면 갤러리를 바로 띄운다 */
     if (BILLO.pick) {
       BILLO.pick = 0;
-      setTimeout(function () { tvBillPick(); }, 260);
+      setTimeout(function () { tvBillPick(true); }, 260);
     }
     return true;
   }
 
-  /* 폰 갤러리(사진 선택창)를 바로 열어 준다 */
-  function tvBillPick() {
+  /* 폰 갤러리(사진 선택창)를 바로 열어 준다.
+     v603 — 음성으로 부른 경우 안드로이드가 파일 선택을 막을 수 있어, 큰 버튼·자막·음성으로 한 번 더 안내한다. */
+  function tvBillPick(fromVoice) {
     var fi = $('vt-bill-files');
-    if (!fi) return false;
-    try { fi.value = ''; fi.click(); return true; } catch (e0) { return false; }
+    var opened = false;
+    if (fi) { try { fi.value = ''; fi.click(); opened = true; } catch (e0) { opened = false; } }
+    if (fromVoice) {
+      var big = $('vt-bill-galbig');
+      if (big) { try { big.classList.add('pulse'); } catch (e1) {} }
+      var sub = $('vt-bill-galbig-sub');
+      if (sub) sub.textContent = '보안상 사진첩은 화면 버튼을 한 번 눌러야 열립니다 — 이 파란 버튼을 톡 눌러 주세요';
+      tvSay('보안상 사진첩은 화면 버튼을 한 번만 눌러야 열립니다. 파란 버튼을 눌러 사진을 선택해 주세요!', { quietBub: true });
+      setTimeout(function () { var b2 = $('vt-bill-galbig'); if (b2) { try { b2.classList.remove('pulse'); } catch (e2) {} } }, 6500);
+      var note0 = $('vt-bill-note');
+      if (note0) note0.textContent = '사진은 위 파란 버튼으로 한 번만 눌러 고르시면 됩니다 — 고른 사진은 제가 차례로 읽어 채웁니다.';
+    }
+    return opened;
   }
 
   /* 사진 여러 장 → 한 장씩 줄여서 레키 판독(기존 adiAnalyze 흐름 그대로) */
@@ -95082,6 +95211,11 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     b.innerHTML = '<div class="vt-pad" style="flex:1 1 auto;min-height:0">'
       + '<div class="vt-head"><b>라이드 · 쿠팡 청구</b><span>갤러리 사진(여러 장) · 출동 문자 · 자동정산 · 등록 확정</span></div>'
       + '<p class="vt-note" id="vt-bill-sum" style="margin:0">' + esc(tvBillSummaryText()) + '</p>'
+      + '<button type="button" class="vt-galbig" id="vt-bill-galbig" data-b="gal">'
+      + '<span class="gbi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 8.4h2.7l1.3-2.1h6.8l1.3 2.1h2.7c.8 0 1.4.6 1.4 1.4v7.2c0 .8-.6 1.4-1.4 1.4H3.6c-.8 0-1.4-.6-1.4-1.4V9.8c0-.8.6-1.4 1.4-1.4z"/><circle cx="12" cy="13.1" r="3.2"/></svg></span>'
+      + '<b>여기를 톡 눌러 갤러리 사진 선택</b>'
+      + '<span class="gbs" id="vt-bill-galbig-sub">사진 1~6장 — 번호판·톤수·출동 내용을 제가 읽어 채웁니다</span>'
+      + '</button>'
       + '<div class="vt-row">'
       + '<input type="file" id="vt-bill-files" accept="image/*" multiple style="display:none">'
       + '<button type="button" class="vt-btn" data-b="gal" style="flex:1 1 auto">갤러리 사진(여러 장)</button>'
@@ -95376,6 +95510,280 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     d.querySelector('#vt-img-save').addEventListener('click', function () { tvSaveImg(dataUrl, '렉카연대_' + (title || '서류') + '.png'); });
   }
 
+  /* ══ v603(#90226·#90243·#90248·#90251·#90264) — 운전·일상 모드(5페이지) ═════════
+     일반 고객도 견인기사가 아니어도 쓴다: 4채널에 운전에 필요한 것만 모아 둔다.
+       1) 내 위치 기점 전방·주변 도로 실시간 영상(CCTV)
+       2) 내 위치 중심 실시간 교통 정체 지도(UTIC 실시간 소통 WMS · 3분 갱신)
+       3) 노면·안개·기상 레이더(강수 레이더 + 기온·결빙·안개 위험)
+       4) 라디오·음악 방송(앱 안 재생 — 화면 전환에도 마이크 안 끊김)
+     말로 "운전 모드"·"드라이브 모드"·"일상 모드" 하면 이 페이지가 4채널로 열린다. */
+  TV.drvTraffic = { m: null, base: null, tr: null, here: null, timer: 0 };
+  TV.drvWx = { m: null, radar: null, here: null, at: 0, timer: 0, frame: '' };
+
+  function drvTrafficPump() {
+    var st = TV.drvTraffic;
+    if (!st.m || !st.tr) return;
+    var z = st.m.getZoom();
+    var lv = z <= 10 ? 8 : (z <= 11 ? 9 : (z <= 12 ? 10 : (z <= 13 ? 11 : (z <= 14 ? 12 : 13))));
+    try { st.tr.setParams({ layers: 'UTIS:vi_2022_p_lv' + lv + '_d', rk: Date.now() }); } catch (e0) {}
+  }
+  function drvTrafficMap() {
+    var box = $('vt-drv-traffic');
+    if (!box) return;
+    rkCmapLeaf(function (ok) {
+      if (!ok) { box.innerHTML = '<p class="vt-note" style="padding:8px">지도를 불러오지 못했습니다 — [네이버 지도]로 보세요.</p>'; return; }
+      askHere(function (h) {
+        var st = TV.drvTraffic;
+        if (st.m) {
+          try { st.m.setView([h.lat, h.lng], st.m.getZoom() || 14); st.m.invalidateSize(); } catch (e0) {}
+          return;
+        }
+        box.innerHTML = '';
+        try {
+          st.m = L.map(box, {
+            zoomControl: false, attributionControl: false, minZoom: 7, maxZoom: 19,
+            dragging: true, touchZoom: true, scrollWheelZoom: false, doubleClickZoom: false,
+            boxZoom: false, keyboard: false
+          }).setView([h.lat, h.lng], 14);
+          st.base = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, subdomains: 'abc' }).addTo(st.m);
+          st.tr = L.tileLayer.wms('https://gis.utic.go.kr/geoserver/UTIS/wms', {
+            layers: 'UTIS:vi_2022_p_lv12_d', format: 'image/png', transparent: true, version: '1.1.1',
+            opacity: 0.9, maxZoom: 19, tileSize: 256, rk: Date.now()
+          }).addTo(st.m);
+          st.here = L.circleMarker([h.lat, h.lng], { radius: 6, color: '#fff', weight: 2.5, fillColor: '#0ea5e9', fillOpacity: 1 }).addTo(st.m);
+          drvTrafficPump();
+          st.m.on('zoomend', drvTrafficPump);
+          setTimeout(function () { try { st.m.invalidateSize(); } catch (e1) {} }, 200);
+          try { clearInterval(st.timer); } catch (e2) {}
+          st.timer = setInterval(function () {
+            var pe = TV.el.traffic;
+            if (!TV.el.traffic || TV.el.traffic.hidden || !st.m) return;
+            drvTrafficPump();
+          }, 180000);
+        } catch (e3) {}
+      });
+    });
+  }
+
+  function renderTraffic(opts) {
+    var b = TV.bd.traffic;
+    if (!b) return;
+    if (!b.getAttribute('data-built')) {
+      b.setAttribute('data-built', '1');
+      b.innerHTML = '<div class="vt-pad" style="flex:1 1 auto;min-height:0">'
+        + '<div class="vt-map" id="vt-drv-traffic"></div>'
+        + '<div class="vt-row" style="margin-top:4px">'
+        + '<button type="button" class="vt-btn gray" data-t="me">내 위치</button>'
+        + '<button type="button" class="vt-btn" data-t="naver">네이버 지도</button>'
+        + '</div>'
+        + '<p class="vt-note">실시간 소통 색 — 초록 원할 · 주황 서행 · 빨강 정체 · 3분마다 새로</p>'
+        + '</div>';
+      b.querySelectorAll('[data-t]').forEach(function (bt) {
+        bt.addEventListener('click', function () {
+          var k = bt.getAttribute('data-t');
+          if (k === 'me') {
+            askHere(function (h) { try { if (TV.drvTraffic.m) { TV.drvTraffic.m.setView([h.lat, h.lng], 15); TV.drvTraffic.m.invalidateSize(); } } catch (e0) {} });
+          } else if (k === 'naver') {
+            askHere(function (h) {
+              var u = 'https://map.naver.com/p?c=' + Number(h.lng).toFixed(6) + ',' + Number(h.lat).toFixed(6) + ',14,0,0,0,dh';
+              try { window.open(u, '_blank', 'noopener'); } catch (e1) {}
+              toast('네이버 지도를 새 창으로 열었습니다 — 교통 정체는 이 칸에서도 계속 보입니다.');
+            });
+          }
+        });
+      });
+    }
+    drvTrafficMap();
+    bindTapSolo('traffic', '.vt-map');
+  }
+
+  /* ── 3번: 노면·안개·기상 레이더 ──────────────────────────────────────── */
+  function drvWxLine(t) {
+    var e = $('vt-drv-wxline');
+    if (e) e.innerHTML = t;
+  }
+  function drvWxWords(c) {
+    /* 기온·강수·바람 → 노면·안개 위험 문구(과장 없이, 지금 값만) */
+    var t = Number(c.temperature_2m), code = Number(c.weather_code), pr = Number(c.precipitation), wd = Number(c.wind_speed_10m);
+    var lbl = '기상 확인 중';
+    try { if (typeof wxLabel === 'function') lbl = wxLabel(code); } catch (e0) {}
+    var road = '건조';
+    if (code >= 71 && code <= 86) road = '눈길 — 미끄럼 주의';
+    else if (pr > 0 || (code >= 51 && code <= 67)) road = '젖은 노면';
+    else if (isFinite(t) && t <= 2) road = '결빙 위험';
+    var fog = (code === 45 || code === 48) ? '안개 있음' : '안개 없음';
+    return '<b>' + esc((isFinite(t) ? t.toFixed(0) + '°C' : '—') + ' · ' + lbl) + '</b>'
+      + '<span>노면 ' + esc(road) + ' · ' + esc(fog) + ' · 강수 ' + esc((isFinite(pr) ? pr : 0) + 'mm')
+      + (isFinite(wd) ? ' · 바람 ' + wd.toFixed(0) + 'm/s' : '') + '</span>';
+  }
+  function drvWxPaint(force) {
+    var box = $('vt-drv-radar');
+    if (!box) return;
+    var st = TV.drvWx;
+    if (!force && st.m && (Date.now() - st.at) < 300000) { try { st.m.invalidateSize(); } catch (e0) {} return; }
+    rkCmapLeaf(function (ok) {
+      if (!ok) { box.innerHTML = '<p class="vt-note" style="padding:8px">레이더 지도를 불러오지 못했습니다 — [기상청 레이더]로 보세요.</p>'; return; }
+      askHere(function (h) {
+        try {
+          if (!st.m) {
+            box.innerHTML = '';
+            st.m = L.map(box, {
+              zoomControl: false, attributionControl: false, minZoom: 5, maxZoom: 19,
+              dragging: true, touchZoom: true, scrollWheelZoom: false, doubleClickZoom: false,
+              boxZoom: false, keyboard: false
+            }).setView([h.lat, h.lng], 9);
+            st.m.createPane('drvbase');
+            try { st.m.getPane('drvbase').style.zIndex = 190; } catch (eP0) {}
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, subdomains: 'abc', pane: 'drvbase' }).addTo(st.m);
+            st.here = L.circleMarker([h.lat, h.lng], { radius: 6, color: '#fff', weight: 2.5, fillColor: '#38bdf8', fillOpacity: 1 }).addTo(st.m);
+            setTimeout(function () { try { st.m.invalidateSize(); } catch (e1) {} }, 200);
+          } else {
+            try { st.m.setView([h.lat, h.lng], st.m.getZoom() || 9); st.m.invalidateSize(); } catch (e2) {}
+          }
+        } catch (e3) { return; }
+        /* 강수 레이더 — 비구름 움직임을 지도 위에 얹는다(무료 공개 레이더) */
+        fetch('https://api.rainviewer.com/public/weather-maps.json', { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            var past = (j && j.radar && j.radar.past) || [];
+            var last = past[past.length - 1];
+            if (!last || !last.path || !st.m) return;
+            var url = 'https://tilecache.rainviewer.com' + last.path + '/256/{z}/{x}/{y}/2/1_1.png';
+            if (st.radar) { try { st.m.removeLayer(st.radar); } catch (e4) {} }
+            st.radar = L.tileLayer(url, { opacity: 0.66, maxZoom: 12 }).addTo(st.m);
+            st.frame = last.path;
+          })['catch'](function () { toast('레이더 그림을 받지 못했습니다 — [기상청 레이더]로 보세요.'); });
+      });
+    });
+    /* 지금 기상 — 기온·날씨·강수·바람 */
+    askHere(function (h) {
+      if (typeof wxApiUrl !== 'function') return;
+      fetch(wxApiUrl(Number(h.lat).toFixed(4), Number(h.lng).toFixed(4)), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || !j.current) return;
+          st.at = Date.now();
+          drvWxLine(drvWxWords(j.current));
+        })['catch'](function () {});
+    });
+  }
+  function renderWx(opts) {
+    var b = TV.bd.wx;
+    if (!b) return;
+    if (!b.getAttribute('data-built')) {
+      b.setAttribute('data-built', '1');
+      b.innerHTML = '<div class="vt-pad" style="flex:1 1 auto;min-height:0">'
+        + '<div class="vt-map" id="vt-drv-radar"></div>'
+        + '<div class="drv-wxline" id="vt-drv-wxline"><b>기상 확인 중</b><span>레이더·노면 상태를 보고 있어요</span></div>'
+        + '<div class="vt-row" style="margin-top:3px">'
+        + '<button type="button" class="vt-btn gray" data-w="re">새로</button>'
+        + '<button type="button" class="vt-btn" data-w="kma">기상청 레이더</button>'
+        + '</div>'
+        + '</div>';
+      b.querySelectorAll('[data-w]').forEach(function (bt) {
+        bt.addEventListener('click', function () {
+          var k = bt.getAttribute('data-w');
+          if (k === 're') { drvWxPaint(true); toast('레이더·기상을 새로 받습니다.'); }
+          else {
+            try { window.open('https://www.weather.go.kr/w/obs-climate/radar/rain.do', '_blank', 'noopener'); } catch (e0) {}
+            toast('기상청 레이더를 새 창으로 열었습니다.');
+          }
+        });
+      });
+    }
+    drvWxPaint(false);
+    bindTapSolo('wx', '.vt-map');
+  }
+
+  /* ── 4번: 라디오·음악 방송(앱 안 재생) ────────────────────────────────── */
+  function drvRadPaint() {
+    var ttl = $('vt-drv-rad-ttl'), sub = $('vt-drv-rad-sub'), pb = $('vt-drv-rad-play');
+    var r = (typeof rkRadio === 'object' && rkRadio) ? rkRadio : { id: '', playing: false, vol: 0.55 };
+    var st = null;
+    try { st = (typeof rkRadCur === 'function') ? rkRadCur() : null; } catch (e0) { st = null; }
+    if (ttl) ttl.textContent = st ? st.name : '방송을 골라 주세요';
+    if (sub) sub.textContent = st ? (r.playing ? '재생 중 · 앱 안 재생(마이크 안 끊김)' : '일시정지 — [재생]을 누르세요') : '아래 방송을 톡 누르면 바로 재생됩니다';
+    if (pb) pb.textContent = r.playing ? '일시정지' : '재생';
+    var items = document.querySelectorAll('#vt-drv-rad-list [data-rid]');
+    for (var i = 0; i < items.length; i++) {
+      var on = !!(st && items[i].getAttribute('data-rid') === st.id && r.playing);
+      items[i].setAttribute('data-on', on ? '1' : '0');
+    }
+  }
+  function renderRadio(opts) {
+    var b = TV.bd.radio;
+    if (!b) return;
+    if (!b.getAttribute('data-built')) {
+      b.setAttribute('data-built', '1');
+      var list = [];
+      try { list = (typeof RK_RAD_STATIONS !== 'undefined' && RK_RAD_STATIONS) ? RK_RAD_STATIONS : []; } catch (e0) { list = []; }
+      var pick = ['old', 'bigb', 'kpop24', 'pop', 'jazz', 'cls'];
+      var chips = '';
+      for (var i = 0; i < list.length; i++) {
+        if (pick.indexOf(list[i].id) < 0) continue;
+        chips += '<button type="button" class="drv-rchip" data-rid="' + esc(list[i].id) + '">' + esc(String(list[i].name || '').split(' · ')[0]) + '</button>';
+      }
+      b.innerHTML = '<div class="vt-pad" style="flex:1 1 auto;min-height:0">'
+        + '<div class="drv-radnow"><b id="vt-drv-rad-ttl">방송을 골라 주세요</b><span id="vt-drv-rad-sub">아래 방송을 톡 누르면 바로 재생됩니다</span></div>'
+        + '<div class="vt-row" style="margin-top:4px">'
+        + '<button type="button" class="vt-btn" id="vt-drv-rad-play" data-r="play">재생</button>'
+        + '<button type="button" class="vt-btn gray" data-r="stop">정지</button>'
+        + '<button type="button" class="vt-btn gray" data-r="vup" aria-label="볼륨 키우기">+</button>'
+        + '<button type="button" class="vt-btn gray" data-r="vdn" aria-label="볼륨 줄이기">−</button>'
+        + '</div>'
+        + '<div class="drv-rlist" id="vt-drv-rad-list">' + chips + '</div>'
+        + '<p class="vt-note">앱 안에서 재생 — 화면을 바꿔도 레키 마이크는 그대로입니다.</p>'
+        + '</div>';
+      b.querySelectorAll('[data-r]').forEach(function (bt) {
+        bt.addEventListener('click', function () {
+          var k = bt.getAttribute('data-r');
+          try {
+            if (k === 'play') rkRadToggle();
+            else if (k === 'stop') rkRadStop();
+            else if (k === 'vup') rkRadVolStep(1);
+            else if (k === 'vdn') rkRadVolStep(-1);
+          } catch (e1) {}
+          setTimeout(drvRadPaint, 60);
+        });
+      });
+      b.querySelectorAll('[data-rid]').forEach(function (bt) {
+        bt.addEventListener('click', function () {
+          try { rkRadPick(bt.getAttribute('data-rid')); } catch (e2) {}
+          setTimeout(drvRadPaint, 60);
+        });
+      });
+      try {
+        clearInterval(TV.drvRadTimer);
+        TV.drvRadTimer = setInterval(function () {
+          var pe = TV.el.radio;
+          if (!pe || pe.hidden) return;
+          drvRadPaint();
+        }, 1500);
+      } catch (e3) {}
+    }
+    drvRadPaint();
+  }
+
+  /* ── 운전 모드 열기/닫기 ─────────────────────────────────────────────── */
+  function driveOpen(speak) {
+    if (!build()) return false;
+    TV.cap = 4;
+    TV.off.cctv = false; TV.off.traffic = false; TV.off.wx = false; TV.off.radio = false;
+    goPage(5);
+    if (WALL) WALL.setAttribute('data-drive', '1');
+    paintNumbers();
+    if (speak) {
+      tvSay('운전 모드입니다. 1번 내 주변 도로 영상, 2번 실시간 교통 정체, 3번 노면·안개 기상, 4번 라디오입니다. “라디오 틀어줘”라고 하시면 이 칸에서 바로 재생하고, 레키는 계속 듣고 있습니다.', { quietBub: true });
+    }
+    return true;
+  }
+  function driveClose() {
+    if (WALL) WALL.setAttribute('data-drive', '0');
+    goPage(1);
+    return true;
+  }
+  try { window.rkDriveOpen = driveOpen; window.rkDriveClose = driveClose; window.rkDriveOn = function () { return !!(TV.view === 'page' && TV.page === 5 && !TV.solo); }; } catch (eDrv1) {}
+
   function renderGuide() {
     renderCard('guide', '', '모든 기능의 사용법을 한 창에서 찾아 보고, 그 자리에서 실행합니다.',
       [
@@ -95412,6 +95820,9 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     if (app === 'trans') return renderTrans();
     if (app === 'admin') return renderAdmin();
     if (app === 'bill') return renderBill();
+    if (app === 'traffic') return renderTraffic(opts);
+    if (app === 'wx') return renderWx(opts);
+    if (app === 'radio') return renderRadio(opts);
     if (app === 'guide') return renderGuide();
     if (app === 'talk') return renderTalk();
   }
@@ -95426,7 +95837,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     if (!isOpen()) return false;
     var s = norm(raw);
     if (!s || s.length > 24) return false;
-    return /^(표준요금계산서|요금계산서|계산서|요금표|구난동의서|동의서|2분할|3분할|4분할|전체관제|분할로복귀|분할돌아가|카메라|카메라켜줘|카메라열어|보면서얘기하자|지도보여줘|cctv열어줘|찍어|사진찍어|녹화해|버려|삭제해|지워|관리자|관리자창|4채널|16채널|다음페이지|이전페이지|다음채널|홈|레키홈|처음으로|런처|바탕화면)$/.test(s);
+    return /^(표준요금계산서|요금계산서|계산서|요금표|구난동의서|동의서|2분할|3분할|4분할|전체관제|분할로복귀|분할돌아가|카메라|카메라켜줘|카메라열어|보면서얘기하자|지도보여줘|cctv열어줘|찍어|사진찍어|녹화해|버려|삭제해|지워|관리자|관리자창|4채널|16채널|다음페이지|이전페이지|다음채널|홈|레키홈|처음으로|런처|바탕화면|운전모드|운전모드켜줘|운전모드켜|드라이브모드|일상모드|운전화면)$/.test(s);
   };
 
   window.rkTvVoiceCmd = function (raw) {    if (!isOpen()) return false;
@@ -95450,6 +95861,13 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     if (/(검색|영상)페이지/.test(s)) { goPage(2, { say: true }); return true; }
     if (/(제휴|입점)페이지/.test(s)) { goPage(3, { say: true }); return true; }
     if (/(관리|안내)페이지/.test(s)) { goPage(4, { say: true }); return true; }
+    /* v603 — 운전·일상 모드(5페이지): “운전 모드”·“드라이브 모드”·“일상 모드” */
+    if (/(운전|주행|드라이브|일상)모드(끄|꺼|종료|해제|그만)/.test(s)) {
+      driveClose();
+      tvSay('운전 모드를 닫고 기본 화면으로 돌아왔습니다.', { quietBub: true });
+      return true;
+    }
+    if (/(운전|주행|드라이브|일상)모드/.test(s) || /운전(화면|페이지)/.test(s)) { driveOpen(true); return true; }
     if (/(16채널|열여섯채널|런처|바탕화면|페이지보여|페이지목록)/.test(s)) {
       goPage(1);
       tvSay('16채널입니다. 1페이지 현장·출동, 2페이지 검색·영상, 3페이지 제휴·입점, 4페이지 관리·안내. 좌우로 넘기세요.', { quietBub: true });
@@ -95619,7 +96037,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
       openApp('bill', {});
       try { solo('bill'); } catch (eP2) {}
       tvSay('네, 청구서 작성 준비했어요! 갤러리에서 출동 사진을 선택해 주세요.', { quietBub: false, quietVoice: false });
-      setTimeout(function () { tvBillPick(); }, 620);
+      setTimeout(function () { tvBillPick(true); }, 620);
       return true;
     }
 
@@ -95791,6 +96209,1571 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     } catch (e) {}
     return f.apply(this, arguments);
   };
+})();
+</script>
+<style id="rk-v603-style">
+/* ══ v603 — 만능 문서 · 세금계산서 · 명함 시트 (누구나 쓰는 공용 창) ═══════════ */
+.rkd-sheet {
+  position: fixed; inset: 0; z-index: 320; display: flex; align-items: flex-end; justify-content: center;
+  background-image: linear-gradient(rgba(15, 23, 42, .58), rgba(15, 23, 42, .58));
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+.rkd-sheet[hidden] { display: none !important; }
+.rkd-card {
+  width: 100%; max-width: 560px; max-height: 92vh; max-height: 92dvh; display: flex; flex-direction: column;
+  background: #ffffff; border-radius: 20px 20px 0 0;
+  box-shadow: 0 -10px 30px rgba(2, 40, 70, .28);
+  animation: rkdUp .28s cubic-bezier(.22, .8, .3, 1) both;
+}
+@keyframes rkdUp { from { transform: translateY(26px); opacity: .35; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rkd-card { animation: none !important; } }
+.rkd-grip { width: 44px; height: 4px; border-radius: 999px; background: #cbd5e1; margin: 8px auto 0; flex: 0 0 auto; }
+.rkd-hd { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; padding: 10px 14px 8px; border-bottom: 1px solid #e2e8f0; }
+.rkd-hd b { grid-column: 1; grid-row: 1; font-size: 15px; font-weight: 900; color: #0b3a53; letter-spacing: -.4px; }
+.rkd-hd span { grid-column: 1; grid-row: 2; font-size: 10.5px; font-weight: 700; color: #64748b; word-break: keep-all; }
+.rkd-x {
+  grid-column: 2; grid-row: 1 / span 2; align-self: center;
+  width: 32px; height: 32px; border: none; border-radius: 50%;
+  background: #f1f5f9; color: #0f172a; font-family: inherit; font-size: 17px; font-weight: 900; line-height: 1; cursor: pointer;
+}
+.rkd-tabs { display: flex; gap: 4px; padding: 8px 12px 4px; overflow-x: auto; flex: 0 0 auto; }
+.rkd-tabs::-webkit-scrollbar { display: none; }
+.rkd-tabs button {
+  flex: 1 0 auto; border: 1px solid rgba(2, 132, 199, .25); border-radius: 10px; background: #f8fafc; color: #0b3a53;
+  font-family: inherit; font-size: 11px; font-weight: 900; padding: 7px 9px; cursor: pointer; white-space: nowrap;
+  letter-spacing: -.3px;
+}
+.rkd-tabs button[data-on="1"] { color: #fff; border-color: transparent; background-image: linear-gradient(180deg, #0ea5e9, #0369a1); }
+.rkd-tabs button:active { transform: scale(.97); }
+.rkd-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 14px 24px; }
+.rkd-intro { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 12px;
+  background-image: linear-gradient(135deg, #ecfeff, #e0f2fe); border: 1px solid #bae6fd; margin-bottom: 8px; }
+.rkd-intro b { font-size: 12.5px; font-weight: 900; color: #0c4a6e; letter-spacing: -.3px; }
+.rkd-intro span { font-size: 11px; font-weight: 700; color: #0369a1; line-height: 1.5; word-break: keep-all; }
+.rkd-btns { display: flex; gap: 6px; margin: 6px 0; }
+.rkd-btn {
+  flex: 1 1 0; min-width: 0; border: none; cursor: pointer; font-family: inherit; text-align: center;
+  padding: 11px 9px; border-radius: 11px; font-size: 12.5px; font-weight: 900; letter-spacing: -.3px; color: #fff;
+  background-image: linear-gradient(180deg, #0ea5e9, #0369a1); box-shadow: 0 2px 8px rgba(2, 40, 70, .18);
+  word-break: keep-all;
+}
+.rkd-btn.teal { background-image: linear-gradient(180deg, #14b8a6, #0f766e); }
+.rkd-btn.warn { background-image: linear-gradient(180deg, #f59e0b, #b45309); }
+.rkd-btn.ghost { color: #0b3a53; background-image: linear-gradient(180deg, #f8fafc, #eef2f7); border: 1px solid #cbd5e1; box-shadow: none; }
+.rkd-btn:active { transform: scale(.985); }
+.rkd-gal { display: flex; gap: 6px; margin: 8px 0 4px; }
+.rkd-note { font-size: 10.5px; font-weight: 700; line-height: 1.55; color: #64748b; margin: 6px 0 2px; word-break: keep-all; }
+.rkd-note b { color: #0369a1; }
+.rkd-form { display: flex; flex-direction: column; gap: 7px; margin: 6px 0; }
+.rkd-f { display: flex; flex-direction: column; gap: 3px; }
+.rkd-f > span { font-size: 10.5px; font-weight: 900; color: #0c4a6e; letter-spacing: -.2px; }
+.rkd-f input, .rkd-f textarea, .rkd-txrow input {
+  width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1.4px solid #cbd5e1; border-radius: 10px;
+  font-family: inherit; font-size: 14px; font-weight: 700; color: #0f172a; background: #fff;
+}
+.rkd-f textarea { resize: vertical; min-height: 46px; line-height: 1.45; }
+.rkd-f input:focus, .rkd-f textarea:focus, .rkd-txrow input:focus { outline: none; border-color: #0ea5e9; box-shadow: 0 0 0 3px rgba(14, 165, 233, .16); }
+.rkd-search { display: flex; gap: 6px; margin: 6px 0; }
+.rkd-search input {
+  flex: 1 1 auto; min-width: 0; padding: 9px 10px; border: 1.4px solid #cbd5e1; border-radius: 10px;
+  font-family: inherit; font-size: 14px; font-weight: 700; color: #0f172a;
+}
+.rkd-search .rkd-btn { flex: 0 0 auto; padding: 9px 11px; font-size: 11.5px; }
+.rkd-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.rkd-empty { font-size: 11.5px; font-weight: 700; color: #94a3b8; padding: 14px 4px; text-align: center; }
+.rkd-row { display: flex; gap: 9px; padding: 8px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fbfdff; }
+.rkd-th { flex: 0 0 auto; width: 46px; height: 60px; border-radius: 7px; object-fit: cover; background: #e2e8f0; border: 1px solid #cbd5e1; }
+.rkd-th.no { display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 900; color: #64748b; text-align: center; }
+.rkd-rtx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rkd-rtx b { font-size: 12px; font-weight: 900; color: #0f172a; letter-spacing: -.3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rkd-rtx > span { font-size: 10.5px; font-weight: 700; color: #64748b; }
+.rkd-racts { display: flex; gap: 4px; margin-top: 3px; flex-wrap: wrap; }
+.rkd-racts button, .rkd-racts a {
+  border: 1px solid rgba(2, 132, 199, .3); border-radius: 8px; background: #fff; color: #0369a1;
+  font-family: inherit; font-size: 10.5px; font-weight: 900; padding: 4px 8px; cursor: pointer; text-decoration: none;
+}
+.rkd-racts button:active, .rkd-racts a:active { transform: scale(.96); }
+.rkd-sub2 { font-size: 11px; font-weight: 900; color: #0c4a6e; margin: 8px 0 2px; }
+.rkd-taxgrid { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.rkd-txf { display: flex; flex-direction: column; gap: 2px; }
+.rkd-txf label { font-size: 10.5px; font-weight: 900; color: #475569; letter-spacing: -.2px; }
+.rkd-txrow { display: flex; gap: 5px; align-items: stretch; }
+.rkd-txrow input { flex: 1 1 auto; min-width: 0; }
+.rkd-cp {
+  flex: 0 0 auto; border: 1px solid rgba(2, 132, 199, .35); border-radius: 9px; background: #eff6ff; color: #0369a1;
+  font-family: inherit; font-size: 11px; font-weight: 900; padding: 0 10px; cursor: pointer;
+}
+.rkd-cp:active { transform: scale(.96); }
+.rkd-txsum {
+  display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border-radius: 11px; margin: 8px 0 4px;
+  background-image: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 1px solid #86efac;
+}
+.rkd-txsum b { font-size: 13px; font-weight: 900; color: #14532d; letter-spacing: -.3px; }
+.rkd-txsum span { font-size: 11px; font-weight: 800; color: #166534; }
+/* 레이더 지도 — 비구름이 눈에 띄게 바닥지도를 어둡게(타일은 OSM, 그림만 반전) */
+#vt-drv-radar .leaflet-drvbase-pane { filter: invert(1) hue-rotate(180deg) brightness(.94) contrast(.9); }
+@media (prefers-reduced-motion: no-preference) { #vt-drv-radar .leaflet-tile { will-change: auto; } }
+.rkd-notice {
+  position: fixed; left: 10px; right: 10px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 340; display: flex; align-items: flex-start; gap: 8px; padding: 12px 13px;
+  border-radius: 14px; background-image: linear-gradient(135deg, #0c4a6e, #0b3a53); color: #e0f2fe;
+  box-shadow: 0 10px 28px rgba(2, 20, 40, .42); max-width: 560px; margin: 0 auto;
+  opacity: 0; transform: translateY(10px);
+}
+.rkd-notice[hidden] { display: none !important; }
+.rkd-notice.on { animation: rkdNoticeIn .3s ease-out both; }
+@keyframes rkdNoticeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rkd-notice.on { animation: none !important; opacity: 1; transform: none; } }
+.rkd-n-ico {
+  flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; background: #fbbf24; color: #0c4a6e;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900;
+}
+.rkd-n-tx { flex: 1 1 auto; font-size: 11.5px; font-weight: 800; line-height: 1.5; word-break: keep-all; }
+.rkd-n-go {
+  flex: 0 0 auto; border: 1px solid rgba(224, 242, 254, .5); border-radius: 9px; background: rgba(255, 255, 255, .14);
+  color: #e0f2fe; font-family: inherit; font-size: 10.5px; font-weight: 900; padding: 6px 9px; cursor: pointer;
+}
+.rkd-n-x {
+  flex: 0 0 auto; border: none; background: transparent; color: #bae6fd; font-family: inherit;
+  font-size: 16px; font-weight: 900; line-height: 1; cursor: pointer; padding: 0 2px;
+}
+@media (max-width: 380px) {
+  .rkd-btn { font-size: 11.5px; padding: 10px 7px; }
+  .rkd-tabs button { font-size: 10.5px; padding: 6px 8px; }
+}
+</style>
+<script id="rk-v603-script">
+/* ══ v603 — 만능 문서 만들기 · 세금계산서 발행 도우미 · 명함 찍어 연락처 저장 · 한계 안내 ════
+   (#90169·#90174 · #90286·#90291·#90303·#90308 · #90317 · #90337 · #86883~#86927)
+   · 일반 고객·타사 기사도 쓴다. 관리자(4984) 장부·회원결재·계좌 정보는 이 창에서 읽지도, 보여 주지도 않는다.
+   · 표준요금계산서·구난동의서는 앱의 기존 서류 창을 그대로 열어 PNG·갤러리 저장까지 쓴다.
+   · 사고·출동 확인서는 이 창에서 만들고 PNG·공유 링크·내 서류 보관까지 한 번에 한다.
+   · 홈택스 최종 전송·폰 주소록 저장처럼 앱이 끝낼 수 없는 지점은 자막과 음성 두 가지로 정확히 알린다. */
+(function () {
+  'use strict';
+
+  var API = 'https://rekka-ai-proxy.mokis6440.workers.dev';
+  var FLEET = 'https://rekka-fleet.mokis6440.workers.dev';
+  var LS_BOX = 'rk_docbox_v1';
+  var LS_OWN = 'rk_doc_owner_v1';
+  var LS_TAX = 'rk_taxme_v1';
+  var LS_CARDS = 'rk_cards_v1';
+
+  /* ── 작은 도구 ──────────────────────────────────────────────────────── */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function digits(s) { return String(s == null ? '' : s).replace(/[^0-9+]/g, ''); }
+  function toast(t) { try { if (typeof setToast === 'function') setToast(t); } catch (e) {} }
+  function won(n) { try { return Math.round(Number(n) || 0).toLocaleString('ko-KR') + '원'; } catch (e) { return String(n) + '원'; } }
+  function pad2(n) { n = Number(n) || 0; return (n < 10 ? '0' : '') + n; }
+  function stamp() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function dayStamp() { var d = new Date(); return '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); }
+  function rndId(n) {
+    var s = '', h = 'abcdefghijkmnpqrstuvwxyz23456789', i;
+    for (i = 0; i < n; i++) s += h.charAt(Math.floor(Math.random() * h.length));
+    return s;
+  }
+  function sub(t) { try { if (window.rkVsSub) window.rkVsSub('[ai] ' + t); } catch (e) {} }
+  function speak(t) {
+    try { if (typeof rkPendSay === 'function') rkPendSay(String(t).replace(/\n+/g, ' ')); else if (typeof say === 'function') say(String(t).replace(/\n+/g, ' ')); } catch (e) {}
+  }
+  function sayAll(t, opts) {
+    opts = opts || {};
+    sub(t);
+    if (opts.bub !== false) {
+      try {
+        if (typeof addBub === 'function') {
+          if (opts.enter !== false && typeof enterChat === 'function') enterChat();
+          addBub('ai', t);
+        }
+      } catch (e) {}
+    }
+    speak(t);
+  }
+  function copyText2(txt, cb) {
+    try {
+      if (typeof copyText === 'function') { copyText(txt, function (ok) { try { if (cb) cb(!!ok); } catch (e) {} }); return; }
+    } catch (e) {}
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.cssText = 'position:fixed;left:-9999px;top:0;';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy');
+      ta.parentNode.removeChild(ta);
+      toast(ok ? '복사했습니다.' : '길게 눌러 복사해 주세요.');
+      if (cb) cb(ok);
+    } catch (e2) { if (cb) cb(false); }
+  }
+
+  /* ── 앱이 끝낼 수 없는 지점 안내 (#90317) — 자막 + 음성 두 가지 ──────── */
+  function limitNotice(reason, step, opts) {
+    opts = opts || {};
+    var r = String(reason || '보안·본인인증 정책');
+    var s = String(step || '남은 한 단계');
+    var txt = '여기까지 준비했습니다. [이유: ' + r + '] 때문에 직접 자동 완료할 수 없으니, 열린 화면에서 [' + s + ']만 별도로 진행해 주세요.';
+    banner(txt, opts.action, opts.fn, opts.ms);
+    sayAll(txt, { enter: opts.enter === true });
+    return txt;
+  }
+  function banner(txt, action, fn, ms) {
+    var d = $('rkd-notice');
+    if (!d) {
+      d = document.createElement('div');
+      d.id = 'rkd-notice';
+      d.className = 'rkd-notice';
+      d.setAttribute('role', 'status');
+      document.body.appendChild(d);
+    }
+    d.innerHTML = '<span class="rkd-n-ico" aria-hidden="true">!</span><span class="rkd-n-tx">' + esc(txt) + '</span>'
+      + (action ? '<button type="button" class="rkd-n-go" id="rkd-notice-go">' + esc(action) + '</button>' : '')
+      + '<button type="button" class="rkd-n-x" id="rkd-notice-x" aria-label="안내 닫기">×</button>';
+    d.hidden = false;
+    d.classList.remove('on');
+    void d.offsetWidth;
+    d.classList.add('on');
+    var x = $('rkd-notice-x');
+    if (x) x.addEventListener('click', function () { d.hidden = true; });
+    var go = $('rkd-notice-go');
+    if (go && fn) go.addEventListener('click', function () { try { fn(); } catch (e) {} d.hidden = true; });
+    try { clearTimeout(d._t); } catch (e1) {}
+    d._t = setTimeout(function () { d.hidden = true; }, ms || 14000);
+  }
+
+  /* ── 시트 열고 닫기 ─────────────────────────────────────────────────── */
+  var curSheet = '';
+  function sheetOpen(id) {
+    var d = $(id);
+    if (!d) return false;
+    try { rkCloseOtherSheets ? rkCloseOtherSheets(id) : null; } catch (e) {}
+    d.hidden = false;
+    curSheet = id;
+    try { document.body.classList.add('rkd-open'); } catch (e1) {}
+    return true;
+  }
+  function sheetClose(id) {
+    var d = $(id || curSheet);
+    if (d) d.hidden = true;
+    if (!id || id === curSheet) curSheet = '';
+    try {
+      if (!document.querySelector('.rkd-sheet:not([hidden])')) document.body.classList.remove('rkd-open');
+    } catch (e) {}
+  }
+
+  /* ── 내 서류 보관함(누구나 · 비회원 로컬 · 가입자는 서버에도) ─────────── */
+  function owner() {
+    try {
+      var v = localStorage.getItem(LS_OWN) || '';
+      if (!/^[a-z0-9]{10,24}$/.test(v)) { v = rndId(16); localStorage.setItem(LS_OWN, v); }
+      return v;
+    } catch (e) { return ''; }
+  }
+  function boxLoad() {
+    try { var a = JSON.parse(localStorage.getItem(LS_BOX) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function boxStore(a) {
+    try { localStorage.setItem(LS_BOX, JSON.stringify(a)); return true; }
+    catch (e) {
+      /* 저장 공간이 찼다 — 오래된 문서의 그림부터 버리고 다시 */
+      try {
+        for (var i = a.length - 1; i >= 2; i--) { delete a[i].png; }
+        localStorage.setItem(LS_BOX, JSON.stringify(a));
+        return true;
+      } catch (e2) { return false; }
+    }
+  }
+  function boxAdd(rec) {
+    var a = boxLoad();
+    a.unshift(rec);
+    if (a.length > 40) a = a.slice(0, 40);
+    /* 그림은 최근 6건만 남긴다(폰 저장 공간 보호) */
+    for (var i = 6; i < a.length; i++) { if (a[i].png) delete a[i].png; }
+    boxStore(a);
+    serverSave(rec);
+    return rec;
+  }
+  function serverSave(rec) {
+    var o = owner();
+    if (!o) return;
+    var slim = { id: rec.id, type: rec.type, at: rec.at, plate: rec.plate || '', name: rec.name || '',
+                 title: rec.title || '', total: rec.total || 0, thumb: rec.thumb || '', f: rec.f || null };
+    try {
+      fetch(FLEET + '/api/docbox/save', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ owner: o, rec: slim })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.ok) {
+          var a = boxLoad();
+          for (var i = 0; i < a.length; i++) if (a[i].id === rec.id) { a[i].synced = 1; }
+          boxStore(a);
+        }
+      })['catch'](function () {});
+    } catch (e) {}
+  }
+  function boxDel(id) {
+    var a = boxLoad().filter(function (x) { return x.id !== id; });
+    boxStore(a);
+    try {
+      fetch(FLEET + '/api/docbox/del', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ owner: owner(), id: id })
+      })['catch'](function () {});
+    } catch (e) {}
+  }
+
+  /* ── 사진 줄이기 · dataURL ─────────────────────────────────────────── */
+  function fileShrink(file, max, cb) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var sc = Math.min(1, (max || 1400) / Math.max(img.width || 1, img.height || 1));
+          var cv = document.createElement('canvas');
+          cv.width = Math.max(8, Math.round((img.width || 1) * sc));
+          cv.height = Math.max(8, Math.round((img.height || 1) * sc));
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          cb(cv.toDataURL('image/jpeg', 0.86));
+        } catch (e) { cb(String(fr.result || '')); }
+      };
+      img.onerror = function () { cb(String(fr.result || '')); };
+      img.src = String(fr.result || '');
+    };
+    fr.onerror = function () { cb(''); };
+    try { fr.readAsDataURL(file); } catch (e) { cb(''); }
+  }
+  function dataUrlToBlob(u) {
+    var parts = String(u || '').split(',');
+    if (parts.length < 2) return null;
+    var mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/png';
+    var bin = atob(parts[1]);
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+
+  /* ══ ① 만능 문서 만들기 ═════════════════════════════════════════════ */
+  function docShell() {
+    if ($('rkd-doc')) return;
+    var d = document.createElement('div');
+    d.className = 'rkd-sheet';
+    d.id = 'rkd-doc';
+    d.hidden = true;
+    d.setAttribute('role', 'dialog');
+    d.setAttribute('aria-modal', 'true');
+    d.setAttribute('aria-label', '만능 문서 만들기');
+    d.innerHTML = '<div class="rkd-card">'
+      + '<div class="rkd-grip" aria-hidden="true"></div>'
+      + '<div class="rkd-hd"><b>만능 문서 만들기</b><span>일반 고객·타사 기사도 그대로 — 관리자 장부는 잠김</span>'
+      + '<button type="button" class="rkd-x" data-x="rkd-doc" aria-label="문서 창 닫기">×</button></div>'
+      + '<div class="rkd-tabs" id="rkd-doc-tabs">'
+      + '<button type="button" data-dt="calc">표준요금계산서</button>'
+      + '<button type="button" data-dt="consent">구난동의서</button>'
+      + '<button type="button" data-dt="check">사고·출동 확인서</button>'
+      + '<button type="button" data-dt="box">내 서류</button>'
+      + '</div>'
+      + '<div class="rkd-body" id="rkd-doc-body"></div>'
+      + '</div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (ev) { if (ev.target === d) sheetClose('rkd-doc'); });
+    d.querySelectorAll('[data-x]').forEach(function (b) {
+      b.addEventListener('click', function () { sheetClose(b.getAttribute('data-x')); });
+    });
+    d.querySelectorAll('[data-dt]').forEach(function (b) {
+      b.addEventListener('click', function () { docTab(b.getAttribute('data-dt')); });
+    });
+  }
+
+  function docTab(t) {
+    docShell();
+    var box = $('rkd-doc-body');
+    if (!box) return;
+    var tabs = $('rkd-doc-tabs');
+    if (tabs) {
+      tabs.querySelectorAll('[data-dt]').forEach(function (b) {
+        var on = b.getAttribute('data-dt') === t;
+        b.setAttribute('data-on', on ? '1' : '0');
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+    if (t === 'consent') return docConsentPaint(box);
+    if (t === 'check') return docCheckPaint(box);
+    if (t === 'box') return docBoxPaint(box);
+    return docCalcPaint(box);
+  }
+
+  function docIntro(kind) {
+    var M = {
+      calc: { t: '표준요금계산서', s: '국토교통부 구난형 특수자동차 운임·요금표 그대로. 말로·타자로 채우고 사진으로도 채웁니다.' },
+      consent: { t: '구난동의서', s: '차주 서명·음성 동의까지 그 자리에서 받습니다. 현장에서 바로 PNG로 남깁니다.' },
+      check: { t: '범용 사고·출동 확인서', s: '견인차가 아니어도 씁니다. 사고·고장·출동 내용을 적고 서명란까지 한 장으로 만듭니다.' }
+    }[kind] || {};
+    return '<div class="rkd-intro"><b>' + esc(M.t) + '</b><span>' + esc(M.s) + '</span></div>';
+  }
+
+  function docCalcPaint(box) {
+    box.innerHTML = docIntro('calc')
+      + '<div class="rkd-btns">'
+      + '<button type="button" class="rkd-btn" data-a="calc-open">표준요금계산서 작성</button>'
+      + '<button type="button" class="rkd-btn ghost" data-a="calc-img">이미지로 바로 만들기</button>'
+      + '</div>'
+      + '<div class="rkd-btns">'
+      + '<button type="button" class="rkd-btn teal" data-a="calc-save">만들어서 내 서류에 남기기</button>'
+      + '</div>'
+      + '<p class="rkd-note">작성한 계산서는 <b>PNG 이미지</b>로 만들어 폰 사진첩에 저장하거나 카톡·문자로 보냅니다. '
+      + '비회원도 이 폰에 보관되고, 가입자는 서버에도 남아 다른 폰에서 <b>내 서류 코드</b>로 조회할 수 있습니다.</p>';
+    box.querySelectorAll('[data-a]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var a = b.getAttribute('data-a');
+        if (a === 'calc-open') { sheetClose('rkd-doc'); try { openCalculator(); } catch (e) { toast('계산서 창을 열지 못했습니다.'); } }
+        else if (a === 'calc-img') { sheetClose('rkd-doc'); try { docImgRun('calc'); } catch (e) { toast('계산서 창을 열지 못했습니다.'); } }
+        else if (a === 'calc-save') { saveCalcDoc(); }
+      });
+    });
+  }
+
+  function docConsentPaint(box) {
+    box.innerHTML = docIntro('consent')
+      + '<div class="rkd-btns">'
+      + '<button type="button" class="rkd-btn" data-a="consent-open">구난동의서 작성</button>'
+      + '<button type="button" class="rkd-btn ghost" data-a="consent-img">이미지로 바로 만들기</button>'
+      + '</div>'
+      + '<div class="rkd-btns">'
+      + '<button type="button" class="rkd-btn teal" data-a="consent-save">만들어서 내 서류에 남기기</button>'
+      + '</div>'
+      + '<p class="rkd-note">차주 서명(손가락) 또는 음성 동의를 받은 뒤 이미지로 만듭니다. '
+      + '동의서는 분쟁 때 바로 꺼내 보실 수 있게 <b>내 서류</b>에 차량번호로 남겨 두세요.</p>';
+    box.querySelectorAll('[data-a]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var a = b.getAttribute('data-a');
+        if (a === 'consent-open') { sheetClose('rkd-doc'); try { openConsent(); } catch (e) { toast('동의서 창을 열지 못했습니다.'); } }
+        else if (a === 'consent-img') { sheetClose('rkd-doc'); try { docImgRun('consent'); } catch (e) {} }
+        else if (a === 'consent-save') { saveConsentDoc(); }
+      });
+    });
+  }
+
+  /* ── 사고·출동 확인서 ─────────────────────────────────────────────── */
+  var CHK_FIELDS = [
+    ['date', '사고 일시(날짜)', 'date'],
+    ['time', '시각', 'time'],
+    ['place', '사고·출동 장소', 'text'],
+    ['plate', '차량번호', 'text'],
+    ['car', '차종(톤수)', 'text'],
+    ['driver', '차주·운전자 성명', 'text'],
+    ['tel', '연락처', 'tel'],
+    ['acc', '사고·고장 내용', 'area'],
+    ['work', '출동·작업 내용', 'area'],
+    ['damage', '파손 부위', 'text'],
+    ['other', '상대 차량·피해', 'text'],
+    ['result', '처리 결과', 'text'],
+    ['issuer', '발급자(상호·기사명)', 'text'],
+    ['issuerTel', '발급자 연락처', 'tel'],
+    ['memo', '비고', 'area']
+  ];
+  var chkPhoto = '';
+
+  function docCheckPaint(box) {
+    var now = new Date();
+    var defDate = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+    var defTime = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    var h = docIntro('check')
+      + '<div class="rkd-gal">'
+      + '<button type="button" class="rkd-btn" data-a="photo-cam">명함·현장 사진 찍기</button>'
+      + '<button type="button" class="rkd-btn ghost" data-a="photo-gal">갤러리에서 고르기</button>'
+      + '</div>'
+      + '<input type="file" id="rkd-chk-cam" accept="image/*" capture="environment" style="display:none">'
+      + '<input type="file" id="rkd-chk-gal" accept="image/*" style="display:none">'
+      + '<p class="rkd-note" id="rkd-chk-photo-note">사진은 보안상 화면 버튼으로 한 번 눌러 고릅니다. 고른 사진은 레키가 읽어 빈 칸을 채웁니다.</p>'
+      + '<div class="rkd-form">';
+    for (var i = 0; i < CHK_FIELDS.length; i++) {
+      var f = CHK_FIELDS[i], id = 'rkd-chk-' + f[0], v = '';
+      if (f[0] === 'date') v = defDate;
+      if (f[0] === 'time') v = defTime;
+      h += '<label class="rkd-f" for="' + id + '"><span>' + esc(f[1]) + '</span>'
+        + (f[2] === 'area'
+          ? '<textarea id="' + id + '" rows="2" placeholder="' + esc(f[1]) + '"></textarea>'
+          : '<input id="' + id + '" type="' + (f[2] === 'date' ? 'date' : (f[2] === 'time' ? 'time' : (f[2] === 'tel' ? 'tel' : 'text'))) + '" value="' + esc(v) + '" placeholder="' + esc(f[1]) + '">')
+        + '</label>';
+    }
+    h += '</div>'
+      + '<div class="rkd-btns">'
+      + '<button type="button" class="rkd-btn" data-a="chk-make">이미지로 만들기(PNG)</button>'
+      + '</div>'
+      + '<div class="rkd-btns">'
+      + '<button type="button" class="rkd-btn teal" data-a="chk-save">내 서류에 저장</button>'
+      + '<button type="button" class="rkd-btn ghost" data-a="chk-link">공유 링크</button>'
+      + '</div>'
+      + '<p class="rkd-note">위 내용은 현장에서 확인한 사실과 같습니다 — 서명란은 종이에 출력하거나 화면에서 손가락으로 받으세요.</p>';
+    box.innerHTML = h;
+    var cam = $('rkd-chk-cam'), gal = $('rkd-chk-gal');
+    box.querySelectorAll('[data-a]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var a = b.getAttribute('data-a');
+        if (a === 'photo-cam') { try { cam.value = ''; cam.click(); } catch (e0) {} }
+        else if (a === 'photo-gal') { try { gal.value = ''; gal.click(); } catch (e1) {} }
+        else if (a === 'chk-make') { chkMake(true, false); }
+        else if (a === 'chk-save') { chkMake(true, true); }
+        else if (a === 'chk-link') { chkLink(); }
+      });
+    });
+    if (cam) cam.addEventListener('change', function () { chkPhotoPick(this); });
+    if (gal) gal.addEventListener('change', function () { chkPhotoPick(this); });
+  }
+
+  function chkPhotoPick(input) {
+    var f = null;
+    try { f = (input.files || [])[0]; } catch (e) { f = null; }
+    if (!f) return;
+    var note = $('rkd-chk-photo-note');
+    if (note) note.textContent = '사진을 읽는 중입니다…';
+    fileShrink(f, 1400, function (u) {
+      chkPhoto = u;
+      if (!u) { if (note) note.textContent = '사진을 읽지 못했습니다. 직접 적어 주세요.'; return; }
+      fetch(API + '/api/vision', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+        body: JSON.stringify({
+          image: u, mode: 'ask', appMode: 'life',
+          q: '이 사진은 렉카(긴급출동)·사고 현장 사진입니다. 차량번호, 차종(톤수), 촬영 일시, 장소, 사고·고장 내용, 작업 내용, 파손 부위를 찾아 주세요. '
+            + '답은 아래 형식으로만, 각 줄에 하나씩 주세요.\n차량번호: ...\n차종: ...\n일시: ...\n장소: ...\n사고: ...\n작업: ...\n파손: ...'
+        })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        var ans = (j && j.ok && j.result) ? String(j.result.answer || '') : '';
+        if (!ans) { if (note) note.textContent = '사진을 읽지 못했습니다. 직접 적어 주세요.'; return; }
+        var got = {}, hit = [];
+        ans.replace(/(차량번호|차종|일시|장소|사고|작업|파손)\s*[:：]\s*([^\n]+)/g, function (m0, k, v) { got[k] = String(v).trim(); return m0; });
+        function put(id, v) {
+          var e = $(id);
+          if (!e || !v) return;
+          if (String(e.value || '').trim()) return;
+          e.value = v; hit.push(id);
+        }
+        put('rkd-chk-plate', got['차량번호']);
+        put('rkd-chk-car', got['차종']);
+        put('rkd-chk-place', got['장소']);
+        put('rkd-chk-acc', got['사고']);
+        put('rkd-chk-work', got['작업']);
+        put('rkd-chk-damage', got['파손']);
+        if (got['일시']) {
+          var dm = got['일시'].match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+          if (dm) { var de = $('rkd-chk-date'); if (de) de.value = dm[1] + '-' + pad2(dm[2]) + '-' + pad2(dm[3]); }
+          var tm = got['일시'].match(/(\d{1,2}):(\d{2})/);
+          if (tm) { var te = $('rkd-chk-time'); if (te) te.value = pad2(tm[1]) + ':' + tm[2]; }
+        }
+        if (note) note.textContent = hit.length ? '사진에서 ' + hit.length + '칸을 채웠습니다 — 확인하고 고쳐 주세요.' : '사진에서 확실한 값을 찾지 못했습니다. 직접 적어 주세요.';
+      })['catch'](function () {
+        if (note) note.textContent = '사진 판독은 인터넷이 필요합니다. 직접 적어 주세요.';
+      });
+    });
+  }
+
+  function chkFields() {
+    var o = {}, i, f, e;
+    for (i = 0; i < CHK_FIELDS.length; i++) {
+      f = CHK_FIELDS[i]; e = $('rkd-chk-' + f[0]);
+      o[f[0]] = e ? String(e.value || '').trim() : '';
+    }
+    return o;
+  }
+  function chkAny(f) {
+    var k;
+    for (k in f) if (Object.prototype.hasOwnProperty.call(f, k) && f[k] && k !== 'date' && k !== 'time') return true;
+    return false;
+  }
+
+  function wrapLines(ctx, text, maxW) {
+    var out = [], s = String(text == null ? '' : text).replace(/\r/g, '');
+    var paras = s.split('\n'), i, j, line = '', words, w;
+    for (i = 0; i < paras.length; i++) {
+      if (!paras[i]) { out.push(''); continue; }
+      words = paras[i].split(/\s+/);
+      line = '';
+      for (j = 0; j < words.length; j++) {
+        w = line ? (line + ' ' + words[j]) : words[j];
+        if (ctx.measureText(w).width > maxW && line) { out.push(line); line = words[j]; }
+        else line = w;
+        while (ctx.measureText(line).width > maxW && line.length > 1) {
+          /* 한 단어가 너무 길면 글자로 자른다 */
+          var cut = line.length - 1;
+          while (cut > 1 && ctx.measureText(line.slice(0, cut)).width > maxW) cut--;
+          out.push(line.slice(0, cut)); line = line.slice(cut);
+        }
+      }
+      if (line) out.push(line);
+    }
+    return out.length ? out : [''];
+  }
+
+  function chkCanvas(f) {
+    var FT = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+    var W = 1240, H = 1754, P = 88;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var x = cv.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#0c4a6e'; x.fillRect(0, 0, W, 16);
+    x.textAlign = 'center';
+    x.fillStyle = '#0f172a'; x.font = '900 52px ' + FT;
+    x.fillText('사고 · 출동 확인서', W / 2, 144);
+    x.fillStyle = '#64748b'; x.font = '700 22px ' + FT;
+    x.fillText('렉카연대 24시 앱 표준 양식 · 현장 확인용', W / 2, 186);
+    x.textAlign = 'left';
+    x.strokeStyle = '#0f172a'; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(P, 214); x.lineTo(W - P, 214); x.stroke();
+    x.font = '700 20px ' + FT; x.fillStyle = '#64748b';
+    x.fillText('확인서 번호  RK-' + dayStamp() + '-' + (f.plate || '0000').replace(/\s/g, ''), P, 254);
+    x.textAlign = 'right';
+    x.fillText('작성 ' + stamp(), W - P, 254);
+    x.textAlign = 'left';
+
+    var y = 286, LH = 30, AW = W - P * 2;
+    /* 기본 정보 표 */
+    var rows = [
+      ['사고 일시', (f.date || '') + ' ' + (f.time || ''), '장소', f.place || ''],
+      ['차량번호', f.plate || '', '차종(톤수)', f.car || ''],
+      ['차주·운전자', f.driver || '', '연락처', f.tel || ''],
+      ['발급자', f.issuer || '', '연락처', f.issuerTel || '']
+    ];
+    var colK = 150, colV = (AW - colK * 2) / 2;
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i], hh = 56;
+      x.fillStyle = '#f1f5f9'; x.fillRect(P, y, AW, hh);
+      x.strokeStyle = '#cbd5e1'; x.lineWidth = 1;
+      x.strokeRect(P, y, AW, hh);
+      x.beginPath(); x.moveTo(P + colK, y); x.lineTo(P + colK, y + hh); x.stroke();
+      x.beginPath(); x.moveTo(P + colK + colV, y); x.lineTo(P + colK + colV, y + hh); x.stroke();
+      x.beginPath(); x.moveTo(P + colK + colV + colK, y); x.lineTo(P + colK + colV + colK, y + hh); x.stroke();
+      x.font = '700 19px ' + FT; x.fillStyle = '#64748b';
+      x.fillText(r[0], P + 14, y + 35);
+      x.fillText(r[2], P + colK + colV + 14, y + 35);
+      x.font = '900 22px ' + FT; x.fillStyle = '#0f172a';
+      x.fillText(String(r[1] || '—').slice(0, 34), P + colK + 12, y + 36);
+      x.fillText(String(r[3] || '—').slice(0, 34), P + colK + colV + colK + 12, y + 36);
+      y += hh;
+    }
+    y += 26;
+
+    /* 본문 항목 */
+    var secs = [
+      ['사고·고장 내용', f.acc],
+      ['출동·작업 내용', f.work],
+      ['파손 부위', f.damage],
+      ['상대 차량·피해', f.other],
+      ['처리 결과', f.result],
+      ['비고', f.memo]
+    ];
+    for (var s = 0; s < secs.length; s++) {
+      var body = String(secs[s][1] || '').trim();
+      if (!body && s > 2) continue;
+      x.font = '900 23px ' + FT; x.fillStyle = '#0c4a6e';
+      x.fillText(secs[s][0], P, y + 24);
+      y += 38;
+      x.font = '700 22px ' + FT; x.fillStyle = '#1f2937';
+      var lines = wrapLines(x, body || '—', AW - 24);
+      if (lines.length > 7) lines = lines.slice(0, 7);
+      var bh = Math.max(56, lines.length * LH + 26);
+      x.strokeStyle = '#cbd5e1'; x.lineWidth = 1.4;
+      x.strokeRect(P, y, AW, bh);
+      for (var li = 0; li < lines.length; li++) {
+        x.fillText(lines[li], P + 14, y + 34 + li * LH);
+      }
+      y += bh + 22;
+    }
+
+    /* 확인·서명 */
+    y += 6;
+    x.font = '700 21px ' + FT; x.fillStyle = '#334155';
+    x.fillText('위 내용은 현장에서 확인한 사실과 같습니다.', P, y + 26);
+    y += 52;
+    var boxW = (AW - 30) / 2, boxH = 150;
+    var names = ['차주·운전자 서명', '발급자(기사) 서명'];
+    for (var b2 = 0; b2 < 2; b2++) {
+      var bx = P + b2 * (boxW + 30);
+      x.strokeStyle = '#94a3b8'; x.lineWidth = 1.4;
+      x.strokeRect(bx, y, boxW, boxH);
+      x.font = '700 18px ' + FT; x.fillStyle = '#94a3b8';
+      x.fillText(names[b2], bx + 14, y + 28);
+      x.font = '700 16px ' + FT;
+      x.fillText('(서명 또는 인)', bx + 14, y + boxH - 16);
+    }
+    y += boxH + 28;
+    x.font = '700 17px ' + FT; x.fillStyle = '#94a3b8';
+    x.fillText('이 문서는 현장 확인용이며, 법적 효력은 당사자 서명으로 발생합니다.', P, y + 20);
+    x.fillText('만든 곳 — 렉카연대 24시 앱 · 1599-4984', P, y + 46);
+    x.fillStyle = '#0c4a6e'; x.fillRect(0, H - 16, W, 16);
+    return cv;
+  }
+
+  function thumbOf(cv) {
+    try {
+      var t = document.createElement('canvas');
+      var sc = 380 / Math.max(1, cv.width);
+      t.width = Math.round(cv.width * sc); t.height = Math.round(cv.height * sc);
+      t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height);
+      return t.toDataURL('image/jpeg', 0.62);
+    } catch (e) { return ''; }
+  }
+
+  function packOf(cv, name) {
+    var url = cv.toDataURL('image/png');
+    var blob = dataUrlToBlob(url);
+    try {
+      if (typeof quoteImgState !== 'undefined' || true) window.quoteImgState = { src: url, name: name, blob: blob };
+    } catch (e) {}
+    return { url: url, blob: blob, name: name };
+  }
+
+  function chkMake(preview, saveRec) {
+    var f = chkFields();
+    if (!chkAny(f)) { toast('차량번호나 사고·작업 내용을 먼저 적어 주세요.'); return null; }
+    var cv = chkCanvas(f);
+    var name = '사고출동확인서_' + (f.plate || '현장').replace(/\s/g, '') + '_' + dayStamp() + '.png';
+    var pack = packOf(cv, name);
+    var rec = {
+      id: rndId(12), type: 'check', at: Date.now(), atText: stamp(),
+      plate: f.plate || '', name: f.driver || f.issuer || '', title: '사고·출동 확인서',
+      f: f, thumb: thumbOf(cv), png: pack.url
+    };
+    if (saveRec) {
+      boxAdd(rec);
+      toast('내 서류에 저장했습니다 — 차량번호로 다시 찾을 수 있습니다.');
+      sayAll('확인서를 만들었습니다. 이미지는 폰 사진첩에 저장하거나, 공유 링크로 상대방에게 바로 보낼 수 있습니다.', { bub: false });
+    }
+    if (preview) {
+      try {
+        quoteImgOpen(pack.url, '아래 [내 폰에 저장]으로 사진첩에 담고, [바로 공유]로 카톡·문자·메일로 보내세요.', '사고·출동 확인서');
+      } catch (e) { toast('이미지를 만들었습니다.'); }
+    }
+    return { rec: rec, pack: pack };
+  }
+
+  function chkLink() {
+    var made = chkMake(false, false);
+    if (!made) return;
+    makeLink(made.rec, [{ k: 'chk', u: made.pack.url }], function (url) {
+      var box = $('rkd-doc-body');
+      if (box && $('rkd-chk-linkline')) $('rkd-chk-linkline').remove();
+      banner('공유 링크를 만들었습니다 — 받은 사람은 앱 없이도 폰에서 바로 열어 볼 수 있습니다. ' + url, '링크 복사', function () {
+        copyText2(url, function () {});
+      }, 20000);
+    });
+  }
+
+  /* 공개 문서 링크 — 누구나 쓸 수 있는 저장(비밀 키 없이, 그림만) */
+  function makeLink(rec, imgs, cb) {
+    toast('공유 링크를 만드는 중입니다…');
+    try {
+      fetch(FLEET + '/api/doc/pub', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: (rec.title || '문서') + ' ' + (rec.plate || ''),
+          meta: { plate: rec.plate || '', at: rec.atText || '', type: rec.type || '' },
+          imgs: imgs
+        })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.ok && j.url) {
+          rec.url = j.url;
+          var a = boxLoad();
+          for (var i = 0; i < a.length; i++) if (a[i].id === rec.id) a[i].url = j.url;
+          boxStore(a);
+          if (cb) cb(j.url);
+        } else {
+          limitNotice('문서 보관 서버가 잠시 응답하지 않았습니다', '이미지를 사진첩에 저장해 상대방에게 보내기', { action: '' });
+        }
+      })['catch'](function () {
+        toast('지금은 링크를 만들지 못했습니다 — 이미지는 그대로 저장하실 수 있습니다.');
+      });
+    } catch (e) { toast('지금은 링크를 만들지 못했습니다.'); }
+  }
+
+  /* 계산서·동의서 → 내 서류에 남기기 */
+  function saveCalcDoc() {
+    var r = null;
+    try { r = calcData(); } catch (e) { r = null; }
+    if (!r) { toast('표준요금계산서를 먼저 열어 작성해 주세요.'); return; }
+    var cv = null;
+    try { cv = calcPngCanvas(); } catch (e2) { cv = null; }
+    if (!cv) { toast('계산서 그림을 만들지 못했습니다 — 계산서 창에서 [이미지로 저장]을 눌러 주세요.'); return; }
+    var nm = '표준요금계산서_' + (r.carNo || '') + '_' + dayStamp() + '.png';
+    var pack = packOf(cv, nm);
+    var rec = {
+      id: rndId(12), type: 'calc', at: Date.now(), atText: stamp(),
+      plate: r.carNo || '', name: '', title: '표준요금계산서', total: r.totalWithEq || r.total || 0,
+      f: { carModel: r.carModel, carNo: r.carNo, route: r.route, total: r.totalWithEq || r.total || 0, stamp: r.stamp },
+      thumb: thumbOf(cv), png: pack.url
+    };
+    boxAdd(rec);
+    toast('계산서를 내 서류에 저장했습니다.');
+    try { quoteImgOpen(pack.url, '내 폰에 저장하거나 바로 공유하세요. 내 서류에도 남겨 두었습니다.', '표준요금계산서'); } catch (e3) {}
+  }
+  function saveConsentDoc() {
+    var car = '', owner = '', place = '';
+    try {
+      car = String((cnVal && cnVal('cn-car')) || '');
+      owner = String((cnVal && cnVal('cn-owner')) || '');
+      place = String((cnVal && cnVal('cn-place')) || '');
+    } catch (e) {}
+    if (!car && !owner) { toast('구난동의서를 먼저 열어 차량번호·차주를 적어 주세요.'); return; }
+    var rec = {
+      id: rndId(12), type: 'consent', at: Date.now(), atText: stamp(),
+      plate: car, name: owner, title: '구난동의서',
+      f: { car: car, owner: owner, place: place, date: (cnVal && cnVal('cn-date')) || '', time: (cnVal && cnVal('cn-time')) || '' },
+      thumb: ''
+    };
+    boxAdd(rec);
+    toast('동의서를 내 서류에 저장했습니다 — 차량번호로 다시 찾을 수 있습니다.');
+    limitNotice('동의서 원본(서명)은 이 폰의 서류 창에 있습니다', '동의서 창에서 이미지 저장', { action: '동의서 열기', fn: function () { sheetClose('rkd-doc'); try { openConsent(); } catch (e) {} } });
+  }
+
+  /* ── 내 서류 ──────────────────────────────────────────────────────── */
+  function docBoxPaint(box) {
+    box.innerHTML = '<div class="rkd-intro"><b>내 서류</b><span>누구나 이 폰에 저장됩니다. 가입자는 <b>내 서류 코드</b>로 다른 폰에서도 조회합니다.</span></div>'
+      + '<div class="rkd-search"><input id="rkd-box-q" type="search" placeholder="차량번호·이름·날짜로 찾기" aria-label="내 서류 찾기" value="' + esc(window._rkdBoxQ || '') + '">'
+      + '<button type="button" class="rkd-btn" data-a="box-refresh">서버에서 받기</button></div>'
+      + '<p class="rkd-note">내 서류 코드 <b id="rkd-box-own">' + esc(owner() || '—') + '</b> — 다른 폰에서 이 코드로 조회하실 수 있습니다. 코드는 이 폰에만 있습니다.</p>'
+      + '<div class="rkd-list" id="rkd-box-list"></div>';
+    var q = $('rkd-box-q');
+    if (q) q.addEventListener('input', function () { boxListPaint(q.value); });
+    box.querySelectorAll('[data-a]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.getAttribute('data-a') === 'box-refresh') boxPull();
+      });
+    });
+    boxListPaint(window._rkdBoxQ || '');
+    try { window._rkdBoxQ = ''; } catch (e) {}
+  }
+
+  function boxMatch(rec, q) {
+    if (!q) return true;
+    var s = String(q).replace(/\s/g, '').toLowerCase();
+    var hay = String((rec.plate || '') + (rec.name || '') + (rec.title || '') + (rec.atText || '')).replace(/\s/g, '').toLowerCase();
+    return hay.indexOf(s) >= 0;
+  }
+
+  function boxListPaint(q) {
+    var box = $('rkd-box-list');
+    if (!box) return;
+    var a = boxLoad().filter(function (r) { return boxMatch(r, q); });
+    if (!a.length) {
+      box.innerHTML = '<p class="rkd-empty">' + (q ? '찾는 문서가 없습니다.' : '아직 저장한 문서가 없습니다 — 계산서·동의서·확인서를 만들면 여기에 쌓입니다.') + '</p>';
+      return;
+    }
+    var T = { calc: '표준요금계산서', consent: '구난동의서', check: '사고·출동 확인서' };
+    var h = '';
+    for (var i = 0; i < a.length; i++) {
+      var r = a[i];
+      h += '<div class="rkd-row" data-id="' + esc(r.id) + '">'
+        + (r.thumb ? '<img class="rkd-th" src="' + r.thumb + '" alt="">' : '<span class="rkd-th no" aria-hidden="true">문서</span>')
+        + '<div class="rkd-rtx"><b>' + esc(r.title || T[r.type] || '문서') + (r.plate ? ' · ' + esc(r.plate) : '') + '</b>'
+        + '<span>' + esc(r.atText || '') + (r.total ? ' · ' + won(r.total) : '') + (r.name ? ' · ' + esc(r.name) : '') + (r.synced ? ' · 서버 보관' : '') + '</span>'
+        + '<div class="rkd-racts">'
+        + '<button type="button" data-r="png">PNG</button>'
+        + '<button type="button" data-r="link">링크</button>'
+        + '<button type="button" data-r="del">지우기</button>'
+        + '</div></div></div>';
+    }
+    box.innerHTML = h;
+    box.querySelectorAll('[data-r]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var row = b.closest('.rkd-row');
+        var id = row ? row.getAttribute('data-id') : '';
+        var rec = null, all = boxLoad(), j;
+        for (j = 0; j < all.length; j++) if (all[j].id === id) rec = all[j];
+        if (!rec) return;
+        var act = b.getAttribute('data-r');
+        if (act === 'del') { boxDel(id); boxListPaint($('rkd-box-q') ? $('rkd-box-q').value : ''); toast('내 서류에서 지웠습니다.'); return; }
+        if (act === 'link') {
+          if (rec.url) { copyText2(rec.url, function () {}); banner('공유 링크를 복사했습니다 — 받은 사람은 앱 없이도 열어 볼 수 있습니다.'); return; }
+          if (rec.png) { makeLink(rec, [{ k: rec.type || 'doc', u: rec.png }], function (u) { copyText2(u, function () {}); banner('공유 링크를 만들어 복사했습니다 — ' + u); }); return; }
+          toast('이 문서는 그림이 이 폰에 없어 링크를 만들 수 없습니다. [PNG]로 다시 만들어 주세요.');
+          return;
+        }
+        if (act === 'png') {
+          if (rec.type === 'check' && rec.f) {
+            var cv = chkCanvas(rec.f);
+            var pack = packOf(cv, '사고출동확인서_' + (rec.plate || '') + '_' + dayStamp() + '.png');
+            try { quoteImgOpen(pack.url, '다시 만든 확인서입니다 — [내 폰에 저장]으로 사진첩에 담으세요.', '사고·출동 확인서'); } catch (e) {}
+            return;
+          }
+          if (rec.png) {
+            var blob2 = dataUrlToBlob(rec.png);
+            window.quoteImgState = { src: rec.png, name: (rec.title || '문서') + '_' + (rec.plate || '') + '.png', blob: blob2 };
+            try { quoteImgOpen(rec.png, '저장하거나 바로 공유하세요.', rec.title || '문서'); } catch (e2) { toast('그림을 열지 못했습니다.'); }
+            return;
+          }
+          toast('이 문서의 그림은 이 폰에 없습니다 — 서류 창에서 다시 만들어 주세요.');
+        }
+      });
+    });
+  }
+  function dataUrlToCanvas(u) {
+    var cv = document.createElement('canvas');
+    cv.width = 8; cv.height = 8;
+    return cv;
+  }
+
+  function boxPull() {
+    var o = owner();
+    if (!o) { toast('내 서류 코드를 만들지 못했습니다.'); return; }
+    toast('서버에서 내 서류를 받는 중입니다…');
+    try {
+      fetch(FLEET + '/api/docbox/list?owner=' + encodeURIComponent(o), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || !j.ok) { toast('서버에 보관된 서류를 받지 못했습니다.'); return; }
+          var items = j.items || [], local = boxLoad(), have = {}, i;
+          for (i = 0; i < local.length; i++) have[local[i].id] = 1;
+          var add = 0;
+          for (i = 0; i < items.length; i++) {
+            if (have[items[i].id]) continue;
+            var r = items[i];
+            r.synced = 1;
+            delete r.png;
+            local.push(r); add++;
+          }
+          if (add) { local.sort(function (a, b) { return (b.at || 0) - (a.at || 0); }); boxStore(local); }
+          boxListPaint($('rkd-box-q') ? $('rkd-box-q').value : '');
+          toast(add ? ('서버에서 ' + add + '건을 더 받았습니다.') : '서버에 새로 받을 문서가 없습니다.');
+        })['catch'](function () { toast('서버에 연결하지 못했습니다 — 이 폰에 있는 서류는 그대로 보입니다.'); });
+    } catch (e) {}
+  }
+
+  /* ══ ② 세금계산서 발행 도우미 ═══════════════════════════════════════ */
+  var TAX_FIELDS = [
+    ['s-name', '공급자 상호'],
+    ['s-biz', '공급자 사업자등록번호'],
+    ['s-ceo', '공급자 대표자'],
+    ['s-addr', '공급자 주소'],
+    ['s-email', '공급자 이메일'],
+    ['b-biz', '공급받는자 사업자등록번호'],
+    ['b-name', '공급받는자 상호'],
+    ['b-ceo', '공급받는자 대표자'],
+    ['b-email', '공급받는자 이메일'],
+    ['b-addr', '공급받는자 주소'],
+    ['t-date', '작성일자'],
+    ['t-item', '품목'],
+    ['t-qty', '수량'],
+    ['t-unit', '단가'],
+    ['t-amount', '공급가액'],
+    ['t-memo', '비고']
+  ];
+
+  function isAdmin() {
+    try { return String((typeof admKey === 'function' ? admKey() : '') || '') === '4984'; } catch (e) { return false; }
+  }
+  function myBiz() {
+    try { var b = bizLoad(); if (b && b.name) return b; } catch (e) {}
+    return null;
+  }
+  function taxDefaults() {
+    var d = {};
+    if (isAdmin()) {
+      d['s-name'] = '렉카연대 긴급출동 서비스';
+      d['s-biz'] = '348-12-03479';
+      d['s-ceo'] = '목인수';
+      d['s-addr'] = '경기도 안산시 상록구 정재로1길 14, 402호';
+    } else {
+      var b = myBiz();
+      if (b) {
+        d['s-name'] = b.name || '';
+        d['s-biz'] = b.no || '';
+        d['s-ceo'] = b.ceo || '';
+        d['s-addr'] = b.addr || '';
+        d['s-email'] = b.email || '';
+      }
+    }
+    var n = new Date();
+    d['t-date'] = n.getFullYear() + '-' + pad2(n.getMonth() + 1) + '-' + pad2(n.getDate());
+    return d;
+  }
+
+  function taxShell() {
+    if ($('rkd-tax')) return;
+    var d = document.createElement('div');
+    d.className = 'rkd-sheet';
+    d.id = 'rkd-tax';
+    d.hidden = true;
+    d.setAttribute('role', 'dialog');
+    d.setAttribute('aria-modal', 'true');
+    d.setAttribute('aria-label', '세금계산서 발행 도우미');
+    d.innerHTML = '<div class="rkd-card">'
+      + '<div class="rkd-grip" aria-hidden="true"></div>'
+      + '<div class="rkd-hd"><b>세금계산서 발행 도우미</b><span>사업자 회원·대표님 모두 — 칸마다 복사 한 번</span>'
+      + '<button type="button" class="rkd-x" data-x="rkd-tax" aria-label="세금계산서 창 닫기">×</button></div>'
+      + '<div class="rkd-body" id="rkd-tax-body"></div>'
+      + '</div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (ev) { if (ev.target === d) sheetClose('rkd-tax'); });
+    d.querySelectorAll('[data-x]').forEach(function (b) {
+      b.addEventListener('click', function () { sheetClose(b.getAttribute('data-x')); });
+    });
+  }
+
+  function taxPaint(pre) {
+    taxShell();
+    var box = $('rkd-tax-body');
+    if (!box) return;
+    var d = taxDefaults();
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(LS_TAX) || '{}') || {}; } catch (e) { saved = {}; }
+    var admin = isAdmin();
+    var h = '<div class="rkd-intro"><b>' + (admin ? '관리자 모드 — 공급자에 렉카연대가 들어갑니다' : '내 사업자 정보로 채웁니다') + '</b>'
+      + '<span>각 칸 옆 [복사]로 하나씩, [전체 복사]로 한 번에 홈택스에 붙여 넣습니다.</span></div>';
+    h += '<div class="rkd-taxgrid">';
+    for (var i = 0; i < TAX_FIELDS.length; i++) {
+      var f = TAX_FIELDS[i], id = 'rkd-tx-' + f[0];
+      var v = (pre && pre[f[0]] != null) ? pre[f[0]] : (saved[f[0]] != null && saved[f[0]] !== '' ? saved[f[0]] : (d[f[0]] || ''));
+      var isNum = (f[0] === 't-qty' || f[0] === 't-unit' || f[0] === 't-amount');
+      h += '<div class="rkd-txf"><label for="' + id + '">' + esc(f[1]) + '</label>'
+        + '<div class="rkd-txrow"><input id="' + id + '" type="' + (isNum ? 'number' : (f[0] === 't-date' ? 'date' : (f[0].indexOf('email') >= 0 ? 'email' : 'text'))) + '"'
+        + (isNum ? ' inputmode="numeric"' : '') + ' value="' + esc(v) + '" placeholder="' + esc(f[1]) + '">'
+        + '<button type="button" class="rkd-cp" data-cp="' + id + '" aria-label="' + esc(f[1]) + ' 복사">복사</button></div></div>';
+    }
+    h += '</div>'
+      + '<div class="rkd-txsum" id="rkd-tx-sum"></div>'
+      + '<div class="rkd-btns">'
+      + '<button type="button" class="rkd-btn" data-a="tax-copyall">전체 복사</button>'
+      + '<button type="button" class="rkd-btn teal" data-a="tax-hometax">홈택스 바로 열기</button>'
+      + '</div>'
+      + '<div class="rkd-btns">'
+      + '<button type="button" class="rkd-btn ghost" data-a="tax-save">내 사업자 정보 저장</button>'
+      + '<button type="button" class="rkd-btn ghost" data-a="tax-biz">계산서에서 금액 가져오기</button>'
+      + '</div>'
+      + (admin
+        ? '<div class="rkd-btns"><button type="button" class="rkd-btn warn" data-a="tax-eden">이든에게 홈택스 입력 요청</button></div>'
+        : '')
+      + '<p class="rkd-note">홈택스는 보안·본인인증 정책상 외부 앱이 발행을 끝낼 수 없습니다. '
+      + '금액·사업자번호는 여기서 다 준비되니, 홈택스에 붙여 넣고 <b>[발행]</b>만 눌러 주세요.</p>';
+    box.innerHTML = h;
+    box.querySelectorAll('[data-cp]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var e = $(b.getAttribute('data-cp'));
+        var v = e ? String(e.value || '').trim() : '';
+        copyText2(v, function (ok) { toast(ok ? (v ? '복사했습니다 — ' + v : '빈 칸입니다.') : '길게 눌러 복사해 주세요.'); });
+      });
+    });
+    box.querySelectorAll('input').forEach(function (e) { e.addEventListener('input', taxSum); });
+    box.querySelectorAll('[data-a]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var a = b.getAttribute('data-a');
+        if (a === 'tax-copyall') { copyText2(taxText(), function () { toast('홈택스에 붙여 넣을 내용을 복사했습니다.'); }); }
+        else if (a === 'tax-hometax') {
+          try { window.open('https://www.hometax.go.kr', '_blank', 'noopener'); } catch (e0) {}
+          limitNotice('홈택스 본인인증·로그인', '로그인 뒤 [전자세금계산서 발행]에서 붙여 넣고 발행', { action: '' });
+        } else if (a === 'tax-save') { taxSave(); }
+        else if (a === 'tax-biz') { taxFromCalc(); }
+        else if (a === 'tax-eden') { taxAskEden(); }
+      });
+    });
+    taxSum();
+  }
+
+  function taxVal(id) { var e = $('rkd-tx-' + id); return e ? String(e.value || '').trim() : ''; }
+  function taxSum() {
+    var amount = parseInt(taxVal('t-amount'), 10);
+    if (!(amount > 0)) { amount = (parseInt(taxVal('t-qty'), 10) || 0) * (parseInt(taxVal('t-unit'), 10) || 0); }
+    var vat = Math.round(amount * 0.1);
+    var box = $('rkd-tx-sum');
+    if (!box) return;
+    box.innerHTML = '<b>공급가액 ' + won(amount) + '</b><span>부가세(10%) ' + won(vat) + ' · 합계 ' + won(amount + vat) + '</span>';
+  }
+  function taxText() {
+    var amt = parseInt(taxVal('t-amount'), 10);
+    if (!(amt > 0)) amt = (parseInt(taxVal('t-qty'), 10) || 0) * (parseInt(taxVal('t-unit'), 10) || 0);
+    var vat = Math.round(amt * 0.1);
+    var L = ['[전자세금계산서 발행 내역]'];
+    L.push('작성일자: ' + (taxVal('t-date') || ''));
+    L.push('');
+    L.push('[공급자]');
+    L.push('상호: ' + taxVal('s-name'));
+    L.push('사업자등록번호: ' + taxVal('s-biz'));
+    L.push('대표자: ' + taxVal('s-ceo'));
+    L.push('주소: ' + taxVal('s-addr'));
+    if (taxVal('s-email')) L.push('이메일: ' + taxVal('s-email'));
+    L.push('');
+    L.push('[공급받는자]');
+    L.push('상호: ' + taxVal('b-name'));
+    L.push('사업자등록번호: ' + taxVal('b-biz'));
+    if (taxVal('b-ceo')) L.push('대표자: ' + taxVal('b-ceo'));
+    if (taxVal('b-addr')) L.push('주소: ' + taxVal('b-addr'));
+    if (taxVal('b-email')) L.push('이메일(계산서 받을 곳): ' + taxVal('b-email'));
+    L.push('');
+    L.push('[품목] ' + (taxVal('t-item') || ''));
+    if (taxVal('t-qty')) L.push('수량: ' + taxVal('t-qty'));
+    if (taxVal('t-unit')) L.push('단가: ' + taxVal('t-unit'));
+    L.push('공급가액: ' + won(amt));
+    L.push('부가세(10%): ' + won(vat));
+    L.push('합계금액: ' + won(amt + vat));
+    if (taxVal('t-memo')) L.push('비고: ' + taxVal('t-memo'));
+    return L.join('\n');
+  }
+  function taxSave() {
+    var o = {};
+    for (var i = 0; i < TAX_FIELDS.length; i++) o[TAX_FIELDS[i][0]] = taxVal(TAX_FIELDS[i][0]);
+    try { localStorage.setItem(LS_TAX, JSON.stringify(o)); toast('내 사업자 정보를 이 폰에 저장했습니다.'); } catch (e) { toast('저장하지 못했습니다.'); }
+  }
+  function taxFromCalc() {
+    var r = null;
+    try { r = calcData(); } catch (e) { r = null; }
+    if (!r) { toast('표준요금계산서를 먼저 작성해 주세요.'); return; }
+    var total = Math.round(r.totalWithEq || r.total || 0);
+    if (!(total > 0)) { toast('계산서 금액이 아직 없습니다.'); return; }
+    var supply = Math.round(total / 1.1);
+    var e1 = $('rkd-tx-t-amount'); if (e1) e1.value = String(supply);
+    var e2 = $('rkd-tx-t-item');
+    if (e2 && !String(e2.value || '').trim()) {
+      e2.value = '견인·구난 운임' + (r.carModel ? ' (' + r.carModel + ')' : '') + (r.km ? ' 편도 ' + r.km + 'km' : '');
+    }
+    taxSum();
+    toast('계산서 금액 ' + won(total) + '에서 공급가액 ' + won(supply) + '·부가세 ' + won(total - supply) + '로 나눠 넣었습니다.');
+  }
+  function taxAskEden() {
+    var txt = taxText();
+    var msg = '세금계산서 발행을 도와주세요. 아래 내역으로 홈택스 입력까지 진행해 주세요.\n\n' + txt;
+    copyText2(msg, function () {});
+    try {
+      if (typeof addBub === 'function') { if (typeof enterChat === 'function') enterChat(); addBub('user', msg); }
+    } catch (e) {}
+    /* 이 요청은 레키(이든)에게 그대로 넘긴다 — 세금계산서 창을 다시 열지 않게 표시 */
+    try {
+      window._rkV603Pass = 1;
+      if (typeof handleUser === 'function') handleUser(msg, false);
+    } catch (e2) {}
+    try { setTimeout(function () { window._rkV603Pass = 0; }, 800); } catch (e3) {}
+    sayAll('이든에게 세금계산서 입력을 요청했습니다. 내역을 복사해 두었으니 대화방에서 이어서 진행합니다.', { bub: false });
+    limitNotice('홈택스 최종 발행은 본인인증이 필요합니다', '이든이 준비한 내역으로 홈택스에서 [발행] 누르기', { action: '' });
+  }
+
+  /* ══ ③ 명함 찍어 연락처 저장 ════════════════════════════════════════ */
+  var CARD_FIELDS = [
+    ['name', '이름'], ['company', '회사'], ['title', '직책'],
+    ['mobile', '휴대폰'], ['office', '사무실 전화'], ['email', '이메일'], ['addr', '주소']
+  ];
+  var cardPhoto = '';
+
+  function cardShell() {
+    if ($('rkd-card')) return;
+    var d = document.createElement('div');
+    d.className = 'rkd-sheet';
+    d.id = 'rkd-card';
+    d.hidden = true;
+    d.setAttribute('role', 'dialog');
+    d.setAttribute('aria-modal', 'true');
+    d.setAttribute('aria-label', '명함 찍어 연락처 저장');
+    d.innerHTML = '<div class="rkd-card">'
+      + '<div class="rkd-grip" aria-hidden="true"></div>'
+      + '<div class="rkd-hd"><b>명함 찍어 연락처 저장</b><span>찍으면 이름·회사·전화·이메일을 읽어 채웁니다</span>'
+      + '<button type="button" class="rkd-x" data-x="rkd-card" aria-label="명함 창 닫기">×</button></div>'
+      + '<div class="rkd-body" id="rkd-card-body"></div>'
+      + '</div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (ev) { if (ev.target === d) sheetClose('rkd-card'); });
+    d.querySelectorAll('[data-x]').forEach(function (b) {
+      b.addEventListener('click', function () { sheetClose(b.getAttribute('data-x')); });
+    });
+  }
+
+  function cardPaint() {
+    cardShell();
+    var box = $('rkd-card-body');
+    if (!box) return;
+    var h = '<div class="rkd-intro"><b>명함 사진 한 장이면 끝</b><span>읽은 내용은 고칠 수 있고, 연락처 파일(.vcf)로 만들어 폰 주소록에 한 번에 저장합니다.</span></div>'
+      + '<div class="rkd-gal">'
+      + '<button type="button" class="rkd-btn" data-c="cam">명함 찍기</button>'
+      + '<button type="button" class="rkd-btn ghost" data-c="gal">갤러리에서 고르기</button>'
+      + '</div>'
+      + '<input type="file" id="rkd-card-cam" accept="image/*" capture="environment" style="display:none">'
+      + '<input type="file" id="rkd-card-gal" accept="image/*" style="display:none">'
+      + '<p class="rkd-note" id="rkd-card-note">사진은 화면 버튼으로 한 번 눌러 고릅니다(보안 정책). 고른 뒤 레키가 명함을 읽습니다.</p>'
+      + '<div class="rkd-form">';
+    for (var i = 0; i < CARD_FIELDS.length; i++) {
+      var f = CARD_FIELDS[i], id = 'rkd-cd-' + f[0];
+      h += '<label class="rkd-f" for="' + id + '"><span>' + esc(f[1]) + '</span>'
+        + '<div class="rkd-txrow"><input id="' + id + '" type="' + (f[0] === 'email' ? 'email' : (f[0] === 'mobile' || f[0] === 'office' ? 'tel' : 'text')) + '" placeholder="' + esc(f[1]) + '">'
+        + '<button type="button" class="rkd-cp" data-cp2="' + id + '">복사</button></div></label>';
+    }
+    h += '</div>'
+      + '<div class="rkd-btns">'
+      + '<button type="button" class="rkd-btn" data-c="vcf">연락처 파일(.vcf) 만들어 저장</button>'
+      + '</div>'
+      + '<div class="rkd-btns">'
+      + '<button type="button" class="rkd-btn teal" data-c="book">앱 명함첩에도 저장</button>'
+      + '<button type="button" class="rkd-btn ghost" data-c="list">명함첩 보기</button>'
+      + '</div>'
+      + '<div id="rkd-card-list" class="rkd-list"></div>';
+    box.innerHTML = h;
+    var cam = $('rkd-card-cam'), gal = $('rkd-card-gal');
+    box.querySelectorAll('[data-c]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-c');
+        if (k === 'cam') { try { cam.value = ''; cam.click(); } catch (e0) {} }
+        else if (k === 'gal') { try { gal.value = ''; gal.click(); } catch (e1) {} }
+        else if (k === 'vcf') { cardVcf(); }
+        else if (k === 'book') { cardBookAdd(); }
+        else if (k === 'list') { cardListPaint(true); }
+      });
+    });
+    box.querySelectorAll('[data-cp2]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var e = $(b.getAttribute('data-cp2'));
+        copyText2(e ? String(e.value || '') : '', function () { toast('복사했습니다.'); });
+      });
+    });
+    if (cam) cam.addEventListener('change', function () { cardRead(this); });
+    if (gal) gal.addEventListener('change', function () { cardRead(this); });
+    cardListPaint(false);
+  }
+
+  function cardRead(input) {
+    var f = null;
+    try { f = (input.files || [])[0]; } catch (e) { f = null; }
+    if (!f) return;
+    var note = $('rkd-card-note');
+    if (note) note.textContent = '명함을 읽는 중입니다…';
+    fileShrink(f, 1600, function (u) {
+      cardPhoto = u;
+      if (!u) { if (note) note.textContent = '사진을 읽지 못했습니다. 직접 적어 주세요.'; return; }
+      fetch(API + '/api/vision', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+        body: JSON.stringify({
+          image: u, mode: 'ask', appMode: 'life',
+          q: '이 사진은 명함입니다. 이름, 회사, 직책, 휴대폰, 사무실 전화, 이메일, 주소를 찾아 주세요. '
+            + '답은 아래 형식으로만, 각 줄에 하나씩 주세요. 없는 항목은 비워 두세요.\n이름: ...\n회사: ...\n직책: ...\n휴대폰: ...\n사무실: ...\n이메일: ...\n주소: ...'
+        })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        var ans = (j && j.ok && j.result) ? String(j.result.answer || '') : '';
+        if (!ans) { if (note) note.textContent = '명함을 읽지 못했습니다. 직접 적어 주세요.'; return; }
+        var map = { '이름': 'name', '회사': 'company', '직책': 'title', '휴대폰': 'mobile', '사무실': 'office', '이메일': 'email', '주소': 'addr' };
+        var hit = 0;
+        ans.replace(/(이름|회사|직책|휴대폰|사무실|이메일|주소)\s*[:：]\s*([^\n]+)/g, function (m0, k, v) {
+          var e = $('rkd-cd-' + map[k]);
+          var val = String(v).trim().replace(/^[-—\s]+|[-—\s]+$/g, '');
+          if (e && val && !String(e.value || '').trim()) { e.value = val; hit++; }
+          return m0;
+        });
+        if (note) note.textContent = hit ? ('명함에서 ' + hit + '개를 읽었습니다 — 확인하고 고친 뒤 [연락처 파일]을 눌러 주세요.')
+          : '명함에서 확실한 값을 찾지 못했습니다. 직접 적어 주세요.';
+      })['catch'](function () {
+        if (note) note.textContent = '명함 판독은 인터넷이 필요합니다. 직접 적어 주세요.';
+      });
+    });
+  }
+
+  function cardVal() {
+    var o = {}, i;
+    for (i = 0; i < CARD_FIELDS.length; i++) {
+      var e = $('rkd-cd-' + CARD_FIELDS[i][0]);
+      o[CARD_FIELDS[i][0]] = e ? String(e.value || '').trim() : '';
+    }
+    return o;
+  }
+  function vcard(c) {
+    var L = ['BEGIN:VCARD', 'VERSION:3.0'];
+    var nm = c.name || c.company || '연락처';
+    L.push('N;CHARSET=UTF-8:' + nm + ';;;;');
+    L.push('FN;CHARSET=UTF-8:' + nm);
+    if (c.company) L.push('ORG;CHARSET=UTF-8:' + c.company + (c.title ? ';' + c.title : ''));
+    else if (c.title) L.push('TITLE;CHARSET=UTF-8:' + c.title);
+    if (c.mobile) L.push('TEL;TYPE=CELL:' + digits(c.mobile));
+    if (c.office) L.push('TEL;TYPE=WORK,VOICE:' + digits(c.office));
+    if (c.email) L.push('EMAIL;TYPE=WORK,INTERNET:' + c.email);
+    if (c.addr) L.push('ADR;TYPE=WORK;CHARSET=UTF-8:;;' + c.addr.replace(/\n/g, ' ') + ';;;;');
+    L.push('NOTE;CHARSET=UTF-8:렉카연대 24시 앱 명함으로 저장');
+    L.push('END:VCARD');
+    return L.join('\r\n');
+  }
+  function cardVcf() {
+    var c = cardVal();
+    if (!c.name && !c.mobile) { toast('이름이나 휴대폰을 먼저 적어 주세요.'); return; }
+    var txt = vcard(c);
+    var blob = new Blob(['\ufeff' + txt], { type: 'text/vcard;charset=utf-8' });
+    var fn = (c.name || '명함') + '.vcf';
+    /* 폰이 공유를 지원하면 연락처 앱으로 바로 넘긴다 */
+    try {
+      var file = new File([blob], fn, { type: 'text/vcard' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: fn }).then(function () {
+          limitNotice('폰 주소록 보안 정책', '공유한 명함 파일을 눌러 [저장]', { action: '' });
+        }, function () { cardDownload(blob, fn); });
+        return;
+      }
+    } catch (e) {}
+    cardDownload(blob, fn);
+  }
+  function cardDownload(blob, fn) {
+    try {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = fn; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { URL.revokeObjectURL(url); a.remove(); } catch (e0) {} }, 4000);
+    } catch (e1) { toast('연락처 파일을 만들지 못했습니다.'); return; }
+    limitNotice('폰 주소록 보안 정책', '다운로드된 ' + fn + ' 파일을 눌러 [저장]', { action: '' });
+  }
+  function cardBookAdd() {
+    var c = cardVal();
+    if (!c.name && !c.mobile) { toast('이름이나 휴대폰을 먼저 적어 주세요.'); return; }
+    var a = [];
+    try { a = JSON.parse(localStorage.getItem(LS_CARDS) || '[]'); if (!Array.isArray(a)) a = []; } catch (e) { a = []; }
+    c.id = rndId(10); c.at = Date.now(); c.atText = stamp();
+    a.unshift(c);
+    try { localStorage.setItem(LS_CARDS, JSON.stringify(a.slice(0, 200))); } catch (e2) {}
+    toast('앱 명함첩에 저장했습니다.');
+    cardListPaint(true);
+  }
+  function cardListPaint(scroll) {
+    var box = $('rkd-card-list');
+    if (!box) return;
+    var a = [];
+    try { a = JSON.parse(localStorage.getItem(LS_CARDS) || '[]'); if (!Array.isArray(a)) a = []; } catch (e) { a = []; }
+    if (!a.length) { box.innerHTML = '<p class="rkd-empty">아직 저장한 명함이 없습니다.</p>'; return; }
+    var h = '<div class="rkd-sub2">명함첩 ' + a.length + '건</div>';
+    for (var i = 0; i < a.length; i++) {
+      var c = a[i];
+      h += '<div class="rkd-row" data-cid="' + esc(c.id) + '">'
+        + '<span class="rkd-th no" aria-hidden="true">명함</span>'
+        + '<div class="rkd-rtx"><b>' + esc(c.name || '이름 없음') + (c.company ? ' · ' + esc(c.company) : '') + '</b>'
+        + '<span>' + esc([c.title, c.mobile, c.email].filter(Boolean).join(' · ')) + '</span>'
+        + '<div class="rkd-racts">'
+        + '<a href="tel:' + esc(digits(c.mobile || c.office)) + '">전화</a>'
+        + '<a href="sms:' + esc(digits(c.mobile || c.office)) + '">문자</a>'
+        + '<button type="button" data-cr="vcf">vcf</button>'
+        + '<button type="button" data-cr="del">지우기</button>'
+        + '</div></div></div>';
+    }
+    box.innerHTML = h;
+    box.querySelectorAll('[data-cr]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var row = b.closest('.rkd-row'), id = row ? row.getAttribute('data-cid') : '';
+        var all = [];
+        try { all = JSON.parse(localStorage.getItem(LS_CARDS) || '[]'); } catch (e) {}
+        var c = null, j;
+        for (j = 0; j < all.length; j++) if (all[j].id === id) c = all[j];
+        if (!c) return;
+        if (b.getAttribute('data-cr') === 'del') {
+          all = all.filter(function (x) { return x.id !== id; });
+          try { localStorage.setItem(LS_CARDS, JSON.stringify(all)); } catch (e2) {}
+          cardListPaint(false);
+          return;
+        }
+        var blob = new Blob(['\ufeff' + vcard(c)], { type: 'text/vcard;charset=utf-8' });
+        try {
+          var url = URL.createObjectURL(blob);
+          var a2 = document.createElement('a');
+          a2.href = url; a2.download = (c.name || '명함') + '.vcf';
+          a2.style.display = 'none'; document.body.appendChild(a2); a2.click();
+          setTimeout(function () { try { URL.revokeObjectURL(url); a2.remove(); } catch (e3) {} }, 4000);
+          limitNotice('폰 주소록 보안 정책', '내려받은 명함 파일을 눌러 [저장]', { action: '' });
+        } catch (e4) { toast('연락처 파일을 만들지 못했습니다.'); }
+      });
+    });
+    if (scroll && box.scrollIntoView) { try { box.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e5) {} }
+  }
+
+  /* ══ ④ 외부 창·다른 앱에서 돌아왔을 때 음성 세션 되살리기 (#90582) ═════════
+     쿠팡·유튜브 같은 바깥 창에 갔다가 X 로 돌아오면 안드로이드가 마이크 트랙을 끊어 두기도 한다.
+     돌아온 순간 세션이 살아 있었는지 기억해 두고, 죽었으면 스스로 다시 잡는다. */
+  var rkVoice = { wasActive: 0, lastAt: 0, n: 0 };
+  function rkVoiceMicDead() {
+    var st = null;
+    try { st = window.rkRtStream; } catch (e) { st = null; }
+    if (!st) return true;
+    var tr = [];
+    try { tr = st.getAudioTracks ? st.getAudioTracks() : []; } catch (e1) { return true; }
+    if (!tr.length) return true;
+    for (var i = 0; i < tr.length; i++) {
+      var t = tr[i];
+      if (t && t.readyState === 'live' && !t.muted) return false;
+    }
+    return true;
+  }
+  function rkVoicePcDead() {
+    var pc = null;
+    try { pc = window.rkRtPc; } catch (e) { pc = null; }
+    if (!pc) return true;
+    try {
+      var s = pc.connectionState || pc.iceConnectionState || '';
+      return (s === 'closed' || s === 'failed' || s === 'disconnected');
+    } catch (e1) { return true; }
+  }
+  function rkVoiceResume(tag) {
+    try {
+      if (document.hidden) return false;
+      if (!rkVoice.wasActive && !window.rkRtActive) return false;
+      if (window.rkCamIsOpen && window.rkCamIsOpen()) return false;   /* 카메라 창이 마이크를 쓰는 중 */
+      if (Date.now() - rkVoice.lastAt < 1500) return false;
+      var alive = !!(window.rkRtActive) && !rkVoiceMicDead() && !rkVoicePcDead();
+      if (alive) return false;
+      rkVoice.lastAt = Date.now();
+      rkVoice.n = (rkVoice.n || 0) + 1;
+      window._rkV603Resuming = 1;
+      try { rkRtStop(true); } catch (e0) {}
+      setTimeout(function () {
+        try { rkRtStart(); } catch (e1) {}
+        setTimeout(function () { try { window._rkV603Resuming = 0; } catch (e2) {} }, 4000);
+      }, 420);
+      banner('앱으로 돌아왔습니다 — 레키와 듣던 연결을 스스로 다시 잡고 있어요. 잠시만 기다려 주세요.', '', null, 7000);
+      try { if (window.rkVsSub) window.rkVsSub('[ai] 연결을 다시 잡고 있어요…'); } catch (e3) {}
+      return true;
+    } catch (e) { return false; }
+  }
+  try {
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { rkVoice.wasActive = window.rkRtActive ? 1 : 0; return; }
+      if (rkVoice.wasActive) setTimeout(function () { rkVoiceResume('vis'); }, 300);
+    });
+    window.addEventListener('pageshow', function () {
+      if (rkVoice.wasActive) setTimeout(function () { rkVoiceResume('pageshow'); }, 360);
+    });
+    window.addEventListener('focus', function () {
+      if (rkVoice.wasActive) setTimeout(function () { rkVoiceResume('focus'); }, 500);
+    });
+    document.addEventListener('resume', function () { if (rkVoice.wasActive) setTimeout(function () { rkVoiceResume('resume'); }, 400); });
+    /* 보이지 않게 마이크가 끊긴 경우(통화·다른 앱)도 15초마다 살핀다 */
+    setInterval(function () {
+      try {
+        if (document.hidden || !window.rkRtActive) return;
+        if (rkVoice.wasActive && (rkVoiceMicDead() || rkVoicePcDead())) rkVoiceResume('watch');
+      } catch (e) {}
+    }, 15000);
+  } catch (eH) {}
+  window.rkVoiceResume = rkVoiceResume;
+
+  /* ══ 열기 (다른 창·음성에서 부른다) ══════════════════════════════════ */
+  window.rkDocCenter = function (tab, q) {
+    docShell();
+    if (q) { try { window._rkdBoxQ = String(q); } catch (e0) {} }
+    sheetOpen('rkd-doc');
+    docTab(tab || 'calc');
+    return true;
+  };
+  window.rkDocCheck = function () { return window.rkDocCenter('check'); };
+  window.rkTaxOpen = function (pre) {
+    taxPaint(pre || null);
+    sheetOpen('rkd-tax');
+    return true;
+  };
+  window.rkCardOpen = function () {
+    cardPaint();
+    sheetOpen('rkd-card');
+    return true;
+  };
+  window.rkLimitNotice = limitNotice;
+  window.rkDocBoxSave = function (rec) { try { return boxAdd(rec); } catch (e) { return null; } };
+
+  /* ══ ⓪ "라이드 청구서 쿠팡 앱 열어 줘"는 쿠팡 샵이 아니라 14번 채널 (#90571) ══
+     라이드·청구·견적·정산·서류·출동·회원 중 하나라도 있는 문장에 쿠팡이 나오면
+     절대 coupang.com·쿠팡 쇼핑 앱 열기를 하지 않고 내부 14번 채널(라이드·쿠팡 청구)만 연다. */
+  function rkBillGuard(raw) {
+    if (window._rkV603Pass) return false;
+    var s = norm(raw);
+    if (!s || s.length > 60) return false;
+    if (!/라이드|쿠팡|청구|견적|정산/.test(s)) return false;
+    /* 뭁고·방법·단가 같은 질문은 채널을 열지 않고 레키가 답하게 둔다 */
+    if (/(알려|알려줘|뭐야|뭐니|뭐지|무슨|어떻게|사용법|설명|가르쳐|이용법|단가표|요금표|공제율|규칙|차이|뜻|비교|언제|누가|왜|얼마)/.test(s)) return false;
+    /* 쿠팡만 단독(“쿠팡 앱 열어줘”)은 쇼핑 앱 그대로 — 청구·라이드 문맥일 때만 14번 */
+    if (/쿠팡/.test(s) && !/라이드|청구|견적|정산|서류|출동|회원/.test(s)) return false;
+    var act = /(열어|켜|켜줘|보여|보여줘|띄워|실행|세팅|준비|작성|만들|등록|하자|가자|시작|정산|청구서|견적서|서류|앱)/.test(s);
+    if (!act) return false;
+    /* 티비 창이 열려 있으면 14번 채널 명령(rkTvVoiceCmd)이 사진·세팅까지 다 처리한다 — 그쪽에 넘긴다 */
+    try {
+      var vs0 = document.getElementById('rk-vs');
+      if (vs0 && !vs0.hidden) return false;
+    } catch (eTv0) {}
+    try {
+      var vs = document.getElementById('rk-vs');
+      if (!vs || vs.hidden) { try { if (window.rkVsOpen) rkVsOpen(); } catch (e0) {} }
+    } catch (e1) {}
+    setTimeout(function () {
+      try { if (window.rkTvOpenBill) window.rkTvOpenBill(); } catch (e2) {}
+    }, 320);
+    sayAll('라이드·쿠팡 청구 14번 채널을 열었습니다. 쿠팡 쇼핑몰로는 나가지 않습니다.', { bub: false });
+    return true;
+  }
+
+  /* ══ 말로 부르기 — 티비 채널 명령 뒤에 붙는다 ═══════════════════════ */
+  function norm(t) { return String(t == null ? '' : t).toLowerCase().replace(/\s+/g, '').replace(/[.!?,~]/g, ''); }
+
+  function docCmd(raw) {
+    if (window._rkV603Pass) return false;
+    var s = norm(raw);
+    if (!s || s.length > 60) return false;
+    /* 관리자 장부·회원결재·계좌는 이 창에서 다루지 않는다 */
+    if (/세금계산서|계산서발행|홈택스/.test(s)) {
+      if (/(알려|뭐야|어떻게|사용법|설명|가르쳐)/.test(s) && !/(준비|만들|열어|해줘|해줘요|진행)/.test(s)) return false;
+      window.rkTaxOpen(null);
+      sayAll('세금계산서 발행 도우미를 열었습니다. 공급자·공급받는자·품목·금액을 말하거나 적으시면 칸마다 [복사]로 홈택스에 바로 붙여 넣습니다.', { bub: false });
+      return true;
+    }
+    if (/명함/.test(s) && /(저장|찍|등록|연락처|넣|추가|만들)/.test(s)) {
+      window.rkCardOpen();
+      sayAll('명함 창을 열었습니다. [명함 찍기]나 [갤러리에서 고르기]를 톡 누르면 제가 이름·회사·전화·이메일을 읽어 채우고, 연락처 파일로 만들어 드립니다.', { bub: false });
+      return true;
+    }
+    if (/명함/.test(s) && /^(명함|명함첩|명함보기|명함목록)$/.test(s)) {
+      window.rkCardOpen();
+      return true;
+    }
+    if (/(문서|서류|견적서|확인서|동의서|요금계산서|계산서)/.test(s)
+      && /(만들|작성|써|열어|준비|보여|새로|뽑|출력|이미지|저장)/.test(s)) {
+      var tab = 'calc';
+      if (/사고|확인서|출동확인/.test(s)) tab = 'check';
+      else if (/동의서/.test(s)) tab = 'consent';
+      else if (/서류함|내서류|보관|조회|내역/.test(s)) tab = 'box';
+      window.rkDocCenter(tab);
+      sayAll(tab === 'check'
+        ? '사고·출동 확인서 창을 열었습니다. 차량번호와 사고·작업 내용을 말하거나 사진으로 올리시면 제가 채워 이미지로 만들어 드립니다.'
+        : (tab === 'consent' ? '구난동의서 창을 열었습니다. 차량·차주·장소를 말하거나 적으시면 서명까지 그 자리에서 받습니다.'
+          : '문서 만들기 창을 열었습니다. 표준요금계산서·구난동의서·사고 확인서를 말로 채워 이미지로 만들어 드립니다.'), { bub: false });
+      return true;
+    }
+    if (/^(내서류|서류함|문서함|내문서|서류보관함)$/.test(s)) {
+      window.rkDocCenter('box');
+      return true;
+    }
+    /* 차량번호로 내 서류 조회 (#86900) — “82가0291 서류 보여줘” */
+    var mPl = String(raw).match(/(\d{2,3})\s*([가-힣])\s*(\d{4})/);
+    if (mPl && /(서류|문서|동의서|계산서|확인서|기록|내역|조회|보관)/.test(s)) {
+      var plate = mPl[1] + mPl[2] + mPl[3];
+      window.rkDocCenter('box', plate);
+      sayAll(plate + ' 로 보관된 서류를 찾습니다. 없는 문서는 서류를 만들 때 저장하시면 여기에 쌓입니다.', { bub: false });
+      return true;
+    }
+    return false;
+  }
+  window.rkDocCmd = docCmd;
+
+  /* 티비 채널 명령(음성·글)에 이어 붙인다 */
+  (function hook() {
+    var f = window.rkTvVoiceCmd;
+    if (typeof f === 'function' && !f.__v603) {
+      var w = function (raw) {
+        try { if (rkBillGuard(raw)) return true; } catch (e) {}
+        try { if (docCmd(raw)) return true; } catch (e1) {}
+        return f.apply(this, arguments);
+      };
+      w.__v603 = 1;
+      window.rkTvVoiceCmd = w;
+    }
+    var h = window.handleUser;
+    if (typeof h === 'function' && !h.__v603) {
+      var w2 = function (raw) {
+        try { if (rkBillGuard(raw)) return true; } catch (e2) {}
+        try { if (docCmd(raw)) return true; } catch (e3) {}
+        return h.apply(this, arguments);
+      };
+      w2.__v603 = 1;
+      window.handleUser = w2;
+    }
+  })();
+
+  window.addEventListener('load', function () { try { hook(); } catch (e) {} });
 })();
 </script>
 </body>
