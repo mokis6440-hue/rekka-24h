@@ -90277,6 +90277,17 @@ if (typeof _tipSend === 'function') {
       } else if (cb) cb(false, d);
     })['catch'](function () { if (cb) cb(false, null); });
   }
+  /* v606 — 선결재만 서버에 바로 알린다(/api/inv/prepay).
+     장부(D25-xx) 건은 updatedAt 이 날짜뿐이라 /api/inv/save 로 통째 보내면 '옛 값'으로 걸러져
+     선결재가 서버에 안 남았다(사장님이 12/14에 겪은 그 문제). 이 길은 선결재 세 칸만 고친다. */
+  function invPrepay(id, on, date, at, cb) {
+    if (!id) { if (cb) cb(false); return; }
+    fetch(INV_SRV + '/api/inv/prepay', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: invSrvKey(), id: String(id), prepaid: on ? 1 : 0, date: date || '', at: at || new Date().toISOString() })
+    }).then(function (r) { return r.json(); }).then(function (d) { if (cb) cb(!!(d && d.ok), d); })
+      ['catch'](function () { if (cb) cb(false); });
+  }
   function invDelete(id, cb) {
     if (!id) return;
     fetch(INV_SRV + '/api/inv/delete', {
@@ -91995,6 +92006,8 @@ if (typeof _tipSend === 'function') {
       ENTRIES = st; persist();
     }
     try { setToast((e.plate || '') + ' ' + mdOf(e.date) + ' — ' + (next ? '선결재' : '미결제') + '로 바꿨습니다.'); } catch (e0) {}
+    /* v606 — 서버에는 선결재 전용 길(/api/inv/prepay)로 먼저 알리고, 내용도 함께 올린다 */
+    try { invPrepay(id, next, e.prepaidDate, nowIso, null); } catch (ePp) {}
     try { invPush(e); } catch (e1) {}
     try { admLoad(); } catch (e2) {}
     return false;
