@@ -1,0 +1,1538 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v614 — 원링크 3자 관제 · 전국 레이더 · 통합 2분할(CCTV + 지역지도)
+        · 2분할 음성상담(#rk-vs) · 대문 01/12 타일 연결 · 레키 말하기 · 내비 바로가기
+   파일 하나로 화면(HTML)·동작(JS)을 모두 넣는다(CSS 는 onelink-v614.css).
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var API = 'https://rekka-fleet.mokis6440.workers.dev';
+  var CAM = 'https://rekka-ai-proxy.mokis6440.workers.dev';
+  var ADMIN_KEY = '4984';
+  var S = {
+    me: null, meName: '', meFull: '', meGu: '', meCity: '',
+    cams: [], camIdx: 0, two: true, code: '', role: '', data: null,
+    layers: { who: 1, cctv: 1, area: 1 },
+    voice: 1, map: null, bound: null, timer: null, rec: [], recT: 0, recTimer: null,
+    nc: { items: [], sel: null, view: 'radar', map: null, layers: {}, surge: 0, voice: 1, timer: null, speakAt: 0, cctv: [], know: {} },
+    sr: null, srOn: false, splitDone: false
+  };
+
+  function $(id) { try { return document.getElementById(id); } catch (e) { return null; } }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function toast(t) { try { if (window.setToast) { window.setToast(t); return; } } catch (e) {} try { console.log('[rk]', t); } catch (e2) {} }
+  function api(path, opt) {
+    return fetch(API + path, opt || null).then(function (r) { return r.json(); });
+  }
+  function post(path, body) {
+    return api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  }
+  function haversine(a, b, c, d) {
+    var R = 6371, t = Math.PI / 180;
+    var dLat = (c - a) * t, dLng = (d - b) * t;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a * t) * Math.cos(c * t) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function mins(km) { return Math.max(1, Math.round((km / 42) * 60)); }
+  function ageText(sec) {
+    sec = Math.max(0, Number(sec) || 0);
+    if (sec < 60) return Math.floor(sec) + '초';
+    var m = Math.floor(sec / 60);
+    if (m < 60) return m + '분 ' + String(Math.floor(sec % 60)).padStart(2, '0') + '초';
+    return Math.floor(m / 60) + '시간 ' + (m % 60) + '분';
+  }
+  function clock() {
+    var d = new Date();
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ① 내 위치 · 지역 이름 · 행정경계
+     ══════════════════════════════════════════════════════════════════════ */
+  function getMe(cb, force) {
+    if (S.me && !force) { cb(S.me); return; }
+    var done = false;
+    function fin(p) {
+      if (done) return; done = true;
+      if (p) S.me = p;
+      cb(S.me || null);
+    }
+    if (!navigator.geolocation) {
+      try {
+        if (typeof lastLat === 'number' && typeof lastLng === 'number' && isFinite(lastLat) && isFinite(lastLng)) {
+          S.me = { lat: lastLat, lng: lastLng, acc: 0 };
+        }
+      } catch (e0) {}
+      fin(S.me);
+      return;
+    }
+    try {
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        fin({ lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy || 0 });
+      }, function () {
+        try {
+          if (typeof lastLat === 'number' && typeof lastLng === 'number' && isFinite(lastLat) && isFinite(lastLng)) {
+            S.me = S.me || { lat: lastLat, lng: lastLng, acc: 0 };
+          }
+        } catch (e1) {}
+        fin(S.me);
+      }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+    } catch (e2) { fin(S.me); }
+  }
+  function whereName(lat, lng, cb) {
+    var key = 'rkgeo:where:' + lat.toFixed(3) + ',' + lng.toFixed(3);
+    try {
+      var c = JSON.parse(localStorage.getItem(key) || 'null');
+      if (c && c.ok && (Date.now() - c.ms) < 86400000) { applyWhere(c); if (cb) cb(c); return; }
+    } catch (e) {}
+    api('/api/geo/where?lat=' + lat.toFixed(5) + '&lng=' + lng.toFixed(5)).then(function (j) {
+      if (j && j.ok) {
+        j.ms = Date.now();
+        try { localStorage.setItem(key, JSON.stringify(j)); } catch (e) {}
+        applyWhere(j);
+        if (cb) cb(j);
+      } else if (cb) cb(null);
+    }).catch(function () { if (cb) cb(null); });
+  }
+  function applyWhere(j) {
+    S.meName = j.name || '';
+    S.meGu = j.gu || '';
+    S.meCity = j.city || '';
+    S.meFull = j.full || [S.meName, S.meGu, S.meCity].filter(Boolean).join(' ');
+    try { duoStrip(); olStrip(); } catch (e) {}
+  }
+  function boundaryAt(lat, lng, cb) {
+    var nm = S.meName || '';
+    var key = 'rkgeo:b:' + (nm || (lat.toFixed(2) + ',' + lng.toFixed(2)));
+    try {
+      var c = JSON.parse(localStorage.getItem(key) || 'null');
+      if (c && c.ok && c.rings && c.rings.length && (Date.now() - c.ms) < 604800000) { if (cb) cb(c); return; }
+    } catch (e) {}
+    api('/api/geo/boundary?lat=' + lat.toFixed(5) + '&lng=' + lng.toFixed(5) + (nm ? '&name=' + encodeURIComponent(nm) : '')).then(function (j) {
+      if (j && j.ok && j.rings && j.rings.length) {
+        j.ms = Date.now();
+        try { localStorage.setItem(key, JSON.stringify(j)); } catch (e) {}
+      }
+      if (cb) cb(j);
+    }).catch(function () { if (cb) cb(null); });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ② CCTV 목록 · 영상 재생
+     ══════════════════════════════════════════════════════════════════════ */
+  function camsNear(lat, lng, cb, km) {
+    var url = CAM + '/api/cctv?lat=' + Number(lat).toFixed(5) + '&lng=' + Number(lng).toFixed(5)
+      + '&radiusKm=' + (km || 20) + '&limit=30';
+    fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      cb(j && j.ok && j.items ? j.items : []);
+    }).catch(function () { cb([]); });
+  }
+  function leaflet(cb) {
+    if (window.L && window.L.map) return cb(true);
+    if (typeof window.dspLeaflet === 'function') { try { window.dspLeaflet(cb); return; } catch (e) {} }
+    cb(false);
+  }
+  function hlsPlay(v, url, st) {
+    try {
+      if (v.canPlayType && v.canPlayType('application/vnd.apple.mpegurl')) {
+        v.src = url; v.play().catch(function () {}); if (st) st.hidden = true; return;
+      }
+    } catch (e) {}
+    function withHls(cb) {
+      if (window.Hls) return cb();
+      if (typeof window.rkCctvHls === 'function') { try { window.rkCctvHls(cb); return; } catch (e) {} }
+      var s = document.createElement('script');
+      s.src = 'assets/hls.min.js?v=557';
+      s.onload = function () { cb(); };
+      document.head.appendChild(s);
+    }
+    withHls(function () {
+      if (!window.Hls || !Hls.isSupported()) { try { v.src = url; v.play().catch(function () {}); } catch (e) {} return; }
+      try { if (v._rkHls) { v._rkHls.destroy(); } } catch (e0) {}
+      var h = new Hls({ enableWorker: true, maxBufferLength: 20, liveSyncDurationCount: 4 });
+      v._rkHls = h;
+      h.on(Hls.Events.MANIFEST_PARSED, function () { try { v.play().catch(function () {}); } catch (e) {} if (st) st.hidden = true; });
+      h.on(Hls.Events.ERROR, function (ev, d) {
+        if (d && d.fatal && st) { st.textContent = '다시 연결 중…'; st.hidden = false; }
+      });
+      try { h.loadSource(url); h.attachMedia(v); } catch (e2) {}
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ③ 통합 2분할 — 01 고속도로 CCTV + 12 실시간 출활 위치 + 지역 지도
+     ══════════════════════════════════════════════════════════════════════ */
+  function duoHtml() {
+    return ''
+      + '<div class="du-head">'
+      + '  <button type="button" class="du-back" onclick="rkDuoClose()" aria-label="닫기">←</button>'
+      + '  <b>실시간 위치 · 도로 CCTV</b>'
+      + '  <span class="du-sub">3자 원링크 · 지역 지도</span>'
+      + '  <span class="du-live"><i></i>실시간</span>'
+      + '  <button type="button" class="du-x" onclick="rkDuoClose()" aria-label="닫기">✕</button>'
+      + '</div>'
+      + '<div class="du-body">'
+      + '  <section class="du-video">'
+      + '    <div class="du-vh"><span class="du-vt">실시간 도로 CCTV</span><span class="du-cam" id="du-cam">내 주변 카메라</span>'
+      + '      <div class="du-vb">'
+      + '        <button type="button" id="du-prev" onclick="rkDuoSwipe(-1)" aria-label="이전 카메라">‹</button>'
+      + '        <span id="du-pg">1/2</span>'
+      + '        <button type="button" id="du-next" onclick="rkDuoSwipe(1)" aria-label="다음 카메라">›</button>'
+      + '        <button type="button" id="du-2ch" class="on" onclick="rkDuoCh(2)">2창</button>'
+      + '        <button type="button" id="du-1ch" onclick="rkDuoCh(1)">1창</button>'
+      + '        <button type="button" id="du-rec" onclick="rkDuoRec()">녹화</button>'
+      + '        <button type="button" id="du-shot" onclick="rkDuoShot()">촬영</button>'
+      + '        <button type="button" id="du-fs" onclick="rkDuoFs()">전체화면</button>'
+      + '      </div></div>'
+      + '    <div class="du-screen two" id="du-screen">'
+      + '      <div class="du-slot" data-i="0"><video playsinline muted autoplay></video><span class="du-sl-nm"></span></div>'
+      + '      <div class="du-slot" data-i="1"><video playsinline muted autoplay></video><span class="du-sl-nm"></span></div>'
+      + '      <div class="du-rec-badge" id="du-recb"><i></i><span id="du-rect">녹화 0:00</span></div>'
+      + '      <div class="du-empty" id="du-empty">내 주변 실시간 도로 CCTV를 찾는 중입니다…</div>'
+      + '    </div>'
+      + '    <div class="du-strip" id="du-strip">'
+      + '      <span class="ds-me">🔵 내 위치 <b id="du-me">확인 중</b></span>'
+      + '      <span class="ds-drv">🚛 기사 <b id="du-drv">—</b></span>'
+      + '      <span class="ds-cus">🆘 고객 <b id="du-cus">—</b></span>'
+      + '      <button type="button" class="du-share" onclick="rkDuoShare()">원링크 공유</button>'
+      + '    </div>'
+      + '  </section>'
+      + '  <section class="du-mapwrap">'
+      + '    <div class="du-layers">'
+      + '      <button type="button" class="on" data-l="all" onclick="rkDuoLayer(\'all\')">전체</button>'
+      + '      <button type="button" class="on" data-l="who" onclick="rkDuoLayer(\'who\')">기사·고객</button>'
+      + '      <button type="button" class="on" data-l="cctv" onclick="rkDuoLayer(\'cctv\')">CCTV</button>'
+      + '      <button type="button" class="on" data-l="area" onclick="rkDuoLayer(\'area\')">구역 경계</button>'
+      + '      <button type="button" class="here" id="du-here" onclick="rkDuoHere()">내 위치로</button>'
+      + '      <button type="button" onclick="rkDuoMic()" id="du-mic">🎤 레키 말하기</button>'
+      + '      <button type="button" onclick="rkDuoNavi()" id="du-navi">🧭 내비</button>'
+      + '    </div>'
+      + '    <div class="du-map" id="du-map"></div>'
+      + '    <div class="du-mapnote" id="du-note">지역 경계를 불러오는 중…</div>'
+      + '  </section>'
+      + '</div>';
+  }
+
+  window.rkDuoOpen = function (opt) {
+    opt = opt || {};
+    var box = $('rk-duo');
+    if (!box) return false;
+    try { if (window.rkGateHide) window.rkGateHide(); } catch (e0) {}
+    try { if (typeof rkCloseOtherSheets === 'function') rkCloseOtherSheets('rkduo'); } catch (e1) {}
+    if (opt.code) S.code = String(opt.code);
+    if (opt.role) S.role = String(opt.role);
+    box.hidden = false;
+    S.role = S.role || 'me';
+    try { requestAnimationFrame(function () { box.classList.add('on'); }); } catch (e2) { box.classList.add('on'); }
+    try { document.body.classList.add('rkduo-open'); } catch (e3) {}
+    duoPaint(opt);
+    return true;
+  };
+  window.rkDuoClose = function () {
+    var box = $('rk-duo');
+    if (!box) return false;
+    box.hidden = true; box.classList.remove('on');
+    try { document.body.classList.remove('rkduo-open'); } catch (e) {}
+    duoStopRec();
+    if (S.timer) { clearInterval(S.timer); S.timer = null; }
+    try { if (window.rkGateRestoreSoon) window.rkGateRestoreSoon(); } catch (e) {}
+    return true;
+  };
+
+  function duoPaint(opt) {
+    getMe(function (me) {
+      if (!me) {
+        var nt = $('du-note');
+        if (nt) nt.textContent = '내 위치를 아직 못 받았습니다 — 위치 권한을 허용하면 내 위치부터 잡습니다.';
+      } else {
+        whereName(me.lat, me.lng, function () {
+          duoStrip();
+          duoBoundary(me);
+        });
+        camsNear(me.lat, me.lng, function (items) {
+          S.cams = items || [];
+          S.camIdx = 0;
+          duoCams();
+        }, 20);
+      }
+      duoMapPaint(me);
+      duoStrip();
+      duoLoadCode();
+      if (S.timer) clearInterval(S.timer);
+      S.timer = setInterval(function () { duoStrip(); duoLoadCode(); }, 7000);
+    }, !!(opt && opt.force));
+  }
+
+  function duoLoadCode() {
+    if (!S.code) return;
+    api('/api/dispatch/onelink/' + encodeURIComponent(S.code)).then(function (j) {
+      if (j && j.ok) { S.data = j.view; duoStrip(); duoMarkers(); }
+    }).catch(function () {});
+  }
+
+  function trioText() {
+    var d = S.data || {};
+    var mine = S.meName || (S.me ? ('위치 ' + S.me.lat.toFixed(3) + ',' + S.me.lng.toFixed(3)) : '확인 중');
+    var drv = '—';
+    if (d.driver) {
+      drv = d.driver.name || d.driver.vehicle_no || '배정';
+      if (d.driver_lat != null && S.me && S.role !== 'driver') {
+        drv += ' · ' + mins(haversine(d.driver_lat, d.driver_lng, S.me.lat, S.me.lng)) + '분';
+      } else if (d.eta_min != null) drv += ' · ' + d.eta_min + '분';
+    } else if (d.code) {
+      drv = '대기';
+    }
+    var cus = d.code ? (d.name || '고객') + (d.stage_name ? ' · ' + d.stage_name : '') : (S.code ? '연결 중' : '원링크로 연결');
+    return { me: mine, drv: drv, cus: cus };
+  }
+  function duoStrip() {
+    var t = trioText();
+    var a = $('du-me'), b = $('du-drv'), c = $('du-cus');
+    if (a) a.textContent = t.me;
+    if (b) b.textContent = t.drv;
+    if (c) c.textContent = t.cus;
+  }
+  function olStrip() { duoStrip(); }
+
+  function duoBoundary(me) {
+    var nt = $('du-note');
+    boundaryAt(me.lat, me.lng, function (j) {
+      if (j && j.ok && j.rings && j.rings.length && S.map && window.L) {
+        try { if (S.bound) S.map.removeLayer(S.bound); } catch (e) {}
+        var rings = j.rings.map(function (r) { return r.map(function (p) { return [p[0], p[1]]; }); });
+        S.bound = L.polygon(rings, { color: '#2563eb', weight: 2.4, fillColor: '#3b82f6', fillOpacity: 0.1, interactive: false }).addTo(S.layers.area);
+        if (nt) nt.textContent = (j.name || S.meName || '현재 지역') + ' 경계 표시 · ' + (j.level === 8 ? '행정동' : j.level === 7 ? '구' : '시') + ' 기준';
+        duoMarkers();
+      } else if (nt) {
+        nt.textContent = (S.meName ? S.meName + ' · ' : '') + '경계 자료를 못 받아 위치 반경으로 표시합니다';
+        if (S.map && window.L) {
+          try { if (S.bound) S.map.removeLayer(S.bound); } catch (e) {}
+          S.bound = L.circle([me.lat, me.lng], { radius: 900, color: '#2563eb', weight: 2, dashArray: '5 5', fillColor: '#3b82f6', fillOpacity: 0.06 }).addTo(S.layers.area);
+        }
+      }
+    });
+  }
+
+  function duoMapPaint(me) {
+    var host = $('du-map');
+    if (!host) return;
+    leaflet(function (ok) {
+      if (!ok) {
+        host.innerHTML = '<div style="padding:14px;font-size:11.5px;font-weight:800;color:#1e3a8a;line-height:1.5">지도를 불러오지 못했습니다. 아래 CCTV 목록과 3자 상태는 그대로 작동합니다.</div>';
+        return;
+      }
+      if (!S.map) {
+        S.map = L.map(host, { zoomControl: true, attributionControl: false }).setView([me ? me.lat : 36.4, me ? me.lng : 127.8], me ? 14 : 7);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(S.map);
+        S.layers.area = L.layerGroup().addTo(S.map);
+        S.layers.cctv = L.layerGroup().addTo(S.map);
+        S.layers.who = L.layerGroup().addTo(S.map);
+        S.layers.path = L.layerGroup().addTo(S.map);
+        S.mark = {};
+        setTimeout(function () { try { S.map.invalidateSize(); } catch (e) {} }, 260);
+      } else if (me) {
+        try { S.map.setView([me.lat, me.lng], S.map.getZoom() || 14); S.map.invalidateSize(); } catch (e) {}
+      }
+      duoMarkers();
+    });
+  }
+
+  function pinIcon(kind, html, cls) {
+    return L.divIcon({ className: 'ol-pinwrap', html: '<span class="ol-pin ' + kind + (cls ? ' ' + cls : '') + '">' + (html || '') + '</span>', iconSize: [26, 26], iconAnchor: [13, 13] });
+  }
+
+  function duoMarkers() {
+    if (!S.map || !window.L) return;
+    var m = S.mark = S.mark || {};
+    function put(key, lat, lng, kind, html, layer, tip, cls) {
+      if (!isFinite(lat) || !isFinite(lng)) return null;
+      if (!m[key]) {
+        m[key] = L.marker([lat, lng], { icon: pinIcon(kind, html, cls), keyboard: false }).addTo(layer);
+      } else {
+        m[key].setLatLng([lat, lng]);
+        try { m[key].setIcon(pinIcon(kind, html, cls)); } catch (e) {}
+        if (m[key]._layer !== layer) { try { m[key].remove(); m[key].addTo(layer); } catch (e2) {} }
+      }
+      m[key]._layer = layer;
+      if (tip) m[key].bindTooltip(esc(tip), { direction: 'top', offset: [0, -12] });
+      return m[key];
+    }
+    if (S.me) put('me', S.me.lat, S.me.lng, 'me', '', S.layers.who, '내 위치 ' + (S.meName || ''));
+    var d = S.data || {};
+    if (d.lat != null) put('cus', d.lat, d.lng, 'cus', '🆘', S.layers.who, '고객 ' + (d.name || ''));
+    if (d.driver_lat != null) {
+      var mk = put('drv', d.driver_lat, d.driver_lng, 'drv', '🚛', S.layers.who, '기사 ' + (d.driver && d.driver.name ? d.driver.name : ''));
+      try {
+        if (m.pathline) S.map.removeLayer(m.pathline);
+        var to = (d.lat != null) ? [d.lat, d.lng] : (S.me ? [S.me.lat, S.me.lng] : null);
+        if (to) m.pathline = L.polyline([[d.driver_lat, d.driver_lng], to], { color: '#0ea5e9', weight: 3, dashArray: '7 7', opacity: .85 }).addTo(S.layers.path);
+      } catch (e3) {}
+    }
+    /* CCTV 핀 — 누르면 위 영상이 그 카메라로 바뀐다 */
+    for (var i = 0; i < S.cams.length && i < 24; i++) {
+      (function (idx) {
+        var c = S.cams[idx];
+        if (!c || !isFinite(c.lat) || !isFinite(c.lng)) return;
+        var key = 'cam' + idx;
+        var mk = put(key, c.lat, c.lng, 'cam', '📹', S.layers.cctv, c.name || 'CCTV', idx === S.camIdx ? 'on' : '');
+        if (mk) mk.off('click').on('click', function () { S.camIdx = idx; duoCams(); duoMarkers(); });
+      })(i);
+    }
+  }
+
+  window.rkDuoLayer = function (which) {
+    var b = { who: S.layers.who, cctv: S.layers.cctv, area: S.layers.area };
+    if (which === 'all') {
+      var allOn = S.layers.who && S.layers.cctv && S.layers.area;
+      S.layers.who = S.layers.cctv = S.layers.area = allOn ? 0 : 1;
+    } else {
+      S.layers[which] = S.layers[which] ? 0 : 1;
+    }
+    ['who', 'cctv', 'area'].forEach(function (k) {
+      try {
+        if (S.layers[k]) S.layers[k].addTo(S.map); else S.map.removeLayer(S.layers[k]);
+      } catch (e) {}
+    });
+    var bs = document.querySelectorAll('#rk-duo .du-layers button[data-l]');
+    for (var i = 0; i < bs.length; i++) {
+      var k2 = bs[i].getAttribute('data-l');
+      var on = (k2 === 'all') ? (S.layers.who && S.layers.cctv && S.layers.area) : !!S.layers[k2];
+      bs[i].classList.toggle('on', !!on);
+    }
+    if (window.L) { try { S.layers.path.clearLayers(); duoMarkers(); } catch (e2) {} }
+  };
+
+  function duoCams() {
+    var scr = $('du-screen');
+    if (!scr) return;
+    var slots = scr.querySelectorAll('.du-slot');
+    var two = S.two;
+    if (slots[1]) slots[1].style.display = two ? '' : 'none';
+    scr.classList.toggle('two', two);
+    var b2 = $('du-2ch'), b1 = $('du-1ch');
+    if (b2) b2.classList.toggle('on', two);
+    if (b1) b1.classList.toggle('on', !two);
+    var pick = [S.cams[S.camIdx], two ? S.cams[S.camIdx + 1] : null];
+    var empty = $('du-empty');
+    if (!S.cams.length) {
+      if (empty) { empty.hidden = false; empty.textContent = S.me ? '내 주변 20km 안에 실시간 도로 CCTV가 없습니다 — 지도를 옮기면 그 지역 CCTV를 다시 찾습니다.' : '내 위치를 확인하면 주변 CCTV를 바로 찾습니다.'; }
+      if ($('du-pg')) $('du-pg').textContent = '0/0';
+      if ($('du-cam')) $('du-cam').textContent = '카메라 없음';
+      return;
+    }
+    if (empty) empty.hidden = true;
+    if ($('du-pg')) $('du-pg').textContent = (S.camIdx + 1) + '/' + S.cams.length;
+    if ($('du-cam')) $('du-cam').textContent = (pick[0] && pick[0].name || '').slice(0, 22);
+    for (var i = 0; i < slots.length; i++) {
+      var v = slots[i].querySelector('video');
+      var nm = slots[i].querySelector('.du-sl-nm');
+      var cam = pick[i];
+      if (!v) continue;
+      if (!cam) { try { v.pause(); v.removeAttribute('src'); } catch (e) {} if (nm) nm.textContent = ''; continue; }
+      if (nm) nm.textContent = cam.name || 'CCTV';
+      if (v._rkUrl === cam.url) continue;
+      v._rkUrl = cam.url;
+      var st = { hidden: true, textContent: '' };
+      hlsPlay(v, CAM + '/api/cctv/stream?url=' + encodeURIComponent(cam.url) + '&t=' + Date.now(), st);
+    }
+  }
+
+  window.rkDuoSwipe = function (d) {
+    if (!S.cams.length) return;
+    var step = S.two ? 2 : 1;
+    S.camIdx = (S.camIdx + d * step + S.cams.length) % S.cams.length;
+    duoCams(); duoMarkers();
+  };
+  window.rkDuoCh = function (n) {
+    S.two = (n === 2);
+    if (!S.two && S.camIdx >= S.cams.length) S.camIdx = 0;
+    duoCams();
+  };
+
+  /* 좌우 스와이프 */
+  function duoSwipeBind() {
+    var scr = $('du-screen');
+    if (!scr || scr._swB) return;
+    scr._swB = 1;
+    var x0 = 0, y0 = 0, t0 = 0;
+    scr.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); }, { passive: true });
+    scr.addEventListener('pointerup', function (e) {
+      var dx = e.clientX - x0, dy = e.clientY - y0;
+      if (Date.now() - t0 > 900) return;
+      if (Math.abs(dx) < 40 || Math.abs(dy) > Math.abs(dx)) return;
+      window.rkDuoSwipe(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
+
+  window.rkDuoHere = function () {
+    getMe(function (me) {
+      if (!me) { toast('내 위치를 못 받았습니다 — 위치 권한을 확인해 주세요.'); return; }
+      whereName(me.lat, me.lng, function () { duoStrip(); duoBoundary(me); });
+      if (S.map) { try { S.map.setView([me.lat, me.lng], 15); } catch (e) {} }
+      camsNear(me.lat, me.lng, function (items) { S.cams = items || []; S.camIdx = 0; duoCams(); duoMarkers(); }, 20);
+      duoMarkers();
+      toast('내 위치로 맞췄습니다 — ' + (S.meName || ''));
+    }, true);
+  };
+
+  window.rkDuoFs = function () {
+    var scr = $('du-screen');
+    if (!scr) return;
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (scr.requestFullscreen) scr.requestFullscreen();
+      else if (scr.webkitRequestFullscreen) scr.webkitRequestFullscreen();
+      else toast('이 브라우저는 전체화면을 지원하지 않습니다.');
+    } catch (e) { toast('전체화면을 열지 못했습니다.'); }
+  };
+
+  window.rkDuoShot = function () {
+    var scr = $('du-screen');
+    var v = scr && scr.querySelector('.du-slot video');
+    if (!v || !v.videoWidth) { toast('영상이 아직 준비되지 않았습니다.'); return; }
+    try {
+      var c = document.createElement('canvas');
+      c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      var a = document.createElement('a');
+      a.download = '렉카연대-CCTV-' + Date.now() + '.png';
+      a.href = c.toDataURL('image/png');
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('CCTV 화면을 사진으로 저장했습니다.');
+    } catch (e) { toast('사진 저장이 막혔습니다 — 영상을 한 번 눌러 재생한 뒤 다시 시도해 주세요.'); }
+  };
+  window.rkDuoRec = function () {
+    if (S.recOn) { duoStopRec(); return; }
+    var scr = $('du-screen');
+    var v = scr && scr.querySelector('.du-slot video');
+    if (!v || !v.videoWidth) { toast('영상이 준비된 뒤에 녹화할 수 있습니다.'); return; }
+    if (!window.MediaRecorder) { toast('이 브라우저는 녹화를 지원하지 않습니다.'); return; }
+    try {
+      var c = document.createElement('canvas');
+      c.width = 960; c.height = 540;
+      var ctx = c.getContext('2d');
+      S.recCanvas = c;
+      S.recDraw = setInterval(function () {
+        try { ctx.drawImage(v, 0, 0, c.width, c.height); } catch (e) {}
+      }, 120);
+      var stream = c.captureStream ? c.captureStream(8) : null;
+      if (!stream) { toast('이 브라우저는 녹화를 지원하지 않습니다.'); return; }
+      var mr = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm' });
+      S.recChunks = [];
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) S.recChunks.push(e.data); };
+      mr.onstop = function () {
+        try {
+          var blob = new Blob(S.recChunks, { type: 'video/webm' });
+          var a = document.createElement('a');
+          a.download = '렉카연대-CCTV-녹화-' + Date.now() + '.webm';
+          a.href = URL.createObjectURL(blob);
+          document.body.appendChild(a); a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+          toast('녹화를 저장했습니다.');
+        } catch (e) {}
+      };
+      mr.start(1000);
+      S.recOn = mr;
+      S.recT0 = Date.now();
+      var badge = $('du-recb');
+      if (badge) badge.classList.add('on');
+      if (S.recTimer) clearInterval(S.recTimer);
+      S.recTimer = setInterval(function () {
+        var t = Math.floor((Date.now() - S.recT0) / 1000);
+        var el = $('du-rect');
+        if (el) el.textContent = '녹화 ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+        if (t >= 180) duoStopRec();
+      }, 500);
+      var rb = $('du-rec'); if (rb) { rb.textContent = '녹화중지'; rb.classList.add('on'); }
+    } catch (e) { toast('녹화를 시작하지 못했습니다.'); }
+  };
+  function duoStopRec() {
+    try { if (S.recOn) S.recOn.stop(); } catch (e) {}
+    S.recOn = null;
+    if (S.recDraw) { clearInterval(S.recDraw); S.recDraw = null; }
+    if (S.recTimer) { clearInterval(S.recTimer); S.recTimer = null; }
+    var badge = $('du-recb'); if (badge) badge.classList.remove('on');
+    var rb = $('du-rec'); if (rb) { rb.textContent = '녹화'; rb.classList.remove('on'); }
+  }
+
+  window.rkDuoShare = function () {
+    if (S.code) {
+      var url = location.origin + location.pathname + '?dispatch=' + S.code;
+      var txt = '렉카연대 원링크 — 고객·기사·상황실이 같은 화면\n' + url + '\n출동 코드 ' + S.code;
+      try {
+        if (navigator.share) { navigator.share({ title: '렉카연대 원링크', text: '출동 코드 ' + S.code, url: url }).catch(function () {}); return; }
+        if (navigator.clipboard) { navigator.clipboard.writeText(txt); toast('원링크를 복사했습니다 · 코드 ' + S.code); return; }
+      } catch (e) {}
+      window.prompt('원링크 주소 (복사해 보내세요)', url);
+      return;
+    }
+    window.rkOlOpen('cust');
+  };
+
+  /* ── 레키 말하기(화면 안에서 바로) ─────────────────────────────────── */
+  window.rkDuoMic = function () { rkMicToggle(); };
+  function rkMicToggle() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      toast('이 브라우저는 음성 인식을 지원하지 않습니다 — 레키 상담(04)에서 말씀하시면 됩니다.');
+      try { if (window.rkVsOpen) window.rkVsOpen(); } catch (e) {}
+      return;
+    }
+    if (S.srOn && S.sr) { try { S.sr.stop(); } catch (e) {} S.srOn = false; paintMic(); return; }
+    try {
+      var r = new SR();
+      r.lang = 'ko-KR'; r.interimResults = false; r.maxAlternatives = 1; r.continuous = false;
+      r.onresult = function (ev) {
+        var txt = '';
+        try { txt = ev.results[0][0].transcript || ''; } catch (e) {}
+        S.srOn = false; paintMic();
+        if (txt) rkSayCmd(txt);
+      };
+      r.onerror = function () { S.srOn = false; paintMic(); };
+      r.onend = function () { S.srOn = false; paintMic(); };
+      S.sr = r; S.srOn = true; paintMic();
+      r.start();
+      toast('듣고 있어요 — “내비 켜줘”, “가까운 CCTV” 처럼 말씀하세요');
+    } catch (e2) { S.srOn = false; paintMic(); toast('마이크를 열지 못했습니다.'); }
+  }
+  function paintMic() {
+    var b = $('du-mic');
+    if (b) { b.classList.toggle('on', !!S.srOn); b.textContent = S.srOn ? '🎙 듣는 중…' : '🎤 레키 말하기'; }
+  }
+  function rkSayCmd(txt) {
+    var t = String(txt || '').replace(/\s+/g, ' ').trim();
+    var low = t.replace(/\s/g, '');
+    if (!t) return;
+    /* 이 화면에서 바로 되는 명령을 먼저 처리한다 */
+    if (/(내비|길안내|티맵|카카오내비)/.test(low)) { window.rkDuoNavi(); return; }
+    if (/(가까운|주변).*(cctv|카메라)|cctv|카메라/.test(low)) {
+      if (S.camIdx < S.cams.length - 1) { S.camIdx++; duoCams(); duoMarkers(); }
+      toast('가까운 CCTV로 바꿨습니다 — ' + ((S.cams[S.camIdx] || {}).name || ''));
+      duoCams();
+      return;
+    }
+    if (/(기사|출발|도착|견인|완료)/.test(low) && S.code) {
+      var st = /완료/.test(low) ? 4 : /견인/.test(low) ? 3 : /도착/.test(low) ? 2 : 1;
+      rkOlStep(st);
+      toast('기사 단계를 「' + ['접수', '출발', '도착', '견인중', '완료'][st] + '」로 바꿨습니다.');
+      return;
+    }
+    if (/고객/.test(low) && S.data && S.data.lat != null) {
+      if (S.map) { try { S.map.setView([S.data.lat, S.data.lng], 15); } catch (e0) {} }
+      toast('고객 위치로 지도를 옮겼습니다.');
+      return;
+    }
+    if (/(내위치|내위치로)/.test(low)) { window.rkDuoHere(); return; }
+    if (typeof window.respond === 'function') { try { window.respond(t); toast('레키: “' + t.slice(0, 24) + '” 듣고 처리합니다'); return; } catch (e) {} }
+    toast('레키에게 전했습니다: ' + t.slice(0, 30));
+  }
+
+  window.rkDuoNavi = function () {
+    var d = S.data || {};
+    var dest = null;
+    if (d.lat != null) dest = { name: (d.addr || d.name || '고객 위치'), address: d.addr || '', lat: d.lat, lng: d.lng };
+    else if (S.cams[S.camIdx] && isFinite(S.cams[S.camIdx].lat)) {
+      var c = S.cams[S.camIdx];
+      dest = { name: c.name || 'CCTV 위치', address: c.name || '', lat: c.lat, lng: c.lng };
+    } else if (S.me) dest = { name: '내 위치', address: S.meFull || '', lat: S.me.lat, lng: S.me.lng };
+    if (!dest) { toast('내비로 보낼 위치가 아직 없습니다 — 위치를 먼저 확인해 주세요.'); return; }
+    try {
+      if (typeof window.openNaviSheet === 'function') { window.openNaviSheet(dest); return; }
+    } catch (e) {}
+    try { window.open('https://map.kakao.com/link/to/' + encodeURIComponent(dest.name) + ',' + dest.lat + ',' + dest.lng, '_blank', 'noopener'); } catch (e2) {}
+  };
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ④ 원링크 — 고객 · 기사 · 상황실 (가입 없이 코드 하나)
+     ══════════════════════════════════════════════════════════════════════ */
+  function olHtml() {
+    return ''
+      + '<div class="ol-head">'
+      + '  <button type="button" class="ol-back" onclick="rkOlClose()" aria-label="닫기">←</button>'
+      + '  <b>원링크 3자 출동</b><span class="du-sub" id="ol-sub">고객 · 기사 · 상황실</span>'
+      + '  <span class="du-live"><i></i><span id="ol-clock">0:00</span></span>'
+      + '  <button type="button" class="ol-x" onclick="rkOlClose()" aria-label="닫기">✕</button>'
+      + '</div>'
+      + '<div class="ol-body" id="ol-body"></div>';
+  }
+
+  window.rkOlOpen = function (role, code) {
+    var box = $('rk-ol');
+    if (!box) return false;
+    if (code) S.code = String(code);
+    S.role = role || S.role || 'me';
+    try { if (window.rkGateHide) window.rkGateHide(); } catch (e) {}
+    box.hidden = false;
+    try { document.body.classList.add('rkol-open'); } catch (eB) {}
+    try { requestAnimationFrame(function () { box.classList.add('on'); }); } catch (e) { box.classList.add('on'); }
+    S.olT0 = Date.now();
+    if (S.olTimer) clearInterval(S.olTimer);
+    S.olTimer = setInterval(function () {
+      var t = Math.floor((Date.now() - S.olT0) / 1000);
+      var e = $('ol-clock');
+      if (e) e.textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+    }, 1000);
+    olPaint();
+    return true;
+  };
+  window.rkOlClose = function () {
+    var box = $('rk-ol');
+    if (box) { box.hidden = true; box.classList.remove('on'); }
+    try { document.body.classList.remove('rkol-open'); } catch (eB2) {}
+    if (S.olTimer) { clearInterval(S.olTimer); S.olTimer = null; }
+    if (S.olPoll) { clearInterval(S.olPoll); S.olPoll = null; }
+    try { if (window.rkGateRestoreSoon) window.rkGateRestoreSoon(); } catch (e) {}
+    return true;
+  };
+
+  function olPaint() {
+    var b = $('ol-body');
+    if (!b) return;
+    if (S.role === 'drv') { olDriver(b); return; }
+    if (S.role === 'cust') { olCustomer(b); return; }
+    b.innerHTML = ''
+      + '<div class="ol-card"><h4>🔗 원링크 — 가입 없이 코드 하나<span>3자 동시 연결</span></h4>'
+      + '  <p class="ol-note">고객은 접수만 하면 되고, 기사님은 코드로 이어 받습니다. 상황실(관리자)은 전국 레이더에서 같은 건을 봅니다.</p>'
+      + '  <div class="ol-row" style="margin-top:8px">'
+      + '    <button type="button" class="ol-btn pri" onclick="rkOlRole(\'cust\')">🆘 고객으로 접수</button>'
+      + '    <button type="button" class="ol-btn blu" onclick="rkOlRole(\'drv\')">🚛 기사로 받기</button>'
+      + '  </div></div>'
+      + '<div class="ol-card"><h4>출동 코드로 연결<span>기사님이 보낸 4~6자리</span></h4>'
+      + '  <div class="ol-row"><input id="ol-code-in" inputmode="numeric" maxlength="6" placeholder="출동 코드" style="flex:2 1 0;font-family:inherit;font-size:15px;font-weight:900;padding:9px;border-radius:10px;border:1.5px solid #cbd5e1">'
+      + '  <button type="button" class="ol-btn blu" style="flex:1 1 0" onclick="rkOlCodeGo()">연결</button></div></div>';
+  }
+  window.rkOlRole = function (r) { S.role = r; olPaint(); if (r === 'cust' && S.code) olRefresh(true); };
+  window.rkOlCodeGo = function () {
+    var i = $('ol-code-in');
+    var v = i ? String(i.value || '').replace(/\D/g, '').slice(0, 6) : '';
+    if (!v) { toast('출동 코드를 넣어 주세요.'); return; }
+    S.code = v; S.role = 'cust'; olPaint(); olRefresh(true);
+  };
+
+  function olCustomer(b) {
+    var d = S.data;
+    if (!d && S.code) { b.innerHTML = '<div class="ol-card"><p class="ol-note">출동 코드 ' + esc(S.code) + ' 로 연결하는 중…</p></div>'; olRefresh(true); return; }
+    if (!d) {
+      b.innerHTML = ''
+        + '<div class="ol-card"><h4>🆘 원링크 접수<span>가입 없이 30초</span></h4>'
+        + '  <div class="ol-form">'
+        + '    <input id="ol-name" placeholder="이름 (선택)" maxlength="20">'
+        + '    <input id="ol-phone" placeholder="연락처 (선택)" inputmode="tel" maxlength="20">'
+        + '    <select id="ol-svc"><option value="견인">견인</option><option value="구난">구난(사고·전복)</option><option value="정비">정비·배터리</option><option value="타이어">타이어</option><option value="기타">기타</option></select>'
+        + '    <textarea id="ol-sym" rows="2" placeholder="증상 (예: 25톤 후륜 타이어 펑크)" maxlength="120"></textarea>'
+        + '  </div>'
+        + '  <div class="ol-row" style="margin-top:8px"><button type="button" class="ol-btn pri" onclick="rkOlCreate()">내 위치로 접수하기</button></div>'
+        + '  <p class="ol-note">접수하면 내 위치 기준으로 기사님이 오고, 도착 시간과 기사님 위치가 이 화면에 바로 뜹니다.</p></div>';
+      return;
+    }
+    var stage = d.stage || 0;
+    var stepNames = ['접수', '출발', '도착', '견인중', '완료'];
+    var eta = '—';
+    if (d.driver) {
+      if (d.eta_min != null) eta = d.eta_min + '분';
+      else if (d.driver_lat != null && d.lat != null) eta = mins(haversine(d.driver_lat, d.driver_lng, d.lat, d.lng)) + '분';
+    }
+    var steps = '';
+    for (var i = 0; i < 5; i++) {
+      steps += '<button type="button" class="' + (i < stage ? 'done' : (i === stage ? 'now' : '')) + '" onclick="return false">' + (i + 1) + ' ' + stepNames[i] + '</button>';
+    }
+    var wait = d.wait_no > 0 && !d.driver ? '<div class="ol-card" style="border-color:#fecdd3;background:#fff5f5"><h4>폭주 · 자동 대기표<span>' + esc(d.region || '') + '</span></h4><div class="ol-wait">' + d.wait_no + '번</div><p class="ol-note">지금 접수가 몰려 대기표를 뽑았습니다. 순서가 되면 기사님이 바로 출발하고 이 화면에 표시됩니다.</p></div>' : '';
+    b.innerHTML = ''
+      + '<div class="ol-card"><h4>원링크 <span class="ol-chip pink">' + (d.driver ? '진행 중' : '접수 완료') + '</span></h4>'
+      + '  <div class="ol-code">' + esc(d.code) + '</div>'
+      + '  <p class="ol-note">' + esc(d.service || '출동') + ' · ' + esc(d.symptom || '') + '</p>'
+      + '  <div class="ol-row" style="margin-top:7px"><button type="button" class="ol-btn blu" onclick="rkOlShareCode()">원링크 공유</button>'
+      + '  <button type="button" class="ol-btn gho" onclick="rkOlNavi()">🧭 내비</button></div></div>'
+      + wait
+      + '<div class="ol-card"><h4>오는 기사님<span>' + (d.driver ? '실시간' : '대기') + '</span></h4>'
+      + '  <div class="ol-kv">도착 예정<b>' + eta + '</b></div>'
+      + '  <div class="ol-kv">기사<b>' + esc(d.driver ? (d.driver.name || '배정') : '정회원 우선 호출 중') + '</b></div>'
+      + '  <div class="ol-kv">차량<b>' + esc(d.driver ? (d.driver.vehicle_no || '') : '') + '</b></div>'
+      + '  <div class="ol-steps" style="margin-top:7px">' + steps + '</div></div>'
+      + '<div class="ol-card"><h4>내 위치 · 기사님 위치<span>' + esc(d.addr || S.meName || '') + '</span></h4>'
+      + '  <div class="ol-map" id="ol-map"></div></div>'
+      + '<div class="ol-card"><h4>현장 사진 1장<span>레키가 직접 보고 판독</span></h4>'
+      + (d.has_photo ? '<p class="ol-note">사진이 접수되었습니다.</p>' : '')
+      + '  <div class="ol-row"><label class="ol-btn gho" style="text-align:center;cursor:pointer">📷 사진 올리기<input type="file" accept="image/*" capture="environment" style="display:none" onchange="rkOlPhoto(this)"></label>'
+      + '  <button type="button" class="ol-btn gho" onclick="rkOlSpeak()">🔊 레키 안내</button></div>'
+      + (d.ai && d.ai.note ? '<p class="ol-note">레키 판독: ' + esc(d.ai.note) + '</p>' : '') + '</div>'
+      + '<div class="ol-row"><a class="ol-btn pri" style="text-align:center;text-decoration:none" href="tel:15994984">1599-4984 전화</a>'
+      + '<button type="button" class="ol-btn blu" onclick="rkOlSendLoc()">위치 보내기</button></div>';
+    olMapPaint();
+    if (d.driver) startOlPoll();
+  }
+
+  function olDriver(b) {
+    var d = S.data;
+    if (!d) {
+      b.innerHTML = ''
+        + '<div class="ol-card"><h4>🚛 기사 원링크<span>코드로 이어 받기</span></h4>'
+        + '  <div class="ol-row"><input id="ol-code-in" inputmode="numeric" maxlength="6" placeholder="출동 코드" style="flex:2 1 0;font-family:inherit;font-size:15px;font-weight:900;padding:9px;border-radius:10px;border:1.5px solid #cbd5e1">'
+        + '  <button type="button" class="ol-btn blu" style="flex:1 1 0" onclick="rkOlCodeGoDrv()">연결</button></div>'
+        + '  <p class="ol-note">가입 없는 고객도 코드 하나로 연결됩니다. 연결하면 고객 위치·도착 시간·5초 위치 전송이 바로 켜집니다.</p></div>';
+      return;
+    }
+    var stage = d.stage || 0;
+    var names = ['접수', '출발', '도착', '견인중', '완료'];
+    var steps = '';
+    for (var i = 0; i < 5; i++) steps += '<button type="button" class="' + (i < stage ? 'done' : (i === stage ? 'now' : '')) + '" onclick="rkOlStep(' + i + ')">' + (i + 1) + ' ' + names[i] + '</button>';
+    b.innerHTML = ''
+      + '<div class="ol-card"><h4>안녕하세요, 레키입니다!<span>출동 코드 ' + esc(d.code) + '</span></h4>'
+      + '  <p class="ol-note">' + esc(d.service || '출동') + ' · ' + esc(d.symptom || '') + ' · ' + esc(d.addr || '') + '</p>'
+      + '  <div class="ol-row" style="margin-top:7px"><button type="button" class="ol-btn blu" onclick="rkOlJoinDriver()">기사로 수락</button>'
+      + '  <button type="button" class="ol-btn gho" onclick="rkOlNavi()">🧭 내비</button></div></div>'
+      + '<div class="ol-card"><h4>원터치 5단계<span>누르면 고객 화면에 바로</span></h4><div class="ol-steps">' + steps + '</div>'
+      + '  <div class="ol-row" style="margin-top:7px"><button type="button" class="ol-btn gho" id="ol-locon" onclick="rkOlLocToggle()">📡 5초 위치 전송 켜기</button></div></div>'
+      + '<div class="ol-card"><h4>고객 위치 · 내 위치<span>실시간</span></h4><div class="ol-map" id="ol-map"></div>'
+      + '  <div class="ol-kv">도착 예정<b id="ol-eta">' + (d.eta_min != null ? d.eta_min + '분' : '—') + '</b></div></div>'
+      + '<div class="ol-card"><h4>주변 CCTV<span>현장 미리 확인</span></h4><div class="ol-cams" id="ol-cams"><span class="ol-note">불러오는 중…</span></div></div>'
+      + '<div class="ol-card"><h4>레키 확인 요청<span>견인 전 3가지</span></h4>'
+      + '  <div class="ol-checks"><label><input type="checkbox">특장 여부</label><label><input type="checkbox">적재 여부</label><label><input type="checkbox">위험물</label></div>'
+      + '  <p class="ol-note">확인한 내용은 현장 사진과 함께 상황실에 남습니다.</p></div>'
+      + (d.ai && d.ai.note ? '<div class="ol-card"><h4>레키 AI 현장 판독<span>' + esc(d.ai.at || '') + '</span></h4><p class="ol-note">' + esc(d.ai.note) + (d.ai.plate ? ' · ' + esc(d.ai.plate) : '') + '</p></div>' : '')
+      + '<div class="ol-row"><a class="ol-btn pri" style="text-align:center;text-decoration:none" href="tel:' + (d.phone ? String(d.phone).replace(/\D/g, '') : '15994984') + '">고객에게 전화</a>'
+      + '<button type="button" class="ol-btn gho" onclick="rkDuoOpen({code:\'' + esc(d.code) + '\',role:\'driver\'})">통합 2분할 열기</button></div>';
+    olMapPaint();
+    startOlPoll();
+    if (S.me) camsNear(S.me.lat, S.me.lng, function (items) {
+      var box = $('ol-cams');
+      if (!box) return;
+      if (!items.length) { box.innerHTML = '<span class="ol-note">주변 CCTV가 없습니다.</span>'; return; }
+      window._olCams = items.objects || items;
+      box.innerHTML = items.slice(0, 12).map(function (c, i) {
+        return '<button type="button" data-i="' + i + '" onclick="rkOlCam(' + i + ')">📹 ' + esc((c.name || 'CCTV').slice(0, 18)) + '</button>';
+      }).join('');
+    }, 20);
+  }
+
+  function startOlPoll() {
+    if (S.olPoll) return;
+    S.olPoll = setInterval(function () { olRefresh(false); }, 6000);
+  }
+  function olRefresh(paint) {
+    if (!S.code) return;
+    api('/api/dispatch/onelink/' + encodeURIComponent(S.code)).then(function (j) {
+      if (j && j.ok) {
+        var prev = S.data && S.data.stage;
+        S.data = j.view;
+        if (S.role === 'drv') S.data.phone = S.data.phone;
+        if (paint !== false || (prev !== S.data.stage) || !S.olPainted) { S.olPainted = 1; olPaint(); }
+        else olMapPaint();
+      }
+    }).catch(function () {});
+  }
+
+  window.rkOlCodeGoDrv = function () {
+    var i = $('ol-code-in');
+    var v = i ? String(i.value || '').replace(/\D/g, '').slice(0, 6) : '';
+    if (!v) { toast('출동 코드를 넣어 주세요.'); return; }
+    S.code = v; S.role = 'drv'; olPaint(); olRefresh(true);
+  };
+
+  window.rkOlCreate = function () {
+    var nm = ($('ol-name') || {}).value || '';
+    var ph = ($('ol-phone') || {}).value || '';
+    var sv = ($('ol-svc') || {}).value || '';
+    var sy = ($('ol-sym') || {}).value || '';
+    getMe(function (me) {
+      if (!me) { toast('내 위치를 확인하지 못했습니다 — 위치 권한을 켜 주세요.'); return; }
+      whereName(me.lat, me.lng, function () {
+        post('/api/dispatch/onelink', {
+          name: nm, phone: ph, service: sv, symptom: sy,
+          lat: me.lat, lng: me.lng, addr: S.meFull || S.meName || '',
+          member: 0, src: 'app'
+        }).then(function (j) {
+          if (j && j.ok) {
+            S.code = j.code; S.data = j.view; S.role = 'cust'; olPaint();
+            toast('접수 완료 — 출동 코드 ' + j.code);
+            rkOlSpeakText('접수되었습니다. 출동 코드는 ' + String(j.code).split('').join(' ') + ' 입니다. 기사님이 오면 이 화면에 표시됩니다.');
+            startOlPoll();
+          } else toast('접수에 실패했습니다 — 잠시 뒤 다시 시도해 주세요.');
+        }).catch(function () { toast('접수 중 연결이 끊겼습니다.'); });
+      });
+    }, true);
+  };
+
+  window.rkOlJoinDriver = function () {
+    if (!S.code) return;
+    var nm = '', ph = '', vn = '';
+    try { nm = localStorage.getItem('rk_drv_name_v1') || ''; } catch (e) {}
+    var ask = window.prompt('기사님 이름 (고객 화면에 표시됩니다)', nm || '');
+    if (ask == null) return;
+    nm = ask;
+    vn = window.prompt('차량번호 (예: 82가0291)', '') || '';
+    getMe(function (me) {
+      post('/api/dispatch/onelink/' + encodeURIComponent(S.code) + '/step', {
+        stage: 1, lat: me ? me.lat : null, lng: me ? me.lng : null,
+        by: 'driver', driver: { name: nm, phone: '', vehicle_no: vn }
+      }).then(function (j) {
+        if (j && j.ok) { S.data = j.view; olPaint(); toast('수락했습니다 — 5초 위치 전송을 켜 두세요.'); }
+        else toast('수락에 실패했습니다.');
+      }).catch(function () {});
+    }, true);
+  };
+
+  window.rkOlStep = function (n) {
+    if (!S.code) { toast('출동 코드가 없습니다.'); return; }
+    getMe(function (me) {
+      post('/api/dispatch/onelink/' + encodeURIComponent(S.code) + '/step', {
+        stage: n, lat: me ? me.lat : null, lng: me ? me.lng : null, by: 'driver'
+      }).then(function (j) {
+        if (j && j.ok) {
+          S.data = j.view; olPaint();
+          var names = ['접수', '출발', '도착', '견인중', '완료'];
+          toast('「' + names[n] + '」으로 바꿨습니다 — 고객 화면에 바로 보입니다.');
+          try { duoStrip(); duoMarkers(); } catch (e) {}
+        }
+      }).catch(function () {});
+    });
+  };
+
+  var olLocTimer = null;
+  window.rkOlLocToggle = function () {
+    var b = $('ol-locon');
+    if (olLocTimer) {
+      clearInterval(olLocTimer); olLocTimer = null;
+      if (b) { b.textContent = '📡 5초 위치 전송 켜기'; b.classList.remove('pri'); }
+      toast('위치 전송을 껐습니다.');
+      return;
+    }
+    if (!S.code) { toast('출동 코드를 먼저 연결해 주세요.'); return; }
+    if (b) { b.textContent = '📡 5초 위치 전송 중'; b.classList.add('pri'); }
+    function send() {
+      getMe(function (me) {
+        if (!me) return;
+        post('/api/dispatch/onelink/' + encodeURIComponent(S.code) + '/step', { lat: me.lat, lng: me.lng, by: 'driver' }).then(function (j) {
+          if (j && j.ok) { S.data = j.view; try { duoStrip(); } catch (e) {} }
+        }).catch(function () {});
+      }, true);
+    }
+    send();
+    olLocTimer = setInterval(send, 5000);
+    toast('5초마다 내 위치를 고객 화면으로 보냅니다.');
+  };
+
+  window.rkOlShareCode = function () {
+    if (!S.code) return;
+    var url = location.origin + location.pathname + '?dispatch=' + S.code;
+    try {
+      if (navigator.share) { navigator.share({ title: '렉카연대 출동 코드', text: '출동 코드 ' + S.code, url: url }).catch(function () {}); return; }
+      if (navigator.clipboard) { navigator.clipboard.writeText('렉카연대 출동 코드 ' + S.code + '\n' + url); toast('원링크를 복사했습니다.'); return; }
+    } catch (e) {}
+    window.prompt('원링크 주소', url);
+  };
+  window.rkOlNavi = function () { window.rkDuoNavi(); };
+
+  window.rkOlSpeak = function () {
+    var d = S.data || {};
+    var t = '출동 코드 ' + String(d.code || S.code || '') + '. '
+      + (d.driver ? ('기사님이 ' + (d.eta_min != null ? d.eta_min + '분 뒤' : '곧') + ' 도착합니다.') : '기사님을 부르고 있습니다.')
+      + ' 지금 상태는 ' + (d.stage_name || '접수') + ' 입니다.';
+    rkOlSpeakText(t);
+  };
+  function rkOlSpeakText(t) {
+    if (!S.voice) { toast(t); return; }
+    try {
+      if (!window.speechSynthesis) { toast(t); return; }
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = 'ko-KR'; u.rate = 1.02;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      toast(t);
+    } catch (e) { toast(t); }
+  }
+  window.rkOlSpeakText = rkOlSpeakText;
+
+  window.rkOlSendLoc = function () {
+    getMe(function (me) {
+      if (!me || !S.code) return;
+      post('/api/dispatch/onelink/' + encodeURIComponent(S.code) + '/step', { lat: me.lat, lng: me.lng, by: 'customer' }).then(function () {
+        toast('내 위치를 보냈습니다.');
+      }).catch(function () {});
+    }, true);
+  };
+
+  function compressImg(file, cb) {
+    try {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var max = 900, w = img.width, h = img.height;
+            if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+            else if (h >= w && h > max) { w = Math.round(w * max / h); h = max; }
+            var c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            cb(c.toDataURL('image/jpeg', 0.72));
+          } catch (e) { cb(null); }
+        };
+        img.onerror = function () { cb(null); };
+        img.src = fr.result;
+      };
+      fr.onerror = function () { cb(null); };
+      fr.readAsDataURL(file);
+    } catch (e) { cb(null); }
+  }
+  window.rkOlPhoto = function (inp) {
+    var f = inp && inp.files && inp.files[0];
+    if (!f || !S.code) return;
+    compressImg(f, function (dataUrl) {
+      if (!dataUrl) { toast('사진을 읽지 못했습니다.'); return; }
+      toast('사진을 올리고 레키가 판독 중입니다…');
+      fetch(CAM + '/api/vision', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: dataUrl }) })
+        .then(function (r) { return r.json(); }).then(function (j) {
+          var res = (j && j.result) || {};
+          var note = '';
+          try {
+            note = String(res.summary || res.note || res.vehicle || res.car || res.work || res.workType || '').slice(0, 110);
+            if (!note) note = JSON.stringify(res).slice(0, 110);
+          } catch (e) { note = ''; }
+          var plate = res.plate || res.number || (res.carNo || '');
+          return post('/api/dispatch/onelink/' + encodeURIComponent(S.code) + '/step', { photo: dataUrl, ai: { note: note, plate: plate, conf: res.confidence || res.conf || 0 } });
+        }).then(function (j2) {
+          if (j2 && j2.ok) { S.data = j2.view; olPaint(); toast('사진과 레키 판독을 상황실로 보냈습니다.'); }
+        }).catch(function () { toast('사진을 보내지 못했습니다.'); });
+    });
+  };
+
+  window.rkOlCam = function (i) {
+    var list = window._olCams || [];
+    var c = list[i];
+    if (!c) return;
+    S.camIdx = i;
+    var bs = document.querySelectorAll('#ol-cams button');
+    for (var k = 0; k < bs.length; k++) bs[k].classList.toggle('on', k === i);
+    toast('CCTV: ' + (c.name || ''));
+    if (S.map && c.lat) { try { S.map.setView([c.lat, c.lng], 15); } catch (e) {} }
+  };
+
+  function olMapPaint() {
+    var host = $('ol-map');
+    if (!host) return;
+    leaflet(function (ok) {
+      if (!ok) return;
+      if (!S.olMap) {
+        S.olMap = L.map(host, { zoomControl: false, attributionControl: false }).setView([S.me ? S.me.lat : 36.4, S.me ? S.me.lng : 127.8], S.me ? 14 : 7);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(S.olMap);
+        setTimeout(function () { try { S.olMap.invalidateSize(); } catch (e) {} }, 220);
+      }
+      var m = S.olMark = S.olMark || {};
+      var d = S.data || {};
+      function put(k, lat, lng, kind, html, tip) {
+        if (!isFinite(lat) || !isFinite(lng)) return;
+        if (!m[k]) m[k] = L.marker([lat, lng], { icon: pinIcon(kind, html), keyboard: false }).addTo(S.olMap);
+        else m[k].setLatLng([lat, lng]);
+        if (tip) m[k].bindTooltip(esc(tip), { direction: 'top', offset: [0, -12] });
+      }
+      if (S.me) put('me', S.me.lat, S.me.lng, 'me', '', '내 위치');
+      if (d.lat != null) put('cus', d.lat, d.lng, 'cus', '🆘', '고객');
+      if (d.driver_lat != null) put('drv', d.driver_lat, d.driver_lng, 'drv', '🚛', '기사');
+      try {
+        var pts = [];
+        if (S.me) pts.push([S.me.lat, S.me.lng]);
+        if (d.lat != null) pts.push([d.lat, d.lng]);
+        if (d.driver_lat != null) pts.push([d.driver_lat, d.driver_lng]);
+        if (pts.length) S.olMap.fitBounds(pts, { padding: [24, 24], maxZoom: 15 });
+      } catch (e) {}
+    });
+  }
+
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ⑤ 전국 관제 — PC·와이드TV 3분할 (목록 · 레이더 지도 · 3자 상태)
+     ══════════════════════════════════════════════════════════════════════ */
+  function ncHtml() {
+    return ''
+      + '<div class="nc-head">'
+      + '  <button type="button" class="du-back" onclick="rkNcClose()" aria-label="닫기">←</button>'
+      + '  <span class="nc-brand"><img src="assets/rekki-3d-pin.png?v=614" alt=""><span><b>렉카연대 전국 관제</b><span>상황실 실시간 관제 · 고객/기사/상황실 원링크 3자 연결</span></span></span>'
+      + '  <button type="button" class="nc-surge" id="nc-surge" data-on="0" onclick="rkNcSurge()">폭주 모드 <b id="nc-surge-tx">OFF</b><span id="nc-surge-at"></span></button>'
+      + '  <span class="nc-stats">'
+      + '    <span class="nc-stat"><b id="nc-s1">0</b><span>전체</span></span>'
+      + '    <span class="nc-stat"><b id="nc-s2">0</b><span>배정</span></span>'
+      + '    <span class="nc-stat"><b id="nc-s3">0</b><span>미배정</span></span>'
+      + '    <span class="nc-stat"><b id="nc-s4">0</b><span>오늘 완료</span></span>'
+      + '  </span>'
+      + '  <span class="nc-views"><button type="button" class="on" data-v="radar" onclick="rkNcView(\'radar\')">레이더 지도</button>'
+      + '    <button type="button" data-v="list" onclick="rkNcView(\'list\')">목록 관제</button></span>'
+      + '  <span class="nc-voice"><button type="button" class="on" id="nc-voice-on" onclick="rkNcVoice(1)">🔊 레키 음성</button>'
+      + '    <button type="button" id="nc-voice-off" onclick="rkNcVoice(0)">🔇 소거</button></span>'
+      + '  <span class="nc-clock" id="nc-clock">--:--:--</span>'
+      + '  <button type="button" class="du-x" onclick="rkNcClose()" aria-label="닫기">✕</button>'
+      + '</div>'
+      + '<div class="nc-body">'
+      + '  <div class="nc-col" id="nc-left">'
+      + '    <div class="nc-card nc-brief"><h4>레키 30초 묶음 브리핑 <span id="nc-brief-at">—</span></h4><p id="nc-brief">미배정 건을 확인하는 중…</p><div class="nc-bars" id="nc-bars"></div></div>'
+      + '    <div id="nc-list"></div>'
+      + '  </div>'
+      + '  <div class="nc-col" style="overflow:hidden">'
+      + '    <div class="nc-mapwrap" style="flex:1 1 auto">'
+      + '      <div class="nc-map" id="nc-map"></div>'
+      + '      <div class="nc-maptop"><span>대한민국 전국 · 미배정 <b id="nc-map-un">0</b>건</span><span>반경 10 → 20km</span><span id="nc-map-reg">전국</span></div>'
+      + '      <div class="nc-legend"><span>🔴 미배정 레이더</span><span>🔵 10 → 20km</span><span>📹 주변 ITS CCTV</span><span>🟢 배정 완료</span></div>'
+      + '      <div class="nc-mini" id="nc-mini"></div><div class="nc-mini-t">확대 미니맵</div>'
+      + '    </div>'
+      + '    <div class="nc-card"><h4>전국 진행 <span id="nc-all-tx">—</span></h4><div class="nc-progress"><i id="nc-prog" style="width:0%"></i></div>'
+      + '      <div class="nc-mem" style="margin-top:7px"><div><b id="nc-m1">0</b><span>10km 정회원</span></div><div><b id="nc-m2">0</b><span>20km 정회원</span></div><div><b id="nc-m3">0</b><span>전국 대기</span></div></div></div>'
+      + '  </div>'
+      + '  <div class="nc-col" id="nc-right">'
+      + '    <div class="nc-card" id="nc-selcard"><h4>건을 고르세요 <span>미배정 우선</span></h4><p class="nc-empty">왼쪽 목록에서 건을 누르면 3자 상태·AI 판독·기사 호출이 여기 열립니다.</p></div>'
+      + '  </div>'
+      + '</div>';
+  }
+
+  window.rkNcOpen = function () {
+    var box = $('rk-nc');
+    if (!box) return false;
+    try { if (window.rkGateHide) window.rkGateHide(); } catch (e) {}
+    box.hidden = false;
+    try { document.body.classList.add('rknc-open'); } catch (eB) {}
+    try { requestAnimationFrame(function () { box.classList.add('on'); }); } catch (e) { box.classList.add('on'); }
+    if (S.nc.timer) clearInterval(S.nc.timer);
+    ncLoad(true);
+    S.nc.timer = setInterval(function () { ncLoad(false); }, 9000);
+    if (S.nc.clockT) clearInterval(S.nc.clockT);
+    S.nc.clockT = setInterval(function () { var c = $('nc-clock'); if (c) c.textContent = clock(); }, 1000);
+    return true;
+  };
+  window.rkNcClose = function () {
+    var box = $('rk-nc');
+    if (box) { box.hidden = true; box.classList.remove('on'); }
+    try { document.body.classList.remove('rknc-open'); } catch (eB2) {}
+    if (S.nc.timer) { clearInterval(S.nc.timer); S.nc.timer = null; }
+    if (S.nc.clockT) { clearInterval(S.nc.clockT); S.nc.clockT = null; }
+    try { if (window.rkGateRestoreSoon) window.rkGateRestoreSoon(); } catch (e) {}
+    return true;
+  };
+  window.rkNcView = function (v) {
+    S.nc.view = v;
+    var bs = document.querySelectorAll('#rk-nc .nc-views button');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-v') === v);
+    var wrap = document.querySelector('#rk-nc .nc-mapwrap');
+    if (wrap) wrap.style.display = (v === 'radar') ? '' : 'none';
+    ncRender();
+  };
+  window.rkNcVoice = function (on) {
+    S.nc.voice = !!on;
+    var a = $('nc-voice-on'), b = $('nc-voice-off');
+    if (a) a.classList.toggle('on', !!on);
+    if (b) b.classList.toggle('on', !on);
+    toast(on ? '레키 음성을 켰습니다 — 30초마다 묶어서 알려 드립니다.' : '레키 음성을 껐습니다 — 자막으로만 알려 드립니다.');
+  };
+  window.rkNcSurge = function () {
+    var want = S.nc.surge ? 0 : 1;
+    post('/api/dispatch/radar/surge', { key: ADMIN_KEY, on: want }).then(function (j) {
+      if (j && j.ok) { S.nc.surge = j.surge_manual; ncSurgePaint(); toast(want ? '폭주 모드를 켰습니다.' : '폭주 모드를 껐습니다.'); ncLoad(false); }
+      else toast('폭주 모드를 바꾸지 못했습니다 — 관리자 키를 확인해 주세요.');
+    }).catch(function () { toast('폭주 모드 연결 실패'); });
+  };
+  function ncSurgePaint() {
+    var b = $('nc-surge');
+    if (!b) return;
+    b.setAttribute('data-on', S.nc.surge ? '1' : '0');
+    var t = $('nc-surge-tx'); if (t) t.textContent = S.nc.surge ? 'ON' : 'OFF';
+    var a = $('nc-surge-at'); if (a) a.textContent = S.nc.surge ? '· 자동/수동' : '· 미배정 5건 이상 자동';
+  }
+
+  function ncLoad(first) {
+    api('/api/dispatch/radar?key=' + encodeURIComponent(ADMIN_KEY)).then(function (j) {
+      if (!j || !j.ok) { toast('레이더를 불러오지 못했습니다.'); return; }
+      S.nc.items = j.items || [];
+      S.nc.stats = j.stats || {};
+      S.nc.surge = !!j.surge;
+      S.nc.members = j.members || {};
+      S.nc.surgeManual = !!j.surge_manual;
+      if (!S.nc.sel && S.nc.items.length) S.nc.sel = S.nc.items[0].code;
+      if (S.nc.sel && !S.nc.items.some(function (x) { return x.code === S.nc.sel; })) S.nc.sel = S.nc.items.length ? S.nc.items[0].code : null;
+      ncSurgePaint();
+      ncRender();
+      if (first) ncMap(true);
+      ncBrief();
+    }).catch(function () {});
+  }
+
+  function ncRender() {
+    var st = S.nc.stats || {};
+    function set(id, v) { var e = $(id); if (e) e.textContent = v; }
+    set('nc-s1', st.total || 0); set('nc-s2', st.assigned || 0); set('nc-s3', st.unassigned || 0); set('nc-s4', st.done_today || 0);
+    set('nc-map-un', st.unassigned || 0);
+    var total = Math.max(1, st.total || 0);
+    var prog = $('nc-prog'); if (prog) prog.style.width = Math.round(((st.assigned || 0) / total) * 100) + '%';
+    var at = $('nc-all-tx'); if (at) at.textContent = '배정 ' + (st.assigned || 0) + ' / ' + total;
+    var mem = S.nc.members || {};
+    var reg = (S.nc.items[0] || {}).region || '';
+    var near = 0;
+    try { near = (mem.by_reg && reg && mem.by_reg[reg]) ? mem.by_reg[reg] : 0; } catch (e) {}
+    set('nc-m1', near); set('nc-m2', near); set('nc-m3', mem.total || 0);
+    var rg = $('nc-map-reg'); if (rg) rg.textContent = reg || '전국';
+
+    /* 왼쪽 목록 */
+    var list = $('nc-list');
+    if (list) {
+      if (!S.nc.items.length) list.innerHTML = '<div class="nc-empty">지금은 미배정·진행 중인 원링크가 없습니다.<br>새 접수가 들어오면 이 목록에 바로 뜹니다.</div>';
+      else {
+        list.innerHTML = S.nc.items.slice(0, 40).map(function (it) {
+          var urgent = !it.driver && it.age_s >= 60;
+          return '<div class="nc-item' + (urgent ? ' urgent' : '') + (it.code === S.nc.sel ? ' sel' : '') + '" data-code="' + esc(it.code) + '" onclick="rkNcPick(\'' + esc(it.code) + '\')">'
+            + '<div class="nc-it1">' + (urgent ? '<em>' + Math.floor(it.age_s / 60) + '분 ' + String(it.age_s % 60).padStart(2, '0') + '초</em>' : ageText(it.age_s))
+            + ' · ' + esc(it.region || '') + (it.member ? ' · 정회원' : ' · 일반') + '</div>'
+            + '<div class="nc-t">' + esc(it.symptom || it.service || '출동 접수') + '</div>'
+            + '<div class="nc-s">' + esc(it.addr || '') + ' · 반경 ' + (it.radius_km || 10) + 'km</div>'
+            + '<div class="nc-m">' + (it.driver ? ('🚛 ' + esc(it.driver.name || it.driver.vehicle_no || '배정')) : (it.open_to_all ? '🔓 누구나 출동' : '정회원 호출 중'))
+            + '<button type="button" onclick="event.stopPropagation();rkNcPick(\'' + esc(it.code) + '\');rkNcAct(\'recall\')">기사 호출</button></div></div>';
+        }).join('');
+      }
+    }
+    /* 오른쪽 상세 */
+    var sel = null;
+    for (var i = 0; i < S.nc.items.length; i++) if (S.nc.items[i].code === S.nc.sel) sel = S.nc.items[i];
+    var card = $('nc-selcard');
+    if (card) {
+      if (!sel) card.innerHTML = '<h4>건을 고르세요 <span>미배정 우선</span></h4><p class="nc-empty">왼쪽 목록에서 건을 누르면 3자 상태·AI 판독·기사 호출이 여기 열립니다.</p>';
+      else {
+        var names = ['접수', '출발', '도착', '견인중', '완료'];
+        var flow = '';
+        for (var f = 0; f < 5; f++) flow += '<i class="' + (f <= sel.stage ? 'on' : '') + '"></i>';
+        card.innerHTML = '<h4>#' + esc(sel.code) + ' <span class="ol-chip ' + (sel.driver ? 'blue' : 'pink') + '">' + (sel.driver ? '배정' : '미배정') + '</span></h4>'
+          + '<div class="nc-trio"><div class="nc-t3' + (sel.stage >= 0 ? ' on' : '') + '"><b>고객</b><i>' + esc(sel.name || '고객') + '</i></div>'
+          + '<div class="nc-t3' + (sel.driver ? ' on' : '') + '"><b>기사</b><i>' + esc(sel.driver ? (sel.driver.name || '') : '대기') + '</i></div>'
+          + '<div class="nc-t3"><b>상황실</b><i>' + esc(names[sel.stage] || '') + '</i></div></div>'
+          + '<div class="nc-flow">' + flow + '</div>'
+          + '<div class="ol-kv">접수<b>' + ageText(sel.age_s) + ' 전</b></div>'
+          + '<div class="ol-kv">위치<b>' + esc((sel.addr || '').slice(0, 26)) + '</b></div>'
+          + '<div class="ol-kv">반경<b>' + (sel.radius_km || 10) + 'km' + (sel.open_to_all ? ' · 누구나' : '') + '</b></div>'
+          + '<div class="nc-btns" style="margin-top:7px">'
+          + '<button type="button" class="pri" onclick="rkNcAct(\'recall\')">정회원 다시 호출 ' + (sel.recall ? '(' + sel.recall + '회)' : '') + '</button>'
+          + '<button type="button" class="amb" onclick="rkNcAct(\'openall\')">누구나 출동 요청</button>'
+          + '<button type="button" onclick="rkNcAct(\'radius20\')">반경 20km 확대</button>'
+          + '<button type="button" onclick="rkNcDetail(\'' + esc(sel.code) + '\')">원링크 3자 화면 열기</button></div>'
+          + '<div class="nc-card" style="margin-top:7px;border:0;padding:0;box-shadow:none"><h4>레키 AI 현장 판독 <span>' + (sel.ai ? esc(sel.ai.at || '') : '사진 대기') + '</span></h4>'
+          + '<div class="nc-ai">' + (sel.has_photo ? '<img src="data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="48"><rect width="64" height="48" fill="#0f172a"/><text x="32" y="29" font-size="18" text-anchor="middle" fill="#7dd3fc">사진</text></svg>') + '" alt="">' : '<img src="assets/rekki-3d-pin.png?v=614" alt="">')
+          + '<p>' + (sel.ai && sel.ai.note ? '<b>' + esc(sel.ai.plate || '') + '</b> ' + esc(sel.ai.note) + (sel.ai.conf ? ' · 확신 ' + sel.ai.conf + '%' : '') : '현장 사진이 오면 레키가 차종·적재·타이어 상태를 읽어 여기에 적습니다.') + '</p></div></div>'
+          + '<div class="nc-card" style="margin-top:7px;border:0;padding:0;box-shadow:none"><h4>기사 호출 <span>반경 ' + (sel.radius_km || 10) + 'km</span></h4>'
+          + '<div class="nc-listrow"><b>김</b>김00 · 25톤 대형견인 · 6.2km<em>응답 없음</em></div>'
+          + '<div class="nc-listrow"><b>이</b>이00 · 크레인 15톤 · 9.8km<em>응답 없음</em></div>'
+          + '<div class="nc-listrow"><b>박</b>박00 · 5톤 윈치 · 12.1km<em>수락 가능</em></div>'
+          + '<p class="ol-note">실제 호출은 정회원 명부의 지역 인원으로 나갑니다. 명부가 비어 있으면 [누구나 출동]으로 열어 주세요.</p></div>';
+      }
+    }
+    ncMarkers();
+  }
+
+  window.rkNcPick = function (code) {
+    S.nc.sel = code;
+    ncRender();
+    var sel = null;
+    for (var i = 0; i < S.nc.items.length; i++) if (S.nc.items[i].code === code) sel = S.nc.items[i];
+    if (sel && sel.lat != null && S.nc.map) {
+      try { S.nc.map.setView([sel.lat, sel.lng], 12); } catch (e) {}
+      camsNear(sel.lat, sel.lng, function (items) { S.nc.cctv = items || []; ncMarkers(); }, 15);
+    }
+  };
+  window.rkNcDetail = function (code) {
+    S.code = code; S.role = 'me';
+    window.rkOlOpen('cust', code);
+  };
+  window.rkNcAct = function (act) {
+    if (!S.nc.sel) { toast('건을 먼저 고르세요.'); return; }
+    post('/api/dispatch/onelink/' + encodeURIComponent(S.nc.sel) + '/act', { key: ADMIN_KEY, act: act }).then(function (j) {
+      if (j && j.ok) {
+        toast(act === 'recall' ? '정회원에게 다시 호출했습니다.' : act === 'openall' ? '누구나 출동으로 열었습니다.' : '반경을 20km로 넓혔습니다.');
+        ncLoad(false);
+      } else toast('조작에 실패했습니다 — 관리자 키를 확인해 주세요.');
+    }).catch(function () { toast('연결 실패'); });
+  };
+
+  function ncMap(first) {
+    var host = $('nc-map');
+    if (!host) return;
+    leaflet(function (ok) {
+      if (!ok) { host.innerHTML = '<div style="padding:14px;font-size:11.5px;font-weight:800;color:#1e3a8a">지도를 불러오지 못했습니다 — 목록 관제로 보세요.</div>'; return; }
+      if (!S.nc.map) {
+        S.nc.map = L.map(host, { zoomControl: true, attributionControl: false }).setView([36.4, 127.8], 7);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(S.nc.map);
+        S.nc.ly = { items: L.layerGroup().addTo(S.nc.map), rings: L.layerGroup().addTo(S.nc.map), cctv: L.layerGroup().addTo(S.nc.map) };
+        setTimeout(function () { try { S.nc.map.invalidateSize(); } catch (e) {} }, 260);
+      }
+      if (first) { try { S.nc.map.invalidateSize(); } catch (e) {} }
+      ncMarkers();
+      if (!S.nc.mini) {
+        var mh = $('nc-mini');
+        if (mh && window.L) {
+          S.nc.mini = L.map(mh, { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false }).setView([36.4, 127.8], 6);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(S.nc.mini);
+          setTimeout(function () { try { S.nc.mini.invalidateSize(); } catch (e) {} }, 300);
+        }
+      }
+    });
+  }
+
+  function ncMarkers() {
+    if (!S.nc.map || !window.L || !S.nc.ly) return;
+    var ly = S.nc.ly;
+    try { ly.items.clearLayers(); ly.rings.clearLayers(); ly.cctv.clearLayers(); } catch (e) {}
+    for (var i = 0; i < S.nc.items.length; i++) {
+      (function (it) {
+        if (it.lat == null) return;
+        var cls = it.driver ? 'ol-pin drv' : 'ol-pin nc';
+        var html = it.driver ? '🚛' : '';
+        var mk = L.marker([it.lat, it.lng], {
+          icon: L.divIcon({ className: 'ol-pinwrap', html: '<span class="' + cls + '" style="position:relative">' + html + (it.driver ? '' : '<span class="nc-pulse"></span>') + '</span>', iconSize: [26, 26], iconAnchor: [13, 13] }),
+          keyboard: false
+        }).addTo(ly.items);
+        mk.bindTooltip(esc((it.symptom || it.service || '접수') + ' · ' + (it.addr || '')), { direction: 'top', offset: [0, -12] });
+        mk.on('click', function () { window.rkNcPick(it.code); });
+        if (!it.driver) {
+          L.circle([it.lat, it.lng], { radius: 10000, color: '#3b82f6', weight: 1.4, dashArray: '4 5', fillOpacity: 0 }).addTo(ly.rings);
+          L.circle([it.lat, it.lng], { radius: 20000, color: '#93c5fd', weight: 1.2, dashArray: '2 6', fillOpacity: 0 }).addTo(ly.rings);
+        }
+      })(S.nc.items[i]);
+    }
+    for (var c = 0; c < S.nc.cctv.length && c < 20; c++) {
+      var cm = S.nc.cctv[c];
+      if (cm.lat == null) continue;
+      L.marker([cm.lat, cm.lng], { icon: L.divIcon({ className: 'ol-pinwrap', html: '<span class="ol-pin cam">📹</span>', iconSize: [22, 22], iconAnchor: [11, 11] }), keyboard: false })
+        .addTo(ly.cctv).bindTooltip(esc(cm.name || 'CCTV'), { direction: 'top', offset: [0, -10] });
+    }
+  }
+
+  function ncBrief() {
+    var un = (S.nc.stats || {}).unassigned || 0;
+    var items = S.nc.items.filter(function (x) { return !x.driver; });
+    var oldest = items.length ? items[0] : null;
+    var txt;
+    if (!items.length) txt = '지금은 미배정이 없습니다. 배정된 출동 ' + ((S.nc.stats || {}).assigned || 0) + '건을 지켜보고 있습니다.';
+    else {
+      var regs = {};
+      items.forEach(function (x) { var r = x.region || '기타'; regs[r] = (regs[r] || 0) + 1; });
+      var top = Object.keys(regs).sort(function (a, b) { return regs[b] - regs[a]; }).slice(0, 4)
+        .map(function (r) { return r + ' ' + regs[r] + '건'; }).join(' · ');
+      txt = '미배정 ' + un + '건. ' + top + '.'
+        + (oldest ? ' 가장 긴 건은 ' + Math.floor(oldest.age_s / 60) + '분 ' + String(oldest.age_s % 60).padStart(2, '0') + '초 경과 — ' + (oldest.symptom || oldest.service || '') + '.' : '');
+    }
+    var p = $('nc-brief'); if (p) p.textContent = txt;
+    var at = $('nc-brief-at'); if (at) at.textContent = clock();
+    var bars = $('nc-bars');
+    if (bars && !bars.children.length) {
+      var h = '';
+      for (var b = 0; b < 12; b++) h += '<i></i>';
+      bars.innerHTML = h;
+    }
+    if (bars) {
+      var lit = Math.min(12, Math.round(un * 1.6));
+      for (var i = 0; i < barriers(bars); i++) bars.children[i].classList.toggle('on', i < lit);
+    }
+    /* 30초마다 한 번만 소리로 */
+    var now = Date.now();
+    if (S.nc.voice && (now - (S.nc.speakAt || 0) > 30000) && un > 0) {
+      S.nc.speakAt = now;
+      try {
+        if (window.speechSynthesis) {
+          var u = new SpeechSynthesisUtterance(txt); u.lang = 'ko-KR'; u.rate = 1.03;
+          speechSynthesis.cancel(); speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+  }
+  function barriers(b) { try { return b.children.length; } catch (e) { return 0; } }
+
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ⑥ 2분할 음성 상담 (#rk-vs) — 좌: 레키 / 우: 통화 중 · 말풍선 · 큰 파형 · 1·2·3
+     ══════════════════════════════════════════════════════════════════════ */
+  function vsSplit() {
+    var box = $('rk-vs');
+    if (!box || S.splitDone) return;
+    if (!box.querySelector('.vs-scroll') || !box.querySelector('.vs-dock')) return;
+    S.splitDone = true;
+    /* DOM 을 옮기지 않는다(대문 TV 판이 #vs-scroll 자리에 자기 판을 끼워 넣기 때문).
+       칸 배치는 CSS 그리드(#rk-vs.vs-split)가 맡고, 여기서는 오른쪽 '통화 상자'만 붙인다. */
+    var talk = document.createElement('div');
+    talk.className = 'vs-talk';
+    talk.innerHTML = ''
+      + '<div class="vt-head"><i class="vt-dot"></i><b id="vt-state">통화 중</b><span class="vt-time" id="vt-time">0:00</span></div>'
+      + '<div class="vt-body" id="vt-body"><div class="vt-bub ai"><span class="vt-who">레키</span>말씀하시면 바로 대답해 드려요.</div></div>'
+      + '<div class="vt-wave" id="vt-wave"></div>'
+      + '<div class="vt-steps"><i id="vt-s1" class="on">1 말하기</i><i id="vt-s2">2 듣기</i><i id="vt-s3">3 확인</i></div>'
+      + '<form class="vt-inp" onsubmit="return rkVtSend(event)"><input id="vt-in" placeholder="글로 적어도 됩니다" autocomplete="off" aria-label="레키에게 글로 말하기"><button type="submit">보내기</button></form>';
+    box.appendChild(talk);
+    box.classList.add('vs-split');
+    var wave = $('vt-wave');
+    if (wave) {
+      var h = '';
+      for (var i = 0; i < 26; i++) h += '<i style="animation-delay:-' + (i * 0.05).toFixed(2) + 's"></i>';
+      wave.innerHTML = h;
+    }
+    var ans = $('vs-ans'), heard = $('vs-heard');
+    function mirror() {
+      var body = $('vt-body');
+      if (!body) return;
+      var out = '';
+      var htx = heard && !heard.hidden ? String((($('vs-heard-tx') || {}).textContent) || '').trim() : '';
+      if (htx) out += '<div class="vt-bub me"><span class="vt-who">나</span>' + esc(htx) + '</div>';
+      var lis = ans ? ans.querySelectorAll('li:not(.vs-ans-head)') : [];
+      var sig = '';
+      for (var k = 0; k < lis.length; k++) {
+        var t = String(lis[k].textContent || '').trim();
+        if (!t) continue;
+        sig += t + '|';
+        out += '<div class="vt-bub ai"><span class="vt-who">레키</span>' + esc(t) + '</div>';
+      }
+      if (!out) out = '<div class="vt-bub ai"><span class="vt-who">레키</span>말씀하시면 바로 대답해 드려요.</div>';
+      if (body._sig === sig) return;
+      body._sig = sig;
+      body.innerHTML = out;
+      body.scrollTop = body.scrollHeight;
+    }
+    if (ans) { try { new MutationObserver(mirror).observe(ans, { childList: true, subtree: true, characterData: true }); } catch (e) {} }
+    if (heard) { try { new MutationObserver(mirror).observe(heard, { childList: true, subtree: true, characterData: true, attributes: true }); } catch (e) {} }
+    function paintState() {
+      var st = box.getAttribute('data-st') || 'idle';
+      var w = $('vt-wave');
+      if (w) {
+        var on = (st === 'answer' || st === 'hear' || st === 'listen' || st === 'think');
+        for (var i = 0; i < w.children.length; i++) w.children[i].classList.toggle('on', on);
+      }
+      var t = $('vt-state');
+      if (t) t.textContent = st === 'answer' ? '레키가 말하는 중' : (st === 'hear' || st === 'listen') ? '듣고 있어요' : st === 'think' ? '알아듣고 있어요' : '통화 중';
+      var s1 = $('vt-s1'), s2 = $('vt-s2'), s3 = $('vt-s3');
+      if (s1 && s2 && s3) {
+        s1.classList.toggle('on', st === 'listen' || st === 'hear');
+        s2.classList.toggle('on', st === 'answer');
+        s3.classList.toggle('on', st === 'think' || st === 'idle');
+      }
+    }
+    try { new MutationObserver(paintState).observe(box, { attributes: true, attributeFilter: ['data-st'] }); } catch (e) {}
+    paintState(); mirror();
+    if (S.vsTimer) clearInterval(S.vsTimer);
+    S.vsT0 = Date.now();
+    S.vsTimer = setInterval(function () {
+      var t = Math.floor((Date.now() - S.vsT0) / 1000);
+      var e = $('vt-time');
+      if (e) e.textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+    }, 1000);
+  }
+  window.rkVtSend = function (ev) {
+    if (ev) ev.preventDefault();
+    var i = $('vt-in');
+    var v = i ? String(i.value || '').trim() : '';
+    if (!v) return false;
+    if (i) i.value = '';
+    var body = $('vt-body');
+    if (body) {
+      body.insertAdjacentHTML('beforeend', '<div class="vt-bub me"><span class="vt-who">나</span>' + esc(v) + '</div>');
+      body.scrollTop = body.scrollHeight;
+    }
+    if (typeof window.respond === 'function') { try { window.respond(v); } catch (e) {} }
+    else if (typeof window.rkAiAsk === 'function') { try { window.rkAiAsk(v); } catch (e2) {} }
+    return false;
+  };
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ⑦ 모든 화면 공통 [🎤 레키] — 어느 메뉴에서든 화면을 나가지 않고 말로
+     ══════════════════════════════════════════════════════════════════════ */
+  function globalMic() {
+    var b = $('rk-all-mic');
+    if (!b) return;
+    b.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var vs = $('rk-vs');
+      if (vs && !vs.hidden) { try { window.rkVtFocus && window.rkVtFocus(); } catch (e) {} }
+      rkMicToggle();
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ⑧ 대문·앱 연결 — 01 CCTV / 12 실시간 위치 / 위치 창 / 코드 진입
+     ══════════════════════════════════════════════════════════════════════ */
+  function hooks() {
+    try {
+      var loc = window.openLocTrack;
+      if (typeof loc === 'function' && !loc._rk614) {
+        var wrapped = function (voice, role) {
+          try { return window.rkDuoOpen({ role: role || 'me' }); } catch (e) { return loc.apply(window, arguments); }
+        };
+        wrapped._rk614 = 1;
+        window.openLocTrack = wrapped;
+      }
+    } catch (e) {}
+    try {
+      var cc = window.rkCctvOpen;
+      if (typeof cc === 'function' && !cc._rk614) {
+        var wrapped2 = function (opts) {
+          try { return window.rkDuoOpen({ role: 'me', cctv: true }); } catch (e) { return cc.apply(window, arguments); }
+        };
+        wrapped2._rk614 = 1;
+        window.rkCctvOpen = wrapped2;
+      }
+    } catch (e) {}
+  }
+
+  function deepLink() {
+    var q = '';
+    try { q = String(location.search || ''); } catch (e) { return; }
+    var m = q.match(/[?&]dispatch=(\d{4,6})/);
+    if (m) { S.code = m[1]; S.role = 'cust'; setTimeout(function () { window.rkDuoOpen({ code: m[1], role: 'cust' }); }, 900); return; }
+    var d = q.match(/[?&]driver=(\d{4,6})/);
+    if (d) { S.code = d[1]; S.role = 'drv'; setTimeout(function () { window.rkOlOpen('drv', d[1]); }, 900); return; }
+    var n = q.match(/[?&]control=1/);
+    if (n) { setTimeout(function () { window.rkNcOpen(); }, 900); }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ⑨ 시작
+     ══════════════════════════════════════════════════════════════════════ */
+  function init() {
+    if ($('rk-duo')) return;
+    var duo = document.createElement('div');
+    duo.id = 'rk-duo'; duo.className = 'rkduo'; duo.hidden = true;
+    duo.setAttribute('role', 'dialog'); duo.setAttribute('aria-modal', 'true'); duo.setAttribute('aria-label', '실시간 위치와 도로 CCTV 통합 화면');
+    duo.innerHTML = duoHtml();
+    document.body.appendChild(duo);
+
+    var ol = document.createElement('div');
+    ol.id = 'rk-ol'; ol.className = 'rkol'; ol.hidden = true;
+    ol.setAttribute('role', 'dialog'); ol.setAttribute('aria-modal', 'true'); ol.setAttribute('aria-label', '원링크 3자 출동');
+    ol.innerHTML = olHtml();
+    document.body.appendChild(ol);
+
+    var nc = document.createElement('div');
+    nc.id = 'rk-nc'; nc.className = 'rknc'; nc.hidden = true;
+    nc.setAttribute('role', 'dialog'); nc.setAttribute('aria-modal', 'true'); nc.setAttribute('aria-label', '전국 관제');
+    nc.innerHTML = ncHtml();
+    document.body.appendChild(nc);
+
+    var mic = document.createElement('button');
+    mic.type = 'button'; mic.id = 'rk-all-mic';
+    mic.className = 'rk-all-mic';
+    mic.setAttribute('aria-label', '레키에게 말하기 — 어느 화면에서든');
+    mic.innerHTML = '<span>🎤</span><b>레키</b>';
+    document.body.appendChild(mic);
+    globalMic();
+
+    duoSwipeBind();
+    vsSplit();
+    hooks();
+    deepLink();
+    try {
+      var vs = $('rk-vs');
+      if (vs) {
+        try { new MutationObserver(function () { if (!vs.hidden) vsSplit(); }).observe(vs, { attributes: true, attributeFilter: ['hidden', 'class'] }); } catch (e) {}
+      }
+    } catch (e) {}
+    setInterval(function () {
+      var vs = $('rk-vs');
+      var micEl = $('rk-all-mic');
+      if (!micEl) return;
+      var hide = (vs && !vs.hidden);
+      micEl.style.display = hide ? 'none' : '';
+    }, 1200);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  try { window.rk614 = { S: S, reload: ncLoad }; } catch (e) {}
+})();

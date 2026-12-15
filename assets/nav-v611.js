@@ -158,11 +158,92 @@
     }, 200);
   }, false);
 
+  /* ── ②-1 v614 — 창을 어느 경로로 닫아도 새 대문으로 되돌린다 ──────────
+     사장님 제보(#page1 구대문 노출): 시트를 ✕·<·Esc·바깥 터치 어느 쪽으로 닫아도
+     대문(#rk-gate)을 다시 띄우지 않아 뒤에 깔린 옛 화면이 드러났다.
+     → 개별 시트마다 붙이지 않고, '열린 창 0개'가 되는 순간을 한 곳에서 감시해
+       무조건 window.rkGateShow() 로 되돌린다(새 메뉴를 나중에 붙여도 그대로 작동). */
+  var RESTORE_SEL = '#rkl-sheet,#cctv-sheet,#cam-sheet,#wx-sheet,#guide-sheet,#rk-vs,#admin-sheet,'
+    + '#customer-reg-sheet,#partner-reg-sheet,#rk-now-sheet,#rk-fleet-sheet,#group-loc-sheet,'
+    + '#shop-search-sheet,#rk-fb-sheet,#fold-view,#call-ask,#ton-ask,#doc-pick-sheet,#txt-sheet,'
+    + '#loc-sheet,#install-sheet,#voice-fix-sheet,#prt-benefit-sheet,#rk-camguide-sheet,#rk-pin-ask,'
+    + '#rk-duo,#rk-ol,#rk-nc,#rk-tv611,#rkr-sheet,#rkr-sos,#rk-apps,#rkm,#rk-crop,#adi-png,#rk-vmini';
+  function anySheetOpen() {
+    try {
+      var list = document.querySelectorAll(RESTORE_SEL);
+      for (var i = 0; i < list.length; i++) { if (shown(list[i])) return true; }
+      var mods = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      for (var j = 0; j < mods.length; j++) { if (shown(mods[j])) return true; }
+    } catch (e) {}
+    return false;
+  }
+  var restoreT = null, restoringGate = 0;
+  /* 화면에 떠 있는 '창류'(이름이 -sheet 인 것 + role=dialog)까지 넓게 본다 */
+  function anyOverlayOpen() {
+    if (anySheetOpen()) return true;
+    try {
+      var list = document.querySelectorAll('[class*="-sheet"],[class*="sheet-"]');
+      for (var i = 0; i < list.length; i++) {
+        var e = list[i];
+        if (!e || e.id === 'rk-gate') continue;
+        if (shown(e)) return true;
+      }
+    } catch (e2) {}
+    return false;
+  }
+  function restoreGate(force) {
+    var g = $('rk-gate');
+    if (!g) return false;
+    if (!g.hidden && !force) return false;
+    if (!force && anyOverlayOpen()) return false;
+    if (document.documentElement.classList.contains('rk-firstpaint')) return false;
+    restoringGate++;
+    try { if (window.rkGateShow) window.rkGateShow(); else g.hidden = false; } catch (e) { g.hidden = false; }
+    setTimeout(function () { restoringGate = Math.max(0, restoringGate - 1); }, 80);
+    return true;
+  }
+  function scheduleRestore(ms) {
+    if (restoreT) clearTimeout(restoreT);
+    restoreT = setTimeout(function () { restoreT = null; restoreGate(false); }, ms == null ? 160 : ms);
+  }
+  window.rkGateRestore = function () { return restoreGate(true); };
+  window.rkGateDbg = function () {
+    var g = $('rk-gate');
+    return { any: anyOverlayOpen(), hidden: g ? g.hidden : 'none', restoring: restoringGate,
+      fp: document.documentElement.classList.contains('rk-firstpaint'), t: !!restoreT };
+  };
+  window.rkGateRestoreSoon = function () { scheduleRestore(120); return true; };
+  /* 안전망 ② — 0.8초마다 지켜본다. 창이 하나도 없는데 대문이 숨겨져 있으면 무조건 다시 띄운다.
+     (개별 시트마다 복귀 코드를 붙이지 않아도 새 메뉴가 자동으로 지켜진다) */
+  var keeperN = 0;
+  setInterval(function () {
+    try {
+      var g = $('rk-gate');
+      if (!g || !g.hidden) return;
+      if (restoringGate) return;
+      if (document.documentElement.classList.contains('rk-firstpaint')) return;
+      if (anyOverlayOpen()) return;
+      keeperN++;
+      if (keeperN > 40) return;                  /* 부팅 단계 등 예외 상황에서 무한 반복 방지 */
+      restoreGate(false);
+      setTimeout(function () { restoreGate(false); }, 420);
+    } catch (e) {}
+  }, 800);
+
+  /* 안전망 — body 안에서 hidden/class 가 바뀔 때마다(모든 시트·모달 공통) 확인한다 */
+  try {
+    new MutationObserver(function () { if (!restoringGate) scheduleRestore(170); })
+      .observe(document.body, { attributes: true, subtree: true, attributeFilter: ['hidden', 'class'] });
+  } catch (eRG) {}
+
   /* ── ③ 열림/닫힘 감시 ────────────────────────────────────────────────── */
   var lastN = -1;
   function watch() {
     var n = openLayers().length;
-    if (n !== lastN) { lastN = n; syncDepth(); }
+    if (n !== lastN) {
+      if (lastN > 0 && n === 0) scheduleRestore(140);
+      lastN = n; syncDepth();
+    }
     var pill = $('rkm-pill');
     var on = !!(pill && !pill.hidden);
     try { document.body.classList.toggle('rk-pill-on', on); } catch (e) {}
