@@ -35643,6 +35643,44 @@ function rkRtNoiseCancel(dc) {
   try { rkRtAudioPaint(false); } catch (e6) {}
 }
 var rkRtPc = null, rkRtStream = null, rkRtAudio = null, rkRtActive = false, rkRtDc = null;
+/* v602e(#90114) — 라이드·쿠팡 장부(회원 18명·차량·최근 청구)를 실시간 레키가 알게 짧게 추린다 */
+function rkBizSummaryForAi() {
+  try {
+    var t = '';
+    var nm = [];
+    if (typeof window.adiMembers === 'function') {
+      try {
+        var ms = window.adiMembers() || [];
+        for (var j = 0; j < ms.length; j++) {
+          var mm = ms[j] || {};
+          if (!mm.name) continue;
+          nm.push(String(mm.name) + (mm.cars ? '(' + String(mm.cars) + ')' : ''));
+        }
+      } catch (eM) {}
+    }
+    if (!nm.length) {
+      var r = JSON.parse(localStorage.getItem('rk_inv_rates_v1') || 'null');
+      var mem = (r && r.members) ? r.members : [];
+      for (var i = 0; i < mem.length; i++) {
+        var m = mem[i] || {};
+        if (!m.name) continue;
+        nm.push(String(m.name) + (m.cars ? '(' + String(m.cars) + ')' : ''));
+      }
+    }
+    if (nm.length) t += '라이드·쿠팡 등록 회원 ' + nm.length + '명: ' + nm.slice(0, 24).join(', ') + '. ';
+    var a = JSON.parse(localStorage.getItem('rk_inv_entries_v1') || '[]');
+    if (a && a.length) {
+      t += '이 앱 장부 ' + a.length + '건. 최근: ';
+      t += a.slice(0, 3).map(function (e) {
+        e = e || {};
+        return String(e.plate || '') + ' ' + String(e.date || '') + ' ' + String(e.work || '')
+          + (e.total ? (' 청구 ' + Number(e.total).toLocaleString('ko-KR') + '원') : '')
+          + (e.payout ? (' 회원지급 ' + Number(e.payout).toLocaleString('ko-KR') + '원') : '');
+      }).join(' / ');
+    }
+    return t.replace(/\s+/g, ' ').trim().slice(0, 700);
+  } catch (e0) { return ''; }
+}
 var rkRtPrefetch = { tok: '', at: 0, promise: null };
 function rkRtFetchSecret() {
   if (rkRtPrefetch.tok && (Date.now() - rkRtPrefetch.at) < 420000) {
@@ -35660,7 +35698,8 @@ function rkRtFetchSecret() {
       locationName: locNm,
       lat: (typeof lastLat !== 'undefined' && lastLat) ? lastLat : '',
       lng: (typeof lastLng !== 'undefined' && lastLng) ? lastLng : '',
-      weatherText: wTxt
+      weatherText: wTxt,
+      bizText: rkBizSummaryForAi()                                  /* v602e — 회원·계약단가·장부를 레키가 알고 답한다 */
     })
   }).then(function (r) { return r.json(); }).then(function (j) {
     rkRtPrefetch.promise = null;
@@ -90811,6 +90850,13 @@ if (typeof _tipSend === 'function') {
     return false;
   };
   /* v602e(#90143) — 세 가지 서류(견적서 · 메세지청구 · 라이드 청구서)를 한 번에 dataURL 로 */
+  /* v602e(#90114) — 레키가 회원·차량을 알고 답하도록 목록을 내준다(저장본 없으면 기본 18명) */
+  window.adiMembers = function () {
+    try {
+      var R = loadRates();
+      return (R.members || []).map(function (m) { return { name: m.name, cars: m.cars }; });
+    } catch (e0) { return []; }
+  };
   window.adiDocUrl = function (id, kind) {
     var a = allEntries(), e = null, i;
     for (i = 0; i < a.length; i++) if (a[i].id === id) { e = a[i]; break; }
