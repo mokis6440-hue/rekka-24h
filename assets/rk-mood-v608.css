@@ -1,0 +1,199 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v608 — 레키 표정·동작 모션(박수 · 눈물 · 웃음 · 비상깜빡이 · 춤 · 인사 · 하트 · 화남)
+   · 1채널·4채널·대문·앞으로 늘어날 모든 채널/타일의 레키 그림에 똑같이 붙는다.
+     (레키 그림을 찾아 그 위에 효과 층(.rkfx)을 자동으로 얹는다 — 새 채널도 자동 적용)
+   · 이모지 없이 앱의 SVG 아이콘과 도형만 쓴다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.rk-host-mo { position: relative; }
+.rkfx {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  /* 레키 상자가 3D(preserve-3d)라 z-index만으로는 카메라 그림에 가린다 — 앞으로 띄운다 */
+  transform: translateZ(48px);
+  pointer-events: none;
+  overflow: visible;
+  contain: layout style;
+}
+.rkfx .fx { position: absolute; inset: 0; display: block; }
+.rkfx .fx i, .rkfx .fx b, .rkfx .fx svg { position: absolute; display: block; margin: 0; }
+
+/* ── 박수 ──────────────────────────────────────────────────────────────── */
+.rkfx .fx-clap .hd { width: 34%; height: 34%; bottom: 20%; color: #1d4ed8;
+  filter: drop-shadow(0 2px 3px rgba(255, 255, 255, .95)) drop-shadow(0 4px 8px rgba(29, 78, 216, .45)); }
+.rkfx .fx-clap .hd svg { width: 100%; height: 100%; }
+.rkfx .fx-clap .hd.l { left: 10%; transform-origin: 100% 60%; animation: rkFxClapL .46s ease-in-out 7 both; }
+.rkfx .fx-clap .hd.r { right: 10%; transform-origin: 0% 60%; animation: rkFxClapR .46s ease-in-out 7 both; }
+.rkfx .fx-clap .sp {
+  width: 7px; height: 7px; border-radius: 50%;
+  background-image: radial-gradient(circle, #fde68a 0%, #f59e0b 70%, rgba(245, 158, 11, 0) 100%);
+  animation: rkFxSpark .46s ease-out 7 both;
+}
+.rkfx .fx-clap .sp.a { left: 44%; top: 46%; }
+.rkfx .fx-clap .sp.b { left: 52%; top: 38%; animation-delay: .08s; }
+.rkfx .fx-clap .sp.c { left: 38%; top: 34%; animation-delay: .16s; }
+.rkfx .fx-clap .sp.d { left: 58%; top: 50%; animation-delay: .24s; }
+.rkfx .fx-clap .clap-tx {
+  left: 50%; top: 2%; transform: translateX(-50%);
+  padding: 2px 8px; border-radius: 999px;
+  background-image: linear-gradient(135deg, #fbbf24, #f97316);
+  color: #fff; font-size: 11px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(249, 115, 22, .38);
+  animation: rkFxPop 2.4s ease-in-out 1 both;
+}
+@keyframes rkFxClapL { 0%, 100% { transform: translateX(-22%) rotate(-20deg); } 50% { transform: translateX(62%) rotate(8deg); } }
+@keyframes rkFxClapR { 0%, 100% { transform: translateX(22%) rotate(20deg) scaleX(-1); } 50% { transform: translateX(-62%) rotate(-8deg) scaleX(-1); } }
+@keyframes rkFxSpark { 0% { opacity: 0; transform: scale(.3); } 45% { opacity: 1; transform: scale(1.5); } 100% { opacity: 0; transform: scale(.6) translateY(-8px); } }
+@keyframes rkFxPop { 0% { opacity: 0; transform: translate(-50%, -6px) scale(.7); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1); } 82% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -4px) scale(.96); } }
+
+/* ── 눈물 / 울음 ───────────────────────────────────────────────────────── */
+.rkfx .fx-cry .tear { width: 9%; height: 14%; filter: drop-shadow(0 0 3px rgba(255, 255, 255, .95)) drop-shadow(0 3px 6px rgba(29, 78, 216, .45)); }
+.rkfx .fx-cry .tear svg { width: 100%; height: 100%; }
+.rkfx .fx-cry .tear.l1 { left: 30%; top: 36%; animation: rkFxTear 1.05s linear infinite; }
+.rkfx .fx-cry .tear.l2 { left: 33%; top: 40%; animation: rkFxTear 1.05s linear .18s infinite; }
+.rkfx .fx-cry .tear.l3 { left: 28%; top: 44%; animation: rkFxTear 1.05s linear .36s infinite; }
+.rkfx .fx-cry .tear.r1 { left: 60%; top: 36%; animation: rkFxTear 1.05s linear .09s infinite; }
+.rkfx .fx-cry .tear.r2 { left: 63%; top: 40%; animation: rkFxTear 1.05s linear .27s infinite; }
+.rkfx .fx-cry .tear.r3 { left: 58%; top: 44%; animation: rkFxTear 1.05s linear .45s infinite; }
+.rkfx .fx-cry .sob {
+  left: 50%; bottom: 1%; top: auto; transform: translateX(-50%);
+  padding: 2px 8px; border-radius: 999px;
+  background-image: linear-gradient(135deg, #60a5fa, #2563eb);
+  color: #fff; font-size: 11px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, .34);
+  animation: rkFxFadeIn .4s ease 1 both;
+}
+@keyframes rkFxFadeIn { from { opacity: 0; transform: translate(-50%, 4px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes rkFxTear { 0% { opacity: 0; transform: translateY(-14%) scale(.5); } 12% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(190%) scale(1.05); } }
+
+/* ── 웃음 ──────────────────────────────────────────────────────────────── */
+.rkfx .fx-laugh .ha {
+  padding: 2px 8px; border-radius: 999px;
+  background-image: linear-gradient(135deg, #fbbf24, #f472b6);
+  color: #fff; font-size: 11px; font-weight: 900; white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(244, 114, 182, .34);
+  animation: rkFxRise 1.1s ease-out infinite;
+}
+.rkfx .fx-laugh .ha.a { left: 14%; bottom: 26%; }
+.rkfx .fx-laugh .ha.b { right: 12%; bottom: 32%; animation-delay: .55s; }
+.rkfx .fx-laugh .ha.c { left: 44%; bottom: 40%; animation-delay: .28s; }
+@keyframes rkFxRise { 0% { opacity: 0; transform: translateY(10px) scale(.7); } 25% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-30px) scale(1.02); } }
+
+/* ── 비상깜빡이 / 경광등 ───────────────────────────────────────────────── */
+.rkfx .fx-hazard .glow {
+  inset: 0; border-radius: 14px; mix-blend-mode: screen;
+  background-image: radial-gradient(circle at 50% 30%, rgba(251, 146, 60, .85) 0%, rgba(251, 146, 60, .18) 45%, rgba(251, 146, 60, 0) 70%);
+  animation: rkFxFlash .42s steps(1, end) 9 both;
+}
+.rkfx .fx-hazard .lamp {
+  width: 9%; height: 9%; border-radius: 50%;
+  background-image: radial-gradient(circle, #fff7ed 0%, #fb923c 45%, #ea580c 100%);
+  box-shadow: 0 0 12px rgba(251, 146, 60, .9);
+  animation: rkFxFlash .42s steps(1, end) 9 both;
+}
+.rkfx .fx-hazard .lamp.l { left: 26%; top: 14%; }
+.rkfx .fx-hazard .lamp.r { left: 65%; top: 14%; animation-delay: .21s; }
+@keyframes rkFxFlash { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .08; } }
+
+/* ── 춤 / 점프 ─────────────────────────────────────────────────────────── */
+.rkfx .fx-dance .note { width: 13%; height: 13%; color: #7c3aed; }
+.rkfx .fx-dance .note svg { width: 100%; height: 100%; }
+.rkfx .fx-dance .note.a { left: 10%; bottom: 22%; animation: rkFxRise 1.3s ease-out infinite; }
+.rkfx .fx-dance .note.b { right: 12%; bottom: 26%; animation: rkFxRise 1.3s ease-out .42s infinite; }
+.rkfx .fx-dance .note.c { left: 46%; bottom: 44%; animation: rkFxRise 1.3s ease-out .8s infinite; }
+
+/* ── 인사 ──────────────────────────────────────────────────────────────── */
+.rkfx .fx-greet .hd { width: 24%; height: 24%; right: 4%; bottom: 18%; color: #0ea5e9; }
+.rkfx .fx-greet .hd svg { width: 100%; height: 100%; }
+.rkfx .fx-greet .hd { transform-origin: 0% 70%; animation: rkFxWave .7s ease-in-out 4 both; }
+@keyframes rkFxWave { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(24deg); } }
+
+/* ── 하트 / 사랑 ───────────────────────────────────────────────────────── */
+.rkfx .fx-heart .h { width: 12%; height: 12%; animation: rkFxRise 1.5s ease-out infinite; }
+.rkfx .fx-heart .h svg { width: 100%; height: 100%; }
+.rkfx .fx-heart .h.a { left: 12%; bottom: 24%; }
+.rkfx .fx-heart .h.b { left: 44%; bottom: 34%; animation-delay: .45s; }
+.rkfx .fx-heart .h.c { right: 14%; bottom: 26%; animation-delay: .85s; }
+.rkfx .fx-heart .h.d { left: 28%; bottom: 46%; animation-delay: 1.15s; }
+
+/* ── 화남 ──────────────────────────────────────────────────────────────── */
+.rkfx .fx-angry .steam {
+  width: 15%; height: 15%; border-radius: 50%;
+  background-image: radial-gradient(circle, rgba(248, 113, 113, .95) 0%, rgba(248, 113, 113, 0) 70%);
+  animation: rkFxRise 1.1s ease-out infinite;
+}
+.rkfx .fx-angry .steam.a { left: 20%; top: 8%; }
+.rkfx .fx-angry .steam.b { left: 44%; top: 3%; animation-delay: .4s; }
+.rkfx .fx-angry .steam.c { left: 66%; top: 8%; animation-delay: .75s; }
+.rkfx .fx-angry .glow {
+  inset: 0; border-radius: 14px; mix-blend-mode: screen;
+  background-image: radial-gradient(circle at 50% 60%, rgba(239, 68, 68, .55) 0%, rgba(239, 68, 68, 0) 68%);
+  animation: rkFxFlash .5s steps(1, end) 6 both;
+}
+
+/* ── 놀람 ──────────────────────────────────────────────────────────────── */
+.rkfx .fx-surprise .bang {
+  left: 50%; top: 0; transform: translateX(-50%);
+  width: 34px; height: 34px; border-radius: 50%;
+  background-image: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #7c2d12; font-size: 22px; font-weight: 900; line-height: 34px; text-align: center;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, .45);
+  animation: rkFxBang .9s ease-out 1 both;
+}
+@keyframes rkFxBang { 0% { opacity: 0; transform: translate(-50%, 8px) scale(.4); } 35% { opacity: 1; transform: translate(-50%, -4px) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -16px) scale(1); } }
+
+/* ── 졸음 ──────────────────────────────────────────────────────────────── */
+.rkfx .fx-sleepy .zz {
+  color: #6366f1; font-size: 15px; font-weight: 900; letter-spacing: -.5px;
+  animation: rkFxRise 1.6s ease-out infinite;
+}
+.rkfx .fx-sleepy .zz.a { left: 30%; bottom: 34%; }
+.rkfx .fx-sleepy .zz.b { left: 48%; bottom: 46%; animation-delay: .6s; font-size: 12px; }
+
+/* ── 엄지 / 칭찬 ───────────────────────────────────────────────────────── */
+.rkfx .fx-thumb .tx {
+  left: 50%; top: 2%; transform: translateX(-50%);
+  padding: 2px 8px; border-radius: 999px;
+  background-image: linear-gradient(135deg, #34d399, #059669);
+  color: #fff; font-size: 11px; font-weight: 900; white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(5, 150, 105, .34);
+  animation: rkFxPop 2.2s ease-in-out 1 both;
+}
+
+/* ── 몸짓(호스트) — 효과마다 눈에 띄게 ─────────────────────────────────── */
+.rk-host-mo.rk-mo-clap { animation: rkFxBounce .46s ease-in-out 7 both !important; }
+.rk-host-mo.rk-mo-cry { animation: rkFxDroop 1s ease-in-out 4 both !important; }
+.rk-host-mo.rk-mo-laugh { animation: rkFxHop .52s ease-in-out 6 both !important; }
+.rk-host-mo.rk-mo-hazard { animation: rkFxShake .32s ease-in-out 8 both !important; }
+.rk-host-mo.rk-mo-dance { animation: rkFxDance .6s ease-in-out 7 both !important; }
+.rk-host-mo.rk-mo-greet { animation: rkFxTilt 1.4s ease-in-out 2 both !important; }
+.rk-host-mo.rk-mo-heart { animation: rkFxGlow .8s ease-in-out 4 both !important; }
+.rk-host-mo.rk-mo-angry { animation: rkFxShake .28s ease-in-out 10 both !important; }
+.rk-host-mo.rk-mo-surprise { animation: rkFxJump .5s ease-out 2 both !important; }
+.rk-host-mo.rk-mo-sleepy { animation: rkFxSway 1.6s ease-in-out 2 both !important; }
+.rk-host-mo.rk-mo-thumb { animation: rkFxHop .6s ease-in-out 3 both !important; }
+
+@keyframes rkFxBounce { 0%, 100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-5px) scale(1.03); } }
+@keyframes rkFxHop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-7px); } 70% { transform: translateY(-2px); } }
+@keyframes rkFxDroop { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(5px) rotate(-3deg); } }
+@keyframes rkFxShake { 0%, 100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-3px) rotate(-1.6deg); } 75% { transform: translateX(3px) rotate(1.6deg); } }
+@keyframes rkFxDance { 0%, 100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-5px); } }
+@keyframes rkFxTilt { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(-4deg); } 70% { transform: rotate(3deg); } }
+@keyframes rkFxGlow { 0%, 100% { transform: scale(1); filter: none; } 50% { transform: scale(1.035); filter: drop-shadow(0 0 10px rgba(244, 63, 94, .55)); } }
+@keyframes rkFxJump { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-9px) scale(1.04); } }
+@keyframes rkFxSway { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-2.5deg) translateY(2px); } }
+
+/* 작은 레키(바닥 홈 버튼·타일 속 미니 레키)는 그림만 — 글씨 배지는 넘쳐 보이므로 숨긴다 */
+.rkfx.rkfx-mini .clap-tx,
+.rkfx.rkfx-mini .sob,
+.rkfx.rkfx-mini .ha,
+.rkfx.rkfx-mini .zz,
+.rkfx.rkfx-mini .tx,
+.rkfx.rkfx-mini .bang { display: none !important; }
+.rkfx.rkfx-mini .hd, .rkfx.rkfx-mini .note, .rkfx.rkfx-mini .h { width: 40% !important; height: 40% !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rk-host-mo { animation: none !important; }
+  .rkfx .fx, .rkfx .fx * { animation-duration: .01s !important; animation-iteration-count: 1 !important; }
+}

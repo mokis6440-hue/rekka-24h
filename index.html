@@ -1,7 +1,19 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v607 (2026-12-15)
+<!-- 렉카연대 24시 고객 앱 — v608 (2026-12-15)
+     · (v608) 목인수 님 지시(#94331·#94336·#94351·#94366·#94400·#94429·#94446) —
+       — 대문 우측 위 [앱 전체] → 깔끔한 20개 원터치 [전체 메뉴](assets/apps-v608.css·js)로 전면 교체.
+         상단 바([← 대문으로] · 전체 메뉴 · 1599-4984) · 안내 띠(조용한 모드) · 16칸 고객·생활·현장 + 4칸 기사·제휴·운영.
+         열 때 레거시 동영상·오디오·구형 음성창은 모두 멈춘다(자동재생 0건). 레거시 DOM·함수는 그대로 보존.
+         모바일 4열 / PC·TV 8열 — 화면 정중앙(margin auto · max-width 1180px).
+       — 대문 세로 잠금(#94366): 393×852에서 손을 대고 위아래로 움직여도 들썩이지 않는다(height 100dvh · overflow hidden · overscroll none · touch-action pan-x).
+       — 표정·동작 모션 공통 엔진(assets/rk-mood-v608.css·js, #94429·#94446): 박수·눈물·웃음·비상깜빡이·춤·인사·하트·화남을
+         1채널·4채널·대문·앞으로 늘어날 모든 채널·타일의 레키에 동시 적용하고, 다음 일반 질문이 오면 neutral로 복귀.
+       — 날씨(#94400): 위치를 못 잡아도 기본 좌표(부곡동)로 실제 기온·하늘·미세먼지를 받아 답하고, 조회가 한 번 실패하면
+         가벼운 주소로 다시 받는다. 답을 마치면 4채널 빈 칸(2번)에 기상 카드를 함께 띄운다.
+       — 1채널 답변 카드 첫 줄 잘림(#94400): #vs-ans의 스크롤을 늘 맨 위로 되돌리고 위에서부터 채운다.
+       — 서비스워커 캐시 rekka-24h-v608.
      · (v607) 목인수 님 지시 — 가비아 rekka24h.kr 도메인 결제가 끝나(2026-12-15 15:36 승인) 관리자 화면을 결제 완료로 맞춘다.
        — [홍보·도메인] > 도메인 카드: '결제 진행 중(비자 8540)' → '결제 완료 (2026-12-15 · 롯데 아멕스 9232 · 17,600원 VAT 포함)'
          + '결제 증빙' 줄(주문번호 REG20261215-150605238337D · 승인번호 65979035).
@@ -16882,9 +16894,15 @@
 <noscript><style>body.booting #rk-boot-veil { display: none !important; }</style></noscript>
 <link rel="stylesheet" href="assets/gate-v604.css?v=606">
 <script src="assets/gate-v604.js?v=606" defer></script>
+<!-- v608 — 전체 메뉴 · 레키 표정/동작 공통 모션 · 대문 세로 잠금 -->
+<link rel="stylesheet" href="assets/rk-mood-v608.css?v=608">
+<link rel="stylesheet" href="assets/apps-v608.css?v=608">
 <!-- v605 — OpenAI Realtime 초고속 실시간 음성(4984 관리자 전용). 이 파일은 스스로 아무것도 켜지 않는다:
      4984 로 열렸을 때만 [실시간 모드] 토글이 음성 창 머리줄에 붙는다(아래 v605 스크립트). -->
 <script src="assets/rekki-realtime.js" defer></script>
+<!-- v608 — 표정·동작 공통 모션과 전체 메뉴(위 실시간 모듈 뒤에 로드해 rkSetRekkiMood를 확장한다) -->
+<script src="assets/rk-mood-v608.js?v=608" defer></script>
+<script src="assets/apps-v608.js?v=608" defer></script>
 <style id="rk-v605-css">
   /* ══ v605 ① 관리자(4984) [홍보·도메인] 현황판 — 업체명·성격·연락처·비용·상태 ══ */
   .admp-wrap { display: flex; flex-direction: column; gap: 8px; }
@@ -28839,6 +28857,57 @@ function nearbyQuery(cat, lat, lng) {
 }
 
 /* 말풍선 글을 완성본으로 갈아 끼운다 (타이핑 중이면 먼저 끝낸다) */
+/* ══════════════════════════════════════════════════════════════════════════
+   v608 (#94400) — v602 개편 때 대화 말풍선 도우미들이 함께 지워졌다.
+   그런데 앱 곳곳(날씨·요금·안내 카드·음성 도구 결과)이 그 이름들을 그대로 부른다.
+   그래서 답이 화면에 못 뜨고 조용히 끝나 버렸다(사장님: “날씨 정보를 가져오는 데 문제가 있는 것 같아요”).
+   아래 호환용 도우미로 되살린다 — 말풍선은 #v-log에 만들고, 음성방이 떠 있으면
+   자막(#vs-ans)에도 그대로 보내 사용자가 실제로 답을 볼 수 있게 한다.
+   ══════════════════════════════════════════════════════════════════════════ */
+if (typeof window.rkIsLoadingText !== 'function') {
+  window.rkIsLoadingText = function (t) {
+    return /확인하고 있습니다|확인 중|불러오는 중|찾고 있습니다|잠시만 기다려|생각 중|처리 중|연결하고|준비하고/.test(String(t == null ? '' : t));
+  };
+}
+if (typeof window.clearTailDivider !== 'function') window.clearTailDivider = function (b) { try { var x = b && b.querySelector('.bub-tail'); if (x && x.parentNode) x.parentNode.removeChild(x); } catch (e) {} };
+if (typeof window.applyTailDivider !== 'function') window.applyTailDivider = function () {};
+if (typeof window.startAiTyping !== 'function') window.startAiTyping = function (bub) { try { if (bub) bub.classList.add('typed'); } catch (e) {} };
+if (typeof window.finishAiTyping !== 'function') window.finishAiTyping = function () {};
+if (typeof window.refreshLastBotActions !== 'function') window.refreshLastBotActions = function () {};
+if (typeof window.addListenAction !== 'function') window.addListenAction = function () {};
+if (typeof window.rkMoveTsBottom !== 'function') window.rkMoveTsBottom = function () {};
+if (typeof window.rkVehLeft !== 'number') window.rkVehLeft = 0;
+
+function rkVoiceMirror(kind, text) {
+  var s = String(text == null ? '' : text);
+  if (!s.trim()) return;
+  try {
+    var vs = document.getElementById('rk-vs');
+    if (!vs || vs.hidden) return;
+    if (window.rkVsSub) window.rkVsSub((kind === 'ai' ? '[ai] ' : '[me] ') + s);
+  } catch (e) {}
+}
+if (typeof window.addBub !== 'function') {
+  window.addBub = function (kind, text) {
+    var log = document.getElementById('v-log'), d = null;
+    try {
+      if (log) {
+        d = document.createElement('div');
+        d.className = 'bub ' + (kind || 'ai');
+        var tx = document.createElement('span');
+        tx.className = 'bub-tx';
+        tx.textContent = (typeof paraFormat === 'function') ? paraFormat(text) : String(text == null ? '' : text);
+        d.appendChild(tx);
+        d._fullText = tx.textContent;
+        log.appendChild(d);
+        while (log.children.length > 14) { try { log.removeChild(log.firstChild); } catch (e2) { break; } }
+      }
+    } catch (e) {}
+    rkVoiceMirror(kind, text);
+    return d;
+  };
+}
+
 function setBubText(bub, text) {
   if (!bub || !bub.parentNode) return;
   if (typeState && typeState.bub === bub) finishAiTyping();
@@ -28853,6 +28922,8 @@ function setBubText(bub, text) {
   }
   tx.textContent = full;
   bub._fullText = full;
+  /* v608 — 음성방이 떠 있으면 답을 그 자막에도 보낸다 */
+  try { if (bub.classList && bub.classList.contains('ai')) rkVoiceMirror('ai', text); } catch (eMir) {}
   /* v344 — 로딩 말풍선이 실제 답으로 바뀌면(run_app_action 실행 중) 도구 결과로 넘긴다 */
   try {
     if (typeof rkRtCap !== 'undefined' && rkRtCap) {
@@ -36883,6 +36954,17 @@ function rkRtStart() {
               if (ut) {
                 try { window._rkSrvMeAt = Date.now(); } catch (eSrvAt2) {}
                 setRtSub('[me] ' + ut);
+                /* v608 (#94429) — 표정·동작 명령은 화면 상태와 상관없이 모든 레키에 즉시 연출 */
+                try {
+                  var _mHitRt = window.rkMoodNote ? window.rkMoodNote(ut) : null;
+                  if (_mHitRt) {
+                    try { dc.send(JSON.stringify({ type: 'response.cancel' })); } catch (eMR0) {}
+                    try { addBub('user', ut); } catch (eMR1) {}
+                    try { if (window.rkMoodReply) window.rkMoodReply(_mHitRt.tx); } catch (eMR2) {}
+                    try { dc.send(JSON.stringify({ type: 'input_audio_buffer.clear' })); } catch (eMR3) {}
+                    return;
+                  }
+                } catch (eMRx) {}
                 /* v601 — 손안의 티비앱: 서류·분할·지도·카메라·찍어·버려 같은 말은 모델을 거치지 않고 즉시 실행 */
                 try {
                   if (window.rkTvVoiceCmd && rkTvVoiceCmd(ut)) {
@@ -45542,6 +45624,9 @@ function surgeNow(tc) {
    바깥 주소는 함수 두 개(wxApiUrl | wxGeoUrl)에만 두고, 미니앱 빌드가
    이 두 함수만 자기 백엔드(api/weather | api/geo)로 바꾼다. */
 var wxNow = null, wxKey = '';
+/* v608 (#94400) — 위치(GPS)를 못 잡았을 때 쓰는 기본 좌표 — 사장님 동네(안산 부곡동).
+   이게 없으면 날씨 질문이 \"가져오지 못했어요\"로 끝나 버렸다. */
+var RK_WX_FALLBACK = { lat: 37.3345, lng: 126.8636, name: '부곡동' };
 var WX_CODE = {0:'맑음',1:'대체로 맑음',2:'구름 조금',3:'흐림',45:'안개',48:'안개(서리)',
   51:'이슬비',53:'이슬비',55:'이슬비',56:'언 이슬비',57:'언 이슬비',
   61:'비',63:'비',65:'강한 비',66:'언 비',67:'언 비',71:'눈',73:'눈',75:'강한 눈',77:'싸락눈',
@@ -45744,7 +45829,16 @@ function wxAirQuery(lat, lng, cb) {
 }
 /* 받은 대기질을 지금 보이는 그 자리 날씨에만 붙이고 칩을 다시 그린다 */
 function wxAirApply(key, v) {
-  if (!v || !wxHero.now) return;
+  if (!v) return;
+  /* v608 (#94400) — 무대(wxHero)가 없어도 질문 답변에 쓰는 wxNow에는 반드시 붙인다 */
+  try {
+    if (wxNow) {
+      if (wxNow.pm10 == null) wxNow.pm10 = v.pm10;
+      if (wxNow.pm25 == null) wxNow.pm25 = v.pm25;
+      if (wxNow.aqi == null) wxNow.aqi = v.aqi;
+    }
+  } catch (eWxN) {}
+  if (!wxHero.now) return;
   try {
     if (wxHero.cell && wxHero.cell !== key) return;
     wxHero.now.aqi = v.aqi;
@@ -45765,16 +45859,50 @@ function wxQuery(lat, lng, cb) {
     if (done) return;
     done = true;
     try { clearTimeout(timer); } catch (e) {}
+    if (!v) v = hit || null;          /* v608 — 조회가 실패해도 아는 값(예전 캐시)은 쓴다 */
     if (cb) cb(v || null);
   }
-  timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} finish(null); }, 7000);
+  /* v608 (#94400) — 한 번 실패하면 가벼운 주소(현재 기상만)로 한 번 더 받는다.
+     폰 네트워크가 잠깐 끊기거나 시간이 오래 걸려도 날씨 답이 '가져오지 못했습니다'로 끝나지 않는다. */
+  function retryLight() {
+    if (done) return;
+    try { if (ctl) ctl.abort(); } catch (eR0) {}
+    var ctl2 = null;
+    try {
+      var o2 = {cache: 'no-store'};
+      if (window.AbortController) { ctl2 = new AbortController(); o2.signal = ctl2.signal; }
+      setTimeout(function () { try { if (ctl2) ctl2.abort(); } catch (eR1) {} }, 6000);
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=' + la + '&longitude=' + lo
+        + '&current=temperature_2m,apparent_temperature,weather_code,precipitation,wind_speed_10m&timezone=auto', o2)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var c = j && j.current;
+          if (!c || typeof c.weather_code === 'undefined' || typeof c.temperature_2m === 'undefined') { finish(null); return; }
+          var d = {temp: Math.round(c.temperature_2m),
+                   feels: Math.round(typeof c.apparent_temperature === 'number' ? c.apparent_temperature : c.temperature_2m),
+                   code: c.weather_code, label: wxLabel(c.weather_code), bad: wxBad(c.weather_code),
+                   rain: Number(c.precipitation || 0), wind: Math.round(Number(c.wind_speed_10m || 0)),
+                   hi: null, lo: null, pop: null, popNow: null, at: Date.now(), light: 1};
+          wxCache[key] = d; wxNow = d; wxKey = key;
+          try { wxAirQuery(Number(lat), Number(lng)); } catch (eAir2) {}
+          try { updateReportPreview(); } catch (e) {}
+          try {
+            var lines = document.querySelectorAll('.wx-line');
+            for (var i = 0; i < lines.length; i++) lines[i].textContent = '기상: ' + wxText() + (wxNow.bad ? ' (악천후 할증 대상)' : '');
+          } catch (eL) {}
+          finish(d);
+        })
+        .catch(function () { finish(null); });
+    } catch (eR2) { finish(null); }
+  }
+  timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} retryLight(); }, 8000);
   try {
     var opt = {cache: 'no-store'};
     if (window.AbortController) { ctl = new AbortController(); opt.signal = ctl.signal; }
     fetch(wxApiUrl(la, lo), opt).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       try { clearTimeout(timer); } catch (e) {}
       var c = j && j.current;
-      if (!c || typeof c.weather_code === 'undefined' || typeof c.temperature_2m === 'undefined') { finish(null); return; }
+      if (!c || typeof c.weather_code === 'undefined' || typeof c.temperature_2m === 'undefined') { retryLight(); return; }
       var dd = j.daily || {};
       function at(a, i) { return (a && typeof a[i] === 'number') ? a[i] : null; }
       /* v69(#29124) — 지금 시각(현지)에 해당하는 시간대의 강수확률 */
@@ -45811,8 +45939,8 @@ function wxQuery(lat, lng, cb) {
         lines[i].textContent = '기상: ' + wxText() + (wxNow.bad ? ' (악천후 할증 대상)' : '');
       }
       finish(d);
-    }).catch(function () { finish(null); });
-  } catch (e) { finish(null); }
+    }).catch(function () { retryLight(); });
+  } catch (e) { retryLight(); }
 }
 
 /* 현 위치 기상 — 요금 안내 문맥용 */
@@ -46569,6 +46697,14 @@ function wxAnswerText(place, d, tomorrow) {
   if (d.hi != null && d.lo != null) one.push('오늘 최고 ' + d.hi + '℃ / 최저 ' + d.lo + '℃');
   if (d.pop != null) one.push('강수 확률 ' + d.pop + '%');
   if (one.length) out.push('• ' + one.join(' · '));
+  /* v608 (#94400) — 사장님 지시: 기온·하늘상태와 함께 **미세먼지**도 반드시 말한다 */
+  var air = [];
+  try {
+    if (d.aqi != null) { var g = wxAirGrade(d.aqi); if (g) air.push('미세먼지 ' + g.label); }
+    if (d.pm10 != null) air.push('PM10 ' + d.pm10);
+    if (d.pm25 != null) air.push('초미세 ' + d.pm25);
+  } catch (eAir) {}
+  if (air.length) out.push('• ' + air.join(' · ') + (d.pm10 != null || d.pm25 != null ? ' ㎍/㎥' : ''));
   if (tomorrow && d.hi2 != null && d.lo2 != null) out.push('• 내일 ' + (d.code2 != null ? wxLabel(d.code2) + ' · ' : '') + '최고 ' + d.hi2 + '℃ / 최저 ' + d.lo2 + '℃');
   out.push('• ' + (d.bad
     ? wxSkyWord(d.code) + ' — 악천후 할증(30%) 대상입니다.'
@@ -46599,6 +46735,40 @@ function appendWxLocAction(bub) {
 function replyWeather(low) {
   var place = wxPlaceIn(String(low || ''));
   var tomorrow = /내일|모레/.test(String(low || ''));
+  /* v608 (#94400) — 위치를 못 잡아도 날씨는 반드시 실제 값으로 답한다.
+     (예전에는 위치가 없으면 \"기상 정보를 불러오지 못했어요\"로 끝나 사장님이 \"날씨 정보를 가져오는 데
+      문제가 있는 것 같아요\"라는 답을 받았다) */
+  var FB = (typeof RK_WX_FALLBACK !== 'undefined') ? RK_WX_FALLBACK : { lat: 37.3345, lng: 126.8636, name: '부곡동' };
+
+  /* 좌표 → 기상 + 대기질(미세먼지)까지 모아 한 번에 답한다 */
+  function answerAt(bub, lat, lng, name, noGeo) {
+    wxQuery(lat, lng, function (d) {
+      var done = false;
+      function put(air) {
+        if (done) return;
+        done = true;
+        if (air && d) {
+          try { if (d.aqi == null) d.aqi = air.aqi; if (d.pm10 == null) d.pm10 = air.pm10; if (d.pm25 == null) d.pm25 = air.pm25; } catch (eA0) {}
+        }
+        if (!d) {
+          setBubText(bub, ' 기상 정보를 불러오지 못했어요. 잠시 뒤 다시 여쭤봐 주시거나 ‘안산 날씨’처럼 지역명을 말씀해 주세요.\n' + LIFE_TAIL);
+          appendWxLocAction(bub);
+          return;
+        }
+        var t = wxAnswerText(name || '', d, tomorrow);
+        if (noGeo) t += '\n• 위치(GPS)를 확인하지 못해 ' + (FB.name || '부곡동') + ' 기준으로 알려 드렸습니다.';
+        setBubText(bub, t);
+        /* 4채널(빈 칸·2번 칸)에 기상 카드도 함께 띄운다 */
+        try { if (window.rkWeatherCard) window.rkWeatherCard(); } catch (eWC0) {}
+        /* 대문 20채널 버스에도 날씨를 알린다 */
+        try { if (window.rkDispatchBus) window.rkDispatchBus.emit('weather', { temp: d.temp, label: d.label }); } catch (eWC1) {}
+      }
+      var airT = setTimeout(function () { put(null); }, 2600);
+      try { wxAirQuery(Number(lat), Number(lng), function (a) { try { clearTimeout(airT); } catch (eC) {} put(a); }); }
+      catch (eAir) { try { clearTimeout(airT); } catch (eC2) {} put(null); }
+    });
+  }
+
   if (place) {
     var b1 = addBub('ai', ' ' + place + ' 날씨를 확인하고 있습니다…');
     wxFindCoord(place, function (g) {
@@ -46606,35 +46776,31 @@ function replyWeather(low) {
         setBubText(b1, ' ‘' + place + '’ 위치를 찾지 못했어요. ‘안산 날씨’처럼 시 | 군 이름으로 다시 말씀해 주시겠어요?\n' + LIFE_TAIL);
         return;
       }
-      wxQuery(g.lat, g.lng, function (d) {
-        setBubText(b1, d ? wxAnswerText(place, d, tomorrow)
-          : ' ' + place + ' 기상 정보를 불러오지 못했어요. 잠시 뒤 다시 여쭤봐 주시겠어요?\n' + LIFE_TAIL);
-      });
+      answerAt(b1, g.lat, g.lng, place, false);
     });
     return;
   }
   if (lastLat && lastLng) {
     var b2 = addBub('ai', ' 현재 위치 날씨를 확인하고 있습니다…');
-    wxQuery(lastLat, lastLng, function (d) {
-      setBubText(b2, d ? wxAnswerText('', d, tomorrow)
-        : ' 기상 정보를 불러오지 못했어요. ‘안산 날씨’처럼 지역명을 말씀해 주시면 확인해 드릴게요.\n' + LIFE_TAIL);
-      if (!d) appendWxLocAction(b2);
-    });
+    answerAt(b2, lastLat, lastLng, '', false);
     return;
   }
   var b3 = addBub('ai', ' 위치를 확인해 날씨를 알려 드릴게요…');
-  findMyLocation(function (ok) {
-    if (ok && lastLat && lastLng) {
-      wxQuery(lastLat, lastLng, function (d) {
-        setBubText(b3, d ? wxAnswerText('', d, tomorrow)
-          : ' 기상 정보를 불러오지 못했어요. ‘안산 날씨’처럼 지역명을 말씀해 주시면 확인해 드릴게요.\n' + LIFE_TAIL);
-        if (!d) appendWxLocAction(b3);
-      });
-      return;
-    }
-    setBubText(b3, ' 어느 지역 날씨가 궁금하신가요?\n‘안산 날씨’처럼 지역명을 말씀해 주시면 바로 확인해 드릴게요.\n' + LIFE_TAIL);
-    appendWxLocAction(b3);
-  });
+  var settled = false;
+  function useFallback() {
+    if (settled) return;
+    settled = true;
+    answerAt(b3, FB.lat, FB.lng, FB.name || '부곡동', true);
+  }
+  try {
+    findMyLocation(function (ok) {
+      if (settled) return;
+      if (ok && lastLat && lastLng) { settled = true; answerAt(b3, lastLat, lastLng, '', false); return; }
+      useFallback();
+    });
+  } catch (eGeo0) { useFallback(); }
+  /* GPS 가 오래 걸리면(3.5초) 기본 좌표로 먼저 답한다 — 빈손으로 돌려보내지 않는다 */
+  setTimeout(useFallback, 3500);
 }
 
 /* ── 고속도로 본선 | 적재 상태 | 위험지역 확인 사항 ── */
@@ -53514,6 +53680,17 @@ function rkLocConnectCust(auto) {
 })();
 
 function respond(text) {
+  /* v608 (#94429) — 표정·동작 명령(박수·눈물·웃음·비상깜빡이·춤·하트·화남…)은
+     서버 AI를 기다리지 않고 화면 안 모든 레키에 즉시 연출하고, 앱이 바로 답한다.
+     표정·동작 명령이 아니면 기본(neutral) 표정으로 자연 복귀시킨다. */
+  try {
+    var _moodHit0 = window.rkMoodNote ? window.rkMoodNote(text) : null;
+    if (_moodHit0) {
+      try { if (window.rkMoodReply) window.rkMoodReply(_moodHit0.tx); else if (typeof say === 'function') say(_moodHit0.tx); } catch (eMoodR0) {}
+      awaiting = '';
+      return;
+    }
+  } catch (eMood0) {}
   /* v532 — 방금 "네이버 · 유튜브로 연결해 드릴까요?" 하고 물은 뒤의 "네"·"연결해 줘"·"유튜브"·
      "네이버"는 다른 명령보다 먼저 받아 그 검색을 바로 연다(가사·노래 연결 버튼과 짝) */
   try { if (rkMusicPendCmd(text)) return; } catch (eMus0) {}
@@ -59531,7 +59708,21 @@ function rkAnsSetHtml(ul, html) {
   tmp.innerHTML = String(html == null ? '' : html);
   while (head.nextSibling) { try { ul.removeChild(head.nextSibling); } catch (e2) { break; } }
   while (tmp.firstChild) { ul.appendChild(tmp.firstChild); }
+  /* v608 (#94400) — 답변이 바뀌면 스크롤을 늘 맨 위로. 예전에는 조금 내려간 채 남아
+     첫 줄이 위에서 잘려 보였다(\"…데 문제가 있는 것 같아요\"). */
+  rkAnsTop(ul);
 }
+/* v608 — 답변 카드는 항상 첫 줄부터 보이게(스크롤 맨 위로 되돌림) */
+function rkAnsTop(ul) {
+  if (!ul) ul = document.getElementById('vs-ans');
+  if (!ul) return;
+  var go = function () { try { ul.scrollTop = 0; } catch (e0) {} };
+  go();
+  try { if (window.requestAnimationFrame) window.requestAnimationFrame(go); } catch (e1) {}
+  try { setTimeout(go, 60); } catch (e2) {}
+  try { setTimeout(go, 240); } catch (e3) {}
+}
+try { window.rkAnsTop = rkAnsTop; } catch (eAT) {}
 /* v591 — 머리줄이 통째로 사라졌을 때(다른 스크립트가 갈아 끼운 경우) 새로 만들고 접기 층을 다시 그린다 */
 function rkAnsHeadMake(ul) {
   try {
@@ -80002,6 +80193,7 @@ body.rk-vmini-on #v-log { padding-bottom: 62px; }
     var html = '';
     for (var i = 0; i < arr.length; i++) html += '<li>' + String(arr[i]).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</li>';
     rkAnsSetHtml(ul, html);
+    rkAnsTop(ul);
     var sc = $('vs-scroll');
     if (sc) { try { sc.scrollTop = 0; } catch (e0) {} }
   }
@@ -92696,10 +92888,12 @@ window.rkGuideOpenTv = function (n) {
     if (!Q.cap) return;
     var s = String(text == null ? '' : text).trim();
     if (!s) return;
+    /* v608 (#94400 ②) — 예전에는 긴 문구를 옆으로 밀어 끝부분만 보여 「니다. 필…」처럼
+       중간부터 잘렸다. 이제는 앞에서부터 한 줄로 깔끔하게(넘치면 …표시). */
     Q.cap.innerHTML = '<b class="q-' + (who === 'me' ? 'me' : 'ai') + '">' + (who === 'me' ? '나' : '레키') + '</b> '
-      + escQ(s.length > 180 ? '…' + s.slice(-180) : s);
-    /* 글이 길면 늘 최신 끝부분이 보이게 따라간다(자막이 흘러가는 느낌) */
-    try { Q.cap.scrollLeft = Q.cap.scrollWidth; } catch (e0) {}
+      + escQ(s.length > 90 ? s.slice(0, 90) + '…' : s);
+    Q.cap.title = s.length > 90 ? s : '';
+    try { Q.cap.scrollLeft = 0; } catch (e0) {}
   }
   function escQ(t) {
     return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -94090,7 +94284,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
   /* 칸 안내 말 — "2번 칸에 네이버 검색 창을 열었습니다." */
   function tvSlotSay(r, ttl) {
     var n = (r && r.slot) ? r.slot : 0;
-    if (n >= 2) return (n + '번 칸에 ' + ttl + ' 창을 열었습니다.');
+    if (n >= 1) return (n + '번 창에 ' + ttl + ' 열었어요.');
     return (ttl + ' 창을 열었습니다.');
   }
   /* ══ v607 (#94053) — 표정·감정 명령은 창을 닫거나 밖으로 나가지 않고 1번 레키 카드 안에서 바로 연출 ══ */
@@ -96819,12 +97013,47 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     return /^(표준요금계산서|요금계산서|계산서|요금표|구난동의서|동의서|2분할|3분할|4분할|전체관제|분할로복귀|분할돌아가|카메라|카메라켜줘|카메라열어|보면서얘기하자|지도보여줘|cctv열어줘|찍어|사진찍어|녹화해|버려|삭제해|지워|관리자|관리자창|4채널|16채널|다음페이지|이전페이지|다음채널|홈|레키홈|처음으로|런처|바탕화면|운전모드|운전모드켜줘|운전모드켜|드라이브모드|일상모드|운전화면)$/.test(s);
   };
 
+  /* v608 (#94400 ③) — "네이버 검색도"·"유튜브도" 같은 말에서 한 글자(도·만)만 검색어로 남던 문제.
+     낱말 단위로만 걸러 내고, 두 글자 미만은 검색어 없음으로 본다. */
+  var RK_SEARCH_STOP = { '네이버': 1, '유튜브': 1, '검색': 1, '검색해': 1, '검색해줘': 1, '찾아': 1, '찾아줘': 1,
+    '보여': 1, '보여줘': 1, '틀어': 1, '틀어줘': 1, '열어': 1, '열어줘': 1, '재생': 1, '재생해': 1,
+    '해줘': 1, '해': 1, '줘': 1, '주세요': 1, '좀': 1, '바로': 1, '화면': 1, '창': 1, '에서': 1,
+    '를': 1, '을': 1, '에': 1, '도': 1, '만': 1, '하고': 1, '그리고': 1, '또': 1, '닫고': 1, '닫아': 1, '닫아줘': 1 };
+  function rkSearchTerm(raw, kind) {
+    var s = String(raw == null ? '' : raw)
+      .replace(/[.!?,~"'“”‘’()\[\]]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    var ws = s.split(' '), keep = [];
+    for (var i = 0; i < ws.length; i++) {
+      var w = ws[i];
+      if (!w) continue;
+      var w2 = w.replace(/(은|는|이|가|을|를|의|에|에서|로|으로|와|과|도|만)$/, '');
+      if (RK_SEARCH_STOP[w] || RK_SEARCH_STOP[w2]) continue;
+      if (/^\d{1,2}번$/.test(w)) continue;               /* "4번" 같은 칸 번호 */
+      if (/^(네이버|유튜브)/.test(w)) continue;
+      keep.push(w);
+    }
+    var out = keep.join(' ').trim();
+    if (out.length < 2) return '';                        /* 한 글자(도·만)는 검색어가 아니다 */
+    return out.slice(0, 60);
+  }
+  window.rkSearchTerm = rkSearchTerm;
+
   window.rkTvVoiceCmd = function (raw) {    if (!isOpen()) return false;
     var s = norm(raw);
     if (!s || s.length > 60) return false;
-
-    /* 0-a) v607 (#94053) — "슬픈 표정 해 줘"·"웃어 봐"·"비상깜빡이" — 창 밖으로 나가지 않고
-       1번 레키 카드 안에서 바로 표정·몸짓만 바꿔 보여 준다. */
+    /* 0-a) v608 (#94429·#94446) — "박수 쳐 줘"·"눈물 흘려 줘"·"웃어 봐"·"비상깜빡이" 같은 표정·동작 명령은
+       공통 모션 엔진이 지금 화면의 모든 레키(1채널·4채널·모든 채널·타일)에 동시에 연출한다. */
+    var _mHit = null;
+    try { _mHit = window.rkMoodNote ? window.rkMoodNote(s) : null; } catch (eMH0) { _mHit = null; }
+    if (_mHit) {
+      try { if (window.rkSetRekkiMood) window.rkSetRekkiMood(_mHit.a, _mHit.a, _mHit.ms); } catch (eMH1) {}
+      try { rkVsMoodLocal(_mHit.a, _mHit.a); } catch (eMH2) {}
+      tvSay(_mHit.tx, { quietBub: true });
+      return true;
+    }
+    /* 0-b) v607 (#94053) — 그 밖의 감정 표현 — 1번 레키 카드 안에서 바로 표정·몸짓만 바꿔 보여 준다. */
     var _ex = null;
     try { _ex = exprHit(s); } catch (eEx0) { _ex = null; }
     if (_ex) {
@@ -96895,6 +97124,47 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
       tvSay('네, 2채널로 열었습니다.', { quietBub: true });
       return true;
     }
+    /* 0-c) v608 (#94573 ①) — "유튜브 화면 확장"·"네이버 확대"·"2번 창 키워 줘"는 **그 칸을 크게** 한다.
+       예전에는 이 말이 옛 전체화면 광고(2/4 광고) 플레이어를 띄우고, 채널 확대는 안 됐다. */
+    if (/(확대|확장|크게|키워|키우|전체화면|풀스크린)/.test(s)) {
+      var _tgt = '';
+      if (/네이버/.test(s)) _tgt = 'naver';
+      else if (/유튜브|영상/.test(s)) _tgt = 'youtube';
+      else if (/cctv|씨씨티비|도로/.test(s)) _tgt = 'cctv';
+      else if (/위치|지도/.test(s)) _tgt = 'map';
+      else if (/요금|계산|서류|동의서/.test(s)) _tgt = 'doc';
+      else if (/카메라/.test(s)) _tgt = 'cam';
+      else if (/관제|모임/.test(s)) _tgt = 'meet';
+      else if (/라디오|음악/.test(s)) _tgt = 'radio';
+      else if (/교통|기상|날씨|노면/.test(s)) _tgt = (/교통/.test(s) ? 'traffic' : 'wx');
+      var _mn = s.match(/([1-4])번/);
+      if (!_tgt && _mn) {
+        var _ix = parseInt(_mn[1], 10) - 1;
+        _tgt = (ORDER[_ix] || '') || (ORDER.length ? '' : 'main');
+        if (!_tgt) { _tgt = 'main'; }
+      }
+      if (_tgt && _tgt !== 'main') {
+        var _pos = ORDER.indexOf(_tgt);
+        if (_pos < 0) {
+          var _rr = openAppSlot(_tgt);
+          _pos = (_rr && _rr.slot) ? (_rr.slot - 1) : ORDER.indexOf(_tgt);
+        }
+        try { solo(_tgt); } catch (eSol) {}
+        tvSay((_pos >= 0 ? (_pos + 1) + '번 창 ' : '') + ((APPS[_tgt] || {}).ttl || '창') + '을 크게 폈어요. “분할로 복귀”라고 하면 원래대로 돌아옵니다.', { quietBub: true });
+        return true;
+      }
+      if (_tgt === 'main' || /(레키|홈|1번)/.test(s)) {
+        if (TV.solo) { try { unSolo(); } catch (eUn0) {} }
+        tvSay('1번 레키 창으로 크게 돌아왔습니다.', { quietBub: true });
+        return true;
+      }
+      /* 채널 이름이 없을 때만 마지막 창을 크게 */
+      var _last = ORDER.length > 1 ? ORDER[ORDER.length - 1] : 'main';
+      try { solo(_last); } catch (eSol2) {}
+      tvSay('전체화면으로 크게 봅니다. “분할 돌아가”라고 하시면 원래대로 돌아옵니다.', { quietBub: true });
+      return true;
+    }
+
     /* 3) 전체화면 확대 / 한 화면 */
     if (/(한화면|1중|일중|전체화면으로돌려|분할해제|채널다닫아|모두닫아)/.test(s)) {
       if (TV.solo) unSolo();
@@ -96931,8 +97201,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     /* 6) 카메라 — 양방향 */
     if (/(보면서얘기|보면서대화|보면서이야기|양방향|카메라켜|카메라열|카메라보|카메라띄|카메라실행|카메라같이|카메라함께|카메라로보)/.test(s)
         || /^카메라(좀|한번|화면|창|켜줘|띄워|보여|실행)?(줘|주세요|보여줘|열어줘|켜줘|띄워줘)?$/.test(s)) {
-      openAppSlot('cam');
-      tvSay('카메라를 켰습니다. 이제 화면을 보면서 바로 물어보세요. “이 차 몇 톤이야”라고 하면 레키가 화면을 읽고 답합니다.', { quietBub: true });
+      tvSay(tvSlotSay(openAppSlot('cam'), '현장 카메라') + ' 이제 화면을 보면서 바로 물어보세요. “이 차 몇 톤이야”라고 하면 레키가 화면을 읽고 답합니다.', { quietBub: true });
       return true;
     }
     /* 7) CCTV · 지도 — 길안내(내비·경로·출발·도착)는 건드리지 않는다 */
@@ -96953,7 +97222,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     }
     /* 8) 네이버 · 유튜브 */
     if (/네이버/.test(s)) {
-      var nq = String(raw).replace(/네이버(에|에서|를|을)?|검색(해|해서)?(줘|주세요)?|찾아(줘|주세요)?|보여(줘|주세요)?|열어(줘|주세요)?|화면|창|좀|바로|[.!?~]/g, ' ').replace(/\s+/g, ' ').trim();
+      var nq = rkSearchTerm(raw, 'naver');
       var nres = openAppSlot('naver', { q: nq });
       tvSay(nq ? (tvSlotSay(nres, '네이버 검색') + ' “' + nq + '” 찾았습니다. 카드를 톡 누르면 열립니다.') : (tvSlotSay(nres, '네이버 검색')), { quietBub: true });
       return true;
@@ -96963,7 +97232,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
       if (!/유튜브/.test(s)) {
         try { if (typeof rkCamIsOpen === 'function' && rkCamIsOpen()) return false; } catch (eYg0) {}
       }
-      var yq = String(raw).replace(/유튜브(에|에서|를|을)?|검색(해|해서)?(줘|주세요)?|찾아(줘|주세요)?|보여(줘|주세요)?|틀어(줘|주세요)?|열어(줘|주세요)?|화면|창|좀|바로|[.!?~]/g, ' ').replace(/\s+/g, ' ').trim();
+      var yq = rkSearchTerm(raw, 'youtube');
       var yres = openYt(yq);
       tvSay(yq
         ? ('유튜브 ' + (yres && yres.slot >= 2 ? yres.slot + '번 칸 — ' : '') + '“' + yq + '” 찾았습니다. 카드를 톡 누르면 이 화면 안에서 바로 재생되고, 레키는 계속 듣고 있습니다.')
@@ -97128,6 +97397,14 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
 
   /* ── ⑨ 밖으로 내보내는 손잡이 ─────────────────────────────────────────── */
   window.rkTvOpen = openApp;
+  /* v608 (#94400) — 날씨를 답하면 4채널의 빈 칸(없으면 2번 칸)에 기상 카드를 함께 띄운다 */
+  window.rkWeatherCard = function () {
+    try {
+      if (typeof isOpen !== 'function' || !isOpen()) return false;
+      var r = openAppSlot('wx', {});
+      return !!r;
+    } catch (eWx) { return false; }
+  };
   window.rkTvClose = closeApp;
   window.rkTvSolo = solo;
   window.rkTvUnSolo = unSolo;

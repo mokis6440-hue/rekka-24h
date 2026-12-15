@@ -1,0 +1,382 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v608 — [앱 전체] → 깔끔한 20개 원터치 [전체 메뉴] 화면
+   · 대문(z 380)보다 아래, 앱의 창·시트(z 118~134)보다 아래에 놓는다.
+     그래서 메뉴에서 기능을 열면 그 창이 메뉴 위로 올라오고, 닫으면 메뉴로 돌아온다.
+   · 이모지 없이 앱의 SVG 아이콘(#rk-ico-sprite)만 쓴다.
+   · 모바일 4열 / PC·TV 넓은 화면 8열 — 절대 왼쪽에 치우치지 않고 화면 정중앙.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+#rk-apps {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 0 0 calc(6px + env(safe-area-inset-bottom, 0px));
+  background-color: #f2f7fd;
+  background-image:
+    radial-gradient(120% 55% at 50% -8%, #ffffff 0%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(180deg, #f0f7ff 0%, #eaf2fb 44%, #f4f8fd 100%);
+  color: #0b2540;
+  font-family: Pretendard, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+#rk-apps[hidden] { display: none !important; }
+
+/* ── 위 고정 띠(상단 바 · 안내 띠) ─────────────────────────────────────── */
+.rka-top {
+  flex: 0 0 auto;
+  padding: 8px 10px 0;
+}
+.rka-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 6px 8px;
+  border: 1.5px solid #d8e7f6;
+  border-radius: 18px;
+  background-color: #fff;
+  box-shadow: 0 8px 22px rgba(15, 40, 80, .08), inset 0 1px 0 #fff;
+}
+.rka-back {
+  display: inline-flex; align-items: center; gap: 5px;
+  flex: 0 0 auto;
+  height: 34px; padding: 0 14px 0 11px;
+  border: 0; border-radius: 999px;
+  background-image: linear-gradient(135deg, #2563eb 0%, #3b82f6 58%, #60a5fa 100%);
+  color: #fff; font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -.3px;
+  box-shadow: 0 5px 14px rgba(37, 99, 235, .32), inset 0 1px 0 rgba(255, 255, 255, .4);
+  cursor: pointer;
+}
+.rka-back:active { transform: translateY(1px) scale(.985); }
+.rka-back svg { width: 13px; height: 13px; }
+.rka-ttl {
+  flex: 1 1 auto; min-width: 0;
+  text-align: center;
+  font-size: 17px; font-weight: 900; letter-spacing: -.7px; color: #0b2540;
+}
+.rka-tel {
+  display: inline-flex; align-items: center; gap: 5px;
+  flex: 0 0 auto;
+  height: 34px; padding: 0 14px 0 11px;
+  border: 1.5px solid #dbe9f7; border-radius: 999px;
+  background-color: #f4f9ff;
+  color: #0b2540; font-size: 12.5px; font-weight: 900; letter-spacing: -.2px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.rka-tel:active { transform: translateY(1px); }
+.rka-tel svg { width: 13px; height: 13px; color: #1d4ed8; }
+
+/* 안내 띠 — 음성 없이 조용히 한 번에 */
+.rka-note {
+  display: flex; align-items: center; gap: 8px;
+  max-width: 1180px;
+  margin: 7px auto 0;
+  padding: 7px 9px 7px 12px;
+  border-radius: 14px;
+  background-image: linear-gradient(112deg, #1d4ed8 0%, #2563eb 52%, #0ea5e9 100%);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, .24);
+  color: #fff;
+}
+.rka-note-tx { flex: 1 1 auto; min-width: 0; }
+.rka-note-tx b { display: block; font-size: 12.6px; font-weight: 900; letter-spacing: -.4px; line-height: 1.3; }
+.rka-note-tx span { display: block; margin-top: 1px; font-size: 11px; font-weight: 700; color: #d9ecff; line-height: 1.3; }
+.rka-quiet {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  flex: 0 0 auto;
+  height: 28px; padding: 0 11px 0 10px;
+  border: 1px solid rgba(255, 255, 255, .5); border-radius: 999px;
+  background-color: rgba(255, 255, 255, .16);
+  color: #fff; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -.2px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rka-quiet:active { transform: scale(.97); }
+.rka-quiet svg { flex: 0 0 auto; width: 11px; height: 11px; display: block; }
+.rka-quiet[data-on="1"] { background-color: #fff; color: #1d4ed8; border-color: transparent; }
+
+/* ── 스크롤 본문(가운데 정렬) ──────────────────────────────────────────── */
+.rka-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 9px 10px 10px;
+  touch-action: pan-y;
+}
+.rka-inner {
+  width: 100%;
+  max-width: 1180px;
+  margin: auto auto;
+}
+
+/* ── 구역 머리 ─────────────────────────────────────────────────────────── */
+.rka-hd {
+  display: flex; align-items: baseline; gap: 6px;
+  padding: 0 3px 6px;
+}
+.rka-hd b { font-size: 13.5px; font-weight: 900; letter-spacing: -.5px; color: #0b2540; }
+.rka-hd span { margin-left: auto; font-size: 10.5px; font-weight: 800; color: #7c95ad; letter-spacing: -.2px; }
+
+/* ── 16칸 타일 ─────────────────────────────────────────────────────────── */
+.rka-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.rka-tile {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 5px;
+  min-height: 78px;
+  padding: 9px 4px 8px;
+  border: 1.5px solid #dbe8f6;
+  border-radius: 14px;
+  background-color: #fff;
+  background-image: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  box-shadow: 0 3px 10px rgba(15, 40, 80, .05), inset 0 1px 0 #fff;
+  color: #0b2540; font-family: inherit;
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+.rka-tile:active { transform: scale(.968); border-color: #93c5fd; box-shadow: 0 1px 5px rgba(15, 40, 80, .08); }
+.rka-tile .t-ico {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px;
+  border-radius: 11px;
+  background-color: #eff6ff;
+  background-image: linear-gradient(180deg, #f0f7ff 0%, #e2eefc 100%);
+  color: #2563eb;
+}
+.rka-tile .t-ico svg { width: 19px; height: 19px; }
+.rka-tile .t-tx {
+  font-size: 11.4px; font-weight: 900; letter-spacing: -.2px; word-spacing: 1.5px; line-height: 1.22;
+  text-align: center; word-break: keep-all;
+}
+/* 첫 줄(출동·현장 핫라인)은 옅은 하늘 바탕 */
+.rka-tile.hot { border-color: #bfdbfe; background-image: linear-gradient(180deg, #f4faff 0%, #e8f3ff 100%); }
+.rka-tile.hot .t-ico { background-image: linear-gradient(180deg, #e6f2ff 0%, #cfe6ff 100%); color: #1d4ed8; }
+/* 비상콜 — 붉은 테두리로 눈에 띄게 */
+.rka-tile.sos { border-color: #fbc4d4; background-image: linear-gradient(180deg, #fff8fa 0%, #ffeef4 100%); }
+.rka-tile.sos .t-ico { background-image: linear-gradient(180deg, #ffe4ec 0%, #ffd0de 100%); color: #e11d48; }
+.rka-tile.sos .t-tx { color: #be123c; }
+
+/* ── 하단 다크 카드(기사·제휴·운영 4칸) ────────────────────────────────── */
+.rka-dark {
+  margin-top: 10px;
+  padding: 9px 9px 10px;
+  border-radius: 18px;
+  background-color: #0f1b2d;
+  background-image: linear-gradient(135deg, #111f33 0%, #0b1626 58%, #0e1c30 100%);
+  box-shadow: 0 10px 26px rgba(9, 20, 36, .26), inset 0 1px 0 rgba(255, 255, 255, .07);
+}
+.rka-dark .rka-hd { padding: 0 3px 7px; }
+.rka-dark .rka-hd b { color: #e6f1ff; }
+.rka-dark .rka-hd span { color: #7f9ab6; }
+.rka-dark .rka-grid { gap: 7px; }
+.rka-dark .rka-tile {
+  min-height: 74px;
+  border-color: rgba(148, 187, 228, .22);
+  background-color: rgba(255, 255, 255, .045);
+  background-image: none;
+  color: #e8f2ff;
+  box-shadow: none;
+}
+.rka-dark .rka-tile:active { background-color: rgba(255, 255, 255, .1); border-color: rgba(147, 197, 253, .5); }
+.rka-dark .rka-tile .t-ico { background-color: rgba(96, 165, 250, .16); background-image: none; color: #93c5fd; }
+.rka-dark .rka-tile .t-tx { color: #dbeafe; }
+.rka-dark .rka-lock { position: absolute; top: 5px; right: 6px; color: #93c5fd; opacity: .8; }
+.rka-dark .rka-lock svg { width: 11px; height: 11px; }
+
+/* ── 맨 아래 슬로건 ────────────────────────────────────────────────────── */
+.rka-foot {
+  padding: 11px 4px 2px;
+  text-align: center;
+  font-size: 10.5px; font-weight: 800; letter-spacing: -.2px; color: #7f97ae;
+}
+
+/* ── PC · TV: 8열 격자로 넓게, 화면 정중앙 ─────────────────────────────── */
+@media (min-width: 720px) {
+  .rka-top { padding: 12px 18px 0; }
+  .rka-bar { padding: 8px 10px; border-radius: 20px; }
+  .rka-back, .rka-tel { height: 38px; font-size: 13.5px; }
+  .rka-ttl { font-size: 20px; }
+  .rka-note { margin-top: 9px; padding: 9px 11px 9px 15px; border-radius: 16px; }
+  .rka-note-tx b { font-size: 14px; }
+  .rka-note-tx span { font-size: 12px; }
+  .rka-quiet { height: 32px; font-size: 12.5px; padding: 0 13px 0 11px; }
+  .rka-body { padding: 14px 18px 16px; }
+  .rka-hd b { font-size: 15px; }
+  .rka-hd span { font-size: 11.5px; }
+  .rka-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+  .rka-dark .rka-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .rka-tile { min-height: 96px; gap: 7px; border-radius: 16px; }
+  .rka-tile .t-ico { width: 42px; height: 42px; border-radius: 13px; }
+  .rka-tile .t-ico svg { width: 23px; height: 23px; }
+  .rka-tile .t-tx { font-size: 13px; }
+  .rka-dark { padding: 12px 12px 13px; border-radius: 20px; margin-top: 14px; }
+  .rka-dark .rka-tile { min-height: 92px; }
+  .rka-foot { font-size: 11.5px; }
+}
+@media (min-width: 1280px) {
+  .rka-inner { max-width: 1180px; }
+  .rka-tile { min-height: 104px; }
+}
+/* 아주 작은 폰(높이 700 미만)은 타일을 조금 낮춰 한 화면에 들어오게 */
+@media (max-height: 720px) and (max-width: 719px) {
+  .rka-tile { min-height: 68px; padding: 7px 3px 6px; }
+  .rka-tile .t-ico { width: 29px; height: 29px; border-radius: 9px; }
+  .rka-tile .t-ico svg { width: 17px; height: 17px; }
+  .rka-tile .t-tx { font-size: 10.8px; }
+  .rka-dark .rka-tile { min-height: 64px; }
+  .rka-note-tx b { font-size: 12px; }
+  .rka-note-tx span { font-size: 10.5px; }
+}
+
+/* ══ 1채널 답변 카드 첫 줄 잘림 방지 (v608 #94400) ══════════════════════
+   #vs-ans는 flex 열 + overflow-y:auto라서 내용이 조금만 넘치면 아래로 스크롤된 채 남아
+   첫 줄이 위에서 잘렸다("…데 문제가 있는 것 같아요").  위에서부터 채우고 늘 맨 위로 되돌린다. */
+#rk-vs .vs-ans {
+  justify-content: flex-start !important;
+  scroll-padding-top: 4px;
+  padding-top: 15px;
+}
+#rk-vs .vs-ans > li.vs-ans-head { top: 0 !important; }
+#rk-vs .vs-ans > li { flex: 0 0 auto; }
+
+/* ══ 전체 메뉴가 떠 있는 동안 레거시 [대문으로] 칩은 숨긴다(버튼을 가로채지 않게) ══ */
+body.rk-apps-on #rk-gate-back { display: none !important; }
+
+/* ══ 분할 채널 카드 구분선 (v608 #94515) — 여러 앱이 동시에 떠도 영역이 딱 구분되게 ══ */
+#vs-wall:not([data-tv="1"]):not([data-tv="solo"]) .vs-tv {
+  border: 1.5px solid #93c5fd !important;
+  background-color: #fff;
+  background-image: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+  box-shadow: 0 6px 16px rgba(2, 40, 70, .13), inset 0 1px 0 #fff;
+}
+#vs-wall:not([data-tv="1"]):not([data-tv="solo"]) .vs-tv > .vs-tv-hd {
+  border-bottom: 1px solid #dbeafe;
+  background-image: linear-gradient(180deg, #f0f9ff 0%, #e8f4ff 100%);
+}
+
+/* ══ 분할 1번 레키 카드: 질문줄 1줄 확보 + 답변은 왼쪽 위에서부터 여러 줄 (v608 #94400 ①) ══ */
+#vs-wall:not([data-tv="1"]):not([data-tv="solo"]) .vs-tv[data-app="main"] .vs-heard {
+  display: block !important;
+  flex: 0 0 auto !important;
+  min-height: 24px;
+  padding: 3px 6px !important;
+  margin: 4px auto 0 !important;
+  border-width: 1px !important;
+  border-radius: 8px !important;
+  font-size: 10px !important;
+  line-height: 1.25 !important;
+  text-align: left !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+#vs-wall:not([data-tv="1"]):not([data-tv="solo"]) .vs-tv[data-app="main"] .vs-heard::before { display: none !important; }
+#vs-wall:not([data-tv="1"]):not([data-tv="solo"]) .vs-tv[data-app="main"] .vs-heard > svg { display: none !important; }
+#vs-wall:not([data-tv="1"]):not([data-tv="solo"]) .vs-tv[data-app="main"] .vs-heard #vs-heard-tx {
+  display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+#vs-wall:not([data-tv="1"]):not([data-tv="solo"]) .vs-tv[data-app="main"] .vs-ans {
+  flex: 1 1 auto !important;
+  min-height: 44px;
+  max-height: none !important;
+  padding: 6px 8px !important;
+  gap: 4px !important;
+  font-size: 11px !important;
+  line-height: 1.38 !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#vs-wall:not([data-tv="1"]):not([data-tv="solo"]) .vs-tv[data-app="main"] .vs-ans li {
+  text-align: left !important;
+  font-size: 11px !important;
+  line-height: 1.38 !important;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#vs-wall:not([data-tv="1"]):not([data-tv="solo"]) .vs-tv[data-app="main"] .vs-ans > li.vs-ans-head { display: none !important; }
+#vs-wall:not([data-tv="1"]):not([data-tv="solo"]) .vs-tv[data-app="main"] .vs-hero { max-height: 46%; }
+#vs-wall:not([data-tv="1"]):not([data-tv="solo"]) .vs-tv[data-app="main"] .vs-scroll { padding: 3px 6px 4px !important; }
+
+/* ══ 카메라 뷰파인더 정리 (v608 #94549) ══════════════════════════════════
+   ① 안내 문구 앞에 뜨던 작은 카메라 그림자 아이콘이 선 밖으로 삐져나왔다 → 문구만 깔끔하게
+   ② 좌·우 원형 버튼(전환·기기카메라) 안 아이콘이 왼쪽으로 쏠렸다 → 원 정중앙에 23px */
+#cam-hint-field, .cam-vf-guide#cam-hint-field {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  padding: 0 10px;
+}
+#cam-hint-field > b { display: block; width: 100%; text-align: center; }
+#cam-hint-field .rk-ico, #cam-hint-field svg { display: none !important; }
+.cam-sheet .cam-side, #cam-sheet .cam-side, #cam-flip, #cam-dev {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+}
+.cam-sheet .cam-side svg, #cam-sheet .cam-side svg, #cam-flip svg, #cam-dev svg {
+  display: block !important;
+  width: 23px !important;
+  height: 23px !important;
+  margin: 0 !important;
+}
+.cam-shutter svg, #cam-shutter svg {
+  display: inline-block;
+  width: 18px !important;
+  height: 18px !important;
+  vertical-align: -3px;
+}
+
+/* ══ 대문 세로 잠금 (v608 #94366) — 손을 대고 위아래로 움직여도 들썩이지 않는다 ══ */
+html.rk-gate-lock,
+body.rk-gate-on {
+  height: 100%;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+#rk-gate {
+  height: 100dvh !important;
+  max-height: 100dvh;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  touch-action: pan-x;
+}
+#rk-gate .gt-wrap {
+  height: 100%;
+  min-height: 0 !important;
+  overflow: hidden;
+  touch-action: pan-x;
+}
+#rk-gate .gt-body { min-height: 0; }
+#rk-gate .gt-wall { min-height: 0; }
+/* 세로 제스처는 페이지(대문)로 넘어가지 않고, 가로 장 넘김만 살린다 */
+#rk-gate .gt-pages { touch-action: pan-x; overscroll-behavior-x: contain; }
+@supports (height: 100svh) {
+  #rk-gate { height: 100svh !important; max-height: 100svh; }
+}
