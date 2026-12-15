@@ -98,6 +98,11 @@
      · (v598) 목인수 님 지시(#87799) — 관리자 창이 잠겨 있는데도 14칸 탭·[라이드청구] 본문이 화면에 남아
        누르면 빈 화면이 되던 문제. 잠금 중에는 본문을 확실히 숨기고(display:none), 탭을 누르면
        "먼저 관리자 키(4984)를 입력해 주세요" 안내와 함께 키 입력칸으로 돌린다.
+     · (v16b) 목인수 님 지시 — 올인원 v16b 최종본(1분 39초 · 1280x720)으로 전 채널 교체.
+       — 기본영상 2번을 assets/rekka-promo-allinone-v16b.mp4(TV용 7.4MB)로 바꾸고, 이름·길이(1분 39초)·
+         설명을 v16b 내용(16채널 4×4·유튜브·네이버 검색·폰·PC 터치)으로 맞췄다. 1→2→3→4 순서·[고정]·[전화]는 그대로.
+       — 광고현황 안내·7번 채널 유튜브 카드의 링크를 새 영상(https://youtu.be/sx9fMo-tPLI)으로 교체.
+       — 관리자 [영상 설정] 목록의 올인원 항목도 v16b로 교체(이전 v14 파일은 지우지 않고 남겨 둔다).
      · (v597) 목인수 님 지시 — 올인원 v14 홍보영상(1분 22초 · 1280x720) 배포.
        — 기본영상 2번(플레이스토어 홍보영상)을 「올인원 AI 앱 레키 — 이젠 말로 다 합니다」
          (assets/rekka-promo-allinone-v14.mp4, TV용 7.8MB)로 교체. 1→2→3→4 순서·[고정]·[전화]는 그대로.
@@ -23296,7 +23301,7 @@ function bfgFeedback() {
     <p class="ad-hint">회차 예약은 <b>지역·업종·회차마다 5칸 정원</b>이고, <b>먼저 등록한 광고주가 1순위</b>입니다. 정원이 차면 <b>대기 순번</b>으로 접수되고 자리가 비면 자동 승격되며, 신청 회차가 마감이면 <b>가까운 빈 회차 3개</b>를 안내해 드립니다. (아래 예시 광고는 참고용이며 정원 계산에 들어가지 않습니다.)</p>
     <p class="ad-hint" id="ad-hint"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>업체 전화는 카드의 <b>전화</b> 버튼으로 바로 걸 수 있습니다. 광고 문의·등록은 <b>1599-4984</b>로 연락 주세요.</p>
     <!-- ══ v597 — 올인원 v14 홍보영상 전체 보기(유튜브 · 플레이스토어에 올린 영상) ══ -->
-    <p class="ad-hint" id="ad-hint-yt"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-film"/></svg>홍보영상 전체(1분 22초)는 유튜브에서도 보실 수 있습니다 — <a href="https://youtu.be/ioGd6XP5VrI" target="_blank" rel="noopener" style="color:#0284c7;font-weight:900;text-decoration:underline;word-break:break-all;">[렉카연대 24시] 올인원 AI 앱 "레키" 영상 보기</a></p>
+    <p class="ad-hint" id="ad-hint-yt"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-film"/></svg>홍보영상 전체(1분 39초)는 유튜브에서도 보실 수 있습니다 — <a href="https://youtu.be/sx9fMo-tPLI" target="_blank" rel="noopener" style="color:#0284c7;font-weight:900;text-decoration:underline;word-break:break-all;">[렉카연대 24시] 올인원 AI 앱 "레키" 영상 보기</a></p>
     <!-- ══ v546 — 사장님께: 지금 앱에서 실제로 되는 3가지만(과장 없이) ══ -->
     <div class="ad-win" aria-label="24시 앱 광고로 지금 실제로 되는 3가지">
       <p class="ad-win-ttl"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg>사장님께 — 24시 앱 광고, 지금 실제로 되는 3가지</p>
@@ -75404,7 +75409,7 @@ var RK_AD_PRESETS = [
   ['assets/xcient-blue-4-wingbody.mp4', ' 윙바디 구난'],
   ['assets/xcient-blue-5-dawn-rain.mp4', ' 새벽 빗길'],
   ['assets/rekka-promo-v5-hero.mp4', ' 렉카연대 홍보 영상'],
-  ['assets/rekka-promo-allinone-v14.mp4', ' 올인원 홍보영상 v14 (레키 · 1분 22초)']
+  ['assets/rekka-promo-allinone-v16b.mp4', ' 올인원 홍보영상 v16b (레키 · 1분 39초)']
 ];
 /* v598 — 기본영상마다 손님이 바로 알아볼 수 있는 「제목 · 발행일」을 붙인다.
    (예전에는 1·2·3·4 숫자와 v14 같은 내부 이름뿐이라 광고주·손님이 무슨 영상인지 알 수 없었다) */
@@ -75415,9 +75420,9 @@ var RK_AD_BASE = { id: 'base', base: 1, ord: 1, tag: '24시 출동', short: '24�
    한 편이 끝나면 1 → 2 → 3 → (선별 광고) → 1 로 끊김 없이 이어서 재생한다. */
 var RK_AD_BASES = [
   RK_AD_BASE,
-  { id: 'base-ps5', base: 1, ord: 2, tag: '올인원 AI', short: '올인원 AI', pub: '2026-12-15', len: '1분 22초',
-    name: '올인원 AI 레키 소개', kind: '앱 소개 · 1분 22초',
-    desc: '말로 다 하는 전국 대형렉카·긴급출동 올인원 AI 앱 "레키" — 견인·구난·크레인, 표준요금계산서·구난동의서, 실시간 통역·위치 전송까지 한 편에 담았습니다.', tel: '1599-4984', video: 'rekka-promo-allinone-v14.mp4' },
+  { id: 'base-ps5', base: 1, ord: 2, tag: '올인원 AI', short: '올인원 AI', pub: '2026-12-15', len: '1분 39초',
+    name: '올인원 AI 레키 소개', kind: '앱 소개 · 1분 39초',
+    desc: '말로 다 하는 전국 대형렉카·긴급출동 올인원 AI 앱 "레키" — 16채널 4×4·유튜브·네이버 검색·견인·구난·크레인·표준요금계산서·구난동의서·실시간 통역·폰·PC 터치까지 한 편에 담았습니다.', tel: '1599-4984', video: 'rekka-promo-allinone-v16b.mp4' },
   { id: 'base-ad546', base: 1, ord: 3, tag: '광고제작', short: '가게광고', pub: '2026-12-13', len: '26초',
     name: '가게 광고 제작 안내', kind: '입점·광고 안내 · 26초',
     desc: '사진 3~4장이면 우리 가게 광고 — 영상 + 원터치 전화 + 홍보 페이지, 제작·등록 대행 안내입니다.', tel: '1599-4984', video: 'rekka-ad-promo-v546.mp4' },
@@ -75440,7 +75445,7 @@ var RK_PROMO_ADS = {};
 /* v552 — 4번 자리 기본 영상(관리자가 지우면 이 영상으로 돌아온다) */
 var RK_AD_BASE4_DEF = 'rekka-playstore-promo-v3.mp4';
 /* v554 — 1~4번 슬롯의 처음 영상. [삭제]를 눌렀을 때 이 값으로 돌아간다. 1번은 빈 값(엑시언트 9편 자동) */
-var RK_AD_BASE_DEF = ['', 'rekka-promo-allinone-v14.mp4', 'rekka-ad-promo-v546.mp4', RK_AD_BASE4_DEF];
+var RK_AD_BASE_DEF = ['', 'rekka-promo-allinone-v16b.mp4', 'rekka-ad-promo-v546.mp4', RK_AD_BASE4_DEF];
 /* v547 — 관리자가 정한 기본영상 4번 영상 · 첫 화면 시작 기본영상 (이 폰에 기억) */
 var RK_AD_BASE4_KEY = 'rk_ad_base4_v547';
 var RK_AD_SLOT_KEY = 'rk_ad_slots_v554';
@@ -94683,7 +94688,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
         ? '유튜브 검색이 잠시 안 됩니다. 전파를 확인하고 [찾기]를 한 번 더 눌러 주세요.'
         : '“' + esc(q) + '”로 찾은 영상이 없습니다. 다른 말로 해 보세요.') + '</p>';
       html += '<a class="vt-card" href="https://m.youtube.com/results?search_query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener"><b>유튜브에서 “' + esc(q) + '” 검색</b><span>새 화면으로 엽니다(마이크는 잠시 끊깁니다)</span></a>';
-      html += '<a class="vt-card" href="https://youtu.be/ioGd6XP5VrI" target="_blank" rel="noopener"><b>렉카연대 24시 올인원 AI 앱 “레키” 영상</b><span>우리 채널 홍보영상 · 새 화면</span></a>';
+      html += '<a class="vt-card" href="https://youtu.be/sx9fMo-tPLI" target="_blank" rel="noopener"><b>렉카연대 24시 올인원 AI 앱 “레키” 영상</b><span>우리 채널 홍보영상 · 새 화면</span></a>';
       box.innerHTML = html;
       return;
     }
