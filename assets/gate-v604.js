@@ -635,7 +635,22 @@
         step();
       }
       var p = G.vid.play();
-      if (p && p.then) p.then(function () { paintSnd(); })['catch'](function () { paintSnd(); });
+      var fallbackMuted = function () {
+        /* v609 — 유음 자동재생이 막히면(첫 터치 전) 영상이라도 멈춰 있지 않게 무음으로 재생한다.
+           표시는 '소리 끄기'(의도=켜짐) 그대로 두고, 첫 터치에 그 순간 소리를 푼다. */
+        try {
+          if (G.vid && (G.vid.paused || G.vid.muted === false && G.vid.volume > 0 && G.vid.paused)) {
+            G.vid.muted = true;
+            var p2 = G.vid.play(); if (p2 && p2.catch) p2.catch(function () {});
+          } else if (G.vid && G.vid.paused) {
+            G.vid.muted = true;
+            var p3 = G.vid.play(); if (p3 && p3.catch) p3.catch(function () {});
+          }
+        } catch (eFM) {}
+        paintSnd();
+      };
+      if (p && p.then) p.then(function () { paintSnd(); })['catch'](fallbackMuted);
+      setTimeout(fallbackMuted, 420);
     } catch (e2) {}
     paintSnd();
     try { ls('rk_gate_snd_v604', '1'); } catch (e3) {}
