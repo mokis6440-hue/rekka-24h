@@ -1556,30 +1556,42 @@
   }
 
   /* ── v614 — 아무 말 없이 레키만 봐도 심심하지 않게: 4~7초마다 자율 모션 ── */
-  var IA_ACTS = ['stretch', 'look', 'wink', 'yawn', 'mouth', 'hook', 'wave', 'blink', 'talk', 'wow', 'handstand', 'giggle', 'wheel'];
+  var IA_ACTS = ['stretch', 'look', 'wink', 'yawn', 'mouth', 'hook', 'wave', 'blink', 'talk', 'wow', 'handstand', 'giggle', 'wheel', 'fetch', 'rhythm', 'quiz', 'fetch'];
   var IA_TALK = ['오늘도 안전운전 하세요!', '필요하면 언제든 불러 주세요.', '비 오면 앞유리 꼭 닦으세요.', '졸리면 쉬었다 가세요!',
     '긴급출동은 1599-4984.', '저는 여기서 기다리고 있을게요.', '날씨가 자주 바뀌네요.', '궁금한 건 말로 물어보세요!'];
-  function iaRun() {
+  function iaRun(force) {
     var vs = $('rk-vs');
     var hero = vs && vs.querySelector('#rk-vs .vs-hero, .vs-hero');
     if (!hero || !vs || vs.hidden) return;
     var h = new Date().getHours();
     var pool = IA_ACTS.slice();
     if (h >= 22 || h < 6) pool = pool.concat(['yawn', 'yawn', 'stretch', 'wink']);
-    var act = pool[Math.floor(Math.random() * pool.length)];
+    var act = (force && pool.indexOf(force) >= 0) ? force : pool[Math.floor(Math.random() * pool.length)];
     for (var i = 0; i < IA_ACTS.length; i++) hero.classList.remove('ia-' + IA_ACTS[i]);
     void hero.offsetWidth;
     hero.classList.add('ia-' + act);
     try { if (window.rkMoodAct) window.rkMoodAct(act); } catch (e) {}
     setTimeout(function () { try { hero.classList.remove('ia-' + act); } catch (e) {} }, 2200);
-    if (act === 'talk') {
+    if (act === 'fetch' || act === 'rhythm') {
+      if (!hero.querySelector('.vs-ia-star')) {
+        var st = document.createElement('span');
+        st.className = 'vs-ia-star';
+        st.setAttribute('aria-hidden', 'true');
+        st.textContent = act === 'fetch' ? '⭐' : '🚨';
+        hero.appendChild(st);
+      }
+    }
+    if (act === 'talk' || act === 'quiz') {
       var bub = vs.querySelector('.vs-ia-bub');
       if (!bub) {
         bub = document.createElement('span');
         bub.className = 'vs-ia-bub';
         hero.appendChild(bub);
       }
-      bub.textContent = IA_TALK[Math.floor(Math.random() * IA_TALK.length)];
+      bub.textContent = act === 'quiz'
+        ? ['퀴즈 — 고속도로 갓길 정차, 몇 분 안에 삼각대?', '퀴즈 — 빙판길 제동거리는 몇 배?', '안전 팁 — 25톤은 후륜 펑크가 더 위험해요',
+           '안전 팁 — 견인 전 사이드브레이크 확인!', '퀴즈 — 견인 고리 위치, 앞인가 뒤인가?'][Math.floor(Math.random() * 5)]
+        : IA_TALK[Math.floor(Math.random() * IA_TALK.length)];
       bub.classList.add('on');
       setTimeout(function () { try { bub.classList.remove('on'); } catch (e) {} }, 3200);
     }
@@ -1676,5 +1688,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  try { window.rk614 = { S: S, reload: ncLoad }; } catch (e) {}
+  try { window.rk614 = { S: S, reload: ncLoad, ia: function (a) { try { iaRun(a); } catch (e) {} } }; } catch (e) {}
 })();

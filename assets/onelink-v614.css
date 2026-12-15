@@ -495,3 +495,13 @@ html.rk-tv-big #rk-gate .gt-ch, body.rk-tv-big #rk-gate .gt-ch { min-width: 0 !i
 }
 @keyframes iaGiggle { 0%,100% { transform: translateX(0) rotate(0); } 20% { transform: translateX(-5px) rotate(-1.4deg); } 40% { transform: translateX(5px) rotate(1.4deg); } 60% { transform: translateX(-4px) rotate(-1deg); } 80% { transform: translateX(3px) rotate(.8deg); } }
 @keyframes iaWheel { 0% { transform: rotate(0); } 100% { transform: rotate(360deg); } }
+
+/* ── v614 — 심심풀이: 크레인 갈고리로 별 낚기 · 헤드라이트 리듬 ─────────── */
+.vs-ia-star { position: absolute; left: 50%; top: 26%; transform: translate(-50%, 0) scale(.4); font-size: 20px;
+  opacity: 0; pointer-events: none; z-index: 8; }
+.vs-hero.ia-fetch .vs-ia-star { animation: iaStar 2.4s cubic-bezier(.3,.8,.4,1); }
+.vs-hero.ia-fetch .vs-hook { animation: iaHookFetch 2.4s ease-in-out; }
+@keyframes iaHookFetch { 0% { transform: rotate(0) translateY(0); } 30% { transform: rotate(3deg) translateY(14px); } 62% { transform: rotate(-2deg) translateY(-10px); } 100% { transform: rotate(0) translateY(0); } }
+@keyframes iaStar { 0% { opacity: 0; transform: translate(-50%, 26px) scale(.4); } 30% { opacity: 1; transform: translate(-50%, 18px) scale(1); } 65% { opacity: 1; transform: translate(-50%, -16px) scale(1.05); } 100% { opacity: 0; transform: translate(-50%, -34px) scale(.7); } }
+.vs-hero.ia-rhythm .vs-hero-lit, .vs-hero.ia-rhythm .vs-hero-lamp { animation: iaRhythm 2s steps(1, end) 4; }
+@keyframes iaRhythm { 0%,100% { opacity: 1; } 12% { opacity: .25; } 24% { opacity: 1; } 36% { opacity: .3; } 48% { opacity: 1; } 60% { opacity: .25; } 72% { opacity: 1; } 84% { opacity: .4; } }
