@@ -125,8 +125,8 @@
     var url = CAM + '/api/cctv?lat=' + Number(lat).toFixed(5) + '&lng=' + Number(lng).toFixed(5)
       + '&radiusKm=' + (km || 20) + '&limit=30';
     fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      cb(j && j.ok && j.items ? j.items : []);
-    }).catch(function () { cb([]); });
+      cb(j && j.ok && j.items ? j.items : [], j && j.ok ? '' : 'api');
+    }).catch(function () { cb([], 'net'); });
   }
   function leaflet(cb) {
     if (window.L && window.L.map) return cb(true);
@@ -250,10 +250,11 @@
           duoStrip();
           duoBoundary(me);
         });
-        camsNear(me.lat, me.lng, function (items) {
+        camsNear(me.lat, me.lng, function (items, why) {
           S.cams = items || [];
           S.camIdx = 0;
           duoCams();
+          if (!S.cams.length) duoCamFail(why);
         }, 20);
       }
       duoMapPaint(me);
@@ -401,6 +402,25 @@
       bs[i].classList.toggle('on', !!on);
     }
     if (window.L) { try { S.layers.path.clearLayers(); duoMarkers(); } catch (e2) {} }
+  };
+
+  function duoCamFail(why) {
+    var empty = $('du-empty');
+    if (!empty) return;
+    empty.hidden = false;
+    empty.innerHTML = (S.me ? '주변 도로 CCTV를 지금 불러오지 못했습니다' : '내 위치를 확인하면 주변 CCTV를 바로 찾습니다')
+      + '<br><button type="button" onclick="rkDuoRetryCams()" style="margin-top:8px;font-family:inherit;font-size:11px;font-weight:900;padding:7px 12px;border-radius:999px;border:0;background:#38bdf8;color:#04121f;cursor:pointer">주변 CCTV 다시 찾기</button>';
+  }
+  window.rkDuoRetryCams = function () {
+    getMe(function (me) {
+      if (!me) { toast('내 위치를 먼저 확인해 주세요.'); return; }
+      var empty = $('du-empty');
+      if (empty) { empty.hidden = false; empty.textContent = '주변 CCTV를 다시 찾는 중입니다…'; }
+      camsNear(me.lat, me.lng, function (items, why) {
+        S.cams = items || []; S.camIdx = 0; duoCams(); duoMarkers();
+        if (!S.cams.length) duoCamFail(why); else toast('주변 CCTV ' + S.cams.length + '곳을 찾았습니다.');
+      }, 20);
+    }, true);
   };
 
   function duoCams() {
