@@ -93193,7 +93193,8 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
   function placeRet() {
     if (!RET || !WALL || !VS) return;
     var w = WALL.getBoundingClientRect(), v = VS.getBoundingClientRect();
-    var top = Math.round(w.top - v.top) + 40;
+    /* 확대한 칸의 맨 아래(아래 페이지 점 바로 위) — 서류 제목·머리말을 가리지 않는다 */
+    var top = Math.round(w.bottom - v.top) - 36;
     RET.style.top = Math.max(4, top) + 'px';
     RET.style.left = '8px';
   }
