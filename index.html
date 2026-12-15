@@ -93875,15 +93875,16 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
      좁은 폰에서는 글씨가 뭉개지지 않게 두 버튼이 아래 줄로 내려간다 */
   @media (max-width: 560px) {
     .gt-hello {
-      display: grid; align-items: center; row-gap: 7px; column-gap: 8px;
+      display: grid; align-items: center; row-gap: 7px; column-gap: 6px;
       grid-template-columns: auto minmax(0, 1fr);
-      grid-template-areas: 'rk tx' 'say meet';
+      grid-template-areas: 'rk tx' 'meet say';
     }
     .gt-rk { grid-area: rk; }
     .gt-hello-tx { grid-area: tx; min-width: 0; }
     .gt-hello-eq { display: none; }
-    .gt-hello-say { grid-area: say; justify-content: center; }
-    .gt-hello-meet { grid-area: meet; justify-content: center; }
+    /* 오른손 엄지가 닿는 오른쪽 = [음성 대화] 메인, 왼쪽 = [회의 모드] 보조 */
+    .gt-hello-meet { grid-area: meet; justify-content: center; padding: 7px 11px; }
+    .gt-hello-say { grid-area: say; justify-content: center; padding: 8px 12px; }
   }
   .gt-hello-meet {
     flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
@@ -99012,7 +99013,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
       ev.preventDefault(); ev.stopPropagation();
       setMuted(!muted());
     }, true);
-    say.parentNode.insertBefore(b, say.nextSibling);
+    say.parentNode.insertBefore(b, say);   /* v607 — 오른손잡이 기준: 회의(왼쪽) · 음성 대화(오른쪽) */
     paintMute();
     return true;
   }
