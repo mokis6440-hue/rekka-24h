@@ -324,7 +324,8 @@
         return;
       }
       if (!S.map) {
-        S.map = L.map(host, { zoomControl: true, attributionControl: false }).setView([me ? me.lat : 36.4, me ? me.lng : 127.8], me ? 14 : 7);
+        S.map = L.map(host, { zoomControl: false, attributionControl: false }).setView([me ? me.lat : 36.4, me ? me.lng : 127.8], me ? 14 : 7);
+        try { L.control.zoom({ position: 'bottomright' }).addTo(S.map); } catch (eZ) {}
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(S.map);
         S.layers.area = L.layerGroup().addTo(S.map);
         S.layers.cctv = L.layerGroup().addTo(S.map);
@@ -1271,7 +1272,8 @@
     leaflet(function (ok) {
       if (!ok) { host.innerHTML = '<div style="padding:14px;font-size:11.5px;font-weight:800;color:#1e3a8a">지도를 불러오지 못했습니다 — 목록 관제로 보세요.</div>'; return; }
       if (!S.nc.map) {
-        S.nc.map = L.map(host, { zoomControl: true, attributionControl: false }).setView([36.4, 127.8], 7);
+        S.nc.map = L.map(host, { zoomControl: false, attributionControl: false }).setView([36.4, 127.8], 7);
+        try { L.control.zoom({ position: 'bottomright' }).addTo(S.nc.map); } catch (eZ2) {}
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(S.nc.map);
         S.nc.ly = { items: L.layerGroup().addTo(S.nc.map), rings: L.layerGroup().addTo(S.nc.map), cctv: L.layerGroup().addTo(S.nc.map) };
         setTimeout(function () { try { S.nc.map.invalidateSize(); } catch (e) {} }, 260);
