@@ -16948,10 +16948,22 @@
   #rk-vs .vs-head #rk-rt-toggle .rk-rt-dot { margin-right: 0; }
   /* 관리자는 머리줄에 토글이 한 칸 더 붙는다 → 기상 칩은 아이콘+화살표만 남겨
      글자가 "기상.." 처럼 잘리지도, 다른 버튼이 밀리지도 않게 한다(누르면 예보 창은 그대로 열린다) */
-  body.rk-rt-admin #rk-vs .vs-head .vs-wx-chip { padding: 0 7px 0 8px; gap: 3px; }
+  body.rk-rt-admin #rk-vs .vs-head .vs-wx-chip { flex: 0 0 auto; padding: 0 7px 0 8px; gap: 3px; }
   body.rk-rt-admin #rk-vs .vs-head .vs-wx-chip .vs-wx-tx { display: none; }
   @media (max-width: 390px) {
     #rk-vs .vs-head #rk-rt-toggle { font-size: 10px; padding: 0 7px 0 6px; height: 32px; }
+  }
+  /* 아주 좁은 폰(≤380)에서 관리자일 때 — 토글이 한 칸 더 있으니 다른 버튼은 아이콘만 남겨
+     글자가 잘리거나 겹치지 않게 한다(누르는 자리와 기능은 그대로) */
+  @media (max-width: 380px) {
+    body.rk-rt-admin #rk-vs .vs-head .vs-meet { padding: 0 9px; }
+    body.rk-rt-admin #rk-vs .vs-head #vs-meet-tx { display: none; }
+    #rk-vs .vs-head #rk-rt-toggle { font-size: 9.6px; padding: 0 6px 0 5px; height: 31px; }
+  }
+  /* 아주 작은 폰(≤340) — 기상 칩을 아이콘만으로 줄여 머리줄이 넘치지 않게 */
+  @media (max-width: 340px) {
+    body.rk-rt-admin #rk-vs .vs-head .vs-wx-chip { flex: 0 1 auto; }
+    body.rk-rt-admin #rk-vs .vs-head .vs-wx-chip .vs-wx-caret { display: none; }
   }
 </style>
 </head>
