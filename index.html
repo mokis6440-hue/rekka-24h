@@ -53214,6 +53214,18 @@ function rkLocMiniGeo(ask) {
   return true;
 }
 try { window.rkLocMiniGeo = rkLocMiniGeo; window.rkLocMiniPaint = rkLocMiniPaint; } catch (eMini) {}
+/* 카드 폭이 바뀌면(시트가 올라오거나 화면이 돌아가면) 타일을 다시 그린다 — 오른쪽이 비어 보이지 않게 */
+try {
+  if (window.ResizeObserver) {
+    var rkLocMiniRo = new ResizeObserver(function () {
+      try { if (document.getElementById('rkl-sheet') && !document.getElementById('rkl-sheet').hidden) rkLocMiniPaint(); } catch (eR1) {}
+    });
+    ['rkl-mini-c', 'rkl-mini-d'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) { try { rkLocMiniRo.observe(el); } catch (eR2) {} }
+    });
+  }
+} catch (eRo) {}
 
 /* ── 창 열기 · 닫기 ───────────────────────────────────────────────────── */
 function openLocTrack(voice, role) {
