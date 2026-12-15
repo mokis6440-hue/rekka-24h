@@ -127,10 +127,23 @@
     } catch (e2) { fin([]); }
     setTimeout(function () { fin([]); }, 3500);
   }
-  function collect(cb) {
+  function collect(cb, force) {
     if (S.loading) { cb(); return; }
     S.loading = true;
-    takeNotices(function (notices) {
+    var getN = function (done) {
+      if (force) {
+        /* 서버 KV 는 방금 등록한 공지가 몇 초 늦게 보일 수 있다 — 강제로 새로 받아 온다 */
+        try {
+          fetch(RK_API + '/api/notice/feed?_=' + Date.now(), { cache: 'no-store' })
+            .then(function (r) { return r.json(); })
+            .then(function (j) { done((j && j.ok && Array.isArray(j.items)) ? j.items : []); })
+            ['catch'](function () { done([]); });
+          return;
+        } catch (eF) {}
+      }
+      takeNotices(done);
+    };
+    getN(function (notices) {
       var proceed = function (nlist) {
         takeAds(function (ads) {
           var drv = roleDriver(), out = [], i, n;
@@ -498,7 +511,12 @@
     if (!S.ready) { collect(function () { if (S.items.length) setTimeout(start, 120); }); return; }
     if (!S.items.length) {
       /* 새 공지·광고가 올라왔을 수 있으니 이번 실행에서 한 번만 다시 본다 */
-      if (!S.refreshed) { S.refreshed = 1; collect(function () { if (S.items.length) start(); }); }
+      /* 서버 KV 반영이 몇 초 늦을 때가 있어 두어 번 더 확인한다 */
+      if (S.refreshed < 3) {
+        S.refreshed++;
+        var wait = S.refreshed === 1 ? 250 : 2400;
+        setTimeout(function () { collect(function () { if (S.items.length) start(); }, true); }, wait);
+      }
       return;
     }
     start();
