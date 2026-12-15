@@ -231,10 +231,10 @@
 html.rk-tv-big #rk-gate { visibility: hidden; }
 html.rk-tv-big #rk-tv611.big { visibility: visible; }
 /* 확장 화면의 [축소] — 아이콘 옆에 글자까지 (다시 누르면 원래 모니터로) */
-#rk-tv611.big #rkt-big { width: auto; min-width: 32px; padding: 0 12px; gap: 7px; }
-#rk-tv611.big #rkt-big::after { content: '축소'; font-size: 12px; font-weight: 900; letter-spacing: -.2px; }
-#rk-tv611.big #rkt-x { width: auto; min-width: 32px; padding: 0 12px; gap: 7px; }
-#rk-tv611.big #rkt-x::after { content: '닫기'; font-size: 12px; font-weight: 900; letter-spacing: -.2px; }
+#rk-tv611.big #rkt-big { width: auto; min-width: 32px; padding: 0 12px; gap: 7px; flex: 0 0 auto; white-space: nowrap; }
+#rk-tv611.big #rkt-big::after { content: '축소'; font-size: 12px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap; }
+#rk-tv611.big #rkt-x { width: auto; min-width: 32px; padding: 0 12px; gap: 7px; flex: 0 0 auto; white-space: nowrap; }
+#rk-tv611.big #rkt-x::after { content: '닫기'; font-size: 12px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap; }
 /* 확장 중 속보 자막은 화면 맨 아래(모니터 아래가 아니라 폰 화면 아래)에 붙는다 */
 body.rk-tv-big #rkt-tk {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 961;
