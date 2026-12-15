@@ -1,6 +1,6 @@
 /* 렉카연대 24시 — 홈 화면 앱(PWA) 서비스 워커
    캐시 | 네트워크 어느 쪽이 실패해도 페이지는 그대로 열리도록 모든 단계에서 예외를 삼킨다. */
-var CACHE = 'rekka-24h-v602';
+var CACHE = 'rekka-24h-v602e';
 var CORE = ['./', './index.html', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './manifest.webmanifest', './assets/welcome-guide.mp3', './assets/rekki-home-logo.png'];
 /* v547 — 캐시도 없고 네트워크도 끊겼을 때 보여 주는 안내 화면(흰 화면 대신) */
 var OFFLINE_HTML = '<!doctype html><html lang="ko"><head><meta charset="utf-8">'
