@@ -1,0 +1,187 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v611 (#96212·#96218·#96236) — 대문 환영 바 추천 배치 · 좌측 화살표 겹침 · 공식 문구
+     · 윗줄  「무엇이든 말씀만 하세요」 + 강조 배지 [말로 다 하는 멀티앱]
+     · 아랫줄 「마이크를 누르세요」
+     · 하단 「말로 다 합니다」 중복 문구 정리 → 마이크 그림만 남긴다
+     · 좌측 < 화살표가 01 타일 부제(실시간 도로 4분할) 글자에 스치지 않게 여백 조정
+   이모지 금지 — 그림문자 없이 도형/SVG 만 쓴다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 환영 바 — 윗줄: 안내 문구 + 배지 / 아랫줄: 마이크 안내 ─────────── */
+#rk-gate .gt-hello-tx {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) auto;
+  justify-content: start;
+  align-items: center;
+  column-gap: 6px;
+  row-gap: 1px;
+  padding-right: 4px;
+}
+#rk-gate .gt-hello-tx > b { grid-column: 1; grid-row: 1; }
+#rk-gate .gt-hello-tx > .gt-hello-badge { grid-column: 2; grid-row: 1; }
+#rk-gate .gt-hello-tx > em { grid-column: 1 / -1; grid-row: 2; }
+#rk-gate .gt-hello-tx b {
+  min-width: 0;
+  font-size: 12.5px;
+  letter-spacing: -.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#rk-gate .gt-hello-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-image: linear-gradient(135deg, #0ea5e9, #4338ca);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: -.25px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, .28), inset 0 0 0 1px rgba(255, 255, 255, .22);
+}
+#rk-gate .gt-hello-badge::before {
+  content: '';
+  width: 4px; height: 4px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: #fef08a;
+  box-shadow: 0 0 5px rgba(254, 240, 138, .95);
+}
+#rk-gate .gt-hello-tx em {
+  font-size: 10.8px;
+  font-weight: 800;
+  color: #3f6b8a;
+  letter-spacing: -.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── ② 하단 파장 — 중복 문구(말로 다 합니다) 대신 마이크 그림 ──────────── */
+#rk-gate .gt-wave-lb {
+  left: 9px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-image: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #ffffff;
+  font-size: 0;
+  line-height: 0;
+  box-shadow: 0 2px 7px rgba(2, 132, 199, .34);
+}
+#rk-gate .gt-wave-lb svg {
+  width: 11px;
+  height: 11px;
+  display: block;
+}
+#rk-gate .gt-wave { padding-left: 38px; }
+
+/* ── ③ 좌우 화살표가 타일 부제 글자에 스치지 않게 — 타일 양옆에 여백을 준다 ─
+   (스크롤 장 넘김 계산이 어긋나지 않도록 .gt-pages 여백이 아니라 .gt-page 안쪽 여백을 쓴다) */
+#rk-gate .gt-pages { padding: 0 !important; }
+#rk-gate .gt-page { padding: 0 20px; }
+#rk-gate .gt-arw-l { left: 0; }
+#rk-gate .gt-arw-r { right: 0; }
+#rk-gate .gt-arw {
+  width: 17px;
+  height: 30px;
+  opacity: .46;
+}
+
+/* ── ③-1 하단 음성 파형 — 마이크 옆으로 파형이 바 전체를 채운다 ───────── */
+#rk-gate .gt-wave i:nth-child(6) ~ i { display: block; }
+#rk-gate .gt-wave { justify-content: flex-start; gap: 3px; }
+#rk-gate .gt-wave i { flex: 1 1 0; max-width: none; width: auto; }
+
+/* ── ④ 좁은 폰 — 두 줄이 겹치지 않게 ──────────────────────────────────── */
+@media (max-width: 430px) {
+  #rk-gate .gt-hello-tx b { font-size: 11.6px; letter-spacing: -.6px; }
+  #rk-gate .gt-hello-badge { font-size: 8.4px; padding: 2px 6px; letter-spacing: -.3px; }
+  #rk-gate .gt-hello-tx em { font-size: 10px; }
+  #rk-gate .gt-page { padding: 0 18px; }
+  #rk-gate .gt-arw { width: 15px; height: 28px; }
+}
+@media (max-width: 359px) {
+  #rk-gate .gt-hello-tx { gap: 1px 4px; }
+  #rk-gate .gt-hello-tx b { font-size: 10.8px; }
+  #rk-gate .gt-hello-badge { font-size: 7.8px; padding: 1px 5px; }
+  #rk-gate .gt-page { padding: 0 16px; }
+}
+
+/* ── ⑤ 큰 화면 — 배지·두 줄이 한 덩어리로 ─────────────────────────────── */
+@media (min-width: 860px) {
+  #rk-gate .gt-page { padding: 0 24px; }
+  /* PC·태블릿은 인사 바 오른쪽 단추 자리가 좁다 — 윗줄에 안내 문구, 아랫줄에
+     「마이크를 누르세요」 + 배지로 두어 글자가 잘리지도, 줄이 넘치지도 않게 한다 */
+  #rk-gate .gt-hello-tx {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    justify-content: start;
+    align-items: center;
+    column-gap: 6px;
+    row-gap: 2px;
+  }
+  #rk-gate .gt-hello-tx > b { grid-column: 1 / -1; grid-row: 1; }
+  #rk-gate .gt-hello-tx > em { grid-column: 1; grid-row: 2; }
+  #rk-gate .gt-hello-tx > .gt-hello-badge { grid-column: 2; grid-row: 2; }
+  #rk-gate .gt-hello-tx b { font-size: 14.5px; }
+  #rk-gate .gt-hello-badge { font-size: 10.5px; padding: 3px 9px; }
+  #rk-gate .gt-hello-tx em { font-size: 12px; }
+}
+@media (min-width: 1600px) {
+  #rk-gate .gt-hello-tx b { font-size: 17px; }
+  #rk-gate .gt-hello-badge { font-size: 12px; padding: 4px 11px; }
+  #rk-gate .gt-hello-tx em { font-size: 13px; }
+}
+
+
+/* ══ v611(#96513) — 새 도메인 rekka24h.kr 영문 표기 ═══════════════════════
+   대문 모니터 오른쪽 아래 워터마크 + 화면 끝 링크. TV 판이 열리면 워터마크는 숨긴다. */
+#rk-gate .gt-dom {
+  position: absolute;
+  right: 16px; bottom: 15px;
+  z-index: 5;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px 3px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(186, 226, 250, .55);
+  background: rgba(6, 20, 38, .42);
+  color: #eaf6ff;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: .2px;
+  text-decoration: none;
+  font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  backdrop-filter: blur(3px);
+  text-shadow: 0 1px 3px rgba(2, 12, 26, .8);
+  pointer-events: auto;
+  white-space: nowrap;
+}
+#rk-gate .gt-dom::before {
+  content: '';
+  width: 5px; height: 5px; border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 6px rgba(56, 189, 248, .95);
+}
+#rk-gate .gt-dom:active { transform: scale(.97); }
+#rk-gate.rk-tv-on .gt-dom { display: none; }
+#rk-gate .gt-foot a.gt-dom-ft { font-weight: 900; color: #0369a1; text-decoration: none; letter-spacing: .1px; }
+@media (max-width: 430px) {
+  #rk-gate .gt-dom { right: 13px; bottom: 12px; font-size: 8.6px; padding: 2px 6px 2px 5px; }
+}
+@media (min-width: 860px) {
+  #rk-gate .gt-dom { right: 20px; bottom: 18px; font-size: 11.5px; padding: 4px 10px 4px 9px; }
+}
+@media (min-width: 1600px) {
+  #rk-gate .gt-dom { font-size: 13px; right: 24px; bottom: 22px; }
+}
+
+/* ══ v611(#96508) — IT 용어사전은 관리자 화면 안에서만(대문에는 영향 없음) ══ */

@@ -1,7 +1,32 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide class="rk-firstpaint">
 <head>
-<!-- 렉카연대 24시 고객 앱 — v610 (2026-12-15)
+<!-- 렉카연대 24시 고객 앱 — v611 (2026-12-15)
+     · (v611) 목인수 님 지시(#95864·#95909·#95920·#95929·#95940·#95948·#96212·#96218·#96236)
+       — 대문 메인 모니터를 톡 누르면 앱을 나가지 않고 **실시간 TV**(assets/gate-tv-v611.js·css):
+         채널 바(리모컨)에서 YTN · 연합뉴스TV · KBS 뉴스 생방송, 유튜브 공식 무료영화,
+         렉카연대 홍보영상·광고영상이 그 모니터 안에서 바뀌어 재생된다([크게] = 전체화면).
+       — **1순위 자동 끼어들기**: 누구든 새 긴급 공지나 실시간 사고제보가 등록되면 재생 중이던
+         화면을 즉시 끊고 그 제보 영상이 1순위로 자동 재생된다(관리자는 [내리기]로 차단).
+         재생이 끝나면 원래 보던 화면으로 저절로 돌아오고, 모니터 아래에 위치·사고내용 요약이
+         교통정보 안내방송 톤 자막으로 **3분(180초)** 뉴스 속보처럼 흐른다(음성 브리핑 포함).
+       — **사고제보**(assets/report-v611.js·css): 화면 위에 송출·공개 범위 필수 공지
+         (① 앱 대문 TV 긴급 속보 3분 자막 ② 공식 유튜브 ③ 전국 관제·제휴사·교통방송(TBN) 전송·공개 가능
+         — 개인정보 보호·허위 제보 제한)를 늘 띄우고, [영상 제보] / [문자·사진 제보] 두 탭으로 나눈다.
+         접수하면 AI가 영상·사진·GPS 위치를 분석해 안내방송 톤 요약을 만들고, 제보 카드 안에서
+         현장 실시간 댓글(서버 KV + OpenAI 무료 Moderation 0.3초 자동 차단)로 이어진다.
+       — **긴급 비상콜 통합**: 1599-4984 렉카연대 · 112 경찰 · 119 소방 · 1588-2504 고속도로 상황실을
+         한 화면에서 원터치로 고르고, 같은 화면에서 사고제보까지 올린다([전체 메뉴]에도 배너 연결).
+       — **관리자 [영상·속보] 탭**(assets/admin-v611.js·css): 제작 영상 전량을 한 목록에 올려
+         켜짐/꺼짐 · 순서 · 미리보기 · 교체를 그 자리에서 하고 저장하면 모든 폰이 같은 순서로 순환한다.
+         같은 화면에서 실시간 사고제보 1순위 속보를 [내리기]/[다시 올리기]/[삭제] 한다.
+       — 대문 환영 바는 윗줄 「무엇이든 말씀만 하세요」 + 배지 [말로 다 하는 멀티앱], 아랫줄
+         「마이크를 누르세요」로 정리하고 하단 중복 문구(「말로 다 합니다」)는 마이크 그림으로 바꿨다.
+       — 대문 좌측 < 화살표가 01 타일 부제에 스치지 않게 좌우 여백을 조정했고,
+         전 화면 끝 문구를 「렉카연대 레키와 함께 · 미래를 보다, 미래를 산다!」로 통일했다.
+       — 레키 지침(Worker /api/chat · /realtime-token)에 공식 시그니처와 실시간 TV·긴급 제보 1순위·
+         3분 교통정보 자막 규칙을 심었다.
+       — 서비스워커 캐시 rekka-24h-v611.
      · (v610) 목인수 님 지시(#95414·#95482·#95699) — "20개 채널 바로 다 실행하게끔 해놔야 된다."
        — 대문 20타일(1~20)과 [전체 메뉴] 20칸 어느 것을 눌러도 옛 화면으로 튕기지 않고
          전용 안내 화면(assets/menu-v610.css·js)이 열린다:
@@ -16919,16 +16944,18 @@
 </style>
 <noscript><style>body.booting #rk-boot-veil { display: none !important; } html.rk-firstpaint .page { visibility: visible !important; }</style></noscript>
 <link rel="stylesheet" href="assets/gate-v604.css?v=606">
-<script src="assets/gate-v604.js?v=606" defer></script>
+<script src="assets/gate-v604.js?v=611" defer></script>
 <!-- v608 — 전체 메뉴 · 레키 표정/동작 공통 모션 · 대문 세로 잠금 -->
 <link rel="stylesheet" href="assets/rk-mood-v608.css?v=608">
 <link rel="stylesheet" href="assets/apps-v608.css?v=608">
+<!-- v611 — [전체 메뉴] 실시간 사고제보 배너 -->
+<link rel="stylesheet" href="assets/apps-v611.css?v=611">
 <!-- v605 — OpenAI Realtime 초고속 실시간 음성(관리자 전용). 이 파일은 스스로 아무것도 켜지 않는다:
      관리자 비밀번호로 열렸을 때만 [실시간 모드] 토글이 음성 창 머리줄에 붙는다(아래 v605 스크립트). -->
 <script src="assets/rekki-realtime.js" defer></script>
 <!-- v608 — 표정·동작 공통 모션과 전체 메뉴(위 실시간 모듈 뒤에 로드해 rkSetRekkiMood를 확장한다) -->
 <script src="assets/rk-mood-v608.js?v=608" defer></script>
-<script src="assets/apps-v608.js?v=608" defer></script>
+<script src="assets/apps-v608.js?v=611" defer></script>
 <!-- v609(#94475·#94489·#94494) — 대문 상단 대표 메인 모니터 「레키 브리핑」
      활성 공지·광고가 있을 때만 1번 자리에 레키 + 큰 자막 + 음성 + [확인 · 다음으로] 를 띄우고,
      그동안 앱 안 음량을 고정 잠금한다(끝나면 다음 영상으로). -->
@@ -16939,6 +16966,17 @@
      위 TV(assets/guide-videos/01~20.mp4) · 가운데 글 설명 · 아래 [▶ 바로 실행]이 열린다. -->
 <link rel="stylesheet" href="assets/menu-v610.css?v=610">
 <script src="assets/menu-v610.js?v=610" defer></script>
+<!-- v611(#95864·#95909·#95929·#96212·#96236) — 대문 메인 모니터 실시간 TV + 긴급 제보 1순위 끼어들기
+     + 3분(180초) 하단 속보 자막 · 사고제보 2탭(공지·AI 분석·현장 댓글) · 긴급 비상콜 통합
+     · 관리자 [영상·속보] 탭(영상 순환 보드 · 속보 내리기) · 환영 바 배지·화살표 여백·공식 문구 -->
+<link rel="stylesheet" href="assets/gate-tv-v611.css?v=611">
+<link rel="stylesheet" href="assets/gate-v611.css?v=611">
+<link rel="stylesheet" href="assets/report-v611.css?v=611">
+<link rel="stylesheet" href="assets/admin-v611.css?v=611">
+<script src="assets/gate-v611.js?v=611" defer></script>
+<script src="assets/gate-tv-v611.js?v=611" defer></script>
+<script src="assets/report-v611.js?v=611" defer></script>
+<script src="assets/admin-v611.js?v=611" defer></script>
 <style id="rk-v605-css">
   /* ══ v605 ① 관리자 [홍보·도메인] 현황판 — 업체명·성격·연락처·비용·상태 ══ */
   .admp-wrap { display: flex; flex-direction: column; gap: 8px; }
@@ -18253,6 +18291,25 @@
               <li><b>갤러리 버튼을 크게</b> — 14번 청구 채널에 <b>[여기를 톡 눌러 갤러리 사진 선택]</b> 큰 파란 버튼을 두었습니다(음성으로 불러도 사진첩은 보안상 화면 버튼을 한 번 눌러야 열립니다).</li>
               <li><b>[분할로 복귀] 자리 정리</b> — 확대했을 때 뜨는 버튼이 위의 <b>[기상예보]·[회의 모드]·[기록]·[닫기]</b>를 더 이상 가리지 않습니다.</li>
               <li><b>“라이드 청구서 쿠팡 앱 열어 줘”·“쿠팡 청구”</b> — 쿠팡 쇼핑몰로 나가지 않고 <b>14번 채널(라이드·쿠팡 청구)</b>만 열립니다.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- v611(#95864·#95909·#95929·#96212·#96236·#96508·#96513) — 실시간 TV · 긴급 제보 1순위 · 3분 속보 · 사고제보 · IT 용어사전 -->
+        <section class="block" id="v611-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#ecfdf5;border:1.5px solid #6ee7b7;">
+            <b style="font-size:13.5px;color:#047857;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v611)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>대문 메인 모니터를 톡 — 실시간 TV</b> — 모니터를 누르면 앱을 나가지 않고 아래 <b>채널 바(리모컨)</b>가 열립니다. <b>YTN · 연합뉴스TV · KBS 뉴스</b> 생방송, <b>유튜브 공식 무료영화</b>, 렉카연대 <b>홍보영상·광고영상</b>이 그 자리에서 바뀌어 재생되고, [크게]를 누르면 전체화면이 됩니다. 생방송이 안 보이면 [다른 영상]으로 그 채널의 최신 뉴스를 이어서 봅니다.</li>
+              <li><b>1순위 긴급 속보가 자동으로 끼어듭니다</b> — TV·광고·홍보영상을 보는 중에 <b>새 긴급 공지나 사고제보</b>가 올라오면 재생이 즉시 끊기고 그 영상이 <b>1순위로 자동 재생</b>됩니다. 재생이 끝나면 보던 화면으로 저절로 돌아오고, 모니터 아래에 <b>위치·사고내용 요약</b>이 교통정보 안내방송 톤 자막으로 <b>3분(180초)</b> 흐릅니다(음성 안내 포함).</li>
+              <li><b>사고제보 — 영상 / 문자·사진 두 탭</b> — [전체 메뉴]의 <b>실시간 사고제보</b> 배너, 또는 [긴급 비상콜]에서 엽니다. 화면 위에 <b>송출·공개 범위 공지</b>(렉카연대 대문 TV 긴급 속보 3분 자막 · 공식 유튜브 · 전국 관제·제휴사·교통방송(TBN) 전송·공개 가능 — 개인정보 보호·허위 제보 제한)가 늘 떠 있고, 영상 탭과 문자·사진 탭으로 나뉩니다. 접수하면 AI가 영상·사진·GPS 위치를 읽어 <b>교통정보 안내방송 톤 요약</b>을 만들고, 그 요약이 대문 TV 1순위 속보와 3분 자막, 전국 관제로 그대로 넘어갑니다.</li>
+              <li><b>현장 실시간 댓글</b> — 제보 카드 안에서 바로 댓글로 이어집니다. 욕설·광고·스팸은 <b>0.3초 안에 자동 차단</b>됩니다.</li>
+              <li><b>긴급 비상콜 한 화면</b> — <b>1599-4984 렉카연대 · 112 경찰 · 119 소방 · 1588-2504 고속도로 상황실</b>을 원터치로 고르고, 같은 화면에서 <b>사고제보</b>까지 올립니다. 인명 피해가 있으면 119를 먼저 누르세요.</li>
+              <li><b>관리자 [영상·속보] 탭</b> — 제작한 홍보·시네마틱·미니TV·광고 영상 전량을 한 목록에 올려 <b>켜짐/꺼짐 · 순서 · 미리보기 · 교체</b>를 그 자리에서 하고, [저장]하면 모든 폰이 같은 순서로 순환합니다. 같은 화면에서 실시간 사고제보 1순위 속보를 <b>[내리기]/[다시 올리기]/[삭제]</b> 합니다.</li>
+              <li><b>관리자 [IT 용어사전] 탭</b> — 거래처·업체 미팅에서 그대로 보여 주는 <b>ERP · API · 웹훅 · JSON · 서버(Cloudflare Worker) · KV · API 키 · HTTPS · 도메인 · 고정 IP·프록시 · 폴링·실시간</b>을 <b>전문 용어 + 쉬운 비유 + 렉카연대 실제 예시</b>로 정리했습니다(비밀번호·키 값은 넣지 않음).</li>
+              <li><b>새 공식 주소 rekka24h.kr</b> — 대문 모니터 오른쪽 아래와 화면 끝에 <b>rekka24h.kr</b>을 표기했습니다. 누르면 공식 주소로 열립니다.</li>
+              <li><b>환영 바 정리</b> — 윗줄 <b>「무엇이든 말씀만 하세요」</b> + 배지 <b>[말로 다 하는 멀티앱]</b>, 아랫줄 <b>「마이크를 누르세요」</b>로 두고, 아래 파형의 중복 문구는 마이크 그림으로 바꿨습니다. 좌측 화살표가 01 타일 부제에 스치지 않게 여백도 조정했습니다.</li>
+              <li><b>화면 끝 문구 통일</b> — 전 화면을 <b>「렉카연대 레키와 함께 · 미래를 보다, 미래를 산다!」</b> 한 줄로 맞췄습니다. 레키도 이 문구를 그대로 씁니다.</li>
             </ul>
           </div>
         </section>
@@ -20341,7 +20398,7 @@
 
 <div id="gd-p-tv" class="gd-pane" hidden style="display:flex;flex-direction:column;gap:9px;font-size:13px;line-height:1.58;color:#1e293b;">
       <div class="gtv-hero">
-        <span style="display:block;font-size:10.5px;font-weight:900;letter-spacing:.1px;color:#fde68a;">미래를 보다, 미래에 산다 · 손안의 플랫폼 렉카연대</span>
+        <span style="display:block;font-size:10.5px;font-weight:900;letter-spacing:.1px;color:#fde68a;">렉카연대 레키와 함께 · 미래를 보다, 미래를 산다!</span>
         <b style="font-size:14px;letter-spacing:-.4px;display:block;margin-top:2px;">16채널(4×4) TV</b>
         <span style="display:block;margin-top:3px;font-size:11.5px;font-weight:700;opacity:.94;line-height:1.5;word-break:keep-all;">음성 대화방이 이제 「손안의 티비」입니다. 4개 묶음 페이지에 16개 채널을 담고, 폰 바탕화면처럼 좌우로 넘겨 씁니다.</span>
       </div>
@@ -22117,6 +22174,10 @@ function bfgFeedback() {
         <button type="button" class="cr-tab" id="adm-t-bill" onclick="admTab('bill')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>청구·견적</button>
         <!-- v605 — 16번째 칸 : 홍보·도메인 현황판(업체 25곳 · rekka24h.kr). 기존 15칸 배치는 그대로 두고 뒤에 한 칸만 더한다(4×4 정렬) -->
         <button type="button" class="cr-tab" id="adm-t-promo" onclick="admTab('promo')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg>홍보·도메인</button>
+        <!-- v611 — 17번째 칸 : 영상 순환 보드(활성·순서·교체·미리보기) + 실시간 사고제보 속보 내리기 -->
+        <button type="button" class="cr-tab" id="adm-t-vid" onclick="admTab('vid')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-film"/></svg>영상·속보</button>
+        <!-- v611(#96508) — 18번째 칸 : IT 용어사전 (ERP·API·웹훅 등 — 거래처 미팅용) -->
+        <button type="button" class="cr-tab" id="adm-t-itdic" onclick="admTab('itdic')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>IT 용어사전</button>
       </div>
       <div id="adm-list" style="display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;padding-bottom:6px;"></div>
       <button type="button" class="adm-logout" onclick="admLogout()" style="margin-top:8px;width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>잠그기 (키 지우기)</button>
@@ -58578,7 +58639,7 @@ function admTab(which) {
   }
   admState.tab = which || 'tip';
   /* v605 — 16번째 칸 [홍보·도메인] 추가(홍보·제휴처 25곳 + rekka24h.kr 현황) */
-  var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle', 'mng', 'pact', 'sys', 'ads', 'vip', 'agt', 'ntc', 'inv', 'bill', 'promo'];   /* v583 — 약정서 · 공지 / v595 — 라이드·쿠팡 청구·견적서 / v599 — 청구·견적 / v605 — 홍보·도메인 */
+  var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle', 'mng', 'pact', 'sys', 'ads', 'vip', 'agt', 'ntc', 'inv', 'bill', 'promo', 'vid', 'itdic'];   /* v583 — 약정서 · 공지 / v595 — 라이드·쿠팡 청구·견적서 / v599 — 청구·견적 / v605 — 홍보·도메인 */
   for (var i = 0; i < ts.length; i++) {
     var b = custE('adm-t-' + ts[i]);
     if (b) b.classList.toggle('on', ts[i] === admState.tab);
@@ -60576,6 +60637,10 @@ function admLoad() {
   if (tabNow === 'erp') { try { dspEmbedHost(false); } catch (eErp0) {} admErpRender(list); return; }
   /* v605 — 16번째 칸 [홍보·도메인] : 업체 25곳 · 도메인 현황판 (사장님 지시 "관리자 페이지에 등록해놔") */
   if (tabNow === 'promo') { try { dspEmbedHost(false); } catch (ePromo0) {} try { admPromoRender(list); } catch (ePromo1) { list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">홍보·도메인 현황판을 열지 못했습니다.</div>'; } return; }
+  /* v611 — 17번째 칸 [영상·속보] : 영상 순환 보드(활성·순서·교체) + 실시간 사고제보 1순위 속보 내리기 */
+  if (tabNow === 'vid') { try { dspEmbedHost(false); } catch (eVid0) {} try { window.rkVidBoardRender(list); } catch (eVid1) { list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">영상·속보 보드를 열지 못했습니다.</div>'; } return; }
+  /* v611(#96508) — 18번째 칸 [IT 용어사전] : ERP·API·웹훅 등 연동 용어를 비유·실제 예시로 */
+  if (tabNow === 'itdic') { try { dspEmbedHost(false); } catch (eDic0) {} try { window.rkItDicRender(list); } catch (eDic1) { list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">IT 용어사전을 열지 못했습니다.</div>'; } return; }
   if (tabNow === 'obs') { try { admObsStart(list); } catch (eObs0) { list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">전국 관제를 열지 못했습니다.</div>'; } return; }
   if (tabNow === 'settle') { try { dspEmbedHost(false); } catch (eSt0) {} admSettleRender(list); return; }
   if (tabNow === 'mng') { try { dspEmbedHost(false); } catch (eMng0) {} admMngRender(list); return; }
@@ -94872,8 +94937,8 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     });
     /* 브랜드 슬로건 — 손안의 플랫폼 렉카연대 (TV 머리줄에 고정) */
     BRAND = mk('div'); BRAND.id = 'vs-brand';
-    BRAND.setAttribute('aria-label', '미래를 보다, 미래에 산다 · 손안의 플랫폼 렉카연대');
-    BRAND.innerHTML = '<span>미래를 보다, 미래에 산다</span><i aria-hidden="true">·</i><em>손안의 플랫폼 렉카연대</em>';
+    BRAND.setAttribute('aria-label', '렉카연대 레키와 함께 · 미래를 보다, 미래를 산다!');
+    BRAND.innerHTML = '<span>렉카연대 레키와 함께</span><i aria-hidden="true">·</i><em>미래를 보다, 미래를 산다!</em>';
     WALL.parentNode.insertBefore(PAGESBAR, WALL);
     WALL.parentNode.insertBefore(BRAND, PAGESBAR);
 

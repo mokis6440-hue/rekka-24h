@@ -55,7 +55,10 @@
       run: [function () { return window.rkGrpOpen && window.rkGrpOpen(); },
             function () { return window.rkTvOpen && window.rkTvOpen('meet'); }] },
     { k: 'sos', t: '긴급 비상콜', ico: 'i-siren', sos: 1,
-      run: [function () { return window.openCallAsk && window.openCallAsk({ preventDefault: function () {} }); },
+      /* v611 — 렉카연대 1599-4984 · 112 경찰 · 119 소방 · 1588-2504 고속도로 상황실을
+         한 화면에서 원터치로 고르고, 같은 화면에서 사고제보까지 올린다 */
+      run: [function () { return window.rkEmergencyOpen && window.rkEmergencyOpen(); },
+            function () { return window.openCallAsk && window.openCallAsk({ preventDefault: function () {} }); },
             function () { try { location.href = 'tel:15994984'; return true; } catch (e) { return false; } }] },
     { k: 'faq', t: '이용안내 FAQ', ico: 'i-faq',
       run: [function () { return window.rkGuideOpenTv && window.rkGuideOpenTv(); },
@@ -145,6 +148,16 @@
       + '</div>';
     inner.appendChild(reg);
 
+    /* v611 — 사고·전복·정차 차량을 목격하면 여기서 한 번에 제보(대문 TV 1순위 속보로 송출) */
+    var rep = el('div', 'rka-rep');
+    rep.innerHTML =
+      '<button type="button" class="rka-rep-btn" id="rka-rep" '
+      + 'aria-label="실시간 사고제보 — 영상 또는 문자·사진으로 올리면 대문 TV 긴급 속보로 송출">'
+      + '<span class="rka-rep-ico" aria-hidden="true">' + ICON('i-siren', 20) + '</span>'
+      + '<span class="rka-rep-tx"><b>실시간 사고제보</b><i>영상 · 사진 · 문자로 올리면 대문 TV 1순위 속보</i></span>'
+      + '<span class="rka-rep-go">제보하기</span></button>';
+    inner.appendChild(rep);
+
     var h1 = el('div', 'rka-hd', '<b>고객 · 생활 · 현장 메뉴 (16)</b><span>원터치 실행</span>');
     var g1 = el('div', 'rka-grid');
     g1.innerHTML = TILES.map(tileHtml).join('');
@@ -158,7 +171,7 @@
     dark.appendChild(h2);
     dark.appendChild(g2);
     inner.appendChild(dark);
-    inner.appendChild(el('p', 'rka-foot', '미래를 보다, 미래에 산다 · 손안의 플랫폼 렉카연대'));
+    inner.appendChild(el('p', 'rka-foot', '렉카연대 레키와 함께 · 미래를 보다, 미래를 산다!'));
     body.appendChild(inner);
     root.appendChild(body);
 
@@ -180,6 +193,14 @@
     });
     root.querySelectorAll('.rka-tile').forEach(function (b) {
       b.addEventListener('click', function (ev) { ev.preventDefault(); runTile(this.getAttribute('data-k')); });
+    });
+    /* v611 — 실시간 사고제보 배너 */
+    var repBtn = root.querySelector('#rka-rep');
+    if (repBtn) repBtn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var ok = false;
+      try { ok = !!(window.rkReportOpen && window.rkReportOpen('video')); } catch (eRep) { ok = false; }
+      if (!ok) { try { if (typeof window.setToast === 'function') window.setToast('제보 창을 여는 중입니다 — 잠시 뒤 다시 눌러 주세요.'); } catch (eRep2) {} }
     });
     /* v609 — 무료 회원·업체등록 배너 → 고객/기사/광고 세 갈래 */
     var regBtn = root.querySelector('#rka-reg'), regPick = root.querySelector('#rka-reg-pick');

@@ -1,0 +1,739 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v611 (#95864·#95909·#95929·#96212) — 대문 메인 모니터 「실시간 TV 리모컨」
+       + 긴급 제보·긴급 공지 1순위 자동 끼어들기 + 3분(180초) 하단 속보 자막
+
+   사장님 확정 내용
+     · 대문 맨 위 메인 모니터를 톡 누르면(브리핑 확인이 끝난 상태) 앱을 나가지 않고
+       YTN · 연합뉴스TV · KBS 뉴스 생방송, 유튜브 공식 무료영화, 렉카연대 홍보영상·광고가
+       그 모니터 안에서 바뀌어 재생된다(아래 채널 바 = 리모컨, [크게] = 전체화면).
+     · 1순위 — 누구든 새 긴급 공지나 실시간 사고제보가 등록되면 재생 중이던 화면을
+       즉시 끊고 그 제보 영상이 1순위로 자동 재생된다. (관리자는 [내리기] 스위치로 차단)
+     · 재생이 끝나면 원래 보던 화면(채널)으로 자동 복귀하고, 모니터 아래에
+       위치·사고내용 요약이 교통정보 안내방송 톤 자막으로 3분(180초) 흐른다(음성 브리핑 포함).
+   · 서버: rekka-fleet /api/report/live(15초 폴링) · /api/report/media · /api/notice/feed · /api/vid/board
+   · 이모지 금지 규칙 — 그림문자 대신 SVG 만 쓴다.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  if (window.__rkTV611) return;
+  window.__rkTV611 = 1;
+
+  var RK = 'https://rekka-fleet.mokis6440.workers.dev';
+  var YT = 'https://www.youtube-nocookie.com/embed/';
+  var TICK_MS = 180000;          /* 3분(180초) 속보 자막 */
+  var POLL_MS = 15000;           /* 1순위 제보 확인 주기 */
+  var NOTICE_MS = 30000;         /* 긴급 공지 확인 주기 */
+  var SEEN_KEY = 'rk-tv611-seen';
+
+  /* 생방송 채널 — 공식 유튜브 채널 ID(라이브 스트림 임베드) */
+  var LIVE = [
+    { k: 'ytn', t: 'YTN', sub: '24시간 뉴스', ch: 'UChlgI3UHCOnwUGzWzbJ3H5w' },
+    { k: 'yonhap', t: '연합뉴스TV', sub: '실시간 생방송', ch: 'UCTHCOPwqNfZ0uiKOvFyhGwg' },
+    { k: 'kbs', t: 'KBS 뉴스', sub: '공식 뉴스 라이브', ch: 'UCcQTRi69dsVYHN3exePtZ1A' }
+  ];
+  /* 대문 모니터에 돌릴 홍보·광고 영상 — 관리자 [영상순환] 보드가 있으면 그것을 따른다 */
+  var PROMO_DEFAULT = [
+    { src: 'assets/rekka-promo-allinone-v16b.mp4', title: '렉카연대 올인원 홍보 v16b' },
+    { src: 'assets/rekka-promo-allinone-v14.mp4', title: '렉카연대 올인원 v14' },
+    { src: 'assets/rekka-playstore-promo-v5.mp4', title: '플레이스토어 홍보 v5' },
+    { src: 'assets/rekka-ad-promo-v546.mp4', title: '광고 홍보 v546' },
+    { src: 'assets/mini-tv-crane.mp4', title: '미니TV 크레인 구난' },
+    { src: 'assets/mini-tv-road.mp4', title: '미니TV 도로 주행' }
+  ];
+
+  var SVG = {
+    tv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.6" y="7.2" width="18.8" height="12.6" rx="2.6"/><path d="M8 3.4 12 7.2 16 3.4"/></svg>',
+    big: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9V5.6A1.6 1.6 0 0 1 5.6 4H9"/><path d="M20 15v3.4A1.6 1.6 0 0 1 18.4 20H15"/><path d="M20 9V5.6A1.6 1.6 0 0 0 18.4 4H15"/><path d="M4 15v3.4A1.6 1.6 0 0 0 5.6 20H9"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    siren: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 17v-3.6a6 6 0 0 1 12 0V17" fill="currentColor" fill-opacity=".18"/><path d="M3.4 20h17.2"/><path d="M12 3v1.6M4.6 6.4l1.2 1.2M19.4 6.4l-1.2 1.2"/></svg>',
+    stop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="M8.6 12h6.8"/></svg>',
+    snd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15.6 8.4a5 5 0 0 1 0 7.2"/><path d="M18.4 5.8a9 9 0 0 1 0 12.4"/></svg>',
+    mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></svg>',
+    film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4.6" width="18" height="14.8" rx="2.4"/><path d="M7.6 4.6v14.8M16.4 4.6v14.8M3 12h18"/></svg>'
+  };
+
+  var S = {
+    built: false, open: false, big: false, ch: 'promo', chIx: 0, promoIx: 0,
+    board: null, promoList: PROMO_DEFAULT.slice(),
+    prev: null, preempting: false, played: {}, emgTimer: 0,
+    tickUntil: 0, tickTimer: 0, pollTimer: 0, noticeTimer: 0, ytList: [], ytIx: 0,
+    lastLive: '', bootTries: 0
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function gate() { return $('rk-gate'); }
+  function gateOpen() { var g = gate(); return !!(g && !g.hidden); }
+  function briefOn() { try { return !!(window.rkBriefActive && window.rkBriefActive()); } catch (e) { return false; } }
+  function muted() {
+    try { if (typeof window.rk607Muted === 'function') return !!window.rk607Muted(); } catch (e) {}
+    try { return localStorage.getItem('rk_meet_mute_v1') === '1'; } catch (e2) {}
+    return false;
+  }
+  function soundOn() {
+    try { if (typeof window.rkGateSoundOn === 'function') return !!window.rkGateSoundOn(); } catch (e) {}
+    return true;
+  }
+  function adminKey() { try { return localStorage.getItem('rk_admin_key_v1') || ''; } catch (e) { return ''; } }
+  function isAdmin() { return adminKey() === '4984'; }
+  function seenList() {
+    try { var a = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function markSeen(id) {
+    var a = seenList().filter(function (x) { return x !== String(id); });
+    a.unshift(String(id));
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(a.slice(0, 60))); } catch (e) {}
+    S.played[String(id)] = 1;
+  }
+  function hasSeen(id) { return !!S.played[String(id)] || seenList().indexOf(String(id)) >= 0; }
+
+  /* ── 음성(교통정보 안내방송 톤) ─────────────────────────────────────── */
+  var utter = null;
+  function speak(text) {
+    if (!text || muted() || !soundOn()) return;
+    try {
+      if (!window.speechSynthesis) return;
+      try { window.speechSynthesis.cancel(); } catch (e0) {}
+      var u = new SpeechSynthesisUtterance(String(text));
+      u.lang = 'ko-KR';
+      u.rate = 0.94;
+      u.pitch = 1;
+      u.volume = 1;
+      try {
+        var vs = window.speechSynthesis.getVoices() || [];
+        for (var i = 0; i < vs.length; i++) {
+          if (/^ko([-_]|$)/i.test(vs[i].lang || '')) { u.voice = vs[i]; break; }
+        }
+      } catch (e1) {}
+      utter = u;
+      window.speechSynthesis.speak(u);
+    } catch (e2) {}
+  }
+  function hush() {
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    utter = null;
+  }
+
+  /* ── 화면 만들기 ────────────────────────────────────────────────────── */
+  function build() {
+    if (S.built) return true;
+    var stage = document.querySelector('#rk-gate .gt-stage');
+    var scr = $('gt-scr');
+    if (!stage || !scr) return false;
+    S.built = true;
+
+    var box = document.createElement('div');
+    box.id = 'rk-tv611';
+    box.className = 'rkt';
+    box.hidden = true;
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', '메인 모니터 실시간 TV — 채널 바와 리모컨');
+    var chBtns = LIVE.map(function (c) {
+      return '<button type="button" class="rkt-ch" data-ch="' + c.k + '" aria-label="' + esc(c.t) + ' 생방송">'
+        + '<span class="rkt-ch-dot"></span>' + esc(c.t) + '</button>';
+    }).join('')
+      + '<button type="button" class="rkt-ch" data-ch="movie" aria-label="유튜브 공식 무료영화">'
+      + '<span class="rkt-ch-dot"></span>무료영화</button>'
+      + '<button type="button" class="rkt-ch" data-ch="promo" aria-label="렉카연대 홍보영상">'
+      + '<span class="rkt-ch-dot"></span>홍보영상</button>'
+      + '<button type="button" class="rkt-ch" data-ch="ad" aria-label="렉카연대 광고영상">'
+      + '<span class="rkt-ch-dot"></span>광고영상</button>';
+
+    box.innerHTML =
+      '<div class="rkt-screen">'
+      + '<video id="rkt-v" playsinline preload="metadata" aria-label="대문 TV 영상"></video>'
+      + '<div id="rkt-fr" class="rkt-fr" hidden></div>'
+      + '<div id="rkt-emg" class="rkt-emg" hidden>'
+      + '  <div class="rkt-emg-hd"><span class="rkt-emg-tag">' + SVG.siren + '<b>1순위 긴급 속보</b></span>'
+      + '  <span class="rkt-emg-at" id="rkt-emg-at"></span><span class="rkt-sp"></span>'
+      + '  <button type="button" class="rkt-emg-hold" id="rkt-emg-hold" hidden aria-label="이 속보 내리기 — 다시 자동 재생하지 않습니다">' + SVG.stop + '내리기</button>'
+      + '  </div>'
+      + '  <div class="rkt-emg-body">'
+      + '    <div class="rkt-emg-media" id="rkt-emg-media"><video id="rkt-emg-v" playsinline preload="auto"></video><img id="rkt-emg-i" alt="" hidden></div>'
+      + '    <div class="rkt-emg-tx"><b id="rkt-emg-ttl"></b><span id="rkt-emg-sum"></span><em id="rkt-emg-tags"></em></div>'
+      + '  </div>'
+      + '  <span class="rkt-emg-bar"><i id="rkt-emg-bar"></i></span>'
+      + '</div>'
+      + '</div>'
+      + '<div class="rkt-hd">'
+      + '<span class="rkt-live"><i></i>LIVE</span>'
+      + '<b id="rkt-now">홍보영상</b><span class="rkt-sp"></span>'
+      + '<button type="button" class="rkt-alt" id="rkt-alt" hidden aria-label="생방송이 안 보이면 그 채널의 최신 뉴스 영상으로">다른 영상</button>'
+      + '<button type="button" class="rkt-ic" id="rkt-snd" aria-pressed="false" aria-label="TV 소리 켜기/끄기">' + SVG.mute + '</button>'
+      + '<button type="button" class="rkt-ic" id="rkt-big" aria-pressed="false" aria-label="TV 크게 보기">' + SVG.big + '</button>'
+      + '<button type="button" class="rkt-ic rkt-x" id="rkt-x" aria-label="TV 끄기 — 대문으로">' + SVG.x + '</button>'
+      + '</div>'
+      + '<div class="rkt-list" id="rkt-list" hidden></div>'
+      + '<div class="rkt-chbar" id="rkt-chbar">'
+      + '<button type="button" class="rkt-nav" id="rkt-prev" aria-label="이전 채널">'
+      + '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.6 5 8 12l6.6 7"/></svg></button>'
+      + '<div class="rkt-chs" id="rkt-chs">' + chBtns + '</div>'
+      + '<button type="button" class="rkt-nav" id="rkt-next" aria-label="다음 채널">'
+      + '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.4 5 16 12l-6.6 7"/></svg></button>'
+      + '</div>'
+      + '</div>';
+
+    stage.appendChild(box);
+
+    /* 하단 3분 속보 자막 — 모니터 아래쪽에 붙는다(TV를 닫아도 남는다) */
+    var tk = document.createElement('div');
+    tk.id = 'rkt-tk';
+    tk.className = 'rkt-tk';
+    tk.hidden = true;
+    tk.setAttribute('role', 'status');
+    tk.setAttribute('aria-live', 'polite');
+    tk.innerHTML = '<span class="rkt-tk-badge">' + SVG.siren + '속보</span>'
+      + '<span class="rkt-tk-vp"><span class="rkt-tk-tx" id="rkt-tk-tx"></span></span>'
+      + '<b class="rkt-tk-clock" id="rkt-tk-clock">3:00</b>';
+    stage.appendChild(tk);
+
+    bind();
+    loadBoard();
+    return true;
+  }
+
+  function bind() {
+    var scr = $('gt-scr');
+    if (scr && !scr.__rktClick) {
+      scr.__rktClick = 1;
+      scr.addEventListener('click', function (ev) {
+        var tg = ev.target;
+        if (tg && tg.closest && (tg.closest('#rk-tv611') || tg.closest('#rkt-tk'))) return;
+        if (tg && tg.closest && tg.closest('#gt-brief')) return;
+        if (tg && tg.closest && tg.closest('#gt-snd')) return;
+        if (briefOn()) return;   /* 브리핑 확인이 끝난 뒤에 TV 가 열린다 */
+        if (S.open) return;
+        open('promo');
+      }, false);
+    }
+    var x = $('rkt-x'); if (x) x.addEventListener('click', function (ev) { ev.preventDefault(); close(); });
+    var bg = $('rkt-big'); if (bg) bg.addEventListener('click', function (ev) { ev.preventDefault(); toggleBig(); });
+    var sd = $('rkt-snd'); if (sd) sd.addEventListener('click', function (ev) { ev.preventDefault(); toggleSnd(); });
+    var pv = $('rkt-prev'); if (pv) pv.addEventListener('click', function (ev) { ev.preventDefault(); step(-1); });
+    var nx = $('rkt-next'); if (nx) nx.addEventListener('click', function (ev) { ev.preventDefault(); step(1); });
+    var chs = $('rkt-chs');
+    if (chs) {
+      chs.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('.rkt-ch') : null;
+        if (!b) return;
+        ev.preventDefault();
+        play(b.getAttribute('data-ch'));
+      });
+    }
+    var alt = $('rkt-alt');
+    if (alt) alt.addEventListener('click', function (ev) { ev.preventDefault(); altList(); });
+    var hold = $('rkt-emg-hold');
+    if (hold) hold.addEventListener('click', function (ev) { ev.preventDefault(); holdLive(); });
+    var ev = $('rkt-emg-v');
+    if (ev) ev.addEventListener('ended', function () { finishPreempt('ended'); });
+    var v = $('rkt-v');
+    if (v) v.addEventListener('ended', function () { nextPromo(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && S.open && !S.preempting) close();
+    }, true);
+  }
+
+  /* ── 영상 순환 보드(관리자 저장값) ─────────────────────────────────── */
+  function loadBoard() {
+    try {
+      fetch(RK + '/api/vid/board?_=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || !j.ok || !j.board || !Array.isArray(j.board.items)) return;
+          var on = j.board.items.filter(function (it) { return it && it.on !== 0 && it.src; });
+          if (!on.length) return;
+          S.board = j.board;
+          S.promoList = on.map(function (it) { return { src: it.src, title: it.title || it.src.split('/').pop() }; });
+          if (S.open && (S.ch === 'promo' || S.ch === 'ad')) play(S.ch, true);
+        })['catch'](function () {});
+    } catch (e) {}
+  }
+
+  /* ── 재생 ───────────────────────────────────────────────────────────── */
+  function setNow(t) { var n = $('rkt-now'); if (n) n.textContent = t; }
+  function chipOn(k) {
+    var chs = $('rkt-chs');
+    if (!chs) return;
+    [].slice.call(chs.querySelectorAll('.rkt-ch')).forEach(function (b) {
+      var on = b.getAttribute('data-ch') === k;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function showVideo(src) {
+    var fr = $('rkt-fr'), v = $('rkt-v');
+    if (fr) { fr.hidden = true; fr.innerHTML = ''; }
+    if (!v) return;
+    v.hidden = false;
+    if (v.getAttribute('src') !== src) v.setAttribute('src', src);
+    try {
+      v.muted = muted() || !soundOn();
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+  function showFrame(src) {
+    var fr = $('rkt-fr'), v = $('rkt-v');
+    if (v) { try { v.pause(); } catch (e0) {} v.hidden = true; v.removeAttribute('src'); }
+    if (!fr) return;
+    fr.hidden = false;
+    fr.innerHTML = '<iframe src="' + esc(src) + '" title="대문 TV 생방송" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="eager"></iframe>';
+  }
+  function ytLiveUrl(ch) {
+    return YT + 'live_stream?channel=' + encodeURIComponent(ch) + '&autoplay=1&playsinline=1&rel=0&modestbranding=1';
+  }
+
+  function play(k, quiet) {
+    if (!S.built) build();
+    if (S.preempting) return false;
+    S.ch = k;
+    chipOn(k);
+    var lm = $('rkt-list');
+    if (lm) { lm.hidden = true; lm.innerHTML = ''; }
+    var ab0 = $('rkt-alt');
+    if (ab0) ab0.hidden = true;
+    if (k === 'promo' || k === 'ad') {
+      var list = (k === 'ad' ? PROMO_DEFAULT.slice(0, 4) : S.promoList);
+      if (!list.length) list = PROMO_DEFAULT;
+      S.promoListNow = list;
+      S.promoIx = Math.max(0, Math.min(list.length - 1, quiet ? S.promoIx : 0));
+      var it = list[S.promoIx];
+      showVideo(it.src);
+      setNow((k === 'ad' ? '광고 · ' : '홍보 · ') + it.title);
+      return true;
+    }
+    if (k === 'movie') {
+      setNow('유튜브 공식 무료영화');
+      movieList();
+      return true;
+    }
+    for (var i = 0; i < LIVE.length; i++) {
+      if (LIVE[i].k === k) {
+        S.liveName = LIVE[i].t;
+        setNow(LIVE[i].t + ' 생방송');
+        showFrame(ytLiveUrl(LIVE[i].ch));
+        var ab = $('rkt-alt');
+        if (ab) ab.hidden = false;
+        return true;
+      }
+    }
+    return false;
+  }
+  function step(dir) {
+    var order = ['ytn', 'yonhap', 'kbs', 'movie', 'promo', 'ad'];
+    var i = order.indexOf(S.ch);
+    if (i < 0) i = 0;
+    i = (i + dir + order.length) % order.length;
+    play(order[i]);
+  }
+  function nextPromo() {
+    var list = S.promoListNow || S.promoList;
+    if (!list || !list.length) return;
+    var k = (S.ch === 'ad') ? 'ad' : 'promo';
+    S.promoIx = (S.promoIx + 1) % list.length;
+    play(k, true);
+  }
+
+  /* ── 유튜브 공식 무료영화 — 앱 안 카드 목록 → 임베드 재생 ─────────────── */
+  function movieList() { return searchList('유튜브 공식 무료영화 · 영상', '영화 풀영화 무료'); }
+  function altList() {
+    var nm = S.liveName || '뉴스';
+    return searchList(nm + ' 최신 뉴스', nm + ' 뉴스 생방송');
+  }
+  function searchList(head, q0) {
+    var lm = $('rkt-list');
+    if (!lm) return;
+    lm.hidden = false;
+    lm.innerHTML = '<div class="rkt-lm-h">' + esc(head) + '</div>'
+      + '<div class="rkt-lm-msg" id="rkt-lm-msg">찾는 중…</div>';
+    var msg = $('rkt-lm-msg');
+    try {
+      fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/yt-search?q=' + encodeURIComponent(q0) + '&n=8', { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var items = (j && j.ok && Array.isArray(j.items)) ? j.items : [];
+          if (!items.length) { if (msg) msg.textContent = '지금은 무료영화 목록을 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; return; }
+          S.ytList = items;
+          lm.innerHTML = '<div class="rkt-lm-h">' + esc(head) + '</div>'
+            + items.map(function (it, ix) {
+              return '<button type="button" class="rkt-lm-i" data-ix="' + ix + '" aria-label="' + esc(it.title || '영상') + ' 재생">'
+                + (it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" loading="lazy">' : '<span class="rkt-lm-ph"></span>')
+                + '<span class="rkt-lm-t"><b>' + esc(it.title || '영상') + '</b><em>' + esc(it.channel || it.ch || '') + '</em></span></button>';
+            }).join('');
+          [].slice.call(lm.querySelectorAll('.rkt-lm-i')).forEach(function (b) {
+            b.addEventListener('click', function (ev) {
+              ev.preventDefault();
+              var it2 = S.ytList[parseInt(this.getAttribute('data-ix'), 10)];
+              if (!it2) return;
+              lm.hidden = true;
+              setNow(it2.title || '무료영화');
+              showFrame(YT + encodeURIComponent(it2.id) + '?autoplay=1&playsinline=1&rel=0&modestbranding=1');
+            });
+          });
+        })['catch'](function () { if (msg) msg.textContent = '목록을 받지 못했습니다.'; });
+    } catch (e) { if (msg) msg.textContent = '목록을 받지 못했습니다.'; }
+  }
+
+  /* ── 열기 / 닫기 / 크게 / 소리 ─────────────────────────────────────── */
+  function open(k) {
+    if (!S.built || !build()) return false;
+    if (briefOn()) return false;
+    var box = $('rk-tv611');
+    if (!box) return false;
+    if (S.open) { if (k) play(k); return true; }
+    S.open = true;
+    box.hidden = false;
+    void box.offsetWidth;
+    box.classList.add('on');
+    var g = gate();
+    if (g) g.classList.add('rk-tv-on');
+    try { var v = $('gt-vid'); if (v) v.pause(); } catch (e) {}
+    hush();
+    play(k || S.ch || 'promo');
+    startPoll();
+    return true;
+  }
+  function close() {
+    if (!S.built) return false;
+    var box = $('rk-tv611');
+    if (S.preempting) { /* 속보 재생 중이면 닫지 않는다 — 끝나면 저절로 돌아온다 */ return false; }
+    S.open = false;
+    if (box) { box.hidden = true; box.classList.remove('on', 'big'); }
+    S.big = false;
+    var g = gate();
+    if (g) g.classList.remove('rk-tv-on');
+    var fr = $('rkt-fr'); if (fr) { fr.hidden = true; fr.innerHTML = ''; }
+    var v = $('rkt-v'); if (v) { try { v.pause(); } catch (e) {} }
+    hush();
+    if (!gateOpen()) stopPoll();   /* 대문이 떠 있으면 1순위 감시는 계속한다 */
+    /* 대문 홍보영상 다시 재생 */
+    try {
+      var gv = $('gt-vid');
+      if (gv && gateOpen()) {
+        try { gv.muted = muted() || !soundOn(); } catch (e2) {}
+        var p = gv.play(); if (p && p.catch) p.catch(function () {});
+      }
+    } catch (e3) {}
+    return true;
+  }
+  function toggleBig() {
+    if (!S.built) return;
+    S.big = !S.big;
+    var box = $('rk-tv611'), b = $('rkt-big');
+    if (box) box.classList.toggle('big', S.big);
+    if (b) b.setAttribute('aria-pressed', S.big ? 'true' : 'false');
+    try { document.documentElement.classList.toggle('rk-tv-big', S.big); } catch (e) {}
+  }
+  function toggleSnd() {
+    var on = !(muted() || !soundOn());
+    try { if (typeof window.rk607SetMuted === 'function') window.rk607SetMuted(on); } catch (e) {}
+    try { localStorage.setItem('rk_gate_snd_v604', on ? '0' : '1'); } catch (e2) {}
+    try { var v = $('rkt-v'); if (v) v.muted = on; } catch (e3) {}
+    try { var e = $('rkt-emg-v'); if (e) e.muted = on; } catch (e4) {}
+    if (on) hush();
+    paintSnd(!on);
+    try { if (typeof window.setToast === 'function') window.setToast(on ? 'TV 소리를 껐습니다.' : 'TV 소리를 켰습니다.'); } catch (e5) {}
+  }
+  function paintSnd(on) {
+    var b = $('rkt-snd');
+    if (!b) return;
+    b.classList.toggle('on', !!on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', on ? 'TV 소리 끄기' : 'TV 소리 켜기');
+    b.innerHTML = on ? SVG.snd : SVG.mute;
+  }
+
+  /* ── 1순위 감시 ─────────────────────────────────────────────────────── */
+  function startPoll() {
+    if (S.pollTimer) return;   /* 대문이 떠 있는 동안은 계속 감시한다(TV 를 닫아도) */
+    pollLive();
+    S.pollTimer = setInterval(pollLive, POLL_MS);
+    S.noticeTimer = setInterval(pollNotice, NOTICE_MS);
+  }
+  function stopPoll() {
+    if (S.pollTimer) { clearInterval(S.pollTimer); S.pollTimer = 0; }
+    if (S.noticeTimer) { clearInterval(S.noticeTimer); S.noticeTimer = 0; }
+  }
+  /* 오래된 속보(30분 지난 것)로 앱을 열 때마다 TV 가 끊기지 않게 — 관제에는 그대로 남는다 */
+  function tooOld(it) {
+    var at = String((it && it.at) || '');
+    var m = at.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+    if (!m) return false;
+    try {
+      var t = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 9, +m[5], +m[6]);   /* KST → UTC */
+      return (Date.now() - t) > 1800000;
+    } catch (e) { return false; }
+  }
+
+  function pollLive() {
+    if (!gateOpen()) return;
+    if (S.preempting) return;
+    try {
+      fetch(RK + '/api/report/live?_=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var it = j && j.ok ? j.item : null;
+          if (!it || !it.id) return;
+          if (hasSeen(it.id)) return;
+          if (tooOld(it)) { markSeen(it.id); return; }
+          preempt(it);
+        })['catch'](function () {});
+    } catch (e) {}
+  }
+  function pollNotice() {
+    if (!gateOpen() || S.preempting) return;
+    try {
+      fetch(RK + '/api/notice/feed?_=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var items = (j && j.ok && Array.isArray(j.items)) ? j.items : [];
+          for (var i = 0; i < items.length; i++) {
+            var n = items[i];
+            if (!n || !n.id || !n.urgent) continue;
+            if (hasSeen('urg-' + n.id)) continue;
+            preempt({ id: 'urg-' + n.id, kind: 'notice', title: n.title, place: '', memo: '',
+              summary: String(n.body || '').slice(0, 200), at: n.at || '', urgentNotice: 1 });
+            return;
+          }
+        })['catch'](function () {});
+    } catch (e) {}
+  }
+
+  /* ── 끼어들기 → 재생 → 복귀 + 3분 자막 ─────────────────────────────── */
+  function preempt(item) {
+    if (!build()) return false;
+    if (!item || !item.id) return false;
+    if (S.preempting) return false;
+    /* 이전 화면 기억(원래 보던 채널 · 열려 있었는지) */
+    S.prev = { open: S.open, ch: S.ch, big: S.big, promoIx: S.promoIx, wasVideo: true };
+    if (!S.open) open('promo');
+    if (!S.open) return false;   /* 대문 밖이면 자막만 남기지 않는다 */
+    S.preempting = true;
+    S.curItem = item;
+    hush();
+    /* 재생 중이던 화면 즉시 정지 */
+    try { var v0 = $('rkt-v'); if (v0) v0.pause(); } catch (e0) {}
+    try { var fr0 = $('rkt-fr'); if (fr0) { fr0.hidden = true; fr0.innerHTML = ''; } } catch (e1) {}
+
+    var box = $('rkt-emg');
+    if (!box) return false;
+    box.hidden = false;
+    var ttl = $('rkt-emg-ttl'), sum = $('rkt-emg-sum'), tags = $('rkt-emg-tags'), at = $('rkt-emg-at');
+    if (ttl) ttl.textContent = item.title || (item.place ? item.place + ' 사고 제보' : '긴급 속보');
+    if (sum) sum.textContent = item.summary || item.memo || '';
+    if (tags) tags.textContent = (item.tags || []).slice(0, 4).join(' · ');
+    if (at) at.textContent = (item.at || '') + (item.place ? ' · ' + item.place : '');
+    var hold = $('rkt-emg-hold');
+    if (hold) hold.hidden = !isAdmin();
+    chipOn('');
+    setNow('긴급 속보 1순위');
+    var bar = $('rkt-emg-bar');
+    if (bar) { bar.style.transition = 'none'; bar.style.width = '0%'; }
+
+    var media = $('rkt-emg-media'), ev = $('rkt-emg-v'), ei = $('rkt-emg-i');
+    if (media) media.classList.remove('has-media');
+    if (ev) { try { ev.pause(); ev.removeAttribute('src'); ev.hidden = false; } catch (e2) {} }
+    if (ei) { ei.hidden = true; ei.removeAttribute('src'); }
+
+    var done = function (why) { finishPreempt(why || 'played'); };
+    var canPlay = false;
+    var startClock = function (ms) {
+      clearTimeout(S.emgTimer);
+      if (bar) {
+        void bar.offsetWidth;
+        bar.style.transition = 'width ' + Math.round(ms / 1000) + 's linear';
+        bar.style.width = '100%';
+      }
+      S.emgTimer = setTimeout(function () { done('timer'); }, ms);
+    };
+    var useMedia = function (m) {
+      if (!m || !m.ok) return false;
+      var src = m.media || '';
+      if (!src) {
+        /* 사진 썸네일만 있으면 그것을 크게 보여 준다 */
+        if (m.thumb && ei) { ei.src = m.thumb; ei.hidden = false; if (media) media.classList.add('has-media'); return 'thumb'; }
+        return false;
+      }
+      if (/^data:video\//i.test(src) && ev) {
+        ev.src = src;
+        ev.hidden = false;
+        try { ev.muted = muted() || !soundOn(); } catch (e3) {}
+        try { var p = ev.play(); if (p && p.catch) p.catch(function () {}); } catch (e4) {}
+        if (media) media.classList.add('has-media');
+        startClock(45000);            /* 영상이 끝나지 않아도 45초 뒤 복귀 */
+        return 'video';
+      }
+      if (/^data:image\//i.test(src) && ei) {
+        ei.src = src;
+        ei.hidden = false;
+        if (media) media.classList.add('has-media');
+        startClock(12000);
+        return 'photo';
+      }
+      return false;
+    };
+
+    var announce = '긴급 속보입니다. ';
+    if (item.place) announce += item.place + ' 부근. ';
+    announce += (item.summary || item.memo || item.title || '') + ' 지나가는 차량은 서행하시기 바랍니다.';
+    speak(announce);
+
+    if (item.urgentNotice) {
+      markSeen(item.id);
+      startClock(15000);
+      return true;
+    }
+    /* 제보 본문(영상·사진)은 그때 한 번만 받아 온다 */
+    try {
+      fetch(RK + '/api/report/media?id=' + encodeURIComponent(item.id) + '&_=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (m) {
+          canPlay = !!useMedia(m);
+          if (!canPlay) startClock(15000);   /* 본문이 없으면 요약 카드를 15초 */
+          markSeen(item.id);
+        })['catch'](function () { startClock(15000); markSeen(item.id); });
+    } catch (e5) { startClock(15000); markSeen(item.id); }
+    /* 영상이 이미 다 재생됐거나 시작 못 하면 타이머가 복귀시킨다 */
+    return true;
+  }
+
+  function finishPreempt(why) {
+    if (!S.preempting) return;
+    clearTimeout(S.emgTimer);
+    S.emgTimer = 0;
+    S.preempting = false;
+    var box = $('rkt-emg');
+    if (box) box.hidden = true;
+    try { var vv = $('rkt-v'); if (vv) vv.style.visibility = ''; } catch (eVis) {}
+    var ev = $('rkt-emg-v'); if (ev) { try { ev.pause(); } catch (e0) {} ev.removeAttribute('src'); }
+    var ei = $('rkt-emg-i'); if (ei) { ei.hidden = true; ei.removeAttribute('src'); }
+    var item = S.curItem || null;
+    var back = S.prev || { open: true, ch: 'promo' };
+    S.prev = null;
+    /* 원래 보던 화면으로 자동 복귀 */
+    if (back.open === false) {
+      /* TV 를 열기 전(모니터 홍보영상) 상태였다면 TV 를 닫고 홍보영상 재생 */
+      S.open = false;
+      var b2 = $('rk-tv611'); if (b2) { b2.hidden = true; b2.classList.remove('on', 'big'); }
+      S.big = false;
+      var g = gate(); if (g) g.classList.remove('rk-tv-on');
+      try {
+        var gv = $('gt-vid');
+        if (gv) { try { gv.muted = muted() || !soundOn(); } catch (e1) {} var p = gv.play(); if (p && p.catch) p.catch(function () {}); }
+      } catch (e2) {}
+      if (!gateOpen()) stopPoll();
+    } else {
+      play(back.ch || 'promo', true);
+    }
+    /* 3분 속보 자막 시작 */
+    if (item) startTicker(item);
+  }
+  window.__rkTV611Cur = function () { return S.curItem; };
+
+  /* ── 3분 하단 속보 자막(교통정보 안내방송 톤) ───────────────────────── */
+  function tickerText(it) {
+    var p = it.place || '';
+    var s = it.summary || it.memo || '';
+    s = String(s).replace(/\s+/g, ' ').trim();
+    var head = '[긴급속보] ' + (p ? p + ' · ' : '') + (s || it.title || '사고 제보');
+    return head + '  ·  지나가는 차량은 속도를 줄이고 안전거리를 확보하세요. 갓길 정차 차량과 2차 사고에 주의하시기 바랍니다.   ';
+  }
+  function startTicker(it) {
+    var tk = $('rkt-tk'), tx = $('rkt-tk-tx'), clk = $('rkt-tk-clock');
+    if (!tk || !tx) return;
+    S.curItem = it;
+    var text = tickerText(it);
+    tx.textContent = text + text;   /* 끊김 없이 이어지게 두 번 */
+    var dur = Math.max(18, Math.min(70, Math.round(text.length / 8)));
+    tx.style.animationDuration = dur + 's';
+    tk.hidden = false;
+    tk.classList.remove('on');
+    void tk.offsetWidth;
+    tk.classList.add('on');
+    S.tickUntil = Date.now() + TICK_MS;
+    if (clk) clk.textContent = '3:00';
+    if (S.tickTimer) clearInterval(S.tickTimer);
+    S.tickTimer = setInterval(function () {
+      var left = Math.max(0, S.tickUntil - Date.now());
+      if (clk) {
+        var m = Math.floor(left / 60000), sec = Math.floor((left % 60000) / 1000);
+        clk.textContent = m + ':' + (sec < 10 ? '0' : '') + sec;
+      }
+      if (left <= 0) stopTicker();
+    }, 1000);
+    speak('교통정보 안내 말씀드립니다. ' + (it.place ? it.place + ' 부근에서 ' : '')
+      + (String(it.summary || it.memo || '사고 제보가 접수되었습니다.').replace(/^교통정보 안내 말씀드립니다\.\s*/, ''))
+      + ' 지나가는 차량은 속도를 줄이고 안전거리를 확보하시기 바랍니다.');
+  }
+  function stopTicker() {
+    if (S.tickTimer) { clearInterval(S.tickTimer); S.tickTimer = 0; }
+    S.tickUntil = 0;
+    var tk = $('rkt-tk');
+    if (tk) { tk.classList.remove('on'); tk.hidden = true; }
+  }
+
+  /* ── 관리자 [내리기] ───────────────────────────────────────────────── */
+  function holdLive() {
+    if (!isAdmin()) return false;
+    var it = S.curItem || null;
+    var id = it && it.id && String(it.id).indexOf('urg-') !== 0 ? it.id : '';
+    if (!id) { finishPreempt('hold'); stopTicker(); return true; }
+    try {
+      fetch(RK + '/api/report/hold', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: adminKey(), id: id, hold: 1 })
+      }).then(function (r) { return r.json(); })
+        .then(function (j) {
+          try { if (typeof window.setToast === 'function') window.setToast(j && j.ok ? '이 속보를 내렸습니다. 다시 자동 재생하지 않습니다.' : '내리지 못했습니다. 관리자 키를 확인해 주세요.'); } catch (e0) {}
+        })['catch'](function () {});
+    } catch (e) {}
+    finishPreempt('hold');
+    stopTicker();
+    return true;
+  }
+
+  /* ── 밖에 내주는 손잡이 ────────────────────────────────────────────── */
+  window.rkTV611 = {
+    open: open, close: close, play: play, state: function () {
+      return {
+        open: S.open, big: S.big, ch: S.ch, preempting: S.preempting,
+        tickLeft: S.tickUntil ? Math.max(0, Math.round((S.tickUntil - Date.now()) / 1000)) : 0,
+        ticker: !!($('rkt-tk') && !$('rkt-tk').hidden),
+        now: ($('rkt-now') || {}).textContent || '',
+        promoN: (S.promoList || []).length
+      };
+    },
+    preempt: preempt, finish: finishPreempt, tick: startTicker, stopTicker: stopTicker,
+    board: function () { return S.board; }
+  };
+
+  /* ── 대문이 떠 있는 동안 1순위 감시(브리핑 확인 뒤부터) ───────────────── */
+  function watchGate() {
+    var g = gate();
+    if (!g) {
+      if (S.bootTries++ < 80) setTimeout(watchGate, 150);
+      return;
+    }
+    if (g.__rktObs) return;
+    g.__rktObs = 1;
+    try {
+      new MutationObserver(function () {
+        if (g.hidden) { stopPoll(); if (S.open) close(); stopTicker(); }
+        else {
+          build();
+          setTimeout(function () {
+            if (!gateOpen() || briefOn()) return;
+            if (!S.pollTimer) startPoll();
+          }, 2600);   /* 브리핑(약 2.4초 뒤 시작)과 겹치지 않게 */
+        }
+      }).observe(g, { attributes: true, attributeFilter: ['hidden'] });
+    } catch (e) {}
+    if (!g.hidden) setTimeout(function () { build(); if (!briefOn()) startPoll(); }, 1200);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(watchGate, 0); });
+  else setTimeout(watchGate, 0);
+})();
