@@ -97502,14 +97502,14 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     var c = cardVal();
     if (!c.name && !c.mobile) { toast('이름이나 휴대폰을 먼저 적어 주세요.'); return; }
     var txt = vcard(c);
-    var blob = new Blob(['\ufeff' + txt], { type: 'text/vcard;charset=utf-8' });
+    var blob = new Blob([txt], { type: 'text/vcard;charset=utf-8' });
     var fn = (c.name || '명함') + '.vcf';
     /* 폰이 공유를 지원하면 연락처 앱으로 바로 넘긴다 */
     try {
       var file = new File([blob], fn, { type: 'text/vcard' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         navigator.share({ files: [file], title: fn }).then(function () {
-          limitNotice('폰 주소록 보안 정책', '공유한 명함 파일을 눌러 [저장]', { action: '' });
+          limitNotice('폰 주소록 보안 정책', '공유한 명함 파일을 눌러 저장', { action: '' });
         }, function () { cardDownload(blob, fn); });
         return;
       }
@@ -97524,7 +97524,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
       document.body.appendChild(a); a.click();
       setTimeout(function () { try { URL.revokeObjectURL(url); a.remove(); } catch (e0) {} }, 4000);
     } catch (e1) { toast('연락처 파일을 만들지 못했습니다.'); return; }
-    limitNotice('폰 주소록 보안 정책', '다운로드된 ' + fn + ' 파일을 눌러 [저장]', { action: '' });
+    limitNotice('폰 주소록 보안 정책', '다운로드된 ' + fn + ' 파일을 눌러 저장', { action: '' });
   }
   function cardBookAdd() {
     var c = cardVal();
@@ -97572,14 +97572,14 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
           cardListPaint(false);
           return;
         }
-        var blob = new Blob(['\ufeff' + vcard(c)], { type: 'text/vcard;charset=utf-8' });
+        var blob = new Blob([vcard(c)], { type: 'text/vcard;charset=utf-8' });
         try {
           var url = URL.createObjectURL(blob);
           var a2 = document.createElement('a');
           a2.href = url; a2.download = (c.name || '명함') + '.vcf';
           a2.style.display = 'none'; document.body.appendChild(a2); a2.click();
           setTimeout(function () { try { URL.revokeObjectURL(url); a2.remove(); } catch (e3) {} }, 4000);
-          limitNotice('폰 주소록 보안 정책', '내려받은 명함 파일을 눌러 [저장]', { action: '' });
+          limitNotice('폰 주소록 보안 정책', '내려받은 명함 파일을 눌러 저장', { action: '' });
         } catch (e4) { toast('연락처 파일을 만들지 못했습니다.'); }
       });
     });
