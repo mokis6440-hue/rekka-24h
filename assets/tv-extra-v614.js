@@ -12,7 +12,6 @@
   var AI = 'https://rekka-ai-proxy.mokis6440.workers.dev';
   var CHANNEL_ID = 'UCwPx1RBFwzeQbdFEMNn_jIQ';      /* 렉카연대 (전국네트워크) 서비스 */
   var UPLOADS = 'UU' + CHANNEL_ID.slice(2);            /* 업로드 재생목록 = UC → UU */
-  var YT_KEY = 'AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8';   /* 유튜브 공개 웹 키(검색 임베드용 아님) */
 
   /* v614 — 테마 라디오 5종 (모두 실제 재생 확인한 주소만 넣는다) */
   var THEMES = [

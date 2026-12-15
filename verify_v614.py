@@ -139,7 +139,7 @@ if __name__ == "__main__":
     if mode == "local":
         srv, target = serve()
     else:
-        target = "https://rekka24h.kr/rekka-24h/"
+        target = "https://rekka24h.kr/rekka-24h/?v=614live"
     only = sys.argv[2] if len(sys.argv) > 2 else "all"
     VIEWS = {"mo393": (393, 852, True), "pc1280": (1280, 800, False), "tv1920": (1920, 1080, False)}
     keys = list(VIEWS) if only == "all" else [k for k in only.split(",") if k in VIEWS]
