@@ -99037,8 +99037,14 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
             o.connect(g); g.connect(ac.destination);
             o.start(t0 + n[1]); o.stop(t0 + n[1] + 1.1);
           });
-          setTimeout(function () { try { ac.close(); } catch (e) {} }, 2800);
-        } catch (e) { try { ac.close(); } catch (e2) {} }
+          setTimeout(function () {
+            try {
+              if (ac.state !== 'closed') { var pr = ac.close(); if (pr && pr.catch) pr.catch(function () {}); }
+            } catch (e) {}
+          }, 2800);
+        } catch (e) {
+          try { if (ac.state !== 'closed') { var pr2 = ac.close(); if (pr2 && pr2.catch) pr2.catch(function () {}); } } catch (e2) {}
+        }
       };
       if (ac.state === 'suspended') {
         /* 자동재생 정책에 막히면 — 재생 가능해지는 첫 터치 순간에만(6초 안) 울린다 */
