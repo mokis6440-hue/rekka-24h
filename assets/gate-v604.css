@@ -768,3 +768,35 @@ body.rk-gate-on { overflow: hidden !important; }
   .gt-btn { font-size: 9.5px; min-height: 46px; }
   .gt-slogan span { font-size: 11.5px; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v605 — 사장님 지시(실기기 393×851 스크린샷): "밑으로 화면 2개는 더 들어갈 판.
+   구조적 방법 없을까? 내 말이 4개를 크게."
+   · 원인: .gt-ch-scr 이 aspect-ratio 16/9 로 높이가 고정돼 있어, 세로가 긴 폰에서는
+     4채널 그리드 아래에 하늘색 빈 여백이 크게 남았다.
+   · 고침: 모바일(≤859px)에서 .gt-body 를 flex 세로 흐름으로 바꿔 남은 세로 공간을
+     .gt-wall → .gt-pages → .gt-page(2행) → .gt-ch 가 모두 height:100% 로 나눠 갖는다.
+     카드의 고정 16:9 비율은 풀고 영상·그림은 object-fit: cover 로 꽉 채운다.
+     아주 작은 화면에서도 찌그러지지 않게 카드 스크린 min-height 110px 안전장치.
+   넓은 화면(≥860px, PC·태블릿)은 지금의 2단 그리드 그대로 둔다.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 859px) {
+  .gt-body { display: flex; flex-direction: column; gap: 7px; min-height: 0; }
+  .gt-top { flex: 0 0 auto; }
+  .gt-wall { flex: 1 1 auto; min-height: 0; }
+  .gt-pages { flex: 1 1 auto; min-height: 0; align-items: stretch; }
+  /* height:100% 는 flex 로 늘어난 .gt-pages 높이에 물려 계산되지 않아(auto 로 떨어짐)
+     교차축 stretch 로 페이지를 통째로 채우고, 그 안의 2행을 똑같이 나눈다. */
+  .gt-page {
+    height: auto;
+    align-self: stretch;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    align-content: stretch;
+  }
+  .gt-ch { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .gt-ch-scr { flex: 1 1 auto; aspect-ratio: auto; height: 100%; min-height: 110px; }
+  .gt-ch-scr video, .gt-ch-scr img { object-fit: cover; }
+  /* 제목·설명은 카드가 커져도 읽기 좋은 크기로 조금 키운다 */
+  .gt-ch-tx { padding: 20px 8px 6px; }
+  .gt-ch-tx b { font-size: 12px; }
+}

@@ -1,7 +1,18 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<!-- 렉카연대 24시 고객 앱 — v604 (2026-12-15)
+<!-- 렉카연대 24시 고객 앱 — v605 (2026-12-15)
+     · (v605) 목인수 님 지시 4건 —
+       — [실시간 모드] 4984 관리자 전용: OpenAI Realtime 초고속 음성(assets/rekki-realtime.js)을 연결하고,
+         관리자 키(4984)로 열렸을 때만 음성 창 머리줄에 [실시간 모드] 토글이 붙는다. 일반 손님은 토글이
+         만들어지지 않아 분당 요금이 나가지 않는다(기존 저비용 음성/텍스트 모드는 그대로).
+       — 관리자 16번째 칸 [홍보·도메인]: 홍보·제휴처 25곳(업체명·성격·연락처/URL·비용·현재 상태)과
+         rekka24h.kr 도메인 현황(호스팅케이알·가비아 조회 중)을 앱 안에서 바로 본다. 기존 15칸 배치는 그대로.
+       — 이용안내 [메뉴 안내 영상 20편] 탭: 20개 메뉴 카드를 터치하면 assets/guide-videos/01~20.mp4 가
+         그 자리에서 재생된다([글로 읽기]는 기존 글 설명 탭으로 연결). 기존 글 설명 탭은 그대로 유지.
+       — 대문 4채널 카드 세로 꽉 채우기(assets/gate-v604.css): 16:9 고정 높이를 풀고 남은 세로 공간을
+         4카드가 나눠 가져 하단 바 바로 위까지 큼직하게 찬다(작은 화면 min-height 110px 안전장치).
+       — 서비스워커 캐시 rekka-24h-v605.
      · (v604) 목인수 님 승인 "이제 손님맞을 대문", "완전 신세계로 가자" — 신세계 대문 전면 개편:
        — 대문(assets/gate-v604.js·css): 상단 3D 레키 환영 무대(숨쉬는 대기 · 김 나는 모드 · 낮/노을/밤 · 비·눈(보닛 눈·경광등·전조등) · 인사 자막·음성 바 · 네온 슬로건 "미래를 보다, 미래에 산다! 손안의 플랫폼 렉카연대 레키와 함께").
        — 대문 TV는 v16b 최종 홍보영상(박진감 BGM·성우 내레이션·책장 자막, 1분 39초)을 무음 자동 루프 + [박진감 사운드 켜기] 한 번 터치에 소리.
@@ -16829,6 +16840,120 @@
 <noscript><style>body.booting #rk-boot-veil { display: none !important; }</style></noscript>
 <link rel="stylesheet" href="assets/gate-v604.css">
 <script src="assets/gate-v604.js" defer></script>
+<!-- v605 — OpenAI Realtime 초고속 실시간 음성(4984 관리자 전용). 이 파일은 스스로 아무것도 켜지 않는다:
+     4984 로 열렸을 때만 [실시간 모드] 토글이 음성 창 머리줄에 붙는다(아래 v605 스크립트). -->
+<script src="assets/rekki-realtime.js" defer></script>
+<style id="rk-v605-css">
+  /* ══ v605 ① 관리자(4984) [홍보·도메인] 현황판 — 업체명·성격·연락처·비용·상태 ══ */
+  .admp-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .admp-top { padding: 10px 11px 9px; border: 1.5px solid #7dd3fc; border-radius: 13px;
+    background-image: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%); }
+  .admp-top h4 { margin: 0 0 6px; font-size: 12.5px; font-weight: 900; color: #0c4a6e; letter-spacing: -.3px;
+    display: flex; align-items: center; gap: 4px; }
+  .admp-kv { display: flex; gap: 6px; margin: 2px 0 0; font-size: 11.3px; font-weight: 800; line-height: 1.45;
+    color: #075985; word-break: keep-all; }
+  .admp-kv > b { flex: 0 0 62px; font-weight: 900; color: #0369a1; }
+  .admp-kv > span { flex: 1 1 auto; min-width: 0; }
+  .admp-kv .warn { color: #b45309; }
+  .admp-sum { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .admp-sum span { padding: 3px 8px; border-radius: 999px; border: 1px solid #bae6fd; background-color: #fff;
+    font-size: 10.5px; font-weight: 900; color: #0369a1; }
+  .admp-sum span.free { border-color: #86efac; background-image: linear-gradient(#f0fdf4, #dcfce7); color: #15803d; }
+  .admp-sum span.paid { border-color: #fda4af; background-image: linear-gradient(#fff1f2, #ffe4e6); color: #be123c; }
+  .admp-sum span.unknown { border-color: #cbd5e1; background-image: linear-gradient(#f8fafc, #f1f5f9); color: #475569; }
+  .admp-g { display: flex; align-items: center; gap: 5px; margin: 7px 0 1px; font-size: 11.5px; font-weight: 900;
+    letter-spacing: -.3px; color: #0f172a; }
+  .admp-g em { font-style: normal; font-size: 10.3px; font-weight: 800; color: #64748b; }
+  .admp-c { padding: 8px 10px 7px; border: 1.2px solid #e2e8f0; border-radius: 11px; background-color: #fff; }
+  .admp-c.top { border-color: #86efac; background-image: linear-gradient(180deg, #f7fef9 0%, #fff 72%); }
+  .admp-c.paid { border-color: #fecdd3; }
+  .admp-c.unknown { border-color: #e2e8f0; background-image: linear-gradient(180deg, #fbfcfd 0%, #fff 72%); }
+  .admp-h { display: flex; align-items: center; gap: 5px; }
+  .admp-n { flex: 0 0 auto; min-width: 17px; height: 16px; padding: 0 3px; border-radius: 5px;
+    background-image: linear-gradient(#e0f2fe, #bae6fd); color: #0369a1; font-size: 9.6px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center; }
+  .admp-h > b { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 900; color: #0f172a; letter-spacing: -.3px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .admp-bd { flex: 0 0 auto; padding: 2px 6px; border-radius: 999px; font-size: 9.5px; font-weight: 900; border: 1px solid; }
+  .admp-bd.free { border-color: #86efac; background-image: linear-gradient(#f0fdf4, #dcfce7); color: #15803d; }
+  .admp-bd.paid { border-color: #fda4af; background-image: linear-gradient(#fff1f2, #ffe4e6); color: #be123c; }
+  .admp-bd.unknown { border-color: #cbd5e1; background-image: linear-gradient(#f8fafc, #f1f5f9); color: #475569; }
+  .admp-s { margin: 3px 0 0; font-size: 10.8px; font-weight: 700; line-height: 1.45; color: #475569; word-break: keep-all; }
+  .admp-s b { font-weight: 900; color: #334155; }
+  .admp-l { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .admp-l a, .admp-l span { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; padding: 3px 7px;
+    border: 1px solid #bfdbfe; border-radius: 999px; background-color: #fff; color: #1d4ed8;
+    font-size: 10.2px; font-weight: 900; text-decoration: none; letter-spacing: -.2px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .admp-l a:active { transform: translateY(1px); }
+  .admp-l span.tel { border-color: #c7d2fe; color: #4338ca; }
+  .admp-l span.note { border-style: dashed; color: #64748b; }
+  .admp-st { margin: 5px 0 0; font-size: 10.2px; font-weight: 900; color: #92400e; }
+  .admp-st::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%;
+    background-color: #f59e0b; vertical-align: 1px; }
+  .admp-st.done { color: #047857; }
+  .admp-st.done::before { background-color: #10b981; }
+  .admp-note { padding: 8px 10px; border: 1px solid #fde68a; border-radius: 11px;
+    background-image: linear-gradient(#fffbeb, #fef3c7); font-size: 10.6px; font-weight: 800; line-height: 1.5;
+    color: #92400e; word-break: keep-all; }
+  .admp-note b { color: #b45309; }
+  /* ══ v605 ② 이용안내 메뉴별 안내 영상 20편 ══ */
+  .gdv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  @media (max-width: 360px) { .gdv-grid { grid-template-columns: 1fr; } }
+  .gdv-card { display: block; width: 100%; padding: 0; overflow: hidden; text-align: left; cursor: pointer;
+    border: 1.2px solid #dbeafe; border-radius: 12px; background-color: #fff; font-family: inherit; }
+  .gdv-card:active { transform: translateY(1px); }
+  .gdv-th { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; background-color: #0f172a; }
+  .gdv-th img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .gdv-th .gdv-no { position: absolute; left: 5px; top: 5px; min-width: 18px; height: 16px; padding: 0 4px;
+    border-radius: 5px; background-color: rgba(15, 23, 42, .72); color: #fff; font-size: 9.6px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center; }
+  .gdv-th .gdv-play { position: absolute; right: 5px; bottom: 5px; width: 22px; height: 22px; border-radius: 50%;
+    background-color: rgba(255, 255, 255, .92); color: #0369a1; display: flex; align-items: center; justify-content: center; }
+  .gdv-tt { display: block; padding: 6px 7px 7px; }
+  .gdv-tt b { display: block; font-size: 11.4px; font-weight: 900; color: #0f172a; letter-spacing: -.3px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gdv-tt span { display: block; margin-top: 2px; font-size: 9.8px; font-weight: 700; color: #64748b;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gdv-lock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background-color: rgba(15, 23, 42, .55); color: #fff; font-size: 9.6px; font-weight: 900; gap: 3px; }
+  #guide-sheet .gd-vid { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center;
+    justify-content: center; padding: 12px; background-image: linear-gradient(rgba(6, 23, 42, .84), rgba(6, 23, 42, .84)); }
+  #guide-sheet .gd-vid[hidden] { display: none; }
+  .gd-vid-card { width: 100%; max-width: 420px; padding: 10px 10px 8px; border-radius: 16px; background-color: #fff;
+    box-shadow: 0 18px 40px rgba(2, 8, 23, .48); }
+  .gd-vid-h { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+  .gd-vid-h .n { flex: 0 0 auto; min-width: 20px; height: 19px; padding: 0 4px; border-radius: 6px;
+    background-image: linear-gradient(#0ea5e9, #0369a1); color: #fff; font-size: 10.5px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center; }
+  .gd-vid-h b { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 900; color: #0c4a6e; letter-spacing: -.4px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gd-vid-h button { flex: 0 0 auto; width: 30px; height: 30px; border: 1px solid #bae6fd; border-radius: 50%;
+    background-color: #f0f9ff; color: #0c4a6e; cursor: pointer; display: inline-flex; align-items: center;
+    justify-content: center; font-size: 15px; font-weight: 900; line-height: 1; }
+  #guide-sheet .gd-vid video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 11px;
+    background-color: #000; object-fit: contain; }
+  .gd-vid-tags { margin: 7px 0 0; font-size: 11px; font-weight: 800; line-height: 1.5; color: #0369a1;
+    word-break: keep-all; }
+  .gd-vid-acts { display: flex; gap: 6px; margin-top: 8px; }
+  .gd-vid-acts button { flex: 1 1 0; padding: 9px 6px; border: none; border-radius: 10px; cursor: pointer;
+    font-family: inherit; font-size: 11.6px; font-weight: 900; letter-spacing: -.3px; }
+  .gd-vid-acts .read { border: 1px solid #bfdbfe; background-color: #eff6ff; color: #1d4ed8; }
+  .gd-vid-acts .go { background-image: linear-gradient(#0ea5e9, #0369a1); color: #fff; }
+  /* ══ v605 ③ [실시간 모드] 토글 — 머리줄 한 줄을 지키는 콤팩트 알약 ══ */
+  #rk-vs .vs-head #rk-rt-toggle { flex: 0 0 auto; width: auto; min-width: 0; height: 34px; padding: 0 9px 0 8px;
+    gap: 4px; border-radius: 999px; font-family: inherit; font-size: 10.8px; font-weight: 900;
+    letter-spacing: -.4px; white-space: nowrap; }
+  #rk-vs .vs-head #rk-rt-toggle svg { flex: 0 0 auto; width: 13px; height: 13px; }
+  #rk-vs .vs-head #rk-rt-toggle .rk-rt-dot { margin-right: 0; }
+  /* 관리자는 머리줄에 토글이 한 칸 더 붙는다 → 기상 칩은 아이콘+화살표만 남겨
+     글자가 "기상.." 처럼 잘리지도, 다른 버튼이 밀리지도 않게 한다(누르면 예보 창은 그대로 열린다) */
+  body.rk-rt-admin #rk-vs .vs-head .vs-wx-chip { padding: 0 7px 0 8px; gap: 3px; }
+  body.rk-rt-admin #rk-vs .vs-head .vs-wx-chip .vs-wx-tx { display: none; }
+  @media (max-width: 390px) {
+    #rk-vs .vs-head #rk-rt-toggle { font-size: 10px; padding: 0 7px 0 6px; height: 32px; }
+  }
+</style>
 </head>
 <body class="booting tv-mode">
 <div id="rk-boot-veil" role="presentation" aria-hidden="true" style="position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;z-index:2147483200;background:#fff6f8"><img class="rk-boot-logo" src="assets/logo-boot.png" width="112" height="112" alt="" decoding="async"><span class="rk-boot-wait" aria-hidden="true"><i></i><i></i><i></i></span></div>
@@ -20071,6 +20196,8 @@
       <button type="button" class="cr-tab" id="gd-t-settle" role="tab" aria-selected="false" onclick="guideTab('settle')" style="line-height:1.15;padding-top:6px;padding-bottom:6px;background:#fff7ed;border-color:#fdba74;color:#c2410c;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 정산·사진연동<br><span style="font-size:10px;font-weight:600;opacity:.85;">자동알림·ERP·계좌</span></button>
       <button type="button" class="cr-tab" id="gd-t-foreign" role="tab" aria-selected="false" onclick="guideTab('foreign')" style="grid-column:2/4;line-height:1.15;padding-top:6px;padding-bottom:6px;background:#e0f2fe;border-color:#38bdf8;color:#075985;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 외국인 통역<br><span style="font-size:10px;font-weight:600;opacity:.85;">5개국어 양방향 · 번역 상담방</span></button>
       <button type="button" class="cr-tab" id="gd-t-all" role="tab" aria-selected="false" onclick="guideTab('all')" style="grid-column:1/-1;background:#eff6ff;border-color:#93c5fd;color:#1e40af;"> 전체 사용법 · 품목별 (검색 · 터치 시 바로 실행)</button>
+      <!-- v605 — 20개 메뉴 건별 안내 영상(카드를 터치하면 그 메뉴 영상 재생). 글 설명 탭은 위에 그대로 있다 -->
+      <button type="button" class="cr-tab" id="gd-t-video" role="tab" aria-selected="false" onclick="guideTab('video')" style="grid-column:1/-1;background:#ecfeff;border-color:#67e8f9;color:#0e7490;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-film"/></svg> 메뉴 안내 영상 20편 (터치 재생)</button>
     </div>
 
 <div id="gd-p-tv" class="gd-pane" hidden style="display:flex;flex-direction:column;gap:9px;font-size:13px;line-height:1.58;color:#1e293b;">
@@ -20530,6 +20657,31 @@
       <div id="gd-all-list" style="display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow-y:auto;padding-right:2px;"></div>
       <button type="button" class="gd-act warn" onclick="guideToFeedback();" style="width:100%;justify-content:center;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 불편사항·개선사항은 피드백해 주세요 — 개선문의 보내기</button>
     </div>
+    <!-- v605 — 20개 메뉴 건별 안내 영상: 카드를 터치하면 assets/guide-videos/01~20.mp4 가 그 자리에서 재생된다 -->
+    <div id="gd-p-video" class="gd-pane" hidden style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
+      <div style="padding:10px 11px;border-radius:12px;background:#ecfeff;border:1px solid #a5f3fc;">
+        <b style="font-size:13px;color:#0e7490;display:block;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-film"/></svg> 메뉴별 안내 영상 20편 — 카드를 터치하면 바로 재생</b>
+        <span style="font-size:11.4px;font-weight:800;color:#155e75;line-height:1.5;word-break:keep-all;">영상은 소리 없는 짧은 화면이고, 영상 창의 <b>[글로 읽기]</b>를 누르면 그 메뉴의 글 설명으로 바로 넘어갑니다. 글 설명 탭(설치·시작 / 음성대화 / 전화·검색 / 카메라·사진 / 요금·비용 / 고객·출동자 / 정산·사진연동 / 외국인 통역 / 전체 사용법)은 그대로 있습니다.</span>
+      </div>
+      <div class="gdv-grid" id="gdv-grid"></div>
+      <p style="margin:0;font-size:10.8px;font-weight:700;color:#64748b;">영상 20편은 대문(손안의 TV) 20채널과 같은 순서입니다. 20번 라이드청구·정산은 관리자 4984 전용입니다.</p>
+    </div>
+  </div>
+  <!-- v605 — 메뉴 안내 영상 재생기(이용안내 창 위에 한 겹). 영상은 누를 때만 불러온다 -->
+  <div class="gd-vid" id="gd-vid" role="dialog" aria-modal="true" aria-labelledby="gd-vid-tt" hidden onclick="if (event.target === this) gdVidClose()">
+    <div class="gd-vid-card" role="document">
+      <div class="gd-vid-h">
+        <span class="n" id="gd-vid-no">01</span>
+        <b id="gd-vid-tt">메뉴 안내 영상</b>
+        <button type="button" onclick="gdVidClose()" aria-label="안내 영상 닫기"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
+      </div>
+      <video id="gd-vid-v" playsinline controls loop preload="metadata" aria-label="메뉴 안내 영상"></video>
+      <p class="gd-vid-tags" id="gd-vid-tags"></p>
+      <div class="gd-vid-acts">
+        <button type="button" class="read" onclick="gdVidRead()">글로 읽기</button>
+        <button type="button" class="go" id="gd-vid-run" onclick="gdVidRun()">바로 실행</button>
+      </div>
+    </div>
   </div>
 </div>
 <script>
@@ -20827,7 +20979,7 @@ function guideOpenForeign(act) {
 }
 try { window.guideOpenForeign = guideOpenForeign; } catch (eGW) {}
 function guideTab(id) {
-  var tabs = ['tv', 'install', 'talk', 'call', 'photo', 'fee', 'role', 'settle', 'foreign', 'all'];
+  var tabs = ['tv', 'install', 'talk', 'call', 'photo', 'fee', 'role', 'settle', 'foreign', 'all', 'video'];   /* v605 — 메뉴 안내 영상 20편 */
   tabs.forEach(function (k) {
     var b = document.getElementById('gd-t-' + k);
     var p = document.getElementById('gd-p-' + k);
@@ -20836,6 +20988,16 @@ function guideTab(id) {
     if (p) { p.hidden = !on; p.style.display = on ? 'flex' : 'none'; }
   });
   if (id === 'all') rkGuideRender((document.getElementById('gd-q') || {}).value || '');
+  /* v605 — 영상 탭을 열면 20개 카드를 한 번만 만든다 */
+  if (id === 'video') {
+    try { gdvBuild(); } catch (eVid) {}
+    /* 탭 줄 아래에 판이 있어 화면 밖이다 — 고른 즉시 영상 20편이 보이게 카드를 내린다 */
+    try {
+      var pv = document.getElementById('gd-p-video');
+      var card = pv && pv.closest ? pv.closest('.rg-card') : null;
+      if (card) setTimeout(function () { try { card.scrollTop = Math.max(0, pv.offsetTop - 10); } catch (e0) {} }, 40);
+    } catch (eV2) {}
+  }
 }
 /* ══ v491 — 각 주요 시트 하단 고정 안내: '불편사항·개선사항은 피드백해 주세요' ══ */
 function rkSheetToFeedback() {
@@ -21814,6 +21976,8 @@ function bfgFeedback() {
         <button type="button" class="cr-tab" id="adm-t-inv" onclick="admTab('inv')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-receipt"/></svg>라이드청구</button>
         <!-- v599(#88040·#88052) — 15번째 칸 : 주차별 청구표 · 회원결재 · 서류함을 바로 연다 -->
         <button type="button" class="cr-tab" id="adm-t-bill" onclick="admTab('bill')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>청구·견적</button>
+        <!-- v605 — 16번째 칸 : 홍보·도메인 현황판(업체 25곳 · rekka24h.kr). 기존 15칸 배치는 그대로 두고 뒤에 한 칸만 더한다(4×4 정렬) -->
+        <button type="button" class="cr-tab" id="adm-t-promo" onclick="admTab('promo')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg>홍보·도메인</button>
       </div>
       <div id="adm-list" style="display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;padding-bottom:6px;"></div>
       <button type="button" class="adm-logout" onclick="admLogout()" style="margin-top:8px;width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>잠그기 (키 지우기)</button>
@@ -58111,7 +58275,8 @@ function admTab(which) {
     return false;
   }
   admState.tab = which || 'tip';
-  var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle', 'mng', 'pact', 'sys', 'ads', 'vip', 'agt', 'ntc', 'inv', 'bill'];   /* v583 — 약정서 · 공지 / v595 — 라이드·쿠팡 청구·견적서 / v599 — 청구·견적 */
+  /* v605 — 16번째 칸 [홍보·도메인] 추가(홍보·제휴처 25곳 + rekka24h.kr 현황) */
+  var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle', 'mng', 'pact', 'sys', 'ads', 'vip', 'agt', 'ntc', 'inv', 'bill', 'promo'];   /* v583 — 약정서 · 공지 / v595 — 라이드·쿠팡 청구·견적서 / v599 — 청구·견적 / v605 — 홍보·도메인 */
   for (var i = 0; i < ts.length; i++) {
     var b = custE('adm-t-' + ts[i]);
     if (b) b.classList.toggle('on', ts[i] === admState.tab);
@@ -59467,6 +59632,182 @@ try {
 } catch (eBoot) {}
 try { window.rkSubFoldAll = rkSubFoldAll; window.rkSubFoldApply = rkSubFoldApply; window.rkSubFoldSet = rkSubFoldSet; } catch (eW) {}
 
+/* ══════════════════════════════════════════════════════════════════════════
+   v605 — 관리자(4984) [홍보·도메인] 현황판
+   사장님 지시: "관리자 페이지에 등록해놔. 업체 어딘지 내용도 난 모르니까."
+   · 근거: work/app-promo-outreach-2026-12-15.md (2026-12-15 공개 페이지에서 확인 · 발송 0건)
+   · 업체 25곳 : 업체명 · 성격 · 연락처/URL · 비용(무료/유료/미확인) · 현재 상태
+   · 도메인 : rekka24h.kr 선택 · 호스팅케이알/가비아 견적 확인 중 (결제는 사장님 승인 뒤)
+   · 이 화면은 관리자 키(4984)를 넣어야만 보인다 — 손님·기사 화면에는 없다.
+   ══════════════════════════════════════════════════════════════════════════ */
+var RK_PROMO_DOMAIN = [
+  ['정한 도메인', 'rekka24h.kr'],
+  ['지금 상태', '가격·결제 방식 조회 중 (호스팅케이알 · 가비아) — 결제는 사장님 승인 뒤'],
+  ['비용', '아직 확정 전 — 두 등록기관 견적 확인 중'],
+  ['연결할 곳', '24시 앱 https://mokis6440-hue.github.io/rekka-24h/ (GitHub Pages)'],
+  ['연결 뒤 할 일', '네이버 서치어드바이저 · 구글 서치콘솔 · Play 스토어 딥링크 등록']
+];
+/* g = 묶음 번호 · cost = free/paid/unknown · top = Top 5 */
+var RK_PROMO_GROUPS = [
+  ['무료 언론 Top 5', '보도자료 무료 · 기사화되면 포털 뉴스 검색에 남는다'],
+  ['언론 창구 (무료)', '보도자료·기사제보 접수처'],
+  ['앱 설치 경로 (무료)', '정식 출시 뒤 바로 등록'],
+  ['업계·플랫폼 제휴 (무료)', '단체 공지 · 데이터 제휴'],
+  ['비용·조건 확인 필요', '유료 2곳 · 미확인 1곳 — 권하지 않음'],
+  ['정부 지원사업 (무료)', '공고 감시 · 비용 0원']
+];
+var RK_PROMO = [
+  { n: 1, g: 0, top: 1, name: '물류신문', kind: '물류·화물 전문 언론', cost: 'free', st: '정식 출시 뒤 발송 대기 — 초안 완성',
+    point: '화물차 기사·물류사가 직접 읽는 매체 — 표준요금·관제·도로 CCTV',
+    links: [['mail', 'news@klnews.co.kr'], ['tel', '02-749-5445'], ['url', 'https://www.klnews.co.kr/com/jb.html', '기사제보 폼']] },
+  { n: 2, g: 0, top: 1, name: '상용차신문', kind: '트럭·특장차 전문 언론', cost: 'free', st: '정식 출시 뒤 발송 대기 — 초안 완성',
+    point: '특장차 독자 — 차종·적재물 사진 판독이 바로 소재',
+    links: [['mail', 'news@cvinfo.com'], ['tel', '02-462-1930'], ['url', 'https://www.cvinfo.com/com/jb.html', '기사제보 폼']] },
+  { n: 3, g: 0, top: 1, name: '벤처스퀘어', kind: '스타트업 전문 미디어', cost: 'free', st: '정식 출시 뒤 발송 대기 — 초안 완성',
+    point: '비개발 소상공인이 만든 AI 앱 서사 · 보도자료 무상 게재 원칙',
+    links: [['mail', 'editor@venturesquare.net'], ['tel', '1877-6503'], ['url', 'https://www.venturesquare.net/got-a-tip/', '보도자료 접수']] },
+  { n: 4, g: 0, top: 1, name: '플래텀', kind: '스타트업 전문 미디어', cost: 'free', st: '정식 출시 뒤 발송 대기 — 초안 완성',
+    point: '스타트업 동향 코너 · 서비스 출시 소식',
+    links: [['mail', 'editor@platum.kr'], ['tel', '070-4060-1117'], ['url', 'https://platum.kr/press_release', '접수 안내']] },
+  { n: 5, g: 0, top: 1, name: '테크M', kind: 'IT·테크 전문 미디어', cost: 'free', st: '정식 출시 뒤 발송 대기 — 초안 완성',
+    point: '음성·비전·CCTV를 한 웹앱에 얹은 구조 설명이 통하는 곳',
+    links: [['mail', 'press@techm.kr'], ['tel', '070-4513-1460'], ['url', 'https://www.techm.kr/com/jb.html', '기사제보']] },
+  { n: 6, g: 1, name: '아웃스탠딩', kind: 'IT·스타트업 미디어', cost: 'free', st: '발송 대기',
+    point: '창업자 서사 · 보도자료 게재 상품은 한시 1만 원',
+    links: [['mail', 'press@outstanding.kr'], ['tel', '1600-2895'], ['url', 'https://outstanding.kr/press', '보도자료']] },
+  { n: 7, g: 1, name: '지디넷코리아', kind: '종합 IT 언론', cost: 'free', st: '발송 대기',
+    point: '모빌리티·AI 기술 기사',
+    links: [['tel', '02-330-0100'], ['mail', 'ccbbjj@zdnet.co.kr'], ['note', '디지털플랫폼부']] },
+  { n: 8, g: 1, name: '전자신문 기업성장지원센터', kind: '중소기업 보도자료 창구', cost: 'free', st: '발송 대기',
+    point: '소상공인 AI 활용 사례',
+    links: [['mail', 'etnewsceo@etnewsceo.co.kr'], ['tel', '02-6969-8951']] },
+  { n: 9, g: 1, name: '아이뉴스24', kind: '종합 IT 언론', cost: 'free', st: '발송 대기',
+    point: '앱·서비스 소개',
+    links: [['mail', 'contents@inews24.com'], ['tel', '02-3347-114']] },
+  { n: 10, g: 1, name: '바이라인네트워크', kind: 'IT 전문 미디어', cost: 'free', st: '발송 대기',
+    point: '기술·개발 관점',
+    links: [['mail', 'byline@byline.network'], ['tel', '02-761-1928']] },
+  { n: 11, g: 1, name: '오토타임즈', kind: '자동차 전문지', cost: 'free', st: '발송 대기',
+    point: '렉카·구난·화물차 산업 뉴스',
+    links: [['mail', 'autotimes@autotimes.co.kr'], ['tel', '02-3143-6511']] },
+  { n: 12, g: 1, name: '한국건설교통신문', kind: '건설·교통·물류 인터넷신문', cost: 'free', st: '발송 대기',
+    point: '교통·물류면',
+    links: [['mail', 'lch9876@hanmail.net'], ['tel', '02-518-0180']] },
+  { n: 13, g: 1, name: '국토교통신문', kind: '국토·교통 전문 인터넷신문', cost: 'free', st: '발송 대기',
+    point: '국토부 표준요금·구난 제도',
+    links: [['url', 'https://www.itbs1.co.kr/com/jb.html', '기사제보 폼'], ['tel', '02-863-1358']] },
+  { n: 14, g: 2, name: '디스콰이엇', kind: '메이커·제품 커뮤니티', cost: 'free', st: '출시 뒤 제품 등록 대기',
+    point: '본인이 만든 제품만 등록 → 검토 → 승인 · 업보트·댓글로 노출',
+    links: [['url', 'https://disquiet.io/products', '제품 등록']] },
+  { n: 15, g: 2, name: '원스토어', kind: '국내 앱 마켓 (ONEconsole)', cost: 'free', st: '출시 뒤 등록 대기',
+    point: '등록비 0원 · 등록하면 네이버 검색에도 반영',
+    links: [['url', 'https://onestore-dev.gitbook.io/dev/docs/apps/register-app', '등록 안내']] },
+  { n: 16, g: 2, name: '갤럭시 스토어', kind: '삼성 앱 마켓 (Seller Portal)', cost: 'free', st: '출시 뒤 등록 대기',
+    point: '가입비·연회비 0원 · 판매 시 20% 배분(구독 15%)',
+    links: [['url', 'https://seller.samsungapps.com', 'Seller Portal'], ['url', 'https://developer.samsung.com/galaxy-store/faq.html', 'FAQ']] },
+  { n: 17, g: 2, name: '당근 비즈프로필', kind: '동네 생활 플랫폼', cost: 'free', st: '비장소형으로 개설 대기',
+    point: '비장소형으로 전국 출장 서비스 등록 · 소식·쿠폰·채팅 무료',
+    links: [['url', 'https://business.daangn.com/business-profile/about', '안내']] },
+  { n: 18, g: 3, name: '티맵모빌리티', kind: '내비·모빌리티 플랫폼', cost: 'free', st: '제휴 제안서 발송 대기',
+    point: '교통·CCTV·위치 데이터 제휴 — 계약 조건은 별도',
+    links: [['mail', 'apidata.biz@sk.com'], ['url', 'https://tmapapi.tmapmobility.com/partnership.html', '제휴문의']] },
+  { n: 19, g: 3, name: '화물연합회', kind: '전국개인중대형화물자동차운송사업연합회', cost: 'free', st: '회원 안내 요청 대기',
+    point: '16개 시·도협회 · 8만여 사업자 — 단체 공지로 무료 입점 안내',
+    links: [['mail', 'pta0214@hanmail.net'], ['tel', '02-587-0214']] },
+  { n: 20, g: 3, name: '한국구난협회', kind: '구난·렉카 업계 단체', cost: 'free', st: '협회 소식·회원사 홍보 요청 대기',
+    point: '사장님이 이사로 계신 단체 — 접근이 가장 자연스러움',
+    links: [['tel', '1577-9546'], ['tel', '010-2046-9546']] },
+  { n: 21, g: 4, name: '앱스토리', kind: '앱 소개 미디어', cost: 'unknown', st: '후순위 — 비용 미확인',
+    point: '기사·콘텐츠 제작이 유상인지 공개된 안내가 없음 (제안서 PDF 필요)',
+    links: [['mail', 'help@appstory.co.kr'], ['url', 'https://ssl.appstory.co.kr/System/html/popwin/proposal_guide.php', '제휴 문의']] },
+  { n: 22, g: 4, name: '뉴스와이어', kind: '보도자료 배포 대행', cost: 'paid', st: '권하지 않음 — 유료',
+    point: '베이직 7만 7천 원(부가세 포함) · 스타트업 무료 쿠폰은 법인 조건이라 개인사업자 부적격',
+    links: [['url', 'https://www.newswire.co.kr', '요금 안내']] },
+  { n: 23, g: 4, name: '보배드림', kind: '자동차 커뮤니티·중고차', cost: 'paid', st: '비권장 — 유료',
+    point: '협력업체 광고 월 500만 원 이상 권고 · 게시판 상업글은 삭제·이용제한',
+    links: [['mail', 'ad@bobaedream.co.kr'], ['tel', '070-4272-0114']] },
+  { n: 24, g: 5, name: '소상공인 지원사업', kind: '정부 무료 지원 (판판대로)', cost: 'free', st: '다음 공고 감시 중',
+    point: '포털 광고·콘텐츠 제작 지원 · 6차 콘텐츠 제작 12/23 마감',
+    links: [['url', 'https://www.bizinfo.go.kr', '공고 보기'], ['tel', '1899-0309']] },
+  { n: 25, g: 5, name: '카카오 톡톡박사·카카오맵·PlayMCP', kind: '플랫폼 입점', cost: 'free', st: '별도 조사 완료',
+    point: '카카오 채널·지도·MCP 입점 — 기존 조사에 정리됨',
+    links: [['note', 'work/toktok-baksa-guide.md 참조']] }
+];
+var RK_PROMO_COST_TX = { free: '무료', paid: '유료', unknown: '미확인' };
+function admPromoEsc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function admPromoLinkHtml(l) {
+  var kind = l[0], val = l[1];
+  if (kind === 'mail') return '<a href="mailto:' + admPromoEsc(val) + '"><svg class="rk-ico" width="10" height="10" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>' + admPromoEsc(val) + '</a>';
+  if (kind === 'tel') return '<a href="tel:' + admPromoEsc(String(val).replace(/[^0-9]/g, '')) + '"><svg class="rk-ico" width="10" height="10" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>' + admPromoEsc(val) + '</a>';
+  if (kind === 'url') return '<a href="' + admPromoEsc(val) + '" target="_blank" rel="noopener"><svg class="rk-ico" width="10" height="10" aria-hidden="true" focusable="false"><use href="#i-link"/></svg>' + admPromoEsc(l[2] || '사이트') + '</a>';
+  return '<span class="note">' + admPromoEsc(val) + '</span>';
+}
+function admPromoCardHtml(it) {
+  var cost = it.cost || 'free';
+  var h = '<div class="admp-c' + (it.top ? ' top' : '') + (cost === 'paid' ? ' paid' : '') + (cost === 'unknown' ? ' unknown' : '') + '">'
+    + '<div class="admp-h"><span class="admp-n">' + (it.n < 10 ? '0' + it.n : it.n) + '</span>'
+    + '<b>' + admPromoEsc(it.name) + '</b>'
+    + '<span class="admp-bd ' + cost + '">' + RK_PROMO_COST_TX[cost] + '</span></div>'
+    + '<p class="admp-s"><b>' + admPromoEsc(it.kind) + '</b> — ' + admPromoEsc(it.point) + '</p>'
+    + '<div class="admp-l">';
+  for (var i = 0; i < (it.links || []).length; i++) h += admPromoLinkHtml(it.links[i]);
+  h += '</div><p class="admp-st' + (/조사 완료/.test(it.st) ? ' done' : '') + '">' + admPromoEsc(it.st) + '</p></div>';
+  return h;
+}
+function admPromoListHtml(q) {
+  var s = String(q || '').trim().toLowerCase();
+  var h = '', shown = 0;
+  for (var g = 0; g < RK_PROMO_GROUPS.length; g++) {
+    var rows = [];
+    for (var i = 0; i < RK_PROMO.length; i++) {
+      var it = RK_PROMO[i];
+      if (it.g !== g) continue;
+      if (s && (it.name + ' ' + it.kind + ' ' + it.point + ' ' + it.st + ' ' + RK_PROMO_COST_TX[it.cost || 'free']).toLowerCase().indexOf(s) < 0) continue;
+      rows.push(it);
+    }
+    if (!rows.length) continue;
+    shown += rows.length;
+    h += '<div class="admp-g">' + admPromoEsc(RK_PROMO_GROUPS[g][0]) + '<em>' + rows.length + '곳 · ' + admPromoEsc(RK_PROMO_GROUPS[g][1]) + '</em></div>';
+    for (var j = 0; j < rows.length; j++) h += admPromoCardHtml(rows[j]);
+  }
+  if (!shown) h = '<div style="padding:16px;text-align:center;color:#64748b;font-weight:800;font-size:12px;">찾는 곳이 없습니다. 다른 낱말로 넣어 보세요. (예: 물류, 무료, 도메인)</div>';
+  return h;
+}
+function admPromoFilter(q) {
+  var box = custE('admp-list');
+  if (box) box.innerHTML = admPromoListHtml(q);
+}
+function admPromoRender(list) {
+  if (!list) return;
+  var free = 0, paid = 0, unk = 0;
+  for (var i = 0; i < RK_PROMO.length; i++) {
+    var c = RK_PROMO[i].cost || 'free';
+    if (c === 'paid') paid++; else if (c === 'unknown') unk++; else free++;
+  }
+  var h = '<div class="admp-wrap"><div class="admp-top">'
+    + '<h4><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 도메인 — rekka24h.kr</h4>';
+  for (var d = 0; d < RK_PROMO_DOMAIN.length; d++) {
+    h += '<p class="admp-kv"><b>' + admPromoEsc(RK_PROMO_DOMAIN[d][0]) + '</b><span>'
+      + admPromoEsc(RK_PROMO_DOMAIN[d][1]).replace(/(https:\/\/[^\s]+)/g, '<span style="word-break:break-all;color:#1d4ed8;">$1</span>')
+      + '</span></p>';
+  }
+  h += '<div class="admp-sum"><span>전체 ' + RK_PROMO.length + '곳</span><span class="free">무료 ' + free + '</span>'
+    + '<span class="paid">유료 ' + paid + '</span><span class="unknown">미확인 ' + unk + '</span></div>'
+    + '</div>'
+    + '<div class="admp-note"><b>발송 전 확인</b> — 앱은 지금 구글플레이 <b>비공개 테스트 3일째</b>입니다(14일을 넘기면 프로덕션 신청, 12월 26일경). 그래서 보도자료에는 “출시” 대신 <b>“웹앱으로 무료 공개, 구글플레이 테스트 진행 중”</b>으로 씁니다. 보도자료 발송·마켓·제휴사 등록은 <b>사장님이 “보내” 하실 때</b> 합니다(2026-12-15 기준 발송 0건). 기사용 사진은 로고 1장 + 앱 화면 캡처 1~2장을 첨부합니다.</div>'
+    + '<div style="display:flex;gap:6px;margin-top:2px;">'
+    + '<input id="admp-q" class="tip-inp" type="search" placeholder="업체·비용 찾기 (예: 물류, 무료, 유료, 제휴)" autocomplete="off" oninput="admPromoFilter(this.value)" style="flex:1 1 auto;font-size:12px;">'
+    + '<button type="button" onclick="(function(){var q=custE(\'admp-q\');if(q){q.value=\'\';}admPromoFilter(\'\');})()" style="flex:0 0 auto;padding:0 11px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;">전체</button>'
+    + '</div>'
+    + '<div id="admp-list" style="display:flex;flex-direction:column;gap:6px;">' + admPromoListHtml('') + '</div>'
+    + '<p class="admp-note" style="background-image:linear-gradient(#f8fafc,#f1f5f9);border-color:#e2e8f0;color:#475569;">원본 조사·보도자료 초안 5편: <b>work/app-promo-outreach-2026-12-15.md</b> — 주소·전화는 2026-12-15 공개 페이지에서 확인한 값입니다. 보내기 전에 매체 페이지에서 한 번 더 확인하세요.</p>'
+    + '</div>';
+  list.innerHTML = h;
+}
+window.admPromoRender = admPromoRender; window.admPromoFilter = admPromoFilter;
+
 function admLoad() {
   var k = admKey(), list = custE('adm-list');
   if (!k || !list) return;
@@ -59505,6 +59846,8 @@ function admLoad() {
     return;
   }
   if (tabNow === 'erp') { try { dspEmbedHost(false); } catch (eErp0) {} admErpRender(list); return; }
+  /* v605 — 16번째 칸 [홍보·도메인] : 업체 25곳 · 도메인 현황판 (사장님 지시 "관리자 페이지에 등록해놔") */
+  if (tabNow === 'promo') { try { dspEmbedHost(false); } catch (ePromo0) {} try { admPromoRender(list); } catch (ePromo1) { list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">홍보·도메인 현황판을 열지 못했습니다.</div>'; } return; }
   if (tabNow === 'obs') { try { admObsStart(list); } catch (eObs0) { list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">전국 관제를 열지 못했습니다.</div>'; } return; }
   if (tabNow === 'settle') { try { dspEmbedHost(false); } catch (eSt0) {} admSettleRender(list); return; }
   if (tabNow === 'mng') { try { dspEmbedHost(false); } catch (eMng0) {} admMngRender(list); return; }
@@ -97843,6 +98186,168 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
   })();
 
   window.addEventListener('load', function () { try { hook(); } catch (e) {} });
+})();
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   v605 — 이용안내(guide) 20개 메뉴 건별 안내 영상 + 4984 관리자 전용 [실시간 모드] 토글
+   ① gdvBuild / gdVidOpen / gdVidRead / gdVidRun : assets/guide-videos/01~20.mp4
+      — 영상은 카드를 누를 때만 불러온다(처음에 20편을 다 받지 않는다)
+      — [글로 읽기]를 누르면 그 메뉴 낱말로 기존 '전체 사용법' 탭을 검색해 보여 준다
+      — 20번(라이드청구·정산)은 관리자 4984 를 넣었을 때만 재생된다
+   ② rkRtAdminSync : 4984 로 열렸을 때만 음성 창 머리줄에 [실시간 모드] 토글을 붙인다
+      — 일반 손님은 토글이 아예 만들어지지 않는다(분당 요금이 나가는 기능이라 원천 차단)
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  /* ── ① 20개 메뉴 안내 영상 (대문 20채널과 같은 순서 · 제목·소제목·세 줄 설명) ── */
+  var GDV = [
+    { no: '01', t: '고속도로 실시간 CCTV', s: '실시간 도로 4분할', tags: '전국 고속도로 4분할 · 가까운 도로부터 바로 · 손가락으로 확대', q: 'CCTV', run: 'rkCctvGuide()' },
+    { no: '02', t: '표준요금 자동 계산', s: '국토부 요금표 자동', tags: '국토부 요금표 그대로 · 거리·톤수·할증 자동 · 계산서까지 한 번에', q: '표준요금', run: 'openCalc()' },
+    { no: '03', t: 'AI 카메라 판독', s: '찍으면 바로 분석', tags: '사진 한 장이면 판독 · 차종·특장·사고 분석 · 현장에서 바로 확인', q: '카메라', run: "rkCamOpen('photo')" },
+    { no: '04', t: '레키 상담', s: '말로 바로 연결', tags: '말로 물으면 바로 · 음성으로 실시간 대화 · 24시간 끊임없이', q: '음성대화', run: 'rkVsOpen()' },
+    { no: '05', t: '내 차 등록', s: '번호판·차종 저장', tags: '등록증만 찍으면 끝 · 차량번호 자동 입력 · 연락처까지 한 번에', q: '내 차 등록', run: 'openCustReg()' },
+    { no: '06', t: '내 차 정보', s: '정비·폐차·보험', tags: '정비·폐차·보험사 · 이력이 한 화면에 · 필요할 때 바로 전송', q: '보험', run: 'openCarShare()' },
+    { no: '07', t: '업체·고객 등록', s: '사진 한 장으로 등록', tags: '사진 한 장 무료 입점 · 전국 검색에 노출 · 홍보 페이지까지', q: '업체 등록', run: 'openPartnerReg()' },
+    { no: '08', t: '업체 검색', s: '네이버처럼 등록업체 먼저', tags: '내 주변 가까운 순 · 렉카·공업사 한눈에 · 눌러서 바로 전화', q: '업체 검색', run: 'rkNowOpen()' },
+    { no: '09', t: '법인·물류 ERS', s: '물류 관제 연동', tags: '회사 코드 하나로 · 기사 전원 관리 · ERP·API 연동', q: 'ERP', run: 'rkErpOpen()' },
+    { no: '10', t: '물류 관제', s: '전국 배차 상황', tags: '전 차량 위치 한 판에 · 운행·대기·완료 표시 · 실시간 GPS 관제', q: '관제', run: 'openFleetMap()' },
+    { no: '11', t: '가족·모임', s: '그룹 채팅 · 위치 공유', tags: '가족 위치 함께 보고 · 단체톡으로 안부 · 도착까지 확인', q: '모임', run: 'rkGrpOpen()' },
+    { no: '12', t: '실시간 위치', s: '주소 · 지도 한 번에', tags: '내 위치 그대로 전송 · 도착 시간 안내 · 내비와 바로 연동', q: '실시간 위치', run: 'openLocTrack()' },
+    { no: '13', t: '만능 문서·동의서', s: '사고·출동 확인서', tags: '표준요금계산서 발행 · 구난동의서 서명 · 현장에서 즉시 완료', q: '동의서', run: "rkDocCenter('check')" },
+    { no: '14', t: '세금계산서', s: '홈택스 준비 · 복사', tags: '홈택스 발행 준비 · 공급가·세액 자동 · 복사 도우미 제공', q: '세금계산서', run: 'rkTaxOpen(null)' },
+    { no: '15', t: '명함 저장', s: '찍어서 연락처로', tags: '명함만 찍으면 · 연락처 자동 정리 · vcf로 저장', q: '명함', run: 'rkCardOpen()' },
+    { no: '16', t: '유튜브·네이버 검색', s: '영상 · 업체 · 정보', tags: '앱에서 그대로 검색 · 견인 현장 영상까지 · 7번 채널 하나로', q: '유튜브', run: 'rkTvOpenYt()' },
+    { no: '17', t: '전화·비상콜', s: '1599-4984 원터치', tags: '1599-4984 바로 · 말로 이름만 불러도 · 비상콜 원터치', q: '전화', run: "location.href='tel:15994984'" },
+    { no: '18', t: '생활·기상 정보', s: '날씨 · 노면 · 안개', tags: '날씨·기온 한눈에 · 미세먼지까지 확인 · 주변 편의시설 안내', q: '날씨', run: '' },
+    { no: '19', t: '이용안내·FAQ', s: '사용법 · 사고제보', tags: '궁금한 것 한 번에 · 말로 물어도 답변 · 쓰는 법 바로 확인', q: '사용법', run: '' },
+    { no: '20', t: '라이드청구·정산', s: '관리자 4984 잠금', tags: '관리자 4984 전용 · 청구·미수·지급 · 정산표 한 장 관리', q: '청구', run: 'rkTvBillOpen()', lock: 1 }
+  ];
+  window.RK_GDV = GDV;
+  var CUR = -1;
+
+  function admOn() { try { return String(localStorage.getItem('rk_admin_key_v1') || '') === '4984'; } catch (e) { return false; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function toast(m) { try { setToast(m); } catch (e) {} }
+
+  function gdvBuild() {
+    var host = document.getElementById('gdv-grid');
+    if (!host || host.getAttribute('data-built') === '1') return;
+    var h = '';
+    for (var i = 0; i < GDV.length; i++) {
+      var it = GDV[i];
+      h += '<button type="button" class="gdv-card" onclick="gdVidOpen(' + i + ')" aria-label="' + esc(it.no) + ' ' + esc(it.t) + ' 안내 영상 재생">'
+        + '<span class="gdv-th"><img src="assets/guide-videos/' + it.no + '.jpg" alt="" loading="lazy" decoding="async" width="960" height="540">'
+        + '<span class="gdv-no">' + esc(it.no) + '</span>'
+        + (it.lock && !admOn() ? '<span class="gdv-lock"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>4984</span>' : '')
+        + '<span class="gdv-play" aria-hidden="true"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-play"/></svg></span>'
+        + '</span>'
+        + '<span class="gdv-tt"><b>' + esc(it.t) + '</b><span>' + esc(it.s) + '</span></span></button>';
+    }
+    host.innerHTML = h;
+    host.setAttribute('data-built', '1');
+  }
+  window.gdvBuild = gdvBuild;
+
+  function gdVidOpen(i) {
+    var it = GDV[i];
+    if (!it) return;
+    if (it.lock && !admOn()) { toast('라이드청구·정산 안내 영상은 관리자 4984 전용입니다.'); return; }
+    CUR = i;
+    var box = document.getElementById('gd-vid');
+    var v = document.getElementById('gd-vid-v');
+    var no = document.getElementById('gd-vid-no'), tt = document.getElementById('gd-vid-tt');
+    var tg = document.getElementById('gd-vid-tags'), run = document.getElementById('gd-vid-run');
+    if (no) no.textContent = it.no;
+    if (tt) tt.textContent = it.t;
+    if (tg) tg.textContent = it.tags;
+    if (run) run.hidden = !it.run;
+    if (box) box.hidden = false;
+    if (v) {
+      try { v.pause(); } catch (e0) {}
+      v.src = 'assets/guide-videos/' + it.no + '.mp4';
+      try { v.load(); } catch (e1) {}
+      try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e2) {}
+    }
+  }
+  function gdVidClose() {
+    var box = document.getElementById('gd-vid');
+    var v = document.getElementById('gd-vid-v');
+    if (v) { try { v.pause(); } catch (e0) {} }
+    if (box) box.hidden = true;
+    if (v) { try { v.removeAttribute('src'); v.load(); } catch (e1) {} }
+    CUR = -1;
+  }
+  /* [글로 읽기] — 그 메뉴 낱말로 기존 '전체 사용법' 탭을 검색해 보여 준다(글 설명 탭은 그대로) */
+  function gdVidRead() {
+    var it = CUR >= 0 ? GDV[CUR] : null;
+    gdVidClose();
+    var q = document.getElementById('gd-q');
+    if (q) q.value = it ? it.q : '';
+    try { guideTab('all'); } catch (e) {}
+  }
+  /* [바로 실행] — 영상을 닫고 그 메뉴 화면을 그 자리에서 연다 */
+  function gdVidRun() {
+    var it = CUR >= 0 ? GDV[CUR] : null;
+    if (!it || !it.run) return;
+    gdVidClose();
+    try { closeGuideSheet(); } catch (e0) {}
+    try { (new Function(it.run))(); } catch (e1) { toast('이 메뉴는 앱 화면에서 열어 주세요.'); }
+  }
+  window.gdVidOpen = gdVidOpen; window.gdVidClose = gdVidClose;
+  window.gdVidRead = gdVidRead; window.gdVidRun = gdVidRun;
+
+  /* 이용안내 창을 닫으면 영상도 같이 멈춘다 */
+  try {
+    var _cgs = window.closeGuideSheet;
+    if (typeof _cgs === 'function' && !_cgs.__v605) {
+      var _w = function () { try { gdVidClose(); } catch (e0) {} return _cgs.apply(this, arguments); };
+      _w.__v605 = 1; window.closeGuideSheet = _w;
+    }
+  } catch (eGs) {}
+
+  /* ── ② 4984 관리자 전용 [실시간 모드] 토글 ─────────────────────────────────
+     4984 로 열렸을 때만 RekkiRealtime.mountToggle() 로 음성 창 머리줄에 붙는다.
+     키를 지우면(잠그기) 토글을 지우고 진행 중이면 바로 끊는다. */
+  function rkRtSync() {
+    var on = admOn();
+    var b = document.getElementById('rk-rt-toggle');
+    try { document.body.classList.toggle('rk-rt-admin', on); } catch (eCls) {}
+    if (on) {
+      if (!b && window.RekkiRealtime && typeof window.RekkiRealtime.mountToggle === 'function') {
+        try { window.RekkiRealtime.mountToggle(); } catch (e0) {}
+      }
+    } else if (b) {
+      try { if (window.RekkiRealtime && window.RekkiRealtime.state && window.RekkiRealtime.state().on) window.RekkiRealtime.stop('admin-lock'); } catch (e1) {}
+      try { if (b.parentNode) b.parentNode.removeChild(b); } catch (e2) {}
+    }
+  }
+  window.rkRtAdminSync = rkRtSync;
+
+  function boot() {
+    try { rkRtSync(); } catch (e0) {}
+    /* 음성 창을 열 때마다 한 번 더 — 방금 4984 를 넣은 경우에도 바로 보이게 */
+    try {
+      var o = window.rkVsOpen;
+      if (typeof o === 'function' && !o.__rkRt605) {
+        var w = function () { try { rkRtSync(); } catch (e1) {} return o.apply(this, arguments); };
+        w.__rkRt605 = 1; window.rkVsOpen = w;
+      }
+    } catch (e2) {}
+    /* 잠그기/관리자 창 열기와 어긋나지 않게 잠금 상태를 1초에 한 번만 살핀다
+       (관리자 창·대문·TV 채널 어느 곳에서 4984 를 넣어도 바로 뜨게) */
+    try {
+      setInterval(function () {
+        var vs = document.getElementById('rk-vs');
+        if (!vs || vs.hidden) return;
+        var has = !!document.getElementById('rk-rt-toggle');
+        if (has !== admOn()) rkRtSync();
+      }, 1000);
+    } catch (e3) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
 </script>
 </body>
