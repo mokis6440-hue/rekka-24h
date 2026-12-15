@@ -54770,6 +54770,12 @@ function rkEmergRun(text) {
   try {
     var _bn611 = String(rkPkSrc || '').replace(/[\s?!.,~]/g, '');
     if (/^(표준요금계산서|표준요금표?|요금계산서|요금표|요금계산)$/.test(_bn611)) { awaiting = ''; rkPanelRun('calc'); return; }
+    /* #97000대 — "고객 관리 페이지 열어(줘)" 는 고객·내차 관리 창을 바로 연다 */
+    if (/^고객관리(페이지|창)?(열어|열어줘|열기|보기|보여줘)?$/.test(_bn611)) {
+      awaiting = '';
+      if (typeof openCustReg === 'function') openCustReg();
+      return;
+    }
     if (/^(명함|명함첩|명함저장|명함등록)$/.test(_bn611)) { awaiting = ''; window.rkCardOpen(); return; }
     if (/^(세금계산서|전자세금계산서|세금계산서발행)$/.test(_bn611)) { awaiting = ''; window.rkTaxOpen(null); return; }
     if (/^(cctv|씨씨티브이|고속도로cctv|실시간cctv)$/i.test(_bn611)) {
