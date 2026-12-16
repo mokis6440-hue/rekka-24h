@@ -56,7 +56,7 @@
     }
   ];
 
-  var S = { loaded: false, items: [], reports: [], live: '', msg: '', busy: 0, previewSrc: '', open: {} };
+  var S = { loaded: false, items: [], reports: [], live: '', msg: '', busy: 0, previewSrc: '', open: {}, archived: 0 };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -95,13 +95,19 @@
 
   /* 서버 보드 + 기본 목록 병합 — 서버에 없는 영상도 목록에 남긴다 */
   function merge(boardItems) {
-    var base = flatDefault(), out = [], seenSrc = {};
+    var base = flatDefault(), out = [], seenSrc = {}, live = {};
+    base.forEach(function (b) { live[b.src] = 1; });
+    var dropped = 0;
     (boardItems || []).forEach(function (b) {
       var it = normItem(b, out.length);
       if (!it.src) return;
+      /* v689(사장님 지시) — 보관함(assets/admin-archive/)으로 옮긴 «지난 판본»은 이 보드에서도 뺀다.
+         서버에 남아 있던 v14·v16b·v17·플레이스토어 v5·레키 시네마틱 등은 관리자 [이전 제작 보관함]에서 본다. */
+      if (it.src.indexOf('assets/') === 0 && !live[it.src]) { dropped++; return; }
       seenSrc[it.src] = 1;
       out.push(it);
     });
+    S.archived = dropped;
     base.forEach(function (b) {
       if (seenSrc[b.src]) return;
       out.push(normItem(b, out.length));
@@ -188,6 +194,7 @@
       + '<div class="rkv-hd"><b>영상 순환 보드</b><span>대문 메인 모니터 TV · 홍보영상 채널이 이 순서로 순환합니다</span>'
       + '<em>' + onN + ' / ' + S.items.length + ' 켜짐</em></div>'
       + '<div class="rkv-msg">' + esc(S.msg || '켜짐/꺼짐 · 순서 · 미리보기로 바로 바꾸고 [저장]을 누르면 모든 폰에 똑같이 적용됩니다.') + '</div>'
+      + (S.archived ? '<div class="rkv-msg" style="background:#f0f9ff;border-color:#bae6fd;color:#0369a1;">지난 판본 ' + S.archived + '개는 <b>이전 제작 보관함</b>으로 옮겼습니다 — [이전 제작 보관함] 탭에서 미리보기·삭제 표시를 합니다. [저장]을 누르면 이 보드에서도 정리됩니다.</div>' : '')
       + '<div class="rkv-pv"><video id="rkv-pv-v" playsinline controls preload="metadata"'
       + (S.previewSrc ? ' src="' + esc(S.previewSrc) + '"' : '') + ' aria-label="영상 미리보기"></video>'
       + '<span class="rkv-pv-n" id="rkv-pv-n">' + esc(S.previewSrc ? S.previewSrc.split('/').pop() : '미리보기를 누르면 여기서 바로 재생됩니다') + '</span></div>'

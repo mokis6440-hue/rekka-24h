@@ -243,6 +243,15 @@ def run(p, vw, vh, dsf, mobile, tag):
       board: (function(){ try{ return document.querySelectorAll('#adm-list .rki, #adm-list [data-src]').length; }catch(e){ return -1; } })()
     })""")
     check(f"[{tag}] 관리자 [영상·속보] 보드 — 오류 없이 열림", vid["err"] == "" and len(vid["txt"]) > 40, [vid["err"], vid["txt"][:60]])
+    vb = pg.evaluate("""()=>{
+      var t = (document.getElementById('adm-list')||{}).textContent || '';
+      var srcs = [];
+      document.querySelectorAll('#adm-list video, #adm-list [data-src]').forEach(function(e){ srcs.push(e.getAttribute('src')||e.getAttribute('data-src')||''); });
+      return { t: t, old: t.indexOf('rekka-promo-allinone-v17') >= 0 || t.indexOf('rekka-promo-allinone-v16b') >= 0,
+               arc: t.indexOf('admin-archive') >= 0, note: t.indexOf('이전 제작 보관함') >= 0,
+               st: (window.rkVidBoardState ? window.rkVidBoardState() : null) };
+    }""")
+    check(f"[{tag}] 영상순환 보드 — 지난 판본은 뺀다(구버전 0건·안내 문구)", (not vb["old"]) and (not vb["arc"]), [vb["old"], vb["arc"], vb["st"]])
     pg.screenshot(path=f"{OUT}/{tag}_08_영상보드.png")
     pg.evaluate("()=>{ try{ if(window.closeAdminSheet) closeAdminSheet(); }catch(e){} try{ rkGoFirstScreen(); }catch(e){} }")
     pg.wait_for_timeout(600)
