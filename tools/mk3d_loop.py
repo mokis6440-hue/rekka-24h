@@ -42,10 +42,9 @@ def main():
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(d, exist_ok=True)
 
-    sh(["ffmpeg", "-y", "-v", "error", "-i", src, os.path.join(raw, "f%04d.png")])
-    n = len(glob.glob(os.path.join(raw, "*.png")))
+    sh(["python3", KEY, src, k1, "--dark", dark])
+    n = len(glob.glob(os.path.join(k1, "*.png")))
     print("frames", n, flush=True)
-    sh(["python3", KEY, raw, k1, "--dark", dark])
     sh(["python3", FLOOR, k1, k2])
 
     # 알파 합집합 bbox

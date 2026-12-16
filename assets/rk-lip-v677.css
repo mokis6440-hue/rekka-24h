@@ -19,7 +19,6 @@ body.vs-open #rk-nudge.on { display: none !important; opacity: 0 !important; vis
 /* v740(사장님 06:44 지시) — 진짜 3D 레키 영상이 흐르는 무대에서는
    입·눈·눈썹·선글라스·크레인·바퀴 같은 2D 오버레이를 걷어 낸다(영상 속 얼굴이 진짜 얼굴). */
 #rk-vs.rk3d .rk-face-fx,
-#rk-vs .vs-face.rk3d-on .rk-face-fx,
 #rk-gate .rkl-gt.rk3d-on .rk-face-fx,
 #rk-gate .gt-rk-box.rk3d-on .rk-face-fx { display: none !important; }
 

@@ -3736,7 +3736,7 @@ body.vs-open #rkm-pill {
 
 /* 못 쓰는 팔(대문처럼 아주 작을 때·뒷팔) 은 필요할 때만 */
 /* 팔 — 영상이 흐르는 무대에서는 영상 속 팔이 진짜 팔이라 2D 팔·그림은 숨긴다 */
-.rk3d-on .rkl-arms, .rk3d-on .rkl-img, #rk-vs.rk3d .rkl-arms, #rk-vs.rk3d img.rkl-img { display: none !important; }
+#rk-vs.rk3d .rkl-arms, #rk-vs.rk3d img.rkl-img, #rk-gate .gt-rk-box.rk3d-on .rkl-arms, #rk-gate .gt-rk-box.rk3d-on img.rkl-img { display: none !important; }
 .rkl-arm[data-off="1"] { display: none; }
 
 /* ── ③ 경광등·전조등 — 기울어도 차체에 붙어 빛난다 ───────────────────────── */

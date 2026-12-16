@@ -77,6 +77,14 @@ pg.evaluate("""()=>{
 }""")
 pg.wait_for_timeout(900)
 shot("3_happy")
+# 공감
+pg.evaluate("""()=>{
+  try{ window.rkVsSub('[ai] 교통사고라니 많이 놀라셨겠어요. 걱정 마세요, 바로 출동하겠습니다.'); }catch(e){}
+  try{ var v=document.getElementById('rk-vs'); v.setAttribute('data-st','answer'); }catch(e){}
+  try{ if(window.rkVsHeroImg) window.rkVsHeroImg('answer'); }catch(e){}
+}""")
+pg.wait_for_timeout(1200)
+shot("3b_empathy")
 # 생각
 pg.evaluate("()=>{var v=document.getElementById('rk-vs');v.setAttribute('data-st','think');try{if(window.rkVsHeroImg)window.rkVsHeroImg('think')}catch(e){}}")
 pg.wait_for_timeout(900)

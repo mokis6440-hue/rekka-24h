@@ -780,10 +780,14 @@
   function videoLive(host) {
     try {
       if (!host) return false;
-      if (host.classList && host.classList.contains('rk3d-on')) return true;
-      var v = host.querySelector('video.vs-hero-3d.on, video.gt-rk-v.is-on');
-      if (v && !v.paused && v.readyState >= 2) return true;
-      return false;
+      var vs = document.getElementById('rk-vs');
+      /* #rk-vs 안쪽(대화방·4채널 칸)은 알파(투명 VP9) 지원을 확인한 rk3d 판일 때만 영상으로 간다
+         — 사파리처럼 알파를 못 그리는 브라우저는 흰배경 영상 대신 2D 그림(폴백)을 계속 본다. */
+      if (vs && (host === vs || (vs.contains && vs.contains(host)))) {
+        return !!(vs.classList.contains('rk3d'));
+      }
+      var v = host.querySelector('video.gt-rk-v.is-on');
+      return !!(v && !v.paused && v.readyState >= 2);
     } catch (e) { return false; }
   }
 
