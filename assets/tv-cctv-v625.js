@@ -242,6 +242,12 @@
     if (ss) ss.textContent = s || '';
     if (ag) ag.hidden = !btn;
     m.hidden = false;
+    /* v711(#106267) — CCTV·위치가 안 될 때도 레키가 원인과 다시 시도할 방법을 말로 알려 준다 */
+    try {
+      if (b && /(못했습니다|받지 못했습니다|없습니다|한도)/.test(b) && window.rkTellProblem) {
+        setTimeout(function () { try { window.rkTellProblem(b + (s ? ' ' + s : '')); } catch (eTP0) {} }, 40);
+      }
+    } catch (eTP1) {}
   }
   function hideMsg() { var m = $('rkc-msg'); if (m) m.hidden = true; }
 

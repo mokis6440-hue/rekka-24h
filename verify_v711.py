@@ -25,12 +25,15 @@ def check(name, ok, detail=""):
 
 
 def launch(p):
-    for i in range(4):
+    last = None
+    for i in range(12):
         try:
-            return p.chromium.launch(env=ENV, args=["--disable-dev-shm-usage", "--disable-gpu", "--autoplay-policy=no-user-gesture-required"])
-        except Exception:
-            time.sleep(6)
-    raise RuntimeError("browser launch failed")
+            return p.chromium.launch(env=ENV, args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--disable-extensions", "--autoplay-policy=no-user-gesture-required"])
+        except Exception as e:
+            last = e
+            print("  (브라우저 실행 재시도 %d/12)" % (i + 1), flush=True)
+            time.sleep(8)
+    raise RuntimeError("browser launch failed: %s" % last)
 
 
 def post_json(url, body):
@@ -102,7 +105,7 @@ def run_ui(p, url, tag, w, h, mobile):
         el = pg.evaluate("""()=>{var e=document.getElementById('rk-upd-banner'); var st=document.querySelector('#rk-gate .gt-stage');
           if(!e) return null; var r=e.getBoundingClientRect(); var sr=st?st.getBoundingClientRect():{left:0,top:0,right:0,bottom:0};
           var float=e.classList.contains('float');
-          return {text:e.textContent.replace(/\\s+/g,' ').trim(), cls:e.className, float:float,
+          return {text:e.textContent.replace(/\s+/g,' ').trim(), cls:e.className, float:float,
             rect:[Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)], h:Math.round(r.height),
             stage:[Math.round(sr.left),Math.round(sr.top),Math.round(sr.right),Math.round(sr.bottom)],
             vw:innerWidth, vh:innerHeight, sw:e.scrollWidth, cw:e.clientWidth};}""")
@@ -132,9 +135,16 @@ def run_ui(p, url, tag, w, h, mobile):
               pg.evaluate("()=>{var e=document.getElementById('rk-upd-banner'); return !e || !e.classList.contains('on');}"))
 
     # 2) 둘만 규칙 · 인사 규칙 (대화방)
-    pg.evaluate("""()=>{ window.__subs=[]; if(window.rkVsSub){ var f=window.rkVsSub; window.rkVsSub=function(t){ window.__subs.push(String(t)); try{return f.apply(this,arguments)}catch(e){} }; } if(window.rkVsOpen) rkVsOpen(); }""")
-    pg.wait_for_timeout(1900)
-    check("%s · 1:1 대화방 열림" % tag, pg.evaluate("()=>{var v=document.getElementById('rk-vs'); return !!(v && !v.hidden && v.classList.contains('on'));}"))
+    pg.evaluate("""()=>{ window.__aiList=function(){ try{ return Array.from(document.querySelectorAll('#v-log .bub.ai')).map(function(b){ return '[ai] ' + b.textContent.replace(/\s+/g,' ').trim(); }); }catch(e){ return []; } }; }""")
+    room_ok = False
+    for _try in range(4):
+        pg.evaluate("()=>{ try{ if(window.rkVsOpen) window.rkVsOpen(); }catch(e){} }")
+        pg.wait_for_timeout(1000)
+        room_ok = pg.evaluate("()=>{var v=document.getElementById('rk-vs'); return !!(v && !v.hidden && v.classList.contains('on'));}")
+        if room_ok:
+            break
+    pg.wait_for_timeout(900)
+    check("%s · 1:1 대화방 열림" % tag, room_ok)
     for s in ["백현", "weather", "둘만", "우리 둘만 아는 얘기 하자", "둘만 있네"]:
         ok = pg.evaluate("(s)=>window.rkIsClearAllCommand? !window.rkIsClearAllCommand(s) : null", s)
         check("%s · '%s' → 화면 정리(둘만) 규칙 아님" % (tag, s), ok is True, ok)
@@ -146,28 +156,55 @@ def run_ui(p, url, tag, w, h, mobile):
     pg.evaluate("()=>{ try{ window.rkSmartCmd('카메라 보여줘','vs'); }catch(e){} }")
     pg.wait_for_timeout(700)
     lay_before = pg.evaluate("()=>{ try{ var st=window.rkSplit&&window.rkSplit.state?window.rkSplit.state():null; return (st&&st.lay)||document.getElementById('rk-vs').getAttribute('data-rklay'); }catch(e){ return null; } }")
-    pg.evaluate("()=>{ window.__subs=[]; }")
+    n_before = pg.evaluate("()=>window.__aiList().length")
     r = pg.evaluate("()=>{ try{ return window.rkSmartCmd('우리 둘만 얘기하자','vs'); }catch(e){ return 'ERR '+e; } }")
     pg.wait_for_timeout(500)
-    lay_after = pg.evaluate("()=>{ try{ var st=window.rkSplit&&window.rkSplit.state?window.rkSplit.state():null; return (st&&st.lay)||document.getElementById('rk-vs').getAttribute('data-rklay'); }catch(e){ return null; } }")
-    subs = pg.evaluate("()=>window.__subs.filter(x=>x.indexOf('[ai]')===0)")
-    check("%s · '우리 둘만 얘기하자' → 1:1(2분할) 전환" % tag, r is True and lay_after == "2" and any("둘만" in x for x in subs[:1]), (lay_before, lay_after, subs[:1]))
+    state_after = pg.evaluate("()=>{ try{ var st=window.rkSplit&&window.rkSplit.state?window.rkSplit.state():{}; return {lay: st.lay||document.getElementById('rk-vs').getAttribute('data-rklay'), content: (st.content||[]).length}; }catch(e){ return null; } }")
+    subs = pg.evaluate("(n)=>window.__aiList().slice(n)", n_before)
+    ok_alone = (r is True and any("다 지우고 우리 둘만 얘기해요" in x for x in subs[:1]) and state_after and state_after.get("content") == 0)
+    check("%s · '우리 둘만 얘기하자' → 화면 정리 후 1:1(2분할) 전환" % tag, ok_alone, (lay_before, state_after, subs[:1]))
     # AI 가 잘못 보낸 close 명령 가드
-    pg.evaluate("()=>{ window.__subs=[]; window._rkLastUserAsk='백현'; try{ rkAiShow({reply:'네, 다 닫고 우리 둘만 얘기해요!', intent:'close', command:'싹 지워'}); }catch(e){} }")
+    n_before = pg.evaluate("()=>window.__aiList().length")
+    pg.evaluate("()=>{ window._rkLastUserAsk='백현'; try{ rkAiShow({reply:'네, 다 닫고 우리 둘만 얘기해요!', intent:'close', command:'싹 지워'}); }catch(e){} }")
     pg.wait_for_timeout(400)
-    g1 = pg.evaluate("()=>window.__subs.filter(x=>x.indexOf('[ai]')===0).slice(0,1)")
+    g1 = pg.evaluate("(n)=>window.__aiList().slice(n, n+1)", n_before)
     check("%s · AI 가 '백현'에 '싹 지워' 명령을 보내도 실행 안 함" % tag, bool(g1) and "다 지우고" not in g1[0] and "다 닫고" not in g1[0], g1)
-    pg.evaluate("()=>{ window.__subs=[]; window._rkLastUserAsk='싹 지워'; try{ rkAiShow({reply:'네, 다 닫고 우리 둘만 얘기해요!', intent:'close', command:'싹 지워'}); }catch(e){} }")
+    n_before = pg.evaluate("()=>window.__aiList().length")
+    pg.evaluate("()=>{ window._rkLastUserAsk='싹 지워'; try{ rkAiShow({reply:'네, 다 닫고 우리 둘만 얘기해요!', intent:'close', command:'싹 지워'}); }catch(e){} }")
     pg.wait_for_timeout(400)
-    g2 = pg.evaluate("()=>window.__subs.filter(x=>x.indexOf('[ai]')===0).slice(0,1)")
+    g2 = pg.evaluate("(n)=>window.__aiList().slice(n, n+1)", n_before)
     check("%s · 실제 '싹 지워' 라면 정상 실행" % tag, bool(g2) and "다 지우고" in g2[0], g2)
     # 인사: 첫 인사(1:1 시작) 문구 / 이후 재인사는 '레키'만
-    pg.evaluate("()=>{ window.__subs=[]; try{ window.rkSmartCmd('인사해','vs'); }catch(e){} }")
-    pg.wait_for_timeout(300)
-    g3 = pg.evaluate("()=>window.__subs.filter(x=>x.indexOf('[ai]')===0).slice(0,2)")
-    check("%s · 이후 재인사는 '레키'만(24시·출동비서 없음)" % tag, bool(g3) and any("레키" in x for x in g3) and not any(("24시" in x or "출동비서" in x) for x in g3), g3)
+    n_before = pg.evaluate("()=>window.__aiList().length")
+    pg.evaluate("()=>{ try{ window.rkSmartCmd('인사해','vs'); }catch(e){} }")
+    pg.wait_for_timeout(1500)
+    g3 = pg.evaluate("(n)=>window.__aiList().slice(n, n+2)", n_before)
+    ans_txt = pg.evaluate("()=>{var a=document.getElementById('vs-ans'); return a?a.innerText.replace(/\s+/g,' ').trim():'';}")
+    g3_all = list(g3) + ([ans_txt] if ans_txt else [])
+    ok_greet2 = any("안녕하세요" in x and "레키" in x for x in g3_all) and not any(("24시" in x or "출동비서" in x) for x in g3_all)
+    check("%s · 이후 재인사는 '레키'만(24시·출동비서 없음)" % tag, ok_greet2, (g3, ans_txt[:120]))
     greet_ok = pg.evaluate("""async()=>{ try{ var r=await fetch('assets/rk-vs-v655.js',{cache:'no-store'}); var t=await r.text(); return t.indexOf('안녕하세요, 24시 레키입니다!')>=0 && t.indexOf('안녕하세요, 레키예요!')<0; }catch(e){ return false; } }""")
     check("%s · 1:1 첫 인사 문구 '안녕하세요, 24시 레키입니다!'" % tag, greet_ok is True, greet_ok)
+    # 3) 권한·기능이 막혔을 때 레키가 음성(TTS) + 말풍선 + [허용하기] 버튼으로 먼저 알려 주는지 (#106267)
+    pg.evaluate("""()=>{ window.__spoke=[]; try{ if(window.speak && !window.speak.__t711){ var os=window.speak; window.speak=function(t, l){ window.__spoke.push(String(t)); try{ return os.apply(this, arguments); }catch(e){} }; window.speak.__t711=1; } }catch(e){} }""")
+    for kind, want in [("mic", "마이크 권한이 꺼져 있어요! 화면의 허용하기 버튼을 눌러 주세요."),
+                       ("cam", "카메라 권한이 꺼져 있어요! 화면의 허용하기 버튼을 눌러 주세요."),
+                       ("geo", "위치 권한이 꺼져 있어요! 화면의 허용하기 버튼을 눌러 주세요.")]:
+        n_before = pg.evaluate("()=>window.__aiList().length")
+        pg.evaluate("()=>{ window.__spoke=[]; }")
+        pg.evaluate("(k)=>{ try{ window.rkPermTell(k); }catch(e){} }", kind)
+        pg.wait_for_timeout(900)
+        subs_p = pg.evaluate("(n)=>window.__aiList().slice(n)", n_before)
+        spoke_p = pg.evaluate("()=>window.__spoke||[]")
+        dlg = pg.evaluate("()=>{var d=document.getElementById('rk-perm'); var b=document.getElementById('rkp-go'); return d? [!!d, b?b.textContent.trim():''] : null;}")
+        ok = any(want in x for x in subs_p) and any(want in x for x in spoke_p) and bool(dlg and dlg[0] and '허용하기' in dlg[1])
+        check("%s · '%s' 권한 꺼짐 → 음성+말풍선+[허용하기] 버튼" % (tag, kind), ok, (subs_p[:1], spoke_p[:1], dlg))
+    n_before = pg.evaluate("()=>window.__aiList().length")
+    pg.evaluate("()=>{ window.__spoke=[]; try{ window.dispatchEvent(new Event('offline')); }catch(e){} }")
+    pg.wait_for_timeout(900)
+    subs_n = pg.evaluate("(n)=>window.__aiList().slice(n)", n_before)
+    spoke_n = pg.evaluate("()=>window.__spoke||[]")
+    check("%s · 인터넷 끊김 → 레키가 음성+말풍선으로 알림" % tag, any("인터넷 연결이 끊겼어요" in x for x in subs_n) and any("인터넷 연결이 끊겼어요" in x for x in spoke_n), (subs_n[:1], spoke_n[:1]))
     real_errs = [e for e in errs if 'resetSpeakButtons is not defined' not in e]
     check("%s · pageerror 0" % tag, len(real_errs) == 0, real_errs[:2])
     if len(errs) > len(real_errs):

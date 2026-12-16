@@ -82,18 +82,12 @@
     });
   }
 
-  function boot() {
-    if (SHOWN) return;
-    Promise.all([stateOf('microphone'), stateOf('camera'), stateOf('geolocation')]).then(function (r) {
+  function st(s) { return s === 'granted' ? 'ok' : s === 'denied' ? 'no' : 'wait'; }
+  function stTx(s) { return s === 'granted' ? '허용됨' : s === 'denied' ? '차단됨' : '확인 필요'; }
+  function openDialog(forceDeny) {
+    return Promise.all([stateOf('microphone'), stateOf('camera'), stateOf('geolocation')]).then(function (r) {
       var mic = r[0], cam = r[1], geo = r[2];
-      if (mic === 'granted' && cam === 'granted' && geo === 'granted') return;
-      if (mic === 'unknown' && cam === 'unknown' && geo === 'unknown') {
-        /* 권한 API 를 못 쓰는 브라우저 — 첫 화면에서 한 번만 안내 */
-      }
-      SHOWN = 1;
-      var denied = (mic === 'denied' || cam === 'denied' || geo === 'denied');
-      function st(s) { return s === 'granted' ? 'ok' : s === 'denied' ? 'no' : 'wait'; }
-      function stTx(s) { return s === 'granted' ? '허용됨' : s === 'denied' ? '차단됨' : '확인 필요'; }
+      var denied = forceDeny === true || mic === 'denied' || cam === 'denied' || geo === 'denied';
       shell([
         {ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',
          t: '마이크', s: '레키에게 말로 물어보기 · 음성 통화', st: st(mic), stTx: stTx(mic)},
@@ -102,6 +96,19 @@
         {ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
          t: '위치', s: '현위치 · 가까운 도로 CCTV · 출동 접수', st: st(geo), stTx: stTx(geo)}
       ], denied);
+    });
+  }
+  /* v711 — 레키가 "권한이 꺼져 있어요! 허용하기 버튼을 눌러 주세요" 할 때 화면에 그 버튼을 바로 띄운다 */
+  window.rkPerm655 = { open: function (denied) { try { return openDialog(denied); } catch (e) {} } };
+
+  function boot() {
+    if (SHOWN) return;
+    Promise.all([stateOf('microphone'), stateOf('camera'), stateOf('geolocation')]).then(function (r) {
+      var mic = r[0], cam = r[1], geo = r[2];
+      if (mic === 'granted' && cam === 'granted' && geo === 'granted') return;
+      SHOWN = 1;
+      var denied = (mic === 'denied' || cam === 'denied' || geo === 'denied');
+      openDialog(denied);
     });
   }
   try {

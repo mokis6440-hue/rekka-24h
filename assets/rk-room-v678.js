@@ -1643,22 +1643,57 @@
   wrap();
   setInterval(wrap, 700);
 
-  /* ── 권한이 꺼져 막힐 때 — 레키가 말로 안내 (#103243) ─────────────────── */
+  /* ── 권한이 꺼져 막힐 때 — 레키가 말로 안내 (#103243 · v711 #106267 보강) ──────
+     사장님 지시: "레키가 허용하지 않는 앱? 허용하기 눌러 주세요 말해서 알음 /
+     뭐가 안 된다 싶으면 레키가 알려 줄 것" —
+     카메라·마이크·위치 권한이 거부되면 화면에 [허용하기] 버튼(권한 안내 창)을 먼저 띄우고,
+     레키가 음성(TTS) + 말풍선으로 "○○ 권한이 꺼져 있어요! 화면의 허용하기 버튼을 눌러 주세요" 하고 알려 준다. */
   var PERM = {
-    cam: '카메라 권한이 꺼져 있어서 화면이 안 열려요! 오른쪽 위 메뉴에서 카메라를 허용하시거나, 화면의 폰 카메라 버튼을 눌러 주세요.',
-    mic: '마이크 권한이 꺼져 있어요! 아래 글 입력칸이나 메뉴에서 마이크를 허용해 주세요.',
-    geo: '위치 권한이 꺼져 있어서 현재 위치를 못 가져오고 있어요! 브라우저에서 위치 권한을 허용해 주세요.'
+    cam: '카메라 권한이 꺼져 있어요! 화면의 허용하기 버튼을 눌러 주세요.',
+    mic: '마이크 권한이 꺼져 있어요! 화면의 허용하기 버튼을 눌러 주세요.',
+    geo: '위치 권한이 꺼져 있어요! 화면의 허용하기 버튼을 눌러 주세요.',
+    net: '인터넷 연결이 끊겼어요! 와이파이나 모바일 데이터를 확인해 주세요.'
   };
+  function permDialog() {
+    try {
+      if (document.getElementById('rk-perm')) return;
+      if (window.rkPerm655 && typeof window.rkPerm655.open === 'function') window.rkPerm655.open(true);
+    } catch (e0) {}
+  }
+  function sayProblem(text) {
+    /* 음성 + 말풍선 — 대화방이 열려 있으면 그 자리에서, 아니면 방을 열어 말풍선을 보여 준다 */
+    try {
+      if (vsRoom()) { tell(text); return; }
+    } catch (e1) {}
+    try { if (window.rkVsOpen) window.rkVsOpen(); } catch (e2) {}
+    setTimeout(function () { try { tell(text); } catch (e3) {} }, 520);
+  }
   function permTell(kind) {
+    var tx = typeof kind === 'string' && PERM[kind] ? PERM[kind] : String(kind == null ? '' : kind);
+    if (!tx) return;
     var now = Date.now();
     PERM._t = PERM._t || {};
-    var last = PERM._t[kind] || 0;
+    var key = PERM[kind] ? kind : tx.slice(0, 24);
+    var last = PERM._t[key] || 0;
     if (now - last < 8000) return;          /* 같은 안내가 8초 안에 겹쳐 나가지 않게 */
-    PERM._t[kind] = now;
-    var tx = PERM[kind];
-    if (!vsRoom()) { try { if (window.setToast) window.setToast(tx); } catch (e) {} }
-    tell(tx);
+    PERM._t[key] = now;
+    if (kind === 'cam' || kind === 'mic' || kind === 'geo') permDialog();
+    sayProblem(tx);
   }
+  try { window.rkPermTell = permTell; } catch (ePT) {}
+  try {
+    window.rkTellProblem = function (text) {
+      var tx = String(text == null ? '' : text).trim(); if (!tx) return;
+      var now = Date.now(); PERM._t = PERM._t || {};
+      var key = 'p:' + tx.slice(0, 30);
+      if (now - (PERM._t[key] || 0) < 10000) return;
+      PERM._t[key] = now;
+      try { if (vsRoom()) { tell(tx); return; } } catch (e0) {}
+      try { sayBub(tx); } catch (e1) {}
+      try { speakNow(tx); } catch (e2) {}
+      try { if (window.setToast) window.setToast(tx); } catch (e3) {}
+    };
+  } catch (eTP) {}
   try {
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       var g0 = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
@@ -1688,6 +1723,24 @@
       };
     }
   } catch (eG2) {}
+  try {
+    if (navigator.geolocation && navigator.geolocation.watchPosition) {
+      var g1w = navigator.geolocation.watchPosition.bind(navigator.geolocation);
+      navigator.geolocation.watchPosition = function (ok, no, o) {
+        return g1w(ok, function (err) {
+          try { if (err && (err.code === 1 || err.PERMISSION_DENIED === 1)) permTell('geo'); } catch (e0) {}
+          if (typeof no === 'function') no(err);
+        }, o);
+      };
+    }
+  } catch (eG3) {}
+  /* 네트워크가 끊긴 순간에도 레키가 바로 말로 알려 준다 */
+  try {
+    if (!window.__rkNet711) {
+      window.__rkNet711 = 1;
+      window.addEventListener('offline', function () { try { permTell('net'); } catch (eN0) {} });
+    }
+  } catch (eNet) {}
 
   /* ── 현장 카메라 칸: 권한이 꺼져도 [폰 카메라로 바로 찍기] (#103224) ────── */
   var CSS = '.rkl-camfile{margin:6px 0 0;padding:0;display:none}'
