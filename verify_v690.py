@@ -112,7 +112,8 @@ def run(url, tag):
             errs, cerr = [], []
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.on("console", lambda m: cerr.append(m.text) if m.type=="error" and "Failed to load resource" not in m.text else None)
-            pg.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort())
+            if mode == "local":
+                pg.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort())
             pg.goto(url, wait_until="domcontentloaded", timeout=120000)
             pg.wait_for_timeout(6500)
             ok = wait_state(pg, "()=>!!document.getElementById('gt-meet') && !!document.getElementById('gt-hello-say') && !!document.querySelector('#rk-gate .rkd-lane') && !!window.rkCrane690 && !!window.rkDrive688", timeout=30)
@@ -309,7 +310,7 @@ if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "local"
     srv, url = serve()
     if mode == "live":
-        url = "https://mokis6440-hue.github.io/rekka-24h/index.html"
+        url = "https://rekka24h.kr/rekka-24h/index.html"
         srv.shutdown()
     try:
         run(url, mode)
