@@ -3719,22 +3719,35 @@ body.vs-open #rkm-pill {
   box-shadow: inset 0 -1px 2px rgba(0, 0, 0, .8), 0 1px 3px rgba(3, 26, 60, .35);
   z-index: 2;
 }
-/* 손 — 앞바퀴(레키의 손). 그림에서 떠 온 진짜 바퀴라 차체와 같은 재질 */
+/* 손 — 앞바퀴(레키의 손). 그림에서 떠 온 진짜 바퀴라 차체와 같은 재질
+   v740 — 바퀴 허브(그림 124×164 의 50%,60%)를 손목에 정확히 맞춘다(예전 47%,61% 는 3px 어긋나
+   손이 팔에서 떨어져 보였다). 회전축도 허브라 손목 토막이 늘 아래팔 쪽을 향한다. */
 .rkl-hand {
-  position: absolute; left: calc(var(--hd) * var(--u) * 0.1); top: 0;
-  width: calc(var(--hd) * var(--u)); height: calc(var(--hd) * var(--u) * 1.274);
-  transform: translate(-47%, -61%) rotate(var(--hw, 0deg));
-  transform-origin: 47% 61%;
+  position: absolute; left: 0; top: 0;
+  width: calc(var(--hd) * var(--u) * var(--hs, 1)); height: calc(var(--hd) * var(--u) * var(--hs, 1) * 1.274);
+  transform: translate(-50%, -60%) scaleX(var(--hx, 1)) rotate(var(--hw, 0deg));
+  transform-origin: 50% 60%;
   filter: drop-shadow(0 4px 5px rgba(3, 26, 60, .4));
   z-index: 4;
   will-change: transform;
 }
+.rkl-arm.r .rkl-hand { --hx: -1; }
 .rkl-hand img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 /* 못 쓰는 팔(대문처럼 아주 작을 때·뒷팔) 은 필요할 때만 */
+/* 팔 — 영상이 흐르는 무대에서는 영상 속 팔이 진짜 팔이라 2D 팔·그림은 숨긴다 */
+.rk3d-on .rkl-arms, .rk3d-on .rkl-img, #rk-vs.rk3d .rkl-arms, #rk-vs.rk3d img.rkl-img { display: none !important; }
 .rkl-arm[data-off="1"] { display: none; }
 
 /* ── ③ 경광등·전조등 — 기울어도 차체에 붙어 빛난다 ───────────────────────── */
+/* 고개를 돌린 쪽의 그늘 — 차체 실루엣(그림 알파)에만 칠해 카드처럼 보이지 않게 */
+.rkl-shade {
+  position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0;
+  -webkit-mask-image: url(rekki-3d-body.png); mask-image: url(rekki-3d-body.png);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  mix-blend-mode: multiply; will-change: opacity;
+}
 .rkl-lamp {
   position: absolute; left: 36%; top: 1%; width: 32%; height: 11%;
   pointer-events: none; z-index: 3; opacity: 0;
@@ -3771,7 +3784,11 @@ body.vs-open #rkm-pill {
 #rk-gate .gt-rk-box { perspective: 460px; perspective-origin: 50% 62%; }
 #rk-gate .rkl-gt { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 92%; will-change: transform; }
 #rk-gate .rkl-gt > img.rkl-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; opacity: 1; }
-#rk-gate .gt-rk-box > video.gt-rk-v { display: none !important; }
+/* v740 — 대문도 3D 레키 영상(gt-rk-v)을 그대로 쓴다. 2D 몸그림·팔은 영상이 흐를 때만 숨긴다. */
+#rk-gate .gt-rk-box > video.gt-rk-v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; opacity: 0; transition: opacity .26s; pointer-events: none; z-index: 2; }
+#rk-gate .gt-rk-box > video.gt-rk-v.is-on, #rk-gate .gt-rk-box > video.gt-rk-v.on { opacity: 1; }
+#rk-gate .gt-rk-box.rk3d-on > .rkl-gt > .rkl-arms,
+#rk-gate .gt-rk-box.rk3d-on > .rkl-gt > img.rkl-img { display: none !important; }
 #rk-gate .rkl-gt .rkl-arms { z-index: 7; }
 
 @media (prefers-reduced-motion: reduce) {

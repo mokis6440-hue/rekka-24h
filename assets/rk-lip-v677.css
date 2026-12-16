@@ -16,9 +16,18 @@ body.vs-open #rk-nudge.on { display: none !important; opacity: 0 !important; vis
 .rk-face-fx { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
 .rk-face-fx > * { position: absolute; display: block; pointer-events: none; }
 
-/* 입 — 512×380 원본 기준 x 132..272(폭 27.3%), y 198..286(높이 23.2%) : 크고 시원하게 */
+/* v740(사장님 06:44 지시) — 진짜 3D 레키 영상이 흐르는 무대에서는
+   입·눈·눈썹·선글라스·크레인·바퀴 같은 2D 오버레이를 걷어 낸다(영상 속 얼굴이 진짜 얼굴). */
+#rk-vs.rk3d .rk-face-fx,
+#rk-vs .vs-face.rk3d-on .rk-face-fx,
+#rk-gate .rkl-gt.rk3d-on .rk-face-fx,
+#rk-gate .gt-rk-box.rk3d-on .rk-face-fx { display: none !important; }
+
+/* 입 — v740: 그림 원본(512×380)의 진짜 입 자리에 맞춘다.
+   보닛 아래 그릴의 웃는 선(x150~242, y206~250)을 덮는 크기 — 예전 27.3%×23.2%(x132~272, y198~286)는
+   번호판까지 덮어 입이 얼굴에서 떨어진 것처럼 보였다(사장님: "입 따로"). */
 .rk-face-fx .rk-lip {
-  position: absolute; left: 25.78%; top: 52.1%; width: 27.3%; height: 23.2%;
+  position: absolute; left: 26.95%; top: 50.53%; width: 23.44%; height: 20.53%;
   z-index: 40; display: none; transform-origin: 50% 12%;
 }
 .rk-face-fx.lip-on .rk-lip { display: block; }
@@ -75,16 +84,17 @@ body.vs-open #rk-nudge.on { display: none !important; opacity: 0 !important; vis
 .rk-face-fx.happy .rk-eyes { display: block; }
 .rk-face-fx .rk-eye {
   position: absolute; width: 13.3%; height: 17.9%; border-radius: 50%;
-  background: radial-gradient(circle at 50% 38%, #ffffff 0%, #f6f9fc 62%, #e4ecf5 100%);
-  box-shadow: inset 0 0 0 1.5px rgba(188, 204, 226, .55), inset 0 -2px 4px rgba(120, 150, 190, .25);
+  background: radial-gradient(circle at 50% 46%, #ffffff 0 68%, rgba(255, 255, 255, .72) 86%, rgba(255, 255, 255, 0) 100%);
   overflow: hidden;
 }
-.rk-face-fx .rk-eye.l { left: 33.2%; top: 20.3%; }
-.rk-face-fx .rk-eye.r { left: 44.7%; top: 19.7%; }
+/* v740 — 그림의 눈동자 중심(512 기준 왼 196,110 · 오 264,110)에 정확히 앉힌다 */
+.rk-face-fx .rk-eye.l { left: 31.64%; top: 20.13%; }
+.rk-face-fx .rk-eye.r { left: 44.92%; top: 20.13%; }
 .rk-face-fx .rk-eye .rk-p {
-  position: absolute; left: 16%; top: 12%; width: 68%; height: 72%; border-radius: 50%;
-  background: radial-gradient(circle at 48% 46%, #04070d 0 40%, #0a2a5c 52%, #1d6ed0 68%, #4aa6f5 80%, #0b3d82 92%);
-  box-shadow: inset 0 0 2px rgba(0, 0, 0, .5);
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 50%;
+  background: radial-gradient(circle at 46% 42%,
+      #04060b 0 30%, #060c18 36%, #0a3566 45%, #0e6cab 55%, #33b9e5 63%,
+      #16a2d7 72%, #0d6098 82%, #0a3a6a 92%, #082748 100%);
   will-change: transform;
 }
 .rk-face-fx .rk-eye .rk-p::after {
@@ -123,15 +133,16 @@ body.vs-open #rk-nudge.on { display: none !important; opacity: 0 !important; vis
 
 /* 인상 쓰기 — 안쪽으로 찡그린 눈썹 */
 .rk-face-fx .rk-brow {
-  position: absolute; z-index: 34; width: 16%; height: 3.9%; border-radius: 999px;
+  position: absolute; z-index: 34; width: 13.6%; height: 3.2%; border-radius: 999px;
   background: linear-gradient(180deg, #0b4aa6, #062c66);
   box-shadow: 0 1px 2px rgba(2, 20, 56, .4);
   opacity: 0; transition: opacity .16s ease, transform .2s ease;
 }
-.rk-face-fx .rk-brow.l { left: 33.2%; top: 17.6%; transform: rotate(20deg) translateY(-2%); }
-.rk-face-fx .rk-brow.r { left: 47.4%; top: 17.2%; transform: rotate(-20deg) translateY(-2%); }
-.rk-face-fx.frown .rk-brow { opacity: 1; transform: rotate(22deg) translateY(0); }
-.rk-face-fx.frown .rk-brow.r { transform: rotate(-22deg) translateY(0); }
+/* v740 — 그림에 그려진 눈썹 자리(왼 175~240 · 오 245~310, y 58~78)에 얹는다 */
+.rk-face-fx .rk-brow.l { left: 32.6%; top: 15.3%; transform: rotate(14deg) translateY(-2%); }
+.rk-face-fx .rk-brow.r { left: 46.3%; top: 14.9%; transform: rotate(-14deg) translateY(-2%); }
+.rk-face-fx.frown .rk-brow { opacity: 1; transform: rotate(18deg) translateY(0); }
+.rk-face-fx.frown .rk-brow.r { transform: rotate(-18deg) translateY(0); }
 
 /* 황당·어이없음 — 반쯤 뜬 멍한 눈 + 한쪽 옆 땀방울 + 살짝 벌어진 입 + 고개 삐딱 */
 .rk-face-fx .rk-sweat { inset: 0; z-index: 35; display: none; }
@@ -171,8 +182,9 @@ body.vs-open #rk-nudge.on { display: none !important; opacity: 0 !important; vis
 .rk-face-fx.dumb .rk-brow.l { transform: rotate(-8deg) translateY(-38%); }
 .rk-face-fx.dumb .rk-brow.r { transform: rotate(8deg) translateY(-40%); }
 /* 살짝 벌어진 황당한 입 — 말할 때는 립싱크 입이 이 위에 크게 그려진다 */
+/* v740 — 보닛 아래 범픽(번호판 위)에 떠 있던 것을 그림의 입 자리(512 기준 x198,y231)로 올렸다 */
 .rk-face-fx .rk-dumbm {
-  position: absolute; left: 35.8%; top: 70.8%; width: 7.6%; height: 6.2%; z-index: 39;
+  position: absolute; left: 34.9%; top: 57.7%; width: 7.6%; height: 6.2%; z-index: 39;
   border-radius: 50% 50% 52% 52% / 46% 46% 58% 58%;
   background: radial-gradient(ellipse at 50% 30%, #7c2233 0%, #41121c 58%, #240910 100%);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, .55), 0 1px 1px rgba(255, 255, 255, .3);

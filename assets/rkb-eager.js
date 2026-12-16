@@ -9376,10 +9376,22 @@
   /* ── 관절 치수(그림 원본 512×380 좌표) ──────────────────────────────────
      왼팔 = 화면 앞쪽(가까운) 팔 — 인사·눈닦기·설명을 도맡는다.
      오른팔 = 차체 뒤쪽(먼) 팔 — 차체에 가려 있다가 다급할 때만 크게 든다. */
+  /* v740 — 어깨를 그림의 진짜 몸통에 박는다(사장님: "손 따로 발 따로 떨어져 있음").
+     왼팔 어깨 = 앞 왼쪽 펜더 옆면(x112,y203) — 차체 실루엣에 반쯤 걸쳐 관절 구가 몸에 박힌다.
+     오른팔 어깨 = 짐받이 오른쪽 옆면(x470,y250) — 예전엔 x501(그림 밖 허공)이라 팔이 떠 있었다. */
   var JOINT = {
-    l: { x: 132, y: 207, l1: 64, l2: 54, w1: 31, w2: 26, hd: 80, dir: 1, z: 11 },
-    r: { x: 501, y: 226, l1: 58, l2: 54, w1: 22, w2: 19, hd: 72, dir: -1, z: -9 }
+    l: { x: 112, y: 203, l1: 62, l2: 54, w1: 30, w2: 25, hd: 74, dir: 1, z: 11 },
+    r: { x: 470, y: 250, l1: 58, l2: 52, w1: 22, w2: 19, hd: 66, dir: -1, z: -9 }
   };
+
+  /* 손이 팔 길이 밖으로 나가면 관절이 끊겨 손만 둥둥 뜬다(사장님 캡처의 원인).
+     목표를 팔이 닿는 원 안으로 당겨 언제나 손목=손 중심이 되게 한다. */
+  function reach(side, p) {
+    var j = JOINT[side], max = j.l1 + j.l2 - 2.5;
+    var dx = p[0] - j.x, dy = p[1] - j.y, d = Math.sqrt(dx * dx + dy * dy);
+    if (d > max && d > 0.001) { p[0] = j.x + dx / d * max; p[1] = j.y + dy / d * max; }
+    return p;
+  }
 
   /* ── 비 올 때 차체에 맺히는 물방울 자리(그림 원본 512×380 기준 %) ─────────
      보닛·앞펜더·운전석 옆·범퍼·앞바퀴 — 곡면을 따라 흐르는 자리만 고른다. */
@@ -9391,7 +9403,7 @@
   ];
 
   /* ── 쉬는 자세(그림 원래 자리) ───────────────────────────────────────── */
-  var REST = { handL: [58, 128], hwL: 0, handR: [462, 300], hwR: 0, lean: 0, yaw: 0, pitch: 0, lift: 0 };
+  var REST = { handL: [58, 116], hwL: 0, handR: [452, 292], hwR: 0, lean: 0, yaw: 0, pitch: 0, lift: 0 };
 
   var armCss = '';
   function buildArmHTML() {
@@ -9500,6 +9512,16 @@
       this.lit.setAttribute('aria-hidden', 'true');
       this.tilt.appendChild(this.lit);
     }
+    /* v740 — 고개를 돌리면 돌아간 쪽이 그늘진다(납작한 그림에 입체 면을 만들어 준다) */
+    if (!this.shade) {
+      this.shade = this.tilt.querySelector(':scope > .rkl-shade');
+      if (!this.shade) {
+        this.shade = document.createElement('span');
+        this.shade.className = 'rkl-shade';
+        this.shade.setAttribute('aria-hidden', 'true');
+        this.tilt.appendChild(this.shade);
+      }
+    }
 
     /* 비 물방울 레이어 */
     if (!this.drops) {
@@ -9535,9 +9557,12 @@
     this.u = w / ART_W;
     /* 아주 작은 대문(56~64px)에서는 팔이 머리카락처럼 가늘어진다 — 그 크기에서도 보이게 살을 붙인다 */
     this.tw = w < 140 ? 1.7 : (w < 200 ? 1.25 : 1);
+    /* 손(바퀴)도 함께 키운다 — 대문 크기에서 바퀴가 작아 팔 끝이 막힌 관처럼 보이던 것 */
+    this.hs = w < 140 ? 1.5 : (w < 200 ? 1.22 : (w < 280 ? 1.08 : 1));
     for (var s in this.arms) if (this.arms.hasOwnProperty(s)) {
       this.arms[s].root.style.setProperty('--u', this.u.toFixed(4) + 'px');
       this.arms[s].root.style.setProperty('--tw', this.tw);
+      this.arms[s].root.style.setProperty('--hs', this.hs);
     }
     /* 아주 작은 무대에서는 먼팔을 접어 잡음이 안 보이게 */
     if (this.arms.r) this.arms.r.root.setAttribute('data-off', w < 96 ? '1' : '0');
@@ -9570,7 +9595,7 @@
     var a1 = base - dir * A;
     var ex = sx + l1 * Math.cos(a1), ey = sy + l1 * Math.sin(a1);
     var a2 = Math.atan2(ty - ey, tx - ex) - a1;
-    return { a1: a1 * 180 / Math.PI, a2: a2 * 180 / Math.PI, reach: d > max };
+    return { a1: a1 * 180 / Math.PI, a2: a2 * 180 / Math.PI, reach: d > max, ex: ex, ey: ey };
   }
 
   /* ── 상황별 동작 사전 ─────────────────────────────────────────────────────
@@ -9949,6 +9974,10 @@
       }
     }
 
+    /* 손목이 닿는 곳까지만 — 팔 길이를 벗어난 목표는 당겨서 손이 붙어 있게 한다 */
+    reach('l', tgt.handL);
+    reach('r', tgt.handR);
+
     /* 부드럽게 따라가기(사람처럼 튀지 않게) */
     E.useR = Math.abs(tgt.handR[0] - REST.handR[0]) > 3 || Math.abs(tgt.handR[1] - REST.handR[1]) > 3;
     var kf = Math.min(1, dt * 7.5);
@@ -10025,13 +10054,31 @@
     var B = E.body;
     var bx = (E.ptr.on && performance.now() - E.ptr.at < 6000) ? (E.ptr.x - .5) : 0;
 
-    /* 몸 — 원근 안에서 기울고(좌우·앞뒤·기울기) 숨쉬듯 오르내린다 */
+    /* 몸 — 원근 안에서 기울고(좌우·앞뒤·기울기) 숨쉬듯 오르내린다.
+       v740(사장님 06:33 지시: "레키 돌 때 종이장 옆에서 본 느낌") — 납작 그림이므로
+       좌우 회전(yaw)은 ±13°, 앞뒤(pitch)는 ±5.5° 로 묶어 옆면이 1px 로 붕괴하는 각도에
+       아예 가지 않게 하고, 줄어드는 폭만큼 scaleX(1/cos) 로 되돌려 실물 두께를 유지한다. */
+    var yaw = Math.max(-13, Math.min(13, B.yaw));
+    var pit = Math.max(-5.5, Math.min(5.5, B.pitch));
+    var sqx = Math.min(1.08, 1 / Math.max(.9, Math.cos(yaw * Math.PI / 180)));
     var tf = 'translate3d(' + ((bx * 2.4 + B.slide) * u).toFixed(2) + 'px,' + (B.lift * u).toFixed(2) + 'px,0)'
-           + ' rotateX(' + B.pitch.toFixed(2) + 'deg)'
-           + ' rotateY(' + B.yaw.toFixed(2) + 'deg)'
+           + ' rotateX(' + pit.toFixed(2) + 'deg)'
+           + ' rotateY(' + yaw.toFixed(2) + 'deg)'
            + ' rotateZ(' + (B.lean + B.spin).toFixed(2) + 'deg)'
-           + (Math.abs(B.pop - 1) > .002 ? ' scale(' + B.pop.toFixed(3) + ')' : '');
+           + (Math.abs(B.pop - 1) > .002 ? ' scale(' + B.pop.toFixed(3) + ')' : '') 
+           + ' scaleX(' + sqx.toFixed(4) + ')';
     if (s.tilt.style.transform !== tf) s.tilt.style.transform = tf;
+    /* 돌아간 쪽은 그늘 — 납작한 그림이 카드처럼 보이지 않게 면을 만들어 준다 */
+    if (s.shade) {
+      var sh = Math.min(1, Math.abs(yaw) / 13);
+      var sop = (sh * .5).toFixed(3);
+      if (s.shade.style.opacity !== sop) s.shade.style.opacity = sop;
+      var sdir = yaw > 0 ? 'left' : 'right';
+      if (s.shade.getAttribute('data-d') !== sdir) {
+        s.shade.setAttribute('data-d', sdir);
+        s.shade.style.background = 'linear-gradient(to ' + sdir + ', rgba(2,20,54,.55) 0%, rgba(2,20,54,0) 55%)';
+      }
+    }
 
     /* 비 물방울 — 물기가 차오른 만큼 보인다 */
     if (s.drops) {
@@ -10052,8 +10099,8 @@
       if (s.lit.style.opacity !== lop) s.lit.style.opacity = lop;
     }
 
-    /* 팔 */
-    ;['l', 'r'].forEach(function (side) {
+    /* 팔 — 3D 영상이 흐르는 무대에서는 영상 속 팔이 진짜 팔이라 2D 팔은 그리지 않는다 */
+    if (!s.vid) ;['l', 'r'].forEach(function (side) {
       var a = s.arms[side];
       if (!a) return;
       /* 먼팔은 다급할 때만 듬(평소에는 차체에 가려 안 보인다) */
@@ -10063,7 +10110,11 @@
       var tx = E.hand[side][0], ty = E.hand[side][1];
       var r = ik(j.x, j.y, tx, ty, j.l1, j.l2, j.dir);
       var a1 = r.a1, a2 = r.a2;
-      var a1s = a1.toFixed(1), a2s = a2.toFixed(1), a3s = E.hw[side].toFixed(1);
+      /* v740 — 손(바퀴)의 손목 토막이 언제나 아래팔 쪽을 향하게 돌린다(손이 팔에서 떨어져 보이던 것) */
+      var stub = Math.atan2(r.ey - ty, r.ex - tx) * 180 / Math.PI;   /* 손목→팔꿈치 방향 */
+      var a3 = stub - 90 - (a1 + a2) + E.hw[side] * 0.35;
+      if (side === 'r') a3 = -a3;      /* 먼팔은 좌우를 뒤집어 그린다(scaleX -1) — 회전 방향도 뒤집는다 */
+      var a1s = a1.toFixed(1), a2s = a2.toFixed(1), a3s = a3.toFixed(1);
       if (a.a1 !== a1s) { a.j0.style.transform = 'rotate(' + a1s + 'deg)'; a.a1 = a1s; }
       if (a.a2 !== a2s) { a.j1.style.transform = 'rotate(' + a2s + 'deg)'; a.a2 = a2s; }
       if (a.a3 !== a3s) { a.j2.style.transform = 'rotate(' + a3s + 'deg)'; a.a3 = a3s; }
@@ -10071,35 +10122,42 @@
   }
 
   /* ── 무대 세우기 ────────────────────────────────────────────────────── */
+  /* v740(사장님 지시 06:44) — "홍보 영상이 아니라 우리 대화방에 그 레키를 그대로"
+     → v650 이 꺼 두었던 3D 영상 루프(assets/rekki-3d-*.webm)를 다시 살린다.
+     영상이 실제로 흐르면(rk3d-on) 2D 몸그림·관절 팔은 숨기고 영상만 보여 준다.
+     알파(투명)를 못 그리는 브라우저는 예전처럼 2D 그림으로 내려간다. */
+  function videoLive(host) {
+    try {
+      if (!host) return false;
+      if (host.classList && host.classList.contains('rk3d-on')) return true;
+      var v = host.querySelector('video.vs-hero-3d.on, video.gt-rk-v.is-on');
+      if (v && !v.paused && v.readyState >= 2) return true;
+      return false;
+    } catch (e) { return false; }
+  }
+
   function mountVs() {
     var vs = vsBox();
     if (!vs) return false;
     var face = document.getElementById('vs-face');
     if (!face) return false;
 
-    /* 3D 영상 루프는 이제 쓰지 않는다 — 그림 위에서 관절이 직접 움직인다.
-       (영상은 DOM 에 남겨 두고 재생만 멈춘다. 필요하면 되살릴 수 있다.) */
-    var vids = vs.querySelectorAll('video.vs-hero-3d');
-    for (var i = 0; i < vids.length; i++) {
-      var v = vids[i];
-      if (v.getAttribute('data-rkl-off') !== '1') {
-        v.setAttribute('data-rkl-off', '1');
-        try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e0) {}
-        v.style.display = 'none';
-      }
-    }
+    var live = videoLive(vs) || videoLive(face);
 
-    /* 몸 그림을 손 떼어 낸 그림으로 */
-    var img = document.getElementById('vs-hero-img');
-    if (img && img.getAttribute('src') !== BODY) img.setAttribute('src', BODY);
-    try { if (window.RK_VS_HERO_IMG) { for (var k in window.RK_VS_HERO_IMG) window.RK_VS_HERO_IMG[k] = BODY; } } catch (e1) {}
-    try { face.classList.remove('rk3d-on'); } catch (e2) {}
-    if (img) img.style.visibility = '';
+    if (!live) {
+      /* 영상이 없을 때만 2D 몸그림·관절 팔로 그린다 */
+      var img = document.getElementById('vs-hero-img');
+      if (img && img.getAttribute('src') !== BODY) img.setAttribute('src', BODY);
+      try { if (window.RK_VS_HERO_IMG) { for (var k in window.RK_VS_HERO_IMG) window.RK_VS_HERO_IMG[k] = BODY; } } catch (e1) {}
+      if (img) img.style.visibility = '';
+    }
 
     if (!E.vsStage) E.vsStage = new Stage(face, { tiltEl: face });
     E.vsStage.host = face;
     E.vsStage.tilt = face;
     var ok = E.vsStage.mount();
+    E.vsStage.vid = live;
+    if (E.vsStage.armsBox) E.vsStage.armsBox.style.display = live ? 'none' : '';
     return ok;
   }
 
@@ -10109,18 +10167,24 @@
     var box = g.querySelector('.gt-rk-box');
     if (!box) return false;
 
-    var vids = box.querySelectorAll('video.gt-rk-v');
-    for (var i = 0; i < vids.length; i++) {
-      var v = vids[i];
-      if (v.getAttribute('data-rkl-off') !== '1') {
-        v.setAttribute('data-rkl-off', '1');
-        try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e0) {}
-      }
+    /* 대문 영상은 조용히(무음) 스스로 돌게 — 멈춰 있으면 첫 프레임만 걸린다 */
+    var gv = box.querySelectorAll('video.gt-rk-v');
+    for (var gi = 0; gi < gv.length; gi++) {
+      var gvv = gv[gi];
+      if (gvv.classList.contains('is-on') && gvv.paused) { try { var gp = gvv.play(); if (gp && gp['catch']) gp['catch'](function () {}); } catch (eGP) {} }
     }
+    var live = videoLive(box);
+    try { box.classList.toggle('rk3d-on', live); } catch (eG) {}
 
-    if (!E.gtStage) E.gtStage = new Stage(box, { img: true, wrap: true });
+    if (!E.gtStage) E.gtStage = new Stage(box, { img: !live, wrap: true });
     E.gtStage.host = box;
-    return E.gtStage.mount();
+    E.gtStage.opt.img = !live;
+    var ok = E.gtStage.mount();
+    E.gtStage.vid = live;
+    if (E.gtStage.armsBox) E.gtStage.armsBox.style.display = live ? 'none' : '';
+    var im = box.querySelector(':scope > .rkl-gt > img.rkl-img, :scope > img.rkl-img');
+    if (im) im.style.display = live ? 'none' : '';
+    return ok;
   }
 
   function mountAll() {
