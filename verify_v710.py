@@ -41,6 +41,13 @@ srv = TServer(("127.0.0.1", 0), functools.partial(Q, directory=BASE))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = "http://127.0.0.1:%d/index.html" % srv.server_address[1]
 
+GEOM = """()=>{ var p=document.getElementById('rk-mmap'); if(!p) return null; var pr=p.getBoundingClientRect(); var sels=['.rmm-hd','.rmm-srow','.rmm-chips','.rmm-msg','.rmm-stage','.rmm-wxv'];
+ var els=[].slice.call(p.querySelectorAll(sels.join(','))).filter(function(e){ if(e.hidden) return false; var r=e.getBoundingClientRect(); return r.width>1 && r.height>1; });
+ var over=[]; for(var i=0;i<els.length;i++) for(var j=i+1;j<els.length;j++){ var a=els[i].getBoundingClientRect(), b=els[j].getBoundingClientRect(); var ix=Math.min(a.right,b.right)-Math.max(a.left,b.left), iy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top); if(ix>1 && iy>1) over.push(els[i].className+' x '+els[j].className); }
+ var out=[]; els.forEach(function(e){ var r=e.getBoundingClientRect(); out.push(e.className.replace('rkt-mmap ','')+':'+Math.round(r.top)+'-'+Math.round(r.bottom)); });
+ var ins=[]; if(!document.getElementById('rmm-srow').hidden){ var q=document.getElementById('rmm-q').getBoundingClientRect(); var cq=document.getElementById('rmm-chips').querySelector('.rmm-qc'); var cr=cq?cq.getBoundingClientRect():null; els.forEach(function(e){ if(e.classList.contains('rmm-msg')){ var m=e.getBoundingClientRect(); if(m.left<q.right && m.right>q.left && m.top<q.bottom && m.bottom>q.top) ins.push('msg가 검색창을 덮음'); if(cr && m.left<cr.right && m.right>cr.left && m.top<cr.bottom && m.bottom>cr.top) ins.push('msg가 카테고리 버튼을 덮음'); } }); }
+ return {over: over, cover: ins, rects: out, msgHidden: document.getElementById('rmm-msg').hidden, panel: [Math.round(pr.top), Math.round(pr.bottom)]}; }"""
+
 FAIL = []
 def check(name, ok, detail=""):
     print(("PASS " if ok else "FAIL ") + name + ((" — " + str(detail)) if detail else ""), flush=True)
@@ -59,6 +66,22 @@ TV_STATE = """()=>{ try { var s = window.rkTV611 && window.rkTV611.state ? windo
 AUDIBLE = """()=>{ var out=[]; try { var list=(window.rkAudioLock&&window.rkAudioLock.all)?window.rkAudioLock.all():[].slice.call(document.querySelectorAll('video,audio')); list.forEach(function(el){ if(!el.paused && !el.muted && el.volume>0 && (el.currentSrc||el.src)) out.push(el.id||el.tagName); }); } catch(e){} return out; }"""
 OVER = """()=>{ return {docW: document.documentElement.scrollWidth, winW: window.innerWidth, bodyW: document.body.scrollWidth}; }"""
 PANEL_FIT = """()=>{ var p=document.getElementById('rk-mmap'); if(!p) return null; var pr=p.getBoundingClientRect(); var bad=[]; [].slice.call(p.querySelectorAll('.rmm-hd, .rmm-srow, .rmm-chips, .rmm-stage, .rmm-wxv, .rmm-list')).forEach(function(e){ if(e.hidden) return; var r=e.getBoundingClientRect(); if(r.width<1) return; if(r.left < pr.left-1 || r.right > pr.right+1) bad.push((e.className||e.id)+':'+Math.round(r.left)+'-'+Math.round(r.right)+'/'+Math.round(pr.left)+'-'+Math.round(pr.right)); }); return {sw:p.scrollWidth, cw:p.clientWidth, bad:bad, w:Math.round(pr.width), h:Math.round(pr.height)}; }"""
+
+RZP = """()=>{ var tv=document.getElementById('rk-tv611'); var h=document.getElementById('rmm-rz'); if(!tv) return null; var big=tv.classList.contains('big'); var st=tv.closest('.gt-stage'); if(!big && (!h||!st)) return null; var r=h?h.getBoundingClientRect():{left:0,width:0,top:0,height:0}; return {x:Math.round(r.left+r.width/2), y:Math.round(r.top+r.height/2), hh:Math.round(r.height), stageH: st?Math.round(st.offsetHeight):0, styleH: st?(st.style.height||''):'', big: big, rz: (window.rkMap710? window.rkMap710.state().resize : null)}; }"""
+
+def rz_drag(pg, x, y0, y1, steps=10, mid_eval=None):
+    pg.mouse.move(x, y0)
+    pg.mouse.down()
+    for i in range(1, steps + 1):
+        pg.mouse.move(x, y0 + (y1 - y0) * i / steps)
+        pg.wait_for_timeout(16)
+    pg.wait_for_timeout(80)
+    mid = None
+    if mid_eval:
+        mid = mid_eval()
+    pg.mouse.up()
+    pg.wait_for_timeout(260)
+    return mid
 
 def boot(pg, wait_ms=3200):
     pg.goto(URL, wait_until="domcontentloaded", timeout=60000)
@@ -136,10 +159,19 @@ def run_mobile(p):
     pg.wait_for_timeout(700)
     srvis = pg.evaluate("()=>{ var s=document.getElementById('rmm-srow'); var c=document.getElementById('rmm-chips'); return {srow: !!(s && !s.hidden), chips: !!(c && !c.hidden), nchips: document.querySelectorAll('#rmm-chips .rmm-qc').length}; }")
     check("모바일 · • 주변·검색 → 검색창·빠른 검색 칩 표시", srvis["srow"] and srvis["chips"] and srvis["nchips"] >= 6, srvis)
+    gid = pg.evaluate(GEOM)
+    check("모바일 · • 주변·검색 첫 화면 — 안내 박스가 검색창·카테고리 버튼을 덮지 않음(겹침 0)", bool(gid and not gid["over"] and not gid["cover"] and gid["msgHidden"]), gid)
+    pg.screenshot(path=os.path.join(OUT, "m02a_search_idle.png"))
     pg.evaluate("""()=>{ var i=document.getElementById('rmm-q'); i.value='안산 부곡동 분식'; i.dispatchEvent(new Event('input',{bubbles:true})); var g=document.getElementById('rmm-go'); g.click(); }""")
     st2 = poll(pg, STATE, lambda s: s and s.get("n", 0) >= 1 and s.get("query") == "안산 부곡동 분식", 45000, 700)
     pg.wait_for_timeout(700)
     st2 = pg.evaluate(STATE)
+    if (st2 or {}).get("n", 0) < 2:
+        # 검색 AI 결과가 한 곳뿐이면 다른 말로 한 번 더 (새 검색어로 한 번 더)
+        pg.evaluate("""()=>{ var i=document.getElementById('rmm-q'); i.value='안산시 상록구 부곡동 맛집'; i.dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('rmm-go').click(); }""")
+        st2 = poll(pg, STATE, lambda s: s and s.get("query") == "안산시 상록구 부곡동 맛집" and s.get("n", 0) >= 1, 45000, 700)
+        pg.wait_for_timeout(700)
+        st2 = pg.evaluate(STATE)
     n = (st2 or {}).get("n", 0); pins = (st2 or {}).get("pins", 0)
     check("모바일 · 주변·검색 결과 도착(장소 2곳 이상)", n >= 2, (st2 or {}).get("items"))
     check("모바일 · 지도 위 실제 장소 핀 2개 이상", pins >= 2, "pins=%s n=%s" % (pins, n))
@@ -147,6 +179,8 @@ def run_mobile(p):
     check("모바일 · 결과 목록(이름·업종·거리) 표시", lc["items"] == n and lc["items"] >= 2 and not lc["hidden"], lc)
     fit2 = pg.evaluate(PANEL_FIT)
     check("모바일 · 주변·검색 판 가로 넘침 0", bool(fit2 and fit2["sw"] <= fit2["cw"] + 1 and not fit2["bad"]), fit2)
+    gres = pg.evaluate(GEOM)
+    check("모바일 · 검색 결과 화면 — 안내 줄이 검색창·목록·지도를 덮지 않음(겹침 0)", bool(gres and not gres["over"] and not gres["cover"]), gres)
     pg.screenshot(path=os.path.join(OUT, "m02_search.png"))
 
     # 핀·목록 선택 동작
@@ -168,8 +202,10 @@ def run_mobile(p):
 
     # ⑤ 말 — "내 위치 보여줘" → 레이저 조준(채널 버튼) → 메인 모니터로 올려 쏘기
     pg.evaluate("()=>{ try{ window.rkGateSay('내 위치 보여줘'); }catch(e){} }")
-    lz = poll(pg, "()=>({n: document.querySelectorAll('.rmm-lz').length, shot: !!document.querySelector('#rkt-chs .rkt-ch.rmm-shot')})", lambda r: r and r.get("n", 0) >= 1, 2500, 100)
-    check("모바일 · 말 걸면 레이저 사각 포커스가 채널 버튼 조준(약간 커짐)", bool(lz and lz["n"] >= 1 and lz["shot"]), lz)
+    lz = poll(pg, "()=>{ var t=document.querySelector('#gt-pages .gt-ch.rkl-laser'); var f=t?t.querySelector('.rmm-tframe'):null; var br=t?t.querySelector('.rkl-br'):null; var eq=false, sc=''; if(t&&f){ var a=t.getBoundingClientRect(), b=f.getBoundingClientRect(); eq=Math.abs(a.left-b.left)<1.5&&Math.abs(a.top-b.top)<1.5&&Math.abs(a.right-b.right)<1.5&&Math.abs(a.bottom-b.bottom)<1.5; sc=getComputedStyle(t).transform; } var chip=document.querySelector('#rkl-chips .rkl-chip.rmm-shot'); var hint=document.querySelector('#rk-gate .rkl-hint'); var hd=hint?getComputedStyle(hint).display:'none'; return {tile:t?t.getAttribute('data-k'):'', frame:!!f, fit:eq, scale:sc, brShown: br? (getComputedStyle(br).display!=='none' && br.getBoundingClientRect().width>0) : false, chipShot:!!chip, chipFrame: chip? !!chip.querySelector('.rmm-tframe') : false, tvFrame: !!document.querySelector('#rk-tv611 .rmm-tframe, #rk-tv611 .rkl-laser'), lz: document.querySelectorAll('.rmm-lz').length, hint: hd}; }", lambda r: r and r.get("tile") == "now" and r.get("frame"), 3000, 100)
+    check("모바일 · 말 걸면 아래 카드(12 실시간 위치) 1개에만 1:1 레이저 사각 테두리", bool(lz and lz.get("tile") == "now" and lz.get("frame") and lz.get("fit") and not lz.get("brShown")), lz)
+    check("모바일 · 레이저 테두리 카드와 함께 확대(scale) · 메인 모니터엔 레이저 테두리 없음 · 하단 중복 안내줄 숨김", bool(lz and lz.get("scale", "none") != "none" and not lz.get("tvFrame") and lz.get("lz", 0) == 0 and lz.get("hint") == "none"), lz)
+    check("모바일 · 쏜 메뉴 칩에도 1:1 레이저 테두리(약간 커짐)", bool(lz and lz.get("chipShot") and lz.get("chipFrame")), lz)
     pg.screenshot(path=os.path.join(OUT, "m04_laser_voice.png"))
     tvv = poll(pg, TV_STATE, lambda t: t and t.get("ch") == "map" and not t.get("hidden"), 4000, 200)
     pg.wait_for_timeout(500)
@@ -213,6 +249,58 @@ def run_mobile(p):
     stt = pg.evaluate(STATE)
     check("모바일 · 타일 터치 → 1번 메인 모니터 내 위치 열림", bool(tvt and tvt.get("ch") == "map" and stt and stt.get("open")), tvt)
     pg.screenshot(path=os.path.join(OUT, "m08_tap_to_tv.png"))
+
+    # ⑧-a 카드를 손으로 잡고 위로 쓱 끌어 올리기(#105710) — 좌우 스와이프는 장 넘김 유지
+    pg.evaluate("()=>{ try{ window.rkLaser675.goto(0); }catch(e){} }")
+    pg.wait_for_timeout(500)
+    pg.evaluate("()=>{ try{ window.scrollTo(0,0); }catch(e){} }")
+    pg.wait_for_timeout(200)
+    tc = pg.evaluate("()=>{ var pe=document.getElementById('gt-pages'); var t=document.querySelector('#gt-pages .gt-ch[data-k=\"cctv\"]'); var r=t.getBoundingClientRect(); var pr=pe.getBoundingClientRect(); return {x:Math.round(r.left+r.width/2), y:Math.round(r.top+r.height*0.62), vis: r.left>=pr.left-2 && r.right<=pr.right+2 && r.top>0 && r.bottom<(window.innerHeight||852)}; }")
+    pg.mouse.move(tc["x"], tc["y"]); pg.mouse.down()
+    for i in range(1, 9):
+        pg.mouse.move(tc["x"], tc["y"] - 80 * i / 8); pg.wait_for_timeout(16)
+    pg.wait_for_timeout(140)
+    fx = pg.evaluate("()=>{ var t=document.querySelector('#gt-pages .gt-ch.rkl-laser'); return {k: t?t.getAttribute('data-k'):'', frame: !!(t&&t.querySelector('.rmm-tframe')), shot: !!document.querySelector('#rkl-chips .rkl-chip.rmm-shot'), scale: t?getComputedStyle(t).transform:''}; }")
+    pg.screenshot(path=os.path.join(OUT, "m09_dragup_laser.png"))
+    pg.mouse.up()
+    check("모바일 · 카드를 위로 쓱 끌어 올리면 살짝 커짐 + 레이저 1:1 테두리 조준", bool(fx.get("k") == "cctv" and fx.get("frame") and fx.get("shot") and fx.get("scale", "none") != "none"), fx)
+    tvu = poll(pg, TV_STATE, lambda t: t and t.get("ch") == "cctv", 5000, 200)
+    check("모바일 · 위로 끌어 올린 카드가 1번 메인 모니터로 바로 올라가 열림", bool(tvu and tvu.get("ch") == "cctv"), tvu)
+    pg.wait_for_timeout(500)
+    ch_before = pg.evaluate("()=>window.rkTV611.state().ch")
+    tc2 = pg.evaluate("()=>{ var t=document.querySelector('#gt-pages .gt-page:not([hidden]) .gt-ch'); var r=t.getBoundingClientRect(); return {x:Math.round(r.left+r.width/2), y:Math.round(r.top+r.height/2)}; }")
+    pg.mouse.move(tc2["x"], tc2["y"]); pg.mouse.down()
+    for i in range(1, 9):
+        pg.mouse.move(tc2["x"] - 140 * i / 8, tc2["y"] - 12 * i / 8); pg.wait_for_timeout(16)
+    pg.mouse.up(); pg.wait_for_timeout(500)
+    fx2 = pg.evaluate("()=>({laser: !!document.querySelector('#gt-pages .gt-ch.rkl-laser'), ch: window.rkTV611.state().ch, room: (function(){var v=document.getElementById('rk-vs'); return !!(v && !v.hidden && v.classList.contains('on'));})()})")
+    check("모바일 · 좌우 스와이프(|Δx|>|Δy|)는 위로 끌기로 오인하지 않음(장 넘김 경로 유지)", bool((not fx2["laser"]) and fx2["ch"] == ch_before and not fx2["room"]), fx2)
+
+    # ⑧-b 메인 모니터 아래 테두리 손잡이 — 고무줄처럼 실시간 크기 조절(#105655·#105673)
+    pg.evaluate("()=>{ try{ window.scrollTo(0,0); }catch(e){} }")
+    pg.wait_for_timeout(200)
+    rz0 = pg.evaluate(RZP)
+    check("모바일 · 메인 모니터 아래 리사이즈 손잡이 표시", bool(rz0 and rz0["hh"] >= 8 and rz0["stageH"] > 120 and not rz0["big"]), rz0)
+    base_h = rz0["stageH"] if rz0 else 0
+    mid1 = rz_drag(pg, rz0["x"], rz0["y"], rz0["y"] + 100, 10, lambda: pg.evaluate(RZP))
+    rz1 = pg.evaluate(RZP)
+    check("모바일 · 아래로 당기면 손가락 따라 실시간으로 커짐(고무줄)", bool(mid1 and mid1["stageH"] > base_h + 80 and abs(mid1["stageH"] - (base_h + 100)) <= 6), {"base": base_h, "mid": mid1 and mid1["stageH"], "after": rz1 and rz1["stageH"]})
+    check("모바일 · 손 뗀 높이 그대로 유지(고정 단계로 뚝 끊기지 않음)", bool(rz1 and rz1["stageH"] > base_h + 80 and rz1["styleH"] and abs(rz1["stageH"] - mid1["stageH"]) <= 2), {"rect": rz1 and rz1["stageH"], "style": rz1 and rz1["styleH"], "mid": mid1 and mid1["stageH"]})
+    pg.screenshot(path=os.path.join(OUT, "m10_resize_mid.png"))
+    mid2 = rz_drag(pg, rz0["x"], rz1["y"] - 0, rz1["y"] + 60, 8, lambda: pg.evaluate(RZP))
+    rz2 = pg.evaluate(RZP)
+    check("모바일 · 이어서 더 당기면 그 높이에서 또 부드럽게 커짐", bool(mid2 and mid2["stageH"] >= rz1["stageH"] and mid2["stageH"] > 0), {"prev": rz1["stageH"], "mid2": mid2 and mid2["stageH"], "after": rz2 and rz2["stageH"]})
+    rz_drag(pg, rz0["x"], rz2["y"], rz2["y"] - 500, 12)
+    rz3 = pg.evaluate(RZP)
+    check("모바일 · 위로 밀면 기본 높이로 복원", bool(rz3 and abs(rz3["stageH"] - base_h) <= 3 and not rz3["styleH"]), {"base": base_h, "now": rz3 and rz3["stageH"], "style": rz3 and rz3["styleH"]})
+    rz_drag(pg, rz0["x"], rz0["y"], rz0["y"] + 640, 16)
+    rz4 = pg.evaluate(RZP)
+    check("모바일 · 끝까지 깊게 당겨 손 떼면 전체화면(⛶)으로 딱 붙음", bool(rz4 and rz4["big"]), rz4)
+    pg.screenshot(path=os.path.join(OUT, "m11_resize_full.png"))
+    pg.evaluate("()=>{ var b=document.getElementById('rkt-big'); if(b) b.click(); }")
+    pg.wait_for_timeout(700)
+    rz5 = pg.evaluate(RZP)
+    check("모바일 · 전체화면 닫으면 기본 높이로 돌아옴", bool(rz5 and not rz5["big"] and abs(rz5["stageH"] - base_h) <= 3), rz5)
 
     # ⑨ 대기 상태 자동 전환(#105248) — 새로 열고 아무것도 만지지 않는다(같은 페이지를 새로고침)
     pg2 = pg
@@ -259,8 +347,8 @@ def run_pc(p):
 
     # 말 → 와이드 대문의 1번 메인 모니터를 열며 내 위치
     pg.evaluate("()=>{ window.rkGateSay('내 위치 보여줘'); }")
-    lz = poll(pg, "()=>({n: document.querySelectorAll('.rmm-lz').length})", lambda r: r and r.get("n", 0) >= 1, 2500, 100)
-    check("PC · 말 걸면 레이저 조준 표시", bool(lz and lz["n"] >= 1), lz)
+    lz = poll(pg, "()=>{ var t=document.querySelector('#gt-pages .gt-ch.rkl-laser'); var f=t?t.querySelector('.rmm-tframe'):null; var br=t?t.querySelector('.rkl-br'):null; var eq=false, sc=''; if(t&&f){ var a=t.getBoundingClientRect(), b=f.getBoundingClientRect(); eq=Math.abs(a.left-b.left)<1.5&&Math.abs(a.top-b.top)<1.5&&Math.abs(a.right-b.right)<1.5&&Math.abs(a.bottom-b.bottom)<1.5; sc=getComputedStyle(t).transform; } var chip=document.querySelector('#rkl-chips .rkl-chip.rmm-shot'); var hint=document.querySelector('#rk-gate .rkl-hint'); var hd=hint?getComputedStyle(hint).display:'none'; return {tile:t?t.getAttribute('data-k'):'', frame:!!f, fit:eq, scale:sc, brShown: br? (getComputedStyle(br).display!=='none' && br.getBoundingClientRect().width>0) : false, chipShot:!!chip, chipFrame: chip? !!chip.querySelector('.rmm-tframe') : false, tvFrame: !!document.querySelector('#rk-tv611 .rmm-tframe, #rk-tv611 .rkl-laser'), lz: document.querySelectorAll('.rmm-lz').length, hint: hd}; }", lambda r: r and r.get("tile") == "now" and r.get("frame"), 2500, 100)
+    check("PC · 말 걸면 아래 카드(12 실시간 위치) 1개에만 1:1 레이저 사각 테두리 · 메인 모니터엔 테두리 없음 · 하단 중복 안내줄 숨김", bool(lz and lz.get("tile") == "now" and lz.get("frame") and lz.get("fit") and not lz.get("brShown") and not lz.get("tvFrame") and lz.get("hint") == "none"), lz)
     tvm = poll(pg, "()=>{ var g=document.getElementById('rk-gate'); var t=document.getElementById('rk-tv611'); return {tvopen: !!(g && g.classList.contains('rkl-tvopen')), ch: window.rkTV611.state().ch, on: !!(t && !t.hidden && t.classList.contains('on'))}; }",
                lambda r: r and r.get("ch") == "map" and r.get("on"), 6000, 250)
     stm = poll(pg, STATE, lambda s: s and s.get("open") and s.get("map") and s.get("map", {}).get("tile") == 1, 15000, 400)
@@ -272,7 +360,26 @@ def run_pc(p):
     check("PC · 내 위치 판 가로 넘침 0", bool(fitm and fitm["sw"] <= fitm["cw"] + 1 and not fitm["bad"] and ovm["docW"] <= ovm["winW"]), {"fit": fitm, "ov": ovm})
     pg.screenshot(path=os.path.join(OUT, "p01_map.png"))
 
-    # 말 — "안산 부곡동 맛집" → 핀 + 목록
+    # PC 마우스 드래그 — 메인 모니터 아래 손잡이로 높이 조절
+    rz0 = pg.evaluate(RZP)
+    check("PC · 메인 모니터 아래 리사이즈 손잡이 표시", bool(rz0 and rz0["hh"] >= 8 and rz0["stageH"] > 120 and not rz0["big"]), rz0)
+    pcbase = rz0["stageH"] if rz0 else 0
+    midp = rz_drag(pg, rz0["x"], rz0["y"], rz0["y"] + 26, 8, lambda: pg.evaluate(RZP))
+    rzp1 = pg.evaluate(RZP)
+    check("PC · 마우스로 아래로 당기면 실시간으로 커지고 손 뗀 높이 유지", bool(midp and rzp1 and midp["stageH"] > pcbase + 3 and rzp1["stageH"] >= midp["stageH"] - 2 and not rzp1["big"]), {"base": pcbase, "mid": midp and midp["stageH"], "after": rzp1 and rzp1["stageH"]})
+    pg.screenshot(path=os.path.join(OUT, "p04_resize_mid.png"))
+    rz_drag(pg, rz0["x"], rzp1["y"], rzp1["y"] - 400, 10)
+    rzp2 = pg.evaluate(RZP)
+    check("PC · 위로 밀면 기본 높이로 복원", bool(rzp2 and abs(rzp2["stageH"] - pcbase) <= 3 and not rzp2["styleH"]), {"base": pcbase, "now": rzp2 and rzp2["stageH"]})
+
+    # • 주변·검색 첫 화면(검색어 없이) — 안내 박스가 검색창·카테고리 버튼을 덮지 않는지
+    pg.evaluate("()=>{ window.rkGateSay('주변 검색'); }")
+    pg.wait_for_timeout(2000)
+    gid = pg.evaluate(GEOM)
+    check("PC · • 주변·검색 첫 화면 — 안내 박스가 검색창·카테고리 버튼을 덮지 않음(겹침 0)", bool(gid and not gid["over"] and not gid["cover"] and gid["msgHidden"]), gid)
+    pg.screenshot(path=os.path.join(OUT, "p00_search_idle.png"))
+
+    # 말 — "안산 부곡동 분식" → 핀 + 목록
     pg.evaluate("()=>{ window.rkGateSay('안산 부곡동 분식'); }")
     sts = poll(pg, STATE, lambda s: s and s.get("query") == "안산 부곡동 분식" and s.get("n", 0) >= 1, 45000, 700)
     pg.wait_for_timeout(800)
@@ -280,6 +387,8 @@ def run_pc(p):
     check("PC · “안산 부곡동 분식” → 지도 핀 + 목록", bool(sts and sts.get("n", 0) >= 2 and sts.get("pins", 0) >= 2), json.dumps(sts, ensure_ascii=False)[:260] if sts else None)
     fit2 = pg.evaluate(PANEL_FIT)
     check("PC · 주변·검색 판 가로 넘침 0", bool(fit2 and fit2["sw"] <= fit2["cw"] + 1 and not fit2["bad"]), fit2)
+    gres = pg.evaluate(GEOM)
+    check("PC · 검색 결과 화면 — 안내 줄이 검색창·목록·지도를 덮지 않음(겹침 0)", bool(gres and not gres["over"] and not gres["cover"]), gres)
     pg.screenshot(path=os.path.join(OUT, "p02_search.png"))
 
     # 타일 터치 — 고속도로 CCTV
@@ -290,6 +399,16 @@ def run_pc(p):
     pg.screenshot(path=os.path.join(OUT, "p03_tap_cctv.png"))
     ov3 = pg.evaluate(OVER)
     check("PC · 끝까지 가로 넘침 0", ov3["docW"] <= ov3["winW"], ov3)
+    # PC — 끝까지 깊게 당기면 전체화면으로 스냅
+    rz9 = pg.evaluate(RZP)
+    if rz9 and not rz9["big"]:
+        rz_drag(pg, rz9["x"], rz9["y"], rz9["y"] + 520, 14)
+        rzf = pg.evaluate(RZP)
+        check("PC · 끝까지 깊게 당겨 손 떼면 전체화면(⛶)으로 딱 붙음", bool(rzf and rzf["big"]), rzf)
+        pg.evaluate("()=>{ var b=document.getElementById('rkt-big'); if(b) b.click(); }")
+        pg.wait_for_timeout(700)
+        rzg = pg.evaluate(RZP)
+        check("PC · 전체화면 닫으면 기본 높이로 돌아옴", bool(rzg and not rzg["big"] and abs(rzg["stageH"] - pcbase) <= 3), rzg)
     check("PC · pageerror 0건", len(errs) == 0, errs[:4])
     ctx.close()
     b.close()

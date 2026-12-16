@@ -109,10 +109,11 @@
       + '<button type="button" class="rmm-btn" id="rmm-rf" aria-label="다시 찾기">새로고침</button>'
       + '</div>'
       + '<div class="rmm-srow" id="rmm-srow" hidden>'
-      + '<input id="rmm-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="장소 검색 — 안산 부곡동 맛집" aria-label="장소 검색어">'
+      + '<input id="rmm-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="장소 검색 — 예) 안산 부곡동 맛집" aria-label="장소 검색어">'
       + '<button type="button" class="rmm-go" id="rmm-go">검색</button>'
       + '</div>'
       + '<div class="rmm-chips" id="rmm-chips" hidden role="group" aria-label="빠른 검색"></div>'
+      + '<div class="rmm-msg" id="rmm-msg" hidden role="status" aria-live="polite"><b id="rmm-msg-b"></b><span id="rmm-msg-s"></span></div>'
       + '<div class="rmm-stage" id="rmm-stage">'
       + '  <div class="rmm-mappane">'
       + '    <div class="rmm-map" id="rmm-map"></div>'
@@ -127,8 +128,7 @@
       + '  </div>'
       + '  <div class="rmm-list" id="rmm-list" hidden></div>'
       + '</div>'
-      + '<div class="rmm-wxv" id="rmm-wxv" hidden></div>'
-      + '<div class="rmm-msg" id="rmm-msg" hidden><b id="rmm-msg-b"></b><span id="rmm-msg-s"></span></div>';
+      + '<div class="rmm-wxv" id="rmm-wxv" hidden></div>';
     scr.appendChild(p);
     C.built = 1;
     bindPanel(p);
@@ -746,7 +746,7 @@
   }
 
   function showSearchIdle() {
-    setMsg('무엇을 찾으시나요?', '예) 안산 부곡동 맛집 · 근처 공업사 찾아줘 · 시흥 목감동 렉카', false);
+    clearMsg();          /* 검색창·카테고리 버튼을 가리지 않는다 — 안내는 입력창 placeholder 와 빠른 검색 칩이 맡는다 */
     getPos(function (pos) {
       if (!C.open || C.ch !== 'search') return;
       buildMap(function (ok) {
@@ -1025,33 +1025,54 @@
   }
 
   /* 가벼운 채널: (1) 채널 버튼을 부드럽게 보이게 스크롤 → 레이저 조준 → (2) 메인 모니터로 올려 쏘기 → (3) 채널 켜기 */
+  /* 말·타일 공통 — 레이저 사각 테두리는 «아래 멀티 모니터 카드 1개»에만 1:1로 맞춰 비추고,
+     위쪽 1번 메인 모니터(#rk-tv611)에는 레이저 테두리를 두르지 않고 화면만 깔끔히 전환한다(#105605·#105627) */
+  var CH_TILE = { map: 'now', search: 'search', cctv: 'cctv', yt: 'search2', wx: 'life', radio: '' };
+  function goTile(tileKey, text, cb) {
+    /* 가려진 장이면 부드럽게 넘겨 도착한 뒤에 조준한다 */
+    var tile = tileKey ? (tileOf(tileKey) || document.querySelector('#gt-pages .gt-ch[data-k="' + tileKey + '"]')) : null;
+    if (!tile) { cb(null); return; }
+    var pg = tile.closest ? tile.closest('.gt-page') : null, pages = $('gt-pages');
+    var all = pages ? [].slice.call(pages.querySelectorAll(':scope > .gt-page')).filter(function (p) { return !p.hidden; }) : [];
+    var pi = pg ? all.indexOf(pg) : -1, cur = {};
+    try { cur = window.rkLaser675 && window.rkLaser675.state ? window.rkLaser675.state() : {}; } catch (eS) {}
+    if (pi >= 0 && pi !== cur.page && window.rkLaser675 && window.rkLaser675.goto) {
+      try { window.rkLaser675.goto(pi); } catch (eG) {}
+      var dock = $('rkl-chips'), dchip = dock && dock.querySelector('.rkl-chip[data-k="' + tileKey + '"]');
+      if (dock && dchip && dock.scrollWidth > dock.clientWidth + 4) revealX(dock, dchip, 280);
+      setTimeout(function () {
+        if (window.rkLaser675 && window.rkLaser675.focus) { try { window.rkLaser675.focus(tileKey, text || '', { speak: false }); } catch (e0) {} }
+        cb(tile);
+      }, 380);
+      return;
+    }
+    if (window.rkLaser675 && window.rkLaser675.focus) { try { window.rkLaser675.focus(tileKey, text || '', { speak: false }); } catch (e0) {} }
+    setTimeout(function () { cb(tile); }, 40);
+  }
   function runLightOnGate(c, opts) {
     opts = opts || {};
     AUTO.busy = 1; AUTO.lastUser = Date.now(); AUTO.hold = Date.now() + CH_HOLD_MS; restoreAutoMute();
     ensureGateTV(function () {
       var tv = $('rk-tv611');
-      function aim() {
-      var chs = tv && tv.querySelector('#rkt-chs');
-      var chip = chs && chs.querySelector('.rkt-ch[data-ch="' + c.ch + '"]');
-      function fire() {
-        if (chip) { shotChip(chip, true); try { chip.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e0) {} }
-        var lz = laserBox(chip, 720);
+      var tk = CH_TILE[c.ch] || '';
+      if (!tk) {
+        /* 라디오처럼 아래 카드가 없는 채널은 테두리 없이 화면만 전환 */
+        riseToMonitor(tv, function () { startChannel(c); setTimeout(function () { AUTO.busy = 0; }, 260); });
+        return;
+      }
+      goTile(tk, opts.text || '', function (tile) {
+        if (!tile) { riseToMonitor(tv, function () { startChannel(c); setTimeout(function () { AUTO.busy = 0; }, 260); }); return; }
         setTimeout(function () {
-          if (lz) lz.stop();
-          shotChip(chip, false);
           if (opts.noRise) { startChannel(c); setTimeout(function () { AUTO.busy = 0; }, 200); return; }
-          riseToMonitor(chip, function () { startChannel(c); setTimeout(function () { AUTO.busy = 0; }, 260); });
+          riseToMonitor(tile, function () {
+            startChannel(c);
+            setTimeout(function () {
+              AUTO.busy = 0;
+              try { if (window.rkLaser675) window.rkLaser675.clear(); } catch (e2) {}
+            }, 420);
+          });
         }, 620);
-      }
-      if (!chip) { riseToMonitor(tv, function () { startChannel(c); AUTO.busy = 0; }); return; }
-      if (chs.scrollWidth > chs.clientWidth + 4) revealX(chs, chip, 280, function () { setTimeout(fire, 60); });
-      else setTimeout(fire, 60);
-      }
-      /* 채널 줄이 접혀 있으면 먼저 펼친다 — 접힌 채로는 버튼이 보이지 않아 조준할 수 없다 */
-      if (tv && tv.classList.contains('chfold') && window.rkTV611 && window.rkTV611.chfold) {
-        try { window.rkTV611.chfold(false); } catch (eUf) {}
-        setTimeout(aim, 340);
-      } else aim();
+      });
     });
   }
   function startChannel(c) {
@@ -1272,6 +1293,43 @@
     handleTileTap(t, k);
   }, true);
 
+  /* ── 카드를 손으로 잡고 위로 쓱 끌어 올리기(#105710) ──────────────────────
+     |Δy| > |Δx| 이고 위로 35px 이상이면, 톡 눌렀을 때와 똑같이 살짝 커짐 + 레이저 조준 →
+     위쪽 1번 메인 모니터로 올라가 열린다. 좌우 스와이프(|Δx|>|Δy|)는 기존 장 넘김 그대로. */
+  var UD = { on: 0, x: 0, y: 0, k: '', tile: null, id: null, fired: 0, axis: '' };
+  window.addEventListener('pointerdown', function (ev) {
+    try {
+      if (!gateFrontNow()) return;
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      var t = ev.target && ev.target.closest ? ev.target.closest('#gt-pages .gt-ch[data-k]') : null;
+      if (!t) return;
+      UD.on = 1; UD.x = ev.clientX; UD.y = ev.clientY; UD.id = ev.pointerId;
+      UD.k = t.getAttribute('data-k'); UD.tile = t; UD.fired = 0; UD.axis = '';
+    } catch (e0) {}
+  }, true);
+  window.addEventListener('pointermove', function (ev) {
+    try {
+      if (!UD.on || UD.fired) return;
+      if (UD.id !== null && ev.pointerId !== UD.id) return;
+      var dx = ev.clientX - UD.x, dy = ev.clientY - UD.y;
+      if (!UD.axis && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) UD.axis = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x';
+      if (UD.axis !== 'y') return;                 /* 좌우 스와이프는 장 넘김에 맡긴다 */
+      if (dy <= -35 && Math.abs(dy) > Math.abs(dx)) {
+        UD.fired = 1;
+        var k = UD.k;
+        if (TILE_LIGHT[k] || TILE_CPLX[k]) {
+          if (ev.cancelable) ev.preventDefault();
+          handleTileTap(UD.tile, k);
+        }
+      }
+    } catch (e1) {}
+  }, { capture: true, passive: false });
+  function udEnd(ev) {
+    if (UD.id === null || ev.pointerId === undefined || ev.pointerId === UD.id) { UD.on = 0; UD.id = null; }
+  }
+  window.addEventListener('pointerup', udEnd, true);
+  window.addEventListener('pointercancel', udEnd, true);
+
   /* ══ ⑭ 아래 멀티 모니터·하단 메뉴 — 알아서 순환 + 자동 스크롤 + 레이저/확대 ══ */
   var AUTO = { on: true, idx: -1, lastStep: 0, lastUser: Date.now(), busy: 0, tapping: 0, ptrs: 0,
     hold: 0, lastVoice: 0, lastChAt: 0, chIdx: -1, chCur: '', weMuted: 0 };
@@ -1396,8 +1454,21 @@
     document.addEventListener('scroll', function () { AUTO.lastUser = Date.now(); AUTO.hold = Date.now() + CH_HOLD_MS; }, true);
   } catch (e1) {}
 
-  /* 레이저 타깃이 된 타일·칩의 푸른 표시 — rkLaser675.focus 를 감싸 칩에도 약간 확대 */
+  /* 레이저 타깃이 된 타일·칩 — 1:1 로 딱 맞는 사각 테두리(.rmm-tframe)를 그 카드 안에 심는다.
+     카드가 커질 때(scale) 테두리도 카드와 함께 똑같이 커지고, 둥근 모서리도 그대로 따라간다(#105605).
+     rk-laser 가 따로 그리던 모서리 꺾쇠(.rkl-br, 살짝 어긋남)는 CSS 로 숨긴다. */
   var LAST_CHIP = null;
+  function clearFrames() {
+    try { [].slice.call(document.querySelectorAll('.rmm-tframe')).forEach(function (f) { if (f.parentNode) f.parentNode.removeChild(f); }); } catch (e0) {}
+  }
+  function putFrame(el) {
+    if (!el || !el.appendChild) return;
+    try { if (el.querySelector(':scope > .rmm-tframe')) return; } catch (e1) {}
+    var f = document.createElement('i');
+    f.className = 'rmm-tframe';
+    f.setAttribute('aria-hidden', 'true');
+    el.appendChild(f);
+  }
   function wrapLaser() {
     var L = window.rkLaser675;
     if (!L || typeof L.focus !== 'function' || L.focus.__rkMapShot) return;
@@ -1412,6 +1483,13 @@
         if (LAST_CHIP) LAST_CHIP.classList.remove('rmm-shot');
         var ch = kk ? dockChip(kk) : null;
         if (ch) { ch.classList.add('rmm-shot'); LAST_CHIP = ch; }
+        clearFrames();
+        if (r && kk) {
+          var t = tileOf(kk) || document.querySelector('#gt-pages .gt-ch[data-k="' + kk + '"]');
+          if (t && t.classList.contains('rkl-laser')) putFrame(t);
+          if (ch) putFrame(ch);
+          /* 레이저 테두리는 위쪽 1번 메인 모니터에는 두르지 않는다(#105627) */
+        }
       } catch (e0) {}
       return r;
     };
@@ -1424,19 +1502,165 @@
     var f0 = L.clear;
     var w = function () {
       if (LAST_CHIP) { LAST_CHIP.classList.remove('rmm-shot'); LAST_CHIP = null; }
+      clearFrames();
       return f0.apply(this, arguments);
     };
     w.__rkMapShot = 1;
     try { L.clear = w; } catch (e0) {}
   }
 
+  /* ══ ⑭-b 메인 모니터 아래 테두리 손잡이 — 잡고 당기면 고무줄처럼 실시간 크기 조절 ══════
+     #105655·#105673 — 하단 테두리 리사이즈 핸들(채널 접기 손잡이와 구분되는 맨 아래 막대):
+       · 아래로 당기면 손가락을 따라 부드럽게 커지고(기본 높이 → 화면 65%까지 그대로 따라옴)
+       · 65%를 넘어 더 끝까지 깊게 당기면 고무줄 저항 뒤 손을 뗄 때 전체화면(⛶)으로 딱 붙는다
+       · 위로 밀면 저항이 걸리다 손을 떼면 기본 높이로 복원 / 그 밖에 손을 뗀 높이는 그대로 유지
+       · PC 마우스 드래그 · 모바일 터치 드래그 모두 같은 포인터 이벤트로 동작 */
+  var RZ = { on: 0, pid: null, startY: 0, baseH: 0, natH: 0, midH: 0, maxH: 0, fullAt: 0, curH: 0, rawH: 0, savedH: 0, moved: 0 };
+
+  function natStageH(tv, stage) {
+    var scr = $('gt-scr');
+    var cs = null;
+    try { cs = getComputedStyle(stage); } catch (e0) {}
+    var pad = cs ? ((parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)) : 0;
+    var sh = scr ? scr.getBoundingClientRect().height : 0;
+    if (sh > 80) return Math.round(sh + pad);
+    return Math.round(stage.offsetHeight || (tv.offsetHeight + 14));
+  }
+  function applyStageH(hpx) {
+    var tv = tvBox(); if (!tv) return;
+    var stage = tv.closest ? tv.closest('.gt-stage') : null; if (!stage) return;
+    stage.style.height = Math.max(80, Math.round(hpx)) + 'px';
+    try { window.dispatchEvent(new Event('resize')); } catch (e0) {}
+    try { if (M.map && C.open && C.ch !== 'wx') M.map.invalidateSize(); } catch (e1) {}
+  }
+  function clearStageH() {
+    var tv = tvBox(); if (!tv) return;
+    var stage = tv.closest ? tv.closest('.gt-stage') : null; if (!stage) return;
+    stage.style.height = '';
+    try { window.dispatchEvent(new Event('resize')); } catch (e0) {}
+    try { if (M.map && C.open && C.ch !== 'wx') M.map.invalidateSize(); } catch (e1) {}
+  }
+  function rzEnd(commit) {
+    if (!RZ.on) return;
+    RZ.on = 0; RZ.pid = null;
+    var tv = tvBox();
+    if (tv) tv.classList.remove('rmm-rz-on');
+    try { document.body.classList.remove('rmm-rz-drag'); } catch (e0) {}
+    if (!commit || !RZ.moved) return;
+    if (RZ.rawH >= RZ.fullAt) {
+      /* 끝까지 깊게 당김 → 전체화면(⛶)으로 딱 붙임 */
+      RZ.savedH = 0; clearStageH();
+      try { if (window.rkTV611 && window.rkTV611.big) window.rkTV611.big(true); } catch (e1) {}
+      return;
+    }
+    if (RZ.rawH <= RZ.natH + 6) {
+      /* 위로 밀어 올림 → 기본 높이로 복원 */
+      RZ.savedH = 0; clearStageH();
+      return;
+    }
+    /* 손을 뗀 높이를 그대로 유지 (고무줄처럼 늘고 줄다 멈춘 그 자리) */
+    RZ.savedH = Math.round(RZ.curH);
+    applyStageH(RZ.savedH);
+  }
+  function bindResize(h) {
+    if (!h || h.__rkRz) return;
+    h.__rkRz = 1;
+    h.addEventListener('pointerdown', function (ev) {
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      var tv = tvBox(); if (!tv || tv.classList.contains('big')) return;
+      var stage = tv.closest ? tv.closest('.gt-stage') : null; if (!stage) return;
+      ev.preventDefault(); ev.stopPropagation();
+      RZ.on = 1; RZ.pid = ev.pointerId; RZ.moved = 0;
+      try { h.setPointerCapture(ev.pointerId); } catch (e0) {}
+      RZ.startY = ev.clientY;
+      RZ.natH = natStageH(tv, stage);
+      RZ.baseH = RZ.savedH || RZ.natH;
+      RZ.curH = RZ.baseH; RZ.rawH = RZ.baseH;
+      RZ.vh = window.innerHeight || 800;
+      RZ.midH = Math.max(RZ.natH, Math.round(RZ.vh * 0.65));
+      RZ.maxH = Math.round(RZ.vh * 0.92);
+      RZ.fullAt = Math.max(Math.round(RZ.vh * 0.80), RZ.midH + 40);
+      tv.classList.add('rmm-rz-on');
+      try { document.body.classList.add('rmm-rz-drag'); } catch (e1) {}
+    });
+    h.addEventListener('pointermove', function (ev) {
+      if (!RZ.on) return;
+      if (RZ.pid !== null && ev.pointerId !== RZ.pid) return;
+      if (ev.cancelable) ev.preventDefault();
+      var dy = ev.clientY - RZ.startY;
+      if (!RZ.moved && Math.abs(dy) < 3) return;
+      RZ.moved = 1;
+      /* baseH 가 자연(기본) 높이보다 크면(= 사용자가 늘려 둔 상태) 기준점은 자연 높이 — 위로 밀면 기본으로 복원 */
+      var startH = RZ.savedH || RZ.natH;
+      var raw = startH + dy;
+      RZ.rawH = raw;
+      var hpx;
+      if (raw <= RZ.natH) {
+        /* 위로 밀기 — 손가락보다 조금 덜 따라가는 고무줄(최대 42px) */
+        var up = RZ.natH - raw;
+        hpx = RZ.natH - Math.min(42, up * 0.22);
+      } else if (raw <= RZ.midH) {
+        hpx = raw;                               /* 65%까지는 손가락을 1:1 로 따라온다 */
+      } else {
+        /* 65% 넘어서는 고무줄 저항 — 한계(92%)에 닿지 않고 점점 둔해진다 */
+        var ex = raw - RZ.midH, room = RZ.maxH - RZ.midH;
+        hpx = RZ.midH + room * (1 - Math.exp(-ex / Math.max(90, room * 0.55)));
+      }
+      RZ.curH = hpx;
+      applyStageH(hpx);
+    });
+    h.addEventListener('pointerup', function (ev) { if (RZ.pid === null || ev.pointerId === RZ.pid) rzEnd(true); });
+    h.addEventListener('pointercancel', function (ev) { if (RZ.pid === null || ev.pointerId === RZ.pid) rzEnd(true); });
+    h.addEventListener('lostpointercapture', function () { if (RZ.on) rzEnd(true); });
+    /* 데스크톱 — 키보드(위/아래 화살표)로도 높이 조절 */
+    h.addEventListener('keydown', function (ev) {
+      var tv = tvBox(); if (!tv || tv.classList.contains('big')) return;
+      if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
+      ev.preventDefault(); ev.stopPropagation();
+      var stage = tv.closest ? tv.closest('.gt-stage') : null; if (!stage) return;
+      RZ.natH = natStageH(tv, stage);
+      RZ.vh = window.innerHeight || 800;
+      RZ.midH = Math.max(RZ.natH, Math.round(RZ.vh * 0.65));
+      RZ.maxH = Math.round(RZ.vh * 0.92);
+      var cur = RZ.savedH || RZ.natH;
+      var nxt = cur + (ev.key === 'ArrowDown' ? 30 : -30);
+      if (nxt >= RZ.midH + 40 && ev.key === 'ArrowDown') {
+        RZ.savedH = 0; clearStageH();
+        try { if (window.rkTV611 && window.rkTV611.big) window.rkTV611.big(true); } catch (eK) {}
+        return;
+      }
+      if (nxt <= RZ.natH + 4) { RZ.savedH = 0; clearStageH(); return; }
+      RZ.savedH = Math.min(RZ.maxH, nxt);
+      applyStageH(RZ.savedH);
+    });
+  }
+  function ensureResize() {
+    var tv = tvBox(); if (!tv) return false;
+    var h = tv.querySelector('#rmm-rz');
+    if (!h) {
+      h = document.createElement('div');
+      h.id = 'rmm-rz';
+      h.className = 'rmm-rz';
+      h.setAttribute('role', 'separator');
+      h.setAttribute('aria-orientation', 'horizontal');
+      h.setAttribute('aria-label', '메인 모니터 높이 조절 — 아래로 당기면 커지고 끝까지 당기면 전체화면, 위로 밀면 기본 크기');
+      h.setAttribute('aria-valuemin', '0');
+      h.setAttribute('aria-valuemax', '100');
+      h.setAttribute('tabindex', '0');
+      h.innerHTML = '<span class="rmm-rz-grip" aria-hidden="true"></span><span class="rmm-rz-tx" aria-hidden="true">높이 조절</span>';
+      tv.appendChild(h);
+    }
+    bindResize(h);
+    return true;
+  }
+
   /* ══ ⑮ 시작 ══════════════════════════════════════════════════════════ */
   var chipTimer = setInterval(function () {
     var tv = tvBox();
-    if (tv && tv.querySelector('#rkt-chs')) ensureChip();
+    if (tv && tv.querySelector('#rkt-chs')) { ensureChip(); ensureResize(); }
   }, 400);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { ensureChip(); });
-  else ensureChip();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { ensureChip(); ensureResize(); });
+  else { ensureChip(); ensureResize(); }
 
   wrapSmart(); wrapLaser(); wrapLaserClear();
   setInterval(function () {
@@ -1457,6 +1681,7 @@
     state: function () {
       return {
         auto: { on: AUTO.on, idx: AUTO.idx, lastStep: AUTO.lastStep, busy: AUTO.busy, tapping: AUTO.tapping, ptrs: AUTO.ptrs, lastUser: AUTO.lastUser, hold: AUTO.hold, lastChAt: AUTO.lastChAt, chIdx: AUTO.chIdx, chCur: AUTO.chCur, weMuted: AUTO.weMuted, list: AUTO_CH.slice() },
+        resize: { on: RZ.on, savedH: RZ.savedH, natH: RZ.natH, curH: Math.round(RZ.curH), rawH: Math.round(RZ.rawH), midH: RZ.midH, fullAt: RZ.fullAt, handle: !!document.getElementById('rmm-rz') },
         chip: !!document.querySelector('#rk-tv611 .rkt-ch[data-ch="map"]'),
         laser: (function () { try { return window.rkLaser675 ? window.rkLaser675.state() : null; } catch (e) { return null; } })()
       };
