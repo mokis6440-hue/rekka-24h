@@ -44,17 +44,22 @@
       if (sv && /^[\w-]{11}$/.test(sv)) LIVE[li].vid = sv;
     }
   } catch (eLive) {}
-  /* 대문 모니터에 돌릴 홍보·광고 영상 — 관리자 [영상순환] 보드가 있으면 그것을 따른다 */
+  /* 대문 모니터에 돌릴 홍보·광고 영상 — 관리자 [영상순환] 보드가 있으면 그것을 따른다
+     v688(사장님 지시) — 일반 고객·테스터에게는 «오늘 만든 최종본»만 보인다.
+     구버전(v14·v16b·v17·플레이스토어 v3~v5·히어로 v5·광고 v546·미니TV)은
+     assets/admin-archive/ 로 옮겨 관리자(4984) 보관함에서만 본다. */
   var PROMO_DEFAULT = [
-    { src: 'assets/rekka-promo-allinone-v18-final.mp4', title: '렉카연대 올인원 홍보 v18 (대표 본편)' },
-    { src: 'assets/rekka-promo-allinone-v17.mp4', title: '렉카연대 올인원 홍보 v17' },
-    { src: 'assets/rekka-promo-allinone-v16b.mp4', title: '렉카연대 올인원 홍보 v16b' },
-    { src: 'assets/rekka-promo-allinone-v14.mp4', title: '렉카연대 올인원 v14' },
-    { src: 'assets/rekka-playstore-promo-v5.mp4', title: '플레이스토어 홍보 v5' },
-    { src: 'assets/rekka-ad-promo-v546.mp4', title: '광고 홍보 v546' },
-    { src: 'assets/mini-tv-crane.mp4', title: '미니TV 크레인 구난' },
-    { src: 'assets/mini-tv-road.mp4', title: '미니TV 도로 주행' }
+    { src: 'assets/rekka-promo-allinone-v18-final.mp4', title: '렉카연대 올인원 홍보 v18 (대표 본편)' }
   ];
+  /* 오늘 최종본만 대문에 올린다 — 보관함(assets/admin-archive/)·지난 판본은 순환에서 뺀다 */
+  var LIVE_OK = { 'assets/rekka-promo-allinone-v18-final.mp4': 1 };
+  function promoLiveOK(src) {
+    var s = String(src || '');
+    if (!s) return false;
+    if (s.indexOf('assets/admin-archive/') >= 0) return false;
+    if (s.indexOf('assets/') !== 0) return true;      /* 서버·직접 올린 영상은 그대로 */
+    return !!LIVE_OK[s];
+  }
 
   var SVG = {
     tv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.6" y="7.2" width="18.8" height="12.6" rx="2.6"/><path d="M8 3.4 12 7.2 16 3.4"/></svg>',
@@ -615,7 +620,7 @@
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (!j || !j.ok || !j.board || !Array.isArray(j.board.items)) return;
-          var on = j.board.items.filter(function (it) { return it && it.on !== 0 && it.src; });
+          var on = j.board.items.filter(function (it) { return it && it.on !== 0 && it.src && promoLiveOK(it.src); });
           if (!on.length) return;
           S.board = j.board;
           S.promoList = on.map(function (it) { return { src: it.src, title: it.title || it.src.split('/').pop() }; });

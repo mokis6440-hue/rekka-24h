@@ -1119,7 +1119,7 @@ function admTab(which) {
   }
   admState.tab = which || 'tip';
   /* v605 — 16번째 칸 [홍보·도메인] 추가(홍보·제휴처 25곳 + rekka24h.kr 현황) */
-  var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle', 'mng', 'pact', 'sys', 'ads', 'vip', 'agt', 'ntc', 'inv', 'bill', 'promo', 'vid', 'itdic'];   /* v583 — 약정서 · 공지 / v595 — 라이드·쿠팡 청구·견적서 / v599 — 청구·견적 / v605 — 홍보·도메인 */
+  var ts = ['tip', 'prt', 'dsp', 'erp', 'obs', 'settle', 'mng', 'pact', 'sys', 'ads', 'vip', 'agt', 'ntc', 'inv', 'bill', 'promo', 'vid', 'itdic', 'arc'];   /* v688 — 19번째 칸 : 이전 제작 영상·이미지 보관함(4984 전용) */   /* v583 — 약정서 · 공지 / v595 — 라이드·쿠팡 청구·견적서 / v599 — 청구·견적 / v605 — 홍보·도메인 */
   for (var i = 0; i < ts.length; i++) {
     var b = custE('adm-t-' + ts[i]);
     if (b) b.classList.toggle('on', ts[i] === admState.tab);
@@ -2963,6 +2963,16 @@ function admLoad() {
   var k = admKey(), list = custE('adm-list');
   if (!k || !list) return;
   var tabNow = admState.tab;
+  /* v688 — 관리자 잠금이 풀렸을 때만 [이전 제작 보관함] 탭 단추를 DOM 에 만든다 */
+  try { if (window.rkArcTabSync) window.rkArcTabSync(); } catch (eArcT) {}
+  /* v688 — 19번째 칸 [이전 제작 영상·이미지 보관함] : 구버전 미디어를 모아 미리보기·숨김/삭제 표시 */
+  if (tabNow === 'arc') {
+    try { dspEmbedHost(false); } catch (eArc0) {}
+    try { window.rkArcRender(list); } catch (eArc1) {
+      list.innerHTML = '<div style="padding:16px;text-align:center;color:#be123c;font-weight:800;">이전 제작 보관함을 열지 못했습니다.</div>';
+    }
+    return;
+  }
   /* v595 — 관리자 라이드·쿠팡 청구·견적서 (단독 작성·저장·PNG·수정) */
   if (tabNow === 'inv') {
     try { dspEmbedHost(false); } catch (eInv0) {}

@@ -6,6 +6,9 @@
        그 목록·순서 그대로 순환한다(모든 폰·PC 에 같은 순서).
      · 같은 화면 아래에 실시간 사고제보 목록 — [내리기]/[올리기]/[삭제] 스위치.
        (내리면 대문 TV 1순위 속보로 다시 자동 재생되지 않는다)
+     · v688(사장님 지시) — 일반 고객·테스터에게는 «오늘 만든 최종본»만 보이도록 이 보드의 기본 목록을
+       v18 · 안내영상 01~21 로 줄였다. 지난 판본(구버전) 영상은 assets/admin-archive/ 로 옮겨
+       관리자 [이전 제작 보관함] 탭에서만 미리보기·재생·숨김/삭제 표시한다.
    이모지 금지 규칙 — 그림문자 없이 SVG 만 쓴다.
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -23,62 +26,12 @@
       ]
     },
     {
-      g: '대표 홍보영상', items: [
-        { src: 'assets/rekka-promo-allinone-v18-final.mp4', title: '올인원 홍보 v18 (대표 본편)', on: 1 },
-        { src: 'assets/rekka-promo-allinone-v17.mp4', title: '올인원 홍보 v17', on: 1 },
-        { src: 'assets/rekka-promo-allinone-v16b.mp4', title: '올인원 홍보 v16b (9개월 최종)', on: 1 },
-        { src: 'assets/rekka-promo-allinone-v14.mp4', title: '올인원 홍보 v14', on: 1 },
-        { src: 'assets/rekka-playstore-promo-v5.mp4', title: '플레이스토어 홍보 v5', on: 1 },
-        { src: 'assets/rekka-playstore-promo-v4.mp4', title: '플레이스토어 홍보 v4' },
-        { src: 'assets/rekka-playstore-promo-v3.mp4', title: '플레이스토어 홍보 v3' },
-        { src: 'assets/rekka-promo-v5-hero.mp4', title: '히어로 홍보 v5' },
-        { src: 'assets/rekka-ad-promo-v546.mp4', title: '광고 홍보 v546', on: 1 }
+      g: '대표 홍보영상 (오늘 최종본)', items: [
+        { src: 'assets/rekka-promo-allinone-v18-final.mp4', title: '올인원 홍보 v18 (대표 본편 · 오늘 최종본)', on: 1 }
       ]
     },
     {
-      g: '시네마틱 · 3D 레키', items: [
-        { src: 'assets/rekki-night-drive.mp4', title: '레키 야간 주행 시네마틱', on: 1 },
-        { src: 'assets/rekki-bridge-hero.mp4', title: '레키 대교 히어로' },
-        { src: 'assets/rekki-blockbuster-mobile.mp4', title: '레키 블록버스터 (모바일)' },
-        { src: 'assets/rekki-tunnel-fog.mp4', title: '레키 터널 안개' },
-        { src: 'assets/rekki-guard-deny.mp4', title: '경호 레키 출입금지' }
-      ]
-    },
-    {
-      g: '미니TV (모니터 맞춤)', items: [
-        { src: 'assets/mini-tv-road.mp4', title: '미니TV 도로 주행', on: 1 },
-        { src: 'assets/mini-tv-crane.mp4', title: '미니TV 크레인 구난', on: 1 },
-        { src: 'assets/mini-tv-drive.mp4', title: '미니TV 출동 주행' },
-        { src: 'assets/mini-tv-map.mp4', title: '미니TV 지도 관제' },
-        { src: 'assets/mini-tv-fee.mp4', title: '미니TV 요금 계산' },
-        { src: 'assets/mini-tv-docs.mp4', title: '미니TV 서류 작성' },
-        { src: 'assets/mini-tv-fleet.mp4', title: '미니TV 물류 관제' },
-        { src: 'assets/mini-tv-menu.mp4', title: '미니TV 메뉴 안내' },
-        { src: 'assets/mini-tv-scan.mp4', title: '미니TV 사진 판독' },
-        { src: 'assets/mini-tv-translate.mp4', title: '미니TV 통역 상담' },
-        { src: 'assets/mini-tv-night-brake.mp4', title: '미니TV 야간 제동' },
-        { src: 'assets/mini-tv-rekki-hello.mp4', title: '미니TV 레키 인사' },
-        { src: 'assets/mini-tv-rekki-idle.mp4', title: '미니TV 레키 대기' },
-        { src: 'assets/mini-tv-rekki-talk.mp4', title: '미니TV 레키 대화' }
-      ]
-    },
-    {
-      g: '엑시언트 6계절 · 현장', items: [
-        { src: 'assets/xcient-0-orbit-blue.mp4', title: '엑시언트 궤도 블루' },
-        { src: 'assets/xcient-1-dusk-blue.mp4', title: '엑시언트 새벽 블루' },
-        { src: 'assets/xcient-2-rain-blue.mp4', title: '엑시언트 비 블루' },
-        { src: 'assets/xcient-3-spring-blue.mp4', title: '엑시언트 봄 블루' },
-        { src: 'assets/xcient-4-summer-blue.mp4', title: '엑시언트 여름 블루' },
-        { src: 'assets/xcient-5-autumn-blue.mp4', title: '엑시언트 가을 블루' },
-        { src: 'assets/xcient-6-winter-blue.mp4', title: '엑시언트 겨울 블루' },
-        { src: 'assets/xcient-7-traffic-blue.mp4', title: '엑시언트 정체 블루' },
-        { src: 'assets/xcient-8-reverse.mp4', title: '엑시언트 후진 사이렌' },
-        { src: 'assets/xcient-blue-3-rescue.mp4', title: '엑시언트 블루 구난' },
-        { src: 'assets/xcient-mid-3trucks-drone.mp4', title: '엑시언트 3대 드론뷰' }
-      ]
-    },
-    {
-      g: '20개 메뉴 안내영상', items: [
+      g: '20개 메뉴 안내영상 (v4 · 오늘 최종본)', items: [
         { src: 'assets/guide-videos/01.mp4', title: '01 고속도로 CCTV' },
         { src: 'assets/guide-videos/02.mp4', title: '02 표준요금 계산' },
         { src: 'assets/guide-videos/03.mp4', title: '03 AI 카메라 판독' },

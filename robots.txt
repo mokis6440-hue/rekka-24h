@@ -3,68 +3,91 @@
 
 User-agent: *
 Allow: /
+# v688 — 관리자(4984) 전용 이전 제작 보관함(구버전 미디어)은 검색·AI 수집에서 제외
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: GPTBot
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: Perplexity-User
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: Claude-User
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: anthropic-ai
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: Googlebot
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: Yeti
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: Daum
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: Applebot
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: CCBot
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: Meta-ExternalAgent
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: cohere-ai
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: YouBot
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: DuckDuckBot
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 User-agent: Amazonbot
 Allow: /
+Disallow: /rekka-24h/assets/admin-archive/
 
 Sitemap: https://mokis6440-hue.github.io/rekka-24h/sitemap.xml
