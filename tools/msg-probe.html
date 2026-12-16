@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>레키 메신저 화면 점검 — 393×852 / 1280×800</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html, body { margin: 0; padding: 0; background: #0b1220; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+  #wrap { display: flex; gap: 14px; padding: 10px; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 4px; }
+  .cap { color: #9fc4dd; font-size: 11px; font-weight: 800; letter-spacing: -.2px; }
+  iframe { border: 0; background: #fff; display: block; }
+  #m { width: 393px; height: 852px; }
+  #p { width: 1280px; height: 800px; transform-origin: top left; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="col">
+    <span class="cap">폰 393×852 — 레카연대 24시 앱</span>
+    <iframe id="m" src="../index.html?probe=m393" title="폰 화면"></iframe>
+  </div>
+  <div class="col">
+    <span class="cap">PC 1280×800 — 레카연대 24시 앱</span>
+    <iframe id="p" src="../index.html?probe=p1280" title="PC 화면"></iframe>
+  </div>
+</div>
+<script>
+  /* 같은 출처 안의 실제 앱을 그 크기 그대로 띄워, 그 창 기준 미디어쿼리(폰/PC)로 그려지게 한다 */
+  (function () {
+    var m = document.getElementById('m');
+    var q = new URLSearchParams(location.search);
+    if (q.get('only') === 'm') { m.style.width = '393px'; m.style.height = '852px'; document.getElementById('p').parentNode.style.display = 'none'; }
+    if (q.get('only') === 'p') { m.parentNode.style.display = 'none'; var p = document.getElementById('p'); p.style.width = '1280px'; p.style.height = '800px'; }
+  })();
+</script>
+</body>
+</html>
