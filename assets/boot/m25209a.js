@@ -2267,6 +2267,7 @@ function rkAiAsk(text, low) {
       body: JSON.stringify({
         appMode: (window.rkEffMode ? rkEffMode(q) : 'daily'),   /* v588b — 모드 구분 없이 질문 내용으로 지침을 고른다 */
         query: q,
+        sid: (typeof window.rkChatSid === 'function' ? window.rkChatSid() : ''),   /* v666 — 대화 모니터링 세션ID */
         history: hist,
         lastQuote: ctx.lastQuote,
         locationName: ctx.locationName,
