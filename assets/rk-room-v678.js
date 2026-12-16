@@ -43,6 +43,25 @@
     return t;
   }
 
+  /* v711 — "둘만 얘기해요" 규칙은 문장 전체가 분명한 그 말일 때만.
+     "백현"·"weather" 같은 일반 발화/오인식, "우리 둘만 아는 얘기" · "둘만 있네" 처럼
+     '둘만'이 들어가기만 한 문장까지 화면 정리로 오인하지 않게 한다. */
+  function isAloneTalk(s) {
+    if (!s || s.length > 30) return false;
+    var t = String(s);
+    if (t.length < 4) return false;                 /* "둘만" 낱말 하나는 대화로 넘김 */
+    return /^(?:(?:다|싹|모두|전부)(?:지우고|치우고|닫고|비우고|꺼버리고|없애고|해버리고)?)?(?:우리|나랑|레키랑|너랑)?둘만(?:이랑|이|끼리)?(?:(?:얘기|이야기|대화)(?:하자|하자고|하자구|하자니까|해|해요|해줘|해줘요|해보자|해볼래|할래|할까|모드)?)?$/.test(t);
+  }
+  /* 문장 전체가 화면 정리 명령인지 — AI 가 잘못 보낸 "싹 지워"를 막는 기준으로도 쓴다 */
+  function isClearAllCmd(raw) {
+    var t = norm(fixStt(raw));
+    if (!t || t.length > 30) return false;
+    if (isAloneTalk(t)) return true;
+    return /^(?:(?:싹|모두|전부|다)(?:지워|지워줘|지워버려|닫아|닫아줘|꺼|꺼줘|치워|치워줘|없애|빼)|(?:화면|창|이것들|요것들|전부|싹)(?:다|싹|모두|전부)?(?:지워|닫아|꺼|치워)|그만볼래)$/.test(t);
+  }
+  try { window.rkIsClearAllCommand = isClearAllCmd; } catch (eCCA) {}
+  try { window.rkIsAloneTalk = isAloneTalk; } catch (eCCT) {}
+
   function sayBub(text) {
     try { if (window.rkVsSub) window.rkVsSub('[ai] ' + text); } catch (e0) {}
     try { if (window.rkSpeakMark) window.rkSpeakMark(9000); } catch (e1) {}
@@ -1503,7 +1522,7 @@
       || (/(만|만이|만요)$/.test(s) && s.length <= 14 && !/(지워|닫아|꺼|치워|없애)/.test(s));   /* "카메라만" */
     var bigW = /(크게|확대|전체화면|풀스크린|꽉채|꽉차|꽉찬|화면꽉|전면|한화면|일화면|1화면|커지게|키워)/.test(s);
     var openW = /(보여|켜|열어|띄워|틀어|실행|볼래|보자|하자|남겨|꺼내)/.test(s);
-    var clearAll = /(싹|모두|전부|다)(지워|지워줘|지워버려|닫아|닫아줘|꺼|꺼줘|치워|치워줘|없애|빼)|(화면|창|이것들|요것들|전부|싹)(다|싹|모두|전부)?(지워|닫아|꺼|치워)|둘만(얘기|이야기|대화)|우리둘만|그만볼래/;
+    var clearAll = /(싹|모두|전부|다)(지워|지워줘|지워버려|닫아|닫아줘|꺼|꺼줘|치워|치워줘|없애|빼)|(화면|창|이것들|요것들|전부|싹)(다|싹|모두|전부)?(지워|닫아|꺼|치워)|그만볼래/.test(s) || isAloneTalk(s);
     /* "딴 거 다 치워 / 나머지 다 꺼"는 clearAll 보다 먼저 보존 분기로 보낸다 —
        예전에는 '다치워'의 '다'+'치워'가 clearAll에 먼저 걸려 전부 닫혔다(정규식 순서 버그) */
     var keepW = /(딴거|딴것|다른거|다른것|나머지|요거빼고|이거빼고|저거빼고|그거빼고)(다|모두|전부|싹)?(치워|꺼|닫아|지워|없애|빼)/.test(s);
@@ -1557,7 +1576,7 @@
       return true;
     }
     /* ④-d 레키 단독에서 복귀 — 다시 나와 / 채팅 보여 줘 / 둘만 얘기하자 / 싹 지워 */
-    if (isLekiOnly() && /(다시나와|다시나오|나와|나오|채팅|글창|나도|내창|둘만|싹지워|다지워|원래대로|분할로|복귀|돌아와|돌아가)/.test(s)) {
+    if (isLekiOnly() && (/(다시나와|다시나오|나와|나오|채팅|글창|나도|내창|싹지워|다지워|원래대로|분할로|복귀|돌아와|돌아가)/.test(s) || isAloneTalk(s))) {
       backToTwoRoom();
       V679.leki = 0;
       tell('네, 채팅도 같이 나왔어요 — 우리 둘만 보는 2분할로 돌아왔습니다.');
@@ -1617,6 +1636,8 @@
       return f.apply(this, arguments);
     };
     w.__rkRoom678 = 1;
+    /* v711 — 앞선 감싸개(rk-map·rk-laser)의 표시를 이어받아 700ms 마다 다시 감싸는 반복을 막는다 */
+    try { if (f.__rkMap710) w.__rkMap710 = 1; if (f.__rkl675) w.__rkl675 = 1; } catch (eCp) {}
     window.rkSmartCmd = w;
   }
   wrap();

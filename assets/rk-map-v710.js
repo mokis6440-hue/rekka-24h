@@ -1221,8 +1221,9 @@
       return f.apply(this, arguments);
     };
     w.__rkMap710 = 1;
-    w.__rkl675 = 1;        /* rk-laser·rk-room 이 다시 감싸 앞을 가로채지 않게(같은 자리 유지) */
-    w.__rkRoom678 = 1;
+    /* v711 — 여기서 rk-laser·rk-room 의 표시를 빌려 쓰지 않는다.
+       (그 표시 때문에 두 모듈의 규칙 감싸기(싹 지워·둘만 얘기·긴급/화면 정리)가 통째로 꺼지던 회귀 수정.
+        이제 각자 자기 표시만 달고, 앞 모듈의 표시는 이어받아 재감싸기 반복을 막는다.) */
     window.rkSmartCmd = w;
   }
 

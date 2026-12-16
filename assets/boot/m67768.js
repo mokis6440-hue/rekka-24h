@@ -142,34 +142,61 @@
   } catch (eRel) {}
 
   /* 서비스 워커 등록 — 실패해도 화면 동작에는 영향이 없다.
-     새 버전이 올라오면 곰바로 바꿔 끼운다(#22699 · v40):
-     ① 열 때마다·화면으로 돌아올 때마다·한 시간마다 sw.js 갱신 확인
-     ② 새 워커가 제어를 잡으면(controllerchange) 화면을 한 번만 다시 불러 최신 화면으로 전환 */
+     v711 — 새 버전이 올라오면 사용자가 아무 터치 없이도 조용히 최신 판으로 바뀐다:
+     ① 열 때·화면 복귀·포커스·온라인·5분마다 sw.js 갱신 확인(예전 1시간 → 5분)
+     ② updatefound → installing 이 installed 가 되는 순간(SKIP_WAITING) 곧바로 교체
+     ③ controllerchange → 지금 입력·음성 대화 중이 아니면 조용히 한 번 새로고침(대화 끝나면 바로)
+     ④ 새 판으로 열리면 rk-upd-v711.js 가 1번 메인 모니터 위에 한 줄 신기능 안내를 띄운다 */
   try {
     var okProto = location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     if ('serviceWorker' in navigator && okProto) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
-          try { reg.update(); } catch (e) {}
-          /* v614 — 새 워커가 설치되면 기다리지 않고 바로 최신 판으로 (옛 캐시 붙잡힘 방지) */
+          var checkUpd = function () { try { if (reg && reg.update) reg.update()['catch'](function () {}); } catch (eU0) {} };
+          checkUpd();
+          /* v711 — 새 워커가 installing 상태에서 updatefound 로 오면 statechange 를 기다렸다가 installed 순간 SKIP_WAITING */
           try {
-            var kick = function (w) { try { if (w && w.state === 'installed') w.postMessage('SKIP_WAITING'); } catch (eK) {} };
+            var kick = function (w) {
+              if (!w) return;
+              var go = function () { try { if (w.state === 'installed') w.postMessage({ type: 'SKIP_WAITING' }); } catch (eK) {} };
+              if (w.state === 'installed') go();
+              else { try { w.addEventListener('statechange', go); } catch (eK1) {} }
+            };
             kick(reg.waiting);
             reg.addEventListener('updatefound', function () { kick(reg.installing); });
           } catch (eKick) {}
           try {
-            setInterval(function () { try { if (reg && reg.update) reg.update()['catch'](function () {}); } catch (eU0) {} }, 3600000);
-            document.addEventListener('visibilitychange', function () {
-              if (document.visibilityState === 'visible') { try { if (reg && reg.update) reg.update()['catch'](function () {}); } catch (eU1) {} }
-            });
+            setInterval(checkUpd, 300000);              /* 5분마다 — 오래 켜 둔 폰도 새 판본을 빨리 받는다 */
+            document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') checkUpd(); });
+            window.addEventListener('focus', checkUpd);
+            window.addEventListener('pageshow', checkUpd);
+            window.addEventListener('online', checkUpd);
           } catch (e) {}
         }).catch(function () {});
         var hadController = !!navigator.serviceWorker.controller;
         var swapped = false;
-        navigator.serviceWorker.addEventListener('controllerchange', function () {
-          if (!hadController || swapped) return;   /* 첫 설치(제어 없음→있음)는 새로고침하지 않는다 */
+        var reloadSoon = function () {
+          if (swapped) return;
           swapped = true;
-          try { location.reload(); } catch (e) {}
+          var busy = function () {
+            try {
+              var a = document.activeElement;
+              if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && String(a.value || '').length) return true;   /* 글 쓰는 중 */
+              var v = document.getElementById('rk-vs');
+              if (v && !v.hidden && v.classList.contains('on')) return true;                                 /* 1:1 대화방 사용 중 */
+              if (typeof window.rkRtActive !== 'undefined' && window.rkRtActive) return true;                /* 실시간 음성 중 */
+            } catch (eB) {}
+            return false;
+          };
+          var go = function () {
+            if (busy()) { setTimeout(go, 1500); return; }
+            try { location.reload(); } catch (eR) {}
+          };
+          setTimeout(go, 350);
+        };
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (!hadController) return;   /* 첫 설치(제어 없음→있음)는 새로고침하지 않는다 */
+          reloadSoon();
         });
       });
     }

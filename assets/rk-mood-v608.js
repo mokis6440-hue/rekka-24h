@@ -44,7 +44,7 @@
     { a: 'dance', ms: 4200, re: /춤춰|춤\s*한|춤|덩실|점프|신나|흥이|댄스|dance/i,
       tx: '신나면 한 바퀴! 저 따라오세요.', fx: danceFx },
     { a: 'greet', ms: 3000, re: /인사|안녕|하이|반가|hello|hi\b/i,
-      tx: '안녕하세요! 24시 출동비서 레키입니다!', fx: greetFx },
+      tx: '안녕하세요! 레키예요!', fx: greetFx },
     { a: 'heart', ms: 3400, re: /하트|사랑|러브|love|애정/i,
       tx: '사랑해요, 사장님!', fx: heartFx },
     { a: 'angry', ms: 3000, re: /화내|화나|화난|짜증|분노|열받|빡치|으르렁|angry/i,

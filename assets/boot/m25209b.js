@@ -5837,6 +5837,15 @@ function rkRtRunJob(job) {
       setTimeout(function () { rkRtRunJob(nx); }, 80);
     }
   };
+  /* v711 — 모델이 "싹 지워/둘만 얘기"를 잘못 보내도 실제 고객 말이 명확한 정리 문장일 때만 실행 */
+  try {
+    if (typeof window.rkIsClearAllCommand === 'function' && window.rkIsClearAllCommand(q)
+        && !window.rkIsClearAllCommand(String(window._rkRtLastHeard || ''))) {
+      rkRtInAction = false;
+      rkRtToolOutput(cid, '화면을 정리하라는 말이 아니어서 실행하지 않았습니다. 고객이 한 말에 일반 대화로 답하세요.');
+      return;
+    }
+  } catch (eG711) {}
   try {
     if (locOnly && typeof rkShowMyLocationChat === 'function') rkShowMyLocationChat();
     else respond(q);

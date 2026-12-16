@@ -1,7 +1,7 @@
 /* 렉카연대 24시 — 홈 화면 앱(PWA) 서비스 워커
    캐시 | 네트워크 어느 쪽이 실패해도 페이지는 그대로 열리도록 모든 단계에서 예외를 삼킨다. */
-var CACHE = 'rekka-24h-v722';
-var CORE = ['./', './index.html', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './manifest.webmanifest', './assets/welcome-guide.mp3', './assets/rekki-home-logo.png', './assets/apps-v608.css', './assets/apps-v608.js', './assets/rk-mood-v608.css', './assets/rk-mood-v608.js', './assets/gate-brief-v609.css', './assets/gate-brief-v609.js', './assets/gate-v611.css', './assets/gate-v611.js', './assets/gate-tv-v611.css', './assets/gate-tv-v611.js', './assets/report-v611.css', './assets/report-v611.js', './assets/admin-v611.css', './assets/admin-v611.js', './assets/apps-v611.css', './assets/nav-v611.css', './assets/nav-v611.js', './assets/onelink-v614.css', './assets/onelink-v614.js', './assets/tv-extra-v614.js', './assets/tv-remote-v621.css', './assets/tv-remote-v621.js', './assets/yt-official-v622.js', './assets/wx-gx-v616.css', './assets/wx-gx-v616.js', './assets/rk-live-v652.css', './assets/rk-live-v652.js', './assets/rekki-3d-body.png', './assets/rekki-hand.png', './assets/rekki-paw-wipe.png', './assets/rekki-paw-wipe-v620.png', './assets/rekki-guard-deny.mp4', './assets/gate-v604.css', './assets/gate-v604.js', './assets/menu-v610.css', './assets/menu-v610.js', './assets/rekka-pamphlet-v677-portrait.png', './assets/rekka-pamphlet-v677-landscape.png', './assets/rekka-promo-poster-v1.jpg', './assets/rk-split-v622.css', './assets/rk-split-v622.js', './assets/split-v622-2-s.jpg', './assets/split-v622-3-s.jpg', './assets/split-v622-4-s.jpg', './assets/split-v622-ch4-s.jpg', './assets/split-v622-expand-s.jpg', './assets/split-v622-full-s.jpg','./assets/rkb-eager.css','./assets/rkb-eager.js','./assets/favicon-64.png','./assets/rk-clean-v655.css','./assets/rk-entry-v655.js','./assets/rk-vs-v655.js','./assets/rk-docscan-v655.js','./assets/rk-perm-v655.js','./assets/rk-fin-v665.css','./assets/rk-fin-v665.js','./assets/rk-idle-v674.js','./assets/rk-sky-v674.css','./assets/rk-docfold-v674.js','./assets/rk-rkl-v675.css','./assets/rk-rkl-v675.js','./assets/rk-vsfix-v676.css','./assets/rk-vsfix-v676.js','./assets/rk-stdform-v669.css','./assets/rk-stdform-v669.js','./assets/tv-full-v625.css','./assets/tv-full-v625.js','./assets/tv-cctv-v625.js','./assets/rk-map-v710.css?v=719','./assets/rk-map-v710.js?v=718','./assets/rk-laser-v677.css','./assets/rk-laser-v677.js','./assets/rk-room-v678.js','./assets/rk-lip-v677.css','./assets/rk-lip-v677.js','./assets/rk-drive-v688.css?v=688','./assets/rk-drive-v688.js?v=688','./assets/rkv682.css?v=682b','./assets/rkn-v686.css?v=686b','./assets/rkn-v686.js?v=686b','./assets/rekki-roof-v677.png','./assets/rekki-crane-v677.png','./assets/rekki-wheel-f-v677.png','./assets/rekki-wheel-r-v677.png','./assets/rekki-mouth.png','./assets/rkw-v687.css?v=687b','./assets/rkw-v687.js?v=687b','./assets/hls.min.js?v=557','./assets/arc-v689.css','./assets/arc-v689.js'];
+var CACHE = 'rekka-24h-v723';
+var CORE = ['./', './index.html', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './manifest.webmanifest', './assets/welcome-guide.mp3', './assets/rekki-home-logo.png', './assets/apps-v608.css', './assets/apps-v608.js', './assets/rk-mood-v608.css', './assets/rk-mood-v608.js', './assets/gate-brief-v609.css', './assets/gate-brief-v609.js', './assets/gate-v611.css', './assets/gate-v611.js', './assets/gate-tv-v611.css', './assets/gate-tv-v611.js', './assets/report-v611.css', './assets/report-v611.js', './assets/admin-v611.css', './assets/admin-v611.js', './assets/apps-v611.css', './assets/nav-v611.css', './assets/nav-v611.js', './assets/onelink-v614.css', './assets/onelink-v614.js', './assets/tv-extra-v614.js', './assets/tv-remote-v621.css', './assets/tv-remote-v621.js', './assets/yt-official-v622.js', './assets/wx-gx-v616.css', './assets/wx-gx-v616.js', './assets/rk-live-v652.css', './assets/rk-live-v652.js', './assets/rekki-3d-body.png', './assets/rekki-hand.png', './assets/rekki-paw-wipe.png', './assets/rekki-paw-wipe-v620.png', './assets/rekki-guard-deny.mp4', './assets/gate-v604.css', './assets/gate-v604.js', './assets/menu-v610.css', './assets/menu-v610.js', './assets/rekka-pamphlet-v677-portrait.png', './assets/rekka-pamphlet-v677-landscape.png', './assets/rekka-promo-poster-v1.jpg', './assets/rk-split-v622.css', './assets/rk-split-v622.js', './assets/split-v622-2-s.jpg', './assets/split-v622-3-s.jpg', './assets/split-v622-4-s.jpg', './assets/split-v622-ch4-s.jpg', './assets/split-v622-expand-s.jpg', './assets/split-v622-full-s.jpg','./assets/rkb-eager.css','./assets/rkb-eager.js?v=720','./assets/favicon-64.png','./assets/rk-clean-v655.css','./assets/rk-entry-v655.js','./assets/rk-vs-v655.js?v=711','./assets/rk-docscan-v655.js','./assets/rk-perm-v655.js','./assets/rk-fin-v665.css','./assets/rk-fin-v665.js?v=711','./assets/rk-idle-v674.js','./assets/rk-sky-v674.css','./assets/rk-docfold-v674.js','./assets/rk-rkl-v675.css','./assets/rk-rkl-v675.js','./assets/rk-vsfix-v676.css','./assets/rk-vsfix-v676.js','./assets/rk-stdform-v669.css','./assets/rk-stdform-v669.js','./assets/tv-full-v625.css','./assets/tv-full-v625.js','./assets/tv-cctv-v625.js','./assets/rk-map-v710.css?v=719','./assets/rk-map-v710.js?v=720','./assets/rk-laser-v677.css','./assets/rk-laser-v677.js?v=720','./assets/rk-room-v678.js?v=711','./assets/rk-lip-v677.css','./assets/rk-lip-v677.js','./assets/rk-drive-v688.css?v=688','./assets/rk-drive-v688.js?v=688','./assets/rkv682.css?v=682b','./assets/rkn-v686.css?v=686b','./assets/rkn-v686.js?v=686b','./assets/rekki-roof-v677.png','./assets/rekki-crane-v677.png','./assets/rekki-wheel-f-v677.png','./assets/rekki-wheel-r-v677.png','./assets/rekki-mouth.png','./assets/rkw-v687.css?v=687b','./assets/rkw-v687.js?v=687b','./assets/hls.min.js?v=557','./assets/arc-v689.css','./assets/arc-v689.js','./assets/rk-upd-v711.js?v=711'];
 /* v547 — 캐시도 없고 네트워크도 끊겼을 때 보여 주는 안내 화면(흰 화면 대신) */
 var OFFLINE_HTML = '<!doctype html><html lang="ko"><head><meta charset="utf-8">'
   + '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
@@ -32,6 +32,9 @@ var OFFLINE_HTML = '<!doctype html><html lang="ko"><head><meta charset="utf-8">'
 
 
 self.addEventListener('install', function (event) {
+  /* v711 — skipWaiting 은 install 이벤트 안에서 즉시 불러야 확실히 새 판본으로 넘어간다.
+     (예전에는 캐시 채우기를 다 기다린 뒤 async 안에서 await 로 불러, 새 워커가 waiting 에 머무는 일이 있었다) */
+  try { self.skipWaiting(); } catch (eSW0) {}
   event.waitUntil((async function () {
     try {
       var cache = await caches.open(CACHE);
@@ -39,7 +42,7 @@ self.addEventListener('install', function (event) {
         return cache.add(new Request(url, { cache: 'reload' }));
       }));
     } catch (err) { /* 캐시 실패는 설치를 막지 않는다 */ }
-    try { await self.skipWaiting(); } catch (err) {}
+    try { self.skipWaiting(); } catch (err) {}   /* await 금지 — 활성화를 기다리며 install waitUntil 이 안 끝나는 교착 방지 */
   })());
 });
 
@@ -70,6 +73,9 @@ self.addEventListener('fetch', function (event) {
   var url;
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return; /* 외부 요청은 손대지 않는다 */
+  /* v711 — 동영상·소리 스트림(Range 요청 포함)은 워커를 거치지 않고 바로 보낸다.
+     긴 스트림을 워커가 붙잡고 있으면 새 워커로 바뀔 때(old worker) 교체가 늦어지기 때문 */
+  try { if (req.destination === 'video' || req.destination === 'audio' || req.headers.get('range')) return; } catch (eMed) {}
 
   event.respondWith((async function () {
     try {

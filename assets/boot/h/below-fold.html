@@ -59,6 +59,19 @@
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
 
+        <!-- v711 (사장님 지시 #105518·#105535·#105540·#105543) — 음성 감도 0.64 · 둘만 규칙 엄격 · 인사 규칙 · 자동 업데이트 한 줄 안내 -->
+        <section class="block" id="v711-voice-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
+            <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 신규 업데이트 (v711) — 레키가 더 잘 알아듣고, 인사·화면 정리·업데이트가 깔끔해졌어요</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>음성 인식 감도 편하게 낮춤</b> — 마이크 문턱값을 0.8 → <b>0.64</b>로 낮춰 일반 발화·사투리·짧은 단어가 앞뒤로 잘리지 않습니다(주변 잡음 제거 near_field는 그대로).</li>
+              <li><b>"둘만 얘기해요" 오작동 수정</b> — <b>"우리 둘만 얘기하자"·"둘만 얘기해"·"다 지우고 둘만"</b>처럼 문장 전체가 분명한 말일 때만 화면을 정리하고 1:1 대화로 돌아갑니다. <b>"백현"·"weather"</b> 같은 일반 발화·오인식은 이제 대화로 그대로 이어집니다.</li>
+              <li><b>인사 규칙 통일</b> — 1:1 대화를 처음 시작할 때의 첫 인사에서만 <b>"안녕하세요, 24시 레키입니다!"</b>라고 하고, 그 다음부터는 <b>"레키"</b>라고만 짧게 말합니다.</li>
+              <li><b>앱 자동 업데이트</b> — 새 버전이 올라오면 손으로 새로고침하지 않아도 <b>조용히 최신판으로 바뀝니다</b>. 새 판으로 처음 열리면 1번 메인 모니터 위에 <b>"새로워졌어요: 레키 음성·인사 개선 업데이트 완료"</b> 한 줄이 6~7초 떴다가 사라집니다.</li>
+            </ul>
+          </div>
+        </section>
+
         <!-- v688 (사장님 지시 #104916·#104964·#104981·#104992·#105008·#105019 · 2026-12-16) — 대문 레키 좌우 순찰 주행 · 레키 톡 = 바로 음성 대화 · 회의 모드 -->
         <section class="block" id="v688-rkdrive-block">
           <div style="padding:12px 13px;border-radius:12px;background:#eff6ff;border:1.5px solid #93c5fd;">
@@ -676,7 +689,7 @@
           <div style="padding:12px 13px;border-radius:12px;background:#fff5f5;border:1.5px solid #fca5a5;">
             <b style="font-size:13.5px;color:#b91c1c;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 새 기능 (v561)</b>
             <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
-              <li><b>레키 말괄량이 목소리</b> — 음성 대화와 안내 음성이 <b>씩씩하고 통통 튀는 말괄량이 레키</b> 목소리로 바뀌었습니다. "안녕하세요! 24시 출동비서 레키입니다!"처럼 자기 이름을 말하고, "레키야"라고 부르면 바로 알아듣습니다.</li>
+              <li><b>레키 말괄량이 목소리</b> — 음성 대화와 안내 음성이 <b>씩씩하고 통통 튀는 말괄량이 레키</b> 목소리로 바뀌었습니다. 1:1 대화 첫 인사에서만 "안녕하세요, 24시 레키입니다!"라고 하고 그 뒤로는 "레키"라고만 말하며, "레키야"라고 부르면 바로 알아듣습니다.</li>
               <li><b>레키가 읽어드려요</b> — 앱 사용방법·카메라 이용 설명서·24시간 도로 CCTV·외국인 집중 모드·설치 안내·연락처 안내·광고 안내 등 <b>모든 설명서 창 맨 위</b>에 <b>[레키가 읽어드려요]</b> 버튼이 생겼습니다. 누르면 그 창의 설명을 레키 목소리로 처음부터 끝까지 읽어 주고, 읽는 동안에는 <b>[읽기 멈춤]</b>으로 바뀝니다. 버튼 안의 <b>소리 파도(막대 4개)와 100%</b>가 읽는 동안 출렁이며 <b>최대 음량</b>으로 들려 드리고, 다시 누르거나 창을 닫으면 바로 멈춥니다.</li>
               <li><b>레키 그림 테두리 제거</b> — 첫 화면 레키 그림의 흰 배경과 사각 액자·테두리·그림자를 없앴습니다. 이제 차체만 동그랗게 떠서 움직입니다.</li>
               <li><b>달려오는 연출 강화</b> — 레키가 <b>오른쪽 끝에서 왼쪽 제자리까지</b> 박스를 가로질러 쌩~ 달려오고, 좌측에 브레이크를 딱 잡고 안착한 뒤에도 <b>앞바퀴 통통 튀기·살랑살랑 흔들기</b>로 계속 살아 움직입니다.</li>

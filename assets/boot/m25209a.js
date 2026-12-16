@@ -2187,6 +2187,23 @@ function rkAiShow(j) {
       if (!reply) reply = rkMusicDefaultReply();
     }
   } catch (eMh532) {}
+  /* v711 — AI 가 "싹 지워/둘만 얘기"를 잘못 보내도, 실제 고객 말이 명확한 화면 정리 문장이 아니면 실행하지 않는다
+     ("백현"·"weather" 같은 일반 발화·오인식이 화면을 다 닫아 버리던 문제) */
+  var _blockClearAI = false;
+  try {
+    if (intent === 'close' && cmd && typeof window.rkIsClearAllCommand === 'function') {
+      var _uq = String(window._rkLastUserAsk == null ? '' : window._rkLastUserAsk);
+      if (window.rkIsClearAllCommand(cmd) && _uq && !window.rkIsClearAllCommand(_uq)) _blockClearAI = true;
+    }
+  } catch (eBlockAI) {}
+  /* v711 — 호칭 통일: 1:1 첫 인사(앱 화면 인사)에서만 "24시 레키입니다" — AI 답변에서는 "레키"로만 */
+  try {
+    reply = String(reply || '').replace(/24\s*시\s*(?:출동비서\s*)?레키입니다[!,.~]?/g, '레키입니다').replace(/24\s*시\s*출동비서\s*레키/g, '레키');
+  } catch (eNameAI) {}
+  if (_blockClearAI) {
+    act = false; intent = 'chat'; cmd = '';
+    if (!reply || /다\s*(닫|지우)|둘만/.test(reply)) reply = '네, 레키가 듣고 있어요. 편하게 말씀해 주세요.';
+  }
   if (act && cmd) { rkAiRun(cmd); return; }               /* 확실한 실행 — v75 가 화면·요금을 만든다 */
   if (intent === 'quote') { rkAiRun('견적'); return; }    /* 차종·거리가 없으면 규칙이 차종을 여쭌다 */
   if (intent === 'track') { rkAiRun(cmd || '실시간 위치'); return; }
@@ -2221,7 +2238,7 @@ function rkAiAsk(text, low) {
   /* 이름만 불렀으면 서버까지 가지 않고 바로 반갑게 답한다 */
   try {
     if (typeof rkWakeOnly === 'function' && rkWakeOnly(q)) {
-      var _hi = '네! 24시 출동비서 레키입니다! 말씀하세요!';
+      var _hi = '네, 레키! 말씀하세요!';
       try { addBub('ai', _hi); } catch (eH1) {}
       try { say(_hi); } catch (eH2) {}
       return true;

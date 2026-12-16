@@ -2096,7 +2096,7 @@
     maxMs: 300000,          /* 1회 최대 통화 5분 */
     warnBeforeMs: 60000,    /* 종료 1분 전 안내 */
     autoGreet: true,        /* 연결되면 레키가 먼저 한 마디 */
-    greetText: '안녕하세요! 24시 출동비서 레키입니다. 편하게 말씀하세요.',
+    greetText: '안녕하세요, 24시 레키입니다! 편하게 말씀하세요.',
     motionOnVoice: true,    /* 레키 답변 낱말로 표정 자동 연출 */
     stopWhenHiddenMs: 0,    /* 0 = 화면 꺼짐으로 끄지 않음(원하면 60000 등) */
     onEvent: null           /* function (name, data) — 앱이 상태를 화면에 그릴 때 */
@@ -2588,6 +2588,11 @@
   };
 
   function voiceCmd(q) {
+    /* v711 — 모델이 "싹 지워/둘만 얘기"를 잘못 불러도 실제 고객 말이 명확한 정리 문장일 때만 */
+    try {
+      if (global.rkIsClearAllCommand && txt(q) && global.rkIsClearAllCommand(txt(q))
+          && !global.rkIsClearAllCommand(String(S.lastHeard || ''))) return false;
+    } catch (eG711) {}
     var f = fx('rkTvVoiceCmd');
     if (!f) return false;
     try { return !!f(txt(q)); } catch (e0) { return false; }
@@ -3424,7 +3429,7 @@
     { a: 'dance', ms: 4200, re: /춤춰|춤\s*한|춤|덩실|점프|신나|흥이|댄스|dance/i,
       tx: '신나면 한 바퀴! 저 따라오세요.', fx: danceFx },
     { a: 'greet', ms: 3000, re: /인사|안녕|하이|반가|hello|hi\b/i,
-      tx: '안녕하세요! 24시 출동비서 레키입니다!', fx: greetFx },
+      tx: '안녕하세요! 레키예요!', fx: greetFx },
     { a: 'heart', ms: 3400, re: /하트|사랑|러브|love|애정/i,
       tx: '사랑해요, 사장님!', fx: heartFx },
     { a: 'angry', ms: 3000, re: /화내|화나|화난|짜증|분노|열받|빡치|으르렁|angry/i,

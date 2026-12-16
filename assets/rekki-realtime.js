@@ -37,7 +37,7 @@
     maxMs: 300000,          /* 1회 최대 통화 5분 */
     warnBeforeMs: 60000,    /* 종료 1분 전 안내 */
     autoGreet: true,        /* 연결되면 레키가 먼저 한 마디 */
-    greetText: '안녕하세요! 24시 출동비서 레키입니다. 편하게 말씀하세요.',
+    greetText: '안녕하세요, 24시 레키입니다! 편하게 말씀하세요.',
     motionOnVoice: true,    /* 레키 답변 낱말로 표정 자동 연출 */
     stopWhenHiddenMs: 0,    /* 0 = 화면 꺼짐으로 끄지 않음(원하면 60000 등) */
     onEvent: null           /* function (name, data) — 앱이 상태를 화면에 그릴 때 */
@@ -529,6 +529,11 @@
   };
 
   function voiceCmd(q) {
+    /* v711 — 모델이 "싹 지워/둘만 얘기"를 잘못 불러도 실제 고객 말이 명확한 정리 문장일 때만 */
+    try {
+      if (global.rkIsClearAllCommand && txt(q) && global.rkIsClearAllCommand(txt(q))
+          && !global.rkIsClearAllCommand(String(S.lastHeard || ''))) return false;
+    } catch (eG711) {}
     var f = fx('rkTvVoiceCmd');
     if (!f) return false;
     try { return !!f(txt(q)); } catch (e0) { return false; }

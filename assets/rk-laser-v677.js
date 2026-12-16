@@ -667,6 +667,7 @@
       return f.apply(this, arguments);
     };
     w.__rkl675 = 1;
+    try { if (f.__rkMap710) w.__rkMap710 = 1; if (f.__rkRoom678) w.__rkRoom678 = 1; } catch (eCp) {}
     window.rkSmartCmd = w;
   }
 

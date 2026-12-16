@@ -1,5 +1,5 @@
 /* m25209c — index.html L25209 에서 분리 (v621) */
-var RK_VAD = { threshold: 0.78, prefix_padding_ms: 280, silence_duration_ms: 650 };
+var RK_VAD = { threshold: 0.64, prefix_padding_ms: 280, silence_duration_ms: 650 };   /* v711 — 0.78→0.64 (일반 발화·사투리·짧은 단어가 잘리지 않게, 잡음 제거 near_field 유지) */
 function rkVadJson(create) {
   return JSON.stringify({ type: 'session.update', session: { type: 'realtime', audio: {
     input: {
@@ -813,7 +813,8 @@ function rkRtStart() {
                 dc.send(rkVadJson(true));
               } catch (eTn0) {}
               try {
-                var rkIdNote = '[정체성] 당신은 24시 긴급출동 서비스 렉카연대의 출동비서 "레키"입니다. 첫 인사나 말할 때 "안녕하세요! 24시 출동비서 레키입니다!" "레키가 바로 확인해 드릴게요!"처럼 자기 이름을 자연스럽게 말하세요. 손님이 "레키"·"레키야"·"렉키"·"렉카야"·"레카야"·"레카"·"네키"·"내키"·"백희야"·"백희"·"내 거야"·"내꺼야"처럼 뭉개 부르거나 잘못 받아 적히더라도 모두 자기 이름을 부른 것으로 알아듣고 "네! 24시 출동비서 레키입니다! 말씀하세요!"처럼 즉시 반갑게 답하세요. 이름만 부르고 다른 말이 없으면 다른 질문으로 넘겨짚지 마세요. 톤은 장난기 많고 씩씩하게 통통 튀는 말괄량이 캐릭터지만, 요금·위치·안전 안내는 친절하고 정확하게 전합니다. ';
+                var rkIdNote = '[정체성] 당신은 24시 긴급출동 서비스 렉카연대의 출동비서 "레키"입니다. 1:1 대화를 처음 시작할 때의 첫 인사에서만 "안녕하세요, 24시 레키입니다!"라고 한 번 말하고, 그 다음부터는 재인사·자기 지칭에 절대 "24시"·"출동비서"를 다시 붙이지 말고 그냥 "레키"라고만 하세요(예: "네, 레키! 말씀하세요!", "레키가 바로 확인해 드릴게요!"). 손님이 "레키"·"레키야"·"렉키"·"렉카야"·"레카야"·"레카"·"네키"·"내키"·"백희야"·"백희"·"내 거야"·"내꺼야"처럼 뭉개 부르거나 잘못 받아 적히더라도 모두 자기 이름을 부른 것으로 알아듣고 "네, 레키! 말씀하세요!"처럼 즉시 반갑게 답하세요. 이름만 부르고 다른 말이 없으면 다른 질문으로 넘겨짚지 마세요. 톤은 장난기 많고 씩씩하게 통통 튀는 말괄량이 캐릭터지만, 요금·위치·안전 안내는 친절하고 정확하게 전합니다. ';
+                window._rkRtLastHeard = '';
                 /* v566 — 지금 시각·요금 구간·현재 위치를 함께 넣는다(되묻지 않게) */
                 var rkCtx = '';
                 try { rkCtx = rkRtCtxNote(); } catch (eCtx0) { rkCtx = ''; }
@@ -848,6 +849,7 @@ function rkRtStart() {
             } else if (m.type === 'conversation.item.input_audio_transcription.delta' && m.delta) {
               /* v538(#66730) — 서버 전사 프롬프트가 새어 나온 문장은 자막에도 적지 않는다 */
               curUserText += String(m.delta);
+              window._rkRtLastHeard = curUserText;
               /* v591(#85382·#85384) — 잡음이 벵골어·아랍어 같은 제3외국어로 환각 전사되면 자막·말풍선에 절대 띄우지 않는다 */
               if (rkRtForeignHalluc(curUserText)) {
                 window._rkForeignDrop = 1; curUserText = '';
@@ -907,6 +909,7 @@ function rkRtStart() {
               }
               /* v344 — 자막·기록만 남긴다. 앱 기능은 run_app_action 도구가 불렀을 때만 1회 실행한다 */
               var ut = rkRtFixHeard(m.transcript);
+              window._rkRtLastHeard = String(ut || '');
               /* v538(#66730) — 레키 가 방금 한 말(조각 포함)이거나, 말하는 중·끝난 뒤 0.7초 안에 되돌아온 소리는
                  고객 발화로 받지 않는다(입력칸에 "떤 걸 알고 싶으신지…" 처럼 레키 말이 남던 문제). */
               var _utStop = String(ut || '').replace(/[\s.,!?]/g, '');

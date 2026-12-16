@@ -1071,7 +1071,7 @@ function rkCamRekkiFire() {
   rkCamVoice.last = now;
   try { rkCamVoiceFlash(raw); } catch (e0) {}
   if (!stripped) {
-    var hi = '네! 24시 출동비서 레키입니다. 말씀하세요!';
+    var hi = '네, 레키! 말씀하세요!';
     rkCamRekkiCaption(hi); rkCamRekkiSpeak(hi);
     return;
   }
