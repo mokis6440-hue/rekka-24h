@@ -284,12 +284,14 @@
   function synthSpeaking() { try { return !!(window.speechSynthesis && window.speechSynthesis.speaking); } catch (e) { return false; } }
   function ttsPlaying() { try { var a = window._rkTtsAudio; return !!(a && !a.paused && !a.ended && a.currentTime > 0); } catch (e) { return false; } }
   function aiRecent() { try { var at = window._rkAiSpeakAt || 0; return !!(at && now() - at < 1500); } catch (e) { return false; } }
+  var ROOM_ST = { st: '', at: 0 };
   function roomSpeaking() {
     if (!roomVisible()) return false;
     var v = $('rk-vs'); var st = v ? (v.getAttribute('data-st') || '') : '';
-    if (st === 'answer' || st === 'speak') return true;
-    if (aiRecent() || ttsPlaying()) return true;
-    if (synthSpeaking()) return true;
+    if (st !== ROOM_ST.st) { ROOM_ST.st = st; ROOM_ST.at = now(); }
+    if (synthSpeaking() || ttsPlaying() || aiRecent()) return true;
+    /* 상태가 'answer'로 남아 있어도 실제로 6.5초 넘게 소리가 없으면 다문 입으로 돌아간다 */
+    if (st === 'answer' || st === 'speak') return (now() - ROOM_ST.at) < 6500;
     return false;
   }
   function gateSpeaking() {
