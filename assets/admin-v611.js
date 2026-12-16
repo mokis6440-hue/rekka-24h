@@ -24,6 +24,8 @@
     },
     {
       g: '대표 홍보영상', items: [
+        { src: 'assets/rekka-promo-allinone-v18.mp4', title: '올인원 홍보 v18 (대표 본편)', on: 1 },
+        { src: 'assets/rekka-promo-allinone-v17.mp4', title: '올인원 홍보 v17', on: 1 },
         { src: 'assets/rekka-promo-allinone-v16b.mp4', title: '올인원 홍보 v16b (9개월 최종)', on: 1 },
         { src: 'assets/rekka-promo-allinone-v14.mp4', title: '올인원 홍보 v14', on: 1 },
         { src: 'assets/rekka-playstore-promo-v5.mp4', title: '플레이스토어 홍보 v5', on: 1 },

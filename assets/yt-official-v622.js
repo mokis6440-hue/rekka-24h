@@ -51,7 +51,7 @@
     { k: 'reka', t: '렉카', q: '렉카 견인 현장' }
   ];
   /* 임베드가 막혔을 때 이어서 틀 대표 영상 — 앱 안에 있는 mp4(검은 화면 0건 보장) */
-  var LOCAL_FALLBACK = ['assets/rekka-promo-allinone-v17.mp4', 'assets/rekka-promo-allinone-v16b.mp4'];
+  var LOCAL_FALLBACK = ['assets/rekka-promo-allinone-v18.mp4', 'assets/rekka-promo-allinone-v17.mp4', 'assets/rekka-promo-allinone-v16b.mp4'];
 
   var SVG = {
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.6 5 8 12l6.6 7"/></svg>',

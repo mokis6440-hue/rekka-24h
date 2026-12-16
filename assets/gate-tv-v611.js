@@ -46,6 +46,8 @@
   } catch (eLive) {}
   /* 대문 모니터에 돌릴 홍보·광고 영상 — 관리자 [영상순환] 보드가 있으면 그것을 따른다 */
   var PROMO_DEFAULT = [
+    { src: 'assets/rekka-promo-allinone-v18.mp4', title: '렉카연대 올인원 홍보 v18 (대표 본편)' },
+    { src: 'assets/rekka-promo-allinone-v17.mp4', title: '렉카연대 올인원 홍보 v17' },
     { src: 'assets/rekka-promo-allinone-v16b.mp4', title: '렉카연대 올인원 홍보 v16b' },
     { src: 'assets/rekka-promo-allinone-v14.mp4', title: '렉카연대 올인원 v14' },
     { src: 'assets/rekka-playstore-promo-v5.mp4', title: '플레이스토어 홍보 v5' },

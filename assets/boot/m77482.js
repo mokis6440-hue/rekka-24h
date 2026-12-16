@@ -20,6 +20,8 @@ var RK_AD_PRESETS = [
   ['assets/xcient-blue-4-wingbody.mp4', ' 윙바디 구난'],
   ['assets/xcient-blue-5-dawn-rain.mp4', ' 새벽 빗길'],
   ['assets/rekka-promo-v5-hero.mp4', ' 렉카연대 홍보 영상'],
+  ['assets/rekka-promo-allinone-v18.mp4', ' 올인원 홍보영상 v18 (대표 본편 · 1분 56초)'],
+  ['assets/rekka-promo-allinone-v17.mp4', ' 올인원 홍보영상 v17 (40초)'],
   ['assets/rekka-promo-allinone-v16b.mp4', ' 올인원 홍보영상 v16b (레키 · 1분 39초)']
 ];
 var RK_AD_BASE = { id: 'base', base: 1, ord: 1, tag: '24시 출동', short: '24시 출동', pub: '2026-12-11', len: '엑시언트 9편',
