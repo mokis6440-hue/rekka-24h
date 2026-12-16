@@ -88,7 +88,8 @@
 
   var REG = [
     /* guide-videos 01~20 — 20개 메뉴 1:1(사장님 확정 목록), 영상·포스터도 같은 번호 */
-    { k: 'cctv',   no: 1,  ttl: '고속도로 CCTV',      sub: 'CCTV·3자 위치·지역지도',   vid: '01.mp4', run: function () { if (window.rkDuoOpen) return window.rkDuoOpen({ role: 'me', cctv: true }); return runCctv(); } },
+    /* v617 — 01 고속도로 CCTV 는 통합 2분할이 아니라 전용 4분할 CCTV 창(#cctv-sheet · rkCctvOpen)으로 연다 */
+    { k: 'cctv',   no: 1,  ttl: '고속도로 CCTV',      sub: '실시간 도로 4분할',        vid: '01.mp4', run: runCctv },
     { k: 'fee',    no: 2,  ttl: '표준요금 계산',       sub: '국토부 요금표 자동',       vid: '02.mp4', run: runApp('doc', { tab: 'calc' }) },
     { k: 'cam',    no: 3,  ttl: 'AI 카메라 판독',      sub: '찍으면 바로 분석',         vid: '03.mp4', run: function () { if (!call(function () { window.rkCamOpen('photo'); })) call(function () { window.rkTvOpen('cam'); }); } },
     { k: 'talk',   no: 4,  ttl: '레키 상담',           sub: '말로 바로 연결',           vid: '04.mp4', run: function () { if (!call(function () { window.rkVsOpen(); })) call(function () { openVoice(); }); } },

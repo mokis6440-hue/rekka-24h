@@ -161,7 +161,9 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════════
-     ③ 통합 2분할 — 01 고속도로 CCTV + 12 실시간 출활 위치 + 지역 지도
+     ③ 통합 2분할 — 12 실시간 위치 (실시간 도로 CCTV + 지역 지도)
+     v617 — 01 고속도로 CCTV 는 전용 4분할 CCTV 창(#cctv-sheet · rkCctvOpen)으로
+     되돌렸다. 통합 2분할은 12 실시간 위치(openLocTrack)에서만 열린다.
      ══════════════════════════════════════════════════════════════════════ */
   function duoHtml() {
     return ''
@@ -1557,7 +1559,9 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════════
-     ⑧ 대문·앱 연결 — 01 CCTV / 12 실시간 위치 / 위치 창 / 코드 진입
+     ⑧ 대문·앱 연결 — 12 실시간 위치 / 위치 창 / 코드 진입
+     v617 — rkCctvOpen(01 고속도로 CCTV · 4분할 전용 창)은 더 이상 가로채지 않는다.
+     통합 2분할(rkDuoOpen)은 12 실시간 위치(openLocTrack)에서만 열린다.
      ══════════════════════════════════════════════════════════════════════ */
   function hooks() {
     try {
@@ -1568,16 +1572,6 @@
         };
         wrapped._rk614 = 1;
         window.openLocTrack = wrapped;
-      }
-    } catch (e) {}
-    try {
-      var cc = window.rkCctvOpen;
-      if (typeof cc === 'function' && !cc._rk614) {
-        var wrapped2 = function (opts) {
-          try { return window.rkDuoOpen({ role: 'me', cctv: true }); } catch (e) { return cc.apply(window, arguments); }
-        };
-        wrapped2._rk614 = 1;
-        window.rkCctvOpen = wrapped2;
       }
     } catch (e) {}
   }

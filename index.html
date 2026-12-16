@@ -2,6 +2,11 @@
 <html lang="ko" data-wide class="rk-firstpaint">
 <head>
 <!-- 렉카연대 24시 고객 앱 — v614 (2026-12-16)
+     · (v617) 사장님 지시 — 01 고속도로 CCTV ↔ 12 실시간 위치 분리:
+       ① 01 고속도로 CCTV = 전용 4분할 실시간 CCTV 창(#cctv-sheet · rkCctvOpen) 복구,
+          대문 01 타일 부제 '실시간 도로 4분할' 로 되돌림 (v614 의 통합 2분할 가로채기 제거)
+       ② 12 실시간 위치 = 통합 2분할(원링크 3자 · 내 위치 · CCTV · 지역지도) 유지
+       ③ 서비스워커 캐시 rekka-24h-v633.
      · (v614) 사장님 확정 풀세트 — ① 위치기반 원링크 3자 관제(고객·기사·상황실, 6자리 코드)
        ② PC·와이드TV 전국 레이더 관제 3분할(폭주 모드·레키 30초 브리핑·기사 호출·반경 10→20km)
        ③ 통합 2분할(01 고속도로 CCTV + 12 실시간 위치): 폰 상하 / PC·TV 좌우, 3자 상태 띠,
@@ -17032,7 +17037,7 @@
 </style>
 <noscript><style>body.booting #rk-boot-veil { display: none !important; } html.rk-firstpaint .page { visibility: visible !important; }</style></noscript>
 <link rel="stylesheet" href="assets/gate-v604.css?v=613">
-<script src="assets/gate-v604.js?v=613" defer></script>
+<script src="assets/gate-v604.js?v=617" defer></script>
 <!-- v608 — 전체 메뉴 · 레키 표정/동작 공통 모션 · 대문 세로 잠금 -->
 <link rel="stylesheet" href="assets/rk-mood-v608.css?v=608">
 <link rel="stylesheet" href="assets/apps-v608.css?v=608">
@@ -17071,12 +17076,12 @@
 <script src="assets/nav-v611.js?v=613" defer></script>
 <!-- v614 — 원링크 3자 관제 · 전국 레이더(PC/TV 3분할) · 통합 2분할(CCTV+지역지도) · 2분할 음성상담 · 모든 화면 [🎤 레키] -->
 <link rel="stylesheet" href="assets/onelink-v614.css?v=614">
-<script src="assets/onelink-v614.js?v=614" defer></script>
+<script src="assets/onelink-v614.js?v=617" defer></script>
 <script src="assets/tv-extra-v614.js?v=614" defer></script>
 <!-- v616 — 레키 날씨 모션: 비=손으로 눈 닦기 · 눈=목도리 두르고 여미기 · 추위=입김 · 더위=땀/부채
      (v614 회색 대각선 와이퍼 막대는 완전히 걷어냈다 — 대문·음성 대화방 공통 좌표 512×380) -->
-<link rel="stylesheet" href="assets/wx-gx-v616.css?v=616b">
-<script src="assets/wx-gx-v616.js?v=616b" defer></script>
+<link rel="stylesheet" href="assets/wx-gx-v616.css?v=616c">
+<script src="assets/wx-gx-v616.js?v=616c" defer></script>
 
 <style id="rk-v605-css">
   /* ══ v605 ① 관리자 [홍보·도메인] 현황판 — 업체명·성격·연락처·비용·상태 ══ */
@@ -20475,7 +20480,7 @@
     <div id="gd-new-v614" style="margin:0 0 10px;padding:10px 11px;border-radius:13px;border:1.5px solid #7dd3fc;background-image:linear-gradient(180deg,#f0f9ff,#e0f2fe);">
       <b style="display:block;font-size:12.5px;font-weight:900;color:#0c4a6e;">🆕 v614 신규 — 원링크 3자 관제 · 통합 2분할(CCTV+지역지도) · 전국 레이더</b>
       <span style="display:block;margin-top:5px;font-size:11.3px;font-weight:800;color:#075985;line-height:1.55;">
-        ① 대문 <b>01 고속도로 CCTV</b>·<b>12 실시간 위치</b>를 누르면 <b>한 화면 2분할</b>(폰은 위·아래 / PC·TV는 좌·우)로 열립니다 — 위(오른쪽)는 실시간 도로 CCTV, 아래(왼쪽)는 <b>내 위치·기사·고객·CCTV 핀과 행정구역 경계</b> 지도입니다.<br>
+        ① 대문 <b>01 고속도로 CCTV</b>는 <b>전용 4분할 실시간 CCTV 창</b>으로 열립니다 — 전국 고속도로 곳곳의 실시간 도로 영상을 가까운 곳부터 4칸으로 보여 줍니다. <b>12 실시간 위치</b>는 <b>한 화면 2분할</b>(폰은 위·아래 / PC·TV는 좌·우)로 열립니다 — 위(오른쪽)는 실시간 도로 CCTV, 아래(왼쪽)는 <b>내 위치·기사·고객·CCTV 핀과 행정구역 경계</b> 지도입니다.<br>
         ② <b>[원링크 공유]</b>를 누르면 6자리 출동 코드가 생기고, 고객·기사·상황실이 <b>같은 코드</b>로 같은 출동을 봅니다(가입 없이).<br>
         ③ 기사 화면은 <b>원터치 5단계</b>(접수→출발→도착→견인중→완료)와 <b>5초 위치 전송</b>, 고객 화면은 <b>도착 시간·기사 위치·폭주 대기표·현장 사진 1장</b>입니다.<br>
         ④ 관리자 <b>[전국관제]</b>의 <b>[전국 레이더 관제 열기]</b>에서 미배정·폭주·기사 호출·반경 10→20km를 한 화면(PC·와이드TV 3분할)으로 봅니다.<br>
