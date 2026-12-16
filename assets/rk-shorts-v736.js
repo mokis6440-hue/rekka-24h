@@ -583,8 +583,16 @@
       var p = v.play();
       if (p && p.then) {
         p.then(function () { sl.classList.remove('paused'); })['catch'](function () {
-          /* 자동재생이 막히면 무음으로 한 번 더 */
-          try { v.muted = true; var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () { sl.classList.add('paused'); }); } catch (e2) { sl.classList.add('paused'); }
+          /* 자동재생이 막히면 ① 무음으로 한 번 더 ② 준비(metadata) 뒤 한 번 더 — 흰 화면·멈춤 방지 */
+          var once = function () {
+            try {
+              v.muted = true;
+              var p2 = v.play();
+              if (p2 && p2.then) p2.then(function () { sl.classList.remove('paused'); })['catch'](function () { sl.classList.add('paused'); });
+            } catch (e2) { sl.classList.add('paused'); }
+          };
+          if (v.readyState >= 1) setTimeout(once, 140);
+          else { try { v.addEventListener('loadedmetadata', function () { setTimeout(once, 80); }, { once: true }); } catch (e3) { setTimeout(once, 400); } }
         });
       }
     } catch (e) { sl.classList.add('paused'); }
@@ -1630,6 +1638,13 @@
         var sl = S.scroll.children[S.idx];
         if (sl) playSlide(sl);
         updateAdmBtn();
+        /* 한 번 더 — 첫 진입에서 자동재생이 늦게 풀리는 폰 대비 */
+        setTimeout(function () {
+          try {
+            var sl2 = S.scroll.children[S.idx];
+            if (sl2) { var v2 = sl2.querySelector('video'); if (v2 && !sl2.querySelector('.rks-yt') && v2.paused) playSlide(sl2); }
+          } catch (eAR) {}
+        }, 900);
       }, 80);
       /* 소리 — 지난번에 켜 두었으면 이어서 */
       var m = lsGet(K_MUTE, null);
