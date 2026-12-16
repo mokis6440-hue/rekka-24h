@@ -34,6 +34,7 @@
   function norm(t) {
     return String(t == null ? '' : t).toLowerCase().replace(/\s+/g, '').replace(/[.!?,~"'“”‘’()\[\]]/g, '');
   }
+  function TVviewPage() { try { var st = tvState(); return !!(st && st.view === 'page'); } catch (e) { return false; } }
   function tvState() { try { return window.rkTvState ? window.rkTvState() : null; } catch (e) { return null; } }
   function say(t) {
     try { if (window.rkVsSub) window.rkVsSub('[ai] ' + t); } catch (e) {}
@@ -80,7 +81,9 @@
     if (shotOn() && visOn()) return '4';
     if (shotOn()) return '3s';
     var sh = shownApps();
-    if (S.intent === 'ch4') return (contentApps().length ? 'ch4' : '2');
+    var all = contentApps();
+    if (S.intent === 'ch4') return (all.length ? 'ch4' : '2');
+    if (all.length >= 3) return 'ch4';      /* 채널이 세 개 이상 떠 있으면 4채널 1/2화면 */
     if (sh.length >= 3) return 'ch4';
     if (sh.length === 2) return '3b';
     if (sh.length === 1) return '3';
@@ -335,7 +338,9 @@
     S.intent = 'ch4';
     S.shown = [];
     S.sig = '';
-    var back = S.restore.slice(0);
+    /* 지금 페이지에 이미 채널이 떠 있으면(운전모드 5페이지처럼) 그대로 둔다 —
+       없다면 아까 접어 둔 채널을 다시 켜서 4채널을 채운다 */
+    var back = (contentApps().length < 1) ? S.restore.slice(0) : [];
     S.restore = [];
     for (var i = 0; i < back.length; i++) {
       try { S.lock++; if (window.rkTvOpen) window.rkTvOpen(back[i]); } catch (e) {} finally { S.lock--; }
@@ -770,6 +775,18 @@
         cf._rk622 = 1; window.rkTvClose = cf;
       }
     } catch (eC) {}
+    ['rkTvPage', 'rkTvNextPage', 'rkTvPrevPage', 'rkTvChannel'].forEach(function (nm) {
+      try {
+        var f = window[nm];
+        if (typeof f !== 'function' || f._rk622) return;
+        var w = function () {
+          var r = f.apply(this, arguments);
+          try { if (TVviewPage()) ch4Intent(); } catch (e) {}
+          return r;
+        };
+        w._rk622 = 1; window[nm] = w;
+      } catch (e0) {}
+    });
     try {
       var prevSplit = window.rkTvNavSplit;
       if (typeof prevSplit === 'function' && !prevSplit._rk622) {
