@@ -10037,6 +10037,7 @@
       mode: compute,
       apply: function () { apply(true); },
       two: onlyTwo, three: forceThree,
+      ch4: ch4Intent, one: oneIntent,
       solo: paneSolo, back: cellBack,
       guide: setGuide
     };

@@ -1,0 +1,197 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v665 — 마무리 보정 (권한 안내 줄바꿈 · 카메라 칸·전체화면 작은 창 · 문서 칸 ·
+          손글씨 공통 버튼 · 하단 말풍선)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ① 1차 권한 안내 창 — 주황 점선 박스 안 문장이 한 단어씩 세로로 쪼개지던 것
+      (안쪽 <b>가 block 이라 앞뒤 글자가 줄마다 끊겼다) */
+#rk-perm .rkp-deny span { display: block; white-space: normal; word-break: keep-all; line-height: 1.6; }
+#rk-perm .rkp-deny span b { display: inline !important; margin: 0 !important; padding: 0 !important; font-size: inherit; font-weight: 900; color: #9a3412; }
+#rk-perm .rkp-deny > b { display: block; margin-bottom: 4px; }
+#rk-perm .rkp-deny span + span { margin-top: 3px; }
+
+/* ② 하단 플로팅 말풍선 — 상담방 1·2·3 단추를 덮지 않게(위치 값은 JS 가 단추 줄 위로 맞춘다) */
+#rk-idle-tip { max-width: min(92vw, 360px); }
+body.vs-open #rk-idle-tip { bottom: auto; }
+
+/* ③ 4채널 현장 카메라 칸 — [찍어·판독·앞·뒤] 줄이 잘리지 않게 */
+#rk-vs[data-rklay="ch4"] .vs-tv[data-app="cam"] .vt-cam { padding: 2px 5px 4px !important; overflow: hidden; }
+#rk-vs[data-rklay="ch4"] .vs-tv[data-app="cam"] .vt-cam-v { min-height: 40px; }
+#rk-vs[data-rklay="ch4"] .vs-tv[data-app="cam"] .vt-cam-tip { display: none; }
+#rk-vs[data-rklay="ch4"] .vs-tv[data-app="cam"] .vt-cam-bar { padding-top: 3px; gap: 3px; flex: 0 0 auto; }
+#rk-vs[data-rklay="ch4"] .vs-tv[data-app="cam"] .vt-cam-bar .vt-btn { padding: 4px 2px; font-size: 10px; min-height: 24px; line-height: 1.1; }
+#rk-vs[data-rklay="ch4"] .vs-tv[data-app="cam"] .vt-cam-res { max-height: 34%; font-size: 9.5px; }
+.vs-tv[data-app="cam"] .vt-cam-retry { width: 100%; margin-top: 4px; }
+
+/* ④ 전체화면일 때 우하단 작은 창(pip) 자리를 비워 두고 — 단추·안내문이 pip 를 덮지 않게 */
+/* 전체화면 — 영상은 화면 가득, 아래 단추·안내줄만 오른쪽 84px(pip 자리)를 비켜 준다 */
+#rk-vs[data-rkfull="1"] .vs-tv[data-app="cam"]:not(.rk-pip) .vt-cam-bar,
+#rk-vs[data-rkfull="1"] .vs-tv[data-app="cam"]:not(.rk-pip) .vt-cam-tip,
+#rk-vs[data-rkfull="1"] .vs-tv[data-app="cam"]:not(.rk-pip) .vt-cam-res,
+#rk-vs[data-rkfull="1"] .vs-tv[data-app="cam"]:not(.rk-pip) .vt-cam-prevbar,
+#rk-vs[data-rkfull="1"] .vs-tv[data-app="cam"]:not(.rk-pip) .vt-cam-retry {
+  margin-right: 84px !important;
+}
+#rk-vs[data-rkfull="1"] .vs-tv:not(.rk-pip) .vt-pad { padding-bottom: 116px; }
+#rk-vs[data-rkfull="1"] .vs-tv:not(.rk-pip) .rk-dv-body { padding-bottom: 116px; }
+
+/* ⑤ 문서 칸(요금·서류) 안쪽 전용 화면 — 세금계산서·명함·만능 문서·내 차 등록 */
+.rk-dv-ttl { display: block; font-size: 12.5px; font-weight: 900; color: #0b3a53; letter-spacing: -.3px; }
+.rk-dv-desc { margin: 0; font-size: 10px; font-weight: 700; line-height: 1.45; color: #475569; word-break: keep-all; }
+.rk-dv-fields { display: flex; flex-direction: column; gap: 4px; }
+.rk-dv-fields label { display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800; color: #334155; }
+.rk-dv-fields label span { flex: 0 0 76px; }
+.rk-dv-fields input { flex: 1 1 auto; min-width: 0; padding: 5px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; font-size: 11px; font-weight: 700; }
+.rk-dv-tabs { display: flex; flex-wrap: wrap; gap: 3px; }
+.rk-dv-tabs button { flex: 1 1 auto; padding: 5px 4px; font-size: 9.5px; }
+.rk-dv .vt-row { gap: 4px; }
+.rk-dv .vt-btn { padding: 6px 4px; font-size: 10.5px; }
+
+/* ⑥ 모든 문서 화면 머리줄 [손글씨] 공통 버튼 */
+.rk-hwbtn {
+  display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto;
+  padding: 6px 10px; margin-right: 6px; border: 1.4px solid #93c5fd; border-radius: 999px;
+  background: #eff6ff; color: #1d4ed8; font-family: inherit; font-size: 11.5px; font-weight: 900;
+  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.rk-hwbtn svg { width: 13px; height: 13px; }
+.rk-hwbtn:active { transform: scale(.96); }
+.rk-hwbtn.rk-hwbtn-fv { padding: 5px 9px; font-size: 11px; }
+.rk-hwbtn span { line-height: 1; }
+
+/* ⑦ 문서 칸의 가로 탭이 좁은 칸에서도 한 줄에 보이게 */
+#vs-tv-doc .vt-tabs button { min-width: 0; white-space: nowrap; }
+
+/* ⑧ 레키 선제 안내 말풍선 — 1·2·3 단추·입력칸을 가리지 않는 자리(단추 줄 위) */
+#rk-nudge {
+  position: fixed; right: 8px; bottom: 120px; z-index: 2147482998;
+  display: flex; align-items: flex-start; gap: 9px; max-width: min(92vw, 360px);
+  padding: 10px 30px 10px 11px; border-radius: 16px;
+  background: linear-gradient(180deg, #f7fbff, #e9f2ff); color: #0d2338;
+  font: 600 12.5px/1.5 Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+  box-shadow: 0 12px 30px rgba(9, 25, 50, .26), 0 0 0 1px rgba(37, 99, 235, .18);
+  opacity: 0; transform: translateY(12px) scale(.97); pointer-events: none;
+  transition: opacity .26s ease, transform .3s cubic-bezier(.2, .9, .25, 1);
+}
+#rk-nudge.on { opacity: 1; transform: none; pointer-events: auto; }
+#rk-nudge img { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%; object-fit: contain; background: #0c162b; box-shadow: 0 2px 8px rgba(37, 99, 235, .3); }
+#rk-nudge span { flex: 1 1 auto; padding-top: 2px; word-break: keep-all; }
+#rk-nudge button { position: absolute; top: 6px; right: 7px; width: 18px; height: 18px; padding: 0; border: 0; background: transparent; color: #6b7f96; font: 700 14px/1 system-ui; cursor: pointer; }
+#rk-nudge button::before { content: "\00d7"; }
+
+/* ═ 문서 머리줄(grid) 안 [손글씨] — 제자리(오른쪽 × 옆)에 작게 */
+.rkd-hd { position: relative; }
+.rkd-hd .rk-hwbtn {
+  position: absolute; right: 52px; top: 50%; transform: translateY(-50%);
+  margin: 0; padding: 5px 9px; font-size: 10.5px; z-index: 2;
+}
+.rkd-hd .rk-hwbtn:active { transform: translateY(-50%) scale(.96); }
+.rkd-hd b { padding-right: 118px; }
+
+/* ═ 예상 견인요금 계산기 — 남은 분홍 포인트까지 스카이블루·화이트로 통일 */
+#fold-view[data-panel="calc"] .calc-voice {
+  border-color: #bae6fd !important;
+  background-image: linear-gradient(#f0f9ff, #ffffff) !important;
+}
+#fold-view[data-panel="calc"] .calc-voice .cv-btn {
+  background-image: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, .28) !important;
+}
+#fold-view[data-panel="calc"] .calc-voice .cv-hint { color: #0369a1 !important; }
+#fold-view[data-panel="calc"] .calc-voice .cv-live { color: #0c4a6e !important; }
+#fold-view[data-panel="calc"] .calc-f input,
+#fold-view[data-panel="calc"] .calc-f select,
+#fold-view[data-panel="calc"] .calc-form .calc-f input,
+#fold-view[data-panel="calc"] .cd-row input,
+#fold-view[data-panel="calc"] #cv-text {
+  border-color: #bfdbfe !important; color: #0b3a53 !important; background-color: #ffffff !important;
+}
+#fold-view[data-panel="calc"] .calc-f { color: #0c4a6e !important; }
+#fold-view[data-panel="calc"] .calc-f .dt-now { color: #0369a1 !important; }
+#fold-view[data-panel="calc"] .calc-opt { background-image: none !important; }
+#fold-view[data-panel="calc"] .sheet-fb.fv-fb {
+  background-image: linear-gradient(#eff6ff, #f8fbff) !important;
+  border-top-color: #bae6fd !important; color: #0369a1 !important;
+}
+#fold-view[data-panel="calc"] .calc-biz {
+  border-color: #bae6fd !important;
+}
+#fold-view[data-panel="calc"] .calc-biz > summary {
+  background-image: linear-gradient(135deg, #e0f2fe, #f0f9ff) !important; color: #0b3a53 !important;
+}
+#fold-view[data-panel="calc"] .calc-voice .cv-manual { border-color: #bae6fd !important; }
+
+/* ═ 견인요금 계산기 — 빠른 선택·특수장비·합계까지 남은 분홍을 스카이블루·화이트로 마무리 */
+#fold-view[data-panel="calc"] .fold-head .fh-title { color: #0b3a53 !important; }
+#fold-view[data-panel="calc"] .fold-head .fh-chev { color: #0369a1 !important; }
+#fold-view[data-panel="calc"] .pfq,
+#fold-view[data-panel="calc"] .calc-quick .pfq {
+  border-color: #bae6fd !important;
+  background-image: linear-gradient(#f8fbff, #ffffff) !important;
+  box-shadow: none !important;
+}
+#fold-view[data-panel="calc"] .pfq .pfq-top .pfq-cap { color: #64748b !important; }
+#fold-view[data-panel="calc"] .pfq .pfq-clr { border-color: #bfdbfe !important; color: #0369a1 !important; }
+#fold-view[data-panel="calc"] .pfq .pfq-row,
+#fold-view[data-panel="calc"] .pfq .pfq-row + .pfq-row { border-top-color: #e0f2fe !important; background-image: none !important; }
+#fold-view[data-panel="calc"] .pfq .pfq-k {
+  color: #0c4a6e !important; background-color: #e0f2fe !important; background-image: linear-gradient(#e0f2fe, #e0f2fe) !important;
+  border-color: #bae6fd !important;
+}
+#fold-view[data-panel="calc"] .pfq .pfq-chip {
+  border-color: #bae6fd !important; color: #0b5570 !important;
+  background-color: #ffffff !important; background-image: linear-gradient(#ffffff, #f8fbff) !important;
+}
+#fold-view[data-panel="calc"] .pfq .pfq-chip.on,
+#fold-view[data-panel="calc"] .pfq .pfq-chip[aria-pressed="true"] {
+  background-image: linear-gradient(#38bdf8, #0284c7) !important; border-color: transparent !important;
+  color: #ffffff !important; box-shadow: 0 1px 4px rgba(2, 132, 199, .28) !important;
+}
+#fold-view[data-panel="calc"] .pfq .pfq-cat { border-color: #bfdbfe !important; color: #0b5570 !important; background: #fff !important; }
+#fold-view[data-panel="calc"] .pfq .pfq-cat.on { background-image: linear-gradient(#0ea5e9, #0369a1) !important; color: #fff !important; border-color: transparent !important; }
+#fold-view[data-panel="calc"] .pfq .pfq-more > summary { color: #0b5570 !important; }
+#fold-view[data-panel="calc"] .pfq .pfq-more > summary .pfq-more-tx { color: #0369a1 !important; }
+#fold-view[data-panel="calc"] .calc-checks input { accent-color: #0284c7 !important; }
+#fold-view[data-panel="calc"] .calc-checks label {
+  border-color: #cbd5e1 !important; background-image: linear-gradient(#ffffff, #f8fbff) !important; color: #0c4a6e !important;
+}
+#fold-view[data-panel="calc"] .calc-checks label.on {
+  border-color: #7dd3fc !important; background-image: linear-gradient(#e0f2fe, #f0f9ff) !important; color: #0b3a53 !important;
+}
+#fold-view[data-panel="calc"] .calc-checks label.on span { color: #0369a1 !important; }
+#fold-view[data-panel="calc"] .calc-eq .calc-eq-ttl { color: #475569 !important; }
+#fold-view[data-panel="calc"] .calc-eq .calc-eq-ttl em { color: #0284c7 !important; }
+#fold-view[data-panel="calc"] .calc-eq .calc-eq-hour input { border-color: #93c5fd !important; color: #0b3a53 !important; background-image: linear-gradient(#ffffff, #f8fbff) !important; }
+#fold-view[data-panel="calc"] .calc-eq .calc-eq-hour b { color: #0369a1 !important; }
+#fold-view[data-panel="calc"] .calc-eq .calc-eq-hour b[data-on="1"] { color: #0284c7 !important; }
+#fold-view[data-panel="calc"] .calc-note-etc .calc-etc-line { border-top-color: #bae6fd !important; }
+#fold-view[data-panel="calc"] .calc-note-etc .calc-etc-line label { color: #0c4a6e !important; }
+#fold-view[data-panel="calc"] .calc-note-etc .calc-etc-line input { border-color: #bfdbfe !important; color: #0b3a53 !important; }
+#fold-view[data-panel="calc"] .co-total {
+  border-top-color: #93c5fd !important; background-image: linear-gradient(#eff6ff, #ffffff) !important;
+}
+#fold-view[data-panel="calc"] .co-total .k,
+#fold-view[data-panel="calc"] .co-total .v { color: #0369a1 !important; }
+#fold-view[data-panel="calc"] .co-stamp { border-color: #93c5fd !important; }
+#fold-view[data-panel="calc"] .calc-btn.png { background-image: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important; border-color: transparent !important; color: #fff !important; }
+#fold-view[data-panel="calc"] .calc-btn.img { color: #0b3a53 !important; border-color: #bfdbfe !important; background-image: linear-gradient(#fff, #f8fbff) !important; }
+#fold-view[data-panel="calc"] .sheet-fb.fv-fb {
+  border-color: #bae6fd !important; color: #0369a1 !important;
+  background-image: linear-gradient(#eff6ff, #f8fbff) !important;
+}
+
+/* 빠른 선택 줄 테두리(옆면이 남아 있던 분홍)까지 하늘빛으로 */
+#fold-view[data-panel="calc"] #c-quick .pfq-row,
+#fold-view[data-panel="calc"] #c-quick .pfq-car,
+#fold-view[data-panel="calc"] #c-quick .pfq-more,
+#fold-view[data-panel="calc"] .pfq-compact .pfq-more {
+  border-color: #bae6fd !important;
+}
+#fold-view[data-panel="calc"] #c-quick .pfq-row,
+#fold-view[data-panel="calc"] #c-quick .pfq-car {
+  background-color: #ffffff !important;
+  background-image: linear-gradient(#ffffff, #fbfdff) !important;
+}
+#fold-view[data-panel="calc"] #c-quick .pfq-chip.on,
+#fold-view[data-panel="calc"] #c-quick .pfq-cat.on { border-color: transparent !important; }

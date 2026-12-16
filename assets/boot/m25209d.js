@@ -592,6 +592,8 @@ function rkCamSpeechCtor() { return window.SpeechRecognition || window.webkitSpe
 function rkCamVoiceHint(msg) {
   var el = rkCamEl('cam-vhint');
   if (!el) return;
+  /* v665 — 레키 대답 자막이 떠 있는 동안에는 다른 상태문이 덮어 지우지 않는다 */
+  if (!msg && rkCamVoice && rkCamVoice._capUntil && Date.now() < rkCamVoice._capUntil) return;
   if (rkCamVoice.switching && !rkCamVoice.on) { el.textContent = ' 음성으로 실행을 끄고 마이크를 카메라로 넘기는 중이에요…'; el.style.color = '#b8f5dc'; return; }
   if (msg) { el.textContent = msg; el.style.color = '#b8f5dc'; return; }
   el.style.color = '';
@@ -644,7 +646,7 @@ function rkCamGreetArm() {
 }
 function rkCamVoiceFlash(txt) {
   rkCamVoiceHint(' “' + String(txt || '').replace(/\s+/g, ' ').trim().slice(0, 24) + '” 들었어요');
-  setTimeout(function () { if (rkCamIsOpen()) rkCamVoiceHint(''); }, 1700);
+  setTimeout(function () { if (rkCamIsOpen() && !(rkCamVoice._capUntil && Date.now() < rkCamVoice._capUntil)) rkCamVoiceHint(''); }, 1700);
 }
 function rkCamVoiceStopRec() {
   var rec = rkCamVoice.rec;
@@ -1013,7 +1015,125 @@ function rkCamVoiceCmd(txt) {
   if (has(/(^|\s)(그만|됐어|됐다)(\s|$)/)) return 'close';
   return '';
 }
+/* v665(사장님 실기기 제보 #150336) — AI 카메라가 열려 있을 때도 "레키야·내키야·래키야" 호출과
+   일반 질문("이거 뭐야", "찍어서 봐", "요금표에 넣어" …)에 레키가 답하고 TTS 음성으로 읽어 준다.
+   카메라 전용 명령(촬영·닫기·모드…)은 기존 rkCamVoiceCmd 가 그대로 처리한다. */
+var rkCamRk = {t: '', flat: '', hasWake: false, stripped: '', timer: 0, busy: false, lastT: '', lastAt: 0};
+function rkCamRekkiCaption(t) {
+  try { rkCamVoice._capUntil = Date.now() + 14000; } catch (eC0) {}
+  try { rkCamVoiceHint(' ' + String(t || '').replace(/\s+/g, ' ').trim().slice(0, 240)); } catch (e) {}
+  try {
+    if (rkCamVoice._capT) clearTimeout(rkCamVoice._capT);
+    rkCamVoice._capT = setTimeout(function () { try { rkCamVoice._capUntil = 0; if (rkCamIsOpen()) rkCamVoiceHint(''); } catch (e1) {} }, 14000);
+  } catch (e2) {}
+}
+function rkCamRekkiSpeak(t) {
+  try {
+    window._rkSpeakForceAt = Date.now() + 30000;   /* 카메라에서도 대답은 반드시 소리로 */
+    if (typeof stopSpeaking === 'function') { try { stopSpeaking(); } catch (e0) {} }
+    if (typeof speak === 'function') speak(String(t || ''), 'ko');
+  } catch (e1) {}
+}
+function rkCamRekkiAskAi(raw) {
+  if (rkCamRk.busy) return;
+  rkCamRk.busy = true;
+  var base = (typeof RK_AI_URL !== 'undefined' && RK_AI_URL) ? RK_AI_URL : 'https://rekka-ai-proxy.mokis6440.workers.dev';
+  var mode = 'daily';
+  try { if (window.rkEffMode) mode = rkEffMode(raw); } catch (e0) {}
+  var ctl = (window.AbortController) ? new AbortController() : null;
+  var tm = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (eA) {} }, 14000);
+  try {
+    fetch(base + '/api/chat', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ appMode: mode, query: raw }),
+      signal: ctl ? ctl.signal : undefined
+    }).then(function (r) { return r.json(); }).then(function (aj) {
+      clearTimeout(tm); rkCamRk.busy = false;
+      var ans = (aj && !aj.fallback && aj.reply) ? String(aj.reply).trim() : '';
+      if (!ans) ans = '잘 못 들었어요. 다시 한 번 말씀해 주세요.';
+      rkCamRekkiCaption('레키: ' + ans);
+      rkCamRekkiSpeak(ans);
+    }).catch(function () {
+      clearTimeout(tm); rkCamRk.busy = false;
+      var msg = '지금 연결이 약해서 대답을 못 했어요. 잠시 뒤 다시 말씀해 주세요.';
+      rkCamRekkiCaption(msg); rkCamRekkiSpeak(msg);
+    });
+  } catch (eF) { clearTimeout(tm); rkCamRk.busy = false; }
+}
+function rkCamRekkiFire() {
+  var raw = rkCamRk.t || '', flat = rkCamRk.flat || '', hasWake = rkCamRk.hasWake, stripped = rkCamRk.stripped || '';
+  if (!flat || !rkCamIsOpen()) return;
+  var now = Date.now();
+  if (flat === rkCamRk.lastT && now - rkCamRk.lastAt < 4000) return;
+  if (now - rkCamRk.lastAt < 700) return;
+  rkCamRk.lastT = flat; rkCamRk.lastAt = now;
+  rkCamTouch();
+  rkCamVoice.last = now;
+  try { rkCamVoiceFlash(raw); } catch (e0) {}
+  if (!stripped) {
+    var hi = '네! 24시 출동비서 레키입니다. 말씀하세요!';
+    rkCamRekkiCaption(hi); rkCamRekkiSpeak(hi);
+    return;
+  }
+  /* 찍어서 봐 / 찍고 분석 / 찍어서 알려 — 촬영 후 바로 레키 판독 */
+  if (/(찍어서|찍고|촬영하고|촬영해서|스캔하고|스캔해서).*(봐|보여|보여줘|알려|분석|판독|읽어|뭐|확인)/.test(stripped)
+      || /(이거|이것|이게|사진|찍은거|찍은것).*(뭐야|뭐지|뭔가요|뭐에요|무슨|어때|괜찮|고장|이상)/.test(stripped)
+      || /^(뭐야|뭐지|이거뭐야|이게뭐야)$/.test(stripped)) {
+    if (rkCam.shot && rkCam.shot.kind === 'photo') {
+      try { rkCamAskPhoto(); } catch (e1) {}
+      rkCamRekkiCaption('찍은 사진을 레키가 읽어 볼게요.');
+      return;
+    }
+    rkCamVoice.autoAsk = true;
+    window._rkCamVoiceAskAt = Date.now();
+    try { rkCamShoot(); } catch (e2) {}
+    rkCamRekkiCaption('찍어서 바로 레키가 읽어 볼게요.');
+    return;
+  }
+  /* 요금표·세금계산서·문서에 넣어/등록해 — 손글씨 자동 입력으로 */
+  if (/(요금표|표준요금|요금계산|세금계산서|동의서|명함|문서).*(넣|등록|옮겨|적어|저장|만들)/.test(stripped)
+      || /^(요금표|표준요금표)에?(넣어|넣어줘|등록해|등록해줘)$/.test(stripped)) {
+    var kind = /세금/.test(stripped) ? 'tax' : (/동의서/.test(stripped) ? 'consent' : (/명함/.test(stripped) ? 'card' : (/문서/.test(stripped) ? 'doc' : 'calc')));
+    try { rkCamClose(); } catch (e3) {}
+    setTimeout(function () { try { if (window.rkDocScan) window.rkDocScan(kind); } catch (e4) {} }, 280);
+    var msg = '손글씨 자동 입력을 열었어요. 사진을 찍거나 고르시면 글씨를 그대로 옮겨 적어 드려요.';
+    rkCamRekkiCaption(msg); rkCamRekkiSpeak(msg);
+    return;
+  }
+  /* 그 밖의 질문·요청은 레키 AI 대화로 답하고 소리로 읽어 준다 */
+  rkCamRekkiCaption('레키가 생각 중…');
+  rkCamRekkiAskAi(raw);
+}
+function rkCamRekkiListen(txt) {
+  var raw = String(txt || '').replace(/\s+/g, ' ').trim();
+  if (!raw) return false;
+  var flat = raw.replace(/\s+/g, '');
+  var wakeRe = /^(?:레키야|레키|렉키야|렉키|렉카야|레카야|레카|네키야|네키|내키야|내키|내가|래키야|래키|리키야|리키|레끼야|레끼|렉끼|레기)(?:야|아)?/;
+  var hasWake = wakeRe.test(flat);
+  var stripped = flat.replace(wakeRe, '');
+  if (hasWake && stripped) {
+    /* "레키야 찍어"·"레키야 닫아" 처럼 부름말 뒤가 카메라 동작 명령이면 기존 카메라 명령으로 넘긴다
+       (질문이면 카메라 판독으로 새지 않고 레키 AI 대화로 간다) */
+    var c2 = '';
+    try { c2 = rkCamVoiceCmd(stripped); } catch (e0) {}
+    if (c2 && /^(shoot|start|stop|pause|resume|ok|close|home|retake|mode-|purpose-|torch-|zoom-|read)$/.test(c2)) return false;
+  }
+  if (!hasWake) {
+    /* 카메라가 이미 알아듣는 명령(촬영·분석·보내기·모드…)은 그대로 카메라에 맡긴다 */
+    var c1 = '';
+    try { c1 = rkCamVoiceCmd(raw); } catch (e00) {}
+    if (c1) return false;
+    var qish = /(뭐|뭔|무슨|왜|어떻게|어디|얼마|언제|누구|알려|해줘|해 줘|보여|넣어|등록|옮겨|읽어|설명|맞아|이야|인가|할까|까\?|어때|좀|줘|봐|있어|없어|돼|되나|가능)/.test(flat);
+    if (!qish || flat.length < 2) return false;
+  }
+  rkCamRk.t = raw; rkCamRk.flat = flat; rkCamRk.hasWake = hasWake; rkCamRk.stripped = stripped;
+  if (rkCamRk.timer) clearTimeout(rkCamRk.timer);
+  rkCamRk.timer = setTimeout(function () { rkCamRk.timer = 0; rkCamRekkiFire(); }, 520);
+  return true;
+}
+
 function rkCamVoiceHeard(txt) {
+  if (rkCamRekkiListen(txt)) return;
   var cmd = rkCamVoiceCmd(txt);
   if (!cmd) return;
   rkCamTouch();

@@ -13,7 +13,7 @@
   if (window.__rkVoice655) return;
   window.__rkVoice655 = 1;
 
-  var GREET = '안녕하세요, 렉카연대 AI 비서 레키입니다. 위치나 상황을 말씀해 주세요!';
+  var GREET = '안녕하세요, 레키예요! \'견인비 얼마야\', \'내 차 좀 봐 줘\', \'지금 내 위치\'처럼 편하게 말하시면 화면도 바로 띄워 드릴게요.';
   var greeted = 0, greetT = 0, wired = 0;
 
   function $(id) { return document.getElementById(id); }

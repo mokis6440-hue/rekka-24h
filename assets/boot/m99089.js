@@ -1853,6 +1853,7 @@
 
   function docCmd(raw) {
     if (window._rkV603Pass) return false;
+    try { if (window.rkSmartCmd && window.rkSmartCmd(raw, 'doc')) return true; } catch (eSmartD0) {}
     var s = norm(raw);
     if (!s || s.length > 60) return false;
     /* 관리자 장부·회원결재·계좌는 이 창에서 다루지 않는다 */
@@ -1906,6 +1907,7 @@
     var f = window.rkTvVoiceCmd;
     if (typeof f === 'function' && !f.__v603) {
       var w = function (raw) {
+        try { if (window.rkSmartCmd && window.rkSmartCmd(raw, 'tv2')) return true; } catch (eSm1) {}
         try { if (rkBillGuard(raw)) return true; } catch (e) {}
         try { if (docCmd(raw)) return true; } catch (e1) {}
         return f.apply(this, arguments);
@@ -1916,6 +1918,7 @@
     var h = window.handleUser;
     if (typeof h === 'function' && !h.__v603) {
       var w2 = function (raw) {
+        try { if (window.rkSmartCmd && window.rkSmartCmd(raw, 'hu')) return true; } catch (eSm2) {}
         try { if (rkBillGuard(raw)) return true; } catch (e2) {}
         try { if (docCmd(raw)) return true; } catch (e3) {}
         return h.apply(this, arguments);

@@ -904,6 +904,11 @@
     var tab = (opts && opts.tab) || TV.doc.tab || 'calc';
     if (opts && opts.tier) TV.doc.tier = opts.tier | 0;
     TV.doc.tab = tab;
+    if (window.rkDocPaneView && ['tax', 'card', 'all', 'car', 'check', 'box'].indexOf(tab) >= 0) {
+      b.innerHTML = window.rkDocPaneView(tab);
+      if (window.rkDocPaneBind) { try { window.rkDocPaneBind(b, tab, renderDoc); } catch (eDB) {} }
+      return;
+    }
     var tiers = ['1구간', '2구간', '3구간', '4구간', '5구간'];
     var desc = ['1톤 이하', '1톤 초과~2.5톤', '2.5톤 초과~5톤', '5톤 초과~10톤', '10톤 초과'];
     var fee = [];
@@ -937,9 +942,10 @@
       + '</div>';
     /* v603 — 누구나 쓰는 공용 창: 만능 문서 · 세금계산서 · 명함 */
     html += '<div class="vt-row trio">'
+      + '<button type="button" class="vt-btn" data-act="hand">손글씨</button>'
       + '<button type="button" class="vt-btn gray" data-act="all">만능 문서</button>'
       + '<button type="button" class="vt-btn gray" data-act="tax">세금계산서</button>'
-      + '<button type="button" class="vt-btn gray" data-act="card">명함 저장</button>'
+      + '<button type="button" class="vt-btn gray" data-act="card">명함</button>'
       + '</div>';
     html += '</div>';
     b.innerHTML = html;
@@ -977,11 +983,13 @@
               else if (typeof openCalc === 'function') openCalc();
             });
           } else if (a === 'all') {
-            if (window.rkDocCenter) window.rkDocCenter('calc');
+            renderDoc({ tab: 'all' });
           } else if (a === 'tax') {
-            if (window.rkTaxOpen) window.rkTaxOpen(null);
+            renderDoc({ tab: 'tax' });
           } else if (a === 'card') {
-            if (window.rkCardOpen) window.rkCardOpen();
+            renderDoc({ tab: 'card' });
+          } else if (a === 'hand') {
+            try { if (window.rkDocScan) window.rkDocScan(TV.doc.tab === 'consent' ? 'consent' : 'calc'); } catch (eHw) {}
           }
         } catch (eA) {}
       });
@@ -1237,6 +1245,7 @@
         + '<button type="button" class="vt-btn gray" data-c="flip">앞·뒤</button>'
         + '</div>'
         + '<p class="vt-cam-tip">카메라를 보며 “이 차 몇 톤이야”·“짐 실렸어?”·“쪼인트 봐줘”라고 말하면 레키가 화면을 읽고 바로 답합니다.</p>'
+        + '<button type="button" class="vt-btn warn vt-cam-retry" data-c="retry" id="vt-cam-retry" hidden>카메라 다시 켜기</button>'
         + '<div class="vt-cam-res" id="vt-cam-res" hidden></div>'
         + '</div>';
       b.querySelectorAll('[data-c]').forEach(function (bt) {
@@ -1247,6 +1256,7 @@
           else if (k === 'flip') { camFlip(); }
           else if (k === 'keep') { if (TV.cam.shot) camReadWith(TV.cam.shot.url, '방금 찍은 사진'); }
           else if (k === 'drop') { camDiscard(true); }
+          else if (k === 'retry') { camStart(); }
         });
       });
     }
@@ -1262,6 +1272,27 @@
     if (t && t.nodeType === 3) t.nodeValue = TV.cam.live ? '양방향' : '연결 중';
     var lb = TV.el.cam ? TV.el.cam.querySelector('[data-lb]') : null;
     if (lb) { lb.textContent = TV.cam.live ? '양방향' : '대기'; lb.className = 'vs-tv-lb' + (TV.cam.live ? ' rec' : ''); }
+    var rb = $('vt-cam-retry');
+    if (rb && TV.cam.live) rb.hidden = true;
+  }
+  function showCamRetry(on) { var b = $('vt-cam-retry'); if (b) b.hidden = !on; }
+  /* 다른 카메라(숨은 AI 카메라·이전 스트림) 트랙을 먼저 정리한다 — 모바일은 카메라를 하나만 열 수 있다 */
+  function stopOtherCamStreams(exceptV) {
+    try {
+      var vs = document.querySelectorAll('video');
+      for (var i = 0; i < vs.length; i++) {
+        var vv = vs[i];
+        if (!vv || vv === exceptV) continue;
+        var ss = null;
+        try { ss = vv.srcObject; } catch (e0) { ss = null; }
+        if (ss && ss.getTracks) {
+          try { ss.getTracks().forEach(function (t) { try { t.stop(); } catch (e1) {} }); } catch (e2) {}
+          try { vv.srcObject = null; } catch (e3) {}
+        }
+      }
+    } catch (e4) {}
+    try { if (window.rkCamStopStream) window.rkCamStopStream(); } catch (e5) {}
+    try { if (window.rkCamIsOpen && window.rkCamIsOpen()) { if (window.rkCamClose) window.rkCamClose(); } } catch (e6) {}
   }
 
   function camStart() {
@@ -1269,10 +1300,27 @@
     if (!v) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       camNote('이 기기에서는 카메라를 열 수 없습니다.');
+      showCamRetry(true);
       return;
     }
+    if (TV.cam.busy) return;
+    TV.cam.busy = true;
     camNote('');
+    showCamRetry(false);
+    /* 이전 스트림·다른 카메라(숨은 AI 카메라) 트랙을 먼저 정리 */
+    if (TV.cam.stream) {
+      try { TV.cam.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e00) {} }); } catch (e01) {}
+      TV.cam.stream = null;
+    }
+    TV.cam.live = false;
+    try { stopOtherCamStreams(v); } catch (e02) {}
+    var token = (TV.cam._tk || 0) + 1;
+    TV.cam._tk = token;
+    var settled = false;
     var got = function (s) {
+      if (TV.cam._tk !== token) { try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (eSt) {} return; }
+      settled = true;
+      TV.cam.busy = false;
       TV.cam.stream = s;
       TV.cam.live = true;
       try {
@@ -1280,16 +1328,37 @@
         var pp = v.play();
         if (pp && pp.catch) pp.catch(function () {});
       } catch (e0) {}
+      showCamRetry(false);
       camPaint();
+      camNote('');
     };
-    var opts = { video: { facingMode: TV.cam.facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false };
-    navigator.mediaDevices.getUserMedia(opts).catch(function () {
-      return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-    }).then(got).catch(function () {
+    var fail = function (msg) {
+      if (settled || TV.cam._tk !== token) return;
+      settled = true;
+      TV.cam.busy = false;
       TV.cam.live = false;
       camPaint();
-      camNote('카메라 권한이 꺼져 있어 화면이 안 나옵니다. 폰 설정에서 이 페이지의 카메라를 허용해 주세요.');
-    });
+      camNote(msg || '카메라 권한이 꺼져 있어 화면이 안 나옵니다. 아래 [카메라 다시 켜기]를 누르거나 폰 설정에서 카메라를 허용해 주세요.');
+      showCamRetry(true);
+    };
+    var opts = { video: { facingMode: TV.cam.facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false };
+    try {
+      navigator.mediaDevices.getUserMedia(opts).catch(function () {
+        return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      }).then(got).catch(function (err) {
+        /* 장치가 바쁘거나 권한 문제 — 잠깐 뒤 한 번 더 시도하고, 그래도 안 되면 다시 켜기 버튼 */
+        setTimeout(function () {
+          if (settled || TV.cam._tk !== token) return;
+          navigator.mediaDevices.getUserMedia({ video: true, audio: false }).then(got).catch(function () {
+            fail('');
+          });
+        }, 450);
+      });
+      /* 연결 중에 멈춘 채로 남지 않게 — 9초 안에 안 붙으면 다시 켜기 버튼 */
+      setTimeout(function () {
+        if (!settled && TV.cam._tk === token && !TV.cam.live) fail('');
+      }, 9000);
+    } catch (eGS) { fail(''); }
   }
 
   function camStop() {
@@ -2933,6 +3002,7 @@
   window.rkSearchTerm = rkSearchTerm;
 
   window.rkTvVoiceCmd = function (raw) {    if (!isOpen()) return false;
+    try { if (window.rkSmartCmd && window.rkSmartCmd(raw, 'tv')) return true; } catch (eSmart0) {}
     var s = norm(raw);
     if (!s || s.length > 60) return false;
     /* 0-a) v608 (#94429·#94446) — "박수 쳐 줘"·"눈물 흘려 줘"·"웃어 봐"·"비상깜빡이" 같은 표정·동작 명령은
@@ -3294,6 +3364,8 @@
 
   /* ── ⑨ 밖으로 내보내는 손잡이 ─────────────────────────────────────────── */
   window.rkTvOpen = openApp;
+  window.rkTvOpenSlot = openAppSlot;
+  window.rkTvHome = navHome;
   /* v608 (#94400) — 날씨를 답하면 4채널의 빈 칸(없으면 2번 칸)에 기상 카드를 함께 띄운다 */
   window.rkWeatherCard = function () {
     try {

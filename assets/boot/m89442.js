@@ -176,6 +176,7 @@
         try { if (typeof window.rkModePanelOpen === 'function') window.rkModePanelOpen('tip'); } catch (e2) {}
       };
       el.classList.add('on');
+      try { if (window.rkPlaceIdleTip) window.rkPlaceIdleTip(el); } catch (ePl) {}
       tipTid = setTimeout(tipHide, 12000);   /* 12초 뒤에는 저절로 사라진다 */
     } catch (e) {}
   }

@@ -4839,6 +4839,7 @@ function rkLocConnectCust(auto) {
   } catch (eW) {}
 })();
 function respond(text) {
+  try { if (window.rkSmartCmd && window.rkSmartCmd(text, 'respond')) return; } catch (eSmartR0) {}
   /* v608 (#94429) — 표정·동작 명령(박수·눈물·웃음·비상깜빡이·춤·하트·화남…)은
      서버 AI를 기다리지 않고 화면 안 모든 레키에 즉시 연출하고, 앱이 바로 답한다.
      표정·동작 명령이 아니면 기본(neutral) 표정으로 자연 복귀시킨다. */
