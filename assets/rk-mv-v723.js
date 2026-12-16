@@ -191,6 +191,7 @@
       if (!e || !e.tagName) continue;
       if (!/^(DIV|SECTION|ASIDE|MAIN|FORM)$/.test(e.tagName)) continue;
       if (e.id === 'rk-gate' || e.id === 'page1' || e.id === 'rk-boot-veil') continue;
+      if (e.id === 'rk-perm' || e.id === 'rk-gate-back' || e.id === 'rk-toast') continue;   /* 권한 창·안내는 메뉴 화면이 아니다 */
       if (e.id && e.id.indexOf('rkmv-') === 0) continue;
       if (e.classList && e.classList.contains('rkmv-host')) continue;
       /* 메뉴 화면(시트·개별창)만 — 페이지 본문·배경은 빼고 */
