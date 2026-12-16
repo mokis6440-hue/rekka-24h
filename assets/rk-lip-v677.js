@@ -35,6 +35,7 @@
     + '<span class="rk-frost"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></span>'
     + '<span class="rk-sweat"><i></i></span>'
     + '<span class="rk-dumbm"></span>'
+    + '<span class="rk-stars"><i></i><i></i><i></i></span>'
     + '<span class="rk-lip"><i></i></span>';
 
   var FX = [];   /* { host, el, lip, room, cur, lipOn, seed } */
@@ -52,6 +53,21 @@
       el.innerHTML = FX_HTML;
       host.appendChild(el);
     }
+    /* 바닥 그림자 — 회전하는 컨테이너 '밖'에 둔다(차가 돌아도 바닥에 남는다) */
+    try {
+      var holder = null;
+      if (room) holder = document.getElementById('vs-hero') || host.parentElement;
+      else {
+        var box = host.closest ? host.closest('.gt-rk-box') : null;
+        holder = box || host.parentElement;
+      }
+      if (holder && !holder.querySelector(':scope > .rk-ground-shadow')) {
+        var gs = document.createElement('span');
+        gs.className = 'rk-ground-shadow';
+        gs.setAttribute('aria-hidden', 'true');
+        holder.appendChild(gs);
+      }
+    } catch (egs) {}
     var o = {
       host: host, el: el, room: !!room,
       lip: el.querySelector('.rk-lip > i'),
@@ -93,6 +109,7 @@
 
   /* ══ ① 표정 상태(홍조·인상·윙크·기쁨·눈동자·깜빡임·추위·오픈카·달리기) ═════ */
   var EXPR = { blush: 0, frown: 0, wink: 0, happy: 0, eyes: 0, cold: 0, run: 0, dumb: 0 };
+  var DIZZY = 0;   /* 구르기 직후 어지러움 연출 만료 시각 */
   var WX = { cold: false, snow: false, lock: false };
   var HEAT = { manualUntil: 0, until: 0 };
   var exprTimer = 0;
@@ -118,6 +135,7 @@
       cl.toggle('run', run);
       cl.toggle('wink', wink);
       cl.toggle('dumb', dumb);
+      cl.toggle('dizzy', t < DIZZY);
       cl.toggle('happy', happy);
       cl.toggle('eyes-on', eyes || o.blink);
       cl.toggle('eyes-dart', eyes && !o._dartDone);
@@ -156,7 +174,7 @@
     exprTimer = setTimeout(function () {
       applyClasses();
       var t = now();
-      if (t < EXPR.blush || t < EXPR.frown || t < EXPR.wink || t < EXPR.happy || t < EXPR.eyes || t < EXPR.cold || t < EXPR.run || t < EXPR.dumb || t < HEAT.until) {
+      if (t < EXPR.blush || t < EXPR.frown || t < EXPR.wink || t < EXPR.happy || t < EXPR.eyes || t < EXPR.cold || t < EXPR.run || t < EXPR.dumb || t < DIZZY || t < HEAT.until) {
         tickTimer(500);
       }
     }, Math.max(200, Math.min(ms, 500)));
@@ -176,7 +194,23 @@
 
   function doRoll() {
     try { if (window.rkLive && rkLive.play) rkLive.play('flip', 2600); } catch (e) {}
-    setExpr('happy', 2600);
+    setExpr('happy', 2400);
+    dizzySoon(2750, 2000);
+  }
+
+  /* 구르기가 끝나 원래 자세로 돌아온 직후 — 어지러움(휘청) + 얼굴이 붉었다 창백해진다 */
+  var dizzyT = 0;
+  function dizzySoon(afterMs, holdMs) {
+    clearTimeout(dizzyT);
+    dizzyT = setTimeout(function () {
+      DIZZY = now() + (holdMs || 1900);
+      EXPR.blush = Math.max(EXPR.blush, now() + 900);
+      EXPR.eyes = Math.max(EXPR.eyes, now() + 900);
+      for (var i = 0; i < FX.length; i++) { FX[i]._dartDone = false; }
+      applyClasses();
+      try { if (window.rkLive && rkLive.play) rkLive.play('play', holdMs || 1900); } catch (e0) {}
+      tickTimer(400);
+    }, afterMs);
   }
   function doRun(ms) {
     ms = ms || 4600;
@@ -354,9 +388,36 @@
     return Math.max(0.16, Math.min(0.98, 0.62 + a * (0.45 + 0.3 * gate)));
   }
 
+  var SPIN = { on: false };
+  function spinCheck() {
+    var spin = 0, lift = 0;
+    try { var stt = (window.rkLive && rkLive.state) ? rkLive.state() : null; if (stt && stt.body) { spin = Math.abs(stt.body.spin || 0); lift = stt.body.lift || 0; } } catch (e) {}
+    var gest = '';
+    try { gest = (rkLive && rkLive.state) ? (rkLive.state().gest || '') : ''; } catch (e) {}
+    var air = (spin > 4) || (gest === 'flip' || gest === 'handstand');
+    if (air !== SPIN.on) {
+      SPIN.on = air;
+      for (var i = 0; i < FX.length; i++) {
+        var o = FX[i];
+        try { o.host.classList.toggle('rk-spin', air); } catch (e0) {}
+        if (!air) {
+          /* 착지 — 그림자를 원래 크기로 되돌린다 */
+          var hold = o.host.parentElement;
+          var gs = hold && hold.querySelector(':scope > .rk-ground-shadow');
+          if (gs) { gs.style.animation = 'none'; void gs.offsetWidth; gs.style.animation = ''; }
+        }
+      }
+      try {
+        var hero = $('vs-hero'); if (hero) hero.classList.toggle('rk-air', air);
+        var box = document.querySelector('#rk-gate .gt-rk-box'); if (box) box.classList.toggle('rk-air', air);
+      } catch (e1) {}
+    }
+  }
+
   function lipLoop() {
     requestAnimationFrame(lipLoop);
     var t = perf() / 1000;
+    spinCheck();
     var roomSpk = roomSpeaking();
     var gateSpk = gateSpeaking();
     var lvl = -1;
@@ -465,11 +526,12 @@
     heat: heatOn,
     heatOff: heatOff,
     roll: doRoll,
+    dizzy: function (ms) { DIZZY = now() + (ms || 1900); applyClasses(); tickTimer(400); },
     run: doRun,
     text: function (s) { onText('[ai] ' + s); },
     wx: function (cold, snow, lock) { WX.cold = !!cold; WX.snow = !!snow; WX.lock = !!lock; applyClasses(); },
     state: function () {
-      var out = { wx: { cold: WX.cold, snow: WX.snow }, ext: { blush: EXPR.blush > now(), frown: EXPR.frown > now(), wink: EXPR.wink > now(), happy: EXPR.happy > now(), eyes: EXPR.eyes > now(), cold: EXPR.cold > now(), run: EXPR.run > now(), dumb: EXPR.dumb > now(), heat: HEAT.until > now() }, fx: [] };
+      var out = { wx: { cold: WX.cold, snow: WX.snow }, ext: { blush: EXPR.blush > now(), frown: EXPR.frown > now(), wink: EXPR.wink > now(), happy: EXPR.happy > now(), eyes: EXPR.eyes > now(), cold: EXPR.cold > now(), run: EXPR.run > now(), dumb: EXPR.dumb > now(), dizzy: DIZZY > now(), heat: HEAT.until > now() }, fx: [] };
       for (var i = 0; i < FX.length; i++) out.fx.push({ room: FX[i].room, cls: FX[i].el.className, lipOn: FX[i].lipOn, cur: FX[i].cur });
       return out;
     }
