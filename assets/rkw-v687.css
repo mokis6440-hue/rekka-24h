@@ -1,0 +1,266 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v687 (사장님 지시 #105276 · #105285 · #105297 · #105310 · #105321 · #105330
+         · #105336 · #105345)
+   ① PC·와이드(가로 화면) — 대화방을 화면 끝까지 꽉 채운다
+      · 분할 모드(#rk-vs.rk-lay-on)에서는 통화 상자(.vs-talk)가 이미 벽(#vs-wall)
+        안 그리드 칸으로 들어가는데, 옛 2분할용 오른쪽 여백(38%/460px)이 그대로
+        남아 오른쪽에 밤하늘 빈 자리가 떠 있었다 → 여백을 없애고 벽을 가로 100%로.
+   ② 야간 레키 — 차체 옆·뒤·헤드라이트로 하얗게 번지던 오라(후광) 제거
+      · 바닥 파란 후광(.vs-hero-glow)·전조등 안개(.vs-hero-beam)·경광등 흰 심지
+        를 밤에는 끄고, 차체 윤곽만 어두운 밤하늘 위에 선명하게.
+      · 쌍라이트로 두 번 번쩍일 때만 잠깐 깨끗한 전조등 불빛(rk-hi-beam).
+   ③ 밤하늘 — 날짜에 맞는 달(초승달~보름달)과 가끔 지나가는 별똥별
+      · 달: 실제 달 표면 같은 은은한 음영·크레이터·달빛 헤일로, 숨 쉬듯 일렁임
+      · 별똥별: 맑은 밤에 12~20초에 한 번, 아주 가끔 하나만 스르륵
+      · 비·눈 오는 밤에는 달도 별똥별도 은은히 감춘다
+   이 파일은 rkn-v686.css 뒤에 실린다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ══ ① PC·와이드 — 가로 전체를 꽉 채운다 (낮·밤 동일) ═══════════════════ */
+@media (min-width: 900px) {
+  /* 분할 모드에서는 통화 상자가 벽 안 칸으로 들어가므로 오른쪽 여백이 필요 없다 */
+  #rk-vs.vs-split.rk-lay-on {
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+  }
+  #rk-vs.vs-split.rk-lay-on > .vs-talk {
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    border-left: 0 !important;
+    box-shadow: none !important;
+  }
+  #rk-vs.rk-lay-on > #vs-wall {
+    width: 100% !important;
+    max-width: none !important;
+    flex: 1 1 auto !important;
+  }
+  /* 2분할·한 칸 확대 — 왼쪽 레키 무대 + 오른쪽 통화 칸이 화면 폭을 나눠 가진다 */
+  #rk-vs.rk-lay-on[data-rklay="2"] #vs-wall,
+  #rk-vs.rk-lay-on[data-rklay="solo"] #vs-wall {
+    grid-template-columns: minmax(0, 1fr) min(40%, 560px) !important;
+  }
+  /* 위 2×2(4채널) 칸도 가로를 꽉 채운다 */
+  #rk-vs.rk-lay-on[data-rklay="ch4"] #vs-wall,
+  #rk-vs.rk-lay-on[data-rklay="4"] #vs-wall,
+  #rk-vs.rk-lay-on[data-rklay="3b"] #vs-wall {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  }
+  /* 위 탭 줄·아래 점 줄도 같은 폭 — 오른쪽만 비어 보이지 않게 */
+  #rk-vs #vs-pages,
+  #rk-vs #vs-brand,
+  #rk-vs #vs-dots { max-width: none !important; width: 100% !important; }
+}
+
+/* ══ ② 야간 레키 — 하얗게 번지는 오라 제거 ══════════════════════════════ */
+/* 바닥·차체 뒤로 크게 번지던 파란 후광 */
+#rk-vs[data-part="night"] .vs-hero-glow {
+  opacity: 0 !important;
+  animation: none !important;
+}
+/* 전조등 앞으로 늘 깔려 있던 흰 안개 — 밤에는 끈다 (쌍라이트 번쩍임은 별빛 레이어가 따로 그린다) */
+#rk-vs[data-part="night"] .vs-hero-lekki .vs-hero-beam {
+  opacity: 0 !important;
+  animation: none !important;
+}
+/* 경광등 흰 심지 제거 — 주황 불빛만 (흰 빛 번짐 방지) */
+#rk-vs[data-part="night"] .vs-hero-lekki .vs-hero-lamp {
+  background-image: radial-gradient(closest-side,
+    rgba(255, 196, 96, 0.86) 0%,
+    rgba(251, 146, 60, 0.52) 38%,
+    rgba(249, 115, 22, 0.2) 66%,
+    rgba(249, 115, 22, 0) 90%);
+  filter: blur(0.4px) saturate(1.05);
+}
+/* 차체 윤곽은 어둡게 또렷하게 (하늘빛 후광 없이) */
+#rk-vs[data-part="night"] .vs-hero-img {
+  filter: drop-shadow(0 7px 13px rgba(0, 6, 16, 0.72)) drop-shadow(0 1px 2px rgba(0, 6, 16, 0.6));
+}
+/* 지면 그림자도 검붉은 빛 없이 검정만 */
+#rk-vs[data-part="night"] .vs-ground {
+  background: radial-gradient(rgba(0, 8, 18, 0.6) 0%, rgba(0, 8, 18, 0.38) 44%, rgba(0, 8, 18, 0.12) 68%, rgba(0, 8, 18, 0) 86%);
+}
+/* 쌍라이트 번쩍임은 rkn-v686 의 전조등 불빛(.vs-hero-in::after)이 맡는다 */
+
+/* ══ ③ 밤하늘 — 달(날짜 위상) + 별똥별 ═══════════════════════════════════ */
+/* 무대(.vs-hero) 안에 깔리는 밤하늘 한 겹 — 레키 그림 뒤에 놓인다 */
+#rk-vs .rk-night-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  display: none;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+#rk-vs[data-part="night"] .rk-night-scene {
+  display: block;
+  opacity: 1;
+}
+/* 비·눈 오는 밤에는 달·별똥별을 은은히 감춘다 */
+#rk-vs[data-part="night"][data-wx="rain"] .rk-night-scene,
+#rk-vs[data-part="night"][data-wx="snow"] .rk-night-scene {
+  opacity: 0;
+}
+
+/* ── 달 ──────────────────────────────────────────────────────────────── */
+.rk-night-scene .rk-moon {
+  position: absolute;
+  left: 4.5%;
+  top: 1%;
+  width: var(--rk-moon-sz, 52px);
+  height: var(--rk-moon-sz, 52px);
+  display: block;
+  animation: rkMoonFloat 26s ease-in-out infinite;
+  will-change: transform;
+}
+.rk-night-scene .rk-moon svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.rk-night-scene .rk-moon-halo { animation: rkMoonBreath 9.5s ease-in-out infinite; transform-origin: 50% 50%; }
+.rk-night-scene .rk-moon-body { animation: rkMoonGlow 11s ease-in-out infinite; }
+@keyframes rkMoonBreath {
+  0%, 100% { opacity: 0.62; transform: scale(0.97); }
+  50%      { opacity: 1;    transform: scale(1.04); }
+}
+@keyframes rkMoonFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-2.5px); }
+}
+@keyframes rkMoonGlow {
+  0%, 100% { opacity: 0.97; }
+  50%      { opacity: 1; }
+}
+
+/* ── 무대 안의 옅은 별빛 (살짝 반짝이며 아주 느리게 흐른다) ───────────── */
+.rk-night-scene .rk-ns-stars {
+  position: absolute;
+  inset: 0;
+  display: block;
+  animation: rkNsDrift 150s ease-in-out infinite alternate;
+}
+.rk-night-scene .rk-ns {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #eaf6ff;
+  box-shadow: 0 0 4px 1px rgba(186, 230, 253, 0.5);
+  opacity: 0.45;
+  animation: rkNsTwinkle var(--ns-d, 4.4s) ease-in-out infinite;
+  animation-delay: var(--ns-w, 0s);
+}
+@keyframes rkNsTwinkle {
+  0%, 100% { opacity: 0.18; }
+  50%      { opacity: 0.72; }
+}
+@keyframes rkNsDrift {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-10px); }
+}
+
+/* ── 별똥별 — 12~20초에 한 번, 하나만 스르륵 ──────────────────────────── */
+.rk-night-scene .rk-shoot {
+  position: absolute;
+  width: 118px;
+  height: 2px;
+  border-radius: 2px;
+  opacity: 0;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(206, 232, 255, 0.04) 46%,
+    rgba(222, 242, 255, 0.55) 82%,
+    rgba(240, 250, 255, 0.95) 95%,
+    #ffffff 100%);
+  filter: drop-shadow(0 0 5px rgba(205, 232, 255, 0.85));
+  pointer-events: none;
+}
+.rk-night-scene .rk-shoot::after {
+  content: '';
+  position: absolute;
+  right: -1.2px;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 7px 2.4px rgba(226, 242, 255, 0.85);
+}
+.rk-night-scene .rk-shoot.on { animation: rkShoot 1.5s cubic-bezier(0.32, 0.02, 0.5, 1) 1 both; }
+@keyframes rkShoot {
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(var(--sh-a, 20deg)) scaleX(0.35); }
+  10%  { opacity: 0.95; }
+  55%  { opacity: 0.85; }
+  100% { opacity: 0; transform: translate3d(var(--sh-x, 190px), var(--sh-y, 70px), 0) rotate(var(--sh-a, 20deg)) scaleX(1); }
+}
+/* rkb 가 깔던 옛 유성(.mt)은 새 별똥별과 겹치지 않게 감춘다 */
+#rk-vs .vs-sky .mt { display: none !important; }
+
+/* 움직임 줄이기 설정이면 달·별똥별도 조용히 */
+@media (prefers-reduced-motion: reduce) {
+  .rk-night-scene .rk-moon,
+  .rk-night-scene .rk-moon-halo,
+  .rk-night-scene .rk-moon-body,
+  .rk-night-scene .rk-ns-stars,
+  .rk-night-scene .rk-ns { animation: none !important; }
+  .rk-night-scene .rk-shoot { display: none !important; }
+}
+
+/* 폰에서는 달을 조금 작게, 아주 좁은 화면에서는 더 작게 */
+@media (max-width: 430px) {
+  .rk-night-scene .rk-moon { --rk-moon-sz: 48px; left: 3.5%; top: 0%; }
+}
+@media (max-width: 360px) {
+  .rk-night-scene .rk-moon { --rk-moon-sz: 42px; left: 3%; top: 0%; }
+}
+/* PC·와이드 무대에서는 조금 크게 — 차체 왼쪽 위 빈 하늘에 */
+@media (min-width: 900px) {
+  .rk-night-scene .rk-moon { --rk-moon-sz: 66px; left: 4%; top: 2%; }
+}
+
+/* ══ ④ 소프트 키보드 — 입력창이 키보드 바로 위 바닥에 딱 붙는다 ═══════════
+   사장님 실기기 제보(#105469): 입력창을 누르면 키보드가 올라오는데
+   · 입력창이 화면 가운데로 떠 말풍선을 잘라 먹고
+   · 입력창과 키보드 사이에 어두운 빈 공간이 남았다.
+   → 키보드가 올라온 동안(rk-kb-on)은 레키 무대·시그니처 버튼·도크를 깔끔히 접고
+     통화 상자(채팅+입력창)가 남은 높이를 꽉 채우게 한다. */
+#rk-vs.rk-kb-on {
+  top: var(--rk-vv-top, 0px) !important;
+  height: var(--rk-vv-h, 100%) !important;
+  bottom: auto !important;
+  min-height: 0 !important;
+}
+#rk-vs.rk-kb-on > #vs-pages,
+#rk-vs.rk-kb-on > #vs-brand,
+#rk-vs.rk-kb-on > #vs-dots { display: none !important; }
+#rk-vs.rk-kb-on .vs-scroll,
+#rk-vs.rk-kb-on .vs-dock,
+#rk-vs.rk-kb-on > #rk-vs-nav,
+#rk-vs.rk-kb-on #vs-wall > :not(.vs-talk) { display: none !important; }
+#rk-vs.rk-kb-on #vs-wall {
+  grid-template-areas: "talk" !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+#rk-vs.rk-kb-on .vs-talk {
+  grid-area: talk !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  flex: 1 1 auto !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+#rk-vs.rk-kb-on .vs-talk .vt-body { min-height: 0 !important; }
+#rk-vs.rk-kb-on .vs-talk form.vt-inp { padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)) !important; }
+/* 밤에는 키보드가 올라와도 썬팅 톤 그대로 */
+#rk-vs[data-part="night"].rk-kb-on .vs-talk {
+  background: linear-gradient(180deg, rgba(12, 23, 42, 0.96) 0%, rgba(9, 17, 30, 0.98) 100%) !important;
+}
