@@ -1815,6 +1815,7 @@ var RK_HELLO_MENUS = [
   { t: '광고현황 · 광고제작', kw: ['광고 중인 업체', '내 가게', '광고주 코드'], s: '지금 앱에 나가는 광고를 보고 내 광고를 만듭니다.', act: 'openAdSheet:panel' , v: 'mini-tv-drive.mp4' },
   { t: '사진 한 장 무료 입점', kw: ['입점비 0원', '레키 추천', '공유 링크'], s: '등록증 한 장이면 검색·홍보 페이지까지 생깁니다.', act: 'openPrtBenefit:panel' , v: 'mini-tv-scan.mp4' },
   { t: '라디오 · 음악방송', kw: ['7080', '드라이브 팝송', '국내 라디오'], s: '운전 중 듣기 좋은 방송을 바로 켭니다.', act: 'openRadioSheet:panel' , v: 'mini-tv-drive.mp4' },
+  { t: '레키 노래방', kw: ['유튜브 MR', '마이크 에코', '응원·점수·녹음'], s: '유튜브 반주(MR)에 맞춰 노래하고 녹음·효과음·레키 응원·점수까지 즐깁니다.', act: 'rkKaraokeOpen' , v: 'mini-tv-drive.mp4' },
   { t: '거래처 시스템 연동', kw: ['ERP', 'DB', 'API', 'Webhook'], s: '거래처 ERP·DB가 기사 위치를 직접 받아 갑니다.', act: 'openBfGuide:erp' , v: 'mini-tv-fleet.mp4' },
   { t: '앱 안에서 끝나는 기술', kw: ['실시간 GPS', 'OCR', 'WebRTC/HLS', 'PWA/TWA'], s: '위치·판독·영상·설치까지 앱 하나로 끝냅니다.', act: 'openBfGuide:erp' , v: 'mini-tv-fleet.mp4' }
 ];

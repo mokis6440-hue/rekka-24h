@@ -11,8 +11,8 @@
   if (window.__rkUpd711) return;
   window.__rkUpd711 = 1;
 
-  var VER = 'v724';
-  var MSG = '새로워졌어요: 채널 칸 쓸어서 버리기·뒤로가기 한 단계 업데이트 완료';
+  var VER = 'v730';
+  var MSG = '새로워졌어요: 레키 노래방(유튜브 MR·에코·응원·점수·녹음·효과음) 업데이트 완료';
   var KEY = 'rk_seen_ver_v1';
   var SHOW_MS = 6500;
   var SVG_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'

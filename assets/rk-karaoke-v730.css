@@ -1,0 +1,282 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v730 — 노래방 모드 (유튜브 MR · 마이크 에코 · 레키 응원 · 점수 채점 · 자체곡 슬롯)
+   · 20번 라디오·음악 패널의 [노래방 모드] 단추(.rad-karaoke-btn)
+   · 유튜브 전용 모니터(#rkyo) 안의 머리줄 [노래방] 단추(#rkyo-karaoke)
+     + 노래방 막대(#rkk-bar) + 점수 판(#rkk-score)
+   이모지 금지 — 그림문자 대신 SVG 와 도형만 쓴다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 20번 라디오·음악 패널 안 [노래방 모드] 단추 ─────────────────────── */
+.rad-karaoke-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
+  margin: 0 0 10px; padding: 11px 12px; border-radius: 14px;
+  border: 1.6px solid #f472b6;
+  background-image: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 46%, #e0f2fe 100%);
+  color: #9d174d; font-family: inherit; text-align: left; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(219, 39, 119, 0.14);
+  -webkit-tap-highlight-color: transparent;
+}
+.rad-karaoke-btn:active { transform: translateY(1px); }
+.rad-karaoke-btn .rkkb-ico {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 12px; color: #fff;
+  background-image: linear-gradient(135deg, #ec4899, #6d28d9);
+  box-shadow: 0 3px 8px rgba(109, 40, 217, 0.28);
+}
+.rad-karaoke-btn .rkkb-ico svg { width: 19px; height: 19px; }
+.rad-karaoke-btn .rkkb-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+.rad-karaoke-btn .rkkb-tx b { font-size: 13.5px; font-weight: 900; letter-spacing: -0.35px; color: #86198f; }
+.rad-karaoke-btn .rkkb-tx span { font-size: 10.5px; font-weight: 800; letter-spacing: -0.2px; color: #9d174d; opacity: 0.92; line-height: 1.35; word-break: keep-all; }
+.rad-karaoke-btn .rkkb-go { flex: 0 0 auto; margin-left: auto; font-size: 18px; font-weight: 900; color: #db2777; }
+
+/* ── ② 유튜브 전용 모니터 머리줄 [노래방] 단추 ─────────────────────────── */
+#rkyo-karaoke { display: inline-flex; align-items: center; gap: 3px; }
+#rkyo-karaoke svg { width: 13px; height: 13px; flex: 0 0 auto; }
+#rkyo-karaoke.on {
+  background-image: linear-gradient(135deg, #ec4899, #be185d) !important;
+  border-color: #f9a8d4 !important; color: #fff !important;
+}
+
+/* ── ③ 노래방 모드일 때 영상 칸을 조금 줄여 목록·막대 자리를 확보 ──────── */
+#rkyo.rkk-on .rkyo-stage { max-height: 27vh; }
+@media (min-width: 760px) {
+  #rkyo.rkk-on .rkyo-stage { max-height: 28vh; }
+}
+/* 노래방 모드에서는 유튜브 탭·기본 검색줄을 노래방 전용 검색줄(.rkk-qsearch)이 대신한다 */
+#rkyo.rkk-on .rkyo-search, #rkyo.rkk-on .rkyo-tabs { display: none !important; }
+
+/* ── ④ 노래방 막대 ──────────────────────────────────────────────────────── */
+#rkk-bar {
+  flex: 0 0 auto; display: flex; flex-direction: column; gap: 5px;
+  padding: 7px 10px 8px; box-sizing: border-box;
+  background-image: linear-gradient(180deg, #241046 0%, #0d2138 100%);
+  border-bottom: 1px solid #7c3aed;
+  font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+#rkk-bar[hidden] { display: none !important; }
+
+.rkk-top { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.rkk-rekki { position: relative; flex: 0 0 auto; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; }
+.rkk-rekki img {
+  width: 40px; height: 40px; object-fit: contain; display: block;
+  transform-origin: 50% 88%;
+  animation: rkkDance 1.05s ease-in-out infinite;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+}
+.rkk-note { position: absolute; width: 12px; height: 12px; color: #f9a8d4; opacity: 0; pointer-events: none; }
+.rkk-note.n1 { left: 0; top: -2px; animation: rkkNote 1.9s ease-out infinite; }
+.rkk-note.n2 { right: 0; top: 0; color: #7dd3fc; animation: rkkNote 1.9s ease-out 0.9s infinite; }
+@keyframes rkkDance {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  25% { transform: translateY(-3px) rotate(5deg); }
+  50% { transform: translateY(0) rotate(6deg); }
+  75% { transform: translateY(-2px) rotate(-4deg); }
+}
+@keyframes rkkNote {
+  0% { opacity: 0; transform: translate(0, 4px) scale(0.8); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(4px, -14px) scale(1.1); }
+}
+.rkk-say {
+  flex: 1 1 auto; min-width: 0; padding: 6px 9px; border-radius: 10px;
+  font-size: 11.5px; font-weight: 800; line-height: 1.4; letter-spacing: -0.15px;
+  color: #fde68a; background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(253, 224, 71, 0.38);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+
+.rkk-ctl { display: flex; align-items: center; gap: 6px; }
+#rkk-mic {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 9px 10px; border-radius: 10px; border: 1px solid #f472b6;
+  background: #7a1a46; color: #fff; font-family: inherit; font-size: 11.5px; font-weight: 900;
+  cursor: pointer; white-space: nowrap; letter-spacing: -0.25px;
+  -webkit-tap-highlight-color: transparent;
+}
+#rkk-mic svg { width: 14px; height: 14px; flex: 0 0 auto; }
+#rkk-mic.on {
+  background-image: linear-gradient(135deg, #ec4899, #be185d);
+  border-color: #f9a8d4;
+  box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.35);
+}
+#rkk-mic:active { transform: scale(0.97); }
+
+.rkk-echo {
+  flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px;
+  padding: 4px 8px 3px; border-radius: 10px; background: #0b253c; border: 1px solid #1e3a5f;
+}
+.rkk-echo-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 10px; font-weight: 900; color: #7dd3fc; line-height: 1.2; }
+.rkk-echo-top b { color: #f9a8d4; font-size: 10.5px; }
+#rkk-echo-range { width: 100%; height: 18px; margin: 0; accent-color: #ec4899; cursor: pointer; -webkit-appearance: none; appearance: none; background: transparent; }
+#rkk-echo-range:focus { outline: none; }
+#rkk-echo-range::-webkit-slider-runnable-track { height: 5px; border-radius: 999px; background-image: linear-gradient(90deg, #ec4899 0%, #ec4899 33%, #a855f7 66%, #7dd3fc 100%); }
+#rkk-echo-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin-top: -5.5px; border-radius: 50%; background: #fff; border: 2px solid #ec4899; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
+#rkk-echo-range::-moz-range-track { height: 5px; border-radius: 999px; background-image: linear-gradient(90deg, #ec4899 0%, #ec4899 33%, #a855f7 66%, #7dd3fc 100%); }
+#rkk-echo-range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid #ec4899; }
+.rkk-echo-ticks { display: flex; justify-content: space-between; font-size: 8.5px; font-weight: 800; color: #64748b; line-height: 1; margin-top: -2px; }
+
+#rkk-score-btn {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 9px 10px; border-radius: 10px; border: 0;
+  background-image: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #fff; font-family: inherit; font-size: 11.5px; font-weight: 900;
+  cursor: pointer; white-space: nowrap; letter-spacing: -0.25px;
+  box-shadow: 0 3px 9px rgba(217, 119, 6, 0.35);
+  -webkit-tap-highlight-color: transparent;
+}
+#rkk-score-btn svg { width: 14px; height: 14px; flex: 0 0 auto; }
+#rkk-score-btn:active { transform: scale(0.97); }
+
+/* ── 인기 노래방 바로 부르기 칩 + 곡 제목 직접 검색·음성 호출 ─────────── */
+.rkk-quick { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.rkk-chips {
+  display: flex; gap: 5px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  padding-bottom: 1px; scrollbar-width: none;
+}
+.rkk-chips::-webkit-scrollbar { display: none; }
+.rkk-chip {
+  flex: 0 0 auto; padding: 6px 10px; border-radius: 999px; border: 1px solid #7c3aed;
+  background: #1e1b4b; color: #e0e7ff; font-family: inherit; font-size: 11px; font-weight: 900;
+  cursor: pointer; white-space: nowrap; letter-spacing: -0.2px;
+  -webkit-tap-highlight-color: transparent;
+}
+.rkk-chip.on { background-image: linear-gradient(135deg, #ec4899, #7c3aed); border-color: #f9a8d4; color: #fff; }
+.rkk-chip:active { transform: scale(0.97); }
+
+.rkk-qsearch { display: flex; align-items: center; gap: 4px; min-width: 0; }
+#rkk-song-q {
+  flex: 1 1 auto; min-width: 0; height: 34px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid #2b5a86; background: #082037; color: #e0f2fe;
+  font-family: inherit; font-size: 12px; font-weight: 800; box-sizing: border-box;
+  -webkit-appearance: none; appearance: none;
+}
+#rkk-song-q::placeholder { color: #6f8ba3; font-weight: 700; }
+#rkk-song-q:focus { outline: none; border-color: #7dd3fc; }
+#rkk-song-go, #rkk-song-mic {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 34px; border-radius: 10px; border: 1px solid #2b5a86;
+  background: #173a5e; color: #e0f2fe; cursor: pointer; padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+#rkk-song-go svg, #rkk-song-mic svg { width: 15px; height: 15px; flex: 0 0 auto; }
+#rkk-song-go { background-image: linear-gradient(135deg, #0ea5e9, #0369a1); border-color: #7dd3fc; color: #fff; }
+#rkk-song-mic.on { background-image: linear-gradient(135deg, #ec4899, #be185d); border-color: #f9a8d4; color: #fff; box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.35); }
+#rkk-song-go:active, #rkk-song-mic:active { transform: scale(0.96); }
+
+/* ── 분위기 효과음 4종: 박수 · 탬버린 · 얼씨구! · 렉카 에어혼 ─────────── */
+.rkk-fx { display: flex; gap: 5px; min-width: 0; }
+.rkk-fx-btn {
+  flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  padding: 7px 3px; border-radius: 10px; border: 1px solid #0e7490;
+  background: #0b2b3d; color: #bae6fd; font-family: inherit; font-size: 10.5px; font-weight: 900;
+  cursor: pointer; white-space: nowrap; letter-spacing: -0.3px;
+  -webkit-tap-highlight-color: transparent;
+}
+.rkk-fx-btn svg { width: 14px; height: 14px; flex: 0 0 auto; }
+.rkk-fx-btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rkk-fx-btn:active { transform: scale(0.96); }
+.rkk-fx-btn.hit { background-image: linear-gradient(135deg, #22d3ee, #0369a1); border-color: #a5f3fc; color: #fff; }
+.rkk-fx-btn[data-fx="horn"] { border-color: #f59e0b; color: #fde68a; background: #3b2a06; }
+.rkk-fx-btn[data-fx="horn"].hit { background-image: linear-gradient(135deg, #f59e0b, #b45309); border-color: #fde68a; color: #fff; }
+.rkk-fx-btn[data-fx="eol"] { border-color: #db2777; color: #fbcfe8; background: #3b0a24; }
+.rkk-fx-btn[data-fx="eol"].hit { background-image: linear-gradient(135deg, #f472b6, #be185d); border-color: #fbcfe8; color: #fff; }
+
+.rkk-warn { display: flex; align-items: flex-start; gap: 4px; margin: 0; font-size: 9.5px; font-weight: 800; line-height: 1.4; color: #fda4af; letter-spacing: -0.1px; word-break: keep-all; }
+.rkk-warn svg { flex: 0 0 auto; width: 11px; height: 11px; margin-top: 1px; color: #fda4af; }
+
+/* ── 노래 녹음 줄 (v730 — MediaRecorder · [녹음]/[녹음 끝] · [다시 듣기] · [저장]) ── */
+.rkk-rec { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#rkk-rec-btn {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 8px 10px; border-radius: 10px; border: 1px solid #ef4444;
+  background: #3b0d12; color: #fecaca; font-family: inherit; font-size: 11.5px; font-weight: 900;
+  cursor: pointer; white-space: nowrap; letter-spacing: -0.25px;
+  -webkit-tap-highlight-color: transparent;
+}
+#rkk-rec-btn .rkk-rec-ic { display: inline-flex; width: 12px; height: 12px; flex: 0 0 auto; color: #f87171; }
+#rkk-rec-btn .rkk-rec-ic svg { width: 12px; height: 12px; display: block; }
+#rkk-rec-btn.on {
+  background-image: linear-gradient(135deg, #ef4444, #b91c1c);
+  border-color: #fca5a5; color: #fff; box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.32);
+}
+#rkk-rec-btn.on .rkk-rec-ic { color: #fff; }
+#rkk-rec-btn:active { transform: scale(0.97); }
+
+.rkk-rec-st { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 900; color: #fca5a5; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rkk-rec-st[hidden] { display: none !important; }
+.rkk-rec-st i { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; animation: rkkBlink 1s ease-in-out infinite; }
+@keyframes rkkBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+.rkk-rec-hint { flex: 1 1 auto; min-width: 0; font-size: 9.5px; font-weight: 800; color: #94a3b8; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.1px; }
+.rkk-rec-hint[hidden] { display: none !important; }
+
+#rkk-rec-audio { flex: 1 1 auto; min-width: 0; width: 100%; height: 32px; border-radius: 8px; background: #0b253c; }
+#rkk-rec-audio[hidden] { display: none !important; }
+
+.rkk-save-btn {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 8px 10px; border-radius: 10px; border: 0;
+  background-image: linear-gradient(135deg, #0ea5e9, #0369a1);
+  color: #fff; font-size: 11.5px; font-weight: 900; text-decoration: none; white-space: nowrap;
+  letter-spacing: -0.2px; box-shadow: 0 3px 9px rgba(3, 105, 161, 0.35);
+  -webkit-tap-highlight-color: transparent;
+}
+.rkk-save-btn[hidden] { display: none !important; }
+.rkk-save-btn svg { width: 13px; height: 13px; flex: 0 0 auto; }
+.rkk-save-btn:active { transform: scale(0.97); }
+
+.rkk-own { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 1px; }
+.rkk-own[hidden] { display: none !important; }
+.rkk-own-hd { flex: 0 0 auto; align-self: center; font-size: 10px; font-weight: 900; color: #c4b5fd; }
+.rkk-own-chip {
+  flex: 0 0 auto; padding: 5px 9px; border-radius: 999px; border: 1px solid #7c3aed;
+  background: #1e1b4b; color: #e0e7ff; font-family: inherit; font-size: 10.5px; font-weight: 900;
+  cursor: pointer; white-space: nowrap;
+}
+.rkk-own-chip.on { background: #6d28d9; border-color: #c4b5fd; color: #fff; }
+
+.rkk-lyr { max-height: 58px; overflow-y: auto; padding: 5px 8px; border-radius: 8px; background: #04121f; border: 1px solid #1e3a5f; font-size: 11px; line-height: 1.55; font-weight: 700; color: #94a3b8; white-space: pre-line; }
+.rkk-lyr[hidden] { display: none !important; }
+.rkk-lyr .on { color: #fde68a; font-weight: 900; }
+
+/* ── ⑤ 점수 판 ──────────────────────────────────────────────────────────── */
+#rkk-score { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+#rkk-score[hidden] { display: none !important; }
+.rkk-score-dim { position: absolute; inset: 0; background: rgba(2, 8, 23, 0.72); }
+.rkk-score-card {
+  position: relative; width: 100%; max-width: 312px; box-sizing: border-box;
+  padding: 14px 16px 14px; border-radius: 20px; text-align: center;
+  background-image: linear-gradient(165deg, #2a1a5e 0%, #0b253c 100%);
+  border: 1.6px solid #f9a8d4;
+  box-shadow: 0 18px 44px rgba(236, 72, 153, 0.35);
+  color: #e0f2fe;
+  font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  animation: rkkPop 0.24s ease-out;
+}
+@keyframes rkkPop { 0% { transform: scale(0.86); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.rkk-score-rekki img { width: 82px; height: 82px; object-fit: contain; display: inline-block; transform-origin: 50% 88%; animation: rkkDance 0.9s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)); }
+.rkk-score-num { display: flex; align-items: baseline; justify-content: center; gap: 3px; margin-top: 2px; }
+.rkk-score-num b { font-size: 54px; line-height: 1; font-weight: 900; color: #fde047; letter-spacing: -2px; text-shadow: 0 0 18px rgba(253, 224, 71, 0.55); }
+.rkk-score-num span { font-size: 16px; font-weight: 900; color: #fde047; }
+.rkk-score-grade { margin-top: 4px; font-size: 13px; font-weight: 900; color: #f9a8d4; letter-spacing: -0.3px; }
+.rkk-score-say { margin: 8px 0 12px; font-size: 12.5px; font-weight: 800; line-height: 1.55; color: #e0f2fe; word-break: keep-all; }
+.rkk-score-act { display: flex; gap: 6px; }
+.rkk-score-act button {
+  flex: 1 1 0; height: 40px; border-radius: 12px; border: 1px solid #2b5a86;
+  background: #173a5e; color: #e0f2fe; font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer;
+}
+.rkk-score-act button.go { border: 0; background-image: linear-gradient(135deg, #ec4899, #be185d); color: #fff; }
+.rkk-score-act button:active { transform: scale(0.97); }
+
+/* ── ⑥ 좁은 화면(≤360px) — 글씨 조금 줄여 겹침 0 ────────────────────────── */
+@media (max-width: 360px) {
+  #rkk-mic, #rkk-score-btn, #rkk-rec-btn, .rkk-save-btn { padding: 9px 8px; font-size: 10.5px; }
+  .rkk-say { font-size: 10.5px; }
+  .rkk-rec-hint { font-size: 9px; }
+  .rkk-chip { padding: 5px 8px; font-size: 10px; }
+  .rkk-fx-btn { font-size: 9.5px; padding: 7px 2px; gap: 2px; }
+  .rkk-fx-btn svg { width: 12px; height: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rkk-rekki img, .rkk-note, .rkk-score-rekki img { animation: none; }
+}
