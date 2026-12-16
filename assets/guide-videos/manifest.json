@@ -1,10 +1,10 @@
 {
- "version": "v2",
+ "version": "v3",
  "created": "2026-12-15",
  "purpose": "24시 앱(rekka-24h) 20개 메뉴 건별 안내 영상 v2 — 실제 앱(v617) 화면 + 01→02→03 단계 강조, 항목 터치 시 재생",
  "base_path": "public-rekka-app/",
  "play": "video muted loop playsinline autoplay",
- "note": "v2(2026-12-16): 14번 세금계산서를 제외한 19편을 최신 앱 화면 기준 01→02→03 단계 영상으로 교체. 20번은 관리자 4984 잠금 뒤에서만 재생.",
+ "note": "2026-12-16 v2/v3: 대문 20개 타일 01~20 전편 안내 영상을 실제 앱(v617) 화면 + 01→02→03 단계 강조로 교체하고, 뒷배경을 채널마다 다른 레키 장면(빨간 대형렉카 배경 제거)으로 교체. 14 세금계산서는 v619의 3단계(촬영→자동등록→수정·복사) 구성·글씨·휴대폰 목업은 그대로 두고 뒷배경만 레키(세금계산서·영수증)로 교체. 20번은 관리자 잠금 뒤에서만 재생.",
  "items": [
   {
    "no": "01",
@@ -23,7 +23,7 @@
     "CCTV"
    ],
    "duration_s": 10,
-   "bytes": 319402,
+   "bytes": 363730,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -31,7 +31,8 @@
    "audio": false,
    "panel": "tv",
    "poster": "assets/guide-videos/01.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   },
   {
    "no": "02",
@@ -49,7 +50,7 @@
     "국토부 요금"
    ],
    "duration_s": 10,
-   "bytes": 309586,
+   "bytes": 422114,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -57,7 +58,8 @@
    "audio": false,
    "panel": "tv",
    "poster": "assets/guide-videos/02.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   },
   {
    "no": "03",
@@ -76,7 +78,7 @@
     "만능 카메라"
    ],
    "duration_s": 10,
-   "bytes": 297785,
+   "bytes": 300484,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -84,7 +86,8 @@
    "audio": false,
    "panel": "tv",
    "poster": "assets/guide-videos/03.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   },
   {
    "no": "04",
@@ -103,7 +106,7 @@
     "상담"
    ],
    "duration_s": 10,
-   "bytes": 297530,
+   "bytes": 332571,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -111,7 +114,8 @@
    "audio": false,
    "panel": "tv",
    "poster": "assets/guide-videos/04.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   },
   {
    "no": "05",
@@ -128,7 +132,7 @@
     "차량 등록"
    ],
    "duration_s": 10,
-   "bytes": 327490,
+   "bytes": 438333,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -136,7 +140,8 @@
    "audio": false,
    "panel": "phone",
    "poster": "assets/guide-videos/05.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   },
   {
    "no": "06",
@@ -153,7 +158,7 @@
     "내 차 정보 보내기"
    ],
    "duration_s": 10,
-   "bytes": 307988,
+   "bytes": 390097,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -161,7 +166,8 @@
    "audio": false,
    "panel": "phone",
    "poster": "assets/guide-videos/06.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   },
   {
    "no": "07",
@@ -180,7 +186,7 @@
     "무료 입점"
    ],
    "duration_s": 10,
-   "bytes": 312914,
+   "bytes": 477852,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -188,7 +194,8 @@
    "audio": false,
    "panel": "phone",
    "poster": "assets/guide-videos/07.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   },
   {
    "no": "08",
@@ -205,7 +212,7 @@
     "주변 업체"
    ],
    "duration_s": 10,
-   "bytes": 319404,
+   "bytes": 426900,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -213,7 +220,8 @@
    "audio": false,
    "panel": "phone",
    "poster": "assets/guide-videos/08.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   },
   {
    "no": "09",
@@ -232,7 +240,7 @@
     "거래처 시스템 연동"
    ],
    "duration_s": 10,
-   "bytes": 314661,
+   "bytes": 414833,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -240,7 +248,8 @@
    "audio": false,
    "panel": "phone",
    "poster": "assets/guide-videos/09.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   },
   {
    "no": "10",
@@ -258,7 +267,7 @@
     "모임방·전국 관제"
    ],
    "duration_s": 10,
-   "bytes": 322687,
+   "bytes": 418806,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -266,7 +275,8 @@
    "audio": false,
    "panel": "phone",
    "poster": "assets/guide-videos/10.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   },
   {
    "no": "11",
@@ -285,7 +295,7 @@
     "단체톡"
    ],
    "duration_s": 10,
-   "bytes": 325046,
+   "bytes": 377060,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -293,7 +303,8 @@
    "audio": false,
    "panel": "phone",
    "poster": "assets/guide-videos/11.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   },
   {
    "no": "12",
@@ -310,7 +321,7 @@
     "내 위치"
    ],
    "duration_s": 10,
-   "bytes": 299764,
+   "bytes": 410091,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -318,7 +329,8 @@
    "audio": false,
    "panel": "phone",
    "poster": "assets/guide-videos/12.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   },
   {
    "no": "13",
@@ -337,7 +349,7 @@
     "요금·서류"
    ],
    "duration_s": 10,
-   "bytes": 300567,
+   "bytes": 352048,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -345,7 +357,8 @@
    "audio": false,
    "panel": "phone",
    "poster": "assets/guide-videos/13.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   },
   {
    "no": "14",
@@ -361,7 +374,7 @@
     "세금계산서"
    ],
    "duration_s": 10,
-   "bytes": 449423,
+   "bytes": 412101,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -369,7 +382,7 @@
    "audio": false,
    "panel": "phone",
    "poster": "assets/guide-videos/14.jpg",
-   "note": "v619 — 01 촬영 → 02 사업자정보 자동 등록 → 03 부족한 칸만 수정·복사 3단계"
+   "note": "v2 — v619의 01 촬영 → 02 사업자정보 자동 등록 → 03 부족한 칸만 수정·복사 3단계 구성·글씨·휴대폰 목업 그대로 · 뒷배경만 레키(세금계산서·영수증) 장면으로 교체"
   },
   {
    "no": "15",
@@ -386,7 +399,7 @@
     "명함"
    ],
    "duration_s": 10,
-   "bytes": 317147,
+   "bytes": 317457,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -394,7 +407,8 @@
    "audio": false,
    "panel": "phone",
    "poster": "assets/guide-videos/15.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   },
   {
    "no": "16",
@@ -412,7 +426,7 @@
     "검색"
    ],
    "duration_s": 10,
-   "bytes": 306677,
+   "bytes": 437593,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -420,7 +434,8 @@
    "audio": false,
    "panel": "phone",
    "poster": "assets/guide-videos/16.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   },
   {
    "no": "17",
@@ -438,7 +453,7 @@
     "1599-4984"
    ],
    "duration_s": 10,
-   "bytes": 305650,
+   "bytes": 354359,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -446,7 +461,8 @@
    "audio": false,
    "panel": "phone",
    "poster": "assets/guide-videos/17.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   },
   {
    "no": "18",
@@ -464,7 +480,7 @@
     "기상"
    ],
    "duration_s": 10,
-   "bytes": 327000,
+   "bytes": 402047,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -472,7 +488,8 @@
    "audio": false,
    "panel": "phone",
    "poster": "assets/guide-videos/18.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   },
   {
    "no": "19",
@@ -491,7 +508,7 @@
     "설명서"
    ],
    "duration_s": 10,
-   "bytes": 323667,
+   "bytes": 416853,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -499,7 +516,8 @@
    "audio": false,
    "panel": "phone",
    "poster": "assets/guide-videos/19.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   },
   {
    "no": "20",
@@ -518,7 +536,7 @@
     "청구"
    ],
    "duration_s": 10,
-   "bytes": 317195,
+   "bytes": 345930,
    "w": 960,
    "h": 540,
    "fps": 24,
@@ -526,7 +544,8 @@
    "audio": false,
    "panel": "phone",
    "poster": "assets/guide-videos/20.jpg",
-   "v": 2
+   "v": 2,
+   "note": "v2 — 실제 앱 화면 + 01→02→03 단계 강조 · 뒷배경 레키 장면(채널별)"
   }
  ],
  "updated": "2026-12-16"

@@ -17201,7 +17201,7 @@
 </style>
 <noscript><style>body.booting #rk-boot-veil { display: none !important; } html.rk-firstpaint .page { visibility: visible !important; }</style></noscript>
 <link rel="stylesheet" href="assets/gate-v604.css?v=617b">
-<script src="assets/gate-v604.js?v=618" defer></script>
+<script src="assets/gate-v604.js?v=618b" defer></script>
 <!-- v608 — 전체 메뉴 · 레키 표정/동작 공통 모션 · 대문 세로 잠금 -->
 <link rel="stylesheet" href="assets/rk-mood-v608.css?v=608">
 <link rel="stylesheet" href="assets/apps-v608.css?v=608">
@@ -17222,7 +17222,7 @@
      대문 20타일(1~20)·[전체 메뉴] 20칸 어느 것을 눌러도 옛 화면으로 튕기지 않고
      위 TV(assets/guide-videos/01~20.mp4) · 가운데 글 설명 · 아래 [▶ 바로 실행]이 열린다. -->
 <link rel="stylesheet" href="assets/menu-v610.css?v=613">
-<script src="assets/menu-v610.js?v=610g2" defer></script>
+<script src="assets/menu-v610.js?v=610g3" defer></script>
 <!-- v611(#95864·#95909·#95929·#96212·#96236) — 대문 메인 모니터 실시간 TV + 긴급 제보 1순위 끼어들기
      + 3분(180초) 하단 속보 자막 · 사고제보 2탭(공지·AI 분석·현장 댓글) · 긴급 비상콜 통합
      · 관리자 [영상·속보] 탭(영상 순환 보드 · 속보 내리기) · 환영 바 배지·화살표 여백·공식 문구 -->
@@ -100760,7 +100760,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     for (var i = 0; i < GDV.length; i++) {
       var it = GDV[i];
       h += '<button type="button" class="gdv-card" onclick="gdVidOpen(' + i + ')" aria-label="' + esc(it.no) + ' ' + esc(it.t) + ' 안내 영상 재생">'
-        + '<span class="gdv-th"><img src="assets/guide-videos/' + it.no + '.jpg?v=gv2" alt="" loading="lazy" decoding="async" width="960" height="540">'
+        + '<span class="gdv-th"><img src="assets/guide-videos/' + it.no + '.jpg?v=gv3" alt="" loading="lazy" decoding="async" width="960" height="540">'
         + '<span class="gdv-no">' + esc(it.no) + '</span>'
         + (it.lock && !admOn() ? '<span class="gdv-lock"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>잠금</span>' : '')
         + '<span class="gdv-play" aria-hidden="true"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-play"/></svg></span>'
@@ -100788,7 +100788,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     if (box) box.hidden = false;
     if (v) {
       try { v.pause(); } catch (e0) {}
-      v.src = 'assets/guide-videos/' + it.no + '.mp4?v=gv2';
+      v.src = 'assets/guide-videos/' + it.no + '.mp4?v=gv3';
       try { v.load(); } catch (e1) {}
       try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e2) {}
     }
