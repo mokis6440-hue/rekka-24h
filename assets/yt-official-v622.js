@@ -352,7 +352,9 @@
       clearWatch();
       var pst = d.info && d.info.playerState;
       if (pst != null) S.pstate = pst;
-      if (pst === 1 || pst === 3) { S.playing = 1; hideLoad(); }
+      if (d.info && typeof d.info.currentTime === 'number' && d.info.currentTime > 0.2) S.ct = d.info.currentTime;
+      if (S.ct > 0.2) { S.ytReady = 1; S.playing = 1; hideLoad(); clearNoStart(); }
+      if (pst === 1 || pst === 3) { S.playing = 1; hideLoad(); clearNoStart(); }
       else if (pst === 2 || pst === 5) { S.playing = 0; }
       if (S.pstate !== 1 && S.pstate !== 3) kickPlay();
       paint();
@@ -389,6 +391,17 @@
   }
   function hideLoad() { var l = $('rkyo-load'); if (l) l.hidden = true; }
   function clearWatch() { if (S.wd) { clearTimeout(S.wd); S.wd = 0; } }
+  function clearNoStart() { if (S.noStart) { clearTimeout(S.noStart); S.noStart = 0; } }
+  /* 12초가 지나도 «한 프레임도» 재생되지 않으면 막힌 것으로 본다 — 대표 홍보영상으로 이어서(검은 화면 0건) */
+  function watchNoStart() {
+    clearNoStart();
+    var seq = (S.seq = (S.seq || 0) + 1);
+    S.noStart = setTimeout(function () {
+      if (seq !== S.seq || !S.open || S.usingLocal) return;
+      if (S.pstate === 1 || S.pstate === 3 || S.ct > 0.2) return;
+      localFallback();
+    }, 12000);
+  }
   function watch() {
     clearWatch();
     var seq = (S.seq = (S.seq || 0) + 1);
@@ -450,6 +463,7 @@
     S.ytReady = 0;
     S.playing = 1;
     S.pstate = null;
+    S.ct = 0;
     S.autoMuted = 0;
     S.lastKick = 0;
     var loc = $('rkyo-loc');
@@ -471,11 +485,13 @@
     setTimeout(ytHandshake, 300);
     setTimeout(ytHandshake, 1100);
     watch();
+    watchNoStart();
     paint();
   }
 
   function localFallback() {
     clearWatch();
+    clearNoStart();
     S.usingLocal = 1;
     var fbox = $('rkyo-frame');
     killFrame();
@@ -1010,6 +1026,7 @@
     var v = $('rkyo-loc');
     if (v) { try { v.pause(); v.muted = true; v.removeAttribute('src'); v.load(); v.hidden = true; } catch (e2) {} }
     clearWatch();
+    clearNoStart();
     hideLoad();
     try { if (S.rec) { S.rec.stop(); S.rec = null; } } catch (e3) {}
     if (S.full) exitFull();
