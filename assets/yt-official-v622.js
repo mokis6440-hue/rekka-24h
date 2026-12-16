@@ -119,7 +119,10 @@
       + 'padding-bottom:env(safe-area-inset-bottom)}'
       + '#rkyo[hidden]{display:none!important}'
       + 'html.rk-yt-on,html.rk-yt-on body{overflow:hidden!important}'
-      + '.rkyo-hd{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:9px 10px;background:#0b253c;border-bottom:1px solid #1e3a5f}'
+      /* 폰마다(안드로이드 크롬·삼성인터넷·아이폰 사파리) 같은 손놀림: 더블탭 확대·회색 터치 잔상 없이 */
+      + '#rkyo,#rkyo *{-webkit-tap-highlight-color:transparent;touch-action:manipulation}'
+      + '#rkyo input{touch-action:auto;-webkit-appearance:none;appearance:none}'
+      + '.rkyo-hd{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:calc(9px + env(safe-area-inset-top)) 10px 9px;background:#0b253c;border-bottom:1px solid #1e3a5f}'
       + '.rkyo-hd button{font-family:inherit;font-size:11.5px;font-weight:900;color:#e0f2fe;background:#173a5e;border:1px solid #2b5a86;'
       + 'border-radius:9px;padding:6px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}'
       + '.rkyo-hd button svg{width:13px;height:13px}'
@@ -128,9 +131,19 @@
       + '.rkyo-ttl svg{width:20px;height:20px;flex:0 0 auto;color:#ff4d4d}'
       + '.rkyo-ttl b{font-size:12.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
       + '.rkyo-ttl em{font-style:normal;font-size:9px;font-weight:900;color:#7dd3fc;border:1px solid #2b5a86;border-radius:999px;padding:1px 5px;white-space:nowrap}'
-      + '.rkyo-stage{position:relative;flex:0 0 auto;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}'
-      + '.rkyo-stage iframe,.rkyo-stage video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}'
-      + '.rkyo-stage video{object-fit:contain}'
+      + '.rkyo-stage{position:relative;flex:0 0 auto;width:100%;aspect-ratio:16/9;max-height:46vh;background:#000;overflow:hidden}'
+      + '.rkyo-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}'
+      /* v622c — 빈 로컬 <video> 가 유튜브 화면을 덮어 ‘0:00 + 깨진 아이콘’이 보이던 문제:
+         폴백으로 재생할 때만(.on) 보인다. */
+      + '.rkyo-stage video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;object-fit:contain}'
+      + '#rkyo-loc{display:none}'
+      + '#rkyo-loc.on{display:block}'
+      + '#rkyo-loc[hidden]{display:none!important}'
+      /* aspect-ratio 를 모르는 옛 사파리 — 16:9 높이를 직접 준다 */
+      + '@supports not (aspect-ratio: 16 / 9){.rkyo-stage{height:56.25vw;max-height:46vh}}'
+      /* 넓은 화면(태블릿·PC)은 가운데 기둥으로 */
+      + '@media (min-width:760px){#rkyo{max-width:820px;margin:0 auto;left:0;right:0;border-left:1px solid #14304d;border-right:1px solid #14304d}'
+      + '.rkyo-stage{max-height:52vh}.rkyo-list{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}'
       + '.rkyo-load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;'
       + 'font-size:10.5px;font-weight:900;color:#bae6fd;background:rgba(2,12,23,.72);border:1px solid #1e3a5f;border-radius:999px;padding:6px 11px}'
       + '.rkyo-load svg{width:13px;height:13px;animation:rkyoSpin 1s linear infinite}'
@@ -160,7 +173,8 @@
       + '.rkyo-tabs button{flex:0 0 auto;font-family:inherit;font-size:10.5px;font-weight:900;padding:6px 10px;border-radius:999px;'
       + 'border:1px solid #2b5a86;background:#0e2a44;color:#cfe8ff;cursor:pointer;white-space:nowrap}'
       + '.rkyo-tabs button.on{background:#0ea5e9;color:#04121f;border-color:#0ea5e9}'
-      + '.rkyo-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 9px 16px;background:#04121f}'
+      + '.rkyo-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;'
+      + 'padding:8px 9px calc(16px + env(safe-area-inset-bottom));background:#04121f}'
       + '.rkyo-hint{font-size:10px;font-weight:800;color:#7dd3fc;line-height:1.5;margin:0 0 8px}'
       + '.rkyo-hint a{color:#bae6fd;font-weight:900}'
       + '.rkyo-rx{display:flex;gap:6px;margin:0 0 8px}'
@@ -184,7 +198,7 @@
       + '.rkyo-cm-i span{font-size:11px;font-weight:700;color:#e0f2fe;line-height:1.45;word-break:break-word}'
       + '.rkyo-cm-i em{font-style:normal;font-size:8.5px;font-weight:800;color:#64748b}'
       + '.rkyo-cm-empty{font-size:10.5px;font-weight:800;color:#64748b;padding:8px 2px}'
-      + '.rkyo-cm-in{display:flex;gap:5px;margin-top:6px}'
+      + '.rkyo-cm-in{display:flex;gap:5px;margin:0 0 6px}'
       + '.rkyo-cm-in input{flex:1 1 auto;min-width:0;font-family:inherit;font-size:11.5px;font-weight:800;padding:9px 11px;border-radius:999px;'
       + 'border:1px solid #2b5a86;background:#0e2a44;color:#e0f2fe}'
       + '.rkyo-cm-in button{flex:0 0 auto;font-family:inherit;font-size:11px;font-weight:900;padding:9px 11px;border-radius:999px;border:0;'
@@ -192,6 +206,8 @@
       + '.rkyo-cm-in button svg{width:13px;height:13px}'
       + '.rkyo-cm-in button.mic{background:#173a5e;border:1px solid #2b5a86;color:#bae6fd}'
       + '.rkyo-cm-in button.mic.on{background:#0ea5e9;color:#04121f;border-color:#7dd3fc}'
+      + '.rkyo-cm-in button.send{background:linear-gradient(180deg,#38bdf8,#0369a1);color:#fff;padding:9px 12px}'
+      + '.rkyo-cm-in button.send span{font-size:11px;font-weight:900}'
       + '.rkyo-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}'
       + '.rkyo-card{border:1.5px solid #1e3a5f;border-radius:11px;overflow:hidden;background:#0b253c;cursor:pointer;padding:0;'
       + 'text-align:left;font-family:inherit;color:#e0f2fe;display:flex;flex-direction:column}'
@@ -223,7 +239,8 @@
       + '</div>'
       + '<div class="rkyo-stage" id="rkyo-stage">'
       + '<div id="rkyo-frame"></div>'
-      + '<video id="rkyo-loc" playsinline preload="none" controls hidden></video>'
+      + '<video id="rkyo-loc" playsinline webkit-playsinline x5-playsinline preload="none" controls'
+      + ' poster="assets/rekka-promo-poster-v1.jpg" aria-label="렉카연대 대표 홍보영상"></video>'
       + '<div class="rkyo-load" id="rkyo-load" hidden>' + SVG.spin + '<span>영상 준비 중…</span></div>'
       + '</div>'
       + '<div class="rkyo-now"><i></i><span id="rkyo-now-t">영상을 고르면 이 자리에서 바로 재생됩니다</span><em id="rkyo-now-c"></em></div>'
@@ -467,7 +484,7 @@
     S.autoMuted = 0;
     S.lastKick = 0;
     var loc = $('rkyo-loc');
-    if (loc) { try { loc.pause(); loc.muted = true; loc.removeAttribute('src'); loc.hidden = true; } catch (e0) {} }
+    if (loc) { try { loc.pause(); loc.muted = true; loc.removeAttribute('src'); loc.hidden = true; loc.classList.remove('on'); } catch (e0) {} }
     var fbox = $('rkyo-frame');
     if (!fbox) return;
     fbox.hidden = false;
@@ -499,9 +516,24 @@
     var v = $('rkyo-loc');
     if (!v) return;
     v.hidden = false;
+    v.classList.add('on');
     if (!v.getAttribute('src')) v.setAttribute('src', LOCAL_FALLBACK[0]);
     try { v.muted = !!S.muted; v.volume = Math.max(0, Math.min(1, S.vol / 100)); v.loop = true; } catch (e) {}
-    try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e2) {}
+    /* 아이폰 사파리·삼성인터넷은 소리 있는 자동재생을 막는다 — 무음으로라도 화면부터 틀고,
+       그것도 막히면 재생 단추를 눌러 달라고 알려 준다(깨진 아이콘·검은 화면 0건). */
+    try {
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {
+        try {
+          v.muted = true;
+          var p2 = v.play();
+          if (p2 && p2.catch) p2.catch(function () {
+            showLoad('재생 단추를 한 번 눌러 주세요');
+            setTimeout(hideLoad, 4000);
+          });
+        } catch (e3) {}
+      });
+    } catch (e2) {}
     hideLoad();
     S.now = '대표 홍보영상 — 유튜브 영상이 이 기기에서 막혀 이어서 재생 중';
     S.nowCh = '렉카연대';
@@ -601,12 +633,13 @@
       + '</div>'
       + '<button type="button" class="rkyo-report" data-act="report">' + SVG.siren + '<span>긴급 사고제보 올리기</span></button>'
       + '<div class="rkyo-sec">' + SVG.chat + '한 줄 댓글<b id="rkyo-cm-n">' + S.cm.length + '</b></div>'
-      + '<div class="rkyo-cm-list" id="rkyo-cm-list">' + cmHtml(S.cm) + '</div>'
+      /* v622c(사장님 지시) — 입력칸을 목록 «위»로: 화면을 열자마자 바로 쓸 수 있게 */
       + '<div class="rkyo-cm-in">'
-      + '<input id="rkyo-cm-in-t" type="text" maxlength="120" placeholder="로그인 없이 한 줄 — 욕설·광고는 자동 차단" autocomplete="off">'
+      + '<input id="rkyo-cm-in-t" type="text" maxlength="120" placeholder="한 줄 댓글 입력… (로그인 없이)" autocomplete="off" enterkeyhint="send">'
       + '<button type="button" class="mic' + (S.rec ? ' on' : '') + '" data-act="mic" id="rkyo-mic" aria-label="음성 댓글">' + SVG.mic + '</button>'
-      + '<button type="button" data-act="send" aria-label="댓글 올리기">' + SVG.send + '</button>'
+      + '<button type="button" class="send" data-act="send" aria-label="댓글 등록">' + SVG.send + '<span>등록</span></button>'
       + '</div>'
+      + '<div class="rkyo-cm-list" id="rkyo-cm-list">' + cmHtml(S.cm) + '</div>'
       + '<div class="rkyo-sec">' + SVG.film + '채널 업로드 영상<b>' + S.official.length + '</b></div>'
       + '<div class="rkyo-list">' + S.official.map(function (it, ix) {
         return '<button type="button" class="rkyo-card' + (ix === S.ix ? ' on' : '') + '" data-act="ix" data-ix="' + ix + '" aria-label="' + esc(it.title || '영상') + ' 재생">'
