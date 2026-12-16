@@ -739,6 +739,12 @@
     var scrollTop = S.scroll.scrollTop;
     tail.forEach(function (x) { S.scroll.appendChild(x.sl); });
     S.scroll.scrollTop = scrollTop;
+    /* 실제 화면 순서대로 목록을 다시 맞춘다(추천·점프·상태가 DOM 과 어긋나지 않게) */
+    try {
+      S.order = Array.prototype.map.call(S.scroll.children, function (sl) {
+        return itemById(sl.getAttribute('data-id'));
+      }).filter(function (x) { return !!x; });
+    } catch (eSo) {}
   }
 
   function tapCur() {
