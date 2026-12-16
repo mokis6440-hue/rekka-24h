@@ -1,0 +1,294 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v723 — 대문 멀티비전(1·2·3단계 화면 나누기) 꾸밈
+     · 위 1번 모니터 + 아래 통화면(상하 2분할) · 위 2분할 + 아래(3화면)
+     · 위 모니터 접기/펼치기 · 아래 통화면 전체화면 · 2×2 복귀
+   이모지 금지 — 그림문자 없이 SVG/도형만 쓴다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 나눈 화면에서는 위·아래가 남는 높이를 정확히 나눠 갖는다 ───────── */
+#rk-gate.rkmv-on .gt-top {
+  display: flex; flex-direction: column; gap: 5px;
+  min-height: 0; overflow: visible;
+}
+#rk-gate.rkmv-on .gt-top > .rkl-mlabel { display: none !important; }
+#rk-gate.rkmv-on .gt-top > .gt-slogan { display: none !important; }
+#rk-gate.rkmv-on .gt-stage {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column;
+}
+#rk-gate.rkmv-on .gt-stage > .gt-scr {
+  aspect-ratio: auto !important;
+  flex: 1 1 auto; min-height: 0; width: 100%;
+}
+#rk-gate.rkmv-on .gt-top > .gt-hello { flex: 0 0 auto; }
+#rk-gate.rkmv-on .gt-wall { display: flex; flex-direction: column; min-height: 0; }
+#rk-gate.rkmv-on .gt-wall > .gt-wall-hd,
+#rk-gate.rkmv-on .gt-wall > #gt-pages,
+#rk-gate.rkmv-on .gt-wall > .gt-arw,
+#rk-gate.rkmv-on .gt-wall > .rkl-hint,
+#rk-gate.rkmv-on .gt-wall > .rkl-whd {
+  display: none !important;
+}
+
+/* ── ② 위 모니터 접기 — 얇은 한 줄 ───────────────────────────────────── */
+#rk-gate.rkmv-on.rkmv-fold .gt-stage {
+  height: 0 !important; min-height: 0 !important;
+  padding: 0 !important; margin: 0 !important;
+  border: 0 !important; box-shadow: none !important;
+  overflow: hidden !important; opacity: 0 !important;
+  pointer-events: none !important;
+}
+#rk-gate.rkmv-full .gt-top { display: none !important; }
+#rk-gate.rkmv-full .gt-wall { flex: 1 1 auto !important; }
+
+.rkmv-tb {
+  display: flex; align-items: center; gap: 6px;
+  padding: 3px 8px; border-radius: 999px;
+  border: 1px solid #c8e6fb;
+  background: linear-gradient(180deg, #ffffff 0%, #eaf6ff 100%);
+  box-shadow: 0 2px 8px rgba(2, 84, 140, .1);
+  font-family: inherit;
+}
+.rkmv-tb[hidden] { display: none !important; }
+.rkmv-tb-lb { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.rkmv-tb-lb i {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #ff5a6e; box-shadow: 0 0 6px rgba(255, 90, 110, .85);
+  animation: rkmvBlink 1.4s ease-in-out infinite;
+}
+.rkmv-tb-lb b {
+  font-size: 10.5px; font-weight: 900; color: #0b3d63; letter-spacing: -.3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+@keyframes rkmvBlink { 0%, 100% { opacity: 1; } 55% { opacity: .2; } }
+
+/* ── ③ 아래 통화면(2×2 자리를 통째로 쓰는 한 화면) ───────────────────── */
+.rkmv-bot {
+  position: relative;
+  flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column;
+  border-radius: 15px;
+  padding: 0;
+  background:
+    radial-gradient(90% 70% at 50% 0%, rgba(56, 189, 248, .16) 0%, rgba(4, 18, 31, 0) 70%),
+    #04121f;
+  border: 1px solid #1d4a70;
+  box-shadow: 0 4px 12px rgba(2, 32, 60, .2), inset 0 0 0 1px rgba(125, 211, 252, .12);
+  overflow: hidden;
+}
+.rkmv-bot[hidden] { display: none !important; }
+.rkmv-empty {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; padding: 16px; text-align: center;
+  color: #bae6fd; font-family: inherit;
+}
+.rkmv-empty[hidden] { display: none !important; }
+.rkmv-empty b { font-size: 12.5px; font-weight: 900; letter-spacing: -.3px; color: #eaf6ff; }
+.rkmv-empty span { font-size: 11px; font-weight: 700; line-height: 1.5; color: #7dd3fc; word-break: keep-all; }
+
+/* ── ④ 머리줄(아래 통화면 · 위 오른쪽 칸) — 화면 위에 떠 있는 조작 줄 ── */
+.rkmv-hd {
+  position: fixed; z-index: 700;
+  display: flex; align-items: center; gap: 4px;
+  height: 27px; padding: 0 5px 0 7px; box-sizing: border-box;
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(180deg, #0b2b48 0%, #072338 100%);
+  border: 1px solid #1d4a70; border-bottom: 0;
+  box-shadow: 0 -2px 10px rgba(2, 20, 40, .3);
+  font-family: inherit;
+}
+.rkmv-hd[hidden] { display: none !important; }
+.rkmv-hd-t { height: 23px; border-radius: 10px 10px 0 0; padding: 0 3px 0 6px; }
+.rkmv-lb { display: inline-flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 auto; }
+.rkmv-lb i {
+  width: 5px; height: 5px; border-radius: 50%; background: #38bdf8;
+  box-shadow: 0 0 6px rgba(56, 189, 248, .9); flex: 0 0 auto;
+}
+.rkmv-lb b {
+  font-size: 9.5px; font-weight: 900; color: #eaf6ff; letter-spacing: -.2px; white-space: nowrap;
+}
+.rkmv-lb em {
+  font-style: normal; font-size: 9px; font-weight: 800; color: #7dd3fc;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 92px;
+}
+.rkmv-sp { flex: 1 1 auto; min-width: 2px; }
+.rkmv-btn {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  height: 19px; padding: 0 6px; border-radius: 7px;
+  border: 1px solid rgba(125, 211, 252, .45);
+  background: rgba(14, 165, 233, .16); color: #dff2ff;
+  font-family: inherit; font-size: 9px; font-weight: 900; letter-spacing: -.2px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+}
+.rkmv-hd-t .rkmv-btn { height: 17px; padding: 0 5px; font-size: 8.5px; }
+.rkmv-btn svg { width: 11px; height: 11px; }
+.rkmv-btn:active { transform: scale(.94); }
+.rkmv-btn.on { background: rgba(56, 189, 248, .85); border-color: #bae6fd; color: #04121f; }
+.rkmv-btn-x { border-color: rgba(248, 113, 113, .55); background: rgba(239, 68, 68, .18); color: #ffe4e6; }
+
+/* ── ⑤ 위 2분할(3번 터치) — 왼쪽 지금 채널 · 오른쪽 새 화면 ──────────── */
+.rkmv-t2 {
+  position: absolute;
+  left: calc(50% + 3px); right: 7px; top: 7px; bottom: 7px;
+  z-index: 8;
+  border-radius: 12px;
+  background: #04121f;
+  border: 1px solid #1d4a70;
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, .12);
+  overflow: hidden;
+}
+.rkmv-t2[hidden] { display: none !important; }
+#rk-gate.rkmv-t2on .gt-stage > #rk-tv611 {
+  right: calc(50% + 3px) !important;
+  border-radius: 12px;
+}
+#rk-gate.rkmv-t2on .gt-stage::after {
+  content: ''; position: absolute; left: calc(50% + 1px); top: 8px; bottom: 8px;
+  width: 2px; border-radius: 2px;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0), rgba(56, 189, 248, .75), rgba(56, 189, 248, 0));
+  pointer-events: none; z-index: 9;
+}
+
+/* ── ⑤-1 위 오른쪽 칸이 비었을 때 — 열 메뉴 고르기 ───────────────────── */
+.rkmv-pick {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; padding: 8px 6px; text-align: center;
+  background: radial-gradient(90% 70% at 50% 0%, rgba(56, 189, 248, .14) 0%, rgba(4, 18, 31, 0) 72%), #04121f;
+}
+.rkmv-pick[hidden] { display: none !important; }
+.rkmv-pick b { font-size: 10px; font-weight: 900; color: #eaf6ff; letter-spacing: -.3px; }
+.rkmv-pick > span { font-size: 8.5px; font-weight: 800; color: #7dd3fc; }
+.rkmv-pickb {
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  width: 100%; max-width: 168px; height: 21px; padding: 0 6px;
+  border-radius: 7px; border: 1px solid rgba(125, 211, 252, .45);
+  background: rgba(14, 165, 233, .14); color: #dff2ff;
+  font-family: inherit; font-size: 9.5px; font-weight: 900; letter-spacing: -.3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.rkmv-pickb i { width: 4px; height: 4px; border-radius: 50%; background: #38bdf8; flex: 0 0 auto; }
+.rkmv-pickb:active { transform: scale(.97); background: rgba(56, 189, 248, .34); }
+
+/* ── ⑥ 칸에 얹힌 실제 메뉴 화면 — 칸 안에 꼭 맞춘다 ───────────────────── */
+.rkmv-host {
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.rkmv-host > * { max-height: 100% !important; }
+.rkmv-host.rkmv-host-full { border-radius: 0 !important; }
+
+/* 시트 안쪽 카드가 칸 높이를 넘지 않게(제 높이를 vh 로 잡은 시트들) */
+.rkmv-host > .rg-card,
+.rkmv-host > .cam-card,
+.rkmv-host > .fv-card { height: 100% !important; max-height: 100% !important; }
+
+/* 계산기·동의서 단독 창(#fold-view) — 숨은 목차 칸이 높이를 반으로 나눠 먹지 않게 */
+#fold-view.rkmv-host { background: #f8fbff !important; background-image: none !important; }
+.rkmv-host .fv-menu[hidden],
+.rkmv-host #fv-menu[hidden] { display: none !important; }
+.rkmv-host .fv-body { flex: 1 1 auto !important; min-height: 0 !important; }
+.rkmv-host .fv-fb, .rkmv-host .sheet-fb { margin-bottom: 0 !important; }
+
+/* 작은 칸(위 오른쪽)에서는 하단 막대·안내 팁이 본문을 덮지 않게 */
+.rkmv-host[data-rkmv-cell="topR"] .cctv-bnav,
+.rkmv-host[data-rkmv-cell="topR"] .rg-bar,
+.rkmv-host[data-rkmv-cell="topR"] .sheet-fb,
+.rkmv-host[data-rkmv-cell="topR"] .rkl-foot { display: none !important; }
+
+/* 작은 칸(위 오른쪽)에서는 안내 팁 카드가 화면을 덮지 않게 */
+.rkmv-host[data-rkmv-cell="topR"] .cctv-tip,
+.rkmv-host[data-rkmv-cell="topR"] .rk-tip,
+.rkmv-host[data-rkmv-cell="topR"] [class*="-tip"] { display: none !important; }
+
+/* 아래 통화면·위 오른쪽 칸에 얹힌 동안에는 시트 뒤 어두운 판을 지운다(위 화면이 살아 보이게) */
+#cctv-sheet.rkmv-host, #cam-sheet.rkmv-host, #fold-view.rkmv-host,
+#guide-sheet.rkmv-host, #rk-vs.rkmv-host, #admin-sheet.rkmv-host,
+#customer-reg-sheet.rkmv-host, #partner-reg-sheet.rkmv-host,
+#rk-now-sheet.rkmv-host, #rk-fleet-sheet.rkmv-host, #group-loc-sheet.rkmv-host,
+#shop-search-sheet.rkmv-host, #call-ask.rkmv-host, #rkl-sheet.rkmv-host,
+#prt-benefit-sheet.rkmv-host, #radio-sheet.rkmv-host, #dsp-sheet.rkmv-host,
+#rkyo.rkmv-host, #wx-sheet.rkmv-host {
+  background: #04121f !important;
+  background-image: none !important;
+  padding: 0 !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+}
+
+/* ── ⑥-1 고무줄 손잡이(#106342 — 아래로 쓸어내려 늘리기) ────────────── */
+.rkmv-grip {
+  position: fixed; z-index: 705;
+  height: 18px; margin: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; pointer-events: auto; cursor: ns-resize;
+  touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+.rkmv-grip[hidden] { display: none !important; }
+.rkmv-grip i {
+  display: block; width: 58px; height: 5px; border-radius: 999px;
+  background: rgba(186, 230, 253, .85);
+  box-shadow: 0 1px 4px rgba(2, 20, 40, .5), 0 0 0 1px rgba(2, 32, 60, .35);
+}
+.rkmv-grip:active i { background: #e0f2fe; width: 74px; }
+/* 이 칸에서는 기존 모니터 리사이즈 손잡이 대신 우리 손잡이를 쓴다 */
+#rk-gate.rkmv-on #rmm-rz { display: none !important; }
+
+/* ── ⑦ 넓은 화면(PC·태블릿) — 위아래가 아니라 «좌우 2분할» ─────────────────
+   왼쪽: 1번 모니터(+3단계면 그 옆에 새 화면) · 오른쪽: 아래 통화면 */
+@media (min-width: 900px) {
+  #rk-gate.rkmv-on .gt-body {
+    display: flex; flex-direction: row; align-items: stretch; gap: 8px; min-height: 0;
+  }
+  #rk-gate.rkmv-on .gt-top {
+    flex: 0 0 var(--rkmv-colw, 52%); width: var(--rkmv-colw, 52%);
+    height: auto !important; min-height: 0; max-width: 76%;
+  }
+  #rk-gate.rkmv-on .gt-wall { flex: 1 1 0; min-width: 0; min-height: 0; }
+  /* 넓은 화면은 모니터가 가운데 팝업(gt-stage 숨김) — 나눈 화면에서는 왼쪽 칸에 그대로 둔다 */
+  #rk-gate.rkl675.rkl-wide.rkmv-on .gt-stage {
+    display: flex !important; position: relative !important;
+    left: auto !important; top: auto !important; transform: none !important;
+    width: 100% !important; height: 100%; z-index: auto !important;
+    padding: 7px; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 8px 20px rgba(2, 40, 90, .16), inset 0 0 0 1px rgba(255, 255, 255, .7);
+  }
+  #rk-gate.rkl675.rkl-wide.rkmv-on #rk-tv611 {
+    left: 7px !important; right: 7px !important; top: 7px !important; bottom: 7px !important;
+    border-radius: 14px !important;
+  }
+  #rk-gate.rkmv-on .rkl-tvback { display: none !important; }
+  /* 넓은 화면에서 [접기] — 왼쪽 모니터 칸을 통째로 접고 통화면을 넓힌다 */
+  #rk-gate.rkl675.rkl-wide.rkmv-on.rkmv-fold .gt-stage { display: none !important; height: 0 !important; }
+  #rk-gate.rkl675.rkl-wide.rkmv-on.rkmv-fold .gt-top { flex: 0 0 auto !important; width: auto !important; min-width: 0; }
+  #rk-gate.rkl675.rkl-wide.rkmv-on.rkmv-fold .gt-hello { display: none !important; }
+  #rk-gate.rkl675.rkl-wide.rkmv-on.rkmv-fold .gt-wall { flex: 1 1 auto; }
+  /* 3단계 — 왼쪽 칸 사용 후 오른쪽에 새 화면 */
+  #rk-gate.rkmv-on.rkmv-3 .gt-stage { flex-direction: row; }
+  #rk-gate.rkl675.rkl-wide.rkmv-on.rkmv-t2on #rk-tv611 { right: calc(50% + 3px) !important; }
+  #rk-gate.rkmv-on .gt-hello { margin-top: 6px; }
+  .rkmv-grip-v {
+    width: 22px; height: auto;
+    display: flex !important; align-items: center; justify-content: center;
+    cursor: ew-resize;
+  }
+  /* 좌우 경계 손잡이는 세로 막대 */
+  .rkmv-grip-v i { width: 5px !important; height: 46px !important; }
+  .rkmv-grip-v:active i { width: 5px !important; height: 60px !important; }
+}
+
+/* ── ⑧ 폰(393×852)·작은 화면에서 머리줄 글씨가 겹치지 않게 ─────────────── */
+@media (max-width: 420px) {
+  .rkmv-hd { gap: 3px; padding: 0 4px 0 6px; }
+  .rkmv-btn { padding: 0 5px; font-size: 8.5px; gap: 2px; }
+  .rkmv-btn svg { width: 10px; height: 10px; }
+  .rkmv-lb em { max-width: 62px; }
+}
+@media (max-width: 340px) {
+  .rkmv-btn span { display: none; }
+  .rkmv-btn { padding: 0 4px; }
+}

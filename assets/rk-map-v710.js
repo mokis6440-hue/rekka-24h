@@ -1271,6 +1271,12 @@
     } catch (e) { return false; }
   }
   function handleTileTap(tile, k, forceFirst) {
+    /* v723 — 1·2·3단계 멀티비전(#106146·#106163)
+       ① 1번째 터치 = 위 1번 모니터(아래 기존 흐름 그대로)
+       ② 2번째 터치 = 아래 2×2 를 하나로 합친 «하단 통화면» 에 그 메뉴 화면
+       ③ 3번째 터치 = 위 1번 모니터까지 좌·우 2분할 → 위 2개 + 아래 1개
+       위로 끌어 올리기(forceFirst)는 언제나 ①로 친다. */
+    try { if (window.rkMV723 && window.rkMV723.tap(k, !!forceFirst)) return true; } catch (eMV) {}
     if (AUTO.tapping) return true;
     AUTO.lastUser = Date.now(); AUTO.hold = Date.now() + CH_HOLD_MS; restoreAutoMute();
     var nowTap = Date.now();

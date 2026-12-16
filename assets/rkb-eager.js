@@ -5138,9 +5138,25 @@
     };
   } catch (eGO) {}
 
+  /* ── ⑨ v723 — 안내 화면(영상·설명)을 거치지 않고 그 메뉴의 실제 기능만 바로 연다 ──
+     대문 멀티비전(#106146·#106163)이 «아래 통화면 / 위 오른쪽 칸» 안에 그 메뉴 화면을
+     얹기 위해 쓴다. 안내 화면을 띄우지 않고, 대문도 내리지 않는다(runNow 와 다른 점). */
+  function runKeyOnly(k, from) {
+    var map = from === 'apps' ? APPS_MAP : GATE_MAP;
+    var idx = map[k];
+    if (idx == null) return false;
+    var it = ITEMS[idx];
+    if (!it) return false;
+    CUR = idx; curRun = it.run;
+    var ok = false;
+    try { ok = !!RUN[it.run] && RUN[it.run](); } catch (e0) { ok = false; }
+    return ok;
+  }
+
   /* 바깥에서도 부를 수 있게 */
   window.rkMenuOpen = open;
   window.rkMenuOpenKey = openByKey;
+  window.rkMenuRunKey = runKeyOnly;
   window.rkMenuRun = runNow;
   window.rkMenuBack = backToMenu;
   window.rkMenuList = backToList;
@@ -7122,6 +7138,18 @@
   }, true);
 
   /* ── ④ 밖에 내주는 손잡이 ────────────────────────────────────────────── */
+  /* ── ④-1 v723 — 바깥(대문 멀티비전)에서 특정 창을 앱 방식 그대로 닫을 때 ──
+     시트마다 정해진 정리(영상·위치·마이크 끄기)를 거쳐 닫는다. */
+  window.rkLayersClose = function (sel) {
+    try {
+      var list = openLayers();
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].sel === sel) { try { list[i].close(); } catch (e0) {} return true; }
+      }
+    } catch (e1) {}
+    return false;
+  };
+
   window.rkNav611 = {
     depth: function () { return depth; },
     pops: function () { return pops; },

@@ -575,9 +575,25 @@
     };
   } catch (eGO) {}
 
+  /* ── ⑨ v723 — 안내 화면(영상·설명)을 거치지 않고 그 메뉴의 실제 기능만 바로 연다 ──
+     대문 멀티비전(#106146·#106163)이 «아래 통화면 / 위 오른쪽 칸» 안에 그 메뉴 화면을
+     얹기 위해 쓴다. 안내 화면을 띄우지 않고, 대문도 내리지 않는다(runNow 와 다른 점). */
+  function runKeyOnly(k, from) {
+    var map = from === 'apps' ? APPS_MAP : GATE_MAP;
+    var idx = map[k];
+    if (idx == null) return false;
+    var it = ITEMS[idx];
+    if (!it) return false;
+    CUR = idx; curRun = it.run;
+    var ok = false;
+    try { ok = !!RUN[it.run] && RUN[it.run](); } catch (e0) { ok = false; }
+    return ok;
+  }
+
   /* 바깥에서도 부를 수 있게 */
   window.rkMenuOpen = open;
   window.rkMenuOpenKey = openByKey;
+  window.rkMenuRunKey = runKeyOnly;
   window.rkMenuRun = runNow;
   window.rkMenuBack = backToMenu;
   window.rkMenuList = backToList;
