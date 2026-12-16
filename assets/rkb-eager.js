@@ -8636,10 +8636,23 @@
       return { handL: [210 - k * 6, 226 - k * 4], hwL: 24, lean: 3.2 + k, pitch: 2.6, lift: 1.2 };
     },
 
-    /* 더위 — 이마(앞유리 위)를 닦고 손을 부채처럼 부친다 */
-    fan: function (t) {
-      var k = Math.sin(t * 8.4);
-      return { handL: [196 + k * 20, 160 - Math.abs(k) * 12], hwL: k * 34, lean: -2.4, yaw: k * 5 };
+    /* 폭염·한여름 — 오픈카 변신(지붕 열림·선글라스·해변 바람)에 맞춰 달리듯 씩씩하게 달린다
+       (v677 — 부채질 모션은 차에 어울리지 않는다는 사장님 지시 #103447 로 삭제) */
+    heat_open: function (t) {
+      var s = Math.sin(t * 11.0), q = Math.sin(t * 22.0);
+      return {
+        lean: -4 + s * 1.4, pitch: 2.4 + q * 1.4, lift: -Math.abs(s) * 3.4,
+        yaw: Math.sin(t * 2.6) * 6, handL: [70 + s * 7, 146 - Math.abs(s) * 5], hwL: s * 22, lamp: .26, lit: .2
+      };
+    },
+
+    /* 달리기 — 앞으로 살짝 기울고 바퀴처럼 빠르게 바운스(해변·출동 달리기) */
+    run: function (t) {
+      var s = Math.sin(t * 13.0), q = Math.sin(t * 26.0);
+      return {
+        lean: -5.5 + s * 2.2, pitch: 3.6 + q * 1.8, lift: -Math.abs(s) * 4.4,
+        handL: [74 + s * 12, 150 - Math.abs(s) * 9], hwL: s * 28, yaw: Math.sin(t * 3.1) * 5, lamp: .24, lit: .16
+      };
     },
 
     /* 완료·좋아요 — 바퀴 손을 번쩍 들어 엄지(휠) 척 */
@@ -8691,7 +8704,7 @@
     }
   };
 
-  var PRIO = { rest: 0, play: 1, listen: 2, think: 2, explain: 3, thumbs: 3, wave: 4, scarf: 4, breath: 4, fan: 4, wipe: 5, shake: 6, flip: 6, handstand: 6, alert: 9 };
+  var PRIO = { rest: 0, play: 1, listen: 2, think: 2, explain: 3, thumbs: 3, wave: 4, scarf: 4, breath: 4, run: 4, heat_open: 5, wipe: 5, shake: 6, flip: 6, handstand: 6, alert: 9 };
   var RM = false;
   try { RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (eRM) {}
 
@@ -8708,8 +8721,10 @@
     greetIn: /안녕|반가|하이|헬로|hello|hi\b/i,
     rain: /비\s*와|비가|빗길|소나기|장마|이슬비|우천/i,
     snow: /눈\s*와|눈이|눈길|폭설|함박눈|대설/i,
-    cold: /춥|추워|한파|영하|寒/i,
-    hot: /덥|더워|폭염|무더위|찜통/i
+    cold: /춥|추워|한파|영하|성에|서리|寒/i,
+    hot: /덥|더워|폭염|무더위|찜통|한여름|오픈카|뚜껑\s*열|지붕\s*열|해변|해수욕장|바다/i,
+    roll: /땡그르|데굴|구르기|구르|한\s*바퀴\s*돌/i,
+    run: /달려|달리기|질주|뛰어\s*봐|전력\s*질주/i
   };
 
   /* ── 엔진 상태 ───────────────────────────────────────────────────────── */
@@ -8844,7 +8859,7 @@
       if (wx === 'rain') { if (play('wipe', 3900)) E.nextWx = now + 9600; }
       else if (wx === 'snow') { if (play('scarf', 4200)) E.nextWx = now + 10200; }
       else if (tp !== null && tp <= 5) { if (play('breath', 3800)) E.nextWx = now + 10800; }
-      else if (tp !== null && tp >= 28) { if (play('fan', 3900)) E.nextWx = now + 10200; }
+      else if (tp !== null && tp >= 30) { if (play('heat_open', 5200)) E.nextWx = now + 11200; }
       else E.nextWx = now + 6000;
     }
     if (wx === 'rain') { tgt.lamp = Math.max(tgt.lamp, .16); }
@@ -9071,7 +9086,9 @@
     else if (RE.rain.test(s)) { E.wx = 'rain'; pick = ['wipe', 3900]; }
     else if (RE.snow.test(s)) { E.wx = 'snow'; pick = ['scarf', 4200]; }
     else if (RE.cold.test(s)) pick = ['breath', 3800];
-    else if (RE.hot.test(s)) pick = ['fan', 3900];
+    else if (RE.hot.test(s)) pick = ['heat_open', 5200];
+    else if (RE.roll.test(s)) pick = ['flip', 2400];
+    else if (RE.run.test(s)) pick = ['run', 4200];
     if (pick) play(pick[0], pick[1], false);
     return pick ? pick[0] : null;
   }
