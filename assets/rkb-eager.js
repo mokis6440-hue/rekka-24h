@@ -3833,6 +3833,15 @@
       + '<span class="rka-rep-go">제보하기</span></button>';
     inner.appendChild(rep);
 
+    /* v731 (사장님 지시) — 「생활편의」 통합 배너: 운전·차량 7 + 주부·생활·2040·매장 7 = 14가지 */
+    var lifeB = el('div', 'rka-life');
+    lifeB.innerHTML =
+      '<button type="button" class="rka-life-btn" id="rka-life" aria-label="생활편의 — 운전·차량·주부·생활·2040·사장님 14가지 통합 메뉴 열기">'
+      + '<span class="rka-life-ico" aria-hidden="true">' + ICON('i-sparkle', 20) + '</span>'
+      + '<span class="rka-life-tx"><b>생활편의</b><i>운전·차량 · 주부·생활 · 2040 · 사장님 — 14가지 원터치</i></span>'
+      + '<span class="rka-life-go">열기</span></button>';
+    inner.appendChild(lifeB);
+
     var h1 = el('div', 'rka-hd', '<b>고객 · 생활 · 현장 메뉴 (16)</b><span>원터치 실행</span>');
     var g1 = el('div', 'rka-grid');
     g1.innerHTML = TILES.map(tileHtml).join('');
@@ -3868,6 +3877,14 @@
     });
     root.querySelectorAll('.rka-tile').forEach(function (b) {
       b.addEventListener('click', function (ev) { ev.preventDefault(); runTile(this.getAttribute('data-k')); });
+    });
+    /* v731 — 생활편의 통합 배너 */
+    var lifeBtn = root.querySelector('#rka-life');
+    if (lifeBtn) lifeBtn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var okL = false;
+      try { okL = !!(window.rkLifeOpen && window.rkLifeOpen({})); } catch (eLife) { okL = false; }
+      if (!okL) { try { if (typeof window.setToast === 'function') window.setToast('생활편의를 여는 중입니다 — 잠시 뒤 다시 눌러 주세요.'); } catch (eLife2) {} }
     });
     /* v611 — 실시간 사고제보 배너 */
     var repBtn = root.querySelector('#rka-rep');

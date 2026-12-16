@@ -73,7 +73,7 @@
   #rk-vs.rk-lay-on[data-rklay="ch4"] #vs-wall {
     grid-template-areas: "sa sb" "sc sd" "nav nav" "main talk" "dock talk";
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: minmax(62px, 1fr) minmax(62px, 1fr) auto minmax(112px, 1.9fr) auto;
+    grid-template-rows: minmax(96px, 1fr) minmax(96px, 1fr) auto minmax(112px, 1.55fr) auto;
   }
 }
 
@@ -108,7 +108,7 @@
   #rk-vs.rk-lay-on[data-rklay="ch4"] #vs-wall {
     grid-template-areas: "sa sb" "sc sd" "nav nav" "main talk" "dock talk";
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: minmax(90px, 1fr) minmax(90px, 1fr) auto minmax(150px, 1.9fr) auto;
+    grid-template-rows: minmax(112px, 1fr) minmax(112px, 1fr) auto minmax(150px, 1.55fr) auto;
   }
 }
 

@@ -11,8 +11,8 @@
   if (window.__rkUpd711) return;
   window.__rkUpd711 = 1;
 
-  var VER = 'v732';
-  var MSG = '새로워졌어요: 작은 미니창(PIP) 업데이트 완료';
+  var VER = 'v734';
+  var MSG = '새로워졌어요: 생활편의 14가지 + "만능" 두 글자 카메라·스캔 레이저 업데이트 완료';
   var KEY = 'rk_seen_ver_v1';
   var SHOW_MS = 6500;
   var SVG_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'
