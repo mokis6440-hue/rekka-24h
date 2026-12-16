@@ -211,9 +211,15 @@
     if ($('rkmg-chat')) $('rkmg-chat').hidden = true;
     if ($('rkmg-ft')) $('rkmg-ft').hidden = true;
     if ($('rkmg-list')) $('rkmg-list').hidden = false;
+    setChat(false);
     if ($('rkmg-back')) $('rkmg-back').style.visibility = 'hidden';
     setHead('레키 메신저', '공지 채널 · 대화방 · 비밀방');
     stopPoll(); stopExp();
+  }
+  function setChat(on) {
+    var el = $('rkmsg');
+    var sh = el && el.querySelector('.rkmg-shell');
+    if (sh) sh.classList.toggle('inchat', !!on);
   }
   function setHead(t, s) {
     if ($('rkmg-ttl')) $('rkmg-ttl').textContent = t || '레키 메신저';
@@ -337,7 +343,8 @@
     S.since = 0;
     S.reactFor = 0;
     S.view = 'chat';
-    $('rkmg-list').hidden = true;
+    $('rkmg-list').hidden = false;
+    setChat(true);
     $('rkmg-chat').hidden = false;
     $('rkmg-ft').hidden = false;
     $('rkmg-back').style.visibility = 'visible';
@@ -374,7 +381,7 @@
   function paintCh() {
     var ch = S.ch || {};
     var sub = ch.kind === 'notice' ? ('공지 채널' + (ch.view ? ' · 조회 ' + ch.view : '')) : (ch.sub || '대화방');
-    if (ch.exp) sub = '자동 폭파 · ' + (ch.sub || '');
+    if (ch.exp) sub = ch.sub || '자동 폭파';
     setHead(ch.title || '대화방', sub);
     var isNotice = ch.kind === 'notice';
     $('rkmg-ft').hidden = isNotice && !isAdmin();

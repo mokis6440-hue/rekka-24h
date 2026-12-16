@@ -45,9 +45,14 @@
 .rkmg-list { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 10px 20px; }
 .rkmg-chat { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
 .rkmg-chat[hidden] { display: none !important; }
+@media (max-width: 759px) {
+  /* 폰 — 대화를 열면 목록은 잠시 가리고, 뒤로 가면 다시 보인다 */
+  .rkmg-shell.inchat .rkmg-list { display: none; }
+}
 @media (min-width: 760px) {
   .rkmg-list { flex: 0 0 320px; border-right: 1px solid #cfe6fa; background: rgba(255, 255, 255, .5); }
-  .rkmg-chat { flex: 1 1 auto; }
+  .rkmg-chat { flex: 1 1 auto; border-left: 1px solid #dbeaf8; }
+  .rkmg-shell.inchat .rkmg-list { display: block; }
 }
 
 .rkmg-sec {
