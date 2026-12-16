@@ -140,6 +140,8 @@
     wx: 17, consent: 22, docs: 23, card: 14, group: 10, sos: 24, faq: 18, obs: 25, tax: 13, promo: 26, admin: 19 };
 
   var CUR = -1, FROM = 'gate', SOUND = false, built = false, root, vid, prog, ttl, noEl, body, runBtn, pill;
+  var PENDING = 0;   /* v712 — [바로 실행]으로 연 창을 뒤로가기로 닫으면 안내 화면으로 복귀 */
+  var MENU_HIST = 0; /* v724 — 안내 화면 한 층을 히스토리에 세워, 뒤로가기가 대문까지 튕기지 않게 */
   var curRun = '';
 
   function $(id) { return document.getElementById(id); }
@@ -419,6 +421,10 @@
     } catch (eQ2) {}
     paintVideo(it);
     root.hidden = false;
+    /* v724 — 안내 화면도 히스토리 한 층: 뒤로가기 = 이 화면 닫고 대문(또는 전체 메뉴)으로 */
+    if (!MENU_HIST) {
+      try { history.pushState({ rkView: 'home', rkMenu: 1 }, ''); MENU_HIST = 1; } catch (eH) {}
+    }
     try { document.documentElement.classList.add('rk-gate-lock'); } catch (e0) {}
     /* [전체 메뉴]에서 들어왔으면 메뉴 화면은 잠시 내린다 — 그 화면은 떠 있는 동안
        0.4초마다 모든 영상·음원을 멈추는 안전장치를 돌려 안내 영상까지 멈춘다.
@@ -466,6 +472,8 @@
 
   function backToList() {
     /* 안내 화면을 닫고 목록(전체 메뉴) 또는 대문(20타일)으로 */
+    PENDING = 0;
+    dropMenuHist();
     hidePill();
     closeFeatures();
     hideScreen();
@@ -474,6 +482,8 @@
   }
 
   function backToGate() {
+    PENDING = 0;
+    dropMenuHist();
     hidePill();
     closeFeatures();
     hideScreen();
@@ -493,12 +503,24 @@
     try { if (pg) pg.hidden = true; } catch (e1) {}
   }
   function hidePill() { if (pill) pill.hidden = true; }
+  /* v724 — 화면을 우리가(단추로) 닫을 때는 세워 둔 히스토리 한 칸도 함께 회수한다.
+     폰의 < 로 닫히는 중이면(nav 가 알려 준다) 그 칸은 이미 지나갔으므로 또 back() 하지 않는다. */
+  function dropMenuHist() {
+    if (!MENU_HIST) return;
+    MENU_HIST = 0;
+    if (window.rkMenuPopClosing) return;
+    try { history.back(); } catch (e) {}
+  }
+  window.rkMenuDropHist = dropMenuHist;
 
   /* ── ⑦ [▶ 바로 실행] ───────────────────────────────────────────────── */
+  /* v712 (사장님 지시 #106458·#106470) — 안내 화면에서 [바로 실행]으로 연 창을 뒤로가기로 닫으면
+     '대문'이 아니라 '방금 보던 그 안내 화면'으로 정확히 한 단계 돌아온다. */
   function runNow() {
     var it = ITEMS[CUR];
     if (!it) return false;
     curRun = it.run;
+    PENDING = 1;
     hideScreen();
     hidePill();
     /* 대문(380)·전체 메뉴(100)가 기능 창(118~320)을 가리지 않게 대문만 내린다 */
@@ -598,5 +620,13 @@
   window.rkMenuBack = backToMenu;
   window.rkMenuList = backToList;
   window.rkMenuGate = backToGate;
+  /* v712 — 실행 창을 뒤로가기로 닫았을 때 '그 안내 화면'으로 되돌리는 통로 */
+  window.rkMenuPending = function () { return !!PENDING; };
+  window.rkMenuReturn = function () {
+    if (!PENDING) return false;
+    PENDING = 0;
+    backToMenu();
+    return true;
+  };
   window.RK_MENU610 = ITEMS;
 })();

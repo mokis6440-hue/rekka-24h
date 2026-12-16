@@ -436,6 +436,13 @@ body.vs-split-on #rk-vs .vs-hero-q, body.vs-split-on #rk-vs .vs-q { right: 6px !
   opacity: 0;
 }
 #rk-intro.out .rki-burst { display: none; }
+/* v712 (사장님 제보 #106432) — 가운데 창(전문상담 등)이 떠 있을 때는 가운데를 덮지 않고
+   오른쪽 아래 [레키] 자리 위에서 작게 반짝이며 앉는다 */
+#rk-intro.rki-land .rki-lekki { width: 96px; max-width: 26vw; }
+#rk-intro.rki-land .rki-say {
+  font-size: 11px; padding: 3px 9px; white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(2, 40, 70, .18);
+}
 /* 안착한 [레키] 단추가 톡 튀어 오른다 */
 @keyframes rkFabLand {
   0% { transform: scale(.55); }

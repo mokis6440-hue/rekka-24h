@@ -1,0 +1,75 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v724 (사장님 지시 #106399) — 멀티방 채널 칸 좌우로 쓸어서 버리기 : 겉모양
+     · .rk-swiping  손가락을 따라 밀리는 동안(그림자로 '떠 있는' 느낌)
+     · 쓴 방향 쪽에 붉은 기운이 번져 '버려진다'는 것을 미리 보여 준다
+     · 머리줄은 세로 스크롤만 브라우저에 맡기고 가로는 우리가 받는다(touch-action)
+     · 대문 2×2 상황 카드의 <video>/<img> 는 손가락을 먹지 않게(안드로이드 동영상 메뉴 방지)
+   이모지 금지 — 그림문자 없이 도형만.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 멀티방 칸 머리줄 — 가로 손짓은 우리가, 세로는 브라우저가 ─────────── */
+#rk-vs.rk-lay-on #vs-wall > .vs-tv > .vs-tv-hd {
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* ── ② 밀리는 동안 ──────────────────────────────────────────────────────── */
+#vs-wall > .vs-tv.rk-swiping {
+  will-change: transform, opacity;
+  z-index: 24;
+  box-shadow: 0 10px 26px rgba(2, 20, 40, .34), 0 0 0 1.5px rgba(239, 68, 68, calc(var(--rk-sw, 0) * .85));
+}
+
+/* 쓴 방향 쪽에 붉은 기운 — '쓸어서 버리기'가 된다는 것을 미리 보여 준다 */
+#vs-wall > .vs-tv.rk-swiping::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 44%;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: calc(var(--rk-sw, 0) * .92);
+  transition: opacity .06s linear;
+}
+#vs-wall > .vs-tv.rk-swiping[data-rk-dir="r"]::after {
+  left: 0;
+  background: linear-gradient(90deg, rgba(239, 68, 68, .42), rgba(239, 68, 68, 0));
+}
+#vs-wall > .vs-tv.rk-swiping[data-rk-dir="l"]::after {
+  right: 0;
+  background: linear-gradient(270deg, rgba(239, 68, 68, .42), rgba(239, 68, 68, 0));
+}
+
+/* ── ③ 대문 2×2 상황 카드 — 영상·사진이 손가락을 먹지 않게 ─────────────── */
+#gt-pages .gt-ch video,
+#gt-pages .gt-ch img,
+#rk-gate .gt-ch video,
+#rk-gate .gt-ch img {
+  pointer-events: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* 카드 자체도 길게 누르기·오른쪽 단추 메뉴를 열지 않는다 */
+#gt-pages .gt-ch,
+#rk-gate .gt-ch {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #vs-wall > .vs-tv.rk-swiping { transition: none !important; }
+}
+
+/* ── ④ 대화방 머리줄 [피드백] 단추 (v724 · 사장님 지시 #106444·#106458) ──── */
+#rk-vs .vs-head .rk-fb-open724 {
+  flex: 0 0 auto;
+  width: 30px; height: 30px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+#rk-vs .vs-head .rk-fb-open724 svg { width: 17px; height: 17px; }
+#rk-vs .vs-head .rk-fb-open724:active { transform: scale(.94); }

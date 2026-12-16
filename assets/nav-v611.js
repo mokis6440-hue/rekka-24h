@@ -45,6 +45,8 @@
   function closeAdmin() { try { if (typeof window.closeAdminSheet === 'function') closeAdminSheet(); } catch (e) { hideSheet('admin-sheet'); } }
   function closeMenuScreen() {
     /* 안내 화면은 자기 [메뉴로] 단추가 정확히 처리한다(어디서 왔든 그 자리로) */
+    /* v724 — 폰의 < 로 닫히는 중임을 알려, 화면이 히스토리를 또 back() 하지 않게 */
+    try { window.rkMenuPopClosing = 1; setTimeout(function () { window.rkMenuPopClosing = 0; }, 420); } catch (ePc) {}
     var b = $('rkm-back');
     if (b) { b.click(); return true; }
     var m = $('rkm');
@@ -61,6 +63,16 @@
 
   /* 위(최근에 연 것) → 아래 순서 */
   var LAYERS = [
+    /* v724 — 레키 음성 대화방(멀티방)도 한 층으로: 뒤로가기 = 방 닫고 대문(확장 중이면 먼저 분할로) */
+    { sel: '#rk-vs:not([hidden])', close: function () {
+        try {
+          if (window.rkSplit && window.rkSplit.state) {
+            var st = window.rkSplit.state();
+            if (st && st.cell && window.rkSplit.back) { window.rkSplit.back(); return; }
+          }
+          if (window.rkVsEnd) window.rkVsEnd(); else hideSheet('rk-vs');
+        } catch (e) {}
+      } },
     /* v622 — 유튜브 전용 모니터를 가장 위층으로 */
     { sel: '#rkyo:not([hidden])', close: function () { try { if (window.rkYtClose) window.rkYtClose('back'); else hideSheet('rkyo', 'rk-yt-on'); } catch (e) { hideSheet('rkyo', 'rk-yt-on'); } } },
     { sel: '#rkr-sheet', close: closeReport },
@@ -113,6 +125,23 @@
     if (n === 0) armed = false;   /* 창 위에서는 앱이 쌓은 칸으로 충분하다 */
   }
 
+  /* v712 — 실행 창을 닫은 뒤 '그 안내 화면'으로 한 단계만 돌아가기 */
+  function wantMenuBack() {
+    try {
+      if (!window.rkMenuPending || !window.rkMenuReturn) return false;
+      if (!window.rkMenuPending()) return false;
+      var m = $('rkm');
+      return !(m && !m.hidden);          /* 안내 화면이 지금 안 보일 때만 되돌린다 */
+    } catch (e) { return false; }
+  }
+  function doMenuBack() {
+    restoring++;
+    setTimeout(function () {
+      try { window.rkMenuReturn(); } catch (e) {}
+      setTimeout(function () { restoring = Math.max(0, restoring - 1); }, 80);
+    }, 40);
+  }
+
   var pops = 0, suppressUntil = 0, restoring = 0;
   var DBG = {};
   window.addEventListener('popstate', function (ev) {
@@ -120,7 +149,18 @@
     armed = false;
     /* [메뉴로]·[대문으로]·[← 메뉴로]를 눌러 옮겨 다니는 중에는 앱이 스스로 부르는 back() 소음이
        함께 온다 — 그때는 화면을 건드리지 않는다 */
-    if (Date.now() < suppressUntil) { DBG.suppressed = (DBG.suppressed || 0) + 1; return; }
+    if (Date.now() < suppressUntil) {
+      DBG.suppressed = (DBG.suppressed || 0) + 1;
+      /* v724 — [바로 실행]을 누른 직후 곧바로 < 를 눌러도 한 단계씩 돌아가야 한다.
+         (그 창이 이미 닫혔고 그 창을 연 안내 화면이 있으면 곧바로 그 화면으로) */
+      if (wantMenuBack()) {
+        DBG.menuBackEarly = 1;
+        doMenuBack();
+        return;
+      }
+      /* 안내 화면(#rkm)이 떠 있으면 미루지 않는다 — 그 화면은 한 단계씩 확실히 닫는다 */
+      if (!anyOpen('#rkm')) return;
+    }
     var list = openLayers();
     DBG.entry = list.map(function (l) { return l.sel; });
     DBG.sheetHiddenAtPop = (function () { var e = document.getElementById('rkl-sheet'); return e ? e.hidden : 'none'; })();
@@ -128,6 +168,15 @@
       depth = 0;
       /* 앱의 옛 뒤로가기 처리가 기능 창을 먼저 닫았을 수 있다 —
          그때는 [메뉴로] 알약을 눌러 안내 화면으로 정확히 한 단계 돌아간다 */
+      /* v712 (사장님 지시 #106458·#106470) — 실행 창이 방금 닫혔고 그 창을 연 '안내 화면'이
+         있었다면, 대문이 아니라 그 안내 화면으로 정확히 한 단계 돌아온다. */
+      DBG.menuPending = !!(window.rkMenuPending && window.rkMenuPending());
+      if (wantMenuBack()) {
+        DBG.menuBack = 1;
+        doMenuBack();
+        setTimeout(arm, 260);
+        return;
+      }
       var pl = $('rkm-pill'), pml = $('rkm-p-menu');
       if (pl && !pl.hidden && pml) {
         DBG.restore = 1;
@@ -147,6 +196,13 @@
     /* 실행 창을 닫았으면 그 창을 열기 직전 화면(안내 화면)으로 돌아온다 —
        [메뉴로] 알약이 떠 있으면 그 단추를 눌러 정확히 같은 자리로 되돌린다 */
     if (top.sel !== '#rkm' && top.sel !== '#rk-apps') {
+      /* v712 — 안내 화면에서 [바로 실행]한 창이면 그 안내 화면 그대로 되돌린다 */
+      if (wantMenuBack()) {
+        DBG.menuBack = 1;
+        doMenuBack();
+        setTimeout(function () { syncDepth(); if (openLayers().length) arm(); }, 200);
+        return;
+      }
       var pill = $('rkm-pill'), pm = $('rkm-p-menu');
       DBG.back = { top: top.sel, pill: !!pill, pillHidden: pill ? pill.hidden : null, pm: !!pm };
       if (pill && !pill.hidden && pm) setTimeout(function () {
@@ -317,7 +373,8 @@
     }
     if (!restoring && (t.closest('#rkm-p-menu') || t.closest('#rkm-p-gate') || t.closest('#rkm-gate') ||
         t.closest('#rkm-back') || t.closest('#rka-back') || t.closest('#rkm-run'))) {
-      suppressUntil = Date.now() + 1500;
+      /* v724 — [바로 실행]은 열린 창이 곧 닫히므로 짧게만(곧바로 < 를 눌러도 한 단계씩) */
+      suppressUntil = Date.now() + (t.closest('#rkm-run') ? 700 : 1500);
     }
   }, true);
 

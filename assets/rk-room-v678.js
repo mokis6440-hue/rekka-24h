@@ -1021,18 +1021,17 @@
     try { if (window.rkVsAnnounce) window.rkVsAnnounce(msg); } catch (e2) {}
     try { if (window.rkVsSub) window.rkVsSub('[ai] ' + msg); } catch (e3) {}
     try { if (window.rkSpeakMark) window.rkSpeakMark(8000); } catch (e4) {}
-    /* 마지막 인사와 함께 피드백·개선 창을 띄우고 레이저로 강조한다 (#103845) */
+    /* v712 (사장님 지시 #106444·#106458) — 말을 마칠 때 피드백 창을 저절로 띄우지 않는다.
+       창은 사장님이 [피드백] 단추(대화방 머리줄 · 메뉴 20번 · 사용탭)를 눌렀을 때만 연다.
+       여기서는 '어디서 남길 수 있는지'만 조용히 비춰 준다. */
     setTimeout(function () {
       try { if (window.rkGateShow && (!vsRoom())) window.rkGateShow(); } catch (e5) {}
-      var ok = false;
-      try { ok = (window.openFeedback ? !!window.openFeedback(false) : false); } catch (e6) { ok = false; }
-      if (ok) { try { document.body.classList.add('rk-fb-over-gate'); } catch (e7) {} }
-      setTimeout(function () {
+      try {
         var sh = document.getElementById('rk-fb-sheet');
-        if (sh && !sh.hidden) { laserNode(sh, 7000); return; }
+        if (sh && !sh.hidden) { laserNode(sh, 4000); return; }
         var t = document.querySelector('#rk-gate .gt-ch[data-k="bill"]');
         if (t) { try { if (window.rkLaser675) window.rkLaser675.focus('bill'); } catch (e8) {} }
-      }, 460);
+      } catch (e9) {}
     }, 520);
     return true;
   }
