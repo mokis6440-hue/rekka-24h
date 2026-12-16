@@ -516,8 +516,7 @@
     } else {
       h += '<span class="rkmg-tx">' + linkify(m.text) + '</span>';
     }
-    h += '</div>';
-    h += '<span class="rkmg-tm">' + hhmm(m.ts) + '</span>';
+    h += '<i class="rkmg-tmi">' + hhmm(m.ts) + '</i></div>';
     h += reactChips(m);
     h += '</div>';
     return h;
