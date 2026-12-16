@@ -111,6 +111,12 @@ def main():
         pg.wait_for_timeout(1800)
         s = pg.evaluate(ST)
         check("R1 라디오 칸 열림(위 한 칸)", s.get("radioPane") and not s.get("radioHidden") and "radio" in s.get("vis", []), s)
+        # 칸 안쪽 UI 는 배치가 끝난 뒤 그려진다 — 5초까지 기다려 본다
+        for _ in range(10):
+            if len(s.get("chips", [])) >= 5:
+                break
+            pg.wait_for_timeout(500)
+            s = pg.evaluate(ST)
         check("R1b 라디오 칸 안에 테마 5개", len(s.get("chips", [])) >= 5, s.get("chips"))
         pg.screenshot(path=os.path.join(OUT, "r1_radio_open.png"))
 
