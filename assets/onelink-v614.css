@@ -306,6 +306,13 @@
 .vt-bub.me { align-self: flex-end; background: linear-gradient(160deg, #fff1f2, #ffe4e6); color: #9f1239; border: 1px solid #fecdd3; border-bottom-right-radius: 4px; }
 .vt-bub.ai { align-self: flex-start; background: linear-gradient(160deg, #eff6ff, #dbeafe); color: #1e3a8a; border: 1px solid #bfdbfe; border-bottom-left-radius: 4px; }
 .vt-bub .vt-who { display: block; font-size: 9px; font-weight: 900; opacity: .72; margin-bottom: 2px; }
+/* v620 — 분석 중(스피너) 말풍선 */
+.vt-bub.loading .vt-tx { opacity: .92; }
+.vt-spin { display: inline-block; width: 11px; height: 11px; margin: 0 6px 0 0; vertical-align: -1px;
+  border-radius: 50%; border: 2px solid rgba(37, 99, 235, .25); border-top-color: #2563eb;
+  animation: vtSpin .8s linear infinite; }
+@keyframes vtSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .vt-spin { animation-duration: 2.4s; } }
 .vt-wave { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 2px; height: 56px; padding: 0 8px; }
 .vt-wave i { flex: 1 1 0; max-width: 9px; border-radius: 3px; background: #93c5fd; height: 22%; transition: height .16s ease, background .2s ease; }
 .vt-wave i.on { animation: vtBar 1s infinite ease-in-out; }
@@ -314,11 +321,24 @@
 .vt-steps i { min-width: 0; flex: 1 1 0; text-align: center; font-style: normal; font-size: 9px; font-weight: 900; color: #64748b;
   background: #f1f5f9; border-radius: 7px; padding: 4px 2px; }
 .vt-steps i.on { background: #1d4ed8; color: #fff; }
-.vt-inp { flex: 0 0 auto; display: flex; gap: 5px; padding: 7px 9px calc(7px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #e2e8f0; background: #f8fbff; }
+.vt-inp { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 7px 9px calc(7px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #e2e8f0; background: #f8fbff; }
+/* v620 — [📷] 사진·영상 버튼: 입력참 옆 등근 버튼 하나(한 줄에 입력참·보내기와 같이 들어간다) */
+.vt-shotbtn { flex: 0 0 40px; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; cursor: pointer; color: #0369a1; box-sizing: border-box; position: relative;
+  background: #ffffff; border: 1.5px solid #bae6fd; box-shadow: 0 1px 4px rgba(2, 40, 70, .08);
+  transition: transform .12s ease, background-color .16s ease; }
+.vt-shotbtn:active { transform: scale(.94); background: #e0f2fe; }
+.vt-shotbtn input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
 .vt-inp input { flex: 1 1 auto; min-width: 0; width: 100%; font-family: inherit; font-size: 12px; font-weight: 800; padding: 9px 11px;
   border-radius: 999px; border: 1.5px solid #cbd5e1; background: #fff; color: #0f172a; }
 .vt-inp button { flex: 0 0 auto; font-family: inherit; font-size: 12px; font-weight: 900; padding: 9px 13px; border-radius: 999px;
   border: 0; background: linear-gradient(180deg, #38bdf8, #0369a1); color: #fff; cursor: pointer; }
+/* 사진을 보면 바로 할 일 — 말풍선 아래 초소형 버튼 */
+.vt-acts2 { flex: 0 0 auto; display: flex; gap: 5px; padding: 0 9px 6px; overflow-x: auto; }
+.vt-acts2[hidden] { display: none !important; }
+.vt-acts2 .vt-c2 { flex: 0 0 auto; font-family: inherit; font-size: 11px; font-weight: 900; color: #0369a1;
+  padding: 6px 10px; border-radius: 999px; border: 1.5px solid #7dd3fc; background: #f0f9ff; cursor: pointer; white-space: nowrap; }
+.vt-acts2 .vt-c2:active { background: #bae6fd; }
 
 /* 파장 색 자동 분리 — 고객(나) 말할 때 빨강·핑크 / 레키 답할 때 파랑 */
 #rk-vs[data-st="listen"] #vs-bars i,
@@ -347,25 +367,37 @@
   #rk-vs.vs-split .vs-ans, #rk-vs.vs-split .vs-heard, #rk-vs.vs-split .vs-camhint { display: none; }
 }
 @media (max-width: 899px) {
-  /* ══ v620 — 폰 2분할: 통화 상자 높이를 고정한다(채팅이 길어져도·레키가 말해도 안 변한다) ══════
-     이전에는 통화 상자가 flex:1 1 auto(내용만큼) 이고 자막 카드(#vs-ans)도 화면에 남아 있어서
-     레키가 답을 시작할 때마다 8~130px 씩 위 칸과 통화줄이 같이 커졌다 줄었다(사장님 제보 "채팅방 전체가 커지고 줄고").
-     → 통화 상자는 화면 높이에 대한 고정 비율, 안쪽 말풍선 칸만 스크롤. */
+  /* ══ v620 — 폰 2분할 = 영상통화 두 칸 ═══════════════════════════════════
+     위 = 레키 화면(독립 고정, 레키 항상 출현, 말할 때 레키만 커지고 파란 파장)
+     아래 = 고객 화면(빨강·핑크 파장 · 말풍선 · [📷] 글로 적기 [보내기])
+     가운데 = 슬림한 [4채널][홈][뒤로]
+     · 무대는 overflow:hidden + contain:layout paint 로 밖으로 새지 않고,
+       안쪽 레키만 transform 으로 움직인다 → 아래 칸이 1px도 밀리지 않는다.
+     · 통화 상자 높이는 화면 높이에 대한 고정값 — 대화가 길어져도 안 변한다. */
   #rk-vs.vs-split { padding-bottom: 0; overflow: hidden; }
   #rk-vs.vs-split > .vs-talk {
     position: relative; left: auto; right: auto; bottom: auto;
-    order: 40; flex: 0 0 clamp(196px, 34vh, 300px); height: clamp(196px, 34vh, 300px); min-height: 0;
+    order: 40; flex: 0 0 clamp(210px, 36vh, 300px); height: clamp(210px, 36vh, 300px); min-height: 0;
     display: flex; border-top: 1px solid #dbeafe; background: #fff;
     box-shadow: 0 -8px 18px rgba(15, 42, 84, .06); z-index: 4;
   }
   #rk-vs.vs-split > #rk-vs-nav { order: 30; }
-  /* 레키 무대: 남는 높이를 '고정'으로 받는다 — 안쪽 레키만 상태에 따라 움직인다 */
-  #rk-vs.vs-split > .vs-scroll { flex: 1 1 0%; min-height: 0; overflow: hidden; padding-bottom: 0; }
-  #rk-vs.vs-split .vs-mid { flex: 1 1 0%; min-height: 0; height: 100%; }
-  #rk-vs.vs-split #vs-wall { flex: 1 1 0%; min-height: 0; height: 100%; }
-  #rk-vs.vs-split #vs-wall .vs-tv, #rk-vs.vs-split #vs-wall .vs-tv-bd { min-height: 0; }
-  #rk-vs.vs-split .vs-hero { height: 100%; min-height: 0; margin: 2px 0 4px; }
-  #rk-vs.vs-split .vs-hero-img { height: 100%; }
+  /* ── 위: 레키 독립 고정 화면 ───────────────────────────────────────────
+     실제 DOM 사슬: #rk-vs > #vs-wall > #vs-tv-main > .vs-tv-bd > .vs-scroll > .vs-mid > .vs-hero
+     (v614 의 `> .vs-scroll` 선택자는 이 구조에서 맞지 않아 무시되고 있었다 — v620 정정) */
+  #rk-vs.vs-split > #vs-wall {
+    flex: 1 1 0%; min-height: 150px; height: auto; overflow: hidden;
+    contain: layout paint; isolation: isolate;
+  }
+  #rk-vs.vs-split > #vs-wall #vs-tv-main,
+  #rk-vs.vs-split > #vs-wall .vs-tv,
+  #rk-vs.vs-split > #vs-wall .vs-tv-bd { flex: 1 1 auto; min-height: 0; height: 100%; overflow: hidden; }
+  #rk-vs.vs-split > #vs-wall .vs-scroll { flex: 1 1 0%; min-height: 0; overflow: hidden; padding-bottom: 0; }
+  #rk-vs.vs-split > #vs-wall .vs-mid { flex: 1 1 0%; min-height: 0; height: auto; overflow: hidden; margin: 0; }
+  #rk-vs.vs-split > #vs-wall .vs-hero { flex: 1 1 0%; height: auto; min-height: 0; margin: 2px 0 4px; }
+  #rk-vs.vs-split > #vs-wall .vs-hero-in { height: 100%; }
+  #rk-vs.vs-split > #vs-wall .vs-hero-lekki { height: 100%; }
+  #rk-vs.vs-split > #vs-wall .vs-hero-img { height: 100%; max-height: 100%; width: auto; object-fit: contain; }
   #rk-vs.vs-split #vs-brand,
   #rk-vs.vs-split #vs-dots,
   #rk-vs.vs-split .vs-camhint,
@@ -374,18 +406,27 @@
   #rk-vs.vs-split .vs-ans,
   #rk-vs.vs-split .vs-heard,
   #rk-vs.vs-split #vs-hi,
+  #rk-vs.vs-split .vs-announce,
   #rk-vs.vs-split .vs-modes { display: none !important; }
   #rk-vs.vs-split .vs-eq { height: 66px; }
-  #rk-vs.vs-split .vt-wave { display: none; }
+  /* 아래 고객 화면의 파장 — 줄여서 한 줄 (고객 말=빨강·핑크 / 레키 답=파랑) */
+  #rk-vs.vs-split .vt-wave { display: flex; height: 26px; padding: 0 10px 2px; gap: 2px; }
+  #rk-vs.vs-split .vt-wave i { max-width: 7px; border-radius: 2px; }
   #rk-vs.vs-split .vt-body { min-height: 0; }
-  /* 키보드가 올라와 화면이 줄면(interactive-widget=resizes-content) 통화 상자가 먼저 자리를 지킨다 */
-  #rk-vs.vs-split > .vs-scroll { min-height: 74px; }
 }
 @media (max-width: 899px) and (max-height: 700px) {
-  #rk-vs.vs-split #vs-wall { min-height: 108px; }
   #rk-vs.vs-split .vs-eq { height: 54px; }
   /* 상태 문구는 통화 상자 머리줄(vt-head)에 같은 내용이 있다 — 짧은 화면에서만 접는다 */
   #rk-vs.vs-split #vs-status { display: none; }
+}
+/* 키보드가 올라와 화면이 줄면 — 위 레키 화면은 고정 높이로 자리를 지키고,
+   아래 고객 화면이 남는 높이를 받는다(레키가 사라지거나 겹치지 않게) */
+@media (max-width: 899px) and (max-height: 640px) {
+  #rk-vs.vs-split > #vs-wall { flex: 0 0 118px; height: 118px; min-height: 118px; }
+  #rk-vs.vs-split > .vs-talk { flex: 1 1 auto; height: auto; min-height: 0; }
+  #rk-vs.vs-split .vt-steps { display: none; }
+  #rk-vs.vs-split .vt-acts2 { display: none !important; }
+  #rk-vs.vs-split .vt-wave { height: 20px; }
 }
 
 /* ── 4분할(2×2) 모니터 — 확장해도 네 칸이 똑같은 크기로 화면을 꽉 채운다 ───── */

@@ -1482,10 +1482,18 @@
     talk.className = 'vs-talk';
     talk.innerHTML = ''
       + '<div class="vt-head"><i class="vt-dot"></i><b id="vt-state">통화 중</b><span class="vt-time" id="vt-time">0:00</span></div>'
-      + '<div class="vt-body" id="vt-body"><div class="vt-bub ai"><span class="vt-who">레키</span>말씀하시면 바로 대답해 드려요.</div></div>'
+      + '<div class="vt-body" id="vt-body"><div class="vt-bub ai"><span class="vt-who">레키</span><span class="vt-tx">말씀하시면 바로 대답해 드려요.</span></div></div>'
       + '<div class="vt-wave" id="vt-wave"></div>'
       + '<div class="vt-steps"><i id="vt-s1" class="on">1 말하기</i><i id="vt-s2">2 듣기</i><i id="vt-s3">3 확인</i></div>'
-      + '<form class="vt-inp" onsubmit="return rkVtSend(event)"><input id="vt-in" placeholder="글로 적어도 됩니다" autocomplete="off" aria-label="레키에게 글로 말하기"><button type="submit">보내기</button></form>';
+      + '<div class="vt-acts2" id="vt-acts2" hidden></div>'
+      + '<form class="vt-inp" onsubmit="return rkVtSend(event)">'
+      +   '<label class="vt-shotbtn" title="사진·영상으로 물어보기" aria-label="사진이나 짧은 영상으로 레키에게 물어보기">'
+      +     '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1.2-1.7h6.2L16 6h2.5A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><circle cx="12" cy="12.4" r="3.4"/></svg>'
+      +     '<input id="vt-file" type="file" accept="image/*,video/*" aria-label="사진 또는 영상 고르기">'
+      +   '</label>'
+      +   '<input id="vt-in" placeholder="글로 적어도 됩니다" autocomplete="off" aria-label="레키에게 글로 말하기">'
+      +   '<button type="submit">보내기</button>'
+      + '</form>';
     box.appendChild(talk);
     box.classList.add('vs-split');
     try { document.body.classList.add('vs-split-on'); } catch (eB) {}
@@ -1505,6 +1513,7 @@
     var msgs = [];            /* 확정된 말풍선 {who:'me'|'ai', tx} */
     var lastHeard = '';       /* 듣고 있는 내 말(확정 전) */
     var curAns = '';          /* 지금 레키 답변(한 글자씩 자라는 중) */
+    var busyIdx = -1;         /* 사진·영상 분석 중 말풍선 위치 */
     function cleanTx(t) {
       return String(t == null ? '' : t)
         .replace(/\u200b/g, '')
@@ -1557,8 +1566,10 @@
       } else {
         var html = '';
         for (var j = 0; j < out.length; j++) {
-          html += '<div class="vt-bub ' + (out[j].who === 'me' ? 'me' : 'ai') + '"><span class="vt-who">'
-            + (out[j].who === 'me' ? '나' : '레키') + '</span><span class="vt-tx">' + esc(out[j].tx) + '</span></div>';
+          html += '<div class="vt-bub ' + (out[j].who === 'me' ? 'me' : 'ai') + (out[j].spin ? ' loading' : '')
+            + '"><span class="vt-who">' + (out[j].who === 'me' ? '나' : '레키') + '</span>'
+            + (out[j].spin ? '<span class="vt-spin" aria-hidden="true"></span>' : '')
+            + '<span class="vt-tx">' + esc(out[j].tx) + '</span></div>';
         }
         body.innerHTML = html;
         near = true;
@@ -1598,6 +1609,62 @@
       flushAns();
       msgs.push({ who: 'me', tx: t });
       paint();
+    };
+    /* 사진·영상 분석 중 — 스피너가 붙은 말풍선을 띄우고 끝나면 같은 자리에서 답으로 바꾼다 */
+    window.rkVtBusy = function (t) {
+      if (busyIdx >= 0 && msgs[busyIdx]) { msgs[busyIdx].tx = t; paint(); return; }
+      flushAns();
+      msgs.push({ who: 'ai', tx: t || '사진 분석 중…', spin: true });
+      busyIdx = msgs.length - 1;
+      paint();
+      try { var b = $('vt-body'); if (b) b.scrollTop = b.scrollHeight; } catch (e) {}
+    };
+    window.rkVtBusyEnd = function (t) {
+      t = cleanTx(t || '');
+      if (busyIdx >= 0 && msgs[busyIdx]) {
+        if (t) msgs[busyIdx] = { who: 'ai', tx: t };
+        else msgs.splice(busyIdx, 1);
+        busyIdx = -1;
+        paint();
+        return;
+      }
+      if (t) window.rkVtPushAi(t);
+    };
+    /* 레키가 보내는 말(사진 판독 결과·안내 등)도 같은 기록에 쌓는다 */
+    window.rkVtPushAi = function (t) {
+      t = cleanTx(t);
+      if (!t) return;
+      flushAns();
+      msgs.push({ who: 'ai', tx: t });
+      paint();
+    };
+    /* 답변에 이어 바로 할 일 — 같은 대화로 이어서 물어본다 */
+    window.rkVtActions = function (res) {
+      var box = $('vt-acts2');
+      if (!box) return;
+      var all = [String((res && res.summary) || '') , String((res && res.notes) || '')].join(' ');
+      var chips = [];
+      if (/(요금|견적|비용|얼마|거리)/.test(all) || true) chips.push(['요금·견적 계산', '이 차량 견인 요금과 견적을 계산해 줘']);
+      if (/(사업자|등록증|상호|법인)/.test(all)) chips.push(['사업자 자동등록', '이 사업자등록증으로 사업자 등록 도와줘']);
+      if (/(보험|사고|청구|과실)/.test(all)) chips.push(['보험·사고 접수', '이 사고 건 보험 접수와 청구 도와줘']);
+      if (/(부품|번역|외국|영어|중국|베트남)/.test(all)) chips.push(['부품·번역', '이 부품 이름을 번역해 줘']);
+      if (!chips.length) chips.push(['출동 접수', '지금 위치로 출동 접수해 줘']);
+      chips = chips.slice(0, 3);
+      var html = '';
+      for (var i = 0; i < chips.length; i++) {
+        html += '<button type="button" class="vt-c2" data-q="' + esc(chips[i][1]) + '">' + esc(chips[i][0]) + '</button>';
+      }
+      box.innerHTML = html;
+      box.hidden = false;
+      var bs = box.querySelectorAll('button');
+      for (var k = 0; k < bs.length; k++) {
+        bs[k].onclick = function () {
+          var q = this.getAttribute('data-q') || '';
+          box.hidden = true;
+          if (typeof window.rkVtPushMe === 'function') window.rkVtPushMe(q);
+          if (typeof window.respond === 'function') { try { window.respond(q); } catch (e) {} }
+        };
+      }
     };
     function paintState() {
       var st = box.getAttribute('data-st') || 'idle';
@@ -1644,6 +1711,124 @@
     else if (typeof window.rkAiAsk === 'function') { try { window.rkAiAsk(v); } catch (e2) {} }
     return false;
   };
+
+  /* ══════════════════════════════════════════════════════════════════════
+     v620 — 하단 고객 화면의 [📷] — 사진·짧은 영상을 올리면 레키가 바로 보고 답한다
+       · 사진: 그대로 / 영상: 가운데 즐거운 프레임 한 장을 뽑아 쓴다
+       · /api/vision 으로 보내 해석 → 말풍선 + 음성 → 바로 할 일(격적·요금·번역·사고) 버튼
+     ══════════════════════════════════════════════════════════════════════ */
+  var RK_VISION = 'https://rekka-ai-proxy.mokis6440.workers.dev/api/vision';
+  var RK_SHOT_PROMPT = '이 사진은 고객이 렉카·긴급출동 상담 중에 보낸 현장 사진(또는 짧은 영상의 한 장면)이다. '
+    + '차종·톤수·특장, 고장·사고 부위, 적재물, 견인·구난에 필요한 작업과 위험 요소를 짚고, '
+    + '요금·보험·출동에 필요한 답을 한국어로 간결하게 정리해 줘. 확실하지 않은 것은 추측하지 말고 물어봐 줘.';
+
+  function shotResize(img, max) {
+    try {
+      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      if (!w || !h) return null;
+      var k = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement('canvas');
+      c.width = Math.round(w * k); c.height = Math.round(h * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.82);
+    } catch (e) { return null; }
+  }
+
+  function shotFromVideo(url, cb) {
+    var v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+    var done = false;
+    function finish() {
+      if (done) return; done = true;
+      var out = null;
+      try { out = shotResize(v, 1024); } catch (e) { out = null; }
+      try { URL.revokeObjectURL(url); } catch (e2) {}
+      cb(out);
+    }
+    v.addEventListener('loadeddata', function () {
+      try { v.currentTime = Math.min(1.0, (v.duration || 2) / 3); } catch (e) {}
+    });
+    v.addEventListener('seeked', function () { setTimeout(finish, 60); });
+    v.addEventListener('error', finish);
+    setTimeout(finish, 4000);   /* 영상이 늦으면 있는 그대로 한 장 */
+    try { v.load(); } catch (e) {}
+  }
+
+  function shotAnswer(res) {
+    res = res || {};
+    var lines = [];
+    var head = String(res.summary || res.notes || '').trim();
+    if (head) lines.push(head);
+    var car = String(res.carType || '').trim();
+    var tier = parseInt(res.tier, 10) || 0;
+    if (car) lines.push('차종: ' + car + (tier >= 1 && tier <= 5 ? ' (' + tier + '구간)' : '') + (res.specialEquip ? ' · 특장' : ''));
+    var dmg = [].concat(res.damaged_parts || [], res.underParts || []).filter(Boolean).join(', ');
+    if (dmg) lines.push('부위: ' + dmg);
+    var notes = String(res.workDetail || res.undercarDetail || '').trim();
+    if (notes && notes !== head) lines.push(notes);
+    if (!lines.length) lines.push('사진을 받았습니다. 차량 전체와 고장 부위가 잘 보이게 한 번 더 찍어 주시면 바로 판독할게요.');
+    return lines.join('\n');
+  }
+
+  function shotAnalyze(dataUrl, name) {
+    var body = $('vt-body');
+    var isVid = (name || '').indexOf('영상') >= 0;
+    var busyTx = isVid ? '영상 분석 중… (한 장면을 골라 보고 있어요)' : '사진 분석 중… (레키가 사진을 보고 있어요)';
+    if (typeof window.rkVtPushMe === 'function') window.rkVtPushMe('[' + (isVid ? '영상' : '사진') + '] ' + (name || '현장 사진') + '을 보냈습니다');
+    if (typeof window.rkVtBusy === 'function') window.rkVtBusy(busyTx);
+    if (body) body.scrollTop = body.scrollHeight;
+    fetch(RK_VISION, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+      body: JSON.stringify({ image: dataUrl, prompt: RK_SHOT_PROMPT })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok || !j.result) throw new Error('vision');
+      var txt = shotAnswer(j.result);
+      if (typeof window.rkVtBusyEnd === 'function') window.rkVtBusyEnd(txt);
+      try { if (typeof window.rkSpeakLang === 'function') window.rkSpeakLang(txt.replace(/\n/g, '. '), 'ko-KR'); } catch (eS) {}
+      try { if (typeof window.rkVtActions === 'function') window.rkVtActions(j.result); } catch (eA) {}
+    })['catch'](function () {
+      var msg = '올린 사진을 읽지 못했어요. 밝은 곳에서 차량 전체와 문제 부위가 잘 보이게 다시 한 번 찍어 주세요.';
+      if (typeof window.rkVtBusyEnd === 'function') window.rkVtBusyEnd(msg);
+      try { if (typeof window.rkSpeakLang === 'function') window.rkSpeakLang(msg, 'ko-KR'); } catch (e2) {}
+    });
+  }
+
+  window.rkVtOnFile = function (inp) {
+    try {
+      var f = inp && inp.files && inp.files[0];
+      if (!f) return;
+      var name = (f.type || '').indexOf('video') === 0 ? '영상' : '사진';
+      if ((f.type || '').indexOf('video') === 0) {
+        shotFromVideo(URL.createObjectURL(f), function (url) {
+          if (url) shotAnalyze(url, name);
+          else shotAnalyze('', name);
+        });
+      } else {
+        var fr = new FileReader();
+        fr.onload = function () {
+          var img = new Image();
+          img.onload = function () { shotAnalyze(shotResize(img, 1280) || String(fr.result || ''), name); };
+          img.onerror = function () { shotAnalyze(String(fr.result || ''), name); };
+          img.src = String(fr.result || '');
+        };
+        fr.readAsDataURL(f);
+      }
+      inp.value = '';
+    } catch (e) {}
+  };
+
+  /* 처음 한 번: 📷 버튼에 파일 선택을 묶고, 고른 파일을 바로 분석으로 넘긴다 */
+  (function bindCam() {
+    var tries = 0;
+    var t = setInterval(function () {
+      var inp = $('vt-file');
+      if (inp) {
+        clearInterval(t);
+        inp.addEventListener('change', function () { try { window.rkVtOnFile(inp); } catch (e) {} });
+      }
+      if (++tries > 40) clearInterval(t);
+    }, 250);
+  })();
 
   /* ══════════════════════════════════════════════════════════════════════
      ⑦ 모든 화면 공통 [🎤 레키] — 어느 메뉴에서든 화면을 나가지 않고 말로
