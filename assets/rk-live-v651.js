@@ -21,8 +21,8 @@
   'use strict';
 
   var ART_W = 512, ART_H = 380;
-  var BODY = 'assets/rekki-3d-body.png?v=650b';     /* 손(앞바퀴)을 떼어 낸 몸 — 팔은 우리가 그린다 */
-  var HAND = 'assets/rekki-hand.png?v=650b';        /* 떼어 낸 앞바퀴 손(그림과 같은 재질) */
+  var BODY = 'assets/rekki-3d-body.png?v=651';     /* 손(앞바퀴)을 떼어 낸 몸 — 팔은 우리가 그린다 */
+  var HAND = 'assets/rekki-hand.png?v=651';        /* 떼어 낸 앞바퀴 손(그림과 같은 재질) */
 
   /* ── 관절 치수(그림 원본 512×380 좌표) ──────────────────────────────────
      왼팔 = 화면 앞쪽(가까운) 팔 — 인사·눈닦기·설명을 도맡는다.
@@ -31,6 +31,15 @@
     l: { x: 132, y: 207, l1: 64, l2: 54, w1: 31, w2: 26, hd: 80, dir: 1, z: 11 },
     r: { x: 501, y: 226, l1: 58, l2: 54, w1: 22, w2: 19, hd: 72, dir: -1, z: -9 }
   };
+
+  /* ── 비 올 때 차체에 맺히는 물방울 자리(그림 원본 512×380 기준 %) ─────────
+     보닛·앞펜더·운전석 옆·범퍼·앞바퀴 — 곡면을 따라 흐르는 자리만 고른다. */
+  var DROP_AT = [
+    [27, 52, 9], [34, 56, 7], [41, 50, 10], [48, 55, 7], [55, 49, 9], [62, 55, 7], [69, 59, 6],
+    [16, 61, 8], [22, 67, 7], [17, 72, 6],
+    [64, 43, 6], [71, 49, 7], [76, 42, 6],
+    [25, 57, 6], [52, 60, 6], [28, 76, 7], [35, 80, 6], [44, 58, 5]
+  ];
 
   /* ── 쉬는 자세(그림 원래 자리) ───────────────────────────────────────── */
   var REST = { handL: [58, 128], hwL: 0, handR: [462, 300], hwR: 0, lean: 0, yaw: 0, pitch: 0, lift: 0 };
@@ -143,6 +152,28 @@
       this.tilt.appendChild(this.lit);
     }
 
+    /* 비 물방울 레이어 */
+    if (!this.drops) {
+      var dl = this.tilt.querySelector(':scope > .rkl-drops');
+      if (!dl) {
+        dl = document.createElement('div');
+        dl.className = 'rkl-drops';
+        dl.setAttribute('aria-hidden', 'true');
+        DROP_AT.forEach(function (d, i) {
+          var e = document.createElement('i');
+          e.className = 'rkd';
+          e.style.setProperty('--x', d[0] + '%');
+          e.style.setProperty('--y', d[1] + '%');
+          e.style.setProperty('--s', d[2]);
+          e.style.setProperty('--d', (i * 0.34).toFixed(2) + 's');
+          e.style.setProperty('--t', (5.4 + (i % 6) * 0.85).toFixed(2) + 's');
+          dl.appendChild(e);
+        });
+        this.tilt.appendChild(dl);
+      }
+      this.drops = dl;
+    }
+
     this.ok = true;
     this.resize();
     if (E.stages.indexOf(this) < 0) E.stages.push(this);
@@ -161,6 +192,13 @@
     }
     /* 아주 작은 무대에서는 먼팔을 접어 잡음이 안 보이게 */
     if (this.arms.r) this.arms.r.root.setAttribute('data-off', w < 96 ? '1' : '0');
+    /* 물방울 크기 — 무대가 작으면 함께 작아진다 */
+    if (this.drops) {
+      var kids = this.drops.children;
+      for (var q = 0; q < kids.length && q < DROP_AT.length; q++) {
+        kids[q].style.setProperty('--s', (DROP_AT[q][2] * this.u * 1.7).toFixed(2));
+      }
+    }
     /* 원근 거리도 무대 크기에 맞춘다(작게 그려질수록 가까이서 본 느낌) */
     var pe = this.tilt.parentElement;
     if (pe) {
@@ -274,6 +312,21 @@
       return { handL: [96 + Math.sin(t * 1.1) * 3, 150 + Math.sin(t * 1.7) * 2], hwL: -12, lean: 3, yaw: 5 + Math.sin(t * .9) * 3 };
     },
 
+    /* 강아지처럼 부르르 — 몸통·고개를 좌우로 빠르게 떨며 물방울을 튕겨 낸다 */
+    shake: function (t, p) {
+      var env = Math.max(0, 1 - p * 1.08);          /* 점점 잦아든다(강아지 털기와 같게) */
+      var s = Math.sin(t * Math.PI * 2 * 9.2);
+      var q = Math.sin(t * Math.PI * 2 * 18.4);
+      return {
+        lean: s * 8.5 * env,
+        yaw: -s * 5.5 * env,
+        pitch: q * 1.8 * env,
+        lift: -Math.abs(s) * 2.8 * env,
+        handL: [66 + s * 11, 150 - Math.abs(s) * 7], hwL: s * 26,
+        lamp: .14, pop: 1.02
+      };
+    },
+
     /* 혼자놀기 — 두리번두리번 + 작은 콧노래 손짓 */
     play: function (t) {
       var y = Math.sin(t * 1.3);
@@ -292,7 +345,7 @@
     }
   };
 
-  var PRIO = { rest: 0, play: 1, listen: 2, think: 2, explain: 3, thumbs: 3, wave: 4, scarf: 4, breath: 4, fan: 4, wipe: 5, flip: 6, handstand: 6, alert: 9 };
+  var PRIO = { rest: 0, play: 1, listen: 2, think: 2, explain: 3, thumbs: 3, wave: 4, scarf: 4, breath: 4, fan: 4, wipe: 5, shake: 6, flip: 6, handstand: 6, alert: 9 };
   var RM = false;
   try { RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (eRM) {}
 
@@ -320,7 +373,7 @@
     hand: { l: REST.handL.slice(), r: REST.handR.slice() },
     hw: { l: 0, r: 0 },
     body: { yaw: 0, pitch: 0, lean: 0, lift: 0, spin: 0, pop: 1 },
-    lamp: 0, lampRed: 0, lit: 0, lampT: 0,
+    lamp: 0, lampRed: 0, lit: 0, lampT: 0, wet: 0, nextShake: 0, burstN: 0,
     ptr: { x: .5, y: .5, on: false, at: 0 },
     lastAct: 0, nextPlay: 0, nextWx: 0, raf: 0, lastT: 0, tick: 0,
     st: '', text: '', wx: '', temp: null, mountedVs: false, mountedGate: false
@@ -425,6 +478,20 @@
       tgt.handL = [tgt.handL[0] + px * 8, tgt.handL[1] + py * 6];
     }
 
+    /* 비 — 차체에 물방울이 맺혀 차오르면 강아지처럼 부르르 털어 낸다 */
+    if (E.wx === 'rain') {
+      E.wet = Math.min(1, E.wet + dt / 8.5);
+      if (E.wet >= 1 && now > E.nextShake && (PRIO[g.name] || 0) < 6) {
+        if (play('shake', 1300)) {
+          burst(now);
+          E.wet = 0;
+          E.nextShake = now + 11000 + Math.random() * 6000;
+        }
+      }
+    } else {
+      E.wet = Math.max(0, E.wet - dt / 3.5);
+    }
+
     /* 날씨 — 비·눈·추위·더위는 저절로 반복 */
     var wx = E.wx, tp = E.temp;
     if (now > E.nextWx && (PRIO[g.name] || 0) < 5) {
@@ -474,6 +541,44 @@
     E.raf = requestAnimationFrame(frame);
   }
 
+  /* ── 부르르 털 때 사방으로 튀는 물방울 ─────────────────────────────────── */
+  function burst(now) {
+    var st = E.vsStage && E.vsStage.ok ? E.vsStage : (E.gtStage && E.gtStage.ok ? E.gtStage : null);
+    if (!st || !st.tilt) return;
+    var layer = st.tilt.querySelector(':scope > .rkl-burst');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.className = 'rkl-burst';
+      layer.setAttribute('aria-hidden', 'true');
+      layer.style.cssText = 'position:absolute;inset:0;z-index:8;pointer-events:none';
+      st.tilt.appendChild(layer);
+    }
+    var u = st.u || 1;
+    for (var i = 0; i < 22; i++) {
+      var a = (-160 + Math.random() * 140) * Math.PI / 180;   /* 위·옆으로 (아래는 중력이 잡는다) */
+      var r = (34 + Math.random() * 52) * u;
+      var e = document.createElement('i');
+      e.className = 'rkb';
+      e.style.setProperty('--x', (26 + Math.random() * 50) + '%');
+      e.style.setProperty('--y', (36 + Math.random() * 40) + '%');
+      e.style.setProperty('--s', ((6 + Math.random() * 8) * u * 1.7).toFixed(2));
+      e.style.setProperty('--dx', Math.round(Math.cos(a) * r) + 'px');
+      e.style.setProperty('--dy', Math.round(Math.sin(a) * r) + 'px');
+      e.style.setProperty('--t', (0.85 + Math.random() * 0.55).toFixed(2) + 's');
+      e.style.setProperty('--d', (Math.random() * 0.12).toFixed(2) + 's');
+      layer.appendChild(e);
+      (function (el) { setTimeout(function () { try { el.remove(); } catch (x) {} }, 1900); })(e);
+    }
+  }
+
+  /* 레키를 톡 누르면(비 올 때) 부르르 털기 */
+  function tapShake(ev) {
+    if (E.wx !== 'rain') return;
+    var t = ev && ev.target;
+    if (t && t.closest && (t.closest('button') || t.closest('a'))) return;
+    shakeNow();
+  }
+
   /* ── 무대 하나를 그린다 ─────────────────────────────────────────────── */
   function draw(s, on) {
     if (!s || !s.ok || !s.tilt) return;
@@ -490,6 +595,12 @@
            + ' rotateZ(' + (B.lean + B.spin).toFixed(2) + 'deg)'
            + (Math.abs(B.pop - 1) > .002 ? ' scale(' + B.pop.toFixed(3) + ')' : '');
     if (s.tilt.style.transform !== tf) s.tilt.style.transform = tf;
+
+    /* 비 물방울 — 물기가 차오른 만큼 보인다 */
+    if (s.drops) {
+      var shown = E.wet > 0.14;
+      if (s.drops.classList.contains('on') !== shown) s.drops.classList.toggle('on', shown);
+    }
 
     /* 경광등·전조등 */
     if (s.lamp) {
@@ -714,6 +825,12 @@
     }, 260);
     setInterval(function () { E.temp = tempNow(); E.wx = wxNow(); }, 4000);
 
+    try {
+      var hero = document.getElementById('vs-hero');
+      if (hero) hero.addEventListener('click', tapShake);
+      var grk = document.querySelector('#rk-gate .gt-rk');
+      if (grk) grk.addEventListener('click', tapShake);
+    } catch (eTap) {}
     try { window.addEventListener('pointermove', pointer, { passive: true }); } catch (e0) {}
     try { window.addEventListener('touchmove', function (e) { if (e.touches && e.touches[0]) pointer(e.touches[0]); }, { passive: true }); } catch (e1) {}
     try { window.addEventListener('touchstart', function (e) { if (e.touches && e.touches[0]) pointer(e.touches[0]); }, { passive: true }); } catch (e2) {}
@@ -726,8 +843,19 @@
   }
 
   /* 바깥에 내주는 손잡이(검증·다른 창에서 부르기) */
+  /* 부르르 털기 한 번(자동·터치·검증 공통) */
+  function shakeNow() {
+    var now = performance.now ? performance.now() : Date.now();
+    play('shake', 1300, true);
+    burst(now);
+    E.wet = 0;
+    E.nextShake = now + 10000;
+    return true;
+  }
+
   window.rkLive = {
     note: note,
+    shake: shakeNow,
     play: function (n, ms) { return play(n, ms, true); },
     refresh: mountAll,
     state: function () { return { st: E.st, wx: E.wx, temp: E.temp, gest: E.gest.name, handL: E.hand.l, body: E.body, u: E.vsStage ? E.vsStage.u : 0 }; },

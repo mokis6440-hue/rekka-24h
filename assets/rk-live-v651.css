@@ -162,3 +162,88 @@
   /* 움직임을 줄여 달라는 기기에서는 기울기·관절 흔들림을 멈춘다(그림은 그대로) */
   #rk-vs .vs-face, #rk-gate .rkl-gt { transform: none !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v650d — 비 올 때 차체에 맺히는 «입체 유리 물방울» + 강아지처럼 부르르 털기
+     사장님 지시(2026-12-16): "차에 레키한테 하얗게 물방울 묻어 있는 거를 더 입체감 있게",
+                              "우리 강아지들 비 맞으면 막 털잖아. 그런 모습도 좀 제스처가 있어야"
+     · 예전(radial-gradient 흰 점 10개)은 흐릿한 흰 덩어리라 눈 내리는 것처럼 보였다.
+     · 지금: 물방울 하나하나가 «유리알» — ① 왼쪽 위 선명한 흰 반사 하이라이트
+       ② 가장자리의 밝은 굴절 테 ③ 아래쪽 짙은 맺힘 그림자 ④ 물방울 속 비친 차체 색.
+       차체 곡면을 따라 조금씩 흘러내리고, 바닥에 닿기 전에 작아지며 사라진다.
+   ══════════════════════════════════════════════════════════════════════════ */
+#rk-vs .vs-body-wet { display: none !important; }   /* 옛 흐릿한 흰 점은 끈다(새 물방울로 대체) */
+
+.rkl-drops { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .45s ease; }
+.rkl-drops.on { opacity: 1; }
+
+/* 물방울 하나 — 유리알 */
+.rkd {
+  position: absolute; left: var(--x); top: var(--y);
+  width: calc(var(--s) * 1px); height: calc(var(--s) * 1.1px);
+  border-radius: 50% 50% 54% 54% / 46% 46% 62% 62%;
+  transform: translate(-50%, -50%) scale(.4);
+  opacity: 0;
+  background:
+    radial-gradient(circle at 36% 27%,
+      rgba(255,255,255,.88) 0 7%,
+      rgba(232,248,255,.42) 17%,
+      rgba(170,215,250,.16) 34%,
+      rgba(90,170,235,.10) 55%,
+      rgba(30,110,185,.22) 82%,
+      rgba(8,60,120,.42) 100%);
+  box-shadow:
+    inset 0 0 0 .5px rgba(235,250,255,.72),
+    inset .4px .9px 1.6px rgba(255,255,255,.75),
+    inset 0 -1.5px 2.4px rgba(3,48,96,.58),
+    inset -1.2px -1px 2px rgba(60,140,215,.32),
+    0 1.2px 1.8px rgba(2,34,70,.42),
+    0 0 2.5px rgba(140,210,255,.28);
+  animation: rkdDrip var(--t) cubic-bezier(.45,.05,.55,.95) var(--d) infinite;
+  will-change: transform, opacity;
+}
+/* 왼쪽 위 선명한 반사(유리의 그 빛) */
+.rkd::after {
+  content: ''; position: absolute; left: 22%; top: 12%; width: 27%; height: 22%;
+  border-radius: 50% 50% 60% 40% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 40% 38%, #ffffff 0 62%, rgba(255,255,255,.65) 78%, rgba(255,255,255,0) 100%);
+  filter: blur(.1px);
+}
+/* 아래쪽 짙은 맺힘(물이 렌즈처럼 빛을 모으는 자리) */
+.rkd::before {
+  content: ''; position: absolute; left: 13%; bottom: 6%; width: 74%; height: 30%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 55%, rgba(2,58,110,.55) 0%, rgba(2,58,110,.22) 55%, rgba(2,58,110,0) 78%);
+}
+@keyframes rkdDrip {
+  0%   { transform: translate(-50%, -50%) scale(.35); opacity: 0; }
+  8%   { transform: translate(-50%, -50%) scale(1); opacity: .96; }
+  18%  { transform: translate(-50%, calc(-50% + .6px)) scale(1.04, .97); }
+  52%  { transform: translate(-50%, calc(-50% + 4.5px)) scale(.98, 1.14); opacity: 1; }
+  74%  { transform: translate(-50%, calc(-50% + 9px)) scale(.9, 1.2); opacity: .95; }
+  90%  { transform: translate(-50%, calc(-50% + 13px)) scale(.66, .8); opacity: .5; }
+  100% { transform: translate(-50%, calc(-50% + 15px)) scale(.4); opacity: 0; }
+}
+
+/* 부르르 털 때 사방으로 튀는 물방울 */
+.rkb {
+  position: absolute; left: var(--x); top: var(--y);
+  width: calc(var(--s) * 1px); height: calc(var(--s) * 1px);
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0 22%, rgba(214,240,255,.9) 46%, rgba(96,180,235,.55) 76%, rgba(40,140,210,.18) 100%);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.7);
+  animation: rkBurst var(--t) cubic-bezier(.18,.62,.32,1) var(--d) forwards;
+  will-change: transform, opacity;
+}
+@keyframes rkBurst {
+  0%   { transform: translate(-50%, -50%) scale(.35); opacity: 0; }
+  10%  { transform: translate(calc(-50% + var(--dx) * .18), calc(-50% + var(--dy) * .18 - 5px)) scale(1.05); opacity: 1; }
+  55%  { opacity: .95; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 18px)) scale(.42); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rkd, .rkb { animation: none !important; }
+  .rkd { opacity: .85; transform: translate(-50%, -50%) scale(1); }
+}
