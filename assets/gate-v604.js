@@ -1298,13 +1298,7 @@
         try { firstTouch(); } catch (e0) {}
         var btns = chstrip.querySelectorAll('.gt-chb');
         for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i] === b);
-        /* 유튜브 · 라디오는 TV 판(#rk-tv611) 안의 별도 판(rktx-panel)으로 연다 — 먼저 모니터를 켜 둔다 */
-        if (k === 'yt' || k === 'radio') {
-          call(function () { return window.rkTV611 && window.rkTV611.open('promo'); });
-          call(function () { return window.rkTvxOpen && window.rkTvxOpen(k === 'radio' ? 'radio' : 'yt'); });
-          return;
-        }
-        call(function () { return window.rkTvxClose && window.rkTvxClose(); });
+        /* v621 — 8개 채널 모두 TV 판(#rk-tv611)의 play() 하나로 넘긴다(유튜브·라디오는 그 안에서 tv-extra 판으로 연결) */
         call(function () { return window.rkTV611 && window.rkTV611.open(k); });
       });
     }

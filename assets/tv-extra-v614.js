@@ -27,9 +27,32 @@
       url: 'https://kpop.onlyhit.us/play' }
   ];
 
-  var S = { panel: null, kind: '', frame: null, audio: null, results: [], theme: '', busy: false };
+  var S = { panel: null, kind: '', frame: null, audio: null, results: [], theme: '', busy: false,
+    mode: '', cur: -1, themeVidIx: 0, fmIx: 0 };
 
   function $(id) { return document.getElementById(id); }
+  /* v621 — 유튜브 IFrame API(postMessage)로 재생/일시정지·음량·다음 영상을 다룰 수 있게 enablejsapi 를 켠다 */
+  function oq() {
+    var o = '';
+    try { if (location.origin && location.origin !== 'null') o = '&origin=' + encodeURIComponent(location.origin); } catch (e) {}
+    return o;
+  }
+  function ytSrc(idOrList, isList, autoplay) {
+    var q = 'rel=0&modestbranding=1&enablejsapi=1' + oq() + (autoplay ? '&autoplay=1' : '');
+    return isList
+      ? 'https://www.youtube-nocookie.com/embed/videoseries?list=' + encodeURIComponent(idOrList) + '&' + q
+      : 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(idOrList) + '?' + q;
+  }
+  function ytFrameHtml(src, title) {
+    return '<iframe src="' + esc(src) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="' + esc(title || '유튜브') + '"></iframe>';
+  }
+  function ytSend(f, func, args) {
+    if (!f || !f.contentWindow) return false;
+    try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*'); } catch (e) { return false; }
+    try { if (window.rkTVRemote && window.rkTVRemote.note) window.rkTVRemote.note(func); } catch (e2) {}
+    return true;
+  }
+  function notifyRemote() { try { if (window.rkTVRemote && window.rkTVRemote.sync) window.rkTVRemote.sync(); } catch (eR) {} }
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -128,20 +151,29 @@
     if (ttl) ttl.textContent = S.kind === 'radio' ? '라디오' : '유튜브';
     if (sub) sub.textContent = S.kind === 'radio' ? '세대·분위기별 5채널 + FM' : '공식 채널 · 일반 검색';
     chips();
-    if (S.kind === 'radio') { window.rkTvxTheme(S.theme || 'trot'); }
+    if (S.kind === 'radio') {
+      var th = S.theme || 'trot';
+      if (th === 'fm') {
+        window.rkTvxTheme('fm');
+        if ((window.RK_RAD_STATIONS || []).length) window.rkTvxRadio(Math.min(S.fmIx || 0, (window.RK_RAD_STATIONS || []).length - 1));
+      } else { window.rkTvxTheme(th); }
+    }
     else { window.rkTvxYTChannel(); }
     try { var v = $('rkt-v'); if (v) v.pause(); } catch (e) {}
+    notifyRemote();
     return true;
   };
   window.rkTvxClose = function () {
     if (S.panel) { S.panel.hidden = true; S.panel.classList.remove('on'); }
     frame('');
     try { if (S.audio) { S.audio.pause(); S.audio = null; } } catch (e) {}
+    S.mode = ''; S.cur = -1;
     return true;
   };
 
   window.rkTvxYTChannel = function () {
-    frame('<iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=' + UPLOADS + '&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="렉카연대 공식 유튜브 채널"></iframe>');
+    S.mode = 'channel'; S.cur = -1;
+    frame(ytFrameHtml(ytSrc(UPLOADS, true, true), '렉카연대 공식 유튜브 채널'));
     var g = $('rktx-grid'); if (g) g.innerHTML = '';
     var n = $('rktx-note');
     if (n) n.innerHTML = '공식 채널 <b>렉카연대 (전국네트워크)</b> 업로드 영상이 이 모니터에서 바로 재생됩니다. '
@@ -166,6 +198,7 @@
         var items = (j && j.items) || [];
         if (!items.length) { if (n) n.textContent = '검색 결과가 없습니다 — 다른 말로 찾아보세요.'; return; }
         S.results = items;
+        S.mode = 'search'; S.cur = -1;
         var g = $('rktx-grid');
         if (g) {
           g.innerHTML = items.map(function (it, i) {
@@ -175,6 +208,7 @@
           }).join('');
         }
         if (n) n.textContent = '“' + q + '” 결과 ' + items.length + '개 — 누르면 이 모니터에서 바로 재생합니다.';
+        notifyRemote();
       })
       .catch(function () { S.busy = false; if (n) n.textContent = '검색을 불러오지 못했습니다 — 잠시 뒤 다시 눌러 주세요.'; });
   };
@@ -188,9 +222,11 @@
       if (n0) n0.textContent = '이 영상은 올린 사람이 다른 곳에서 보기(임베드)를 막아 새 창으로 열었습니다.';
       return;
     }
-    frame('<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(it.id) + '?rel=0&autoplay=1&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="' + esc(it.title) + '"></iframe>');
+    S.mode = 'search'; S.cur = i;
+    frame(ytFrameHtml(ytSrc(it.id, false, true), it.title || '유튜브'));
     var n = $('rktx-note');
     if (n) n.textContent = (it.title || '') + ' · ' + (it.ch || '');
+    notifyRemote();
   };
 
   window.rkTvxTheme = function (id) {
@@ -203,6 +239,7 @@
     }
     var n = $('rktx-note');
     if (id === 'fm') {
+      S.mode = 'fm'; S.cur = -1;
       var list = (window.RK_RAD_STATIONS || []);
       var g = $('rktx-grid');
       if (g) {
@@ -213,6 +250,7 @@
       }
       frame('<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;font-weight:900;color:#7dd3fc;text-align:center;padding:10px;line-height:1.6">아래 방송국을 누르면<br>이 모니터에서 바로 나옵니다</div>');
       if (n) n.textContent = 'KBS · MBC · SBS · TBS 등 FM·인터넷 방송을 모니터 안에서 듣습니다.';
+      notifyRemote();
       return;
     }
     var th = null;
@@ -222,7 +260,8 @@
     if (g2) g2.innerHTML = '';
     if (th.kind === 'yt') {
       var vids = th.yt || [];
-      frame('<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(vids[0]) + '?rel=0&autoplay=1&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="' + esc(th.t) + '"></iframe>');
+      S.mode = 'theme'; S.cur = -1; S.themeVidIx = 0;
+      frame(ytFrameHtml(ytSrc(vids[0], false, true), th.t));
       if (g2 && vids.length > 1) {
         g2.innerHTML = vids.map(function (v, i) {
           return '<button type="button" class="rktx-card" onclick="rkTvxThemeVideo(' + i + ')"><b style="padding:6px 5px">' + esc(th.t) + ' ' + (i + 1) + '</b><em>유튜브에서 재생</em></button>';
@@ -230,8 +269,10 @@
         S.themeVids = vids;
       }
       if (n) n.textContent = th.em + ' ' + th.t + ' — ' + th.sub + ' (유튜브에서 이 모니터로 재생)';
+      notifyRemote();
       return;
     }
+    S.mode = 'theme'; S.cur = -1;
     frame('<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:6px;color:#e0f2fe">'
       + '<span style="font-size:26px">' + th.em + '</span><b style="font-size:12px">' + esc(th.t) + '</b>'
       + '<span style="font-size:10px;color:#7dd3fc">' + esc(th.sub) + '</span>'
@@ -248,17 +289,21 @@
       S.audio = a;
     } catch (e2) {}
     if (n) n.textContent = th.em + ' ' + th.t + ' — ' + th.sub + ' · 실제 재생 확인된 주소입니다.';
+    notifyRemote();
   };
 
   window.rkTvxThemeVideo = function (i) {
     var v = (S.themeVids || [])[i];
     if (!v) return;
-    frame('<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v) + '?rel=0&autoplay=1&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>');
+    S.themeVidIx = i;
+    frame(ytFrameHtml(ytSrc(v, false, true), '유튜브'));
+    notifyRemote();
   };
 
   window.rkTvxRadio = function (i) {
     var s = (window.RK_RAD_STATIONS || [])[i];
     if (!s) return;
+    S.mode = 'fm'; S.cur = i; S.fmIx = i;
     try {
       if (S.audio) { S.audio.pause(); S.audio = null; }
       var a = new Audio(s.url);
@@ -271,6 +316,46 @@
       + '<span style="font-size:10px;color:#93c5fd">모니터에서 재생 중 ♪</span></div>');
     var n = $('rktx-note');
     if (n) n.textContent = s.name + ' — ' + (s.sub || '');
+    notifyRemote();
+  };
+
+  /* v621 — 슬림 리모컨 ◀◀/▶▶: 유튜브 안에서 다음/이전 영상 · 라디오 안에서 다음/이전 방송국 */
+  window.rkTvxStep = function (dir) {
+    dir = dir < 0 ? -1 : 1;
+    if (!S.panel || S.panel.hidden) return false;
+    if (S.kind === 'radio') {
+      var stations = window.RK_RAD_STATIONS || [];
+      var total = THEMES.length + stations.length;
+      if (!total) return false;
+      var i;
+      if (S.mode === 'fm' && S.cur >= 0) i = THEMES.length + S.cur;
+      else {
+        i = 0;
+        for (var k = 0; k < THEMES.length; k++) if (THEMES[k].id === S.theme) i = k;
+      }
+      i = (i + dir + total) % total;
+      if (i < THEMES.length) { window.rkTvxTheme(THEMES[i].id); return true; }
+      var si = i - THEMES.length;
+      window.rkTvxTheme('fm');
+      window.rkTvxRadio(si);
+      return true;
+    }
+    /* 유튜브 — 검색 결과가 있으면 그 안에서, 공식 채널 재생목록이면 플레이어에 다음/이전 영상 명령 */
+    if (S.mode === 'search' && S.results && S.results.length) {
+      var n = S.results.length;
+      var j = (S.cur >= 0 ? S.cur : (dir > 0 ? -1 : 0));
+      j = (j + dir + n) % n;
+      window.rkTvxPlay(j);
+      return true;
+    }
+    var fr = document.querySelector('#rktx-frame iframe');
+    if (fr && (S.mode === 'channel' || S.mode === 'theme')) {
+      if (ytSend(fr, dir > 0 ? 'nextVideo' : 'previousVideo')) {
+        notifyRemote();
+        return true;
+      }
+    }
+    return false;
   };
 
   /* 채널 바에 단추 두 개를 붙이고, 다른 채널을 누르면 내 판을 닫는다 */
@@ -279,27 +364,18 @@
     if (!tv) return false;
     var chs = tv.querySelector('#rkt-chs');
     if (!chs) return false;
-    if (!chs.querySelector('[data-ch="ytx"]')) {
+    if (!chs.querySelector('[data-ch="yt"]')) {
       var b1 = document.createElement('button');
-      b1.type = 'button'; b1.className = 'rkt-ch'; b1.setAttribute('data-ch', 'ytx');
+      b1.type = 'button'; b1.className = 'rkt-ch'; b1.setAttribute('data-ch', 'yt');
       b1.setAttribute('aria-label', '유튜브 — 우리 공식 채널과 일반 검색');
       b1.innerHTML = '<span class="rkt-ch-dot"></span>유튜브';
-      b1.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); window.rkTvxOpen('yt'); }, true);
       chs.appendChild(b1);
       var b2 = document.createElement('button');
-      b2.type = 'button'; b2.className = 'rkt-ch'; b2.setAttribute('data-ch', 'radx');
+      b2.type = 'button'; b2.className = 'rkt-ch'; b2.setAttribute('data-ch', 'radio');
       b2.setAttribute('aria-label', '라디오 — FM 방송과 5개 테마 음악');
       b2.innerHTML = '<span class="rkt-ch-dot"></span>라디오';
-      b2.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); window.rkTvxOpen('radio'); }, true);
       chs.appendChild(b2);
     }
-    /* 다른 채널 단추를 누르면 내 판을 닫는다 */
-    chs.addEventListener('click', function (ev) {
-      var t = ev.target && ev.target.closest ? ev.target.closest('.rkt-ch') : null;
-      if (!t) return;
-      var k = t.getAttribute('data-ch');
-      if (k !== 'ytx' && k !== 'radx') window.rkTvxClose();
-    }, true);
     ensurePanel();
     return true;
   }

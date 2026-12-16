@@ -70,9 +70,12 @@
     built: false, open: false, big: false, ch: 'promo', chIx: 0, promoIx: 0,
     board: null, promoList: PROMO_DEFAULT.slice(),
     prev: null, preempting: false, played: {}, emgTimer: 0,
-    tickUntil: 0, tickTimer: 0, pollTimer: 0, noticeTimer: 0, ytList: [], ytIx: 0,
+    tickUntil: 0, tickTimer: 0, pollTimer: 0, noticeTimer: 0, ytList: [], ytIx: -1,
+    listKind: '', movieAuto: false, pendingDir: 0,
     lastLive: '', bootTries: 0
   };
+  /* v621 — 슬림 리모컨 바(tv-remote-v621.js)가 플레이어 상태·음량을 맞출 수 있게 알려 준다 */
+  function notifyRemote() { try { if (window.rkTVRemote && window.rkTVRemote.sync) window.rkTVRemote.sync(); } catch (eR) {} }
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -347,6 +350,7 @@
       v.muted = muted() || !soundOn();
       var p = v.play(); if (p && p.catch) p.catch(function () {});
     } catch (e) {}
+    notifyRemote();
   }
   function showFrame(src) {
     var fr = $('rkt-fr'), v = $('rkt-v');
@@ -364,6 +368,14 @@
       setTimeout(ping, 300);
       setTimeout(ping, 1200);
     }
+    notifyRemote();
+  }
+  /* 영상·유튜브 판을 모두 멈춘다 — 유튜브·라디오 판(tv-extra)으로 넘어갈 때 */
+  function stopScreen() {
+    try { var v = $('rkt-v'); if (v) { v.pause(); v.hidden = true; } } catch (e0) {}
+    try { var fr = $('rkt-fr'); if (fr) { fr.hidden = true; fr.innerHTML = ''; } } catch (e1) {}
+    var lm = $('rkt-list'); if (lm) { lm.hidden = true; lm.innerHTML = ''; }
+    var ab = $('rkt-alt'); if (ab) ab.hidden = true;
   }
   /* 생방송 영상 ID 임베드 — 오류(onError)를 받아 되돌릴 수 있게 enablejsapi 를 켠다 */
   function ytEmbedUrl(id) {
@@ -448,6 +460,22 @@
   function play(k, quiet) {
     if (!S.built) build();
     if (S.preempting) return false;
+    /* v621 — 유튜브 · 라디오는 TV 판 안의 별도 판(tv-extra)이 맡는다 */
+    if (k === 'yt' || k === 'radio') {
+      if (window.rkTvxOpen) {
+        S.ch = k;
+        S.listKind = '';
+        chipOn(k);
+        stopScreen();
+        setNow(k === 'yt' ? '유튜브' : '라디오');
+        window.rkTvxOpen(k);
+        notifyRemote();
+        return true;
+      }
+    }
+    /* 다른 채널로 바꾸면 유튜브·라디오 판은 닫고 소리도 끊는다 */
+    if (window.rkTvxClose) { try { window.rkTvxClose(); } catch (eC) {} }
+    S.listKind = '';
     S.ch = k;
     chipOn(k);
     var lm = $('rkt-list');
@@ -462,11 +490,14 @@
       var it = list[S.promoIx];
       showVideo(it.src);
       setNow((k === 'ad' ? '광고 · ' : '홍보 · ') + it.title);
+      notifyRemote();
       return true;
     }
     if (k === 'movie') {
       setNow('유튜브 공식 무료영화');
+      S.ytList = []; S.ytIx = -1; S.movieAuto = true; S.pendingDir = 0;
       movieList();
+      notifyRemote();
       return true;
     }
     for (var i = 0; i < LIVE.length; i++) {
@@ -481,13 +512,14 @@
         if (ab) ab.hidden = false;
         refreshLive(c, false);             /* 띄운 뒤, 지금 살아 있는 ID 로 조용히 맞춘다 */
         watchPlayer();
+        notifyRemote();
         return true;
       }
     }
     return false;
   }
   function step(dir) {
-    var order = ['ytn', 'yonhap', 'kbs', 'movie', 'promo', 'ad'];
+    var order = ['ytn', 'yonhap', 'kbs', 'movie', 'promo', 'ad', 'yt', 'radio'];
     var i = order.indexOf(S.ch);
     if (i < 0) i = 0;
     i = (i + dir + order.length) % order.length;
@@ -511,31 +543,82 @@
     S.promoIx = (S.promoIx + 1) % list.length;
     play(k, true);
   }
+  /* v621 — 슬림 리모컨 ▶▶/◀◀: 채널 안에서 다음 편·이전 편·다음 방송국 */
+  function playYtAt(ix, keepList) {
+    var it = S.ytList && S.ytList[ix];
+    if (!it || !it.id) return false;
+    S.ytIx = ix;
+    var lm = $('rkt-list');
+    if (lm && !keepList) { lm.hidden = true; lm.innerHTML = ''; }
+    if (lm && keepList) {
+      [].slice.call(lm.querySelectorAll('.rkt-lm-i')).forEach(function (b) {
+        b.classList.toggle('on', parseInt(b.getAttribute('data-ix'), 10) === ix);
+      });
+    }
+    setNow(it.title || (S.ch === 'movie' ? '무료영화' : S.liveName || '뉴스'));
+    showFrame(ytEmbedUrl(it.id));
+    notifyRemote();
+    return true;
+  }
+  function stepMovie(dir) {
+    var list = S.ytList || [];
+    if (!list.length) { S.movieAuto = false; S.pendingDir = dir; movieList(); return true; }
+    var i = (typeof S.ytIx === 'number' && S.ytIx >= 0) ? S.ytIx : -1;
+    if (i < 0) i = dir > 0 ? 0 : list.length - 1;
+    else i = (i + dir + list.length) % list.length;
+    return playYtAt(i);
+  }
+  /* ▶▶/◀◀ — 무료영화·홍보영상·광고영상·유튜브·라디오 채널 안에서 실제 전환·재생 */
+  function stepMedia(dir) {
+    if (!S.built) return false;
+    dir = dir < 0 ? -1 : 1;
+    var k = S.ch;
+    if (k === 'promo' || k === 'ad') {
+      var lst = (k === 'ad' ? PROMO_DEFAULT.slice(0, 4) : S.promoList);
+      if (!lst.length) lst = PROMO_DEFAULT;
+      S.promoListNow = lst;
+      S.promoIx = ((S.promoIx | 0) + dir + lst.length) % lst.length;
+      play(k, true);
+      notifyRemote();
+      return true;
+    }
+    if (k === 'movie') return stepMovie(dir);
+    if (k === 'yt' || k === 'radio') {
+      if (window.rkTvxStep) return !!window.rkTvxStep(dir);
+      return false;
+    }
+    return false;
+  }
 
   /* ── 유튜브 공식 무료영화 — 앱 안 카드 목록 → 임베드 재생 ─────────────── */
-  function movieList() { return searchList('유튜브 공식 무료영화 · 영상', '영화 풀영화 무료'); }
+  function movieList() { return searchList('유튜브 공식 무료영화 · 영상', '영화 풀영화 무료', null, 'movie'); }
   function altList(note) {
     var nm = S.liveName || '뉴스';
     /* 생방송이 막힌 상황이라 대체 목록에는 생방송을 빼고 다시보기·뉴스 영상만 보여 준다 */
     return searchList(note || (nm + ' 최신 뉴스'), nm + ' 최신 뉴스', function (it) {
       return String(it.dur || '').toUpperCase() !== 'LIVE';
-    });
+    }, 'alt');
   }
-  function searchList(head, q0, keep) {
+  function searchList(head, q0, keep, kind) {
     var lm = $('rkt-list');
     if (!lm) return;
+    S.listKind = kind || 'alt';
     lm.hidden = false;
     lm.innerHTML = '<div class="rkt-lm-h">' + esc(head) + '</div>'
       + '<div class="rkt-lm-msg" id="rkt-lm-msg">찾는 중…</div>';
     var msg = $('rkt-lm-msg');
+    var myKind = S.listKind;
+    var seq = (S.listSeq = (S.listSeq || 0) + 1);
     try {
       fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/yt-search?q=' + encodeURIComponent(q0) + '&n=8', { cache: 'no-store' })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           var items = (j && j.ok && Array.isArray(j.items)) ? j.items : [];
           if (keep) { try { items = items.filter(keep); } catch (eF) {} }
+          if (seq !== S.listSeq) return;   /* 그새 다른 목록을 다시 불렀으면 버린다 */
           if (!items.length) { if (msg) msg.textContent = '지금은 목록을 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; return; }
           S.ytList = items;
+          S.ytIx = -1;
           lm.innerHTML = '<div class="rkt-lm-h">' + esc(head) + '</div>'
             + items.map(function (it, ix) {
               return '<button type="button" class="rkt-lm-i" data-ix="' + ix + '" aria-label="' + esc(it.title || '영상') + ' 재생">'
@@ -545,13 +628,16 @@
           [].slice.call(lm.querySelectorAll('.rkt-lm-i')).forEach(function (b) {
             b.addEventListener('click', function (ev) {
               ev.preventDefault();
-              var it2 = S.ytList[parseInt(this.getAttribute('data-ix'), 10)];
-              if (!it2) return;
-              lm.hidden = true;
-              setNow(it2.title || '무료영화');
-              showFrame(YT + encodeURIComponent(it2.id) + '?autoplay=1&playsinline=1&rel=0&modestbranding=1');
+              playYtAt(parseInt(this.getAttribute('data-ix'), 10));
             });
           });
+          /* 무료영화는 채널에 들어오자마자 첫 편을 바로 재생한다(목록은 고를 수 있게 그대로 둔다) */
+          if (myKind === 'movie' && S.ch === 'movie' && (S.movieAuto || S.pendingDir)) {
+            var d = S.pendingDir || 0;
+            S.pendingDir = 0; S.movieAuto = false;
+            var i0 = d === 0 ? 0 : (d > 0 ? 0 : items.length - 1);
+            playYtAt(i0, true);
+          }
         })['catch'](function () { if (msg) msg.textContent = '목록을 받지 못했습니다.'; });
     } catch (e) { if (msg) msg.textContent = '목록을 받지 못했습니다.'; }
   }
@@ -573,6 +659,7 @@
     hush();
     play(k || S.ch || 'promo');
     startPoll();
+    notifyRemote();
     return true;
   }
   function close() {
@@ -584,10 +671,12 @@
     if (box) { box.hidden = true; box.classList.remove('on', 'big'); }
     var g = gate();
     if (g) g.classList.remove('rk-tv-on');
+    if (window.rkTvxClose) { try { window.rkTvxClose(); } catch (eTx) {} }
     var fr = $('rkt-fr'); if (fr) { fr.hidden = true; fr.innerHTML = ''; }
     var v = $('rkt-v'); if (v) { try { v.pause(); } catch (e) {} }
     hush();
     if (!gateOpen()) stopPoll();   /* 대문이 떠 있으면 1순위 감시는 계속한다 */
+    notifyRemote();
     /* 대문 홍보영상 다시 재생 */
     try {
       var gv = $('gt-vid');
@@ -644,9 +733,12 @@
       paintBig(false);
       portal(false);
     }
+    notifyRemote();
     return on;
   }
   function toggleSnd() {
+    /* v621 — 슬림 리모컨의 음소거·음량과 같은 상태를 쓰도록 리모컨에 넘긴다 */
+    if (window.rkTVRemote && window.rkTVRemote.toggleMute) { window.rkTVRemote.toggleMute(); return; }
     var on = !(muted() || !soundOn());
     try { if (typeof window.rk607SetMuted === 'function') window.rk607SetMuted(on); } catch (e) {}
     try { localStorage.setItem('rk_gate_snd_v604', on ? '0' : '1'); } catch (e2) {}
@@ -849,6 +941,7 @@
     }
     /* 3분 속보 자막 시작 */
     if (item) startTicker(item);
+    notifyRemote();
   }
   window.__rkTV611Cur = function () { return S.curItem; };
 
@@ -917,7 +1010,7 @@
 
   /* ── 밖에 내주는 손잡이 ────────────────────────────────────────────── */
   window.rkTV611 = {
-    open: open, close: close, play: play, big: setBig,
+    open: open, close: close, play: play, big: setBig, stepMedia: stepMedia, step: step,
     shrink: function () { return S.big ? setBig(false) : false; },
     state: function () {
       return {
@@ -925,7 +1018,8 @@
         tickLeft: S.tickUntil ? Math.max(0, Math.round((S.tickUntil - Date.now()) / 1000)) : 0,
         ticker: !!($('rkt-tk') && !$('rkt-tk').hidden),
         now: ($('rkt-now') || {}).textContent || '',
-        promoN: (S.promoList || []).length
+        promoN: (S.promoList || []).length,
+        movieN: (S.ytList || []).length, movieIx: S.ytIx, promoIx: S.promoIx
       };
     },
     preempt: preempt, finish: finishPreempt, tick: startTicker, stopTicker: stopTicker,

@@ -1,0 +1,164 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v621 — 대문 메인 모니터 TV 「슬림 리모컨 바」
+   · TV 가 켜져 있을 때(#rk-gate.rk-tv-on) 모니터 바로 아래 · 환영 바 위에 얇은 한 줄로 붙는다.
+   · [리모컨] 단추로 접었다 폈다(.fold) — 접으면 [리모컨] 알약 하나만 남는다.
+   · 전체화면(#rk-tv611.big)에서는 이 바가 TV 판 안 맨 아래로 옮겨가 함께 동작한다.
+   이모지 금지 규칙 — 그림문자 없이 SVG/도형만 쓴다.
+   ══════════════════════════════════════════════════════════════════════════ */
+#rkt-rc {
+  position: relative;
+  display: none;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 3px 5px;
+  border-radius: 12px;
+  border: 1px solid rgba(125, 211, 252, .42);
+  background: linear-gradient(180deg, #0b2440 0%, #061527 100%);
+  box-shadow: 0 4px 12px rgba(2, 40, 90, .28), inset 0 1px 0 rgba(186, 230, 253, .14);
+  color: #e7f6ff;
+  z-index: 12;
+  box-sizing: border-box;
+}
+#rk-gate.rk-tv-on #rkt-rc { display: flex; }
+#rkt-rc[hidden] { display: none !important; }
+
+#rkt-rc .rrc-btns {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#rkt-rc .rrc-b {
+  flex: 0 0 auto;
+  height: 25px;
+  min-width: 25px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-radius: 7px;
+  border: 1px solid rgba(125, 211, 252, .3);
+  background: rgba(12, 40, 68, .88);
+  color: #e7f6ff;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: -.2px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#rkt-rc .rrc-b svg { width: 12px; height: 12px; flex: 0 0 auto; }
+#rkt-rc .rrc-b:active { transform: scale(.94); }
+#rkt-rc .rrc-b.on {
+  background-image: linear-gradient(135deg, #0ea5e9, #0369a1);
+  border-color: #7dd3fc;
+  color: #fff;
+}
+#rkt-rc .rrc-ch { font-size: 9px; padding: 0 4px 0 5px; }
+#rkt-rc .rrc-ch svg { width: 8px; height: 8px; }
+#rkt-rc .rrc-tgl {
+  flex: 0 0 auto;
+  padding: 0 6px 0 7px;
+  gap: 2px;
+  font-size: 9px;
+  background-image: linear-gradient(135deg, #0ea5e9, #0369a1);
+  border-color: #7dd3fc;
+  color: #fff;
+}
+#rkt-rc .rrc-tgl span { line-height: 1; }
+#rkt-rc .rrc-tgl svg { width: 10px; height: 10px; }
+#rkt-rc .rrc-vol {
+  flex: 0 0 auto;
+  min-width: 18px;
+  text-align: center;
+  font-size: 8.5px;
+  font-weight: 900;
+  color: #7dd3fc;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.1px;
+}
+#rkt-rc .rrc-vol::after { content: ''; }
+
+/* 접은 상태 — [리모컨] 알약 하나만 남는다 */
+#rkt-rc.fold { align-self: flex-start; min-height: 26px; padding: 2px 4px; }
+#rkt-rc.fold .rrc-btns { display: none; }
+
+/* 음량·채널 알림 — 바 위쪽에 잠깐 뜬다 */
+#rkt-rc .rrc-toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 5px);
+  transform: translateX(-50%) translateY(3px);
+  max-width: 92%;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(3, 15, 28, .94);
+  border: 1px solid rgba(125, 211, 252, .5);
+  color: #e0f2fe;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: -.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s ease, transform .16s ease;
+  z-index: 30;
+}
+#rkt-rc .rrc-toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+#rkt-rc.fold .rrc-toast { display: none; }
+
+/* ── 전체화면(#rk-tv611.big) 안에서 — TV 판 맨 아래에 함께 붙는다 ───────── */
+#rk-tv611.big #rkt-rc {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  gap: 3px;
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid rgba(125, 211, 252, .28);
+  background: linear-gradient(180deg, #08182b, #040e1b);
+  box-shadow: none;
+  z-index: 6;
+}
+#rk-tv611.big #rkt-rc .rrc-btns { gap: 2px; }
+#rk-tv611.big #rkt-rc .rrc-b { height: 36px; min-width: 25px; padding: 0 2px; border-radius: 9px; font-size: 11px; }
+#rk-tv611.big #rkt-rc .rrc-b svg { width: 15px; height: 15px; }
+#rk-tv611.big #rkt-rc .rrc-ch { font-size: 11px; padding: 0 4px; gap: 1px; }
+#rk-tv611.big #rkt-rc .rrc-ch svg { width: 9px; height: 9px; }
+#rk-tv611.big #rkt-rc .rrc-tgl { height: 36px; padding: 0 8px; font-size: 11px; gap: 3px; }
+#rk-tv611.big #rkt-rc .rrc-tgl svg { width: 12px; height: 12px; }
+#rk-tv611.big #rkt-rc .rrc-vol { font-size: 11px; min-width: 22px; }
+#rk-tv611.big #rkt-rc .rrc-toast { font-size: 13px; padding: 6px 14px; bottom: calc(100% + 8px); }
+#rk-tv611.big #rkt-rc.fold { align-self: flex-start; width: auto; min-height: 38px; padding: 4px 6px; border-radius: 12px; border: 1px solid rgba(125, 211, 252, .45); margin: 0 0 8px 8px; }
+
+/* 아주 좁은 폰(≤359px) — 한 줄에 꼭 들어가게 살짝 조인다 */
+@media (max-width: 359px) {
+  #rkt-rc { gap: 2px; padding: 3px 4px; }
+  #rkt-rc .rrc-btns { gap: 2px; }
+  #rkt-rc .rrc-b { min-width: 23px; height: 24px; padding: 2px; }
+  #rkt-rc .rrc-ch { font-size: 8.5px; }
+  #rkt-rc .rrc-tgl { font-size: 8.5px; padding: 0 5px; }
+  #rkt-rc .rrc-vol { min-width: 16px; font-size: 8px; }
+}
+
+/* 큰 화면(PC·태블릿) — 모니터 폭에 맞춰 단추를 조금 키운다 */
+@media (min-width: 860px) {
+  #rkt-rc { min-height: 38px; padding: 4px 8px; gap: 5px; }
+  #rkt-rc .rrc-btns { gap: 5px; }
+  #rkt-rc .rrc-b { height: 30px; min-width: 30px; font-size: 11px; }
+  #rkt-rc .rrc-ch { font-size: 11px; padding: 0 7px 0 8px; }
+  #rkt-rc .rrc-ch svg { width: 9px; height: 9px; }
+  #rkt-rc .rrc-b svg { width: 14px; height: 14px; }
+  #rkt-rc .rrc-tgl { font-size: 11px; padding: 0 10px; }
+  #rkt-rc .rrc-vol { font-size: 11px; min-width: 24px; }
+}
