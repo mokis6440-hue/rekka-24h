@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide class="rk-firstpaint">
 <head>
+<!-- 렉카연대 24시 고객 앱 — v650 (2026-12-16)
+     · (v650) 사장님 지시 — 작은 레키가 '입체 관절'로 사람처럼 움직인다(대문 환영 바 · 음성 대화창):
+       ① 팔 = 어깨 → 팔꿈치 → 손목 3마디 관절(2뼈 IK) — 정지 그림 위에 파란 막대(SVG)를 덧대던
+          v621 방식은 완전히 대체. 위팔·아래팔은 원통 광택, 팔꿈치·어깨는 관절 구, 바퀴 손은 그림에서
+          떠 온 같은 재질(assets/rk-live-v650.js·css · rekki-3d-body.png · rekki-hand.png)
+       ② 몸 = perspective 원근 안에서 좌우·앞뒤·기울기로 숨쉬듯 움직이고, 터치·마우스를 따라
+          고개(차체)가 돌아간다. 바닥 그림자는 기우는 쪽 반대로 흐르고 팔은 translateZ 로 앞에 뜬다(깊이)
+       ③ 상황 분석 모션 — 대답·질문 글, 화면 상태(듣기·생각·말하기), 날씨(비·눈·추위·더위), 터치,
+          가만히 있는 시간을 보고 스스로 고른다: 사고·긴급=경광등 붉게 번쩍+양팔 / 요금·견적=끄덕이며 손짓 /
+          비=팔로 눈 닦기 / 눈=목도리 여미기 / 5℃ 이하 입김 / 28℃ 이상 부채 / 인사=손 흔들기 /
+          혼자놀기=두리번·손 흔들기·가끔 물구나무
+       ④ 무거운 3D 영상 루프(webm 4종, 약 3MB)를 걷어내고 그림 1장 + 움직임 코드로 — 처음 뜨는 양 감소
+       ⑤ 움직임 줄이기(prefers-reduced-motion)면 기울기·관절 움직임도 멈춤 · 서비스워커 캐시 rekka-24h-v650.
 <!-- 렉카연대 24시 고객 앱 — v622 (2026-12-16)
      · (v622) 사장님 지시 — 「유튜브 전용 모니터」 + 채널 전환 시 이전 소리 완전 소거:
        ① 대문 채널바 [유튜브] · 유튜브 검색/카테고리 · 음성 "유튜브에서 ○○ 틀어줘" 어느 길로 들어와도
@@ -17266,6 +17279,10 @@
      (v614 회색 대각선 와이퍼 막대는 완전히 걷어냈다 — 대문·음성 대화방 공통 좌표 512×380) -->
 <link rel="stylesheet" href="assets/wx-gx-v616.css?v=621f">
 <script src="assets/wx-gx-v616.js?v=621f" defer></script>
+<!-- v650 — 작은 레키 「입체 관절 + 상황 분석 모션」: 어깨→팔꿈치→손목 3마디 관절(2뼈 IK)·원근 기울기·
+     손을 떼어 낸 몸 그림(rekki-3d-body.png)으로 파란 막대 팔(v621 SVG)을 완전히 대체 · 대문 환영 바·음성 대화창 공통 -->
+<link rel="stylesheet" href="assets/rk-live-v650.css?v=650">
+<script src="assets/rk-live-v650.js?v=650" defer></script>
 
 <style id="rk-v605-css">
   /* ══ v605 ① 관리자 [홍보·도메인] 현황판 — 업체명·성격·연락처·비용·상태 ══ */
@@ -18569,6 +18586,17 @@
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
 
+        <!-- v650 — 작은 레키 입체 관절(어깨→팔꿈치→손목) + 상황 분석 자동 모션 -->
+        <section class="block" id="v650-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#eff6ff;border:1.5px solid #93c5fd;">
+            <b style="font-size:13.5px;color:#1d4ed8;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 신규 업데이트 (v650) — 작은 레키가 관절로 움직입니다</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>팔이 세 마디로 꺾입니다</b> — 어깨에서 시작해 <b>팔꿈치 → 손목</b>까지 실제 사람 팔처럼 접히고 펴집니다. 정지 그림 위에 파란 막대를 덧대던 방식은 완전히 걷어냈고, 팔은 <b>둥근 광택·관절 구·그림자</b>를 넣어 입체로 보입니다.</li>
+              <li><b>몸이 입체로 기웁니다</b> — 레키가 <b>원근(깊이) 안에서</b> 좌우·앞뒤로 기울고, <b>화면을 터치하거나 마우스를 움직이면 그쪽으로 고개를 돌립니다</b>. 바닥 그림자도 기우는 쪽 반대로 흐르고, 팔은 몸보다 앞에 떠서 시차가 생깁니다.</li>
+              <li><b>상황을 스스로 읽습니다</b> — 대답·질문 글, 화면 상태(듣기·생각·말하기), 날씨, 터치를 보고 알아서 움직입니다.<br>· <b>사고·긴급</b>: 경광등이 붉게 번쩍이고 양팔을 크게 들어 다급하게 안내<br>· <b>요금·견적·설명</b>: 고개를 끄덕이며 손짓으로 조목조목 설명<br>· <b>비</b>: 팔을 들어 <b>눈을 동그랗게 닦기</b> · <b>눈</b>: 목도리를 손으로 여미기<br>· <b>5℃ 이하</b>: 입김 · <b>28℃ 이상</b>: 손을 부채처럼 부치기</li>
+              <li><b>가만히 있을 때도 사람처럼</b> — 숨쉬기, 눈 깜빡임, 두리번거리기, 손 흔들기, 가끔 <b>물구나무</b>까지 합니다.</li>
+              <li><b>대문 환영 바·음성 대화창이 똑같이 움직입니다</b> — 같은 부품·같은 좌표(그림 원본 512×380)를 써서 크기만 다릅니다.</li>
+              <li><b>더 가볍습니다</b> — 무거운 3D 영상 루프(수 MB) 대신 <b>그림 한 장 + 움직임 코드</b>로 도므로 처음 뜰 때 받는 양이 줄었습니다. 움직임 줄이기(접근성) 설정을 켜면 기울기·관절 움직임도 멈춥니다.</li>
         <!-- v622 — 유튜브 전용 모니터(공식 채널 · 일반 검색) · 채널 전환 시 이전 소리 완전 소거 -->
         <section class="block" id="v622-block">
           <div style="padding:12px 13px;border-radius:12px;background:#eff6ff;border:1.5px solid #93c5fd;">
