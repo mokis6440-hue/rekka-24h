@@ -1293,7 +1293,9 @@ function startListeningLegacy() {
     return;
   }
   stopSpeaking();
-  resetSpeakButtons();
+  /* v725 — resetSpeakButtons 는 뒤에 따로 불러오는 조각(m95274)에 있다. 그 조각이 아직 없을 때
+     여기서 그냥 부르면 ReferenceError 로 startListening 이 통째로 멈춰 마이크가 안 켜졌다. */
+  try { if (typeof window.resetSpeakButtons === 'function') window.resetSpeakButtons(); } catch (eRSB) {}
   try { rkChatAskStop(); } catch (eA77) {}   /* v77 — '서로 대화할까요?' 대기 중이었으면 그만 */
   stopListening();
   try { rkHfYield(); } catch (e) {}   /* v65 — 말하기 버튼이 눌리면 계속 듣기는 잠시 양보 */

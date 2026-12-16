@@ -1404,6 +1404,8 @@
     try { cur = window.rkLaser675.state ? window.rkLaser675.state() : {}; } catch (e0) {}
     var doFocus = function () {
       try { if (window.rkLaser675 && window.rkLaser675.focus) window.rkLaser675.focus(k, it.name + ' 보여 줘', { speak: false }); } catch (e1) {}
+      /* v725 — 레이저가 잡은 메뉴를 1번 메인 모니터에도 같이 올린다(말풍선·레이저·모니터가 서로 맞게) */
+      try { if (window.rkMenuPreview) window.rkMenuPreview(k, it.chip || it.name, ''); } catch (eMv) {}
       var chip = dockChip(k);
       if (chip) {
         chip.classList.add('rmm-shot');
@@ -1435,6 +1437,10 @@
   function autoSwitchChannel() {
     if (AUTO.busy || AUTO.tapping) return;
     AUTO.busy = 1;
+    /* v725 — 1번 모니터가 채널로 넘어가면, 메뉴 레이저 미리보기·말풍선은 함께 지운다.
+       (남겨 두면 "05번 … 열었습니다" 말풍선 아래 모니터만 주변·검색으로 바뀌어 어긋난다) */
+    try { if (window.rkMenuPreviewOff) window.rkMenuPreviewOff(); } catch (eMv0) {}
+    try { if (window.rkLaser675 && window.rkLaser675.state && window.rkLaser675.state().laser) window.rkLaser675.clear(); } catch (eMv1) {}
     AUTO.chIdx = (AUTO.chIdx + 1) % AUTO_CH.length;
     var ch = AUTO_CH[AUTO.chIdx];
     AUTO.chCur = ch;

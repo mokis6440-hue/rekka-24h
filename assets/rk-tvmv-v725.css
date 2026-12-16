@@ -1,0 +1,86 @@
+/* v725 — 1번 메인 모니터 위 「레이저 조준 미리보기」 겹판 (rk-tvmv-v725.js 가 만든다)
+   레이저가 잡은 메뉴의 안내영상을 모니터 화면에 그대로 올리고, 아래에 메뉴 이름·설명을 얹는다. */
+#rk-tv611 .rkt-mv {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  overflow: hidden;
+  background: #04141f;
+  border-radius: inherit;
+  pointer-events: none;
+}
+#rk-tv611 .rkt-mv[hidden] { display: none; }
+#rk-tv611 .rkt-mv video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #04141f;
+}
+#rk-tv611 .rkt-mv-fade {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 54%;
+  background: linear-gradient(180deg, rgba(4, 20, 31, 0) 0%, rgba(4, 20, 31, .62) 46%, rgba(4, 20, 31, .93) 100%);
+}
+#rk-tv611 .rkt-mv-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid rgba(92, 225, 255, .55);
+  border-radius: 999px;
+  background: rgba(4, 20, 31, .58);
+  color: #a9f0ff;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: -.2px;
+  white-space: nowrap;
+}
+#rk-tv611 .rkt-mv-tag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #5ce1ff;
+  box-shadow: 0 0 8px #5ce1ff;
+}
+#rk-tv611 .rkt-mv-hd {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  bottom: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .7);
+}
+#rk-tv611 .rkt-mv-hd b {
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: -.45px;
+  line-height: 1.25;
+}
+#rk-tv611 .rkt-mv-hd em {
+  font-size: 10.5px;
+  font-weight: 700;
+  font-style: normal;
+  color: #bfe9ff;
+  letter-spacing: -.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 미리보기가 떠 있는 동안은 채널 줄의 켜짐 표시를 잠시 감춘다(모니터와 채널 이름이 어긋나 보이지 않게) */
+#rk-tv611.rkt-mv-on #rkt-chs .rkt-ch.on { opacity: .45; }
+#rk-tv611.rkt-mv-on #rkt-chs .rkt-ch.on .rkt-ch-dot { box-shadow: none; background: #7dd3fc; }
+@media (min-width: 1024px) {
+  #rk-tv611 .rkt-mv-hd b { font-size: 15px; }
+  #rk-tv611 .rkt-mv-hd em { font-size: 11.5px; }
+  #rk-tv611 .rkt-mv-tag { font-size: 10.5px; }
+}

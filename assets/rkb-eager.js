@@ -1929,10 +1929,18 @@
     });
     $('gt-b-multi').addEventListener('click', function (ev) {
       ev.preventDefault();
+      /* v725 — "튕김" 고침: 대문을 내린 뒤 곧바로(전과 달리 40ms 미루지 않고) 방을 연다.
+         여는 동안은 rkGateHold 가 대문 되살림 안전망을 참아 주기 때문에, 방이 화면에 뜨기 전에
+         대문이 되살아나 방을 튕겨 내는 일이 없다(사장님 제보). */
+      if (window.rkGateHold) window.rkGateHold(2600);
       hide();
-      setTimeout(function () {
-        if (!call(function () { window.rkTvLayout(4); window.rkTvOpen('main'); })) call(function () { window.rkVsOpen(); });
-      }, 40);
+      var fill = function () {
+        try { if (window.rkVsOpen) window.rkVsOpen(); } catch (eM0) {}
+        try { if (window.rkTvLayout) window.rkTvLayout(4); } catch (eM2) {}
+        try { if (window.rkTvOpen) window.rkTvOpen('main'); } catch (eM3) {}
+      };
+      fill();
+      setTimeout(fill, 120);      /* 방이 막 열려 칸이 아직 없을 때를 한 번 더 받쳐 준다 */
     });
     $('gt-b-home').addEventListener('click', function (ev) {
       ev.preventDefault();
@@ -6910,6 +6918,8 @@
   /* 위(최근에 연 것) → 아래 순서 */
   var LAYERS = [
     /* v724 — 레키 음성 대화방(멀티방)도 한 층으로: 뒤로가기 = 방 닫고 대문(확장 중이면 먼저 분할로) */
+    /* v725 — 방 안쪽에 남아 있는 '페이지 뒤로' 단계 때문에 rkVsEnd 가 방을 닫지 않고 되돌아오는
+       문제(사장님 제보 "4채널 방에서 < 를 눌러도 방이 그대로")를 막기 위해, 한 번 더 확실히 닫는다. */
     { sel: '#rk-vs:not([hidden])', close: function () {
         try {
           if (window.rkSplit && window.rkSplit.state) {
@@ -6918,6 +6928,28 @@
           }
           if (window.rkVsEnd) window.rkVsEnd(); else hideSheet('rk-vs');
         } catch (e) {}
+        /* v725 — 위 호출이 방 안쪽 페이지 뒤로가기만 처리하고 돌아와 방이 그대로 남는 경우를 받쳐 준다 */
+        setTimeout(function () {
+          try {
+            var v = $('rk-vs');
+            if (!v || v.hidden) return;
+            if (window.rkVsEnd) { try { window.rkVsEnd(); } catch (e2) {} }
+            setTimeout(function () {
+              var v2 = $('rk-vs');
+              if (!v2 || v2.hidden) return;
+              try { if (window.rkVsMin) window.rkVsMin(); } catch (e3) {}
+              setTimeout(function () {
+                var v3 = $('rk-vs');
+                if (!v3 || v3.hidden) return;
+                try {
+                  v3.hidden = true;
+                  v3.classList.remove('on');
+                  document.body.classList.remove('vs-open');
+                } catch (e4) {}
+              }, 220);
+            }, 160);
+          } catch (e1) {}
+        }, 120);
       } },
     /* v622 — 유튜브 전용 모니터를 가장 위층으로 */
     { sel: '#rkyo:not([hidden])', close: function () { try { if (window.rkYtClose) window.rkYtClose('back'); else hideSheet('rkyo', 'rk-yt-on'); } catch (e) { hideSheet('rkyo', 'rk-yt-on'); } } },
@@ -7082,6 +7114,19 @@
     return false;
   }
   var restoreT = null, restoringGate = 0;
+  /* v725 — 대문에서 「4채널 멀티×20」 같은 방·창을 여는 순간, 방이 실제로 화면에 뜨기까지
+     몇백 ms 걸린다(모듈을 그때 불러온다). 그 틈에 아래 안전망(②·③)이 "열린 창이 없다"고 보고
+     대문을 다시 띄워 버려 방이 튕겨 나갔다(사장님 실기기 "튕김" 제보).
+     그래서 여는 쪽이 이 문을 닫아 두는 동안은 대문을 되살리지 않는다. */
+  var gateHoldUntil = 0;
+  function gateHold(ms) {
+    var t = Date.now() + (ms == null ? 2200 : ms);
+    if (t > gateHoldUntil) gateHoldUntil = t;
+    return gateHoldUntil - Date.now();
+  }
+  function gateHeld() { return Date.now() < gateHoldUntil; }
+  window.rkGateHold = gateHold;
+  window.rkGateHoldActive = gateHeld;
   /* 화면에 떠 있는 '창류'(이름이 -sheet 인 것 + role=dialog)까지 넓게 본다 */
   function anyOverlayOpen() {
     if (anySheetOpen()) return true;
@@ -7099,6 +7144,7 @@
     var g = $('rk-gate');
     if (!g) return false;
     if (!g.hidden && !force) return false;
+    if (!force && gateHeld()) return false;
     if (!force && anyOverlayOpen()) return false;
     if (document.documentElement.classList.contains('rk-firstpaint')) return false;
     restoringGate++;
@@ -7129,6 +7175,7 @@
          옛 화면(#page1)이 하얗게 드러난 채로 남았다(실기기 제보 08:38). */
       if (!g.hidden) { keeperN = 0; return; }
       if (restoringGate) return;
+      if (gateHeld()) return;                       /* v725 — 방·창이 열리는 중이면 기다린다 */
       if (document.documentElement.classList.contains('rk-firstpaint')) return;
       if (anyOverlayOpen()) return;
       var tNow = Date.now();

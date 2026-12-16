@@ -28,8 +28,11 @@
       var d = null;
       try { d = window.rkGateDbg ? window.rkGateDbg() : null; } catch (e0) { d = null; }
       if (d && d.any) return;                            /* 다른 창이 떠 있으면 그 창이 앞이다 */
+      /* v725 — 방·창을 여는 중이면 기다린다(대문을 되살려 방이 튕기는 일 없게) */
+      try { if (window.rkGateHoldActive && window.rkGateHoldActive()) return; } catch (eH) { return; }
       if (t) clearTimeout(t);
       t = setTimeout(function () {
+        try { if (window.rkGateHoldActive && window.rkGateHoldActive()) return; } catch (eH2) {}
         try { if (window.rkGateShow) window.rkGateShow(); else g.hidden = false; } catch (e1) { try { g.hidden = false; } catch (e2) {} }
       }, 120);
     } catch (e) {}

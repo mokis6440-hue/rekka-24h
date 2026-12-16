@@ -487,3 +487,9 @@
 #rk-vs.rk-lay-on[data-rklay="3s"] .vs-ia-bub,
 #rk-vs.rk-lay-on[data-rklay="4"] .vs-ia-bub,
 #rk-vs.rk-lay-on[data-rklay="ch4"] .vs-ia-bub { display: none !important; }
+
+/* ══ v725 — 밤 테마에서도 4번째 칸 「채널 고르기」 같은 머리줄 제목이 읽히게 ═════════
+   사장님 제보: 어두운 방에서 4번째 칸 제목이 밝은 판 위에 흰 글씨로 얹혀 거의 안 보였다.
+   머리줄 판(.vs-tv-hd)은 언제나 밝은 판이므로, 밤 테마의 밝은 글씨 규칙보다 뒤에서 어두운 글씨로 덮는다. */
+#rk-vs[data-part="night"].rk-lay-on #vs-wall > .rk-extra .vs-tv-ttl,
+#rk-vs.rk-lay-on #vs-wall > .rk-extra > .vs-tv-hd .vs-tv-ttl { color: #0f172a; }
