@@ -133,6 +133,49 @@ body.vs-open #rk-nudge.on { display: none !important; opacity: 0 !important; vis
 .rk-face-fx.frown .rk-brow { opacity: 1; transform: rotate(22deg) translateY(0); }
 .rk-face-fx.frown .rk-brow.r { transform: rotate(-22deg) translateY(0); }
 
+/* 황당·어이없음 — 반쯤 뜬 멍한 눈 + 한쪽 옆 땀방울 + 살짝 벌어진 입 + 고개 삐딱 */
+.rk-face-fx .rk-sweat { inset: 0; z-index: 35; display: none; }
+.rk-face-fx.dumb .rk-sweat { display: block; }
+.rk-face-fx .rk-sweat i {
+  position: absolute; left: 71.5%; top: 22.5%; width: 4.6%; height: 8.4%;
+  border-radius: 50% 50% 50% 50% / 62% 62% 40% 40%;
+  background: radial-gradient(circle at 36% 30%, #ffffff 0 16%, #a9e4ff 34%, #38bdf8 68%, #0b7fc4 100%);
+  box-shadow: 0 1px 3px rgba(2, 60, 110, .45);
+  animation: rkSweatDrop 2.1s ease-in-out infinite;
+}
+.rk-face-fx .rk-sweat i::after {
+  content: ""; position: absolute; left: 22%; top: 16%; width: 30%; height: 24%; border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0 60%, rgba(255,255,255,0) 100%);
+}
+@keyframes rkSweatDrop {
+  0% { transform: translateY(-6%) scale(.55); opacity: 0; }
+  22% { transform: translateY(0) scale(1); opacity: 1; }
+  78% { transform: translateY(38%) scale(1.05, 1.18); opacity: .95; }
+  100% { transform: translateY(92%) scale(.7); opacity: 0; }
+}
+/* 반쯤 뜬 멍한 눈 */
+.rk-face-fx.dumb .rk-eyes { display: block; }
+.rk-face-fx.dumb .rk-eye { top: 26.5%; height: 11%; border-radius: 50% 50% 34% 34% / 40% 40% 60% 60%; }
+.rk-face-fx.dumb .rk-eye.l { transform: rotate(4deg); }
+.rk-face-fx.dumb .rk-eye.r { transform: rotate(-4deg) scale(1.06); }
+.rk-face-fx.dumb .rk-eye .rk-p { left: 26%; top: 8%; width: 48%; height: 88%; }
+.rk-face-fx.dumb .rk-eye::after {
+  content: ""; position: absolute; left: -4%; right: -4%; top: -6%; height: 52%;
+  border-radius: 0 0 60% 60% / 0 0 100% 100%; background: rgba(238, 244, 250, .96); z-index: 3;
+}
+/* 살짝 벌어진 황당한 입 — 말할 때는 립싱크 입이 이 위에 크게 그려진다 */
+.rk-face-fx .rk-dumbm {
+  position: absolute; left: 44%; top: 60.5%; width: 7.6%; height: 6.2%; z-index: 39;
+  border-radius: 50% 50% 52% 52% / 46% 46% 58% 58%;
+  background: radial-gradient(ellipse at 50% 30%, #7c2233 0%, #41121c 58%, #240910 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .55), 0 1px 1px rgba(255, 255, 255, .3);
+  opacity: 0; transform: scale(.6); transition: opacity .18s ease, transform .22s ease;
+}
+.rk-face-fx.dumb .rk-dumbm { opacity: 1; transform: scale(1); }
+.rk-face-fx.dumb.lip-on .rk-dumbm { opacity: 0; transform: scale(.7); }
+/* 고개 삐딱 — 눈·입 묶음을 살짝 기울인다(차체 그림은 rkLive 가 함께 흔든다) */
+.rk-face-fx.dumb .rk-eyes, .rk-face-fx.dumb .rk-sweat { transform: rotate(-4.5deg); transform-origin: 44% 40%; transition: transform .3s ease; }
+
 /* 오픈카 — 선글라스 + 열린 지붕 */
 .rk-face-fx .rk-shades { inset: 0; z-index: 36; display: none; }
 .rk-face-fx.heat .rk-shades { display: block; }

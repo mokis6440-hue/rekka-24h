@@ -33,6 +33,8 @@
     + '<span class="rk-roof"><i class="cabin"></i><i class="lid"></i></span>'
     + '<span class="rk-speed"><i></i><i></i><i></i><i></i></span>'
     + '<span class="rk-frost"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></span>'
+    + '<span class="rk-sweat"><i></i></span>'
+    + '<span class="rk-dumbm"></span>'
     + '<span class="rk-lip"><i></i></span>';
 
   var FX = [];   /* { host, el, lip, room, cur, lipOn, seed } */
@@ -90,7 +92,7 @@
   mount();
 
   /* ══ ① 표정 상태(홍조·인상·윙크·기쁨·눈동자·깜빡임·추위·오픈카·달리기) ═════ */
-  var EXPR = { blush: 0, frown: 0, wink: 0, happy: 0, eyes: 0, cold: 0, run: 0 };
+  var EXPR = { blush: 0, frown: 0, wink: 0, happy: 0, eyes: 0, cold: 0, run: 0, dumb: 0 };
   var WX = { cold: false, snow: false, lock: false };
   var HEAT = { manualUntil: 0, until: 0 };
   var exprTimer = 0;
@@ -103,6 +105,7 @@
     var cold = (t < EXPR.cold) || WX.cold;
     var frost = cold || WX.snow;
     var run = (t < EXPR.run) || heatOn;
+    var dumb = t < EXPR.dumb;
     var wink = t < EXPR.wink;
     var happy = t < EXPR.happy;
     var eyes = t < EXPR.eyes;
@@ -114,6 +117,7 @@
       cl.toggle('cold', cold);
       cl.toggle('run', run);
       cl.toggle('wink', wink);
+      cl.toggle('dumb', dumb);
       cl.toggle('happy', happy);
       cl.toggle('eyes-on', eyes || o.blink);
       cl.toggle('eyes-dart', eyes && !o._dartDone);
@@ -129,7 +133,7 @@
 
   function setExpr(name, ms) {
     ms = ms || 3600;
-    if (name === 'clear') { EXPR.blush = EXPR.frown = EXPR.wink = EXPR.happy = EXPR.eyes = EXPR.cold = EXPR.run = 0; applyClasses(); return; }
+    if (name === 'clear') { EXPR.blush = EXPR.frown = EXPR.wink = EXPR.happy = EXPR.eyes = EXPR.cold = EXPR.run = EXPR.dumb = 0; applyClasses(); return; }
     if (name === 'eyes') {
       EXPR.eyes = Math.max(EXPR.eyes, now() + ms);
       for (var i = 0; i < FX.length; i++) {
@@ -142,6 +146,7 @@
     } else if (EXPR.hasOwnProperty(name)) {
       EXPR[name] = Math.max(EXPR[name] || 0, now() + ms);
       applyClasses();
+      if (name === 'dumb') { try { if (window.rkLive && rkLive.play) rkLive.play('play', Math.min(ms, 2600)); } catch (e2) {} }
     }
     tickTimer(ms);
   }
@@ -151,7 +156,7 @@
     exprTimer = setTimeout(function () {
       applyClasses();
       var t = now();
-      if (t < EXPR.blush || t < EXPR.frown || t < EXPR.wink || t < EXPR.happy || t < EXPR.eyes || t < EXPR.cold || t < EXPR.run || t < HEAT.until) {
+      if (t < EXPR.blush || t < EXPR.frown || t < EXPR.wink || t < EXPR.happy || t < EXPR.eyes || t < EXPR.cold || t < EXPR.run || t < EXPR.dumb || t < HEAT.until) {
         tickTimer(500);
       }
     }, Math.max(200, Math.min(ms, 500)));
@@ -189,6 +194,7 @@
     frown: /(긴급|위험|경고|사고|화재|전복|추돌|조심|긴장|진지|집중|걱정|답답|왜\s*안|안\s*돼|안돼|안되|누락|빠졌|틀렸|잘못|에러|오류|실패|인상|찡그|짜증|화나|화내|한숨)/,
     dart: /(글쎄|어디\s*보자|어디보자|잠시만|잠깐만|생각|음…|음~|궁금|혹시|알아볼게|확인해\s*볼게|찾아볼게|분석|검색해\s*볼게|\?|？)/,
     wink: /(윙크|눈\s*감아|눈감아|한쪽\s*눈)/,
+    dumb: /(헐|대박|진짜야|말도\s*안|어이없|어의없|황당|세상에|설마|미쳤|뭐라고|장난해|헛소리|기가\s*막혀|기가\s*차|어이가)/,
     happy: /(신나|기뻐|기쁨|행복|좋아요|해냈|성공|축하|만세|신난다)/,
     offHeat: /(춥|추워|한파|오픈카\s*닫|지붕\s*닫|뚜껑\s*닫|원래대로|추워졌)/
   };
@@ -208,6 +214,7 @@
     if (RE.blush.test(body)) setExpr('blush', 4200);
     if (RE.frown.test(body)) setExpr('frown', 4200);
     if (RE.dart.test(body)) { if (now() > EXPR.eyes) setExpr('eyes', 2800); }
+    if (RE.dumb.test(body)) setExpr('dumb', 4600);
     if (RE.wink.test(body)) setExpr('wink', 1800);
     else if (RE.happy.test(body)) setExpr('happy', 2600);
   }
@@ -233,6 +240,7 @@
           if (/blush|shy|부끄/.test(k)) setExpr('blush', 3600);
           if (/frown|serious|찡그|인상/.test(k)) setExpr('frown', 3600);
           if (/wink/.test(k)) setExpr('wink', 1800);
+          if (/dumb|wtf|sweat|황당/.test(k)) setExpr('dumb', 4200);
           if (/happy|joy|smile|기쁨/.test(k)) setExpr('happy', 2600);
           if (/roll|flip/.test(k)) doRoll();
           if (/run|beach|달리/.test(k)) doRun();
@@ -452,7 +460,7 @@
     text: function (s) { onText('[ai] ' + s); },
     wx: function (cold, snow, lock) { WX.cold = !!cold; WX.snow = !!snow; WX.lock = !!lock; applyClasses(); },
     state: function () {
-      var out = { wx: { cold: WX.cold, snow: WX.snow }, ext: { blush: EXPR.blush > now(), frown: EXPR.frown > now(), wink: EXPR.wink > now(), happy: EXPR.happy > now(), eyes: EXPR.eyes > now(), cold: EXPR.cold > now(), run: EXPR.run > now(), heat: HEAT.until > now() }, fx: [] };
+      var out = { wx: { cold: WX.cold, snow: WX.snow }, ext: { blush: EXPR.blush > now(), frown: EXPR.frown > now(), wink: EXPR.wink > now(), happy: EXPR.happy > now(), eyes: EXPR.eyes > now(), cold: EXPR.cold > now(), run: EXPR.run > now(), dumb: EXPR.dumb > now(), heat: HEAT.until > now() }, fx: [] };
       for (var i = 0; i < FX.length; i++) out.fx.push({ room: FX[i].room, cls: FX[i].el.className, lipOn: FX[i].lipOn, cur: FX[i].cur });
       return out;
     }
