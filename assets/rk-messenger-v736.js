@@ -191,7 +191,7 @@
     el.hidden = false;
     S.open = true;
     document.body.classList.add('rkmg-open');
-    if (opt.c) openCh(opt.c);
+    if (opt.c) { openCh(opt.c); loadList(); }
     else { showList(); loadList(); }
     if (opt.share) { S.pick = opt.share; }
   }
