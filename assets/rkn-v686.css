@@ -152,13 +152,17 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
   font-weight: 900 !important;
 }
-#rk-vs[data-part="night"] .vs-status.idle { color: #cfe6ff !important; }
+#rk-vs[data-part="night"] .vs-status.idle,
+#rk-vs[data-part="night"] #vs-status.idle { color: #cfe6ff !important; }
 #rk-vs[data-part="night"] .vs-status.ans,
-#rk-vs[data-part="night"] .vs-status.answer {
+#rk-vs[data-part="night"] .vs-status.answer,
+#rk-vs[data-part="night"] #vs-status.ans,
+#rk-vs[data-part="night"] #vs-status.answer {
   color: #7dd3fc !important;
-  text-shadow: 0 0 10px rgba(56, 189, 248, 0.55) !important;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.6) !important;
 }
-#rk-vs[data-part="night"] .vs-status.err { color: #ffb4a2 !important; }
+#rk-vs[data-part="night"] .vs-status.err,
+#rk-vs[data-part="night"] #vs-status.err { color: #ffb4a2 !important; }
 
 /* 하단 시그니처 3버튼 — 4채널 · 홈 · 뒤로 */
 #rk-vs[data-part="night"] #rk-vs-nav .nvn-ic {
