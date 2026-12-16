@@ -103,6 +103,11 @@
       var e = list[i];
       /* TV 판이 홍보영상을 맡는 동안 옛 대문 영상은 멈춰 둔다(무음으로도 계속 돌지 않게) */
       if (e.id === 'gt-vid' && tvOwnsPromo()) { if (!e.paused || !e.muted) park(e); continue; }
+      /* 대화방이 떠 있는 동안 대문 방송은 멈추고 음소거 */
+      if (roomOn() && (e.id === 'rkt-v' || e.id === 'rkt-emg-v' || e.id === 'gt-vid')) {
+        if (!e.paused || !e.muted) { hush(e); }
+        continue;
+      }
       if (audible(e)) au.push(e);
     }
     if (au.length > L.maxAudible) L.maxAudible = au.length;
@@ -119,8 +124,16 @@
     var t = ev && ev.target;
     if (!isMedia(t)) return;
     if (denied(t)) { park(t); return; }
+    /* 대화방이 떠 있는 동안 대문 방송은 계속 조용히(다른 모듈이 소리를 다시 풀어도 되돌린다) */
+    if (t.id === 'rkt-v' || t.id === 'gt-vid' || t.id === 'rkt-emg-v') {
+      if (roomOn() && !t.paused) { hush(t); return; }
+    }
     if (audible(t)) claim(t, ev.type);
   }
+  function roomOn() {
+    try { var v = q('rk-vs'); return !!(v && !v.hidden && v.classList.contains('on')); } catch (e) { return false; }
+  }
+  window.rkRoomOn = roomOn;
 
   /* 화면 밖에서 만든 <audio> 까지 잡게 — play() 를 한 번 거친 요소는 직접 듣는다 */
   function track(el) {
@@ -308,11 +321,19 @@
     log('대화방 닫힘 — 방 안 소리 정리');
     try { if (window.rkGatePromoRestore) window.rkGatePromoRestore(); } catch (e1) {}
     try { if (window.rkTVResume) window.rkTVResume(); else if (window.rkGateAutoPromo) window.rkGateAutoPromo(); } catch (e2) {}
+    /* 방이 완전히 닫힌 뒤(애니메이션) 한 번 더 — 그 사이의 잠금 점검이 소리를 되돌려 놓을 수 있다 */
+    setTimeout(function () {
+      try { if (roomOn()) return; } catch (e) {}
+      try { if (window.rkGatePromoRestore) window.rkGatePromoRestore(); } catch (e3) {}
+      try { if (window.rkTVResume) window.rkTVResume(); } catch (e4) {}
+    }, 600);
   }
-  /* <video>/<audio> 가 새로 소리를 내면: 유튜브 판·대문 방송을 비켜 주고 TTS 도 멈춤 */
+  /* <video>/<audio> 가 새로 소리를 내면: 유튜브 판·대문 방송을 비켜 주고 TTS 도 멈춤
+     · 대문/TV·유튜브 모니터·대화방 판에서 난 소리 → 다른 판은 끈다
+     · 화면 밖 레키 음성(#rk-rt-audio)·모르는 오디오 → 유튜브 판은 그대로 둔다(듣던 노래가 갑자기 사라지면 더 놀란다) */
   function onMediaClaim(el, why) {
     var reg = regionOf(el);
-    if (reg !== 'cctv') {
+    if (reg === 'gate' || reg === 'tv' || reg === 'ytmon' || reg === 'room') {
       ytFrames().forEach(function (f) { if (regionOf(f) !== reg) blankFrame(f, 'media'); });
     }
     if (reg === 'room' || reg === 'other') parkOnAir();

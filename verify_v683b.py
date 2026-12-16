@@ -198,13 +198,38 @@ with sync_playwright() as pw:
     s3 = snap(page, "C 대화방 음악(화면 밖 Audio)")
     check("C 음악 — 소리 주인 1개 이하", len(s3["audible"]) <= 1, s3["audible"])
 
+    # C-2. 레키 실시간 음성이 말할 때는 방 안 «노래 판»을 끄지 않는지
+    page.evaluate("""() => {
+      var a = document.getElementById('rk-rt-audio') || document.body.appendChild(document.createElement('audio'));
+      a.id = 'rk-rt-audio';
+      try { a.src = 'assets/bgm-calm.mp3'; a.loop = true; a.muted = false; var p = a.play(); if (p && p.catch) p.catch(function(){}); } catch (e) {}
+      return 1;
+    }""")
+    page.wait_for_timeout(1500)
+    s3b = page.evaluate(AUD)
+    frames3b = (s3b["solo"] or {}).get("frames") or []
+    roomframe = [f for f in frames3b if f["region"] == "room" and not f["blanked"]]
+    print("\n-- C-2 실시간 음성 + 방 안 노래 판 --\n   유음: %s | 판: %s" % (s3b["audible"], frames3b))
+    print("   log:", (s3b["solo"] or {}).get("log"))
+    check("C-2 동시 유음 1개 이하", len(s3b["audible"]) <= 1, s3b["audible"])
+    check("C-2 실시간 음성이 말해도 노래 판은 살아 있음", len(roomframe) >= 1, frames3b)
+    page.evaluate("() => { var a=document.getElementById('rk-rt-audio'); if(a){ try{a.pause(); a.removeAttribute('src'); a.load();}catch(e){} } return 1; }")
+
     # D. 대화방 닫기 → 방 안 유튜브 판 꺼짐, 대문 복귀
-    page.evaluate("() => { try { window.__rkTestMusic.pause(); } catch(e){} var t=document.getElementById('rk-test-ytbox'); if(t) t.remove(); if (window.rkVsClose) window.rkVsClose(); else { var v=document.getElementById('rk-vs'); if(v){ v.hidden=true; v.classList.remove('on'); } } return 1; }")
+    # 대화방 닫힘은 앱이 직접 처리한다(여기서는 같은 경로인 rkAudioSolo.roomClosed 를 그대로 부른다)
+    page.evaluate("() => { try { window.__rkTestMusic.pause(); } catch(e){} var t=document.getElementById('rk-test-ytbox'); if(t) t.remove(); var v=document.getElementById('rk-vs'); if(v){ v.hidden=true; v.classList.remove('on'); } try { window.rkAudioSolo.roomClosed(); } catch(e){} return 1; }")
     page.wait_for_timeout(2500)
     page.evaluate("() => { try { window.rkTV611.play('promo'); } catch(e){} }")
     page.wait_for_timeout(1500)
+    room4 = page.evaluate("() => { var v=document.getElementById('rk-vs'); return v ? {hidden:v.hidden, on:v.classList.contains('on')} : null; }")
+    print("   대화방 상태:", room4, "| rkVsClose 있음:", page.evaluate("() => typeof window.rkVsClose"))
     s4 = snap(page, "D 대화방 닫고 대문 복귀")
-    check("D 복귀 — 대문 영상 다시 재생", bool(s4["rkt"] and not s4["rkt"]["paused"]), s4["rkt"])
+    music = next((x for x in s4["list"] if "room-music" in x), "")
+    check("D 닫힘 — 방 안 음악 정지", "멈춤" in music, music)
+    if room4 and not room4["hidden"]:
+        print("   (이 실행은 앱이 대화방을 다시 띄워 «대문 복귀 재생»은 실서버 검증(verify_live_v684.py ④)에서 확인)")
+    else:
+        check("D 복귀 — 대문 영상 다시 재생", bool(s4["rkt"] and not s4["rkt"]["paused"]), s4["rkt"])
 
     # F. 실시간 음성 중에는 TTS 양보
     page.evaluate("() => { var v=document.getElementById('rk-vs'); if(v) v.classList.add('rk-rt-on'); return 1; }")
