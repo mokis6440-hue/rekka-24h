@@ -1,4 +1,4 @@
-/*! rk-3dstate-v753.js — 레키 3D 상태 감독(자동 전환) · iOS 불투명 MP4 폴백
+/*! rk-3dstate-v754.js — 레키 3D 상태 감독(자동 전환) · iOS 불투명 MP4 폴백
  * ══════════════════════════════════════════════════════════════════════════════
  *  사장님 지시(2026-12-17 06:05~07:16 음성): "사람처럼 모든 행동·감정·상황이
  *  3D 영상으로 자연스럽게 바뀌는 레키" — 생각·슬픔·시무룩·귀쫑긋·음악·노래방까지
@@ -15,7 +15,7 @@
  * ══════════════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
-  var V = '753';
+  var V = '754';
   var CLIPS = ['idle-listen', 'perk-up', 'thinking', 'speaking', 'happy', 'empathy', 'sad', 'idle-low', 'music', 'karaoke'];
   /* 대문은 첫 화면이라 대기 2종만 미리 받고 나머지는 그때 받는다 */
   var EAGER = { 'idle-listen': 1, 'idle-low': 1 };
@@ -162,8 +162,10 @@
     if (st && st.classList.contains('on')) return true;
     var rad = el('rktx-rad');
     if (rad && rad.classList.contains('rkr-on')) return true;
-    var yt = document.querySelector('#rktx-body iframe[src*="youtube"], #yt-grid iframe[src*="youtube"], #rktx-frame iframe[src*="youtube"]');
-    if (yt) {
+    /* 유튜브 전용 창(사용자가 직접 튼 것)만 — 대문 TV 가 채널을 돌리며 틀어 두는 영상은 빼야
+       레키가 하루 종일 이어폰을 끼고 있지 않는다 */
+    var yt = document.querySelector('#rktx-body iframe[src*="youtube"], #rktx-frame iframe[src*="youtube"], #rk-yt iframe[src*="youtube"]');
+    if (yt && !(yt.closest && yt.closest('#rk-gate'))) {
       try {
         var r = yt.getBoundingClientRect();
         if (r.width > 40 && r.height > 40) return true;
@@ -181,12 +183,14 @@
   /* ── 상태 결정 — 한 곳에서만 (말하는 중 > 생각 > 표정 > 귀쫑긋 > 음악 > 시무룩) ── */
   function resolve(st, emo) {
     if (karaokeOn()) return 'karaoke';
-    if (st === 'answer' || st === 'speak') return emo || 'speaking';
-    if (st === 'think') return 'thinking';
     var m = moodNow();
     if (m && m !== S.mood) { S.mood = m; S.moodAt = now(); }
     var mc = moodClip(m);
+    /* 방금 정해진 표정(울음·공감·웃음)은 말하는 중에도 먼저 보여 준다 —
+       "슬플 때 울고"가 말이 끝날 때까지 미뤄지지 않게 (9초 뒤엔 말하기로 돌아간다) */
     if (mc && now() - S.moodAt < 9000) return mc;
+    if (st === 'answer' || st === 'speak') return emo || 'speaking';
+    if (st === 'think') return 'thinking';
     if (emo) return emo;
     if (held('perk-up')) return 'perk-up';
     if (held('sad')) return 'sad';
@@ -211,7 +215,8 @@
   /* ── 3D 엔진(상담방) 연결 ───────────────────────────────────────────── */
   global.RK3D_PICK = function (st, RK) {
     try {
-      if (st === 'answer' || st === 'speak' || st === 'think') S.lastAct = now();
+      var vs = el('rk-vs');
+      if (vs && !vs.hidden && (st === 'answer' || st === 'speak' || st === 'think')) S.lastAct = now();
       return resolve(st, RK && RK.emo);
     } catch (e) { return 'idle-listen'; }
   };
@@ -276,6 +281,11 @@
   if (typeof prevSub === 'function') {
     global.rkVsSub = function (t) {
       var s = String(t == null ? '' : t);
+      /* 상담방이 닫혀 있으면 자막이 흘러도 '가만히 있는' 것으로 친다 —
+         대문 레키가 혼자 시무룩해지지 않게 */
+      var vs = el('rk-vs');
+      var open = !!(vs && !vs.hidden);
+      if (!open) return prevSub.apply(this, arguments);
       if (/^\s*\[(me|mic|wait|idle|hear)\]/i.test(s)) {
         touch();
         if (!/^\s*\[idle\]/i.test(s)) flash('room', 'perk-up', 2600);
