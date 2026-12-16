@@ -235,10 +235,6 @@ body.rmm-rz-drag { overscroll-behavior: contain; }
    오히려 안 보인다(2026-12-17 실서버 확인 후 되돌림) */
 #rk-vs[data-part="night"] .vs-tv-hd { background-image: linear-gradient(180deg, #0f2443 0%, #0b1c33 100%) !important; color: #e0f2fe !important; }
 #rk-vs[data-part="night"] .vs-tv-hd .vs-tv-ttl { color: #f1f9ff !important; }
-/* 밤에 모니터 칸 안내 글씨가 어두운 배경에 묻히던 것 — 밝은 색으로 */
-#rk-vs[data-part="night"] .vs-tv-bd { color: #e6f3ff !important; }
-#rk-vs[data-part="night"] .vs-tv-bd b { color: #f1f9ff !important; }
-
 #rk-vs[data-part="night"] #rk-vs-nav { background-image: linear-gradient(180deg, rgba(10, 22, 38, .1), rgba(8, 17, 28, .92)) !important; }
 #rk-vs[data-part="night"] #rk-vs-nav .nvn { color: #e6f3ff !important; }
 #rk-vs[data-part="night"] #rk-vs-nav .nvn .nvn-lb { color: #e6f3ff !important; }
