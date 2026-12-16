@@ -1,0 +1,255 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v732 — 「미니 떠있는 창(PIP)」 스타일
+
+   사장님 확정 지시 (#106861 → #106866)
+     · 지금 보던 채널(고속도로 CCTV · 내 주변 CCTV · 유튜브 · 내 위치 지도 ·
+       홍보영상 등)을 화면 구석의 «작은 떠있는 창»에 띄워 둔 채로
+       다른 메뉴(표준요금계산기 · 세금계산서 · 모임방 · 레키 상담)를 쓴다.
+     · 손가락·마우스로 끌어서 네 구석 어디로든 옮긴다(화면 밖으로 나가지 않게 잡아 준다).
+     · 우상단 [작게/중간] · [크게(원래 화면 복귀)] · [닫기].
+     · 다른 시트·모달 위에서도 가려지지 않는다(z-index 9880) — 가리면 쓱 끌어 치우면 된다.
+
+   이모지 금지 — 그림문자 없이 SVG/도형만 쓴다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+#rkpip {
+  position: fixed;
+  z-index: 9880;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #0b2233;
+  border: 1px solid rgba(125, 211, 252, .55);
+  box-shadow: 0 12px 28px rgba(3, 20, 38, .42), inset 0 0 0 1px rgba(255, 255, 255, .22);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: Pretendard, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  will-change: left, top;
+}
+#rkpip[hidden] { display: none !important; }
+#rkpip.rkpip-in { animation: rkpipIn .18s ease-out both; }
+@keyframes rkpipIn { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: scale(1); } }
+#rkpip.rkpip-drag { box-shadow: 0 18px 40px rgba(3, 20, 38, .55), inset 0 0 0 1px rgba(255, 255, 255, .3); }
+
+/* ── 머리줄 — LIVE 점 · 채널 이름 · [작게] [크게] [닫기] ─────────────────── */
+.rkpip-hd {
+  flex: 0 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 20px;
+  padding: 0 4px 0 6px;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #0a2138 0%, #061525 100%);
+  border-bottom: 1px solid rgba(125, 211, 252, .2);
+  cursor: grab;
+  touch-action: none;
+}
+#rkpip.rkpip-drag .rkpip-hd { cursor: grabbing; }
+.rkpip-lb {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+  color: #e0f2fe;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  line-height: 1;
+}
+.rkpip-lb i {
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #f43f5e;
+  box-shadow: 0 0 5px rgba(244, 63, 94, .85);
+  animation: rkpipBlink 1.5s ease-in-out infinite;
+}
+@keyframes rkpipBlink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.rkpip-lb b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rkpip-lb em { font-style: normal; font-size: 8px; font-weight: 800; color: #7dd3fc; flex: 0 0 auto; }
+.rkpip-b {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 15px;
+  padding: 0;
+  box-sizing: border-box;
+  border: 1px solid rgba(125, 211, 252, .38);
+  border-radius: 5px;
+  background: rgba(23, 58, 94, .92);
+  color: #cfeafd;
+  font-family: inherit;
+  font-size: 8.5px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+}
+.rkpip-b svg { width: 9px; height: 9px; display: block; }
+.rkpip-b:active { transform: scale(.92); }
+#rkpip-size { width: auto; min-width: 20px; padding: 0 3px; letter-spacing: -.3px; }
+#rkpip-big { color: #eaf6ff; }
+#rkpip-x { background: rgba(127, 29, 29, .92); border-color: rgba(248, 113, 113, .55); color: #fee2e2; }
+
+/* ── 화면 자리 — 여기에 실제 채널 화면이 들어온다 ───────────────────────── */
+.rkpip-vp {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: #050d18;
+}
+/* 미니창 안에서는 «보기 전용» — 손짓은 창 전체가 받는다(끌어 옮기기) */
+.rkpip-vp > * { pointer-events: none !important; }
+
+/* ── ① 채널(TV 판 #rk-tv611)을 그대로 담았을 때 ─────────────────────────
+   머리줄·채널 줄·자막 띠는 숨기고 «영상 화면»만 꽉 채운다. */
+#rkpip .rkpip-vp > #rk-tv611 {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  opacity: 1 !important;
+  display: flex !important;
+  z-index: 1 !important;
+  background: #050d18 !important;
+}
+#rkpip .rkpip-vp > #rk-tv611 .rkt-hd,
+#rkpip .rkpip-vp > #rk-tv611 .rkt-chdock,
+#rkpip .rkpip-vp > #rk-tv611 .rkt-tk,
+#rkpip .rkpip-vp > #rk-tv611 .rkt-list,
+#rkpip .rkpip-vp > #rk-tv611 .rkt-emg-hd,
+#rkpip .rkpip-vp > #rk-tv611 .rkt-emg-body,
+#rkpip .rkpip-vp > #rk-tv611 .rkt-cctv-hd,
+#rkpip .rkpip-vp > #rk-tv611 .rkt-cctv-msg { display: none !important; }
+#rkpip .rkpip-vp > #rk-tv611 .rkt-screen { flex: 1 1 auto !important; min-height: 0 !important; }
+#rkpip .rkpip-vp > #rk-tv611 .rkt-cctv { border-radius: 0 !important; }
+#rkpip .rkpip-vp > #rk-tv611 .rkt-cctv-stage { flex: 1 1 auto !important; min-height: 0 !important; }
+#rkpip .rkpip-vp > #rk-tv611 .rkt-cctv-split,
+#rkpip .rkpip-vp > #rk-tv611 .rkt-cctv-grid { border-radius: 0 !important; }
+#rkpip .rkpip-vp > #rk-tv611 #rkc-v,
+#rkpip .rkpip-vp > #rk-tv611 #rkt-v { object-fit: cover !important; }
+#rkpip .rkpip-vp > #rk-tv611 .rkt-play { display: none !important; }
+
+/* ── ② 메뉴 화면(시트)을 담았을 때 — 통째로 작게 줄여 «지켜보기» ───────── */
+#rkpip .rkpip-vp > .rkpip-sheet {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+  transform-origin: 0 0 !important;
+  z-index: 1 !important;
+  box-shadow: none !important;
+}
+
+/* ── 대문 1번 모니터 — 채널을 미니창에 넘긴 자리(검은 구멍 대신 안내 판) ──────── */
+#rkpip-stage {
+  position: absolute;
+  inset: 7px;
+  z-index: 6;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  padding: 8px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #071a2b url(opt/rekka-promo-poster-v1-720.webp) center / cover no-repeat;
+  color: #eaf6ff;
+  text-align: center;
+}
+#rkpip-stage[hidden] { display: none !important; }
+#rk-gate.rkpip-tvaway #rkpip-stage { display: flex; }
+#rkpip-stage::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(4, 14, 28, .62) 0%, rgba(4, 14, 28, .84) 100%);
+}
+#rkpip-stage > * { position: relative; z-index: 1; }
+#rkpip-stage .rkpip-st-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px;
+  border: 1px solid rgba(148, 214, 255, .45);
+  background: rgba(6, 20, 38, .55);
+  font-size: 9.5px; font-weight: 900; letter-spacing: .2px; color: #d8f1ff;
+}
+#rkpip-stage .rkpip-st-tag i {
+  width: 5px; height: 5px; border-radius: 50%; background: #f43f5e;
+  box-shadow: 0 0 5px rgba(244, 63, 94, .9);
+}
+#rkpip-stage b {
+  font-size: 13px; font-weight: 900; letter-spacing: -.35px; color: #fff;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+#rkpip-stage em { font-style: normal; font-size: 10.5px; font-weight: 700; color: #bae6fd; }
+#rkpip-st-back {
+  margin-top: 3px;
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 26px; padding: 0 12px;
+  border-radius: 999px; border: 1px solid #7dd3fc;
+  background: rgba(14, 165, 233, .92);
+  color: #fff; font-family: inherit; font-size: 11px; font-weight: 900;
+  cursor: pointer;
+}
+#rkpip-st-back svg { width: 11px; height: 11px; }
+#rkpip-st-back:active { transform: scale(.96); }
+
+/* ── 대문·통화면 머리줄에 붙는 작은 [미니창] 단추 ─────────────────────── */
+.rkpip-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 7px;
+  border: 1px solid #9fd7f7;
+  background: linear-gradient(180deg, #eaf7ff, #d8eefd);
+  color: #0369a1;
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: -.25px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.rkpip-btn svg { width: 10px; height: 10px; flex: 0 0 auto; }
+.rkpip-btn:active { transform: scale(.95); }
+.rkpip-btn.rkpip-btn-ic { width: 20px; padding: 0; justify-content: center; }
+/* TV 판 머리줄(.rkt-hd) 안에서는 어두운 톤에 맞춘다 */
+.rkt-hd .rkpip-btn {
+  height: 18px;
+  width: 18px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 5px;
+  border-color: rgba(125, 211, 252, .5);
+  background: rgba(23, 58, 94, .92);
+  color: #cfeafd;
+}
+.rkt-hd .rkpip-btn svg { width: 10px; height: 10px; }
+/* 야간(밤) 대문에서도 그대로 보이게 */
+#rk-gate[data-part="night"] .rkpip-btn { border-color: #7dd3fc; background: rgba(11, 34, 51, .9); color: #e0f2fe; }
+
+@media (prefers-reduced-motion: reduce) {
+  #rkpip.rkpip-in { animation: none; }
+}

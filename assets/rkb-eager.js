@@ -6857,7 +6857,12 @@
     }, 500);
     try {
       new MutationObserver(function () {
-        if (g.hidden) { stopPoll(); if (S.open) close(); stopTicker(); }
+        /* v724 — 채널이 «미니 떠있는 창(PIP)»에 담겨 있으면 대문이 내려가도 끄지 않는다 */
+        if (g.hidden) {
+          stopPoll();
+          if (S.open && !(typeof window.rkPipOn === 'function' && window.rkPipOn())) close();
+          stopTicker();
+        }
         else {
           build();
           setTimeout(function () { try { autoPromoCheck(); } catch (eA0) {} }, 90);
