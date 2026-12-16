@@ -1,3 +1,484 @@
+/* ── assets/rk-audiolock-v702.js ── */
+/* ═══════════════════════════════════════════════════════════════════════════
+   v702 「대문 홍보영상 음성 이중겹침 제거」 — 전역 단일 재생 잠금
+   사장님 제보 #104364: "지금홍보 영상건 음성이 이중으로 겹침"
+
+   왜 생겼나
+     · v680 부터 폰 대문의 홍보영상 채널은 TV 판(#rk-tv611 → <video id="rkt-v">)이 맡는다.
+       그런데 옛 대문 영상(#gt-vid)은 화면에서만 숨겨 두고(display:none) DOM 에는 그대로 남아,
+       브리핑이 끝나거나 유튜브 판을 닫거나 첫 터치가 들어올 때마다 소리를 켜고 다시 재생됐다.
+       → 같은 홍보영상이 «보이는 rkt-v»와 «숨은 gt-vid» 두 곳에서 서로 다른 지점으로 흘러
+         나레이션이 두 겹으로 들렸다(음성 이중겹침).
+
+   이 잠금이 하는 일
+     ① TV 판이 홍보영상 채널을 맡는 동안 gt-vid 는 재생·소리 모두 금지(play·volumechange 즉시 되돌림).
+     ② 화면 안 모든 <video>/<audio> 를 감시해, «소리가 나는» 요소는 언제나 1개만 남긴다.
+        (play·playing·volumechange + 0.5초 안전 점검. 무음 장식 영상은 그대로 둔다 — 움직임 유지)
+     ③ 어느 길로 소리가 켜지든 나머지는 즉시 pause() + muted=true.
+   이모지 금지 규칙 — 그림문자 대신 SVG 를 쓴다.
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  if (window.__rkAudioLock702) return;
+  window.__rkAudioLock702 = 1;
+
+  var L = { owner: null, at: 0, kills: [], sweeps: 0, maxAudible: 0 };
+  var SEEN = [];   /* play() 가 불린 모든 미디어(화면 밖 <audio> 포함) */
+
+  function q(id) { try { return document.getElementById(id); } catch (e) { return null; } }
+  function isMedia(n) { return !!(n && n.nodeType === 1 && (n.tagName === 'VIDEO' || n.tagName === 'AUDIO')); }
+  function audible(n) {
+    try { return isMedia(n) && !n.paused && !n.muted && n.volume > 0; } catch (e) { return false; }
+  }
+  function allMedia() {
+    var out = [];
+    try { out = [].slice.call(document.querySelectorAll('video,audio')); } catch (e) { out = []; }
+    /* 화면에 붙지 않은 채 만든 <audio>(대화방 음악 등)도 놓치지 않는다 */
+    for (var i = 0; i < SEEN.length; i++) { if (out.indexOf(SEEN[i]) < 0) out.push(SEEN[i]); }
+    return out;
+  }
+  function name(n) { return (n && (n.id || n.tagName)) || '?'; }
+
+  /* TV 판(#rk-tv611)이 지금 홍보영상(또는 광고영상) 채널을 맡고 있는가 */
+  function tvOwnsPromo() {
+    try {
+      var box = q('rk-tv611');
+      if (!box || box.hidden || !box.classList.contains('on')) return false;
+      if (window.rkTV611 && window.rkTV611.state) {
+        var st = window.rkTV611.state();
+        if (st && st.open) return st.ch === 'promo' || st.ch === 'ad';
+      }
+      /* 상태 손잡이가 아직 없을 때(첫 부팅 몇백 ms)는 화면만 보고 판단한다 */
+      var v = q('rkt-v');
+      return !!(v && !v.hidden && v.currentSrc);
+    } catch (e) { return false; }
+  }
+  window.rkTvOwnsPromo = tvOwnsPromo;
+
+  /* 이 요소는 «소리를 내면 안 되는» 자리인가 — TV 판이 홍보영상을 맡는 동안의 옛 대문 영상 */
+  function denied(n) {
+    if (!n || !n.id) return false;
+    if (n.id === 'gt-vid') return tvOwnsPromo();
+    return false;
+  }
+
+  function hush(n) {
+    try { n.pause(); } catch (e0) {}
+    try { n.muted = true; } catch (e1) {}
+  }
+  function park(n) {                       /* 숨은 대문 영상은 소리만이 아니라 «재생 자체»를 멈춘다 */
+    hush(n);
+    try { if (n.currentTime > 0.05) n.currentTime = 0; } catch (e2) {}
+  }
+  window.rkAudioPark = park;
+
+  function note(keep, kill, why) {
+    L.kills.push({ at: Date.now(), keep: name(keep), kill: name(kill), why: why || '' });
+    if (L.kills.length > 60) L.kills.shift();
+  }
+
+  /* 하나만 남긴다 — 지금 소리를 내는 «다른» 요소를 즉시 멈추고 음소거 */
+  function claim(el, why) {
+    if (!isMedia(el) || !audible(el)) return false;
+    if (denied(el)) { park(el); return false; }
+    var list = allMedia(), i, o, muted = 0;
+    for (i = 0; i < list.length; i++) {
+      o = list[i];
+      if (o === el || !audible(o)) continue;
+      hush(o); muted++;
+      note(el, o, why || 'play');
+    }
+    try { el.__rkAudAt = Date.now(); } catch (e2) {}
+    L.owner = el; L.at = Date.now();
+    /* v702 — 새 소리가 시작되면 유튜브 판·대문 방송·TTS 를 비켜 준다 */
+    try { if (window.rkAudioSolo && window.rkAudioSolo.onMediaClaim) window.rkAudioSolo.onMediaClaim(el, why); } catch (e3) {}
+    return muted > 0;
+  }
+
+  /* 0.5초 안전 점검 — 이벤트를 놓친 경우(다른 스크립트가 muted 만 바꾸는 등)에도 1개로 되돌린다 */
+  function sweep() {
+    L.sweeps++;
+    var list = allMedia(), i, au = [];
+    for (i = 0; i < list.length; i++) {
+      var e = list[i];
+      /* TV 판이 홍보영상을 맡는 동안 옛 대문 영상은 멈춰 둔다(무음으로도 계속 돌지 않게) */
+      if (e.id === 'gt-vid' && tvOwnsPromo()) { if (!e.paused || !e.muted) park(e); continue; }
+      if (audible(e)) au.push(e);
+    }
+    if (au.length > L.maxAudible) L.maxAudible = au.length;
+    if (au.length < 2) { if (au.length === 1) L.owner = au[0]; return; }
+    /* 가장 최근에 소리를 낸 하나만 남긴다 */
+    au.sort(function (a, b) { return (b.__rkAudAt || 0) - (a.__rkAudAt || 0); });
+    var keep = au[0];
+    for (i = 1; i < au.length; i++) { hush(au[i]); note(keep, au[i], 'sweep'); }
+    L.owner = keep;
+  }
+  window.rkAudioSweep = sweep;
+
+  function onEv(ev) {
+    var t = ev && ev.target;
+    if (!isMedia(t)) return;
+    if (denied(t)) { park(t); return; }
+    if (audible(t)) claim(t, ev.type);
+  }
+
+  /* 화면 밖에서 만든 <audio> 까지 잡게 — play() 를 한 번 거친 요소는 직접 듣는다 */
+  function track(el) {
+    if (!isMedia(el) || el.__rkTracked) return;
+    el.__rkTracked = 1;
+    SEEN.push(el);
+    if (SEEN.length > 80) SEEN.shift();
+    try { el.addEventListener('play', function () { onEv({ target: el, type: 'play' }); }); } catch (e0) {}
+    try { el.addEventListener('playing', function () { onEv({ target: el, type: 'playing' }); }); } catch (e1) {}
+    try { el.addEventListener('volumechange', function () { onEv({ target: el, type: 'volumechange' }); }); } catch (e2) {}
+  }
+  window.rkAudioTrack = track;
+  try {
+    var _play = window.HTMLMediaElement && HTMLMediaElement.prototype && HTMLMediaElement.prototype.play;
+    if (typeof _play === 'function' && !_play.__rk702) {
+      var _wrap = function () {
+        var el = this;
+        try { track(el); } catch (e0) {}
+        var r = _play.apply(el, arguments);
+        try {
+          setTimeout(function () {
+            try { if (denied(el)) park(el); else if (audible(el)) claim(el, 'play'); } catch (e1) {}
+          }, 0);
+        } catch (e2) {}
+        return r;
+      };
+      _wrap.__rk702 = 1;
+      HTMLMediaElement.prototype.play = _wrap;
+    }
+  } catch (e5) {}
+
+  try {
+    document.addEventListener('play', onEv, true);
+    document.addEventListener('playing', onEv, true);
+    document.addEventListener('volumechange', onEv, true);
+  } catch (e3) {}
+  try { setInterval(sweep, 500); } catch (e4) {}
+  window.rkAudioLock = {
+    state: function () {
+      var list = allMedia(), au = [], i;
+      for (i = 0; i < list.length; i++) if (audible(list[i])) au.push(name(list[i]));
+      return { audible: au, owner: name(L.owner), maxAudible: L.maxAudible, sweeps: L.sweeps, kills: L.kills.slice(-10) };
+    },
+    claim: claim, sweep: sweep, park: park, tvOwnsPromo: tvOwnsPromo, all: function () { return allMedia(); }
+  };
+})();
+
+/* ── assets/rk-audiosolo-v702.js ── */
+/* ═══════════════════════════════════════════════════════════════════════════
+   v702 「소리는 언제나 하나」 — 유튜브 iframe · 대화방(#rk-vs) · TTS · 실시간 음성까지
+   사장님 추가 제보 #104620: "렉키한테 이선희 소녀의기도 노래틀어줘 했는데 음성이 지금과 이전음성 두개가 나옮"
+   사장님 추가 제보 #104631: "처음 기본세팅 ai와 겹침"
+
+   왜 생겼나
+     · 대화방에서 노래를 부탁하면 방 안 유튜브 판(#vs-tv-youtube → #vt-yt-play)에 <iframe> 이 새로 뜨는데,
+       그 순간 대문 TV 판(#rkt-v)과 이전에 열어 둔 유튜브 판(#rkt-fr·#rktx-frame·#rkyo-frame)이
+       그대로 재생되고 있었다 → «지금 곡»과 «이전 소리»가 두 겹.
+     · 기본 목소리(Web Speech TTS)와 실시간 레키 음성(#rk-rt-audio)이 서로 비켜 주지 않았다.
+     · 대화방을 껐다 켜거나 대문↔대화방을 오갈 때 옛 RTCPeerConnection·remoteAudio 가 남으면 AI 목소리가 2겹.
+
+   이 잠금이 하는 일
+     ① 페이지의 모든 YouTube <iframe>(youtube.com/embed·youtube-nocookie.com/embed)을 감시 —
+        새 영상이 뜨면 대문/TV 영상은 즉시 pause+muted, «다른» 유튜브 iframe 은 src='about:blank' 로 종료.
+     ② 대화방(#rk-vs)이 열리면 대문 홍보영상(TV 판)부터 멈춤. 대화방이 닫히면 방 안 유튜브·라디오를 끊고 대문으로 넘김.
+     ③ TTS(speechSynthesis)는 새로 말할 때 이전 발화를 먼저 취소 — 목소리 두 개 금지. 실시간 음성이 켜져 있으면 TTS 는 양보.
+     ④ RTCPeerConnection 은 새 연결을 만들기 전에 이전 연결·트랙·remoteAudio(srcObject)를 100% 정리.
+   이모지 금지 규칙 — 그림문자 대신 SVG 를 쓴다.
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  if (window.__rkAudioSolo702) return;
+  window.__rkAudioSolo702 = 1;
+
+  var LK = window.rkAudioLock || {};
+  var L = { frames: [], blanked: 0, pcs: [], speech: 0, last: '', kills: [] };
+
+  function q(id) { try { return document.getElementById(id); } catch (e) { return null; } }
+  function isMedia(n) { return !!(n && n.nodeType === 1 && (n.tagName === 'VIDEO' || n.tagName === 'AUDIO')); }
+  function audible(n) { try { return isMedia(n) && !n.paused && !n.muted && n.volume > 0; } catch (e) { return false; } }
+  function allMedia() {
+    try { if (window.rkAudioLock && window.rkAudioLock.all) return window.rkAudioLock.all(); } catch (e) {}
+    try { return [].slice.call(document.querySelectorAll('video,audio')); } catch (e) { return []; }
+  }
+  function name(n) { return (n && (n.id || n.tagName)) || '-'; }
+  function log(what) { L.kills.push({ at: Date.now(), what: String(what || '') }); if (L.kills.length > 80) L.kills.shift(); }
+
+  function hush(n) { try { n.pause(); } catch (e0) {} try { n.muted = true; } catch (e1) {} }
+
+  /* ── ① 유튜브 iframe ────────────────────────────────────────────────── */
+  function isYtFrame(f) {
+    if (!f || f.nodeType !== 1 || f.tagName !== 'IFRAME') return false;
+    var s = '';
+    try { s = String(f.getAttribute('src') || ''); } catch (e) { s = ''; }
+    if (!s) { try { s = String(f.src || ''); } catch (e2) { s = ''; } }
+    if (!s || /^about:blank/i.test(s)) s = String(f.__rkOldSrc || '');   /* 꺼 둔 판도 계속 세어 둔다 */
+    return /youtube(-nocookie)?\.com\/embed|youtube\.com\/embed\/|youtu\.be\//i.test(s);
+  }
+  function frameLive(f) {
+    try {
+      if (!f || f.__rkBlanked) return false;
+      if (f.hidden) return false;
+      var r = f.getBoundingClientRect();
+      if (r.width < 40 || r.height < 30) return false;
+      var c = getComputedStyle(f);
+      return c.display !== 'none' && c.visibility !== 'hidden';
+    } catch (e) { return false; }
+  }
+  function ytFrames() {
+    var out = [];
+    try { [].slice.call(document.querySelectorAll('iframe')).forEach(function (f) { if (isYtFrame(f)) out.push(f); }); } catch (e) {}
+    return out;
+  }
+  function regionOf(n) {
+    try {
+      if (!n || !n.closest) return '';
+      if (n.closest('#rk-vs')) return 'room';
+      if (n.closest('#rkyo')) return 'ytmon';
+      if (n.closest('#rk-tv611') || n.closest('#gt-scr') || n.closest('#gt-stage') || n.closest('#gt-pages')) return 'gate';
+      if (n.closest('#rk-cctv')) return 'cctv';
+      if (n.closest('#rk-tv') || n.closest('.tv-frame')) return 'tv';
+    } catch (e) {}
+    return 'other';
+  }
+
+  function blankFrame(f, why) {
+    if (!f || f.__rkBlanked) return;
+    f.__rkBlanked = 1; L.blanked++;
+    try { f.__rkOldSrc = f.getAttribute('src') || ''; } catch (e0) {}
+    try { f.removeAttribute('src'); } catch (e1) {}
+    try { f.src = 'about:blank'; } catch (e2) {}
+    log('iframe 끔(' + (why || '') + '):' + String((f.id || f.className || 'iframe')).slice(0, 24));
+  }
+  /* 대문/TV 의 홍보·방송 영상은 «재생 자체»를 멈춘다(무음이어도 멈춘다 — 돌아왔을 때 두 겹이 되지 않게) */
+  function parkOnAir() {
+    ['rkt-v', 'gt-vid', 'rkt-emg-v'].forEach(function (id) {
+      var v = q(id); if (!v) return;
+      try { v.pause(); } catch (e0) {}
+      try { v.muted = true; } catch (e1) {}
+    });
+    if (LK.park) { try { LK.park(q('gt-vid')); } catch (e2) {} }
+  }
+  /* 새 소리(유튜브 한 개)만 살리고 나머지를 전부 세운다 */
+  function soloFrame(frame, why) {
+    if (!frame || frame.__rkSolo === (L.last + '#')) return;
+    L.last = name(frame) + '@' + Date.now();
+    frame.__rkSolo = L.last;
+    /* 같은 판(대화방/유튜브 모니터) 안의 다른 아이프레임만 살리고, 나머지는 끈다 */
+    var reg = regionOf(frame);
+    ytFrames().forEach(function (f) {
+      if (f === frame) return;
+      if (regionOf(f) === reg && reg !== 'gate') return;   /* 같은 판의 분할 화면은 그대로 */
+      blankFrame(f, why || 'solo');
+    });
+    /* 소리 있는 <video>/<audio> 는 이 판 밖에 있으면 즉시 정지 */
+    allMedia().forEach(function (m) {
+      if (!audible(m)) return;
+      if (regionOf(m) === reg) return;
+      hush(m); log('영상 끔(' + (why || 'solo') + '):' + name(m));
+    });
+    parkOnAir();
+    speechStop('youtube');
+    log('유튜브 하나만 재생:' + name(frame) + ' / ' + reg);
+  }
+
+  /* ── ② 대화방(#rk-vs) 열기/닫기 ────────────────────────────────────── */
+  function roomOpen() {
+    parkOnAir();
+    /* 대화방 밖의 유튜브 판은 전부 종료 — 방 안에서 트는 곡/영상만 소리를 낸다 */
+    ytFrames().forEach(function (f) { if (regionOf(f) !== 'room') blankFrame(f, 'room-open'); });
+    allMedia().forEach(function (m) {
+      if (!audible(m)) return;
+      if (regionOf(m) === 'room') return;
+      hush(m); log('방 열림 — 영상 끔:' + name(m));
+    });
+    log('대화방 열림 — 대문 소리 비켜 줌');
+  }
+  function roomClosed() {
+    /* 방 안 유튜브 판·라디오를 끊고, 남은 소리는 대문이 이어받는다 */
+    ytFrames().forEach(function (f) { if (regionOf(f) === 'room') blankFrame(f, 'room-close'); });
+    allMedia().forEach(function (m) {
+      if (regionOf(m) !== 'room') return;
+      hush(m); log('방 닫힘 — 방 안 소리 끔:' + name(m));
+    });
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e0) {}
+    log('대화방 닫힘 — 방 안 소리 정리');
+    try { if (window.rkGatePromoRestore) window.rkGatePromoRestore(); } catch (e1) {}
+    try { if (window.rkTVResume) window.rkTVResume(); else if (window.rkGateAutoPromo) window.rkGateAutoPromo(); } catch (e2) {}
+  }
+  /* <video>/<audio> 가 새로 소리를 내면: 유튜브 판·대문 방송을 비켜 주고 TTS 도 멈춤 */
+  function onMediaClaim(el, why) {
+    var reg = regionOf(el);
+    if (reg !== 'cctv') {
+      ytFrames().forEach(function (f) { if (regionOf(f) !== reg) blankFrame(f, 'media'); });
+    }
+    if (reg === 'room' || reg === 'other') parkOnAir();
+    speechStop('media');
+  }
+  function watchRoom() {
+    var v = q('rk-vs');
+    if (!v) { setTimeout(watchRoom, 400); return; }
+    var was = !v.hidden;
+    try {
+      new MutationObserver(function () {
+        var on = !v.hidden;
+        if (on && !was) roomOpen();
+        else if (!on && was) roomClosed();
+        was = on;
+      }).observe(v, { attributes: true, attributeFilter: ['hidden', 'class'] });
+    } catch (e) {}
+    if (was) roomOpen();
+  }
+
+  /* ── ③ TTS ↔ 실시간 음성 ──────────────────────────────────────────── */
+  function rtActive() {
+    try { if (window.rkRtActive) return true; } catch (e) {}
+    try { var a = q('rk-rt-audio'); if (a && a.srcObject) return true; } catch (e1) {}
+    try { var vs = q('rk-vs'); if (vs && vs.classList.contains('rk-rt-on')) return true; } catch (e2) {}
+    return false;
+  }
+  function speechStop(why) {
+    try { if (window.speechSynthesis) { window.speechSynthesis.cancel(); L.speech++; } } catch (e) {}
+    log('TTS 정지(' + (why || '') + ')');
+  }
+  function watchSpeech() {
+    var ss = window.speechSynthesis;
+    if (!ss || ss.__rk702) return;
+    ss.__rk702 = 1;
+    var orig = ss.speak.bind(ss);
+    ss.speak = function (u) {
+      /* 실시간 레키 음성이 켜져 있으면 기본 TTS 는 양보한다(AI 목소리 2겹 금지) */
+      if (rtActive()) { L.speech++; log('TTS 양보(실시간 음성 중)'); return; }
+      /* 이미 «말하는 중» 에 새 발화가 들어오면 이전 것을 끊어 두 목소리가 겹치지 않게 한다.
+         (끝난 뒤 들어오는 다음 문장은 그대로 읽는다 — 브리핑 여러 장 읽기가 끊기지 않게) */
+      try { if (ss.speaking || ss.pending) { ss.cancel(); log('TTS 겹침 — 이전 발화 취소'); } } catch (e0) {}
+      L.speech++;
+      try { return orig(u); } catch (e1) { return undefined; }
+    };
+  }
+
+  /* ── ④ RTCPeerConnection 하나만 ─────────────────────────────────────── */
+  function stopRemoteAudio(keep) {
+    allMedia().forEach(function (m) {
+      if (m === keep) return;
+      try { if (m.srcObject) { m.pause(); m.srcObject = null; log('remoteAudio 정리:' + name(m)); } } catch (e) {}
+    });
+  }
+  function closeOtherPcs() {
+    var list = L.pcs.slice();
+    L.pcs = [];
+    list.forEach(function (pc) {
+      try { if (pc.__rkClosed) return; } catch (e) {}
+      try { pc.__rkClosed = 1; } catch (e1) {}
+      try { if (pc.getSenders) pc.getSenders().forEach(function (s) { try { if (s && s.track) s.track.stop(); } catch (e2) {} }); } catch (e3) {}
+      try { if (pc.close) pc.close(); } catch (e4) {}
+      log('옛 RTCPeerConnection 닫음');
+    });
+    stopRemoteAudio(null);
+  }
+  function watchPC() {
+    ['RTCPeerConnection', 'webkitRTCPeerConnection'].forEach(function (k) {
+      var C = window[k];
+      if (typeof C !== 'function' || C.__rk702) return;
+      var W = function (cfg) {
+        closeOtherPcs();
+        var pc = new C(cfg);
+        L.pcs.push(pc);
+        try {
+          pc.addEventListener('connectionstatechange', function () {
+            var st = pc.connectionState;
+            if (st === 'closed' || st === 'failed' || st === 'disconnected') {
+              L.pcs = L.pcs.filter(function (x) { return x !== pc; });
+              if (st === 'closed') stopRemoteAudio(null);
+            }
+          });
+        } catch (e) {}
+        return pc;
+      };
+      try { W.prototype = C.prototype; } catch (e0) {}
+      try { Object.keys(C).forEach(function (kk) { try { W[kk] = C[kk]; } catch (e1) {} }); } catch (e2) {}
+      W.__rk702 = 1;
+      try { window[k] = W; } catch (e3) {}
+    });
+  }
+
+  /* ── ⑤ 감시 시작 ────────────────────────────────────────────────────── */
+  function scanFrames() {
+    ytFrames().forEach(function (f) {
+      if (!frameLive(f)) return;
+      var src = '';
+      try { src = String(f.getAttribute('src') || f.src || ''); } catch (e) { src = ''; }
+      if (!/autoplay=1/i.test(src)) return;   /* 자동재생으로 뜬 것만 «지금 소리»로 본다 */
+      if (f.__rkSolo) return;
+      soloFrame(f, 'scan');
+    });
+  }
+  function watchFrames() {
+    try {
+      new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var m = muts[i];
+          if (m.type === 'attributes') {
+            var t = m.target;
+            /* 새로 «유튜브 주소» 로 다시 살아난 판만 다시 감시한다(우리가 꺼 둔 about:blank 는 그대로) */
+            if (isYtFrame(t)) {
+              try { var cur = String(t.getAttribute('src') || ''); if (/youtube/i.test(cur)) t.__rkBlanked = 0; } catch (eC) {}
+            }
+            scanFrames();
+            continue;
+          }
+          var add = m.addedNodes || [];
+          for (var j = 0; j < add.length; j++) {
+            var n = add[j];
+            if (!n || n.nodeType !== 1) continue;
+            if (isYtFrame(n)) { n.__rkBlanked = 0; }
+          }
+          scanFrames();
+        }
+      }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'hidden', 'class'] });
+    } catch (e) {}
+  }
+  /* 유튜브 플레이어가 «재생 중» 이라고 알려 오면 그 판이 주인 */
+  function watchYtMsg() {
+    try {
+      window.addEventListener('message', function (ev) {
+        var o = String((ev && ev.origin) || '');
+        if (o.indexOf('youtube') < 0) return;
+        var d = null;
+        try { d = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data; } catch (e) { return; }
+        var playing = false;
+        try {
+          if (d && d.event === 'onStateChange' && d.info === 1) playing = true;
+          if (d && d.event === 'infoDelivery' && d.info && d.info.playerState === 1) playing = true;
+        } catch (e2) {}
+        if (!playing) return;
+        var f = null;
+        try { f = [].slice.call(document.querySelectorAll('iframe')).filter(function (x) { return x.contentWindow === ev.source; })[0] || null; } catch (e3) {}
+        if (f) soloFrame(f, 'playing');
+      }, false);
+    } catch (e) {}
+  }
+
+  try { watchSpeech(); } catch (e0) {}
+  try { watchPC(); } catch (e1) {}
+  try { watchFrames(); } catch (e2) {}
+  try { watchYtMsg(); } catch (e3) {}
+  try { watchRoom(); } catch (e4) {}
+  try { setInterval(function () { try { scanFrames(); } catch (e) {} }, 900); } catch (e5) {}
+  /* 다른 모듈이 소리를 켤 때 같이 부를 수 있는 손잡이 */
+  window.rkAudioSolo = {
+    frame: soloFrame, roomOpen: roomOpen, roomClosed: roomClosed, onMediaClaim: onMediaClaim,
+    parkOnAir: parkOnAir, speechStop: speechStop, closePc: closeOtherPcs,
+    state: function () {
+      var f = ytFrames().map(function (x) { return { id: name(x), region: regionOf(x), live: frameLive(x), blanked: !!x.__rkBlanked }; });
+      return { frames: f, blanked: L.blanked, tts: L.speech, pcs: L.pcs.length, log: L.kills.slice(-8) };
+    }
+  };
+})();
+
 /* ── assets/gate-v604.js ── */
 /* ═══════════════════════════════════════════════════════════════════════════
    렉카연대 24시 — v604 「신세계 대문」 스크립트
@@ -549,10 +1030,46 @@
     return false;
   }
 
+  /* ── v702 — 홍보영상 채널의 주인은 언제나 한 곳 ────────────────────────
+     사장님 제보 #104364(음성 이중겹침): v680 부터 폰 대문 홍보영상은 TV 판(#rk-tv611·rkt-v)이 맡는다.
+     옛 대문 영상(#gt-vid)은 화면에서만 숨겨 둔 채 DOM 에 남아 있어, 브리핑 끝·유튜브 닫기·첫 터치마다
+     소리를 켜고 다시 재생됐다 → 같은 나레이션이 두 겹으로 들렸다.
+     이제 TV 판이 홍보영상을 맡는 동안 gt-vid 는 «재생·소리 모두» 멈추고, 대문으로 돌아올 때도
+     gt-vid 를 깨우지 않고 TV 판(rkt-v)을 그대로 쓴다. */
+  function gatePromoOnTV() {
+    try { if (typeof window.rkTvOwnsPromo === 'function') return !!window.rkTvOwnsPromo(); } catch (e) {}
+    return false;
+  }
+  function parkGateVideo() {
+    var gv = G.vid || null;
+    if (!gv) { try { gv = window.document.getElementById('gt-vid'); } catch (e0) { gv = null; } }
+    if (!gv) return false;
+    try { gv.pause(); } catch (e1) {}
+    try { gv.muted = true; } catch (e2) {}
+    try { if (gv.currentTime > 0.05) gv.currentTime = 0; } catch (e3) {}
+    return true;
+  }
+  /* 대문 모니터로 돌아오는 모든 길(브리핑 끝·TV 닫기·유튜브 닫기·속보 끝)이 이 함수만 쓴다 */
+  function restoreGatePromo() {
+    if (gatePromoOnTV()) { parkGateVideo(); return false; }   /* TV 판이 맡는다 — gt-vid 는 깨우지 않는다 */
+    var gv = G.vid;
+    if (!gv) return false;
+    try {
+      if (muted() || !soundOn()) gv.muted = true;
+      else { gv.muted = false; gv.volume = 0.9; }
+      var p = gv.play(); if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+    return true;
+  }
+  window.rkGatePromoRestore = restoreGatePromo;
+  window.rkGatePromoPark = parkGateVideo;
+
   /* 첫 터치 — 영상이 흐르고(소리까지) 레키가 땡구르르 구르고 웃은 뒤 음성 대화로 */
   function firstTouch() {
     if (G.touched) return;
     G.touched = 1;
+    /* v702 — TV 판이 홍보영상을 맡고 있으면 옛 대문 영상은 소리도 재생도 하지 않는다 */
+    if (gatePromoOnTV()) { parkGateVideo(); return; }
     try { if (G.vid) { G.vid.play().catch(function () {}); } } catch (e) {}
     /* v609(#94670) — 첫 터치 = 사용자 제스처. 기본이 소리 켜짐이므로
        브라우저가 막아 두었던 유음 재생을 이 순간 확실히 푼다. */
@@ -646,10 +1163,30 @@
     try { if (window.rk607Muted && window.rk607Muted()) return false; } catch (e) {}
     return true;
   }
+  /* v702 — 대문 소리 단추가 TV 판을 맡았을 때는 TV 소리를 끄고 켜게 한다(같은 상태·같은 아이콘) */
+  function tvSound(on) {
+    try {
+      var R = window.rkTVRemote;
+      if (!R) return false;
+      var st = (R.state ? R.state() : {}) || {};
+      if (on && !(st.vol > 0) && R.setVol) R.setVol(70, true);
+      if (R.toggleMute && (!!st.muted === !!on)) R.toggleMute();
+      return true;
+    } catch (e) { return false; }
+  }
   function soundOn(quiet) {
-    if (!G.vid) return false;
     if (briefOn()) return false;                 /* 브리핑이 소리를 쓴다 */
     if (!wantsSound()) { paintSnd(); return false; }
+    /* v702 — TV 판이 홍보영상을 맡고 있으면 숨은 gt-vid 는 절대 깨우지 않는다.
+       (그동안 같은 나레이션이 보이는 영상과 숨은 영상 두 곳에서 나와 «음성 이중겹침»이 났다) */
+    if (gatePromoOnTV()) {
+      G.sound = true;
+      parkGateVideo();
+      paintSnd();
+      try { ls('rk_gate_snd_v604', '1'); } catch (eTV) {}
+      return true;
+    }
+    if (!G.vid) return false;
     G.sound = true;
     try {
       G.vid.muted = false;
@@ -1158,7 +1695,8 @@
     try { G.root.scrollTop = 0; window.scrollTo(0, 0); } catch (e) {}
     /* 복귀 시 지금 장 위치로 페이지 스냅 — 옆 장에 머물러 타일이 화면 밖으로 나가는 것을 막는다 */
     try { goPage(G.pageIx || 0, true); } catch (ePg2) {}
-    try { if (G.vid && G.vid.paused) G.vid.play().catch(function () {}); } catch (e2) {}
+    /* v702 — TV 판이 홍보영상을 맡을 때는 숨은 gt-vid 를 깨우지 않는다(음성 이중겹침 방지) */
+    try { if (G.vid && G.vid.paused && !gatePromoOnTV()) G.vid.play().catch(function () {}); } catch (e2) {}
     try { if (G.rkIdle && G.rkIdle.paused) G.rkIdle.play().catch(function () {}); } catch (e3) {}
     syncPage(G.pageIx > 0 ? G.pageIx : 0);
     if (!G.raf) loop();
@@ -1321,6 +1859,16 @@
     if (G.snd) {
       G.snd.addEventListener('click', function (ev) {
         ev.preventDefault(); ev.stopPropagation();
+        /* v702 — TV 판이 홍보영상을 맡는 동안에는 숨은 gt-vid 대신 TV 판 소리를 꾸제다 */
+        if (gatePromoOnTV()) {
+          var on = !G.sound;
+          G.sound = on;
+          try { ls('rk_gate_snd_v604', on ? '1' : '0'); } catch (eTS) {}
+          parkGateVideo();
+          tvSound(on);
+          paintSnd();
+          return;
+        }
         if (G.sound) soundOff(); else soundOn();
       });
     }
@@ -3862,6 +4410,8 @@
     if (scr) scr.classList.add('rk-brief-live');
     var v = $('gt-vid');
     if (v) { try { v.pause(); v.muted = true; } catch (e) {} }
+    /* v702 — 브리핑이 말로 읽는 동안은 모니터(TV 판) 소리도 비켜 준다(사람 목소리 겹침 0) */
+    try { if (typeof window.rkTVSilence === 'function') window.rkTVSilence(); } catch (eV) {}
     var box = $('gt-brief');
     if (box) { box.hidden = false; void box.offsetWidth; box.classList.add('on'); }
     lockVol();
@@ -3902,16 +4452,9 @@
     var box = $('gt-brief');
     if (box) { box.classList.remove('on', 'done', 'speaking'); box.hidden = true; }
     unlockVol();
-    var v = $('gt-vid');
-    if (v) {
-      try {
-        var snd = false;
-        try { snd = !!(window.rkGateSoundOn && window.rkGateSoundOn()); } catch (eS) {}
-        if (muted() || !snd) v.muted = true;
-        else { v.muted = false; try { v.volume = 0.9; } catch (eVol) {} }
-        var p = v.play(); if (p && p.catch) p.catch(function () {});
-      } catch (e2) {}
-    }
+    /* v702 — 브리핑이 끝나면 보던 모니터 화면을 소리 겹침 없이 이어서 되살린다 */
+    try { if (typeof window.rkTVResume === 'function') window.rkTVResume(); } catch (eR1) {}
+    try { if (typeof window.rkGatePromoRestore === 'function') window.rkGatePromoRestore(); } catch (eR0) {}
     try { if (window.rkGateSoundPaint) window.rkGateSoundPaint(); } catch (eP) {}
     /* 확인하지 않은 항목은 이번 실행에서 더 붙잡지 않는다 — 다음에 앱을 열 때 다시 */
     S.items = [];
@@ -4871,6 +5414,18 @@
       open('promo', true);
     } catch (e) {}
   }
+  window.rkGateAutoPromo = autoPromoCheck;   /* v702 — 다른 모듈(브리핑 끝)이 대문 홍보영상 판을 다시 열 때 */
+  /* v702 — 브리핑·속보처럼 잠시 모든 소리를 비켰던 뒤, 보던 채널을 소리 겹침 없이 이어서 */
+  function resumeAfterSilence() {
+    try {
+      if (!S.built) build();
+      if (S.preempting) return false;
+      if (!S.open) { autoPromoCheck(); return false; }
+      play(S.ch || 'promo', true);
+      return true;
+    } catch (e) { return false; }
+  }
+  window.rkTVResume = resumeAfterSilence;
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -5779,12 +6334,10 @@
     hush();
     if (!gateOpen()) stopPoll();   /* 대문이 떠 있으면 1순위 감시는 계속한다 */
     notifyRemote();
-    /* 대문 홍보영상 다시 재생 */
+    /* 대문 홍보영상 다시 재생 — v702: TV 판이 홍보영상을 맡으면 gt-vid 는 깨우지 않는다 */
     try {
-      var gv = $('gt-vid');
-      if (gv && gateOpen()) {
-        try { gv.muted = muted() || !soundOn(); } catch (e2) {}
-        var p = gv.play(); if (p && p.catch) p.catch(function () {});
+      if (gateOpen()) {
+        if (typeof window.rkGatePromoRestore === 'function') window.rkGatePromoRestore();
       }
     } catch (e3) {}
     return true;
@@ -6033,9 +6586,10 @@
       if (S.big) setBig(false);
       var b2 = $('rk-tv611'); if (b2) { b2.hidden = true; b2.classList.remove('on'); }
       var g = gate(); if (g) g.classList.remove('rk-tv-on');
+      /* v702 — 이제 폰 대문의 홍보영상은 TV 판이 맡는다: gt-vid 를 깨우지 않고 판을 다시 연다 */
       try {
-        var gv = $('gt-vid');
-        if (gv) { try { gv.muted = muted() || !soundOn(); } catch (e1) {} var p = gv.play(); if (p && p.catch) p.catch(function () {}); }
+        if (typeof window.rkGatePromoRestore === 'function') window.rkGatePromoRestore();
+        if (!isWideGate()) autoPromoCheck();
       } catch (e2) {}
       if (!gateOpen()) stopPoll();
     } else {
@@ -6114,6 +6668,8 @@
   window.rkTV611 = {
     open: open, close: close, play: play, big: setBig, stepMedia: stepMedia, step: step,
     chfold: setFold, playNow: resumeVideo, releaseAutoMute: releaseAutoMute, syncPlayBtn: syncPlayBtn,
+    /* v702 — 브리핑 끝·속보 끝·유튜브 닫기에서 «폰 대문 홍보영상 판»을 다시 열 수 있게 내준다 */
+    autoPromo: autoPromoCheck,
     shrink: function () { return S.big ? setBig(false) : false; },
     state: function () {
       return {
@@ -6669,6 +7225,7 @@
     v = Math.max(0, Math.min(100, Math.round(v)));
     R.vol = v;
     if (R.muted && v > 0 && unmute) R.muted = false;
+    try { if (unmute && window.rkTV611 && window.rkTV611.releaseAutoMute) window.rkTV611.releaseAutoMute(); } catch (eRA) {}
     try { localStorage.setItem(VOL_KEY, String(v)); } catch (e) {}
     saveMute();
     applyVol();
@@ -6676,6 +7233,8 @@
     toast(v === 0 ? '음량 0%' : 'TV 음량 ' + v + '%');
   }
   function toggleMute(label) {
+    /* v702 — 진입 무음 자동재생(__rkAutoMuted) 중에도 «사람이 누른» 소리 단추는 실제로 소리를 낸다 */
+    try { if (window.rkTV611 && window.rkTV611.releaseAutoMute) window.rkTV611.releaseAutoMute(); } catch (eRA) {}
     R.muted = !R.muted;
     saveMute();
     applyVol();
@@ -8222,12 +8781,9 @@
     try {
       if (S.prevTv && S.prevTv.open && window.rkTV611 && window.rkTV611.close) window.rkTV611.close();
       else {
-        var gv = $('gt-vid');
-        if (gv) {
-          var gnMute = false;
-          try { gnMute = !!(window.rk607Muted && window.rk607Muted()); } catch (eM) {}
-          try { gv.muted = gnMute; gv.volume = 0.9; var gp = gv.play(); if (gp && gp.catch) gp.catch(function () {}); } catch (e4) {}
-        }
+        /* v702 — 옛 gt-vid 를 소리 켜고 다시 틀지 않는다(대문 홍보영상은 TV 판이 맡는다) */
+        if (typeof window.rkGatePromoRestore === 'function') window.rkGatePromoRestore();
+        if (typeof window.rkGateAutoPromo === 'function') window.rkGateAutoPromo();
       }
     } catch (e5) {}
     S.prevTv = null;
