@@ -91,7 +91,7 @@
 
   /* ══ ① 표정 상태(홍조·인상·윙크·기쁨·눈동자·깜빡임·추위·오픈카·달리기) ═════ */
   var EXPR = { blush: 0, frown: 0, wink: 0, happy: 0, eyes: 0, cold: 0, run: 0 };
-  var WX = { cold: false, snow: false };
+  var WX = { cold: false, snow: false, lock: false };
   var HEAT = { manualUntil: 0, until: 0 };
   var exprTimer = 0;
 
@@ -279,7 +279,7 @@
   }
   function gateSpeaking() {
     if (!gateVisible()) return false;
-    if (synthSpeaking()) return true;
+    if (synthSpeaking() || ttsPlaying()) return true;
     var rk = document.querySelector('#rk-gate .gt-rk');
     return !!(rk && rk.classList.contains('rk-talk'));
   }
@@ -406,8 +406,7 @@
       try { var vv = $('rk-vs'); dwx = String((vv && !vv.hidden ? vv.getAttribute('data-wx') : '') || document.documentElement.getAttribute('data-rkwx') || ''); } catch (e1) {}
       var isSnow = (wx === 'snow') || /snow|눈/.test(dwx);
       var isCold = isSnow || (temp !== null && temp <= 5) || gest === 'breath';
-      WX.cold = isCold;
-      WX.snow = isSnow;
+      if (!WX.lock) { WX.cold = isCold; WX.snow = isSnow; }
       applyClasses();
     } catch (e) {}
   }
@@ -451,6 +450,7 @@
     roll: doRoll,
     run: doRun,
     text: function (s) { onText('[ai] ' + s); },
+    wx: function (cold, snow, lock) { WX.cold = !!cold; WX.snow = !!snow; WX.lock = !!lock; applyClasses(); },
     state: function () {
       var out = { wx: { cold: WX.cold, snow: WX.snow }, ext: { blush: EXPR.blush > now(), frown: EXPR.frown > now(), wink: EXPR.wink > now(), happy: EXPR.happy > now(), eyes: EXPR.eyes > now(), cold: EXPR.cold > now(), run: EXPR.run > now(), heat: HEAT.until > now() }, fx: [] };
       for (var i = 0; i < FX.length; i++) out.fx.push({ room: FX[i].room, cls: FX[i].el.className, lipOn: FX[i].lipOn, cur: FX[i].cur });

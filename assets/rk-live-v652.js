@@ -358,7 +358,7 @@
     }
   };
 
-  var PRIO = { rest: 0, play: 1, listen: 2, think: 2, explain: 3, thumbs: 3, wave: 4, scarf: 4, breath: 4, run: 4, heat_open: 5, wipe: 5, shake: 6, flip: 6, handstand: 6, alert: 9 };
+  var PRIO = { rest: 0, play: 1, listen: 2, think: 2, explain: 3, thumbs: 3, wave: 4, scarf: 4, breath: 4, run: 5, heat_open: 5, wipe: 5, shake: 6, flip: 6, handstand: 6, alert: 9 };
   var RM = false;
   try { RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (eRM) {}
 
