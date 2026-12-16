@@ -76,10 +76,12 @@ body.rk-gate-on { overflow: hidden !important; }
   box-shadow: 0 2px 7px rgba(2, 132, 199, .22), inset 0 0 0 1px rgba(56, 189, 248, .35);
   object-fit: contain;
 }
-.gt-hd-tx { display: flex; flex-direction: column; line-height: 1.12; min-width: 0; }
-.gt-hd-tx b { font-size: 13.5px; font-weight: 900; letter-spacing: -.35px; color: var(--gt-ink); }
-.gt-hd-tx em { font-style: normal; font-size: 10.5px; font-weight: 800; color: var(--gt-ink2); letter-spacing: -.15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gt-hd-sp { flex: 1 1 auto; }
+.gt-hd-tx { display: flex; flex-direction: column; line-height: 1.12; min-width: 0; flex: 1 1 auto; }
+.gt-hd-tx b { font-size: 13.5px; font-weight: 900; letter-spacing: -.35px; color: var(--gt-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* v615w(사장님 지시) — 부제가 rekka2… 로 잘렸다. 이름표가 남는 폭을 모두 쓰고,
+   글자를 조금 줄이고 자간을 좁혀 24시간 긴급출동 · rekka24h.kr 이 끝까지 보이게 한다. */
+.gt-hd-tx em { font-style: normal; font-size: 10px; font-weight: 800; color: var(--gt-ink2); letter-spacing: -.25px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.gt-hd-sp { flex: 0 0 auto; width: 0; }
 .gt-hd-tel {
   white-space: nowrap;
   display: inline-flex; align-items: center; gap: 4px;

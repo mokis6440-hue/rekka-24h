@@ -100,7 +100,7 @@
     var sub = document.querySelector('#rk-gate .gt-hd-tx em');
     if (sub && sub.getAttribute('data-dom') !== '615') {
       sub.setAttribute('data-dom', '615');
-      sub.textContent = '전국 긴급출동 24시간 · ' + DOMAIN;
+      sub.textContent = '24시간 긴급출동 · ' + DOMAIN;
     }
     var foot = document.querySelector('#rk-gate .gt-foot');
     if (foot && !foot.querySelector('.gt-dom-ft')) {

@@ -25,12 +25,25 @@
   var NOTICE_MS = 30000;         /* 긴급 공지 확인 주기 */
   var SEEN_KEY = 'rk-tv611-seen';
 
-  /* 생방송 채널 — 공식 유튜브 채널 ID(라이브 스트림 임베드) */
+  /* 생방송 채널 — ① 공식 채널 ID ② 지금 살아 있는 생방송 영상 ID(먼저 바로 띄운다)
+     ③ 우리 Worker(/api/yt-search)로 이 채널의 생방송을 다시 찾을 때 쓰는 검색어·채널 이름
+     v615w(사장님 신고) — 유튜브 live_stream?channel=… 는 지금 "이 동영상은 볼 수 없습니다"만 띄운다.
+     그래서 생방송 영상 ID를 직접 걸고, TV를 열 때마다 지금 살아 있는 ID로 조용히 바꿔 준다. */
   var LIVE = [
-    { k: 'ytn', t: 'YTN', sub: '24시간 뉴스', ch: 'UChlgI3UHCOnwUGzWzbJ3H5w' },
-    { k: 'yonhap', t: '연합뉴스TV', sub: '실시간 생방송', ch: 'UCTHCOPwqNfZ0uiKOvFyhGwg' },
-    { k: 'kbs', t: 'KBS 뉴스', sub: '공식 뉴스 라이브', ch: 'UCcQTRi69dsVYHN3exePtZ1A' }
+    { k: 'ytn', t: 'YTN', sub: '24시간 뉴스', ch: 'UChlgI3UHCOnwUGzWzbJ3H5w', vid: 'aZyD6EPl6KU',
+      q: 'YTN 생방송', own: /^ytn$/i, pick: /24\s*시간|뉴스\s*채널/ },
+    { k: 'yonhap', t: '연합뉴스TV', sub: '실시간 생방송', ch: 'UCTHCOPwqNfZ0uiKOvFyhGwg', vid: '6QZ_qc75ihU',
+      q: '연합뉴스TV 생방송', own: /연합뉴스\s*tv/i, pick: /생방송|24\s*시간/ },
+    { k: 'kbs', t: 'KBS 뉴스', sub: '공식 뉴스 라이브', ch: 'UCcQTRi69dsVYHN3exePtZ1A', vid: '8QfKrLrXqQc',
+      q: 'KBS 뉴스 생방송', own: /^kbs\s*(news|뉴스)$/i, pick: /뉴스\s*24|24\s*시간/ }
   ];
+  var LIVE_ID_KEY = 'rk-tv611-live-';   /* 기기별로 마지막으로 확인한 생방송 ID 를 기억한다 */
+  try {
+    for (var li = 0; li < LIVE.length; li++) {
+      var sv = localStorage.getItem(LIVE_ID_KEY + LIVE[li].k);
+      if (sv && /^[\w-]{11}$/.test(sv)) LIVE[li].vid = sv;
+    }
+  } catch (eLive) {}
   /* 대문 모니터에 돌릴 홍보·광고 영상 — 관리자 [영상순환] 보드가 있으면 그것을 따른다 */
   var PROMO_DEFAULT = [
     { src: 'assets/rekka-promo-allinone-v16b.mp4', title: '렉카연대 올인원 홍보 v16b' },
@@ -197,6 +210,70 @@
     return true;
   }
 
+  /* ── 채널 줄(리모컨) — 손가락으로 쓸어 넘기면 그대로 가로로 흐른다 ────────
+     v615w(사장님 지시): ‹ › 단추로만 넘어가고 손가락 스와이프가 안 먹었다.
+     기기·브라우저에 따라 페이지 제스처가 터치를 먼저 가져가므로,
+     네이티브 스크롤에만 맡기지 않고 손가락 이동을 직접 계산해 scrollLeft 를 옮긴다.
+     쓸어 넘긴 뒤에 손을 떼면 그 자리에서 채널이 바뀌지 않는다(실수 방지) — 톡 눌러야 바뀐다. */
+  function bindStrip(chs) {
+    if (!chs || chs.__rktStrip) return;
+    chs.__rktStrip = 1;
+    chs.classList.add('rkt-sw');
+    var drag = null, raf = 0;
+    function glide(v) {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      var step2 = function () {
+        if (Math.abs(v) < 0.05) { raf = 0; return; }
+        chs.scrollLeft -= v;
+        v *= 0.93;
+        raf = requestAnimationFrame(step2);
+      };
+      raf = requestAnimationFrame(step2);
+    }
+    chs.addEventListener('pointerdown', function (ev) {
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, sl: chs.scrollLeft, dx: 0, v: 0, t: performance.now(), moved: 0 };
+    }, { passive: true });
+    chs.addEventListener('pointermove', function (ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+      if (!drag.moved) {
+        if (Math.abs(dx) < 6 || Math.abs(dx) <= Math.abs(dy)) return;
+        drag.moved = 1;
+        try { chs.setPointerCapture(ev.pointerId); } catch (e0) {}
+      }
+      var now = performance.now(), dt = Math.max(1, now - drag.t);
+      drag.v = (dx - drag.dx) / dt;
+      drag.t = now;
+      drag.dx = dx;
+      chs.scrollLeft = drag.sl - dx;
+      if (ev.cancelable) { try { ev.preventDefault(); } catch (e1) {} }
+    }, { passive: false });
+    function end(ev) {
+      if (!drag || (ev && ev.pointerId != null && ev.pointerId !== drag.id)) return;
+      var moved = drag.moved, v = drag.v * 16;
+      drag = null;
+      if (!moved) return;
+      chs.__rktSkipClick = Date.now();
+      glide(Math.max(-12, Math.min(12, v)));
+    }
+    chs.addEventListener('pointerup', end);
+    chs.addEventListener('pointercancel', end);
+    chs.addEventListener('pointerleave', end);
+    /* 캡처 단계 — 스와이프가 끝난 직후의 잘못된 채널 선택을 먼저 막는다 */
+    chs.addEventListener('click', function (ev) {
+      if (chs.__rktSkipClick && Date.now() - chs.__rktSkipClick < 450) {
+        ev.preventDefault(); ev.stopPropagation(); return;
+      }
+      var b = ev.target && ev.target.closest ? ev.target.closest('.rkt-ch') : null;
+      if (!b) return;
+      ev.preventDefault();
+      play(b.getAttribute('data-ch'));
+      keepChip(b);
+    }, true);
+  }
+
   function bind() {
     var scr = $('gt-scr');
     if (scr && !scr.__rktClick) {
@@ -217,14 +294,7 @@
     var pv = $('rkt-prev'); if (pv) pv.addEventListener('click', function (ev) { ev.preventDefault(); step(-1); });
     var nx = $('rkt-next'); if (nx) nx.addEventListener('click', function (ev) { ev.preventDefault(); step(1); });
     var chs = $('rkt-chs');
-    if (chs) {
-      chs.addEventListener('click', function (ev) {
-        var b = ev.target && ev.target.closest ? ev.target.closest('.rkt-ch') : null;
-        if (!b) return;
-        ev.preventDefault();
-        play(b.getAttribute('data-ch'));
-      });
-    }
+    if (chs) bindStrip(chs);
     var alt = $('rkt-alt');
     if (alt) alt.addEventListener('click', function (ev) { ev.preventDefault(); altList(); });
     var hold = $('rkt-emg-hold');
@@ -284,9 +354,95 @@
     if (!fr) return;
     fr.hidden = false;
     fr.innerHTML = '<iframe src="' + esc(src) + '" title="대문 TV 생방송" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="eager"></iframe>';
+    /* 유튜브 플레이어는 부모가 "listening" 을 보내야 상태·오류를 알려 준다(enablejsapi) */
+    var f = fr.querySelector('iframe');
+    if (f) {
+      var ping = function () {
+        try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e1) {}
+      };
+      f.addEventListener('load', function () { ping(); setTimeout(ping, 600); setTimeout(ping, 1600); });
+      setTimeout(ping, 300);
+      setTimeout(ping, 1200);
+    }
   }
-  function ytLiveUrl(ch) {
-    return YT + 'live_stream?channel=' + encodeURIComponent(ch) + '&autoplay=1&playsinline=1&rel=0&modestbranding=1';
+  /* 생방송 영상 ID 임베드 — 오류(onError)를 받아 되돌릴 수 있게 enablejsapi 를 켠다 */
+  function ytEmbedUrl(id) {
+    var o = '';
+    try { if (location.origin && location.origin !== 'null') o = '&origin=' + encodeURIComponent(location.origin); } catch (e0) {}
+    return YT + encodeURIComponent(id)
+      + '?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1' + o;
+  }
+
+  /* 이 채널의 지금 살아 있는 생방송 고르기 — 채널 이름이 맞고 LIVE 표시가 붙은 것만 */
+  function pickLive(c, items) {
+    var cands = [], i, it, nm;
+    for (i = 0; i < items.length; i++) {
+      it = items[i];
+      if (!it || !it.id || it.embed === false) continue;
+      if (String(it.dur || '').toUpperCase() !== 'LIVE') continue;
+      nm = String(it.ch || it.channel || '').replace(/\s+/g, '');
+      if (c.own && !c.own.test(nm)) continue;
+      cands.push(it);
+    }
+    if (!cands.length) return null;
+    if (c.pick) {
+      for (i = 0; i < cands.length; i++) if (c.pick.test(String(cands[i].title || ''))) return cands[i];
+    }
+    return cands[0];
+  }
+
+  /* 지금 살아 있는 생방송 ID 로 조용히 바꾼다 — bust 면 Worker 의 30분 캐시를 비껴 새로 찾는다 */
+  function refreshLive(c, bust, done) {
+    if (!c) { if (done) done(false); return; }
+    var q = c.q + (bust ? ' ' + Math.floor(Date.now() / 1000) : '');
+    try {
+      fetch('https://rekka-ai-proxy.mokis6440.workers.dev/api/yt-search?q=' + encodeURIComponent(q) + '&n=8', { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var items = (j && j.ok && Array.isArray(j.items)) ? j.items : [];
+          var hit = pickLive(c, items);
+          if (!hit || !hit.id) { if (done) done(false); return false; }
+          c.vid = hit.id;
+          try { localStorage.setItem(LIVE_ID_KEY + c.k, hit.id); } catch (e2) {}
+          if (!S.open || S.ch !== c.k || S.liveId === hit.id) { if (done) done(false); return true; }
+          S.liveId = hit.id;
+          S.liveErr = 0;
+          showFrame(ytEmbedUrl(hit.id));
+          if (done) done(true);
+          return true;
+        })['catch'](function () { if (done) done(false); return false; });
+    } catch (e) { if (done) done(false); }
+  }
+
+  /* 유튜브 플레이어가 스스로 오류를 알려 오면 — 한 번은 새 생방송 ID 로, 또 막히면 최신 뉴스 영상으로 */
+  function watchPlayer() {
+    if (window.__rkt615Msg) return;
+    window.__rkt615Msg = 1;
+    window.addEventListener('message', function (ev) {
+      if (!S.open || S.preempting) return;
+      var o = String(ev.origin || '');
+      if (o.indexOf('youtube.com') < 0 && o.indexOf('youtube-nocookie.com') < 0) return;
+      var fr = $('rkt-fr');
+      if (!fr || fr.hidden) return;
+      var d = null;
+      try { d = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data; } catch (e0) { return; }
+      if (!d || String(d.event) !== 'onError') return;
+      var c = null, i;
+      for (i = 0; i < LIVE.length; i++) if (LIVE[i].k === S.ch) c = LIVE[i];
+      if (!c) return;
+      S.liveErr = (S.liveErr || 0) + 1;
+      if (S.liveErr === 1) {
+        /* 한 번은 지금 살아 있는 다른 생방송 ID 로 바꿔 본다 — 이미 보던 ID 와 같으면 바로 대체 영상으로 */
+        refreshLive(c, true, function (changed) {
+          if (changed || !S.open || S.ch !== c.k) return;
+          altList('생방송이 지금 막혀 있습니다 · ' + c.t + ' 최신 뉴스 영상으로 이어서 보여 드립니다');
+        });
+        return;
+      }
+      if (S.liveErr === 2) {
+        altList('생방송이 지금 막혀 있습니다 · ' + c.t + ' 최신 뉴스 영상으로 이어서 보여 드립니다');
+      }
+    }, false);
   }
 
   function play(k, quiet) {
@@ -315,11 +471,16 @@
     }
     for (var i = 0; i < LIVE.length; i++) {
       if (LIVE[i].k === k) {
-        S.liveName = LIVE[i].t;
-        setNow(LIVE[i].t + ' 생방송');
-        showFrame(ytLiveUrl(LIVE[i].ch));
+        var c = LIVE[i];
+        S.liveName = c.t;
+        setNow(c.t + ' 생방송');
+        S.liveId = c.vid;
+        S.liveErr = 0;
+        showFrame(ytEmbedUrl(S.liveId));   /* 오늘 확인한 생방송 영상 — 기다리지 않고 바로 띄운다 */
         var ab = $('rkt-alt');
         if (ab) ab.hidden = false;
+        refreshLive(c, false);             /* 띄운 뒤, 지금 살아 있는 ID 로 조용히 맞춘다 */
+        watchPlayer();
         return true;
       }
     }
@@ -331,6 +492,17 @@
     if (i < 0) i = 0;
     i = (i + dir + order.length) % order.length;
     play(order[i]);
+    keepChip($('rkt-chs') && $('rkt-chs').querySelector('.rkt-ch[data-ch="' + order[i] + '"]'));
+  }
+  /* 고른 채널이 늘 줄 안에 보이게 — 좌우 어느 쪽으로 넘어가도 따라간다 */
+  function keepChip(b) {
+    try {
+      var chs = $('rkt-chs');
+      if (!chs || !b || !b.getBoundingClientRect) return;
+      var r = b.getBoundingClientRect(), cr = chs.getBoundingClientRect();
+      if (r.left < cr.left + 4) chs.scrollLeft += (r.left - cr.left - 6);
+      else if (r.right > cr.right - 4) chs.scrollLeft += (r.right - cr.right + 6);
+    } catch (e) {}
   }
   function nextPromo() {
     var list = S.promoListNow || S.promoList;
@@ -342,11 +514,14 @@
 
   /* ── 유튜브 공식 무료영화 — 앱 안 카드 목록 → 임베드 재생 ─────────────── */
   function movieList() { return searchList('유튜브 공식 무료영화 · 영상', '영화 풀영화 무료'); }
-  function altList() {
+  function altList(note) {
     var nm = S.liveName || '뉴스';
-    return searchList(nm + ' 최신 뉴스', nm + ' 뉴스 생방송');
+    /* 생방송이 막힌 상황이라 대체 목록에는 생방송을 빼고 다시보기·뉴스 영상만 보여 준다 */
+    return searchList(note || (nm + ' 최신 뉴스'), nm + ' 최신 뉴스', function (it) {
+      return String(it.dur || '').toUpperCase() !== 'LIVE';
+    });
   }
-  function searchList(head, q0) {
+  function searchList(head, q0, keep) {
     var lm = $('rkt-list');
     if (!lm) return;
     lm.hidden = false;
@@ -358,6 +533,7 @@
         .then(function (r) { return r.json(); })
         .then(function (j) {
           var items = (j && j.ok && Array.isArray(j.items)) ? j.items : [];
+          if (keep) { try { items = items.filter(keep); } catch (eF) {} }
           if (!items.length) { if (msg) msg.textContent = '지금은 무료영화 목록을 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; return; }
           S.ytList = items;
           lm.innerHTML = '<div class="rkt-lm-h">' + esc(head) + '</div>'

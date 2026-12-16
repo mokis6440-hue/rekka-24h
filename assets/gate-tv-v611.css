@@ -84,7 +84,10 @@
   background: rgba(12, 40, 68, .8); color: #bae6fd; cursor: pointer;
 }
 .rkt-nav:active { transform: scale(.94); }
-.rkt-chs { flex: 1 1 auto; min-width: 0; display: flex; gap: 3px; overflow-x: auto; scrollbar-width: none; }
+.rkt-chs { flex: 1 1 auto; min-width: 0; display: flex; gap: 3px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+/* v615w — 스와이프를 직접 계산하는 판(JS 가 붙으면 rkt-sw): 페이지 제스처에 터치를 빼앗기지 않게 */
+.rkt-chs.rkt-sw { touch-action: none; }
+.rkt-chs.rkt-sw .rkt-ch { touch-action: none; }
 .rkt-chs::-webkit-scrollbar { display: none; }
 .rkt-ch {
   flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px;
