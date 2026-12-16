@@ -56,7 +56,7 @@ ST = """() => {
     .map(function (e) { return e.getAttribute('data-app'); });
   var m = window.rkRoom678 && window.rkRoom678.music ? window.rkRoom678.music.state() : {};
   var pane = document.getElementById('vs-tv-radio');
-  var pad = pane ? pane.querySelector('.rkt-pad') : null;
+  var pad = pane ? pane.querySelector('.rkm-pad') : null;
   return {
     open: !!(v && !v.hidden && v.classList.contains('on')), lay: v.getAttribute('data-rklay') || '',
     vis: vis, music: m,
