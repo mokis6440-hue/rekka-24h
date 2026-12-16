@@ -104,7 +104,7 @@
       '<div class="rkmg-shell" role="document">'
       + '<header class="rkmg-hd">'
       +   '<button type="button" class="rkmg-hbtn" id="rkmg-back" aria-label="뒤로">' + ico('i-exit', 15) + '</button>'
-      +   '<div class="rkmg-tx"><b id="rkmg-ttl">레키 메신저</b><i id="rkmg-sub">공지 채널 · 대화방 · 비밀방</i></div>'
+      +   '<div class="rkmg-htx"><b id="rkmg-ttl">레키 메신저</b><i id="rkmg-sub">공지 채널 · 대화방 · 비밀방</i></div>'
       +   '<button type="button" class="rkmg-hbtn" id="rkmg-new" aria-label="새 방">' + ico('i-plus', 15) + '</button>'
       +   '<button type="button" class="rkmg-hbtn" id="rkmg-close" aria-label="닫기">' + ico('i-x', 16) + '</button>'
       + '</header>'

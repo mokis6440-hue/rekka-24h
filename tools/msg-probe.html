@@ -11,27 +11,59 @@
   .cap { color: #9fc4dd; font-size: 11px; font-weight: 800; letter-spacing: -.2px; }
   iframe { border: 0; background: #fff; display: block; }
   #m { width: 393px; height: 852px; }
-  #p { width: 1280px; height: 800px; transform-origin: top left; }
+  #p { width: 1280px; height: 800px; }
 </style>
 </head>
 <body>
 <div id="wrap">
   <div class="col">
-    <span class="cap">폰 393×852 — 레카연대 24시 앱</span>
+    <span class="cap">폰 393×852 — 렉카연대 24시 앱</span>
     <iframe id="m" src="../index.html?probe=m393" title="폰 화면"></iframe>
   </div>
   <div class="col">
-    <span class="cap">PC 1280×800 — 레카연대 24시 앱</span>
+    <span class="cap">PC 1280×800 — 렉카연대 24시 앱</span>
     <iframe id="p" src="../index.html?probe=p1280" title="PC 화면"></iframe>
   </div>
 </div>
 <script>
-  /* 같은 출처 안의 실제 앱을 그 크기 그대로 띄워, 그 창 기준 미디어쿼리(폰/PC)로 그려지게 한다 */
+  /* 같은 출처 안의 실제 앱을 그 크기 그대로 띄워, 그 창 기준 미디어쿼리(폰/PC)로 그려지게 한다.
+     ?only=m|p 로 한 화면만, ?open=1 로 레키 메신저를 바로 연다(점검용). */
   (function () {
-    var m = document.getElementById('m');
     var q = new URLSearchParams(location.search);
-    if (q.get('only') === 'm') { m.style.width = '393px'; m.style.height = '852px'; document.getElementById('p').parentNode.style.display = 'none'; }
-    if (q.get('only') === 'p') { m.parentNode.style.display = 'none'; var p = document.getElementById('p'); p.style.width = '1280px'; p.style.height = '800px'; }
+    var only = q.get('only');
+    var mCol = document.getElementById('m').parentNode;
+    var pCol = document.getElementById('p').parentNode;
+    if (only === 'm') pCol.style.display = 'none';
+    if (only === 'p') mCol.style.display = 'none';
+    var fr = document.getElementById(only === 'p' ? 'p' : 'm');
+    var ch = q.get('ch') || '';
+
+    function tryClosePerm(w) {
+      try {
+        var box = w.document.getElementById('rk-perm');
+        if (!box || box.hidden) return;
+        var bs = box.querySelectorAll('button');
+        for (var i = 0; i < bs.length; i++) {
+          var t = (bs[i].textContent || '');
+          if (t.indexOf('나중에') >= 0 || t.indexOf('닫기') >= 0) { bs[i].click(); return; }
+        }
+        box.hidden = true;
+      } catch (e) {}
+    }
+    function boot() {
+      var w = fr.contentWindow;
+      if (!w) return;
+      tryClosePerm(w);
+      if (q.get('open') === '1') {
+        try {
+          if (w.rkMsgOpen) w.rkMsgOpen(ch || undefined);
+        } catch (e) {}
+      }
+    }
+    fr.addEventListener('load', function () { setTimeout(boot, 900); setTimeout(boot, 2600); });
+    setTimeout(boot, 1500);
+    setTimeout(boot, 3500);
+    setTimeout(boot, 6000);
   })();
 </script>
 </body>
