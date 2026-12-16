@@ -209,8 +209,9 @@ def run_m(p):
       var stateCut=null; if (s){ var old=s.textContent; s.textContent='실시간 재생 중 · 순산터널'; stateCut = s.scrollWidth > s.clientWidth+1; s.textContent=old; }
       var vbt = vb? parseFloat(getComputedStyle(vb).top) : -1;
       var sr=r(s), vr=r(views); var ov=false; if(sr&&vr){ ov = (Math.min(sr[2],vr[2])-Math.max(sr[0],vr[0]) > 1) && (Math.min(sr[3],vr[3])-Math.max(sr[1],vr[1]) > 1); }
-      return {big: tv.classList.contains('big'), cctvBig: tv.classList.contains('rmm-cctv-big'), xDisp: x?getComputedStyle(x).display:'', xRect:r(x), stateCut:stateCut, stateOverlap:ov, vbTop: vbt, tvH: Math.round(tv.getBoundingClientRect().height), winW: window.innerWidth}; }""")
-    check("실서버 모바일 · CCTV 전체화면 — 우측 상단 ✕ 닫기 버튼 표시", bool(cb["big"] and cb["cctvBig"] and cb["xDisp"] != "none" and cb["xRect"] and cb["xRect"][1] <= 20 and cb["xRect"][2] >= cb["winW"] - 60), cb)
+      var xr=r(x); var xv=false; if(xr&&vr){ xv = (Math.min(xr[2],vr[2])-Math.max(xr[0],vr[0]) > 1) && (Math.min(xr[3],vr[3])-Math.max(xr[1],vr[1]) > 1); }
+      return {big: tv.classList.contains('big'), cctvBig: tv.classList.contains('rmm-cctv-big'), xDisp: x?getComputedStyle(x).display:'', xRect:xr, xOverlapViews:xv, stateCut:stateCut, stateOverlap:ov, vbTop: vbt, tvH: Math.round(tv.getBoundingClientRect().height), winW: window.innerWidth}; }""")
+    check("실서버 모바일 · CCTV 전체화면 — 우측 상단 ✕ 닫기 버튼 표시", bool(cb["big"] and cb["cctvBig"] and cb["xDisp"] != "none" and cb["xRect"] and cb["xRect"][1] <= 90 and cb["xRect"][2] >= cb["winW"] - 60 and not cb.get("xOverlapViews")), cb)
     check("실서버 모바일 · CCTV 전체화면 — 「실시간 재생 중 · 순산터널」 잘림 없음 · 머리줄과 겹침 없음", bool(cb["stateCut"] is False and not cb["stateOverlap"]), cb)
     check("실서버 모바일 · CCTV 전체화면 — 하단 제목 바를 좌상단 배지로 올림(원본 영상 글씨 안 가림)", bool(cb["vbTop"] > 0 and cb["vbTop"] < cb["tvH"] * 0.3), cb)
     pg.screenshot(path=os.path.join(OUT, "live_m06b_cctv_big.png"))

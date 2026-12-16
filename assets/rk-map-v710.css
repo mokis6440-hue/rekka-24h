@@ -369,7 +369,7 @@ body.rmm-rz-drag, body.rmm-rz-drag * { cursor: ns-resize !important; -webkit-use
 
 /* ── ⑥ CCTV 전체화면(⛶) 뷰어 보완 (#105794·#105800·#105807) ─────────────── */
 #rk-tv611 .rmm-bigx {
-  position: absolute; right: 10px; top: max(10px, env(safe-area-inset-top, 0px));
+  position: absolute; right: 10px; top: 53px;   /* 전체화면 머리줄(LIVE … 축소 ✕, y 0~46) 아래 · 1화면/4분할 줄 오른쪽 옆 */
   z-index: 45; display: none; align-items: center; justify-content: center;
   width: 34px; height: 34px; padding: 0; border-radius: 50%;
   background: rgba(3, 14, 26, .86); border: 1.5px solid rgba(125, 211, 252, .65); color: #eaf6ff;
@@ -393,7 +393,7 @@ body.rmm-rz-drag, body.rmm-rz-drag * { cursor: ns-resize !important; -webkit-use
   font-size: 12px; padding: 3px 11px 4px;
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  #rk-tv611 .rmm-bigx { width: 30px; height: 30px; top: 6px; right: 8px; }
+  #rk-tv611 .rmm-bigx { width: 30px; height: 30px; top: 48px; right: 8px; }
   #rk-tv611.rmm-cctv-big .rkt-cctv-hd { padding-right: 46px; }
   #rk-tv611.big .rkt-cctv-state { top: 86px; }
   #rk-tv611.big .rkc-vbadge { top: 114px; font-size: 11px; padding: 2px 9px 3px; }
