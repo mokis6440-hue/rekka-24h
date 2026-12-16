@@ -85,7 +85,7 @@
         { src: 'assets/guide-videos/11.mp4', title: '11 가족·모임방' },
         { src: 'assets/guide-videos/12.mp4', title: '12 실시간 위치' },
         { src: 'assets/guide-videos/13.mp4', title: '13 만능 문서·동의서' },
-        { src: 'assets/guide-videos/14.mp4', title: '14 세금계산서' },
+        { src: 'assets/guide-videos/14.mp4', title: '14 세금계산서 · 사업자등록증 자동입력' },
         { src: 'assets/guide-videos/15.mp4', title: '15 명함 저장' },
         { src: 'assets/guide-videos/16.mp4', title: '16 유튜브·네이버 검색' },
         { src: 'assets/guide-videos/17.mp4', title: '17 전화·비상콜' },

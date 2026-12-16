@@ -338,24 +338,25 @@
    "no": "14",
    "id": "tax",
    "file": "assets/guide-videos/14.mp4",
-   "title": "세금계산서",
+   "title": "세금계산서 · 사업자등록증 자동입력",
    "tags": [
-    "홈택스 발행 준비",
-    "공급가·세액 자동",
-    "복사 도우미 제공"
+    "사업자등록증 찍으면 자동 입력",
+    "상호·번호·대표자·주소 자동 등록",
+    "부족한 칸만 고쳐 복사·홈택스"
    ],
    "match": [
     "세금계산서"
    ],
    "duration_s": 10,
-   "bytes": 371958,
+   "bytes": 449423,
    "w": 960,
    "h": 540,
    "fps": 24,
    "vcodec": "h264",
    "audio": false,
    "panel": "phone",
-   "poster": "assets/guide-videos/14.jpg"
+   "poster": "assets/guide-videos/14.jpg",
+   "note": "v619 — 01 촬영 → 02 사업자정보 자동 등록 → 03 부족한 칸만 수정·복사 3단계"
   },
   {
    "no": "15",

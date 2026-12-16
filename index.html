@@ -18388,6 +18388,19 @@
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
 
+        <!-- v619 — 14 세금계산서 도우미: 사업자등록증 찍으면 상호·번호·대표자·주소·이메일 자동 입력 · 자동 등록 -->
+        <section class="block" id="v619-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#eff6ff;border:1.5px solid #93c5fd;">
+            <b style="font-size:13.5px;color:#1d4ed8;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 신규 업데이트 (v619) — 사업자등록증 한 장이면 세금계산서 칸이 채워집니다</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>세금계산서 발행 도우미 안 [사업자등록증 찍어 채우기]</b> — <b>공급자(내 사업자)</b> 또는 <b>공급받는자(거래처)</b> 중 넣을 칸을 고르고 사진을 찍으면 <b>상호 · 사업자등록번호 · 대표자 · 주소 · 이메일</b>을 읽어 그 칸에 채웁니다.</li>
+              <li><b>적어 둔 값은 그대로</b> — 품목 · 수량 · 단가 · 공급가액 · 작성일자 · 비고는 하나도 건드리지 않고, 사업자 정보 칸만 채웁니다.</li>
+              <li><b>읽은 사업자는 자동 등록</b> — 찍기만 해도 사업자 정보가 저장됩니다. 내 사업자가 비어 있으면 첫 등록증이 <b>내 사업자(공급자)</b>로, 다른 사업자면 <b>거래처(공급받는자)</b> 목록에 쌓입니다. 부족한 칸만 고치고 [내 사업자 정보 저장]을 누르면 됩니다.</li>
+              <li><b>만능 카메라로 찍어도 연결</b> — 카메라 판독 결과가 <b>사업자등록증</b>이면 결과 카드에 <b>[세금계산서 공급받는자에 넣기] · [내 공급자로 등록]</b> 버튼이 뜨고, 누르면 세금계산서 도우미가 채워진 채로 열립니다.</li>
+            </ul>
+          </div>
+        </section>
+
         <!-- v617 — 01 고속도로 CCTV 전용 4분할 복구 · 12 실시간 위치 통합 2분할 유지 · 대문 모니터 채널 줄 개별 채널 8개 -->
         <section class="block" id="v617-block">
           <div style="padding:12px 13px;border-radius:12px;background:#eff6ff;border:1.5px solid #93c5fd;">
@@ -21195,6 +21208,7 @@ var RK_GUIDE_105 = [
   ['요금·서류', '사업자 정보 음성으로 한 번에 채우기', '상호·대표자·사업자번호·업태·종목·주소 말로 입력', 'fn:openCalc'],
   ['요금·서류', '견적서 이미지(PNG) 저장 및 카톡·문자 전송', '만들어진 요금표 이미지를 폰에 저장하거나 차주에게 전송', 'fn:openCalc'],
   ['요금·서류', '전자세금계산서 공급가액·세액 역산 계산', '"홈택스" 또는 "세금계산서" 말하면 부가세 역산 도우미 오픈', 'ask:세금계산서'],
+  ['요금·서류', '사업자등록증 찍어 세금계산서 칸 자동 입력', '도우미에서 [사업자등록증 찍어 채우기] → 공급자·공급받는자 중 고르고 촬영 (읽은 사업자는 자동 등록)', 'fn:rkTaxOpen'],
   ['요금·서류', '구난동의서 [별지 제15호서식] 열기', '법정 구난동의서 양식을 모바일에서 바로 작성', 'fn:openConsent'],
   ['요금·서류', '구난동의서  음성으로 전체 채우기', '사고차량·차주·장소·구난차량·요금·특이사항 말로 입력', 'fn:openConsent'],
   ['요금·서류', '구난동의서 차주 손가락 전자서명 받기', '큰 서명 패드를 띄워 차주 자필 서명 즉시 삽입', 'fn:openConsent'],
@@ -40351,6 +40365,11 @@ function rkVisionLines(res, cat) {
     if (res.summary) out.push(' 요약: ' + res.summary);
     var todo = Array.isArray(res.docTodo) ? res.docTodo.filter(Boolean) : [];
     if (todo.length) { out.push('•  해야 할 일'); todo.slice(0, 5).forEach(function (x) { out.push('   · ' + x); }); }
+    /* v619 — 사업자등록증이면 읽힌 사업자 정보를 한 줄로 짚어 준다 */
+    if (rkVisionCertLike(res)) {
+      var ci = rkVisionCertInfo(res);
+      out.push('• 사업자 정보: ' + [ci.name, ci.no, ci.ceo].filter(Boolean).join(' · ') + ' → 세금계산서에 바로 넣기');
+    }
   }
   return out;
 }
@@ -40579,6 +40598,7 @@ function rkVisionOther(res, opts) {
     row.appendChild(rkVisionBtn(' 복사', 'border:1px solid #cbd5e1;background:#fff;color:#0f172a;', function () {
       try { navigator.clipboard.writeText(text); setToast(' 문서 정리 내용을 복사했어요.'); } catch (e) {}
     }));
+    if (rkVisionCertLike(res)) rkVisionCertRow(res, row, opts);
   } else if (cat === 'general') {
     row.appendChild(rkVisionBtn(' 정리 이미지로 저장(PNG)', 'border:none;background:#0f172a;color:#fff;', function () { rkVisionSavePng(res, 'general'); }));
     var qq = [res.name, res.kind].filter(Boolean).join(' ');
@@ -40639,6 +40659,102 @@ function rkVisionOther(res, opts) {
     rkVisionAutoSay(_sp || String(res.summary || ('분석을 마쳤습니다. ' + (res.name || ''))).slice(0, 160));
   } catch (eSay) {}
   try { var lg = document.getElementById('v-log'); if (lg && bub) scrollBubIntoRead(lg, bub); } catch (eSc) {}
+}
+
+/* ══ v619 — 사업자등록증이 읽히면 세금계산서 발행 도우미로 바로 연결 ══════
+   · 결과 카드에 [세금계산서 공급받는자에 넣기] · [내 공급자로 등록] 두 버튼을 띄운다.
+   · 버튼을 누르지 않아도, 카메라로 사업자등록증을 찍으면 읽힌 사업자 정보가 자동 등록된다
+     (내 사업자가 비어 있으면 내 사업자로, 다른 사업자면 거래처로). 부족한 칸만 고치면 된다. */
+function rkVisionCertInfo(res) {
+  res = res || {};
+  var o = { name: '', no: '', ceo: '', addr: '', email: '' };
+  var nm = String(res.businessName || res.cardCompany || '').replace(/\s+/g, ' ').trim();
+  if (nm) o.name = nm;
+  var its = Object.prototype.toString.call(res.docItems) === '[object Array]' ? res.docItems : [];
+  for (var i = 0; i < its.length; i++) {
+    var row = its[i] || {};
+    var k = String(row.k || '').replace(/\s+/g, '');
+    var v = String(row.v || '').replace(/\s+/g, ' ').trim();
+    if (!k || !v) continue;
+    if (!o.no && /사업자(등록)?번호/.test(k)) {
+      var dg = v.replace(/[^0-9]/g, '');
+      if (dg.length === 10) o.no = dg.slice(0, 3) + '-' + dg.slice(3, 5) + '-' + dg.slice(5);
+      continue;
+    }
+    if (!o.ceo && /(대표자|대표|성명)/.test(k)) { o.ceo = v; continue; }
+    if (!o.addr && /(주소|소재지|사업장)/.test(k)) { o.addr = v; continue; }
+    if (!o.email && /(이메일|메일|전자우편)/.test(k)) { o.email = v; continue; }
+    if (!o.name && /(상호|법인명|업체명|회사명|명칭)/.test(k)) { o.name = v; }
+  }
+  return o;
+}
+function rkVisionCertLike(res) {
+  if (!res) return false;
+  if (/사업자\s*등록증|사업자등록증명/.test(String(res.docTitle || ''))) return true;
+  if (String(res.category || '') !== 'document') return false;
+  var its = Object.prototype.toString.call(res.docItems) === '[object Array]' ? res.docItems : [];
+  var hasNo = false, hasNm = false;
+  for (var i = 0; i < its.length; i++) {
+    var k = String((its[i] && its[i].k) || '').replace(/\s+/g, '');
+    if (/사업자(등록)?번호/.test(k)) hasNo = true;
+    if (/(상호|법인명|업체명|회사명)/.test(k)) hasNm = true;
+  }
+  return hasNo && hasNm;
+}
+function rkVisionCertAsk(info, cb) {
+  try { if (window.rkBizCertApply) { cb(window.rkBizCertApply(info, {})); return; } } catch (e) {}
+  cb(null);
+}
+function rkVisionCertRow(res, row, opts) {
+  opts = opts || {};
+  var info = rkVisionCertInfo(res);
+  var st = document.createElement('div');
+  st.style.cssText = 'flex:1 1 100%;margin-top:6px;padding:8px 10px;border-radius:10px;background:#eff6ff;border:1px solid #93c5fd;'
+    + 'font-size:12px;font-weight:800;line-height:1.5;color:#0b3a53;white-space:pre-line;';
+  st.textContent = '사업자등록증입니다 — 사업자 정보를 읽어 자동 등록하는 중입니다…';
+  row.appendChild(rkVisionBtn('세금계산서 공급받는자에 넣기', 'border:none;background:#0f172a;color:#fff;', function () {
+    try { if (window.rkTaxOpenCert) window.rkTaxOpenCert(info, 'b'); } catch (e) {}
+  }));
+  row.appendChild(rkVisionBtn('내 공급자로 등록', 'border:none;background:#0284c7;color:#fff;', function () {
+    try { if (window.rkTaxCertMine) window.rkTaxCertMine(info); } catch (e) {}
+  }));
+  row.appendChild(st);
+
+  var done = function (inf) {
+    rkVisionCertAsk(inf, function (reg) {
+      var whereMine = !!(reg && reg.where === 'mine');
+      st.textContent = '사업자등록증이 자동 등록됐습니다 — 부족한 부분만 수정하세요.\n'
+        + (whereMine ? '내 사업자(공급자)로 저장' : '거래처(공급받는자)로 저장')
+        + ' · ' + [inf.name, inf.no].filter(Boolean).join(' · ')
+        + (inf.ceo ? '\n대표자 ' + inf.ceo : '') + (inf.addr ? '\n' + inf.addr : '');
+      try { if (typeof setToast === 'function') setToast('사업자등록증이 자동 등록됐습니다 — 부족한 부분만 수정하세요'); } catch (eT) {}
+    });
+  };
+  var fallback = function () {
+    if (info.name || info.no) { done(info); return; }
+    st.textContent = '사업자등록증은 확인됐지만 상호·사업자등록번호를 읽지 못했습니다 — 글자가 잘 보이게 다시 찍거나 [내 공급자로 등록]을 눌러 직접 고쳐 주세요.';
+  };
+  if (opts.dataUrl) {
+    var api = (typeof RK_AI_URL === 'string' ? RK_AI_URL : 'https://rekka-ai-proxy.mokis6440.workers.dev') + '/api/vision';
+    var q = (typeof window.rkTaxCertPrompt === 'function') ? window.rkTaxCertPrompt()
+      : '이 사진은 사업자등록증입니다. 상호, 사업자등록번호, 대표자, 주소, 이메일에 해당하는 값을 찾아 주세요.';
+    fetch(api, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+      body: JSON.stringify({ image: opts.dataUrl, mode: 'ask', appMode: 'life', q: q })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      var ans = (j && j.ok && j.result) ? String(j.result.answer || '') : '';
+      var parsed = (typeof window.rkTaxParseCert === 'function') ? window.rkTaxParseCert(ans) : null;
+      if (parsed && (parsed.name || parsed.no)) {
+        ['ceo', 'addr', 'email'].forEach(function (k) { if (!parsed[k] && info[k]) parsed[k] = info[k]; });
+        if (!parsed.name && info.name) parsed.name = info.name;
+        if (!parsed.no && info.no) parsed.no = info.no;
+        done(parsed);
+      } else { fallback(); }
+    })['catch'](function () { fallback(); });
+  } else {
+    fallback();
+  }
+  return true;
 }
 
 window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
@@ -40739,7 +40855,7 @@ window.rkAnalyzeLastPhoto = function (srcOpt, opts) {
       var res = j.result;
       /* v489 — 차량이 아닌 사진(간판·꽃·물건·문서)은 전용 카드로 */
       if (rkVisionCat(res) !== 'vehicle') {
-        rkVisionOther(res, {box: camBox, keepCamera: keepCam, bubHint: true});
+        rkVisionOther(res, {box: camBox, keepCamera: keepCam, bubHint: true, dataUrl: dataUrl});
         return;
       }
       var tier = parseInt(res.tier, 10) || 0;
@@ -98485,9 +98601,29 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
   flex: 0 0 auto; border: none; background: transparent; color: #bae6fd; font-family: inherit;
   font-size: 16px; font-weight: 900; line-height: 1; cursor: pointer; padding: 0 2px;
 }
+/* ══ v619 — 사업자등록증 사진 한 장으로 세금계산서 칸 자동 채움 ═══════════ */
+.rkd-cert {
+  border: 1px solid #bae6fd; border-radius: 13px; padding: 10px 11px; margin: 2px 0 8px;
+  background-image: linear-gradient(135deg, #f0f9ff, #ecfeff);
+}
+.rkd-cert-hd { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 900; color: #0c4a6e; letter-spacing: -.2px; }
+.rkd-cert-tx { font-size: 10.8px; font-weight: 700; line-height: 1.55; color: #0369a1; margin: 3px 0 0; word-break: keep-all; }
+.rkd-cert-tx b { color: #0c4a6e; }
+.rkd-cert-acts { display: flex; gap: 6px; margin-top: 7px; }
+.rkd-cert-acts .rkd-btn { padding: 10px 8px; font-size: 11.5px; }
+.rkd-cert-note { font-size: 10.8px; font-weight: 800; line-height: 1.5; color: #0f766e; margin: 8px 0 0; white-space: pre-line; word-break: keep-all; }
+.rkd-cert-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.rkd-cert-row {
+  display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 9px; background: #fff;
+  border: 1px solid #cbd5e1; cursor: pointer; text-align: left; font-family: inherit; min-width: 0;
+}
+.rkd-cert-row b { font-size: 11px; font-weight: 900; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rkd-cert-row span { font-size: 10px; font-weight: 700; color: #64748b; white-space: nowrap; }
+.rkd-cert-row:active { transform: scale(.985); }
 @media (max-width: 380px) {
   .rkd-btn { font-size: 11.5px; padding: 10px 7px; }
   .rkd-tabs button { font-size: 10.5px; padding: 6px 8px; }
+  .rkd-cert-acts .rkd-btn { font-size: 11px; padding: 9px 6px; }
 }
 </style>
 <script id="rk-v603-script">
@@ -99349,6 +99485,304 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     return d;
   }
 
+  /* ══ v619 — 사업자등록증 사진 한 장으로 세금계산서 칸 자동 채움 ══════════
+     · [사업자등록증 찍어 채우기] → 공급자(내 사업자) / 공급받는자(거래처) 중 고르고
+       카메라·앨범 사진을 레키 비전(/api/vision)으로 읽어 상호·사업자등록번호·대표자·주소·이메일만 채운다.
+     · 품목·수량·단가·공급가액·작성일자·비고는 절대 건드리지 않는다(이미 적은 값 그대로).
+     · 읽힌 사업자 정보는 손대지 않아도 자동으로 등록된다 — 내 사업자가 비어 있으면 첫 등록증을
+       내 사업자로, 번호·상호가 같은 등록증이면 내 사업자를 채우고, 다른 사업자면 거래처 목록에 들어간다.
+       사용자는 부족하거나 틀린 칸만 고쳐 [내 사업자 정보 저장]을 누르면 된다. */
+  var LS_BIZ_CLIENTS = 'rk_biz_clients_v1';
+  var PARTY_F = {
+    s: { name: 's-name', no: 's-biz', ceo: 's-ceo', addr: 's-addr', email: 's-email' },
+    b: { name: 'b-name', no: 'b-biz', ceo: 'b-ceo', addr: 'b-addr', email: 'b-email' }
+  };
+  var taxCert = { stage: 'idle', party: '', msg: '' };
+
+  function bizDigits(s) { return String(s == null ? '' : s).replace(/[^0-9]/g, ''); }
+  function bizNoFmt(s) {
+    var d = bizDigits(s);
+    if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5);
+    return String(s == null ? '' : s).trim();
+  }
+  function clientsLoad() {
+    try { var a = JSON.parse(localStorage.getItem(LS_BIZ_CLIENTS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function clientsSave(a) {
+    try { localStorage.setItem(LS_BIZ_CLIENTS, JSON.stringify(a.slice(0, 40))); return true; } catch (e) { return false; }
+  }
+
+  /* 레키가 읽은 사업자등록증 답에서 5칸만 뽑는다 — 사진에 적힌 것만, 없는 칸은 비움 */
+  function taxParseCert(ans) {
+    var o = { name: '', no: '', ceo: '', addr: '', email: '' };
+    var map = {
+      '상호': 'name', '회사명': 'name', '법인명': 'name', '법인명단체명': 'name', '업체명': 'name', '명칭': 'name', '상호명': 'name',
+      '사업자등록번호': 'no', '사업자번호': 'no', '사업자등록번호10자리': 'no',
+      '대표자': 'ceo', '대표': 'ceo', '대표자명': 'ceo', '성명': 'ceo',
+      '주소': 'addr', '사업장주소': 'addr', '사업장소재지': 'addr', '소재지': 'addr', '사업장': 'addr',
+      '이메일': 'email', '메일': 'email', '전자우편': 'email', '이메일주소': 'email'
+    };
+    String(ans || '').replace(/([가-힣A-Za-z()\s]{2,14})\s*[:：]\s*([^\n]+)/g, function (m0, k, v) {
+      var key = map[String(k).replace(/\s+/g, '')];
+      if (!key) return m0;
+      var val = String(v).replace(/^[\s\-–—·•*]+|[\s\-–—·•*]+$/g, '').trim();
+      if (val && !o[key]) o[key] = val;
+      return m0;
+    });
+    o.no = bizNoFmt(o.no);
+    if (o.no && !/^\d{3}-\d{2}-\d{5}$/.test(o.no)) o.no = '';
+    return o;
+  }
+  window.rkTaxParseCert = taxParseCert;
+  window.rkTaxCertPrompt = function () { return taxCertPrompt(); };
+
+  /* 대상 칸(공급자/공급받는자)에 읽힌 값만 채운다 — 빈 값으로 덮어쓰지 않는다 */
+  function taxFillCert(party, info) {
+    var map = PARTY_F[party === 's' ? 's' : 'b'];
+    var changed = [], keys = ['name', 'no', 'ceo', 'addr', 'email'], i;
+    for (i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var e = $('rkd-tx-' + map[k]);
+      var v = String((info && info[k]) || '').trim();
+      if (!e || !v) continue;
+      if (String(e.value || '').trim() !== v) changed.push(k);
+      e.value = v;
+    }
+    try { taxSum(); } catch (e0) {}
+    return changed;
+  }
+
+  /* 읽힌 사업자 정보를 저장소에 등록 — 내 사업자(bizLoad) 또는 거래처 목록 + LS_TAX 저장값 */
+  function bizCertApply(info, opts) {
+    opts = opts || {};
+    info = info || {};
+    var nm = String(info.name || '').replace(/\s+/g, ' ').trim();
+    var no = bizNoFmt(info.no);
+    if (no && !/^\d{3}-\d{2}-\d{5}$/.test(no)) no = '';
+    var dno = bizDigits(no);
+    if (!nm && !dno) return { ok: false, where: '', changed: [] };
+    var mine = {};
+    try { mine = bizLoad() || {}; } catch (e) { mine = {}; }
+    var mineNo = bizDigits(mine.no);
+    var mineNm = String(mine.name || '').replace(/\s+/g, '');
+    var isMine;
+    if (opts.party === 's') isMine = true;
+    else if (opts.party === 'b') isMine = false;
+    else if (!mineNo && !mineNm) isMine = true;                 /* 첫 등록증 = 내 사업자 */
+    else if (dno && mineNo && dno === mineNo) isMine = true;    /* 같은 번호 → 내 사업자 보강 */
+    else if (nm && mineNm && nm.replace(/\s+/g, '') === mineNm) isMine = true;
+    else isMine = false;
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(LS_TAX) || '{}') || {}; } catch (e2) { saved = {}; }
+    var changed = [];
+    if (isMine) {
+      var nx = {}, k;
+      for (k in mine) { if (mine.hasOwnProperty(k)) nx[k] = mine[k]; }
+      if (nm) { nx.name = nm; changed.push('상호'); }
+      if (no) { nx.no = no; changed.push('사업자등록번호'); }
+      if (info.ceo) { nx.ceo = String(info.ceo).trim(); changed.push('대표자'); }
+      if (info.addr) { nx.addr = String(info.addr).trim(); changed.push('주소'); }
+      if (info.email) { nx.email = String(info.email).trim(); }
+      try { localStorage.setItem(BIZ_KEY, JSON.stringify(nx)); } catch (e3) {}
+      if (nm) saved['s-name'] = nm;
+      if (no) saved['s-biz'] = no;
+      if (info.ceo) saved['s-ceo'] = String(info.ceo).trim();
+      if (info.addr) saved['s-addr'] = String(info.addr).trim();
+      if (info.email) saved['s-email'] = String(info.email).trim();
+      try { if (typeof bizFillForm === 'function') bizFillForm(); } catch (e4) {}
+      try { if (typeof calcRender === 'function') calcRender(); } catch (e5) {}
+    } else {
+      var cl = clientsLoad(), hit = null, i, isNew = false;
+      for (i = 0; i < cl.length; i++) {
+        var cn = bizDigits(cl[i] && cl[i].no);
+        var cnm = String((cl[i] && cl[i].name) || '').replace(/\s+/g, '');
+        if ((dno && cn && dno === cn) || (nm && cnm && nm.replace(/\s+/g, '') === cnm)) { hit = cl[i]; break; }
+      }
+      if (!hit) { hit = { id: rndId(10), at: 0 }; cl.unshift(hit); isNew = true; }
+      if (nm) hit.name = nm;
+      if (no) hit.no = no;
+      if (info.ceo) hit.ceo = String(info.ceo).trim();
+      if (info.addr) hit.addr = String(info.addr).trim();
+      if (info.email) hit.email = String(info.email).trim();
+      hit.at = Date.now(); hit.atText = stamp();
+      clientsSave(cl);
+      if (hit.name) saved['b-name'] = hit.name;
+      if (hit.no) saved['b-biz'] = hit.no;
+      if (hit.ceo) saved['b-ceo'] = hit.ceo;
+      if (hit.addr) saved['b-addr'] = hit.addr;
+      /* 새 거래처인데 등록증에 이메일이 없으면 앞 거래처 이메일이 남지 않게 비운다 */
+      if (hit.email) saved['b-email'] = hit.email;
+      else if (isNew) saved['b-email'] = '';
+      ['name', 'no', 'ceo', 'addr', 'email'].forEach(function (k2) {
+        if (String(info[k2] || '').trim()) changed.push({ name: '상호', no: '사업자등록번호', ceo: '대표자', addr: '주소', email: '이메일' }[k2]);
+      });
+    }
+    try { localStorage.setItem(LS_TAX, JSON.stringify(saved)); } catch (e6) {}
+    return { ok: true, where: isMine ? 'mine' : 'client', name: nm, no: no, changed: changed };
+  }
+  window.rkBizCertApply = bizCertApply;
+
+  /* 사업자등록증 칸(안내 + 두 단계 버튼 + 거래처 목록) — 시트 전체를 다시 칠하지 않는다 */
+  function certInner() {
+    var h = '<div class="rkd-cert-hd"><svg class="rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg>'
+      + '사업자등록증 사진 한 장</div>'
+      + '<div class="rkd-cert-tx">찍으면 <b>상호 · 사업자등록번호 · 대표자 · 주소 · 이메일</b>을 읽어 넣고, 읽은 정보는 <b>자동 등록</b>됩니다. '
+      + '품목 · 수량 · 금액 · 작성일자는 그대로 둡니다.</div>';
+    if (taxCert.stage === 'party') {
+      h += '<div class="rkd-cert-acts"><button type="button" class="rkd-btn teal" data-a="cert-p-s">공급자(내 사업자)에 채우기</button></div>'
+        + '<div class="rkd-cert-acts"><button type="button" class="rkd-btn" data-a="cert-p-b">공급받는자(거래처)에 채우기</button></div>'
+        + '<div class="rkd-cert-acts"><button type="button" class="rkd-btn ghost" data-a="cert-reset">취소</button></div>';
+    } else if (taxCert.stage === 'pick') {
+      h += '<div class="rkd-cert-acts"><button type="button" class="rkd-btn" data-a="cert-cam">카메라로 찍기</button>'
+        + '<button type="button" class="rkd-btn ghost" data-a="cert-gal">앨범에서 고르기</button></div>';
+    } else {
+      h += '<div class="rkd-cert-acts"><button type="button" class="rkd-btn teal" data-a="cert-start">사업자등록증 찍어 채우기</button></div>';
+    }
+    if (taxCert.msg) h += '<p class="rkd-cert-note">' + esc(taxCert.msg) + '</p>';
+    var cl = clientsLoad();
+    if (cl.length) {
+      h += '<div class="rkd-cert-list">';
+      for (var i = 0; i < cl.length && i < 4; i++) {
+        var c = cl[i] || {};
+        h += '<button type="button" class="rkd-cert-row" data-cl="' + esc(c.id || '') + '" aria-label="' + esc((c.name || '') + ' 공급받는자 칸에 넣기') + '">'
+          + '<b>' + esc(c.name || '상호 없음') + '</b><span>' + esc(c.no || '') + '</span>'
+          + '<span style="margin-left:auto;color:#0ea5e9;font-weight:900;">공급받는자에 넣기</span></button>';
+      }
+      h += '</div>';
+    }
+    return h;
+  }
+  function certPaint() {
+    var host = $('rkd-cert');
+    if (!host) return;
+    host.innerHTML = certInner();
+    certWire(host);
+  }
+  function taxCertRun(party, msg) {
+    taxCert.party = party;
+    taxCert.stage = 'pick';
+    taxCert.msg = msg || '';
+    certPaint();
+  }
+  function certWire(host) {
+    if (!host) return;
+    host.querySelectorAll('[data-a]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var a = b.getAttribute('data-a');
+        if (a === 'cert-start') { taxCert.stage = 'party'; taxCert.party = ''; taxCert.msg = '어느 칸에 넣을지 먼저 골라 주세요.'; certPaint(); }
+        else if (a === 'cert-p-s') { taxCertRun('s', '공급자(내 사업자) 칸에 넣습니다 — 카메라나 앨범에서 사업자등록증을 골라 주세요.'); }
+        else if (a === 'cert-p-b') { taxCertRun('b', '공급받는자(거래처) 칸에 넣습니다 — 카메라나 앨범에서 사업자등록증을 골라 주세요.'); }
+        else if (a === 'cert-cam') { var i1 = $('rkd-tax-cam'); if (i1) { i1.value = ''; i1.click(); } }
+        else if (a === 'cert-gal') { var i2 = $('rkd-tax-gal'); if (i2) { i2.value = ''; i2.click(); } }
+        else if (a === 'cert-reset') { taxCert.stage = 'idle'; taxCert.party = ''; taxCert.msg = ''; certPaint(); }
+      });
+    });
+    host.querySelectorAll('[data-cl]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-cl'), cl = clientsLoad(), c = null, i;
+        for (i = 0; i < cl.length; i++) { if (cl[i] && cl[i].id === id) c = cl[i]; }
+        if (!c) return;
+        var info = { name: c.name || '', no: c.no || '', ceo: c.ceo || '', addr: c.addr || '', email: c.email || '' };
+        var ch = taxFillCert('b', info);
+        taxCert.party = 'b'; taxCert.stage = 'done';
+        taxCert.msg = (c.name || c.no) + ' — 공급받는자 칸에 ' + ch.length + '칸을 넣었습니다. 부족한 칸만 고쳐 주세요.';
+        certPaint();
+        toast('거래처 정보를 공급받는자 칸에 넣었습니다 — 부족한 부분만 수정하세요.');
+      });
+    });
+  }
+
+  /* 사진 → 레키 비전(질문형) → 5칸만 뽑아 채우고 자동 등록 */
+  function taxCertPrompt() {
+    return '이 사진은 사업자등록증입니다. 사진에 적힌 그대로만 읽어 주세요. 상호, 사업자등록번호, 대표자, 주소(사업장 소재지), 이메일을 찾아 주세요. '
+      + '답은 아래 형식으로만, 각 줄에 하나씩 주세요. 없는 항목은 비워 두세요.\n상호: ...\n사업자등록번호: ...\n대표자: ...\n주소: ...\n이메일: ...';
+  }
+  function taxCertRead(input) {
+    var f = null;
+    try { f = (input.files || [])[0]; } catch (e) { f = null; }
+    try { input.value = ''; } catch (e0) {}
+    if (!f) return;
+    taxCert.msg = '사업자등록증을 읽는 중입니다…';
+    certPaint();
+    fileShrink(f, 1600, function (u) {
+      if (!u) {
+        taxCert.stage = 'pick';
+        taxCert.msg = '사진을 읽지 못했습니다 — 다시 찍어 주세요.';
+        certPaint();
+        return;
+      }
+      fetch(API + '/api/vision', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+        body: JSON.stringify({ image: u, mode: 'ask', appMode: 'life', q: taxCertPrompt() })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        var ans = (j && j.ok && j.result) ? String(j.result.answer || '') : '';
+        var info = taxParseCert(ans);
+        if (!info.name && !info.no) {
+          taxCert.stage = 'pick';
+          taxCert.msg = '사업자등록증에서 사업자 정보를 찾지 못했습니다 — 글자가 잘 보이게 다시 찍어 주세요.';
+          certPaint();
+          return;
+        }
+        taxCertDone(info);
+      })['catch'](function () {
+        taxCert.stage = 'pick';
+        taxCert.msg = '판독은 인터넷이 필요합니다 — 연결을 확인하고 다시 찍어 주세요.';
+        certPaint();
+      });
+    });
+  }
+  function taxCertDone(info) {
+    var party = taxCert.party === 's' ? 's' : 'b';
+    var changed = taxFillCert(party, info);
+    var reg = bvCertSafe(info, party);
+    taxCert.stage = 'done';
+    taxCert.msg = [info.name, info.no].filter(Boolean).join(' · ')
+      + (party === 's' ? ' — 공급자 칸에 ' : ' — 공급받는자 칸에 ')
+      + (changed.length ? (changed.length + '칸을 채웠습니다.') : '이미 같은 값이 들어 있었습니다.')
+      + '\n사업자등록증이 자동 등록됐습니다 — 부족한 부분만 수정하세요.'
+      + (reg && reg.where === 'mine' ? ' (내 사업자로 저장)' : ' (거래처로 저장)');
+    certPaint();
+    toast('사업자등록증이 자동 등록됐습니다 — 부족한 부분만 수정하세요');
+  }
+  function bvCertSafe(info, party) {
+    try { return bizCertApply(info, party ? { party: party } : {}); } catch (e) { return null; }
+  }
+
+  /* 카메라(만능 카메라) 판독 결과·다른 창에서 부르는 열기 */
+  window.rkTaxOpenCert = function (info, party) {
+    var p = (party === 's') ? 's' : 'b';
+    var map = PARTY_F[p], pre = {}, keys = ['name', 'no', 'ceo', 'addr', 'email'];
+    for (var i = 0; i < keys.length; i++) {
+      var v = String((info && info[keys[i]]) || '').trim();
+      if (v) pre[map[keys[i]]] = v;
+    }
+    taxCert.party = p;
+    taxCert.stage = 'done';
+    taxCert.msg = ([String((info && info.name) || ''), String((info && info.no) || '')].filter(Boolean).join(' · ') || '사업자등록증')
+      + (p === 's' ? ' — 공급자 칸을 채웠습니다.' : ' — 공급받는자 칸을 채웠습니다.') + ' 부족한 칸만 고쳐 주세요.';
+    try { if (typeof rkCamClose === 'function') rkCamClose(); } catch (e0) {}
+    taxPaint(pre);
+    taxShell();
+    sheetOpen('rkd-tax');
+    return true;
+  };
+  window.rkTaxCertMine = function (info) {
+    var reg = bvCertSafe(info, 's');
+    window.rkTaxOpenCert(info, 's');
+    try { toast('사업자등록증이 자동 등록됐습니다 — 부족한 부분만 수정하세요'); } catch (e) {}
+    return reg;
+  };
+  /* 음성 명령 "세금계산서 사업자등록증 찍어" — 칸 선택 단계로 바로 */
+  window.rkTaxCertStart = function () {
+    taxCert.stage = 'party';
+    taxCert.party = '';
+    taxCert.msg = '어느 칸에 넣을지 먼저 골라 주세요.';
+    try { taxPaint(null); } catch (e) {}
+    try { sheetOpen('rkd-tax'); } catch (e2) {}
+    certPaint();
+    return true;
+  };
+
   function taxShell() {
     if ($('rkd-tax')) return;
     var d = document.createElement('div');
@@ -99381,6 +99815,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     var admin = isAdmin();
     var h = '<div class="rkd-intro"><b>' + (admin ? '관리자 모드 — 공급자에 렉카연대가 들어갑니다' : '내 사업자 정보로 채웁니다') + '</b>'
       + '<span>각 칸 옆 [복사]로 하나씩, [전체 복사]로 한 번에 홈택스에 붙여 넣습니다.</span></div>';
+    h += '<div class="rkd-cert" id="rkd-cert">' + certInner() + '</div>';
     h += '<div class="rkd-taxgrid">';
     for (var i = 0; i < TAX_FIELDS.length; i++) {
       var f = TAX_FIELDS[i], id = 'rkd-tx-' + f[0];
@@ -99401,12 +99836,18 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
       + '<button type="button" class="rkd-btn ghost" data-a="tax-save">내 사업자 정보 저장</button>'
       + '<button type="button" class="rkd-btn ghost" data-a="tax-biz">계산서에서 금액 가져오기</button>'
       + '</div>'
+      + '<input type="file" id="rkd-tax-cam" accept="image/*" capture="environment" style="display:none">'
+      + '<input type="file" id="rkd-tax-gal" accept="image/*" style="display:none">'
       + (admin
         ? '<div class="rkd-btns"><button type="button" class="rkd-btn warn" data-a="tax-eden">이든에게 홈택스 입력 요청</button></div>'
         : '')
       + '<p class="rkd-note">홈택스는 보안·본인인증 정책상 외부 앱이 발행을 끝낼 수 없습니다. '
       + '금액·사업자번호는 여기서 다 준비되니, 홈택스에 붙여 넣고 <b>[발행]</b>만 눌러 주세요.</p>';
     box.innerHTML = h;
+    certWire($('rkd-cert'));
+    var certCam = $('rkd-tax-cam'), certGal = $('rkd-tax-gal');
+    if (certCam) certCam.addEventListener('change', function () { taxCertRead(this); });
+    if (certGal) certGal.addEventListener('change', function () { taxCertRead(this); });
     box.querySelectorAll('[data-cp]').forEach(function (b) {
       b.addEventListener('click', function () {
         var e = $(b.getAttribute('data-cp'));
@@ -99864,7 +100305,8 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     if (/세금계산서|계산서발행|홈택스/.test(s)) {
       if (/(알려|뭐야|어떻게|사용법|설명|가르쳐)/.test(s) && !/(준비|만들|열어|해줘|해줘요|진행)/.test(s)) return false;
       window.rkTaxOpen(null);
-      sayAll('세금계산서 발행 도우미를 열었습니다. 공급자·공급받는자·품목·금액을 말하거나 적으시면 칸마다 [복사]로 홈택스에 바로 붙여 넣습니다.', { bub: false });
+      try { if (/사업자등록증|등록증/.test(s) && window.rkTaxCertStart) window.rkTaxCertStart(); } catch (eCert) {}
+      sayAll('세금계산서 발행 도우미를 열었습니다. 공급자·공급받는자·품목·금액을 말하거나 적으시면 칸마다 [복사]로 홈택스에 바로 붙여 넣습니다. 사업자등록증 사진을 찍어 채울 수도 있습니다.', { bub: false });
       return true;
     }
     if (/명함/.test(s) && /(저장|찍|등록|연락처|넣|추가|만들)/.test(s)) {
@@ -99960,7 +100402,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     { no: '11', t: '가족·모임', s: '그룹 채팅 · 위치 공유', tags: '가족 위치 함께 보고 · 단체톡으로 안부 · 도착까지 확인', q: '모임', run: 'rkGrpOpen()' },
     { no: '12', t: '실시간 위치', s: '주소 · 지도 한 번에', tags: '내 위치 그대로 전송 · 도착 시간 안내 · 내비와 바로 연동', q: '실시간 위치', run: 'openLocTrack()' },
     { no: '13', t: '만능 문서·동의서', s: '사고·출동 확인서', tags: '표준요금계산서 발행 · 구난동의서 서명 · 현장에서 즉시 완료', q: '동의서', run: "rkDocCenter('check')" },
-    { no: '14', t: '세금계산서', s: '홈택스 준비 · 복사', tags: '홈택스 발행 준비 · 공급가·세액 자동 · 복사 도우미 제공', q: '세금계산서', run: 'rkTaxOpen(null)' },
+    { no: '14', t: '세금계산서', s: '사업자등록증 자동 입력', tags: '사업자등록증 찍으면 자동 입력 · 상호·번호·대표자·주소 자동 등록 · 부족한 칸만 고쳐 복사·홈택스', q: '세금계산서', run: 'rkTaxOpen(null)' },
     { no: '15', t: '명함 저장', s: '찍어서 연락처로', tags: '명함만 찍으면 · 연락처 자동 정리 · vcf로 저장', q: '명함', run: 'rkCardOpen()' },
     { no: '16', t: '유튜브·네이버 검색', s: '영상 · 업체 · 정보', tags: '앱에서 그대로 검색 · 견인 현장 영상까지 · 7번 채널 하나로', q: '유튜브', run: 'rkTvOpenYt()' },
     { no: '17', t: '전화·비상콜', s: '1599-4984 원터치', tags: '1599-4984 바로 · 말로 이름만 불러도 · 비상콜 원터치', q: '전화', run: "location.href='tel:15994984'" },

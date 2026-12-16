@@ -102,7 +102,7 @@
     { k: 'grp',    no: 11, ttl: '가족·모임방',         sub: '그룹 채팅 · 위치 공유',    vid: '11.mp4', run: function () { if (!call(function () { window.rkGrpOpen(); })) call(function () { window.rkTvOpen('meet'); }); } },
     { k: 'now',    no: 12, ttl: '실시간 위치',         sub: '3자 위치·CCTV·지역지도',   vid: '12.mp4', run: function () { if (window.rkDuoOpen) return window.rkDuoOpen({ role: 'me' }); if (!call(function () { window.rkNowOpen(); })) call(function () { window.rkTvOpen('map'); }); } },
     { k: 'docs',   no: 13, ttl: '만능 문서·동의서',    sub: '사고·출동 확인서',         vid: '13.mp4', run: function () { if (!call(function () { window.rkDocCenter('check'); })) call(function () { window.rkTvOpen('doc'); }); } },
-    { k: 'tax',    no: 14, ttl: '세금계산서',          sub: '홈택스 준비 · 복사',       vid: '14.mp4', run: function () { if (!call(function () { window.rkTaxOpen(null); })) call(function () { window.rkTvOpen('doc'); }); } },
+    { k: 'tax',    no: 14, ttl: '세금계산서',          sub: '사업자등록증 자동 입력',   vid: '14.mp4', run: function () { if (!call(function () { window.rkTaxOpen(null); })) call(function () { window.rkTvOpen('doc'); }); } },
     { k: 'card',   no: 15, ttl: '명함 저장',           sub: '찍어서 연락처로',          vid: '15.mp4', run: function () { if (!call(function () { window.rkCardOpen(); })) call(function () { window.rkTvOpen('doc'); }); } },
     { k: 'search2', no: 16, ttl: '유튜브·네이버 검색', sub: '영상 · 업체 · 정보',       vid: '16.mp4', run: function () { if (!call(function () { window.rkTvOpenYt(); })) call(function () { window.rkTvOpen('youtube'); }); } },
     { k: 'call',   no: 17, ttl: '전화·비상콜',         sub: '1599-4984 원터치',         vid: '17.mp4', run: function () { try { location.href = 'tel:15994984'; } catch (e) {} } },
