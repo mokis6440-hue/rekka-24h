@@ -291,3 +291,29 @@ html.rk-tv-big, html.rk-tv-big body { overflow: hidden !important; }
   .rkt-tk { height: 28px; }
   .rkt-tk-tx { font-size: 11px; }
 }
+
+/* ══ v622b (사장님 지시) — 채널 줄의 [유튜브]만 «포인트 + 고정탭» ══════════════
+   · 빨간 재생 아이콘 + 은은한 레드 테두리로 “누르면 유튜브 전용 모니터가 열린다”를 구분
+   · 나머지 채널(YTN·연합뉴스TV·KBS 뉴스·무료영화·홍보영상·광고영상·라디오)은 그대로
+   · 손가락으로 가로로 쓸어 넘겨도 유튜브는 줄 오른쪽 끝에 붙어 항상 보인다(sticky) */
+.rkt-ch[data-ch="yt"] {
+  position: -webkit-sticky;
+  position: sticky;
+  right: 0;
+  z-index: 3;
+  border-color: rgba(248, 113, 113, .8);
+  background-color: #2a0b10;
+  background-image: linear-gradient(180deg, rgba(127, 29, 29, .92), rgba(40, 10, 14, .96));
+  color: #ffe4e6;
+  box-shadow: -9px 0 10px rgba(4, 14, 26, .92), inset 0 0 0 1px rgba(248, 113, 113, .18);
+}
+.rkt-ch[data-ch="yt"] .rkt-ch-dot { display: none; }
+.rkt-ch[data-ch="yt"] .rkt-yti { width: 8px; height: 8px; flex: 0 0 auto; color: #f87171; }
+.rkt-ch[data-ch="yt"].on {
+  background-image: linear-gradient(135deg, #ef4444, #991b1b);
+  border-color: #fecaca;
+  color: #fff;
+  box-shadow: -9px 0 10px rgba(4, 14, 26, .92);
+}
+.rkt-ch[data-ch="yt"].on .rkt-yti { color: #fff; }
+#rk-tv611.big .rkt-ch[data-ch="yt"] .rkt-yti { width: 10px; height: 10px; }

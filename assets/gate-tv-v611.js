@@ -153,14 +153,22 @@
   function ytScreenOn() {
     try { return !!(window.rkYtIsOpen && window.rkYtIsOpen()); } catch (e) { return false; }
   }
+  /* v622b(사장님 신고: 광고영상 → 유튜브에서도 광고 소리가 남음) —
+     모니터 안만이 아니라 «이 화면(document)의 모든 <video>/<audio>»를 끊는다.
+     광고영상·무료영화·홍보영상·이전 채널·대문 홍보영상 무엇이든 같은 손으로 정지 + 음소거. */
   function silenceAll(keep) {
-    var box = $('rk-tv611');
-    if (box) {
-      var els = box.querySelectorAll('video, audio');
-      for (var i = 0; i < els.length; i++) if (els[i] !== keep) killMedia(els[i], true);
+    var hard = { 'rkt-v': 1, 'rkt-emg-v': 1, 'gt-vid': 0 };   /* src 까지 지울 것 / gt-vid 는 닫으면 다시 튼다 */
+    var all = [];
+    try { all = [].slice.call(document.querySelectorAll('video, audio')); } catch (e0) { all = []; }
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (!el || el === keep) continue;
+      /* 유튜브 전용 모니터(#rkyo)가 스스로 트는 영상은 건드리지 않는다 */
+      try { if (el.closest && el.closest('#rkyo')) continue; } catch (e1) {}
+      killMedia(el, hard[el.id] === 1);
     }
     var gv = $('gt-vid');
-    if (gv && gv !== keep) killMedia(gv, false);   /* 대문 홍보영상 — src 는 남겨 둔다(닫으면 다시 튼다) */
+    if (gv && gv !== keep) killMedia(gv, false);
     /* 유튜브·라디오 판 — iframe 은 지우고, 라디오 <audio> 는 끊고 비운다 */
     var fr = $('rkt-fr');
     if (fr) { try { fr.innerHTML = ''; fr.hidden = true; } catch (e6) {} }
@@ -173,21 +181,45 @@
         window.rkTvx.S.audio = null;
       }
     } catch (e8) {}
+    /* 광고영상·무료영화 자동 넘김 타이머도 같이 멈춘다 */
+    S.movieAuto = false;
+    S.pendingDir = 0;
+    if (!S.preempting) { try { clearTimeout(S.emgTimer); S.emgTimer = 0; } catch (e9) {} }
+    try { window.__rktSilentAt = Date.now(); } catch (e10) {}
     hush();
     notifyRemote();
   }
+  /* 채널을 바꾸거나 유튜브 화면을 연 직후 1.8초 — 뒤늦게 소리를 내려는 요소를 그 자리에서 다시 끊는다 */
+  function armSilenceGuard(ms) {
+    try { S.guardUntil = Date.now() + (ms || 1800); } catch (e) {}
+  }
   window.rkTVSilence = silenceAll;   /* 유튜브 전용 모니터(yt-official-v622.js)가 쓰는 손잡이 */
-  /* 대문 홍보영상이 TV·유튜브 화면 뒤에서 다시 틀어지면 즉시 다시 멈춘다 */
+  /* v622b — TV·유튜브 화면이 떠 있는 동안, 뒤에서 «소리 있는» 영상·소리가 다시 시작되면
+     (대문 홍보영상·광고영상·이전 채널·라디오) 즉시 다시 멈춘다. 무음 장식 영상은 건드리지 않는다. */
   function guardGateVideo() {
     if (window.__rktGuard622) return;
     window.__rktGuard622 = 1;
     document.addEventListener('play', function (ev) {
       var t = ev.target;
-      if (!t || t.id !== 'gt-vid') return;
-      if (!(S.open || ytScreenOn())) return;
-      try { t.pause(); t.muted = true; } catch (e) {}
+      if (!t || !t.tagName) return;
+      var tag = String(t.tagName).toUpperCase();
+      if (tag !== 'VIDEO' && tag !== 'AUDIO') return;
+      if (S.preempting && t.id === 'rkt-emg-v') return;          /* 긴급 속보 영상은 그대로 */
+      try { if (t.closest && t.closest('#rkyo')) return; } catch (e0) {}   /* 유튜브 전용 모니터 안은 그대로 */
+      var during = S.guardUntil && Date.now() < S.guardUntil;
+      if (!(S.open || ytScreenOn() || during || t.id === 'gt-vid')) return;
+      var audible = !t.muted && !(t.volume === 0);
+      if (!audible && !during && t.id !== 'gt-vid') return;      /* 무음 장식 영상은 두고 */
+      var kp = keepIdWhileGuarding();
+      if (during && kp && t.id === kp) return;                   /* 방금 우리가 새로 튼 채널 영상은 살린다 */
+      try { t.pause(); t.muted = true; } catch (e1) {}
     }, true);
   }
+  /* 가드 중에 «살려 둘» 영상 — 지금 채널이 홍보·광고면 모니터 영상(rkt-v) */
+  function keepIdWhileGuarding() {
+    return (S.ch === 'promo' || S.ch === 'ad') ? 'rkt-v' : '';
+  }
+  window.rkTVGuard = armSilenceGuard;   /* 유튜브 전용 모니터가 연 직후 부르는 손잡이 */
 
   /* ── 화면 만들기 ────────────────────────────────────────────────────── */
   function build() {
@@ -516,6 +548,7 @@
     if (S.preempting) return false;
     /* v622 — 채널을 바꾸는 순간, 이전 화면의 소리를 전부 끊는다(겹침 0) */
     silenceAll();
+    armSilenceGuard(1800);
     /* v622 — 유튜브는 «유튜브 전용 모니터»(yt-official-v622.js)가 크게 맡는다 */
     if (k === 'yt') {
       S.ch = 'yt';
@@ -728,6 +761,7 @@
     var g = gate();
     if (g) g.classList.add('rk-tv-on');
     silenceAll();          /* v622 — 대문 홍보영상 소리부터 끊는다 */
+    armSilenceGuard(1800);
     play(k || S.ch || 'promo');
     startPoll();
     notifyRemote();

@@ -208,6 +208,11 @@
       + '.rkyo-cm-in button.mic.on{background:#0ea5e9;color:#04121f;border-color:#7dd3fc}'
       + '.rkyo-cm-in button.send{background:linear-gradient(180deg,#38bdf8,#0369a1);color:#fff;padding:9px 12px}'
       + '.rkyo-cm-in button.send span{font-size:11px;font-weight:900}'
+      /* v622d — 키보드가 올라오면 글쓰는 칸에게 화면을 내준다(영상·검색·탭은 잠시 접고)
+         입력줄은 목록 위에 붙어 있어 키보드에 가려지지 않는다. */
+      + '#rkyo.rkyo-kb .rkyo-stage,#rkyo.rkyo-kb .rkyo-now,#rkyo.rkyo-kb .rkyo-search,#rkyo.rkyo-kb .rkyo-tabs{display:none}'
+      + '#rkyo.rkyo-kb .rkyo-body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}'
+      + '#rkyo.rkyo-kb .rkyo-cm-in{position:sticky;top:0;z-index:6;background:#04121f;padding:3px 0 4px}'
       + '.rkyo-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}'
       + '.rkyo-card{border:1.5px solid #1e3a5f;border-radius:11px;overflow:hidden;background:#0b253c;cursor:pointer;padding:0;'
       + 'text-align:left;font-family:inherit;color:#e0f2fe;display:flex;flex-direction:column}'
@@ -304,8 +309,6 @@
       if (act === 'send') { e.preventDefault(); sendComment(); return; }
       if (act === 'mic') { e.preventDefault(); micComment(); return; }
     });
-    var cmin = $('rkyo-cm-in-t');
-    if (cmin) cmin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendComment(); } });
     document.addEventListener('keydown', function (e) {
       if (!S.open) return;
       if (e.key === 'Escape') { e.preventDefault(); if (S.full) exitFull(); else close('esc'); }
@@ -542,6 +545,40 @@
   }
 
   /* ── 목록 / 탭 ───────────────────────────────────────────────────────── */
+  /* ── 키보드(보이는 영역) 대응 — 안드로이드 크롬·삼성인터넷·아이폰 사파리 공통 ── */
+  function vvFit() {
+    var root = $('rkyo');
+    if (!root) return;
+    var vv = window.visualViewport;
+    if (!vv || !vv.height) {
+      root.style.top = ''; root.style.height = ''; root.style.bottom = '';
+      return;
+    }
+    var h = Math.round(vv.height), top = Math.round(vv.offsetTop || 0);
+    root.style.top = top + 'px';
+    root.style.height = h + 'px';
+    root.style.bottom = 'auto';
+  }
+  function focusInView(el) {
+    if (!el) return;
+    setTimeout(function () {
+      try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+      vvFit();
+    }, 260);
+  }
+  function watchKeyboard() {
+    try {
+      var vv = window.visualViewport;
+      if (!vv || window.__rkyoKB) return;
+      window.__rkyoKB = 1;
+      var on = function () { if (S.open) vvFit(); };
+      vv.addEventListener('resize', on);
+      vv.addEventListener('scroll', on);
+      window.addEventListener('orientationchange', function () { setTimeout(function () { if (S.open) vvFit(); }, 260); });
+    } catch (e) {}
+  }
+
   function curList() { return S.tab === 'official' ? S.official : S.items; }
 
   function tabQuery(k) {
@@ -646,6 +683,30 @@
           + (it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" loading="lazy">' : '<img src="https://i.ytimg.com/vi/' + esc(it.id || '') + '/mqdefault.jpg" alt="" loading="lazy">')
           + '<b>' + esc(it.title || '영상') + '</b><em>' + esc(it.ch || CHNAME) + '</em></button>';
       }).join('') + '</div>';
+    bindCommentInput();
+  }
+
+  /* v622d(사장님 실기기) — 입력칸을 터치해 키보드가 올라오면 입력칸·[음성]·[등록]이
+     키보드 바로 위에 또렷이 보이게: 영상·검색·탭은 잠시 접고, 화면을 «보이는 영역»에 맞춘 뒤
+     입력줄을 가운데로 끌어올린다. (안드로이드 크롬·삼성인터넷·아이폰 사파리 공통) */
+  function bindCommentInput() {
+    var cmin = $('rkyo-cm-in-t');
+    if (!cmin || cmin.__rkyoBound) return;
+    cmin.__rkyoBound = 1;
+    cmin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendComment(); } });
+    cmin.addEventListener('focus', function () {
+      var root = $('rkyo');
+      if (root) root.classList.add('rkyo-kb');
+      vvFit();
+      focusInView(cmin);
+      var row = root && root.querySelector('.rkyo-cm-in');
+      if (row) focusInView(row);
+    });
+    cmin.addEventListener('blur', function () {
+      var root = $('rkyo');
+      if (root) root.classList.remove('rkyo-kb');
+      setTimeout(vvFit, 140);
+    });
   }
 
   function paintGeneral(q, note) {
@@ -1023,6 +1084,8 @@
       S.open = 1;
       root.hidden = false;
       try { document.documentElement.classList.add('rk-yt-on'); } catch (e3) {}
+      watchKeyboard();
+      vvFit();
       loadLocalCm();
       loadCm();
       refreshOfficial();
@@ -1052,7 +1115,11 @@
     if (!S.open) return false;
     S.open = 0;
     var root = $('rkyo');
-    if (root) root.hidden = true;
+    if (root) {
+      root.hidden = true;
+      root.classList.remove('rkyo-kb');
+      root.style.top = ''; root.style.height = ''; root.style.bottom = '';
+    }
     try { document.documentElement.classList.remove('rk-yt-on'); } catch (e) {}
     /* 이 화면의 모든 소리를 끊는다 */
     killFrame();

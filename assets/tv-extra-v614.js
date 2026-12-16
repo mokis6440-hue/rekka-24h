@@ -415,15 +415,23 @@
       var b1 = document.createElement('button');
       b1.type = 'button'; b1.className = 'rkt-ch'; b1.setAttribute('data-ch', 'yt');
       b1.setAttribute('aria-label', '유튜브 — 우리 공식 채널과 일반 검색');
-      b1.innerHTML = '<span class="rkt-ch-dot"></span>유튜브';
-      chs.appendChild(b1);
+      /* v622b(사장님 지시) — 유튜브만 포인트: 빨간 재생 아이콘 + 고정탭(줄 오른쪽 끝에 항상 보임) */
+      b1.innerHTML = '<svg class="rkt-yti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.6v14.8L19.5 12z" fill="currentColor"/></svg>유튜브';
       var b2 = document.createElement('button');
       b2.type = 'button'; b2.className = 'rkt-ch'; b2.setAttribute('data-ch', 'radio');
       b2.setAttribute('aria-label', '라디오 — FM 방송과 5개 테마 음악');
       b2.innerHTML = '<span class="rkt-ch-dot"></span>라디오';
       chs.appendChild(b2);
+      /* 유튜브는 «맨 끝»에 — 고정탭으로 붙어 있어도 다른 채널(라디오)을 가리지 않는다 */
+      chs.appendChild(b1);
     }
     ensurePanel();
+    /* 대문 모니터 자체 채널 줄(#gt-chstrip)에서도 유튜브를 맨 끝으로 — 고정탭이 라디오를 가리지 않게 */
+    try {
+      var gs = document.getElementById('gt-chstrip');
+      var gy = gs && gs.querySelector('.gt-chb[data-ch="yt"]');
+      if (gs && gy && gy !== gs.lastElementChild) gs.appendChild(gy);
+    } catch (eG) {}
     return true;
   }
 
