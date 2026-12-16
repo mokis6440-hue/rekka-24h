@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """v678 검증 — 레키 대화방(#rk-vs) 분할 말 명령 (#103224·#103227·#103264·#103333·#103354·#103365·#103376·#103392·#103403·#103243)"""
-import functools, http.server, json, os, socketserver, sys, threading
+import concurrent.futures, functools, http.server, json, os, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,10 +20,28 @@ def check(name, cond, detail=""):
 
 
 def serve():
+    """스레드를 미리 만든 6개만 돌려 쓰는 작은 서버(샌드박스 스레드 한도 보호)."""
     h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=BASE)
-    socketserver.TCPServer.allow_reuse_address = True
-    socketserver.TCPServer.request_queue_size = 64
-    srv = socketserver.TCPServer(("127.0.0.1", 0), h)
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=6, thread_name_prefix="srv")
+
+    class Q(socketserver.TCPServer):
+        allow_reuse_address = True
+        request_queue_size = 64
+
+        def process_request(self, request, client_address):
+            pool.submit(self._safe, request, client_address)
+
+        def _safe(self, request, client_address):
+            try:
+                self.finish_request(request, client_address)
+            except Exception:
+                pass
+            finally:
+                try:
+                    self.shutdown_request(request)
+                except Exception:
+                    pass
+    srv = Q(("127.0.0.1", 0), h)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, "http://127.0.0.1:%d/index.html" % srv.server_address[1]
 
@@ -52,7 +70,7 @@ def main():
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
         pg.goto(url, wait_until="domcontentloaded")
-        pg.wait_for_function("() => window.rkRoom678 && window.rkSmartCmd", timeout=60000)
+        pg.wait_for_function("() => window.rkRoom678 && window.rkSmartCmd && window.rkVsOpen && window.rkTvState", timeout=90000)
         pg.wait_for_timeout(1500)
         try:
             if pg.locator('#rkp-later').count() and pg.locator('#rkp-later').is_visible():
