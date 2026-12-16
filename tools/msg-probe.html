@@ -12,6 +12,8 @@
   iframe { border: 0; background: #fff; display: block; }
   #m { width: 393px; height: 852px; }
   #p { width: 1280px; height: 800px; }
+  /* lite 모드 — 앱 전체를 띄우지 않고 레키 메신저 화면만 그 크기로 그린다 */
+  #lite { width: 393px; height: 852px; background: #eef6ff; position: relative; overflow: hidden; }
 </style>
 </head>
 <body>
@@ -19,6 +21,7 @@
   <div class="col">
     <span class="cap">폰 393×852 — 렉카연대 24시 앱</span>
     <iframe id="m" src="../index.html?probe=m393" title="폰 화면"></iframe>
+    <div id="lite" hidden></div>
   </div>
   <div class="col">
     <span class="cap">PC 1280×800 — 렉카연대 24시 앱</span>
@@ -26,8 +29,7 @@
   </div>
 </div>
 <script>
-  /* 같은 출처 안의 실제 앱을 그 크기 그대로 띄워, 그 창 기준 미디어쿼리(폰/PC)로 그려지게 한다.
-     ?only=m|p 로 한 화면만, ?open=1 로 레키 메신저를 바로 연다(점검용). */
+  /* ?only=m|p · ?open=1(레키 메신저 바로 열기) · ?lite=1&w=393&h=852 (메신저 화면만) */
   (function () {
     var q = new URLSearchParams(location.search);
     var only = q.get('only');
@@ -35,19 +37,53 @@
     var pCol = document.getElementById('p').parentNode;
     if (only === 'm') pCol.style.display = 'none';
     if (only === 'p') mCol.style.display = 'none';
+
+    if (q.get('lite') === '1') {
+      document.getElementById('m').style.display = 'none';
+      var box = document.getElementById('lite');
+      box.hidden = false;
+      box.style.width = (q.get('w') || '393') + 'px';
+      box.style.height = (q.get('h') || '852') + 'px';
+      box.id = 'lite';
+      document.body.setAttribute('data-lite', '1');
+      /* 앱의 SVG 아이콘(#i-…)만 index.html 에서 떼어 와 붙인다 */
+      fetch('../index.html', { cache: 'force-cache' }).then(function (r) { return r.text(); }).then(function (html) {
+        var a = html.indexOf('<svg id="rk-ico-sprite"');
+        var b = html.indexOf('</defs></svg>', a);
+        if (a >= 0 && b > a) box.insertAdjacentHTML('beforeend', html.slice(a, b + '</defs></svg>'.length));
+      })['catch'](function () {});
+      var l1 = document.createElement('link');
+      l1.rel = 'stylesheet'; l1.href = '../assets/rk-messenger-v736.css?v=737';
+      document.head.appendChild(l1);
+      var s1 = document.createElement('script');
+      s1.src = '../assets/rk-messenger-v736.js?v=737';
+      s1.onload = function () {
+        var ch = q.get('ch') || '';
+        var tries = 0;
+        var t = setInterval(function () {
+          tries++;
+          if (window.rkMsgOpen) { clearInterval(t); window.rkMsgOpen(ch || undefined); }
+          if (tries > 40) clearInterval(t);
+        }, 120);
+      };
+      document.body.appendChild(s1);
+      return;
+    }
+
     var fr = document.getElementById(only === 'p' ? 'p' : 'm');
     var ch = q.get('ch') || '';
-
     function tryClosePerm(w) {
       try {
-        var box = w.document.getElementById('rk-perm');
-        if (!box || box.hidden) return;
-        var bs = box.querySelectorAll('button');
-        for (var i = 0; i < bs.length; i++) {
-          var t = (bs[i].textContent || '');
-          if (t.indexOf('나중에') >= 0 || t.indexOf('닫기') >= 0) { bs[i].click(); return; }
+        var ids = ['rk-perm', 'install-sheet'];
+        for (var k = 0; k < ids.length; k++) {
+          var bx = w.document.getElementById(ids[k]);
+          if (!bx || bx.hidden) continue;
+          var bs = bx.querySelectorAll('button');
+          for (var i = 0; i < bs.length; i++) {
+            var t = (bs[i].textContent || '');
+            if (t.indexOf('나중에') >= 0 || t.indexOf('닫기') >= 0) { bs[i].click(); break; }
+          }
         }
-        box.hidden = true;
       } catch (e) {}
     }
     function boot() {
@@ -55,15 +91,12 @@
       if (!w) return;
       tryClosePerm(w);
       if (q.get('open') === '1') {
-        try {
-          if (w.rkMsgOpen) w.rkMsgOpen(ch || undefined);
-        } catch (e) {}
+        try { if (w.rkMsgOpen) w.rkMsgOpen(ch || undefined); } catch (e) {}
       }
     }
     fr.addEventListener('load', function () { setTimeout(boot, 900); setTimeout(boot, 2600); });
     setTimeout(boot, 1500);
     setTimeout(boot, 3500);
-    setTimeout(boot, 6000);
   })();
 </script>
 </body>
