@@ -438,9 +438,12 @@ html:not(.rk-tv-big) #rkt-rc.fold { display: none !important; }
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center center;
   background: #000;
   display: block;
+  touch-action: none;
+  will-change: transform;
 }
 #rk-tv611 .rkt-cctv-state {
   position: absolute;
@@ -533,7 +536,28 @@ html:not(.rk-tv-big) #rkt-rc.fold { display: none !important; }
 #rk-tv611 .rkc-it.on em { color: #e0f2fe; }
 
 /* 전체화면(big) 안에서는 TV 머리줄이 이미 제목·단추를 보여 준다 — 판 머리줄은 접고 영상만 꽉 */
-#rk-tv611.big .rkt-cctv-hd { display: none; }
+#rk-tv611.big .rkt-cctv-hd {
+  display: flex;
+  position: absolute;
+  left: 0; right: 0; top: 48px;
+  z-index: 12;
+  min-height: 0;
+  padding: 0 max(10px, env(safe-area-inset-right, 0px)) 0 10px;
+  gap: 0;
+  background: none;
+  border: 0;
+  pointer-events: none;
+  transition: opacity .28s ease;
+}
+#rk-tv611.big .rkt-cctv-hd > * { display: none !important; }
+#rk-tv611.big .rkt-cctv-hd > .rkc-views {
+  display: inline-flex !important;
+  margin-left: auto;
+  gap: 6px;
+  pointer-events: auto;
+}
+#rk-tv611.big .rkc-view { font-size: 12px; padding: 6px 12px; border-radius: 10px; }
+#rk-tv611.big.rktf-hide .rkt-cctv-hd { opacity: 0; pointer-events: none; }
 #rk-tv611.big .rkt-cctv-state { left: 12px; top: 56px; font-size: 11px; padding: 3px 10px; }
 #rk-tv611.big .rkt-cctv-msg { gap: 10px; padding: 32px 24px; }
 #rk-tv611.big .rkt-cctv-msg b { font-size: 17px; line-height: 1.45; }
@@ -560,6 +584,155 @@ html:not(.rk-tv-big) #rkt-rc.fold { display: none !important; }
   #rk-tv611.big .rkt-cctv-msg span { font-size: 10.5px; }
   #rk-tv611.big .rkt-cctv-btn { font-size: 11px; padding: 6px 12px; }
   #rk-tv611.big .rkc-it { font-size: 10.5px; padding: 4px 10px; }
+}
+
+/* ── ⑦-b v670 — [1화면][4분할][내위치+CCTV] · 2×2 4분할 · 지도 2분할 · 하단 띠 배지 · 줌 ── */
+#rk-tv611 .rkc-views { display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto; }
+#rk-tv611 .rkc-view { padding: 3px 5px; font-size: 8px; }
+#rk-tv611 .rkc-view.on { background-image: linear-gradient(135deg, #0ea5e9, #0369a1); border-color: #7dd3fc; color: #fff; }
+#rk-tv611 .rkt-cctv-grid {
+  position: absolute; inset: 0; z-index: 1;
+  display: none;
+  grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+  gap: 2px; background: #000;
+}
+#rk-tv611 .rkt-cctv-grid[hidden] { display: none !important; }
+#rk-tv611 .rkt-cctv.rkc-quad .rkt-cctv-grid { display: grid; }
+#rk-tv611 .rkt-cctv.rkc-quad #rkc-v { display: none; }
+#rk-tv611 .rkt-cctv.rkc-quad .rkt-cctv-state { display: none; }
+#rk-tv611 .rkc-tile {
+  position: relative; display: block; width: 100%; height: 100%;
+  min-width: 0; min-height: 0; margin: 0; padding: 0;
+  border: 0; border-radius: 0; overflow: hidden; background: #000;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; font-family: inherit;
+}
+#rk-tv611 .rkc-tile:active { outline: 2px solid #38bdf8; outline-offset: -2px; }
+#rk-tv611 .rkc-tile video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center center; display: block; background: #000;
+}
+#rk-tv611 .rkc-tag {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  padding: 2px 5px;
+  background: linear-gradient(0deg, rgba(2, 8, 16, .88) 0%, rgba(2, 8, 16, .62) 70%, rgba(2, 8, 16, .18) 100%);
+  color: #eaf6ff; font-family: inherit; font-size: 7.5px; font-weight: 900; line-height: 1.35;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+/* 모든 영상 화면 하단 반투명 어두운 띠 배지(1화면·내위치+CCTV 영상 칸) */
+#rk-tv611 .rkc-vbadge {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  padding: 3px 8px 4px;
+  background: linear-gradient(0deg, rgba(2, 8, 16, .88) 0%, rgba(2, 8, 16, .62) 68%, rgba(2, 8, 16, .16) 100%);
+  color: #eaf6ff; font-family: inherit; font-size: 8.5px; font-weight: 900; line-height: 1.35;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+#rk-tv611 .rkt-cctv:not(.rkc-one) #rkc-vbadge { display: none; }
+#rk-tv611.big .rkc-vbadge { font-size: 13px; padding: 7px 14px 8px; }
+#rk-tv611.big .rkc-tag { font-size: 11.5px; padding: 4px 10px; }
+
+/* 내위치+CCTV — 왼쪽(위) 지도 · 오른쪽(아래) 영상 2분할 */
+#rk-tv611 .rkt-cctv-split {
+  position: absolute; inset: 0; z-index: 1;
+  display: none; flex-direction: row; background: #000;
+}
+#rk-tv611 .rkt-cctv-split[hidden] { display: none !important; }
+#rk-tv611 .rkt-cctv.rkc-split .rkt-cctv-split { display: flex; }
+#rk-tv611 .rkt-cctv.rkc-split #rkc-v { display: none; }
+#rk-tv611 .rkt-cctv.rkc-split .rkt-cctv-state { display: none !important; }
+#rk-tv611 .rkc-mappane {
+  position: relative; flex: 0 0 44%; min-width: 0; min-height: 0;
+  background: #0b2a44; overflow: hidden;
+  border-right: 1px solid rgba(125, 211, 252, .4);
+}
+#rk-tv611 .rkc-map { position: absolute; inset: 0; z-index: 1; background: #0b2a44; }
+#rk-tv611 .rkc-loc {
+  position: absolute; left: 4px; top: 4px; z-index: 620;
+  max-width: calc(100% - 8px); padding: 1px 6px; border-radius: 999px;
+  background: rgba(3, 14, 26, .84); border: 1px solid rgba(125, 211, 252, .45);
+  color: #e0f2fe; font-size: 8px; font-weight: 900; line-height: 1.4;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  pointer-events: none; box-shadow: 0 1px 5px rgba(0, 0, 0, .45);
+}
+#rk-tv611 .rkc-loc[hidden] { display: none !important; }
+#rk-tv611 .rkc-mapmsg {
+  position: absolute; left: 4px; right: 4px; top: 50%; transform: translateY(-50%); z-index: 610;
+  text-align: center; font-size: 8.5px; font-weight: 800; line-height: 1.4; color: #bae6fd;
+  pointer-events: none; text-shadow: 0 1px 4px rgba(2, 8, 16, .85);
+}
+#rk-tv611 .rkc-mapmsg:empty { display: none; }
+#rk-tv611 .rkc-mzoom {
+  position: absolute; right: 4px; top: 4px; z-index: 630;
+  display: inline-flex; gap: 3px;
+}
+#rk-tv611 .rkc-mzoom button {
+  min-width: 22px; height: 22px; padding: 0 5px; border-radius: 7px;
+  border: 1px solid rgba(125, 211, 252, .5); background: rgba(3, 14, 26, .82);
+  color: #e0f2fe; font-family: inherit; font-size: 13px; font-weight: 900; line-height: 1;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+#rk-tv611 .rkc-mzoom button:active { background: #0ea5e9; color: #04121f; }
+#rk-tv611 .rkc-videopane {
+  position: relative; flex: 1 1 auto; min-width: 0; min-height: 0;
+  background: #000; overflow: hidden; cursor: pointer;
+}
+#rk-tv611 .rkc-videopane video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center center; display: block; background: #000;
+}
+#rk-tv611 .rkc-sstate {
+  position: absolute; left: 4px; top: 4px; z-index: 4;
+  padding: 1px 6px; border-radius: 999px; background: rgba(3, 14, 26, .82);
+  border: 1px solid rgba(125, 211, 252, .3); color: #bae6fd; font-size: 8px; font-weight: 900;
+  white-space: nowrap; pointer-events: none;
+}
+#rk-tv611 .rkc-sstate[hidden] { display: none !important; }
+/* 지도 핀 — 내 위치 · CCTV 번호 핀 */
+#rk-tv611 .rkc-mi-wrap, #rk-tv611 .rkc-ci-wrap { background: none !important; border: 0 !important; }
+#rk-tv611 .rkc-mepin {
+  display: block; width: 18px; height: 18px; margin: 6px; border-radius: 50%; position: relative;
+  background: rgba(56, 189, 248, .35); box-shadow: 0 0 0 2px #fff, 0 0 12px rgba(56, 189, 248, .95);
+}
+#rk-tv611 .rkc-mepin i {
+  position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%; background: #0ea5e9;
+}
+#rk-tv611 .rkc-campin {
+  display: flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; margin: 2px; border-radius: 50%;
+  background: #0b3a5e; border: 1.5px solid #7dd3fc; color: #e0f2fe;
+  font-family: inherit; font-size: 10px; font-weight: 900; line-height: 1;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .55);
+}
+#rk-tv611 .rkc-campin.on { background: #0ea5e9; border-color: #fff; color: #04121f; box-shadow: 0 0 0 2px rgba(56, 189, 248, .55); }
+
+/* 영상 확대 [+] [−] [1×] — 1화면·전면화면 공통 */
+#rk-tv611 .rkc-zoom {
+  position: absolute; right: 6px; top: 5px; z-index: 5;
+  display: inline-flex; gap: 3px;
+}
+#rk-tv611 .rkc-zoom[hidden] { display: none !important; }
+#rk-tv611 .rkc-zoom button {
+  min-width: 24px; height: 24px; padding: 0 6px; border-radius: 8px;
+  border: 1px solid rgba(125, 211, 252, .5); background: rgba(3, 14, 26, .78);
+  color: #e0f2fe; font-family: inherit; font-size: 14px; font-weight: 900; line-height: 1;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+#rk-tv611 .rkc-zoom button[data-z="reset"] { min-width: 34px; font-size: 9.5px; }
+#rk-tv611 .rkc-zoom.zoomed button[data-z="reset"] { background: #0ea5e9; border-color: #7dd3fc; color: #04121f; }
+#rk-tv611 .rkc-zoom button:active { background: #0ea5e9; color: #04121f; }
+#rk-tv611.big .rkc-zoom { right: 12px; top: 50%; transform: translateY(-50%); flex-direction: column; gap: 6px; }
+#rk-tv611.big .rkc-zoom button { min-width: 38px; height: 38px; font-size: 22px; border-radius: 11px; padding: 0 10px; }
+#rk-tv611.big .rkc-zoom button[data-z="reset"] { min-width: 54px; font-size: 14px; }
+#rk-tv611.big .rkc-vbadge { bottom: calc(var(--rktf-rc-h, 48px) + var(--rktf-ch-h, 42px) + 46px); }
+#rk-tv611.big .rkt-cctv-state { max-width: 34%; }
+#rk-tv611.big .rkc-mzoom { right: 8px; top: auto; bottom: 8px; gap: 5px; }
+#rk-tv611.big .rkc-mzoom button { min-width: 34px; height: 34px; font-size: 20px; border-radius: 10px; }
+#rk-tv611.big .rkc-loc { left: 8px; top: 52px; font-size: 12px; padding: 3px 10px; }
+#rk-tv611.big .rkc-mapmsg { font-size: 12.5px; }
+
+@media (orientation: portrait) {
+  #rk-tv611.big .rkt-cctv-split { flex-direction: column; }
+  #rk-tv611.big .rkc-mappane { flex: 0 0 42%; border-right: 0; border-bottom: 1px solid rgba(125, 211, 252, .4); }
 }
 
 /* 좁은 세로 폰(≤ 480px) — 머리줄에 [가로 전체화면]까지 한 줄에 들어가게 살짝 조인다 */

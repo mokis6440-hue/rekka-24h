@@ -34,7 +34,11 @@
   ];
 
   var S = { panel: null, kind: '', frame: null, audio: null, hls: null, results: [], theme: '', busy: false,
-    mode: '', cur: -1, themeVidIx: 0, fmIx: 0, bars: null, eqRaf: 0, eqH: [] };
+    mode: '', cur: -1, themeVidIx: 0, fmIx: 0, bars: null, eqRaf: 0, eqH: [], sndShown: null };
+
+  /* v670 — 라디오 스피커 아이콘(켜짐: 파형 / 꺼짐: 엑스) — 이모지 대신 SVG */
+  var SVG_SND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" fill-opacity=".28"/><path d="M15.4 8.8a4.6 4.6 0 0 1 0 6.4"/><path d="M18.2 6.2a8.2 8.2 0 0 1 0 11.6"/></svg>';
+  var SVG_MUTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" fill-opacity=".28"/><path d="m16 9.4 5 5.2"/><path d="m21 9.4-5 5.2"/></svg>';
 
   function $(id) { return document.getElementById(id); }
   /* v621 — 유튜브 IFrame API(postMessage)로 재생/일시정지·음량·다음 영상을 다룰 수 있게 enablejsapi 를 켠다 */
@@ -116,6 +120,12 @@
       + '.rkr-live i{width:5px;height:5px;border-radius:50%;background:#f87171;box-shadow:0 0 6px rgba(248,113,113,.9);animation:rkrBlink 1.4s ease-in-out infinite}'
       + '.rkr-st{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#bae6fd;font-size:9.5px}'
       + '.rkr-vol{flex:0 0 auto;color:#7dd3fc;font-size:8.5px}'
+      /* v670 — 라디오 스피커 음소거 단추(음량 배지가 그대로 손가락으로 누르는 단추) */
+      + '.rkr-snd{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;margin:0;padding:1px 6px 1px 5px;min-height:17px;border-radius:999px;border:1px solid rgba(125,211,252,.42);background:rgba(2,12,23,.5);color:#bae6fd;font-family:inherit;font-size:8.5px;font-weight:900;line-height:1.1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}'
+      + '.rkr-snd svg{width:10px;height:10px;display:block;flex:0 0 auto}'
+      + '.rkr-snd:active{transform:scale(.96)}'
+      + '.rkr-snd.mute{color:#fecaca;border-color:rgba(248,113,113,.65);background:rgba(69,10,10,.55)}'
+      + '.rkr-snd.mute .rkr-vol{color:#fecaca}'
       + '.rkr-state{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;background:rgba(2,12,23,.5);border:1px solid rgba(125,211,252,.28);color:#7dd3fc;font-size:8px}'
       + '.rkr-state i{width:5px;height:5px;border-radius:50%;background:#38bdf8}'
       + '.rkr-state b{font-weight:900}'
@@ -139,6 +149,8 @@
       + '#rk-tv611.big .rkr-live{font-size:11px}'
       + '#rk-tv611.big .rkr-st{font-size:14px}'
       + '#rk-tv611.big .rkr-vol{font-size:12px}'
+      + '#rk-tv611.big .rkr-snd{font-size:12px;min-height:27px;padding:3px 11px 3px 9px;gap:5px}'
+      + '#rk-tv611.big .rkr-snd svg{width:16px;height:16px}'
       + '#rk-tv611.big .rkr-state{font-size:11px;padding:2px 9px}'
       + '#rk-tv611.big .rkr-state i{width:6px;height:6px}'
       + '#rk-tv611.big .rkr-mid{gap:12px;flex:0 0 auto}'
@@ -162,7 +174,7 @@
       + '  <div class="rkr-top">'
       + '    <span class="rkr-live"><i></i>LIVE</span>'
       + '    <span class="rkr-st" id="rkr-st"></span>'
-      + '    <span class="rkr-vol" id="rkr-vol">음량 —</span>'
+      + '    <button type="button" class="rkr-snd" id="rkr-snd" aria-pressed="false" aria-label="라디오 음소거" onclick="event.stopPropagation();rkTvxMute()"><span class="rkr-sic" id="rkr-sic"></span><span class="rkr-vol" id="rkr-vol">음량 —</span></button>'
       + '    <span class="rkr-state" id="rkr-state"><i></i><b>연결 중…</b></span>'
       + '  </div>'
       + '  <div class="rkr-mid">'
@@ -190,6 +202,7 @@
       scr.appendChild(p);
       S.panel = p;
       buildeq();
+      paintSnd(false);
     }
     return S.panel;
   }
@@ -265,8 +278,21 @@
     var e3 = $('rkr-sub'); if (e3) e3.textContent = o.sub || '';
     var e4 = $('rkr-st'); if (e4) e4.textContent = o.station || '';
     var e5 = $('rkr-vol'); if (e5) e5.textContent = '음량 —';
+    S.sndShown = null;
     setPlayState('wait', '연결 중…');
+    paintSnd(false);
     eqStart();
+  }
+
+  /* v670 — 스피커 단추 모양: 소리 켜짐(음량 배지) ↔ 음소거(빨간 스피커 엑스) */
+  function paintSnd(muted) {
+    var b = $('rkr-snd'), ic = $('rkr-sic');
+    if (!b) return;
+    muted = !!muted;
+    b.classList.toggle('mute', muted);
+    b.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    b.setAttribute('aria-label', muted ? '라디오 음소거 해제 — 소리 켜기' : '라디오 음소거 — 소리 끄기');
+    if (ic) ic.innerHTML = muted ? SVG_MUTE : SVG_SND;
   }
 
   function hidePlayer() {
@@ -306,6 +332,7 @@
       var muted = !!(a.muted || a.volume === 0);
       var vt = muted ? '음소거' : ('음량 ' + Math.round((a.volume || 0) * 100) + '%');
       if (ve.textContent !== vt) ve.textContent = vt;
+      if (S.sndShown !== muted) { S.sndShown = muted; paintSnd(muted); }
     }
     S.eqRaf = requestAnimationFrame(eqStep);
   }
@@ -369,6 +396,19 @@
     }
     notifyRemote();
   }
+
+  /* v670 — 라디오 스피커 단추: 톡 하면 즉시 음소거 ↔ 해제(리모컨·TV 스피커와 같은 음소거 상태를 쓴다) */
+  window.rkTvxMute = function () {
+    var a = S.audio;
+    if (window.rkTVRemote && window.rkTVRemote.toggleMute) {
+      try { window.rkTVRemote.toggleMute('라디오'); } catch (eM0) {}
+    } else if (a) {
+      try { a.muted = !a.muted; } catch (eM1) {}
+    }
+    if (a) paintSnd(!!(a.muted || a.volume === 0));
+    notifyRemote();
+    return true;
+  };
 
   /* 플레이어를 톡 하면 일시정지 ↔ 다시 재생 */
   window.rkTvxTap = function () {

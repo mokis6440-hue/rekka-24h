@@ -330,12 +330,12 @@
 
     var slogan = el('div', 'gt-slogan');
     /* v615 — 대문에 현재 위치 기상 한 줄 배지(레이아웃을 밀지 않게 왼쪽에 살짝 띄우기) */
-    /* v611 — 화면 끝 문구 통일: 「렉카연대 레키와 함께 · 미래를 보다, 미래를 산다!」 */
+    /* v611 — 화면 끝 문구 통일: 「렉카연대 레키와 함께 · 미래를 보다, 현실에 산다!」 */
     slogan.innerHTML = '<span class="gt-wx" id="gt-wx" hidden></span>'
       + '<span class="gt-sg-1">렉카연대 레키와 함께</span>'
       + '<span class="gt-sg-3" aria-hidden="true">·</span>'
-      + '<span class="gt-sg-2">미래를 보다, 미래를 산다!</span>';
-    try { slogan.setAttribute('aria-label', '렉카연대 레키와 함께 · 미래를 보다, 미래를 산다!'); } catch (eSg) {}
+      + '<span class="gt-sg-2">미래를 보다, 현실에 산다!</span>';
+    try { slogan.setAttribute('aria-label', '렉카연대 레키와 함께 · 미래를 보다, 현실에 산다!'); } catch (eSg) {}
     top.appendChild(slogan);
     body.appendChild(top);
 
@@ -3238,7 +3238,7 @@
     dark.appendChild(h2);
     dark.appendChild(g2);
     inner.appendChild(dark);
-    inner.appendChild(el('p', 'rka-foot', '렉카연대 레키와 함께 · 미래를 보다, 미래를 산다!'));
+    inner.appendChild(el('p', 'rka-foot', '렉카연대 레키와 함께 · 미래를 보다, 현실에 산다!'));
     body.appendChild(inner);
     root.appendChild(body);
 
@@ -4585,7 +4585,7 @@
      · 윗줄 「무엇이든 말씀만 하세요」 옆에 강조 배지 [말로 다 하는 멀티앱]
      · 아랫줄 「마이크를 누르세요」
      · 하단 「말로 다 합니다」 중복 문구는 지우고 마이크 그림만 남긴다
-     · 화면 끝 문구는 한 줄로 통일: 「렉카연대 레키와 함께 · 미래를 보다, 미래를 산다!」
+     · 화면 끝 문구는 한 줄로 통일: 「렉카연대 레키와 함께 · 미래를 보다, 현실에 산다!」
    · 대문 모듈(gate-v604.js)이 화면을 만든 뒤에 붙으므로, 요소가 생길 때까지 짧게 기다렸다 붙인다.
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -4593,7 +4593,7 @@
   if (window.__rkGate611) return;
   window.__rkGate611 = 1;
 
-  var SIG = '렉카연대 레키와 함께 · 미래를 보다, 미래를 산다!';
+  var SIG = '렉카연대 레키와 함께 · 미래를 보다, 현실에 산다!';
   var MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
     + '<rect x="9" y="2.6" width="6" height="11" rx="3" fill="currentColor" fill-opacity=".25"/>'
     + '<path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.8v3.6"/></svg>';
@@ -4647,7 +4647,7 @@
     sg.innerHTML = '<span class="gt-wx" id="gt-wx" hidden></span>'
       + '<span class="gt-sg-1">렉카연대 레키와 함께</span>'
       + '<span class="gt-sg-3" aria-hidden="true">·</span>'
-      + '<span class="gt-sg-2">미래를 보다, 미래를 산다!</span>';
+      + '<span class="gt-sg-2">미래를 보다, 현실에 산다!</span>';
     /* v615 — 슬로건을 다시 그린 뒤에도 왼쪽 기상 배지가 살아 있게 바로 채운다 */
     try { if (window.rkGateWx) window.rkGateWx(); } catch (eWx) {}
     return true;
@@ -4927,6 +4927,7 @@
       if (tag !== 'VIDEO' && tag !== 'AUDIO') return;
       if (S.preempting && t.id === 'rkt-emg-v') return;          /* 긴급 속보 영상은 그대로 */
       try { if (t.closest && t.closest('#rkyo')) return; } catch (e0) {}   /* 유튜브 전용 모니터 안은 그대로 */
+      try { if (t.closest && t.closest('#rk-cctv')) return; } catch (e0c) {}   /* v670 — 내 주변 CCTV 판(무음 CCTV 영상)은 그대로 */
       var during = S.guardUntil && Date.now() < S.guardUntil;
       if (!(S.open || ytScreenOn() || during || t.id === 'gt-vid')) return;
       var audible = !t.muted && !(t.volume === 0);
@@ -6381,12 +6382,13 @@
     paint();
     toast(v === 0 ? '음량 0%' : 'TV 음량 ' + v + '%');
   }
-  function toggleMute() {
+  function toggleMute(label) {
     R.muted = !R.muted;
     saveMute();
     applyVol();
     paint();
-    toast(isMuted() ? 'TV 소리 껐습니다 — 음소거' : 'TV 소리 켰습니다 — 음량 ' + R.vol + '%');
+    var nm = label || 'TV';
+    toast(isMuted() ? nm + ' 소리 껐습니다 — 음소거' : nm + ' 소리 켰습니다 — 음량 ' + R.vol + '%');
   }
   var toastT = 0;
   function toast(msg) {

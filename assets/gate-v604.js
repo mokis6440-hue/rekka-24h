@@ -329,12 +329,12 @@
 
     var slogan = el('div', 'gt-slogan');
     /* v615 — 대문에 현재 위치 기상 한 줄 배지(레이아웃을 밀지 않게 왼쪽에 살짝 띄우기) */
-    /* v611 — 화면 끝 문구 통일: 「렉카연대 레키와 함께 · 미래를 보다, 미래를 산다!」 */
+    /* v611 — 화면 끝 문구 통일: 「렉카연대 레키와 함께 · 미래를 보다, 현실에 산다!」 */
     slogan.innerHTML = '<span class="gt-wx" id="gt-wx" hidden></span>'
       + '<span class="gt-sg-1">렉카연대 레키와 함께</span>'
       + '<span class="gt-sg-3" aria-hidden="true">·</span>'
-      + '<span class="gt-sg-2">미래를 보다, 미래를 산다!</span>';
-    try { slogan.setAttribute('aria-label', '렉카연대 레키와 함께 · 미래를 보다, 미래를 산다!'); } catch (eSg) {}
+      + '<span class="gt-sg-2">미래를 보다, 현실에 산다!</span>';
+    try { slogan.setAttribute('aria-label', '렉카연대 레키와 함께 · 미래를 보다, 현실에 산다!'); } catch (eSg) {}
     top.appendChild(slogan);
     body.appendChild(top);
 

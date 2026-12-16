@@ -171,7 +171,7 @@
     dark.appendChild(h2);
     dark.appendChild(g2);
     inner.appendChild(dark);
-    inner.appendChild(el('p', 'rka-foot', '렉카연대 레키와 함께 · 미래를 보다, 미래를 산다!'));
+    inner.appendChild(el('p', 'rka-foot', '렉카연대 레키와 함께 · 미래를 보다, 현실에 산다!'));
     body.appendChild(inner);
     root.appendChild(body);
 

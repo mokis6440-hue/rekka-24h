@@ -208,6 +208,7 @@
       if (tag !== 'VIDEO' && tag !== 'AUDIO') return;
       if (S.preempting && t.id === 'rkt-emg-v') return;          /* 긴급 속보 영상은 그대로 */
       try { if (t.closest && t.closest('#rkyo')) return; } catch (e0) {}   /* 유튜브 전용 모니터 안은 그대로 */
+      try { if (t.closest && t.closest('#rk-cctv')) return; } catch (e0c) {}   /* v670 — 내 주변 CCTV 판(무음 CCTV 영상)은 그대로 */
       var during = S.guardUntil && Date.now() < S.guardUntil;
       if (!(S.open || ytScreenOn() || during || t.id === 'gt-vid')) return;
       var audible = !t.muted && !(t.volume === 0);

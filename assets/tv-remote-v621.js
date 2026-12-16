@@ -145,12 +145,13 @@
     paint();
     toast(v === 0 ? '음량 0%' : 'TV 음량 ' + v + '%');
   }
-  function toggleMute() {
+  function toggleMute(label) {
     R.muted = !R.muted;
     saveMute();
     applyVol();
     paint();
-    toast(isMuted() ? 'TV 소리 껐습니다 — 음소거' : 'TV 소리 켰습니다 — 음량 ' + R.vol + '%');
+    var nm = label || 'TV';
+    toast(isMuted() ? nm + ' 소리 껐습니다 — 음소거' : nm + ' 소리 켰습니다 — 음량 ' + R.vol + '%');
   }
   var toastT = 0;
   function toast(msg) {
