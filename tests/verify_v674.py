@@ -74,7 +74,12 @@ def ctx_new(p, perms=True):
 
 
 def main():
-    srv, url = serve()
+    live = os.environ.get("RK_LIVE", "")
+    if live:
+        srv, url = None, live
+        print("LIVE:", url)
+    else:
+        srv, url = serve()
     res = {"url": url, "s1": [], "pageerror": [], "steps": []}
     ok = dict(stay=True, nudge=False, resurrect=False, user_close=False, text_answer=False,
               no_error=True, mic_denied_stay=True, mic_denied_nudge=False)
