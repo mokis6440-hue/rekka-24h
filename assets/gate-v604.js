@@ -282,12 +282,17 @@
         + '<span class="gt-scr-vig"></span>'
         /* v615 — 모니터 안 채널 줄(사장님: "메뉴 다 어디 갔어?")
            TV·무료영화·유튜브·라디오·홍보영상을 모니터 안쪽 아래에 항상 보이게 둔다(밖으로 나가 아래 안내글을 가리지 않게). */
-        + '<div class="gt-chstrip" id="gt-chstrip" role="group" aria-label="모니터 채널 — TV · 무료영화 · 유튜브 · 라디오 · 홍보영상">'
-          + '<button type="button" class="gt-chb" data-ch="tv"><i></i>TV</button>'
+        /* v617 — 사장님 지시: TV 묶음 대신 개별 채널 8개를 첫 화면 모니터 안 채널 줄에 전부 나열한다.
+           한 줄 가로 스크롤(손가락 스와이프) · 톡 누르면 그 채널이 모니터에서 바로 재생된다. */
+        + '<div class="gt-chstrip" id="gt-chstrip" role="group" aria-label="모니터 채널 — YTN · 연합뉴스TV · KBS 뉴스 · 무료영화 · 홍보영상 · 광고영상 · 유튜브 · 라디오">'
+          + '<button type="button" class="gt-chb" data-ch="ytn"><i></i>YTN</button>'
+          + '<button type="button" class="gt-chb" data-ch="yonhap"><i></i>연합뉴스TV</button>'
+          + '<button type="button" class="gt-chb" data-ch="kbs"><i></i>KBS 뉴스</button>'
           + '<button type="button" class="gt-chb" data-ch="movie"><i></i>무료영화</button>'
+          + '<button type="button" class="gt-chb" data-ch="promo"><i></i>홍보영상</button>'
+          + '<button type="button" class="gt-chb" data-ch="ad"><i></i>광고영상</button>'
           + '<button type="button" class="gt-chb" data-ch="yt"><i></i>유튜브</button>'
           + '<button type="button" class="gt-chb" data-ch="radio"><i></i>라디오</button>'
-          + '<button type="button" class="gt-chb" data-ch="promo"><i></i>홍보영상</button>'
         + '</div>'
         + '<span class="gt-live"><i></i>LIVE</span>'
         + '<button type="button" class="gt-snd" id="gt-snd" aria-pressed="false" aria-label="박진감 사운드 켜기 — 나레이션과 음악이 함께 납니다">'
@@ -1232,10 +1237,59 @@
     if (stageEl) {
       stageEl.addEventListener('pointerdown', function () { try { firstTouch(); } catch (e) {} }, { passive: true });
     }
-    /* v615 — 모니터 안 채널 줄: 누르면 그 채널이 모니터에서 바로 바뀐다 */
+    /* v617 — 모니터 안 채널 줄: 개별 채널 8개(한 줄 가로 스크롤)를 누르면 그 채널이 모니터에서 바로 바뀐다.
+       손가락 좌우 스와이프 = 가로 스크롤(관성 포함). 스와이프 직후의 잘못된 선택은 막는다. */
     var chstrip = $('gt-chstrip');
     if (chstrip) {
+      chstrip.classList.add('rk-sw');
+      (function (el) {
+        var drag = null, raf = 0;
+        function glide(v) {
+          if (raf) { cancelAnimationFrame(raf); raf = 0; }
+          var step2 = function () {
+            if (Math.abs(v) < 0.05) { raf = 0; return; }
+            el.scrollLeft -= v;
+            v *= 0.93;
+            raf = requestAnimationFrame(step2);
+          };
+          raf = requestAnimationFrame(step2);
+        }
+        el.addEventListener('pointerdown', function (ev) {
+          if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+          if (raf) { cancelAnimationFrame(raf); raf = 0; }
+          drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, sl: el.scrollLeft, dx: 0, v: 0, t: performance.now(), moved: 0 };
+        }, { passive: true });
+        el.addEventListener('pointermove', function (ev) {
+          if (!drag || ev.pointerId !== drag.id) return;
+          var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+          if (!drag.moved) {
+            if (Math.abs(dx) < 6 || Math.abs(dx) <= Math.abs(dy)) return;
+            drag.moved = 1;
+            try { el.setPointerCapture(ev.pointerId); } catch (e0) {}
+          }
+          var now = performance.now(), dt = Math.max(1, now - drag.t);
+          drag.v = (dx - drag.dx) / dt;
+          drag.t = now;
+          drag.dx = dx;
+          el.scrollLeft = drag.sl - dx;
+          if (ev.cancelable) { try { ev.preventDefault(); } catch (e1) {} }
+        }, { passive: false });
+        function end(ev) {
+          if (!drag || (ev && ev.pointerId != null && ev.pointerId !== drag.id)) return;
+          var moved = drag.moved, v = drag.v * 16;
+          drag = null;
+          if (!moved) return;
+          el.__rkSkipClick = Date.now();
+          glide(Math.max(-12, Math.min(12, v)));
+        }
+        el.addEventListener('pointerup', end);
+        el.addEventListener('pointercancel', end);
+        el.addEventListener('pointerleave', end);
+      })(chstrip);
       chstrip.addEventListener('click', function (ev) {
+        if (chstrip.__rkSkipClick && Date.now() - chstrip.__rkSkipClick < 450) {
+          ev.preventDefault(); ev.stopPropagation(); return;
+        }
         var b = ev.target && ev.target.closest ? ev.target.closest('.gt-chb') : null;
         if (!b) return;
         ev.preventDefault();
@@ -1244,11 +1298,14 @@
         try { firstTouch(); } catch (e0) {}
         var btns = chstrip.querySelectorAll('.gt-chb');
         for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i] === b);
-        if (k === 'tv') { call(function () { return window.rkTV611 && window.rkTV611.open('ytn'); }); return; }
-        if (k === 'movie') { call(function () { return window.rkTV611 && window.rkTV611.open('movie'); }); return; }
-        if (k === 'promo') { call(function () { return window.rkTV611 && window.rkTV611.open('promo'); }); return; }
-        if (k === 'yt') { call(function () { return window.rkTvxOpen && window.rkTvxOpen('yt'); }); return; }
-        if (k === 'radio') { call(function () { return window.rkTvxOpen && window.rkTvxOpen('radio'); }); return; }
+        /* 유튜브 · 라디오는 TV 판(#rk-tv611) 안의 별도 판(rktx-panel)으로 연다 — 먼저 모니터를 켜 둔다 */
+        if (k === 'yt' || k === 'radio') {
+          call(function () { return window.rkTV611 && window.rkTV611.open('promo'); });
+          call(function () { return window.rkTvxOpen && window.rkTvxOpen(k === 'radio' ? 'radio' : 'yt'); });
+          return;
+        }
+        call(function () { return window.rkTvxClose && window.rkTvxClose(); });
+        call(function () { return window.rkTV611 && window.rkTV611.open(k); });
       });
     }
 

@@ -6,7 +6,10 @@
        ① 01 고속도로 CCTV = 전용 4분할 실시간 CCTV 창(#cctv-sheet · rkCctvOpen) 복구,
           대문 01 타일 부제 '실시간 도로 4분할' 로 되돌림 (v614 의 통합 2분할 가로채기 제거)
        ② 12 실시간 위치 = 통합 2분할(원링크 3자 · 내 위치 · CCTV · 지역지도) 유지
-       ③ 서비스워커 캐시 rekka-24h-v633.
+       ④ 대문 첫 화면 모니터 안 상시 채널 줄: TV 묶음 대신 개별 채널 8개(YTN · 연합뉴스TV · KBS 뉴스 ·
+          무료영화 · 홍보영상 · 광고영상 · 유튜브 · 라디오)를 한 줄로 전부 나열 · 손가락 스와이프로 가로 스크롤 ·
+          톡 누르면 그 채널이 모니터에서 바로 재생(assets/gate-v604.js·css)
+       ③ 서비스워커 캐시 rekka-24h-v634.
      · (v614) 사장님 확정 풀세트 — ① 위치기반 원링크 3자 관제(고객·기사·상황실, 6자리 코드)
        ② PC·와이드TV 전국 레이더 관제 3분할(폭주 모드·레키 30초 브리핑·기사 호출·반경 10→20km)
        ③ 통합 2분할(01 고속도로 CCTV + 12 실시간 위치): 폰 상하 / PC·TV 좌우, 3자 상태 띠,
@@ -17036,8 +17039,8 @@
   }
 </style>
 <noscript><style>body.booting #rk-boot-veil { display: none !important; } html.rk-firstpaint .page { visibility: visible !important; }</style></noscript>
-<link rel="stylesheet" href="assets/gate-v604.css?v=613">
-<script src="assets/gate-v604.js?v=617" defer></script>
+<link rel="stylesheet" href="assets/gate-v604.css?v=617b">
+<script src="assets/gate-v604.js?v=617b" defer></script>
 <!-- v608 — 전체 메뉴 · 레키 표정/동작 공통 모션 · 대문 세로 잠금 -->
 <link rel="stylesheet" href="assets/rk-mood-v608.css?v=608">
 <link rel="stylesheet" href="assets/apps-v608.css?v=608">
@@ -18384,6 +18387,18 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <!-- v617 — 01 고속도로 CCTV 전용 4분할 복구 · 12 실시간 위치 통합 2분할 유지 · 대문 모니터 채널 줄 개별 채널 8개 -->
+        <section class="block" id="v617-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#eff6ff;border:1.5px solid #93c5fd;">
+            <b style="font-size:13.5px;color:#1d4ed8;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 신규 업데이트 (v617) — 01·12 화면 분리 · 모니터 채널 줄</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>01 고속도로 CCTV</b> — 대문 01번을 누르면 <b>전용 4분할 실시간 도로 CCTV 창</b>(24시간 도로 CCTV)이 열립니다. 타일 부제도 <b>실시간 도로 4분할</b>로 되돌렸습니다.</li>
+              <li><b>12 실시간 위치</b> — 대문 12번은 <b>통합 2분할</b>(실시간 도로 CCTV · 3자 원링크 · 내 위치 · 지역지도) 화면으로 유지됩니다.</li>
+              <li><b>대문 모니터 채널 줄</b> — 첫 화면 모니터 안쪽 아래에 <b>YTN · 연합뉴스TV · KBS 뉴스 · 무료영화 · 홍보영상 · 광고영상 · 유튜브 · 라디오</b> 8개 채널을 한 줄로 전부 나열합니다. 손가락으로 왼쪽으로 쓸어 넘기면 부드럽게 가로 스크롤되고, 톡 누르면 그 채널이 모니터에서 바로 재생됩니다.</li>
+            </ul>
+          </div>
+        </section>
 
         <!-- v616 — 레키 날씨 모션(비=손으로 눈 닦기 · 눈=목도리 · 추위=입김 · 더위=땀/부채) -->
         <section class="block" id="v616-block">

@@ -1094,9 +1094,10 @@ body.rk-gate-on { overflow: hidden !important; }
    모니터(16:9) 안에 들어가므로 아래 '무엇이든 말씀만 하세요' 안내글을 절대 가리지 않는다. */
 .gt-chstrip {
   position: absolute; z-index: 4; left: 8px; right: 8px; bottom: 7px;
-  display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; overflow-x: auto;
-  padding: 0; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+  padding: 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
 }
+.gt-chstrip.rk-sw, .gt-chstrip.rk-sw .gt-chb { touch-action: none; }
 .gt-chstrip::-webkit-scrollbar { display: none; }
 .gt-chb {
   flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px;
