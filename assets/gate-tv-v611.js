@@ -534,7 +534,7 @@
         .then(function (j) {
           var items = (j && j.ok && Array.isArray(j.items)) ? j.items : [];
           if (keep) { try { items = items.filter(keep); } catch (eF) {} }
-          if (!items.length) { if (msg) msg.textContent = '지금은 무료영화 목록을 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; return; }
+          if (!items.length) { if (msg) msg.textContent = '지금은 목록을 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; return; }
           S.ytList = items;
           lm.innerHTML = '<div class="rkt-lm-h">' + esc(head) + '</div>'
             + items.map(function (it, ix) {
