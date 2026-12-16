@@ -20,7 +20,7 @@ var RK_AD_PRESETS = [
   ['assets/xcient-blue-4-wingbody.mp4', ' 윙바디 구난'],
   ['assets/xcient-blue-5-dawn-rain.mp4', ' 새벽 빗길'],
   ['assets/rekka-promo-v5-hero.mp4', ' 렉카연대 홍보 영상'],
-  ['assets/rekka-promo-allinone-v18-1080.mp4', ' 올인원 홍보영상 v18 (대표 본편 · 1분 56초)'],
+  ['assets/rekka-promo-allinone-v18-final.mp4', ' 올인원 홍보영상 v18 (대표 본편 · 1분 56초)'],
   ['assets/rekka-promo-allinone-v17.mp4', ' 올인원 홍보영상 v17 (40초)'],
   ['assets/rekka-promo-allinone-v16b.mp4', ' 올인원 홍보영상 v16b (레키 · 1분 39초)']
 ];
@@ -1160,8 +1160,8 @@ function adTabPick(k, el) {
   return false;
 }
 var RK_PAM = {
-  land: { src: 'assets/rekka-pamphlet-v614-landscape.png', name: '렉카연대-24시-v614-판플렛-가로형.png', label: '가로형' },
-  port: { src: 'assets/rekka-pamphlet-v614-portrait.png', name: '렉카연대-24시-v614-판플렛-세로형.png', label: '세로형' },
+  land: { src: 'assets/rekka-pamphlet-v677-landscape.png', name: '렉카연대-24시-v677-판플렛-가로형.png', label: '가로형' },
+  port: { src: 'assets/rekka-pamphlet-v677-portrait.png', name: '렉카연대-24시-v677-판플렛-세로형.png', label: '세로형' },
   cctv: { src: 'assets/cctv-pamphlet-portrait.png', name: '렉카연대-24시-도로CCTV-세로형.png', label: 'CCTV 안내' },
   old: { src: 'assets/rekka-ad-pamphlet-v546.png', name: '렉카연대-24시-광고안내-판플렛.png', label: '이전 광고 안내' }
 };
