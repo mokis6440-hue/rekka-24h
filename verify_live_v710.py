@@ -37,6 +37,7 @@ def check(name, ok, detail=""):
         FAIL.append(name + " :: " + str(detail))
 
 STATE = """()=>{ try { return window.rkMapCh ? window.rkMapCh.state() : null; } catch(e){ return {err:String(e)}; } }"""
+TV_STATE = """()=>{ try { var s = window.rkTV611 && window.rkTV611.state ? window.rkTV611.state() : {}; var t=document.getElementById('rk-tv611'); return {ch:s.ch, open:s.open, big:!!(t&&t.classList.contains('big')), hidden:!!(t&&t.hidden)}; } catch(e){ return {err:String(e)}; } }"""
 AUD = """()=>{ var out=[]; try { var list=(window.rkAudioLock&&window.rkAudioLock.all)?window.rkAudioLock.all():[].slice.call(document.querySelectorAll('video,audio')); list.forEach(function(el){ if(!el.paused && !el.muted && el.volume>0 && (el.currentSrc||el.src)) out.push(el.id||el.tagName); }); } catch(e){} return out; }"""
 FIT = """()=>{ var p=document.getElementById('rk-mmap'); if(!p) return null; var pr=p.getBoundingClientRect(); var bad=[]; [].slice.call(p.querySelectorAll('.rmm-hd, .rmm-srow, .rmm-chips, .rmm-stage, .rmm-wxv, .rmm-list')).forEach(function(e){ if(e.hidden) return; var r=e.getBoundingClientRect(); if(r.width<1) return; if(r.left < pr.left-1 || r.right > pr.right+1) bad.push(e.className); }); return {sw:p.scrollWidth, cw:p.clientWidth, bad:bad, docW: document.documentElement.scrollWidth, winW: window.innerWidth}; }"""
 
@@ -167,8 +168,8 @@ def run_m(p):
     # 복잡한 서류 → 1:1 대화방
     pg.wait_for_timeout(500)
     pg.evaluate("()=>{ window.rkGateSay('표준계산서 보여줘'); }")
-    pg.wait_for_timeout(260)
-    laser_tile = pg.evaluate("()=>!!document.querySelector('#gt-pages .gt-ch.rkl-laser')")
+    lt = poll(pg, "()=>{ var t=document.querySelector('#gt-pages .gt-ch.rkl-laser'); return {laser: !!t, k: t?t.getAttribute('data-k'):'', frame: !!(t&&t.querySelector('.rmm-tframe'))}; }", lambda r: r and r.get("laser"), 1600, 100)
+    laser_tile = bool(lt and lt.get("laser") and lt.get("frame"))
     room = poll(pg, "()=>{ var v=document.getElementById('rk-vs'); return {on: !!(v && !v.hidden && v.classList.contains('on'))}; }", lambda r: r and r.get("on"), 5000, 200)
     pg.wait_for_timeout(900)
     pane = pg.evaluate("""()=>{ var vis=[]; [].slice.call(document.querySelectorAll('#rk-vs [id^="vs-tv-"]')).forEach(function(e){ var r=e.getBoundingClientRect(); if(!e.hidden && r.width>10 && r.height>10) vis.push(e.id); }); return vis; }""")
@@ -200,6 +201,23 @@ def run_m(p):
     check("실서버 모바일 · 카드를 위로 쓱 끌어 올리면 살짝 커짐 + 레이저 1:1 테두리 조준", bool(fx.get("k") == "cctv" and fx.get("frame") and fx.get("shot") and fx.get("scale", "none") != "none"), fx)
     tvu = poll(pg, TV_STATE, lambda t: t and t.get("ch") == "cctv", 5000, 200)
     check("실서버 모바일 · 위로 끌어 올린 카드가 1번 메인 모니터로 바로 올라가 열림", bool(tvu and tvu.get("ch") == "cctv"), tvu)
+    # CCTV 전체화면(⛶) 뷰어 보완 (#105794·#105800·#105807)
+    pg.wait_for_timeout(500)
+    pg.evaluate("()=>{ var b=document.getElementById('rkt-big'); if(b) b.click(); }")
+    pg.wait_for_timeout(1200)
+    cb = pg.evaluate("""()=>{ var tv=document.getElementById('rk-tv611'); var x=document.getElementById('rmm-bigx'); var s=document.querySelector('.rkt-cctv-state'); var vb=document.querySelector('.rkc-vbadge'); var views=tv.querySelector('.rkc-views'); function r(e){ if(!e) return null; var b=e.getBoundingClientRect(); return [Math.round(b.left),Math.round(b.top),Math.round(b.right),Math.round(b.bottom)]; }
+      var stateCut=null; if (s){ var old=s.textContent; s.textContent='실시간 재생 중 · 순산터널'; stateCut = s.scrollWidth > s.clientWidth+1; s.textContent=old; }
+      var vbt = vb? parseFloat(getComputedStyle(vb).top) : -1;
+      var sr=r(s), vr=r(views); var ov=false; if(sr&&vr){ ov = (Math.min(sr[2],vr[2])-Math.max(sr[0],vr[0]) > 1) && (Math.min(sr[3],vr[3])-Math.max(sr[1],vr[1]) > 1); }
+      return {big: tv.classList.contains('big'), cctvBig: tv.classList.contains('rmm-cctv-big'), xDisp: x?getComputedStyle(x).display:'', xRect:r(x), stateCut:stateCut, stateOverlap:ov, vbTop: vbt, tvH: Math.round(tv.getBoundingClientRect().height), winW: window.innerWidth}; }""")
+    check("실서버 모바일 · CCTV 전체화면 — 우측 상단 ✕ 닫기 버튼 표시", bool(cb["big"] and cb["cctvBig"] and cb["xDisp"] != "none" and cb["xRect"] and cb["xRect"][1] <= 20 and cb["xRect"][2] >= cb["winW"] - 60), cb)
+    check("실서버 모바일 · CCTV 전체화면 — 「실시간 재생 중 · 순산터널」 잘림 없음 · 머리줄과 겹침 없음", bool(cb["stateCut"] is False and not cb["stateOverlap"]), cb)
+    check("실서버 모바일 · CCTV 전체화면 — 하단 제목 바를 좌상단 배지로 올림(원본 영상 글씨 안 가림)", bool(cb["vbTop"] > 0 and cb["vbTop"] < cb["tvH"] * 0.3), cb)
+    pg.screenshot(path=os.path.join(OUT, "live_m06b_cctv_big.png"))
+    pg.evaluate("()=>{ var x=document.getElementById('rmm-bigx'); if(x) x.click(); }")
+    pg.wait_for_timeout(700)
+    cbx = pg.evaluate("()=>({big:document.getElementById('rk-tv611').classList.contains('big'), ch:window.rkTV611.state().ch})")
+    check("실서버 모바일 · CCTV 전체화면 ✕ 한 번으로 닫힘(이전 화면 복귀)", bool((not cbx["big"]) and cbx["ch"] == "cctv"), cbx)
     pg.wait_for_timeout(500)
     ch_before = pg.evaluate("()=>window.rkTV611.state().ch")
     tc2 = pg.evaluate("()=>{ var t=document.querySelector('#gt-pages .gt-page:not([hidden]) .gt-ch'); var r=t.getBoundingClientRect(); return {x:Math.round(r.left+r.width/2), y:Math.round(r.top+r.height/2)}; }")
@@ -209,6 +227,7 @@ def run_m(p):
     pg.mouse.up(); pg.wait_for_timeout(500)
     fx2 = pg.evaluate("()=>({laser: !!document.querySelector('#gt-pages .gt-ch.rkl-laser'), ch: window.rkTV611.state().ch, room: (function(){var v=document.getElementById('rk-vs'); return !!(v && !v.hidden && v.classList.contains('on'));})()})")
     check("실서버 모바일 · 좌우 스와이프(|Δx|>|Δy|)는 위로 끌기로 오인하지 않음(장 넘김 경로 유지)", bool((not fx2["laser"]) and fx2["ch"] == ch_before and not fx2["room"]), fx2)
+
 
     # 메인 모니터 아래 손잡이 — 고무줄처럼 실시간 확장/전체화면 스냅/위로 밀면 복원
     pg.evaluate("()=>{ try{ window.scrollTo(0,0); }catch(e){} }")
@@ -230,6 +249,17 @@ def run_m(p):
     pg.wait_for_timeout(700)
     rz5 = pg.evaluate(RZP)
     check("실서버 모바일 · 전체화면 닫으면 기본 높이 복귀", bool(rz5 and not rz5["big"] and abs(rz5["stageH"] - rzb) <= 3), rz5)
+
+    # ⑧-c 두 번째 터치(더블 탭) → 그 메뉴의 실제 개별 화면 (#105847)
+    pg.evaluate("()=>{ try{ window.scrollTo(0,0); }catch(e){} }")
+    pg.wait_for_timeout(200)
+    pg.evaluate("()=>{ var t=document.querySelector('#gt-pages .gt-ch[data-k=\"now\"]'); if(t) t.click(); }")
+    pg.wait_for_timeout(2000)
+    ch1 = pg.evaluate("()=>window.rkTV611.state().ch")
+    pg.evaluate("()=>{ var t=document.querySelector('#gt-pages .gt-ch[data-k=\"now\"]'); if(t) t.click(); }")
+    sheet = poll(pg, "()=>{ var vis=[]; [].slice.call(document.querySelectorAll('[id$=\"-sheet\"]')).forEach(function(e){ if(!e.hidden && e.getBoundingClientRect().width>10) vis.push(e.id); }); return {vis: vis}; }", lambda r: r and len(r.get("vis", [])) > 0, 3500, 200)
+    check("실서버 모바일 · 첫 터치 = 메인 모니터 미리보기, 두 번째 터치 = 개별 화면(시트) 바로 열림", bool(ch1 == "map" and sheet and len(sheet["vis"]) > 0 and "rk-fb-sheet" not in sheet["vis"]), {"ch1": ch1, "sheet": sheet})
+    pg.screenshot(path=os.path.join(OUT, "live_m09b_double_individual.png"))
 
     # 대기 자동 전환
     boot(pg, 2600)

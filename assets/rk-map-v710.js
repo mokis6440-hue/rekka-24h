@@ -1236,9 +1236,48 @@
     talk: { app: 'room', tab: '', k: 'talk', msg: COMPLEX[8].msg }
   };
 
-  function handleTileTap(tile, k) {
+  /* #105847 — 2단계 터치: ① 첫 터치/위로 끌기 = 레이저 + 1번 메인 모니터 미리보기
+     ② 두 번째 터치(더블 탭, 또는 이미 선택돼 메인 모니터에 떠 있는 카드를 한 번 더 터치)
+        = 그 메뉴의 실제 개별 화면(개별창·모달·시트 — CCTV 시트·표준요금계산기·AI 카메라·세금계산서·모임방 등)으로 바로 진입 */
+  var LASTTAP = { k: '', t: 0 };
+  function previewOn(k) {
+    try {
+      if (TILE_LIGHT[k]) {
+        var st = (window.rkTV611 && window.rkTV611.state) ? window.rkTV611.state() : null;
+        return !!(st && st.ch === TILE_LIGHT[k]);
+      }
+      if (TILE_CPLX[k]) return roomOpenNow();
+    } catch (e0) {}
+    return false;
+  }
+  function openIndividual(k) {
+    try {
+      AUTO.lastUser = Date.now(); AUTO.hold = Date.now() + CH_HOLD_MS; restoreAutoMute();
+      try { if (window.rkLaser675) window.rkLaser675.clear(); } catch (e0) {}
+      var ok = false;
+      /* 메뉴 안내(openByKey) → [바로 실행](runNow) 사이에 closeFeatures 가 rkVsEnd 를 부르면
+         rk-room 의 작별 인사(피드백 시트)가 끼어든다 — 이 두 호출 동안만 rkVsEnd 를 잠가 둔다 */
+      var origEnd = window.rkVsEnd;
+      try { window.rkVsEnd = function () { return false; }; } catch (eSh0) {}
+      try {
+        try { if (typeof window.rkMenuOpenKey === 'function') ok = !!window.rkMenuOpenKey(k, 'gate'); } catch (e1) { ok = false; }
+        if (ok) { try { if (typeof window.rkMenuRun === 'function') window.rkMenuRun(); } catch (e2) {} }
+        else { try { if (typeof window.rkGateOpen === 'function') window.rkGateOpen(k); } catch (e3) {} }
+      } finally {
+        try { window.rkVsEnd = origEnd; } catch (eSh1) {}
+      }
+      return ok;
+    } catch (e) { return false; }
+  }
+  function handleTileTap(tile, k, forceFirst) {
     if (AUTO.tapping) return true;
     AUTO.lastUser = Date.now(); AUTO.hold = Date.now() + CH_HOLD_MS; restoreAutoMute();
+    var nowTap = Date.now();
+    if (!forceFirst && LASTTAP.k === k && ((nowTap - LASTTAP.t) < 8000 || previewOn(k))) {
+      LASTTAP.k = ''; LASTTAP.t = 0;
+      return openIndividual(k);
+    }
+    LASTTAP.k = k; LASTTAP.t = nowTap;
     var rectNow = tile.getBoundingClientRect();
     var pages = $('gt-pages');
     var off = false;
@@ -1319,7 +1358,7 @@
         var k = UD.k;
         if (TILE_LIGHT[k] || TILE_CPLX[k]) {
           if (ev.cancelable) ev.preventDefault();
-          handleTileTap(UD.tile, k);
+          handleTileTap(UD.tile, k, true);
         }
       }
     } catch (e1) {}
@@ -1654,13 +1693,42 @@
     return true;
   }
 
+  /* ══ ⑭-c CCTV 전체화면(⛶) 뷰어 보완 (#105794·#105800·#105807) ═══════════
+     · 우측 상단 [✕] 전체화면 닫기 — 뒤로가기 없이 한 번에 닫는다(축소 → 이전 화면)
+     · 좌상단 「실시간 재생 중 · 순산터널」 잘림 해제 · 하단 제목 바는 좌상단 배지로 올려
+       도로공사 원본 영상 맨 아래 글씨를 덮지 않게 한다(CSS) */
+  function ensureBigX() {
+    var tv = tvBox(); if (!tv) return;
+    if (tv.querySelector('#rmm-bigx')) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.id = 'rmm-bigx'; b.className = 'rmm-bigx';
+    b.setAttribute('aria-label', '전체화면 닫기 — 이전 화면으로 돌아갑니다');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    b.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      try {
+        if (window.rkTV611 && window.rkTV611.shrink) window.rkTV611.shrink();
+        else if (window.rkTV611 && window.rkTV611.big) window.rkTV611.big(false);
+      } catch (e0) {}
+      try { setToast('전체화면을 닫았습니다.'); } catch (e1) {}
+    });
+    tv.appendChild(b);
+  }
+  function syncCctvBig() {
+    var tv = tvBox(); if (!tv) return;
+    var isBig = tv.classList.contains('big');
+    var copen = false;
+    try { copen = !!(window.rkCctvCh && window.rkCctvCh.state && window.rkCctvCh.state().open); } catch (e0) {}
+    tv.classList.toggle('rmm-cctv-big', !!(isBig && copen));
+  }
+
   /* ══ ⑮ 시작 ══════════════════════════════════════════════════════════ */
   var chipTimer = setInterval(function () {
     var tv = tvBox();
-    if (tv && tv.querySelector('#rkt-chs')) { ensureChip(); ensureResize(); }
+    if (tv && tv.querySelector('#rkt-chs')) { ensureChip(); ensureResize(); ensureBigX(); syncCctvBig(); }
   }, 400);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { ensureChip(); ensureResize(); });
-  else { ensureChip(); ensureResize(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { ensureChip(); ensureResize(); ensureBigX(); syncCctvBig(); });
+  else { ensureChip(); ensureResize(); ensureBigX(); syncCctvBig(); }
 
   wrapSmart(); wrapLaser(); wrapLaserClear();
   setInterval(function () {
@@ -1672,7 +1740,8 @@
     parse: parseCmd,
     gateSay: window.rkGateSay,
     gateFront: gateFrontNow,
-    tap: function (k) { var t = tileOf(k) || document.querySelector('#gt-pages .gt-ch[data-k="' + k + '"]'); return t ? handleTileTap(t, k) : false; },
+    tap: function (k, forceFirst) { var t = tileOf(k) || document.querySelector('#gt-pages .gt-ch[data-k="' + k + '"]'); return t ? handleTileTap(t, k, !!forceFirst) : false; },
+    individual: openIndividual,
     light: function (ch, q) { runLightOnGate({ kind: 'light', ch: ch, q: q || '' }); },
     complex: function (c, raw) { runComplexOnGate(c, raw || ''); },
     autoStep: function () { AUTO.lastStep = 0; autoStep(); },

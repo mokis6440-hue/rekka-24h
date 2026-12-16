@@ -366,3 +366,35 @@ body.rmm-rz-drag, body.rmm-rz-drag * { cursor: ns-resize !important; -webkit-use
 @media (prefers-reduced-motion: reduce) {
   #rk-tv611 .rmm-rz-grip { transition: none; }
 }
+
+/* ── ⑥ CCTV 전체화면(⛶) 뷰어 보완 (#105794·#105800·#105807) ─────────────── */
+#rk-tv611 .rmm-bigx {
+  position: absolute; right: 10px; top: max(10px, env(safe-area-inset-top, 0px));
+  z-index: 45; display: none; align-items: center; justify-content: center;
+  width: 34px; height: 34px; padding: 0; border-radius: 50%;
+  background: rgba(3, 14, 26, .86); border: 1.5px solid rgba(125, 211, 252, .65); color: #eaf6ff;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .5);
+}
+#rk-tv611.rmm-cctv-big .rmm-bigx { display: inline-flex; }
+#rk-tv611 .rmm-bigx:active { background: #0ea5e9; color: #04121f; }
+#rk-tv611 .rmm-bigx svg { display: block; }
+/* 전체화면 CCTV 에서는 머리줄 오른쪽에 ✕ 자리를 비워 둔다(1화면/4분할/내위치+CCTV 와 안 겹치게) */
+#rk-tv611.rmm-cctv-big .rkt-cctv-hd { padding-right: 54px; }
+/* ② 좌상단 「실시간 재생 중 · 순산터널」 잘림 해제 — 머리줄(1화면/4분할/내위치+CCTV, y≈48~81) 아래로 내려
+   겹침 없이 통째로 보여 준다 */
+#rk-tv611.big .rkt-cctv-state { left: 12px; top: 92px; max-width: calc(100% - 24px) !important; text-overflow: clip; }
+/* ③ 하단 제목 바(서해안선 순산터널 · 800m)를 좌상단 배지 쪽으로 올려 통합 —
+   원본 CCTV 영상 맨 아래에 박힌 글씨(예: 안산 순산터널 32)를 더 이상 덮지 않는다 */
+#rk-tv611.big .rkc-vbadge {
+  top: 124px; bottom: auto; left: 12px; right: auto; max-width: calc(100% - 24px);
+  border-radius: 999px; border: 1px solid rgba(125, 211, 252, .38);
+  background: rgba(3, 14, 26, .82);
+  font-size: 12px; padding: 3px 11px 4px;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #rk-tv611 .rmm-bigx { width: 30px; height: 30px; top: 6px; right: 8px; }
+  #rk-tv611.rmm-cctv-big .rkt-cctv-hd { padding-right: 46px; }
+  #rk-tv611.big .rkt-cctv-state { top: 86px; }
+  #rk-tv611.big .rkc-vbadge { top: 114px; font-size: 11px; padding: 2px 9px 3px; }
+}

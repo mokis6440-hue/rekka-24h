@@ -219,6 +219,22 @@ def run_mobile(p):
     pg.evaluate("()=>{ window.rkGateSay('CCTV 켜줘'); }")
     tvc = poll(pg, TV_STATE, lambda t: t and t.get("ch") == "cctv", 4000, 200)
     check("모바일 · 말 “CCTV 켜줘” → 메인 모니터 내 주변 CCTV", bool(tvc and tvc.get("ch") == "cctv"), tvc)
+    # ⑥-b CCTV 전체화면(⛶) 뷰어 보완 (#105794·#105800·#105807)
+    pg.evaluate("()=>{ var b=document.getElementById('rkt-big'); if(b) b.click(); }")
+    pg.wait_for_timeout(1200)
+    cb = pg.evaluate("""()=>{ var tv=document.getElementById('rk-tv611'); var x=document.getElementById('rmm-bigx'); var s=document.querySelector('.rkt-cctv-state'); var vb=document.querySelector('.rkc-vbadge'); var views=tv.querySelector('.rkc-views'); function r(e){ if(!e) return null; var b=e.getBoundingClientRect(); return [Math.round(b.left),Math.round(b.top),Math.round(b.right),Math.round(b.bottom)]; }
+      var stateCut=null; if (s){ var old=s.textContent; s.textContent='실시간 재생 중 · 순산터널'; stateCut = s.scrollWidth > s.clientWidth+1; s.textContent=old; }
+      var vbt = vb? parseFloat(getComputedStyle(vb).top) : -1;
+      var sr=r(s), vr=r(views); var ov=false; if(sr&&vr){ ov = (Math.min(sr[2],vr[2])-Math.max(sr[0],vr[0]) > 1) && (Math.min(sr[3],vr[3])-Math.max(sr[1],vr[1]) > 1); }
+      return {big: tv.classList.contains('big'), cctvBig: tv.classList.contains('rmm-cctv-big'), xDisp: x?getComputedStyle(x).display:'', xRect:r(x), stateCut:stateCut, stateRect:sr, viewsRect:vr, stateOverlap:ov, vbTop: vbt, tvH: Math.round(tv.getBoundingClientRect().height), winW: window.innerWidth}; }""")
+    check("모바일 · CCTV 전체화면 — 우측 상단 ✕ 닫기 버튼 표시", bool(cb["big"] and cb["cctvBig"] and cb["xDisp"] != "none" and cb["xRect"] and cb["xRect"][1] <= 20 and cb["xRect"][2] >= cb["winW"] - 60), cb)
+    check("모바일 · CCTV 전체화면 — 「실시간 재생 중 · 순산터널」 잘림 없음 · 머리줄과 겹침 없음", bool(cb["stateCut"] is False and not cb["stateOverlap"]), cb)
+    check("모바일 · CCTV 전체화면 — 하단 제목 바를 좌상단 배지로 올림(원본 영상 글씨 안 가림)", bool(cb["vbTop"] > 0 and cb["vbTop"] < cb["tvH"] * 0.3), cb)
+    pg.screenshot(path=os.path.join(OUT, "m06b_cctv_big.png"))
+    pg.evaluate("()=>{ var x=document.getElementById('rmm-bigx'); if(x) x.click(); }")
+    pg.wait_for_timeout(700)
+    cbx = pg.evaluate("()=>({big:document.getElementById('rk-tv611').classList.contains('big'), ch:window.rkTV611.state().ch})")
+    check("모바일 · CCTV 전체화면 ✕ 한 번으로 닫힘(이전 화면 복귀)", bool((not cbx["big"]) and cbx["ch"] == "cctv"), cbx)
     pg.wait_for_timeout(500)
     pg.evaluate("()=>{ window.rkGateSay('라디오 틀어줘'); }")
     tvr = poll(pg, TV_STATE, lambda t: t and t.get("ch") == "radio", 4000, 200)
@@ -227,11 +243,10 @@ def run_mobile(p):
     # ⑦ 복잡한 서류 — "표준계산서 보여줘" → 레이저 조준 → 1:1 대화방 전환 + 계산서 칸
     pg.wait_for_timeout(500)
     pg.evaluate("()=>{ window.rkGateSay('표준계산서 보여줘'); }")
-    pg.wait_for_timeout(240)
-    shot_tile = pg.evaluate("()=>({laser: !!document.querySelector('#gt-pages .gt-ch.rkl-laser'), lz: document.querySelectorAll('.rmm-lz').length})")
+    shot_tile = poll(pg, "()=>{ var t=document.querySelector('#gt-pages .gt-ch.rkl-laser'); return {laser: !!t, k: t?t.getAttribute('data-k'):'', frame: !!(t&&t.querySelector('.rmm-tframe')), lz: document.querySelectorAll('.rmm-lz').length, tvFrame: !!document.querySelector('#rk-tv611 .rmm-tframe')}; }", lambda r: r and r.get("laser"), 1600, 100)
     pg.screenshot(path=os.path.join(OUT, "m05_tile_laser.png"))
     room = poll(pg, "()=>{ var v=document.getElementById('rk-vs'); return {on: !!(v && !v.hidden && v.classList.contains('on'))}; }", lambda r: r and r.get("on"), 5000, 200)
-    check("모바일 · 복잡한 서류 → 레이저 조준 뒤 1:1 대화방(#rk-vs) 전환", bool(room and room.get("on")), room)
+    check("모바일 · 복잡한 서류 → 레이저 조준 뒤 1:1 대화방(#rk-vs) 전환", bool(room and room.get("on") and shot_tile and shot_tile.get("laser") and shot_tile.get("k") == "fee" and shot_tile.get("frame")), {"room": room, "tile": shot_tile})
     pg.wait_for_timeout(900)
     pane = pg.evaluate("""()=>{ var vis=[]; [].slice.call(document.querySelectorAll('#rk-vs [id^="vs-tv-"]')).forEach(function(e){ var r=e.getBoundingClientRect(); if(!e.hidden && r.width>10 && r.height>10) vis.push(e.id); }); return {vis: vis}; }""")
     check("모바일 · 대화방에서 표준요금 계산서 칸 열림", any("doc" in v for v in pane.get("vis", [])), pane)
@@ -301,6 +316,17 @@ def run_mobile(p):
     pg.wait_for_timeout(700)
     rz5 = pg.evaluate(RZP)
     check("모바일 · 전체화면 닫으면 기본 높이로 돌아옴", bool(rz5 and not rz5["big"] and abs(rz5["stageH"] - base_h) <= 3), rz5)
+
+    # ⑧-c 두 번째 터치(더블 탭) → 그 메뉴의 실제 개별 화면 (#105847)
+    pg.evaluate("()=>{ try{ window.scrollTo(0,0); }catch(e){} }")
+    pg.wait_for_timeout(200)
+    pg.evaluate("()=>{ var t=document.querySelector('#gt-pages .gt-ch[data-k=\"now\"]'); if(t) t.click(); }")
+    pg.wait_for_timeout(2000)
+    ch1 = pg.evaluate("()=>window.rkTV611.state().ch")
+    pg.evaluate("()=>{ var t=document.querySelector('#gt-pages .gt-ch[data-k=\"now\"]'); if(t) t.click(); }")
+    sheet = poll(pg, "()=>{ var vis=[]; [].slice.call(document.querySelectorAll('[id$=\"-sheet\"]')).forEach(function(e){ if(!e.hidden && e.getBoundingClientRect().width>10) vis.push(e.id); }); return {vis: vis}; }", lambda r: r and len(r.get("vis", [])) > 0, 3500, 200)
+    check("모바일 · 첫 터치 = 메인 모니터 미리보기, 두 번째 터치 = 개별 화면(시트) 바로 열림", bool(ch1 == "map" and sheet and len(sheet["vis"]) > 0 and "rk-fb-sheet" not in sheet["vis"]), {"ch1": ch1, "sheet": sheet})
+    pg.screenshot(path=os.path.join(OUT, "m09b_double_individual.png"))
 
     # ⑨ 대기 상태 자동 전환(#105248) — 새로 열고 아무것도 만지지 않는다(같은 페이지를 새로고침)
     pg2 = pg
