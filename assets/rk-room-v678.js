@@ -13,6 +13,7 @@
      · 카메라 권한이 꺼져도 현장 카메라 칸에 [폰 카메라로 바로 찍기] 큰 단추
      · 라디오 5테마는 닫힌 칸이어도 [켜기]를 눌러 열고 그 테마를 바로 재생,
        가수·곡 이름이면 라디오를 멈추고 유튜브 모니터에서 첫 곡 재생 (#103591·#103596)
+   v679 (사장님 지시 #103761·#103777·#103801·#103812·#103823·#103845)
    이모지 금지 — SVG/도형만.
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -675,10 +676,13 @@
   /* 한 화면만 남기기 — mode: 'one'(상단 1화면+아래 레키|나 3분할) / 'solo'(1채널 확대) / 'full'(전체화면) */
   function onlyScreen(app, mode) {
     if (!app) return false;
+    if (isLekiOnly() && app !== 'main') { try { if (window.rkSplit && window.rkSplit.back) window.rkSplit.back(); } catch (eX0) {} }
     try { if (mode === 'one' && window.rkSplit && window.rkSplit.one) window.rkSplit.one(app); } catch (e00) {}
     closeAllExcept(app);
     ensureOpen(app);
     closeAllExcept(app);          /* 새로 연 뒤 한 번 더 정리(열면서 딸려 온 칸) */
+    try { markOpen(app); } catch (eM0) {}
+    setTimeout(function () { try { markOpen(app); } catch (eM1) {} }, 420);
     setTimeout(function () {
       try {
         if (mode === 'full' || mode === 'solo') {
@@ -703,6 +707,669 @@
     closeAllExcept('');
     try { if (window.rkSplit && window.rkSplit.two) window.rkSplit.two(); } catch (e2) {}
     return true;
+  }
+
+  /* ══ v679 ══════════════════════════════════════════════════════════════════
+     레이저 사각 포커스 · 위치 지시어 · 중간 정정 · 레키 단독 · 대문 복귀 · 짧은 긍정 */
+  var V679 = { last: '', lastAt: 0, tgt: '', tgtAt: 0, pend: null, leki: 0,
+    box: null, boxT: null, boxApp: '', boxEl: null, killAt: 0 };
+
+  function tnow() { return Date.now(); }
+  function labelOf(app) {
+    if (app === 'main') return '레키';
+    if (app === 'talk') return '대화창';
+    return NAMES[app] || app || '화면';
+  }
+  function isLekiOnly() {
+    var v = $('rk-vs');
+    return !!(v && v.getAttribute('data-rkcell') === 'main');
+  }
+
+  /* ── 시안 레이저 사각 포커스 — 방 안 모니터 카드 위에 겹쳐 그린다 ───────── */
+  var CSS679 = '.rkl-rl{position:fixed;pointer-events:none;z-index:9000;border-radius:16px;box-sizing:border-box;'
+    + "box-shadow:0 0 0 3px #7DEFFF, 0 0 0 1px #FFFFFF inset, 0 0 0 6px rgba(56,189,248,.35), 0 0 34px rgba(56,221,255,.95), 0 0 70px rgba(56,189,248,.45);"
+    + 'animation:rklRlIn .34s cubic-bezier(.2,1.15,.35,1) both}'
+    + '@keyframes rklRlIn{0%{transform:scale(1)}55%{transform:scale(1.014)}100%{transform:scale(1)}}'
+    + '.rkl-rl i{position:absolute;display:block;margin:0;padding:0}'
+    + '.rkl-rl i.tl{left:-7px;top:-7px;width:26px;height:26px;border-left:4px solid #5CE1FF;border-top:4px solid #5CE1FF;border-top-left-radius:6px}'
+    + '.rkl-rl i.tr{right:-7px;top:-7px;width:26px;height:26px;border-right:4px solid #5CE1FF;border-top:4px solid #5CE1FF;border-top-right-radius:6px}'
+    + '.rkl-rl i.bl{left:-7px;bottom:-7px;width:26px;height:26px;border-left:4px solid #5CE1FF;border-bottom:4px solid #5CE1FF;border-bottom-left-radius:6px}'
+    + '.rkl-rl i.brc{right:-7px;bottom:-7px;width:26px;height:26px;border-right:4px solid #5CE1FF;border-bottom:4px solid #5CE1FF;border-bottom-right-radius:6px}'
+    + '.rkl-rl i.tl,.rkl-rl i.tr,.rkl-rl i.bl,.rkl-rl i.brc{filter:drop-shadow(0 0 4px rgba(255,255,255,.95)) drop-shadow(0 0 6px #22D3EE) drop-shadow(0 0 14px rgba(14,165,233,.9))}'
+    + '.rkl-rl i.sw{left:0;top:0;right:0;bottom:0;border-radius:16px;overflow:hidden}'
+    + '.rkl-rl i.sw::before{content:"";position:absolute;left:-20%;width:140%;height:2px;top:42%;transform:rotate(-21deg);'
+    + 'background:linear-gradient(90deg,transparent 0%,rgba(165,243,252,.85) 28%,#FFFFFF 50%,rgba(165,243,252,.85) 72%,transparent 100%);'
+    + 'box-shadow:0 0 10px #38BDF8,0 0 20px rgba(56,189,248,.6);animation:rklRlSweep 2.2s ease-in-out infinite alternate}'
+    + '@keyframes rklRlSweep{0%{translate:0 -18px;opacity:.5}100%{translate:0 26px;opacity:1}}'
+    + '@media (prefers-reduced-motion: reduce){.rkl-rl,.rkl-rl i.sw::before{animation:none}}';
+  function addCss679() {
+    if ($('rkl-room679-css')) return;
+    try {
+      var s = document.createElement('style');
+      s.id = 'rkl-room679-css'; s.textContent = CSS679;
+      (document.head || document.documentElement).appendChild(s);
+    } catch (e) {}
+  }
+  function paintBox() {
+    var wall = $('vs-wall');
+    var el = V679.boxEl;
+    if (!el || !el.isConnected) el = (wall && V679.boxApp) ? wall.querySelector('.vs-tv[data-app="' + V679.boxApp + '"]') : null;
+    if (!el || el.hidden) { killBox(); return; }
+    var r = el.getBoundingClientRect();
+    if (r.width < 20 || r.height < 20) { killBox(); return; }
+    if (!V679.box) {
+      var b = document.createElement('div');
+      b.className = 'rkl-rl';
+      b.setAttribute('aria-hidden', 'true');
+      b.innerHTML = '<i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="brc"></i><i class="sw"></i>';
+      (document.body || document.documentElement).appendChild(b);
+      V679.box = b;
+    }
+    var bx = V679.box;
+    bx.style.left = Math.round(r.left) + 'px';
+    bx.style.top = Math.round(r.top) + 'px';
+    bx.style.width = Math.round(r.width) + 'px';
+    bx.style.height = Math.round(r.height) + 'px';
+  }
+  function killBox() {
+    try { clearInterval(V679.boxT); } catch (e0) {}
+    V679.boxT = null; V679.boxApp = ''; V679.boxEl = null;
+    if (V679.box && V679.box.parentNode) { try { V679.box.parentNode.removeChild(V679.box); } catch (e1) {} }
+    V679.box = null;
+  }
+  function laserCard(app) {
+    if (!app || app === 'main' || !vsRoom()) return false;
+    var wall = $('vs-wall');
+    if (!wall) return false;
+    var el = wall.querySelector('.vs-tv[data-app="' + app + '"]');
+    if (!el || el.hidden) return false;
+    try { var cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return false; } catch (e0) {}
+    killBox();
+    addCss679();
+    V679.boxEl = null;
+    V679.boxApp = app;
+    paintBox();
+    if (!V679.box) return false;
+    V679.boxT = setInterval(paintBox, 260);
+    setTimeout(function () { killBox(); }, 5400);
+    return true;
+  }
+  function laserNode(el, ms) {
+    if (!el) return false;
+    try { var cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return false; } catch (e0) {}
+    var r = el.getBoundingClientRect();
+    if (r.width < 40 || r.height < 40) return false;
+    killBox();
+    addCss679();
+    V679.boxEl = el;
+    V679.boxApp = '';
+    paintBox();
+    if (!V679.box) return false;
+    V679.boxT = setInterval(paintBox, 260);
+    setTimeout(function () { killBox(); }, ms || 6000);
+    return true;
+  }
+  function markOpen(app) {
+    if (!app || app === 'main' || app === 'talk') return;
+    V679.last = app; V679.lastAt = tnow();
+    V679.tgt = app; V679.tgtAt = tnow();
+    try { laserCard(app); } catch (e) {}
+  }
+
+  /* ── 중간 정정 ──────────────────────────────────────────────────────────── */
+  var CORR_HEAD = /^(아니야|아니|아뇨|아니요|그거아니야|그거아니|그게아니야|그게아니|그건아니야|잘못열었어|잘못열었|잘못눌렀|잘못켰|틀렸어|틀렸)/;
+  function closeLastScreen() {
+    if (!V679.last) return false;
+    if (tnow() - V679.lastAt > 180000) { V679.last = ''; return false; }
+    var app = V679.last;
+    V679.last = ''; V679.lastAt = 0; V679.tgt = ''; V679.pend = null;
+    try { killBox(); } catch (e0) {}
+    try { if (window.rkTvClose) window.rkTvClose(app); } catch (e1) {}
+    backToTwoRoom();
+    return true;
+  }
+
+  /* ── 위치 지시어 ────────────────────────────────────────────────────────── */
+  var PU = /(맨위|제일위|위쪽|위에|위로|위의|위칸|위화면|위모니터|위거|위에서|상단|윗쪽|윗)/;
+  var PD = /(아래|밑|하단|아랫|아래쪽|아래칸|아래화면|아래거|밑에|밑거)/;
+  var PL = /(왼쪽|왼편|좌측|왼쪽에|왼쪽거|좌측면|왼쪽칸)/;
+  var PR = /(오른쪽|오른편|우측|오른쪽에|오른쪽거|오른쪽칸|오른)/;
+  var PS = /(옆에|옆칸|옆화면|옆거|옆자리|옆에있는|바로옆|가로로|나란히)/;
+  function posDir(s) {
+    var up = PU.test(s), dn = PD.test(s), lf = PL.test(s), rt = PR.test(s), sd = PS.test(s);
+    if (!up && !dn && !lf && !rt && !sd) return null;
+    var x = (lf ? -1 : 0) + (rt ? 1 : 0);
+    var y = (up ? -1 : 0) + (dn ? 1 : 0);
+    return { x: x, y: y, side: (sd && !up && !dn && !lf && !rt) };
+  }
+  function pickCard(list, dir, opt) {
+    opt = opt || {};
+    if (!list || !list.length) return null;
+    var refApp = opt.ref || '';
+    /* 채팅(나) 창은 '채팅·내 창'이라고 말했을 때만 위치 후보로 삼는다 */
+    var withTalk = /(채팅|대화창|글창|나칸|내창|나쪽|나화면)/.test(String(opt.text || ''));
+    var cand = [];
+    for (var i = 0; i < list.length; i++) {
+      if (opt.exclude && list[i].app === refApp) continue;
+      if (list[i].app === 'talk' && !withTalk) continue;
+      cand.push(list[i]);
+    }
+    if (!cand.length) return null;
+    if (dir.side) {
+      var ref = null;
+      for (var j = 0; j < list.length; j++) if (list[j].app === refApp) ref = list[j];
+      if (!ref) ref = list[0];
+      var best = null, bd = 1e12;
+      for (var k = 0; k < cand.length; k++) {
+        var c = cand[k];
+        if (Math.abs(c.cy - ref.cy) > Math.max(c.h, ref.h) * 0.9) continue;
+        var d = Math.abs(c.cx - ref.cx) + Math.abs(c.cy - ref.cy) * 2.2;
+        if (d < bd) { bd = d; best = c; }
+      }
+      if (best) return best;
+      for (var k2 = 0; k2 < cand.length; k2++) {
+        var c2 = cand[k2];
+        var d2 = Math.abs(c2.cx - ref.cx) + Math.abs(c2.cy - ref.cy);
+        if (d2 < bd) { bd = d2; best = c2; }
+      }
+      return best;
+    }
+    var mx = 0, my = 0, n = cand.length;
+    for (var a = 0; a < n; a++) { mx += cand[a].cx; my += cand[a].cy; }
+    mx /= n; my /= n;
+    var top = null, ts = -1e9;
+    for (var b = 0; b < n; b++) {
+      var cd = cand[b];
+      var sx = (cd.cx - mx) / Math.max(1, cd.w / 2);
+      var sy = (cd.cy - my) / Math.max(1, cd.h / 2);
+      var sc = sx * dir.x + sy * dir.y;
+      if (sc > ts) { ts = sc; top = cd; }
+    }
+    if (!top) return null;
+    if (dir.x === 0 && dir.y === 0) return null;
+    return ts > 0.1 ? top : null;
+  }
+  function focusedApp() {
+    var fo = document.querySelector('#vs-wall > .vs-tv.rk-focus');
+    var a = fo ? fo.getAttribute('data-app') : '';
+    if (a && a !== 'main') return a;
+    var c = contentApps();
+    if (V679.tgt && tnow() - V679.tgtAt < 180000 && c.indexOf(V679.tgt) >= 0) return V679.tgt;
+    return c.length ? c[c.length - 1] : '';
+  }
+  function roomCards() {
+    var wall = $('vs-wall'), out = [];
+    if (!wall) return out;
+    var all = wall.querySelectorAll('.vs-tv, .vs-talk');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.parentNode !== wall) continue;
+      if (el.hidden) continue;
+      try { var cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue; } catch (e0) { continue; }
+      var r = el.getBoundingClientRect();
+      if (r.width < 24 || r.height < 24) continue;
+      var app = el.classList.contains('vs-talk') ? 'talk' : el.getAttribute('data-app');
+      if (!app || app === 'slot4') continue;
+      out.push({ app: app, el: el, x: r.left, y: r.top, w: r.width, h: r.height,
+        cx: r.left + r.width / 2, cy: r.top + r.height / 2 });
+    }
+    return out;
+  }
+
+  var BIGW679 = /(크게|확대|키워|전체화면|풀스크린|꽉채|꽉차|전면|한화면)/;
+  var CLOSEW679 = /(닫아|닫어|닫|꺼(?!내)|지워|치워|없애|빼줘|꺼버)/;
+  var KEEPW679 = /(만남겨|만남기|하나만|그것만|저것만|이것만|요것만|만보여|만켜|만띄워)/;
+  var OPENW679 = /(켜|열어|띄워|보여|틀어|실행|꺼내|볼래|보자|펼쳐)/;
+  function intentOf(s) {
+    if (CLOSEW679.test(s)) return 'close';
+    if (KEEPW679.test(s)) return 'one';
+    if (BIGW679.test(s)) return /전체화면|풀스크린|꽉/.test(s) ? 'full' : 'solo';
+    if (OPENW679.test(s)) return 'one';
+    return '';
+  }
+  function applyRoomIntent(app, it) {
+    if (!app) return false;
+    if (app === 'talk') {
+      if (it === 'close') { tell('대화창은 닫지 않고 그대로 둘게요 — “싹 지워”라고 하면 2분할로 돌아가요.'); return true; }
+      try { if (window.rkSplit && window.rkSplit.solo) window.rkSplit.solo('talk'); } catch (e0) {}
+      tell('대화창을 크게 펼쳐 드릴게요.');
+      return true;
+    }
+    if (app === 'main') {
+      if (it === 'close') { try { if (window.rkVsMin) window.rkVsMin(); } catch (e1) {} return true; }
+      soloLekiMode();
+      return true;
+    }
+    if (it === 'close') {
+      try { if (window.rkTvClose) window.rkTvClose(app); } catch (e2) {}
+      if (V679.last === app) { V679.last = ''; V679.tgt = ''; }
+      try { killBox(); } catch (e3) {}
+      tell(labelOf(app) + ' 화면을 닫았어요.');
+      return true;
+    }
+    if (it === 'full' || it === 'solo') {
+      onlyScreen(app, it);
+      tell(labelOf(app) + (it === 'full' ? ' 전체화면으로 펼쳐 드릴게요.' : ' 화면을 크게 펼쳐 드릴게요.'));
+      return true;
+    }
+    onlyScreen(app, 'one');
+    tell(labelOf(app) + ' 화면을 위에 펼쳐 드릴게요.');
+    return true;
+  }
+
+  /* ── 레키 단독 풀스크린 ─────────────────────────────────────────────────── */
+  function soloLekiMode() {
+    V679.leki = 1;
+    try { if (window.rkSplit && window.rkSplit.solo) window.rkSplit.solo('main'); } catch (e0) {}
+    setTimeout(function () {
+      if (!isLekiOnly()) { try { if (window.rkSplit && window.rkSplit.solo) window.rkSplit.solo('main'); } catch (e1) {} }
+    }, 260);
+    tell('네, 레키만 크게 — 마이크·음성 대화는 그대로예요. “다시 나와”라고 하면 채팅도 같이 나와요.');
+    return true;
+  }
+
+  /* ── 마지막 인사 — 끝에 늘 개선 피드백 안내를 붙인다 (#103823) ───────────── */
+  var FB_BYE = '쓰시면서 불편하시거나 개선할 점 있으시면 언제든 피드백에 남겨 주세요! 안전 운전하세요!';
+  var FB_BYE_AT = 0;
+  function sayFarewell() {
+    var t0 = Date.now();
+    if (t0 - FB_BYE_AT < 2000) return false;
+    FB_BYE_AT = t0;
+    var msg = FB_BYE;
+    try { if (window.setToast) window.setToast(msg); } catch (e0) {}
+    try { if (window.speak) window.speak(msg, 'ko-KR'); else if (window.say) window.say(msg); } catch (e1) {}
+    try { if (window.rkVsAnnounce) window.rkVsAnnounce(msg); } catch (e2) {}
+    try { if (window.rkVsSub) window.rkVsSub('[ai] ' + msg); } catch (e3) {}
+    try { if (window.rkSpeakMark) window.rkSpeakMark(8000); } catch (e4) {}
+    /* 마지막 인사와 함께 피드백·개선 창을 띄우고 레이저로 강조한다 (#103845) */
+    setTimeout(function () {
+      try { if (window.rkGateShow && (!vsRoom())) window.rkGateShow(); } catch (e5) {}
+      var ok = false;
+      try { ok = (window.openFeedback ? !!window.openFeedback(false) : false); } catch (e6) { ok = false; }
+      if (ok) { try { document.body.classList.add('rk-fb-over-gate'); } catch (e7) {} }
+      setTimeout(function () {
+        var sh = document.getElementById('rk-fb-sheet');
+        if (sh && !sh.hidden) { laserNode(sh, 7000); return; }
+        var t = document.querySelector('#rk-gate .gt-ch[data-k="bill"]');
+        if (t) { try { if (window.rkLaser675) window.rkLaser675.focus('bill'); } catch (e8) {} }
+      }, 460);
+    }, 520);
+    return true;
+  }
+  function farewellEnd() {
+    tell('네, 오늘 수고 많으셨어요! ' + FB_BYE);
+    try { V679.pend = null; } catch (e0) {}
+    setTimeout(function () { try { closeRoomNow(); } catch (e1) {} }, 2600);
+    return true;
+  }
+  function wrapEnd() {
+    var f = window.rkVsEnd;
+    if (typeof f !== 'function' || f.__rk679e) return;
+    var w = function () {
+      var r = f.apply(this, arguments);
+      try {
+        setTimeout(function () { try { sayFarewell(); } catch (e0) {} }, 320);
+      } catch (e1) {}
+      return r;
+    };
+    w.__rk679e = 1;
+    try { window.rkVsEnd = w; } catch (e2) {}
+  }
+
+  /* ── 대문(첫 화면)으로 ──────────────────────────────────────────────────── */
+  var SHEET_IDS679 = ['rkm', 'rkm-run', 'cctv-sheet', 'vision-sheet', 'guide-sheet', 'admin-sheet',
+    'rk-fleet-sheet', 'group-loc-sheet', 'shop-search-sheet', 'ad-sheet', 'radio-sheet', 'install-sheet',
+    'rkd-doc', 'rkd-tax', 'rkd-card', 'fold-view', 'rk-now-sheet', 'customer-reg-sheet',
+    'partner-reg-sheet', 'cam-sheet', 'rk-apps', 'rk-duo', 'rk-nc', 'rk-ol', 'rkd-scan',
+    'postcode-layer', 'call-ask', 'ton-ask', 'rk-ntc-sheet', 'rkhist-sheet'];
+  function closeSheets679() {
+    for (var i = 0; i < SHEET_IDS679.length; i++) {
+      var e = $(SHEET_IDS679[i]);
+      if (!e || e.hidden) continue;
+      try { if (SHEET_IDS679[i] === 'cam-sheet' && window.rkCamClose) window.rkCamClose(); } catch (e0) {}
+      try { if (SHEET_IDS679[i] === 'fold-view' && window.rkFoldClose) window.rkFoldClose(); } catch (e1) {}
+      e.hidden = true;
+      try { e.classList.remove('on'); } catch (e2) {}
+    }
+    var bc = ['rkd-open', 'fold-open', 'cr-open', 'rg-open', 'rkn-open', 'cam-open'];
+    for (var k = 0; k < bc.length; k++) { try { document.body.classList.remove(bc[k]); } catch (e3) {} }
+  }
+  function closeRoomNow() {
+    /* 폰 < 버튼용 뒤로가기 감싸개(_rk602)를 건너뛰고 '× 버튼으로 닫음'으로 알린다 */
+    try { window._rk602UiEnd = Date.now(); } catch (e0) {}
+    try { if (window.rkVsEnd) window.rkVsEnd(); } catch (e1) {}
+    setTimeout(function () {
+      var v = $('rk-vs');
+      if (v && !v.hidden) {
+        try { window._rk602UiEnd = Date.now(); } catch (e2) {}
+        try { if (window.rkVsEnd) window.rkVsEnd(); } catch (e3) {}
+      }
+    }, 240);
+    setTimeout(function () {
+      var v = $('rk-vs');
+      if (v && !v.hidden) { try { if (window.rkVsMin) window.rkVsMin(); } catch (e4) {} }
+    }, 560);
+    setTimeout(function () {
+      var v = $('rk-vs');
+      if (v && !v.hidden) {
+        try { v.hidden = true; v.classList.remove('on'); } catch (e5) {}
+        try { document.body.classList.remove('vs-open'); } catch (e6) {}
+      }
+    }, 900);
+  }
+  function goHome() {
+    try { killBox(); } catch (e0) {}
+    try { closeAllExcept(''); } catch (e1) {}
+    try { closeSheets679(); } catch (e2) {}
+    try { closeRoomNow(); } catch (e3) {}
+    V679.leki = 0; V679.last = ''; V679.tgt = ''; V679.pend = null;
+    var showGate = function () {
+      try { closeSheets679(); } catch (e4) {}
+      try { if (window.rkGateShow) window.rkGateShow(); } catch (e5) {}
+      try { if (window.rkGateBackToGate) window.rkGateBackToGate(); } catch (e6) {}
+    };
+    setTimeout(showGate, 160);
+    setTimeout(showGate, 620);
+    setTimeout(showGate, 1150);
+    try { if (window.setToast) window.setToast('메인 화면으로 나왔어요.'); } catch (e7) {}
+    return true;
+  }
+
+  /* ── 대문 — 위치 지시어로 타일 짚기 ─────────────────────────────────────── */
+  function gateFront() {
+    var g = $('rk-gate');
+    if (!g || g.hidden) return false;
+    return !vsRoom();
+  }
+  function gateCards() {
+    var out = [];
+    var tiles = document.querySelectorAll('#rk-gate .gt-ch[data-k]');
+    for (var i = 0; i < tiles.length; i++) {
+      var t = tiles[i];
+      var pg = t.closest ? t.closest('.gt-page') : null;
+      if (pg && pg.hidden) continue;
+      try { var cs = getComputedStyle(t); if (cs.display === 'none' || cs.visibility === 'hidden') continue; } catch (e0) { continue; }
+      var r = t.getBoundingClientRect();
+      if (r.width < 24 || r.height < 24) continue;
+      out.push({ app: t.getAttribute('data-k'), el: t, x: r.left, y: r.top, w: r.width, h: r.height,
+        cx: r.left + r.width / 2, cy: r.top + r.height / 2 });
+    }
+    return out;
+  }
+  function gateKeyOf(k) {
+    var L = window.rkLaser675;
+    if (!L || !L.items) return '';
+    for (var i = 0; i < L.items.length; i++) if (L.items[i].k === k) return k;
+    return '';
+  }
+  function gateTileEl(k) {
+    return document.querySelector('#rk-gate .gt-ch[data-k="' + k + '"]');
+  }
+  function gateFocus(k) {
+    try { if (window.rkLaser675 && window.rkLaser675.focus) window.rkLaser675.focus(k); } catch (e0) {}
+  }
+  function gateOpen(k) {
+    var t = gateTileEl(k);
+    if (!t) return false;
+    gateFocus(k);
+    try { t.click(); } catch (e0) {}
+    V679.tgt = k; V679.tgtAt = tnow();
+    return true;
+  }
+  function gateCmd(raw) {
+    if (!gateFront()) return null;
+    var s = norm(fixStt(raw));
+    if (!s) return null;
+    var dir = posDir(s);
+    if (!dir) return null;
+    if (/(글씨|소리|목소리|볼륨|요금|날씨)/.test(s)) return null;
+    /* 메뉴 이름을 직접 말했으면(예: "아래쪽 유튜브") 그 이름이 우선 — 기존 레이저 조준에 맡긴다 */
+    try { if (window.rkLaser675 && window.rkLaser675.match && window.rkLaser675.match(s)) return null; } catch (eN) {}
+    var cards = gateCards();
+    if (!cards.length) return null;
+    var refApp = '';
+    var ex = /(저거말고|그거말고|이거말고|요거말고|그건말고|저건말고)/.test(s);
+    if (ex) { try { refApp = (window.rkLaser675.state() || {}).laser || ''; } catch (e0) {} }
+    if (!refApp) { try { refApp = (window.rkLaser675.state() || {}).laser || ''; } catch (e1) {} }
+    var it = intentOf(s);
+    if (!it && !ex) return null;
+    var card = pickCard(cards, dir, { exclude: ex, ref: refApp, text: s });
+    if (!card) return null;
+    if (it === 'close') {
+      closeSheets679();
+      try { if (window.rkLaser675) window.rkLaser675.clear(); } catch (e2) {}
+      try { if (window.setToast) window.setToast('열려 있던 창을 닫았어요.'); } catch (e3) {}
+      return true;
+    }
+    gateOpen(card.app);
+    try { if (window.setToast) window.setToast(labelOf(card.app) + ' 타일에 레이저로 조준했어요.'); } catch (e4) {}
+    return true;
+  }
+
+  /* ── 짧은 긍정(응·그래·그거·오케이·맞아·굿 …) → 직전 동작 실행 ─────────── */
+  var AFF_TOK = ['오케이', '그래그거', '그렇지', '그걸로', '그렇게', '당연하지', '당연', '좋지', '맞지',
+    '그치', '그래', '그거', '굿', '콜', '응응', '응', '어어', '어', '네', '예', '넵', '오키', 'ok', '좋아',
+    '맞아', '고고', '가자', '해줘', '진행', '시행', '바로', '그럼', '등', '요', '여', '해', '줘'];
+  function isAffirm(s) {
+    if (!s || s.length > 18) return false;
+    var t = s, guard = 0;
+    while (t && guard++ < 14) {
+      var hit = '';
+      for (var i = 0; i < AFF_TOK.length; i++) {
+        var k = AFF_TOK[i];
+        if (t.indexOf(k) === 0 && k.length > hit.length) hit = k;
+      }
+      if (!hit) break;
+      t = t.slice(hit.length);
+    }
+    return t === '';
+  }
+  function affirmCmd(raw) {
+    var s = norm(fixStt(raw));
+    if (!isAffirm(s)) return false;
+    var p = V679.pend;
+    if (p && tnow() - p.at < 150000) {
+      V679.pend = null;
+      if (p.act === 'gate' && p.key) { if (gateOpen(p.key)) { try { if (window.setToast) window.setToast('네, 바로 열었어요.'); } catch (e0) {} return true; } }
+      if (p.act === 'room' && p.app) { applyRoomIntent(p.app, 'one'); return true; }
+      if (p.act === 'two') { backToTwoRoom(); tell('네, 2분할로 돌아왔어요.'); return true; }
+      if (p.act === 'feedback') { openFbWith(p.text || VFB.lastUtter); return true; }
+    }
+    if (vsRoom() && V679.tgt && tnow() - V679.tgtAt < 150000) {
+      var a = V679.tgt;
+      V679.tgt = '';
+      applyRoomIntent(a, 'one');
+      return true;
+    }
+    if (gateFront()) {
+      var ls = '';
+      try { ls = (window.rkLaser675.state() || {}).laser || ''; } catch (e1) {}
+      if (ls) { if (gateOpen(ls)) { try { if (window.setToast) window.setToast('네, 바로 열었어요.'); } catch (e2) {} return true; } }
+      if (V679.tgt && tnow() - V679.tgtAt < 150000) { var k2 = V679.tgt; V679.tgt = ''; if (gateOpen(k2)) return true; }
+    }
+    return false;
+  }
+
+  /* 레키가 물어본 제안("…할까요?")은 짧은 긍정 한마디로 바로 실행되게 기억한다 */
+  function noteAi(text) {
+    var t = String(text == null ? '' : text);
+    if (t.length < 4 || t.length > 240) return;
+    if (!/(까요|까\?|할래요|볼래요|드릴까|해 ?드릴|열어 ?드릴|보여 ?드릴|켜 ?드릴|꺼내 ?드릴|펼쳐 ?드릴)/.test(t)) return;
+    var n = norm(t);
+    var app = targetApp(n);
+    if (app && /(열|켜|보여|펼|꺼내|띄|크게)/.test(n)) {
+      V679.pend = { act: 'room', app: app, at: tnow() };
+      V679.tgt = app; V679.tgtAt = tnow();
+      return;
+    }
+    if (/(분할로|2분할|복귀|돌아갈까)/.test(n)) V679.pend = { act: 'two', at: tnow() };
+  }
+  function wrapTalk() {
+    ['rkVsSub', 'addBub'].forEach(function (nm) {
+      var f = window[nm];
+      if (typeof f !== 'function' || f.__rk679) return;
+      var w = function (a, b) {
+        try { noteAi679(nm === 'rkVsSub' ? a : b); } catch (e0) {}
+        return f.apply(this, arguments);
+      };
+      w.__rk679 = 1;
+      window[nm] = w;
+    });
+  }
+  /* 대문 레이저가 조준한 타일은 짧은 긍정으로 바로 열 수 있게 기억한다 */
+  function wrapLaser() {
+    var L = window.rkLaser675;
+    if (!L || typeof L.focus !== 'function' || L.focus.__rk679) return;
+    var f0 = L.focus;
+    var w = function (kOrNo) {
+      var r = f0.apply(this, arguments);
+      try {
+        var kk = '';
+        if (typeof kOrNo === 'number') kk = ((L.items || [])[kOrNo - 1] || {}).k || '';
+        else if (kOrNo && L.items && L.items.filter(function (it) { return it.k === kOrNo; }).length) kk = kOrNo;
+        else if (typeof L.match === 'function') kk = L.match(String(kOrNo || '')) || '';
+        if (kk && gateFront()) {
+          V679.tgt = kk; V679.tgtAt = tnow();
+          V679.pend = { act: 'gate', key: kk, at: tnow() };
+        }
+      } catch (e0) {}
+      return r;
+    };
+    w.__rk679 = 1;
+    try { L.focus = w; } catch (e1) {}
+  }
+
+  /* ══ v679 — 못 알아들음·오류·불편 → 당황 표정 + 개선 피드백 바로 넣기 (#103801·#103812) ══ */
+  var VFB = { lastUtter: '', nudgeAt: 0, slowAt: 0, thinkFrom: 0 };
+
+  function flusterFace() {
+    try { if (window.rkLive && rkLive.play) rkLive.play('shake', 1900); } catch (e0) {}
+    try {
+      if (window.rkLip677 && rkLip677.expr) { rkLip677.expr('frown', 2600); rkLip677.expr('blush', 2600); }
+    } catch (e1) {}
+    try { if (window.rkSetRekkiMood) window.rkSetRekkiMood('surprise'); } catch (e2) {}
+    try { if (window.rkLive && rkLive.play) setTimeout(function () { try { rkLive.play('think', 1200); } catch (e3) {} }, 1000); } catch (e4) {}
+  }
+  function fbChip(text) {
+    var box = $('vs-acts');
+    if (!box) return false;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rk-fb-chip';
+    b.textContent = '개선 피드백에 넣기';
+    b.addEventListener('click', function (ev) { if (ev) { ev.preventDefault(); ev.stopPropagation(); } openFbWith(text); });
+    try { box.innerHTML = ''; box.appendChild(b); box.hidden = false; } catch (e0) { return false; }
+    setTimeout(function () { try { if (box.firstChild === b) { box.hidden = true; box.innerHTML = ''; } } catch (e1) {} }, 20000);
+    return true;
+  }
+  function openFbWith(text) {
+    var tx = String(text == null ? '' : text).slice(0, 600);
+    V679.pend = null;
+    var ok = false;
+    try { ok = (window.openFeedback ? !!window.openFeedback(false) : false); } catch (e0) { ok = false; }
+    if (!ok) {
+      try { if (window.rkGateOpen) window.rkGateOpen('bill'); } catch (e1) {}
+      try { if (window.rkGateShow) window.rkGateShow(); } catch (e2) {}
+    }
+    var tries = 0;
+    var fill = setInterval(function () {
+      tries++;
+      var ta = document.getElementById('fb-text');
+      if (ta) {
+        try { ta.value = tx; } catch (e3) {}
+        try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (e4) {}
+        try { ta.focus(); } catch (e5) {}
+        try { clearInterval(fill); } catch (e6) {}
+      } else if (tries > 12) { try { clearInterval(fill); } catch (e7) {} }
+    }, 250);
+    setTimeout(function () {
+      try { if (window.rkLearnLog) window.rkLearnLog('feedback', tx, 'unknown_cmd'); } catch (e8) {}
+      try { if (window.setToast) window.setToast('못 알아들은 말을 피드백 칸에 넣었어요 — [피드백 보내기]만 누르면 접수됩니다.'); } catch (e9) {}
+      try { if (window.rkVsAnnounce) window.rkVsAnnounce('피드백 칸에 넣었어요. [피드백 보내기]만 누르시면 바로 접수됩니다.'); } catch (e10) {}
+    }, 700);
+    try { fbChip(''); } catch (e9) {}
+    return true;
+  }
+  function unknownNudge(utter) {
+    var t = tnow();
+    var txt = String(utter == null ? '' : utter).trim();
+    /* 말은 30초에 한 번만 하더라도, '응'으로 바로 넣을 수 있게 대기 항목은 늘 최신으로 남긴다 */
+    V679.pend = { act: 'feedback', text: txt, at: t };
+    if (t - VFB.nudgeAt < 30000) return false;
+    VFB.nudgeAt = t;
+    flusterFace();
+    var msg = '어, 이건 제가 잘 못 알아들었어요! 개선 피드백에 바로 남겨 주시면 바로 고쳐 놓을게요!';
+    tell(msg);
+    if (!fbChip(txt)) { try { if (window.setToast) window.setToast('“응” 하시면 못 알아들은 말을 피드백 칸에 바로 넣어 드려요.'); } catch (e0) {} }
+    else { try { if (window.setToast) window.setToast('“응” 하시거나 [개선 피드백에 넣기]를 누르면 바로 넣어 드려요.'); } catch (e1) {} }
+    return true;
+  }
+  function troubleNudge(why) {
+    var t = tnow();
+    V679.pend = { act: 'feedback', text: String(why || ''), at: t };
+    if (t - VFB.nudgeAt < 45000) return false;
+    VFB.nudgeAt = t;
+    flusterFace();
+    var msg = '불편하시거나 안 되는 점 있으면 피드백에 바로 남겨 주세요! 바로 고쳐 놓을게요!';
+    tell(msg);
+    if (!fbChip(String(why || ''))) { try { if (window.setToast) window.setToast('“응” 하시면 피드백 칸으로 바로 넘겨 드려요.'); } catch (e0) {} }
+    return true;
+  }
+  function looksLikeUnknown(t) {
+    var s = String(t || '');
+    if (!s || s.length > 200) return false;
+    return /잘 못 들었|못 알아들|알아듣지 못|이해하지 못|무슨 말인지 (모르|몰라)|다시 한 번 말씀|다시 말씀해 주세요/.test(s);
+  }
+
+  /* 사용자가 한 말 — 못 알아들었을 때 그 문장을 피드백에 넣는다 */
+  function noteHeard(t) {
+    var s = String(t == null ? '' : t).replace(/^\s*\[(?:me|mic|ai|wait|idle)\]\s*/i, '').trim();
+    if (!s) return;
+    VFB.lastUtter = s.slice(0, 240);
+    if (/안\s*돼|안돼|불편해|불편하|이상해|이상하|먹통|멈췄|멈춰|안 되|고쳐\s*줘|오류|에러|버벅/.test(s)) troubleNudge(s);
+  }
+  function noteAi679(text) {
+    var t = String(text == null ? '' : text);
+    if (!t) return;
+    if (looksLikeUnknown(t)) { unknownNudge(VFB.lastUtter || t); return; }
+    noteAi(t);
+  }
+  function wrapTalk2() {
+    var f = window.rkVsHeard;
+    if (typeof f === 'function' && !f.__rk679h) {
+      var w = function (a) { try { noteHeard(a); } catch (e0) {} return f.apply(this, arguments); };
+      w.__rk679h = 1; window.rkVsHeard = w;
+    }
+  }
+  /* 오류·긴 로딩 감시 — 조용할 때만, 45초에 한 번 */
+  function watchTrouble() {
+    try {
+      window.addEventListener('error', function (ev) {
+        try {
+          if (ev && ev.target && ev.target !== window && ev.target.tagName) return;   /* 리소스 404는 제외 */
+          troubleNudge(VFB.lastUtter || '화면에서 오류가 났어요');
+        } catch (e0) {}
+      });
+    } catch (e1) {}
+    try {
+      window.addEventListener('unhandledrejection', function () {
+        try { troubleNudge(VFB.lastUtter || '앱에서 오류가 났어요'); } catch (e0) {}
+      });
+    } catch (e2) {}
+    setInterval(function () {
+      try {
+        var v = document.getElementById('rk-vs');
+        if (!v || v.hidden) { VFB.thinkFrom = 0; return; }
+        var stt = v.getAttribute('data-st') || '';
+        if (stt === 'think') {
+          if (!VFB.thinkFrom) VFB.thinkFrom = tnow();
+          else if (tnow() - VFB.thinkFrom > 3000 && tnow() - VFB.slowAt > 60000) {
+            VFB.slowAt = tnow();
+            troubleNudge(VFB.lastUtter || '답이 3초 넘게 늦어요');
+          }
+        } else VFB.thinkFrom = 0;
+      } catch (e3) {}
+    }, 1200);
   }
 
   /* ── 읽어 주기 (#103392) ─────────────────────────────────────────────── */
@@ -773,6 +1440,23 @@
     var s = norm(fixStt(raw));
     if (!s) return null;
 
+    /* ⓪-1 끝인사 — 대화를 마칠 때는 늘 개선 피드백 안내를 붙인다 (#103823) */
+    if (s.length <= 14 && /^(고마워|고마워요|고맙습니다|수고했어|수고했어요|수고하셨어요|수고하셨습니다|끊을게|끊어|끊자|잘가|잘가요|종료|종료할게|그만할게|이제그만|끝|이제끝|바이바이|다음에봐)$/.test(s)) {
+      farewellEnd();
+      return true;
+    }
+    /* ⓪-2 불편·오류를 말하면 개선 피드백으로 바로 (#103812) */
+    if (/(안돼|안되|불편해|불편하|이상해|이상하|먹통|멈췄|버벅|오류|에러|고쳐줘|고쳐주세요)/.test(s) && s.length <= 40) {
+      troubleNudge(VFB.lastUtter || String(raw || ''));
+      return true;
+    }
+    /* ⓪-3 메인 화면(첫 화면·대문)으로 — 대화방과 열린 시트를 완전히 닫는다 */
+    if (/(메인화면|메인창|메인페이지|첫화면|처음화면|시작화면|홈화면|대문|첫페이지|메인으로|처음으로)/.test(s)
+      && !/(모니터|타일|칸|카드|메인모니터)/.test(s)) {
+      goHome();
+      return true;
+    }
+
     /* ① 읽어 줘 */
     if (/(읽어|낭독|소리로읽)/.test(s) && /(글로|글|이거|화면|내용|문서|카드|결과|뭐라고|뭐라|적혀|써있|읽어)/.test(s)) { readAloud(); return true; }
 
@@ -795,6 +1479,25 @@
     var bigW = /(크게|확대|전체화면|풀스크린|꽉채|꽉차|꽉찬|화면꽉|전면|한화면|일화면|1화면|커지게|키워)/.test(s);
     var openW = /(보여|켜|열어|띄워|틀어|실행|볼래|보자|하자|남겨|꺼내)/.test(s);
     var clearAll = /(싹|모두|전부|다)(지워|지워줘|지워버려|닫아|닫아줘|꺼|꺼줘|치워|치워줘|없애|빼)|(화면|창|이것들|요것들|전부|싹)(다|싹|모두|전부)?(지워|닫아|꺼|치워)|둘만(얘기|이야기|대화)|우리둘만|그만볼래/;
+    /* "딴 거 다 치워 / 나머지 다 꺼"는 clearAll 보다 먼저 보존 분기로 보낸다 —
+       예전에는 '다치워'의 '다'+'치워'가 clearAll에 먼저 걸려 전부 닫혔다(정규식 순서 버그) */
+    var keepW = /(딴거|딴것|다른거|다른것|나머지|요거빼고|이거빼고|저거빼고|그거빼고)(다|모두|전부|싹)?(치워|꺼|닫아|지워|없애|빼)/.test(s);
+    if (keepW) clearAll = false;
+
+    /* ③-b 중간 정정 — "아니야 / 그거 아니야 / 잘못 열었어" (+ 뒤에 새 화면 이름) */
+    if (CORR_HEAD.test(s)) {
+      var rest = s.replace(CORR_HEAD, '').replace(/^(요|어|음|저기|그)/, '');
+      var app2 = targetApp(rest);
+      if (app2) {
+        var had = closeLastScreen();
+        onlyScreen(app2, 'one');
+        tell((had ? '방금 연 화면은 닫고 ' : '') + labelOf(app2) + ' 화면으로 바꿔 드릴게요.');
+        return true;
+      }
+      if (!rest || rest.length <= 4 || /^(그거|저거|이거|요거|그게|그건|그거야|그게아니)/.test(rest)) {
+        if (closeLastScreen()) { tell('방금 연 화면은 닫았어요. 우리 둘만 보는 2분할로 돌아왔습니다.'); return true; }
+      }
+    }
 
     /* ④ 특정 화면 지정: "OO 빼고 다 지워 / OO만 남겨 / OO 크게" */
     if (app && (verbOnly || bigW)) {
@@ -806,17 +1509,45 @@
       return true;
     }
 
-    /* ⑤ 대상 없는 전체 지움 — 싹 지워 → 둘만 얘기(2분할) */
+    /* ④-b 위치 지시어 — 위·아래·왼쪽·오른쪽·옆·대각선 ("저거 말고" 포함) */
+    var dir = posDir(s);
+    if (dir && !app && !/(글씨|소리|목소리|볼륨|요금|날씨|계산서)/.test(s)) {
+      var excl0 = /(저거말고|그거말고|이거말고|요거말고|그건말고|저건말고)/.test(s);
+      var it0 = intentOf(s);
+      /* 위치 말만 있고 시킬 일(크게·닫아·보여…)이 없으면 대화로 넘긴다 — "위로해 줘" 같은 말을 화면 명령으로 오해하지 않게 */
+      if (it0 || excl0) {
+        var card = pickCard(roomCards(), dir, { exclude: excl0, ref: focusedApp(), text: s });
+        if (card) {
+          applyRoomIntent(card.app, it0 || 'one');
+          return true;
+        }
+      }
+    }
+
+    /* ④-c 레키 단독 — 내 채팅·모니터 다 접고 레키만 화면 꽉 */
+    if (!app && /(혼자|단독|너만|니만|레키만|레키혼자|내음성빼고|나빼고|나만빼고)/.test(s)
+      && /(나와|나오|보여|띄워|크게|전체|화면|모드|남겨|해|줘)/.test(s)
+      && !/(카메라|지도|위치|요금|계산서|cctv|유튜브|라디오|날씨|문서|서류|통역|관제|청구|광고|네이버)/i.test(s)) {
+      soloLekiMode();
+      return true;
+    }
+    /* ④-d 레키 단독에서 복귀 — 다시 나와 / 채팅 보여 줘 / 둘만 얘기하자 / 싹 지워 */
+    if (isLekiOnly() && /(다시나와|다시나오|나와|나오|채팅|글창|나도|내창|둘만|싹지워|다지워|원래대로|분할로|복귀|돌아와|돌아가)/.test(s)) {
+      backToTwoRoom();
+      V679.leki = 0;
+      tell('네, 채팅도 같이 나왔어요 — 우리 둘만 보는 2분할로 돌아왔습니다.');
+      return true;
+    }
+
     if (clearAll && !app) {
       backToTwoRoom();
       tell('네, 다 지우고 우리 둘만 얘기해요.');
       return true;
     }
     /* "딴 거 다 치워 / 나머지 다 꺼" → 지금 보고 있는 화면 하나만 남긴다 */
-    if (/(딴거|다른거|나머지|나머지들|요거빼고|이거빼고)(다|모두|전부)?(치워|꺼|닫아|지워|빼)/.test(s)) {
-      var fo = document.querySelector('#vs-wall > .vs-tv.rk-focus:not(.rk-extra):not([data-app="main"])');
-      var keep = fo ? fo.getAttribute('data-app') : (contentApps().slice(-1)[0] || '');
-      if (keep) { onlyScreen(keep, 'one'); tell(NAMES[keep] || keep + ' 화면만 남겼어요.'); }
+    if (/(딴거|다른거|나머지|나머지들|요거빼고|이거빼고)(다|모두|전부)?(치워|꺼|닫아|지워|빼)/.test(s) || keepW) {
+      var keep = focusedApp();
+      if (keep && keep !== 'talk' && keep !== 'main') { onlyScreen(keep, 'one'); tell(labelOf(keep) + ' 화면만 남겼어요.'); }
       else { backToTwoRoom(); tell('다 지우고 우리 둘만 얘기해요.'); }
       return true;
     }
@@ -855,7 +1586,9 @@
     var f = window.rkSmartCmd;
     if (typeof f !== 'function' || f.__rkRoom678) return;
     var w = function (raw, from) {
+      try { if (affirmCmd(raw) === true) return true; } catch (eA) {}
       try { var r = roomCmd(raw); if (r === true) return true; } catch (e) {}
+      try { var g = gateCmd(raw); if (g === true) return true; } catch (eG) {}
       return f.apply(this, arguments);
     };
     w.__rkRoom678 = 1;
@@ -977,5 +1710,17 @@
 
   window.rkRoom678 = { read: readAloud, missing: checkMissing, only: onlyScreen, clear: backToTwoRoom, target: targetApp,
     music: { themeOf: themeOf, play: playTheme, song: songRequest, stop: stopTheme, pause: pauseTheme,
-      state: function () { return { theme: RM.theme, last: RM.last, playing: RM.playing, connecting: RM.connecting, blocked: RM.blocked, err: RM.err, hasAudio: !!RM.audio }; } } };
+      state: function () { return { theme: RM.theme, last: RM.last, playing: RM.playing, connecting: RM.connecting, blocked: RM.blocked, err: RM.err, hasAudio: !!RM.audio }; } },
+    pos: posDir, pick: pickCard, cards: roomCards, laser: laserCard, laserNode: laserNode, last: function () { return V679; },
+    affirm: isAffirm, gate: gateCmd, goHome: goHome, closeRoom: closeRoomNow, fb: openFbWith, unknown: unknownNudge, trouble: troubleNudge,
+    farewell: sayFarewell };
+
+  /* v679 — 시작 */
+  try { addCss679(); } catch (eI0) {}
+  try { wrapTalk(); } catch (eI1) {}
+  try { wrapTalk2(); } catch (eI2) {}
+  try { wrapLaser(); } catch (eI3) {}
+  try { wrapEnd(); } catch (eI4) {}
+  try { watchTrouble(); } catch (eI5) {}
+  setInterval(function () { try { wrapTalk(); } catch (e0) {} try { wrapTalk2(); } catch (e1) {} try { wrapLaser(); } catch (e2) {} try { wrapEnd(); } catch (e3) {} try { addCss679(); } catch (e4) {} }, 1200);
 })();
