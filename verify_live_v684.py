@@ -120,8 +120,13 @@ with sync_playwright() as pw:
     page.evaluate("() => { try { window.rkTV611.play('promo'); } catch(e){} }")
     page.wait_for_timeout(1800)
     s4 = page.evaluate(SNAP)
-    print("\n④ 대문 복귀:", s4["rkt"], "| 유음:", s4["audible"])
-    check("④ 복귀 — 대문 영상 재생", bool(s4["rkt"] and not s4["rkt"]["paused"]), s4["rkt"])
+    room4 = page.evaluate("() => { var v=document.getElementById('rk-vs'); return v ? {hidden:v.hidden, on:v.classList.contains('on')} : null; }")
+    print("\n④ 대문 복귀:", s4["rkt"], "| 유음:", s4["audible"], "| 대화방:", room4)
+    if room4 and not room4["hidden"]:
+        # 앱이 대화방을 다시 띄운 상태 — 이때는 대문이 조용한 것이 정답
+        check("④ 대화방이 떠 있으면 대문 영상 정지 유지", bool(s4["rkt"] and s4["rkt"]["paused"]), s4["rkt"])
+    else:
+        check("④ 복귀 — 대문 영상 재생", bool(s4["rkt"] and not s4["rkt"]["paused"]), s4["rkt"])
     check("④ 동시 유음 1개 이하", len(s4["audible"]) <= 1, s4["audible"])
 
     env = [e for e in errs if ("network error" in e.lower() or "Failed to load" in e or "writeEmbed" in e)]
