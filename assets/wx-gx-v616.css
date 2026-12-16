@@ -28,7 +28,7 @@
 #rk-vs[data-wx="rain"] .rk-gx > .gx-paw,
 #rk-gate[data-wx="rain"] .rk-gx > .gx-paw {
   display: block;
-  animation: rkGxPawWipe 7.6s cubic-bezier(.4, 0, .35, 1) infinite;
+  animation: rkGxPawWipe 10.4s cubic-bezier(.4, 0, .35, 1) infinite;
 }
 /* 손이 눈을 쓸 때 앞유리에 튀는 빗물 — 손끝에서 두 방울씩 튄다 */
 .rk-gx > .gx-flick { left: 40%; top: 26%; width: 20%; height: 16%; }
@@ -39,36 +39,37 @@
   background-image: linear-gradient(180deg, #e0f2fe, #38bdf8);
   box-shadow: 0 1px 2px rgba(2, 132, 199, .35);
   opacity: 0;
-  animation: rkGxFlick 7.6s ease-out infinite;
+  animation: rkGxFlick 10.4s ease-out infinite;
 }
 .rk-gx > .gx-flick i:nth-child(1) { left: 18%; top: 46%; animation-delay: .62s; }
 .rk-gx > .gx-flick i:nth-child(2) { left: 52%; top: 30%; animation-delay: .78s; width: 11%; height: 17%; }
 .rk-gx > .gx-flick i:nth-child(3) { left: 74%; top: 56%; animation-delay: .92s; }
 @keyframes rkGxPawWipe {
-  0%       { opacity: 0; transform: translate(-47.6%, 186.7%) rotate(-22deg); }
-  2.5%     { opacity: 0; transform: translate(-47.6%, 186.7%) rotate(-22deg); }
-  5%       { opacity: 0.45; transform: translate(-33.3%, 134.5%) rotate(-16deg); }
-  8%       { opacity: 0.95; transform: translate(-14.3%, 59.1%) rotate(-8deg); }
-  11%      { opacity: 1; transform: translate(0%, 4.1%) rotate(-4deg); }
-  13%      { opacity: 1; transform: translate(11.4%, 0%) rotate(-4deg); }
-  15%      { opacity: 1; transform: translate(4.4%, 5.9%) rotate(1.5deg); }
-  17%      { opacity: 1; transform: translate(-8.1%, 4.5%) rotate(0.2deg); }
-  19%      { opacity: 1; transform: translate(-10.6%, -2.4%) rotate(-6.3deg); }
-  21%      { opacity: 1; transform: translate(0%, -6.4%) rotate(-10deg); }
-  23%      { opacity: 1; transform: translate(10.6%, -2.4%) rotate(-6.3deg); }
-  25%      { opacity: 1; transform: translate(8.1%, 4.5%) rotate(0.2deg); }
-  27%      { opacity: 1; transform: translate(-4.4%, 5.9%) rotate(1.5deg); }
-  29%      { opacity: 1; transform: translate(23.8%, 1.2%) rotate(-2deg); }
-  31%      { opacity: 1; transform: translate(52.4%, 1.2%) rotate(0deg); }
-  33%      { opacity: 1; transform: translate(65.2%, -0.6%) rotate(0deg); }
-  35%      { opacity: 1; transform: translate(58%, 4.9%) rotate(4.8deg); }
-  37%      { opacity: 1; transform: translate(46.3%, 2.8%) rotate(2.9deg); }
-  39%      { opacity: 1; transform: translate(46.3%, -4%) rotate(-2.9deg); }
-  41%      { opacity: 1; transform: translate(58%, -6.1%) rotate(-4.8deg); }
-  43%      { opacity: 1; transform: translate(65.2%, -0.6%) rotate(0deg); }
-  46%      { opacity: 1; transform: translate(28.6%, 24.3%) rotate(-6deg); }
-  50%      { opacity: 0.9; transform: translate(-19%, 99.7%) rotate(-14deg); }
-  55%, 100%{ opacity: 0; transform: translate(-47.6%, 186.7%) rotate(-22deg); }
+  0.0% { opacity: 0; transform: translate(-47.6%, 186.7%) rotate(-22deg); }
+  1.7% { opacity: 0; transform: translate(-47.6%, 186.7%) rotate(-22deg); }
+  3.4% { opacity: 0.45; transform: translate(-33.3%, 134.5%) rotate(-16deg); }
+  5.4% { opacity: 0.95; transform: translate(-14.3%, 59.1%) rotate(-8deg); }
+  7.5% { opacity: 1; transform: translate(0%, 4.1%) rotate(-4deg); }
+  8.8% { opacity: 1; transform: translate(11.4%, 0%) rotate(-4deg); }
+  10.2% { opacity: 1; transform: translate(4.4%, 5.9%) rotate(1.5deg); }
+  11.6% { opacity: 1; transform: translate(-8.1%, 4.5%) rotate(0.2deg); }
+  12.9% { opacity: 1; transform: translate(-10.6%, -2.4%) rotate(-6.3deg); }
+  14.3% { opacity: 1; transform: translate(0%, -6.4%) rotate(-10deg); }
+  15.6% { opacity: 1; transform: translate(10.6%, -2.4%) rotate(-6.3deg); }
+  17.0% { opacity: 1; transform: translate(8.1%, 4.5%) rotate(0.2deg); }
+  18.4% { opacity: 1; transform: translate(-4.4%, 5.9%) rotate(1.5deg); }
+  19.7% { opacity: 1; transform: translate(23.8%, 1.2%) rotate(-2deg); }
+  21.1% { opacity: 1; transform: translate(52.4%, 1.2%) rotate(0deg); }
+  22.4% { opacity: 1; transform: translate(65.2%, -0.6%) rotate(0deg); }
+  23.8% { opacity: 1; transform: translate(58%, 4.9%) rotate(4.8deg); }
+  25.2% { opacity: 1; transform: translate(46.3%, 2.8%) rotate(2.9deg); }
+  26.5% { opacity: 1; transform: translate(46.3%, -4%) rotate(-2.9deg); }
+  27.9% { opacity: 1; transform: translate(58%, -6.1%) rotate(-4.8deg); }
+  29.2% { opacity: 1; transform: translate(65.2%, -0.6%) rotate(0deg); }
+  31.3% { opacity: 1; transform: translate(28.6%, 24.3%) rotate(-6deg); }
+  34.0% { opacity: 0.9; transform: translate(-19%, 99.7%) rotate(-14deg); }
+  37.4%, 68.0% { opacity: 0; transform: translate(-47.6%, 186.7%) rotate(-22deg); }
+  100%     { opacity: 0; transform: translate(-47.6%, 186.7%) rotate(-22deg); }
 }
 @keyframes rkGxFlick {
   0%, 11%  { opacity: 0; transform: translate(0, 0) scale(.5); }
