@@ -30,26 +30,28 @@ body.vs-open #rk-nudge.on { display: none !important; opacity: 0 !important; vis
 
 /* 얼굴 색 변화 — 발그레/서늘/그늘 (얼굴 앞 부분만 부드럽게) */
 .rk-face-fx .rk-tone {
-  position: absolute; left: 20%; top: 12%; width: 60%; height: 62%;
-  border-radius: 46% 46% 40% 40%; z-index: 29; opacity: 0;
+  position: absolute; left: 16%; top: 8%; width: 68%; height: 68%;
+  z-index: 29; opacity: 0;
   transition: opacity .35s ease; mix-blend-mode: soft-light; pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 52%, #000 0%, #000 52%, rgba(0,0,0,.45) 76%, rgba(0,0,0,0) 100%);
+  mask-image: radial-gradient(ellipse 62% 58% at 50% 52%, #000 0%, #000 52%, rgba(0,0,0,.45) 76%, rgba(0,0,0,0) 100%);
 }
 .rk-face-fx.blush .rk-tone,
 .rk-face-fx.heat .rk-tone {
   opacity: .5;
   background:
-    radial-gradient(circle at 20% 54%, rgba(255, 84, 108, .9) 0%, rgba(255, 110, 125, .4) 24%, rgba(255, 120, 140, 0) 42%),
-    radial-gradient(circle at 80% 52%, rgba(255, 84, 108, .9) 0%, rgba(255, 110, 125, .4) 24%, rgba(255, 120, 140, 0) 42%),
-    linear-gradient(180deg, rgba(255, 170, 120, .35) 0%, rgba(255, 100, 90, .22) 100%);
+    radial-gradient(circle at 26% 56%, rgba(255, 84, 108, .95) 0%, rgba(255, 110, 125, .34) 22%, rgba(255, 120, 140, 0) 40%),
+    radial-gradient(circle at 74% 54%, rgba(255, 84, 108, .95) 0%, rgba(255, 110, 125, .34) 22%, rgba(255, 120, 140, 0) 40%),
+    radial-gradient(ellipse 70% 60% at 50% 46%, rgba(255, 140, 120, .42) 0%, rgba(255, 120, 110, 0) 70%);
 }
 .rk-face-fx.cold .rk-tone {
-  opacity: .5; mix-blend-mode: screen;
+  opacity: .6; mix-blend-mode: screen;
   background:
-    linear-gradient(180deg, rgba(140, 205, 255, .62) 0%, rgba(160, 220, 255, .28) 42%, rgba(200, 240, 255, 0) 78%);
+    linear-gradient(180deg, rgba(140, 205, 255, .58) 0%, rgba(160, 220, 255, .22) 40%, rgba(200, 240, 255, 0) 74%);
 }
 .rk-face-fx.frown .rk-tone {
-  opacity: .9; mix-blend-mode: multiply;
-  background: linear-gradient(180deg, rgba(8, 22, 58, .72) 0%, rgba(10, 28, 70, .34) 44%, rgba(10, 28, 70, 0) 78%);
+  opacity: .8; mix-blend-mode: multiply;
+  background: linear-gradient(180deg, rgba(8, 22, 58, .58) 0%, rgba(10, 28, 70, .26) 42%, rgba(10, 28, 70, 0) 76%);
 }
 
 /* 볼 홍조 — 선명한 분홍·빨강 */
@@ -211,11 +213,11 @@ body.vs-open #rk-nudge.on { display: none !important; opacity: 0 !important; vis
 .rk-face-fx.blink .rk-eye::before { opacity: 1; border-bottom-color: #1a3f72; }
 
 /* 겨울 성에 — 앞유리 가장자리·모서리에만 가늘게 낀 하얀 서리 결정(눈·입은 가리지 않는다) */
-.rk-face-fx .rk-frost { inset: 0; z-index: 38; display: none; opacity: .9; }
+.rk-face-fx .rk-frost { inset: 0; z-index: 38; display: none; opacity: 1; }
 .rk-face-fx.frost .rk-frost { display: block; }
 .rk-face-fx .rk-frost i { position: absolute; display: block; }
 .rk-face-fx .rk-frost i.tl {
-  left: 26.2%; top: 4.5%; width: 12%; height: 15%;
+  left: 25.8%; top: 3.4%; width: 14.5%; height: 18.5%;
   background:
     radial-gradient(circle at 18% 22%, rgba(255,255,255,.95) 0 3%, rgba(255,255,255,0) 9%),
     radial-gradient(circle at 46% 52%, rgba(255,255,255,.88) 0 2.4%, rgba(255,255,255,0) 8%),
@@ -225,7 +227,7 @@ body.vs-open #rk-nudge.on { display: none !important; opacity: 0 !important; vis
   filter: drop-shadow(0 0 1.5px rgba(190,230,255,.9));
 }
 .rk-face-fx .rk-frost i.tr {
-  left: 66.8%; top: 4.2%; width: 12%; height: 15%;
+  left: 65.2%; top: 3.2%; width: 14.5%; height: 18.5%;
   background:
     radial-gradient(circle at 78% 24%, rgba(255,255,255,.95) 0 3%, rgba(255,255,255,0) 9%),
     radial-gradient(circle at 50% 54%, rgba(255,255,255,.88) 0 2.4%, rgba(255,255,255,0) 8%),
@@ -234,7 +236,7 @@ body.vs-open #rk-nudge.on { display: none !important; opacity: 0 !important; vis
   filter: drop-shadow(0 0 1.5px rgba(190,230,255,.9));
 }
 .rk-face-fx .rk-frost i.bl {
-  left: 26.4%; top: 56%; width: 8.5%; height: 10%;
+  left: 26.0%; top: 54%; width: 10.5%; height: 13%;
   background:
     radial-gradient(circle at 26% 30%, rgba(255,255,255,.92) 0 3%, rgba(255,255,255,0) 10%),
     radial-gradient(circle at 58% 62%, rgba(230,248,255,.85) 0 2.4%, rgba(255,255,255,0) 9%),
@@ -243,7 +245,7 @@ body.vs-open #rk-nudge.on { display: none !important; opacity: 0 !important; vis
   filter: drop-shadow(0 0 1.5px rgba(190,230,255,.9));
 }
 .rk-face-fx .rk-frost i.br {
-  left: 65.8%; top: 54%; width: 9.5%; height: 11%;
+  left: 64.6%; top: 52%; width: 11.5%; height: 14%;
   background:
     radial-gradient(circle at 70% 32%, rgba(255,255,255,.92) 0 3%, rgba(255,255,255,0) 10%),
     radial-gradient(circle at 40% 64%, rgba(230,248,255,.85) 0 2.4%, rgba(255,255,255,0) 9%),
