@@ -1626,7 +1626,6 @@
 
     duoSwipeBind();
     vsSplit();
-    ensureWipe();
     iaStart();
     hooks();
     deepLink();
@@ -1722,58 +1721,6 @@
       S.iaTimer = setTimeout(tick, 4000 + Math.floor(Math.random() * 3000));
     }
     S.iaTimer = setTimeout(tick, 4500);
-  }
-
-  function ensureWipe() {
-    var hero = document.querySelector('#rk-vs .vs-hero');
-    if (!hero) return;
-    if (!hero.querySelector('.vs-wipe')) {
-      var w = document.createElement('span');
-      w.className = 'vs-wipe';
-      w.setAttribute('aria-hidden', 'true');
-      w.innerHTML = '<i></i><b>💧</b>';
-      hero.appendChild(w);
-    }
-    if (!hero.querySelector('.vs-scarf-tie')) {
-      var sc = document.createElement('span');
-      sc.className = 'vs-scarf-tie';
-      sc.setAttribute('aria-hidden', 'true');
-      sc.innerHTML = '<i></i><b>🧣</b>';
-      hero.appendChild(sc);
-    }
-    if (!hero.querySelector('.vs-breath')) {
-      var br = document.createElement('span');
-      br.className = 'vs-breath';
-      br.setAttribute('aria-hidden', 'true');
-      br.innerHTML = '<i></i><i></i><i></i>';
-      hero.appendChild(br);
-    }
-    if (!hero.querySelector('.vs-sweat')) {
-      var sw = document.createElement('span');
-      sw.className = 'vs-sweat';
-      sw.setAttribute('aria-hidden', 'true');
-      sw.innerHTML = '<i></i><i></i><i></i>';
-      hero.appendChild(sw);
-      var fn = document.createElement('span');
-      fn.className = 'vs-fan';
-      fn.setAttribute('aria-hidden', 'true');
-      fn.innerHTML = '<i></i>';
-      hero.appendChild(fn);
-    }
-    /* 추운 날(체감 5℃ 이하) 표시 — 앱이 보여 주는 기온 글자를 읽어 data-cold 를 켠다 */
-    if (!S.coldTimer) {
-      S.coldTimer = setInterval(function () {
-        var box = $('rk-vs');
-        if (!box) return;
-        var cold = 0, hot = 0;
-        try {
-          var t = String(document.body.innerText || '').match(/(-?\d{1,2})\s*℃/);
-          if (t) { var n = parseInt(t[1], 10); if (isFinite(n)) { cold = n <= 5 ? 1 : 0; hot = n >= 28 ? 1 : 0; } }
-        } catch (e) {}
-        if (box.getAttribute('data-cold') !== (cold ? '1' : '0')) box.setAttribute('data-cold', cold ? '1' : '0');
-        if (box.getAttribute('data-hot') !== (hot ? '1' : '0')) box.setAttribute('data-hot', hot ? '1' : '0');
-      }, 4000);
-    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
