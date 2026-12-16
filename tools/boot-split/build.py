@@ -682,23 +682,16 @@ def main(src, out, cfg_path):
     swp = os.path.join(out, "sw.js")
     if os.path.exists(swp) and cfg.get("sw_cache"):
         sw = open(swp, encoding="utf-8").read()
+        # 서비스 워커 '설치 때 미리 받는' 목록에는 첫 화면에 꼭 필요한 것만 넣는다.
+        # (나머지 지연 모듈은 화면이 쓰는 순간 워커가 자동으로 캐시에 담는다 — 설치 직후 3.8MB 를
+        #  한꺼번에 받아 첫 화면을 느리게 만들지 않게)
         added = []
-        for root, dirs, files in os.walk(os.path.join(out, "assets")):
-            if "/opt" in root or True:
-                pass
-        for rel in sorted(os.listdir(os.path.join(out, "assets", "boot", "h"))) if os.path.isdir(os.path.join(out, "assets", "boot", "h")) else []:
-            added.append("./assets/boot/h/" + rel)
-        for m in modules:
-            if m.get("js"):
-                added.append("./" + m["js"])
-            for c in (m.get("css") or []):
-                added.append("./" + c)
         for f in ("rkb-eager.css", "rkb-eager.js"):
             if os.path.exists(os.path.join(out, "assets", f)):
                 added.append("./assets/" + f)
-        if os.path.isdir(os.path.join(out, "assets", "opt")):
-            for rel in sorted(os.listdir(os.path.join(out, "assets", "opt"))):
-                added.append("./assets/opt/" + rel)
+        for f in (os.path.join(out, "assets", "favicon-64.png"),):
+            if os.path.exists(f):
+                added.append("./assets/favicon-64.png")
         m = re.search(r"var CORE = \[(.*?)\];", sw, re.S)
         if m and added:
             existing = m.group(1)
