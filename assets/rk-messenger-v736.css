@@ -370,3 +370,11 @@
 .rkmg-i { display: inline-block; vertical-align: middle; stroke: currentColor; fill: none; }
 
 body.rkmg-open { overflow: hidden; }
+
+/* 대문 [전체 메뉴 20] 칩 줄의 레키 메신저 칩 */
+#rkmg-chip.rkmg-chip {
+  border-color: #38bdf8 !important;
+  background-image: linear-gradient(180deg, #e0f7ff, #d3efff) !important;
+  color: #0369a1 !important; font-weight: 900 !important;
+}
+#rkmg-chip.rkmg-chip .cn { background-image: linear-gradient(180deg, #0ea5e9, #0369a1) !important; color: #fff !important; }
