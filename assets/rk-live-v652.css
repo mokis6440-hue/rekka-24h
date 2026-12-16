@@ -161,6 +161,10 @@
   will-change: opacity;
 }
 
+/* 영상 모드에서는 2D 전조등·경광등 빛무리도 걷어 낸다(영상 속 램프가 이미 켜져 있다) */
+#rk-vs.rk3d .rkl-lit, #rk-vs.rk3d .rkl-lamp,
+#rk-gate .gt-rk-box.rk3d-on .rkl-lit, #rk-gate .gt-rk-box.rk3d-on .rkl-lamp { display: none !important; }
+
 /* ── ④ 옛 막대 팔·바퀴 손 그림은 이제 쓰지 않는다(중복 방지) ─────────────── */
 .rk-gx .gx-armsvg, .rk-gx .gx-paw, .rk-gx .gx-paw2 { display: none !important; }
 
