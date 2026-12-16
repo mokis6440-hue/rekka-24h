@@ -732,7 +732,7 @@ function rkOpenSection(sec) {
   body.hidden = false;
   view.hidden = false;
   /* v655 — 견인요금 계산기 단독 창은 산뜻한 스카이블루로 (다른 안내 창은 그대로) */
-  try { view.setAttribute('data-panel', sec.id === 'calc-box' ? 'calc' : ''); } catch (ePnl) {}
+  try { view.setAttribute('data-panel', sec.id === 'calc-box' ? 'calc' : (sec.id === 'consent-box' ? 'consent' : '')); } catch (ePnl) {}
   document.body.classList.add('fold-open');
   body.scrollTop = 0;
   rkPush('panel');

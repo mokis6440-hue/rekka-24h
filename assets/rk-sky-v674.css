@@ -1,0 +1,645 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v674 (사장님 지시 2026-12-16) — 앱 전체 구형 분홍·갈색 디자인 → 스카이블루·화이트
+     · 기준 팔레트: #0284c7 / #0ea5e9 / #38bdf8 / #7dd3fc / #bae6fd / #e0f2fe / #f0f9ff / #ffffff
+     · 글자: #0b3a53(제목) · #0369a1(보조) · #0c4a6e(본문)
+     · 상단 머리줄 · 하단 피드백 줄 · 계산기/동의서/세금계산서/내 차 등록/업체 등록 등
+       문서 시트의 남은 분홍(#FF5C8A · #FB7185 · #E11D48 계열)과 주황·갈색(#B45309 · #9A4A00 계열)을 전부 교체.
+     · 세금계산서 공급자(빨강)·공급받는자(파랑) 표 구분색은 국세청 표준 서식 구분이라 그대로 둔다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 공통 상단 머리줄(#fold-view .fv-bar) · 하단 피드백 줄(.sheet-fb) ── */
+body .fold-view .fv-bar {
+  background-image: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 62%, #FFFFFF 100%) !important;
+  box-shadow: 0 2px 10px rgba(2, 84, 140, .14) !important;
+  border-bottom: 1px solid #bfdbfe !important;
+}
+body .fold-view .fv-bar .fv-title { color: #0b3a53 !important; }
+body .fold-view .fv-bar .fv-back {
+  color: #0369a1 !important; background-image: linear-gradient(#fff, #fff) !important;
+  box-shadow: 0 2px 8px rgba(2, 84, 140, .14) !important;
+}
+body .fold-view .fv-bar .fv-close {
+  border: 1px solid #93c5fd !important; background-image: linear-gradient(#fff, #fff) !important; color: #0b3a53 !important;
+}
+body .fold-view .fv-body { background-image: linear-gradient(#F8FBFF, #FFFFFF 42%) !important; }
+
+body .sheet-fb {
+  border: 1.2px dashed #7dd3fc !important;
+  background-color: #eff6ff !important;
+  background-image: linear-gradient(#eff6ff, #f0f9ff) !important;
+  color: #0369a1 !important;
+}
+body .sheet-fb.fv-fb {
+  border-top: 1px solid #bae6fd !important; border-left: 0 !important; border-right: 0 !important; border-bottom: 0 !important;
+  border-radius: 0 !important;
+  background-image: linear-gradient(#eff6ff, #f8fbff) !important;
+  color: #0369a1 !important;
+}
+body .sheet-fb, body .sheet-fb * { color: #0369a1 !important; }
+body .sheet-fb svg, body .sheet-fb use { color: #0369a1 !important; }
+
+/* ── ② 한 줄 요약 접이식 목록 (rk-docfold-v674.js 가 만든다) ─────────────── */
+body details.rk-sec {
+  margin: 6px 0 !important;
+  border: 1.5px solid #bae6fd !important;
+  border-radius: 12px !important;
+  background-color: #ffffff !important;
+  background-image: linear-gradient(#ffffff, #f8fbff) !important;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, .06) !important;
+  overflow: hidden !important;
+}
+body details.rk-sec > summary {
+  list-style: none !important;
+  display: flex !important; align-items: center !important; gap: 6px !important;
+  min-height: 42px !important; padding: 8px 10px !important;
+  cursor: pointer !important; -webkit-tap-highlight-color: transparent;
+  background: transparent !important;
+}
+body details.rk-sec > summary::-webkit-details-marker { display: none !important; }
+body details.rk-sec .rf-ar { flex: 0 0 auto; width: 12px; font-size: 11px; line-height: 1; color: #0284c7; text-align: center; }
+body details.rk-sec .rf-ar::before { content: "\25B8"; }
+body details.rk-sec[open] .rf-ar::before { content: "\25BE"; }
+body details.rk-sec .rf-ttl {
+  flex: 0 0 auto; font-size: 12.5px !important; font-weight: 900 !important; color: #0b3a53 !important;
+  letter-spacing: -.3px; white-space: nowrap;
+}
+body details.rk-sec .rf-sum {
+  flex: 1 1 auto; min-width: 0; text-align: right;
+  font-size: 11px !important; font-weight: 800 !important; color: #0284c7 !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body details.rk-sec .rf-ch { flex: 0 0 auto; display: inline-block; font-size: 10px; line-height: 1; color: #7dd3fc; transition: transform .2s ease; }
+body details.rk-sec .rf-ch::before { content: "\25BE"; }
+body details.rk-sec[open] .rf-ch { transform: rotate(180deg); }
+body details.rk-sec > .rf-body {
+  padding: 4px 10px 10px !important;
+  border-top: 1px dashed #bae6fd !important;
+  animation: rkSecIn .22s ease !important;
+}
+@keyframes rkSecIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+body details.rk-sec.rk-subsec { border-color: #bae6fd !important; background-image: linear-gradient(#f8fbff, #ffffff) !important; }
+body details.rk-sec.rk-subsec > summary { min-height: 38px !important; }
+body details.rk-sec.rk-subsec .rf-ttl { font-size: 12px !important; }
+/* 안쪽 내용의 원래 바깥 여백은 접힌 몸통 안에서만 정리 */
+body details.rk-sec > .rf-body > .calc-voice,
+body details.rk-sec > .rf-body > .cs-lead { margin: 0 !important; }
+body details.rk-sec > .rf-body > .calc-form { margin: 0 !important; }
+body details.rk-sec > .rf-body > .cs-rec { margin: 0 !important; }
+body details.rk-sec > .rf-body > .cs-agree { margin: 0 !important; }
+body details.rk-sec > .rf-body > .calc-checks { margin: 0 !important; }
+body details.rk-sec > .rf-body > .cs-biz { margin: 0 !important; }
+body details.rk-sec > .rf-body > .calc-biz-why { padding-top: 6px !important; }
+
+/* 원래 있던 접이식 카드(견인거리 산정 · 사업자 정보)의 한 줄 요약값 */
+body .calc-biz .cb-main { order: 1; }
+body .calc-biz .cb-val {
+  order: 2; flex: 1 1 auto; min-width: 0; text-align: right;
+  font-size: 10.5px !important; font-weight: 800 !important; color: #0284c7 !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body .calc-biz .cb-note { order: 3; }
+body .calc-biz > summary { flex-wrap: wrap; row-gap: 2px !important; }
+
+/* ── ③ 예상 견인요금 계산기 · 구난동의서 공통(음성 상자 · 입력칸 · 할증 체크) ── */
+body .calc-voice {
+  border-color: #bae6fd !important;
+  background-image: linear-gradient(#f0f9ff, #ffffff) !important;
+}
+body .calc-voice .cv-btn {
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+  color: #ffffff !important; border-color: transparent !important;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, .28) !important;
+}
+body .calc-voice .cv-btn.on {
+  background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%) !important; color: #0c4a6e !important;
+}
+body .calc-voice .cv-hint, body .cv-hint { color: #0369a1 !important; }
+body .calc-voice .cv-live, body .cv-live { color: #0c4a6e !important; }
+body .calc-voice .cv-manual { border-color: #bae6fd !important; }
+body .cv-manual textarea { border-color: #bfdbfe !important; color: #0b3a53 !important; background: #fff !important; }
+body .cv-apply { background: linear-gradient(135deg, #38bdf8, #0284c7) !important; color: #fff !important; }
+
+body .calc-f { color: #0c4a6e !important; }
+body .calc-f.calc-dt { color: #0369a1 !important; }
+body .calc-f input, body .calc-f select, body .calc-f textarea,
+body .cd-row input, body #cv-text, body .cd-via input {
+  border-color: #bfdbfe !important; color: #0b3a53 !important; background-color: #ffffff !important;
+  background-image: linear-gradient(#ffffff, #f8fbff) !important;
+}
+body .calc-f input::placeholder, body .calc-f textarea::placeholder { color: #94a3b8 !important; }
+body .calc-f input:focus, body .calc-f select:focus, body .calc-f textarea:focus {
+  outline: none !important; border-color: #0284c7 !important;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, .16) !important;
+}
+body .calc-f.calc-dt input { border-color: #bfdbfe !important; color: #0b3a53 !important; background-image: linear-gradient(#ffffff, #f0f9ff) !important; }
+body .calc-f.calc-dt input:focus { border-color: #0284c7 !important; box-shadow: 0 0 0 3px rgba(2, 132, 199, .16) !important; }
+body .calc-f.calc-dt input::-webkit-datetime-edit,
+body .calc-f.calc-dt input::-webkit-datetime-edit-fields-wrapper { color: #0b3a53 !important; font-weight: 800; }
+body .calc-f.calc-dt input::-webkit-datetime-edit-text { color: #0369a1 !important; }
+body .calc-f.calc-dt input::-webkit-datetime-edit-month-field:focus,
+body .calc-f.calc-dt input::-webkit-datetime-editing-day-field:focus,
+body .calc-f.calc-dt input::-webkit-datetime-edit-year-field:focus { background-color: #e0f2fe !important; color: #0b3a53 !important; }
+body .calc-f.calc-dt .dt-now { color: #0369a1 !important; }
+
+body .calc-checks label {
+  border-color: #bfdbfe !important; color: #0c4a6e !important;
+  background-image: linear-gradient(#ffffff, #f8fbff) !important;
+}
+body .calc-checks label.on {
+  border-color: #7dd3fc !important; color: #0b3a53 !important;
+  background-image: linear-gradient(#e0f2fe, #f0f9ff) !important;
+}
+body .calc-checks label span { color: inherit !important; }
+/* 거친 기본 체크박스 → 스카이블루 둥근 체크박스 */
+body .calc-checks input[type="checkbox"] {
+  -webkit-appearance: none !important; appearance: none !important;
+  width: 17px !important; height: 17px !important; min-width: 17px !important; margin: 0 !important;
+  border: 1.5px solid #93c5fd !important; border-radius: 5px !important; background: #ffffff !important;
+  position: relative !important; flex: 0 0 auto !important; accent-color: #0284c7 !important;
+}
+body .calc-checks input[type="checkbox"]:checked { background: #0284c7 !important; border-color: #0284c7 !important; }
+body .calc-checks input[type="checkbox"]:checked::after {
+  content: "" !important; position: absolute !important; left: 4.5px !important; top: 1.5px !important;
+  width: 5px !important; height: 9px !important; border: solid #ffffff !important; border-width: 0 2px 2px 0 !important;
+  transform: rotate(45deg) !important;
+}
+body .calc-eq .calc-eq-ttl { color: #0369a1 !important; }
+body .calc-eq .calc-eq-ttl em { color: #0284c7 !important; font-style: normal; }
+body .calc-eq .calc-eq-hour input { border-color: #93c5fd !important; color: #0b3a53 !important; }
+body .calc-eq .calc-eq-hour b { color: #0369a1 !important; }
+body .calc-eq .calc-eq-hour b[data-on="1"] { color: #0284c7 !important; }
+body .calc-eq-note { color: #64748b !important; }
+body .calc-hint { color: #475569 !important; font-size: 11px !important; line-height: 1.55 !important; }
+body .calc-hint .rk-ico { color: #0284c7 !important; }
+body .calc-warn { color: #475569 !important; }
+body .calc-state { color: #0369a1 !important; }
+
+/* ── ④ 견인거리 산정 · 사업자 정보(주황/갈색 → 스카이블루) ──────────────── */
+body .calc-biz {
+  border: 1.5px solid #7dd3fc !important;
+  background-image: linear-gradient(#f8fbff, #ffffff) !important;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, .10) !important;
+}
+body .calc-biz > summary {
+  background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 60%, #ffffff 100%) !important;
+  color: #0b3a53 !important;
+}
+body .calc-biz > summary:active { background: linear-gradient(135deg, #bae6fd, #e0f2fe) !important; }
+body .calc-biz[open] > summary { box-shadow: inset 0 -2px 0 #0284c7 !important; }
+body .calc-biz .cb-note {
+  border-color: #93c5fd !important; color: #0369a1 !important;
+  background-image: linear-gradient(#ffffff, #ffffff) !important;
+}
+body .calc-biz .cb-ico, body .calc-biz .cb-ico .rk-ico { color: #0284c7 !important; }
+body .calc-biz-why, body .calc-dist-why { color: #33506d !important; }
+body .calc-biz-why b, body .calc-dist-why b { color: #0369a1 !important; }
+body .calc-biz-grid > label > span { color: #0369a1 !important; }
+body .calc-biz-grid input {
+  border-color: #bfdbfe !important; color: #0b3a53 !important;
+  background-image: linear-gradient(#ffffff, #ffffff) !important;
+}
+body .calc-biz-grid input::placeholder { color: #94a3b8 !important; font-weight: 700; }
+body .calc-biz-grid input:focus { outline: none !important; border-color: #0284c7 !important; box-shadow: 0 0 0 3px rgba(2, 132, 199, .18) !important; }
+body .calc-biz-act .biz-ok { background-image: linear-gradient(135deg, #38bdf8, #0284c7) !important; box-shadow: 0 2px 6px rgba(2, 132, 199, .28) !important; color: #fff !important; }
+body .calc-biz-act .biz-del { background-image: linear-gradient(#fff, #fff) !important; color: #0369a1 !important; border: 1.5px solid #93c5fd !important; }
+body .calc-biz-act .biz-close { background-image: linear-gradient(#fff, #fff) !important; color: #475569 !important; border: 1.5px solid #cbd5e1 !important; }
+body .calc-biz-state { color: #0369a1 !important; }
+body .bz-find { color: #0369a1 !important; border-color: #93c5fd !important; background-image: linear-gradient(#f0f9ff, #ffffff) !important; }
+body .bz-addr-state { color: #0369a1 !important; }
+
+/* ── ⑤ 빠른 선택(.pfq) — 무지개 분류색·분홍 → 스카이블루·화이트로 통일 ─── */
+body .pfq {
+  border: 1px solid #bae6fd !important;
+  background-color: #ffffff !important;
+  background-image: linear-gradient(#f8fbff, #ffffff) !important;
+}
+body .pfq .pfq-cap { color: #64748b !important; }
+body .pfq .pfq-clr { border-color: #bfdbfe !important; color: #0369a1 !important; background-image: linear-gradient(#ffffff, #ffffff) !important; }
+body .pfq .pfq-row + .pfq-row { border-top-color: #e0f2fe !important; }
+body .pfq .pfq-k { border-color: #7dd3fc !important; background-image: linear-gradient(#e0f2fe, #e0f2fe) !important; color: #075985 !important; }
+body .pfq .pfq-chip { border-color: #bae6fd !important; background-image: linear-gradient(#ffffff, #f8fbff) !important; color: #0c4a6e !important; }
+body .pfq .pfq-chip.on, body .pfq .pfq-chip[aria-pressed="true"] {
+  background-image: linear-gradient(#38bdf8, #0284c7) !important; border-color: transparent !important;
+  color: #ffffff !important; box-shadow: 0 1px 4px rgba(2, 132, 199, .28) !important;
+}
+body .pfq .pfq-row.more::after { background: linear-gradient(to right, rgba(248, 251, 255, 0), #f8fbff 65%) !important; }
+body .pfq .pfq-row.more::before { color: #0284c7 !important; text-shadow: #f8fbff 0 0 3px, #f8fbff 0 0 2px !important; }
+body .pfq .pfq-cat { border-color: #bfdbfe !important; color: #0b5570 !important; background: #ffffff !important; }
+body .pfq .pfq-cat.on { background-image: linear-gradient(#0ea5e9, #0369a1) !important; color: #ffffff !important; border-color: transparent !important; }
+body .pfq .pfq-more > summary { color: #0b5570 !important; }
+body .pfq .pfq-more .pfq-more-tx { color: #0369a1 !important; }
+body .pfq .pfq-more .pfq-more-arw { color: #64748b !important; }
+
+/* ── ⑥ 계산 결과 버튼(복사 · PNG · 공유 · 문자 · 메일 · 동의서) ─────────── */
+body .calc-btn.copy { background-image: linear-gradient(135deg, #0284c7, #0369a1) !important; color: #ffffff !important; }
+body .calc-btn.png { background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important; color: #ffffff !important; box-shadow: 0 4px 12px rgba(2, 132, 199, .24) !important; }
+body .calc-btn.share { background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 100%) !important; color: #062a44 !important; box-shadow: 0 4px 12px rgba(2, 132, 199, .18) !important; }
+body .calc-btn.sms, body .calc-btn.mail {
+  background-image: linear-gradient(#f0f9ff, #f0f9ff) !important; color: #0369a1 !important;
+  box-shadow: inset 0 0 0 1.5px #7dd3fc !important;
+}
+body .calc-btn.consent { border: 1.5px solid #7dd3fc !important; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important; color: #0369a1 !important; }
+body .calc-btn.img { background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important; color: #0369a1 !important; box-shadow: inset 0 0 0 1.5px #7dd3fc !important; }
+
+/* 홈택스 전자세금계산서 카드 */
+body .htx-card { border-color: #bae6fd !important; }
+body .htx-badge { background-image: linear-gradient(#e0f2fe, #e0f2fe) !important; color: #0369a1 !important; }
+body .htx-btn.copy { background-image: linear-gradient(135deg, #0284c7, #0369a1) !important; color: #fff !important; }
+body .htx-note { color: #0369a1 !important; }
+body .htx-hint { color: #475569 !important; }
+
+/* ── ⑦ 구난동의서 — 보라·분홍 → 스카이블루 ────────────────────────────── */
+body #consent-box h2 span { color: #0284c7 !important; }
+body #consent-box > p.sub { color: #475569 !important; }
+body .cs-lead {
+  border-color: #bae6fd !important;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important;
+  color: #0c4a6e !important;
+}
+body .cs-lead b { color: #0369a1 !important; }
+body .cs-pull button {
+  border-color: #bae6fd !important;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important;
+  color: #0369a1 !important;
+}
+body .cs-pull button.to-calc {
+  border-color: #7dd3fc !important;
+  background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%) !important;
+  color: #0369a1 !important;
+}
+body .rk-cn-ocrtools button {
+  border-color: #7dd3fc !important; background-image: linear-gradient(#f0f9ff, #ffffff) !important; color: #0369a1 !important;
+}
+body .rk-cn-ocrtools .rk-mc-btn {
+  border: 0 !important; background-image: linear-gradient(135deg, #38bdf8, #0284c7) !important; color: #fff !important;
+  box-shadow: 0 3px 9px rgba(2, 132, 199, .24) !important;
+}
+body .rk-cn-ocrstate { color: #0369a1 !important; }
+body .cs-biz { border: 1.5px dashed #7dd3fc !important; background-image: linear-gradient(#f8fbff, #ffffff) !important; }
+body .cs-biz-ttl { color: #0b3a53 !important; }
+body .cs-biz-ttl em { color: #0284c7 !important; }
+body .cs-biz-view { color: #33506d !important; }
+body .cs-biz-view .cs-biz-empty { color: #94a3b8 !important; }
+body .cs-biz-edit { border-color: #7dd3fc !important; background-image: linear-gradient(#e0f2fe, #f0f9ff) !important; color: #0369a1 !important; }
+body .cs-biz-act button.ok { border-color: #0284c7 !important; background: linear-gradient(135deg, #38bdf8, #0284c7) !important; color: #ffffff !important; }
+body .cs-biz-state { color: #0369a1 !important; }
+body .cs-fee-total span { color: #0369a1 !important; }
+body .cs-fee-total input {
+  border-color: #bfdbfe !important; background-image: linear-gradient(#ffffff, #ffffff) !important; color: #0b3a53 !important;
+}
+body .cs-loc-act button { border-color: #bae6fd !important; background-image: linear-gradient(#f0f9ff, #f0f9ff) !important; color: #0369a1 !important; }
+body .cs-agree {
+  border-color: #bae6fd !important;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important;
+}
+body .cs-agree .cs-agree-ttl, body .cs-agree b { color: #0369a1 !important; }
+body .cs-agree p { color: #0f2a43 !important; }
+body .cs-sign {
+  border-color: #7dd3fc !important;
+  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%) !important;
+}
+body .cs-sign.has { border-color: #0284c7 !important; }
+body .cs-sign .cs-sign-hint { color: #0369a1 !important; }
+body .cs-sign .cs-sign-sub { color: #64748b !important; }
+body .cs-rec {
+  border-color: #bae6fd !important;
+  background: linear-gradient(135deg, #f8fbff 0%, #f0f9ff 100%) !important;
+}
+body .cs-rec-ttl { color: #0369a1 !important; }
+body .cs-rec-btn {
+  border-color: transparent !important;
+  background: linear-gradient(135deg, #38bdf8, #0284c7) !important;
+  color: #ffffff !important; box-shadow: 0 4px 12px rgba(2, 132, 199, .22) !important;
+}
+body .cs-rec-btn.on { background: linear-gradient(135deg, #f87171 0%, #dc2626 100%) !important; }
+body .cs-rec-live, body .cs-rec-cap { color: #0369a1 !important; }
+body .cs-rec-live .dot { background-image: linear-gradient(#ef4444, #ef4444) !important; }
+body .cs-rec-acts .save { border-color: #7dd3fc !important; background: linear-gradient(135deg, #e0f2fe, #f0f9ff) !important; color: #0369a1 !important; }
+body .cs-rec-acts .share { border-color: #7dd3fc !important; background: linear-gradient(135deg, #f0f9ff, #e0f2fe) !important; color: #0369a1 !important; }
+body .cs-rec-acts .say { border-color: #bae6fd !important; background: linear-gradient(135deg, #f0f9ff, #e0f2fe) !important; color: #0369a1 !important; }
+body .cs-png {
+  border: 2px solid transparent !important;
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, .26) !important;
+}
+body .cs-status { color: #64748b !important; }
+body .cs-notice { color: #0c4a6e !important; }
+
+/* ── ⑧ 세금계산서 발행 도우미 (공급자 빨강 · 공급받는자 파랑은 표준 서식) ── */
+body .rkd-sheet .rkd-hd b { color: #0b3a53 !important; }
+body .rkd-sheet .rkd-hd span { color: #64748b !important; }
+body .rkd-intro { border-color: #bae6fd !important; background-image: linear-gradient(135deg, #f0f9ff, #e0f2fe) !important; }
+body .rkd-intro b { color: #0b3a53 !important; }
+body .rkd-intro span { color: #0369a1 !important; }
+body .rkd-btn.teal { background-image: linear-gradient(135deg, #38bdf8, #0284c7) !important; color: #fff !important; }
+body .rkd-btn.warn { background-image: linear-gradient(135deg, #38bdf8, #0369a1) !important; color: #fff !important; }
+body .rkd-btn.ghost { color: #0b3a53 !important; background-image: linear-gradient(#ffffff, #f0f9ff) !important; border: 1px solid #bae6fd !important; }
+body .rkd-note { color: #475569 !important; }
+body .rkd-note b { color: #0369a1 !important; }
+body .rkd-cert { border-color: #bae6fd !important; background-image: linear-gradient(135deg, #f8fbff, #f0f9ff) !important; }
+body .rkd-cert-hd { color: #0b3a53 !important; }
+body .rkd-cert-tx { color: #0369a1 !important; }
+body .rkd-cert-tx b { color: #0b3a53 !important; }
+body .rkd-cert-note { color: #0369a1 !important; }
+body .txf-party.sup .txf-rows > span, body .txf-party.sup .txf-r > span, body .txf-party .txf-r > span { color: #334155 !important; }
+body .txf-party.buy .txf-r > span { color: #334155 !important; }
+body .txf-party.deal .txf-r > span { color: #334155 !important; }
+body .txf-claim-btns button.on { border-color: #0284c7 !important; background-image: linear-gradient(#e0f2fe, #e0f2fe) !important; color: #0369a1 !important; }
+body .rkd-tbl-cp { border-color: #93c5fd !important; color: #0369a1 !important; background: #fff !important; }
+
+/* ── ⑨ 내 차 등록 · 업체·고객등록 (분홍·주황·보라·초록 → 스카이블루) ─── */
+body #customer-reg-sheet .rg-title, body #partner-reg-sheet .rg-title { color: #0b3a53 !important; }
+body .rg-ocr { border-color: #bae6fd !important; background: linear-gradient(150deg, #f8fbff 0%, #f0f9ff 60%, #ffffff 100%) !important; }
+body .rg-ocr-ttl { color: #0b3a53 !important; }
+body .rg-ocr-sub { color: #33506d !important; }
+body .rg-ocr-sub b { color: #0369a1 !important; }
+body .rg-ocr-btn {
+  border-color: #0284c7 !important;
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+  color: #ffffff !important; text-shadow: none !important; box-shadow: 0 4px 10px rgba(2, 132, 199, .22) !important;
+}
+body .rg-ocr-btn.gal {
+  border-color: #7dd3fc !important; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important;
+  color: #0369a1 !important; text-shadow: none !important; box-shadow: none !important;
+}
+body .rg-ocr-btn.mic {
+  border-color: #7dd3fc !important; background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%) !important;
+  color: #0369a1 !important; text-shadow: none !important; box-shadow: none !important;
+}
+body .rg-ocr-btn.rk-flash, body .rg-photo-btn.rk-flash { border-color: #0284c7 !important; }
+body .rg-ocr-prog { border-color: #bae6fd !important; }
+body .rg-ocr-bar i { background: linear-gradient(90deg, #38bdf8 0%, #0284c7 100%) !important; }
+body .rg-ocr-ptxt { color: #0369a1 !important; }
+body .rg-ocr-sum { border-color: #7dd3fc !important; background-image: linear-gradient(#f0f9ff, #f0f9ff) !important; }
+body .rg-ocr-sum .os-ttl, body .rg-ocr-sum .os-chip b, body .rg-ocr-sum .os-hint { color: #0369a1 !important; }
+body .rg-telbox {
+  border-color: #7dd3fc !important;
+  background-image: linear-gradient(#f0f9ff 0%, #ffffff 60%, #f8fbff 100%) !important;
+}
+body .rg-telbox-t { color: #0369a1 !important; }
+body .rg-telbox input { border-color: #7dd3fc !important; color: #0b3a53 !important; }
+body .rg-telbox input::placeholder { color: #94a3b8 !important; }
+body .rg-telbox input:focus { border-color: #0284c7 !important; box-shadow: 0 0 0 3px rgba(2, 132, 199, .16) !important; }
+body .rg-telbox-hint { color: #64748b !important; }
+body .rg-telbox-hint b { color: #0369a1 !important; }
+body .rg-req { background-image: linear-gradient(#38bdf8, #0284c7) !important; color: #ffffff !important; }
+body .rg-photo { border-color: #bae6fd !important; }
+body .rg-photo-ttl { color: #0b3a53 !important; }
+body .rg-photo-n { background-image: linear-gradient(#e0f2fe, #e0f2fe) !important; color: #0369a1 !important; }
+body .rg-photo-btn.gal { border-color: #bae6fd !important; background-image: linear-gradient(#f8fbff, #f8fbff) !important; color: #0369a1 !important; }
+body .cr4-slot.doc { border-color: #7dd3fc !important; background-image: linear-gradient(#f0f9ff, #e0f2fe) !important; color: #0369a1 !important; }
+body .cr4-slot.doc .c4-tx, body .cr4-slot.doc .c4-sub { color: #0369a1 !important; }
+body .rg-saved { border-color: #7dd3fc !important; background: linear-gradient(135deg, #f0f9ff 0%, #f8fbff 100%) !important; }
+body .rg-saved-ttl { color: #0369a1 !important; }
+body .rg-saved-body { color: #155e75 !important; }
+body .rg-saved-edit { border-color: #7dd3fc !important; color: #0369a1 !important; }
+body .rg-save {
+  border-color: #0284c7 !important;
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+  color: #ffffff !important; text-shadow: none !important;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, .24) !important;
+}
+body .rg-emg {
+  border-color: #bae6fd !important;
+  background: linear-gradient(150deg, #f8fbff 0%, #ffffff 70%) !important;
+}
+body .rg-emg-head { color: #0369a1 !important; }
+body .rg-emg-sub { color: #475569 !important; }
+body .rg-emg-sub b { color: #0284c7 !important; }
+body .rg-send {
+  border-color: #0284c7 !important;
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, .24) !important;
+}
+body .rg-emg .rk-sym, body .rg-emg button { border-color: #bae6fd !important; }
+body .rg-emg .rg-sym.on, body .rg-emg .rg-sym[aria-pressed="true"] { border-color: #0284c7 !important; background-image: linear-gradient(#e0f2fe, #f0f9ff) !important; color: #0b3a53 !important; }
+body .rktog-up { color: #0284c7 !important; }
+body .rg-mtoggle { border-color: #bae6fd !important; color: #0369a1 !important; }
+
+/* 업체·고객등록(.prt-card) — 갈색·주황 → 스카이블루 */
+body .prt-card .rg-saved { border-color: #7dd3fc !important; background: linear-gradient(135deg, #f0f9ff 0%, #f8fbff 100%) !important; }
+body .prt-card .rg-saved-ttl { color: #0369a1 !important; }
+body .prt-card .rg-saved-edit { border-color: #7dd3fc !important; color: #0369a1 !important; }
+body .prt-card .rg-saved-body { color: #155e75 !important; }
+body .prt-card .rg-f { color: #0369a1 !important; }
+body .prt-card .rg-f input { border-color: #bfdbfe !important; }
+body .prt-card .rg-f input:focus { border-color: #0284c7 !important; box-shadow: 0 0 0 3px rgba(2, 132, 199, .16) !important; }
+body .prt-card .rg-save {
+  border-color: #0284c7 !important;
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+  color: #ffffff !important; text-shadow: none !important;
+}
+body .prt-card .rg-ocr { border-color: #bae6fd !important; background: linear-gradient(150deg, #f8fbff 0%, #f0f9ff 58%, #ffffff 100%) !important; }
+body .prt-card .rg-ocr-ttl { color: #0b3a53 !important; }
+body .prt-card .rg-ocr-sub { color: #33506d !important; }
+body .prt-card .rg-ocr-sub b { color: #0369a1 !important; }
+body .prt-card .rg-ocr-btn {
+  border-color: #0284c7 !important; background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+  color: #ffffff !important; text-shadow: none !important;
+}
+body .prt-card .rg-ocr-btn.gal { border-color: #7dd3fc !important; background: linear-gradient(135deg, #f0f9ff, #e0f2fe) !important; color: #0369a1 !important; }
+body .prt-card .rg-ocr-btn.mic { border-color: #7dd3fc !important; background: linear-gradient(135deg, #e0f2fe, #f0f9ff) !important; color: #0369a1 !important; }
+body .prt-card .rg-photo { border-color: #bae6fd !important; }
+body .prt-card .rg-photo-ttl { color: #0b3a53 !important; }
+body .prt-card .rg-photo-n { background-image: linear-gradient(#e0f2fe, #e0f2fe) !important; color: #0369a1 !important; }
+body .prt-card .rg-photo-guide { border-color: #bae6fd !important; background-image: linear-gradient(#f8fbff, #f0f9ff) !important; color: #0369a1 !important; }
+body .prt-card .rg-photo-guide b { color: #0b3a53 !important; }
+body .prt-card .rg-photo-btn { border-color: #7dd3fc !important; background-image: linear-gradient(#f0f9ff, #f0f9ff) !important; color: #0369a1 !important; }
+body .prt-card .rg-photo-btn.gal { border-color: #bae6fd !important; background-image: linear-gradient(#f8fbff, #f8fbff) !important; color: #0369a1 !important; }
+body .prt-card .rg-photo-tip { color: #64748b !important; }
+body .prt-card .rg-mtoggle { border-color: #bae6fd !important; background-image: linear-gradient(#f8fbff, #f8fbff) !important; color: #0369a1 !important; }
+body .prt-card .rg-mtoggle .mt-arw { color: #7dd3fc !important; }
+body .prt-card .rg-mtoggle[aria-expanded="true"] { border-color: #7dd3fc !important; background-image: linear-gradient(#f0f9ff, #f0f9ff) !important; }
+body .prt-card .rg-ocr-ptxt { color: #0369a1 !important; }
+body .prt-card .rg-saved-photos img { border-color: #7dd3fc !important; }
+body .prt-card .rg-saved-notify { border-color: #7dd3fc !important; }
+
+/* ── ⑩ 만능카메라 버튼(문서 시트 본문 공통) ─────────────────────────── */
+body .rk-mc-btn {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important;
+  background-image: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+  border: 0 !important; color: #ffffff !important; font-family: inherit !important;
+  font-weight: 900 !important; letter-spacing: -.2px; cursor: pointer !important;
+  box-shadow: 0 3px 9px rgba(2, 132, 199, .24) !important; text-shadow: none !important;
+}
+body .rk-mc-btn svg, body .rk-mc-btn .rk-ico { width: 14px !important; height: 14px !important; margin: 0 !important; color: #ffffff !important; }
+body .rk-mc-btn:active { transform: translateY(1px); filter: brightness(.97); }
+
+/* 문서 시트 안내 문구 · 제목 글씨 크기 통일 */
+body .rk-sec .calc-hint { margin: 4px 0 !important; }
+body .rk-sec .calc-hint:first-child { margin-top: 2px !important; }
+
+/* ── ⑪ 접이식 줄 정리 — 한 줄 높이·간격을 아껴 초기 화면에 꼭 필요한 것만 ── */
+body details.rk-sec { margin: 4px 0 !important; }
+body details.rk-sec > summary { min-height: 40px !important; padding: 7px 10px !important; }
+body #fold-view .calc-form > details.rk-sec,
+body .calc-form > details.rk-sec,
+body .calc-form > .rk-sec {
+  grid-column: 1 / -1 !important; flex: 0 0 100% !important; width: 100% !important; max-width: 100% !important;
+}
+body #fold-view .calc-form > details.rk-sec .rf-ttl,
+body .calc-form > details.rk-sec .rf-ttl { font-size: 12px !important; }
+
+/* 구난동의서 — 도구 줄·서명 칸을 조금 더 아껴 서명·PNG 버튼이 첫 화면에 들어오게 */
+body #consent-box .rk-cn-ocrtools { gap: 5px !important; margin: 4px 0 2px !important; }
+body #consent-box .rk-cn-ocrtools button { min-height: 34px !important; padding: 6px 8px !important; font-size: 10.5px !important; }
+body #consent-box .cs-sign { padding: 8px 12px !important; margin: 4px 0 3px !important; }
+body #consent-box .cs-sign .cs-sign-hint { font-size: 13px !important; }
+body #consent-box .cs-sign .cs-sign-sub { font-size: 10px !important; }
+body #consent-box .cs-status { font-size: 9.5px !important; line-height: 1.4 !important; margin: 3px 0 0 !important; }
+body #consent-box h2 { margin: 2px 0 3px !important; font-size: 15px !important; }
+body #consent-box .cs-png { padding: 11px 12px !important; }
+body #consent-box .cs-pull { margin-bottom: 5px !important; }
+body #consent-box .cs-pull button { padding: 9px 8px !important; }
+
+/* 구난동의서 첫 화면 높이 다듬기 — 상단 바 제목과 겹치는 제목줄·정적 안내문은 접고, 도구 단추는 한 줄로 */
+body #fold-view #consent-box > h2 { display: none !important; }
+body #fold-view #consent-box > .cs-status { display: none !important; }
+body #consent-box .rk-cn-ocrtools { flex-wrap: nowrap !important; gap: 4px !important; }
+body #consent-box .rk-cn-ocrtools button { flex: 1 1 auto !important; padding: 6px 5px !important; font-size: 9.8px !important; letter-spacing: -.4px !important; white-space: nowrap !important; }
+body #consent-box .rk-cn-ocrtools .rk-mc-btn { flex: 0 0 auto !important; padding: 6px 8px !important; font-size: 10.5px !important; }
+body details.rk-sec { margin: 3px 0 !important; }
+body details.rk-sec > summary { min-height: 38px !important; padding: 6px 10px !important; }
+
+/* 견인거리 산정 · 사업자 정보 줄도 다른 한 줄 접이식 목록과 같은 높이로 */
+body .calc-biz > summary { min-height: 42px !important; padding: 8px 10px !important; font-size: 12.5px !important; gap: 3px 7px !important; }
+body .calc-biz .cb-ico { font-size: 15px !important; }
+body .calc-biz > summary .cb-note { padding: 3px 8px !important; font-size: 9.5px !important; }
+
+/* ── ⑫ 업체·고객등록(.prt-card) 남은 주황·갈색·노랑·초록 → 스카이블루 ── */
+body .prt-card .rg-x { background-image: linear-gradient(#e0f2fe, #e0f2fe) !important; color: #0369a1 !important; }
+body .prt-card .rg-qsave { border-color: #93c5fd !important; background-image: linear-gradient(#f0f9ff, #f0f9ff) !important; color: #0369a1 !important; }
+body .prt-card .rg-sticky-btn, body .rg-sticky-btn {
+  border-color: #0284c7 !important;
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+  color: #ffffff !important; text-shadow: none !important;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, .24) !important;
+}
+body .rg-hero-line { color: #0b3a53 !important; }
+body .rg-hero-badge { background-image: linear-gradient(#0284c7, #0369a1) !important; color: #ffffff !important; }
+body .rg-hero-sub { color: #0369a1 !important; }
+body .rg-hero-mini { border-top-color: #bae6fd !important; color: #33506d !important; }
+body .rg-hero-mini b { color: #0369a1 !important; }
+body .rg-hero-splittx { color: #33506d !important; }
+body .rg-hero-splittx b { color: #0b3a53 !important; }
+body .prt-benefit-hero {
+  border-color: #7dd3fc !important; color: #0369a1 !important;
+  background-image: linear-gradient(135deg, #f0f9ff, #e0f2fe) !important;
+}
+body .prt-benefit-hero .pbh-l, body .prt-benefit-hero .pbh-r { color: #0369a1 !important; }
+body .pbh-l, body .pbh-r { color: #0369a1 !important; }
+body .rg-vip { border-color: #bae6fd !important; background-image: linear-gradient(135deg, #f8fbff, #f0f9ff) !important; }
+body .rg-vip-head { color: #0b3a53 !important; }
+body .rg-vip-head span { color: #0284c7 !important; }
+body .rg-vip-btn.gold { border-color: #7dd3fc !important; background-image: linear-gradient(135deg, #f0f9ff, #e0f2fe) !important; color: #0b3a53 !important; }
+body .rg-vip-btn.gold i { color: #0369a1 !important; }
+body .rg-vip-btn.green { border-color: #bae6fd !important; background-image: linear-gradient(135deg, #f8fbff, #f0f9ff) !important; color: #0369a1 !important; }
+body .rg-vip-btn.green i { color: #0369a1 !important; }
+body .rg-vip-btn.green svg, body .rg-vip-btn.green use { color: #0369a1 !important; }
+body .rg-vip-state.gold, body .rg-vip-state.free { border-color: #bae6fd !important; background-image: linear-gradient(#f0f9ff, #f8fbff) !important; color: #0369a1 !important; }
+body .rg-vip-badge.pro { background-image: linear-gradient(135deg, #38bdf8, #0284c7) !important; }
+body .rg-vip-badge.free { background-image: linear-gradient(135deg, #7dd3fc, #0ea5e9) !important; }
+body .rg-fix.save { border-color: #0284c7 !important; background-image: linear-gradient(135deg, #38bdf8, #0284c7) !important; color: #ffffff !important; }
+body .rg-fix.del { border-color: #cbd5e1 !important; background-image: linear-gradient(#ffffff, #f8fafc) !important; color: #475569 !important; }
+body .rg-fix.edit { border-color: #7dd3fc !important; background-image: linear-gradient(#f0f9ff, #e0f2fe) !important; color: #0369a1 !important; }
+body .rg-bulk-toggle { border-color: #bae6fd !important; background: linear-gradient(135deg, #f8fbff 0%, #f0f9ff 100%) !important; color: #0369a1 !important; }
+body .rg-bulk-toggle.on { border-color: #7dd3fc !important; background-image: linear-gradient(#e0f2fe, #e0f2fe) !important; }
+body .rg-bulk-body { border-color: #bae6fd !important; background-image: linear-gradient(#f8fbff, #f8fbff) !important; }
+body .rg-bulk-sub { color: #33506d !important; }
+body .rg-bulk-sub b { color: #0369a1 !important; }
+body .rg-bulk-body textarea { border-color: #bfdbfe !important; color: #0b3a53 !important; }
+body .rg-bulk-go { border-color: #0284c7 !important; background: linear-gradient(135deg, #38bdf8, #0284c7) !important; color: #ffffff !important; }
+body .rg-bulk-clear { border-color: #bfdbfe !important; background-image: linear-gradient(#fff, #fff) !important; color: #0369a1 !important; }
+body .rg-kinds { border-color: #bae6fd !important; background: linear-gradient(150deg, #f8fbff 0%, #f0f9ff 100%) !important; }
+body .rg-kinds-head b { color: #0b3a53 !important; }
+body .rg-kinds-sub { color: #64748b !important; }
+body .rg-kind { border-color: #bfdbfe !important; background-image: linear-gradient(#ffffff, #ffffff) !important; color: #0c4a6e !important; }
+body .rg-kind.on { border-color: #0284c7 !important; background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important; color: #ffffff !important; box-shadow: 0 4px 10px rgba(2, 132, 199, .24) !important; }
+body .rg-kind.custom { border-color: #7dd3fc !important; background-image: linear-gradient(#f0f9ff, #f0f9ff) !important; color: #0369a1 !important; }
+body .rg-kindsearch input { border-color: #bfdbfe !important; background-color: #ffffff !important; color: #0b3a53 !important; }
+body .rg-kindsearch input::placeholder { color: #94a3b8 !important; }
+body .rg-kindsearch input:focus { border-color: #0284c7 !important; }
+body .rg-regs { border-color: #bae6fd !important; background: linear-gradient(135deg, #f8fbff 0%, #f0f9ff 100%) !important; }
+body .rg-regs-head { color: #0369a1 !important; }
+body .rg-regs-head svg, body .rg-regs-head use { color: #0369a1 !important; }
+body .rg-regs-n { background-image: linear-gradient(#e0f2fe, #e0f2fe) !important; color: #0369a1 !important; }
+body .rg-regs-item { color: #0c4a6e !important; }
+body .rg-regs-item .ri-kind { border-color: #bae6fd !important; color: #0369a1 !important; }
+body .rg-regs-item .ri-tel { color: #0369a1 !important; }
+body .rg-regs-item .ri-mou { border-color: #bfdbfe !important; }
+body .rg-regs-item .ri-mou.on { border-color: #0284c7 !important; background: linear-gradient(135deg, #38bdf8, #0284c7) !important; color: #ffffff !important; }
+body .rg-regs-tip { color: #64748b !important; }
+body .rg-regs-q input { border-color: #bfdbfe !important; color: #0b3a53 !important; }
+
+/* ── ⑬ 주변 업체·매장 검색(#shop-search-sheet) — 초록·주황 → 스카이블루 ── */
+body .shs-card { border-color: #bae6fd !important; }
+body .shs-card .rg-title { color: #0b3a53 !important; }
+body .shs-card .rg-x { background-image: linear-gradient(#e0f2fe, #e0f2fe) !important; color: #0369a1 !important; }
+body .shs-form input { border-color: #7dd3fc !important; color: #0b3a53 !important; }
+body .shs-form input::placeholder { color: #94a3b8 !important; }
+body .shs-form input:focus { outline: none !important; border-color: #0284c7 !important; box-shadow: 0 0 0 3px rgba(2, 132, 199, .16) !important; }
+body .shs-mic { border-color: #7dd3fc !important; background-image: linear-gradient(135deg, #e0f2fe, #f0f9ff) !important; color: #0369a1 !important; box-shadow: none !important; }
+body .shs-go { background-image: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important; color: #ffffff !important; }
+body .shs-tab.on { color: #0369a1 !important; }
+body .shs-chip { border-color: #bae6fd !important; color: #0c4a6e !important; }
+body .shs-chip.on { border-color: #0284c7 !important; background-image: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%) !important; color: #0b3a53 !important; }
+body .shs-chips-region .shs-chip.on { border-color: #0284c7 !important; background-image: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%) !important; color: #0b3a53 !important; }
+body .shs-item.mou { border-color: #7dd3fc !important; background-image: linear-gradient(160deg, #f0f9ff 0%, #ffffff 60%) !important; }
+body .shs-badge { background-color: #e0f2fe !important; background-image: linear-gradient(#e0f2fe, #e0f2fe) !important; color: #0369a1 !important; }
+body .shs-badge.mou { background-color: #e0f2fe !important; background-image: linear-gradient(#e0f2fe, #e0f2fe) !important; color: #0369a1 !important; }
+body .shs-acts a.rkp-tel { border-color: #7dd3fc !important; background-color: #f0f9ff !important; background-image: linear-gradient(#f0f9ff, #f0f9ff) !important; color: #0369a1 !important; }
+body .shs-call { border-color: #0284c7 !important; background-image: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important; color: #0369a1 !important; }
+body .shs-promo { border-color: #7dd3fc !important; }
+body .shs-mbtn.navermap, body .shs-mbtn.kakaomap { border-color: #bae6fd !important; color: #0369a1 !important; }
+body .shs-regbtn { border-color: #7dd3fc !important; background-image: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important; color: #0369a1 !important; }
+body .shs-regbtn svg, body .shs-regbtn use { color: #0369a1 !important; }
+body .rg-regs-head svg, body .rg-regs-head use { color: #0369a1 !important; }
+
+/* ── ⑭ 피드백·기록·기타 모달에 남은 주황·남보라 → 스카이블루 ─────────── */
+body .rg-hist-head b { color: #0369a1 !important; }
+body .rh-badge { background-image: linear-gradient(#e0f2fe, #e0f2fe) !important; color: #0369a1 !important; }
+body .rg-hist-empty { color: #64748b !important; }
+body .rg-hist-empty svg, body .rg-hist-empty use { color: #0369a1 !important; }
+body .fb-card .rg-title { color: #0b3a53 !important; }
+body .fb-card .rg-x { background-image: linear-gradient(#e0f2fe, #e0f2fe) !important; color: #0369a1 !important; }
+body .fb-card .rg-save { border-color: #0284c7 !important; background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important; color: #fff !important; box-shadow: 0 6px 16px rgba(2,132,199,.24) !important; }
+body .fb-card textarea { border-color: #bfdbfe !important; }
+body .fb-card textarea:focus { border-color: #0284c7 !important; box-shadow: 0 0 0 3px rgba(2,132,199,.16) !important; }
+body .fb-card .rg-sticky { border-top-color: #bae6fd !important; }
+body .rg-shop-ttl { color: #0369a1 !important; }
+body .rg-shop-url, body .rg-shop-wait { color: #33506d !important; }
+body .prt-benefit-row { border-color: #7dd3fc !important; background-image: linear-gradient(135deg, #f0f9ff, #e0f2fe) !important; color: #0369a1 !important; }
+body .fl-badge.mou { background-image: linear-gradient(#e0f2fe, #e0f2fe) !important; color: #0369a1 !important; }
+body .fl-board .bd-ttl { color: #0369a1 !important; }
+body .drv-docs summary { color: #0369a1 !important; }
+body .drv-docs .dd-n { background: #e0f2fe !important; color: #0369a1 !important; }
+body .dd-guide { color: #475569 !important; }
+body .nv-act.kakao { border-color: #7dd3fc !important; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important; color: #0369a1 !important; }
+body .bfg-tip { background-image: linear-gradient(#f0f9ff, #f0f9ff) !important; border-color: #bae6fd !important; color: #0369a1 !important; }
+body .bfg-call .bc-namehint .nh-note { background-color: #f0f9ff !important; color: #0369a1 !important; }
+body .pbf-con li b { color: #0369a1 !important; }
+
+/* 구난동의서 도구 줄 — 넓은 화면에선 한 줄, 좁은 화면에선 자연스럽게 두 줄(가로 넘침 0) */
+body #consent-box .rk-cn-ocrtools { flex-wrap: wrap !important; }
+body #consent-box .rk-cn-ocrtools button { flex: 0 0 auto !important; padding: 6px 5px !important; font-size: 9px !important; letter-spacing: -.5px !important; gap: 3px !important; }
+body #consent-box .rk-cn-ocrtools button svg, body #consent-box .rk-cn-ocrtools button .rk-ico { width: 12px !important; height: 12px !important; }
+body #consent-box .rk-cn-ocrtools .rk-mc-btn { padding: 6px 8px !important; font-size: 9.8px !important; }
+
+/* 하단 탭(내 차 등록 · 업체·고객 등록) — 초록·빨강 활성 탭도 스카이블루로 */
+body .cr-tab { border-color: #cbd5e1 !important; color: #475569 !important; }
+body .cr-tab.on, body .cr-tab.tip.on, body .cr-tab.hist.on {
+  border-color: #7dd3fc !important;
+  background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%) !important;
+  color: #0369a1 !important; box-shadow: inset 0 0 0 1px rgba(2, 132, 199, .16) !important;
+}
+body .prt-card .rg-grip { background-image: linear-gradient(#bae6fd, #bae6fd) !important; }
+body .rg-grip { background-image: linear-gradient(#bae6fd, #bae6fd) !important; }
+body .cs-notice { border-color: #bae6fd !important; color: #0b3a53 !important; }
+body .cs-notice b { color: #0284c7 !important; }
+
+/* 상단 머리줄 [손글씨] 버튼이 쓰던 오른쪽 여백 118px 회수(이제 버튼 없음) · 만능카메라 긴 제목 줄바꿈 정리 */
+body .rkd-hd b { padding-right: 0 !important; word-break: keep-all !important; }
+body #rkd-scan .rkd-hd b { font-size: 13.5px !important; line-height: 1.35 !important; letter-spacing: -.3px !important; }
+body #rkd-scan .rkd-hd span { line-height: 1.45 !important; }

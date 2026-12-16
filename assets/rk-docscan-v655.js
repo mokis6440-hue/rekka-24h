@@ -1,6 +1,8 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   v655 (사장님 지시) — 손글씨·문서 사진 한 장이면 그 문서 칸이 저절로 채워진다.
-     · [손글씨] 단추(카메라 용도 칩 · 문서 창 공통) → 사진 찍기/고르기
+   v655 (사장님 지시) — 사진 한 장이면 그 문서 칸이 저절로 채워진다.
+     · v674 — 이름을 [만능카메라]로 통일(스캔 창 제목: 만능카메라 — 사업자등록증·자동차등록증·손글씨·종이문서 자동입력).
+       말·글로 "손글씨"라고 해도 여전히 열린다.
+     · [만능카메라] 단추(카메라 용도 칩 · 문서 창 공통) → 사진 찍기/고르기
      · 레키 Worker /api/vision 으로 한국어 자필 손글씨를 「한 줄도 빠짐없이」 전사
      · 결과는 그 자리에서 고치고 [복사] · [표준요금표에 넣기] · [세금계산서에 넣기]
        · [내 차 등록에 넣기] · [명함에 넣기] 로 각 문서 칸에 바로 넣는다
@@ -36,10 +38,10 @@
     d.hidden = true;
     d.setAttribute('role', 'dialog');
     d.setAttribute('aria-modal', 'true');
-    d.setAttribute('aria-label', '손글씨·문서 사진 자동 입력');
+    d.setAttribute('aria-label', '만능카메라 — 사업자등록증·자동차등록증·손글씨·종이문서 자동입력');
     d.innerHTML = '<div class="rkd-card">'
-      + '<div class="rkd-hd"><b id="rkscan-ttl">손글씨·문서 사진 자동 입력</b>'
-      + '<span id="rkscan-sub">찍으면 레키가 글자를 그대로 옮겨 적고, 고른 문서 칸에 넣습니다</span>'
+      + '<div class="rkd-hd"><b id="rkscan-ttl">만능카메라</b>'
+      + '<span id="rkscan-sub">사업자등록증·자동차등록증·손글씨·종이문서를 찍으면 레키가 글자를 그대로 옮겨 적고, 고른 문서 칸에 넣습니다</span>'
       + '<button type="button" class="rkd-x" id="rkscan-x" aria-label="닫기">×</button></div>'
       + '<div class="rkd-body" id="rkscan-body">'
       + '<div class="rkscan-btns">'
@@ -104,9 +106,9 @@
     var d = shell();
     d.hidden = false;
     try { document.body.classList.add('rkd-open'); } catch (e) {}
-    $('rkscan-ttl').textContent = '손글씨·사진 자동 입력 — ' + KIND_NAME[S.kind];
+    $('rkscan-ttl').textContent = '만능카메라 — 사업자등록증·자동차등록증·손글씨·종이문서 자동입력';
     var bd = $('rkscan-body'); if (bd) bd.scrollTop = 0;
-    state(KIND_NAME[S.kind] + '에 넣을 사진을 찍거나 골라 주세요.');
+    state('[' + KIND_NAME[S.kind] + ']에 넣을 사진을 찍거나 골라 주세요 — 사업자등록증·자동차등록증·손글씨·종이문서 모두 됩니다.');
     return true;
   }
   function close() {
@@ -279,7 +281,8 @@
     b.type = 'button';
     b.className = 'cam-mode';
     b.id = 'cam-mode-hand';
-    b.innerHTML = '<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg> 손글씨';
+    b.innerHTML = '<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 만능카메라';
+    b.setAttribute('aria-label', '만능카메라 — 사업자등록증·자동차등록증·손글씨·종이문서 자동입력');
     b.addEventListener('click', function (ev) {
       if (ev && ev.preventDefault) ev.preventDefault();
       try { if (typeof window.rkCamClose === 'function') window.rkCamClose(); } catch (e) {}

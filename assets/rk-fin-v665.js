@@ -236,7 +236,7 @@
     car: '내 차 등록', check: '사고·출동 확인서', box: '내 서류 보관함'
   };
   var DV_DESC = {
-    tax: '공급자·공급받는자·품목·금액을 적고 [복사]로 홈택스에 붙여 넣으세요. 손글씨 사진도 됩니다.',
+    tax: '공급자·공급받는자·품목·금액을 적고 [복사]로 홈택스에 붙여 넣으세요. 만능카메라 사진도 됩니다.',
     card: '명함을 찍으면 이름·회사·전화·이메일을 읽어 연락처로 저장합니다.',
     all: '표준요금계산서·구난동의서·사고 확인서를 한 곳에서 만듭니다.',
     car: '자동차등록증 사진 한 장이면 차량 정보가 저절로 채워집니다.',
@@ -267,7 +267,7 @@
         + '</div>';
     }
     h += '<div class="vt-row">'
-      + '<button type="button" class="vt-btn" data-dvact="hand">손글씨</button>'
+      + '<button type="button" class="vt-btn rk-mc-btn" data-dvact="hand" aria-label="만능카메라 — 사업자등록증·자동차등록증·손글씨·종이문서 자동입력"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 만능카메라</button>'
       + '<button type="button" class="vt-btn teal" data-dvact="full">전체 화면 열기</button>'
       + '</div>'
       + '<p class="vt-note">이 칸은 4채널을 유지한 채 문서를 보여 줍니다. 크게 적으려면 [전체 화면 열기]를 누르세요.</p>'
@@ -346,51 +346,46 @@
   try { wrapDocOpeners(); } catch (eW) {}
   setInterval(function () { try { wrapDocOpeners(); } catch (e) {} }, 700);
 
-  /* ══ ④ 모든 문서 화면에 [손글씨] 공통 버튼 ═════════════════════════════ */
-  function hwBtn(kind, cls) {
+  /* ══ ④ 문서 시트 본문에 [만능카메라] 버튼 하나 (v674) ═════════════════════
+     · 상단 머리줄(.fv-bar · .rkd-hd · .rg-head)에는 넣지 않는다 — 상단 바는 [← 이전으로]·제목·[닫기]만.
+     · 각 문서 시트의 본문 액션 줄에 [만능카메라] 버튼을 하나 둔다(사진 한 장으로 자동입력).
+     · 말·글로 "손글씨"라고 해도 그대로 열린다. */
+  function mcBtn(kind, cls) {
     var b = document.createElement('button');
     b.type = 'button';
-    b.className = 'rk-hwbtn ' + (cls || '');
-    b.setAttribute('data-rk-hw', kind);
-    b.setAttribute('aria-label', '손글씨 사진 자동입력');
-    b.innerHTML = '<svg class="rk-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg><span>손글씨</span>';
+    b.className = 'rk-mc-btn ' + (cls || '');
+    b.setAttribute('data-rk-mc', kind);
+    b.setAttribute('aria-label', '만능카메라 — 사업자등록증·자동차등록증·손글씨·종이문서 자동입력');
+    b.innerHTML = '<svg class="rk-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg><span>만능카메라</span>';
     b.addEventListener('click', function (ev) {
       if (ev) { ev.preventDefault(); ev.stopPropagation(); }
       try { if (window.rkDocScan) window.rkDocScan(kind); } catch (e) {}
     });
     return b;
   }
+  function putMc(host, kind, cls, where) {
+    if (!host) return;
+    if (host.querySelector('.rk-mc-btn[data-rk-mc="' + kind + '"]')) return;
+    var b = mcBtn(kind, cls);
+    if (where === 'first' && host.firstChild) host.insertBefore(b, host.firstChild);
+    else host.appendChild(b);
+  }
   function injectHandsign() {
-    var targets = [
-      ['rkd-tax', '.rkd-hd', 'tax'],
-      ['rkd-card', '.rkd-hd', 'card'],
-      ['rkd-doc', '.rkd-hd', 'doc'],
-      ['customer-reg-sheet', '.rg-head', 'car'],
-      ['partner-reg-sheet', '.rg-head', 'car']
-    ];
-    for (var i = 0; i < targets.length; i++) {
-      var host = $(targets[i][0]);
-      if (!host) continue;
-      var head = host.querySelector(targets[i][1]);
-      if (!head || head.querySelector('.rk-hwbtn')) continue;
-      var x = head.querySelector('.rkd-x, .rg-x');
-      var b = hwBtn(targets[i][2]);
-      if (x && x.parentNode) x.parentNode.insertBefore(b, x); else head.appendChild(b);
-    }
-    /* 계산기·동의서 등 단독 창 (#fold-view) */
-    var fv = $('fold-view');
-    if (fv) {
-      var bar = fv.querySelector('.fv-bar');
-      if (bar && !bar.querySelector('.rk-hwbtn')) {
-        var b2 = hwBtn('calc', 'rk-hwbtn-fv');
-        var closeB = bar.querySelector('.fv-close');
-        if (closeB) bar.insertBefore(b2, closeB); else bar.appendChild(b2);
-      }
-      var kind = 'calc';
-      if ($('consent-box') && fv.contains($('consent-box'))) kind = 'consent';
-      var bb = bar ? bar.querySelector('.rk-hwbtn-fv') : null;
-      if (bb) bb.setAttribute('data-rk-hw', kind);
-    }
+    /* 세금계산서 발행 도우미 — 본문 첫 버튼 줄 맨 앞에 */
+    var taxRow = document.querySelector('#rkd-tax-body .rkd-btns');
+    if (taxRow) putMc(taxRow, 'tax', 'rkd-btn', 'first');
+    /* 명함 저장 — [명함 찍기]·[갤러리에서 고르기] 줄에 */
+    var cardRow = document.querySelector('#rkd-card-body .rkd-gal');
+    if (cardRow) putMc(cardRow, 'card', 'rkd-btn');
+    /* 만능 문서 만들기 — 첫 버튼 줄 맨 앞에 */
+    var docRow = document.querySelector('#rkd-doc-body .rkd-btns');
+    if (docRow) putMc(docRow, 'doc', 'rkd-btn', 'first');
+    /* 내 차 등록 — 등록증 사진 버튼 줄에 */
+    var crRow = document.querySelector('#customer-reg-sheet .rg-ocr-btns');
+    if (crRow) putMc(crRow, 'car', 'rg-ocr-btn');
+    /* 업체·고객등록 — 사진 버튼 줄에 */
+    var prRow = document.querySelector('#partner-reg-sheet .rg-ocr-btns');
+    if (prRow) putMc(prRow, 'note', 'rg-ocr-btn');
   }
   setInterval(function () { try { injectHandsign(); } catch (e) {} }, 600);
   try { injectHandsign(); } catch (eH0) {}
@@ -574,7 +569,7 @@
       else if (/동의서|군한|군환|구남/.test(s)) hk = 'consent';
       else if (/만능|문서/.test(s)) hk = 'doc';
       try { if (window.rkDocScan) window.rkDocScan(hk); } catch (e0) {}
-      reply('손글씨·문서 사진 자동 입력을 열었어요. 사진을 찍거나 고르시면 레키가 글자를 그대로 옮겨 적어 드려요.');
+      reply('만능카메라를 열었어요. 사업자등록증·자동차등록증·손글씨·종이문서를 찍거나 고르시면 레키가 글자를 그대로 옮겨 적어 드려요.');
       return true;
     }
 

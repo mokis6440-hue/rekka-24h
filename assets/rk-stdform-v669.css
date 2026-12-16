@@ -245,3 +245,22 @@
 /* 계산기·동의서 단독 창(#fold-view z=620) 안에서 연 미리보기·손글씨 창이 가리지 않게 */
 body #qimg-sheet.qimg-sheet[role="dialog"] { z-index: 2147482900 !important; }
 #rkd-scan { z-index: 2147482950 !important; }
+
+/* v674 — 견인운임 줄바꿈 정리: 닫는 괄호 )가 혼자 다음 줄에 남지 않게
+   · 차량중량 줄: [○ 피견인차 차량중량(공차상태) : ___ t] (공간이 모자라면 무게 묶음만 다음 줄로 통째로)
+   · 구간 줄: [(구간 : ___ )] — 여는 괄호·입력칸·닫는 괄호를 한 묶음(nowrap)으로 붙여 둔다 */
+.rk-sf-line.rk-sf-wline { align-items: center; row-gap: 0; }
+.rk-sf-line .sf-win { display: inline-flex; align-items: center; gap: 1px; flex: 0 0 auto; margin-left: 3px; white-space: nowrap; }
+.rk-sf-line .sf-win input.sf-win-in {
+  flex: 0 0 26px !important; width: 26px !important; min-width: 0 !important; max-width: 26px;
+  display: inline-block !important; padding: 0 1px !important; text-align: center;
+}
+.rk-sf-line .sf-win input.sf-win-in:focus { background: #e0f2fe; }
+.rk-sf-line.rk-sf-secline { flex-wrap: nowrap; align-items: center; margin-top: 2px; column-gap: 2px; }
+.rk-sf-line .sf-seclb { flex: 0 0 auto; white-space: nowrap; font-weight: 700; }
+.rk-sf-line .sf-secbox { flex: 1 1 auto; min-width: 0; display: flex; }
+.rk-sf-line .sf-secbox textarea { flex: 1 1 auto !important; min-width: 0 !important; width: 100% !important; }
+.rk-sf-line .sf-secrp { flex: 0 0 auto; }
+@media (max-width: 340px) {
+  .rk-sf-line .sf-win input.sf-win-in { flex-basis: 22px !important; width: 22px !important; max-width: 22px; }
+}
