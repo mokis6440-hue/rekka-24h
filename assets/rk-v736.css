@@ -216,6 +216,14 @@ body.rmm-rz-drag { overscroll-behavior: contain; }
 #rkmv-gB > i { background: rgba(37, 99, 235, .34) !important; box-shadow: 0 0 0 1px rgba(255, 255, 255, .55) !important; }
 #rkmv-gA > i { background: rgba(37, 99, 235, .34) !important; }
 
+/* 폰 폭(≤430px)에서는 머리줄 단추를 조금 줄여 「기상예보 · 자동배경」이 잘리지 않게 */
+@media (max-width: 430px) {
+  #rk-vs .vs-head #vs-meet-tx { display: none !important; }
+  #rk-vs .vs-head .vs-hbtn { width: 30px !important; height: 30px !important; min-width: 30px !important; padding: 0 !important; }
+  #rk-vs .vs-head .vs-wx-chip { max-width: 200px !important; }
+  #rk-vs .vs-head .vs-wx-tx { max-width: 142px !important; }
+}
+
 /* ── ⑥ 밤(야간) 모드 — 흐린 글씨·단추를 또렷하게 ───────────────────────── */
 #rk-vs[data-part="night"].rkmv-host { background-color: #0b1728 !important; }
 #rk-vs[data-part="night"].rkmv-host > .vs-head { background: rgba(9, 20, 35, .92) !important; }
