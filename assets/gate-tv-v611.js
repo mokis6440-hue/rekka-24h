@@ -49,10 +49,10 @@
      구버전(v14·v16b·v17·플레이스토어 v3~v5·히어로 v5·광고 v546·미니TV)은
      assets/admin-archive/ 로 옮겨 관리자(4984) 보관함에서만 본다. */
   var PROMO_DEFAULT = [
-    { src: 'assets/rekka-promo-allinone-v18-final.mp4', title: '렉카연대 올인원 홍보 v18 (대표 본편)' }
+    { src: 'assets/rekka-promo-allinone-v734-final.mp4', title: '렉카연대 올인원 홍보 v734 (대표 본편)' }
   ];
   /* 오늘 최종본만 대문에 올린다 — 보관함(assets/admin-archive/)·지난 판본은 순환에서 뺀다 */
-  var LIVE_OK = { 'assets/rekka-promo-allinone-v18-final.mp4': 1 };
+  var LIVE_OK = { 'assets/rekka-promo-allinone-v734-final.mp4': 1 };
   function promoLiveOK(src) {
     var s = String(src || '');
     if (!s) return false;

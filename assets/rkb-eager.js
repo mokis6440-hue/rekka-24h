@@ -779,7 +779,7 @@
       + '<div class="gt-scr" id="gt-scr">'
         /* v615 — 첫 화면이 까맣게 비어 보이지 않게: 홍보영상 대표 장면을 poster 로 먼저 깔고,
            영상 본문은 preload="metadata" 로 가볍게(첫 부팅을 늦추지 않는다) 시작한다. */
-        + '<video id="gt-vid" src="assets/rekka-promo-allinone-v18-final.mp4" '
+        + '<video id="gt-vid" src="assets/rekka-promo-allinone-v734-final.mp4" '
         + 'poster="assets/opt/rekka-promo-poster-v1-720.webp" muted loop playsinline preload="metadata" '
         + 'aria-label="렉카연대 최신 홍보영상 — 레키가 앱의 모든 기능을 소개합니다(무음 재생)"></video>'
         + '<span class="gt-scr-vig"></span>'
@@ -5434,10 +5434,10 @@
      구버전(v14·v16b·v17·플레이스토어 v3~v5·히어로 v5·광고 v546·미니TV)은
      assets/admin-archive/ 로 옮겨 관리자(4984) 보관함에서만 본다. */
   var PROMO_DEFAULT = [
-    { src: 'assets/rekka-promo-allinone-v18-final.mp4', title: '렉카연대 올인원 홍보 v18 (대표 본편)' }
+    { src: 'assets/rekka-promo-allinone-v734-final.mp4', title: '렉카연대 올인원 홍보 v734 (대표 본편)' }
   ];
   /* 오늘 최종본만 대문에 올린다 — 보관함(assets/admin-archive/)·지난 판본은 순환에서 뺀다 */
-  var LIVE_OK = { 'assets/rekka-promo-allinone-v18-final.mp4': 1 };
+  var LIVE_OK = { 'assets/rekka-promo-allinone-v734-final.mp4': 1 };
   function promoLiveOK(src) {
     var s = String(src || '');
     if (!s) return false;
@@ -7871,7 +7871,7 @@
     { k: 'reka', t: '렉카', q: '렉카 견인 현장' }
   ];
   /* 임베드가 막혔을 때 이어서 틀 대표 영상 — 앱 안에 있는 mp4(검은 화면 0건 보장) */
-  var LOCAL_FALLBACK = ['assets/rekka-promo-allinone-v18-final.mp4'];   /* v688 — 오늘 최종본만(지난 판본은 관리자 보관함) */
+  var LOCAL_FALLBACK = ['assets/rekka-promo-allinone-v734-final.mp4'];   /* v688 — 오늘 최종본만(지난 판본은 관리자 보관함) */
 
   var SVG = {
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.6 5 8 12l6.6 7"/></svg>',

@@ -5,8 +5,8 @@
  "note": "렉카연대 24시 앱 — 사장님(관리자 4984) 전용 이전 제작 영상·이미지 보관함. 일반 고객 화면·대문 TV·광고 기본영상은 이 경로를 쓰지 않는다(오늘 최종본만 노출). 보관함은 관리자 잠금(4984)을 푼 뒤 [이전 제작 보관함] 탭에서만 열린다.",
  "current": [
   {
-   "path": "assets/rekka-promo-allinone-v18-final.mp4",
-   "title": "올인원 홍보영상 v18 (오늘 최종본)"
+   "path": "assets/rekka-promo-allinone-v734-final.mp4",
+   "title": "올인원 홍보영상 v734 (오늘 최종본)"
   },
   {
    "path": "assets/rekka-pamphlet-v677-portrait.png",
@@ -43,7 +43,7 @@
    "w": 1280,
    "h": 720,
    "dur": 40.2,
-   "supersededBy": "assets/rekka-promo-allinone-v18-final.mp4"
+   "supersededBy": "assets/rekka-promo-allinone-v734-final.mp4"
   },
   {
    "id": "02",
@@ -60,7 +60,7 @@
    "w": 1280,
    "h": 720,
    "dur": 98.8,
-   "supersededBy": "assets/rekka-promo-allinone-v18-final.mp4"
+   "supersededBy": "assets/rekka-promo-allinone-v734-final.mp4"
   },
   {
    "id": "03",
@@ -77,7 +77,7 @@
    "w": 1280,
    "h": 720,
    "dur": 81.5,
-   "supersededBy": "assets/rekka-promo-allinone-v18-final.mp4"
+   "supersededBy": "assets/rekka-promo-allinone-v734-final.mp4"
   },
   {
    "id": "04",
@@ -94,7 +94,7 @@
    "w": 1920,
    "h": 1080,
    "dur": 59.6,
-   "supersededBy": "assets/rekka-promo-allinone-v18-final.mp4"
+   "supersededBy": "assets/rekka-promo-allinone-v734-final.mp4"
   },
   {
    "id": "05",
@@ -111,7 +111,7 @@
    "w": 1920,
    "h": 1080,
    "dur": 29.9,
-   "supersededBy": "assets/rekka-promo-allinone-v18-final.mp4"
+   "supersededBy": "assets/rekka-promo-allinone-v734-final.mp4"
   },
   {
    "id": "06",
@@ -128,7 +128,7 @@
    "w": 1280,
    "h": 720,
    "dur": 25.6,
-   "supersededBy": "assets/rekka-promo-allinone-v18-final.mp4"
+   "supersededBy": "assets/rekka-promo-allinone-v734-final.mp4"
   },
   {
    "id": "07",
@@ -145,7 +145,7 @@
    "w": 1280,
    "h": 720,
    "dur": 59.6,
-   "supersededBy": "assets/rekka-promo-allinone-v18-final.mp4"
+   "supersededBy": "assets/rekka-promo-allinone-v734-final.mp4"
   },
   {
    "id": "08",
@@ -162,7 +162,7 @@
    "w": 1280,
    "h": 720,
    "dur": 13.8,
-   "supersededBy": "assets/rekka-promo-allinone-v18-final.mp4"
+   "supersededBy": "assets/rekka-promo-allinone-v734-final.mp4"
   },
   {
    "id": "09",

@@ -14,7 +14,7 @@ var RK_AD_PRESETS = [
   ['assets/xcient-6-winter.mp4', ' 겨울 눈길'],
   ['assets/xcient-7-traffic.mp4', ' 정체 긴급출동'],
   ['assets/xcient-8-reverse.mp4', ' 현장 도착'],
-  ['assets/rekka-promo-allinone-v18-final.mp4', ' 올인원 홍보영상 v18 (오늘 최종본)']
+  ['assets/rekka-promo-allinone-v734-final.mp4', ' 올인원 홍보영상 v734 (오늘 최종본)']
 ];
 /* v688 — 구버전(플레이스토어 v3~v5 · 히어로 v5 · 블루 엑시언트)은 assets/admin-archive/ 로 옮겨
    관리자 [이전 제작 보관함]에서만 본다. 광고 기본영상 선택지에서는 뺐다. */
@@ -25,7 +25,7 @@ var RK_AD_BASES = [
   RK_AD_BASE,
   { id: 'base-ps5', base: 1, ord: 2, tag: '올인원 AI', short: '올인원 AI', pub: '2026-12-16', len: '1분 56초',
     name: '올인원 AI 레키 소개', kind: '앱 소개 · 1분 56초',
-    desc: '말로 다 하는 전국 대형렉카·긴급출동 올인원 AI 앱 "레키" — 16채널 4×4·유튜브·네이버 검색·견인·구난·크레인·표준요금계산서·구난동의서·실시간 통역·폰·PC 터치까지 한 편에 담았습니다.', tel: '1599-4984', video: 'rekka-promo-allinone-v18-final.mp4' },
+    desc: '말로 다 하는 전국 대형렉카·긴급출동 올인원 AI 앱 "레키" — 16채널 4×4·유튜브·네이버 검색·견인·구난·크레인·표준요금계산서·구난동의서·실시간 통역·폰·PC 터치까지 한 편에 담았습니다.', tel: '1599-4984', video: 'rekka-promo-allinone-v734-final.mp4' },
   { id: 'base-ad546', base: 1, ord: 3, tag: '광고제작', short: '가게광고', pub: '2026-12-13', len: '26초',
     name: '가게 광고 제작 안내', kind: '입점·광고 안내 · 26초',
     desc: '사진 3~4장이면 우리 가게 광고 — 영상 + 원터치 전화 + 홍보 페이지, 제작·등록 대행 안내입니다.', tel: '1599-4984', video: 'rekka-ad-promo-v546.mp4' },
@@ -33,14 +33,14 @@ var RK_AD_BASES = [
      정식 기본영상으로 되돌렸다. 관리자는 [ 광고]에서 다른 영상으로 바꿀 수 있다. */
   { id: 'base-4', base: 1, ord: 4, tag: '홍보 2편', short: '홍보 2편', pub: '2026-12-12', len: '26초',
     name: '긴급출동 홍보 2편', kind: '앱 소개 · 26초',
-    desc: '24시간 전국 긴급출동을 담은 플레이스토어 홍보영상 2편입니다. 관리자는 [ 광고]에서 다른 영상으로 바꿀 수 있습니다.', tel: '1599-4984', video: 'rekka-promo-allinone-v18-final.mp4' }
+    desc: '24시간 전국 긴급출동을 담은 플레이스토어 홍보영상 2편입니다. 관리자는 [ 광고]에서 다른 영상으로 바꿀 수 있습니다.', tel: '1599-4984', video: 'rekka-promo-allinone-v734-final.mp4' }
 ];
 var RK_AD_EXTRA_PROMOS = [
-  { file: 'rekka-promo-allinone-v18-final.mp4', name: '올인원 홍보영상 v18 (오늘 최종본)', len: '1분 56초', pub: '2026-12-16' }
+  { file: 'rekka-promo-allinone-v734-final.mp4', name: '올인원 홍보영상 v734 (최종본 · 3분 00초)', len: '3분 00초', pub: '2026-12-17' }
 ];
 var RK_PROMO_ADS = {};
-var RK_AD_BASE4_DEF = 'rekka-promo-allinone-v18-final.mp4';
-var RK_AD_BASE_DEF = ['', 'rekka-promo-allinone-v18-final.mp4', 'rekka-ad-promo-v546.mp4', RK_AD_BASE4_DEF];
+var RK_AD_BASE4_DEF = 'rekka-promo-allinone-v734-final.mp4';
+var RK_AD_BASE_DEF = ['', 'rekka-promo-allinone-v734-final.mp4', 'rekka-ad-promo-v546.mp4', RK_AD_BASE4_DEF];
 var RK_AD_BASE4_KEY = 'rk_ad_base4_v547';
 var RK_AD_SLOT_KEY = 'rk_ad_slots_v554';
 var RK_AD_ORDER_KEY = 'rk_ad_order_v554';
