@@ -1,0 +1,53 @@
+
+      <div class="dsp-card" role="document">
+        <div class="dsp-head">
+          <b id="dsp-title"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shield-lock"/></svg> 출동업체·회원 관제</b>
+          <span class="dsp-hs" id="dsp-hs">관리자 전용</span>
+          <button type="button" class="dsp-x" onclick="closeDispatchAdmin()" aria-label="관제 화면 닫기"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="dsp-body">
+          <div class="dsp-lock" id="dsp-lock">
+            <p><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shield-lock"/></svg> <b>전국 관제</b>입니다.<br>관리자 <b>PIN</b>을 넣으면 바로 열립니다. (이 폰에서는 기억됩니다)</p>
+            <div class="pin-row">
+              <input type="tel" inputmode="numeric" id="dsp-pin-inp" class="dsp-pin" maxlength="8" placeholder="••••" autocomplete="off" aria-label="관리자 PIN" enterkeyhint="go" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();dspUnlock();}">
+              <button type="button" class="eye-btn" id="dsp-eye" onclick="rkEyeToggle('dsp-pin-inp', this)" aria-label="관리자 PIN 가리기" aria-pressed="true" title="눌러서 입력한 PIN 가리기/보기"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg></button>
+            </div>
+            <button type="button" class="dsp-go" onclick="dspUnlock()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg> 관제 열기</button>
+            <div class="dsp-msg" id="dsp-lock-msg" aria-live="polite"></div>
+            <p style="font-size:11px;color:#64748b;font-weight:700;">처음 기본 PIN 은 대표님께 따로 안내드렸습니다. 잊으시면 이든에게 말씀해 주세요 — 바로 새 PIN 으로 잡아 드립니다.</p>
+          </div>
+          <div id="dsp-main" hidden>
+            <button type="button" class="rk-nc-open" onclick="rkNcOpen()" style="width:100%;margin:0 0 8px;padding:11px;border:0;border-radius:12px;background-image:linear-gradient(135deg,#0b3a7a,#0ea5e9);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;text-align:left;line-height:1.4;"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><use href="#i-radar"/></svg> 전국 레이더 관제 열기 — 미배정·폭주·원링크 3자 (PC·와이드TV 3분할)<span style="display:block;margin-top:3px;font-size:10.5px;font-weight:800;color:#bfe6ff;">폭주 모드 · 레키 30초 브리핑 · 기사 호출 · 반경 10→20km</span></button>
+            <div class="dsp-tot" id="dsp-tot"></div>
+            <!-- ══ v516 —  업종 대분류·소분류 칩 (지도 핀·17개 시·도·명단이 한꺼번에 걸러진다) ══ -->
+            <div class="dsp-sec"><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-tag"/></svg> 업종 대분류</b><span id="dsp-cat-sub">색 점 = 지도 핀 색</span></div>
+            <div class="dsp-cats" id="dsp-cats" role="group" aria-label="업종 대분류 — 누르면 그 아래 세부 업종이 열립니다"></div>
+            <div class="dsp-subs" id="dsp-subs" role="group" aria-label="업종 소분류 — 대분류를 먼저 누르세요" hidden></div>
+            <div class="dsp-sec"><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-map"/></svg> 전국 17개 시·도 회원 현황</b><span id="dsp-reg-sub">지역을 누르면 그 지역만</span></div>
+            <div class="dsp-regions" id="dsp-regions" role="group" aria-label="전국 17개 시·도별 출동회원 수"></div>
+            <div class="dsp-sec"><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 전국 관제 지도</b><span id="dsp-map-sub">수신 중  · 꺼둠  · 강제 중지 <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg></span></div>
+            <div class="dsp-mapbox" id="dsp-mapbox">
+              <div class="dsp-map" id="dsp-map"></div>
+              <button type="button" class="dsp-zoom" id="dsp-zoom" onclick="dspZoom()" aria-label="전국 관제 지도를 전체화면으로 크게 보기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 크게 보기</button>
+              <button type="button" class="dsp-fschip" id="dsp-fschip" onclick="dspZoom(false)" aria-label="지도 전체화면을 닫고 원래 관리자 화면으로 돌아가기"> 복원</button>
+              <div class="dsp-mapmsg" id="dsp-mapmsg">지도를 불러오는 중…</div>
+            </div>
+            <div class="dsp-legend" id="dsp-legend" aria-label="지도 범례 — 점 색은 업종, 테두리는 수신 상태"></div>
+            <div class="dsp-filters" role="group" aria-label="명단 필터">
+              <button type="button" class="dsp-fl on" data-f="all" onclick="dspFilter('all')">전체</button>
+              <button type="button" class="dsp-fl" data-f="on" onclick="dspFilter('on')">수신 중</button>
+              <button type="button" class="dsp-fl" data-f="off" onclick="dspFilter('off')">꺼둠</button>
+              <button type="button" class="dsp-fl" data-f="block" onclick="dspFilter('block')">강제 중지</button>
+            </div>
+            <button type="button" class="rg-mtoggle" id="dsp-list-tg" onclick="dspListToggle()" aria-expanded="true" aria-controls="dsp-list"><span class="mt-ico" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg></span><span class="mt-txt" id="dsp-list-tx">기사·출동업체 명단 접기</span><span class="mt-arw" aria-hidden="true">▼</span></button>
+            <div class="dsp-list" id="dsp-list"></div>
+            <div class="dsp-foot">
+              <button type="button" onclick="dspReload()"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>새로고침</button>
+              <button type="button" onclick="dspPinChange()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-key"/></svg> PIN 변경</button>
+              <button type="button" onclick="dspLogout()">나가기</button>
+            </div>
+            <p style="margin:9px 0 0;font-size:10.5px;line-height:1.5;color:#64748b;font-weight:700;">30초마다 자동으로 새로 고칩니다. <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg> 강제 끄기</b>는 서버에서 바로 적용되어 손님 검색·지도·레키 추천·관제 문자에서 즉시 빠집니다.</p>
+          </div>
+        </div>
+      </div>
+    

@@ -1,0 +1,30 @@
+
+  <div class="rg-card rad-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="rad-title"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;margin-right:5px;color:#0284c7;"><use href="#i-radio"/></svg>라디오 · 음악방송</h3>
+      <button type="button" class="rg-x" onclick="closeRadioSheet()" aria-label="라디오 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="rg-sub">앱 안에서 <b>바로 재생</b>되는 음악방송입니다. 음성 대화를 시작하면 라디오는 <b>저절로 잠시 멈춥니다.</b></p>
+    <div class="rad-now">
+      <div class="rn-top">
+        <span class="rn-ico" id="rad-ico" aria-hidden="true"><svg class="rk-ico" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-radio"/></svg></span>
+        <span class="rn-tx"><span class="rn-ttl" id="rad-ttl">방송을 골라 주세요</span><span class="rn-sub" id="rad-sub">아래 방송 중 하나를 누르면 바로 재생됩니다</span></span>
+        <span class="rad-vol"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg><button type="button" onclick="rkRadVolStep(-1)" aria-label="라디오 볼륨 줄이기">−</button><span class="rad-pct" id="rad-pct">55%</span><button type="button" onclick="rkRadVolStep(1)" aria-label="라디오 볼륨 키우기">+</button></span>
+      </div>
+      <div class="rn-ctl">
+        <button type="button" class="rn-btn" id="rad-play" onclick="rkRadToggle()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-play"/></svg><span id="rad-play-tx">재생</span></button>
+        <button type="button" class="rn-btn ghost" onclick="rkRadStop()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-stop"/></svg>정지</button>
+      </div>
+      <div class="rad-eq" id="rad-eq" aria-hidden="true">
+        <span class="rad-eq-bars" id="rad-eq-bars"></span>
+        <svg class="rad-eq-note n1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 17.5V6.2l10-2v9.6a3.2 3.2 0 1 1-1.8-2.9V7.4l-6.4 1.3v8.2A3.2 3.2 0 1 1 9 17.5Z"/></svg>
+        <svg class="rad-eq-note n2" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 17.5V6.2l10-2v9.6a3.2 3.2 0 1 1-1.8-2.9V7.4l-6.4 1.3v8.2A3.2 3.2 0 1 1 9 17.5Z"/></svg>
+      </div>
+    </div>
+    <div class="rad-list" id="rad-list"></div>
+    <p class="rad-sec"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg> 국내 라디오 공식 바로가기</p>
+    <div class="rad-kr" id="rad-kr"></div>
+    <p class="rad-note">· 앱 안 재생은 공개 인터넷 음악방송 4곳이며 모두 재생을 확인한 주소만 넣었습니다. 방송사 사정으로 잠시 끊길 수 있습니다.<br>· 국내 라디오는 [새 창에서 열기]로 한 번 확인한 뒤 공식 온에어·공식 사이트를 엽니다 — 앱과 재생은 그대로입니다.</p>
+    <audio id="rad-audio" preload="none" playsinline></audio>
+  </div>

@@ -1,0 +1,39 @@
+
+  <div class="rkacc-card" role="document">
+    <div class="rkacc-head">
+      <svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-contacts"/></svg>
+      <h3 id="rkacc-ttl">연락처 액세스 안내</h3>
+      <button type="button" class="rkacc-x" onclick="rkAccClose()" aria-label="연락처 액세스 안내 닫기"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="rkacc-lead" id="rkacc-lead">폰 연락처는 브라우저가 마음대로 읽을 수 없어 <b>저장된 연락처 0명</b>으로 보입니다. 아래 방법 중 하나면 됩니다.</p>
+    <!-- v549 — 사용자 지시(14:51): 한 번에 저장해야 불편하지 않다 → 전체 선택 → 완료를 맨 위에 강조 -->
+    <p class="rkacc-tip"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span>선택 창이 열리면 위쪽 <b>[전체 선택]</b> → <b>[완료]</b>만 누르면 고객님 연락처가 <b>한 번에 모두 저장</b>됩니다.</span></p>
+    <div class="rkacc-step">
+      <b><i>1</i>폰 연락처 선택해서 가져오기</b>
+      <p>안드로이드 크롬 주소록 선택 창에서 여러 명을 한 번에 고를 수 있습니다. <b>[전체 선택] → [완료]</b>면 전부 저장됩니다.</p>
+      <button type="button" class="rkacc-act" onclick="rkAccPick()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>폰 연락처 선택하기</button>
+    </div>
+    <div class="rkacc-step">
+      <b><i>2</i>연락처 파일(.vcf)로 한 번에</b>
+      <p>폰 연락처 앱 → 설정(또는 연락처 관리) → 내보내기(.vcf)로 파일을 만든 뒤 아래에서 고르세요.</p>
+      <button type="button" class="rkacc-act vb" onclick="rkVcfPick()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc-up"/></svg>.vcf 파일 올리기</button>
+    </div>
+    <div class="rkacc-step">
+      <b><i>3</i>자주 거는 번호 1건만 직접 추가</b>
+      <p>이름과 번호만 넣으면 그때부터 이름으로 바로 걸 수 있습니다.</p>
+      <div class="rkacc-add">
+        <input id="rkacc-name" type="text" maxlength="20" autocomplete="off" enterkeyhint="next" placeholder="이름 (예: 홍길동)" aria-label="연락처 이름">
+        <input id="rkacc-tel" type="tel" inputmode="tel" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="010-1234-5678" aria-label="연락처 전화번호">
+        <button type="button" class="rkacc-save" onclick="rkAccSave()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>저장</button>
+      </div>
+      <p class="rkacc-state" id="rkacc-state" role="status" aria-live="polite"></p>
+    </div>
+    <p class="rkacc-note"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg><span><b>한 번만 등록하면</b> 번호를 몰라도 “홍길동 전화”처럼 이름만 말해 바로 걸 수 있습니다.</span></p>
+    <div class="rkacc-path">
+      <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-key"/></svg>연락처 접근이 막혔을 때 확인 경로</b>
+      <div><i>크롬</i>우측 상단 ⋮ → 설정 → 사이트 설정 → 권한 → 연락처</div>
+      <div><i>폰</i>설정 → 앱 → Chrome → 권한 → 연락처 → 허용</div>
+    </div>
+    <p class="rkacc-safe"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>불러온 연락처는 이 폰에만 저장되고 서버로 보내지 않습니다.</p>
+    <button type="button" class="rkacc-close" onclick="rkAccClose()">닫기</button>
+  </div>

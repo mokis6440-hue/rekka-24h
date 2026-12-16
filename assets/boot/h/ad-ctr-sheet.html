@@ -1,0 +1,49 @@
+
+  <div class="rg-card ad-card ctr-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="adctr-title"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;margin-right:5px;color:#0284c7;"><use href="#i-clipboard"/></svg>광고 계약서</h3>
+      <button type="button" class="rg-x" onclick="adCtrClose()" aria-label="광고 계약서 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="rg-sub">값을 적으면 아래 <b>계약서 내용</b>이 바로 채워집니다. 인쇄 · 복사 · 공유할 수 있어요.</p>
+    <div class="ctr-form">
+      <label class="ctrf wide">광고주 상호<input id="ctr-name" type="text" maxlength="30" placeholder="예) ○○공업사"></label>
+      <div class="ctrf-row">
+        <label class="ctrf">대표자<input id="ctr-ceo" type="text" maxlength="20" placeholder="홍길동"></label>
+        <label class="ctrf">연락처<input id="ctr-tel" type="tel" maxlength="18" placeholder="010-0000-0000"></label>
+      </div>
+      <div class="ctrf-row">
+        <label class="ctrf">지역 시·도 (필수)<input id="ctr-sido" type="text" maxlength="16" placeholder="경기"></label>
+        <label class="ctrf">시·군·구 (필수)<input id="ctr-sigungu" type="text" maxlength="16" placeholder="시흥시"></label>
+      </div>
+      <div class="ctrf-row">
+        <label class="ctrf">읍·면·동 (선택)<input id="ctr-dong" type="text" maxlength="16" placeholder="목감동"></label>
+        <label class="ctrf">업종<input id="ctr-cat" type="text" maxlength="20" placeholder="정비·공업사"></label>
+      </div>
+      <div class="ctrf-row">
+        <label class="ctrf">노출 범위<select id="ctr-scope"><option value="district">시·군·구</option><option value="nationwide">전국</option><option value="radius">반경</option></select></label>
+        <label class="ctrf">반경<select id="ctr-radius"><option value="5">5km</option><option value="10" selected>10km</option><option value="20">20km</option><option value="30">30km</option></select></label>
+      </div>
+      <div class="ctrf-row">
+        <label class="ctrf">회차 시작<input id="ctr-round" type="text" maxlength="5" placeholder="13:00"></label>
+        <label class="ctrf">회차 길이<select id="ctr-roundmin"><option value="5">5분</option><option value="10" selected>10분</option><option value="15">15분</option><option value="30">30분</option></select></label>
+      </div>
+      <div class="ctr-warn" id="ctr-warn" role="status" aria-live="polite"></div>
+      <div class="ctrf-row">
+        <label class="ctrf">노출 시간대<select id="ctr-sched"><option value="all">24시간</option><option value="day">주간 06~18시</option><option value="night">야간 18~06시</option><option value="custom">직접 지정</option></select></label>
+        <label class="ctrf">월 광고료(원)<input id="ctr-fee" type="tel" maxlength="12" placeholder="300000"></label>
+      </div>
+      <div class="ctrf-row">
+        <label class="ctrf">계약 시작<input id="ctr-from" type="date"></label>
+        <label class="ctrf">계약 종료<input id="ctr-to" type="date"></label>
+      </div>
+      <label class="ctrf wide">전용 코드<input id="ctr-code" type="text" maxlength="12" placeholder="AD-1042"></label>
+    </div>
+    <div class="ctr-paper" id="ad-ctr-paper"></div>
+    <div class="ctr-acts">
+      <button type="button" class="ad-cta" onclick="adCtrPrint()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>인쇄 · PDF</button>
+      <button type="button" class="ad-cta ghost" onclick="adCtrCopy()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-save"/></svg>텍스트 복사</button>
+      <button type="button" class="ad-cta ghost" onclick="adCtrShare()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-locshare"/></svg>공유</button>
+      <button type="button" class="ad-cta ghost" onclick="adCtrClose()">닫기</button>
+    </div>
+  </div>

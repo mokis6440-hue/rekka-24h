@@ -1,0 +1,38 @@
+
+  <div class="rg-card shs-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="shs-title"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 업체·매장 검색</h3>
+      <button type="button" class="rg-x" onclick="closeShopSearch()" aria-label="업체·매장 검색 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="rg-sub">상호 · 업종 · 지역 무엇으로 찾아도 <b>전국에서 등록된 업체·매장</b>이 가장 먼저 나옵니다. 등록 매장에는 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-star"/></svg> 등록 매장</b> 배지와 <b><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 전화 연결</b> 버튼이 붙습니다.</p>
+    <form class="shs-form" role="search" onsubmit="return shsSubmit(event)">
+      <input id="shs-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="예) 분식, 김밥, 식당, 카페, 미용실, 약국, 세탁, 목감동, 렉카, 렌트카" aria-label="업체·매장 검색어" oninput="shsInput()">
+      <button type="submit" class="shs-go" aria-label="검색 실행"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></button>
+      <button type="button" class="shs-mic" onclick="return shsVoiceSearch()" aria-label="말로 업체·매장 찾기 — 음성으로 검색어 말하기"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg></button>
+    </form>
+    <div class="shs-tabs" role="tablist" aria-label="검색 탭">
+      <button type="button" class="shs-tab on" id="shs-tab-reg" role="tab" aria-selected="true" onclick="shsTab('reg')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-star"/></svg> 등록 업체</button>
+      <button type="button" class="shs-tab" id="shs-tab-map" role="tab" aria-selected="false" onclick="shsTab('map')"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-map"/></svg> 주변·지도</button>
+    </div>
+    <div id="shs-pane-reg">
+      <div class="shs-chips" id="shs-cats" role="group" aria-label="업종·분류 칩"></div>
+      <div class="shs-chips shs-chips-region" id="shs-regions" role="group" aria-label="지역 칩"></div>
+      <div class="rg-regs-head"><span aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-star"/></svg></span><b>등록 업체·매장</b><span class="rg-regs-n" id="shs-n">0곳</span></div>
+      <div class="shs-list" id="shs-list" aria-live="polite"></div>
+      <button type="button" class="shs-nearby" id="shs-nearbin" onclick="shsNearby()"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 내 주변에서 바로 찾기</button>
+      <p class="shs-tip">등록된 업체·매장은 <b>전국 공용 목록</b>이라 다른 폰에서 등록한 매장도 함께 나옵니다. 상호 · 업종 · 지역으로 먼저 보여 드리고, 그 아래 <svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-map"/></svg> 주변·지도 탭에서 네이버지도 · 카카오맵으로 더 넓게 찾으실 수 있어요.</p>
+    </div>
+    <div id="shs-pane-map" hidden>
+      <p class="shs-map-note">‘<b id="shs-map-q">내 주변</b>’ 주변 업체를 사진 카드로 먼저 보여 드리고, 아래 지도 · 검색으로 바로 찾으실 수 있어요.</p>
+      <div class="rkp-list" id="shs-places" aria-live="polite"></div>
+      <div class="shs-more">
+        <a class="shs-mbtn navermap" id="shs-l-navermap" href="https://map.naver.com/p/search/%EB%82%B4%20%EC%A3%BC%EB%B3%80" target="_blank" rel="noopener"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-map"/></svg> 네이버지도</a>
+        <a class="shs-mbtn kakaomap" id="shs-l-kakaomap" href="https://map.kakao.com/link/search/%EB%82%B4%20%EC%A3%BC%EB%B3%80" target="_blank" rel="noopener"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-map"/></svg> 카카오맵</a>
+        <a class="shs-mbtn naver" id="shs-l-naver" href="https://search.naver.com/search.naver?query=%EB%82%B4%20%EC%A3%BC%EB%B3%80" target="_blank" rel="noopener"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 네이버</a>
+        <a class="shs-mbtn google" id="shs-l-google" href="https://www.google.com/search?q=%EB%82%B4%20%EC%A3%BC%EB%B3%80" target="_blank" rel="noopener"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 구글</a>
+      </div>
+      <button type="button" class="shs-nearby" id="shs-nearbmap" onclick="shsNearby()"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 지금 내 주변에서 찾기 (앱 상담으로)</button>
+    </div>
+    <button type="button" class="shs-regbtn" onclick="shsGoReg()"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 우리 가게도 등록 — 사업자등록증 사진 한 장이면 1분</button>
+  </div>

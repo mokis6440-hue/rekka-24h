@@ -1,0 +1,33 @@
+
+  <div class="rg-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="vsh-title"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 정비·폐차·보험사로 내 정보 보내기</h3>
+      <button type="button" class="rg-x" onclick="closeVehShare()" aria-label="차량 정보 보내기 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="rg-sub">차량번호·차종·연락처·<b>자동차등록증</b>·<b>차량 4면 사진</b>·<b>현재 위치</b>가 한 세트로 묶여 카톡·문자·복사로 바로 전송됩니다. 사고·현장 사진은 아래에서 <b>바로 찍어 더할 수 있어요.</b></p>
+    <div class="vsh-sum" id="vsh-sum">불러오는 중…</div>
+    <div class="vsh-head"><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 등록된 차량 사진</b><span id="vsh-ph-n">0장</span></div>
+    <div class="vsh-photos" id="vsh-photos"></div>
+    <div class="vsh-head"><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 사고·현장 추가 사진</b><span id="vsh-extra-n">0/10</span></div>
+    <div class="vsh-extra" id="vsh-extra"></div>
+    <div class="vsh-row2">
+      <button type="button" onclick="vshExtraPick('cam')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 바로 촬영</button>
+      <button type="button" onclick="vshExtraPick('gal')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 갤러리에서</button>
+      <button type="button" onclick="vshExtraDelAll()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg> 비우기</button>
+    </div>
+    <input type="file" class="rg-file" id="vsh-cam" accept="image/*" capture="environment" onchange="vshExtraFile(this)" aria-label="사고·현장 사진 촬영">
+    <input type="file" class="rg-file" id="vsh-gal" accept="image/*" multiple onchange="vshExtraFile(this)" aria-label="사고·현장 사진 선택">
+    <div class="vsh-acts">
+      <button type="button" class="vsh-go" onclick="vshShare()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 카톡·문자로 사진까지 한 번에 보내기</button>
+      <div class="vsh-row2">
+        <button type="button" onclick="vshCopy()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg> 내용 복사</button>
+        <button type="button" onclick="vshSms()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 문자로 보내기</button>
+      </div>
+      <div class="vsh-row2">
+        <button type="button" onclick="vshSavePhotos()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-save"/></svg> 사진 저장</button>
+        <button type="button" onclick="vshRegCar()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg> 차량 정보 수정</button>
+      </div>
+    </div>
+    <p class="vsh-note" id="vsh-note"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg> 보내는 것은 이 화면에서 직접 공유·문자를 누를 때만 나갑니다. 사진은 이 폰에 있고 서버에 올라가지 않습니다(법인·물류 차량은 회사 공간 보관).</p>
+  </div>

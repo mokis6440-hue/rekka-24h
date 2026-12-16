@@ -1,0 +1,13 @@
+/* rkb-s88683 — index.html L88683 에서 첫 화면 밖 규칙만 (v621) */
+#rk-vs .vs-face .vs-scarf, #rk-vs .vs-face .vs-eye, #rk-vs .vs-face .vs-eye-wow, #rk-vs .vs-face .vs-breathe, #rk-vs .vs-face .vs-wave, #rk-vs .vs-face .vs-mouth, #rk-vs .vs-face .vs-hands, #rk-vs .vs-face .vs-hook { display: none !important; }
+#rk-vs .vs-hero-lit, #rk-vs .vs-hero-lamp, #rk-vs .vs-hero-beam, #rk-vs .vs-roof-cap, #rk-vs .vs-roof-splash { display: none !important; }
+#rk-vs .vs-hero-3d { position: absolute; inset: 0px; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; opacity: 0; transition: opacity 0.26s; pointer-events: none; z-index: 4; filter: drop-shadow(rgba(2, 40, 90, 0.16) 0px 6px 10px); will-change: opacity; }
+#rk-vs .vs-hero-3d.on { opacity: 1; }
+#rk-vs[data-part="night"] .vs-hero-3d { filter: drop-shadow(rgba(0, 0, 0, 0.5) 0px 6px 14px) drop-shadow(rgba(125, 211, 252, 0.22) 0px 0px 12px); }
+#rk-vs .vs-face.rk3d-on #vs-hero-img { visibility: hidden; }
+#rk-vs.rk3d .vs-face, #rk-vs.rk3d .vs-face .vs-hero-img { animation: auto ease 0s 1 normal none running none !important; }
+#rk-vs.rk3d.vs-rise .vs-hero-in { animation: 0.82s cubic-bezier(0.2, 0.85, 0.3, 1) 0s 1 normal both running vsHeroRise; }
+#rk-vs .vs-face { position: relative; }
+@media (prefers-reduced-motion: reduce) {
+  #rk-vs .vs-hero-3d { transition: none; }
+}

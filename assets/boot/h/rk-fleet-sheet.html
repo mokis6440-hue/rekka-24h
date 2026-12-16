@@ -1,0 +1,351 @@
+
+  <div class="rg-card fl-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="fl-title"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-fleet-map"/></svg>법인·물류 차량 관리</h3>
+      <button type="button" class="rg-x" onclick="closeFleet()" aria-label="법인·물류 차량 관리 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+    </div>
+
+    <!-- ① 회사 공간 열기 / 새 회사 만들기 -->
+    <div id="fl-login">
+      <p class="rg-sub">회사 코드와 PIN만 있으면 <b>어느 폰·PC에서든</b> 우리 회사 차량을 함께 보고 고칩니다. 다른 회사 코드로는 그 회사 차량이 보이지 않고, 회사마다 <b>수백 대도</b> 등록됩니다(인원·차량 제한 없음).</p>
+      <div class="fl-tabs">
+        <button type="button" class="fl-tab on" id="fl-tab-join" onclick="flTab('join')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>회사 공간 열기</button>
+        <button type="button" class="fl-tab" id="fl-tab-new" onclick="flTab('new')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>새 회사 만들기</button>
+      </div>
+
+      <div class="fl-pane" id="fl-pane-join">
+        <div class="fl-fields">
+          <label class="fl-f wide" for="fl-code">회사 코드<input id="fl-code" type="text" autocomplete="organization" maxlength="24" placeholder="예) HANJIN01" aria-label="회사 코드"><span class="fl-hint">회사에서 정한 코드 (영문·숫자 2~24자)</span></label>
+          <label class="fl-f" for="fl-pin">PIN 비밀번호<input id="fl-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="숫자 4~12자리" aria-label="회사 PIN 비밀번호"><span class="fl-hint">회사에서 정한 숫자</span></label>
+          <label class="fl-f" for="fl-pin2" hidden>확인<input id="fl-pin2" type="password" inputmode="numeric" maxlength="12" placeholder="한 번 더"></label>
+        </div>
+        <label class="fl-check"><input type="checkbox" id="fl-remember" checked> <span>이 폰에 회사 코드 저장 (다음에 바로 열기)</span></label>
+        <button type="button" class="fl-go" onclick="flJoin()"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>회사 공간 열기</button>
+        <!-- v535 — 회사 코드·PIN 없이 둘러보는 체험용 샘플(서버 호출 0건 · 저장 안 됨) -->
+        <button type="button" class="fl-demo" id="fl-demo-btn" onclick="flDemoOpen()"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>체험용 샘플 바로 보기</button>
+        <p class="fl-demo-note">회사 코드·PIN 없이 <b>가상 차량 3대</b>로 법인·물류 화면(차량 목록 · 출동 요청 · 위치 확인)을 바로 둘러보실 수 있습니다. <b>실제 회사 데이터와 분리</b>되고 아무것도 저장되지 않습니다.</p>
+        <span class="fl-state" id="fl-state" aria-live="polite"></span>
+      </div>
+
+      <div class="fl-pane" id="fl-pane-new" hidden>
+        <div class="fl-fields">
+          <label class="fl-f wide" for="fl-new-name">회사명<input id="fl-new-name" type="text" maxlength="40" placeholder="예) 한진물류" aria-label="회사명"></label>
+          <label class="fl-f" for="fl-new-code">회사 코드<input id="fl-new-code" type="text" maxlength="24" placeholder="예) HANJIN01" aria-label="새 회사 코드"><span class="fl-hint">직원에게 알려 줄 코드</span></label>
+          <label class="fl-f" for="fl-new-pin">PIN 비밀번호<input id="fl-new-pin" type="password" inputmode="numeric" maxlength="12" placeholder="숫자 4~12자리" aria-label="새 회사 PIN"></label>
+          <label class="fl-f" for="fl-new-pin2">PIN 확인<input id="fl-new-pin2" type="password" inputmode="numeric" maxlength="12" placeholder="한 번 더" aria-label="새 회사 PIN 확인"></label>
+        </div>
+        <button type="button" class="fl-go" onclick="flCreate()"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>새 회사 만들기 (무료)</button>
+        <span class="fl-state" id="fl-state-new" aria-live="polite"></span>
+      </div>
+
+      <p class="fl-note"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false" style="vertical-align:-1px"><use href="#i-lock"/></svg> PIN은 되돌릴 수 없는 해시로만 저장하고, 차량번호·운전자 이름·연락처는 <b>우리 회사 공간</b>에만 보관합니다. 고객 화면·외부에는 나가지 않습니다.</p>
+    </div>
+
+    <!-- ② 회사 공간 — 차량 목록 -->
+    <div id="fl-main" hidden>
+      <div class="fl-head">
+        <span class="fh-co"><b id="fl-co-name">회사</b><span id="fl-co-code">코드</span></span>
+        <button type="button" class="fl-mini" onclick="flRefresh(true)"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>새로고침</button>
+        <button type="button" class="fl-mini warn" onclick="flLogout()"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-exit"/></svg>나가기</button>
+      </div>
+      <!-- v535 — 체험용 샘플 모드 안내 배너 -->
+      <div class="fl-demo-banner" id="fl-demo-banner" hidden>
+        <b><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg> 샘플 체험 모드</b>
+        <span>실제 회사 데이터와 분리 · 저장 안 됨</span>
+        <button type="button" onclick="flDemoExit()">← 나가기</button>
+      </div>
+      <details class="fl-prof" id="fl-prof">
+        <summary><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-fleet-map"/></svg> 회사 정보 · 물류 차량 담당자</summary>
+        <div class="fl-fields">
+          <label class="fl-f wide" for="fl-co-nm">회사명<input id="fl-co-nm" type="text" maxlength="40" placeholder="예) 한진물류"></label>
+          <label class="fl-f" for="fl-co-mgr">담당자 이름<input id="fl-co-mgr" type="text" maxlength="20" placeholder="예) 홍길동"></label>
+          <label class="fl-f" for="fl-co-mgrp">담당자 연락처<input id="fl-co-mgrp" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000"></label>
+          <!-- v523 —  세금계산서 수신 이메일(법인·물류) -->
+          <label class="fl-f wide" for="fl-co-email"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg> 세금계산서 수신 이메일<input id="fl-co-email" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="예) billing@hanjin.co.kr"></label>
+        </div>
+        <button type="button" class="fl-go small" onclick="flSaveProfile()"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-save"/></svg> 회사 정보 저장</button>
+        <span class="fl-state" id="fl-prof-state" aria-live="polite"></span>
+        <!-- ══ v516 —  법인·물류 담당자 개별 위치공유 ON/OFF (20초마다 대표님 관제 지도로) ══ -->
+        <div class="fl-loc" id="fl-loc-box">
+          <div class="fl-loc-top">
+            <b><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false" style="color:#059669;vertical-align:-1px"><use href="#i-locshare"/></svg> 위치공유</b><span class="fl-loc-sub">법인·물류 담당자</span>
+            <button type="button" class="drv-sw" id="fl-loc-sw" onclick="flLocToggle()" aria-pressed="false" aria-label="법인·물류 담당자 위치공유 켜기·끄기">
+              <span class="drv-sw-tx drv-sw-off">OFF</span><span class="drv-sw-tx drv-sw-on">ON</span>
+            </button>
+          </div>
+          <div class="drv-state" id="fl-loc-state"><i aria-hidden="true"></i><span id="fl-loc-state-tx">위치공유 꺼둠 (미전송)</span></div>
+          <p class="drv-note">ON 이면 이 폰의 위치가 <b>20초마다</b> 대표님 <b><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-shield-lock"/></svg> 관제 지도</b>에 <b><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 법인·물류</b>로 뜼니다. OFF 면 즉시 멈춥니다.<br>일반 개인 고객은 여전히 관제에 나오지 않습니다.</p>
+          <div class="drv-lock" id="fl-loc-lock" hidden><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-stop"/></svg> 대표님이 관제에서 이 회사의 위치 수신을 강제 중지했습니다. 앱에서 켜도 전송되지 않습니다.</div>
+        </div>
+      </details>
+      <div class="fl-stats">
+        <div class="fl-stat"><b id="fl-stat-n">0대</b><span>등록 차량</span></div>
+        <div class="fl-stat"><b id="fl-stat-at">—</b><span>서버 저장 시각</span></div>
+      </div>
+      <div class="fl-search">
+        <span class="fs-ico" aria-hidden="true"><svg class="rk-ico" width="13" height="13" focusable="false"><use href="#i-search"/></svg></span>
+        <input id="fl-q" type="search" autocomplete="off" placeholder="뒷 4자리 · 차량번호 · 운전자 이름" aria-label="차량 검색 — 차량번호 뒷 4자리, 차량번호, 운전자 이름" oninput="flRender()">
+        <button type="button" class="fs-x" onclick="flQClear()" aria-label="검색 지우기"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="fl-acts">
+        <button type="button" class="fl-act" id="fl-bulk-btn" onclick="flBulkToggle()"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg>여러 대 한 번에 등록</button>
+        <button type="button" class="fl-act" id="fl-add-btn" onclick="flAddToggle()"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>한 대 추가</button>
+      </div>
+      <div class="fl-acts">
+        <button type="button" class="fl-act" id="fl-board-btn" onclick="flBoardToggle()"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-shield-map"/></svg>관리자 상황판 <span id="fl-board-badge" class="fl-badge" hidden>0</span></button>
+        <button type="button" class="fl-act" id="fl-map-btn" onclick="flMapOpen()"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-map"/></svg>소속 기사 관제 <span style="font-size:10px;opacity:.75;">위치</span></button>
+      </div>
+      <div class="fl-board" id="fl-board" hidden>
+        <div class="bd-ttl"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-shield-lock"/></svg> 관리자 상황판 <span id="fl-board-sum">출동 0건</span></div>
+        <span class="fp-sub">출동자 수락이 없거나 3분 넘게 지연된 건만 빨갛게 강조합니다. 나머지는 여기서 조용히 확인만 하세요.</span>
+        <div id="fl-board-list"></div>
+        <span class="fl-state" id="fl-board-state" aria-live="polite"></span>
+      </div>
+
+      <div class="fl-panel" id="fl-bulk" hidden>
+        <span class="fp-ttl"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg> 여러 대 한 번에 등록</span>
+        <span class="fp-sub">엑셀에서 복사해 붙여넣거나 CSV 파일을 고르세요. 한 줄에 한 대 — <b>차량번호, 차종/톤수, 운전자명, 연락처</b> 순서입니다. (머리글 줄이 있어도 됩니다)</span>
+        <textarea id="fl-bulk-text" rows="5" placeholder="00가0000, 5톤 메가트럭, 홍길동, 010-0000-0000&#10;서울01가1234, 11톤 카고, 홍길동, 010-0000-0000"></textarea>
+        <input type="file" class="fl-file" id="fl-bulk-file" accept=".csv,.txt,text/csv,text/plain" onchange="flBulkFile(this)" aria-label="CSV 파일 고르기">
+        <div class="fl-chiprow" style="margin-top:6px">
+          <button type="button" class="fl-chip on" id="fl-mode-merge" onclick="flMode('merge')">합치기 (권장)</button>
+          <button type="button" class="fl-chip" id="fl-mode-replace" onclick="flMode('replace')">전부 교체</button>
+        </div>
+        <div class="fl-row2">
+          <button type="button" class="fl-go small" onclick="flBulkRun(this)"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-download"/></svg> 일괄 등록</button>
+          <button type="button" class="fl-go small ghost" onclick="flBulkClear()">비우기</button>
+          <button type="button" class="fl-go small ghost" onclick="flTemplate()"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-download"/></svg> 양식 CSV</button>
+        </div>
+        <span class="fl-state" id="fl-bulk-state" aria-live="polite"></span>
+      </div>
+
+      <div class="fl-panel" id="fl-add" hidden>
+        <span class="fp-ttl"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg> 차량 한 대 추가</span>
+
+        <div class="fl-sec">
+          <b class="fsec-ttl"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 회사 정보 <span>회사 공간에 저장됩니다</span></b>
+          <div class="fl-fields">
+            <label class="fl-f wide" for="fl-add-co">회사명<input id="fl-add-co" type="text" readonly placeholder="회사 공간 이름"></label>
+            <label class="fl-f" for="fl-add-mgr">담당자 이름<input id="fl-add-mgr" type="text" maxlength="20" placeholder="예) 홍길동"></label>
+            <label class="fl-f" for="fl-add-mgrp">담당자 연락처<input id="fl-add-mgrp" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000"></label>
+          </div>
+        </div>
+
+        <div class="fl-sec">
+          <b class="fsec-ttl"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-person"/></svg> 실제 운전 기사 <span>현장에서 운전하는 분</span></b>
+          <div class="fl-fields">
+            <label class="fl-f" for="fl-add-driver">성함<input id="fl-add-driver" type="text" maxlength="20" placeholder="예) 홍길동"></label>
+            <label class="fl-f" for="fl-add-phone">연락처<input id="fl-add-phone" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000"></label>
+          </div>
+        </div>
+
+        <div class="fl-sec">
+          <b class="fsec-ttl"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 차량 <span>번호판이 잘 보이게</span></b>
+          <div class="fl-fields">
+            <label class="fl-f wide" for="fl-add-no">차량번호<input id="fl-add-no" type="text" maxlength="16" placeholder="예) 00가0000"></label>
+            <label class="fl-f" for="fl-add-model">차종 / 톤수<input id="fl-add-model" type="text" maxlength="40" placeholder="예) 5톤 메가트럭"></label>
+            <label class="fl-f" for="fl-add-memo">비고<input id="fl-add-memo" type="text" maxlength="80" placeholder="예) 윙바디 · 냉동"></label>
+          </div>
+        </div>
+
+        <div class="fl-sec">
+          <b class="fsec-ttl"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 자동차등록증 · 차량 사진 4면 <span id="fl-add-phn">0/5</span></b>
+          <span class="fp-sub" style="display:block;margin:-2px 0 5px;">정비·수리·<b>폐차</b>·보험 청구 때 그대로 쓰는 사진입니다. 전·후·좌·우 네 면을 차체가 다 보이게 찍어 주세요.</span>
+          <div class="fl-slots">
+            <div class="fl-slot">
+              <span class="fsl-ttl"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg> 자동차등록증</span>
+              <div class="fsl-img" id="fl-slot-doc"><span>사진 없음</span></div>
+              <div class="fsl-btns">
+                <button type="button" onclick="flPhotoPick('doc','cam')"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 찍기</button>
+                <button type="button" onclick="flPhotoPick('doc','gal')"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 앨범</button>
+              </div>
+            </div>
+            <div class="fl-slot">
+              <span class="fsl-ttl">전면 (번호판)</span>
+              <div class="fsl-img" id="fl-slot-front"><span>사진 없음</span></div>
+              <div class="fsl-btns">
+                <button type="button" onclick="flPhotoPick('front','cam')"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 찍기</button>
+                <button type="button" onclick="flPhotoPick('front','gal')"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 앨범</button>
+              </div>
+            </div>
+            <div class="fl-slot">
+              <span class="fsl-ttl">후면</span>
+              <div class="fsl-img" id="fl-slot-rear"><span>사진 없음</span></div>
+              <div class="fsl-btns">
+                <button type="button" onclick="flPhotoPick('rear','cam')"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 찍기</button>
+                <button type="button" onclick="flPhotoPick('rear','gal')"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 앨범</button>
+              </div>
+            </div>
+            <div class="fl-slot">
+              <span class="fsl-ttl">좌측면</span>
+              <div class="fsl-img" id="fl-slot-left"><span>사진 없음</span></div>
+              <div class="fsl-btns">
+                <button type="button" onclick="flPhotoPick('left','cam')"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 찍기</button>
+                <button type="button" onclick="flPhotoPick('left','gal')"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 앨범</button>
+              </div>
+            </div>
+            <div class="fl-slot">
+              <span class="fsl-ttl">우측면</span>
+              <div class="fsl-img" id="fl-slot-right"><span>사진 없음</span></div>
+              <div class="fsl-btns">
+                <button type="button" onclick="flPhotoPick('right','cam')"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 찍기</button>
+                <button type="button" onclick="flPhotoPick('right','gal')"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 앨범</button>
+              </div>
+            </div>
+          </div>
+          <div class="fl-ocrrow">
+            <button type="button" class="fl-go small ghost" onclick="flOcrPick('cam')"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 등록증·번호판으로 번호 자동 입력</button>
+            <button type="button" class="fl-go small ghost" onclick="flOcrPick('gal')"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 등록증 사진 고르기</button>
+          </div>
+          <div class="fl-ocrprog" id="fl-ocr-prog" hidden>
+            <div class="fl-ocrbar"><i id="fl-ocr-bar"></i></div>
+            <span id="fl-ocr-txt">번호판을 읽는 중…</span>
+          </div>
+        </div>
+
+        <button type="button" class="fl-go small" onclick="flAddSave()"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-save"/></svg> 차량 저장 (사진도 함께)</button>
+        <span class="fl-state" id="fl-add-state" aria-live="polite"></span>
+
+        <input type="file" id="fl-ph-doc-cam" accept="image/*" capture="environment" hidden onchange="flPhotoFile(this,'doc')" aria-label="자동차등록증 촬영">
+        <input type="file" id="fl-ph-doc-gal" accept="image/*" hidden onchange="flPhotoFile(this,'doc')" aria-label="자동차등록증 선택">
+        <input type="file" id="fl-ph-front-cam" accept="image/*" capture="environment" hidden onchange="flPhotoFile(this,'front')" aria-label="전면 사진 촬영">
+        <input type="file" id="fl-ph-front-gal" accept="image/*" hidden onchange="flPhotoFile(this,'front')" aria-label="전면 사진 선택">
+        <input type="file" id="fl-ph-rear-cam" accept="image/*" capture="environment" hidden onchange="flPhotoFile(this,'rear')" aria-label="후면 사진 촬영">
+        <input type="file" id="fl-ph-rear-gal" accept="image/*" hidden onchange="flPhotoFile(this,'rear')" aria-label="후면 사진 선택">
+        <input type="file" id="fl-ph-left-cam" accept="image/*" capture="environment" hidden onchange="flPhotoFile(this,'left')" aria-label="좌측면 사진 촬영">
+        <input type="file" id="fl-ph-left-gal" accept="image/*" hidden onchange="flPhotoFile(this,'left')" aria-label="좌측면 사진 선택">
+        <input type="file" id="fl-ph-right-cam" accept="image/*" capture="environment" hidden onchange="flPhotoFile(this,'right')" aria-label="우측면 사진 촬영">
+        <input type="file" id="fl-ph-right-gal" accept="image/*" hidden onchange="flPhotoFile(this,'right')" aria-label="우측면 사진 선택">
+        <input type="file" id="fl-ocr-cam" accept="image/*" capture="environment" hidden onchange="flOcrFile(this)" aria-label="등록증·번호판 사진 촬영">
+        <input type="file" id="fl-ocr-gal" accept="image/*" hidden onchange="flOcrFile(this)" aria-label="등록증 사진 선택">
+      </div>
+
+      <div class="fl-h"><b>차량 목록</b><span id="fl-count"></span></div>
+      <div class="fl-list" id="fl-list"></div>
+      <button type="button" class="fl-more" id="fl-more" onclick="flMore()" hidden>더 보기</button>
+      <span class="fl-state" id="fl-state2" aria-live="polite"></span>
+    </div>
+
+    <!-- ══ v517 —  소속 기사 다중 위치 관제 (회사 코드 전용 · 개인 고객 제외) ══ -->
+    <div id="fl-map" hidden>
+      <div class="fl-acts" style="margin-bottom:6px">
+        <button type="button" class="fl-act" onclick="flMapClose()">← 차량 목록</button>
+        <button type="button" class="fl-act" onclick="flMapRefresh(true)"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>위치 새로고침</button>
+      </div>
+      <div class="fl-h" style="margin:2px 0 4px"><b><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-dispatch"/></svg> 소속 기사 관제</b><span id="flm-upd">—</span></div>
+      <p class="rg-sub" style="margin:0 0 6px;">우리 회사 차량 <b>전부</b>의 위치를 한 화면에서 봅니다. 기사별 <b>위치공유 ON/OFF</b>와 고유 링크를 보내고, 사고 난 차는 <b>4단계 버튼</b>으로 바로 처리하세요. <b>일반 개인 고객은 나오지 않습니다.</b></p>
+      <div class="flm-sum" id="flm-sum"><i>불러오는 중…</i></div>
+      <div class="flm-map" id="flm-map"><div class="flm-mapmsg" id="flm-mapmsg">지도를 준비하고 있어요…</div></div>
+      <div class="fl-search" style="margin:0 0 6px">
+        <span class="fs-ico" aria-hidden="true"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></span>
+        <input id="flm-q" type="search" autocomplete="off" placeholder="차량번호 뒷자리 · 기사 이름" aria-label="관제 명단 검색" oninput="flMapRender()">
+      </div>
+      <div id="flm-incbox" hidden></div>
+      <div class="flm-list" id="flm-list"></div>
+      <button type="button" class="fl-more" id="flm-more" onclick="flMapMore()" hidden>더 보기</button>
+      <span class="fl-state" id="flm-state" aria-live="polite"></span>
+      <p class="rg-sub" style="margin:8px 0 0;font-size:11px;"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-dot-on"/></svg> 수신 중 · <svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-dot-off"/></svg> 꺼둠 · <svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> 20초마다 자동 새로고침. 위치는 기사 폰이 <b>링크에서 ON</b>일 때만 오고, 대표·관리자가 <b>OFF</b>로 끄면 즉시 멈춥니다.</p>
+    </div>
+
+    <!-- ③ 차량 선택 → 고장·출동 요청 -->
+    <div id="fl-veh" hidden>
+      <div class="fl-acts" style="margin-bottom:6px">
+        <button type="button" class="fl-act" onclick="flView('main')">← 차량 목록</button>
+        <button type="button" class="fl-act" onclick="flVehDelete(this)"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg> 이 차 삭제</button>
+      </div>
+      <div class="fl-veh-top">
+        <span class="fvt-no" id="fl-v-no">차량번호</span>
+        <span class="fvt-model" id="fl-v-model"></span>
+      </div>
+      <div class="fl-search" style="margin-bottom:6px">
+        <span class="fs-ico" aria-hidden="true"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-person"/></svg></span>
+        <input id="fl-v-driver" type="text" readonly aria-label="운전자·연락처">
+      </div>
+      <span class="fr-line" id="fl-v-mgr" style="display:block;margin:-2px 0 6px;font-size:10.5px;font-weight:800;color:#54718f"></span>
+      <div class="fl-photos" id="fl-v-photos"></div>
+      <button type="button" class="fl-go small ghost" id="fl-v-photo-btn" onclick="flVehPhotoEdit()" style="margin:2px 0 6px;"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 사진 4면·자동차등록증 추가/교체</button>
+      <div class="fl-slots" id="fl-v-photoedit" hidden></div>
+      <button type="button" class="rg-share-cta" id="fl-v-share" onclick="openFleetVehShare(flE('fl-v-no').textContent)"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 정비·폐차·보험사로 이 차 정보 보내기</button>
+      <div class="fl-h"><b>고장 내용</b><span>하나만 골라 주세요</span></div>
+      <div class="fl-chiprow" id="fl-svc"></div>
+      <div class="fl-h"><b>지금 있는 곳</b><span id="fl-geo-state"></span></div>
+      <div class="fl-fields">
+        <label class="fl-f wide" for="fl-loc"><input id="fl-loc" type="text" maxlength="120" placeholder="예) 경기 시흥시 목감동 123 · 고속도로 IC 이름"></label>
+      </div>
+      <div class="fl-row2">
+        <button type="button" class="fl-go small ghost" onclick="flGeo()"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 내 위치 넣기</button>
+        <button type="button" class="fl-go small ghost" onclick="flCallDesk()"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 상황실 1599-4984</button>
+      </div>
+      <div class="fl-h"><b>메모 (선택)</b><span>적재물·특이사항</span></div>
+      <div class="fl-fields">
+        <label class="fl-f wide" for="fl-memo"><textarea id="fl-memo" maxlength="200" placeholder="예) 3톤 적재 · 고속도로 갓길 · 시동 꺼짐"></textarea></label>
+      </div>
+      <button type="button" class="fl-go" onclick="flDispatch()"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg> 이 차로 출동 요청</button>
+      <span class="fl-state" id="fl-veh-state" aria-live="polite"></span>
+
+      <div class="fl-res" id="fl-res" hidden>
+        <div class="fr-ttl"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> 출동 요청이 접수됐습니다</div>
+        <span class="fr-id" id="fl-res-id"></span>
+        <span class="fr-line" id="fl-res-veh"></span>
+        <span class="fr-line" id="fl-res-partner"></span>
+        <span class="fr-line" id="fl-res-saved"></span>
+        <div class="fr-acts">
+          <a id="fl-res-tel" href="tel:15994984"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 1599-4984 전화 접수</a>
+          <button type="button" id="fl-res-sms" onclick="flSmsAsk()"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg> 문자 접수</button>
+          <button type="button" onclick="flResLoc()"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 실시간 출동 위치</button>
+        </div>
+        <div class="fr-acts">
+          <button type="button" onclick="flDoneOpen()"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> 현장 완료 등록 (사진·키로스)</button>
+        </div>
+
+        <!-- v80 — 3단계 반경 배차(15→25→35km) · 관리자 3분 텀 알림 -->
+        <div class="fl-stage" id="fl-stage">
+          <div class="st-top"><b><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 배차 진행</b><span class="st-now" id="fl-st-now">1단계 · 15km</span></div>
+          <div class="fl-steps" id="fl-steps">
+            <span class="fl-step on">1차<br>15km<br>0~3분</span>
+            <span class="fl-step">2차<br>25km<br>3~6분</span>
+            <span class="fl-step">3차<br>35km<br>6분~</span>
+          </div>
+          <span class="st-note" id="fl-st-note">반경 15km 안 출동기사님께 알림 — 3분 안에 수락이 없으면 25km로 넓힙니다.</span>
+          <span class="fl-alert ok" id="fl-alert">출동기사 수락을 기다리고 있어요. 수락되면 사장님 알림은 울리지 않습니다.</span>
+          <button type="button" class="fl-go small ghost" style="margin-top:6px" onclick="flStatusSms()"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg> 담당자님께 진행 상황 알림</button>
+        </div>
+        <div class="fl-notify">
+          <a id="fl-n-driver" href="#"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg> 기사님께 접수 문자</a>
+          <a id="fl-n-mgr" href="#"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg> 담당자님께 알림</a>
+          <button type="button" id="fl-n-accept" onclick="flAccept(this)"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> 출동기사 수락</button>
+          <button type="button" id="fl-n-admin" class="off" onclick="flAdminAlert(this)"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg> 사장님 알림</button>
+          <a id="fl-n-track" class="wide" href="#" target="_blank" rel="noopener"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 출동기사 실시간 이동 위치</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ④ 현장 완료 → 우리 Cloudflare 서버 자동 백업 -->
+    <div id="fl-done" hidden>
+      <div class="fl-acts" style="margin-bottom:6px">
+        <button type="button" class="fl-act" onclick="flView('veh')">← 출동 요청으로</button>
+      </div>
+      <div class="fl-veh-top"><span class="fvt-no" id="fl-d-no">차량번호</span><span class="fvt-model" id="fl-d-req"></span></div>
+      <div class="fl-h"><b>현장 사진</b><span id="fl-d-phn">0/3</span></div>
+      <div class="fl-photos" id="fl-d-photos"></div>
+      <div class="fl-row2">
+        <button type="button" class="fl-go small ghost" onclick="flDonePick('cam')"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 카메라로 촬영</button>
+        <button type="button" class="fl-go small ghost" onclick="flDonePick('gal')"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 갤러리에서</button>
+      </div>
+      <input type="file" class="fl-file" id="fl-d-cam" accept="image/*" capture="environment" hidden onchange="flDonePhoto(this)" aria-label="현장 사진 촬영">
+      <input type="file" class="fl-file" id="fl-d-gal" accept="image/*" multiple hidden onchange="flDonePhoto(this)" aria-label="현장 사진 선택">
+      <div class="fl-h"><b>작업 내용</b><span>하나만 골라 주세요</span></div>
+      <div class="fl-chiprow" id="fl-d-svc"></div>
+      <div class="fl-h"><b>열쇠(키로스) 확인</b><span>현장 확인 내용</span></div>
+      <div class="fl-chiprow" id="fl-d-keys"></div>
+      <div class="fl-fields">
+        <label class="fl-f" for="fl-d-model">차종<input id="fl-d-model" type="text" maxlength="40" placeholder="예) 5톤 메가트럭"></label>
+        <label class="fl-f" for="fl-d-driver">기사명<input id="fl-d-driver" type="text" maxlength="20" placeholder="현장 기사 이름"></label>
+        <label class="fl-f wide" for="fl-d-amount">금액 메모<input id="fl-d-amount" type="text" maxlength="200" placeholder="예) 타이어 1짝 교체 · 9만원 현장 결제"></label>
+      </div>
+      <button type="button" class="fl-go" onclick="flDoneSend()"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-cloud"/></svg> 서버에 자동 백업하며 완료 등록</button>
+      <span class="fl-state" id="fl-d-state" aria-live="polite"></span>
+      <p class="fl-note">사진·키로스·차종·금액 메모는 <b>우리 Cloudflare 서버의 회사 공간</b>에 자동 백업됩니다. 금액 메모는 회사 공간에만 저장되고 고객 화면·외부로는 나가지 않습니다.</p>
+    </div>
+  </div>

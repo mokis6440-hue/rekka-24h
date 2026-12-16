@@ -1,0 +1,80 @@
+/* rkb-s87578 — index.html L87578 에서 첫 화면 밖 규칙만 (v621) */
+#rk-vs .vs-vip-cust { flex: 0 0 auto; margin: 0px 0px 7px; }
+#rk-vs .vs-vip-cust[hidden] { display: none !important; }
+#rk-vs .vs-vip-cust .vp-stage { margin-top: 0px; }
+#rk-vs .vs-hook { position: absolute; inset: 0px; z-index: 4; display: none; pointer-events: none; background-size: 100% 100%; background-repeat: no-repeat; animation: 4.4s cubic-bezier(0.37, 0, 0.63, 1) 0s infinite normal none running rkHookIdle; will-change: transform; }
+#rk-vs .vs-face[data-face="greet"] .vs-hook { display: block; background-image: url("assets/rekki-hook-greet.png?v=600"); transform-origin: 87.7% 21.6%; }
+#rk-vs .vs-face[data-face="listen"] .vs-hook { display: block; background-image: url("assets/rekki-hook-listen.png?v=600"); transform-origin: 7.7% 32.7%; animation-name: rkHookListen; animation-duration: 3.8s; }
+#rk-vs .vs-face[data-face="talk"] .vs-hook { display: block; background-image: url("assets/rekki-hook-talk.png?v=600"); transform-origin: 94.3% 41.7%; animation-name: rkHookTalk; animation-duration: 0.92s; }
+@keyframes rkHookIdle { 
+  0%, 100% { transform: rotate(0deg); }
+  26% { transform: rotate(2.6deg); }
+  52% { transform: rotate(-2.1deg); }
+  78% { transform: rotate(1.2deg); }
+}
+@keyframes rkHookListen { 
+  0%, 100% { transform: rotate(0deg); }
+  32% { transform: rotate(-3.1deg); }
+  66% { transform: rotate(2.4deg); }
+}
+@keyframes rkHookTalk { 
+  0%, 100% { transform: rotate(0deg); }
+  24% { transform: rotate(3.4deg); }
+  48% { transform: rotate(-3deg); }
+  72% { transform: rotate(2deg); }
+}
+#rk-vs #vs-hero-in.mo-wiggle { animation: 1.5s cubic-bezier(0.37, 0, 0.63, 1) 0s 1 normal none running vsMoWiggle; }
+@keyframes vsMoWiggle { 
+  0%, 100% { transform: rotate(0deg) translateX(0px); }
+  14% { transform: rotate(2.2deg) translateX(2.4px); }
+  30% { transform: rotate(-2.6deg) translateX(-2.8px); }
+  46% { transform: rotate(2deg) translateX(2.2px); }
+  62% { transform: rotate(-1.6deg) translateX(-1.6px); }
+  80% { transform: rotate(0.9deg) translateX(0.9px); }
+}
+#rk-vs #vs-hero-in.mo-wiggle .vs-hook { animation: 1.5s cubic-bezier(0.37, 0, 0.63, 1) 0s 1 normal none running rkHookWiggle; }
+@keyframes rkHookWiggle { 
+  0%, 100% { transform: rotate(0deg); }
+  18% { transform: rotate(-5.2deg); }
+  38% { transform: rotate(5.6deg); }
+  58% { transform: rotate(-4.2deg); }
+  78% { transform: rotate(2.4deg); }
+}
+#rk-vs .vs-eye-wow { position: absolute; inset: 0px; z-index: 2; pointer-events: none; opacity: 0; background-size: 100% 100%; background-repeat: no-repeat; will-change: transform, opacity; }
+#rk-vs .vs-face[data-face="greet"] .vs-eye-wow { background-image: url("assets/rekki-state-greet.png?v=600"); }
+#rk-vs .vs-face[data-face="listen"] .vs-eye-wow { background-image: url("assets/rekki-state-listen.png?v=600"); }
+#rk-vs .vs-face[data-face="talk"] .vs-eye-wow { background-image: url("assets/rekki-state-speak.png?v=600"); }
+#rk-vs .vs-eye-wow.l { transform-origin: var(--elx, 39%) var(--ely, 37%); mask-image: radial-gradient(ellipse var(--erx, 5.2%) var(--ery, 5.4%) at var(--elx, 39%) var(--ely, 37%), #000 34%, rgba(0, 0, 0, .62) 58%, rgba(0, 0, 0, .22) 78%, rgba(0, 0, 0, 0) 100%); }
+#rk-vs .vs-eye-wow.r { transform-origin: var(--erx2x, 49%) var(--erx2y, 34%); mask-image: radial-gradient(ellipse var(--erx, 5.2%) var(--ery, 5.4%) at var(--erx2x, 49%) var(--erx2y, 34%), #000 34%, rgba(0, 0, 0, .62) 58%, rgba(0, 0, 0, .22) 78%, rgba(0, 0, 0, 0) 100%); }
+#rk-vs .vs-eye-wow.wow { animation: 1.05s cubic-bezier(0.37, 0, 0.63, 1) 0s 1 normal none running rkEyeWow; }
+@keyframes rkEyeWow { 
+  0% { opacity: 0; transform: scale(1); }
+  16% { opacity: 0.94; transform: scale(1.17, 1.2); }
+  46% { opacity: 0.94; transform: scale(1.2, 1.24); }
+  76% { opacity: 0.88; transform: scale(1.12, 1.15); }
+  100% { opacity: 0; transform: scale(1); }
+}
+#rk-vs .vs-breathe.smirk { animation: 1.65s cubic-bezier(0.37, 0, 0.63, 1) 0s 1 normal none running rkSmirk; }
+@keyframes rkSmirk { 
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  22% { transform: scale(1.03, 1.09) rotate(-2.6deg); }
+  44% { transform: scale(1.02, 1.14) rotate(-3.4deg); }
+  66% { transform: scale(1.01, 1.06) rotate(-1.6deg); }
+  84% { transform: scale(1, 1.02) rotate(-0.5deg); }
+}
+#rk-vs .vs-ans li, #rk-vs .vs-hi .vs-hi-sub, #rk-vs .vs-hi .vs-hi-chip, #rk-vs .vs-status, #rk-vs .vs-announce, .bub.ai.hello .hello-ttl, .bub.ai.hello .hello-main, .bub.ai.hello .hello-line, .bub.ai.hello .hello-mnu-ttl, .bub.ai.hello .hello-mnu-sub { font-family: "Gowun Dodum", Pretendard, "Noto Sans KR", "Malgun Gothic", -apple-system, system-ui, sans-serif; letter-spacing: 0.1px; word-break: keep-all; }
+#rk-vs .vs-ans li { line-height: 1.72; font-weight: 400; color: rgb(22, 50, 74); }
+#rk-vs .vs-ans li.ph { color: rgb(63, 111, 140); }
+#rk-vs .vs-hi .vs-hi-sub { font-weight: 400; }
+#rk-vs .vs-hi b { font-family: "Gowun Dodum", Pretendard, sans-serif; font-weight: 400; font-size: 12.5px; }
+#rk-vs .vs-hi .vs-hi-chip { font-weight: 400; background: rgb(255, 255, 255); }
+.bub.ai.hello .hello-ttl { font-weight: 400; letter-spacing: 0.2px; }
+.bub.ai.hello .hello-main { font-weight: 400; letter-spacing: 0.3px; }
+.bub.ai.hello .hello-line { font-weight: 400; letter-spacing: 0.2px; }
+.bub.ai.hello .hello-rekki-tx .hw-lekki { font-weight: 400; text-shadow: rgba(225, 29, 72, 0.34) 0px 0px 10px, rgba(225, 29, 72, 0.28) 0px 0px 2px; }
+.vp-stage-time { display: flex; align-items: center; gap: 5px; margin-top: 7px; }
+.vp-stage-time .vp-chip { font-size: 10px; }
+.vp-hist { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.vp-hist div { display: flex; justify-content: space-between; gap: 6px; padding: 6px 8px; border-radius: 9px; background: rgb(255, 255, 255); border: 1px solid rgb(226, 232, 240); font-size: 10.5px; font-weight: 800; color: rgb(51, 65, 85); }
+.vp-hist div b { color: rgb(15, 23, 42); }
+.vp-reg-hint { display: flex; gap: 6px; align-items: flex-start; margin-top: 6px; font-size: 10px; font-weight: 800; color: rgb(180, 83, 9); line-height: 1.55; word-break: keep-all; }

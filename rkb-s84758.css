@@ -1,0 +1,28 @@
+/* rkb-s84758 — index.html L84758 에서 첫 화면 밖 규칙만 (v621) */
+#rk-vs .vs-hero { position: relative; display: block; box-sizing: border-box; width: 100%; height: clamp(126px, 20vh, 168px); margin: 4px 0px 6px; padding: 0px; flex: 0 0 auto; }
+#rk-vs .vs-hero-lekki { position: absolute; left: 50%; bottom: 0px; height: 100%; display: block; flex: 0 0 auto; transform: translateX(-50%); }
+#rk-vs .vs-hero-in { position: relative; display: block; height: 100%; }
+#rk-vs .vs-hero-img { height: 100%; width: auto; max-width: none; }
+#rk-vs .vs-hero-q { right: -8px; left: auto; top: 0px; width: clamp(30px, 8.2vw, 38px); height: clamp(30px, 8.2vw, 38px); }
+#rk-vs .vs-hero-q svg { width: 64%; height: 64%; }
+#rk-vs .vs-modes { display: flex; justify-content: flex-end; width: 100%; align-self: flex-end; position: relative; right: auto; bottom: auto; margin: 0px 2px 6px 0px; max-width: 100%; z-index: 5; pointer-events: auto; }
+#rk-vs .vs-mid { margin: 0px 0px auto; }
+#rk-vs.vs-rise .vs-hero-in { animation: 0.82s cubic-bezier(0.2, 0.85, 0.3, 1) 0s 1 normal both running vsHeroRise, 4.6s ease-in-out 0.82s infinite normal none running vsHeroBreath; }
+@keyframes vsHeroRise { 
+  0% { transform: translate3d(0px, 64px, 0px) scale(0.55); opacity: 0; }
+  42% { opacity: 1; }
+  74% { transform: translate3d(0px, -8px, 0px) scale(1.04); }
+  100% { transform: translate3d(0px, 0px, 0px) scale(1); opacity: 1; }
+}
+@keyframes vsHeroBreath { 
+  0%, 100% { transform: translate3d(0px, 0px, 0px) scale(1); }
+  50% { transform: translate3d(0px, -5px, 0px) scale(1.014); }
+}
+@media (max-height: 740px) {
+  #rk-vs .vs-hero { height: clamp(104px, 17vh, 132px); margin: 2px 0px 4px; }
+  #rk-vs .vs-hero-q { width: 28px; height: 28px; right: -4px; }
+  #rk-vs .vs-modes { margin-bottom: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #rk-vs.vs-rise .vs-hero-in { animation: auto ease 0s 1 normal none running none !important; }
+}

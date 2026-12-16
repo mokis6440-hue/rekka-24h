@@ -1,0 +1,204 @@
+
+  <div class="rg-card cust-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="cr-title">고객용 · 내 차 등록</h3>
+      <button type="button" class="rg-qsave" id="cr-qsave-btn" onclick="custSave()" aria-label="내 차 정보 바로 등록·저장"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-save"/></svg> 저장</button>
+      <button type="button" class="rg-x" onclick="closeCustReg()" aria-label="내 차 등록 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="cr-tabs" role="tablist" style="grid-template-columns:repeat(3,1fr);">
+      <button type="button" class="cr-tab on" id="cr-tab-car" role="tab" aria-selected="true" onclick="crSwitchTab('car')"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 내 차 등록</button>
+      <button type="button" class="cr-tab tip" id="cr-tab-tip" role="tab" aria-selected="false" onclick="crSwitchTab('tip')"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg> 사고 목격 제보</button>
+      <button type="button" class="cr-tab hist" id="cr-tab-hist" role="tab" aria-selected="false" onclick="crSwitchTab('hist')"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg> 내 이용 기록</button>
+    </div>
+    <div class="cr-pane" id="cr-pane-car">
+    <p class="rg-sub">한 번 등록해 두면 다음부터 차량번호·연락처를 다시 적지 않고 <b>바로 출동 요청</b>만 누르면 됩니다. <b>등록증 사진 한 장</b>이면 자동으로 채워 드려요. <b>연락처(전화번호)는 필수</b>입니다. 입력한 정보는 <b>이 폰에만</b> 저장되고 서버로 보내지 않습니다.</p>
+
+    <div class="rg-saved" id="cr-saved" hidden>
+      <div class="rg-saved-top"><span class="rg-saved-ttl"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 내 차 등록됨</span><button type="button" class="rg-saved-edit" onclick="custEditScroll()"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg> 수정</button></div>
+      <div class="rg-saved-body" id="cr-saved-body"></div>
+    </div>
+
+    <!-- v71 —  등록증 사진 자동 입력 (웹앱: 무료 OCR Tesseract.js를 필요할 때만 불러온다) -->
+    <div class="rg-ocr" id="cr-ocr">
+      <div class="rg-ocr-top">
+        <span class="rg-ocr-ico" aria-hidden="true"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></span>
+        <div>
+          <div class="rg-ocr-ttl">등록증 사진 한 장이면 자동으로 채워 드려요</div>
+          <div class="rg-ocr-sub"><b>차량등록증</b>(또는 사업자등록증)을 준비해 주세요. <b>카메라로 바로 찍으시거나, 갤러리(앨범)에서 등록증 사진을 선택</b>해 주세요. 차량번호·차명·소유자·연식이 자동으로 들어갑니다.</div>
+        </div>
+      </div>
+      <div class="rg-ocr-btns rg-cust-btns">
+        <button type="button" class="rg-ocr-btn" id="cr-ocr-cambtn" onclick="rkOcrPick('cust','cam')"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 카메라로 촬영</button>
+        <button type="button" class="rg-ocr-btn gal" id="cr-ocr-galbtn" onclick="rkOcrPick('cust','gal')"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 갤러리에서 찾기</button>
+        <button type="button" class="rg-ocr-btn mic" id="cr-ocr-micbtn" onclick="custVoiceOpen()" aria-label="음성으로 내 차 정보 말해서 채우기"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 음성</button>
+      </div>
+      <input type="file" class="rg-file" id="cr-ocr-cam" accept="image/*" capture="environment" onchange="rkOcrFile(this,'cust')" aria-label="등록증 카메라 촬영">
+      <input type="file" class="rg-file" id="cr-ocr-gal" accept="image/*" onchange="rkOcrFile(this,'cust')" aria-label="갤러리에서 등록증 사진 선택">
+      <div class="rg-ocr-prog" id="cr-ocr-prog" hidden>
+        <div class="rg-ocr-bar"><i id="cr-ocr-bar"></i></div>
+        <div class="rg-ocr-ptxt" id="cr-ocr-txt">등록증 읽는 중… 0%</div>
+      </div>
+      <div class="rg-ocr-sum" id="cr-ocr-sum" hidden></div>
+    </div>
+
+    <!-- ══ v491 —  연락처(전화번호 필수) — 등록증 인식 결과 바로 아래, 항상 보임 ══ -->
+    <div class="rg-telbox rg-telbox-cust" id="cr-telbox">
+      <label class="rg-telbox-l" for="cr-tel-quick"><span class="rg-telbox-t"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 연락처(전화번호) <span class="rg-req">필수</span></span>
+        <input id="cr-tel-quick" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="010-0000-0000" aria-required="true" oninput="custTelLink('quick')">
+      </label>
+      <span class="rg-telbox-hint">고객 전화번호는 <b>필수</b>입니다 · 사진으로 자동 입력되고, 여기 적으면 아래 수동 입력칸에도 같이 들어갑니다.</span>
+    </div>
+
+    <!-- ══ v517 —  차량 실사 사진 4면(전·후·좌·우) + 자동차등록증 기본 등록 ══ -->
+    <div class="rg-photo" id="cr-photo">
+      <div class="rg-photo-head">
+        <span class="rg-photo-ttl"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 차량 사진 4면 · 자동차등록증</span>
+        <span class="rg-photo-n" id="cr-photo-n">0/5</span>
+        <span class="rg-photo-sub">전·후·좌·우 + 등록증</span>
+      </div>
+      <p class="rg-photo-guide">정비·수리·<b>폐차</b>·보험 청구 때 <b>그대로 쓰는 사진</b>입니다. 네 면을 찍어 두시면 견적이 빨라져요.</p>
+      <div class="cr4-grid" id="cr-photo-grid"></div>
+      <div class="rg-photo-btns">
+        <button type="button" class="rg-photo-btn" id="cr-photo-cambtn" onclick="rkPhotoPick('cust','cam')"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 카메라로 촬영</button>
+        <button type="button" class="rg-photo-btn gal" id="cr-photo-galbtn" onclick="rkPhotoPick('cust','gal')"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 갤러리에서 찾기</button>
+      </div>
+      <input type="file" class="rg-file" id="cr-photo-cam" accept="image/*" capture="environment" onchange="rkCarPhotoFile(this,'cam')" aria-label="차량 사진 카메라 촬영">
+      <input type="file" class="rg-file" id="cr-photo-gal" accept="image/*" multiple onchange="rkCarPhotoFile(this,'gal')" aria-label="갤러리에서 차량 사진 선택">
+      <p class="cr4-note"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg> <b>자동차등록증</b>을 찍으면 차량번호·차종이 자동으로 채워지고, 그 사진도 함께 보관됩니다.<br>사진은 이 폰에만 저장되고(긴 변 640px 압축) 서버로 보내지 않습니다. <b><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 정비·폐차·보험사로 내 정보 보내기</b> 때만 한 세트로 묶여 전송됩니다.</p>
+    </div>
+
+    <!-- v71(#30161 · #30166) — 처음에는 입력칸을 접어 두고, 필요할 때  수동으로 입력하기로 편다 -->
+    <button type="button" class="rg-mtoggle" id="cr-mtoggle" onclick="rkManualToggle('cust')" aria-expanded="false" aria-controls="cr-mpanel">
+      <span class="mt-ico" aria-hidden="true"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg></span><span class="mt-txt">수동으로 입력하기</span><span class="mt-arw" aria-hidden="true">▼</span>
+    </button>
+    <div class="rg-mpanel" id="cr-mpanel" hidden>
+
+    <div class="calc-voice" id="cr-voice">
+      <button type="button" class="cv-btn" id="cr-btn" onclick="custVoiceStart()" aria-label="음성으로 내 차 정보 입력·등록 — 성함·연락처·차량번호·차종·운행지역과 이상 증상, 끝에 '저장'까지 한 번에"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 음성으로 내 차 정보 입력·등록</button>
+      <div class="cv-live" id="cr-live" aria-live="polite"></div>
+      <p class="cv-hint">예) “고객 홍길동 010-0000-0000 12가3456 5톤 메가트럭 운행지역 안산 타이어 펑크”<br>“차량번호 34나5678로 수정”처럼 말하면 그 항목만 정정합니다.</p>
+      <div class="cv-manual" id="cr-manual" hidden>
+        <textarea id="cr-text" rows="2" placeholder="음성 대신 여기에 붙여넣거나 적어 주세요. 예) 고객 홍길동 010-0000-0000 12가3456 5톤 메가트럭"></textarea>
+        <button type="button" class="cv-apply" onclick="custVoiceApplyManual()">이 내용으로 내 차 정보 채우기</button>
+      </div>
+      <div class="cvbanner" id="cr-banner" hidden role="status" aria-live="polite">
+        <button type="button" class="cvb-x" onclick="custVoiceBannerClose()" aria-label="안내 닫기"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
+        <b class="cvb-ttl" id="crb-ttl"></b>
+        <span class="cvb-line" id="crb-filled"></span>
+        <span class="cvb-line" id="crb-missing"></span>
+      </div>
+    </div>
+
+    <div class="rg-fields">
+      <label class="rg-f" for="cr-name">고객 성함<input id="cr-name" type="text" autocomplete="name" maxlength="20" placeholder="예) 홍길동"></label>
+        <label class="rg-f" for="cr-tel"><span>연락처 <span class="rg-req">필수</span></span><input id="cr-tel" type="tel" inputmode="tel" autocomplete="tel" required aria-required="true" maxlength="20" placeholder="010-0000-0000 (필수)" oninput="custTelLink('manual')"></label>
+      <label class="rg-f" for="cr-car">차량번호<input id="cr-car" type="text" autocomplete="off" maxlength="16" placeholder="예) 12가3456"></label>
+      <label class="rg-f" for="cr-area">주 운행 지역<input id="cr-area" type="text" autocomplete="off" maxlength="40" placeholder="예) 경기 안산·시흥"></label>
+      <label class="rg-f rg-wide" for="cr-model">차종 / 톤수 (빠른 선택 또는 직접 입력)<input id="cr-model" type="text" autocomplete="off" maxlength="48" placeholder="예) 5톤 메가트럭 · 승용 SUV · 1톤 포터"></label>
+    </div>
+    <div class="rg-quick" id="cr-quick"></div>
+    <label class="rg-f rg-wide" for="cr-memo">메모 (선택)<input id="cr-memo" type="text" autocomplete="off" maxlength="60" placeholder="예) 적재 있음 · 지하주차장 진입 어려움"></label>
+    </div><!-- /#cr-mpanel 수동 입력 -->
+
+    <div class="rg-save-row">
+      <div style="margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#0f172a;cursor:pointer;">
+          <input type="checkbox" id="cr-contact-autobackup" checked onchange="try{localStorage.setItem('rk-contact-autobackup',this.checked?'1':'0');}catch(e){}" />
+          <svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-contacts"/></svg> 가입·등록 시 연락처 자동백업 내려받기 (전화·문자용 기본설정)
+        </label>
+        <div style="display:flex;gap:6px;margin-top:7px;">
+          <button type="button" onclick="try{if(typeof rkPickVcfFile==='function')rkPickVcfFile();}catch(e){}" style="flex:1;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg> 연락처(.vcf) 불러오기</button>
+          <button type="button" onclick="try{if(typeof rkExportContactsVcf==='function')rkExportContactsVcf(true);}catch(e){}" style="flex:1;padding:6px 8px;border-radius:8px;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-download"/></svg> 지금 백업 내려받기</button>
+        </div>
+      </div>
+      <button type="button" class="rg-save" onclick="custSave()"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-save"/></svg> 내 차 정보 등록·저장</button>
+      <button type="button" class="rg-clear" onclick="custFormClear()">비우기</button>
+    </div>
+    <span class="rg-state" id="cr-state" aria-live="polite"></span>
+
+    <div class="rg-emg">
+      <div class="rg-emg-head"><span class="rg-emg-ico" aria-hidden="true"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg></span><b>지금 차량 이상이 있나요?</b></div>
+      <p class="rg-emg-sub">이상 여부를 고르면 저장된 이름·연락처·차량번호·차종과 현재 위치가 한 번에 정리되어 <b>상황실 010-4949-1079</b>로 바로 출동 요청됩니다. 여러 개를 고를 수 있어요.</p>
+      <div class="rg-syms" id="cr-syms" role="group" aria-label="차량 이상 증상 — 여러 개 고를 수 있어요"></div>
+      <label class="rg-f rg-wide" for="cr-sym-note" style="margin-top:7px">추가 상황 메모<input id="cr-sym-note" type="text" autocomplete="off" maxlength="80" placeholder="예) 갓길 정차, 안산 부곡동 IC 진입로"></label>
+      <pre class="rg-preview" id="cr-preview" aria-live="polite"></pre>
+      <button type="button" class="rg-send" onclick="custSendNow()" aria-label="현재 위치 자동 첨부 + 상황실 출동 요청 — 010-4949-1079"><span class="rs-main"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 현재 위치 자동 첨부 + 상황실 출동 요청</span><span class="rs-tel">010-4949-1079</span></button>
+      <div class="rg-acts">
+        <button type="button" onclick="custShareNow()"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 카톡·문자 공유</button>
+        <button type="button" onclick="custCopyNow()"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg> 접수 내용 복사</button>
+      </div>
+      <span class="rg-state" id="cr-sym-state" aria-live="polite"></span>
+      <p class="rg-tip">보내기만 누르면 상황실로 접수됩니다. 위치는 휴대폰 GPS로 확인해 지도 링크까지 함께 담습니다.</p>
+    </div>
+
+  </div>
+  <!-- v518 —  내 이용 기록 탭 : 본인이 이용한 내역을 유형별 건수와 함께 모아 본다 -->
+  <div class="cr-pane" id="cr-pane-hist" hidden>
+    <p class="rg-sub">지금까지 <b>내가 이용한 출동 내역</b>입니다. 종류별 건수와 <b>일시 · 위치 · 요청 내용</b>을 한눈에 보고, 필요 없는 기록은  로 지울 수 있어요. (이 폰에만 저장됩니다)</p>
+    <div class="cust-hist-types" id="cr-hist-types" aria-live="polite"></div>
+    <div class="rg-hist" id="cr-hist">
+      <div class="rg-hist-head">
+        <span class="rh-ico" aria-hidden="true"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-chart"/></svg></span>
+        <b>내 이용 기록</b>
+        <span class="rh-badge" id="cr-hist-badge">총 0회</span>
+        <button type="button" class="rh-clear" id="cr-hist-clear" onclick="custHistClear()" hidden>전체 삭제</button>
+      </div>
+      <div class="rg-hist-list" id="cr-hist-list"></div>
+      <p class="rg-hist-empty" id="cr-hist-empty">아직 이용 기록이 없습니다. <svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg> 이상 증상을 고르고 상황실로 출동 요청하시면 일시 · 위치 · 요청 내용이 여기에 한 건씩 쌓입니다.</p>
+    </div>
+    <div class="rg-acts" style="margin-top:8px;">
+      <button type="button" onclick="crSwitchTab('car')"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 내 차 등록으로</button>
+      <button type="button" onclick="custSendNow()"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg> 지금 출동 요청</button>
+    </div>
+  </div>
+
+    <!-- v56(#26452) — 스크롤해도 항상 보이는 하단 고정 저장 바 -->
+    <div class="rg-sticky">
+      <button type="button" class="rg-sticky-btn" onclick="custSave()"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-save"/></svg> 내 차 정보 등록·저장</button>
+    </div>
+  <!-- ══ v112  사고 목격 제보 탭 — v540: 카드(.rg-card) 안으로 옮겨 단일 풀폭 시트로 배치 ══ -->
+  <div class="cr-pane" id="cr-pane-tip" hidden>
+    <p class="rg-sub">고속도로·국도에서 <b>사고·전복·정차 차량</b>을 목격하셨나요? <b>말로 한마디</b>만 하시거나 위치·상황을 누르면 <b>렉카연대 24시 상황실</b>로 바로 제보됩니다.</p>
+    <div class="tip-box">
+      <button type="button" class="cv-btn" id="tip-voice-btn" onclick="tipVoiceStart()" style="background:linear-gradient(135deg,#e11d48 0%,#be123c 100%);color:#fff;border:none;box-shadow:0 4px 12px rgba(225,29,72,0.22);"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 말로 바로 사고 제보하기</button>
+      <div id="tip-voice-live" style="font-size:12px;font-weight:800;color:#be123c;min-height:16px;" aria-live="polite"></div>
+      <div class="tip-sec">
+        <div class="tip-lbl"><span><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 사고 목격 위치</span><button type="button" class="tip-loc-btn" id="tip-loc-btn" onclick="tipLocGet()"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 현재 위치 자동 첨부</button></div>
+        <input type="text" class="tip-inp" id="tip-loc" placeholder="예) 경부선 하행 천안IC 2km 전 / GPS 버튼 누르면 자동 입력">
+        <div id="tip-loc-msg" style="margin-top:5px;font-size:11px;font-weight:800;color:#64748b;"></div>
+      </div>
+      <div class="tip-sec">
+        <div class="tip-lbl"><span><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 사고 차량 · 상황 (중복 선택 가능)</span></div>
+        <div class="tip-chips" id="tip-chips">
+          <button type="button" class="tip-chip" onclick="tipChipToggle(this)">승용 · SUV</button>
+          <button type="button" class="tip-chip" onclick="tipChipToggle(this)">화물 · 대형트럭</button>
+          <button type="button" class="tip-chip" onclick="tipChipToggle(this)">전복 · 추락</button>
+          <button type="button" class="tip-chip" onclick="tipChipToggle(this)">다중추돌</button>
+          <button type="button" class="tip-chip" onclick="tipChipToggle(this)">갓길 정차 · 고장</button>
+          <button type="button" class="tip-chip" onclick="tipChipToggle(this)">낙하물 · 파편</button>
+        </div>
+      </div>
+      <div class="tip-sec">
+        <div class="tip-lbl"><span><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-shutter"/></svg> 현장 사진 첨부 (선택 · 최대 3장)</span><span id="tip-photo-cnt" style="font-size:11px;color:#64748b;">0/3</span></div>
+        <div class="rg-photo-btns">
+          <button type="button" class="rg-photo-btn" onclick="tipPhotoPick('cam')"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 카메라로 촬영</button>
+          <button type="button" class="rg-photo-btn gal" onclick="tipPhotoPick('gal')"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 갤러리에서 찾기</button>
+        </div>
+        <input type="file" class="rg-file" id="tip-cam" accept="image/*" capture="environment" onchange="tipPhotoFile(this)">
+        <input type="file" class="rg-file" id="tip-gal" accept="image/*" multiple onchange="tipPhotoFile(this)">
+        <div class="tip-thumbs" id="tip-thumbs"></div>
+      </div>
+      <div class="tip-sec">
+        <div class="tip-lbl"><span><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-note"/></svg> 상황 메모 · 제보자 연락처 (선택)</span></div>
+        <textarea class="tip-inp" id="tip-memo" rows="2" placeholder="예) 1차선 화물차 전복, 정체 심함"></textarea>
+        <input type="tel" class="tip-inp" id="tip-tel" placeholder="제보자 연락처 (선택 · 내 차 등록 번호 자동 채움)" style="margin-top:6px;">
+      </div>
+      <div class="tip-acts">
+        <button type="button" class="tip-send" onclick="tipSend()"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg> 위치기반 지역 업체 자동지령 · 상황실 제보</button>
+        <div id="tip-dsp-res" hidden style="grid-column:1/-1;padding:10px 12px;border:1.5px solid #fda4af;border-radius:12px;background:#fff;font-size:12.5px;line-height:1.45;color:#0f172a;"></div>
+        <a class="tip-call" href="tel:15994984"><svg class="rk-ico rk-ico-tx" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 1599-4984 바로 전화 제보</a>
+      </div>
+    </div>
+  </div>
+  </div>

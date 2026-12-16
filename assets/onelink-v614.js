@@ -221,7 +221,7 @@
      · 지도 필터 칩·[내 위치로]·[내비]는 레키 얼굴 + 작은 기능 배지
      · 카메라·기사·고객 핀은 원래 그림을 남기고 오른쪽 아래 레키 배지로 ‘레키 지도’임을 밝힌다 */
   function rkBadge() {
-    return '<em class="pin-rk"><img src="assets/rekki-mascot.png?v=618" alt="" width="28" height="28" decoding="async"></em>';
+    return '<em class="pin-rk"><img src="assets/opt/rekki-mascot-224.webp?v=618" alt="" width="28" height="28" decoding="async"></em>';
   }
   window.rkDuoBadge = rkBadge;
   var BI = {
@@ -233,12 +233,12 @@
     navi: '<path d="M4 20 20 4l-5.5 16-3.4-6.6z"/>'
   };
   function rkIcoHtml(badge, cls) {
-    return '<span class="rkbtn-rk ' + (cls || '') + '"><img src="assets/rekki-mascot.png?v=618" alt="" width="24" height="24" decoding="async">'
+    return '<span class="rkbtn-rk ' + (cls || '') + '"><img src="assets/opt/rekki-mascot-224.webp?v=618" alt="" width="24" height="24" decoding="async">'
       + '<i class="rkbtn-bb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + badge + '</svg></i></span>';
   }
   function rkMicIcon(on) {
     return '<span class="rkmic' + (on ? ' on' : '') + '" aria-hidden="true">'
-      + '<img src="assets/rekki-mascot.png?v=615" alt="" width="30" height="30" decoding="async">'
+      + '<img src="assets/opt/rekki-mascot-224.webp?v=615" alt="" width="30" height="30" decoding="async">'
       + '<i class="rkmic-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
       + '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></i>'
       + '</span>';
@@ -461,7 +461,7 @@
       if (tip) m[key].bindTooltip(esc(tip), { direction: 'top', offset: [0, -12] });
       return m[key];
     }
-    if (S.me) put('me', S.me.lat, S.me.lng, 'me', '<img src="assets/rekki-3d-pin.png?v=615" alt="">', S.layers.who, '내 위치 ' + (S.meName || ''));
+    if (S.me) put('me', S.me.lat, S.me.lng, 'me', '<img src="assets/opt/rekki-3d-pin-160.webp?v=615" alt="">', S.layers.who, '내 위치 ' + (S.meName || ''));
     var d = S.data || {};
     if (d.lat != null) put('cus', d.lat, d.lng, 'cus', '🆘' + rkBadge(), S.layers.who, '고객 ' + (d.name || ''));
     if (d.driver_lat != null) {
@@ -1175,7 +1175,7 @@
     return ''
       + '<div class="nc-head">'
       + '  <button type="button" class="du-back" onclick="rkNcClose()" aria-label="닫기">←</button>'
-      + '  <span class="nc-brand"><img src="assets/rekki-3d-pin.png?v=614" alt=""><span><b>렉카연대 전국 관제</b><span>상황실 실시간 관제 · 고객/기사/상황실 원링크 3자 연결</span></span></span>'
+      + '  <span class="nc-brand"><img src="assets/opt/rekki-3d-pin-160.webp?v=614" alt=""><span><b>렉카연대 전국 관제</b><span>상황실 실시간 관제 · 고객/기사/상황실 원링크 3자 연결</span></span></span>'
       + '  <button type="button" class="nc-surge" id="nc-surge" data-on="0" onclick="rkNcSurge()">폭주 모드 <b id="nc-surge-tx">OFF</b><span id="nc-surge-at"></span></button>'
       + '  <span class="nc-stats">'
       + '    <span class="nc-stat"><b id="nc-s1">0</b><span>전체</span></span>'
@@ -1337,7 +1337,7 @@
           + '<button type="button" onclick="rkNcAct(\'radius20\')">반경 20km 확대</button>'
           + '<button type="button" onclick="rkNcDetail(\'' + esc(sel.code) + '\')">원링크 3자 화면 열기</button></div>'
           + '<div class="nc-card" style="margin-top:7px;border:0;padding:0;box-shadow:none"><h4>레키 AI 현장 판독 <span>' + (sel.ai ? esc(sel.ai.at || '') : '사진 대기') + '</span></h4>'
-          + '<div class="nc-ai">' + (sel.has_photo ? '<img src="data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="48"><rect width="64" height="48" fill="#0f172a"/><text x="32" y="29" font-size="18" text-anchor="middle" fill="#7dd3fc">사진</text></svg>') + '" alt="">' : '<img src="assets/rekki-3d-pin.png?v=614" alt="">')
+          + '<div class="nc-ai">' + (sel.has_photo ? '<img src="data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="48"><rect width="64" height="48" fill="#0f172a"/><text x="32" y="29" font-size="18" text-anchor="middle" fill="#7dd3fc">사진</text></svg>') + '" alt="">' : '<img src="assets/opt/rekki-3d-pin-160.webp?v=614" alt="">')
           + '<p>' + (sel.ai && sel.ai.note ? '<b>' + esc(sel.ai.plate || '') + '</b> ' + esc(sel.ai.note) + (sel.ai.conf ? ' · 확신 ' + sel.ai.conf + '%' : '') : '현장 사진이 오면 레키가 차종·적재·타이어 상태를 읽어 여기에 적습니다.') + '</p></div></div>'
           + '<div class="nc-card" style="margin-top:7px;border:0;padding:0;box-shadow:none"><h4>기사 호출 <span>반경 ' + (sel.radius_km || 10) + 'km</span></h4>'
           + '<div class="nc-listrow"><b>김</b>김00 · 25톤 대형견인 · 6.2km<em>응답 없음</em></div>'

@@ -1,0 +1,540 @@
+
+  <div class="rg-card" role="document" style="max-width:640px;">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="gd-title"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-book"/></svg> 사용방법 · 개선문의</h3>
+      <button type="button" class="gd-fb-btn" id="gd-fb-btn" onclick="guideToFeedback()" aria-label="불편사항·개선사항은 피드백해 주세요 — 개선문의 보내기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 개선문의</button>
+      <button type="button" class="rg-x" onclick="closeGuideSheet()" aria-label="이용방법 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+    </div>
+    <div id="gd-new-v614" style="margin:0 0 10px;padding:10px 11px;border-radius:13px;border:1.5px solid #7dd3fc;background-image:linear-gradient(180deg,#f0f9ff,#e0f2fe);">
+      <b style="display:block;font-size:12.5px;font-weight:900;color:#0c4a6e;">🆕 v614 신규 — 원링크 3자 관제 · 통합 2분할(CCTV+지역지도) · 전국 레이더</b>
+      <span style="display:block;margin-top:5px;font-size:11.3px;font-weight:800;color:#075985;line-height:1.55;">
+        ① 대문 <b>01 고속도로 CCTV</b>는 <b>전용 4분할 실시간 CCTV 창</b>으로 열립니다 — 전국 고속도로 곳곳의 실시간 도로 영상을 가까운 곳부터 4칸으로 보여 줍니다. <b>12 실시간 위치</b>는 <b>한 화면 2분할</b>(폰은 위·아래 / PC·TV는 좌·우)로 열립니다 — 위(오른쪽)는 실시간 도로 CCTV, 아래(왼쪽)는 <b>내 위치·기사·고객·CCTV 핀과 행정구역 경계</b> 지도입니다.<br>
+        ② <b>[원링크 공유]</b>를 누르면 6자리 출동 코드가 생기고, 고객·기사·상황실이 <b>같은 코드</b>로 같은 출동을 봅니다(가입 없이).<br>
+        ③ 기사 화면은 <b>원터치 5단계</b>(접수→출발→도착→견인중→완료)와 <b>5초 위치 전송</b>, 고객 화면은 <b>도착 시간·기사 위치·폭주 대기표·현장 사진 1장</b>입니다.<br>
+        ④ 관리자 <b>[전국관제]</b>의 <b>[전국 레이더 관제 열기]</b>에서 미배정·폭주·기사 호출·반경 10→20km를 한 화면(PC·와이드TV 3분할)으로 봅니다.<br>
+        ⑤ <b>04 레키 상담</b>은 2분할이 됐습니다 — 왼쪽(위) 레키, 오른쪽(아래)은 <b>통화 중 · 말풍선 · 큰 파형 · 1·2·3 단계</b>. <b>내가 말할 때는 빨강·핑크</b>, <b>레키가 답할 때는 파랑</b> 파형입니다.<br>
+        ⑥ 메인 모니터 채널에 <b>[유튜브]</b>와 <b>[라디오]</b>(FM + 트로트·드라이브·잔잔한 팝송·7080·20대 K-POP)가 추가됐습니다 — v622부터 <b>[유튜브]</b>는 <b>유튜브 전용 모니터</b>(우리 공식 채널 + 일반 검색·반응·댓글)에서 크게 열립니다.<br>
+        ⑦ <b>어느 화면에서든</b> 오른쪽 가운데 <b>[🎤 레키]</b>로 말해 바로 시킬 수 있습니다.
+      </span></div>
+    <p class="rg-sub" style="margin:0 0 8px;">품목별 <b>사용방법</b>을 이 창 안에서 바로 — 탭을 누르거나 검색창에 키워드를 넣으면 <b>실전 사용법</b>을 찾아 그 자리에서 바로 실행합니다. <b style="color:#ea580c;">불편사항·개선사항은 피드백해 주세요.</b></p>
+    <div style="display:flex;gap:6px;margin-bottom:10px;">
+      <input type="search" id="gd-q" class="tip-inp" placeholder=" 예: 음성대화, 카메라, 전화, 타임마크, 야간 할증, 구난동의서..." autocomplete="off" oninput="guideSearch(this.value)" style="flex:1;">
+      <button type="button" onclick="document.getElementById('gd-q').value='';guideSearch('');" style="padding:0 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">초기화</button>
+    </div>
+
+    <!-- ══ v491 — 품목별 바로 열기 / 개선문의 신청 (설명 읽기 전에 바로 실행) ══ -->
+    <div class="gd-chiprow" role="group" aria-label="품목별 바로 열기">
+      <span class="gd-chiprow-ttl">품목별 바로 열기</span>
+      <button type="button" class="gd-chip go" onclick="closeGuideSheet();openCustReg();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 내 차 등록</button>
+      <button type="button" class="gd-chip go" onclick="closeGuideSheet();openPartnerReg();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 업체·고객등록</button>
+      <button type="button" class="gd-chip" onclick="closeGuideSheet();openShopSearch();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 업체·매장 검색</button>
+      <button type="button" class="gd-chip" onclick="closeGuideSheet();openFleet();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 법인·물류</button>
+      <button type="button" class="gd-chip" onclick="closeGuideSheet();openLocTrack();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 실시간 위치</button>
+      <button type="button" class="gd-chip" onclick="closeGuideSheet();openDocPick();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-calc"/></svg> 계산서·동의서</button>
+      <button type="button" class="gd-chip go" onclick="closeGuideSheet();rkSettleOpen('pay')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 정산</button>
+      <button type="button" class="gd-chip" onclick="closeGuideSheet();rkCamOpen('photo');"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 만능 카메라</button>
+      <button type="button" class="gd-chip" onclick="closeGuideSheet();openCallAsk();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 전화</button>
+      <button type="button" class="gd-chip" onclick="closeGuideSheet();startListening();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 음성대화</button>
+      <button type="button" class="gd-chip" onclick="guideTab('all');"> FAQ·전체 사용법</button>
+      <button type="button" class="gd-chip go" onclick="guideOpenForeign()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 외국인 통역</button>
+      <button type="button" class="gd-chip warn" onclick="guideToFeedback();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 개선문의 신청</button>
+    </div>
+    <div class="cr-tabs" role="tablist" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;">
+      <button type="button" class="cr-tab on" id="gd-t-tv" role="tab" aria-selected="true" onclick="guideTab('tv')" style="grid-column:1/-1;background:linear-gradient(135deg,#0c4a6e,#0284c7);border-color:#0369a1;color:#fff;font-size:12.5px;">손안의 TV · 16채널<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false" style="margin-left:4px;"><use href="#i-film"/></svg></button>
+      <button type="button" class="cr-tab" id="gd-t-install" role="tab" aria-selected="false" onclick="guideTab('install')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 설치·시작</button>
+      <button type="button" class="cr-tab" id="gd-t-talk" role="tab" aria-selected="false" onclick="guideTab('talk')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 음성대화</button>
+      <button type="button" class="cr-tab" id="gd-t-call" role="tab" aria-selected="false" onclick="guideTab('call')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 전화·검색</button>
+      <button type="button" class="cr-tab" id="gd-t-photo" role="tab" aria-selected="false" onclick="guideTab('photo')" style="line-height:1.15;padding-top:6px;padding-bottom:6px;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 카메라·사진<br><span style="font-size:10px;font-weight:600;opacity:.85;">만능 판독·간판·문서</span></button>
+      <button type="button" class="cr-tab" id="gd-t-fee" role="tab" aria-selected="false" onclick="guideTab('fee')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-calc"/></svg> 요금·비용안내</button>
+      <button type="button" class="cr-tab" id="gd-t-role" role="tab" aria-selected="false" onclick="guideTab('role')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg> 고객·출동자</button>
+      <button type="button" class="cr-tab" id="gd-t-settle" role="tab" aria-selected="false" onclick="guideTab('settle')" style="line-height:1.15;padding-top:6px;padding-bottom:6px;background:#fff7ed;border-color:#fdba74;color:#c2410c;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 정산·사진연동<br><span style="font-size:10px;font-weight:600;opacity:.85;">자동알림·ERP·계좌</span></button>
+      <button type="button" class="cr-tab" id="gd-t-foreign" role="tab" aria-selected="false" onclick="guideTab('foreign')" style="grid-column:2/4;line-height:1.15;padding-top:6px;padding-bottom:6px;background:#e0f2fe;border-color:#38bdf8;color:#075985;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 외국인 통역<br><span style="font-size:10px;font-weight:600;opacity:.85;">5개국어 양방향 · 번역 상담방</span></button>
+      <button type="button" class="cr-tab" id="gd-t-all" role="tab" aria-selected="false" onclick="guideTab('all')" style="grid-column:1/-1;background:#eff6ff;border-color:#93c5fd;color:#1e40af;"> 전체 사용법 · 품목별 (검색 · 터치 시 바로 실행)</button>
+      <!-- v605 — 20개 메뉴 건별 안내 영상(카드를 터치하면 그 메뉴 영상 재생). 글 설명 탭은 위에 그대로 있다 -->
+      <button type="button" class="cr-tab" id="gd-t-video" role="tab" aria-selected="false" onclick="guideTab('video')" style="grid-column:1/-1;background:#ecfeff;border-color:#67e8f9;color:#0e7490;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-film"/></svg> 메뉴 안내 영상 20편 (터치 재생)</button>
+    </div>
+
+<div id="gd-p-tv" class="gd-pane" hidden style="display:flex;flex-direction:column;gap:9px;font-size:13px;line-height:1.58;color:#1e293b;">
+      <div class="gtv-hero">
+        <span style="display:block;font-size:10.5px;font-weight:900;letter-spacing:.1px;color:#fde68a;">렉카연대 레키와 함께 · 미래를 보다, 미래를 산다!</span>
+        <b style="font-size:14px;letter-spacing:-.4px;display:block;margin-top:2px;">16채널(4×4) TV</b>
+        <span style="display:block;margin-top:3px;font-size:11.5px;font-weight:700;opacity:.94;line-height:1.5;word-break:keep-all;">음성 대화방이 이제 「손안의 티비」입니다. 4개 묶음 페이지에 16개 채널을 담고, 폰 바탕화면처럼 좌우로 넘겨 씁니다.</span>
+      </div>
+
+      <!-- ① 핵심 4가지 -->
+      <div class="gtv-sum">
+        <div class="gtv-card"><b><span class="gtv-n">1</span>말로 0.1초 직통</b><span>“카메라” · “2분할” · “5번 채널”처럼 확실한 말은 모델을 거치지 않고 그 자리에서 바로 실행합니다.</span></div>
+        <div class="gtv-card"><b><span class="gtv-n">2</span>4×4 · 16채널</b><span>4채널씩 4페이지. 화면을 <b>좌우로 쓸어</b> 넘기고, 위 <b>페이지 탭</b>·아래 <b>● ○ ○ ○</b> 점으로도 이동합니다.</span></div>
+        <div class="gtv-card"><b><span class="gtv-n">3</span>시그니처 3버튼</b><span><b>4채널 버튼</b>(1→2→3→4 순환) · <b>레키 홈</b>(1중 전체화면) · <b>↩ 뒤로</b>(확대 풀기·직전 페이지). 폰 버튼만으로 전체 탐색.</span></div>
+        <div class="gtv-card"><b><span class="gtv-n">4</span>PC·태블릿 공용</b><span>마우스로 끌어 넘기고, <b>1·2·3·4</b> 키로 분할, <b>← →</b> 로 페이지, <b>Esc</b> 로 확대 풀기.</span></div>
+      </div>
+
+      <!-- ② 4페이지 × 4채널 -->
+      <div class="gtv-pg">
+        <h4><span class="gtv-pn">1</span>현장·출동 <em>1~4번</em></h4>
+        <div class="gtv-grid">
+          <span class="gtv-ch"><i>1</i><span><b>레키 AI</b> — 말로 묻고 바로 실행하는 라이브 TV</span></span>
+          <span class="gtv-ch"><i>2</i><span><b>현장 카메라</b> — 켜면 양방향 판독(차종·짐·쪼인트)</span></span>
+          <span class="gtv-ch"><i>3</i><span><b>실시간 위치</b> — 내 위치·주변 지도, 손가락 확대</span></span>
+          <span class="gtv-ch"><i>4</i><span><b>요금·서류</b> — 표준요금계산서·구난동의서</span></span>
+        </div>
+      </div>
+      <div class="gtv-pg">
+        <h4><span class="gtv-pn">2</span>검색·영상 <em>5~8번</em></h4>
+        <div class="gtv-grid">
+          <span class="gtv-ch"><i>5</i><span><b>도로 CCTV</b> — 가장 가까운 도로부터 바로 재생</span></span>
+          <span class="gtv-ch"><i>6</i><span><b>네이버 검색</b> — 업체·매장을 앱 안 카드로</span></span>
+          <span class="gtv-ch"><i>7</i><span><b>유튜브</b> — 견인 현장 영상 찾기</span></span>
+          <span class="gtv-ch"><i>8</i><span><b>홍보 TV·광고</b> — 지금 나가는 광고·내 광고 만들기</span></span>
+        </div>
+      </div>
+      <div class="gtv-pg">
+        <h4><span class="gtv-pn">3</span>제휴·입점 <em>9~12번</em></h4>
+        <div class="gtv-grid">
+          <span class="gtv-ch"><i>9</i><span><b>모임방·전국 관제</b> — 약속 장소·기사 전원 위치</span></span>
+          <span class="gtv-ch"><i>10</i><span><b>물류·B2B</b> — 법인·거래처 ERP 연동</span></span>
+          <span class="gtv-ch"><i>11</i><span><b>무료 입점</b> — 사진 한 장, 입점비 0원</span></span>
+          <span class="gtv-ch"><i>12</i><span><b>외국인 통역</b> — 5개국어 말·글·사진</span></span>
+        </div>
+      </div>
+      <div class="gtv-pg">
+        <h4><span class="gtv-pn">4</span>관리·안내 <em>13~16번</em></h4>
+        <div class="gtv-grid">
+          <span class="gtv-ch"><i>13</i><span><b>관리자 인증</b> — 접수·제보·업체 DB·정산</span></span>
+          <span class="gtv-ch"><i>14</i><span><b>청구·정산표</b> — 주간 청구표·미수금·회원 지급</span></span>
+          <span class="gtv-ch"><i>15</i><span><b>이용설명서</b> — 지금 이 설명서</span></span>
+          <span class="gtv-ch"><i>16</i><span><b>톡톡박사</b> — 오픈 연동 준비 중</span></span>
+        </div>
+      </div>
+
+      <!-- ③ 카메라 양방향 · 서류 -->
+      <div class="gtv-note green">
+        <b>2번 카메라 — 보면서 바로 물어보기</b><br>
+        카메라 채널을 켠 뒤 <b>“이 차 몇 톤이야”</b> → 차종·톤수, <b>“짐 실렸어?”</b> → 적재·과적, <b>“쪼인트 봐줘”</b> → 하체·쪼인트까지 <b>4항목으로 정리</b>해 답합니다. 판독 결과는 <b>4번 요금·서류</b>로 바로 이어져 계산서·구난동의서가 그 자리에서 만들어집니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="rkGuideOpenTv(2)"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 2번 카메라 채널 열기</button></div>
+      </div>
+      <div class="gtv-note blue">
+        <b>4번 요금·서류 — 구간만 톡</b><br>
+        1~5구간(1톤 이하 ~ 10톤 초과)을 누르면 <b>국토부 표준요금(10km 기준)</b>으로 계산서가 열립니다. 구난동의서는 <b>차주 서명·음성 동의</b>까지 그 자리에서 받습니다.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="rkGuideOpenTv(4)"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-calc"/></svg> 4번 요금·서류 열기</button></div>
+      </div>
+      <div class="gtv-note orange">
+        <b>자막은 언제나 화면 아래 한 줄</b><br>
+        어느 페이지에 있든 <b>내 말·레키 답</b>이 한 줄 자막으로 바로 뜹니다(레키 답은 말하는 속도에 맞춰 순서대로). 옆 입력칸에 <b>글로 적고 엔터</b>를 누르면 <b>0.1초 직통 명령 → 바로 답</b>입니다.
+      </div>
+
+      <button type="button" class="gd-act go" style="padding:11px;border-radius:11px;font-size:13px;" onclick="closeGuideSheet();rkGuideOpenTv(1)">손안의 TV 열어 보기</button>
+    </div>
+
+    <div id="gd-p-install" class="gd-pane" style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
+      <img src="assets/guide-install.png?v=154" alt="설치·시작 한눈에 보기" style="width:100%;border-radius:12px;border:1px solid #cbd5e1;display:block;" loading="lazy" data-rkw="1">
+      <div style="padding:11px 12px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
+        <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg> 24시간 도로 CCTV — 지도 핀 · 교통정보·위성 · 손가락 확대 · 녹화·저장</b><br>
+        더보기(▾) 메뉴판의 <b>[24시간 도로 CCTV]</b>를 누르거나 <b>“매송 CCTV 지도 열어줘”</b>처럼 지역 이름을 말하면, 내 위치·그 지역 주변의 <b>고속도로·국도 CCTV</b>를 <b>가까운 순서</b>로 보여 주고 <b>가장 가까운 CCTV가 앱 안에서 바로 재생</b>됩니다. 지도에서 <b>카메라 핀</b>을 누르면 그 영상이 바로 나오고, 지도를 끌거나 줌을 바꾸면 <b>[이 지역 CCTV 더 보기]</b>가 빨갛게 떠서 <b>최대 60곳</b>을 다시 불러옵니다. 지도는 <b>일반·위성·지형·교통정보</b>로 바꿔 보고(교통정보는 3분마다 새로), <b>[확대]</b>로 화면 전체에 키울 수 있습니다. 영상은 두 손가락으로 <b>최대 4배</b>까지 당겨 보고, <b>더블탭</b>이면 1배 원위치로 돌아옵니다. 영상 주소를 90초마다 새로 받아 <b>24시간 끊기지 않게</b> 이어 붙입니다. <b>[녹화 시작]</b>은 <b>rekka-cctv-날짜-시간.webm</b> 파일로, <b>[촬영(이미지)]</b>은 지금 화면을 <b>PNG</b>로 폰의 <b>Download 폴더</b>에 저장합니다.
+        그 밖에 <b>[관심 CCTV]</b> — 자주 출동하는 주요 거점을 <b>원하는 만큼 개수 제한 없이</b> 저장해 두고 번호만 눌러 <b>원터치로 빠르게 전환</b>합니다. <b>[상황실 멀티뷰]</b>를 누르면 저장한 CCTV를 <b>모니터 크기에 맞춘 여러 칸으로 동시에 관제</b>하고(큰 화면 4~6열·칸을 누르면 크게 보기), 필요 없는 칸은 <b>우상단 ×</b>로 바로 뺍니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();rkCctvOpen();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg> 24시간 도로 CCTV 열기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <b>1. 안드로이드 (갤럭시 · 크롬)</b><br>
+        ① 앱 링크 접속 → ② 화면 아래 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 홈 화면에 바로 저장</b> 터치 (또는 크롬 우측 상단 <b>⋮ → 홈 화면에 추가 → 설치</b>)<br>
+        ③ 바탕화면에 생긴 <b>렉카연대 24시</b> 아이콘을 누르면 일반 앱처럼 바로 열립니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openInstallGuide();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 홈 화면에 바로 저장</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <b>2. 아이폰 (사파리)</b><br>
+        ① 사파리(Safari)로 앱 링크 접속 → ② 하단 가운데 <b>공유(□↑)</b> 버튼 → ③ <b>홈 화면에 추가</b> 누르면 바탕화면 아이콘이 생깁니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openInstallGuide();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 설치 안내 열기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;">
+        <b>3. 첫 화면 영상 &amp; 소리 · 영상 바꾸기</b><br>
+        상황별 9편 영상이 자동 재생되고, 그 뒤로 <b>플레이스토어 홍보영상 1·2·3편</b>까지 <b>4편(1 / 4)</b>을 돌려 봅니다. 영상 좌우 <b>‹ ›</b> 를 한 번 누르거나 <b>영상을 좌우로 삭 밀면</b> 다음·이전 영상으로 바뀌고, [광고현황] 창의 <b>[1][2][3][4]</b> 버튼으로도 고를 수 있습니다. 우측 하단 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg> · − · +</b> 버튼으로 소리 크기(기본 3%)와 음소거를 조절합니다 — 이 버튼은 <b>영상 배경음 전용</b>이라 레키 음성 볼륨(기본 50%, <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 옆 <b>− 50% +</b>)과는 별개입니다.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();window.scrollTo({top:0,behavior:'smooth'});"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-film"/></svg> 첫 화면 영상·소리 보기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#f0fdf4;border:1px solid #bbf7d0;">
+        <b>4. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 피드백 · 매일 밤 23:30 자동 개선 업데이트</b><br>
+        화면 하단 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 개선할 부분·피드백 보내기</b>에 말이나 글로 불편한 점·필요한 기능을 남겨 주시면, <b>매일 밤 23:30 자동 점검</b>을 거쳐 앱이 스스로 개선·업데이트됩니다.
+        <div class="gd-act-row"><button type="button" class="gd-act warn" onclick="guideToFeedback();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 불편사항·개선사항 피드백 보내기</button></div>
+      </div>
+      <button type="button" onclick="closeGuideSheet();openInstallGuide();" style="padding:11px;border:none;border-radius:11px;background:linear-gradient(135deg,#38bdf8,#0284c7);color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 바탕화면 설치 안내 열기</button>
+    </div>
+
+    <div id="gd-p-talk" class="gd-pane" hidden style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
+      <div style="padding:11px 12px;border-radius:12px;background:#eef2ff;border:1px solid #c7d2fe;font-size:12px;line-height:1.55;">
+        <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 5개국어 자동번역 안내 (음성 · 글 · 사진 · 문자)</b><br>
+        • <b>한국어</b>: 말씀·글·사진 모두 5개국어로 자동 통역 및 문자 전송<br>
+        • <b>English</b>: Auto-translate Voice, Text, Photo &amp; SMS in 5 languages<br>
+        • <b>中文</b>: 支持韩·英·中·日·越 5国语言 语音·文字·拍照·短信自动翻译<br>
+        • <b>日本語</b>: 音声・文字・写真・SMSを5カ国語で自動翻訳<br>
+        • <b>Tiếng Việt</b>: Tự động dịch Giọng nói, Văn bản, Ảnh &amp; Tin nhắn (5 ngôn ngữ)
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openBfGuide('trans');"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> Auto Translate 사용법 카드</button><button type="button" class="gd-act" onclick="closeGuideSheet();try{window._rkCamAutoTranslate=true;}catch(e){}rkCamOpenPurpose('trans');"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 간판·사진 번역 찍기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#e0f7fa;border:1px solid #a5f3fc;">
+        <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 모임 단체톡 — 5개국어 자동 번역 · <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 말로 보내기 · <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg> 자동 음성</b><br>
+        • 방 화면에 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 자동 번역]</b> 스위치와 <b>내 언어</b>(한국어·English·中文·日本語·Tiếng Việt)가 있습니다. 켜 두면 상대 글이 <b>원문 + 내 언어 번역문</b>으로 함께 보입니다.<br>
+        • <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 말로 보내기]</b>를 누르고 내 언어로 말하면 바로 전송되고, 각자 폰에서는 각자 언어로 번역됩니다. <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg> 자동 음성]</b>을 켜면 새 글을 내 언어로 읽어 줍니다.<br>
+        • 외국인이 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 위치 전송 · 접수]</b>를 누르면 <b>실시간 번역 상담방</b>이 자동으로 만들어지고, 상황실 접수 문자에 방 주소가 함께 들어갑니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();rkGrpTrRoom();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 번역 단체톡 열기</button><button type="button" class="gd-act" onclick="closeGuideSheet();rkTrOpen();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 외국인 통역 창</button></div>
+      </div>
+      <img src="assets/guide-talk.png?v=154" alt="대화·물어보기 한눈에 보기" style="width:100%;border-radius:12px;border:1px solid #cbd5e1;display:block;" loading="lazy" data-rkw="1">
+      <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <b>1. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 음성으로 실행 — 누르면 바로 대화방</b><br>
+        <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 음성으로 실행</b> 스위치나 파란 막대를 누르면 <b>모드 선택 없이 곧바로</b> 레키 음성 대화방(듣고 있어요 · 편하게 말씀해 주세요)으로 들어갑니다.<br>
+        • 날씨·맛집·노래·번역 같은 일상 질문에는 견인 영업 멘트 없이 친절한 비서처럼, 사고·고장·견인·배터리·타이어·요금·특장차 질문에는 국토부 요금표·현장 지식으로 전문 대응합니다 — <b>모드를 고를 필요가 없습니다</b>.<br>
+        • “카메라 켜줘”·“서류 뽑아줘”·“계산서 열어”·“구난동의서”·“CCTV 보여줘”처럼 말하면 레키가 안내하며 그 화면을 바로 엽니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();rkModePanelOpen('guide');"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 음성 대화방 바로 열기</button><button type="button" class="gd-act" onclick="closeGuideSheet();var b=document.getElementById('rk-hf-btn');if(b&&b.getAttribute('aria-pressed')!=='true')b.click();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 음성으로 실행 켜기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#ecfdf5;border:1px solid #86efac;">
+        <b>2. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 실시간 음성대화 — 한 번 누르면 바로 시작</b><br>
+        • 파란 막대나 [음성으로 실행]을 누르면 <b>“레키가 준비하고 있어요”</b> 대기 자막 뒤에 곧바로 <b>“듣고 있어요 · 편하게 말씀하세요”</b>로 이어집니다.<br>
+        • <b>말로 다 되는 기능</b>: GPS 위치 기반 <b>주변 주유소·맛집·병원·날씨·도로 정체</b>, <b>"티맵 켜줘"</b>, <b>"사진 분석"</b>, <b>"외국어 번역"</b>, <b>"구난동의서 열어"</b>, <b>"전화 연결"</b>, <b>"광고현황"</b>, <b>"라디오 켜"</b>까지 말로 실행됩니다.<br>
+        • <b>저작권 안내</b>(가사·노래)가 나오면 <b>"유튜브 열어"</b>·<b>"네이버 검색"</b> 한 마디로 그 검색이 바로 열립니다.<br>
+        • <b>주변 소음·회의 무음 모드</b>: 여러 사람 목소리가 겹치면 <b>자동 무음(글자 전용)</b>으로 전환하고, 끝내려면 <b>"대화 종료"·"나중에 얘기하자"·"그만"</b>이라고 말합니다.<br>
+        • <b>시작 말</b>: <b>"나랑 대화하자"</b>·<b>"나랑 말해"</b>·<b>"대화하자"</b> — 한 번 대답하고 멈추지 않고 계속 듣고 주고받습니다.
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;">
+        <b>2-2. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg> 레키 음성 볼륨 — 기본 50% (휴대폰 전화 볼륨과 별개)</b><br>
+        • 레키가 말하는 소리는 <b>기본 50%</b>로 설정되어 있습니다. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 아이콘 옆 <b>[ − 50% + ]</b> 버튼에서 <b>+</b>를 누르면 커지고 <b>−</b>를 누르면 작아집니다(한 번에 10%, 10%~100%).<br>
+        • <b>음성 반응이 작다</b>고 느껴지면 이 <b>+</b> 버튼으로 볼륨을 올려 주세요. 조절한 값은 폰에 저장되어 다음에 열어도 그대로 유지됩니다.<br>
+        • 이 볼륨은 <b>휴대폰 전화(통화) 볼륨과는 별개</b>로 작동합니다 — 폰 옆 버튼으로 통화 볼륨을 올려도 레키 음성은 커지지 않습니다.<br>
+        • 맨 위 영상 오른쪽의 <b>[ <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg> − OFF + ]</b>는 <b>영상 배경음 전용</b>(기본 3%)이라 레키 음성 볼륨과도 따로 조절됩니다.<br>
+        • <b>말로도 자동 조절됩니다</b> — “소리 키워줘”·“볼륨 올려”·“목소리 크게”·“볼륨 최대로”·“볼륨 70%” / “소리 줄여줘”·“볼륨 낮춰”·“목소리 작게” / <b>“음소거”·“볼륨 꺼”</b>(끄기) / <b>“소리 켜줘”</b>(다시 켜기). 조절되면 바뀐 %를 바로 알려 드립니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();rkVoiceVolStep(1);setToast(' 레키 음성 볼륨 ' + Math.round(rkVoiceLevel() * 100) + '% — 한 번 더 누르면 더 커집니다');"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg> 레키 음성 볼륨 10% 키우기</button><button type="button" class="gd-act" onclick="closeGuideSheet();rkVoiceVolStep(-1);setToast(' 레키 음성 볼륨 ' + Math.round(rkVoiceLevel() * 100) + '%');"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg> 10% 줄이기</button><button type="button" class="gd-act" onclick="closeGuideSheet();rkSetVoiceMute(rkVoiceMuted() ? false : true);setToast(rkVoiceMuted() ? ' 레키 음성 음소거' : ' 레키 음성 켜짐');"> 음소거 / 켜기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#ecfeff;border:1px solid #a5f3fc;">
+        <b>2-3. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-film"/></svg> 영상(엔진) 소리 — 기본 3% · 말로도 조절</b><br>
+        • 맨 위 영상 오른쪽 <b>[ <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg> − OFF + ]</b>로 조절합니다(기본 3%). 레키 음성 볼륨·휴대폰 전화 볼륨과 <b>따로</b> 움직입니다.<br>
+        • <b>말/글로</b>: <b>“영상 소리 켜줘”</b>·<b>“영상 소리 꺼줘”</b>·<b>“엔진 소리 키워줘”</b>·<b>“배경음 줄여줘”</b>·<b>“영상 볼륨 70%”</b>·<b>“엔진음 음소거”</b> — 조절되면 바뀐 %를 바로 알려 드립니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();rkTvVolStep(1);setToast(' 영상 소리 ' + Math.round(Number(rkBgm.vol || 0) * 100) + '%');"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-film"/></svg> 영상 소리 키우기</button><button type="button" class="gd-act" onclick="closeGuideSheet();rkTvVolStep(-1);setToast(' 영상 소리 ' + Math.round(Number(rkBgm.vol || 0) * 100) + '%');"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-film"/></svg> 줄이기</button><button type="button" class="gd-act" onclick="closeGuideSheet();rkBgmSetOff(!rkBgm.off, false);"> 켜기 / 끄기</button></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <button type="button" onclick="closeGuideSheet();startListening();" style="padding:11px 6px;border:none;border-radius:11px;background:#059669;color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 음성대화 바로 시작</button>
+        <button type="button" onclick="closeGuideSheet();var vi=document.getElementById('v-input');if(vi){vi.focus();vi.click();}" style="padding:11px 6px;border:none;border-radius:11px;background:#2563eb;color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 텍스트 입력창 열기</button>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <b>3. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 대화창(글로 물어보기) · 양방향 통역</b><br>
+        아래 입력칸에 궁금한 점을 직접 적고 <b>보내기</b>를 누르세요. (예: <code>5톤 45km 야간 요금</code>, <code>구난동의서 열어줘</code>)<br>
+        • <b>English · 中文 · 日本語 · Tiếng Việt</b> 외국어 질문은 <b>자동 한국어 번역 자막</b>이 붙어 문자로 전달됩니다.<br>
+        • 반대로 답할 때는 <code>"10분 뒤 도착합니다 영어로 번역해줘"</code>처럼 말하거나 적으면 <b>원어 읽어주기 · 복사 · 문자 보내기</b>까지 바로 뜹니다.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 사진 글자·간판 번역</b>: 외국어 간판·메뉴판·안내문을 찍고 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 사진 글자 번역</b>을 누르거나 <code>"사진 번역"</code> 말하면 글자를 읽어 한국어로 번역·음성 안내합니다.<br>
+        • <b>"내가 문의한 글"</b>이라고 말하거나 입력하면 이전 질문 내역을 다시 볼 수 있습니다.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();var vi=document.getElementById('v-input');if(vi){vi.focus();vi.click();}"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 텍스트 입력창 열기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;">
+        <b>4.  채팅창 열기 · 닫기 (수동 · 말 둘 다 가능)</b><br>
+        • <b>열기</b>: <b>수동</b>은 아래 입력칸 터치나 상담 막대 누르기 / <b>말</b>은 <b>"채팅창 열기"</b><br>
+        • <b>닫기 (이전단계)</b>: <b>수동</b>은 휴대폰 <b>뒤로가기(이전단계) 버튼</b> 한 번 / <b>말</b>은 <b>"채팅창 닫기"</b> 또는 <b>"이전단계"</b>
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();var vi=document.getElementById('v-input');if(vi){vi.focus();vi.click();}"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 채팅창 열기</button></div>
+      </div>
+    </div>
+
+    <div id="gd-p-call" class="gd-pane" hidden style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
+      <img src="assets/guide-call.png?v=154" alt="전화·문자·검색 한눈에 보기" style="width:100%;border-radius:12px;border:1px solid #cbd5e1;display:block;" loading="lazy" data-rkw="1">
+      <div style="padding:11px 12px;border-radius:12px;background:#fff1f2;border:1px solid #fecdd3;">
+        <b>1. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 전화걸기 이용방법 (터치 · 음성 · 이름검색)</b><br>
+        • <b>대표번호</b> 버튼을 누르면 전문상담 연결 창이 뜨며, 상황실 · 직통 · 보조 번호 중 원하는 번호로 바로 걸 수 있습니다.<br>
+        • <b>번호로 말하기</b> — <b>“010-1234-5678”</b>·<b>“상황실”</b>·<b>“대표번호”</b>는 말로 바로 연결됩니다.<br>
+        • <b>이름으로 말하기</b> — <b>저장된 이름만</b> 됩니다. <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-contacts"/></svg> 연락처 1회 등록]</b>(또는 <b>.vcf 파일 올리기</b>)을 한 번만 해 두면 <b>“홍길동 전화해줘”</b>·<b>“김철수 문자 보내줘”</b>처럼 바로 걸립니다. <b>등록 전에는 이름으로 못 걸리고 번호로만 통화됩니다.</b><br>
+        • 음성·글로 <b>"전화연결"</b>, <b>"전화걸어줘"</b>, <b>"상황실 전화 연결"</b>처럼 말해도 전화 연결 창이 바로 뜹니다.<br>
+        • <b>대표번호 및 24시간 상황실로 즉시 통화 연결</b>됩니다. <b>말 한마디나 번호 입력으로 전화 앱이 바로 열립니다.</b>
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openCallAsk();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 전화 연결 창 열기</button></div>
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="rkContactsImport(event)"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-contacts"/></svg> 연락처 1회 등록</button><button type="button" class="gd-act" onclick="rkVcfPick()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg> .vcf 파일 올리기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#fefce8;border:1px solid #fde047;">
+        <b>1-2.  메세지(문자) 보내는 법 (수동 · 말 둘 다 가능)</b><br>
+        • <b>수동</b>: <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 실시간 출동 위치 → 내 위치 보내기</b>, <b>계산서·구난동의서 공유</b>, 또는 지인 검색 결과의 <b> 문자 창 열기</b> 버튼을 누르면 문자 앱이 바로 열립니다.<br>
+        • <b>말</b>: <b>"홍길동 문자 보내줘"</b>, <b>"김철수한테 메시지"</b>, <b>"상황실 문자 보내줘"</b>처럼 말하면 해당 번호로 문자 창이 바로 열립니다.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();openLocTrack();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 내 위치 문자 보내기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <b>2. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 이름·업체·도로 검색 이용방법</b><br>
+        • <b>업체·이름 검색</b>: <code>출동 업체 등록</code> 목록이나 대화창에서 <code>부산 윙바디 업체</code>, <code>수원특수렉카</code>처럼 상호·지역·업종으로 바로 찾아 전화 연결할 수 있습니다.<br>
+        • <b>업체·매장 검색 화면</b>: 검색 창이 화면을 넓게 쓰는 <b>확장형</b>으로 열리고, 업종 칸 맨 끝 <b>[기타 검색]</b>을 누르면 <b>자동 검색모드</b>로 바뀿 글자를 넣는 대로 찾습니다. 지역은 <b>6열 그리드</b>에서 골라요.<br>
+        • <b>도로·보험·생활 검색</b>: <code>경부고속도로 정체</code>, <code>삼성화재 긴급출동 번호</code>, <code>주변 편의점</code>, <code>오늘 날씨</code>를 그대로 물어보세요.<br>
+        • <b>앱 다운로드</b>: 하단 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 홈 화면에 바로 저장</b>으로 10초 만에 바탕화면 설치가 됩니다.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();openShopSearch();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 업체·매장 검색 열기</button><button type="button" class="gd-act go" onclick="closeGuideSheet();openInstallGuide();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 홈 화면에 저장</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;">
+        <b>3. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 네이버 · 유튜브 · 맛집 검색 · 실행</b><br>
+        • <b>사이트 실행</b>: <b>"네이버 열어줘"</b>, <b>"유튜브 틀어"</b> · <b>"유튜브 실행"</b><br>
+        • <b>유튜브는 앱 안에서</b>(v602e): <b>"유튜브 렉카 견인 현장"</b> · <b>"영상 보여줘"</b>라고 하면 <b>7번 채널(검색·영상)</b>에 검색 카드가 뜨고, 카드를 톡 누르면 <b>그 칸 안에서 바로 재생</b>됩니다 — 앱 밖으로 나가지 않아 <b>레키 마이크가 끊기지 않습니다</b>. [새 창]은 아주 작은 보조 버튼뿐입니다.<br>
+        • <b>네이버 · 유튜브 검색</b>: <b>"네이버에서 안산 맛집 검색해줘"</b>, <b>"유튜브에서 실시간 사고 틀어줘"</b>, <b>"유튜브에서 김광석 노래"</b><br>
+        • <b>주변 맛집 · 생활</b>: <b>"목감동 국밥 맛집"</b>, <b>"근처 주유소"</b>, <b>"주변 편의점"</b>처럼 말하면 바로 찾아 줍니다.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();startListening();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 말로 검색하기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#f0fdfa;border:1px solid #99f6e4;">
+        <b>4. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-wrench"/></svg> 차량 부품·고장 증상 레키 진단 (v495)</b><br>
+        • <b>“대형차 팬클러치 고장?”</b>, <b>“미션 충격 심해”</b>, <b>“DPF 경고등 떴어”</b>처럼 부품·증상을 물으면 <b>증상 · 가장 흔한 원인 · 지금 운행 가능 여부 · 확인·주의사항</b>을 바로 진단해 답합니다.<br>
+        • <b>운행이 어려운 증상</b>(과열·브레이크 이상·연기·조향 이상)은 즉시 정차와 119 안내를 먼저 하고, 답 끝에 <b>운행 불가 시 전화 연결</b> 출동 접수 안내를 붙입니다.<br>
+        • 실제로 렉카를 불러야 할 때는 <b>“차 퍼졌어 견인해줘”</b>, <b>“사고났어 렉카 불러줘”</b>처럼 말하면 기존처럼 안전 안내 + 출동 접수로 이어집니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();rkGuideAsk('대형차 팬클러치 고장?');"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-wrench"/></svg> 증상 진단 해보기</button></div>
+      </div>
+      <button type="button" onclick="closeGuideSheet();openCallAsk();" style="padding:11px;border:none;border-radius:11px;background:#be123c;color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 전화 연결 창 열어보기</button>
+    </div>
+
+    <div id="gd-p-photo" class="gd-pane" hidden style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
+      <img src="assets/guide-photo.png?v=154" alt="사진·위치 한눈에 보기" style="width:100%;border-radius:12px;border:1px solid #cbd5e1;display:block;" loading="lazy" data-rkw="1">
+      <div style="padding:11px 12px;border-radius:12px;background:#eef6ff;border:1px solid #bfdbfe;">
+        <b>0. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 만능 레키 카메라 — 무엇이든 찍으면 레키가 알아서 (v489)</b><br>
+        • <b>차량·사고현장·계기판 경고등·고장코드·파손 부품</b>은 그대로 정밀 판독(차종·톤수·렉카 대수·하체작업·ODO·번호판).<br>
+        • <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> <b>건물·가게 간판</b>: 간판 글자·상호·업종·주소 단서를 읽고 <b>실제 장소명·주소·전화번호·내 위치에서의 거리</b>와 <b>티맵·카카오내비·네이버지도 길안내</b>, <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 전화 버튼</b>까지 한 카드로 띄웁니다.<br>
+        •  <b>꽃·식물·음식·물건·약</b>: 이름·종류·눈에 보이는 특징·<b>관리법/복용·보관법</b>·주의사항을 친절한 한국어로 분석합니다.<br>
+        • <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg> <b>문서(계약서·영수증·견적서·고지서·안내문)</b>: 제목·날짜·금액·핵심 항목·요약·해야 할 일을 구조로 정리하고 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 정리 이미지(PNG)</b>로 저장·공유합니다.<br>
+        • 말로 <code>"카메라 열어줘"</code> → 찍기만 하면 자동 분석. 결과 카드에서 바로 <b>전화 · 길안내 · 이미지 저장</b>으로 이어집니다.<br>
+        • 카메라 위쪽 <b>용도 칩(<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 자동(만능) · <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 사고·차량 · <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 간판·사물 · <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg> 문서·등록증 · <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 번역)</b>으로 찍기 전에 용도를 바꿀 수 있고, 기본 <b>자동</b>은 사고차 안내 없이 무엇이든 찍으면 레키가 분석합니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();rkCamOpen('photo');"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 카메라 열기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <b>1. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 사진·동영상 찍기 &amp; 분석 메뉴 (7가지)</b><br>
+        글 입력칸 오른쪽 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 아이콘</b>을 누르면 <b>7가지</b> 중 고를 수 있습니다.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 카메라 열기</b>: 앱 전용 현장 카메라가 열립니다. <b>사진/동영상</b> 전환, <b> 타임마크(시간·위치 각인) ON/OFF</b>, <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 음성 촬영 대기</b>(말로 촬영·정지) 지원 — <b>“동영상”·“카메라”라고 말하면 사진↔동영상 모드도 바로 전환</b>(사진 모드에서 “동영상”, 동영상 모드에서 “카메라”·“사진”). <b>촬영한 사진·동영상은 폰 갤러리(다운로드)에도 자동 저장</b>됩니다(<code>rekka_날짜_시각.jpg</code>).<br>
+        • <b>용도 칩</b>: 카메라 위쪽 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 자동(만능) | <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 사고·차량 | <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 간판·사물 | <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg> 문서·등록증 | <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 번역</b> — 기본은 <b>자동</b>이라 사고차 안내·특이사항 없이 <b>무엇이든 찍으면 레키가 알아서 분석·번역</b>하고, <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 사고·차량</b>을 골랐을 때만 사고차 촬영 기준·특이사항이 뜨며, 말로 “사고 모드”·“문서 모드”·“번역 모드”라고 해도 바로 바뀝니다. <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg> 문서·등록증</b>은 <b>사각 프레임 안에 서류를 대고 1초만 멈추면 초록 테두리와 함께 자동으로 촬영</b>되고(<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-plug"/></svg> 자동촬영 ON 기본, 위 토글을 끄면 <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 수동), 기존 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 사진 찍기</b>·<b>“사진 찍어”·“찰칵”</b>은 언제나 그대로 즉시 찍힙니다.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 지금 촬영하기</b>: 휴대폰 기본 카메라로 찍어 대화창에 바로 첨부.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 갤러리에서 보내기</b>: 이미 찍어 둔 사진을 골라 첨부.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 업체·고객등록 (등록증 촬영)</b>: 누르면 등록 화면과 함께 등록증 카메라가 바로 열려 사업자등록증·자동차등록증 한 장으로 자동 입력됩니다. 촬영을 취소해도 갤러리·음성·직접 입력으로 이어갈 수 있어요.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 사진 분석 · 견적 문의</b>: 최대 <b>20장</b> 사진 등록 · 레키 판독 · 특이사항 · 요금표 일괄 전송 전용 페이지 열기.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 외국어 · 부품 사진 번역</b>: 외국어 간판·메뉴판·수입차 부품 라벨을 찍으면 한국어로 읽어 줍니다. 마지막에 찍은 사진도 바로 번역합니다.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-book"/></svg> 카메라 이용 설명서</b>: 메뉴 6가지 사용법과 <b>말로 시키는 방법</b>을 한 화면에 모았습니다(이 창 안의 [카메라 이용 설명서]와 같은 내용).<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-flash"/></svg> 플래시(손전등)</b>: 카메라 화면 위 <b>[플래시 OFF]</b> 버튼으로 끄고 켜며, <b>기본은 꺼짐</b>입니다. “플래시 켜”·“후레쉬 켜”·“라이트 켜”라고 해도 켜지고, 카메라를 닫으면 저절로 꺼집니다(폰이 지원할 때).<br>
+        • <b>말로 시키기</b>: “사진 찍어”·“찰칵”·“오케이”(찍기), “동영상”·“카메라”(모드), “시작”·“정지”·“잠깐”·“계속”(녹화), “분석”·“찍어서 분석”(판독), “읽어줘”(결과 듣기), “보내”·“상황실 보내”(전송), “다시 찍어”(재촬영), “닫아”·“첫 화면”(닫기). <b>카메라 화면의 [음성 촬영 대기]를 한 번 누른 뒤</b> 말씀하세요.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();openVisionSheet();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 사진 분석·견적 열기</button><button type="button" class="gd-act" onclick="closeGuideSheet();rkCamOpen('photo');"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 카메라 열기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#ecfdf5;border:1px solid #86efac;">
+        <b>2. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 외국어 간판·수입차 부품 사진 번역 (찍으면 바로 해석·읽어주기)</b><br>
+        • <b>말로 바로 실행</b>: <b>"외국어 번역"</b>, <b>"사진 번역"</b>, <b>"간판 번역"</b> 말하면 카메라가 바로 열리고, 찍자마자 <b>한국어 번역 문구 + 음성</b>으로 읽어 줍니다.<br>
+        • <b>수입차 부품·계기판 경고</b>: 벤츠·볼보·스카니아 등 영문 부품·경고문 찍으면 <b>정비·렉카 현장 명칭과 뜻</b>까지 풀어서 알려 줍니다.<br>
+        • <b>이미지 저장·문자 보내기</b>: 결과 아래 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 번역 이미지 저장 · <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 문자 보내기 · <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg> 복사</b> 버튼으로 바로 전달하세요.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();try{window._rkCamAutoTranslate=true;}catch(e){}rkCamOpenPurpose('trans');"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 번역할 사진 찍기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;">
+        <b>3. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 레키 사진 판독 · 견적 문의 안내</b><br>
+        • <b>여는 법</b>: <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> → <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 사진 분석 · 견적 문의</b>를 누르거나, 말로 <code>"사진 분석"</code>, <code>"사진 견적"</code>, <code>"사진으로 문의"</code>라고 말하세요.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 레키 판독 잘 되는 촬영 기준</b>: ① 사고차량 전체가 렉카에 가리지 않게 대각선·측면 1장 ② 투입된 대형 렉카(최고 5대)가 모두 보이게 ③ 브레이크 챔버·에어라인·액슬/프로펠러 샤프트 하체작업은 따로 근접 1장 ④ 야간엔 라이트 켜고 흔들림 없이 촬영.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg> 특이사항·별도 비용 정산 (`<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 말로`)</b>: 창 안 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg> 특이사항</b> 옆 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 말로</b> 버튼을 눌러 <code>"출장빵구 15만원, 산소절단 20만원, 적재물 처리 30만원, 인력 2명"</code>처럼 말하면 자동 누적·합산돼 <b>표준요금계산서 비고</b>까지 함께 들어갑니다.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 연속 등록 &amp; 일괄 전송</b>: 최대 <b>20장</b>까지 계속 추가한 뒤 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-receipt"/></svg> 표준요금계산서</b> 또는 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chart"/></svg> 간단요금표</b>를 고르면 <b>요금표 + 현장 사진</b>이 한 번에 함께 전송됩니다. (<code>"전체 이력 지워줘"</code> 전까지 유지)
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();openVisionSheet();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 레키 사진 판독 열기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <b>4. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 실시간 출동 위치 &amp; <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-nav"/></svg> 음성 내비 바로 실행</b><br>
+        • <b>수동</b>: <b>내 위치 보내기</b>로 현재 GPS·주소를 상황실/기사님께 문자로 전송하고, 기사님 위치 확인 및 <b>티맵·카카오내비·네이버지도</b>로 연결합니다.<br>
+        • <b>말(음성 내비)</b>: <b>"티맵 켜줘"</b>, <b>"카카오내비 열어줘"</b>로 앱만 바로 켜거나, <b>"안산역 티맵으로 길안내"</b>·<b>"수원역 카카오내비로 데려다줘"</b>처럼 말하면 목적지까지 바로 길안내가 열립니다.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();openLocTrack();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 실시간 위치·내비 열기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <b>5. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-link"/></svg> 사진·카메라·위치와 함께 쓰면 좋은 연관 기능</b><br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 사업자등록증 한 장이면 전 업종 등록 (자동 분류 · 전국 검색 안내)</b>: <b>업종·업태를 고르지 않아도</b> 사진에서 상호·업태·종목을 읽어 <b>업종 분류를 자동으로 정리</b>하고, 저장하면 <b>자동 분류되어 전국 검색에서 안내</b>됩니다. 렉카·공업사는 물론 식당·분식·카페·편의점·미용실·병원·약국·학원·부동산·공장·도소매까지 무엇이든 그대로 등록하세요. (차량등록증도 같은 방식으로 번호·차종 자동 입력)<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg> 사고 목격 제보 (위치 기반 1분 자동지령)</b>: <b>내 차 등록 → <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg> 사고 목격 제보</b>에서 현재 위치와 현장 사진 3장을 보내면 주변 출동업체에 1분 간격으로 자동 지령됩니다.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg> 구난동의서 · 현장 동의 녹음</b>: 구난 전 차주 서명·현장 녹음까지 마쳐 PNG 이미지로 저장·공유합니다.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-contacts"/></svg> 폰 연락처(.vcf) 불러오기 &amp; 자동백업 (기본 ON)</b>: 불러온 연락처는 <code>렉카연대_연락처백업.vcf</code>로 자동 백업되며, <b>"OOO한테 표 보내줘"</b> 하면 견적서+현장사진(최대 20장)을 바로 보낼 수 있습니다.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg> 이력 유지 &amp; 삭제</b>: 사진 판독·특이사항·대화 이력은 창을 닫아도 유지되며, <code>"전체 이력 지워줘"</code>라고 말할 때만 삭제됩니다.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 외국어 간판·메뉴판 사진 번역</b>: 사진 카드 아래 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 사진 글자 번역</b> 버튼을 누르거나 말로 <code>"사진 번역"</code>, <code>"간판 번역"</code> 하면 사진 속 영어·중국어·일본어·베트남어 글자를 읽어 한국어로 번역하고 음성으로도 읽어 줍니다.
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+          <button type="button" class="gd-act" onclick="guideClose();openVisionSheet();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 사진 분석 열기</button>
+          <button type="button" class="gd-act" onclick="guideClose();rkCamOpen('photo');"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 현장 카메라</button>
+          <button type="button" class="gd-act" onclick="guideClose();openLocSheet();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 위치·내비</button>
+          <button type="button" class="gd-act" onclick="guideClose();openCustReg('tip');"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg> 사고 목격 제보</button>
+          <button type="button" class="gd-act" onclick="guideClose();openConsent();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg> 구난동의서</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <button type="button" onclick="closeGuideSheet();rkCamOpen('photo');" style="padding:11px;border:none;border-radius:11px;background:#0f172a;color:#fff;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 현장 카메라 열기</button>
+        <button type="button" onclick="closeGuideSheet();openLocTrack();" style="padding:11px;border:none;border-radius:11px;background:#0369a1;color:#fff;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 실시간 위치 열기</button>
+      </div>
+    </div>
+
+    <div id="gd-p-fee" class="gd-pane" hidden style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
+      <img src="assets/guide-fee.png?v=154" alt="요금·비용안내 한눈에 보기" style="width:100%;border-radius:12px;border:1px solid #cbd5e1;display:block;" loading="lazy" data-rkw="1">
+      <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <b>1. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 말로 견인비용 · 거리 자동측정 &amp; 요금 산출</b><br>
+        대화창에 차종·거리·시간대를 말하거나 적으세요.<br>
+        • <b>거리 모를 때도 자동 측정</b>: <code>"안산에서 평택 5톤 견인요금"</code>처럼 출발지·도착지 지명만 말해도 거리를 자동 측정해 국토부 표준요금을 계산합니다.<br>
+        • 예) <code>5톤 메가트럭 45km 야간 하체작업 1건 요금</code> → 즉시 계산 후 <b>"표로 보여줘"</b> 하면 견적서 이미지로 띄워 줍니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();startListening();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 말로 요금 물어보기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <b>2. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-calc"/></svg> 표준요금계산서 직접 쓰기</b><br>
+        국토교통부 5km 단위 요금표가 내장되어 있으며, <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 음성으로 전체 작성</b>을 누르고 <b>차량번호·구간·거리·할증·비고</b>를 말하면 한 번에 채워져 이미지로 저장·문자 공유됩니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openCalc();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-calc"/></svg> 표준요금계산서 열기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <b>3. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg> 구난동의서 [별지 제15호서식]</b><br>
+        음성 전체 작성 + <b>차주 손가락 서명</b> + <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 현장 동의 녹음</b>까지 한 번에 받아 이미지로 저장·공유합니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openConsent();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg> 구난동의서 열기</button></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <button type="button" onclick="closeGuideSheet();openCalc();" style="padding:11px;border:none;border-radius:11px;background:#0f766e;color:#fff;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-calc"/></svg> 표준요금계산서 열기</button>
+        <button type="button" onclick="closeGuideSheet();openConsent();" style="padding:11px;border:none;border-radius:11px;background:#6d28d9;color:#fff;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg> 구난동의서 열기</button>
+      </div>
+    </div>
+
+    <div id="gd-p-role" class="gd-pane" hidden style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
+      <img src="assets/guide-role.png?v=154" alt="고객·출동자·법인 한눈에 보기" style="width:100%;border-radius:12px;border:1px solid #cbd5e1;display:block;" loading="lazy" data-rkw="1">
+      <div style="padding:11px 12px;border-radius:12px;background:#fff1f2;border:1px solid #fecdd3;">
+        <b>0. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg> 렉카 호출(출동 요청) 방법 (수동 · 말 둘 다 가능)</b><br>
+        • <b>수동</b>: <b>대표번호</b> 버튼으로 바로 전화하거나, <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 내 차 등록</b> 후 증상 선택 + <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 내 위치 보내기</b>로 접수합니다.<br>
+        • <b>말</b>: <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 음성으로 실행</b> 또는 상담 막대를 누르고 <b>"여기로 출동해줘"</b>, <b>"5톤 렉카 불러줘"</b>, <b>"상황실 전화 연결"</b>처럼 말씀하시면 즉시 접수됩니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openCallAsk();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 지금 전화 연결</button><button type="button" class="gd-act" onclick="closeGuideSheet();openCustReg();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 내 차로 출동 요청</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <b>1. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg> 고객 · 내 차 등록 &amp; 사고 목격 제보</b><br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 내 차 등록</b>: 차량등록증 촬영/음성 입력으로 한 번만 저장하면 위급 시 바로 출동 접수.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg> 사고 목격 제보</b>: 고속도로·국도 사고 목격 시 말이나 사진·GPS 위치로 제보하면 <b>1분 간격 자동 반경 확장</b>으로 가까운 출동업체에 지령됩니다.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="closeGuideSheet();openCustReg();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 내 차 등록 열기</button><button type="button" class="gd-act warn" onclick="closeGuideSheet();openCustReg('tip');"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg> 사고 목격 제보 열기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <b>2. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 출동 업체 등록 (기사 · 회원사)</b><br>
+        메인 초록 배너 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 사진 한 장으로 업체·고객등록</b>을 누르면 등록 화면과 함께 <b>등록증 카메라</b>가 바로 열립니다(사업자등록증·자동차등록증 자동 입력). 촬영을 취소해도 등록 화면은 열려 있어 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 갤러리·<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 음성·<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg> 직접 입력</b>으로 이어서 등록할 수 있어요. 이메일(세금계산서 수신)·구난차량·활동지역·톤수를 등록해 두면 전국 배차·고객 검색에 바로 매칭됩니다.
+        • <b>등록 즉시 광고가 4단계로 확장</b> — ① 24시 앱 전국 검색 즉시 등록 ② 레키 음성·채팅 상담 추천 노출 ③ 전용 홍보 웹페이지 자동 생성·<b>네이버·구글 검색(sitemap) 연동</b> ④ <b>카톡·블로그·당근·인스타 공유 링크 자동 발급</b>. 입점비·월 관리비 <b>0원</b>(전국 전 업종).<br>
+        • <b>꼭 넣어야 저장되는 칸(모든 업종)</b>: <b>연락처</b>(대표번호·휴대폰 중 하나)와 <b>이메일</b>. 이메일이 없는 가게는 <b>[이메일 없음 (없이 등록)]</b>을 체크하면 이메일 없이 저장됩니다(연락처는 계속 필수).<br>
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openPartnerRegCam();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 사진 한 장으로 업체·고객등록</button><button type="button" class="gd-act" onclick="closeGuideSheet();openPartnerReg();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 등록 화면만 열기</button></div>
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openPrtBenefit('guide');"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 무료 입점 4단계 보기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#f0fdfa;border:1px solid #99f6e4;">
+        <b>3. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 법인·물류 — 회사 코드로 전 차량 무제한 다중 관제</b><br>
+        • <b>회사 공간 열기</b>: 회사 코드 + PIN → 우리 회사 차량만 보입니다(다른 회사·일반 개인 고객은 안 보임).<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg> 여러 대 한 번에 등록</b>: 엑셀(CSV) 붙여넣기로 <b>수백 대</b>도 한 번에. 차량번호·차종/톤수·기사명·연락처.<br>
+        • <b> 소속 기사 관제</b>: 우리 회사 차량 전부를 <b>지도 + 명단</b>으로 한눈에. 기사별 <b>위치공유 ON/OFF</b>를 누르면 그 차의 <b>전용 링크</b>가 생기고, <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 위치·사진 요청</b>으로 기사님께 문자를 보내면 링크에서 [ON]을 누른 폰이 <b>20초마다</b> 위치를 보냅니다( 수신 ·  꺼둠 · <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> 마지막 수신).<br>
+        • <b>사고 난 차 카드의 4단계</b> — ① <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg> 이 위치로 긴급출동</b>: 기사 GPS 위치·차량번호·톤수·연락처가 <b>자동으로 채워진 채</b> 출동 접수 화면이 열립니다(내용 확인 후 접수 버튼 한 번). ② <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 기사 통화</b> · <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 위치·사진 요청</b>. ③ <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-map"/></svg> 근처 공업사·병원</b>: 그 위치 기준 가까운 공업사·정비소·병원을 바로 조회. ④ <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg> 사고·정산 기록</b>: 날짜·위치·조치 메모를 차량별로 저장·확인.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shield-lock"/></svg> 관리자 상황판</b>: 접수·배차(15→25→35km)·수락·완료를 3분 텀으로 확인. <b>현장 완료</b>는 사진·키로스·금액 메모와 함께 서버에 자동 백업.<br>
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openFleet();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 법인·물류 관리 열기</button><button type="button" class="gd-act" onclick="closeGuideSheet();openFleetMap();"> 소속 기사 관제 열기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;">
+        <b>3-2. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-car"/></svg>→<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 내 차 등록 · 정비·폐차·보험사로 내 정보 보내기</b><br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 내 차 등록</b>: <b>자동차등록증</b>을 카메라로 대면 초록불이 켜지며 <b>자동으로 찍혀</b> 차량번호·차종·소유자·연식이 채워집니다. 함께 <b>차량 실사 사진 4면(전면·후면·좌측면·우측면)</b>을 기본으로 등록합니다 — 정비·수리·<b>폐차</b>·보험 청구 때 그대로 쓰는 사진입니다.<br>
+        • <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 정비·폐차·보험사로 내 정보 보내기</b>: 차량번호·차종·연락처·<b>자동차등록증</b>·<b>4면 사진</b>·<b>현재 위치</b>가 한 세트로 묶입니다. 현장에서 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 사고·현장 사진을 바로 찍어(최대 10장)</b> 더하고, <b>카톡·문자·복사</b>로 한 번에 전송합니다.<br>
+        • <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-contacts"/></svg> <b>명함</b>을 찍으면 이름·회사·연락처를 읽어 연락처로 저장합니다.<br>
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openCustReg();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 내 차 등록 열기</button><button type="button" class="gd-act go" onclick="closeGuideSheet();openCarShare();"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 내 차 정보 보내기</button></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <button type="button" onclick="closeGuideSheet();openCustReg();" style="padding:11px;border:none;border-radius:11px;background:#1d4ed8;color:#fff;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-car"/></svg> 내 차 등록 열기</button>
+        <button type="button" onclick="closeGuideSheet();openPartnerRegCam();" style="padding:11px;border:none;border-radius:11px;background:#0f172a;color:#fff;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 업체등록 사진 원터치</button>
+      </div>
+    </div>
+    <div id="gd-p-settle" class="gd-pane" hidden style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
+      <div style="padding:11px 12px;border-radius:12px;background:#fff7ed;border:1px solid #fdba74;">
+        <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 정산 · 자동 알림 — 업체 청구 / 기사 지급</b><br>
+        <svg viewBox="0 0 340 248" role="img" aria-label="정산 4단계 그림 — 출동·배차 건, 정산 입력, 지급완료 결재, 기사 알림과 세금계산서" style="width:100%;height:auto;margin-top:6px;"><defs><marker id="gdStArr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#b45309"/></marker></defs><rect x="6" y="4" width="328" height="46" rx="11" fill="#fffbeb" stroke="#fbbf24" stroke-width="1.6"/><text x="18" y="23" font-size="12.5" font-weight="900" fill="#92400e">① <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 출동·배차 건이 쌓인다</text><text x="18" y="40" font-size="10" font-weight="700" fill="#b45309">법인·물류 배차 · 기사님 현장 완료 보고</text><path d="M170 50 L170 62" stroke="#b45309" stroke-width="2" marker-end="url(#gdStArr)"/><rect x="6" y="63" width="328" height="54" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/><text x="18" y="82" font-size="12.5" font-weight="900" fill="#92400e">② <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> [정산] 탭에서 금액 입력</text><text x="18" y="98" font-size="10" font-weight="700" fill="#b45309"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 업체 청구 = 공급가 + 부가세 10%</text><text x="18" y="111" font-size="10" font-weight="700" fill="#b45309"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 기사 지급 = 지급액 − 수수료(%)</text><path d="M170 117 L170 129" stroke="#b45309" stroke-width="2" marker-end="url(#gdStArr)"/><rect x="6" y="130" width="328" height="44" rx="11" fill="#ecfdf5" stroke="#34d399" stroke-width="1.6"/><text x="18" y="149" font-size="12.5" font-weight="900" fill="#047857">③ [<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 지급완료(결재)] 누르기</text><text x="18" y="165" font-size="10" font-weight="700" fill="#059669">서버에 정산 완료가 기록된다</text><path d="M170 174 L170 186" stroke="#b45309" stroke-width="2" marker-end="url(#gdStArr)"/><rect x="6" y="187" width="328" height="54" rx="11" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.6"/><text x="18" y="206" font-size="12.5" font-weight="900" fill="#1d4ed8">④ 기사님 화면 + 사장님 문자</text><text x="18" y="221" font-size="10" font-weight="700" fill="#1e40af">기사  <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 정산 완료 배너 · 계산서 정보 복사 · 홈택스</text><text x="18" y="234" font-size="10" font-weight="700" fill="#1e40af">사장님  기사님께 문자·메일 (세금계산서 부탁)</text></svg>
+        <ol style="margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.6;">
+          <li>관리자 창(<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg> 렉카연대 관리자 · 관리자 비밀번호) → <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 정산]</b> 탭.</li>
+          <li><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 업체별 정산(청구)</b> — 건마다 <b>공급가</b>를 넣으면 <b>부가세 10%·합계</b>가 자동 계산되고, <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 입금완료]</b>를 누르면 미수금에서 빠집니다.</li>
+          <li><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 기사별 정산(지급)</b> — <b>지급액·수수료(%)</b>를 넣으면 <b>수수료 공제 후 실지급액</b>이 자동 계산됩니다(차량번호·기사 이름으로 묶여 건수·합계 표시).</li>
+          <li><b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 지급완료(결재)]</b>를 누르면 서버에 결재가 기록되고, 기사님 화면(<b>?flshare=1</b>)에 <b>“<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 정산 완료! (금액 · 날짜) — 세금계산서를 발행해 주세요”</b> 배너가 자동으로 뜹니다.</li>
+          <li>동시에 사장님 폰에서 기사님 번호로 <b>문자 창(sms:)</b>이 열리고, <b>[ 이메일로 보내기]</b>로 세금계산서 발행 부탁 메일도 보냅니다.</li>
+          <li>기사님은 배너의 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-receipt"/></svg> 계산서 발행 정보 복사 + 홈택스 바로가기]</b>로 렉카연대 사업자정보(<b>348-12-03479 · 목인수 · 긴급출동 용역</b>)를 복사해 홈택스에서 발행합니다.</li>
+        </ol>
+        <p style="margin:7px 0 0;font-size:11.5px;font-weight:800;color:#c2410c;">※ 실제 은행 자동이체·홈택스 자동 전송은 하지 않습니다(계산·기록·알림·문자/메일 연결까지).</p>
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();rkSettleOpen('pay')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 기사별 지급 정산 열기</button><button type="button" class="gd-act" onclick="closeGuideSheet();rkSettleOpen('charge')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 업체별 청구 열기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;">
+        <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 기사 사진 — 거래처 ERP · 사장님 관리자 연동</b><br>
+        <svg viewBox="0 0 340 236" role="img" aria-label="기사 현장 사진 4단계 그림 — 촬영, 서버 저장, ERP JSON, 관리자 창 확인" style="width:100%;height:auto;margin-top:6px;"><defs><marker id="gdPhArr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#0369a1"/></marker></defs><rect x="6" y="4" width="328" height="50" rx="11" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.6"/><text x="18" y="23" font-size="12.5" font-weight="900" fill="#1d4ed8">① <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 기사님 — 위치공유 링크(?flshare=1)</text><text x="18" y="40" font-size="10" font-weight="700" fill="#1e40af"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 차량 · 현장 · 기타 사진을 찍어 올린다</text><text x="18" y="51" font-size="9" font-weight="700" fill="#2563eb">(긴 변 900px로 줄여 전송 · 한 칸에 1장)</text><path d="M170 54 L170 66" stroke="#0369a1" stroke-width="2" marker-end="url(#gdPhArr)"/><rect x="6" y="67" width="328" height="46" rx="11" fill="#ecfdf5" stroke="#34d399" stroke-width="1.6"/><text x="18" y="86" font-size="12.5" font-weight="900" fill="#047857">②  렉카연대 서버에 저장</text><text x="18" y="102" font-size="10" font-weight="700" fill="#059669">회사코드 · 차량번호별로 따로 보관</text><path d="M170 113 L170 125" stroke="#0369a1" stroke-width="2" marker-end="url(#gdPhArr)"/><rect x="6" y="126" width="328" height="50" rx="11" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.6"/><text x="18" y="145" font-size="12.5" font-weight="900" fill="#5b21b6">③ <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 거래처 ERP — JSON 으로 함께</text><text x="18" y="161" font-size="9.5" font-weight="700" fill="#4c1d95">items[].photos (슬롯·시각·메모·썸네일)</text><text x="18" y="172" font-size="9.5" font-weight="700" fill="#6d28d9">원본  GET /api/fleet/photo?comp=&amp;no=</text><path d="M170 176 L170 188" stroke="#0369a1" stroke-width="2" marker-end="url(#gdPhArr)"/><rect x="6" y="189" width="328" height="42" rx="11" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.6"/><text x="18" y="208" font-size="12.5" font-weight="900" fill="#92400e">④ <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-crown"/></svg> 사장님 관리자 창에서도 썸네일 · 확대</text><text x="18" y="223" font-size="10" font-weight="700" fill="#b45309"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-plug"/></svg> ERP 조회 결과 · <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 배차내역 · <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 정산 카드</text></svg>
+        <ol style="margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.6;">
+          <li>기사님께 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 위치·사진 요청]</b> 문자를 보내면 기사님이 <b>?flshare=1</b> 링크를 엽니다.</li>
+          <li>기사님 화면 아래 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 현장 사진 보내기</b>에서 <b>차량 · 현장 · 기타</b> 칸에 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 찍기</b> 또는 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 앨범</b>으로 사진을 넣습니다(긴 변 900px로 줄여 전송·한 칸에 1장).</li>
+          <li>사진은 <b>회사코드·차량번호별</b>로 서버에 저장됩니다(다른 회사·일반 고객과 섞이지 않음).</li>
+          <li>거래처 ERP는 <b>GET /api/fleet/locations</b> 응답의 <b>items[].photos</b>(슬롯·시각·메모·썸네일)로 받고, 원본은 <b>GET /api/fleet/photo?key={관리자키}&amp;comp=회사코드&amp;no=차량번호</b> 로 받습니다.</li>
+          <li>사장님 관리자 창 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-plug"/></svg> ERP] 조회 결과 · [<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 배차내역] · [<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 정산]</b> 카드에서 같은 사진을 <b>썸네일</b>로 보고, 누르면 <b>크게</b> 봅니다.</li>
+        </ol>
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();rkErpOpen()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-plug"/></svg> ERP 탭 열기</button><button type="button" class="gd-act" onclick="closeGuideSheet();openFleetMap()"> 물류 관제 열기</button></div>
+      </div>
+      <div style="padding:11px 12px;border-radius:12px;background:#f0fdfa;border:1px solid #99f6e4;">
+        <b> 이메일 · <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-bank"/></svg> 계좌 등록 — 정산·세금계산서 준비</b><br>
+        <svg viewBox="0 0 340 210" role="img" aria-label="이메일·계좌 3단계 그림 — 등록 화면, 서버 저장, 정산에서 복사" style="width:100%;height:auto;margin-top:6px;"><defs><marker id="gdBkArr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#0f766e"/></marker></defs><rect x="6" y="4" width="328" height="60" rx="11" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.6"/><text x="18" y="23" font-size="12.5" font-weight="900" fill="#0f766e">① <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 출동업체 등록 — 출동회원(기사용)</text><text x="18" y="40" font-size="10" font-weight="700" fill="#115e59"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-bank"/></svg> 계좌 구분(사업자 / 일반) · 은행 · 계좌번호 · 예금주</text><text x="18" y="54" font-size="10" font-weight="700" fill="#115e59"> 세금계산서 이메일 (법인·물류는 회사 정보에)</text><path d="M170 67 L170 79" stroke="#0f766e" stroke-width="2" marker-end="url(#gdBkArr)"/><rect x="6" y="80" width="328" height="50" rx="11" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.6"/><text x="18" y="99" font-size="12.5" font-weight="900" fill="#1d4ed8">②  서버에 저장 (사장님만 조회)</text><text x="18" y="115" font-size="9.5" font-weight="700" fill="#1e40af">전국 공용 검색·홍보 목록에는 계좌를 올리지 않는다</text><path d="M170 133 L170 145" stroke="#0f766e" stroke-width="2" marker-end="url(#gdBkArr)"/><rect x="6" y="146" width="328" height="58" rx="11" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.6"/><text x="18" y="165" font-size="12.5" font-weight="900" fill="#92400e">③ <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 정산 탭 — [<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg> 계좌 복사] ·  메일</text><text x="18" y="181" font-size="10" font-weight="700" fill="#b45309">계좌번호를 복사해 은행 앱에서 바로 입금</text><text x="18" y="195" font-size="10" font-weight="700" fill="#b45309">지급완료 뒤 기사님께 문자·메일로 계산서 부탁</text></svg>
+        <ol style="margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.6;">
+          <li><b>[업체·고객등록]</b>에서 업종을 렉카·견인 등으로 고르면 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 출동회원(기사용)</b> 칸이 열립니다.</li>
+          <li><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-bank"/></svg> 정산 입금 계좌</b> — 계좌 구분(<b>사업자 계좌 / 일반(개인) 계좌</b>) · 은행 · 계좌번호 · 예금주 + <b> 세금계산서 이메일</b>을 넣습니다.</li>
+          <li>법인·물류는 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 회사 정보 · 물류 차량 담당자]</b>에서 <b> 세금계산서 수신 이메일</b>을 저장합니다.</li>
+          <li>저장하면 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-money"/></svg> 정산]</b> 기사별 카드에 계좌가 뜨고 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg> 계좌 복사]</b>로 은행 앱에 붙여 바로 입금합니다.</li>
+          <li>계좌·이메일은 <b>사장님(관리자)만</b> 보고, 전국 검색·홍보 페이지에는 나가지 않습니다.</li>
+        </ol>
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="closeGuideSheet();openPartnerReg()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 출동업체 등록 열기</button><button type="button" class="gd-act" onclick="closeGuideSheet();openFleet()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 법인·물류 열기</button></div>
+      </div>
+    </div>
+
+    <div id="gd-p-foreign" class="gd-pane" hidden style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
+      <div style="padding:12px;border-radius:12px;background:#e0f2fe;border:1.6px solid #38bdf8;">
+        <b style="font-size:14px;color:#075985;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 외국인 통역 — 5개국어 양방향</b><br>
+        <span style="font-size:11.5px;font-weight:800;color:#0369a1;">한국어 · English · 中文 · 日本語 · Tiếng Việt</span><br>
+        <span style="font-size:12px;color:#0c4a6e;font-weight:700;">외국인은 <b>자기 말로</b>, 사장님은 <b>한국어로</b> 주고받으면 서로의 말로 바뀝니다.<br>English · 中文 · 日本語 · Tiếng Việt — talk in your own language.</span>
+        <div class="gd-act-row" style="margin-top:8px;">
+          <button type="button" class="gd-act go" style="font-size:13px;padding:11px 12px;" onclick="guideOpenForeign()">▶ 외국인 통역 창 바로 열기</button>
+        </div>
+      </div>
+
+      <div style="padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <b>1. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-exit"/></svg> 입장 · 언어 고르기</b><br>
+        ① 앱을 열고(처음이면 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 홈 화면에 바로 저장</b>) 메뉴판 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 외국인 통역]</b> 또는 이 탭의 <b>▶ 버튼</b>을 누릅니다.<br>
+        ② 창 위쪽 <b>언어 선택</b>에서 English · 中文 · 日本語 · Tiếng Việt 중 <b>내 말</b>을 고릅니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="guideOpenForeign()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 통역 창 열기</button></div>
+      </div>
+
+      <div style="padding:11px 12px;border-radius:12px;background:#f0fdf4;border:1px solid #bbf7d0;">
+        <b>2. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 상황 설명 (말 · 글 · 사진)</b><br>
+        ① <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 외국어 말하기]</b>를 누르고 내 언어로 사고·고장을 말합니다(글로 적어도 됩니다).<br>
+        ② 위 칸에 <b>내 말</b>, 아래 칸에 <b>한국어 통역</b>이 같이 나와 사장님이 바로 알아봅니다.<br>
+        ③ 사진이 필요하면 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 번역 카메라]</b> — 차량·계기판·표지판 글자를 읽어 통역합니다.
+        <div class="gd-act-row"><button type="button" class="gd-act" onclick="guideOpenForeign('cam')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 번역 카메라</button><button type="button" class="gd-act" onclick="guideOpenForeign('quick')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 자주 쓰는 현장말</button></div>
+      </div>
+
+      <div style="padding:11px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;">
+        <b>3. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 위치 전송 · 접수 →  원격 번역 상담방</b><br>
+        ① <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 위치 전송 · 접수]</b>를 누르면 내 위치가 접수됩니다.<br>
+        ② 접수 문자에 <b>실시간 번역 상담방 주소(?grp=)</b>가 함께 가고, 내 화면에는 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 실시간 번역 상담방 입장]</b> 버튼이 큼직하게 뜹니다.<br>
+        ③ 상담방에서는 내가 쓴 글이 사장님 폰에는 한국어로, 상대 글이 내 폰에는 내 언어로 번역되어 보입니다.
+        <div class="gd-act-row"><button type="button" class="gd-act go" onclick="guideOpenForeign('loc')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 위치 전송 · 접수</button></div>
+      </div>
+
+      <div style="padding:11px 12px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;">
+        <b>4. <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 기사님 도착 확인 (버튼도 내 언어로)</b><br>
+        상담방·창에서 말하지 않아도 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 내 위치 공유]</b> · <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 지금 출발합니다]</b> · <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> 10분 뒤 도착]</b> · <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg> 비상등 켜 주세요]</b> 버튼을 누르면 내 언어 그대로 전달됩니다.<br>
+        <span style="font-size:11.5px;color:#9a3412;font-weight:800;">금액 · 차량번호 · 주소는 숫자와 원문을 함께 보여 드립니다.</span>
+      </div>
+
+      <p style="margin:0;font-size:11px;color:#64748b;font-weight:700;line-height:1.5;">※ 외국인 통역 창은 메뉴판·이 설명서 위에 뜨므로, 폰의 <b>&lt; 뒤로가기</b>를 누르면 열던 화면으로 돌아옵니다.</p>
+    </div>
+
+    <div id="gd-p-all" class="gd-pane" hidden style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
+      <div class="gd-cats" id="gd-cats" role="group" aria-label="품목별 사용방법 분류">
+        <button type="button" class="gd-cat on" data-cat="" onclick="rkGuideCatSet('')">전체</button>
+        <button type="button" class="gd-cat" data-cat="고객·제보" onclick="rkGuideCatSet('고객·제보')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg> 내 차·제보</button>
+        <button type="button" class="gd-cat" data-cat="출동자·업체" onclick="rkGuideCatSet('출동자·업체')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 출동업체</button>
+        <button type="button" class="gd-cat" data-cat="법인·관리" onclick="rkGuideCatSet('법인·관리')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg> 법인·관리</button>
+        <button type="button" class="gd-cat" data-cat="가족·모임" onclick="rkGuideCatSet('가족·모임')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>‍<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>‍<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>‍<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg> 가족·모임</button>
+        <button type="button" class="gd-cat" data-cat="실시간 검색" onclick="rkGuideCatSet('실시간 검색')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> 검색</button>
+        <button type="button" class="gd-cat" data-cat="사진" onclick="rkGuideCatSet('사진')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 사진·카메라</button>
+        <button type="button" class="gd-cat" data-cat="위치" onclick="rkGuideCatSet('위치')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 위치·내비</button>
+        <button type="button" class="gd-cat" data-cat="대화·음성" onclick="rkGuideCatSet('대화·음성')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 대화·음성</button>
+        <button type="button" class="gd-cat" data-cat="전화" onclick="rkGuideCatSet('전화')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 전화·출동</button>
+        <button type="button" class="gd-cat" data-cat="요금·서류" onclick="rkGuideCatSet('요금·서류')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-calc"/></svg> 요금·서류</button>
+        <button type="button" class="gd-cat" data-cat="설치·화면" onclick="rkGuideCatSet('설치·화면')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 설치·화면</button>
+      </div>
+      <div id="gd-all-cnt" style="font-size:12px;font-weight:800;color:#1d4ed8;">총 110가지 · 항목을 누르면 바로 실행합니다.</div>
+      <div id="gd-all-list" style="display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow-y:auto;padding-right:2px;"></div>
+      <button type="button" class="gd-act warn" onclick="guideToFeedback();" style="width:100%;justify-content:center;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 불편사항·개선사항은 피드백해 주세요 — 개선문의 보내기</button>
+    </div>
+    <!-- v605 — 20개 메뉴 건별 안내 영상: 카드를 터치하면 assets/guide-videos/01~20.mp4 가 그 자리에서 재생된다 -->
+    <div id="gd-p-video" class="gd-pane" hidden style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.58;color:#1e293b;">
+      <div style="padding:10px 11px;border-radius:12px;background:#ecfeff;border:1px solid #a5f3fc;">
+        <b style="font-size:13px;color:#0e7490;display:block;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-film"/></svg> 메뉴별 안내 영상 20편 — 카드를 터치하면 바로 재생</b>
+        <span style="font-size:11.4px;font-weight:800;color:#155e75;line-height:1.5;word-break:keep-all;">영상은 소리 없는 짧은 화면이고, 영상 창의 <b>[글로 읽기]</b>를 누르면 그 메뉴의 글 설명으로 바로 넘어갑니다. 글 설명 탭(설치·시작 / 음성대화 / 전화·검색 / 카메라·사진 / 요금·비용 / 고객·출동자 / 정산·사진연동 / 외국인 통역 / 전체 사용법)은 그대로 있습니다.</span>
+      </div>
+      <div class="gdv-grid" id="gdv-grid"></div>
+      <p style="margin:0;font-size:10.8px;font-weight:700;color:#64748b;">영상 20편은 대문(손안의 TV) 20채널과 같은 순서입니다. 20번 라이드청구·정산은 관리자 인증 전용입니다.</p>
+    </div>
+  </div>
+  <!-- v605 — 메뉴 안내 영상 재생기(이용안내 창 위에 한 겹). 영상은 누를 때만 불러온다 -->
+  <div class="gd-vid" id="gd-vid" role="dialog" aria-modal="true" aria-labelledby="gd-vid-tt" hidden onclick="if (event.target === this) gdVidClose()">
+    <div class="gd-vid-card" role="document">
+      <div class="gd-vid-h">
+        <span class="n" id="gd-vid-no">01</span>
+        <b id="gd-vid-tt">메뉴 안내 영상</b>
+        <button type="button" onclick="gdVidClose()" aria-label="안내 영상 닫기"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
+      </div>
+      <video id="gd-vid-v" playsinline controls loop preload="metadata" aria-label="메뉴 안내 영상"></video>
+      <p class="gd-vid-tags" id="gd-vid-tags"></p>
+      <div class="gd-vid-acts">
+        <button type="button" class="read" onclick="gdVidRead()">글로 읽기</button>
+        <button type="button" class="go" id="gd-vid-run" onclick="gdVidRun()">바로 실행</button>
+      </div>
+    </div>
+  </div>

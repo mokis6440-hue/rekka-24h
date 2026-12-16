@@ -1,0 +1,10 @@
+/* rkb-s91299 — index.html L91299 에서 첫 화면 밖 규칙만 (v621) */
+#rk-vs .vs-mid { position: relative; }
+#rk-vs .vs-mid > .vs-hero-q { z-index: 7; filter: drop-shadow(rgba(2, 20, 56, 0.42) 0px 5px 7px) drop-shadow(rgba(2, 20, 56, 0.22) 0px 14px 20px); position: absolute !important; inset: 0px 0px auto auto !important; margin: 0px !important; width: clamp(42px, 11.6vw, 54px) !important; height: clamp(42px, 11.6vw, 54px) !important; }
+#rk-vs[data-st] .vs-hero-q.vs-q-idle-pop { animation: auto ease 0s 1 normal none running none !important; transform: none !important; }
+#rk-vs[data-st] .vs-q3d .rkq-q, #rk-vs[data-st] .vs-q3d .rkq-dots, #rk-vs[data-st] .vs-q3d .rkq-bang { animation: auto ease 0s 1 normal none running none !important; }
+#rk-vs .vs-hero-q .vs-q-spec { position: absolute; z-index: 3; left: 19%; top: 12%; width: 40%; height: 22%; border-radius: 50%; pointer-events: none; opacity: 0.95; transform: rotate(-24deg); background-image: radial-gradient(closest-side, rgba(255, 255, 255, 0.97), rgba(255, 255, 255, 0.42) 56%, rgba(255, 255, 255, 0) 100%); filter: blur(0.6px); }
+#rk-vs[data-part="night"] .vs-mid > .vs-hero-q { filter: drop-shadow(rgba(56, 189, 248, 0.55) 0px 0px 9px) drop-shadow(rgba(2, 12, 27, 0.45) 0px 5px 9px); }
+@media (max-height: 740px) {
+  #rk-vs .vs-mid > .vs-hero-q { width: 40px !important; height: 40px !important; top: -2px !important; right: -2px !important; }
+}

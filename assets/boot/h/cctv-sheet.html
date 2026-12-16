@@ -1,0 +1,232 @@
+
+  <div class="rg-card cctv-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="cctv-title"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false" style="color:#dc2626"><use href="#i-cctv"/></svg> 24시간 도로 CCTV</h3>
+      <button type="button" class="rg-x" onclick="rkCctvClose()" aria-label="주변 도로 CCTV 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="rg-sub" style="margin:0 0 2px;">내 위치·찾는 지역 주변의 <b>실시간 도로 CCTV</b>를 <b>앱 안에서 바로</b> 보고, <b>영상 녹화</b>와 <b>이미지 저장</b>까지 합니다. 영상 <b>바로 아래 지도에서 카메라 핀</b>을 누르면 그 CCTV가 바로 재생되고, 영상 화면을 누르면 <b>영상이·지도를 가볍게 누르면 지도가</b> 전체화면으로 커집니다.</p>
+    <!-- ══ v586(#80956·#80971) — 검색·관심 CCTV 상단 묶음: 한 번에 접어 영상·지도를 위에서부터 넓게 쓴다 ══ -->
+    <div class="cctv-topfold" id="cctv-topfold">
+      <button type="button" class="cctv-topfold-btn" id="cctv-topfold-btn" aria-expanded="true" aria-controls="cctv-topfold-body" onclick="return rkCctvTopSet()" aria-label="검색·관심 CCTV 영역 접기 — 접으면 영상과 지도를 화면 위에서부터 넓게 봅니다">
+        <svg class="rk-ico cctv-topfold-ico" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="cctv-topfold-tx">검색 · 관심 CCTV 접기</b>
+      </button>
+      <div class="cctv-topfold-body" id="cctv-topfold-body">
+    <div class="cctv-now">
+      <b id="cctv-addr">현위치 확인 중…</b>
+      <span id="cctv-coord">위도 —, 경도 —</span>
+    </div>
+    <div class="cctv-search">
+      <div class="cctv-qbox">
+        <input id="cctv-q" class="cctv-q" type="search" placeholder="예) 세류사거리" autocomplete="off" enterkeyhint="search" onkeydown="if (event.key === 'Enter') { event.preventDefault(); rkCctvSearch(); }" aria-label="지역 이름으로 주변 도로 CCTV 찾기">
+        <!-- v559 — 비어 있고 커서가 없을 때: 예시 지명을 한 글자씩 찍고 깜빡이는 커서(|)로 순환 -->
+        <div class="cctv-qex" id="cctv-qex" aria-hidden="true" hidden><span class="cctv-qex-line" id="cctv-qex-line"><span class="cctv-qex-type" id="cctv-qex-type"></span><i class="cctv-qex-caret" id="cctv-qex-caret"></i></span></div>
+        <!-- v559 — 말로 찾기: 누르면 듣고, 말이 끝나면 그 지역 CCTV를 바로 찾아 재생 -->
+        <button type="button" class="cctv-mic" id="cctv-mic" onclick="return rkCctvVoiceToggle()" aria-pressed="false" aria-label="지역 이름을 말로 찾기 — 누르고 ‘매송 부근’처럼 말씀하세요"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg></button>
+      </div>
+      <button type="button" class="cctv-q-btn" onclick="rkCctvSearch()" aria-label="입력한 지역 주변 CCTV 찾기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>찾기</button>
+      <button type="button" class="cctv-q-btn" onclick="rkCctvHereAgain()" aria-label="현위치로 다시 찾기" style="background-image:linear-gradient(135deg,#7dd3fc,#0ea5e9)"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-target"/></svg>현위치</button>
+    </div>
+    <p class="cctv-vhint" id="cctv-vhint" role="status" aria-live="polite" hidden></p>
+    <div class="cctv-favhead"><b><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false" style="color:#f59e0b"><use href="#i-star-o"/></svg>관심 CCTV <span id="cctv-favcnt">0</span>개</b><span>원하는 만큼 저장 — 번호만 누르면 바로 전환</span></div>
+    <div class="cctv-favacts">
+      <button type="button" class="cctv-favadd" id="cctv-favadd" onclick="rkCctvFavToggle()" aria-label="지금 보고 있는 CCTV를 관심 CCTV에 추가 — 이미 있으면 해제"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>관심 CCTV 추가</button>
+      <button type="button" class="cctv-mvbtn" id="cctv-mvbtn" onclick="rkCctvMvOpen()" aria-label="상황실 멀티뷰 — 저장한 관심 CCTV를 모니터 크기에 맞춰 여러 칸으로 동시에 봅니다"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-fleet-map"/></svg>상황실 멀티뷰</button>
+    </div>
+    <div class="cctv-chips" id="cctv-chips" role="group" aria-label="관심 CCTV 번호 — 누르면 바로 전환, 길게 누르면 삭제"></div>
+      </div>
+    </div>
+    <div class="cctv-player" id="cctv-player">
+      <!-- v581 — [실시간 보기] / [지난 녹화 영상 검색하기] 두 탭 -->
+      <div class="cctv-tabs" id="cctv-tabs" role="tablist" aria-label="CCTV 창 — 실시간 보기 / 지난 녹화 영상 검색">
+        <button type="button" class="cctv-tab on" id="cctv-tab-live" role="tab" aria-selected="true" onclick="return rkArchTab(0)"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>실시간 보기</button>
+        <button type="button" class="cctv-tab arch" id="cctv-tab-arch" role="tab" aria-selected="false" onclick="return rkArchTab(1)"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg>지난 녹화 영상 검색하기<b id="cctv-arch-n">0</b></button>
+      </div>
+      <!-- v588(#82254) 전체화면에서 이전 화면으로 나가는 확실한 뒤로가기 -->
+      <button type="button" class="cctv-fsback" id="cctv-fsback" onclick="rkCctvFsBack(event)" aria-label="전체화면을 닫고 이전 화면으로 돌아가기"><b aria-hidden="true">‹</b>뒤로가기</button>
+      <!-- v580 — 기본 2창 동시 보기: [2창 동시 보기] / [1창만 보기] -->
+      <div class="cctv-duotoggle" id="cctv-duotoggle" role="group" aria-label="영상 창 수 — 1창만 보기 / 2창 동시 보기">
+        <button type="button" id="cctv-duo-on" onclick="return rkCctvDuoSet(true)" aria-pressed="true"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-fleet-map"/></svg>2창 동시 보기</button>
+        <button type="button" id="cctv-duo-off" onclick="return rkCctvDuoSet(false)" aria-pressed="false"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>1창만 보기</button>
+      </div>
+      <div class="cctv-duo" id="cctv-duo">
+      <div class="cctv-slot focus" id="cctv-slot1" data-slot="0">
+      <div class="cctv-stage" id="cctv-stage" data-cctv-slot="0" onclick="rkCctvTap(event)" role="group" aria-label="실시간 도로 CCTV 영상 — 누르면 전체화면으로 커집니다">
+        <video id="cctv-video" class="cctv-video" playsinline muted crossorigin="anonymous" preload="none" aria-label="실시간 도로 CCTV 영상"></video>
+        <div class="cctv-badges"><span class="cctv-live"><i aria-hidden="true"></i>LIVE</span><b id="cctv-now-name">CCTV를 고르는 중…</b></div>
+        <!-- ══ v620 — 영상이 정말 안 나오는 이유를 검은 화면 대신 그대로 보여 준다(인증키·한도·주변 없음) ══ -->
+        <div class="cctv-blank" id="cctv-blank" hidden>
+          <img class="cb-rk" src="assets/rekki-mascot.png?v=618" alt="" width="52" height="52" decoding="async" loading="lazy" data-rkw="1">
+          <b id="cctv-blank-t">실시간 영상을 받을 수 없습니다</b>
+          <span id="cctv-blank-s">잠시 뒤 [다시 찾기]를 눌러 주세요.</span>
+          <button type="button" class="cb-btn" onclick="return rkCctvAgain()"><svg class="rk-ico" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>다시 찾기</button>
+        </div>
+        <span class="cctv-swhint" aria-hidden="true"><svg class="rk-ico" viewBox="0 0 24 24" width="11" height="11" focusable="false"><use href="#i-swipe"/></svg><i>‹</i>좌우 스와이프<i>›</i></span>
+        <!-- v583(#80008) — PC는 손가락 스와이프가 안 되니 영상 좌우 끝에 이전/다음 버튼(모바일은 터치) -->
+        <button type="button" class="cctv-nav prev" data-slot="0" data-dir="-1" onclick="return rkCctvNavClick(event)" aria-label="이전 CCTV 영상으로"><i aria-hidden="true">‹</i></button>
+        <button type="button" class="cctv-nav next" data-slot="0" data-dir="1" onclick="return rkCctvNavClick(event)" aria-label="다음 CCTV 영상으로"><i aria-hidden="true">›</i></button>
+        <button type="button" class="cctv-rotbtn" id="cctv-rot" onclick="return rkCctvRotate()" aria-label="가로 꽉찬 화면 — 누르면 폰을 돌려 영상을 화면에 꽉 채우고, 다시 누르면 세로로 돌아옵니다"><svg class="rk-ico" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-rotate-phone"/></svg><span id="cctv-rot-tx">회전</span></button>
+        <div class="cctv-state" id="cctv-state" hidden><span id="cctv-state-tx">다시 연결 중…</span></div>
+        <button type="button" class="cctv-zoomin" id="cctv-zoomin" onclick="rkCctvFull(true)" aria-label="영상 전체화면으로 크게 보기"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>확대</button>
+        <button type="button" class="cctv-fsx" id="cctv-fsx" hidden onclick="rkCctvFull(false)" aria-label="전체화면 닫고 원래 크기로 되돌리기"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+      </div>
+      <span class="cctv-slotno" aria-hidden="true">1번 창</span>
+      </div>
+      <!-- v580 — 2번 창: 2번째로 가까운 CCTV를 동시에 재생(독립 재생·재연결·끄기) -->
+      <div class="cctv-slot" id="cctv-slot2" data-slot="1" hidden>
+        <div class="cctv-stage" id="cctv-stage2" data-cctv-slot="1" onclick="rkCctvTap2(event)" role="group" aria-label="두 번째 실시간 CCTV 영상 — 누르면 이 창을 골라 전체화면으로 봅니다">
+          <video id="cctv-video2" class="cctv-video" playsinline muted crossorigin="anonymous" preload="none" aria-label="두 번째 실시간 CCTV 영상"></video>
+          <div class="cctv-badges"><span class="cctv-live"><i aria-hidden="true"></i>LIVE</span><b id="cctv-now-name2">2번 창</b></div>
+          <!-- v583(#79983) — 2번 창에도 좌우 스와이프 안내 + 좌우 화살표(이 창의 이전/다음 CCTV) -->
+          <span class="cctv-swhint" aria-hidden="true"><svg class="rk-ico" viewBox="0 0 24 24" width="11" height="11" focusable="false"><use href="#i-swipe"/></svg><i>‹</i>좌우 스와이프<i>›</i></span>
+          <button type="button" class="cctv-nav prev" data-slot="1" data-dir="-1" onclick="return rkCctvNavClick(event)" aria-label="2번 창 이전 CCTV 영상으로"><i aria-hidden="true">‹</i></button>
+          <button type="button" class="cctv-nav next" data-slot="1" data-dir="1" onclick="return rkCctvNavClick(event)" aria-label="2번 창 다음 CCTV 영상으로"><i aria-hidden="true">›</i></button>
+          <div class="cctv-state" id="cctv-state2" hidden><span id="cctv-state2-tx">다시 연결 중…</span></div>
+          <button type="button" class="cctv-slotx" id="cctv-slot2-x" onclick="return rkCctvSlotClose2()" aria-label="2번 창 영상 끄기 — 1번 창은 그대로 재생됩니다"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+          <button type="button" class="cctv-zoomin" id="cctv-zoomin2" onclick="return rkCctvFull2()" aria-label="2번 창 영상 전체화면으로 크게 보기"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>확대</button>
+        </div>
+        <span class="cctv-slotno" aria-hidden="true">2번 창</span>
+      </div>
+      </div>
+      <div class="cctv-tools">
+        <button type="button" class="cctv-tool rec" id="cctv-rec" onclick="rkCctvRecToggle()" aria-label="실시간 영상 녹화 시작 — 멈추면 폰에 파일로 저장"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-dot-on"/></svg>녹화 시작</button>
+        <button type="button" class="cctv-tool" id="cctv-shot" onclick="rkCctvShot()" aria-label="지금 화면을 이미지로 저장"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg>촬영(이미지)</button>
+        <button type="button" class="cctv-tool" id="cctv-full" onclick="rkCctvFull(true)" aria-label="영상 전체화면으로 보기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>전체화면</button>
+        <button type="button" class="cctv-tool off" id="cctv-off" onclick="return rkCctvVideoOff()" aria-label="이전 영상 닫기·영상 끄기 — 지금 재생 중인 영상을 바로 멈추고 플레이어를 닫습니다"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>영상 끄기</button>
+      </div>
+      <div class="cctv-recinfo" id="cctv-recinfo" hidden><span class="cctv-recdot" aria-hidden="true"></span><b id="cctv-rectime">00:00</b> 녹화 중 — [녹화 중지]를 누르면 폰의 Download 폴더에 저장됩니다.</div>
+      <!-- ══ v557 — 예약·타이머 자동 녹화 (값음을 고르면 바로 시작, 시간이 되면 자동 정지·저장) ══ -->
+      <div class="rk-sched" id="cctv-sched" role="group" aria-label="예약 녹화 — 시간을 고르면 그 시간 뒤 저절로 멈추고 저장합니다">
+        <div class="rk-sched-head"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>예약 녹화<span>고르면 바로 시작 · 시간이 되면 자동 저장</span></div>
+        <div class="rk-sched-chips">
+          <button type="button" data-min="5" onclick="return rkSchedStart('cctv',5,this)">5분</button>
+          <button type="button" data-min="10" onclick="return rkSchedStart('cctv',10,this)">10분</button>
+          <button type="button" data-min="15" onclick="return rkSchedStart('cctv',15,this)">15분</button>
+          <button type="button" data-min="30" onclick="return rkSchedStart('cctv',30,this)">30분</button>
+        </div>
+        <div class="rk-sched-run" id="cctv-sched-run" hidden><span class="rk-sched-left">남은 시간 <b id="cctv-sched-left">00:00</b> · 저장 <i id="cctv-sched-seg">1/1</i></span><button type="button" onclick="return rkSchedFinish()">예약 취소·지금 저장</button></div>
+        <p class="rk-sched-note">화면이 켜져 있는 동안만 녹화되며, 다른 앱 이동·화면 꺼짐 시 브라우저 정책상 중단될 수 있습니다. 30분은 <b>15분씩 나눠</b> 저장됩니다.</p>
+      </div>
+      <!-- ══ v581 — 24시간 PC 연속 분할 녹화: 저장하고 곧바로 다음 조각을 이어 찍는다 ══ -->
+      <div class="rk-long" id="cctv-long" role="group" aria-label="24시간 연속 분할 녹화 — 30분 또는 1시간마다 자동 저장하고 곧바로 이어서 녹화합니다">
+        <div class="rk-long-head"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-film"/></svg>24시간 연속 분할 녹화<span>PC 상황실용 · 저장하고 곧바로 이어서 계속</span></div>
+        <div class="rk-long-btns">
+          <button type="button" data-min="30" onclick="return rkLongStart(30)">30분마다 자동 저장 · 연속 실행</button>
+          <button type="button" data-min="60" onclick="return rkLongStart(60)">1시간마다 자동 저장 · 연속 실행</button>
+        </div>
+        <div class="rk-long-run" id="cctv-long-run" hidden>
+          <span class="rk-long-badge"><i aria-hidden="true"></i>연속 녹화 중 · <b id="cctv-long-el">00:00:00</b></span>
+          <span class="rk-long-meta"><b id="cctv-long-seg">1</b>회차 · 저장 <b id="cctv-long-saved">0</b>건 · 공간 <b id="cctv-long-pt">0%</b></span>
+          <button type="button" class="rk-long-stop" onclick="return rkLongStop()"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-stop"/></svg>연속 녹화 중지</button>
+        </div>
+        <label class="rk-long-chk"><input type="checkbox" id="cctv-long-disk" onchange="rkLongDiskSave()">PC의 Download 폴더에도 파일로 저장 (기본: 보관함에만)</label>
+        <p class="rk-long-note">한 번 누르면 <b>30분(또는 1시간)</b>마다 그 조각을 안전하게 마무리해 <b>지난 녹화 보관함</b>에 저장하고 <b>곧바로 다음 조각</b>을 이어 찍습니다. 조각마다 메모리를 비우므로 <b>24시간 내내</b> 멈추지 않고, 화면이 켜져 있는 동안만 녹화됩니다(화면 꺼짐·다른 앱 이동 시 브라우저 정책상 중단될 수 있음).</p>
+      </div>
+      <!-- ══ v581 — 지난 녹화 영상 검색: 날짜·시간대·위치 이름으로 찾아 바로 재생 ══ -->
+      <div class="rk-arch" id="cctv-arch" hidden role="region" aria-label="지난 녹화 영상 검색 — 이 기기에 저장된 녹화를 날짜·시간대·이름으로 찾아 바로 재생합니다">
+        <div class="rk-arch-head">
+          <b><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg>지난 녹화 영상 검색</b>
+          <span id="cctv-arch-usage">저장 공간 확인 중…</span>
+        </div>
+        <div class="rk-arch-space" aria-hidden="true"><i id="cctv-arch-bar"></i><b id="cctv-arch-pct">0%</b></div>
+        <p class="rk-arch-warn" id="cctv-arch-warn" hidden><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg>저장 공간이 80%를 넘었습니다 — 가장 오래된 녹화부터 자동으로 정리합니다.</p>
+        <p class="rk-arch-trim" id="cctv-arch-trim" hidden></p>
+        <label class="rk-arch-auto"><input type="checkbox" id="cctv-arch-auto" checked onchange="rkArchAutoSet(this.checked)">용량이 차면 오래된 녹화 자동 정리 (기본 켜짐)</label>
+        <div class="rk-arch-filters">
+          <label>날짜<input type="date" id="cctv-arch-date" onchange="rkArchRender()" aria-label="날짜로 찾기"></label>
+          <label>시작<input type="time" id="cctv-arch-from" value="00:00" onchange="rkArchRender()" aria-label="시작 시각"></label>
+          <label>끝<input type="time" id="cctv-arch-to" value="23:59" onchange="rkArchRender()" aria-label="끝 시각"></label>
+        </div>
+        <div class="rk-arch-q"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><input id="cctv-arch-q" type="search" placeholder="위치·CCTV 이름으로 찾기 (예: 매송IC · 세류사거리)" autocomplete="off" oninput="rkArchRender()" aria-label="위치·CCTV 이름으로 지난 녹화 찾기"></div>
+        <div class="rk-arch-quick" role="group" aria-label="시간대 빠른 선택 · 전체 포맷">
+          <button type="button" onclick="return rkArchQuick(0,24)">00~24시</button>
+          <button type="button" onclick="return rkArchQuick(6,12)">06~12시</button>
+          <button type="button" onclick="return rkArchQuick(12,18)">12~18시</button>
+          <button type="button" onclick="return rkArchQuick(18,24)">18~24시</button>
+          <button type="button" class="fmt" onclick="return rkArchFormatAll()"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg>전체 포맷(초기화)</button>
+        </div>
+        <p class="rk-arch-note"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>녹화 영상은 <b>녹화한 이 기기(PC·폰 브라우저)</b> 안에만 저장됩니다 — 서버·다른 기기로는 가지 않습니다.</p>
+        <div id="cctv-arch-list" class="rk-arch-list" role="list"></div>
+        <div id="cctv-arch-empty" class="rk-arch-empty">아직 저장된 녹화가 없습니다 — <b>[녹화 시작]</b>·<b>[예약 녹화]</b>·<b>[24시간 연속 분할 녹화]</b>로 녹화하면 여기에 차곡차곡 쌓입니다.</div>
+        <div class="rk-arch-player" id="cctv-arch-player" hidden>
+          <div class="rk-arch-phead"><b id="cctv-arch-ptitle">녹화 영상</b><button type="button" onclick="return rkArchPlayClose()">닫기</button></div>
+          <video id="cctv-arch-video" controls playsinline preload="metadata" aria-label="지난 녹화 영상 재생"></video>
+        </div>
+        <button type="button" class="rk-freejoin in-arch" onclick="return rkCctvFreeJoin()" aria-label="견인차·물류회사·보험사 무료 입점 — 사진 한 장으로 가입하고 24시간 CCTV 관제·분할 녹화·지난 영상 검색을 무료로 쓰세요"><span class="fj-ico" aria-hidden="true"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg></span><span class="fj-tx"><b>사진 한 장 무료 입점·관제 가입하기</b><i>견인차·물류회사·보험사 — 이 관제·녹화·검색을 무료로</i></span><span class="fj-go" aria-hidden="true">›</span></button>
+      </div>
+    </div>
+    <!-- ══ v581 — 견인차·물류회사·보험사 무료 입점 유도 (CCTV 창 안) ══ -->
+    <button type="button" class="rk-freejoin" id="cctv-freejoin" onclick="return rkCctvFreeJoin()" aria-label="견인차·물류회사·보험사 무료 입점 — 사진 한 장으로 가입하고 24시간 CCTV 관제·분할 녹화·지난 영상 검색을 무료로 쓰세요"><span class="fj-ico" aria-hidden="true"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg></span><span class="fj-tx"><b>사진 한 장 무료 입점·관제 가입하기</b><i>견인차 · 물류회사 · 보험사 — 24시간 CCTV 관제·분할 녹화·지난 영상 검색 무료</i></span><span class="fj-go" aria-hidden="true">›</span></button>
+    <!-- ══ v577 — 주변 CCTV 지도: 카메라 핀을 누르면 그 영상이 바로 재생 (일반·위성·지형·교통정보) ══ -->
+    <div class="cctv-mapbox" id="cctv-mapbox">
+      <!-- ══ v620 (사장님 지시 2026-12-16) — 지도탭 아이콘 모두 레키 얼굴로 통일 ══ -->
+      <div class="cctv-maptabs" role="tablist" aria-label="지도 종류 — 일반 · 위성 · 지형 · 교통정보">
+        <button type="button" class="cctv-maptab on" data-layer="normal" role="tab" aria-selected="true" onclick="return rkCmapSetLayer('normal')"><span class="mt-rk"><img src="assets/rekki-mascot.png?v=618" alt="" width="18" height="18" decoding="async" loading="lazy" data-rkw="1"></span>일반</button>
+        <button type="button" class="cctv-maptab" data-layer="sat" role="tab" aria-selected="false" onclick="return rkCmapSetLayer('sat')"><span class="mt-rk"><img src="assets/rekki-mascot.png?v=618" alt="" width="18" height="18" decoding="async" loading="lazy" data-rkw="1"></span>위성</button>
+        <button type="button" class="cctv-maptab" data-layer="terrain" role="tab" aria-selected="false" onclick="return rkCmapSetLayer('terrain')"><span class="mt-rk"><img src="assets/rekki-mascot.png?v=618" alt="" width="18" height="18" decoding="async" loading="lazy" data-rkw="1"></span>지형</button>
+        <button type="button" class="cctv-maptab" data-layer="traffic" role="tab" aria-selected="false" onclick="return rkCmapSetLayer('traffic')"><span class="mt-rk"><img src="assets/rekki-mascot.png?v=618" alt="" width="18" height="18" decoding="async" loading="lazy" data-rkw="1"></span>교통정보</button>
+      </div>
+      <div class="cctv-map" id="cctv-map" role="application" aria-label="주변 CCTV 카메라 지도 — 카메라 핀을 누르면 그 CCTV 영상이 바로 재생되고, 지도를 가볍게 누르면 전체화면으로 커집니다">
+        <p class="cctv-mapmsg" id="cctv-mapmsg">지도를 준비하는 중…</p>
+        <div class="cctv-mapctl">
+          <button type="button" class="cctv-mapbtn" onclick="return rkCmapZoom(1)" aria-label="지도 확대">+</button>
+          <button type="button" class="cctv-mapbtn" onclick="return rkCmapZoom(-1)" aria-label="지도 축소">−</button>
+          <!-- v620 — [내 위치로] 등 지도 버튼 아이콘도 레키 얼굴 + 작은 기능 배지로 통일 -->
+          <button type="button" class="cctv-mapbtn" onclick="return rkCmapHere()" aria-label="현재 위치로 지도 이동"><span class="rkbtn-rk"><img src="assets/rekki-mascot.png?v=618" alt="" width="26" height="26" decoding="async" loading="lazy" data-rkw="1"><i class="rkbtn-bb"><svg class="rk-ico" viewBox="0 0 24 24" width="9" height="9" aria-hidden="true" focusable="false"><use href="#i-target"/></svg></i></span></button>
+          <!-- v579 — [확대] 지도를 화면 전체(100dvh)로 / [복원] 원래 높이로 -->
+          <button type="button" class="cctv-mapbtn wide" id="cctv-mapfull" onclick="return rkCmapFull()" aria-label="지도를 화면 전체로 확대 — 다시 누르면 원래 크기로 돌아옵니다" aria-pressed="false"><span class="rkbtn-rk sm"><img src="assets/rekki-mascot.png?v=618" alt="" width="22" height="22" decoding="async" loading="lazy" data-rkw="1"><i class="rkbtn-bb"><svg class="rk-ico" id="cctv-mapfull-ico" viewBox="0 0 24 24" width="9" height="9" aria-hidden="true" focusable="false"><use href="#i-expand"/></svg></i></span><span id="cctv-mapfull-tx">확대</span></button>
+          <button type="button" class="cctv-mapbtn wide" id="cctv-mapfull-x" onclick="return rkCmapFull(false)" aria-label="지도 전체화면 닫기 — 원래 크기로 돌아갑니다" hidden><span class="rkbtn-rk sm"><img src="assets/rekki-mascot.png?v=618" alt="" width="22" height="22" decoding="async" loading="lazy" data-rkw="1"><i class="rkbtn-bb"><svg class="rk-ico" viewBox="0 0 24 24" width="9" height="9" aria-hidden="true" focusable="false"><use href="#i-collapse"/></svg></i></span><span>복원</span></button>
+        </div>
+        <!-- v579 — 지도를 옮기면 그 자리 주변 CCTV를 최대 60곳까지 더 불러온다 -->
+        <button type="button" class="cctv-more" id="cctv-more" onclick="return rkCctvLoadMore()" aria-label="지금 지도 중심 주변 CCTV를 더 불러오기 — 최대 60곳"><span class="rkbtn-rk xs"><img src="assets/rekki-mascot.png?v=618" alt="" width="20" height="20" decoding="async" loading="lazy" data-rkw="1"><i class="rkbtn-bb"><svg class="rk-ico" viewBox="0 0 24 24" width="8" height="8" aria-hidden="true" focusable="false"><use href="#i-cctv"/></svg></i></span><span id="cctv-more-tx">이 지역 CCTV 더 보기</span></button>
+        <div class="cctv-maplegend" id="cctv-maplegend" hidden>
+          <span><i style="background:#3adf00"></i>원활</span>
+          <span><i style="background:#ff9966"></i>서행</span>
+          <span><i style="background:#fe2e2e"></i>정체</span>
+        </div>
+        <!-- ══ v620 — 지도 안 반경·카메라 구분 표시: 내 위치 기준 탐색 반경 + 일반/재생 중 카메라 ══ -->
+        <div class="cctv-ringcap" id="cctv-ringcap"><i class="rc-ring" aria-hidden="true"></i><b>내 위치 탐색 반경 <span id="cctv-ring-km">15</span>km</b><span class="rc-dot">·</span><b class="rc-cam">카메라 <span id="cctv-cam-n">0</span>곳</b></div>
+      </div>
+      <div class="cctv-mapkey" id="cctv-mapkey" role="group" aria-label="지도 표시 — 탐색 반경 · 일반 카메라 · 재생 중 카메라">
+        <span class="k-ring"><i aria-hidden="true"></i>반경 <b id="cctv-key-ring">15</b>km</span>
+        <span class="k-cam"><i class="ci" aria-hidden="true"><img src="assets/rekki-mascot.png?v=618" alt="" width="14" height="14" decoding="async" loading="lazy" data-rkw="1"></i>일반 카메라</span>
+        <span class="k-now"><i aria-hidden="true"><img src="assets/rekki-mascot.png?v=618" alt="" width="14" height="14" decoding="async" loading="lazy" data-rkw="1"></i>재생 중</span>
+        <button type="button" class="cctv-again" id="cctv-again" onclick="return rkCctvAgain()"><svg class="rk-ico" viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>다시 찾기</button>
+      </div>
+      <div class="cctv-mapfoot">
+        <span id="cctv-mapnote">지도 © OpenStreetMap · 실시간 소통 © 도시교통정보센터(UTIC)</span>
+        <button type="button" class="cctv-mapfold" id="cctv-mapfold" onclick="return rkCmapFold()" aria-expanded="true">
+          <svg class="rk-ico" width="10" height="10" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="cctv-mapfold-tx">지도 접기</b>
+        </button>
+      </div>
+    </div>
+    <div class="cctv-listhead"><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false" style="color:#ef4444"><use href="#i-cctv"/></svg>가까운 도로 CCTV</b><span id="cctv-listnote">불러오는 중…</span></div>
+    <div class="cctv-list" id="cctv-list" role="group" aria-label="가까운 도로 CCTV 목록 — 누르면 앱에서 바로 재생"></div>
+    <div class="cctv-acts">
+      <a class="cctv-btn its" id="cctv-its" href="https://www.its.go.kr/map/cctv" target="_blank" rel="noopener" aria-label="국토부 도로 CCTV — 고속도로·국도 실시간 CCTV 지도를 새 창에서 엽니다"><b><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false" style="color:#ef4444"><use href="#i-cctv"/></svg>국토부 도로 CCTV</b><span>고속도로·국도 지도로 보기 — 국가교통정보센터</span></a>
+      <a class="cctv-btn utic" id="cctv-utic" href="https://www.utic.go.kr/map/map.do?menu=cctv" target="_blank" rel="noopener" aria-label="도시 도로 CCTV — 시내·지방도 실시간 CCTV 지도를 새 창에서 엽니다"><b><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-cctv"/></svg>도시 도로 CCTV</b><span>시내·지방도 지도로 보기 — 도시교통정보센터</span></a>
+    </div>
+    <button type="button" class="cctv-copy" id="cctv-copy" onclick="rkCctvCopy()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg>여기 위치 주소 복사 — CCTV 지도 검색에 붙여 넣기</button>
+    <p class="cctv-tip"><b>관심 CCTV · 상황실 멀티뷰</b> — 자주 출동하는 주요 거점(예: 매송IC·비봉·팔탄)을 <b>원하는 만큼 개수 제한 없이</b> 저장해 두고 <b>번호만 누르면 1초 만에</b> 그 CCTV로 전환됩니다([+ 관심 CCTV 추가], 칩을 길게 누르면 삭제). <b>[상황실 멀티뷰]</b>를 누르면 저장한 CCTV 전체를 <b>모니터 크기에 맞춘 여러 칸</b>으로 한꺼번에 관제하고(큰 화면 4~6열), 칸을 누르면 그 CCTV가 크게 열려 녹화·촬영도 됩니다. 화면에 보이는 칸부터 순차 연결해 부하를 줄입니다.</p>
+    <p class="cctv-tip"><b>24시간 끊기지 않는 시청</b> — 영상 주소는 90초마다 저절로 새로 받아 이어 붙이고, 멈추면 스스로 다시 연결합니다. <b>[녹화 시작]</b>으로 실시간 영상을 <b>rekka-cctv-날짜-시간.webm</b> 파일로, <b>[촬영]</b>으로 지금 화면을 <b>PNG 이미지</b>로 저장합니다(폰의 <b>Download</b> 폴더). <b>“매송 부근 CCTV 열어줘”</b>처럼 지역 이름으로도 바로 엽니다. <b>영상 화면을 좌우로 밀면(스와이프) 이전·다음 CCTV로 바로 넘어가고</b>, <b>[영상 끄기]</b>를 누르면 재생·녹화를 멈추고 플레이어만 깔끔히 닫습니다.</p>
+    <!-- ══ v581 — 24시간 연속 분할 녹화 · 지난 녹화 검색 안내 (창 안) ══ -->
+    <p class="cctv-tip"><b>24시간 연속 분할 녹화 · 지난 녹화 검색</b> — CCTV 창 위 <b>[24시간 연속 분할 녹화]</b>에서 <b>30분</b>이나 <b>1시간</b>을 한 번 누르면 그 주기마다 조각을 저장하고 <b>곧바로 이어서</b> 계속 녹화합니다(PC 상황실용, 선택한 창 기준). 저장된 조각은 <b>[지난 녹화 영상 검색하기]</b> 탭에서 <b>날짜·시간대·위치 이름</b>으로 찾아 <b>바로 재생</b>하며, 용량이 <b>80%</b>를 넘으면 가장 오래된 녹화부터 자동으로 정리합니다. 모든 녹화는 <b>녹화한 이 기기 안에만</b> 저장됩니다. 견인차·물류회사·보험사는 <b>[사진 한 장 무료 입점·관제 가입하기]</b>로 입점비 0원에 바로 연결됩니다.</p>
+    <p class="cctv-note">영상은 국토교통부·경찰청이 제공하며, 점검·통신 상태에 따라 잠시 나오지 않을 수 있습니다. 운전 중에는 조작하지 마세요.</p>
+  </div>
+  <!-- ══ v620 (사장님 지시 2026-12-16) — 하단 시그니처 3버튼 복구: 4채널 · 홈 · 뒤로
+       · 다른 화면과 같은 순서·같은 모양으로 01 고속도로 CCTV 아래에도 늘 보이게 둔다
+       · 높이만큼 카드 아래 여백을 비워 플로팅 [레키] 단추와도 겹치지 않는다 ══ -->
+  <div class="cctv-bnav" id="cctv-bnav" role="group" aria-label="01 고속도로 CCTV — 4채널 · 홈 · 뒤로">
+    <button type="button" class="cnvb" onclick="return rkCctvNavGo('tv')" aria-label="4채널 — 4채널 멀티 화면으로 이동">
+      <span class="cnvb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7.6" height="7.6" rx="1.7"/><rect x="13.4" y="3" width="7.6" height="7.6" rx="1.7"/><rect x="3" y="13.4" width="7.6" height="7.6" rx="1.7"/><rect x="13.4" y="13.4" width="7.6" height="7.6" rx="1.7"/></svg></span>
+      <span class="cnvb-lb">4채널</span>
+    </button>
+    <button type="button" class="cnvb home" onclick="return rkCctvNavGo('home')" aria-label="홈 — 레키 대문 첫 화면으로">
+      <span class="cnvb-ic"><img src="assets/rekki-home-logo.png?v=618" width="42" height="42" alt="" decoding="async" loading="lazy" data-rkw="1"></span>
+      <span class="cnvb-lb">홈</span>
+    </button>
+    <button type="button" class="cnvb" onclick="return rkCctvNavGo('back')" aria-label="뒤로 — 이 CCTV 창을 닫고 이전 화면으로">
+      <span class="cnvb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 19v-6.4a4.1 4.1 0 0 0-4.1-4.1H4.6"/><path d="M8.6 4.6 4.4 8.5l4.2 3.9"/></svg></span>
+      <span class="cnvb-lb">뒤로</span>
+    </button>
+  </div>

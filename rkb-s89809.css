@@ -1,0 +1,10 @@
+/* rkb-s89809 — index.html L89809 에서 첫 화면 밖 규칙만 (v621) */
+.tv-frame:not(.tv-expanded) .tv-close, #tv-frame:not(.tv-expanded) .tv-close { display: none !important; }
+#tv-frame > #tv-wx { border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; background: none !important; box-shadow: none !important; max-width: none !important; padding: 0px !important; }
+#rk-vs .vs-ans::before { content: none !important; display: none !important; }
+#rk-vs .vs-ans > li.vs-ans-head { align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; text-align: left; overflow: visible; display: flex !important; flex: 0 0 auto !important; margin: 0px 0px 1px !important; padding: 0px !important; }
+#rk-vs .vs-ans-head .vs-hifold { flex: 0 0 auto; z-index: 1; margin: 0px !important; }
+#rk-vs .vs-ans-head .rktog-chip { margin: 0px; font-size: 12px; padding: 5px 10px; }
+#rk-vs .vs-ans-head .rktog-hint { display: none; }
+#rk-vs .vs-ans-head .vs-ans-badge { flex: 0 0 auto; margin-left: auto; display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 22px; padding: 0px 9px; border-radius: 999px; background-image: linear-gradient(135deg, rgb(251, 146, 60) 0%, rgb(244, 63, 94) 58%, rgb(168, 85, 247) 100%); color: rgb(255, 255, 255); font-size: 11px; font-weight: 900; letter-spacing: 0.2px; box-shadow: rgba(244, 63, 94, 0.35) 0px 2px 10px; }
+#rk-vs.vs-hi-off .vs-ans-head .vs-hifold { display: none !important; }

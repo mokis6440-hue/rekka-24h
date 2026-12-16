@@ -1,0 +1,62 @@
+
+      <div class="rg-card" role="document">
+        <div class="rg-grip" aria-hidden="true"></div>
+        <div class="rg-head">
+          <span class="rg-ico" id="bfg-ico" aria-hidden="true"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-car"/></svg></span>
+          <h3 class="rg-title" id="bfg-title">사용방법</h3>
+          <button type="button" class="rg-x" onclick="closeBfGuide()" aria-label="사용방법 안내 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+        </div>
+        <p class="rg-sub" id="bfg-sum" style="margin:0 0 8px;"></p>
+        <div class="bfg-langs" id="bfg-langs" role="group" aria-label="안내 언어" hidden></div>
+        <!-- v497 —  만능 카메라 사용방법 1차: 용도(1·2·3) 선택 카드. 고른 용도로 2차 카메라가 열린다 -->
+        <div class="bfg-pick" id="bfg-pick" role="group" aria-label="기능·용도 선택" hidden></div>
+        <span class="rcg-sec" id="bfg-sec"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>설명서 — 이렇게 쓰면 됩니다</span>
+        <ol class="bfg-steps" id="bfg-steps"></ol>
+        <p class="bfg-tap-hint" id="bfg-tap-hint" hidden><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-hand"/></svg>한 번 누르면 선택 · 오른쪽 ▶ 를 누르면 바로 실행</p>
+        <div class="bfg-fig" id="bfg-fig" hidden></div>
+        <p class="bfg-tip" id="bfg-tip"></p>
+        <div class="bfg-acts">
+          <button type="button" class="bfg-run" id="bfg-run" onclick="bfgRun()">▶ 바로 실행하기</button>
+          <button type="button" class="bfg-run alt" id="bfg-alt" onclick="bfgAltRun()" hidden><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg>사진 번역</button>
+          <!-- v496 — 전화 사용방법 카드 안에서 바로 거는 패널(말로 / 직접 입력 / 3개 직통) -->
+          <div class="bfg-call" id="bfg-call" hidden>
+            <!-- v533 — 긴 막대 탭: 위는 전체 폭 메인(bfg-run), 아래는 2열 × 2행 와이드 막대(전화걸기 | 끊기 / 음성으로걸기 | 연락처) -->
+            <div class="bc-grid">
+              <button type="button" class="bc-call" id="bc-call" onclick="rkCallGo()">전화걸기</button>
+              <button type="button" class="bc-hang" id="bc-hang" onclick="rkCallHangup()">끊기</button>
+              <button type="button" class="bc-voice" id="bc-voice" onclick="rkCallVoiceStart()">음성으로걸기</button>
+              <button type="button" class="bc-contact" id="bc-contact" onclick="rkCallContacts()">연락처</button>
+            </div>
+            <div class="bc-row">
+              <input id="bc-inp" type="text" inputmode="tel" autocomplete="off" enterkeyhint="go" placeholder="번호 또는 이름 (예: 010-1234-5678 · 홍길동)" aria-label="전화할 번호 또는 이름" onkeydown="if(event.key==='Enter'){event.preventDefault();rkCallGo();}">
+              <button type="button" class="bc-go" onclick="rkCallGo()">통화</button>
+            </div>
+            <div class="bc-dir">
+              <a href="tel:01087534982" rel="noopener">전문상담<em>010-8753-4982</em></a>
+              <a href="tel:01049491079" rel="noopener">상황실<em>010-4949-1079</em></a>
+              <a href="tel:15994984" rel="noopener">대표번호<em>1599-4984</em></a>
+            </div>
+            <!-- v536(#66030) — 3번을 누르기 전에는 숨어 있다가 펼쳐지는 소분류 -->
+            <div class="bc-subdir" id="bc-subdir" hidden>
+              <a href="tel:01087534982" rel="noopener"><span>1. 전문상담</span><em>010-8753-4982</em></a>
+              <a href="tel:01049491079" rel="noopener"><span>2. 상황실</span><em>010-4949-1079</em></a>
+              <a href="tel:15994984" rel="noopener"><span>3. 대표번호</span><em>1599-4984</em></a>
+            </div>
+            <!-- v536(#66086) — 4번 상세설명 패널(평소 숨김 · 4번을 누르거나 이름으로 전화 실패 시 펼침) -->
+            <div class="bc-namehint" id="bc-namehint" hidden>
+              <b class="nh-ttl">이름으로 전화걸기 — 상세 안내</b>
+              <div class="nh-now"><b>지금 바로 되는 것</b> — 번호를 말하기(“010-1234-5678”) · <b>상황실·대표번호·전문상담</b> 말하기 · 위 <b>1·2·3번</b> 버튼으로 통화</div>
+              <div class="nh-way"><b>방법 A · 내 폰 연락처 불러오기</b><br>[내 폰 연락처 불러오기] → 전체 선택(또는 원하는 사람만 체크) → 완료.<br><em>연락처는 이 폰에만 저장되고 서버로 보내지 않습니다.</em></div>
+              <div class="nh-way"><b>방법 B · .vcf 파일 올리기</b><br>폰 연락처 앱 → ⋮(설정) → 연락처 관리 → 연락처 내보내기(.vcf) → 아래 [.vcf 파일 올리기]로 1회 등록.</div>
+              <div class="nh-note">한 번만 등록하면 그 뒤로는 “충수한테 전화”·“지민 맘 전화해줘”처럼 이름만 말해도 바로 연결됩니다.</div>
+            </div>
+            <div class="bc-import-row">
+              <button type="button" class="bc-import" id="bc-import" onclick="rkContactsImport(event)"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px;margin-right:3px;"><use href="#i-person"/></svg>연락처 1회 등록</button>
+              <button type="button" class="bc-vcf" id="bc-vcf" onclick="rkVcfPick()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px;margin-right:3px;"><use href="#i-doc-up"/></svg>.vcf 파일 올리기</button>
+            </div>
+            <div class="bc-import-n" data-rk-contacts-n style="text-align:center;font-size:11.5px;color:#0e7490;font-weight:800;">저장된 연락처 0명</div>
+          </div>
+          <button type="button" class="bfg-fb" id="bfg-fb" onclick="bfgFeedback()" aria-label="불편사항·개선사항 보내기 — 개선 피드백"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg>개선 피드백</button>
+        </div>
+      </div>
+    

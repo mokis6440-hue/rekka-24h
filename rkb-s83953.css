@@ -1,0 +1,119 @@
+/* rkb-s83953 — index.html L83953 에서 첫 화면 밖 규칙만 (v621) */
+html[data-rkpart="sunset"] body { --bg-1: #ffe7d4; --bg-2: #ffc9aa; --glow: rgba(251, 146, 60, .30); }
+html[data-rkwx="snow"] body { --bg-1: #eef7ff; --bg-2: #d7e9fb; --glow: rgba(56, 189, 248, .26); }
+html[data-rkpart="sunset"][data-rkwx="rain"] body { --bg-1: #e7dada; --bg-2: #cdbdc3; }
+html[data-rkpart="sunset"][data-rkwx="snow"] body { --bg-1: #fcece6; --bg-2: #ebd8de; }
+html[data-rkpart="night"] body { --bg-1: #0a1526; --bg-2: #040a14; --glow: rgba(56, 189, 248, .22); }
+html[data-rkpart="night"][data-rkwx="rain"] body { --bg-1: #08131f; --bg-2: #03080f; }
+html[data-rkpart="night"][data-rkwx="snow"] body { --bg-1: #0b1830; --bg-2: #060f1e; }
+html[data-rkpart="night"] .page { background-image: radial-gradient(128% 56% at 50% -8%, rgba(125, 211, 252, 0.17) 0%, rgba(125, 211, 252, 0) 64%), linear-gradient(rgba(11, 24, 44, 0.3) 0%, rgba(7, 16, 31, 0.46) 54%, rgba(4, 10, 20, 0.58) 100%); box-shadow: rgba(2, 10, 24, 0.55) 0px 14px 34px, rgba(2, 10, 24, 0.45) 0px 2px 6px, rgba(125, 211, 252, 0.42) 0px 0px 0px 1.5px inset, rgba(255, 255, 255, 0.1) 0px 0px 0px 3px inset; }
+html[data-rkpart="night"][data-rkwx="rain"] .page { background-image: radial-gradient(128% 52% at 50% -10%, rgba(56, 189, 248, 0.13) 0%, rgba(56, 189, 248, 0) 62%), linear-gradient(rgba(8, 18, 33, 0.34) 0%, rgba(5, 12, 23, 0.5) 54%, rgba(3, 7, 14, 0.6) 100%); }
+html[data-rkpart="night"][data-rkwx="snow"] .page { background-image: radial-gradient(128% 56% at 50% -8%, rgba(186, 230, 253, 0.21) 0%, rgba(186, 230, 253, 0) 66%), linear-gradient(rgba(13, 28, 52, 0.28) 0%, rgba(8, 18, 36, 0.44) 54%, rgba(4, 11, 22, 0.56) 100%); }
+html[data-rkpart="sunset"] .page { background-image: radial-gradient(120% 60% at 50% 104%, rgba(251, 146, 60, 0.26) 0%, rgba(251, 146, 60, 0) 66%), linear-gradient(rgba(255, 247, 240, 0.16) 0%, rgba(255, 224, 205, 0.26) 100%); }
+html[data-rkpart="sunset"][data-rkwx="rain"] .page { background-image: linear-gradient(rgba(255, 246, 246, 0.12) 0%, rgba(240, 226, 230, 0.22) 100%); }
+html[data-rkpart="sunset"][data-rkwx="snow"] .page { background-image: linear-gradient(rgba(255, 250, 246, 0.18) 0%, rgba(246, 234, 238, 0.26) 100%); }
+html[data-rkwx="snow"] .page { background-image: linear-gradient(rgba(255, 255, 255, 0.18) 0%, rgba(230, 243, 255, 0.24) 100%); }
+html[data-rkpart="night"] .rk-fs-row .rk-fs-lb { color: rgb(203, 223, 243); }
+html[data-rkpart="night"] .rk-fs-row .rk-fs-btn { border-color: rgba(186, 230, 253, 0.35); }
+html[data-rkpart="night"] .rk-sky .st { width: 3px; height: 3px; background: rgb(242, 251, 255); opacity: 0.92; box-shadow: rgba(186, 230, 253, 0.95) 0px 0px 7px 2px; }
+html[data-rkpart="night"] .rk-sky .rd { width: 1.9px; height: 52px; background-image: linear-gradient(rgba(125, 211, 252, 0), rgba(125, 211, 252, 0.9)); }
+html[data-rkpart="night"] .rk-sky .sn { box-shadow: rgba(226, 242, 255, 0.95) 0px 0px 9px 2px; }
+html[data-rkwx="rain"] .rk-sky .rd { width: 2.1px; background-image: linear-gradient(rgba(56, 189, 248, 0), rgba(2, 132, 199, 0.9) 62%, rgba(2, 132, 199, 0.95)); }
+html[data-rkpart="night"][data-rkwx="rain"] .rk-sky .rd { background-image: linear-gradient(rgba(125, 211, 252, 0), rgba(125, 211, 252, 0.92)); }
+html[data-rkwx="snow"] .rk-sky .sn { box-shadow: rgba(186, 230, 253, 0.9) 0px 0px 8px 2px; }
+#v-log .bub { position: relative; }
+#rk-vs .vs-ans, #rk-vs .vs-heard { position: relative; }
+html[data-rkwx="snow"] #v-log .bub::after, html[data-rkwx="snow"] #v-log .bub.ai.hello::before, html[data-rkwx="snow"] #rk-vs .vs-ans::after, html[data-rkwx="snow"] #rk-vs .vs-heard::after { content: ""; position: absolute; z-index: 4; pointer-events: none; display: block; left: 5px; width: calc(100% - 10px); top: -7px; height: 12px; background-repeat: repeat-x, no-repeat; background-position: 0px 0px, 50% 100%; background-size: 11px 12px, 100% 7px; background-image: radial-gradient(5.6px at 50% 56%, rgb(255, 255, 255) 0px, rgb(255, 255, 255) 56%, rgb(242, 251, 255) 76%, rgba(96, 165, 250, 0.95) 90%, rgba(96, 165, 250, 0) 100%), linear-gradient(rgb(255, 255, 255) 0%, rgb(246, 252, 255) 40%, rgb(205, 227, 248) 82%, rgb(152, 196, 236) 100%); filter: drop-shadow(rgba(40, 90, 140, 0.45) 0px 1.5px 2.5px); box-shadow: rgba(30, 90, 150, 0.4) 0px 1.5px 3px; border-radius: 5px 5px 3px 3px; transform-origin: 50% 100%; transform: scaleY(0); opacity: 0; animation: 13.5s ease-in-out 0s infinite normal none running rkSnowCap; }
+html[data-rkwx="snow"] #v-log .bub:nth-of-type(2n)::after { animation-delay: -6.8s; }
+html[data-rkwx="snow"] #v-log .bub:nth-of-type(3n)::after { animation-delay: -11.1s; }
+html[data-rkwx="snow"] #rk-vs .vs-ans::after { animation-delay: -3.4s; }
+html[data-rkwx="snow"] #rk-vs .vs-heard::after { animation-delay: -8.2s; }
+html[data-rkwx="rain"] #v-log .bub { border-top-color: rgba(56, 189, 248, 0.85); }
+html[data-rkwx="rain"] #rk-vs .vs-ans { border-top-color: rgb(125, 211, 252); }
+html[data-rkwx="rain"] #v-log .bub::after, html[data-rkwx="rain"] #v-log .bub.ai.hello::before, html[data-rkwx="rain"] #rk-vs .vs-ans::after, html[data-rkwx="rain"] #rk-vs .vs-heard::after { content: ""; position: absolute; z-index: 4; pointer-events: none; display: block; left: 6px; width: calc(100% - 12px); top: -9px; height: 10px; background-repeat: no-repeat; background-size: 100% 100%; background-image: radial-gradient(2.2px at 7% 100%, rgb(244, 252, 255) 0px, rgb(244, 252, 255) 26%, rgba(56, 189, 248, 0.95) 64%, rgba(2, 132, 199, 0.52) 88%, rgba(2, 132, 199, 0) 100%), radial-gradient(2.7px at 22% 100%, rgb(244, 252, 255) 0px, rgb(244, 252, 255) 26%, rgba(56, 189, 248, 0.95) 64%, rgba(2, 132, 199, 0.52) 88%, rgba(2, 132, 199, 0) 100%), radial-gradient(2px at 37% 100%, rgb(244, 252, 255) 0px, rgb(244, 252, 255) 26%, rgba(56, 189, 248, 0.95) 64%, rgba(2, 132, 199, 0.52) 88%, rgba(2, 132, 199, 0) 100%), radial-gradient(2.9px at 56% 100%, rgb(244, 252, 255) 0px, rgb(244, 252, 255) 26%, rgba(56, 189, 248, 0.95) 64%, rgba(2, 132, 199, 0.52) 88%, rgba(2, 132, 199, 0) 100%), radial-gradient(2.1px at 71% 100%, rgb(244, 252, 255) 0px, rgb(244, 252, 255) 26%, rgba(56, 189, 248, 0.95) 64%, rgba(2, 132, 199, 0.52) 88%, rgba(2, 132, 199, 0) 100%), radial-gradient(2.6px at 88% 100%, rgb(244, 252, 255) 0px, rgb(244, 252, 255) 26%, rgba(56, 189, 248, 0.95) 64%, rgba(2, 132, 199, 0.52) 88%, rgba(2, 132, 199, 0) 100%); opacity: 0.95; animation: 2.15s ease-in-out 0s infinite normal none running rkRainSplash; }
+html[data-rkwx="rain"] #v-log .bub.ai.hello::before { top: -1px; height: 6px; }
+html[data-rkwx="rain"] #v-log .bub:nth-of-type(2n)::after { animation-delay: -0.72s; }
+html[data-rkwx="rain"] #v-log .bub:nth-of-type(3n)::after { animation-delay: -1.4s; }
+html[data-rkwx="rain"] #rk-vs .vs-ans::after { animation-delay: -0.35s; }
+html[data-rkwx="rain"] #rk-vs .vs-heard::after { animation-delay: -1.05s; }
+@keyframes rkSnowCap { 
+  0%, 4% { transform: scaleY(0); opacity: 0; }
+  10% { transform: scaleY(0.62); opacity: 1; }
+  18%, 60% { transform: scaleY(1); opacity: 1; }
+  74% { transform: scaleY(0.6); opacity: 0.9; }
+  88% { transform: scaleY(0.2); opacity: 0.5; }
+  97%, 100% { transform: scaleY(0); opacity: 0; }
+}
+@keyframes rkRainSplash { 
+  0%, 100% { transform: translateY(-0.5px) scaleY(1); opacity: 0.85; }
+  22% { transform: translateY(-4px) scaleY(1.12); opacity: 1; }
+  46% { transform: translateY(-1.4px) scaleY(1); opacity: 0.92; }
+  70% { transform: translateY(-3.2px) scaleY(1.08); opacity: 1; }
+}
+.vs-roof-cap, .vs-roof-splash { position: absolute; z-index: 3; display: block; pointer-events: none; left: 33.5%; width: 38%; opacity: 0; transition: opacity 0.25s; }
+.vs-roof-cap { top: 9.6%; height: 6.4%; transform-origin: 43% 631%; }
+.vs-roof-splash { top: 8.2%; height: 6.4%; transform-origin: 43% 653%; }
+.vs-roof-cap > i, .vs-roof-splash > i { position: absolute; inset: 0px; display: block; }
+html[data-rkwx="snow"] .vs-roof-cap { opacity: 1; }
+html[data-rkwx="rain"] .vs-roof-splash { opacity: 1; }
+.vs-roof-cap > i { background-repeat: no-repeat; background-position: 50% 100%, 50% 100%, 50% 100%, 50% 100%; background-size: 100% 0px, 100% 0px, 100% 0px, 100% 0px; background-image: radial-gradient(24% 74% at 40% 34%, rgb(255, 255, 255) 0px, rgb(255, 255, 255) 64%, rgb(244, 252, 255) 84%, rgba(147, 197, 246, 0.95) 96%, rgba(147, 197, 246, 0) 100%), radial-gradient(16% 62% at 63% 40%, rgb(255, 255, 255) 0px, rgb(255, 255, 255) 64%, rgb(244, 252, 255) 84%, rgba(147, 197, 246, 0.95) 96%, rgba(147, 197, 246, 0) 100%), radial-gradient(11% 48% at 23% 44%, rgb(255, 255, 255) 0px, rgb(255, 255, 255) 64%, rgb(244, 252, 255) 84%, rgba(147, 197, 246, 0.95) 96%, rgba(147, 197, 246, 0) 100%), linear-gradient(rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0) 46%, rgb(255, 255, 255) 58%, rgb(242, 250, 255) 80%, rgb(201, 224, 246) 100%); filter: drop-shadow(rgba(12, 40, 70, 0.35) 0px 1px 1.5px); animation: 12.5s ease-in-out 0s infinite normal none running rkRoofSnow; }
+.vs-roof-splash > i { background-repeat: no-repeat; background-size: 100% 100%; background-image: radial-gradient(2.2px at 22% 86%, rgb(244, 252, 255) 0px, rgb(244, 252, 255) 26%, rgba(56, 189, 248, 0.95) 64%, rgba(2, 132, 199, 0.52) 88%, rgba(2, 132, 199, 0) 100%), radial-gradient(2.7px at 42% 82%, rgb(244, 252, 255) 0px, rgb(244, 252, 255) 26%, rgba(56, 189, 248, 0.95) 64%, rgba(2, 132, 199, 0.52) 88%, rgba(2, 132, 199, 0) 100%), radial-gradient(2.1px at 58% 88%, rgb(244, 252, 255) 0px, rgb(244, 252, 255) 26%, rgba(56, 189, 248, 0.95) 64%, rgba(2, 132, 199, 0.52) 88%, rgba(2, 132, 199, 0) 100%), radial-gradient(3px at 74% 80%, rgb(244, 252, 255) 0px, rgb(244, 252, 255) 26%, rgba(56, 189, 248, 0.95) 64%, rgba(2, 132, 199, 0.52) 88%, rgba(2, 132, 199, 0) 100%), radial-gradient(2.3px at 88% 86%, rgb(244, 252, 255) 0px, rgb(244, 252, 255) 26%, rgba(56, 189, 248, 0.95) 64%, rgba(2, 132, 199, 0.52) 88%, rgba(2, 132, 199, 0) 100%); filter: drop-shadow(rgba(186, 230, 253, 0.75) 0px 0px 1.5px); animation: 1.9s ease-in-out 0s infinite normal none running rkRoofSplash; }
+#rk-vs[data-st="idle"] .vs-roof-cap, #rk-vs[data-st="hear"] .vs-roof-cap, #rk-vs[data-st="think"] .vs-roof-cap, #rk-vs[data-st="boot"] .vs-roof-cap, #rk-vs[data-st="idle"] .vs-roof-splash, #rk-vs[data-st="hear"] .vs-roof-splash, #rk-vs[data-st="think"] .vs-roof-splash, #rk-vs[data-st="boot"] .vs-roof-splash { animation: 3s ease-in-out 0s infinite normal none running vsHeroTilt; }
+#rk-vs[data-st="listen"] .vs-roof-cap, #rk-vs[data-st="listen"] .vs-roof-splash { animation: 2.8s ease-in-out 0s infinite normal none running vsHeroListenTilt; }
+#rk-vs[data-st="answer"] .vs-roof-cap, #rk-vs[data-st="speak"] .vs-roof-cap, #rk-vs[data-st="answer"] .vs-roof-splash, #rk-vs[data-st="speak"] .vs-roof-splash { animation: 0.64s ease-in-out 0s infinite normal none running vsHeroSpeak; }
+.vs-boot-face::before { content: ""; position: absolute; z-index: 3; pointer-events: none; opacity: 0; left: 50%; top: 50%; height: 100%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); background-repeat: no-repeat; background-position: 50% 0px, 50% 0px, 50% 0px; }
+html[data-rkwx="snow"] .vs-boot-face::before { opacity: 1; background-size: 100% 0px, 100% 0px, 100% 0px, 100% 0px; background-image: radial-gradient(22% 4.7% at 40% 11.2%, rgb(255, 255, 255) 0px, rgb(255, 255, 255) 64%, rgb(244, 252, 255) 84%, rgba(147, 197, 246, 0.95) 96%, rgba(147, 197, 246, 0) 100%), radial-gradient(15% 3.7% at 63% 11.7%, rgb(255, 255, 255) 0px, rgb(255, 255, 255) 64%, rgb(244, 252, 255) 84%, rgba(147, 197, 246, 0.95) 96%, rgba(147, 197, 246, 0) 100%), radial-gradient(10% 2.8% at 23% 12%, rgb(255, 255, 255) 0px, rgb(255, 255, 255) 64%, rgb(244, 252, 255) 84%, rgba(147, 197, 246, 0.95) 96%, rgba(147, 197, 246, 0) 100%), linear-gradient(rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0) 9.6%, rgb(255, 255, 255) 11.2%, rgb(242, 250, 255) 14%, rgb(201, 224, 246) 15.6%, rgba(201, 224, 246, 0) 16.4%); filter: drop-shadow(rgba(2, 40, 70, 0.28) 0px 1px 1.5px); animation: 1.15s ease-in-out 0s infinite normal none running vsBootLekki, 12.5s ease-in-out 0s infinite normal none running rkRoofSnow; }
+html[data-rkwx="rain"] .vs-boot-face::before { opacity: 1; background-size: 100% 100%; background-image: radial-gradient(1.6px at 40% 12%, rgb(244, 252, 255) 0px, rgb(244, 252, 255) 26%, rgba(56, 189, 248, 0.95) 64%, rgba(2, 132, 199, 0.52) 88%, rgba(2, 132, 199, 0) 100%), radial-gradient(2px at 50% 10%, rgb(244, 252, 255) 0px, rgb(244, 252, 255) 26%, rgba(56, 189, 248, 0.95) 64%, rgba(2, 132, 199, 0.52) 88%, rgba(2, 132, 199, 0) 100%), radial-gradient(1.5px at 62% 13%, rgb(244, 252, 255) 0px, rgb(244, 252, 255) 26%, rgba(56, 189, 248, 0.95) 64%, rgba(2, 132, 199, 0.52) 88%, rgba(2, 132, 199, 0) 100%); animation: 1.15s ease-in-out 0s infinite normal none running vsBootLekki, 1.9s ease-in-out 0s infinite normal none running rkBootSplash; }
+@keyframes rkRoofSnow { 
+  0%, 4% { background-size: 100% 0px, 100% 0px, 100% 0px, 100% 0px; opacity: 0; }
+  11% { background-size: 100% 62%, 100% 62%, 100% 62%, 100% 62%; opacity: 1; }
+  19%, 60% { background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%; opacity: 1; }
+  76% { background-size: 100% 54%, 100% 48%, 100% 50%, 100% 58%; opacity: 0.9; }
+  90% { background-size: 100% 16%, 100% 12%, 100% 14%, 100% 20%; opacity: 0.55; }
+  97%, 100% { background-size: 100% 0px, 100% 0px, 100% 0px, 100% 0px; opacity: 0; }
+}
+@keyframes rkRoofSplash { 
+  0%, 100% { background-position: 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px; }
+  13% { background-position: 0px -2px, 0px 0px, 0px 0px, 0px 0px, 0px 0px; }
+  26% { background-position: 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px; }
+  42% { background-position: 0px 0px, 1px -3px, 0px 0px, 0px 0px, 0px 0px; }
+  55% { background-position: 0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px; }
+  68% { background-position: 0px 0px, 0px 0px, -1px -2px, 0px 0px, 0px 0px; }
+  82% { background-position: 0px 0px, 0px 0px, 0px 0px, -1px -2px, 0px 0px; }
+  92% { background-position: 0px 0px, 0px 0px, 0px 0px, 0px 0px, -1px -2px; }
+}
+@keyframes rkBootSplash { 
+  0%, 100% { background-position: 0px 0px, 0px 0px, 0px 0px; }
+  24% { background-position: 0px -3px, 0px 0px, 0px 0px; }
+  48% { background-position: 0px 0px, 1px -4px, 0px 0px; }
+  72% { background-position: 0px 0px, 0px 0px, -1px -3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #v-log .bub::after, #v-log .bub.ai.hello::before, #rk-vs .vs-ans::after, #rk-vs .vs-heard::after, .vs-roof-cap, .vs-roof-splash, .vs-roof-cap > i, .vs-roof-splash > i, .vs-boot-face::before { animation: auto ease 0s 1 normal none running none !important; opacity: 0 !important; }
+}
+#v-log .bub.ai, .bub.me, .rk-vol-row, .ask-box, .shop-search-cta, .below-toggle, .act-row .rk-hf-row .rk-geo-btn, .act-row .rk-hf-row .rk-cctv-btn { backdrop-filter: blur(14px) saturate(1.34); }
+#v-log .bub.ai { background-color: rgba(255, 255, 255, 0.84); background-image: radial-gradient(120% 82% at 8% -14%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 56%), linear-gradient(168deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.74) 100%); box-shadow: rgba(15, 23, 42, 0.13) 0px 10px 26px, rgba(255, 255, 255, 0.98) 0px 1px 0px inset; }
+#v-log .bub.ai.hello { position: relative; background: linear-gradient(125deg, rgba(255, 255, 255, 0.9) 0%, rgba(253, 242, 248, 0.86) 22%, rgba(238, 242, 255, 0.83) 46%, rgba(236, 254, 255, 0.85) 68%, rgba(245, 243, 255, 0.87) 86%, rgba(255, 255, 255, 0.9) 100%) 0% 0% / 260% 260% !important; backdrop-filter: blur(14px) saturate(1.32) !important; border-color: rgba(242, 196, 212, 0.92) !important; box-shadow: rgba(15, 23, 42, 0.14) 0px 12px 30px, rgb(255, 255, 255) 0px 1px 0px inset !important; }
+#v-log .bub.me { background-color: rgba(243, 239, 255, 0.78); background-image: linear-gradient(158deg, rgba(248, 244, 255, 0.86) 0%, rgba(232, 224, 255, 0.7) 100%); box-shadow: rgba(139, 108, 226, 0.18) 0px 8px 22px, rgba(255, 255, 255, 0.9) 0px 1px 0px inset; backdrop-filter: blur(12px) saturate(1.22); }
+.ask-box { background-image: radial-gradient(130% 90% at 6% -20%, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.74)); backdrop-filter: blur(16px) saturate(1.4); box-shadow: rgba(59, 130, 246, 0.1) 0px 0px 0px 3px, rgba(15, 23, 42, 0.1) 0px 6px 20px, rgba(255, 255, 255, 0.95) 0px 1px 0px inset; }
+.rk-vol-row { background-color: rgba(255, 255, 255, 0.8); background-image: radial-gradient(120% 90% at 10% -20%, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(rgba(255, 255, 255, 0.84), rgba(255, 248, 249, 0.7)); box-shadow: rgba(225, 29, 72, 0.1) 0px 4px 14px, rgba(255, 255, 255, 0.95) 0px 1px 0px inset; }
+.shop-search-cta { background-color: rgba(236, 253, 245, 0.78); background-image: radial-gradient(120% 90% at 8% -20%, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0) 60%), linear-gradient(165deg, rgba(236, 253, 245, 0.86) 0%, rgba(209, 250, 229, 0.68) 100%); box-shadow: rgba(5, 150, 105, 0.16) 0px 8px 20px, rgba(255, 255, 255, 0.9) 0px 1px 0px inset; }
+.below-toggle { background-color: rgba(245, 243, 255, 0.8); background-image: radial-gradient(120% 90% at 8% -20%, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0) 60%), linear-gradient(165deg, rgba(245, 243, 255, 0.86) 0%, rgba(237, 233, 254, 0.7) 100%); box-shadow: rgba(124, 58, 237, 0.16) 0px 8px 20px, rgba(255, 255, 255, 0.92) 0px 1px 0px inset; }
+.act-row .rk-hf-row .rk-geo-btn { background-image: radial-gradient(120% 120% at 12% -30%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(150deg, rgba(239, 249, 255, 0.84) 0%, rgba(255, 255, 255, 0.72) 52%, rgba(236, 253, 245, 0.78) 100%); box-shadow: rgba(37, 99, 235, 0.18) 0px 4px 14px, rgba(255, 255, 255, 0.95) 0px 1px 0px inset; }
+.act-row .rk-hf-row .rk-cctv-btn { background-image: radial-gradient(120% 120% at 12% -30%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(150deg, rgba(240, 249, 255, 0.84) 0%, rgba(255, 255, 255, 0.72) 56%, rgba(240, 249, 255, 0.78) 100%); box-shadow: rgba(2, 132, 199, 0.16) 0px 4px 14px, rgba(255, 255, 255, 0.95) 0px 1px 0px inset; }
+.bub.ai.hello .hello-mini { position: absolute; z-index: 5; right: 3px; top: 2px; width: 30px; height: 29px; pointer-events: none; }
+.bub.ai.hello .hello-mini::before { content: ""; position: absolute; inset: 0px; border-radius: 10px; background-image: radial-gradient(circle at 50% 96%, rgb(255, 255, 255) 0%, rgba(255, 250, 252, 0.86) 62%, rgba(255, 241, 246, 0.78) 100%); border: 1px solid rgba(244, 114, 182, 0.38); box-shadow: rgba(225, 29, 72, 0.16) 0px 2px 7px, rgb(255, 255, 255) 0px 1px 0px inset; }
+.bub.ai.hello .hello-mini img { position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); height: 20px; width: auto; display: block; filter: drop-shadow(rgba(2, 32, 60, 0.22) 0px 1px 1px); }
+.bub.ai.hello .hello-mini .hm-lamp { position: absolute; left: 50%; top: 3px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background-image: radial-gradient(circle at 38% 34%, rgb(255, 247, 237) 0%, rgb(251, 191, 36) 46%, rgb(249, 115, 22) 100%); box-shadow: rgba(251, 146, 60, 0.85) 0px 0px 6px 2px; animation: 1.05s steps(1) 0s infinite normal none running hmLamp; }
+@keyframes hmLamp { 
+  0%, 49% { opacity: 1; box-shadow: rgba(251, 146, 60, 0.95) 0px 0px 7px 2.5px; }
+  50%, 100% { opacity: 0.34; box-shadow: rgba(251, 146, 60, 0.4) 0px 0px 2px 0px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bub.ai.hello .hello-mini .hm-lamp { animation: auto ease 0s 1 normal none running none; }
+}
+#rk-vs .vs-modes { margin: 0px 0px 22px; gap: 4px; }
+#rk-vs .vs-mode { position: relative; padding: 3px 7px 3px 6px; gap: 3px; border-width: 1.2px; font-size: 9.6px; letter-spacing: -0.3px; }
+#rk-vs .vs-mode::after { content: ""; position: absolute; inset: -8px -3px 0px; border-radius: 999px; }
+#rk-vs .vs-mode .dot { width: 5.5px; height: 5.5px; }
+#rk-vs .vs-mode.on .dot { width: 6px; height: 6px; }

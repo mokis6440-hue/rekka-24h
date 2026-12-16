@@ -1,0 +1,50 @@
+/* rkb-s89715 — index.html L89715 에서 첫 화면 밖 규칙만 (v621) */
+#tv-frame > #tv-wx { position: absolute; inset: 0px; z-index: 3; overflow: hidden; border-radius: inherit; pointer-events: none; opacity: 0.62; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; background: none !important; box-shadow: none !important; max-width: none !important; padding: 0px !important; }
+.tv-frame.tv-expanded > #tv-wx { border-radius: 0px; opacity: 0.72; }
+body.chatting #tv-wx, body.cc-on #tv-wx, body.details-open #tv-wx, body.kb-open #tv-wx, body.stage-off #tv-wx { display: none; }
+@keyframes rkRainTv { 
+  0% { transform: translate3d(0px, -26px, 0px); }
+  100% { transform: translate3d(var(--dx, -10px), 122%, 0); }
+}
+@keyframes rkSnowTv { 
+  0% { transform: translate3d(0px, -22px, 0px); }
+  100% { transform: translate3d(var(--dx, 12px), 116%, 0); }
+}
+#tv-wx .rd { top: -8px; height: 30px; animation-name: rkRainTv; }
+#tv-wx .sn { top: -8px; animation-name: rkSnowTv; }
+#tv-wx .sn.near { filter: drop-shadow(rgba(56, 189, 248, 0.75) 0px 1px 2px); }
+@media (prefers-reduced-motion: reduce) {
+  #tv-wx .rd, #tv-wx .sn { animation: auto ease 0s 1 normal none running none !important; }
+}
+#rk-vs .vs-sky { opacity: 0.55; }
+#rk-vs[data-wx="snow"] .vs-sky { opacity: 0.62; }
+#rk-vs[data-wx="rain"] .vs-sky { opacity: 0.5; }
+#v-log .bub.ai.hello { border-radius: 18px; }
+#v-log .bub { overflow-wrap: anywhere; word-break: break-word; max-height: none; }
+#v-log .bub.ai.rk-t1 { font-size: 19px; line-height: 1.44; font-weight: 850; letter-spacing: -0.5px; max-width: 90%; padding: 14px 16px; color: rgb(8, 24, 43); border-color: rgb(125, 211, 252); }
+#v-log .bub.ai.rk-t2 { font-size: 15.5px; line-height: 1.62; font-weight: 650; }
+#v-log .bub.ai.rk-t3 { font-size: 14px; line-height: 1.72; letter-spacing: -0.2px; font-weight: 600; max-width: 100%; height: auto; overflow: visible; }
+@media (max-width: 380px) {
+  #v-log .bub.ai.rk-t1 { font-size: 18px; }
+  #v-log .bub.ai.rk-t2 { font-size: 15px; }
+  #v-log .bub.ai.rk-t3 { font-size: 13.5px; }
+}
+#v-log .bub.rk-gcard-bub { padding: 10px; background-image: linear-gradient(rgb(255, 255, 255), rgb(242, 251, 255)); border-color: rgb(186, 230, 253); }
+.rk-gcard { margin: 0px; display: block; }
+.rk-gcard img { display: block; width: 100%; max-height: 46vh; object-fit: contain; border-radius: 12px; border: 1px solid rgb(186, 230, 253); background: rgb(248, 252, 255); cursor: zoom-in; }
+.rk-gcard figcaption { margin-top: 6px; font-size: 12.5px; font-weight: 800; color: rgb(3, 105, 161); text-align: center; }
+.rk-gcard-btn { display: block; width: 100%; margin-top: 8px; padding: 10px; border: 1.5px solid rgb(125, 211, 252); border-radius: 11px; background-image: linear-gradient(rgb(240, 249, 255), rgb(224, 242, 254)); color: rgb(3, 105, 161); font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer; }
+#rk-gcard-zoom { position: fixed; inset: 0px; z-index: 2147483200; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(6, 14, 28, 0.92); }
+#rk-gcard-zoom.on { display: flex; }
+#rk-gcard-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; }
+#rk-zoom-tip { position: fixed; right: 12px; bottom: 86px; z-index: 2147482998; display: flex; align-items: flex-start; gap: 9px; max-width: min(80vw, 310px); padding: 10px 30px 10px 11px; border-radius: 16px; background: linear-gradient(rgb(247, 251, 255), rgb(233, 242, 255)); color: rgb(13, 35, 56); font: 600 12.5px / 1.5 system-ui, -apple-system, "Malgun Gothic", sans-serif; box-shadow: rgba(9, 25, 50, 0.26) 0px 12px 30px, rgba(37, 99, 235, 0.18) 0px 0px 0px 1px; opacity: 0; transform: translateY(12px) scale(0.97); pointer-events: none; transition: opacity 0.26s, transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1); }
+#rk-zoom-tip.on { opacity: 1; transform: none; pointer-events: auto; }
+#rk-zoom-tip img { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%; object-fit: contain; background: rgb(12, 22, 43); }
+#rk-zoom-tip span { flex: 1 1 auto; padding-top: 2px; }
+#rk-zoom-tip b { color: rgb(3, 105, 161); }
+#rk-zoom-tip button { position: absolute; top: 6px; right: 7px; width: 18px; height: 18px; padding: 0px; border: 0px; background: none; color: rgb(107, 127, 150); font: 700 14px / 1 system-ui; cursor: pointer; }
+#rk-zoom-tip button::before { content: "×"; }
+@media (prefers-reduced-motion: reduce) {
+  #rk-zoom-tip { transition: none; }
+}
+#rk-vs .vs-ans::before { align-self: flex-end; margin-left: auto; margin-right: 0px; }

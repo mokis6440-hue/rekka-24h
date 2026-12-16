@@ -1,0 +1,55 @@
+
+  <div class="rkvd-wrap">
+    <div class="rkvd-top">
+      <b id="rkvd-ttl">말로 전화걸기</b>
+      <button type="button" class="rkvd-x" onclick="rkVoiceDialClose()" aria-label="음성 전화걸기 닫기"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
+    </div>
+    <!-- v545 — 화면 폭 가득 20막대 · 막대마다 컬러풀 그라데이션(스카이→민트→라임→옐로우→오렌지→코랄→핑크→바이올렛) -->
+    <div class="rkvd-eq" aria-hidden="true"><i style="--hu:200;--bh:66%;--d:-0.05s"></i><i style="--hu:187;--bh:80%;--d:-0.10s"></i><i style="--hu:174;--bh:100%;--d:-0.15s"></i><i style="--hu:160;--bh:72%;--d:-0.20s"></i><i style="--hu:146;--bh:88%;--d:-0.25s"></i><i style="--hu:132;--bh:60%;--d:-0.30s"></i><i style="--hu:117;--bh:96%;--d:-0.35s"></i><i style="--hu:102;--bh:76%;--d:-0.40s"></i><i style="--hu:88;--bh:64%;--d:-0.45s"></i><i style="--hu:74;--bh:92%;--d:-0.50s"></i><i style="--hu:58;--bh:84%;--d:-0.55s"></i><i style="--hu:44;--bh:62%;--d:-0.60s"></i><i style="--hu:30;--bh:90%;--d:-0.65s"></i><i style="--hu:16;--bh:74%;--d:-0.70s"></i><i style="--hu:2;--bh:98%;--d:-0.75s"></i><i style="--hu:348;--bh:68%;--d:-0.80s"></i><i style="--hu:334;--bh:86%;--d:-0.85s"></i><i style="--hu:320;--bh:78%;--d:-0.90s"></i><i style="--hu:306;--bh:94%;--d:-0.95s"></i><i style="--hu:290;--bh:70%;--d:-1.00s"></i></div>
+    <p class="rkvd-guide" id="rkvd-guide">듣고 있어요 · 번호 또는 상황실·대표번호를 말씀해 주세요</p>
+    <div class="rkvd-box">
+      <span class="rkvd-badge" id="rkvd-badge"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg>인식된 번호 · 이름</span>
+      <input class="rkvd-text" id="rkvd-text" type="text" inputmode="text" autocomplete="off" enterkeyhint="go"
+             placeholder=""
+             aria-label="인식된 번호 또는 이름 — 눌러서 직접 입력할 수 있어요"
+             oninput="return rkVdTyped(this)" onkeydown="return rkVdKeydown(event)">
+      <!-- v549 — 못 알아들었거나 이름을 찾지 못했을 때: 그 칸에 안내 글이 그대로 보이게(입력칸은 잠시 숨김) -->
+      <div class="rkvd-text" id="rkvd-msg" role="status" aria-live="polite" hidden></div>
+      <!-- v549 — 칸이 비어 있을 때만: 예시가 타자 치듯 한 글자씩 써지고 지워지며 돌아간다 -->
+      <div class="rkvd-ex" id="rkvd-ex" aria-hidden="true" hidden><span class="rkvd-ex-type" id="rkvd-ex-type"></span><i class="rkvd-ex-caret" id="rkvd-ex-caret"></i></div>
+    </div>
+    <!-- v548 — 직접 입력한 번호·이름으로 바로 전화 -->
+    <button type="button" class="rkvd-go" id="rkvd-go" onclick="return rkVdSubmit()" hidden><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg><span>이 번호로 전화 걸기</span></button>
+    <!-- v544 — 말로 걸다가 급해지면 화면에서 한 번 눌러 바로 전화(대표번호 · 상황실) -->
+    <div class="rkvd-calls" role="group" aria-label="바로 전화 연결">
+      <a class="rkvd-call hq" id="rkvd-call-hq" href="tel:15994984" onclick="rkVdCallHit('1599-4984')" aria-label="대표번호 1599-4984로 바로 전화 걸기"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>대표번호 1599-4984</a>
+      <a class="rkvd-call desk" id="rkvd-call-desk" href="tel:01049491079" onclick="rkVdCallHit('상황실')" aria-label="상황실 010-4949-1079로 바로 전화 걸기"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>상황실 연결</a>
+    </div>
+    <!-- v536(#65934·#65939) — 번호를 외우지 않아도 되게: 주소록을 한 번에 불러 저장하고 이름으로 걸기 -->
+    <button type="button" class="rkvd-contacts" id="rkvd-contacts" onclick="rkContactsImport(event)"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>내 폰 연락처 불러오기<span class="rkvd-cnt" data-rk-contacts-n>저장된 연락처 0명</span></button>
+    <!-- v549 — 누르면 바로 폰 연락처 선택 창: 그 자리에서 두 줄로 안내 + 액세스 안내 링크 -->
+    <div class="rkvd-acc-hint" id="rkvd-acc-hint">
+      <p class="ah-l1"><span>누르면 폰 연락처 선택 창이 열립니다 · 불러온 이름으로 바로 전화 가능</span></p>
+      <p class="ah-l2"><span>창이 열리면 <b>[전체 선택] → [완료]</b>를 누르면 한 번에 저장됩니다</span><button type="button" class="rkvd-acc-link" onclick="rkAccOpen('manual')" aria-label="연락처 액세스 안내 — 가져오는 방법과 권한 허용 경로 보기">액세스 안내</button></p>
+    </div>
+    <!-- v536(#65966) — 이름으로 전화를 못 걸었을 때: 1 · 2 · 3단계를 자막으로 안내 -->
+    <div class="rkvd-steps" id="rkvd-steps" hidden>
+      <b>이름으로 전화 연결 — 3단계</b>
+      <div class="st"><i>1단계</i>폰 <b>연락처 앱</b> → <b>설정 / 연락처 관리</b> → <b>연락처 내보내기(.vcf)</b></div>
+      <div class="st"><i>2단계</i>아래 <b>연락처 바로 불러오기</b> 또는 <b>.vcf 파일 올리기</b>로 1회 등록</div>
+      <div class="st warn"><i>3단계</i>지금은 번호로 통화만 가능합니다 (예: “010-1234-5678”)</div>
+    </div>
+    <div class="rkvd-extra" id="rkvd-extra" hidden>
+      <button type="button" onclick="rkContactsImport(event)"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>연락처 불러오기</button>
+      <button type="button" onclick="rkVcfPick()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc-up"/></svg>.vcf 파일 올리기</button>
+    </div>
+    <p class="rkvd-state" id="rkvd-state" role="status" aria-live="polite"></p>
+    <!-- v535 — 못 알아들었을 때 바로 이어서 해결하는 3버튼
+         v536(#65878) — 사용자 지시로 순서 변경: [상황실 연결] [키패드 열기] [다시 말하기] -->
+    <div class="rkvd-acts" id="rkvd-acts" hidden>
+      <button type="button" class="rkvd-act desk" onclick="rkVdDesk()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg>상황실 연결</button>
+      <button type="button" class="rkvd-act dial" onclick="rkVdKeypad()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>키패드 열기</button>
+      <button type="button" class="rkvd-act again" onclick="rkVdRetry()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>다시 말하기</button>
+    </div>
+    <button type="button" class="rkvd-cancel" onclick="rkVoiceDialClose()"> 취소 / 닫기</button>
+  </div>

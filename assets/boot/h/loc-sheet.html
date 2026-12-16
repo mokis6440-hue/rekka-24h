@@ -1,0 +1,37 @@
+
+  <div class="loc-card" role="document">
+    <div class="loc-head">
+      <b id="loc-title"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 위치 추가</b>
+      <button type="button" class="loc-x" onclick="return closeLocPicker(event)" aria-label="위치 추가 닫기"> 닫기</button>
+    </div>
+    <div class="loc-body">
+      <div class="loc-now">
+        <div class="loc-now-cap">이 위치를 접수에 함께 보냅니다</div>
+        <div class="loc-addr" id="loc-addr">위치를 확인하는 중…</div>
+        <div class="loc-coord" id="lp-coord"></div>
+      </div>
+      <div class="loc-map" id="lp-map" hidden>
+        <iframe id="loc-map-frame" title="선택한 위치 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <div class="loc-pin" id="loc-pin" hidden>
+          <span class="lp-ico" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></span>
+          <span class="lp-tx" id="loc-pin-tx">선택한 위치</span>
+          <span class="lp-sub" id="loc-pin-sub">아래 지도 앱 버튼으로 실제 지도를 확인하세요</span>
+        </div>
+      </div>
+      <div class="loc-links">
+        <a id="loc-kakao" href="https://map.kakao.com" target="_blank" rel="noopener"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-map"/></svg> 카카오맵</a>
+        <a id="loc-naver" href="https://map.naver.com" target="_blank" rel="noopener"> 네이버지도</a>
+        <a id="loc-google" href="https://maps.google.com" target="_blank" rel="noopener"> 구글지도</a>
+        <button type="button" class="loc-cctv" id="loc-cctv" onclick="rkCctvOpen()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg> 이 위치 주변 도로 CCTV 바로 보기</button>
+      </div>
+      <button type="button" class="loc-reloc" id="loc-reloc" onclick="locGps(true)"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 내 위치 다시 잡기</button>
+      <div class="loc-search">
+        <input id="loc-q" type="search" inputmode="search" autocomplete="off" placeholder="다른 출발지 주소 | 장소를 검색하세요" aria-label="다른 출발지 주소 검색" onkeydown="if (event.key === 'Enter') { event.preventDefault(); locSearch(); }">
+        <button type="button" onclick="locSearch()">검색</button>
+      </div>
+      <div class="loc-results" id="loc-results" hidden></div>
+    </div>
+    <div class="loc-foot">
+      <button type="button" class="loc-apply" id="loc-apply" onclick="locApply()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 이 위치 함께 보내기</button>
+    </div>
+  </div>

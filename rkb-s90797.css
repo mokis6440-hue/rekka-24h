@@ -1,0 +1,46 @@
+/* rkb-s90797 — index.html L90797 에서 첫 화면 밖 규칙만 (v621) */
+#rk-vs .vs-eq { --w1: #a5f3fc; --w2: #22d3ee; --w3: #2563eb; --wg: rgba(34, 211, 238, .45); --wglow: rgba(56, 189, 248, .30); position: relative; display: block; height: 96px; padding: 0px; overflow: hidden; border-radius: 26px; box-sizing: border-box; background-image: radial-gradient(118% 96% at 50% 116%, rgba(56, 189, 248, 0.14) 0%, rgba(255, 255, 255, 0) 64%), linear-gradient(rgb(255, 255, 255) 0%, rgb(246, 251, 255) 100%); box-shadow: rgba(2, 132, 199, 0.15) 0px 8px 24px, rgba(186, 230, 253, 0.95) 0px 0px 0px 1px inset; transition: box-shadow 0.28s, background-color 0.28s; }
+#rk-vs .vs-eq::after { content: ""; position: absolute; left: 50%; top: 50%; width: 78%; height: 96px; margin: -48px 0px 0px -39%; border-radius: 50%; pointer-events: none; z-index: 0; background-image: radial-gradient(closest-side, var(--wglow) 0%, rgba(255, 255, 255, 0) 100%); opacity: 0.85; filter: blur(7px); animation: 3.4s ease-in-out 0s infinite normal none running v592Glow; }
+@keyframes v592Glow { 
+  0%, 100% { opacity: 0.55; transform: scale(0.94); }
+  50% { opacity: 0.95; transform: scale(1.04); }
+}
+#rk-vs .vs-eq .vs-bars { position: absolute; inset: 27px 16px 13px; display: flex; align-items: center; justify-content: space-between; gap: 3px; z-index: 1; }
+#rk-vs .vs-eq .vs-bars i { display: block; flex: 1 1 0px; min-width: 2px; max-width: 9px; height: var(--h, 62%); border-radius: 999px; transform-origin: 50% 50%; background-image: linear-gradient(180deg, var(--w1) 0%, var(--w2) 48%, var(--w3) 100%); box-shadow: 0 0 8px var(--wg), inset 0 1px 0 rgba(255, 255, 255, .62); opacity: 0.96; animation: v592Wave var(--du, .9s) ease-in-out var(--de, 0s) infinite; }
+@keyframes v592Wave { 
+  0%, 100% { transform: scaleY(0.34); }
+  18% { transform: scaleY(1); }
+  38% { transform: scaleY(0.5); }
+  62% { transform: scaleY(0.9); }
+  82% { transform: scaleY(0.42); }
+}
+#rk-vs[data-st="listen"] .vs-eq, #rk-vs[data-st="hear"] .vs-eq { --w1: #a5f3fc; --w2: #22d3ee; --w3: #2563eb; --wg: rgba(34, 211, 238, .50); --wglow: rgba(56, 189, 248, .34); }
+#rk-vs[data-st="hear"] .vs-eq .vs-bars i { animation-duration: calc(var(--du, .9s) * .62); }
+#rk-vs[data-st="answer"] .vs-eq, #rk-vs[data-st="speak"] .vs-eq { --w1: #fdba74; --w2: #fb7185; --w3: #f43f5e; --wg: rgba(244, 63, 94, .46); --wglow: rgba(251, 113, 133, .34); box-shadow: rgba(244, 63, 94, 0.18) 0px 8px 26px, rgba(253, 186, 116, 0.9) 0px 0px 0px 1px inset; }
+#rk-vs[data-st="answer"] .vs-eq .vs-bars i, #rk-vs[data-st="speak"] .vs-eq .vs-bars i { background-image: linear-gradient(rgb(253, 186, 116) 0%, rgb(251, 113, 133) 52%, rgb(244, 63, 94) 100%) !important; box-shadow: rgba(244, 63, 94, 0.46) 0px 0px 9px, rgba(255, 255, 255, 0.6) 0px 1px 0px inset !important; }
+#rk-vs[data-st="answer"] .vs-eq .vs-bars i { animation-duration: calc(var(--du, .9s) * .42); }
+#rk-vs[data-st="think"] .vs-eq { --w1: #ddd6fe; --w2: #a78bfa; --w3: #4f46e5; --wg: rgba(139, 92, 246, .46); --wglow: rgba(139, 92, 246, .32); }
+#rk-vs[data-st="think"] .vs-eq .vs-bars i { animation-duration: calc(var(--du, .9s) * .7); }
+#rk-vs[data-st="idle"] .vs-eq, #rk-vs[data-st="error"] .vs-eq, #rk-vs[data-st="boot"] .vs-eq { --w1: #e0f2fe; --w2: #bae6fd; --w3: #7dd3fc; --wg: rgba(125, 211, 252, .45); --wglow: rgba(147, 197, 253, .22); }
+#rk-vs[data-st="idle"] .vs-eq .vs-bars i, #rk-vs[data-st="error"] .vs-eq .vs-bars i, #rk-vs[data-st="boot"] .vs-eq .vs-bars i { height: calc(var(--h, 62%) * .30); opacity: 0.82; box-shadow: rgba(147, 197, 253, 0.45) 0px 0px 5px, rgba(255, 255, 255, 0.7) 0px 1px 0px inset; animation: auto ease 0s 1 normal none running none !important; }
+#rk-vs[data-st="idle"] .vs-eq::after, #rk-vs[data-st="error"] .vs-eq::after { opacity: 0.5; animation: auto ease 0s 1 normal none running none !important; }
+#rk-vs .vs-eq .vs-tip { position: absolute; left: 0px; right: 0px; top: 8px; z-index: 2; margin: 0px; font-size: 10.5px; font-weight: 800; letter-spacing: -0.2px; line-height: 1; color: rgb(157, 179, 198); text-align: center; text-shadow: rgba(255, 255, 255, 0.9) 0px 1px 0px; pointer-events: none; }
+#rk-vs[data-part="night"] .vs-eq { background-image: radial-gradient(118% 96% at 50% 116%, rgba(56, 189, 248, 0.16) 0%, rgba(255, 255, 255, 0) 64%), linear-gradient(rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%); box-shadow: rgba(0, 0, 0, 0.34) 0px 8px 24px, rgba(255, 255, 255, 0.24) 0px 0px 0px 1px inset; }
+#rk-vs[data-part="night"] .vs-eq .vs-tip { color: rgb(169, 198, 223); text-shadow: rgba(0, 0, 0, 0.4) 0px 1px 2px; }
+@media (prefers-reduced-motion: reduce) {
+  #rk-vs .vs-eq::after { animation: auto ease 0s 1 normal none running none !important; }
+  #rk-vs .vs-eq .vs-bars i { animation: auto ease 0s 1 normal none running none !important; }
+}
+#rk-vs[data-st] .vs-hero-q { transform: scale3d(0.44, 0.44, 1) rotateY(-40deg) translateY(3px); transition: opacity 0.26s, transform 0.46s cubic-bezier(0.3, 1.52, 0.6, 1); opacity: 0 !important; pointer-events: none !important; animation: auto ease 0s 1 normal none running none !important; }
+#rk-vs[data-st] .vs-hero-q.vs-q-idle-pop { transform: none; opacity: 1 !important; animation: 2.8s ease-in-out 0.1s infinite normal none running v592QFloat !important; }
+@keyframes v592QFloat { 
+  0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+  50% { transform: translateY(-3px) rotate(-2.6deg) scale(1.04); }
+}
+#rk-vs[data-st="think"] .vs-hero-q { opacity: 1 !important; transform: none; }
+#rk-vs[data-st="think"] .vs-hero-q.vs-q3d .rkq-q { display: none !important; }
+#rk-vs[data-st="think"] .vs-q3d .rkq-dots { display: block !important; }
+#rk-vs .vs-wx-chip .vs-wx-tx { letter-spacing: -0.4px; }
+#rk-vs[data-part="night"] .vs-hero-3d { filter: drop-shadow(rgba(0, 0, 0, 0.5) 0px 6px 14px) !important; }
+#rk-vs[data-part="night"] .vs-hero-img { filter: drop-shadow(rgba(2, 12, 27, 0.55) 0px 5px 9px) !important; }
+#rk-vs[data-part="night"] .vs-face::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: -5%; height: 34%; z-index: 0; pointer-events: none; border-radius: 50%; background-image: radial-gradient(closest-side, rgba(125, 211, 252, 0.2) 0%, rgba(125, 211, 252, 0.07) 46%, rgba(125, 211, 252, 0) 100%); filter: blur(7px); }

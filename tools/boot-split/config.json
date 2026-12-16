@@ -1,0 +1,37 @@
+{
+ "core_blocks": [],
+ "core_fns": [
+  "rkBootReveal",
+  "rkBootImg",
+  "rkBootReady",
+  "rkBootStart"
+ ],
+ "core_vars": [
+  "rkBootDone"
+ ],
+ "chunk_bytes": 260000,
+ "lazy_ext": [
+  "assets/admin-v611.js",
+  "assets/onelink-v614.js",
+  "assets/report-v611.js",
+  "assets/tv-extra-v614.js"
+ ],
+ "lazy_ext_css": [
+  "assets/admin-v611.css",
+  "assets/onelink-v614.css",
+  "assets/report-v611.css"
+ ],
+ "keep_sheets": [
+  "rk-vs",
+  "rk-vmini",
+  "rk-crop",
+  "rk-duo",
+  "rk-all-mic",
+  "rk-nc"
+ ],
+ "sw_cache": "rekka-24h-v658",
+ "core_block_marks": [
+  "안전장치: 본문 스크립트가 어떤 이유로",
+  "설치 배너를 첫 페인트 전에 결정한다"
+ ]
+}

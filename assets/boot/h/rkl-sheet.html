@@ -1,0 +1,107 @@
+
+  <div class="rkl-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="rkl-title"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>실시간 출동 위치</h3>
+      <button type="button" class="rg-x" onclick="rkLocClose()" aria-label="실시간 출동 위치 창 닫기 — 위치 전송도 함께 멈춥니다"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+    </div>
+
+    <!-- ① 처음 열면: 누구용인지 큰 버튼 두 개로 고른다 -->
+    <div class="rkl-choose" id="rkl-choose">
+      <div class="rkl-geobar" id="rkl-geobar">
+        <span class="rkg-ico" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></span>
+        <span class="rkl-geo-t" id="rkl-geo-t">내 위치를 확인하고 있습니다…</span>
+        <button type="button" class="rkl-geo-b" id="rkl-geo-b" onclick="rkLocMiniGeo(true)">내 위치 불러오기</button>
+      </div>
+      <p class="rkl-sub">기사님과 고객님이 <b>같은 출동 코드</b>로 연결되면, 지도에서 렉카가 오는 위치와 도착 시간을 실시간으로 확인할 수 있습니다.</p>
+      <button type="button" class="lt-big cust" onclick="rkLocPick('cust')" aria-label="고객용 · 기사님 위치 보기">
+        <span class="lb-ico" aria-hidden="true"><svg class="rk-ico" width="26" height="26" aria-hidden="true" focusable="false"><use href="#i-car"/></svg></span>
+        <span class="lb-t">고객용 · 기사님 위치 보기</span>
+        <span class="lb-s">출동 코드를 넣으면 기사님이 어디쯤 오는지 지도와 도착 시간으로 보여 드립니다</span>
+        <span class="lt-map lb-map" id="rkl-mini-c" aria-hidden="true">
+          <span class="lt-tiles"></span>
+          <span class="lb-pin" hidden><img src="assets/rekki-3d-pin.png?v=612" width="256" height="256" alt="" decoding="async" loading="lazy" data-rkw="1"></span>
+          <span class="lb-mmsg" id="rkl-mini-c-msg">내 위치 불러오는 중…</span>
+          <span class="lt-attr">지도 © Google</span>
+        </span>
+        <span class="lb-line">기사님이 출동 코드를 만들어 보내면 고객님이 입력해서 봅니다</span>
+        <span class="lb-go">시작하기 →</span>
+      </button>
+      <button type="button" class="lt-big drv" onclick="rkLocPick('driver')" aria-label="기사님용 · 내 위치 보내기">
+        <span class="lb-ico" aria-hidden="true"><svg class="rk-ico" width="26" height="26" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg></span>
+        <span class="lb-t">기사님용 · 내 위치 보내기</span>
+        <span class="lb-s">출동 출발을 누르면 5초마다 내 위치가 고객님께 전송됩니다</span>
+        <span class="lt-map lb-map" id="rkl-mini-d" aria-hidden="true">
+          <span class="lt-tiles"></span>
+          <span class="lb-pin" hidden><img src="assets/rekki-3d-pin.png?v=612" width="256" height="256" alt="" decoding="async" loading="lazy" data-rkw="1"></span>
+          <span class="lb-mmsg" id="rkl-mini-d-msg">내 위치 불러오는 중…</span>
+          <span class="lt-attr">지도 © Google</span>
+        </span>
+        <span class="lb-line">기사님이 출동 코드를 만들어 보내면 고객님이 입력해서 봅니다</span>
+        <span class="lb-go">시작하기 →</span>
+      </button>
+    </div>
+
+    <!-- ② 고객용 화면 -->
+    <div class="rkl-pane" id="rkl-pane-cust" hidden>
+      <div class="rkl-codebar">
+        <label for="rkl-cust-code">출동 코드</label>
+        <input id="rkl-cust-code" type="tel" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="4~6자리 숫자" aria-label="출동 코드 4~6자리 숫자">
+        <button type="button" class="rkl-conn" onclick="rkLocConnectCust(false)">연결</button>
+      </div>
+      <div class="lt-map" id="rkl-map-c">
+        <div class="lt-tiles" aria-hidden="true"></div>
+        <svg class="lt-line" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0"></line></svg>
+        <div class="lt-empty">기사님 신호를 기다리고 있습니다</div>
+        <span class="rkn-zchip" id="rkl-zchip-c" aria-hidden="true">16단계</span>
+        <div class="rkn-zoom">
+          <button type="button" onclick="rkLocZoom('cust',1)" aria-label="지도 확대">+</button>
+          <button type="button" onclick="rkLocZoom('cust',-1)" aria-label="지도 축소">−</button>
+        </div>
+        <button type="button" class="rkn-now" onclick="rkLocRecenter('cust')" aria-label="두 위치가 모두 보이게 지도 다시 맞추기"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-target"/></svg></button>
+
+        <span class="lt-attr">© OpenStreetMap</span>
+      </div>
+      <div class="lt-eta" id="rkl-eta-c">출동 코드를 넣고 <b>연결</b>을 눌러 주세요. 기사님이 보낸 링크로 들어오셨다면 자동으로 연결됩니다.</div>
+      <div class="lt-status" id="rkl-stat-c" aria-live="polite"></div>
+      <div class="lt-acts">
+        <button type="button" class="lt-btn go" id="rkl-c-share" onclick="rkLocToggleShare()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-locshare"/></svg>내 위치도 보내기</button>
+        <a class="lt-btn" href="tel:15994984" aria-label="대표번호 1599-4984로 출동 접수 전화"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>1599-4984 출동 접수</a>
+        <button type="button" class="lt-btn" id="rkl-c-tmap" onclick="rkLocTmap()" hidden><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-nav"/></svg>티맵으로 안내</button>
+        <button type="button" class="lt-btn ghost" onclick="rkLocPick('')">← 처음으로</button>
+      </div>
+      <p class="rkl-note">기사님 위치는 출동이 끝나면 자동으로 사라집니다. 내 위치는 <b>내 위치도 보내기</b>를 켤 때만 기사님께 전달됩니다.</p>
+    </div>
+
+    <!-- ③ 기사님용 화면 -->
+    <div class="rkl-pane" id="rkl-pane-driver" hidden>
+      <div class="rkl-codebox">
+        <span class="rkc-lb">출동 코드</span>
+        <b class="rkc-no" id="rkl-drv-code">----</b>
+        <button type="button" class="rkc-copy" onclick="rkLocCopyCode()">복사</button>
+      </div>
+      <div class="lt-map" id="rkl-map-d">
+        <div class="lt-tiles" aria-hidden="true"></div>
+        <svg class="lt-line" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0"></line></svg>
+        <div class="lt-empty">출동 출발을 누르면 내 위치가 표시됩니다</div>
+        <span class="rkn-zchip" id="rkl-zchip-d" aria-hidden="true">16단계</span>
+        <div class="rkn-zoom">
+          <button type="button" onclick="rkLocZoom('driver',1)" aria-label="지도 확대">+</button>
+          <button type="button" onclick="rkLocZoom('driver',-1)" aria-label="지도 축소">−</button>
+        </div>
+        <button type="button" class="rkn-now" onclick="rkLocRecenter('driver')" aria-label="두 위치가 모두 보이게 지도 다시 맞추기"><svg class="rk-ico" width="17" height="17" aria-hidden="true" focusable="false"><use href="#i-target"/></svg></button>
+
+        <span class="lt-attr">© OpenStreetMap</span>
+      </div>
+      <div class="lt-eta" id="rkl-eta-d">‘출동 출발’을 누르면 5초마다 내 위치가 고객님께 전송됩니다.</div>
+      <div class="lt-status" id="rkl-stat-d" aria-live="polite"></div>
+      <div class="lt-acts">
+        <button type="button" class="lt-btn go" id="rkl-d-start" onclick="rkLocDrive(true)"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-nav"/></svg>출동 출발 · 위치 전송 시작</button>
+        <button type="button" class="lt-btn stop" id="rkl-d-stop" onclick="rkLocDrive(false)" hidden><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-stop"/></svg>위치 전송 멈추기</button>
+        <button type="button" class="lt-btn" onclick="rkLocShareLink()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-link"/></svg>고객에게 링크 보내기</button>
+        <button type="button" class="lt-btn" id="rkl-d-tmap" onclick="rkLocTmap()" hidden><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-nav"/></svg>티맵으로 고객 위치 안내</button>
+        <button type="button" class="lt-btn ghost" onclick="rkLocPick('')">← 처음으로</button>
+      </div>
+      <p class="rkl-note">고객님께 링크를 보내면 고객님은 코드를 넣지 않아도 바로 연결됩니다. 출동이 끝나면 <b>위치 전송 멈추기</b>를 눌러 주세요.</p>
+    </div>
+  </div>

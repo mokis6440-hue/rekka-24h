@@ -1,0 +1,11 @@
+/* rkb-s82660 — index.html L82660 에서 첫 화면 밖 규칙만 (v621) */
+#v-log { scroll-behavior: smooth; }
+#v-log .bub { max-width: 94%; padding: 15px 17px; border-radius: 18px; font-size: 16.5px; line-height: 1.66; letter-spacing: -0.35px; }
+#v-log .bub.user, #v-log .bub.me { justify-self: end; margin-left: auto; max-width: 88%; background-image: linear-gradient(135deg, rgb(14, 165, 233), rgb(2, 132, 199)); color: rgb(255, 255, 255); border-width: medium; border-style: none; border-color: currentcolor; border-image: none; border-bottom-right-radius: 7px; box-shadow: rgba(2, 132, 199, 0.24) 0px 4px 14px; font-weight: 800; text-align: left; }
+#v-log .bub.ai { background-color: rgb(255, 255, 255); background-image: linear-gradient(rgb(255, 255, 255), rgb(248, 252, 255)); border: 1.5px solid rgb(186, 230, 253); border-bottom-left-radius: 7px; box-shadow: rgba(2, 132, 199, 0.1) 0px 4px 16px; color: rgb(12, 74, 110); font-weight: 650; }
+#v-log .bub.ai::before { content: ""; position: absolute; left: 14px; top: -9px; width: 26px; height: 3px; border-radius: 3px; background-image: linear-gradient(90deg, rgb(56, 189, 248), rgb(249, 115, 22)); }
+#v-log .bub + .bub { margin-top: 12px; }
+#v-log .bub.user + .bub.ai, #v-log .bub.me + .bub.ai { margin-top: 8px; }
+@media (max-width: 380px) {
+  #v-log .bub { font-size: 15.5px; padding: 13px 15px; }
+}

@@ -1,0 +1,43 @@
+
+  <div class="rg-card ad-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="ad-title"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;margin-right:5px;color:#0284c7;"><use href="#i-mega"/></svg>광고현황</h3>
+      <button type="button" class="rg-x" onclick="closeAdSheet()" aria-label="광고현황 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+    </div>
+    <!-- ══ v546 — 광고현황 · 광고제작 · 제휴업체 · 안내 판플렛 · 광고 계약서 탭 ══ -->
+    <div class="ad-tabs" role="tablist" aria-label="광고현황 · 광고제작 메뉴">
+      <button type="button" class="ad-tab on" role="tab" aria-selected="true" onclick="return adTabPick('now', this)"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-mega"/></svg>현황</button>
+      <button type="button" class="ad-tab" role="tab" aria-selected="false" onclick="return adTabPick('prod', this)"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-film"/></svg>제작</button>
+      <button type="button" class="ad-tab" role="tab" aria-selected="false" onclick="return adTabPick('partner', this)"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-hand"/></svg>제휴업체</button>
+      <button type="button" class="ad-tab" role="tab" aria-selected="false" onclick="return adTabPick('pam', this)"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>안내 판플렛</button>
+      <button type="button" class="ad-tab" role="tab" aria-selected="false" onclick="return adTabPick('ctr', this)"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg>계약서</button>
+    </div>
+    <p class="rg-sub">지금 <b>24시 앱에서 광고 중인 업체</b>입니다. 업체를 <b>한 번 누르면 창이 닫히고 맨 위 영상이 그 업체 광고 영상으로 바뀝니다.</b> 맨 위 영상은 <b>1·2·3·4</b> 버튼이나 영상 좌우 <b>‹ ›</b>·손으로 쓱 밀어 바로 바꿀 수 있고, <b>1 → 2 → 3 → 4 → 1</b> 로 이어서 재생됩니다(광고 중인 업체가 있으면 4번 다음에 그 광고가 한 편 나옵니다).</p>
+    <div class="ad-list" id="ad-list"></div>
+    <p class="ad-hint">회차 예약은 <b>지역·업종·회차마다 5칸 정원</b>이고, <b>먼저 등록한 광고주가 1순위</b>입니다. 정원이 차면 <b>대기 순번</b>으로 접수되고 자리가 비면 자동 승격되며, 신청 회차가 마감이면 <b>가까운 빈 회차 3개</b>를 안내해 드립니다. (아래 예시 광고는 참고용이며 정원 계산에 들어가지 않습니다.)</p>
+    <p class="ad-hint" id="ad-hint"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>업체 전화는 카드의 <b>전화</b> 버튼으로 바로 걸 수 있습니다. 광고 문의·등록은 <b>1599-4984</b>로 연락 주세요.</p>
+    <!-- ══ v597 — 올인원 v14 홍보영상 전체 보기(유튜브 · 플레이스토어에 올린 영상) ══ -->
+    <p class="ad-hint" id="ad-hint-yt"><svg class="rk-ico rk-ico-in" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-film"/></svg>홍보영상 전체(1분 39초)는 유튜브에서도 보실 수 있습니다 — <a href="https://youtu.be/sx9fMo-tPLI" target="_blank" rel="noopener" style="color:#0284c7;font-weight:900;text-decoration:underline;word-break:break-all;">[렉카연대 24시] 올인원 AI 앱 "레키" 영상 보기</a></p>
+    <!-- ══ v546 — 사장님께: 지금 앱에서 실제로 되는 3가지만(과장 없이) ══ -->
+    <div class="ad-win" aria-label="24시 앱 광고로 지금 실제로 되는 3가지">
+      <p class="ad-win-ttl"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg>사장님께 — 24시 앱 광고, 지금 실제로 되는 3가지</p>
+      <div class="ad-win-row">
+        <span class="ad-win-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></span>
+        <span class="ad-win-tx"><b>영상에서 손님 전화까지 한 번에</b><i>앱 첫 화면 영상 + 영상 위 원터치 전화 + 전용 홍보 페이지(네이버·구글 검색) + 레키 상담 중 주변 업체 추천까지</i></span>
+      </div>
+      <div class="ad-win-row o">
+        <span class="ad-win-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></span>
+        <span class="ad-win-tx"><b>가짜 그림 아닌 내 가게 실제 사진 15초</b><i>매장·간판·차량 사진 3~4장을 살려 만드는 우리 가게 실사 기반 광고 · 권장 15초(최대 30초)</i></span>
+      </div>
+      <div class="ad-win-row">
+        <span class="ad-win-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-send"/></svg></span>
+        <span class="ad-win-tx"><b>바빠도 사진만 보내면 제작·등록 대행</b><i>사진과 요청사항만 보내면 샘플 영상 먼저 확인 → 확정하면 전용 광고주 코드로 바로 적용</i></span>
+      </div>
+    </div>
+    <!-- v544 — 광고주 전용 코드 · 광고 영상 제작 의뢰 -->
+    <button type="button" class="ad-cta ad-own" onclick="adOwnOpen()" aria-label="광고주 코드 입력 — 우리 업체 카드만 열어 영상·노출 방식을 직접 관리"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-key"/></svg>광고주 코드 입력</button>
+    <button type="button" class="ad-cta ad-prod" onclick="adProdOpen()" aria-label="광고 영상 제작 의뢰 — 사진과 요청사항을 남기면 샘플 영상을 만들어 드립니다"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-film"/></svg>광고 영상 제작 의뢰</button>
+    <a class="ad-cta ghost" href="tel:15994984" aria-label="광고 문의 1599-4984 전화"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>광고 문의 1599-4984</a>
+    <button type="button" class="ad-cta ghost" onclick="closeAdSheet()">닫기</button>
+  </div>

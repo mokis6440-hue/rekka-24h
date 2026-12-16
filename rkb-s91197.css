@@ -1,0 +1,25 @@
+/* rkb-s91197 — index.html L91197 에서 첫 화면 밖 규칙만 (v621) */
+#rk-vs .vs-hero-q { width: clamp(32px, 8.8vw, 40px) !important; height: clamp(32px, 8.8vw, 40px) !important; right: clamp(-46px, -10vw, -34px) !important; top: 2px !important; }
+@media (max-height: 740px) {
+  #rk-vs .vs-hero-q { width: clamp(30px, 8.4vw, 38px) !important; height: clamp(30px, 8.4vw, 38px) !important; right: clamp(-42px, -9.5vw, -32px) !important; }
+}
+#rk-vs .vs-hero-q::before, #rk-vs .vs-hero-q::after, #rk-vs .vs-hero-q .vs-q-wave { content: ""; position: absolute; inset: -1px; border-radius: 50%; pointer-events: none; opacity: 0; box-shadow: rgba(125, 211, 252, 0.45) 0px 0px 10px; display: block !important; border: 2.5px solid rgba(56, 189, 248, 0.85) !important; }
+#rk-vs .vs-hero-q .vs-q-wave { box-shadow: rgba(224, 242, 254, 0.55) 0px 0px 12px; border-color: rgba(255, 255, 255, 0.92) !important; }
+#rk-vs[data-st] .vs-hero-q.vs-q-idle-pop::before { animation: 2.7s ease-out 0s infinite normal none running v593QRingWide !important; }
+#rk-vs[data-st] .vs-hero-q.vs-q-idle-pop::after { animation: 2.7s ease-out 0.9s infinite normal none running v593QRingWide !important; }
+#rk-vs[data-st] .vs-hero-q.vs-q-idle-pop .vs-q-wave { animation: 2.7s ease-out 1.8s infinite normal none running v593QRingWide !important; }
+@keyframes v593QRingWide { 
+  0% { transform: scale(0.94); opacity: 0.62; }
+  55% { opacity: 0.22; }
+  100% { transform: scale(3); opacity: 0; }
+}
+#rk-vs .vs-ans > li.vs-ans-head { position: sticky; top: -13px; z-index: 3; justify-content: flex-end !important; background-image: none !important; background-color: rgb(255, 255, 255) !important; padding: 4px 0px 7px !important; margin-bottom: 2px !important; }
+#rk-vs .vs-ans-head .vs-ans-badge { order: -1; margin-left: 0px !important; }
+#rk-vs .vs-ans-head .vs-hifold { order: 0; margin-left: 0px !important; }
+#rk-vs .vs-ans-head .rktog-chip { white-space: nowrap; }
+@media (max-width: 360px) {
+  #rk-vs .vs-ans-head .rktog-chip { font-size: 11px !important; padding: 4px 8px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #rk-vs .vs-hero-q .vs-q-wave { display: none !important; }
+}

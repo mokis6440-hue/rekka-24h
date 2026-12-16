@@ -1,0 +1,7 @@
+/* rkb-s82394 — index.html L82394 에서 첫 화면 밖 규칙만 (v621) */
+#ad-sheet .ad-item.sample { border: 1.5px dashed rgb(203, 213, 225) !important; background-image: linear-gradient(rgb(248, 250, 252), rgb(241, 245, 249)) !important; box-shadow: none !important; }
+#ad-sheet .ad-item.sample .ad-name { color: rgb(71, 85, 105) !important; }
+#ad-sheet .ad-tag.sample { background: rgb(226, 232, 240) !important; color: rgb(71, 85, 105) !important; }
+#ad-sheet .ad-exnote { display: block; margin: 4px 0px 0px; font-size: 10px; font-weight: 800; color: rgb(100, 116, 139); line-height: 1.5; word-break: keep-all; }
+#ad-sheet .ad-sec.sample-sec { color: rgb(100, 116, 139); }
+#ad-sheet .ad-samnote { margin: 2px 0px 7px; padding: 7px 9px; border-radius: 9px; border: 1px dashed rgb(203, 213, 225); background: rgb(248, 250, 252); font-size: 10px; font-weight: 800; color: rgb(71, 85, 105); line-height: 1.55; word-break: keep-all; }

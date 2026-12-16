@@ -1,0 +1,72 @@
+
+      <div class="rg-card px-card" role="document">
+        <div class="rg-grip" aria-hidden="true"></div>
+        <div class="rg-head">
+          <span class="rg-ico" aria-hidden="true"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg></span>
+          <h3 class="rg-title" id="px-title">타지역 대리 출동 접수</h3>
+          <button type="button" class="rg-x" onclick="closeProxySheet()" aria-label="대리 출동 접수 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+        </div>
+        <p class="rg-sub">부모님·지인·거래처 차량이 <b>다른 지역에서</b> 고장 났을 때 대신 접수해 드려요. <b>차주 전화번호(필수)</b>만 있으면 상황실이 차주에게 바로 연락합니다.</p>
+
+        <div class="px-mode" role="group" aria-label="출동 방식">
+          <button type="button" class="px-mode-btn on" id="px-mode-proxy" onclick="pxMode('proxy')" aria-pressed="true">② 타지역 대리 출동</button>
+          <button type="button" class="px-mode-btn" id="px-mode-self" onclick="pxMode('self')" aria-pressed="false">① 내 위치 바로 출동</button>
+        </div>
+        <div class="px-state" id="px-mode-state"></div>
+
+        <div class="px-f"><span class="px-k"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 고장 위치 <em class="px-hint">주소 · IC · 도로명</em></span></div>
+        <div class="px-row" style="margin:-3px 0 2px;">
+          <input id="px-loc" type="text" autocomplete="off" placeholder="예) 서해안고속도로 목포방향 32km · 전남 무안군 해제면" aria-label="고장 위치(주소·IC·도로명)">
+          <button type="button" class="px-mic" id="px-loc-mic" onclick="pxVoiceLoc()" aria-label="고장 위치를 말로 입력"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg></button>
+          <button type="button" class="px-mic" id="px-loc-gps" onclick="pxGpsLoc()" aria-label="내 위치(GPS)로 고장 위치 채우기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></button>
+        </div>
+        <div class="px-state" id="px-loc-state" aria-live="polite"></div>
+
+        <div class="px-f"><span class="px-k"> 차주·운전자 이름</span>
+          <input id="px-driver" type="text" autocomplete="off" placeholder="예) 김아버지 / 홍길동" aria-label="차주·운전자 이름"></div>
+
+        <div class="px-f"><span class="px-k"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 차주 전화번호 <em class="px-req">필수</em></span>
+          <input id="px-driver-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="010-0000-0000" aria-label="차주 전화번호(필수)"></div>
+
+        <div class="px-f"><span class="px-k"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 차종 · 차량번호</span>
+          <input id="px-car" type="text" autocomplete="off" placeholder="예) 5톤 메가트럭 12가3456" aria-label="차종·차량번호"></div>
+
+        <div class="px-block" id="px-recpt">
+          <span class="px-block-t"> 접수자(신청한 분) 정보 — 누가 누구 차를 대신 접수했는지 상황실이 바로 봅니다</span>
+          <div class="px-row">
+            <input id="px-me-name" type="text" autocomplete="off" placeholder="접수자 이름" aria-label="접수자 이름">
+            <input id="px-me-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="접수자 연락처" aria-label="접수자 연락처">
+          </div>
+          <div class="px-chips" id="px-rel-chips" role="group" aria-label="차주와의 관계"></div>
+        </div>
+
+        <button type="button" class="px-linkbtn" id="px-link-btn" onclick="pxLink()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 차주에게 위치 확인 링크 문자 보내기</button>
+        <div class="px-state" id="px-link-state" aria-live="polite"></div>
+        <div class="px-linkrow" id="px-link-row" hidden>
+          <button type="button" class="px-mini" onclick="pxLinkCopy()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-link"/></svg> 링크 복사</button>
+          <button type="button" class="px-mini" onclick="pxLinkSms()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 문자로 다시 보내기</button>
+          <button type="button" class="px-mini" onclick="pxLinkCheck()"> 위치 확인</button>
+        </div>
+
+        <details class="px-tips">
+          <summary style="cursor:pointer;font-weight:900;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 어르신·타지역 위치 찾는 3가지 꿀팁</summary>
+          <div style="margin-top:5px;">
+            ① <b>원터치 위치 링크 문자</b> — 위 버튼으로 링크를 보내면 차주가 링크를 한 번만 눌러도 위치가 1초 만에 옵니다.<br>
+            ② <b>기점표지·전봇대·간판 사진</b> — 고속도로 기점표지(예: 32km 지점), 전봇대 번호, 큰 간판을 사진으로 받아 보내 주세요.<br>
+            ③ <b>내비게이션 화면 주소</b> — 차주 내비 화면에 뜬 주소·도로명을 읽어 주시면 바로 출동합니다.
+          </div>
+        </details>
+
+        <details class="px-tips" style="border-color:#bae6fd;background:#f0f9ff;color:#075985;">
+          <summary style="cursor:pointer;font-weight:900;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 상황실로 보낼 접수 내용 미리보기</summary>
+          <div class="px-prev" id="px-prev" aria-label="상황실로 보낼 접수 내용"></div>
+        </details>
+
+        <div class="px-acts" style="margin-top:10px;">
+          <button type="button" class="px-send" onclick="pxSendSms()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 상황실로 접수 보내기</button>
+          <a class="px-call" href="tel:15994984" onclick="return pxCall(event)"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 1599-4984 전화 접수</a>
+        </div>
+        <div class="px-state" id="px-send-state" aria-live="polite"></div>
+        <button type="button" class="bfg-fb" onclick="pxFeedback()" style="margin-top:8px;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 불편사항·개선사항은 피드백해 주세요</button>
+      </div>
+    

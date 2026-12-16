@@ -1,0 +1,13 @@
+/* rkb-s84712 — index.html L84712 에서 첫 화면 밖 규칙만 (v621) */
+html[data-rkpart="day"][data-rkwx="snow"] body { --bg-1: #d7e3f1; --bg-2: #c1d4e7; --glow: rgba(56, 189, 248, .28); }
+html[data-rkpart="day"][data-rkwx="snow"] .page { background-image: linear-gradient(rgba(255, 255, 255, 0.2) 0%, rgba(186, 210, 233, 0.32) 100%); box-shadow: rgba(30, 64, 110, 0.14) 0px 12px 30px, rgba(30, 64, 110, 0.09) 0px 2px 6px, rgb(203, 220, 240) 0px 0px 0px 1.5px inset, rgba(255, 255, 255, 0.52) 0px 0px 0px 3px inset; }
+#rk-vs[data-part="day"][data-wx="rain"] { --vs-bg-1: #dae4f0; --vs-bg-2: #c9d8e9; --vs-bg-3: #bacde1; }
+#rk-vs[data-part="day"][data-wx="snow"] { --vs-bg-1: #e2ecf7; --vs-bg-2: #d3e2f1; --vs-bg-3: #c4d7ea; }
+html[data-rkwx="snow"] .rk-sky .sn { background: rgb(255, 255, 255); box-shadow: rgba(14, 165, 233, 0.55) 0px 0px 0px 1px, rgba(125, 211, 252, 0.7) 0px 0px 7px 2px; }
+html[data-rkpart="day"][data-rkwx="snow"] .rk-sky .sn.near { box-shadow: rgba(2, 132, 199, 0.72) 0px 0px 0px 1.5px, rgba(125, 211, 252, 0.85) 0px 0px 12px 3px; }
+html[data-rkwx="snow"] .vs-sky .sn { background: rgb(255, 255, 255); box-shadow: rgba(14, 165, 233, 0.58) 0px 0px 0px 1px, rgba(125, 211, 252, 0.8) 0px 0px 8px 2px; }
+html[data-rkpart="day"][data-rkwx="snow"] .vs-sky .sn.near { box-shadow: rgba(2, 132, 199, 0.7) 0px 0px 0px 1.5px, rgba(125, 211, 252, 0.85) 0px 0px 12px 3px; }
+html[data-rkwx="rain"] .rk-sky .rd { background-image: linear-gradient(rgba(56, 189, 248, 0), rgba(3, 105, 161, 0.95)); filter: drop-shadow(rgba(2, 132, 199, 0.75) 0px 0px 1px); }
+html[data-rkpart="day"][data-rkwx="rain"] .rk-sky .rd { width: 2.2px; }
+html[data-rkwx="rain"] .vs-sky .rd { background-image: linear-gradient(rgba(125, 211, 252, 0), rgba(3, 105, 161, 0.95)); filter: drop-shadow(rgba(2, 132, 199, 0.8) 0px 0px 1px); }
+html[data-rkpart="day"][data-rkwx="rain"] #v-log .bub { border-top-color: rgba(2, 132, 199, 0.8); }

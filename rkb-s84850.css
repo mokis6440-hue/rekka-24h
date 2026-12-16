@@ -1,0 +1,48 @@
+/* rkb-s84850 — index.html L84850 에서 첫 화면 밖 규칙만 (v621) */
+#rk-vs .vs-mid { flex: 1 1 auto; min-height: 0px; margin: 0px; display: flex; flex-direction: column; }
+#rk-vs .vs-hero, #rk-vs .vs-modes, #rk-vs .vs-heard, #rk-vs .vs-acts, #rk-vs .vs-announce { flex: 0 0 auto; }
+#rk-vs .vs-ans { flex: 1 1 auto; min-height: 104px; justify-content: flex-start; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+#rk-vs .vs-ans > li:first-of-type { margin-top: auto; }
+#rk-vs .vs-ans > li:last-of-type { margin-bottom: auto; }
+#rk-vs .vs-ans::-webkit-scrollbar { width: 0px; height: 0px; }
+#rk-vs .vs-ans { padding-top: 17px; padding-bottom: 19px; }
+@media (max-height: 740px) {
+  #rk-vs .vs-ans { min-height: 88px; padding-top: 13px; padding-bottom: 15px; }
+}
+#rk-vs .vs-face { position: relative; display: inline-block; height: 100%; vertical-align: top; line-height: 0; }
+#rk-vs .vs-face .vs-hero-img { display: block; height: 100%; width: auto; max-width: none; animation: auto ease 0s 1 normal none running none !important; }
+#rk-vs[data-st="idle"] .vs-face, #rk-vs[data-st="listen"] .vs-face, #rk-vs[data-st="hear"] .vs-face, #rk-vs[data-st="think"] .vs-face, #rk-vs[data-st="boot"] .vs-face { animation: 3s ease-in-out 0s infinite normal none running vsHeroTilt; }
+#rk-vs[data-st="listen"] .vs-face { animation: 2.8s ease-in-out 0s infinite normal none running vsHeroListenTilt; }
+#rk-vs[data-st="answer"] .vs-face, #rk-vs[data-st="speak"] .vs-face { animation: 0.64s ease-in-out 0s infinite normal none running vsHeroSpeak; }
+#rk-vs .vs-eye { position: absolute; z-index: 3; display: block; pointer-events: none; opacity: 0; animation: 4.05s ease 0s infinite normal none running vsEyeBlink; will-change: opacity; }
+#rk-vs .vs-eye .lid { position: absolute; inset: 0px; display: block; border-radius: 50%; background-image: radial-gradient(130% 130% at 50% 12%, rgb(247, 249, 252) 0%, rgb(240, 243, 248) 46%, rgb(229, 235, 243) 100%); filter: blur(0.8px); }
+#rk-vs .vs-eye .lash { position: absolute; left: 4%; right: 4%; top: 40%; height: 28%; display: block; border-radius: 50%; border-bottom: 2.6px solid rgba(24, 40, 66, 0.95); filter: blur(0.3px); }
+#rk-vs #vs-eye-r { animation-delay: 0.05s; }
+#rk-vs .vs-face[data-face="listen"] .vs-eye .lid { background-image: radial-gradient(130% 130% at 50% 12%, rgb(249, 243, 236) 0%, rgb(242, 234, 223) 46%, rgb(231, 221, 212) 100%); }
+#rk-vs .vs-face[data-face="talk"] .vs-eye .lid { background-image: radial-gradient(130% 130% at 50% 12%, rgb(249, 243, 241) 0%, rgb(242, 234, 231) 46%, rgb(232, 222, 217) 100%); }
+@keyframes vsEyeBlink { 
+  0%, 47% { opacity: 0; }
+  47.8% { opacity: 0.9; }
+  48.6% { opacity: 1; }
+  49.8% { opacity: 1; }
+  50.4%, 89% { opacity: 0; }
+  89.8% { opacity: 0.9; }
+  90.6% { opacity: 1; }
+  91.8% { opacity: 1; }
+  92.4%, 100% { opacity: 0; }
+}
+#rk-vs .vs-mouth { position: absolute; z-index: 3; display: none; pointer-events: none; transform: rotate(0deg); }
+#rk-vs .vs-face[data-face="talk"] .vs-mouth { display: block; }
+#rk-vs .vs-mouth i { position: absolute; inset: 0px; display: block; transform-origin: 50% 12%; background-image: url("assets/rekki-mouth.png?v=600"); background-size: 100% 100%; background-repeat: no-repeat; transform: scaleY(0.88); animation: 1.05s cubic-bezier(0.37, 0, 0.63, 1) 0s infinite normal none running vsLipSync; will-change: transform; }
+@keyframes vsLipSync { 
+  0% { transform: scaleY(0.86); }
+  26% { transform: scaleY(0.32); }
+  46% { transform: scaleY(0.9); }
+  64% { transform: scaleY(0.42); }
+  82% { transform: scaleY(0.82); }
+  100% { transform: scaleY(0.86); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #rk-vs .vs-eye { animation: auto ease 0s 1 normal none running none !important; opacity: 0 !important; }
+  #rk-vs .vs-mouth i { animation: auto ease 0s 1 normal none running none !important; transform: scaleY(0.62) !important; }
+}

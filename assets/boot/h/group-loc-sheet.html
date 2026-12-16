@@ -1,0 +1,133 @@
+
+  <div class="rg-card gls-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="gls-title"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>‍<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>‍<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>‍<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg> 가족·모임 안심 위치</h3>
+      <button type="button" class="rg-x" onclick="rkGrpClose()" aria-label="가족·모임 안심 위치 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="rg-sub" id="gls-sub">가족·모임끼리 <b>서로의 위치</b>를 지도에서 보고, <b>약속 장소까지 남은 거리</b>로 도착을 확인합니다. 위치는 각자 <b>[위치 공유 켜기]</b>를 누를 때만 전송되고, 끄면 즉시 멈춥니다.</p>
+
+    <!-- ① 방 만들기 / 방 코드로 들어가기 -->
+    <div class="gls-pane" id="gls-home">
+      <label class="gls-fld" for="gls-name">방 이름
+        <input id="gls-name" type="text" maxlength="24" placeholder="예) 우리 가족" autocomplete="off" enterkeyhint="done">
+      </label>
+      <label class="gls-fld" for="gls-myname">내 이름(별명)
+        <input id="gls-myname" type="text" maxlength="12" placeholder="예) 인수 · 엄마 · 아빠 — 모임원 화면에 보입니다" autocomplete="off" enterkeyhint="done">
+      </label>
+      <label class="gls-fld" for="gls-mytel"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 전화번호 (선택) — 넣으면 모임원 명단에 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 전화</b> 버튼이 생깁니다
+        <input id="gls-mytel" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000" autocomplete="tel" enterkeyhint="done">
+      </label>
+      <div class="gls-chips" role="group" aria-label="방 이름 예시">
+        <button type="button" class="gls-chip" onclick="rkGrpNameSet('우리 가족','가족')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>‍<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>‍<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg>‍<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-person"/></svg> 우리 가족</button>
+        <button type="button" class="gls-chip" onclick="rkGrpNameSet('주말 친목 모임','모임')"> 주말 친목 모임</button>
+        <button type="button" class="gls-chip" onclick="rkGrpNameSet('동호회','동호회')"> 동호회</button>
+        <button type="button" class="gls-chip" onclick="rkGrpNameSet('부모님','가족')"> 부모님</button>
+      </div>
+      <button type="button" class="gls-big" id="gls-create-btn" onclick="rkGrpCreate()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-home"/></svg> 방 만들기 (6자리 코드 발급)</button>
+      <div class="gls-or" aria-hidden="true"><span>이미 받은 방 코드가 있으면</span></div>
+      <div class="gls-row">
+        <input class="gls-codein" id="gls-join-code" type="text" maxlength="6" placeholder="방 코드 6자리" autocomplete="off" autocapitalize="characters">
+        <button type="button" class="gls-btn go" onclick="rkGrpJoinByCode()">들어가기</button>
+      </div>
+      <p class="gls-note"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg> 위치는 <b>[위치 공유 켜기]</b>를 누른 사람만, 켜 둔 동안만 서버에 올라갑니다. 방을 나가거나 방장이 <b>모임 종료</b>를 누르면 좌표가 모두 지워지고, 방 코드와 좌표는 마지막 활동 24시간 뒤에도 자동으로 사라집니다.</p>
+    </div>
+
+    <!-- ② 초대 링크로 들어온 참여 화면 -->
+    <div class="gls-pane" id="gls-join" hidden>
+      <div class="gls-joinhead">초대받은 모임 <b id="gls-join-name">확인 중…</b> <span id="gls-join-code2"></span></div>
+      <label class="gls-fld" for="gls-nick">내 이름(별명) — 모임원 화면에 이 이름으로 보입니다
+        <input id="gls-nick" type="text" maxlength="12" placeholder="예) 인수 · 엄마 · 지민" autocomplete="off" enterkeyhint="done">
+      </label>
+      <label class="gls-fld" for="gls-tel"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 전화번호 (선택) — 넣으면 모임원 화면에 <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 전화</b> 버튼이 뜹니다
+        <input id="gls-tel" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000" autocomplete="tel" enterkeyhint="done">
+      </label>
+      <button type="button" class="gls-big on" onclick="rkGrpJoinStart()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 위치 공유 켜고 참여하기</button>
+      <button type="button" class="gls-btn" onclick="rkGrpJoinLater()">위치 없이 참여 (지도만 보기)</button>
+      <p class="gls-note">위치를 켜면 20초마다 이 모임의 지도로 내 위치가 올라갑니다. 언제든 <b>[ 위치 공유 끄기]</b>로 끌 수 있고, 끄면 서버에서도 바로 지워집니다.</p>
+    </div>
+
+    <!-- ③ 방 관제 — 지도 · 모임원 · 약속 장소 -->
+    <div class="gls-pane" id="gls-room" hidden>
+      <div class="gls-roomhead">
+        <b id="gls-room-name">우리 가족</b>
+        <span class="gls-roomcode">코드 <b id="gls-room-gid">------</b></span>
+        <span class="gls-roomcnt" id="gls-room-cnt">참여 0명</span>
+      </div>
+      <div class="gls-invite">
+        <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-link"/></svg> 단톡방 초대 링크</b>
+        <span class="gls-link" id="gls-link"></span>
+        <div class="gls-row">
+          <button type="button" class="gls-btn go" onclick="rkGrpCopyLink()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-link"/></svg> 링크 복사</button>
+          <button type="button" class="gls-btn" onclick="rkGrpShareLink()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 카톡·문자로 보내기</button>
+        </div>
+      </div>
+      <button type="button" class="gls-big on" id="gls-share-btn" onclick="rkGrpToggleShare()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 위치 공유 켜기</button>
+      <span class="gls-share-state" id="gls-share-state" aria-live="polite"> 꺼짐 — 내 위치는 아무에게도 전송되지 않습니다.</span>
+      <div class="gls-map" id="gls-map">
+        <div class="gls-mapmsg" id="gls-mapmsg">모임원 위치를 기다리는 중…</div>
+        <span class="gls-mttip"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-map"/></svg> [지도에서 찍기]를 누른 뒤 지도를 누르세요</span>
+      </div>
+      <div class="gls-meet">
+        <div class="gls-meethead"><b> 약속 장소</b><span id="gls-meet-name">아직 없음</span></div>
+        <div class="gls-row">
+          <input class="gls-codein" id="gls-meet-q" type="text" maxlength="40" placeholder="예) 강남역 2번 출구" autocomplete="off" enterkeyhint="search">
+          <button type="button" class="gls-btn go" onclick="rkGrpMeetSearch()">검색</button>
+        </div>
+        <div class="gls-meetres" id="gls-meetres" hidden></div>
+        <div class="gls-row">
+          <button type="button" class="gls-btn" onclick="rkGrpMapPick()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-map"/></svg> 지도에서 찍기</button>
+          <button type="button" class="gls-btn" id="gls-meet-clear" onclick="rkGrpMeetClear()" hidden>약속 장소 지우기</button>
+        </div>
+      </div>
+      <!-- v522  5개국어 자동 번역 ·  자동 음성 (단체톡 입력부 바로 위) -->
+      <div class="gls-tr" id="gls-tr">
+        <div class="gls-tr-top">
+          <button type="button" class="gls-sw on" id="gls-tr-sw" role="switch" aria-checked="true" onclick="rkGrpTrToggle()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 자동 번역 <b id="gls-tr-sw-b">켜짐</b></button>
+          <select class="gls-tr-lang" id="gls-tr-lang" onchange="rkGrpLangSet(this.value)" aria-label="내 언어 — 번역·음성으로 듣는 언어">
+            <option value="ko"> 한국어</option>
+            <option value="en"> English</option>
+            <option value="zh"> 中文</option>
+            <option value="ja"> 日本語</option>
+            <option value="vi"> Tiếng Việt</option>
+          </select>
+          <button type="button" class="gls-sw" id="gls-tr-spk" role="switch" aria-checked="false" onclick="rkGrpSpeakToggle()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg> 자동 음성 <b id="gls-tr-spk-b">꺼짐</b></button>
+        </div>
+        <p class="gls-tr-tip" id="gls-tr-tip">1) 내 언어 선택 → 2) <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 자동 번역 켜기 → 3) <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 말하기 또는 글 입력 (상대방 언어로 자동 번역·음성 재생)</p>
+      </div>
+      <!-- v521  모임 단체톡방 — 방·좌표와 같은 24시간 TTL, 최근 50건 -->
+      <div class="gls-chat" id="gls-chat">
+        <div class="gls-chathead">
+          <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 모임 단체톡방</b>
+          <span id="gls-chat-cnt">최근 글 0건</span>
+        </div>
+        <div class="gls-chatlist" id="gls-chat-list" aria-live="polite">
+          <div class="gls-chatempty">아직 글이 없습니다. 아래 <b>어디쯤이야?</b>를 누르거나 짧게 적어 보세요.</div>
+        </div>
+        <!-- v522 — 내 언어에 맞춰 그 언어로 바뀌는 원터치 버튼(타자 없이 톡톡) -->
+        <div class="gls-quick" role="group" aria-label="빠른 글" id="gls-quick">
+          <button type="button" onclick="rkGrpQuickLoc()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 내 위치 공유</button>
+          <button type="button" onclick="rkGrpQuick('지금 출발합니다')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg> 지금 출발합니다</button>
+          <button type="button" onclick="rkGrpQuick('10분 뒤에 도착합니다')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> 10분 뒤 도착</button>
+          <button type="button" onclick="rkGrpQuick('비상등을 켜 주세요')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg> 비상등 켜 주세요</button>
+          <button type="button" onclick="rkGrpQuick('긴급합니다. 빨리 와 주세요')"> 긴급합니다</button>
+          <button type="button" onclick="rkGrpQuick('도와주셔서 감사합니다')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-hand"/></svg> 감사합니다</button>
+        </div>
+        <div class="gls-row">
+          <input class="gls-codein" id="gls-chat-in" type="text" maxlength="200" placeholder="모임원에게 한 마디 (예: 지금 출발해)" autocomplete="off" enterkeyhint="send" aria-label="단체톡 입력" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();rkGrpChatSend();}">
+          <button type="button" class="gls-btn go" id="gls-chat-send" onclick="rkGrpChatSend()">전송</button>
+        </div>
+        <!-- v522  말로 보내기 — 내 언어로 말하면 그대로 전송, 각자 폰에서 각자 언어로 번역 -->
+        <div class="gls-microw">
+          <button type="button" class="gls-mic" id="gls-chat-mic" onclick="rkGrpTalk()" aria-label="말로 보내기 — 내 언어로 말하면 바로 방에 전송됩니다"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 말로 보내기</button>
+        </div>
+      </div>
+
+      <div class="gls-memlist" id="gls-memlist"></div>
+      <div class="gls-roomacts">
+        <button type="button" class="gls-btn" onclick="rkGrpLeave()">나가기</button>
+        <button type="button" class="gls-btn em" id="gls-close" onclick="rkGrpCloseRoom()" hidden>모임 종료 (위치 기록 삭제)</button>
+      </div>
+      <p class="gls-note">앱을 완전히 끄면 휴대폰 정책상 위치 전송이 멈출 수 있습니다. 그때는 앱을 다시 열고 <b>[<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> 위치 공유 켜기]</b>를 눌러 주세요. · 방장이 <b>모임 종료</b>를 누르면 모두의 좌표가 서버에서 즉시 삭제됩니다.</p>
+    </div>
+  </div>

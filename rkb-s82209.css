@@ -1,0 +1,50 @@
+/* rkb-s82209 — index.html L82209 에서 첫 화면 밖 규칙만 (v621) */
+#radio-sheet .rn-top { display: flex; align-items: center; gap: 8px; }
+#radio-sheet .rn-tx { flex: 1 1 auto; min-width: 0px; }
+#radio-sheet .rad-vol { display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto; font-size: 11px; font-weight: 900; color: rgb(3, 105, 161); }
+#radio-sheet .rad-vol button { width: 26px; height: 26px; border: 1px solid rgb(186, 230, 253); border-radius: 8px; background-image: linear-gradient(rgb(240, 249, 255), rgb(224, 242, 254)); color: rgb(3, 105, 161); font-family: inherit; font-size: 14px; font-weight: 900; line-height: 1; cursor: pointer; }
+#radio-sheet .rad-eq { position: relative; margin-top: 9px; height: 62px; border-radius: 16px; background-image: linear-gradient(rgb(255, 255, 255), rgb(240, 249, 255)); border: 1px solid rgb(224, 242, 254); overflow: hidden; display: flex; align-items: flex-end; padding: 8px 10px; }
+.rad-eq-bars { position: absolute; inset: 8px 10px; display: flex; align-items: flex-end; justify-content: space-between; gap: 2px; }
+.rad-eq-bars i { flex: 1 1 0px; min-width: 2px; border-radius: 5px 5px 2px 2px; transform-origin: center bottom; background-image: linear-gradient(180deg, var(--c1, #38bdf8), var(--c2, #0284c7)); height: 100%; animation: radKick var(--du, 1.2s) ease-in-out var(--de, 0s) infinite; opacity: 0.9; }
+.rad-eq.on .rad-eq-bars i { animation-duration: calc(var(--du, 1.2s) * .45); opacity: 1; }
+@keyframes radKick { 
+  0% { transform: scaleY(0.1); }
+  18% { transform: scaleY(0.92); }
+  34% { transform: scaleY(0.22); }
+  52% { transform: scaleY(0.78); }
+  68% { transform: scaleY(0.18); }
+  84% { transform: scaleY(0.86); }
+  100% { transform: scaleY(0.3); }
+}
+.rad-eq-note { position: absolute; width: 16px; height: 16px; color: rgb(14, 165, 233); opacity: 0.9; animation: 3s ease-in-out 0s infinite normal none running radNote; }
+.rad-eq-note.n1 { left: 10%; bottom: 10px; }
+.rad-eq-note.n2 { right: 12%; bottom: 14px; color: rgb(249, 115, 22); animation-delay: 1.2s; }
+@keyframes radNote { 
+  0% { transform: translateY(8px); opacity: 0.2; }
+  40% { transform: translateY(-10px); opacity: 1; }
+  100% { transform: translateY(-26px); opacity: 0; }
+}
+.rad-kr .kr-ico { display: inline-flex; align-items: center; }
+#rad-mini .rm-ico { display: inline-flex; align-items: center; color: rgb(2, 132, 199); }
+.adm-base-box { margin: 0px 0px 12px; padding: 10px; border-radius: 14px; border: 1.4px solid rgb(186, 230, 253); background-image: linear-gradient(rgb(240, 249, 255), rgb(224, 242, 254)); }
+.adm-base-box > b { display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 900; color: rgb(7, 89, 133); letter-spacing: -0.3px; }
+.adm-base-sub { display: block; margin: 3px 0px 8px; font-size: 10.5px; font-weight: 700; color: rgb(3, 105, 161); line-height: 1.5; word-break: keep-all; }
+.adm-base-row { display: flex; align-items: center; gap: 7px; padding: 6px 7px; margin-top: 5px; border-radius: 10px; background: rgb(255, 255, 255); border: 1px solid rgb(224, 242, 254); }
+.adm-base-n { flex: 0 0 auto; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; background-image: linear-gradient(135deg, rgb(56, 189, 248), rgb(2, 132, 199)); color: rgb(255, 255, 255); font-size: 11.5px; font-weight: 900; }
+.adm-base-tx { flex: 1 1 auto; min-width: 0px; }
+.adm-base-tx b { display: block; font-size: 11.5px; font-weight: 900; color: rgb(12, 74, 110); }
+.adm-base-tx i { display: block; font-style: normal; font-size: 10px; font-weight: 700; color: rgb(100, 116, 139); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-base-btns { display: inline-flex; gap: 4px; flex: 0 0 auto; }
+.adm-base-btns button { display: inline-flex; align-items: center; gap: 3px; padding: 6px 7px; border: 1px solid rgb(186, 230, 253); border-radius: 8px; background: rgb(240, 249, 255); color: rgb(3, 105, 161); font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; }
+.adm-base-btns button.del { border-color: rgb(254, 202, 202); background: rgb(254, 242, 242); color: rgb(185, 28, 28); }
+.adm-base-btns button.pin.on { border-color: rgb(2, 132, 199); background-image: linear-gradient(rgb(56, 189, 248), rgb(2, 132, 199)); color: rgb(255, 255, 255); box-shadow: rgba(2, 132, 199, 0.3) 0px 2px 7px; }
+.adm-base-row.order { background-image: linear-gradient(rgb(240, 249, 255), rgb(224, 242, 254)); border-color: rgb(125, 211, 252); }
+.adm-base-fix { flex: 0 0 auto; font-size: 9.5px; font-weight: 900; color: rgb(148, 163, 184); }
+.adm-base-row.start select { flex: 0 0 auto; padding: 6px; border: 1px solid rgb(186, 230, 253); border-radius: 8px; font-family: inherit; font-size: 11.5px; font-weight: 900; color: rgb(7, 89, 133); background: rgb(255, 255, 255); }
+.aaf-round { margin: 7px 0px 0px; padding: 8px 10px; border-radius: 10px; border: 1.3px solid rgb(252, 211, 77); background-image: linear-gradient(rgb(255, 251, 235), rgb(254, 243, 199)); font-size: 10.5px; font-weight: 800; color: rgb(146, 64, 14); line-height: 1.6; word-break: keep-all; }
+.aaf-round b { color: rgb(180, 83, 9); }
+.aow-stat { display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 900; background: rgb(236, 253, 245); color: rgb(4, 120, 87); }
+.aow-stat.wait { background: rgb(255, 247, 237); color: rgb(194, 65, 12); }
+.aow-stat.closed { background: rgb(254, 242, 242); color: rgb(185, 28, 28); }
+.aow-alt { margin: 6px 0px 0px; padding: 8px 10px; border-radius: 10px; border: 1.3px solid rgb(253, 186, 116); background-image: linear-gradient(rgb(255, 247, 237), rgb(255, 237, 213)); font-size: 10.5px; font-weight: 800; color: rgb(154, 52, 18); line-height: 1.6; word-break: keep-all; }
+.aow-alt button { margin: 5px 4px 0px 0px; padding: 6px 9px; border: 1px solid rgb(253, 186, 116); border-radius: 8px; background: rgb(255, 255, 255); color: rgb(194, 65, 12); font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; }

@@ -1,0 +1,5 @@
+/* rkb-s82388 — index.html L82388 에서 첫 화면 밖 규칙만 (v621) */
+.ctr-warn { margin: 6px 0px 0px; padding: 8px 10px; border-radius: 10px; border: 1.3px solid rgb(252, 211, 77); background-image: linear-gradient(rgb(255, 251, 235), rgb(254, 243, 199)); font-size: 10.5px; font-weight: 800; color: rgb(146, 64, 14); line-height: 1.55; word-break: keep-all; }
+.ad-more { width: 100%; margin: 6px 0px 2px; padding: 10px; border: 1.4px dashed rgb(125, 211, 252); border-radius: 12px; background: rgb(240, 249, 255); color: rgb(3, 105, 161); font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.ad-cnt { margin-left: 5px; font-weight: 900; color: rgb(2, 132, 199); }
+.aaf-altbtn { margin: 4px 3px 0px; padding: 5px 8px; border: 1px solid rgb(251, 191, 36); border-radius: 8px; background: rgb(255, 255, 255); color: rgb(180, 83, 9); font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; }

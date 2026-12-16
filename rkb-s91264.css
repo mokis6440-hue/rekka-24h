@@ -1,0 +1,16 @@
+/* rkb-s91264 — index.html L91264 에서 첫 화면 밖 규칙만 (v621) */
+.vs-hist { position: fixed; inset: 64px 12px 92px; z-index: 9990; margin: 0px auto; max-width: 640px; display: flex; flex-direction: column; gap: 0px; border-radius: 20px; border: 1.6px solid rgb(186, 230, 253); background-color: rgb(255, 255, 255); background-image: linear-gradient(rgb(255, 255, 255) 0%, rgb(240, 249, 255) 100%); box-shadow: rgba(2, 6, 23, 0.34) 0px 18px 48px; overflow: hidden; }
+.vs-hist[hidden] { display: none !important; }
+.vs-hist-head { display: flex; align-items: center; gap: 6px; padding: 11px 12px; border-bottom: 1px solid rgb(226, 232, 240); background: rgb(255, 255, 255); }
+.vs-hist-head b { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 900; color: rgb(15, 23, 42); letter-spacing: -0.3px; }
+.vs-hist-cnt { font-size: 11px; font-weight: 800; color: rgb(2, 132, 199); }
+.vs-hist-cp, .vs-hist-del { margin-left: auto; padding: 5px 9px; border-radius: 999px; border: 1px solid rgb(186, 230, 253); background: rgb(240, 249, 255); color: rgb(3, 105, 161); font-family: inherit; font-size: 11px; font-weight: 900; }
+.vs-hist-del { margin-left: 0px; border-color: rgb(254, 205, 211); background: rgb(255, 241, 242); color: rgb(190, 18, 60); }
+.vs-hist-x { width: 28px; height: 28px; border: 0px; border-radius: 50%; background: rgb(238, 242, 247); color: rgb(51, 65, 85); font-family: inherit; font-size: 13px; font-weight: 900; }
+.vs-hist-list { flex: 1 1 auto; overflow-y: auto; padding: 10px 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.vh-row { display: flex; flex-direction: column; gap: 2px; }
+.vh-meta { font-size: 10.5px; font-weight: 800; color: rgb(148, 163, 184); letter-spacing: -0.2px; }
+.vh-tx { font-size: 13px; line-height: 1.5; color: rgb(15, 23, 42); font-weight: 700; word-break: keep-all; }
+.vh-row.me .vh-tx { color: rgb(12, 74, 110); }
+.vh-row.ai .vh-tx { color: rgb(30, 41, 59); }
+.vh-empty { margin: 18px 4px; font-size: 12.5px; font-weight: 700; color: rgb(100, 116, 139); text-align: center; line-height: 1.6; }

@@ -1,0 +1,56 @@
+
+  <div class="rg-card adp-card" role="document">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <div class="rg-head">
+      <h3 class="rg-title" id="adp-title"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:-3px;margin-right:5px;color:#ea580c;"><use href="#i-film"/></svg>광고 영상 제작 의뢰</h3>
+      <button type="button" class="rg-x" onclick="adProdClose()" aria-label="제작 의뢰 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="adp-hero">
+      <b>영상이 없어도 광고는 바로 시작할 수 있습니다</b>
+      <span class="adp-flow"><i>1</i>사진·요청사항 접수<i>2</i>샘플 영상 전달<i>3</i>확정하면 <b>전용 코드로 바로 적용</b></span>
+      <span class="adp-spec"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>권장 <b>15초</b> · 최대 <b>30초</b> 이내<span class="adp-dot" aria-hidden="true">·</span><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-mega"/></svg><b>앱 첫 화면</b> + <b>전용 홍보 페이지</b> + <b>네이버·구글 외부 검색</b> 동시 노출</span>
+    </div>
+    <!-- ══ v546 — 지금 앱에서 실제로 되는 3가지만(과장 없이) ══ -->
+    <div class="adp-win3">
+      <b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg>24시 앱 광고라서 다른 3가지</b>
+      <ul>
+        <li><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg><span>영상만 주고 끝이 아니라 <em>영상 위 원터치 전화 · 레키 주변 추천</em>까지 손님 전화 통로를 한 번에</span></li>
+        <li><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg><span>레키 가짜 그림이 아닌 <em>내 매장·간판·차량 사진 3~4장</em> 기반 15초 광고</span></li>
+        <li><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-send"/></svg><span><em>사진·요청사항만</em> 보내면 제작·등록 대행 — 샘플 영상 먼저 확인</span></li>
+      </ul>
+    </div>
+    <div class="adp-fields">
+      <label class="adp-f wide">상호<input id="adp-name" type="text" maxlength="30" placeholder="예) ○○공업사" aria-label="상호"></label>
+      <div class="adp-row">
+        <label class="adp-f">지역 (시·군·구·읍·면·동)<input id="adp-region" type="text" maxlength="40" placeholder="경기 화성시 팔탄면" aria-label="노출 지역"></label>
+        <label class="adp-f">업종<input id="adp-cat" type="text" maxlength="20" placeholder="정비·공업사" aria-label="업종"></label>
+      </div>
+      <label class="adp-f wide">노출 시간대<select id="adp-sched" aria-label="노출 시간대"><option value="all">24시간 (종일)</option><option value="day">주간 06:00~18:00</option><option value="night">야간 18:00~06:00</option><option value="custom">직접 지정</option></select></label>
+      <div class="adp-row">
+        <label class="adp-f">연락처<input id="adp-tel" type="tel" maxlength="18" placeholder="010-0000-0000" aria-label="연락처"></label>
+        <label class="adp-f">이메일<input id="adp-mail" type="email" maxlength="60" placeholder="abc@naver.com" aria-label="이메일"></label>
+      </div>
+      <label class="adp-f wide">이렇게 만들어 주세요<textarea id="adp-note" rows="3" maxlength="500" placeholder="예) 사고차 견인 장면 3초, 대형렉카 크레인 인양, 마지막에 상호·전화 크게. 밝은 하늘색 톤으로." aria-label="영상 요청사항"></textarea></label>
+      <div class="adp-ph">
+        <div class="adp-ph-head"><b>사진·로고 올리기</b><span id="adp-ph-n">0 / 5장</span></div>
+        <div class="adp-ph-grid" id="adp-ph-grid"></div>
+        <div class="adp-ph-btns">
+          <button type="button" onclick="adProdPick('cam')"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg>바로 촬영</button>
+          <button type="button" onclick="adProdPick('gal')"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-image"/></svg>갤러리에서</button>
+          <button type="button" onclick="adProdPhotoClear()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg>비우기</button>
+        </div>
+        <input type="file" class="rg-file" id="adp-cam" accept="image/*" capture="environment" onchange="adProdPhotoFile(this)" aria-label="광고 사진 촬영">
+        <input type="file" class="rg-file" id="adp-gal" accept="image/*" multiple onchange="adProdPhotoFile(this)" aria-label="광고 사진 선택">
+      </div>
+    </div>
+    <p class="adp-state" id="adp-state" role="status" aria-live="polite"></p>
+    <div class="adp-acts">
+      <button type="button" class="adp-save" onclick="adProdSave()"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-save"/></svg>접수하기</button>
+      <div class="adp-row2">
+        <button type="button" onclick="adProdSms()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-send"/></svg>문자로 보내기</button>
+        <button type="button" onclick="adProdMail()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>메일로 보내기</button>
+      </div>
+      <button type="button" class="adp-share" onclick="adProdShare()"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-locshare"/></svg>사진까지 한 번에 보내기(카톡·문자)</button>
+    </div>
+    <p class="adp-note"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg> 사진은 이 폰에서만 미리 보이고, 아래 <b>문자·메일·공유</b>를 직접 누를 때만 나갑니다. 접수 내용은 이 폰에도 보관되어 접수번호로 다시 확인할 수 있습니다.</p>
+  </div>

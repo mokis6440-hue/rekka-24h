@@ -1,0 +1,56 @@
+
+  <div class="rg-card" role="document" style="max-width:640px;">
+    <div class="rg-grip" aria-hidden="true"></div>
+    <!-- v554 — 기본영상 슬롯 [교체]용 숨김 파일 선택 (폰·PC 영상) -->
+    <input type="file" id="ad-base-file" accept="video/*" style="display:none" onchange="admBaseFile(this)" aria-hidden="true" tabindex="-1">
+    <div class="rg-head">
+      <h3 class="rg-title" id="adm-title"><svg class="rk-ico" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-shield-lock"/></svg>렉카연대 관리자</h3>
+      <button type="button" class="rg-qsave" id="adm-ref-btn" onclick="admReload()" hidden><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>새로고침</button>
+      <button type="button" class="rg-x" onclick="closeAdminSheet()" aria-label="관리자 창 닫기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><use href="#i-x"/></svg></button>
+    </div>
+    <div id="adm-lock" style="display:flex;flex-direction:column;gap:8px;padding:6px 0;">
+      <p class="rg-sub" style="margin:0;">관리자 전용 공간입니다. <b>관리자 키</b>를 입력해 주세요. (이 폰에만 기억되어 다음엔 바로 열립니다)</p>
+      <div class="adm-key-row">
+        <input type="password" id="adm-key-inp" class="tip-inp" placeholder="관리자 키 입력" autocomplete="off" enterkeyhint="go" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();admUnlock();}">
+        <button type="button" class="eye-btn" id="adm-eye" onclick="rkEyeToggle('adm-key-inp', this)" aria-label="관리자 키 보기" aria-pressed="false" title="눌러서 입력한 키 보기"><svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg></button>
+        <button type="button" onclick="admUnlock()" style="padding:0 16px;border:none;border-radius:10px;background:#0f172a;color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;">열기</button>
+      </div>
+      <div id="adm-lock-msg" style="font-size:12px;font-weight:800;color:#be123c;"></div>
+    </div>
+    <div id="adm-body" hidden>
+      <div id="adm-tabs">
+        <button type="button" class="cr-tab on" id="adm-t-tip" onclick="admTab('tip')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-siren"/></svg>사고제보</button>
+        <!-- v582 —  정회원 : 우리 식구·승인 대기· 1단계 우선 지령 → 2단계 누구나 출동 -->
+        <button type="button" class="cr-tab" id="adm-t-vip" onclick="admTab('vip')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-crown"/></svg>정회원</button>
+        <button type="button" class="cr-tab" id="adm-t-prt" onclick="admTab('prt')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-truck-check"/></svg>출동업체</button>
+        <button type="button" class="cr-tab" id="adm-t-dsp" onclick="admTab('dsp')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-dispatch"/></svg>배차내역</button>
+        <button type="button" class="cr-tab" id="adm-t-erp" onclick="admTab('erp')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-erp"/></svg>ERP</button>
+        <button type="button" class="cr-tab" id="adm-t-obs" onclick="admTab('obs')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-shield-map"/></svg>전국관제</button>
+        <button type="button" class="cr-tab" id="adm-t-settle" onclick="admTab('settle')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-money"/></svg>정산</button>
+        <!-- v526 —  명부 : 업체·기사 네트워크 규모·업종·운행차량·지역 명부 (보험사·물류 제휴 제출용) -->
+        <button type="button" class="cr-tab" id="adm-t-mng" onclick="admTab('mng')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg>명부</button>
+        <!-- v526 —  제휴 : 보험사 가맹점 기준·본사 준비·주요 창구 요약 -->
+        <button type="button" class="cr-tab" id="adm-t-pact" onclick="admTab('pact')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-link"/></svg>제휴</button>
+        <!-- v526 —  프로그램 : 소스·배포 구조·업데이트/인수인계 순서(비밀값 없음) -->
+        <button type="button" class="cr-tab" id="adm-t-sys" onclick="admTab('sys')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-code"/></svg>프로그램</button>
+        <!-- v539 —  광고 : 업체 광고 등록·수정·삭제 (고객 [ 광고현황] 탭·상단 영상 전환과 연결) -->
+        <button type="button" class="cr-tab" id="adm-t-ads" onclick="admTab('ads')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-mega"/></svg>광고</button>
+        <!-- v583 —  약정서 : 업무 제휴·플랫폼 정산 약정서를 폰에서 작성 → 미리보기 → PNG/PDF 저장·공유 -->
+        <button type="button" class="cr-tab" id="adm-t-agt" onclick="admTab('agt')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg>약정서</button>
+        <!-- v583 —  공지 : 출동기사 전용 / 고객 전용 / 전체 공지 등록·삭제 -->
+        <button type="button" class="cr-tab" id="adm-t-ntc" onclick="admTab('ntc')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg>공지</button>
+        <!-- v595 —  라이드·쿠팡 청구·견적서 : 사진 자르기·문자 분석·회원 연결·계약단가·자동정산·PNG -->
+        <button type="button" class="cr-tab" id="adm-t-inv" onclick="admTab('inv')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-receipt"/></svg>라이드청구</button>
+        <!-- v599(#88040·#88052) — 15번째 칸 : 주차별 청구표 · 회원결재 · 서류함을 바로 연다 -->
+        <button type="button" class="cr-tab" id="adm-t-bill" onclick="admTab('bill')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>청구·견적</button>
+        <!-- v605 — 16번째 칸 : 홍보·도메인 현황판(업체 25곳 · rekka24h.kr). 기존 15칸 배치는 그대로 두고 뒤에 한 칸만 더한다(4×4 정렬) -->
+        <button type="button" class="cr-tab" id="adm-t-promo" onclick="admTab('promo')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg>홍보·도메인</button>
+        <!-- v611 — 17번째 칸 : 영상 순환 보드(활성·순서·교체·미리보기) + 실시간 사고제보 속보 내리기 -->
+        <button type="button" class="cr-tab" id="adm-t-vid" onclick="admTab('vid')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-film"/></svg>영상·속보</button>
+        <!-- v611(#96508) — 18번째 칸 : IT 용어사전 (ERP·API·웹훅 등 — 거래처 미팅용) -->
+        <button type="button" class="cr-tab" id="adm-t-itdic" onclick="admTab('itdic')"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>IT 용어사전</button>
+      </div>
+      <div id="adm-list" style="display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;padding-bottom:6px;"></div>
+      <button type="button" class="adm-logout" onclick="admLogout()" style="margin-top:8px;width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>잠그기 (키 지우기)</button>
+    </div>
+  </div>

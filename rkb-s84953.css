@@ -1,0 +1,32 @@
+/* rkb-s84953 — index.html L84953 에서 첫 화면 밖 규칙만 (v621) */
+#rkn-map, #rkn-map .lt-tiles, #rkn-map .lt-tiles img, #rkn-map .lt-attr { user-select: none; touch-action: none !important; }
+#rkn-map { overscroll-behavior: contain; cursor: grab; }
+#rkn-map.rkn-drag { cursor: grabbing; }
+.rkn-zoom .rkn-full.wide { display: inline-flex; align-items: center; justify-content: center; gap: 3px; width: auto; min-width: 30px; height: 27px; padding: 0px 7px; font-size: 10px; font-weight: 900; letter-spacing: -0.2px; white-space: nowrap; }
+.rkn-zoom .rkn-full.wide .rk-ico { width: 11px; height: 11px; }
+.rkn-zoom .rkn-full.wide[hidden] { display: none !important; }
+#rkn-map.full { position: fixed; inset: 0px; z-index: 100000; width: 100vw; height: 100dvh; max-height: none; border-radius: 0px; border: 0px; margin: 0px; }
+#rkn-map.full .rkn-zoom { top: calc(8px + env(safe-area-inset-top, 0px)); right: 8px; }
+#rkn-map.full .rkn-zchip { top: calc(8px + env(safe-area-inset-top, 0px)); left: 8px; }
+#rkn-map.full .rkn-now { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+#rkn-map.full .lt-attr { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+body.rkn-map-full { overflow: hidden; }
+.cctv-duotoggle { display: flex; gap: 5px; margin: 0px 0px 5px; }
+.cctv-duotoggle[hidden] { display: none !important; }
+.cctv-duotoggle button { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 999px; border: 1.5px solid rgb(186, 230, 253); background-image: linear-gradient(rgb(240, 249, 255), rgb(224, 242, 254)); color: rgb(3, 105, 161); font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -0.3px; cursor: pointer; }
+.cctv-duotoggle button .rk-ico { width: 11px; height: 11px; }
+.cctv-duotoggle button.on { border-color: rgb(2, 132, 199); color: rgb(255, 255, 255); background-image: linear-gradient(135deg, rgb(56, 189, 248), rgb(2, 132, 199)); box-shadow: rgba(2, 132, 199, 0.3) 0px 3px 12px; }
+.cctv-duo { display: flex; flex-direction: column; gap: 7px; }
+.cctv-duo .cctv-slot { position: relative; min-width: 0px; }
+.cctv-duo .cctv-slot[hidden] { display: none !important; }
+.cctv-duo .cctv-slot .cctv-stage { width: 100%; }
+#cctv-player.duo .cctv-duo .cctv-stage { aspect-ratio: 16 / 9; }
+.cctv-slotno { position: absolute; left: 7px; bottom: 7px; z-index: 4; padding: 2px 8px; border-radius: 999px; background: rgba(2, 20, 36, 0.62); color: rgb(255, 255, 255); font-size: 10px; font-weight: 900; letter-spacing: -0.2px; pointer-events: none; backdrop-filter: blur(4px); }
+.cctv-duo .cctv-slot.focus .cctv-stage { box-shadow: rgb(56, 189, 248) 0px 0px 0px 2.5px, rgba(56, 189, 248, 0.5) 0px 0px 14px; }
+.cctv-duo .cctv-slot.focus .cctv-slotno { background: rgba(2, 132, 199, 0.88); }
+.cctv-slotx { position: absolute; right: 6px; top: 6px; z-index: 6; width: 26px; height: 26px; padding: 0px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.58); background: rgba(2, 20, 36, 0.58); color: rgb(255, 255, 255); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cctv-slotx:active { transform: scale(0.94); }
+@media (min-width: 900px) {
+  .cctv-duo { flex-direction: row; align-items: stretch; }
+  .cctv-duo .cctv-slot { flex: 1 1 0px; }
+}

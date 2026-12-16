@@ -1,0 +1,2 @@
+/* rkb-s101286 — index.html L101286 에서 첫 화면 밖 규칙만 (v621) */
+body:not(.rk-legacy-on) .page header.top, body:not(.rk-legacy-on) .page main.center, body:not(.rk-legacy-on) .page section.bottom, body:not(.rk-legacy-on) > header.top, body:not(.rk-legacy-on) > main.center, body:not(.rk-legacy-on) > section.bottom { display: none !important; }
