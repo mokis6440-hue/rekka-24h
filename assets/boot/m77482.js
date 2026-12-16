@@ -1160,8 +1160,8 @@ function adTabPick(k, el) {
   return false;
 }
 var RK_PAM = {
-  land: { src: 'assets/rekka-pamphlet-v677-landscape.png', name: '렉카연대-24시-v677-판플렛-가로형.png', label: '가로형' },
-  port: { src: 'assets/rekka-pamphlet-v677-portrait.png', name: '렉카연대-24시-v677-판플렛-세로형.png', label: '세로형' },
+  land: { src: 'assets/rekka-pamphlet-v677-landscape.png?v=678', name: '렉카연대-24시-v677-판플렛-가로형.png', label: '가로형' },
+  port: { src: 'assets/rekka-pamphlet-v677-portrait.png?v=678', name: '렉카연대-24시-v677-판플렛-세로형.png', label: '세로형' },
   cctv: { src: 'assets/cctv-pamphlet-portrait.png', name: '렉카연대-24시-도로CCTV-세로형.png', label: 'CCTV 안내' },
   old: { src: 'assets/rekka-ad-pamphlet-v546.png', name: '렉카연대-24시-광고안내-판플렛.png', label: '이전 광고 안내' }
 };

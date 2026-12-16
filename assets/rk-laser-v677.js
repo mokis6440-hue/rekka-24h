@@ -500,8 +500,8 @@
       if (!v.getAttribute('src')) {
         var src = v.getAttribute('data-vid');
         if (src) {
-          try { v.setAttribute('poster', src.replace(/\.mp4$/, '.jpg') + '?v=gv3'); } catch (eP) {}
-          v.setAttribute('src', src + '?v=gv3');
+          try { v.setAttribute('poster', src.replace(/\.mp4$/, '.jpg') + '?v=gv4'); } catch (eP) {}
+          v.setAttribute('src', src + '?v=gv4');
         }
       }
       try { if (isShownEl(v)) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } } catch (e) {}

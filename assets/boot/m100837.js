@@ -39,7 +39,7 @@
     for (var i = 0; i < GDV.length; i++) {
       var it = GDV[i];
       h += '<button type="button" class="gdv-card" onclick="gdVidOpen(' + i + ')" aria-label="' + esc(it.no) + ' ' + esc(it.t) + ' 안내 영상 재생">'
-        + '<span class="gdv-th"><img src="assets/guide-videos/' + it.no + '.jpg?v=gv3" alt="" loading="lazy" decoding="async" width="960" height="540">'
+        + '<span class="gdv-th"><img src="assets/guide-videos/' + it.no + '.jpg?v=gv4" alt="" loading="lazy" decoding="async" width="960" height="540">'
         + '<span class="gdv-no">' + esc(it.no) + '</span>'
         + (it.lock && !admOn() ? '<span class="gdv-lock"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>잠금</span>' : '')
         + '<span class="gdv-play" aria-hidden="true"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-play"/></svg></span>'
@@ -67,7 +67,7 @@
     if (box) box.hidden = false;
     if (v) {
       try { v.pause(); } catch (e0) {}
-      v.src = 'assets/guide-videos/' + it.no + '.mp4?v=gv3';
+      v.src = 'assets/guide-videos/' + it.no + '.mp4?v=gv4';
       try { v.load(); } catch (e1) {}
       try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e2) {}
     }
