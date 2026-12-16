@@ -306,6 +306,8 @@
 .vt-bub.me { align-self: flex-end; background: linear-gradient(160deg, #fff1f2, #ffe4e6); color: #9f1239; border: 1px solid #fecdd3; border-bottom-right-radius: 4px; }
 .vt-bub.ai { align-self: flex-start; background: linear-gradient(160deg, #eff6ff, #dbeafe); color: #1e3a8a; border: 1px solid #bfdbfe; border-bottom-left-radius: 4px; }
 .vt-bub .vt-who { display: block; font-size: 9px; font-weight: 900; opacity: .72; margin-bottom: 2px; }
+/* v621 — 영상통화처럼 새 말풍선이 입력줄 바로 위(아래)에 붙는다 (flex-end 대신 margin-auto: 스크롤에서 윗줄이 잘리지 않게) */
+#vt-body .vt-bub:first-child { margin-top: auto; }
 /* v620 — 분석 중(스피너) 말풍선 */
 .vt-bub.loading .vt-tx { opacity: .92; }
 .vt-spin { display: inline-block; width: 11px; height: 11px; margin: 0 6px 0 0; vertical-align: -1px;
