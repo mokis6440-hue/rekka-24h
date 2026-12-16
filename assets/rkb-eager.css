@@ -4360,3 +4360,24 @@ body.vs-open #rkm-pill {
    머리줄 판(.vs-tv-hd)은 언제나 밝은 판이므로, 밤 테마의 밝은 글씨 규칙보다 뒤에서 어두운 글씨로 덮는다. */
 #rk-vs[data-part="night"].rk-lay-on #vs-wall > .rk-extra .vs-tv-ttl,
 #rk-vs.rk-lay-on #vs-wall > .rk-extra > .vs-tv-hd .vs-tv-ttl { color: #0f172a; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v725 — 사장님 확정(모바일 393×852 실기기): 「1 메인 모니터」를 기본부터 큼직하고
+   시원하게 키우고, 화면 맨 아래에 01·02 2×2 멀티 모니터 카드의 윗부분만 살짝
+   고개를 내밀어 보이게 한다. (고무줄로 위아래 늘리는 기능은 그대로 — 손으로 늘린
+   인라인 높이가 이 규칙보다 우선한다.)
+   · 1번 모니터 높이는 16:9 고정비(aspect-ratio)가 아니라 «남는 세로 공간»이 정한다.
+   · 뒤에 실리는 rk-laser/rk-mv 규칙(같은 선택자)보다 세게 잡으려고 .gt-body 경유.
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 859px) {
+  #rk-gate.rkl675 .gt-body > .gt-top { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  #rk-gate.rkl675 .gt-body > .gt-top > .gt-stage { flex: 1 1 auto; min-height: 240px; max-height: 62dvh;
+    display: flex; flex-direction: column; }
+  #rk-gate.rkl675 .gt-body > .gt-top .gt-stage > .gt-scr { flex: 1 1 auto; height: auto; min-height: 0; aspect-ratio: auto; }
+  #rk-gate .gt-hello,
+  #rk-gate .gt-slogan,
+  #rk-gate .rkl-mlabel { flex: 0 0 auto; }
+  /* 아래 멀티 모니터는 '고개만 내미는' 띠 — 넘치는 카드는 잘라 둔다 */
+  #rk-gate.rkl675 .gt-body > .gt-wall { flex: 0 0 auto; height: 104px; min-height: 0; overflow: hidden; }
+  #rk-gate .gt-pages { min-height: 0; }
+}
