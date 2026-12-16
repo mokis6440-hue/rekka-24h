@@ -218,3 +218,8 @@ body #rkl-sheet .rkl-codebar { padding: 6px 8px !important; }
 body #rkl-sheet .rkl-codebar input, body #rkl-sheet .rkl-conn { height: 36px !important; }
 body #rkl-sheet .rkl-codebox { padding: 6px 10px !important; }
 body #rkl-sheet[data-rkl-full="1"] .rkl-pane .lt-map .rkn-zchip { left: 6px !important; right: auto !important; top: calc(66px + env(safe-area-inset-top, 0px)) !important; }
+
+/* 보완: 주변 업체 목록의 '홍보 링크 공유·복사' 버튼에 남은 주황 → 스카이블루 */
+body .shs-promo { border-color: #7dd3fc !important; color: #0369a1 !important; background-image: linear-gradient(#f0f9ff, #f0f9ff) !important; }
+body .shs-promo svg, body .shs-promo use { color: #0369a1 !important; }
+body .shs-promo.open { border-color: #cbd5e1 !important; background-image: linear-gradient(#f8fafc, #f8fafc) !important; color: #334155 !important; }
