@@ -1552,7 +1552,7 @@
       var sig = sigOf(out);
       if (body._sig === sig) return;
       /* 읽는 중이었으면(아래쪽에 있었으면) 새 말이 와도 맨 아래로 따라간다 */
-      var near = (body.scrollHeight - body.scrollTop - body.clientHeight) < 72;
+      var near = true;   /* 영상통화처럼 늘 맨 아래(새 말)에 붙는다 */
       var prev = body._list || [];
       body._sig = sig;
       body._list = out.slice(0);
@@ -1563,6 +1563,19 @@
         var lastB = nodes[nodes.length - 1];
         var lastTx = lastB.querySelector('.vt-tx');
         if (lastTx) lastTx.textContent = out[out.length - 1].tx;
+        /* 분석이 끝나면 돌아가던 표시도 같이 걷는다(글자만 바꾸면 스피너가 남는다) */
+        var sp = lastB.querySelector('.vt-spin');
+        if (out[out.length - 1].spin) {
+          if (!sp) {
+            var sp2 = document.createElement('span');
+            sp2.className = 'vt-spin'; sp2.setAttribute('aria-hidden', 'true');
+            lastB.insertBefore(sp2, lastTx);
+          }
+          lastB.classList.add('loading');
+        } else {
+          if (sp && sp.parentNode) sp.parentNode.removeChild(sp);
+          lastB.classList.remove('loading');
+        }
       } else {
         var html = '';
         for (var j = 0; j < out.length; j++) {
@@ -1572,7 +1585,7 @@
             + '<span class="vt-tx">' + esc(out[j].tx) + '</span></div>';
         }
         body.innerHTML = html;
-        near = true;
+        near = !body._unpinned || true;
       }
       if (near) { try { body.scrollTop = body.scrollHeight; } catch (eSC) {} }
     }
@@ -1599,6 +1612,7 @@
       paint();
     }
     function mirror() { syncHeard(); syncAns(); }
+
     if (ans) { try { new MutationObserver(mirror).observe(ans, { childList: true, subtree: true, characterData: true }); } catch (e) {} }
     if (heard) { try { new MutationObserver(mirror).observe(heard, { childList: true, subtree: true, characterData: true, attributes: true }); } catch (e) {} }
     /* 글로 보낸 말은 따로 남긴다(자막 재렌더에 지워지지 않게) */
@@ -1757,14 +1771,15 @@
   function shotAnswer(res) {
     res = res || {};
     var lines = [];
-    var head = String(res.summary || res.notes || '').trim();
+    function ok(v) { v = String(v == null ? '' : v).trim(); return !!v && !/^(해당\s*없음|없음|모름|알\s*수\s*없음|-|n\/?a)$/i.test(v); }
+    var head = ok(res.summary) ? String(res.summary).trim() : (ok(res.notes) ? String(res.notes).trim() : '');
     if (head) lines.push(head);
-    var car = String(res.carType || '').trim();
+    var car = ok(res.carType) ? String(res.carType).trim() : '';
     var tier = parseInt(res.tier, 10) || 0;
     if (car) lines.push('차종: ' + car + (tier >= 1 && tier <= 5 ? ' (' + tier + '구간)' : '') + (res.specialEquip ? ' · 특장' : ''));
-    var dmg = [].concat(res.damaged_parts || [], res.underParts || []).filter(Boolean).join(', ');
+    var dmg = [].concat(res.damaged_parts || [], res.underParts || []).filter(ok).join(', ');
     if (dmg) lines.push('부위: ' + dmg);
-    var notes = String(res.workDetail || res.undercarDetail || '').trim();
+    var notes = ok(res.workDetail) ? String(res.workDetail).trim() : (ok(res.undercarDetail) ? String(res.undercarDetail).trim() : '');
     if (notes && notes !== head) lines.push(notes);
     if (!lines.length) lines.push('사진을 받았습니다. 차량 전체와 고장 부위가 잘 보이게 한 번 더 찍어 주시면 바로 판독할게요.');
     return lines.join('\n');
