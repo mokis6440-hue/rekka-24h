@@ -1,0 +1,247 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v669 — 국토교통부 공식 「차량 견인·구난 운임 요금 표준계산서」 양식
+   · 기존 표준요금표 산출 내역(구형 양식)을 이 공식 표 하나로 대체
+   · 화면 양식(#c-out .rk-sf-paper)과 PNG 출력이 같은 항목·배치를 쓴다
+   · 긴 글씨는 자동 맞춤(글씨 축소 + 줄바꿈 + 칸 높이 확장)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+#c-out.rk-sf-wrap, #c-out.calc-out.rk-sf-wrap { padding: 0 !important; margin: 8px 0 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; background-image: none !important; box-shadow: none !important; }
+
+.rk-sf-wrap { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+
+/* ── 도구 줄 ─────────────────────────────────────────────────────────── */
+.rk-sf-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.rk-sf-tool {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 34px; padding: 7px 10px; border-radius: 10px;
+  border: 1.5px solid #bae6fd; background-image: linear-gradient(180deg, #ffffff, #f0f9ff);
+  color: #075985; font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: -0.2px;
+  white-space: nowrap; cursor: pointer;
+}
+.rk-sf-tool:active { transform: translateY(1px); filter: brightness(0.97); }
+.rk-sf-tool.main { border-color: #7dd3fc; background-image: linear-gradient(180deg, #e0f2fe, #bae6fd); color: #0c4a6e; }
+.rk-sf-tool.teal { border-color: #0ea5e9; background-image: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%); color: #ffffff; }
+.rk-sf-tool svg { width: 13px; height: 13px; }
+.rk-sf-tool[disabled] { opacity: 0.55; }
+
+.rk-sf-ocrbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 8px; border: 1.5px solid #7dd3fc; border-radius: 12px; background: #f0f9ff;
+}
+.rk-sf-ocrbar[hidden] { display: none; }
+.rk-sf-ocrbar button {
+  padding: 8px 10px; border-radius: 9px; border: 1.5px solid #0ea5e9; background: #ffffff;
+  color: #075985; font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer;
+}
+.rk-sf-ocrbar button[data-sfocr="cam"] { background: #0284c7; color: #fff; border-color: #0284c7; }
+.rk-sf-ocrbar button[data-sfocr="x"] { border-color: #cbd5e1; color: #475569; }
+.rk-sf-ocrstate { flex: 1 1 100%; font-size: 10.5px; font-weight: 800; color: #0369a1; line-height: 1.45; word-break: keep-all; }
+
+/* ── 종이(공식 양식표) ────────────────────────────────────────────────── */
+.rk-sf-paper {
+  background: #ffffff; color: #111111; border: 1.5px solid #111111; border-radius: 3px;
+  padding: 9px 7px 6px; box-shadow: 0 2px 10px rgba(15, 23, 42, .08);
+  font-family: "Noto Sans CJK KR", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  font-size: 9px; line-height: 1.28;
+  word-break: keep-all; overflow-wrap: anywhere;
+  -webkit-text-size-adjust: none;
+}
+.rk-sf-paper * { box-sizing: border-box; }
+.rk-sf-title { text-align: center; margin: 0 0 5px; }
+.rk-sf-title span {
+  display: inline-block; font-size: 15.5px; font-weight: 900; letter-spacing: -0.5px;
+  padding: 0 2px 2px; border-bottom: 2px solid #111111;
+}
+
+.rk-sf-headrow { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 5px; }
+.rk-sf-headrow label { display: flex; align-items: flex-start; gap: 2px; flex: 1 1 0; min-width: 0; font-weight: 800; font-size: 9.5px; }
+.rk-sf-headrow label b { flex: 0 0 auto; font-weight: 800; white-space: nowrap; line-height: 1.35; }
+.rk-sf-headrow .rk-sf-hfill { flex: 1 1 auto; min-width: 0; }
+
+/* 칸 안의 입력 */
+.rk-sf-paper textarea,
+.rk-sf-paper input[type="text"],
+.rk-sf-paper input[type="tel"],
+.rk-sf-paper input[type="number"],
+.rk-sf-paper input:not([type]) {
+  display: block; width: 100%; min-width: 0; margin: 0; padding: 0;
+  border: 0; border-bottom: 1px dotted rgba(30, 64, 175, .28); border-radius: 0;
+  background: transparent; color: #111111; font-family: inherit; font-size: 9px; font-weight: 600;
+  line-height: 1.28; letter-spacing: -0.1px; text-align: left;
+  resize: none; overflow: hidden; appearance: none; -webkit-appearance: none;
+  box-shadow: none; outline: none;
+}
+.rk-sf-paper textarea { min-height: 12px; padding: 0 0 1px; word-break: break-word; overflow-wrap: anywhere; }
+.rk-sf-paper textarea:focus,
+.rk-sf-paper input:focus { background: #e0f2fe; border-bottom-color: #0284c7; }
+.rk-sf-paper input::placeholder, .rk-sf-paper textarea::placeholder { color: #9aa7b6; font-weight: 500; }
+.rk-sf-paper .rn { text-align: center; }
+.rk-sf-paper input.rn2 { width: 16px; display: inline-block; padding: 0 1px; }
+.rk-sf-paper input.rn4 { width: 26px; display: inline-block; padding: 0 1px; }
+.rk-sf-paper input.rn3 { width: 21px; display: inline-block; padding: 0 1px; }
+.rk-sf-paper input.money {
+  text-align: right; font-weight: 800; font-size: 9px; letter-spacing: -0.3px;
+  border-bottom-color: rgba(30, 64, 175, .35);
+}
+
+/* 위쪽 두 표 (피견인차 · 공급자) */
+.rk-sf-top { display: flex; gap: 4px; align-items: stretch; margin: 0 0 5px; }
+.rk-sf-paper table.rk-sf-party { border-collapse: collapse; table-layout: fixed; width: 100%; }
+.rk-sf-paper table.rk-sf-party th, .rk-sf-paper table.rk-sf-party td {
+  border: 1px solid #111111; padding: 1.5px 2px; vertical-align: middle; line-height: 1.2;
+}
+.rk-sf-towed { width: 45%; flex: 0 0 45%; }
+.rk-sf-supp { width: 55%; flex: 1 1 55%; }
+.rk-sf-party th { font-weight: 700; font-size: 8px; background: #ffffff; text-align: center; }
+.rk-sf-party th.v {
+  writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 1px; font-weight: 800;
+  font-size: 8.5px; background: #f1f5fb; padding: 3px 1px; line-height: 1;
+}
+.rk-sf-party th.k { width: 31%; white-space: nowrap; letter-spacing: -0.3px; }
+.rk-sf-supp th.k { width: 26%; white-space: nowrap; font-size: 6.9px; padding: 1px 0; letter-spacing: -0.5px; }
+.rk-sf-supp th.k2 { width: 16%; }
+.rk-sf-party td { font-size: 9px; }
+.rk-sf-party td .sf-dt { display: flex; align-items: center; flex-wrap: nowrap; gap: 0; white-space: nowrap; font-size: 8px; }
+.rk-sf-party td .sf-dt input { display: inline-block; }
+.rk-sf-party td .sf-dt .u { flex: 0 0 auto; margin: 0 1px 0 0; }
+
+/* 견인차 박스 */
+.rk-sf-truck { display: flex; border: 1px solid #111111; margin: 0 0 0; }
+.rk-sf-vlabel {
+  flex: 0 0 18px; width: 18px; border-right: 1px solid #111111; background: #f1f5fb;
+  writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 1px;
+  font-weight: 800; font-size: 8.5px; display: flex; align-items: center; justify-content: center;
+  padding: 3px 0;
+}
+.rk-sf-tbody { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.rk-sf-trow { display: flex; gap: 4px; padding: 2px 3px; min-width: 0; }
+.rk-sf-trow + .rk-sf-trow { border-top: 1px dashed rgba(17, 17, 17, .28); }
+.rk-sf-trow.three .rk-sf-cell { flex: 1 1 0; }
+.rk-sf-trow.col { flex-direction: column; gap: 1px; }
+.rk-sf-trow.col .rk-sf-cell { flex: 0 0 auto; width: 100%; }
+.rk-sf-cell {
+  display: flex; align-items: flex-start; gap: 1px; flex: 1 1 0; min-width: 0;
+  font-size: 8.6px; font-weight: 700; line-height: 1.3; letter-spacing: -0.3px;
+}
+.rk-sf-cell .bull { flex: 0 0 auto; font-weight: 700; }
+.rk-sf-cell .lb { flex: 0 0 auto; white-space: nowrap; }
+.rk-sf-cell textarea, .rk-sf-cell input { flex: 1 1 auto; min-width: 0; font-size: 8.6px; }
+.rk-sf-cell.dtline { flex-wrap: nowrap; align-items: center; white-space: nowrap; font-size: 8.4px; }
+.rk-sf-cell.dtline .u { flex: 0 0 auto; }
+.rk-sf-cell.dtline input { display: inline-block; flex: 0 0 auto; }
+
+/* 본 표 (구분 · 산출내역 · 금액 · 비고) */
+.rk-sf-paper table.rk-sf-tbl { border-collapse: collapse; table-layout: fixed; width: 100%; }
+.rk-sf-paper table.rk-sf-tbl th, .rk-sf-paper table.rk-sf-tbl td {
+  border: 1px solid #111111; padding: 2px 2px; vertical-align: middle; font-size: 8.8px;
+  line-height: 1.25; font-weight: 600;
+}
+.rk-sf-tbl thead th { background: #e8eef8; font-weight: 800; text-align: center; font-size: 9px; letter-spacing: 1px; }
+.rk-sf-tbl td.v {
+  writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 2px; font-weight: 800;
+  text-align: center; background: #f1f5fb; font-size: 9px; padding: 4px 1px; line-height: 1; white-space: nowrap;
+}
+.rk-sf-tbl tbody th {
+  font-weight: 800; text-align: center; font-size: 8.5px; letter-spacing: -0.4px;
+  background: #ffffff; padding: 3px 1px; word-break: keep-all; overflow-wrap: anywhere;
+}
+.rk-sf-tbl tbody th small { display: block; font-size: 6.8px; font-weight: 700; line-height: 1.2; letter-spacing: -0.4px; }
+.rk-sf-tbl td.calcc { vertical-align: middle; }
+.rk-sf-tbl td.amtc { text-align: right; vertical-align: middle; }
+.rk-sf-tbl td.amtc input.money { font-size: 9px; font-weight: 800; }
+.rk-sf-tbl td.notec { vertical-align: middle; }
+.rk-sf-tbl td.guide { text-align: center; font-size: 7.8px; font-weight: 700; color: #222; line-height: 1.3; background: #fafbfe; }
+
+.rk-sf-line { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 0 2px; min-width: 0; line-height: 1.3; }
+.rk-sf-line + .rk-sf-line { margin-top: 1px; }
+.rk-sf-line .bull { flex: 0 0 auto; }
+.rk-sf-line .lb { flex: 0 0 auto; white-space: nowrap; font-weight: 700; }
+.rk-sf-line textarea { flex: 1 1 64px; min-width: 54px; }
+.rk-sf-line input:not(.rn) { flex: 1 1 64px; min-width: 54px; }
+.rk-sf-line input.rn { flex: 0 0 24px; width: 24px; }
+.rk-sf-line input.rn3 { flex: 0 0 28px; width: 28px; }
+.rk-sf-line input.rn4 { flex: 0 0 34px; width: 34px; }
+.rk-sf-line .u { flex: 0 0 auto; white-space: nowrap; }
+.rk-sf-line .brk { flex: 0 0 auto; }
+.rk-sf-line .rk-sf-ck input[type="checkbox"] {
+  flex: 0 0 11px; width: 11px; height: 11px; min-width: 0; margin: 0 1px; padding: 0;
+}
+
+.rk-sf-ckrow { flex-wrap: wrap; overflow: visible; row-gap: 1px; }
+.rk-sf-ckrow > * { flex-shrink: 0; }
+.rk-sf-tbl td.calcc { overflow: hidden; }
+.rk-sf-ck { display: inline-flex; align-items: center; gap: 0; font-size: 7.9px; font-weight: 700; white-space: nowrap; }
+.rk-sf-ck input[type="checkbox"] {
+  width: 10px; height: 10px; margin: 0 1px; padding: 0; accent-color: #0f172a;
+  flex: 0 0 auto;
+}
+.rk-sf-ck span { line-height: 1.2; }
+
+.rk-sf-tbl tr.sub td { background: #eef3fb; }
+.rk-sf-tbl tr.sub .sub-lab { text-align: center; font-weight: 800; letter-spacing: 1px; font-size: 9.5px; }
+.rk-sf-tbl td.out { text-align: right; font-weight: 900; font-size: 9.5px; letter-spacing: -0.2px; white-space: nowrap; }
+.rk-sf-tbl tr.grand td { background: #e6edf9; }
+.rk-sf-tbl tr.grand .grand-lab { text-align: center; font-weight: 900; font-size: 9.5px; line-height: 1.2; }
+.rk-sf-tbl tr.grand .grand-lab small { display: block; font-size: 7.4px; font-weight: 800; letter-spacing: 0; }
+.rk-sf-tbl tr.grand td.out { font-size: 11px; font-weight: 900; color: #0b3a8a; }
+
+.rk-sf-auto-tag {
+  display: inline-block; margin-top: 1px; padding: 0 4px; border-radius: 999px;
+  background: #e0f2fe; color: #0369a1; font-size: 6.8px; font-weight: 800; font-style: normal;
+  line-height: 1.5; white-space: nowrap; cursor: pointer; border: 0;
+}
+.rk-sf-paper .amtwrap { display: flex; flex-direction: column; align-items: stretch; gap: 1px; }
+
+.rk-sf-foot { text-align: center; font-size: 8px; color: #111; margin-top: 4px; letter-spacing: 1px; }
+
+.rk-sf-hint { margin: 0; font-size: 10px; line-height: 1.5; color: #0369a1; word-break: keep-all; }
+
+/* 구난동의서 안의 사진 인식 도구 */
+.rk-cn-ocrtools { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.rk-cn-ocrtools button {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 7px 10px;
+  border-radius: 10px; border: 1.5px solid #a5b4fc; background-image: linear-gradient(180deg, #ffffff, #eef2ff);
+  color: #3730a3; font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer;
+}
+.rk-cn-ocrtools button:active { transform: translateY(1px); }
+.rk-cn-ocrstate { flex: 1 1 100%; font-size: 10.5px; font-weight: 800; color: #4338ca; line-height: 1.45; }
+
+@media (max-width: 340px) {
+  .rk-sf-paper { padding: 7px 4px 5px; font-size: 8.4px; }
+  .rk-sf-title span { font-size: 13.5px; }
+  .rk-sf-paper table.rk-sf-tbl th, .rk-sf-paper table.rk-sf-tbl td { font-size: 8.2px; }
+}
+
+
+/* 계산서 종류 선택 (세금계산서 vs 차량 견인·구난 운임 요금 표준계산서) */
+.rk-docpick {
+  position: fixed; inset: 0; z-index: 2147483100; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(10, 20, 40, .52);
+}
+.rk-docpick-card {
+  width: 100%; max-width: 360px; background: #ffffff; border-radius: 18px; padding: 16px 14px 12px;
+  box-shadow: 0 18px 46px rgba(2, 20, 44, .32); font-family: "Noto Sans CJK KR", "Noto Sans KR", system-ui, sans-serif;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.rk-docpick-ttl { font-size: 15px; font-weight: 900; color: #0c2b4a; letter-spacing: -0.3px; }
+.rk-docpick-msg { margin: 0 0 2px; font-size: 12.5px; font-weight: 700; line-height: 1.55; color: #33506d; word-break: keep-all; }
+.rk-docpick-btn {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left;
+  padding: 11px 12px; border-radius: 12px; border: 1.5px solid #bae6fd; background-image: linear-gradient(180deg, #ffffff, #f0f9ff);
+  cursor: pointer; font-family: inherit; color: #0c4a6e;
+}
+.rk-docpick-btn.tax { border-color: #f9a8d4; background-image: linear-gradient(180deg, #fff7fb, #fce7f0); color: #831843; }
+.rk-docpick-btn b { font-size: 13px; font-weight: 900; letter-spacing: -0.2px; }
+.rk-docpick-btn b small { font-size: 11px; font-weight: 800; }
+.rk-docpick-btn span { font-size: 10.5px; font-weight: 700; line-height: 1.45; opacity: .82; word-break: keep-all; }
+.rk-docpick-btn:active { transform: translateY(1px); }
+.rk-docpick-x {
+  align-self: center; margin-top: 2px; padding: 7px 16px; border-radius: 999px; border: 1.5px solid #cbd5e1;
+  background: #ffffff; color: #475569; font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer;
+}
+
+.rk-sf-auto-tag.manual { background: #fef3c7; color: #92400e; }
+
+/* 계산기·동의서 단독 창(#fold-view z=620) 안에서 연 미리보기·손글씨 창이 가리지 않게 */
+body #qimg-sheet.qimg-sheet[role="dialog"] { z-index: 2147482900 !important; }
+#rkd-scan { z-index: 2147482950 !important; }

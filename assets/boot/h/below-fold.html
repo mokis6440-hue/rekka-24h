@@ -59,6 +59,22 @@
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
 
+        <!-- v669 (사장님 지시 2026-12-16) — 국토교통부 공식 차량 견인·구난 운임 요금 표준계산서 양식 -->
+        <section class="block" id="v669-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#f0f9ff;border:1.5px solid #7dd3fc;">
+            <b style="font-size:13.5px;color:#0369a1;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 신규 업데이트 (v669) — 차량 견인·구난 운임 요금 표준계산서 (국토교통부 공식 양식표)</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>공식 양식표 그대로</b> — 보험사·접수 번호 · 피견인차(견인일자·차명·차량번호·연락처) · 공급자(등록번호·상호·대표자·사업장소재지·업태·종목) · 견인차(차량번호·작업자명·견인지·경유지·도착지·견인시작/도착일시) · <b>할증적용</b>(견인운임·하체작업비·안전조치비·할증료 → 소계 ①) · <b>할증미적용</b>(구난장비사용료·윈치사용료·견인장비사용료(돌리)·보관료·기타 신고요금 → 소계 ②) · <b>청구 합계(①+②)</b>.</li>
+              <li><b>요금계산기 자동 연결</b> — 톤수·구간·거리·출동유형·할증·구난장비·돌리·보관료·기타 비용이 공식 양식표 칸에 저절로 들어가고, 칸마다 직접 고칠 수 있습니다.</li>
+              <li><b>실시간 자동 계산</b> — 윈치사용료 = 구난장비사용료의 40% 자동 · 소계 ① · 소계 ② · 청구 합계가 입력하는 즉시 다시 계산됩니다.</li>
+              <li><b>기타 신고요금</b> — 고객·차주 협의 금액, 현장 추가 비용, 추가 장비 투입비, 추가 인력비를 산출내역·금액·비고 칸에 그대로 적습니다.</li>
+              <li><b>사업자등록증 찍어 채우기</b> — 사진 한 장이면 등록번호·상호·대표자·사업장소재지·업태·종목을 읽어 공급자 칸에 채웁니다. [우리 사업자 정보 채우기] 버튼도 있습니다.</li>
+              <li><b>긴 글씨 자동 맞춤</b> — 현장 작업내용이 길어도 글씨가 저절로 작아지고 줄바꿈·칸 높이 확장으로 잘리지 않습니다. PNG 이미지 저장은 A4 세로 공식 양식 그대로입니다.</li>
+              <li><b>구난동의서 카메라 인식</b> — 구난동의서 탭에서도 사업자등록증·자동차등록증·손글씨 사진을 찍으면 해당 칸에 자동으로 채워집니다.</li>
+            </ul>
+          </div>
+        </section>
+
         <!-- v665 (사장님 지시 2026-12-16) — 일상어 자동 실행 · 멀티 칸 문서 · 둘만의 대화 · 회의 모드 기본 해제 · 손글씨 공통 버튼 -->
         <section class="block" id="v665-block">
           <div style="padding:12px 13px;border-radius:12px;background:#eff6ff;border:1.5px solid #93c5fd;">
@@ -1104,9 +1120,8 @@
 
           <div class="calc-acts">
             <button type="button" class="calc-btn copy" onclick="copyCalc()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg> 내역 복사</button>
-            <button type="button" class="calc-btn png" onclick="saveCalcPng()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> PNG 저장</button>
+            <button type="button" class="calc-btn png" onclick="saveCalcPng()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> PNG 이미지 저장</button>
             <button type="button" class="calc-btn share" onclick="shareCalcPng()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-send"/></svg> 공유 (팩스 | 카톡)</button>
-            <button type="button" class="calc-btn img" onclick="shareCalcTablePng()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 표 이미지 보내기</button>
             <button type="button" class="calc-btn sms" onclick="sendCalcSms()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> 메세지 보내기</button>
             <button type="button" class="calc-btn mail" onclick="sendCalcMail()"> 메일 보내기</button>
             <button type="button" class="calc-btn consent" onclick="consentFromCalc()"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg> 구난동의서로 넘기기</button>
@@ -1134,14 +1149,14 @@
             <p class="htx-hint"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg> 손택스(국세청 모바일 앱)에서도 발행할 수 있어요. 로그인 후 복사한 공급가액·세액을 붙여 넣어 발행하세요.<span class="htx-note" id="c-htx-note"></span></p>
             <span class="htx-state" id="c-htx-state" aria-live="polite"></span>
           </div>
-          <p class="calc-hint">복사 | PNG 저장 | 공유 | 문자 | 메일 모두 지금 계산된 표준요금표로 만들어집니다. 사업자 정보를 저장해 두면 상호 | 대표자 | 사업자등록번호 | 사업장 소재지 | 업태 | 종목 | 연락처가 이미지와 문자 | 메일에 함께 들어갑니다.</p>
+          <p class="calc-hint">복사 | PNG 이미지 저장 | 공유 | 문자 | 메일 모두 지금 계산된 차량 견인·구난 운임 요금 표준계산서(공식 양식표)로 만들어집니다. 사업자 정보를 저장해 두면 상호 | 대표자 | 사업자등록번호 | 사업장 소재지 | 업태 | 종목 | 연락처가 이미지와 문자 | 메일에 함께 들어갑니다.</p>
           <p class="calc-hint"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> 표 이미지 보내기는 카톡 | 문자로 바로 보내는 요금 안내표 카드입니다. 공유창이 안 열리면 아래 미리보기를 길게 눌러 저장하거나 <svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-save"/></svg> 이미지 저장을 누르세요.</p>
           <div class="calc-state" id="c-state" aria-live="polite"></div>
           <div class="calc-shot" id="c-shot" hidden>
             <div class="cs-cap">아래 이미지를 길게 눌러 저장하거나, 뜨는 공유창에서 카카오톡 전송 | 저장을 고르세요.</div>
             <img id="c-shot-img" alt="렉카연대 표준 견인요금표 이미지" loading="lazy" data-rkw="1">
           </div>
-          <p class="calc-warn">※ 표준요금표 기준 예상 금액입니다. 구난 | 특수장비 | 위험물 | 적재물 수습 | 현장 특이사항은 현장 확인 후 사전 협의로 확정합니다.</p>
+          <p class="calc-warn">※ 국토교통부 「차량 견인·구난 운임 요금 표준계산서」 기준 예상 금액입니다. 구난 | 특수장비 | 위험물 | 적재물 수습 | 현장 특이사항은 현장 확인 후 사전 협의로 확정합니다.</p>
             </div>
           </details></section>
 

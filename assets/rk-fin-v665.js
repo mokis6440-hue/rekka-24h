@@ -560,14 +560,17 @@
     }
 
     /* ── ④ 손글씨 → 문서 자동입력 ─────────────────────────────────────── */
-    if (/손글씨|자필|노트사진|메모사진|쪽지|수첩/.test(s)
-      || (/사진.*(표준요금|요금표|세금계산서|문서|등록)/.test(s) && /(등록|옮겨|읽어|넣어)/.test(s))) {
+    /*   "사진 찍어서 표준요금표에 넣어" · "손글씨 요금표에 등록해" · "종이 계산서 옮겨 적어" */
+    var HQ_VERB = /(옮겨\s*적|옮겨\s*써|옮기|등록|넣어|읽어|채워|적어\s*줘|써\s*줘|뽑아)/;
+    if (/손글씨|자필|노트사진|메모사진|쪽지|수첩|종이\s*계산서|종이\s*요금/.test(s)
+      || (/사진.*(표준요금|요금표|계산서|문서|등록)/.test(s) && HQ_VERB.test(s))
+      || (/(표준|요금|견인|구난|운임|국토|세금|홈택스|전자세금|종이).*(옮겨\s*적|옮겨\s*써|옮기)/.test(s))) {
       var hk = 'note';
-      if (/세금계산서/.test(s)) hk = 'tax';
-      else if (/표준요금|요금표|요금계산|계산서|견적/.test(s)) hk = 'calc';
-      else if (/내차|등록증/.test(s)) hk = 'car';
+      if (/세금계산서|부가세|홈택스|전자세금/.test(s)) hk = 'tax';
+      else if (/표준|요금|계산서|견인|구난|국토|운임|견적/.test(s)) hk = 'calc';
+      else if (/내차|자동차\s*등록증|등록증/.test(s)) hk = 'car';
       else if (/명함/.test(s)) hk = 'card';
-      else if (/동의서/.test(s)) hk = 'consent';
+      else if (/동의서|군한|군환|구남/.test(s)) hk = 'consent';
       else if (/만능|문서/.test(s)) hk = 'doc';
       try { if (window.rkDocScan) window.rkDocScan(hk); } catch (e0) {}
       reply('손글씨·문서 사진 자동 입력을 열었어요. 사진을 찍거나 고르시면 레키가 글자를 그대로 옮겨 적어 드려요.');
@@ -575,35 +578,40 @@
     }
 
     /* ── ⑤ 문서 이름으로 열기 ─────────────────────────────────────────── */
-    if (/세금계산서/.test(s) || /^세금/.test(s) || /세금.*(열어|보여|준비|발행|도우미)/.test(s)) {
+    /* 세금계산서(홈택스용) — '세금 계산서' · '부가세' · '홈택스' · '전자세금계산서' */
+    var TAX_WORD = /(세금계산서|세금계산|전자세금|부가세|부가가치세|홈택스|^세금)/;
+    /* 차량 견인·구난 운임 요금 표준계산서 — 축약·변형·오인식까지 모두 */
+    var STD_WORD = /(표준\s*계산서|표준\s*게산서|표준요금|요금\s*계산서|운임\s*계산서|운임\s*요금표|운임\s*요금|국토\s*부?\s*(요금표|계산서)|견인\s*요금표|견인\s*요금포|견인\s*계산서|차량\s*견인\s*요금표|차량\s*견인\s*구난\s*운임|구난\s*요금표|구난\s*요금포|구난\s*계산서|견인\s*구난\s*요금표|견인\s*구난\s*요금포|견인비\s*얼마|요금\s*계산기|견인요금계산기|청구서\s*양식|견인\s*요금|구난\s*요금|요금표|계산기)/;
+    var DOC_WORD = /(구난\s*동의서|견인\s*동의서|구난\s*견인\s*동의서|작업\s*동의서|군한\s*동의서?|군환동|구남\s*동의서|동의서)/;
+    if (TAX_WORD.test(s)) {
       if (isRoom) openDocPane('tax');
       else { try { window.__rkAllowFull = 1; window.rkTaxOpen(null); } catch (e0) {} }
       reply('세금계산서 발행 도우미를 열었어요. 공급자·공급받는자·금액을 적으면 칸마다 복사해서 홈택스에 바로 붙여 넣을 수 있어요.');
       return true;
     }
-    if (/(표준요금계산서|표준요금표|요금계산서|요금표|견인요금계산기|요금계산기|계산기)/.test(s)) {
-      if (/등록/.test(s)) {
-        /* "표준요금표에 등록해" — 카메라로 찍어 손글씨를 표준요금표로 옮긴다 */
+    if (STD_WORD.test(s)) {
+      if (/등록|옮겨|넣어|사진|손글씨/.test(s)) {
+        /* "표준요금표에 등록해" — 카메라로 찍어 손글씨를 공식 계산서로 옮긴다 */
         if (isRoom) { openDocPane('calc'); }
         setTimeout(function () { try { if (window.rkDocScan) window.rkDocScan('calc'); } catch (e0) {} }, 220);
-        reply('표준요금표 칸을 열고 손글씨·사진 자동 입력을 띄웠어요. 사진을 찍으면 레키가 금액을 옮겨 적어 드려요.');
+        reply('차량 견인·구난 운임 요금 표준계산서 칸을 열고 손글씨·사진 자동 입력을 띄웠어요. 사진을 찍으면 레키가 금액을 옮겨 적어 드려요.');
         return true;
       }
       if (isRoom) openDocPane('calc');
       else { try { if (window.openCalculator) window.openCalculator(0); } catch (e1) {} }
-      reply('표준요금계산서 칸을 열었어요. 구간을 톡 누르면 그 요금으로 계산서가 열려요.');
+      reply('차량 견인·구난 운임 요금 표준계산서를 열었어요. 톤수·거리·출동유형을 고르면 공식 양식표에 그대로 채워집니다.');
       return true;
     }
-    if (/계산서/.test(s) && !/세금/.test(s)) {
-      if (isRoom) openDocPane('calc');
-      else { try { if (window.openCalculator) window.openCalculator(0); } catch (e0) {} }
-      reply('표준요금계산서 칸을 열었어요. 구간을 톡 누르면 그 요금으로 계산서가 열려요.');
-      return true;
-    }
-    if (/구난동의서|동의서/.test(s)) {
+    if (DOC_WORD.test(s)) {
       if (isRoom) openDocPane('consent');
       else { try { if (window.openConsent) window.openConsent(); } catch (e0) {} }
       reply('구난동의서를 열었어요. 차주 서명·음성 동의까지 그 자리에서 받을 수 있어요.');
+      return true;
+    }
+    /* 애매한 '계산서' — 세금/견인 구분이 없으면 어느 쪽인지 묻는다 */
+    if (/계산서|청구서/.test(s)) {
+      if (window.rkDocPickAsk) { try { if (window.rkDocPickAsk(s)) return true; } catch (eDP0) {} }
+      reply('세금계산서(홈택스용)와 차량 견인·구난 운임 요금 표준계산서 중 어느 쪽으로 열어 드릴까요?');
       return true;
     }
     if (/만능문서|만능문서만들기|문서만들기|문서작성|새문서/.test(s)) {

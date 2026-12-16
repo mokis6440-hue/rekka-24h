@@ -58,6 +58,7 @@
       + '<button type="button" class="rkd-btn ghost" data-fill="tax">세금계산서</button>'
       + '<button type="button" class="rkd-btn ghost" data-fill="car">내 차 등록</button>'
       + '<button type="button" class="rkd-btn ghost" data-fill="card">명함</button>'
+      + '<button type="button" class="rkd-btn ghost" data-fill="consent">구난동의서</button>'
       + '</div></div>'
       + '<input type="file" id="rkscan-file-cam" accept="image/*" capture="environment" style="display:none">'
       + '<input type="file" id="rkscan-file-gal" accept="image/*" style="display:none">'
@@ -177,8 +178,32 @@
         try { if (typeof window.openCalculator === 'function') window.openCalculator(0); } catch (e0) {}
         setTimeout(function () {
           try { if (typeof window.calcVoiceApplyText === 'function') window.calcVoiceApplyText(all); } catch (e) {}
+          try { if (typeof window.rkStdFillExtra === 'function') window.rkStdFillExtra(all); } catch (e2) {}
         }, 700);
-        toast('표준요금표에 옮겨 적은 내용을 넣었습니다 — 금액·구간을 확인하세요');
+        toast('표준계산서에 옮겨 적은 내용을 넣었습니다 — 금액·구간을 확인하세요');
+        return;
+      }
+      if (kind === 'consent') {
+        close();
+        try { if (typeof window.openConsent === 'function') window.openConsent(); } catch (e0) {}
+        setTimeout(function () {
+          try { if (typeof window.cnVoiceApplyText === 'function') window.cnVoiceApplyText(all); } catch (e) {}
+          /* 사업자 정보가 적혀 있으면 업체 정보 칸에도 · 차량번호가 보이면 사고 차량 번호에 */
+          try {
+            if (typeof window.bizVoiceParse === 'function') {
+              var bp = window.bizVoiceParse(all);
+              var any = false;
+              var map = { 'bz3-no': bp.no, 'bz3-name': bp.name, 'bz3-ceo': bp.ceo, 'bz3-addr': bp.addr, 'bz3-type': bp.type, 'bz3-item': bp.item };
+              for (var kk in map) { if (map[kk]) { var ee = document.getElementById(kk); if (ee) { ee.value = map[kk]; any = true; } } }
+              if (any && typeof window.consentBizSave === 'function') window.consentBizSave();
+            }
+          } catch (e3) {}
+          try {
+            var cm = all.match(/(\d{2,3}\s?[가-힣]\s?\d{4})/);
+            if (cm) { var cc = document.getElementById('cn-car'); if (cc && !String(cc.value || '').trim()) { cc.value = cm[1].replace(/\s+/g, ''); if (typeof window.consentRefresh === 'function') window.consentRefresh(); } }
+          } catch (e4) {}
+        }, 900);
+        toast('구난동의서에 옮겨 적은 내용을 넣었습니다 — 차량번호·차주·요금을 확인하세요');
         return;
       }
       if (kind === 'tax') {
