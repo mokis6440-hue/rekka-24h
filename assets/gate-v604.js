@@ -1172,7 +1172,7 @@
     if (!w || w.temp == null) { el2.hidden = true; return; }
     el2.hidden = false;
     el2.innerHTML = '<svg class="gt-wx-i" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-cloud"/></svg>'
-      + '<b>' + w.temp + '℃</b><span>' + (w.label || '') + '</span>';
+      + '<b>' + w.temp + '℃</b><span>' + (w.label ? ' ' + w.label : '') + '</span>';
     el2.setAttribute('aria-label', '현재 위치 기상 ' + w.temp + '도 ' + (w.label || ''));
   }
   window.rkGateWx = paintGateWx;
