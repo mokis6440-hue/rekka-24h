@@ -21,19 +21,19 @@
   'use strict';
 
   var ART_W = 512, ART_H = 380;
-  var BODY = 'assets/rekki-3d-body.png?v=650';     /* 손(앞바퀴)을 떼어 낸 몸 — 팔은 우리가 그린다 */
-  var HAND = 'assets/rekki-hand.png?v=650';        /* 떼어 낸 앞바퀴 손(그림과 같은 재질) */
+  var BODY = 'assets/rekki-3d-body.png?v=650b';     /* 손(앞바퀴)을 떼어 낸 몸 — 팔은 우리가 그린다 */
+  var HAND = 'assets/rekki-hand.png?v=650b';        /* 떼어 낸 앞바퀴 손(그림과 같은 재질) */
 
   /* ── 관절 치수(그림 원본 512×380 좌표) ──────────────────────────────────
      왼팔 = 화면 앞쪽(가까운) 팔 — 인사·눈닦기·설명을 도맡는다.
      오른팔 = 차체 뒤쪽(먼) 팔 — 차체에 가려 있다가 다급할 때만 크게 든다. */
   var JOINT = {
-    l: { x: 132, y: 207, l1: 57, l2: 60, w1: 29, w2: 25, hd: 86, dir: 1, z: 11 },
+    l: { x: 132, y: 207, l1: 64, l2: 54, w1: 31, w2: 26, hd: 80, dir: 1, z: 11 },
     r: { x: 501, y: 226, l1: 58, l2: 54, w1: 22, w2: 19, hd: 72, dir: -1, z: -9 }
   };
 
   /* ── 쉬는 자세(그림 원래 자리) ───────────────────────────────────────── */
-  var REST = { handL: [76, 124], hwL: 0, handR: [462, 300], hwR: 0, lean: 0, yaw: 0, pitch: 0, lift: 0 };
+  var REST = { handL: [58, 128], hwL: 0, handR: [462, 300], hwR: 0, lean: 0, yaw: 0, pitch: 0, lift: 0 };
 
   var armCss = '';
   function buildArmHTML() {

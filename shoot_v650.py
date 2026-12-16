@@ -52,9 +52,16 @@ with sync_playwright() as p:
       document.body.classList.remove('rk-gate-on');
       var v=document.getElementById('rk-vs'); if(v){v.hidden=false; v.classList.add('on');}
       document.body.classList.add('vs-open');
-      ['vs-ans','vs-dock','vs-head','vs-hi','vs-modes','vs-camhint'].forEach(function(id){
+      ['vs-ans','vs-dock','vs-head','vs-hi','vs-modes','vs-camhint','vs-announce','vs-heard','vs-hero-q'].forEach(function(id){
         var e=document.getElementById(id); if(e) e.style.visibility='hidden';
       });
+      var obs=new MutationObserver(function(){
+        ['vs-announce','vs-heard','vs-hero-q'].forEach(function(id){
+          var e=document.getElementById(id); if(e) e.style.visibility='hidden';
+        });
+        document.querySelectorAll('.rk-toast,#toast,.toast').forEach(function(e){ e.style.visibility='hidden'; });
+      });
+      obs.observe(document.body,{childList:true,subtree:true});
     }""")
     pg.wait_for_timeout(1500)
     clip = pg.evaluate("""()=>{var e=document.getElementById('vs-hero-in');var r=e.getBoundingClientRect();
