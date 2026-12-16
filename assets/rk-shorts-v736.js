@@ -1698,7 +1698,10 @@
       ev.preventDefault(); ev.stopPropagation();
       open({});
     }, true);
-    strip.appendChild(b);
+    /* 「유튜브 옆」에 둔다 — 줄 끝까지 밀지 않아도 눈에 들어오게 */
+    var yt = strip.querySelector('[data-ch="yt"]');
+    if (yt && yt.parentNode === strip) strip.insertBefore(b, yt.nextSibling);
+    else strip.appendChild(b);
   }
 
   function injectTvChip() {
