@@ -1,0 +1,330 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v686 (사장님 지시 #104564 · #104572 · #104584 · #104590 · #104595 · #104653)
+   🌙 야간모드 — 「연한 썬팅」 한 톤으로 대화방 전체를 덮는다
+     · 상단 기상예보·회의 모드 알약과 같은 어스름한 짙은 남색 반투명 유리
+       (rgba(12,23,42,.78~.86) + backdrop-filter blur)를
+       위쪽 레키 무대뿐 아니라 아래 채팅 영역(듣고 있어요·말풍선·1/2/3·입력창)까지 통일
+     · 밤 운전 중 눈부신 흰 바닥 제거 · 어두운 바탕 위에서 레키 눈·라이트가 돋보이게
+     · 흰색은 레키 눈·라이트뿐 — 성에(하얀 네모 박스)·흰 카드 제거
+     · [?] 와 [⛶] 는 좌우로 떼어 겹치지 않게
+     · 레키가 말할 때 지붕 경광등 반짝 · 조용할 때 쌍라이트 2회 + 아주 작은 뾱뾱
+   이 파일은 마지막에 실린다 — 앞선 시트를 이기도록 배경·글자색에 !important 를 쓴다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+#rk-vs[data-part="night"] {
+  --rkn-glass: rgba(12, 23, 42, 0.82);
+  --rkn-glass-soft: rgba(12, 23, 42, 0.72);
+  --rkn-glass-deep: rgba(9, 17, 30, 0.88);
+  --rkn-line: rgba(125, 211, 252, 0.22);
+  --rkn-tx: #eaf6ff;
+  --rkn-tx-dim: #b9d6f2;
+  --rkn-cyan: #7dd3fc;
+}
+
+/* ── ① 채팅 영역 — 흰 바닥을 연한 썬팅으로 ─────────────────────────────── */
+#rk-vs[data-part="night"] .vs-talk {
+  background: linear-gradient(180deg, rgba(12, 23, 42, 0.86) 0%, rgba(9, 17, 30, 0.9) 100%) !important;
+  border: 1px solid var(--rkn-line) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+  color: var(--rkn-tx) !important;
+  backdrop-filter: blur(14px) saturate(1.18);
+  -webkit-backdrop-filter: blur(14px) saturate(1.18);
+}
+#rk-vs[data-part="night"] .vt-head {
+  background: rgba(12, 23, 42, 0.74) !important;
+  border-bottom: 1px solid rgba(125, 211, 252, 0.18) !important;
+  color: var(--rkn-tx) !important;
+}
+#rk-vs[data-part="night"] .vt-head b,
+#rk-vs[data-part="night"] #vt-state { color: var(--rkn-tx) !important; }
+#rk-vs[data-part="night"] .vt-time { color: var(--rkn-tx-dim) !important; }
+#rk-vs[data-part="night"] .vt-head .rk-tx-exp {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid rgba(125, 211, 252, 0.26) !important;
+  color: var(--rkn-cyan) !important;
+}
+#rk-vs[data-part="night"] .vt-body { background: transparent !important; }
+#rk-vs[data-part="night"] .vt-bub.ai {
+  background: rgba(23, 42, 68, 0.92) !important;
+  border: 1px solid rgba(125, 211, 252, 0.22) !important;
+  color: var(--rkn-tx) !important;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35) !important;
+}
+#rk-vs[data-part="night"] .vt-bub.ai .vt-who { color: var(--rkn-cyan) !important; }
+#rk-vs[data-part="night"] .vt-bub.ai .vt-tx { color: var(--rkn-tx) !important; }
+#rk-vs[data-part="night"] .vt-bub.me {
+  background: rgba(37, 78, 128, 0.72) !important;
+  border: 1px solid rgba(147, 197, 253, 0.3) !important;
+  color: #f2f9ff !important;
+}
+#rk-vs[data-part="night"] .vt-bub.me .vt-tx { color: #f2f9ff !important; }
+#rk-vs[data-part="night"] .vt-bub .vt-time,
+#rk-vs[data-part="night"] .vt-bub time { color: rgba(185, 214, 242, 0.8) !important; }
+
+/* 1 말하기 · 2 듣기 · 3 확인 */
+#rk-vs[data-part="night"] .vt-steps i {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(125, 211, 252, 0.18) !important;
+  color: #cfe6ff !important;
+}
+#rk-vs[data-part="night"] .vt-steps i.on {
+  background: linear-gradient(180deg, #38bdf8, #0369a1) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.34) !important;
+}
+
+/* 입력창 */
+#rk-vs[data-part="night"] form.vt-inp {
+  background: rgba(12, 23, 42, 0.72) !important;
+  border-top: 1px solid rgba(125, 211, 252, 0.16) !important;
+}
+#rk-vs[data-part="night"] form.vt-inp input#vt-in,
+#rk-vs[data-part="night"] form.vt-inp input {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(125, 211, 252, 0.3) !important;
+  color: #ffffff !important;
+  caret-color: var(--rkn-cyan);
+}
+#rk-vs[data-part="night"] form.vt-inp input::placeholder { color: #9dbdd9 !important; }
+#rk-vs[data-part="night"] form.vt-inp .vt-shotbtn {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(125, 211, 252, 0.26) !important;
+  color: var(--rkn-cyan) !important;
+}
+#rk-vs[data-part="night"] form.vt-inp button[type="submit"] {
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4) !important;
+}
+#rk-vs[data-part="night"] .vt-wave i { background: #7dd3fc !important; box-shadow: 0 0 6px rgba(125, 211, 252, 0.5); }
+
+/* ── ② 위쪽 조작 — 탭·마이크 알약·음량·상태 ──────────────────────────── */
+#rk-vs[data-part="night"] #vs-pages button {
+  background: var(--rkn-glass) !important;
+  border: 1px solid var(--rkn-line) !important;
+  color: var(--rkn-tx) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35) !important;
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+}
+#rk-vs[data-part="night"] #vs-pages button b { color: var(--rkn-cyan) !important; }
+#rk-vs[data-part="night"] #vs-pages button[data-on="1"] {
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.92), rgba(3, 105, 161, 0.92)) !important;
+  border-color: rgba(186, 230, 253, 0.5) !important;
+  color: #ffffff !important;
+}
+#rk-vs[data-part="night"] #vs-pages button[data-on="1"] b { color: #e0f2fe !important; }
+
+/* 「터치해서 마이크 끄기」 알약 */
+#rk-vs[data-part="night"] #vs-eq {
+  background: var(--rkn-glass) !important;
+  border: 1px solid var(--rkn-line) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  color: var(--rkn-tx) !important;
+}
+#rk-vs[data-part="night"] .vs-tip {
+  color: #ffffff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55) !important;
+  opacity: 0.96 !important;
+}
+#rk-vs[data-part="night"] .vs-bars i { filter: saturate(1.1) brightness(1.12); }
+
+/* 음량 줄 */
+#rk-vs[data-part="night"] #rk-vol-row-vs {
+  background: linear-gradient(180deg, rgba(12, 23, 42, 0.84), rgba(10, 19, 33, 0.9)) !important;
+  border: 1px solid rgba(125, 211, 252, 0.22) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+  color: var(--rkn-tx) !important;
+}
+#rk-vs[data-part="night"] #rk-vol-row-vs .rk-vol-ic { color: var(--rkn-cyan) !important; }
+#rk-vs[data-part="night"] #rk-vol-row-vs .rk-vol-ticks i { color: #a8c8e4 !important; }
+#rk-vs[data-part="night"] #rk-vol-row-vs .rk-vol-pct,
+#rk-vs[data-part="night"] #rk-vol-row-vs .rk-vol-pctv,
+#rk-vs[data-part="night"] #rk-vol-row-vs em { color: #ffffff !important; }
+#rk-vs[data-part="night"] #rk-vol-row-vs .rk-vol-wave-mini b { background: var(--rkn-cyan) !important; }
+
+/* 상태 문구 — 「듣고 있어요」·「답변하고 있어요」 */
+#rk-vs[data-part="night"] #vs-status,
+#rk-vs[data-part="night"] .vs-status {
+  color: #d8ecff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+  font-weight: 900 !important;
+}
+#rk-vs[data-part="night"] .vs-status.idle { color: #cfe6ff !important; }
+#rk-vs[data-part="night"] .vs-status.ans,
+#rk-vs[data-part="night"] .vs-status.answer {
+  color: #7dd3fc !important;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.55) !important;
+}
+#rk-vs[data-part="night"] .vs-status.err { color: #ffb4a2 !important; }
+
+/* 하단 시그니처 3버튼 — 4채널 · 홈 · 뒤로 */
+#rk-vs[data-part="night"] #rk-vs-nav .nvn-ic {
+  background: var(--rkn-glass) !important;
+  color: #cfe9ff !important;
+  box-shadow: inset 0 0 0 1.5px rgba(125, 211, 252, 0.3), 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+}
+#rk-vs[data-part="night"] #rk-vs-nav .nvn-lb {
+  color: #eaf6ff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6) !important;
+}
+#rk-vs[data-part="night"] #rk-vs-nav .nvn[data-on="1"] .nvn-ic {
+  background: linear-gradient(180deg, #38bdf8, #0369a1) !important;
+  color: #ffffff !important;
+}
+#rk-vs[data-part="night"] #rk-vs-nav .nvn-home .nvn-ic {
+  background: radial-gradient(circle at 50% 30%, rgba(56, 189, 248, 0.55) 0%, rgba(12, 34, 58, 0.95) 70%) !important;
+  box-shadow: inset 0 0 0 2px rgba(125, 211, 252, 0.45), 0 3px 12px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* ── ③ 레키 무대 — 흰 네모 박스(성에) 100% 제거 ───────────────────────── */
+#rk-vs[data-part="night"] .rk-face-fx .rk-frost,
+#rk-vs[data-part="night"] .rk-frost { display: none !important; }
+/* 추위(차가움)·더위 색조는 밤에 옅은 회색 네모처럼 떠 보인다 — 밤에는 끈다 */
+#rk-vs[data-part="night"] .rk-face-fx .rk-tone,
+#rk-vs[data-part="night"] .rk-tone { opacity: 0 !important; }
+#rk-vs[data-part="night"] .vs-cab-cap,
+#rk-vs[data-part="night"] .vs-bonnet-cap,
+#rk-vs[data-part="night"] .vs-roof-cap,
+#rk-vs[data-part="night"] .vs-body-wet { opacity: 0 !important; }
+#rk-vs[data-part="night"] .vs-hero-img {
+  filter: drop-shadow(0 6px 14px rgba(2, 12, 27, 0.55)) brightness(1.02);
+}
+
+/* [?] 와 [⛶] — 좌우로 떼어 겹치지 않게 (뒤에 실리는 시트를 이기도록 선택자를 더 좁힌다) */
+#rk-vs .vs-mid > .vs-hero-q.vs-hero-q { right: 34px !important; }
+#rk-vs .vs-mid > .vs-hero-q.vs-hero-q { top: 0 !important; }
+@media (max-width: 430px) {
+  #rk-vs .vs-mid > .vs-hero-q.vs-hero-q { right: 32px !important; top: 0 !important; width: 34px !important; height: 34px !important; }
+}
+#rk-vs[data-part="night"] .rk-main-exp {
+  background: rgba(12, 23, 42, 0.72) !important;
+  border: 1px solid rgba(125, 211, 252, 0.3) !important;
+  color: var(--rkn-cyan) !important;
+}
+
+/* 경광등 빛 — 밤에는 흰 기운을 빼고 주황/파랑 불빛만 (하얀 네모처럼 보이던 것 제거) */
+#rk-vs[data-part="night"] .rkl-lamp {
+  background:
+    radial-gradient(ellipse 26% 56% at 16% 50%, rgba(255, 176, 64, 0.92) 0%, rgba(249, 115, 22, 0.42) 46%, rgba(249, 115, 22, 0) 82%),
+    radial-gradient(ellipse 26% 56% at 50% 50%, rgba(255, 205, 110, 0.95) 0%, rgba(251, 146, 60, 0.46) 46%, rgba(249, 115, 22, 0) 82%),
+    radial-gradient(ellipse 26% 56% at 84% 50%, rgba(255, 176, 64, 0.92) 0%, rgba(249, 115, 22, 0.42) 46%, rgba(249, 115, 22, 0) 82%) !important;
+  filter: blur(0.3px) saturate(1.08);
+}
+#rk-vs[data-part="night"] .rkl-lamp.red {
+  background:
+    radial-gradient(ellipse 34% 70% at 24% 50%, rgba(255, 70, 90, 0.9) 0%, rgba(255, 20, 55, 0.4) 52%, rgba(255, 0, 45, 0) 86%),
+    radial-gradient(ellipse 34% 70% at 76% 50%, rgba(255, 70, 90, 0.9) 0%, rgba(255, 20, 55, 0.4) 52%, rgba(255, 0, 45, 0) 86%) !important;
+}
+
+/* ── ④ 경광등 + 쌍라이트 ──────────────────────────────────────────────── */
+/* 말할 때 — 지붕 경광등이 빠르게 반짝 */
+@keyframes rknBeaconTalk {
+  0%, 100% { opacity: 0.45; filter: brightness(1.05) saturate(1.1); }
+  18%      { opacity: 1;    filter: brightness(1.75) saturate(1.35); }
+  36%      { opacity: 0.55; filter: brightness(1.1); }
+  54%      { opacity: 0.98; filter: brightness(1.6) saturate(1.3); }
+  72%      { opacity: 0.5;  filter: brightness(1.05); }
+}
+#rk-vs[data-part="night"] .vs-hero-lamp {
+  animation: rknBeaconTalk 0.72s ease-in-out infinite !important;
+}
+#rk-vs[data-part="night"][data-st="idle"] .vs-hero-lamp,
+#rk-vs[data-part="night"][data-st="listen"] .vs-hero-lamp,
+#rk-vs[data-part="night"][data-st="hear"] .vs-hero-lamp,
+#rk-vs[data-part="night"][data-st="think"] .vs-hero-lamp {
+  animation: rknBeaconIdle 3.8s ease-in-out infinite !important;
+}
+@keyframes rknBeaconIdle {
+  0%, 100% { opacity: 0.62; filter: brightness(1.02); }
+  50%      { opacity: 0.92; filter: brightness(1.28) saturate(1.15); }
+}
+#rk-vs[data-part="night"][data-st="answer"] .vs-hero-lamp,
+#rk-vs[data-part="night"][data-st="speak"] .vs-hero-lamp {
+  animation: rknBeaconTalk 0.62s ease-in-out infinite !important;
+}
+
+/* 쌍라이트 — 조용할 때 전조등이 두 번 번쩍 (JS 가 .rk-hi-beam 을 잠깐 붙인다) */
+@keyframes rknHiBeam {
+  0%   { opacity: 0; }
+  6%   { opacity: 1; filter: brightness(2.1) saturate(1.2) drop-shadow(0 0 16px rgba(255, 247, 214, 0.9)); }
+  14%  { opacity: 0.1; }
+  24%  { opacity: 1; filter: brightness(2.1) saturate(1.2) drop-shadow(0 0 16px rgba(255, 247, 214, 0.9)); }
+  34%  { opacity: 0.15; }
+  100% { opacity: 0; }
+}
+#rk-vs[data-part="night"] .vs-hero-in.rk-hi-beam .vs-hero-lit,
+#rk-vs[data-part="night"] .vs-hero-in.rk-hi-beam .vs-hero-beam {
+  animation: rknHiBeam 1.9s ease-out 1 both !important;
+}
+/* 두 번 번쩍이는 전조등 불빛을 한층 또렷하게 */
+#rk-vs[data-part="night"] .vs-hero-in::after {
+  content: '';
+  position: absolute; left: 4%; right: 8%; top: 46%; height: 30%;
+  pointer-events: none; z-index: 5; opacity: 0; mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 22% 34% at 18% 52%, rgba(226, 246, 255, 0.95) 0%, rgba(147, 197, 253, 0.35) 52%, rgba(125, 211, 252, 0) 78%),
+    radial-gradient(ellipse 22% 34% at 58% 56%, rgba(226, 246, 255, 0.95) 0%, rgba(147, 197, 253, 0.35) 52%, rgba(125, 211, 252, 0) 78%);
+}
+#rk-vs[data-part="night"] .vs-hero-in.rk-hi-beam::after { animation: rknHiBeam 1.9s ease-out 1 both; }
+#rk-vs[data-part="night"] .vs-hero-in.rk-hi-beam .vs-hero-glow {
+  animation: rknHiBeam 1.9s ease-out 1 both !important;
+}
+
+/* ── ⑤ PC·와이드(가로·태블릿·차량 내비) — 같은 썬팅 톤 ─────────────────── */
+@media (min-width: 700px) {
+  #rk-vs[data-part="night"] .vs-tv {
+    background: rgba(10, 20, 36, 0.9) !important;
+    border: 1px solid rgba(125, 211, 252, 0.16) !important;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45) !important;
+  }
+  #rk-vs[data-part="night"] .vs-tv-hd {
+    background: rgba(12, 23, 42, 0.9) !important;
+    border-bottom: 1px solid rgba(125, 211, 252, 0.18) !important;
+    color: var(--rkn-tx) !important;
+  }
+  #rk-vs[data-part="night"] .vs-tv-hd .vs-tv-ttl,
+  #rk-vs[data-part="night"] .vs-tv-hd .vs-tv-lb,
+  #rk-vs[data-part="night"] .vs-tv-hd .vs-tv-no { color: var(--rkn-tx) !important; }
+  #rk-vs[data-part="night"] .vs-tv-hd .vs-tv-btn {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(125, 211, 252, 0.24) !important;
+    color: var(--rkn-cyan) !important;
+  }
+  #rk-vs[data-part="night"] .vs-tv-bd { background: rgba(8, 16, 29, 0.86) !important; }
+  /* 칸 안의 흰 카드·흰 단추도 썬팅 톤으로 */
+  #rk-vs[data-part="night"] .vs-tv-bd .vt-btn.gray,
+  #rk-vs[data-part="night"] .vs-tv-bd .vt-tabs button,
+  #rk-vs[data-part="night"] .vs-tv-bd .vt-tier button,
+  #rk-vs[data-part="night"] .vs-tv-bd .vt-chiprow button,
+  #rk-vs[data-part="night"] .vs-tv-bd .vt-card,
+  #rk-vs[data-part="night"] .vs-tv-bd .vt-input {
+    background: rgba(18, 33, 54, 0.92) !important;
+    border-color: rgba(125, 211, 252, 0.24) !important;
+    color: var(--rkn-tx) !important;
+  }
+  #rk-vs[data-part="night"] .vs-tv-bd .rk-pick p { color: #9dbdd8 !important; }
+  #rk-vs[data-part="night"] .vs-tv-bd .rk-pick button,
+  #rk-vs[data-part="night"] .vs-tv-bd .rk-vs-btnrow button,
+  #rk-vs[data-part="night"] .vs-tv-bd .rk-vs-btnrow a {
+    background: rgba(18, 33, 54, 0.92) !important;
+    color: var(--rkn-tx) !important;
+    border: 1px solid rgba(125, 211, 252, 0.24) !important;
+  }
+  #rk-vs[data-part="night"] .vs-tv-bd .vt-note,
+  #rk-vs[data-part="night"] .vs-tv-bd .vt-note b { color: #cfe6ff !important; }
+  #rk-vs[data-part="night"] .vs-tv-bd .vt-card b,
+  #rk-vs[data-part="night"] .vs-tv-bd .vt-tier em,
+  #rk-vs[data-part="night"] .vs-tv-bd .vt-fee-big { color: #ffffff !important; }
+  #rk-vs[data-part="night"] .vs-tv-bd .vt-card span { color: #a8c8e4 !important; }
+  #rk-vs[data-part="night"] .vs-tv-bd .vt-input::placeholder { color: #93b4d0 !important; }
+  #rk-vs[data-part="night"] .vs-talk { border-radius: 14px !important; }
+  #rk-vs[data-part="night"] form.vt-inp input#vt-in { font-size: 13px; }
+}
+
+/* 넓은 화면에서 대화방이 왼쪽에만 붙어 남는 밤 하늘이 휑하지 않게 */
+@media (min-width: 1000px) {
+  #rk-vs[data-part="night"] .vs-sky { opacity: 0.85; }
+}
