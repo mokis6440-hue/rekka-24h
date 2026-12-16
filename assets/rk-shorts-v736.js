@@ -675,10 +675,19 @@
     }
   }
 
+  function goSlide(el) {
+    if (!el || !S.scroll) return;
+    var top = el.offsetTop;
+    try { S.scroll.scrollTo({ top: top, behavior: 'smooth' }); } catch (e0) { S.scroll.scrollTop = top; }
+    setTimeout(function () {
+      if (Math.abs(S.scroll.scrollTop - top) > 6) { try { S.scroll.scrollTop = top; } catch (e1) {} }
+    }, 420);
+  }
+
   function step(dir) {
     var kids = S.scroll.children;
     var i = Math.max(0, Math.min(kids.length - 1, S.idx + dir));
-    if (kids[i]) { kids[i].scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    if (kids[i]) goSlide(kids[i]);
   }
 
   function jumpTo(id) {
@@ -686,7 +695,7 @@
     var kids = S.scroll.children;
     for (var i = 0; i < kids.length; i++) {
       if (kids[i].getAttribute('data-id') === id) {
-        kids[i].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        goSlide(kids[i]);
         var it = itemById(id);
         if (it) bumpTags(it.tags || [], 0.9);
         return true;
@@ -1682,7 +1691,7 @@
       ev.preventDefault(); ev.stopPropagation();
       open({});
     }, true);
-    strip.insertBefore(b, strip.firstChild);
+    strip.appendChild(b);
   }
 
   function injectTvChip() {
