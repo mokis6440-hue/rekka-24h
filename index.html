@@ -1,7 +1,16 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide class="rk-firstpaint">
 <head>
-<!-- 렉카연대 24시 고객 앱 — v614 (2026-12-16)
+<!-- 렉카연대 24시 고객 앱 — v620 (2026-12-16)
+     · (v620) 사장님 지시 — 01 고속도로 CCTV 지도·하단 정리:
+       ① 지도에 내 위치 기준 반경 원(동심원 15·20·30·45km) + 카메라 핀 구분
+          (재생 중=빨간 핀 파동 / 일반=파란 테두리) — 모든 핀에 레키 배지, 지도 위 반경·카메라 수 표시
+       ② 하단 시그니처 3버튼(4채널 · 홈 · 뒤로) 복구 — 플로팅 [레키]와 겹치지 않게 아래 여백 확보
+       ③ 지도탭(일반·위성·지형·교통정보)·[내 위치로]·[확대]·[이 지역 CCTV 더 보기] 아이콘 레키 통일
+          (12 실시간 위치 지도 칩·내 위치로·내비도 같이)
+       ④ 목록이 비었을 때 검은 화면 대신 사유(ITS 인증키 승인 대기·한도·주변 없음) + [다시 찾기]
+       ⑤ [< 대문으로] 알약이 제목·LIVE 줄을 덮지 않게 카드 높이 보정(겹침 0)
+       ⑥ 서비스워커 캐시 rekka-24h-v635.
      · (v617) 사장님 지시 — 01 고속도로 CCTV ↔ 12 실시간 위치 분리:
        ① 01 고속도로 CCTV = 전용 4분할 실시간 CCTV 창(#cctv-sheet · rkCctvOpen) 복구,
           대문 01 타일 부제 '실시간 도로 4분할' 로 되돌림 (v614 의 통합 2분할 가로채기 제거)
@@ -16510,6 +16519,158 @@
     100% { transform: scale(2.5); opacity: 0; }
   }
   @media (prefers-reduced-motion: reduce) { .cctv-hererk i { animation: none; opacity: .42; } }
+  /* ══ v620 (사장님 지시 2026-12-16) — 01 고속도로 CCTV 지도: 반경 원 · 카메라 구분 · 레키 아이콘
+     · 지도탭·지도 버튼·카메라 핀은 레키 얼굴을 기본으로 쓰고, 작은 기능 배지로 뜻을 나눈다
+     · 내 위치 기준 탐색 반경(동심원)을 늘 그리고, 지도 위에 반경·카메라 수를 한 줄로 적는다 */
+  .mt-rk {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; margin-right: 3px; border-radius: 50%; overflow: hidden;
+    background: #ffffff; box-shadow: inset 0 0 0 1px rgba(2, 132, 199, .3), 0 1px 3px rgba(2, 40, 70, .16);
+    vertical-align: -4px;
+  }
+  .mt-rk img { width: 16px; height: 16px; display: block; object-fit: contain; }
+  .cctv-maptab { display: inline-flex; align-items: center; justify-content: center; }
+  .cctv-maptab.on .mt-rk { background: #ffffff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .9), 0 1px 4px rgba(2, 20, 36, .3); }
+  /* 레키 얼굴 + 기능 배지(지도 버튼·더 보기 등) */
+  .rkbtn-rk { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex: 0 0 auto; }
+  .rkbtn-rk img { width: 100%; height: 100%; display: block; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(2, 40, 70, .22)); }
+  .rkbtn-rk .rkbtn-bb {
+    position: absolute; right: -3px; bottom: -3px; width: 13px; height: 13px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background-image: linear-gradient(180deg, #38bdf8, #0369a1); color: #ffffff;
+    box-shadow: 0 0 0 1.4px #ffffff, 0 1px 3px rgba(2, 40, 70, .3);
+  }
+  .rkbtn-rk .rkbtn-bb .rk-ico { width: 9px; height: 9px; color: #ffffff; }
+  .rkbtn-rk.sm { width: 19px; height: 19px; }
+  .rkbtn-rk.xs { width: 18px; height: 18px; }
+  .rkbtn-rk .rkbtn-bb { color: #fff; }
+  .cctv-more .rkbtn-rk img { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .45)); }
+  /* 지도 안 반경·카메라 수 표시 — 좌상단(지도 버튼은 우상단) */
+  .cctv-ringcap {
+    position: absolute; left: 7px; top: 7px; z-index: 820; max-width: calc(100% - 52px);
+    display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px 4px 6px;
+    border-radius: 999px; border: 1px solid rgba(2, 132, 199, .3); background: rgba(255, 255, 255, .95);
+    box-shadow: 0 2px 8px rgba(2, 20, 36, .16);
+    font-size: 9.5px; font-weight: 900; letter-spacing: -.25px; color: #0c4a6e; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+  }
+  .cctv-ringcap .rc-ring {
+    width: 11px; height: 11px; border-radius: 50%; flex: 0 0 auto;
+    border: 1.5px dashed #0284c7; background: rgba(56, 189, 248, .18);
+  }
+  .cctv-ringcap .rc-dot { color: #94a3b8; }
+  .cctv-ringcap .rc-cam { color: #b91c1c; }
+  #cctv-map.full .cctv-ringcap { top: calc(8px + env(safe-area-inset-top, 0px)); left: 8px; }
+  /* 지도 아래 표시줄 — 반경 · 일반 카메라 · 재생 중 + [다시 찾기] */
+  .cctv-mapkey {
+    display: flex; align-items: center; gap: 6px; padding: 0 2px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .cctv-mapkey::-webkit-scrollbar { display: none; }
+  .cctv-mapkey > span { display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto; font-size: 9.5px; font-weight: 900; letter-spacing: -.2px; color: #334155; white-space: nowrap; }
+  .cctv-mapkey .k-ring i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px dashed #0284c7; background: rgba(56, 189, 248, .2); display: inline-block; }
+  .cctv-mapkey .k-cam i, .cctv-mapkey .k-now i { width: 15px; height: 15px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: #fff; box-shadow: inset 0 0 0 1.5px #0284c7; }
+  .cctv-mapkey .k-cam img { width: 13px; height: 13px; object-fit: contain; }
+  .cctv-mapkey .k-now i { box-shadow: inset 0 0 0 1.5px #dc2626, 0 0 0 2px rgba(220, 38, 38, .16); background: #fee2e2; }
+  .cctv-mapkey .k-now img { width: 13px; height: 13px; object-fit: contain; }
+  .cctv-again {
+    flex: 0 0 auto; margin-left: auto; display: inline-flex; align-items: center; gap: 3px; padding: 4px 9px;
+    border: 1px solid #bae6fd; border-radius: 999px; background-image: linear-gradient(#ffffff, #eaf6ff);
+    color: #0369a1; font-family: inherit; font-size: 10px; font-weight: 900; letter-spacing: -.2px; line-height: 1;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: 0 1px 4px rgba(2, 40, 70, .12);
+  }
+  .cctv-again:active { transform: translateY(1px); }
+  /* 카메라 핀 — 카메라 모양을 유지하고 오른쪽 아래 레키 배지로 ‘레키가 안내하는 카메라’임을 밝힌다 */
+  .cctv-pin, .ol-pin { position: relative; }
+  .pin-rk {
+    position: absolute; right: -5px; bottom: -5px; width: 14px; height: 14px; border-radius: 50%;
+    overflow: hidden; background: #ffffff; display: block; box-shadow: 0 0 0 1.4px #0284c7, 0 1px 3px rgba(2, 20, 36, .34);
+    pointer-events: none;
+  }
+  .pin-rk img { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .cctv-pin.now .pin-rk, .ol-pin.on .pin-rk { box-shadow: 0 0 0 1.4px #ffffff, 0 1px 3px rgba(2, 20, 36, .4); }
+  /* 반경 원 위 이름표 */
+  .cctv-ringlab { background: none; border: 0; }
+  .cctv-ringlab span {
+    display: inline-block; padding: 1px 6px; border-radius: 999px; background: rgba(255, 255, 255, .93);
+    border: 1px solid rgba(2, 132, 199, .38); color: #0369a1; font-size: 9px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap;
+  }
+  /* 영상이 안 나오는 이유 안내(검은 화면 대신) */
+  .cctv-blank {
+    position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 5px; padding: 14px 16px; text-align: center; background: radial-gradient(circle at 50% 38%, rgba(8, 47, 73, .92), rgba(2, 6, 23, .96));
+  }
+  .cctv-blank[hidden] { display: none !important; }
+  .cctv-blank .cb-rk { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .5)); margin-bottom: 2px; }
+  .cctv-blank b { display: block; max-width: 300px; font-size: 12px; font-weight: 900; color: #e0f2fe; letter-spacing: -.3px; line-height: 1.4; word-break: keep-all; }
+  .cctv-blank span { display: block; max-width: 300px; font-size: 10.5px; font-weight: 800; line-height: 1.5; color: #bae6fd; word-break: keep-all; }
+  .cctv-blank .cb-btn {
+    margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; padding: 7px 14px; border: 0; border-radius: 999px;
+    background-image: linear-gradient(135deg, #38bdf8, #0369a1); color: #ffffff; font-family: inherit;
+    font-size: 11.5px; font-weight: 900; letter-spacing: -.3px; cursor: pointer;
+    box-shadow: 0 3px 12px rgba(2, 132, 199, .42), inset 0 1px 0 rgba(255, 255, 255, .34);
+  }
+  .cctv-blank .cb-btn .rk-ico { width: 11px; height: 11px; color: #fff; }
+  .cctv-blank .cb-btn:active { transform: translateY(1px); }
+  /* 안 나오는 이유를 띄우는 동안에는 LIVE 배지·영상용 화살표·회전/확대 단추를 감춘다 */
+  .cctv-stage.blank-on .cctv-badges,
+  .cctv-stage.blank-on .cctv-nav,
+  .cctv-stage.blank-on .cctv-swhint,
+  .cctv-stage.blank-on .cctv-rotbtn,
+  .cctv-stage.blank-on .cctv-zoomin,
+  .cctv-stage.blank-on .cctv-slotx { display: none !important; }
+  /* ══ v620 — 하단 시그니처 3버튼(4채널 · 홈 · 뒤로): #rk-vs-nav 와 같은 모양 ══ */
+  .cctv-bnav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 9000;
+    display: flex; align-items: center; justify-content: center; gap: clamp(22px, 11vw, 50px);
+    padding: 6px 14px calc(7px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid rgba(2, 132, 199, .18);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(226, 244, 255, .98));
+    box-shadow: 0 -6px 18px rgba(2, 40, 70, .12);
+  }
+  .cctv-bnav[hidden] { display: none !important; }
+  .cctv-bnav .cnvb {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    border: none; background: none; padding: 0; cursor: pointer; font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cctv-bnav .cnvb-ic {
+    display: flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; border-radius: 13px; color: #0369a1;
+    background: rgba(255, 255, 255, .96);
+    box-shadow: inset 0 0 0 1.5px rgba(2, 132, 199, .26), 0 2px 7px rgba(2, 40, 70, .1);
+    transition: transform .12s ease;
+  }
+  .cctv-bnav .cnvb-ic svg { width: 20px; height: 20px; }
+  .cctv-bnav .cnvb-lb { font-size: 9.5px; font-weight: 900; letter-spacing: -.3px; color: #0b3a53; }
+  .cctv-bnav .cnvb:active .cnvb-ic { transform: scale(.93); }
+  .cctv-bnav .cnvb.home .cnvb-ic {
+    width: 50px; height: 50px; border-radius: 50%; padding: 0; overflow: hidden;
+    background-image: radial-gradient(circle at 50% 30%, #ffffff 0%, #e0f2fe 62%, #bae6fd 100%);
+    box-shadow: inset 0 0 0 2px #38bdf8, 0 4px 14px rgba(2, 132, 199, .3);
+  }
+  .cctv-bnav .cnvb.home .cnvb-ic img { width: 42px; height: 42px; display: block; object-fit: contain; }
+  /* 3버튼이 차지하는 높이만큼 카드 아래를 비운다 — 마지막 내용·플로팅 [레키] 단추와 겹침 0 */
+  body.rk-cctv-nav-on .rk-all-mic { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+  #cctv-sheet .rg-card.cctv-card { padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+  /* [< 대문으로] 알약이 카드 머리줄·LIVE 줄을 덮지 않게 — 알약 높이만큼 카드를 내려 둔다 */
+  body.rk-gate-back-on #cctv-sheet .rg-card { max-height: calc(var(--vvh, 100dvh) - 58px); }
+  @media (min-width: 900px) {
+    body.rk-gate-back-on #cctv-sheet .rg-card { max-height: calc(var(--vvh, 100dvh) - 62px); }
+  }
+  /* 목록이 비었을 때 — 이유 + [다시 찾기] */
+  .cctv-row-empty {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 10px; text-align: center;
+    border: 1.5px dashed #cbd5e1; border-radius: 12px; background-image: linear-gradient(#ffffff, #f8fafc);
+  }
+  .cctv-row-empty b { font-size: 11.5px; font-weight: 900; color: #334155; letter-spacing: -.25px; }
+  .cctv-row-empty span { font-size: 10.5px; font-weight: 800; line-height: 1.45; color: #64748b; word-break: keep-all; }
+  .cctv-row-empty button {
+    margin-top: 3px; display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 0; border-radius: 999px;
+    background-image: linear-gradient(135deg, #38bdf8, #0369a1); color: #fff; font-family: inherit;
+    font-size: 11px; font-weight: 900; letter-spacing: -.25px; cursor: pointer;
+  }
+  .cctv-row-empty button .rk-ico { width: 11px; height: 11px; color: #fff; }
   /* v579 — 지도를 화면 전체로 / 원래 크기로 */
   .cctv-mapbtn.wide { width: auto; min-width: 30px; padding: 0 7px; gap: 3px; font-size: 10px; font-weight: 900; letter-spacing: -.2px; }
   .cctv-mapbtn.wide .rk-ico { width: 11px; height: 11px; }
@@ -17078,8 +17239,8 @@
 <script src="assets/admin-v611.js?v=611" defer></script>
 <script src="assets/nav-v611.js?v=613" defer></script>
 <!-- v614 — 원링크 3자 관제 · 전국 레이더(PC/TV 3분할) · 통합 2분할(CCTV+지역지도) · 2분할 음성상담 · 모든 화면 [🎤 레키] -->
-<link rel="stylesheet" href="assets/onelink-v614.css?v=614">
-<script src="assets/onelink-v614.js?v=617" defer></script>
+<link rel="stylesheet" href="assets/onelink-v614.css?v=620">
+<script src="assets/onelink-v614.js?v=620" defer></script>
 <script src="assets/tv-extra-v614.js?v=614" defer></script>
 <!-- v616 — 레키 날씨 모션: 비=손으로 눈 닦기 · 눈=목도리 두르고 여미기 · 추위=입김 · 더위=땀/부채
      (v614 회색 대각선 와이퍼 막대는 완전히 걷어냈다 — 대문·음성 대화방 공통 좌표 512×380) -->
@@ -18387,6 +18548,21 @@
     <details class="more" id="more" ontoggle="rkDetailsToggle(this)">
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
+
+        <!-- v620 — 01 CCTV 지도 반경 원·카메라 핀 구분 · 하단 3버튼 복구 · 지도탭 레키 통일 · 영상 안 나오는 이유 안내 -->
+        <section class="block" id="v620-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#eff6ff;border:1.5px solid #93c5fd;">
+            <b style="font-size:13.5px;color:#1d4ed8;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 신규 업데이트 (v620) — 01 CCTV 지도 반경·핀 · 하단 3버튼</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>01 고속도로 CCTV 지도에 반경 원</b> — 내 위치(레키)를 가운데로 <b>탐색 반경 15km</b> 원을 점선 두 겹으로 그리고, 지도 위에 <b>내 위치 탐색 반경 · 카메라 몇 곳</b>을 한 줄로 적었습니다. 반경은 실제 목록을 불러온 값(15·20·30·45km)을 그대로 씁니다.</li>
+              <li><b>카메라 핀 구분</b> — 지금 재생 중인 CCTV는 <b>빨간 핀 + 파동</b>, 나머지는 <b>파란 테두리 카메라 핀</b>이고, 모든 핀 오른쪽 아래에 <b>레키 배지</b>가 붙습니다. 지도 아래 <b>반경 · 일반 카메라 · 재생 중</b> 표시로 한눈에 구분합니다.</li>
+              <li><b>하단 3버튼 복구</b> — 01 CCTV 화면 아래에 다른 화면과 같은 <b>[4채널] · [홈] · [뒤로]</b> 버튼을 되살렸고, 그 높이만큼 아래를 비워 <b>플로팅 [레키] 단추</b>와 겹치지 않습니다.</li>
+              <li><b>지도탭·지도 버튼 아이콘 레키</b> — 일반·위성·지형·교통정보 지도탭과 [내 위치로]·[확대]·[이 지역 CCTV 더 보기] 아이콘을 <b>레키 얼굴 + 작은 기능 배지</b>로 통일했습니다. 12 실시간 위치 지도(전체·기사·고객·CCTV·구역 경계·내 위치로·내비)에도 같이 적용했습니다.</li>
+              <li><b>영상이 안 나오는 이유를 그대로 표시</b> — 검은 화면에 ‘CCTV를 고르는 중…'으로 멈춰 있지 않고, <b>국가교통정보센터 인증키 승인 대기</b>·한도·주변에 없음 중 무엇인지 사유와 <b>[다시 찾기]</b>를 보여 줍니다.</li>
+              <li><b>[&lt; 대문으로] 겹침 0건</b> — 01 CCTV 창을 열면 카드가 그 단추 높이만큼 내려가 제목·LIVE 줄을 덮지 않습니다.</li>
+            </ul>
+          </div>
+        </section>
 
         <!-- v619 — 14 세금계산서 도우미: 사업자등록증 찍으면 상호·번호·대표자·주소·이메일 자동 입력 · 자동 등록 -->
         <section class="block" id="v619-block">
@@ -22635,6 +22811,13 @@ function bfgFeedback() {
       <div class="cctv-stage" id="cctv-stage" data-cctv-slot="0" onclick="rkCctvTap(event)" role="group" aria-label="실시간 도로 CCTV 영상 — 누르면 전체화면으로 커집니다">
         <video id="cctv-video" class="cctv-video" playsinline muted crossorigin="anonymous" preload="none" aria-label="실시간 도로 CCTV 영상"></video>
         <div class="cctv-badges"><span class="cctv-live"><i aria-hidden="true"></i>LIVE</span><b id="cctv-now-name">CCTV를 고르는 중…</b></div>
+        <!-- ══ v620 — 영상이 정말 안 나오는 이유를 검은 화면 대신 그대로 보여 준다(인증키·한도·주변 없음) ══ -->
+        <div class="cctv-blank" id="cctv-blank" hidden>
+          <img class="cb-rk" src="assets/rekki-mascot.png?v=618" alt="" width="52" height="52" decoding="async">
+          <b id="cctv-blank-t">실시간 영상을 받을 수 없습니다</b>
+          <span id="cctv-blank-s">잠시 뒤 [다시 찾기]를 눌러 주세요.</span>
+          <button type="button" class="cb-btn" onclick="return rkCctvAgain()"><svg class="rk-ico" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>다시 찾기</button>
+        </div>
         <span class="cctv-swhint" aria-hidden="true"><svg class="rk-ico" viewBox="0 0 24 24" width="11" height="11" focusable="false"><use href="#i-swipe"/></svg><i>‹</i>좌우 스와이프<i>›</i></span>
         <!-- v583(#80008) — PC는 손가락 스와이프가 안 되니 영상 좌우 끝에 이전/다음 버튼(모바일은 터치) -->
         <button type="button" class="cctv-nav prev" data-slot="0" data-dir="-1" onclick="return rkCctvNavClick(event)" aria-label="이전 CCTV 영상으로"><i aria-hidden="true">‹</i></button>
@@ -22733,29 +22916,39 @@ function bfgFeedback() {
     <button type="button" class="rk-freejoin" id="cctv-freejoin" onclick="return rkCctvFreeJoin()" aria-label="견인차·물류회사·보험사 무료 입점 — 사진 한 장으로 가입하고 24시간 CCTV 관제·분할 녹화·지난 영상 검색을 무료로 쓰세요"><span class="fj-ico" aria-hidden="true"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-shop"/></svg></span><span class="fj-tx"><b>사진 한 장 무료 입점·관제 가입하기</b><i>견인차 · 물류회사 · 보험사 — 24시간 CCTV 관제·분할 녹화·지난 영상 검색 무료</i></span><span class="fj-go" aria-hidden="true">›</span></button>
     <!-- ══ v577 — 주변 CCTV 지도: 카메라 핀을 누르면 그 영상이 바로 재생 (일반·위성·지형·교통정보) ══ -->
     <div class="cctv-mapbox" id="cctv-mapbox">
+      <!-- ══ v620 (사장님 지시 2026-12-16) — 지도탭 아이콘 모두 레키 얼굴로 통일 ══ -->
       <div class="cctv-maptabs" role="tablist" aria-label="지도 종류 — 일반 · 위성 · 지형 · 교통정보">
-        <button type="button" class="cctv-maptab on" data-layer="normal" role="tab" aria-selected="true" onclick="return rkCmapSetLayer('normal')">일반</button>
-        <button type="button" class="cctv-maptab" data-layer="sat" role="tab" aria-selected="false" onclick="return rkCmapSetLayer('sat')">위성</button>
-        <button type="button" class="cctv-maptab" data-layer="terrain" role="tab" aria-selected="false" onclick="return rkCmapSetLayer('terrain')">지형</button>
-        <button type="button" class="cctv-maptab" data-layer="traffic" role="tab" aria-selected="false" onclick="return rkCmapSetLayer('traffic')">교통정보</button>
+        <button type="button" class="cctv-maptab on" data-layer="normal" role="tab" aria-selected="true" onclick="return rkCmapSetLayer('normal')"><span class="mt-rk"><img src="assets/rekki-mascot.png?v=618" alt="" width="18" height="18" decoding="async"></span>일반</button>
+        <button type="button" class="cctv-maptab" data-layer="sat" role="tab" aria-selected="false" onclick="return rkCmapSetLayer('sat')"><span class="mt-rk"><img src="assets/rekki-mascot.png?v=618" alt="" width="18" height="18" decoding="async"></span>위성</button>
+        <button type="button" class="cctv-maptab" data-layer="terrain" role="tab" aria-selected="false" onclick="return rkCmapSetLayer('terrain')"><span class="mt-rk"><img src="assets/rekki-mascot.png?v=618" alt="" width="18" height="18" decoding="async"></span>지형</button>
+        <button type="button" class="cctv-maptab" data-layer="traffic" role="tab" aria-selected="false" onclick="return rkCmapSetLayer('traffic')"><span class="mt-rk"><img src="assets/rekki-mascot.png?v=618" alt="" width="18" height="18" decoding="async"></span>교통정보</button>
       </div>
       <div class="cctv-map" id="cctv-map" role="application" aria-label="주변 CCTV 카메라 지도 — 카메라 핀을 누르면 그 CCTV 영상이 바로 재생되고, 지도를 가볍게 누르면 전체화면으로 커집니다">
         <p class="cctv-mapmsg" id="cctv-mapmsg">지도를 준비하는 중…</p>
         <div class="cctv-mapctl">
           <button type="button" class="cctv-mapbtn" onclick="return rkCmapZoom(1)" aria-label="지도 확대">+</button>
           <button type="button" class="cctv-mapbtn" onclick="return rkCmapZoom(-1)" aria-label="지도 축소">−</button>
-          <button type="button" class="cctv-mapbtn" onclick="return rkCmapHere()" aria-label="현재 위치로 지도 이동"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-target"/></svg></button>
+          <!-- v620 — [내 위치로] 등 지도 버튼 아이콘도 레키 얼굴 + 작은 기능 배지로 통일 -->
+          <button type="button" class="cctv-mapbtn" onclick="return rkCmapHere()" aria-label="현재 위치로 지도 이동"><span class="rkbtn-rk"><img src="assets/rekki-mascot.png?v=618" alt="" width="26" height="26" decoding="async"><i class="rkbtn-bb"><svg class="rk-ico" viewBox="0 0 24 24" width="9" height="9" aria-hidden="true" focusable="false"><use href="#i-target"/></svg></i></span></button>
           <!-- v579 — [확대] 지도를 화면 전체(100dvh)로 / [복원] 원래 높이로 -->
-          <button type="button" class="cctv-mapbtn wide" id="cctv-mapfull" onclick="return rkCmapFull()" aria-label="지도를 화면 전체로 확대 — 다시 누르면 원래 크기로 돌아옵니다" aria-pressed="false"><svg class="rk-ico" id="cctv-mapfull-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-expand"/></svg><span id="cctv-mapfull-tx">확대</span></button>
-          <button type="button" class="cctv-mapbtn wide" id="cctv-mapfull-x" onclick="return rkCmapFull(false)" aria-label="지도 전체화면 닫기 — 원래 크기로 돌아갑니다" hidden><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-collapse"/></svg><span>복원</span></button>
+          <button type="button" class="cctv-mapbtn wide" id="cctv-mapfull" onclick="return rkCmapFull()" aria-label="지도를 화면 전체로 확대 — 다시 누르면 원래 크기로 돌아옵니다" aria-pressed="false"><span class="rkbtn-rk sm"><img src="assets/rekki-mascot.png?v=618" alt="" width="22" height="22" decoding="async"><i class="rkbtn-bb"><svg class="rk-ico" id="cctv-mapfull-ico" viewBox="0 0 24 24" width="9" height="9" aria-hidden="true" focusable="false"><use href="#i-expand"/></svg></i></span><span id="cctv-mapfull-tx">확대</span></button>
+          <button type="button" class="cctv-mapbtn wide" id="cctv-mapfull-x" onclick="return rkCmapFull(false)" aria-label="지도 전체화면 닫기 — 원래 크기로 돌아갑니다" hidden><span class="rkbtn-rk sm"><img src="assets/rekki-mascot.png?v=618" alt="" width="22" height="22" decoding="async"><i class="rkbtn-bb"><svg class="rk-ico" viewBox="0 0 24 24" width="9" height="9" aria-hidden="true" focusable="false"><use href="#i-collapse"/></svg></i></span><span>복원</span></button>
         </div>
         <!-- v579 — 지도를 옮기면 그 자리 주변 CCTV를 최대 60곳까지 더 불러온다 -->
-        <button type="button" class="cctv-more" id="cctv-more" onclick="return rkCctvLoadMore()" aria-label="지금 지도 중심 주변 CCTV를 더 불러오기 — 최대 60곳"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-cctv"/></svg><span id="cctv-more-tx">이 지역 CCTV 더 보기</span></button>
+        <button type="button" class="cctv-more" id="cctv-more" onclick="return rkCctvLoadMore()" aria-label="지금 지도 중심 주변 CCTV를 더 불러오기 — 최대 60곳"><span class="rkbtn-rk xs"><img src="assets/rekki-mascot.png?v=618" alt="" width="20" height="20" decoding="async"><i class="rkbtn-bb"><svg class="rk-ico" viewBox="0 0 24 24" width="8" height="8" aria-hidden="true" focusable="false"><use href="#i-cctv"/></svg></i></span><span id="cctv-more-tx">이 지역 CCTV 더 보기</span></button>
         <div class="cctv-maplegend" id="cctv-maplegend" hidden>
           <span><i style="background:#3adf00"></i>원활</span>
           <span><i style="background:#ff9966"></i>서행</span>
           <span><i style="background:#fe2e2e"></i>정체</span>
         </div>
+        <!-- ══ v620 — 지도 안 반경·카메라 구분 표시: 내 위치 기준 탐색 반경 + 일반/재생 중 카메라 ══ -->
+        <div class="cctv-ringcap" id="cctv-ringcap"><i class="rc-ring" aria-hidden="true"></i><b>내 위치 탐색 반경 <span id="cctv-ring-km">15</span>km</b><span class="rc-dot">·</span><b class="rc-cam">카메라 <span id="cctv-cam-n">0</span>곳</b></div>
+      </div>
+      <div class="cctv-mapkey" id="cctv-mapkey" role="group" aria-label="지도 표시 — 탐색 반경 · 일반 카메라 · 재생 중 카메라">
+        <span class="k-ring"><i aria-hidden="true"></i>반경 <b id="cctv-key-ring">15</b>km</span>
+        <span class="k-cam"><i class="ci" aria-hidden="true"><img src="assets/rekki-mascot.png?v=618" alt="" width="14" height="14" decoding="async"></i>일반 카메라</span>
+        <span class="k-now"><i aria-hidden="true"><img src="assets/rekki-mascot.png?v=618" alt="" width="14" height="14" decoding="async"></i>재생 중</span>
+        <button type="button" class="cctv-again" id="cctv-again" onclick="return rkCctvAgain()"><svg class="rk-ico" viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>다시 찾기</button>
       </div>
       <div class="cctv-mapfoot">
         <span id="cctv-mapnote">지도 © OpenStreetMap · 실시간 소통 © 도시교통정보센터(UTIC)</span>
@@ -22776,6 +22969,23 @@ function bfgFeedback() {
     <!-- ══ v581 — 24시간 연속 분할 녹화 · 지난 녹화 검색 안내 (창 안) ══ -->
     <p class="cctv-tip"><b>24시간 연속 분할 녹화 · 지난 녹화 검색</b> — CCTV 창 위 <b>[24시간 연속 분할 녹화]</b>에서 <b>30분</b>이나 <b>1시간</b>을 한 번 누르면 그 주기마다 조각을 저장하고 <b>곧바로 이어서</b> 계속 녹화합니다(PC 상황실용, 선택한 창 기준). 저장된 조각은 <b>[지난 녹화 영상 검색하기]</b> 탭에서 <b>날짜·시간대·위치 이름</b>으로 찾아 <b>바로 재생</b>하며, 용량이 <b>80%</b>를 넘으면 가장 오래된 녹화부터 자동으로 정리합니다. 모든 녹화는 <b>녹화한 이 기기 안에만</b> 저장됩니다. 견인차·물류회사·보험사는 <b>[사진 한 장 무료 입점·관제 가입하기]</b>로 입점비 0원에 바로 연결됩니다.</p>
     <p class="cctv-note">영상은 국토교통부·경찰청이 제공하며, 점검·통신 상태에 따라 잠시 나오지 않을 수 있습니다. 운전 중에는 조작하지 마세요.</p>
+  </div>
+  <!-- ══ v620 (사장님 지시 2026-12-16) — 하단 시그니처 3버튼 복구: 4채널 · 홈 · 뒤로
+       · 다른 화면과 같은 순서·같은 모양으로 01 고속도로 CCTV 아래에도 늘 보이게 둔다
+       · 높이만큼 카드 아래 여백을 비워 플로팅 [레키] 단추와도 겹치지 않는다 ══ -->
+  <div class="cctv-bnav" id="cctv-bnav" role="group" aria-label="01 고속도로 CCTV — 4채널 · 홈 · 뒤로">
+    <button type="button" class="cnvb" onclick="return rkCctvNavGo('tv')" aria-label="4채널 — 4채널 멀티 화면으로 이동">
+      <span class="cnvb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7.6" height="7.6" rx="1.7"/><rect x="13.4" y="3" width="7.6" height="7.6" rx="1.7"/><rect x="3" y="13.4" width="7.6" height="7.6" rx="1.7"/><rect x="13.4" y="13.4" width="7.6" height="7.6" rx="1.7"/></svg></span>
+      <span class="cnvb-lb">4채널</span>
+    </button>
+    <button type="button" class="cnvb home" onclick="return rkCctvNavGo('home')" aria-label="홈 — 레키 대문 첫 화면으로">
+      <span class="cnvb-ic"><img src="assets/rekki-home-logo.png?v=618" width="42" height="42" alt="" decoding="async"></span>
+      <span class="cnvb-lb">홈</span>
+    </button>
+    <button type="button" class="cnvb" onclick="return rkCctvNavGo('back')" aria-label="뒤로 — 이 CCTV 창을 닫고 이전 화면으로">
+      <span class="cnvb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 19v-6.4a4.1 4.1 0 0 0-4.1-4.1H4.6"/><path d="M8.6 4.6 4.4 8.5l4.2 3.9"/></svg></span>
+      <span class="cnvb-lb">뒤로</span>
+    </button>
   </div>
 </div>
 
@@ -73373,6 +73583,59 @@ function rkCctvListNote(txt) {
   var n = document.getElementById('cctv-listnote');
   if (n) n.textContent = txt || '';
 }
+/* ══ v620 (사장님 지시 2026-12-16) — 영상이 안 나오는 이유를 검은 화면 대신 레키 얼굴과 함께 적는다 ══ */
+function rkCctvBlank(show, title, sub) {
+  var b = document.getElementById('cctv-blank');
+  if (!b) return;
+  var st = document.getElementById('cctv-stage');
+  if (!show) { b.hidden = true; try { if (st) st.classList.remove('blank-on'); } catch (eS0) {} return; }
+  var t = document.getElementById('cctv-blank-t'), s = document.getElementById('cctv-blank-s');
+  if (t && title) t.textContent = title;
+  if (s && sub) s.textContent = sub;
+  b.hidden = false;
+  try { if (st) st.classList.add('blank-on'); } catch (eS1) {}
+  var nm = document.getElementById('cctv-now-name');
+  if (nm && title) nm.textContent = title;
+  try { var stx = document.getElementById('cctv-state'); if (stx) stx.hidden = true; } catch (e0) {}
+  try { var st2 = document.getElementById('cctv-state2'); if (st2) st2.hidden = true; } catch (e1) {}
+}
+function rkCctvAgain() {
+  try { rkCctvBlank(false); } catch (e0) {}
+  try { rkCctvLoad({ restart: true }); } catch (e1) {}
+  try { setToast('국가교통정보센터에 주변 CCTV를 다시 요청했습니다 — 잠시만 기다려 주세요.'); } catch (e2) {}
+  return false;
+}
+/* ══ v620 — 01 고속도로 CCTV 하단 시그니처 3버튼(4채널 · 홈 · 뒤로) ══ */
+function rkCctvNavGo(k) {
+  if (k === 'back') { try { rkCctvClose(); } catch (e0) {} return false; }
+  if (k === 'home') {
+    try { rkCctvClose(); } catch (e1) {}
+    try { if (typeof window.rkGateShow === 'function') window.rkGateShow(); } catch (e2) {}
+    return false;
+  }
+  if (k === 'tv') {
+    try { rkCctvClose(); } catch (e3) {}
+    try { if (window.rkVsOpen) window.rkVsOpen(); } catch (e4) {}
+    try { if (window.rkTvNavSplit) window.rkTvNavSplit(); } catch (e5) {}
+    return false;
+  }
+  return false;
+}
+try { window.rkCctvBlank = rkCctvBlank; window.rkCctvAgain = rkCctvAgain; window.rkCctvNavGo = rkCctvNavGo; } catch (eW618) {}
+/* v620 — 창이 닫히는 경로가 여러 곳이라(✕·뒤로·대문·다른 창 열기) 몸통 클래스를 1초 안에 다시 맞춘다 */
+try {
+  setInterval(function () {
+    try {
+      var sh = document.getElementById('cctv-sheet');
+      var on = !!(sh && !sh.hidden);
+      if (document.body.classList.contains('rk-cctv-nav-on') !== on) {
+        document.body.classList.toggle('rk-cctv-nav-on', on);
+      }
+      var bn = document.getElementById('cctv-bnav');
+      if (bn) bn.hidden = !on;
+    } catch (eNv2) {}
+  }, 700);
+} catch (eNv3) {}
 
 /* ── 창 열기 ───────────────────────────────────────────────────────── */
 function rkCctvOpen(opts) {
@@ -73394,6 +73657,9 @@ function rkCctvOpen(opts) {
   rkCctvPaint();
   try { rkCctvFavLoad(); } catch (eFv0) {}
   sh.hidden = false;
+  /* v620 — 하단 3버튼·플로팅 [레키] 자리 확보 */
+  try { document.body.classList.add('rk-cctv-nav-on'); } catch (eNv0) {}
+  try { rkCctvBlank(false); } catch (eB7) {}
   /* v588(#82099) — 창을 열면 영상 두 칸을 즉시 보여 준다. hidden 이 남아 있으면
      API 응답 전·오류 때 CCTV 창이 통째로 사라져 지도만 덩그러니 보인다. */
   try {
@@ -73445,6 +73711,8 @@ function rkCctvClose() {
   if (p) p.hidden = true;
   var sh = document.getElementById('cctv-sheet');
   if (sh) sh.hidden = true;
+  try { document.body.classList.remove('rk-cctv-nav-on'); } catch (eNv1) {}
+  try { rkCctvBlank(false); } catch (eB8) {}
   try { if (typeof rkStageSync === 'function') rkStageSync(); } catch (e5) {}
   try { if (window.__rkIdleReset) window.__rkIdleReset(); } catch (eIdle2) {}
   return false;
@@ -74079,13 +74347,15 @@ function rkCctvLoad(opts) {
     return;
   }
   var url = RK_CCTV_API + '/api/cctv?lat=' + encodeURIComponent(h.lat.toFixed(5)) + '&lng=' + encodeURIComponent(h.lng.toFixed(5)) + '&radiusKm=15';
-  if (!opts.silent) rkCctvListNote(opts.restart ? '가까운 CCTV를 찾는 중…' : '새 영상 주소 확인 중…');
+  rkCmap.ringKm = 15;
+  if (!opts.silent) { rkCctvListNote(opts.restart ? '가까운 CCTV를 찾는 중…' : '새 영상 주소 확인 중…'); try { rkCctvBlank(false); } catch (eB0) {} }
   var done = false;
   var finish = function (j) {
     if (done) return;
     done = true;
     if (!j || !j.ok) {
-      rkCctvListNote('CCTV 목록을 받지 못했습니다 — 잠시 뒤 [새로 찾기]를 눌러 주세요.');
+      rkCctvListNote('CCTV 목록을 받지 못했습니다 — 잠시 뒤 [다시 찾기]를 눌러 주세요.');
+      try { rkCctvBlank(true, 'CCTV 목록을 받지 못했습니다', '인터넷 연결을 확인하고 잠시 뒤 [다시 찾기]를 눌러 주세요.'); } catch (eB1) {}
       return;
     }
     rkCctv.items = j.items || [];
@@ -74097,12 +74367,30 @@ function rkCctvLoad(opts) {
         setTimeout(function () { rkCctvLoad({ restart: opts.restart, silent: true, keep: opts.keep, retry: (opts.retry || 0) + 1 }); }, 2500);
         return;
       }
-      rkCctvListNote(j.upstream ? '지금은 국가교통정보센터 응답이 지연되고 있습니다 — 잠시 뒤 [새로 찾기]를 눌러 주세요.'
-        : (j.quota && j.quota.blocked ? '이번 달 영상 목록 한도에 닿아 잠시 쉬는 중입니다.' : '이 근처에는 실시간 도로 CCTV가 없습니다 — 다른 지역 이름으로 찾아보세요.'));
+      /* ══ v620 (사장님 지시 2026-12-16) — 검은 화면·‘CCTV를 고르는 중…’에서 멈추지 않고
+         왜 안 나오는지 그대로 적어 준다(인증키 승인 대기·한도·주변 없음) ══ */
+      var up = String(j.upstream || '');
+      var keyHold = /(^|\s)(its\d*|guk\d*):http_401/.test(up) || /http_401/.test(up);
+      if (keyHold) {
+        rkCctvListNote('국가교통정보센터(ITS) 인증키 증설 승인 대기 중 — 승인되면 자동으로 살아납니다.');
+        try { rkCctvBlank(true, '국가교통정보센터(ITS) 인증키 증설 승인 대기 중입니다',
+          '승인(12/17~18 예상) 완료 시 자동 복구됩니다. 그때까지는 [다시 찾기]로 확인해 주세요.'); } catch (eB2) {}
+      } else if (j.quota && j.quota.blocked) {
+        rkCctvListNote('이번 달 영상 목록 한도에 닿아 잠시 쉬는 중입니다.');
+        try { rkCctvBlank(true, '이번 달 영상 목록 한도에 닿았습니다', '국가교통정보센터 월 한도가 차면 잠시 후 다시 확인해 주세요. [다시 찾기]로 바로 시도할 수 있습니다.'); } catch (eB3) {}
+      } else if (j.upstream) {
+        rkCctvListNote('지금은 국가교통정보센터 응답이 지연되고 있습니다 — 잠시 뒤 [다시 찾기]를 눌러 주세요.');
+        try { rkCctvBlank(true, '국가교통정보센터 응답이 지연되고 있습니다', '잠시 뒤 [다시 찾기]를 눌러 주세요 — 연결되면 영상이 바로 나옵니다.'); } catch (eB4) {}
+      } else {
+        rkCctvListNote('이 근처에는 실시간 도로 CCTV가 없습니다 — 다른 지역 이름으로 찾아보세요.');
+        try { rkCctvBlank(true, '이 근처에 실시간 도로 CCTV가 없습니다', '지도를 움직여 [이 지역 CCTV 더 보기]를 누르거나, 지역 이름(예: 매송IC·세류사거리)으로 찾아보세요.'); } catch (eB5) {}
+      }
       rkCctvRender();
+      try { var s2e = document.getElementById('cctv-slot2'); if (s2e) s2e.hidden = true; } catch (eS2e) {}   /* v620 — 빈 화면에 2번 창 검은 상자를 남기지 않는다 */
       return;
     }
     rkCctvListNote(rkCctv.items.length + '곳 · 가까운 순 · 90초마다 자동 재연결');
+    try { rkCctvBlank(false); } catch (eB6) {}
     rkCctvRender();
     var want = rkCctv.sel;
     var same = want ? rkCctvFind(want.name) : null;
@@ -74188,6 +74476,12 @@ function rkCctvRender() {
       '<span class="cctv-row-go" aria-hidden="true">' + (on ? '재생 중' : '보기') + '</span></button>');
   }
   box.innerHTML = out.join('');
+  if (!out.length) {
+    /* v620 — 목록이 비었을 때 빈 칸 대신 이유와 [다시 찾기] */
+    box.innerHTML = '<div class="cctv-row-empty"><b>지금은 보여 드릴 CCTV 목록이 없습니다</b>'
+      + '<span id="cctv-list-why">위 지도에서 지역을 옮기거나 [다시 찾기]를 눌러 주세요.</span>'
+      + '<button type="button" onclick="return rkCctvAgain()"><svg class="rk-ico" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>다시 찾기</button></div>';
+  }
   try { rkCmapPaint(); } catch (eMap) {}   /* v577 — 지도 카메라 핀도 목록과 같은 순서·같은 강조 */
   try { if (!box.__rkSecond) { box.__rkSecond = 1; box.addEventListener('scroll', rkCctvListMarkSoon, { passive: true }); } rkCctvListMarkSoon(); } catch (eSec2) {}
 }
@@ -74571,8 +74865,8 @@ var RK_CMAP_TILES = {
   terrain: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png'
 };
 var rkCmap = {
-  map: null, base: null, ref: null, ref2: null, traffic: null, pins: null, here: null,
-  layer: 'normal', loading: 0, wait: [], fold: false, timer: 0, ptKey: '', fitKey: ''
+  map: null, base: null, ref: null, ref2: null, traffic: null, pins: null, here: null, ring: null,
+  layer: 'normal', loading: 0, wait: [], fold: false, timer: 0, ptKey: '', fitKey: '', ringKm: 15
 };
 var RK_CMAP_PIN_CAM = '<svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false" style="display:block"><use href="#i-cctv"/></svg>';
 var RK_CMAP_PIN_CAM_BIG = '<svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:block"><use href="#i-cctv"/></svg>';
@@ -74739,7 +75033,8 @@ function rkCmapPaint() {
       zIndexOffset: on ? 1200 : 0,
       icon: L.divIcon({
         className: 'cctv-pinwrap',
-        html: '<i class="cctv-pin' + (on ? ' now' : '') + '">' + (on ? RK_CMAP_PIN_CAM_BIG : RK_CMAP_PIN_CAM) + '</i>',
+        html: '<i class="cctv-pin' + (on ? ' now' : '') + '">' + (on ? RK_CMAP_PIN_CAM_BIG : RK_CMAP_PIN_CAM)
+          + '<em class="pin-rk"><img src="assets/rekki-mascot.png?v=618" alt="" width="28" height="28" decoding="async"></em></i>',
         iconSize: [size, size], iconAnchor: [anc, anc]
       })
     });
@@ -74778,6 +75073,37 @@ function rkCmapPaint() {
       })
     }).addTo(m);
   }
+  /* ══ v620 (사장님 지시) — 내 위치 기준 탐색 반경 원 + 그 위 반경 이름표
+     · 가운데(내 위치)에서 번지는 옅은 채움 + 바깥 테두리 두 겹(동심원)으로 ‘탐색 범위’를 보여 준다
+     · 반경은 실제 목록을 불러온 값(rkCmap.ringKm, 기본 15km)을 그대로 쓴다 */
+  try {
+    if (rkCmap.ring) { try { m.removeLayer(rkCmap.ring); } catch (eR0) {} rkCmap.ring = null; }
+    if (h.lat != null && isFinite(h.lat) && !rkCmap.fold) {
+      var kmR = Number(rkCmap.ringKm) || 15;
+      rkCmap.ring = L.layerGroup().addTo(m);
+      L.circle([h.lat, h.lng], {
+        radius: kmR * 1000, color: '#0284c7', weight: 2, opacity: .8,
+        dashArray: '7 7', fillColor: '#38bdf8', fillOpacity: .055, interactive: false
+      }).addTo(rkCmap.ring);
+      L.circle([h.lat, h.lng], {
+        radius: kmR * 500, color: '#38bdf8', weight: 1.2, opacity: .45,
+        dashArray: '3 8', fillColor: '#38bdf8', fillOpacity: .03, interactive: false
+      }).addTo(rkCmap.ring);
+      L.marker([h.lat + (kmR / 111.32), h.lng], {
+        keyboard: false, interactive: false, zIndexOffset: -100,
+        icon: L.divIcon({ className: 'cctv-ringlab', html: '<span>탐색 반경 ' + kmR + 'km</span>', iconSize: [1, 1], iconAnchor: [0, 0] })
+      }).addTo(rkCmap.ring);
+    }
+  } catch (eRing) {}
+  try {
+    var nCam = 0;
+    for (var ci = 0; ci < items.length; ci++) {
+      if (isFinite(Number(items[ci].lat)) && isFinite(Number(items[ci].lng))) nCam++;
+    }
+    var eCam = document.getElementById('cctv-cam-n'); if (eCam) eCam.textContent = String(nCam);
+    var eKm = document.getElementById('cctv-ring-km'); if (eKm) eKm.textContent = String(Number(rkCmap.ringKm) || 15);
+    var eKm2 = document.getElementById('cctv-key-ring'); if (eKm2) eKm2.textContent = String(Number(rkCmap.ringKm) || 15);
+  } catch (eCnt) {}
   rkCmapFit(false);
 }
 function rkCmapPinTap(i) {
@@ -74806,9 +75132,18 @@ function rkCmapFit(force) {
   /* v579 — [이 지역 CCTV 더 보기]로 불러온 직후에는 보던 화면을 그대로 둔다 */
   if (rkCmap.noFit) { rkCmap.noFit = 0; return; }
   try {
-    if (pts.length > 1) m.fitBounds(pts, { padding: [26, 26], maxZoom: 14 });
+    /* v620 — 반경 원까지 같이 담아 ‘내 위치 → 반경 → 카메라’가 한 화면에 들어오게 맞춘다 */
+    if (h.lat != null && isFinite(h.lat)) {
+      var kmF = Number(rkCmap.ringKm) || 15;
+      var dLa = kmF / 111.32, cosF = Math.cos(h.lat * Math.PI / 180);
+      if (!isFinite(cosF) || Math.abs(cosF) < 0.05) cosF = 0.05;
+      var dLn = kmF / (111.32 * cosF);
+      pts.push([h.lat, h.lng]);
+      pts.push([h.lat - dLa, h.lng]); pts.push([h.lat + dLa, h.lng]);
+      pts.push([h.lat, h.lng - dLn]); pts.push([h.lat, h.lng + dLn]);
+    }
+    if (pts.length > 1) m.fitBounds(pts, { padding: [16, 16], maxZoom: 13.5 });
     else if (pts.length === 1) m.setView(pts[0], 14);
-    else if (h.lat != null && isFinite(h.lat)) m.setView([h.lat, h.lng], 13);
   } catch (e0) {}
   try { m.invalidateSize(); } catch (e1) {}
 }
@@ -84911,6 +85246,7 @@ function rkCctvLoadMore() {
     }
     rkCmapMore.cx = la; rkCmapMore.cy = ln; rkCmapMore.z = m.getZoom();
     rkCctv.items = items;
+    try { rkCmap.ringKm = km; } catch (eRK1) {}   /* v620 — 불러온 반경을 지도 원에 그대로 반영 */
     rkCmap.noFit = 1;                      /* 보던 화면 그대로 — 불러온 핀만 새로 찍는다 */
     try { rkCctvRender(); } catch (e1) {}
     try { rkCmapPaint(); } catch (e2) {}

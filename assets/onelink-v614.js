@@ -202,13 +202,13 @@
       + '  </section>'
       + '  <section class="du-mapwrap">'
       + '    <div class="du-layers">'
-      + '      <button type="button" class="on" data-l="all" onclick="rkDuoLayer(\'all\')">전체</button>'
-      + '      <button type="button" class="on" data-l="who" onclick="rkDuoLayer(\'who\')">기사·고객</button>'
-      + '      <button type="button" class="on" data-l="cctv" onclick="rkDuoLayer(\'cctv\')">CCTV</button>'
-      + '      <button type="button" class="on" data-l="area" onclick="rkDuoLayer(\'area\')">구역 경계</button>'
-      + '      <button type="button" class="here" id="du-here" onclick="rkDuoHere()">내 위치로</button>'
+      + '      <button type="button" class="on" data-l="all" onclick="rkDuoLayer(\'all\')">' + rkIcoHtml(BI.all, 'xs') + '전체</button>'
+      + '      <button type="button" class="on" data-l="who" onclick="rkDuoLayer(\'who\')">' + rkIcoHtml(BI.who, 'xs') + '기사·고객</button>'
+      + '      <button type="button" class="on" data-l="cctv" onclick="rkDuoLayer(\'cctv\')">' + rkIcoHtml(BI.cctv, 'xs') + 'CCTV</button>'
+      + '      <button type="button" class="on" data-l="area" onclick="rkDuoLayer(\'area\')">' + rkIcoHtml(BI.area, 'xs') + '구역 경계</button>'
+      + '      <button type="button" class="here" id="du-here" onclick="rkDuoHere()">' + rkIcoHtml(BI.here, 'xs') + '내 위치로</button>'
       + '      <button type="button" onclick="rkDuoMic()" id="du-mic" aria-label="레키 말하기 — 누르면 듣기 시작">' + rkMicIcon(false) + '<span class="dumic-lb">레키 말하기</span></button>'
-      + '      <button type="button" onclick="rkDuoNavi()" id="du-navi">🧭 내비</button>'
+      + '      <button type="button" onclick="rkDuoNavi()" id="du-navi">' + rkIcoHtml(BI.navi, 'xs') + '내비</button>'
       + '    </div>'
       + '    <div class="du-map" id="du-map"></div>'
       + '    <div class="du-region" id="du-region" hidden></div>'
@@ -217,9 +217,25 @@
       + '</div>';
   }
 
-  /* ── v615 — [레키 말하기]·[레키] 버튼 아이콘: 공식 레키 얼굴 + 마이크 배지 ────────
-     사장님 지시("레키아이콘적용", "레키마이크"): 일반 마이크 그림 대신 레키 얼굴을 쓰고,
-     작은 마이크 배지를 겹쳐 '말로 묻는 버튼'임을 한눈에 알게 한다. */
+  /* ── v620 (사장님 지시 2026-12-16) — 지도 위 아이콘 모두 레키로 통일 ───────────
+     · 지도 필터 칩·[내 위치로]·[내비]는 레키 얼굴 + 작은 기능 배지
+     · 카메라·기사·고객 핀은 원래 그림을 남기고 오른쪽 아래 레키 배지로 ‘레키 지도’임을 밝힌다 */
+  function rkBadge() {
+    return '<em class="pin-rk"><img src="assets/rekki-mascot.png?v=618" alt="" width="28" height="28" decoding="async"></em>';
+  }
+  window.rkDuoBadge = rkBadge;
+  var BI = {
+    all: '<rect x="3" y="3" width="7.6" height="7.6" rx="1.7"/><rect x="13.4" y="3" width="7.6" height="7.6" rx="1.7"/><rect x="3" y="13.4" width="7.6" height="7.6" rx="1.7"/><rect x="13.4" y="13.4" width="7.6" height="7.6" rx="1.7"/>',
+    who: '<circle cx="9" cy="8" r="3.2"/><path d="M3.4 20c0-3.1 2.5-5.2 5.6-5.2S14.6 16.9 14.6 20"/><circle cx="17.2" cy="9.2" r="2.6"/><path d="M15 14.6c2.9-.5 5.6 1.4 5.6 4.6"/>',
+    cctv: '<path d="M3 8.5h11.5a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H3z"/><path d="M16.5 11.2 21 8.6v8.8l-4.5-2.6z"/>',
+    area: '<path d="M4 8c4-4 12-4 16 0" stroke-dasharray="3 3"/><path d="M4 16c4 4 12 4 16 0" stroke-dasharray="3 3"/>',
+    here: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+    navi: '<path d="M4 20 20 4l-5.5 16-3.4-6.6z"/>'
+  };
+  function rkIcoHtml(badge, cls) {
+    return '<span class="rkbtn-rk ' + (cls || '') + '"><img src="assets/rekki-mascot.png?v=618" alt="" width="24" height="24" decoding="async">'
+      + '<i class="rkbtn-bb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + badge + '</svg></i></span>';
+  }
   function rkMicIcon(on) {
     return '<span class="rkmic' + (on ? ' on' : '') + '" aria-hidden="true">'
       + '<img src="assets/rekki-mascot.png?v=615" alt="" width="30" height="30" decoding="async">'
@@ -447,9 +463,9 @@
     }
     if (S.me) put('me', S.me.lat, S.me.lng, 'me', '<img src="assets/rekki-3d-pin.png?v=615" alt="">', S.layers.who, '내 위치 ' + (S.meName || ''));
     var d = S.data || {};
-    if (d.lat != null) put('cus', d.lat, d.lng, 'cus', '🆘', S.layers.who, '고객 ' + (d.name || ''));
+    if (d.lat != null) put('cus', d.lat, d.lng, 'cus', '🆘' + rkBadge(), S.layers.who, '고객 ' + (d.name || ''));
     if (d.driver_lat != null) {
-      var mk = put('drv', d.driver_lat, d.driver_lng, 'drv', '🚛', S.layers.who, '기사 ' + (d.driver && d.driver.name ? d.driver.name : ''));
+      var mk = put('drv', d.driver_lat, d.driver_lng, 'drv', '🚛' + rkBadge(), S.layers.who, '기사 ' + (d.driver && d.driver.name ? d.driver.name : ''));
       try {
         if (m.pathline) S.map.removeLayer(m.pathline);
         var to = (d.lat != null) ? [d.lat, d.lng] : (S.me ? [S.me.lat, S.me.lng] : null);
@@ -462,7 +478,7 @@
         var c = S.cams[idx];
         if (!c || !isFinite(c.lat) || !isFinite(c.lng)) return;
         var key = 'cam' + idx;
-        var mk = put(key, c.lat, c.lng, 'cam', '📹', S.layers.cctv, c.name || 'CCTV', idx === S.camIdx ? 'on' : '');
+        var mk = put(key, c.lat, c.lng, 'cam', '📹' + rkBadge(), S.layers.cctv, c.name || 'CCTV', idx === S.camIdx ? 'on' : '');
         if (mk) mk.off('click').on('click', function () { S.camIdx = idx; duoCams(); duoMarkers(); });
       })(i);
     }
@@ -1480,28 +1496,109 @@
       wave.innerHTML = h;
     }
     var ans = $('vs-ans'), heard = $('vs-heard');
-    function mirror() {
+    /* ══ v620 — 대화 기록 모델 ══════════════════════════════════════════════
+       이전에는 자막칸(#vs-ans)을 그대로 베껴 그려서
+         ① 대기 문구의 타자 커서 '|' 가 「레키 |」 말풍선으로 찍히고
+         ② 글로 보낸 내 말이 곧바로 지워지고(자막 재렌더가 덮어씀)
+         ③ 새 말이 와도 이전 말이 남지 않았다.
+       이제는 대화를 한 곳(msgs)에 쌓고, 그 목록만 다시 그린다. */
+    var msgs = [];            /* 확정된 말풍선 {who:'me'|'ai', tx} */
+    var lastHeard = '';       /* 듣고 있는 내 말(확정 전) */
+    var curAns = '';          /* 지금 레키 답변(한 글자씩 자라는 중) */
+    function cleanTx(t) {
+      return String(t == null ? '' : t)
+        .replace(/\u200b/g, '')
+        .replace(/\s*\|\s*$/, '')          /* 타자 커서(|) 제거 */
+        .replace(/^\s+|\s+$/g, '');
+    }
+    function ansText() {
+      if (!ans) return '';
+      /* 머리줄·대기 문구(li.ph, 타자 커서)는 답변이 아니다 */
+      var lis = ans.querySelectorAll('li:not(.vs-ans-head):not(.ph)');
+      var parts = [];
+      for (var k = 0; k < lis.length; k++) {
+        var t = cleanTx(lis[k].textContent || '');
+        if (t) parts.push(t);
+      }
+      return parts.join('\n');
+    }
+    /* 지난 답변은 기록에 남기고 새 답변을 받는다 — 같은 답변이 글자마다 쌓이지 않게 */
+    function flushAns() {
+      if (!curAns) return;
+      msgs.push({ who: 'ai', tx: curAns });
+      curAns = '';
+    }
+    function sigOf(list) {
+      var s = '';
+      for (var i = 0; i < list.length; i++) s += list[i].who + ':' + list[i].tx + '\u0001';
+      return s;
+    }
+    function paint() {
       var body = $('vt-body');
       if (!body) return;
-      var out = '';
-      var htx = heard && !heard.hidden ? String((($('vs-heard-tx') || {}).textContent) || '').trim() : '';
-      if (htx) out += '<div class="vt-bub me"><span class="vt-who">나</span>' + esc(htx) + '</div>';
-      var lis = ans ? ans.querySelectorAll('li:not(.vs-ans-head)') : [];
-      var sig = '';
-      for (var k = 0; k < lis.length; k++) {
-        var t = String(lis[k].textContent || '').trim();
-        if (!t) continue;
-        sig += t + '|';
-        out += '<div class="vt-bub ai"><span class="vt-who">레키</span>' + esc(t) + '</div>';
-      }
-      if (!out) out = '<div class="vt-bub ai"><span class="vt-who">레키</span>말씀하시면 바로 대답해 드려요.</div>';
+      var out = msgs.slice(0);
+      if (lastHeard) out.push({ who: 'me', tx: lastHeard });
+      if (curAns) out.push({ who: 'ai', tx: curAns });
+      if (!out.length) out.push({ who: 'ai', tx: '말씀하시면 바로 대답해 드려요.' });
+      var sig = sigOf(out);
       if (body._sig === sig) return;
+      /* 읽는 중이었으면(아래쪽에 있었으면) 새 말이 와도 맨 아래로 따라간다 */
+      var near = (body.scrollHeight - body.scrollTop - body.clientHeight) < 72;
+      var prev = body._list || [];
       body._sig = sig;
-      body.innerHTML = out;
-      body.scrollTop = body.scrollHeight;
+      body._list = out.slice(0);
+      var nodes = body.querySelectorAll('.vt-bub');
+      /* 답변이 한 글자씩 자라는 중이면 마지막 말풍선 글자만 바꿔 끼운다(전체를 다시 그리지 않는다) */
+      if (prev.length && prev.length === out.length && nodes.length === out.length
+          && sigOf(prev.slice(0, -1)) === sigOf(out.slice(0, -1))) {
+        var lastB = nodes[nodes.length - 1];
+        var lastTx = lastB.querySelector('.vt-tx');
+        if (lastTx) lastTx.textContent = out[out.length - 1].tx;
+      } else {
+        var html = '';
+        for (var j = 0; j < out.length; j++) {
+          html += '<div class="vt-bub ' + (out[j].who === 'me' ? 'me' : 'ai') + '"><span class="vt-who">'
+            + (out[j].who === 'me' ? '나' : '레키') + '</span><span class="vt-tx">' + esc(out[j].tx) + '</span></div>';
+        }
+        body.innerHTML = html;
+        near = true;
+      }
+      if (near) { try { body.scrollTop = body.scrollHeight; } catch (eSC) {} }
     }
+    function syncHeard() {
+      /* 듣는 중인 말은 '살아 있는 말풍선' 하나로만 둔다 — 말이 자라날 때마다 기록에 쌓지 않는다.
+         (음성 인식은 "한 → 한국 → 한국도로" 처럼 자라므로 그때마다 쌓으면 말풍선이 수십 개가 된다) */
+      var now = (heard && !heard.hidden) ? cleanTx((($('vs-heard-tx') || {}).textContent) || '') : '';
+      if (now === lastHeard) return;
+      lastHeard = now;
+      paint();
+    }
+    function syncAns() {
+      var t = ansText();
+      if (t === curAns) return;
+      if (!t) { flushAns(); paint(); return; }   /* 카드가 비면 지난 답변은 기록으로 */
+      if (!curAns) {
+        /* 새 답변 시작 — 듣고 있던 내 말과 지난 답변을 확정하고 새 답변을 받는다 */
+        if (lastHeard) { msgs.push({ who: 'me', tx: lastHeard }); lastHeard = ''; }
+        flushAns();
+      } else if (t.indexOf(curAns) !== 0) {
+        flushAns();                             /* 앞 답변과 이어지지 않는 새 답변 */
+      }
+      curAns = t;
+      paint();
+    }
+    function mirror() { syncHeard(); syncAns(); }
     if (ans) { try { new MutationObserver(mirror).observe(ans, { childList: true, subtree: true, characterData: true }); } catch (e) {} }
     if (heard) { try { new MutationObserver(mirror).observe(heard, { childList: true, subtree: true, characterData: true, attributes: true }); } catch (e) {} }
+    /* 글로 보낸 말은 따로 남긴다(자막 재렌더에 지워지지 않게) */
+    window.rkVtPushMe = function (t) {
+      t = cleanTx(t);
+      if (!t) return;
+      if (lastHeard === t) lastHeard = '';
+      flushAns();
+      msgs.push({ who: 'me', tx: t });
+      paint();
+    };
     function paintState() {
       var st = box.getAttribute('data-st') || 'idle';
       var w = $('vt-wave');
@@ -1534,10 +1631,14 @@
     var v = i ? String(i.value || '').trim() : '';
     if (!v) return false;
     if (i) i.value = '';
-    var body = $('vt-body');
-    if (body) {
-      body.insertAdjacentHTML('beforeend', '<div class="vt-bub me"><span class="vt-who">나</span>' + esc(v) + '</div>');
-      body.scrollTop = body.scrollHeight;
+    /* v620 — 내 말은 대화 기록에 남기고(자막 재렌더에 지워지지 않게) 목록만 다시 그린다 */
+    if (typeof window.rkVtPushMe === 'function') { try { window.rkVtPushMe(v); } catch (eM) {} }
+    else {
+      var body = $('vt-body');
+      if (body) {
+        body.insertAdjacentHTML('beforeend', '<div class="vt-bub me"><span class="vt-who">나</span>' + esc(v) + '</div>');
+        body.scrollTop = body.scrollHeight;
+      }
     }
     if (typeof window.respond === 'function') { try { window.respond(v); } catch (e) {} }
     else if (typeof window.rkAiAsk === 'function') { try { window.rkAiAsk(v); } catch (e2) {} }
