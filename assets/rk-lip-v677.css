@@ -56,14 +56,14 @@ body.vs-open #rk-nudge.on { display: none !important; opacity: 0 !important; vis
 
 /* 볼 홍조 — 선명한 분홍·빨강 */
 .rk-face-fx .rk-blush {
-  position: absolute; z-index: 31; width: 14.6%; height: 9.8%;
+  position: absolute; z-index: 31; width: 16%; height: 11%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 72, 102, .92) 0%, rgba(255, 100, 124, .62) 48%, rgba(255, 120, 140, 0) 100%);
   opacity: 0; transform: scale(.65); transition: opacity .22s ease, transform .28s ease;
   filter: blur(.5px);
 }
-.rk-face-fx .rk-blush.l { left: 28.2%; top: 62.4%; }
-.rk-face-fx .rk-blush.r { left: 53.2%; top: 60.6%; }
+.rk-face-fx .rk-blush.l { left: 27.4%; top: 58.8%; }
+.rk-face-fx .rk-blush.r { left: 52.4%; top: 57.8%; }
 .rk-face-fx.blush .rk-blush,
 .rk-face-fx.heat .rk-blush { opacity: 1; transform: scale(1); animation: rkBlushPulse 1.4s ease-in-out infinite; }
 @keyframes rkBlushPulse { 0%, 100% { opacity: .84; transform: scale(1); } 50% { opacity: 1; transform: scale(1.1); } }
@@ -128,8 +128,8 @@ body.vs-open #rk-nudge.on { display: none !important; opacity: 0 !important; vis
   box-shadow: 0 1px 2px rgba(2, 20, 56, .4);
   opacity: 0; transition: opacity .16s ease, transform .2s ease;
 }
-.rk-face-fx .rk-brow.l { left: 30.6%; top: 15.4%; transform: rotate(22deg) translateY(-2.4%); }
-.rk-face-fx .rk-brow.r { left: 49.4%; top: 14.8%; transform: rotate(-22deg) translateY(-2.4%); }
+.rk-face-fx .rk-brow.l { left: 33.2%; top: 17.6%; transform: rotate(20deg) translateY(-2%); }
+.rk-face-fx .rk-brow.r { left: 47.4%; top: 17.2%; transform: rotate(-20deg) translateY(-2%); }
 .rk-face-fx.frown .rk-brow { opacity: 1; transform: rotate(22deg) translateY(0); }
 .rk-face-fx.frown .rk-brow.r { transform: rotate(-22deg) translateY(0); }
 
@@ -168,8 +168,8 @@ body.vs-open #rk-nudge.on { display: none !important; opacity: 0 !important; vis
 }
 /* 눈썹은 위로 치켜올려 어이없다는 느낌 */
 .rk-face-fx.dumb .rk-brow { opacity: 1; }
-.rk-face-fx.dumb .rk-brow.l { transform: rotate(-9deg) translateY(-6%); }
-.rk-face-fx.dumb .rk-brow.r { transform: rotate(9deg) translateY(-8%); }
+.rk-face-fx.dumb .rk-brow.l { transform: rotate(-8deg) translateY(-38%); }
+.rk-face-fx.dumb .rk-brow.r { transform: rotate(8deg) translateY(-40%); }
 /* 살짝 벌어진 황당한 입 — 말할 때는 립싱크 입이 이 위에 크게 그려진다 */
 .rk-face-fx .rk-dumbm {
   position: absolute; left: 35.8%; top: 70.8%; width: 7.6%; height: 6.2%; z-index: 39;
