@@ -4015,11 +4015,13 @@ function rkLocKmText(km) {
 }
 function rkLocEtaMin(km) { return Math.max(1, Math.round(km / 0.55)); }
 var RK_LOC_MINI_DEF = { lat: 37.3345, lng: 126.8636 };
-var rkLocMiniSt = { lat: null, lng: null, label: '', asking: false };
+var rkLocMiniSt = { lat: null, lng: null, label: '', asking: false, centered: false };
 function rkLocMiniMsg(t) {
+  var m = rkLocEl('rkl-mini-msg');
+  if (m) m.textContent = t;
   ['c', 'd'].forEach(function (k) {
-    var m = rkLocEl('rkl-mini-' + k + '-msg');
-    if (m) m.textContent = t;
+    var m2 = rkLocEl('rkl-mini-' + k + '-msg');
+    if (m2) m2.textContent = t;
   });
 }
 function rkLocMiniBar(t, btn) {
@@ -4028,29 +4030,35 @@ function rkLocMiniBar(t, btn) {
   var b = rkLocEl('rkl-geo-b');
   if (b && btn) b.textContent = btn;
 }
+/* v675 — 공통 실시간 지도 1개(#rkl-map-s)에 내 위치 핀을 그린다(끌기·핀치 가능) */
 function rkLocMiniPaint() {
   var has = (rkLocMiniSt.lat != null && isFinite(rkLocMiniSt.lat) && isFinite(rkLocMiniSt.lng));
   var la = has ? rkLocMiniSt.lat : RK_LOC_MINI_DEF.lat;
   var lo = has ? rkLocMiniSt.lng : RK_LOC_MINI_DEF.lng;
-  ['c', 'd'].forEach(function (k) {
-    var box = rkLocEl('rkl-mini-' + k);
-    if (!box) return;
+  var box = rkLocEl('rkl-map-s');
+  if (box) {
     var pin = box.querySelector('.lb-pin');
-    if (pin) pin.hidden = !has;
     var dot = box.querySelector('.lb-dot');
-    if (has && !dot) {
-      dot = document.createElement('span');
-      dot.className = 'lb-dot';
-      box.appendChild(dot);
-    }
+    if (has && !dot) { dot = document.createElement('span'); dot.className = 'lb-dot'; box.appendChild(dot); }
+    if (pin) pin.hidden = !has;
     if (dot) dot.hidden = !has;
     try {
-      rkMvSet('rkl-mini-' + k, la, lo, 15);
-      var v = rkMvOf('rkl-mini-' + k);
-      v.draw = null; v.user = false;
-      if (box.clientWidth > 40) rkMvDraw('rkl-mini-' + k);
+      var v = rkMvOf('rkl-map-s');
+      if (has && !rkLocMiniSt.centered) { rkLocMiniSt.centered = true; v.user = false; }
+      if (!has) rkLocMiniSt.centered = false;
+      if (v.lat == null || (has && !v.user)) rkMvSet('rkl-map-s', la, lo, v.lat == null ? 15 : (v.z || 15));
+      v.draw = function (b2, w2, h2, z2) {
+        var p2 = b2.querySelector('.lb-pin'), d2 = b2.querySelector('.lb-dot');
+        if (rkLocMiniSt.lat == null) return;
+        var xy = rkMvXY('rkl-map-s', w2, h2, z2, rkLocMiniSt.lat, rkLocMiniSt.lng);
+        if (!xy) return;
+        if (p2) { p2.style.left = xy.x.toFixed(0) + 'px'; p2.style.top = xy.y.toFixed(0) + 'px'; p2.style.margin = '-30px 0 0 -16px'; }
+        if (d2) { d2.style.left = xy.x.toFixed(0) + 'px'; d2.style.top = xy.y.toFixed(0) + 'px'; d2.style.margin = '-6px 0 0 -6px'; }
+      };
+      rkMvBind('rkl-map-s');
+      if (box.clientWidth > 40) rkMvDraw('rkl-map-s', true);
     } catch (eM) {}
-  });
+  }
   if (has) {
     var coord = rkLocMiniSt.lat.toFixed(4) + ', ' + rkLocMiniSt.lng.toFixed(4);
     var short = rkLocMiniSt.label ? (rkLocMiniSt.label + ' · ' + coord) : coord;
@@ -4060,6 +4068,18 @@ function rkLocMiniPaint() {
     rkLocMiniMsg(rkLocMiniSt.asking ? '내 위치를 불러오는 중…' : '위치 권한을 허용하면 내 위치가 표시됩니다');
     rkLocMiniBar(rkLocMiniSt.asking ? '내 위치를 불러오는 중…' : '현재 위치를 아직 몰라요 · 기본 지도', '내 위치 불러오기');
   }
+}
+function rkLocAddrDedupe(s) {
+  var out = [], seen = {};
+  String(s == null ? '' : s).split(/\s+/).forEach(function (t) {
+    t = String(t || '').trim();
+    if (!t) return;
+    var k = t.replace(/[0-9]+$/,'');
+    if (seen[t] || (k && seen[k])) return;
+    seen[t] = 1; if (k) seen[k] = 1;
+    out.push(t);
+  });
+  return out.join(' ').trim();
 }
 function rkLocMiniRev() {
   if (rkLocMiniSt.lat == null) return;
@@ -4072,7 +4092,7 @@ function rkLocMiniRev() {
       var parts = [a.city || a.province || a.state || a.county || '',
                    a.borough || a.city_district || a.district || '',
                    a.suburb || a.quarter || a.neighbourhood || a.village || a.town || a.road || ''];
-      var lb = parts.filter(function (x) { return !!x; }).join(' ').trim();
+      var lb = rkLocAddrDedupe(parts.filter(function (x) { return !!x; }).join(' '));
       if (!lb) return;
       rkLocMiniSt.label = lb;
       rkLocMiniPaint();
@@ -4111,7 +4131,7 @@ try {
     var rkLocMiniRo = new ResizeObserver(function () {
       try { if (document.getElementById('rkl-sheet') && !document.getElementById('rkl-sheet').hidden) rkLocMiniPaint(); } catch (eR1) {}
     });
-    ['rkl-mini-c', 'rkl-mini-d'].forEach(function (id) {
+    ['rkl-map-s', 'rkl-mini-c', 'rkl-mini-d'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) { try { rkLocMiniRo.observe(el); } catch (eR2) {} }
     });
@@ -4122,6 +4142,7 @@ function openLocTrack(voice, role) {
   if (!sheet) return false;
   try { rkCloseOtherSheets('rkl'); } catch (e) {}
   sheet.hidden = false;
+  try { sheet.removeAttribute('data-rkl-full'); } catch (eF0) {}
   try { if (typeof rkHistPushOpen === 'function') rkHistPushOpen('rkl-sheet'); } catch (eH) {}
   try { document.body.classList.add('rkl-open'); } catch (e2) {}
   var r = role || rkLocSt.role || '';
@@ -4147,6 +4168,7 @@ function rkLocPick(role, quiet) {
   var ch = rkLocEl('rkl-choose'), pc = rkLocEl('rkl-pane-cust'), pd = rkLocEl('rkl-pane-driver');
   if (!ch || !pc || !pd) return false;
   var r = (role === 'cust' || role === 'driver') ? role : '';
+  try { var _sh0 = rkLocEl('rkl-sheet'); if (_sh0) _sh0.removeAttribute('data-rkl-full'); } catch (eF1) {}
   ch.hidden = !!r;
   pc.hidden = r !== 'cust';
   pd.hidden = r !== 'driver';
@@ -4191,6 +4213,7 @@ function rkLocClose() {
   if (de) de.hidden = true;
   rkLocSt.role = '';
   rkLocSt.peer = null;
+  try { var _sh1 = rkLocEl('rkl-sheet'); if (_sh1) _sh1.removeAttribute('data-rkl-full'); } catch (eF2) {}
   rkLocHide();
 }
 function rkLocGeoStart() {
@@ -4399,7 +4422,7 @@ function rkLocPaint() {
 }
 var RK_Z_FLOOR = 9, RK_Z_MIN = 11, RK_Z_MAX = 19;
 var RK_MV = {};
-var RK_MV_CHIP = { 'rkn-map': 'rkn-zchip', 'rkl-map-c': 'rkl-zchip-c', 'rkl-map-d': 'rkl-zchip-d' };
+var RK_MV_CHIP = { 'rkn-map': 'rkn-zchip', 'rkl-map-c': 'rkl-zchip-c', 'rkl-map-d': 'rkl-zchip-d', 'rkl-map-s': 'rkl-zchip-s' };
 function rkMapPx(lat, lng, z) {
   var s = 256 * Math.pow(2, z);
   var x = (lng + 180) / 360 * s;
