@@ -232,19 +232,20 @@
   }
   function musicUIHtml() {
     var th = '', i;
-    for (i = 0; i < THEMES.length; i++) th += '<button type="button" class="rkt-chip" data-rkt-theme="' + esc(THEMES[i].id) + '">' + esc(THEMES[i].t) + '</button>';
+    for (i = 0; i < THEMES.length; i++) th += '<button type="button" class="rkm-chip" data-rkt-theme="' + esc(THEMES[i].id) + '">' + esc(THEMES[i].t) + '</button>';
     var st = '';
-    for (i = 0; i < ST_PICK.length; i++) st += '<button type="button" class="rkt-chip gray" data-rkt-st="' + esc(ST_PICK[i][0]) + '">' + esc(ST_PICK[i][1]) + '</button>';
-    return '<div class="vt-pad rkt-pad">'
-      + '<div class="rkt-now"><b data-rkt="ttl">라디오 · 음악</b><span data-rkt="sub">테마를 누르거나 말로 불러 주세요</span></div>'
-      + '<div class="rkt-row">'
-      + '<button type="button" class="rkt-btn" data-rkt-act="toggle" data-rkt="tg">재생</button>'
-      + '<button type="button" class="rkt-btn gray" data-rkt-act="stop">정지</button>'
-      + '<button type="button" class="rkt-btn gray" data-rkt-act="vup" aria-label="음량 키우기">+</button>'
-      + '<button type="button" class="rkt-btn gray" data-rkt-act="vdn" aria-label="음량 줄이기">−</button>'
+    for (i = 0; i < ST_PICK.length; i++) st += '<button type="button" class="rkm-chip gray" data-rkt-st="' + esc(ST_PICK[i][0]) + '">' + esc(ST_PICK[i][1]) + '</button>';
+    return '<div class="vt-pad rkm-pad">'
+      + '<div class="rkm-now"><b data-rkt="ttl">라디오 · 음악</b><span data-rkt="sub">테마를 누르거나 말로 불러 주세요</span></div>'
+      + '<div class="rkm-row">'
+      + '<button type="button" class="rkm-btn" data-rkt-act="toggle" data-rkt="tg">재생</button>'
+      + '<button type="button" class="rkm-btn gray" data-rkt-act="stop">정지</button>'
+      + '<button type="button" class="rkm-btn gray" data-rkt-act="vup" aria-label="음량 키우기">+</button>'
+      + '<button type="button" class="rkm-btn gray" data-rkt-act="vdn" aria-label="음량 줄이기">−</button>'
       + '</div>'
-      + '<div class="rkt-list" data-rkt="themes">' + th + '</div>'
-      + '<div class="rkt-list" data-rkt="stations">' + st + '</div>'
+      + '<div class="rkm-list" data-rkt="themes">' + th + '</div>'
+      + '<div class="rkm-list" data-rkt="stations">' + st + '</div>'
+      + '<p class="rkm-note">라디오는 앱 안에서 바로 나와요. 가수·곡 이름을 말하면 유튜브에서 찾아 틀어 드려요.</p>'
       + '</div>';
   }
   function musicState() {
@@ -267,7 +268,7 @@
   }
   function paintMusicUI() {
     var pane = $('vs-tv-radio'); if (!pane) return false;
-    var root = pane.querySelector('.rkt-pad'); if (!root) return false;
+    var root = pane.querySelector('.rkm-pad'); if (!root) return false;
     var m = musicState(), r = radState();
     var ttl = root.querySelector('[data-rkt="ttl"]'), sub = root.querySelector('[data-rkt="sub"]'), tg = root.querySelector('[data-rkt="tg"]');
     if (ttl) ttl.textContent = m.title;
@@ -292,7 +293,7 @@
     var b = pane.querySelector('.vs-tv-bd');
     if (!b) return false;
     if (b.querySelector('.vs-off')) return false;      /* 닫힌 칸(플레이스홀더)은 건드리지 않는다 */
-    if (!b.querySelector('.rkt-pad')) {
+    if (!b.querySelector('.rkm-pad')) {
       b.innerHTML = musicUIHtml();
       if (!b.__rktBound) {
         b.__rktBound = 1;
@@ -1653,20 +1654,21 @@
     + '.rkl-camfile label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:54px;padding:8px 10px;border-radius:14px;background:linear-gradient(160deg,#38BDF8,#0284C7);color:#fff;font-size:14px;font-weight:800;box-shadow:0 8px 18px rgba(2,132,199,.32);cursor:pointer;text-align:center}'
     + '.rkl-camfile input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}'
     + '.rkl-camfile small{display:block;margin-top:4px;font-size:10.5px;font-weight:700;color:#2B6E9C;text-align:center}'
-    + '.rkt-pad{display:flex;flex-direction:column;gap:4px;padding:4px 5px;min-height:0;flex:1 1 auto}'
-    + '.rkt-now{display:flex;flex-direction:column;gap:1px;padding:3px 6px;border-radius:8px;background:#F0F9FF;border:1px solid #BAE6FD}'
-    + '.rkt-now b{font-size:10.5px;font-weight:900;color:#0C4A6E;line-height:1.2}'
-    + '.rkt-now span{font-size:9px;font-weight:700;color:#0369A1;line-height:1.25}'
-    + '.rkt-row{display:flex;gap:3px}'
-    + '.rkt-btn{flex:1 1 0;min-width:0;font-family:inherit;font-size:10px;font-weight:900;padding:5px 4px;border:0;border-radius:9px;background:linear-gradient(180deg,#38BDF8,#0284C7);color:#fff;cursor:pointer}'
-    + '.rkt-btn.gray{flex:0 0 auto;padding:5px 9px;background:#fff;color:#0C4A6E;border:1px solid #BAE6FD}'
-    + '.rkt-btn:active{transform:scale(.97)}'
-    + '.rkt-list{display:flex;gap:3px;overflow-x:auto;padding-bottom:1px;-webkit-overflow-scrolling:touch;scrollbar-width:none}'
-    + '.rkt-list::-webkit-scrollbar{display:none}'
-    + '.rkt-chip{flex:0 0 auto;font-family:inherit;font-size:9.5px;font-weight:900;padding:4px 8px;border-radius:999px;border:1px solid rgba(2,132,199,.32);background:#fff;color:#0B3A53;white-space:nowrap;cursor:pointer}'
-    + '.rkt-chip.gray{font-weight:800;color:#0369A1}'
-    + '.rkt-chip[data-on="1"]{color:#fff;background-image:linear-gradient(180deg,#0EA5E9,#0369A1);border-color:transparent}'
-    + '.rkt-chip:active{transform:scale(.96)}';
+    + '.rkm-pad{display:flex;flex-direction:column;gap:5px;padding:5px 6px;min-height:0;flex:1 1 auto;overflow:hidden}'
+    + '.rkm-now{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 9px;border-radius:11px;text-align:center;background:radial-gradient(120% 140% at 86% 8%,rgba(56,189,248,.34),rgba(56,189,248,0) 56%),linear-gradient(135deg,#05162A 0%,#0A2745 52%,#0B6CA3 100%);border:1px solid rgba(125,211,252,.28)}'
+    + '.rkm-now b{font-size:13px;font-weight:900;color:#E0F2FE;line-height:1.3;letter-spacing:-.3px;white-space:normal}'
+    + '.rkm-now span{display:block;font-size:9.5px;font-weight:800;color:#7DD3FC;line-height:1.45;white-space:normal;word-break:keep-all}'
+    + '.rkm-row{flex:0 0 auto;display:flex;gap:4px}'
+    + '.rkm-btn{flex:1 1 0;min-width:0;font-family:inherit;font-size:10px;font-weight:900;padding:5px 4px;border:0;border-radius:9px;background:linear-gradient(180deg,#38BDF8,#0284C7);color:#fff;cursor:pointer}'
+    + '.rkm-btn.gray{flex:0 0 auto;padding:5px 9px;background:#fff;color:#0C4A6E;border:1px solid #BAE6FD}'
+    + '.rkm-btn:active{transform:scale(.97)}'
+    + '.rkm-list{flex:0 0 auto;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:3px;overflow-x:auto;overflow-y:hidden;padding-bottom:1px;-webkit-overflow-scrolling:touch;scrollbar-width:none}'
+    + '.rkm-note{flex:0 0 auto;margin:auto 0 0;font-size:9px;font-weight:700;color:#0369A1;line-height:1.4;word-break:keep-all}'
+    + '.rkm-list::-webkit-scrollbar{display:none}'
+    + '.rkm-chip{flex:0 0 auto;font-family:inherit;font-size:9.5px;font-weight:900;padding:4px 8px;border-radius:999px;border:1px solid rgba(2,132,199,.32);background:#fff;color:#0B3A53;white-space:nowrap;cursor:pointer}'
+    + '.rkm-chip.gray{font-weight:800;color:#0369A1}'
+    + '.rkm-chip[data-on="1"]{color:#fff;background-image:linear-gradient(180deg,#0EA5E9,#0369A1);border-color:transparent}'
+    + '.rkm-chip:active{transform:scale(.96)}';
   function addCss() {
     if ($('rkl-room-css')) return;
     var stl = document.createElement('style'); stl.id = 'rkl-room-css'; stl.textContent = CSS;
