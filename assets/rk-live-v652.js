@@ -21,8 +21,8 @@
   'use strict';
 
   var ART_W = 512, ART_H = 380;
-  var BODY = 'assets/rekki-3d-body.png?v=651';     /* 손(앞바퀴)을 떼어 낸 몸 — 팔은 우리가 그린다 */
-  var HAND = 'assets/rekki-hand.png?v=651';        /* 떼어 낸 앞바퀴 손(그림과 같은 재질) */
+  var BODY = 'assets/rekki-3d-body.png?v=652';     /* 손(앞바퀴)을 떼어 낸 몸 — 팔은 우리가 그린다 */
+  var HAND = 'assets/rekki-hand.png?v=652';        /* 떼어 낸 앞바퀴 손(그림과 같은 재질) */
 
   /* ── 관절 치수(그림 원본 512×380 좌표) ──────────────────────────────────
      왼팔 = 화면 앞쪽(가까운) 팔 — 인사·눈닦기·설명을 도맡는다.
@@ -480,12 +480,12 @@
 
     /* 비 — 차체에 물방울이 맺혀 차오르면 강아지처럼 부르르 털어 낸다 */
     if (E.wx === 'rain') {
-      E.wet = Math.min(1, E.wet + dt / 8.5);
+      E.wet = Math.min(1, E.wet + dt / 11);
       if (E.wet >= 1 && now > E.nextShake && (PRIO[g.name] || 0) < 6) {
         if (play('shake', 1300)) {
           burst(now);
           E.wet = 0;
-          E.nextShake = now + 11000 + Math.random() * 6000;
+          E.nextShake = now + 20000 + Math.random() * 12000;
         }
       }
     } else {

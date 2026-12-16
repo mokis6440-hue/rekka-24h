@@ -84,9 +84,15 @@ with sync_playwright() as p:
     # ② 인사(손 흔들기)
     pg.evaluate("()=>window.rkLive.play('wave', 9000)")
     shoot(1800)
-    # ③ 비 — 눈 닦기
-    pg.evaluate("()=>{document.getElementById('rk-vs').setAttribute('data-wx','rain'); window.rkLive.play('wipe',9000);}")
-    shoot(3000)
+    # ③ 비 — 물방울이 맺히고, 부르르 털기 → 눈 닦기
+    pg.evaluate("()=>{document.getElementById('rk-vs').setAttribute('data-wx','rain'); window.rkLive.play('rest',10);}")
+    shoot(2600)
+    pg.evaluate("()=>window.rkLive.shake()")
+    shoot(1400)
+    pg.evaluate("()=>window.rkLive.shake()")
+    shoot(1400)
+    pg.evaluate("()=>window.rkLive.play('wipe',9000)")
+    shoot(2200)
     # ④ 눈 — 목도리 여미기
     pg.evaluate("()=>{document.getElementById('rk-vs').setAttribute('data-wx','snow'); window.rkLive.play('scarf',9000);}")
     shoot(2400)
