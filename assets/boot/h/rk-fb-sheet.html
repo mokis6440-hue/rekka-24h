@@ -20,14 +20,48 @@
           <button type="button" class="fba-go" onclick="fbAutoNow()" aria-label="지금 바로 피드백을 등록합니다"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg> 지금 등록</button>
         </div>
       </div>
-      <p class="cv-hint">예) “내 차 등록에서 차량 사진이 두 장만 보여요. 네 장까지 보고 싶어요.”</p>
+      <!-- v682 — 정지 예시 한 줄 대신 실제 피드백 예시들이 부드럽게 흐르는 자막 -->
+      <div class="fb-mq fb-mq-hint" aria-hidden="true"><div class="fb-mq-track">
+        <span class="fb-mq-i">“내 차 등록에서 차량 사진이 두 장만 보여요. 네 장까지 보고 싶어요.”</span>
+        <span class="fb-mq-i">“출동 접수 문자가 늦게 와요. 알림을 더 크게 해 주세요.”</span>
+        <span class="fb-mq-i">“예상 견인요금이 현장 요금과 달라요. 기준을 알려 주세요.”</span>
+        <span class="fb-mq-i">“글자가 작아서 잘 안 보여요. 조금 크게 해 주세요.”</span>
+        <span class="fb-mq-i">“CCTV 영상이 자주 끊겨요. 다시 연결해 주세요.”</span>
+        <span class="fb-mq-i">“야간 할증이 화면에 안 보여요. 보이게 해 주세요.”</span>
+        <span class="fb-mq-i">“음성으로 말했는데 다른 지역으로 찾아요.”</span>
+        <span class="fb-mq-i">“견적서를 카톡으로 바로 보내고 싶어요.”</span>
+        <span class="fb-mq-i">“내 차 등록에서 차량 사진이 두 장만 보여요. 네 장까지 보고 싶어요.”</span>
+        <span class="fb-mq-i">“출동 접수 문자가 늦게 와요. 알림을 더 크게 해 주세요.”</span>
+        <span class="fb-mq-i">“예상 견인요금이 현장 요금과 달라요. 기준을 알려 주세요.”</span>
+        <span class="fb-mq-i">“글자가 작아서 잘 안 보여요. 조금 크게 해 주세요.”</span>
+        <span class="fb-mq-i">“CCTV 영상이 자주 끊겨요. 다시 연결해 주세요.”</span>
+        <span class="fb-mq-i">“야간 할증이 화면에 안 보여요. 보이게 해 주세요.”</span>
+        <span class="fb-mq-i">“음성으로 말했는데 다른 지역으로 찾아요.”</span>
+        <span class="fb-mq-i">“견적서를 카톡으로 바로 보내고 싶어요.”</span>
+      </div></div>
     </div>
     <label class="rg-f rg-wide" for="fb-text">피드백 내용
-      <textarea id="fb-text" rows="4" maxlength="600" placeholder="예) 차량 사진이 두 장만 보여요. 네 장까지 보고 싶어요."></textarea>
+      <span class="fb-ta-wrap">
+        <textarea id="fb-text" rows="4" maxlength="600" placeholder=" " aria-label="피드백 내용"></textarea>
+        <!-- v682 — 입력칸 안에서도 예시가 부드럽게 흐르고, 글자를 쓰기 시작하면 자연스럽게 비켜난다 -->
+        <span class="fb-ta-ph" aria-hidden="true"><span class="fb-mq-track">
+          <span class="fb-mq-i">예) “차량 사진이 두 장만 보여요. 네 장까지 보고 싶어요.”</span>
+          <span class="fb-mq-i">예) “출동 접수 문자가 조금 늦게 와요.”</span>
+          <span class="fb-mq-i">예) “야간 할증 안내가 화면에 안 보여요.”</span>
+          <span class="fb-mq-i">예) “CCTV 영상이 자주 끊겨요.”</span>
+          <span class="fb-mq-i">예) “음성으로 말했는데 다른 지역으로 찾아요.”</span>
+          <span class="fb-mq-i">예) “견적서를 카톡으로 바로 보내고 싶어요.”</span>
+          <span class="fb-mq-i">예) “차량 사진이 두 장만 보여요. 네 장까지 보고 싶어요.”</span>
+          <span class="fb-mq-i">예) “출동 접수 문자가 조금 늦게 와요.”</span>
+          <span class="fb-mq-i">예) “야간 할증 안내가 화면에 안 보여요.”</span>
+          <span class="fb-mq-i">예) “CCTV 영상이 자주 끊겨요.”</span>
+          <span class="fb-mq-i">예) “음성으로 말했는데 다른 지역으로 찾아요.”</span>
+          <span class="fb-mq-i">예) “견적서를 카톡으로 바로 보내고 싶어요.”</span>
+        </span></span>
+      </span>
     </label>
     <div class="rg-save-row">
       <button type="button" class="rg-save" onclick="rkFbSend()"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg> 피드백 보내기</button>
-      <button type="button" class="rg-clear" onclick="rkFbCopy()"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-clipboard"/></svg> 복사</button>
     </div>
     <span class="rg-state" id="fb-state" aria-live="polite"></span>
     <!-- v606 — 구석의 작은 [관리자 인증] : 열쇠(비밀번호)를 넣으면 관리자모드로 바로 -->
@@ -45,5 +79,4 @@
       <p class="rg-hist-empty" id="fb-hist-empty">아직 보낸 피드백이 없습니다. 위에 적고 <svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg> 피드백 보내기를 누르면 이 폰에 기록이 남습니다.</p>
     </div>
     <p class="rg-tip">보내기를 누르면 사장님께 바로 접수되고, 문자 앱에도 내용이 담깁니다. 보낸 내용은 이 폰에도 기록이 남습니다.</p>
-    <div class="rg-sticky"><button type="button" class="rg-sticky-btn" onclick="rkFbSend()"><svg class="rk-ico rk-ico-tx" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg> 피드백 보내기</button></div>
   </div>

@@ -1,0 +1,141 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v682 (사장님 지시 · 피드백 #104437 · #104442 · #104453 · #104485)
+     ① 01 고속도로 CCTV — [● LIVE] 배지가 촬영지 이름 첫 글자를 가리지 않게
+        (배지·제목을 두 칸 격자로 고정 → 어떤 글씨 크기에서도 제목은 배지 오른쪽에서 시작)
+     ② 01 고속도로 CCTV — 하단 [4채널][홈][뒤로] 독이 지도 위쪽(내 위치 탐색…)을
+        가리지 않게 카드 아랫면을 독 높이만큼 띄운다
+     ③ 예상 견인요금 계산기 — 맨 위 [음성으로 전체 작성 · 말로 한 번에 채우기] 줄을
+        아래 하늘색/흰색 칸과 한눈에 구분되는 연한 빨강 핵심 강조 탭으로
+     ④ 개선할 부분 · 피드백 — 예시 글을 여러 문구가 부드럽게 흐르는 자막으로
+        (입력칸 안 예시는 글자를 쓰기 시작하면 자연스럽게 비켜난다)
+   기존 화면·기능은 건드리지 않고 위 세 곳만 덧입힌다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① CCTV 촬영지 이름이 LIVE 배지에 가리지 않게 ─────────────────────── */
+body .cctv-badges {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) !important;
+  column-gap: 6px !important;
+  align-items: center !important;
+}
+body .cctv-badges > .cctv-live {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  margin: 0 !important;
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  justify-self: start !important;
+}
+body .cctv-badges > b {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  justify-self: start !important;
+  text-align: left !important;
+  display: block !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+/* 2번 창은 오른쪽에 [×] 버튼 자리를 그대로 비워 둔다 */
+body #cctv-slot2 .cctv-badges { right: 44px !important; }
+
+/* ── ② 하단 독이 지도를 가리지 않게 카드를 독 높이만큼 띄운다 ─────────── */
+body.rk-cctv-nav-on #cctv-sheet .rg-card.cctv-card {
+  margin-bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+  max-height: calc(var(--vvh, 100dvh) - 86px) !important;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+  border-radius: 22px !important;
+}
+body.rk-cctv-nav-on.rk-gate-back-on #cctv-sheet .rg-card.cctv-card {
+  max-height: calc(var(--vvh, 100dvh) - 58px - 80px) !important;
+}
+/* 독 자체는 카드 아래 띠로 또렷하게 */
+body.rk-cctv-nav-on #cctv-sheet .cctv-bnav { z-index: 9001 !important; }
+
+/* ── ③ 계산기 맨 위 음성 줄 — 연한 빨강 핵심 강조 탭 ───────────────────── */
+body #calc-box details.rk-sec#rf-sec-voice,
+body details.rk-sec#rf-sec-voice {
+  border: 1.5px solid #FCA5A5 !important;
+  background-color: #FFF1F2 !important;
+  background-image: linear-gradient(135deg, #FFF1F2, #FFE4E6) !important;
+  box-shadow: 0 3px 11px rgba(225, 29, 72, .13) !important;
+}
+body details.rk-sec#rf-sec-voice > summary { min-height: 44px !important; }
+body details.rk-sec#rf-sec-voice > summary .rf-ar { color: #E11D48 !important; }
+body details.rk-sec#rf-sec-voice > summary .rf-ttl { color: #DC2626 !important; }
+body details.rk-sec#rf-sec-voice > summary .rf-sum {
+  color: #E11D48 !important;
+  font-weight: 900 !important;
+}
+body details.rk-sec#rf-sec-voice > summary .rf-ch { color: #FB7185 !important; }
+body details.rk-sec#rf-sec-voice[open] {
+  box-shadow: 0 4px 14px rgba(225, 29, 72, .18) !important;
+}
+body details.rk-sec#rf-sec-voice > .rf-body {
+  border-top: 1px dashed #FECDD3 !important;
+  background: rgba(255, 255, 255, .55) !important;
+}
+
+/* ── ④ 피드백 시트 — 흐르는 예시 자막 ──────────────────────────────────── */
+body #rk-fb-sheet .fb-mq {
+  position: relative;
+  overflow: hidden;
+  margin: 4px 0 0;
+  padding: 5px 0 3px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+}
+body #rk-fb-sheet .fb-mq-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 34px;
+  width: max-content;
+  white-space: nowrap;
+  will-change: transform;
+  animation: rkFbMq 62s linear infinite;
+}
+body #rk-fb-sheet .fb-mq-i {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  color: #0e7490;
+}
+body #rk-fb-sheet .fb-mq-hint { margin: 7px 0 1px; padding: 2px 0 1px; }
+body #rk-fb-sheet .fb-mq-hint .fb-mq-i { color: #0369a1; opacity: .92; }
+@keyframes rkFbMq {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body #rk-fb-sheet .fb-mq-track { animation: none !important; }
+}
+
+/* 입력칸 안 예시 — 글자를 쓰기 시작하거나 칸을 누르면 부드럽게 비켜난다 */
+body #rk-fb-sheet .fb-ta-wrap { position: relative; display: block; }
+body #rk-fb-sheet .fb-ta-wrap > textarea { position: relative; z-index: 1; }
+body #rk-fb-sheet .fb-ta-ph {
+  position: absolute;
+  left: 11px; right: 11px; top: 11px;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity .26s ease, transform .26s ease;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+}
+body #rk-fb-sheet .fb-ta-ph .fb-mq-track { animation-duration: 74s; }
+body #rk-fb-sheet .fb-ta-ph .fb-mq-i {
+  font-size: 13px;
+  font-weight: 700;
+  color: #a9bfca;
+}
+body #rk-fb-sheet .fb-ta-wrap > textarea:focus ~ .fb-ta-ph,
+body #rk-fb-sheet .fb-ta-wrap > textarea:not(:placeholder-shown) ~ .fb-ta-ph {
+  opacity: 0;
+  transform: translateY(-3px);
+}
