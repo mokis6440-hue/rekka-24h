@@ -24,7 +24,8 @@ import threading
 from playwright.sync_api import sync_playwright
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-OUT = "/workspace/shots/v689"
+LIVE = os.environ.get("RK_LIVE", "").strip()      # RK_LIVE=https://rekka24h.kr/rekka-24h/index.html 로 실서버 검증
+OUT = "/workspace/shots/v689" + ("_live" if LIVE else "")
 os.makedirs(OUT, exist_ok=True)
 ENV = {**os.environ, "LD_LIBRARY_PATH": "/workspace/.cache/chlibs/usr/lib/x86_64-linux-gnu"}
 
@@ -38,9 +39,12 @@ class TServer(socketserver.ThreadingTCPServer):
     daemon_threads = True
     request_queue_size = 256
 
-srv = TServer(("127.0.0.1", 0), functools.partial(Q, directory=BASE))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = "http://127.0.0.1:%d/index.html" % srv.server_address[1]
+if LIVE:
+    URL = LIVE
+else:
+    srv = TServer(("127.0.0.1", 0), functools.partial(Q, directory=BASE))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    URL = "http://127.0.0.1:%d/index.html" % srv.server_address[1]
 
 FAIL = []
 def check(name, ok, detail=""):
@@ -50,7 +54,7 @@ def check(name, ok, detail=""):
 
 def route(r):
     u = r.request.url
-    if "127.0.0.1" in u:
+    if LIVE or "127.0.0.1" in u:
         return r.continue_()
     return r.abort()
 
@@ -77,7 +81,12 @@ def open_admin(pg):
     pg.wait_for_timeout(700)
     pg.evaluate("()=>{ try{ localStorage.setItem('rk_admin_key_v1','4984'); }catch(e){} }")
     pg.evaluate("()=>{ try{ openAdminSheet(); }catch(e){ window.__admErr=String(e); } }")
-    pg.wait_for_timeout(1200)
+    # 관리자 창 안쪽 HTML 은 따로 받아 온다 — #adm-list 가 생길 때까지 기다린다(실서버 대비)
+    try:
+        pg.wait_for_function("()=>!!document.getElementById('adm-list')", timeout=20000)
+    except Exception as e:
+        print("INFO adm-list wait:", str(e)[:120])
+    pg.wait_for_timeout(800)
 
 def panel_state(pg):
     return pg.evaluate("""() => {
@@ -124,8 +133,12 @@ def run(p, vw, vh, dsf, mobile, tag):
     pg.screenshot(path=f"{OUT}/{tag}_02_관리자_탭.png")
 
     # ── 3) 보관함 탭 ───────────────────────────────────────────────────
-    pg.evaluate("()=>admTab('arc')")
-    pg.wait_for_timeout(1500)
+    pg.evaluate("()=>{ try{ if (window.rkArcTabSync) rkArcTabSync(); }catch(e){} admTab('arc'); }")
+    try:
+        pg.wait_for_function("()=>document.querySelectorAll('.arc-grid .arc-card').length > 10", timeout=20000)
+    except Exception as e:
+        print("INFO arc cards wait:", str(e)[:120])
+    pg.wait_for_timeout(1200)
     # 썸네일은 화면에 들어올 때만 받는다(loading=lazy) — 목록을 끝까지 훑어 실제 로드 수를 센다
     pg.evaluate("""()=>{
       var box = document.getElementById('adm-list'); if (!box) return 0;
