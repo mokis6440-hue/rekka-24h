@@ -27,7 +27,7 @@
     },
     {
       g: '대표 홍보영상 (오늘 최종본)', items: [
-        { src: 'assets/rekka-promo-allinone-v734-final.mp4', title: '올인원 홍보 v734 (대표 본편 · 오늘 최종본)', on: 1 }
+        { src: 'assets/rekka-promo-allinone-v16b.mp4', title: '올인원 홍보 v16b (대표 본편 · 임시 복원본)', on: 1 }
       ]
     },
     {
