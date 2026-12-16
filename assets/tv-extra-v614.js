@@ -13,22 +13,28 @@
   var CHANNEL_ID = 'UCwPx1RBFwzeQbdFEMNn_jIQ';      /* 렉카연대 (전국네트워크) 서비스 */
   var UPLOADS = 'UU' + CHANNEL_ID.slice(2);            /* 업로드 재생목록 = UC → UU */
 
-  /* v614 — 테마 라디오 5종 (모두 실제 재생 확인한 주소만 넣는다) */
+  /* v665 — 테마 라디오 5종: 유튜브 임베드 없이 브라우저 <audio>로 바로 나오는 공개 인터넷 라디오
+     (모두 2026-12-16 실제 재생 확인: 200 OK · error 0 · 재생 시간 진행) */
   var THEMES = [
-    { id: 'trot', em: '🎶', t: '트로트 · 뽕짝', sub: '신나는 고속도로 메들리', kind: 'yt',
-      yt: ['ZRcl2p2D14E', 'D2gyRp4_5zc', 'PXvAJOFBMKU'] },
-    { id: 'drive', em: '🚗', t: '드라이브 · 신나는 가요', sub: 'K-POP 히트 · 달리는 길', kind: 'audio',
+    { id: 'trot', em: '🎶', t: '트로트 · 뽕짝', sub: '국방FM · 트로트와 추억의 가요', kind: 'hls',
+      station: '국방FM 100.1',
+      url: 'https://mediaworks.dema.mil.kr/live_edge/audio.sdp/playlist.m3u8' },
+    { id: 'drive', em: '🚗', t: '드라이브 · 신나는 가요', sub: 'Big B Radio KPOP · 달리는 길엔 신나는 가요', kind: 'audio',
+      station: 'Big B Radio #KPOP',
       url: 'https://antares.dribbcast.com/proxy/kpop?mp=/s' },
-    { id: 'calm', em: '☕', t: '잔잔한 팝송 · 올드팝', sub: 'Radio Paradise Mellow', kind: 'audio',
+    { id: 'calm', em: '☕', t: '잔잔한 팝송 · 올드팝', sub: 'Radio Paradise Mellow · 편안한 멜로우', kind: 'audio',
+      station: 'Radio Paradise Mellow',
       url: 'https://stream.radioparadise.com/mellow-128' },
-    { id: '7080', em: '📻', t: '7080 추억의 명곡', sub: 'NPO Radio 5 · 60~80년대', kind: 'audio',
+    { id: '7080', em: '📻', t: '7080 음악', sub: 'NPO Radio 5 · 60~80년대 추억의 명곡', kind: 'audio',
+      station: 'NPO Radio 5',
       url: 'https://icecast.omroep.nl/radio5-bb-mp3' },
-    { id: 'kpop', em: '🔥', t: '20대 최신 K-POP · 힙합', sub: 'Only Hits K-Pop 24시간', kind: 'audio',
+    { id: 'kpop', em: '🔥', t: '20대 K-POP', sub: 'Only Hits K-POP · 24시간 최신 K-POP', kind: 'audio',
+      station: 'Only Hits K-POP',
       url: 'https://kpop.onlyhit.us/play' }
   ];
 
-  var S = { panel: null, kind: '', frame: null, audio: null, results: [], theme: '', busy: false,
-    mode: '', cur: -1, themeVidIx: 0, fmIx: 0 };
+  var S = { panel: null, kind: '', frame: null, audio: null, hls: null, results: [], theme: '', busy: false,
+    mode: '', cur: -1, themeVidIx: 0, fmIx: 0, bars: null, eqRaf: 0, eqH: [] };
 
   function $(id) { return document.getElementById(id); }
   /* v621 — 유튜브 IFrame API(postMessage)로 재생/일시정지·음량·다음 영상을 다룰 수 있게 enablejsapi 를 켠다 */
@@ -95,7 +101,51 @@
       + '#rktx-panel.rktx-tight .rktx-hd b{font-size:11px}'
       + '#rktx-panel.rktx-tight .rktx-chips{padding:3px 5px}'
       + '#rktx-panel.rktx-tight .rktx-note{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:3px 8px;\n        background:linear-gradient(0deg,rgba(2,12,23,.94),rgba(2,12,23,.55) 62%,rgba(2,12,23,0));\n        white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-      + '#rktx-panel.rktx-tight .rktx-body{padding-bottom:18px}';
+      + '#rktx-panel.rktx-tight .rktx-body{padding-bottom:18px}'
+      /* v665 — 라디오 전용 비주얼 플레이어(다크 네이비 → 스카이블루 그라데이션 · 움직이는 이퀄라이저) */
+      + '.rktx-rad{display:none;position:relative;flex:1 1 auto;min-height:0;overflow:hidden;padding:5px 9px 3px;color:#e0f2fe;'
+      + '  flex-direction:column;justify-content:space-between;gap:2px;cursor:pointer;'
+      + '  background:radial-gradient(120% 140% at 86% 8%,rgba(56,189,248,.36),rgba(56,189,248,0) 56%),linear-gradient(135deg,#05162a 0%,#0a2745 46%,#0c4268 82%,#0b6ca3 100%)}'
+      + '#rktx-panel.rktx-player .rktx-rad{display:flex}'
+      + '#rktx-panel.rktx-player .rktx-grid{display:none}'
+      + '#rktx-panel.rktx-player #rktx-frame{display:none}'
+      + '.rkr-glow{position:absolute;right:-8%;top:-40%;width:56%;height:170%;pointer-events:none;'
+      + '  background:radial-gradient(closest-side,rgba(125,211,252,.26),rgba(125,211,252,0));transform:rotate(18deg)}'
+      + '.rkr-top{position:relative;display:flex;align-items:center;gap:5px;min-width:0;font-size:9px;font-weight:900;line-height:1.15;white-space:nowrap}'
+      + '.rkr-live{display:inline-flex;align-items:center;gap:3px;color:#fca5a5;font-size:8px;letter-spacing:.4px;flex:0 0 auto}'
+      + '.rkr-live i{width:5px;height:5px;border-radius:50%;background:#f87171;box-shadow:0 0 6px rgba(248,113,113,.9);animation:rkrBlink 1.4s ease-in-out infinite}'
+      + '.rkr-st{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#bae6fd;font-size:9.5px}'
+      + '.rkr-vol{flex:0 0 auto;color:#7dd3fc;font-size:8.5px}'
+      + '.rkr-state{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;background:rgba(2,12,23,.5);border:1px solid rgba(125,211,252,.28);color:#7dd3fc;font-size:8px}'
+      + '.rkr-state i{width:5px;height:5px;border-radius:50%;background:#38bdf8}'
+      + '.rkr-state b{font-weight:900}'
+      + '.rkr-state.on{color:#bbf7d0;border-color:rgba(74,222,128,.45)}'
+      + '.rkr-state.on i{background:#4ade80;box-shadow:0 0 6px rgba(74,222,128,.9)}'
+      + '.rkr-state.err{color:#fecaca;border-color:rgba(248,113,113,.5)}'
+      + '.rkr-state.err i{background:#f87171}'
+      + '.rkr-mid{position:relative;display:flex;align-items:center;gap:7px;min-height:0;flex:1 1 auto}'
+      + '.rkr-disc{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;'
+      + '  background:linear-gradient(145deg,#38bdf8,#0369a1);box-shadow:0 0 0 2px rgba(125,211,252,.3),0 4px 10px rgba(2,132,199,.45)}'
+      + '#rktx-rad.rkr-on .rkr-disc{animation:rkrPulse 1.7s ease-in-out infinite}'
+      + '.rkr-info{min-width:0;flex:1 1 auto}'
+      + '.rkr-ttl{display:block;font-size:12px;font-weight:900;letter-spacing:-.2px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px rgba(2,12,23,.6)}'
+      + '.rkr-sub{display:block;font-size:8.5px;font-weight:800;color:#7dd3fc;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.rkr-eq{position:relative;flex:0 0 auto;display:flex;align-items:flex-end;gap:2px;height:18px;padding:0 1px}'
+      + '.rkr-eq i{flex:1 1 0;min-width:2px;height:100%;border-radius:99px;background:linear-gradient(180deg,#bae6fd 0%,#38bdf8 42%,#0369a1 100%);transform:scaleY(.08);transform-origin:50% 100%;will-change:transform;opacity:.92}'
+      + '@keyframes rkrBlink{0%,100%{opacity:1}50%{opacity:.35}}'
+      + '@keyframes rkrPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}'
+      + '#rk-tv611.big .rktx-rad{padding:18px 22px;gap:14px;justify-content:center}'
+      + '#rk-tv611.big .rkr-top{font-size:13px;gap:8px}'
+      + '#rk-tv611.big .rkr-live{font-size:11px}'
+      + '#rk-tv611.big .rkr-st{font-size:14px}'
+      + '#rk-tv611.big .rkr-vol{font-size:12px}'
+      + '#rk-tv611.big .rkr-state{font-size:11px;padding:2px 9px}'
+      + '#rk-tv611.big .rkr-state i{width:6px;height:6px}'
+      + '#rk-tv611.big .rkr-mid{gap:12px;flex:0 0 auto}'
+      + '#rk-tv611.big .rkr-disc{width:58px;height:58px;font-size:30px}'
+      + '#rk-tv611.big .rkr-ttl{font-size:24px}'
+      + '#rk-tv611.big .rkr-sub{font-size:13px;margin-top:2px}'
+      + '#rk-tv611.big .rkr-eq{height:48px;gap:4px}';
     document.head.appendChild(st);
   }
 
@@ -106,7 +156,22 @@
       + '<input id="rktx-q" placeholder="유튜브 검색 — 뉴스·음악·교통" maxlength="60" autocomplete="off">'
       + '<button type="button" onclick="rkTvxSearch()">검색</button></div>'
       + '<div class="rktx-chips" id="rktx-chips"></div>'
-      + '<div class="rktx-body"><div class="rktx-frame" id="rktx-frame"></div>'
+      + '<div class="rktx-body">'
+      + '<div class="rktx-rad" id="rktx-rad" hidden onclick="rkTvxTap()" role="group" aria-label="라디오 재생 — 톡 하면 일시정지/다시 재생">'
+      + '  <span class="rkr-glow" aria-hidden="true"></span>'
+      + '  <div class="rkr-top">'
+      + '    <span class="rkr-live"><i></i>LIVE</span>'
+      + '    <span class="rkr-st" id="rkr-st"></span>'
+      + '    <span class="rkr-vol" id="rkr-vol">음량 —</span>'
+      + '    <span class="rkr-state" id="rkr-state"><i></i><b>연결 중…</b></span>'
+      + '  </div>'
+      + '  <div class="rkr-mid">'
+      + '    <span class="rkr-disc" aria-hidden="true"><span id="rkr-em">📻</span></span>'
+      + '    <div class="rkr-info"><b class="rkr-ttl" id="rkr-ttl">라디오</b><span class="rkr-sub" id="rkr-sub"></span></div>'
+      + '  </div>'
+      + '  <div class="rkr-eq" id="rkr-eq" aria-hidden="true"></div>'
+      + '</div>'
+      + '<div class="rktx-frame" id="rktx-frame"></div>'
       + '<div class="rktx-grid" id="rktx-grid"></div></div>'
       + '<div class="rktx-note" id="rktx-note"></div>';
   }
@@ -124,8 +189,20 @@
       p.innerHTML = panelHtml();
       scr.appendChild(p);
       S.panel = p;
+      buildeq();
     }
     return S.panel;
+  }
+
+  /* v665 — 이퀄라이저 막대 28개 */
+  function buildeq() {
+    var box = $('rkr-eq');
+    if (!box) { return; }
+    var h = '';
+    for (var i = 0; i < 28; i++) h += '<i></i>';
+    box.innerHTML = h;
+    S.bars = box.querySelectorAll('i');
+    S.eqH = [];
   }
 
   function chips() {
@@ -152,9 +229,168 @@
      라디오 → 유튜브로 바꾸면 라디오 소리가 뒤에서 계속 나던 문제. */
   function stopAudio() {
     try {
-      if (S.audio) { S.audio.pause(); S.audio.muted = true; S.audio.removeAttribute('src'); S.audio = null; }
+      if (S.hls) { try { S.hls.destroy(); } catch (eH) {} S.hls = null; }
+      if (S.audio) {
+        var a = S.audio;
+        S.audio = null;
+        a.onplaying = a.onpause = a.onwaiting = a.onstalled = a.onerror = a.onended = a.oncanplay = null;
+        a.pause(); a.muted = true; a.removeAttribute('src');
+        try { a.load(); } catch (eL) {}
+      }
     } catch (e) {}
   }
+
+  /* ── v665 — 라디오 전용 비주얼 플레이어 ─────────────────────────────── */
+  function setPlayState(kind, txt) {
+    var e = $('rkr-state');
+    if (e) {
+      var b = e.querySelector('b');
+      if (b) b.textContent = txt || '';
+      e.classList.toggle('on', kind === 'on');
+      e.classList.toggle('err', kind === 'err');
+    }
+    var rad = $('rktx-rad');
+    if (rad) rad.classList.toggle('rkr-on', kind === 'on');
+    /* 리모컨 재생/일시정지 단추도 같은 상태로 */
+    try { if (window.rkTVRemote && window.rkTVRemote.setPlaying) window.rkTVRemote.setPlaying(kind === 'on'); } catch (eR) {}
+  }
+
+  function paintPlayer(o) {
+    var rad = $('rktx-rad');
+    if (!rad) return;
+    rad.hidden = false;
+    if (S.panel) S.panel.classList.add('rktx-player');
+    var e1 = $('rkr-em'); if (e1) e1.textContent = o.em || '📻';
+    var e2 = $('rkr-ttl'); if (e2) e2.textContent = o.title || '';
+    var e3 = $('rkr-sub'); if (e3) e3.textContent = o.sub || '';
+    var e4 = $('rkr-st'); if (e4) e4.textContent = o.station || '';
+    var e5 = $('rkr-vol'); if (e5) e5.textContent = '음량 —';
+    setPlayState('wait', '연결 중…');
+    eqStart();
+  }
+
+  function hidePlayer() {
+    if (S.panel) S.panel.classList.remove('rktx-player');
+    var rad = $('rktx-rad');
+    if (rad) { rad.hidden = true; rad.classList.remove('rkr-on'); }
+  }
+
+  /* 막대 높이는 재생 중일 때만 실시간으로 움직이고, 멈추면 잦아든다 */
+  function eqStep() {
+    S.eqRaf = 0;
+    if (!S.panel || S.panel.hidden) return;
+    var bars = S.bars;
+    if (!bars || !bars.length) return;
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    var a = S.audio;
+    var playing = !!(a && !a.paused && !a.ended && !a.error && S.panel.classList.contains('rktx-player'));
+    var n = bars.length;
+    for (var i = 0; i < n; i++) {
+      var env = 0.5 + 0.5 * Math.sin((i + 0.5) / n * Math.PI);
+      var v;
+      if (playing) {
+        var w1 = Math.abs(Math.sin(now * 0.0021 * (1 + (i % 7) * 0.11) + i * 0.87));
+        var w2 = 0.62 + 0.38 * Math.sin(now * 0.0013 + i * 0.29);
+        v = 0.14 + 0.86 * env * Math.pow(w1 * w2, 1.2);
+      } else {
+        v = 0.07 + 0.015 * Math.sin(now * 0.001 + i);
+      }
+      var cur = (S.eqH[i] == null) ? 0.08 : S.eqH[i];
+      cur += (v - cur) * (playing ? 0.4 : 0.16);
+      S.eqH[i] = cur;
+      bars[i].style.transform = 'scaleY(' + cur.toFixed(3) + ')';
+    }
+    /* 음량은 리모컨·음소거와 실시간으로 같은 값을 읽어 보여 준다 */
+    var ve = $('rkr-vol');
+    if (ve && a) {
+      var muted = !!(a.muted || a.volume === 0);
+      var vt = muted ? '음소거' : ('음량 ' + Math.round((a.volume || 0) * 100) + '%');
+      if (ve.textContent !== vt) ve.textContent = vt;
+    }
+    S.eqRaf = requestAnimationFrame(eqStep);
+  }
+  function eqStart() {
+    if (S.eqRaf) return;
+    if (window.requestAnimationFrame) S.eqRaf = requestAnimationFrame(eqStep);
+  }
+
+  function loadHls(cb) {
+    if (window.Hls) { cb(true); return; }
+    var s = document.createElement('script');
+    s.src = 'assets/hls.min.js?v=557';
+    s.onload = function () { cb(!!window.Hls); };
+    s.onerror = function () { cb(false); };
+    document.head.appendChild(s);
+  }
+
+  /* v665 — 실제 재생: MP3/AAC는 <audio>에 바로, HLS(.m3u8)는 기기가 지원하면 그대로 · 아니면 hls.js로 */
+  function startStream(url) {
+    stopAudio();
+    setPlayState('wait', '연결 중…');
+    var a = null;
+    try { a = new Audio(); } catch (e0) { setPlayState('err', '재생할 수 없습니다'); return; }
+    a.preload = 'auto';
+    a.volume = 0.9;
+    S.audio = a;
+    a.onplaying = function () { if (S.audio === a) setPlayState('on', '재생 중'); };
+    a.onpause = function () { if (S.audio === a && !a.ended) setPlayState('idle', '일시정지'); };
+    a.onwaiting = function () { if (S.audio === a) setPlayState('wait', '연결 중…'); };
+    a.onstalled = function () { if (S.audio === a && a.paused) setPlayState('wait', '연결 중…'); };
+    a.onerror = function () { if (S.audio === a) setPlayState('err', '연결이 끊겼습니다'); };
+    a.onended = function () { if (S.audio === a) setPlayState('idle', '방송을 기다리는 중…'); };
+    var isHls = /\.m3u8(\?|$)/i.test(url);
+    var native = false;
+    try { native = !!(a.canPlayType && a.canPlayType('application/vnd.apple.mpegurl')); } catch (eCT) {}
+    if (isHls && !native) {
+      loadHls(function (ok) {
+        if (S.audio !== a) return;
+        if (!ok || !window.Hls || !window.Hls.isSupported()) { setPlayState('err', '재생할 수 없습니다'); return; }
+        try {
+          var h = new window.Hls({ enableWorker: true, maxBufferLength: 15, liveSyncDurationCount: 3 });
+          S.hls = h;
+          h.on(window.Hls.Events.MANIFEST_PARSED, function () {
+            if (S.audio !== a) return;
+            var pr = a.play();
+            if (pr && pr.catch) pr.catch(function () { setPlayState('idle', '일시정지'); });
+          });
+          h.on(window.Hls.Events.ERROR, function (ev, d) {
+            if (S.audio === a && d && d.fatal) setPlayState('err', '연결이 끊겼습니다');
+          });
+          h.loadSource(url);
+          h.attachMedia(a);
+        } catch (eH2) { setPlayState('err', '재생할 수 없습니다'); }
+      });
+    } else {
+      a.src = url;
+      try {
+        var p = a.play();
+        if (p && p.catch) p.catch(function () { if (S.audio === a) setPlayState('idle', '일시정지'); });
+      } catch (eP) { setPlayState('idle', '일시정지'); }
+    }
+    notifyRemote();
+  }
+
+  /* 플레이어를 톡 하면 일시정지 ↔ 다시 재생 */
+  window.rkTvxTap = function () {
+    var a = S.audio;
+    if (!a) return false;
+    try {
+      if (a.paused) {
+        var p = a.play();
+        if (p && p.catch) p.catch(function () {});
+      } else {
+        a.pause();
+      }
+    } catch (e) {}
+    notifyRemote();
+    return true;
+  };
+  /* 다른 채널로 바꿔 «모든 소리를 끊을 때»(gate-tv silenceAll) hls 연결까지 정리하고 상태를 잰다 */
+  window.rkTvxHalt = function () {
+    stopAudio();
+    if (S.panel && S.panel.classList.contains('rktx-player')) setPlayState('idle', '일시정지');
+    return true;
+  };
   function tightness(p) {
     try {
       var scr = p.parentNode;
@@ -177,6 +413,7 @@
     p.classList.add('on');
     p.classList.toggle('rktx-radio', S.kind === 'radio');
     tightness(p);
+    if (S.kind !== 'radio') hidePlayer();
     stopAudio();
     var q = $('rktx-q');
     if (q) q.parentNode.style.display = S.kind === 'yt' ? '' : 'none';
@@ -200,6 +437,7 @@
     if (S.panel) { S.panel.hidden = true; S.panel.classList.remove('on'); }
     frame('');
     stopAudio();
+    hidePlayer();
     var g0 = $('rktx-grid'); if (g0) g0.innerHTML = '';
     S.mode = ''; S.cur = -1;
     return true;
@@ -286,6 +524,7 @@
     var n = $('rktx-note');
     if (id === 'fm') {
       S.mode = 'fm'; S.cur = -1;
+      hidePlayer();
       var list = (window.RK_RAD_STATIONS || []);
       var g = $('rktx-grid');
       if (g) {
@@ -295,7 +534,7 @@
         }).join('') || '<p style="color:#7dd3fc;font-size:10px;padding:8px">방송국 목록을 불러오지 못했습니다.</p>';
       }
       frame('<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;font-weight:900;color:#7dd3fc;text-align:center;padding:10px;line-height:1.6">아래 방송국을 누르면<br>이 모니터에서 바로 나옵니다</div>');
-      if (n) n.textContent = 'KBS · MBC · SBS · TBS 등 FM·인터넷 방송을 모니터 안에서 듣습니다.';
+      if (n) n.textContent = '방송국을 누르면 모니터에서 바로 재생됩니다 — 추억의 가요 · 팝 · 재즈';
       notifyRemote();
       return;
     }
@@ -304,38 +543,10 @@
     if (!th) return;
     var g2 = $('rktx-grid');
     if (g2) g2.innerHTML = '';
-    if (th.kind === 'yt') {
-      var vids = th.yt || [];
-      S.mode = 'theme'; S.cur = -1; S.themeVidIx = 0;
-      frame(ytFrameHtml(ytSrc(vids[0], false, true), th.t));
-      if (g2 && vids.length > 1) {
-        g2.innerHTML = vids.map(function (v, i) {
-          return '<button type="button" class="rktx-card" onclick="rkTvxThemeVideo(' + i + ')"><b style="padding:6px 5px">' + esc(th.t) + ' ' + (i + 1) + '</b><em>유튜브에서 재생</em></button>';
-        }).join('');
-        S.themeVids = vids;
-      }
-      if (n) n.textContent = th.em + ' ' + th.t + ' — ' + th.sub + ' (유튜브에서 이 모니터로 재생)';
-      notifyRemote();
-      return;
-    }
     S.mode = 'theme'; S.cur = -1;
-    stopAudio();
-    frame('<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:6px;color:#e0f2fe">'
-      + '<span style="font-size:26px">' + th.em + '</span><b style="font-size:12px">' + esc(th.t) + '</b>'
-      + '<span style="font-size:10px;color:#7dd3fc">' + esc(th.sub) + '</span>'
-      + '<span style="font-size:10px;color:#93c5fd" id="rktx-audio-st">연결 중…</span></div>');
-    try {
-      if (S.audio) { S.audio.pause(); S.audio = null; }
-      var a = new Audio(th.url);
-      a.crossOrigin = 'anonymous';
-      a.preload = 'none';
-      a.volume = 0.9;
-      a.onplaying = function () { var e = $('rktx-audio-st'); if (e) e.textContent = '재생 중 ♪'; };
-      a.onerror = function () { var e = $('rktx-audio-st'); if (e) e.textContent = '이 채널이 잠시 응답하지 않습니다 — [FM·방송국]에서 다른 방송을 골라 주세요.'; };
-      a.play().catch(function () { var e = $('rktx-audio-st'); if (e) e.textContent = '재생 단추를 한 번 눌러 주세요(브라우저 자동재생 제한).'; });
-      S.audio = a;
-    } catch (e2) {}
-    if (n) n.textContent = th.em + ' ' + th.t + ' — ' + th.sub + ' · 실제 재생 확인된 주소입니다.';
+    paintPlayer({ em: th.em, title: th.t, sub: th.sub, station: th.station || '' });
+    startStream(th.url);
+    if (n) n.textContent = th.em + ' ' + th.t + ' — ' + th.sub;
     notifyRemote();
   };
 
@@ -351,16 +562,8 @@
     var s = (window.RK_RAD_STATIONS || [])[i];
     if (!s) return;
     S.mode = 'fm'; S.cur = i; S.fmIx = i;
-    try {
-      stopAudio();
-      var a = new Audio(s.url);
-      a.volume = 0.9;
-      a.play().catch(function () {});
-      S.audio = a;
-    } catch (e) {}
-    frame('<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:5px;color:#e0f2fe">'
-      + '<b style="font-size:12px">' + esc(s.name) + '</b><span style="font-size:10px;color:#7dd3fc">' + esc(s.sub || '') + '</span>'
-      + '<span style="font-size:10px;color:#93c5fd">모니터에서 재생 중 ♪</span></div>');
+    paintPlayer({ em: '📡', title: s.name || '방송국', sub: s.sub || '', station: 'FM · 인터넷 방송' });
+    startStream(s.url);
     var n = $('rktx-note');
     if (n) n.textContent = s.name + ' — ' + (s.sub || '');
     notifyRemote();

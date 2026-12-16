@@ -4894,7 +4894,9 @@
     var xf = $('rktx-frame');
     if (xf) { try { xf.innerHTML = ''; } catch (e7) {} }
     try {
-      if (window.rkTvx && window.rkTvx.S && window.rkTvx.S.audio) {
+      if (window.rkTvxHalt && window.rkTvx && window.rkTvx.S && (window.rkTvx.S.audio || window.rkTvx.S.hls)) {
+        window.rkTvxHalt();                /* v665 — hls.js 연결까지 같이 정리 */
+      } else if (window.rkTvx && window.rkTvx.S && window.rkTvx.S.audio) {
         var a = window.rkTvx.S.audio;
         killMedia(a, true);
         window.rkTvx.S.audio = null;
@@ -6654,6 +6656,8 @@
 
   window.rkTVRemote = {
     sync: sync,
+    /* v665 — 라디오 <audio> 재생/일시정지도 리모컨 재생 단추 모양과 맞춘다 */
+    setPlaying: function (v) { R.playing = !!v; paint(); },
     state: function () {
       var st = tvState();
       var Sx = txState();

@@ -175,7 +175,9 @@
     var xf = $('rktx-frame');
     if (xf) { try { xf.innerHTML = ''; } catch (e7) {} }
     try {
-      if (window.rkTvx && window.rkTvx.S && window.rkTvx.S.audio) {
+      if (window.rkTvxHalt && window.rkTvx && window.rkTvx.S && (window.rkTvx.S.audio || window.rkTvx.S.hls)) {
+        window.rkTvxHalt();                /* v665 — hls.js 연결까지 같이 정리 */
+      } else if (window.rkTvx && window.rkTvx.S && window.rkTvx.S.audio) {
         var a = window.rkTvx.S.audio;
         killMedia(a, true);
         window.rkTvx.S.audio = null;

@@ -438,6 +438,8 @@
 
   window.rkTVRemote = {
     sync: sync,
+    /* v665 — 라디오 <audio> 재생/일시정지도 리모컨 재생 단추 모양과 맞춘다 */
+    setPlaying: function (v) { R.playing = !!v; paint(); },
     state: function () {
       var st = tvState();
       var Sx = txState();
