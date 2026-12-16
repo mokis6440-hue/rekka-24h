@@ -28,6 +28,9 @@ body .cctv-badges > .cctv-live {
   justify-self: start !important;
 }
 body .cctv-badges > b {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
   grid-column: 2 !important;
   grid-row: 1 !important;
   min-width: 0 !important;
