@@ -212,11 +212,18 @@
     if (RE.roll.test(body)) doRoll();
     else if (RE.run.test(body)) doRun(4600);
     if (RE.blush.test(body)) setExpr('blush', 4200);
-    if (RE.frown.test(body)) setExpr('frown', 4200);
-    if (RE.dart.test(body)) { if (now() > EXPR.eyes) setExpr('eyes', 2800); }
-    if (RE.dumb.test(body)) setExpr('dumb', 4600);
-    if (RE.wink.test(body)) setExpr('wink', 1800);
-    else if (RE.happy.test(body)) setExpr('happy', 2600);
+    if (!RE.dumb.test(body)) {
+      if (RE.frown.test(body)) setExpr('frown', 4200);
+      if (RE.dart.test(body)) { if (now() > EXPR.eyes) setExpr('eyes', 2800); }
+    }
+    if (RE.dumb.test(body)) {
+      /* 황당 표정이 우선 — 같은 문장의 '안 돼'(인상)·'?'(눈동자)와 겹치지 않게 정리한다 */
+      EXPR.frown = 0; EXPR.eyes = 0;
+      setExpr('dumb', 4600);
+    } else {
+      if (RE.wink.test(body)) setExpr('wink', 1800);
+      else if (RE.happy.test(body)) setExpr('happy', 2600);
+    }
   }
 
   /* ══ ③ 기존 통로에 갈고리 걸기(글·말·표정·토스트) ══════════════════════════ */
