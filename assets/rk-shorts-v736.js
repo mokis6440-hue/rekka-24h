@@ -1034,7 +1034,10 @@
     var safety = setTimeout(function () { fin(null); }, 120000);
     function end(blob) { try { clearTimeout(safety); } catch (e) {} try { URL.revokeObjectURL(srcUrl); } catch (e) {} fin(blob); }
 
-    v.onerror = function () { end(null); };
+    v.onerror = function () {
+      try { (window.__rkWhyLog = window.__rkWhyLog || []).push('v-error:' + ((v.error && v.error.code) || '?')); } catch (e) {}
+      end(null);
+    };
     v.onloadedmetadata = function () {
       var vw = v.videoWidth || 720, vh = v.videoHeight || 1280;
       var W = 720;
@@ -1473,15 +1476,19 @@
         return;
       }
       go.textContent = '꾸미는 중… 0%';
-      composeVideo(state.file, D, function (p) {
-        go.textContent = '꾸미는 중… ' + Math.round(p * 100) + '%';
-      }, function (blob) {
-        if (blob) { item.deco = null; finish(true, blob); }
-        else {
+      var attempts = 0;
+      var tryCompose = function () {
+        attempts++;
+        composeVideo(state.file, D, function (p) {
+          go.textContent = '꾸미는 중… ' + Math.round(p * 100) + '%';
+        }, function (blob) {
+          if (blob) { item.deco = null; finish(true, blob); return; }
+          if (attempts < 2) { setTimeout(tryCompose, 500); return; }
           toast('이 브라우저는 영상 합성을 지원하지 않아 꾸미기 정보로 저장합니다 — 피드에서는 꾸민 그대로 보입니다.');
           idbPut(id, state.file).then(function () { finish(true, null); })['catch'](function () { finish(false); });
-        }
-      });
+        });
+      };
+      tryCompose();
     });
 
     refreshGo();
@@ -1778,6 +1785,11 @@
     close: function () { return close(); },
     upload: function () { return window.rkShortsUpload(); },
     list: function () { return feedItems().map(shortCard); },
+    latest: function () {
+      var mine = mineList();
+      var it = mine.length ? (itemById(mine[0].id) || null) : (feedItems()[0] || null);
+      return it ? shortCard(it) : null;
+    },
     shareToMessenger: function (id) { var it = itemById(id) || (S.cur || null); return it ? sendToMessenger(it) : false; },
     state: function () { return window.RKSHORTS736.state(); }
   };

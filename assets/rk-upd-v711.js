@@ -11,8 +11,8 @@
   if (window.__rkUpd711) return;
   window.__rkUpd711 = 1;
 
-  var VER = 'v736';
-  var MSG = '새로워졌어요: 레키 숏폼 — 틱톡처럼 위아래로 넘기는 우리 영상 · 좋아요 누르면 관련 영상이 이어집니다';
+  var VER = 'v739';
+  var MSG = '새로워졌어요: 레키 숏폼 — 틱톡처럼 위아래로 넘기는 우리 영상 · 좋아요 누르면 관련 영상이 이어지고 메신저로도 보냅니다';
   var KEY = 'rk_seen_ver_v1';
   var SHOW_MS = 6500;
   var SVG_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'
