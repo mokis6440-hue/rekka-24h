@@ -5272,6 +5272,7 @@
     armSilenceGuard(1800);
     /* v622 — 유튜브는 «유튜브 전용 모니터»(yt-official-v622.js)가 크게 맡는다 */
     if (k === 'yt') {
+      if (window.rkCctvCh && window.rkCctvCh.close) { try { window.rkCctvCh.close(); } catch (eCcY) {} }
       S.ch = 'yt';
       S.listKind = '';
       chipOn('yt');
@@ -5288,6 +5289,7 @@
     }
     /* v621 — 라디오는 TV 판 안의 별도 판(tv-extra)이 맡는다 */
     if (k === 'radio') {
+      if (window.rkCctvCh && window.rkCctvCh.close) { try { window.rkCctvCh.close(); } catch (eCcR) {} }
       if (window.rkTvxOpen) {
         S.ch = k;
         S.listKind = '';
@@ -5299,8 +5301,23 @@
         return true;
       }
     }
-    /* 다른 채널로 바꾸면 유튜브·라디오 판은 닫고 소리도 끊는다 */
+    /* v625 — 내 주변 도로 CCTV: 지금 있는 곳에서 가장 가까운 도로 CCTV를 바로 보여 준다 */
+    if (k === 'cctv') {
+      if (window.rkTvxClose) { try { window.rkTvxClose(); } catch (eCc0) {} }
+      S.listKind = '';
+      S.ch = k;
+      chipOn(k);
+      var lmc = $('rkt-list'); if (lmc) { lmc.hidden = true; lmc.innerHTML = ''; }
+      var abc = $('rkt-alt'); if (abc) abc.hidden = true;
+      stopScreen();
+      setNow('내 주변 도로 CCTV');
+      notifyRemote();
+      if (window.rkCctvCh && window.rkCctvCh.open) { try { window.rkCctvCh.open(); } catch (eCc1) {} }
+      return true;
+    }
+    /* 다른 채널로 바꾸면 유튜브·라디오·CCTV 판은 닫고 소리도 끊는다 */
     if (window.rkTvxClose) { try { window.rkTvxClose(); } catch (eC) {} }
+    if (window.rkCctvCh && window.rkCctvCh.close) { try { window.rkCctvCh.close(); } catch (eCc2) {} }
     S.listKind = '';
     S.ch = k;
     chipOn(k);
@@ -5499,6 +5516,7 @@
     var g = gate();
     if (g) g.classList.remove('rk-tv-on');
     if (window.rkTvxClose) { try { window.rkTvxClose(); } catch (eTx) {} }
+    if (window.rkCctvCh && window.rkCctvCh.close) { try { window.rkCctvCh.close(); } catch (eCc3) {} }
     var fr = $('rkt-fr'); if (fr) { fr.hidden = true; fr.innerHTML = ''; }
     var v = $('rkt-v'); if (v) { try { v.pause(); } catch (e) {} }
     hush();
@@ -6236,10 +6254,10 @@
   if (window.__rkTVRemote) return;
   window.__rkTVRemote = 1;
 
-  var ORDER = ['ytn', 'yonhap', 'kbs', 'movie', 'promo', 'ad', 'yt', 'radio'];
+  var ORDER = ['ytn', 'yonhap', 'kbs', 'movie', 'promo', 'ad', 'radio', 'cctv', 'yt'];
   var NAME = {
     ytn: 'YTN', yonhap: '연합뉴스TV', kbs: 'KBS 뉴스', movie: '무료영화',
-    promo: '홍보영상', ad: '광고영상', yt: '유튜브', radio: '라디오'
+    promo: '홍보영상', ad: '광고영상', yt: '유튜브', radio: '라디오', cctv: '내 주변 CCTV'
   };
   var VOL_KEY = 'rk-tv-vol-v621';
   var MUTE_KEY = 'rk-tv-mute-v621';

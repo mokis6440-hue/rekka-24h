@@ -1,0 +1,613 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v625 — TV·영화 전체화면(가로 회전) · PC·스마트TV·모든 폰 「꽉 찬 영화 보기」
+
+   사장님 지시
+     · 가로로 돌렸을 때 위 머리줄·아래 채널바·리모컨이 화면을 먹어 영화가 좁은 띠로
+       찌그러지던 것 → 전체화면(#rk-tv611.big)에서는 영상 판(.rkt-screen)이 화면 100% 를 차지한다.
+     · 머리줄(.rkt-hd) · 채널바(.rkt-chbar) · 리모컨(#rkt-rc) · 속보자막(#rkt-tk)은
+       영상 위에 얹는 오버레이이고 3초 뒤 자동으로 사라진다(html/.rktf-hide).
+     · 화면을 한 번 터치하거나 마우스를 조작하면 다시 나타났다가 3초 뒤 또 사라진다.
+     · [↻ 가로 전체화면] 단추 — requestFullscreen() + screen.orientation.lock('landscape').
+     · 가로 회전 폰 · 세로 폰 · PC(1280×800~) · TV 와이드에서 똑같이 동작한다.
+   이모지 금지 규칙 — 그림문자 없이 SVG/도형만 쓴다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+html.rk-tv-big,
+html.rk-tv-big body { background: #000 !important; }
+
+/* ── ① 영상 판이 화면을 100% 꽉 채운다 ───────────────────────────────── */
+#rk-tv611.big { display: block; background: #000; }
+#rk-tv611.big .rkt-screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  flex: none;
+  z-index: 1;
+  background: #000;
+}
+#rk-tv611.big #rkt-v {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+#rk-tv611.big .rkt-fr { position: absolute; inset: 0; width: 100%; height: 100%; }
+#rk-tv611.big .rkt-fr iframe { width: 100%; height: 100%; }
+
+/* ── ② 위·아래 막대는 영상 위에 얹는 오버레이 ───────────────────────── */
+#rk-tv611.big .rkt-hd {
+  z-index: 8;
+  padding-top: max(8px, env(safe-area-inset-top, 0px));
+  background: linear-gradient(180deg, rgba(2, 8, 16, .9) 0%, rgba(2, 8, 16, .56) 68%, rgba(2, 8, 16, 0) 100%);
+}
+#rk-tv611.big .rkt-hd b { flex: 1 1 auto; min-width: 0; max-width: none; }
+#rk-tv611.big .rkt-hd > * { flex-shrink: 0; }
+#rk-tv611.big .rkt-hd > b { flex-shrink: 1; }
+#rkt-rc-mini { flex-shrink: 0; }
+#rk-tv611.big .rkt-hd .rkt-sp { display: none; }
+#rk-tv611.big .rkt-chbar {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: var(--rktf-rc-h, 48px);
+  z-index: 7;
+  border-top: 0;
+  padding-bottom: 8px;
+  background: linear-gradient(0deg, rgba(3, 12, 24, .96) 0%, rgba(3, 12, 24, .84) 70%, rgba(3, 12, 24, 0) 100%);
+}
+#rk-tv611.big #rkt-rc {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 8;
+  background: linear-gradient(180deg, rgba(6, 20, 38, .92), rgba(3, 12, 24, .98));
+}
+#rk-tv611.big .rkt-list {
+  top: 54px;
+  bottom: calc(var(--rktf-rc-h, 48px) + var(--rktf-ch-h, 42px) + 8px);
+  z-index: 6;
+}
+html.rk-tv-big body #rkt-tk,
+body.rk-tv-big #rkt-tk {
+  bottom: calc(var(--rktf-rc-h, 48px) + var(--rktf-ch-h, 42px) + 2px);
+  height: 30px;
+  z-index: 7;
+}
+
+/* ── ③ 3초 뒤 자동 숨김(.rktf-hide) ─────────────────────────────────── */
+#rk-tv611.big .rkt-hd,
+#rk-tv611.big .rkt-chbar,
+#rk-tv611.big #rkt-rc,
+html.rk-tv-big body #rkt-tk {
+  transition: opacity .28s ease, transform .28s ease;
+  will-change: opacity, transform;
+}
+#rk-tv611.big.rktf-hide .rkt-hd { opacity: 0; transform: translateY(-100%); pointer-events: none; }
+#rk-tv611.big.rktf-hide .rkt-chbar { opacity: 0; transform: translateY(100%); pointer-events: none; }
+#rk-tv611.big.rktf-hide #rkt-rc { opacity: 0; transform: translateY(100%); pointer-events: none; }
+html.rk-tv-big.rktf-hide body #rkt-tk { opacity: 0 !important; pointer-events: none; }
+#rk-tv611.big.rktf-hide { cursor: none; }
+
+/* ── ④ 숨겼을 때 한 번 터치(또는 마우스 클릭)로 막대를 깨우는 투명 판 ── */
+#rk-tv611 .rktf-tap { display: none; }
+#rk-tv611.big .rktf-tap {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: transparent;
+}
+#rk-tv611.big.rktf-hide .rktf-tap { pointer-events: auto; }
+
+/* ── ④-b 메인 모니터의 영상 화면을 톡 터치 → 곧바로 전체화면 창으로 ── */
+#rk-tv611 .rktf-open { display: none; }
+#rk-tv611:not(.big) .rktf-open {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#rk-tv611[hidden] .rktf-open { display: none !important; }
+
+/* ── ④-c 유튜브 전용 모니터(#rkyo) — 영상 판 톡 터치 = 전체화면 ──────── */
+#rkyo-stage .rktf-yt-tap {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#rkyo-stage .rktf-yt-bar { display: none; }
+#rkyo-stage:fullscreen {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  background: #000;
+}
+#rkyo-stage:fullscreen::backdrop { background: #000; }
+#rkyo-stage:fullscreen iframe,
+#rkyo-stage:fullscreen video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+#rkyo-stage:fullscreen .rktf-yt-tap { pointer-events: none; }
+#rkyo-stage:fullscreen.rktf-hide .rktf-yt-tap { pointer-events: auto; }
+#rkyo-stage:fullscreen { cursor: default; }
+#rkyo-stage:fullscreen.rktf-hide { cursor: none; }
+#rkyo-stage:fullscreen .rktf-yt-bar {
+  display: flex;
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  z-index: 32;
+  align-items: center;
+  gap: 8px;
+  padding: max(8px, env(safe-area-inset-top, 0px)) 12px 12px;
+  background: linear-gradient(180deg, rgba(2, 8, 16, .9) 0%, rgba(2, 8, 16, .5) 70%, rgba(2, 8, 16, 0) 100%);
+  color: #e7f6ff;
+  transition: opacity .28s ease, transform .28s ease;
+}
+#rkyo-stage:fullscreen.rktf-hide .rktf-yt-bar {
+  opacity: 0;
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+#rkyo-stage .rktf-yt-lb {
+  font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 13px; font-weight: 900; letter-spacing: -.2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+#rkyo-stage .rktf-yt-sp { flex: 1 1 auto; }
+#rkyo-stage .rktf-yt-b {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 34px; padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(125, 211, 252, .5);
+  background: rgba(6, 22, 40, .82);
+  color: #e7f6ff;
+  font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 12.5px; font-weight: 900; letter-spacing: -.2px;
+  white-space: nowrap; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#rkyo-stage .rktf-yt-b svg { width: 15px; height: 15px; }
+#rkyo-stage .rktf-yt-b:active { transform: scale(.95); }
+
+/* ── ⑤ [↻ 가로 전체화면] — 전체화면 머리줄의 [축소] 옆 ──────────────── */
+#rk-tv611 #rkt-land { display: none !important; }
+#rk-tv611.big #rkt-land {
+  display: inline-flex !important;
+  width: auto;
+  height: 32px;
+  padding: 0 10px;
+  gap: 6px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: -.2px;
+  color: #e7f6ff;
+}
+#rk-tv611.big #rkt-land svg { width: 15px; height: 15px; }
+#rk-tv611.big #rkt-land .rktf-land-lb { line-height: 1; white-space: nowrap; }
+#rk-tv611.big #rkt-land.on {
+  background: linear-gradient(135deg, #0ea5e9, #0369a1);
+  border-color: #7dd3fc;
+  color: #fff;
+}
+#rk-tv611.big:fullscreen { width: 100vw !important; height: 100vh !important; background: #000; }
+#rk-tv611.big::backdrop { background: #000; }
+
+/* ── ⑤-b [리모컨] 을 머리줄 [🔊] 옆에 작은 글씨 · 반투명 검정으로 ────────── */
+#rk-tv611 #rkt-rc-mini { display: none !important; }
+#rk-tv611:not(.big) #rkt-rc-mini {
+  display: inline-flex !important;
+  width: auto;
+  height: 24px;
+  min-width: 0;
+  padding: 0 7px;
+  gap: 2px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: -.2px;
+  color: rgba(255, 255, 255, .92);
+  background: rgba(0, 0, 0, .45);
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 7px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+}
+#rk-tv611:not(.big) #rkt-rc-mini svg { width: 10px; height: 10px; }
+#rk-tv611:not(.big) #rkt-rc-mini .rktf-rcm-lb { line-height: 1; white-space: nowrap; }
+#rk-tv611:not(.big) #rkt-rc-mini.on {
+  background: rgba(0, 0, 0, .68);
+  border-color: rgba(125, 211, 252, .65);
+  color: #fff;
+}
+/* 접혀 있을 때는 모니터 아래 리모컨 줄/빈 여백이 전혀 없다 — 머리줄 [리모컨]을 눌러야 열린다 */
+html:not(.rk-tv-big) #rkt-rc.fold { display: none !important; }
+@media (min-width: 860px) {
+  #rk-tv611:not(.big) #rkt-rc-mini { height: 26px; padding: 0 9px; gap: 3px; font-size: 10px; }
+  #rk-tv611:not(.big) #rkt-rc-mini svg { width: 11px; height: 11px; }
+}
+
+/* [🔊] 활성(소리 켜짐) 표시는 쨍한 하늘색 대신 흐리고 은은한 반투명 톤으로 — 영상 시청 방해 없이 */
+#rk-tv611 #rkt-snd.on {
+  background: rgba(56, 189, 248, .28);
+  border-color: rgba(125, 211, 252, .38);
+  color: #e7f6ff;
+}
+
+/* ── ⑤-c [🔊] 를 터치하면 모니터 오른쪽 가장자리에 세로 빨간 볼륨 바 ───── */
+#rk-tv611 .rktf-vol {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 34px;
+  height: 78%;
+  max-height: 320px;
+  min-height: 112px;
+  padding: 8px 0 9px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .42);
+  border: 1px solid rgba(255, 255, 255, .2);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity .22s ease;
+}
+#rk-tv611 .rktf-vol[hidden] { display: none !important; }
+#rk-tv611 .rktf-vol.rktf-vol-off { opacity: 0; pointer-events: none; }
+#rk-tv611 .rktf-vol-num {
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+}
+#rk-tv611 .rktf-vol-rail {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  cursor: pointer;
+}
+#rk-tv611 .rktf-vol-rail::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .26);
+}
+#rk-tv611 .rktf-vol-fill {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 4px;
+  margin-left: -2px;
+  height: 80%;
+  border-radius: 999px;
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, .75);
+}
+#rk-tv611 .rktf-vol-knob {
+  position: absolute;
+  left: 50%;
+  bottom: 80%;
+  width: 14px;
+  height: 14px;
+  margin: 0 0 -7px -7px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid #fff;
+  box-shadow: 0 0 8px rgba(239, 68, 68, .8);
+  pointer-events: none;
+}
+#rk-tv611.big .rktf-vol { right: max(14px, calc((100% - 1180px) / 2)); width: 42px; height: 72%; max-height: 440px; min-height: 140px; padding: 11px 0 12px; }
+#rk-tv611.big .rktf-vol-num { font-size: 13px; }
+#rk-tv611.big .rktf-vol-rail::before, #rk-tv611.big .rktf-vol-fill { width: 5px; margin-left: -2.5px; }
+#rk-tv611.big .rktf-vol-knob { width: 18px; height: 18px; margin: 0 0 -9px -9px; }
+@media (orientation: landscape) and (max-height: 520px) {
+  #rk-tv611 .rktf-vol { height: 82%; min-height: 100px; max-height: 280px; }
+}
+
+/* ── ⑥ 화면 크기별 반응형 — 가로 회전 폰 · PC · TV ─────────────────── */
+@media (orientation: landscape) and (max-height: 520px) {
+  #rk-tv611.big .rkt-hd { padding: 4px 10px; padding-top: max(4px, env(safe-area-inset-top, 0px)); }
+  #rk-tv611.big .rkt-hd b { font-size: 13px; }
+  #rk-tv611.big .rkt-ic { width: 30px; height: 30px; border-radius: 9px; }
+  #rk-tv611.big .rkt-ic svg { width: 15px; height: 15px; }
+  #rk-tv611.big .rkt-live { font-size: 10px; padding: 3px 7px; }
+  #rk-tv611.big #rkt-land { height: 30px; padding: 0 9px; font-size: 11px; gap: 5px; }
+  #rk-tv611.big #rkt-land svg { width: 14px; height: 14px; }
+  #rk-tv611.big #rkt-big::after,
+  #rk-tv611.big #rkt-x::after { font-size: 11px; }
+  #rk-tv611.big .rkt-chbar { padding: 4px 10px; }
+  #rk-tv611.big .rkt-ch { font-size: 11px; padding: 5px 10px; }
+  #rk-tv611.big .rkt-nav { width: 28px; height: 30px; }
+  #rk-tv611.big #rkt-rc {
+    min-height: 40px;
+    padding: 3px 8px calc(3px + env(safe-area-inset-bottom, 0px));
+  }
+  #rk-tv611.big #rkt-rc .rrc-b,
+  #rk-tv611.big #rkt-rc .rrc-tgl { height: 32px; }
+  #rk-tv611.big .rkt-list { top: 42px; padding: 8px; }
+}
+/* ── ⑦ 내 주변 CCTV 채널 판(v625 · tv-cctv-v625.js) ─────────────────── */
+#rk-tv611 .rkt-cctv {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: none;
+  flex-direction: column;
+  background: #04121f;
+  color: #e0f2fe;
+  font-family: inherit;
+}
+#rk-tv611 .rkt-cctv.on { display: flex; }
+#rk-tv611 .rkt-cctv[hidden] { display: none !important; }
+#rk-tv611 .rkt-cctv-hd {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 4px 6px;
+  background: #0a2036;
+  border-bottom: 1px solid #17375a;
+}
+#rk-tv611 .rkt-cctv-hd .rkt-live { font-size: 8px; padding: 2px 6px; }
+#rk-tv611 .rkt-cctv-hd b {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 10px;
+  font-weight: 900;
+  color: #eaf6ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#rk-tv611 .rkt-cctv-sp { flex: 0 0 auto; }
+#rk-tv611 .rkt-cctv-dist {
+  flex: 0 0 auto;
+  font-size: 8.5px;
+  font-weight: 900;
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+#rk-tv611 .rkt-cctv-btn {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border-radius: 7px;
+  border: 1px solid #2b5a86;
+  background: #123a5e;
+  color: #e0f2fe;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#rk-tv611 .rkt-cctv-btn.on {
+  background-image: linear-gradient(135deg, #0ea5e9, #0369a1);
+  border-color: #7dd3fc;
+  color: #fff;
+}
+#rk-tv611 .rkt-cctv-btn[hidden] { display: none !important; }
+#rk-tv611 .rkt-cctv-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: #000;
+  overflow: hidden;
+}
+#rk-tv611 .rkt-cctv-stage video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+  display: block;
+}
+#rk-tv611 .rkt-cctv-state {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  z-index: 3;
+  max-width: 78%;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 211, 252, .35);
+  background: rgba(3, 14, 26, .8);
+  color: #bae6fd;
+  font-family: inherit;
+  font-size: 8.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#rk-tv611 .rkt-cctv-state[hidden] { display: none !important; }
+#rk-tv611 .rkt-cctv-msg {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  text-align: center;
+  background: radial-gradient(120% 90% at 50% 40%, rgba(12, 40, 68, .96) 0%, rgba(4, 14, 26, .98) 70%);
+}
+#rk-tv611 .rkt-cctv-msg[hidden] { display: none !important; }
+#rk-tv611 .rkt-cctv-msg b {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #eaf6ff;
+  line-height: 1.4;
+  letter-spacing: -.2px;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+#rk-tv611 .rkt-cctv-msg span {
+  max-width: 34em;
+  font-size: 8.8px;
+  font-weight: 800;
+  color: #93c5fd;
+  line-height: 1.45;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+#rk-tv611 .rkt-cctv-list {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 4px;
+  padding: 4px 5px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  background: #061527;
+  border-top: 1px solid rgba(125, 211, 252, .18);
+}
+#rk-tv611 .rkt-cctv-list[hidden] { display: none !important; }
+#rk-tv611 .rkt-cctv-list::-webkit-scrollbar { display: none; }
+#rk-tv611 .rkc-it {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 211, 252, .25);
+  background: rgba(10, 32, 56, .86);
+  color: #d8f0ff;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#rk-tv611 .rkc-it b { font-weight: 900; }
+#rk-tv611 .rkc-it em { font-style: normal; font-size: 8px; font-weight: 800; color: #7dd3fc; }
+#rk-tv611 .rkc-it.on {
+  background-image: linear-gradient(135deg, #0ea5e9, #0369a1);
+  border-color: #7dd3fc;
+  color: #fff;
+}
+#rk-tv611 .rkc-it.on em { color: #e0f2fe; }
+
+/* 전체화면(big) 안에서는 TV 머리줄이 이미 제목·단추를 보여 준다 — 판 머리줄은 접고 영상만 꽉 */
+#rk-tv611.big .rkt-cctv-hd { display: none; }
+#rk-tv611.big .rkt-cctv-state { left: 12px; top: 56px; font-size: 11px; padding: 3px 10px; }
+#rk-tv611.big .rkt-cctv-msg { gap: 10px; padding: 32px 24px; }
+#rk-tv611.big .rkt-cctv-msg b { font-size: 17px; line-height: 1.45; }
+#rk-tv611.big .rkt-cctv-msg span { font-size: 12.5px; }
+#rk-tv611.big .rkt-cctv-btn { font-size: 12.5px; padding: 8px 15px; border-radius: 10px; }
+#rk-tv611.big .rkt-cctv-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--rktf-rc-h, 48px) + var(--rktf-ch-h, 42px) + 4px);
+  z-index: 12;
+  padding: 4px max(10px, calc((100% - 1180px) / 2));
+  background: transparent;
+  border-top: 0;
+  transition: opacity .28s ease;
+}
+#rk-tv611.big.rktf-hide .rkt-cctv-list { opacity: 0; pointer-events: none; }
+#rk-tv611.big .rkc-it { font-size: 12px; padding: 6px 12px; gap: 6px; }
+#rk-tv611.big .rkc-it em { font-size: 10px; }
+@media (orientation: landscape) and (max-height: 520px) {
+  #rk-tv611.big .rkt-cctv-state { top: 40px; font-size: 10px; }
+  #rk-tv611.big .rkt-cctv-msg { gap: 6px; padding: 18px; }
+  #rk-tv611.big .rkt-cctv-msg b { font-size: 14px; }
+  #rk-tv611.big .rkt-cctv-msg span { font-size: 10.5px; }
+  #rk-tv611.big .rkt-cctv-btn { font-size: 11px; padding: 6px 12px; }
+  #rk-tv611.big .rkc-it { font-size: 10.5px; padding: 4px 10px; }
+}
+
+/* 좁은 세로 폰(≤ 480px) — 머리줄에 [가로 전체화면]까지 한 줄에 들어가게 살짝 조인다 */
+@media (max-width: 480px) and (orientation: portrait) {
+  #rk-tv611.big .rkt-hd { padding: 8px 6px; padding-top: max(8px, env(safe-area-inset-top, 0px)); gap: 3px; }
+  #rk-tv611.big .rkt-live { font-size: 9.5px; padding: 2px 6px; }
+  #rk-tv611.big .rkt-ic { width: 30px; height: 30px; }
+  #rk-tv611.big .rkt-ic svg { width: 14px; height: 14px; }
+  #rk-tv611.big #rkt-land { height: 30px; padding: 0 8px; gap: 4px; font-size: 10.5px; }
+  #rk-tv611.big #rkt-land svg { width: 13px; height: 13px; }
+  #rk-tv611.big #rkt-big, #rk-tv611.big #rkt-x { width: auto; min-width: 30px; padding: 0 8px; gap: 4px; }
+  #rk-tv611.big #rkt-big::after, #rk-tv611.big #rkt-x::after { font-size: 11px; }
+}
+@media (min-width: 900px) {
+  #rk-tv611.big .rkt-hd { padding: 12px 22px; }
+  #rk-tv611.big .rkt-hd b { font-size: 17px; }
+  #rk-tv611.big .rkt-live { font-size: 12px; padding: 4px 10px; }
+  #rk-tv611.big .rkt-ic { width: 38px; height: 38px; border-radius: 11px; }
+  #rk-tv611.big .rkt-ic svg { width: 18px; height: 18px; }
+  #rk-tv611.big #rkt-land { height: 38px; padding: 0 14px; font-size: 13px; gap: 7px; }
+  #rk-tv611.big #rkt-land svg { width: 17px; height: 17px; }
+  #rk-tv611.big #rkt-big::after,
+  #rk-tv611.big #rkt-x::after { font-size: 13px; }
+  #rk-tv611.big .rkt-chbar {
+    padding: 8px max(22px, calc((100% - 1180px) / 2));
+    gap: 6px;
+  }
+  #rk-tv611.big .rkt-ch { font-size: 13px; padding: 8px 14px; }
+  #rk-tv611.big .rkt-nav { width: 34px; height: 36px; }
+  #rk-tv611.big #rkt-rc {
+    min-height: 56px;
+    padding-left: max(22px, calc((100% - 1180px) / 2));
+    padding-right: max(22px, calc((100% - 1180px) / 2));
+  }
+  #rk-tv611.big #rkt-rc .rrc-b { height: 42px; min-width: 34px; padding: 0 6px; font-size: 12px; }
+  #rk-tv611.big #rkt-rc .rrc-b svg { width: 18px; height: 18px; }
+  #rk-tv611.big #rkt-rc .rrc-ch { font-size: 12px; padding: 0 8px 0 9px; }
+  #rk-tv611.big #rkt-rc .rrc-ch svg { width: 10px; height: 10px; }
+  #rk-tv611.big #rkt-rc .rrc-tgl { height: 42px; padding: 0 12px; font-size: 12px; }
+  #rk-tv611.big #rkt-rc .rrc-tgl svg { width: 14px; height: 14px; }
+  #rk-tv611.big #rkt-rc .rrc-vol { font-size: 12px; min-width: 28px; }
+  #rk-tv611.big .rkt-list {
+    top: 70px;
+    padding: 14px max(22px, calc((100% - 1180px) / 2));
+    gap: 8px;
+  }
+  #rk-tv611.big .rkt-lm-i img,
+  #rk-tv611.big .rkt-lm-ph { width: 128px; height: 72px; }
+  #rk-tv611.big .rkt-lm-t b { font-size: 14px; }
+  #rk-tv611.big .rkt-lm-t em { font-size: 12px; }
+}

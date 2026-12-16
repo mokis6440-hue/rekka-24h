@@ -18,10 +18,10 @@
   if (window.__rkTVRemote) return;
   window.__rkTVRemote = 1;
 
-  var ORDER = ['ytn', 'yonhap', 'kbs', 'movie', 'promo', 'ad', 'yt', 'radio'];
+  var ORDER = ['ytn', 'yonhap', 'kbs', 'movie', 'promo', 'ad', 'radio', 'cctv', 'yt'];
   var NAME = {
     ytn: 'YTN', yonhap: '연합뉴스TV', kbs: 'KBS 뉴스', movie: '무료영화',
-    promo: '홍보영상', ad: '광고영상', yt: '유튜브', radio: '라디오'
+    promo: '홍보영상', ad: '광고영상', yt: '유튜브', radio: '라디오', cctv: '내 주변 CCTV'
   };
   var VOL_KEY = 'rk-tv-vol-v621';
   var MUTE_KEY = 'rk-tv-mute-v621';
