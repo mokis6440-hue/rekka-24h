@@ -21,12 +21,23 @@
       if (a >= 0 && b > a) document.body.insertAdjacentHTML('afterbegin', html.slice(a, b + '</defs></svg>'.length));
     })['catch'](function () {});
     var l1 = document.createElement('link');
-    l1.rel = 'stylesheet'; l1.href = '../assets/rk-messenger-v736.css?v=742';
+    l1.rel = 'stylesheet'; l1.href = '../assets/rk-messenger-v736.css?v=743';
     document.head.appendChild(l1);
     var s1 = document.createElement('script');
-    s1.src = '../assets/rk-messenger-v736.js?v=742';
+    s1.src = '../assets/rk-messenger-v736.js?v=743';
     s1.onload = function () {
       var ch = q.get('ch') || '';
+      if (q.get('share') === '1') {
+        /* 숏폼이 실제로 보내는 모양 그대로 — rk:share-short-to-messenger 카드 */
+        setTimeout(function () {
+          try {
+            document.dispatchEvent(new CustomEvent('rk:share-short-to-messenger', { detail: {
+              kind: 'shorts', id: 'sh-road', t: '눈길 빙결 구간 — 렉카연대 출동 영상', d: '고속도로 빙결 구간에서 크레인 구난 작업',
+              cat: '출동', tags: ['구난', '빙결'], by: '렉카연대', at: '', thumb: '', src: '', url: '', from: '숏폼', ts: 1
+            } }));
+          } catch (e) {}
+        }, 1800);
+      }
       var tries = 0;
       var t = setInterval(function () {
         tries++;

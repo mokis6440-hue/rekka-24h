@@ -1248,26 +1248,11 @@
     box.insertBefore(b, box.firstChild);
     return true;
   }
-  /* 대문 [전체 메뉴 20] 칩 줄에도 «톡» 칩 하나 — 눌러서 바로 연다(20개 숫자는 그대로) */
-  function injectMenuChip() {
-    var chips = document.getElementById('rkl-chips');
-    if (!chips || chips.querySelector('#rkmg-chip')) return false;
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.id = 'rkmg-chip';
-    b.className = 'rkl-chip rkmg-chip';
-    b.setAttribute('aria-label', '레키 메신저 — 공지 채널 · 대화방 · 비밀방');
-    b.innerHTML = '<span class="cn">톡</span>레키 메신저';
-    b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); open({}); });
-    chips.appendChild(b);
-    return true;
-  }
   var injN = 0;
   var injT = setInterval(function () {
     injN++;
     injectGroupEntry();
     injectAppsEntry();
-    injectMenuChip();
     if (injN > 1200) clearInterval(injT);      /* 30분 뒤에는 스스로 멈춘다(그 뒤엔 화면이 이미 만들어져 있다) */
   }, 1500);
 
