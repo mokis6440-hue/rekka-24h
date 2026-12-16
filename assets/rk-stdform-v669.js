@@ -627,7 +627,7 @@
           for (var li = 0; li < lay.lines.length; li++) {
             var px = lay.perLinePx[li] || lay.pxAll;
             ctx.font = font(px, cell.b || '500');
-            ctx.fillStyle = cell.color || '#111111';
+            ctx.fillStyle = cell.color || '#0f172a';
             ctx.textAlign = lay.align === 'right' ? 'right' : (lay.align === 'center' ? 'center' : 'left');
             var tx = lay.align === 'right' ? (cx + cw - g.padX) : (lay.align === 'center' ? (cx + cw / 2) : (cx + g.padX));
             ctx.fillText(lay.lines[li], tx, ty + li * lay.lh);
@@ -636,7 +636,7 @@
         }
       }
       /* 칸 테두리 */
-      ctx.strokeStyle = '#111111';
+      ctx.strokeStyle = '#475569';
       ctx.lineWidth = Math.max(1.2, 1.7 * K);
       for (i = 0; i < g.cells.length; i++) {
         var c3 = g.cells[i];
@@ -658,7 +658,7 @@
         var px2 = Math.min(base, Math.floor((vh - 16 * K) / Math.max(1, n)) - 2);
         if (px2 < 11 * K) px2 = 11 * K;
         ctx.font = font(px2, c4.cell.b || '800');
-        ctx.fillStyle = c4.cell.color || '#111111';
+        ctx.fillStyle = c4.cell.color || '#0c4a6e';
         ctx.textAlign = 'center';
         var step = px2 + 3 * K;
         var sy = vy + vh / 2 - (n - 1) * step / 2;
@@ -690,64 +690,64 @@
         [{ t: '차량번호 :', b: '700', align: 'center', sz: 17, mn: 12 }, { t: m.tcar || '', sz: 18, mn: 11, ml: 1 }],
         [{ t: '연 락 처 :', b: '700', align: 'center', sz: 17, mn: 12 }, { t: m.ttel || '', sz: 18, mn: 11, ml: 1 }]
       ];
-      var lall = [[{ t: '피견인차', vb: 1, rs: 4, bg: '#eef3fb', b: '800', sz: 20 }].concat(lRows[0]),
+      var lall = [[{ t: '피견인차', vb: 1, rs: 4, bg: '#eff6ff', color: '#0c4a6e', b: '800', sz: 20 }].concat(lRows[0]),
         [{ t: '견인일자 :', b: '700', align: 'center', sz: 17, mn: 12 }, { t: m.tdate || '', sz: 18, mn: 11, ml: 2 }],
         [{ t: '차 명 :', b: '700', align: 'center', sz: 17, mn: 12 }, { t: m.tname || '', sz: 18, mn: 11, ml: 2 }],
         [{ t: '차량번호 :', b: '700', align: 'center', sz: 17, mn: 12 }, { t: m.tcar || '', sz: 18, mn: 11, ml: 1 }],
         [{ t: '연 락 처 :', b: '700', align: 'center', sz: 17, mn: 12 }, { t: m.ttel || '', sz: 18, mn: 11, ml: 1 }]];
       /* rowspan 셀은 첫 줄에만 넣고 나머지 줄은 그 줄 첫 칸부터 시작한다 */
       var leftRows = [
-        [{ t: '피견인차', vb: 1, rs: 4, bg: '#eef3fb', b: '800', sz: 20 }, { t: '견인일자 :', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tdate || '        년     월     일', sz: 18, mn: 11, ml: 2 }],
-        [{ t: '차 명 :', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tname || '', sz: 18, mn: 11, ml: 2 }],
-        [{ t: '차량번호 :', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tcar || '', sz: 18, mn: 11, ml: 1 }],
-        [{ t: '연 락 처 :', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.ttel || '', sz: 18, mn: 11, ml: 1 }]
+        [{ t: '피견인차', vb: 1, rs: 4, bg: '#eff6ff', color: '#0c4a6e', b: '800', sz: 20 }, { t: '견인일자 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tdate || '        년     월     일', sz: 18, mn: 11, ml: 2 }],
+        [{ t: '차 명 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tname || '', sz: 18, mn: 11, ml: 2 }],
+        [{ t: '차량번호 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tcar || '', sz: 18, mn: 11, ml: 1 }],
+        [{ t: '연 락 처 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.ttel || '', sz: 18, mn: 11, ml: 1 }]
       ];
       var rightRows = [
-        [{ t: '공급자', vb: 1, rs: 4, bg: '#eef3fb', b: '800', sz: 20 }, { t: '등록번호', b: '900', align: 'center', sz: 17, mn: 11 }, { t: m.sno || '', cs: 3, sz: 18, mn: 11, ml: 1 }],
-        [{ t: '상 호', b: '900', align: 'center', sz: 17, mn: 11 }, { t: m.sname || '', sz: 18, mn: 11, ml: 2 }, { t: '대표자', b: '900', align: 'center', sz: 17, mn: 11 }, { t: m.sceo || '', sz: 18, mn: 11, ml: 1 }],
-        [{ t: '사업장소재지', b: '900', align: 'center', sz: 16, mn: 10, ml: 2 }, { t: m.saddr || '', cs: 3, sz: 18, mn: 11, ml: 2 }],
-        [{ t: '업 태', b: '900', align: 'center', sz: 17, mn: 11 }, { t: m.stype || '', sz: 18, mn: 11, ml: 2 }, { t: '종목', b: '900', align: 'center', sz: 17, mn: 11 }, { t: m.sitem || '', sz: 18, mn: 11, ml: 2 }]
+        [{ t: '공급자', vb: 1, rs: 4, bg: '#fff5f5', color: '#7c2d12', b: '800', sz: 20 }, { t: '등록번호', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 11 }, { t: m.sno || '', cs: 3, sz: 18, mn: 11, ml: 1 }],
+        [{ t: '상 호', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 11 }, { t: m.sname || '', sz: 18, mn: 11, ml: 2 }, { t: '대표자', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 11 }, { t: m.sceo || '', sz: 18, mn: 11, ml: 1 }],
+        [{ t: '사업장소재지', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 16, mn: 10, ml: 2 }, { t: m.saddr || '', cs: 3, sz: 18, mn: 11, ml: 2 }],
+        [{ t: '업 태', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 11 }, { t: m.stype || '', sz: 18, mn: 11, ml: 2 }, { t: '종목', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 11 }, { t: m.sitem || '', sz: 18, mn: 11, ml: 2 }]
       ];
       /* 빈칸 표시용 셀 정리 — rowspan 이 있는 줄은 칸 수가 1개 적다 */
       var lg = planGrid(lcols, [
-        [{ t: '견인일자 :', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tdate || '        년     월     일', sz: 18, mn: 11, ml: 2 }],
-        [{ skip: 1 }, { t: '차 명 :', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tname || '', sz: 18, mn: 11, ml: 2 }],
-        [{ skip: 1 }, { t: '차량번호 :', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tcar || '', sz: 18, mn: 11, ml: 1 }],
-        [{ skip: 1 }, { t: '연 락 처 :', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.ttel || '', sz: 18, mn: 11, ml: 1 }]
+        [{ t: '견인일자 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tdate || '        년     월     일', sz: 18, mn: 11, ml: 2 }],
+        [{ skip: 1 }, { t: '차 명 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tname || '', sz: 18, mn: 11, ml: 2 }],
+        [{ skip: 1 }, { t: '차량번호 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tcar || '', sz: 18, mn: 11, ml: 1 }],
+        [{ skip: 1 }, { t: '연 락 처 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.ttel || '', sz: 18, mn: 11, ml: 1 }]
       ], { K: K, minRowH: 43, padX: 8, padY: 4 });
       var rg = planGrid(rcols, [
-        [{ t: '등록번호', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sno || '', cs: 3, sz: 18, mn: 11, ml: 1 }],
-        [{ skip: 1 }, { t: '상 호', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sname || '', sz: 18, mn: 11, ml: 2 }, { t: '대표자', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sceo || '', sz: 18, mn: 11, ml: 1 }],
-        [{ skip: 1 }, { t: '사업장소재지', b: '900', align: 'center', sz: 16, mn: 9, ml: 2 }, { t: m.saddr || '', cs: 3, sz: 18, mn: 11, ml: 2 }],
-        [{ skip: 1 }, { t: '업 태', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.stype || '', sz: 18, mn: 11, ml: 2 }, { t: '종목', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sitem || '', sz: 18, mn: 11, ml: 2 }]
+        [{ t: '등록번호', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sno || '', cs: 3, sz: 18, mn: 11, ml: 1 }],
+        [{ skip: 1 }, { t: '상 호', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sname || '', sz: 18, mn: 11, ml: 2 }, { t: '대표자', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sceo || '', sz: 18, mn: 11, ml: 1 }],
+        [{ skip: 1 }, { t: '사업장소재지', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 16, mn: 9, ml: 2 }, { t: m.saddr || '', cs: 3, sz: 18, mn: 11, ml: 2 }],
+        [{ skip: 1 }, { t: '업 태', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.stype || '', sz: 18, mn: 11, ml: 2 }, { t: '종목', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sitem || '', sz: 18, mn: 11, ml: 2 }]
       ], { K: K, minRowH: 43, padX: 8, padY: 4 });
       var rowHs = [];
       for (var ri = 0; ri < 4; ri++) rowHs.push(Math.max(lg.rowHs[ri], rg.rowHs[ri]));
       lg = planGrid(lcols, [
-        [{ t: '견인일자 :', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tdate || '        년     월     일', sz: 18, mn: 11, ml: 2 }],
-        [{ skip: 1 }, { t: '차 명 :', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tname || '', sz: 18, mn: 11, ml: 2 }],
-        [{ skip: 1 }, { t: '차량번호 :', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tcar || '', sz: 18, mn: 11, ml: 1 }],
-        [{ skip: 1 }, { t: '연 락 처 :', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.ttel || '', sz: 18, mn: 11, ml: 1 }]
+        [{ t: '견인일자 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tdate || '        년     월     일', sz: 18, mn: 11, ml: 2 }],
+        [{ skip: 1 }, { t: '차 명 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tname || '', sz: 18, mn: 11, ml: 2 }],
+        [{ skip: 1 }, { t: '차량번호 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tcar || '', sz: 18, mn: 11, ml: 1 }],
+        [{ skip: 1 }, { t: '연 락 처 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.ttel || '', sz: 18, mn: 11, ml: 1 }]
       ], { K: K, minRowH: 43, padX: 8, padY: 4, rowHs: rowHs });
       rg = planGrid(rcols, [
-        [{ t: '등록번호', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sno || '', cs: 3, sz: 18, mn: 11, ml: 1 }],
-        [{ skip: 1 }, { t: '상 호', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sname || '', sz: 18, mn: 11, ml: 2 }, { t: '대표자', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sceo || '', sz: 18, mn: 11, ml: 1 }],
-        [{ skip: 1 }, { t: '사업장소재지', b: '900', align: 'center', sz: 16, mn: 9, ml: 2 }, { t: m.saddr || '', cs: 3, sz: 18, mn: 11, ml: 2 }],
-        [{ skip: 1 }, { t: '업 태', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.stype || '', sz: 18, mn: 11, ml: 2 }, { t: '종목', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sitem || '', sz: 18, mn: 11, ml: 2 }]
+        [{ t: '등록번호', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sno || '', cs: 3, sz: 18, mn: 11, ml: 1 }],
+        [{ skip: 1 }, { t: '상 호', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sname || '', sz: 18, mn: 11, ml: 2 }, { t: '대표자', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sceo || '', sz: 18, mn: 11, ml: 1 }],
+        [{ skip: 1 }, { t: '사업장소재지', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 16, mn: 9, ml: 2 }, { t: m.saddr || '', cs: 3, sz: 18, mn: 11, ml: 2 }],
+        [{ skip: 1 }, { t: '업 태', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.stype || '', sz: 18, mn: 11, ml: 2 }, { t: '종목', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sitem || '', sz: 18, mn: 11, ml: 2 }]
       ], { K: K, minRowH: 43, padX: 8, padY: 4, rowHs: rowHs });
       /* 왼쪽 표에 피견인차 세로 헤더를 첫 줄에 끼워 넣는다(칸 폭은 [vhead, label, value] 3열) */
       var lcols3 = lcols;   /* [vhead, label, value] */
       var leftWithV = planGrid(lcols3, [
-        [{ t: '피견인차', vb: 1, rs: 4, bg: '#eef3fb', b: '800', sz: 20 }, { t: '견인일자 :', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tdate || '        년     월     일', sz: 18, mn: 11, ml: 2 }],
-        [{ t: '차 명 :', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tname || '', sz: 18, mn: 11, ml: 2 }],
-        [{ t: '차량번호 :', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tcar || '', sz: 18, mn: 11, ml: 1 }],
-        [{ t: '연 락 처 :', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.ttel || '', sz: 18, mn: 11, ml: 1 }]
+        [{ t: '피견인차', vb: 1, rs: 4, bg: '#eff6ff', color: '#0c4a6e', b: '800', sz: 20 }, { t: '견인일자 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tdate || '        년     월     일', sz: 18, mn: 11, ml: 2 }],
+        [{ t: '차 명 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tname || '', sz: 18, mn: 11, ml: 2 }],
+        [{ t: '차량번호 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.tcar || '', sz: 18, mn: 11, ml: 1 }],
+        [{ t: '연 락 처 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 12 }, { t: m.ttel || '', sz: 18, mn: 11, ml: 1 }]
       ], { K: K, rowHs: rowHs });
       var rightWithV = planGrid(rcols, [
-        [{ t: '공급자', vb: 1, rs: 4, bg: '#eef3fb', b: '800', sz: 20 }, { t: '등록번호', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sno || '', cs: 3, sz: 18, mn: 11, ml: 1 }],
-        [{ skip: 1 }, { t: '상 호', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sname || '', sz: 18, mn: 11, ml: 2 }, { t: '대표자', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sceo || '', sz: 18, mn: 11, ml: 1 }],
-        [{ skip: 1 }, { t: '사업장소재지', b: '900', align: 'center', sz: 16, mn: 9, ml: 2 }, { t: m.saddr || '', cs: 3, sz: 18, mn: 11, ml: 2 }],
-        [{ skip: 1 }, { t: '업 태', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.stype || '', sz: 18, mn: 11, ml: 2 }, { t: '종목', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sitem || '', sz: 18, mn: 11, ml: 2 }]
+        [{ t: '공급자', vb: 1, rs: 4, bg: '#fff5f5', color: '#7c2d12', b: '800', sz: 20 }, { t: '등록번호', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sno || '', cs: 3, sz: 18, mn: 11, ml: 1 }],
+        [{ skip: 1 }, { t: '상 호', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sname || '', sz: 18, mn: 11, ml: 2 }, { t: '대표자', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sceo || '', sz: 18, mn: 11, ml: 1 }],
+        [{ skip: 1 }, { t: '사업장소재지', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 16, mn: 9, ml: 2 }, { t: m.saddr || '', cs: 3, sz: 18, mn: 11, ml: 2 }],
+        [{ skip: 1 }, { t: '업 태', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.stype || '', sz: 18, mn: 11, ml: 2 }, { t: '종목', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sitem || '', sz: 18, mn: 11, ml: 2 }]
       ], { K: K, rowHs: rowHs });
       /* 좌표: 왼쪽 표의 첫 열(vhead) 너비 46K 를 뺀 나머지로 칸 폭을 다시 잡는다 */
       var lcolV = [Math.round(46 * K), Math.round((leftW - Math.round(46 * K)) * 0.34), 0];
@@ -755,16 +755,16 @@
       var rcolV = [Math.round(46 * K), Math.round((rightW - Math.round(46 * K)) * 0.20), Math.round((rightW - Math.round(46 * K)) * 0.42), Math.round((rightW - Math.round(46 * K)) * 0.12), 0];
       rcolV[4] = rightW - rcolV[0] - rcolV[1] - rcolV[2] - rcolV[3];
       leftWithV = planGrid(lcolV, [
-        [{ t: '피견인차', vb: 1, rs: 4, bg: '#eef3fb', b: '800', sz: 20 }, { t: '견인일자 :', b: '900', align: 'center', sz: 17, mn: 11 }, { t: m.tdate || '        년     월     일', sz: 18, mn: 11, ml: 2 }],
-        [{ skip: 1 }, { t: '차 명 :', b: '900', align: 'center', sz: 17, mn: 11 }, { t: m.tname || '', sz: 18, mn: 11, ml: 2 }],
-        [{ skip: 1 }, { t: '차량번호 :', b: '900', align: 'center', sz: 17, mn: 11 }, { t: m.tcar || '', sz: 18, mn: 11, ml: 1 }],
-        [{ skip: 1 }, { t: '연 락 처 :', b: '900', align: 'center', sz: 17, mn: 11 }, { t: m.ttel || '', sz: 18, mn: 11, ml: 1 }]
+        [{ t: '피견인차', vb: 1, rs: 4, bg: '#eff6ff', color: '#0c4a6e', b: '800', sz: 20 }, { t: '견인일자 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 11 }, { t: m.tdate || '        년     월     일', sz: 18, mn: 11, ml: 2 }],
+        [{ skip: 1 }, { t: '차 명 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 11 }, { t: m.tname || '', sz: 18, mn: 11, ml: 2 }],
+        [{ skip: 1 }, { t: '차량번호 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 11 }, { t: m.tcar || '', sz: 18, mn: 11, ml: 1 }],
+        [{ skip: 1 }, { t: '연 락 처 :', bg: '#f5faff', color: '#334155', b: '900', align: 'center', sz: 17, mn: 11 }, { t: m.ttel || '', sz: 18, mn: 11, ml: 1 }]
       ], { K: K, rowHs: rowHs });
       rightWithV = planGrid(rcolV, [
-        [{ t: '공급자', vb: 1, rs: 4, bg: '#eef3fb', b: '800', sz: 20 }, { t: '등록번호', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sno || '', cs: 3, sz: 18, mn: 11, ml: 1 }],
-        [{ skip: 1 }, { t: '상 호', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sname || '', sz: 18, mn: 11, ml: 2 }, { t: '대표자', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sceo || '', sz: 18, mn: 11, ml: 1 }],
-        [{ skip: 1 }, { t: '사업장소재지', b: '900', align: 'center', sz: 16, mn: 9, ml: 2 }, { t: m.saddr || '', cs: 3, sz: 18, mn: 11, ml: 2 }],
-        [{ skip: 1 }, { t: '업 태', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.stype || '', sz: 18, mn: 11, ml: 2 }, { t: '종목', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sitem || '', sz: 18, mn: 11, ml: 2 }]
+        [{ t: '공급자', vb: 1, rs: 4, bg: '#fff5f5', color: '#7c2d12', b: '800', sz: 20 }, { t: '등록번호', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sno || '', cs: 3, sz: 18, mn: 11, ml: 1 }],
+        [{ skip: 1 }, { t: '상 호', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sname || '', sz: 18, mn: 11, ml: 2 }, { t: '대표자', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sceo || '', sz: 18, mn: 11, ml: 1 }],
+        [{ skip: 1 }, { t: '사업장소재지', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 16, mn: 9, ml: 2 }, { t: m.saddr || '', cs: 3, sz: 18, mn: 11, ml: 2 }],
+        [{ skip: 1 }, { t: '업 태', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.stype || '', sz: 18, mn: 11, ml: 2 }, { t: '종목', bg: '#fffaf8', color: '#7c2d12', b: '900', align: 'center', sz: 17, mn: 10 }, { t: m.sitem || '', sz: 18, mn: 11, ml: 2 }]
       ], { K: K, rowHs: rowHs });
       model.leftGrid = leftWithV; model.rightGrid = rightWithV;
       model.leftX = MX; model.rightX = MX + leftW + gap; model.leftW = leftW; model.rightW = rightW;
@@ -803,69 +803,69 @@
       var WEIGHT = (m.weight ? m.weight + ' t' : '        t') + ' (구간 : ' + (m.section || '') + ' )';
       var mainRows = [
         /* 0 header */
-        [{ t: '구 분', cs: 2, align: 'center', b: '800', sz: 20, mn: 13, bg: '#e8eef8' },
-         { t: '산출내역', align: 'center', b: '800', sz: 20, mn: 13, bg: '#e8eef8' },
-         { t: '금 액', align: 'center', b: '800', sz: 20, mn: 13, bg: '#e8eef8' },
-         { t: '비 고', align: 'center', b: '800', sz: 20, mn: 13, bg: '#e8eef8' }],
+        [{ t: '구 분', cs: 2, align: 'center', b: '800', sz: 20, mn: 13, bg: '#eff6ff', color: '#0c4a6e' },
+         { t: '산출내역', align: 'center', b: '800', sz: 20, mn: 13, bg: '#eff6ff', color: '#0c4a6e' },
+         { t: '금 액', align: 'center', b: '800', sz: 20, mn: 13, bg: '#eff6ff', color: '#0c4a6e' },
+         { t: '비 고', align: 'center', b: '800', sz: 20, mn: 13, bg: '#eff6ff', color: '#0c4a6e' }],
         /* 1 견인운임 */
-        [{ t: '할증적용', vb: 1, rs: 4, bg: '#eef3fb', b: '800', sz: 21 },
-         { t: '견인운임', b: '800', align: 'center', sz: 19, mn: 12, ml: 2 },
+        [{ t: '할증적용', vb: 1, rs: 4, bg: '#f0f7ff', color: '#0c4a6e', b: '800', sz: 21 },
+         { t: '견인운임', bg: '#f8fafc', color: '#1e293b', b: '800', align: 'center', sz: 19, mn: 12, ml: 2 },
          { lines: ['○ 피견인차 차량중량(공차상태) : ' + WEIGHT, '○ 견인거리 : ' + (m.km ? m.km + ' km' : '      km')], sz: 19, mn: 13, ml: 2 },
          { t: amtTxt(m.towAmt), align: 'right', b: '800', sz: 21, mn: 12, ml: 1 },
          { t: m.towNote || '', sz: 17, mn: 11, ml: 2 }],
         /* 2 하체작업비 */
-        [{ skip: 1 }, { t: '하체작업비', b: '800', align: 'center', sz: 19, mn: 12, ml: 2 },
+        [{ skip: 1 }, { t: '하체작업비', bg: '#f8fafc', color: '#1e293b', b: '800', align: 'center', sz: 19, mn: 12, ml: 2 },
          { lines: ['○ 작업내용 : ' + (m.bodyText || '')], sz: 19, mn: 13, ml: 2 },
          { t: amtTxt(m.bodyAmt), align: 'right', b: '800', sz: 21, mn: 12, ml: 1 },
          { t: m.bodyNote || '', sz: 17, mn: 11, ml: 2 }],
         /* 3 안전조치비 */
-        [{ skip: 1 }, { t: '안전조치비', b: '800', align: 'center', sz: 19, mn: 12, ml: 2 },
+        [{ skip: 1 }, { t: '안전조치비', bg: '#f8fafc', color: '#1e293b', b: '800', align: 'center', sz: 19, mn: 12, ml: 2 },
          { lines: ['○ 내용 : ' + (m.safetyText || '')], sz: 19, mn: 13, ml: 2 },
          { t: amtTxt(m.safetyAmt), align: 'right', b: '800', sz: 21, mn: 12, ml: 1 },
          { t: m.safetyNote || '', sz: 17, mn: 11, ml: 2 }],
         /* 4 할증료 */
-        [{ skip: 1 }, { t: '할증료', b: '800', align: 'center', sz: 19, mn: 12, ml: 2 },
+        [{ skip: 1 }, { t: '할증료', bg: '#f8fafc', color: '#1e293b', b: '800', align: 'center', sz: 19, mn: 12, ml: 2 },
          { lines: ['○ 할증 항목 : ' + (m.surItems || ''), '○ 할증률 : ' + (m.surRate || '')], sz: 19, mn: 13, ml: 2 },
          { t: amtTxt(m.surAmt), align: 'right', b: '800', sz: 21, mn: 12, ml: 1 },
          { t: m.surNote || '', sz: 17, mn: 11, ml: 2 }],
         /* 5 소계 ① */
-        [{ t: '소 계 ①', cs: 3, align: 'center', b: '800', sz: 21, mn: 13, bg: '#eef3fb' },
-         { t: won0(S1), align: 'right', b: '900', sz: 22, mn: 12, ml: 1, bg: '#eef3fb' },
-         { t: m.sub1Note || '', sz: 17, mn: 11, ml: 2, bg: '#eef3fb' }],
+        [{ t: '소 계 ①', cs: 3, align: 'center', b: '800', sz: 21, mn: 13, bg: '#e0f2fe', color: '#0c4a6e' },
+         { t: won0(S1), align: 'right', b: '900', sz: 22, mn: 12, ml: 1, bg: '#e0f2fe', color: '#075985' },
+         { t: m.sub1Note || '', sz: 17, mn: 11, ml: 2, bg: '#e0f2fe' }],
         /* 6 구난장비사용료 */
-        [{ t: '할증미적용', vb: 1, rs: 5, bg: '#eef3fb', b: '800', sz: 21 },
-         { t: '구난장비사용료\n(기본 4시간)', b: '800', align: 'center', sz: 19, mn: 12, ml: 2 },
+        [{ t: '할증미적용', vb: 1, rs: 5, bg: '#f0f7ff', color: '#0c4a6e', b: '800', sz: 21 },
+         { t: '구난장비사용료\n(기본 4시간)', bg: '#f8fafc', color: '#1e293b', b: '800', align: 'center', sz: 19, mn: 12, ml: 2 },
          { lines: [stStr, '○ 사용시간 : ' + (m.rescueTime || '')], sz: 19, mn: 13, ml: 2 },
          { t: amtTxt(m.rescueAmt), align: 'right', b: '800', sz: 21, mn: 12, ml: 1 },
-         { t: '해당사항\n체크', align: 'center', sz: 16, mn: 11, color: '#222222', ml: 2 }],
+         { t: '해당사항\n체크', align: 'center', sz: 16, mn: 11, color: '#475569', bg: '#f8fafc', ml: 2 }],
         /* 7 윈치사용료 */
-        [{ skip: 1 }, { t: '윈치사용료\n(구난장비사용료의 40%)', b: '800', align: 'center', sz: 18, mn: 11, ml: 3 },
+        [{ skip: 1 }, { t: '윈치사용료\n(구난장비사용료의 40%)', bg: '#f8fafc', color: '#1e293b', b: '800', align: 'center', sz: 18, mn: 11, ml: 3 },
          { lines: ['○ 작업내용 : ' + (m.winchText || '')], sz: 19, mn: 13, ml: 2 },
          { t: amtTxt(m.winchAmt), align: 'right', b: '800', sz: 21, mn: 12, ml: 1 },
          { t: m.winchNote || '', sz: 17, mn: 11, ml: 2 }],
         /* 8 견인장비사용료(돌리) */
-        [{ skip: 1 }, { t: '견인장비사용료\n(돌리)', b: '800', align: 'center', sz: 19, mn: 12, ml: 2 },
+        [{ skip: 1 }, { t: '견인장비사용료\n(돌리)', bg: '#f8fafc', color: '#1e293b', b: '800', align: 'center', sz: 19, mn: 12, ml: 2 },
          { lines: [dlStr], sz: 19, mn: 13, ml: 2 },
          { t: amtTxt(m.dollyAmt), align: 'right', b: '800', sz: 21, mn: 12, ml: 1 },
-         { t: '해당사항\n체크', align: 'center', sz: 16, mn: 11, color: '#222222', ml: 2 }],
+         { t: '해당사항\n체크', align: 'center', sz: 16, mn: 11, color: '#475569', bg: '#f8fafc', ml: 2 }],
         /* 9 보관료 */
-        [{ skip: 1 }, { t: '보관료\n(일당)', b: '800', align: 'center', sz: 19, mn: 12, ml: 2 },
+        [{ skip: 1 }, { t: '보관료\n(일당)', bg: '#f8fafc', color: '#1e293b', b: '800', align: 'center', sz: 19, mn: 12, ml: 2 },
          { lines: ['○ 입고일시 : ' + (m.storeIn || ''), '○ 총 ( ' + (m.storeDays || '   ') + ' )일간 보관' + (m.storeMemo ? '  ' + m.storeMemo : '')], sz: 19, mn: 13, ml: 2 },
          { t: amtTxt(m.storeAmt), align: 'right', b: '800', sz: 21, mn: 12, ml: 1 },
          { t: m.storeNote || '', sz: 17, mn: 11, ml: 2 }],
         /* 10 기타 신고요금 */
-        [{ skip: 1 }, { t: '기타 신고요금', b: '800', align: 'center', sz: 19, mn: 12, ml: 2 },
+        [{ skip: 1 }, { t: '기타 신고요금', bg: '#f8fafc', color: '#1e293b', b: '800', align: 'center', sz: 19, mn: 12, ml: 2 },
          { lines: String(m.etcText || '').split('\n'), sz: 18, mn: 12, ml: 4 },
          { t: amtTxt(m.etcAmt), align: 'right', b: '800', sz: 21, mn: 12, ml: 1 },
          { t: m.etcNote || '', sz: 17, mn: 11, ml: 2 }],
         /* 11 소계 ② */
-        [{ t: '소 계 ②', cs: 3, align: 'center', b: '800', sz: 21, mn: 13, bg: '#eef3fb' },
-         { t: won0(S2), align: 'right', b: '900', sz: 22, mn: 12, ml: 1, bg: '#eef3fb' },
-         { t: m.sub2Note || '', sz: 17, mn: 11, ml: 2, bg: '#eef3fb' }],
+        [{ t: '소 계 ②', cs: 3, align: 'center', b: '800', sz: 21, mn: 13, bg: '#e0f2fe', color: '#0c4a6e' },
+         { t: won0(S2), align: 'right', b: '900', sz: 22, mn: 12, ml: 1, bg: '#e0f2fe', color: '#075985' },
+         { t: m.sub2Note || '', sz: 17, mn: 11, ml: 2, bg: '#e0f2fe' }],
         /* 12 청구 합계 */
-        [{ t: '청구 합계\n(소계 ①+②)', cs: 3, align: 'center', b: '900', sz: 21, mn: 13, bg: '#e6edf9' },
-         { t: won0(TOT), align: 'right', b: '900', sz: 24, mn: 12, ml: 1, color: '#0b3a8a', bg: '#e6edf9' },
-         { t: m.totalNote || '', sz: 17, mn: 11, ml: 2, bg: '#e6edf9' }]
+        [{ t: '청구 합계\n(소계 ①+②)', cs: 3, align: 'center', b: '900', sz: 21, mn: 13, bg: '#fffbeb' },
+         { t: won0(TOT), align: 'right', b: '900', sz: 24, mn: 12, ml: 1, color: '#075985', bg: '#fffbeb' },
+         { t: m.totalNote || '', sz: 17, mn: 11, ml: 2, bg: '#fffbeb' }]
       ];
       model.mainGrid = planGrid(mainCols, mainRows, { K: K, minRowH: 48, padX: 8, padY: 5 });
       model.mainCols = mainCols;
@@ -891,12 +891,12 @@
 
     /* 제목 */
     var title = '차량 견인·구난 운임 요금 표준계산서';
-    ctx.fillStyle = '#111111';
+    ctx.fillStyle = '#0f172a';
     ctx.font = font(lay.titlePx, '900');
     ctx.textAlign = 'center';
     var twd = ctx.measureText(title).width;
     ctx.fillText(title, W / 2, Math.round(54 * K) + lay.titlePx / 2 + Math.round(4 * K));
-    ctx.strokeStyle = '#111111';
+    ctx.strokeStyle = '#334155';
     ctx.lineWidth = Math.max(1.6, 2.6 * K);
     ctx.beginPath();
     ctx.moveTo(W / 2 - twd / 2 - 4, Math.round(54 * K) + lay.titlePx + Math.round(12 * K));
@@ -907,15 +907,15 @@
     /* 보험사 / 접수 번호 */
     var hy = Math.round(54 * K) + lay.titleH + Math.round(20 * K);
     ctx.font = font(lay.headPx, '800');
-    ctx.fillStyle = '#111111';
+    ctx.fillStyle = '#0f172a';
     var insT = '보험사 : ' + (m.ins || '');
     var recT = '접수 번호 : ' + (m.recv || '');
     ctx.font = font(lay.headPx, '800');
     ctx.fillText(insT, MX, hy);
     var insW = ctx.measureText(insT).width;
-    if (m.ins) { ctx.strokeStyle = '#111'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(MX + ctx.measureText('보험사 : ').width, hy + lay.headPx * 0.7); ctx.lineTo(MX + insW, hy + lay.headPx * 0.7); ctx.stroke(); }
+    if (m.ins) { ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(MX + ctx.measureText('보험사 : ').width, hy + lay.headPx * 0.7); ctx.lineTo(MX + insW, hy + lay.headPx * 0.7); ctx.stroke(); }
     ctx.fillText(recT, MX + Math.round(CW * 0.46), hy);
-    if (m.recv) { var recX = MX + Math.round(CW * 0.46); ctx.strokeStyle = '#111'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(recX + ctx.measureText('접수 번호 : ').width, hy + lay.headPx * 0.7); ctx.lineTo(recX + ctx.measureText(recT).width, hy + lay.headPx * 0.7); ctx.stroke(); }
+    if (m.recv) { var recX = MX + Math.round(CW * 0.46); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(recX + ctx.measureText('접수 번호 : ').width, hy + lay.headPx * 0.7); ctx.lineTo(recX + ctx.measureText(recT).width, hy + lay.headPx * 0.7); ctx.stroke(); }
 
     /* 위쪽 두 표 */
     drawGrid(ctx, lay.leftGrid, lay.leftX, lay.topY, K);
@@ -924,8 +924,8 @@
     /* 견인차 박스 */
     var bx = MX, by = lay.truckY, bh = lay.truckH, bw = CW, vw2 = Math.round(46 * K);
     ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, by, bw, bh);
-    ctx.fillStyle = '#eef3fb'; ctx.fillRect(bx, by, vw2, bh);
-    ctx.strokeStyle = '#111111'; ctx.lineWidth = Math.max(1.2, 1.7 * K);
+    ctx.fillStyle = '#eff6ff'; ctx.fillRect(bx, by, vw2, bh);
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = Math.max(1.2, 1.7 * K);
     ctx.strokeRect(bx, by, bw, bh);
     ctx.beginPath(); ctx.moveTo(bx + vw2, by); ctx.lineTo(bx + vw2, by + bh); ctx.stroke();
     /* 견인차 세로 글씨 */
@@ -933,7 +933,7 @@
       var t = '견인차', n = t.length;
       var px = Math.min(Math.round(20 * K), Math.floor((bh - 16 * K) / Math.max(1, n)) - 2);
       if (px < 10 * K) px = Math.round(10 * K);
-      ctx.font = font(px, '800'); ctx.fillStyle = '#111111'; ctx.textAlign = 'center';
+      ctx.font = font(px, '800'); ctx.fillStyle = '#0c4a6e'; ctx.textAlign = 'center';
       var step = px + 3 * K, sy = by + bh / 2 - (n - 1) * step / 2;
       for (var k = 0; k < n; k++) ctx.fillText(t[k], bx + vw2 / 2, sy + k * step);
       ctx.textAlign = 'left';
@@ -942,7 +942,7 @@
     var tx2 = bx + vw2 + Math.round(12 * K), ty2 = by + Math.round(8 * K);
     for (var q = 0; q < lay.truckLay.length; q++) {
       var tl2 = lay.truckLay[q];
-      ctx.font = font(tl2.px, '700'); ctx.fillStyle = '#111111'; ctx.textAlign = 'left';
+      ctx.font = font(tl2.px, '700'); ctx.fillStyle = '#0f172a'; ctx.textAlign = 'left';
       var lineH = Math.round(tl2.px * 1.36);
       for (var lj = 0; lj < tl2.lines.length; lj++) ctx.fillText(tl2.lines[lj], tx2, ty2 + lineH / 2 + lj * lineH);
       ty2 += Math.max(Math.round(28 * K), tl2.lines.length * lineH) + Math.round(2 * K);
@@ -952,7 +952,7 @@
     drawGrid(ctx, lay.mainGrid, MX, lay.mainY, K);
 
     /* 맨 아래 페이지 표기 — 공식 서식처럼 가운데 작게 */
-    ctx.fillStyle = '#333333';
+    ctx.fillStyle = '#64748b';
     ctx.font = font(Math.round(16 * K), '500');
     ctx.textAlign = 'center';
     ctx.fillText('- 11 -', W / 2, H - Math.round(26 * K));

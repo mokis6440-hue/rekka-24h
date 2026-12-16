@@ -39,8 +39,8 @@
 
 /* ── 종이(공식 양식표) ────────────────────────────────────────────────── */
 .rk-sf-paper {
-  background: #ffffff; color: #111111; border: 1.5px solid #111111; border-radius: 3px;
-  padding: 9px 7px 6px; box-shadow: 0 2px 10px rgba(15, 23, 42, .08);
+  background: #ffffff; color: #0f172a; border: 1.5px solid #475569; border-radius: 3px;
+  padding: 9px 7px 6px; box-shadow: 0 2px 12px rgba(51, 65, 85, .10);
   font-family: "Noto Sans CJK KR", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
   font-size: 9px; line-height: 1.28;
   word-break: keep-all; overflow-wrap: anywhere;
@@ -49,8 +49,8 @@
 .rk-sf-paper * { box-sizing: border-box; }
 .rk-sf-title { text-align: center; margin: 0 0 5px; }
 .rk-sf-title span {
-  display: inline-block; font-size: 15.5px; font-weight: 900; letter-spacing: -0.5px;
-  padding: 0 2px 2px; border-bottom: 2px solid #111111;
+  display: inline-block; font-size: 15.5px; font-weight: 900; letter-spacing: -0.5px; color: #0f172a;
+  padding: 0 2px 2px; border-bottom: 2px solid #334155;
 }
 
 .rk-sf-headrow { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 5px; }
@@ -65,8 +65,8 @@
 .rk-sf-paper input[type="number"],
 .rk-sf-paper input:not([type]) {
   display: block; width: 100%; min-width: 0; margin: 0; padding: 0;
-  border: 0; border-bottom: 1px dotted rgba(30, 64, 175, .28); border-radius: 0;
-  background: transparent; color: #111111; font-family: inherit; font-size: 9px; font-weight: 600;
+  border: 0; border-bottom: 1px dotted rgba(71, 85, 105, .38); border-radius: 0;
+  background: transparent; color: #0f172a; font-family: inherit; font-size: 9px; font-weight: 600;
   line-height: 1.28; letter-spacing: -0.1px; text-align: left;
   resize: none; overflow: hidden; appearance: none; -webkit-appearance: none;
   box-shadow: none; outline: none;
@@ -74,29 +74,34 @@
 .rk-sf-paper textarea { min-height: 12px; padding: 0 0 1px; word-break: break-word; overflow-wrap: anywhere; }
 .rk-sf-paper textarea:focus,
 .rk-sf-paper input:focus { background: #e0f2fe; border-bottom-color: #0284c7; }
-.rk-sf-paper input::placeholder, .rk-sf-paper textarea::placeholder { color: #9aa7b6; font-weight: 500; }
+.rk-sf-paper input::placeholder, .rk-sf-paper textarea::placeholder { color: #94a3b8; font-weight: 500; }
 .rk-sf-paper .rn { text-align: center; }
 .rk-sf-paper input.rn2 { width: 16px; display: inline-block; padding: 0 1px; }
 .rk-sf-paper input.rn4 { width: 26px; display: inline-block; padding: 0 1px; }
 .rk-sf-paper input.rn3 { width: 21px; display: inline-block; padding: 0 1px; }
 .rk-sf-paper input.money {
   text-align: right; font-weight: 800; font-size: 9px; letter-spacing: -0.3px;
-  border-bottom-color: rgba(30, 64, 175, .35);
+  border-bottom-color: rgba(71, 85, 105, .45);
 }
 
 /* 위쪽 두 표 (피견인차 · 공급자) */
 .rk-sf-top { display: flex; gap: 4px; align-items: stretch; margin: 0 0 5px; }
 .rk-sf-paper table.rk-sf-party { border-collapse: collapse; table-layout: fixed; width: 100%; }
 .rk-sf-paper table.rk-sf-party th, .rk-sf-paper table.rk-sf-party td {
-  border: 1px solid #111111; padding: 1.5px 2px; vertical-align: middle; line-height: 1.2;
+  border: 1px solid #475569; padding: 1.5px 2px; vertical-align: middle; line-height: 1.2;
 }
 .rk-sf-towed { width: 45%; flex: 0 0 45%; }
 .rk-sf-supp { width: 55%; flex: 1 1 55%; }
 .rk-sf-party th { font-weight: 700; font-size: 8px; background: #ffffff; text-align: center; }
 .rk-sf-party th.v {
   writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 1px; font-weight: 800;
-  font-size: 8.5px; background: #f1f5fb; padding: 3px 1px; line-height: 1;
+  font-size: 8.5px; background: #eff6ff; color: #0c4a6e; padding: 3px 1px; line-height: 1;
 }
+/* v685 — 연한 파스텔: 피견인차는 연한 하늘, 공급자는 연한 코랄/피치 */
+.rk-sf-towed th.v { background: #eff6ff; color: #0c4a6e; }
+.rk-sf-towed th.k { background: #f5faff; color: #334155; }
+.rk-sf-supp th.v { background: #fff5f5; color: #7c2d12; }
+.rk-sf-supp th.k { background: #fffaf8; color: #7c2d12; }
 .rk-sf-party th.k { width: 31%; white-space: nowrap; letter-spacing: -0.3px; }
 .rk-sf-supp th.k { width: 26%; white-space: nowrap; font-size: 6.9px; padding: 1px 0; letter-spacing: -0.5px; }
 .rk-sf-supp th.k2 { width: 16%; }
@@ -106,16 +111,16 @@
 .rk-sf-party td .sf-dt .u { flex: 0 0 auto; margin: 0 1px 0 0; }
 
 /* 견인차 박스 */
-.rk-sf-truck { display: flex; border: 1px solid #111111; margin: 0 0 0; }
+.rk-sf-truck { display: flex; border: 1px solid #475569; margin: 0 0 0; }
 .rk-sf-vlabel {
-  flex: 0 0 18px; width: 18px; border-right: 1px solid #111111; background: #f1f5fb;
+  flex: 0 0 18px; width: 18px; border-right: 1px solid #475569; background: #eff6ff; color: #0c4a6e;
   writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 1px;
   font-weight: 800; font-size: 8.5px; display: flex; align-items: center; justify-content: center;
   padding: 3px 0;
 }
 .rk-sf-tbody { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .rk-sf-trow { display: flex; gap: 4px; padding: 2px 3px; min-width: 0; }
-.rk-sf-trow + .rk-sf-trow { border-top: 1px dashed rgba(17, 17, 17, .28); }
+.rk-sf-trow + .rk-sf-trow { border-top: 1px dashed rgba(71, 85, 105, .32); }
 .rk-sf-trow.three .rk-sf-cell { flex: 1 1 0; }
 .rk-sf-trow.col { flex-direction: column; gap: 1px; }
 .rk-sf-trow.col .rk-sf-cell { flex: 0 0 auto; width: 100%; }
@@ -133,24 +138,24 @@
 /* 본 표 (구분 · 산출내역 · 금액 · 비고) */
 .rk-sf-paper table.rk-sf-tbl { border-collapse: collapse; table-layout: fixed; width: 100%; }
 .rk-sf-paper table.rk-sf-tbl th, .rk-sf-paper table.rk-sf-tbl td {
-  border: 1px solid #111111; padding: 2px 2px; vertical-align: middle; font-size: 8.8px;
+  border: 1px solid #475569; padding: 2px 2px; vertical-align: middle; font-size: 8.8px;
   line-height: 1.25; font-weight: 600;
 }
-.rk-sf-tbl thead th { background: #e8eef8; font-weight: 800; text-align: center; font-size: 9px; letter-spacing: 1px; }
+.rk-sf-tbl thead th { background: #eff6ff; color: #0c4a6e; font-weight: 800; text-align: center; font-size: 9px; letter-spacing: 1px; }
 .rk-sf-tbl td.v {
   writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 2px; font-weight: 800;
-  text-align: center; background: #f1f5fb; font-size: 9px; padding: 4px 1px; line-height: 1; white-space: nowrap;
+  text-align: center; background: #f0f7ff; color: #0c4a6e; font-size: 9px; padding: 4px 1px; line-height: 1; white-space: nowrap;
 }
 .rk-sf-tbl tbody th {
-  font-weight: 800; text-align: center; font-size: 8.5px; letter-spacing: -0.4px;
-  background: #ffffff; padding: 3px 1px; word-break: keep-all; overflow-wrap: anywhere;
+  font-weight: 800; text-align: center; font-size: 8.5px; letter-spacing: -0.4px; color: #1e293b;
+  background: #f8fafc; padding: 3px 1px; word-break: keep-all; overflow-wrap: anywhere;
 }
 .rk-sf-tbl tbody th small { display: block; font-size: 6.8px; font-weight: 700; line-height: 1.2; letter-spacing: -0.4px; }
 .rk-sf-tbl td.calcc { vertical-align: middle; }
 .rk-sf-tbl td.amtc { text-align: right; vertical-align: middle; }
 .rk-sf-tbl td.amtc input.money { font-size: 9px; font-weight: 800; }
 .rk-sf-tbl td.notec { vertical-align: middle; }
-.rk-sf-tbl td.guide { text-align: center; font-size: 7.8px; font-weight: 700; color: #222; line-height: 1.3; background: #fafbfe; }
+.rk-sf-tbl td.guide { text-align: center; font-size: 7.8px; font-weight: 700; color: #475569; line-height: 1.3; background: #f8fafc; }
 
 .rk-sf-line { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 0 2px; min-width: 0; line-height: 1.3; }
 .rk-sf-line + .rk-sf-line { margin-top: 1px; }
@@ -177,13 +182,14 @@
 }
 .rk-sf-ck span { line-height: 1.2; }
 
-.rk-sf-tbl tr.sub td { background: #eef3fb; }
-.rk-sf-tbl tr.sub .sub-lab { text-align: center; font-weight: 800; letter-spacing: 1px; font-size: 9.5px; }
+.rk-sf-tbl tr.sub td { background: #e0f2fe; }
+.rk-sf-tbl tr.sub .sub-lab { text-align: center; font-weight: 800; letter-spacing: 1px; font-size: 9.5px; color: #0c4a6e; }
 .rk-sf-tbl td.out { text-align: right; font-weight: 900; font-size: 9.5px; letter-spacing: -0.2px; white-space: nowrap; }
-.rk-sf-tbl tr.grand td { background: #e6edf9; }
-.rk-sf-tbl tr.grand .grand-lab { text-align: center; font-weight: 900; font-size: 9.5px; line-height: 1.2; }
+.rk-sf-tbl tr.grand td { background: #fffbeb; }
+.rk-sf-tbl tr.grand .grand-lab { text-align: center; font-weight: 900; font-size: 9.5px; line-height: 1.2; color: #0f172a; }
 .rk-sf-tbl tr.grand .grand-lab small { display: block; font-size: 7.4px; font-weight: 800; letter-spacing: 0; }
-.rk-sf-tbl tr.grand td.out { font-size: 11px; font-weight: 900; color: #0b3a8a; }
+.rk-sf-tbl tr.grand td.out { font-size: 11px; font-weight: 900; color: #075985; }
+.rk-sf-tbl tr.sub td.out { color: #075985; }
 
 .rk-sf-auto-tag {
   display: inline-block; margin-top: 1px; padding: 0 4px; border-radius: 999px;
@@ -192,7 +198,7 @@
 }
 .rk-sf-paper .amtwrap { display: flex; flex-direction: column; align-items: stretch; gap: 1px; }
 
-.rk-sf-foot { text-align: center; font-size: 8px; color: #111; margin-top: 4px; letter-spacing: 1px; }
+.rk-sf-foot { text-align: center; font-size: 8px; color: #64748b; margin-top: 4px; letter-spacing: 1px; }
 
 .rk-sf-hint { margin: 0; font-size: 10px; line-height: 1.5; color: #0369a1; word-break: keep-all; }
 
