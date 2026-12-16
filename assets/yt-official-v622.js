@@ -1,0 +1,1059 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v622 (사장님 지시) — 「유튜브 전용 모니터」
+
+   왜 만들었나
+     · 대문 모니터 안 작은 판(359×168)에서는 유튜브 영상이 15px 로 짜부라져
+       «검은 빈 화면»만 보였다(실기기 캡처 2026-12-16).
+     · 유튜브로 바꿔도 처음 보던 홍보영상 소리가 뒤에서 계속 났다.
+
+   이 화면이 하는 일
+     ① 대문 채널바 [유튜브] · 유튜브 검색/카테고리 · 음성 "유튜브에서 ○○ 틀어줘"
+        어느 길로 들어와도 «유튜브 전용 모니터»가 열리고,
+        그 순간 대문 TV·홍보영상 소리는 즉시 정지 + 음소거된다(rkTVSilence).
+     ② 위에서부터: [< 대문으로] [✕ 닫기] · 크게 재생되는 영상 · [이전][재생/일시정지][다음]
+        [음량 −/+][음소거][전체화면] · 검색창 · [우리 공식 채널][교통][뉴스][음악][렉카]
+     ③ [우리 공식 채널] 탭 — 영상 아래에 원터치 반응(도움돼요·최고·공유) ·
+        [긴급 사고제보 올리기](기존 사고제보 창 직통) · 한 줄 댓글([음성 댓글] + 0.3초 스팸 차단)
+     ④ 일반 유튜브 탭/검색 — 영상 아래에 결과·추천 목록(누르면 그 자리에서 다음 영상 재생)
+     ⑤ 임베드가 막히거나 플레이어가 응답하지 않으면 채널의 다른 업로드 영상 →
+        대표 홍보영상(앱 안 mp4) 순서로 자동 폴백한다 — 검은 빈 화면 0건.
+   이모지 금지 규칙 — 그림문자 대신 SVG 만 쓴다.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  if (window.__rkYt622) return;
+  window.__rkYt622 = 1;
+
+  var AI = 'https://rekka-ai-proxy.mokis6440.workers.dev';
+  var RK = 'https://rekka-fleet.mokis6440.workers.dev';
+  var CH = 'UCwPx1RBFwzeQbdFEMNn_jIQ';              /* 렉카연대 (전국네트워크) 서비스 */
+  var CHNAME = '렉카연대 · 레키와 24시';
+  var CHURL = 'https://www.youtube.com/channel/' + CH;
+  var CM_ID = 'TV622OFFICIAL';                      /* Worker KV 댓글 키(고정) */
+  var CM_KEY = 'rk-yt622-cm';
+  var RX_KEY = 'rk-yt622-rx';
+  var VOL_KEY = 'rk-tv-vol-v621';                   /* 대문 TV 리모컨과 같은 음량 기억 */
+  var MUTE_KEY = 'rk-tv-mute-v621';
+
+  /* 공식 채널 업로드 — 2026-12-16 채널 RSS로 확인, 5편 모두 임베드 가능(oembed 200) */
+  var OFFICIAL = [
+    { id: 'sx9fMo-tPLI', title: '[렉카연대 24시] 전국 대형렉카·긴급출동 올인원 AI 앱 "레키"', ch: CHNAME },
+    { id: '7Dfp-Uo24eM', title: '빗길·눈길에도 24시 긴급출동 — 렉카연대 레키', ch: CHNAME },
+    { id: 'zy53s0GsxCM', title: '사고구난 구조는 자동차구조대!', ch: CHNAME },
+    { id: 'cli3-pr0ULk', title: '긴급출동은 전국 어디서나 렉카연대', ch: CHNAME },
+    { id: 'GfdorpWxqt0', title: '렉카연대 전국연합 견인차', ch: CHNAME }
+  ];
+  var TABS = [
+    { k: 'official', t: '우리 공식 채널' },
+    { k: 'traffic', t: '교통', q: '교통 정보 사고 영상' },
+    { k: 'news', t: '뉴스', q: '오늘 뉴스' },
+    { k: 'music', t: '음악', q: '인기 가요' },
+    { k: 'reka', t: '렉카', q: '렉카 견인 현장' }
+  ];
+  /* 임베드가 막혔을 때 이어서 틀 대표 영상 — 앱 안에 있는 mp4(검은 화면 0건 보장) */
+  var LOCAL_FALLBACK = ['assets/rekka-promo-allinone-v17.mp4', 'assets/rekka-promo-allinone-v16b.mp4'];
+
+  var SVG = {
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.6 5 8 12l6.6 7"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    yt: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8Z"/><path d="M10.2 15.1V8.9L15.4 12z" fill="#04121f"/></svg>',
+    prev: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M11 5.5v13L2.5 12z"/><path d="M21 5.5v13L12.5 12z"/></svg>',
+    next: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M13 5.5v13L21.5 12z"/><path d="M3 5.5v13L11.5 12z"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 4.6v14.8L19.5 12z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6.2" y="4.8" width="4" height="14.4" rx="1.2"/><rect x="13.8" y="4.8" width="4" height="14.4" rx="1.2"/></svg>',
+    vdn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" fill-opacity=".2"/><path d="M15.5 12h5"/></svg>',
+    vup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" fill-opacity=".2"/><path d="M15.5 12h5M18 9.5v5"/></svg>',
+    snd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15.6 8.4a5 5 0 0 1 0 7.2"/><path d="M18.4 5.8a9 9 0 0 1 0 12.4"/></svg>',
+    mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></svg>',
+    big: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9V5.6A1.6 1.6 0 0 1 5.6 4H9"/><path d="M20 15v3.4A1.6 1.6 0 0 1 18.4 20H15"/><path d="M20 9V5.6A1.6 1.6 0 0 0 18.4 4H15"/><path d="M4 15v3.4A1.6 1.6 0 0 0 5.6 20H9"/></svg>',
+    sh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4v3.4A1.6 1.6 0 0 1 7.4 9H4"/><path d="M15 20v-3.4A1.6 1.6 0 0 1 16.6 15H20"/><path d="M15 4v3.4A1.6 1.6 0 0 0 16.6 9H20"/><path d="M9 20v-3.4A1.6 1.6 0 0 0 7.4 15H4"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.4 4.4"/></svg>',
+    mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="2.6" width="6" height="11" rx="3" fill="currentColor" fill-opacity=".24"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.8v3.6"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 21V10l5.2-7.2A1.6 1.6 0 0 1 15 4.2l-1.2 5.6H19a2 2 0 0 1 2 2.4l-1.3 7A2 2 0 0 1 17.7 21Z" fill="currentColor" fill-opacity=".16"/></svg>',
+    fire: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21c3.6 0 6-2.4 6-5.6 0-4-3.4-5.6-3.4-9.4 0-.8-.6-1.4-1.4-1.4-1.6 4-4.2 4.6-5.6 8.2-.5 1.3-.6 2.4-.6 3.2C7 20 9.4 21 12 21Z" fill="currentColor" fill-opacity=".18"/><path d="M12 21c1.7 0 2.8-1.2 2.8-2.8 0-1.9-1.6-2.6-1.6-4.4-1.2 1-2.4 2.4-2.4 4.4 0 1.6 1.2 2.8 1.2 2.8Z" fill="currentColor" fill-opacity=".3"/></svg>',
+    share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5.6" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.4" r="2.6"/><path d="m8.4 10.7 7.2-3.8M8.4 13.3l7.2 3.8"/></svg>',
+    siren: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 17v-3.6a6 6 0 0 1 12 0V17" fill="currentColor" fill-opacity=".18"/><path d="M3.4 20h17.2"/><path d="M12 3v1.6M4.6 6.4l1.2 1.2M19.4 6.4l-1.2 1.2"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 5.5h15v9.4h-8.6L7 18.4v-3.5H4.5z" fill="currentColor" fill-opacity=".12"/></svg>',
+    send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 20.5 4.5 14 20l-2.6-6.4z"/></svg>',
+    film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4.6" width="18" height="14.8" rx="2.4"/><path d="M7.6 4.6v14.8M16.4 4.6v14.8M3 12h18"/></svg>',
+    spin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 3.4a8.6 8.6 0 1 1-6.1 2.5"/></svg>'
+  };
+
+  var S = {
+    built: 0, open: 0, tab: 'official', q: '', ix: -1, items: [], cache: {}, official: OFFICIAL.slice(),
+    ytReady: 0, usingLocal: 0, tries: 0, playing: 1, muted: 0, vol: 80, full: 0,
+    now: '', nowCh: '', wd: 0, frameEl: null, rec: null, rx: null, cm: [], syncT: 0, prevTv: null,
+    events: []
+  };
+  try {
+    var v0 = localStorage.getItem(VOL_KEY);
+    if (v0 != null && v0 !== '' && !isNaN(+v0)) S.vol = Math.max(0, Math.min(100, Math.round(+v0)));
+    S.muted = localStorage.getItem(MUTE_KEY) === '1' ? 1 : 0;
+  } catch (e0) {}
+
+  function $(id) { return document.getElementById(id); }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function toast(m) { try { if (typeof window.setToast === 'function') window.setToast(m); } catch (e) {} }
+  function oq() {
+    var o = '';
+    try { if (location.origin && location.origin !== 'null') o = '&origin=' + encodeURIComponent(location.origin); } catch (e) {}
+    return o;
+  }
+  function lsGet(k, d) {
+    try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; }
+  }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  /* ── 화면 만들기 ─────────────────────────────────────────────────────── */
+  function css() {
+    if ($('rkyo-css')) return;
+    var st = document.createElement('style');
+    st.id = 'rkyo-css';
+    st.textContent = ''
+      + '#rkyo{position:fixed;inset:0;z-index:9600;display:flex;flex-direction:column;background:#04121f;color:#e0f2fe;'
+      + 'font-family:"Pretendard","Noto Sans KR",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;'
+      + 'padding-bottom:env(safe-area-inset-bottom)}'
+      + '#rkyo[hidden]{display:none!important}'
+      + 'html.rk-yt-on,html.rk-yt-on body{overflow:hidden!important}'
+      + '.rkyo-hd{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:9px 10px;background:#0b253c;border-bottom:1px solid #1e3a5f}'
+      + '.rkyo-hd button{font-family:inherit;font-size:11.5px;font-weight:900;color:#e0f2fe;background:#173a5e;border:1px solid #2b5a86;'
+      + 'border-radius:9px;padding:6px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}'
+      + '.rkyo-hd button svg{width:13px;height:13px}'
+      + '.rkyo-hd button:active{transform:scale(.96)}'
+      + '.rkyo-ttl{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;justify-content:center}'
+      + '.rkyo-ttl svg{width:20px;height:20px;flex:0 0 auto;color:#ff4d4d}'
+      + '.rkyo-ttl b{font-size:12.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.rkyo-ttl em{font-style:normal;font-size:9px;font-weight:900;color:#7dd3fc;border:1px solid #2b5a86;border-radius:999px;padding:1px 5px;white-space:nowrap}'
+      + '.rkyo-stage{position:relative;flex:0 0 auto;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}'
+      + '.rkyo-stage iframe,.rkyo-stage video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}'
+      + '.rkyo-stage video{object-fit:contain}'
+      + '.rkyo-load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;'
+      + 'font-size:10.5px;font-weight:900;color:#bae6fd;background:rgba(2,12,23,.72);border:1px solid #1e3a5f;border-radius:999px;padding:6px 11px}'
+      + '.rkyo-load svg{width:13px;height:13px;animation:rkyoSpin 1s linear infinite}'
+      + '@keyframes rkyoSpin{to{transform:rotate(360deg)}}'
+      + '.rkyo-load[hidden]{display:none!important}'
+      + '.rkyo-stage:fullscreen{aspect-ratio:auto;width:100vw;height:100vh}'
+      + '.rkyo-now{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:6px 10px;background:#082037;border-bottom:1px solid #14304d;'
+      + 'font-size:10.5px;font-weight:800;color:#cfe8ff;min-height:26px}'
+      + '.rkyo-now i{flex:0 0 auto;width:5px;height:5px;border-radius:50%;background:#38bdf8;box-shadow:0 0 6px #38bdf8}'
+      + '.rkyo-now span{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.rkyo-now em{font-style:normal;flex:0 0 auto;font-size:9px;font-weight:900;color:#7dd3fc}'
+      + '.rkyo-ctl{flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:5px 7px;background:#0b253c;border-bottom:1px solid #1e3a5f}'
+      + '.rkyo-ctl button{flex:0 0 auto;font-family:inherit;font-size:10.5px;font-weight:900;color:#e0f2fe;background:#173a5e;border:1px solid #2b5a86;'
+      + 'border-radius:9px;min-width:34px;height:31px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:3px;cursor:pointer}'
+      + '.rkyo-ctl button:active{transform:scale(.95)}'
+      + '.rkyo-ctl button svg{width:14px;height:14px}'
+      + '.rkyo-ctl button.on{background:#0ea5e9;border-color:#7dd3fc;color:#04121f}'
+      + '.rkyo-ctl .rkyo-sp{flex:1 1 auto}'
+      + '.rkyo-vol{flex:0 0 auto;min-width:26px;text-align:center;font-size:10px;font-weight:900;color:#7dd3fc}'
+      + '.rkyo-search{flex:0 0 auto;display:flex;gap:5px;padding:6px 8px;background:#082037}'
+      + '.rkyo-search input{flex:1 1 auto;min-width:0;font-family:inherit;font-size:11.5px;font-weight:800;padding:8px 11px;border-radius:999px;'
+      + 'border:1px solid #2b5a86;background:#0e2a44;color:#e0f2fe}'
+      + '.rkyo-search button{flex:0 0 auto;font-family:inherit;font-size:11px;font-weight:900;padding:8px 12px;border-radius:999px;border:0;'
+      + 'background:linear-gradient(180deg,#38bdf8,#0369a1);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:4px}'
+      + '.rkyo-search button svg{width:13px;height:13px}'
+      + '.rkyo-tabs{flex:0 0 auto;display:flex;gap:4px;padding:5px 8px;overflow-x:auto;background:#082037;border-bottom:1px solid #14304d}'
+      + '.rkyo-tabs button{flex:0 0 auto;font-family:inherit;font-size:10.5px;font-weight:900;padding:6px 10px;border-radius:999px;'
+      + 'border:1px solid #2b5a86;background:#0e2a44;color:#cfe8ff;cursor:pointer;white-space:nowrap}'
+      + '.rkyo-tabs button.on{background:#0ea5e9;color:#04121f;border-color:#0ea5e9}'
+      + '.rkyo-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 9px 16px;background:#04121f}'
+      + '.rkyo-hint{font-size:10px;font-weight:800;color:#7dd3fc;line-height:1.5;margin:0 0 8px}'
+      + '.rkyo-hint a{color:#bae6fd;font-weight:900}'
+      + '.rkyo-rx{display:flex;gap:6px;margin:0 0 8px}'
+      + '.rkyo-rx button{flex:1 1 0;min-width:0;font-family:inherit;font-size:11px;font-weight:900;color:#e0f2fe;background:#0b253c;'
+      + 'border:1.5px solid #2b5a86;border-radius:12px;padding:9px 6px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}'
+      + '.rkyo-rx button svg{width:15px;height:15px;color:#7dd3fc}'
+      + '.rkyo-rx button b{font-size:10px;color:#7dd3fc}'
+      + '.rkyo-rx button.on{background:#0c4a6e;border-color:#38bdf8}'
+      + '.rkyo-rx button.on svg{color:#fbbf24}'
+      + '.rkyo-report{width:100%;font-family:inherit;font-size:12px;font-weight:900;color:#fff;border:0;border-radius:12px;padding:12px;'
+      + 'background:linear-gradient(135deg,#f43f5e,#b91c1c);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;'
+      + 'box-shadow:0 6px 16px rgba(190,18,60,.32)}'
+      + '.rkyo-report svg{width:16px;height:16px}'
+      + '.rkyo-report:active{transform:scale(.98)}'
+      + '.rkyo-sec{display:flex;align-items:center;gap:5px;margin:12px 0 6px;font-size:11px;font-weight:900;color:#7dd3fc}'
+      + '.rkyo-sec svg{width:13px;height:13px}'
+      + '.rkyo-sec b{font-size:10px;color:#bae6fd;background:#0c4a6e;border-radius:999px;padding:1px 6px}'
+      + '.rkyo-cm-list{display:flex;flex-direction:column;gap:5px;max-height:190px;overflow-y:auto;padding-right:2px}'
+      + '.rkyo-cm-i{background:#0b253c;border:1px solid #1e3a5f;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:2px}'
+      + '.rkyo-cm-i b{font-size:10px;font-weight:900;color:#bae6fd}'
+      + '.rkyo-cm-i span{font-size:11px;font-weight:700;color:#e0f2fe;line-height:1.45;word-break:break-word}'
+      + '.rkyo-cm-i em{font-style:normal;font-size:8.5px;font-weight:800;color:#64748b}'
+      + '.rkyo-cm-empty{font-size:10.5px;font-weight:800;color:#64748b;padding:8px 2px}'
+      + '.rkyo-cm-in{display:flex;gap:5px;margin-top:6px}'
+      + '.rkyo-cm-in input{flex:1 1 auto;min-width:0;font-family:inherit;font-size:11.5px;font-weight:800;padding:9px 11px;border-radius:999px;'
+      + 'border:1px solid #2b5a86;background:#0e2a44;color:#e0f2fe}'
+      + '.rkyo-cm-in button{flex:0 0 auto;font-family:inherit;font-size:11px;font-weight:900;padding:9px 11px;border-radius:999px;border:0;'
+      + 'background:linear-gradient(180deg,#38bdf8,#0369a1);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:4px}'
+      + '.rkyo-cm-in button svg{width:13px;height:13px}'
+      + '.rkyo-cm-in button.mic{background:#173a5e;border:1px solid #2b5a86;color:#bae6fd}'
+      + '.rkyo-cm-in button.mic.on{background:#0ea5e9;color:#04121f;border-color:#7dd3fc}'
+      + '.rkyo-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}'
+      + '.rkyo-card{border:1.5px solid #1e3a5f;border-radius:11px;overflow:hidden;background:#0b253c;cursor:pointer;padding:0;'
+      + 'text-align:left;font-family:inherit;color:#e0f2fe;display:flex;flex-direction:column}'
+      + '.rkyo-card.on{border-color:#38bdf8;box-shadow:0 0 0 2px rgba(56,189,248,.28)}'
+      + '.rkyo-card img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover;background:#0b3a53}'
+      + '.rkyo-card b{display:block;font-size:9.5px;font-weight:900;line-height:1.32;padding:4px 5px;max-height:2.7em;overflow:hidden}'
+      + '.rkyo-card em{display:block;font-style:normal;font-size:8.5px;font-weight:800;color:#7dd3fc;padding:0 5px 4px}'
+      + '.rkyo-card .rkyo-live{position:absolute;margin:4px;background:#dc2626;color:#fff;font-size:8px;font-weight:900;border-radius:4px;padding:1px 4px}'
+      + '.rkyo-msg{font-size:11px;font-weight:800;color:#7dd3fc;padding:10px 2px;text-align:center}'
+      /* 사고제보·비상콜 창(.rkr, z 9500)이 이 화면 위로 오도록 잠시 내려 둔다 */
+      + '#rkyo.rkyo-under{z-index:9300}';
+    document.head.appendChild(st);
+  }
+
+  function build() {
+    if (S.built) return true;
+    css();
+    var box = document.createElement('div');
+    box.id = 'rkyo';
+    box.hidden = true;
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', '유튜브 전용 모니터 — 우리 공식 채널과 일반 유튜브');
+    box.innerHTML =
+      '<div class="rkyo-hd">'
+      + '<button type="button" id="rkyo-back" aria-label="대문으로 돌아가기">' + SVG.back + '<span>대문으로</span></button>'
+      + '<div class="rkyo-ttl">' + SVG.yt + '<b>유튜브</b><em>전용 모니터</em></div>'
+      + '<button type="button" id="rkyo-x" aria-label="닫기">' + SVG.x + '</button>'
+      + '</div>'
+      + '<div class="rkyo-stage" id="rkyo-stage">'
+      + '<div id="rkyo-frame"></div>'
+      + '<video id="rkyo-loc" playsinline preload="none" controls hidden></video>'
+      + '<div class="rkyo-load" id="rkyo-load" hidden>' + SVG.spin + '<span>영상 준비 중…</span></div>'
+      + '</div>'
+      + '<div class="rkyo-now"><i></i><span id="rkyo-now-t">영상을 고르면 이 자리에서 바로 재생됩니다</span><em id="rkyo-now-c"></em></div>'
+      + '<div class="rkyo-ctl">'
+      + '<button type="button" id="rkyo-prev" aria-label="이전 영상">' + SVG.prev + '</button>'
+      + '<button type="button" id="rkyo-play" aria-label="일시정지">' + SVG.pause + '</button>'
+      + '<button type="button" id="rkyo-next" aria-label="다음 영상">' + SVG.next + '</button>'
+      + '<span class="rkyo-sp"></span>'
+      + '<button type="button" id="rkyo-vdn" aria-label="음량 줄이기">' + SVG.vdn + '</button>'
+      + '<span class="rkyo-vol" id="rkyo-vol">80</span>'
+      + '<button type="button" id="rkyo-vup" aria-label="음량 높이기">' + SVG.vup + '</button>'
+      + '<button type="button" id="rkyo-mute" aria-label="음소거" aria-pressed="false">' + SVG.snd + '</button>'
+      + '<button type="button" id="rkyo-big" aria-label="전체화면" aria-pressed="false">' + SVG.big + '</button>'
+      + '</div>'
+      + '<div class="rkyo-search">'
+      + '<input id="rkyo-q" type="search" maxlength="60" placeholder="유튜브 검색 — 교통·뉴스·노래·렉카" autocomplete="off" enterkeyhint="search">'
+      + '<button type="button" id="rkyo-go" aria-label="검색">' + SVG.search + '<span>검색</span></button>'
+      + '</div>'
+      + '<div class="rkyo-tabs" id="rkyo-tabs">'
+      + TABS.map(function (t) {
+        return '<button type="button" data-tab="' + t.k + '" class="' + (t.k === 'official' ? 'on' : '') + '">' + esc(t.t) + '</button>';
+      }).join('')
+      + '</div>'
+      + '<div class="rkyo-body" id="rkyo-body"></div>';
+    document.body.appendChild(box);
+    S.built = 1;
+    bind();
+    return true;
+  }
+
+  function bind() {
+    var b = $('rkyo-back'); if (b) b.addEventListener('click', function (e) { e.preventDefault(); close('back'); });
+    var x = $('rkyo-x'); if (x) x.addEventListener('click', function (e) { e.preventDefault(); close('x'); });
+    var pv = $('rkyo-prev'); if (pv) pv.addEventListener('click', function (e) { e.preventDefault(); step(-1); });
+    var nx = $('rkyo-next'); if (nx) nx.addEventListener('click', function (e) { e.preventDefault(); step(1); });
+    var pl = $('rkyo-play'); if (pl) pl.addEventListener('click', function (e) { e.preventDefault(); togglePlay(); });
+    var vd = $('rkyo-vdn'); if (vd) vd.addEventListener('click', function (e) { e.preventDefault(); setVol(S.vol - 10); });
+    var vu = $('rkyo-vup'); if (vu) vu.addEventListener('click', function (e) { e.preventDefault(); setVol(S.vol + 10); });
+    var mu = $('rkyo-mute'); if (mu) mu.addEventListener('click', function (e) { e.preventDefault(); toggleMute(); });
+    var bg = $('rkyo-big'); if (bg) bg.addEventListener('click', function (e) { e.preventDefault(); toggleFull(); });
+    var go = $('rkyo-go'); if (go) go.addEventListener('click', function (e) { e.preventDefault(); runSearch(); });
+    var q = $('rkyo-q');
+    if (q) q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); runSearch(); } });
+    var tabs = $('rkyo-tabs');
+    if (tabs) tabs.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('button[data-tab]') : null;
+      if (!t) return;
+      e.preventDefault();
+      setTab(t.getAttribute('data-tab'), true);
+    });
+    var root = $('rkyo');
+    if (root) root.addEventListener('pointerdown', function () { try { unmuteTouch(); } catch (e) {} }, true);
+    var body = $('rkyo-body');
+    if (body) body.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!t) return;
+      var act = t.getAttribute('data-act');
+      if (act === 'ix') { e.preventDefault(); playAt(parseInt(t.getAttribute('data-ix'), 10)); return; }
+      if (act === 'rx') { e.preventDefault(); pressRx(t.getAttribute('data-rx')); return; }
+      if (act === 'report') { e.preventDefault(); openReport(); return; }
+      if (act === 'send') { e.preventDefault(); sendComment(); return; }
+      if (act === 'mic') { e.preventDefault(); micComment(); return; }
+    });
+    var cmin = $('rkyo-cm-in-t');
+    if (cmin) cmin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendComment(); } });
+    document.addEventListener('keydown', function (e) {
+      if (!S.open) return;
+      if (e.key === 'Escape') { e.preventDefault(); if (S.full) exitFull(); else close('esc'); }
+    }, true);
+    document.addEventListener('fullscreenchange', function () {
+      S.full = !!(document.fullscreenElement && document.fullscreenElement.id === 'rkyo-stage');
+      paint();
+    }, false);
+    window.addEventListener('message', onMessage, false);
+  }
+
+  /* ── 유튜브 플레이어(IFrame API postMessage) ──────────────────────────── */
+  function iframeEl() { var f = $('rkyo-frame'); return f ? f.querySelector('iframe') : null; }
+  /* 플레이어를 걷어낼 때는 먼저 멈추고 빈 문서로 바꾼 뒤 지운다(유튜브 내부 오류 방지) */
+  function killFrame() {
+    var fbox = $('rkyo-frame');
+    if (!fbox) return;
+    var cur = fbox.querySelector('iframe');
+    S.frameEl = null;
+    if (!cur) { try { fbox.innerHTML = ''; } catch (e00) {} return; }
+    try { cur.setAttribute('src', 'about:blank'); } catch (e1) {}
+    /* 그새 새 영상이 들어왔으면 새 플레이어를 지우지 않는다 */
+    setTimeout(function () {
+      try { if (fbox.querySelector('iframe') === cur) fbox.innerHTML = ''; } catch (e2) {}
+    }, 60);
+  }
+  function ytCmd(func, args) {
+    var f = S.frameEl || iframeEl();
+    if (!f || !f.contentWindow) return false;
+    try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*'); return true; }
+    catch (e) { return false; }
+  }
+  function ytHandshake() {
+    var f = S.frameEl || iframeEl();
+    if (!f || !f.contentWindow) return;
+    try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {}
+  }
+  function onMessage(ev) {
+    if (!S.open) return;
+    var o = String(ev.origin || '');
+    if (o.indexOf('youtube.com') < 0 && o.indexOf('youtube-nocookie.com') < 0) return;
+    var mine = S.frameEl && S.frameEl.contentWindow;
+    if (mine && ev.source && ev.source !== mine) return;
+    var d = null;
+    try { d = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data; } catch (e0) { return; }
+    if (!d) return;
+    var e = String(d.event || '');
+    try { S.events.push(e + (d.info != null ? ':' + d.info : '') + '@' + Math.round(performance.now() / 100) / 10); if (S.events.length > 40) S.events.shift(); } catch (eEv) {}
+    if (e === 'onReady') {
+      S.ytReady = 1;
+      clearWatch();
+      hideLoad();
+      ytHandshake();
+      applyApi();
+      kickPlay();
+      return;
+    }
+    if (e === 'infoDelivery') {
+      /* 플레이어가 살아 있다는 가장 확실한 신호 — 상태값도 같이 온다 */
+      S.ytReady = 1;
+      clearWatch();
+      var pst = d.info && d.info.playerState;
+      if (pst != null) S.pstate = pst;
+      if (pst === 1 || pst === 3) { S.playing = 1; hideLoad(); }
+      else if (pst === 2 || pst === 5) { S.playing = 0; }
+      if (S.pstate !== 1 && S.pstate !== 3) kickPlay();
+      paint();
+      return;
+    }
+    if (e === 'onStateChange') {
+      if (d.info != null) S.pstate = d.info;
+      if (d.info === 1) { S.ytReady = 1; S.playing = 1; hideLoad(); }
+      else if (d.info === 2) { S.playing = 0; }
+      else if (d.info === 0) { S.playing = 0; }
+      else if (d.info === 3) { S.ytReady = 1; hideLoad(); }
+      else if (d.info === 5 || d.info === -1) { S.playing = 0; kickPlay(); }
+      paint();
+      return;
+    }
+    if (e === 'onError') {
+      /* 이 영상은 앱 안에서 못 튼다 — 다음 업로드 영상 → 대표 홍보영상 순서로 넘어간다 */
+      S.tries++;
+      if (S.tab === 'official' && S.tries < 3 && S.official.length > 1) {
+        var nIx = ((S.ix + 1) % S.official.length + S.official.length) % S.official.length;
+        toast('이 영상이 막혀 다음 업로드 영상으로 넘어갑니다.');
+        playAt(nIx, true);
+        return;
+      }
+      localFallback();
+    }
+  }
+  function showLoad(msg) {
+    var l = $('rkyo-load');
+    if (!l) return;
+    l.hidden = false;
+    var s = l.querySelector('span');
+    if (s) s.textContent = msg || '영상 준비 중…';
+  }
+  function hideLoad() { var l = $('rkyo-load'); if (l) l.hidden = true; }
+  function clearWatch() { if (S.wd) { clearTimeout(S.wd); S.wd = 0; } }
+  function watch() {
+    clearWatch();
+    var seq = (S.seq = (S.seq || 0) + 1);
+    S.wd = setTimeout(function () {
+      if (seq !== S.seq || !S.open || S.usingLocal) return;
+      if (S.ytReady) return;
+      /* 9초 안에 플레이어가 아무 말도 없으면 «검은 화면»으로 두지 않는다 */
+      if (S.tab === 'official' && S.official.length > 1) {
+        var nIx = ((S.ix + 1) % S.official.length + S.official.length) % S.official.length;
+        playAt(nIx, true);
+        return;
+      }
+      localFallback();
+    }, 9000);
+  }
+
+  /* 자동재생이 폰 정책에 막혔을 때도 «화면은 반드시 나오게» — 한 번 무음으로 틀고,
+     손가락이 한 번 닿으면 소리를 켜 준다(검은 화면 0건). */
+  function kickPlay() {
+    var now = Date.now();
+    if (S.lastKick && now - S.lastKick < 3500) return;
+    S.lastKick = now;
+    if (S.kickT) clearTimeout(S.kickT);
+    S.kickT = setTimeout(function () {
+      if (!S.open || S.usingLocal) return;
+      if (S.pstate === 1 || S.pstate === 3) return;
+      try { ytCmd('playVideo'); } catch (e) {}
+      S.kickT = setTimeout(function () {
+        if (!S.open || S.usingLocal) return;
+        if (S.pstate === 1 || S.pstate === 3) return;
+        /* 폰이 소리 있는 자동재생을 막았을 때 — 무음으로라도 화면부터 튼다 */
+        S.autoMuted = 1;
+        try { ytCmd('mute'); ytCmd('playVideo'); } catch (e2) {}
+        showLoad('화면부터 재생합니다 — 한 번 누르면 소리가 켜집니다');
+        setTimeout(hideLoad, 3200);
+      }, 2000);
+    }, 1400);
+  }
+  function unmuteTouch() {
+    if (!S.autoMuted) return;
+    S.autoMuted = 0;
+    if (S.muted) return;               /* 사용자가 직접 음소거를 눌렀으면 그대로 */
+    try { ytCmd('unMute'); ytCmd('setVolume', [S.vol]); } catch (e) {}
+  }
+
+  function applyApi() {
+    var f = S.frameEl || iframeEl();
+    if (!f) return;
+    if (S.muted) ytCmd('mute');
+    else ytCmd('unMute');
+    ytCmd('setVolume', [S.vol]);
+    if (S.playing) ytCmd('playVideo');
+    var v = $('rkyo-loc');
+    if (v) { try { v.muted = !!S.muted; v.volume = Math.max(0, Math.min(1, S.vol / 100)); } catch (e) {} }
+  }
+
+  function playYt(id) {
+    S.usingLocal = 0;
+    S.ytReady = 0;
+    S.playing = 1;
+    S.pstate = null;
+    S.autoMuted = 0;
+    S.lastKick = 0;
+    var loc = $('rkyo-loc');
+    if (loc) { try { loc.pause(); loc.muted = true; loc.removeAttribute('src'); loc.hidden = true; } catch (e0) {} }
+    var fbox = $('rkyo-frame');
+    if (!fbox) return;
+    fbox.hidden = false;
+    try { ytCmd('pauseVideo'); } catch (ePre) {}
+    fbox.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id)
+      + '?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1' + oq() + '" '
+      + 'title="렉카연대 유튜브 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" '
+      + 'allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="eager"></iframe>';
+    S.frameEl = iframeEl();
+    var f = S.frameEl;
+    if (f) {
+      f.addEventListener('load', function () { ytHandshake(); setTimeout(ytHandshake, 500); setTimeout(function () { applyApi(); }, 900); });
+    }
+    showLoad('유튜브 영상 준비 중…');
+    setTimeout(ytHandshake, 300);
+    setTimeout(ytHandshake, 1100);
+    watch();
+    paint();
+  }
+
+  function localFallback() {
+    clearWatch();
+    S.usingLocal = 1;
+    var fbox = $('rkyo-frame');
+    killFrame();
+    if (fbox) fbox.hidden = true;
+    var v = $('rkyo-loc');
+    if (!v) return;
+    v.hidden = false;
+    if (!v.getAttribute('src')) v.setAttribute('src', LOCAL_FALLBACK[0]);
+    try { v.muted = !!S.muted; v.volume = Math.max(0, Math.min(1, S.vol / 100)); v.loop = true; } catch (e) {}
+    try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e2) {}
+    hideLoad();
+    S.now = '대표 홍보영상 — 유튜브 영상이 이 기기에서 막혀 이어서 재생 중';
+    S.nowCh = '렉카연대';
+    toast('유튜브 임베드가 막혀 대표 홍보영상을 이어서 재생합니다.');
+    paint();
+  }
+
+  /* ── 목록 / 탭 ───────────────────────────────────────────────────────── */
+  function curList() { return S.tab === 'official' ? S.official : S.items; }
+
+  function tabQuery(k) {
+    for (var i = 0; i < TABS.length; i++) if (TABS[i].k === k) return TABS[i].q || '';
+    return '';
+  }
+
+  function setTab(k, autoplay) {
+    S.tab = k || 'official';
+    S.tries = 0;
+    var tabs = $('rkyo-tabs');
+    if (tabs) {
+      [].slice.call(tabs.querySelectorAll('button[data-tab]')).forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-tab') === S.tab);
+        b.setAttribute('aria-pressed', b.getAttribute('data-tab') === S.tab ? 'true' : 'false');
+      });
+    }
+    paint();
+    if (S.tab === 'official') {
+      paintOfficial();
+      if (autoplay) playAt(S.ix >= 0 && S.ix < S.official.length ? S.ix : 0);
+      return;
+    }
+    var q = tabQuery(S.tab);
+    var cached = S.cache[S.tab];
+    if (cached && cached.length) {
+      S.items = cached;
+      paintGeneral(q);
+      if (autoplay) playAt(0);
+      return;
+    }
+    S.items = [];
+    paintGeneral(q, '찾는 중…');
+    search(q, function (items) {
+      if (S.tab !== k) return;
+      S.items = items;
+      S.cache[k] = items;
+      paintGeneral(q);
+      if (autoplay && items.length) playAt(0);
+      else if (!items.length) localFallback();
+    });
+  }
+
+  function paint() {
+    var pb = $('rkyo-play');
+    if (pb) {
+      pb.innerHTML = S.playing ? SVG.pause : SVG.play;
+      pb.setAttribute('aria-label', S.playing ? '일시정지' : '재생');
+      pb.classList.toggle('on', !!S.playing);
+    }
+    var mb = $('rkyo-mute');
+    if (mb) {
+      mb.innerHTML = S.muted ? SVG.mute : SVG.snd;
+      mb.classList.toggle('on', !!S.muted);
+      mb.setAttribute('aria-pressed', S.muted ? 'true' : 'false');
+      mb.setAttribute('aria-label', S.muted ? '음소거 해제' : '음소거');
+    }
+    var bb = $('rkyo-big');
+    if (bb) {
+      bb.innerHTML = S.full ? SVG.sh : SVG.big;
+      bb.classList.toggle('on', !!S.full);
+      bb.setAttribute('aria-pressed', S.full ? 'true' : 'false');
+    }
+    var vl = $('rkyo-vol'); if (vl) vl.textContent = String(S.vol);
+    var nt = $('rkyo-now-t'); if (nt) nt.textContent = S.now || '영상을 고르면 이 자리에서 바로 재생됩니다';
+    var nc = $('rkyo-now-c'); if (nc) nc.textContent = S.nowCh || (S.tab === 'official' ? CHNAME : 'YouTube');
+  }
+
+  function setNow(it) {
+    S.now = (it && it.title) || '';
+    S.nowCh = (it && (it.ch || it.channel)) || (S.tab === 'official' ? CHNAME : 'YouTube');
+    paint();
+  }
+
+  function paintOfficial() {
+    var body = $('rkyo-body');
+    if (!body) return;
+    var rx = loadRx();
+    body.innerHTML =
+      '<p class="rkyo-hint">공식 채널 <b>렉카연대 (전국네트워크)</b> 업로드 영상이 이 화면에서 바로 재생됩니다. '
+      + '<a href="' + CHURL + '" target="_blank" rel="noopener">유튜브에서 채널 열기</a></p>'
+      + '<div class="rkyo-rx">'
+      + '<button type="button" data-act="rx" data-rx="help" class="' + (rx.mine.help ? 'on' : '') + '" aria-pressed="' + (rx.mine.help ? 'true' : 'false') + '">'
+      + SVG.up + '<span>도움돼요</span><b data-rx-n="help">' + rx.help + '</b></button>'
+      + '<button type="button" data-act="rx" data-rx="best" class="' + (rx.mine.best ? 'on' : '') + '" aria-pressed="' + (rx.mine.best ? 'true' : 'false') + '">'
+      + SVG.fire + '<span>최고</span><b data-rx-n="best">' + rx.best + '</b></button>'
+      + '<button type="button" data-act="rx" data-rx="share" class="' + (rx.mine.share ? 'on' : '') + '">'
+      + SVG.share + '<span>공유</span><b data-rx-n="share">' + rx.share + '</b></button>'
+      + '</div>'
+      + '<button type="button" class="rkyo-report" data-act="report">' + SVG.siren + '<span>긴급 사고제보 올리기</span></button>'
+      + '<div class="rkyo-sec">' + SVG.chat + '한 줄 댓글<b id="rkyo-cm-n">' + S.cm.length + '</b></div>'
+      + '<div class="rkyo-cm-list" id="rkyo-cm-list">' + cmHtml(S.cm) + '</div>'
+      + '<div class="rkyo-cm-in">'
+      + '<input id="rkyo-cm-in-t" type="text" maxlength="120" placeholder="로그인 없이 한 줄 — 욕설·광고는 자동 차단" autocomplete="off">'
+      + '<button type="button" class="mic' + (S.rec ? ' on' : '') + '" data-act="mic" id="rkyo-mic" aria-label="음성 댓글">' + SVG.mic + '</button>'
+      + '<button type="button" data-act="send" aria-label="댓글 올리기">' + SVG.send + '</button>'
+      + '</div>'
+      + '<div class="rkyo-sec">' + SVG.film + '채널 업로드 영상<b>' + S.official.length + '</b></div>'
+      + '<div class="rkyo-list">' + S.official.map(function (it, ix) {
+        return '<button type="button" class="rkyo-card' + (ix === S.ix ? ' on' : '') + '" data-act="ix" data-ix="' + ix + '" aria-label="' + esc(it.title || '영상') + ' 재생">'
+          + (it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" loading="lazy">' : '<img src="https://i.ytimg.com/vi/' + esc(it.id || '') + '/mqdefault.jpg" alt="" loading="lazy">')
+          + '<b>' + esc(it.title || '영상') + '</b><em>' + esc(it.ch || CHNAME) + '</em></button>';
+      }).join('') + '</div>';
+  }
+
+  function paintGeneral(q, note) {
+    var body = $('rkyo-body');
+    if (!body) return;
+    if (note) { body.innerHTML = '<div class="rkyo-msg">' + esc(note) + '</div>'; return; }
+    if (!S.items.length) { body.innerHTML = '<div class="rkyo-msg">결과가 없습니다 — 다른 말로 검색해 보세요.</div>'; return; }
+    body.innerHTML = '<div class="rkyo-sec">' + SVG.search + (q ? '“' + esc(q) + '” 결과' : '추천 영상') + '<b>' + S.items.length + '</b></div>'
+      + '<div class="rkyo-list">' + S.items.map(function (it, ix) {
+        return '<button type="button" class="rkyo-card' + (ix === S.ix ? ' on' : '') + '" data-act="ix" data-ix="' + ix + '" aria-label="' + esc(it.title || '영상') + ' 재생">'
+          + (it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" loading="lazy">' : '<span></span>')
+          + '<b>' + esc(it.title || '영상') + '</b><em>' + esc((it.ch || it.channel || '') + (it.dur ? ' · ' + it.dur : '') + (it.embed === false ? ' · 다른 앱' : '')) + '</em></button>';
+      }).join('') + '</div>';
+  }
+
+  function paintList() {
+    if (S.tab === 'official') paintOfficial(); else paintGeneral(tabQuery(S.tab));
+    // 주의: paintOfficial 은 댓글 입력값을 새로 그리므로, 댓글만 다시 칠할 때는 refreshCm 사용
+  }
+  function markCards() {
+    var body = $('rkyo-body');
+    if (!body) return;
+    [].slice.call(body.querySelectorAll('.rkyo-card')).forEach(function (b) {
+      b.classList.toggle('on', parseInt(b.getAttribute('data-ix'), 10) === S.ix);
+    });
+  }
+
+  function playAt(ix, keepBody) {
+    var list = curList();
+    if (!list.length || !isFinite(ix)) return false;
+    ix = ((ix % list.length) + list.length) % list.length;
+    /* 앱 안 재생이 확실히 막힌 영상(embed:false)은 건너뛰고 다음 것을 튼다 */
+    var guard = 0;
+    while (list[ix] && list[ix].embed === false && guard < list.length) { ix = (ix + 1) % list.length; guard++; }
+    S.ix = ix;
+    S.tries = 0;
+    var it = list[ix];
+    setNow(it);
+    if (it.id) playYt(it.id); else localFallback();
+    if (keepBody) markCards(); else markCards();
+    return true;
+  }
+
+  function step(dir) {
+    var list = curList();
+    if (!list.length) return;
+    dir = dir < 0 ? -1 : 1;
+    var i = S.ix < 0 ? (dir > 0 ? -1 : 0) : S.ix;
+    playAt(i + dir);
+  }
+
+  function togglePlay() {
+    S.playing = S.playing ? 0 : 1;
+    if (S.usingLocal) {
+      var v = $('rkyo-loc');
+      if (v) { try { if (S.playing) v.play(); else v.pause(); } catch (e) {} }
+    } else if (S.playing) { ytCmd('playVideo'); } else { ytCmd('pauseVideo'); }
+    paint();
+  }
+
+  function setVol(v) {
+    S.vol = Math.max(0, Math.min(100, Math.round(v)));
+    if (S.vol > 0 && S.muted) S.muted = 0;
+    try { localStorage.setItem(VOL_KEY, String(S.vol)); } catch (e) {}
+    try { localStorage.setItem(MUTE_KEY, S.muted ? '1' : '0'); } catch (e2) {}
+    applyApi();
+    paint();
+    toast(S.vol === 0 ? '음량 0%' : '음량 ' + S.vol + '%');
+  }
+  function toggleMute() {
+    S.muted = S.muted ? 0 : 1;
+    try { localStorage.setItem(MUTE_KEY, S.muted ? '1' : '0'); } catch (e) {}
+    applyApi();
+    paint();
+    toast(S.muted ? '소리를 껐습니다 — 음소거' : '소리를 켰습니다 — 음량 ' + S.vol + '%');
+  }
+  function toggleFull() {
+    var stage = $('rkyo-stage');
+    if (!stage) return;
+    if (document.fullscreenElement) { exitFull(); return; }
+    try {
+      if (stage.requestFullscreen) {
+        var p = stage.requestFullscreen();
+        if (p && p.catch) p.catch(function () { S.full = 1; stage.classList.add('rkyo-fs'); paint(); });
+        return;
+      }
+    } catch (e) {}
+    S.full = S.full ? 0 : 1;
+    stage.classList.toggle('rkyo-fs', !!S.full);
+    paint();
+  }
+  function exitFull() {
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+    S.full = 0;
+    var stage = $('rkyo-stage'); if (stage) stage.classList.remove('rkyo-fs');
+    paint();
+  }
+
+  /* ── 검색(Worker /api/yt-search) ─────────────────────────────────────── */
+  function search(q, cb) {
+    q = String(q || '').trim();
+    if (!q) { cb([]); return; }
+    try {
+      fetch(AI + '/api/yt-search?q=' + encodeURIComponent(q) + '&n=10', { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { cb((j && Array.isArray(j.items)) ? j.items : []); })
+        ['catch'](function () { cb([]); });
+    } catch (e) { cb([]); }
+  }
+  function runSearch() {
+    var q = String(($('rkyo-q') || {}).value || '').trim();
+    if (!q) { toast('찾을 말을 적어 주세요.'); return false; }
+    S.tab = 'search';
+    S.q = q;
+    var tabs = $('rkyo-tabs');
+    if (tabs) [].slice.call(tabs.querySelectorAll('button[data-tab]')).forEach(function (b) { b.classList.remove('on'); });
+    S.items = [];
+    paintGeneral(q, '찾는 중…');
+    search(q, function (items) {
+      S.items = items;
+      paintGeneral(q);
+      if (items.length) playAt(0); else localFallback();
+    });
+    return true;
+  }
+
+  /* ── 공식 채널 업로드 새로 고침(RSS 대신 Worker 검색에서 우리 채널만 골라 합친다) */
+  function refreshOfficial() {
+    try {
+      fetch(AI + '/api/yt-search?q=' + encodeURIComponent('렉카연대 레키') + '&n=10', { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var items = (j && Array.isArray(j.items)) ? j.items : [];
+          var mine = items.filter(function (it) {
+            var ch = String(it.ch || it.channel || '');
+            return it && it.id && /렉카\s*연대/.test(ch) && /전국네트워크|레키|렉카연대/.test(ch);
+          });
+          if (!mine.length) return;
+          var seen = {}, out = [];
+          mine.concat(S.official).forEach(function (it) {
+            if (!it || !it.id || seen[it.id]) return;
+            seen[it.id] = 1;
+            out.push({ id: it.id, title: it.title || '', ch: it.ch || it.channel || CHNAME, thumb: it.thumb || '' });
+          });
+          S.official = out.slice(0, 12);
+          if (S.tab === 'official') markCards();
+        })['catch'](function () {});
+    } catch (e) {}
+  }
+
+  /* ── 반응(도움돼요·최고·공유) — 이 기기에 기억 ───────────────────────── */
+  function loadRx() {
+    var r = lsGet(RX_KEY, null);
+    if (!r || typeof r !== 'object') r = { help: 12, best: 7, share: 3, mine: {} };
+    if (!r.mine) r.mine = {};
+    return r;
+  }
+  function saveRx(r) { lsSet(RX_KEY, r); }
+  function pressRx(k) {
+    var r = loadRx();
+    if (k === 'share') {
+      var id = (curList()[S.ix] || {}).id;
+      var url = id ? ('https://youtu.be/' + id) : CHURL;
+      var ok = false;
+      try {
+        if (navigator.share) { navigator.share({ title: '렉카연대 공식 유튜브 — ' + (S.now || CHNAME), text: S.now || '', url: url }); ok = true; }
+      } catch (e) {}
+      if (!ok) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url);
+        } catch (e2) {}
+        toast('주소를 복사했습니다 — ' + url);
+      }
+      r.share = (r.share || 0) + 1;
+      r.mine.share = 1;
+      saveRx(r);
+      refreshRxBtns();
+      return;
+    }
+    if (r.mine[k]) { toast(k === 'help' ? '이미 도움돼요를 누르셨습니다.' : '이미 최고를 누르셨습니다.'); return; }
+    r.mine[k] = 1;
+    r[k] = (r[k] || 0) + 1;
+    saveRx(r);
+    refreshRxBtns();
+    toast(k === 'help' ? '도움돼요 — 고맙습니다!' : '최고 — 고맙습니다!');
+  }
+  function refreshRxBtns() {
+    var r = loadRx();
+    var body = $('rkyo-body');
+    if (!body) return;
+    [].slice.call(body.querySelectorAll('[data-rx]')).forEach(function (b) {
+      var k = b.getAttribute('data-rx');
+      var n = b.querySelector('[data-rx-n]');
+      if (n) n.textContent = String(r[k] || 0);
+      if (k !== 'share') {
+        b.classList.toggle('on', !!r.mine[k]);
+        b.setAttribute('aria-pressed', r.mine[k] ? 'true' : 'false');
+      } else if (r.mine.share) { b.classList.add('on'); }
+    });
+  }
+
+  /* ── 긴급 사고제보 — 기존 사고제보 창 직통 ──────────────────────────── */
+  function openReport() {
+    var ok = false;
+    /* 제보 창이 위로 오도록 영상은 잠시 멈추고 화면을 아래층으로 내린다 */
+    try { if (!S.usingLocal) ytCmd('pauseVideo'); else { var v0 = $('rkyo-loc'); if (v0) v0.pause(); } } catch (e0) {}
+    S.playing = 0;
+    paint();
+    var root = $('rkyo');
+    if (root) root.classList.add('rkyo-under');
+    try { if (window.rkReportOpen) { window.rkReportOpen(); ok = true; } } catch (e) {}
+    if (!ok) {
+      if (root) root.classList.remove('rkyo-under');
+      toast('사고제보 창을 열지 못했습니다 — [전체 메뉴]의 실시간 사고제보를 눌러 주세요.');
+      return;
+    }
+    watchReport();
+  }
+  /* 제보·비상콜 창을 닫으면 영상을 다시 이어서 */
+  function watchReport() {
+    if (window.__rkyoRptWatch) return;
+    window.__rkyoRptWatch = 1;
+    var seen = 0, t0 = Date.now();
+    var tick = setInterval(function () {
+      var sheet = $('rkr-sheet'), sos = $('rkr-sos');
+      var on = (sheet && !sheet.hidden) || (sos && !sos.hidden);
+      if (on) { seen = 1; return; }
+      if (!seen && Date.now() - t0 < 2500) return;   /* 아직 제보 창이 뜨는 중 */
+      if (!S.open) { clearInterval(tick); window.__rkyoRptWatch = 0; return; }
+      var root = $('rkyo');
+      if (!root || !root.classList.contains('rkyo-under')) { clearInterval(tick); window.__rkyoRptWatch = 0; return; }
+      root.classList.remove('rkyo-under');
+      S.playing = 1;
+      if (!S.usingLocal) ytCmd('playVideo'); else { var v = $('rkyo-loc'); if (v) { try { v.play(); } catch (e2) {} } }
+      paint();
+      clearInterval(tick);
+      window.__rkyoRptWatch = 0;
+    }, 700);
+  }
+
+  /* ── 한 줄 댓글 — 로컬 캐시 + Worker KV(0.3초 유해·스팸 차단) ─────────── */
+  function cmHtml(items) {
+    if (!items || !items.length) return '<div class="rkyo-cm-empty">첫 댓글을 남겨 보세요 — 로그인 없이 한 줄이면 됩니다.</div>';
+    return items.slice(-30).map(function (c) {
+      return '<div class="rkyo-cm-i"><b>' + esc(c.n || '렉카연대 팬') + '</b><span>' + esc(c.t || '') + '</span><em>' + esc(c.at || '') + '</em></div>';
+    }).join('');
+  }
+  function paintCm() {
+    var l = $('rkyo-cm-list'), n = $('rkyo-cm-n');
+    if (n) n.textContent = String(S.cm.length);
+    if (l) { l.innerHTML = cmHtml(S.cm); l.scrollTop = l.scrollHeight; }
+  }
+  function loadLocalCm() {
+    var a = lsGet(CM_KEY, []);
+    if (Array.isArray(a)) S.cm = a.slice(-40);
+  }
+  function saveLocalCm() { lsSet(CM_KEY, S.cm.slice(-40)); }
+
+  function loadCm() {
+    loadLocalCm();
+    paintCm();
+    try {
+      fetch(RK + '/api/report/comment?id=' + encodeURIComponent(CM_ID) + '&_=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || !j.ok || !Array.isArray(j.items) || !j.items.length) return;
+          S.cm = j.items.slice(-40);
+          saveLocalCm();
+          if (S.tab === 'official') paintCm();
+        })['catch'](function () {});
+    } catch (e) {}
+  }
+
+  /* 클라이언트 1차 필터 — 0.3초 안에 «등록 전»에 막는다(서버도 같은 필터 + OpenAI Moderation) */
+  var BAD_WORDS = /(씨\s*[발바빨벌팔]|시\s*[발바빨]|ㅅ\s*ㅂ|좆|병\s*신|지\s*랄|개\s*새\s*끼|개\s*자\s*식|미\s*친\s*놈|닥\s*쳐|꺼\s*져|창\s*녀|걸\s*레|야\s*동|섹\s*스|포\s*르\s*노|바\s*카\s*라|카\s*지\s*노|토\s*토|도\s*박|먹\s*튀|대\s*출\s*광\s*고|리\s*딩|성\s*인\s*사\s*이\s*트)/i;
+  var SPAM_PAT = /(https?:\/\/|www\.|\.com|\.net|\.kr|\.xyz|텔레\s*그램|카\s*톡\s*오\s*픈|오\s*픈\s*채\s*팅|0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4})/i;
+  function commentBad(t) {
+    var x = String(t || '');
+    if (BAD_WORDS.test(x)) return '욕설·비방';
+    if (SPAM_PAT.test(x)) return '광고·스팸(링크·전화번호)';
+    if (/(.)\1{9,}/.test(x)) return '같은 글자 도배';
+    if (x.replace(/\s/g, '').length < 2) return '너무 짧은 글';
+    return '';
+  }
+
+  function sendComment() {
+    var inp = $('rkyo-cm-in-t');
+    var t = String((inp || {}).value || '').trim();
+    if (!t) { toast('한 줄 댓글을 적어 주세요.'); return false; }
+    var why = commentBad(t);
+    if (why) {
+      toast('자동 차단되었습니다 — ' + why + '. 다른 말로 남겨 주세요.');
+      return false;
+    }
+    var ent = { n: '손님', t: t, at: nowStamp() };
+    S.cm = S.cm.concat([ent]).slice(-40);
+    saveLocalCm();
+    paintCm();
+    if (inp) inp.value = '';
+    try {
+      fetch(RK + '/api/report/comment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: CM_ID, name: '손님', text: t })
+      }).then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.ok) { toast('댓글을 올렸습니다.'); loadCm(); return; }
+          if (j && j.blocked) {
+            /* 서버(0.3초 유해성 검사)가 막으면 방금 넣은 것을 지운다 */
+            S.cm = S.cm.filter(function (c) { return c !== ent; });
+            saveLocalCm();
+            paintCm();
+            toast('유해·광고 댓글로 자동 차단되었습니다.');
+            return;
+          }
+          toast('댓글을 서버에 올리지 못해 이 기기에만 남겼습니다.');
+        })['catch'](function () { toast('이 기기에 남겼습니다 — 연결되면 함께 올라갑니다.'); });
+    } catch (e) { toast('이 기기에 남겼습니다.'); }
+    return true;
+  }
+
+  function nowStamp() {
+    try {
+      var d = new Date();
+      var p = function (n) { return (n < 10 ? '0' : '') + n; };
+      return (d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    } catch (e) { return ''; }
+  }
+
+  /* ── 음성 댓글 ──────────────────────────────────────────────────────── */
+  function micComment() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast('이 브라우저는 음성 입력을 지원하지 않습니다 — 글로 적어 주세요.'); return false; }
+    if (S.rec) { try { S.rec.stop(); } catch (e0) {} return true; }
+    var r = new SR();
+    r.lang = 'ko-KR';
+    r.interimResults = true;
+    r.continuous = false;
+    r.maxAlternatives = 1;
+    var inp = $('rkyo-cm-in-t');
+    var got = '';
+    r.onresult = function (ev) {
+      var txt = '';
+      for (var i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+      got = txt;
+      if (inp) inp.value = String(txt).trim();
+    };
+    r.onerror = function () { toast('음성을 듣지 못했습니다 — 다시 눌러 주세요.'); };
+    r.onend = function () {
+      S.rec = null;
+      var mb = $('rkyo-mic'); if (mb) mb.classList.remove('on');
+      if (got && inp) inp.focus();
+    };
+    try { r.start(); } catch (e) { toast('음성 입력을 시작하지 못했습니다.'); return false; }
+    S.rec = r;
+    var mb2 = $('rkyo-mic'); if (mb2) mb2.classList.add('on');
+    toast('말씀하세요 — 댓글로 적어 드립니다.');
+    return true;
+  }
+
+  /* ── 열기 / 닫기 ────────────────────────────────────────────────────── */
+  function open(opts) {
+    opts = opts || {};
+    if (!build()) return false;
+    var root = $('rkyo');
+    if (!root) return false;
+    /* 이전에 보던 대문 TV 상태를 기억해 두었다가, 닫을 때 그 자리로 돌려준다 */
+    if (!S.open) {
+      try {
+        var st = window.rkTV611 && window.rkTV611.state ? window.rkTV611.state() : null;
+        S.prevTv = st ? { open: !!st.open, ch: st.ch || 'promo' } : null;
+      } catch (e) { S.prevTv = null; }
+      /* ① 대문 TV·홍보영상 소리는 그 순간 즉시 정지 + 음소거 */
+      try { if (window.rkTVSilence) window.rkTVSilence(); } catch (e2) {}
+      S.open = 1;
+      root.hidden = false;
+      try { document.documentElement.classList.add('rk-yt-on'); } catch (e3) {}
+      loadLocalCm();
+      loadCm();
+      refreshOfficial();
+    }
+    if (opts.q) {
+      var q0 = String(opts.q).trim();
+      if (q0) { var qi = $('rkyo-q'); if (qi) qi.value = q0; runSearch(); }
+      else setTab('official', true);
+    } else if (opts.tab) {
+      setTab(opts.tab === 'official' ? 'official' : opts.tab, true);
+    } else if (S.tab === 'official') {
+      /* 닫았다 다시 열어도 보던 영상이 바로 이어지게(플레이어는 닫을 때 지운다) */
+      paintOfficial();
+      playAt(S.ix >= 0 && S.ix < S.official.length ? S.ix : 0);
+    } else if (S.tab === 'search') {
+      paintGeneral(S.q);
+      if (S.items.length) playAt(S.ix >= 0 && S.ix < S.items.length ? S.ix : 0);
+      else if (S.q) runSearch();
+    } else {
+      setTab(S.tab, true);
+    }
+    paint();
+    return true;
+  }
+
+  function close(why) {
+    if (!S.open) return false;
+    S.open = 0;
+    var root = $('rkyo');
+    if (root) root.hidden = true;
+    try { document.documentElement.classList.remove('rk-yt-on'); } catch (e) {}
+    /* 이 화면의 모든 소리를 끊는다 */
+    killFrame();
+    var v = $('rkyo-loc');
+    if (v) { try { v.pause(); v.muted = true; v.removeAttribute('src'); v.load(); v.hidden = true; } catch (e2) {} }
+    clearWatch();
+    hideLoad();
+    try { if (S.rec) { S.rec.stop(); S.rec = null; } } catch (e3) {}
+    if (S.full) exitFull();
+    /* 대문으로 돌아간다 — 이전에 TV 를 보고 있었다면 TV 를 닫고 대문 홍보영상으로 */
+    try {
+      if (S.prevTv && S.prevTv.open && window.rkTV611 && window.rkTV611.close) window.rkTV611.close();
+      else {
+        var gv = $('gt-vid');
+        if (gv) {
+          var gnMute = false;
+          try { gnMute = !!(window.rk607Muted && window.rk607Muted()); } catch (eM) {}
+          try { gv.muted = gnMute; gv.volume = 0.9; var gp = gv.play(); if (gp && gp.catch) gp.catch(function () {}); } catch (e4) {}
+        }
+      }
+    } catch (e5) {}
+    S.prevTv = null;
+    if (why === 'back') {
+      try { if (window.rkGateShow && (($('rk-gate') || {}).hidden)) window.rkGateShow(); } catch (e6) {}
+    }
+    return true;
+  }
+
+  /* ── 음성·메뉴에서 들어오는 손잡이 ──────────────────────────────────── */
+  window.rkYtOpen = open;
+  window.rkYtClose = close;
+  window.rkYtIsOpen = function () { return !!S.open; };
+  window.rkYtState = function () {
+    return {
+      open: !!S.open, tab: S.tab, ix: S.ix, n: curList().length, now: S.now,
+      ytReady: !!S.ytReady, usingLocal: !!S.usingLocal, muted: !!S.muted, vol: S.vol,
+      playing: !!S.playing, full: !!S.full, comments: S.cm.length,
+      frame: S.frameEl ? String(S.frameEl.getAttribute('src') || '') : ''
+    };
+  };
+  window.rkYt622 = { S: S, open: open, close: close, setTab: setTab, playAt: playAt, search: runSearch };
+
+  /* 음성 "유튜브에서 ○○ 틀어줘" — 앱이 이미 부르는 손잡이를 감싼다.
+     · 7번 채널 TV 가 열려 있으면 그 동작을 그대로 두고,
+     · 그 밖(대문·메뉴·음성)에서는 앱 밖으로 나가지 않고 이 전용 모니터를 연다. */
+  var prevYt = window.rkTvOpenYt;
+  window.rkTvOpenYt = function (q) {
+    var ok = false;
+    try { if (typeof prevYt === 'function') ok = !!prevYt(q); } catch (e) { ok = false; }
+    if (ok) return true;
+    try { return !!open({ q: String(q || '').trim() }); } catch (e2) { return false; }
+  };
+})();

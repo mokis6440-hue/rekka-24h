@@ -135,6 +135,60 @@
     utter = null;
   }
 
+  /* ── v622 — 판을 열거나 채널을 바꾸면 «이전 화면의 소리»를 남기지 않는다 ────
+     사장님 실기기 신고: 유튜브·라디오로 바꿨는데 처음 보던 홍보영상(gt-vid)과
+     이전 채널의 <video>/<iframe>/<audio> 소리가 뒤에서 계속 났다.
+     → open()·play() 들어올 때마다 모니터 안팎의 소리를 전부 pause + muted + src 정리하고,
+       대문 홍보영상은 TV·유튜브 화면이 떠 있는 동안 다시 틀지 못하게 막는다(재생 감시). */
+  function killMedia(el, hard) {
+    if (!el) return;
+    try { el.pause(); } catch (e0) {}
+    try { el.muted = true; } catch (e1) {}
+    try { el.removeAttribute('autoplay'); } catch (e3) {}
+    if (hard) {
+      try { el.removeAttribute('src'); } catch (e4) {}
+      try { if (typeof el.load === 'function') el.load(); } catch (e5) {}
+    }
+  }
+  function ytScreenOn() {
+    try { return !!(window.rkYtIsOpen && window.rkYtIsOpen()); } catch (e) { return false; }
+  }
+  function silenceAll(keep) {
+    var box = $('rk-tv611');
+    if (box) {
+      var els = box.querySelectorAll('video, audio');
+      for (var i = 0; i < els.length; i++) if (els[i] !== keep) killMedia(els[i], true);
+    }
+    var gv = $('gt-vid');
+    if (gv && gv !== keep) killMedia(gv, false);   /* 대문 홍보영상 — src 는 남겨 둔다(닫으면 다시 튼다) */
+    /* 유튜브·라디오 판 — iframe 은 지우고, 라디오 <audio> 는 끊고 비운다 */
+    var fr = $('rkt-fr');
+    if (fr) { try { fr.innerHTML = ''; fr.hidden = true; } catch (e6) {} }
+    var xf = $('rktx-frame');
+    if (xf) { try { xf.innerHTML = ''; } catch (e7) {} }
+    try {
+      if (window.rkTvx && window.rkTvx.S && window.rkTvx.S.audio) {
+        var a = window.rkTvx.S.audio;
+        killMedia(a, true);
+        window.rkTvx.S.audio = null;
+      }
+    } catch (e8) {}
+    hush();
+    notifyRemote();
+  }
+  window.rkTVSilence = silenceAll;   /* 유튜브 전용 모니터(yt-official-v622.js)가 쓰는 손잡이 */
+  /* 대문 홍보영상이 TV·유튜브 화면 뒤에서 다시 틀어지면 즉시 다시 멈춘다 */
+  function guardGateVideo() {
+    if (window.__rktGuard622) return;
+    window.__rktGuard622 = 1;
+    document.addEventListener('play', function (ev) {
+      var t = ev.target;
+      if (!t || t.id !== 'gt-vid') return;
+      if (!(S.open || ytScreenOn())) return;
+      try { t.pause(); t.muted = true; } catch (e) {}
+    }, true);
+  }
+
   /* ── 화면 만들기 ────────────────────────────────────────────────────── */
   function build() {
     if (S.built) return true;
@@ -372,7 +426,7 @@
   }
   /* 영상·유튜브 판을 모두 멈춘다 — 유튜브·라디오 판(tv-extra)으로 넘어갈 때 */
   function stopScreen() {
-    try { var v = $('rkt-v'); if (v) { v.pause(); v.hidden = true; } } catch (e0) {}
+    try { var v = $('rkt-v'); if (v) { killMedia(v, true); v.hidden = true; } } catch (e0) {}
     try { var fr = $('rkt-fr'); if (fr) { fr.hidden = true; fr.innerHTML = ''; } } catch (e1) {}
     var lm = $('rkt-list'); if (lm) { lm.hidden = true; lm.innerHTML = ''; }
     var ab = $('rkt-alt'); if (ab) ab.hidden = true;
@@ -460,14 +514,32 @@
   function play(k, quiet) {
     if (!S.built) build();
     if (S.preempting) return false;
-    /* v621 — 유튜브 · 라디오는 TV 판 안의 별도 판(tv-extra)이 맡는다 */
-    if (k === 'yt' || k === 'radio') {
+    /* v622 — 채널을 바꾸는 순간, 이전 화면의 소리를 전부 끊는다(겹침 0) */
+    silenceAll();
+    /* v622 — 유튜브는 «유튜브 전용 모니터»(yt-official-v622.js)가 크게 맡는다 */
+    if (k === 'yt') {
+      S.ch = 'yt';
+      S.listKind = '';
+      chipOn('yt');
+      stopScreen();
+      setNow('유튜브');
+      var ytOk = false;
+      try { ytOk = !!(window.rkYtOpen && window.rkYtOpen()); } catch (eYt622) {}
+      if (!ytOk) {
+        /* 전용 모니터를 못 열면 예전처럼 모니터 안 판으로 */
+        try { if (window.rkTvxOpen) window.rkTvxOpen('yt'); } catch (eYtP) {}
+      }
+      notifyRemote();
+      return true;
+    }
+    /* v621 — 라디오는 TV 판 안의 별도 판(tv-extra)이 맡는다 */
+    if (k === 'radio') {
       if (window.rkTvxOpen) {
         S.ch = k;
         S.listKind = '';
         chipOn(k);
         stopScreen();
-        setNow(k === 'yt' ? '유튜브' : '라디오');
+        setNow('라디오');
         window.rkTvxOpen(k);
         notifyRemote();
         return true;
@@ -655,14 +727,14 @@
     box.classList.add('on');
     var g = gate();
     if (g) g.classList.add('rk-tv-on');
-    try { var v = $('gt-vid'); if (v) v.pause(); } catch (e) {}
-    hush();
+    silenceAll();          /* v622 — 대문 홍보영상 소리부터 끊는다 */
     play(k || S.ch || 'promo');
     startPoll();
     notifyRemote();
     return true;
   }
   function close() {
+    silenceAll();          /* v622 — 닫을 때도 남는 소리 없이 */
     if (!S.built) return false;
     var box = $('rk-tv611');
     if (S.preempting) { /* 속보 재생 중이면 닫지 않는다 — 끝나면 저절로 돌아온다 */ return false; }
@@ -824,10 +896,10 @@
     if (!S.open) return false;   /* 대문 밖이면 자막만 남기지 않는다 */
     S.preempting = true;
     S.curItem = item;
-    hush();
-    /* 재생 중이던 화면 즉시 정지 */
-    try { var v0 = $('rkt-v'); if (v0) v0.pause(); } catch (e0) {}
-    try { var fr0 = $('rkt-fr'); if (fr0) { fr0.hidden = true; fr0.innerHTML = ''; } } catch (e1) {}
+    /* v622 — 유튜브 전용 모니터가 떠 있으면 닫고, 모든 소리를 끊는다 */
+    try { if (window.rkYtClose && ytScreenOn()) window.rkYtClose('preempt'); } catch (eYtP) {}
+    silenceAll();
+    var fr0 = $('rkt-fr'); if (fr0) { fr0.hidden = true; fr0.innerHTML = ''; }
 
     var box = $('rkt-emg');
     if (!box) return false;
@@ -1049,6 +1121,7 @@
     } catch (e) {}
     if (!g.hidden) setTimeout(function () { build(); if (!briefOn()) startPoll(); }, 1200);
   }
+  guardGateVideo();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(watchGate, 0); });
   else setTimeout(watchGate, 0);
 })();

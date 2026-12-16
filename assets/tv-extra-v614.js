@@ -85,7 +85,17 @@
       + '.rktx-chips{flex:0 0 auto;display:flex;gap:4px;padding:5px 7px;overflow-x:auto;background:#082037}'
       + '.rktx-chips button{flex:0 0 auto;font-family:inherit;font-size:10px;font-weight:900;padding:5px 9px;border-radius:999px;border:1px solid #2b5a86;background:#0e2a44;color:#cfe8ff;cursor:pointer}'
       + '.rktx-chips button.on{background:#0ea5e9;color:#04121f;border-color:#0ea5e9}'
-      + '.rktx-note{flex:0 0 auto;font-size:9px;font-weight:800;color:#7dd3fc;padding:4px 8px 6px;line-height:1.45}';
+      + '.rktx-note{flex:0 0 auto;font-size:9px;font-weight:800;color:#7dd3fc;padding:4px 8px 6px;line-height:1.45}'
+      /* v622 — 모니터가 작을 때(가로 359 · 세로 168) 영상이 15px 로 짜부라져
+         «검은 빈 화면»이 되던 문제: 안내글은 영상 위에 겹쳐 띄우고, 라디오는 목록이 판 전체를 쓴다. */
+      + '#rktx-panel.rktx-radio .rktx-frame{display:none}'
+      + '#rktx-panel.rktx-radio .rktx-grid{flex:1 1 auto;max-height:none;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}'
+      + '#rktx-panel.rktx-tight .rktx-hd{padding:4px 6px}'
+      + '#rktx-panel.rktx-tight .rktx-hd span{display:none}'
+      + '#rktx-panel.rktx-tight .rktx-hd b{font-size:11px}'
+      + '#rktx-panel.rktx-tight .rktx-chips{padding:3px 5px}'
+      + '#rktx-panel.rktx-tight .rktx-note{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:3px 8px;\n        background:linear-gradient(0deg,rgba(2,12,23,.94),rgba(2,12,23,.55) 62%,rgba(2,12,23,0));\n        white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '#rktx-panel.rktx-tight .rktx-body{padding-bottom:18px}';
     document.head.appendChild(st);
   }
 
@@ -138,13 +148,36 @@
     var f = $('rktx-frame');
     if (f) f.innerHTML = html || '';
   }
+  /* v622 — 판 내용을 갈아 끼우기 전에 «이전 소리»(라디오 <audio>)를 반드시 끊는다.
+     라디오 → 유튜브로 바꾸면 라디오 소리가 뒤에서 계속 나던 문제. */
+  function stopAudio() {
+    try {
+      if (S.audio) { S.audio.pause(); S.audio.muted = true; S.audio.removeAttribute('src'); S.audio = null; }
+    } catch (e) {}
+  }
+  function tightness(p) {
+    try {
+      var scr = p.parentNode;
+      var h = scr ? scr.getBoundingClientRect().height : 0;
+      p.classList.toggle('rktx-tight', h > 0 && h < 300);
+    } catch (e) {}
+  }
 
   window.rkTvxOpen = function (kind) {
+    /* v622 — 유튜브는 «유튜브 전용 모니터»가 맡는다(모니터 안 작은 판 대신 크게) */
+    if (kind !== 'radio') {
+      var went = false;
+      try { went = !!(window.rkYtOpen && window.rkYtOpen()); } catch (eYt622) {}
+      if (went) return true;
+    }
     var p = ensurePanel();
     if (!p) return false;
     S.kind = kind === 'radio' ? 'radio' : 'yt';
     p.hidden = false;
     p.classList.add('on');
+    p.classList.toggle('rktx-radio', S.kind === 'radio');
+    tightness(p);
+    stopAudio();
     var q = $('rktx-q');
     if (q) q.parentNode.style.display = S.kind === 'yt' ? '' : 'none';
     var ttl = $('rktx-ttl'), sub = $('rktx-sub');
@@ -166,12 +199,18 @@
   window.rkTvxClose = function () {
     if (S.panel) { S.panel.hidden = true; S.panel.classList.remove('on'); }
     frame('');
-    try { if (S.audio) { S.audio.pause(); S.audio = null; } } catch (e) {}
+    stopAudio();
+    var g0 = $('rktx-grid'); if (g0) g0.innerHTML = '';
     S.mode = ''; S.cur = -1;
     return true;
   };
 
   window.rkTvxYTChannel = function () {
+    stopAudio();
+    /* v622 — [우리 공식 채널]은 유튜브 전용 모니터(공식 탭)에서 크게 본다 */
+    var went = false;
+    try { went = !!(window.rkYtOpen && window.rkYtOpen({ tab: 'official' })); } catch (eYtCh) {}
+    if (went) return true;
     S.mode = 'channel'; S.cur = -1;
     frame(ytFrameHtml(ytSrc(UPLOADS, true, true), '렉카연대 공식 유튜브 채널'));
     var g = $('rktx-grid'); if (g) g.innerHTML = '';
@@ -189,6 +228,11 @@
     var q = ($('rktx-q') || {}).value || '';
     q = String(q).trim();
     if (!q || S.busy) return;
+    /* v622 — 일반 유튜브 검색도 전용 모니터에서 크게 본다 */
+    var went = false;
+    try { went = !!(window.rkYtOpen && window.rkYtOpen({ q: q })); } catch (eYtS) {}
+    if (went) return;
+    stopAudio();
     S.busy = true;
     var n = $('rktx-note'); if (n) n.textContent = '유튜브에서 “' + q + '” 찾는 중…';
     fetch(AI + '/api/yt-search?q=' + encodeURIComponent(q), { cache: 'no-store' })
@@ -216,6 +260,7 @@
   window.rkTvxPlay = function (i) {
     var it = S.results[i];
     if (!it) return;
+    stopAudio();
     if (!it.embed) {
       try { window.open('https://www.youtube.com/watch?v=' + it.id, '_blank', 'noopener'); } catch (e) {}
       var n0 = $('rktx-note');
@@ -231,6 +276,7 @@
 
   window.rkTvxTheme = function (id) {
     S.theme = id;
+    stopAudio();
     chips();
     var box = $('rktx-chips');
     if (box) {
@@ -273,6 +319,7 @@
       return;
     }
     S.mode = 'theme'; S.cur = -1;
+    stopAudio();
     frame('<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:6px;color:#e0f2fe">'
       + '<span style="font-size:26px">' + th.em + '</span><b style="font-size:12px">' + esc(th.t) + '</b>'
       + '<span style="font-size:10px;color:#7dd3fc">' + esc(th.sub) + '</span>'
@@ -305,7 +352,7 @@
     if (!s) return;
     S.mode = 'fm'; S.cur = i; S.fmIx = i;
     try {
-      if (S.audio) { S.audio.pause(); S.audio = null; }
+      stopAudio();
       var a = new Audio(s.url);
       a.volume = 0.9;
       a.play().catch(function () {});

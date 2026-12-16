@@ -61,6 +61,8 @@
 
   /* 위(최근에 연 것) → 아래 순서 */
   var LAYERS = [
+    /* v622 — 유튜브 전용 모니터를 가장 위층으로 */
+    { sel: '#rkyo:not([hidden])', close: function () { try { if (window.rkYtClose) window.rkYtClose('back'); else hideSheet('rkyo', 'rk-yt-on'); } catch (e) { hideSheet('rkyo', 'rk-yt-on'); } } },
     { sel: '#rkr-sheet', close: closeReport },
     { sel: '#rkr-sos', close: closeSos },
     { sel: '#rk-tv611:not([hidden])', close: closeTV, skipIf: function () { var t = $('rk-tv611'); return !!(t && t.hidden); } },
@@ -167,7 +169,7 @@
     + '#customer-reg-sheet,#partner-reg-sheet,#rk-now-sheet,#rk-fleet-sheet,#group-loc-sheet,'
     + '#shop-search-sheet,#rk-fb-sheet,#fold-view,#call-ask,#ton-ask,#doc-pick-sheet,#txt-sheet,'
     + '#loc-sheet,#install-sheet,#voice-fix-sheet,#prt-benefit-sheet,#rk-camguide-sheet,#rk-pin-ask,'
-    + '#rk-duo,#rk-ol,#rk-nc,#rk-tv611,#rkr-sheet,#rkr-sos,#rk-apps,#rkm,#rk-crop,#adi-png,#rk-vmini';
+    + '#rk-duo,#rk-ol,#rk-nc,#rk-tv611,#rkyo,#rkr-sheet,#rkr-sos,#rk-apps,#rkm,#rk-crop,#adi-png,#rk-vmini';
   function anySheetOpen() {
     try {
       var list = document.querySelectorAll(RESTORE_SEL);
