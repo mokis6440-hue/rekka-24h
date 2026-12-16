@@ -70,6 +70,7 @@
   var deadN = 0;
   var lastMicTry = 0;
   var lastSpeakAt = 0;
+  var lastAiAt = 0;        /* 레키가 마지막으로 말한(글 포함) 시각 — 답변을 읽는 중에 재촉하지 않게 */
   var lastHeardTx = '';
 
   function resetCounters() {
@@ -77,6 +78,7 @@
     reopens = 0; nudgeIx = 0; nextNudgeAt = 0; micTries = 0; lastMicTry = 0;
     lastHeardTx = '';
     personalNoteSent = 0; workNoteSent = 0; deadN = 0;
+    lastAiAt = 0;
   }
   function keep(on_) {
     try {
@@ -273,6 +275,7 @@
         }
       } catch (e8) {}
       lastSpeakAt = now();
+      lastAiAt = now();
       log('nudge#' + nudgeIx + ' said=' + (said ? 1 : 0));
       /* 소리로 말했으면 말이 끝난 뒤 듣기로 돌아온다 */
       setTimeout(function () {
@@ -349,6 +352,7 @@
       var live = false;
       try { live = !!window.rkRtActive; } catch (e) {}
       var speaking = lekkISpeaking();
+      try { if (window._rkAiSpeakAt && window._rkAiSpeakAt > lastAiAt) lastAiAt = window._rkAiSpeakAt; } catch (eA) {}
 
       /* ① 연결이 조용히 죽었으면 같은 방에서 다시 붙인다 */
       if (live) {
@@ -377,7 +381,7 @@
       if (nudgeIx >= NUDGE_GAP.length) return;      /* 더는 재촉하지 않는다 */
       if (window._rkVoiceStandby) return;          /* 손님이 "조용히"라고 했을 때는 말을 걸지 않는다 */
       try { if (document.hidden) return; } catch (eH) {}   /* 화면이 꺼졌거나 앱이 뒤에 있으면 말을 걸지 않는다 */
-      var due = nextNudgeAt ? (now() >= nextNudgeAt) : ((now() - lastUserAt) >= NUDGE_GAP[0] * 1000);
+      var due = now() >= (nextNudgeAt || (Math.max(lastUserAt, lastAiAt, openedAt) + NUDGE_GAP[0] * 1000));
       if (due && !speaking && !window._rkVsBooting && !window._rkVsSwitching) nudgeNow();
     } catch (e) { try { log('loop-err ' + ((e && e.message) || e)); } catch (e2) {} }
   }, 1000);
