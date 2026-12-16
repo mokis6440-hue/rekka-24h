@@ -42,31 +42,15 @@
       document.getElementById('m').style.display = 'none';
       var box = document.getElementById('lite');
       box.hidden = false;
-      box.style.width = (q.get('w') || '393') + 'px';
-      box.style.height = (q.get('h') || '852') + 'px';
-      box.id = 'lite';
+      var w0 = q.get('w') || '393', h0 = q.get('h') || '852';
+      box.style.width = w0 + 'px';
+      box.style.height = h0 + 'px';
       document.body.setAttribute('data-lite', '1');
-      /* 앱의 SVG 아이콘(#i-…)만 index.html 에서 떼어 와 붙인다 */
-      fetch('../index.html', { cache: 'force-cache' }).then(function (r) { return r.text(); }).then(function (html) {
-        var a = html.indexOf('<svg id="rk-ico-sprite"');
-        var b = html.indexOf('</defs></svg>', a);
-        if (a >= 0 && b > a) box.insertAdjacentHTML('beforeend', html.slice(a, b + '</defs></svg>'.length));
-      })['catch'](function () {});
-      var l1 = document.createElement('link');
-      l1.rel = 'stylesheet'; l1.href = '../assets/rk-messenger-v736.css?v=737';
-      document.head.appendChild(l1);
-      var s1 = document.createElement('script');
-      s1.src = '../assets/rk-messenger-v736.js?v=737';
-      s1.onload = function () {
-        var ch = q.get('ch') || '';
-        var tries = 0;
-        var t = setInterval(function () {
-          tries++;
-          if (window.rkMsgOpen) { clearInterval(t); window.rkMsgOpen(ch || undefined); }
-          if (tries > 40) clearInterval(t);
-        }, 120);
-      };
-      document.body.appendChild(s1);
+      var fr2 = document.createElement('iframe');
+      fr2.width = w0; fr2.height = h0;
+      fr2.style.width = w0 + 'px'; fr2.style.height = h0 + 'px'; fr2.style.border = '0';
+      fr2.src = 'msg-lite.html?ch=' + encodeURIComponent(q.get('ch') || '') + '&t=' + Date.now();
+      box.appendChild(fr2);
       return;
     }
 
