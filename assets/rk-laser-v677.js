@@ -230,7 +230,8 @@
     var t = tileOf(k);
     if (!t) return;
     var pi = pageOfTile(t);
-    if (pi >= 0 && pi !== S.page) gotoPage(pi, true);
+    /* v710 — 옆에 가려진 메뉴는 부드럽게 스크롤되어 들어온 뒤 선택된다 */
+    if (pi >= 0 && pi !== S.page) gotoPage(pi);
     try { t.click(); } catch (e) {}
   }
 
@@ -715,6 +716,9 @@
     paintWState();
   }
   function handleHeard(text) {
+    /* v710 — 메인 모니터 가벼운 채널(유튜브·라디오·내 위치·CCTV·주변 검색·날씨)은 레이저 조준 뒤
+       1번 메인 모니터로 올려 쏘고, 복잡한 서류·상담은 1:1 대화방으로 (rk-map-v710.js 가 이어 받는다) */
+    try { if (typeof window.rkGateSay === 'function' && window.rkGateSay(text) === true) return; } catch (eGS) {}
     var k = matchKey(text);
     if (k) { focus(k, text, { speak: true }); return; }
     /* 메뉴·업무 명령이 아니면 — 기존 레키 음성 상담방으로 넘긴다 */
