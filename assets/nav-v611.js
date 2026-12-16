@@ -215,16 +215,22 @@
   window.rkGateRestoreSoon = function () { scheduleRestore(120); return true; };
   /* 안전망 ② — 0.8초마다 지켜본다. 창이 하나도 없는데 대문이 숨겨져 있으면 무조건 다시 띄운다.
      (개별 시트마다 복귀 코드를 붙이지 않아도 새 메뉴가 자동으로 지켜진다) */
-  var keeperN = 0;
+  var keeperN = 0, keeperAt = 0;
   setInterval(function () {
     try {
       var g = $('rk-gate');
-      if (!g || !g.hidden) return;
+      if (!g) return;
+      /* v615 — 대문이 다시 보이면 횟수 제한을 풀어 둔다.
+         전에는 40번 되돌린 뒤 영영 포기해서, 홈화면 앱(TWA)으로 오래 쓰다 보면
+         옛 화면(#page1)이 하얗게 드러난 채로 남았다(실기기 제보 08:38). */
+      if (!g.hidden) { keeperN = 0; return; }
       if (restoringGate) return;
       if (document.documentElement.classList.contains('rk-firstpaint')) return;
       if (anyOverlayOpen()) return;
+      var tNow = Date.now();
+      if (!keeperAt || tNow - keeperAt > 300000) { keeperAt = tNow; keeperN = 0; }   /* 5분마다 새로 센다 */
       keeperN++;
-      if (keeperN > 40) return;                  /* 부팅 단계 등 예외 상황에서 무한 반복 방지 */
+      if (keeperN > 40) return;                  /* 5분 안 40회까지 — 폭주 방지 */
       restoreGate(false);
       setTimeout(function () { restoreGate(false); }, 420);
     } catch (e) {}
