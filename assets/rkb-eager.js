@@ -9544,6 +9544,12 @@
       return { handL: [210 - k * 6, 226 - k * 4], hwL: 24, lean: 3.2 + k, pitch: 2.6, lift: 1.2 };
     },
 
+    /* v690 — 회의 모드 «쉿~»: 손을 입 앞에 대고 조용히 하라는 제스처 */
+    shh: function (t) {
+      var k = .5 + .5 * Math.sin(t * 3.4);
+      return { handL: [198 + k * 4, 232 - k * 5], hwL: 18 + k * 10, lean: 2.2, pitch: 1.2, yaw: -2.4, lift: 0.6 };
+    },
+
     /* 폭염·한여름 — 오픈카 변신(지붕 열림·선글라스·해변 바람)에 맞춰 달리듯 씩씩하게 달린다
        (v677 — 부채질 모션은 차에 어울리지 않는다는 사장님 지시 #103447 로 삭제) */
     heat_open: function (t) {
@@ -9609,10 +9615,76 @@
     /* 물구나무(한 바퀴) — 3D 회전이라 기울기·그림자가 함께 돈다 */
     flip: function (t, p) {
       return { spin: ease(Math.min(1, p * 1.25)) * 360, lift: -8 * Math.sin(Math.PI * Math.min(1, p * 1.25)), handL: [104, 176], hwL: -30 };
+    },
+
+    /* ══ v691 — 새 몸짓: 경례 · 일어서 · 앉아 · 덤블링 · 옆으로 굴러 · 토끼 점프 · 손 · 발 · 크레인 들기 · 눈감기 · 찡그림 · 뒤돌아(브레이크) ══ */
+    /* 거수경례 — 타이어 팔을 이마 옆으로 딱 붙여 경례 */
+    salute: function (t) {
+      var k = .5 + .5 * Math.sin(t * 2.6);
+      return { handL: [194 + k * 3, 96 - k * 4], hwL: -82 + k * 6, lean: -1.2, pitch: .8, yaw: -1.5, pop: 1.01 };
+    },
+    /* 일어서 — 차체가 쭉 솟아오르며 바퀴를 펴고 선다 */
+    stand: function (t, p) {
+      var k = p < .2 ? p / .2 : (p > .86 ? Math.max(0, (1 - p) / .14) : 1);
+      var s = Math.sin(t * 5.4) * .5;
+      return { lift: -11 * k, pitch: 1.6 * k, pop: 1 + .03 * k + s * .004, lean: -1.6 * k, handL: [70, 140], hwL: -10 * k };
+    },
+    /* 앉아 — 차체가 바닥 쪽으로 쏙 낮아지며 편히 쉰다 */
+    sit: function (t, p) {
+      var k = p < .22 ? p / .22 : (p > .85 ? Math.max(0, (1 - p) / .15) : 1);
+      var s = Math.sin(t * 1.8) * .5;
+      return { lift: 13 * k + s, pitch: 2.4 * k, pop: 1 - .035 * k, lean: 1.8 * k, handL: [64, 136], hwL: 8 * k };
+    },
+    /* 덤블링(공중제비) — 통! 뛰어올라 공중에서 한 바퀴 휙 돌아 착지 */
+    somersault: function (t, p) {
+      var k = Math.sin(Math.PI * Math.min(1, p * 1.02));
+      var sp = ease(Math.min(1, p * 1.1));
+      return { spin: sp * 360, lift: -30 * k, pitch: 3 * k, handL: [96, 160], hwL: -18, yaw: 0, pop: 1 + .03 * k };
+    },
+    /* 옆으로 굴러 — 바닥에서 옆으로 데굴데굴 굴러 나갔다 돌아온다 */
+    sideroll: function (t, p) {
+      var k = Math.sin(Math.PI * p);
+      return { slide: Math.sin(Math.PI * p) * 92, spin: 720 * p, lift: -4 * Math.abs(Math.sin(Math.PI * p * 3)), pitch: 1.5 * k, handL: [82, 160], hwL: -14, yaw: 6 * k };
+    },
+    /* 토끼 점프 — 앞뒤 서스펜션을 눌렀다 통·통·통! 세 번 깡총 */
+    bunny: function (t, p) {
+      var hop = Math.abs(Math.sin(Math.PI * p * 3));
+      var squash = Math.cos(Math.PI * p * 6);
+      return { lift: -15 * hop, pitch: 1.2 * hop, pop: 1 + .05 * hop - .025 * Math.max(0, -squash), lean: -1.5 * hop, handL: [80, 142 - 12 * hop], hwL: -18 * hop };
+    },
+    /* 손 — 타이어 팔을 앞으로 쏙 내밀고 크레인(꼬리)을 살랑살랑 */
+    hand: function (t) {
+      var k = .5 + .5 * Math.sin(t * 5.2);
+      return { handL: [118 + k * 6, 176 - k * 8], hwL: -10 + k * 10, lean: -2.2, yaw: -3, pitch: .8 };
+    },
+    /* 발 — 뒷타이어를 바깥·뒤쪽으로 쭉 내민다 */
+    foot: function (t) {
+      var k = .5 + .5 * Math.sin(t * 4.6);
+      return { lean: -1.2, yaw: 2.5, pitch: -1.2 - k * .8, lift: -1.5 * k, handL: [58, 128], hwL: 0 };
+    },
+    /* 크레인 올려 — 붐대를 들썩이며 자랑 */
+    craneup: function (t) {
+      var s = Math.sin(t * 3.1);
+      return { lean: -2 + s * .8, pitch: 1.0 + s * .5, yaw: s * 3, handL: [86, 150], hwL: s * 14, lit: .25 };
+    },
+    /* 눈 감기 — 눈을 감고 살랑살랑 잠 */
+    sleep: function (t) {
+      var s = Math.sin(t * 1.4);
+      return { lean: 2.4, pitch: 2.0 + s * .6, handL: [64, 140], hwL: 4, lift: s * .5 };
+    },
+    /* 찡그림 — 인상 쓰고 움찔 */
+    frown: function (t) {
+      var s = Math.sin(t * 9);
+      return { lean: 1.2, pitch: -.8, handL: [70 + s * 4, 144], hwL: s * 10 };
+    },
+    /* 뒤돌아(브레이크) — 고개를 뒤로 돌리고 브레이크등 */
+    reverse: function (t) {
+      var s = Math.sin(t * 4.2);
+      return { yaw: -16 + s * 4, lean: 2.2, pitch: -1.2, handL: [70, 148], hwL: -10 + s * 8 };
     }
   };
 
-  var PRIO = { rest: 0, play: 1, listen: 2, think: 2, explain: 3, thumbs: 3, wave: 4, scarf: 4, breath: 4, run: 5, heat_open: 5, wipe: 5, shake: 6, flip: 6, handstand: 6, alert: 9 };
+  var PRIO = { rest: 0, play: 1, listen: 2, think: 2, explain: 3, thumbs: 3, wave: 4, scarf: 4, breath: 4, shh: 5, run: 5, heat_open: 5, wipe: 5, shake: 6, flip: 6, handstand: 6, salute: 6, stand: 6, sit: 6, somersault: 6, sideroll: 6, bunny: 6, hand: 5, foot: 5, craneup: 4, sleep: 3, frown: 3, reverse: 6, alert: 9 };
   var RM = false;
   try { RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (eRM) {}
 
@@ -9641,7 +9713,7 @@
     gest: { name: 'rest', t0: 0, dur: 0, prio: 0, once: false },
     hand: { l: REST.handL.slice(), r: REST.handR.slice() },
     hw: { l: 0, r: 0 },
-    body: { yaw: 0, pitch: 0, lean: 0, lift: 0, spin: 0, pop: 1 },
+    body: { yaw: 0, pitch: 0, lean: 0, lift: 0, spin: 0, pop: 1, slide: 0 },
     lamp: 0, lampRed: 0, lit: 0, lampT: 0, wet: 0, nextShake: 0, burstN: 0,
     ptr: { x: .5, y: .5, on: false, at: 0 },
     lastAct: 0, nextPlay: 0, nextWx: 0, raf: 0, lastT: 0, tick: 0,
@@ -9719,7 +9791,7 @@
       pitch: Math.sin(t * .63 + 1.2) * 2.0,
       lean: Math.sin(t * .86 + .4) * 1.0,
       lift: Math.sin(t * 1.32) * 1.3,
-      spin: 0, pop: 1, lamp: .1, lampRed: 0, lit: 0
+      spin: 0, pop: 1, slide: 0, lamp: .1, lampRed: 0, lit: 0
     };
 
     /* 동작 덮어쓰기 */
@@ -9791,6 +9863,7 @@
     B.lean += (tgt.lean - B.lean) * kf;
     B.lift += (tgt.lift - B.lift) * kf;
     B.spin += ((tgt.spin || 0) - B.spin) * Math.min(1, dt * 9);
+    B.slide += ((tgt.slide || 0) - B.slide) * Math.min(1, dt * 8);
     B.pop += ((tgt.pop || 1) - B.pop) * Math.min(1, dt * 8);
     E.hand.l[0] += (tgt.handL[0] - E.hand.l[0]) * Math.min(1, dt * 12);
     E.hand.l[1] += (tgt.handL[1] - E.hand.l[1]) * Math.min(1, dt * 12);
@@ -9858,7 +9931,7 @@
     var bx = (E.ptr.on && performance.now() - E.ptr.at < 6000) ? (E.ptr.x - .5) : 0;
 
     /* 몸 — 원근 안에서 기울고(좌우·앞뒤·기울기) 숨쉬듯 오르내린다 */
-    var tf = 'translate3d(' + (bx * 2.4).toFixed(2) + 'px,' + (B.lift * u).toFixed(2) + 'px,0)'
+    var tf = 'translate3d(' + ((bx * 2.4 + B.slide) * u).toFixed(2) + 'px,' + (B.lift * u).toFixed(2) + 'px,0)'
            + ' rotateX(' + B.pitch.toFixed(2) + 'deg)'
            + ' rotateY(' + B.yaw.toFixed(2) + 'deg)'
            + ' rotateZ(' + (B.lean + B.spin).toFixed(2) + 'deg)'

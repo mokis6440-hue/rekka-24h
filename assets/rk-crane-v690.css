@@ -1,0 +1,314 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v690 — 대문 레키 「크레인으로 회의 모드 끌고 가기」 + 크레인 상시 가동 강화
+     (사장님 지시 #105878 · #105883 · #105888 · #105902 · #105914 · #105924 ·
+      #105940 · #105944 · #105960 · #105982 · #105985 · #106006)
+
+   ① 인사 바(.gt-hello)에 [음성 대화] 와 [회의 모드] 두 단추를 항상 나란히 보인다.
+   ② 평상시에도 크레인 붐대가 크게 들렸다 내려오고 갈고리가 출렁인다(대문·대화방 공통).
+   ③ 견인 단계(data-rkc): hitch → tow → unhook 동안 붐대를 높이 들고 버틴다.
+   ④ 레인 안 견인 무대: 와이어 · «회의 모드» 표지판 · 황금 갈고리 · «쉿~» 말풍선.
+   ⑤ 레키 몸: 땀방울(입체 SVG) · 뒤쪽 방귀 구름(SVG 뭉게구름) · 홍조는 rkLip677.
+   ⑥ 회의 모드 살금살금: 앞·뒷바퀴가 번갈아 까치발로 들렸다 내려온다.
+   이모지 금지 — 도형·SVG 만으로 그린다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① [음성 대화] + [회의 모드] 두 단추 항상 노출 ──────────────────────── */
+#rk-gate.rkl675 .gt-hello .rkl-vcol {
+  display: flex !important;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  align-self: center;
+  gap: 4px;
+  width: 82px;
+  position: relative;
+  z-index: 5;
+}
+#rk-gate.rkl675 .gt-hello { gap: 6px; }
+/* v688 이 상태줄 옆에 만든 두 번째 [회의 모드] 는 숨긴다 — 진짜 단추(#gt-meet) 하나만 */
+#rk-gate.rkl675 .gt-hello .rkd-meet { display: none !important; }
+
+#rk-gate.rkl675 .gt-hello #gt-hello-say {
+  width: 82px; height: 38px; padding: 0 4px; margin: 0;
+  border-radius: 12px;
+  display: inline-flex !important; flex-direction: row; align-items: center; justify-content: center; gap: 4px;
+  font-family: inherit; font-size: 10.8px; font-weight: 900; letter-spacing: -.35px; line-height: 1; white-space: nowrap;
+  background: linear-gradient(160deg, #38BDF8, #0284C7); color: #fff;
+  box-shadow: 0 5px 12px rgba(2, 132, 199, .28);
+  cursor: pointer;
+}
+#rk-gate.rkl675 .gt-hello #gt-hello-say svg { width: 15px; height: 15px; flex: none; }
+#rk-gate.rkl675 .gt-hello #gt-hello-say::after { display: none; }
+#rk-gate.rkl675 .gt-hello #gt-hello-say:active { transform: scale(.97); }
+
+#rk-gate.rkl675 .gt-hello #gt-meet {
+  width: 82px; height: 19px; padding: 0 4px; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  border-radius: 999px; border: 1.4px solid #BFDFF4; background: #F6FBFF; color: #3C6A8C;
+  font-family: inherit; font-size: 8.8px; font-weight: 900; letter-spacing: -.25px; white-space: nowrap;
+  line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+#rk-gate.rkl675 .gt-hello #gt-meet svg { width: 10px; height: 10px; flex: none; }
+#rk-gate.rkl675 .gt-hello #gt-meet:active { transform: scale(.96); }
+#rk-gate.rkl675 .gt-hello #gt-meet[data-on="1"] {
+  border-color: #F6A6B4; background: #FFF2F5; color: #B3233F;
+  box-shadow: 0 2px 7px rgba(214, 51, 84, .16);
+}
+
+/* 좁아진 글씨 칸 대신 — 긴 문구는 줄바꿈해서 잘리지 않게(높이만 늘고 레인과는 안 겹침) */
+#rk-gate.rkl675 .rkd-tx b {
+  white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; line-height: 1.18;
+  font-size: 13px;
+}
+#rk-gate.rkl675 .rkd-tx em {
+  white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; line-height: 1.25;
+  font-size: 10.6px;
+}
+
+@media (max-width: 359px) {
+  #rk-gate.rkl675 .gt-hello .rkl-vcol { width: 74px; }
+  #rk-gate.rkl675 .gt-hello #gt-hello-say { width: 74px; height: 36px; font-size: 10px; }
+  #rk-gate.rkl675 .gt-hello #gt-meet { width: 74px; font-size: 8.2px; }
+}
+
+/* 넓은 화면(PC 1280×800 · 태블릿) — 글씨 왼쪽 / 두 단추 가운데 / 주행 레인 오른쪽 */
+@media (min-width: 860px) {
+  #rk-gate.rkl675.rkl-wide .gt-hello {
+    gap: 14px;
+    padding: 10px 14px 10px 18px;
+  }
+  #rk-gate.rkl675.rkl-wide .gt-hello .rkl-tb {
+    order: 1; flex: 0 1 47%; max-width: 620px; padding-right: 0; padding-left: 0;
+  }
+  #rk-gate.rkl675.rkl-wide .gt-hello .rkl-vcol {
+    position: static; order: 2; flex: 0 0 auto; width: 128px; align-self: center;
+    flex-direction: column; align-items: stretch; gap: 6px;
+  }
+  #rk-gate.rkl675.rkl-wide .gt-hello .rkd-lane { order: 3; }
+  #rk-gate.rkl675.rkl-wide .gt-hello #gt-hello-say {
+    width: 128px; height: 42px; padding: 0 8px; border-radius: 13px;
+    flex-direction: row; gap: 6px; font-size: 13px; letter-spacing: -.4px;
+  }
+  #rk-gate.rkl675.rkl-wide .gt-hello #gt-hello-say svg { width: 17px; height: 17px; }
+  #rk-gate.rkl675.rkl-wide .gt-hello #gt-meet {
+    width: 128px; height: 30px; padding: 0 8px; border-radius: 10px; font-size: 11.5px; gap: 5px;
+  }
+  #rk-gate.rkl675.rkl-wide .gt-hello #gt-meet svg { width: 12px; height: 12px; }
+  #rk-gate.rkl675.rkl-wide .rkd-tx b { font-size: 19px; }
+  #rk-gate.rkl675.rkl-wide .rkd-tx em { font-size: 12.2px; }
+}
+
+/* ── ② 평상시 크레인 상시 가동 — 대문·대화방 공통(붐대 상하 + 갈고리 출렁) ── */
+.rk-face-fx .rk-crane {
+  transform-origin: 9% 56%;
+  animation: rkCraneHoist 3.1s cubic-bezier(.45, .05, .55, .95) infinite !important;
+}
+@keyframes rkCraneHoist {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  8%   { transform: rotate(-5deg) translateY(-1%); }
+  20%  { transform: rotate(-15deg) translateY(-2.4%); }
+  30%  { transform: rotate(-13deg) translateY(-2%); }
+  42%  { transform: rotate(-4deg) translateY(-.4%); }
+  55%  { transform: rotate(3deg) translateY(.8%); }
+  68%  { transform: rotate(-9deg) translateY(-1.4%); }
+  80%  { transform: rotate(-2deg) translateY(0); }
+  90%  { transform: rotate(1.5deg) translateY(.4%); }
+}
+/* 달릴 때(엔진 .run) · 오픈카(.heat) — 더 잦고 크게 출렁 */
+.rk-face-fx.run .rk-crane, .rk-face-fx.heat .rk-crane {
+  animation: rkCraneHoistRun .8s ease-in-out infinite !important;
+}
+@keyframes rkCraneHoistRun {
+  0%, 100% { transform: rotate(-2deg) translateY(0); }
+  25% { transform: rotate(-11deg) translateY(-1.8%); }
+  50% { transform: rotate(-3deg) translateY(.6%); }
+  75% { transform: rotate(-9deg) translateY(-1.4%); }
+}
+
+/* 견인 단계 — 붐대를 위로 높이 들고 버틴다(대문 전용) */
+#rk-gate.rkl675[data-rkc="hitch"] .rk-face-fx .rk-crane {
+  animation: rkCraneHitch 2.4s cubic-bezier(.25, .6, .3, 1) forwards !important;
+}
+@keyframes rkCraneHitch {
+  0%   { transform: rotate(0deg) translateY(0); }
+  35%  { transform: rotate(-16deg) translateY(-2.2%); }
+  60%  { transform: rotate(-21deg) translateY(-3%); }
+  80%  { transform: rotate(-18deg) translateY(-2.4%); }
+  100% { transform: rotate(-19deg) translateY(-2.6%); }
+}
+#rk-gate.rkl675[data-rkc="tow"] .rk-face-fx .rk-crane {
+  animation: rkCraneTowPose 1.6s ease-in-out infinite !important;
+}
+@keyframes rkCraneTowPose {
+  0%, 100% { transform: rotate(-18deg) translateY(-2.2%); }
+  45%  { transform: rotate(-21.5deg) translateY(-3.1%); }
+  72%  { transform: rotate(-16.5deg) translateY(-1.8%); }
+}
+#rk-gate.rkl675[data-rkc="unhook"] .rk-face-fx .rk-crane {
+  animation: rkCraneUnhookPose 1.9s ease-in-out forwards !important;
+}
+@keyframes rkCraneUnhookPose {
+  0%   { transform: rotate(-19deg) translateY(-2.6%); }
+  45%  { transform: rotate(-9deg) translateY(-1.2%); }
+  100% { transform: rotate(0deg) translateY(0); }
+}
+@media (min-width: 860px) {
+  #rk-gate.rkl675.rkl-wide[data-rkc="hitch"] .rk-face-fx .rk-crane { animation-duration: 2s !important; }
+  #rk-gate.rkl675.rkl-wide[data-rkc="unhook"] .rk-face-fx .rk-crane { animation-duration: 1.7s !important; }
+}
+
+/* 갈고리 끝 위치 표식(보이지 않음) */
+.rk-face-fx .rk-crane .rkc-tip {
+  position: absolute; left: 63%; top: 80%; width: 0; height: 0; pointer-events: none;
+}
+
+/* ── ③ 견인 무대 — 레인 안(레이아웃에 영향 0, 글씨 영역 침범 0) ─────────── */
+#rk-gate.rkl675 .rkc-stage {
+  position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: visible;
+}
+#rk-gate.rkl675 .rkc-cable {
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none;
+  opacity: 0; transition: opacity .12s linear;
+}
+#rk-gate.rkl675 .rkc-cable-p {
+  fill: none; stroke: #566574; stroke-width: 1.4; stroke-linecap: round;
+}
+
+/* «회의 모드» 견인 표지판 */
+#rk-gate.rkl675 .rkc-sign {
+  position: absolute; left: 0; top: 0;
+  display: inline-flex; align-items: center; gap: 3px;
+  height: 20px; padding: 0 8px 0 6px;
+  border-radius: 999px; border: 1.5px solid #BFDFF4; background: #F6FBFF; color: #3C6A8C;
+  font-family: inherit; font-size: 9.4px; font-weight: 900; letter-spacing: -.25px; line-height: 1; white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(2, 92, 140, .2);
+  opacity: 0; transform-origin: 50% 100%; pointer-events: none;
+  will-change: transform, opacity;
+}
+#rk-gate.rkl675 .rkc-sign.live { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#rk-gate.rkl675 .rkc-sign svg { width: 10px; height: 10px; flex: none; }
+#rk-gate.rkl675 .rkc-sign[data-meet="1"] {
+  border-color: #F6A6B4; background: #FFF2F5; color: #B3233F;
+  box-shadow: 0 2px 7px rgba(214, 51, 84, .2);
+}
+#rk-gate.rkl675 .rkc-sign .rkc-ring {
+  position: absolute; left: 50%; top: -8px; width: 12px; height: 12px; margin-left: -6px;
+  border-radius: 50%; border: 2.4px solid #B07A12;
+  background: radial-gradient(circle at 35% 30%, #fff8d8, #f5c33a);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .55);
+  box-sizing: border-box;
+}
+#rk-gate.rkl675 .rkc-sign .rkc-ring.lock { animation: rkcRingLock .62s ease-out both; }
+@keyframes rkcRingLock {
+  0% { transform: scale(1); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55); }
+  30% { transform: scale(1.5); box-shadow: 0 0 0 4px rgba(255, 213, 74, .55), inset 0 0 0 1.5px rgba(255,255,255,.55); }
+  100% { transform: scale(1); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55); }
+}
+
+/* 황금 갈고리(벡터) */
+#rk-gate.rkl675 .rkc-hook {
+  position: absolute; left: 0; top: 0; width: 15px; height: 21px;
+  opacity: 0; transform-origin: 50% 10%; pointer-events: none;
+  filter: drop-shadow(0 1px 1.2px rgba(96, 60, 0, .3));
+  will-change: transform;
+  transition: opacity .1s linear;
+}
+#rk-gate.rkl675 .rkc-hook.on { opacity: 1; }
+
+/* «쉿~ 조용히! (회의 모드)» 말풍선 — 레인 안 맨 위(글씨 영역 밖) */
+#rk-gate.rkl675 .rkc-shh {
+  position: absolute; left: 0; top: 0; z-index: 9;
+  padding: 3px 8px 3px 7px; border-radius: 10px 10px 10px 4px;
+  background: #FFFFFF; border: 1.4px solid #9AD9F5; color: #0B3F66;
+  font-family: inherit; font-size: 9.6px; font-weight: 900; letter-spacing: -.25px; line-height: 1.15; white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(56, 189, 248, .2);
+  pointer-events: none;
+  animation: rkcShhBob 2.2s ease-in-out infinite;
+  will-change: transform;
+}
+#rk-gate.rkl675 .rkc-shh[hidden] { display: none !important; }
+@keyframes rkcShhBob {
+  0%, 100% { margin-top: 0; }
+  50% { margin-top: -1.6px; }
+}
+
+@media (min-width: 860px) {
+  #rk-gate.rkl675.rkl-wide .rkc-sign { height: 25px; padding: 0 10px 0 8px; font-size: 12px; gap: 4px; }
+  #rk-gate.rkl675.rkl-wide .rkc-sign svg { width: 13px; height: 13px; }
+  #rk-gate.rkl675.rkl-wide .rkc-sign .rkc-ring { width: 14px; height: 14px; margin-left: -7px; top: -9px; border-width: 2.6px; }
+  #rk-gate.rkl675.rkl-wide .rkc-hook { width: 20px; height: 28px; }
+  #rk-gate.rkl675.rkl-wide .rkc-cable-p { stroke-width: 1.8; }
+  #rk-gate.rkl675.rkl-wide .rkc-shh { font-size: 12px; padding: 4px 11px 4px 9px; border-radius: 12px 12px 12px 5px; top: 2px; }
+}
+
+/* ── ④ 레키 몸 — 땀방울 · 방귀 구름 ──────────────────────────────────────── */
+#rk-gate #gt-rk .rkc-hold { position: absolute; inset: 0; pointer-events: none; z-index: 9; }
+
+#rk-gate #gt-rk .rkc-sweats { position: absolute; inset: 0; pointer-events: none; display: none; }
+#rk-gate #gt-rk.rkc-sweating .rkc-sweats { display: block; }
+#rk-gate #gt-rk .rkc-sw {
+  position: absolute; width: 9%; height: 13%; overflow: visible;
+  opacity: 0; transform-origin: 50% 30%; will-change: transform, opacity;
+  filter: drop-shadow(0 1px 1px rgba(14, 116, 176, .32));
+}
+#rk-gate #gt-rk .rkc-sw.s1 { left: 40%; top: 5%; animation: rkcDrop 1.7s ease-in infinite; }
+#rk-gate #gt-rk .rkc-sw.s2 { left: 59%; top: 12%; width: 7.5%; height: 11%; animation: rkcDrop 1.7s ease-in .78s infinite; }
+@keyframes rkcDrop {
+  0%   { opacity: 0; transform: translateY(0) scale(.15); }
+  16%  { opacity: 1; transform: translateY(0) scale(1.06); }
+  30%  { opacity: 1; transform: translateY(2%) scale(1); }
+  55%  { opacity: .95; transform: translateY(18%) scale(.96); }
+  80%  { opacity: 0; transform: translateY(42%) scale(.72); }
+  100% { opacity: 0; transform: translateY(42%) scale(.4); }
+}
+
+#rk-gate #gt-rk .rkc-fart { position: absolute; left: 86%; top: 55%; width: 30%; height: 28%; pointer-events: none; display: none; }
+#rk-gate #gt-rk.rkc-farting .rkc-fart { display: block; }
+#rk-gate #gt-rk .rkc-fart .rkc-puff {
+  position: absolute; left: 0; top: 0; width: 74%; height: 80%; overflow: visible;
+  opacity: 0; transform-origin: 18% 72%;
+}
+#rk-gate #gt-rk.rkc-farting .rkc-fart .p1 { animation: rkcPuff 1.45s ease-out .02s both; }
+#rk-gate #gt-rk.rkc-farting .rkc-fart .p2 { animation: rkcPuff 1.55s ease-out .4s both; }
+@keyframes rkcPuff {
+  0%   { opacity: 0; transform: translate(0, 0) scale(.22); }
+  16%  { opacity: .95; transform: translate(6%, -12%) scale(.82); }
+  50%  { opacity: .74; transform: translate(34%, -46%) scale(1.08); }
+  100% { opacity: 0; transform: translate(72%, -88%) scale(1.32); }
+}
+
+/* ── ⑤ 회의 모드 «살금살금» — 앞·뒷바퀴가 번갈아 까치발로 들린다 ────────── */
+#rk-gate.rkl675.rkc-sneak .rk-face-fx .rk-wheel.f {
+  animation: rkcTiptoeF .66s ease-in-out infinite !important;
+}
+#rk-gate.rkl675.rkc-sneak .rk-face-fx .rk-wheel.r {
+  animation: rkcTiptoeR .66s ease-in-out infinite !important;
+}
+@keyframes rkcTiptoeF {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  22% { transform: translateY(-22%) rotate(-6deg); }
+  46% { transform: translateY(-2%) rotate(-1deg); }
+  58% { transform: translateY(1%) rotate(1deg); }
+}
+@keyframes rkcTiptoeR {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  40% { transform: translateY(-1%) rotate(0deg); }
+  62% { transform: translateY(-26%) rotate(7deg); }
+  84% { transform: translateY(-2%) rotate(1deg); }
+}
+/* 대문 주행 출발·회전 — 방향지시등 잠깐 깜빡(rk-crane-v690.js 가 클래스를 붙인다) */
+#rk-gate.rkl675.rkc-turn-l .rk-face-fx .rk-lights .sig.l,
+#rk-gate.rkl675.rkc-turn-r .rk-face-fx .rk-lights .sig.r { animation: rkSigBlink .56s steps(1, end) infinite; }
+/* 살금살금 — 주행 중 몸이 한 걸음씩 작게 들썩(엔진 y 흔들 위에 발걸음 리듬) */
+#rk-gate.rkl675.rkc-sneak .rkc-sign { box-shadow: 0 2px 6px rgba(2, 92, 140, .2); }
+
+/* ── ⑥ 움직임 줄이기 ─────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .rk-face-fx .rk-crane,
+  #rk-gate.rkl675[data-rkc] .rk-face-fx .rk-crane { animation: none !important; }
+  #rk-gate.rkl675.rkc-sneak .rk-face-fx .rk-wheel.f,
+  #rk-gate.rkl675.rkc-sneak .rk-face-fx .rk-wheel.r { animation: none !important; }
+  #rk-gate.rkl675 .rkc-shh { animation: none !important; }
+  #rk-gate #gt-rk .rkc-sw { animation: none !important; opacity: 0; }
+}

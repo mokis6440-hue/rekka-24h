@@ -36,7 +36,19 @@
     + '<span class="rk-sweat"><i></i></span>'
     + '<span class="rk-dumbm"></span>'
     + '<span class="rk-stars"><i></i><i></i><i></i></span>'
-    + '<span class="rk-lip"><i></i></span>';
+    + '<span class="rk-grin" aria-hidden="true"><svg viewBox="0 0 120 54" focusable="false">'
+    +   '<path d="M8 8 Q60 1 112 8 Q108 44 60 50 Q12 44 8 8Z" fill="#3a1220" stroke="#12335f" stroke-width="3"/>'
+    +   '<path d="M16 11 Q60 6 104 11 L102 23 Q60 19 18 23Z" fill="#ffffff"/>'
+    +   '<path d="M21 13 L21 21 M30 12 L30 21 M40 11 L40 20 M50 11 L50 20 M60 10 L60 20 M70 11 L70 20 M80 11 L80 20 M90 12 L90 21 M99 13 L99 21" stroke="#c8d6e6" stroke-width="1.2" opacity=".7"/>'
+    +   '<path d="M41 42 Q60 29 79 42 Q73 48 60 48 Q47 48 41 42Z" fill="#ff8fb0"/>'
+    +   '<path d="M50 37 Q60 33 70 37" fill="none" stroke="#e0567f" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>'
+    + '</svg></span>'
+    + '<span class="rk-lights" aria-hidden="true">'
+    +   '<i class="hl l"></i><i class="hl r"></i>'
+    +   '<i class="sig l"></i><i class="sig r"></i>'
+    +   '<i class="brk l"></i><i class="brk r"></i>'
+    + '</span>'
+    + '<span class="rk-lip"><i><span class="rk-teeth"></span><span class="rk-tongue"></span></i></span>';
 
   var FX = [];   /* { host, el, lip, room, cur, lipOn, seed } */
 
@@ -108,10 +120,13 @@
   mount();
 
   /* ══ ① 표정 상태(홍조·인상·윙크·기쁨·눈동자·깜빡임·추위·오픈카·달리기) ═════ */
-  var EXPR = { blush: 0, frown: 0, wink: 0, happy: 0, eyes: 0, cold: 0, run: 0, dumb: 0 };
+  var EXPR = { blush: 0, frown: 0, wink: 0, happy: 0, eyes: 0, cold: 0, run: 0, dumb: 0, sleep: 0, pope: 0, lick: 0 };
   var DIZZY = 0;   /* 구르기 직후 어지러움 연출 만료 시각 */
   var WX = { cold: false, snow: false, lock: false };
   var HEAT = { manualUntil: 0, until: 0 };
+  var LG = { on: false, haz: false, brakeUntil: 0 };   /* v691 전조등 · 비상등 · 브레이크등 */
+  var SLV = ['sl-black', 'sl-brown', 'sl-sunset', 'sl-navy'];   /* 오픈카 선글라스 색상 순환 */
+  var SLI = -1;
   var exprTimer = 0;
 
   function applyClasses() {
@@ -126,11 +141,23 @@
     var wink = t < EXPR.wink;
     var happy = t < EXPR.happy;
     var eyes = t < EXPR.eyes;
+    var sleepOn = t < EXPR.sleep;
+    var brakeOn = t < LG.brakeUntil;
+    var slCls = SLV[SLI < 0 ? 0 : (SLI % SLV.length)];
     for (var i = 0; i < FX.length; i++) {
       var o = FX[i], cl = o.el.classList;
       cl.toggle('blush', blush);
       cl.toggle('frown', frown);
       cl.toggle('heat', heatOn);
+      cl.toggle('sleep', sleepOn);
+      cl.toggle('lights-on', LG.on);
+      cl.toggle('haz-on', LG.haz);
+      cl.toggle('brake-on', brakeOn);
+      cl.toggle('pope', t < EXPR.pope);
+      cl.toggle('lick', t < EXPR.lick);
+      for (var vi = 0; vi < SLV.length; vi++) cl.toggle(SLV[vi], SLV[vi] === slCls);
+      if (sleepOn) cl.toggle('eyes-on', true);
+      if (t < EXPR.pope) cl.toggle('eyes-on', true);
       cl.toggle('cold', cold);
       cl.toggle('run', run);
       cl.toggle('wink', wink);
@@ -174,7 +201,7 @@
     exprTimer = setTimeout(function () {
       applyClasses();
       var t = now();
-      if (t < EXPR.blush || t < EXPR.frown || t < EXPR.wink || t < EXPR.happy || t < EXPR.eyes || t < EXPR.cold || t < EXPR.run || t < EXPR.dumb || t < DIZZY || t < HEAT.until) {
+      if (t < EXPR.blush || t < EXPR.frown || t < EXPR.wink || t < EXPR.happy || t < EXPR.eyes || t < EXPR.cold || t < EXPR.run || t < EXPR.dumb || t < DIZZY || t < HEAT.until || t < EXPR.sleep || t < EXPR.pope || t < EXPR.lick || t < LG.brakeUntil) {
         tickTimer(500);
       }
     }, Math.max(200, Math.min(ms, 500)));
@@ -183,6 +210,8 @@
   /* 오픈카 변신 */
   function heatOn(ms) {
     ms = ms || 45000;
+    var wasOn = now() < HEAT.until;
+    if (!wasOn) { SLI = (SLI + 1) % SLV.length; }   /* 다시 오픈카 될 때마다 선글라스 색을 바꿔 낀다 */
     HEAT.until = Math.max(HEAT.until, now() + ms);
     if (ms >= 45000) HEAT.manualUntil = now() + ms;
     applyClasses();
@@ -191,6 +220,11 @@
     setExpr('run', ms);
   }
   function heatOff() { HEAT.until = 0; HEAT.manualUntil = 0; applyClasses(); }
+
+  /* v691 — 전조등 · 비상등 깜빡이 · 브레이크등 */
+  function setLights(on) { LG.on = !!on; applyClasses(); tickTimer(400); }
+  function setHazard(on) { LG.haz = !!on; applyClasses(); tickTimer(400); }
+  function brakePulse(ms) { LG.brakeUntil = now() + (ms || 2600); applyClasses(); tickTimer(400); }
 
   function doRoll() {
     try { if (window.rkLive && rkLive.play) rkLive.play('flip', 2600); } catch (e) {}
@@ -233,31 +267,86 @@
     offHeat: /(춥|추워|한파|오픈카\s*닫|지붕\s*닫|뚜껑\s*닫|원래대로|추워졌)/
   };
 
+  /* ══ v691 — 말로 시키는 모션: 바퀴·눈감기·찡그림·크레인·경례·일어서·앉아·물구나무·덤블링·옆으로 굴러·손·발·토끼점프·라이트·깜빡이·브레이크 ══ */
+  function rrLive(name, ms) { try { if (window.rkLive && window.rkLive.play) window.rkLive.play(name, ms || 3000); } catch (e) {} }
+  function gestNow() { try { return (window.rkLive && rkLive.state) ? (rkLive.state().gest || '') : ''; } catch (e) { return ''; } }
+  function strongBusy() { return /^(salute|stand|sit|somersault|sideroll|bunny|hand|foot|handstand|run|flip|sleep|craneup)$/.test(gestNow()); }
+
+  function cmdNow(body) {
+    var s = String(body || '').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    /* 라이트 · 깜빡이 · 브레이크 */
+    if (/(라이트|전조등|헤드라이트|쌍라이트|불)\s*(을|좀)?\s*(꺼|꺼줘|꺼봐|꺼라|끄|오프)/.test(s)) { setLights(false); return 'lights-off'; }
+    if (/(라이트|전조등|헤드라이트|쌍라이트|불)\s*(을|좀)?\s*(켜|켜줘|켜봐|켜라|온)/.test(s)) { setLights(true); return 'lights-on'; }
+    if (/(깜빡이|깜박이|비상등)/.test(s)) {
+      if (/(꺼|꺼줘|꺼봐|끄|오프)/.test(s)) { setHazard(false); return 'haz-off'; }
+      if (/(켜|켜줘|켜봐|점멸|깜빡)/.test(s)) { setHazard(true); return 'haz-on'; }
+    }
+    if (/(브레이크|뒤돌아|후진|뒤로\s*가)/.test(s)) { brakePulse(3000); rrLive('reverse', 2800); return 'brake'; }
+    /* 몸짓 */
+    if (/옆으로\s*굴러|옆구르기|데굴데굴/.test(s)) { rrLive('sideroll', 3600); return 'sideroll'; }
+    if (/덤블링|공중제비|한\s*바퀴\s*돌아|공중\s*한\s*바퀴/.test(s)) { rrLive('somersault', 2800); setExpr('happy', 2200); return 'somersault'; }
+    if (/물구나무/.test(s)) { rrLive('handstand', 3200); return 'handstand'; }
+    if (/(토끼|깡총|점프)/.test(s)) { rrLive('bunny', 2800); setExpr('happy', 2600); return 'bunny'; }
+    if (/(바퀴|타이어)\s*(를|를요|좀)?\s*(굴|돌)|바퀴\s*굴려|바퀴\s*돌려|굴려\s*봐|굴려\s*줘|다시\s*돌려|달려\s*봐|질주/.test(s)) { doRun(3400); rrLive('run', 3400); return 'run'; }
+    if (/눈\s*(을|좀)?\s*(감|가려|닫)|눈감아|눈\s*감아|잘\s*자|쿨쿨/.test(s)) { setExpr('sleep', 3600); rrLive('sleep', 3600); return 'sleep'; }
+    if (/찡그|인상\s*써|찌푸|화나|짜증/.test(s)) { setExpr('frown', 3800); rrLive('frown', 3800); return 'frown'; }
+    if (/윙크|눈\s*한쪽/.test(s)) { setExpr('wink', 2200); return 'wink'; }
+    if (/크레인\s*(을)?\s*(올|들|올려|들어|올려봐|들어봐|올려줘)/.test(s)) { rrLive('craneup', 3800); return 'craneup'; }
+    if (/경례|거수경례|충성/.test(s)) { rrLive('salute', 3000); setExpr('happy', 3000); return 'salute'; }
+    if (/일어서|일어나\s*봐|일어나줘|기립/.test(s)) { rrLive('stand', 3200); return 'stand'; }
+    if (/^(앉아|앉아줘|앉아봐|앉자|편히\s*앉아|앉아\s*줘)/.test(s)) { rrLive('sit', 3200); return 'sit'; }
+    if (/^(손|손\s*줘|손\s*줘봐|손\s*내밀.*|악수|악수해.*)$/.test(s)) { rrLive('hand', 3000); return 'hand'; }
+    if (/^(발|발\s*줘|발\s*줘봐|발\s*내밀.*|뒷\s*타이어.*)$/.test(s)) { rrLive('foot', 3000); return 'foot'; }
+    if (/(오픈카|지붕\s*열|뚜껑\s*열|썬루프)/.test(s)) { heatOn(45000); return 'heat'; }
+    if (/(눈\s*(이|좀)?\s*빠|눈이\s*빠|놀라\s*봐|띠용)/.test(s)) { setExpr('pope', 1500); rrLive('alert', 1500); return 'pope'; }
+    if (/(입맛|냠냠|맛있겠|군침|혀\s*낼름|맛\s*보)/.test(s)) { setExpr('lick', 2800); return 'lick'; }
+    return '';
+  }
+
+  /* 대화 내용·감정·상황에 맞춰 자연스럽게 동작을 자동 매칭 (v691) */
+  function autoMatch(body, isMe) {
+    if (strongBusy()) return;
+    var g = gestNow();
+    if (/안녕하세요[,\s]*24시\s*레키입니다|안녕하세요.*레키입니다/.test(body)) { rrLive('salute', 2800); setExpr('happy', 3000); return; }
+    if (!isMe && /(권한|차단|거부|오류|에러|실패|안\s*되|안\s*돼|불가|관리자)/.test(body)) { setExpr('frown', 3600); setExpr('blush', 3600); rrLive('craneup', 3200); return; }
+    if (!isMe && /(출동|접수|완료|처리했|해냈|성공|축하|만세)/.test(body)) { rrLive('salute', 2600); setExpr('happy', 2800); return; }
+    if (!isMe && /(설명|안내|요금|견적|절차|방법|알려\s*드|드립니다)/.test(body)) { if (!g || g === 'rest' || g === 'think' || g === 'listen') rrLive('explain', 3600); return; }
+    if (/(농담|ㅋㅋ|웃겨|귀여|예뻐|잘생|설렌)/.test(body)) { setExpr('blush', 3600); setExpr('wink', 1800); }
+  }
+
   function onText(raw) {
     var s = String(raw == null ? '' : raw).trim();
     if (!s) return;
     if (/^\s*\[(mic|wait|idle)\b/i.test(s)) return;
+    var isMe = /^\s*\[me\]/i.test(s);
     var body = s.replace(/^\s*\[(ai|me|user)\]\s*/i, '').trim();
     if (!body) return;
     body = body.slice(0, 400);
-    if (RE.offHeat.test(body)) heatOff();
-    if (RE.heat.test(body)) heatOn(45000);
-    if (RE.cool.test(body)) setExpr('cold', 8000);
-    if (RE.roll.test(body)) doRoll();
-    else if (RE.run.test(body)) doRun(4600);
-    if (RE.blush.test(body)) setExpr('blush', 4200);
-    if (!RE.dumb.test(body)) {
-      if (RE.frown.test(body)) setExpr('frown', 4200);
-      if (RE.dart.test(body)) { if (now() > EXPR.eyes) setExpr('eyes', 2800); }
+    /* 말로 시킨 몸짓이 도는 중이면 AI 응답 속 단어(?, 데굴 등)가 그 몸짓을 덮지 않게 */
+    if (!isMe && strongBusy()) return;
+    var cm = isMe ? cmdNow(body) : '';
+    if (!cm) {
+      if (RE.offHeat.test(body)) heatOff();
+      if (RE.heat.test(body)) heatOn(45000);
+      if (RE.cool.test(body)) setExpr('cold', 8000);
+      if (RE.roll.test(body)) doRoll();
+      else if (RE.run.test(body)) doRun(4600);
+      if (RE.blush.test(body)) setExpr('blush', 4200);
+      if (!RE.dumb.test(body)) {
+        if (RE.frown.test(body)) setExpr('frown', 4200);
+        if (RE.dart.test(body)) { if (now() > EXPR.eyes) setExpr('eyes', 2800); }
+      }
+      if (RE.dumb.test(body)) {
+        /* 황당 표정이 우선 — 같은 문장의 '안 돼'(인상)·'?'(눈동자)와 겹치지 않게 정리한다 */
+        EXPR.frown = 0; EXPR.eyes = 0;
+        setExpr('dumb', 4600);
+      } else {
+        if (RE.wink.test(body)) setExpr('wink', 1800);
+        else if (RE.happy.test(body)) setExpr('happy', 2600);
+      }
     }
-    if (RE.dumb.test(body)) {
-      /* 황당 표정이 우선 — 같은 문장의 '안 돼'(인상)·'?'(눈동자)와 겹치지 않게 정리한다 */
-      EXPR.frown = 0; EXPR.eyes = 0;
-      setExpr('dumb', 4600);
-    } else {
-      if (RE.wink.test(body)) setExpr('wink', 1800);
-      else if (RE.happy.test(body)) setExpr('happy', 2600);
-    }
+    try { autoMatch(body, isMe); } catch (eAM) {}
   }
 
   /* ══ ③ 기존 통로에 갈고리 걸기(글·말·표정·토스트) ══════════════════════════ */
@@ -283,9 +372,16 @@
           if (/wink/.test(k)) setExpr('wink', 1800);
           if (/dumb|wtf|sweat|황당/.test(k)) setExpr('dumb', 4200);
           if (/happy|joy|smile|기쁨/.test(k)) setExpr('happy', 2600);
-          if (/roll|flip/.test(k)) doRoll();
+          if (/roll|flip/.test(k) && !/sideroll/.test(k)) doRoll();
           if (/run|beach|달리/.test(k)) doRun();
           if (/open|heat|오픈/.test(k)) heatOn();
+          /* v691 — 새 모션 이름은 정확히 그 이름일 때만(handstand 가 hand·stand 로 오인되지 않게) */
+          if (/salute|경례|충성/.test(k)) setExpr('happy', 2800);
+          if (/sleep|잘\s*자/.test(k)) setExpr('sleep', 3400);
+          if (/somersault|bunny|sideroll/.test(k)) setExpr('happy', 2400);
+          if (/reverse|브레이크|뒤돌아|후진/.test(k)) brakePulse(2800);
+          if (/pop_eyes|pope|눈\s*빠|놀라/.test(k)) setExpr('pope', 1500);
+          if (/lick|입맛|맛있|냠냠/.test(k)) setExpr('lick', 2800);
         } catch (e0) {}
         return r;
       };
@@ -394,7 +490,12 @@
     try { var stt = (window.rkLive && rkLive.state) ? rkLive.state() : null; if (stt && stt.body) { spin = Math.abs(stt.body.spin || 0); lift = stt.body.lift || 0; } } catch (e) {}
     var gest = '';
     try { gest = (rkLive && rkLive.state) ? (rkLive.state().gest || '') : ''; } catch (e) {}
-    var air = (spin > 4) || (gest === 'flip' || gest === 'handstand');
+    try {
+      var hb = document.querySelector('#rk-gate .gt-rk-box'), hv = $('vs-hero');
+      if (hb) { hb.classList.toggle('rk-bunny', gest === 'bunny'); hb.classList.toggle('rk-sideroll', gest === 'sideroll'); }
+      if (hv) { hv.classList.toggle('rk-bunny', gest === 'bunny'); hv.classList.toggle('rk-sideroll', gest === 'sideroll'); }
+    } catch (eHG) {}
+    var air = (spin > 4) || (gest === 'flip' || gest === 'handstand' || gest === 'somersault' || gest === 'sideroll' || gest === 'bunny');
     if (air !== SPIN.on) {
       SPIN.on = air;
       for (var i = 0; i < FX.length; i++) {
@@ -429,7 +530,7 @@
       var o = FX[i];
       if (!o.lip) continue;
       var on = o.room ? roomSpk : gateSpk;
-      if (on !== o.lipOn) { o.lipOn = on; try { o.el.classList.toggle('lip-on', on); } catch (e0) {} }
+      if (on !== o.lipOn) { o.lipOn = on; try { o.el.classList.toggle('lip-on', on); if (!on) o.lip.style.setProperty('--rko', '0'); } catch (e0) {} }
       if (!on) continue;
       var tgt;
       if (o.room && lvl >= 0 && (lvl > 0.08 || now() - LIP.peakAt < 1800)) {
@@ -441,7 +542,7 @@
       var k = tgt > o.cur ? 0.5 : 0.3;
       o.cur += (tgt - o.cur) * k;
       var sx = 1 + Math.max(0, o.cur - 0.6) * 0.16;
-      try { o.lip.style.transform = 'scale(' + sx.toFixed(3) + ',' + o.cur.toFixed(3) + ')'; } catch (e1) {}
+      try { o.lip.style.transform = 'scale(' + sx.toFixed(3) + ',' + o.cur.toFixed(3) + ')'; o.lip.style.setProperty('--rko', o.cur.toFixed(3)); } catch (e1) {}
     }
   }
   requestAnimationFrame(lipLoop);
@@ -466,7 +567,7 @@
       }
       /* 대화방 '알아듣는 중(think)' 이면 눈동자 굴리기 */
       var v = $('rk-vs');
-      if (v && !v.hidden && v.getAttribute('data-st') === 'think' && t > EXPR.eyes) {
+      if (v && !v.hidden && v.getAttribute('data-st') === 'think' && t > EXPR.eyes && !strongBusy()) {
         setExpr('eyes', 1600);
       }
       /* 온도·날씨 — 30℃ 이상이면 오픈카(폭염), 눈·5℃ 이하이면 성에 */
@@ -474,6 +575,17 @@
       try {
         if (window.rkLive && rkLive.state) { var stt = rkLive.state(); temp = stt.temp; wx = stt.wx || ''; gest = stt.gest || ''; }
       } catch (e0) {}
+      /* v691 — 몸짓 이름을 오버레이 클래스·표정에 연결(크레인 들기·손 흔들기·발 내밀기·잠·찡그림) */
+      try {
+        for (var fi = 0; fi < FX.length; fi++) {
+          var fcl = FX[fi].el.classList;
+          fcl.toggle('craneup', gest === 'craneup');
+          fcl.toggle('hand', gest === 'hand');
+          fcl.toggle('foot', gest === 'foot');
+        }
+        if (gest === 'sleep') EXPR.sleep = Math.max(EXPR.sleep, t + 1200);
+        if (gest === 'frown') EXPR.frown = Math.max(EXPR.frown, t + 1200);
+      } catch (eG) {}
       if (temp === null) {
         var wxe = $('gt-wx') || $('vs-wx-chip-tx');
         if (wxe) { var m = String(wxe.textContent || '').match(/(-?\d{1,2})\s*℃/); if (m) temp = parseInt(m[1], 10); }
@@ -501,7 +613,7 @@
       var st = rkLive.state();
       if (!st) return;
       /* 날씨·긴급·달리기·오픈카·물구나무 같은 우선 동작이 도는 중이면 건드리지 않는다 */
-      if (/wipe|scarf|breath|heat_open|run|flip|handstand|alert|shake|thumbs|wave|play|explain/.test(st.gest || '')) return;
+      if (/wipe|scarf|breath|shh|heat_open|run|flip|handstand|alert|shake|thumbs|wave|play|explain|salute|stand|sit|somersault|sideroll|bunny|hand|foot|craneup|sleep|frown|reverse/.test(st.gest || '')) return;
       if (st.st === 'answer' || st.st === 'speak' || st.st === 'think') return;
       if (HEAT.until > now()) return;
       if (synthSpeaking() || ttsPlaying()) return;
@@ -525,13 +637,18 @@
     expr: setExpr,
     heat: heatOn,
     heatOff: heatOff,
+    lights: setLights,
+    hazard: setHazard,
+    brake: brakePulse,
+    cmd: function (s) { return cmdNow(s); },
+    sunglass: function (i) { SLI = (i == null ? SLI : i); applyClasses(); return SLV[SLI < 0 ? 0 : (SLI % SLV.length)]; },
     roll: doRoll,
     dizzy: function (ms) { DIZZY = now() + (ms || 1900); applyClasses(); tickTimer(400); },
     run: doRun,
     text: function (s) { onText('[ai] ' + s); },
     wx: function (cold, snow, lock) { WX.cold = !!cold; WX.snow = !!snow; WX.lock = !!lock; applyClasses(); },
     state: function () {
-      var out = { wx: { cold: WX.cold, snow: WX.snow }, ext: { blush: EXPR.blush > now(), frown: EXPR.frown > now(), wink: EXPR.wink > now(), happy: EXPR.happy > now(), eyes: EXPR.eyes > now(), cold: EXPR.cold > now(), run: EXPR.run > now(), dumb: EXPR.dumb > now(), dizzy: DIZZY > now(), heat: HEAT.until > now() }, fx: [] };
+      var out = { wx: { cold: WX.cold, snow: WX.snow }, ext: { blush: EXPR.blush > now(), frown: EXPR.frown > now(), wink: EXPR.wink > now(), happy: EXPR.happy > now(), eyes: EXPR.eyes > now(), cold: EXPR.cold > now(), run: EXPR.run > now(), dumb: EXPR.dumb > now(), dizzy: DIZZY > now(), heat: HEAT.until > now(), sleep: EXPR.sleep > now(), lights: LG.on, haz: LG.haz, brake: LG.brakeUntil > now(), sunglass: SLV[SLI < 0 ? 0 : (SLI % SLV.length)] }, fx: [] };
       for (var i = 0; i < FX.length; i++) out.fx.push({ room: FX[i].room, cls: FX[i].el.className, lipOn: FX[i].lipOn, cur: FX[i].cur });
       return out;
     }

@@ -9,6 +9,11 @@
      · [회의 모드] 토글은 그대로(대문 저장값 rk_meet_mute_v1 과 같은 곳을 쓴다).
      · 글씨는 레인 위층에 있어 레키와 절대 겹치지 않는다. 레키가 왼쪽이면 글씨가 오른쪽으로 비켜 선다.
    · 기존 엔진을 그대로 쓴다: 몸짓은 rkLive, 표정은 rkLip677. 새 그림·소리 없음(비용 0).
+   · v690 (사장님 지시 #105878·#105883·#105888·#105902·#105914·#105924·#105940·#105944·#105960·#105982·#105985·#106006)
+     — 크레인 갈고리로 «회의 모드» 표지판을 걸어 천천히 묵직하게(슬로우모드) 끌고 가는 단계
+       hitch(붐대 들기·갈고리 뻗기) → tow(천천히 견인) → unhitch(풀기) 를 주행 순서에 넣었다.
+     — [음성 대화]·[회의 모드] 두 단추를 항상 노출(rk-crane-v690.css 가 .rkl-vcol 을 다시 보인다).
+     — 회의 모드 켜짐: 살금살금 걷기(느린 속도·발걸음 들썩) + 입에 손(breath) + 말풍선은 rk-crane-v690.js 담당.
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -38,11 +43,13 @@
     shy:    ['저랑 편하게 얘기해요', '레키 누르면 바로 연결!'],
     admin:  ['관리자 모드! 불편한 점 바로 잡아 드릴게요', '레키 누르면 바로 말할 수 있어요'],
     wink:   ['저, 잘 보이시죠?', '레키를 톡 눌러 보세요'],
-    crane:  ['크레인도 늘 준비돼 있어요', '톡 누르면 바로 음성 대화']
+    crane:  ['크레인도 늘 준비돼 있어요', '톡 누르면 바로 음성 대화'],
+    tow:    ['회의 모드 견인 중!', '크레인 갈고리로 천천히 묶어 끌고 가요']
   };
   var TAG = {
     rest: '오른쪽에서 대기 중', drive: '순찰 주행 중', brake: '끼익! 급정차',
-    eyes: '눈이 동그래!', shy: '수줍수줍…', admin: '관리자 모드', wink: '윙크!', crane: '크레인 흔들기'
+    eyes: '눈이 동그래!', shy: '수줍수줍…', admin: '관리자 모드', wink: '윙크!', crane: '크레인 흔들기',
+    tow: '크레인으로 회의 모드 견인 중'
   };
 
   /* ── 상태 ────────────────────────────────────────────────────────────── */
@@ -54,6 +61,7 @@
     phase: 'wait', t0: 0, dur: 0, from: 0, to: 0, dir: 1,
     side: 'right', ring: null, ix: 0, state: 'rest',
     driveAt: 0, brakeAt: 0, hidden: false,
+    towTo: '', hitchTo: '', resume: null, hold: null,
     txt: '', tag: '', last: 0, raf: 0, mountN: 0, beats: 0
   };
 
@@ -200,10 +208,14 @@
     try { localStorage.setItem('rk_meet_mute_v1', on ? '1' : '0'); } catch (e) {}
     muteGate(on);
     paintMeet();
+    /* v690 — 진짜 [회의 모드] 단추(#gt-meet)도 같은 상태로 맞춘다 */
+    try { if (typeof window.rk607SetMuted === 'function') window.rk607SetMuted(on); } catch (e4) {}
     try {
-      if (typeof window.setToast === 'function') window.setToast(on ? '회의 모드 — 대문 소리를 껐습니다' : '회의 모드 해제 — 소리를 켰습니다');
+      if (typeof window.setToast === 'function') window.setToast(on ? '쉿~ 조용히! (회의 모드)' : '회의 모드 해제 — 소리를 켰습니다');
     } catch (e2) {}
     try { if (window.rkGateSoundPaint) window.rkGateSoundPaint(); } catch (e3) {}
+    /* v690 — [회의 모드]를 누르면 크레인 갈고리가 표지판을 걸고 천천히 끌고 간다 */
+    try { beginTow(); } catch (e5) {}
   }
 
   /* ── 음성 대화 열기 (레키·주행 바 터치) ─────────────────────────────── */
@@ -315,7 +327,7 @@
     S.x = clamp(S.x, S.minX, S.maxX);
   }
 
-  /* ── 순찰 순서 — 한 바퀴에 모든 표정을 한 번씩 ───────────────────────── */
+  /* ── 순찰 순서 — 한 바퀴에 모든 표정 + 크레인 견인 두 번 (v690 슬로우모드) ── */
   function newRing() {
     var b = ['shy', 'eyes', 'wink', 'crane', 'wave'];
     for (var i = b.length - 1; i > 0; i--) {
@@ -323,24 +335,34 @@
     }
     return [
       { k: 'park', side: 'right', dur: 2600, bit: b[0] },
-      { k: 'drive', to: 'left' },
-      { k: 'brake', side: 'left' },
+      /* ① 크레인 갈고리로 «회의 모드» 표지판을 걸어 천천히 왼쪽까지 견인 */
+      { k: 'hitch', to: 'left' },
+      { k: 'tow' },
+      { k: 'unhitch' },
       { k: 'park', side: 'left', dur: 2100, bit: b[1] },
       { k: 'drive', to: 'right' },
       { k: 'brake', side: 'right' },
       { k: 'park', side: 'right', dur: 2300, bit: b[2] },
       { k: 'drive', to: 'left' },
       { k: 'brake', side: 'left' },
-      { k: 'park', side: 'left', dur: 2200, bit: b[3] },
+      { k: 'park', side: 'left', dur: 2100, bit: b[3] },
       { k: 'drive', to: 'right' },
       { k: 'brake', side: 'right' },
-      { k: 'park', side: 'right', dur: 2800, bit: b[4] },
+      { k: 'park', side: 'right', dur: 2700, bit: b[4] },
+      /* ② 한 번 더 — 이번에도 오른쪽에서 왼쪽으로 천천히 견인 */
+      { k: 'hitch', to: 'left' },
+      { k: 'tow' },
+      { k: 'unhitch' },
+      { k: 'park', side: 'left', dur: 2100, bit: 'crane' },
+      { k: 'drive', to: 'right' },
+      { k: 'brake', side: 'right' },
+      { k: 'park', side: 'right', dur: 2900, bit: 'admin' },
       { k: 'drive', to: 'left' },
       { k: 'brake', side: 'left' },
       { k: 'park', side: 'left', dur: 2400, bit: 'admin' },
       { k: 'drive', to: 'right' },
       { k: 'brake', side: 'right' },
-      { k: 'park', side: 'right', dur: 3200, bit: 'admin' }
+      { k: 'park', side: 'right', dur: 2400, bit: 'rest' }
     ];
   }
 
@@ -351,7 +373,37 @@
     if (g) g.classList.toggle('rkd-rev', s === 'right');
   }
 
+  /* v690 — 크레인 견인 슬로우모드 상수(mobile 기준, 넓은 화면은 조금 더 길게) */
+  var TOW_HITCH  = 2400;   /* 붐대 들기 + 갈고리 뻗어 표지판에 거는 시간 */
+  var TOW_PULL   = 7800;   /* 천천히 묵직하게 끌고 가는 시간 */
+  var TOW_UNHITCH = 1900;  /* 풀고 갈고리 거두는 시간 */
+  function towInset() { return wide() ? 96 : 70; }   /* 표지판이 뒤에 설 자리를 남긴 정차 위치 */
+
+  function beginTow(to) {
+    if (!S.ready) return false;
+    if (S.phase === 'hitch' || S.phase === 'tow' || S.phase === 'unhitch') return false;
+    var d = to || (S.x > (S.minX + S.maxX) / 2 ? 'left' : 'right');
+    if (!S.resume) S.resume = { ring: S.ring, ix: S.ix };
+    S.ix = 0;
+    S.ring = [
+      { k: 'hitch', to: d },
+      { k: 'tow' },
+      { k: 'unhitch' },
+      { k: 'park', side: d, dur: 2200, bit: 'rest', _resume: true }
+    ];
+    step();
+    return d;
+  }
+
   function step() {
+    /* 사용자가 [회의 모드]로 끼어든 견인이 끝나면 원래 순찰 순서로 돌아간다 */
+    if (S.resume && S.ix > 0 && S.ring) {
+      var prev = S.ring[(S.ix - 1) % S.ring.length];
+      if (prev && prev._resume) {
+        var R = S.resume; S.resume = null;
+        S.ring = R.ring; S.ix = R.ix;
+      }
+    }
     if (!S.ring || !S.ring.length) S.ring = newRing();
     var r = S.ring[S.ix % S.ring.length];
     S.ix++;
@@ -367,6 +419,47 @@
       bit(r.bit);
       return;
     }
+    /* v690 — 크레인 견인 ①: 붐대를 들고 갈고리를 뻗을 자리(뒤에 표지판 놓을 여유)로 살짝 이동 */
+    if (r.k === 'hitch') {
+      var to = r.to || 'left';
+      var inset = towInset();
+      var dockX = to === 'left' ? Math.max(S.minX, S.maxX - inset) : Math.min(S.maxX, S.minX + inset);
+      S.phase = 'hitch';
+      S.t0 = t;
+      S.towTo = to; S.hitchTo = to;
+      S.from = S.x; S.to = dockX;
+      S.dir = to === 'left' ? -1 : 1;
+      setSide(to);
+      S.flipTo = S.dir > 0 ? -1 : 1;
+      S.dur = (wide() ? 2000 : TOW_HITCH);
+      S.state = 'tow';
+      dustOn(false);
+      paintTxt('tow');
+      return;
+    }
+    /* v690 — 크레인 견인 ②: 깊은 걸음으로 천천히 묵직하게 끌고 간다 */
+    if (r.k === 'tow') {
+      S.phase = 'tow';
+      S.t0 = t;
+      S.from = S.x;
+      S.to = (S.towTo === 'right' ? S.maxX : S.minX);
+      S.dir = S.to < S.from ? -1 : 1;
+      S.dur = wide() ? 8000 : TOW_PULL;
+      S.state = 'tow';
+      paintTxt('tow');
+      dustOn(true);
+      S.driveAt = t;
+      return;
+    }
+    /* v690 — 크레인 견인 ③: 표지판을 풀고 갈고리를 거둔다 */
+    if (r.k === 'unhitch') {
+      S.phase = 'unhitch';
+      S.t0 = t;
+      S.from = S.to = S.x;
+      S.dur = wide() ? 1700 : TOW_UNHITCH;
+      dustOn(false);
+      return;
+    }
     if (r.k === 'drive') {
       S.phase = 'drive';
       S.t0 = t;
@@ -376,14 +469,18 @@
       setSide(r.to);
       S.flipTo = S.dir > 0 ? -1 : 1;
       var dist = Math.abs(S.to - S.from);
-      var speed = wide() ? 250 : 165;                    /* px 초당 */
-      S.dur = clamp(dist / speed, 1.4, 5.4) * 1000;
+      var sneak = meetOn();
+      /* 회의 모드에선 살금살금 — 느리게 걷는다(v690) */
+      var speed = sneak ? (wide() ? 122 : 78) : (wide() ? 250 : 165);   /* px 초당 */
+      S.dur = clamp(dist / speed, 1.4, 7.2) * 1000;
       if (dist < 6) { S.phase = 'brake'; S.t0 = t; S.dur = 1200; S.brakeAt = t; paintTxt('brake'); return; }
       S.state = 'drive';
       paintTxt('drive');
-      gest('run', S.dur + 250);
-      expr('run', S.dur + 250);
-      dustOn(true);
+      if (!sneak) {
+        gest('run', S.dur + 250);
+        expr('run', S.dur + 250);
+      }
+      dustOn(!sneak);
       S.driveAt = t;
       return;
     }
@@ -428,6 +525,7 @@
 
   function frame() {
     S.raf = requestAnimationFrame(frame);
+    if (S.hold != null) return;             /* 검증용 일시정지 */
     var t = now();
     var dt = S.last ? Math.min(0.075, (t - S.last) / 1000) : 0.016;
     S.last = t;
@@ -438,10 +536,34 @@
 
       if (S.phase === 'drive') {
         S.x = lerp(S.from, S.to, prof(p));
-        /* 달리는 동안 살짝 들썩 — 엔진(run) 위에 아주 작은 보태기 */
-        S.y = -Math.abs(Math.sin(t / 110)) * 1.2;
-        S.rot = S.dir > 0 ? -1.6 : 1.6;
+        if (meetOn()) {
+          /* 회의 모드 — 살금살금 걷기: 발끝으로 조심조심 한 걸음씩 들썩 */
+          S.y = -Math.abs(Math.sin(t / 102)) * 2.1;
+          S.rot = (S.dir > 0 ? -0.7 : 0.7) + Math.sin(t / 204) * 0.8;
+        } else {
+          /* 달리는 동안 살짝 들썩 — 엔진(run) 위에 아주 작은 보태기 */
+          S.y = -Math.abs(Math.sin(t / 110)) * 1.2;
+          S.rot = S.dir > 0 ? -1.6 : 1.6;
+        }
         if (p >= 1) { S.x = S.to; step(); }
+      } else if (S.phase === 'hitch') {
+        /* 붐대를 들며 뒤에 표지판 놓을 여유 자리까지 스윽 */
+        var hp = clamp(p / 0.55, 0, 1); hp = hp * hp * (3 - 2 * hp);
+        S.x = lerp(S.from, S.to, hp);
+        S.y = Math.sin(t / 170) * 0.8;
+        S.rot = Math.sin(t / 260) * 0.5;
+        if (p >= 1) { S.x = S.to; step(); }
+      } else if (S.phase === 'tow') {
+        /* 슬로우모드 — 무거운 것을 끌듯 천천히, 몸은 앞으로 기울이고 작게 진동 */
+        S.x = lerp(S.from, S.to, prof(p));
+        S.y = -Math.abs(Math.sin(t / 140)) * 1.5 + Math.sin(t / 70) * 0.4;
+        S.rot = (S.dir > 0 ? -1.4 : 1.4) + Math.sin(t / 220) * 0.6;
+        if (p >= 1) { S.x = S.to; S.rot = 0; S.y = 0; step(); }
+      } else if (S.phase === 'unhitch') {
+        S.x = S.to;
+        S.y = Math.sin(t / 260) * 0.7 * (1 - p);
+        S.rot = 0;
+        if (p >= 1) step();
       } else if (S.phase === 'brake') {
         /* 끼익! — 앞으로 쏠렸다 튕겨 돌아온다 */
         var q1 = clamp((t - S.brakeAt) / 520, 0, 1);
@@ -472,7 +594,7 @@
       push();
 
       /* 달리는 동안 엔진 몸짓이 idle 로 돌아가면 다시 달리게 한다 */
-      if (S.phase === 'drive' && t - S.driveAt > 900) {
+      if (S.phase === 'drive' && t - S.driveAt > 900 && !meetOn()) {
         var gname = '';
         try { gname = (window.rkLive && window.rkLive.state) ? (window.rkLive.state().gest || '') : ''; } catch (e1) {}
         if (/^(rest|play|wave|thumbs|explain|think|listen)$/.test(gname)) {
@@ -496,7 +618,7 @@
   document.addEventListener('click', function (ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
-    if (t.closest('#rkd-meet')) {
+    if (t.closest('#rkd-meet') || t.closest('#gt-meet') || t.closest('#rkc-sign')) {
       ev.preventDefault(); ev.stopPropagation();
       try { if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); } catch (e0) {}
       toggleMeet();
@@ -512,31 +634,40 @@
     if (ev.key !== 'Enter' && ev.key !== ' ') return;
     var t = ev.target;
     if (!t || !t.closest) return;
-    if (t.closest('#rkd-meet')) { ev.preventDefault(); toggleMeet(); return; }
+    if (t.closest('#rkd-meet') || t.closest('#gt-meet') || t.closest('#rkc-sign')) { ev.preventDefault(); toggleMeet(); return; }
     if (t.closest('#rkd-lane') && !t.closest('#gt-rk')) { ev.preventDefault(); openTalk(); }
   }, true);
 
   /* ── 바깥 손잡이(검증·다른 모듈) ────────────────────────────────────── */
   window.rkDrive688 = {
     state: function () {
+      var tn = (S.hold != null) ? S.hold : now();
+      var pp = S.dur ? clamp((tn - S.t0) / S.dur, 0, 1) : 1;
       return {
         ready: S.ready, phase: S.phase, state: S.state, side: S.side,
-        x: Math.round(S.x), maxX: Math.round(S.maxX), dir: S.dir,
+        x: Math.round(S.x), xf: +S.x.toFixed(2), minX: Math.round(S.minX), maxX: Math.round(S.maxX), dir: S.dir,
+        flip: +S.flip.toFixed(3), toX: +(S.to || 0).toFixed(2),
+        prog: +pp.toFixed(4), dur: Math.round(S.dur || 0),
+        towTo: S.towTo || '',
         laneW: Math.round(S.laneW), rkW: Math.round(S.rkW),
         txt: S.txt, tag: S.tag, meet: meetOn(), reduced: REDUCED,
         bar: S.bar ? (function () { var b = S.bar.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)]; })() : null
       };
     },
-    park: function (side) { S.dur = 600000; S.ix = 0; S.ring = [{ k: 'park', side: side || 'right', dur: 600000, bit: 'rest' }]; step(); },
-    patrol: function () { S.ring = newRing(); S.ix = 0; step(); return S.ring.length; },
+    park: function (side) { S.resume = null; S.dur = 600000; S.ix = 0; S.ring = [{ k: 'park', side: side || 'right', dur: 600000, bit: 'rest' }]; step(); },
+    patrol: function () { S.resume = null; S.ring = newRing(); S.ix = 0; step(); return S.ring.length; },
     drive: function (to) {
       var d = to || 'left';
-      S.ix = 0;
+      S.resume = null; S.ix = 0;
       S.ring = [{ k: 'drive', to: d }, { k: 'park', side: d, dur: 600000, bit: 'rest' }];
       step();
     },
+    /* v690 — 크레인 견인을 바로 시작(방향 생략 시 현재 위치 기준 가까운 쪽) */
+    tow: function (to) { return beginTow(to); },
+    hold: function (on) { S.hold = on ? now() : null; return !!S.hold; },
+    toggleMeet: toggleMeet,
     bit: function (k) { bit(k); },
-    meet: function (on) { try { localStorage.setItem('rk_meet_mute_v1', on ? '1' : '0'); } catch (e) {} muteGate(!!on); paintMeet(); },
+    meet: function (on) { try { localStorage.setItem('rk_meet_mute_v1', on ? '1' : '0'); } catch (e) {} muteGate(!!on); paintMeet(); try { if (typeof window.rk607SetMuted === 'function') window.rk607SetMuted(!!on); } catch (e2) {} },
     talk: openTalk,
     lines: function () { return TXT; }
   };
