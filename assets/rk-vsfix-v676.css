@@ -1,0 +1,45 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v676 (사장님 지시 #103153) — 대화방 분할(3 실시간 위치) 화면 정리
+     · [전체화면] [← 분할로 복귀] 를 카드 머리줄(.vs-tv-hd) 안으로 (겹침 0)
+     · 머리줄 안에 복귀 버튼이 생기면 화면에 떠 있던 [← 분할로 복귀] 는 숨김
+       → 카메라 버튼·"글로 적어도 됩니다" 입력창 100% 노출
+     · 지도 내 위치 마커: 레키 3D 핀 + 파란 점
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1) 확대한 카드 머리줄 안 단계 버튼 ─────────────────────────────── */
+#rk-vs .vs-tv-hd > #rk-stage-bar {
+  position: static !important;
+  right: auto !important; top: auto !important;
+  z-index: auto !important;
+  display: inline-flex !important; align-items: center !important; gap: 4px !important;
+  flex: 0 1 auto !important; min-width: 0 !important;
+  margin: 0 0 0 2px !important;
+  white-space: nowrap !important;
+}
+#rk-vs .vs-tv-hd > #rk-stage-bar[hidden] { display: none !important; }
+#rk-vs .vs-tv-hd > #rk-stage-bar button {
+  padding: 4px 8px !important; font-size: 10px !important; letter-spacing: -.3px !important;
+  line-height: 1.1 !important; flex: 0 0 auto !important;
+}
+#rk-vs .vs-tv-hd > #rk-stage-bar button svg { width: 10px !important; height: 10px !important; }
+/* 머리줄의 원래 [⛶ 확대] 버튼은 단계 버튼([전체화면])이 대신하므로 숨긴다 */
+#rk-vs[data-rk-stage="1"] #vs-wall > .vs-tv .vs-tv-hd > [data-rka="solo"] { display: none !important; }
+#rk-vs[data-rk-stage="1"] #vs-wall > .vs-tv .vs-tv-hd { gap: 4px !important; }
+#rk-vs[data-rk-stage="1"] #vs-wall > .vs-tv .vs-tv-hd .vs-tv-ttl { min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+/* 전체화면(100%)일 때 머리줄 안 단계 버튼 — 머리줄 위쪽 어두운 배경에서도 또렷하게 */
+#rk-vs[data-rkfull="1"] .vs-tv-hd > #rk-stage-bar { margin-right: 2px !important; }
+
+/* ── 2) 화면에 떠 있던 [← 분할로 복귀] 는 머리줄 버튼이 생기면 숨김 ───── */
+#rk-vs[data-rk-stage="1"] > #vs-tv-ret,
+#rk-vs[data-rk-stage="1"] > #rk-cell-ret { display: none !important; }
+
+/* ── 3) 지도 내 위치 마커 — 레키 3D 핀 + 파란 점 ─────────────────────── */
+.leaflet-marker-icon.vt-me, .vt-me { background: transparent !important; border: none !important; }
+.vt-me-pin { display: flex; flex-direction: column; align-items: center; gap: 0; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(2, 40, 70, .35)); }
+.vt-me-pin img { display: block; width: 40px !important; height: 40px !important; object-fit: contain !important; max-width: none !important; }
+.vt-me-dot {
+  display: block; width: 14px; height: 14px; margin-top: -4px; border-radius: 50%;
+  background: #0ea5e9; border: 3px solid #ffffff;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, .28), 0 2px 6px rgba(2, 40, 70, .4);
+}
+#rk-vs .vs-tv-hd > #rk-stage-bar button[hidden] { display: none !important; }

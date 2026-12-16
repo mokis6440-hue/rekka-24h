@@ -1069,10 +1069,11 @@
           }).setView([h.lat, h.lng], 15);
           st.m = m;
           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(m);
+          /* v676 (사장님 지시 #103153) — 파란 점만 있던 내 위치 마커에 레키 아이콘 핀을 함께 */
           var dot = L.divIcon({
             className: 'vt-me',
-            html: '<span style="display:block;width:14px;height:14px;border-radius:50%;background:#0ea5e9;border:3px solid #fff;box-shadow:0 0 0 3px rgba(14,165,233,.28),0 2px 6px rgba(2,40,70,.4)"></span>',
-            iconSize: [14, 14], iconAnchor: [7, 7]
+            html: '<div class="vt-me-pin"><img src="assets/opt/rekki-3d-pin-160.webp?v=676" width="40" height="40" alt="" decoding="async"><span class="vt-me-dot"></span></div>',
+            iconSize: [44, 46], iconAnchor: [22, 43]
           });
           L.marker([h.lat, h.lng], { icon: dot }).addTo(m);
           L.circle([h.lat, h.lng], { radius: 120, color: '#0ea5e9', weight: 1, opacity: .45, fillColor: '#38bdf8', fillOpacity: .12 }).addTo(m);
