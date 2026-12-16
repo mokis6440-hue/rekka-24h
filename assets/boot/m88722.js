@@ -6,7 +6,9 @@
 
   /* 생각 중(thinking) 클립은 차체가 옆으로 늘어나 보여 사장님 지시(#83807)로 쓰지 않는다 —
      대기(idle-listen)와 100% 같은 차체에 3D '···' 배지만 띄운다. */
-  var ORDER = ['idle-listen', 'speaking', 'empathy', 'happy'];
+  /* v751 — 상태 감독(rk-3dstate-v751.js)이 열 가지 클립을 넘겨준다 */
+  var ORDER = (window.RK3D_CLIPS && window.RK3D_CLIPS.length)
+    ? window.RK3D_CLIPS.slice() : ['idle-listen', 'speaking', 'empathy', 'happy'];
   var BASE = 'assets/opt/rekki-3d-base-512.webp?v=600';
   var RK = { els: {}, cur: '', emo: '', live: false, decided: false, on: false, started: false, shown: false };
   try { window.rkRekki3D = RK; } catch (e0) {}
@@ -41,7 +43,8 @@
     /* v590 — 말하기 클립만 '하마 입'으로 교체됐다. 나머지 클립은 v588b 그대로(같은 파일을 다시 받지 않게). */
     /* v592 — idle-listen·happy 클립은 손가락 틈새 흰 알파 잔여 픽셀을 보정해 다시 인코딩했다
        v593(#86336) — 네 클립 모두 크레인 붐대 사이 삼각형 틈새의 흰 바탕과 외곽 흰 테두리를 지워 다시 인코딩했다 */
-    v.src = 'assets/rekki-3d-' + k + '.webm?v=595b';
+    v.src = (typeof window.RK3D_SRC === 'function')
+      ? window.RK3D_SRC(k, 'webm') : ('assets/rekki-3d-' + k + '.webm?v=595b');
     v.addEventListener('playing', onPlaying);
     face.appendChild(v);
     RK.els[k] = v;
@@ -115,6 +118,17 @@
           try { v.preload = 'auto'; v.load(); } catch (ePF) {}
         });
       }, 900);
+    } else if (window.RK3D_MP4 && typeof window.RK3D_SRC === 'function') {
+      /* v751 — 사파리(iOS)처럼 알파 VP9 를 못 그리는 브라우저는 같은 그림의
+         불투명 MP4(카드색 #f7fbff)로 내려간다. 2D 그림 폴백은 쓰지 않는다. */
+      ORDER.forEach(function (k) {
+        var v = RK.els[k];
+        if (!v) return;
+        try { v.src = window.RK3D_SRC(k, 'mp4'); v.load(); } catch (eM) {}
+      });
+      RK.live = true; RK.mp4 = true;
+      try { VS.classList.add('rk3d', 'rk3dm'); } catch (eM2) {}
+      show(pick(VS.getAttribute('data-st') || 'idle'));
     } else {
       VS.classList.remove('rk3d');
     }
@@ -138,7 +152,10 @@
 
   /* ── 상태 → 영상 ─────────────────────────────────────────────────────── */
   function pick(st) {
-    if (st === 'think') return 'idle-listen';      /* #83807 — 생각 중에도 차체는 그대로, '···' 배지로만 보여 준다 */
+    if (typeof window.RK3D_PICK === 'function') {
+      try { return window.RK3D_PICK(st, RK); } catch (eP) {}
+    }
+    if (st === 'think') return 'idle-listen';
     if (st === 'answer' || st === 'speak') return RK.emo || 'speaking';
     return 'idle-listen';
   }

@@ -467,6 +467,8 @@
     K.on = !!flag;
     var root = $('rkyo');
     if (root) { try { root.classList.toggle('rkk-on', K.on); } catch (e0) {} }
+    /* v751 — 레키 3D 상태 감독이 '노래방' 클립으로 바꿀 수 있게 몸통에도 표시한다 */
+    try { if (document.body) document.body.classList.toggle('rk-karaoke', K.on); } catch (eK7) {}
     var btn = $('rkyo-karaoke');
     if (btn) {
       btn.classList.toggle('on', K.on);
