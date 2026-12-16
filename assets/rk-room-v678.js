@@ -1245,7 +1245,11 @@
   function flusterFace() {
     try { if (window.rkLive && rkLive.play) rkLive.play('shake', 1900); } catch (e0) {}
     try {
-      if (window.rkLip677 && rkLip677.expr) { rkLip677.expr('frown', 2600); rkLip677.expr('blush', 2600); }
+      if (window.rkLip677 && rkLip677.expr) {
+        rkLip677.expr('dumb', 3200);       /* 황당·어이없음 — 반쯤 뜬 눈 · 옆 땀방울 · 입 벌어짐 */
+        rkLip677.expr('frown', 2600);
+        rkLip677.expr('blush', 2600);
+      }
     } catch (e1) {}
     try { if (window.rkSetRekkiMood) window.rkSetRekkiMood('surprise'); } catch (e2) {}
     try { if (window.rkLive && rkLive.play) setTimeout(function () { try { rkLive.play('think', 1200); } catch (e3) {} }, 1000); } catch (e4) {}
