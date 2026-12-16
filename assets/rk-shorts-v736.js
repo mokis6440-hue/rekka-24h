@@ -213,7 +213,7 @@
   var TX_COLORS = ['#ffffff', '#0b1220', '#fde047', '#7dd3fc', '#fb7185'];
   var TX_POS = { top: { x: 50, y: 15 }, mid: { x: 50, y: 46 }, bottom: { x: 50, y: 76 } };
   var STK_POS = { tl: { x: 16, y: 20 }, tr: { x: 84, y: 20 }, bl: { x: 16, y: 72 }, br: { x: 84, y: 72 } };
-  var MOS_POS = { off: null, plate: { x: 50, y: 70, w: 58, h: 12 }, face: { x: 50, y: 30, w: 46, h: 27 } };
+  var MOS_POS = { off: null, plate: { x: 50, y: 62, w: 58, h: 12 }, face: { x: 50, y: 26, w: 46, h: 26 } };
 
   function decoOf(it) { return (it && it.deco && typeof it.deco === 'object') ? it.deco : null; }
   function decoDirty(d) {
