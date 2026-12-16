@@ -818,6 +818,9 @@
   function sendToMessenger(it) {
     var card = shortCard(it);
     var done = false;
+    /* 레키 메신저는 숏폼(z 2800)보다 아래(z 2760)에 뜬다 — 보내기 전에 숏폼을 닫아 메신저가 보이게 */
+    try { closeSheet(); } catch (eC0) {}
+    try { if (S.open) close(); } catch (eC1) {}
     try {
       if (window.rkMessenger && typeof window.rkMessenger.shareShort === 'function') {
         var r = window.rkMessenger.shareShort(card);
