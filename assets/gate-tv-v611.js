@@ -72,7 +72,7 @@
     prev: null, preempting: false, played: {}, emgTimer: 0,
     tickUntil: 0, tickTimer: 0, pollTimer: 0, noticeTimer: 0, ytList: [], ytIx: -1,
     listKind: '', movieAuto: false, pendingDir: 0,
-    lastLive: '', bootTries: 0
+    lastLive: '', bootTries: 0, chfold: false
   };
   /* v621 — 슬림 리모컨 바(tv-remote-v621.js)가 플레이어 상태·음량을 맞출 수 있게 알려 준다 */
   function notifyRemote() { try { if (window.rkTVRemote && window.rkTVRemote.sync) window.rkTVRemote.sync(); } catch (eR) {} }
@@ -274,13 +274,22 @@
       + '<button type="button" class="rkt-ic rkt-x" id="rkt-x" aria-label="TV 끄기 — 대문으로">' + SVG.x + '</button>'
       + '</div>'
       + '<div class="rkt-list" id="rkt-list" hidden></div>'
+      + '<div class="rkt-chdock" id="rkt-chdock"><div class="rkt-chdock-in">'
       + '<div class="rkt-chbar" id="rkt-chbar">'
       + '<button type="button" class="rkt-nav" id="rkt-prev" aria-label="이전 채널">'
       + '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.6 5 8 12l6.6 7"/></svg></button>'
       + '<div class="rkt-chs" id="rkt-chs">' + chBtns + '</div>'
       + '<button type="button" class="rkt-nav" id="rkt-next" aria-label="다음 채널">'
       + '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.4 5 16 12l-6.6 7"/></svg></button>'
+      + '<button type="button" class="rkt-chfold" id="rkt-chfold-btn" aria-label="채널 줄 접기" aria-expanded="true">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>'
       + '</div>'
+      + '</div></div>'
+      + '<button type="button" class="rkt-chhandle" id="rkt-chhandle" aria-label="채널 줄 펼치기 — 위로 쓸어 올리거나 톡 누르세요" aria-expanded="false">'
+      + '<span class="rkt-chhandle-grip" aria-hidden="true"></span>'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 15l6-6 6 6"/></svg>'
+      + '<span class="rkt-chhandle-tx">채널</span>'
+      + '</button>'
       + '</div>';
 
     stage.appendChild(box);
@@ -366,6 +375,99 @@
     }, true);
   }
 
+  /* ── v673 — 채널 줄 접기/펼치기 ──────────────────────────────────────────
+     모니터 하단 채널 줄을 아래로 스와이프하거나 손잡이를 톡 누르면 부드럽게 접혀
+     맨 아래에 얇은 손잡이(작은 가로 막대 + 위쪽 화살표 + 채널)만 남는다.
+     그만큼 영상·CCTV·지도 판(.rkt-screen)이 세로로 커진다.
+     접힌 상태에서 손잡이를 위로 스와이프하거나 톡 누르면 다시 펼쳐진다.
+     좌우 스와이프(채널 넘기기)와는 X/Y 이동량으로 구분한다 —
+     |dy| > |dx| 이고 |dy| > 18px 일 때만 접기/펼치기. 마우스 드래그도 같다.
+     내 주변 CCTV 에 들어가면 CCTV 목록 줄과 채널 줄이 두 줄로 겹치지 않게 기본 접힘. */
+  function setFold(on) {
+    var box = $('rk-tv611');
+    if (!box) return false;
+    on = !!on;
+    var changed = !!S.chfold !== on;
+    S.chfold = on;
+    box.classList.toggle('chfold', on);
+    var h = $('rkt-chhandle');
+    if (h) {
+      h.setAttribute('aria-expanded', on ? 'false' : 'true');
+      h.setAttribute('aria-label', on ? '채널 줄 펼치기 — 위로 쓸어 올리거나 톡 누르세요' : '채널 줄 접기');
+    }
+    var fb = $('rkt-chfold-btn');
+    if (fb) fb.setAttribute('aria-expanded', on ? 'false' : 'true');
+    if (changed) {
+      /* 접힘/펼침으로 판 크기가 바뀐 뒤 CCTV 지도 칸 크기를 다시 잡는다 */
+      try { setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 280); } catch (eF0) {}
+      notifyRemote();
+    }
+    return on;
+  }
+  function bindFold() {
+    var dock = $('rkt-chdock'), handle = $('rkt-chhandle'), fb = $('rkt-chfold-btn');
+    if (dock && !dock.__rktFold) {
+      dock.__rktFold = 1;
+      var g = null, lastVert = 0;
+      dock.addEventListener('pointerdown', function (ev) {
+        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+        if (g) return;
+        g = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, dir: 0 };
+      }, { passive: true });
+      /* 마우스로 끌면 포인터가 채널 줄 밖으로 나가도 계속 받도록 document 에서 듣는다 */
+      document.addEventListener('pointermove', function (ev) {
+        if (!g || ev.pointerId !== g.id || g.dir) return;
+        var dx = ev.clientX - g.x, dy = ev.clientY - g.y;
+        if (Math.abs(dx) >= 6 && Math.abs(dx) > Math.abs(dy)) { g.dir = 'h'; return; }   /* 좌우 스와이프(채널 넘기기)에 양보 */
+        if (Math.abs(dy) > 18 && Math.abs(dy) > Math.abs(dx)) {
+          g.dir = 'v';
+          lastVert = Date.now();
+          if (dy > 0) { if (!S.chfold) setFold(true); }    /* 아래로 → 접기 */
+          else { if (S.chfold) setFold(false); }           /* 위로 → 펼치기 */
+          if (ev.cancelable) { try { ev.preventDefault(); } catch (eM0) {} }
+        }
+      }, { passive: false });
+      function endDock(ev) { if (g && (ev.pointerId == null || ev.pointerId === g.id)) g = null; }
+      document.addEventListener('pointerup', endDock);
+      document.addEventListener('pointercancel', endDock);
+      /* 세로 스와이프 직후에 딸려 오는 채널·접기 클릭을 막는다 */
+      dock.addEventListener('click', function (ev) {
+        if (lastVert && Date.now() - lastVert < 400) { ev.preventDefault(); ev.stopPropagation(); }
+      }, true);
+    }
+    if (handle && !handle.__rktFold) {
+      handle.__rktFold = 1;
+      var hg = null, swipedAt = 0;
+      handle.addEventListener('pointerdown', function (ev) {
+        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+        hg = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, dir: 0 };
+      }, { passive: true });
+      document.addEventListener('pointermove', function (ev) {
+        if (!hg || ev.pointerId !== hg.id || hg.dir) return;
+        var dx = ev.clientX - hg.x, dy = ev.clientY - hg.y;
+        if (Math.abs(dx) >= 6 && Math.abs(dx) > Math.abs(dy)) { hg.dir = 'h'; return; }
+        if (Math.abs(dy) > 18 && Math.abs(dy) > Math.abs(dx)) {
+          hg.dir = 'v';
+          swipedAt = Date.now();
+          if (dy < 0) setFold(false);                       /* 위로 → 펼치기 */
+          if (ev.cancelable) { try { ev.preventDefault(); } catch (eM1) {} }
+        }
+      }, { passive: false });
+      function endHandle(ev) { if (hg && (ev.pointerId == null || ev.pointerId === hg.id)) hg = null; }
+      document.addEventListener('pointerup', endHandle);
+      document.addEventListener('pointercancel', endHandle);
+      handle.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        if (swipedAt && Date.now() - swipedAt < 400) return;   /* 방금 위로 스와이프했으면 클릭으로 두 번 뒤집지 않는다 */
+        setFold(!S.chfold);
+      });
+    }
+    if (fb && !fb.__rktFold) {
+      fb.__rktFold = 1;
+      fb.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); setFold(true); });
+    }
+  }
+
   function bind() {
     var scr = $('gt-scr');
     if (scr && !scr.__rktClick) {
@@ -387,6 +489,7 @@
     var nx = $('rkt-next'); if (nx) nx.addEventListener('click', function (ev) { ev.preventDefault(); step(1); });
     var chs = $('rkt-chs');
     if (chs) bindStrip(chs);
+    bindFold();
     var alt = $('rkt-alt');
     if (alt) alt.addEventListener('click', function (ev) { ev.preventDefault(); altList(); });
     var hold = $('rkt-emg-hold');
@@ -549,6 +652,9 @@
   function play(k, quiet) {
     if (!S.built) build();
     if (S.preempting) return false;
+    /* v673 — 내 주변 CCTV 에서 다른 채널로 나가면 접혀 있던 채널 줄을 다시 펼친다 */
+    var prevCh = S.ch;
+    if (prevCh === 'cctv' && k !== 'cctv') setFold(false);
     /* v622 — 채널을 바꾸는 순간, 이전 화면의 소리를 전부 끊는다(겹침 0) */
     silenceAll();
     armSilenceGuard(1800);
@@ -589,6 +695,7 @@
       S.listKind = '';
       S.ch = k;
       chipOn(k);
+      setFold(true);   /* v673 — CCTV 목록 줄과 채널 줄이 두 줄로 겹치지 않게 기본 접힘 */
       var lmc = $('rkt-list'); if (lmc) { lmc.hidden = true; lmc.innerHTML = ''; }
       var abc = $('rkt-alt'); if (abc) abc.hidden = true;
       stopScreen();
@@ -1138,10 +1245,11 @@
   /* ── 밖에 내주는 손잡이 ────────────────────────────────────────────── */
   window.rkTV611 = {
     open: open, close: close, play: play, big: setBig, stepMedia: stepMedia, step: step,
+    chfold: setFold,
     shrink: function () { return S.big ? setBig(false) : false; },
     state: function () {
       return {
-        open: S.open, big: S.big, ch: S.ch, preempting: S.preempting,
+        open: S.open, big: S.big, ch: S.ch, preempting: S.preempting, chfold: !!S.chfold,
         tickLeft: S.tickUntil ? Math.max(0, Math.round((S.tickUntil - Date.now()) / 1000)) : 0,
         ticker: !!($('rkt-tk') && !$('rkt-tk').hidden),
         now: ($('rkt-now') || {}).textContent || '',

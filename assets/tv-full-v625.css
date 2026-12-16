@@ -784,3 +784,53 @@ html:not(.rk-tv-big) #rkt-rc.fold { display: none !important; }
   #rk-tv611.big .rkt-lm-t b { font-size: 14px; }
   #rk-tv611.big .rkt-lm-t em { font-size: 12px; }
 }
+
+/* ── ⑧ v673 — 메인 모니터 채널 줄 접기/펼치기(아래로 스와이프 · 손잡이) ──
+   접으면 채널 줄 높이가 0 으로 줄어 영상·CCTV·지도 판(.rkt-screen)이 그만큼 커지고,
+   모니터 맨 아래에 얇은 손잡이(작은 가로 막대 + 위쪽 화살표 + 채널)만 남는다. */
+#rk-tv611 .rkt-chdock {
+  flex: 0 0 auto; min-height: 0;
+  display: grid; grid-template-rows: 1fr;
+  transition: grid-template-rows .24s ease;
+}
+#rk-tv611 .rkt-chdock-in { min-height: 0; overflow: hidden; }
+#rk-tv611.chfold .rkt-chdock { grid-template-rows: 0fr; }
+#rk-tv611 .rkt-chbar {
+  touch-action: none;
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#rk-tv611 .rkt-chfold {
+  flex: 0 0 auto; width: 20px; height: 24px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 7px; border: 1px solid rgba(125, 211, 252, .28);
+  background: rgba(12, 40, 68, .8); color: #bae6fd; cursor: pointer;
+  touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+#rk-tv611 .rkt-chfold svg { width: 11px; height: 11px; }
+#rk-tv611 .rkt-chfold:active { transform: scale(.94); }
+#rk-tv611 .rkt-chhandle {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 4px;
+  width: 100%; height: 0; min-height: 0; padding: 0; margin: 0; overflow: hidden;
+  border: 0; border-radius: 0;
+  background: linear-gradient(180deg, #08182b, #040e1b);
+  color: #bae6fd; font-family: inherit; font-size: 8.5px; font-weight: 900; letter-spacing: -.1px;
+  cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent;
+  transition: height .24s ease;
+}
+#rk-tv611.chfold .rkt-chhandle {
+  height: 17px;
+  border-top: 1px solid rgba(125, 211, 252, .18);
+}
+#rk-tv611 .rkt-chhandle-grip {
+  width: 22px; height: 3px; border-radius: 2px;
+  background: rgba(125, 211, 252, .6);
+}
+#rk-tv611 .rkt-chhandle svg { width: 11px; height: 11px; }
+#rk-tv611 .rkt-chhandle-tx { line-height: 1; }
+#rk-tv611 .rkt-chhandle:active { color: #fff; }
+/* 전체화면(big)에서는 채널 바가 영상 위 오버레이 — 접기 상태와 상관없이 그대로 보인다 */
+#rk-tv611.big .rkt-chdock { display: contents; }
+#rk-tv611.big .rkt-chdock-in { overflow: visible; }
+#rk-tv611.big .rkt-chhandle,
+#rk-tv611.big .rkt-chfold { display: none !important; }
