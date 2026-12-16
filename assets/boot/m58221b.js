@@ -43,11 +43,13 @@ function rkCarPhotoAll() {
   return a;
 }
 function rkCarPhotoCount() { return rkCarPhotoAll().length; }
-function rkCarPhotoRender() {
+  function rkCarPhotoRender() {
   var grid = custE('cr-photo-grid'), n = custE('cr-photo-n');
   var o = rkCarPhotoDoc(), html = '', i;
   if (n) n.textContent = rkCarPhotoCount() + '/5';
   if (!grid) return;
+  /* v655(사장님 지시) — 빈 회색 박스 대신 각 각도에 맞춘 레키 4면 가이드(살짝살짝 움직임) */
+  var RK_GUIDE = { front: 'front', rear: 'rear', left: 'left', right: 'right' };
   for (i = 0; i < RK_CAR5_SLOTS.length; i++) {
     var k = RK_CAR5_SLOTS[i], u = o[k];
     var extra = (k === 'doc') ? ' style="grid-column:1 / -1;min-height:64px;"' : '';
@@ -56,6 +58,12 @@ function rkCarPhotoRender() {
         + '<img src="' + u + '" alt="' + RK_CAR5_LABEL[k] + ' 사진"' + (k === 'doc' ? ' style="height:110px;"' : '') + '>'
         + '<span class="c4-lbl">' + (k === 'doc' ? rkIcoUse('i-doc', 13, 'rk-ico-in') : '') + RK_CAR5_LABEL[k] + '</span>'
         + '<button type="button" class="c4-del" onclick="event.stopPropagation();rkCarPhotoDel(\'' + k + '\')" aria-label="' + RK_CAR5_LABEL[k] + ' 사진 지우기"><svg class="rk-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></div>';
+    } else if (RK_GUIDE[k]) {
+      html += '<button type="button" class="cr4-slot g-' + k + '"' + extra + ' onclick="rkCarPhotoPick(\'' + k + '\',\'cam\')" aria-label="' + RK_CAR5_LABEL[k] + ' 사진 찍기">'
+        + '<span class="c4-guide" aria-hidden="true"><img src="assets/rekki-guide-' + RK_GUIDE[k] + '-v655.png?v=655" alt="" decoding="async" loading="lazy"></span>'
+        + '<span class="c4-tx">' + RK_CAR5_LABEL[k] + '</span>'
+        + '<span class="c4-guide-tag">이 각도로 찍기</span>'
+        + '</button>';
     } else {
       html += '<button type="button" class="cr4-slot' + (k === 'doc' ? ' doc' : '') + '"' + extra + ' onclick="rkCarPhotoPick(\'' + k + '\',\'cam\')" aria-label="' + RK_CAR5_LABEL[k] + ' 사진 찍기">'
         + '<span class="c4-ico" aria-hidden="true">' + (k === 'doc' ? rkIcoUse('i-doc', 20, '') : rkIcoUse('i-camera', 20, '')) + '</span>'

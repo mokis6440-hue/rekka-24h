@@ -120,6 +120,21 @@ function rkNowAddrLookup() {
       var parts = [ad.province || ad.state || '', ad.city || ad.municipality || '',
         ad.city_district || ad.borough || ad.county || ad.town || '',
         ad.suburb || ad.quarter || ad.neighbourhood || ad.village || ad.hamlet || ''].filter(Boolean);
+      /* v655(사장님 지시) — 같은 동네 이름이 두 번 붙던 것(경기도 시흥시 목감동 목감동)을 한 번만 */
+      var uniq = [], seen = {};
+      for (var pi = 0; pi < parts.length; pi++) {
+        var pv = String(parts[pi] || '').replace(/\s+/g, ' ').trim();
+        if (!pv) continue;
+        var pk = pv.replace(/\s+/g, '');
+        if (seen[pk]) continue;
+        /* 앞에 이미 같은 말이 들어 있으면(‘목감동’ 뒤에 ‘시흥시 목감동’) 건너뛴다 */
+        var dup = false;
+        for (var qi = 0; qi < uniq.length; qi++) { if (uniq[qi].replace(/\s+/g, '').indexOf(pk) >= 0) { dup = true; break; } }
+        if (dup) continue;
+        seen[pk] = 1;
+        uniq.push(pv);
+      }
+      parts = uniq;
       var nm = parts.join(' ').trim();
       if (!nm && j && j.display_name) {
         nm = String(j.display_name).split(',').slice(0, 3).reverse().join(' ').trim();

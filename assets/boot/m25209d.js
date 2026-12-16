@@ -1652,12 +1652,13 @@ function wmMarkLines(place) {
   var w = wmWeatherText();
   if (w) bits.push(w);
   bits.push('렉카연대 1599-4984');
-  return {l1: l1, l2: bits.join(' | ')};
+  /* v655(사장님 지시) — 날짜·위치 아래에 딱 주소 한 줄: rekka24h.kr */
+  return {l1: l1, l2: bits.join(' | '), l3: 'rekka24h.kr'};
 }
 var wmMarkMemo = {key: '', L: null};
 function wmMarkLayout(ctx, cw, ch, place) {
   var t = wmMarkLines(place);
-  var key = cw + 'x' + ch + '|' + t.l1 + '|' + t.l2;
+  var key = cw + 'x' + ch + '|' + t.l1 + '|' + t.l2 + '|' + (t.l3 || '');
   if (wmMarkMemo.key === key && wmMarkMemo.L) return wmMarkMemo.L;
   var fam = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif';
   var fs = Math.max(15, Math.round(cw * 0.028));     /* 해상도에 비례 — 작은 사진에서도 읽힌다 */
@@ -1670,20 +1671,25 @@ function wmMarkLayout(ctx, cw, ch, place) {
   var t1 = ctx.measureText(t.l1).width;
   ctx.font = '500 ' + f2 + 'px ' + fam;
   var t2 = ctx.measureText(t.l2).width;
+  var f3 = Math.max(11, Math.round(fs * 0.74));
+  ctx.font = '800 ' + f3 + 'px ' + fam;
+  var t3 = t.l3 ? ctx.measureText(t.l3).width : 0;
   var guard = 0;
-  while (Math.max(t1, t2) > limit && fs > 11 && guard < 16) {
+  while (Math.max(t1, t2, t3) > limit && fs > 11 && guard < 16) {
     guard++;
     fs = Math.round(fs * 0.92);
     f2 = Math.max(10, Math.round(fs * 0.82));
+    f3 = Math.max(10, Math.round(fs * 0.74));
     ctx.font = '700 ' + fs + 'px ' + fam; t1 = ctx.measureText(t.l1).width;
     ctx.font = '500 ' + f2 + 'px ' + fam; t2 = ctx.measureText(t.l2).width;
+    ctx.font = '800 ' + f3 + 'px ' + fam; t3 = t.l3 ? ctx.measureText(t.l3).width : 0;
   }
   ctx.restore();
-  var h1 = Math.round(fs * 1.3), h2 = Math.round(f2 * 1.32), gap = Math.round(fs * 0.16);
-  var bw = Math.round(Math.max(t1, t2) + padX * 2);
-  var bh = padY * 2 + h1 + gap + h2;
-  var L = {l1: t.l1, l2: t.l2, fam: fam, fs: fs, f2: f2, mar: mar, padX: padX, padY: padY,
-           h1: h1, h2: h2, gap: gap, bw: bw, bh: bh,
+  var h1 = Math.round(fs * 1.3), h2 = Math.round(f2 * 1.32), h3 = Math.round(f3 * 1.34), gap = Math.round(fs * 0.16);
+  var bw = Math.round(Math.max(t1, t2, t3) + padX * 2);
+  var bh = padY * 2 + h1 + gap + h2 + (t.l3 ? h3 + Math.round(gap * 0.7) : 0);
+  var L = {l1: t.l1, l2: t.l2, l3: t.l3 || '', fam: fam, fs: fs, f2: f2, f3: f3, mar: mar, padX: padX, padY: padY,
+           h1: h1, h2: h2, h3: h3, gap: gap, bw: bw, bh: bh,
            bx: mar, by: ch - mar - bh};
   wmMarkMemo.key = key;
   wmMarkMemo.L = L;
@@ -1714,6 +1720,13 @@ function wmDrawMark(ctx, cw, ch, place) {
   ctx.fillStyle = 'rgba(255, 255, 255, .93)';
   ctx.font = '500 ' + L.f2 + 'px ' + L.fam;
   ctx.fillText(L.l2, L.bx + L.padX + Math.round(L.fs * 0.3), L.by + L.padY + L.h1 + L.gap);
+  /* v655 — 날짜·위치 아래 딱 주소 한 줄 (rekka24h.kr) */
+  if (L.l3) {
+    ctx.fillStyle = 'rgba(186, 230, 253, .96)';
+    ctx.font = '800 ' + L.f3 + 'px ' + L.fam;
+    ctx.fillText(L.l3, L.bx + L.padX + Math.round(L.fs * 0.3),
+      L.by + L.padY + L.h1 + L.gap + L.h2 + Math.round(L.gap * 0.7));
+  }
   ctx.restore();
 }
 var wmGeo = {lat: '', lng: '', place: '', t: 0, stamp: 0};
@@ -2110,7 +2123,7 @@ function phQuickBar(fbody, opt) {
   };
   top.appendChild(clr);
   bar.appendChild(top);
-  PFQ_GROUPS.forEach(function (g) {
+  function pfqMakeRow(g) {
     var row = document.createElement('div');
     row.className = 'pfq-row';
     var k = document.createElement('span');
@@ -2137,8 +2150,68 @@ function phQuickBar(fbody, opt) {
     });
     strip.addEventListener('scroll', function () { pfqHint(strip); }, {passive: true});
     row.appendChild(strip);
-    bar.appendChild(row);
-  });
+    return row;
+  }
+  /* v655(사장님 지시) — 견인요금 계산기는 핵심 3줄(톤수·차종·출동유형)만
+     적재·구난 설정은 접이식(아코디언)으로 슬립하게 */
+  var PFQ_CATS = [
+    {k: 'carDom', t: '국산승용·RV'}, {k: 'carImp', t: '수입승용'},
+    {k: 'truckDom', t: '국산화물·버스'}, {k: 'truckImp', t: '수입화물'}, {k: 'special', t: '특장·중장비'}
+  ];
+  if (opt.compact) {
+    bar.classList.add('pfq-compact');
+    if (PFQ_BY['ton']) bar.appendChild(pfqMakeRow(PFQ_BY['ton']));
+    /* 차종 — 대분류 한 줄, 고른 분류의 차종이 바로 아래 한 줄 */
+    var carRow = document.createElement('div');
+    carRow.className = 'pfq-row pfq-car';
+    var ck = document.createElement('span');
+    ck.className = 'pfq-k';
+    ck.setAttribute('data-g', 'car');
+    ck.innerHTML = '차종';
+    carRow.appendChild(ck);
+    var wrap = document.createElement('div');
+    wrap.className = 'pfq-catwrap';
+    var cats = document.createElement('div');
+    cats.className = 'pfq-cats';
+    var subs = document.createElement('div');
+    subs.className = 'pfq-substrips';
+    PFQ_CATS.forEach(function (cdef) {
+      var g = PFQ_BY[cdef.k];
+      if (!g) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pfq-cat';
+      b.setAttribute('data-cat', cdef.k);
+      b.textContent = cdef.t;
+      b.onclick = function (ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        bar._cat = cdef.k;
+        pfqRender(bar);
+      };
+      cats.appendChild(b);
+      var row = pfqMakeRow(g);
+      var strip = row.querySelector('.pfq-strip');
+      if (strip) subs.appendChild(strip);
+    });
+    wrap.appendChild(cats);
+    wrap.appendChild(subs);
+    carRow.appendChild(wrap);
+    bar.appendChild(carRow);
+    if (PFQ_BY['type']) bar.appendChild(pfqMakeRow(PFQ_BY['type']));
+    /* 적재 · 구난 설정 — 접어 둔다 */
+    var more = document.createElement('details');
+    more.className = 'pfq-more';
+    more.innerHTML = '<summary><span>적재 · 구난 설정</span><span class="pfq-more-tx"></span><span class="pfq-more-arw">▼</span></summary>';
+    var moreBody = document.createElement('div');
+    moreBody.className = 'pfq-more-body';
+    more.appendChild(moreBody);
+    bar._more = more;
+    bar._moreBody = moreBody;
+    if (PFQ_BY['load']) moreBody.appendChild(pfqMakeRow(PFQ_BY['load']));
+    bar.appendChild(more);
+  } else {
+    PFQ_GROUPS.forEach(function (g) { bar.appendChild(pfqMakeRow(g)); });
+  }
   var inp = opt.car || (fbody ? fbody.querySelector('.pf-car') : null);
   bar._car = inp;
   /* v46(#24216) 긴급구난 추가 설정 — 투입 대수 | 윈치 사용 | 크레인 사용
@@ -2183,7 +2256,7 @@ function phQuickBar(fbody, opt) {
     rxBody.appendChild(line);
   });
   rxRow.appendChild(rxBody);
-  bar.appendChild(rxRow);
+  (bar._moreBody || bar).appendChild(rxRow);
   bar._rxRow = rxRow;
   /* v46(#24231 · #24246) 출동 유형에 맞춰 '현재상황 입력' 안내글을 바꾸고 커서를 옮긴다 */
   var memoEl = null;

@@ -804,22 +804,21 @@
 
   /* ══ ② 세금계산서 발행 도우미 ═══════════════════════════════════════ */
   var TAX_FIELDS = [
-    ['s-name', '공급자 상호'],
-    ['s-biz', '공급자 사업자등록번호'],
-    ['s-ceo', '공급자 대표자'],
-    ['s-addr', '공급자 주소'],
-    ['s-email', '공급자 이메일'],
-    ['b-biz', '공급받는자 사업자등록번호'],
-    ['b-name', '공급받는자 상호'],
-    ['b-ceo', '공급받는자 대표자'],
-    ['b-email', '공급받는자 이메일'],
-    ['b-addr', '공급받는자 주소'],
-    ['t-date', '작성일자'],
-    ['t-item', '품목'],
-    ['t-qty', '수량'],
-    ['t-unit', '단가'],
-    ['t-amount', '공급가액'],
-    ['t-memo', '비고']
+    /* v655 — 실제 세금계산서 서식표 순서 그대로 */
+    ['approval', '승인번호'],
+    ['s-biz', '공급자 사업자등록번호'], ['s-name', '공급자 상호'], ['s-ceo', '공급자 성명'],
+    ['s-addr', '공급자 사업장 주소'], ['s-biztype', '공급자 업태'], ['s-item', '공급자 종목'], ['s-email', '공급자 이메일'],
+    ['b-biz', '공급받는자 사업자등록번호'], ['b-name', '공급받는자 상호'], ['b-ceo', '공급받는자 성명'],
+    ['b-addr', '공급받는자 사업장 주소'], ['b-biztype', '공급받는자 업태'], ['b-item', '공급받는자 종목'], ['b-email', '공급받는자 이메일'],
+    ['t-date', '작성일자'], ['t-supply', '공급연월일'], ['t-amount', '공급가액'], ['t-tax', '세액'], ['t-total', '합계금액'],
+    ['p-md', '월일'], ['t-item', '품목 및 규격'], ['t-qty', '수량'], ['t-unit', '단가'],
+    ['p-amount', '공급가액'], ['p-tax', '세액'], ['p-memo', '비고'],
+    ['p2-md', '월일'], ['p2-item', '품목 및 규격'], ['p2-qty', '수량'], ['p2-unit', '단가'],
+    ['p2-amount', '공급가액'], ['p2-tax', '세액'], ['p2-memo', '비고'],
+    ['p3-md', '월일'], ['p3-item', '품목 및 규격'], ['p3-qty', '수량'], ['p3-unit', '단가'],
+    ['p3-amount', '공급가액'], ['p3-tax', '세액'], ['p3-memo', '비고'],
+    ['t-cash', '현금'], ['t-check', '수표'], ['t-note', '어음'], ['t-credit', '외상미수금'],
+    ['t-memo', '비고'], ['staff', '담당자'], ['staff-tel', '담당자 연락처'], ['t-claim', '영수·청구']
   ];
 
   function isAdmin() {
@@ -1179,22 +1178,112 @@
     var saved = {};
     try { saved = JSON.parse(localStorage.getItem(LS_TAX) || '{}') || {}; } catch (e) { saved = {}; }
     var admin = isAdmin();
-    var h = '<div class="rkd-intro"><b>' + (admin ? '관리자 모드 — 공급자에 렉카연대가 들어갑니다' : '내 사업자 정보로 채웁니다') + '</b>'
-      + '<span>각 칸 옆 [복사]로 하나씩, [전체 복사]로 한 번에 홈택스에 붙여 넣습니다.</span></div>';
-    h += '<div class="rkd-cert" id="rkd-cert">' + certInner() + '</div>';
-    h += '<div class="rkd-taxgrid">';
-    for (var i = 0; i < TAX_FIELDS.length; i++) {
-      var f = TAX_FIELDS[i], id = 'rkd-tx-' + f[0];
-      var v = (pre && pre[f[0]] != null) ? pre[f[0]] : (saved[f[0]] != null && saved[f[0]] !== '' ? saved[f[0]] : (d[f[0]] || ''));
-      var isNum = (f[0] === 't-qty' || f[0] === 't-unit' || f[0] === 't-amount');
-      h += '<div class="rkd-txf"><label for="' + id + '">' + esc(f[1]) + '</label>'
-        + '<div class="rkd-txrow"><input id="' + id + '" type="' + (isNum ? 'number' : (f[0] === 't-date' ? 'date' : (f[0].indexOf('email') >= 0 ? 'email' : 'text'))) + '"'
-        + (isNum ? ' inputmode="numeric"' : '') + ' value="' + esc(v) + '" placeholder="' + esc(f[1]) + '">'
-        + '<button type="button" class="rkd-cp" data-cp="' + id + '" aria-label="' + esc(f[1]) + ' 복사">복사</button></div></div>';
+    /* v655(사장님 지시) — 국세청 홈택스 전자세금계산서 표준 서식 그대로:
+       공급자(빨강)·공급받는자(파랑) 8칸씩 + 거래 내역 표(작성일자·공급가액·세액·품목 줄·합계금액·현금/수표/어음/외상미수금·영수/청구) */
+    function fv(id) {
+      if (pre && pre[id] != null) return pre[id];
+      if (saved[id] != null && saved[id] !== '') return saved[id];
+      return d[id] || '';
     }
-    h += '</div>'
-      + '<div class="rkd-txsum" id="rkd-tx-sum"></div>'
-      + '<div class="rkd-btns">'
+    function fld(id, label, opt) {
+      opt = opt || {};
+      var iid = 'rkd-tx-' + id;
+      var type = opt.num ? 'number' : (opt.date ? 'date' : (opt.email ? 'email' : 'text'));
+      return '<div class="rkd-txf">'
+        + '<label for="' + iid + '">' + esc(label) + '</label>'
+        + '<input id="' + iid + '" type="' + type + '" autocomplete="off"'
+        + (opt.num ? ' inputmode="numeric"' : '')
+        + ' value="' + esc(fv(id)) + '" placeholder="' + esc(label) + '" aria-label="' + esc(label) + '">'
+        + '<button type="button" class="rkd-cp" data-cp="' + iid + '" aria-label="' + esc(label) + ' 복사">복사</button>'
+        + '</div>';
+    }
+    function cell(id, label, num) {
+      var iid = 'rkd-tx-' + id;
+      return '<td><input id="' + iid + '" type="' + (num ? 'number' : 'text') + '" autocomplete="off"'
+        + (num ? ' inputmode="numeric"' : '') + ' value="' + esc(fv(id)) + '" aria-label="' + esc(label) + '"></td>';
+    }
+    function inp(id, ph, type) {
+      return '<input id="rkd-tx-' + id + '" type="' + (type || 'text') + '" autocomplete="off"'
+        + (type === 'number' ? ' inputmode="numeric"' : '')
+        + ' value="' + esc(fv(id)) + '" placeholder="' + esc(ph || '') + '" aria-label="' + esc(ph || id) + '">';
+    }
+    function prow(label, inner, cpIds) {
+      return '<div class="txf-r"><span>' + label + '</span>' + inner
+        + '<button type="button" class="txf-cp" data-cp="' + cpIds + '" aria-label="' + esc(label) + ' 복사">복사</button></div>';
+    }
+    function icell(id, label, num) {
+      return '<td><input id="rkd-tx-' + id + '" type="' + (num ? 'number' : 'text') + '" autocomplete="off"'
+        + (num ? ' inputmode="numeric"' : '') + ' value="' + esc(fv(id)) + '" aria-label="' + esc(label) + '"></td>';
+    }
+    var h = '<div class="rkd-intro"><b>' + (admin ? '관리자 모드 — 공급자에 렉카연대가 들어갑니다' : '내 사업자 정보로 채웁니다') + '</b>'
+      + '<span>표준 세금계산서 서식 그대로 — 칸마다 직접 적고 [복사]로 홈택스에 붙여 넣습니다.</span></div>';
+    h += '<div class="rkd-cert" id="rkd-cert">' + certInner() + '</div>';
+    h += '<div class="txf-sheet">';
+    /* ① 제목 · 승인번호 */
+    h += '<div class="txf-head">'
+      + '<div class="txf-title">세금계산서 <span>(공급자 보관용)</span></div>'
+      + '<div class="txf-appr"><label for="rkd-tx-approval">승인번호</label>'
+      + '<input id="rkd-tx-approval" type="text" autocomplete="off" value="' + esc(fv('approval')) + '" placeholder="승인번호" aria-label="승인번호"></div>'
+      + '</div>';
+    /* ② 공급자 (빨간 테두리) */
+    h += '<div class="txf-party sup" aria-label="공급자"><div class="txf-vhdr">공급자</div><div class="txf-rows">'
+      + prow('사업자등록번호', inp('s-biz', '사업자등록번호'), 's-biz')
+      + prow('상호', inp('s-name', '상호'), 's-name')
+      + prow('성명', inp('s-ceo', '성명'), 's-ceo')
+      + prow('사업장 주소', inp('s-addr', '사업장 주소'), 's-addr')
+      + prow('업태 / 종목', '<div class="txf-both">' + inp('s-biztype', '업태') + inp('s-item', '종목') + '</div>', 's-biztype,s-item')
+      + prow('이메일', inp('s-email', '이메일', 'email'), 's-email')
+      + '</div></div>';
+    /* ③ 공급받는자 (파란 테두리) */
+    h += '<div class="txf-party buy" aria-label="공급받는자"><div class="txf-vhdr">공급받는자</div><div class="txf-rows">'
+      + prow('사업자등록번호', inp('b-biz', '사업자등록번호'), 'b-biz')
+      + prow('상호', inp('b-name', '상호'), 'b-name')
+      + prow('성명', inp('b-ceo', '성명'), 'b-ceo')
+      + prow('사업장 주소', inp('b-addr', '사업장 주소'), 'b-addr')
+      + prow('업태 / 종목', '<div class="txf-both">' + inp('b-biztype', '업태') + inp('b-item', '종목') + '</div>', 'b-biztype,b-item')
+      + prow('이메일', inp('b-email', '이메일', 'email'), 'b-email')
+      + '</div></div>';
+    /* ④ 작성일자 · 공급연월일 · 공급가액 · 세액 · 합계금액 */
+    h += '<div class="txf-mid">'
+      + '<div class="txf-mrow tg"><span>작성일자</span><span>공급연월일</span></div>'
+      + '<div class="txf-mrow tv">' + inp('t-date', '', 'date') + inp('t-supply', '', 'date') + '</div>'
+      + '<div class="txf-mrow tg3"><span>공급가액</span><span>세액</span><span>합계금액</span></div>'
+      + '<div class="txf-mrow tv3">' + inp('t-amount', '0', 'number') + inp('t-tax', '자동(10%)', 'number')
+      + '<input id="rkd-tx-t-total" type="number" inputmode="numeric" value="' + esc(fv('t-total')) + '" aria-label="합계금액">'
+      + '</div></div>';
+    /* ⑤ 품목 표 — 월일 · 품목 및 규격 · 수량 · 단가 · 공급가액 · 세액 · 비고 (두 줄) */
+    h += '<table class="txf-tbl" aria-label="품목 표"><thead><tr>'
+      + '<th class="c1">월 일</th><th>품목 및 규격</th><th class="c3">수량</th><th class="c4">단가</th>'
+      + '<th class="c5">공급가액</th><th class="c6">세액</th><th class="c7">비고</th></tr></thead><tbody>'
+      + '<tr>' + icell('p-md', '월일') + icell('t-item', '품목 및 규격') + icell('t-qty', '수량', 1)
+      + icell('t-unit', '단가', 1) + icell('p-amount', '공급가액', 1) + icell('p-tax', '세액', 1) + icell('p-memo', '비고') + '</tr>'
+      + '<tr>' + icell('p2-md', '월일') + icell('p2-item', '품목 및 규격') + icell('p2-qty', '수량', 1)
+      + icell('p2-unit', '단가', 1) + icell('p2-amount', '공급가액', 1) + icell('p2-tax', '세액', 1) + icell('p2-memo', '비고') + '</tr>'
+      + '<tr>' + icell('p3-md', '월일') + icell('p3-item', '품목 및 규격') + icell('p3-qty', '수량', 1)
+      + icell('p3-unit', '단가', 1) + icell('p3-amount', '공급가액', 1) + icell('p3-tax', '세액', 1) + icell('p3-memo', '비고') + '</tr>'
+      + '</tbody></table>'
+      + '<button type="button" class="rkd-tbl-cp" id="rkd-tbl-cp" aria-label="품목 줄을 탭으로 나눠 복사">품목 줄 그대로 복사 — 홈택스에 붙여 넣기</button>';
+    /* ⑥ 합계금액 · 현금 · 수표 · 어음 · 외상미수금 */
+    h += '<div class="txf-bottom">'
+      + '<div class="txf-total"><span>합계금액</span><b id="rkd-tx-tot-tx">0원</b></div>'
+      + '<div class="txf-pays">'
+      + '<label class="txf-pay"><span>현금</span>' + inp('t-cash', '0', 'number') + '</label>'
+      + '<label class="txf-pay"><span>수표</span>' + inp('t-check', '0', 'number') + '</label>'
+      + '<label class="txf-pay"><span>어음</span>' + inp('t-note', '0', 'number') + '</label>'
+      + '<label class="txf-pay"><span>외상미수금</span>' + inp('t-credit', '0', 'number') + '</label>'
+      + '</div></div>';
+    /* ⑦ 비고 · 담당자 · 영수/청구 */
+    h += '<div class="txf-memo"><div class="txf-vhdr">비고</div>'
+      + '<textarea id="rkd-tx-t-memo" placeholder="예) 12월 견인·구난 운임" aria-label="비고">' + esc(fv('t-memo')) + '</textarea></div>'
+      + '<div class="txf-sign"><span>담당자</span>' + inp('staff', '담당자')
+      + '<span>연락처</span>' + inp('staff-tel', '연락처')
+      + '<div class="txf-claim-btns" id="rkd-claim">'
+      + '<button type="button" data-claim="영수함" aria-pressed="false">이 금액을 영수함</button>'
+      + '<button type="button" data-claim="청구함" aria-pressed="false">이 금액을 청구함</button></div></div>'
+      + '<input type="hidden" id="rkd-tx-t-claim" value="' + esc(fv('t-claim')) + '">'
+      + '<div class="rkd-sumline" id="rkd-tx-sum"></div>'
+      + '</div>';
+    h += '<div class="rkd-btns">'
       + '<button type="button" class="rkd-btn" data-a="tax-copyall">전체 복사</button>'
       + '<button type="button" class="rkd-btn teal" data-a="tax-hometax">홈택스 바로 열기</button>'
       + '</div>'
@@ -1216,12 +1305,52 @@
     if (certGal) certGal.addEventListener('change', function () { taxCertRead(this); });
     box.querySelectorAll('[data-cp]').forEach(function (b) {
       b.addEventListener('click', function () {
-        var e = $(b.getAttribute('data-cp'));
-        var v = e ? String(e.value || '').trim() : '';
+        var ids = String(b.getAttribute('data-cp') || '').split(',');
+        var vals = [];
+        for (var ci2 = 0; ci2 < ids.length; ci2++) {
+          var cid = ids[ci2].indexOf('rkd-tx-') === 0 ? ids[ci2] : ('rkd-tx-' + ids[ci2]);
+          var ce = $(cid);
+          var cv = ce ? String(ce.value || '').trim() : '';
+          if (cv) vals.push(cv);
+        }
+        var v = vals.join(' / ');
         copyText2(v, function (ok) { toast(ok ? (v ? '복사했습니다 — ' + v : '빈 칸입니다.') : '길게 눌러 복사해 주세요.'); });
       });
     });
     box.querySelectorAll('input').forEach(function (e) { e.addEventListener('input', taxSum); });
+    /* v655 — 이 금액을 [영수함]/[청구함] */
+    box.querySelectorAll('[data-claim]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-claim') || '';
+        var hid = $('rkd-tx-t-claim');
+        var on = hid && hid.value === v;
+        if (hid) hid.value = on ? '' : v;
+        box.querySelectorAll('[data-claim]').forEach(function (b2) {
+          var on2 = !on && b2 === b;
+          b2.classList.toggle('on', on2);
+          b2.setAttribute('aria-pressed', on2 ? 'true' : 'false');
+        });
+      });
+    });
+    try {
+      var cl0 = fv('t-claim');
+      if (cl0) {
+        box.querySelectorAll('[data-claim]').forEach(function (b3) {
+          var on3 = b3.getAttribute('data-claim') === cl0;
+          b3.classList.toggle('on', on3);
+          b3.setAttribute('aria-pressed', on3 ? 'true' : 'false');
+        });
+      }
+    } catch (eCl) {}
+    /* 품목 줄 한 번에 복사 — 탭으로 나눠 홈택스 품목 입력에 그대로 붙여 넣는다 */
+    try {
+      var tcp = $('rkd-tbl-cp');
+      if (tcp) tcp.addEventListener('click', function () {
+        var ids = ['p-md', 't-item', 'p-spec', 't-qty', 't-unit', 'p-amount', 'p-tax', 'p-memo'];
+        var row = ids.map(function (k) { return taxVal(k); }).join('\t');
+        copyText2(row, function (ok) { toast(ok ? '품목 줄을 복사했습니다 — 홈택스 품목 칸에 그대로 붙여 넣으세요.' : '길게 눌러 복사해 주세요.'); });
+      });
+    } catch (eTcp) {}
     box.querySelectorAll('[data-a]').forEach(function (b) {
       b.addEventListener('click', function () {
         var a = b.getAttribute('data-a');
@@ -1239,41 +1368,86 @@
 
   function taxVal(id) { var e = $('rkd-tx-' + id); return e ? String(e.value || '').trim() : ''; }
   function taxSum() {
-    var amount = parseInt(taxVal('t-amount'), 10);
-    if (!(amount > 0)) { amount = (parseInt(taxVal('t-qty'), 10) || 0) * (parseInt(taxVal('t-unit'), 10) || 0); }
-    var vat = Math.round(amount * 0.1);
+    /* v655 — 서식표: 품목 줄 여러 개의 공급가액을 모아 합계금액을 채운다 */
+    function numOf(id) {
+      var v = String(taxVal(id) || '').replace(/[,\s]/g, '');
+      var n = parseInt(v, 10);
+      return isFinite(n) && n > 0 ? n : 0;
+    }
+    var rowAmt = [], rowTax = [];
+    [['t-qty', 't-unit', 'p-amount', 'p-tax'], ['p2-qty', 'p2-unit', 'p2-amount', 'p2-tax'], ['p3-qty', 'p3-unit', 'p3-amount', 'p3-tax']].forEach(function (k) {
+      var q = numOf(k[0]), u = numOf(k[1]);
+      var a = numOf(k[2]); if (!a) a = q * u;
+      var t = numOf(k[3]); if (!t && a) t = Math.round(a * 0.1);
+      if (a) { rowAmt.push(a); rowTax.push(t); }
+    });
+    var sumAmt = rowAmt.reduce(function (x, y) { return x + y; }, 0);
+    var sumTax = rowTax.reduce(function (x, y) { return x + y; }, 0);
+    var amt = numOf('t-amount') || sumAmt;
+    var vat = numOf('t-tax');
+    var autoVat = !vat && !sumTax;
+    if (!vat) vat = sumTax || Math.round(amt * 0.1);
+    var total = amt + vat;
+    var totTx = $('rkd-tx-tot-tx');
+    if (totTx) totTx.textContent = won(total);
+    var tot = $('rkd-tx-t-total');
+    if (tot && document.activeElement !== tot) { try { tot.value = total ? String(total) : ''; } catch (e0) {} }
     var box = $('rkd-tx-sum');
-    if (!box) return;
-    box.innerHTML = '<b>공급가액 ' + won(amount) + '</b><span>부가세(10%) ' + won(vat) + ' · 합계 ' + won(amount + vat) + '</span>';
+    if (box) {
+      box.innerHTML = '<b>합계금액 ' + won(total) + '</b>'
+        + '<span>공급가액 ' + won(amt) + ' · 세액 ' + won(vat) + (autoVat ? ' (10% 자동)' : '') + '</span>';
+    }
   }
   function taxText() {
-    var amt = parseInt(taxVal('t-amount'), 10);
-    if (!(amt > 0)) amt = (parseInt(taxVal('t-qty'), 10) || 0) * (parseInt(taxVal('t-unit'), 10) || 0);
-    var vat = Math.round(amt * 0.1);
-    var L = ['[전자세금계산서 발행 내역]'];
-    L.push('작성일자: ' + (taxVal('t-date') || ''));
+    var qty = parseInt(taxVal('t-qty'), 10) || 0;
+    var unit = parseInt(String(taxVal('t-unit') || '').replace(/[,\s]/g, ''), 10) || 0;
+    var amt = parseInt(String(taxVal('t-amount') || '').replace(/[,\s]/g, ''), 10);
+    if (!(amt > 0)) amt = qty * unit;
+    if (!(amt > 0)) amt = 0;
+    var vat = parseInt(String(taxVal('t-tax') || '').replace(/[,\s]/g, ''), 10);
+    if (!(vat >= 0)) vat = Math.round(amt * 0.1);
+    var total = amt + vat;
+    var L = ['[세금계산서 — 공급자 보관용]'];
+    if (taxVal('approval')) L.push('승인번호: ' + taxVal('approval'));
     L.push('');
     L.push('[공급자]');
-    L.push('상호: ' + taxVal('s-name'));
     L.push('사업자등록번호: ' + taxVal('s-biz'));
-    L.push('대표자: ' + taxVal('s-ceo'));
-    L.push('주소: ' + taxVal('s-addr'));
+    L.push('상호: ' + taxVal('s-name'));
+    L.push('성명: ' + taxVal('s-ceo'));
+    L.push('사업장 주소: ' + taxVal('s-addr'));
+    if (taxVal('s-biztype') || taxVal('s-item')) L.push('업태 / 종목: ' + [taxVal('s-biztype'), taxVal('s-item')].filter(Boolean).join(' / '));
     if (taxVal('s-email')) L.push('이메일: ' + taxVal('s-email'));
     L.push('');
     L.push('[공급받는자]');
-    L.push('상호: ' + taxVal('b-name'));
     L.push('사업자등록번호: ' + taxVal('b-biz'));
-    if (taxVal('b-ceo')) L.push('대표자: ' + taxVal('b-ceo'));
-    if (taxVal('b-addr')) L.push('주소: ' + taxVal('b-addr'));
+    L.push('상호: ' + taxVal('b-name'));
+    if (taxVal('b-ceo')) L.push('성명: ' + taxVal('b-ceo'));
+    if (taxVal('b-addr')) L.push('사업장 주소: ' + taxVal('b-addr'));
+    if (taxVal('b-biztype') || taxVal('b-item')) L.push('업태 / 종목: ' + [taxVal('b-biztype'), taxVal('b-item')].filter(Boolean).join(' / '));
     if (taxVal('b-email')) L.push('이메일(계산서 받을 곳): ' + taxVal('b-email'));
     L.push('');
-    L.push('[품목] ' + (taxVal('t-item') || ''));
-    if (taxVal('t-qty')) L.push('수량: ' + taxVal('t-qty'));
-    if (taxVal('t-unit')) L.push('단가: ' + taxVal('t-unit'));
+    L.push('[작성일자] ' + (taxVal('t-date') || ''));
+    if (taxVal('t-supply')) L.push('[공급연월일] ' + taxVal('t-supply'));
+    L.push('');
+    L.push('[품목]');
+    L.push('월일\t품목 및 규격\t수량\t단가\t공급가액\t세액\t비고');
+    [['p-md', 't-item', 't-qty', 't-unit', 'p-amount', 'p-tax', 'p-memo'],
+     ['p2-md', 'p2-item', 'p2-qty', 'p2-unit', 'p2-amount', 'p2-tax', 'p2-memo'],
+     ['p3-md', 'p3-item', 'p3-qty', 'p3-unit', 'p3-amount', 'p3-tax', 'p3-memo']].forEach(function (row) {
+      var line = row.map(function (k) { return taxVal(k); });
+      if (line.join('').trim()) L.push(line.join('\t'));
+    });
+    L.push('');
     L.push('공급가액: ' + won(amt));
-    L.push('부가세(10%): ' + won(vat));
-    L.push('합계금액: ' + won(amt + vat));
+    L.push('세액: ' + won(vat));
+    L.push('합계금액: ' + won(total));
+    if (taxVal('t-cash')) L.push('현금: ' + won(parseInt(taxVal('t-cash'), 10) || 0));
+    if (taxVal('t-check')) L.push('수표: ' + won(parseInt(taxVal('t-check'), 10) || 0));
+    if (taxVal('t-note')) L.push('어음: ' + won(parseInt(taxVal('t-note'), 10) || 0));
+    if (taxVal('t-credit')) L.push('외상미수금: ' + won(parseInt(taxVal('t-credit'), 10) || 0));
+    if (taxVal('t-claim')) L.push('이 금액을 ' + taxVal('t-claim'));
     if (taxVal('t-memo')) L.push('비고: ' + taxVal('t-memo'));
+    if (taxVal('staff') || taxVal('staff-tel')) L.push('담당자: ' + [taxVal('staff'), taxVal('staff-tel')].filter(Boolean).join(' · '));
     return L.join('\n');
   }
   function taxSave() {
@@ -1289,6 +1463,7 @@
     if (!(total > 0)) { toast('계산서 금액이 아직 없습니다.'); return; }
     var supply = Math.round(total / 1.1);
     var e1 = $('rkd-tx-t-amount'); if (e1) e1.value = String(supply);
+    var eTax = $('rkd-tx-t-tax'); if (eTax) eTax.value = String(total - supply);   /* v655 — 세액 칸도 함께 */
     var e2 = $('rkd-tx-t-item');
     if (e2 && !String(e2.value || '').trim()) {
       e2.value = '견인·구난 운임' + (r.carModel ? ' (' + r.carModel + ')' : '') + (r.km ? ' 편도 ' + r.km + 'km' : '');
@@ -1619,7 +1794,20 @@
   window.rkDocCheck = function () { return window.rkDocCenter('check'); };
   window.rkTaxOpen = function (pre) {
     taxPaint(pre || null);
+    /* v655(사장님 지시) — 창을 위쪽 여백 없이 상단부터 꽉 차게 열고, 스크롤은 맨 위에서 시작
+       (제목 밑 사업자등록증 사진 자동입력·저장 단추가 잘리지 않게) */
+    var d0 = $('rkd-tax');
+    if (d0) {
+      d0.classList.add('rkd-top');
+      d0.style.alignItems = 'stretch';
+    }
     sheetOpen('rkd-tax');
+    try { var bd = $('rkd-tax-body'); if (bd) bd.scrollTop = 0; } catch (eSc0) {}
+    try { var card0 = d0 ? d0.querySelector('.rkd-card') : null; if (card0) card0.scrollTop = 0; } catch (eSc1) {}
+    try {
+      var foc = document.activeElement;
+      if (foc && foc.blur && d0 && d0.contains(foc)) foc.blur();
+    } catch (eBl) {}
     return true;
   };
   window.rkCardOpen = function () {

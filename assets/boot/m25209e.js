@@ -882,6 +882,7 @@ function hometaxOpened(src) {
       car: calcGet('c-model'),
       cap: '빠른 선택 — 톡톡 누르면 차종·구간·적재·할증까지 맞춰져요',
       clearLabel: '빠른 선택으로 넣은 차종·적재·출동 유형 비우기 — 직접 고른 칸의 잠금도 풀림',
+      compact: true,   /* v655 — 핵심 3줄(톤수·차종·출동유형) + 적재·구난은 접이식 */
       after: calcQuickAfter
     }));
     var qModel = calcGet('c-model');

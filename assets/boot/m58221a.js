@@ -4474,6 +4474,8 @@ function openCustReg(voice) {
   custRenderMsg();
   try { custHistRender(); } catch (e) {}
   box.hidden = false;
+  try { document.body.classList.add('cr-open', 'rg-open'); } catch (eCg0) {}
+  try { document.body.classList.add('cr-open', 'rg-open'); } catch (eCg0) {}
   try { box.querySelector('.rg-card').scrollTop = 0; } catch (e) {}
   try { phGeoQuiet(function () { custRenderMsg(); }); } catch (e) {}
   custState('cr-state', '');
@@ -4485,6 +4487,7 @@ function openCustReg(voice) {
 function closeCustReg() {
   var box = custE('customer-reg-sheet');
   if (box) box.hidden = true;
+  try { document.body.classList.remove('cr-open', 'rg-open'); } catch (e0) {}
 }
 var RK_OCR_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
 var rkOcrWait = null, rkOcrBusy = false, rkOcrJob = 0, rkOcrTimer = null;

@@ -2715,7 +2715,7 @@
             if (!last || !last.path || !st.m) return;
             var url = 'https://tilecache.rainviewer.com' + last.path + '/256/{z}/{x}/{y}/2/1_1.png';
             if (st.radar) { try { st.m.removeLayer(st.radar); } catch (e4) {} }
-            st.radar = L.tileLayer(url, { opacity: 0.66, maxZoom: 12 }).addTo(st.m);
+            st.radar = L.tileLayer(url, { opacity: 0.66, maxZoom: 19, maxNativeZoom: 7, minNativeZoom: 4 }).addTo(st.m);
             st.frame = last.path;
           })['catch'](function () { toast('레이더 그림을 받지 못했습니다 — [기상청 레이더]로 보세요.'); });
       });

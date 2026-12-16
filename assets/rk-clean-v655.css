@@ -1,0 +1,457 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v655 (사장님 실기기 지적 정리) — 카메라 · 현위치 · 내차 4컷 · 견인요금 계산기 ·
+   운전 4채널 · 세금계산서 발행 도우미 · 메뉴 [▷ 바로 실행] 레키 입장 연출
+     · 겹침은 「자리를 비켜 주기」로만 고친다 — 글씨·단추를 가리지 않는다.
+     · 이모지 금지 — 그림문자 없이 SVG/도형만.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① [< 대문으로] 알약 — 창 안에 제 닫기 단추가 있는 전체화면 창에서는 감춘다 ──
+   (창 머리줄·제목을 덮던 겹침 원천 차단 · 창을 닫으면 원래대로 돌아온다) */
+body.cam-open #rk-gate-back,
+body.rkn-open #rk-gate-back,
+body.cr-open #rk-gate-back,
+body.fold-open #rk-gate-back,
+body.rkd-open #rk-gate-back {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* 타임마크 — 날짜·위치 아래 딱 주소 한 줄 (rekka24h.kr) */
+.cam-wm .cam-wm-home {
+  display: block; margin-top: 1px;
+  font-size: 9.5px; font-weight: 900; letter-spacing: .3px;
+  color: #bae6fd; text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+}
+
+/* ══ ② AI 카메라 (#cam-sheet) ══════════════════════════════════════════════
+   · 맨 위 [< 대문으로] ↔ [사진] 겹침 → ①에서 알약을 감춘다
+   · 분홍 촬영(셔터) 단추 위 레키 안내 말풍선 → 카메라에서는 띄우지 않는다
+   · 오른쪽 아래 [레키] ↔ 바닥 안내 문구 → 카메라에서는 숨긴다(카메라 안 음성 촬영 대기 단추가 그 자리) */
+body.cam-open .rk-all-mic,
+body.rkd-open .rk-all-mic { display: none !important; }
+body.cam-open #rk-zoom-tip,
+body.cr-open #rk-zoom-tip,
+body.rkn-open #rk-zoom-tip,
+body.rkd-open #rk-zoom-tip,
+body.fold-open #rk-zoom-tip { display: none !important; opacity: 0 !important; }
+/* 머리줄이 좁은 폰에서도 한 줄에 서도록 — 제목은 줄어들고 탭·토글은 제 크기를 지킨다 */
+#cam-sheet .cam-head { padding-left: 12px; flex-wrap: nowrap; }
+#cam-sheet .cam-head .cam-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#cam-sheet .cam-ctl { padding-bottom: 2px; }
+#cam-sheet .cam-voice { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+/* 바닥 음성 안내줄이 화면 끝에 붙지 않게 — 셔터·안내 겹침 0 */
+#cam-sheet .cam-card { padding-bottom: 2px; }
+
+/* ══ ③ 현위치 · 위치기반 (#rk-now-sheet) ═══════════════════════════════════
+   · 주소 중복(경기도 시흥시 목감동 목감동) → JS 에서 한 번만
+   · 정확도 줄바꿈 → 한 줄(nowrap)
+   · [< 대문으로] ↔ 제목 → ①에서 알약 감춤
+   · [레키] ↔ 바닥 안내 문구 → 카드 아래 여백으로 비켜 준다 */
+body.rkn-open .rkn-card { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+body.rkn-open .rkn-coord,
+body.rkn-open #rkn-coord {
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 10px;
+  letter-spacing: -.25px;
+  word-break: normal !important;
+}
+body.rkn-open #rkn-addr { white-space: normal; }
+
+/* ══ ④ 내차 등록 4컷 (#customer-reg-sheet) ═════════════════════════════════
+   · 빈 회색 박스 대신 각 각도에 맞춰 살짝살짝 움직이는 레키 4면 가이드
+   · [< 대문으로] ↔ 제목 → ①에서 알약 감춤
+   · [레키] ↔ 피드백 줄 → 저장 줄 아래 여백으로 비켜 준다 */
+body.cr-open #customer-reg-sheet .rg-card { padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+body.cr-open #customer-reg-sheet .rg-sticky { padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
+body.cr-open #customer-reg-sheet .sheet-fb { margin-bottom: 0; }
+
+.cr4-slot .c4-guide {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.cr4-slot .c4-guide img {
+  width: 86%; height: 86%; object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(2, 40, 70, .16));
+  transform-origin: 50% 78%;
+  animation: rk4nudge 3.6s ease-in-out infinite;
+}
+.cr4-slot.g-rear .c4-guide img { animation-delay: .9s; }
+.cr4-slot.g-left .c4-guide img { animation-delay: 1.8s; }
+.cr4-slot.g-right .c4-guide img { animation-delay: 2.7s; }
+/* 각 각도마다 살짝 다른 몸짓 — 앞은 끄덕, 뒤는 흔들, 좌·우는 몸을 튼다 */
+@keyframes rk4nudge {
+  0%, 100% { transform: translateY(1px) rotate(-.6deg) scale(.98); }
+  50%      { transform: translateY(-3px) rotate(.6deg) scale(1.02); }
+}
+.cr4-slot.g-rear .c4-guide img { animation-name: rk4nudgeRear; }
+@keyframes rk4nudgeRear {
+  0%, 100% { transform: translateX(-1px) rotate(.8deg); }
+  50%      { transform: translateX(1px) rotate(-.8deg); }
+}
+.cr4-slot.g-left .c4-guide img { animation-name: rk4nudgeSide; }
+@keyframes rk4nudgeSide {
+  0%, 100% { transform: translateX(-2px) rotate(-1.4deg); }
+  50%      { transform: translateX(2px) rotate(1.4deg); }
+}
+.cr4-slot.g-right .c4-guide img { animation-name: rk4nudgeSide2; }
+@keyframes rk4nudgeSide2 {
+  0%, 100% { transform: translateX(2px) rotate(1.4deg) scaleX(-1); }
+  50%      { transform: translateX(-2px) rotate(-1.4deg) scaleX(-1); }
+}
+.cr4-slot .c4-tx { position: relative; z-index: 2; }
+.cr4-slot .c4-ico { display: none; }
+.cr4-slot .c4-guide-tag {
+  position: relative; z-index: 2; margin-top: 2px;
+  padding: 1px 7px; border-radius: 999px;
+  background: rgba(255, 255, 255, .9);
+  color: #0b5570; font-size: 10px; font-weight: 900; letter-spacing: -.3px;
+  box-shadow: 0 1px 4px rgba(2, 40, 70, .14);
+}
+.cr4-slot.g-left .c4-guide img, .cr4-slot.g-right .c4-guide img { width: 95%; height: 95%; }
+@media (prefers-reduced-motion: reduce) {
+  .cr4-slot .c4-guide img { animation: none !important; }
+}
+
+/* ══ ⑤ 예상 견인요금 계산기 — 산뜻한 스카이블루 리뉴얼 ═══════════════════════
+   옛 분홍 머리줄·분홍 테두리를 걷고 #EFF6FF ~ #FFFFFF 톤으로 통일 */
+#fold-view[data-panel="calc"] .fv-bar {
+  background-image: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 62%, #FFFFFF 100%);
+  box-shadow: 0 2px 10px rgba(2, 84, 140, .14);
+  border-bottom: 1px solid #bfdbfe;
+}
+#fold-view[data-panel="calc"] .fv-bar .fv-title { color: #0b3a53; }
+#fold-view[data-panel="calc"] .fv-bar .fv-back {
+  color: #0369a1; background-image: linear-gradient(#fff, #fff);
+  box-shadow: 0 2px 8px rgba(2, 84, 140, .14);
+}
+#fold-view[data-panel="calc"] .fv-bar .fv-close {
+  border: 1px solid #93c5fd; background-image: linear-gradient(#fff, #fff); color: #0b3a53;
+}
+#fold-view[data-panel="calc"] .fv-body { background-image: linear-gradient(#F8FBFF, #FFFFFF 42%); }
+/* 피드백 줄 아래로 [레키] 자리를 비워 둔다 */
+body.fold-open #fold-view .sheet-fb.fv-fb { margin-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
+/* 분홍 테두리 → 하늘빛 테두리 */
+#fold-view[data-panel="calc"] .calc-quick .pfq { border-color: #dbeafe; background-image: linear-gradient(#ffffff, #f8fbff); }
+#fold-view[data-panel="calc"] .calc-quick .pfq-row + .pfq-row { border-top-color: #e6eefb; }
+#fold-view[data-panel="calc"] .calc-quick .pfq-clr { border-color: #bfdbfe; color: #0369a1; }
+#fold-view[data-panel="calc"] .calc-quick .pfq-cap { color: #7d8fa6; }
+
+/* 빠른 선택 compact — 핵심 3줄(톤수·차종·출동유형) + [적재·구난 설정] 접이식 */
+.pfq-compact .pfq-catwrap { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pfq-compact .pfq-cats { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 1px; scrollbar-width: none; }
+.pfq-compact .pfq-cats::-webkit-scrollbar { display: none; }
+.pfq-compact .pfq-cat {
+  flex: 0 0 auto; padding: 5px 9px; border-radius: 999px; cursor: pointer;
+  border: 1px solid #bfdbfe; background: #fff; color: #0b5570;
+  font-family: inherit; font-size: 10.5px; font-weight: 900; letter-spacing: -.3px;
+  white-space: nowrap;
+}
+.pfq-compact .pfq-cat.on { background-image: linear-gradient(#0ea5e9, #0369a1); border-color: transparent; color: #fff; }
+.pfq-compact .pfq-substrips { display: flex; }
+.pfq-compact .pfq-substrips .pfq-strip { display: none; }
+.pfq-compact .pfq-substrips .pfq-strip.on { display: flex; }
+.pfq-compact .pfq-more {
+  margin-top: 4px; border-top: 1px dashed #e2e8f0; padding-top: 2px;
+}
+.pfq-compact .pfq-more > summary {
+  display: flex; align-items: center; gap: 5px; cursor: pointer; list-style: none;
+  padding: 6px 2px; font-size: 11px; font-weight: 900; color: #0b5570; letter-spacing: -.3px;
+}
+.pfq-compact .pfq-more > summary::-webkit-details-marker { display: none; }
+.pfq-compact .pfq-more > summary .pfq-more-arw { margin-left: auto; color: #64748b; transition: transform .2s ease; }
+.pfq-compact .pfq-more[open] > summary .pfq-more-arw { transform: rotate(180deg); }
+.pfq-compact .pfq-more > summary .pfq-more-tx { color: #0369a1; font-weight: 800; font-size: 10px; }
+.pfq-compact .pfq-more .pfq-row { border-top: 1px solid #f1f5f9; }
+.pfq-compact .pfq-more .pfq-row:first-of-type { border-top: 0; }
+
+/* ══ ⑥ 운전 모드 4채널 — 라디오 칸이 잘리지 않게 ═══════════════════════════ */
+.vs-tv[data-app="radio"] .vt-pad { overflow: hidden; }
+.vs-tv[data-app="radio"] .drv-rlist {
+  flex: 0 0 auto; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  align-content: flex-start;
+}
+.vs-tv[data-app="radio"] .drv-radnow { padding: 3px 6px; }
+.vs-tv[data-app="radio"] .drv-radnow b { font-size: 10px; }
+.vs-tv[data-app="radio"] .drv-radnow span { font-size: 9px; line-height: 1.25; }
+.vs-tv[data-app="radio"] .vt-row { margin-top: 2px !important; }
+.vs-tv[data-app="radio"] .vt-btn { padding: 5px 3px; font-size: 10px; }
+.vs-tv[data-app="radio"] .drv-rchip { padding: 3px 7px; font-size: 9.5px; }
+.vs-tv[data-app="radio"] .vt-note { display: none; }
+
+/* ══ ⑦ 세금계산서 발행 도우미 (#rkd-tax) ════════════════════════════════════
+   국세청 홈택스 전자세금계산서 표준 서식 그대로 — 공급자(빨강 #DC2626) / 공급받는자(파랑 #2563EB)
+   · 시트를 위쪽 여백 없이 상단부터 꽉 차게 · 스크롤은 맨 위에서 시작
+   · [레키] 가 마지막 줄([복사])을 덮지 않게 아래 여백 */
+.rkd-sheet.rkd-top { align-items: stretch !important; }
+.rkd-sheet.rkd-top .rkd-card {
+  max-height: none !important; height: calc(var(--vvh, 100dvh)) !important;
+  border-radius: 0 !important; margin: 0 !important;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.rkd-sheet.rkd-top .rkd-grip { display: none; }
+.rkd-sheet.rkd-top .rkd-body { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; }
+.rkd-group {
+  position: relative; margin: 14px 0 0; padding: 12px 9px 8px; border-radius: 10px;
+  border: 2px solid #DC2626; background: #FEF2F2;
+}
+.rkd-group + .rkd-group { margin-top: 18px; }
+.rkd-gtag {
+  position: absolute; left: 9px; top: -11px;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 10px; border-radius: 4px;
+  background: #DC2626; color: #fff;
+  font-size: 11px; font-weight: 900; letter-spacing: -.3px;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, .28);
+}
+.rkd-group.buy { border-color: #2563EB; background: #EFF6FF; }
+.rkd-group.buy .rkd-gtag { background: #2563EB; box-shadow: 0 2px 6px rgba(37, 99, 235, .28); }
+.rkd-group.deal { border-color: #334155; background: #F8FAFC; }
+.rkd-group.deal .rkd-gtag { background: #334155; box-shadow: 0 2px 6px rgba(51, 65, 85, .26); }
+.rkd-group .rkd-taxgrid { margin: 2px 0 0; gap: 4px; }
+/* 서식표처럼 — 항목명 왼쪽 · 입력칸 · [복사] 한 줄 */
+.rkd-group .rkd-txf {
+  display: grid; grid-template-columns: 68px 1fr auto; align-items: center; gap: 4px;
+}
+.rkd-group .rkd-txf > label {
+  font-size: 9.5px; font-weight: 900; color: #7f1d1d; line-height: 1.2; letter-spacing: -.3px;
+  word-break: keep-all;
+}
+.rkd-group.buy .rkd-txf > label { color: #1e3a8a; }
+.rkd-group.deal .rkd-txf > label { color: #334155; }
+.rkd-group .rkd-txf .rkd-txrow { display: contents; }
+.rkd-group .rkd-txf input {
+  width: 100%; box-sizing: border-box; padding: 6px 8px;
+  border: 1.2px solid #fecaca; border-radius: 6px; background: #fff;
+  font-family: inherit; font-size: 12px; font-weight: 700; color: #0f172a;
+}
+.rkd-group.buy .rkd-txf input { border-color: #bfdbfe; }
+.rkd-group.deal .rkd-txf input { border-color: #cbd5e1; }
+.rkd-group .rkid-half { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.rkd-group .rkd-txf > input { grid-column: 1 / -1; }
+.rkd-group .rkd-cp {
+  flex: 0 0 auto; min-width: 34px; padding: 6px 6px;
+  border: 1px solid #fca5a5; border-radius: 6px; background: #fff; color: #b91c1c;
+  font-family: inherit; font-size: 10px; font-weight: 900; cursor: pointer;
+}
+.rkd-group.buy .rkd-cp { border-color: #93c5fd; color: #1d4ed8; }
+.rkd-group.deal .rkd-cp { border-color: #cbd5e1; color: #334155; }
+/* 거래 내역 표 — 홈택스 품목 줄 그대로 */
+.rkd-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 3px; }
+.rkd-tbl th, .rkd-tbl td {
+  border: 1px solid #94a3b8; padding: 2px 1px; text-align: center; vertical-align: middle;
+  font-size: 8.6px; font-weight: 900; color: #334155; letter-spacing: -.4px; line-height: 1.15; word-break: keep-all;
+}
+.rkd-tbl th { background: #E2E8F0; }
+.rkd-tbl td input {
+  width: 100%; box-sizing: border-box; padding: 4px 1px; border: 0; background: transparent;
+  font-family: inherit; font-size: 11px; font-weight: 800; color: #0f172a; text-align: center;
+}
+.rkd-tbl td input:focus { outline: 1.5px solid #2563EB; border-radius: 3px; background: #fff; }
+.rkd-tbl .c-md { width: 34px; }
+.rkd-tbl .c-item { width: auto; }
+.rkd-tbl .c-spec { width: 30px; }
+.rkd-tbl .c-qty { width: 26px; }
+.rkd-tbl .c-unit { width: 40px; }
+.rkd-tbl .c-amt { width: 44px; }
+.rkd-tbl .c-tax { width: 34px; }
+.rkd-tbl .c-memo { width: 30px; }
+.rkd-tbl tr.sum td { background: #F1F5F9; }
+.rkd-tbl .rkd-tbl-cp {
+  margin-top: 5px; width: 100%; padding: 7px; border: 1px solid #94a3b8; border-radius: 7px;
+  background: #fff; color: #1e293b; font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer;
+}
+.rkd-claim { display: flex; align-items: center; gap: 6px; margin: 8px 0 2px; font-size: 10.5px; font-weight: 900; color: #1e293b; }
+.rkd-claim button {
+  flex: 1 1 0; padding: 8px 4px; border: 1.4px solid #cbd5e1; border-radius: 8px; background: #fff;
+  color: #334155; font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer;
+}
+.rkd-claim button.on { border-color: #1d4ed8; background-image: linear-gradient(#EFF6FF, #DBEAFE); color: #1d4ed8; }
+.rkd-sumline { margin-top: 7px; padding: 7px 9px; border: 1.4px solid #94a3b8; border-radius: 8px; background: #fff; text-align: right; }
+.rkd-sumline b { font-size: 12px; font-weight: 900; color: #0f172a; }
+.rkd-sumline span { display: block; font-size: 9.5px; font-weight: 800; color: #475569; }
+
+/* ══ ⑦-2 세금계산서 서식표 — 실제 표준 양식(표 테두리 그대로) ══════════════ */
+.txf-sheet { display: flex; flex-direction: column; gap: 6px; }
+.txf-head { display: flex; gap: 5px; align-items: stretch; }
+.txf-title {
+  flex: 1 1 auto; display: flex; align-items: center; gap: 5px; padding: 8px 10px;
+  background: #1E3A5F; color: #fff; border-radius: 4px;
+  font-size: 15px; font-weight: 900; letter-spacing: .5px;
+}
+.txf-title span { font-size: 9.5px; font-weight: 800; color: #cbd5e1; letter-spacing: -.2px; }
+.txf-appr {
+  flex: 0 0 44%; display: flex; flex-direction: column; gap: 1px; padding: 5px 7px;
+  background: #DBEAFE; border: 1px solid #93c5fd; border-radius: 4px;
+}
+.txf-appr label { font-size: 8.5px; font-weight: 900; color: #1e3a8a; letter-spacing: -.2px; }
+.txf-appr input {
+  width: 100%; box-sizing: border-box; padding: 2px 4px; border: 0; border-bottom: 1px solid #93c5fd;
+  background: transparent; color: #0f172a; font-family: inherit; font-size: 11px; font-weight: 800; text-align: center;
+}
+.txf-party { display: flex; border: 2px solid #DC2626; border-radius: 4px; overflow: hidden; background: #fff; }
+.txf-party.buy { border-color: #2563EB; }
+.txf-vhdr {
+  flex: 0 0 26px; display: flex; align-items: center; justify-content: center;
+  background: #DC2626; color: #fff; font-size: 10px; font-weight: 900; letter-spacing: 1px;
+  writing-mode: vertical-rl; text-orientation: upright;
+}
+.txf-party.buy .txf-vhdr { background: #2563EB; }
+.txf-rows { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.txf-r {
+  display: grid; grid-template-columns: 66px 1fr 30px; align-items: center; gap: 0;
+  border-top: 1px solid #cbd5e1;
+}
+.txf-r:first-child { border-top: 0; }
+.txf-r > span {
+  padding: 5px 4px; background: #FEF2F2; align-self: stretch; display: flex; align-items: center;
+  border-right: 1px solid #cbd5e1; font-size: 9px; font-weight: 900; color: #7f1d1d; line-height: 1.15; letter-spacing: -.4px;
+  word-break: keep-all;
+}
+.txf-party.buy .txf-r > span { background: #EFF6FF; color: #1e3a8a; }
+.txf-r input {
+  width: 100%; box-sizing: border-box; min-width: 0; padding: 6px 6px; border: 0; background: #fff;
+  font-family: inherit; font-size: 12px; font-weight: 700; color: #0f172a;
+}
+.txf-r input + input { border-left: 1px solid #e2e8f0; }
+.txf-r .txf-both { display: flex; min-width: 0; }
+.txf-cp {
+  align-self: stretch; border: 0; border-left: 1px solid #cbd5e1; background: #f8fafc;
+  color: #334155; font-family: inherit; font-size: 9px; font-weight: 900; cursor: pointer;
+}
+.txf-mid { display: flex; flex-direction: column; border: 1.6px solid #475569; border-radius: 3px; overflow: hidden; }
+.txf-mrow { display: grid; }
+.txf-mrow.tg { grid-template-columns: 1fr 1fr; }
+.txf-mrow.tg3 { grid-template-columns: 1fr 1fr 1.1fr; }
+.txf-mrow.tv { grid-template-columns: 1fr 1fr; }
+.txf-mrow.tv3 { grid-template-columns: 1fr 1fr 1.1fr; }
+.txf-mrow > span {
+  padding: 4px 2px; text-align: center; background: #DBEAFE; border-left: 1px solid #94a3b8;
+  font-size: 9px; font-weight: 900; color: #1e3a8a; letter-spacing: -.3px;
+}
+.txf-mrow > span:first-child { border-left: 0; }
+.txf-mrow > input, .txf-mrow > .txf-cell {
+  border: 0; border-left: 1px solid #cbd5e1; border-top: 1px solid #cbd5e1;
+  padding: 6px 4px; text-align: center; background: #fff;
+  font-family: inherit; font-size: 11.5px; font-weight: 800; color: #0f172a; min-width: 0; width: 100%; box-sizing: border-box;
+}
+.txf-mrow > input:first-child, .txf-mrow > .txf-cell:first-child { border-left: 0; }
+.txf-mrow.tv input, .txf-mrow.tv3 input { border-top: 1px solid #cbd5e1; }
+.txf-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.txf-tbl th, .txf-tbl td {
+  border: 1px solid #94a3b8; padding: 1px; text-align: center; font-size: 8.5px; font-weight: 900;
+  color: #1e3a8a; letter-spacing: -.4px; background: #DBEAFE; line-height: 1.15;
+}
+.txf-tbl td { background: #fff; padding: 0; }
+.txf-tbl input {
+  width: 100%; box-sizing: border-box; padding: 6px 1px; border: 0; background: transparent;
+  font-family: inherit; font-size: 11px; font-weight: 800; color: #0f172a; text-align: center;
+}
+.txf-tbl .c1 { width: 32px; } .txf-tbl .c3 { width: 20px; } .txf-tbl .c4 { width: 36px; }
+.txf-tbl .c5 { width: 40px; } .txf-tbl .c6 { width: 32px; } .txf-tbl .c7 { width: 26px; }
+.txf-bottom { display: flex; border: 1.6px solid #475569; border-radius: 3px; overflow: hidden; }
+.txf-total { flex: 0 0 44%; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 6px 8px; background: #EFF6FF; border-right: 1px solid #94a3b8; }
+.txf-total span { font-size: 9px; font-weight: 900; color: #1e3a8a; }
+.txf-total b { font-size: 15px; font-weight: 900; color: #0f172a; letter-spacing: -.5px; }
+.txf-pays { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; }
+.txf-pay { display: flex; flex-direction: column; border-left: 1px solid #cbd5e1; border-top: 1px solid #cbd5e1; }
+.txf-pay:nth-child(-n+2) { border-top: 0; }
+.txf-pay span { padding: 2px 2px; background: #DBEAFE; font-size: 8.5px; font-weight: 900; color: #1e3a8a; text-align: center; }
+.txf-pay input { border: 0; padding: 4px 2px; text-align: center; font-family: inherit; font-size: 11px; font-weight: 800; color: #0f172a; min-width: 0; width: 100%; box-sizing: border-box; }
+.txf-memo { display: flex; border: 1.6px solid #475569; border-radius: 3px; overflow: hidden; }
+.txf-memo .txf-vhdr { background: #475569; flex: 0 0 26px; letter-spacing: 6px; }
+.txf-memo textarea {
+  flex: 1 1 auto; min-height: 54px; border: 0; padding: 6px 8px; resize: vertical;
+  font-family: inherit; font-size: 11px; font-weight: 700; color: #0f172a; line-height: 1.45;
+}
+.txf-sign { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 9px; font-weight: 900; color: #334155; }
+.txf-sign input { flex: 1 1 40%; min-width: 0; padding: 5px 6px; border: 1px solid #cbd5e1; border-radius: 5px; font-family: inherit; font-size: 11px; font-weight: 700; }
+.txf-claim-btns { display: flex; gap: 4px; width: 100%; }
+.txf-claim-btns button {
+  flex: 1 1 0; padding: 7px 4px; border: 1.4px solid #cbd5e1; border-radius: 7px; background: #fff;
+  color: #334155; font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer;
+}
+.txf-claim-btns button.on { border-color: #1d4ed8; background-image: linear-gradient(#EFF6FF, #DBEAFE); color: #1d4ed8; }
+
+/* ══ ⑨ 상담방 머리 — [?] 배지가 [⛶] 확장 단추를 반쯤 가리던 것 ══════════════ */
+#rk-vs .vs-hero-q, #rk-vs .vs-q {
+  right: 44px !important;
+  top: -4px !important;
+}
+body.vs-split-on #rk-vs .vs-hero-q, body.vs-split-on #rk-vs .vs-q { right: 6px !important; top: -14px !important; }
+/* 1 말하기 · 2 듣기 · 3 확인 — 글씨가 아니라 누를 수 있는 단추임을 보이게 */
+#rk-vs .vt-steps i {
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  border: 1px solid transparent; border-radius: 999px;
+}
+#rk-vs .vt-steps i:active { transform: scale(.96); }
+#rk-vs .vt-steps i.on { border-color: #93c5fd; }
+
+/* ══ ⑩ 손글씨·문서 사진 자동입력 창 ══════════════════════════════════════ */
+.rkscan-btns { display: flex; gap: 6px; margin: 8px 0 6px; }
+.rkscan-prev { margin: 6px 0; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #f8fafc; }
+.rkscan-prev img { width: 100%; max-height: 220px; object-fit: contain; display: block; }
+.rkscan-state { margin: 6px 0; font-size: 11px; font-weight: 800; color: #0369a1; line-height: 1.5; word-break: keep-all; }
+.rkscan-tx {
+  width: 100%; box-sizing: border-box; min-height: 150px; padding: 10px 11px;
+  border: 1.5px solid #93c5fd; border-radius: 10px; background: #fff;
+  font-family: inherit; font-size: 13px; font-weight: 700; color: #0f172a; line-height: 1.6; resize: vertical;
+}
+.rkscan-row { display: flex; gap: 6px; margin-top: 8px; }
+.rkscan-row.wrap { flex-wrap: wrap; }
+.rkscan-row.wrap .rkd-btn { flex: 1 1 44%; }
+.rkscan-fill { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #e2e8f0; }
+.rkscan-fill-ttl { font-size: 11px; font-weight: 900; color: #334155; margin-bottom: 2px; }
+#rkd-scan .rkd-body { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* ══ ⑧ 메뉴 [▷ 바로 실행] — 레키 입장 연출 ═════════════════════════════════ */
+#rk-intro {
+  position: fixed; inset: 0; z-index: 2200; pointer-events: none;
+  display: block; overflow: hidden;
+}
+#rk-intro .rki-lekki {
+  position: absolute; left: 50%; top: 46%;
+  width: 168px; height: auto; max-width: 46vw;
+  transform: translate(-50%, -50%) scale(.2);
+  filter: drop-shadow(0 14px 26px rgba(2, 40, 70, .3));
+  will-change: transform, opacity;
+}
+#rk-intro .rki-say {
+  position: absolute; left: 50%; top: 46%;
+  transform: translate(-50%, 48px) scale(.9);
+  padding: 5px 13px; border-radius: 999px;
+  background: rgba(255, 255, 255, .96); color: #0b3a53;
+  font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -.3px;
+  box-shadow: 0 6px 16px rgba(2, 40, 70, .2);
+  opacity: 0;
+}
+#rk-intro .rki-burst {
+  position: absolute; left: 50%; top: 46%; width: 10px; height: 10px;
+  border-radius: 50%; transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(56, 189, 248, .55) 0%, rgba(56, 189, 248, 0) 70%);
+  opacity: 0;
+}
+#rk-intro.out .rki-burst { display: none; }
+/* 안착한 [레키] 단추가 톡 튀어 오른다 */
+@keyframes rkFabLand {
+  0% { transform: scale(.55); }
+  55% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+.rk-all-mic.rk-landed { animation: rkFabLand .42s cubic-bezier(.2, 1.3, .4, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  #rk-intro { display: none !important; }
+}
+
+/* ══ ⑪ 4채널 카메라 칸 — 아래 [찍기·판독·앞·뒤] 줄이 잘리지 않게 ══════════ */
+.vs-tv[data-app="cam"] .vt-pad { overflow: hidden; padding-bottom: 6px; }
+.vs-tv[data-app="cam"] .vt-cam-prevbar { flex: 0 0 auto; }
+.vs-tv[data-app="cam"] video, .vs-tv[data-app="cam"] canvas { min-height: 0; }
+.vs-tv.narrow[data-app="cam"] .vt-cam-tip { display: none; }
+/* 전체화면일 때 오른쪽 아래 작은 창(pip)이 하단 단추·안내를 덮지 않게 */
+#rk-vs[data-rkfull="1"] .vs-tv:not(.rk-pip) .vt-pad { padding-bottom: 108px; }
+#rk-vs[data-rkfull="1"] .vs-tv:not(.rk-pip) .vt-cam-prevbar { margin-bottom: 6px; }
