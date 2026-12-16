@@ -208,6 +208,17 @@
       + '.rkyo-cm-in button.mic.on{background:#0ea5e9;color:#04121f;border-color:#7dd3fc}'
       + '.rkyo-cm-in button.send{background:linear-gradient(180deg,#38bdf8,#0369a1);color:#fff;padding:9px 12px}'
       + '.rkyo-cm-in button.send span{font-size:11px;font-weight:900}'
+      /* v622e — 듣는 중 표시(버튼 빨간 파동 + “듣고 있어요…” 줄) */
+      + '.rkyo-cm-in button.mic.rec{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fecaca;color:#fff;animation:rkyoRec 1.1s ease-in-out infinite}'
+      + '@keyframes rkyoRec{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}50%{box-shadow:0 0 0 7px rgba(239,68,68,0)}}'
+      + '.rkyo-cm-st{display:flex;align-items:center;gap:5px;margin:0 0 6px;font-size:10.5px;font-weight:900;color:#fca5a5}'
+      + '.rkyo-cm-st i{width:6px;height:6px;border-radius:50%;background:#ef4444;animation:rkyoBlink .9s ease-in-out infinite}'
+      + '@keyframes rkyoBlink{0%,100%{opacity:1}55%{opacity:.25}}'
+      + '.rkyo-cm-st[hidden]{display:none!important}'
+      + '.rkyo-mic-inline{display:inline-flex;align-items:center;gap:4px;margin-top:5px;font-family:inherit;font-size:11px;font-weight:900;'
+      + 'color:#bae6fd;background:#173a5e;border:1px solid #2b5a86;border-radius:999px;padding:6px 11px;cursor:pointer}'
+      + '.rkyo-mic-inline svg{width:13px;height:13px}'
+      + '.rkyo-mic-inline.rec{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fecaca;color:#fff;animation:rkyoRec 1.1s ease-in-out infinite}'
       /* v622d — 키보드가 올라오면 글쓰는 칸에게 화면을 내준다(영상·검색·탭은 잠시 접고)
          입력줄은 목록 위에 붙어 있어 키보드에 가려지지 않는다. */
       + '#rkyo.rkyo-kb .rkyo-stage,#rkyo.rkyo-kb .rkyo-now,#rkyo.rkyo-kb .rkyo-search,#rkyo.rkyo-kb .rkyo-tabs{display:none}'
@@ -676,6 +687,7 @@
       + '<button type="button" class="mic' + (S.rec ? ' on' : '') + '" data-act="mic" id="rkyo-mic" aria-label="음성 댓글">' + SVG.mic + '</button>'
       + '<button type="button" class="send" data-act="send" aria-label="댓글 등록">' + SVG.send + '<span>등록</span></button>'
       + '</div>'
+      + '<div class="rkyo-cm-st" id="rkyo-cm-st" hidden><i></i><span>듣고 있어요… 말씀하세요</span></div>'
       + '<div class="rkyo-cm-list" id="rkyo-cm-list">' + cmHtml(S.cm) + '</div>'
       + '<div class="rkyo-sec">' + SVG.film + '채널 업로드 영상<b>' + S.official.length + '</b></div>'
       + '<div class="rkyo-list">' + S.official.map(function (it, ix) {
@@ -1037,34 +1049,112 @@
   }
 
   /* ── 음성 댓글 ──────────────────────────────────────────────────────── */
-  function micComment() {
+  /* ── 마이크 공통 — 대문 레키 음성(실시간 STT)이 마이크를 잡고 있으면 먼저 놓게 한다 ── */
+  function releaseVoice() {
+    var did = false;
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e0) {}
+    try {
+      var vs = document.getElementById('rk-vs');
+      var busy = !!(window.rkRtActive || window.rkHfOn || (vs && !vs.hidden));
+      if (busy && typeof window.rkVsEnd === 'function') { window.rkVsEnd(); did = true; }
+    } catch (e1) {}
+    return did;
+  }
+  function srErrorText(code) {
+    var c = String(code || '');
+    if (c === 'not-allowed' || c === 'service-not-allowed') return '마이크 권한이 꺼져 있습니다 — 주소창 옆 자물쇠에서 마이크를 허용해 주세요.';
+    if (c === 'audio-capture') return '마이크를 찾지 못했습니다 — 다른 앱이 쓰고 있지 않은지 확인해 주세요.';
+    if (c === 'no-speech') return '소리가 들리지 않았습니다 — 다시 눌러 말씀해 주세요.';
+    if (c === 'network') return '음성 인식 서버에 연결하지 못했습니다 — 잠시 뒤 다시 눌러 주세요.';
+    if (c === 'aborted') return '';
+    return '음성을 듣지 못했습니다 — 다시 눌러 주세요.';
+  }
+  /* 음성 인식 시작 — handlers: start/result/error/end/unsupported */
+  function startSR(handlers) {
+    handlers = handlers || {};
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { toast('이 브라우저는 음성 입력을 지원하지 않습니다 — 글로 적어 주세요.'); return false; }
-    if (S.rec) { try { S.rec.stop(); } catch (e0) {} return true; }
+    if (!SR) { if (handlers.unsupported) handlers.unsupported(); return null; }
+    var freed = releaseVoice();          /* 레키 음성·낭독이 마이크/소리를 잡고 있으면 먼저 정리 */
+    if (freed) toast('레키 음성 대화를 잠시 멈추고 마이크를 열었습니다.');
     var r = new SR();
     r.lang = 'ko-KR';
     r.interimResults = true;
     r.continuous = false;
     r.maxAlternatives = 1;
-    var inp = $('rkyo-cm-in-t');
-    var got = '';
+    var got = '', done = false, killT = 0;
+    function finish(t) {
+      if (done) return;
+      done = true;
+      if (killT) clearTimeout(killT);
+      if (handlers.end) handlers.end(String(t == null ? got : t).trim());
+    }
+    /* 음성 서비스가 응답하지 않으면 버튼이 「듣고 있어요」에멈춰 있지 않게 12초 뒤 스스로 정리 */
+    killT = setTimeout(function () {
+      try { r.stop(); } catch (e0) {}
+      setTimeout(function () { finish(got); }, 700);
+    }, 12000);
+    r.onstart = function () { if (handlers.start) handlers.start(); };
     r.onresult = function (ev) {
       var txt = '';
-      for (var i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+      try {
+        for (var i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+      } catch (e) { txt = got; }
       got = txt;
-      if (inp) inp.value = String(txt).trim();
+      if (handlers.result) handlers.result(String(txt || '').trim());
     };
-    r.onerror = function () { toast('음성을 듣지 못했습니다 — 다시 눌러 주세요.'); };
-    r.onend = function () {
-      S.rec = null;
-      var mb = $('rkyo-mic'); if (mb) mb.classList.remove('on');
-      if (got && inp) inp.focus();
+    r.onerror = function (ev) {
+      if (handlers.error) handlers.error(String((ev && ev.error) || ''));
+      setTimeout(function () { finish(got); }, 220);
     };
-    try { r.start(); } catch (e) { toast('음성 입력을 시작하지 못했습니다.'); return false; }
+    r.onend = function () { finish(got); };
+    try { r.start(); } catch (e) { if (handlers.error) handlers.error('start_failed'); return null; }
+    return r;
+  }
+  function paintRec(on) {
+    var mb = $('rkyo-mic');
+    if (mb) { mb.classList.toggle('rec', !!on); mb.classList.toggle('on', !!on); mb.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    var st = $('rkyo-cm-st');
+    if (st) st.hidden = !on;
+    var inp = $('rkyo-cm-in-t');
+    if (inp) inp.setAttribute('placeholder', on ? '듣고 있어요… 말씀하세요' : '한 줄 댓글 입력… (로그인 없이)');
+  }
+
+  function micComment() {
+    if (S.rec) { try { S.rec.stop(); } catch (e0) {} return true; }
+    var inp = $('rkyo-cm-in-t');
+    var r = startSR({
+      unsupported: function () {
+        toast('이 브라우저는 음성 입력을 지원하지 않습니다 — 글로 적어 주세요.');
+        if (inp) inp.focus();
+      },
+      start: function () { paintRec(1); },
+      result: function (t) { if (inp) inp.value = t; },
+      error: function (code) {
+        S.rec = null;
+        paintRec(0);
+        var msg = srErrorText(code);
+        if (msg) toast(msg);
+      },
+      end: function (t) {
+        S.rec = null;
+        paintRec(0);
+        if (t) {
+          if (inp) { inp.value = t; try { inp.focus(); } catch (e) {} }
+          toast('말한 내용을 적었습니다 — [등록]을 눌러 주세요.');
+        } else {
+          toast('못 들었습니다 — [음성]을 다시 눌러 주세요.');
+        }
+      }
+    });
+    if (!r) return false;
     S.rec = r;
-    var mb2 = $('rkyo-mic'); if (mb2) mb2.classList.add('on');
-    toast('말씀하세요 — 댓글로 적어 드립니다.');
+    paintRec(1);
+    try { scrollCmIntoView(); } catch (e) {}
     return true;
+  }
+  function scrollCmIntoView() {
+    var row = document.querySelector('#rkyo-body .rkyo-cm-in');
+    if (row) focusInView(row);
   }
 
   /* ── 열기 / 닫기 ────────────────────────────────────────────────────── */
@@ -1150,6 +1240,51 @@
   }
 
   /* ── 음성·메뉴에서 들어오는 손잡이 ──────────────────────────────────── */
+  /* ── 사고제보 화면의 「사고 내용」에도 말로 적기 — 같은 마이크 손잡이 ─────
+     사장님 제보: 유튜브에서 음성 제보할 때 마이크가 안 열리던 문제 — 제보 창도 같은 길로 잡는다. */
+  function injectMemoMic() {
+    var memo = document.getElementById('rkr-memo');
+    if (!memo || document.getElementById('rkr-mic')) return;
+    css();
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'rkr-mic';
+    b.className = 'rkyo-mic-inline';
+    b.setAttribute('aria-label', '사고 내용을 말로 적기 — 음성 인식');
+    b.innerHTML = SVG.mic + '<span>말로 제보</span>';
+    if (memo.parentNode) memo.parentNode.insertBefore(b, memo.nextSibling);
+    b.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      if (b.__rec) { try { b.__rec.stop(); } catch (e0) {} return; }
+      var r = startSR({
+        unsupported: function () { toast('이 브라우저는 음성 입력을 지원하지 않습니다 — 글로 적어 주세요.'); },
+        start: function () { b.classList.add('rec'); var s = b.querySelector('span'); if (s) s.textContent = '듣고 있어요…'; },
+        result: function (t) { if (t) memo.value = t; },
+        error: function (code) { var m = srErrorText(code); if (m) toast(m); },
+        end: function (t) {
+          b.classList.remove('rec'); b.__rec = null;
+          var s = b.querySelector('span'); if (s) s.textContent = '말로 제보';
+          if (t) {
+            memo.value = (memo.value ? memo.value + ' ' : '') + t;
+            toast('말한 내용을 사고 내용에 적었습니다 — 확인하고 [제보 올리기]를 눌러 주세요.');
+          } else {
+            toast('못 들었습니다 — [말로 제보]를 다시 눌러 주세요.');
+          }
+        }
+      });
+      if (r) b.__rec = r;
+    });
+  }
+  (function wrapReportOpen() {
+    var prev = window.rkReportOpen;
+    window.rkReportOpen = function () {
+      var ok = false;
+      try { ok = prev ? prev.apply(null, arguments) : false; } catch (e) { ok = false; }
+      try { injectMemoMic(); } catch (e2) {}
+      return ok;
+    };
+  })();
+
   window.rkYtOpen = open;
   window.rkYtClose = close;
   window.rkYtIsOpen = function () { return !!S.open; };
