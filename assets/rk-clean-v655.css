@@ -455,3 +455,39 @@ body.vs-split-on #rk-vs .vs-hero-q, body.vs-split-on #rk-vs .vs-q { right: 6px !
 /* 전체화면일 때 오른쪽 아래 작은 창(pip)이 하단 단추·안내를 덮지 않게 */
 #rk-vs[data-rkfull="1"] .vs-tv:not(.rk-pip) .vt-pad { padding-bottom: 108px; }
 #rk-vs[data-rkfull="1"] .vs-tv:not(.rk-pip) .vt-cam-prevbar { margin-bottom: 6px; }
+
+/* ══ ⑫ 웹 실행 1차 권한 안내 창 (마이크·카메라·위치) ═════════════════════ */
+#rk-perm {
+  position: fixed; inset: 0; z-index: 2600; display: flex; align-items: center; justify-content: center;
+  padding: 18px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+  background: rgba(15, 23, 42, .55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+.rkp-card {
+  width: 100%; max-width: 420px; padding: 16px 15px 13px; border-radius: 18px; background: #fff;
+  box-shadow: 0 18px 44px rgba(2, 24, 46, .34);
+}
+.rkp-ttl { display: block; font-size: 15.5px; font-weight: 900; color: #0b3a53; letter-spacing: -.4px; }
+.rkp-sub { margin: 5px 0 10px; font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.55; word-break: keep-all; }
+.rkp-row { display: flex; align-items: center; gap: 9px; padding: 8px 9px; border: 1.4px solid #e2e8f0; border-radius: 11px; margin-bottom: 6px; }
+.rkp-ico { flex: 0 0 auto; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: #EFF6FF; color: #0369a1; }
+.rkp-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rkp-tx b { font-size: 12.5px; font-weight: 900; color: #0f172a; }
+.rkp-tx i { font-style: normal; font-size: 10px; font-weight: 700; color: #64748b; }
+.rkp-st { flex: 0 0 auto; padding: 3px 8px; border-radius: 999px; font-size: 9.5px; font-weight: 900; }
+.rkp-st.ok { background: #dcfce7; color: #15803d; }
+.rkp-st.no { background: #fee2e2; color: #b91c1c; }
+.rkp-st.wait { background: #fef3c7; color: #92400e; }
+.rkp-go {
+  width: 100%; margin-top: 6px; padding: 13px 10px; border: 0; border-radius: 12px;
+  background-image: linear-gradient(135deg, #0ea5e9, #0369a1); color: #fff;
+  font-family: inherit; font-size: 14px; font-weight: 900; letter-spacing: -.3px; cursor: pointer;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, .3);
+}
+.rkp-deny { margin-top: 8px; padding: 9px 10px; border-radius: 10px; background: #fff7ed; border: 1px dashed #fdba74; }
+.rkp-deny b { display: block; font-size: 11px; font-weight: 900; color: #9a3412; margin-bottom: 3px; }
+.rkp-deny span { display: block; font-size: 10.5px; font-weight: 700; color: #7c2d12; line-height: 1.5; }
+.rkp-later {
+  width: 100%; margin-top: 7px; padding: 10px; border: 0; background: transparent;
+  color: #64748b; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+}
