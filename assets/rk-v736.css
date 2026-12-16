@@ -1,0 +1,233 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v736 (사장님 2026-12-17 06:01·06:03·06:04 실기기 캡처) — 대문·상담방 겹침 정리
+
+   ① 「아래 통화면」 안에 들어간 레키 1:1 상담방(#rk-vs)이 위아래로 겹치던 것
+      → 칸 안에서는 머리줄 · 마이크/파형 · 볼륨 · 통화 상자(말풍선·입력)가
+        «한 줄로 차례대로» 놓이게 한다(부품 position:static, flex, min-height:0,
+        넘치는 것은 그 부품 안에서만 스크롤).
+   ② 맨 아래 입력창(글로 적어도 됩니다)을 덮던 회색 손잡이(아래 통화면 아래 경계)
+      → 칸 아래에 «손잡이 여백(14px)»을 따로 두어 입력창과 1px도 겹치지 않게 한다
+        (여백은 rk-mv-v723.js geom() 이 만든다 · 여기서는 손잡이 모양만 다듬는다).
+   ③ 경광등 불빛이 네모로 잘려 보이던 것
+      → .rkl-lamp / .rkl-lit 의 그라데이션이 요소 사각 경계 «밖»에서 사라져
+        경계가 직선으로 잘렸다. 요소 안에서 0으로 잦아드는 mask 를 씌운다.
+   ④ 4채널 오른쪽 대화창 글씨가 오른쪽에서 잘리던 것
+      → 말풍선·입력칸에 min-width:0 / overflow-wrap 을 주어 칸 폭 안에서 줄바꿈.
+   ⑤ 대문 1번 모니터 고무줄 손잡이(#rmm-rz)가 폰에서 잘 안 잡히던 것
+      → 손잡이 높이 15 → 26px, 좌우 여백 확보, touch-action:none 유지.
+   ⑥ 밤(야간) 모드 글씨·단추가 흐리던 것 → 또렷한 색으로.
+   이모지 금지 — 그림문자 없이 색·모양만 쓴다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ③ 경광등 빛 — 사각으로 잘리지 않게 (낮·밤 공통) ──────────────────── */
+.rkl-lamp,
+.rkl-lit,
+.vs-hero-lamp,
+.vs-hero-lit,
+.vs-hero-beam {
+  border-radius: 50% !important;
+  -webkit-mask-image: radial-gradient(ellipse 58% 82% at 50% 52%, #000 0%, #000 30%, rgba(0, 0, 0, .35) 62%, rgba(0, 0, 0, 0) 100%) !important;
+  mask-image: radial-gradient(ellipse 58% 82% at 50% 52%, #000 0%, #000 30%, rgba(0, 0, 0, .35) 62%, rgba(0, 0, 0, 0) 100%) !important;
+}
+/* 경광등은 요소 폭이 좁아 세로로 길게 잘렸다 — 빛이 설 자리를 조금 넓히고, 남는 직선 경계는 흐림으로 풀어 버린다 */
+.rkl-lamp { left: 32% !important; top: -6% !important; width: 40% !important; height: 24% !important; }
+.rkl-lamp.red { left: 29% !important; top: -8% !important; width: 46% !important; height: 28% !important; }
+/* 전조등 빛도 같은 이유로 사각 경계가 보였다 */
+.rkl-lit { top: 44% !important; height: 26% !important; }
+/* 눈·서리 덮개 같은 흰 오버레이는 가장자리가 0으로 잦아들게 */
+#rk-vs .vs-cab-cap,
+#rk-vs .vs-bonnet-cap,
+#rk-vs .vs-body-wet {
+  -webkit-mask-image: radial-gradient(ellipse 72% 100% at 50% 50%, #000 0%, #000 50%, rgba(0, 0, 0, 0) 100%) !important;
+  mask-image: radial-gradient(ellipse 72% 100% at 50% 50%, #000 0%, #000 50%, rgba(0, 0, 0, 0) 100%) !important;
+  border-radius: 50% !important;
+}
+#rk-vs .rk-tone {
+  border-radius: 40% 40% 34% 34% !important;
+  -webkit-mask-image: radial-gradient(closest-side, #000 0%, #000 60%, rgba(0, 0, 0, 0) 100%) !important;
+  mask-image: radial-gradient(closest-side, #000 0%, #000 60%, rgba(0, 0, 0, 0) 100%) !important;
+}
+
+/* ── ④ 오른쪽 대화창 글씨 잘림 ─────────────────────────────────────────── */
+#rk-vs .vs-talk,
+#rk-vs .vt-body,
+#rk-vs .vt-head,
+#rk-vs .vt-steps,
+#rk-vs .vt-inp,
+#rk-vs .vt-acts2 { min-width: 0 !important; box-sizing: border-box !important; }
+#rk-vs .vt-bub { max-width: 100% !important; box-sizing: border-box !important; }
+#rk-vs .vt-tx,
+#rk-vs .vt-who,
+#rk-vs .vt-inp input {
+  min-width: 0 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+#rk-vs .vt-head b { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+#rk-vs .vt-inp input { flex: 1 1 auto !important; width: auto !important; text-overflow: ellipsis; }
+#rk-vs .vs-tv-hd .vs-tv-ttl { min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+
+/* ── ⑤ 대문 1번 모니터 고무줄 손잡이 — 폰에서도 잡히게 ──────────────────── */
+#rk-tv611 .rmm-rz {
+  height: 26px !important;
+  touch-action: none !important;
+  padding: 0 18px !important;
+  box-sizing: border-box !important;
+}
+#rk-tv611 .rmm-rz-grip { width: 64px !important; height: 6px !important; background: rgba(125, 211, 252, .82) !important; }
+#rk-tv611.rmm-rz-on .rmm-rz-grip { width: 96px !important; }
+#rk-tv611 .rmm-rz { border-radius: 0 0 14px 14px; }
+body.rmm-rz-drag { overscroll-behavior: contain; }
+
+/* ── ① 아래 통화면 안의 상담방 — 위아래로 겹치지 않는 한 줄 흐름 ───────── */
+#rk-vs.rkmv-host {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  min-height: 0 !important;
+  background-color: #ffffff !important;
+}
+#rk-vs.rkmv-host > .vs-sky { inset: 0 !important; border-radius: 12px !important; }
+
+#rk-vs.rkmv-host > .vs-head {
+  flex: 0 0 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 6px !important;
+  gap: 4px !important;
+  box-sizing: border-box !important;
+}
+#rk-vs.rkmv-host > .vs-head .vs-hbtn { width: 30px !important; height: 30px !important; min-width: 30px !important; }
+#rk-vs.rkmv-host > .vs-head .vs-meet { padding: 0 8px !important; }
+#rk-vs.rkmv-host > .vs-head #vs-meet-tx { display: none !important; }
+#rk-vs.rkmv-host > .vs-head .vs-wx-chip { max-width: 152px !important; }
+#rk-vs.rkmv-host > .vs-head .vs-wx-tx { max-width: 96px !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+#rk-vs.rkmv-host > .vs-head .vs-wx-caret { display: none !important; }
+
+#rk-vs.rkmv-host > #vs-pages { display: none !important; }
+
+/* 위 칸(.gt-top) 아래 16px 는 «경계 손잡이» 자리 — 마이크/파형 줄을 덮지 않는다 */
+#rk-gate.rkmv-on .gt-body > .gt-top { padding-bottom: 16px !important; box-sizing: border-box !important; }
+
+/* 본문(#vs-wall) — 마이크/파형 · 통화 상자가 «차례대로» 쌓인다 */
+#rk-vs.rkmv-host > #vs-wall {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+  position: relative !important;
+  height: auto !important;
+  max-height: none !important;
+}
+/* 레키 무대·채널 판은 칸 안에서 감춘다 — 레키 3D는 바로 위 대문 화면에 그대로 있고,
+   다른 채널은 대문 카드로 직접 연다(칸 안에 작은 창을 또 쌓으면 겹침만 생긴다) */
+#rk-vs.rkmv-host > #vs-wall > .vs-tv { display: none !important; }
+#rk-vs.rkmv-host > #vs-wall > #vs-tv-main { display: none !important; }
+
+#rk-vs.rkmv-host > #vs-wall > .vs-dock {
+  order: 1 !important;
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 2px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 8px 2px !important;
+  box-sizing: border-box !important;
+}
+#rk-vs.rkmv-host > #vs-wall > .vs-dock > .vs-eq {
+  flex: 0 0 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  overflow: visible !important;
+  margin-top: 12px !important;
+}
+#rk-vs.rkmv-host > #vs-wall > .vs-dock > .vs-eq .vs-tip {
+  position: absolute !important; top: -12px !important; left: 0 !important; right: 0 !important;
+  height: 12px !important; font-size: 10px !important; line-height: 12px !important;
+  color: #0c7ab8 !important;
+}
+#rk-vs[data-part="night"].rkmv-host > #vs-wall > .vs-dock > .vs-eq .vs-tip { color: #bfdbfe !important; }
+#rk-vs.rkmv-host > #vs-wall > .vs-dock > .vs-eq #vs-bars { height: 16px !important; top: auto !important; bottom: 0 !important; }
+#rk-vs.rkmv-host > #vs-wall > .vs-dock > .rk-vol-row {
+  flex: 0 0 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 8px !important;
+}
+#rk-vs.rkmv-host > #vs-wall > .vs-dock > .rk-vol-row .rk-vol-ticks { display: none !important; }
+#rk-vs.rkmv-host > #vs-wall > .vs-dock > .vs-status {
+  flex: 0 0 18px !important;
+  height: 18px !important;
+  min-height: 18px !important;
+  font-size: 11px !important;
+  line-height: 18px !important;
+}
+
+#rk-vs.rkmv-host > #vs-wall > .vs-talk {
+  order: 2 !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-radius: 10px 10px 0 0 !important;
+  margin: 2px 0 0 !important;
+}
+#rk-vs.rkmv-host .vs-talk > .vt-head { flex: 0 0 26px !important; height: 26px !important; min-height: 26px !important; }
+#rk-vs.rkmv-host .vs-talk > .vt-body { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; }
+#rk-vs.rkmv-host .vs-talk > .vt-wave { flex: 0 0 18px !important; height: 18px !important; min-height: 18px !important; }
+#rk-vs.rkmv-host .vs-talk > .vt-steps { flex: 0 0 24px !important; height: 24px !important; min-height: 24px !important; }
+#rk-vs.rkmv-host .vs-talk > .vt-acts2 { flex: 0 0 auto !important; }
+#rk-vs.rkmv-host .vs-talk > .vt-inp {
+  flex: 0 0 auto !important;
+  padding: 4px 4px 6px !important;
+  box-sizing: border-box !important;
+}
+
+/* 시그니처 3단추는 칸 안에서 감춘다 — 대문 아래 「4채널 · 홈 · 뒤로」가 같은 일을 한다 */
+#rk-vs.rkmv-host > #vs-wall > #rk-vs-nav { display: none !important; }
+/* 칸 안에서는 화면 전체용 떠 있는 단추를 두지 않는다 */
+#rk-vs.rkmv-host > #rk-cell-ret,
+#rk-vs.rkmv-host > #vs-tv-ret,
+#rk-vs.rkmv-host > #rk-stage-bar,
+#rk-vs.rkmv-host > .vs-tv-ret { display: none !important; }
+
+/* ── ② 맨 아래 경계 손잡이 — 입력창을 덮지 않게(칸 아래 여백에 산다) ──── */
+.rkmv-grip { touch-action: none; }
+.rkmv-grip > i { height: 5px !important; border-radius: 99px !important; }
+#rkmv-gB { z-index: 660 !important; }
+#rkmv-gB > i { background: rgba(37, 99, 235, .34) !important; box-shadow: 0 0 0 1px rgba(255, 255, 255, .55) !important; }
+#rkmv-gA > i { background: rgba(37, 99, 235, .34) !important; }
+
+/* ── ⑥ 밤(야간) 모드 — 흐린 글씨·단추를 또렷하게 ───────────────────────── */
+#rk-vs[data-part="night"].rkmv-host { background-color: #0b1728 !important; }
+#rk-vs[data-part="night"].rkmv-host > .vs-head { background: rgba(9, 20, 35, .92) !important; }
+#rk-vs[data-part="night"] .vs-status { color: #dbeafe !important; }
+#rk-vs[data-part="night"] .vs-dock .vs-eq .vs-tip { color: #bfdbfe !important; }
+#rk-vs[data-part="night"] .vt-head { background: rgba(12, 27, 47, .92) !important; color: #e0f2fe !important; }
+#rk-vs[data-part="night"] .vt-head b { color: #f1f9ff !important; }
+#rk-vs[data-part="night"] .vt-bub { background: rgba(19, 38, 64, .92) !important; border-color: rgba(125, 211, 252, .30) !important; }
+#rk-vs[data-part="night"] .vt-bub .vt-who { color: #7dd3fc !important; }
+#rk-vs[data-part="night"] .vt-bub .vt-tx { color: #f1f9ff !important; }
+#rk-vs[data-part="night"] .vt-steps i { background: rgba(20, 40, 66, .9) !important; color: #cfe8ff !important; border-color: rgba(125, 211, 252, .3) !important; }
+#rk-vs[data-part="night"] .vt-inp input { background: rgba(17, 34, 56, .96) !important; color: #f1f9ff !important; border-color: rgba(125, 211, 252, .35) !important; }
+#rk-vs[data-part="night"] .vt-inp input::placeholder { color: #a9c6e0 !important; }
+#rk-vs[data-part="night"] .rk-vol-row { background: rgba(15, 32, 54, .92) !important; }
+#rk-vs[data-part="night"] .rk-vol-row .rk-vol-pctv { color: #e0f2fe !important; }
+#rk-vs[data-part="night"] #rk-vs-nav { background-image: linear-gradient(180deg, rgba(10, 22, 38, .1), rgba(8, 17, 28, .92)) !important; }
+#rk-vs[data-part="night"] #rk-vs-nav .nvn { color: #e6f3ff !important; }
+#rk-vs[data-part="night"] #rk-vs-nav .nvn .nvn-lb { color: #e6f3ff !important; }

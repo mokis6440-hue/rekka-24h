@@ -35,6 +35,8 @@
   var HDB = 27;              /* 아래 통화면 머리줄 높이(px) */
   var HDT = 23;              /* 위 오른쪽 칸 머리줄 높이(px) */
   var GAP = 4;               /* 통화면 테두리와 화면 사이 여백 */
+  var GUT = 14;              /* v736 — 칸 맨 아래 «경계 손잡이 여백»(입력창을 덮지 않게) */
+  var TOPPAD = 12;           /* v736 — 위 화면 아래에 두는 «경계 손잡이 여백» */
 
   /* 단계 이름 — 0/1=기본 격자, 2=상하 2분할, 3=위 2분할 + 아래 통화면 */
   var STEP = { grid: 0, top: 1, 'bottom-full': 2, 'top-2split': 3 };
@@ -287,7 +289,9 @@
     if (cell === 'bot') {
       var b = $('rkmv-bot'); if (!b || b.hidden) return null;
       var r = rectOf(b); if (!r || r.height < 40) return null;
-      return { top: r.top + HDB, left: r.left + GAP, w: r.width - GAP * 2, h: r.height - HDB - GAP };
+      /* v736 — 칸 맨 아래 GUT 만큼은 «경계 손잡이» 자리로 비워 둔다.
+         그래야 화면 안 맨 아래 입력창(글로 적어도 됩니다)을 손잡이가 덮지 않는다. */
+      return { top: r.top + HDB, left: r.left + GAP, w: r.width - GAP * 2, h: r.height - HDB - GAP - GUT };
     }
     var t = $('rkmv-t2'); if (!t || t.hidden) return null;
     var q = rectOf(t); if (!q || q.height < 40) return null;
@@ -458,6 +462,13 @@
     else if (MV.fold) topH = -1;                      /* 내용 높이(auto) */
     else if (MV.hTop) topH = Math.max(96, Math.min(bh - 152, Math.round(MV.hTop)));
     else topH = Math.max(150, Math.min(bh - 190, Math.round(bh * GOLD)));
+    /* v736 — 위 칸 안의 레키·마이크·파형이 칸 밖으로 넘쳐 «아래 통화면 머리줄»에
+       가려지지 않도록, 위 칸이 실제로 담고 있는 내용 높이만큼은 반드시 확보한다. */
+    if (topH > 0) {
+      var need = topNeedH(top, bh);
+      if (need > topH) topH = need;
+      topH = Math.min(topH, Math.max(150, bh - 152));
+    }
 
     if (topH < 0) { top.style.height = ''; top.style.flex = '0 0 auto'; }
     else { top.style.height = Math.round(topH) + 'px'; top.style.flex = '0 0 auto'; }
@@ -467,6 +478,27 @@
     sync(false);
     syncHead();
     posGrips();
+  }
+
+  /* v736 — 위 칸(.gt-top)이 «넘치지 않고» 담아야 하는 높이를 잰다.
+     레키 무대(min-height) + 마이크/파형 줄(.gt-hello) + 간격 + 경계 손잡이 여백(TOPPAD).
+     현재 높이를 다시 재면 늘어난 만큼 또 늘어나는 되먹임이 생기므로,
+     무대의 min-height 처럼 «변하지 않는 값»만으로 계산한다. */
+  function topNeedH(top, bh) {
+    if (!top) return 0;
+    var stage = top.querySelector('.gt-stage');
+    var hello = top.querySelector('.gt-hello');
+    var cs = null, ts = null;
+    try { cs = stage ? getComputedStyle(stage) : null; ts = getComputedStyle(top); } catch (e0) { return 0; }
+    var minH = cs ? (parseFloat(cs.minHeight) || 0) : 0;
+    if (!(minH > 0)) minH = 200;
+    var gap = ts ? (parseFloat(ts.rowGap) || 0) : 6;
+    var hh = 0;
+    if (hello) { var q = rectOf(hello); if (q && q.height > 4) hh = q.height; }
+    if (!hh) return 0;
+    var need = Math.ceil(minH + hh + gap + TOPPAD);
+    var cap = Math.max(150, (bh || 700) - 152);
+    return Math.min(need, cap);
   }
 
   function syncHead() {
