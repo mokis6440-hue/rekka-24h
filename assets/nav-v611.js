@@ -65,7 +65,7 @@
     { sel: '#rkyo:not([hidden])', close: function () { try { if (window.rkYtClose) window.rkYtClose('back'); else hideSheet('rkyo', 'rk-yt-on'); } catch (e) { hideSheet('rkyo', 'rk-yt-on'); } } },
     { sel: '#rkr-sheet', close: closeReport },
     { sel: '#rkr-sos', close: closeSos },
-    { sel: '#rk-tv611:not([hidden])', close: closeTV, skipIf: function () { var t = $('rk-tv611'); return !!(t && t.hidden); } },
+    { sel: '#rk-tv611:not([hidden])', close: closeTV, skipIf: function () { var t = $('rk-tv611'); if (!t || t.hidden) return true; try { var st = window.rkTV611 && window.rkTV611.state ? window.rkTV611.state() : null; return !!(st && st.home && !st.big); } catch (e) { return false; } } },
     { sel: '#rkl-sheet', close: function () { hideSheet('rkl-sheet', 'rkl-open'); } },
     { sel: '#admin-sheet', close: closeAdmin },
     { sel: '#cctv-sheet', close: function () { hideSheet('cctv-sheet', 'cctv-open'); } },

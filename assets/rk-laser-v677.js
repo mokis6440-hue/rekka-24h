@@ -449,8 +449,8 @@
     if (wsw) {
       var nxt = rg[ix + 1], prv = rg[ix - 1];
       if (S.wide) wsw.textContent = '‹ 좌우 스와이프 · 화살표로 09~20까지 ›';
-      else if (nxt) wsw.textContent = '‹ 좌우 스와이프로 ' + pad2(nxt[0]) + '~' + pad2(nxt[1]) + ' ›';
-      else if (prv) wsw.textContent = '‹ 좌우 스와이프로 ' + pad2(prv[0]) + '~' + pad2(prv[1]) + ' ›';
+      else if (nxt) wsw.textContent = '‹ 좌우 스와이프 ' + pad2(nxt[0]) + '~' + pad2(nxt[1]) + ' ›';
+      else if (prv) wsw.textContent = '‹ 좌우 스와이프 ' + pad2(prv[0]) + '~' + pad2(prv[1]) + ' ›';
       else wsw.textContent = '';
     }
     var ht = $('rkl-htx');
@@ -753,6 +753,27 @@
     if (em && /24\s*시간/.test(em.textContent || '')) em.textContent = '24시긴급출동 · rekka24h.kr';
   }
 
+  /* v680 — 좌우 화살표를 카드 «글씨 띠»가 아니라 첫 줄 썸네일 띠 가운데에 둔다(폰·PC 공통) */
+  function placeArrows() {
+    if (!S.gate) return;
+    try {
+      var wall = S.gate.querySelector('.gt-wall');
+      var pages = $('gt-pages');
+      if (!wall || !pages) return;
+      var card = pages.querySelector('.gt-page:not([hidden]) .gt-ch');
+      if (!card) return;
+      var scr = card.querySelector('.gt-ch-scr');
+      var arws = wall.querySelectorAll('.gt-arw');
+      if (!scr || !arws.length) return;
+      var wr = wall.getBoundingClientRect(), sr = scr.getBoundingClientRect();
+      if (!sr.height) return;
+      var ah = arws[0].offsetHeight || 28;
+      var top = Math.round(sr.top - wr.top + sr.height / 2 - ah / 2);
+      if (!isFinite(top) || top < 0) return;
+      for (var i = 0; i < arws.length; i++) arws[i].style.top = top + 'px';
+    } catch (e) {}
+  }
+
   function applyLayout() {
     if (!S.gate) return;
     var wide = false;
@@ -767,6 +788,7 @@
     moveWx();
     paintHeaderSub();
     paintWState();
+    placeArrows();
   }
 
   /* ══ ⑥ 시작 ═══════════════════════════════════════════════════════════ */
@@ -789,6 +811,11 @@
     bindScroll();
     applyLayout();
     wrapSmart();
+    placeArrows();
+    setTimeout(placeArrows, 350);
+    setTimeout(placeArrows, 1200);
+    try { window.addEventListener('resize', placeArrows); } catch (ePR) {}
+    try { window.addEventListener('orientationchange', function () { setTimeout(placeArrows, 280); }); } catch (ePO) {}
 
     try {
       window.matchMedia(WIDE_MQ).addEventListener('change', applyLayout);
@@ -805,6 +832,7 @@
       paintHeaderSub();
       try { watchTv(); } catch (e0) {}
       try { decorateTiles(g); } catch (e1) {}
+      try { placeArrows(); } catch (e2) {}
       var hello = g.querySelector('.gt-hello');
       var meet = $('gt-meet'), vcol = $('rkl-vcol');
       if (hello && meet && vcol && meet.parentNode !== vcol) vcol.insertBefore(meet, vcol.firstChild);

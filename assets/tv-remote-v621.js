@@ -126,7 +126,11 @@
     for (var i = 0; i < ids.length; i++) {
       var el = $(ids[i]);
       if (!el) continue;
-      try { el.volume = vol; el.muted = mt; } catch (e) {}
+      try {
+        el.volume = vol;
+        /* v680 — 진입 무음 자동재생(__rkAutoMuted) 중에는 아직 소리를 깨우지 않는다(첫 터치·▶ 때 해제) */
+        if (el.__rkAutoMuted) el.muted = true; else el.muted = mt;
+      } catch (e) {}
     }
     var a = tvxAudio();
     if (a) { try { a.volume = vol; a.muted = mt; } catch (e2) {} }
@@ -448,6 +452,7 @@
       return {
         open: !!(st && st.open), big: !!(st && st.big), collapsed: !!R.collapsed,
         ch: curChannel(), vol: R.vol, muted: isMuted(), playing: !!R.playing,
+        autoMuted: !!(($('rkt-v') || {}).__rkAutoMuted), home: !!(st && st.home),
         videoPaused: v ? !!v.paused : null, videoVolume: v ? Math.round(v.volume * 100) : null, videoMuted: v ? !!v.muted : null,
         tvx: Sx ? String(Sx.kind) : '', tvxMode: Sx ? String(Sx.mode) : '', tvxCur: Sx ? Sx.cur : null,
         now: ($('rkt-now') || {}).textContent || '',

@@ -650,3 +650,74 @@
   #rk-gate.rkl675 .gt-hello #gt-rk { width: 88px; }
   #rk-gate.rkl675 .rkl-chip { height: 36px; font-size: 11px; }
 }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v680 — 사장님 실기기 캡처 보완 (183012 · 183605 · 183829)
+     ① 폰 대문 메인 모니터: 기본 홍보영상도 TV 시청과 똑같은 TV 판(#rk-tv611)
+        하나로 통일 → 옛 대문 전용 단추(gt-live·gt-snd·gt-chstrip)·장식 영상(gt-vid)은
+        폰 대문에서 감춘다(넓은 PC 판 rkl-wide 는 그대로).
+     ② 2×2 멀티 모니터 카드: 세로가 짧은 Chrome Custom Tab(상·하단 바만큼 줄어든 높이)에서도
+        미리보기 썸네일이 납작하게 찌그러지지 않게 최소 높이를 지키고,
+        그만큼 다른 곳을 살짝 조여 한 화면에 그대로 들어오게 한다(넘치면 세로 스크롤 허용).
+     ③ 좌우 < > 화살표는 카드 «글씨»가 아니라 위쪽 썸네일 띠 안쪽에 자리 잡게 겹침 0.
+     ══════════════════════════════════════════════════════════════════════ */
+#rk-gate.rkl675:not(.rkl-wide) .gt-live,
+#rk-gate.rkl675:not(.rkl-wide) #gt-snd,
+#rk-gate.rkl675:not(.rkl-wide) .gt-chstrip,
+#rk-gate.rkl675:not(.rkl-wide) #gt-vid { display: none !important; }
+
+/* v680b — 중복되는 맨 아래 「메뉴 20 · 접기/펼치기」 독(서랍) 제거 — 하단 3버튼만 남긴다 */
+#rk-gate.rkl675:not(.rkl-wide) .rkl-dock { display: none !important; }
+
+/* 세로가 모자라면 대문이 잘려 보이지 않게 세로 스크롤을 허용(평소 852 등에선 내용이 꽉 차 스크롤 없음) */
+#rk-gate.rkl675:not(.rkl-wide) { overflow-y: auto !important; touch-action: pan-x pan-y; overscroll-behavior: none; }
+#rk-gate.rkl675:not(.rkl-wide) .gt-wrap { height: auto !important; min-height: 100vh !important; min-height: 100dvh !important; overflow: visible; }
+#rk-gate.rkl675:not(.rkl-wide) .gt-body { min-height: auto; }
+#rk-gate.rkl675:not(.rkl-wide) .gt-wall { min-height: auto; }
+#rk-gate.rkl675:not(.rkl-wide) #gt-pages { min-height: auto; }
+/* v680b — 2×2 멀티 모니터를 위쪽 1번 메인 모니터·레키 대화 박스와 좌우 끝선(10px)에 딱 맞게
+   화면 좌우 끝까지 꽉 벌린다 — 바깥 패딩 0 · 카드 간격 6px (화살표는 카드 모서리에 살짝 걸쳐도 됨) */
+#rk-gate.rkl675:not(.rkl-wide) .gt-page { grid-template-rows: repeat(2, minmax(min-content, 1fr)); padding: 0 !important; gap: 6px; }
+#rk-gate.rkl675:not(.rkl-wide) .gt-ch { height: auto; min-height: 0; }
+#rk-gate.rkl675:not(.rkl-wide) .gt-ch .gt-ch-scr { min-height: 84px; }
+
+@media (max-width: 359px) {
+  #rk-gate.rkl675:not(.rkl-wide) .gt-ch .gt-ch-scr { min-height: 78px; }
+}
+
+/* 좌우 유리 화살표 — 카드 글씨 띠를 덮지 않게 위쪽 썸네일 띠 가운데에 둔다 */
+#rk-gate.rkl675:not(.rkl-wide) .gt-arw { top: 60px; }
+
+/* ── 세로가 짧은 폰(Chrome Custom Tab 등: 내용 높이 ≲ 810px) — 살짝 조여도
+      썸네일 비율은 지키고 한 화면에 다 들어오게 ─────────────────────────── */
+@media (max-height: 812px) {
+  #rk-gate.rkl675:not(.rkl-wide) .gt-wrap { gap: 3px; padding-top: 5px; padding-bottom: calc(5px + env(safe-area-inset-bottom, 0px)); }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-hd { height: 34px; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-hd-logo { width: 32px; height: 32px; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-hd-tx b { font-size: 16px; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-hd-tel, #rk-gate.rkl675:not(.rkl-wide) .gt-hd-app { height: 30px; font-size: 12px; }
+  #rk-gate.rkl675:not(.rkl-wide) .rkl-mlabel { height: 19px; padding-bottom: 3px; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-top { gap: 3px; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-hello { min-height: 76px; padding: 4px 8px 5px 4px; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-hello #gt-rk { width: 70px; margin: -8px -2px -6px -4px; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-hello-tx b { font-size: 12.5px; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-slogan { display: none; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-body { gap: 3px; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-wall { gap: 3px; }
+  #rk-gate.rkl675:not(.rkl-wide) .rkl-whd { height: 20px; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-page { gap: 5px; padding: 0 !important; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-ch .gt-ch-scr { min-height: 74px; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-ch .gt-ch-tx { min-height: 31px; padding: 3px 8px; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-ch .gt-ch-tx b { font-size: 11.5px; line-height: 1.18; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-ch .gt-ch-tx em { font-size: 9.2px; line-height: 1.18; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-arw { top: 51px; }
+  #rk-gate.rkl675:not(.rkl-wide) .rkl-hint { height: 20px; }
+  #rk-gate.rkl675:not(.rkl-wide) .rkl-chips { height: 34px; }
+  #rk-gate.rkl675:not(.rkl-wide) .rkl-chip { height: 32px; font-size: 11px; padding: 0 8px 0 6px; }
+  #rk-gate.rkl675:not(.rkl-wide) .rkl-chip .cn { width: 18px; height: 18px; font-size: 9px; }
+  #rk-gate.rkl675:not(.rkl-wide) .rkl-handle { height: 19px; font-size: 10px; }
+  #rk-gate.rkl675:not(.rkl-wide) .rkl-dnext { width: 28px; height: 28px; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-btn { height: 25px; min-height: 25px; font-size: 10px; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-bar { gap: 4px; }
+}

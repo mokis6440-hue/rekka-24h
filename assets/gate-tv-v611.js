@@ -65,7 +65,8 @@
     stop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="M8.6 12h6.8"/></svg>',
     snd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15.6 8.4a5 5 0 0 1 0 7.2"/><path d="M18.4 5.8a9 9 0 0 1 0 12.4"/></svg>',
     mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></svg>',
-    film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4.6" width="18" height="14.8" rx="2.4"/><path d="M7.6 4.6v14.8M16.4 4.6v14.8M3 12h18"/></svg>'
+    film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4.6" width="18" height="14.8" rx="2.4"/><path d="M7.6 4.6v14.8M16.4 4.6v14.8M3 12h18"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8.4 5.4v13.2a1 1 0 0 0 1.52.86l10.6-6.6a1 1 0 0 0 0-1.72L9.92 4.54A1 1 0 0 0 8.4 5.4z"/></svg>'
   };
 
   var S = {
@@ -74,10 +75,83 @@
     prev: null, preempting: false, played: {}, emgTimer: 0,
     tickUntil: 0, tickTimer: 0, pollTimer: 0, noticeTimer: 0, ytList: [], ytIx: -1,
     listKind: '', movieAuto: false, pendingDir: 0,
-    lastLive: '', bootTries: 0, chfold: false
+    lastLive: '', bootTries: 0, chfold: false,
+    /* v680 — 진입 즉시 무음 자동재생(autoplay muted) · 멈췄을 때만 가운데 ▶ · 폰 대문 기본 TV 판 */
+    autoMute: false, autoTimer: 0, playAskAt: 0, forcePlayBtn: false
   };
   /* v621 — 슬림 리모컨 바(tv-remote-v621.js)가 플레이어 상태·음량을 맞출 수 있게 알려 준다 */
-  function notifyRemote() { try { if (window.rkTVRemote && window.rkTVRemote.sync) window.rkTVRemote.sync(); } catch (eR) {} }
+  function notifyRemote() { try { paintHome(); } catch (eH0) {} try { if (window.rkTVRemote && window.rkTVRemote.sync) window.rkTVRemote.sync(); } catch (eR) {} }
+  /* v680 — 폰 대문(넓은 PC 판 아님)에서는 메인 모니터가 항상 TV 판(기본 홍보영상)이다 */
+  function isWideGate() {
+    try { return window.matchMedia('(min-width: 768px) and (min-aspect-ratio: 1/1)').matches; } catch (e) { return window.innerWidth >= 768; }
+  }
+  function isVidCh() { return S.ch === 'promo' || S.ch === 'ad'; }
+  /* 홍보영상(기본)일 때는 [TV 끄기 ×] 를 숨긴다 — 끌 화면이 없다 */
+  function paintHome() {
+    var box = $('rk-tv611');
+    if (!box) return;
+    box.classList.toggle('is-home', !!(S.ch === 'promo' && !S.preempting && gateOpen() && !isWideGate()));
+  }
+  /* ── v680 — 멈췄을 때만 가운데 ▶ · 톡 누르면 즉시 재생(음성 포함) ────── */
+  function syncPlayBtn() {
+    var btn = $('rkt-play'), box = $('rk-tv611'), v = $('rkt-v');
+    if (!btn) return;
+    var show = false;
+    try {
+      if (S.open && box && !box.hidden && !S.preempting && isVidCh() && v && !v.hidden && v.currentSrc) {
+        if (v.paused) {
+          show = !!S.forcePlayBtn || (Date.now() - (S.playAskAt || 0) > 650 && v.readyState >= 2);
+        }
+      }
+    } catch (e) { show = false; }
+    if (btn.hidden === !show) return;
+    btn.hidden = !show;
+  }
+  /* 진입 무음 자동재생을 풀고 소리를 켠다(사용자 첫 터치 제스처 안에서) */
+  function releaseAutoMute() {
+    S.autoMute = false;
+    var v = $('rkt-v');
+    if (!v) return;
+    if (!v.__rkAutoMuted) { try { if (window.rkTVRemote && window.rkTVRemote.sync) window.rkTVRemote.sync(); } catch (e0) {} return; }
+    v.__rkAutoMuted = false;
+    try { v.defaultMuted = false; v.removeAttribute('muted'); } catch (e1) {}
+    var mt = false;
+    try { if (window.rkTVRemote && window.rkTVRemote.state) mt = !!window.rkTVRemote.state().muted; } catch (e2) {}
+    try { v.muted = !!mt; } catch (e3) {}
+    try { if (window.rkTVRemote && window.rkTVRemote.sync) window.rkTVRemote.sync(); } catch (e4) {}
+  }
+  /* 가운데 ▶ 톡 — 즉시 재생(음성 포함 가능). 재생이 시작되면 ▶ 는 사라진다 */
+  function resumeVideo() {
+    var v = $('rkt-v');
+    if (!v) return false;
+    releaseAutoMute();
+    try {
+      var mt = false;
+      try { if (window.rkTVRemote && window.rkTVRemote.state) mt = !!window.rkTVRemote.state().muted; } catch (e0) {}
+      if (!mt) v.muted = false;
+    } catch (e1) {}
+    S.forcePlayBtn = false;
+    S.playAskAt = Date.now();
+    try {
+      var p = v.play();
+      if (p && p.then) p.then(function () { syncPlayBtn(); })['catch'](function () { setTimeout(function () { S.forcePlayBtn = true; syncPlayBtn(); }, 80); });
+      else if (p && p.catch) p.catch(function () { S.forcePlayBtn = true; syncPlayBtn(); });
+    } catch (e2) { S.forcePlayBtn = true; }
+    syncPlayBtn();
+    return true;
+  }
+  /* v680 — 폰 대문에 들어오면(브리핑이 끝난 뒤) TV 판을 기본 홍보영상으로 바로 연다 */
+  function autoPromoCheck() {
+    try {
+      if (!S.built) build();
+      var g = gate();
+      if (!g || g.hidden) return;
+      if (briefOn()) return;
+      if (isWideGate()) return;
+      if (S.preempting || S.open) return;
+      open('promo', true);
+    } catch (e) {}
+  }
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -216,7 +290,7 @@
       var audible = !t.muted && !(t.volume === 0);
       if (!audible && !during && t.id !== 'gt-vid') return;      /* 무음 장식 영상은 두고 */
       var kp = keepIdWhileGuarding();
-      if (during && kp && t.id === kp) return;                   /* 방금 우리가 새로 튼 채널 영상은 살린다 */
+      if (kp && t.id === kp) return;                            /* 지금 채널 영상(홍보·광고 rkt-v)은 언제든 살린다 — 가운데 ▶·리모컨 재생도 막히지 않게 */
       try { t.pause(); t.muted = true; } catch (e1) {}
     }, true);
   }
@@ -253,8 +327,9 @@
 
     box.innerHTML =
       '<div class="rkt-screen">'
-      + '<video id="rkt-v" playsinline preload="metadata" aria-label="대문 TV 영상"></video>'
+      + '<video id="rkt-v" playsinline muted autoplay preload="metadata" aria-label="대문 TV 영상"></video>'
       + '<div id="rkt-fr" class="rkt-fr" hidden></div>'
+      + '<button type="button" class="rkt-play" id="rkt-play" hidden aria-label="영상 재생 — 누르면 바로 재생합니다">' + SVG.play + '</button>'
       + '<div id="rkt-emg" class="rkt-emg" hidden>'
       + '  <div class="rkt-emg-hd"><span class="rkt-emg-tag">' + SVG.siren + '<b>1순위 긴급 속보</b></span>'
       + '  <span class="rkt-emg-at" id="rkt-emg-at"></span><span class="rkt-sp"></span>'
@@ -500,6 +575,32 @@
     if (ev) ev.addEventListener('ended', function () { finishPreempt('ended'); });
     var v = $('rkt-v');
     if (v) v.addEventListener('ended', function () { nextPromo(); });
+    /* v680 — 멈춰 있을 때만 가운데 ▶ 표시 · 톡 누르면 즉시 재생(음성 포함) */
+    if (v && !v.__rktPlayEv) {
+      v.__rktPlayEv = 1;
+      v.addEventListener('play', function () { S.forcePlayBtn = false; syncPlayBtn(); });
+      v.addEventListener('playing', function () { S.forcePlayBtn = false; syncPlayBtn(); });
+      v.addEventListener('pause', function () { if (S.open && !S.preempting && isVidCh()) { S.forcePlayBtn = true; syncPlayBtn(); } });
+      v.addEventListener('loadeddata', function () { syncPlayBtn(); });
+      v.addEventListener('canplay', function () { syncPlayBtn(); });
+      v.addEventListener('error', function () { syncPlayBtn(); });
+    }
+    var pb = $('rkt-play');
+    if (pb) pb.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); resumeVideo(); });
+    var tbox = $('rk-tv611');
+    if (tbox && !tbox.__rktAutoUnlock) {
+      tbox.__rktAutoUnlock = 1;
+      /* 첫 터치(모니터 판·슬림 리모컨) = 사용자 제스처 — 진입 무음 자동재생을 풀고 소리를 켠다 */
+      document.addEventListener('pointerdown', function (ev) {
+        var tg = ev.target;
+        try {
+          if (!tg || !tg.closest) return;
+          if (!tg.closest('#rk-tv611') && !tg.closest('#rkt-rc')) return;
+        } catch (e0) { return; }
+        var vv = $('rkt-v');
+        if (S.autoMute || (vv && vv.__rkAutoMuted)) releaseAutoMute();
+      }, true);
+    }
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || !S.open || S.preempting) return;
       if (S.big) { setBig(false); return; }   /* 확장 중 Esc 는 한 단계만 — 먼저 축소 */
@@ -533,17 +634,39 @@
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    /* v680 — 지금 켜진 채널 칩이 줄 안에 보이게(처음 홍보영상도 강조 칩이 보이도록) */
+    S.chChangedAt = Date.now(); S.chipFixes = 0;
+    try { var ob = chs.querySelector('.rkt-ch.on'); if (ob) keepChip(ob); } catch (eKC) {}
   }
-  function showVideo(src) {
+  function showVideo(src, autoMute) {
     var fr = $('rkt-fr'), v = $('rkt-v');
     if (fr) { fr.hidden = true; fr.innerHTML = ''; }
     if (!v) return;
     v.hidden = false;
     if (v.getAttribute('src') !== src) v.setAttribute('src', src);
+    S.playAskAt = Date.now();
+    S.forcePlayBtn = false;
     try {
-      v.muted = muted() || !soundOn();
-      var p = v.play(); if (p && p.catch) p.catch(function () {});
-    } catch (e) {}
+      if (autoMute) {
+        /* v680 — 진입 즉시 무음 자동재생: 브라우저 자동재생 정책에 막히지 않게 muted 로 먼저 튼다 */
+        v.__rkAutoMuted = true;
+        try { v.defaultMuted = true; } catch (eDM) {}
+        v.muted = true;
+        try { v.setAttribute('muted', ''); } catch (eAM) {}
+      } else {
+        v.__rkAutoMuted = false;
+        v.muted = muted() || !soundOn();
+      }
+      var p = v.play();
+      if (p && p.then) {
+        p.then(function () { syncPlayBtn(); })['catch'](function () {
+          /* 자동재생이 막혀 실제로 멈춰 있으면 가운데 ▶ 를 띄운다(톡 누르면 재생) */
+          setTimeout(function () { S.forcePlayBtn = true; syncPlayBtn(); }, 60);
+        });
+      } else if (p && p.catch) p.catch(function () {});
+    } catch (e) { S.forcePlayBtn = true; }
+    setTimeout(syncPlayBtn, 620);
+    syncPlayBtn();
     notifyRemote();
   }
   function showFrame(src) {
@@ -566,7 +689,7 @@
   }
   /* 영상·유튜브 판을 모두 멈춘다 — 유튜브·라디오 판(tv-extra)으로 넘어갈 때 */
   function stopScreen() {
-    try { var v = $('rkt-v'); if (v) { killMedia(v, true); v.hidden = true; } } catch (e0) {}
+    try { var v = $('rkt-v'); if (v) { v.__rkAutoMuted = false; killMedia(v, true); v.hidden = true; } } catch (e0) {}
     try { var fr = $('rkt-fr'); if (fr) { fr.hidden = true; fr.innerHTML = ''; } } catch (e1) {}
     var lm = $('rkt-list'); if (lm) { lm.hidden = true; lm.innerHTML = ''; }
     var ab = $('rkt-alt'); if (ab) ab.hidden = true;
@@ -656,6 +779,7 @@
     if (S.preempting) return false;
     /* v673 — 내 주변 CCTV 에서 다른 채널로 나가면 접혀 있던 채널 줄을 다시 펼친다 */
     var prevCh = S.ch;
+    if (k !== 'promo' && k !== 'ad') S.autoMute = false;
     if (prevCh === 'cctv' && k !== 'cctv') setFold(false);
     /* v622 — 채널을 바꾸는 순간, 이전 화면의 소리를 전부 끊는다(겹침 0) */
     silenceAll();
@@ -717,13 +841,16 @@
     var ab0 = $('rkt-alt');
     if (ab0) ab0.hidden = true;
     if (k === 'promo' || k === 'ad') {
+      var autoM = !!S.autoMute && (k === 'promo' || k === 'ad');
+      if (!autoM) S.autoMute = false;
       var list = (k === 'ad' ? PROMO_DEFAULT.slice(0, 4) : S.promoList);
       if (!list.length) list = PROMO_DEFAULT;
       S.promoListNow = list;
       S.promoIx = Math.max(0, Math.min(list.length - 1, quiet ? S.promoIx : 0));
       var it = list[S.promoIx];
-      showVideo(it.src);
+      showVideo(it.src, autoM);
       setNow((k === 'ad' ? '광고 · ' : '홍보 · ') + it.title);
+      paintHome();
       notifyRemote();
       return true;
     }
@@ -766,8 +893,17 @@
       var chs = $('rkt-chs');
       if (!chs || !b || !b.getBoundingClientRect) return;
       var r = b.getBoundingClientRect(), cr = chs.getBoundingClientRect();
+      /* v680 — 오른쪽 고정탭 [유튜브]가 덮는 자리만큼은 보이는 폭에서 빼고 맞춘다 */
+      var limR = cr.right - 4;
+      try {
+        var ytb = chs.querySelector('.rkt-ch[data-ch="yt"]');
+        if (ytb && ytb !== b) {
+          var yr = ytb.getBoundingClientRect();
+          if (yr.width > 0 && yr.right >= cr.right - 2) limR = Math.min(limR, yr.left - 4);
+        }
+      } catch (eY) {}
       if (r.left < cr.left + 4) chs.scrollLeft += (r.left - cr.left - 6);
-      else if (r.right > cr.right - 4) chs.scrollLeft += (r.right - cr.right + 6);
+      else if (r.right > limR) chs.scrollLeft += (r.right - limR + 6);
     } catch (e) {}
   }
   function nextPromo() {
@@ -877,13 +1013,15 @@
   }
 
   /* ── 열기 / 닫기 / 크게 / 소리 ─────────────────────────────────────── */
-  function open(k) {
+  function open(k, autoFlag) {
     if (!S.built || !build()) return false;
     if (briefOn()) return false;
     var box = $('rk-tv611');
     if (!box) return false;
     if (S.open) { if (k) play(k); return true; }
     S.open = true;
+    S.autoMute = !!autoFlag;
+    S.forcePlayBtn = false;
     box.hidden = false;
     void box.offsetWidth;
     box.classList.add('on');
@@ -896,7 +1034,14 @@
     notifyRemote();
     return true;
   }
-  function close() {
+  function close(force) {
+    /* v680 — 폰 대문의 메인 모니터는 항상 TV 판(기본 홍보영상)이다.
+       대문 위에서 [TV 끄기]·뒤로가기는 판을 숨기지 않고 기본 홍보영상으로 돌아간다. */
+    if (!force && S.built && S.open && gateOpen() && !isWideGate() && !S.preempting) {
+      if (S.big) { setBig(false); return true; }
+      if (S.ch !== 'promo') { S.autoMute = false; return play('promo'); }
+      return false;
+    }
     silenceAll();          /* v622 — 닫을 때도 남는 소리 없이 */
     if (!S.built) return false;
     var box = $('rk-tv611');
@@ -910,6 +1055,8 @@
     if (window.rkCctvCh && window.rkCctvCh.close) { try { window.rkCctvCh.close(); } catch (eCc3) {} }
     var fr = $('rkt-fr'); if (fr) { fr.hidden = true; fr.innerHTML = ''; }
     var v = $('rkt-v'); if (v) { try { v.pause(); } catch (e) {} }
+    S.autoMute = false; S.forcePlayBtn = false;
+    try { syncPlayBtn(); } catch (ePB) {}
     hush();
     if (!gateOpen()) stopPoll();   /* 대문이 떠 있으면 1순위 감시는 계속한다 */
     notifyRemote();
@@ -1247,7 +1394,7 @@
   /* ── 밖에 내주는 손잡이 ────────────────────────────────────────────── */
   window.rkTV611 = {
     open: open, close: close, play: play, big: setBig, stepMedia: stepMedia, step: step,
-    chfold: setFold,
+    chfold: setFold, playNow: resumeVideo, releaseAutoMute: releaseAutoMute, syncPlayBtn: syncPlayBtn,
     shrink: function () { return S.big ? setBig(false) : false; },
     state: function () {
       return {
@@ -1256,7 +1403,12 @@
         ticker: !!($('rkt-tk') && !$('rkt-tk').hidden),
         now: ($('rkt-now') || {}).textContent || '',
         promoN: (S.promoList || []).length,
-        movieN: (S.ytList || []).length, movieIx: S.ytIx, promoIx: S.promoIx
+        movieN: (S.ytList || []).length, movieIx: S.ytIx, promoIx: S.promoIx,
+        home: !!(S.open && S.ch === 'promo' && gateOpen() && !isWideGate()),
+        autoMute: !!S.autoMute,
+        playBtn: !!($('rkt-play') && !$('rkt-play').hidden),
+        videoPaused: (function () { var vv = $('rkt-v'); return vv ? !!vv.paused : null; })(),
+        videoMuted: (function () { var vv = $('rkt-v'); return vv ? !!vv.muted : null; })()
       };
     },
     preempt: preempt, finish: finishPreempt, tick: startTicker, stopTicker: stopTicker,
@@ -1272,19 +1424,46 @@
     }
     if (g.__rktObs) return;
     g.__rktObs = 1;
+    /* v680 — 폰 대문은 들어오자마자(브리핑이 있으면 끝난 뒤) 홍보영상을 TV 판으로 재생 */
+    if (!S.autoTimer) S.autoTimer = setInterval(function () {
+      autoPromoCheck();
+      syncPlayBtn();
+      /* 채널이 바뀐 직후(2.5초 안) 레이아웃·고정탭 [유튜브]까지 자리를 잡으면 그 채널 칩이
+         가려짐 없이 보이게 몇 번 더 맞춘다 — 그 뒤에는 사용자가 줄을 밀어 보는 대로 둔다 */
+      try {
+        if (S.open && S.chChangedAt && (Date.now() - S.chChangedAt) < 2500 && (S.chipFixes | 0) < 6) {
+          var chs2 = $('rkt-chs');
+          var ob = chs2 && chs2.querySelector('.rkt-ch.on');
+          if (ob) {
+            var r = ob.getBoundingClientRect(), cr = chs2.getBoundingClientRect();
+            var ytb = chs2.querySelector('.rkt-ch[data-ch="yt"]');
+            var yr = ytb ? ytb.getBoundingClientRect() : null;
+            var hidden = r.left < cr.left + 2 || r.right > cr.right - 2 ||
+              (yr && yr.width > 0 && ytb !== ob && r.right > yr.left - 2);
+            if (hidden && Date.now() - (S.lastChipFix || 0) > 420) {
+              S.lastChipFix = Date.now(); S.chipFixes = (S.chipFixes | 0) + 1;
+              keepChip(ob);
+            }
+          }
+        }
+      } catch (eCS) {}
+    }, 500);
     try {
       new MutationObserver(function () {
         if (g.hidden) { stopPoll(); if (S.open) close(); stopTicker(); }
         else {
           build();
+          setTimeout(function () { try { autoPromoCheck(); } catch (eA0) {} }, 90);
           setTimeout(function () {
             if (!gateOpen() || briefOn()) return;
             if (!S.pollTimer) startPoll();
+            try { autoPromoCheck(); } catch (eA1) {}
           }, 2600);   /* 브리핑(약 2.4초 뒤 시작)과 겹치지 않게 */
         }
       }).observe(g, { attributes: true, attributeFilter: ['hidden'] });
     } catch (e) {}
-    if (!g.hidden) setTimeout(function () { build(); if (!briefOn()) startPoll(); }, 1200);
+    if (!g.hidden) setTimeout(function () { build(); if (!briefOn()) startPoll(); try { autoPromoCheck(); } catch (eA2) {} }, 1200);
+    setTimeout(function () { try { autoPromoCheck(); } catch (eA3) {} }, 700);
   }
   guardGateVideo();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(watchGate, 0); });

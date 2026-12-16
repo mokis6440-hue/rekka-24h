@@ -25,31 +25,37 @@
 .rkt-fr[hidden] { display: none !important; }
 .rkt-fr iframe { display: block; width: 100%; height: 100%; border: 0; }
 
-/* 머리줄 — LIVE · 지금 채널 · 소리/크게/닫기 */
+/* 머리줄 — LIVE · 지금 채널 · 다른 영상 · 리모컨 · 소리 · 크게 · 닫기
+   v680: 영상 위에 겹쳐 얹지 않고 «제 모양의 상단 바»로 영상 위쪽에 둔다 —
+        홍보영상 왼쪽 글씨·뉴스 화면 머리글을 LIVE·버튼이 가리지 않게.
+        단추는 절대 줄어들지 않고(flex 0 0 auto), 제목만 말줄임으로 줄어든다. */
 .rkt-hd {
-  position: absolute; left: 0; right: 0; top: 0; z-index: 4;
-  display: flex; align-items: center; gap: 4px;
-  padding: 5px 6px;
-  background: linear-gradient(180deg, rgba(3, 11, 22, .82), rgba(3, 11, 22, .12));
-  pointer-events: none;
+  position: relative; flex: 0 0 auto; order: -1;
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 7px;
+  background: linear-gradient(180deg, #0a2138 0%, #061525 100%);
+  border-bottom: 1px solid rgba(125, 211, 252, .18);
+  z-index: 4;
 }
-.rkt-hd > * { pointer-events: auto; }
+.rkt-hd > * { flex: 0 0 auto; pointer-events: auto; }
 .rkt-sp { flex: 1 1 auto; }
 .rkt-live {
   display: inline-flex; align-items: center; gap: 3px;
   padding: 2px 6px; border-radius: 999px;
   background: rgba(220, 38, 38, .92); color: #fff;
   font-size: 8.5px; font-weight: 900; letter-spacing: .4px;
+  white-space: nowrap;
 }
 .rkt-live i { width: 4px; height: 4px; border-radius: 50%; background: #fff; animation: rktBlink 1.2s ease-in-out infinite; }
 @keyframes rktBlink { 0%, 100% { opacity: 1; } 55% { opacity: .2; } }
 .rkt-hd b {
-  margin-left: 2px;
+  flex: 0 1 auto; min-width: 0; margin-left: 2px;
   font-size: 9.5px; font-weight: 900; color: #eaf6ff; letter-spacing: -.2px;
-  max-width: 46%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, .8);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  text-shadow: none;
 }
 .rkt-ic {
+  flex: 0 0 auto;
   width: 22px; height: 22px; padding: 0;
   display: inline-flex; align-items: center; justify-content: center;
   border-radius: 7px; border: 1px solid rgba(160, 224, 255, .4);
@@ -65,6 +71,8 @@
   font-family: inherit; font-size: 8.5px; font-weight: 900; letter-spacing: -.2px;
   white-space: nowrap; cursor: pointer;
 }
+/* v680 — 기본 홍보영상(폰 대문)에는 끌 화면이 없으니 [TV 끄기 ×] 숨김 */
+#rk-tv611.is-home #rkt-x { display: none !important; }
 .rkt-alt[hidden] { display: none !important; }
 .rkt-alt:active { transform: scale(.95); }
 .rkt-ic:active { transform: scale(.94); }
@@ -102,9 +110,29 @@
 .rkt-ch.on .rkt-ch-dot { background: #fef08a; box-shadow: 0 0 5px rgba(254, 240, 138, .9); }
 .rkt-ch:active { transform: scale(.96); }
 
+/* ── v680 — 멈췄을 때만 가운데 반투명 ▶ 재생 단추 ─────────────────────── */
+.rkt-play {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  z-index: 4; width: 54px; height: 54px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .82);
+  background: rgba(6, 18, 32, .46);
+  color: #fff; cursor: pointer;
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .4), inset 0 0 0 1px rgba(255, 255, 255, .16);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .14s ease, background .14s ease;
+}
+.rkt-play:active { transform: translate(-50%, -50%) scale(.94); background: rgba(6, 18, 32, .66); }
+.rkt-play[hidden] { display: none !important; }
+.rkt-play svg { width: 26px; height: 26px; margin-left: 3px; }
+#rk-tv611.big .rkt-play { width: 78px; height: 78px; z-index: 7; }
+#rk-tv611.big .rkt-play svg { width: 38px; height: 38px; }
+
 /* 무료영화 목록 */
 .rkt-list {
-  position: absolute; left: 0; right: 0; top: 30px; bottom: 34px; z-index: 3;
+  position: absolute; left: 0; right: 0; top: 34px; bottom: 34px; z-index: 3;
   overflow-y: auto; padding: 5px 6px;
   background: rgba(4, 14, 26, .93);
   display: flex; flex-direction: column; gap: 4px;
@@ -249,8 +277,8 @@ body.rk-tv-big #rkt-tk {
 body.rk-tv-big #rkt-tk .rkt-tk-tx { font-size: 13px; }
 body.rk-tv-big #rkt-tk .rkt-tk-badge { font-size: 11px; padding: 2px 8px; }
 body.rk-tv-big #rkt-tk .rkt-tk-clock { font-size: 11px; }
-#rk-tv611.big .rkt-hd { padding: 8px 10px; }
-#rk-tv611.big .rkt-hd b { font-size: 14px; max-width: 52%; }
+#rk-tv611.big .rkt-hd { position: absolute; left: 0; right: 0; top: 0; padding: 8px 10px; background: linear-gradient(180deg, rgba(3, 11, 22, .92), rgba(3, 11, 22, .12)); border-bottom: 0; }
+#rk-tv611.big .rkt-hd b { font-size: 14px; }
 #rk-tv611.big .rkt-ic { width: 32px; height: 32px; border-radius: 10px; }
 #rk-tv611.big .rkt-alt { font-size: 12px; padding: 6px 11px; }
 #rk-tv611.big .rkt-ic svg { width: 16px; height: 16px; }
@@ -274,7 +302,7 @@ html.rk-tv-big, html.rk-tv-big body { overflow: hidden !important; }
 
 /* 큰 화면(PC·태블릿) — 모니터 안에서도 글씨가 작지 않게 */
 @media (min-width: 860px) {
-  .rkt-hd b { font-size: 12px; max-width: 52%; }
+  .rkt-hd b { font-size: 12px; }
   .rkt-emg-hd { padding: 7px 9px 5px; }
   .rkt-emg-tag { font-size: 11px; padding: 3px 9px 3px 7px; }
   .rkt-emg-at { font-size: 10px; max-width: 46%; }
