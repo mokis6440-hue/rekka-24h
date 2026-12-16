@@ -1929,18 +1929,44 @@
     });
     $('gt-b-multi').addEventListener('click', function (ev) {
       ev.preventDefault();
-      /* v725 — "튕김" 고침: 대문을 내린 뒤 곧바로(전과 달리 40ms 미루지 않고) 방을 연다.
-         여는 동안은 rkGateHold 가 대문 되살림 안전망을 참아 주기 때문에, 방이 화면에 뜨기 전에
-         대문이 되살아나 방을 튕겨 내는 일이 없다(사장님 제보). */
+      /* v725 — "튕김" 고침.
+         ① 대문을 내린 뒤 곧바로(예전처럼 40ms 미루지 않고) 방을 연다.
+         ② 여는 동안은 rkGateHold 가 대문 되살림 안전망을 참아 준다 — 이게 없으면 방이 화면에
+            뜨기 전에 대문이 되살아나 방이 튕겨 나갔다(사장님 실기기 제보).
+         ③ 방·4분할 모듈은 그때 처음 불러오는 경우가 있어 실서버·폰에서 몇백 ms~수 초 걸린다.
+            그래서 "4분할 판이 실제로 설 때까지" 짧게 다시 시도한다(최대 약 5초). */
       if (window.rkGateHold) window.rkGateHold(2600);
       hide();
+      var tries = 0;
+      var cellN = function () {
+        try {
+          var w = document.getElementById('vs-wall');
+          return w ? w.querySelectorAll(':scope > .vs-tv').length : 0;
+        } catch (e) { return 0; }
+      };
+      var layOf = function () {
+        try { var v = document.getElementById('rk-vs'); return v ? (v.getAttribute('data-rklay') || '') : ''; } catch (e) { return ''; }
+      };
       var fill = function () {
-        try { if (window.rkVsOpen) window.rkVsOpen(); } catch (eM0) {}
+        tries++;
+        var v = null;
+        try { v = document.getElementById('rk-vs'); } catch (e0) {}
+        if (!v || v.hidden || !v.classList.contains('on')) {
+          try { if (window.rkVsOpen) window.rkVsOpen(); } catch (eM0) {}
+        }
         try { if (window.rkTvLayout) window.rkTvLayout(4); } catch (eM2) {}
         try { if (window.rkTvOpen) window.rkTvOpen('main'); } catch (eM3) {}
+        var laid = (layOf() === '4' || layOf() === 'ch4');
+        var ok = (cellN() >= 4) || laid;
+        var vis = false;
+        try { var vv = document.getElementById('rk-vs'); vis = !!(vv && !vv.hidden && vv.classList.contains('on')); } catch (e1) {}
+        if (ok && vis) return;
+        if (tries < 24) {
+          if (window.rkGateHold) window.rkGateHold(1200);
+          setTimeout(fill, 200);
+        }
       };
       fill();
-      setTimeout(fill, 120);      /* 방이 막 열려 칸이 아직 없을 때를 한 번 더 받쳐 준다 */
     });
     $('gt-b-home').addEventListener('click', function (ev) {
       ev.preventDefault();
