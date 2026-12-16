@@ -11,6 +11,8 @@ OUT = "/workspace/shots/v678b"
 os.makedirs(OUT, exist_ok=True)
 ENV = {**os.environ, "LD_LIBRARY_PATH": "/workspace/.cache/chlibs/usr/lib/x86_64-linux-gnu"}
 ARGS = ["--autoplay-policy=no-user-gesture-required"]
+if os.environ.get("RK_LOWMEM"):
+    ARGS += ["--disable-gpu", "--disable-software-rasterizer", "--no-zygote", "--single-process", "--disable-dev-shm-usage"]
 fails, errs = [], []
 
 
@@ -72,7 +74,10 @@ ST = """() => {
 
 
 def main():
-    srv, url = serve()
+    live = os.environ.get("RK_LIVE", "")
+    srv, url = (None, live) if live else serve()
+    if live:
+        print("LIVE:", url)
     with sync_playwright() as p:
         b = p.chromium.launch(env=ENV, args=ARGS)
         ctx = b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=1, is_mobile=True, has_touch=True,
@@ -188,7 +193,8 @@ def main():
     print("\nRESULT:", "PASS" if not fails else "FAIL(%d)" % len(fails))
     for f in fails:
         print(" -", f)
-    srv.shutdown()
+    if srv:
+        srv.shutdown()
     sys.exit(0 if not fails else 1)
 
 
