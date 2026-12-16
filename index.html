@@ -1883,7 +1883,9 @@ try {
     try {
       var g = document.getElementById('rk-gate');
       if (!g || !g.children || !g.children.length) return false;
-      return !!(g.querySelector('.gt-stage') || g.querySelector('.gt-pages') || g.querySelector('.gt-wave') || g.querySelector('.gt-ch'));
+      /* 뼈대만 생긴 때가 아니라, 채널·무대까지 다 그려졌을 때 */
+      if (!(g.querySelector('.gt-stage') || g.querySelector('.gt-pages'))) return false;
+      return g.querySelectorAll('*').length >= 60;
     } catch (e) { return false; }
   };
   var _rkBootBegin = function () {
