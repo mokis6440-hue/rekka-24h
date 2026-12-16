@@ -87,19 +87,20 @@
     }
   }
 
-  /* ── ⑤ 새 도메인 rekka24h.kr — 모니터 오른쪽 아래 워터마크 + 화면 끝 링크 ── */
+  /* ── ⑤ 새 도메인 rekka24h.kr — 화면 끝 링크 + 상단 머리줄 부제
+     v615(사장님 지시): 모니터 위 워터마크(.gt-dom)는 걷어냈다.
+     TV·유튜브·영상이 큰 모니터에 품목·조작이 늘어나 글자가 영상을 가리기 때문이다.
+     도메인은 모니터 밖 — 상단 머리줄 부제(전국 긴급출동 24시간 · rekka24h.kr)에 깔끔히 빼 둔다. */
   var DOMAIN = 'rekka24h.kr';
   function paintDomain() {
     var stage = document.querySelector('#rk-gate .gt-stage');
-    if (stage && !stage.querySelector('.gt-dom')) {
-      var a = document.createElement('a');
-      a.className = 'gt-dom';
-      a.href = 'https://rekka24h.kr';
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.setAttribute('aria-label', '렉카연대 24시 공식 주소 rekka24h.kr 열기');
-      a.textContent = DOMAIN;
-      stage.appendChild(a);
+    var old = stage && stage.querySelector('.gt-dom');
+    if (old && old.parentNode) { try { old.parentNode.removeChild(old); } catch (e0) {} }
+    /* 상단 머리줄 부제 — 대표 도메인을 모니터 밖에서 보여 준다 */
+    var sub = document.querySelector('#rk-gate .gt-hd-tx em');
+    if (sub && sub.getAttribute('data-dom') !== '615') {
+      sub.setAttribute('data-dom', '615');
+      sub.textContent = '전국 긴급출동 24시간 · ' + DOMAIN;
     }
     var foot = document.querySelector('#rk-gate .gt-foot');
     if (foot && !foot.querySelector('.gt-dom-ft')) {

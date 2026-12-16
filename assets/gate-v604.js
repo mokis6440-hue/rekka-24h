@@ -279,6 +279,15 @@
         + 'poster="assets/rekka-promo-poster-v1.jpg" muted loop playsinline preload="metadata" '
         + 'aria-label="렉카연대 최신 홍보영상 — 레키가 앱의 모든 기능을 소개합니다(무음 재생)"></video>'
         + '<span class="gt-scr-vig"></span>'
+        /* v615 — 모니터 안 채널 줄(사장님: "메뉴 다 어디 갔어?")
+           TV·무료영화·유튜브·라디오·홍보영상을 모니터 안쪽 아래에 항상 보이게 둔다(밖으로 나가 아래 안내글을 가리지 않게). */
+        + '<div class="gt-chstrip" id="gt-chstrip" role="group" aria-label="모니터 채널 — TV · 무료영화 · 유튜브 · 라디오 · 홍보영상">'
+          + '<button type="button" class="gt-chb" data-ch="tv"><i></i>TV</button>'
+          + '<button type="button" class="gt-chb" data-ch="movie"><i></i>무료영화</button>'
+          + '<button type="button" class="gt-chb" data-ch="yt"><i></i>유튜브</button>'
+          + '<button type="button" class="gt-chb" data-ch="radio"><i></i>라디오</button>'
+          + '<button type="button" class="gt-chb" data-ch="promo"><i></i>홍보영상</button>'
+        + '</div>'
         + '<span class="gt-live"><i></i>LIVE</span>'
         + '<button type="button" class="gt-snd" id="gt-snd" aria-pressed="false" aria-label="박진감 사운드 켜기 — 나레이션과 음악이 함께 납니다">'
           + SVG.mute + '<span id="gt-snd-lb">박진감 사운드 켜기</span>'
@@ -1221,6 +1230,25 @@
     var stageEl = G.root.querySelector('.gt-stage');
     if (stageEl) {
       stageEl.addEventListener('pointerdown', function () { try { firstTouch(); } catch (e) {} }, { passive: true });
+    }
+    /* v615 — 모니터 안 채널 줄: 누르면 그 채널이 모니터에서 바로 바뀐다 */
+    var chstrip = $('gt-chstrip');
+    if (chstrip) {
+      chstrip.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('.gt-chb') : null;
+        if (!b) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        var k = b.getAttribute('data-ch');
+        try { firstTouch(); } catch (e0) {}
+        var btns = chstrip.querySelectorAll('.gt-chb');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i] === b);
+        if (k === 'tv') { call(function () { return window.rkTV611 && window.rkTV611.open('ytn'); }); return; }
+        if (k === 'movie') { call(function () { return window.rkTV611 && window.rkTV611.open('movie'); }); return; }
+        if (k === 'promo') { call(function () { return window.rkTV611 && window.rkTV611.open('promo'); }); return; }
+        if (k === 'yt') { call(function () { return window.rkTvxOpen && window.rkTvxOpen('yt'); }); return; }
+        if (k === 'radio') { call(function () { return window.rkTvxOpen && window.rkTvxOpen('radio'); }); return; }
+      });
     }
 
     /* 레키 터치 → 간지럼 → 대화방 */

@@ -112,7 +112,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 9px 10px 10px;
+  /* v615 — 맨 아래 시그니처 줄이 떠 있는 [레키] 단추에 가리지 않게 아래 여유를 준다 */
+  padding: 9px 10px calc(58px + env(safe-area-inset-bottom, 0px));
   touch-action: pan-y;
 }
 /* v609(#95003) — 위아래로 크게 비던 빈 여백을 없앤다:
@@ -122,7 +123,10 @@
   max-width: 1180px;
   margin: 0 auto;
   display: flex; flex-direction: column;
-  flex: 1 1 auto; min-height: 0;
+  /* v615 — 높은 화면에서는 남는 세로를 채우고(flex-grow), 짧은 화면에서는
+     절대 내용보다 작게 줄지 않는다(min-content). 전에는 min-height:0 이라
+     격자가 자기 상자보다 작게 줄어 4번째 줄이 아래 다크 4칸 위로 겹쳐 그려졌다. */
+  flex: 1 1 auto; min-height: min-content;
 }
 
 /* ── 구역 머리 ─────────────────────────────────────────────────────────── */
@@ -140,10 +144,10 @@
   grid-auto-rows: minmax(min-content, 1fr);
   gap: 7px;
   flex: 1 1 auto;
-  min-height: 0;
+  min-height: min-content;   /* v615 — 타일이 자기 키를 지키고, 모자라면 화면이 스크롤된다 */
 }
 /* 다크 4칸은 자기 높이만 쓰되, 안쪽 타일은 고르게 */
-.rka-dark { display: flex; flex-direction: column; }
+.rka-dark { display: flex; flex-direction: column; flex: 0 0 auto; }
 .rka-dark .rka-grid { flex: 1 1 auto; grid-auto-rows: minmax(min-content, 1fr); }
 .rka-foot { flex: 0 0 auto; }
 .rka-tile {
@@ -277,6 +281,11 @@
   text-align: center;
   font-size: 10.5px; font-weight: 800; letter-spacing: -.2px; color: #7f97ae;
 }
+/* v615 — 폰에서는 오른쪽 아래에 떠 있는 [레키] 단추 자리를 비워 두어 시그니처 끝이 가리지 않게 */
+@media (max-width: 719px) {
+  .rka-foot { padding: 11px 98px 2px 4px; }
+  .rka-foot b, .rka-foot span { display: inline; }
+}
 
 /* ── PC · TV: 8열 격자로 넓게, 화면 정중앙 ─────────────────────────────── */
 @media (min-width: 720px) {
@@ -288,7 +297,7 @@
   .rka-note-tx b { font-size: 14px; }
   .rka-note-tx span { font-size: 12px; }
   .rka-quiet { height: 32px; font-size: 12.5px; padding: 0 13px 0 11px; }
-  .rka-body { padding: 14px 18px 16px; }
+  .rka-body { padding: 14px 18px calc(22px + env(safe-area-inset-bottom, 0px)); }
   .rka-hd b { font-size: 15px; }
   .rka-hd span { font-size: 11.5px; }
   .rka-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
