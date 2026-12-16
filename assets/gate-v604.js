@@ -273,7 +273,10 @@
     stage.innerHTML =
       '<div class="gt-sky"><span class="gt-sun"></span><span class="gt-moon"></span><span class="gt-stars" id="gt-stars"></span></div>'
       + '<div class="gt-scr" id="gt-scr">'
-        + '<video id="gt-vid" src="assets/rekka-promo-allinone-v16b.mp4" muted loop playsinline preload="metadata" '
+        /* v615 — 첫 화면이 까맣게 비어 보이지 않게: 홍보영상 대표 장면을 poster 로 먼저 깔고,
+           영상 본문은 preload="metadata" 로 가볍게(첫 부팅을 늦추지 않는다) 시작한다. */
+        + '<video id="gt-vid" src="assets/rekka-promo-allinone-v16b.mp4" '
+        + 'poster="assets/rekka-promo-poster-v1.jpg" muted loop playsinline preload="metadata" '
         + 'aria-label="렉카연대 최신 홍보영상 — 레키가 앱의 모든 기능을 소개합니다(무음 재생)"></video>'
         + '<span class="gt-scr-vig"></span>'
         + '<span class="gt-live"><i></i>LIVE</span>'
@@ -310,8 +313,10 @@
     top.appendChild(hello);
 
     var slogan = el('div', 'gt-slogan');
+    /* v615 — 대문에 현재 위치 기상 한 줄 배지(레이아웃을 밀지 않게 왼쪽에 살짝 띄우기) */
     /* v611 — 화면 끝 문구 통일: 「렉카연대 레키와 함께 · 미래를 보다, 미래를 산다!」 */
-    slogan.innerHTML = '<span class="gt-sg-1">렉카연대 레키와 함께</span>'
+    slogan.innerHTML = '<span class="gt-wx" id="gt-wx" hidden></span>'
+      + '<span class="gt-sg-1">렉카연대 레키와 함께</span>'
       + '<span class="gt-sg-3" aria-hidden="true">·</span>'
       + '<span class="gt-sg-2">미래를 보다, 미래를 산다!</span>';
     try { slogan.setAttribute('aria-label', '렉카연대 레키와 함께 · 미래를 보다, 미래를 산다!'); } catch (eSg) {}
@@ -509,6 +514,8 @@
 
   function say(text) {
     try {
+      /* v615 — 읽어 주는 동안만 레키가 살짝 커진다(문장 길이만큼) */
+      try { G.talkUntil = Date.now() + Math.max(1200, String(text || '').length * 170); } catch (eTA) {}
       if (window.speechSynthesis) {
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(text);
@@ -704,6 +711,7 @@
     G.pagesEl.scrollTo({ left: ix * w, behavior: quiet ? 'auto' : 'smooth' });
     syncPage(ix);
   }
+  var _firstVidAt = 0;
   function syncPage(ix) {
     var a = pageEls();
     ix = Math.max(0, Math.min(a.length - 1, ix | 0));
@@ -717,7 +725,15 @@
       d.classList.toggle('on', i === ix);
       d.setAttribute('aria-selected', i === ix ? 'true' : 'false');
     });
-    activateVideos(a[ix]);
+    /* v615 — 첫 진입: 4채널 타일 영상(4개)을 대문이 뜨자마자 동시에 받으면
+       홍보영상·첫 화면이 그만큼 늦어진다. 첫 장만 살짝(1.1초) 뒤에 받기 시작한다.
+       (그동안 타일은 포스터 그림으로 자리를 지킨다) */
+    if (!_firstVidAt) {
+      _firstVidAt = 1;
+      setTimeout(function () { try { activateVideos(a[ix]); } catch (e) {} }, 1100);
+    } else {
+      activateVideos(a[ix]);
+    }
   }
   function buildDots() {
     var box = $('gt-dots');
@@ -752,6 +768,16 @@
   function pauseAllVideos() {
     if (!G.pagesEl) return;
     [].slice.call(G.pagesEl.querySelectorAll('video.gt-ch-v')).forEach(function (v) { try { v.pause(); } catch (e) {} });
+  }
+  /* v615 — 대문이 떠 있는 동안은 뒤에 깔린 옛 화면의 TV 영상(1.5MB)을 멈춰 둔다.
+     첫 부팅이 그 다운로드와 대역폭을 나눠 쓰지 않게(주소창·전파가 약한 폰에서 체감 차이가 크다). */
+  function quietLegacyTv() {
+    try {
+      ['tv-vid-a', 'tv-vid-b'].forEach(function (id) {
+        var v = document.getElementById(id);
+        if (v && !v.paused) { try { v.pause(); } catch (e) {} }
+      });
+    } catch (e) {}
   }
   function isShown(node) {
     try { var r = node.getBoundingClientRect(); return r.width > 8 && r.height > 8 && r.bottom > 0 && r.top < (window.innerHeight || 900); }
@@ -890,6 +916,17 @@
       var hi = hq.children;
       for (var k = 0; k < hi.length; k++) {
         hi[k].style.height = live ? (4 + Math.round(Math.random() * 11)) + 'px' : '4px';
+      }
+    }
+    /* v615 — 환영 바 레키: 평소에는 왼쪽 자리에 그대로 살아 있고, 듣거나 읽어 줄 때만 살짝 커진다 */
+    if (G.rk) {
+      var speaking = false;
+      try { speaking = !!(window.speechSynthesis && window.speechSynthesis.speaking); } catch (eSp) {}
+      /* 말하는 중 창(say)이 잡아 둔 시간, 또는 마이크가 실제로 들을 때(작은 잔잔한 소리는 제외) */
+      var talkOn = !!(speaking || Date.now() < (G.talkUntil || 0) || lv >= 0.18);
+      if (talkOn !== !!G.rkTalk) {
+        G.rkTalk = talkOn;
+        try { G.rk.classList.toggle('rk-talk', talkOn); } catch (eT) {}
       }
     }
   }
@@ -1117,12 +1154,29 @@
     try { if (G.vid) G.vid.pause(); } catch (e) {}
     try { if (G.rkIdle) G.rkIdle.pause(); } catch (e2) {}
     pauseAllVideos();
+    /* v615 — 옛 화면으로 나가면 그 TV 영상을 다시 틀어 준다(대문에서 멈춰 둔 것) */
+    try { if (typeof window.rkTvPlay === 'function') window.rkTvPlay(); } catch (e3) {}
   }
   window.rkGateShow = show;
   window.rkGateHide = hide;
   window.rkGateOpen = function (k) { return runChannel(k); };
 
   /* ══ ⑨ 부팅 ═══════════════════════════════════════════════════════════ */
+  /* v615 — 대문 기상 배지: 앱이 이미 받아 둔 현재 위치 기상을 그대로 쓴다(wxNow).
+     아직 없으면 같은 값으로 한 번만 조회해 채운다(부팅을 막지 않게 뒤에서). */
+  function paintGateWx() {
+    var el2 = $('gt-wx');
+    if (!el2) return;
+    var w = null;
+    try { w = window.wxNow || null; } catch (e0) {}
+    if (!w || w.temp == null) { el2.hidden = true; return; }
+    el2.hidden = false;
+    el2.innerHTML = '<svg class="gt-wx-i" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-cloud"/></svg>'
+      + '<b>' + w.temp + '℃</b><span>' + (w.label || '') + '</span>';
+    el2.setAttribute('aria-label', '현재 위치 기상 ' + w.temp + '도 ' + (w.label || ''));
+  }
+  window.rkGateWx = paintGateWx;
+
   function boot() {
     if (G.boot) return;
     G.boot = true;
@@ -1139,6 +1193,27 @@
     G.waveEl = $('gt-wave');
     G.eq = [].slice.call(($('gt-snd-eq') || { children: [] }).children || []);
     buildDots();
+
+    /* v615 — 기상 배지 채우기(이미 받은 값 → 없으면 조용히 한 번 조회) */
+    try { paintGateWx(); } catch (eWx0) {}
+    /* v615 — 뒤에 깔린 옛 화면 TV 영상은 대문이 뜬 뒤 곷 멈춰 둔다(첫 부팅을 가볍게) */
+    setTimeout(function () { try { quietLegacyTv(); } catch (eQ) {} }, 350);
+    try {
+      if (!(window.wxNow && window.wxNow.temp != null) && typeof window.wxQuery === 'function') {
+        var la = null, lo = null;
+        try { la = parseFloat(lastLat); lo = parseFloat(lastLng); } catch (eL) {}
+        if (!isFinite(la) || !isFinite(lo)) {
+          try { la = RK_WX_FALLBACK.lat; lo = RK_WX_FALLBACK.lng; } catch (eF) { la = 37.3345; lo = 126.8636; }
+        }
+        setTimeout(function () {
+          try { window.wxQuery(la, lo, function () { try { paintGateWx(); } catch (e1) {} }); } catch (e2) {}
+        }, 900);
+      }
+    } catch (eWx1) {}
+    try {
+      new MutationObserver(function () { try { paintGateWx(); } catch (e3) {} })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-rkwx'] });
+    } catch (eWx2) {}
 
     patchOnce();
 

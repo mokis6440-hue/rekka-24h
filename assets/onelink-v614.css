@@ -107,8 +107,23 @@
 
 /* 지도 핀 */
 .ol-pin { position: relative; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1; }
-.ol-pin.me { width: 20px; height: 20px; border-radius: 50%; background: #2563eb; border: 3px solid #fff;
-  box-shadow: 0 0 0 0 rgba(37, 99, 235, .55); animation: olPulse 1.9s infinite; }
+/* v615 — 내 위치: 밋밋한 파란 점 대신 레키 얼굴이 든 큼직한 핀(아래 꼬리가 내 자리) + 맥박 */
+.ol-pin.me {
+  width: 40px; height: 40px; border-radius: 50%; overflow: visible;
+  background: #fff; border: 3px solid #1d4ed8;
+  box-shadow: 0 3px 10px rgba(15, 42, 84, .35), 0 0 0 0 rgba(37, 99, 235, .55);
+  animation: olPulsePin 1.9s infinite;
+}
+.ol-pin.me img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; display: block; }
+.ol-pin.me::after {
+  content: ''; position: absolute; left: 50%; bottom: -8px; width: 12px; height: 12px; margin-left: -6px;
+  background: #1d4ed8; border-radius: 2px; transform: rotate(45deg); z-index: -1;
+}
+@keyframes olPulsePin {
+  0%   { box-shadow: 0 3px 10px rgba(15, 42, 84, .35), 0 0 0 0 rgba(37, 99, 235, .55); }
+  70%  { box-shadow: 0 3px 10px rgba(15, 42, 84, .35), 0 0 0 16px rgba(37, 99, 235, 0); }
+  100% { box-shadow: 0 3px 10px rgba(15, 42, 84, .35), 0 0 0 0 rgba(37, 99, 235, 0); }
+}
 @keyframes olPulse { 0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, .5); } 70% { box-shadow: 0 0 0 14px rgba(37, 99, 235, 0); } 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); } }
 .ol-pin.drv, .ol-pin.cus, .ol-pin.cam { width: 26px; height: 26px; border-radius: 50%; background: #fff;
   border: 2px solid #94a3b8; box-shadow: 0 2px 6px rgba(15, 42, 84, .25); }
@@ -305,14 +320,40 @@
   #rk-vs.vs-split .vs-ans, #rk-vs.vs-split .vs-heard, #rk-vs.vs-split .vs-camhint { display: none; }
 }
 @media (max-width: 899px) {
-  #rk-vs.vs-split { padding-bottom: 42vh; }
+  /* ══ v615 — 폰 2분할: 통화 상자를 절대배치(42vh)에서 '문서 흐름'으로 내렸다 ══════════
+     실기기 제보(Screenshot_20261216_082016): ① 레키 캐릭터가 높이를 못 잡아 사라짐
+     ② [4채널][홈][뒤로] 가 통화 상자의 「통화 중 0:38」 을 덮음.
+     원인: 위 칸 내용(머리줄·5칩·자막칸·이퀄라이저·상태)이 padding-bottom(42vh) 위로 넘치면
+           flex 자식들이 그대로 아래로 흘러내려 절대배치된 통화 상자를 덮었다.
+           레키는 #vs-wall 이 남은 높이(수십 px)로 찌그러지며 같이 0 이 됐다.
+     고침: 통화 상자를 order 로 맨 아래 flex 칸으로 두어 겹침 자체를 없애고,
+           #vs-wall 에 레키 자리(최소 높이)를 보장한다. 중복되는 줄(슬로건·페이지점·
+           자막 입력줄·카메라 힌트)은 분할 중에만 숨겨 레키 자리를 만든다. */
+  #rk-vs.vs-split { padding-bottom: 0; }
   #rk-vs.vs-split > .vs-talk {
-    position: absolute; left: 0; right: 0; bottom: 0; height: 42vh;
+    position: relative; left: auto; right: auto; bottom: auto; height: auto;
+    order: 40; flex: 1 1 auto; min-height: 156px;
     display: flex; border-top: 1px solid #dbeafe; background: #fff;
-    box-shadow: 0 -8px 18px rgba(15, 42, 84, .08); z-index: 4;
+    box-shadow: 0 -8px 18px rgba(15, 42, 84, .06); z-index: 4;
   }
+  #rk-vs.vs-split > #rk-vs-nav { order: 30; }
+  #rk-vs.vs-split #vs-wall { flex: 1 0 auto; min-height: 128px; }
+  #rk-vs.vs-split .vs-hero { height: 100%; min-height: 0; margin: 2px 0 4px; }
+  #rk-vs.vs-split .vs-hero-img { height: 100%; }
+  #rk-vs.vs-split #vs-brand,
+  #rk-vs.vs-split #vs-dots,
+  #rk-vs.vs-split .vs-camhint,
+  #rk-vs.vs-split #vs-quick { display: none; }
+  #rk-vs.vs-split .vs-eq { height: 66px; }
   #rk-vs.vs-split .vs-ans, #rk-vs.vs-split .vs-heard { display: none; }
   #rk-vs.vs-split .vt-wave { display: none; }
+  #rk-vs.vs-split .vt-body { min-height: 0; }
+}
+@media (max-width: 899px) and (max-height: 700px) {
+  #rk-vs.vs-split #vs-wall { min-height: 108px; }
+  #rk-vs.vs-split .vs-eq { height: 54px; }
+  /* 상태 문구는 통화 상자 머리줄(vt-head)에 같은 내용이 있다 — 짧은 화면에서만 접는다 */
+  #rk-vs.vs-split #vs-status { display: none; }
 }
 
 /* ── 4분할(2×2) 모니터 — 확장해도 네 칸이 똑같은 크기로 화면을 꽉 채운다 ───── */
@@ -337,8 +378,10 @@ body.rk-tv-big #rk-gate .gt-page,
 html.rk-tv-big #rk-gate .gt-ch, body.rk-tv-big #rk-gate .gt-ch { min-width: 0 !important; min-height: 0 !important; }
 
 /* ── v614 — 레키 상담 창이 2분할일 때 [메뉴로][대문으로] 알약이 입력칸을 덮지 않게 ── */
+/* v615 — 분할 화면에서는 알약을 접는다: 통화 상자·하단 [4채널][홈][뒤로]가 이미
+   같은 길(대문·메뉴)을 열어 주고, 떠 있으면 채팅 입력칸을 덮는다. */
 @media (max-width: 899px) {
-  body.vs-split-on #rkm-pill { bottom: calc(42vh + 10px + env(safe-area-inset-bottom, 0px)) !important; }
+  body.vs-split-on #rkm-pill { display: none !important; }
 }
 @media (min-width: 900px) {
   body.vs-split-on #rkm-pill { display: none !important; }
@@ -513,3 +556,76 @@ html.rk-tv-big #rk-gate .gt-ch, body.rk-tv-big #rk-gate .gt-ch { min-width: 0 !i
 #rk-duo .du-map .leaflet-bottom.leaflet-right { bottom: 26px; }
 #rk-duo .du-map .leaflet-control-zoom { margin: 0 8px 8px 0 !important; }
 #rk-duo .du-map .leaflet-top.leaflet-left .leaflet-control-zoom { display: none !important; }
+
+/* ══ v615 — 레키 마이크 버튼(레키 얼굴 + 마이크 배지) ═══════════════════════
+   사장님 지시: [레키 말하기](지도 위)·[레키](전 화면 공통) 버튼의 일반 마이크 그림 대신
+   공식 레키 얼굴을 넣고, 오른쪽 아래에 작은 마이크 배지를 겹쳐 '말로 묻는 버튼'임을 알린다. */
+.rkmic {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; flex: 0 0 auto;
+}
+.rkmic img {
+  width: 100%; height: 100%; display: block; object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(2, 40, 90, .22));
+}
+.rkmic-dot {
+  position: absolute; right: -3px; bottom: -2px;
+  width: 15px; height: 15px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background-image: linear-gradient(180deg, #38bdf8, #0369a1); color: #fff;
+  box-shadow: 0 0 0 1.5px #fff, 0 1px 3px rgba(2, 40, 90, .3);
+}
+.rkmic-dot svg { width: 9px; height: 9px; }
+.rkmic.on .rkmic-dot { background-image: linear-gradient(180deg, #fb7185, #e11d48); animation: rkMicBeat .9s ease-in-out infinite; }
+@keyframes rkMicBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.16); } }
+
+/* 지도 위 [레키 말하기] 알약 — 아이콘과 글씨가 한 줄에 서고 눌림 상태를 색으로 보여 준다 */
+.du-layers button#du-mic {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 9px 2px 3px;
+}
+.du-layers button#du-mic .rkmic { width: 26px; height: 26px; }
+.du-layers button#du-mic.on { background: #fff1f2; border-color: #fda4af; color: #be123c; padding-right: 9px; }
+.du-layers button#du-mic .dumic-lb { font-size: 10px; font-weight: 900; letter-spacing: -.3px; }
+
+/* 전 화면 공통 [레키] — 어느 화면에서든 손끝에 잡히는 둥근 알약 */
+.rk-all-mic {
+  position: fixed; right: 10px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 1150;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 12px 5px 5px; border-radius: 999px;
+  border: 1px solid #bae6fd; background: linear-gradient(180deg, #ffffff, #eaf6ff);
+  color: #075985; font-family: inherit; font-size: 12px; font-weight: 900; letter-spacing: -.3px;
+  box-shadow: 0 6px 18px rgba(2, 84, 140, .22), inset 0 1px 0 #ffffff;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.rk-all-mic:active { transform: translateY(1px) scale(.98); }
+.rk-all-mic .rkmic { width: 34px; height: 34px; }
+.rk-all-mic .rkmic-dot { width: 16px; height: 16px; }
+.rk-all-mic.on { background: linear-gradient(180deg, #fff1f2, #ffe4e6); border-color: #fda4af; color: #be123c; }
+/* 대문(첫 화면)과 전체화면 방(2분할·관제)이 떠 있을 때는 그 화면의 버튼을 가리지 않게 숨는다 */
+body.rk-gate-on .rk-all-mic,
+body.vs-open .rk-all-mic,
+body.rkduo-open .rk-all-mic { display: none !important; }
+
+/* 지도 위 지역 이름 칩 (안산시 상록구 부곡동) */
+.du-region {
+  position: absolute; z-index: 816; right: 6px; bottom: 6px;
+  display: inline-flex; align-items: center; gap: 5px;
+  max-width: 62%;
+  padding: 3px 9px 3px 7px; border-radius: 999px;
+  background: rgba(255, 255, 255, .95); border: 1px solid #93c5fd;
+  box-shadow: 0 2px 8px rgba(15, 42, 84, .16);
+  font-size: 10px; font-weight: 900; color: #1e3a8a; letter-spacing: -.3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.du-region[hidden] { display: none !important; }
+.du-region i {
+  width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%;
+  background: #1d4ed8; box-shadow: 0 0 0 3px rgba(29, 78, 216, .16);
+}
+.du-region b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 900; }
+.du-mapnote { max-width: calc(100% - 12px); }
+@media (max-width: 420px) {
+  .du-mapnote { max-width: 56%; }
+}

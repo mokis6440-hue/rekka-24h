@@ -570,7 +570,7 @@
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">
 <meta name="googlebot" content="index,follow">
 <meta name="yetibot" content="index,follow">
-<meta name="theme-color" content="#FF3B6B">
+<meta name="theme-color" content="#EFF6FF">
 <meta name="format-detection" content="telephone=yes">
 <meta name="geo.region" content="KR">
 <meta name="geo.placename" content="대한민국 전국">
@@ -94898,6 +94898,50 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
   }
   #rk-gate .gt-rk.rk607-puff { animation: rk607Gone .5s ease-in forwards !important; }
   @keyframes rk607Gone { 0% { opacity: 1; } 100% { opacity: 0; transform: scale(.86); } }
+
+  /* ══ v615 — 환영 바 레키: 달려와 정착 → 그대로 상주 → 말할 때만 살짝 커진다 ═════════
+     사장님 확정: “휙 지나가 사라지지 말고, 왼쪽 자리에 계속 살아 있게. 말하거나 대답할 때만 살짝.”
+     · rk615-arrive : 왼쪽에서 폴짝 달려와 제자리에 서는 1.3초 등장(끝나면 클래스가 빠지고 그대로 남는다)
+     · rk-talk     : 듣는 중(live)·읽어 주는 중(speechSynthesis)에만 붙는 '살짝 커지는' 반응 */
+  #rk-gate .gt-rk { transition: transform .26s ease, filter .4s ease; }
+  /* 천천히 — 고객이 화면을 둘러볼 여유를 준다: 0.6초 쉬었다가 약 2.5초 동안 멀리서 다가온다 */
+  #rk-gate .gt-rk.rk615-arrive { animation: rk615Arrive 2.5s cubic-bezier(.25, .72, .3, 1) .6s both; }
+  /* 입체감 — 발밑 그림자가 멀리서 작게 생겼다가 앞으로 올수록 크고 진해지고, 브레이크 순간 살짝 눌린다 */
+  #rk-gate .gt-rk::before {
+    content: ''; position: absolute; left: 6%; right: 6%; bottom: -3px; height: 8px; border-radius: 50%;
+    background-image: radial-gradient(closest-side, rgba(15, 42, 84, .34), rgba(15, 42, 84, 0));
+    opacity: .9; z-index: 0; pointer-events: none;
+  }
+  #rk-gate .gt-rk .gt-rk-box { position: relative; z-index: 1; }
+  #rk-gate .gt-rk.rk615-arrive::before { animation: rk615Shadow 2.5s cubic-bezier(.25, .72, .3, 1) .6s both; }
+  @keyframes rk615Arrive {
+    0%   { transform: translate3d(-26px, 18px, 0) scale(.35) rotate(-15deg); opacity: 0; filter: blur(1.8px); }
+    12%  { opacity: .5; }
+    38%  { transform: translate3d(-16px, 6px, 0) scale(.58) rotate(-9deg); opacity: 1; filter: blur(.9px); }
+    62%  { transform: translate3d(-5px, -8px, 0) scale(.88) rotate(3deg); filter: blur(.2px); }
+    78%  { transform: translate3d(4px, -13px, 0) scale(1.08) rotate(-4deg); filter: blur(0); }
+    89%  { transform: translate3d(-3px, 1px, 0) scale(.985) rotate(1.6deg); }   /* 브레이크 — 살짝 눌리며 멈춘다 */
+    95%  { transform: translate3d(1px, -2px, 0) scale(1.015) rotate(-.8deg); }
+    100% { transform: none; opacity: 1; filter: none; }
+  }
+  @keyframes rk615Shadow {
+    0%   { transform: scale(.32); opacity: 0; }
+    38%  { transform: scale(.58); opacity: .32; }
+    78%  { transform: scale(.96); opacity: .82; }
+    89%  { transform: scale(1.12); opacity: .95; }
+    100% { transform: scale(1); opacity: .9; }
+  }
+  #rk-gate .gt-rk.rk-talk { transform: scale(1.09); }
+  #rk-gate .gt-rk.rk-talk .gt-rk-box { animation: gtRkTalk .92s ease-in-out infinite; }
+  @keyframes gtRkTalk {
+    0%, 100% { transform: translateY(0) scale(1); }
+    38%      { transform: translateY(-2px) scale(1.035); }
+    70%      { transform: translateY(0) scale(.99); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #rk-gate .gt-rk.rk615-arrive { animation: none !important; }
+    #rk-gate .gt-rk.rk-talk .gt-rk-box { animation: none !important; }
+  }
   /* 오프닝 동안 무대·슬로건은 살짝 가라앉았다가, 구름이 걷히면 메인 창이 짠! 하고 드러난다 */
   #rk-gate .gt-stage, #rk-gate .gt-slogan { transition: opacity .55s ease, transform .55s ease; }
   #rk-gate.rk607-intro .gt-stage, #rk-gate.rk607-intro .gt-slogan { opacity: .42; transform: scale(.985); }
@@ -100237,18 +100281,20 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
       rk.style.pointerEvents = 'none';
       rk.classList.remove('rk607-roll', 'rk607-puff');
       void rk.offsetWidth;
-      rk.classList.add('rk607-roll');
+      /* v615 — 사장님 확정("모두 다 적용"): 레키가 화면을 가로질러 휙 지나가 연기처럼 사라지던 연출을 없앤다.
+         이제는 왼쪽에서 반갑게 달려와 제자리에 정착하고, 그대로 계속 살아 있다(숨쉬기· 날씨 반응· 터치). */
+      rk.classList.add('rk615-arrive');
       spawnDust(rk);
       chime();
-      setTimeout(function () { try { spawnDust(rk); } catch (e) {} }, 900);
-      setTimeout(function () { try { rk.classList.add('rk607-puff'); spawnSmoke(rk); } catch (e) {} }, 1640);
-      setTimeout(function () { try { gate.classList.remove('rk607-intro'); } catch (e) {} }, 2050);
+      setTimeout(function () { try { spawnDust(rk); } catch (e) {}
+      }, 1700);
+      setTimeout(function () { try { gate.classList.remove('rk607-intro'); } catch (e) {} }, 2300);
       setTimeout(function () {
         try {
-          rk.classList.remove('rk607-roll', 'rk607-puff');
+          rk.classList.remove('rk615-arrive');
           rk.style.pointerEvents = '';
         } catch (e) {}
-      }, 2440);
+      }, 3300);
     } catch (e1) {}
     return true;
   }

@@ -1,18 +1,22 @@
 {
+  "id": "https://rekka24h.kr/rekka-24h/",
   "name": "렉카연대 긴급출동 서비스",
   "short_name": "렉카연대",
   "description": "렉카연대 | 구난 | 견인 | 긴급출동서비스. 전국 24시간 365일 렉카 | 구난 | 견인 | 셀프렉카(어부바) | 크레인 | 화물차 긴급출동. 소방서 | 관공서 | 고속도로 긴급상황(화재 | 전복 | 침수 | 도로 통제) 빠른 출동. 1톤~25톤 트럭 | 버스 | 특수차 전국 배차. 대표 1599-4984 | 폰 직통 010-4949-1079.",
   "lang": "ko",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
   "orientation": "any",
-  "background_color": "#FFF6F8",
-  "theme_color": "#FF3B6B",
+  "background_color": "#FFFFFF",
+  "theme_color": "#EFF6FF",
+  "prefer_related_applications": false,
   "related_applications": [
     {
       "platform": "webapp",
-      "url": "https://mokis6440-hue.github.io/rekka-24h/manifest.webmanifest"
+      "url": "https://rekka24h.kr/rekka-24h/manifest.webmanifest"
     },
     {
       "platform": "play",

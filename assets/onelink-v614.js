@@ -100,7 +100,7 @@
     S.meGu = j.gu || '';
     S.meCity = j.city || '';
     S.meFull = j.full || [S.meName, S.meGu, S.meCity].filter(Boolean).join(' ');
-    try { duoStrip(); olStrip(); } catch (e) {}
+    try { duoStrip(); olStrip(); duoRegion(); } catch (e) {}
   }
   function boundaryAt(lat, lng, cb) {
     var nm = S.meName || '';
@@ -205,14 +205,27 @@
       + '      <button type="button" class="on" data-l="cctv" onclick="rkDuoLayer(\'cctv\')">CCTV</button>'
       + '      <button type="button" class="on" data-l="area" onclick="rkDuoLayer(\'area\')">구역 경계</button>'
       + '      <button type="button" class="here" id="du-here" onclick="rkDuoHere()">내 위치로</button>'
-      + '      <button type="button" onclick="rkDuoMic()" id="du-mic">🎤 레키 말하기</button>'
+      + '      <button type="button" onclick="rkDuoMic()" id="du-mic" aria-label="레키 말하기 — 누르면 듣기 시작">' + rkMicIcon(false) + '<span class="dumic-lb">레키 말하기</span></button>'
       + '      <button type="button" onclick="rkDuoNavi()" id="du-navi">🧭 내비</button>'
       + '    </div>'
       + '    <div class="du-map" id="du-map"></div>'
+      + '    <div class="du-region" id="du-region" hidden></div>'
       + '    <div class="du-mapnote" id="du-note">지역 경계를 불러오는 중…</div>'
       + '  </section>'
       + '</div>';
   }
+
+  /* ── v615 — [레키 말하기]·[레키] 버튼 아이콘: 공식 레키 얼굴 + 마이크 배지 ────────
+     사장님 지시("레키아이콘적용", "레키마이크"): 일반 마이크 그림 대신 레키 얼굴을 쓰고,
+     작은 마이크 배지를 겹쳐 '말로 묻는 버튼'임을 한눈에 알게 한다. */
+  function rkMicIcon(on) {
+    return '<span class="rkmic' + (on ? ' on' : '') + '" aria-hidden="true">'
+      + '<img src="assets/rekki-mascot.png?v=615" alt="" width="30" height="30" decoding="async">'
+      + '<i class="rkmic-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></i>'
+      + '</span>';
+  }
+  window.rkMicIcon = rkMicIcon;
 
   window.rkDuoOpen = function (opt) {
     opt = opt || {};
@@ -254,6 +267,10 @@
           S.cams = items || [];
           S.camIdx = 0;
           duoCams();
+          /* v615 — 주변 CCTV를 찾은 즉시 지도에 카메라 핀을 박고(전에는 경계선이 먼저
+             끝나면 핀이 영영 안 그려졌다) 내 위치·경계·핀이 한 화면에 들어오게 맞춘다. */
+          duoMarkers();
+          duoFit();
           if (!S.cams.length) duoCamFail(why);
         }, 20);
       }
@@ -299,18 +316,31 @@
   function duoBoundary(me) {
     var nt = $('du-note');
     boundaryAt(me.lat, me.lng, function (j) {
-      if (j && j.ok && j.rings && j.rings.length && S.map && window.L) {
+      var rings = (j && j.ok && j.rings && j.rings.length)
+        ? j.rings.map(function (r) { return r.map(function (p) { return [p[0], p[1]]; }); }) : null;
+      /* v615 — 이름이 같은 '다른 동네' 경계를 받아 엉뚝한 곳에 선을 그리던 문제:
+         받은 경계 안에 내 위치가 들어 있을 때만 경계선을 그린다. */
+      var hit = false;
+      if (rings) {
+        for (var i = 0; i < rings.length; i++) { if (inRing(me.lat, me.lng, rings[i])) { hit = true; break; } }
+      }
+      if (rings && hit && S.map && window.L) {
         try { if (S.bound) S.map.removeLayer(S.bound); } catch (e) {}
-        var rings = j.rings.map(function (r) { return r.map(function (p) { return [p[0], p[1]]; }); });
-        S.bound = L.polygon(rings, { color: '#2563eb', weight: 2.4, fillColor: '#3b82f6', fillOpacity: 0.1, interactive: false }).addTo(S.layers.area);
+        S.bound = L.polygon(rings, { color: '#1d4ed8', weight: 3.2, opacity: .95, fillColor: '#3b82f6', fillOpacity: 0.12, interactive: false }).addTo(S.layers.area);
         if (nt) nt.textContent = (j.name || S.meName || '현재 지역') + ' 경계 표시 · ' + (j.level === 8 ? '행정동' : j.level === 7 ? '구' : '시') + ' 기준';
         duoMarkers();
+        duoRegion();
+        duoFit();
       } else if (nt) {
-        nt.textContent = (S.meName ? S.meName + ' · ' : '') + '경계 자료를 못 받아 위치 반경으로 표시합니다';
+        nt.textContent = rings
+          ? (S.meName ? S.meName + ' · ' : '') + '경계 자료가 지금 위치와 달라 900m 반경으로 표시합니다'
+          : (S.meName ? S.meName + ' · ' : '') + '경계 자료를 못 받아 위치 반경으로 표시합니다';
         if (S.map && window.L) {
           try { if (S.bound) S.map.removeLayer(S.bound); } catch (e) {}
           S.bound = L.circle([me.lat, me.lng], { radius: 900, color: '#2563eb', weight: 2, dashArray: '5 5', fillColor: '#3b82f6', fillOpacity: 0.06 }).addTo(S.layers.area);
         }
+        duoRegion();
+        duoFit();
       }
     });
   }
@@ -341,8 +371,61 @@
   }
 
   function pinIcon(kind, html, cls) {
+    /* v615 — 내 위치 핀은 레키 얼굴이 든 큰 핀(폼이 뾰족한 아래가 내 자리) */
+    if (kind === 'me') {
+      return L.divIcon({ className: 'ol-pinwrap ol-pinwrap-me',
+        html: '<span class="ol-pin me' + (cls ? ' ' + cls : '') + '">' + (html || '') + '</span>',
+        iconSize: [42, 52], iconAnchor: [21, 48] });
+    }
     return L.divIcon({ className: 'ol-pinwrap', html: '<span class="ol-pin ' + kind + (cls ? ' ' + cls : '') + '">' + (html || '') + '</span>', iconSize: [26, 26], iconAnchor: [13, 13] });
   }
+
+  /* v615 — 지도 위 지역 이름 칩(안산시 상록구 부곡동) — 경계선과 함께 "어느 동네인지"를 바로 보여 준다 */
+  function duoRegion() {
+    var el = $('du-region');
+    if (!el) return;
+    /* 주소 전체(도로명·우편번호) 대신 사람이 바로 알아보는 "시 구 동" 만 */
+    var nm = [S.meCity, S.meGu, S.meName].filter(Boolean).join(' ') || S.meName || '';
+    if (!nm) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = '<i aria-hidden="true"></i><b>' + esc(nm) + '</b>';
+  }
+
+  /* 점이 폴리곤 안에 있는지(레이 캐스팅) — 이름이 같은 다른 동네 경계를 받았는지 가려낸다 */
+  function inRing(lat, lng, ring) {
+    var inside = false;
+    for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      var yi = ring[i][0], xi = ring[i][1], yj = ring[j][0], xj = ring[j][1];
+      if (((yi > lat) !== (yj > lat)) && (lng < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-12) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+
+  /* v615 — 내 위치 · 행정동 경계 · 주변 CCTV 핀이 한 화면에 들어오게 맞춘다
+     (처음 한 번만, 그리고 [내 위치로]·다시 찾기 때 force). 사용자가 지도를 옮긴 뒤에는 건드리지 않는다. */
+  function duoFit(force) {
+    if (!S.map || !window.L) return;
+    if (!force && S.fitDone) return;
+    var b = null;
+    try { if (S.bound && S.bound.getBounds) b = L.latLngBounds(S.bound.getBounds()); } catch (e) {}
+    if (!b) b = L.latLngBounds([]);
+    var pts = [];
+    if (S.me) pts.push([S.me.lat, S.me.lng]);
+    for (var i = 0; i < S.cams.length && i < 30; i++) {
+      var c = S.cams[i];
+      if (!c || !isFinite(c.lat) || !isFinite(c.lng)) continue;
+      if (S.me && haversine(S.me.lat, S.me.lng, +c.lat, +c.lng) > 4) continue; /* 4km 넘는 먼 카메라는 빼고 */
+      pts.push([+c.lat, +c.lng]);
+    }
+    for (var j = 0; j < pts.length; j++) b.extend(pts[j]);
+    if (!b.isValid()) return;
+    try {
+      S.map.fitBounds(b, { padding: [22, 22], maxZoom: 15, animate: false });
+      S.fitDone = true;
+      setTimeout(function () { try { S.map.invalidateSize(); } catch (e) {} }, 140);
+    } catch (e2) {}
+  }
+  window.rkDuoFit = duoFit;
 
   function duoMarkers() {
     if (!S.map || !window.L) return;
@@ -360,7 +443,7 @@
       if (tip) m[key].bindTooltip(esc(tip), { direction: 'top', offset: [0, -12] });
       return m[key];
     }
-    if (S.me) put('me', S.me.lat, S.me.lng, 'me', '', S.layers.who, '내 위치 ' + (S.meName || ''));
+    if (S.me) put('me', S.me.lat, S.me.lng, 'me', '<img src="assets/rekki-3d-pin.png?v=615" alt="">', S.layers.who, '내 위치 ' + (S.meName || ''));
     var d = S.data || {};
     if (d.lat != null) put('cus', d.lat, d.lng, 'cus', '🆘', S.layers.who, '고객 ' + (d.name || ''));
     if (d.driver_lat != null) {
@@ -418,7 +501,7 @@
       var empty = $('du-empty');
       if (empty) { empty.hidden = false; empty.textContent = '주변 CCTV를 다시 찾는 중입니다…'; }
       camsNear(me.lat, me.lng, function (items, why) {
-        S.cams = items || []; S.camIdx = 0; duoCams(); duoMarkers();
+        S.cams = items || []; S.camIdx = 0; duoCams(); duoMarkers(); duoFit(true);
         if (!S.cams.length) duoCamFail(why); else toast('주변 CCTV ' + S.cams.length + '곳을 찾았습니다.');
       }, 20);
     }, true);
@@ -489,9 +572,9 @@
   window.rkDuoHere = function () {
     getMe(function (me) {
       if (!me) { toast('내 위치를 못 받았습니다 — 위치 권한을 확인해 주세요.'); return; }
-      whereName(me.lat, me.lng, function () { duoStrip(); duoBoundary(me); });
-      if (S.map) { try { S.map.setView([me.lat, me.lng], 15); } catch (e) {} }
-      camsNear(me.lat, me.lng, function (items) { S.cams = items || []; S.camIdx = 0; duoCams(); duoMarkers(); }, 20);
+      whereName(me.lat, me.lng, function () { duoStrip(); duoRegion(); duoBoundary(me); });
+      S.fitDone = false;
+      camsNear(me.lat, me.lng, function (items) { S.cams = items || []; S.camIdx = 0; duoCams(); duoMarkers(); duoFit(true); }, 20);
       duoMarkers();
       toast('내 위치로 맞췄습니다 — ' + (S.meName || ''));
     }, true);
@@ -618,8 +701,14 @@
     } catch (e2) { S.srOn = false; paintMic(); toast('마이크를 열지 못했습니다.'); }
   }
   function paintMic() {
+    var on = !!S.srOn;
     var b = $('du-mic');
-    if (b) { b.classList.toggle('on', !!S.srOn); b.textContent = S.srOn ? '🎙 듣는 중…' : '🎤 레키 말하기'; }
+    if (b) {
+      b.classList.toggle('on', on);
+      b.innerHTML = rkMicIcon(on) + '<span class="dumic-lb">' + (on ? '듣는 중…' : '레키 말하기') + '</span>';
+    }
+    var g = $('rk-all-mic');
+    if (g) { g.classList.toggle('on', on); g.innerHTML = rkMicIcon(on) + '<b>' + (on ? '듣는 중' : '레키') + '</b>'; }
   }
   function rkSayCmd(txt) {
     var t = String(txt || '').replace(/\s+/g, ' ').trim();
@@ -1531,7 +1620,7 @@
     mic.type = 'button'; mic.id = 'rk-all-mic';
     mic.className = 'rk-all-mic';
     mic.setAttribute('aria-label', '레키에게 말하기 — 어느 화면에서든');
-    mic.innerHTML = '<span>🎤</span><b>레키</b>';
+    mic.innerHTML = rkMicIcon(false) + '<b>레키</b>';
     document.body.appendChild(mic);
     globalMic();
 

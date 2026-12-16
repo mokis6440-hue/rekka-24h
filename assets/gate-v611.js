@@ -62,9 +62,12 @@
     if (sg.getAttribute('data-sig') === '611') return true;
     sg.setAttribute('data-sig', '611');
     sg.setAttribute('aria-label', SIG);
-    sg.innerHTML = '<span class="gt-sg-1">렉카연대 레키와 함께</span>'
+    sg.innerHTML = '<span class="gt-wx" id="gt-wx" hidden></span>'
+      + '<span class="gt-sg-1">렉카연대 레키와 함께</span>'
       + '<span class="gt-sg-3" aria-hidden="true">·</span>'
       + '<span class="gt-sg-2">미래를 보다, 미래를 산다!</span>';
+    /* v615 — 슬로건을 다시 그린 뒤에도 왼쪽 기상 배지가 살아 있게 바로 채운다 */
+    try { if (window.rkGateWx) window.rkGateWx(); } catch (eWx) {}
     return true;
   }
 
