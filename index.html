@@ -1878,10 +1878,26 @@ window.RKBOOT = (function () {
 /* v621 — 첫 화면 가림막 걷기: 원래 호출부는 본문 스크립트(지금은 지연 모듈) 안에 있어 늦게 돈다.
    첫 화면을 그리는 데 필요한 이 부분만 core 로 옮겨, 문서가 준비되면 바로 걷는다. */
 try {
-  if (typeof rkBootStart === 'function') {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rkBootStart);
-    else rkBootStart();
-  }
+  /* v621e — 대문(#rk-gate)이 실제로 그려진 뒤에 걷는다. 덜 만들어진 화면이 잠깐 보이지 않게. */
+  var _rkGateReady = function () {
+    try {
+      var g = document.getElementById('rk-gate');
+      if (!g || !g.children || !g.children.length) return false;
+      return !!(g.querySelector('.gt-stage') || g.querySelector('.gt-pages') || g.querySelector('.gt-wave') || g.querySelector('.gt-ch'));
+    } catch (e) { return false; }
+  };
+  var _rkBootBegin = function () {
+    try { if (typeof rkBootStart === 'function') rkBootStart(); } catch (e) {}
+  };
+  var _rkWaitGate = function () {
+    var t0 = Date.now();
+    (function poll() {
+      if (_rkGateReady() || Date.now() - t0 > 2500) { _rkBootBegin(); return; }
+      setTimeout(poll, 30);
+    })();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _rkWaitGate);
+  else _rkWaitGate();
 } catch (eBoot) {}
 
 /* 지연 모듈이 정의하던 전역 — 부팅 중에 불려도 ReferenceError 없이 넘어가게 '스텁'만 깔아 둔다.
