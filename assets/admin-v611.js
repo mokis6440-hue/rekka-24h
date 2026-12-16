@@ -18,6 +18,11 @@
   /* ── 지금까지 만든 영상 목록(public-rekka-app/assets) ─────────────────── */
   var CAT = [
     {
+      g: '앱 안내영상 (분할·기능)', items: [
+        { src: 'assets/guide-videos/21.mp4', title: '2·3·4분할 화면 안내 v622', on: 1 }
+      ]
+    },
+    {
       g: '대표 홍보영상', items: [
         { src: 'assets/rekka-promo-allinone-v16b.mp4', title: '올인원 홍보 v16b (9개월 최종)', on: 1 },
         { src: 'assets/rekka-promo-allinone-v14.mp4', title: '올인원 홍보 v14', on: 1 },

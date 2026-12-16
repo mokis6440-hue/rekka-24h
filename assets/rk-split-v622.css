@@ -1,0 +1,481 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   v622 (사장님 확정 사양) — 2분할 → 3분할 → 4분할 통일 구조 · 4채널 1/2화면
+   · 2분할(기본 영상통화)   : 위 = 레키 독립 고정 / 아래 = 나(채팅·파형·[📷]·입력)
+   · 3분할(문서·기능 열림)  : 위 = 실행된 문서·기능 / 아래 반반 = 좌 레키 | 우 나
+   · 4분할(카메라 분석)     : 위 반반 = 좌 촬영 사진 | 우 분석 결과·해결 영상
+                              아래 반반 = 좌 레키 | 우 나
+   · 4채널 1/2화면          : 위 1/2 = 채널 4개(2×2) / 아래 = 좌 레키 | 우 나
+   · 각 칸(레키·나·문서·카메라·분석·4채널 개별 칸)은 톡 누르거나 [⛶] 로 전체 확장,
+     다시 누르면 원래 2/3/4분할로 복귀.
+   칸 배치는 모두 #vs-wall 하나의 CSS 그리드가 맡는다 — 그래서 분할이 늘고 줄어도
+   레키·나 자리가 1px도 흔들리지 않는다.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 벽 안에 들어온 통화 상자·시그니처 3버튼·도크는 그리드 칸이 된다 ───────── */
+#rk-vs.rk-lay-on #vs-wall { position: relative; }
+#rk-vs.rk-lay-on #vs-wall > .vs-talk { display: flex !important; }
+#rk-vs.rk-lay-on #vs-wall > #rk-vs-nav { flex: 0 0 auto; }
+#rk-vs.rk-lay-on #vs-wall > .vs-dock { flex: 0 0 auto; }
+#rk-vs.rk-lay-on #vs-wall > .vs-talk,
+#rk-vs.rk-lay-on #vs-wall > #rk-vs-nav,
+#rk-vs.rk-lay-on #vs-wall > .vs-dock { min-width: 0; min-height: 0; }
+
+/* ── 칸 머리줄의 [⛶ 전체확장] [✕ 닫기] — 글자 대신 아이콘(칸이 좁아도 안 겹친다) ── */
+.vs-tv-hd .vs-tv-btn.rk-ic { width: 22px; height: 22px; padding: 0; display: inline-flex;
+  align-items: center; justify-content: center; font-size: 12px; line-height: 1; }
+.vs-tv-hd .vs-tv-btn.rk-ic svg { width: 12px; height: 12px; }
+.vs-tv-hd .vs-tv-btn.rk-ic[data-on="1"] { color: #fff; background-image: linear-gradient(180deg, #0ea5e9, #0369a1); }
+/* 마지막에 누른 칸 강조 (4채널) */
+#vs-wall > .vs-tv.rk-focus { box-shadow: 0 0 0 2px #0ea5e9, 0 6px 18px rgba(2, 40, 70, .18); }
+#vs-wall > .vs-tv.rk-focus .vs-tv-hd { background-image: linear-gradient(180deg, rgba(224, 242, 254, .96), rgba(186, 230, 253, .66)); }
+
+/* ── 나(통화 상자) 머리줄의 [⛶] ───────────────────────────────────────────── */
+#rk-vs .vs-talk .vt-head .rk-tx-exp { flex: 0 0 auto; width: 24px; height: 24px; margin: 0 0 0 5px;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer;
+  border: none; border-radius: 7px; color: #0369a1; background: #fff;
+  box-shadow: 0 1px 4px rgba(2, 40, 70, .14); }
+#rk-vs .vs-talk .vt-head .rk-tx-exp svg { width: 13px; height: 13px; }
+#rk-vs .vs-talk .vt-head .rk-tx-exp:active { transform: scale(.94); }
+
+/* ══ 분할별 그리드 — 폰(상하) ═══════════════════════════════════════════════ */
+@media (max-width: 899px) {
+  /* 2분할 — 위 레키 / 가운데 [4채널·홈·뒤로] / 아래 나 */
+  #rk-vs.rk-lay-on[data-rklay="2"] #vs-wall {
+    grid-template-areas: "main" "dock" "nav" "talk";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(116px, 1fr) auto auto clamp(210px, 36vh, 300px);
+  }
+  /* 3분할 — 위 문서·기능 한 칸(전체 폭) / 아래 반반 레키 | 나 */
+  #rk-vs.rk-lay-on[data-rklay="3"] #vs-wall {
+    grid-template-areas: "sa sa" "nav nav" "main talk" "dock talk";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(120px, 1fr) auto minmax(112px, 1.02fr) auto;
+  }
+  /* 3분할 b — 문서·기능이 두 개 열렸을 때: 위는 반반 두 칸 */
+  #rk-vs.rk-lay-on[data-rklay="3b"] #vs-wall {
+    grid-template-areas: "sa sb" "nav nav" "main talk" "dock talk";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(120px, 1fr) auto minmax(112px, 1.02fr) auto;
+  }
+  /* 3분할 s — 촬영한 사진만 있을 때 */
+  #rk-vs.rk-lay-on[data-rklay="3s"] #vs-wall {
+    grid-template-areas: "p1 p1" "nav nav" "main talk" "dock talk";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(120px, 1fr) auto minmax(112px, 1.02fr) auto;
+  }
+  /* 4분할 — 위 반반 촬영 | 분석 · 아래 반반 레키 | 나 */
+  #rk-vs.rk-lay-on[data-rklay="4"] #vs-wall {
+    grid-template-areas: "p1 p2" "nav nav" "main talk" "dock talk";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(120px, 1fr) auto minmax(112px, 1.02fr) auto;
+  }
+  /* 4채널 1/2화면 — 위 1/2 에 4개 채널(2×2) · 아래 1/2 좌 레키 | 우 나 */
+  #rk-vs.rk-lay-on[data-rklay="ch4"] #vs-wall {
+    grid-template-areas: "sa sb" "sc sd" "nav nav" "main talk" "dock talk";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(62px, 1fr) minmax(62px, 1fr) auto minmax(112px, 1.9fr) auto;
+  }
+}
+
+/* ══ 분할별 그리드 — PC·와이드TV ═════════════════════════════════════════════ */
+@media (min-width: 900px) {
+  /* 2분할은 지금처럼 좌 레키 / 우 나 */
+  #rk-vs.rk-lay-on[data-rklay="2"] #vs-wall {
+    grid-template-areas: "main talk" "dock talk" "nav talk";
+    grid-template-columns: minmax(0, 1fr) min(38%, 460px);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+  #rk-vs.rk-lay-on[data-rklay="3"] #vs-wall {
+    grid-template-areas: "sa sa" "nav nav" "main talk" "dock talk";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(160px, 1fr) auto minmax(150px, 1.02fr) auto;
+  }
+  #rk-vs.rk-lay-on[data-rklay="3b"] #vs-wall {
+    grid-template-areas: "sa sb" "nav nav" "main talk" "dock talk";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(160px, 1fr) auto minmax(150px, 1.02fr) auto;
+  }
+  #rk-vs.rk-lay-on[data-rklay="3s"] #vs-wall {
+    grid-template-areas: "p1 p1" "nav nav" "main talk" "dock talk";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(160px, 1fr) auto minmax(150px, 1.02fr) auto;
+  }
+  #rk-vs.rk-lay-on[data-rklay="4"] #vs-wall {
+    grid-template-areas: "p1 p2" "nav nav" "main talk" "dock talk";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(160px, 1fr) auto minmax(150px, 1.02fr) auto;
+  }
+  #rk-vs.rk-lay-on[data-rklay="ch4"] #vs-wall {
+    grid-template-areas: "sa sb" "sc sd" "nav nav" "main talk" "dock talk";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(90px, 1fr) minmax(90px, 1fr) auto minmax(150px, 1.9fr) auto;
+  }
+}
+
+/* ══ 접어 둔 칸 — 레키·나 자리를 밀지 않게 아예 자리를 비운다 ═══════════════ */
+#rk-vs.rk-lay-on #vs-wall > .vs-tv.rk-tuck { display: none !important; }
+
+/* ══ 한 칸만 전체 확장(TV 확대) — 나머지 칸·줄은 감춘다 ═════════════════════ */
+/* 칸 확대 = 1채널(2중모니터) — 고른 칸이 위를 다 쓰고, 아래는 나(채팅)가 그대로 */
+@media (max-width: 899px) {
+  #rk-vs.rk-lay-on[data-rklay="solo"] #vs-wall {
+    grid-template-areas: "main" "dock" "nav" "talk";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(116px, 1fr) auto auto clamp(180px, 30vh, 260px);
+  }
+}
+@media (min-width: 900px) {
+  #rk-vs.rk-lay-on[data-rklay="solo"] #vs-wall {
+    grid-template-areas: "main talk" "dock talk" "nav talk";
+    grid-template-columns: minmax(0, 1fr) min(38%, 460px);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+}
+
+/* ══ 레키 칸 / 나 칸 전체 확장 ═══════════════════════════════════════════════ */
+#rk-vs.rk-lay-on[data-rkcell="main"] #vs-wall {
+  grid-template-areas: "main";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+#rk-vs.rk-lay-on[data-rkcell="main"] #vs-wall > :not(#vs-tv-main) { display: none !important; }
+#rk-vs.rk-lay-on[data-rkcell="talk"] #vs-wall {
+  grid-template-areas: "talk";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+#rk-vs.rk-lay-on[data-rkcell="talk"] #vs-wall > :not(.vs-talk) { display: none !important; }
+/* 확장한 나 칸은 한 화면을 다 쓰므로 입력줄·말풍선이 넉넉해진다 */
+#rk-vs.rk-lay-on[data-rkcell="talk"] #vs-wall > .vs-talk { border-top: none; box-shadow: none; }
+
+/* 촬영·분석 칸도 같은 방식으로 전체 확장 */
+#rk-vs.rk-lay-on[data-rkcell="shot"] #vs-wall {
+  grid-template-areas: "p1";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+#rk-vs.rk-lay-on[data-rkcell="shot"] #vs-wall > :not(#rk-shot) { display: none !important; }
+#rk-vs.rk-lay-on[data-rkcell="vision"] #vs-wall {
+  grid-template-areas: "p2";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+#rk-vs.rk-lay-on[data-rkcell="vision"] #vs-wall > :not(#rk-vision) { display: none !important; }
+
+/* 레키 칸 구석의 [⛶] — 2분할에서는 칸 머리줄이 숨겨지므로 따로 둔다 */
+#vs-tv-main > .rk-main-exp {
+  position: absolute; right: 6px; top: 6px; z-index: 6; width: 26px; height: 26px; padding: 0;
+  display: none; align-items: center; justify-content: center; cursor: pointer;
+  border: none; border-radius: 8px; color: #0369a1; background: rgba(255, 255, 255, .82);
+  box-shadow: 0 1px 6px rgba(2, 40, 70, .18), inset 0 0 0 1px rgba(186, 230, 253, .9);
+}
+#vs-tv-main > .rk-main-exp svg { width: 13px; height: 13px; }
+#vs-tv-main > .rk-main-exp:active { transform: scale(.94); }
+/* 2분할에서만(레키 칸 머리줄이 숨겨질 때) 구석 [⛶] 를 띄운다 — 다른 분할은 머리줄 버튼을 쓴다 */
+#rk-vs.rk-lay-on[data-rklay="2"] #vs-tv-main > .rk-main-exp { display: inline-flex; }
+#rk-vs[data-part="night"].rk-lay-on #vs-tv-main > .rk-main-exp { color: #bae6fd; background: rgba(15, 36, 64, .72); }
+
+/* 레키·나 칸의 확장 해제 버튼 */
+#rk-cell-ret { position: absolute; left: 8px; top: calc(56px + env(safe-area-inset-top, 0px)); z-index: 41;
+  display: flex; gap: 5px; }
+#rk-cell-ret[hidden] { display: none !important; }
+#rk-cell-ret button { border: none; cursor: pointer; font-family: inherit; padding: 5px 11px; border-radius: 999px;
+  font-size: 11px; font-weight: 900; color: #fff;
+  background-image: linear-gradient(180deg, rgba(2, 132, 199, .97), rgba(3, 105, 161, .97));
+  box-shadow: 0 3px 10px rgba(2, 40, 70, .30), inset 0 1px 0 rgba(255, 255, 255, .3); }
+#rk-cell-ret button:active { transform: scale(.96); }
+
+/* ══ 3·4·4채널 모드의 레키 칸 — 칸 높이에 맞춰 레키가 가득 차게 ═══════════════ */
+#rk-vs.rk-lay-on[data-rklay="3"] #vs-tv-main .vs-scroll,
+#rk-vs.rk-lay-on[data-rklay="3b"] #vs-tv-main .vs-scroll,
+#rk-vs.rk-lay-on[data-rklay="3s"] #vs-tv-main .vs-scroll,
+#rk-vs.rk-lay-on[data-rklay="4"] #vs-tv-main .vs-scroll,
+#rk-vs.rk-lay-on[data-rklay="ch4"] #vs-tv-main .vs-scroll,
+#rk-vs.rk-lay-on[data-rkcell="main"] #vs-tv-main .vs-scroll {
+  flex: 1 1 0%; min-height: 0; overflow: hidden; padding: 2px 6px 3px; display: flex; flex-direction: column;
+}
+#rk-vs.rk-lay-on[data-rklay="3"] #vs-tv-main .vs-mid,
+#rk-vs.rk-lay-on[data-rklay="3b"] #vs-tv-main .vs-mid,
+#rk-vs.rk-lay-on[data-rklay="3s"] #vs-tv-main .vs-mid,
+#rk-vs.rk-lay-on[data-rklay="4"] #vs-tv-main .vs-mid,
+#rk-vs.rk-lay-on[data-rklay="ch4"] #vs-tv-main .vs-mid,
+#rk-vs.rk-lay-on[data-rkcell="main"] #vs-tv-main .vs-mid {
+  flex: 1 1 0%; min-height: 0; height: auto; margin: 0; overflow: hidden; display: flex; flex-direction: column;
+  justify-content: center;
+}
+#rk-vs.rk-lay-on[data-rklay="3"] #vs-tv-main .vs-hero,
+#rk-vs.rk-lay-on[data-rklay="3b"] #vs-tv-main .vs-hero,
+#rk-vs.rk-lay-on[data-rklay="3s"] #vs-tv-main .vs-hero,
+#rk-vs.rk-lay-on[data-rklay="4"] #vs-tv-main .vs-hero,
+#rk-vs.rk-lay-on[data-rklay="ch4"] #vs-tv-main .vs-hero,
+#rk-vs.rk-lay-on[data-rkcell="main"] #vs-tv-main .vs-hero {
+  flex: 1 1 0%; height: auto; min-height: 0; margin: 0;
+}
+#rk-vs.rk-lay-on[data-rklay="3"] #vs-tv-main .vs-hero-in,
+#rk-vs.rk-lay-on[data-rklay="3b"] #vs-tv-main .vs-hero-in,
+#rk-vs.rk-lay-on[data-rklay="3s"] #vs-tv-main .vs-hero-in,
+#rk-vs.rk-lay-on[data-rklay="4"] #vs-tv-main .vs-hero-in,
+#rk-vs.rk-lay-on[data-rklay="ch4"] #vs-tv-main .vs-hero-in,
+#rk-vs.rk-lay-on[data-rkcell="main"] #vs-tv-main .vs-hero-in { height: 100%; }
+#rk-vs.rk-lay-on[data-rklay="3"] #vs-tv-main .vs-hero-lekki,
+#rk-vs.rk-lay-on[data-rklay="3b"] #vs-tv-main .vs-hero-lekki,
+#rk-vs.rk-lay-on[data-rklay="3s"] #vs-tv-main .vs-hero-lekki,
+#rk-vs.rk-lay-on[data-rklay="4"] #vs-tv-main .vs-hero-lekki,
+#rk-vs.rk-lay-on[data-rklay="ch4"] #vs-tv-main .vs-hero-lekki,
+#rk-vs.rk-lay-on[data-rkcell="main"] #vs-tv-main .vs-hero-lekki { height: 100%; }
+#rk-vs.rk-lay-on[data-rklay="3"] #vs-tv-main .vs-hero-img,
+#rk-vs.rk-lay-on[data-rklay="3b"] #vs-tv-main .vs-hero-img,
+#rk-vs.rk-lay-on[data-rklay="3s"] #vs-tv-main .vs-hero-img,
+#rk-vs.rk-lay-on[data-rklay="4"] #vs-tv-main .vs-hero-img,
+#rk-vs.rk-lay-on[data-rklay="ch4"] #vs-tv-main .vs-hero-img,
+#rk-vs.rk-lay-on[data-rkcell="main"] #vs-tv-main .vs-hero-img {
+  height: 100%; width: auto; max-height: 100%; object-fit: contain;
+}
+/* 반 칸 레키에서는 자막 카드·안내·버튼을 무대에서 걷어 낸다(통화 상자에 같은 내용이 있다) */
+#rk-vs.rk-lay-on[data-rklay="3"] #vs-tv-main .vs-ans,
+#rk-vs.rk-lay-on[data-rklay="3b"] #vs-tv-main .vs-ans,
+#rk-vs.rk-lay-on[data-rklay="3s"] #vs-tv-main .vs-ans,
+#rk-vs.rk-lay-on[data-rklay="4"] #vs-tv-main .vs-ans,
+#rk-vs.rk-lay-on[data-rklay="ch4"] #vs-tv-main .vs-ans,
+#rk-vs.rk-lay-on[data-rkcell="main"] #vs-tv-main .vs-ans,
+#rk-vs.rk-lay-on[data-rklay="3"] #vs-tv-main .vs-heard,
+#rk-vs.rk-lay-on[data-rklay="3b"] #vs-tv-main .vs-heard,
+#rk-vs.rk-lay-on[data-rklay="3s"] #vs-tv-main .vs-heard,
+#rk-vs.rk-lay-on[data-rklay="4"] #vs-tv-main .vs-heard,
+#rk-vs.rk-lay-on[data-rklay="ch4"] #vs-tv-main .vs-heard,
+#rk-vs.rk-lay-on[data-rklay="3"] #vs-tv-main .vs-acts,
+#rk-vs.rk-lay-on[data-rklay="3b"] #vs-tv-main .vs-acts,
+#rk-vs.rk-lay-on[data-rklay="3s"] #vs-tv-main .vs-acts,
+#rk-vs.rk-lay-on[data-rklay="4"] #vs-tv-main .vs-acts,
+#rk-vs.rk-lay-on[data-rklay="ch4"] #vs-tv-main .vs-acts,
+#rk-vs.rk-lay-on[data-rklay="3"] #vs-tv-main .vs-announce,
+#rk-vs.rk-lay-on[data-rklay="3b"] #vs-tv-main .vs-announce,
+#rk-vs.rk-lay-on[data-rklay="3s"] #vs-tv-main .vs-announce,
+#rk-vs.rk-lay-on[data-rklay="4"] #vs-tv-main .vs-announce,
+#rk-vs.rk-lay-on[data-rklay="ch4"] #vs-tv-main .vs-announce,
+#rk-vs.rk-lay-on[data-rklay="3"] #vs-tv-main .vs-hi,
+#rk-vs.rk-lay-on[data-rklay="3b"] #vs-tv-main .vs-hi,
+#rk-vs.rk-lay-on[data-rklay="3s"] #vs-tv-main .vs-hi,
+#rk-vs.rk-lay-on[data-rklay="4"] #vs-tv-main .vs-hi,
+#rk-vs.rk-lay-on[data-rklay="ch4"] #vs-tv-main .vs-hi { display: none !important; }
+
+/* ── 반 칸의 이퀼라이저(말하기 버튼) — 볼륨·상태줄은 통화 상자와 겹치지 않게 접는다 ── */
+#rk-vs.rk-lay-on[data-rklay="3"] .vs-dock,
+#rk-vs.rk-lay-on[data-rklay="3b"] .vs-dock,
+#rk-vs.rk-lay-on[data-rklay="3s"] .vs-dock,
+#rk-vs.rk-lay-on[data-rklay="4"] .vs-dock,
+#rk-vs.rk-lay-on[data-rklay="ch4"] .vs-dock {
+  padding: 0 6px 4px; background-image: none;
+}
+#rk-vs.rk-lay-on[data-rklay="3"] .vs-dock #rk-vol-row-vs,
+#rk-vs.rk-lay-on[data-rklay="3b"] .vs-dock #rk-vol-row-vs,
+#rk-vs.rk-lay-on[data-rklay="3s"] .vs-dock #rk-vol-row-vs,
+#rk-vs.rk-lay-on[data-rklay="4"] .vs-dock #rk-vol-row-vs,
+#rk-vs.rk-lay-on[data-rklay="ch4"] .vs-dock #rk-vol-row-vs,
+#rk-vs.rk-lay-on[data-rklay="3"] .vs-dock .vs-status,
+#rk-vs.rk-lay-on[data-rklay="3b"] .vs-dock .vs-status,
+#rk-vs.rk-lay-on[data-rklay="3s"] .vs-dock .vs-status,
+#rk-vs.rk-lay-on[data-rklay="4"] .vs-dock .vs-status,
+#rk-vs.rk-lay-on[data-rklay="ch4"] .vs-dock .vs-status { display: none !important; }
+#rk-vs.rk-lay-on[data-rklay="3"] .vs-eq,
+#rk-vs.rk-lay-on[data-rklay="3b"] .vs-eq,
+#rk-vs.rk-lay-on[data-rklay="3s"] .vs-eq,
+#rk-vs.rk-lay-on[data-rklay="4"] .vs-eq,
+#rk-vs.rk-lay-on[data-rklay="ch4"] .vs-eq {
+  height: 50px; border-radius: 13px; padding: 6px;
+}
+#rk-vs.rk-lay-on[data-rklay="3"] .vs-eq .vs-tip,
+#rk-vs.rk-lay-on[data-rklay="3b"] .vs-eq .vs-tip,
+#rk-vs.rk-lay-on[data-rklay="3s"] .vs-eq .vs-tip,
+#rk-vs.rk-lay-on[data-rklay="4"] .vs-eq .vs-tip,
+#rk-vs.rk-lay-on[data-rklay="ch4"] .vs-eq .vs-tip { display: none !important; }
+#rk-vs.rk-lay-on[data-rklay="3"] .vs-eq .vs-bars,
+#rk-vs.rk-lay-on[data-rklay="3b"] .vs-eq .vs-bars,
+#rk-vs.rk-lay-on[data-rklay="3s"] .vs-eq .vs-bars,
+#rk-vs.rk-lay-on[data-rklay="4"] .vs-eq .vs-bars,
+#rk-vs.rk-lay-on[data-rklay="ch4"] .vs-eq .vs-bars { inset: 6px; }
+
+/* ══ 반 칸이 된 나(통화 상자) — 좁아도 입력줄 한 줄이 그대로 들어간다 ═════════ */
+#rk-vs.rk-lay-on[data-rklay="3"] .vs-talk,
+#rk-vs.rk-lay-on[data-rklay="3b"] .vs-talk,
+#rk-vs.rk-lay-on[data-rklay="3s"] .vs-talk,
+#rk-vs.rk-lay-on[data-rklay="4"] .vs-talk,
+#rk-vs.rk-lay-on[data-rklay="ch4"] .vs-talk { border-top: none; border-left: 1px solid #dbeafe; box-shadow: none; }
+#rk-vs.rk-lay-on[data-rklay="3"] .vs-talk .vt-steps,
+#rk-vs.rk-lay-on[data-rklay="3b"] .vs-talk .vt-steps,
+#rk-vs.rk-lay-on[data-rklay="3s"] .vs-talk .vt-steps,
+#rk-vs.rk-lay-on[data-rklay="4"] .vs-talk .vt-steps,
+#rk-vs.rk-lay-on[data-rklay="ch4"] .vs-talk .vt-steps { display: none; }
+#rk-vs.rk-lay-on[data-rklay="3"] .vs-talk .vt-inp,
+#rk-vs.rk-lay-on[data-rklay="3b"] .vs-talk .vt-inp,
+#rk-vs.rk-lay-on[data-rklay="3s"] .vs-talk .vt-inp,
+#rk-vs.rk-lay-on[data-rklay="4"] .vs-talk .vt-inp,
+#rk-vs.rk-lay-on[data-rklay="ch4"] .vs-talk .vt-inp { gap: 4px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); }
+#rk-vs.rk-lay-on[data-rklay="3"] .vs-talk .vt-shotbtn,
+#rk-vs.rk-lay-on[data-rklay="3b"] .vs-talk .vt-shotbtn,
+#rk-vs.rk-lay-on[data-rklay="3s"] .vs-talk .vt-shotbtn,
+#rk-vs.rk-lay-on[data-rklay="4"] .vs-talk .vt-shotbtn,
+#rk-vs.rk-lay-on[data-rklay="ch4"] .vs-talk .vt-shotbtn { flex: 0 0 34px; width: 34px; height: 34px; }
+#rk-vs.rk-lay-on[data-rklay="3"] .vs-talk .vt-inp input,
+#rk-vs.rk-lay-on[data-rklay="3b"] .vs-talk .vt-inp input,
+#rk-vs.rk-lay-on[data-rklay="3s"] .vs-talk .vt-inp input,
+#rk-vs.rk-lay-on[data-rklay="4"] .vs-talk .vt-inp input,
+#rk-vs.rk-lay-on[data-rklay="ch4"] .vs-talk .vt-inp input { font-size: 11px; padding: 8px 9px; }
+#rk-vs.rk-lay-on[data-rklay="3"] .vs-talk .vt-inp button,
+#rk-vs.rk-lay-on[data-rklay="3b"] .vs-talk .vt-inp button,
+#rk-vs.rk-lay-on[data-rklay="3s"] .vs-talk .vt-inp button,
+#rk-vs.rk-lay-on[data-rklay="4"] .vs-talk .vt-inp button,
+#rk-vs.rk-lay-on[data-rklay="ch4"] .vs-talk .vt-inp button { font-size: 11px; padding: 8px 10px; }
+
+/* ══ 새 칸 — ① 촬영한 사진 ② 분석 결과·해결 영상 ④ 4채널 빈 칸 ══════════════ */
+#vs-wall > .rk-extra { background-image: linear-gradient(180deg, #ffffff 0%, #f2faff 100%); }
+#vs-wall > .rk-extra[hidden] { display: none !important; }
+.rk-shot-bd { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 4px; padding: 0 5px 5px; }
+.rk-shot-imgwrap { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center;
+  background: #0b1622; border-radius: 10px; overflow: hidden; }
+.rk-shot-imgwrap img, .rk-shot-imgwrap video { max-width: 100%; max-height: 100%; width: auto; height: auto;
+  object-fit: contain; display: block; }
+.rk-shot-cap { flex: 0 0 auto; font-size: 9.5px; font-weight: 800; color: #475569; text-align: center;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rk-vs-bd { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 5px; padding: 2px 6px 6px; }
+.rk-vs-bd .rk-vs-tx { white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere;
+  font-size: 11.5px; font-weight: 800; line-height: 1.5; color: #0f172a; }
+.rk-vs-bd .rk-vs-spin { display: inline-block; width: 11px; height: 11px; margin-right: 6px; vertical-align: -1px;
+  border-radius: 50%; border: 2px solid rgba(37, 99, 235, .25); border-top-color: #2563eb;
+  animation: rkVtSpin .8s linear infinite; }
+@keyframes rkVtSpin { to { transform: rotate(360deg); } }
+.rk-vs-bd .rk-vs-btnrow { display: flex; flex-wrap: wrap; gap: 4px; }
+.rk-vs-bd .rk-vs-btnrow button { flex: 0 0 auto; font-family: inherit; font-size: 10px; font-weight: 900;
+  color: #0369a1; padding: 5px 8px; border-radius: 999px; border: 1.5px solid #7dd3fc; background: #f0f9ff; cursor: pointer; }
+.rk-vs-bd .rk-vs-btnrow button:active { background: #bae6fd; }
+.rk-vs-bd .rk-vs-vid { flex: 0 0 auto; border-radius: 9px; overflow: hidden; background: #0b1622; }
+.rk-vs-bd .rk-vs-vid video { display: block; width: 100%; max-height: 108px; background: #0b1622; }
+.rk-vs-bd .rk-vs-vidcap { font-size: 9px; font-weight: 900; color: #64748b; margin: 1px 0 0; }
+/* 4채널의 네 번째 칸 — 채널을 고르는 칸 */
+.rk-pick { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 4px;
+  align-items: stretch; justify-content: center; padding: 0 6px 6px; }
+.rk-pick p { margin: 0 0 1px; font-size: 9.5px; font-weight: 900; color: #64748b; text-align: center; }
+.rk-pick .rk-pick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.rk-pick button { font-family: inherit; font-size: 9.5px; font-weight: 900; color: #0369a1; cursor: pointer;
+  padding: 6px 3px; border-radius: 9px; border: 1.4px solid #bae6fd; background: #fff; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; }
+.rk-pick button:active { background: #e0f2fe; }
+
+/* ══ 4분할의 위 두 칸은 반 칸이라 머리줄·본문 여백을 줄인다 ══════════════════ */
+#rk-vs.rk-lay-on[data-rklay="4"] #vs-wall > #rk-shot .vs-tv-hd,
+#rk-vs.rk-lay-on[data-rklay="4"] #vs-wall > #rk-vision .vs-tv-hd,
+#rk-vs.rk-lay-on[data-rklay="3s"] #vs-wall > #rk-shot .vs-tv-hd,
+#rk-vs.rk-lay-on[data-rklay="ch4"] #vs-wall > #rk-slot4 .vs-tv-hd { padding: 4px 5px 2px; min-height: 18px; }
+#rk-vs.rk-lay-on[data-rklay="4"] #vs-wall > #rk-shot .vs-tv-ttl,
+#rk-vs.rk-lay-on[data-rklay="4"] #vs-wall > #rk-vision .vs-tv-ttl { font-size: 10px; }
+
+/* 날씨 배경(밤)에서도 새 칸 글씨가 읽히게 */
+#rk-vs[data-part="night"].rk-lay-on #vs-wall > .rk-extra { background-image: linear-gradient(180deg, #16283f 0%, #0e1e33 100%); }
+#rk-vs[data-part="night"].rk-lay-on #vs-wall > .rk-extra .vs-tv-ttl { color: #e0f2fe; }
+#rk-vs[data-part="night"].rk-lay-on #vs-wall > .rk-extra .rk-vs-bd .rk-vs-tx { color: #e8f4ff; }
+#rk-vs[data-part="night"].rk-lay-on #vs-wall > .rk-extra .rk-pick p { color: #9dbdd8; }
+
+/* ══ 두 단계 확장 — 칸 확대(1채널) → [⛶ 전체화면](100%) → [축소] ═════════════
+   사장님 제보: 운전모드(5페이지) 4채널에서 칸을 [확대]해 1채널(2중모니터)로 키운 뒤
+   한 번 더 화면 전체로 키울 길이 없었다. */
+#rk-stage-bar {
+  position: absolute; right: 6px; top: calc(34px + env(safe-area-inset-top, 0px));
+  z-index: 80; display: flex; gap: 5px;
+}
+#rk-stage-bar[hidden] { display: none !important; }
+#rk-stage-bar button {
+  display: inline-flex; align-items: center; gap: 4px; border: none; cursor: pointer; font-family: inherit;
+  font-size: 11px; font-weight: 900; letter-spacing: -.2px; padding: 5px 10px; border-radius: 999px; color: #fff;
+  background-image: linear-gradient(180deg, rgba(2, 132, 199, .97), rgba(3, 105, 161, .97));
+  box-shadow: 0 3px 10px rgba(2, 40, 70, .30), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+#rk-stage-bar button svg { width: 12px; height: 12px; }
+#rk-stage-bar button:active { transform: scale(.96); }
+#rk-stage-bar button[data-rkb="back"] {
+  background-image: linear-gradient(180deg, rgba(51, 65, 85, .96), rgba(15, 23, 42, .96));
+}
+
+/* 전체화면(100%) — 머리줄·페이지 탭·슬로건·도크를 걷고 그 칸 하나가 화면을 다 쓴다 */
+#rk-vs.rk-lay-on[data-rkfull="1"] #vs-wall {
+  position: absolute; inset: 0; z-index: 70; margin: 0; padding: 0; gap: 0;
+  border-radius: 0; background: #0b1622;
+  grid-template-areas: "main";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+#rk-vs.rk-lay-on[data-rkfull="1"] #vs-wall > .vs-tv { border-radius: 0; border: none; }
+#rk-vs[data-rkfull="1"] .vs-head,
+#rk-vs[data-rkfull="1"] #vs-pages,
+#rk-vs[data-rkfull="1"] #vs-brand,
+#rk-vs[data-rkfull="1"] #vs-dots,
+#rk-vs[data-rkfull="1"] > #vs-tv-ret,
+#rk-vs[data-rkfull="1"] > #rk-cell-ret,
+#rk-vs[data-rkfull="1"] #vs-wall > .vs-talk,
+#rk-vs[data-rkfull="1"] #vs-wall > #rk-vs-nav,
+#rk-vs[data-rkfull="1"] #vs-wall > .vs-dock { display: none !important; }
+#rk-vs[data-rkfull="1"] #rk-stage-bar { top: calc(1px + env(safe-area-inset-top, 0px)); gap: 4px; }
+#rk-vs[data-rkfull="1"] #rk-stage-bar button { font-size: 10px; padding: 3px 8px; }
+#rk-vs[data-rkfull="1"] #rk-stage-bar button svg { width: 10px; height: 10px; }
+#rk-vs[data-rkfull="1"] #vs-wall .vs-tv-hd { padding-right: 6px; }
+#rk-vs[data-rkfull="1"] #vs-wall .vs-tv-hd [data-rka] { display: none !important; }
+
+/* ══ 운전모드(5페이지) 4채널 카드 제목 — 밝은 배경 위에서도 선명한 어두운 글씨 ══
+   사장님 제보(실기기 캡처 12:29): 4채널 카드 제목이 흰 글씨라 밝은 배경에서 안 보였다. */
+#vs-wall[data-drive="1"] .vs-tv-hd {
+  background-image: linear-gradient(180deg, #e8f4ff 0%, #d6ecfd 100%) !important;
+  color: #0f172a !important;
+}
+#vs-wall[data-drive="1"] .vs-tv-hd .vs-tv-ttl { color: #0f172a !important; }
+#vs-wall[data-drive="1"] .vs-tv-hd .vs-tv-lb { color: #0369a1 !important; background: rgba(56, 189, 248, .20) !important; }
+#vs-wall[data-drive="1"] .vs-tv-hd .vs-tv-btn { color: #0369a1 !important; background: rgba(255, 255, 255, .92) !important; }
+#vs-wall[data-drive="1"] .vs-tv-hd .vs-tv-btn.x { color: #b91c1c !important; }
+/* 어떤 페이지에서든 카드 머리줄 제목은 어두운 글씨(밝은 카드 배경 기준) */
+#vs-wall > .vs-tv > .vs-tv-hd .vs-tv-ttl { color: #0f172a; }
+
+/* ══ 전체화면에서 다른 채널은 오른쪽 아래 작은 창으로 계속 (사장님 시안 '나') ═══════
+   확장해도 대화·채널이 죽지 않고 살아 있다 — 다시 탭하면 그 채널이 커진다. */
+#rk-vs[data-rkfull="1"] #vs-wall > .vs-tv.rk-pip {
+  position: absolute; right: 8px; width: 68px; height: 52px; min-width: 0; min-height: 0;
+  border-radius: 9px; overflow: hidden; z-index: 6; cursor: pointer;
+  border: 1.5px solid rgba(125, 211, 252, .85);
+  box-shadow: 0 4px 12px rgba(2, 12, 27, .45);
+  display: flex !important;
+}
+#rk-vs[data-rkfull="1"] #vs-wall > .vs-tv.rk-pip[data-pip="1"] { bottom: 10px; }
+#rk-vs[data-rkfull="1"] #vs-wall > .vs-tv.rk-pip[data-pip="2"] { bottom: 68px; }
+#rk-vs[data-rkfull="1"] #vs-wall > .vs-tv.rk-pip[data-pip="3"] { bottom: 126px; }
+#rk-vs[data-rkfull="1"] #vs-wall > .vs-tv.rk-pip[data-pip="4"] { bottom: 184px; }
+#rk-vs[data-rkfull="1"] #vs-wall > .vs-tv.rk-pip[data-pip="5"] { bottom: 242px; }
+#rk-vs[data-rkfull="1"] #vs-wall > .vs-tv.rk-pip .vs-tv-hd { display: none !important; }
+#rk-vs[data-rkfull="1"] #vs-wall > .vs-tv.rk-pip .vs-tv-bd { padding: 0; }
+#rk-vs[data-rkfull="1"] #vs-wall > .vs-tv.rk-pip .vs-tv-bd > * { transform-origin: top left; }
+#rk-vs[data-rkfull="1"] #vs-wall > .vs-tv.rk-pip::after {
+  content: attr(data-pip-name); position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 2px 3px; font-size: 8px; font-weight: 900; color: #e0f2fe; text-align: center;
+  background-image: linear-gradient(180deg, rgba(2, 20, 38, 0), rgba(2, 20, 38, .88));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+/* 작은 창 안의 글씨·버튼은 숨겨 그림만 보이게 */
+#rk-vs[data-rkfull="1"] #vs-wall > .vs-tv.rk-pip .vt-pad,
+#rk-vs[data-rkfull="1"] #vs-wall > .vs-tv.rk-pip .vt-scroll,
+#rk-vs[data-rkfull="1"] #vs-wall > .vs-tv.rk-pip .vt-tabs,
+#rk-vs.rk-lay-on #vs-wall > .vs-tv.rk-pip .vs-scroll { pointer-events: none; }
+/* 레키 칸이 작은 창이 되면 얼굴만 보이게 */
+#rk-vs[data-rkfull="1"] #vs-wall > #vs-tv-main.rk-pip .vs-hero { height: 100% !important; margin: 0 !important; }
+#rk-vs[data-rkfull="1"] #vs-wall > #vs-tv-main.rk-pip .vs-hero-img { height: 100% !important; }
+
+/* 칸 확대(1채널)에서는 도크를 이퀼라이저 한 줄로 접어 채널에 자리를 준다 */
+#rk-vs.rk-lay-on[data-rklay="solo"] .vs-dock { padding: 0 8px 4px; background-image: none; }
+#rk-vs.rk-lay-on[data-rklay="solo"] .vs-dock #rk-vol-row-vs,
+#rk-vs.rk-lay-on[data-rklay="solo"] .vs-dock .vs-status { display: none !important; }
+#rk-vs.rk-lay-on[data-rklay="solo"] .vs-eq { height: 54px; border-radius: 14px; }
+#rk-vs.rk-lay-on[data-rklay="solo"] .vs-eq .vs-tip { display: none !important; }
+#rk-vs.rk-lay-on[data-rklay="solo"] .vs-eq .vs-bars { inset: 6px; }
+
+/* 반 칸·작은 칸에서는 레키 잡담 말풍선이 카드를 가리지 않게 접는다 */
+#rk-vs.rk-lay-on[data-rklay="3"] .vs-ia-bub,
+#rk-vs.rk-lay-on[data-rklay="3b"] .vs-ia-bub,
+#rk-vs.rk-lay-on[data-rklay="3s"] .vs-ia-bub,
+#rk-vs.rk-lay-on[data-rklay="4"] .vs-ia-bub,
+#rk-vs.rk-lay-on[data-rklay="ch4"] .vs-ia-bub { display: none !important; }

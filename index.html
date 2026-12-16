@@ -49,6 +49,7 @@
        ③ 통합 2분할(01 고속도로 CCTV + 12 실시간 위치): 폰 상하 / PC·TV 좌우, 3자 상태 띠,
           행정구역 경계 폴리곤 + 내 위치·기사·고객·CCTV 핀 + 레이어 칩 + [내 위치로]
        ④ 2분할 음성상담(#rk-vs): 좌 레키 / 우 통화 중·말풍선·큰 파형·1·2·3, 고객 말=빨강·핑크 / 레키 답=파랑
+       (v622) 2·3·4분할 통일 · 4채널 1/2화면 · 칸마다 [⛶] 확장 — assets/rk-split-v622.js·css
        ⑤ 대문 01·12 타일 → 통합 2분할로 직통, 12번 부제 '3자 위치·CCTV·지역지도'
        ⑥ 메인 모니터 채널에 [유튜브](공식 채널 + 일반 검색) · [라디오](FM 12곳 + 테마 5종) 추가
        ⑦ 모든 화면 공통 [레키] 단추, 창을 닫으면 새 대문 복귀, 서비스워커 즉시 교체 · 캐시 rekka-24h-v623
@@ -17283,6 +17284,11 @@
      손을 떼어 낸 몸 그림(rekki-3d-body.png)으로 파란 막대 팔(v621 SVG)을 완전히 대체 · 대문 환영 바·음성 대화창 공통 -->
 <link rel="stylesheet" href="assets/rk-live-v650b.css?v=650b">
 <script src="assets/rk-live-v650b.js?v=650b" defer></script>
+<!-- v622 (사장님 확정 사양) — 2분할(위 레키·아래 나) → 3분할(위 문서·아래 레키|나)
+     → 4분할(위 촬영|분석·아래 레키|나) 통일 구조 · [4채널] 1/2화면(위 2×2 · 아래 레키|나)
+     · 각 칸을 톡 누르거나 [⛶]를 누르면 전체 확장, 다시 누르면 원래 분할로 복귀 -->
+<link rel="stylesheet" href="assets/rk-split-v622.css?v=622">
+<script src="assets/rk-split-v622.js?v=622" defer></script>
 
 <style id="rk-v605-css">
   /* ══ v605 ① 관리자 [홍보·도메인] 현황판 — 업체명·성격·연락처·비용·상태 ══ */
@@ -18586,6 +18592,33 @@
       <summary onclick="return rkDetailsClick(event)"><span class="more-ico" aria-hidden="true"><svg class="rk-ico" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span>상세 안내 | FAQ 보기<span class="more-arrow"></span></summary>
       <div class="more-body">
 
+        <!-- v622 (사장님 확정 사양) — 2분할 → 3분할 → 4분할 통일 구조 · 4채널 1/2화면 · 칸마다 [⛶] 확장 -->
+        <section class="block" id="v622s-block">
+          <div style="padding:12px 13px;border-radius:12px;background:#eff6ff;border:1.5px solid #93c5fd;">
+            <b style="font-size:13.5px;color:#1d4ed8;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg> 신규 업데이트 (v622) — 2분할 · 3분할 · 4분할 · 4채널 1/2화면</b>
+            <ul style="margin:7px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#0f172a;">
+              <li><b>2분할(기본)</b> — 위는 <b>레키</b>(항상 또렷이, 말할 때만 레키 혼자 커지고 파란 파장), 아래는 <b>나</b>(채팅 말풍선 · 내가 말할 때 빨강·핑크 파형 · <b>[📷] · 글로 적기 · [보내기]</b>). 가운데 <b>[4채널] [홈] [뒤로]</b> 줄은 자리 그대로입니다.</li>
+              <li><b>3분할(문서·기능이 열릴 때)</b> — “구난동의서 열어줘” · “세금계산서” · “요금계산서”처럼 문서나 기능을 열면 <b>위 칸에 그 문서가 크게</b> 열리고, <b>아래는 반반으로 좌 레키 · 우 나</b>가 마주 봅니다. 문서를 <b>[✕]</b>로 닫으면 곧바로 <b>2분할</b>로 돌아옵니다.</li>
+              <li><b>4분할(카메라 분석)</b> — <b>[📷]</b>로 현장·차량·부품·문서를 찍으면 <b>위 반반 = 좌 촬영한 사진 · 우 분석 결과·해결값</b>(해결 안내 영상까지), <b>아래 반반 = 좌 레키 · 우 나</b>. 찍고 → 결과 보고 → 레키에게 바로 물어보는 일이 한 화면에서 끊기지 않고 이어집니다.</li>
+              <li><b>4채널 1/2화면</b> — <b>[4채널]</b>을 누르면(또는 “4채널”이라고 하면) <b>위 1/2 화면에 채널 4개(2×2)</b>가 동시에 살아 있고, <b>아래 1/2은 좌 레키 · 우 나</b>입니다. 마지막에 누른 채널은 <b>파란 테두리로 강조</b>되고, 네 번째 칸에서 원하는 채널(도로 CCTV·네이버·유튜브·이용설명서·실시간 위치·요금·서류)을 골라 켭니다.</li>
+              <li><b>칸마다 [⛶] 전체확장</b> — 레키·나·문서·카메라·분석·4채널 개별 칸 어느 것이든 <b>칸 머리줄의 [⛶]</b>를 누르거나 칸을 <b>톡</b> 누르면 그 칸이 <b>화면 전체</b>로 커집니다. 다시 [⛶]를 누르거나 <b>[← 분할로 복귀]</b>를 누르면 <b>원래 2·3·4분할 그대로</b> 돌아옵니다.</li>
+              <li><b>말로도 됩니다</b> — “2분할” · “3분할” · “4분할” · “4채널” · “레키 확대” · “채팅 크게” · “분할로 복귀”.</li>
+              <li><b>분할이 늘고 줄어도 자리가 흔들리지 않습니다</b> — 레키 칸·나 칸·3버튼 줄을 <b>하나의 화면 그리드</b>에 담아, 문서가 열리고 닫히고 사진이 떠도 <b>레키와 입력창은 언제나 같은 자리</b>입니다. 칸이 반으로 줄면 레키는 칸 높이에 맞춰 가운데에 서고, 접힌 칸의 영상·카메라는 소리와 불빛을 남기지 않고 함께 쉽니다.</li>
+            </ul>
+            <!-- v622 — 실제 화면 4장 + 안내 영상 (사장님: "바뀌는 모습의 영상·이미지도 사용서·홈피에") -->
+            <div style="margin:10px 0 0;display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;-webkit-overflow-scrolling:touch;">
+              <figure style="margin:0;flex:0 0 auto;"><img src="assets/split-v622-2-s.jpg?v=622" alt="2분할 — 위 레키, 아래 나" width="150" style="width:150px;border-radius:10px;border:1px solid #bae6fd;display:block;"><figcaption style="font-size:10px;font-weight:900;color:#0369a1;text-align:center;margin-top:3px;">2분할</figcaption></figure>
+              <figure style="margin:0;flex:0 0 auto;"><img src="assets/split-v622-3-s.jpg?v=622" alt="3분할 — 위 문서, 아래 레키·나" width="150" style="width:150px;border-radius:10px;border:1px solid #bae6fd;display:block;"><figcaption style="font-size:10px;font-weight:900;color:#0369a1;text-align:center;margin-top:3px;">3분할</figcaption></figure>
+              <figure style="margin:0;flex:0 0 auto;"><img src="assets/split-v622-4-s.jpg?v=622" alt="4분할 — 위 촬영·분석, 아래 레키·나" width="150" style="width:150px;border-radius:10px;border:1px solid #bae6fd;display:block;"><figcaption style="font-size:10px;font-weight:900;color:#0369a1;text-align:center;margin-top:3px;">4분할</figcaption></figure>
+              <figure style="margin:0;flex:0 0 auto;"><img src="assets/split-v622-ch4-s.jpg?v=622" alt="4채널 1/2화면" width="150" style="width:150px;border-radius:10px;border:1px solid #bae6fd;display:block;"><figcaption style="font-size:10px;font-weight:900;color:#0369a1;text-align:center;margin-top:3px;">4채널 1/2</figcaption></figure>
+              <figure style="margin:0;flex:0 0 auto;"><img src="assets/split-v622-full-s.jpg?v=622" alt="칸 전체화면" width="150" style="width:150px;border-radius:10px;border:1px solid #bae6fd;display:block;"><figcaption style="font-size:10px;font-weight:900;color:#0369a1;text-align:center;margin-top:3px;">칸 확장</figcaption></figure>
+            </div>
+            <video controls playsinline preload="none" poster="assets/guide-videos/21.jpg?v=gv3" src="assets/guide-videos/21.mp4?v=gv3" style="width:100%;border-radius:12px;margin-top:9px;background:#0b1622;"></video>
+            <p style="margin:5px 0 0;font-size:11px;font-weight:800;color:#475569;">▲ 실제 화면으로 만든 안내 영상 — 2분할 → 3분할 → 4분할 → 4채널 → 칸 확장 → 복귀</p>
+
+          </div>
+        </section>
+
         <!-- v650 — 작은 레키 입체 관절(어깨→팔꿈치→손목) + 상황 분석 자동 모션 -->
         <section class="block" id="v650-block">
           <div style="padding:12px 13px;border-radius:12px;background:#eff6ff;border:1.5px solid #93c5fd;">
@@ -18597,6 +18630,10 @@
               <li><b>가만히 있을 때도 사람처럼</b> — 숨쉬기, 눈 깜빡임, 두리번거리기, 손 흔들기, 가끔 <b>물구나무</b>까지 합니다.</li>
               <li><b>대문 환영 바·음성 대화창이 똑같이 움직입니다</b> — 같은 부품·같은 좌표(그림 원본 512×380)를 써서 크기만 다릅니다.</li>
               <li><b>더 가볍습니다</b> — 무거운 3D 영상 루프(수 MB) 대신 <b>그림 한 장 + 움직임 코드</b>로 도므로 처음 뜰 때 받는 양이 줄었습니다. 움직임 줄이기(접근성) 설정을 켜면 기울기·관절 움직임도 멈춥니다.</li>
+            </ul>
+          </div>
+        </section>
+
         <!-- v622 — 유튜브 전용 모니터(공식 채널 · 일반 검색) · 채널 전환 시 이전 소리 완전 소거 -->
         <section class="block" id="v622-block">
           <div style="padding:12px 13px;border-radius:12px;background:#eff6ff;border:1.5px solid #93c5fd;">
@@ -98411,7 +98448,7 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
     if (!isOpen()) return false;
     var s = norm(raw);
     if (!s || s.length > 24) return false;
-    return /^(표준요금계산서|요금계산서|계산서|요금표|구난동의서|동의서|2분할|3분할|4분할|전체관제|분할로복귀|분할돌아가|카메라|카메라켜줘|카메라열어|보면서얘기하자|지도보여줘|cctv열어줘|찍어|사진찍어|녹화해|버려|삭제해|지워|관리자|관리자창|4채널|16채널|다음페이지|이전페이지|다음채널|홈|레키홈|처음으로|런처|바탕화면|운전모드|운전모드켜줘|운전모드켜|드라이브모드|일상모드|운전화면)$/.test(s);
+    return /^(표준요금계산서|요금계산서|계산서|요금표|구난동의서|동의서|2분할|3분할|4분할|전체관제|분할로복귀|분할돌아가|카메라|카메라켜줘|카메라열어|보면서얘기하자|지도보여줘|cctv열어줘|찍어|사진찍어|녹화해|버려|삭제해|지워|관리자|관리자창|4채널|16채널|다음페이지|이전페이지|다음채널|홈|레키홈|처음으로|런처|바탕화면|운전모드|운전모드켜줘|운전모드켜|드라이브모드|일상모드|운전화면|레키확대|레키크게|채팅확대|채팅크게|글창확대|글창크게|나확대)$/.test(s);
   };
 
   /* v608 (#94400 ③) — "네이버 검색도"·"유튜브도" 같은 말에서 한 글자(도·만)만 검색어로 남던 문제.
@@ -101235,6 +101272,62 @@ body.fold-open .fold-view::after { content: ''; position: absolute; inset: 0; po
       if (runIntro() || Date.now() - T0 > 20000) clearInterval(iv);
     }, 100);
   })();
+})();
+</script>
+<!-- ══ v622 (사장님 확정) — 옛 화면(#page1) 보관·차단 ═══════════════════════
+     · 코드·구조는 <b>그대로 보관</b>한다(지우지 않는다) — 나중에 필요하면 1분 안에 되살릴 수 있게.
+     · 화면에는 <b>100% 안 보이게</b> 막는다: `.page` 의 머리(header.top)·본문(main.center)·아래(section.bottom)
+       세 덩어리만 감춘다(안내 창·시트는 그대로 살아 있다).
+     · [플랫폼 홈]·[홈]·[뒤로]·창 닫기 어느 경로로도 옛 화면이 드러나지 않게, 대문이 꺼져 있고
+       아무 창도 없으면 <b>무조건 새 대문(#rk-gate)</b>을 다시 켠다.
+     · 되살리기(1분 복구): 콘솔에서  rkLegacyShow()   → 옛 화면 다시 보임
+                       다시 숨기기: rkLegacyHide()  (또는 <body class="rk-legacy-on"> 한 줄만 넣으면 된다) ══ -->
+<style id="rk-legacy-hide">
+  body:not(.rk-legacy-on) .page header.top,
+  body:not(.rk-legacy-on) .page main.center,
+  body:not(.rk-legacy-on) .page section.bottom,
+  body:not(.rk-legacy-on) > header.top,
+  body:not(.rk-legacy-on) > main.center,
+  body:not(.rk-legacy-on) > section.bottom { display: none !important; }
+</style>
+<script id="rk-legacy-guard">
+(function () {
+  'use strict';
+  window.rkLegacyShow = function () { try { document.body.classList.add('rk-legacy-on'); } catch (e) {} return true; };
+  window.rkLegacyHide = function () { try { document.body.classList.remove('rk-legacy-on'); } catch (e) {} return true; };
+  function gateEl() { return document.getElementById('rk-gate'); }
+  /* 옛 화면 본문이 실제로 화면에 그려졌는지 — 검사에도 쓰는 값 */
+  window.rkLegacyExposed = function () {
+    try {
+      if (document.body.classList.contains('rk-legacy-on')) return false;   /* 일부러 켠 상태 */
+      var g = gateEl();
+      var on = !!(g && !g.hidden);
+      var parts = document.querySelectorAll('.page > header.top, .page > main.center, .page > section.bottom');
+      for (var i = 0; i < parts.length; i++) {
+        var r = parts[i].getBoundingClientRect();
+        if (r.width > 2 && r.height > 2 && getComputedStyle(parts[i]).display !== 'none') return !on;
+      }
+      return false;
+    } catch (e) { return false; }
+  };
+  var t = null;
+  function guard() {
+    try {
+      if (document.body.classList.contains('rk-legacy-on')) return;
+      if (document.documentElement.classList.contains('rk-firstpaint')) return;
+      var g = gateEl();
+      if (!g || !g.hidden) return;                       /* 대문이 떠 있으면 그대로 */
+      var d = null;
+      try { d = window.rkGateDbg ? window.rkGateDbg() : null; } catch (e0) { d = null; }
+      if (d && d.any) return;                            /* 다른 창이 떠 있으면 그 창이 앞이다 */
+      if (t) clearTimeout(t);
+      t = setTimeout(function () {
+        try { if (window.rkGateShow) window.rkGateShow(); else g.hidden = false; } catch (e1) { try { g.hidden = false; } catch (e2) {} }
+      }, 120);
+    } catch (e) {}
+  }
+  setInterval(guard, 700);
+  try { document.addEventListener('DOMContentLoaded', guard); } catch (e3) {}
 })();
 </script>
 </body>
