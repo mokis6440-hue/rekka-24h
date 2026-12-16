@@ -133,6 +133,8 @@ def main():
         m = s.get("music", {})
         check("R3 '주로한 팝송' → 라디오 칸 다시 열림", s.get("radioPane") and not s.get("radioHidden") and "radio" in s.get("vis", []), s)
         check("R3b 잔잔한 팝송 테마 선택·재생", m.get("theme") == "calm" and (m.get("playing") or m.get("connecting") or m.get("blocked")), m)
+        mainvis = pg.evaluate("""() => { var mp = document.getElementById('vs-tv-main'); if (!mp) return false; if (mp.hidden) return false; var cs = getComputedStyle(mp); if (cs.display === 'none') return false; var r = mp.getBoundingClientRect(); return r.width > 20 && r.height > 20; }""")
+        check("R3d 라디오를 켜도 레키 칸이 그대로 보인다(5페이지로 안 넘어감)", bool(mainvis), s.get("tv"))
         check("R3c 닫힘 플레이스홀더 사라짐", not s.get("offBox"), s)
         pg.screenshot(path=os.path.join(OUT, "r3_calm_playing.png"))
         audio1 = pg.evaluate("() => { var m = window.rkRoom678.music.state(); return { theme: m.theme, playing: m.playing, err: m.err, blocked: m.blocked }; }")

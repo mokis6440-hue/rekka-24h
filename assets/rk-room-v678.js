@@ -338,6 +338,19 @@
     if (!p || p.hidden) return false;
     try { var cs = getComputedStyle(p); return cs.display !== 'none' && cs.visibility !== 'hidden'; } catch (e0) { return true; }
   }
+  /* 라디오는 원래 5페이지(운전) 채널이라, 그 칸을 켜면 TV 가 5페이지로 넘어가
+     레키 칸이 사라진다 → 1페이지(레키)로 되돌린 뒤 그 페이지의 한 칸으로 다시 올린다 */
+  function normalizeRadioPage() {
+    var s0 = st() || {};
+    if (s0.view !== 'page') return false;
+    if (Number(s0.page || 1) === 1) return false;
+    try { window.rkTvOpen('main', {}); } catch (e0) {}
+    try {
+      if (window.rkTvOpenSlot) window.rkTvOpenSlot('radio', {});
+      else window.rkTvOpen('radio', {});
+    } catch (e1) {}
+    return true;
+  }
   function ensureRadioPane(cb) {
     var pane = $('vs-tv-radio'), offBtn = null;
     try { offBtn = (pane && pane.querySelector('.vs-off [data-vsopen="radio"]')) || document.querySelector('.vs-off [data-vsopen="radio"]'); } catch (e0) {}
@@ -350,6 +363,7 @@
     }
     setTimeout(function () {
       try { if (!rebuildPane('radio')) { try { if (window.rkTvOpen) window.rkTvOpen('radio', {}); } catch (eR3) {} } } catch (eR4) {}
+      try { normalizeRadioPage(); } catch (eNR) {}
       try { closeAllExcept('radio'); } catch (e3) {}
       setTimeout(function () {
         try { if (window.rkSplit && window.rkSplit.one) window.rkSplit.one('radio'); else if (window.rkTvSolo) window.rkTvSolo('radio'); } catch (e4) {}
@@ -593,6 +607,12 @@
       return;
     }
     enhanceMusicUI();
+    /* 라디오를 켠 뒤 레키 칸이 사라졌으면(5페이지) 1페이지로 되돌려 둘 다 보이게 */
+    var mp = $('vs-tv-main');
+    var mainShown = !!(mp && !mp.hidden);
+    if (!mainShown && !(st() || {}).solo) {
+      if (Date.now() - (RM.pageAt || 0) > 2500) { RM.pageAt = Date.now(); normalizeRadioPage(); }
+    }
   }
   setInterval(function () {
     try { watchRadioPane(); } catch (e0) {}
