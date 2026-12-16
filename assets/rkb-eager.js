@@ -1309,8 +1309,8 @@
       if (!v.getAttribute('src')) {
         var src = v.getAttribute('data-vid');
         if (src) {
-          try { v.setAttribute('poster', src.replace(/\.mp4$/, '.jpg') + '?v=gv4'); } catch (eP) {}
-          v.setAttribute('src', src + '?v=gv4');
+          try { v.setAttribute('poster', src.replace(/\.mp4$/, '.jpg') + '?v=gv5'); } catch (eP) {}
+          v.setAttribute('src', src + '?v=gv5');
         }
       }
       var on = isShown(v);
@@ -4904,9 +4904,9 @@
       return;
     }
     vid.hidden = false;
-    var src = 'assets/guide-videos/' + it.vid + '.mp4?v=gv4';
+    var src = 'assets/guide-videos/' + it.vid + '.mp4?v=gv5';
     try { vid.pause(); } catch (e0) {}
-    try { vid.poster = 'assets/guide-videos/' + it.vid + '.jpg?v=gv4'; } catch (eP) {}
+    try { vid.poster = 'assets/guide-videos/' + it.vid + '.jpg?v=gv5'; } catch (eP) {}
     try { vid.muted = !SOUND; } catch (eM) {}
     try {
       if (vid.getAttribute('src') !== src) {
@@ -10420,7 +10420,7 @@
         + '<div class="vs-tv-bd"><div class="rk-vs-bd">'
         + '<p class="rk-vs-tx" id="rk-vs-tx">사진을 찍으면 레키가 여기에 분석 결과를 적어 드립니다.</p>'
         + '<div class="rk-vs-btnrow" id="rk-vs-acts"></div>'
-        + '<div class="rk-vs-vid" id="rk-vs-vid"><video id="rk-vs-vid-tag" controls muted playsinline preload="none" poster="' + GUIDE + '03.jpg?v=gv4"></video>'
+        + '<div class="rk-vs-vid" id="rk-vs-vid"><video id="rk-vs-vid-tag" controls muted playsinline preload="none" poster="' + GUIDE + '03.jpg?v=gv5"></video>'
         + '<p class="rk-vs-vidcap" id="rk-vs-vidcap">해결 안내 영상 — AI 카메라 판독</p></div>'
         + '</div></div>');
       vi.id = 'rk-vision';
@@ -10541,8 +10541,8 @@
     var v = EX.vision ? EX.vision.querySelector('#rk-vs-vid-tag') : null;
     if (!v) return;
     var n = String(no || '03');
-    v.setAttribute('src', GUIDE + n + '.mp4?v=gv4');
-    try { v.setAttribute('poster', GUIDE + n + '.jpg?v=gv4'); } catch (e) {}
+    v.setAttribute('src', GUIDE + n + '.mp4?v=gv5');
+    try { v.setAttribute('poster', GUIDE + n + '.jpg?v=gv5'); } catch (e) {}
     var c = EX.vision.querySelector('#rk-vs-vidcap');
     if (c) c.textContent = '해결 안내 영상 — ' + (cap || {
       '01': '고속도로 CCTV', '02': '표준요금 계산', '03': 'AI 카메라 판독', '04': '레키 상담',

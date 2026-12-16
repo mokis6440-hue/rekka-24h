@@ -367,9 +367,9 @@
       return;
     }
     vid.hidden = false;
-    var src = 'assets/guide-videos/' + it.vid + '.mp4?v=gv4';
+    var src = 'assets/guide-videos/' + it.vid + '.mp4?v=gv5';
     try { vid.pause(); } catch (e0) {}
-    try { vid.poster = 'assets/guide-videos/' + it.vid + '.jpg?v=gv4'; } catch (eP) {}
+    try { vid.poster = 'assets/guide-videos/' + it.vid + '.jpg?v=gv5'; } catch (eP) {}
     try { vid.muted = !SOUND; } catch (eM) {}
     try {
       if (vid.getAttribute('src') !== src) {
