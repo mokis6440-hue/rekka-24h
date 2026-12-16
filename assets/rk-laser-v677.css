@@ -678,7 +678,7 @@
 #rk-gate.rkl675:not(.rkl-wide) #gt-pages { min-height: auto; }
 /* v680b — 2×2 멀티 모니터를 위쪽 1번 메인 모니터·레키 대화 박스와 좌우 끝선(10px)에 딱 맞게
    화면 좌우 끝까지 꽉 벌린다 — 바깥 패딩 0 · 카드 간격 6px (화살표는 카드 모서리에 살짝 걸쳐도 됨) */
-#rk-gate.rkl675:not(.rkl-wide) .gt-page { grid-template-rows: repeat(2, minmax(min-content, 1fr)); padding: 0 !important; gap: 6px; }
+#rk-gate.rkl675:not(.rkl-wide) .gt-page { grid-template-rows: repeat(2, minmax(min-content, 1fr)); padding: 0 !important; gap: 5px; }
 #rk-gate.rkl675:not(.rkl-wide) .gt-ch { height: auto; min-height: 0; }
 #rk-gate.rkl675:not(.rkl-wide) .gt-ch .gt-ch-scr { min-height: 84px; }
 
