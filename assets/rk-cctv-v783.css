@@ -196,7 +196,7 @@ body #cctv-sheet #cctv-player.rk-fs .cctv-tools {
   position: absolute !important; left: 0; right: 0; bottom: calc(8px + env(safe-area-inset-bottom, 0px));
   margin: 0; padding: 0 10px; z-index: 32;
 }
-body #cctv-sheet #cctv-player.rk-fs .cctv-duotoggle { position: absolute !important; top: 6px; right: 50px; z-index: 33; margin: 0; }
+body #cctv-sheet #cctv-player.rk-fs .cctv-duotoggle { display: none !important; }
 body #cctv-sheet #cctv-player.rk-fs .cctv-badges { position: absolute !important; z-index: 33; }
 body #cctv-sheet #cctv-player.rk-fs .cctv-nav { z-index: 31; }
 body #cctv-sheet #cctv-player.rk-fs .cctv-rotbtn { position: absolute !important; z-index: 33; }
@@ -216,9 +216,16 @@ body #cctv-sheet .cctv-player.rk-rot .cctv-video {
   width: 100vh !important; height: 100vw !important;
   max-width: none !important; max-height: none !important;
   transform: translate(-50%, -50%) rotate(90deg) !important;
-  object-fit: contain !important;
+  object-fit: cover !important;
 }
 body #cctv-sheet #cctv-player.rk-rot .cctv-tools { display: none !important; }
+body #cctv-sheet #cctv-player.rk-rot .cctv-tabs,
+body #cctv-sheet #cctv-player.rk-rot .cctv-duotoggle,
+body #cctv-sheet #cctv-player.rk-rot .cctv-nav,
+body #cctv-sheet #cctv-player.rk-rot .cctv-badges,
+body #cctv-sheet #cctv-player.rk-rot .cctv-slotno { display: none !important; }
+body #cctv-sheet #cctv-player.rk-rot .cctv-fsback { z-index: 40; }
+body #cctv-sheet #cctv-player.rk-rot .cctv-fsx { z-index: 40; }
 body #cctv-sheet #cctv-player.rk-rot .cctv-rotbtn { top: auto !important; bottom: 10px !important; left: 10px !important; z-index: 40; }
 
 /* ── ⑦ 상황실 4+1 — 메인 1 위 · 4채널 아래 ─────────────────────────────── */
