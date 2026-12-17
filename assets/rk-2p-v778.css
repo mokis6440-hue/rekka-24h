@@ -1,0 +1,190 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v778 — 01 고속도로 CCTV «2페이지 가로 넘김» (사장님 확정 2026-12-17)
+     · 1페이지(기본) = 순수 모니터: 위 검색줄 한 줄 + 4분할 + 메인 1화면 + 지도
+       → 세로 스크롤 거의 없이 한 화면에 꽉 차게
+     · 2페이지 = 목록·안내: 예약·24시간 연속 녹화 · 사진 한 장 무료 입점 ·
+       가까운 도로 CCTV 목록 · 국토부/도시 도로 CCTV · 위치 주소 복사 · 상세 사용 안내
+     · 위 [모니터 | 목록·안내] 탭을 누르거나 화면을 좌측으로 밀면 2페이지로 넘어간다
+     · 지도 터치 = 진짜 전체화면(예전에는 height 규칙에 밀려 308px 로 남아
+       위쪽으로 튀어 올라 검색칸을 덮었다 — 사장님 16:30 캡처)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 카드 = 고정 높이 상자, 안쪽 두 페이지가 각자 스크롤 ───────────────── */
+body #cctv-sheet .rg-card.cctv-card {
+  display: flex; flex-direction: column;
+  height: calc(var(--vvh, 100dvh) - 104px);
+  max-height: calc(var(--vvh, 100dvh) - 104px);
+  overflow: hidden !important;
+  padding: 6px 10px 0;
+}
+body.rk-gate-back-on #cctv-sheet .rg-card.cctv-card {
+  height: calc(var(--vvh, 100dvh) - 108px);
+  max-height: calc(var(--vvh, 100dvh) - 108px);
+}
+body #cctv-sheet .rg-card.cctv-card > .rg-sub { display: none !important; }
+
+/* 머리줄은 한 줄로 얇게 (두 페이지 공통) */
+body #cctv-sheet .rg-head { flex: 0 0 auto; margin-bottom: 2px; }
+/* 하단 피드백 줄은 맨 아래로 — 1페이지 높이를 잡아먹지 않게 */
+body #cctv-sheet .rg-card.cctv-card > .sheet-fb,
+body #cctv-sheet .rg-card.cctv-card > .bfg-fb { order: 9; flex: 0 0 auto; margin: 4px 0 0; }
+
+/* ── ② 위 [모니터 | 목록·안내] 탭 ─────────────────────────────────────────── */
+body #cctv-sheet .cctv-pager {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 4px;
+  margin: 0 0 5px; padding: 3px; border-radius: 12px;
+  border: 1px solid #dbeafe; background-image: linear-gradient(#f8fafc, #eef7ff);
+}
+body #cctv-sheet .cctv-pager button {
+  flex: 1 1 0; min-width: 0; height: 30px; padding: 0 6px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  border: 0; border-radius: 9px; background: transparent;
+  color: #475569; font-family: inherit; font-size: 12px; font-weight: 900;
+  letter-spacing: -.3px; line-height: 1; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+body #cctv-sheet .cctv-pager button .rk-ico { width: 13px; height: 13px; }
+body #cctv-sheet .cctv-pager button.on {
+  background-image: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  color: #ffffff; box-shadow: 0 2px 8px rgba(2, 132, 199, .32);
+}
+body #cctv-sheet .cctv-pager button.on .rk-ico { color: #fff; }
+body #cctv-sheet .cctv-pager .cctv-pg-dot {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; padding: 0 2px;
+}
+body #cctv-sheet .cctv-pg-dot i {
+  width: 6px; height: 6px; border-radius: 50%; background: #cbd5e1; display: block;
+}
+body #cctv-sheet .cctv-pg-dot i.on { background: #0284c7; }
+
+/* ── ③ 두 페이지 가로 넘김 상자 ──────────────────────────────────────────── */
+body #cctv-sheet .cctv-panes {
+  flex: 1 1 auto; min-height: 0; width: 100%;
+  display: flex; flex-wrap: nowrap;
+  overflow: hidden;
+  transition: transform .28s cubic-bezier(.22, .8, .28, 1);
+  will-change: transform;
+}
+body #cctv-sheet .cctv-pane {
+  flex: 0 0 100%; width: 100%; min-width: 0; height: 100%;
+  overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 0 1px 8px;
+}
+body #cctv-sheet .cctv-pane[hidden] { display: none !important; }
+body #cctv-sheet.cctv-p2 .cctv-panes,
+body.cctv-p2 #cctv-sheet .cctv-panes { transform: translateX(-100%); }
+
+/* 넘기는 동안 옆 페이지가 살짝 따라오는 손맛 */
+body #cctv-sheet .cctv-panes.dragging { transition: none; }
+
+/* ── ④ 1페이지 = 순수 모니터 ─────────────────────────────────────────────── */
+body #cctv-sheet #cctv-pane1 { display: flex; flex-direction: column; gap: 4px; }
+
+/* 검색줄 — 한 줄로 컴팩트 (주소·관심 CCTV 머리는 2페이지로) */
+body #cctv-sheet #cctv-pane1 .cctv-search { margin: 0; gap: 4px; }
+body #cctv-sheet #cctv-pane1 .cctv-qbox { height: 32px; }
+body #cctv-sheet #cctv-pane1 .cctv-q-btn { height: 32px; padding: 0 8px; font-size: 11px; }
+body #cctv-sheet #cctv-pane1 .cctv-vhint { margin: 0; font-size: 10.5px; }
+
+/* 영상 상자 — 위에서부터 바로 */
+body #cctv-sheet #cctv-pane1 #cctv-player { gap: 3px; }
+body #cctv-sheet #cctv-pane1 #cctv-tabs { flex: 0 0 auto; }
+body #cctv-sheet #cctv-pane1 .cctv-topfold-btn { display: none !important; }
+
+/* 4분할 — 두 줄 고정 높이(넘치는 칸은 안에서 스크롤하지 않고 화면에 보이는 만큼) */
+body #cctv-sheet #cctv-pane1 #cctv-room {
+  height: clamp(112px, 16vh, 162px) !important;
+  grid-template-rows: 1fr 1fr !important;
+  overflow: hidden;
+}
+body #cctv-sheet #cctv-pane1 #cctv-room .rkc-rt {
+  aspect-ratio: auto !important; height: 100% !important; min-height: 0 !important;
+}
+
+/* 메인 1화면 — 손으로 안 늘렸을 때의 기본 높이를 화면에 맞춘다 */
+body #cctv-sheet #cctv-pane1 #cctv-player.room:not(.rkc-sized):not(.rk-fs) #cctv-slot1 .cctv-stage {
+  height: clamp(110px, 16vh, 162px) !important;
+  aspect-ratio: auto !important;
+  max-height: none !important;
+}
+body #cctv-sheet #cctv-pane1 #cctv-player.duo:not(.rkc-sized):not(.rk-fs) .cctv-stage {
+  height: clamp(120px, 18vh, 180px) !important;
+  aspect-ratio: auto !important;
+}
+body #cctv-sheet #cctv-pane1 .cctv-grip { margin: 0; }
+body #cctv-sheet #cctv-pane1 .cctv-tools { margin: 0; }
+
+/* 지도 — 1페이지 아래에 남는 만큼 */
+/* 지도는 «남는 만큼» 차지 — 어떤 화면 높이에서도 1페이지가 넘치지 않는다 */
+body #cctv-sheet #cctv-pane1 #cctv-mapbox { margin: 0; gap: 3px; flex: 1 1 auto; min-height: 118px; }
+body #cctv-sheet #cctv-pane1 .cctv-map { height: 100%; min-height: 110px; }
+body #cctv-sheet #cctv-pane1 .cctv-map.rkc-sized { height: var(--rkc-mh, 200px) !important; flex: 0 0 auto; }
+body #cctv-sheet #cctv-pane1 #cctv-mapbox:has(.cctv-map.rkc-sized) { flex: 0 0 auto; }
+
+/* ── ⑤ 2페이지 = 목록·안내 (길던 글·녹화 설정이 모두 여기로) ────────────── */
+body #cctv-sheet #cctv-pane2 { display: flex; flex-direction: column; gap: 7px; }
+body #cctv-sheet #cctv-pane2 .cctv-now { margin: 0; }
+body #cctv-sheet #cctv-pane2 .cctv-favhead { margin: 2px 0 0; }
+body #cctv-sheet #cctv-pane2 .rk-sched,
+body #cctv-sheet #cctv-pane2 .rk-long { margin: 0; }
+body #cctv-sheet #cctv-pane2 .cctv-list { max-height: none; }
+body #cctv-sheet #cctv-pane2 .cctv-tip,
+body #cctv-sheet #cctv-pane2 .cctv-note { margin: 0; }
+
+/* 2페이지임을 알리는 작은 안내 */
+body #cctv-sheet #cctv-pane2 .cctv-p2head {
+  display: flex; align-items: center; gap: 5px; padding: 2px 2px 0;
+  font-size: 11px; font-weight: 900; letter-spacing: -.3px; color: #0369a1;
+}
+body #cctv-sheet #cctv-pane2 .cctv-p2head .rk-ico { width: 13px; height: 13px; color: #0284c7; }
+body #cctv-sheet #cctv-pane2 .cctv-p2head span { font-weight: 800; color: #64748b; }
+
+/* ── ⑥ 지도 터치 = 진짜 전체화면 (위로 튀어 올라 검색칸을 덮던 문제) ──────── */
+body #cctv-sheet #cctv-map.full,
+body #cctv-map.full {
+  position: fixed !important;
+  inset: 0 !important;
+  top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+  width: 100vw !important; width: 100dvw !important;
+  height: 100vh !important; height: 100dvh !important;
+  max-height: 100dvh !important; min-height: 0 !important;
+  margin: 0 !important; border-radius: 0 !important; border: 0 !important;
+  z-index: 100000 !important;
+}
+/* 전체화면일 때는 페이지 상자·카드의 넘침 제한을 풀어 화면 끝까지 보이게 */
+body.cctv-map-full #cctv-sheet .rg-card.cctv-card,
+body.cctv-map-full #cctv-sheet .cctv-panes { overflow: visible !important; }
+/* 넘김 상자의 transform·will-change 는 fixed 의 기준을 만들어 지도를 창 위쪽에 가둔다 —
+   전체화면일 때만 풀어 «화면 전체»로 진짜 커지게 한다 (사장님 16:30 캡처 원인) */
+body.cctv-map-full #cctv-sheet .cctv-panes {
+  transform: none !important;
+  will-change: auto !important;
+  transition: none !important;
+  overflow: visible !important;
+}
+/* 전체화면에서 나가는 [복원] 단추는 늘 잘 보이게 */
+body #cctv-map.full #cctv-mapfull-x { display: inline-flex !important; }
+body #cctv-map.full .cctv-pager { display: none; }
+
+/* ── ⑦ 좁은 폰(≤360px)·넓은 화면 보정 ───────────────────────────────────── */
+@media (max-width: 360px) {
+  body #cctv-sheet #cctv-pane1 .cctv-q-btn { padding: 0 6px; font-size: 10.5px; }
+  body #cctv-sheet #cctv-pane1 #cctv-room { height: clamp(132px, 21vh, 180px) !important; }
+}
+@media (min-width: 900px) {
+  body #cctv-sheet .rg-card.cctv-card {
+    height: calc(var(--vvh, 100dvh) - 96px);
+    max-height: calc(var(--vvh, 100dvh) - 96px);
+  }
+  body #cctv-sheet #cctv-pane1 .cctv-map { height: clamp(220px, 30vh, 340px); }
+}
+
+/* 페이지 넘김 안내 손가락 (처음 한 번) */
+body #cctv-sheet .cctv-swhint-pg {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 1px 0 3px; font-size: 10px; font-weight: 800; letter-spacing: -.2px; color: #94a3b8;
+}
+body #cctv-sheet .cctv-swhint-pg .rk-ico { width: 11px; height: 11px; }
