@@ -429,6 +429,25 @@ html.rkh3-urging #rkla-live { filter: brightness(.72) saturate(.9); }
 #rkla.rkla-st-fan .rkla-home-wrap .rkla-sec-hd span { color: #7dd3fc; }
 
 /* ── ③ 멀티 모니터 — 관제실 슬레이트·블루 ─────────────────────────────── */
+/* v783f(사장님 실기기 캡처 19:24) — 어두운 남색 판 위에서 머리줄·모니터 이름표·
+   구역 제목이 어두운 글씨라 안 보이던 것 → 어두운 배경 위에서는 밝은 글씨로 고정. */
+#rk-gate .gt-hd-tx b { color: #f8fafc !important; text-shadow: 0 1px 2px rgba(2, 10, 24, .5); }
+#rk-gate .gt-hd-tx em { color: #cbd5e1 !important; }
+#rk-gate.rkl675 .rkl-mlabel b { color: #f8fafc !important; }
+#rk-gate.rkl675 .rkl-msub { color: #cbd5e1 !important; }
+#rk-gate.rkl675 .rkl-mr { color: #4ade80 !important; }
+#rk-gate.rkl675 .rkl-mno {
+  background: linear-gradient(145deg, #38bdf8, #2563eb) !important;
+  box-shadow: 0 2px 8px rgba(56, 189, 248, .45) !important;
+}
+#rk-gate.rkl675 .rkl-whd b { color: #e2f2ff !important; }
+#rk-gate.rkl675 .rkl-wcnt {
+  background: rgba(56, 189, 248, .18) !important;
+  border-color: rgba(125, 211, 252, .5) !important;
+  color: #bae6fd !important;
+}
+#rk-gate.rkl675 .rkl-wsw { color: #93c5fd !important; }
+
 #rk-gate {
   background:
     radial-gradient(120% 60% at 50% -10%, rgba(37, 99, 235, .22) 0%, rgba(37, 99, 235, 0) 62%),
@@ -437,22 +456,70 @@ html.rkh3-urging #rkla-live { filter: brightness(.72) saturate(.9); }
 #rk-gate .gt-body, #rk-gate .gt-wall { background: transparent !important; }
 #rk-gate .gt-ch, #rk-gate .gt-rk-box, #rk-gate .gt-scr { border-radius: 14px !important; box-shadow: inset 0 0 0 1px rgba(96, 165, 250, .35), 0 10px 24px -16px rgba(0, 0, 0, .9) !important; }
 #rk-gate .gt-ch-tx b { color: #e2e8f0 !important; }
-/* 아래 관제 단추 줄 — 상황실 톤 */
-#rkh3-ctrl {
-  position: fixed; left: 50%; transform: translateX(-50%);
-  bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 560;   /* 대문 아래 단추 줄(4채널·홈·뒤로)을 덮지 않게 */
-  display: none; align-items: center; gap: 6px; max-width: calc(100vw - 20px);
-  padding: 6px 8px; border-radius: 999px;
+/* ── ④ 빠른 실행 줄 — 모니터 «바로 아래» 일반 블록 줄 (떠 있는 fixed 바 없음) ──
+   사장님 실기기 캡처(19:24): position:fixed 로 떠 있던 [레키에게·정산·서류·4984] 바와
+   🌐 ENG 가 아래 «상황별 멀티 모니터» 15·16번 카드 제목을 덮던 것 →
+   모니터 바로 아래 한 줄짜리 관제 줄로 옮겨 카드를 절대 가리지 않게 한다. */
+#rkh3-qrow {
+  display: none; position: static;
+  flex: 0 0 auto; align-items: center; gap: 2px; min-width: 0;
+  margin: 3px 0 1px; padding: 3px 4px;
+  border-radius: 12px;
   background: linear-gradient(180deg, rgba(15, 29, 48, .94), rgba(8, 18, 32, .96));
-  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, .95), inset 0 0 0 1px rgba(96, 165, 250, .45);
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, .45), 0 8px 18px -14px rgba(0, 0, 0, .95);
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+#rkh3-qrow::-webkit-scrollbar { display: none; height: 0; }
+#rkh3-qrow.on { display: flex; }
+#rkh3-qrow .rkh3-q,
+#rkh3-ctrl button {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+  height: 26px; padding: 0 6px; border-radius: 999px; border: 1px solid rgba(96, 165, 250, .5);
+  background: rgba(30, 64, 175, .22); color: #dbeafe;
+  font: inherit; font-size: 9.5px; font-weight: 900; letter-spacing: -.4px;
+  cursor: pointer; white-space: nowrap;
+}
+#rkh3-qrow .rkh3-q svg { width: 11px; height: 11px; flex: 0 0 auto; }
+#rkh3-qrow .rkh3-q.on { background: linear-gradient(160deg, #38bdf8, #2563eb); border-color: transparent; color: #fff; }
+#rkh3-qrow .rkh3-q:active,
+#rkh3-ctrl button:active { transform: scale(.96); }
+/* 관제 단추 묶음 — 떠 있던 바를 줄 안의 묶음으로(자리만 옮기고 단추는 그대로) */
+#rkh3-ctrl {
+  position: static !important; left: auto !important; right: auto !important;
+  bottom: auto !important; top: auto !important; transform: none !important;
+  z-index: auto !important; max-width: none !important; margin: 0 !important;
+  display: none; align-items: center; gap: 4px;
+  padding: 0 !important; border-radius: 0 !important;
+  background: none !important; box-shadow: none !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
 }
 #rkh3-ctrl.on { display: flex; }
-#rkh3-ctrl button {
-  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
-  height: 32px; padding: 0 11px; border-radius: 999px; border: 1px solid rgba(96, 165, 250, .5);
-  background: rgba(30, 64, 175, .22); color: #dbeafe;
-  font: inherit; font-size: 11px; font-weight: 900; letter-spacing: -.2px; cursor: pointer; white-space: nowrap;
-}
 #rkh3-ctrl button.pri { background: linear-gradient(160deg, #2563eb, #1d4ed8); border-color: transparent; color: #fff; }
-#rkh3-ctrl button svg { width: 14px; height: 14px; }
+#rkh3-ctrl button svg { width: 12px; height: 12px; flex: 0 0 auto; }
+/* 🌐 언어 단추도 줄 안으로 — 화면 위에 떠서 카드를 덮지 않게 */
+#rkh3-qrow #rkpb-lang-btn {
+  position: static !important; right: auto !important; bottom: auto !important; top: auto !important;
+  flex: 0 0 auto; height: 26px; padding: 0 6px 0 5px; gap: 2px; border-radius: 999px;
+  background: linear-gradient(140deg, rgba(30, 41, 59, .92), rgba(51, 65, 85, .92));
+  color: #e2e8f0; font-size: 9.5px; font-weight: 900; letter-spacing: -.4px;
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, .42);
+}
+#rkh3-qrow #rkpb-lang-btn .rkpb-glb { width: 11px; height: 11px; }
+#rkh3-qrow #rkpb-lang-btn .rkpb-lcur { font-size: 9.5px; }
+/* 아주 좁은 폰(360 폭) — 그림을 빼고 글자만 남겨 한 줄에 다 들어가게 */
+@media (max-width: 374px) {
+  #rkh3-qrow .rkh3-q svg { display: none; }
+  #rkh3-qrow .rkh3-q,
+  #rkh3-ctrl button { font-size: 9px; padding: 0 5px; }
+}
+
+/* ── ⑤ 상황실 세로 배분 — 빠른 실행 줄이 들어와도 아래 4칸 카드는 잘리지 않게 ──
+   모니터는 폭에 맞는 16:9 만 쓰고(세로로 늘어나 잘리지 않게), 남는 세로는 아래 카드 몫으로. */
+html[data-rkla-style="multi"] #rk-gate.rkl675 .gt-body > .gt-top { flex: 0 0 auto; }
+html[data-rkla-style="multi"] #rk-gate.rkl675 .gt-body > .gt-top > .gt-stage {
+  flex: 0 0 auto; height: auto; aspect-ratio: 16 / 9; min-height: 0; max-height: none;
+}
+html[data-rkla-style="multi"] #rk-gate.rkl675 .gt-body > .gt-top .gt-stage > .gt-scr {
+  flex: 1 1 auto; height: 100%; min-height: 0; aspect-ratio: auto;
+}
+html[data-rkla-style="multi"] #rk-gate.rkl675 .gt-body > .gt-wall { flex: 1 1 auto; min-height: 0; }

@@ -31,7 +31,9 @@
     left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg>',
     right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5 16 12l-6.5 7"/></svg>',
     swing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9"/><path d="M7.5 5 4.5 8l3 3"/><path d="M20 16h-9"/><path d="M16.5 13l3 3-3 3"/></svg>',
-    rekki: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 16.4V9.2h6.2l2.1 2.4h8.5v4.8z"/><circle cx="8" cy="18.2" r="1.7"/><circle cx="17" cy="18.2" r="1.7"/><path d="M6.4 11.6h1.6"/></svg>'
+    rekki: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 16.4V9.2h6.2l2.1 2.4h8.5v4.8z"/><circle cx="8" cy="18.2" r="1.7"/><circle cx="17" cy="18.2" r="1.7"/><path d="M6.4 11.6h1.6"/></svg>',
+    four: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="3.4" width="7.4" height="7.4" rx="1.6"/><rect x="13.2" y="3.4" width="7.4" height="7.4" rx="1.6"/><rect x="3.4" y="13.2" width="7.4" height="7.4" rx="1.6"/><rect x="13.2" y="13.2" width="7.4" height="7.4" rx="1.6"/></svg>',
+    room: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="3.4" width="17.6" height="8" rx="1.6"/><rect x="3.2" y="13.6" width="5" height="7" rx="1.3"/><rect x="9.8" y="13.6" width="5" height="7" rx="1.3"/><rect x="16.4" y="13.6" width="4.4" height="7" rx="1.3"/></svg>'
   };
 
   /* ── 1층 ① 3D 레키 칸 ─────────────────────────────────────────────────── */
@@ -548,10 +550,93 @@
     t = t.replace(/^돌발 소식이 있어요\s*/, '').slice(0, 60);
     if (tx.textContent !== t) tx.textContent = t;
   }
+  /* ── 빠른 실행 줄 (v783f) ────────────────────────────────────────────────
+     사장님 실기기 캡처(19:24): 떠 있던 [레키에게·정산·서류·4984] 바와 🌐 ENG 가
+     «상황별 멀티 모니터» 15·16번 카드 제목을 덮던 것 → 모니터 «바로 아래» 일반 블록 줄로.
+     [4채널 멀티] = 앱의 4분할 TV · [4+1 상황실] = CCTV 관제판 메인 1 + 4채널 */
+  function quadView() {
+    var b = $('gt-b-multi');
+    if (b) { try { b.click(); return true; } catch (e) {} }
+    try {
+      if (global.rkGateHold) global.rkGateHold(2600);
+      if (global.rkVsOpen) global.rkVsOpen();
+      if (global.rkTvLayout) global.rkTvLayout(4);
+      if (global.rkTvOpen) global.rkTvOpen('main');
+    } catch (e1) {}
+    return false;
+  }
+  function roomView() {
+    /* 4+1 상황실 — 01 고속도로 CCTV 관제판(메인 1 + 4채널)으로 바로 */
+    try { if (global.rkGateHold) global.rkGateHold(2600); } catch (e0) {}
+    var opened = false;
+    try { if (global.rkCctvOpen) { global.rkCctvOpen({}); opened = true; } } catch (e) {}
+    if (!opened) { toast('CCTV 관제판을 열지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); return false; }
+    var roomOn = function () {
+      try { return !!(global.rkRoomState && global.rkRoomState().on); } catch (e) { return false; }
+    };
+    var tries = 0;
+    var go = function () {
+      tries++;
+      try { if (global.rkRoomSet && !roomOn()) global.rkRoomSet(true); } catch (e2) {}
+      if (!roomOn() && tries < 8) setTimeout(go, 260);
+    };
+    setTimeout(go, 320);
+    return true;
+  }
+  function qrowEl() {
+    var top = q('#rk-gate .gt-top');
+    if (!top) return null;
+    var stage = q('.gt-stage', top);
+    var row = $('rkh3-qrow');
+    if (!row) {
+      row = document.createElement('div');
+      row.id = 'rkh3-qrow';
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', '빠른 실행 — 4채널 멀티 · 4+1 상황실 · 레키에게 · 정산 · 서류 · 4984');
+      row.innerHTML =
+          '<button type="button" class="rkh3-q" data-rkh3q="multi">' + SVG.four + '4채널 멀티</button>'
+        + '<button type="button" class="rkh3-q" data-rkh3q="room">' + SVG.room + '4+1 상황실</button>';
+      row.addEventListener('click', function (ev) {
+        var t = ev.target; if (!t || !t.closest) return;
+        var b = t.closest('[data-rkh3q]'); if (!b) return;
+        ev.preventDefault(); ev.stopPropagation();
+        var k = b.getAttribute('data-rkh3q');
+        try { if (k === 'multi') quadView(); else if (k === 'room') roomView(); } catch (e0) {}
+      }, true);
+    }
+    /* 모니터 바로 아래 — 무대 다음, 레키 인사 바 앞 */
+    if (row.parentNode !== top || row.previousElementSibling !== stage) {
+      try { top.insertBefore(row, stage ? stage.nextSibling : top.firstChild); } catch (e1) {}
+    }
+    return row;
+  }
+  /* 🌐 언어 단추 — 줄 안에 넣는다(화면 위에 떠서 카드를 덮지 않게).
+     대화방 머리줄에 올라가 있을 때(roomSync)와 멀티를 나갈 때는 손대지 않는다. */
+  function langDock(on) {
+    if (!on) return;
+    var b = $('rkpb-lang-btn'), row = $('rkh3-qrow');
+    if (!b || !row) return;
+    if (roomOpen()) return;
+    if (b.parentNode !== row) { try { row.appendChild(b); } catch (e) {} }
+    if (!b.classList.contains('rkh3-inrow')) b.classList.add('rkh3-inrow');
+    /* 줄 안에서는 글자 폭을 아끼려고 앞의 🌐 그림문자를 뺀다(그림은 단추 안 SVG 가 맡는다) */
+    try {
+      var sp = q('.rkpb-lcur', b);
+      if (sp && sp.textContent && sp.textContent.indexOf('\uD83C\uDF10') === 0) {
+        sp.textContent = sp.textContent.replace(/^\uD83C\uDF10\s*/, '');
+      }
+    } catch (eS) {}
+  }
   function ctrlBar() {
     var st = styleOf();
     var el = $('rkh3-ctrl');
-    if (st !== 'multi') { if (el) el.classList.remove('on'); return; }
+    var row = $('rkh3-qrow');
+    if (st !== 'multi') {
+      if (el) el.classList.remove('on');
+      if (row) row.classList.remove('on');
+      try { langDock(false); } catch (eL0) {}
+      return;
+    }
     if (!el) {
       el = document.createElement('div');
       el.id = 'rkh3-ctrl';
@@ -562,7 +647,6 @@
         + '<button type="button" data-rkh3w="settle">정산</button>'
         + '<button type="button" data-rkh3w="docs">서류</button>'
         + '<button type="button" data-rkh3w="admin">4984</button>';
-      document.body.appendChild(el);
       el.addEventListener('click', function (ev) {
         var t = ev.target; if (!t || !t.closest) return;
         var b = t.closest('[data-rkh3w]'); if (!b) return;
@@ -576,7 +660,14 @@
         } catch (e0) {}
       }, true);
     }
+    row = qrowEl();
     el.classList.add('on');
+    /* 떠 있는 바 대신 줄 안에 들어간다 — 카드를 가리지 않는다 */
+    if (row) {
+      row.classList.add('on');
+      if (el.parentNode !== row) { try { row.appendChild(el); } catch (eP) {} }
+    }
+    try { langDock(true); } catch (eL1) {}
   }
 
   /* ── 모니터 판이 바뀌면 «내 위치» 지도·영상을 다시 살린다 ─────────────────
