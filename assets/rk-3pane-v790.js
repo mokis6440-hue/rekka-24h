@@ -60,6 +60,7 @@
     var b = el.querySelector('b, strong, h3, h4');
     t = ((b ? b.textContent : '') || el.textContent || '').replace(/\s+/g, ' ').trim();
     /* «Quick pick» 같은 영문 배지는 제목에서 뺀다 */
+    t = t.replace(/\s*(Quick pick|Voice fill|Not entered|None)\s*$/gi, '');
     t = t.replace(/\s*[A-Za-z][A-Za-z0-9 .]{1,18}$/, '').trim();
     return (t || '내용').slice(0, 26);
   }
