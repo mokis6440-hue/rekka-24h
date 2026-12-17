@@ -373,6 +373,7 @@
   /* ── 한 바퀴 ────────────────────────────────────────────────────────── */
   function track() {
     try { hookSub(); } catch (eHk) {}
+    try { if (typeof guard3d === 'function') guard3d(); } catch (eGd) {}
     var gateBox = document.querySelector('#rk-gate .gt-rk-box');
     if (gateBox && !S.hosts.gate) { mountHost('gate', gateBox); }
     /* v768 — 3D 클립이 대문에 올라가면 옛 2D 레키(몸 그림·관절 팔·얼굴 오버레이)를 확실히 증긴다 */
@@ -509,6 +510,109 @@
       S.timer = setInterval(function () { try { track(); } catch (e1) {} }, 600);
     });
   }
+
+  /* ══ v770 — 2D·3D 겹침 0 감독 ══════════════════════════════════════════
+     사장님 제보 「레키 휠 돌때 겹치는 부분있어」 → 앱 쪽은 3D 클립이 «실제로 그려지는»
+     동안 옛 2D 바퀴 PNG·관절 팔·차체 그림이 위/아래 어느 쪽으로도 비치면 안 되고,
+     같은 무대에 3D 영상은 «한 편만» 살아 있어야 한다.
+     ① 3D 클립이 흐르는 즉시 대문 rk3d-on · 대화방 rk3d 를 붙인다(알파 확인 전에도 →
+        확인이 늦어 2D 바퀴가 3D 영상 위에서 도는 순간을 없앤다).
+     ② 같은 무대에서 3D 영상 두 편이 동시에 «켜짐»이면 한 편(출동 클립 우선)만 남기고
+        나머지는 그 자리에서 감춘다. 한 편뿐이면 인라인 흔적을 지워 CSS 에 맡긴다.
+     · 클래스 «제거»는 하지 않는다 — 2D 폴백은 엔진(m88722·rk-3dstate)이 정한다(깜빡임 0). */
+  var G3D = { on: false, at: 0 };
+  function isClip(v) {
+    return !!(v && v.tagName === 'VIDEO' &&
+      (v.classList.contains('rk3dv') || v.classList.contains('gt-rk-v') || v.classList.contains('vs-hero-3d')));
+  }
+  function clipOn(v) { return !!(v.classList.contains('is-on') || v.classList.contains('on')); }
+  /* 살아 있는(실제로 그려지는) 3D 클립 한 편 */
+  function liveClip(box) {
+    if (!box) return null;
+    var vids = box.querySelectorAll('video'), i, v;
+    for (i = 0; i < vids.length; i++) {
+      v = vids[i];
+      if (!isClip(v) || !clipOn(v)) continue;
+      if (v.paused || v.readyState < 2 || v.style.display === 'none') continue;
+      return v;
+    }
+    return null;
+  }
+  /* 두 편 이상 켜져 있으면 한 편만 */
+  function oneOnly(box) {
+    if (!box) return;
+    var vids = box.querySelectorAll('video'), ons = [], i, v;
+    for (i = 0; i < vids.length; i++) { v = vids[i]; if (isClip(v) && clipOn(v)) ons.push(v); }
+    if (ons.length < 2) {
+      for (i = 0; i < vids.length; i++) {
+        v = vids[i];
+        if (isClip(v) && v.style.display === 'none') { try { v.style.display = ''; } catch (e0) {} }
+      }
+      return;
+    }
+    var keep = null;
+    for (i = 0; i < ons.length; i++) { if (ons[i].classList.contains('vs-dp')) keep = ons[i]; }
+    if (!keep) keep = ons[ons.length - 1];
+    for (i = 0; i < ons.length; i++) {
+      v = ons[i];
+      if (v === keep) { try { if (v.style.display === 'none') v.style.display = ''; } catch (e2) {} continue; }
+      /* 이미 CSS(예: .rk-dp 투명)로 가려져 있는 클립은 건드리지 않는다 —
+         출동 클립이 끝나는 순간 상태 클립이 400ms 비는 일이 없게 */
+      var op = 1;
+      try { op = parseFloat(getComputedStyle(v).opacity); } catch (e3) {}
+      if (!(op > 0.05)) continue;
+      try { v.style.display = 'none'; } catch (e1) {}
+    }
+  }
+  function guard3d() {
+    try {
+      var gb = document.querySelector('#rk-gate .gt-rk-box');
+      if (gb) {
+        oneOnly(gb);
+        if (!gb.classList.contains('rk3d-on') && liveClip(gb)) gb.classList.add('rk3d-on');
+      }
+      var room = el('rk-vs'), faceEl = el('vs-face');
+      if (room && faceEl) {
+        oneOnly(faceEl);
+        if (!room.classList.contains('rk3d') && liveClip(faceEl)) {
+          room.classList.add('rk3d');
+          try { faceEl.classList.add('rk3d-on'); } catch (eR) {}
+        }
+        /* 안전망 — 알파를 못 그리는 브라우저에서 엔진이 2D 폴백을 골랐는데(=.rk3d 없음)
+           .rk3d-on 만 남아 있으면 무대가 비어 버린다 → 그때만 .rk3d-on 을 거둔다. */
+        else if (!room.classList.contains('rk3d') && S.alpha === false &&
+                 faceEl.classList.contains('rk3d-on') && !faceEl.querySelector('video.vs-hero-3d.on')) {
+          try { faceEl.classList.remove('rk3d-on'); } catch (eF) {}
+        }
+      }
+    } catch (eG) {}
+    G3D.at = now();
+  }
+  var guardTimer = setInterval(guard3d, 400);
+  guard3d();
+
+  global.RK3D_GUARD = {
+    run: guard3d,
+    state: function () {
+      var gb = document.querySelector('#rk-gate .gt-rk-box');
+      var room = el('rk-vs'), faceEl = el('vs-face');
+      var g = liveClip(gb), r = liveClip(faceEl);
+      return {
+        gateRk3dOn: !!(gb && gb.classList.contains('rk3d-on')), gateLive: g ? (g.currentSrc || '').split('/').pop() : '',
+        roomRk3d: !!(room && room.classList.contains('rk3d')), roomLive: r ? (r.currentSrc || '').split('/').pop() : '',
+        onClips: (function () {
+          var out = [];
+          [gb, faceEl].forEach(function (b) {
+            if (!b) return;
+            var vs = b.querySelectorAll('video'), i;
+            for (i = 0; i < vs.length; i++) if (isClip(vs[i]) && clipOn(vs[i])) out.push((vs[i].currentSrc || '').split('/').pop() + (vs[i].style.display === 'none' ? ' [hidden]' : ''));
+          });
+          return out;
+        })()
+      };
+    },
+    stop: function () { if (guardTimer) { clearInterval(guardTimer); guardTimer = 0; } }
+  };
 
   global.RK3D = {
     version: V,

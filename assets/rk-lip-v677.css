@@ -22,6 +22,34 @@ body.vs-open #rk-nudge.on { display: none !important; opacity: 0 !important; vis
 #rk-gate .rkl-gt.rk3d-on .rk-face-fx,
 #rk-gate .gt-rk-box.rk3d-on .rk-face-fx { display: none !important; }
 
+/* v770 — 사장님 제보 「레키 휠 돌때 겹치는 부분있어」.
+   3D 클립은 «흐르기 시작한 그 순간»(#vs-face.rk3d-on — 알파 확인이 끝나기 전에도 붙는다)부터
+   진짜 레키이므로, 그때부터는 옛 2D 바퀴 PNG·관절 팔·차체 그림·이펙트를 하나도 남기지 않는다.
+   (대화방은 .rk3d 가 늦게 붙어도 .rk3d-on 만으로 100% 가려지게 한 겹 더 둔다.) */
+#rk-vs .vs-face.rk3d-on .rk-face-fx,
+#rk-vs .vs-face.rk3d-on .rkl-arms,
+#rk-vs .vs-face.rk3d-on img.rkl-img,
+#rk-vs .vs-face.rk3d-on .vs-hero-img,
+#rk-vs .vs-face.rk3d-on .vs-hands,
+#rk-vs .vs-face.rk3d-on .vs-hook,
+#rk-vs .vs-face.rk3d-on .vs-mouth,
+#rk-vs .vs-face.rk3d-on .vs-eye,
+#rk-vs .vs-face.rk3d-on .vs-eye-wow,
+#rk-vs .vs-face.rk3d-on .vs-breathe,
+#rk-vs .vs-face.rk3d-on .vs-wave,
+#rk-vs .vs-face.rk3d-on .vs-scarf,
+#rk-vs .vs-face.rk3d-on .vs-roof-cap,
+#rk-vs .vs-face.rk3d-on .vs-roof-splash,
+#rk-vs .vs-face.rk3d-on .vs-bonnet-cap,
+#rk-vs .vs-face.rk3d-on .vs-cab-cap,
+#rk-vs .vs-face.rk3d-on .vs-body-wet,
+#rk-vs .vs-face.rk3d-on .vs-ground,
+#rk-vs.rk3d .rk-ground-shadow,
+#rk-vs .vs-face.rk3d-on .rk-ground-shadow,
+#rk-vs .vs-face.rk3d-on ~ .rk-ground-shadow { display: none !important; }
+/* 3D 영상은 «켜진(.on·.is-on) 한 편»만 — 옛 클립의 마지막 프레임이 유령으로 남지 않게 */
+#rk-gate .gt-rk-box.rk3d-on video.rk3dv:not(.is-on) { display: none !important; opacity: 0 !important; }
+
 /* 입 — v740: 그림 원본(512×380)의 진짜 입 자리에 맞춘다.
    보닛 아래 그릴의 웃는 선(x150~242, y206~250)을 덮는 크기 — 예전 27.3%×23.2%(x132~272, y198~286)는
    번호판까지 덮어 입이 얼굴에서 떨어진 것처럼 보였다(사장님: "입 따로"). */
