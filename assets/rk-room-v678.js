@@ -1660,12 +1660,14 @@
     } catch (e0) {}
   }
   function sayProblem(text) {
-    /* 음성 + 말풍선 — 대화방이 열려 있으면 그 자리에서, 아니면 방을 열어 말풍선을 보여 준다 */
+    /* 음성 + 말풍선 — 대화방이 열려 있으면 그 자리에서 */
     try {
       if (vsRoom()) { tell(text); return; }
     } catch (e1) {}
-    try { if (window.rkVsOpen) window.rkVsOpen(); } catch (e2) {}
-    setTimeout(function () { try { tell(text); } catch (e3) {} }, 520);
+    /* v768 — 대문·바탕 위에 «대화방을 저절로 열어 화면을 덮지» 않는다.
+       (위치·마이크가 잠시 막힐 때마다 rk-vs 가 통째로 덮여 대문 단추가 하나도 안 먹혔다)
+       알림은 토스트 한 줄로만. */
+    try { if (window.setToast) window.setToast(text); } catch (e2) {}
   }
   function permTell(kind) {
     var tx = typeof kind === 'string' && PERM[kind] ? PERM[kind] : String(kind == null ? '' : kind);

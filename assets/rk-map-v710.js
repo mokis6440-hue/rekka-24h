@@ -1605,54 +1605,52 @@
       try { if (window.rkTV611 && window.rkTV611.big) window.rkTV611.big(true); } catch (e1) {}
       return;
     }
-    if (RZ.rawH <= RZ.natH + 6) {
-      /* 위로 밀어 올림 → 기본 높이로 복원 */
-      RZ.savedH = 0; clearStageH();
-      return;
-    }
+    /* v768 — 위로 밀면(줄이기) 손가락을 따라 줄어들고 그 높이를 그대로 지킨다.
+       예전에는 위로 밀면 42px 풀림 뒤 기본으로 튀어올라 «위로 안 올라가는» 느낌이었다. */
+    if (RZ.rawH <= RZ.minH + 2) { RZ.savedH = Math.max(90, Math.round(RZ.minH)); applyStageH(RZ.savedH); return; }
     /* 손을 뗀 높이를 그대로 유지 (고무줄처럼 늘고 줄다 멈춘 그 자리) */
     RZ.savedH = Math.round(RZ.curH);
     applyStageH(RZ.savedH);
   }
+  /* v768 — 두 번 톡(더블탭) 하면 기본 높이로 되돌린다 */
+  function rzReset() {
+    RZ.savedH = 0;
+    clearStageH();
+    try { setToast('메인 모니터 높이를 기본으로 되돌렸습니다.'); } catch (e0) {}
+  }
   function bindResize(h) {
     if (!h || h.__rkRz) return;
     h.__rkRz = 1;
-    h.addEventListener('pointerdown', function (ev) {
-      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
-      var tv = tvBox(); if (!tv || tv.classList.contains('big')) return;
-      var stage = tv.closest ? tv.closest('.gt-stage') : null; if (!stage) return;
-      ev.preventDefault(); ev.stopPropagation();
-      RZ.on = 1; RZ.pid = ev.pointerId; RZ.moved = 0;
-      try { h.setPointerCapture(ev.pointerId); } catch (e0) {}
-      RZ.startY = ev.clientY;
+    var lastTapAt = 0;
+    function begin(ev, pid, y) {
+      var tv = tvBox(); if (!tv || tv.classList.contains('big')) return false;
+      var stage = tv.closest ? tv.closest('.gt-stage') : null; if (!stage) return false;
+      RZ.on = 1; RZ.pid = pid; RZ.moved = 0;
+      RZ.startY = y;
       RZ.natH = natStageH(tv, stage);
       RZ.baseH = RZ.savedH || RZ.natH;
       RZ.curH = RZ.baseH; RZ.rawH = RZ.baseH;
       RZ.vh = window.innerHeight || 800;
+      RZ.minH = Math.max(96, Math.min(RZ.baseH, Math.round(RZ.vh * 0.14)));
       RZ.midH = Math.max(RZ.natH, Math.round(RZ.vh * 0.65));
       RZ.maxH = Math.round(RZ.vh * 0.92);
       RZ.fullAt = Math.max(Math.round(RZ.vh * 0.80), RZ.midH + 40);
       tv.classList.add('rmm-rz-on');
       try { document.body.classList.add('rmm-rz-drag'); } catch (e1) {}
-    });
-    h.addEventListener('pointermove', function (ev) {
+      return true;
+    }
+    function drag(y) {
       if (!RZ.on) return;
-      if (RZ.pid !== null && ev.pointerId !== RZ.pid) return;
-      if (ev.cancelable) ev.preventDefault();
-      var dy = ev.clientY - RZ.startY;
+      var dy = y - RZ.startY;
       if (!RZ.moved && Math.abs(dy) < 3) return;
       RZ.moved = 1;
-      /* baseH 가 자연(기본) 높이보다 크면(= 사용자가 늘려 둔 상태) 기준점은 자연 높이 — 위로 밀면 기본으로 복원 */
       var startH = RZ.savedH || RZ.natH;
       var raw = startH + dy;
       RZ.rawH = raw;
       var hpx;
-      if (raw <= RZ.natH) {
-        /* 위로 밀기 — 손가락보다 조금 덜 따라가는 고무줄(최대 42px) */
-        var up = RZ.natH - raw;
-        hpx = RZ.natH - Math.min(42, up * 0.22);
-      } else if (raw <= RZ.midH) {
-        hpx = raw;                               /* 65%까지는 손가락을 1:1 로 따라온다 */
+      if (raw <= RZ.midH) {
+        /* 위로 밀면 줄고(최소 minH), 아래로 당기면 65%까지 손가락을 1:1 로 따라온다 */
+        hpx = Math.max(RZ.minH, raw);
       } else {
         /* 65% 넘어서는 고무줄 저항 — 한계(92%)에 닿지 않고 점점 둔해진다 */
         var ex = raw - RZ.midH, room = RZ.maxH - RZ.midH;
@@ -1660,10 +1658,41 @@
       }
       RZ.curH = hpx;
       applyStageH(hpx);
+    }
+    h.addEventListener('pointerdown', function (ev) {
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      if (RZ.on) return;
+      ev.preventDefault(); ev.stopPropagation();
+      if (!begin(ev, ev.pointerId, ev.clientY)) return;
+      try { h.setPointerCapture(ev.pointerId); } catch (e0) {}
     });
-    h.addEventListener('pointerup', function (ev) { if (RZ.pid === null || ev.pointerId === RZ.pid) rzEnd(true); });
+    h.addEventListener('pointermove', function (ev) {
+      if (!RZ.on) return;
+      if (RZ.pid !== null && ev.pointerId !== RZ.pid) return;
+      if (ev.cancelable) ev.preventDefault();
+      drag(ev.clientY);
+    });
+    h.addEventListener('pointerup', function (ev) {
+      if (RZ.pid === null || ev.pointerId === RZ.pid) {
+        if (!RZ.moved) { var t = Date.now(); if (t - lastTapAt < 380) { rzReset(); lastTapAt = 0; } else lastTapAt = t; }
+        rzEnd(true);
+      }
+    });
     h.addEventListener('pointercancel', function (ev) { if (RZ.pid === null || ev.pointerId === RZ.pid) rzEnd(true); });
     h.addEventListener('lostpointercapture', function () { if (RZ.on) rzEnd(true); });
+    /* v768 — 혹시 Pointer 이벤트가 안 오는 기기용 터치 폴백 (pointer 로 이미 잡았으면 건너뜀) */
+    h.addEventListener('touchstart', function (ev) {
+      var t0 = ev.touches && ev.touches[0]; if (!t0 || RZ.on) return;
+      if (!begin(ev, 'touch', t0.clientY)) return;
+    }, { passive: true });
+    h.addEventListener('touchmove', function (ev) {
+      if (!RZ.on || RZ.pid !== 'touch') return;
+      var t0 = ev.touches && ev.touches[0]; if (!t0) return;
+      if (ev.cancelable) { try { ev.preventDefault(); } catch (eTm) {} }
+      drag(t0.clientY);
+    }, { passive: false });
+    h.addEventListener('touchend', function () { if (RZ.pid === 'touch') rzEnd(true); }, { passive: true });
+    h.addEventListener('touchcancel', function () { if (RZ.pid === 'touch') rzEnd(true); }, { passive: true });
     /* 데스크톱 — 키보드(위/아래 화살표)로도 높이 조절 */
     h.addEventListener('keydown', function (ev) {
       var tv = tvBox(); if (!tv || tv.classList.contains('big')) return;
@@ -1681,7 +1710,7 @@
         try { if (window.rkTV611 && window.rkTV611.big) window.rkTV611.big(true); } catch (eK) {}
         return;
       }
-      if (nxt <= RZ.natH + 4) { RZ.savedH = 0; clearStageH(); return; }
+      if (nxt <= 96) { RZ.savedH = 96; applyStageH(96); return; }
       RZ.savedH = Math.min(RZ.maxH, nxt);
       applyStageH(RZ.savedH);
     });

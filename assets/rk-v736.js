@@ -16,13 +16,16 @@
   function touchGuard(h) {
     if (!h || h.__rkV736t) return;
     h.__rkV736t = 1;
-    /* 손가락이 손잡이에 닿은 순간부터 스크롤을 잠근다(포인터 드래그는 그대로 살아 있다) */
+    /* 손가락이 손잡이에 닿은 순간부터 스크롤을 잠근다(포인터 드래그는 그대로 살아 있다)
+       v768 — touchstart 에서 preventDefault() 를 부르면 브라우저가 Pointer 이벤트 이동을
+       잘라(pointercancel) #rmm-rz 고무줄 드래그가 «위로» 전혀 움직이지 않았다.
+       → touchstart 는 막지 않고(상태 표시만), touchmove 에서만 스크롤을 막는다.
+       (touch-action:none 이 이미 걸려 있어 스크롤은 이미 막힌다) */
     h.addEventListener('touchstart', function (ev) {
       try {
-        if (ev.cancelable) ev.preventDefault();
         document.body.classList.add('rmm-rz-drag');
       } catch (e) {}
-    }, { passive: false });
+    }, { passive: true });
     h.addEventListener('touchmove', function (ev) {
       try { if (ev.cancelable) ev.preventDefault(); } catch (e) {}
     }, { passive: false });

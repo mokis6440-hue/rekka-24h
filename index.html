@@ -896,7 +896,9 @@
 </script>
 
 <noscript><style>body.booting #rk-boot-veil { display: none !important; } html.rk-firstpaint .page { visibility: visible !important; }</style></noscript>
-<link rel="stylesheet" href="assets/rkb-eager.css?v=766"><script src="assets/rkb-eager.js?v=766" defer></script>
+<!-- v768 — 뒤로가기 안전망(창 역순 닫기·대문 확인). 다른 스크립트보다 먼저 popstate 를 받도록 맨 앞에 둔다 -->
+<script src="assets/rk-back-v768.js?v=768"></script>
+<link rel="stylesheet" href="assets/rkb-eager.css?v=768"><script src="assets/rkb-eager.js?v=768" defer></script>
 <!-- v655 (사장님 실기기 지적 정리) — 겹침·레키 상담방·세금계산서 서식표·손글씨·입장 연출 -->
 <link rel="stylesheet" href="assets/rk-clean-v655.css?v=674">
 <script src="assets/rk-entry-v655.js?v=655" defer></script>
@@ -914,7 +916,7 @@
 <script src="assets/tv-cctv-v625.js?v=712" defer></script>
 <!-- v710 — 메인 모니터 내 위치 · 주변·검색 · 날씨 채널 · 레이저 조준 → 메인 모니터 전환 · 아래 메뉴 자동 순환 -->
 <link rel="stylesheet" href="assets/rk-map-v710.css?v=719">
-<script src="assets/rk-map-v710.js?v=729" defer></script>
+<script src="assets/rk-map-v710.js?v=768" defer></script>
 <!-- v725 — 레이저가 잡은 메뉴를 1번 메인 모니터에도 같이 올린다(말풍선·레이저·모니터 일치) -->
 <link rel="stylesheet" href="assets/rk-tvmv-v725.css?v=732">
 <script src="assets/rk-tvmv-v725.js?v=732" defer></script>
@@ -929,7 +931,7 @@
 <!-- v677 — 상하 2배열 · 레이저 사각 줌 포커스 새 대문 (사장님 확정 시안) -->
 <link rel="stylesheet" href="assets/rk-laser-v677.css?v=683">
 <script src="assets/rk-laser-v677.js?v=720" defer></script>
-<script src="assets/rk-room-v678.js?v=712" defer></script>
+<script src="assets/rk-room-v678.js?v=768" defer></script>
 <!-- v677 — 레키 입 립싱크·표정(홍조·인상·윙크·눈동자)·구르기·달리기·오픈카·성에 · 대화방 토스트 가림 제거 -->
 <link rel="stylesheet" href="assets/rk-lip-v677.css?v=744">
 <script src="assets/rk-lip-v677.js?v=744" defer></script>
@@ -946,7 +948,7 @@
 <script src="assets/rk-drive-v688.js?v=690" defer></script>
 <!-- v690·v691 (사장님 지시 #105878·#105883·#105888·#105902·#105914·#105924·#105940·#105944·#105960·#105982·#105985·#106006·#106522·#106533·#106544·#106553·#106566·#106577·#106590·#106599·#106612·#106621·#106634·#106656·#106666·#106677·#106680·#106696·#106699·#106715·#106726·#106742·#106764) — 크레인 갈고리로 [회의 모드] 표지판 견인(슬로우모드)·땀방울·봉 구름·홍조 · 평상시 크레인 상시 가동 · [음성 대화]·[회의 모드] 두 단추 항상 노출 · 회의 모드 살금살금 걷기·쉿 말풍선·작은 효과음 -->
 <link rel="stylesheet" href="assets/rk-crane-v690.css?v=690">
-<script src="assets/rk-crane-v690.js?v=690" defer></script>
+<script src="assets/rk-crane-v690.js?v=768" defer></script>
 <!-- v689(사장님 지시 #105394·#105406·#105411·#105414·#105424·#105431) — 관리자(4984) 전용 「이전 제작 영상·이미지 보관함」
      · 일반 고객·테스터에게는 오늘 최종본(v18 홍보영상·안내영상 v4·판플렛 v677)만 보이고,
        구버전 미디어는 assets/admin-archive/ 로 옮겨 4984 잠금을 푼 관리자 보관함 탭에서만 보인다.
@@ -972,15 +974,15 @@
      · 20번 라디오·음악 패널 [노래방] 단추 · 유튜브 모니터 [노래방] 단추 · 말로 "노래방 켜줘"·"OOO 노래방 틀어줘"·"OOO 반주 틀어줘" -->
 <link rel="stylesheet" href="assets/rk-karaoke-v730.css?v=766">
 <link rel="stylesheet" href="assets/rk-life-v731.css?v=731">
-<script src="assets/rk-karaoke-v730.js?v=766" defer></script>
+<script src="assets/rk-karaoke-v730.js?v=768" defer></script>
 <script src="assets/rk-life-v731.js?v=731" defer></script>
 <!-- v759 (사장님 지시 2026-12-17): 긴급출동 상황 클립 5종 — 상담방에서 고객이 "배터리 방전·타이어 펑크·
      비상급유·문 잠김·사고"를 말하면 레키가 그 출동을 직접 하는 모습으로 바뀐다 -->
 <!-- v762 (사장님 지시 2026-12-17): 긴급출동 상황 클립 5종 — 상담방에서 고객이 "배터리 방전·타이어 펑크·
      비상급유·문 잠김·사고"를 말하면 레키가 그 출동을 직접 하는 모습으로 바뀐다 -->
-<script src="assets/rk-3dstate-v764.js?v=764" defer></script>
-<link rel="stylesheet" href="assets/rk-live-v764.css?v=764">
-<script src="assets/rk-live-v764.js?v=764" defer></script>
+<script src="assets/rk-3dstate-v764.js?v=768" defer></script>
+<link rel="stylesheet" href="assets/rk-live-v764.css?v=768">
+<script src="assets/rk-live-v764.js?v=768" defer></script>
 <!-- v736 (사장님 지시) — 「레키 숏폼」 틱톡형 세로 피드: 위아래로 넘겨 한 편씩 · 좋아요로 관련 영상 이어보기 ·
      영상 올리기(관리자 4984 즉시 게시 / 그 밖은 승인 대기) · 신고 · 관리자 게시·숨김·삭제 · 메신저로 보내기 -->
 <link rel="stylesheet" href="assets/rk-shorts-v736.css?v=747">
@@ -997,7 +999,7 @@
      ③ 경광등 불빛이 네모로 잘리던 것 ④ 4채널 오른쪽 대화창 글씨 잘림 ⑤ 메인 모니터 고무줄 손잡이(폰 터치)
      ⑥ 야간 모드 글씨·단추 가독성 -->
 <link rel="stylesheet" href="assets/rk-v736.css?v=747">
-<script src="assets/rk-v736.js?v=743" defer></script>
+<script src="assets/rk-v736.js?v=768" defer></script>
 <!-- v753 (사장님 지시 2026-12-17): 유리 폴더 · 레키 TV 부채꼴 · 멀티 3스타일 대문 + One UI식 바탕/서랍 편집
      · 배경화면 꾸미기(화이트 글래스·스카이블루·다크 션팅·내 사진) · 바탕에서 빼기/꺼내기
      · 앱 전체 53개 4열 서랍 + 즉시 검색 · 20번 관리자 4984 잠금 · 상세화면 [전화] 제거/컬러 타일 -->

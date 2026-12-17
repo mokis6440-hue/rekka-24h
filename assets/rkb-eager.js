@@ -10413,6 +10413,9 @@
       if (vs && (host === vs || (vs.contains && vs.contains(host)))) {
         return !!(vs.classList.contains('rk3d'));
       }
+      /* v768 — v764 3D 상태 클립(rk3dv)이 흐르고 있으면 그것도 3D 영상»으로 친다 */
+      var r3 = host.querySelector('video.rk3dv.is-on, video.rk3dv.on');
+      if (r3 && !r3.paused && r3.readyState >= 2) return true;
       var v = host.querySelector('video.gt-rk-v.is-on');
       return !!(v && !v.paused && v.readyState >= 2);
     } catch (e) { return false; }

@@ -98,7 +98,34 @@
       return A.ctx;
     } catch (e) { return null; }
   }
-  function canPlay() { return ACT.on && !meetOn(); }
+  /* v768 — 대문이 «정말 눈에 보이고 맨 앞»일 때만 소리 (메신저·숏폼·대화방·서랍이 대문을 덮고 있으면 뮤음) */
+  function gateFront() {
+    try {
+      if (document.hidden) return false;
+      var g = $('rk-gate'); if (!g || g.hidden) return false;
+      var r = g.getBoundingClientRect(); if (r.width < 40 || r.height < 40) return false;
+      if (document.body.classList.contains('rk-karaoke')) return false;
+      var vs = $('rk-vs'); if (vs && !vs.hidden) return false;
+      var y0 = $('rkyo'); if (y0 && !y0.hidden) return false;
+      var ms = $('rkmsg'); if (ms && !ms.hidden) return false;
+      var sh = $('rks'); if (sh && !sh.hidden) return false;
+      var dr = $('rkla-drawer'); if (dr && !dr.hidden) return false;
+      var lp = $('rkla-panel'); if (lp && !lp.hidden) return false;
+      var lf = $('rkla-folder'); if (lf && !lf.hidden) return false;
+      var ls = $('rkla-stylesheet'); if (ls && !ls.hidden) return false;
+      var la = $('rkla');
+      if (la && !la.hidden) { var lc = getComputedStyle(la); if (lc.display !== 'none' && lc.visibility !== 'hidden') {
+        var home = $('rkla');
+        /* 스타일이 멀티(대문)가 아니면 #rkla 바탕이 떠 있으므로 대문은 앞이 아니다 */
+        var st = document.documentElement.getAttribute('data-rkla-style') || '';
+        if (st !== 'multi') return false;
+      } }
+      var el0 = document.elementFromPoint(Math.round(window.innerWidth / 2), Math.round(window.innerHeight * 0.45));
+      if (el0 && el0.closest && !el0.closest('#rk-gate') && !el0.closest('#rk-toast')) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  function canPlay() { return ACT.on && !meetOn() && gateFront(); }
   function track(o, g, when) {
     var rec = { o: o, g: g };
     A.live.push(rec);
@@ -109,6 +136,7 @@
     for (var i = 0; i < A.live.length; i++) { try { A.live[i].o.stop(); } catch (e) {} }
     A.live = [];
   }
+  var wasFront = false;
   function osc(ctx, type, f0, f1, t0, dur, peak) {
     var o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type;
@@ -127,10 +155,10 @@
     var c = ensureCtx(); if (!c) return false;
     var t = c.currentTime + 0.012;
     /* 찰-칵: 짧은 쇳소리 두 마디 */
-    osc(c, 'triangle', 2100, 1500, t, 0.055, 0.045);
-    osc(c, 'square', 320, 240, t, 0.055, 0.022);
-    osc(c, 'triangle', 1700, 1150, t + 0.085, 0.06, 0.04);
-    osc(c, 'square', 260, 200, t + 0.085, 0.06, 0.02);
+    osc(c, 'triangle', 2100, 1500, t, 0.055, 0.022);
+    osc(c, 'square', 320, 240, t, 0.055, 0.011);
+    osc(c, 'triangle', 1700, 1150, t + 0.085, 0.06, 0.02);
+    osc(c, 'square', 260, 200, t + 0.085, 0.06, 0.01);
     A.log.push('latch');
     return true;
   }
@@ -139,7 +167,7 @@
     var c = ensureCtx(); if (!c) return false;
     var t = c.currentTime + 0.012;
     /* 끙~ 아주 작은 힘주는 소리(낮고 부드러운 삼각파) */
-    var o = osc(c, 'triangle', 96, 126, t, 0.42, 0.032);
+    var o = osc(c, 'triangle', 96, 126, t, 0.42, 0.016);
     try {
       var lfo = c.createOscillator(), lg = c.createGain();
       lfo.frequency.setValueAtTime(11, t);
@@ -148,7 +176,7 @@
       track(lfo, lg, t);
       try { lfo.stop(t + 0.46); } catch (e1) {}
     } catch (e) {}
-    osc(c, 'sine', 192, 232, t, 0.4, 0.012);
+    osc(c, 'sine', 192, 232, t, 0.4, 0.007);
     A.log.push('strain');
     return true;
   }
@@ -165,8 +193,8 @@
       o.frequency.exponentialRampToValueAtTime(58, t + 0.34);
       lp.type = 'lowpass'; lp.frequency.setValueAtTime(620, t);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.06, t + 0.03);
-      g.gain.exponentialRampToValueAtTime(0.042, t + 0.22);
+      g.gain.exponentialRampToValueAtTime(0.028, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.02, t + 0.22);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
       o.connect(lp); lp.connect(g); g.connect(c.destination);
       var lfo = c.createOscillator(), lg = c.createGain();
@@ -177,7 +205,7 @@
       lfo.start(t); lfo.stop(t + 0.4);
       track(o, g); track(lfo, lg);
     } catch (e) {}
-    osc(c, 'triangle', 88, 52, t, 0.3, 0.03);
+    osc(c, 'triangle', 88, 52, t, 0.3, 0.014);
     A.log.push('fart');
     return true;
   }
@@ -214,8 +242,8 @@
       stg = document.createElement('div');
       stg.className = 'rkc-stage';
       stg.innerHTML = '<svg class="rkc-cable" aria-hidden="true" focusable="false"><path class="rkc-cable-p" d=""></path></svg>'
-        + '<div class="rkc-sign" id="rkc-sign" role="button" tabindex="-1" aria-label="회의 모드 표지판 — 누르면 회의 모드를 켜고 끕니다">'
-        + '<i class="rkc-ring"></i>' + ICON_MEET + '<span>회의 모드</span></div>'
+        + '<div class="rkc-sign" id="rkc-sign" role="button" tabindex="-1" aria-label="조용히 표지판 — 누르면 회의 모드를 켜고 끕니다">'
+        + '<i class="rkc-ring"></i>' + ICON_MEET + '<span>조용히</span></div>'
         + HOOK_SVG
         + '<div class="rkc-shh" id="rkc-shh" hidden>' + SHH_TXT + '</div>';
       lane.appendChild(stg);
@@ -238,10 +266,16 @@
     return true;
   }
 
-  function tipPoint(lr) {
-    if (!D.tip) return { x: 0, y: 0 };
-    var r = D.tip.getBoundingClientRect();
-    return { x: r.left + r.width / 2 - lr.left, y: r.top + r.height / 2 - lr.top };
+  function tipPoint(lr, rkBox) {
+    try {
+      if (D.tip && D.tip.getClientRects && D.tip.getClientRects().length) {
+        var r = D.tip.getBoundingClientRect();
+        if (r.width > 0.5 || r.height > 0.5) return { x: r.left + r.width / 2 - lr.left, y: r.top + r.height / 2 - lr.top };
+      }
+    } catch (e0) {}
+    /* v768 — 3D 영상 모드에서는 옛 2D 크레인 그림이 숨겨져 tip 이 0이 된다 → 레키 몸 오른쪽 위로 대신 */
+    if (rkBox) return { x: rkBox.l + rkBox.w * 0.80, y: rkBox.t + rkBox.h * 0.34 };
+    return { x: 0, y: 0 };
   }
 
   function setSign(x, y, rot, scale, op, live) {
@@ -456,7 +490,7 @@
       if (!lr.width || !rr.width) return;
       var laneW = lr.width, laneH = lr.height;
       var rkBox = { l: rr.left - lr.left, t: rr.top - lr.top, w: rr.width, h: rr.height };
-      var tip = tipPoint(lr);
+      var tip = tipPoint(lr, rkBox);
       var wd = wide();
       var sw = D.sign.offsetWidth || (wd ? 74 : 58);
       var sh = D.sign.offsetHeight || (wd ? 24 : 20);
@@ -475,6 +509,11 @@
       var attr = phase === 'hitch' ? 'hitch' : phase === 'tow' ? 'tow' : phase === 'unhitch' ? 'unhook' : 'idle';
       if (g.getAttribute('data-rkc') !== attr) g.setAttribute('data-rkc', attr);
 
+      /* v768 — 대문이 다른 창에 덮히면(메신저·숏폼·서랍 등) 소리를 곧바로 걷는다 */
+      var fr = gateFront();
+      if (wasFront && !fr) stopSounds();
+      wasFront = fr;
+      if (!fr && inSeq) { if (wasFront) {} }
       if (!inSeq) {
         if (seq.on) endSeq();
         else hideTow();

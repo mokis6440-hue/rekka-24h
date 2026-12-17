@@ -374,7 +374,14 @@
   function track() {
     try { hookSub(); } catch (eHk) {}
     var gateBox = document.querySelector('#rk-gate .gt-rk-box');
-    if (gateBox && !S.hosts.gate) mountHost('gate', gateBox);
+    if (gateBox && !S.hosts.gate) { mountHost('gate', gateBox); }
+    /* v768 — 3D 클립이 대문에 올라가면 옛 2D 레키(몸 그림·관절 팔·얼굴 오버레이)를 확실히 증긴다 */
+    if (gateBox) {
+      try {
+        var gv = S.hosts.gate && S.hosts.gate.els ? S.hosts.gate.els[S.hosts.gate.cur] : null;
+        if (gv && gv.classList.contains('is-on')) gateBox.classList.add('rk3d-on');
+      } catch (eG3) {}
+    }
 
     if (S.alpha === null) return;
 

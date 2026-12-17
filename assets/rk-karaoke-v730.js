@@ -874,6 +874,14 @@
           an.fftSize = 512; an.smoothingTimeConstant = 0.6;
           K.analyser = an; K.buf = new Uint8Array(an.fftSize);
           src.connect(an);
+          /* v768(사장님 제보 "마이크 레벨 미터가 전혀 안 올라감") —
+             AnalyserNode 는 출력이 «destination 까지» 이어져야 브라우저가 AudioGraph 를 돌린다.
+             (연결이 끊긴 분석기는 128(무음)만 돌려줘 레벨이 0 으로 굳었다)
+             → 소리가 새지 않게 «게인 0» 통로로 destination 에 연결한다(귀엔 안 들린다). */
+          try {
+            if (!K.anOut) { K.anOut = ctx.createGain(); K.anOut.gain.value = 0; K.anOut.connect(ctx.destination); }
+            an.connect(K.anOut);
+          } catch (eAn0) {}
           /* v760 — 마이크 목소리: 마이크 음량(기본 100%) × 3.6배 → 다이내믹 컴프레서 → 후증압(2.1) → 리미터
              · 「반주 35%」보다 목소리가 확실히 크고 짱짱하게 · 큰 소리는 리미터가 눌러 찌그러짐·하울링을 줄인다
              · 버스(녹음)로는 항상 들어가고, 스피커 모니터링(mon)은 기본 꺼짐 */
@@ -977,6 +985,17 @@
   function micSample() {
     if (!K.mic || !K.analyser || !K.buf) return;
     try {
+      /* v768 — 오디오가 잠들어(suspended) 있으면 깨워서 샘플링 */
+      if (K.actx && K.actx.state === 'suspended') { try { K.actx.resume(); } catch (eRs) {} }
+      /* 스트림 트랙이 살아 있는지 — 죽은 트랙이면 다시 연결을 시도한다 */
+      if (K.stream && K.stream.getAudioTracks) {
+        var tr = K.stream.getAudioTracks()[0];
+        if (!tr || tr.readyState === 'ended') {
+          if (!K.micDeadAt) K.micDeadAt = Date.now();
+          if (Date.now() - K.micDeadAt > 800 && !K.micBusy) { K.micDeadAt = 0; try { micStop(); micStart(); } catch (eMt) {} }
+          return;
+        }
+      }
       K.analyser.getByteTimeDomainData(K.buf);
       var sum = 0, n = K.buf.length, i;
       for (i = 0; i < n; i++) { var v = (K.buf[i] - 128) / 128; sum += v * v; }
@@ -984,6 +1003,10 @@
       K.energy = K.energy * 0.7 + rms * 0.3;
       K.micFrames++;
       if (rms > 0.025) K.singFrames++;
+      /* v768 — 3초 넘게 완전 무음이면 안내(모니터링 OFF 상태에서 
+         마이크가 다른 앱·권한에 막혔는지 알려 준다) */
+      if (rms < 0.0008) { K.silentMs = (K.silentMs || 0) + 400; } else K.silentMs = 0;
+      try { window.__rkkMicDbg = { rms: rms, energy: K.energy, state: K.actx ? K.actx.state : '', tr: K.stream ? K.stream.getAudioTracks()[0].readyState : '' }; } catch (eDbg) {}
     } catch (e0) {}
   }
 
@@ -1323,6 +1346,10 @@
     }
   }
   function playFx(kind) {
+    /* v768 — 에어혼 등 효과음은 «레키 노래방 창이 열려 있고 노래방 모드일 때만» —
+       평소 화면·메신저·대화방에서 뜻하지 않게 울리지 않게 */
+    var ry = $('rkyo');
+    if (!K.on || !ry || ry.hidden) return false;
     var ac = sfxCtx();
     if (!ac) { toast('이 브라우저는 효과음을 낼 수 없어요.'); return false; }
     var t0 = ac.currentTime + 0.01;

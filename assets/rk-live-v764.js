@@ -16,23 +16,42 @@
   function on(t, ev, fn, opt) { if (t) { try { t.addEventListener(ev, fn, opt || false); } catch (e) {} } }
 
   /* ══════════════════════════════════════════════════════════════════
-     ① 창 열림 사운드 + 은은한 테마음 (Web Audio)
+     ① 창 열림 사운드 (Web Audio) — v768
+        사장님 제보 "음성 혼이 있고" · "에어혼소리남":
+        v764 가 넣었던 «끊임없는 3화음 패드(테마음)» 를 완전히 걷어냈다.
+        (패드가 화면을 열 때마다 계속 울려 레키 음성·마이크·노래방 소리와 섞였다)
+        → 지금은 «창이 새로 열릴 때 아주 짧은 유리 톡 한 번» 뿐.
+        · 레키 말하기·마이크·노래방·실시간 통화·TTS 중에는 절대 울리지 않는다
+        · 음소거면 울리지 않는다 · 첫 손길 전에는 AudioContext 를 만들지 않는다
+        · 첫 화면 스캔(부팅) 때는 울리지 않는다
      ══════════════════════════════════════════════════════════════════ */
-  var A = { ctx: null, master: null, amb: null, ambKind: '', muted: false, busy: false, duck: 0 };
-  var AMB = {
-    /* 화면 성격별 테마음 — 낮은 음량의 3화음 패드 + 아주 느린 흔들림 */
-    chat: [261.63, 329.63, 392.00],
-    map: [220.00, 277.18, 329.63],
-    cctv: [196.00, 246.94, 293.66],
-    calc: [246.94, 311.13, 369.99],
-    karaoke: [293.66, 369.99, 440.00],
-    shop: [233.08, 293.66, 349.23],
-    admin: [174.61, 220.00, 261.63],
-    default: [246.94, 329.63, 392.00]
-  };
+  var A = { ctx: null, master: null, muted: false, unlocked: false, last: 0 };
+
+  /* 지금 레키 음성·마이크·노래방·TTS 가 소리를 쓰고 있나 */
+  function voiceActive() {
+    try {
+      if (document.body.classList.contains('rk-karaoke')) return true;
+      var vs = el('rk-vs');
+      if (vs && !vs.hidden) {
+        var st = vs.getAttribute('data-st') || '';
+        if (st === 'answer' || st === 'speak' || st === 'hear' || st === 'think' || st === 'listen') return true;
+        if (vs.getAttribute('data-mic') === '1') return true;
+      }
+      var rt = global.RekkiRealtime && global.RekkiRealtime.state ? global.RekkiRealtime.state() : null;
+      if (rt && rt.on) return true;
+      if (global.speechSynthesis && (global.speechSynthesis.speaking || global.speechSynthesis.pending)) return true;
+      var ms = el('rkmsg');
+      if (ms && !ms.hidden) { var rec = el('rkmg-rec'); if (rec && !rec.hidden) return true; }
+    } catch (e) {}
+    return false;
+  }
 
   function ac() {
-    if (A.ctx) return A.ctx;
+    if (!A.unlocked) return null;                 /* 첫 손길 전에는 만들지 않는다 */
+    if (A.ctx) {
+      if (A.ctx.state === 'suspended') { try { A.ctx.resume(); } catch (e0) {} }
+      return A.ctx;
+    }
     var C = global.AudioContext || global.webkitAudioContext;
     if (!C) return null;
     try { A.ctx = new C(); } catch (e) { return null; }
@@ -42,113 +61,32 @@
     return A.ctx;
   }
   function unlock() {
-    var c = ac();
-    if (c && c.state === 'suspended') { try { c.resume(); } catch (e) {} }
+    A.unlocked = true;
   }
 
-  /* 유리/모니터가 '팅' 하고 열리는 소리 */
+  /* 창이 열릴 때 «짧고 깨끗한 유리 톡» — 두 음, 0.15초 안에 끝난다 (울림·잔향 0) */
   function chime(kind) {
+    if (A.muted || voiceActive()) return;
+    var now = Date.now();
+    if (now - A.last < 900) return;               /* 연달아 열려도 겹쳐 울리지 않게 */
     var c = ac();
-    if (!c || A.muted) return;
-    unlock();
-    var t0 = c.currentTime + 0.01;
-    var base = kind === 'big' ? 523.25 : 659.25;
-    [[base, 0], [base * 1.5, 0.055], [base * 2, 0.11]].forEach(function (p, i) {
+    if (!c) return;
+    A.last = now;
+    var t0 = c.currentTime + 0.008;
+    var base = kind === 'big' ? 1174.66 : 1396.91;
+    [[base, 0], [base * 1.5, 0.028]].forEach(function (p, i) {
       var o = c.createOscillator(), g = c.createGain();
-      o.type = i === 2 ? 'triangle' : 'sine';
+      o.type = 'sine';
       o.frequency.setValueAtTime(p[0], t0 + p[1]);
-      g.gain.setValueAtTime(0, t0 + p[1]);
-      g.gain.linearRampToValueAtTime(0.16 / (i + 1), t0 + p[1] + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + p[1] + 0.42);
+      g.gain.setValueAtTime(0.0001, t0 + p[1]);
+      g.gain.linearRampToValueAtTime(0.04 / (i + 1), t0 + p[1] + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + p[1] + 0.12);
       o.connect(g); g.connect(A.master);
-      o.start(t0 + p[1]); o.stop(t0 + p[1] + 0.46);
+      o.start(t0 + p[1]); o.stop(t0 + p[1] + 0.14);
     });
-    /* 유리 표면을 스치는 짧은 노이즈 */
-    try {
-      var n = c.createBufferSource(), len = Math.floor(c.sampleRate * 0.18);
-      var buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
-      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
-      n.buffer = buf;
-      var hp = c.createBiquadFilter(), ng = c.createGain();
-      hp.type = 'highpass'; hp.frequency.value = 2600;
-      ng.gain.value = 0.055;
-      n.connect(hp); hp.connect(ng); ng.connect(A.master);
-      n.start(t0);
-    } catch (e0) {}
   }
 
-  function ambStop(fade) {
-    if (!A.amb || !A.ctx) return;
-    var a = A.amb, c = A.ctx;
-    try {
-      a.gain.gain.cancelScheduledValues(c.currentTime);
-      a.gain.gain.setValueAtTime(a.gain.gain.value, c.currentTime);
-      a.gain.gain.linearRampToValueAtTime(0.0001, c.currentTime + (fade || 0.6));
-      a.oscs.forEach(function (o) { try { o.stop(c.currentTime + (fade || 0.6) + 0.05); } catch (e) {} });
-    } catch (e) {}
-    A.amb = null; A.ambKind = '';
-  }
-
-  function ambStart(kind) {
-    var c = ac();
-    if (!c || A.muted) return;
-    if (A.ambKind === kind) return;
-    unlock();
-    ambStop(0.5);
-    var notes = AMB[kind] || AMB.default;
-    var g = c.createGain();
-    g.gain.value = 0.0001;
-    var lp = c.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 1150; lp.Q.value = 0.4;
-    g.connect(lp); lp.connect(A.master);
-    var oscs = [];
-    notes.forEach(function (f, i) {
-      var o = c.createOscillator(), og = c.createGain();
-      o.type = i === 0 ? 'sine' : 'triangle';
-      o.frequency.value = f;
-      og.gain.value = i === 0 ? 0.5 : 0.22;
-      o.connect(og); og.connect(g);
-      /* 아주 느린 숨결 */
-      var lfo = c.createOscillator(), lg = c.createGain();
-      lfo.frequency.value = 0.06 + i * 0.017; lg.gain.value = f * 0.0022;
-      lfo.connect(lg); lg.connect(o.frequency);
-      o.start(); lfo.start();
-      oscs.push(o); oscs.push(lfo);
-    });
-    A.amb = { gain: g, oscs: oscs, base: 0.028 };
-    g.gain.linearRampToValueAtTime(A.duck ? 0.004 : 0.028, c.currentTime + 1.4);
-    A.ambKind = kind;
-  }
-
-  /* 레키가 말하거나 마이크·노래방이 켜지면 배경음을 줄인다 */
-  function setDuck(on) {
-    on = !!on;
-    if (A.duck === on) return;
-    A.duck = on;
-    if (!A.amb || !A.ctx) return;
-    var c = A.ctx;
-    try {
-      A.amb.gain.gain.cancelScheduledValues(c.currentTime);
-      A.amb.gain.gain.setValueAtTime(A.amb.gain.gain.value, c.currentTime);
-      A.amb.gain.gain.linearRampToValueAtTime(on ? 0.004 : 0.028, c.currentTime + 0.5);
-    } catch (e) {}
-  }
   function watchVoice() {
-    var reason = function () {
-      try {
-        var vs = el('rk-vs');
-        var st = vs ? (vs.getAttribute('data-st') || '') : '';
-        if (document.body.classList.contains('rk-karaoke')) return true;
-        if (st === 'answer' || st === 'hear' || st === 'think') return true;
-        if (vs && !vs.hidden && vs.getAttribute('data-mic') === '1') return true;
-        var rt = global.RekkiRealtime && global.RekkiRealtime.state ? global.RekkiRealtime.state() : null;
-        if (rt && rt.on) return true;
-        if (global.speechSynthesis && global.speechSynthesis.speaking) return true;
-      } catch (e) {}
-      return false;
-    };
-    var tick = function () { try { setDuck(reason()); } catch (e) {} };
-    setInterval(tick, 500);
     /* 음소거 단추와 100% 연동 */
     var applyMute = function (m) {
       A.muted = !!m;
@@ -156,8 +94,7 @@
       if (A.ctx && A.master) {
         try { A.master.gain.value = A.muted ? 0 : 0.5; } catch (e) {}
       }
-      if (A.muted) ambStop(0.2);
-    };
+    }; 
     global.rk3SetMuted = applyMute;
     ['rkSetVoiceMute', 'rkApplyVoiceMute', 'rkTvMute', 'rkAudioKill'].forEach(function (n) {
       var f = global[n];
@@ -215,23 +152,21 @@
            '#cctv-sheet,#vision-sheet,#guide-sheet,#admin-sheet,#radio-sheet,#ad-sheet,#install-sheet,' +
            '#cam-sheet,#fold-view,#rkla-panel,#rkla-folder,#rkla-stylesheet,#rk-crop,#rk-settle,' +
            '#rkyo,#rkss,#rkms,#rklf,#rk-docpick,#rk-now-sheet';
+  var QUIET = /^(rk-vs|rkyo|rkmsg|rks|rkla-folder|rkla-panel|rkla-stylesheet)$/;
   function watchWindows() {
+    var first = true;                              /* 첫 스캔(부팅)에는 절대 울리지 않는다 */
     var scan = function () {
       var list;
       try { list = D.querySelectorAll(SEL); } catch (e) { return; }
       for (var i = 0; i < list.length; i++) {
         var e = list[i], id = e.id || ('x' + i);
         var v = visible(e);
-        if (v && !OPEN[id]) { OPEN[id] = 1; chime(e.getBoundingClientRect().height > 420 ? 'big' : 'small'); ambStart(kindOf(e)); }
-        else if (!v && OPEN[id]) {
+        if (v && !OPEN[id]) {
+          OPEN[id] = 1;
+          /* 레키 음성·마이크·노래방·메신저·숏폼·대화방은 차임도 없다 — 음성과 섞이지 않게 */
+          if (!first && !QUIET.test(id)) chime(e.getBoundingClientRect().height > 420 ? 'big' : 'small');
+        } else if (!v && OPEN[id]) {
           delete OPEN[id];
-          /* 남은 창이 없으면 테마음도 멈춘다 */
-          setTimeout(function () {
-            var any = false;
-            var l2 = D.querySelectorAll(SEL);
-            for (var k = 0; k < l2.length; k++) if (visible(l2[k])) { any = true; break; }
-            if (!any) ambStop(0.7);
-          }, 120);
         }
       }
     };
@@ -240,6 +175,7 @@
     } catch (e) {}
     setInterval(scan, 900);
     scan();
+    first = false;
   }
 
   /* ══════════════════════════════════════════════════════════════════
@@ -320,7 +256,6 @@
       if (typeof f !== 'function' || f.__rk3) return;
       var w = function () {
         var r = f.apply(this, arguments);
-        try { chime('big'); ambStart('chat'); } catch (e) {}
         setTimeout(function () { try { dailyMode(); } catch (e) {} }, 900);
         return r;
       };
@@ -331,7 +266,7 @@
       var t = e.target && e.target.closest ? e.target.closest('[data-vsopen],a,button') : null;
       if (!t) return;
       var s = (t.getAttribute('data-vsopen') || '') + ' ' + (t.getAttribute('aria-label') || '') + ' ' + (t.textContent || '');
-      if (TOOL.test(s)) { chime('small'); ambStart('map'); }
+      if (TOOL.test(s)) { /* 도구 창은 차임 없음 — 음성·마이크와 겹치지 않게 */ }
     }, true);
   }
 
@@ -432,7 +367,6 @@
       var up = function () {
         if (!st.on) return;
         st.on = 0; g.classList.remove('rk3-drag');
-        try { chime('small'); } catch (e) {}
       };
       on(g, 'pointerdown', down);
       on(g, 'pointermove', move, { passive: false });
@@ -478,19 +412,17 @@
     on(global, 'resize', function () { try { fitTopBar(); } catch (e) {} });
     setInterval(function () { try { gripTouch(); } catch (e) {} }, 900);
     setInterval(function () { try { tvCard(); } catch (e) {} }, 2500);
-    /* 첫 손길에 오디오를 깨운다(브라우저 정책) */
-    on(D, 'pointerdown', function once() {
-      unlock();
-      D.removeEventListener('pointerdown', once, true);
-    }, { capture: true, passive: true });
+    /* 첫 손길에 오디오를 깨운다(브라우저 정책) — 이때까지 AudioContext 를 만들지 않는다 */
+    on(D, 'pointerdown', function () { unlock(); }, { capture: true, passive: true });
+    on(D, 'touchstart', function () { unlock(); }, { capture: true, passive: true });
   }
 
   global.RK3UI = {
     version: V,
     chime: chime,
-    ambience: function (k) { if (k) ambStart(k); else ambStop(0.4); },
+    ambience: function () { /* v768 — 패드(테마음) 없음 */ },
     mute: function (m) { if (global.rk3SetMuted) global.rk3SetMuted(m); },
-    state: function () { return { muted: A.muted, duck: A.duck, amb: A.ambKind, mode: (el('rk-vs') || {}).getAttribute ? el('rk-vs').getAttribute('data-rk3mode') : '' }; }
+    state: function () { return { muted: A.muted, duck: false, amb: '', mode: (el('rk-vs') || {}).getAttribute ? el('rk-vs').getAttribute('data-rk3mode') : '' }; }
   };
 
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot);

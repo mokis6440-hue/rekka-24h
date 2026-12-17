@@ -310,3 +310,98 @@ html[data-theme="night"] :is([role="dialog"], .sheet, #rk-apps, #rkm, #cam-sheet
 #rk-gate .gt-page { grid-auto-rows: minmax(0, 1fr) !important; align-content: stretch; }
 #rk-gate .gt-ch-scr { aspect-ratio: auto !important; min-height: 0; }
 #rk-gate .gt-pages { overflow: hidden; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v768 (사장님 실기기 제보 2026-12-17 11:16~11:26) — 네 가지 손질
+     ① 아래 2×2 카드(05~08 포함)가 화면 폭에 꽉 차게 — v764 의 카드 좌우 20px 여백 제거
+     ② 1:1 대화방 — 3D 레키 위에 옛 2D 팔·삼각형 헤드라이트·정면 유령 그림이 겹치던 것 제거
+     ③ 우상단 [?][!] 상태 배지가 머리줄 [X]·[💬] 단추를 덮지 않게 아래로 내림
+     ④ 대문 — 레인(레키 주행)·«회의 모드» 표지판이 오른쪽 단추(회의 모드·음성 대화)를 넘지 않게
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 4카드 정렬 — 카드가 화면 폭에 딱 맞게 (좌우 화살표 자리만 15px 확보) ── */
+#rk-gate .gt-page > .gt-ch { margin-left: 0 !important; margin-right: 0 !important; min-width: 0; }
+#rk-gate.rkl675:not(.rkl-wide) .gt-page { padding: 0 18px !important; gap: 6px !important; }
+#rk-gate.rkl675:not(.rkl-wide) .gt-page > .gt-ch { width: 100% !important; }
+#rk-gate .gt-ch-no { left: 6px !important; top: 6px !important; }
+#rk-gate .gt-ch-live { right: 6px !important; top: 6px !important; }
+#rk-gate .gt-arw { opacity: .72 !important; }
+#rk-gate.rkl675:not(.rkl-wide) .gt-arw { width: 16px !important; height: 34px !important; top: 58px !important; }
+#rk-gate.rkl675:not(.rkl-wide) .gt-arw-l { left: 1px !important; }
+#rk-gate.rkl675:not(.rkl-wide) .gt-arw-r { right: 1px !important; }
+
+/* ── ② 1:1 대화방 — 3D 영상이 흐르면 옛 2D 레이어(팔·헤드라이트·입·눈·정면 그림) 전부 숨김 ── */
+#rk-vs.rk3d .vs-hands,
+#rk-vs.rk3d .vs-hook,
+#rk-vs.rk3d .vs-hero-lamp,
+#rk-vs.rk3d .vs-hero-lit,
+#rk-vs.rk3d .vs-hero-beam,
+#rk-vs.rk3d .vs-mouth,
+#rk-vs.rk3d .vs-eye,
+#rk-vs.rk3d .vs-eye-wow,
+#rk-vs.rk3d .vs-breathe,
+#rk-vs.rk3d .vs-wave,
+#rk-vs.rk3d .vs-roof-cap,
+#rk-vs.rk3d .vs-roof-splash,
+#rk-vs.rk3d .vs-bonnet-cap,
+#rk-vs.rk3d .vs-cab-cap,
+#rk-vs.rk3d .vs-body-wet,
+#rk-vs.rk3d .vs-hero-img,
+#rk-vs.rk3d .vs-face.rk3d-on #vs-hero-img,
+#rk-vs.rk3d .vs-face .vs-hero-img,
+#rk-vs.rk3d .vs-ground { display: none !important; }
+/* 3D 영상은 «지금 켜진(.on) 단 한 편»만 — 이중 유령 겹침 0 */
+#rk-vs .vs-hero-3d:not(.on) { display: none !important; opacity: 0 !important; }
+#rk-vs .vs-hero-3d.on { display: block !important; }
+#rk-vs.rk-dp .vs-hero-3d.vs-dp:not(.on) { display: none !important; }
+#rk-vs.rk-dp .vs-hero-3d.vs-dp.on { display: block !important; opacity: 1 !important; }
+
+/* ── ③ 대화방 우상단 상태 배지([?]/[!]) — 머리줄 단추 위를 덮지 않게 아래로 ── */
+#rk-vs[data-rk3mode="daily"] .vs-mid > .vs-hero-q.vs-hero-q {
+  top: 10px !important; right: 8px !important; width: 30px !important; height: 30px !important;
+  z-index: 3;
+}
+#rk-vs[data-rk3mode="daily"] .vs-hero-q svg { width: 17px !important; height: 17px !important; }
+
+/* ── ④ 대문 — 레인·«회의 중» 표지판이 오른쪽 단추(회의 모드·음성 대화)를 넘지 않게 ── */
+#rk-gate.rkl675:not(.rkl-wide) .gt-hello .rkd-lane { right: 96px !important; }
+#rk-gate.rkl675.rkl-wide .gt-hello .rkd-lane { right: 8px !important; }
+/* 회의 모드 견인 표지판은 «단추»가 아니라 끌려가는 작은 팻말로 — 중복 버튼처럼 보이지 않게 */
+#rk-gate.rkl675 .rkc-sign {
+  border-style: dashed !important;
+  box-shadow: 0 2px 6px rgba(2, 40, 90, .18) !important;
+}
+/* 3D 영상이 흐르는 대문에서는 옛 2D 레키(몸 그림·관절 팔·얼굴 오버레이·옛 영상)를 완전히 숨긴다 */
+#rk-gate .gt-rk-box.rk3d-on .rk-face-fx,
+#rk-gate .gt-rk-box.rk3d-on .rkl-arms,
+#rk-gate .gt-rk-box.rk3d-on img.rkl-img,
+#rk-gate .gt-rk-box.rk3d-on .rkl-lit,
+#rk-gate .gt-rk-box.rk3d-on .rkl-lamp,
+#rk-gate .gt-rk-box.rk3d-on .rk-ground-shadow,
+#rk-gate .gt-rk-box.rk3d-on .gt-steam,
+#rk-gate .gt-rk-box.rk3d-on .gt-warn,
+#rk-gate .gt-rk-box.rk3d-on .gt-snowcap,
+#rk-gate .gt-rk-box.rk3d-on video.gt-rk-v:not(.rk3dv) { display: none !important; }
+/* 대문에는 «지금 켜진(.is-on) 3D 클립» 한 편만 보이게 */
+#rk-gate .gt-rk-box video.rk3dv:not(.is-on) { display: none !important; opacity: 0 !important; }
+
+/* ── v768 고무줄(1번 메인 모니터 높이) — 손가락 따라 «위로도» 줄어들게 하려면
+      v725 미디어 규칙(min-height:240px · flex:1 1 auto)이 인라인 높이를 덮지 못하게 해야 한다.
+      기본 높이는 지금과 같은 30vh, 손으로 잡으면 인라인 height 가 그대로 먹는다. ── */
+@media (max-width: 859px) {
+  #rk-gate.rkl675 .gt-body > .gt-top { flex: 0 0 auto; }
+  #rk-gate.rkl675 .gt-body > .gt-top > .gt-stage {
+    flex: 0 0 auto !important;
+    height: 30vh;
+    min-height: 0 !important;
+    max-height: calc(100dvh - 120px) !important;
+  }
+  #rk-gate.rkl675 .gt-body > .gt-top > .gt-stage > .gt-scr { height: 100% !important; aspect-ratio: auto !important; }
+  #rk-gate.rkl675 .gt-body > .gt-top > .gt-stage > #rk-tv611 { height: 100%; }
+  /* 고무줄로 키우면 아래 2×2 카드가 남는 자리에 맞춰 함께 줄어든다 */
+  #rk-gate.rkl675:not(.rkl-wide) .gt-wall { flex: 1 1 auto; min-height: 0; }
+  #rk-gate.rkl675:not(.rkl-wide) #gt-pages { flex: 1 1 auto; min-height: 0; align-items: stretch !important; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-page { min-height: 0; align-content: stretch !important; align-self: stretch !important; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-ch { min-height: 0; }
+  #rk-gate.rkl675:not(.rkl-wide) .gt-ch .gt-ch-scr { min-height: 52px; }
+}
