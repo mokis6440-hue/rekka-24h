@@ -479,6 +479,23 @@
     }
   }
   setInterval(pollNav, 260);
+  /* 뒤로가기 한 번 = 페이지 한 칸 되돌리기 (rk-back-v768 이 창을 닫기 전에 이걸 먼저 부른다) */
+  window.rk3BackStep = function () {
+    var list = openSurs();
+    for (var i = list.length - 1; i >= 0; i--) {
+      var n = list[i];
+      var cur = -1;
+      try { cur = +n.idx() || 0; } catch (e) { cur = 0; }
+      if (cur > 0) {
+        n.depth = Math.max(0, (n.depth || 0) - 1);
+        n.last = cur - 1;
+        try { n.goTo(cur - 1); } catch (e1) {}
+        return true;
+      }
+    }
+    return false;
+  };
+
   window.addEventListener('popstate', function (ev) {
     var list = openSurs();
     for (var i = list.length - 1; i >= 0; i--) {

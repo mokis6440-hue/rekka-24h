@@ -232,6 +232,17 @@
   function onPop(ev) {
     /* «나간다» 로 정한 뒤 도착한 popstate — 버팀목도 안내도 없이 그대로 둔다 */
     if (S.leaving) { try { ev.stopImmediatePropagation(); } catch (eLv) {} return; }
+    /* v790 (사장님 지시 2026-12-18 「뒤로가기 하면 역순배열 / 순서 1.2.3 · 역순 2.1」)
+       3단 화면(1 · 2-1 · 2-2)이 열려 있으면 창을 닫기 «전에» 한 칸씩 되돌린다. */
+    try {
+      if (typeof window.rk3BackStep === 'function' && window.rk3BackStep(ev)) {
+        S.lastRoot = 0;
+        try { ev.stopImmediatePropagation(); } catch (eB0) {}
+        try { ev.stopPropagation(); } catch (eB2) {}
+        rearmSoon();
+        return;
+      }
+    } catch (eB1) {}
     /* 우리가 방금 우리 손으로 닫은 창이 history.back() 을 부르는 경우엔 조용히 버팀목만 다시 */
     if (S.selfClose && Date.now() - S.selfClose < 500) { S.selfClose = 0; rearmSoon(); try { ev.stopImmediatePropagation(); } catch (e0) {} return; }
     if (HANDLING) return;
