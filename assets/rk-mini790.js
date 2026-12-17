@@ -27,11 +27,10 @@
   }
 
   /* ── ② 네이버 미니 프리뷰 ─────────────────────────────────────────────── */
+  /* 사장님 지시 2026-12-18 「검색창 화면만」 — 초록 N + 검색 입력바만, 군더더기 칩·안내 없이 */
   var NAV = '<div class="rk-nv">'
     + '<div class="rk-nv-bar"><span class="rk-nv-n">N</span>'
-    + '<span class="rk-nv-in"><i>요금·업체·뉴스를 검색</i><b>검색</b></span></div>'
-    + '<div class="rk-nv-chips"><span>날씨</span><span>뉴스</span><span>업체</span><span>견인요금</span></div>'
-    + '<div class="rk-nv-foot"><i class="rk-nv-dot"></i>톡 하면 네이버 검색이 열립니다</div>'
+    + '<span class="rk-nv-in"><i>검색어를 입력하세요</i><b>검색</b></span></div>'
     + '</div>';
 
   function naverCell(cell) {
