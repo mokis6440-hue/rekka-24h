@@ -11,8 +11,8 @@
   if (window.__rkUpd711) return;
   window.__rkUpd711 = 1;
 
-  var VER = 'v782';
-  var MSG = '새로워졌어요: 첫 화면 3층 정리 — 위 모니터는 2분할(3D 레키 | 내 위치 CCTV), 3D 레키를 톡 하면 바로 1:1 대화, 가운데는 대표 6칸, 맨 아래는 검색·앱 전체·언어 한 줄. 메뉴는 톡 하면 곧바로 실행. 모니터 [4분할](CCTV·전국관제·카메라·레키)과 긴급 한 화면 집중 모드도 함께';
+  var VER = 'v784';
+  var MSG = '새로워졌어요: 모니터 비율 3단계 — [1:1] 레키와 보는 화면 반반, [1:3] 레키 1 · 보는 화면 3(지도·CCTV·영상이 넓게), [전체] 보는 화면 가득 + 레키는 오른쪽 아래 작은 창(톡 하면 1:1 대화). 모니터 위 가운데 칩을 톡 하면 바뀌고, 고른 비율은 다음에도 그대로';
   var KEY = 'rk_seen_ver_v1';
   var SHOW_MS = 6500;
   var SVG_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'

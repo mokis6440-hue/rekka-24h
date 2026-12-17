@@ -1,0 +1,111 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v784 — 2중 분할 3단계 비율 (사장님 지시 2026-12-17 20:09)
+     "1:1 → 1:3 → 전체(화면 속 레키)"  ·  "우리앱은 화면속의 화면도 접목 되니깐"
+     1단계 1:1  : 기본 2중 분할 (레키 50% | 보는 화면 50%)
+     2단계 1:3  : 레키 25% | 보는 화면 75% — 좁아진 레키 칸은 하단 도킹(contain),
+                  상·하단 칩(3D 레키 · 톡 하면 대화)은 줄여 겹침·잘림 0
+     3단계 전체 : 보는 화면이 100% 차고, 레키는 오른쪽 아래 «화면 속 작은 창(PiP)»
+                  — 창을 톡 하면 1:1 대화, 창의 [축소] 를 톡 하면 1:3 으로
+   · 적용 : 첫 화면 3탭(유리 폴더 · 레키 TV · 멀티 모니터)의 모니터와 세로로 크게
+            늘린 확장 뷰까지 같은 #rkla-live-panes 를 쓰므로 한 곳에서 모두 적용된다.
+   · 그림문자(이모지) 금지 — 그림은 SVG 만.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 비율 칩 — 무대 위 가운데 ───────────────────────────────────────── */
+#rks13-ctl {
+  position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 7;
+  display: flex; align-items: center; gap: 2px; padding: 2px; box-sizing: border-box;
+  border-radius: 999px; background: rgba(4, 14, 28, .66);
+  border: 1px solid rgba(148, 214, 255, .38);
+  box-shadow: 0 4px 12px rgba(2, 10, 24, .45), inset 0 1px 0 rgba(255, 255, 255, .08);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: opacity .18s ease;
+}
+#rks13-ctl[hidden] { display: none !important; }
+#rks13-ctl.is-dim { opacity: .62; }
+#rks13-ctl button {
+  flex: 0 0 auto; height: 20px; padding: 0 7px; margin: 0; border: 0; border-radius: 999px;
+  background: transparent; color: #cbe9ff; font: inherit; font-size: 10px; font-weight: 900;
+  letter-spacing: -.2px; line-height: 1; cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  -webkit-tap-highlight-color: transparent;
+}
+#rks13-ctl button[aria-pressed="true"] {
+  background-image: linear-gradient(160deg, #38bdf8, #2563eb); color: #fff;
+  box-shadow: 0 2px 8px -2px rgba(37, 99, 235, .9), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+#rks13-ctl button:active { transform: scale(.94); }
+#rks13-ctl button svg { width: 11px; height: 11px; }
+body #rkla-live.is-zoom #rks13-ctl { top: 8px; }
+/* 세로로 크게 늘린 확장 뷰 — 칩이 화면 위쪽에 붙어 있어도 손이 닿게 조금 더 내린다 */
+body #rkla-live.is-big #rks13-ctl { top: 8px; }
+
+/* ── ② 1:3 — 레키 1 : 보는 화면 3 ─────────────────────────────────────── */
+#rkla-live-panes[data-r13="13"] > .rks13-p {
+  flex: 0 0 25% !important; min-width: 0 !important; min-height: 0 !important;
+}
+#rkla-live-panes[data-r13="13"] > .rks13-v {
+  flex: 1 1 75% !important; min-width: 0 !important; min-height: 0 !important;
+}
+/* 좁아진 레키 칸 — 3D 레키는 하단 도킹(contain) 그대로, 칩은 줄여 겹침 0 */
+#rkla-live-panes[data-r13="13"] > .rks13-p .rkh3-v,
+#rkla-live-panes[data-r13="full"] > .rks13-p .rkh3-v {
+  object-fit: contain; object-position: 50% 100%;
+}
+#rkla-live-panes[data-r13="13"] > .rks13-p .rkla-live-live {
+  left: 5px; top: 5px; font-size: 7.5px; padding: 1px 5px; gap: 0;
+  letter-spacing: -.3px; max-width: calc(100% - 34px);
+  overflow: hidden; white-space: nowrap;
+}
+#rkla-live-panes[data-r13="13"] > .rks13-p .rkla-live-live i { display: none; }
+#rkla-live-panes[data-r13="13"] > .rks13-p .rkla-live-exp {
+  width: 22px; height: 22px; right: 4px; top: 4px; border-radius: 8px;
+}
+#rkla-live-panes[data-r13="13"] > .rks13-p .rkla-live-exp svg { width: 12px; height: 12px; }
+#rkla-live-panes[data-r13="13"] > .rks13-p .rkh3-bubble {
+  font-size: 7.5px; padding: 2px 6px; bottom: 4px; max-width: calc(100% - 8px);
+  letter-spacing: -.3px;
+}
+
+/* ── ③ 전체 — 보는 화면 100% + 레키 «화면 속 작은 창» ──────────────────── */
+#rkla-live-panes[data-r13="full"] > .rks13-v {
+  flex: 1 1 100% !important; min-width: 0 !important;
+}
+#rkla-live-panes[data-r13="full"] > .rks13-p {
+  position: absolute !important; z-index: 6;
+  right: 34px; bottom: 42px;
+  width: clamp(72px, 23%, 96px); height: auto; aspect-ratio: 4 / 3;
+  border-radius: 12px; overflow: hidden; cursor: pointer;
+  box-shadow: 0 10px 22px -8px rgba(2, 10, 24, .92),
+              0 0 0 1.5px rgba(125, 211, 252, .8),
+              inset 0 0 0 1px rgba(255, 255, 255, .28);
+  animation: rks13PipIn .22s cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes rks13PipIn {
+  from { opacity: 0; transform: scale(.82) translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { #rkla-live-panes[data-r13="full"] > .rks13-p { animation: none; } }
+/* 작은 창 안에서는 이름표·[⛶] 를 걷고 그림과 «대화» 만 */
+#rkla-live-panes[data-r13="full"] > .rks13-p .rkla-live-live,
+#rkla-live-panes[data-r13="full"] > .rks13-p .rkla-live-exp { display: none !important; }
+#rkla-live-panes[data-r13="full"] > .rks13-p .rkh3-bubble {
+  font-size: 7px; padding: 1px 5px; bottom: 3px; max-width: calc(100% - 6px); letter-spacing: -.3px;
+}
+/* 작은 창 [축소] — 다시 1:3 으로 */
+.rks13-pipbtn {
+  position: absolute; right: 3px; top: 3px; z-index: 9;
+  width: 18px; height: 18px; padding: 0; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 6px; border: 1px solid rgba(160, 224, 255, .6);
+  background: rgba(6, 20, 38, .74); color: #eaf9ff; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rks13-pipbtn svg { width: 11px; height: 11px; }
+.rks13-pipbtn:active { transform: scale(.92); }
+/* 가득 찬 칸 — 이으면 안 되는 경계 그림자·그라데이션은 걷는다 */
+#rkla-live-panes[data-r13="full"] > .rkla-live-pane[data-slot="1"] { box-shadow: none !important; }
+#rkla-live-panes[data-r13="full"] > .rkla-live-pane[data-slot="1"]::after { display: none !important; }
+/* 전체에서는 보는 화면을 원래대로 조작한다 — 유튜브·영상 단추가 눌리게 */
+#rkla-live-panes[data-r13="full"] > .rks13-v iframe { pointer-events: auto !important; }
