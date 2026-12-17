@@ -202,7 +202,7 @@
 .rkla-tv-hd b i { font-style: normal; font-size: 10px; font-weight: 900; color: #fb7185; display: inline-flex; align-items: center; gap: 3px; }
 .rkla-tv-hd b i::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fb7185; animation: rkla-pulse 1.4s ease-in-out infinite; }
 .rkla-tv-hd span { font-size: 10px; font-weight: 700; color: #93c5fd; }
-.rkla-tv-body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 8px; }
+.rkla-tv-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }   /* v772 — 오른쪽 4버튼 열을 걷고 모니터가 카드 가로를 꽉 채운다 */
 .rkla-tv-main { position: relative; border: 0; padding: 0; border-radius: 18px; overflow: hidden; background: linear-gradient(170deg, #7dd3fc 0%, #38bdf8 45%, #1d4ed8 100%); min-height: 188px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .rkla-tv-main video, .rkla-tv-main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 4px; pointer-events: none; }
 .rkla-tv-main .rkla-tv-chip { position: absolute; left: 8px; top: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; height: 21px; padding: 0 8px; border-radius: 999px; background: rgba(255, 255, 255, .9); color: #0b2540; font-size: 10px; font-weight: 900; box-shadow: 0 3px 8px -2px rgba(2, 24, 46, .35); }
@@ -210,13 +210,6 @@
 .rkla-tv-main .rkla-tv-cap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 7px 9px; background: linear-gradient(180deg, rgba(6, 20, 40, 0), rgba(6, 20, 40, .72)); color: #fff; text-align: left; }
 .rkla-tv-main .rkla-tv-cap b { display: block; font-size: 13px; font-weight: 900; }
 .rkla-tv-main .rkla-tv-cap span { display: block; font-size: 9.5px; font-weight: 700; color: #bae6fd; }
-.rkla-tv-side { display: flex; flex-direction: column; gap: 6px; }
-.rkla-tv-ch { flex: 1 1 0; display: flex; align-items: center; gap: 7px; border-radius: 14px; border: 1px solid rgba(148, 197, 255, .28); background: rgba(30, 64, 110, .55); color: #e0f2fe; padding: 6px 7px; font: inherit; text-align: left; cursor: pointer; min-height: 0; }
-.rkla-tv-ch:active { background: rgba(56, 108, 170, .7); }
-.rkla-tv-ch .rkla-ico { width: 34px; height: 34px; border-radius: 10px; }
-.rkla-tv-ch div { display: flex; flex-direction: column; min-width: 0; }
-.rkla-tv-ch b { font-size: 11.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rkla-tv-ch span { font-size: 9px; font-weight: 700; color: #93c5fd; white-space: nowrap; }
 
 .rkla-sec-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 2px 3px 6px; }
 .rkla-sec-hd b { font-size: 13px; font-weight: 900; letter-spacing: -.4px; color: var(--rkla-ink); }

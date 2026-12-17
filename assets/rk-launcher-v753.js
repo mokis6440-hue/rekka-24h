@@ -404,7 +404,8 @@
     try { if (origGateHide) origGateHide(); } catch (e0) {}
   }
 
-  /* 레키 TV 오른쪽 4버튼 — 누르면 왼쪽 모니터 안에서 바뀐다. 끌어다 놓으면 그 자리가 바뀐다 */
+  /* 레키 TV 오른쪽 4버튼(메인 TV·CCTV·숏폼·노래방) — v772 부터 화면에서 걷었다(모니터가 카드 가로를 꽉 채운다).
+     저장해 둔 자리 값(rkla-live-side-v770)과 부르는 곳이 남아 있어 함수는 그대로 둔다. */
   function sideHtml(side) {
     var h = '';
     for (var i = 0; i < side.length && i < 4; i++) {
@@ -596,15 +597,13 @@
         + '</div>'
       + '</div>';
     } else {
-      /* v770 — 레키 TV 도 같은 「메인 모니터」를 쓴다: 오른쪽 4버튼(메인 TV · 실시간 CCTV · 레키 숏폼 ·
-         레키 노래방)을 누르면 창으로 튕기지 않고 왼쪽 모니터 안에서 바로 바뀐다. */
-      var side = (window.rklaLive && window.rklaLive.state) ? (window.rklaLive.state().side || []) : [];
-      if (!side.length) side = ['tv', 'cctv', 'shorts', 'karaoke'];
+      /* v772(사장님 지시 2026-12-17) — 오른쪽 4버튼(메인 TV · CCTV · 숏폼 · 노래방) 열을 걷어 내고
+         모니터가 「레키 TV · LIVE」 카드 가로를 꽉 채운다(아래 포트폴리오 카드·부채꼴 독·내 바탕과 겹치던 것).
+         채널은 모니터 아래 채널 줄에서 고르고, 누르거나 끌어다 놓으면 그대로 모니터 안에서 바뀐다. */
       html += '<section class="rkla-tv rkla-tv--live" aria-label="레키 TV — 메인 모니터">'
         + '<div class="rkla-tv-hd"><b>레키 TV <i>LIVE</i></b><span>메인 모니터 · 터치 확대</span></div>'
         + '<div class="rkla-tv-body">'
-          + '<section class="rkla-live rkla-live--fan" id="rkla-live" aria-label="메인 TV 모니터"></section>'
-          + '<div class="rkla-tv-side" id="rkla-live-side">' + sideHtml(side) + '</div>'
+          + '<section class="rkla-live rkla-live--fan" id="rkla-live" aria-label="메인 TV 모니터 — TV · 내 위치 · 유튜브 · 숏폼 · 뉴스 · 라디오"></section>'
         + '</div>'
       + '</section>'
       + '<div class="rkla-fan-structured">'

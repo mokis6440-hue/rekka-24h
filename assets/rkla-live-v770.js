@@ -25,9 +25,18 @@
   window.__rklaLive770 = 1;
 
   var H_KEY = 'rkla-live-h-v770';
+  var H_KEY_FAN = 'rkla-live-h-fan-v772';   /* 레키 TV 카드 모니터 — 폭에 맞춘 기본 높이는 저장하지 않는다 */
   var DEF_H = 208;              /* 393 폭에서 16:9 (기본 크기 · 유리 폴더) */
-  var DEF_H_FAN = 150;          /* 레키 TV 왼쪽 모니터(좁은 칸) 기본 크기 */
-  function defH() { return S.fan ? DEF_H_FAN : DEF_H; }
+  var DEF_H_FAN = 188;          /* 레키 TV 카드 모니터 — 폭을 아직 못 잴 때 쓰는 16:9(393 폭) 값 */
+  /* v772 — 오른쪽 4버튼 열이 없어져 모니터가 카드 가로를 꽉 채운다. 기본 높이는 그 폭의 16:9 로 따라간다 */
+  function fanDefH() {
+    var st = $('#rkla-live-stage');
+    var w = st ? st.clientWidth : 0;
+    if (!(w > 120)) return DEF_H_FAN;
+    return Math.round(Math.max(168, Math.min(380, w * 9 / 16)));
+  }
+  function defH() { return S.fan ? fanDefH() : DEF_H; }
+  function hkey() { return S.fan ? H_KEY_FAN : H_KEY; }
   var MIN_H = 168;
   var MAX_CAP = 760;
 
@@ -103,7 +112,7 @@
     mute: true,
     rc: false,            /* 리모컨 펼침 */
     zoom: false,          /* 모니터 자체 전체화면 */
-    h: DEF_H, expanded: false, fan: 0,
+    h: DEF_H, expanded: false, fan: 0, auto: 0,
     mounted: 0, host: null, el: {}, drag: null, now: { lat: null, lng: null, addr: '', road: '', at: 0, busy: 0 },
     liveTry: {}, tapAt: 0, shortsIx: 0, side: null
   };
@@ -153,24 +162,37 @@
     return Math.max(minH() + 120, Math.min(MAX_CAP, room));
   }
   function readH() {
-    var v = parseInt(ls(H_KEY) || '', 10);
-    if (isFinite(v) && v >= MIN_H - 40 && v <= MAX_CAP + 40) { S.h = v; S.expanded = v > (defH() + 60); }
+    var v = parseInt(ls(hkey()) || '', 10);
+    if (isFinite(v) && v >= minH() - 40 && v <= MAX_CAP + 40) { S.h = v; S.auto = 0; S.expanded = v > (defH() + 60); }
+    else { S.h = defH(); S.auto = S.fan ? 1 : 0; S.expanded = false; }   /* v772 — 레키 TV 카드 모니터는 폭에 맞춰 16:9(CSS) */
   }
   function applyH(px, anim) {
     var st = $('#rkla-live-stage'); if (!st) return;
+    var auto = !!(S.fan && S.auto);
     st.classList.toggle('is-drag', !anim);
-    st.style.height = Math.round(px) + 'px';
-    var card = $('#rkla-live'); if (card) card.classList.toggle('is-big', px > (defH() + 60));
+    st.style.height = auto ? '' : (Math.round(px) + 'px');
+    var card = $('#rkla-live');
+    if (card) {
+      card.classList.toggle('is-auto', auto);
+      card.classList.toggle('is-big', !auto && px > (defH() + 60));
+    }
     var grip = $('#rkla-live-grip');
-    if (grip) grip.setAttribute('aria-valuenow', String(Math.round(px)));
+    if (grip) grip.setAttribute('aria-valuenow', String(Math.round(auto ? (st.clientHeight || S.h) : px)));
   }
   function setH(px, save) {
     px = Math.max(minH(), Math.min(maxH(), px));
-    S.h = px; S.expanded = px > (defH() + 60);
+    S.h = px; S.auto = 0; S.expanded = px > (defH() + 60);
     applyH(px, true);
-    if (save !== false) ls(H_KEY, String(Math.round(px)));
+    if (save !== false) ls(hkey(), String(Math.round(px)));
   }
-  function snapHome() { S.expanded = false; setH(defH(), true); toast('모니터를 기본 크기로 올렸습니다'); }
+  function snapHome() {
+    S.expanded = false;
+    if (S.fan) {                       /* 레키 TV 카드 모니터 — 폭에 맞춘 기본(16:9)으로 되돌린다 */
+      S.auto = 1; S.h = defH(); applyH(defH(), true);
+      try { localStorage.removeItem(H_KEY_FAN); } catch (e0) {}
+    } else setH(defH(), true);
+    toast('모니터를 기본 크기로 올렸습니다');
+  }
 
   function wireGrip() {
     var g = $('#rkla-live-grip'); if (!g) return;
@@ -661,7 +683,13 @@
     },
     sideSlot: setSideSlot, shortsNext: function () { playShort(S.shortsIx + 1); },
     handoff: handoff, meet: toggleMeet,
-    reset: function () { S.order = ['tv']; S.ch = 'promo'; S.full = ''; S.mute = true; S.rc = false; S.zoom = false; ls(H_KEY, String(defH())); S.h = defH(); S.expanded = false; if (S.mounted) { paint(); applyH(defH(), true); setChannel('promo'); } }
+    reset: function () {
+      S.order = ['tv']; S.ch = 'promo'; S.full = ''; S.mute = true; S.rc = false; S.zoom = false;
+      S.h = defH(); S.expanded = false; S.auto = S.fan ? 1 : 0;
+      ls(hkey(), String(defH()));
+      if (S.fan) { try { localStorage.removeItem(H_KEY_FAN); } catch (eR) {} }
+      if (S.mounted) { paint(); applyH(defH(), true); setChannel('promo'); }
+    }
   };
 
   /* ── 8. 말로 부르기 — "네이버"·"내 위치"·"유튜브"·"CCTV" … ───────────── */
@@ -869,6 +897,11 @@
 
   window.addEventListener('resize', function () {
     if (!S.mounted) return;
+    if (S.fan && S.auto) {                 /* 폭에 맞춘 16:9 — CSS 가 따라간다(손잡이 값만 새로 읽는다) */
+      var g = $('#rkla-live-grip');
+      if (g) g.setAttribute('aria-valuenow', String(Math.round((($('#rkla-live-stage') || {}).clientHeight) || S.h)));
+      return;
+    }
     if (S.expanded) applyH(maxH(), true);
   });
 })();

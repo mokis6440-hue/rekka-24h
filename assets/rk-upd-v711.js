@@ -11,8 +11,8 @@
   if (window.__rkUpd711) return;
   window.__rkUpd711 = 1;
 
-  var VER = 'v770';
-  var MSG = '새로워졌어요: 첫 화면 맨 위 「단독 LIVE TV 모니터」 — TV·내 위치·유튜브 2분할, 손잡이로 위아래 크게';
+  var VER = 'v772';
+  var MSG = '새로워졌어요: 「레키 TV」 화면이 카드 가로를 꽉 채움 — 오른쪽 4버튼은 걷고 채널 줄은 모니터 아래로';
   var KEY = 'rk_seen_ver_v1';
   var SHOW_MS = 6500;
   var SVG_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'
