@@ -99,7 +99,8 @@
   aspect-ratio: 595 / 442; flex: 0 0 auto;
 }
 .rkd-stage video, .rkd-stage img.rkd-shot {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block;
+  background: linear-gradient(180deg, #eaf7ff, #d5ecff);
 }
 .rkd-stage img.rkd-shot[hidden] { display: none; }
 .rkd-badge {

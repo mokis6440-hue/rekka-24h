@@ -36,6 +36,7 @@
   var H = { items: [] };
   var EL = {};               /* 붙인 요소들 */
   var built = 0;             /* 0 없음 · 1 알약/칩 · 2 시트 */
+  var SYNC = null;           /* 이든↔레키 공유 지식(assets/eden-rekki-sync.json) */
   var hooked = {};           /* 자기학습 주입 완료 표시 */
   var hookTries = 0;
 
@@ -58,6 +59,12 @@
           if (j && j.date) { D = j; paint(); }
         })['catch'](function () {});
     } catch (e0) {}
+    try {
+      fetch('assets/eden-rekki-sync.json?v=' + V, { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { if (j && j.rules) { SYNC = j; } })
+        ['catch'](function () {});
+    } catch (eS) {}
     try {
       fetch(HIST_URL, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) {
@@ -315,6 +322,22 @@
   }
 
   /* ── ⑤ 레키 자기학습 — 말귀 통로 세 곳에 오늘 변신·이력을 넣는다 ────── */
+  /* 이든이 갱신한 공유 지식 — 레키 말귀 세 곳에 함께 들어간다 */
+  function syncLine(long) {
+    if (!SYNC || !SYNC.rules || !SYNC.rules.length) return '';
+    var out = [];
+    for (var i = 0; i < SYNC.rules.length; i++) {
+      var r = SYNC.rules[i] || {};
+      var t = String(r.text || '').trim();
+      if (!t) continue;
+      out.push(t);
+      if (!long) break;                     /* 글 대화는 예산이 좁아 첫 규칙까지만 */
+    }
+    if (!out.length) return '';
+    var s2 = ' ' + out.join(' ');
+    return long ? s2.slice(0, 1100) : s2.slice(0, 300);   /* 지침 길이 상한 — 넘치면 잘라 넣는다 */
+  }
+
   function shortLine() {
     /* 글 대화(memorySummary)용 — 길이 예산이 좁아 아주 짧게 */
     return '[오늘의 레키] 오늘(' + D.date + (D.weekday ? ' ' + D.weekday : '') + ') 내 모습은 「' + D.title + '」('
@@ -358,9 +381,9 @@
 
   function hookBrain() {
     if (!D) return;
-    hookOne('rkMemSummary', function (out) { return shortLine() + (out ? (' ' + out) : ''); });
-    hookOne('rkBizSummaryForAi', function (out) { return (out ? (out + ' ') : '') + longLine(); });
-    hookOne('rkRtCtxNote', function (out) { return (out ? (out + ' ') : '') + longLine(); });
+    hookOne('rkMemSummary', function (out) { return shortLine() + syncLine(false) + (out ? (' ' + out) : ''); });
+    hookOne('rkBizSummaryForAi', function (out) { return (out ? (out + ' ') : '') + longLine() + syncLine(true); });
+    hookOne('rkRtCtxNote', function (out) { return (out ? (out + ' ') : '') + longLine() + syncLine(true); });
   }
 
   /* ── ⑥ 붙이기 — 대문·대화방은 나중에 만들어지므로 짧게 지켜본다 ─────── */

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T06:40:00+09:00",
+  "updated": "2026-12-18T07:36:00+09:00",
   "note": "레키가 하루 한 번 변신한 모습의 기록. 앱(오늘의 레키 카드·지난 변신)과 레키 대화의 시스템 지침(bizText·system note·memorySummary)이 이 기록을 함께 읽어, 레키가 자기 변화를 기억하고 대화에 씁니다.",
   "count": 1,
   "items": [
@@ -11,7 +11,12 @@
       "caption": "오늘도 안전출동 준비 끝!",
       "season": "겨울",
       "weather": "눈",
-      "features": ["빨간 겨울 목도리", "털모자", "김이 나는 커피컵", "눈 내린 아침 길"],
+      "features": [
+        "빨간 겨울 목도리",
+        "털모자",
+        "김이 나는 커피컵",
+        "눈 내린 아침 길"
+      ],
       "image": "assets/rekki-daily.png",
       "motion": "assets/rekki-daily-motion.mp4",
       "base": "assets/rekki-3d-base.png (원조 레키)",
@@ -20,20 +25,70 @@
         "by": "rekka-ai-proxy /api/vision (레키 본인 분석)",
         "verdict": "pass",
         "items": [
-          { "k": "원조 외형 — 파란 소형 견인 렉카·큰 하늘색 눈·미소·타이어 손·크레인 후크", "ok": true },
-          { "k": "노란 번호판 1599-4984", "ok": true },
-          { "k": "문짝 빨강·흰색 원형 렉카연대 로고", "ok": true },
-          { "k": "오늘 소품 — 빨간 목도리·털모자·김이 나는 커피컵·눈", "ok": true }
+          {
+            "k": "원조 외형 — 파란 소형 견인 렉카·큰 하늘색 눈·미소·타이어 손·크레인 후크",
+            "ok": true
+          },
+          {
+            "k": "노란 번호판 1599-4984",
+            "ok": true
+          },
+          {
+            "k": "문짝 빨강·흰색 원형 렉카연대 로고",
+            "ok": true
+          },
+          {
+            "k": "오늘 소품 — 빨간 목도리·털모자·김이 나는 커피컵·눈",
+            "ok": true
+          }
         ],
         "changed": "원조 레키에서 달라진 것은 겨울 소품(목도리·털모자·커피컵)과 눈 내린 배경뿐",
         "raw": "1) O - 파란 소형 견인 렉카 차체와 큰 하늘색 눈, 미소, 손처럼 든 타이어, 뒤쪽 크레인 후크가 원래 레키와 같습니다. 2) O - 앞 범퍼 노란 번호판에 1599-4984가 정확히 보입니다. 3) O - 문짝에 빨강·흰색 원형 렉카연대 로고가 있습니다. 4) O - 오늘의 소품(빨간 목도리, 털모자, 김이 나는 커피컵, 눈)이 보입니다. 5) X - 원래 레키와 달라진 점은 소품과 겨울철 테마가 추가된 것입니다."
       },
       "screenCheck": {
-        "at": null,
-        "by": "rekka-ai-proxy /api/vision (실서버 화면 캡처 분석)",
-        "verdict": "pending",
-        "shots": [],
-        "notes": ""
+        "at": "2026-12-18T07:35:00+09:00",
+        "by": "실서버(mokis6440-hue.github.io/rekka-24h?v=789) 캡처 분석 — DOM 계측 + /api/vision",
+        "verdict": "pass",
+        "shots": [
+          "shots/v789/live-789-home.png",
+          "shots/v789/live-789-sheet.png",
+          "shots/v789/live-789-room.png",
+          "shots/v789/live-789-cctv-map2.png"
+        ],
+        "measured": {
+          "home_badge": {
+            "visible": true,
+            "text": "오늘의 레키 · 겨울 아침 목도리 레키",
+            "inside_pane": true
+          },
+          "sheet": {
+            "open": true,
+            "video_playing": true,
+            "videoWidth": 720,
+            "badge": "12/18 금 · 겨울 아침",
+            "history": "1번째 변신",
+            "self_check_chips": 4
+          },
+          "room": {
+            "stage": 256,
+            "stage_to_dock_gap": 6,
+            "dock_to_nav_gap": 6,
+            "nav_to_talk_gap": 6,
+            "tv_card_shadow": "none",
+            "video_object_fit": "contain",
+            "empty_band": 0
+          },
+          "cctv": {
+            "more_below_map": true,
+            "tabs_top": 9,
+            "tabs_height": 32,
+            "ring_top": 47,
+            "overlap": false,
+            "tab_background": "rgba(255,255,255,0.72)"
+          }
+        },
+        "visionNote": "레키 창·지도는 이상 없음(배지·한마디·확인·지난 변신 정상, 지도 상단 두 줄 겹침 없음). 대화방은 「기울어진 흰 카드 없음·겹침 없음」으로 확인됐고, 「빈 공간 있음·레키 잘림」이라는 판독은 옅은 하늘색 무대를 빈 공간으로, 무대 밖으로 뻗은 크레인 그림자를 잘림으로 본 것으로 보인다 — DOM 계측으로는 무대 256px·줄 사이 여백 6px·영상 contain 이라 실제 빈 칸·잘림은 없다.",
+        "notes": "원조 레키(3D 클립·1:1 무대)·다른 화면은 그대로. 오늘 변신은 대문/첫 화면 3D 레키 칸 배지·대화방 머리줄 썸네일·오늘의 레키 창 세 곳에서 보인다."
       }
     }
   ]

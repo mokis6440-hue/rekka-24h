@@ -477,6 +477,7 @@
     L.push('2단계 「작업 완료」 — 현장 사진 전부(견적서 빼고)와 특이사항.');
     L.push('3단계 「청구」 — 견적서 1장, 협의 금액 ' + (plan ? won(plan.ride.supply) + '원' : '—')
       + ', 사유 「계약 ' + (plan ? plan.ride.off : 10) + '% 공제 후 만 원 단위 반올림」.');
+    L.push('등록 사진은 계기판 4장이 전부 필수입니다 — ① 출동 시작 0km ② 현장 도착 ③ 경유·견인 ④ 입고 도착. 하나라도 비면 등록이 막힙니다.');
     L.push('출동 문자에 붙은 ERP 링크를 열어 1단계부터 차례로 올리시면 됩니다. 제가 대신 제출하지는 않습니다.');
     return L.join(' ');
   }
@@ -492,6 +493,8 @@
       + '<li><b>2단계 작업 완료</b> — <b>현장 사진 전부</b>(견적서 제외) + 특이사항' + (plan ? ' · ' + esc(plan.work) + ' ' + esc(plan.sec) + '구간' : '') + '</li>'
       + '<li><b>3단계 청구</b> — <b>견적서 1장</b> · 협의 금액 <b class="rk78-amt">' + esc(amt ? amt + '원' : '—') + '</b> · 사유 <b>' + esc(reason) + '</b></li>'
       + '</ol>'
+      + '<div class="rk78-photos"><b>계기판 사진 4장 — 전부 필수</b>'
+      + '<span>① 출동 시작 <b>0km</b> · ② <b>현장 도착</b> · ③ <b>경유·견인</b> · ④ <b>입고 도착</b> — 하나라도 비면 등록이 막힙니다.</span></div>'
       + '<div class="rk78-row">'
       + '<input id="rk78-link" type="url" inputmode="url" placeholder="출동 문자에 온 ERP 링크(https://dev.ridewithu.com/...)를 붙여넣기" value="' + esc(link) + '">'
       + '<button type="button" class="rk78-btn go" onclick="rkRateErpOpen()">링크 열기</button>'
@@ -970,6 +973,9 @@
     + '.rk78-btn{flex:1;min-height:38px;border-radius:10px;border:1.4px solid #c7d2fe;background:#fff;color:#3730a3;font-weight:900;font-size:12px;padding:6px 8px;}'
     + '.rk78-btn.go{background:#4338ca;border-color:#4338ca;color:#fff;}'
     + '.rk78-btn.ghost{background:#f1f5f9;color:#334155;border-color:#cbd5e1;}'
+    + '.rk78-photos{margin:6px 0 2px;padding:8px 10px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;display:flex;flex-direction:column;gap:2px;}'
+    + '.rk78-photos b{font-size:11px;font-weight:900;color:#1d4ed8;letter-spacing:-.3px;}'
+    + '.rk78-photos span{font-size:10.5px;font-weight:800;color:#0f172a;line-height:1.45;letter-spacing:-.2px;}'
     + '.rk78-note{font-size:10px;color:#64748b;font-weight:700;margin-top:6px;line-height:1.45;}'
     + '.rk78-steps{margin:6px 0 0;padding-left:18px;font-size:11.5px;color:#1e293b;font-weight:700;line-height:1.6;}'
     + '.rk78-steps b{color:#312e81;}'
