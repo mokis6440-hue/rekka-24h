@@ -783,9 +783,10 @@
     if (ev.button != null && ev.button !== 0) return;
     var t = ev.target; if (!t || !t.closest) return;
     if (t.closest('#rkla-live') || t.closest('[data-live-slot]')) return;
-    var src = t.closest('[data-run]');
+    /* v772b — 앱 전체 서랍(rkla-dc-main 은 data-drrun)에서도 길게 들어 끌 수 있게 */
+    var src = t.closest('[data-run]') || t.closest('[data-drrun]');
     if (!src) return;
-    var id = src.getAttribute('data-run');
+    var id = src.getAttribute('data-run') || src.getAttribute('data-drrun');
     if (!id) return;
     DR = { id: id, x: ev.clientX, y: ev.clientY, moved: 0, armed: 0, ghost: null, t0: Date.now(), el: src };
     clearTimeout(DR.tm);
@@ -829,6 +830,8 @@
       toast('오른쪽 ' + (d.hit.ix + 1) + '번 자리를 ' + ((appMeta(d.id) || {}).label || d.id) + '(으)로 바꿨습니다');
       return;
     }
+    /* 서랍에서 끌어 왔으면 서랍을 닫아 모니터에 들어간 것을 바로 보이게 한다(v772b) */
+    try { if (window.rkAppsIsOpen && window.rkAppsIsOpen() && window.rkAppsClose) window.rkAppsClose(); } catch (eDc) {}
     pick(d.id);
     var nm = (appMeta(d.id) || {});
     toast((nm.name || d.id) + ' — 위 모니터로 옮겼습니다');
