@@ -283,19 +283,8 @@
       if (!host) return;
       qa('.cr-tab', host).forEach(function (b) {
         b.classList.add('rk3-mod');
-        if (!b.querySelector('.rk3-mdf')) {
-          var x = document.createElement('button');
-          x.type = 'button';
-          x.className = 'rk3-mdf';
-          x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><use href="#i-pin"/></svg><span>꺼내기</span>';
-          x.setAttribute('aria-label', b.textContent.trim() + ' — 1페이지로 꺼내기');
-          x.addEventListener('click', function (ev) {
-            ev.preventDefault(); ev.stopPropagation();
-            ev.stopImmediatePropagation && ev.stopImmediatePropagation();
-            pullOut(tabOfBtn(b), b.textContent.trim());
-          }, true);
-          try { b.appendChild(x); } catch (e0) {}
-        }
+        /* 좁은 탭 카드에는 [꺼내기] 단추를 달지 않는다 — 글자를 가린다.
+           대신 «톡» 또는 «0.35초 꾹» 이면 그대로 1페이지 작업대로 올라온다(위 클릭 처리). */
         if (!b.__rk3lp) {
           b.__rk3lp = 1;
           var t = 0, sx = 0, sy = 0, moved = 0, down = 0;
@@ -339,6 +328,16 @@
     build();
     arrange();
     addPins();
+    /* 칸 머리말 — 폰에서는 «톡·꾹» 안내까지 */
+    try {
+      ['1', '21', '22'].forEach(function (g) {
+        var sp = document.querySelector('#rk3adm .rk3adm-col[data-g="' + g + '"] .rk3adm-h span');
+        if (!sp) return;
+        var base = GROUPS[g].hint;
+        if (!isWide() && g !== '1') base += ' · 카드를 톡/0.35초 꾹 누르면 1페이지로 올라옵니다';
+        if (sp.textContent !== base) sp.textContent = base;
+      });
+    } catch (eH) {}
     if (wide) {
       qa('.rk3adm-col', $('rk3adm')).forEach(function (c) { c.classList.add('on'); });
     } else {
