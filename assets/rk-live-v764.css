@@ -1,0 +1,312 @@
+/*! rk-live-v764.css — 앱 전체 3D 입체감 · 투명 유리창 · 레키 전용 대화방 (v764)
+   사장님 지시(2026-12-17): "앱에 모두 3D 적용" · "티비처럼 투명 씌어서 창을 여는" · "레키랑 둘이 놀 땐 레키 혼자 전체 화면"
+   ── 적용 범위: 대문 · 4채널 · 1:1 대화방 · 전체 메뉴/서랍 · 유리폴더 · 카메라 · CCTV · 내 위치 ·
+      요금계산기 · 노래방 · 숏폼 · 메신저 · 생활편의 · 관리자 — 새로 생기는 창까지 공통 규칙으로 덮는다.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --rk3-ink: #0b2540;
+  --rk3-glass: linear-gradient(158deg, rgba(255, 255, 255, .88) 0%, rgba(238, 248, 255, .78) 42%, rgba(226, 242, 255, .72) 100%);
+  --rk3-glass-dark: linear-gradient(158deg, rgba(18, 36, 62, .82) 0%, rgba(10, 24, 44, .86) 100%);
+  --rk3-bd: 1px solid rgba(255, 255, 255, .92);
+  --rk3-sh: 0 22px 48px -18px rgba(3, 32, 70, .42), 0 6px 14px -8px rgba(3, 32, 70, .3);
+  --rk3-in: inset 0 1px 0 rgba(255, 255, 255, .96), inset 0 -1px 0 rgba(2, 40, 90, .07), inset 0 0 0 1px rgba(255, 255, 255, .45);
+  --rk3-bevel: 0 2px 0 rgba(2, 40, 90, .12), 0 1px 0 rgba(255, 255, 255, .9) inset;
+}
+
+/* ── ① 모든 창·시트·패널 = 투명 유리(글래스모피즘) 입체 베젤 ─────────────── */
+:is([role="dialog"], [aria-modal="true"], .sheet, .rk-sheet,
+    #rk-apps, #rkm, #rk-duo, #rk-nc, #rk-ol,
+    #cctv-sheet, #vision-sheet, #guide-sheet, #admin-sheet, #radio-sheet, #ad-sheet,
+    #install-sheet, #cam-sheet, #fold-view, #rk-crop, #rk-now-sheet,
+    #rk-settle, #rkyo, #rkss, #rkms, #rklf, #rk-docpick, #rkla-panel, #rkla-folder) {
+  border-radius: 24px;
+  border: var(--rk3-bd);
+  background: var(--rk3-glass);
+  -webkit-backdrop-filter: blur(22px) saturate(1.45);
+  backdrop-filter: blur(22px) saturate(1.45);
+  box-shadow: var(--rk3-sh), var(--rk3-in);
+}
+/* 창 안쪽 머리줄은 살짝 떠 있는 유리 띠 */
+:is([role="dialog"], .sheet, #rk-apps, #rkm, #rk-duo, #rk-nc, #rk-ol,
+    #cctv-sheet, #vision-sheet, #guide-sheet, #admin-sheet, #radio-sheet, #ad-sheet,
+    #install-sheet, #cam-sheet, #fold-view, #rkla-panel) > :is(header, .hd, .head, .sheet-hd, .rkm-hd) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .28));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 10px 18px -14px rgba(3, 32, 70, .45);
+  border-radius: 20px 20px 0 0;
+}
+/* 야간 모드에서는 유리도 밤색으로 */
+html[data-theme="night"] :is([role="dialog"], .sheet, #rk-apps, #rkm, #cam-sheet, #cctv-sheet, #guide-sheet, #admin-sheet),
+#rk-vs[data-part="night"] :is([role="dialog"], .sheet) {
+  background: var(--rk3-glass-dark);
+  border-color: rgba(148, 197, 255, .3);
+  box-shadow: 0 26px 54px -20px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(190, 225, 255, .25);
+}
+
+/* ── ② 카드 · 단추 · 타일 = 입체 베젤 + 누르면 살짝 꺼지는 3D 틸트 ───────── */
+:is(.rkla-glass, .rkla-hero, .rkla-scard, .rkla-fanitem, .rkla-tv-main, .rkla-tv-ch,
+    .gt-ch, .gt-rk-box, .vs-tv, .bub, .rk-life-card, .rkm-card, .rk-card,
+    .vt-btn, .rkla-btn, .rkla-pri, .rkla-sw-btn, .rkla-appsbtn, .rkla-searchpill) {
+  transform-style: preserve-3d;
+  transition: transform .18s cubic-bezier(.2, .8, .3, 1), box-shadow .22s ease, filter .2s ease;
+}
+:is(.rkla-glass, .rkla-hero, .rkla-scard, .rkla-fanitem, .rkla-tv-main, .gt-ch, .bub, .rkm-card, .rk-card) {
+  box-shadow: var(--rk3-sh), var(--rk3-in);
+}
+/* 누르는 순간 — 원근으로 살짝 꺼지며 하이라이트가 사라진다 */
+.rk3-press, :is(.rkla-scard, .rkla-fanitem, .rkla-tv-main, .gt-ch, .vt-btn, .rkla-btn, .rkla-pri, .rkla-sw-btn, .rkla-appsbtn):active {
+  transform: perspective(700px) rotateX(var(--rk3t-x, 0deg)) rotateY(var(--rk3t-y, 0deg)) translateY(1.5px) scale(.986);
+  box-shadow: 0 10px 20px -14px rgba(3, 32, 70, .5), inset 0 2px 6px rgba(3, 32, 70, .18), inset 0 -1px 0 rgba(255, 255, 255, .5), var(--rk3-bevel);
+  filter: brightness(.985);
+}
+/* 단추 광택 — 위쪽 유리 반사 */
+:is(.rkla-btn, .rkla-pri, .rkla-sw-btn.on, .vt-btn, .rkla-appsbtn, .rkla-tel, .gt-nav-a, .rkla-searchpill)::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .12) 38%, rgba(255, 255, 255, 0) 62%);
+  mix-blend-mode: screen;
+}
+:is(.rkla-btn, .rkla-pri, .rkla-appsbtn, .rkla-tel, .rkla-searchpill) { position: relative; overflow: hidden; }
+/* 테두리 림 라이트 */
+:is(.rkla-glass, .rkla-scard, .rkla-fanitem, .gt-ch, .bub) { outline: 1px solid rgba(255, 255, 255, .35); outline-offset: -1px; }
+
+/* ── ③ 대문 상단 [유리 폴더 / 레키 TV / 멀티 모니터] 는 항상 손 닿는 곳에(sticky) ── */
+.rkla-switch {
+  position: sticky !important;
+  top: 0;
+  z-index: 62;
+  margin-top: 0 !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow: 0 12px 26px -14px rgba(3, 32, 70, .5), var(--rk3-in) !important;
+}
+#rkla .rkla-hd { position: relative; z-index: 61; }
+
+/* 스크롤 3D — 섹션이 화면에 들어올 때 원근에서 떠오른다 */
+#rkla :is(.rkla-glass, .rkla-tv, .rkla-home-wrap, .rkla-strip, .rkla-fanwrap) {
+  opacity: .94;
+  transform: perspective(1100px) translateY(12px) rotateX(3.2deg);
+  transform-origin: 50% 100%;
+  transition: transform .62s cubic-bezier(.16, .84, .28, 1), opacity .5s ease;
+  will-change: transform, opacity;
+}
+#rkla :is(.rkla-glass, .rkla-tv, .rkla-home-wrap, .rkla-strip, .rkla-fanwrap).rk3-in {
+  opacity: 1;
+  transform: perspective(1100px) translateY(0) rotateX(0deg);
+}
+
+/* 부채꼴 유리 독 — 손으로 쓸면 한 칸씩 착 달라붙는다 */
+.rkla-fan { touch-action: pan-y; }
+.rkla-fan .rkla-fanitem { will-change: transform; }
+.rkla-strip-row { scroll-snap-type: x mandatory; scroll-behavior: smooth; }
+
+/* 레키 TV 카드 — 검정 사각 배경 제거(투명 3D 루프) */
+.rkla-tv-main { background: radial-gradient(120% 100% at 50% 0%, #a5e3ff 0%, #4fb6f6 46%, #1d63d8 100%); }
+.rkla-tv-main video {
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 10px 16px rgba(2, 40, 90, .35));
+  background: transparent !important;
+}
+
+/* ── ④ 구난·출동 3D 클립은 잘리지 않게 통째로 보여 준다 ──────────────────── */
+#rk-vs video.vs-hero-3d.vs-dp,
+#rk-vs video.vs-hero-3d,
+#rk-gate .gt-rk-box > video.rk3dv {
+  object-fit: contain !important;
+  object-position: 50% 100%;
+  background: transparent;
+}
+#rk-vs.rk-dp video.vs-hero-3d.vs-dp { background: transparent !important; }
+
+/* ── ⑤ 1:1 대화방 = 레키 전용 풀스크린 ──────────────────────────────────── */
+#rk-vs.rk-one #vs-wall,
+#rk-vs.rk-one #vs-pages,
+#rk-vs.rk-one #vs-brand,
+#rk-vs.rk-one #vs-dots,
+#rk-vs.rk-one #vs-tv-ret { display: none !important; }
+
+/* 일상 대화(도구 없음) — 레키가 화면 전체를 혼자 쓴다 */
+#rk-vs[data-rk3mode="daily"] #vs-wall,
+#rk-vs[data-rk3mode="daily"] #vs-pages,
+#rk-vs[data-rk3mode="daily"] #vs-brand,
+#rk-vs[data-rk3mode="daily"] #vs-dots,
+#rk-vs[data-rk3mode="daily"] #vs-tv-ret { display: none !important; }
+#rk-vs[data-rk3mode="daily"] .vs-scroll { padding-bottom: 0 !important; flex: 1 1 auto !important; min-height: 0 !important; }
+#rk-vs[data-rk3mode="daily"] .vs-mid { min-height: 0 !important; }
+#rk-vs[data-rk3mode="daily"] .vs-mid { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+#rk-vs[data-rk3mode="daily"] .vs-hero {
+  flex: 1 1 auto; min-height: 0; height: auto !important; max-height: none !important;
+  margin: 0 0 4px; align-items: flex-end; justify-content: center;
+}
+#rk-vs[data-rk3mode="daily"] .vs-hero-in,
+#rk-vs[data-rk3mode="daily"] .vs-hero-lekki { height: 100% !important; width: 100%; }
+#rk-vs[data-rk3mode="daily"] .vs-hero-3d { object-fit: contain; object-position: 50% 88%; }
+#rk-vs[data-rk3mode="daily"] .vs-hero-img { height: 100% !important; max-height: 100% !important; width: auto; object-fit: contain; }
+/* 하단엔 최근 대화 2~3줄만 유리 위에 띄운다 */
+#rk-vs[data-rk3mode="daily"] .vs-ans {
+  flex: 0 0 auto;
+  max-height: 27vh;
+  overflow-y: auto;
+  padding: 10px 12px;
+  margin: 0 2px 6px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(233, 246, 255, .5));
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 -10px 26px -18px rgba(3, 32, 70, .55), var(--rk3-in);
+  scrollbar-width: thin;
+}
+#rk-vs[data-rk3mode="daily"] .vs-camhint,
+#rk-vs[data-rk3mode="daily"] .vs-hi { display: none !important; }
+#rk-vs[data-rk3mode="daily"] .vs-head .vs-wx-chip { opacity: .92; }
+
+/* 말풍선도 유리로 — 레키/나 */
+#rk-vs .bub {
+  border-radius: 18px !important;
+  border: 1px solid rgba(255, 255, 255, .8) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  box-shadow: 0 12px 24px -16px rgba(3, 32, 70, .5), inset 0 1px 0 rgba(255, 255, 255, .9) !important;
+  transform: perspective(700px) rotateX(var(--rk3t-x, 0deg)) rotateY(var(--rk3t-y, 0deg));
+}
+#rk-vs .bub.me { background: linear-gradient(158deg, rgba(255, 244, 247, .95), rgba(255, 228, 235, .8)) !important; }
+#rk-vs .bub.ai { background: linear-gradient(158deg, rgba(243, 250, 255, .95), rgba(226, 242, 255, .82)) !important; }
+#rk-vs[data-part="night"] .bub.ai { background: linear-gradient(158deg, rgba(20, 42, 70, .9), rgba(12, 28, 50, .86)) !important; color: #e6f3ff; }
+#rk-vs[data-part="night"] .bub.me { background: linear-gradient(158deg, rgba(70, 26, 44, .88), rgba(48, 18, 32, .84)) !important; color: #ffe8ef; }
+
+/* 파형은 하나만 — 위(마이크) 쪽만 남기고 아래 중복은 감춘다 */
+#rk-vs .vs-dock .vs-eq ~ .vs-eq,
+#rk-vs .vs-dock .vs-bars ~ .vs-bars,
+#rk-vs .vt-wave, #rk-vs .vt-eq, #rk-vs .vs-steps .vs-bars,
+#rk-vs .vs-ans > .vs-bars, #rk-vs .vs-ans .vs-eq { display: none !important; }
+#rk-vs .vt-steps { margin-top: 2px; }
+
+/* 1 말하기 / 2 듣기 / 3 확인 — 유리 단추 3개 */
+#rk-vs .vt-steps {
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, .85);
+  background: rgba(255, 255, 255, .55);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--rk3-in), 0 10px 20px -16px rgba(3, 32, 70, .5);
+  overflow: hidden;
+}
+#rk-vs .vt-steps > * {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8);
+  transition: transform .16s ease, background .2s ease;
+}
+#rk-vs .vt-steps > .on { background: linear-gradient(160deg, #3ba7ea, #1d63d8) !important; color: #fff !important; }
+#rk-vs .vt-steps > *:active { transform: translateY(1px) scale(.985); }
+
+/* 마이크 카드 · 볼륨 카드 · 입력창도 입체 유리 */
+#rk-vs .vs-eq, #rk-vs .rk-vol-row, #rk-vs .vs-inputbar, #rk-vs .vs-type,
+#rk-vs .vs-dock { border-radius: 18px; }
+#rk-vs .rk-vol-row {
+  background: linear-gradient(158deg, rgba(255, 255, 255, .8), rgba(255, 240, 245, .68)) !important;
+  box-shadow: var(--rk3-sh), var(--rk3-in) !important;
+}
+#rk-vs .vs-eq {
+  background: linear-gradient(158deg, rgba(255, 255, 255, .8), rgba(236, 248, 255, .7)) !important;
+  box-shadow: 0 16px 30px -18px rgba(3, 32, 70, .45), var(--rk3-in) !important;
+}
+
+/* 도구 창은 무대 위로 떠 있는 투명 유리 오버레이 */
+#rk-vs[data-rk3mode="tool"] .vs-mid { position: relative; }
+#rk-vs[data-rk3mode="tool"] #vs-wall {
+  position: absolute; inset: 6px 6px auto 6px; z-index: 8;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, .8);
+  background: rgba(255, 255, 255, .42);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: 0 26px 54px -22px rgba(3, 32, 70, .6), var(--rk3-in);
+}
+#rk-vs[data-rk3mode="tool"] .vs-hero { opacity: .999; }
+
+/* ── ⑥ 대문(멀티 모니터) — 레키 박스 컴팩트 + 01·02 카드 제목 + 화살표 분리 ── */
+#rk-gate.rkmv-on .gt-top { max-height: 40vh; }
+#rk-gate.rkmv-on .gt-rk { max-height: 98px; overflow: hidden; }
+#rk-gate.rkmv-on .gt-rk-box { height: 96px; aspect-ratio: auto; }
+#rk-gate.rkmv-on .gt-rk-box > video { object-fit: contain !important; }
+#rk-gate.rkmv-on .gt-hello { padding: 4px 8px !important; border-radius: 18px; }
+#rk-gate.rkmv-on .gt-hello-tx b { font-size: 12px; }
+#rk-gate.rkmv-on .gt-hello-tx em { display: none; }
+#rk-gate.rkmv-on .gt-chs, #rk-gate.rkmv-on .gt-pages { padding-top: 2px; }
+
+/* 카드 제목이 하단 바에 잘리지 않게 위로 올리고 아래 여백을 준다 */
+#rk-gate .gt-wall { padding-bottom: 8px; }
+#rk-gate .gt-ch { overflow: hidden; }
+#rk-gate .gt-ch-tx { padding: 3px 1px 7px; }
+#rk-gate.rkmv-on .gt-ch-tx b { font-size: 12px; line-height: 1.2; }
+#rk-gate.rkmv-on .gt-ch-tx em { display: none; }
+
+/* ‹ › 화살표는 카드 바깥 여백으로 — 01 번호를 절대 가리지 않게 */
+#rk-gate .gt-pages { padding: 0 22px !important; }
+#rk-gate .gt-arw { width: 20px; height: 38px; border-radius: 12px; z-index: 7; }
+#rk-gate .gt-arw-l { left: -1px; }
+#rk-gate .gt-arw-r { right: -1px; }
+#rk-gate .gt-page { padding: 0 !important; }
+#rk-gate .gt-ch-no, #rk-gate .gt-ch-live { z-index: 3; }
+
+/* 고무줄 손잡이 — 터치로 확실히 잡히게 */
+#rkmv-gA, #rkmv-gB, #rkmv-gV {
+  touch-action: none !important;
+  pointer-events: auto !important;
+  z-index: 60 !important;
+  height: 22px !important;
+  margin-top: -11px;
+}
+#rkmv-gA.rk3-drag i, #rkmv-gB.rk3-drag i, #rkmv-gV.rk3-drag i { background: #0ea5e9; box-shadow: 0 0 0 4px rgba(14, 165, 233, .18); }
+#rkmv-gV { width: 22px !important; margin-left: -11px; }
+
+/* ── ⑦ 야간에도 유리 톤이 살아 있게 ─────────────────────────────────────── */
+#rk-vs[data-part="night"] .rk-vol-row {
+  background: linear-gradient(158deg, rgba(22, 44, 74, .82), rgba(30, 24, 46, .78)) !important;
+}
+#rk-vs[data-part="night"] .vs-eq {
+  background: linear-gradient(158deg, rgba(20, 40, 68, .82), rgba(12, 26, 46, .8)) !important;
+}
+#rk-vs[data-part="night"] .vt-steps { background: rgba(16, 32, 54, .6); border-color: rgba(148, 197, 255, .32); }
+#rk-vs[data-part="night"] .vt-steps > * { color: #cfe6ff; }
+
+/* 좁은 폰에서 대화방 무대가 눌리지 않게 */
+@media (max-width: 430px) {
+  #rk-vs[data-rk3mode="daily"] .vs-ans { max-height: 24vh; }
+  #rk-gate.rkmv-on .gt-rk { max-height: 88px; }
+  #rk-gate.rkmv-on .gt-rk-box { height: 86px; }
+}
+
+/* ── ⑧ 01·02 카드와 ‹ › 화살표가 절대 겹치지 않게 (사장님 실기기 지적) ───── */
+#rk-gate .gt-page > .gt-ch { margin-left: 20px; margin-right: 20px; }
+#rk-gate .gt-page { box-sizing: border-box; }
+#rk-gate .gt-arw { width: 16px !important; height: 34px !important; border-radius: 10px !important; opacity: .68; }
+#rk-gate .gt-arw-l { left: 1px !important; }
+#rk-gate .gt-arw-r { right: 1px !important; }
+#rk-gate .gt-ch-no { left: 8px !important; top: 8px !important; }
+#rk-gate .gt-ch-live { right: 8px !important; top: 8px !important; }
+
+/* 대화방 하단 '둘만의 대화' 판이 비어 있으면 자리도 차지하지 않게 */
+#rk-vs #vs-talk:not([data-on="1"]):empty { display: none !important; }
+/* 출동 클립이 무대 밖으로 삐져나가지 않게 */
+#rk-vs .vs-hero { overflow: hidden; }
+#rk-vs .vs-face, #rk-vs .vs-hero-in { max-width: 100% !important; }
+#rk-vs video.vs-hero-3d.vs-dp { inset: 0 !important; width: 100% !important; height: 100% !important; }
+
+/* ── ⑨ 멀티 모니터 높이 균형 — 어제(12/16 10:32) 캡처 비율처럼 ──────────────
+   위 1번 모니터가 화면을 다 먹어 아래 01~04 카드 제목이 하단 바에 잘리던 문제. */
+#rk-gate .gt-top { max-height: none; }
+#rk-gate .gt-stage { max-height: 30vh; flex: 0 1 auto; min-height: 0; }
+#rk-gate .gt-hello { max-height: none; }
+#rk-gate .gt-hello-tx em { display: none; }
+#rk-gate .gt-rk { max-height: none; }
+#rk-gate .gt-rk-box { aspect-ratio: 512 / 380; }
+#rk-gate .gt-wall { flex: 1 1 auto; min-height: 0; height: auto !important; }
+#rk-gate .gt-pages { flex: 1 1 auto; min-height: 0; height: auto !important; }
+#rk-gate .gt-page { min-height: 0; }
+#rk-gate .gt-ch { min-height: 0; }
+#rk-gate .gt-ch-scr { min-height: 0; }
+#rk-gate .gt-ch-tx { position: relative; z-index: 2; }
+
+/* 카드는 남은 높이에 맞춰 줄어들어 제목까지 온전히 보인다 */
+#rk-gate .gt-page { grid-auto-rows: minmax(0, 1fr) !important; align-content: stretch; }
+#rk-gate .gt-ch-scr { aspect-ratio: auto !important; min-height: 0; }
+#rk-gate .gt-pages { overflow: hidden; }
