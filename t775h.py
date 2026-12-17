@@ -30,7 +30,7 @@ DUMP="""() => {
     room, tiles};
 }"""
 with sync_playwright() as pw:
-    br=pw.chromium.launch(args=["--no-sandbox","--autoplay-policy=no-user-gesture-required"],env=ENV)
+    br=pw.chromium.launch(args=["--no-sandbox","--disable-dev-shm-usage","--autoplay-policy=no-user-gesture-required"],env=ENV)
     ctx=br.new_context(viewport={"width":393,"height":852},locale="ko-KR",timezone_id="Asia/Seoul",device_scale_factor=2,
         geolocation={"latitude":37.3904,"longitude":126.8742},permissions=["geolocation"],has_touch=True,is_mobile=True)
     pg=ctx.new_page(); errs=[]
@@ -45,7 +45,7 @@ with sync_playwright() as pw:
     for _ in range(30):
         if pg.evaluate("() => (window.rkCctv && rkCctv.items) ? rkCctv.items.length : 0")>=4: break
         pg.wait_for_timeout(1000)
-    pg.wait_for_timeout(7000)
+    pg.wait_for_timeout(4000)
     print("BEFORE:", json.dumps(pg.evaluate(DUMP),ensure_ascii=False)[:600], flush=True)
     pg.evaluate("() => { try { rkCctvClose(); } catch(e){} }")
     pg.wait_for_timeout(1200)
