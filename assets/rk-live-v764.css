@@ -117,6 +117,24 @@ html[data-theme="night"] :is([role="dialog"], .sheet, #rk-apps, #rkm, #cam-sheet
 }
 #rk-vs.rk-dp video.vs-hero-3d.vs-dp { background: transparent !important; }
 
+/* ── v771b — 사장님 지적(2026-12-17 13:04 캠처): 「3D 레키 경광등 위 빛 번짐이 영상 컨테이너
+      상단 테두리에 깎여 직선 경계가 보인다」 — 3D 클립은 프레임 가장자리까지 옅은 빛(경광등
+      번짐·바닥 그림자)이 닿아 있어, 어두운 레이어 포커스·밝은 카드 어느 쪽에서도 네모난
+      경계가 드러난다. 영상 위·아래·좌·우 가장자리를 부드럽게 페이드해 배경에 자연스럽게 녹인다. */
+#rk-vs video.vs-hero-3d,
+#rk-gate .gt-rk-box video.gt-rk-v,
+.rkla-tv-main video,
+#rkla-hero video,
+#rkla-mon video,
+#rkla-tv video {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 7%, #000 94%, transparent 100%),
+                      linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 7%, #000 94%, transparent 100%),
+              linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  mask-composite: intersect;
+}
+
 /* ── ⑤ 1:1 대화방 = 레키 전용 풀스크린 ──────────────────────────────────── */
 #rk-vs.rk-one #vs-wall,
 #rk-vs.rk-one #vs-pages,
