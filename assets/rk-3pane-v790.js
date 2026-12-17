@@ -47,22 +47,27 @@
     return id;
   }
 
+  function cleanTitle(t) {
+    t = String(t || '').replace(/\s+/g, ' ').trim();
+    /* «Quick pick · 비우기» 같은 단추·배지는 제목에서 빼고, 제목 뒤는 모두 자른다 */
+    t = t.replace(/\s*(Quick pick|Voice fill|Not entered|None|비우기|펼치기|접기)\b[\s\S]*$/gi, '').trim();
+    t = t.replace(/\s*[A-Za-z][A-Za-z0-9 .]{1,18}$/, '').trim();
+    return (t || '내용').slice(0, 26);
+  }
+
   function titleOf(el) {
     var t = el.getAttribute('data-rk3title');
-    if (t) return t;
+    if (t) return cleanTitle(t);
     var sm = el.querySelector(':scope > summary');
     if (sm) {
       var tt = sm.querySelector('.fh-title, b, strong');
       t = (tt ? tt.textContent : sm.textContent) || '';
       t = t.replace(/\s+/g, ' ').trim();
-      if (t) return t.slice(0, 26);
+      if (t) return cleanTitle(t);
     }
     var b = el.querySelector('b, strong, h3, h4');
-    t = ((b ? b.textContent : '') || el.textContent || '').replace(/\s+/g, ' ').trim();
-    /* «Quick pick» 같은 영문 배지는 제목에서 뺀다 */
-    t = t.replace(/\s*(Quick pick|Voice fill|Not entered|None)\s*$/gi, '');
-    t = t.replace(/\s*[A-Za-z][A-Za-z0-9 .]{1,18}$/, '').trim();
-    return (t || '내용').slice(0, 26);
+    t = ((b ? b.textContent : '') || el.textContent || '');
+    return cleanTitle(t);
   }
 
   function dockable(el) {
