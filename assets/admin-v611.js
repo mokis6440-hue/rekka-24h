@@ -6,9 +6,9 @@
        그 목록·순서 그대로 순환한다(모든 폰·PC 에 같은 순서).
      · 같은 화면 아래에 실시간 사고제보 목록 — [내리기]/[올리기]/[삭제] 스위치.
        (내리면 대문 TV 1순위 속보로 다시 자동 재생되지 않는다)
-     · v688(사장님 지시) — 일반 고객·테스터에게는 «오늘 만든 최종본»만 보이도록 이 보드의 기본 목록을
-       v18 · 안내영상 01~21 로 줄였다. 지난 판본(구버전) 영상은 assets/admin-archive/ 로 옮겨
-       관리자 [이전 제작 보관함] 탭에서만 미리보기·재생·숨김/삭제 표시한다.
+     · v769(사장님 지시 2026-12-17) — 홍보영상은 사장님이 최종 승인한 올인원 v16b 합본
+       (assets/rekka-promo-allinone-v16b-final.mp4 · 1분 54초 · 플레이스토어 안내 엔딩) 하나뿐이다.
+       지난 홍보영상은 파일까지 모두 지워서 이 보드에도 보관함에도 남지 않는다.
    이모지 금지 규칙 — 그림문자 없이 SVG 만 쓴다.
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -26,8 +26,8 @@
       ]
     },
     {
-      g: '대표 홍보영상 (오늘 최종본)', items: [
-        { src: 'assets/rekka-promo-allinone-v16b.mp4', title: '올인원 홍보 v16b (대표 본편 · 임시 복원본)', on: 1 }
+      g: '대표 홍보영상 (최종 승인본)', items: [
+        { src: 'assets/rekka-promo-allinone-v16b-final.mp4', title: '올인원 홍보영상 v16b 최종본 (1분 54초 · 플레이스토어 안내 포함)', on: 1 }
       ]
     },
     {
@@ -85,7 +85,11 @@
     }
     return {
       src: src,
-      title: String((it && it.title) || src.split('/').pop()),
+      /* v769 — 기본 목록에 있는 영상은 서버 보드에 옛 이름이 남아 있어도 기본 목록의 이름을 쓴다 */
+      title: dflt ? (function () {
+        for (var m = 0; m < dflt.items.length; m++) if (dflt.items[m].src === src) return dflt.items[m].title;
+        return String((it && it.title) || src.split('/').pop());
+      })() : String((it && it.title) || src.split('/').pop()),
       on: it && (it.on === 0 || it.on === '0') ? 0 : 1,
       sec: parseInt((it && it.sec) || 0, 10) || 0,
       g: dflt ? dflt.g : ('직접 올린 영상'),
@@ -101,8 +105,8 @@
     (boardItems || []).forEach(function (b) {
       var it = normItem(b, out.length);
       if (!it.src) return;
-      /* v689(사장님 지시) — 보관함(assets/admin-archive/)으로 옮긴 «지난 판본»은 이 보드에서도 뺀다.
-         서버에 남아 있던 v14·v16b·v17·플레이스토어 v5·레키 시네마틱 등은 관리자 [이전 제작 보관함]에서 본다. */
+      /* v769(사장님 지시 2026-12-17) — 기본 목록에 없는 «지난 판본»은 서버 보드에 남아 있어도 여기서 뺀다.
+         (지난 홍보영상은 파일까지 지웠다) */
       if (it.src.indexOf('assets/') === 0 && !live[it.src]) { dropped++; return; }
       seenSrc[it.src] = 1;
       out.push(it);

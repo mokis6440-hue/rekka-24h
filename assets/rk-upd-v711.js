@@ -11,8 +11,8 @@
   if (window.__rkUpd711) return;
   window.__rkUpd711 = 1;
 
-  var VER = 'v766';
-  var MSG = '새로워졌어요: 레키 노래방 — 밝고 또렷한 화면 + 키패드에 안 가리는 검색 + 터치 한 번이면 반주 재생 + 에코0 울림 없음';
+  var VER = 'v769';
+  var MSG = '새로워졌어요: 홍보영상 최종본 — 지난 영상은 다 내리고, 맨 끝 플레이스토어 안내가 붙은 1분 54초 한 편만';
   var KEY = 'rk_seen_ver_v1';
   var SHOW_MS = 6500;
   var SVG_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'

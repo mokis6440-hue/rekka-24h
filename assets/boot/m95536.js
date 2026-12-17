@@ -1811,7 +1811,7 @@
         ? '유튜브 검색이 잠시 안 됩니다. 전파를 확인하고 [찾기]를 한 번 더 눌러 주세요.'
         : '“' + esc(q) + '”로 찾은 영상이 없습니다. 다른 말로 해 보세요.') + '</p>';
       html += '<a class="vt-card" href="https://m.youtube.com/results?search_query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener"><b>유튜브에서 “' + esc(q) + '” 검색</b><span>새 화면으로 엽니다(마이크는 잠시 끊깁니다)</span></a>';
-      html += '<a class="vt-card" href="https://youtu.be/sx9fMo-tPLI" target="_blank" rel="noopener"><b>렉카연대 24시 올인원 AI 앱 “레키” 영상</b><span>우리 채널 홍보영상 · 새 화면</span></a>';
+      html += '<a class="vt-card" href="https://rekka24h.kr/#video" target="_blank" rel="noopener"><b>렉카연대 24시 홍보영상 최종본 (1분 54초)</b><span>홈페이지 [홍보영상]에서 바로 재생 · 새 화면</span></a>';
       box.innerHTML = html;
       return;
     }

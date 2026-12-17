@@ -36,24 +36,24 @@
   var MUTE_KEY = 'rk-tv-mute-v621';
   var KR_VOL_KEY = 'rk-karaoke-mrvol-v1';           /* 노래방 반주(YouTube MR) 볼륨 — 기본 35 */
 
-  /* 공식 채널 업로드 — 2026-12-16 채널 RSS로 확인, 5편 모두 임베드 가능(oembed 200) */
+  /* v769(사장님 지시 2026-12-17 「유튜브채널 기존꺼 싹지워」) — 이 화면의 「홍보영상」 목록에는
+     사장님이 최종 승인한 올인원 v16b 합본(1분 54초 · 플레이스토어 안내 엔딩) 한 편만 올린다.
+     지난 홍보영상(올인원 v14·구 v16b·v17·v18·v21·v734·플레이스토어 v3~v5·히어로 v5)은 앱 파일에서도,
+     이 목록에서도 모두 내렸다. 최종본은 앱 안 mp4 로 틀어 임베드 차단과 무관하게 재생된다. */
   var OFFICIAL = [
-    { id: 'sx9fMo-tPLI', title: '[렉카연대 24시] 전국 대형렉카·긴급출동 올인원 AI 앱 "레키"', ch: CHNAME },
-    { id: '7Dfp-Uo24eM', title: '빗길·눈길에도 24시 긴급출동 — 렉카연대 레키', ch: CHNAME },
-    { id: 'zy53s0GsxCM', title: '사고구난 구조는 자동차구조대!', ch: CHNAME },
-    { id: 'cli3-pr0ULk', title: '긴급출동은 전국 어디서나 렉카연대', ch: CHNAME },
-    { id: 'GfdorpWxqt0', title: '렉카연대 전국연합 견인차', ch: CHNAME }
+    { local: 1, src: 'assets/rekka-promo-allinone-v16b-final.mp4', thumb: 'assets/rekka-promo-poster-v1.jpg',
+      title: '렉카연대 올인원 홍보영상 v16b 최종본 (1분 54초 · 플레이스토어 안내 포함)', ch: CHNAME }
   ];
   var TABS = [
-    { k: 'official', t: '우리 공식 채널' },
+    { k: 'official', t: '홍보영상' },
     { k: 'traffic', t: '교통', q: '교통 정보 사고 영상' },
     { k: 'news', t: '뉴스', q: '오늘 뉴스' },
     { k: 'music', t: '음악', q: '인기 가요' },
     { k: 'reka', t: '렉카', q: '렉카 견인 현장' }
   ];
   /* 임베드가 막혔을 때 이어서 틀 대표 영상 — 앱 안에 있는 mp4(검은 화면 0건 보장)
-     v688 — 오늘 최종본(v18) 하나만. 지난 판본은 관리자 보관함으로 옮겼다. */
-  var LOCAL_FALLBACK = ['assets/rekka-promo-allinone-v16b.mp4'];
+     v769 — 최종 승인본(올인원 v16b 합본) 하나만. 지난 판본 파일은 모두 지웠다. */
+  var LOCAL_FALLBACK = ['assets/rekka-promo-allinone-v16b-final.mp4'];
 
   var SVG = {
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.6 5 8 12l6.6 7"/></svg>',
@@ -609,7 +609,7 @@
     paint();
   }
 
-  function localFallback() {
+  function localFallback(it) {
     /* v730b — 노래방에서는 대표 홍보영상(소리 있는 mp4)으로 절대 떨어지지 않는다 */
     if (S.karaoke) { karaokeNoPlay(); return; }
     clearWatch();
@@ -622,7 +622,8 @@
     if (!v) return;
     v.hidden = false;
     v.classList.add('on');
-    if (!v.getAttribute('src')) v.setAttribute('src', LOCAL_FALLBACK[0]);
+    var want = (it && it.src) || LOCAL_FALLBACK[0];
+    if (v.getAttribute('src') !== want) v.setAttribute('src', want);
     try { v.muted = !!S.muted; v.volume = Math.max(0, Math.min(1, S.vol / 100)); v.loop = true; } catch (e) {}
     /* 아이폰 사파리·삼성인터넷은 소리 있는 자동재생을 막는다 — 무음으로라도 화면부터 틀고,
        그것도 막히면 재생 단추를 눌러 달라고 알려 준다(깨진 아이콘·검은 화면 0건). */
@@ -640,9 +641,15 @@
       });
     } catch (e2) {}
     hideLoad();
-    S.now = '대표 홍보영상 — 유튜브 영상이 이 기기에서 막혀 이어서 재생 중';
-    S.nowCh = '렉카연대';
-    toast('유튜브 임베드가 막혀 대표 홍보영상을 이어서 재생합니다.');
+    if (it && it.local) {
+      /* 우리 최종 홍보영상을 일부러 트는 경우 — 막힘 안내를 띄우지 않는다 */
+      S.now = it.title || '렉카연대 올인원 홍보영상 최종본';
+      S.nowCh = it.ch || CHNAME;
+    } else {
+      S.now = '대표 홍보영상 — 유튜브 영상이 이 기기에서 막혀 이어서 재생 중';
+      S.nowCh = '렉카연대';
+      toast('유튜브 임베드가 막혀 대표 홍보영상을 이어서 재생합니다.');
+    }
     paint();
   }
 
@@ -760,8 +767,8 @@
     if (!body) return;
     var rx = loadRx();
     body.innerHTML =
-      '<p class="rkyo-hint">공식 채널 <b>렉카연대 (전국네트워크)</b> 업로드 영상이 이 화면에서 바로 재생됩니다. '
-      + '<a href="' + CHURL + '" target="_blank" rel="noopener">유튜브에서 채널 열기</a></p>'
+      '<p class="rkyo-hint"><b>렉카연대 최신 홍보영상</b> 한 편이 이 화면에서 바로 재생됩니다. '
+      + '<a href="https://rekka24h.kr/#video" target="_blank" rel="noopener">홈페이지에서 크게 보기</a></p>'
       + '<div class="rkyo-rx">'
       + '<button type="button" data-act="rx" data-rx="help" class="' + (rx.mine.help ? 'on' : '') + '" aria-pressed="' + (rx.mine.help ? 'true' : 'false') + '">'
       + SVG.up + '<span>도움돼요</span><b data-rx-n="help">' + rx.help + '</b></button>'
@@ -780,7 +787,7 @@
       + '</div>'
       + '<div class="rkyo-cm-st" id="rkyo-cm-st" hidden><i></i><span>듣고 있어요… 말씀하세요</span></div>'
       + '<div class="rkyo-cm-list" id="rkyo-cm-list">' + cmHtml(S.cm) + '</div>'
-      + '<div class="rkyo-sec">' + SVG.film + '채널 업로드 영상<b>' + S.official.length + '</b></div>'
+      + '<div class="rkyo-sec">' + SVG.film + '홍보영상 (최종본)<b>' + S.official.length + '</b></div>'
       + '<div class="rkyo-list">' + S.official.map(function (it, ix) {
         return '<button type="button" class="rkyo-card' + (ix === S.ix ? ' on' : '') + '" data-act="ix" data-ix="' + ix + '" aria-label="' + esc(it.title || '영상') + ' 재생">'
           + (it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" loading="lazy">' : '<img src="https://i.ytimg.com/vi/' + esc(it.id || '') + '/mqdefault.jpg" alt="" loading="lazy">')
@@ -962,7 +969,7 @@
     S.tries = 0;
     var it = list[ix];
     setNow(it);
-    if (it.id) playYt(it.id); else if (S.karaoke) { karaokeNoPlay(); return false; } else localFallback();
+    if (it.id) playYt(it.id); else if (S.karaoke) { karaokeNoPlay(); return false; } else localFallback(it);
     if (keepBody) markCards(); else markCards();
     return true;
   }
@@ -1425,7 +1432,7 @@
       vvFit();
       loadLocalCm();
       loadCm();
-      refreshOfficial();
+      /* v769 — 유튜브 채널의 지난 영상을 다시 끌어와 목록에 섞지 않는다(최종본 한 편만) */
     }
     if (opts.karaoke) {
       /* v730b — 노래방 모드로 바로 열기: 홍보·공식 영상을 틀지 않고 대기 무대에서 시작 */

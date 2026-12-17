@@ -45,14 +45,13 @@
     }
   } catch (eLive) {}
   /* 대문 모니터에 돌릴 홍보·광고 영상 — 관리자 [영상순환] 보드가 있으면 그것을 따른다
-     v688(사장님 지시) — 일반 고객·테스터에게는 «오늘 만든 최종본»만 보인다.
-     구버전(v14·v16b·v17·플레이스토어 v3~v5·히어로 v5·광고 v546·미니TV)은
-     assets/admin-archive/ 로 옮겨 관리자(4984) 보관함에서만 본다. */
+     v769(사장님 지시 2026-12-17) — 홍보영상은 최종 승인본(올인원 v16b 합본·1분 54초) 하나만.
+     지난 홍보영상(v14·구 v16b·v17·v18·v21·v734·플레이스토어 v3~v5·히어로 v5)은 파일까지 지웠다. */
   var PROMO_DEFAULT = [
-    { src: 'assets/rekka-promo-allinone-v16b.mp4', title: '렉카연대 올인원 홍보 v16b (대표 본편)' }
+    { src: 'assets/rekka-promo-allinone-v16b-final.mp4', title: '렉카연대 올인원 홍보영상 v16b 최종본 (1분 54초)' }
   ];
-  /* 오늘 최종본만 대문에 올린다 — 보관함(assets/admin-archive/)·지난 판본은 순환에서 뺀다 */
-  var LIVE_OK = { 'assets/rekka-promo-allinone-v16b.mp4': 1 };
+  /* 최종본 하나만 대문에 올린다 — 그 밖의 지난 판본은 순환에서 뺀다 */
+  var LIVE_OK = { 'assets/rekka-promo-allinone-v16b-final.mp4': 1 };
   function promoLiveOK(src) {
     var s = String(src || '');
     if (!s) return false;
