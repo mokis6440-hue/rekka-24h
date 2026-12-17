@@ -1,7 +1,7 @@
 import os, time, json
 ENV={**os.environ,"LD_LIBRARY_PATH":"/workspace/.local/chromelibs","PLAYWRIGHT_BROWSERS_PATH":"/workspace/.cache/ms-playwright"}
 from playwright.sync_api import sync_playwright
-URL="https://mokis6440-hue.github.io/rekka-24h/?v=789e&cb=%d"%int(time.time())
+URL="https://mokis6440-hue.github.io/rekka-24h/?v=789f&cb=%d"%int(time.time())
 with sync_playwright() as p:
     br=p.chromium.launch(env=ENV,args=["--no-sandbox"])
     ctx=br.new_context(viewport={"width":440,"height":1000},device_scale_factor=2,is_mobile=True,has_touch=True,
