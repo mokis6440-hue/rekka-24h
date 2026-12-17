@@ -212,8 +212,11 @@ body.rk-adm-warn-on #admin-sheet .rg-card {
   width: 100%; height: 100%; min-height: 74px; box-sizing: border-box;
   display: flex; flex-direction: column; justify-content: center; gap: 6px;
   padding: 9px 10px; border-radius: 12px;
-  background: linear-gradient(160deg, #ffffff 0%, #f4fbf6 62%, #eafaf0 100%);
-  box-shadow: inset 0 0 0 1px rgba(3, 199, 90, .22);
+  /* 사장님 지시(2026-12-18) — 모니터 유리 질감에 맞춘 «은은한 반투명» 안에 검색창만 조그맣게 */
+  background: rgba(255, 255, 255, .34);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35), 0 8px 20px -16px rgba(0, 0, 0, .5);
 }
 .rk-nv-bar { display: flex; align-items: center; gap: 6px; }
 .rk-nv-n {
@@ -226,11 +229,13 @@ body.rk-adm-warn-on #admin-sheet .rg-card {
 .rk-nv-in {
   flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 4px;
   height: 24px; padding: 0 3px 0 8px; border-radius: 999px;
-  background: #fff; border: 1.4px solid #03c75a; box-shadow: 0 2px 8px -6px rgba(2, 84, 140, .5);
+  background: rgba(255, 255, 255, .78); border: 1.4px solid rgba(3, 199, 90, .75);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 2px 8px -6px rgba(2, 84, 140, .5);
 }
 .rk-nv-in i {
   flex: 1 1 auto; min-width: 0; font-style: normal; font-size: 9.5px; font-weight: 800;
-  color: #6b8b99; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: #3f6472; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .rk-nv-in b {
   flex: 0 0 auto; height: 18px; padding: 0 7px; border-radius: 999px;
