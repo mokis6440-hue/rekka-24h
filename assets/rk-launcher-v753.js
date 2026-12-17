@@ -1036,7 +1036,7 @@
         + '<button type="button" class="rkla-sw-btn' + (S.style === 'multi' ? ' on' : '') + '" data-style="multi">' + sMonitor() + '멀티 모니터</button>'
       + '</div>'
       + '<div class="rkla-dr-search">'
-        + '<div class="rkla-qwrap">' + sSearch() + '<input type="search" id="rkla-q" placeholder="앱 검색 — 이름 · 키워드로 바로 찾기 (예: CCTV, 요금, 노래)" autocomplete="off" enterkeyhint="search" aria-label="앱 검색">'
+        + '<div class="rkla-qwrap">' + sSearch() + '<input type="search" id="rkla-q" placeholder="앱 검색 — 이름 · 키워드로 바로 찾기 (예: CCTV, 요금, 노래)" autocomplete="off" enterkeyhint="search" aria-label="앱 검색" value="' + esc(q) + '">'
         + '<button type="button" class="rkla-qclear" id="rkla-qclear" data-act="dr-clear" aria-label="검색어 지우기"' + (q ? '' : ' hidden') + '>' + sX() + '</button></div>'
         + '<button type="button" class="rkla-addtop' + (S_UI.addMode ? ' on' : '') + '" id="rkla-addtop" data-act="dr-addtop" aria-label="바탕에 꺼내기">' + sPlus() + (S_UI.addMode ? '앱을 누르면 추가' : '바탕에 꺼내기') + '</button>'
       + '</div>'
