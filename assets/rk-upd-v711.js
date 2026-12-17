@@ -11,8 +11,8 @@
   if (window.__rkUpd711) return;
   window.__rkUpd711 = 1;
 
-  var VER = 'v778';
-  var MSG = '새로워졌어요: 01 고속도로 CCTV — 화면을 왼쪽으로 밀면 「목록·안내」 2페이지 · 지도를 톡 누르면 진짜 전체화면';
+  var VER = 'v780';
+  var MSG = '새로워졌어요: 공개 라이브 전국관제 — 전국 미니맵·상세 지도·CCTV·만능카메라 4종을 한 화면에 · 상단 🌐 로 English·中文·日本語·Tiếng Việt (레키도 그 나라 말로) · 01 고속도로 CCTV는 왼쪽으로 밀면 「목록·안내」';
   var KEY = 'rk_seen_ver_v1';
   var SHOW_MS = 6500;
   var SVG_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'

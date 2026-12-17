@@ -84,6 +84,7 @@
     { id: 'docsbox', no: '13', label: '문서함', name: '만능 문서함', ico: 'i-folder', g: ['#f59e0b', '#b45309'], kw: '문서함 서류 보관함 보관', detail: 23 },
     { id: 'sos', no: '17', label: '비상콜', name: '긴급 비상콜', ico: 'i-siren', g: ['#ef4444', '#991b1b'], kw: '긴급 비상콜 비상 사고 화재', detail: 24 },
     { id: 'obs', no: '10', label: '관제상황실', name: '전국 관제 상황실', ico: 'i-shield-map', g: ['#64748b', '#1e293b'], kw: '전국 관제 상황실 관리자 시도 배차', detail: 25, lock: 1 },
+    { id: 'pub', no: '10', label: '공개관제', name: '공개 라이브 전국관제', ico: 'i-shield-map', g: ['#38bdf8', '#0e7490'], kw: '공개 관제 전국 지도 실시간 렉카 기사 관리자 4984 외국인 영어 관제', run: function () { return window.rkPublicOpen ? window.rkPublicOpen({}) : false; } },
     { id: 'promo', no: '07', label: '광고제휴', name: '광고·제휴 안내', ico: 'i-mega', g: ['#fb923c', '#9a3412'], kw: '광고 제휴 무료 입점 문의', detail: 26 },
     { id: 'radio', no: '', label: '라디오', name: '라디오·음악', ico: 'i-radio', g: ['#fb7185', '#9f1239'], kw: '라디오 음악 방송 운전', detail: 27 },
 
