@@ -174,6 +174,37 @@ body #rkla-live.is-zoom .rkla-live-stage { margin-top: 2px; }
 /* 3D 클립이 살아 있지 않을 때(사파리 폴백·로딩 전)는 2D 한 장만 */
 #rk-vs.rkh3-2d .vs-hero-3d { display: none !important; opacity: 0 !important; }
 #rk-vs.rkh3-2d .vs-hero-img { display: block !important; visibility: visible !important; }
+
+/* 2D 폴백에서도 «한 마리만» — 옛 2D 장식(숨쉬기·손흔들기·팔·입·눈·바퀴그림)은 겹쳐 보이므로 숨긴다.
+   (사장님 캡처 19:01 — 레키가 두 겹으로 비치던 것) */
+#rk-vs.rkh3-2d .vs-breathe,
+#rk-vs.rkh3-2d .vs-wave,
+#rk-vs.rkh3-2d .vs-hands,
+#rk-vs.rkh3-2d .vs-hook,
+#rk-vs.rkh3-2d .vs-mouth,
+#rk-vs.rkh3-2d .vs-eye,
+#rk-vs.rkh3-2d .vs-eye-wow,
+#rk-vs.rkh3-2d .vs-roof-cap,
+#rk-vs.rkh3-2d .vs-roof-splash,
+#rk-vs.rkh3-2d .vs-bonnet-cap,
+#rk-vs.rkh3-2d .vs-cab-cap,
+#rk-vs.rkh3-2d .vs-body-wet,
+#rk-vs.rkh3-2d .vs-hero-lamp,
+#rk-vs.rkh3-2d .vs-hero-lit,
+#rk-vs.rkh3-2d .vs-hero-beam,
+#rk-vs.rkh3-2d .vs-scarf,
+#rk-vs.rkh3-2d .vs-ground,
+#rk-vs.rkh3-2d .rk-face-fx,
+#rk-vs.rkh3-2d .rkl-arms,
+#rk-vs.rkh3-2d img.rkl-img { display: none !important; visibility: hidden !important; }
+
+/* ①-b 사장님 실기기 제보 19:01 — 2D 그림이 숨겨지면 #vs-face 가 3px 로 쪼그라들어
+   레키(3D 클립·그림)가 통째로 안 보이던 문제 → 무대는 항상 방 폭·높이를 꽉 채운다 */
+#rk-vs.rkh3-clip .vs-face, #rk-vs.rkh3-2d .vs-face,
+#rk-vs.rk3d .vs-face { width: 100% !important; height: 100% !important; min-width: 100% !important; }
+#rk-vs.rkh3-clip .vs-hero-in, #rk-vs.rkh3-2d .vs-hero-in { width: 100% !important; height: 100% !important; }
+#rk-vs.rkh3-2d .vs-hero-img { max-height: 100% !important; object-fit: contain !important; object-position: 50% 100% !important; }
+
 /* ② 경광등이 위에서 잘리지 않게 — 무대 테두리로 자르지 않고, 위쪽 페이드도 걷는다 */
 #rk-vs .vs-hero,
 #rk-vs .vs-hero-in,
@@ -208,6 +239,8 @@ body #rkla-live.is-zoom .rkla-live-stage { margin-top: 2px; }
   z-index: 630; display: none; align-items: flex-end; gap: 8px; pointer-events: none;
 }
 #rkh3-pf.on { display: flex; }
+/* 대화방 자동 노출은 끈다 — 대화창·입력창을 덮던 문제(사장님 캡처 19:01). 필요할 때 RK_HOME3.pf() 로 연다 */
+#rkh3-pf.manual { z-index: 640; }
 #rkh3-pf .pf-card {
   pointer-events: auto; width: 74px; padding: 6px 4px 5px; border-radius: 14px;
   border: 1.5px solid #bae6fd; background: linear-gradient(180deg, #ffffff, #eff6ff);

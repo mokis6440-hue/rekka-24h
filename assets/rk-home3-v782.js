@@ -95,15 +95,35 @@
     if (!pane) return false;
     if (!paneReady || pane.getAttribute('data-rkh3') !== V) {
       pane.setAttribute('data-rkh3', V);
-      /* 칸 본문 톡 = 곧바로 1:1 대화 (확대 단추는 그대로) */
+      /* 칸 본문 톡 = 곧바로 1:1 대화 (확대 단추는 그대로)
+         · 폰에서는 touchstart/touchend 뒤 click 이 씹히는 경우가 있어 세 길 모두 받는다(중복은 openTalk 가 막는다) */
+      var down = null;
+      pane.addEventListener('touchstart', function (ev) {
+        var t = ev.touches && ev.touches[0];
+        down = t ? { x: t.clientX, y: t.clientY, t: Date.now() } : null;
+      }, { passive: true, capture: true });
+      pane.addEventListener('touchend', function (ev) {
+        var t = (ev.changedTouches && ev.changedTouches[0]) || null;
+        if (down && t) {
+          var dx = Math.abs(t.clientX - down.x), dy = Math.abs(t.clientY - down.y);
+          if (dx + dy > 16) { down = null; return; }          /* 끌기·스크롤이면 대화방을 열지 않는다 */
+        }
+        down = null;
+        var el = ev.target;
+        if (el && el.closest && el.closest('.rkla-live-exp')) return;
+        it(ev);
+      }, { passive: false, capture: true });
       pane.addEventListener('click', function (ev) {
         var t = ev.target;
         if (t && t.closest && t.closest('.rkla-live-exp')) return;
-        ev.preventDefault();
-        ev.stopPropagation();
-        if (ev.stopImmediatePropagation) { try { ev.stopImmediatePropagation(); } catch (e2) {} }
-        openTalk();
+        it(ev);
       }, true);
+      function it(ev) {
+        if (ev && ev.stopPropagation) { try { ev.stopPropagation(); } catch (e7) {} }
+        if (ev && ev.stopImmediatePropagation) { try { ev.stopImmediatePropagation(); } catch (e8) {} }
+        if (ev && ev.preventDefault) { try { ev.preventDefault(); } catch (e9) {} }
+        openTalk();
+      }
       pane.addEventListener('keydown', function (ev) {
         if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openTalk(); }
       });
@@ -132,12 +152,26 @@
     return true;
   }
 
+  function talkOpenNow() { var v = $('rk-vs'); return !!(v && !v.hidden); }
+  var talkAt = 0;
   function openTalk() {
-    try { if (typeof global.rkVsOpen === 'function') { global.rkVsOpen(); return true; } } catch (e) {}
-    try { if (typeof global.rkVsGo === 'function') { global.rkVsGo(); return true; } } catch (e1) {}
-    try { if (global.rklaRunApp) { global.rklaRunApp('talk'); return true; } } catch (e2) {}
-    try { if (global.rklaLive && global.rklaLive.pick) global.rklaLive.pick('talk'); return true; } catch (e3) {}
-    return false;
+    var now = Date.now();
+    if (now - talkAt < 600) return true;                    /* 같은 톡이 두 번 들어와도 한 번만 */
+    talkAt = now;
+    var ok = false;
+    try { if (typeof global.rkVsOpen === 'function') { global.rkVsOpen(); ok = true; } } catch (e) {}
+    if (!ok) { try { if (typeof global.openVoice === 'function') { global.openVoice(); ok = true; } } catch (e1) {} }
+    if (!ok) { try { if (typeof global.rkTalkOpen === 'function') { global.rkTalkOpen(); ok = true; } } catch (e2) {} }
+    if (!ok) { try { if (global.rklaRunApp) ok = !!global.rklaRunApp('talk'); } catch (e3) {} }
+    if (!ok) { try { if (global.rklaLive && global.rklaLive.pick) { global.rklaLive.pick('talk'); ok = true; } } catch (e4) {} }
+    /* 0.5초 뒤에도 방이 안 열렸으면(첫 호출이 씹힌 경우) 한 번 더 */
+    setTimeout(function () {
+      if (talkOpenNow()) return;
+      try { if (typeof global.rkVsOpen === 'function') { global.rkVsOpen(); return; } } catch (e5) {}
+      try { if (typeof global.openVoice === 'function') global.openVoice(); } catch (e6) {}
+    }, 520);
+    if (!ok) toast('레키 대화방을 열지 못했습니다 — 잠시 뒤 다시 눌러 주세요');
+    return ok;
   }
 
   /* ── 1층 ② 기본 2분할 · 원터치 직행 ───────────────────────────────────── */
@@ -172,7 +206,9 @@
     var box = $('rkla-live-panes');
     if (box) {
       var two = st.order.length === 2 && st.order.indexOf('rk3d') >= 0 && !st.full;
+      var was = box.classList.contains('rkh3-two');
       box.classList.toggle('rkh3-two', !!two);
+      if (was !== !!two) layoutFix(260);          /* 분할이 바뀌면 지도·영상을 다시 살린다 */
     }
     return false;
   }
@@ -279,7 +315,7 @@
 
   /* ── 대화방 ① 레키는 한 마리만 · ③ 🌐 는 머리줄로 ─────────────────────── */
   function roomOpen() { var v = $('rk-vs'); return !!(v && !v.hidden); }
-  var CLIP_IDLE = 0;
+  var CLIP_IDLE = 0, STG_LAST = '';
 
   function roomSync() {
     var vs = $('rk-vs');
@@ -306,6 +342,15 @@
         var hist = $('vs-hist-btn');
         try { if (hist && hist.parentNode === head) head.insertBefore(btn, hist); else head.appendChild(btn); } catch (e1) {}
       }
+      /* 사장님 캡처 19:01 — 지구본(SVG) + 이모지 🌐 가 겹쳐 두 개로 보이던 것 → 글자만 ENG */
+      try {
+        var lx = q('.rkpb-lcur', btn);
+        if (lx) {
+          var t = (lx.textContent || '').replace(/🌐/g, '').replace(/\s+/g, ' ').trim();
+          if (!t) t = 'ENG';
+          if (lx.textContent !== t) lx.textContent = t;
+        }
+      } catch (e2) {}
     }
     /* ① 3D 클립은 한 편만 · 2D 그림은 클립이 살아 있는 동안 완전히 숨긴다 */
     var face = $('vs-face') || vs;
@@ -318,23 +363,50 @@
       if (c.classList.contains('vs-dp')) { win = c; break; }
       if (!win) win = c;
     }
-    /* 실제로 그려지는 한 편 — 켜져 있고 «흘러가는» 클립(준비 중이어도 그 클립을 따라간다) */
+    /* 실제로 «그려지는» 한 편만 인정 — 흘러가고 있으면서 첫 그림이 준비된(readyState≥2) 클립.
+       멈췄거나 아직 아무것도 못 그리는 클립만 있으면 2D 레키로 내려간다(빈 화면 0).
+       사장님 실기기 제보 19:01 — 음성모드에서 레키가 아예 안 보이던 것 */
     var drawn = null;
-    if (win) { try { if (!win.paused) drawn = win; } catch (e2) {} }
-    if (!drawn) {
+    var playing = null;
+    if (win && !win.paused) playing = win;
+    if (!playing) {
       for (var j = 0; j < clips.length; j++) {
         var d = clips[j];
         if (!(d.classList.contains('on') || d.classList.contains('is-on'))) continue;
-        try { if (!d.paused) { drawn = d; break; } } catch (e3) {}
+        if (!d.paused) { playing = d; break; }
       }
     }
-    /* 바로 2D 로 돌아가지 않고 두 번(약 1.8초) 클립이 없을 때만 — 전환 순간의 깜박임·겹침 0 */
+    try { if (playing && playing.readyState >= 2) drawn = playing; } catch (e2) {}
     if (drawn) CLIP_IDLE = 0;
     else CLIP_IDLE = (CLIP_IDLE || 0) + 1;
-    var live = drawn || (CLIP_IDLE < 2 && vs.classList.contains('rkh3-clip') ? win : null);
+    /* 흘러가는데 첫 그림이 아직이면 0.9초만 기다려 준다(그 사이엔 2D 레키가 바닥을 지킨다) */
+    var live = drawn || (playing && CLIP_IDLE < 2 && vs.classList.contains('rkh3-clip') ? playing : null);
+    /* 2D 레키 그림 — 클립이 확실히 그려질 때만 숨기고, 그 밖에는 «한 마리»로 남긴다.
+       (옛 규칙들이 더 세게 숨겨도 이기도록 인라인 !important 로 직접 켜고 끈다) */
+    var baseImg = $('vs-hero-img') || q('#rk-vs .vs-hero-img');
+    function baseShow(on) {
+      if (!baseImg || !baseImg.style) return;
+      try {
+        if (on) {
+          /* 무대를 꽉 채우게 직접 박아 둔다 — 다른 규칙(마스크·폭·z-index)에 밀려 안 보이던 것 방지 */
+          baseImg.style.setProperty('position', 'absolute', 'important');
+          baseImg.style.setProperty('inset', '0', 'important');
+          baseImg.style.setProperty('width', '100%', 'important');
+          baseImg.style.setProperty('height', '100%', 'important');
+          baseImg.style.setProperty('max-height', '100%', 'important');
+          baseImg.style.setProperty('object-fit', 'contain', 'important');
+          baseImg.style.setProperty('object-position', '50% 100%', 'important');
+          baseImg.style.setProperty('z-index', '2', 'important');
+          baseImg.style.setProperty('display', 'block', 'important');
+          baseImg.style.setProperty('visibility', 'visible', 'important');
+          baseImg.style.setProperty('opacity', '1', 'important');
+        } else { baseImg.style.setProperty('display', 'none', 'important'); }
+      } catch (eb) {}
+    }
     if (live) {
       vs.classList.add('rkh3-clip');
       vs.classList.remove('rkh3-2d');
+      baseShow(false);
       for (var k = 0; k < clips.length; k++) {
         var v = clips[k];
         if (v === live) {
@@ -349,7 +421,9 @@
     } else {
       vs.classList.add('rkh3-2d');
       vs.classList.remove('rkh3-clip');
+      baseShow(true);
       qa('.rkh3-win', vs).forEach(function (n) { n.classList.remove('rkh3-win'); });
+      for (var kk = 0; kk < clips.length; kk++) { try { clips[kk].classList.add('rkh3-lose'); } catch (e5) {} }
     }
     /* 경광등이 위에서 잘리던 것 — 무대 위쪽 여백 */
     if (face && face.style && !face.style.paddingTop) { try { face.style.paddingTop = '4px'; } catch (e5) {} }
@@ -405,9 +479,12 @@
       }
     }, true);
   }
+  var PF_MANUAL = 0;
   function pfSync() {
     var d = $('rkh3-pf');
-    if (!roomOpen()) { if (d) d.classList.remove('on'); return; }
+    /* 대화방에 들어왔다고 1·2·3 카드를 자동으로 띄우지 않는다 — 대화창·입력창을 덮어
+       화면이 비어 보이던 문제(사장님 캡처 19:01). RK_HOME3.pf() 로만 펼친다. */
+    if (!PF_MANUAL) { if (d) d.classList.remove('on'); return; }
     buildPf();
     d = $('rkh3-pf');
     if (!d) return;
@@ -424,6 +501,36 @@
       d.classList.add('fold');
       var mid = q('.pf-mid', d); if (mid) mid.innerHTML = SVG.swing;
     }
+  }
+
+  /* ── 모니터 판이 바뀌면 «내 위치» 지도·영상을 다시 살린다 ─────────────────
+     사장님 실기기 캡처(19:08~19:10) — 탭 전환·2분할 리사이즈 직후 내 위치 칸이 하얗게 비고,
+     멀티 모니터 홍보영상이 검게 멈추던 것 */
+  var FIXT = 0;
+  function mapFix() {
+    try { if (global.RK_PUB && global.RK_PUB.nowMapFix) global.RK_PUB.nowMapFix(); } catch (e) {}
+    try { global.dispatchEvent(new Event('resize')); } catch (e1) {}
+  }
+  function videoFix() {
+    /* 모니터·대문 TV 영상이 «멈춘 채» 남아 있으면 조용히 다시 튼다(사용자가 일시정지한 것은 건드리지 않음) */
+    var vids = qa('#rkla-live-panes video, #rk-tv611 video, #rk-gate .gt-rk-box video');
+    for (var i = 0; i < vids.length; i++) {
+      var v = vids[i];
+      try {
+        if (v.hidden || v.style.display === 'none') continue;
+        var p = v.closest ? v.closest('.rkla-live-pane, #rk-tv611, .gt-rk-box') : null;
+        if (p && p.hidden) continue;
+        if (v.readyState >= 2 && v.paused && !v.ended && !v.dataset.userPaused) {
+          v.muted = v.muted || false;
+          var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+        }
+      } catch (e2) {}
+    }
+  }
+  function layoutFix(delay) {
+    setTimeout(function () { mapFix(); }, delay == null ? 240 : delay);
+    setTimeout(function () { mapFix(); }, 900);
+    setTimeout(function () { videoFix(); }, 600);
   }
 
   /* ══ 모니터 4분할 — CCTV · 전국관제 · 주변 카메라 · 레키 ═══════════════
@@ -613,6 +720,7 @@
       buildQuad();
       QD.on = 1;
       box.classList.add('rkh3-quad');
+      layoutFix(280);
       cctvStart();
       pubPaint();
       camMapPaint();
@@ -730,6 +838,17 @@
       try { paintBottom(); } catch (e4) {}
       try { roomSync(); } catch (e5) {}
       try { pfSync(); } catch (e6) {}
+    /* 고무줄로 모니터 크기가 바뀌면(전체화면·접기 포함) 지도 판을 다시 잡는다 */
+    try {
+      var stg = $('rkla-live-stage');
+      if (stg) {
+        var hh = Math.round(stg.getBoundingClientRect().height) + 'x' + Math.round(stg.getBoundingClientRect().width);
+        if (STG_LAST && STG_LAST !== hh) layoutFix(200);
+        STG_LAST = hh;
+      }
+    } catch (e7) {}
+    /* 3초에 한 번 — 멈춘 영상 조용히 되살리기 */
+    try { if (Date.now() - FIXT > 3000) { FIXT = Date.now(); videoFix(); } } catch (e8) {}
     } finally { ticking = 0; }
   }
   /* 화면이 새로 그려지면 300ms 모아서 한 번만 */
@@ -756,7 +875,16 @@
     talk: openTalk,
     sync: tick,
     room: function () { try { return { open: roomOpen(), one: q('#rk-vs').className, win: (q('#rk-vs .rkh3-win') || {}).id || '', clips: qa('#rk-vs video.vs-hero-3d').length }; } catch (e) { return null; } },
-    pf: function (spread) { var d = $('rkh3-pf'); if (!d) return false; PF.spread = !!spread; d.classList.toggle('fold', !PF.spread); return true; },
+    pf: function (spread) {
+      buildPf();
+      PF_MANUAL = 1;
+      var d = $('rkh3-pf'); if (!d) return false;
+      if (spread === false) { PF_MANUAL = 0; d.classList.remove('on'); return true; }
+      PF.spread = !!spread;
+      d.classList.toggle('fold', !PF.spread);
+      d.classList.add('on', 'manual');
+      return true;
+    },
     quad: quadSet,
     urgent: function (o) { return urgentShow(o); },
     urgentClose: urgentHide

@@ -2412,6 +2412,9 @@
   window.RK_PUB = {
     open: openBoard,
     close: closeBoard,
+    /* v782 — 바깥(첫 화면 2분할·4분할)에서 «내 위치» 지도가 빈 화면이 되지 않게 판 크기를 다시 잡을 수 있게 내준다 */
+    nowMap: function () { return NM.map; },
+    nowMapFix: function () { try { if (NM.map) NM.map.invalidateSize({ pan: false }); } catch (e) {} return !!NM.map; },
     lang: function () { return LANG; },
     setLang: function (c) { setLang(c, true); },
     state: function () {
