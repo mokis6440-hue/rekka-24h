@@ -12,6 +12,7 @@
 
   var MW = 1024;
   var S = { sur: [], wide: null, boosted: 0 };
+  var NAVS = [];          /* 뒤로가기 역순용 표면 목록 (맨 위에서 미리 만든다) */
 
   function $(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
   function qa(s, r) { try { return [].slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
@@ -448,7 +449,6 @@
      사장님 지시 2026-12-18 「뒤로가기 하면 역순배열 / 순서 1.2.3 · 역순 2.1」
      페이지를 한 칸 넘길 때마다 히스토리에 표시를 하나 쌓아 두고, 뒤로가기가 오면
      앱을 닫거나 1로 건너뛰지 않고 «한 칸씩» 되돌린다. */
-  var NAVS = [];
   function nav(reg) {
     if (!reg || !reg.key || typeof reg.idx !== 'function' || typeof reg.goTo !== 'function') return;
     reg.last = -1; reg.depth = 0;
