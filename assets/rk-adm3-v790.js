@@ -220,6 +220,14 @@
     if (typeof window.admTab === 'function' && !window.admTab.__rk3) {
       var oa = window.admTab;
       var wa = function () {
+        /* v790 — 관리자 키가 없는데 창이 닫혀 있으면 «토스트만» 띄우지 말고
+           레키 잠금 경고 + 비밀번호 입력창을 바로 열어 준다 */
+        var has = false;
+        try { has = !!(window.admKey && window.admKey()); } catch (eK) { has = false; }
+        if (!has && !S.suppress) {
+          var sh = $('admin-sheet');
+          if (!sh || sh.hidden) { try { if (window.openAdminSheet) window.openAdminSheet(); } catch (eK2) {} return false; }
+        }
         try {
           var g = keyOfTab(arguments[0] || 'tip');
           var wrap = $('rk3adm');

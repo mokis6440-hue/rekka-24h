@@ -251,6 +251,8 @@
     /* 1페이지에 딴 것이 끼어들면 2-2 로 */
     qa(':scope > *', p1).forEach(function (el) {
       if (!el || el.nodeType !== 1) return;
+      /* v790 — 폰에서 꺼내 온 카드의 «작업대» 는 1페이지 그대로 둔다(2-2 로 밀면 안 된다) */
+      if (el.classList.contains('rk3-dock') || el.id === 'rk3-dock-cctv') return;
       if (el.id === 'cctv-player' || el.id === 'cctv-mapbox' || el.classList.contains('cctv-search') || el.id === 'cctv-vhint') return;
       if (player && el.contains(player)) return;
       moved += into(p3, el);
