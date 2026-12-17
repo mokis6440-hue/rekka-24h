@@ -255,7 +255,7 @@
         + '<video id="rkla-live-v" class="rkla-live-v" src="' + PROMO + '" poster="assets/opt/rekka-promo-poster-v1-720.webp"'
         + ' muted loop autoplay playsinline preload="metadata" aria-label="렉카연대 홍보영상"></video>'
         + '<div class="rkla-live-frame" id="rkla-live-frame" hidden></div>'
-        + '<span class="rkla-live-live"><i></i>LIVE</span>'
+        + '<span class="rkla-live-live" id="rkla-live-badge" hidden><i></i>LIVE</span>'
         + '<span class="rkla-live-name" id="rkla-live-name">홍보영상</span>'
         + '<button type="button" class="rkla-live-exp" data-rkl="fill" data-pane-k="tv" aria-label="TV 화면 가득 채우기">' + SVG.big + '</button>'
         + '<span class="rkla-live-vig"></span>'
@@ -432,6 +432,8 @@
   function setChannel(k) {
     S.ch = k;
     var v = $('#rkla-live-v'), fr = $('#rkla-live-frame');
+    var badge = $('#rkla-live-badge');
+    if (badge) badge.hidden = !LIVE[k];          /* 홍보·광고 영상에는 LIVE 배지를 달지 않는다 */
     if (!v || !fr) return;
     if (LIVE[k]) {
       var c = LIVE[k];
