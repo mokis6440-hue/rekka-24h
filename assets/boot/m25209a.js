@@ -322,7 +322,9 @@ function rkTopClose(ev) {
     for (var i = 0; i < kids.length; i++) {
       if (!(kids[i].classList && kids[i].classList.contains('hello'))) log.removeChild(kids[i]);
     }
-    restoreHelloBubble(log);      /* chatting | typing | details-off 제거 + 인사 카드 다시 돌리기 */
+    /* v785 — 이 이름의 함수가 어디에도 없어 ReferenceError 가 났다(대화 지우기 뒤 처리가 통째로 멈춤).
+       없으면 그 줄만 건너뛴다 */
+    try { if (typeof restoreHelloBubble === 'function') restoreHelloBubble(log); } catch (eRH0) {}
     log.scrollTop = 0;
   }
   try { rkCcPaint(); } catch (e) {}
@@ -1238,7 +1240,7 @@ function rkHomeReset() {
       for (var i0 = 0; i0 < kids0.length; i0++) {
         if (!(kids0[i0].classList && kids0[i0].classList.contains('hello'))) log0.removeChild(kids0[i0]);
       }
-      restoreHelloBubble(log0);
+      try { if (typeof restoreHelloBubble === 'function') restoreHelloBubble(log0); } catch (eRH1) {}
       log0.scrollTop = 0;
     }
   } catch (e12) {}
@@ -1775,7 +1777,7 @@ function deleteBub(btn) {
     try { refreshLastBotActions(); } catch (e) {}
   try { if (typeof rkMoveTsBottom === 'function') rkMoveTsBottom(d); } catch (eTsD) {}
     /* 대화 말풍선을 다 지우면 처음 화면으로 — 숨겨 둔 인사말 카드는 그대로 다시 보인다 */
-    if (!log.querySelector('.bub:not(.ai.hello)')) restoreHelloBubble(log);
+    if (!log.querySelector('.bub:not(.ai.hello)')) { try { if (typeof restoreHelloBubble === 'function') restoreHelloBubble(log); } catch (eRH2) {} }
     else if (!log.querySelector('.bub.ai.hello')) helloStop();
   }, 190);
 }
