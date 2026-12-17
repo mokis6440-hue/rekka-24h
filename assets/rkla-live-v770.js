@@ -765,6 +765,8 @@
       if (!DR) return;
       DR.armed = 1;                       /* 길게 눌러 들었다 — 손을 움직이면 끌기 시작 */
       try { DR.el.classList.add('rkla-live-lift'); } catch (e) {}
+      /* 바탕의 «길게 눌러 편집» 타이머(450ms)가 같이 걸리지 않게 먼저 접어 둔다 */
+      try { var hm = document.getElementById('rkla'); if (hm) hm.dispatchEvent(new Event('scroll')); } catch (e2) {}
     }, 340);
   }, true);
   document.addEventListener('pointermove', function (ev) {
