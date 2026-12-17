@@ -1,0 +1,264 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v773 (사장님 지시 2026-12-17 13:34 캡처 · 13:4x 추가 지시)
+     ① 01 고속도로 CCTV — 1창 / 2창 — 영상 위 [● LIVE] 배지·지점 이름·[‹ 좌우 스와이프 ›]·[✕]가
+        서로 1px도 겹치지 않게 한 줄 flex 로 다시 배치한다.
+        (이름은 배지 바로 오른쪽에서 시작 · 넘치면 … 로 줄어들고 · 오른쪽 배지 자리는 늘 비워 둔다)
+     ② 새 보기 [상황실 4+1] — 위 큰 메인 모니터 1 + 아래 4창 2×2.
+        아래 칸을 톡 누르거나 위 메인 창으로 끌어 올리면 그 CCTV가 메인으로 올라오고
+        메인 창이 한 단계 커진다(부드럽게 펴짐 + 하늘색 테두리).
+   기존 화면·기능은 건드리지 않고 이 파일만 덧입힌다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 영상 위 머리줄 — 배지 · 이름 · 스와이프 안내가 겹치지 않는 한 줄 ──────── */
+body .cctv-stage > .cctv-badges {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  column-gap: 6px !important;
+  grid-template-columns: none !important;
+  left: 6px !important;
+  /* 오른쪽은 실제 [‹ 좌우 스와이프 ›]·[✕] 왼쪽 끝에서 6px 앞까지 — JS 가 값을 잰다 */
+  right: var(--rkc-hd-r, 120px) !important;
+  height: 18px !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+body .cctv-stage > .cctv-badges > .cctv-live {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  flex: 0 0 auto !important;
+  grid-column: auto !important;
+  grid-row: auto !important;
+  margin: 0 !important;
+  justify-self: auto !important;
+  align-self: center !important;
+}
+body .cctv-stage > .cctv-badges > b {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  right: auto !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  grid-column: auto !important;
+  grid-row: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block !important;
+  text-align: left !important;
+  justify-self: auto !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+/* 전체화면 — 왼쪽 [뒤로가기]·오른쪽 탭 단추 자리를 비워 두고 같은 한 줄 규칙 유지 */
+body .cctv-player.rk-fs .cctv-stage > .cctv-badges {
+  left: 92px !important;
+  right: var(--rkc-hd-r, 184px) !important;
+}
+body .cctv-player.rk-fs #cctv-slot1 .cctv-badges > b { display: none !important; }
+/* 2번 창은 rkv682 의 right:44px(ID 선택자)보다 세게 — 이름 칸은 늘 스와이프·✕ 왼쪽에서 끝난다 */
+body #cctv-sheet .cctv-stage > .cctv-badges,
+body #cctv-sheet #cctv-slot2 .cctv-badges {
+  right: var(--rkc-hd-r, 120px) !important;
+}
+
+/* ── ② [상황실 4+1] 단추 (2창 동시 보기 · 1창만 보기 옆) ────────────────────── */
+body #cctv-duotoggle #cctv-room-on { display: inline-flex; align-items: center; gap: 4px; }
+body #cctv-duotoggle #cctv-room-on.on {
+  border-color: #0369a1 !important;
+  color: #fff !important;
+  background-image: linear-gradient(135deg, #38bdf8, #0369a1) !important;
+  box-shadow: 0 3px 12px rgba(3, 105, 161, .34) !important;
+}
+body #cctv-duotoggle #cctv-room-on .rkc-rb-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: currentColor; opacity: .85;
+}
+
+/* ── ③ 상황실 4+1 — 위 메인 1 + 아래 4창 2×2 ───────────────────────────────── */
+body #cctv-player.room #cctv-slot2 { display: none !important; }
+body #cctv-player.room:not(.rk-fs) #cctv-slot1 .cctv-stage {
+  aspect-ratio: auto !important;
+  height: 52vw !important;
+  max-height: 240px !important;
+  min-height: 150px !important;
+  transition: height .34s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease !important;
+}
+/* 메인 창으로 올라온 뒤 — 한 단계 큼직하게 펴진다 */
+body #cctv-player.room:not(.rk-fs).rkc-big #cctv-slot1 .cctv-stage {
+  height: 66vw !important;
+  max-height: 320px !important;
+}
+body #cctv-player.room.rkc-glow #cctv-slot1 .cctv-stage {
+  box-shadow: 0 0 0 2.5px #38bdf8, 0 0 24px rgba(56, 189, 248, .6) !important;
+}
+/* 끌어다 놓는 동안 메인 창이 받을 자리를 밝힌다 */
+body #cctv-player.room #cctv-slot1 .cctv-stage.rkc-drop-on {
+  outline: 2px dashed rgba(125, 211, 252, .85);
+  outline-offset: -4px;
+}
+body #cctv-player.room #cctv-slot1 .cctv-stage.rkc-drop-hot {
+  outline: 3px solid #38bdf8;
+  outline-offset: -5px;
+  box-shadow: 0 0 0 2px #38bdf8, 0 0 26px rgba(56, 189, 248, .7) !important;
+}
+
+body #cctv-room {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 6px 0 0;
+}
+body #cctv-room[hidden] { display: none !important; }
+body .cctv-player.rk-fs #cctv-room { display: none !important; }
+/* 「지난 녹화 영상 검색하기」 탭에서는 영상 판(2창)과 같이 아래 4창도 접는다 */
+body #cctv-player.tab-arch #cctv-room,
+body #cctv-player.tab-arch #cctv-room-tip { display: none !important; }
+
+body #cctv-room .rkc-rt {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0b1220;
+  border: 1px solid rgba(125, 211, 252, .42);
+  box-shadow: 0 2px 10px rgba(2, 8, 20, .35);
+  touch-action: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform;
+  transition: transform .12s ease, box-shadow .2s ease, border-color .2s ease;
+}
+body #cctv-room .rkc-rt:active { border-color: #38bdf8; }
+body #cctv-room .rkc-rt.rkc-drag {
+  z-index: 40;
+  box-shadow: 0 12px 28px rgba(2, 8, 20, .6), 0 0 0 2px #38bdf8;
+  border-color: #38bdf8;
+  transition: none;
+}
+body #cctv-room .rkc-rt-v {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #0b1220;
+  pointer-events: none;
+}
+/* 칸 머리줄 — [LIVE] 와 도로명·지점명이 겹치지 않는 한 줄 */
+body #cctv-room .rkc-rt-hd {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 4px;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  overflow: hidden;
+}
+body #cctv-room .rkc-rt-live {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 13px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 7.5px;
+  font-weight: 900;
+  letter-spacing: .3px;
+  line-height: 1;
+  font-style: normal;
+}
+body #cctv-room .rkc-rt-live i {
+  width: 3.5px; height: 3.5px; border-radius: 50%; background: #fff;
+  animation: rkCctvBlink 1.4s ease infinite;
+}
+body #cctv-room .rkc-rt-nm {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: block;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: -.3px;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+body #cctv-room .rkc-rt-road {
+  flex: 0 0 auto;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  color: #dbeafe;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .85);
+  opacity: .95;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body #cctv-room .rkc-rt-road::after { content: '·'; margin-left: 3px; opacity: .8; }
+body #cctv-room .rkc-rt-road[hidden] { display: none !important; }
+body #cctv-room .rkc-rt-st {
+  position: absolute;
+  left: 4px; right: 4px; bottom: 4px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  color: #e2e8f0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
+  pointer-events: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body #cctv-room .rkc-rt-st[hidden] { display: none !important; }
+body #cctv-room .rkc-rt-num {
+  position: absolute;
+  right: 4px; bottom: 4px;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: rgba(2, 20, 36, .62);
+  border: 1px solid rgba(255, 255, 255, .4);
+  color: #fff;
+  font-size: 8px;
+  font-weight: 900;
+  line-height: 11px;
+  text-align: center;
+  pointer-events: none;
+}
+/* 안내 한 줄 */
+body #cctv-room-tip {
+  margin: 5px 0 0;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: -.1px;
+  word-spacing: 1.2px;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-height: 1.45;
+  color: #0369a1;
+  text-align: center;
+}
+body #cctv-room-tip[hidden] { display: none !important; }
+body #cctv-room-tip b { color: #075985; }
+@media (prefers-reduced-motion: reduce) {
+  body #cctv-player.room #cctv-slot1 .cctv-stage { transition: none !important; }
+}
