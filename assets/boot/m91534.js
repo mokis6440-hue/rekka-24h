@@ -529,6 +529,9 @@
 
   /* 자동 정산 — 회원 지급액과 청구액을 한 번에 낸다 (근거 줄까지 함께) */
   function invCalc(e) {
+    /* v787 — 이원화 단가 엔진(업체 계약단가 · 국토부 표준요금)이 있으면 그 계산을 쓴다.
+       4984 관리자 [계약단가]에서 고른 업체와 레키가 채운 값이 같은 계산기로 돌아간다. */
+    try { if (window.rkRateCalcEntry) { var _v787c = window.rkRateCalcEntry(e || {}); if (_v787c) return _v787c; } } catch (e787) {}
     var R = loadRates();
     e = e || {};
     var work = e.work || '견인';
@@ -1116,6 +1119,8 @@
     if (INV.sub === 'list') list.innerHTML = listHtml();
     else if (INV.sub === 'rate') list.innerHTML = ratesHtml();
     else { list.innerHTML = formHtml(); adiCalcShow(); }
+    /* v787 — [계약단가] 화면 맨 위에 업체별 단가표(업체 선택·등록·수정)를 얹는다 */
+    try { if (window.rkRateMount) window.rkRateMount(list); } catch (e787m) {}
   };
 
   /* ══ 사진 · 자르기 · 레키 분석 ══ */
@@ -2609,6 +2614,16 @@
   /* 바깥에서 쓰는 손잡이 */
   window.rkInv = {
     rates: loadRates, entries: loadEntries, calc: invCalc,
+    /* v787 — 레키가 계산한 값을 작성 화면에 그대로 넣는다 */
+    all: allEntries,
+    fill: function (d) {
+      INV.draft = d || blankDraft();
+      INV.sub = 'new'; INV.editId = ''; INV.calc = null;
+      try {
+        if (typeof admState !== 'undefined' && admState.tab === 'inv') { admInvRender($('adm-list')); }
+      } catch (e0) {}
+      return true;
+    },
     save: function (e) { var a = loadEntries(); var id = (e && e.id) || newId(); var hit = -1; for (var i = 0; i < a.length; i++) if (a[i].id === id) { hit = i; break; } if (hit >= 0) a[hit] = e; else a.unshift(e); persist(); return id; },
     clear: function () { ENTRIES = []; persist(); }
   };

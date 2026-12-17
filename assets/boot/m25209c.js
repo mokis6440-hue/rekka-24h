@@ -77,7 +77,30 @@ function rkBizSummaryForAi() {
           + (e.payout ? (' 회원지급 ' + Number(e.payout).toLocaleString('ko-KR') + '원') : '');
       }).join(' / ');
     }
-    return t.replace(/\s+/g, ' ').trim().slice(0, 700);
+    /* v787 — 업체별 계약단가 · 교정 사전 · 생활 규칙도 레키가 알고 답한다 */
+    try {
+      if (window.rkRate) {
+        t += ' [업체별 단가표] ' + window.rkRate.list() + '. ';
+        var ac = window.rkRate.active();
+        if (ac) {
+          if (ac.kind === 'standard') t += '지금 기준 ' + ac.name + ' — 국토교통부 표준요금 그대로. ';
+          else {
+            var s5 = (ac.sec && ac.sec['5']) || {};
+            t += '지금 기준 ' + ac.name + ' — 5구간 기본 ' + (s5.base || 0) + '원·km당 ' + (s5.km || 0)
+              + '원, 출동 10km 초과 ' + (ac.emptyKm || 0) + '원·km, 적재 ' + (ac.loadTon || 0) + '원/톤, 할증 상한 '
+              + (ac.surMax || 0) + '%(긴출 예외), 공급가 ' + (ac.supplyOff || 0) + '% 공제 후 만 원 반올림. ';
+          }
+        }
+        var ct = window.rkRate.corr() || [], cs = [], rs = [], i2;
+        for (i2 = 0; i2 < ct.length; i2++) {
+          if (ct[i2].kind === 'custom_rules') { if (rs.length < 6) rs.push('[' + (ct[i2].domain || 'any') + '] ' + ct[i2].from + '→' + ct[i2].to); }
+          else if (cs.length < 10) cs.push('"' + ct[i2].from + '"→"' + ct[i2].to + '"');
+        }
+        if (cs.length) t += '사장님이 바로잡은 말(' + cs.join(', ') + ')은 고쳐서 알아듣기. ';
+        if (rs.length) t += '사장님 규칙: ' + rs.join(' / ') + '. ';
+      }
+    } catch (e787r) {}
+    return t.replace(/\s+/g, ' ').trim().slice(0, 1400);
   } catch (e0) { return ''; }
 }
 var rkRtPrefetch = { tok: '', at: 0, promise: null };

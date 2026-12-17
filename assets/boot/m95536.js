@@ -3003,6 +3003,8 @@
   window.rkSearchTerm = rkSearchTerm;
 
   window.rkTvVoiceCmd = function (raw) {    if (!isOpen()) return false;
+    /* v787 — 사장님이 바로잡아 둔 말("백희야"→"레키야")을 먼저 고쳐서 알아듣는다 */
+    try { if (window.rkRateFix) raw = window.rkRateFix(raw); } catch (eFix787) {}
     try { if (window.rkSmartCmd && window.rkSmartCmd(raw, 'tv')) return true; } catch (eSmart0) {}
     var s = norm(raw);
     if (!s || s.length > 60) return false;
