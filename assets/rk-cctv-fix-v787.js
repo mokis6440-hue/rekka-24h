@@ -1,0 +1,88 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v787 — CCTV 화면 실기기 캡처(2026-12-18 05:27) 수정
+   ① 지도 위 «탐색 반경 15km» 이름표가 «내 위치 탐색 반경 15km · 카메라 20곳» 과 겹침
+      → 이름표(.cctv-ringlab)는 숨기고 안내 줄 하나만 남긴다
+   ② 위 1번 창만 검은 화면 + «다시 연결 중…» + 회색 캐스트 아이콘 (아래 4분할은 정상)
+      → 메인 창 영상에 ①포스터(썸네일) ②자동 재생 재시도 ③여러 번 실패하면 썸네일로 대체
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  if (window.__rkCctvFix787) return;
+  window.__rkCctvFix787 = 1;
+
+  function $(id) { try { return document.getElementById(id); } catch (e) { return null; } }
+  function toast(t) { try { if (window.setToast) window.setToast(t); } catch (e) {} }
+
+  /* ① 중복 이름표 제거 — 안내 줄(내 위치 탐색 반경 … 카메라 N곳) 하나만 남긴다 */
+  function addCss() {
+    if ($('rk-cctv787-css')) return;
+    var st = document.createElement('style');
+    st.id = 'rk-cctv787-css';
+    st.textContent = '.cctv-ringlab{display:none!important;}\n'
+      + '.cctv-pane1-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;'
+      + 'background:#04101f;color:#e2f3ff;font-size:11.5px;font-weight:800;text-align:center;padding:10px;line-height:1.5;z-index:2;}\n'
+      + '.cctv-pane1-fallback img{width:100%;height:100%;object-fit:cover;opacity:.55;}\n'
+      + '.cctv-pane1-fallback span{position:absolute;left:8px;bottom:8px;right:8px;background:rgba(3,12,26,.86);'
+      + 'border:1px solid rgba(148,214,255,.5);border-radius:10px;padding:6px 8px;}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  /* ② 메인 창 영상 — 포스터·재생 재시도·썸네일 대체 */
+  var tries = {}, watch = null;
+  function mainVideo() {
+    var p = $('cctv-pane1');
+    if (!p) return null;
+    return p.querySelector('video') || p.querySelector('.cctv-v');
+  }
+  function thumbOf(pane) {
+    if (!pane) return '';
+    var img = pane.querySelector('img');
+    if (img && img.src) return img.src;
+    var top = $('cctv-mv') || pane;
+    var im2 = top.querySelector && top.querySelector('img.rkc-thumb, img');
+    return (im2 && im2.src) || '';
+  }
+  function fallbackToThumb(pane, msg) {
+    if (!pane || pane.querySelector('.cctv-pane1-fallback')) return;
+    var t = thumbOf(pane);
+    var d = document.createElement('div');
+    d.className = 'cctv-pane1-fallback';
+    d.innerHTML = (t ? ('<img src="' + t + '" alt="">') : '')
+      + '<span>' + (msg || '이 창의 실시간 영상이 지금은 어렵습니다 — [다시 찾기]를 누르거나 2-1 목록에서 다른 CCTV를 골라 주세요.') + '</span>';
+    pane.appendChild(d);
+  }
+  function heal() {
+    addCss();
+    var sh = $('cctv-sheet');
+    if (!sh || sh.hidden) { tries = {}; return; }
+    var p = $('cctv-pane1');
+    var v = mainVideo();
+    if (!p || !v) return;
+    /* 포스터가 없으면 채널 썸네일을 깔아 «검은 화면» 대신 장면이 보이게 */
+    if (!v.getAttribute('poster')) {
+      var t = thumbOf(p);
+      if (t) { try { v.setAttribute('poster', t); } catch (e0) {} }
+    }
+    try { v.muted = true; v.playsInline = true; } catch (e1) {}
+    var key = String(v.currentSrc || v.src || '') + '|' + (v.readyState || 0);
+    var st = v.readyState || 0;
+    if (st >= 2) { tries = {}; return; }
+    tries[key] = (tries[key] || 0) + 1;
+    if (tries[key] === 2) {
+      /* 한 번은 조용히 다시 붙여 본다 */
+      try { v.load(); } catch (e2) {}
+      try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e3) {}
+    } else if (tries[key] >= 4) {
+      fallbackToThumb(p, '');
+      try { if (window.rkCctvState) rkCctvState('1번 창 영상이 응답하지 않아 대표 화면으로 보여 드립니다 — [다시 찾기]를 눌러 주세요.'); } catch (e4) {}
+    }
+  }
+  function start() {
+    addCss();
+    if (watch) return;
+    watch = setInterval(heal, 1800);
+    try { document.addEventListener('visibilitychange', function () { tries = {}; }); } catch (e) {}
+  }
+  try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start(); } catch (e) { setTimeout(start, 1200); }
+  window.rkCctv787Heal = heal;
+})();
