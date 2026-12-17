@@ -538,8 +538,11 @@
       try { ev.stopPropagation(); } catch (e1) {}
       try { ev.stopImmediatePropagation(); } catch (e2) {}
       if (S.spot.on) { spotEnd(false); return; }
-      if (tapT) { try { clearTimeout(tapT); } catch (e3) {} tapT = 0; tapToggle(); return; }
-      tapT = setTimeout(function () { tapT = 0; tapToggle(); }, 210);
+      /* 톡 = 바로 전환 · 톡톡(빠른 두 번째 톡)은 한 번으로 친다(진입했다가 곧바로 꺼지지 않게) */
+      var now = Date.now();
+      if (tapT && (now - tapT) < 380) return;
+      tapT = now;
+      tapToggle();
     }, true);
     try {
       window.addEventListener('popstate', function () {
