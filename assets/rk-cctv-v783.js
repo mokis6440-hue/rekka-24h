@@ -540,7 +540,7 @@
       if (S.spot.on) { spotEnd(false); return; }
       /* 톡 = 바로 전환 · 톡톡(빠른 두 번째 톡)은 한 번으로 친다(진입했다가 곧바로 꺼지지 않게) */
       var now = Date.now();
-      if (tapT && (now - tapT) < 380) return;
+      if (tapT && (now - tapT) < 650) return;
       tapT = now;
       tapToggle();
     }, true);
