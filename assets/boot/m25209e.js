@@ -2831,6 +2831,30 @@ function rkQuoteFileRun(kind) {
   say('요금 안내표 이미지를 보냅니다.');
   setTimeout(function () { try { quoteImgShare(); } catch (e) {} }, 260);
 }
+/* ── v775 — 유튜브·네이버·노래방 검색어 다듬기 ─────────────────────────────────
+   사장님 실측(#221, 2026-12-17): "유튜브에서 김범용 겨울비는 내리고 검색" 이라고 했더니
+   검색어가 "에서 김범용 겨울비는 내리고 검색" 으로 남아 엉뚱한 결과가 나왔다.
+   사이트 이름·남은 조사(에서/에서부터/로)·끝말(검색/틀어줘/찾아줘/보여줘…)을 걷어내고
+   곡명·가수 같은 핵심 검색어만 남긴다. */
+function rkWebQ(text) {
+  var s = String(text == null ? '' : text).replace(/[?!.,~"'“”‘’·]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  /* 대표(사이트·노래방) 이름 */
+  s = s.replace(/(유튜브|유투브|youtube)/gi, ' ');
+  s = s.replace(/(네이버|naver|구글|google)/gi, ' ');
+  s = s.replace(/^\s*노래방(에서|에|으로|로)?\s*/, ' ');
+  s = s.replace(/\s노래방(에서|에|으로|로)(?=\s|$)/g, ' ');
+  /* 화면·창·사이트 같은 군더더기 */
+  s = s.replace(/(화면|창|사이트|페이지|앱)(을|를|은|는)?/g, ' ');
+  /* 동작말·부탁말 */
+  s = s.replace(/(검색해\s*줘|검색해|검색|찾아\s*줘|찾아\s*봐|찾아|틀어\s*줘|틀어\s*봐|틀어|들려\s*줘|들려\s*주세요|들려|들어\s*봐\s*라|들어\s*봐|듣고\s*싶어|듣자|불러\s*줘|불러|재생해\s*줘|재생|보여\s*줘|보여|열어\s*줘|열어|켜\s*줘|켜|실행해\s*줘|실행|해\s*줘|해줘|주세요|줘|좀|바로|지금|빨리|한번|한\s*번)(?=\s|$)/g, ' ');
+  /* 앞에 남은 조사("에서 …"·"로 …")와 뒤에 붙은 토씨 */
+  s = s.replace(/^\s*(에서부터|에서|으로부터|으로|로부터|에|로)\s*/, ' ');
+  s = s.replace(/(에서부터|에서|으로부터|으로|로부터|부터)(?=\s|$)/g, ' ');
+  s = s.replace(/([가-힣])(은|는|을|를|도|만)$/g, '$1');
+  return s.replace(/\s+/g, ' ').trim().slice(0, 60);
+}
+
 var RK_OPEN_SITES = [
   {key: /(네이버\s?지도|네이버\s?맵)/, name: '네이버 지도', url: 'https://m.map.naver.com'},
   {key: /(카카오\s?맵|카카오\s?지도|카톡\s?지도)/, name: '카카오맵', url: 'https://map.kakao.com'},
@@ -6488,10 +6512,24 @@ function rkEmergRun(text) {
     return;
   }
 
+  /* v775 — "노래방에서 ○○ 틀어줘"·"레키 노래방 ○○" → 레키 노래방에서 그 곡을 바로 튼다 */
+  try {
+    if (/노래방/.test(low) && /(틀어|들려|부르|불러|재생|듣고|찾아|검색|열어|켜)/.test(low) && !/주변|근처|어디|가까운|좌표/.test(low) && window.rkKaraokeOpen) {
+      var _kkQ = rkWebQ(text);
+      awaiting = '';
+      if (window.rkKaraokeOpen(_kkQ ? { q: _kkQ } : {})) {
+        addBub('ai', _kkQ ? (' 레키 노래방에서 “' + _kkQ + '” 틀어 드릴게요 — 마이크 켜고 부르세요!') : ' 레키 노래방을 열었습니다 — 곡을 말하거나 검색해 주세요.');
+        say(_kkQ ? ('레키 노래방에서 ' + _kkQ + ' 준비할게요.') : '레키 노래방을 열었습니다.');
+        return;
+      }
+    }
+  } catch (eKK) {}
+
   /* v290·v303 — 모든 음성·텍스트 경로 공통: '유튜브 / 유튜브 열어 / 유튜브에서 OO 검색' 즉시 이동 */
   if (/유튜브/.test(low) && (/화면|창|열어|열기|실행|켜|검색|사이트|들어가|틀어|보여/.test(low) || /^유튜브[.!?]?$/.test(low.trim()))) {
     awaiting = '';
-    var ytQ2 = String(text || '').replace(/유튜브(에|에서|를|을)?|화면을?|창을?|사이트를?|페이지를?|앱을?|열어\s*줘?|열기|실행(해\s*줘?)?|켜\s*줘?|들어가\s*줘?|틀어\s*줘?|보여\s*줘?|검색창|검색(해\s*줘?)?|바로|좀|[.!?]/g, ' ').replace(/\s+/g, ' ').trim();
+    /* v775 — 검색어 다듬기: "유튜브 에서 ○○ 검색" → "○○" (조사·끝말 제거) */
+    var ytQ2 = rkWebQ(text);
     var ytUrl2 = ytQ2 ? ('https://m.youtube.com/results?search_query=' + encodeURIComponent(ytQ2)) : 'https://m.youtube.com';
     /* v602e — 유튜브는 앱 밖으로 튕겨 나가지 않고 7번 채널 안에서 연다(마이크 끊김 #89947·#89950) */
     var _ytIn3 = false;
@@ -6519,7 +6557,8 @@ function rkEmergRun(text) {
   /* v289 — 모든 음성·텍스트 경로 공통: '네이버 화면 열어 / 네이버 검색 / 네이버에서 OO 검색' 즉시 이동 */
   if (/네이버/.test(low) && !/지도/.test(low) && (/화면|창|열어|열기|실행|켜|검색|사이트|들어가/.test(low) || /^네이버[.!?]?$/.test(low.trim()))) {
     awaiting = '';
-    var nvQ2 = String(text || '').replace(/네이버(에|에서|를|을)?|화면을?|창을?|사이트를?|페이지를?|열어\s*줘?|열기|실행(해\s*줘?)?|켜\s*줘?|들어가\s*줘?|검색창|검색(해\s*줘?)?|바로|좀|[.!?]/g, ' ').replace(/\s+/g, ' ').trim();
+    /* v775 — 검색어 다듬기: "네이버에서 ○○ 노래 검색" → "○○ 노래" */
+    var nvQ2 = rkWebQ(text);
     var nvUrl2 = nvQ2 ? ('https://search.naver.com/search.naver?query=' + encodeURIComponent(nvQ2)) : 'https://m.naver.com';
     var bNv2 = addBub('ai', nvQ2 ? (' 네이버에서 “' + nvQ2 + '” 검색을 바로 열어요.') : ' 네이버를 바로 열어요.');
     if (bNv2) {
