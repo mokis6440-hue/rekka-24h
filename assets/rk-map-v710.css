@@ -90,6 +90,9 @@
 #rk-tv611 .rmm-stage { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; position: relative; }
 #rk-tv611 .rmm-mappane { position: relative; flex: 1 1 auto; min-height: 0; min-width: 0; background: #0b2a44; overflow: hidden; }
 #rk-tv611 .rmm-map { position: absolute; inset: 0; z-index: 1; background: #0b2a44; }
+/* v788 — 지도 «안» 두 손가락 핀치·끌기는 지도 몫 — 모니터 분할 핀치·페이지 확대와 겹치지 않게 */
+#rk-tv611 .rmm-map, #rk-tv611 .rmm-map .leaflet-container, #rk-tv611 .rmm-map .leaflet-pane,
+#rk-tv611 .rmm-map .leaflet-map-pane, #rk-tv611 .rmm-map .leaflet-tile { touch-action: none; }
 #rk-tv611 .rmm-loc {
   position: absolute; left: 4px; top: 4px; z-index: 620; max-width: calc(100% - 120px);
   padding: 1px 6px; border-radius: 999px; background: rgba(3, 14, 26, .84);

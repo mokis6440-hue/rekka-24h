@@ -205,6 +205,8 @@ function rkNowMapDraw() {
   rkMvBind('rkn-map');
 }
 function rkNowZoom(d) {
+  /* v788 — 단추로 확대·축소한 화면도 사장님이 직접 고른 화면이다 — GPS 갱신이 기본 배율로 돌리지 않게 */
+  try { var _zv = rkMvOf('rkn-map'); _zv.user = true; } catch (eZv) {}
   var z = rkMvZoom('rkn-map', d);
   if (z === -1) { setToast('지도는 ' + (d > 0 ? '최대 ' : '최소 ') + (d > 0 ? RK_Z_MAX : RK_Z_MIN) + '단계까지 됩니다.'); return false; }
   if (!z) { setToast('현위치를 잡는 중입니다. 잠시 뒤 다시 눌러 주세요.'); return false; }
@@ -213,9 +215,10 @@ function rkNowZoom(d) {
 }
 function rkNowRecenter() {
   var v = rkMvOf('rkn-map');
-  v.user = false;
+  v.user = false;   /* v788 — [내위치]를 눌렀을 때만 자동 복귀를 다시 켠다 */
   if (rkn.lat == null) { rkNowGeo(true); setToast('현위치를 잡고 있습니다…'); return false; }
   var z = (v.z || 16) < 16 ? 16 : (v.z || 16);
+  rkn.z = z;
   rkMvGlide('rkn-map', rkn.lat, rkn.lng, z, 320);
   setToast('내 현위치로 지도를 맞췄어요.');
   return true;

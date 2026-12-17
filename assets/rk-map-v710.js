@@ -48,6 +48,37 @@
 
   var C = { built: 0, open: 0, ch: '', mode: '', items: [], ix: -1, seq: 0, geo: null, query: '', busy: 0, timer: 0, placesSeq: 0 };
   var M = { map: null, layers: null, marks: [], me: null, meMarker: null, meCircle: null, tileOk: 0, lstate: 0, lcbs: [], fitKey: '' };
+  /* v788 — 사장님 실기기 제보(2026-12-18 05:45 "내 위치 줌 확대 안 됨, 복귀하려고만 함"):
+     손가락 핀치·+/−·끌기로 사장님이 직접 지도를 옮기면 그 화면을 지킨다.
+     자동 중심 복귀(fitMap · loadMe · 채널 다시 그리기)는 멈추고, [내위치]·[새로고침]·채널을
+     새로 열 때만 내 위치·기본 배율로 돌아간다. */
+  var MU = { user: false, prog: 0, said: 0 };
+  function mapProgView(ll, z) {
+    if (!M.map) return;
+    MU.prog++;
+    try { M.map.setView(ll, z, { animate: false }); } catch (e0) {}
+    finally { MU.prog = 0; }
+  }
+  function mapProgFit(b) {
+    if (!M.map || !window.L) return;
+    MU.prog++;
+    try { M.map.fitBounds(b, { padding: [22, 22], maxZoom: 16, animate: false }); } catch (e0) {}
+    finally { MU.prog = 0; }
+  }
+  function mapUserMark() {
+    if (MU.prog > 0) return;                 /* 앱이 스스로 옮긴 것은 사용자 조작이 아니다 */
+    if (MU.user) return;
+    MU.user = true;
+    if (MU.said) return;
+    MU.said = 1;
+    try { setToast('지도를 직접 옮기면 자동 복귀를 멈춥니다. [내위치]를 누르면 내 위치로 다시 옵니다.'); } catch (e1) {}
+  }
+  function mapBindUser() {
+    if (!M.map || M.map.__v788u) return false;
+    M.map.__v788u = 1;
+    try { M.map.on('dragstart', mapUserMark); M.map.on('zoomstart', mapUserMark); } catch (e0) {}
+    return true;
+  }
   var W = { seq: 0, busy: 0, data: null, aq: null };
   var PEND = { q: '' };
 
@@ -137,7 +168,7 @@
         if (!M.map || !C.open || C.ch === 'wx') return;
         setTimeout(function () {
           if (!M.map) return;
-          try { M.map.invalidateSize(); if (C.mode === 'me') fitMap(); } catch (e0) {}
+          try { M.map.invalidateSize(); if (C.mode === 'me' && !MU.user) fitMap(); } catch (e0) {}
         }, 140);
       }).observe(tv, { attributes: true, attributeFilter: ['class'] });
     } catch (eObs) {}
@@ -180,6 +211,7 @@
       if (C.ch === 'wx') { loadWeather(true); return; }
       if (C.mode === 'sr' && C.query) { doSearch(C.query); return; }
       C.geo = null;
+      MU.user = false; MU.said = 0;   /* v788 — 새로고침은 사장님이 직접 누른 것이라 내 위치로 되돌린다 */
       loadMe(true);
     });
     var chips = $('rmm-chips');
@@ -209,9 +241,14 @@
       ev.preventDefault(); ev.stopPropagation();
       if (!M.map) return;
       var k = b.getAttribute('data-mz');
-      if (k === 'in') M.map.zoomIn();
-      else if (k === 'out') M.map.zoomOut();
-      else if (k === 'me') { if (C.geo) M.map.setView([C.geo.lat, C.geo.lng], 16); }
+      if (k === 'in') { M.map.zoomIn(); }
+      else if (k === 'out') { M.map.zoomOut(); }
+      else if (k === 'me') {
+        /* v788 — [내위치]를 눌렀을 때만 내 위치·기본 배율로 되돌린다 */
+        MU.user = false; MU.said = 0;
+        if (C.geo) mapProgView([C.geo.lat, C.geo.lng], 16);
+        else loadMe(true);
+      }
     });
   }
 
@@ -312,6 +349,7 @@
             zoomSnap: 0.5, zoomDelta: 1, dragging: true, touchZoom: true, scrollWheelZoom: true,
             doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false, inertia: true
           }).setView([C.geo ? C.geo.lat : 36.4, C.geo ? C.geo.lng : 127.8], C.geo ? 15 : 7);
+          mapBindUser();
           var tl = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 });
           tl.on('load', function () { M.tileOk = 1; });
           tl.addTo(M.map);
@@ -395,6 +433,7 @@
   }
   function fitMap() {
     if (!M.map || !window.L) return;
+    if (MU.user) return;   /* v788 — 사장님이 직접 옮긴 화면은 지킨다([내위치]로만 복귀) */
     var pts = [], i;
     if (C.geo && isFinite(C.geo.lat)) pts.push([C.geo.lat, C.geo.lng]);
     for (i = 0; i < C.items.length && i < 12; i++) {
@@ -403,8 +442,8 @@
     }
     if (!pts.length) return;
     try {
-      if (pts.length === 1) { M.map.setView(pts[0], 16); return; }
-      M.map.fitBounds(L.latLngBounds(pts), { padding: [22, 22], maxZoom: 16, animate: false });
+      if (pts.length === 1) { mapProgView(pts[0], 16); return; }
+      mapProgFit(L.latLngBounds(pts));
     } catch (e0) {}
   }
 
@@ -421,9 +460,13 @@
       buildMap(function (ok) {
         if (!ok) return;
         paintMe();
-        M.map.setView([C.geo.lat, C.geo.lng], 15);
+        /* v788 — 사장님이 이미 지도를 옮겼으면 배율·중심을 되돌리지 않는다(핀만 갱신) */
+        if (!MU.user) mapProgView([C.geo.lat, C.geo.lng], 15);
         loadWhere(C.geo, function () { if (C.open && C.ch === 'map') { loadShops(); } });
-        setTimeout(function () { try { M.map.invalidateSize(); } catch (e0) {} M.map.setView([C.geo.lat, C.geo.lng], C.geo && M.map.getZoom() > 17 ? 17 : 15); }, 260);
+        setTimeout(function () {
+          try { if (!M.map) return; M.map.invalidateSize(); } catch (e0) {}
+          if (!MU.user) mapProgView([C.geo.lat, C.geo.lng], (M.map && M.map.getZoom() > 17) ? 17 : 15);
+        }, 260);
       });
     }, !!force);
   }
@@ -545,7 +588,7 @@
       if (seq !== C.seq) return;
       buildMap(function (ok) {
         if (seq !== C.seq) return;
-        if (ok && pos) { C.geo = C.geo || pos; paintMe(); if (M.map) M.map.setView([pos.lat, pos.lng], 14); }
+        if (ok && pos) { C.geo = C.geo || pos; paintMe(); if (M.map) mapProgView([pos.lat, pos.lng], 14); }
         loadWhere(pos || C.geo, function () { if (seq === C.seq) go(pos || C.geo); });
       });
     });
@@ -590,7 +633,7 @@
     }
     var it = C.items[ix];
     if (pan && M.map && it && it.lat != null && it.lng != null) {
-      try { M.map.setView([+it.lat, +it.lng], Math.max(16, M.map.getZoom()), { animate: false }); } catch (e1) {}
+      try { MU.prog++; M.map.setView([+it.lat, +it.lng], Math.max(16, M.map.getZoom()), { animate: false }); } catch (e1) {} finally { MU.prog = 0; }
     }
   }
 
@@ -725,6 +768,8 @@
     if (ch !== 'map' && ch !== 'search' && ch !== 'wx') ch = 'map';
     C.open = 1; C.ch = ch;
     C.mode = (ch === 'search') ? 'sr' : (ch === 'map' ? 'me' : 'wx');
+    if (ch !== (C.prevCh || '')) { MU.user = false; MU.said = 0; }   /* v788 — 채널을 바꿔 열면 내 위치부터 */
+    C.prevCh = ch;
     p.hidden = false; void p.offsetWidth; p.classList.add('on');
     paintMode();
     if (ch === 'wx') { loadWeather(false); return true; }
@@ -753,7 +798,7 @@
         if (!ok || !pos || !M.map) return;
         if (!C.geo) C.geo = pos;
         paintMe();
-        try { M.map.setView([pos.lat, pos.lng], 14); } catch (e0) {}
+        try { mapProgView([pos.lat, pos.lng], 14); } catch (e0) {}
         loadWhere(pos);
       });
     });
@@ -1789,6 +1834,7 @@
     autoStep: function () { AUTO.lastStep = 0; autoStep(); },
     autoChannel: function () { AUTO.lastChAt = 0; AUTO.hold = 0; AUTO.lastUser = 0; autoSwitchChannel(); },
     auto: function (on) { AUTO.on = on !== false; return AUTO.on; },
+    user: function () { return { moved: !!MU.user, prog: MU.prog, zoom: M.map ? M.map.getZoom() : null, lat: M.map ? M.map.getCenter().lat : null, lng: M.map ? M.map.getCenter().lng : null }; },
     state: function () {
       return {
         auto: { on: AUTO.on, idx: AUTO.idx, lastStep: AUTO.lastStep, busy: AUTO.busy, tapping: AUTO.tapping, ptrs: AUTO.ptrs, lastUser: AUTO.lastUser, hold: AUTO.hold, lastChAt: AUTO.lastChAt, chIdx: AUTO.chIdx, chCur: AUTO.chCur, weMuted: AUTO.weMuted, list: AUTO_CH.slice() },

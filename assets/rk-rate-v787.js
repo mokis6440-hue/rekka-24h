@@ -20,11 +20,19 @@
       Worker KV(/api/rates · /api/learn/log)에 표준 JSON 으로 쌓아 이든과 같이 읽고 쓴다.
    ⑤ 교정 사전 — "백희야" → "레키야" 처럼 잘못 들린 말을 그 자리에서 저장해
       다음 말부터 바로 고쳐 알아듣는다(음성·글 공통).
+   ──────────────────────────────────────────────────────────────────────────────
+   v788 (사장님 지시 2026-12-18): "긴급출동서비스 표에 보면 경유지 봉동캠프 적재물하차 h/5만원
+   · 윙열린상태 적재물 실려 있음을 구분"
+     ① 적재물 수습·캠프 하차 = 시간당 50,000원(unloadPerHour · unload_per_hour)
+        레키가 "봉동캠프 하차 1시간"을 받으면 그대로 견적에 더한다 — 할증 대상 소계에 포함.
+        (426,500 + 50,000 = 476,500 → 할증 60% 285,900 → 공급 762,400 · 청구 690,000)
+     ② 윙이 열린 사진에 화물(팔레트·박스)이 실려 있으면 적재물 운송(톤수 확인)과
+        캠프 경유 하차 여부를 함께 판독한다(worker.js /api/vision · 판독 결과 줄).
    ══════════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
-  var VER = 'v787';
+  var VER = 'v788';
   var SRV = 'https://rekka-ai-proxy.mokis6440.workers.dev';
   var LS_CO = 'rk_rates_v787';       /* 업체별 단가표 + 서류 템플릿 */
   var LS_CORR = 'rk_corr_v787';      /* 교정 사전 (잘못 들린 말 → 바른 말) */
@@ -98,6 +106,7 @@
     return {
       id: 'std', name: '일반 고객 · 국토부 표준요금', kind: 'standard',
       freeKm: 10, emptyKm: 0, loadTon: 0,
+      unloadPerHour: 50000, unloadPlace: '캠프',   /* v788 — 경유지 적재물 하차(표준요금 외 현장 작업비) */
       surMax: 100, supplyOff: 0, callBase: 0, tireBase: 0, callMax: true,
       roundWon: 100, vat: 10,
       memo: '국토교통부 「구난형 특수자동차 운임·요금표」 그대로 — 법적 표준요금(구간 2.5/4/8/12톤)'
@@ -112,6 +121,7 @@
         '5': { base: 174500, km: 6000 }
       },
       freeKm: 10, emptyKm: 3000, loadTon: 30000,
+      unloadPerHour: 50000, unloadPlace: '봉동캠프',   /* v788 — 적재물 수습·캠프 하차 시간당 50,000원 */
       surMax: 60, callMax: false /* 긴출(배터리·잠금)은 할증 상한 예외 */,
       supplyOff: 10 /* 공급가 10% 공제 후 만 원 반올림 */, roundWon: 10000,
       callBase: 50000, tireBase: 30000, vat: 10,
@@ -122,15 +132,17 @@
           '5': { base: 250000, km: 5000 }
         },
         loadTon: 30000, emptyKm: 3000, freeKm: 10,
+        unloadPerHour: 0,   /* v788 — 회원 정산에 하차비를 넣으려면 여기에 단가를 넣는다(기본 0 = 정산 제외) */
         callBase: 50000, tireBase: 30000,
         surTow: 30000, surCall: 10000, rate: 100
       },
       memo: '5구간 174,500 · km 6,000 · 8.5톤=5구간 · 출동 3,000(10km 초과) · 적재 30,000/톤 · '
+        + '경유지 캠프 적재물 하차 50,000/시간(할증 대상 소계 포함) · '
         + '할증 상한 60%(긴출은 상한 예외) · 공급가 10% 공제 후 만 원 반올림 · 회원 정산 단가 포함'
     };
   }
   function defDoc() {
-    return { v: 787, schema: 'rk-sync/v1', active: 'ride', companies: [stdCompany(), rideCompany()], docs: [], updated: nowIso() };
+    return { v: 788, schema: 'rk-sync/v1', active: 'ride', companies: [stdCompany(), rideCompany()], docs: [], updated: nowIso() };
   }
   var DOC = null;
   function loadDoc() {
@@ -139,13 +151,21 @@
     if (raw && raw.companies instanceof Array && raw.companies.length) {
       d = raw;
       if (!d.schema) d.schema = 'rk-sync/v1';
-      if (!d.v) d.v = 787;
+      if (!d.v) d.v = 788;
       /* 표준·라이드는 항상 있어야 한다(지워졌으면 되살린다) */
       var has = {};
       for (var i = 0; i < d.companies.length; i++) has[d.companies[i].id] = 1;
       if (!has.std) d.companies.unshift(stdCompany());
       if (!has.ride) d.companies.push(rideCompany());
       if (!d.active) d.active = 'ride';
+      /* v788 — 예전 저장본에는 캠프 하차 단가가 없다: 표(시간당 50,000원) 값으로 한 번 채운다 */
+      for (var mi = 0; mi < d.companies.length; mi++) {
+        var mc = d.companies[mi];
+        if (!mc) continue;
+        if (mc.unloadPerHour == null) mc.unloadPerHour = 50000;
+        if (!mc.unloadPlace) mc.unloadPlace = (mc.kind === 'standard' ? '캠프' : '봉동캠프');
+        if (mc.member && mc.member.unloadPerHour == null) mc.member.unloadPerHour = 0;
+      }
     }
     DOC = d;
     return DOC;
@@ -191,7 +211,9 @@
 
   /* ──────────────────────────────────────────────────────────────────────────
      3. 계산 — 견적 · 라이드 청구 · 회원 정산 · 매출
-     p = { company, work, tons, sec, km, empty, load, toll, etc, f:{night,holiday,rain,snow,highway,special}, memberRate }
+     p = { company, work, tons, sec, km, empty, load, toll, etc, unload, unloadPlace,
+           f:{night,holiday,rain,snow,highway,special}, memberRate }
+     v788 — unload = 경유지(캠프) 적재물 하차 시간(시간 단위, 30분이면 0.5) · unloadPlace = 캠프 이름
      ────────────────────────────────────────────────────────────────────────── */
   function calcPlan(p) {
     p = p || {};
@@ -202,6 +224,11 @@
     var f = p.f || {};
     var work = p.work || '견인';
     var km = num(p.km), empty = num(p.empty), load = num(p.load), toll = num(p.toll), etc = num(p.etc);
+    /* v788 — 적재물 수습·캠프 하차는 시간당 단가 × 시간. 0.5시간(30분)도 받는다 */
+    var unload = Math.max(0, num(p.unload));
+    var unloadPlace = String(p.unloadPlace || '캠프').trim() || '캠프';
+    var unloadRate = num(co.unloadPerHour, 0);
+    var unloadAmt = (unload > 0 && unloadRate > 0) ? Math.round(unload * unloadRate) : 0;
     var isStd = co.kind === 'standard';
     var sec = String(p.sec || '') || (isStd ? stdSecOfTons(p.tons) : conSecOfTons(p.tons)) || '5';
     var free = num(co.freeKm, 10);
@@ -244,12 +271,15 @@
         lines.push({ k: '할증 ' + pctUse + '%', v: sv });
         raw += sv;
       }
+      /* v788 — 캠프 적재물 하차는 국토부 표준요금표에 없는 현장 작업비 — 표준요금에는 할증을 붙이지 않는다 */
+      if (unloadAmt) { lines.push({ k: unloadPlace + ' 적재물 하차 ' + unload + '시간', v: unloadAmt, note: '표준요금 외 현장 작업비' }); raw += unloadAmt; }
       if (toll) { raw += toll; lines.push({ k: '실비(통행료)', v: toll }); }
       if (etc) { raw += etc; lines.push({ k: '기타 추가', v: etc }); }
       var sSupply = round100(raw);
       return {
         ver: VER, company: co, companyId: co.id, mode: 'standard', sec: sec, work: work,
         km: km, empty: empty, load: load, pct: pctUse,
+        unload: unload, unloadPlace: unloadPlace, unloadAmt: unloadAmt,
         est: { supply: sSupply, vat: Math.round(sSupply * num(co.vat, 10) / 100), total: sSupply + Math.round(sSupply * num(co.vat, 10) / 100), lines: lines },
         ride: { supply: sSupply, vat: Math.round(sSupply * num(co.vat, 10) / 100), total: sSupply + Math.round(sSupply * num(co.vat, 10) / 100), off: 0, lines: deep(lines) },
         payout: { amount: 0, raw: 0, lines: [], note: '일반 고객 — 회원 정산 없음' },
@@ -272,6 +302,8 @@
       if (km > free) { var xk = km - free, xv = Math.round(xk * num(csec.km, 0)); lines.push({ k: '견인 ' + xk + 'km', v: xv }); raw += xv; }
       if (empty > free && num(co.emptyKm, 0)) { var ek = empty - free, ev = Math.round(ek * num(co.emptyKm, 0)); lines.push({ k: '출동 ' + ek + 'km', v: ev }); raw += ev; }
       if (load > 0 && num(co.loadTon, 0)) { var lv = Math.round(load * num(co.loadTon, 0)); lines.push({ k: '적재 ' + load + '톤', v: lv }); raw += lv; }
+      /* v788 — 경유지(캠프) 적재물 하차 — 할증 대상 소계에 포함한다(사장님 확정: 하차 1시간 50,000) */
+      if (unloadAmt) { lines.push({ k: unloadPlace + ' 적재물 하차 ' + unload + '시간', v: unloadAmt }); raw += unloadAmt; }
       if (pctUse > 0) {
         var sv2 = Math.round(raw * pctUse / 100);
         lines.push({ k: '할증 ' + pctUse + '%' + (pct > cap ? '(상한 ' + cap + '%)' : ''), v: sv2 });
@@ -301,6 +333,8 @@
       if (km > num(m.freeKm, 10)) { var mk = km - num(m.freeKm, 10), mv = mk * num(msec.km, 0); praw += mv; pl.push({ k: '견인 ' + mk + 'km', v: mv }); }
       if (empty > num(m.freeKm, 10) && num(m.emptyKm, 0)) { var me = empty - num(m.freeKm, 10), mev = me * num(m.emptyKm, 0); praw += mev; pl.push({ k: '출동 ' + me + 'km', v: mev }); }
       if (load > 0 && num(m.loadTon, 0)) { var ml = load * num(m.loadTon, 0); praw += ml; pl.push({ k: '적재 ' + load + '톤', v: ml }); }
+      /* v788 — 하차비는 회원 정산 단가에 값이 있을 때만 더한다(기본 0 = 예전 정산 금액 그대로) */
+      if (unload > 0 && num(m.unloadPerHour, 0)) { var mu = Math.round(unload * num(m.unloadPerHour, 0)); praw += mu; pl.push({ k: unloadPlace + ' 적재물 하차 ' + unload + '시간', v: mu }); }
       if ((f.night || f.holiday || f.rain || f.snow) && num(m.surTow, 0)) { praw += num(m.surTow, 0); pl.push({ k: '야간·휴일·비·눈', v: num(m.surTow, 0) }); }
     }
     var payout = roundTo(praw * mrate / 100, num(co.roundWon, 10000) || 10000);
@@ -311,6 +345,7 @@
     return {
       ver: VER, company: co, companyId: co.id, mode: 'contract', sec: sec, work: work,
       km: km, empty: empty, load: load, pct: pctUse, pctRaw: pct,
+      unload: unload, unloadPlace: unloadPlace, unloadAmt: unloadAmt,
       est: { supply: estSupply, vat: Math.round(estSupply * vatRate / 100), total: estSupply + Math.round(estSupply * vatRate / 100), lines: lines },
       ride: { supply: charge, vat: Math.round(charge * vatRate / 100), total: charge + Math.round(charge * vatRate / 100), off: off, lines: deep(lines) },
       payout: { amount: payout, raw: roundTo(praw, 1), lines: pl, rate: mrate },
@@ -325,6 +360,7 @@
     var plan = calcPlan({
       company: e.company || (loadDoc().active),
       work: e.work, tons: e.tons, sec: e.sec, km: e.km, empty: e.empty, load: e.load,
+      unload: e.unload, unloadPlace: e.unloadPlace,
       toll: e.toll, etc: e.etc, memberRate: e.memberRate, f: e.f || {}
     });
     var supply = plan.ride.supply;
@@ -348,6 +384,7 @@
       net: 0,
       company: plan.company.name,
       companyId: plan.company.id,
+      unload: plan.unload, unloadPlace: plan.unloadPlace, unloadAmt: plan.unloadAmt,
       est: plan.est,
       warn: plan.warn,
       plan: plan
@@ -366,6 +403,7 @@
     if (plan.km) cond.push('견인 ' + plan.km + 'km');
     if (plan.empty) cond.push('출동 ' + plan.empty + 'km');
     if (plan.load) cond.push('적재 ' + plan.load + '톤');
+    if (plan.unload) cond.push(plan.unloadPlace + ' 하차 ' + plan.unload + '시간');
     if (plan.pct) cond.push('할증 ' + plan.pct + '%');
     if (cond.length) L.push('조건 — ' + cond.join(' · '));
     if (plan.mode === 'standard') {
@@ -403,6 +441,8 @@
       km: p.km == null ? '' : String(p.km),
       empty: p.empty == null ? '' : String(p.empty),
       load: p.load == null ? '' : String(p.load),
+      unload: p.unload == null ? '' : String(p.unload),      /* v788 — 캠프 하차 시간 */
+      unloadPlace: p.unloadPlace || '',                     /* v788 — 경유지 이름(예: 봉동캠프) */
       toll: p.toll == null ? '' : String(p.toll),
       etc: p.etc == null ? '' : String(p.etc),
       member: p.member || '',
@@ -420,7 +460,7 @@
     } catch (e) { writeLS('rk_rate_draft_v787', draft); }
     pushEvent('invoice_fill', {
       company: plan.companyId, work: plan.work, sec: plan.sec,
-      km: plan.km, empty: plan.empty, load: plan.load, pct: plan.pct,
+      km: plan.km, empty: plan.empty, load: plan.load, unload: plan.unload, pct: plan.pct,
       est: plan.est.supply, ride: plan.ride.supply, payout: plan.payout.amount, net: plan.sales.net
     });
     return { ok: ok, draft: draft, plan: plan };
@@ -630,6 +670,22 @@
     if (emM) p.empty = num(emM[1]);
     var ldM = t.match(/적재\s*(\d+(?:\.\d+)?)\s*(?:톤|t)?/);
     if (ldM) p.load = num(ldM[1]);
+    /* v788 — 경유지 캠프 적재물 하차: "봉동캠프 하차 1시간" · "캠프에서 짐 내려 2시간" · "적재물 하차 30분"
+       시간을 말하지 않으면 표(시간당) 기준 1시간으로 잡는다. */
+    var wantsUnload = /하차/.test(t) && (/캠프/.test(t) || /경유지/.test(t) || /적재물\s*(?:수습|하차)/.test(t));
+    if (wantsUnload) {
+      var cpM = t.match(/([가-힣A-Za-z0-9]{2,8}\s?캠프)/);
+      var ah = 1;
+      var uhm = t.match(/하차(?:\s*작업)?[^0-9]{0,6}(\d+(?:\.\d+)?)\s*(시간반|시간|h|분|시)/)
+        || t.match(/(\d+(?:\.\d+)?)\s*(시간반|시간|h|분|시)[^0-9]{0,6}하차/);
+      if (uhm) {
+        ah = num(uhm[1]);
+        if (/분/.test(uhm[2])) ah = ah / 60;
+        if (/시간반/.test(uhm[2])) ah = ah + 0.5;
+      }
+      p.unload = Math.round(ah * 100) / 100;
+      p.unloadPlace = cpM ? String(cpM[1]).replace(/\s+/g, '') : '캠프';
+    }
     /* 할증 */
     if (/야간|심야|밤/.test(t)) p.f.night = true;
     if (/휴일|공휴일|일요일/.test(t)) p.f.holiday = true;
@@ -655,6 +711,8 @@
     if (/(계산서|견적서|청구서|동의서|요금\s*표|문서)/.test(t) && /(만들|발행|채워|띄워|열어|써|뽑아|작성|변환|저장)/.test(t)) return 'doc';
     if (/(견적|청구|정산|매출)/.test(t) && /(정리|계산|산출|내줘|해줘|뽑아|써줘|확인|얼마)/.test(t)) return 'quote';
     if (/(견적|청구|정산|매출)/.test(t) && /(\d+\s*(?:톤|km|톤))/i.test(t)) return 'quote';
+    /* v788 — "봉동캠프 하차 1시간"·"적재물 수습 하차"만 말해도 견적 계산이다 */
+    if (/(캠프|경유지|적재물)/.test(t) && /(하차|수습)/.test(t)) return 'quote';
     return '';
   }
 
@@ -817,7 +875,7 @@
 
     /* 견적·청구·정산 */
     var p = parseQuote(t);
-    if (!p.km && !p.empty && !p.load && !p.tons) return '';
+    if (!p.km && !p.empty && !p.load && !p.tons && !p.unload) return '';
     var pl = calcPlan(p);
     LAST = { plan: pl, p: p };
     if (p.member && pl.mode !== 'standard') {
@@ -955,6 +1013,7 @@
     }
     h += '<label>출동 10km 초과 단가<input id="rk78-empty" type="text" inputmode="numeric" value="' + won(co.emptyKm) + '"></label>';
     h += '<label>적재 톤당 단가<input id="rk78-load" type="text" inputmode="numeric" value="' + won(co.loadTon) + '"></label>';
+    h += '<label>경유지 하차 시간당<input id="rk78-unload" type="text" inputmode="numeric" value="' + won(co.unloadPerHour) + '"></label>';
     h += '<label>할증 상한(%)<input id="rk78-surmax" type="text" inputmode="numeric" value="' + won(co.surMax) + '"></label>';
     h += '<label>공급가액 공제율(%)<input id="rk78-off" type="text" inputmode="numeric" value="' + won(co.supplyOff) + '"></label>';
     h += '<label>긴출 단가<input id="rk78-call" type="text" inputmode="numeric" value="' + won(co.callBase) + '"></label>';
@@ -967,6 +1026,7 @@
     h += '<label>5구간 기본<input id="rk78-mb" type="text" inputmode="numeric" value="' + won(m5.base) + '"></label>';
     h += '<label>추가견인 km당<input id="rk78-mk" type="text" inputmode="numeric" value="' + won(m5.km) + '"></label>';
     h += '<label>적재 톤당<input id="rk78-ml" type="text" inputmode="numeric" value="' + won(m2.loadTon) + '"></label>';
+    h += '<label>경유지 하차 시간당<input id="rk78-mu" type="text" inputmode="numeric" value="' + won(m2.unloadPerHour) + '"></label>';
     h += '<label>긴출 기본<input id="rk78-mc" type="text" inputmode="numeric" value="' + won(m2.callBase) + '"></label>';
     h += '<label>견인 할증(야간·휴일·비·눈)<input id="rk78-mt" type="text" inputmode="numeric" value="' + won(m2.surTow) + '"></label>';
     h += '<label>긴출 할증(야간·휴일)<input id="rk78-mca" type="text" inputmode="numeric" value="' + won(m2.surCall) + '"></label>';
@@ -1017,6 +1077,7 @@
     }
     co.emptyKm = val('rk78-empty', co.emptyKm);
     co.loadTon = val('rk78-load', co.loadTon);
+    co.unloadPerHour = val('rk78-unload', co.unloadPerHour == null ? 50000 : co.unloadPerHour);
     co.surMax = val('rk78-surmax', co.surMax);
     co.supplyOff = val('rk78-off', co.supplyOff);
     co.callBase = val('rk78-call', co.callBase);
@@ -1027,6 +1088,7 @@
     co.member.sec['5'].base = val('rk78-mb', co.member.sec['5'].base);
     co.member.sec['5'].km = val('rk78-mk', co.member.sec['5'].km);
     co.member.loadTon = val('rk78-ml', co.member.loadTon);
+    co.member.unloadPerHour = val('rk78-mu', co.member.unloadPerHour || 0);
     co.member.callBase = val('rk78-mc', co.member.callBase);
     co.member.surTow = val('rk78-mt', co.member.surTow);
     co.member.surCall = val('rk78-mca', co.member.surCall);
@@ -1072,9 +1134,9 @@
   };
   window.rkRateTest = function () {
     readPanelInto(); saveDoc();
-    var p = { company: loadDoc().active, work: '견인', tons: '8.5', km: 26, empty: 19, load: 4, f: { night: true } };
+    var p = { company: loadDoc().active, work: '견인', tons: '8.5', km: 26, empty: 19, load: 4, unload: 1, unloadPlace: '봉동캠프', f: { night: true } };
     var pl = calcPlan(p);
-    alert('시험 계산 — 8.5톤 ' + pl.sec + '구간 · 견인 26km · 출동 19km · 적재 4톤 · 야간\n'
+    alert('시험 계산 — 8.5톤 ' + pl.sec + '구간 · 견인 26km · 출동 19km · 적재 4톤 · 캠프 하차 1시간 · 야간\n'
       + '견적 ' + won(pl.est.supply) + '원 · 청구 ' + won(pl.ride.supply) + '원 · 회원 ' + won(pl.payout.amount) + '원');
     return false;
   };
@@ -1533,7 +1595,8 @@
     pay: { summary: paySummary, set: paySet, text: payText },
     erp: { text: erpText, open: window.rkRateErp, html: erpGuideHtml },
     sync: { pull: pullDoc, push: function () { saveDoc(); }, event: pushEvent },
-    stdFee: stdFee, FEE: FEE, last: function () { return LAST; }
+    stdFee: stdFee, FEE: FEE, last: function () { return LAST; },
+    unload: { perHour: 50000, of: function (co) { return num((co || activeCompany()).unloadPerHour, 50000); } }
   };
   window.rkRateCalcEntry = calcEntry;
 

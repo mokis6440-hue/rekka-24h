@@ -20,7 +20,7 @@
   if (global.__rkUx786) return;
   global.__rkUx786 = 1;
 
-  var V = '786';
+  var V = '788';
   var KEY_SWAP = 'rkux-pane-order-v786';     /* 2분할 자리 교환 — 폰/PC 따로 */
   var KEY_ROT = 'rkux-room-rot-v786';        /* 방별 모듈 순환 위치 */
   var KEY_GRID = 'rkux-grid-v786';
@@ -324,7 +324,8 @@
       if (ev.touches.length !== 2) return;
       var t = ev.target;
       /* 지도·영상 «안» 핀치는 그쪽 몫 — 우리가 받지 않는다 */
-      if (t && t.closest && t.closest('iframe, .leaflet-container, .rk-cctv-stage, #cctv-player')) return;
+      /* v788 — 지도 칸(내 위치·주변·CCTV 지도)은 그쪽 핀치가 맡는다 */
+      if (t && t.closest && t.closest('iframe, .leaflet-container, .rk-cctv-stage, #cctv-player, .rmm-map, .rkn-map, .vt-map, .cctv-map')) return;
       d0 = dist(ev.touches); active = 1; y0 = stageH();
     }
     function onMove(ev) {
@@ -702,6 +703,169 @@
     var la = (st && st.now && st.now.lat) || 37.3345, ln = (st && st.now && st.now.lng) || 126.8636;
     return { la: la, ln: ln };
   }
+  /* ══ ⑦-1 전국 관제 지도 판 — 사장님 지시(2026-12-18 05:12)
+     "서울특별시 지도 모니터 한 번의 터치 시 작동 안 됨, 지도 위치는 이미지?"
+     ① 바깥 지도(OpenStreetMap embed iframe)는 톡을 먹어 버려 아무 일도 일어나지 않았다
+        → 우리 Leaflet 지도로 바꿔 «짧은 톡 = 공개 라이브 전국관제 열기»,
+          끌기·+/− 는 그대로 지도 조작(톡으로 새지 않게 직접 가른다)
+     ② 위치가 잡혀 있어도 기본 초록 핀만 보이던 것 → 내 위치(3D 레키)·시·도 경계·
+        관제 핀(실시간·돌발·관제망)을 바로 그린다 ══ */
+  var PMI = { map: null, me: null, prv: null, pin: null, ll: null, pid: 0 };
+  function ensureLeaflet788(cb) {
+    if (global.L && global.L.map) { cb(true); return; }
+    if (ensureLeaflet788.st === 1) { (ensureLeaflet788.q = ensureLeaflet788.q || []).push(cb); return; }
+    if (ensureLeaflet788.st === 2) { cb(false); return; }
+    ensureLeaflet788.st = 1; ensureLeaflet788.q = [cb];
+    function fin(ok) {
+      ensureLeaflet788.st = ok ? 3 : 2;
+      var qq = ensureLeaflet788.q || []; ensureLeaflet788.q = [];
+      for (var i = 0; i < qq.length; i++) { try { qq[i](ok); } catch (e) {} }
+    }
+    if (!document.getElementById('rk-leaflet-css') && !document.getElementById('rkpb-leaflet-css')) {
+      var css = document.createElement('link');
+      css.id = 'rk-leaflet-css'; css.rel = 'stylesheet';
+      css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      document.head.appendChild(css);
+    }
+    var js = document.createElement('script');
+    js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    js.onload = function () { fin(!!(global.L && global.L.map)); };
+    js.onerror = function () { fin(false); };
+    document.head.appendChild(js);
+    setTimeout(function () { if (ensureLeaflet788.st === 1) fin(!!(global.L && global.L.map)); }, 8000);
+  }
+  function pubMeIcon() {
+    return global.L.divIcon({
+      className: 'mx-pub-me', iconSize: [46, 56], iconAnchor: [23, 48],
+      html: '<span class="mx-pub-mepin">'
+        + '<img src="assets/opt/rekki-3d-pin-160.webp" width="160" height="160" alt="" decoding="async"'
+        + " onerror=\"this.onerror=null;this.src='assets/rekki-3d-pin.png'\">"
+        + '<b>내 위치</b></span>'
+    });
+  }
+  function pubPinIcon(status) {
+    var cls = 'st-' + (status || 'idle');
+    return global.L.divIcon({ className: 'mx-pub-pinwrap', iconSize: [0, 0], iconAnchor: [0, 0],
+      html: '<span class="mx-pub-pin ' + cls + '"><i></i></span>' });
+  }
+  function paintPubMe() {
+    if (!PMI.map || !global.L) return;
+    var ll = userLL();
+    if (!PMI.me) PMI.me = global.L.layerGroup().addTo(PMI.map);
+    PMI.me.clearLayers();
+    try {
+      global.L.circle([ll.la, ll.ln], { radius: 900, color: 'rgba(56,189,248,.85)', weight: 1.4, dashArray: '4 6',
+        fillColor: 'rgba(56,189,248,.10)', fillOpacity: 1, interactive: false }).addTo(PMI.me);
+      global.L.marker([ll.la, ll.ln], { icon: pubMeIcon(), keyboard: false, interactive: false, zIndexOffset: 900 }).addTo(PMI.me);
+    } catch (e) {}
+    if (!PMI.ll) { PMI.ll = ll; try { mapFitPub(); } catch (e1) {} }
+  }
+  function paintPubPins() {
+    if (!PMI.map || !global.L) return;
+    if (!PMI.pin) PMI.pin = global.L.layerGroup().addTo(PMI.map);
+    PMI.pin.clearLayers();
+    var list = [];
+    try { list = (global.RK_PUB && global.RK_PUB.pins) ? (global.RK_PUB.pins() || []) : []; } catch (e) { list = []; }
+    for (var i = 0; i < list.length && i < 80; i++) {
+      var p = list[i];
+      if (!p || p.lat == null || p.lng == null || !isFinite(p.lat) || !isFinite(p.lng)) continue;
+      try { global.L.marker([+p.lat, +p.lng], { icon: pubPinIcon(p.status), keyboard: false, interactive: false }).addTo(PMI.pin); } catch (e2) {}
+    }
+    var n = q('.mx-pubcount');
+    if (n) n.textContent = (list.length ? ('관제 ' + list.length + '곳') : '관제 대기');
+  }
+  function mapFitPub() {
+    if (!PMI.map || !global.L) return;
+    var ll = userLL();
+    PMI.ll = ll;
+    try { PMI.map.setView([ll.la, ll.ln], 11, { animate: false }); } catch (e) {}
+  }
+  function drawPubProv() {
+    if (!PMI.map || !global.L) return;
+    if (!PMI.prv) PMI.prv = global.L.layerGroup().addTo(PMI.map);
+    PMI.prv.clearLayers();
+    var GEO = global.RK_PUB_GEO || [];
+    for (var i = 0; i < GEO.length; i++) {
+      var g = GEO[i];
+      if (!g || !g.r) continue;
+      for (var j = 0; j < g.r.length; j++) {
+        var pts = (g.r[j] || []).map(function (p) { return [p[1], p[0]]; });
+        try { global.L.polygon(pts, { color: 'rgba(56,189,248,.45)', weight: 0.9, dashArray: '4 6', fill: false, interactive: false }).addTo(PMI.prv); } catch (e) {}
+      }
+    }
+  }
+  function bindPubTap(bd) {
+    if (!bd || bd.__v788tap) return;
+    bd.__v788tap = 1;
+    var t0 = 0, x0 = 0, y0 = 0, moved = 0;
+    bd.addEventListener('pointerdown', function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest('.mx-pubz')) return;
+      t0 = Date.now(); x0 = ev.clientX; y0 = ev.clientY; moved = 0;
+    }, true);
+    bd.addEventListener('pointermove', function (ev) {
+      if (!t0) return;
+      if (Math.abs(ev.clientX - x0) > 9 || Math.abs(ev.clientY - y0) > 9) moved = 1;
+    }, true);
+    bd.addEventListener('pointerup', function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest('.mx-pubz')) { t0 = 0; return; }
+      var dt = Date.now() - t0; t0 = 0;
+      if (moved || dt > 420) return;          /* 끌기·길게 누르기는 지도 조작 */
+      try { ev.preventDefault(); ev.stopPropagation(); } catch (e) {}
+      toast('공개 라이브 전국관제를 엽니다.');
+      open('pub');
+    }, true);
+    bd.addEventListener('pointercancel', function () { t0 = 0; }, true);
+  }
+  function paintPubMini() {
+    var el = $('rkux-multi');
+    if (!el) return false;
+    var bd = q('.mx-main .rkux-cell-bd', el);
+    if (!bd) return false;
+    var host = q('.mx-pubmap', bd);
+    if (!host) {
+      bd.innerHTML = '<div class="mx-pubmap"></div>'
+        + '<span class="mx-pubz" role="group" aria-label="전국 관제 지도 확대·축소">'
+        + '<button type="button" data-pz="in" aria-label="지도 확대">+</button>'
+        + '<button type="button" data-pz="out" aria-label="지도 축소">−</button></span>'
+        + '<span class="mx-pubcount"></span>'
+        + '<span class="mx-pubhint">톡 = 전국 관제</span>';
+      bd.removeAttribute('data-ok');
+      host = q('.mx-pubmap', bd);
+    }
+    bindPubTap(bd);
+    if (host.getAttribute('data-ok') === '1') { paintPubMe(); paintPubPins(); return true; }
+    ensureLeaflet788(function (ok) {
+      if (!ok) {
+        host.innerHTML = '<span class="mx-puboff">지도를 불러오지 못했습니다 — 톡 하면 전국 관제가 열립니다.</span>';
+        return;
+      }
+      if (!PMI.map) {
+        var ll = userLL();
+        try {
+          PMI.map = global.L.map(host, {
+            center: [ll.la, ll.ln], zoom: 11, zoomControl: false, attributionControl: false,
+            doubleClickZoom: false, tap: true, preferCanvas: true, worldCopyJump: true
+          });
+          global.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+            { maxZoom: 18, crossOrigin: true }).addTo(PMI.map);
+          drawPubProv();
+          mapFitPub();
+          setTimeout(function () { try { PMI.map.invalidateSize(); } catch (e) {} }, 220);
+        } catch (eM) { PMI.map = null; host.innerHTML = '<span class="mx-puboff">지도를 열지 못했습니다 — 톡 하면 전국 관제가 열립니다.</span>'; return; }
+      }
+      host.setAttribute('data-ok', '1');
+      paintPubMe();
+      paintPubPins();
+      setTimeout(function () { try { PMI.map.invalidateSize(); } catch (e) {} }, 180);
+    });
+    return true;
+  }
+  function pubZoom(d) {
+    if (!PMI.map) return false;
+    try { if (d > 0) PMI.map.zoomIn(); else PMI.map.zoomOut(); } catch (e) {}
+    return false;
+  }
+
   function multiCellHtml(k, i) {
     return '<div class="mx-cell" data-uxk="' + esc(k) + '">'
       + '<span class="rkux-cell-hd" data-rkux-bar="1"><i></i><b>' + esc(TITLE[k] || k) + '</b></span>'
@@ -746,6 +910,14 @@
           setMx(+b.getAttribute('data-uxmx'));
           return;
         }
+        var zb = t.closest('[data-pz]');
+        if (zb) {
+          ev.preventDefault(); ev.stopPropagation();
+          pubZoom(zb.getAttribute('data-pz') === 'in' ? 1 : -1);
+          return;
+        }
+        /* v788 — 지도 칸은 짧은 톡만 연다(끌기·핀치·확대/축소는 지도 몫, bindPubTap 이 가른다) */
+        if (t.closest('.mx-pubmap')) return;
         var cell = t.closest('[data-uxk]');
         if (cell) { ev.preventDefault(); open(cell.getAttribute('data-uxk')); }
       }, true);
@@ -771,14 +943,8 @@
     var side = n === 4 ? ['cctv', 'inc', 'fee', 'naver'] : ['cctv', 'inc'];
     var s = q('.mx-side', el);
     if (s) s.innerHTML = side.map(multiCellHtml).join('');
-    var bd = q('.mx-main .rkux-cell-bd', el);
-    if (bd && !bd.getAttribute('data-ok')) {
-      var ll = userLL(), d = 0.9;
-      bd.innerHTML = '<iframe loading="lazy" referrerpolicy="no-referrer" title="전국 관제 지도"'
-        + ' src="https://www.openstreetmap.org/export/embed.html?bbox=' + (ll.ln - d) + ',' + (ll.la - d)
-        + ',' + (ll.ln + d) + ',' + (ll.la + d) + '&layer=mapnik&marker=' + ll.la + ',' + ll.ln + '"></iframe>';
-      bd.setAttribute('data-ok', '1');
-    }
+    /* v788 — iframe(정지 지도) 대신 우리 지도를 그린다 — 내 위치(3D 레키)·시·도 경계·관제 핀 */
+    paintPubMini();
   }
 
   /* ══ ⑧ 기록 — 모니터에 새 화면이 올라오면 최근 목록에 ═══════════════════ */

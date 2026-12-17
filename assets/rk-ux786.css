@@ -244,8 +244,37 @@ body .rkla-live.rkla-size-mode .rkla-live-vol { display: flex !important; }
 #rkux-multi .mx-seg button[aria-pressed="true"] { background-image: linear-gradient(160deg, #38bdf8, #2563eb); color: #fff; border-color: transparent; }
 #rkux-multi .mx-body { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 4px; padding: 4px; }
 #rkux-multi[data-mx="4"] .mx-body { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-#rkux-multi .mx-main { position: relative; min-height: 190px; border-radius: 10px; overflow: hidden; background: #071628; border: 1px solid rgba(125, 211, 252, .22); }
+#rkux-multi .mx-main { position: relative; min-height: 190px; border-radius: 10px; overflow: hidden; background: #071628; border: 1px solid rgba(125, 211, 252, .22); display: flex; flex-direction: column; }
+#rkux-multi .mx-main > .rkux-cell-hd { flex: 0 0 auto; }
+#rkux-multi .mx-main > .rkux-cell-bd { flex: 1 1 auto; min-height: 0; }
 #rkux-multi .mx-main iframe { width: 100%; height: 100%; border: 0; }
+/* v788 — 전국 관제 지도 판(우리 Leaflet 지도) · 톡 = 전국 관제 · +/− = 지도 확대/축소 */
+#rkux-multi .mx-pubmap { position: absolute; inset: 0; z-index: 1; background: #071628; touch-action: none; }
+#rkux-multi .mx-pubmap .leaflet-container,
+#rkux-multi .mx-pubmap .leaflet-pane,
+#rkux-multi .mx-pubmap .leaflet-tile { touch-action: none; background: #071628; }
+#rkux-multi .mx-pubz { position: absolute; right: 4px; top: 4px; z-index: 640; display: inline-flex; flex-direction: column; gap: 3px; }
+#rkux-multi .mx-pubz button { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(125, 211, 252, .45);
+  background: rgba(8, 26, 46, .88); color: #e0f2fe; font-size: 14px; font-weight: 900; line-height: 1; padding: 0; }
+#rkux-multi .mx-pubz button:active { background: #0ea5e9; color: #04121f; }
+#rkux-multi .mx-pubcount { position: absolute; left: 4px; bottom: 4px; z-index: 640; font-size: 7.5px; font-weight: 800;
+  color: #bae6fd; background: rgba(8, 26, 46, .78); border-radius: 5px; padding: 1px 4px; }
+#rkux-multi .mx-pubhint { position: absolute; right: 4px; bottom: 4px; z-index: 640; font-size: 7.5px; font-weight: 800;
+  color: #7dd3fc; background: rgba(8, 26, 46, .78); border-radius: 5px; padding: 1px 4px; }
+#rkux-multi .mx-puboff { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: 6px; text-align: center; font-size: 8.5px; font-weight: 800; color: #7dd3fc; }
+#rkux-multi .mx-pub-me { background: none; border: 0; }
+#rkux-multi .mx-pub-mepin { position: relative; display: block; width: 46px; height: 56px; }
+#rkux-multi .mx-pub-mepin img { position: absolute; left: 50%; bottom: 0; width: 46px; height: 46px; margin-left: -23px;
+  object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .5)); }
+#rkux-multi .mx-pub-mepin b { position: absolute; left: 50%; top: -9px; transform: translateX(-50%); white-space: nowrap;
+  font-size: 7.5px; font-weight: 900; color: #04121f; background: #38bdf8; border-radius: 5px; padding: 0 3px; }
+#rkux-multi .mx-pub-pinwrap { background: none; border: 0; }
+#rkux-multi .mx-pub-pin { position: relative; display: block; width: 8px; height: 8px; border-radius: 50%;
+  background: #38bdf8; box-shadow: 0 0 0 1.5px rgba(4, 18, 31, .8); }
+#rkux-multi .mx-pub-pin.st-inc { background: #ef4444; }
+#rkux-multi .mx-pub-pin.st-busy { background: #f59e0b; }
+#rkux-multi .mx-pub-pin.st-idle { background: #22c55e; }
 #rkux-multi .mx-side { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4px; }
 #rkux-multi[data-mx="4"] .mx-side { grid-template-rows: repeat(4, minmax(0, 1fr)); }
 #rkux-multi .mx-cell { position: relative; border-radius: 9px; overflow: hidden; background: #0a1e35; border: 1px solid rgba(125, 211, 252, .2); min-height: 0; }

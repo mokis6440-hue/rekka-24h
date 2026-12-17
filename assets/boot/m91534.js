@@ -637,6 +637,7 @@
     return {
       plate: '', date: d.getFullYear() + '-' + mm + '-' + dd, time: '', from: '', to: '',
       work: '견인', tons: '', sec: '', km: '', empty: '', load: '', toll: '', etc: '',
+      unload: '', unloadPlace: '',   /* v788 — 경유지(캠프) 적재물 하차 시간 · 캠프 이름 */
       member: '', supplyOver: '', memo: '', estNo: '', f: {}, photo: '', memberRate: 100
     };
   }
@@ -654,6 +655,8 @@
     if (v('adi-km') !== undefined) d.km = v('adi-km');
     if (v('adi-empty') !== undefined) d.empty = v('adi-empty');
     if (v('adi-load') !== undefined) d.load = v('adi-load');
+    if (v('adi-unload') !== undefined) d.unload = v('adi-unload');
+    if (v('adi-unload-place') !== undefined) d.unloadPlace = v('adi-unload-place');
     if (v('adi-toll') !== undefined) d.toll = v('adi-toll');
     if (v('adi-etc') !== undefined) d.etc = v('adi-etc');
     if (v('adi-member') !== undefined) d.member = v('adi-member');
@@ -757,6 +760,7 @@
       date: d.date || '', time: d.time || '', from: d.from || '', to: d.to || '',
       work: d.work || '견인', tons: d.tons || '', sec: c.sec, km: d.km || '', empty: d.empty || '',
       load: d.load || '', toll: d.toll || '', etc: d.etc || '', f: d.f || {},
+      unload: d.unload || '', unloadPlace: d.unloadPlace || '',   /* v788 — 캠프 하차 시간·경유지 */
       member: d.member || '', memberRate: d.memberRate || 100,
       supplyOver: d.supplyOver || '', supply: c.supply, supplyAuto: c.supplyAuto,
       vat: c.vat, total: c.total, ride: c.ride, tax: c.tax, payout: c.payout, net: c.net,
@@ -812,6 +816,7 @@
     INV.draft = {
       plate: e.plate, date: e.date, time: e.time, from: e.from, to: e.to, work: e.work,
       tons: e.tons, sec: e.sec, km: e.km, empty: e.empty, load: e.load, toll: e.toll, etc: e.etc,
+      unload: e.unload == null ? '' : e.unload, unloadPlace: e.unloadPlace || '',
       member: e.member, supplyOver: e.supplyOver, memo: e.memo, estNo: e.estNo, f: e.f || {},
       photo: e.photo || '', memberRate: e.memberRate
     };
@@ -928,6 +933,9 @@
       + '<label>출동거리(km)<input id="adi-km" type="text" inputmode="decimal" value="' + esc(d.km) + '" onchange="adiSync();adiCalcShow()" placeholder="19"></label>'
       + '<label>공차거리(km)<input id="adi-empty" type="text" inputmode="decimal" value="' + esc(d.empty) + '" onchange="adiSync();adiCalcShow()" placeholder="0"></label>'
       + '<label>적재(톤)<input id="adi-load" type="text" inputmode="decimal" value="' + esc(d.load) + '" onchange="adiSync();adiCalcShow()" placeholder="0"></label>'
+      /* v788 — 경유지 캠프 적재물 하차: 시간을 넣으면 시간당 단가(라이드 50,000원)로 더해진다 */
+      + '<label>경유지(캠프)<input id="adi-unload-place" type="text" value="' + esc(d.unloadPlace) + '" onchange="adiSync();adiCalcShow()" placeholder="봉동캠프"></label>'
+      + '<label>캠프 하차(시간)<input id="adi-unload" type="text" inputmode="decimal" value="' + esc(d.unload) + '" onchange="adiSync();adiCalcShow()" placeholder="0"></label>'
       + '<label>실비(통행료)<input id="adi-toll" type="text" inputmode="numeric" value="' + esc(d.toll) + '" onchange="adiSync();adiCalcShow()" placeholder="11200"></label>'
       + '<label>기타 추가금<input id="adi-etc" type="text" inputmode="numeric" value="' + esc(d.etc) + '" onchange="adiSync();adiCalcShow()" placeholder="하체·윈치 등"></label>'
       + '<label>청구 공급가(직접)<input id="adi-supply" type="text" inputmode="numeric" value="' + esc(d.supplyOver) + '" onchange="adiSync();adiCalcShow()" placeholder="비우면 자동"></label>'
