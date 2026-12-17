@@ -50,6 +50,7 @@ MEASURE = """() => {
     vidFit: vid ? (getComputedStyle(vid).objectFit + '|' + getComputedStyle(vid).objectPosition) : null,
     pipIn: pipb ? (pb(pipb).right <= P.right + 0.6 && pb(pipb).top >= P.top - 0.6 ? 1 : 0) : null,
     priInStage: out(pri, S), viewInStage: out(view, S),
+    btnH: chip ? Math.round(chip.querySelector('[data-rks13="11"]').getBoundingClientRect().height) : 0,
     pressed: chip ? [...chip.querySelectorAll('[data-rks13]')].map(b => b.getAttribute('data-rks13') + ':' + b.getAttribute('aria-pressed')) : []
   };
 }"""
@@ -266,6 +267,8 @@ def main():
                 fails.append("1:3 %s 가 레키 칸 밖으로 나감" % lab)
         if c.get("priInStage"):
             fails.append("1:3 레키 칸이 무대 밖")
+        if (c.get("btnH") or 0) < 24:
+            fails.append("비율 칩 단추가 손가락 크기에 못 미침 (%spx)" % c.get("btnH"))
         if c.get("vidFit") and c["vidFit"].split("|")[0] != "contain":
             fails.append("1:3 3D 레키가 contain 이 아님 (%s)" % c.get("vidFit"))
     if f:
