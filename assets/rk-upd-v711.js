@@ -12,7 +12,7 @@
   window.__rkUpd711 = 1;
 
   var VER = 'v782';
-  var MSG = '새로워졌어요: 첫 화면 3층 정리 — 위 모니터는 2분할(3D 레키 | 내 위치 CCTV), 3D 레키를 톡 하면 바로 1:1 대화, 가운데는 대표 6칸, 맨 아래는 검색·앱 전체·언어 한 줄. 메뉴는 톡 하면 곧바로 실행';
+  var MSG = '새로워졌어요: 첫 화면 3층 정리 — 위 모니터는 2분할(3D 레키 | 내 위치 CCTV), 3D 레키를 톡 하면 바로 1:1 대화, 가운데는 대표 6칸, 맨 아래는 검색·앱 전체·언어 한 줄. 메뉴는 톡 하면 곧바로 실행. 모니터 [4분할](CCTV·전국관제·카메라·레키)과 긴급 한 화면 집중 모드도 함께';
   var KEY = 'rk_seen_ver_v1';
   var SHOW_MS = 6500;
   var SVG_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'

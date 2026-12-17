@@ -204,7 +204,7 @@ body #rkla-live.is-zoom .rkla-live-stage { margin-top: 2px; }
 
 /* ── 대화방 1·2·3 포트폴리오(2분할 · 3분할 · 4채널) ─────────────────────── */
 #rkh3-pf {
-  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%);
+  position: fixed; left: 50%; bottom: 134px; transform: translateX(-50%);
   z-index: 630; display: none; align-items: flex-end; gap: 8px; pointer-events: none;
 }
 #rkh3-pf.on { display: flex; }
@@ -236,3 +236,86 @@ body #rkla-live.is-zoom .rkla-live-stage { margin-top: 2px; }
   box-shadow: 0 8px 16px -6px rgba(37, 99, 235, .7), inset 0 1px 0 rgba(255, 255, 255, .4);
 }
 #rkh3-pf .pf-mid svg { width: 17px; height: 17px; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v782 — 모니터 4분할 (CCTV · 전국관제 · 주변 카메라 · 레키)
+     사장님 확정(2026-12-17 18:44) — 채널 줄 [4분할] 로 전환, 다시 누르면 2분할
+   ══════════════════════════════════════════════════════════════════════════ */
+#rkla-live-panes.rkh3-quad {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 2px;
+  background: #05101f;
+}
+#rkla-live-panes.rkh3-quad > .rkla-live-pane { display: none !important; }
+.rkh3-cell {
+  position: relative; overflow: hidden; min-width: 0; min-height: 0;
+  background: radial-gradient(120% 100% at 50% 0%, #0c2137 0%, #071628 60%, #04101f 100%);
+  isolation: isolate; z-index: 0;
+}
+.rkh3-cell .rkh3-cv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #04101f; }
+.rkh3-cell .rkh3-cmap { position: absolute; inset: 6px 6px 22px; width: calc(100% - 12px); height: calc(100% - 28px); }
+.rkh3-cell .rkh3-cmapbox { position: absolute; inset: 0; }
+.rkh3-cell .rkh3-cmapbox iframe { width: 100%; height: 100%; border: 0; filter: saturate(.9) brightness(.92); }
+.rkh3-cell #rkh3-qrk-v { object-fit: contain; object-position: 50% 100%; }
+.rkh3-cell .c-ttl {
+  position: absolute; left: 5px; top: 5px; z-index: 3;
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 6px; border-radius: 999px;
+  background: rgba(4, 16, 31, .72); color: #e0f2fe;
+  font-size: 8.5px; font-weight: 900; letter-spacing: -.2px;
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, .45);
+}
+.rkh3-cell .c-ttl i { width: 5px; height: 5px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 5px rgba(239, 68, 68, .9); animation: rkh3Dot 1.8s ease-in-out infinite; }
+@keyframes rkh3Dot { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+.rkh3-cell .c-name {
+  position: absolute; left: 5px; bottom: 5px; right: 44px; z-index: 3;
+  font-size: 8.5px; font-weight: 800; color: #bae6fd;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.rkh3-cell .c-st {
+  position: absolute; left: 5px; right: 5px; top: 50%; transform: translateY(-50%); z-index: 2;
+  text-align: center; font-size: 9px; font-weight: 800; color: #cbd5e1; line-height: 1.45;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .7); pointer-events: none;
+}
+.rkh3-cell .c-st:empty { display: none; }
+.rkh3-cell .c-btn {
+  position: absolute; right: 5px; bottom: 5px; z-index: 4;
+  height: 20px; padding: 0 7px; border-radius: 999px; border: 1px solid rgba(125, 211, 252, .55);
+  background: rgba(4, 16, 31, .74); color: #e0f2fe;
+  font: inherit; font-size: 8.5px; font-weight: 900; letter-spacing: -.2px; cursor: pointer;
+}
+.rkh3-cell .c-btn.hot { background: linear-gradient(160deg, #38bdf8, #2563eb); border-color: transparent; color: #fff; }
+.rkh3-cell.cam-on .rkh3-cmapbox { display: none; }
+#rkh3-c-rk { cursor: pointer; }
+#rkh3-c-rk .c-st { top: auto; bottom: 5px; left: 5px; right: 40px; text-align: left; font-size: 8px; color: #bae6fd; }
+#rkla-live-chips .rkla-live-chip.rkh3-quadchip { border-color: rgba(129, 140, 248, .8); background: rgba(224, 231, 255, .92); color: #3730a3; }
+#rkla-live-chips .rkla-live-chip.rkh3-quadchip[aria-pressed="true"] { background: linear-gradient(160deg, #6366f1, #4338ca); color: #fff; border-color: transparent; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   긴급 쇼츠·긴급 공지 — 분할을 덮는 «한 화면 집중 모드»
+     사장님 확정(2026-12-17 18:44) — 우상단 [닫기] 로 원래 2분할/4분할 복귀
+   ══════════════════════════════════════════════════════════════════════════ */
+#rkh3-urg {
+  position: fixed; inset: 0; z-index: 99994; display: none;
+  background: #030b16; color: #e2e8f0;
+  align-items: center; justify-content: center;
+}
+#rkh3-urg.on { display: flex; animation: urgIn .26s ease-out; }
+@keyframes urgIn { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+#rkh3-urg .urg-body { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+#rkh3-urg .urg-body video,
+#rkh3-urg .urg-body iframe { width: 100%; height: 100%; border: 0; object-fit: contain; background: #000; }
+#rkh3-urg .urg-tx { padding: 22px 20px; text-align: center; }
+#rkh3-urg .urg-tx b { display: block; font-size: 18px; font-weight: 900; color: #fecdd3; margin-bottom: 8px; }
+#rkh3-urg .urg-tx span { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.6; color: #e2e8f0; white-space: pre-wrap; }
+#rkh3-urg .urg-x {
+  position: absolute; right: 10px; top: 10px; z-index: 5;
+  height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(252, 165, 165, .7);
+  background: rgba(15, 23, 42, .88); color: #fecaca;
+  font: inherit; font-size: 12px; font-weight: 900; cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .5);
+}
+#rkh3-urg .urg-x:active { transform: scale(.96); }
+html.rkh3-urging #rkla-live { filter: brightness(.72) saturate(.9); }

@@ -109,15 +109,25 @@
       });
       paneReady = 1;
     }
-    /* 채널 줄에 3D 레키 단추 */
+    /* 채널 줄에 3D 레키 · 4분할 단추 */
     var chips = $('rkla-live-chips');
     if (chips && !q('[data-k="rk3d"]', chips)) {
       try {
         chips.insertAdjacentHTML('afterbegin',
-          '<button type="button" class="rkla-live-chip rkh3-chip" data-rkl="pick" data-k="rk3d" aria-pressed="false">'
+          '<button type="button" class="rkla-live-chip rkh3-quadchip" data-rkh3q="1" aria-pressed="false" aria-label="4분할 — CCTV · 전국관제 · 주변 카메라 · 레키">'
+          + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="3.6" width="7.6" height="7.6" rx="1.6"/><rect x="13.2" y="3.6" width="7.6" height="7.6" rx="1.6"/><rect x="3.2" y="12.8" width="7.6" height="7.6" rx="1.6"/><rect x="13.2" y="12.8" width="7.6" height="7.6" rx="1.6"/></svg><span>4분할</span></button>'
+          + '<button type="button" class="rkla-live-chip rkh3-chip" data-rkl="pick" data-k="rk3d" aria-pressed="false">'
           + SVG.rekki + '<span>3D 레키</span></button>');
+        chips.addEventListener('click', function (ev) {
+          var t = ev.target; if (!t || !t.closest) return;
+          var b = t.closest('[data-rkh3q]'); if (!b) return;
+          ev.preventDefault(); ev.stopPropagation();
+          quadSet(!QD.on);
+        }, true);
       } catch (e3) {}
     }
+    /* 모니터가 다시 그려져 4분할 칸이 지워졌으면 다시 만든다 */
+    if (QD.on && !$('rkh3-c-cctv')) { QD.built = 0; buildQuad(); var bx = $('rkla-live-panes'); if (bx) bx.classList.add('rkh3-quad'); cctvStart(); }
     cycleClips();
     return true;
   }
@@ -416,6 +426,297 @@
     }
   }
 
+  /* ══ 모니터 4분할 — CCTV · 전국관제 · 주변 카메라 · 레키 ═══════════════
+     사장님 확정(2026-12-17 18:44 "적용해봐 백마디 말보다 행동") */
+  var API = 'https://rekka-ai-proxy.mokis6440.workers.dev';
+  var QD = { built: 0, on: 0, cctvT: 0, cam: null };
+
+  function quadHtml() {
+    var g = SVG.globe;
+    return ''
+      + '<div class="rkh3-cell" id="rkh3-c-cctv" data-cell="cctv">'
+      +   '<video class="rkh3-cv" id="rkh3-cctv-v" muted playsinline preload="none"></video>'
+      +   '<span class="c-ttl"><i></i>CCTV</span><span class="c-name" id="rkh3-cctv-n">내 주변 도로 CCTV</span>'
+      +   '<span class="c-st" id="rkh3-cctv-st">불러오는 중…</span>'
+      +   '<button type="button" class="c-btn" data-rkh3c="cctv-re">새로고침</button>'
+      + '</div>'
+      + '<div class="rkh3-cell" id="rkh3-c-pub" data-cell="pub">'
+      +   '<svg class="rkh3-cmap" id="rkh3-cmap" viewBox="0 0 106 150" aria-hidden="true"><g id="rkh3-cmap-g"></g></svg>'
+      +   '<span class="c-ttl"><i></i>전국관제</span>'
+      +   '<span class="c-st" id="rkh3-pub-st">관제망 확인 중…</span>'
+      +   '<button type="button" class="c-btn" data-rkh3c="pub">관제 열기</button>'
+      + '</div>'
+      + '<div class="rkh3-cell" id="rkh3-c-cam" data-cell="cam">'
+      +   '<video class="rkh3-cv" id="rkh3-cam-v" autoplay muted playsinline hidden></video>'
+      +   '<div class="rkh3-cmapbox" id="rkh3-cam-map"></div>'
+      +   '<span class="c-ttl"><i></i>주변 카메라</span>'
+      +   '<span class="c-st" id="rkh3-cam-st">현장을 바로 보여 드립니다</span>'
+      +   '<button type="button" class="c-btn hot" data-rkh3c="cam">카메라 켜기</button>'
+      + '</div>'
+      + '<div class="rkh3-cell" id="rkh3-c-rk" data-cell="rk" role="button" tabindex="0" aria-label="3D 레키 — 톡 하면 1:1 대화">'
+      +   '<video class="rkh3-cv" id="rkh3-qrk-v" muted loop autoplay playsinline preload="auto"></video>'
+      +   '<span class="c-ttl"><i></i>레키</span>'
+      +   '<span class="c-st">톡 하면 1:1 대화</span>'
+      + '</div>';
+  }
+  function buildQuad() {
+    if (QD.built) return;
+    var box = $('rkla-live-panes');
+    if (!box) return;
+    QD.built = 1;
+    try { box.insertAdjacentHTML('beforeend', quadHtml()); } catch (e) { QD.built = 0; return; }
+    var qv = $('rkh3-qrk-v');
+    if (qv) { try { qv.src = clipSrc('idle-listen', 'webm'); qv.play().catch(function () {}); } catch (e1) {} }
+    /* 레키 칸 — 톡 = 대화 */
+    var rk = $('rkh3-c-rk');
+    if (rk) {
+      rk.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); openTalk(); }, true);
+      rk.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openTalk(); } });
+    }
+    var boxEl = $('rkla-live-panes');
+    if (boxEl) boxEl.addEventListener('click', function (ev) {
+      var t = ev.target; if (!t || !t.closest) return;
+      var b = t.closest('[data-rkh3c]'); if (!b) return;
+      ev.preventDefault(); ev.stopPropagation();
+      var a = b.getAttribute('data-rkh3c');
+      if (a === 'cctv-re') { var c = $('rkh3-c-cctv'); if (c) delete c.__started; cctvStart(); }
+      if (a === 'pub') { try { if (global.RK_PUB && global.RK_PUB.open) global.RK_PUB.open(); } catch (e) {} }
+      if (a === 'cam') camToggle();
+    }, true);
+  }
+
+  /* ① 내 주변 도로 CCTV — 앱이 쓰는 같은 worker api */
+  function cctvStart() {
+    var cell = $('rkh3-c-cctv'); if (!cell || cell.__started) return;
+    cell.__started = 1;
+    var v = $('rkh3-cctv-v'), st = $('rkh3-cctv-st'), nm = $('rkh3-cctv-n');
+    function say(t) { if (st) st.textContent = t; }
+    say('가까운 CCTV 찾는 중…');
+    if (!navigator.geolocation) { say('위치 권한이 필요합니다'); return; }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var la = pos.coords.latitude, ln = pos.coords.longitude;
+      fetch(API + '/api/cctv?lat=' + la.toFixed(5) + '&lng=' + ln.toFixed(5) + '&radiusKm=15&limit=6&_=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var it = (j && j.ok && j.items && j.items.length) ? j.items[0] : null;
+          if (!it) {
+            say(j && j.quota && j.quota.blocked ? '국가교통정보센터 한도 — 잠시 뒤 다시' : '이 근처 실시간 CCTV가 없습니다');
+            return;
+          }
+          if (nm) nm.textContent = it.name || '도로 CCTV';
+          say('');
+          var stream = it.stream || (API + '/api/cctv/stream?url=' + encodeURIComponent(it.url || ''));
+          if (it.kind && it.kind !== 'hls') {
+            try { v.src = stream; v.play().catch(function () {}); } catch (e0) {}
+            return;
+          }
+          loadHlsOnce(function () {
+            try {
+              if (global.Hls && Hls.isSupported()) {
+                var h = new Hls({ enableWorker: true, maxBufferLength: 18, liveSyncDurationCount: 4 });
+                h.loadSource(stream); h.attachMedia(v);
+                h.on(Hls.Events.MANIFEST_PARSED, function () { try { v.play(); } catch (e1) {} });
+                cell.__hls = h;
+              } else { v.src = stream; v.play().catch(function () {}); }
+            } catch (e2) { say('다시 연결 중…'); }
+          });
+        })
+        ['catch'](function () { say('연결 오류 — [새로고침]'); });
+    }, function () { say('위치 권한이 필요합니다'); }, { timeout: 9000, maximumAge: 60000 });
+  }
+  function loadHlsOnce(cb) {
+    if (global.Hls) { cb(); return; }
+    var s = document.createElement('script');
+    s.src = 'assets/hls.min.js?v=557';
+    s.onload = cb; s.onerror = cb;
+    document.head.appendChild(s);
+  }
+
+  /* ② 전국관제 — 미니 지도(시·도 경계) + 지금 숫자 */
+  var PM = { built: 0 };
+  function pubPaint() {
+    var g = $('rkh3-cmap-g');
+    if (g && !PM.built && global.RK_PUB_GEO) {
+      PM.built = 1;
+      var d = '', i, j, k, ring, pts;
+      var L0 = 125.6, L1 = 129.7, A0 = 33.0, A1 = 38.7;
+      for (i = 0; i < global.RK_PUB_GEO.length; i++) {
+        var gv = global.RK_PUB_GEO[i];
+        for (j = 0; j < gv.r.length; j++) {
+          ring = gv.r[j]; pts = '';
+          for (k = 0; k < ring.length; k++) {
+            var x = (ring[k][0] - L0) / (L1 - L0) * 106;
+            var y = (A1 - ring[k][1]) / (A1 - A0) * 150;
+            pts += (k ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+          }
+          d += pts + 'Z';
+        }
+      }
+      try { g.innerHTML = '<path d="' + d + '" fill="rgba(56,189,248,.16)" stroke="rgba(125,211,252,.85)" stroke-width=".9" />'; } catch (e0) {}
+    }
+    var st = $('rkh3-pub-st');
+    if (!st) return;
+    var s = null;
+    try { s = global.RK_PUB && global.RK_PUB.state ? global.RK_PUB.state() : null; } catch (e1) {}
+    if (!s) { st.textContent = '관제판 대기 중'; return; }
+    st.textContent = '관제망 ' + (s.hubs || 0) + ' · 돌발 ' + (s.inc || 0) + ' · 송출 ' + (s.feed || 0);
+  }
+
+  /* ③ 주변 카메라 — 권한 전에는 내 위치 지도 + [카메라 켜기] */
+  function camMapPaint() {
+    var box = $('rkh3-cam-map');
+    if (!box || box.getAttribute('data-ok') === '1') return;
+    var la = 37.5665, ln = 126.978;
+    try {
+      var s = global.rklaLive && global.rklaLive.state ? global.rklaLive.state() : null;
+      if (s && s.now && s.now.lat != null) { la = s.now.lat; ln = s.now.lng; }
+    } catch (e) {}
+    var d = 0.008;
+    var src = 'https://www.openstreetmap.org/export/embed.html?bbox=' + (ln - d) + ',' + (la - d) + ',' + (ln + d) + ',' + (la + d)
+      + '&layer=mapnik&marker=' + la + ',' + ln;
+    if (!box.querySelector('iframe')) {
+      try {
+        box.innerHTML = '<iframe src="' + src + '" title="내 위치 지도" loading="lazy" referrerpolicy="no-referrer"></iframe>';
+        box.setAttribute('data-ok', '1');
+      } catch (e2) {}
+    }
+  }
+  function camToggle() {
+    var cell = $('rkh3-c-cam'); if (!cell) return;
+    var v = $('rkh3-cam-v'), st = $('rkh3-cam-st'), btn = cell.querySelector('[data-rkh3c="cam"]');
+    if (QD.cam) {
+      try { QD.cam.getTracks().forEach(function (t) { t.stop(); }); } catch (e0) {}
+      QD.cam = null;
+      if (v) { try { v.srcObject = null; v.hidden = true; } catch (e1) {} }
+      if (st) st.textContent = '현장을 바로 보여 드립니다';
+      if (btn) btn.textContent = '카메라 켜기';
+      cell.classList.remove('cam-on');
+      camMapPaint();
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { if (st) st.textContent = '이 기기에서는 카메라를 열 수 없습니다'; return; }
+    if (st) st.textContent = '카메라 여는 중…';
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+      .then(function (stream) {
+        QD.cam = stream;
+        cell.classList.add('cam-on');
+        if (v) { v.srcObject = stream; v.hidden = false; try { v.play().catch(function () {}); } catch (e2) {} }
+        if (st) st.textContent = '실시간 카메라';
+        if (btn) btn.textContent = '끄기';
+      })
+      ['catch'](function () { if (st) st.textContent = '카메라 권한이 필요합니다 — 폰 설정에서 허용'; });
+  }
+
+  function quadSet(on) {
+    var box = $('rkla-live-panes'); if (!box) return;
+    if (on) {
+      buildQuad();
+      QD.on = 1;
+      box.classList.add('rkh3-quad');
+      cctvStart();
+      pubPaint();
+      camMapPaint();
+      if (QD.timer) clearInterval(QD.timer);
+      QD.timer = setInterval(function () { if (!QD.on) { clearInterval(QD.timer); QD.timer = 0; return; } pubPaint(); }, 4000);
+    } else {
+      QD.on = 0;
+      box.classList.remove('rkh3-quad');
+      if (QD.timer) { clearInterval(QD.timer); QD.timer = 0; }
+      try { var v = $('rkh3-cctv-v'); if (v) { v.pause(); } } catch (e0) {}
+      try { var c = $('rkh3-c-cctv'); if (c && c.__hls) { c.__hls.destroy(); c.__hls = null; delete c.__started; } } catch (e1) {}
+      if (QD.cam) camToggle();
+    }
+    var chip = q('#rkla-live-chips [data-rkh3q]');
+    if (chip) { chip.setAttribute('aria-pressed', on ? 'true' : 'false'); var sp = q('span', chip); if (sp) sp.textContent = on ? '2분할' : '4분할'; }
+  }
+
+  /* ══ 긴급 쇼츠·공지 1화면 집중 모드 ═════════════════════════════════════ */
+  var URG = { el: null, prev: 0 };
+  function urgEl() {
+    if (URG.el) return URG.el;
+    var d = document.createElement('div');
+    d.id = 'rkh3-urg';
+    d.setAttribute('role', 'dialog');
+    d.setAttribute('aria-modal', 'true');
+    d.setAttribute('aria-label', '긴급 방송 — 한 화면으로 보기');
+    d.innerHTML = '<div class="urg-body" id="rkh3-urg-body"></div>'
+      + '<button type="button" class="urg-x" id="rkh3-urg-x">닫기</button>';
+    document.body.appendChild(d);
+    var x = d.querySelector('#rkh3-urg-x');
+    if (x) x.addEventListener('click', function (e) { e.preventDefault(); urgentHide(); });
+    URG.el = d;
+    return d;
+  }
+  function urgentShow(o) {
+    o = o || {};
+    var d = urgEl(), body = d.querySelector('#rkh3-urg-body');
+    if (!body) return false;
+    var src = String(o.src || o.url || '');
+    if (src) {
+      if (/\.(mp4|webm)(\?|$)/i.test(src)) {
+        body.innerHTML = '<video src="' + src + '" autoplay loop playsinline controls></video>';
+      } else if (/youtu/.test(src)) {
+        var id = (src.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1] || '';
+        body.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1" title="긴급 방송" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+      } else {
+        body.innerHTML = '<iframe src="' + src + '" title="긴급 방송" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+      }
+    } else {
+      body.innerHTML = '<div class="urg-tx"><b>' + (o.title || '긴급 공지') + '</b><span>' + (o.text || '') + '</span></div>';
+    }
+    d.classList.add('on');
+    try { document.documentElement.classList.add('rkh3-urging'); } catch (e1) {}
+    return true;
+  }
+  function urgentHide() {
+    var d = URG.el; if (!d) return false;
+    d.classList.remove('on');
+    try { document.documentElement.classList.remove('rkh3-urging'); } catch (e0) {}
+    var body = d.querySelector('#rkh3-urg-body');
+    setTimeout(function () { if (body) body.innerHTML = ''; }, 260);
+    return true;
+  }
+  function urgentWatch() {
+    /* ① 다른 모듈이 이벤트로 알리면 → 집중 모드 */
+    document.addEventListener('rk:urgent', function (ev) { urgentShow((ev && ev.detail) || {}); });
+    /* ② urgent 플래그(장식)가 붙은 방송이 화면에 뜨면 */
+    var lastKey = '';
+    setInterval(function () {
+      if (URG.el && URG.el.classList.contains('on')) return;
+      var n = null;
+      try { n = document.querySelector('[data-urgent="1"]:not([hidden])'); } catch (e) {}
+      if (n) {
+        var v = n.querySelector ? n.querySelector('video, iframe') : null;
+        urgentShow({ src: v ? (v.currentSrc || v.src) : '', title: n.getAttribute('data-urgent-title') || '긴급 방송' });
+        return;
+      }
+      /* ③ 긴급 숏폼 — 레키 숏폼 화면에 «긴급» 방송이 떠 있으면 그 영상 하나로 꽉 채운다 */
+      try {
+        var sh = $('rks-shade');
+        if (!sh || sh.hidden) return;
+        var sheet = $('rks-sheet'); if (!sheet) return;
+        var vis = null;
+        var vids = sheet.querySelectorAll('video.rks-v');
+        for (var i = 0; i < vids.length; i++) {
+          var r = vids[i].getBoundingClientRect();
+          if (r.height > 120 && r.top > -60) { vis = vids[i]; break; }
+        }
+        if (!vis) return;
+        var sl = vis.closest ? vis.closest('.rks-slide, [class*="rks-"]') : null;
+        var tx = sl ? (sl.textContent || '') : '';
+        if (!/긴급/.test(tx)) return;
+        var src = vis.currentSrc || vis.src || '';
+        var key = src || tx.slice(0, 24);
+        if (key === lastKey) return;
+        lastKey = key;
+        urgentShow({ src: src, title: '긴급 방송', text: tx.replace(/\s+/g, ' ').trim().slice(0, 90) });
+      } catch (e3) {}
+    }, 2500);
+  }
+
+  global.RKH3_URGENT = { show: urgentShow, hide: urgentHide, isOpen: function () { return !!(URG.el && URG.el.classList.contains('on')); } };
+  global.RKH3_QUAD = { on: quadSet, isOn: function () { return !!QD.on; } };
+
   /* ── 첫 화면이 그려질 때마다 손본다 ───────────────────────────────────── */
   var tickTimer = 0, ticking = 0, schedT = 0;
   function tick() {
@@ -439,6 +740,7 @@
   function start() {
     tick();
     if (tickTimer) return;
+    try { urgentWatch(); } catch (eU) {}
     tickTimer = setInterval(tick, 900);
     [60, 240, 600, 1200, 2200, 3600].forEach(function (ms) { setTimeout(tick, ms); });
     /* 대문·모니터·대화방이 새로 그려지면 곧바로 */
@@ -454,7 +756,10 @@
     talk: openTalk,
     sync: tick,
     room: function () { try { return { open: roomOpen(), one: q('#rk-vs').className, win: (q('#rk-vs .rkh3-win') || {}).id || '', clips: qa('#rk-vs video.vs-hero-3d').length }; } catch (e) { return null; } },
-    pf: function (spread) { var d = $('rkh3-pf'); if (!d) return false; PF.spread = !!spread; d.classList.toggle('fold', !PF.spread); return true; }
+    pf: function (spread) { var d = $('rkh3-pf'); if (!d) return false; PF.spread = !!spread; d.classList.toggle('fold', !PF.spread); return true; },
+    quad: quadSet,
+    urgent: function (o) { return urgentShow(o); },
+    urgentClose: urgentHide
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
