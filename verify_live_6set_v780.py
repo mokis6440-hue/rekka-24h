@@ -1,10 +1,25 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """v780 실서버 — 🌐 국적 스위치가 6대 세트(관제·만능카메라·내비·표준요금·동의서·긴급신고) 화면 글씨까지 바꾸는지"""
-import os, time
+import functools, http.server, os, socketserver, sys, threading, time
 from playwright.sync_api import sync_playwright
 
-URL = "https://rekka24h.kr/rekka-24h/index.html"
+BASE = os.path.dirname(os.path.abspath(__file__))
+LOCAL = "local" in sys.argv[1:]
+if LOCAL:
+    class _Q(http.server.SimpleHTTPRequestHandler):
+        protocol_version = "HTTP/1.0"
+        def log_message(self, *a):
+            pass
+    class _T(socketserver.ThreadingTCPServer):
+        allow_reuse_address = True
+        daemon_threads = True
+        request_queue_size = 64
+    _srv = _T(("127.0.0.1", 0), functools.partial(_Q, directory=BASE))
+    threading.Thread(target=_srv.serve_forever, daemon=True).start()
+    URL = "http://127.0.0.1:%d/index.html" % _srv.server_address[1]
+else:
+    URL = "https://rekka24h.kr/rekka-24h/index.html"
 OUT = "/workspace/shots/pub-v780"
 os.makedirs(OUT, exist_ok=True)
 
