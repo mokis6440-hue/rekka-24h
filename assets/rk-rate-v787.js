@@ -195,6 +195,9 @@
      ────────────────────────────────────────────────────────────────────────── */
   function calcPlan(p) {
     p = p || {};
+    var role = roleNow();
+    /* 손님 모드 — 계약단가를 보여 주지 않고 국토부 표준요금으로만 계산한다 */
+    if (role.role === 'guest') p.company = 'std';
     var co = companyOf(p.company);
     var f = p.f || {};
     var work = p.work || '견인';
@@ -698,6 +701,31 @@
     return { company: co.name, label: label, before: before, after: v };
   }
 
+  function codeCmd(t) {
+    /* 계약 코드 — 총괄이 발급한 RK-XXXX 를 대조해야만 그 업체 기능이 열린다 */
+    var codeHit = t.match(/RK\s*-\s*([A-Za-z0-9]{4})/i);
+    if (codeHit) {
+      var want = ('RK-' + codeHit[1]).toUpperCase();
+      var me = roleNow();
+      var st0 = loadStaff(), found = null, i0;
+      for (i0 = 0; i0 < st0.length; i0++) if (st0[i0] && String(st0[i0].code).toUpperCase() === want) { found = st0[i0]; break; }
+      if (/(등록|발급|임명|추가)/.test(t) && me.role !== 'owner') return '협력사 코드 발급은 총괄 관리자(4984)만 할 수 있습니다.';
+      if (/(등록|발급|임명|추가)/.test(t) && me.role === 'owner') {
+        var nm = t.replace(/RK\s*-\s*[A-Za-z0-9]{4}/i, '').replace(/등록|발급|임명|추가|해줘|해|협력사|관리자|코드|계약/g, ' ').replace(/\s+/g, ' ').trim();
+        var rec = staffAdd(want, nm || '협력사', nm || '', ['rate', 'doc']);
+        if (!rec) return '코드는 RK-XXXX 형식(영문·숫자 4자리)으로 만들어 주세요. 예) RK-7F2A';
+        return rec.name + ' 님을 협력사로 임명하고 코드 ' + rec.code + ' 를 발급했습니다. 이 코드를 넣은 사람만 ' + (rec.company || '해당 업체') + ' 계약단가와 서류 자동화를 쓸 수 있습니다.';
+      }
+      if (!found) return '코드 ' + want + ' 는 등록된 협력사 코드가 아닙니다. 총괄 관리자에게 발급을 요청해 주세요.';
+      try { writeLS('rk_staff_code_v787', want); } catch (e0) {}
+      return '코드 ' + want + ' 확인 — ' + (found.name || '협력사') + ' 님(' + (found.company || '업체') + ') 권한으로 열었습니다. 계약단가·서류 자동화를 쓰실 수 있습니다.';
+    }
+    if (/(계약한\s*업체|계약\s*업체야|협력사야|우리\s*업체야)/.test(t) && !codeHit) {
+      return '말로만으로는 계약 업체 권한을 열 수 없습니다. 총괄 관리자가 발급한 전용 계약 코드(RK-XXXX)를 넣어 주세요.';
+    }
+    return '';
+  }
+
   /* ──────────────────────────────────────────────────────────────────────────
      10. 명령 실행 — 돌려주는 글을 레키가 그대로 읽는다
      ────────────────────────────────────────────────────────────────────────── */
@@ -705,6 +733,8 @@
     var raw = applyCorr(String(s || ''));
     var t = raw.replace(/\s+/g, ' ').trim();
     if (!t) return '';
+    /* 계약 코드(RK-XXXX)·'계약한 업체야' 같은 말은 의도 판정보다 먼저 본다 */
+    try { var _code = codeCmd(t); if (_code) return _code; } catch (eCode) {}
     var it = intentOf(t);
     if (!it) return '';
 
@@ -732,17 +762,20 @@
     if (it === 'doc') {
       var dp = parseQuote(t);
       var dkind = /동의서/.test(t) ? 'consent' : (/청구/.test(t) ? 'bill' : (/표준요금|계산서/.test(t) ? 'calc' : 'estimate'));
+      if (roleNow().role === 'guest' && (dkind === 'bill' || dkind === 'estimate') && /청구/.test(t)) return '청구서는 4984 관리자 인증 후에 만들 수 있습니다. 일반 고객에게는 표준요금계산서·구난동의서로 안내해 드립니다.';
       var dres = makeDoc(dkind, dp);
       return dres;
     }
 
     if (it === 'rate') {
+      if (!can('rate')) return denyText('rate');
       var r = rateEdit(t);
       if (!r) return '어느 업체의 어떤 단가를 바꿀지 한 번만 더 말해 주세요. 예) "라이드 5구간 기본 18만 원으로 고쳐".';
       return r.company + ' ' + r.label + '을(를) ' + won(r.before) + ' → ' + won(r.after) + '(으)로 바꿔 저장했습니다. 다음 계산부터 바로 적용됩니다.';
     }
 
     if (it === 'pay') {
+      if (!can('pay')) return denyText('pay');
       var mname = findMember(t);
       var wantOff = /(돌려|되돌|해제|취소|미결제로|선결재\s*취소)/.test(t);
       var wantOn = /(완료|처리|선결재|선결제|입금|정산했)/.test(t) && !wantOff && !/미결제\s*(건)?\s*(확인|요약)/.test(t);
@@ -774,6 +807,7 @@
     }
 
     if (it === 'erp') {
+      if (!can('erp')) return denyText('erp');
       var pp = parseQuote(t);
       var plan = calcPlan(pp);
       LAST = { plan: plan, p: pp };
@@ -950,6 +984,16 @@
   function mountPanel(list) {
     try {
       styleOnce();
+      if (!can('rate')) {   /* 손님·권한 없는 사람에게는 계약단가표를 보여 주지 않는다 */
+        if (list && list.querySelector && !$('rk78-guest')) {
+          var gh = document.createElement('div');
+          gh.id = 'rk78-guest';
+          gh.className = 'rk78-wrap';
+          gh.innerHTML = '<div class="rk78-h"><b>🔒 손님 모드</b><span>요금은 국토교통부 표준요금으로만 안내합니다 — 계약단가·정산은 4984 관리자 인증 후에 보입니다</span></div>';
+          if (list.firstElementChild) list.insertBefore(gh, list.firstElementChild); else list.appendChild(gh);
+        }
+        return;
+      }
       if (!list || !list.querySelector) return;
       if ($('rk78-panel')) return;
       var first = list.firstElementChild;
@@ -1409,6 +1453,70 @@
   };
 
   /* ──────────────────────────────────────────────────────────────────────────
+     12-e. 권한 — ① 손님 모드 ② 4984 총괄 관리자 ③ 총괄이 임명한 협력사
+        사장님 확정(2026-12-18): "그렇게 구분시켜" + "내가 관리자로 임명하고 계약한 사람에게만 적용"
+        · 손님  : 견인·국토부 표준요금·계산서·동의서·표. 계약단가·정산·결재·채널은 안 보인다.
+        · 총괄(4984, 목인수): 전부.
+        · 협력사: 총괄이 코드를 발급해 임명한 사람만 — 자기 업체 단가·서류 자동화까지.
+     ────────────────────────────────────────────────────────────────────────── */
+  var LS_STAFF = 'rk_staff_v787';
+  function loadStaff() { var a = readLS(LS_STAFF, []); return (a instanceof Array) ? a : []; }
+  function saveStaff(a) { writeLS(LS_STAFF, (a instanceof Array) ? a : []); }
+  function ownerKey() {
+    try {
+      var k = (typeof window.admKey === 'function' && window.admKey()) || '';
+      if (k) return k;
+      var c = readLS('rk_staff_code_v787', '');
+      return c ? String(c) : '';
+    } catch (e) { return ''; }
+  }
+  function roleNow() {
+    var k = ownerKey();
+    if (!k) return { role: 'guest', name: '손님', label: '손님 모드' };
+    if (k === '4984') return { role: 'owner', name: '목인수', label: '총괄 관리자' };
+    var st = loadStaff();
+    k = String(k).trim().toUpperCase();
+    for (var i = 0; i < st.length; i++) {
+      if (st[i] && String(st[i].code).toUpperCase() === k) {
+        return { role: 'staff', name: st[i].name || '협력사', company: st[i].company || '', perms: st[i].perms || ['rate', 'doc'], label: '협력사' };
+      }
+    }
+    return { role: 'guest', name: '손님', label: '손님 모드' };
+  }
+  /* cap: quote(요금·견적) · doc(문서) · table(표/사진) · rate(계약단가) · pay(정산·결재) · erp · channel(홈페이지·블로그) */
+  var GUEST_CAPS = { quote: 1, doc: 1, table: 1 };
+  function can(cap) {
+    var r = roleNow();
+    if (r.role === 'owner') return true;
+    if (r.role === 'staff') {
+      if (cap === 'channel' || cap === 'pay') return false;
+      var p = r.perms || [];
+      return p.indexOf(cap) >= 0 || p.indexOf('all') >= 0 || cap === 'quote' || cap === 'table';
+    }
+    return !!GUEST_CAPS[cap];
+  }
+  function denyText(cap) {
+    if (cap === 'pay') return '정산·결재는 4984 관리자 인증이 있어야 보여 드립니다. 관리자 비밀번호를 넣으시면 바로 정리해 드릴게요.';
+    if (cap === 'rate') return '계약단가는 4984 관리자(또는 총괄이 임명한 협력사)만 다룰 수 있습니다. 일반 고객에게는 국토교통부 표준요금으로 안내합니다.';
+    if (cap === 'erp') return '라이드 ERP 등록은 4984 관리자 인증 후에 안내해 드립니다.';
+    if (cap === 'channel') return '홈페이지·블로그·채널 관리는 총괄 관리자만 다룹니다.';
+    return '이 기능은 4984 관리자 인증이 필요합니다.';
+  }
+  function staffAdd(code, name, company, perms) {
+    /* 사장님 확정(2026-12-18 "ㅇㅇ") — 총괄 관리자가 발급하는 전용 계약 코드 RK-XXXX 만 인정한다 */
+    code = String(code || '').trim().toUpperCase().replace(/\s/g, '');
+    if (!/^RK-[A-Z0-9]{4}$/.test(code)) return null;
+    var a = loadStaff(), hit = null;
+    for (var i = 0; i < a.length; i++) if (a[i].code === code) { hit = a[i]; break; }
+    var rec = { code: code, name: String(name || '').slice(0, 20), company: String(company || '').slice(0, 24), perms: perms || ['rate', 'doc'], ts: nowIso() };
+    if (hit) { rec.ts = hit.ts; a[i] = rec; } else a.push(rec);
+    saveStaff(a);
+    pushEvent('rate_set', { action: 'staff_add', name: rec.name, company: rec.company });
+    return rec;
+  }
+  function staffDel(code) { var a = loadStaff().filter(function (x) { return x && x.code !== code; }); saveStaff(a); return a.length; }
+
+  /* ──────────────────────────────────────────────────────────────────────────
      13. 바깥에 내주는 손잡이
      ────────────────────────────────────────────────────────────────────────── */
   window.rkRate = {
@@ -1419,6 +1527,7 @@
     cmd: command, parse: parseQuote, intent: intentOf,
     fix: applyCorr, corr: loadCorr, addCorr: addCorr,
     rules: { list: loadCorr, add: addRule, parse: parseRule, text: rulesText, domain: domainOf },
+    who: roleNow, can: can, staff: { list: loadStaff, add: staffAdd, del: staffDel },
     make: makeDoc, table: window.rkRateTable, tablePhoto: window.rkRateTablePhoto, png: drawTablePng,
     themes: THEMES,
     pay: { summary: paySummary, set: paySet, text: payText },

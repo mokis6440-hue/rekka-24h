@@ -62,7 +62,11 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
     pg.on("console", lambda m: errs.append("console:" + m.text[:200]) if m.type == "error" else None)
     pg.goto(URL, wait_until="domcontentloaded")
-    pg.wait_for_timeout(4000)
+    pg.wait_for_timeout(2500)
+    # 사장님 모드(총괄 관리자 4984)로 본다 — 단가·정산·ERP 시험은 관리자 권한에서
+    pg.evaluate("""() => { try { localStorage.setItem('rk_admin_key_v1','4984'); } catch(e) {} }""")
+    pg.reload(wait_until="domcontentloaded")
+    pg.wait_for_timeout(4500)
     # 권한 안내 창을 닫고 화면을 본다(검사용 · 실제 동작은 그대로)
     pg.evaluate("""() => { var d = document.getElementById('rk-perm'); if (d && d.parentNode) d.parentNode.removeChild(d); }""")
     pg.wait_for_timeout(800)
