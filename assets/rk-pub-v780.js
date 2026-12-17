@@ -583,6 +583,17 @@
     '상황실 · 바로출동요청': ['Control room · dispatch now', '调度室·立即派车', '管制室・すぐ出動', 'Phòng điều hành · điều xe ngay'],
     '아니오 · 대표번호 연결': ['No · main number', '不是·拨代表号', 'いいえ・代表番号へ', 'Không · số chính'],
 
+    '타임마크': ['Time mark', '时间标记', 'タイムマーク', 'Dấu giờ'],
+    '플래시': ['Flash', '闪光灯', 'フラッシュ', 'Flash'],
+    '자동': ['Auto', '自动', '自動', 'Tự động'],
+    '전문상담은': ['For an agent press', '专员咨询请按', '専門相談は', 'Tư vấn viên'],
+    '지금 바로 출동이 필요하시면': ['Need a dispatch right now press', '需要立即派车请按', 'すぐ出動が必要なら', 'Cần điều xe ngay'],
+    '대표번호로 거시려면': ['For the main number press', '拨打代表号请按', '代表番号は', 'Số chính'],
+    '를 눌러 주세요.': ['press', '请按', 'を押してください。', 'hãy nhấn'],
+    '더보기': ['More', '更多', 'もっと見る', 'Thêm'],
+    '펼치기': ['Expand', '展开', '開く', 'Mở rộng'],
+    '접기': ['Collapse', '收起', '閉じる', 'Thu gọn'],
+
     /* 안내 문구 */
     '사용설명서': ['User guide', '使用说明', '取扱説明書', 'Hướng dẫn sử dụng'],
     '사용방법': ['How to use', '使用方法', '使い方', 'Cách dùng'],
@@ -663,11 +674,33 @@
       }
     }
   }
+  var leafMap = new WeakMap();
+  function walkLeaf(root, apply) {
+    if (!root || !root.querySelectorAll) return;
+    var els = root.querySelectorAll('b,i,span,em,strong,small,button,label,dt,dd,li,h1,h2,h3,h4,h5,p,div,td,th,a');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.childElementCount) continue;            /* 안쪽에 그림·아이콘이 있으면 건드리지 않는다 */
+      if (el.closest && el.closest(skipSel)) continue;
+      if (skipTags[el.nodeName]) continue;
+      var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!t || !/[가-힣]/.test(t) || t.length > 42) continue;
+      if (apply) {
+        if (!leafMap.has(el)) leafMap.set(el, el.textContent);
+        var hit = dictHit(t);
+        if (hit && el.textContent !== hit) el.textContent = hit;
+      } else {
+        var o = leafMap.get(el);
+        if (o != null && el.textContent !== o) el.textContent = o;
+      }
+    }
+  }
   function translateAll(apply) {
     var root = document.body;
     if (!root) return;
     try {
       walkText(root, apply);
+      walkLeaf(root, apply);
       applyAttrs(root, apply);
     } catch (e) {}
   }
@@ -691,7 +724,7 @@
         var q = moQueue; moQueue = [];
         for (var k = 0; k < q.length; k++) {
           try {
-            if (q[k].nodeType === 1) { walkText(q[k], true); applyAttrs(q[k], true); }
+            if (q[k].nodeType === 1) { walkText(q[k], true); walkLeaf(q[k], true); applyAttrs(q[k], true); }
           } catch (e) {}
         }
       }, 220);
