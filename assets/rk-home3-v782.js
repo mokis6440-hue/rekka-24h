@@ -31,9 +31,7 @@
     left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg>',
     right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5 16 12l-6.5 7"/></svg>',
     swing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9"/><path d="M7.5 5 4.5 8l3 3"/><path d="M20 16h-9"/><path d="M16.5 13l3 3-3 3"/></svg>',
-    rekki: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 16.4V9.2h6.2l2.1 2.4h8.5v4.8z"/><circle cx="8" cy="18.2" r="1.7"/><circle cx="17" cy="18.2" r="1.7"/><path d="M6.4 11.6h1.6"/></svg>',
-    four: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="3.4" width="7.4" height="7.4" rx="1.6"/><rect x="13.2" y="3.4" width="7.4" height="7.4" rx="1.6"/><rect x="3.4" y="13.2" width="7.4" height="7.4" rx="1.6"/><rect x="13.2" y="13.2" width="7.4" height="7.4" rx="1.6"/></svg>',
-    room: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="3.4" width="17.6" height="8" rx="1.6"/><rect x="3.2" y="13.6" width="5" height="7" rx="1.3"/><rect x="9.8" y="13.6" width="5" height="7" rx="1.3"/><rect x="16.4" y="13.6" width="4.4" height="7" rx="1.3"/></svg>'
+    rekki: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 16.4V9.2h6.2l2.1 2.4h8.5v4.8z"/><circle cx="8" cy="18.2" r="1.7"/><circle cx="17" cy="18.2" r="1.7"/><path d="M6.4 11.6h1.6"/></svg>'
   };
 
   /* ── 1층 ① 3D 레키 칸 ─────────────────────────────────────────────────── */
@@ -594,8 +592,8 @@
       row.setAttribute('role', 'group');
       row.setAttribute('aria-label', '빠른 실행 — 4채널 멀티 · 4+1 상황실 · 레키에게 · 정산 · 서류 · 4984');
       row.innerHTML =
-          '<button type="button" class="rkh3-q" data-rkh3q="multi">' + SVG.four + '4채널 멀티</button>'
-        + '<button type="button" class="rkh3-q" data-rkh3q="room">' + SVG.room + '4+1 상황실</button>';
+          '<button type="button" class="rkh3-q" data-rkh3q="multi">4채널 멀티</button>'
+        + '<button type="button" class="rkh3-q" data-rkh3q="room">4+1 상황실</button>';
       row.addEventListener('click', function (ev) {
         var t = ev.target; if (!t || !t.closest) return;
         var b = t.closest('[data-rkh3q]'); if (!b) return;

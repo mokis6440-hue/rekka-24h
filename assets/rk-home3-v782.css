@@ -463,7 +463,7 @@ html.rkh3-urging #rkla-live { filter: brightness(.72) saturate(.9); }
 #rkh3-qrow {
   display: none; position: static;
   flex: 0 0 auto; align-items: center; gap: 2px; min-width: 0;
-  margin: 3px 0 1px; padding: 3px 4px;
+  margin: 3px 0 1px; padding: 3px 2px;
   border-radius: 12px;
   background: linear-gradient(180deg, rgba(15, 29, 48, .94), rgba(8, 18, 32, .96));
   box-shadow: inset 0 0 0 1px rgba(96, 165, 250, .45), 0 8px 18px -14px rgba(0, 0, 0, .95);
@@ -476,10 +476,9 @@ html.rkh3-urging #rkla-live { filter: brightness(.72) saturate(.9); }
   flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 2px;
   height: 26px; padding: 0 6px; border-radius: 999px; border: 1px solid rgba(96, 165, 250, .5);
   background: rgba(30, 64, 175, .22); color: #dbeafe;
-  font: inherit; font-size: 9.5px; font-weight: 900; letter-spacing: -.4px;
+  font: inherit; font-size: 10.5px; font-weight: 900; letter-spacing: -.4px;
   cursor: pointer; white-space: nowrap;
 }
-#rkh3-qrow .rkh3-q svg { width: 11px; height: 11px; flex: 0 0 auto; }
 #rkh3-qrow .rkh3-q.on { background: linear-gradient(160deg, #38bdf8, #2563eb); border-color: transparent; color: #fff; }
 #rkh3-qrow .rkh3-q:active,
 #rkh3-ctrl button:active { transform: scale(.96); }
@@ -501,16 +500,24 @@ html.rkh3-urging #rkla-live { filter: brightness(.72) saturate(.9); }
   position: static !important; right: auto !important; bottom: auto !important; top: auto !important;
   flex: 0 0 auto; height: 26px; padding: 0 6px 0 5px; gap: 2px; border-radius: 999px;
   background: linear-gradient(140deg, rgba(30, 41, 59, .92), rgba(51, 65, 85, .92));
-  color: #e2e8f0; font-size: 9.5px; font-weight: 900; letter-spacing: -.4px;
+  color: #e2e8f0; font-size: 10.5px; font-weight: 900; letter-spacing: -.4px;
   box-shadow: inset 0 0 0 1px rgba(125, 211, 252, .42);
 }
 #rkh3-qrow #rkpb-lang-btn .rkpb-glb { width: 11px; height: 11px; }
-#rkh3-qrow #rkpb-lang-btn .rkpb-lcur { font-size: 9.5px; }
-/* 아주 좁은 폰(360 폭) — 그림을 빼고 글자만 남겨 한 줄에 다 들어가게 */
+#rkh3-qrow #rkpb-lang-btn .rkpb-lcur { font-size: 10.5px; }
+/* 아주 좁은 폰(360 폭) — 글자를 한 단계만 줄여 한 줄에 다 들어가게 */
 @media (max-width: 374px) {
-  #rkh3-qrow .rkh3-q svg { display: none; }
+  #rkh3-qrow { gap: 2px; }
   #rkh3-qrow .rkh3-q,
-  #rkh3-ctrl button { font-size: 9px; padding: 0 5px; }
+  #rkh3-ctrl button,
+  #rkh3-qrow #rkpb-lang-btn { font-size: 10px; padding: 0 5px; }
+}
+@media (max-width: 339px) {
+  #rkh3-qrow { gap: 1px; padding: 3px 1px; }
+  #rkh3-qrow .rkh3-q,
+  #rkh3-ctrl button,
+  #rkh3-qrow #rkpb-lang-btn { font-size: 9.5px; padding: 0 4px; }
+  #rkh3-qrow #rkh3-ctrl button svg { display: none; }
 }
 
 /* ── ⑤ 상황실 세로 배분 — 빠른 실행 줄이 들어와도 아래 4칸 카드는 잘리지 않게 ──
