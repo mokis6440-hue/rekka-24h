@@ -828,14 +828,14 @@
     if (!el) {
       /* v775(사장님 지시) — 칸 본문 톡의 깊이를 나눈다.
          ① 한 번 톡 = 그 칸의 조작 단추 보이기 — 실수로 스크롤하다 갑자기 커지던 것 방지
-         ② 두 번 톡(320ms 안에 같은 칸) = 그 화면 가득 + 모니터 전체화면까지 바로 */
+         ② 두 번 톡(0.42초 안에 같은 칸) = 그 화면 가득 + 모니터 전체화면까지 바로 */
       var pane = t.closest('.rkla-live-pane');
       if (pane && !t.closest('button, a, iframe, .rkla-live-pinfo, .rkla-live-ctrl')) {
         ev.preventDefault();
         var pk = pane.getAttribute('data-pane');
         var nowT = Date.now();
         var lastT = S.tapPane;
-        if (lastT && lastT.k === pk && nowT - lastT.t < 320) { S.tapPane = null; zoomPane(pk); return; }
+        if (lastT && lastT.k === pk && nowT - lastT.t < 420) { S.tapPane = null; zoomPane(pk); return; }
         S.tapPane = { k: pk, t: nowT };
         showCtrl(pk);
         return;

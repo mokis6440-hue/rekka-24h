@@ -111,10 +111,27 @@ def run(pg, tag, prefix="m"):
     pg.on("console", lambda m: errs.append("console:" + m.text) if m.type == "error" else None)
     pg.on("response", lambda r: BAD.append("%d %s" % (r.status, r.url[:120])) if r.status >= 400 else None)
 
-    pg.goto(URL, wait_until="domcontentloaded")
+    last = None
+    for i in range(4):
+        try:
+            pg.goto(URL, wait_until="domcontentloaded")
+            last = None
+            break
+        except Exception as e:
+            last = e
+            print("  ..goto retry %d: %s" % (i + 1, str(e)[:80]), flush=True)
+            pg.wait_for_timeout(1500)
+    if last:
+        raise last
     pg.wait_for_timeout(1200)
     pg.evaluate("()=>{ try{ localStorage.setItem('rk_launcher_v753', JSON.stringify({style:'folders'})) }catch(e){} }")
-    pg.reload(wait_until="domcontentloaded")
+    for i in range(4):
+        try:
+            pg.reload(wait_until="domcontentloaded")
+            break
+        except Exception as e:
+            print("  ..reload retry %d: %s" % (i + 1, str(e)[:80]), flush=True)
+            pg.wait_for_timeout(1500)
     # 첫 화면 권한 안내(#rk-perm)가 화면을 덮고 있으면 [나중에 할게요]로 닫는다 — 실제 포인터로
     pg.wait_for_timeout(4200)
     for sel in ["#rkp-later", "#rk-welcome-x", "#rk-gate .gt-start", "#rk-guide-x"]:
@@ -188,8 +205,8 @@ def run(pg, tag, prefix="m"):
     pos = pg.evaluate("""(id) => { const el = document.querySelector('#rkla-folder .rkla-fitem[data-fapp="'+id+'"]');
         if(!el) return null; const b = el.getBoundingClientRect();
         return {x: Math.round(b.left+b.width/2), y: Math.round(b.top+b.height/2)}; }""", hid["id"]) or hid
-    tap(pg, pos["x"], pos["y"], 90)
-    tap(pg, pos["x"], pos["y"], 600)
+    pg.mouse.click(pos["x"], pos["y"], click_count=2)
+    pg.wait_for_timeout(900)
     g = pg.evaluate(STATE)
     check("두 번 톡 → 바로 전체화면", g["zoomCls"] and (g["state"] or {}).get("zoom") is True, (g["state"] or {}).get("zoom"))
     pg.screenshot(path=os.path.join(OUT, "%s-%s-4-doubletap-full.png" % (TAG, prefix)))
@@ -223,6 +240,17 @@ def run(pg, tag, prefix="m"):
     pg.wait_for_timeout(300)
 
     # ── 6. 모니터 한 번 톡 — 조작 줄만, 크기 그대로 ───────────────────
+    # 돌발 알림 배너(#rk-inc-banner)가 화면 위에 겹치면 판 위치가 밀려 톡이 엉뚱한 곳에 닿는다 — 먼저 닫는다
+    for i in range(3):
+        try:
+            b = pg.query_selector('#rk-inc-banner .rkl-inc-x')
+            if b and b.is_visible():
+                b.click(timeout=800)
+                pg.wait_for_timeout(250)
+        except Exception:
+            pass
+        pg.evaluate("()=>{ const b=document.getElementById('rk-inc-banner'); if(b) b.remove(); }")
+        pg.wait_for_timeout(120)
     pg.evaluate("()=>{ try{ const z=document.querySelector('.rkla-live-zoomx'); if(z && z.offsetParent) z.click(); }catch(e){} }")
     pg.wait_for_timeout(400)
     pg.evaluate("()=>{ try{ window.rklaLive.pick('tv'); window.rklaLive.pick('now'); }catch(e){} }")
@@ -239,8 +267,10 @@ def run(pg, tag, prefix="m"):
     pg.screenshot(path=os.path.join(OUT, "%s-%s-5-monitor-tap-ctrl.png" % (TAG, prefix)))
 
     # ── 7. 모니터 두 번 톡 — 전체화면 ────────────────────────────────
-    tap(pg, pt["x"], pt["y"], 80)
-    tap(pg, pt["x"], pt["y"], 700)
+    pg.evaluate("()=>{ const b=document.getElementById('rk-inc-banner'); if(b) b.remove(); }")
+    pt2 = pane_point(pg, "tv") or pt
+    pg.mouse.click(pt2["x"], pt2["y"], click_count=2)
+    pg.wait_for_timeout(900)
     g = pg.evaluate(STATE)
     check("모니터 두 번 톡 → 전체화면", g["zoomCls"] and (g["state"] or {}).get("zoom") is True, (g["state"] or {}).get("zoom"))
     pg.screenshot(path=os.path.join(OUT, "%s-%s-6-monitor-double-full.png" % (TAG, prefix)))
@@ -297,8 +327,20 @@ def run(pg, tag, prefix="m"):
     print("HTTP 4xx/5xx:", sorted(set(BAD))[:8], flush=True)
 
 
+def launch(pw, tries=5):
+    last = None
+    for i in range(tries):
+        try:
+            return pw.chromium.launch(args=["--no-sandbox"], env=ENV)
+        except Exception as e:
+            last = e
+            print("  ..launch retry %d: %s" % (i + 1, str(e)[:80]), flush=True)
+            time.sleep(7)
+    raise last
+
+
 with sync_playwright() as p:
-    br = p.chromium.launch(args=["--no-sandbox"], env=ENV)
+    br = launch(p)
     ctx = br.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=2,
                          is_mobile=True, has_touch=True,
                          user_agent="Mozilla/5.0 (Linux; Android 14; SM-S911N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36")

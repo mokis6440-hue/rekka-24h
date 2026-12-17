@@ -1089,9 +1089,9 @@
       if (fpLpAt && Date.now() - fpLpAt < 800) { fpLpAt = 0; return; }
       if (fp.edit) { fp.sel = (fp.sel === aid) ? null : aid; fp.move = false; renderFolder(); }
       else {
-        /* v775 — 두 번 톡(330ms 안에 같은 아이콘) = 3단계 건너뛰고 바로 전체화면 */
+        /* v775 — 두 번 톡(0.42초 안에 같은 아이콘) = 3단계 건너뛰고 바로 전체화면 */
         var tapNow = Date.now(), prevTap = fp.tap;
-        if (prevTap && prevTap.id === aid && tapNow - prevTap.t < 330) { fp.tap = null; launchFull(aid); }
+        if (prevTap && prevTap.id === aid && tapNow - prevTap.t < 420) { fp.tap = null; launchFull(aid); }
         else { fp.tap = { id: aid, t: tapNow }; runApp(aid, 'folder'); }
       }
       return;
