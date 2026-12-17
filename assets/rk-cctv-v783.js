@@ -181,7 +181,9 @@
     if (cls.indexOf('cctv-note') >= 0) return 7;
     if (cls.indexOf('rk-tipfold') >= 0 || cls.indexOf('cctv-tip') >= 0) return 8;
     if (cls.indexOf('rk-freejoin') >= 0) return 9;
-    if (cls.indexOf('sheet-fb') >= 0) return 10;
+    /* v783f — 피드백 줄은 설명서의 «맨 끝»(붙박이 바). 뒤에 오는 접이 상자보다 뒤여야
+       스크롤을 끝까지 내렸을 때도 화면 하단에 그대로 붙어 있다. */
+    if (cls.indexOf('sheet-fb') >= 0) return 90;
     if (cls.indexOf('rktog-chip') >= 0) return 11;
     if (cls.indexOf('rk-subfold') >= 0) return 30;
     return 20;

@@ -152,9 +152,21 @@ body #cctv-sheet .rktog-chip.rk782-off,
 body #cctv-sheet #cctv-pane2 .rktog-chip.rk782-off,
 body #cctv-sheet #cctv-pane3 .rktog-chip.rk782-off { display: none !important; }
 
-/* 2-2 설명서의 피드백 줄 — 카드 아래가 아니라 설명서 안에 자연스럽게 */
+/* ── ⑤-2 2-2 설명서의 피드백 줄 — «설명서 맨 끝(스크롤 밑)» 이 아니라 화면 하단에 붙박이 ──
+   (사장님 확정 2026-12-17) 예전에는 설명서 마지막에 있어 끝까지 밀어야만 보였다.
+   → pane3 안에서 position:sticky bottom:0 으로 2-2 화면 하단에 늘 붙어 있고,
+     설명서를 위로 밀어도 하단에 그대로 남는다. 내용이 짧을 때도 margin-top:auto 로
+     하단에 내려앉는다. 설명서 마지막 내용이 바에 가리지 않도록 pane3 아래 여백을 넉넉히. */
+body #cctv-sheet #cctv-pane3 { padding: 0 1px 12px !important; scroll-padding-bottom: 12px; }
 body #cctv-sheet #cctv-pane3 .sheet-fb, body #cctv-sheet #cctv-pane3 #rk-fb-cctv {
-  position: static !important; flex: 0 0 auto; margin: 4px 0 0 !important; width: 100%;
+  position: sticky !important; bottom: 0 !important; z-index: 6;
+  flex: 0 0 auto !important; align-self: stretch;
+  margin: auto 0 0 !important; width: 100%;
+  box-shadow: 0 -9px 15px -9px rgba(2, 132, 199, .42);
+}
+/* 붙박이 바 뒤로 설명서 글자가 비쳐 보이지 않게 바탕을 확실히 */
+body #cctv-sheet #cctv-pane3 .sheet-fb, body #cctv-sheet #cctv-pane3 #rk-fb-cctv {
+  background-color: #fff5f5;
 }
 
 /* ── ⑥ 전체화면 — 앱 안 CSS 전체화면(실기기에서 확실히) ─────────────────── */
