@@ -1,0 +1,18 @@
+/* v789 — 계산기: 빠른 선택·조건 입력은 펼친 채로, 피드백 줄은 문서 맨 끝(입력칸을 덮지 않음) */
+#fold-view[data-panel="calc"] .sheet-fb.fv-fb,
+#fold-view[data-panel="calc"] .sheet-fb {
+  position: static !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  margin: 14px 0 6px !important;
+  z-index: auto !important;
+}
+#fold-view[data-panel="calc"] .fold-body { scroll-padding-bottom: 140px; }
+#fold-view[data-panel="calc"] .calc-form { padding-bottom: 110px; }
+/* 구난상태 [ □전복, □전도, □추락 ] — 닫는 대괄호만 떨어지지 않게 */
+.rk-sf-ckrow { flex-wrap: nowrap !important; column-gap: 1px !important; }
+.rk-sf-ckrow .brk { flex: 0 0 auto; }
+.rk-sf-ckrow label, .rk-sf-ckrow .ck { flex: 0 0 auto; white-space: nowrap; }
+/* 표준요금표(계산서) 위쪽 여유 — 표 상단이 잘리지 않게 */
+#fold-view[data-panel="calc"] .rk-sf, #fold-view[data-panel="calc"] .rk-sf-wrap { padding-top: 6px; }

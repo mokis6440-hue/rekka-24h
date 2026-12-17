@@ -1,0 +1,66 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v789 — 예상 견인요금 계산기 3장 넘김 스타일 + 계산기 화면 정리
+     · 위 탭 [계산기] [2-1 요금표] [2-2 설명서]
+     · 피드백 줄은 화면에 붙어 있지 않고 2-2 설명서 장 맨 끝에 (입력칸을 덮지 않는다)
+     · 계산서(표준요금표) 위·아래 여유 — 표 상단이 잘리지 않게
+     · 구난상태 [ □전복, □전도, □추락 ] — 닫는 대괄호만 다음 줄로 떨어지지 않게
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.rkc789-tabs {
+  position: sticky; top: 0; z-index: 40;
+  display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 4px;
+  margin: 0 0 8px; padding: 4px;
+  border-radius: 13px; border: 1.5px solid #cbe7fb;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .96), rgba(240, 249, 255, .96));
+  -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+  box-shadow: 0 4px 12px rgba(2, 84, 140, .10);
+}
+.rkc789-tab {
+  height: 32px; min-height: 0; padding: 0 6px;
+  border: 0; border-radius: 10px; background: transparent;
+  color: #0b4570; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -.35px;
+  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.rkc789-tab.on {
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #fff; box-shadow: 0 2px 8px rgba(2, 132, 199, .30);
+}
+.rkc789-page { display: none; }
+.rkc789-page.on { display: block; }
+.rkc789-lead {
+  margin: 0 0 8px; padding: 9px 11px; border-radius: 11px;
+  background: #eff8ff; border: 1px solid #bfe3fb; display: flex; flex-direction: column; gap: 2px;
+}
+.rkc789-lead b { font-size: 11.5px; font-weight: 900; color: #0b4570; letter-spacing: -.3px; }
+.rkc789-lead span { font-size: 10.5px; font-weight: 700; color: #33526b; line-height: 1.5; letter-spacing: -.2px; word-break: keep-all; }
+
+/* ── 피드백 줄 — 붙박이 대신 설명서 장 맨 끝 ─────────────────────────────── */
+#fold-view[data-panel="calc"] .rkc789-page .sheet-fb,
+#fold-view[data-panel="calc"] .rkc789-page .sheet-fb.fv-fb {
+  position: static !important;
+  bottom: auto !important;
+  margin: 12px 0 0 !important;
+  order: 99;
+}
+/* ── 입력칸이 키보드에 가리지 않게 — 스크롤 여유 ────────────────────────── */
+#fold-view[data-panel="calc"] .fold-body,
+#fold-view[data-panel="calc"] .rkc789-page { scroll-padding-bottom: 120px; }
+#fold-view[data-panel="calc"] .rkc789-page.on { padding-bottom: 96px; }
+
+/* ── 표준요금표/견인차 표 상단이 잘리지 않게 ─────────────────────────────── */
+#fold-view[data-panel="calc"] .rkc789-page > .calc-biz:first-child,
+#fold-view[data-panel="calc"] .rkc789-page > .rk-sf-wrap:first-child,
+#fold-view[data-panel="calc"] #calc-out,
+#fold-view[data-panel="calc"] .calc-preview { scroll-margin-top: 12px; }
+#fold-view[data-panel="calc"] .rk-sf,
+#fold-view[data-panel="calc"] .rk-sf-wrap { padding-top: 6px; }
+#fold-view[data-panel="calc"] .rk-sf-line:first-child { margin-top: 2px; }
+
+/* ── 구난상태 [ □전복, □전도, □추락 ] — 대괄호만 떨어지지 않게 ───────────── */
+.rk-sf-ckrow { flex-wrap: nowrap !important; column-gap: 1px !important; }
+.rk-sf-ckrow .brk { flex: 0 0 auto; }
+.rk-sf-ckrow label, .rk-sf-ckrow .ck { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 360px) {
+  .rk-sf-ckrow { flex-wrap: wrap !important; }
+  .rk-sf-ckrow .brk:last-child { margin-left: -2px; }
+}
