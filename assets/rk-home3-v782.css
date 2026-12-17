@@ -74,6 +74,19 @@ body #rkla-live .rkla-live-pane-app .rkla-live-apptx b,
 body #rkla-live .rkla-live-pane-app .rkla-live-apptx span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body #rkla-live .rkla-live-pane-app > .rkla-live-exp { right: 32px; }
 
+/* 모니터 우상단 — 머리줄 단추가 세로 볼륨바 밑으로 들어가지 않게, 작은 화면에서는 % 글자를 감춘다
+   ([⛶] 와 % 가 겹치던 것 · 사장님 캡처 17:12) */
+body #rkla-live .rkla-live-hd { padding-right: 22px; }
+/* «크기» 막대(v775)도 머리줄 단추([⛶]·리모컨) 아래에서 시작 — % 글자가 단추를 덮지 않게 */
+body #rkla-live .rkla-sizebar { top: 40px; }
+body #rkla-live:not(.is-zoom) .rkla-live-vol-num { display: none; }
+body #rkla-live:not(.is-zoom) .rkla-live-vol.is-touch .rkla-live-vol-num { display: block; }
+
+/* 모니터 머리줄(소리·확대·리모컨)이 지도 칸 안쪽 요소(레플릿 단추 z 400 등)에 가리지 않게
+   — 칸마다 제자리 쌓임 문맥을 만들어 안쪽 z-index 가 밖으로 나오지 못하게 한다 */
+body #rkla-live .rkla-live-pane { isolation: isolate; z-index: 0; }
+body #rkla-live .rkla-live-stage { isolation: isolate; }
+
 /* 기본 2분할은 «레키 | 내 위치» 좌우로 — 사장님 말씀 «왼쪽 3D 레키 칸» 그대로 */
 #rkla-live-panes.rkh3-two { flex-direction: row !important; }
 #rkla-live-panes.rkh3-two .rkla-live-pane { flex: 1 1 0; min-width: 0; }
