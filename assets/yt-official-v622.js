@@ -523,6 +523,7 @@
   }
 
   function playYt(id) {
+    if (!S.open) return;   /* 닫힌 뒤 늦게 도착한 검색 응답으로 소리가 나지 않게 */
     S.usingLocal = 0;
     S.ytReady = 0;
     S.playing = 1;
@@ -983,6 +984,8 @@
     }
     paintGeneral(q, '찾는 중…');
     search(q, function (items) {
+      if (!S.open) return;                       /* 닫힌 화면에 늦게 온 응답은 버린다 */
+      if (S.tab !== 'search' || S.q !== q) return;  /* 그새 다른 곡을 검색했으면 옛 결과로 덮지 않는다 */
       S.items = items;
       paintGeneral(q);
       if (items.length) playAt(0);
