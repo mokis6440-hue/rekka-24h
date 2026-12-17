@@ -587,6 +587,19 @@ body #cctv-sheet .cctv-map > .cctv-maplegend i { width: 6px; height: 6px; }
 body #cctv-sheet .cctv-map > .cctv-maptabs .cctv-maptab { height: 23px; }
 body #cctv-sheet .cctv-map .cctv-ringcap { top: 36px; padding: 3px 7px 3px 5px; font-size: 9.5px; }
 
+/* ── ⑩ 맨 위 흰 여백 — 제목·읽어주기·접기 줄을 바짝 (사장님 15:24 캡처) ──────────── */
+body #cctv-sheet .cctv-card > .rg-head { padding: 0 8px 1px !important; margin: 0 !important; min-height: 0 !important; }
+body #cctv-sheet .cctv-card > .rg-head .rg-title { font-size: 14px !important; line-height: 1.2 !important; }
+body #cctv-sheet .cctv-card .cctv-topfold { gap: 4px !important; margin: 0 0 2px !important; }
+body #cctv-sheet #cctv-player { gap: 3px !important; margin-top: 0 !important; }
+body #cctv-sheet #cctv-room { margin-bottom: 3px !important; }
+body #cctv-sheet .cctv-card > .rg-sub { margin: 0 0 2px !important; }
+/* 「레키가 읽어드려요」 · 「안내 펼치기」 — 기능은 그대로, 높이만 납작하게 */
+body #cctv-sheet .cctv-card > .rk-read-bar { margin: 0 6px 2px !important; height: 22px !important; min-height: 0 !important; }
+body #cctv-sheet .cctv-card > .rk-read-bar .rk-read-btn { height: 22px !important; min-height: 0 !important; padding: 0 9px !important; font-size: 10px !important; }
+body #cctv-sheet .cctv-card > .rk-read-bar .rk-read-tx { font-size: 10px !important; }
+body #cctv-sheet .cctv-card > .rktog-chip { height: 20px !important; min-height: 0 !important; margin: 0 0 2px !important; padding: 0 8px !important; font-size: 9.5px !important; }
+
 /* ── ⑧ 좁은 폰 보정 ───────────────────────────────────────────────────────── */
 @media (max-width: 380px) {
   body #cctv-sheet #cctv-tabs .cctv-tab { padding: 0 6px; font-size: 10px; }
