@@ -366,6 +366,14 @@
 
   /* 유리 폴더·바둑판·모니터 카드(런처) — 바깥에서 부르는 통로도 직행으로 */
   function wrapLauncherApi() {
+    /* 대문·음성·바로가기가 부르는 통로(rkGateOpen)도 «직행» — 안내 화면을 거치지 않는다.
+       관리자·잠금 메뉴는 directKey 안에서 레키 경고 + 비밀번호 입력으로 이어진다. */
+    if (typeof window.rkGateOpen === 'function' && !window.rkGateOpen.__rk3w) {
+      var og = window.rkGateOpen;
+      var wg = function (k) { if (k && directKey(k, 'gate')) return true; return og.apply(null, arguments); };
+      wg.__rk3w = 1;
+      try { window.rkGateOpen = wg; } catch (eG) {}
+    }
     var keep = {};
     ['rkMenuOpen', 'rkMenuOpenKey'].forEach(function (n) {
       var o = window[n];

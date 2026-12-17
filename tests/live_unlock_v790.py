@@ -49,10 +49,19 @@ with sync_playwright() as p:
     pg.goto(URL, wait_until="domcontentloaded", timeout=90000); pg.wait_for_timeout(8000)
 
     def unlock(sel_input, sel_btn, label):
+        # 어느 쪽 창이 떠도(관리자 시트 입력창 / PIN 입력창) 그 입력창에 넣는다
+        try:
+            pg.wait_for_selector('#adm-key-inp, #rpa-in', state="visible", timeout=10000)
+        except Exception:
+            pass
+        if pg.is_visible('#adm-key-inp'):
+            sel_input, sel_btn = '#adm-key-inp', '#adm-lock .adm-key-row button:last-child'
+        else:
+            sel_input, sel_btn = '#rpa-in', '#rpa-go'
         pg.wait_for_selector(sel_input, state="visible", timeout=8000)
         pg.fill(sel_input, "")
         pg.type(sel_input, "4984")
-        pg.click(sel_btn)
+        pg.evaluate("(s)=>{const b=document.querySelector(s); if(b) b.click();}", sel_btn)
         pg.wait_for_timeout(2200)
         st = pg.evaluate(ST)
         print(label, json.dumps(st, ensure_ascii=False), flush=True)
@@ -64,7 +73,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>{const bs=document.querySelectorAll('#rkpb-root .rkpb-roles button'); if(bs[2]) bs[2].click();}")
     pg.wait_for_timeout(400)
     print("PUB-WARN", json.dumps(pg.evaluate(ST), ensure_ascii=False), flush=True)
-    st = unlock('#adm-key-inp', 'text=열기', "PUB-AFTER")
+    st = unlock('#adm-key-inp', '#adm-lock .adm-key-row button:last-child', "PUB-AFTER")
     pg.screenshot(path=os.path.join(OUT, "adm-unlock-pub.png"))
 
     # ② 유리 폴더 관리자
@@ -78,24 +87,25 @@ with sync_playwright() as p:
     pg.evaluate(RESET); pg.wait_for_timeout(600)
     pg.evaluate("()=>{ try{ window.rkGateOpen && rkGateOpen('bill'); }catch(e){} }"); pg.wait_for_timeout(1600)
     print("GATE-LOCK", json.dumps(pg.evaluate(ST), ensure_ascii=False), flush=True)
-    st = unlock('#adm-key-inp', 'text=열기', "GATE-AFTER")
+    st = unlock('#adm-key-inp', '#adm-lock .adm-key-row button:last-child', "GATE-AFTER")
 
     # ④ openAdminSheet 직접
     pg.evaluate(RESET); pg.wait_for_timeout(600)
     pg.evaluate("()=>{ try{ openAdminSheet(); }catch(e){} }"); pg.wait_for_timeout(1600)
-    st = unlock('#adm-key-inp', 'text=열기', "DIRECT-AFTER")
+    st = unlock('#adm-key-inp', '#adm-lock .adm-key-row button:last-child', "DIRECT-AFTER")
 
     # ⑤ admTab 직접 (잠긴 상태)
     pg.evaluate(RESET); pg.wait_for_timeout(600)
     pg.evaluate("()=>{ try{ admTab('bill'); }catch(e){} }"); pg.wait_for_timeout(1600)
     print("ADMTAB-LOCK", json.dumps(pg.evaluate(ST), ensure_ascii=False), flush=True)
-    st = unlock('#adm-key-inp', 'text=열기', "ADMTAB-AFTER")
+    st = unlock('#adm-key-inp', '#adm-lock .adm-key-row button:last-child', "ADMTAB-AFTER")
 
     # ⑥ 틀린 비밀번호
     pg.evaluate(RESET); pg.wait_for_timeout(600)
     pg.evaluate("()=>{ try{ openAdminSheet(); }catch(e){} }"); pg.wait_for_timeout(1600)
     pg.wait_for_selector('#adm-key-inp', state="visible", timeout=8000)
-    pg.fill('#adm-key-inp', ""); pg.type('#adm-key-inp', "1357"); pg.click('text=열기')
+    pg.fill('#adm-key-inp', ""); pg.type('#adm-key-inp', "1357")
+    pg.evaluate("()=>{const b=document.querySelector('#adm-lock .adm-key-row button:last-child'); if(b) b.click();}")
     pg.wait_for_timeout(2200)
     print("WRONG", json.dumps(pg.evaluate("""()=>{const m=document.getElementById('adm-lock-msg');
       const vis=(e)=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>4&&r.height>4;};
