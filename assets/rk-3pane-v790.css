@@ -199,3 +199,54 @@ body.rk-adm-warn-on #admin-sheet .rg-card {
 
 /* 꺼내 온 카드 안에서는 [꺼내기] 단추를 감춘다(이미 작업대 위) */
 .rk3-dk .rk3-mdf { display: none !important; }
+
+/* ══ ④ 첫 화면 미니 카드 (v790) ══════════════════════════════════════════ */
+/* 미니 지도 — 저작권/확대 박스가 지도를 덮지 않게 자른다 */
+.rk3-minimap { position: relative !important; overflow: hidden !important; }
+.rk3-minimap iframe { position: absolute !important; left: 0 !important; top: 0 !important; }
+.rk3-minimap .leaflet-control-attribution,
+.rk3-minimap .leaflet-control-zoom { display: none !important; }
+
+/* 네이버 미니 프리뷰 — 밝은 검색창 느낌 */
+.rk-nv {
+  width: 100%; height: 100%; min-height: 74px; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  padding: 9px 10px; border-radius: 12px;
+  background: linear-gradient(160deg, #ffffff 0%, #f4fbf6 62%, #eafaf0 100%);
+  box-shadow: inset 0 0 0 1px rgba(3, 199, 90, .22);
+}
+.rk-nv-bar { display: flex; align-items: center; gap: 6px; }
+.rk-nv-n {
+  flex: 0 0 auto; width: 21px; height: 21px; border-radius: 6px;
+  background: linear-gradient(150deg, #03c75a, #00a544); color: #fff;
+  font-size: 13px; font-weight: 900; line-height: 21px; text-align: center;
+  font-family: Pretendard, "Noto Sans KR", system-ui, sans-serif;
+  box-shadow: 0 3px 8px -3px rgba(3, 199, 90, .7);
+}
+.rk-nv-in {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 4px;
+  height: 24px; padding: 0 3px 0 8px; border-radius: 999px;
+  background: #fff; border: 1.4px solid #03c75a; box-shadow: 0 2px 8px -6px rgba(2, 84, 140, .5);
+}
+.rk-nv-in i {
+  flex: 1 1 auto; min-width: 0; font-style: normal; font-size: 9.5px; font-weight: 800;
+  color: #6b8b99; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rk-nv-in b {
+  flex: 0 0 auto; height: 18px; padding: 0 7px; border-radius: 999px;
+  background: linear-gradient(150deg, #03c75a, #00a544); color: #fff;
+  font-size: 9px; font-weight: 900; line-height: 18px; letter-spacing: -.2px;
+}
+.rk-nv-chips { display: flex; gap: 4px; overflow: hidden; }
+.rk-nv-chips span {
+  flex: 0 0 auto; padding: 3px 7px; border-radius: 999px;
+  background: rgba(255, 255, 255, .92); border: 1px solid rgba(3, 199, 90, .28);
+  color: #0f6b3c; font-size: 9px; font-weight: 900; letter-spacing: -.3px; white-space: nowrap;
+}
+.rk-nv-foot { display: flex; align-items: center; gap: 4px; font-size: 8.5px; font-weight: 800; color: #5b7d6a; letter-spacing: -.2px; }
+.rk-nv-dot { width: 5px; height: 5px; border-radius: 50%; background: #03c75a; box-shadow: 0 0 0 2px rgba(3, 199, 90, .18); }
+
+/* 카테고리 칩 줄 — 오른쪽 🌐 EN·연필 영역을 침범하지 않게 폭을 나눈다 */
+#rk-dock .rkdb-tabbar { display: flex; align-items: center; gap: 4px; }
+#rk-dock .rkdb-tabs { flex: 1 1 auto !important; min-width: 0 !important; overflow-x: auto !important; padding-right: 4px !important; }
+#rk-dock .rkdb-tr { flex: 0 0 auto !important; margin-left: 2px !important; }
