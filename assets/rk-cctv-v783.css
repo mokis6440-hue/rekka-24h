@@ -1,0 +1,293 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v783 — 01 고속도로 CCTV
+     · 맨 위 1줄 헤더 [도로 CCTV] [모니터] [2-1 목록] [2-2 설명서] [✕]
+     · 페이지 셋(모니터 / 2-1 목록 / 2-2 설명서) 좌우 넘김
+     · 1페이지는 순수 모니터(세로 스크롤 0) · 피드백 줄은 2-2 설명서로
+     · 전체화면은 «앱 안 CSS 전체화면» 으로 확실히 (position:fixed 강제)
+     · 상황실 4+1 — 메인 1 위 · 4채널 아래 · 15초 일시 전면노출(형광 점멸 + 고정/해제)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 카드 = 고정 높이 · 위 1줄 헤더 ─────────────────────────────────────── */
+body #cctv-sheet .rg-card.cctv-card {
+  display: flex; flex-direction: column;
+  height: calc(var(--vvh, 100dvh) - 96px);
+  max-height: calc(var(--vvh, 100dvh) - 96px);
+  overflow: hidden !important;
+  padding: 4px 8px 0;
+}
+body.rk-gate-back-on #cctv-sheet .rg-card.cctv-card {
+  height: calc(var(--vvh, 100dvh) - 104px);
+  max-height: calc(var(--vvh, 100dvh) - 104px);
+}
+body #cctv-sheet .rg-card.cctv-card > .rg-sub,
+body #cctv-sheet .rg-card.cctv-card > .rg-head { display: none !important; }
+body #cctv-sheet .rg-card.cctv-card > .rg-grip { height: 3px; min-height: 0; margin: 0 0 2px; padding: 0; }
+body #cctv-sheet .cctv-pager { display: none !important; }
+
+body #cctv-sheet #cctv-hd782 {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 4px;
+  height: 34px; margin: 0 0 4px; padding: 2px 3px 2px 6px;
+  border-radius: 12px; border: 1px solid #dbeafe;
+  background-image: linear-gradient(#ffffff, #f3f9ff);
+  box-shadow: 0 1px 6px rgba(2, 132, 199, .10);
+  overflow: hidden;
+}
+body #cctv-sheet #cctv-hd782 .rk782-tt {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px;
+  font-size: 12px; font-weight: 900; letter-spacing: -.5px; color: #0c4a6e; white-space: nowrap;
+}
+body #cctv-sheet #cctv-hd782 .rk782-tt .rk-ico { width: 13px; height: 13px; }
+body #cctv-sheet #cctv-hd782 .rk782-tt i { font-style: normal; }
+
+body #cctv-sheet #cctv-hd782 .rk782-tb {
+  flex: 1 1 auto; min-width: 0; height: 27px; padding: 0 4px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  border: 1px solid transparent; border-radius: 9px;
+  background: #eef6ff; color: #1e4e79;
+  font-family: inherit; font-size: 10.5px; font-weight: 900; letter-spacing: -.5px; line-height: 1;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+body #cctv-sheet #cctv-hd782 .rk782-tb .rk-ico { width: 10px; height: 10px; }
+body #cctv-sheet #cctv-hd782 .rk782-tb span { overflow: hidden; text-overflow: ellipsis; }
+/* 색상 탭 — 모니터=파랑 · 2-1 목록=연한 빨강(소프트 레드) · 2-2 설명서=연한 주황 */
+body #cctv-sheet #cctv-hd782 .rk782-tb.t1.on { background-image: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; border-color: #0284c7; box-shadow: 0 2px 8px rgba(2, 132, 199, .3); }
+body #cctv-sheet #cctv-hd782 .rk782-tb.t2 { background-image: linear-gradient(135deg, #fff1f2, #ffe4e6); color: #b91c1c; border-color: #fecdd3; }
+body #cctv-sheet #cctv-hd782 .rk782-tb.t2.on { background-image: linear-gradient(135deg, #fb7185, #e11d48); color: #fff; border-color: #e11d48; box-shadow: 0 2px 8px rgba(225, 29, 72, .28); }
+body #cctv-sheet #cctv-hd782 .rk782-tb.t3 { background-image: linear-gradient(135deg, #fff7ed, #ffedd5); color: #c2410c; border-color: #fed7aa; }
+body #cctv-sheet #cctv-hd782 .rk782-tb.t3.on { background-image: linear-gradient(135deg, #fdba74, #ea580c); color: #fff; border-color: #ea580c; box-shadow: 0 2px 8px rgba(234, 88, 12, .26); }
+body #cctv-sheet #cctv-hd782 .rk782-pg { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; padding: 0 1px; }
+body #cctv-sheet #cctv-hd782 .rk782-pg i { display: block; width: 5px; height: 5px; border-radius: 50%; background: #cbd5e1; }
+body #cctv-sheet #cctv-hd782 .rk782-pg i.on { background: #0284c7; }
+body #cctv-sheet #cctv-hd782 .rk782-x {
+  flex: 0 0 auto; width: 27px; height: 27px; min-width: 27px; padding: 0; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: 1px solid #e2e8f0; background: #fff; color: #334155;
+  box-shadow: none; cursor: pointer;
+}
+body #cctv-sheet #cctv-hd782 .rk782-x .rk-ico { width: 14px; height: 14px; }
+
+/* ── ② 페이지 상자 ──────────────────────────────────────────────────────── */
+body #cctv-sheet .cctv-panes { flex: 1 1 auto; min-height: 0; width: 100%; display: block; position: relative; overflow: hidden; }
+body #cctv-sheet .cctv-pane {
+  display: none; width: 100%; height: 100%; min-width: 0;
+  overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain; touch-action: pan-y; padding: 0 1px 8px;
+}
+body #cctv-sheet .cctv-pane.on { display: flex; flex-direction: column; animation: rkPaneIn782 .18s ease-out; }
+@keyframes rkPaneIn782 { from { opacity: .4 } to { opacity: 1 } }
+body #cctv-sheet .cctv-pane[hidden] { display: none !important; }
+
+/* ── ③ 1페이지 = 순수 모니터 (세로 스크롤 0) ─────────────────────────────── */
+body #cctv-sheet #cctv-pane1 { gap: 3px; overflow: hidden; }
+body #cctv-sheet #cctv-pane1 .cctv-search { margin: 0; gap: 4px; flex: 0 0 auto; }
+body #cctv-sheet #cctv-pane1 .cctv-qbox { height: 30px; }
+body #cctv-sheet #cctv-pane1 .cctv-q-btn { height: 30px; padding: 0 8px; font-size: 11px; }
+body #cctv-sheet #cctv-pane1 .cctv-vhint { margin: 0; font-size: 10.5px; flex: 0 0 auto; }
+body #cctv-sheet #cctv-pane1 #cctv-player { gap: 2px; flex: 0 0 auto; margin-top: 0 !important; }
+body #cctv-sheet #cctv-pane1 #cctv-tabs { flex: 0 0 auto; }
+body #cctv-sheet #cctv-pane1 .cctv-topfold-btn { display: none !important; }
+/* 상황실 4분할 — 두 줄 고정 높이 */
+body #cctv-sheet #cctv-pane1 #cctv-room {
+  height: clamp(104px, 14.4vh, 168px) !important;
+  grid-template-rows: 1fr 1fr !important;
+  overflow: hidden;
+}
+body #cctv-sheet #cctv-pane1 #cctv-room .rkc-rt,
+body #cctv-sheet #cctv-player.room #cctv-room .rkc-rt {
+  aspect-ratio: auto !important; width: 100% !important; height: 100% !important; min-height: 0 !important;
+}
+/* 메인 1화면 */
+body #cctv-sheet #cctv-pane1 #cctv-player.room:not(.rkc-sized):not(.rk-fs) #cctv-slot1 .cctv-stage {
+  height: clamp(96px, 13vh, 146px) !important; aspect-ratio: auto !important; max-height: none !important;
+}
+body #cctv-sheet #cctv-pane1 #cctv-player.duo:not(.rkc-sized):not(.rk-fs) .cctv-stage {
+  height: clamp(112px, 16vh, 176px) !important; aspect-ratio: auto !important;
+}
+body #cctv-sheet #cctv-pane1 .cctv-grip { margin: 0; height: 18px; }
+body #cctv-sheet #cctv-pane1 .cctv-tools { margin: 0; }
+body #cctv-sheet #cctv-pane1 #cctv-mapbox { margin: 0; gap: 2px; flex: 0 0 auto; }
+body #cctv-sheet #cctv-pane1 .cctv-map { height: clamp(96px, 14vh, 190px); min-height: 84px; }
+body #cctv-sheet #cctv-pane1 .cctv-map.rkc-sized { height: var(--rkc-mh, 200px) !important; flex: 0 0 auto; }
+
+/* ── ④ 2-1 목록 · 2-2 설명서 ────────────────────────────────────────────── */
+body #cctv-sheet #cctv-pane2, body #cctv-sheet #cctv-pane3 { gap: 7px; }
+body #cctv-sheet #cctv-pane2 .cctv-now, body #cctv-sheet #cctv-pane3 .cctv-now { margin: 0; }
+body #cctv-sheet #cctv-pane2 .cctv-favhead { margin: 2px 0 0; }
+body #cctv-sheet #cctv-pane2 .rk-sched, body #cctv-sheet #cctv-pane2 .rk-long,
+body #cctv-sheet #cctv-pane3 .rk-sched, body #cctv-sheet #cctv-pane3 .rk-long { margin: 0; }
+body #cctv-sheet #cctv-pane2 .cctv-list { max-height: none !important; overflow-y: visible !important; }
+body #cctv-sheet #cctv-pane2 .cctv-tip, body #cctv-sheet #cctv-pane2 .cctv-note,
+body #cctv-sheet #cctv-pane3 .cctv-tip, body #cctv-sheet #cctv-pane3 .cctv-note { margin: 0; }
+
+body #cctv-sheet .cctv-p2head, body #cctv-sheet .cctv-p3head {
+  display: flex; align-items: center; gap: 5px; padding: 1px 2px 0;
+  font-size: 11px; font-weight: 900; letter-spacing: -.3px; color: #0369a1;
+}
+body #cctv-sheet .cctv-p3head { color: #9a3412; }
+body #cctv-sheet .cctv-p2head .rk-ico { width: 13px; height: 13px; color: #0284c7; }
+body #cctv-sheet .cctv-p3head .rk-ico { width: 13px; height: 13px; color: #ea580c; }
+body #cctv-sheet .cctv-p2head b, body #cctv-sheet .cctv-p3head b { flex: 0 0 auto; }
+body #cctv-sheet .cctv-p2head span, body #cctv-sheet .cctv-p3head span {
+  font-weight: 800; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ── ⑤ «안내 펼치기» 칩이 «레키가 읽어드려요» 줄을 덮던 겹침 제거 ─────────── */
+body #cctv-sheet .cctv-card > .rk-read-bar,
+body #cctv-sheet #cctv-pane3 .rk-read-bar {
+  position: static !important; display: flex !important; align-items: center;
+  flex: 0 0 auto; height: auto !important; min-height: 26px !important;
+  margin: 0 !important; padding: 0 1px; overflow: visible;
+}
+body #cctv-sheet .rk-read-bar .rk-read-btn { height: 26px !important; min-height: 26px !important; padding: 0 10px !important; font-size: 10.5px !important; }
+body #cctv-sheet #cctv-pane3 .rktog-chip,
+body #cctv-sheet #cctv-pane2 .rktog-chip {
+  position: static !important; display: inline-flex !important; flex: 0 0 auto;
+  align-self: flex-start; height: 26px !important; min-height: 26px !important;
+  margin: 0 !important; padding: 0 11px !important; font-size: 10.5px !important;
+  z-index: auto !important; transform: none !important;
+}
+body #cctv-sheet .rk-read-bar + .rktog-chip { margin-top: 4px !important; }
+body #cctv-sheet .rktog-chip.rk782-off,
+body #cctv-sheet #cctv-pane2 .rktog-chip.rk782-off,
+body #cctv-sheet #cctv-pane3 .rktog-chip.rk782-off { display: none !important; }
+
+/* 2-2 설명서의 피드백 줄 — 카드 아래가 아니라 설명서 안에 자연스럽게 */
+body #cctv-sheet #cctv-pane3 .sheet-fb, body #cctv-sheet #cctv-pane3 #rk-fb-cctv {
+  position: static !important; flex: 0 0 auto; margin: 4px 0 0 !important; width: 100%;
+}
+
+/* ── ⑥ 전체화면 — 앱 안 CSS 전체화면(실기기에서 확실히) ─────────────────── */
+body #cctv-sheet #cctv-player.rk-fs,
+body #cctv-sheet #cctv-pane1 #cctv-player.rk-fs,
+body #cctv-sheet .cctv-panes #cctv-player.rk-fs,
+body #cctv-sheet .cctv-pane #cctv-player.rk-fs {
+  position: fixed !important;
+  inset: 0 !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+  width: 100vw !important; max-width: 100vw !important;
+  height: 100vh !important; height: 100dvh !important;
+  max-height: 100dvh !important; min-height: 0 !important;
+  margin: 0 !important; padding: 0 0 env(safe-area-inset-bottom, 0px) !important;
+  border: 0 !important; border-radius: 0 !important;
+  background: #000 !important; z-index: 100000 !important;
+  display: flex !important; flex-direction: column; justify-content: flex-start; gap: 4px;
+  overflow: hidden;
+}
+/* 전체화면일 때 페이지 상자·카드의 넘침 제한을 풀어 화면 끝까지 */
+body #cctv-sheet .cctv-panes:has(#cctv-player.rk-fs) { overflow: visible !important; }
+body #cctv-sheet .cctv-card:has(#cctv-player.rk-fs) { overflow: visible !important; }
+body #cctv-sheet #cctv-player.rk-fs #cctv-room { display: none !important; }
+body #cctv-sheet #cctv-player.rk-fs .cctv-duo { flex: 1 1 auto; min-height: 0; height: auto; }
+body #cctv-sheet #cctv-player.rk-fs #cctv-slot1,
+body #cctv-sheet #cctv-player.rk-fs #cctv-slot2 { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+body #cctv-sheet #cctv-player.rk-fs .cctv-stage { flex: 1 1 auto !important; width: 100%; height: 100% !important; min-height: 0 !important; aspect-ratio: auto !important; border-radius: 0 !important; }
+body #cctv-sheet #cctv-player.rk-fs .cctv-video { width: 100%; height: 100%; object-fit: contain; }
+body #cctv-sheet #cctv-player.rk-fs .cctv-slotno,
+body #cctv-sheet #cctv-player.rk-fs #cctv-grip,
+body #cctv-sheet #cctv-player.rk-fs #cctv-spot782 { display: none !important; }
+body #cctv-sheet #cctv-player.rk-fs .cctv-stage { display: block !important; }
+body #cctv-sheet #cctv-player.rk-fs .cctv-fsx {
+  position: absolute !important; top: max(40px, calc(env(safe-area-inset-top, 0px) + 40px)); right: 10px;
+  width: 32px !important; height: 32px !important; min-width: 32px; padding: 0;
+  display: inline-flex !important; align-items: center; justify-content: center;
+  border-radius: 50%; z-index: 33;
+}
+body #cctv-sheet #cctv-player.rk-fs .cctv-tools {
+  position: absolute !important; left: 0; right: 0; bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  margin: 0; padding: 0 10px; z-index: 32;
+}
+body #cctv-sheet #cctv-player.rk-fs .cctv-duotoggle { position: absolute !important; top: 6px; right: 50px; z-index: 33; margin: 0; }
+body #cctv-sheet #cctv-player.rk-fs .cctv-badges { position: absolute !important; z-index: 33; }
+body #cctv-sheet #cctv-player.rk-fs .cctv-nav { z-index: 31; }
+body #cctv-sheet #cctv-player.rk-fs .cctv-rotbtn { position: absolute !important; z-index: 33; }
+/* 전체화면에서는 시트 아래 3단추 줄은 감춘다 */
+body #cctv-sheet:has(#cctv-player.rk-fs) .cctv-bnav { display: none !important; }
+body #cctv-sheet:has(#cctv-player.rk-fs) .cctv-panes { padding-bottom: 0 !important; }
+
+/* 회전(가로 꽉찬 화면) — 영상만 90도 돌려 화면을 꽉 채운다 */
+body #cctv-sheet #cctv-player.rk-rot { background: #000 !important; }
+body #cctv-sheet #cctv-player.rk-rot .cctv-duo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+body #cctv-sheet #cctv-player.rk-rot .cctv-slot { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+body #cctv-sheet #cctv-player.rk-rot #cctv-slot2 { display: none !important; }
+body #cctv-sheet #cctv-player.rk-rot .cctv-stage { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto !important; border-radius: 0 !important; }
+body #cctv-sheet #cctv-player.rk-rot .cctv-video,
+body #cctv-sheet .cctv-player.rk-rot .cctv-video {
+  position: absolute !important; top: 50% !important; left: 50% !important;
+  width: 100vh !important; height: 100vw !important;
+  max-width: none !important; max-height: none !important;
+  transform: translate(-50%, -50%) rotate(90deg) !important;
+  object-fit: contain !important;
+}
+body #cctv-sheet #cctv-player.rk-rot .cctv-tools { display: none !important; }
+body #cctv-sheet #cctv-player.rk-rot .cctv-rotbtn { top: auto !important; bottom: 10px !important; left: 10px !important; z-index: 40; }
+
+/* ── ⑦ 상황실 4+1 — 메인 1 위 · 4채널 아래 ─────────────────────────────── */
+body #cctv-sheet #cctv-player.room #cctv-duo { order: 0; }
+body #cctv-sheet #cctv-player.room #cctv-room { order: 1; margin-top: 3px; }
+body #cctv-sheet #cctv-player.room #cctv-room-bar { order: 2; }
+
+/* 15초 일시 전면노출 — 메인 테두리에만 형광 불빛 점멸 */
+@keyframes rkSpotGlow {
+  0%   { box-shadow: 0 0 0 2px rgba(217, 255, 0, .95), 0 0 10px 3px rgba(217, 255, 0, .75), inset 0 0 12px rgba(217, 255, 0, .35); }
+  50%  { box-shadow: 0 0 0 3px rgba(163, 230, 53, .95), 0 0 22px 9px rgba(163, 230, 53, .85), inset 0 0 20px rgba(163, 230, 53, .5); }
+  100% { box-shadow: 0 0 0 2px rgba(217, 255, 0, .95), 0 0 10px 3px rgba(217, 255, 0, .75), inset 0 0 12px rgba(217, 255, 0, .35); }
+}
+body #cctv-sheet #cctv-player.rkc-spot #cctv-slot1 .cctv-stage {
+  animation: rkSpotGlow 1.05s ease-in-out infinite;
+  border: 2px solid #d9ff00 !important;
+  border-radius: 10px;
+}
+body #cctv-sheet #cctv-player.rkc-spot-pin #cctv-slot1 .cctv-stage {
+  animation: none;
+  box-shadow: 0 0 0 3px rgba(217, 255, 0, .95), 0 0 20px 8px rgba(163, 230, 53, .7);
+}
+body #cctv-sheet #cctv-player.rkc-spot #cctv-slot1 .cctv-stage::after {
+  content: ''; position: absolute; inset: 0; border-radius: 10px; pointer-events: none;
+  box-shadow: inset 0 0 22px rgba(217, 255, 0, .55);
+}
+body #cctv-sheet #cctv-player.rkc-spot #cctv-room .rkc-rt { opacity: .72; }
+
+body #cctv-sheet #cctv-spot782 {
+  position: absolute; left: 50%; top: 26px; transform: translateX(-50%); max-width: calc(100% - 24px);
+  z-index: 14; display: none; align-items: center; gap: 5px;
+  padding: 3px 4px 3px 9px; border-radius: 999px;
+  background: rgba(6, 24, 12, .82); border: 1px solid rgba(217, 255, 0, .85);
+  box-shadow: 0 0 12px rgba(217, 255, 0, .55);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+body #cctv-sheet #cctv-spot782 .rk782-spot-nm {
+  max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 10.5px; font-weight: 900; letter-spacing: -.3px; color: #ffffff;
+}
+body #cctv-sheet #cctv-player.rkc-spot #cctv-slot1 .cctv-badges > b { display: none !important; }
+body #cctv-sheet #cctv-spot782 .rk782-spot-tx {
+  font-size: 10.5px; font-weight: 900; letter-spacing: -.2px; color: #d9ff00; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+body #cctv-sheet #cctv-spot782 .rk782-spot-b {
+  display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 9px;
+  border-radius: 999px; border: 0; background: #d9ff00; color: #10240a;
+  font-family: inherit; font-size: 10.5px; font-weight: 900; letter-spacing: -.2px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+body #cctv-sheet #cctv-spot782 .rk782-spot-b .rk-ico { width: 11px; height: 11px; color: #10240a; }
+body #cctv-sheet #cctv-player.rkc-spot-pin #cctv-spot782 .rk782-spot-b { background: #fff; color: #0f172a; }
+body #cctv-sheet #cctv-player.rkc-spot-pin #cctv-spot782 .rk782-spot-b .rk-ico { color: #0f172a; }
+body #cctv-sheet #cctv-player.rkc-spot-pin #cctv-spot782 { border-color: #ffffff; box-shadow: 0 0 10px rgba(255, 255, 255, .5); }
+
+/* ── ⑧ 좁은 폰·넓은 화면 ────────────────────────────────────────────────── */
+@media (max-width: 366px) {
+  body #cctv-sheet #cctv-hd782 .rk782-tb { font-size: 9.5px; padding: 0 2px; }
+  body #cctv-sheet #cctv-hd782 .rk782-tb .rk-ico { display: none; }
+  body #cctv-sheet #cctv-hd782 .rk782-tt { font-size: 11px; }
+  body #cctv-sheet #cctv-hd782 .rk782-tt i { display: none; }
+}
+@media (min-width: 900px) {
+  body #cctv-sheet .rg-card.cctv-card { height: calc(var(--vvh, 100dvh) - 88px); max-height: calc(var(--vvh, 100dvh) - 88px); }
+  body #cctv-sheet #cctv-pane1 .cctv-map { height: clamp(210px, 28vh, 330px); }
+  body #cctv-sheet #cctv-hd782 { height: 38px; }
+  body #cctv-sheet #cctv-hd782 .rk782-tb { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body #cctv-sheet #cctv-player.rkc-spot #cctv-slot1 .cctv-stage { animation: none; }
+}
