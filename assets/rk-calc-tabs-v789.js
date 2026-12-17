@@ -13,9 +13,9 @@
   window.__rkCalcTabs789 = 1;
 
   var TABS = [
-    { k: 'calc', t: '계산기' },
-    { k: 'fee', t: '2-1 요금표' },
-    { k: 'guide', t: '2-2 설명서' }
+    { k: 'calc', t: '1 계산' },
+    { k: 'opt', t: '2-1 종별·옵션' },
+    { k: 'fee', t: '2-2 요금표·설명' }
   ];
   var S = { on: 0, page: 'calc', built: 0, x0: 0, y0: 0, dx: 0 };
 
@@ -34,16 +34,16 @@
     if (!S.built) return;
     var panel = $('#fold-view[data-panel="calc"]');
     if (!panel) return;
-    var p2 = $('.rkc789-page[data-p="fee"]', panel);
-    var p3 = $('.rkc789-page[data-p="guide"]', panel);
+    var p2 = $('.rkc789-page[data-p="opt"]', panel);
+    var p3 = $('.rkc789-page[data-p="fee"]', panel);
     var p1 = $('.rkc789-page[data-p="calc"]', panel);
     if (!p1 || !p2 || !p3) return;
     /* ① 2-1 요금표 — 사용탭의 «요금 안내» 장(#fee)을 통째로 이 계산기 안 2-1 로 */
     var fee = document.getElementById('fee');
-    if (fee && fee.parentNode !== p2) {
+    if (fee && fee.parentNode !== p3) {
       try {
         fee.classList.add('rkc789-fee-in');
-        p2.appendChild(fee);
+        p3.appendChild(fee);
         /* 요금표는 접힘을 펼쳐 두어 2-1 을 열면 바로 보이게 */
         var fd = fee.querySelector('details');
         if (fd) fd.open = true;
@@ -52,7 +52,27 @@
     qa('details', panel).forEach(function (d) {
       if (isFeeBlock(d) && d.parentNode !== p2) { try { p2.appendChild(d); } catch (e9) {} }
     });
-    /* ② 할증·유의 안내 글 + 늦게 붙는 피드백 줄 — 2-2 맨 끝 */
+    /* ② 2-1 = 추가 기능·세부 설정(빠른 종별선택 · 손글씨 · 세부 옵션) */
+    var OPT_WORDS = ['빠른 선택', '적재 · 구난 설정', '적재·구난 설정', '할증 · 구난 · 장비', '사업자 정보'];
+    var opt = $('.rkc789-page[data-p="opt"]', panel);
+    if (opt) {
+      qa('details', panel).forEach(function (d) {
+        var sm = d.querySelector('summary');
+        var t = sm ? String(sm.textContent || '') : '';
+        for (var k = 0; k < OPT_WORDS.length; k++) {
+          if (t.indexOf(OPT_WORDS[k]) >= 0) {
+            if (d.parentNode !== opt) { try { opt.appendChild(d); } catch (eO) {} }
+            break;
+          }
+        }
+      });
+      /* 손글씨·서명 단추가 든 줄도 2-1 로 (기능은 그대로, 자리만) */
+      qa('[onclick*="openSignPad"], [onclick*="signSetup"], .calc-sign, .sign-row', panel).forEach(function (b) {
+        var host = b.closest('.calc-etc-line, .calc-f, label') || b;
+        if (host && host.parentNode !== opt && !opt.contains(host)) { try { opt.appendChild(host); } catch (eS) {} }
+      });
+    }
+    /* ③ 할증·유의 안내 글 + 늦게 붙는 피드백 줄 — 2-2 맨 끝 */
     qa('.calc-hint', panel).forEach(function (h) {
       if (h.parentNode !== p3) { try { p3.appendChild(h); } catch (e1) {} }
     });
@@ -84,8 +104,8 @@
     var wrap = document.createElement('div');
     wrap.className = 'rkc789-wrap';
     var p1 = document.createElement('div'); p1.className = 'rkc789-page on'; p1.setAttribute('data-p', 'calc');
-    var p2 = document.createElement('div'); p2.className = 'rkc789-page'; p2.setAttribute('data-p', 'fee');
-    var p3 = document.createElement('div'); p3.className = 'rkc789-page'; p3.setAttribute('data-p', 'guide');
+    var p2 = document.createElement('div'); p2.className = 'rkc789-page'; p2.setAttribute('data-p', 'opt');
+    var p3 = document.createElement('div'); p3.className = 'rkc789-page'; p3.setAttribute('data-p', 'fee');
     wrap.appendChild(p1); wrap.appendChild(p2); wrap.appendChild(p3);
 
     body.insertBefore(bar, body.firstChild);
@@ -102,8 +122,12 @@
 
     var lead2 = document.createElement('p');
     lead2.className = 'rkc789-lead';
-    lead2.innerHTML = '<b>요금표 · 구간별 기준 금액</b><span>1장에서 넣은 차종 구간·거리에 이 표의 금액이 적용됩니다.</span>';
+    lead2.innerHTML = '<b>2-1 종별 선택 · 세부 옵션</b><span>톤수·차종·적재·출동 유형을 톡으로 고르고, 할증·구난장비·사업자 정보를 여기서 마저 정합니다.</span>';
     p2.insertBefore(lead2, p2.firstChild);
+    var lead3 = document.createElement('p');
+    lead3.className = 'rkc789-lead';
+    lead3.innerHTML = '<b>2-2 요금표 · 사용설명서</b><span>국토교통부 표준요금표와 할증·유의 기준, 불편사항 피드백이 이 장에 있습니다.</span>';
+    if (p3.firstChild) p3.insertBefore(lead3, p3.firstChild); else p3.appendChild(lead3);
 
     bar.addEventListener('click', function (ev) {
       var b = ev.target && ev.target.closest ? ev.target.closest('.rkc789-tab') : null;
@@ -123,7 +147,7 @@
       var t = (ev.changedTouches && ev.changedTouches[0]) || null; if (!t) return;
       var dx = t.clientX - tx, dy = t.clientY - ty;
       if (Math.abs(dx) < 46 || Math.abs(dx) < Math.abs(dy) * 1.3) return;   /* 세로 스크롤은 건드리지 않는다 */
-      var order = ['calc', 'fee', 'guide'];
+      var order = ['calc', 'opt', 'fee'];
       var i = order.indexOf(S.page);
       if (dx < 0 && i < order.length - 1) go(order[i + 1]);
       else if (dx > 0 && i > 0) go(order[i - 1]);
