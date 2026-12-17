@@ -11,8 +11,8 @@
   if (window.__rkUpd711) return;
   window.__rkUpd711 = 1;
 
-  var VER = 'v773c';
-  var MSG = '새로워졌어요: 고속도로 CCTV [상황실 4+1] · LIVE TV 모니터 오른쪽 세로 볼륨 바 — 위아래로 밀면 소리가 바로 바뀝니다';
+  var VER = 'v773d';
+  var MSG = '새로워졌어요: 고속도로 CCTV가 3단으로 — ① 4분할 ② 메인 1화면 ③ 지도 · 앱 어디서나 레키 돌발·사고 알림(레이저 조준) · 상황실 20~100칸 · LIVE TV 세로 볼륨 바';
   var KEY = 'rk_seen_ver_v1';
   var SHOW_MS = 6500;
   var SVG_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'

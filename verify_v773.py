@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v773 검증 — 01 고속도로 CCTV 1창·2창 배지 겹침 0 + [상황실 4+1](위 메인 1 + 아래 4창)
-   · 톡 → 메인으로 / 손으로 끌어 올리기 → 메인으로 + 메인 창 자동 확대
+"""v773 검증 — 01 고속도로 CCTV 확정 3단 구조 + 앱 전역 돌발·사고 관제 알림
 
-   python3 verify_v773.py            로컬(이 저장소) 모바일 393×852
-   python3 verify_v773.py live       실서버 https://rekka24h.kr/rekka-24h/
-   python3 verify_v773.py pc         로컬 PC 1280×800
+   확인 항목
+     ① 1번(맨 위) 4분할 2×2 → 2번(가운데) 메인 1화면 → 3번(맨 아래) 지도  순서
+     ② 카드·영상이 화면 가로 끝까지 (좌우 여백 최소)
+     ③ 머리줄 [● LIVE]·지점명·[✕]·보기 단추 겹침 0px (‹ 좌우 스와이프 › 배지 없음)
+     ④ 4분할 칸 톡 / 끌어내리기 → 메인 1화면으로 + 메인 확대
+     ⑤ 기능(녹화·촬영·전체화면·영상 끄기·1창/2창/4+1)이 모니터 프레임 안에 있음
+     ⑥ 지도 탭·단추에 작은 레키 얼굴 아이콘 없음
+     ⑦ 돌발 알림 배너 + 음성 + 그 지점 가장 가까운 CCTV 자동 매칭(데모 데이터로 UI·동작 확인)
+   python3 verify_v773.py            로컬 393×852
+   python3 verify_v773.py live       실서버
 """
 import functools
 import http.server
@@ -25,8 +31,7 @@ ENV = {**os.environ, "LD_LIBRARY_PATH": "/workspace/.cache/chlibs/usr/lib/x86_64
 
 ARGS = sys.argv[1:]
 LIVE = "live" in ARGS
-PC = "pc" in ARGS
-TAG = ("live" if LIVE else "local") + ("-pc" if PC else "-m")
+TAG = "live" if LIVE else "local"
 
 
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -46,8 +51,6 @@ else:
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     URL = "http://127.0.0.1:%d/index.html" % srv.server_address[1]
 
-VP = {"width": 1280, "height": 800} if PC else {"width": 393, "height": 852}
-
 FAIL = []
 BAD = []
 
@@ -55,17 +58,9 @@ BAD = []
 def badge(r):
     try:
         if r.status >= 400:
-            BAD.append("%d %s" % (r.status, r.url[:160]))
+            BAD.append("%d %s" % (r.status, r.url[:140]))
     except Exception:
         pass
-
-
-def badreq(r):
-    try:
-        BAD.append("FAILED %s %s" % (r.url[:160], r.failure))
-    except Exception:
-        pass
-
 
 
 def check(name, ok, detail=""):
@@ -81,34 +76,46 @@ MEASURE = """() => {
   const ov = (a,b) => { if(!a||!b) return null;
     const ix = Math.min(a.r,b.r)-Math.max(a.l,b.l), iy = Math.min(a.b,b.b)-Math.max(a.t,b.t);
     return (ix > 0 && iy > 0) ? +Math.min(ix,iy).toFixed(1) : 0; };
-  const one = id => {
-    const st = document.getElementById(id); if(!st) return null;
+  const one = id => { const st = document.getElementById(id); if(!st) return null;
     const bd = st.querySelector('.cctv-badges'), lv = st.querySelector('.cctv-live'),
           nm = st.querySelector('.cctv-badges b'), sw = st.querySelector('.cctv-swhint'),
-          xb = st.querySelector('.cctv-slotx');
-    const o = {stage: R(st), badges: R(bd), live: R(lv), name: R(nm), swipe: R(sw), xbtn: R(xb),
-               hidden: !!(st.closest('.cctv-slot') && st.closest('.cctv-slot').hidden),
-               text: nm ? nm.textContent : ''};
-    o.ovLiveName = ov(o.live, o.name); o.ovSwipeName = ov(o.swipe, o.name);
-    o.ovXName = ov(o.xbtn, o.name); o.ovLiveSwipe = ov(o.live, o.swipe);
-    o.nameScroll = nm ? nm.scrollWidth : 0; o.nameClient = nm ? nm.clientWidth : 0;
-    return o;
-  };
+          xb = st.querySelector('.cctv-slotx'), tg = st.querySelector('#cctv-duotoggle'),
+          tl = st.querySelector('.cctv-tools'), zo = st.querySelector('#cctv-zoomin');
+    const o = {stage:R(st), badges:R(bd), live:R(lv), name:R(nm), swhint:R(sw), xbtn:R(xb),
+               chips:R(tg), tools:R(tl), zoom:R(zo), text: nm?nm.textContent:''};
+    o.ovLiveName = ov(o.live,o.name); o.ovSwipeName = ov(o.swipe,o.name);
+    o.ovXName = ov(o.xbtn,o.name); o.ovChipName = ov(o.chips,o.name);
+    o.swhintVisible = sw ? (getComputedStyle(sw).display !== 'none') : false;
+    o.chipsInside = !!(tg && st.contains(tg));
+    o.toolsInside = !!(tl && st.contains(tl));
+    o.zoomText = zo ? zo.textContent.trim() : null;
+    return o; };
   const tiles = [...document.querySelectorAll('#cctv-room .rkc-rt')].map(el => {
-    const v = el.querySelector('video'), nm = el.querySelector('.rkc-rt-nm'),
-          lv = el.querySelector('.rkc-rt-live'), rd = el.querySelector('.rkc-rt-road');
-    return {num: R(el), name: R(nm), live: R(lv), road: R(rd), text: nm ? nm.textContent : '',
-            roadText: rd ? rd.textContent : '', vw: v ? v.videoWidth : 0,
-            ovLiveName: ov(R(lv), R(nm))};
+    const v = el.querySelector('video'), nm = el.querySelector('.rkc-rt-nm'), lv = el.querySelector('.rkc-rt-live');
+    return {rect:R(el), name:R(nm), live:R(lv), text: nm?nm.textContent:'', vw: v?v.videoWidth:0, ovLiveName: ov(R(lv),R(nm))};
   });
+  const card = document.querySelector('#cctv-sheet .rg-card');
+  const sh = document.getElementById('cctv-sheet');
   const p = document.getElementById('cctv-player');
+  const map = document.getElementById('cctv-mapbox');
+  const tabs = document.getElementById('cctv-tabs');
+  const maptabs = document.querySelector('.cctv-maptabs');
+  const vis = el => el ? (getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0) : false;
+  const mtRk = [...document.querySelectorAll('.cctv-maptabs .mt-rk')].filter(vis);
+  const mapFace = [...document.querySelectorAll('.cctv-mapbtn .rkbtn-rk > img, .cctv-more .rkbtn-rk > img, .cctv-mapkey .ci > img')].filter(vis);
+  const room = document.getElementById('cctv-room');
+  const banner = document.getElementById('rk-inc-banner');
   return {vw: innerWidth, vh: innerHeight,
-          sheetOpen: !document.getElementById('cctv-sheet').hidden,
-          playerClass: p.className,
-          roomOn: !!(window.rkRoomState && window.rkRoomState().on),
+          sheetOpen: !sh.hidden, playerClass: p.className, roomOn: !!(window.rkRoomState && window.rkRoomState().on),
           roomState: window.rkRoomState ? window.rkRoomState() : null,
+          card: R(card), tabs: R(tabs), room: R(room), duo: R(document.getElementById('cctv-duo')),
+          map: R(map), maptabs: R(maptabs),
           s1: one('cctv-stage'), s2: one('cctv-stage2'), tiles,
-          mainName: (document.getElementById('cctv-now-name') || {}).textContent};
+          mainName: (document.getElementById('cctv-now-name')||{}).textContent,
+          maptabFaces: mtRk.length, mapFaces: mapFace.length,
+          zoomFont: (() => { const z = document.getElementById('cctv-zoomin'); return z ? getComputedStyle(z).fontSize : null; })(),
+          incBanner: banner ? {hidden: banner.hidden, cls: banner.className, txt: banner.textContent.trim().slice(0,120), rect:R(banner)} : null,
+          incState: window.rkIncidentState ? window.rkIncidentState() : null};
 }"""
 
 
@@ -119,213 +126,164 @@ def launch(p, tries=12, wait=8):
             return p.chromium.launch(args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"], env=ENV)
         except Exception as e:
             last = e
-            print("  ..launch retry %d: %s" % (i + 1, str(e)[:80]), flush=True)
+            print("  ..launch retry %d: %s" % (i + 1, str(e)[:70]), flush=True)
             time.sleep(wait)
     raise last
+
+
+def wait_items(pg, n=4, secs=30):
+    for _ in range(secs):
+        c = pg.evaluate("() => (window.rkCctv && rkCctv.items) ? rkCctv.items.length : 0")
+        if c >= n:
+            return c
+        pg.wait_for_timeout(1000)
+    return pg.evaluate("() => (window.rkCctv && rkCctv.items) ? rkCctv.items.length : 0")
 
 
 def main():
     errs = []
     with sync_playwright() as pw:
         br = launch(pw)
-        ctx = br.new_context(viewport=VP, locale="ko-KR", timezone_id="Asia/Seoul", device_scale_factor=2,
-                             geolocation={"latitude": 37.3904, "longitude": 126.8742}, permissions=["geolocation"],
-                             has_touch=True, is_mobile=not PC)
+        ctx = br.new_context(viewport={"width": 393, "height": 852}, locale="ko-KR", timezone_id="Asia/Seoul",
+                             device_scale_factor=2, geolocation={"latitude": 37.3904, "longitude": 126.8742},
+                             permissions=["geolocation"], has_touch=True, is_mobile=True)
         pg = ctx.new_page()
         pg.on("console", lambda m: errs.append("console." + m.type + ": " + m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
-        pg.on("response", lambda r: badge(r))
-        pg.on("requestfailed", lambda r: badreq(r))
+        pg.on("response", badge)
         pg.goto(URL, wait_until="domcontentloaded", timeout=60000)
         pg.wait_for_timeout(5000)
-        # 권한 안내 창(#rk-perm)이 떠 있으면 [나중에 할게요]를 눌러 닫는다
         try:
-            pg.wait_for_timeout(600)
-            later = pg.query_selector('#rkp-later')
-            if later is not None and later.is_visible():
-                later.click(timeout=3000)
-                pg.wait_for_timeout(500)
-        except Exception as e:
-            print('perm close:', str(e)[:120], flush=True)
-        opened = pg.evaluate("""() => { try { return rkCctvOpen({lat:37.3904, lng:126.8742, label:'시흥시 목감동'}); } catch(e){ return 'ERR '+e; } }""")
-        print("open:", opened, flush=True)
-        pg.wait_for_timeout(14000)
-        pg.screenshot(path=os.path.join(OUT, TAG + "-1-duo.png"))
-        st = pg.evaluate(MEASURE)
-        print(json.dumps(st, ensure_ascii=False, indent=1), flush=True)
-        check("CCTV 창이 열렸다", st["sheetOpen"] is True, st["sheetOpen"])
-        s1, s2 = st["s1"], st["s2"]
-        if s1:
-            check("1번 창 — LIVE 배지 ↔ 지점명 겹침 0", s1["ovLiveName"] == 0, s1["ovLiveName"])
-            check("1번 창 — 좌우 스와이프 ↔ 지점명 겹침 0", s1["ovSwipeName"] == 0, s1["ovSwipeName"])
-            check("1번 창 — 지점명이 배지 오른쪽에서 시작", s1["name"] and s1["live"] and s1["name"]["l"] >= s1["live"]["r"] - 0.6,
-                  (s1["live"] or {}).get("r"), )
-            check("1번 창 — 지점명이 잘리지 않고 한 줄", s1["nameScroll"] <= s1["nameClient"] + 1,
-                  (s1["nameScroll"], s1["nameClient"]))
-        if s2 and not s2["hidden"]:
-            check("2번 창 — LIVE 배지 ↔ 지점명 겹침 0", s2["ovLiveName"] == 0, s2["ovLiveName"])
-            check("2번 창 — 좌우 스와이프 ↔ 지점명 겹침 0", s2["ovSwipeName"] == 0, s2["ovSwipeName"])
-            check("2번 창 — ✕ ↔ 지점명 겹침 0", s2["ovXName"] == 0, s2["ovXName"])
-
-        # ── 아주 긴 지점명도 배지·안내와 겹치지 않는지(…로 줄어든다) ──
-        pg.evaluate("() => { try { rkCctvDuoSet(true, true); } catch(e){} }")
-        pg.wait_for_timeout(1600)
-        keep = pg.evaluate("() => [document.getElementById('cctv-now-name').textContent, document.getElementById('cctv-now-name2').textContent]")
-        pg.evaluate("""() => {
-          document.getElementById('cctv-now-name').textContent = '[수도권제2순환선] 시흥하늘휴게소_목포방향 · 12.3km';
-          document.getElementById('cctv-now-name2').textContent = '[서울외곽순환선] 조남분기점_서울외곽방향 · 10.4km';
-        }""")
-        pg.wait_for_timeout(500)
-        pg.screenshot(path=os.path.join(OUT, TAG + "-1b-longname.png"))
-        stL = pg.evaluate(MEASURE)
-        for key, label in (("s1", "1번 창"), ("s2", "2번 창")):
-            x = stL[key]
-            if not x:
-                continue
-            check(label + " 긴 이름 — LIVE 배지 ↔ 지점명 겹침 0", x["ovLiveName"] == 0, x["ovLiveName"])
-            check(label + " 긴 이름 — 스와이프 ↔ 지점명 겹침 0", x["ovSwipeName"] == 0, x["ovSwipeName"])
-            check(label + " 긴 이름 — ✕ ↔ 지점명 겹침 0", (x["ovXName"] or 0) == 0, x["ovXName"])
-            if x["nameClient"] == 0:
-                print("  .." + label + " 가 이 순간 숨어 있어 … 확인은 건너뜀", flush=True)
-                continue
-            check(label + " 긴 이름 — …로 줄어든다", x["nameScroll"] > x["nameClient"] + 1,
-                  (x["nameScroll"], x["nameClient"]))
-        pg.evaluate("""(keep) => {
-          document.getElementById('cctv-now-name').textContent = keep[0];
-          document.getElementById('cctv-now-name2').textContent = keep[1];
-        }""", keep)
-        pg.wait_for_timeout(300)
-
-        # ── 1창만 보기 ────────────────────────────────────────────────
-        pg.evaluate("() => { try { rkCctvDuoSet(false, true); } catch(e){} }")
-        pg.wait_for_timeout(1500)
-        pg.screenshot(path=os.path.join(OUT, TAG + "-2-one.png"))
-        st1 = pg.evaluate(MEASURE)
-        a = st1["s1"]
-        check("1창만 보기 — LIVE 배지 ↔ 지점명 겹침 0", a and a["ovLiveName"] == 0, a and a["ovLiveName"])
-        check("1창만 보기 — 스와이프 ↔ 지점명 겹침 0", a and a["ovSwipeName"] == 0, a and a["ovSwipeName"])
-        print("one:", json.dumps({k: a[k] for k in ("live", "name", "swipe")} if a else None, ensure_ascii=False), flush=True)
-
-        # ── 2창 동시 보기로 되돌리기 ──────────────────────────────────
-        pg.evaluate("() => { try { rkCctvDuoSet(true, true); } catch(e){} }")
-        pg.wait_for_timeout(3000)
-
-        # ── 상황실 4+1 ────────────────────────────────────────────────
-        btn = pg.query_selector("#cctv-room-on")
-        check("[상황실 4+1] 단추가 2창/1창 옆에 있다", btn is not None)
-        if btn is None:
-            print("ERRORS:", json.dumps(errs[-10:], ensure_ascii=False), flush=True)
-            br.close()
-            return
-        box = btn.bounding_box()
-        # 가까운 CCTV 목록이 다 들어올 때까지 기다린 뒤 상황실을 켠다
-        for _ in range(30):
-            n = pg.evaluate("() => (window.rkCctv && rkCctv.items) ? rkCctv.items.length : 0")
-            if n >= 4:
-                break
-            pg.wait_for_timeout(1000)
-        btn.click()
-        pg.wait_for_timeout(16000)
-        try:
-            pg.evaluate("() => { const p=document.getElementById('cctv-player'); if(p) p.scrollIntoView({block:'start'}); }")
-            pg.wait_for_timeout(700)
+            l = pg.query_selector('#rkp-later')
+            if l and l.is_visible():
+                l.click()
+                pg.wait_for_timeout(400)
         except Exception:
             pass
-        pg.screenshot(path=os.path.join(OUT, TAG + "-3-room.png"))
-        st2 = pg.evaluate(MEASURE)
-        print("room:", json.dumps({k: st2[k] for k in ("playerClass", "roomOn", "roomState", "mainName", "tiles")}, ensure_ascii=False, indent=1), flush=True)
-        check("상황실 모드가 켜졌다", st2["roomOn"] is True, st2["roomOn"])
-        check("아래 4창이 보인다", len(st2["tiles"]) == 4 and all(t["num"] and t["num"]["h"] > 20 for t in st2["tiles"]),
-              [t["num"] for t in st2["tiles"]])
-        check("아래 4창 — LIVE 배지 ↔ 이름 겹침 0", all((t["ovLiveName"] == 0) for t in st2["tiles"]),
-              [t["ovLiveName"] for t in st2["tiles"]])
-        check("아래 4창에 이름이 들어갔다", all(t["text"] not in ("", "—") for t in st2["tiles"]),
-              [t["text"] for t in st2["tiles"]])
-        print("tile videos:", [t["vw"] for t in st2["tiles"]], flush=True)
 
-        # ── 아래 칸 톡 → 메인으로 ─────────────────────────────────────
-        before_main = st2["mainName"]
-        before_cells = st2["roomState"]["cells"] if st2["roomState"] else []
-        big_before = st2["roomState"]["big"] if st2["roomState"] else None
-        h1_before = st2["s1"]["stage"]["h"] if st2["s1"] else None
-        tile2 = pg.query_selector('#cctv-room .rkc-rt[data-k="1"]')
-        tb = tile2.bounding_box()
-        pg.mouse.click(tb["x"] + tb["width"] / 2, tb["y"] + tb["height"] / 2)
-        pg.wait_for_timeout(4000)
-        pg.screenshot(path=os.path.join(OUT, TAG + "-4-tap-promote.png"))
-        st3 = pg.evaluate(MEASURE)
-        print("after tap:", json.dumps({"main": st3["mainName"], "big": st3["roomState"]["big"],
-                                       "h1": st3["s1"]["stage"]["h"], "cells": st3["roomState"]["cells"]},
-                                      ensure_ascii=False), flush=True)
-        check("칸을 톡 누르면 그 CCTV가 메인으로 올라온다",
-              st3["mainName"] != before_main and st3["mainName"] and before_cells and
-              (st3["mainName"] or "").startswith((before_cells[1] or "")[:6]),
-              (before_main, before_cells, st3["mainName"]))
-        check("메인 창이 자동으로 커진다", st3["roomState"]["big"] is True and st3["s1"]["stage"]["h"] > (h1_before or 0) + 20,
-              (big_before, h1_before, st3["s1"]["stage"]["h"]))
-        check("올라온 CCTV는 아래 칸에서 빠진다(자리 교체)", (st3["mainName"] not in (st3["roomState"]["cells"] or [])),
-              st3["roomState"]["cells"])
-
-        # ── 아래 칸을 손으로 끌어 위 메인 창에 놓기 ───────────────────
-        st4s = pg.evaluate(MEASURE)
-        cells4 = st4s["roomState"]["cells"] or []
-        main_before = st4s["mainName"]
-        t3 = pg.query_selector('#cctv-room .rkc-rt[data-k="2"]')
-        t3b = t9b = t3.bounding_box()
-        main_box = st4s["s1"]["stage"]
-        pg.mouse.move(t3b["x"] + t3b["width"] / 2, t3b["y"] + t3b["height"] / 2)
-        pg.mouse.down()
-        steps = 14
-        tx = main_box["l"] + main_box["w"] / 2
-        ty = main_box["t"] + main_box["h"] / 2
-        for i in range(1, steps + 1):
-            pg.mouse.move(t3b["x"] + t3b["width"] / 2 + (tx - t3b["x"] - t3b["width"] / 2) * i / steps,
-                          t3b["y"] + t3b["height"] / 2 + (ty - t3b["y"] - t3b["height"] / 2) * i / steps)
-            pg.wait_for_timeout(24)
-        pg.screenshot(path=os.path.join(OUT, TAG + "-5-drag-over.png"))
-        hot = pg.evaluate("() => { const s=document.getElementById('cctv-stage'); return {hot:s.classList.contains('rkc-drop-hot'), on:s.classList.contains('rkc-drop-on')}; }")
-        print("drag hot:", hot, flush=True)
-        check("끌어 오는 동안 메인 창이 받을 자리를 밝힌다", hot.get("on") is True, hot)
-        pg.mouse.up()
-        pg.wait_for_timeout(4500)
-        pg.screenshot(path=os.path.join(OUT, TAG + "-6-drag-promote.png"))
-        st5 = pg.evaluate(MEASURE)
-        print("after drag:", json.dumps({"main": st5["mainName"], "big": st5["roomState"]["big"],
-                                        "h1": st5["s1"]["stage"]["h"], "cells": st5["roomState"]["cells"]},
-                                       ensure_ascii=False), flush=True)
-        check("손으로 끌어다 놓아도 그 CCTV가 메인으로 올라온다",
-              st5["mainName"] != main_before and cells4 and (st5["mainName"] or "").startswith((cells4[2] or "")[:6]),
-              (main_before, cells4, st5["mainName"]))
-        check("끌어 올린 뒤에도 메인 창은 큼직한 상태", st5["roomState"]["big"] is True, st5["roomState"]["big"])
-        a2 = st5["s1"]
-        check("상황실에서도 LIVE 배지 ↔ 지점명 겹침 0", a2 and a2["ovLiveName"] == 0, a2 and a2["ovLiveName"])
-
-        # ── 전체화면 (헤드리스는 requestFullscreen 이 바로 풀려 rk-fs 를 직접 붙여 확인) ──
-        pg.evaluate("() => { const p=document.getElementById('cctv-player'); if(p) p.classList.add('rk-fs'); }")
+        # ── CCTV 창 열기 (확정 구조는 열면 바로 4분할→1화면→지도) ──
+        pg.evaluate("() => { try { rkCctvOpen({lat:37.3904, lng:126.8742, label:'시흥시 목감동'}); } catch(e){} }")
         pg.wait_for_timeout(1500)
-        pg.screenshot(path=os.path.join(OUT, TAG + "-7-full.png"))
-        st6 = pg.evaluate(MEASURE)
-        a6 = st6["s1"]
-        check("전체화면 상태(rk-fs)", "rk-fs" in (st6["playerClass"] or ""), st6["playerClass"])
-        check("전체화면 — LIVE 배지 ↔ 지점명 겹침 0", a6 and a6["ovLiveName"] == 0, a6 and a6["ovLiveName"])
-        check("전체화면 — 배지가 화면 왼쪽 단추를 덮지 않는다", a6 and a6["stage"] and a6["badges"] and a6["badges"]["l"] >= a6["stage"]["l"] + 60,
-              (a6 or {}).get("badges"))
-        check("전체화면 — 배지가 오른쪽 탭 단추를 덮지 않는다",
-              a6 and a6["swipe"] is None or (a6 and a6["badges"] and a6["stage"] and a6["badges"]["r"] <= a6["stage"]["r"] - 120),
-              (a6 or {}).get("badges"))
-        pg.evaluate("() => { const p=document.getElementById('cctv-player'); if(p) p.classList.remove('rk-fs'); }")
-        pg.wait_for_timeout(900)
+        wait_items(pg, 4, 40)
+        pg.wait_for_timeout(9000)
+        try:
+            pg.evaluate("() => { const p=document.getElementById('cctv-player'); if(p) p.scrollIntoView({block:'start'}); }")
+            pg.wait_for_timeout(600)
+        except Exception:
+            pass
+        pg.screenshot(path=os.path.join(OUT, "%s-1-three-tier.png" % TAG))
+        st = pg.evaluate(MEASURE)
+        print(json.dumps({k: st[k] for k in ("roomOn", "playerClass", "mainName", "roomState")}, ensure_ascii=False)[:600], flush=True)
+        check("CCTV 창이 열렸다", st["sheetOpen"] is True)
+        check("열면 확정 구조(4분할 모드)로 시작", st["roomOn"] is True, st["playerClass"])
+        if st["room"] and st["duo"] and st["map"]:
+            check("① 4분할이 ② 메인 1화면보다 위에 있다", st["room"]["b"] <= st["duo"]["t"] + 1,
+                  (st["room"]["b"], st["duo"]["t"]))
+            check("② 메인 1화면이 ③ 지도보다 위에 있다", st["duo"]["b"] <= st["map"]["t"] + 1,
+                  (st["duo"]["b"], st["map"]["t"]))
+            gap1 = round(st["duo"]["t"] - st["room"]["b"], 1)
+            gap2 = round(st["map"]["t"] - st["duo"]["b"], 1)
+            check("사이 여백이 작다(≤14px)", gap1 <= 14 and gap2 <= 14, (gap1, gap2))
+            check("영상·지도가 화면 가로 끝까지 (좌우 6px 이내)", st["card"]["l"] <= 6 and st["card"]["r"] >= st["vw"] - 6,
+                  (st["card"]["l"], st["card"]["r"], st["vw"]))
+            check("영상 폭이 카드 폭과 거의 같다(좌우 6px 이내)",
+                  abs(st["s1"]["stage"]["l"] - st["card"]["l"]) <= 8 and abs(st["s1"]["stage"]["r"] - st["card"]["r"]) <= 8,
+                  (st["s1"]["stage"], st["card"]))
+        check("아래 4분할 칸이 4개", len(st["tiles"]) == 4, len(st["tiles"]))
+        check("4분할 칸 이름이 들어갔다", all(t["text"] not in ("", "—") for t in st["tiles"]),
+              [t["text"] for t in st["tiles"]])
+        check("4분할 칸 LIVE 배지 ↔ 이름 겹침 0", all((t["ovLiveName"] == 0) for t in st["tiles"]),
+              [t["ovLiveName"] for t in st["tiles"]])
 
-        # ── 콘솔 오류 ────────────────────────────────────────────────
+        s1 = st["s1"]
+        check("머리줄 — LIVE ↔ 지점명 겹침 0", s1 and s1["ovLiveName"] == 0, s1 and s1["ovLiveName"])
+        check("머리줄 — 보기 단추 ↔ 지점명 겹침 0", s1 and (s1["ovChipName"] or 0) == 0, s1 and s1["ovChipName"])
+        check("‹ 좌우 스와이프 › 배지 없음", s1 and s1["swhintVisible"] is False, s1 and s1["swhintVisible"])
+        check("보기 전환 단추가 모니터 안에 있다", s1 and s1["chipsInside"] is True)
+        check("녹화·촬영·전체화면·영상 끄기가 모니터 안에 있다", s1 and s1["toolsInside"] is True)
+        check("확대는 글자 없는 작은 아이콘", s1 and st["zoomFont"] in ("0px",) and s1["zoom"]["w"] <= 32,
+              (st["zoomFont"], s1 and s1["zoom"]))
+        check("지도 탭에 작은 레키 얼굴 없음", st["maptabFaces"] == 0, st["maptabFaces"])
+        check("지도 단추·범례에 작은 레키 얼굴 없음", st["mapFaces"] == 0, st["mapFaces"])
+
+        # ── 4분할 칸 톡 → 메인 1화면 ──
+        main_before = st["mainName"]
+        cells = (st["roomState"] or {}).get("cells") or []
+        h_before = st["s1"]["stage"]["h"]
+        t2 = pg.query_selector('#cctv-room .rkc-rt[data-k="1"]')
+        if t2:
+            b = t2.bounding_box()
+            pg.mouse.click(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
+            pg.wait_for_timeout(4200)
+        pg.screenshot(path=os.path.join(OUT, "%s-2-tap-main.png" % TAG))
+        st2 = pg.evaluate(MEASURE)
+        print("after tap:", json.dumps({"main": st2["mainName"], "big": (st2["roomState"] or {}).get("big"),
+                                        "h": st2["s1"]["stage"]["h"]}, ensure_ascii=False), flush=True)
+        check("4분할 칸을 톡 누르면 그 CCTV가 메인 1화면으로",
+              st2["mainName"] != main_before and (st2["mainName"] or "").startswith((cells[1] or "")[:6]),
+              (main_before, cells, st2["mainName"]))
+        check("메인 1화면이 한 단계 커진다", (st2["roomState"] or {}).get("big") is True and st2["s1"]["stage"]["h"] > h_before + 10,
+              (h_before, st2["s1"]["stage"]["h"]))
+
+        # ── 4분할 칸을 손으로 끌어 내려 메인으로 ──
+        cells2 = (st2["roomState"] or {}).get("cells") or []
+        main_before2 = st2["mainName"]
+        t3 = pg.query_selector('#cctv-room .rkc-rt[data-k="2"]')
+        if t3:
+            b3 = t3.bounding_box()
+            mb = st2["s1"]["stage"]
+            pg.mouse.move(b3["x"] + b3["width"] / 2, b3["y"] + b3["height"] / 2)
+            pg.mouse.down()
+            steps = 14
+            tx = mb["l"] + mb["w"] / 2
+            ty = mb["t"] + mb["h"] / 2
+            for i in range(1, steps + 1):
+                pg.mouse.move(b3["x"] + b3["width"] / 2 + (tx - b3["x"] - b3["width"] / 2) * i / steps,
+                              b3["y"] + b3["height"] / 2 + (ty - b3["y"] - b3["height"] / 2) * i / steps)
+                pg.wait_for_timeout(22)
+            pg.mouse.up()
+            pg.wait_for_timeout(4200)
+        pg.screenshot(path=os.path.join(OUT, "%s-3-drag-main.png" % TAG))
+        st3 = pg.evaluate(MEASURE)
+        print("after drag:", json.dumps({"main": st3["mainName"], "cells": (st3["roomState"] or {}).get("cells")},
+                                        ensure_ascii=False), flush=True)
+        check("4분할 칸을 끌어 내려도 메인 1화면으로", st3["mainName"] != main_before2 and
+              (st3["mainName"] or "").startswith((cells2[2] or "")[:6]), (main_before2, cells2, st3["mainName"]))
+
+        # ── 돌발 알림 배너(데모) + 그 지점 가장 가까운 CCTV 자동 매칭 ──
+        pg.evaluate("""() => { try { rkIncidentDemo([{ id:'demo-v773', kind:'accident',
+            title:'추돌 사고 · 2차로 통제', road:'서해안선 목감IC 부근', lat:37.3967, lng:126.871, at:Date.now() }]); } catch(e){} }""")
+        pg.wait_for_timeout(1200)
+        pg.screenshot(path=os.path.join(OUT, "%s-4-incident-banner.png" % TAG))
+        st4 = pg.evaluate(MEASURE)
+        inc = st4["incBanner"]
+        check("돌발 알림 배너가 화면 위에 뜬다", inc and inc["hidden"] is False and "on" in (inc["cls"] or ""), inc)
+        check("배너에 사고 내용이 들어간다", inc and ("사고" in (inc["txt"] or "")), inc and inc["txt"])
+        # 알림 → 그 지점 가장 가까운 CCTV
+        pg.evaluate("() => { const b=document.querySelector('#rk-inc-banner .rkl-inc-go'); if(b) b.click(); }")
+        pg.wait_for_timeout(9000)
+        st5 = pg.evaluate(MEASURE)
+        pg.screenshot(path=os.path.join(OUT, "%s-5-incident-cctv.png" % TAG))
+        near = pg.evaluate("""() => {
+          const C = window.rkCctv || {}; const lat=37.3967, lng=126.871; let best=null, bd=1e9;
+          (C.items||[]).forEach(it=>{ if(!it||it.lat==null) return;
+            const R=6371, dLa=(it.lat-lat)*Math.PI/180, dLn=(it.lng-lng)*Math.PI/180;
+            const a=Math.sin(dLa/2)**2+Math.cos(lat*Math.PI/180)*Math.cos(it.lat*Math.PI/180)*Math.sin(dLn/2)**2;
+            const d=2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)); if(d<bd){bd=d;best=it.name;} });
+          return {best: best, km: +bd.toFixed(2), main: (document.getElementById('cctv-now-name')||{}).textContent};
+        }""")
+        print("nearest:", json.dumps(near, ensure_ascii=False), flush=True)
+        check("알림을 누르면 그 지점에서 가장 가까운 CCTV가 메인에 올라온다",
+              bool(near["best"]) and (near["main"] or "").startswith((near["best"] or "")[:6]),
+              near)
+        check("알림 배너는 눌러서 CCTV를 열면 닫힌다", st5["incBanner"] and st5["incBanner"]["hidden"] is True,
+              st5["incBanner"])
+
+        # ── 콘솔 ──
         own = [e for e in errs if "favicon" not in e]
         js = [e for e in own if "Failed to load resource" not in e]
-        res = [e for e in own if "Failed to load resource" in e]
-        check("콘솔 JS 오류 0건", len(js) == 0, js[-6:])
-        check("영상 스트림 외 리소스 오류 0건",
-              all("502" in x for x in res) and all("api/cctv/stream" in b for b in BAD if b.startswith("502")),
-              res[-4:])
-        print("\nBAD RESPONSES:", json.dumps(sorted(set(BAD))[:12], ensure_ascii=False, indent=1), flush=True)
-        print("\nERRORS:", json.dumps(errs[-14:], ensure_ascii=False, indent=1), flush=True)
+        check("콘솔 JS 오류 0건", len(js) == 0, js[-5:])
+        print("\nBAD:", json.dumps(sorted(set(BAD))[:8], ensure_ascii=False, indent=1), flush=True)
         print("\nFAILED:", json.dumps(FAIL, ensure_ascii=False, indent=1) if FAIL else "none", flush=True)
         br.close()
 

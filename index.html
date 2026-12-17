@@ -1018,8 +1018,10 @@
      · 내 바탕 아이콘 톡/길게 끌어 놓기 → 그대로 모니터 안에서 전환·실행(드롭 타겟 유지) -->
 <!-- v773 (사장님 지시 2026-12-17 13:34) — 01 고속도로 CCTV 1창·2창 [● LIVE] 배지·지점 이름·[‹ 좌우 스와이프 ›]·[✕] 겹침 0
      · 새 보기 [상황실 4+1] — 위 큰 메인 1창 + 아래 4창 2×2 · 칸을 톡 누르거나 위로 끌어 올리면 메인으로 · 메인 창 자동 확대 -->
-<link rel="stylesheet" href="assets/rk-room-v773.css?v=773">
-<script src="assets/rk-room-v773.js?v=773" defer></script>
+<link rel="stylesheet" href="assets/rk-room-v773.css?v=773d">
+<script src="assets/rk-room-v773.js?v=773d" defer></script>
+<!-- v773 — 앱 어디서나 돌발·사고 관제 알림(레키 배너 + 음성 → 그 지점 가장 가까운 CCTV) -->
+<script src="assets/rk-incident-v773.js?v=773d" defer></script>
 <!-- v753 (사장님 지시): 문서 볼 때도 책장 넘기는 3D 시뮬레이션 — 사용탭(#guide-sheet) 탭·스와이프 플립 -->
 <script src="assets/rk-flip-v753.js?v=753" defer></script>
 
@@ -2757,7 +2759,7 @@ try {
     <div class="toast" id="sms-toast"></div>
 
     <div id="bf-panel-bd" aria-hidden="true" onclick="toggleBelowFold(false)"></div>
-    <div class="below-fold" id="below-fold" hidden data-rkh="h/below-fold.html?v=735"></div>
+    <div class="below-fold" id="below-fold" hidden data-rkh="h/below-fold.html?v=773d"></div>
   </section>
 </div>
 
@@ -2799,7 +2801,7 @@ try {
 <div class="rkn-sheet" id="rk-now-sheet" role="dialog" aria-modal="true" aria-labelledby="rkn-title" hidden onclick="if (event.target === this) rkNowClose()" data-rkh="h/rk-now-sheet.html"></div>
 
 
-<div class="reg-sheet" id="cctv-guide" role="dialog" aria-modal="true" aria-labelledby="cctv-guide-title" hidden onclick="if (event.target === this) rkCctvGuideClose()" data-rkh="h/cctv-guide.html?v=773"></div>
+<div class="reg-sheet" id="cctv-guide" role="dialog" aria-modal="true" aria-labelledby="cctv-guide-title" hidden onclick="if (event.target === this) rkCctvGuideClose()" data-rkh="h/cctv-guide.html?v=773d"></div>
 
 
 <div class="reg-sheet" id="cctv-sheet" role="dialog" aria-modal="true" aria-labelledby="cctv-title" hidden onclick="if (event.target === this) rkCctvClose()" data-rkh="h/cctv-sheet.html"></div>
