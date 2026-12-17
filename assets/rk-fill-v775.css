@@ -88,12 +88,20 @@ body #cctv-sheet .cctv-grip:focus-visible { outline: 2px solid rgba(56, 189, 248
 body #cctv-player.rk-fs #cctv-grip,
 body #cctv-player.tab-arch #cctv-grip { display: none !important; }
 
-/* 고무줄을 안 당겼을 때의 기본 — 폰에서는 16:9 로 꽉 차게(영상이 덜 잘리고 더 크게) */
+/* 고무줄을 안 당겼을 때의 기본 — 영상 «원본 비율» 그대로(꽉 차고 잘림 0) */
 body #cctv-player.room:not(.rk-fs):not(.rkc-sized) #cctv-slot1 .cctv-stage {
   height: auto !important;
-  aspect-ratio: 16 / 9 !important;
+  aspect-ratio: var(--rkc-ar, 16 / 9) !important;
   max-height: none !important;
   min-height: 0 !important;
+}
+/* 1창·2창 기본도 영상 비율 그대로 */
+body #cctv-player.duo:not(.rk-fs):not(.rkc-sized) .cctv-stage {
+  aspect-ratio: var(--rkc-ar, 16 / 9) !important;
+}
+/* 4분할 칸도 영상 비율 그대로 — 검은 여백 0 · 짤림 0 (손으로 늘린 상태 rkc-tiles 에서는 그 값 우선) */
+body #cctv-sheet #cctv-player:not(.rkc-tiles) #cctv-room .rkc-rt {
+  aspect-ratio: var(--rkc-tar, var(--rkc-ar, 16 / 9)) !important;
 }
 
 /* 고무줄·세로 막대로 정한 높이 — 4분할 아래 메인 1화면 / 1창·2창 모두 */

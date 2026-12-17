@@ -514,6 +514,51 @@
   }
   setInterval(cctvBindWatch, 1200);
 
+  /* ══ ⑫ 영상 «원본 비율» 그대로 — 꽉 차면서도 짤림 0 ══════════════════════════
+     국가교통정보센터 CCTV는 3:2(720×480)·16:9(853×480)가 삭이고, 프레임을 16:9로
+     고정하면 cover 가 위아래를 잘라 «도로명·안내 글씨» 가 잘린다.
+     → 영상 메타데이터가 오면 그 비율로 프레임을 맞춘다(사장님 「짤리지 않게 채워」). */
+  function arOf(v) {
+    if (!v || !v.videoWidth || !v.videoHeight) return 0;
+    return v.videoWidth / v.videoHeight;
+  }
+  function applyAR(v) {
+    var ar = arOf(v);
+    if (!ar) return;
+    ar = Math.max(1.30, Math.min(1.86, ar));
+    var p = $('#cctv-player');
+    if (!p) return;
+    p.style.setProperty('--rkc-ar', ar.toFixed(3));
+    p.classList.add('rkc-ar-set');
+    paintMainBar();
+  }
+  /* 영상 메타데이터가 늦게 와도 놓치지 않게 문서 전체에서 잡는다(loadedmetadata 는 버블 안 함) */
+  try {
+    document.addEventListener('loadedmetadata', function (ev) {
+      var v = ev.target;
+      if (!v || v.tagName !== 'VIDEO') return;
+      try { if (!v.closest || !v.closest('#cctv-sheet')) return; } catch (e0) { return; }
+      applyAR(v);
+    }, true);
+  } catch (eAr) {}
+
+  function watchAR() {
+    var vids = ['cctv-video', 'cctv-video2'].map(function (id) { return document.getElementById(id); });
+    $all('#cctv-room video').forEach(function (v) { vids.push(v); });
+    var p = $('#cctv-player');
+    vids.forEach(function (v) {
+      if (!v || v.__rkV775ar) return;
+      v.__rkV775ar = 1;
+      v.addEventListener('loadedmetadata', function () { applyAR(v); });
+      if (v.readyState >= 1) applyAR(v);
+    });
+    /* 4분할은 한 비율로 통일 */
+    if (p) {
+      var ar = p.style.getPropertyValue('--rkc-ar');
+      if (ar) { var r = $('#cctv-room'); if (r) r.style.setProperty('--rkc-tar', ar); }
+    }
+  }
+
   function tick() {
     try {
       if ($('#cctv-player')) {
@@ -521,6 +566,7 @@
         buildExtras();
         restoreSaved();
         shortFav();
+        watchAR();
       }
       watchTvGrip();
     } catch (e) {}
@@ -581,14 +627,14 @@
   /* CCTV 창이 열릴 때마다 */
   try {
     var prevOpen = window.rkCctvOpen;
-    if (typeof prevOpen === 'function' && !prevOpen.__rkV774) {
+    if (typeof prevOpen === 'function' && !prevOpen.__rkV775) {
       var nf = function () {
         var r = prevOpen.apply(this, arguments);
         setTimeout(boot, 350);
         setTimeout(boot, 1400);
         return r;
       };
-      nf.__rkV774 = 1;
+      nf.__rkV775 = 1;
       window.rkCctvOpen = nf;
     }
   } catch (e) {}
@@ -605,7 +651,7 @@
     setTimeout(function () { try { mo.observe(document.body, { childList: true, subtree: true }); } catch (e) {} }, 1200);
   } catch (e) {}
 
-  window.rkV774 = {
+  window.rkV775 = window.rkV774 = {
     main: function (h) { mainApply(h == null ? 0 : clamp(h, 110, mainMax()), true); return mainH; },
     tiles: function (h) { tileApply(h == null ? 0 : clamp(h, 90, tileMax()), true); return tileH; },
     map: function (h) { mapApply(h == null ? 0 : clamp(h, 140, mapMax()), true); return mapH; },
