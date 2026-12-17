@@ -330,9 +330,27 @@
       fanPage(dx < 0 ? 1 : -1);
     }, { passive: true });
 
+    /* v770 — 위 모니터가 떠 있으면 20개 메뉴 바로가기 타일은 안내 화면을 건너뛰고
+       한 번 톡에 바로 실행(담을 수 있는 화면은 모니터 칸으로) */
+    document.addEventListener('click', function (ev) {
+      if (!liveMounted()) return;
+      var t = ev.target; if (!t || !t.closest) return;
+      var q = t.closest('#rkm .rkla-qc'); if (!q) return;
+      var id = q.getAttribute('data-rkla-app') || '';
+      if (!id) {
+        var ix = parseInt(q.getAttribute('data-q'), 10);
+        var a = isFinite(ix) ? CORE20[ix] : null;
+        id = a ? a.id : '';
+      }
+      if (!id) return;
+      ev.preventDefault(); ev.stopPropagation();
+      try { if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); } catch (e0) {}
+      try { if (window.rkMenuGate) window.rkMenuGate(); } catch (e1) {}
+      runApp(id, 'rkm');
+    }, true);
+
     document.addEventListener('keydown', function (ev) {
-      if (ev.key !== 'Escape') return;
-      if (R_FOLDER && !R_FOLDER.hidden) { closeFolder(); ev.preventDefault(); }
+      if (ev.key !== 'Escape') return;      if (R_FOLDER && !R_FOLDER.hidden) { closeFolder(); ev.preventDefault(); }
       else if (R_PANEL && !R_PANEL.hidden) { closePanel(); ev.preventDefault(); }
       else if (R_SS && !R_SS.hidden) { closeSheet(); ev.preventDefault(); }
       else if (R_CTX && !R_CTX.hidden) { S_UI.sel = null; renderHome(); ev.preventDefault(); }
@@ -352,6 +370,7 @@
     if (style === 'multi') {
       R_HOME.hidden = true;
       stopHero();
+      try { if (window.rklaLive) window.rklaLive.unmount(); } catch (eLvM) {}
       try { if (origGateShow) origGateShow(); } catch (e1) {}
       paintFab();
       if (R_DRAWER && !R_DRAWER.hidden) { /* 서랍은 열어 둔 채 둔다 */ }
@@ -384,6 +403,50 @@
     if (S.style === 'multi' || !S_UI.booted) return;
     try { if (origGateHide) origGateHide(); } catch (e0) {}
   }
+
+  /* 레키 TV 오른쪽 4버튼 — 누르면 왼쪽 모니터 안에서 바뀐다. 끌어다 놓으면 그 자리가 바뀐다 */
+  function sideHtml(side) {
+    var h = '';
+    for (var i = 0; i < side.length && i < 4; i++) {
+      var a = APP[side[i]];
+      var lb = a ? a.label : '메인 TV', sub = a ? a.name : 'LIVE TV';
+      if (side[i] === 'tv') { lb = '메인 TV'; sub = '홍보영상 · 생방송'; }
+      var ico = a ? iconHtml(a) : ('<span class="rkla-ico" style="--g1:#38bdf8;--g2:#2563eb">' + sTv() + '</span>');
+      h += '<button type="button" class="rkla-tv-ch' + (side[i] === 'tv' ? ' main' : '') + '" data-live-pick="' + esc(side[i]) + '" data-live-slot="' + i + '"'
+        + ' aria-label="' + esc(lb + ' — 위 모니터에서 열기') + '">'
+        + ico + '<div><b>' + esc(lb) + '</b><span>' + esc(sub) + '</span></div></button>';
+    }
+    return h;
+  }
+  window.rklaLiveSidePaint = function () {
+    var box = $('rkla-live-side'); if (!box) return;
+    var st = (window.rklaLive && window.rklaLive.state) ? window.rklaLive.state() : null;
+    box.innerHTML = sideHtml((st && st.side) || ['tv', 'cctv', 'shorts', 'karaoke']);
+  };
+  window.rklaSetStyle = function (k) { try { setStyle(k); return true; } catch (e) { return false; } };
+
+  /* ── v770 — 모니터가 쓰는 작은 손잡이 ─────────────────────────────────── */
+  window.rklaAppMeta = function (id) {
+    var a = APP[id]; if (!a) return null;
+    return { id: a.id, name: a.name, label: a.label, ico: a.ico, g: a.g };
+  };
+  window.rklaRunApp = function (id) { try { return runApp(id, 'live'); } catch (e) { return false; } };
+  window.rklaFindApp = function (text) {
+    var t = String(text == null ? '' : text).toLowerCase().replace(/\s+/g, '').replace(/[.!?~]/g, '');
+    if (!t || t.length > 20) return '';
+    var loose = '';
+    for (var id in APP) {
+      if (!Object.prototype.hasOwnProperty.call(APP, id)) continue;
+      var a = APP[id];
+      var lb = String(a.label || '').toLowerCase().replace(/\s+/g, '');
+      var nm = String(a.name || '').toLowerCase().replace(/\s+/g, '');
+      var kw = String(a.kw || '').toLowerCase().replace(/\s+/g, '');
+      if (lb === t || nm === t) return id;
+      if (lb.indexOf(t) >= 0 || nm.indexOf(t) >= 0) return id;
+      if (!loose && kw.indexOf(t) >= 0) loose = id;
+    }
+    return loose;
+  };
 
   /* ── 6. 바탕(홈) 그리기 ──────────────────────────────────────────────── */
   function iconHtml(app, cls) {
@@ -433,6 +496,7 @@
   function stopHero() { if (heroTimer) { try { clearInterval(heroTimer); } catch (e) {} heroTimer = 0; } }
   function startHero() {
     stopHero();
+    if (!$('rkla-hero')) return;          /* v770 — 포트폴리오 무대 자리는 이제 LIVE TV 모니터가 쓴다 */
     if (S.style !== 'folders' || R_HOME.hidden) return;
     heroTimer = setInterval(function () {
       if (R_HOME.hidden || S.style !== 'folders' || S_UI.edit) return;
@@ -517,8 +581,10 @@
 
     var editBtn = '<button type="button" class="rkla-edit-chip' + (S_UI.edit ? ' on' : '') + '" data-act="' + (S_UI.edit ? 'edit-done' : 'edit-start') + '">' + (S_UI.edit ? '편집 끝' : '편집') + '</button>';
     if (S.style === 'folders') {
+      /* v770(사장님 지시 2026-12-17) — 옛 '포트폴리오 무대' 자리에 「단독 LIVE TV 모니터」를 건다.
+         모니터는 assets/rkla-live-v770.js 가 그리고, 아래 내 바탕 폴더·편집·앱 검색은 그대로 둔다. */
       html += '<div class="rkla-folders-main">'
-        + '<section class="rkla-glass rkla-hero" id="rkla-hero" aria-label="포트폴리오 무대"></section>'
+        + '<section class="rkla-live" id="rkla-live" aria-label="단독 LIVE TV 모니터 — TV · 내 위치 · 유튜브 · 뉴스 · 라디오"></section>'
         + '<div class="rkla-home-wrap">'
           + '<div class="rkla-sec-hd"><b>내 바탕</b><span>길게 누르거나 [편집]으로 모으기 · 나누기</span>' + editBtn + '</div>'
           + (S_UI.edit ? '<div class="rkla-editbar">'
@@ -530,19 +596,15 @@
         + '</div>'
       + '</div>';
     } else {
-      html += '<section class="rkla-tv" aria-label="레키 TV">'
-        + '<div class="rkla-tv-hd"><b>레키 TV <i>LIVE</i></b><span>20채널 · 터치 확대</span></div>'
+      /* v770 — 레키 TV 도 같은 「메인 모니터」를 쓴다: 오른쪽 4버튼(메인 TV · 실시간 CCTV · 레키 숏폼 ·
+         레키 노래방)을 누르면 창으로 튕기지 않고 왼쪽 모니터 안에서 바로 바뀐다. */
+      var side = (window.rklaLive && window.rklaLive.state) ? (window.rklaLive.state().side || []) : [];
+      if (!side.length) side = ['tv', 'cctv', 'shorts', 'karaoke'];
+      html += '<section class="rkla-tv rkla-tv--live" aria-label="레키 TV — 메인 모니터">'
+        + '<div class="rkla-tv-hd"><b>레키 TV <i>LIVE</i></b><span>메인 모니터 · 터치 확대</span></div>'
         + '<div class="rkla-tv-body">'
-          + '<button type="button" class="rkla-tv-main" data-run="talk" aria-label="3D 레키 열기">'
-            + '<span class="rkla-tv-chip"><i></i>3D 레키</span>'
-            + '<video src="assets/mini-tv-rekki-hello.mp4" poster="assets/rekki-home-logo.png" muted loop autoplay playsinline preload="metadata" aria-hidden="true"></video>'
-            + '<span class="rkla-tv-cap"><b>레키와 말로 대화</b><span>3D 레키 · 터치하면 열립니다</span></span>'
-          + '</button>'
-          + '<div class="rkla-tv-side">'
-            + '<button type="button" class="rkla-tv-ch" data-run="cctv">' + iconHtml(APP.cctv) + '<div><b>실시간 CCTV</b><span>전국 관제</span></div></button>'
-            + '<button type="button" class="rkla-tv-ch" data-run="shorts">' + iconHtml(APP.shorts) + '<div><b>레키 숏폼</b><span>15초 홍보</span></div></button>'
-            + '<button type="button" class="rkla-tv-ch" data-run="karaoke">' + iconHtml(APP.karaoke) + '<div><b>레키 노래방</b><span>노래 · 방송</span></div></button>'
-          + '</div>'
+          + '<section class="rkla-live rkla-live--fan" id="rkla-live" aria-label="메인 TV 모니터"></section>'
+          + '<div class="rkla-tv-side" id="rkla-live-side">' + sideHtml(side) + '</div>'
         + '</div>'
       + '</section>'
       + '<div class="rkla-fan-structured">'
@@ -573,7 +635,12 @@
       + '</div>';
     R_HOME.innerHTML = html;
     try { R_HOME.setAttribute('data-wp', wp); } catch (e) {}
-    if (S.style === 'folders') renderHero();
+    /* v770 — 첫 화면 맨 위 단독 LIVE TV 모니터 붙이기(유리 폴더형 · 레키 TV형) */
+    if (S.style === 'folders' || S.style === 'fan') {
+      try { if (window.rklaLive) window.rklaLive.mount($('rkla-live')); } catch (eLv) {}
+    } else {
+      try { if (window.rklaLive) window.rklaLive.unmount(); } catch (eLv0) {}
+    }
     applyPhotoVar();
     startHero();
     paintCtx();
@@ -1176,7 +1243,29 @@
       toast('관리자 인증이 필요합니다');
       return false;
     }
+    /* v770(사장님 지시) — 위 LIVE TV 모니터가 떠 있으면 중간 안내(상세) 창을 건너뛰고
+       그 자리에서 바로 연다. 화면을 담을 수 있는 앱(티비·내 위치·유튜브·숏폼)은 모니터 칸으로. */
+    if (liveMounted()) {
+      var host = LIVE_PANE[id];
+      if (host) { try { window.rklaLive.pick(host); return true; } catch (eL0) {} }
+      if (S.style === 'folders' || S.style === 'fan') {
+        closeAllLauncherOverlays();
+        try { window.rklaLive.pick(id); } catch (eL3) {}
+        var done = false;
+        try { if (it.detail != null && typeof window.rkMenuRunKey === 'function') done = !!window.rkMenuRunKey(it.id); } catch (eL2) { done = false; }
+        if (!done) { try { if (typeof it.run === 'function') done = !!it.run(); } catch (eL1) { done = false; } }
+        if (done) return true;
+      }
+    }
     return openApp(it);
+  }
+  /* 모니터에 담을 수 있는 앱 — 나머지는 앱 창으로 연다 */
+  var LIVE_PANE = {
+    tv: 'tv', now: 'now', yt: 'yt', search2: 'yt', guidevideo: 'yt', shorts: 'shorts',
+    radio: 'radio', life: 'tv', fuel: 'tv', roadwarn: 'tv', parking: 'now', navi: 'now'
+  };
+  function liveMounted() {
+    try { return !!(window.rklaLive && window.rklaLive.state && window.rklaLive.state().mounted); } catch (e) { return false; }
   }
   function openApp(it) {
     closeAllLauncherOverlays();
