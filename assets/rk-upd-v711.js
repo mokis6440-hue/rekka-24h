@@ -11,8 +11,8 @@
   if (window.__rkUpd711) return;
   window.__rkUpd711 = 1;
 
-  var VER = 'v762';
-  var MSG = '새로워졌어요: 긴급출동 상황 모션 — 상담방에서 고객이 배터리 방전·타이어 펑크·기름 떨어짐·문 잠김·사고를 말하면 레키가 그 출동을 직접 하는 모습으로 바뀝니다';
+  var VER = 'v766';
+  var MSG = '새로워졌어요: 레키 노래방 — 밝고 또렷한 화면 + 키패드에 안 가리는 검색 + 터치 한 번이면 반주 재생 + 에코0 울림 없음';
   var KEY = 'rk_seen_ver_v1';
   var SHOW_MS = 6500;
   var SVG_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'

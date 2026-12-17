@@ -38,7 +38,7 @@
 }
 
 /* ── ③ 노래방 모드일 때 영상 칸을 조금 줄여 목록·막대 자리를 확보 ──────── */
-#rkyo.rkk-on .rkyo-stage { max-height: 27vh; }
+#rkyo.rkk-on .rkyo-stage { max-height: 24vh; }
 @media (min-width: 760px) {
   #rkyo.rkk-on .rkyo-stage { max-height: 28vh; }
 }
@@ -368,4 +368,204 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .rkk-rekki img, .rkk-note, .rkk-score-rekki img, .rkk-st-beams, .rkk-st-spot, .rkk-st-ball, .rkk-st-notes span, .rkk-st-eq i { animation: none; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v760 (사장님 지시 2026-12-17 09:56) — 밝은 조화 · 카드 구분 · 키패드 대응
+   · 무대(상단 영상/미러볼)만 어둡게 두고, 그 아래 조작·믹서·검색 영역은
+     밝은 흰색 카드 + 또렷한 테두리로 «무엇을 만지는 곳인지» 바로 보이게.
+   · 곡 검색 입력창은 흰 바탕 + 진한 하늘색 테두리로 가장 먼저 눈에 띄게.
+   · 키패드가 올라오면 무대를 접고 입력창·결과 카드를 키패드 위로.
+   ══════════════════════════════════════════════════════════════════════════ */
+#rkyo.rkk-on #rkk-bar {
+  gap: 4px; padding: 6px 8px 7px;
+  background-image: linear-gradient(180deg, #fbfdff 0%, #eaf4ff 62%, #e2efff 100%);
+  border-bottom: 2px solid #bfdbfe;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+/* ── 카드 한 장 한 장을 서로 다른 밝기·테두리로 분리 ─────────────────── */
+#rkyo.rkk-on #rkk-bar .rkk-top,
+#rkyo.rkk-on #rkk-bar .rkk-ctl,
+#rkyo.rkk-on #rkk-bar .rkk-mix,
+#rkyo.rkk-on #rkk-bar .rkk-mix2,
+#rkyo.rkk-on #rkk-bar .rkk-rec,
+#rkyo.rkk-on #rkk-bar .rkk-quick,
+#rkyo.rkk-on #rkk-bar .rkk-fx {
+  box-sizing: border-box; padding: 5px 7px; border-radius: 13px;
+  border: 1px solid #d3e5f7; background: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 42, 74, 0.06);
+}
+/* 레키 응원 말풍선 */
+#rkyo.rkk-on .rkk-say {
+  color: #7c2d12; background: #fffbeb; border: 1px solid #fcd34d;
+  box-shadow: none;
+}
+#rkyo.rkk-on .rkk-top { background: #ffffff; }
+/* 마이크 · 에코 · 점수 줄 */
+#rkyo.rkk-on .rkk-ctl { background: #f4fbff; border-color: #bae6fd; }
+#rkyo.rkk-on #rkk-mic {
+  border: 1px solid #f472b6; background: #ffffff; color: #9d174d;
+  box-shadow: 0 2px 6px rgba(219, 39, 119, 0.16);
+}
+#rkyo.rkk-on #rkk-mic.on {
+  background-image: linear-gradient(135deg, #ec4899, #be185d); border-color: #f9a8d4; color: #fff;
+  box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.22);
+}
+#rkyo.rkk-on .rkk-echo { background: #ffffff; border: 1px solid #bae6fd; }
+#rkyo.rkk-on .rkk-echo-top { color: #0369a1; }
+#rkyo.rkk-on .rkk-echo-top b { color: #be185d; }
+#rkyo.rkk-on .rkk-echo-ticks { color: #64748b; }
+#rkyo.rkk-on #rkk-score-btn {
+  background-image: linear-gradient(135deg, #fbbf24, #d97706); color: #3b1d00;
+  box-shadow: 0 2px 7px rgba(217, 119, 6, 0.28);
+}
+/* 믹서(마이크 레벨 · 반주) */
+#rkyo.rkk-on .rkk-lvlbox,
+#rkyo.rkk-on .rkk-volbox { background: #f8fafc; border: 1px solid #dbeafe; }
+#rkyo.rkk-on .rkk-mix-lb { color: #0369a1; }
+#rkyo.rkk-on .rkk-lvl i { background: #dbeafe; }
+#rkyo.rkk-on .rkk-lvl i.on { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+#rkyo.rkk-on .rkk-lvl-tx,
+#rkyo.rkk-on .rkk-mr-vol-n { color: #0f172a; }
+/* v760 — 마이크 음량 + 모니터링 줄 */
+#rkyo.rkk-on .rkk-mix2 { display: flex; align-items: center; gap: 5px; min-width: 0; background: #ffffff; border-color: #dbeafe; }
+#rkyo.rkk-on .rkk-micvol {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 5px;
+  padding: 3px 7px; border-radius: 10px; background: #f8fafc; border: 1px solid #dbeafe; min-height: 24px;
+}
+#rkyo.rkk-on #rkk-mic-vol {
+  flex: 1 1 auto; min-width: 0; height: 18px; margin: 0; accent-color: #ec4899; cursor: pointer;
+  -webkit-appearance: none; appearance: none; background: transparent;
+}
+#rkyo.rkk-on #rkk-mic-vol:focus { outline: none; }
+#rkyo.rkk-on #rkk-mic-vol::-webkit-slider-runnable-track { height: 5px; border-radius: 999px; background: linear-gradient(90deg, #f9a8d4 0%, #ec4899 55%, #be185d 100%); }
+#rkyo.rkk-on #rkk-mic-vol::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 15px; height: 15px; margin-top: -5px; border-radius: 50%; background: #fff; border: 2px solid #ec4899; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+#rkyo.rkk-on #rkk-mic-vol::-moz-range-track { height: 5px; border-radius: 999px; background: linear-gradient(90deg, #f9a8d4, #be185d); }
+#rkyo.rkk-on #rkk-mic-vol::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%; background: #fff; border: 2px solid #ec4899; }
+#rkyo.rkk-on .rkk-mic-vol-n { flex: 0 0 auto; font-size: 9.5px; font-weight: 900; color: #0f172a; min-width: 34px; text-align: right; white-space: nowrap; }
+#rkyo.rkk-on .rkk-mon-btn {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 6px 8px; border-radius: 10px; border: 1px solid #94a3b8; background: #ffffff; color: #334155;
+  font-family: inherit; font-size: 10.5px; font-weight: 900; letter-spacing: -.25px; white-space: nowrap; cursor: pointer;
+}
+#rkyo.rkk-on .rkk-mon-btn svg { width: 14px; height: 14px; flex: 0 0 auto; }
+#rkyo.rkk-on .rkk-mon-btn.on {
+  background-image: linear-gradient(135deg, #0ea5e9, #0369a1); border-color: #7dd3fc; color: #fff;
+  box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2);
+}
+/* 녹음 줄 */
+#rkyo.rkk-on .rkk-rec { background: #ffffff; border-color: #fecaca; }
+#rkyo.rkk-on #rkk-rec-btn { background: #fff1f2; color: #b91c1c; border: 1px solid #fca5a5; }
+#rkyo.rkk-on #rkk-rec-btn.on { background-image: linear-gradient(135deg, #ef4444, #b91c1c); border-color: #fca5a5; color: #fff; }
+#rkyo.rkk-on .rkk-rec-hint { color: #64748b; }
+#rkyo.rkk-on #rkk-rec-audio { background: #f1f5f9; }
+/* 인기 칩 */
+#rkyo.rkk-on .rkk-chip {
+  border: 1px solid #bae6fd; background: #ffffff; color: #075985;
+  box-shadow: 0 1px 3px rgba(15, 42, 74, 0.06);
+}
+#rkyo.rkk-on .rkk-chip.on {
+  background-image: linear-gradient(135deg, #0ea5e9, #6d28d9); border-color: #7dd3fc; color: #fff;
+}
+/* ── 곡 검색 카드 — 가장 밝고 또렷하게(입력칸이 바로 눈에 띄게) ───────── */
+#rkyo.rkk-on .rkk-quick {
+  background-image: linear-gradient(180deg, #ffffff 0%, #eff8ff 100%);
+  border: 1.8px solid #38bdf8;
+  box-shadow: 0 3px 12px rgba(2, 132, 199, 0.18);
+  gap: 5px; padding: 6px 7px;
+}
+#rkyo.rkk-on #rkk-song-q {
+  height: 40px; padding: 0 12px; border-radius: 12px;
+  border: 2px solid #0284c7; background: #ffffff; color: #0b2545;
+  font-size: 13px; font-weight: 900; letter-spacing: -.2px;
+  box-shadow: inset 0 1px 2px rgba(15, 42, 74, 0.06);
+}
+#rkyo.rkk-on #rkk-song-q::placeholder { color: #5b7391; font-weight: 800; }
+#rkyo.rkk-on #rkk-song-q:focus {
+  outline: none; border-color: #0369a1; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28);
+  background: #ffffff;
+}
+#rkyo.rkk-on #rkk-song-go,
+#rkyo.rkk-on #rkk-song-mic {
+  height: 40px; border-radius: 12px; border: 1px solid #7dd3fc; background: #e0f2fe; color: #075985;
+}
+#rkyo.rkk-on #rkk-song-go {
+  background-image: linear-gradient(135deg, #0ea5e9, #0369a1); border-color: #0ea5e9; color: #fff;
+  box-shadow: 0 2px 7px rgba(3, 105, 161, 0.3);
+}
+#rkyo.rkk-on #rkk-song-mic.on {
+  background-image: linear-gradient(135deg, #ec4899, #be185d); border-color: #f9a8d4; color: #fff;
+}
+/* 효과음 — 따뜻한 톤으로 다른 카드와 구분 */
+#rkyo.rkk-on .rkk-fx { background: #fff7ed; border-color: #fed7aa; }
+#rkyo.rkk-on .rkk-fx-btn { background: #ffffff; color: #9a3412; border: 1px solid #fdba74; }
+#rkyo.rkk-on .rkk-fx-btn[data-fx="horn"] { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
+#rkyo.rkk-on .rkk-fx-btn[data-fx="eol"] { background: #fff1f2; color: #9d174d; border-color: #fbcfe8; }
+#rkyo.rkk-on .rkk-fx-btn.hit { background-image: linear-gradient(135deg, #22d3ee, #0369a1); border-color: #a5f3fc; color: #fff; }
+#rkyo.rkk-on .rkk-fx-btn[data-fx="horn"].hit { background-image: linear-gradient(135deg, #f59e0b, #b45309); border-color: #fde68a; color: #fff; }
+#rkyo.rkk-on .rkk-fx-btn[data-fx="eol"].hit { background-image: linear-gradient(135deg, #f472b6, #be185d); border-color: #fbcfe8; color: #fff; }
+/* 안내 문구 */
+#rkyo.rkk-on .rkk-warn { color: #9a3412; }
+#rkyo.rkk-on .rkk-warn svg { color: #ea580c; }
+#rkyo.rkk-on .rkk-lyr { background: #ffffff; border-color: #dbeafe; color: #334155; }
+#rkyo.rkk-on .rkk-lyr .on { color: #b45309; }
+#rkyo.rkk-on .rkk-own-hd { color: #6d28d9; }
+#rkyo.rkk-on .rkk-own-chip { background: #ffffff; border-color: #ddd6fe; color: #5b21b6; }
+#rkyo.rkk-on .rkk-own-chip.on { background: #6d28d9; border-color: #c4b5fd; color: #fff; }
+
+/* ── 무대 아래 줄(곡 제목 · 영상 리모컨 · 결과 목록)도 밝게 ───────────── */
+#rkyo.rkk-on .rkyo-now {
+  background: #e8f4ff; border-bottom: 1px solid #bfdbfe; color: #0b2545;
+}
+#rkyo.rkk-on .rkyo-now i { background: #0284c7; box-shadow: 0 0 6px #38bdf8; }
+#rkyo.rkk-on .rkyo-now em { color: #0369a1; }
+#rkyo.rkk-on .rkyo-ctl {
+  background: #f4fbff; border-bottom: 1px solid #cfe5f8;
+}
+#rkyo.rkk-on .rkyo-ctl button {
+  background: #ffffff; border: 1px solid #bae6fd; color: #075985;
+}
+#rkyo.rkk-on .rkyo-ctl button.on { background: #0ea5e9; border-color: #7dd3fc; color: #ffffff; }
+#rkyo.rkk-on .rkyo-vol { color: #0369a1; }
+#rkyo.rkk-on .rkyo-body { background: #eef6ff; }
+#rkyo.rkk-on .rkyo-sec { color: #075985; }
+#rkyo.rkk-on .rkyo-sec b { background: #dbeafe; color: #0b2545; }
+#rkyo.rkk-on .rkyo-card {
+  background: #ffffff; border: 1px solid #d7e6f7; box-shadow: 0 2px 7px rgba(15, 42, 74, 0.07);
+  color: #0b2545;
+}
+#rkyo.rkk-on .rkyo-card b { color: #0b2545; }
+#rkyo.rkk-on .rkyo-card em { color: #0369a1; }
+#rkyo.rkk-on .rkyo-card.on {
+  border-color: #0ea5e9; box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.28); background: #f0f9ff;
+}
+#rkyo.rkk-on .rkyo-msg { color: #0369a1; }
+#rkyo.rkk-on .rkyo-hint { color: #0369a1; }
+#rkyo.rkk-on .rkyo-cm-in input { background: #ffffff; border: 1px solid #bae6fd; color: #0b2545; }
+#rkyo.rkk-on .rkyo-cm-b { background: #ffffff; border-color: #e2e8f0; color: #0b2545; }
+
+/* ── v760 — 안드로이드 키패드가 올라오면: 무대·조작 줄을 접고 «검색창 + 결과»만 키패드 위로 ──
+   (키패드가 화면 절반을 덮으므로, 지금 필요한 두 가지만 남긴다 — blur 하면 원래대로) */
+#rkyo.rkk-kb .rkyo-stage { display: none !important; }
+#rkyo.rkk-kb #rkyo-tap { display: none !important; }
+#rkyo.rkk-kb .rkyo-now { display: none !important; }
+#rkyo.rkk-kb .rkyo-ctl { display: none !important; }
+#rkyo.rkk-kb #rkk-bar { gap: 4px; padding: 5px 8px 6px; }
+#rkyo.rkk-kb #rkk-bar .rkk-top,
+#rkyo.rkk-kb #rkk-bar .rkk-ctl,
+#rkyo.rkk-kb #rkk-bar .rkk-mix,
+#rkyo.rkk-kb #rkk-bar .rkk-mix2,
+#rkyo.rkk-kb #rkk-bar .rkk-rec,
+#rkyo.rkk-kb #rkk-bar .rkk-fx,
+#rkyo.rkk-kb #rkk-bar .rkk-chips,
+#rkyo.rkk-kb #rkk-bar .rkk-warn,
+#rkyo.rkk-kb #rkk-bar .rkk-own,
+#rkyo.rkk-kb #rkk-bar .rkk-lyr { display: none !important; }
+#rkyo.rkk-kb .rkk-quick { padding: 5px 6px; }
+#rkyo.rkk-kb .rkyo-body { min-height: 120px; padding: 6px 9px calc(10px + env(safe-area-inset-bottom)); }
+#rkyo.rkk-kb .rkyo-hd { padding-top: 5px; padding-bottom: 5px; }
+@media (max-width: 360px) {
+  #rkyo.rkk-on .rkk-mon-btn { font-size: 9.5px; padding: 7px 7px; }
+  #rkyo.rkk-on .rkk-mic-vol-n { min-width: 28px; font-size: 8.5px; }
+  #rkyo.rkk-on #rkk-song-q { font-size: 12px; }
 }

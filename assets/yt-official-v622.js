@@ -86,6 +86,7 @@
     ytReady: 0, usingLocal: 0, tries: 0, playing: 1, muted: 0, vol: 80, full: 0,
     now: '', nowCh: '', wd: 0, frameEl: null, rec: null, rx: null, cm: [], syncT: 0, prevTv: null,
     karaoke: 0, karaokePlaying: 0, karaokeMsg: '', karaokeSaved: null, krVol: 35,
+    needTap: 0,
     events: []
   };
   try {
@@ -155,6 +156,16 @@
       + '.rkyo-load svg{width:13px;height:13px;animation:rkyoSpin 1s linear infinite}'
       + '@keyframes rkyoSpin{to{transform:rotate(360deg)}}'
       + '.rkyo-load[hidden]{display:none!important}'
+      /* v760 — 폰이 소리 있는 자동재생을 막았을 때: 영상은 그대로 두고 «한 번 터치» 안내만 얹는다.
+         안내는 손가락을 막지 않는다(pointer-events:none) — 터치는 그대로 유튜브 화면(▶)에 닿는다. */
+      + '.rkyo-tap{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:5px;'
+      + 'max-width:92%;box-sizing:border-box;padding:6px 11px;border-radius:999px;pointer-events:none;'
+      + 'background:rgba(2,12,23,.82);border:1px solid #38bdf8;color:#e0f2fe;font-size:10.5px;font-weight:900;letter-spacing:-.2px;'
+      + 'box-shadow:0 3px 12px rgba(0,0,0,.45);animation:rkyoTapPulse 1.6s ease-in-out infinite}'
+      + '.rkyo-tap svg{width:14px;height:14px;flex:0 0 auto;color:#7dd3fc}'
+      + '.rkyo-tap b{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.rkyo-tap[hidden]{display:none!important}'
+      + '@keyframes rkyoTapPulse{0%,100%{opacity:.92}50%{opacity:1;transform:translateX(-50%) scale(1.02)}}'
       + '.rkyo-stage:fullscreen{aspect-ratio:auto;width:100vw;height:100vh}'
       + '.rkyo-now{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:6px 10px;background:#082037;border-bottom:1px solid #14304d;'
       + 'font-size:10.5px;font-weight:800;color:#cfe8ff;min-height:26px}'
@@ -264,6 +275,7 @@
       + '<video id="rkyo-loc" playsinline webkit-playsinline x5-playsinline preload="none" controls'
       + ' poster="assets/rekka-promo-poster-v1.jpg" aria-label="렉카연대 대표 홍보영상"></video>'
       + '<div class="rkyo-load" id="rkyo-load" hidden>' + SVG.spin + '<span>영상 준비 중…</span></div>'
+      + '<div class="rkyo-tap" id="rkyo-tap" hidden role="status" aria-live="polite">' + SVG.play + '<b>화면을 한 번 터치하면 바로 재생돼요</b></div>'
       + '</div>'
       + '<div class="rkyo-now"><i></i><span id="rkyo-now-t">영상을 고르면 이 자리에서 바로 재생됩니다</span><em id="rkyo-now-c"></em></div>'
       + '<div class="rkyo-ctl">'
@@ -403,8 +415,8 @@
         paint();
         return;
       }
-      if (S.ct > 0.2) { S.ytReady = 1; S.playing = 1; hideLoad(); clearNoStart(); }
-      if (pst === 1 || pst === 3) { S.playing = 1; hideLoad(); clearNoStart(); }
+      if (S.ct > 0.2) { S.ytReady = 1; S.playing = 1; hideLoad(); clearNoStart(); hideTap(); }
+      if (pst === 1 || pst === 3) { S.playing = 1; hideLoad(); clearNoStart(); hideTap(); }
       else if (pst === 2 || pst === 5) { S.playing = 0; }
       if (S.pstate !== 1 && S.pstate !== 3) kickPlay();
       paint();
@@ -418,7 +430,7 @@
         paint();
         return;
       }
-      if (d.info === 1) { S.ytReady = 1; S.playing = 1; hideLoad(); }
+      if (d.info === 1) { S.ytReady = 1; S.playing = 1; hideLoad(); hideTap(); }
       else if (d.info === 2) { S.playing = 0; }
       else if (d.info === 0) { S.playing = 0; }
       else if (d.info === 3) { S.ytReady = 1; hideLoad(); }
@@ -428,7 +440,12 @@
     }
     if (e === 'onError') {
       /* 이 영상은 앱 안에서 못 튼다(임베드 금지 150 등) — 표시해 두고 같은 목록의 다음 영상으로 넘어간다.
-         v730b: 노래방에서는 대표 홍보영상으로 떨어지지 않고 다음 곡을 찾는다(다 없으면 무대 안내). */
+         v730b: 노래방에서는 대표 홍보영상으로 떨어지지 않고 다음 곡을 찾는다(다 없으면 무대 안내).
+         v760: 이 «진짜 오류»일 때만 스킵한다. 자동재생이 안 붙었을 뿐인 영상(무응답)은 스킵하지 않는다. */
+      var codeE = (d.info && typeof d.info === 'object')
+        ? (d.info.errorCode != null ? d.info.errorCode : (d.info.code != null ? d.info.code : '')) : d.info;
+      try { S.lastErr = String(codeE); } catch (eLE) {}
+      hideTap();
       var listE = curList();
       var curE = listE[S.ix];
       if (curE) curE.embed = false;
@@ -456,8 +473,33 @@
     if (s) s.textContent = msg || '영상 준비 중…';
   }
   function hideLoad() { var l = $('rkyo-load'); if (l) l.hidden = true; }
+  /* v760 — "한 번 터치하면 재생" 안내(자동재생이 막힌 폰) */
+  function showTap(msg) {
+    var t = $('rkyo-tap');
+    if (!t) return;
+    var b = t.querySelector('b');
+    if (b) b.textContent = msg || '화면을 한 번 터치하면 바로 재생돼요';
+    t.hidden = false;
+  }
+  function hideTap() {
+    var t = $('rkyo-tap');
+    if (t) t.hidden = true;
+    S.needTap = 0;
+  }
   function clearWatch() { if (S.wd) { clearTimeout(S.wd); S.wd = 0; } }
   function clearNoStart() { if (S.noStart) { clearTimeout(S.noStart); S.noStart = 0; } }
+  /* v760 — «자동재생이 안 붙었을 뿐»인 영상을 임베드 불가로 오판해 전 곡을 스킵하던 문제 수정.
+     이제 8초 동안 재생이 안 붙으면 스킵하지 않고 유튜브 화면을 그대로 보여 주며
+     "화면을 한 번 터치하면 바로 재생돼요" 안내만 띄운다(사용자가 ▶를 직접 누르면 재생).
+     진짜 임베드 금지(onError 100/101/150)일 때만 다음 곡으로 넘어간다. */
+  function karaokeNeedsTap() {
+    if (!S.open || S.usingLocal) return;
+    if (!S.karaokePlaying) return;
+    S.needTap = 1;
+    showTap('화면을 한 번 터치하면 바로 재생돼요');
+    try { ytCmd('playVideo'); } catch (eP) {}
+    paint();
+  }
   /* 12초가 지나도 «한 프레임도» 재생되지 않으면 막힌 것으로 본다 — 대표 홍보영상으로 이어서(검은 화면 0건) */
   function watchNoStart() {
     clearNoStart();
@@ -465,8 +507,8 @@
     S.noStart = setTimeout(function () {
       if (seq !== S.seq || !S.open || S.usingLocal) return;
       if (S.karaoke && !S.karaokePlaying) return;
-      if (S.pstate === 1 || S.pstate === 3 || S.ct > 0.2) return;
-      if (S.karaoke) { karaokeSkip('이 곡은 앱 안에서 재생되지 않아 다음 곡으로 넘어갑니다.'); return; }
+      if (S.pstate === 1 || S.pstate === 3 || S.ct > 0.2) { hideTap(); return; }
+      if (S.karaoke) { karaokeNeedsTap(); return; }
       localFallback();
     }, (S.karaoke ? 8000 : 12000));
   }
@@ -478,7 +520,7 @@
       if (S.karaoke && !S.karaokePlaying) return;
       if (S.ytReady) return;
       /* 9초 안에 플레이어가 아무 말도 없으면 «검은 화면»으로 두지 않는다 */
-      if (S.karaoke) { karaokeSkip('이 곡은 앱 안에서 재생되지 않아 다음 곡으로 넘어갑니다.'); return; }
+      if (S.karaoke) { try { ytHandshake(); } catch (eH) {} karaokeNeedsTap(); return; }
       if (S.tab === 'official' && S.official.length > 1) {
         var nIx = ((S.ix + 1) % S.official.length + S.official.length) % S.official.length;
         playAt(nIx, true);
@@ -536,6 +578,7 @@
 
   function playYt(id) {
     if (!S.open) return;   /* 닫힌 뒤 늦게 도착한 검색 응답으로 소리가 나지 않게 */
+    hideTap();
     S.usingLocal = 0;
     S.ytReady = 0;
     S.playing = 1;
@@ -825,6 +868,7 @@
   function karaokeNoPlay(msg) {
     /* 무대에 올릴 수 있는 곡이 없을 때 — 홍보영상 대신 노래방 무대로 돌아간다 */
     clearWatch(); clearNoStart();
+    hideTap();
     if (S.kickT) { try { clearTimeout(S.kickT); } catch (e0) {} S.kickT = 0; }
     S.usingLocal = 0;
     S.karaokePlaying = 0;
@@ -871,6 +915,7 @@
     }
     if (!S.karaokePlaying) {
       clearWatch(); clearNoStart();
+      hideTap();
       if (S.kickT) { try { clearTimeout(S.kickT); } catch (e0) {} S.kickT = 0; }
       try { ytCmd('pauseVideo'); } catch (e1) {}
       try { ytCmd('mute'); } catch (e2) {}
@@ -981,6 +1026,26 @@
   }
 
   /* ── 검색(Worker /api/yt-search) ─────────────────────────────────────── */
+  /* v760 — 노래방 검색 결과 순서: 앱 안 재생이 막히는 채널(TJ노래방·금영 등)은 뒤로 미루고,
+     여기MR·은성반주기·트로트MR 같이 반주(MR)를 바로 틀 수 있는 결과를 앞에 둔다. */
+  var KARA_BLOCK_CH = /(TJ\s*노래방|태진|금영|KY\s*노래방|KY\s*Karaoke|금영노래방)/i;
+  var KARA_GOOD_CH = /(여기\s*MR|은성\s*반주기|트로트\s*MR|MR\s*tv|Karaoke|노래방\s*MR|반주기)/i;
+  function karaokeRank(items) {
+    if (!items || !items.length) return items;
+    var scored = items.map(function (it, i) {
+      var ch = String((it && (it.ch || it.channel)) || '');
+      var tt = String((it && it.title) || '');
+      var s = 0;
+      if (KARA_BLOCK_CH.test(ch)) s -= 100;                 /* 임베드 금지로 알려진 채널 — 맨 뒤로 */
+      if (KARA_GOOD_CH.test(ch)) s += 30;
+      if (/(MR|반주|노래방|Karaoke|가사)/i.test(tt)) s += 20;
+      if (/(여자키|남자키|원키|악보)/i.test(tt)) s += 8;
+      if (/(피아노|클래식|piano)/i.test(tt) && !/(MR|반주|노래방)/i.test(tt)) s -= 12;  /* 반주 아닌 연주곡 뒤로 */
+      return { it: it, s: s, i: i };
+    });
+    scored.sort(function (a, b) { return (b.s - a.s) || (a.i - b.i); });
+    return scored.map(function (o) { return o.it; });
+  }
   function search(q, cb) {
     q = String(q || '').trim();
     if (!q) { cb([]); return; }
@@ -994,6 +1059,7 @@
   function runSearch() {
     var q = String(($('rkyo-q') || {}).value || '').trim();
     if (!q) { toast('찾을 말을 적어 주세요.'); return false; }
+    hideTap();
     S.tab = 'search';
     S.q = q;
     var tabs = $('rkyo-tabs');
@@ -1001,6 +1067,7 @@
     S.items = [];
     if (S.karaoke) {
       /* 노래방 — 곡을 찾는 동안은 무대를 대기로 돌리고 이전 반주 소리도 바로 끊는다 */
+      hideTap();
       S.karaokePlaying = 0;
       S.karaokeMsg = '곡을 찾고 있어요…';
       S.playing = 0;
@@ -1015,6 +1082,7 @@
     search(q, function (items) {
       if (!S.open) return;                       /* 닫힌 화면에 늦게 온 응답은 버린다 */
       if (S.tab !== 'search' || S.q !== q) return;  /* 그새 다른 곡을 검색했으면 옛 결과로 덮지 않는다 */
+      if (S.karaoke) items = karaokeRank(items);   /* 노래방 — 막힌 채널 뒤로, 반주(MR) 앞으로 */
       S.items = items;
       paintGeneral(q);
       if (items.length) playAt(0);
@@ -1496,12 +1564,14 @@
       ytReady: !!S.ytReady, usingLocal: !!S.usingLocal, muted: !!S.muted, vol: S.vol,
       playing: !!S.playing, full: !!S.full, comments: S.cm.length,
       karaoke: !!S.karaoke, kp: !!S.karaokePlaying, kmsg: S.karaokeMsg || '', krVol: S.krVol,
+      needTap: !!S.needTap, lastErr: S.lastErr || '',
       lastCmd: S.lastCmd || '', cmdAt: S.cmdAt || 0, cmdHist: (S.cmdHist || []).slice(-14),
       pstate: S.pstate, ct: S.ct || 0,
       frame: S.frameEl ? String(S.frameEl.getAttribute('src') || '') : ''
     };
   };
   window.rkYt622 = { S: S, open: open, close: close, setTab: setTab, playAt: playAt, search: runSearch, karaokeEnter: karaokeEnter, karaokeLeave: karaokeLeave, setKaraokeVol: setKaraokeVol };
+  window.rkYtVvFit = function () { try { vvFit(); } catch (e) {} };   /* v760 — 노래방 검색창 키보드 대응에서 재사용 */
 
   /* 음성 "유튜브에서 ○○ 틀어줘" — 앱이 이미 부르는 손잡이를 감싼다.
      · 7번 채널 TV 가 열려 있으면 그 동작을 그대로 두고,

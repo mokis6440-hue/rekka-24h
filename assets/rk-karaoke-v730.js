@@ -41,7 +41,11 @@
   var ECHO_KEY = 'rk_karaoke_echo_v1';
   var MR_VOL_KEY = 'rk_karaoke_mrvol_v1';   /* v757 — 노래방 반주(MR) 볼륨 (기본 35%) */
   var MR_VOL_DEFAULT = 35;
-  var MIC_GAIN_DEFAULT = 2.5;              /* v757 — 내 목소리 증폭(반주에 묻히지 않게) */
+  var MIC_VOL_KEY = 'rk_karaoke_micvol_v1';   /* v760 — 마이크 음량(목소리 크기) 100% 기준 */
+  var MIC_VOL_DEFAULT = 100;
+  var MON_KEY = 'rk_karaoke_mon_v1';          /* v760 — 스피커 모니터링(이어폰·블루투스 전용) 기본 꺼짐 */
+  var MIC_GAIN_DEFAULT = 3.6;              /* v760 — 내 목소리 증폭(한 단계 더) — 리미터가 찌그러짐을 막는다 */
+  var MIC_POST_GAIN = 2.1;                 /* v760 — 컴프레서 뒤 후증폭 */
   var DEFAULTS = '유튜브 검색 — 교통·뉴스·노래·렉카';
   var KARAOKE_PH = '곡명·가수 — 예: 이선희 소녀의 기도 (노래방 MR 자동 검색)';
 
@@ -104,8 +108,8 @@
     on: false, built: false,
     mic: false, micBusy: false, micErr: '',
     echo: 1,
-    actx: null, bus: null, recDest: null, ownNode: null,
-    stream: null, src: null, dry: null, delay: null, fb: null, wet: null, conv: null, rev: null, analyser: null, buf: null,
+    actx: null, bus: null, out: null, mon: null, recDest: null, ownNode: null,
+    stream: null, src: null, dry: null, delay: null, fb: null, wet: null, conv: null, rev: null, lim: null, analyser: null, buf: null,
     micFrames: 0, singFrames: 0, energy: 0,
     rec: { on: false, mr: null, chunks: [], mime: '', url: '', t0: 0, timer: 0, secs: 0, blob: null, size: 0 },
     scored: false, lastScore: 0, scoreShown: false,
@@ -114,7 +118,8 @@
     own: [], ownIx: -1,
     sfx: null,
     sr: null, srOn: false, chipQ: '',
-    mrVol: MR_VOL_DEFAULT, lvlSeg: -1, lvlTx: '', micReq: 0, micGain: null, comp: null, post: null
+    mrVol: MR_VOL_DEFAULT, micVol: MIC_VOL_DEFAULT, monOn: false,
+    lvlSeg: -1, lvlTx: '', micReq: 0, micGain: null, comp: null, post: null
   };
   try {
     var e0 = parseInt(localStorage.getItem(ECHO_KEY) || '', 10);
@@ -124,6 +129,11 @@
     var mv0 = parseInt(localStorage.getItem(MR_VOL_KEY) || '', 10);
     if (isFinite(mv0) && mv0 >= 0 && mv0 <= 100) K.mrVol = mv0;
   } catch (eRm) {}
+  try {
+    var micv0 = parseInt(localStorage.getItem(MIC_VOL_KEY) || '', 10);
+    if (isFinite(micv0) && micv0 >= 20 && micv0 <= 200) K.micVol = micv0;
+  } catch (eRmv) {}
+  try { K.monOn = localStorage.getItem(MON_KEY) === '1'; } catch (eRmon) {}
 
   function $(id) { return document.getElementById(id); }
   function esc(v) {
@@ -151,6 +161,7 @@
   var SVG_STOP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
   var SVG_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v11"/><path d="m7.4 10.6 4.6 4.6 4.6-4.6"/><path d="M5 19.4h14"/></svg>';
   var SVG_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.4 4.4"/></svg>';
+  var SVG_SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" fill-opacity=".2"/><path d="M15.6 8.4a5 5 0 0 1 0 7.2"/><path d="M18.4 5.8a9 9 0 0 1 0 12.4"/></svg>';
 
   /* ── 라디오 패널 [레키 노래방] 단추 ─────────────────────────────────── */
   function radioBtnInner() {
@@ -207,6 +218,15 @@
       +     '<b class="rkk-mr-vol-n" id="rkk-mr-vol-n">' + K.mrVol + '%</b>'
       +   '</div>'
       + '</div>'
+      /* v760 — 마이크 음량(목소리 크기) + 스피커 모니터링(기본 꺼짐) */
+      + '<div class="rkk-mix2" id="rkk-mix2">'
+      +   '<div class="rkk-micvol">'
+      +     '<span class="rkk-mix-lb">마이크 음량</span>'
+      +     '<input type="range" id="rkk-mic-vol" min="20" max="200" step="10" value="' + K.micVol + '" aria-label="마이크 음량 — 내 목소리가 담기는 크기">'
+      +     '<b class="rkk-mic-vol-n" id="rkk-mic-vol-n">' + K.micVol + '%</b>'
+      +   '</div>'
+      +   '<button type="button" class="rkk-mon-btn" id="rkk-mon" aria-pressed="false" aria-label="스피커 모니터링 켜기 — 이어폰·블루투스에서만 권장">' + SVG_SPK + '<span id="rkk-mon-tx">모니터링 꺼짐</span></button>'
+      + '</div>'
       + '<div class="rkk-rec" id="rkk-rec-row">'
       +   '<button type="button" id="rkk-rec-btn" aria-pressed="false" aria-label="노래 녹음 시작"><span class="rkk-rec-ic" id="rkk-rec-ic" aria-hidden="true">' + SVG_REC + '</span><span id="rkk-rec-tx">녹음</span></button>'
       +   '<span class="rkk-rec-st" id="rkk-rec-st" hidden><i aria-hidden="true"></i><span id="rkk-rec-time">0:00</span></span>'
@@ -247,6 +267,8 @@
     var mb = $('rkk-mic'); if (mb) mb.addEventListener('click', function (e) { try { e.preventDefault(); } catch (x) {} micToggle(); });
     var rg = $('rkk-echo-range'); if (rg) rg.addEventListener('input', function () { setEcho(rg.value); });
     var mvr = $('rkk-mr-vol'); if (mvr) mvr.addEventListener('input', function () { setMrVol(mvr.value); });
+    var micv = $('rkk-mic-vol'); if (micv) micv.addEventListener('input', function () { setMicVol(micv.value); });
+    var monb = $('rkk-mon'); if (monb) monb.addEventListener('click', function (e) { try { e.preventDefault(); } catch (x) {} toggleMon(); });
     var sb = $('rkk-score-btn'); if (sb) sb.addEventListener('click', function (e) { try { e.preventDefault(); } catch (x) {} showScore(true); });
     var rcb = $('rkk-rec-btn'); if (rcb) rcb.addEventListener('click', function (e) { try { e.preventDefault(); } catch (x) {} recToggle(); });
     var rcv = $('rkk-rec-audio'); if (rcv) rcv.addEventListener('error', function () { if (K.rec.url) setBubble('녹음한 소리를 불러오지 못했어요 — 다시 녹음해 보세요.'); });
@@ -260,8 +282,32 @@
       if (e.key !== 'Enter') return;
       try { e.preventDefault(); e.stopPropagation(); } catch (x) {}
       songSearch(sq.value);
+      try { sq.blur(); } catch (eB) {}      /* v760 — 검색하면 키보드를 내렸서 결과 카드를 보여 준다 */
     });
-    var sg = $('rkk-song-go'); if (sg) sg.addEventListener('click', function (e) { try { e.preventDefault(); } catch (x) {} songSearch(($('rkk-song-q') || {}).value); });
+    /* v760(사장님 제보 "키패드에 안보임") — 키패드가 올라오면 입력창 + 바로 아래 검색 결과가
+       키패드 위로 보이게: 화면 높이를 보이는 영역(visualViewport)에 맞추고 무대를 잠시 접은 뒤
+       검색 카드를 가운데로 끌어올린다. */
+    if (sq && !sq.__rkkKb) {
+      sq.__rkkKb = 1;
+      sq.addEventListener('focus', function () {
+        var root = $('rkyo');
+        if (root) { try { root.classList.add('rkk-kb'); } catch (e0) {} }
+        try { if (window.rkYtVvFit) window.rkYtVvFit(); } catch (e1) {}
+        setTimeout(function () {
+          try { sq.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+          catch (e2) { try { sq.scrollIntoView(); } catch (e3) {} }
+          var card = $('rkk-quick');
+          if (card) { try { card.scrollIntoView({ block: 'center' }); } catch (e4) {} }
+          try { if (window.rkYtVvFit) window.rkYtVvFit(); } catch (e5) {}
+        }, 300);
+      });
+      sq.addEventListener('blur', function () {
+        var root = $('rkyo');
+        if (root) { try { root.classList.remove('rkk-kb'); } catch (e6) {} }
+        setTimeout(function () { try { if (window.rkYtVvFit) window.rkYtVvFit(); } catch (e7) {} }, 180);
+      });
+    }
+    var sg = $('rkk-song-go'); if (sg) sg.addEventListener('click', function (e) { try { e.preventDefault(); } catch (x) {} songSearch(($('rkk-song-q') || {}).value); var q0 = $('rkk-song-q'); if (q0) { try { q0.blur(); } catch (eB) {} } });
     var sm = $('rkk-song-mic'); if (sm) sm.addEventListener('click', function (e) { try { e.preventDefault(); } catch (x) {} songVoice(); });
     var fx = $('rkk-fx'); if (fx) fx.addEventListener('click', function (e) {
       var t = e.target && e.target.closest ? e.target.closest('.rkk-fx-btn') : null;
@@ -810,7 +856,7 @@
       if (dead()) { if (tok === K.micReq) K.micBusy = false; return; }
       var p = null;
       try {
-        p = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+        p = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       } catch (e2) { micFail('마이크를 열지 못했어요 — 반주와 가사는 그대로 즐길 수 있어요.'); return; }
       if (!p || !p.then) { micFail('마이크를 열지 못했어요 — 반주와 가사는 그대로 즐길 수 있어요.'); return; }
       p.then(function (stream) {
@@ -828,9 +874,10 @@
           an.fftSize = 512; an.smoothingTimeConstant = 0.6;
           K.analyser = an; K.buf = new Uint8Array(an.fftSize);
           src.connect(an);
-          /* v757 — 내 목소리 증폭(2.5배) → 다이내믹 컴프레서 → 살짝 증폭 → 출력 버스
-             반주(35%)보다 목소리가 크고 또렷하게, 큰 소리는 눌러 하울링·찌그러짐을 줄인다. 녹음에도 그대로 담긴다. */
-          var mg = ctx.createGain(); mg.gain.value = MIC_GAIN_DEFAULT; K.micGain = mg;
+          /* v760 — 마이크 목소리: 마이크 음량(기본 100%) × 3.6배 → 다이내믹 컴프레서 → 후증압(2.1) → 리미터
+             · 「반주 35%」보다 목소리가 확실히 크고 짱짱하게 · 큰 소리는 리미터가 눌러 찌그러짐·하울링을 줄인다
+             · 버스(녹음)로는 항상 들어가고, 스피커 모니터링(mon)은 기본 꺼짐 */
+          var mg = ctx.createGain(); mg.gain.value = micGainNow(); K.micGain = mg;
           src.connect(mg);
           var comp = null;
           try {
@@ -839,29 +886,43 @@
             comp.attack.value = 0.004; comp.release.value = 0.22;
             mg.connect(comp); K.comp = comp;
           } catch (eCp) { K.comp = null; comp = mg; }
-          var post = ctx.createGain(); post.gain.value = 1.7; K.post = post;
-          (comp || mg).connect(post); post.connect(bus);
-          /* 에코: 컴프레서 출력 → delay → wet → 버스, delay → fb → delay (피드백) */
+          var post = ctx.createGain(); post.gain.value = MIC_POST_GAIN; K.post = post;
+          (comp || mg).connect(post);
+          /* v760 — 찌그러짐 방지 리미터(마지막 단) */
+          var lim = null;
+          try {
+            lim = ctx.createDynamicsCompressor();
+            lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20;
+            lim.attack.value = 0.002; lim.release.value = 0.12;
+            post.connect(lim); K.lim = lim;
+          } catch (eLim) { K.lim = null; lim = post; }
+          var tail = lim || post;
+          tail.connect(bus);                    /* 녹음 버스(항상) */
+          if (K.mon) { try { tail.connect(K.mon); } catch (eMon0) {} }  /* 모니터링은 mon 게인(기본 0)이 막는다 */
+          /* 에코: 후증압 → delay → wet → (녹음 버스 + 모니터링), delay → fb → delay (피드백) */
           var delay = ctx.createDelay(1.2); delay.delayTime.value = 0.13;
           var fb = ctx.createGain(); fb.gain.value = 0.16;
           var wet = ctx.createGain(); wet.gain.value = 0.28;
-          (comp || mg).connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(bus);
+          post.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(bus);
+          if (K.mon) { try { wet.connect(K.mon); } catch (eMon1) {} }
           K.delay = delay; K.fb = fb; K.wet = wet;
           /* 가벼운 리버브(ConvolverNode) — 중/강에서만 */
           try {
             var conv = ctx.createConvolver();
             conv.buffer = makeImpulse(ctx, 1.1, 2.6);
             var rev = ctx.createGain(); rev.gain.value = 0;
-            (comp || mg).connect(conv); conv.connect(rev); rev.connect(bus);
+            post.connect(conv); conv.connect(rev); rev.connect(bus);
+            if (K.mon) { try { rev.connect(K.mon); } catch (eMon2) {} }
             K.conv = conv; K.rev = rev;
           } catch (eCv) { K.conv = null; K.rev = null; }
           applyEcho();
+          applyMon(true);
           if (ctx.state === 'suspended' && ctx.resume) { try { ctx.resume(); } catch (eR) {} }
           K.mic = true; K.micErr = '';
           K.micFrames = 0; K.singFrames = 0;
           paintAll();
           paintLevel();
-          setBubble('레키 노래방 — 마이크 켰어요! 이어폰이나 차량 블루투스를 쓰면 하울링이 적어요.');
+          setBubble('레키 노래방 — 마이크 켰어요! 목소리가 커졌어요. 스피커로 부를 때는 [모니터링]은 끄고(기본), 이어폰이면 켜면 내 목소리가 들려요.');
         } catch (eBuild) {
           try { if (stream && stream.getTracks) stream.getTracks().forEach(function (t) { t.stop(); }); } catch (eSt) {}
           micFail('마이크를 열지 못했어요 — 반주와 가사는 그대로 즐길 수 있어요.');
@@ -900,7 +961,7 @@
     }
     /* AudioContext 는 닫지 않는다 — 자체곡 오디오·녹음 버스가 같은 ctx 를 계속 쓴다 */
     K.src = null; K.dry = null; K.delay = null; K.fb = null; K.wet = null;
-    K.micGain = null; K.comp = null; K.post = null;
+    K.micGain = null; K.comp = null; K.post = null; K.lim = null;
     K.conv = null; K.rev = null; K.analyser = null; K.buf = null;
     K.energy = 0;
     var was = K.mic;
@@ -938,13 +999,70 @@
     if (!AC) return null;
     try {
       var ctx = new AC();
+      /* v760 — 소리 길을 셋으로 나눈다:
+         · bus  = 녹음 버스(MediaRecorder 으로 그대로 들어간다) — 스피커로 나가지 않는다
+         · out  = 항상 들리는 소리(자체곡 반주·효과음)
+         · mon  = 내 목소리(마이크)를 스피커로 듣는 모니터링 — 기본 꺼짐(하울링 방지) */
       var bus = ctx.createGain();
       bus.gain.value = 1;
-      bus.connect(ctx.destination);
-      K.actx = ctx; K.bus = bus;
+      var out = ctx.createGain();
+      out.gain.value = 1;
+      out.connect(ctx.destination);
+      var mon = ctx.createGain();
+      mon.gain.value = K.monOn ? 0.9 : 0;
+      mon.connect(ctx.destination);
+      K.actx = ctx; K.bus = bus; K.out = out; K.mon = mon;
       if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e1) {} }
       return ctx;
     } catch (e2) { return null; }
+  }
+
+  /* ── v760 — 마이크 음량 · 스피커 모니터링(기본 꺼짐) ─────────────────── */
+  function micGainNow() {
+    var p = Math.max(20, Math.min(200, K.micVol || MIC_VOL_DEFAULT));
+    return MIC_GAIN_DEFAULT * (p / 100);
+  }
+  function paintMicVol() {
+    var lb = $('rkk-mic-vol-n');
+    if (lb) lb.textContent = (K.micVol || MIC_VOL_DEFAULT) + '%';
+    var rg = $('rkk-mic-vol');
+    if (rg && String(rg.value) !== String(K.micVol)) { try { rg.value = String(K.micVol); } catch (e0) {} }
+  }
+  function setMicVol(v) {
+    var n = parseInt(v, 10);
+    if (!isFinite(n)) n = MIC_VOL_DEFAULT;
+    K.micVol = Math.max(20, Math.min(200, n));
+    try { localStorage.setItem(MIC_VOL_KEY, String(K.micVol)); } catch (e0) {}
+    if (K.micGain) { try { K.micGain.gain.value = micGainNow(); } catch (e1) {} }
+    paintMicVol();
+    if (K.on) setBubble('마이크 음량 ' + K.micVol + '% — 목소리가 ' + (K.micVol >= 130 ? '아주 크게' : (K.micVol >= 80 ? '크게' : '작게')) + ' 담겨요.');
+    return K.micVol;
+  }
+  function paintMon() {
+    var b = $('rkk-mon');
+    if (!b) return;
+    b.classList.toggle('on', !!K.monOn);
+    b.setAttribute('aria-pressed', K.monOn ? 'true' : 'false');
+    b.setAttribute('aria-label', K.monOn ? '스피커 모니터링 끄기 — 내 목소리가 스피커로 들립니다' : '스피커 모니터링 켜기 — 이어폰·블루투스에서만 권장');
+    var tx = $('rkk-mon-tx');
+    if (tx) tx.textContent = K.monOn ? '모니터링 ON' : '모니터링';
+  }
+  function applyMon() {
+    var on = !!K.monOn;
+    if (K.mon) { try { K.mon.gain.value = on ? 0.9 : 0; } catch (e0) {} }
+    paintMon();
+    return on;
+  }
+  function toggleMon() {
+    K.monOn = !K.monOn;
+    try { localStorage.setItem(MON_KEY, K.monOn ? '1' : '0'); } catch (e0) {}
+    applyMon(true);
+    if (K.on) {
+      setBubble(K.monOn
+        ? '모니터링 켜짐 — 이어폰·차량 블루투스에서만 권장해요. 스피커에서는 하울링이 생길 수 있어요.'
+        : '모니터링 꺼짐 — 내 목소리는 녹음에만 담기고 스피커로는 나오지 않아요(울림 0).');
+    }
+    return K.monOn;
   }
 
   /* ── 노래 녹음 (MediaRecorder · MediaStreamAudioDestinationNode) ───────
@@ -1383,7 +1501,11 @@
       var octx = ensureActx();
       if (octx && K.bus) {
         if (!K.ownNode) { try { K.ownNode = octx.createMediaElementSource(au); } catch (eN) { K.ownNode = null; } }
-        if (K.ownNode) { try { K.ownNode.connect(K.bus); } catch (eC) {} }
+        if (K.ownNode) {
+          /* v760 — 자체곡 반주는 «항상 들리는» out 으로, 녹음에도 담기게 bus 로 */
+          try { K.ownNode.connect(K.bus); } catch (eC) {}
+          if (K.out) { try { K.ownNode.connect(K.out); } catch (eC2) {} }
+        }
         if (octx.state === 'suspended') { try { octx.resume(); } catch (eR) {} }
       }
     } catch (eO) {}
@@ -1410,6 +1532,8 @@
       if (tx) tx.textContent = K.mic ? '마이크 끄기' : '마이크 켜기';
     }
     applyEcho();
+    paintMicVol();
+    paintMon();
     recPaint();
   }
 
@@ -1543,7 +1667,11 @@
       recHas: !!K.rec.url, ownRouted: !!K.ownNode, actxState: K.actx ? K.actx.state : '',
       chipQ: K.chipQ, srOn: !!K.srOn,
       level: Math.round(micLevel() * 100) / 100, mrVol: K.mrVol, micGain: K.micGain ? K.micGain.gain.value : 0,
-      comp: !!K.comp, compThreshold: K.comp ? K.comp.threshold.value : 0, postGain: K.post ? K.post.gain.value : 0,
+      micVol: K.micVol, monOn: !!K.monOn, monGain: K.mon ? K.mon.gain.value : -1,
+      wet: K.wet ? K.wet.gain.value : -1, fb: K.fb ? K.fb.gain.value : -1, rev: K.rev ? K.rev.gain.value : -1,
+      echoDelay: K.delay ? K.delay.delayTime.value : -1,
+      comp: !!K.comp, compThreshold: K.comp ? K.comp.threshold.value : 0,
+      postGain: K.post ? K.post.gain.value : 0, limiter: !!K.lim,
       built: !!K.built
     };
   };
@@ -1558,6 +1686,8 @@
     ownSongs: K.own,
     searchSong: function (title) { return openKaraoke({ q: title }); },
     setEcho: setEcho,
+    setMicVol: setMicVol,
+    toggleMon: toggleMon,
     micOn: micStart,
     micOff: micStop,
     micToggle: micToggle,
