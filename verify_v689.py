@@ -232,8 +232,8 @@ def run(p, vw, vh, dsf, mobile, tag):
       oldBtn: document.querySelectorAll('#ad-pam-old').length,
       oldPick: (function(){ try{ adPamPick('old'); return 'ok'; }catch(e){ return String(e); } })()
     })""")
-    check(f"[{tag}] 광고 판플렛 — 옛 판플렛 단추 0건 · 최신(v677)로 대체",
-          pam["err"] == "" and pam["oldBtn"] == 0 and "v677" in str(pam["img"]) and pam["oldPick"] == "ok", pam)
+    check(f"[{tag}] 광고 판플렛 — 옛 판플렛 단추 0건 · 최신(v770f)로 대체",
+          pam["err"] == "" and pam["oldBtn"] == 0 and "v770f" in str(pam["img"]) and pam["oldPick"] == "ok", pam)
     pg.evaluate("()=>{ try{ var b=document.getElementById('ad-pam-sheet'); if(b) b.hidden=true; }catch(e){} }")
     pg.evaluate("()=>{ try{ localStorage.setItem('rk_admin_key_v1','4984'); openAdminSheet(); admTab('vid'); }catch(e){ window.__vidErr=String(e); } }")
     pg.wait_for_timeout(1600)

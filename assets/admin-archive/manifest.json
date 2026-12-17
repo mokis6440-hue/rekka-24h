@@ -9,12 +9,12 @@
    "title": "올인원 홍보영상 최종본 (v16b 합본 · 1분 54초 · 플레이스토어 안내 엔딩)"
   },
   {
-   "path": "assets/rekka-pamphlet-v677-portrait.png",
-   "title": "판플렛 v677 세로형 (오늘 최종본)"
+   "path": "assets/rekka-pamphlet-v770f-portrait.png",
+   "title": "판플렛 v770f 세로형 (오늘 최종본)"
   },
   {
-   "path": "assets/rekka-pamphlet-v677-landscape.png",
-   "title": "판플렛 v677 가로형 (오늘 최종본)"
+   "path": "assets/rekka-pamphlet-v770f-landscape.png",
+   "title": "판플렛 v770f 가로형 (오늘 최종본)"
   },
   {
    "path": "assets/guide-videos/01.mp4~21.mp4",
@@ -383,7 +383,7 @@
    "w": null,
    "h": null,
    "dur": null,
-   "supersededBy": "assets/rekka-pamphlet-v677-landscape.png"
+   "supersededBy": "assets/rekka-pamphlet-v770f-landscape.png"
   },
   {
    "id": "29",
@@ -400,7 +400,7 @@
    "w": null,
    "h": null,
    "dur": null,
-   "supersededBy": "assets/rekka-pamphlet-v677-portrait.png"
+   "supersededBy": "assets/rekka-pamphlet-v770f-portrait.png"
   },
   {
    "id": "30",
@@ -417,7 +417,7 @@
    "w": null,
    "h": null,
    "dur": null,
-   "supersededBy": "assets/rekka-pamphlet-v677-landscape.png"
+   "supersededBy": "assets/rekka-pamphlet-v770f-landscape.png"
   },
   {
    "id": "31",
@@ -434,7 +434,7 @@
    "w": null,
    "h": null,
    "dur": null,
-   "supersededBy": "assets/rekka-pamphlet-v677-portrait.png"
+   "supersededBy": "assets/rekka-pamphlet-v770f-portrait.png"
   },
   {
    "id": "32",
@@ -451,7 +451,7 @@
    "w": null,
    "h": null,
    "dur": null,
-   "supersededBy": "assets/rekka-pamphlet-v677-landscape.png"
+   "supersededBy": "assets/rekka-pamphlet-v770f-landscape.png"
   },
   {
    "id": "33",
@@ -468,7 +468,7 @@
    "w": null,
    "h": null,
    "dur": null,
-   "supersededBy": "assets/rekka-pamphlet-v677-portrait.png"
+   "supersededBy": "assets/rekka-pamphlet-v770f-portrait.png"
   },
   {
    "id": "34",
@@ -485,7 +485,7 @@
    "w": null,
    "h": null,
    "dur": null,
-   "supersededBy": "assets/rekka-pamphlet-v677-portrait.png"
+   "supersededBy": "assets/rekka-pamphlet-v770f-portrait.png"
   },
   {
    "id": "35",
@@ -502,7 +502,7 @@
    "w": null,
    "h": null,
    "dur": null,
-   "supersededBy": "assets/rekka-pamphlet-v677-landscape.png"
+   "supersededBy": "assets/rekka-pamphlet-v770f-landscape.png"
   },
   {
    "id": "36",

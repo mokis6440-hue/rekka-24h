@@ -10,7 +10,7 @@
   python3 tools/archive/archive_media.py check     # 현재 앱 코드가 보관함 파일을 아직 참조하는지 검사
 
 원칙
-  · 오늘 최종본(v18 올인원 홍보영상 · 안내영상 v4(01~21) · 판플렛 v677 · 대문/레키 v677 자산)은 절대 건드리지 않는다.
+  · 오늘 최종본(v18 올인원 홍보영상 · 안내영상 v4(01~21) · 판플렛 v770f · 대문/레키 v677 자산)은 절대 건드리지 않는다.
   · 옮긴 뒤에는 일반 고객 화면(대문 TV 순환·광고 기본영상·앱 안내)이 그 경로를 참조하지 않아야 한다.
 """
 import json
@@ -55,14 +55,14 @@ ITEMS = [
     ('cinematic', 'xcient-mid-3trucks-drone.mp4', '엑시언트 3대 드론뷰 (구)', '12-11', 'assets/xcient-0-orbit.mp4'),
 
     # ── 판플렛 · 인쇄물 구버전 ─────────────────────────────────────
-    ('pamphlet', 'rekka-pamphlet-v614-landscape.png', '판플렛 v614 가로형', 'v614', 'assets/rekka-pamphlet-v677-landscape.png'),
-    ('pamphlet', 'rekka-pamphlet-v614-portrait.png', '판플렛 v614 세로형', 'v614', 'assets/rekka-pamphlet-v677-portrait.png'),
-    ('pamphlet', 'rekka-pamphlet-v611-landscape.png', '판플렛 v611 가로형', 'v611', 'assets/rekka-pamphlet-v677-landscape.png'),
-    ('pamphlet', 'rekka-pamphlet-v611-portrait.png', '판플렛 v611 세로형', 'v611', 'assets/rekka-pamphlet-v677-portrait.png'),
-    ('pamphlet', 'rekka-pamphlet-v16-landscape.png', '판플렛 v16 가로형', 'v16', 'assets/rekka-pamphlet-v677-landscape.png'),
-    ('pamphlet', 'rekka-pamphlet-v16-portrait.png', '판플렛 v16 세로형', 'v16', 'assets/rekka-pamphlet-v677-portrait.png'),
-    ('pamphlet', '렉카연대-판플렛-v614-A4.pdf', '판플렛 v614 A4 인쇄본(PDF)', 'v614', 'assets/rekka-pamphlet-v677-portrait.png'),
-    ('pamphlet', 'rekka-ad-pamphlet-v546.png', '광고 판플렛 v546', 'v546', 'assets/rekka-pamphlet-v677-landscape.png'),
+    ('pamphlet', 'rekka-pamphlet-v614-landscape.png', '판플렛 v614 가로형', 'v614', 'assets/rekka-pamphlet-v770f-landscape.png'),
+    ('pamphlet', 'rekka-pamphlet-v614-portrait.png', '판플렛 v614 세로형', 'v614', 'assets/rekka-pamphlet-v770f-portrait.png'),
+    ('pamphlet', 'rekka-pamphlet-v611-landscape.png', '판플렛 v611 가로형', 'v611', 'assets/rekka-pamphlet-v770f-landscape.png'),
+    ('pamphlet', 'rekka-pamphlet-v611-portrait.png', '판플렛 v611 세로형', 'v611', 'assets/rekka-pamphlet-v770f-portrait.png'),
+    ('pamphlet', 'rekka-pamphlet-v16-landscape.png', '판플렛 v16 가로형', 'v16', 'assets/rekka-pamphlet-v770f-landscape.png'),
+    ('pamphlet', 'rekka-pamphlet-v16-portrait.png', '판플렛 v16 세로형', 'v16', 'assets/rekka-pamphlet-v770f-portrait.png'),
+    ('pamphlet', '렉카연대-판플렛-v614-A4.pdf', '판플렛 v614 A4 인쇄본(PDF)', 'v614', 'assets/rekka-pamphlet-v770f-portrait.png'),
+    ('pamphlet', 'rekka-ad-pamphlet-v546.png', '광고 판플렛 v546', 'v546', 'assets/rekka-pamphlet-v770f-landscape.png'),
     ('pamphlet', 'rekka-cctv-pamphlet.png', '도로 CCTV 안내 구판', '12-13', 'assets/cctv-pamphlet-portrait.png'),
     ('pamphlet', 'cctv-pamphlet-landscape.png', '도로 CCTV 안내 가로형(구)', '12-15', 'assets/cctv-pamphlet-portrait.png'),
 
@@ -234,8 +234,8 @@ def do_manifest(moved_downloads=None):
                 '보관함은 관리자 잠금(4984)을 푼 뒤 [이전 제작 보관함] 탭에서만 열린다.',
         'current': [
             {'path': 'assets/rekka-promo-allinone-v18-final.mp4', 'title': '올인원 홍보영상 v18 (오늘 최종본)'},
-            {'path': 'assets/rekka-pamphlet-v677-portrait.png', 'title': '판플렛 v677 세로형 (오늘 최종본)'},
-            {'path': 'assets/rekka-pamphlet-v677-landscape.png', 'title': '판플렛 v677 가로형 (오늘 최종본)'},
+            {'path': 'assets/rekka-pamphlet-v770f-portrait.png', 'title': '판플렛 v770f 세로형 (오늘 최종본)'},
+            {'path': 'assets/rekka-pamphlet-v770f-landscape.png', 'title': '판플렛 v770f 가로형 (오늘 최종본)'},
             {'path': 'assets/guide-videos/01.mp4~21.mp4', 'title': '20개 메뉴 안내영상 v4 + 2·3·4분할 안내 (오늘 최종본)'},
             {'path': 'assets/rekki-crane-v677.png 외', 'title': '레키 v677 부품 자산 (오늘 최종본)'},
         ],

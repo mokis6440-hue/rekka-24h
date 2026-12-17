@@ -1151,11 +1151,12 @@ function adTabPick(k, el) {
   return false;
 }
 var RK_PAM = {
-  land: { src: 'assets/rekka-pamphlet-v677-landscape.png?v=679', name: '렉카연대-24시-v677-판플렛-가로형.png', label: '가로형' },
-  port: { src: 'assets/rekka-pamphlet-v677-portrait.png?v=679', name: '렉카연대-24시-v677-판플렛-세로형.png', label: '세로형' },
+  land: { src: 'assets/rekka-pamphlet-v770f-landscape.png?v=770f', name: '렉카연대-24시-v770f-판플렛-가로형.png', label: '가로형' },
+  port: { src: 'assets/rekka-pamphlet-v770f-portrait.png?v=770f', name: '렉카연대-24시-v770f-판플렛-세로형.png', label: '세로형' },
+  pdf: { src: 'assets/rekka-pamphlet-v770f.pdf?v=770f', name: '렉카연대-24시-v770f-판플렛-A4합본.pdf', label: 'PDF 합본(A4 2장)' },
   cctv: { src: 'assets/cctv-pamphlet-portrait.png', name: '렉카연대-24시-도로CCTV-세로형.png', label: 'CCTV 안내' }
   /* v688 — '이전 광고 안내'(v546) 판플렛은 assets/admin-archive/pamphlet/ 로 옮겼다.
-     일반 고객 화면에서는 v677 최신 판플렛만 보인다(관리자 4984 보관함에서만 옛 판본 확인). */
+     일반 고객 화면에서는 v770f 최신 판플렛만 보인다(관리자 4984 보관함에서만 옛 판본 확인). */
 };
 var adPamSel = '';
 function adPamAuto() {
@@ -1174,24 +1175,26 @@ function adPamPick(k, quiet) {
       ? '렉카연대 24시 앱 광고 안내 판플렛 — 손님 전화 통로, 실사 사진 15초 광고, 지역·업종·시간대 맞춤 노출, 5칸 슬롯, 제작·등록 대행, 광고 문의 1599-4984'
       : (k === 'cctv'
         ? '렉카연대 24시 24시간 도로 CCTV 안내 판플렛 세로형 — 지역만 말하면 주변 도로 CCTV 자동 검색·24시간 관제, 원터치 녹화·사진 저장, PC 상황실 멀티뷰, 대표번호 1599-4984'
-        : '렉카연대 24시 v611 판플렛 ' + it.label + ' — 렉카연대 레키와 함께 · 미래를 보다, 현실에 산다! 대문 실시간 TV, 1순위 긴급 속보 3분 자막, 실시간 사고제보 2탭, 긴급 비상콜 1599-4984·112·119·1588-2504, 20개 말로 다 하는 멀티앱, 공식 홈페이지 rekka24h.kr'));
+        : '렉카연대 24시 v770f 판플렛 ' + it.label + ' — 렉카연대 레키와 함께 · 편리함을 내 손에, 미래를 보다 현실에 산다! 유리 폴더 대문, 맨 위 단독 LIVE TV 2분할, 레키 TV 부채꼴 독, 멀티 모니터 4×20, 63개 앱, 3D 레키 립싱크, 국토부 표준계산서, 5개국어 통역, 대표번호 1599-4984'));
   }
   if (save) { save.href = it.src; save.setAttribute('download', it.name); }
+  var pdf = document.getElementById('ad-pam-pdf');
+  if (pdf) { pdf.href = RK_PAM.pdf.src; pdf.setAttribute('download', RK_PAM.pdf.name); }
   var tl = document.getElementById('pam-t-land'), tp = document.getElementById('pam-t-port');
   if (tl) { tl.classList.toggle('on', k === 'land'); tl.setAttribute('aria-pressed', k === 'land' ? 'true' : 'false'); }
   if (tp) { tp.classList.toggle('on', k === 'port'); tp.setAttribute('aria-pressed', k === 'port' ? 'true' : 'false'); }
   if (note) {
     note.innerHTML = (k === 'old')
-      ? '이전 <b>광고 안내</b> 판플렛입니다 — [가로형]·[세로형] 탭을 누르면 <b>v611 최신 판플렛</b>으로 돌아옵니다.'
-      : ('지금 보고 있는 시안은 <b>' + it.label + (k === 'cctv' ? ' · 도로 CCTV 안내' : ' · v611 최신') + '</b>입니다 — [이미지 저장]을 누르면 이 파일이 그대로 저장됩니다.');
+      ? '이전 <b>광고 안내</b> 판플렛입니다 — [가로형]·[세로형] 탭을 누르면 <b>v770f 최신 판플렛</b>으로 돌아옵니다.'
+      : ('지금 보고 있는 시안은 <b>' + it.label + (k === 'cctv' ? ' · 도로 CCTV 안내' : ' · v770f 최신') + '</b>입니다 — [이미지 저장]을 누르면 이 파일이 그대로 저장되고, [PDF 합본]은 A4 2장 인쇄본입니다.');
   }
   if (!quiet) { try { setToast(it.label + ' 판플렛으로 바꿨습니다.'); } catch (e) {} }
   return false;
 }
 function adPamOld() {
-  /* v688 — 옛 판플렛은 관리자 보관함으로 옮겼다. 누르면 최신(v677) 판플렛을 보여 주고 안내만 한다. */
+  /* v688 — 옛 판플렛은 관리자 보관함으로 옮겼다. 누르면 최신(v770f) 판플렛을 보여 주고 안내만 한다. */
   adPamPick(adPamAuto(), true);
-  try { setToast('이전 판본은 관리자(4984) 이전 제작 보관함으로 옮겼습니다. 지금은 v677 최신 판플렛만 보입니다.'); } catch (e) {}
+  try { setToast('이전 판본은 관리자(4984) 이전 제작 보관함으로 옮겼습니다. 지금은 v770f 최신 판플렛만 보입니다.'); } catch (e) {}
   return false;
 }
 try {
@@ -1221,8 +1224,8 @@ function adPamShare() {
   try {
     fetch(url).then(function (r) { return r.blob(); }).then(function (blob) {
       var f = new File([blob], cur.name, { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: '렉카연대 24시 안내 판플렛' });
-      return navigator.share({ title: '렉카연대 24시 안내 판플렛', text: '24시간 도로 CCTV · 관심 거점 원하는 만큼 · 상황실 멀티뷰 · 문의 1599-4984', url: location.origin + location.pathname.replace(/[^/]*$/, '') + url });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: '렉카연대 24시 v770f 안내 판플렛' });
+      return navigator.share({ title: '렉카연대 24시 v770f 안내 판플렛', text: '유리 폴더 대문 · 단독 LIVE TV 2분할 · 레키 TV 부채꼴 독 · 63개 앱 · 3D 레키 립싱크 · 국토부 표준계산서 · 문의 1599-4984', url: location.origin + location.pathname.replace(/[^/]*$/, '') + url });
     })['catch'](function () { try { setToast('이미지를 길게 눌러 저장하거나 공유해 주세요.'); } catch (e) {} });
   } catch (e2) { try { setToast('이미지를 길게 눌러 저장해 주세요.'); } catch (e3) {} }
   return false;
