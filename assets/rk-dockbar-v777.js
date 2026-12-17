@@ -59,7 +59,7 @@
   /* 탭 안 순서 = 현장 일의 흐름 (한 메뉴가 두 맥락에 들어갈 수 있다 — 카메라·위치·유튜브) */
   var CAT_ORDER = {
     field: ['obs', 'meet', 'cctv', 'cam', 'now', 'navi', 'talk', 'stampcam', 'roadwarn', 'search', 'erp', 'reg'],
-    doc: ['cam', 'fee', 'consent', 'tax', 'docs', 'docsbox', 'lf_contract', 'bill'],
+    doc: ['cam', 'km', 'fee', 'consent', 'tax', 'docs', 'docsbox', 'lf_contract', 'bill'],
     fun: ['tv', 'yt', 'karaoke', 'radio', 'naver', 'search2'],
     soc: ['shorts', 'messenger', 'grp', 'lf_translate', 'site', 'blog', 'guidevideo', 'faq', 'card', 'promo', 'lf_biz'],
     safe: ['sos', 'call', 'tel1599', 'sms1599', 'insurnote', 'now', 'stampcam', 'yt'],
@@ -79,13 +79,16 @@
     {
       k: 'docset', t: '서류·요금',
       title: '서류·요금 한 세트 — 만능 카메라 → 표준요금계산서 → 견인·구난 동의서 → 청구·세금계산서',
-      ids: ['cam', 'fee', 'consent', 'tax'],
+      ids: ['cam', 'km', 'fee', 'consent', 'tax'],
       lb: { cam: '만능/사업자 OCR 카메라', fee: '표준요금계산서', consent: '견인·구난 동의서', tax: '청구·세금계산서' },
-      sh: { cam: '만능 카메라', fee: '표준요금', consent: '동의서', tax: '세금계산서' }
+      sh: { cam: '만능 카메라', km: '거리계산 지도', fee: '표준요금', consent: '동의서', tax: '세금계산서' }
     }
   ];
   function setOf(id) { for (var i = 0; i < SETS.length; i++) if (SETS[i].ids.indexOf(id) >= 0) return SETS[i]; return null; }
   function inSet(id) { return !!setOf(id); }
+
+  /* 대문 63개에는 따로 없는 «견인차 거리계산 지도» — 요금 계산 안의 거리 산정(지도)을 단독 칸으로 */
+  var KM = { id: 'km', label: '거리계산', name: '견인차 거리계산 지도', ico: 'i-map', g: ['#22c55e', '#15803d'] };
 
   /* 5개국어 통역 — 앱의 외국인 통역 창(openBfTranslate)과 같은 언어 열쇠를 쓴다 */
   var LANGS = [{ k: 'ko', lb: '한국어', sh: 'KO' }, { k: 'en', lb: 'English', sh: 'EN' }, { k: 'zh', lb: '中文', sh: '中文' },
@@ -186,10 +189,56 @@
         ico: (m && m.ico) || 'i-grid', g: (m && m.g) || ['#38bdf8', '#2563eb']
       });
     }
+    /* 거리계산 지도를 요금·서류 흐름에 끼워 넣는다(만능 카메라 다음, 표준요금계산서 앞) */
+    if (!out.some(function (x) { return x.id === KM.id; })) {
+      out.push({ id: KM.id, label: KM.label, name: KM.name, lock: false, cats: ['doc'], cio: { doc: 1 },
+        ix: -1, ico: KM.ico, g: KM.g });
+    }
     S.catOf = cmap;
     S.apps = out;
     S.order = out.slice().sort(function (x, y) { return x.ix - y.ix; }).map(function (a) { return a.id; });
     return true;
+  }
+
+  /* 견인차 거리계산 지도 — 요금 계산 창을 열고 «견인거리 산정(출발지→도착지·지도)» 칸을 펼쳐 준다 */
+  function runKm() {
+    var opened = false;
+    try { if (typeof window.openCalculator === 'function') { window.openCalculator(); opened = true; } } catch (e0) {}
+    if (!opened) {
+      try { if (typeof window.openCalcWithKm === 'function') { window.openCalcWithKm(); opened = true; } } catch (e1) {}
+    }
+    setTimeout(function () {
+      var box = document.getElementById('calc-dist-box');
+      if (box) { try { box.open = true; } catch (e) {} try { if (typeof window.calcScrollTo === 'function') window.calcScrollTo(box, 'start'); } catch (e2) {} }
+      var mp = document.getElementById('cd-map');
+      if (mp) { try { mp.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e3) {} }
+      var to = document.getElementById('cd-to');
+      if (to) { try { to.focus(); } catch (e4) {} }
+    }, 700);
+    if (!opened) toast('거리계산 지도를 여는 중입니다 — 요금계산에서 [견인거리 산정]을 펼쳐 주세요');
+    return opened;
+  }
+  /* 대문 앱 목록에 없는 «거리계산 지도» 칸도 모니터에 제대로 뜨게 — 메타·실행을 감싼다 */
+  function wrapKm() {
+    try {
+      var pm = window.rklaAppMeta;
+      if (pm && !pm.__rkKm) {
+        var nm = function (id) {
+          if (id === KM.id) return { id: KM.id, name: KM.name, label: KM.label, ico: KM.ico, g: KM.g };
+          return pm(id);
+        };
+        nm.__rkKm = 1;
+        window.rklaAppMeta = nm;
+      }
+    } catch (e) {}
+    try {
+      var pr = window.rklaRunApp;
+      if (pr && !pr.__rkKm) {
+        var nr = function (id) { if (id === KM.id) return runKm(); return pr(id); };
+        nr.__rkKm = 1;
+        window.rklaRunApp = nr;
+      }
+    } catch (e2) {}
   }
 
   /* ── 4. 그리기 ─────────────────────────────────────────────────────────── */
@@ -422,25 +471,36 @@
     }
     return want;
   }
+  function roomHas(t) {
+    try { var vs = document.getElementById('rk-vs'); return !!(vs && (vs.innerText || '').indexOf(t) >= 0); } catch (e) { return false; }
+  }
+  function fillV(t) {
+    var i = document.getElementById('v-input'); if (!i) return false;
+    try { i.value = t; i.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+    try { i.focus(); } catch (e2) {}
+    return true;
+  }
   function askReki(text) {
     var t = String(text || '').trim(); if (!t) return false;
     toast('레키에게 보냅니다 — ' + (t.length > 18 ? t.slice(0, 18) + '…' : t));
     try { if (typeof window.rkVsOpen === 'function') window.rkVsOpen(); } catch (e0) {}
     setTimeout(function () {
-      var i = document.getElementById('v-input');
-      if (i) {
-        try { i.value = t; i.dispatchEvent(new Event('input', { bubbles: true })); } catch (e1) {}
-        try { i.focus(); } catch (e2) {}
-        var f = document.querySelector('form.ask'), sd = document.getElementById('v-send');
-        var sent = false;
-        try { if (f && typeof f.requestSubmit === 'function') { f.requestSubmit(); sent = true; } } catch (e3) { sent = false; }
-        if (!sent) { try { if (sd) { sd.click(); sent = true; } } catch (e4) {} }
-        if (!sent) { try { i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, which: 13, bubbles: true })); } catch (e5) {} }
-        return true;
+      try { if (typeof window.rkTypeFocus === 'function') window.rkTypeFocus(); } catch (eT) {}
+      if (!fillV(t)) {
+        try { if (typeof window.rkAiRun === 'function') { window.rkAiRun(t); return; } } catch (e6) {}
+        toast('레키 대화방을 열었습니다 — 입력창에 붙여 넣어 주세요');
+        return;
       }
-      try { if (typeof window.rkAiRun === 'function') { window.rkAiRun(t); return true; } } catch (e6) {}
-      toast('레키 대화방을 열었습니다 — 입력창에 붙여 넣어 주세요');
-      return false;
+      /* 보내기 — 앱의 공식 전송 경로를 차례로 시도한다 */
+      var sent = false;
+      try { if (typeof window.submitVoiceForm === 'function') { window.submitVoiceForm({ preventDefault: function () {} }); sent = true; } } catch (e1) { sent = false; }
+      if (!sent) { try { var f = document.querySelector('form.ask'); if (f && f.requestSubmit) { f.requestSubmit(); sent = true; } } catch (e2) {} }
+      if (!sent) { try { var sd = document.getElementById('v-send'); if (sd) { sd.click(); sent = true; } } catch (e3) {} }
+      /* 보내진 뒤 입력칸이 비었고 방에 글이 안 보이면, 다시 채워 두어 «Enter 한 번»으로 보낼 수 있게 */
+      setTimeout(function () {
+        var j = document.getElementById('v-input');
+        if (j && !String(j.value || '').trim() && !roomHas(t)) fillV(t);
+      }, 1100);
     }, 480);
     return true;
   }
@@ -494,6 +554,7 @@
   function boot() {
     if (!loadApps()) { setTimeout(boot, 260); return; }
     readUse();
+    wrapKm();
     var c = lsGet(CAT_KEY);
     if (c) { for (var i = 0; i < CATS.length; i++) if (CATS[i].k === c) S.cat = c; }
     place();
@@ -577,6 +638,7 @@
     bumpUse(id);
     S.picked = id;
     paintPicked();
+    if (id === KM.id) { wrapKm(); runKm(); }
     if (inSet(id) && !fromBar) showSetInBar();
     if (wantFull) {
       setTimeout(function () {
