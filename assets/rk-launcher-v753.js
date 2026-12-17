@@ -88,20 +88,20 @@
     { id: 'radio', no: '', label: '라디오', name: '라디오·음악', ico: 'i-radio', g: ['#fb7185', '#9f1239'], kw: '라디오 음악 방송 운전', detail: 27 },
 
     /* ── 생활편의 14가지 (rkLifeFeature) ── */
-    { id: 'lf_proof', label: '사고증빙', name: '접촉사고 5초 증빙', ico: 'i-shield-lock', g: ['#34d399', '#0f766e'], kw: '접촉사고 증빙 사진 pdf 5초', run: function () { return window.rkLifeFeature ? window.rkLifeFeature('proof') : false; } },
-    { id: 'lf_sleep', label: '졸음퀴즈', name: '졸음운전 방지 레키 퀴즈', ico: 'i-sparkle', g: ['#60a5fa', '#1d4ed8'], kw: '졸음운전 퀴즈 끝말잇기 휴게소', run: function () { return window.rkLifeFeature ? window.rkLifeFeature('sleep') : false; } },
-    { id: 'lf_ledger', label: '차 가계부', name: '영수증 내 차 가계부', ico: 'i-receipt', g: ['#fbbf24', '#b45309'], kw: '영수증 가계부 주유 기름값 정비', run: function () { return window.rkLifeFeature ? window.rkLifeFeature('ledger') : false; } },
-    { id: 'lf_sos', label: '응급키트', name: '사고·방전 15초 응급키트', ico: 'i-siren', g: ['#fb7185', '#be123c'], kw: '응급키트 방전 사고 보험사 긴급출동', run: function () { return window.rkLifeFeature ? window.rkLifeFeature('sos') : false; } },
-    { id: 'lf_ripoff', label: '견적체크', name: '정비 견적서 바가지 체크', ico: 'i-wrench', g: ['#a78bfa', '#5b21b6'], kw: '정비 견적 바가지 시세 체크', run: function () { return window.rkLifeFeature ? window.rkLifeFeature('ripoff') : false; } },
-    { id: 'lf_inspect', label: '검사일', name: '자동차 검사일·리콜·과태료', ico: 'i-truck-check', g: ['#2dd4bf', '#0d9488'], kw: '자동차 검사 리콜 과태료 검사일', run: function () { return window.rkLifeFeature ? window.rkLifeFeature('inspect') : false; } },
-    { id: 'lf_pillar', label: '주차메모', name: '지하주차장 기둥 사진 메모', ico: 'i-pin', g: ['#f472b6', '#9d174d'], kw: '주차장 기둥 위치 메모 지하', run: function () { return window.rkLifeFeature ? window.rkLifeFeature('pillar') : false; } },
-    { id: 'lf_dinner', label: '저녁메뉴', name: '냉장고·영수증 → 저녁 메뉴', ico: 'i-shop', g: ['#fb923c', '#c2410c'], kw: '저녁 메뉴 요리 레시피 냉장고', run: function () { return window.rkLifeFeature ? window.rkLifeFeature('dinner') : false; } },
-    { id: 'lf_medicine', label: '약읽기', name: '약 봉투·설명서 큰 글씨', ico: 'i-doc', g: ['#4ade80', '#15803d'], kw: '약 봉투 복용법 큰 글씨 설명서', run: function () { return window.rkLifeFeature ? window.rkLifeFeature('medicine') : false; } },
-    { id: 'lf_school', label: '가정통신문', name: '가정통신문 3초 요약', ico: 'i-note', g: ['#facc15', '#a16207'], kw: '가정통신문 요약 준비물 마감일', run: function () { return window.rkLifeFeature ? window.rkLifeFeature('school') : false; } },
-    { id: 'lf_translate', label: '번역', name: '메뉴판·표지판 1초 번역', ico: 'i-globe', g: ['#38bdf8', '#1d4ed8'], kw: '번역 메뉴판 표지판 외국어', run: function () { return window.rkLifeFeature ? window.rkLifeFeature('translate') : false; } },
-    { id: 'lf_roulette', label: '룰렛', name: '오늘 뭐 먹지 룰렛·밸런스', ico: 'i-sparkle', g: ['#c084fc', '#7e22ce'], kw: '룰렛 밸런스 게임 메뉴', run: function () { return window.rkLifeFeature ? window.rkLifeFeature('roulette') : false; } },
-    { id: 'lf_contract', label: '계약체크', name: '계약서·고지서 3초 체크', ico: 'i-doc-up', g: ['#94a3b8', '#475569'], kw: '계약서 고지서 체크 청구 납부', run: function () { return window.rkLifeFeature ? window.rkLifeFeature('contract') : false; } },
-    { id: 'lf_biz', label: '사장홍보', name: '사장님 홍보 문구·마감 장부', ico: 'i-mega', g: ['#f472b6', '#be185d'], kw: '사장 홍보 문구 장부 매장 마감', run: function () { return window.rkLifeFeature ? window.rkLifeFeature('biz') : false; } },
+    { id: 'lf_proof', label: '사고증빙', name: '접촉사고 5초 증빙', ico: 'i-shield-lock', g: ['#34d399', '#0f766e'], kw: '접촉사고 증빙 사진 pdf 5초', run: function () { return window.rkLifeOpen ? window.rkLifeOpen({ feature: 'proof' }) : false; } },
+    { id: 'lf_sleep', label: '졸음퀴즈', name: '졸음운전 방지 레키 퀴즈', ico: 'i-sparkle', g: ['#60a5fa', '#1d4ed8'], kw: '졸음운전 퀴즈 끝말잇기 휴게소', run: function () { return window.rkLifeOpen ? window.rkLifeOpen({ feature: 'sleep' }) : false; } },
+    { id: 'lf_ledger', label: '차 가계부', name: '영수증 내 차 가계부', ico: 'i-receipt', g: ['#fbbf24', '#b45309'], kw: '영수증 가계부 주유 기름값 정비', run: function () { return window.rkLifeOpen ? window.rkLifeOpen({ feature: 'ledger' }) : false; } },
+    { id: 'lf_sos', label: '응급키트', name: '사고·방전 15초 응급키트', ico: 'i-siren', g: ['#fb7185', '#be123c'], kw: '응급키트 방전 사고 보험사 긴급출동', run: function () { return window.rkLifeOpen ? window.rkLifeOpen({ feature: 'sos' }) : false; } },
+    { id: 'lf_ripoff', label: '견적체크', name: '정비 견적서 바가지 체크', ico: 'i-wrench', g: ['#a78bfa', '#5b21b6'], kw: '정비 견적 바가지 시세 체크', run: function () { return window.rkLifeOpen ? window.rkLifeOpen({ feature: 'ripoff' }) : false; } },
+    { id: 'lf_inspect', label: '검사일', name: '자동차 검사일·리콜·과태료', ico: 'i-truck-check', g: ['#2dd4bf', '#0d9488'], kw: '자동차 검사 리콜 과태료 검사일', run: function () { return window.rkLifeOpen ? window.rkLifeOpen({ feature: 'inspect' }) : false; } },
+    { id: 'lf_pillar', label: '주차메모', name: '지하주차장 기둥 사진 메모', ico: 'i-pin', g: ['#f472b6', '#9d174d'], kw: '주차장 기둥 위치 메모 지하', run: function () { return window.rkLifeOpen ? window.rkLifeOpen({ feature: 'pillar' }) : false; } },
+    { id: 'lf_dinner', label: '저녁메뉴', name: '냉장고·영수증 → 저녁 메뉴', ico: 'i-shop', g: ['#fb923c', '#c2410c'], kw: '저녁 메뉴 요리 레시피 냉장고', run: function () { return window.rkLifeOpen ? window.rkLifeOpen({ feature: 'dinner' }) : false; } },
+    { id: 'lf_medicine', label: '약읽기', name: '약 봉투·설명서 큰 글씨', ico: 'i-doc', g: ['#4ade80', '#15803d'], kw: '약 봉투 복용법 큰 글씨 설명서', run: function () { return window.rkLifeOpen ? window.rkLifeOpen({ feature: 'medicine' }) : false; } },
+    { id: 'lf_school', label: '가정통신문', name: '가정통신문 3초 요약', ico: 'i-note', g: ['#facc15', '#a16207'], kw: '가정통신문 요약 준비물 마감일', run: function () { return window.rkLifeOpen ? window.rkLifeOpen({ feature: 'school' }) : false; } },
+    { id: 'lf_translate', label: '번역', name: '메뉴판·표지판 1초 번역', ico: 'i-globe', g: ['#38bdf8', '#1d4ed8'], kw: '번역 메뉴판 표지판 외국어', run: function () { return window.rkLifeOpen ? window.rkLifeOpen({ feature: 'translate' }) : false; } },
+    { id: 'lf_roulette', label: '룰렛', name: '오늘 뭐 먹지 룰렛·밸런스', ico: 'i-sparkle', g: ['#c084fc', '#7e22ce'], kw: '룰렛 밸런스 게임 메뉴', run: function () { return window.rkLifeOpen ? window.rkLifeOpen({ feature: 'roulette' }) : false; } },
+    { id: 'lf_contract', label: '계약체크', name: '계약서·고지서 3초 체크', ico: 'i-doc-up', g: ['#94a3b8', '#475569'], kw: '계약서 고지서 체크 청구 납부', run: function () { return window.rkLifeOpen ? window.rkLifeOpen({ feature: 'contract' }) : false; } },
+    { id: 'lf_biz', label: '사장홍보', name: '사장님 홍보 문구·마감 장부', ico: 'i-mega', g: ['#f472b6', '#be185d'], kw: '사장 홍보 문구 장부 매장 마감', run: function () { return window.rkLifeOpen ? window.rkLifeOpen({ feature: 'biz' }) : false; } },
 
     /* ── 바로가기 · 채널 (확장 슬롯) ── */
     { id: 'tv', label: '레키 TV', name: '손안의 TV', ico: 'i-film', g: ['#38bdf8', '#4f46e5'], kw: '레키 tv 손안의 티비 채널 방송', run: function () { try { if (window.rkTvOpen && window.rkTvOpen('youtube')) return true; } catch (e) {} return window.rkVsOpen ? window.rkVsOpen() : false; } },
@@ -110,7 +110,21 @@
     { id: 'blog', label: '블로그', name: '렉카연대 블로그', ico: 'i-note', g: ['#4ade80', '#047857'], kw: '블로그 네이버 자동차구조대', run: function () { try { window.open('https://blog.naver.com/mokis4984', '_blank', 'noopener'); return true; } catch (e) { return false; } } },
     { id: 'navi', label: '내비', name: '길찾기 내비', ico: 'i-nav', g: ['#f59e0b', '#b45309'], kw: '내비 길찾기 네비 지도 목적지', run: function () { return window.openNaviSheet ? window.openNaviSheet() : false; } },
     { id: 'tel1599', label: '1599-4984', name: '대표번호 전화', ico: 'i-phone', g: ['#f97316', '#9a3412'], kw: '전화 대표번호 1599-4984 콜', run: function () { try { location.href = 'tel:15994984'; return true; } catch (e) { return false; } } },
-    { id: 'sms1599', label: '문자문의', name: '대표번호 문자', ico: 'i-send', g: ['#a855f7', '#6b21a8'], kw: '문자 sms 문의 1599-4984', run: function () { try { location.href = 'sms:15994984'; return true; } catch (e) { return false; } } }
+    { id: 'sms1599', label: '문자문의', name: '대표번호 문자', ico: 'i-send', g: ['#a855f7', '#6b21a8'], kw: '문자 sms 문의 1599-4984', run: function () { try { location.href = 'sms:15994984'; return true; } catch (e) { return false; } } },
+
+    /* ── v763 확정 추가 5종(사장님: "다넣어 다필요한걸") ── */
+    { id: 'fuel', label: '주유·충전소', name: '최저가 주유·충전소', ico: 'i-fuel', g: ['#fbbf24', '#d97706'], kw: '주유소 충전소 기름값 유가 전기차 최저가 휘발유 경유', run: function () { try { if (window.rkTvOpen && window.rkTvOpen('wx')) return true; } catch (e0) {} return window.openShopSearch ? window.openShopSearch('주유소') : (window.rkVsOpen ? window.rkVsOpen() : false); } },
+    { id: 'parking', label: '주차장', name: '공영·무료 주차장', ico: 'i-pin', g: ['#38bdf8', '#1d4ed8'], kw: '주차장 공영 무료 주차 주변 파킹', run: function () { try { if (window.openShopSearch && window.openShopSearch('주차장')) return true; } catch (e0) {} try { if (window.rkTvOpen && window.rkTvOpen('naver')) return true; } catch (e1) {} return window.rkNowOpen ? window.rkNowOpen() : false; } },
+    { id: 'consum', label: '소모품·검사일', name: '소모품·검사일 D-day', ico: 'i-truck-check', g: ['#4ade80', '#15803d'], kw: '엔진오일 타이어 소모품 정기검사 검사일 리콜 dday', run: function () { return window.rkLifeOpen ? window.rkLifeOpen({ feature: 'inspect' }) : false; } },
+    { id: 'roadwarn', label: '도로주의보', name: '도로 주의보 — 사고·공사·결빙', ico: 'i-cloud', g: ['#fb7185', '#be123c'], kw: '도로 주의보 사고 공사 결빙 정체 노면 안개 cctv', run: function () { try { if (window.rkCctvOpen && window.rkCctvOpen({})) return true; } catch (e0) {} try { if (window.rkTvOpen && window.rkTvOpen('wx')) return true; } catch (e1) {} return window.rkVsOpen ? window.rkVsOpen() : false; } },
+    { id: 'luck', label: '운전운세', name: '운전 운세·오늘의 상식', ico: 'i-sparkle', g: ['#c084fc', '#7e22ce'], kw: '운세 운전 상식 안전운전 오늘 레키 팁', run: function () { return window.rkVsOpen ? window.rkVsOpen() : false; } },
+
+    /* ── v763 확정 추가 5종(사장님: "ㅇㅋ") ── */
+    { id: 'stampcam', label: '증거카메라', name: '사고증거 타임스탬프 카메라', ico: 'i-shield-lock', g: ['#0ea5e9', '#0369a1'], kw: '사고 증거 타임스탬프 카메라 날짜 시각 gps 주소 각인', run: function () { return window.rkCamOpen ? window.rkCamOpen('photo') : (window.rkLifeOpen ? window.rkLifeOpen({ feature: 'proof' }) : false); } },
+    { id: 'reststop', label: '휴게소·쉼터', name: '고속도로 휴게소·졸음쉼터', ico: 'i-map', g: ['#22c55e', '#15803d'], kw: '휴게소 졸음쉼터 고속도로 안내 휴식', run: function () { return window.rkLifeOpen ? window.rkLifeOpen({ feature: 'sleep' }) : false; } },
+    { id: 'insurnote', label: '보험·연락처', name: '내 보험사·비상연락처 수첩', ico: 'i-phone', g: ['#f472b6', '#be185d'], kw: '보험사 비상 연락처 수첩 원터치 긴급', run: function () { return window.rkEmergencyOpen ? window.rkEmergencyOpen() : (window.openCallAsk ? window.openCallAsk({ preventDefault: function () {} }) : false); } },
+    { id: 'wash', label: '세차지수', name: '오늘 세차해도 될까?', ico: 'i-cloud', g: ['#60a5fa', '#2563eb'], kw: '세차 비 예보 미세먼지 날씨 세차지수 3일', run: function () { try { if (window.rkTvOpen && window.rkTvOpen('wx')) return true; } catch (e0) {} return window.rkVsOpen ? window.rkVsOpen() : false; } },
+    { id: 'carledger', label: '차 가계부', name: '내 차 주유·정비 가계부', ico: 'i-receipt', g: ['#f59e0b', '#b45309'], kw: '주유 정비 가계부 영수증 기름값 관리', run: function () { return window.rkLifeOpen ? window.rkLifeOpen({ feature: 'ledger' }) : false; } }
   ];
 
   var LIST = [];
@@ -552,7 +566,7 @@
     }
 
     html += '<div class="rkla-bottom">'
-      + '<button type="button" class="rkla-searchpill" data-act="open-drawer-search" aria-label="앱 검색 — 앱 전체 서랍 열기">' + sSearch() + '<span><b>앱 검색</b> · 53개 앱을 이름으로 찾기</span></button>'
+      + '<button type="button" class="rkla-searchpill" data-act="open-drawer-search" aria-label="앱 검색 — 앱 전체 서랍 열기">' + sSearch() + '<span><b>앱 검색</b> · 63개 앱을 이름으로 찾기</span></button>'
       + '<button type="button" class="rkla-appsbtn" data-act="open-drawer" aria-label="앱 전체 서랍 열기">' + sGrid() + '앱 전체</button>'
       + '</div>'
       + '<div class="rkla-sign">렉카연대 레키와 함께 · 미래를 보다, 현실에 산다!</div>'
