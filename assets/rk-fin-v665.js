@@ -714,6 +714,16 @@
       var yq = '';
       var mm = orig.match(/유튜브\s*(.+)$/) || orig.match(/(?:영상|노래)\s*(?:틀어|보여|찾아)?\s*(.*)$/);
       if (mm && mm[1]) yq = String(mm[1]).trim();
+      /* v775 — 검색어 다듬기(사장님 실측 #221): "유튜브에서 김범용 겨울비는 내리고 검색" → "김범용 겨울비는 내리고"
+         (예전에는 급 "에서 … 검색" 으로 잡혀 엉뚱한 결과가 나왔다) */
+      try {
+        if (typeof window.rkWebQ === 'function') yq = window.rkWebQ(yq);
+        else {
+          yq = yq.replace(/^(에서부터|에서|으로부터|으로|로부터|에|로)\s*/, '')
+            .replace(/(검색해\s*줘|검색|찾아\s*줘|찾아|틀어\s*줘|틀어|들려\s*줘|들려|보여\s*줘|보여|재생|좀|바로)\s*$/, '')
+            .replace(/\s+/g, ' ').trim();
+        }
+      } catch (eWQ) {}
       if (isRoom) {
         if (yq) openSlot('youtube', { q: yq });
         else openSlot('youtube', {});
