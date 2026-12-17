@@ -161,15 +161,15 @@
 
 /* ══ ④ 부채꼴 최근 창 독 ═══════════════════════════════════════════════════ */
 #rkux-dock {
-  position: fixed; left: 50%; bottom: 10px; z-index: 9200; transform: translateX(-50%) translateY(120%);
+  position: fixed; left: 50%; bottom: 18px; z-index: 9200; transform: translateX(-50%) translateY(120%);
   width: min(420px, calc(100vw - 16px)); pointer-events: none;
   transition: transform .26s cubic-bezier(.2, .8, .2, 1), opacity .2s ease; opacity: 0;
   -webkit-tap-highlight-color: transparent;
 }
 #rkux-dock.on { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
 #rkux-dock .rkux-fan {
-  position: relative; height: 92px; display: flex; align-items: flex-end; justify-content: center;
-  padding-bottom: 4px;
+  position: relative; height: 96px; display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 12px;
   background: linear-gradient(180deg, rgba(4, 16, 32, 0), rgba(4, 16, 32, .5) 40%, rgba(4, 16, 32, .72));
   border-radius: 18px 18px 14px 14px;
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
