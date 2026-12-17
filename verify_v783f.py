@@ -173,9 +173,13 @@ def one(pw, url, w, h, fails, tag):
     chk("가운데까지 밀어도 하단 고정", sm['visible'] and abs(sm['fb']['b'] - base_bottom) <= 2, sm)
     pg.screenshot(path=os.path.join(OUT, "%s-%dx%d-4-page3-mid.png" % (tag, w, h)))
 
-    pg.evaluate("() => { const p=document.getElementById('cctv-pane3'); p.scrollTop = p.scrollHeight; }")
-    pg.wait_for_timeout(900)
-    se = pg.evaluate(STATE)
+    # 맨 끝까지 — 화면 위쪽(머리줄·돌발 안내)이 바뀌면 스크롤 끝이 밀리므로, «끝에 닿을 때까지» 몇 번 더
+    for _ in range(5):
+        pg.evaluate("() => { const p=document.getElementById('cctv-pane3'); p.scrollTop = 999999; }")
+        pg.wait_for_timeout(700)
+        se = pg.evaluate(STATE)
+        if se.get('missing') or se['scrollTop'] >= se['scrollH'] - se['clientH'] - 1:
+            break
     chk("맨 끝까지 밀어도 하단 고정", se['visible'] and abs(se['fb']['b'] - base_bottom) <= 2, se)
     chk("설명서가 실제로 스크롤됨(검사 조건 충족)", se['scrollH'] > se['clientH'] + 40 and se['scrollTop'] > 40,
         {k: se[k] for k in ('scrollTop', 'scrollH', 'clientH')})
