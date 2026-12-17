@@ -39,6 +39,9 @@
     { d: 0.25, fb: 0.42, wet: 0.60, rev: 0.20 }
   ];
   var ECHO_KEY = 'rk_karaoke_echo_v1';
+  var MR_VOL_KEY = 'rk_karaoke_mrvol_v1';   /* v757 — 노래방 반주(MR) 볼륨 (기본 35%) */
+  var MR_VOL_DEFAULT = 35;
+  var MIC_GAIN_DEFAULT = 2.5;              /* v757 — 내 목소리 증폭(반주에 묻히지 않게) */
   var DEFAULTS = '유튜브 검색 — 교통·뉴스·노래·렉카';
   var KARAOKE_PH = '곡명·가수 — 예: 이선희 소녀의 기도 (노래방 MR 자동 검색)';
 
@@ -110,12 +113,17 @@
     cheerT: 0, cheerIdx: 0,
     own: [], ownIx: -1,
     sfx: null,
-    sr: null, srOn: false, chipQ: ''
+    sr: null, srOn: false, chipQ: '',
+    mrVol: MR_VOL_DEFAULT, lvlSeg: -1, lvlTx: '', micReq: 0, micGain: null, comp: null, post: null
   };
   try {
     var e0 = parseInt(localStorage.getItem(ECHO_KEY) || '', 10);
     if (isFinite(e0) && e0 >= 0 && e0 <= 3) K.echo = e0;
   } catch (eRd) {}
+  try {
+    var mv0 = parseInt(localStorage.getItem(MR_VOL_KEY) || '', 10);
+    if (isFinite(mv0) && mv0 >= 0 && mv0 <= 100) K.mrVol = mv0;
+  } catch (eRm) {}
 
   function $(id) { return document.getElementById(id); }
   function esc(v) {
@@ -187,6 +195,18 @@
       +   '</div>'
       +   '<button type="button" id="rkk-score-btn">' + SVG_STAR + '<span>노래 끝 · 점수</span></button>'
       + '</div>'
+      + '<div class="rkk-mix" id="rkk-mix">'
+      +   '<div class="rkk-lvlbox">'
+      +     '<span class="rkk-mix-lb">마이크</span>'
+      +     '<span class="rkk-lvl" id="rkk-lvl" role="meter" aria-label="마이크 입력 레벨"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>'
+      +     '<b class="rkk-lvl-tx" id="rkk-lvl-tx">꺼짐</b>'
+      +   '</div>'
+      +   '<div class="rkk-volbox">'
+      +     '<span class="rkk-mix-lb">반주</span>'
+      +     '<input type="range" id="rkk-mr-vol" min="0" max="100" step="5" value="' + K.mrVol + '" aria-label="노래방 반주 볼륨 — 낮추면 내 목소리가 더 잘 들려요">'
+      +     '<b class="rkk-mr-vol-n" id="rkk-mr-vol-n">' + K.mrVol + '%</b>'
+      +   '</div>'
+      + '</div>'
       + '<div class="rkk-rec" id="rkk-rec-row">'
       +   '<button type="button" id="rkk-rec-btn" aria-pressed="false" aria-label="노래 녹음 시작"><span class="rkk-rec-ic" id="rkk-rec-ic" aria-hidden="true">' + SVG_REC + '</span><span id="rkk-rec-tx">녹음</span></button>'
       +   '<span class="rkk-rec-st" id="rkk-rec-st" hidden><i aria-hidden="true"></i><span id="rkk-rec-time">0:00</span></span>'
@@ -226,6 +246,7 @@
   function bindBar(bar) {
     var mb = $('rkk-mic'); if (mb) mb.addEventListener('click', function (e) { try { e.preventDefault(); } catch (x) {} micToggle(); });
     var rg = $('rkk-echo-range'); if (rg) rg.addEventListener('input', function () { setEcho(rg.value); });
+    var mvr = $('rkk-mr-vol'); if (mvr) mvr.addEventListener('input', function () { setMrVol(mvr.value); });
     var sb = $('rkk-score-btn'); if (sb) sb.addEventListener('click', function (e) { try { e.preventDefault(); } catch (x) {} showScore(true); });
     var rcb = $('rkk-rec-btn'); if (rcb) rcb.addEventListener('click', function (e) { try { e.preventDefault(); } catch (x) {} recToggle(); });
     var rcv = $('rkk-rec-audio'); if (rcv) rcv.addEventListener('error', function () { if (K.rec.url) setBubble('녹음한 소리를 불러오지 못했어요 — 다시 녹음해 보세요.'); });
@@ -544,11 +565,15 @@
       /* v730b — 노래방 모드 진입 즉시: 재생 중인 홍보·채널 영상 소리를 끊고 노래방 무대를 보여 준다 */
       try { if (window.rkTVSilence) window.rkTVSilence(); } catch (eTS) {}
       try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (eSS) {}
+      /* v757 — 레키 음성 대화·음성 인식·핸즈프리가 마이크를 잡고 있으면 놓게 한다 */
+      try { releaseMicHolders(); } catch (eRm) {}
+      try { if (window.rkYt622 && typeof window.rkYt622.setKaraokeVol === 'function') window.rkYt622.setKaraokeVol(K.mrVol); } catch (eMv) {}
       try { if (window.rkYt622 && typeof window.rkYt622.karaokeEnter === 'function') window.rkYt622.karaokeEnter(); } catch (eKE) {}
       startCheer();
       paintAll();
       try { paintQuick(); } catch (eQ0) {}
       try { paintStage(); } catch (ePS) {}
+      try { paintLevel(); } catch (ePl) {}
     } else {
       try { if (window.rkYt622 && typeof window.rkYt622.karaokeLeave === 'function') window.rkYt622.karaokeLeave(); } catch (eKL) {}
       try { var stgOff = $('rkk-stage'); if (stgOff) stgOff.hidden = true; } catch (eSG) {}
@@ -680,10 +705,88 @@
     paintAll();
     if (K.mic) setBubble('에코 ' + ECHO_NAMES[K.echo] + (K.echo === 0 ? ' — 마이크 목소리만 나와요.' : '로 맞췄어요.'));
   }
+  /* ── v757 — 반주 볼륨(기본 35%) · 마이크 입력 레벨 · 음성 점유 해제 ──────── */
+  function setMrVol(v) {
+    var n = parseInt(v, 10);
+    if (!isFinite(n)) n = MR_VOL_DEFAULT;
+    K.mrVol = Math.max(0, Math.min(100, n));
+    try { localStorage.setItem(MR_VOL_KEY, String(K.mrVol)); } catch (e0) {}
+    var lb = $('rkk-mr-vol-n'); if (lb) lb.textContent = K.mrVol + '%';
+    var rg = $('rkk-mr-vol'); if (rg && String(rg.value) !== String(K.mrVol)) { try { rg.value = String(K.mrVol); } catch (e1) {} }
+    try { if (window.rkYt622 && typeof window.rkYt622.setKaraokeVol === 'function') window.rkYt622.setKaraokeVol(K.mrVol); } catch (e2) {}
+    if (K.on) setBubble('반주 볼륨 ' + K.mrVol + '%' + (K.mrVol <= 20 ? ' — 내 목소리가 잘 들려요.' : ''));
+    return K.mrVol;
+  }
+  /* 레키 음성 대화(RTCPeerConnection·speechRecognition·핸즈프리·미리 열어 둔 마이크)가
+     마이크를 잡고 있으면 모두 놓게 한다 — 안드로이드 크롬에서 노래방 마이크가 열리지 않던 원인 */
+  function releaseMicHolders() {
+    var did = false;
+    try { if (K.sr) { try { K.sr.onend = null; K.sr.stop(); } catch (eS0) {} K.sr = null; K.srOn = false; } } catch (eS1) {}
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e0) {}
+    try { if (typeof window.stopSpeaking === 'function') window.stopSpeaking(); } catch (e1) {}
+    try {
+      var vs = $('rk-vs');
+      var rt = !!(window.rkRtActive || (typeof rkRtActive !== 'undefined' && rkRtActive));
+      var hf = !!(window.rkHfOn || (typeof rkHfOn !== 'undefined' && rkHfOn));
+      if (rt || hf || (vs && !vs.hidden)) {
+        if (typeof window.rkVsEnd === 'function') window.rkVsEnd();
+        else {
+          try { if (typeof window.rkRtStop === 'function') window.rkRtStop(true); } catch (eR0) {}
+          try { if (typeof window.rkHfSet === 'function') window.rkHfSet(false); } catch (eH0) {}
+        }
+        did = true;
+      }
+    } catch (e2) {}
+    try { if (typeof window.rkRtStop === 'function' && (window.rkRtActive || window.rkRtStream || window.rkRtPc)) { window.rkRtStop(true); did = true; } } catch (e3) {}
+    try { if (typeof window.rkHfStopRec === 'function') window.rkHfStopRec(); } catch (e4) {}
+    try { if (typeof window.rkHfBargeStop === 'function') window.rkHfBargeStop(); } catch (e5) {}
+    try { if (typeof window.rkHfSet === 'function' && (window.rkHfOn || (typeof rkHfOn !== 'undefined' && rkHfOn))) { window.rkHfSet(false); did = true; } } catch (e6) {}
+    try { if (typeof window.stopListening === 'function') window.stopListening(); } catch (e7) {}
+    try { if (typeof window.rkStandbyStop === 'function') window.rkStandbyStop(); } catch (e8) {}
+    try { if (typeof window.rkChatAskStop === 'function') window.rkChatAskStop(); } catch (e9) {}
+    /* 미리 열어 둔(prewarm) 마이크 스트림이 있으면 그것도 장치를 놓게 정리 */
+    try {
+      var preAt = window._rkMicPrewarmMs || 0;
+      if (preAt && Date.now() - preAt < 25000 && typeof window.rkMicTake === 'function') {
+        var pp = window.rkMicTake();
+        if (pp && pp.then) pp.then(function (st) {
+          try { if (st && st.getTracks) st.getTracks().forEach(function (t) { try { t.stop(); } catch (e10) {} }); } catch (e11) {}
+        })['catch'](function () {});
+      }
+    } catch (e12) {}
+    return did;
+  }
+  /* 입력 레벨 0~1 — 조용한 말소리도 막대가 움직이게 (rms 0.004 ~ 0.18) */
+  function micLevel() {
+    if (!K.mic) return 0;
+    var e = Math.max(0, K.energy || 0);
+    var l = (e - 0.004) / 0.18;
+    if (l < 0) l = 0;
+    if (l > 1) l = 1;
+    return l;
+  }
+  function paintLevel() {
+    var box = $('rkk-lvl');
+    if (!box) return;
+    var segs = box.children, n = segs.length;
+    var on = Math.round(micLevel() * n);
+    if (on !== K.lvlSeg) {
+      K.lvlSeg = on;
+      for (var i = 0; i < n; i++) { try { segs[i].classList.toggle('on', i < on); } catch (e0) {} }
+    }
+    var tx = !K.mic ? (K.micBusy ? '여는 중' : (K.micErr ? (/권한|자물쇠/.test(K.micErr) ? '권한 필요' : '마이크 오류') : '꺼짐'))
+      : (on > 0 ? '입력 있음' : '듣는 중');
+    if (tx !== K.lvlTx) {
+      K.lvlTx = tx;
+      var el = $('rkk-lvl-tx'); if (el) el.textContent = tx;
+    }
+  }
   function micFail(msg) {
+    K.micBusy = false;
     K.mic = false;
     K.micErr = msg;
     paintAll();
+    paintLevel();
     setBubble(msg);
     toast(msg);
   }
@@ -694,81 +797,116 @@
       return false;
     }
     K.micBusy = true;
+    var tok = (K.micReq = (K.micReq || 0) + 1);
     /* 사용자 터치 때 바로 AudioContext 를 열어 둔다(소리와 녹음이 같은 버스로 흐른다) */
     try { ensureActx(); } catch (ePre) {}
-    /* 레키 음성 대화·낭독이 마이크/소리를 잡고 있으면 먼저 정리 */
-    try { if (window.rkRtActive && typeof window.rkVsEnd === 'function') window.rkVsEnd(); } catch (e0) {}
-    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e1) {}
-    var p = null;
-    try {
-      p = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
-    } catch (e2) { K.micBusy = false; micFail('마이크를 열지 못했어요 — 반주와 가사는 그대로 즐길 수 있어요.'); return false; }
-    if (!p || !p.then) { K.micBusy = false; micFail('마이크를 열지 못했어요 — 반주와 가사는 그대로 즐길 수 있어요.'); return false; }
-    p.then(function (stream) {
-      K.micBusy = false;
+    /* 레키 음성 대화·낭독·핸즈프리·미리 열어 둔 마이크가 마이크를 잡고 있으면 먼저 정리 */
+    var freed = false;
+    try { freed = releaseMicHolders(); } catch (e0) {}
+    paintLevel();
+    var tries = 0;
+    function dead() { return tok !== K.micReq || (!K.on && !K.rec.on); }
+    function openMic() {
+      if (dead()) { if (tok === K.micReq) K.micBusy = false; return; }
+      var p = null;
       try {
-        var ctx = ensureActx();
-        var bus = K.bus;
-        if (!ctx || !bus) throw new Error('no-webaudio');
-        K.stream = stream;
-        var src = ctx.createMediaStreamSource(stream);
-        K.src = src;
-        /* 마이크 입력 분석기 — 점수에 실제 목소리 반영 */
-        var an = ctx.createAnalyser();
-        an.fftSize = 512; an.smoothingTimeConstant = 0.6;
-        K.analyser = an; K.buf = new Uint8Array(an.fftSize);
-        src.connect(an);
-        /* 드라이: 내 목소리 바로 듣기 → 출력 버스 */
-        var dry = ctx.createGain(); dry.gain.value = 0.55;
-        src.connect(dry); dry.connect(bus); K.dry = dry;
-        /* 에코: src → delay → wet → 버스, delay → fb → delay (피드백) */
-        var delay = ctx.createDelay(1.2); delay.delayTime.value = 0.13;
-        var fb = ctx.createGain(); fb.gain.value = 0.16;
-        var wet = ctx.createGain(); wet.gain.value = 0.28;
-        src.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(bus);
-        K.delay = delay; K.fb = fb; K.wet = wet;
-        /* 가벼운 리버브(ConvolverNode) — 중/강에서만 */
+        p = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+      } catch (e2) { micFail('마이크를 열지 못했어요 — 반주와 가사는 그대로 즐길 수 있어요.'); return; }
+      if (!p || !p.then) { micFail('마이크를 열지 못했어요 — 반주와 가사는 그대로 즐길 수 있어요.'); return; }
+      p.then(function (stream) {
+        if (dead()) { try { stream.getTracks().forEach(function (t) { try { t.stop(); } catch (eTs) {} }); } catch (eT2) {} K.micBusy = false; return; }
+        K.micBusy = false;
         try {
-          var conv = ctx.createConvolver();
-          conv.buffer = makeImpulse(ctx, 1.1, 2.6);
-          var rev = ctx.createGain(); rev.gain.value = 0;
-          src.connect(conv); conv.connect(rev); rev.connect(bus);
-          K.conv = conv; K.rev = rev;
-        } catch (eCv) { K.conv = null; K.rev = null; }
-        applyEcho();
-        if (ctx.state === 'suspended' && ctx.resume) { try { ctx.resume(); } catch (eR) {} }
-        K.mic = true; K.micErr = '';
-        K.micFrames = 0; K.singFrames = 0;
-        paintAll();
-        setBubble('레키 노래방 — 마이크 켰어요! 이어폰이나 차량 블루투스를 쓰면 하울링이 적어요.');
-      } catch (eBuild) {
-        try { if (stream && stream.getTracks) stream.getTracks().forEach(function (t) { t.stop(); }); } catch (eSt) {}
-        micFail('마이크를 열지 못했어요 — 반주와 가사는 그대로 즐길 수 있어요.');
-      }
-    })['catch'](function (err) {
-      K.micBusy = false;
-      var nm = String((err && err.name) || '');
-      var msg = (nm === 'NotAllowedError' || nm === 'SecurityError' || nm === 'PermissionDeniedError')
-        ? '마이크 권한이 꺼져 있어요 — 반주와 가사는 그대로 즐길 수 있어요.'
-        : ((nm === 'NotFoundError' || nm === 'DevicesNotFoundError')
-          ? '마이크가 없어요 — 반주와 가사는 그대로 즐길 수 있어요.'
-          : '마이크를 열지 못했어요 — 반주와 가사는 그대로 즐길 수 있어요.');
-      micFail(msg);
-    });
+          var ctx = ensureActx();
+          var bus = K.bus;
+          if (!ctx || !bus) throw new Error('no-webaudio');
+          K.stream = stream;
+          var src = ctx.createMediaStreamSource(stream);
+          K.src = src;
+          /* 마이크 입력 분석기(레벨 미터·점수용) — 원음 그대로 */
+          var an = ctx.createAnalyser();
+          an.fftSize = 512; an.smoothingTimeConstant = 0.6;
+          K.analyser = an; K.buf = new Uint8Array(an.fftSize);
+          src.connect(an);
+          /* v757 — 내 목소리 증폭(2.5배) → 다이내믹 컴프레서 → 살짝 증폭 → 출력 버스
+             반주(35%)보다 목소리가 크고 또렷하게, 큰 소리는 눌러 하울링·찌그러짐을 줄인다. 녹음에도 그대로 담긴다. */
+          var mg = ctx.createGain(); mg.gain.value = MIC_GAIN_DEFAULT; K.micGain = mg;
+          src.connect(mg);
+          var comp = null;
+          try {
+            comp = ctx.createDynamicsCompressor();
+            comp.threshold.value = -24; comp.knee.value = 24; comp.ratio.value = 6;
+            comp.attack.value = 0.004; comp.release.value = 0.22;
+            mg.connect(comp); K.comp = comp;
+          } catch (eCp) { K.comp = null; comp = mg; }
+          var post = ctx.createGain(); post.gain.value = 1.7; K.post = post;
+          (comp || mg).connect(post); post.connect(bus);
+          /* 에코: 컴프레서 출력 → delay → wet → 버스, delay → fb → delay (피드백) */
+          var delay = ctx.createDelay(1.2); delay.delayTime.value = 0.13;
+          var fb = ctx.createGain(); fb.gain.value = 0.16;
+          var wet = ctx.createGain(); wet.gain.value = 0.28;
+          (comp || mg).connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(bus);
+          K.delay = delay; K.fb = fb; K.wet = wet;
+          /* 가벼운 리버브(ConvolverNode) — 중/강에서만 */
+          try {
+            var conv = ctx.createConvolver();
+            conv.buffer = makeImpulse(ctx, 1.1, 2.6);
+            var rev = ctx.createGain(); rev.gain.value = 0;
+            (comp || mg).connect(conv); conv.connect(rev); rev.connect(bus);
+            K.conv = conv; K.rev = rev;
+          } catch (eCv) { K.conv = null; K.rev = null; }
+          applyEcho();
+          if (ctx.state === 'suspended' && ctx.resume) { try { ctx.resume(); } catch (eR) {} }
+          K.mic = true; K.micErr = '';
+          K.micFrames = 0; K.singFrames = 0;
+          paintAll();
+          paintLevel();
+          setBubble('레키 노래방 — 마이크 켰어요! 이어폰이나 차량 블루투스를 쓰면 하울링이 적어요.');
+        } catch (eBuild) {
+          try { if (stream && stream.getTracks) stream.getTracks().forEach(function (t) { t.stop(); }); } catch (eSt) {}
+          micFail('마이크를 열지 못했어요 — 반주와 가사는 그대로 즐길 수 있어요.');
+        }
+      })['catch'](function (err) {
+        var nm = String((err && err.name) || '');
+        /* 다른 앱·이전 음성 세션이 장치를 아직 놓지 않은 경우 — 잠깐 뒤 한 번 더 시도 */
+        if ((nm === 'NotReadableError' || nm === 'TrackStartError' || nm === 'AbortError') && tries < 2) {
+          tries++;
+          try { releaseMicHolders(); } catch (eRl) {}
+          setTimeout(openMic, 420);
+          return;
+        }
+        K.micBusy = false;
+        var msg = (nm === 'NotAllowedError' || nm === 'SecurityError' || nm === 'PermissionDeniedError')
+          ? '마이크 권한이 꺼져 있어요 — 주소창 옆 자물쇠(사이트 설정)에서 마이크를 허용한 뒤 다시 눌러 주세요.'
+          : ((nm === 'NotFoundError' || nm === 'DevicesNotFoundError')
+            ? '마이크를 찾지 못했어요 — 이어폰 마이크나 차량 블루투스를 확인해 주세요.'
+            : ((nm === 'NotReadableError' || nm === 'TrackStartError')
+              ? '마이크를 다른 앱이나 레키 음성 대화가 쓰고 있어요 — 통화·음성 기능을 끄고 다시 눌러 주세요.'
+              : '마이크를 열지 못했어요 — 반주와 가사는 그대로 즐길 수 있어요.'));
+        micFail(msg);
+      });
+    }
+    paintLevel();
+    /* 음성 세션이 마이크를 놓을 틈을 아주 잠깐 준다 */
+    setTimeout(openMic, freed ? 260 : 40);
     return true;
   }
   function micStop() {
     K.micBusy = false;
+    K.micReq = (K.micReq || 0) + 1;
     if (K.stream) {
       try { K.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e0) {} }); } catch (e1) {}
       K.stream = null;
     }
     /* AudioContext 는 닫지 않는다 — 자체곡 오디오·녹음 버스가 같은 ctx 를 계속 쓴다 */
     K.src = null; K.dry = null; K.delay = null; K.fb = null; K.wet = null;
+    K.micGain = null; K.comp = null; K.post = null;
     K.conv = null; K.rev = null; K.analyser = null; K.buf = null;
+    K.energy = 0;
     var was = K.mic;
     K.mic = false;
     if (was) { K.micErr = ''; paintAll(); }
+    try { paintLevel(); } catch (e2) {}
   }
   function micToggle() {
     if (K.mic) { micStop(); setBubble('마이크를 껐어요. 반주는 그대로 이어져요.'); return false; }
@@ -1404,6 +1542,8 @@
       recOn: !!K.rec.on, recSecs: K.rec.secs || 0, recSize: K.rec.size || 0, recUrl: K.rec.url || '', recMime: K.rec.mime || '',
       recHas: !!K.rec.url, ownRouted: !!K.ownNode, actxState: K.actx ? K.actx.state : '',
       chipQ: K.chipQ, srOn: !!K.srOn,
+      level: Math.round(micLevel() * 100) / 100, mrVol: K.mrVol, micGain: K.micGain ? K.micGain.gain.value : 0,
+      comp: !!K.comp, compThreshold: K.comp ? K.comp.threshold.value : 0, postGain: K.post ? K.post.gain.value : 0,
       built: !!K.built
     };
   };
@@ -1450,6 +1590,7 @@
   } catch (eOwn) {}
   try { window.addEventListener('message', onYtMessage, false); } catch (eM) {}
   try { setInterval(tick, 400); } catch (eT) {}
+  try { setInterval(paintLevel, 90); } catch (eLv) {}
   try {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { try { ensureRadioBtn(); } catch (e) {} });
     else ensureRadioBtn();

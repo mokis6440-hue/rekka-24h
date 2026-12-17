@@ -7854,6 +7854,7 @@
   var RX_KEY = 'rk-yt622-rx';
   var VOL_KEY = 'rk-tv-vol-v621';                   /* 대문 TV 리모컨과 같은 음량 기억 */
   var MUTE_KEY = 'rk-tv-mute-v621';
+  var KR_VOL_KEY = 'rk-karaoke-mrvol-v1';           /* 노래방 반주(YouTube MR) 볼륨 — 기본 35 */
 
   /* 공식 채널 업로드 — 2026-12-16 채널 RSS로 확인, 5편 모두 임베드 가능(oembed 200) */
   var OFFICIAL = [
@@ -7904,13 +7905,16 @@
     built: 0, open: 0, tab: 'official', q: '', ix: -1, items: [], cache: {}, official: OFFICIAL.slice(),
     ytReady: 0, usingLocal: 0, tries: 0, playing: 1, muted: 0, vol: 80, full: 0,
     now: '', nowCh: '', wd: 0, frameEl: null, rec: null, rx: null, cm: [], syncT: 0, prevTv: null,
-    karaoke: 0, karaokePlaying: 0, karaokeMsg: '', karaokeSaved: null,
+    karaoke: 0, karaokePlaying: 0, karaokeMsg: '', karaokeSaved: null, krVol: 35,
     events: []
   };
   try {
     var v0 = localStorage.getItem(VOL_KEY);
     if (v0 != null && v0 !== '' && !isNaN(+v0)) S.vol = Math.max(0, Math.min(100, Math.round(+v0)));
     S.muted = localStorage.getItem(MUTE_KEY) === '1' ? 1 : 0;
+    /* v757 — 노래방 반주(MR)는 기본 35% — 마이크 목소리가 묻히지 않게 */
+    var kv0 = localStorage.getItem(KR_VOL_KEY);
+    if (kv0 != null && kv0 !== '' && !isNaN(+kv0)) S.krVol = Math.max(0, Math.min(100, Math.round(+kv0)));
   } catch (e0) {}
 
   function $(id) { return document.getElementById(id); }
@@ -8171,8 +8175,14 @@
   function ytCmd(func, args) {
     var f = S.frameEl || iframeEl();
     if (!f || !f.contentWindow) return false;
-    try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*'); return true; }
-    catch (e) { return false; }
+    try {
+      f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*');
+      try {
+        S.lastCmd = func + (args && args.length ? ':' + args.join(',') : ''); S.cmdAt = Date.now();
+        S.cmdHist = S.cmdHist || []; S.cmdHist.push(S.lastCmd); if (S.cmdHist.length > 30) S.cmdHist.shift();
+      } catch (eLog) {}
+      return true;
+    } catch (e) { return false; }
   }
   function ytHandshake() {
     var f = S.frameEl || iframeEl();
@@ -8334,12 +8344,14 @@
     if (!f) return;
     /* v730b — 노래방 대기 무대 동안은 무음·정지 잠금 */
     if (S.karaoke && !S.karaokePlaying) { try { ytCmd('mute'); ytCmd('pauseVideo'); } catch (eKA) {} return; }
+    /* v757 — 노래방 반주는 krVol(기본 35%). 일반 유튜브 모니터는 S.vol 그대로 */
+    var useVol = (S.karaoke && S.karaokePlaying) ? S.krVol : S.vol;
     if (S.muted) ytCmd('mute');
     else ytCmd('unMute');
-    ytCmd('setVolume', [S.vol]);
+    ytCmd('setVolume', [useVol]);
     if (S.playing) ytCmd('playVideo');
     var v = $('rkyo-loc');
-    if (v) { try { v.muted = !!S.muted; v.volume = Math.max(0, Math.min(1, S.vol / 100)); } catch (e) {} }
+    if (v) { try { v.muted = !!S.muted; v.volume = Math.max(0, Math.min(1, useVol / 100)); } catch (e) {} }
   }
 
   function playYt(id) {
@@ -8509,7 +8521,7 @@
       bb.classList.toggle('on', !!S.full);
       bb.setAttribute('aria-pressed', S.full ? 'true' : 'false');
     }
-    var vl = $('rkyo-vol'); if (vl) vl.textContent = String(S.vol);
+    var vl = $('rkyo-vol'); if (vl) vl.textContent = String((S.karaoke && S.karaokePlaying) ? S.krVol : S.vol);
     var nt = $('rkyo-now-t'); if (nt) nt.textContent = S.now || '영상을 고르면 이 자리에서 바로 재생됩니다';
     var nc = $('rkyo-now-c'); if (nc) nc.textContent = S.nowCh || (S.tab === 'official' ? CHNAME : 'YouTube');
   }
@@ -8609,10 +8621,26 @@
     S.karaokePlaying = 1;
     S.karaokeMsg = '';
     S.playing = 1;
-    if (S.karaokeSaved) S.muted = S.karaokeSaved.muted ? 1 : 0;
+    /* 노래방 반주는 항상 들리게(모니터를 음소거해 둔 상태였더라도) — 끄면 karaokeLeave 가 원래대로 돌린다 */
+    S.muted = 0;
     var fbox = $('rkyo-frame'); if (fbox) { try { fbox.hidden = false; } catch (eF) {} }
     var v = $('rkyo-loc');
     if (v) { try { v.pause(); v.muted = true; v.hidden = true; v.classList.remove('on'); } catch (eV) {} }
+  }
+  /* v757 — 노래방 반주(MR) 볼륨 낮추기/조절 (기본 35%) */
+  function setKaraokeVol(v) {
+    var n = Math.round(+v);
+    if (!isFinite(n)) n = 35;
+    S.krVol = Math.max(0, Math.min(100, n));
+    try { localStorage.setItem(KR_VOL_KEY, String(S.krVol)); } catch (e0) {}
+    if (S.karaoke && S.karaokePlaying) {
+      try {
+        if (S.krVol > 0 && S.muted) { S.muted = 0; ytCmd('unMute'); }
+        ytCmd('setVolume', [S.krVol]);
+      } catch (e1) {}
+      paint();
+    }
+    return S.krVol;
   }
   function karaokeNoPlay(msg) {
     /* 무대에 올릴 수 있는 곡이 없을 때 — 홍보영상 대신 노래방 무대로 돌아간다 */
@@ -8732,9 +8760,10 @@
   }
 
   function setVol(v) {
+    /* v757 — 노래방 반주가 도는 중의 음량 버튼은 반주 볼륨(krVol)을 조절한다 */
+    if (S.karaoke && S.karaokePlaying) { setKaraokeVol(v); toast('반주 음량 ' + S.krVol + '%'); return; }
     S.vol = Math.max(0, Math.min(100, Math.round(v)));
     if (S.vol > 0 && S.muted) S.muted = 0;
-    if (S.karaoke && S.karaokeSaved) S.karaokeSaved.muted = S.muted;
     try { localStorage.setItem(VOL_KEY, String(S.vol)); } catch (e) {}
     try { localStorage.setItem(MUTE_KEY, S.muted ? '1' : '0'); } catch (e2) {}
     applyApi();
@@ -8743,11 +8772,11 @@
   }
   function toggleMute() {
     S.muted = S.muted ? 0 : 1;
-    if (S.karaoke && S.karaokeSaved) S.karaokeSaved.muted = S.muted;
     try { localStorage.setItem(MUTE_KEY, S.muted ? '1' : '0'); } catch (e) {}
     applyApi();
     paint();
-    toast(S.muted ? '소리를 껐습니다 — 음소거' : '소리를 켰습니다 — 음량 ' + S.vol + '%');
+    var uv = (S.karaoke && S.karaokePlaying) ? S.krVol : S.vol;
+    toast(S.muted ? '소리를 껐습니다 — 음소거' : '소리를 켰습니다 — 음량 ' + uv + '%');
   }
   function toggleFull() {
     var stage = $('rkyo-stage');
@@ -9286,12 +9315,13 @@
       open: !!S.open, tab: S.tab, ix: S.ix, n: curList().length, now: S.now,
       ytReady: !!S.ytReady, usingLocal: !!S.usingLocal, muted: !!S.muted, vol: S.vol,
       playing: !!S.playing, full: !!S.full, comments: S.cm.length,
-      karaoke: !!S.karaoke, kp: !!S.karaokePlaying, kmsg: S.karaokeMsg || '',
+      karaoke: !!S.karaoke, kp: !!S.karaokePlaying, kmsg: S.karaokeMsg || '', krVol: S.krVol,
+      lastCmd: S.lastCmd || '', cmdAt: S.cmdAt || 0, cmdHist: (S.cmdHist || []).slice(-14),
       pstate: S.pstate, ct: S.ct || 0,
       frame: S.frameEl ? String(S.frameEl.getAttribute('src') || '') : ''
     };
   };
-  window.rkYt622 = { S: S, open: open, close: close, setTab: setTab, playAt: playAt, search: runSearch, karaokeEnter: karaokeEnter, karaokeLeave: karaokeLeave };
+  window.rkYt622 = { S: S, open: open, close: close, setTab: setTab, playAt: playAt, search: runSearch, karaokeEnter: karaokeEnter, karaokeLeave: karaokeLeave, setKaraokeVol: setKaraokeVol };
 
   /* 음성 "유튜브에서 ○○ 틀어줘" — 앱이 이미 부르는 손잡이를 감싼다.
      · 7번 채널 TV 가 열려 있으면 그 동작을 그대로 두고,
