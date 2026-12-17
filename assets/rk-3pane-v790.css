@@ -250,3 +250,7 @@ body.rk-adm-warn-on #admin-sheet .rg-card {
 #rk-dock .rkdb-tabbar { display: flex; align-items: center; gap: 4px; }
 #rk-dock .rkdb-tabs { flex: 1 1 auto !important; min-width: 0 !important; overflow-x: auto !important; padding-right: 4px !important; }
 #rk-dock .rkdb-tr { flex: 0 0 auto !important; margin-left: 2px !important; }
+
+/* 모니터 안 화면 고르는 칩 줄 — 오른쪽 끝(🌐 언어)이 잘리지 않게 */
+.rkla-live-chips, #rkla-live-chips, #rkux-multi .mx-side { padding-right: 8px !important; box-sizing: border-box !important; }
+.rkla-live-chips > *, #rkla-live-chips > * { flex: 0 0 auto; }
