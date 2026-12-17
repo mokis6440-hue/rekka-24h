@@ -326,11 +326,23 @@
     } catch (e) {}
     paintEdge();
   }
-  function paintTabs() {
+  /* 탭 줄 그리기 — 처음 열 때는 «맨 왼쪽 탭부터»(스크롤 0), 탭을 직접 눌렀을 때만 그 탭이 보이게 맞춘다 */
+  function paintTabs(opt) {
     var box = $('#rk-dock-tabs'); if (!box) return;
+    var sl = box.scrollLeft;
     box.innerHTML = tabsHtml();
+    if (opt && opt.left) { try { box.scrollLeft = 0; } catch (e0) {} return; }
+    if (opt && opt.keep) { try { box.scrollLeft = sl; } catch (e1) {} return; }
     var on = box.querySelector('.rkdb-tab.on');
-    if (on) { try { on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {} }
+    var first = box.querySelector('.rkdb-tab');
+    /* 켜진 탭이 왼쪽 끝의 첫 탭이면 굳이 움직이지 않는다 */
+    if (on && first && on === first) { try { box.scrollLeft = 0; } catch (e2) {} return; }
+    if (on) {
+      try {
+        var br = box.getBoundingClientRect(), ar = on.getBoundingClientRect();
+        if (ar.left < br.left + 2 || ar.right > br.right - 2) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      } catch (e3) {}
+    }
   }
   function paintEdge() {
     var bar = $('#rk-dock-bar'), root = $('#rk-dock');
@@ -427,7 +439,7 @@
     if (el.parentElement !== host || el.previousElementSibling !== anchor) host.insertBefore(el, anchor.nextSibling);
     if (!el.getAttribute('data-ready')) {
       el.setAttribute('data-ready', '1');
-      paintTabs(); paintBar(); paintPicked(); paintTr();
+      paintTabs({ left: 1 }); paintBar(); paintPicked(); paintTr();
     }
     return true;
   }
@@ -531,7 +543,7 @@
       q.setAttribute('data-wired', '1');
       q.addEventListener('input', function () {
         S.q = String(q.value || '').trim();
-        paintTabs(); paintBar();
+        paintTabs({ keep: 1 }); paintBar();
       });
       q.addEventListener('keydown', function (ev) {
         if (ev.key === 'Enter') { ev.preventDefault(); submitFind(); }
@@ -652,7 +664,7 @@
       S.t = setTimeout(function () {
         if (!node()) return;
         if (Date.now() - S.lastTap.at < 900) { sched(700); return; }
-        paintTabs(); paintBar(); paintPicked();
+        paintTabs({ keep: 1 }); paintBar(); paintPicked();
         try {
           var bar = $('#rk-dock-bar'), b = bar && bar.querySelector('[data-rkdb-app="' + S.picked + '"]');
           if (b) {
@@ -731,7 +743,7 @@
     open: function (cat) {
       if (cat) { for (var i = 0; i < CATS.length; i++) if (CATS[i].k === cat) { S.cat = cat; lsSet(CAT_KEY, cat); } }
       if (!node()) place();
-      paintTabs(); paintBar(); paintPicked(); paintTr();
+      paintTabs({ keep: 1 }); paintBar(); paintPicked(); paintTr();
       return !!node();
     },
     cat: function () { return S.cat; },

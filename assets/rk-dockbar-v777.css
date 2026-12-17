@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 5px 5px 5px 6px;
+  padding: 4px 4px 4px 5px;
   margin: 0 0 5px;
   border-radius: 15px;
   background: rgba(255, 255, 255, .93);
@@ -39,7 +39,7 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -50,9 +50,9 @@
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  height: 30px;
-  padding: 0 8px;
+  gap: 2px;
+  height: 28px;
+  padding: 0 7px;
   border: 1px solid #99f6e4;
   border-radius: 999px;
   background: linear-gradient(160deg, #ccfbf1 0%, #dbeafe 100%);
@@ -66,22 +66,22 @@
   box-shadow: 0 3px 8px -6px rgba(8, 47, 73, .8), inset 0 1px 0 rgba(255, 255, 255, .9);
   touch-action: manipulation;
 }
-#rk-dock .rkdb-tr svg { width: 13px; height: 13px; }
+#rk-dock .rkdb-tr svg { width: 12px; height: 12px; }
 #rk-dock .rkdb-tr:active { transform: scale(.96); }
 #rk-dock .rkdb-tabs::-webkit-scrollbar { display: none; }
 #rk-dock .rkdb-tab {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  height: 30px;
-  padding: 0 10px;
+  gap: 3px;
+  height: 28px;
+  padding: 0 8px;
   border: 1px solid var(--rkdb-pillbd);
   border-radius: 999px;
   background: var(--rkdb-pill);
   color: var(--rkdb-ink2);
   font: inherit;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 900;
   letter-spacing: -.35px;
   white-space: nowrap;
@@ -91,13 +91,13 @@
 }
 #rk-dock .rkdb-tab i {
   font-style: normal;
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 900;
   color: #0369a1;
   background: #e0f2fe;
   border-radius: 999px;
-  padding: 1px 5px;
-  line-height: 1.25;
+  padding: 1px 4px;
+  line-height: 1.2;
 }
 #rk-dock .rkdb-tab.on {
   background: linear-gradient(160deg, #38bdf8 0%, #2563eb 100%);
@@ -292,13 +292,13 @@
 #rk-dock .rkdb-pen {
   flex: 0 0 auto;
   display: inline-flex; align-items: center; justify-content: center;
-  width: 30px; height: 30px;
-  border: 1px solid #bfdbfe; border-radius: 10px;
+  width: 28px; height: 28px;
+  border: 1px solid #bfdbfe; border-radius: 9px;
   background: linear-gradient(160deg, #eff6ff 0%, #dbeafe 100%);
   color: #1d4ed8; font: inherit; cursor: pointer;
   box-shadow: 0 3px 8px -6px rgba(8, 47, 73, .8), inset 0 1px 0 rgba(255, 255, 255, .9);
 }
-#rk-dock .rkdb-pen svg { width: 15px; height: 15px; }
+#rk-dock .rkdb-pen svg { width: 14px; height: 14px; }
 #rk-dock .rkdb-pen:active { transform: scale(.96); }
 #rk-dock .rkdb-pen.on { background: linear-gradient(160deg, #38bdf8, #2563eb); color: #fff; border-color: transparent; }
 #rk-dock .rkdb-find {
