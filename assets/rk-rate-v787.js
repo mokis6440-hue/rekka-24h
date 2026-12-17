@@ -645,7 +645,7 @@
   function intentOf(t) {
     if (/(앞으로|이제부터|항상|기본으로|원칙으로|기억해|적어\s*둬|저장해\s*둬)/.test(t) && parseRule(t)) return 'rule';
     if (parseCorrection(t) && /(아니|틀|고쳐|다시|인식|제대로)/.test(t)) return 'correction';
-    if (/(미결제|선결재|선결제|결재|결제)/.test(t) && /(확인|처리|정리|완료|요약|알려|보여|열어|얼마|몇)/.test(t)) return 'pay';
+    if (/(미결제|선결재|선결제|결재|결제)/.test(t) && /(확인|처리|정리|완료|요약|알려|보여|열어|얼마|몇|돌려|되돌려|해제|취소)/.test(t)) return 'pay';
     if (/(erp|이알피|이 알 피)/i.test(t) && /(등록|안내|순서|단계|방법|열어)/.test(t)) return 'erp';
     if (/(단가|요율|계약단가|기본료|기본요금|기본\s*[1-5]?\s*구간|[1-5]\s*구간\s*기본|km당|출동단가|적재단가|긴출단가|공제율|공제|상한)/.test(t) && /(바꿔|고쳐|수정|변경|설정|등록|올려|내려|해줘|해라)/.test(t)) return 'rate';
     if (/(사진|확인서|메모|종이|손글씨|표)/.test(t) && /(표로|읽어|읽어서|옮겨|그대로|변환|만들|정리|올려)/.test(t) && !/(단가|요금|견적서|계산서)\s*(로)?\s*(만들|변환)/.test(t)) return 'table';
@@ -744,7 +744,14 @@
 
     if (it === 'pay') {
       var mname = findMember(t);
-      var wantOn = /(완료|처리|선결재|선결제|입금|정산했)/.test(t) && !/미결제|해제|취소|돌려/.test(t);
+      var wantOff = /(돌려|되돌|해제|취소|미결제로|선결재\s*취소)/.test(t);
+      var wantOn = /(완료|처리|선결재|선결제|입금|정산했)/.test(t) && !wantOff && !/미결제\s*(건)?\s*(확인|요약)/.test(t);
+      if (mname && wantOff) {
+        var off = paySet(mname, false);
+        var so = paySummary(mname);
+        if (off.miss) return mname + '님은 이미 모두 미결제로 남아 있습니다. ' + payText(so);
+        return mname + '님 ' + off.changed + '건을 미결제로 되돌렸습니다. 장부·서버·미니앱에 같이 반영됩니다. ' + payText(so);
+      }
       if (mname && wantOn) {
         var res = paySet(mname, true);
         var s2 = paySummary(mname);

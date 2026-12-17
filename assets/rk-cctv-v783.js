@@ -329,14 +329,17 @@
       dy = ev.touches[0].clientY - y0;
       if (!lock) {
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-        if (Math.abs(dx) > Math.abs(dy) * 1.35) lock = 1; else { skip = 1; return; }
+        /* v787 — 대각선으로 밀어도 넘어가게 (1.35 → 1.05) · 세로 스크롤과 겹치면 18px 넘을 때만 포기 */
+        if (Math.abs(dx) > Math.abs(dy) * 1.05 && Math.abs(dx) > 6) lock = 1;
+        else if (Math.abs(dy) > 18) { skip = 1; return; }
       }
       try { ev.preventDefault(); } catch (e0) {}
     }, { passive: false });
     function end() {
       if (skip) { skip = 0; return; }
-      var moved = Math.abs(dx) > Math.abs(dy) * 1.35;
-      if (moved && (Math.abs(dx) > 48 || (Math.abs(dx) > 14 && Date.now() - t0 < 260))) {
+      /* v787 — 짧게 밀어도 넘어가게(48 → 34 · 빠르면 10) */
+      var moved = Math.abs(dx) > Math.abs(dy) * 1.02;
+      if (moved && (Math.abs(dx) > 34 || (Math.abs(dx) > 10 && Date.now() - t0 < 400))) {
         if (dx < 0) setPage(Math.min(3, S.page + 1)); else setPage(Math.max(1, S.page - 1));
       }
       dx = 0; dy = 0; lock = 0;
