@@ -186,6 +186,7 @@
     try { localStorage.setItem(PAGE_KEY, p2 ? '2' : '1'); } catch (e1) {}
     var pane = $('cctv-pane' + S.page);
     if (pane && p2) { try { pane.scrollTop = 0; } catch (e2) {} }
+    setTimeout(fitPage1, 120);
     /* 지도가 페이지를 넘어가도 크기를 다시 잰다(안 보이던 동안 0 이었을 수 있다) */
     setTimeout(function () {
       try { if (rkCmap && rkCmap.map) { rkCmap.map.invalidateSize(); rkCmapPaint(); } } catch (e3) {}
@@ -332,9 +333,45 @@
     paint();
     watchStuck();
     watchMapFull();
+    fitPage1();
+    setTimeout(fitPage1, 260);
+    setTimeout(fitPage1, 900);
     S.built = 1;
     return true;
   }
+
+
+  /* ── ⑧ 1페이지 지도 높이 «남는 만큼» — 위에 무엇이 붙어도 화면에 꼭 맞춘다 ───── */
+  function fitPage1() {
+    try {
+      var p1 = $('cctv-pane1'), map = $('cctv-map'), mb = $('cctv-mapbox');
+      if (!p1 || !map || !mb) return;
+      if (!p1.classList.contains('on')) return;
+      if (map.classList.contains('rkc-sized')) return;   /* 손으로 키운 크기는 존중 */
+      if (!p1.clientHeight) return;
+      var used = 0;
+      Array.prototype.forEach.call(p1.children, function (c) {
+        if (c === mb) return;
+        var cs = null;
+        try { cs = getComputedStyle(c); } catch (e0) { return; }
+        if (!cs || cs.display === 'none') return;
+        var r = c.getBoundingClientRect();
+        if (!r.height) return;
+        used += r.height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+      });
+      var extra = 18;   /* 사이 여백 + 지도 아래 칩 줄 숨통 */
+      var h = Math.floor(p1.clientHeight - used - extra);
+      if (h < 96) h = 96;
+      if (Math.abs((parseFloat(map.style.height) || 0) - h) > 2) {
+        map.style.height = h + 'px';
+        map.style.minHeight = '0px';
+        setTimeout(function () {
+          try { if (window.rkCmap && rkCmap.map) { rkCmap.map.invalidateSize(); } } catch (e1) {}
+        }, 60);
+      }
+    } catch (e) {}
+  }
+  try { window.rkCctvFitPage1 = fitPage1; } catch (eF) {}
 
   function boot() {
     watchSheet();
