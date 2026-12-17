@@ -465,6 +465,55 @@
     }
   }
 
+  /* ══ ⑪ CCTV 목록이 새로 오면 — 4분할·메인 1화면·지도 배지를 «즉시» 그 목록으로 ══
+     · 돌발 배너 [CCTV 보기]·지역 검색으로 다른 좌표의 목록이 오면, 예전에 고른
+       CCTV(sel)가 새 목록에 없을 때 화면이 검은 채로 멈춘다(사장님 15:35 캐처).
+     · 새 목록이 오면 ①메인 1화면 = 목록 1번 ②4분할 = 2~5번 ③지도 핀·«카메라 N곳»
+       배지를 바로 그 목록으로 맞춘다. */
+  var lastList = '';
+  function mapBadgeNow() {
+    var C = window.rkCctv || {};
+    var items = C.items || [], n = 0;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i] || {};
+      if (isFinite(Number(it.lat)) && isFinite(Number(it.lng))) n++;
+    }
+    var e = document.getElementById('cctv-cam-n');
+    if (e && items.length) e.textContent = String(n);
+    try { if (typeof window.rkCmapPaint === 'function') window.rkCmapPaint(); } catch (e2) {}
+  }
+  function cctvBindWatch() {
+    var C = window.rkCctv;
+    if (!C || !C.items) return;
+    var items = C.items;
+    var p = C.point || {};
+    var sig = items.length + '#' + (p.lat || '') + '/' + (p.lng || '') + '#'
+      + items.slice(0, 4).map(function (i) { return (i && i.name) || ''; }).join('|');
+    if (sig === lastList) return;
+    var first = !lastList;
+    lastList = sig;
+    if (!items.length) return;
+    mapBadgeNow();
+    var selOk = false;
+    if (C.sel) {
+      for (var i = 0; i < items.length; i++) { if (items[i] && items[i].name === C.sel.name) { selOk = true; break; } }
+    }
+    if (!selOk) {
+      try { if (typeof window.rkCctvPlay === 'function') window.rkCctvPlay(0); } catch (eP) {}
+      try { if (typeof window.rkCctvDuoAuto === 'function') window.rkCctvDuoAuto(); } catch (eD) {}
+    }
+    if (first) { setTimeout(mapBadgeNow, 900); return; }
+    setTimeout(function () {
+      mapBadgeNow();
+      try { if (window.rkRoomReset) window.rkRoomReset(); else if (window.rkRoomRefresh) window.rkRoomRefresh(); } catch (eR) {}
+    }, 500);
+    setTimeout(function () {
+      mapBadgeNow();
+      try { if (window.rkRoomReset) window.rkRoomReset(); } catch (eR2) {}
+    }, 1800);
+  }
+  setInterval(cctvBindWatch, 1200);
+
   function tick() {
     try {
       if ($('#cctv-player')) {

@@ -278,7 +278,12 @@
     var hit = nearestCctv((C && C.items) || [], lat, lng);
     var sheet = $('cctv-sheet');
     var opened = !!(sheet && !sheet.hidden);
-    if (!opened) {
+    /* v775 — 창이 이미 열려 있어도 돌발 지점이 «다른 곳»이면 그 좌표로 다시 불러온다
+       (예전에는 그냥 두어 목감 CCTV가 그대로 남았다 — 사장님 15:35 캐처) */
+    var cur = (window.rkCctv && window.rkCctv.point) || null;
+    var far = !cur || cur.lat == null || cur.lng == null || km(cur.lat, cur.lng, lat, lng) > 3;
+    var reloaded = (!opened || far);
+    if (reloaded) {
       try { if (typeof window.rkCctvOpen === 'function') window.rkCctvOpen({ lat: lat, lng: lng, label: String(it.road || it.title || '돌발 지점') }); } catch (e0) {}
     }
     if (hit && hit.km <= 6) {
@@ -290,7 +295,7 @@
             if (h2) playByCctv(h2.it.name);
           }, 5000);
         }
-      }, opened ? 350 : 5200);
+      }, reloaded ? 5200 : 350);
       toast('돌발 지점에서 가장 가까운 CCTV ' + String(hit.it.name).replace(/^\[[^\]]*\]\s*/, '') + ' (' + distTxt(hit.km) + ')를 메인 화면에 올립니다.');
     } else {
       setTimeout(function () {

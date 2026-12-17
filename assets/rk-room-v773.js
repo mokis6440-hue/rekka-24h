@@ -779,6 +779,14 @@
       };
     };
     window.rkRoomRefresh = function () { R.sig = ''; paintRoom(true); return true; };
+    /* v775 — 새 좌표의 CCTV 목록으로 갈아탈 때: 예전 목록(pool)·메인 시도 흔적을 지우고 다시 채운다 */
+    window.rkRoomReset = function () {
+      R.pool = null; R.mainTried = 0; R.sig = '';
+      if (!R.on) return true;
+      paintRoom(true);
+      try { if (typeof window.rkCctvPlay === 'function') window.rkCctvPlay(0); } catch (eR0) {}
+      return true;
+    };
   } catch (eX) {}
 
   function boot() {
