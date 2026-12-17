@@ -36,6 +36,8 @@
 
   /* ── ① 마이크 켜기 — 앱이 쓰는 길 그대로 부른다 ───────────────────────── */
   function micOn(force) {
+    /* v785 — 다시 연결하는 중에는 새 세션을 열지 않는다(상태가 '듣기'로 튀던 원인) */
+    try { if (window._rkLinking) return true; } catch (eLk) {}
     if (liveNow() && !force) return true;
     try {
       if (typeof window.rkVsMicTap === 'function') { window.rkVsMicTap(); return true; }

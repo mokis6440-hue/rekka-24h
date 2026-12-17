@@ -1,0 +1,106 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v785 (사장님 지시 2026-12-17 20:45 · 20:52 · #114577 · #114594)
+     ① 「레키 너무크고」 — 1:1 음성 대화방(#rk-vs) 위쪽 무대(.vs-scroll)가 세로를
+        너무 많이 차지해 아래 음량 바·자막 말풍선·대화창이 좁았다.
+        → 무대 높이를 화면 높이의 29% 안쪽(clamp 196~256px)으로 슬림하게 (약 25% 축소)
+        → 남은 자리는 오른쪽 대화창(.vs-talk)이 이어받아 말풍선이 넉넉해진다
+     ② 「크면 활동 모션폭이 좁아지잖아」 — 무대 안 레키를 76% 크기로 줄이고 아래쪽에
+        붙여(align-items:flex-end) 점프·구르기·발구르기 때 사방에 여백이 남게 한다.
+        (object-fit: contain 유지 — 그림이 찌그러지지 않는다)
+     ③ 자막이 「차종·톤수·파손부」처럼 끊겨 보이던 것 — 말풍선에 높이 제한·줄 수 제한을
+        두지 않는다(넘치면 대화창이 스크롤). 연결이 끊겨 답변이 중간에 멈추면
+        rk-vsfix-v785.js 가 받은 데까지 전부 보이고 끝에 「…」를 붙인다.
+     ④ 「다시 연결하고 있어요」 상태(data-st="link")일 때는 상태줄·대화창 머리줄이 같은 말을
+        하고, 듣기 파형·타이머는 멈춘다(두 줄이 서로 다른 말을 하지 않게).
+   이모지 금지 — 그림문자 없이 색·도형만.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 무대 슬림 — 세로 25% 축소, 남는 자리는 대화창으로 ─────────────────── */
+#rk-vs.vs-split .vs-scroll,
+#rk-vs[data-rk3mode="daily"].vs-split .vs-scroll,
+#rk-vs.rkh3-2d.vs-split .vs-scroll,
+#rk-vs.rkh3-clip.vs-split .vs-scroll {
+  flex: 0 0 auto !important;
+  height: clamp(196px, 29vh, 256px) !important;
+  max-height: clamp(196px, 29vh, 256px) !important;
+  min-height: 0 !important;
+}
+#rk-vs.vs-split .vs-mid { height: 100% !important; min-height: 0 !important; }
+
+#rk-vs.vs-split .vs-talk,
+#rk-vs[data-rk3mode="daily"].vs-split .vs-talk {
+  flex: 1 1 auto !important;
+  height: auto !important;
+  min-height: 250px !important;
+}
+#rk-vs.vs-split .vs-talk .vt-body { min-height: 0 !important; }
+
+/* 화면이 낮은 폰 · 가로 화면 — 무대를 더 줄여 대화창을 지킨다 */
+@media (max-height: 700px) {
+  #rk-vs.vs-split .vs-scroll { height: clamp(150px, 26vh, 200px) !important; max-height: clamp(150px, 26vh, 200px) !important; }
+  #rk-vs.vs-split .vs-talk { min-height: 210px !important; }
+}
+/* 글씨 입력칸(키보드)이 올라온 때 — 무대는 잠깐 접고 대화창을 넓게 */
+#rk-vs.rk-kb-on .vs-scroll,
+#rk-vs.rk-kb-on.vs-split .vs-scroll { height: clamp(110px, 17vh, 150px) !important; max-height: clamp(110px, 17vh, 150px) !important; }
+#rk-vs.rk-kb-on .vs-talk { min-height: 0 !important; }
+
+/* ── ② 레키는 무대 높이의 76% — 점프·구르기 때 사방 여백 ─────────────────── */
+#rk-vs.vs-split .vs-hero {
+  flex: 1 1 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+}
+#rk-vs .vs-hero-lekki {
+  display: block !important;
+  width: 76% !important;
+  height: 76% !important;
+  max-width: 76% !important;
+  max-height: 76% !important;
+  margin: 0 auto !important;
+  overflow: visible !important;
+}
+/* 발밑에 6px 여유 — 바퀴가 아래 음량 바에 닿지 않게 */
+#rk-vs .vs-hero { padding-bottom: 6px !important; }
+
+/* 레키 그림·영상은 무대 안에서 잘리지 않게(찌그러짐 없이 비율 유지) */
+#rk-vs .vs-hero-img,
+#rk-vs video.vs-hero-3d,
+#rk-vs video.vs-hero-3d.vs-dp {
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: 50% 100% !important;
+}
+
+/* ── ③ 자막 말풍선은 높이·줄 수 제한 없이 (넘치면 대화창이 스크롤) ───────── */
+#rk-vs .vt-bub,
+#rk-vs .vt-bub .vt-tx {
+  max-height: none !important;
+  overflow: visible !important;
+  display: block !important;
+  -webkit-line-clamp: none !important;
+  -webkit-box-orient: horizontal !important;
+  white-space: pre-wrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: anywhere !important;
+}
+#rk-vs .vt-body { overscroll-behavior: contain; }
+
+/* ── ④ 「다시 연결하고 있어요」 — 두 줄이 같은 말을 하게 ─────────────────── */
+#rk-vs[data-st="link"] .vs-status { color: #fcd34d; font-weight: 900; }
+#rk-vs[data-st="link"] .vt-head b { color: #fcd34d !important; }
+#rk-vs[data-st="link"] .vt-head .vt-dot {
+  background: #f59e0b !important;
+  box-shadow: 0 0 0 0 rgba(245, 158, 11, .55) !important;
+  animation: rkV785LinkPulse 1.15s ease-in-out infinite !important;
+}
+#rk-vs[data-st="link"] #vs-bars i,
+#rk-vs[data-st="link"] #vt-wave i { animation-play-state: paused !important; opacity: .45 !important; }
+@keyframes rkV785LinkPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(245, 158, 11, .55); }
+  70%  { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+}

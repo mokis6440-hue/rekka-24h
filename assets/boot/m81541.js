@@ -18,6 +18,9 @@
   }
   var STATUS = {
     idle: '대기 중이에요',
+    /* v785 — 연결이 끊겨 다시 붙이는 동안. 이 상태에서는 듣기 파형·타이머가 멈추고
+       대화창 머리줄도 같은 말을 한다(두 줄이 서로 다른 상태를 보이던 문제) */
+    link: '다시 연결하고 있어요 · 잠시만요',
     listen: '듣고 있어요 · 편하게 말씀하세요',
     hear: '듣는 중이에요',
     think: '알아듣고 있어요',
@@ -68,6 +71,9 @@
     return parts.slice(0, 6);
   }
   function paintAns(text) {
+    /* v785 — 화면 카드는 큰 글씨 불릿이라 6문장까지만 그리지만, 오른쪽 말풍선은
+       답변 전체를 보여 줘야 한다. 자르기 전 원문을 그대로 남겨 둔다 */
+    vs.ansFull = String(text == null ? '' : text).replace(/^\s*\[(?:ai|me|mic|wait|idle)\]\s*/i, '').trim();
     var ul = $('vs-ans');
     if (!ul) return;
     var arr = bullets(text);
@@ -102,13 +108,14 @@
     var el = $('vs-status');
     if (el) {
       el.textContent = opt.text || STATUS[st];
-      el.className = 'vs-status' + (st === 'answer' ? ' ans' : (st === 'error' ? ' err' : (st === 'idle' ? ' idle' : '')));
+      el.className = 'vs-status' + (st === 'answer' ? ' ans' : (st === 'error' ? ' err' : ((st === 'idle' || st === 'link') ? ' idle' : '')));
     }
     var tip = $('vs-tip');
     if (tip) {
       var live = false;
       try { live = (typeof rkRtActive !== 'undefined' && rkRtActive); } catch (e1) {}
-      tip.textContent = live ? '이퀼라이저를 누르면 마이크를 끕니다' : '이퀼라이저를 누르면 말하기 시작합니다';
+      tip.textContent = (st === 'link') ? '연결이 잠깐 끊겨 다시 맞추고 있어요'
+        : (live ? '이퀼라이저를 누르면 마이크를 끕니다' : '이퀼라이저를 누르면 말하기 시작합니다');
     }
   }
   function heard(text) {
@@ -310,7 +317,8 @@
       if (typeof rkRtStart === 'function') rkRtStart();
       else if (typeof rkModeStartVoice === 'function') rkModeStartVoice();
     } catch (e2) {}
-    if (!window._rkVsBooting) setState('listen');
+    /* v785 — 다시 연결(link) 중에는 듣기로 바꾸지 않는다(두 줄이 부딪히던 원인) */
+    if (!window._rkVsBooting) setState(window._rkLinking ? 'link' : 'listen');
     return false;
   }
   /* v573 — '생활 모드' · '견인 모드' 두 버튼 가운데 하나를 누를 때
@@ -402,6 +410,8 @@
   window.rkVsSuggest = suggest;
   window.rkVsHideActs = hideActs;
   window.rkVsPaintAns = paintAns;   /* v582 — 자막을 읽는 흐름대로 한 글자씩 그리는 층이 쓴다 */
+  /* v785 — 말풍선이 베껴 쓰는 '자르지 않은 답변 전체' */
+  window.rkVsAnsFull = function () { return vs.ansFull || ''; };
   window.rkVsSub = sub;
   window.rkVsHeard = heard;
   window.rkVsSpeak = speak;

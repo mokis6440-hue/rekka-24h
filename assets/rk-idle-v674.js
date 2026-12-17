@@ -22,6 +22,8 @@
   var MAX_REOPEN = 8;                       /* 한 번 연 방에서 되살리는 최대 횟수 */
   var NUDGE_GAP = [11, 22, 28, 40, 50, 60]; /* 조용한 뒤 첫 인사·그다음 간격(초) — 다 하면 그친다 */
   var SPEAK_GRACE_MS = 2200;                /* 레키가 말을 끝낸 뒤 이만큼은 기다린다 */
+  var LINK_TRY_MAX = 3;                     /* 다시 붙이기 최대 횟수 — 그 뒤에는 손님이 누르게 */
+  var LINK_WAIT_MS = [280, 1400, 3000];     /* 시도 사이 쉬는 시간(첫 시도는 곧바로) */
 
   function $(id) { try { return document.getElementById(id); } catch (e) { return null; } }
   function now() { return Date.now(); }
@@ -68,6 +70,10 @@
   var workNoteSent = 0;
   var micTries = 0;
   var deadN = 0;
+  var linkN = 0;          /* 지금 몇 번째 다시 붙이기인가 */
+  var linkAt = 0;         /* 다시 붙이기 시작한 시각 */
+  var linkT = 0;          /* 다시 붙이기 타이머 */
+  var linkGiveUp = 0;
   var lastMicTry = 0;
   var lastSpeakAt = 0;
   var lastAiAt = 0;        /* 레키가 마지막으로 말한(글 포함) 시각 — 답변을 읽는 중에 재촉하지 않게 */
@@ -76,6 +82,8 @@
   function resetCounters() {
     openedAt = now();
     reopens = 0; nudgeIx = 0; nextNudgeAt = 0; micTries = 0; lastMicTry = 0;
+    linkN = 0; linkAt = 0; linkGiveUp = 0;
+    try { clearTimeout(linkT); linkT = 0; window._rkLinking = 0; } catch (eRc0) {}
     lastHeardTx = '';
     personalNoteSent = 0; workNoteSent = 0; deadN = 0;
     lastAiAt = 0;
@@ -333,13 +341,45 @@
   }
 
   /* ── 마이크·연결 되살리기 ─────────────────────────────────────────────── */
+  function linking() {
+    try { var v = boxEl(); return !!(v && v.getAttribute('data-st') === 'link'); } catch (e) { return false; }
+  }
+  function dcLive() {
+    try { var dc = window.rkRtDc; return !!(dc && dc.readyState === 'open' && window.rkRtActive); } catch (e) { return false; }
+  }
+  /* 다시 붙였다 — 상태줄·타이머·파형이 모두 '듣기'로 함께 돌아온다 */
+  function linkDone(why) {
+    log('link-done(' + why + ') #' + linkN);
+    linkN = 0; linkAt = 0; linkGiveUp = 0; deadN = 0; micTries = 0;
+    try { clearTimeout(linkT); linkT = 0; } catch (e0) {}
+    try { window._rkLinking = 0; } catch (e1) {}
+    try { if (window.rkVsSet) window.rkVsSet('listen', { text: '듣고 있어요 · 편하게 말씀하세요' }); } catch (e2) {}
+  }
+  /* 끝내 못 붙였다 — 배너를 영원히 달고 있지 않고, 손님이 누를 수 있게 확실히 끝낸다 */
+  function linkFail(why) {
+    log('link-fail(' + why + ') #' + linkN);
+    linkN = 0; linkAt = 0; linkGiveUp = 1;
+    try { clearTimeout(linkT); linkT = 0; } catch (e0) {}
+    try { window._rkLinking = 0; } catch (e1) {}
+    try { if (window.rkRtStop) window.rkRtStop(true); } catch (e2) {}
+    try { if (window.rkVsSet) window.rkVsSet('error', { text: '연결이 끊겼어요 — 이퀼라이저를 눌러 다시 말해 주세요' }); } catch (e3) {}
+  }
   function reconnect(why) {
-    log('reconnect(' + why + ')');
+    if (linkN >= LINK_TRY_MAX) { linkFail('tries'); return false; }
+    linkN++;
+    if (!linkAt) linkAt = now();
+    log('reconnect(' + why + ') #' + linkN);
+    try { window._rkLinking = 1; } catch (eLk) {}
     try { if (typeof window.rkRtStop === 'function') window.rkRtStop(true); } catch (e0) {}
-    try { if (window.rkVsSet) window.rkVsSet('listen', { text: '다시 연결하고 있어요 · 잠시만요' }); } catch (e1) {}
-    setTimeout(function () {
+    /* 상태는 'link' — 상태줄·대화창 머리줄이 같은 말을 하고, 듣기 파형·타이머는 멈춘다 */
+    try { if (window.rkVsSet) window.rkVsSet('link', { text: '다시 연결하고 있어요 · 잠시만요' }); } catch (e1) {}
+    try { clearTimeout(linkT); } catch (eT0) {}
+    linkT = setTimeout(function () {
+      linkT = 0;
+      if (!wantOpen || !visible()) { window._rkLinking = 0; return; }
       try { if (typeof window.rkRtStart === 'function') window.rkRtStart(); } catch (e2) {}
-    }, 280);
+    }, LINK_WAIT_MS[Math.min(linkN - 1, LINK_WAIT_MS.length - 1)]);
+    return true;
   }
 
   /* ── 1초마다: 연결 감시 · 먼저 말 걸기 ────────────────────────────────── */
@@ -352,6 +392,13 @@
       var live = false;
       try { live = !!window.rkRtActive; } catch (e) {}
       var speaking = lekkISpeaking();
+
+      /* ⓪ 다시 붙이는 중 — 붙으면 곧바로 듣기로, 오래 걸리면 다음 시도 */
+      if (linking()) {
+        if (dcLive()) { linkDone('dc-open'); }
+        else if (now() - linkAt > 7000) { reconnect('link-timeout'); }
+        return;
+      }
       try { if (window._rkAiSpeakAt && window._rkAiSpeakAt > lastAiAt) lastAiAt = window._rkAiSpeakAt; } catch (eA) {}
 
       /* ① 연결이 조용히 죽었으면 같은 방에서 다시 붙인다 */
@@ -364,9 +411,9 @@
         } catch (e3) {}
         if (dead && !speaking) {
           deadN++;
-          if (deadN >= 2) { deadN = 0; reconnect('dc-dead'); }
-        } else { deadN = 0; }
-      } else if (!mutedMode() && !window._rkVoiceStandby) {
+          if (deadN >= 3) { deadN = 0; reconnect('dc-dead'); }
+        } else { deadN = 0; if (dcLive()) linkGiveUp = 0; }
+      } else if (!mutedMode() && !window._rkVoiceStandby && !linkGiveUp) {
         /* ② 세션이 끝난 채 방만 남았으면(무음으로 끊김) 몇 번 다시 켠다 */
         var idleSec = (now() - lastUserAt) / 1000;
         if (idleSec > 6 && micTries < 3 && !speaking && (now() - lastMicTry) > 12000) {
@@ -392,6 +439,7 @@
         return {
           wantOpen: wantOpen, open: visible(), reopens: reopens, nudgeIx: nudgeIx,
           personal: personalNoteSent, work: workNoteSent, live: !!window.rkRtActive,
+          link: linking(), linkN: linkN, giveUp: linkGiveUp,
           idleSec: Math.round((now() - lastUserAt) / 1000), log: (window.rkIdleLog || []).slice(-25)
         };
       },

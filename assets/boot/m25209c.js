@@ -685,7 +685,9 @@ function rkRtStart() {
   rkRtActive = true;
   window._rkQuickFired = 0;            /* v552 — 세션이 새로 열리면 "전화" 한 마디 즉시 실행도 다시 살린다 */
   try { window._rkRtTuned = 0; } catch (eTn2) {}
-  try { if (window.rkVsOpen) { rkVsOpen(); rkVsSet(window._rkVsBooting ? 'boot' : 'listen'); } } catch (eVs2) {}   /* v547 — 전체화면 음성 창 · v557 연결 전에는 대기 자막 */
+  /* v785 — 연결이 끊겨 '다시 연결'(link) 중이면 듣기로 바꾸지 않는다.
+     (곧바로 'listen' 으로 바꿔 버려 「다시 연결」과 「듣고 있어요」가 겹쳐 보였다) */
+  try { if (window.rkVsOpen) { rkVsOpen(); rkVsSet(window._rkVsBooting ? 'boot' : (window._rkLinking ? 'link' : 'listen')); } } catch (eVs2) {}   /* v547 — 전체화면 음성 창 · v557 연결 전에는 대기 자막 */
   /* v562 — 서버 전사와 별개로, 내 말이 바로 글로 찍히도록 브라우저 음성인식을 보조로 켠다 */
   try { clearTimeout(window._rkAsrT); } catch (eAst0) {}
   try { window._rkAsrT = setTimeout(function () { try { if (rkRtActive) rkVsAsrStart(); } catch (eAst) {} }, 1800); } catch (eAst1) {}
@@ -1082,6 +1084,8 @@ function rkRtStart() {
               }
               var at = String(m.transcript || m.text || curAiText || '').trim();
               curAiText = '';
+              /* v785 — 답변이 끝까지 왔다는 표시(끊긴 답변과 구분하기 위해) */
+              try { window._rkAiDoneAt = Date.now(); } catch (eDn0) {}
               if (at) {
                 try { rkRtAiSpokenPush(at); } catch (eSp0) {}
                 try { window._rkAiLastText = at; rkRtEchoLock(700); } catch (eLk9) {}   /* v538 — 말이 끝난 뒤 0.7초까지 잠금 */

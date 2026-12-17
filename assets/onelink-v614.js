@@ -1521,6 +1521,14 @@
         .replace(/^\s+|\s+$/g, '');
     }
     function ansText() {
+      /* v785 — 카드(#vs-ans)는 6문장까지만 그려지므로 그대로 베끼면 긴 답변 뒷부분이
+         말풍선에서 통째로 사라졌다. 자르지 않은 원문이 있으면 그것을 쓴다 */
+      try {
+        if (typeof window.rkVsAnsFull === 'function') {
+          var fullTx = cleanTx(window.rkVsAnsFull());
+          if (fullTx) return fullTx;
+        }
+      } catch (eFull) {}
       if (!ans) return '';
       /* 머리줄·대기 문구(li.ph, 타자 커서)는 답변이 아니다 */
       var lis = ans.querySelectorAll('li:not(.vs-ans-head):not(.ph)');
@@ -1688,7 +1696,11 @@
         for (var i = 0; i < w.children.length; i++) w.children[i].classList.toggle('on', on);
       }
       var t = $('vt-state');
-      if (t) t.textContent = st === 'answer' ? '레키가 말하는 중' : (st === 'hear' || st === 'listen') ? '듣고 있어요' : st === 'think' ? '알아듣고 있어요' : '통화 중';
+      /* v785 — 다시 연결하는 동안에는 상태줄과 같은 말을 한다(서로 부딪히던 것) */
+      if (t) t.textContent = st === 'link' ? '다시 연결하고 있어요'
+        : st === 'answer' ? '레키가 말하는 중'
+        : (st === 'hear' || st === 'listen') ? '듣고 있어요'
+        : st === 'think' ? '알아듣고 있어요' : '통화 중';
       var s1 = $('vt-s1'), s2 = $('vt-s2'), s3 = $('vt-s3');
       if (s1 && s2 && s3) {
         s1.classList.toggle('on', st === 'listen' || st === 'hear');
@@ -1700,8 +1712,15 @@
     paintState(); mirror();
     if (S.vsTimer) clearInterval(S.vsTimer);
     S.vsT0 = Date.now();
+    S.vsPause = 0; S.vsTick = Date.now();
     S.vsTimer = setInterval(function () {
-      var t = Math.floor((Date.now() - S.vsT0) / 1000);
+      /* v785 — 다시 연결하는 동안에는 통화 시간도 멈춘다.
+         (배너는 「다시 연결」인데 타이머만 0:27 로 계속 돌던 것) */
+      var nowMs = Date.now();
+      var gap = nowMs - (S.vsTick || nowMs);
+      S.vsTick = nowMs;
+      if (box.getAttribute('data-st') === 'link') { S.vsPause += gap; return; }
+      var t = Math.floor((nowMs - S.vsT0 - (S.vsPause || 0)) / 1000);
       var e = $('vt-time');
       if (e) e.textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
     }, 1000);
