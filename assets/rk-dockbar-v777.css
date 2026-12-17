@@ -1,0 +1,356 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v777 — 고정 카테고리 탭(1줄째) + 가로 스크롤 막대바(2줄째)
+   LIVE TV 모니터 바로 아래 — 탭 줄은 화면 위에 붙어 있고(sticky),
+   막대바는 손가락으로 쓸어 넘긴다. 톡 = 위 모니터로 · 두 번 톡 = 모니터 가득.
+   ══════════════════════════════════════════════════════════════════════════ */
+#rk-dock {
+  margin: 6px 0 8px;
+  --rkdb-ink: #0b2540;
+  --rkdb-ink2: #4b6b8a;
+  --rkdb-card: rgba(255, 255, 255, .74);
+  --rkdb-bd: rgba(255, 255, 255, .92);
+  --rkdb-pill: rgba(255, 255, 255, .92);
+  --rkdb-pillbd: #cfe8fb;
+  font-family: Pretendard, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  color: var(--rkdb-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+#rk-dock *, #rk-dock *::before, #rk-dock *::after { box-sizing: border-box; }
+
+/* ── 1줄째 : 고정 카테고리 탭 (+ 오른쪽 끝 통역 단추) ─────────────────── */
+#rk-dock .rkdb-tabbar {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 5px 5px 6px;
+  margin: 0 0 5px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .93);
+  border: 1px solid var(--rkdb-bd);
+  box-shadow: 0 8px 18px -12px rgba(8, 47, 73, .7), inset 0 1px 0 rgba(255, 255, 255, .9);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+}
+#rk-dock .rkdb-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+#rk-dock .rkdb-tr {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid #99f6e4;
+  border-radius: 999px;
+  background: linear-gradient(160deg, #ccfbf1 0%, #dbeafe 100%);
+  color: #0f766e;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: -.3px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 3px 8px -6px rgba(8, 47, 73, .8), inset 0 1px 0 rgba(255, 255, 255, .9);
+  touch-action: manipulation;
+}
+#rk-dock .rkdb-tr svg { width: 13px; height: 13px; }
+#rk-dock .rkdb-tr:active { transform: scale(.96); }
+#rk-dock .rkdb-tabs::-webkit-scrollbar { display: none; }
+#rk-dock .rkdb-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--rkdb-pillbd);
+  border-radius: 999px;
+  background: var(--rkdb-pill);
+  color: var(--rkdb-ink2);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: -.35px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 2px 6px -4px rgba(8, 47, 73, .55);
+  transition: background .16s ease, color .16s ease, transform .12s ease;
+}
+#rk-dock .rkdb-tab i {
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #0369a1;
+  background: #e0f2fe;
+  border-radius: 999px;
+  padding: 1px 5px;
+  line-height: 1.25;
+}
+#rk-dock .rkdb-tab.on {
+  background: linear-gradient(160deg, #38bdf8 0%, #2563eb 100%);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 6px 14px -6px rgba(37, 99, 235, .95), inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+#rk-dock .rkdb-tab.on i { background: rgba(255, 255, 255, .26); color: #fff; }
+#rk-dock .rkdb-tab:active { transform: scale(.96); }
+
+/* ── 2줄째 : 가로 스크롤 막대바 ───────────────────────────────────────── */
+#rk-dock .rkdb-barwrap {
+  position: relative;
+  border-radius: 16px;
+  background: var(--rkdb-card);
+  border: 1px solid var(--rkdb-bd);
+  box-shadow: 0 8px 20px -14px rgba(8, 47, 73, .8), inset 0 1px 0 rgba(255, 255, 255, .85);
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  overflow: hidden;
+}
+#rk-dock .rkdb-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 8px 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+}
+#rk-dock .rkdb-bar::-webkit-scrollbar { display: none; }
+#rk-dock .rkdb-item {
+  flex: 0 0 auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 10px 0 6px;
+  border: 1px solid var(--rkdb-pillbd);
+  border-radius: 12px;
+  background: var(--rkdb-pill);
+  color: var(--rkdb-ink);
+  font: inherit;
+  cursor: pointer;
+  scroll-snap-align: start;
+  box-shadow: 0 3px 8px -6px rgba(8, 47, 73, .8), inset 0 1px 0 rgba(255, 255, 255, .9);
+  transition: transform .12s ease, box-shadow .16s ease, border-color .16s ease;
+}
+#rk-dock .rkdb-ic {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(158deg, var(--g1, #38bdf8) 0%, var(--g2, #2563eb) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 4px rgba(0, 0, 0, .16);
+}
+#rk-dock .rkdb-ic svg { width: 15px; height: 15px; color: #fff; }
+#rk-dock .rkdb-item b {
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: -.4px;
+  white-space: nowrap;
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#rk-dock .rkdb-lk { display: none; position: absolute; right: 3px; top: 3px; width: 9px; height: 9px; color: #64748b; }
+#rk-dock .rkdb-lk svg { width: 9px; height: 9px; }
+#rk-dock .rkdb-item.locked .rkdb-lk { display: block; }
+#rk-dock .rkdb-item:active { transform: scale(.96); }
+#rk-dock .rkdb-item.on {
+  border-color: transparent;
+  background: linear-gradient(160deg, #e0f2fe 0%, #dbeafe 100%);
+  box-shadow: 0 0 0 2px #2563eb inset, 0 6px 14px -8px rgba(37, 99, 235, .9);
+}
+#rk-dock .rkdb-item.on b { color: #0c4a6e; }
+
+/* 좌우 끝 흐림 — 더 넘길 것이 있다는 표시 */
+#rk-dock .rkdb-fade { position: absolute; top: 0; bottom: 0; width: 22px; pointer-events: none; opacity: 1; transition: opacity .18s ease; }
+#rk-dock .rkdb-fade.l { left: 0; background: linear-gradient(90deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0)); }
+#rk-dock .rkdb-fade.r { right: 0; background: linear-gradient(270deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0)); }
+#rk-dock.rkdb-at-l .rkdb-fade.l, #rk-dock.rkdb-at-r .rkdb-fade.r { opacity: 0; }
+
+/* ── 한 세트(만능 카메라 → 표준요금계산서 → 구난 동의서 → 세금계산서) ───────── */
+#rk-dock .rkdb-setgroup {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px 3px 4px;
+  margin: 0 1px;
+  border-radius: 14px;
+  border: 1px dashed rgba(37, 99, 235, .55);
+  background: linear-gradient(160deg, rgba(224, 242, 254, .85), rgba(219, 234, 254, .72));
+  scroll-snap-align: start;
+}
+#rk-dock .rkdb-settag {
+  position: absolute;
+  left: 6px;
+  top: -7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 13px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: linear-gradient(160deg, #38bdf8, #2563eb);
+  color: #fff;
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: -.2px;
+  box-shadow: 0 2px 6px -3px rgba(37, 99, 235, .9);
+}
+#rk-dock .rkdb-settag svg { width: 8px; height: 8px; }
+#rk-dock .rkdb-item.in-set { height: 33px; padding: 0 8px 0 5px; border-color: rgba(37, 99, 235, .32); }
+#rk-dock .rkdb-item.in-set b { font-size: 11px; }
+#rk-dock .rkdb-item.in-set .rkdb-ic { width: 22px; height: 22px; border-radius: 7px; }
+#rk-dock .rkdb-item.in-set .rkdb-ic svg { width: 14px; height: 14px; }
+#rkla.rkla-on-dark #rk-dock .rkdb-setgroup { border-color: rgba(125, 211, 252, .5); background: linear-gradient(160deg, rgba(12, 44, 74, .9), rgba(16, 40, 70, .8)); }
+
+/* 모니터 안 — 세트 단추 4개(지금 화면 강조) */
+#rkla-live .rkdb-paneset {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 6px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px;
+  border-radius: 999px;
+  background: rgba(6, 20, 38, .76);
+  border: 1px solid rgba(125, 211, 252, .34);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#rkla-live .rkdb-paneset::-webkit-scrollbar { display: none; }
+#rkla-live .rkdb-paneset b {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 5px 0 3px;
+  font-size: 8.5px;
+  font-weight: 900;
+  color: #7dd3fc;
+  letter-spacing: -.2px;
+}
+#rkla-live .rkdb-paneset b svg { width: 9px; height: 9px; }
+#rkla-live .rkdb-paneset button {
+  flex: 0 0 auto;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 211, 252, .3);
+  background: rgba(12, 33, 56, .8);
+  color: #cbe9ff;
+  font: inherit;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: -.3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#rkla-live .rkdb-paneset button.on {
+  background: linear-gradient(160deg, #38bdf8, #2563eb);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+#rkla-live .rkdb-paneset button:active { transform: scale(.96); }
+#rkla-live .rkdb-paneset .rkdb-pset-tr {
+  display: inline-flex; align-items: center; gap: 3px;
+  border-color: rgba(94, 234, 212, .5); background: rgba(13, 60, 56, .85); color: #99f6e4;
+}
+#rkla-live .rkdb-paneset .rkdb-pset-tr svg { width: 10px; height: 10px; }
+
+
+/* ── 글쓰기(목소리가 안 될 때) — 탭 줄 오른쪽 «연필» + 찾기 줄 ─────────── */
+#rk-dock .rkdb-pen {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px;
+  border: 1px solid #bfdbfe; border-radius: 10px;
+  background: linear-gradient(160deg, #eff6ff 0%, #dbeafe 100%);
+  color: #1d4ed8; font: inherit; cursor: pointer;
+  box-shadow: 0 3px 8px -6px rgba(8, 47, 73, .8), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+#rk-dock .rkdb-pen svg { width: 15px; height: 15px; }
+#rk-dock .rkdb-pen:active { transform: scale(.96); }
+#rk-dock .rkdb-pen.on { background: linear-gradient(160deg, #38bdf8, #2563eb); color: #fff; border-color: transparent; }
+#rk-dock .rkdb-find {
+  display: flex; align-items: center; gap: 5px;
+  margin: 0 0 5px; padding: 5px 6px;
+  border-radius: 13px; border: 1px solid #bfdbfe;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 8px 18px -14px rgba(8, 47, 73, .8), inset 0 1px 0 rgba(255, 255, 255, .9);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+#rk-dock .rkdb-find[hidden] { display: none !important; }
+#rk-dock .rkdb-find-ic { flex: 0 0 auto; width: 16px; height: 16px; color: #2563eb; }
+#rk-dock .rkdb-find-ic svg { width: 15px; height: 15px; }
+#rk-dock .rkdb-find input {
+  flex: 1 1 auto; min-width: 0; height: 30px;
+  border: 0; outline: none; background: transparent;
+  color: var(--rkdb-ink); font: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -.3px;
+}
+#rk-dock .rkdb-find input::placeholder { color: #7c93ab; font-weight: 700; }
+#rk-dock .rkdb-find-go,
+#rk-dock .rkdb-find-x {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  height: 28px; border-radius: 9px; font: inherit; font-size: 11px; font-weight: 900; letter-spacing: -.3px; cursor: pointer;
+}
+#rk-dock .rkdb-find-go { padding: 0 9px; border: 0; background: linear-gradient(160deg, #38bdf8, #2563eb); color: #fff; box-shadow: 0 4px 10px -6px rgba(37, 99, 235, .95); }
+#rk-dock .rkdb-find-x { width: 28px; border: 1px solid #cfe8fb; background: #fff; color: #0b3a5c; }
+#rk-dock .rkdb-find-x svg { width: 12px; height: 12px; }
+#rkla.rkla-on-dark #rk-dock .rkdb-pen { background: linear-gradient(160deg, #12294a, #0f2540); border-color: rgba(125, 211, 252, .34); color: #93c5fd; }
+#rkla.rkla-on-dark #rk-dock .rkdb-find { background: rgba(10, 24, 42, .96); border-color: rgba(125, 211, 252, .3); }
+#rkla.rkla-on-dark #rk-dock .rkdb-find-x { background: rgba(16, 33, 55, .95); border-color: rgba(125, 211, 252, .3); color: #cbe9ff; }
+
+/* ── 야간(다크 션팅 · 내 사진) ─────────────────────────────────────────── */
+#rkla.rkla-on-dark #rk-dock { --rkdb-ink: #eaf4ff; --rkdb-ink2: #c7ddf5; --rkdb-card: rgba(12, 27, 46, .72); --rkdb-bd: rgba(125, 211, 252, .26); --rkdb-pill: rgba(16, 33, 55, .92); --rkdb-pillbd: rgba(125, 211, 252, .3); }
+#rkla.rkla-on-dark #rk-dock .rkdb-tabs { background: rgba(10, 24, 42, .93); }
+#rkla.rkla-on-dark #rk-dock .rkdb-tab { color: #cbe9ff; }
+#rkla.rkla-on-dark #rk-dock .rkdb-tab i { background: rgba(56, 189, 248, .22); color: #bae6fd; }
+#rkla.rkla-on-dark #rk-dock .rkdb-tab.on, #rkla.rkla-on-dark #rk-dock .rkdb-tab.on i { color: #fff; }
+#rkla.rkla-on-dark #rk-dock .rkdb-fade.l { background: linear-gradient(90deg, rgba(10, 24, 42, .95), rgba(10, 24, 42, 0)); }
+#rkla.rkla-on-dark #rk-dock .rkdb-fade.r { background: linear-gradient(270deg, rgba(10, 24, 42, .95), rgba(10, 24, 42, 0)); }
+#rkla.rkla-on-dark #rk-dock .rkdb-item { color: #eaf4ff; }
+#rkla.rkla-on-dark #rk-dock .rkdb-item.on { background: linear-gradient(160deg, #0b3b60 0%, #123a6b 100%); }
+#rkla.rkla-on-dark #rk-dock .rkdb-item.on b { color: #eaf4ff; }
+#rkla.rkla-on-dark #rk-dock .rkdb-lk { color: #93c5fd; }
+#rkla.rkla-on-dark #rk-dock .rkdb-tr { background: linear-gradient(160deg, #0f3b39 0%, #12304f 100%); border-color: rgba(94, 234, 212, .4); color: #99f6e4; }
+
+/* ── PC·와이드 ────────────────────────────────────────────────────────── */
+@media (min-width: 760px) {
+  #rk-dock .rkdb-tab { height: 32px; font-size: 11.5px; }
+  #rk-dock .rkdb-tr { height: 32px; }
+  #rk-dock .rkdb-item { height: 38px; }
+}
+
+/* ── 손가락으로 끄는 동안에는 탭이 눌리지 않게(쓸어 넘기기 우선) ───────── */
+#rk-dock .rkdb-bar, #rk-dock .rkdb-tabs { cursor: grab; }
+#rk-dock .rkdb-bar:active, #rk-dock .rkdb-tabs:active { cursor: grabbing; }
