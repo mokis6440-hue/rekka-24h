@@ -56,6 +56,11 @@ def main():
         pg.evaluate("""() => { const a = document.getElementById('rkp-later'); if (a) a.click();
             const y = document.getElementById('rk-inc-banner'); if (y) y.style.display = 'none'; }""")
         pg.wait_for_timeout(800)
+        try:
+            pg.wait_for_selector("#rk-dock .rkdb-tab", timeout=25000, state="attached")
+        except Exception as e:
+            print("  ..dock 대기 실패:", str(e)[:60], flush=True)
+        pg.wait_for_timeout(400)
         if LIVE:
             pg.evaluate("() => { try { localStorage.removeItem('rk-dock-use-v777'); } catch (e) {} }")
 
@@ -195,7 +200,8 @@ def main():
             const vs = document.getElementById('rk-vs'); if (vs) vs.hidden = true;
             const g = document.getElementById('rkla'); if (g) g.hidden = false; }""")
         pg.wait_for_timeout(700)
-        jsclick("#rk-dock [data-rkdb-cat='doc']")
+        pg.evaluate("() => { try { window.rkDock.open('doc'); } catch (e) {} }")
+        pg.wait_for_timeout(600)
         sp = spot("km")
         tap(sp["x"], sp["y"])
         pg.wait_for_timeout(2000)

@@ -668,21 +668,9 @@
       }, 30);
     }
     showMonitor();
-    clearTimeout(S.t);
-    (function sched(ms) {
-      S.t = setTimeout(function () {
-        if (!node()) return;
-        if (Date.now() - S.lastTap.at < 900) { sched(700); return; }
-        paintTabs({ keep: 1 }); paintBar(); paintPicked();
-        try {
-          var bar = $('#rk-dock-bar'), b = bar && bar.querySelector('[data-rkdb-app="' + S.picked + '"]');
-          if (b) {
-            var br = b.getBoundingClientRect(), ar = bar.getBoundingClientRect();
-            if (br.left < ar.left + 2 || br.right > ar.right - 2) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-          }
-        } catch (eE) {}
-      }, ms);
-    })(2600);
+    /* 순서(자주 누른 순)는 «탭을 바꾸거나 대문을 다시 열 때» 다시 그린다 —
+       누르는 도중에 칸이 손가락 밑에서 움직이지 않게 여기서는 재정렬하지 않는다 */
+    S.pendingSort = 1;
   }
 
   function showSetInBar() {
