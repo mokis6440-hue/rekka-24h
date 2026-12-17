@@ -230,6 +230,7 @@
   /* ── 4. DOM 뼈대 ────────────────────────────────────────────────────── */
   var R_HOME, R_DRAWER, R_FOLDER, R_PANEL, R_SS, R_FAB, R_CTX, R_TOAST;
   var built = false;
+  var fpLpAt = 0;              /* v775 — 폴더 안 아이콘을 길게 눌러 전체화면으로 연 직후의 톡을 삼키기 위한 시각 */
 
   function build() {
     if (built) return;
@@ -312,6 +313,32 @@
     ['pointerup', 'pointercancel', 'pointerleave', 'scroll'].forEach(function (nm) {
       R_HOME.addEventListener(nm, function () { if (lpT) { clearTimeout(lpT); lpT = 0; } }, { passive: true });
     });
+
+    /* v775(사장님 지시) — 폴더 안 아이콘을 길게 누르면(0.46초) 3단계 거치지 않고 바로 전체화면.
+       편집 중에는 아이콘 고르는 중이라 걸지 않는다. */
+    var fpT = 0, fpEl = null, fpX = 0, fpY = 0;
+    R_FOLDER.addEventListener('pointerdown', function (ev) {
+      var t = ev.target; if (!t || !t.closest) return;
+      var item = t.closest('.rkla-fitem[data-fapp]');
+      if (!item || !S_UI.fp || S_UI.fp.edit) return;
+      fpEl = item; fpX = ev.clientX || 0; fpY = ev.clientY || 0;
+      clearTimeout(fpT);
+      fpT = setTimeout(function () {
+        var id = fpEl && fpEl.getAttribute('data-fapp');
+        fpT = 0; fpEl = null;
+        if (!id) return;
+        if (S_UI.fp) S_UI.fp.tap = null;
+        fpLpAt = Date.now();
+        launchFull(id);
+      }, 460);
+    }, { passive: true });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (nm) {
+      R_FOLDER.addEventListener(nm, function () { if (fpT) { clearTimeout(fpT); fpT = 0; } }, { passive: true });
+    });
+    R_FOLDER.addEventListener('pointermove', function (ev) {
+      if (!fpT) return;
+      if (Math.abs((ev.clientX || 0) - fpX) + Math.abs((ev.clientY || 0) - fpY) > 12) { clearTimeout(fpT); fpT = 0; }
+    }, { passive: true });
 
     /* 팬(부채꼴) 손가락 좌우 스와이프 */
     var fanTouch = null;
@@ -943,7 +970,9 @@
         + '<button type="button" data-act="fp-rename">이름 바꾸기</button>'
         + '<button type="button" data-act="fp-mv-l">' + sLeft() + ' 폴더 앞으로</button>'
         + '<button type="button" data-act="fp-mv-r">폴더 뒤로 ' + sRight() + '</button>'
-      + '</div>';
+      + '</div>'
+      /* v775(사장님 지시) — 폴더 안 톡 깊이 안내: 톡 = 모니터 · 길게(두 번 톡) = 바로 전체화면 */
+      + (fp.edit ? '' : '<div class="rkla-fp-tip">톡 = 위 모니터에서 실행 · <b>길게 누르기(또는 두 번 톡) = 바로 전체화면</b></div>');
 
     if (fp.rename) {
       h += '<div class="rkla-frename"><input type="text" id="rkla-fp-input" maxlength="24" value="' + esc(f.name) + '" aria-label="폴더 이름"><button type="button" data-act="fp-rename-ok">저장</button><button type="button" class="x" data-act="fp-rename-x">취소</button></div>';
@@ -1056,8 +1085,15 @@
     if (fitem) {
       ev.preventDefault();
       var aid = fitem.getAttribute('data-fapp');
+      /* v775 — 방금 길게 눌러 전체화면으로 열었으면 따라오는 톡은 삼킨다 */
+      if (fpLpAt && Date.now() - fpLpAt < 800) { fpLpAt = 0; return; }
       if (fp.edit) { fp.sel = (fp.sel === aid) ? null : aid; fp.move = false; renderFolder(); }
-      else { runApp(aid, 'folder'); }
+      else {
+        /* v775 — 두 번 톡(330ms 안에 같은 아이콘) = 3단계 건너뛰고 바로 전체화면 */
+        var tapNow = Date.now(), prevTap = fp.tap;
+        if (prevTap && prevTap.id === aid && tapNow - prevTap.t < 330) { fp.tap = null; launchFull(aid); }
+        else { fp.tap = { id: aid, t: tapNow }; runApp(aid, 'folder'); }
+      }
       return;
     }
   }
@@ -1265,6 +1301,24 @@
   function liveMounted() {
     try { return !!(window.rklaLive && window.rklaLive.state && window.rklaLive.state().mounted); } catch (e) { return false; }
   }
+  /* v775(사장님 지시) — 폴더 안 아이콘을 길게 누르기 · 두 번 톡 = 3단계 거치지 않고 바로 전체화면
+     (아이콘 톡 → 모니터 칸 → 칸 톡 → [⛶] 세 번을 건너뛰고 한 번에)
+     · 모니터에 담기는 앱(티비·내 위치·유튜브·숏폼)은 위 모니터에 올리고 곹 전체화면
+     · 모니터에 담기지 않는 앱은 저 창으로 바로 열린다(그 화면이 곧 실행 화면) */
+  function launchFull(id) {
+    var it = APP[id]; if (!it) return false;
+    if (it.lock && !adminOk()) return runApp(id, 'folder');
+    if (!liveMounted()) return runApp(id, 'folder');
+    var host = LIVE_PANE[id];
+    if (!host) return runApp(id, 'folder');
+    closeAllLauncherOverlays();
+    var ok = false;
+    try { ok = !!window.rklaLive.solo(host); } catch (e) { ok = false; }
+    if (!ok) return runApp(id, 'folder');
+    toast(it.label + ' — 바로 전체화면으로 열었습니다');
+    return true;
+  }
+  window.rklaLaunchFull = launchFull;
   function openApp(it) {
     closeAllLauncherOverlays();
     if (it.detail != null) {

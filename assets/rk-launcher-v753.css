@@ -324,8 +324,31 @@
 .rkla-fp-name b { font-size: 21px; font-weight: 900; letter-spacing: -1px; }
 .rkla-fp-name i { font-style: normal; font-size: 11px; font-weight: 800; color: #64748b; }
 .rkla-fp-tools { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 0 10px; }
+/* v775 — 폴더 안 톡 깊이 안내(톡 = 모니터 · 길게/두 번 톡 = 바로 전체화면) */
+.rkla-fp-tip {
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  margin: -3px 0 9px; padding: 6px 9px; border-radius: 10px;
+  border: 1px dashed #bae6fd; background: rgba(240, 249, 255, .82);
+  font-size: 10px; font-weight: 800; letter-spacing: -.25px; line-height: 1.35; color: #0369a1;
+}
+.rkla-fp-tip b { font-weight: 900; color: #0c4a6e; }
+#rkla-folder.deep .rkla-fp-tip { background: rgba(12, 30, 52, .62); border-color: rgba(125, 211, 252, .34); color: #bae6fd; }
+#rkla-folder.deep .rkla-fp-tip b { color: #e0f2fe; }
 .rkla-fp-tools button { height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid #dbeafe; background: rgba(255, 255, 255, .8); color: #0c4a6e; font: inherit; font-size: 10.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 .rkla-fp-tools button.on { background: linear-gradient(160deg, #38bdf8, #2563eb); color: #fff; border-color: transparent; }
+/* v775 — 단추 안 그림문자 크기: 예전에는 크기 지정이 없어 [폴더 앞으로]·[폴더 뒤로] 화살표가
+   300×150 으로 부풀어 옆 글자를 덮었습니다(스크린샷 확인). 그림문자만 12~14px 로 못 박아 둡니다. */
+#rkla .rkla-editbar button svg,
+#rkla-folder .rkla-fp-tools button svg,
+#rkla-folder .rkla-fact button svg,
+#rkla-folder .rkla-fmove button svg,
+#rkla-folder .rkla-fadd i svg,
+#rkla-folder .rkla-rm svg,
+#rkla-panel .rkla-pbtns button svg,
+#rkla-ctx .rkla-ctx-row button svg { width: 12px; height: 12px; flex: 0 0 auto; }
+#rkla .rkla-editbar button svg, #rkla-panel .rkla-pbtns button svg { width: 13px; height: 13px; }
+#rkla-folder .rkla-fp-x svg { width: 14px; height: 14px; }
+#rkla-folder .rkla-rm svg { width: 11px; height: 11px; }
 .rkla-fgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 6px; padding: 6px 2px 4px; }
 .rkla-fitem { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; border: 0; background: transparent; padding: 4px 0; font: inherit; color: inherit; cursor: pointer; border-radius: 16px; }
 .rkla-fitem b { font-size: 11px; font-weight: 800; letter-spacing: -.3px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -11,8 +11,8 @@
   if (window.__rkUpd711) return;
   window.__rkUpd711 = 1;
 
-  var VER = 'v775';
-  var MSG = '새로워졌어요: 영상은 기본이 꽉 차게 — 고무줄·세로 막대로 더 크게 · 지도 탭은 지도 안으로 · 소리는 TV, 크기는 일반 화면';
+  var VER = 'v776';
+  var MSG = '새로워졌어요: 손끝 한 번·두 번 — 폴더 안 아이콘을 길게(두 번 톡) 누르면 바로 전체화면 · 모니터는 한 번 톡에 조작 단추, 두 번 톡에 전체화면';
   var KEY = 'rk_seen_ver_v1';
   var SHOW_MS = 6500;
   var SVG_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'

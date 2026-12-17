@@ -13,7 +13,9 @@
    · 자리   : 「유리 폴더」 첫 화면 맨 위, 옛 '포트폴리오 무대' 자리(그 아래 내 바탕 폴더·편집·앱 검색은 그대로)
    · 화면   : 모니터 안에 최근 고른 화면 2개까지(FIFO). 세 번째를 고르면 가장 먼저 고른 화면이 빠진다.
               예) TV → 내 위치 = [TV | 내 위치] → 유튜브 = [내 위치 | 유튜브]
-   · 터치   : 2분할에서 한 칸을 톡 누르면 그 화면이 모니터에 가득(단독 확대), 다시 누르면 2분할 복귀
+   · 터치   : v775(사장님 지시) — ① 한 번 톡 = 그 칸의 조작 단추 보이기(실수로 스크롤하다 갑자기 커지던 것 방지)
+              ② 두 번 톡(더블탭) = 그 화면 가득 + 모니터 전체화면까지 바로 · 손잡이 끌기 = 바로 크게
+              (한 번 톡에 가득 차던 옛 동작은 칸의 [⛶] 단추와 조작 줄의 [가득] 단추가 맡는다)
    · 손잡이 : 모니터 아래 손잡이를 손가락으로 아래로 끌면 화면 아래까지 커지고, 살짝 톡 누르면 기본 크기로 복귀
    · 채널   : TV · 내 위치 · YTN · 연합뉴스TV · KBS 뉴스 · 무료영화 · 홍보영상 · 광고영상 · 유튜브 · 라디오
    · 소리/확대/리모컨 — 모니터 오른쪽 위 단추
@@ -55,7 +57,8 @@
     refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.4 6.4"/><path d="M20 5.4V11h-5.6"/></svg>',
     shh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4a6.4 6.4 0 0 0-3.2 11.9V19h6.4v-3.7A6.4 6.4 0 0 0 12 3.4z"/><path d="M9.6 19v2.2h4.8V19"/><path d="M12 7.2v4.4"/></svg>',
     board: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.6" width="18" height="14.8" rx="2.4"/><path d="M7.6 4.6v14.8M16.4 4.6v14.8M3 12h18"/></svg>',
-    grip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9h12M6 15h12"/></svg>'
+    grip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9h12M6 15h12"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
   };
 
   /* 생방송 채널 — TV 판(rkTV611)과 같은 규칙: 지금 살아 있는 영상 ID 를 걸고, 열 때 조용히 새 ID 로 바꾼다 */
@@ -119,7 +122,9 @@
     zoom: false,          /* 모니터 자체 전체화면 */
     h: DEF_H, expanded: false, fan: 0, auto: 0,
     mounted: 0, host: null, el: {}, drag: null, now: { lat: null, lng: null, addr: '', road: '', at: 0, busy: 0 },
-    liveTry: {}, tapAt: 0, shortsIx: 0, side: null
+    liveTry: {}, tapAt: 0, shortsIx: 0, side: null,
+    ctrl: '',             /* v775 — 조작 단추를 띄운 칸 이름('' 이면 감춤) */
+    tapPane: null          /* v775 — 두 번 톡(더블탭) 판별용 {k, t} */
   };
 
   /* 아래 판(레키 TV) 오른쪽 4버튼 — 손으로 끌어다 놓으면 그 자리가 바뀐다 */
@@ -171,10 +176,13 @@
     if (isFinite(v) && v >= minH() - 40 && v <= MAX_CAP + 40) { S.h = v; S.auto = 0; S.expanded = v > (defH() + 60); }
     else { S.h = defH(); S.auto = S.fan ? 1 : 0; S.expanded = false; }   /* v772 — 레키 TV 카드 모니터는 폭에 맞춰 16:9(CSS) */
   }
-  function applyH(px, anim) {
+  function applyH(px, anim, own) {
     var st = $('#rkla-live-stage'); if (!st) return;
     var auto = !!(S.fan && S.auto);
     st.classList.toggle('is-drag', !anim);
+    /* v776 — v775 의 오른쪽 «크기» 막대(.rkla-sizebar · --rkla-rkc-h !important)와 손잡이가 서로를 덮지 않게,
+       손으로 직접 크기를 바꿀 때(own)는 그 고정을 풀고 우리 값으로 맞춘다 */
+    if (own && !auto) { try { st.classList.remove('rkc-sized'); st.style.removeProperty('--rkla-rkc-h'); } catch (eCo) {} }
     st.style.height = auto ? '' : (Math.round(px) + 'px');
     var card = $('#rkla-live');
     if (card) {
@@ -187,7 +195,7 @@
   function setH(px, save) {
     px = Math.max(minH(), Math.min(maxH(), px));
     S.h = px; S.auto = 0; S.expanded = px > (defH() + 60);
-    applyH(px, true);
+    applyH(px, true, true);
     if (save !== false) ls(hkey(), String(Math.round(px)));
   }
   function snapHome() {
@@ -220,7 +228,7 @@
       else if (h < minH()) h = minH() - (minH() - h) * 0.32;
       d.h = h;
       S.auto = 0;                  /* v772c — 끌고 있는 동안은 손끝을 그대로 따라온다(16:9 고정 풀기) */
-      applyH(h, false);
+      applyH(h, false, true);
     }
     function up(ev) {
       var d = S.drag; if (!d) return;
@@ -251,6 +259,7 @@
   /* ── 2. 칸(화면) — 최근 2개만, 먼저 고른 것이 자동으로 빠진다 ──────────── */
   function pick(k) {
     if (!k) return;
+    S.ctrl = ''; S.tapPane = null;
     if (k === 'now') { S.order = push('now'); refreshNow(false); }
     else if (k === 'yt') { S.order = push('yt'); }
     else if (k === 'tv') { S.order = push('tv'); setChannel('promo'); }
@@ -370,6 +379,14 @@
           + '</div>'
         + '</div>'
         + '<button type="button" class="rkla-live-zoomx" data-rkl="zoom" aria-label="가득 보기 닫기">' + SVG.small + '</button>'
+        /* v775(사장님 지시) — 모니터 칸을 한 번 톡 하면 이 조작 줄이 뜬다. 두 번 톡 = 전체화면, [가득] = 모니터 안 가득 */
+        + '<div class="rkla-live-ctrl" id="rkla-live-ctrl" role="group" aria-label="화면 조작" hidden>'
+          + '<span class="c-ttl" id="rkla-live-ctrl-ttl">화면<i>두 번 톡 = 전체화면</i></span>'
+          + '<button type="button" data-rkl="ctrl-fill" aria-label="이 화면을 모니터에 가득 채우기"><span>가득</span></button>'
+          + '<button type="button" class="hot" data-rkl="ctrl-full" aria-label="이 화면 전체화면으로 크게 보기">' + SVG.big + '<span>전체화면</span></button>'
+          + '<button type="button" data-rkl="snd" aria-label="소리 켜기 / 끄기">' + SVG.snd + '</button>'
+          + '<button type="button" data-rkl="ctrl-close" aria-label="조작 단추 닫기">' + SVG.x + '</button>'
+        + '</div>'
       + '</div>'
       + '<div class="rkla-live-rc" id="rkla-live-rc" hidden>'
         + '<button type="button" data-rkl="prev" aria-label="이전 채널">' + SVG.left + '</button>'
@@ -420,6 +437,7 @@
     paintPanes();
     paintChips();
     paintCh();
+    paintCtrl();
     var rc = $('#rkla-live-rc'); if (rc) rc.hidden = !S.rc;
     var card = $('#rkla-live'); if (card) card.classList.toggle('is-zoom', !!S.zoom);
     var zbtn = q('[data-rkl="zoom"] .lb'); if (zbtn) zbtn.textContent = S.zoom ? '닫기' : '확대';
@@ -428,6 +446,48 @@
     var mbtn = q('[data-rkl="meet"]');
     if (mbtn) { var mo = meetState(); mbtn.setAttribute('aria-pressed', mo ? 'true' : 'false'); }
     paintVol();
+  }
+
+  /* ── v775 — 톡의 깊이: 한 번 톡 = 조작 단추 · 두 번 톡(더블탭) = 바로 전체화면 ────
+     사장님 지시(2026-12-17): "1번 톡은 조작/컨트롤 보이기(실수 스크롤로 갑자기 커지는 것 방지),
+     두 번 톡(더블탭) 또는 손잡이 스와이프는 즉시 확장/전체화면" */
+  var ctrlT = 0;
+  function ctrlName(k) {
+    if (k === 'tv') return (CH_NAME[S.ch] || (LIVE[S.ch] && LIVE[S.ch].t) || 'LIVE TV');
+    if (k === 'now') return '내 위치';
+    if (k === 'yt') return '유튜브';
+    if (k === 'shorts') return '레키 숏폼';
+    var m = appMeta(k);
+    return m ? (m.name || m.label || k) : String(k || '');
+  }
+  function paintCtrl() {
+    var b = $('#rkla-live-ctrl'); if (!b) return;
+    var k = S.ctrl || '';
+    b.hidden = !k;
+    if (!k) return;
+    var ttl = $('#rkla-live-ctrl-ttl');
+    if (ttl) ttl.innerHTML = esc(ctrlName(k)) + '<i>두 번 톡 = 전체화면</i>';
+  }
+  function hideCtrlSoon() {
+    if (ctrlT) { try { clearTimeout(ctrlT); } catch (e0) {} ctrlT = 0; }
+    if (!S.ctrl) return;
+    ctrlT = setTimeout(function () { ctrlT = 0; S.ctrl = ''; paintCtrl(); }, 8000);
+  }
+  /* 한 번 톡 — 그 칸의 조작 단추만 띄운다(같은 칸을 다시 톡하면 접힌다) */
+  function showCtrl(k) {
+    S.ctrl = (!k || S.ctrl === k) ? '' : k;
+    paintCtrl();
+    hideCtrlSoon();
+  }
+  /* 두 번 톡 · [전체화면] 단추 — 그 칸을 가득 채우고 모니터를 화면 전체로 */
+  function zoomPane(k) {
+    if (!k) return false;
+    S.ctrl = ''; S.tapPane = null;
+    if (S.order.indexOf(k) >= 0) S.full = k;
+    S.zoom = true;
+    paintPanes();
+    paint();
+    return true;
   }
 
   /* ── 3-b. 소리 — 오른쪽 세로 볼륨 바(0~100%) · 위 소리 단추와 양방향 ────────
@@ -766,13 +826,18 @@
     var t = ev.target; if (!t || !t.closest) return;
     var el = t.closest('[data-rkl]');
     if (!el) {
-      /* 칸 본문 톡 — 그 화면 가득 / 다시 톡 — 2분할 */
+      /* v775(사장님 지시) — 칸 본문 톡의 깊이를 나눈다.
+         ① 한 번 톡 = 그 칸의 조작 단추 보이기 — 실수로 스크롤하다 갑자기 커지던 것 방지
+         ② 두 번 톡(320ms 안에 같은 칸) = 그 화면 가득 + 모니터 전체화면까지 바로 */
       var pane = t.closest('.rkla-live-pane');
-      if (pane && !t.closest('button, a, iframe, .rkla-live-pinfo')) {
+      if (pane && !t.closest('button, a, iframe, .rkla-live-pinfo, .rkla-live-ctrl')) {
         ev.preventDefault();
-        var k = pane.getAttribute('data-pane');
-        S.full = (S.full === k) ? '' : k;
-        paintPanes();
+        var pk = pane.getAttribute('data-pane');
+        var nowT = Date.now();
+        var lastT = S.tapPane;
+        if (lastT && lastT.k === pk && nowT - lastT.t < 320) { S.tapPane = null; zoomPane(pk); return; }
+        S.tapPane = { k: pk, t: nowT };
+        showCtrl(pk);
         return;
       }
       return;
@@ -781,8 +846,11 @@
     ev.stopPropagation();
     var a = el.getAttribute('data-rkl');
     if (a === 'pick') { pick(el.getAttribute('data-k')); return; }
-    if (a === 'fill') { S.full = el.getAttribute('data-pane-k') || ''; paintPanes(); return; }
-    if (a === 'unfill') { S.full = ''; paintPanes(); return; }
+    if (a === 'fill') { S.full = el.getAttribute('data-pane-k') || ''; S.ctrl = ''; paintPanes(); paintCtrl(); return; }
+    if (a === 'unfill') { S.full = ''; S.ctrl = ''; paintPanes(); paintCtrl(); return; }
+    if (a === 'ctrl-fill') { var cf = S.ctrl || ''; S.ctrl = ''; if (cf) S.full = cf; paintPanes(); paint(); return; }
+    if (a === 'ctrl-full') { zoomPane(S.ctrl || ''); return; }
+    if (a === 'ctrl-close') { S.ctrl = ''; if (ctrlT) { try { clearTimeout(ctrlT); } catch (eC) {} ctrlT = 0; } paintCtrl(); return; }
     if (a === 'snd') {
       var turnOn = mutedNow();          /* 지금 조용하면 켜기, 소리가 나면 끄기 */
       setMute(!turnOn);
@@ -841,7 +909,7 @@
     var v = $('#rkla-live-v'); if (v) { try { v.pause(); } catch (e1) {} }
     var fr = $('#rkla-live-frame'); if (fr) fr.innerHTML = '';
     var yf = $('#rkla-live-yf'); if (yf) { try { yf.src = 'about:blank'; } catch (e2) {} }
-    S.host = null; S.mounted = 0; S.zoom = false; S.drag = null;
+    S.host = null; S.mounted = 0; S.zoom = false; S.drag = null; S.ctrl = ''; S.tapPane = null;
   }
   function api(method) {
     if (!S.mounted) return false;
@@ -851,17 +919,26 @@
     pick(String(method));                     /* tv · now · yt · shorts · 채널 · 그 밖의 앱 카드 */
     return true;
   }
+  /* v775 — 바깥(폴더 안 아이콘 길게 누르기·두 번 톡)에서 「그 화면으로 바로 전체화면」 */
+  function solo(k) {
+    if (!k) return false;
+    if (!S.mounted) return false;
+    pick(String(k));
+    return zoomPane(String(k));
+  }
 
   window.rklaLive = {
-    mount: mount, unmount: unmount, pick: api, go: goText,
+    mount: mount, unmount: unmount, pick: api, go: goText, solo: solo, zoom: zoomPane,
     state: function () {
       return { order: S.order.slice(), ch: S.ch, full: S.full, mute: S.mute, vol: S.vol, muted: mutedNow(),
+        zoom: !!S.zoom, ctrl: S.ctrl || '',
         h: S.h, expanded: S.expanded, mounted: !!S.mounted, now: { lat: S.now.lat, lng: S.now.lng, addr: S.now.addr }, side: sideSlots().slice() };
     },
     sideSlot: setSideSlot, shortsNext: function () { playShort(S.shortsIx + 1); },
     handoff: handoff, meet: toggleMeet,
     reset: function () {
       S.order = ['tv']; S.ch = 'promo'; S.full = ''; S.mute = true; S.rc = false; S.zoom = false;
+      S.ctrl = ''; S.tapPane = null;
       S.h = defH(); S.expanded = false; S.auto = S.fan ? 1 : 0;
       ls(hkey(), String(defH()));
       if (S.fan) { try { localStorage.removeItem(H_KEY_FAN); } catch (eR) {} }
