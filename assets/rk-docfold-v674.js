@@ -53,6 +53,7 @@
   function setSum(id, text) {
     var d = document.getElementById(id); if (!d) return;
     var s = d.querySelector('.rf-sum');
+    try { if (window.RK_TXT) text = window.RK_TXT(text); } catch (eT) {}
     if (s && s.textContent !== text) s.textContent = text;
   }
   function runSum(d) {
@@ -60,6 +61,7 @@
     try {
       var t = d._sumFn();
       var s = d.querySelector('.rf-sum, .cb-val');
+      try { if (t != null && window.RK_TXT) t = window.RK_TXT(t); } catch (eT2) {}
       if (s && t != null && s.textContent !== t) s.textContent = t;
     } catch (e) {}
   }

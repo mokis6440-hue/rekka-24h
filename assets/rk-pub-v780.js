@@ -469,7 +469,7 @@
     /* 6대 세트 — 화면 글씨 (표준요금·동의서·내비·카메라·긴급신고) */
     '예상 견인요금 계산기': ['Towing fare estimate', '预计拖车费计算器', '牽引料金の見積計算', 'Tính giá kéo xe'],
     '음성으로 전체 작성': ['Fill all by voice', '语音填写全部', '音声で全部入力', 'Điền tất cả bằng giọng'],
-    '말로 한 번에 채우기': ['Fill by voice', '语音一次填好', '音声でまとめて入力', 'Điền bằng giọng'],
+    '말로 한 번에 채우기': ['Voice fill', '语音填写', '音声入力', 'Điền giọng nói'],
     '이 내용으로 계산서 채우기': ['Fill the fare sheet', '用此内容填计算书', 'この内容で計算書を埋める', 'Điền vào bảng giá'],
     '견인거리 산정 (출발지 → 도착지)': ['Towing distance', '拖车距离', '牽引距離', 'Quãng đường kéo'],
     '도로 거리': ['Road distance', '道路距离', '道路距離', 'Khoảng cách đường'],
@@ -594,6 +594,19 @@
     '펼치기': ['Expand', '展开', '開く', 'Mở rộng'],
     '접기': ['Collapse', '收起', '閉じる', 'Thu gọn'],
 
+    '무엇이든 찍으면 레키가 자동으로 알아보고 분석·번역해 드립니다': ['Point at anything — Rekki reads, analyses and translates', '拍什么都由 Reki 自动识别·分析·翻译', '何でも撮ればレキが自動で見分け・分析・翻訳します', 'Chụp gì Reki cũng tự nhận, phân tích và dịch'],
+    '사업자등록증·자동차등록증을 사각 프레임 안에 맞춰 주세요.': ['Fit the licence inside the frame.', '请把证件对准方框。', '証明書を枠に合わせてください。', 'Đưa giấy tờ vào khung.'],
+    '등록증을 프레임 안에 맞춰 주세요': ['Fit the licence in the frame', '把证件对准框内', '証明書を枠内に', 'Đưa giấy tờ vào khung'],
+    '타임마크 적용 중입니다': ['Time mark is on', '正在应用时间标记', 'タイムマーク適用中', 'Đang áp dấu giờ'],
+    '이 기기에서 카메라를 찾지 못했어요.': ['No camera found on this device.', '本机找不到相机。', 'この端末にカメラがありません。', 'Máy này không có camera.'],
+    '아래 기기 카메라 버튼으로 폰 카메라 앱을 열어 찍어 주세요.': ['Use the device camera button below.', '请用下方本机相机按钮拍摄。', '下の端末カメラで撮ってください。', 'Dùng nút camera máy bên dưới.'],
+    '15분씩 나눠': ['In 15-minute parts', '每15分钟分段', '15分ごとに分割', 'Chia mỗi 15 phút'],
+    '마이크 준비 중…': ['Preparing microphone…', '正在准备麦克风…', 'マイク準備中…', 'Đang chuẩn bị mic…'],
+
+    ', 지금 바로 출동이 필요하시면': [', for immediate dispatch press', ', 需要立即派车请按', '、すぐ出動なら', ', cần điều xe ngay nhấn'],
+    ', 대표번호로 거시려면': [', for the main number press', ', 拨打代表号请按', '、代表番号は', ', số chính nhấn'],
+    '를 눌러 주세요.': [' press.', ' 请按。', ' を押してください。', ' hãy nhấn.'],
+
     /* 안내 문구 */
     '사용설명서': ['User guide', '使用说明', '取扱説明書', 'Hướng dẫn sử dụng'],
     '사용방법': ['How to use', '使用方法', '使い方', 'Cách dùng'],
@@ -675,8 +688,39 @@
     }
   }
   var leafMap = new WeakMap();
+  function leafOne(el, apply) {
+    if (!el || el.nodeType !== 1) return;
+    if (el.childElementCount) return;
+    if (el.closest && el.closest(skipSel)) return;
+    if (skipTags[el.nodeName]) return;
+    var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!t || !/[가-힣]/.test(t) || t.length > 80) return;
+    if (apply) {
+      if (!leafMap.has(el)) leafMap.set(el, el.textContent);
+      var hit = dictHit(t);
+      if (hit) {
+        /* 앱이 글자를 자주 다시 써도 보이는 글씨는 그 나라 말로 남게 —
+           원래 글씨는 투명(0px)으로 두고 번역 글씨를 ::after 로 보여 준다 */
+        try {
+          if (el.getAttribute('data-rkpen') !== hit) {
+            var fs = '';
+            try { fs = getComputedStyle(el).fontSize || ''; } catch (eFs) {}
+            el.setAttribute('data-rkpen', hit);
+            if (fs) el.style.setProperty('--rkpfs', fs);
+            el.classList.add('rkp-l10n');
+          }
+        } catch (eA) {}
+        if (el.textContent !== hit) el.textContent = hit;
+      }
+    } else {
+      try { el.classList.remove('rkp-l10n'); el.removeAttribute('data-rkpen'); } catch (eR) {}
+      var o = leafMap.get(el);
+      if (o != null && el.textContent !== o) el.textContent = o;
+    }
+  }
   function walkLeaf(root, apply) {
     if (!root || !root.querySelectorAll) return;
+    leafOne(root, apply);                      /* 붙은 그 요소 자체가 글자 하나인 경우 */
     var els = root.querySelectorAll('b,i,span,em,strong,small,button,label,dt,dd,li,h1,h2,h3,h4,h5,p,div,td,th,a');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
@@ -706,6 +750,24 @@
   }
 
   /* 바뀐 화면(새로 그려진 조각)도 따라 바꾼다 */
+  /* 앱이 상태를 다시 그리며 한국어로 되돌리는 라벨(요금 요약·카메라 단추 등)을
+     짧은 주기로 다시 맞춘다 — 보이는 판만 훑어 가볍게. */
+  var tickTimer = 0;
+  function langTick() {
+    if (LANG === 'ko') return;
+    try {
+      var hosts = document.querySelectorAll('.reg-sheet.on, .sheet.on, [role="dialog"]:not([hidden]), #rkla, #calc-box, #consent-box, #cam-sheet, #call-ask, #navi-sheet, .rk-sec, #rk-split');
+      for (var i = 0; i < hosts.length; i++) {
+        var h = hosts[i];
+        if (!h || h.hidden) continue;
+        var r = h.getBoundingClientRect();
+        if (r.width < 8 || r.height < 8) continue;
+        walkLeaf(h, true);
+      }
+    } catch (e) {}
+  }
+  function tickStart() { if (!tickTimer) tickTimer = setInterval(langTick, 1500); }
+
   var mo = null, moT = 0, moQueue = [];
   function moStart() {
     if (mo || !window.MutationObserver) return;
@@ -936,7 +998,7 @@
     try { document.documentElement.setAttribute('lang', langMeta().tts.split('-')[0]); } catch (e) {}
     try { document.documentElement.setAttribute('data-rk-lang', LANG); } catch (e) {}
     if (LANG === 'ko') { translateAll(false); moStop(); }
-    else { translateAll(true); moStart(); }
+    else { translateAll(true); moStart(); tickStart(); }
     paintLangBtn();
     paintBoardLang();
     try { window.dispatchEvent(new CustomEvent('rk:lang', { detail: { lang: LANG } })); } catch (e) {}
@@ -2395,13 +2457,36 @@
   window.rkPublicPreset4 = function () { return openBoard({ quad: true }); };
   window.rkPublicLang = function (c) { if (c) setLang(c, true); return LANG; };
   window.rkPublicLangSheet = function () { openLangSheet(); return true; };
+  /* 다른 화면이 스스로 글자를 다시 쓸 때도 그 나라 말로 쓰게 — 사전을 열어 준다 */
+  window.RK_TXT = function (t) { return dictHit(t) || t; };
+  /* 시험용 — 사전 대조·건너뛰기 확인 */
+  window.__rkpT = function (t) { return dictHit(t); };
+  window.__rkpTick = function () { langTick(); return { on: !!tickTimer, sec: document.querySelectorAll('.rk-sec').length, hosts: document.querySelectorAll('.reg-sheet.on, .sheet.on, [role="dialog"]:not([hidden]), #rkla, #calc-box, #consent-box, #cam-sheet, #call-ask, #navi-sheet, .rk-sec, #rk-split').length }; };
+  window.__rkpTrans = function () {
+    var n0 = 0, n1 = 0;
+    try {
+      var els = document.querySelectorAll('span,button,b,i,div,p');
+      for (var i = 0; i < els.length; i++) {
+        var t = (els[i].textContent || '').replace(/\s+/g, ' ').trim();
+        if (t && dictHit(t) && !els[i].childElementCount) { n0++; if (els[i].textContent !== dictHit(t)) n1++; }
+      }
+      translateAll(true);
+      return { candid: n0, pending: n1 };
+    } catch (e) { return 'ERR ' + e.message; }
+  };
+  window.__rkpWhy = function (el) {
+    if (!el) return 'none';
+    if (el.closest && el.closest(skipSel)) return 'skip:' + (el.closest(skipSel).className || el.closest(skipSel).id);
+    if (skipTags[el.nodeName]) return 'tag:' + el.nodeName;
+    return 'leaf=' + el.childElementCount + ' text=' + JSON.stringify((el.textContent || '').slice(0, 20));
+  };
 
   /* ══ 13. 시작 ═════════════════════════════════════════════════════════════ */
   function boot() {
     buildLangBtn();
     hookFetch();
     watchChat();
-    if (LANG !== 'ko') { translateAll(true); moStart(); }
+    if (LANG !== 'ko') { translateAll(true); moStart(); tickStart(); }
     try { document.documentElement.setAttribute('data-rk-lang', LANG); } catch (e) {}
     nowMapWatch();
     /* 말로도 열기 — 기존 명령 엔진이 window.rkPublicOpen 을 찾을 수 있게 둔다 */
