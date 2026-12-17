@@ -45,6 +45,7 @@
     if (fee) {
       try {
         fee.classList.add('rkc789-fee-in');
+        try { fee.setAttribute('data-rk3skip', '1'); } catch (eSk) {}
         var fd = fee.querySelector('details');
         if (fd) { fd.open = true; fd.classList.add('rkc789-feeopen'); }
       } catch (e0) {}
@@ -77,6 +78,32 @@
     qa('.sheet-fb, .fv-fb', panel).forEach(function (f) {
       if (f.parentNode !== p3) { try { p3.appendChild(f); } catch (e2) {} }
     });
+    /* ④ v791 (사장님 실기기 캡처 2026-12-18 08:48) — 2-2 정리
+       · 겹겹이 싸인 «꺼내기» 상자(.rk3-dk)·중복 안내(.rkc789-lead)를 풀어 본문이 가로를 꽉 쓰게
+       · 사용탭 전체 매뉴얼(.block 등)이 2-2 에 섞여 들어온 것은 아래 안내(#below-fold)로 돌려보내거나 숨김
+         → 2-2 에는 «요금표(#fee) + 할증·구간·계산 안내 + 피드백»만 남는다 */
+    try {
+      qa('.rk3-dk', p3).forEach(function (dk) {
+        var inner = dk.querySelector('.rk3-dk-b');
+        if (inner && inner.parentNode) {
+          while (inner.firstChild) { try { p3.insertBefore(inner.firstChild, dk); } catch (eU) { break; } }
+        }
+        try { if (dk.parentNode) dk.parentNode.removeChild(dk); } catch (eR) {}
+      });
+      var leads = qa('.rkc789-lead', p3);
+      for (var li = 1; li < leads.length; li++) { try { leads[li].parentNode.removeChild(leads[li]); } catch (eL) {} }
+      qa(':scope > *', p3).forEach(function (el) {
+        if (el.id === 'fee') return;
+        if (el.classList.contains('rkc789-lead') || el.classList.contains('calc-hint') || el.classList.contains('sheet-fb') || el.classList.contains('fv-fb')) return;
+        try {
+          if (el.classList.contains('block') || el.tagName === 'SECTION') {
+            var home = document.querySelector('#below-fold') || null;
+            if (home && !home.contains(el)) { home.appendChild(el); return; }
+          }
+          el.hidden = true; el.classList.add('rkc789-parked');
+        } catch (eP) {}
+      });
+    } catch (eClean) {}
   }
 
   function build() {

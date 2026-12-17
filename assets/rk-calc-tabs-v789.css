@@ -64,3 +64,21 @@
   .rk-sf-ckrow { flex-wrap: wrap !important; }
   .rk-sf-ckrow .brk:last-child { margin-left: -2px; }
 }
+
+/* ── v791 — 2-2 요금표·설명: 겹겹이 싸인 테두리 제거 · 본문이 화면 가로를 시원하게 ── */
+#fold-view[data-panel="calc"] .rkc789-wrap { width: 100%; max-width: 100%; box-sizing: border-box; }
+#fold-view[data-panel="calc"] .rkc789-page { width: 100%; max-width: 100%; box-sizing: border-box; }
+#fold-view[data-panel="calc"] .rkc789-page > .block,
+#fold-view[data-panel="calc"] .rkc789-page > section,
+#fold-view[data-panel="calc"] .rkc789-page > .rk3-dk {
+  width: 100%; max-width: 100%; box-sizing: border-box;
+  margin-left: 0 !important; margin-right: 0 !important;
+  padding-left: 0 !important; padding-right: 0 !important;
+  border-left: 0 !important; border-right: 0 !important;
+  border-radius: 0 !important; background: transparent !important; box-shadow: none !important;
+}
+#fold-view[data-panel="calc"] .rkc789-page > .rkc789-lead,
+#fold-view[data-panel="calc"] .rkc789-page > .calc-hint { width: 100%; max-width: 100%; box-sizing: border-box; }
+#fold-view[data-panel="calc"] .rkc789-page .rkc789-parked { display: none !important; }
+
+#fold-view[data-panel="calc"] .rkc789-page[data-p="fee"] .rk3-mdf { display: none !important; }

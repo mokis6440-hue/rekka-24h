@@ -1,0 +1,446 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v791 — ① 레키 1:1 대화방 아늑한 무대 · 손님맞이 예시 칩 · 가족나들이 컷
+         ② 레키 자가 화면 점검 보고 카드 · 관리자 잠금 안내
+         ③ 모니터 안 제어 버튼 — 반투명 유리 동그라미 통일(상태는 연한 파스텔만)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ①-1 레키 1:1 대화방 무대 — 따뜻한 햇살 · 천천히 떠도는 빛가루 ───────── */
+#rk-vs.vs-split .vs-sky { opacity: .92 !important; }
+#rk-vs.vs-split .vs-sky::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(64% 48% at 16% 4%, rgba(255, 214, 150, .62), rgba(255, 214, 150, 0) 70%),
+    radial-gradient(56% 42% at 88% 8%, rgba(186, 230, 253, .55), rgba(186, 230, 253, 0) 72%),
+    radial-gradient(72% 46% at 50% 82%, rgba(255, 236, 205, .72), rgba(255, 236, 205, 0) 74%),
+    linear-gradient(180deg, #e9f5ff 0%, #f3f1ea 52%, #fff8ec 100%);
+  animation: rk791Glow 9s ease-in-out infinite alternate;
+}
+#rk-vs.vs-split .vs-sky::after {
+  content: ""; position: absolute; inset: -12%; pointer-events: none; opacity: .75;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, .95) 0 1.6px, rgba(255, 255, 255, 0) 2.8px),
+    radial-gradient(circle, rgba(255, 205, 130, .85) 0 2px, rgba(255, 205, 130, 0) 3.2px),
+    radial-gradient(circle, rgba(186, 230, 253, .9) 0 1.8px, rgba(186, 230, 253, 0) 3px);
+  background-size: 94px 86px, 148px 130px, 120px 106px;
+  background-position: 0 0, 32px 62px, 72px 22px;
+  animation: rk791Drift 28s linear infinite;
+}
+@keyframes rk791Glow {
+  0% { filter: brightness(1) saturate(1); transform: scale(1); }
+  100% { filter: brightness(1.06) saturate(1.08); transform: scale(1.03); }
+}
+@keyframes rk791Drift {
+  0% { background-position: 0 0, 32px 62px, 72px 22px; }
+  100% { background-position: 0 -86px, 32px -68px, 72px -84px; }
+}
+/* 무대 위 레키 발밑 — 은은하게 숨쉬는 따뜻한 조명 */
+#rk-vs.vs-split .vs-hero::after {
+  content: ""; position: absolute; left: 12%; right: 12%; bottom: 2px; height: 20px; z-index: 0;
+  pointer-events: none; border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(255, 190, 105, .34), rgba(255, 190, 105, 0) 72%);
+  animation: rk791Breath 4.6s ease-in-out infinite alternate;
+}
+@keyframes rk791Breath {
+  0% { opacity: .55; transform: scaleX(.92); }
+  100% { opacity: 1; transform: scaleX(1.06); }
+}
+/* 무대 위 작은 손님맞이 리본 */
+#rk791-stage-ribbon {
+  position: absolute; left: 50%; top: 62px; z-index: 3; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 5px; max-width: calc(100% - 36px);
+  padding: 3px 10px; border-radius: 999px; pointer-events: none; white-space: nowrap;
+  font: 800 10px/1.2 Pretendard, "Noto Sans KR", system-ui, sans-serif; letter-spacing: -.2px;
+  color: #8a4b12; background: rgba(255, 250, 238, .78);
+  border: 1px solid rgba(253, 214, 160, .9);
+  box-shadow: 0 4px 12px -6px rgba(160, 96, 28, .38), inset 0 1px 0 rgba(255, 255, 255, .85);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+#rk791-stage-ribbon i {
+  width: 6px; height: 6px; border-radius: 50%; background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, .18); animation: rk791Pulse 2.2s ease-in-out infinite;
+}
+@keyframes rk791Pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (max-width: 899px) {
+  #rk-vs.vs-split #vs-tv-main { position: relative; }
+}
+
+/* ── ①-2 대화창 — 아늑한 종이빛 유리 톤 ─────────────────────────────────── */
+#rk-vs.vs-split .vs-talk {
+  position: relative;
+  background: linear-gradient(180deg, #fffaf3 0%, #fff6ea 100%) !important;
+  border-top: 1px solid #f3e2cc !important;
+  box-shadow: inset 0 10px 22px -18px rgba(175, 115, 55, .45);
+}
+#rk-vs.vs-split .vs-talk .vt-head {
+  background: rgba(255, 250, 243, .92) !important; border-bottom: 1px solid #f3e2cc !important;
+}
+#rk-vs.vs-split .vs-talk .vt-head b { color: #7a4a1d !important; }
+#rk-vs.vs-split .vs-talk .vt-head .vt-dot { background: #f59e0b !important; box-shadow: 0 0 0 3px rgba(245, 158, 11, .18) !important; }
+#rk-vs.vs-split .vt-bub.ai {
+  background: linear-gradient(160deg, #fffefb, #fdf1e2) !important;
+  color: #5a3a1a !important; border-color: #f2d9bd !important;
+}
+#rk-vs.vs-split .vt-bub.me {
+  background: linear-gradient(160deg, #eef7ff, #dcecff) !important;
+  color: #1e3a8a !important; border-color: #bfdbfe !important;
+}
+#rk-vs.vs-split .vt-steps i { background: #f6ecdf !important; color: #8a6a48 !important; }
+#rk-vs.vs-split .vt-steps i.on { background: linear-gradient(180deg, #f7c47a, #e79a3c) !important; color: #fff !important; }
+#rk-vs.vs-split .vt-inp {
+  background: rgba(255, 250, 243, .96) !important; border-top: 1px solid #f3e2cc !important;
+}
+#rk-vs.vs-split .vt-inp input { border-color: #ecd6ba !important; background: #fffdf9 !important; color: #3d2a16 !important; }
+#rk-vs.vs-split .vt-inp input::placeholder { color: #a58a6c !important; }
+#rk-vs.vs-split .vt-inp button {
+  background: linear-gradient(180deg, #f6b45d, #dd8a24) !important;
+  box-shadow: 0 3px 10px -4px rgba(190, 110, 20, .6) !important;
+}
+#rk-vs.vs-split .vt-shotbtn { border-color: #f2d9a8 !important; color: #b4711c !important; background: #fffdf8 !important; }
+#rk-vs.vs-split .vt-head span.vt-time { color: #9a7b58 !important; }
+
+/* ── ①-3 손님맞이 예시 칩 ───────────────────────────────────────────────── */
+#rk791-greet {
+  flex: 0 0 auto; display: flex; flex-direction: column; gap: 5px;
+  padding: 7px 9px 8px; box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(255, 248, 236, .96), rgba(255, 250, 243, .98));
+  border-top: 1px dashed #f0dcc2;
+}
+#rk791-greet[hidden] { display: none !important; }
+#rk791-greet .r791g-ttl {
+  display: flex; align-items: center; gap: 4px;
+  font: 800 10px/1.2 Pretendard, "Noto Sans KR", system-ui, sans-serif; letter-spacing: -.2px; color: #9a6a36;
+}
+#rk791-greet .r791g-ttl svg { width: 11px; height: 11px; color: #e79a3c; }
+#rk791-greet .r791g-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+#rk791-greet .r791g-chip {
+  flex: 0 1 auto; display: inline-flex; align-items: center; gap: 4px;
+  max-width: 100%; padding: 6px 10px; border-radius: 999px;
+  border: 1px solid #f5d6a6; background: rgba(255, 255, 255, .88);
+  color: #6b4115; font: 800 11px/1.15 Pretendard, "Noto Sans KR", system-ui, sans-serif;
+  letter-spacing: -.2px; white-space: nowrap; cursor: pointer;
+  box-shadow: 0 3px 8px -6px rgba(160, 96, 28, .55), inset 0 1px 0 rgba(255, 255, 255, .9);
+  transition: transform .12s ease, background-color .16s ease, border-color .16s ease;
+}
+#rk791-greet .r791g-chip svg { width: 11px; height: 11px; flex: 0 0 auto; color: #d98a2b; }
+#rk791-greet .r791g-chip:active { transform: scale(.95); background: #fff2dc; border-color: #efc485; }
+#rk791-greet .r791g-chip.hot { border-color: #f0b7a8; color: #8d3a2a; }
+#rk791-greet .r791g-chip.hot svg { color: #e0624a; }
+@media (max-width: 360px) {
+  #rk791-greet .r791g-chip { font-size: 10px; padding: 5px 8px; }
+}
+
+/* ── ①-4 레키 패밀리 가족 나들이 컷 ─────────────────────────────────────── */
+#rk791-family {
+  position: fixed; left: 50%; top: calc(58px + env(safe-area-inset-top, 0px));
+  transform: translateX(-50%) translateY(-10px); z-index: 8600;
+  width: min(430px, calc(100vw - 18px)); box-sizing: border-box;
+  opacity: 0; pointer-events: none;
+  transition: opacity .28s ease, transform .32s cubic-bezier(.2, .8, .2, 1);
+  font-family: Pretendard, "Noto Sans KR", system-ui, sans-serif;
+}
+#rk791-family.on { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+#rk791-family .r791f-card {
+  position: relative; overflow: hidden; border-radius: 20px;
+  border: 2px solid rgba(255, 255, 255, .92);
+  background: #fffdf8;
+  box-shadow: 0 22px 44px -18px rgba(90, 55, 15, .55), 0 0 0 1px rgba(245, 214, 160, .8), inset 0 1px 0 rgba(255, 255, 255, .9);
+  animation: rk791Float 3.4s ease-in-out infinite alternate;
+}
+@keyframes rk791Float {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-3px); }
+}
+#rk791-family img {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
+}
+#rk791-family .r791f-cap {
+  display: flex; flex-direction: column; gap: 1px; padding: 8px 12px 10px;
+  background: linear-gradient(180deg, #fffaf0, #fff4e2);
+}
+#rk791-family .r791f-cap b { font-size: 12.5px; font-weight: 900; color: #7a4a1d; letter-spacing: -.3px; }
+#rk791-family .r791f-cap span { font-size: 10.5px; font-weight: 800; color: #9a7448; letter-spacing: -.2px; }
+#rk791-family .r791f-x {
+  position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: 1px solid rgba(255, 255, 255, .7);
+  background: rgba(20, 30, 45, .45); color: #fff; cursor: pointer;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+#rk791-family .r791f-x svg { width: 14px; height: 14px; }
+#rk791-family .r791f-bar {
+  position: absolute; left: 0; bottom: 0; height: 3px; width: 100%;
+  background: linear-gradient(90deg, #f6b45d, #e79a3c); transform-origin: left center;
+  animation: rk791Bar 14s linear forwards;
+}
+@keyframes rk791Bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  #rk791-family .r791f-card, #rk-vs.vs-split .vs-sky::before, #rk-vs.vs-split .vs-sky::after { animation: none; }
+}
+
+/* ── ② 레키 화면 점검 보고 카드 ─────────────────────────────────────────── */
+#rk791-insp {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -46%) scale(.97);
+  z-index: 100060; width: min(440px, calc(100vw - 18px)); max-height: 82vh;
+  display: flex; flex-direction: column; box-sizing: border-box;
+  border-radius: 22px; border: 1.5px solid #bae6fd; background: rgba(255, 255, 255, .97);
+  box-shadow: 0 26px 60px -18px rgba(4, 42, 78, .55), 0 0 0 1px rgba(255, 255, 255, .8);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  font-family: Pretendard, "Noto Sans KR", system-ui, sans-serif;
+  opacity: 0; pointer-events: none; transition: opacity .22s ease, transform .26s cubic-bezier(.2, .8, .2, 1);
+  color: #12314b;
+}
+#rk791-insp.on { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+#rk791-insp .r791i-hd {
+  display: flex; align-items: center; gap: 8px; padding: 12px 13px 9px; flex: 0 0 auto;
+  border-bottom: 1px solid #e0f2fe;
+}
+#rk791-insp .r791i-rk {
+  flex: 0 0 auto; width: 38px; height: 34px; border-radius: 11px; overflow: hidden;
+  background: linear-gradient(180deg, #eaf7ff, #d6ecff); box-shadow: inset 0 0 0 1.5px #bae6fd;
+}
+#rk791-insp .r791i-rk img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; display: block; }
+#rk791-insp .r791i-tt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; }
+#rk791-insp .r791i-tt b { font-size: 13px; font-weight: 900; letter-spacing: -.3px; color: #0c4a6e; }
+#rk791-insp .r791i-tt span { font-size: 10.5px; font-weight: 800; color: #5b7c93; letter-spacing: -.2px; }
+#rk791-insp .r791i-x {
+  flex: 0 0 auto; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 0;
+  background: #eff6ff; color: #0369a1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+#rk791-insp .r791i-x svg { width: 13px; height: 13px; }
+#rk791-insp .r791i-bd { overflow: auto; padding: 10px 13px 12px; flex: 1 1 auto; min-height: 0; }
+#rk791-insp .r791i-verdict {
+  display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 13px; margin-bottom: 9px;
+  font-size: 12.5px; font-weight: 900; letter-spacing: -.2px;
+  background: #ecfdf5; border: 1.5px solid #a7f3d0; color: #065f46;
+}
+#rk791-insp .r791i-verdict.bad { background: #fff7ed; border-color: #fed7aa; color: #9a3412; }
+#rk791-insp .r791i-verdict i { width: 8px; height: 8px; border-radius: 50%; background: #10b981; flex: 0 0 auto; }
+#rk791-insp .r791i-verdict.bad i { background: #ea580c; }
+#rk791-insp .r791i-tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 10px; }
+#rk791-insp .r791i-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px;
+  border-radius: 11px; background: #f0fdf4; border: 1px solid #bbf7d0;
+}
+#rk791-insp .r791i-tile.bad { background: #fff7ed; border-color: #fdba74; }
+#rk791-insp .r791i-tile b { font-size: 15px; font-weight: 900; line-height: 1.1; color: #047857; }
+#rk791-insp .r791i-tile.bad b { color: #c2410c; }
+#rk791-insp .r791i-tile span { font-size: 9px; font-weight: 800; color: #4b7a68; letter-spacing: -.2px; white-space: nowrap; }
+#rk791-insp .r791i-tile.bad span { color: #9a5a2b; }
+#rk791-insp .r791i-list { display: flex; flex-direction: column; gap: 5px; }
+#rk791-insp .r791i-it {
+  display: flex; align-items: flex-start; gap: 7px; padding: 7px 9px; border-radius: 11px;
+  background: #fff8f1; border: 1px solid #fde3c3;
+}
+#rk791-insp .r791i-it .tag {
+  flex: 0 0 auto; padding: 2px 6px; border-radius: 999px; font-size: 9px; font-weight: 900;
+  background: #fed7aa; color: #9a3412; letter-spacing: -.2px; margin-top: 1px;
+}
+#rk791-insp .r791i-it .tx { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+#rk791-insp .r791i-it .tx b { font-size: 11px; font-weight: 900; color: #7c2d12; letter-spacing: -.2px; word-break: break-all; }
+#rk791-insp .r791i-it .tx span { font-size: 10px; font-weight: 700; color: #9a5a2b; line-height: 1.4; word-break: keep-all; }
+#rk791-insp .r791i-okline { padding: 10px 11px; border-radius: 12px; background: #f0f9ff; border: 1px dashed #bae6fd;
+  font-size: 11.5px; font-weight: 800; color: #0c4a6e; line-height: 1.55; }
+#rk791-insp .r791i-ft {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 7px; padding: 9px 13px 12px;
+  border-top: 1px solid #e0f2fe;
+}
+#rk791-insp .r791i-note { flex: 1 1 auto; min-width: 0; font-size: 10px; font-weight: 800; color: #64748b; letter-spacing: -.2px; }
+#rk791-insp .r791i-btn {
+  flex: 0 0 auto; padding: 8px 12px; border-radius: 999px; font-size: 11px; font-weight: 900; cursor: pointer; white-space: nowrap;
+  border: 1px solid #bae6fd; background: #f0f9ff; color: #0369a1;
+}
+#rk791-insp .r791i-btn.primary { border: 0; background: linear-gradient(180deg, #38bdf8, #0369a1); color: #fff; }
+#rk791-insp .r791i-btn:active { transform: scale(.96); }
+
+/* ── ③ 모니터 안 제어 버튼 — 반투명 유리 동그라미 통일 (v791) ───────────── */
+/* 기본은 모두 같은 투명 유리 톤, 켜짐/선택만 은은한 연한 파스텔 */
+body #rkla-live .rkla-live-hd .rkla-live-tool {
+  width: 28px !important; height: 28px !important; min-width: 28px !important; padding: 0 !important;
+  border-radius: 50% !important; gap: 0 !important; font-size: 0 !important; line-height: 0 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  background: rgba(255, 255, 255, .12) !important; background-image: none !important;
+  border: 1px solid rgba(214, 238, 255, .55) !important; color: #f0f9ff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 2px 7px rgba(2, 12, 26, .28) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+}
+body #rkla-live .rkla-live-hd .rkla-live-tool .lb { display: none !important; }
+body #rkla-live .rkla-live-hd .rkla-live-tool .ic { width: 14px !important; height: 14px !important; }
+body #rkla-live .rkla-live-hd .rkla-live-tool .ic svg { width: 14px !important; height: 14px !important; }
+body #rkla-live .rkla-live-hd .rkla-live-tool.meet { color: #ffe4e6 !important; border-color: rgba(255, 214, 220, .55) !important; background: rgba(255, 255, 255, .12) !important; }
+body #rkla-live .rkla-live-hd .rkla-live-tool[aria-pressed="true"] {
+  background: rgba(186, 230, 253, .46) !important; background-image: none !important;
+  border-color: rgba(186, 230, 253, .9) !important; color: #e0f2fe !important;
+  box-shadow: 0 0 0 2px rgba(186, 230, 253, .26), inset 0 1px 0 rgba(255, 255, 255, .5) !important;
+}
+body #rkla-live .rkla-live-hd .rkla-live-tool.meet[aria-pressed="true"] {
+  background: rgba(254, 205, 211, .46) !important; border-color: rgba(254, 205, 211, .9) !important; color: #fff1f2 !important;
+  box-shadow: 0 0 0 2px rgba(254, 205, 211, .24), inset 0 1px 0 rgba(255, 255, 255, .5) !important;
+}
+body #rkla-live .rkla-live-hd .rkla-live-tools { gap: 5px !important; }
+
+/* 머리줄(캡슐)이 오른쪽 비율 칩 자리를 비워 겹침 0 — ⤢(전체) 칩과 8px 이상 간격 */
+body #rkla-live .rkla-live-hd { right: 6px !important; }
+body #rkla-live.rk791-has-ratio .rkla-live-hd,
+body #rkla-live:has(#rks13-ctl:not([hidden])) .rkla-live-hd { right: 148px !important; }
+body #rkla-live.rk791-has-ratio .rkla-live-hd .rkla-live-tools,
+body #rkla-live:has(#rks13-ctl:not([hidden])) .rkla-live-hd .rkla-live-tools { margin-left: auto; }
+@media (max-width: 460px) {
+  body #rkla-live.rk791-has-ratio .rkla-live-hd .rkla-live-ttl i,
+  body #rkla-live:has(#rks13-ctl:not([hidden])) .rkla-live-hd .rkla-live-ttl i { display: none !important; }
+  body #rkla-live .rkla-live-hd .rkla-live-ttl { font-size: 11px !important; gap: 3px !important; }
+  body #rkla-live .rkla-live-hd .rkla-live-ttl svg { width: 13px !important; height: 13px !important; }
+}
+/* 비율 칩도 같은 유리 톤 · 선택만 연한 하늘 파스텔 */
+body #rkla-live #rks13-ctl {
+  background: rgba(255, 255, 255, .12) !important;
+  border: 1px solid rgba(214, 238, 255, .55) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 4px 12px rgba(2, 10, 24, .32) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.2) !important; backdrop-filter: blur(12px) saturate(1.2) !important;
+  gap: 3px !important;
+}
+body #rkla-live #rks13-ctl button {
+  height: 28px !important; min-width: 28px; border-radius: 999px !important;
+  color: #f0f9ff !important; background: transparent !important;
+  text-shadow: 0 1px 2px rgba(2, 12, 26, .45);
+}
+body #rkla-live #rks13-ctl button[aria-pressed="true"] {
+  background: rgba(186, 230, 253, .46) !important; background-image: none !important;
+  color: #f0f9ff !important; box-shadow: inset 0 0 0 1px rgba(186, 230, 253, .9) !important;
+}
+
+/* 레키 TV 안 다른 제어 버튼(칸 확대 ⛶ · 숏폼 다음 · 가득보기 닫기 · 조작 줄)도 유리 동그라미 */
+body #rkla-live .rkla-live-exp,
+body #rkla-live .rkla-live-next,
+body #rkla-live .rkla-live-zoomx {
+  width: 28px !important; height: 28px !important; border-radius: 50% !important;
+  background: rgba(255, 255, 255, .14) !important; background-image: none !important;
+  border: 1px solid rgba(214, 238, 255, .55) !important; color: #f0f9ff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 7px rgba(2, 12, 26, .28) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+}
+body #rkla-live .rkla-live-ctrl {
+  background: rgba(255, 255, 255, .14) !important; border: 1px solid rgba(214, 238, 255, .55) !important;
+  border-radius: 999px !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 12px rgba(2, 10, 24, .3) !important;
+}
+body #rkla-live .rkla-live-ctrl button {
+  width: auto; min-width: 28px; height: 28px; border-radius: 999px !important;
+  background: transparent !important; background-image: none !important; color: #f0f9ff !important;
+  border: 1px solid transparent !important;
+}
+body #rkla-live .rkla-live-ctrl button.hot,
+body #rkla-live .rkla-live-ctrl button[aria-pressed="true"] {
+  background: rgba(186, 230, 253, .44) !important; border-color: rgba(186, 230, 253, .85) !important;
+}
+body #rkla-live .rkla-live-ctrl .c-ttl { color: #f0f9ff !important; }
+body #rkla-live .rkla-live-ctrl .c-ttl i { color: #cfe9ff !important; }
+
+/* 2분할 레키 무대 / 관리자 창 안의 [⛶] 확대 버튼도 같은 유리 동그라미 */
+#rk-vs #vs-tv-main > .rk-main-exp,
+#rk-vs .rk-main-exp {
+  width: 28px !important; height: 28px !important; border-radius: 50% !important;
+  background: rgba(255, 255, 255, .35) !important; background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, .8) !important; color: #0c4a6e !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 2px 8px rgba(6, 40, 70, .22) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.15); backdrop-filter: blur(10px) saturate(1.15);
+}
+#rk-vs[data-part="night"] #vs-tv-main > .rk-main-exp,
+#rk-vs[data-part="night"] .rk-main-exp {
+  background: rgba(255, 255, 255, .14) !important; color: #e0f2fe !important; border-color: rgba(186, 230, 253, .55) !important;
+}
+
+/* ── ④ 네이버·유튜브 미니 카드 프리뷰 — 완전 투명 바탕, 조그맣게 ─────────── */
+.rk-nv {
+  width: auto !important; max-width: 100% !important; height: auto !important;
+  box-sizing: border-box; margin: auto;
+  display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 3px !important;
+  padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+  background: transparent !important; background-image: none !important;
+  box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.rk-nv .rk-nv-logo {
+  flex: 0 0 auto; font: 900 11px/1 Arial Black, "Arial Black", Arial, Pretendard, sans-serif;
+  color: #03c75a; letter-spacing: -.5px; white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
+}
+.rk-nv .rk-nv-inp {
+  flex: 1 1 auto; min-width: 26px; max-width: 92px; height: 15px; display: flex; align-items: center; justify-content: flex-end;
+  padding: 0 2px 0 3px; box-sizing: border-box;
+  border: 1.6px solid #1e9e45 !important; border-radius: 1.5px !important;
+  background: transparent !important; box-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.rk-nv .rk-nv-inp i { flex: 1 1 auto; min-width: 0; height: 1px; }
+.rk-nv .rk-nv-inp b { flex: 0 0 auto; font-size: 5.5px; line-height: 1; color: #1e9e45; font-weight: 900; }
+.rk-nv .rk-nv-btn {
+  flex: 0 0 auto; height: 15px; padding: 0 4px; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid #a9b6c0; border-radius: 2px;
+  background: rgba(255, 255, 255, .88); color: #3b4a56;
+  font: 800 8px/1 Pretendard, "Noto Sans KR", system-ui, sans-serif; letter-spacing: -.3px; white-space: nowrap;
+}
+/* 유튜브 미니 카드 — 같은 자리에 빨간 ▶ YouTube + 검색칸 */
+.rk-nv.rk-yt .rk-nv-logo { display: inline-flex; align-items: center; gap: 2px; color: #e11d2e; font-family: Arial, Pretendard, sans-serif; font-weight: 900; letter-spacing: -.4px; }
+.rk-nv.rk-yt .rk-nv-logo em {
+  font-style: normal; display: inline-flex; align-items: center; justify-content: center;
+  width: 13px; height: 9px; border-radius: 3px; background: #e11d2e; color: #fff; font-size: 6px; line-height: 1;
+}
+.rk-nv.rk-yt .rk-nv-inp { border-color: #d7dde3 !important; }
+.rk-nv.rk-yt .rk-nv-inp b { color: #8a98a5; }
+
+/* ── ⑤ 레키 TV 유튜브 칸 — 영상에만 집중(하단 설명 글자 숨김) ───────────── */
+.rkla-live-pane[data-pane="yt"] .rkla-live-name,
+.rkla-live-pane[data-pane="yt"] .rkux-tx,
+.rkla-live-pane[data-pane="yt"] > .rkla-live-sub { display: none !important; }
+
+/* ── ③-b 첫 화면 메인 모니터(TV 리모컨 줄) 안 제어 버튼 — 같은 유리 동그라미 ── */
+#rkt-rc-mini, #rkt-snd, #rkt-pip, #rkt-big, #rkt-prev, #rkt-next, #rkt-chfold-btn {
+  border-radius: 50% !important;
+  width: 28px !important; min-width: 28px !important; height: 28px !important; padding: 0 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  background: rgba(255, 255, 255, .14) !important; background-image: none !important;
+  border: 1px solid rgba(214, 238, 255, .55) !important; color: #f0f9ff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 7px rgba(2, 12, 26, .28) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+  font-size: 0 !important; gap: 0 !important; overflow: hidden;
+}
+#rkt-rc-mini > span, #rkt-rc-mini .rktf-rcm-lb { display: none !important; }
+#rkt-rc-mini svg, #rkt-snd svg, #rkt-pip svg, #rkt-big svg, #rkt-prev svg, #rkt-next svg, #rkt-chfold-btn svg { width: 14px !important; height: 14px !important; }
+#rkt-snd.on, #rkt-rc-mini.on, #rkt-pip.on, #rkt-chfold-btn.on {
+  background: rgba(186, 230, 253, .44) !important; background-image: none !important;
+  border-color: rgba(186, 230, 253, .9) !important; color: #f0f9ff !important;
+  box-shadow: inset 0 0 0 1px rgba(186, 230, 253, .85), 0 2px 7px rgba(2, 12, 26, .25) !important;
+}
+/* 지도 확대·축소(+/−) · 멀티 전국관제 지도 버튼도 같은 유리 동그라미 */
+#rkux-multi .mx-pubz button, #rkla-live-map .leaflet-control-zoom a, .cctv-map .leaflet-control-zoom a {
+  width: 28px !important; height: 28px !important; border-radius: 50% !important; padding: 0 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  background: rgba(255, 255, 255, .16) !important; background-image: none !important;
+  border: 1px solid rgba(214, 238, 255, .55) !important; color: #f0f9ff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 7px rgba(2, 12, 26, .28) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+  font-size: 15px !important; line-height: 1 !important; text-decoration: none !important;
+}
+#rkux-multi .mx-pubz { gap: 6px !important; }
+
+/* ── ⑥ 첫 화면 상단 3탭(유리 폴더 · 레키 TV · 멀티 모니터) — 비활성 탭 가독성 ──
+   사장님 실기기 캡처 2026-12-18 08:43: 레키 TV 가 켜졌을 때 양옆 비활성 탭이
+   밝은 연민트/연하늘 배경인데 글씨·아이콘이 흰색이라 안 읽히던 것 →
+   비활성 탭은 진한 네이비(#0f2744) 글씨·아이콘으로 또렷하게, 켜진 탭만 흰 글씨 유지 */
+#rkla .rkla-switch .rkla-sw-btn:not(.on),
+#rkla .rkla-switch .rkla-sw-btn:not(.on) svg {
+  color: #0f2744 !important;
+}
+#rkla.rkla-on-dark .rkla-switch .rkla-sw-btn:not(.on)[data-style="folders"] {
+  background: linear-gradient(180deg, rgba(236, 253, 245, .96), rgba(209, 250, 229, .92)) !important;
+  border-color: rgba(110, 231, 183, .85) !important; color: #0f2744 !important;
+}
+#rkla.rkla-on-dark .rkla-switch .rkla-sw-btn:not(.on)[data-style="fan"] {
+  background: linear-gradient(180deg, rgba(253, 242, 248, .96), rgba(252, 231, 243, .92)) !important;
+  border-color: rgba(251, 207, 232, .95) !important; color: #0f2744 !important;
+}
+#rkla.rkla-on-dark .rkla-switch .rkla-sw-btn:not(.on)[data-style="multi"] {
+  background: linear-gradient(180deg, rgba(239, 246, 255, .96), rgba(219, 234, 254, .92)) !important;
+  border-color: rgba(191, 219, 254, .95) !important; color: #0f2744 !important;
+}
