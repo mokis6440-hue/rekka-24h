@@ -568,6 +568,32 @@
       + '<button type="button" class="rkux-dock-x" data-uxdock="close">닫기</button>'
       + '<div class="rkux-fan-row" style="display:flex;align-items:flex-end;justify-content:center;width:100%"></div></div>';
     document.body.appendChild(d);
+    /* 독 카드 — 위로 밀면 그 창을 닫는다(사장님 지시 «위로 밀면 닫기») */
+    var ds = null;
+    d.addEventListener('touchstart', function (ev) {
+      var w = ev.target && ev.target.closest ? ev.target.closest('.rkux-win') : null;
+      if (!w || ev.touches.length !== 1) return;
+      ds = { el: w, y: ev.touches[0].clientY };
+    }, { passive: true });
+    d.addEventListener('touchmove', function (ev) {
+      if (!ds || ev.touches.length !== 1) return;
+      var dy = ev.touches[0].clientY - ds.y;
+      if (dy < -6) { try { ds.el.style.transform = 'translateY(' + Math.round(dy) + 'px)'; ds.el.style.opacity = String(Math.max(.2, 1 + dy / 80)); } catch (e) {} }
+    }, { passive: true });
+    d.addEventListener('touchend', function (ev) {
+      if (!ds) return;
+      var t = (ev.changedTouches && ev.changedTouches[0]) || null;
+      var dy = t ? t.clientY - ds.y : 0;
+      var el = ds.el;
+      ds = null;
+      try { el.style.transform = ''; el.style.opacity = ''; } catch (e) {}
+      if (dy < -34) {
+        var k = el.getAttribute('data-uxk');
+        REC = REC.filter(function (x) { return x.k !== k; });
+        el.classList.add('out');
+        setTimeout(function () { paintDock(); if (!REC.length) d.classList.remove('on'); }, 260);
+      }
+    }, { passive: true });
     d.addEventListener('click', function (ev) {
       var t = ev.target;
       if (!t || !t.closest) return;
