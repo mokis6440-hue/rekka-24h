@@ -2162,6 +2162,9 @@ function rkMusicHoldSearch() {
     var ask = String(window._rkLastUserAsk == null ? '' : window._rkLastUserAsk);
     if (!rkMusicKind(ask)) return false;
     if (/(유튜브|유투브|youtube|네이버|naver)/i.test(ask)) return false;   /* 사이트를 직접 말했으면 그대로 연다 */
+    /* v775(사장님 지시 2026-12-17) — 노래를 "틀어 달라·들려 달라"고 했으면 거절하거나 묻지 말고 바로 연다.
+       가사·정보를 묻는 말만 예전처럼 답변 + 네이버·유튜브 연결 버튼으로 받는다. */
+    if (/(틀어|들려|들어\s*봐|듣고\s*싶|듣자|재생|불러|켜\s*줘|노래방)/.test(ask)) return false;
     return true;
   } catch (e) { return false; }
 }
