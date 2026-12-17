@@ -116,11 +116,11 @@
   var T = {
     title: ['공개 라이브 전국관제', 'Live Nationwide Dispatch', '公开实况全国调度', '公開ライブ全国管制', 'Điều hành toàn quốc trực tiếp'],
     sub: ['전국 렉카 관제 · 가림 표시', 'Tow dispatch · data masked', '拖车调度 · 已隐藏信息', 'レッカー管制 · 個人情報は非表示', 'Điều xe · ẩn thông tin'],
-    subAdm: ['4984 관리자 — 실명·번호판·연락처·실좌표', '4984 admin · names, plates, GPS', '4984 管理员 · 实名·车牌·坐标', '4984 管理者 · 実名·ナンバー·実座標', 'Quản trị 4984 · tên, biển số, GPS'],
+    subAdm: ['관리자 — 실명·번호판·연락처·실좌표 (인증 후)', 'Admin · names, plates, GPS (after sign-in)', '管理员 · 实名·车牌·坐标（认证后）', '管理者 · 実名·ナンバー·実座標（認証後）', 'Quản trị · tên, biển số, GPS (sau khi xác thực)'],
     subDrv: ['기사 모드 — 위치 송출 · 수락 · 도착 안내', 'Driver mode · share location, accept, arrive', '司机模式 · 共享位置·接单·到达通知', 'ドライバーモード · 位置送信·受諾·到着案内', 'Chế độ tài xế · chia sẻ vị trí, nhận, đến'],
     rGuest: ['고객', 'Customer', '客户', 'お客様', 'Khách'],
     rDrv: ['기사', 'Driver', '司机', 'ドライバー', 'Tài xế'],
-    rAdm: ['4984', '4984', '4984', '4984', '4984'],
+    rAdm: ['관리자', 'Admin', '管理员', '管理者', 'Quản trị'],
     cNation: ['전국', 'Nationwide', '全国', '全国', 'Toàn quốc'],
     cNear: ['내 주변', 'Near me', '我的周边', '現在地周辺', 'Quanh tôi'],
     cCctv: ['고속도로 CCTV', 'Highway CCTV', '高速 CCTV', '高速道路 CCTV', 'CCTV cao tốc'],
@@ -165,7 +165,7 @@
     dRecall: ['수락 후 3분 동안 안 움직여 자동 회수됐습니다.', 'No movement for 3 minutes after accepting — returned automatically.', '接单后3分钟未移动，已自动回收。', '受諾後3分間動かないため自動で戻りました。', 'Không di chuyển 3 phút sau khi nhận — đã tự thu hồi.'],
     toastNoGeo: ['위치를 확인하지 못했습니다. 위치 권한을 허용해 주세요.', 'Could not get your location. Please allow location.', '无法获取位置，请允许定位。', '位置を取得できません。位置情報を許可してください。', 'Không lấy được vị trí. Hãy cho phép vị trí.'],
     toastAdmLock: ['4984 관리자 키가 필요합니다.', 'The 4984 admin key is required.', '需要 4984 管理员密钥。', '4984 管理者キーが必要です。', 'Cần khóa quản trị 4984.'],
-    toastAdmOk: ['4984 관리자 — 전체 정보로 전환했습니다.', '4984 admin — full details enabled.', '4984 管理员 — 已显示完整信息。', '4984 管理者 — 全体情報を表示します。', 'Quản trị 4984 — đã hiện đầy đủ.'],
+    toastAdmOk: ['관리자 — 전체 정보로 전환했습니다.', 'Admin — full details enabled.', '管理员 — 已显示完整信息。', '管理者 — 全体情報を表示します。', 'Quản trị — đã hiện đầy đủ.'],
     toastQuad: ['4종 한방 — 전국·상세·CCTV·카메라', '4-in-1 — nation, detail, CCTV, camera', '四合一 — 全国·详情·CCTV·相机', '4種まとめて — 全国·詳細·CCTV·カメラ', 'Bộ 4 trong 1 — toàn quốc, chi tiết, CCTV, camera'],
     toastFeed: ['이 폰에서 기사 위치를 켰습니다 — 관제판에 바로 뜹니다.', 'Location sharing on — you appear on the board now.', '已开启位置共享 — 调度盘已显示。', '位置送信オン — 管制盤に表示されます。', 'Đã bật chia sẻ — bạn hiện trên bảng điều hành.'],
     lsTitle: ['언어 · 국적', 'Language', '语言 · 国籍', '言語・国籍', 'Ngôn ngữ'],
@@ -923,12 +923,12 @@
     var m = langMeta();
     langBtn.setAttribute('data-lang', LANG);
     langBtn.classList.toggle('on', LANG !== 'ko');
-    langBtn.innerHTML = SVG.globe + '<span class="rkpb-lcur">' + (LANG === 'ko' ? '🌐 ENG' : '🌐 ' + m.short) + '</span>';
+    langBtn.innerHTML = SVG.globe + '<span class="rkpb-lcur">' + (LANG === 'ko' ? 'ENG' : m.short) + '</span>';
     langBtn.setAttribute('aria-label', t('lsTitle'));
     var b2 = $('rkpb-lang');
     if (b2) {
       b2.setAttribute('data-lang', LANG);
-      b2.innerHTML = SVG.globe + '<span>' + esc(LANG === 'ko' ? '🌐 ENG' : m.short) + '</span>';
+      b2.innerHTML = SVG.globe + '<span>' + esc(LANG === 'ko' ? 'ENG' : m.short) + '</span>';
     }
   }
   function buildLangBtn() {
@@ -1457,6 +1457,13 @@
   function setRole(r) {
     if (r === 'adm' && !(typeof window.admKey === 'function' && window.admKey())) {
       toast(t('toastAdmLock'));
+      /* v789 — «관리자» 탭은 무조건 잠금: 인증 창(핀 4자리 / RK 코드)을 띄우고,
+         통과해 관리자 키가 생기면 그때 이 화면을 관리자 모드로 바꾼다. */
+      try {
+        if (typeof window.rkAdminWarn === 'function') window.rkAdminWarn();
+        else if (typeof window.openAdminSheet === 'function') window.openAdminSheet();
+      } catch (eA) {}
+      armAdmWatch();
       return;
     }
     S.role = r === 'adm' ? 'adm' : r === 'drv' ? 'drv' : 'guest';
@@ -1479,6 +1486,25 @@
     hideCard();
     paintPins();
     paintStatus();
+  }
+
+  /* v789 — 관리자 인증을 기다렸다가, 통과하면 그 자리에서 관리자 모드로 */
+  var admWatchT = 0;
+  function armAdmWatch() {
+    if (admWatchT) return;
+    var n = 0;
+    admWatchT = setInterval(function () {
+      n++;
+      var k = '';
+      try { k = (typeof window.admKey === 'function' && window.admKey()) || ''; } catch (e0) {}
+      if (k) {
+        try { clearInterval(admWatchT); } catch (e1) {}
+        admWatchT = 0;
+        setRole('adm');
+        return;
+      }
+      if (n > 150) { try { clearInterval(admWatchT); } catch (e2) {} admWatchT = 0; }
+    }, 600);
   }
 
   /* ── 9-3. 미니맵 톡 → 그 지역으로 점프 ─────────────────────────────────── */

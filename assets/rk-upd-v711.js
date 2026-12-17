@@ -11,8 +11,8 @@
   if (window.__rkUpd711) return;
   window.__rkUpd711 = 1;
 
-  var VER = 'v788';
-  var MSG = '새로워졌어요: 경유지 캠프 적재물 하차를 시간당 50,000원으로 계산하고(할증 대상 소계 포함), 레키가 윙 열린 사진의 적재물 실림을 구분해 적재물 운송·캠프 경유 하차를 안내합니다. 내 위치 지도는 손으로 키운 배율을 그대로 지키고, 멀티 전국 관제 지도는 톡 하면 바로 열립니다';
+  var VER = 'v789';
+  var MSG = '새로워졌어요: 레키가 하루 한 번 새 모습으로 변신합니다 — 오늘은 「겨울 아침 목도리 레키」. 대문 인사 줄 아래 「오늘의 레키」를 톡하면 움직이는 모습(5초 반복 영상)과 지난 변신 기록을 보여 주고, 레키는 자기 변신을 기억해 「오늘 내 모습 어때?」에 스스로 답합니다';
   var KEY = 'rk_seen_ver_v1';
   var SHOW_MS = 6500;
   var SVG_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'

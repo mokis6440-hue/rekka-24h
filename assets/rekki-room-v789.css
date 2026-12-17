@@ -1,0 +1,123 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v789 — 1:1 음성 대화방 정리 (사장님 실기기 캡처 2026-12-18 06:28)
+     「상단 절반 이상이 완전히 빈 흰 화면」 · 「채팅방 레키 모습 짤리고 덜 정리한 배경 보임」
+
+   원인
+     ① 2분할 격자(#vs-wall)의 첫 줄이 `minmax(116px, 1fr)` 로 남는 높이를 다 먹는데,
+        그 안의 무대(.vs-scroll)는 v785 에서 196~256px 로 고정 → 격자 줄(401px)과 무대(256px)
+        사이 145px(폰에 따라 250px+)가 **아무것도 없는 빈 칸**으로 남았다.
+     ② 레키 무대(#vs-tv-main)가 «유리 카드»(.vs-tv)라 흰 판·그림자·입체 틸트가 깔리고,
+        3D 클립의 거의 흰 바탕(246,250,254)이 그 위에서 **기울어진 흰 네모 카드**처럼 보였다.
+        클립은 무대보다 넓은 비율이라 오른쪽·아래가 잘렸다.
+   고침
+     · 첫 줄을 내용 높이(auto)로 — 무대는 256px 그대로, 남는 높이는 대화창(.vs-talk)이 받는다 → 빈 칸 0
+     · 무대의 흰 유리 카드 껍데기(배경·그림자·테두리·틸트)를 걷는다 → 하늘 배경에 그대로 어우러짐
+     · 레키는 object-fit: contain + 여유 패딩 → 바퀴·후크·양옆이 잘리지 않는다
+     · 클립의 흰 바탕은 밝은 테마에서 multiply 로 무대에 녹인다(밤 테마는 그대로)
+   원조 레키 그림·3D 클립 자체와 다른 화면(01·TV·지도)은 건드리지 않는다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 빈 칸 0 — 무대 줄은 내용만큼, 남는 높이는 대화창이 받는다 ─────────── */
+@media (max-width: 899px) {
+  #rk-vs.rk-lay-on.vs-split[data-rklay="2"] #vs-wall,
+  #rk-vs.rk-lay-on.vs-split[data-rklay="solo"] #vs-wall {
+    grid-template-rows: auto auto auto minmax(210px, 1fr) !important;
+  }
+  #rk-vs.rk-lay-on.vs-split #vs-tv-main,
+  #rk-vs.rk-lay-on.vs-split #vs-tv-main > .vs-tv-bd {
+    height: auto !important;
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    align-self: start !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  #rk-vs.rk-lay-on.vs-split #vs-tv-main > .vs-tv-bd > .vs-scroll,
+  #rk-vs.rk-lay-on.vs-split #vs-tv-main .vs-mid {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  #rk-vs.rk-lay-on.vs-split .vs-talk {
+    height: auto !important;
+    min-height: 210px !important;
+  }
+}
+@media (min-width: 900px) {
+  #rk-vs.rk-lay-on.vs-split[data-rklay="2"] #vs-wall,
+  #rk-vs.rk-lay-on.vs-split[data-rklay="solo"] #vs-wall {
+    grid-template-rows: auto auto auto minmax(0, 1fr) !important;
+  }
+  #rk-vs.rk-lay-on.vs-split #vs-tv-main,
+  #rk-vs.rk-lay-on.vs-split #vs-tv-main > .vs-tv-bd {
+    height: auto !important;
+    flex: 0 0 auto !important;
+    align-self: start !important;
+    width: 100% !important;
+  }
+  #rk-vs.rk-lay-on.vs-split #vs-tv-main > .vs-tv-bd > .vs-scroll,
+  #rk-vs.rk-lay-on.vs-split #vs-tv-main .vs-mid {
+    width: 100% !important;
+  }
+}
+
+/* ── ② 흰 유리 카드·기울임 껍데기 제거 — 무대는 하늘에 그대로 ─────────────── */
+#rk-vs.vs-split #vs-tv-main {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  transform: none !important;
+  transform-style: flat !important;
+  filter: none !important;
+}
+#rk-vs.vs-split #vs-tv-main::before,
+#rk-vs.vs-split #vs-tv-main::after,
+#rk-vs.vs-split #vs-tv-main > .vs-tv-bd::before,
+#rk-vs.vs-split #vs-tv-main > .vs-tv-bd::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+/* 머리줄(1 레키 AI)은 남기되 유리 띠는 걷어 무대를 가리지 않게 */
+#rk-vs.vs-split #vs-tv-main > .vs-tv-hd {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+/* 레키를 감싸던 흰 상자들 */
+#rk-vs.vs-split #vs-tv-main .vs-tv-bd,
+#rk-vs.vs-split #vs-tv-main .vs-scroll,
+#rk-vs.vs-split #vs-tv-main .vs-mid,
+#rk-vs.vs-split #vs-tv-main .vs-hero,
+#rk-vs.vs-split #vs-tv-main .vs-hero-in,
+#rk-vs.vs-split #vs-tv-main .vs-hero-lekki,
+#rk-vs.vs-split #vs-tv-main .vs-face {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+#rk-vs.vs-split #vs-tv-main .vs-hero,
+#rk-vs.vs-split #vs-tv-main .vs-hero-in { transform: none !important; }
+
+/* ── ③ 레키 차체가 잘리지 않게 — contain + 여유 ──────────────────────────── */
+#rk-vs.vs-split #vs-tv-main .vs-hero-img,
+#rk-vs.vs-split #vs-tv-main video.vs-hero-3d {
+  object-fit: contain !important;
+  object-position: 50% 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 6px 6px 5px !important;
+  box-sizing: border-box !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+/* 클립의 거의 흰 바탕을 무대에 녹인다 — 밤 테마에서는 그대로 */
+#rk-vs:not([data-part="night"]).vs-split #vs-tv-main video.vs-hero-3d { mix-blend-mode: darken; }
+#rk-vs:not([data-part="night"]).vs-split #vs-tv-main .vs-hero-img { mix-blend-mode: multiply; }

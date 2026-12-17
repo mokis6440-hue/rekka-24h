@@ -662,12 +662,12 @@
       el = document.createElement('div');
       el.id = 'rkh3-ctrl';
       el.setAttribute('role', 'group');
-      el.setAttribute('aria-label', '상황실 빠른 단추 — 레키 · 정산 · 서류 · 4984');
+      el.setAttribute('aria-label', '상황실 빠른 단추 — 레키 · 정산 · 서류 · 관리자(잠금)');
       el.innerHTML =
           '<button type="button" class="pri" data-rkh3w="talk">' + SVG.rekki + '레키에게</button>'
         + '<button type="button" data-rkh3w="settle">정산</button>'
         + '<button type="button" data-rkh3w="docs">서류</button>'
-        + '<button type="button" data-rkh3w="admin">4984</button>';
+        + '<button type="button" data-rkh3w="admin" aria-label="관리자 — 인증이 필요합니다">관리자</button>';
       el.addEventListener('click', function (ev) {
         var t = ev.target; if (!t || !t.closest) return;
         var b = t.closest('[data-rkh3w]'); if (!b) return;
@@ -677,7 +677,7 @@
           if (k === 'talk') openTalk();
           else if (k === 'settle') { if (global.rkSettleOpen) global.rkSettleOpen(); else if (global.openAdminSheet) global.openAdminSheet(); }
           else if (k === 'docs') { if (global.openDocPick) global.openDocPick(); else if (global.openGuideSheet) global.openGuideSheet(); }
-          else if (k === 'admin') { if (global.openAdminSheet) global.openAdminSheet(); }
+          else if (k === 'admin') { if (global.rkAdminWarn) global.rkAdminWarn(); else if (global.openAdminSheet) global.openAdminSheet(); }
         } catch (e0) {}
       }, true);
     }

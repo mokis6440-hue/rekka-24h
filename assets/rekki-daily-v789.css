@@ -1,0 +1,231 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v789 — 오늘의 원조 레키 변신 (하루 한 번 자동 변신)
+     · 대문 인사 줄 아래 「오늘의 레키」 알약(pill) · 1:1 대화방 머리줄 썸네일 칩
+     · 톡하면 오늘의 변신 모션(5초 무한 반복) + 테마·날짜 배지 + 지난 변신 목록
+     · 영상이 안 열리면 그림으로 김 나는 모드(CSS) 폴백
+     · 원조 레키(3D 클립·1:1 무대)는 그대로 둔다 — 이 모듈은 얹기만 한다
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 대문 알약 ──────────────────────────────────────────────────────── */
+.rkd-pill {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; box-sizing: border-box; margin: 0; padding: 6px 9px 6px 7px;
+  border-radius: 14px; border: 1px solid #c8e6fb;
+  background: linear-gradient(180deg, #ffffff 0%, #eff8ff 100%);
+  box-shadow: 0 4px 12px rgba(2, 84, 140, .10);
+  font-family: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .16s ease, box-shadow .2s ease;
+}
+.rkd-pill:active { transform: scale(.985); }
+.rkd-pill:focus-visible { outline: 3px solid rgba(56, 189, 248, .8); outline-offset: 2px; }
+.rkd-pill-thumb {
+  position: relative; flex: 0 0 auto; width: 40px; height: 34px; border-radius: 10px;
+  overflow: hidden; background: linear-gradient(180deg, #e6f6ff, #d3ecff);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8), 0 2px 6px rgba(2, 84, 140, .16);
+}
+.rkd-pill-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 42% 46%; display: block; }
+.rkd-pill-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+.rkd-pill-tx b {
+  font-size: 12px; font-weight: 900; letter-spacing: -.35px; color: #0b3d63;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rkd-pill-tx em {
+  font-style: normal; font-size: 10.5px; font-weight: 800; color: #4b7595;
+  letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rkd-pill-date {
+  flex: 0 0 auto; padding: 4px 8px; border-radius: 999px;
+  background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff;
+  font-size: 10px; font-weight: 900; letter-spacing: -.2px;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, .30); white-space: nowrap;
+}
+#rk-gate[data-part="night"] .rkd-pill {
+  background: linear-gradient(180deg, #12314f 0%, #0c2743 100%); border-color: #1d4e77;
+  box-shadow: 0 6px 16px rgba(2, 12, 28, .45);
+}
+#rk-gate[data-part="night"] .rkd-pill-tx b { color: #e2f2ff; }
+#rk-gate[data-part="night"] .rkd-pill-tx em { color: #8fb6d4; }
+
+/* ── ② 대화방 머리줄 썸네일 칩 ────────────────────────────────────────── */
+.rkd-chip {
+  flex: 0 0 auto; position: relative; width: 30px; height: 30px; padding: 0;
+  border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .85);
+  background: #e6f6ff; overflow: hidden; cursor: pointer; font-family: inherit;
+  box-shadow: 0 2px 8px rgba(2, 40, 90, .22);
+  -webkit-tap-highlight-color: transparent;
+}
+.rkd-chip img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 44%; display: block; }
+.rkd-chip::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(2, 132, 199, .18);
+}
+.rkd-chip:active { transform: scale(.94); }
+.rkd-chip-dot {
+  position: absolute; right: -1px; bottom: -1px; width: 9px; height: 9px; border-radius: 50%;
+  background: #f43f5e; border: 1.5px solid #fff; box-shadow: 0 0 0 2px rgba(244, 63, 94, .22);
+  animation: rkdPulse 2.4s ease-in-out infinite;
+}
+@keyframes rkdPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.28); opacity: .72; } }
+
+/* ── ③ 시트(오늘의 레키) ──────────────────────────────────────────────── */
+#rkd-sheet {
+  position: fixed; inset: 56px 10px 86px; z-index: 9995; margin: 0 auto; max-width: 640px;
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 20px;
+  border: 1.6px solid #bae6fd; background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+  box-shadow: 0 18px 48px rgba(2, 6, 23, .34); font-family: inherit;
+  animation: rkdIn .22s ease both;
+}
+#rkd-sheet[hidden] { display: none !important; }
+@keyframes rkdIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+.rkd-hd {
+  display: flex; align-items: center; gap: 6px; padding: 10px 12px;
+  border-bottom: 1px solid #e2e8f0; background: #fff; flex: 0 0 auto;
+}
+.rkd-hd b { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 900; color: #0f172a; letter-spacing: -.3px; }
+.rkd-hd b svg { width: 15px; height: 15px; color: #0284c7; flex: 0 0 auto; }
+.rkd-hd-date { font-size: 11px; font-weight: 800; color: #0284c7; }
+.rkd-sp { flex: 1 1 auto; }
+.rkd-x {
+  width: 28px; height: 28px; border: 0; border-radius: 50%; background: #eef2f7; color: #334155;
+  font-family: inherit; font-size: 13px; font-weight: 900; cursor: pointer;
+}
+.rkd-body { flex: 1 1 auto; overflow-y: auto; padding: 11px 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+
+/* 무대 — 영상/그림 + 테마 배지 */
+.rkd-stage {
+  position: relative; border-radius: 16px; overflow: hidden; background: linear-gradient(180deg, #eaf7ff, #d5ecff);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8), 0 6px 18px rgba(2, 84, 140, .14);
+  aspect-ratio: 595 / 442; flex: 0 0 auto;
+}
+.rkd-stage video, .rkd-stage img.rkd-shot {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.rkd-stage img.rkd-shot[hidden] { display: none; }
+.rkd-badge {
+  position: absolute; left: 9px; top: 9px; z-index: 3; display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 900; letter-spacing: -.2px;
+  color: #fff; background: linear-gradient(135deg, rgba(244, 63, 94, .95), rgba(190, 18, 60, .95));
+  box-shadow: 0 4px 12px rgba(190, 18, 60, .32); white-space: nowrap; max-width: calc(100% - 18px);
+  overflow: hidden; text-overflow: ellipsis;
+}
+.rkd-now {
+  position: absolute; right: 9px; bottom: 9px; z-index: 3; padding: 4px 8px; border-radius: 999px;
+  font-size: 10px; font-weight: 900; color: #0b3d63; background: rgba(255, 255, 255, .9);
+  box-shadow: 0 2px 8px rgba(2, 40, 90, .18);
+}
+/* 김 나는 모드 — 영상이 없거나 그림 폴백일 때 살아 움직인다 */
+.rkd-steam { position: absolute; left: 4%; bottom: 8%; width: 22%; height: 34%; z-index: 2; pointer-events: none; }
+.rkd-steam i {
+  position: absolute; bottom: 0; width: 9px; height: 9px; border-radius: 50%;
+  background: radial-gradient(circle at 42% 38%, rgba(255, 255, 255, .98), rgba(226, 240, 255, .35) 62%, rgba(226, 240, 255, 0) 74%);
+  opacity: 0; animation: rkdSteam 3.4s ease-out infinite;
+}
+.rkd-steam i:nth-child(1) { left: 8%; animation-delay: 0s; }
+.rkd-steam i:nth-child(2) { left: 34%; animation-delay: .7s; }
+.rkd-steam i:nth-child(3) { left: 58%; animation-delay: 1.4s; }
+.rkd-steam i:nth-child(4) { left: 20%; animation-delay: 2.1s; }
+@keyframes rkdSteam {
+  0% { transform: translate3d(0, 6px, 0) scale(.5); opacity: 0; }
+  22% { opacity: .85; }
+  100% { transform: translate3d(9px, -46px, 0) scale(1.5); opacity: 0; }
+}
+/* 그림 폴백 — 천천히 숨쉬는 김나는 모드 */
+.rkd-stage.rkd-still img.rkd-shot { animation: rkdBreathe 6s ease-in-out infinite; }
+@keyframes rkdBreathe {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.035) translateY(-1.2%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rkd-stage.rkd-still img.rkd-shot, .rkd-steam i, .rkd-chip-dot { animation: none !important; }
+}
+
+/* 한마디 + 확인 칩 */
+.rkd-cap {
+  margin: 0; padding: 9px 11px; border-radius: 12px; background: #fff;
+  border: 1px solid #e2e8f0; font-size: 12.5px; font-weight: 800; color: #0f172a; letter-spacing: -.3px;
+  line-height: 1.45;
+}
+.rkd-cap span { color: #0284c7; }
+.rkd-checks { display: flex; flex-wrap: wrap; gap: 5px; }
+.rkd-ck {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: -.2px;
+  background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
+}
+.rkd-ck.bad { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+.rkd-ck svg { width: 11px; height: 11px; flex: 0 0 auto; }
+
+/* 지난 변신 */
+.rkd-hist { display: flex; flex-direction: column; gap: 7px; }
+.rkd-hist-hd { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 900; color: #0f172a; letter-spacing: -.25px; }
+.rkd-hist-hd em { font-style: normal; font-size: 10.5px; font-weight: 800; color: #64748b; }
+.rkd-hist-list { display: flex; gap: 7px; overflow-x: auto; padding: 1px 1px 4px; scrollbar-width: thin; }
+.rkd-hi {
+  flex: 0 0 auto; width: 92px; padding: 0; border: 1px solid #e2e8f0; border-radius: 11px; overflow: hidden;
+  background: #fff; font-family: inherit; text-align: left; cursor: default;
+}
+.rkd-hi img { display: block; width: 100%; height: 64px; object-fit: cover; object-position: 40% 46%; }
+.rkd-hi span { display: block; padding: 5px 6px 6px; }
+.rkd-hi b { display: block; font-size: 9.5px; font-weight: 900; color: #0b3d63; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rkd-hi em { display: block; font-style: normal; font-size: 9px; font-weight: 800; color: #64748b; }
+.rkd-hi.today { border-color: #7dd3fc; box-shadow: 0 0 0 2px rgba(56, 189, 248, .18); }
+.rkd-empty { font-size: 11px; font-weight: 700; color: #64748b; }
+.rkd-note {
+  margin: 0; font-size: 10.5px; font-weight: 700; color: #64748b; letter-spacing: -.2px; line-height: 1.5;
+  display: flex; align-items: flex-start; gap: 5px;
+}
+.rkd-note svg { width: 12px; height: 12px; flex: 0 0 auto; margin-top: 1px; color: #0284c7; }
+.rkd-backdrop {
+  position: fixed; inset: 0; z-index: 9994; background: rgba(2, 6, 23, .34);
+  backdrop-filter: blur(1.2px); -webkit-backdrop-filter: blur(1.2px);
+}
+.rkd-backdrop[hidden] { display: none !important; }
+
+@media (max-width: 380px) {
+  .rkd-pill-thumb { width: 36px; height: 31px; }
+  .rkd-pill-date { display: none; }
+  .rkd-hi { width: 84px; }
+}
+
+/* ── ③-b 첫 화면 3D 레키 칸 배지 — 레키를 가리지 않게 칸 아래쪽 ──────────── */
+#rkla .rkla-live-pane.rk3d-pane { position: relative; }
+.rkd-home {
+  position: absolute; left: 7px; bottom: 7px; z-index: 6;
+  display: inline-flex; align-items: center; gap: 4px;
+  max-width: calc(100% - 14px); padding: 4px 8px 4px 6px;
+  border-radius: 999px; border: 1px solid rgba(255, 255, 255, .85);
+  background: rgba(255, 255, 255, .82);
+  -webkit-backdrop-filter: blur(8px) saturate(1.15); backdrop-filter: blur(8px) saturate(1.15);
+  color: #0b3d63; font-family: inherit; font-size: 9.5px; font-weight: 900; letter-spacing: -.25px;
+  box-shadow: 0 2px 9px rgba(2, 40, 90, .18); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; white-space: nowrap; overflow: hidden;
+}
+.rkd-home b { font-size: 9.5px; font-weight: 900; }
+.rkd-home em {
+  font-style: normal; font-size: 9px; font-weight: 800; color: #0b6a94;
+  overflow: hidden; text-overflow: ellipsis; max-width: 108px;
+}
+.rkd-home-dot {
+  width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto;
+  background: linear-gradient(135deg, #f43f5e, #be123c);
+  box-shadow: 0 0 0 2px rgba(244, 63, 94, .18);
+  animation: rkdPulse 2.4s ease-in-out infinite;
+}
+.rkd-home:active { transform: scale(.97); }
+#rkla.rkla-st-folders[data-part="night"] .rkd-home { background: rgba(16, 40, 66, .78); color: #e2f2ff; border-color: rgba(125, 211, 252, .35); }
+#rkla.rkla-st-folders[data-part="night"] .rkd-home em { color: #a8d7f5; }
+@media (max-width: 380px) {
+  .rkd-home { font-size: 9px; padding: 3px 7px 3px 5px; }
+  .rkd-home em { max-width: 84px; }
+}
+
+/* ── v789 보정 — 창 안 SVG 아이콘 크기 고정(아이콘이 화면만큼 커지던 것) ─────── */
+#rkd-sheet svg { flex: 0 0 auto !important; max-width: 22px !important; max-height: 22px !important; }
+#rkd-sheet .rkd-hd b svg { width: 15px !important; height: 15px !important; }
+#rkd-sheet .rkd-hist-hd svg { width: 13px !important; height: 13px !important; }
+#rkd-sheet .rkd-note svg { width: 12px !important; height: 12px !important; }
+#rkd-sheet .rkd-ck svg { width: 11px !important; height: 11px !important; }
+#rkd-sheet .rkd-hist-hd { white-space: nowrap; overflow: hidden; }
+#rkd-sheet .rkd-hist-hd em { white-space: nowrap; }
+#rkd-sheet .rkd-hist-list { min-height: 96px; }

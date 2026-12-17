@@ -1,0 +1,167 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v789 — [이 지역 CCTV 더 보기] 를 지도 위에서 «지도 아래 줄»로 (사장님 지시 2026-12-18 06:32)
+     · 지도 가운데 위에 떠서 지도를 가리던 빨간 알약을 지도 밖 아래 줄로 내린다
+       (하단 바 [카메라·재생 중·다시 찾기 … 지도 접기] 바로 밑)
+     · 단추는 없애지 않는다 — 지도를 옮겼을 때만 나타나는 동작은 그대로
+     · 지도 전체화면(#cctv-map.full)에서는 지도가 화면을 덮으므로 아래 줄 단추는 감춘다
+       (전체화면에는 이미 [다시 찾기]가 지도 안에 있다)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+body #cctv-sheet .cctv-mapbox > .cctv-more {
+  position: static !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  top: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  height: 28px;
+  margin: 0 !important;
+  align-self: stretch !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 0 10px !important;
+  border-radius: 10px !important;
+  border-width: 1px !important;
+  font-size: 10.5px !important;
+  letter-spacing: -.3px;
+  z-index: auto !important;
+}
+body #cctv-sheet .cctv-mapbox > .cctv-more:not(.show) { display: none !important; }
+body #cctv-sheet .cctv-mapbox > .cctv-more.show { display: inline-flex !important; }
+body #cctv-sheet .cctv-mapbox > .cctv-more:active { transform: scale(.985) !important; }
+body #cctv-sheet .cctv-mapbox > .cctv-more .rkbtn-rk.xs { width: 17px !important; height: 17px !important; }
+body #cctv-sheet .cctv-mapbox > .cctv-more .rkbtn-rk.xs > img { width: 17px !important; height: 17px !important; }
+body #cctv-sheet .cctv-mapbox > .cctv-more #cctv-more-tx { font-size: 10.5px !important; font-weight: 900; }
+body #cctv-sheet .cctv-mapbox > .cctv-more .rk-ico { width: 11px !important; height: 11px !important; }
+
+/* 지도 전체화면 — 지도가 화면을 다 덮으므로 아래 줄 단추는 감춘다 */
+body.cctv-map-full #cctv-sheet .cctv-mapbox > .cctv-more { display: none !important; }
+
+/* 지도가 접혀(mapbox hidden) 있을 때도 당연히 감춘다 */
+body #cctv-sheet .cctv-mapbox[hidden] > .cctv-more { display: none !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v789 — 지도 상단 두 줄([일반|위성|지형|교통정보] · [내 위치 탐색 반경 · 카메라])
+          규격·높이 정렬 (사장님 지시 2026-12-18 06:35)
+     · 둥근 모서리에 «일반» 글자가 걸려 잘리고, 탭 줄과 반경 안내가 붙어 겹치던 것
+     · 지도 안쪽 여백 8px · 탭 줄 높이 32px(탭 26px) · 반경 줄은 그 아래 6px 띄워 46px
+   ══════════════════════════════════════════════════════════════════════════ */
+body #cctv-sheet .cctv-map > .cctv-maptabs {
+  left: 8px !important;
+  right: 76px !important;
+  top: 8px !important;
+  height: 32px !important;
+  padding: 3px !important;
+  gap: 3px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+body #cctv-sheet .cctv-map > .cctv-maptabs .cctv-maptab {
+  height: 26px !important;
+  min-height: 0 !important;
+  padding: 0 3px !important;
+  line-height: 26px !important;
+  font-size: 10px !important;
+  letter-spacing: -.2px !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  display: block !important;
+}
+/* 반경·카메라 안내 — 탭 줄 바로 아래 한 줄, 왼쪽 맞춤 */
+body #cctv-sheet .cctv-map > .cctv-ringcap,
+body #cctv-sheet .cctv-map .cctv-ringcap {
+  top: 46px !important;
+  left: 8px !important;
+  right: auto !important;
+  max-width: calc(100% - 84px) !important;
+  height: 20px !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+}
+/* 지도 조작 단추(＋ － 내위치 확대)는 두 줄 아래에서 시작 — 겹침 0 */
+body #cctv-sheet .cctv-mapctl { top: 46px !important; }
+/* 지도 전체화면에서도 같은 규격 */
+body #cctv-sheet .cctv-map.full > .cctv-maptabs {
+  top: calc(10px + env(safe-area-inset-top, 0px)) !important;
+  left: 10px !important;
+  right: 56px !important;
+}
+body #cctv-sheet .cctv-map.full > .cctv-ringcap {
+  top: calc(48px + env(safe-area-inset-top, 0px)) !important;
+  left: 10px !important;
+}
+body #cctv-sheet .cctv-map.full .cctv-mapctl { top: calc(48px + env(safe-area-inset-top, 0px)) !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v789 — 지도 위 모든 단추를 «깔끔한 반투명»으로 통일 (사장님 지시 2026-12-18 06:38)
+     rgba(255,255,255,.72) + blur(8px) — 지도가 비쳐 보이게. 글자는 진한 남색.
+     대상: 지도종류 탭 · 반경/카메라 칩 · 조작(＋－위치 확대) · 카메라/재생중/다시 찾기
+           · 지도 접기 · 이 지역 CCTV 더 보기
+   ══════════════════════════════════════════════════════════════════════════ */
+body #cctv-sheet .cctv-map > .cctv-maptabs {
+  background: rgba(255, 255, 255, .72) !important;
+  border-color: rgba(255, 255, 255, .9) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.15) !important;
+  backdrop-filter: blur(8px) saturate(1.15) !important;
+  box-shadow: 0 3px 12px rgba(2, 20, 36, .14) !important;
+}
+body #cctv-sheet .cctv-map > .cctv-maptabs .cctv-maptab { color: #0b3a5c !important; }
+body #cctv-sheet .cctv-map > .cctv-maptabs .cctv-maptab.on {
+  background: rgba(2, 132, 199, .82) !important;
+  background-image: linear-gradient(135deg, rgba(56, 189, 248, .82), rgba(2, 132, 199, .88)) !important;
+  color: #fff !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+body #cctv-sheet .cctv-map > .cctv-maptabs .cctv-maptab.on[data-layer="traffic"] {
+  background-image: linear-gradient(135deg, rgba(251, 146, 60, .84), rgba(220, 38, 38, .88)) !important;
+}
+body #cctv-sheet .cctv-map > .cctv-ringcap {
+  background: rgba(255, 255, 255, .72) !important;
+  border: 1px solid rgba(255, 255, 255, .9) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(8px) !important;
+  box-shadow: 0 2px 9px rgba(2, 20, 36, .14) !important;
+}
+body #cctv-sheet .cctv-mapctl .cctv-mapbtn {
+  background: rgba(255, 255, 255, .72) !important;
+  background-image: none !important;
+  border-color: rgba(255, 255, 255, .9) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(8px) !important;
+  box-shadow: 0 2px 8px rgba(2, 20, 36, .14) !important;
+}
+body #cctv-sheet .cctv-map > .cctv-mapkey {
+  background: rgba(255, 255, 255, .72) !important;
+  border-color: rgba(255, 255, 255, .9) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.15) !important;
+  backdrop-filter: blur(8px) saturate(1.15) !important;
+  box-shadow: 0 2px 9px rgba(2, 20, 36, .14) !important;
+}
+body #cctv-sheet .cctv-map > .cctv-mapkey .cctv-again {
+  background: rgba(224, 242, 254, .78) !important;
+  border-color: rgba(2, 132, 199, .4) !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+body #cctv-sheet .cctv-map > .cctv-mapfoot .cctv-mapfold {
+  background: rgba(255, 255, 255, .72) !important;
+  border-color: rgba(255, 255, 255, .9) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(8px) !important;
+  box-shadow: 0 2px 9px rgba(2, 20, 36, .14) !important;
+}
+body #cctv-sheet .cctv-mapbox > .cctv-more {
+  background: rgba(190, 18, 60, .78) !important;
+  border-color: rgba(255, 255, 255, .82) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(8px) !important;
+  box-shadow: 0 3px 12px rgba(2, 20, 36, .2) !important;
+}
+body #cctv-sheet .cctv-mapbox > .cctv-more:not(.hot) {
+  background: rgba(255, 255, 255, .72) !important;
+  color: #0b3a5c !important;
+}
+body #cctv-sheet .cctv-mapbox > .cctv-more:not(.hot) .rk-ico { color: #0b3a5c !important; filter: none !important; }
