@@ -35,8 +35,11 @@
   };
 
   /* ── 1층 ① 3D 레키 칸 ─────────────────────────────────────────────────── */
-  var CLIP_ORDER = ['idle-listen', 'happy', 'music', 'perk-up', 'idle-low'];
-  var clipIx = 0, clipTimer = 0, paneReady = 0;
+  /* v786(사장님 지시 2026-12-17 21:31 "레키 조금더 동작을 많이 하도록") —
+     가만히 있을 때도 rekki-3d-loops 클립이 몇 초마다 자연스럽게 번갈아 움직인다.
+     (기존에는 tick 마다 타이머를 새로 걸어 실제로는 한 번도 돌지 않았다 — 늘 idle-listen) */
+  var CLIP_ORDER = ['idle-listen', 'perk-up', 'happy', 'music', 'thinking', 'idle-low', 'empathy', 'sad', 'karaoke'];
+  var clipIx = 0, clipTimer = 0, paneReady = 0, clipLast = 'idle-listen';
 
   function clipSrc(k, fmt) {
     try { if (typeof global.RK3D_SRC === 'function') return global.RK3D_SRC(k, fmt); } catch (e) {}
@@ -82,7 +85,7 @@
       var bus = false;
       try {
         var v = $('rkh3-v');
-        if (v) { var k = v.getAttribute('data-k') || ''; if (/dispatch|speak|think|dp/i.test(k)) bus = true; }
+        if (v) { var k = v.getAttribute('data-k') || ''; if (/^dispatch|dp$|^talk/i.test(k)) bus = true; }
         var vs = $('rk-vs');
         if (vs && !vs.hidden) bus = true;
       } catch (e) {}
