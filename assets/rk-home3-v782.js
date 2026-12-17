@@ -503,13 +503,125 @@
     }
   }
 
+  /* ── 세 탭의 역할·분위기 (사장님 확정 19:14) ──────────────────────────
+     유리 폴더 = 밝은 미니 위젯 + 돌발 1줄 · 레키 TV = 다크 네온 · 멀티 모니터 = 관제실 톤 */
+  function styleOf() {
+    try { if (global.rkLauncher753 && global.rkLauncher753.state) return global.rkLauncher753.state().style || ''; } catch (e) {}
+    var r = $('rkla'); if (!r) return '';
+    if (r.classList.contains('rkla-st-fan')) return 'fan';
+    if (r.classList.contains('rkla-st-multi')) return 'multi';
+    return 'folders';
+  }
+  function briefLine() {
+    var host = $('rkla-live');
+    if (!host || !host.parentNode) return;
+    var el = $('rkh3-brief');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'rkh3-brief';
+      el.setAttribute('role', 'status');
+      el.innerHTML = '<i class="d"></i><b>주변 돌발</b><span id="rkh3-brief-tx">확인 중…</span><button type="button" id="rkh3-brief-go">CCTV</button>';
+      try { host.parentNode.insertBefore(el, host.nextSibling); } catch (e0) { return; }
+      var go = el.querySelector('#rkh3-brief-go');
+      if (go) go.addEventListener('click', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        try { if (global.rkCctvOpen) return global.rkCctvOpen({}); } catch (e) {}
+        try { if (global.rklaLive && global.rklaLive.pick) global.rklaLive.pick('now'); } catch (e1) {}
+      });
+    }
+    var st = styleOf();
+    el.classList.toggle('on', st === 'folders');
+    if (st !== 'folders') return;
+    var tx = $('rkh3-brief-tx');
+    if (!tx) return;
+    var t = '';
+    var ban = $('rk-inc-banner');
+    if (ban && ban.classList.contains('on')) t = (ban.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!t) {
+      try {
+        var s = global.RK_PUB && global.RK_PUB.state ? global.RK_PUB.state() : null;
+        if (s && s.inc) t = '관제 돌발 ' + s.inc + '건 · 전국 관제망 ' + (s.hubs || 0) + '곳';
+        else if (s) t = '지금 돌발 없음 · 관제망 ' + (s.hubs || 0) + '곳 정상';
+      } catch (e2) {}
+    }
+    if (!t) t = '지금 돌발 없음 · 내 주변 조용합니다';
+    t = t.replace(/^돌발 소식이 있어요\s*/, '').slice(0, 60);
+    if (tx.textContent !== t) tx.textContent = t;
+  }
+  function ctrlBar() {
+    var st = styleOf();
+    var el = $('rkh3-ctrl');
+    if (st !== 'multi') { if (el) el.classList.remove('on'); return; }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'rkh3-ctrl';
+      el.setAttribute('role', 'group');
+      el.setAttribute('aria-label', '상황실 빠른 단추 — 레키 · 정산 · 서류 · 4984');
+      el.innerHTML =
+          '<button type="button" class="pri" data-rkh3w="talk">' + SVG.rekki + '레키에게</button>'
+        + '<button type="button" data-rkh3w="settle">정산</button>'
+        + '<button type="button" data-rkh3w="docs">서류</button>'
+        + '<button type="button" data-rkh3w="admin">4984</button>';
+      document.body.appendChild(el);
+      el.addEventListener('click', function (ev) {
+        var t = ev.target; if (!t || !t.closest) return;
+        var b = t.closest('[data-rkh3w]'); if (!b) return;
+        ev.preventDefault(); ev.stopPropagation();
+        var k = b.getAttribute('data-rkh3w');
+        try {
+          if (k === 'talk') openTalk();
+          else if (k === 'settle') { if (global.rkSettleOpen) global.rkSettleOpen(); else if (global.openAdminSheet) global.openAdminSheet(); }
+          else if (k === 'docs') { if (global.openDocPick) global.openDocPick(); else if (global.openGuideSheet) global.openGuideSheet(); }
+          else if (k === 'admin') { if (global.openAdminSheet) global.openAdminSheet(); }
+        } catch (e0) {}
+      }, true);
+    }
+    el.classList.add('on');
+  }
+
   /* ── 모니터 판이 바뀌면 «내 위치» 지도·영상을 다시 살린다 ─────────────────
      사장님 실기기 캡처(19:08~19:10) — 탭 전환·2분할 리사이즈 직후 내 위치 칸이 하얗게 비고,
      멀티 모니터 홍보영상이 검게 멈추던 것 */
   var FIXT = 0;
+  var TILE_SWAP = 0;
   function mapFix() {
     try { if (global.RK_PUB && global.RK_PUB.nowMapFix) global.RK_PUB.nowMapFix(); } catch (e) {}
     try { global.dispatchEvent(new Event('resize')); } catch (e1) {}
+    /* 타일이 하나도 안 그려지면(하얀 화면) 다른 지도 타일로 갈아 끼운다 — 사장님 캡처 19:08 */
+    try {
+      var host = $('rkpb-nowmap');
+      if (host && host.offsetWidth > 40 && !TILE_SWAP) {
+        var ts = host.querySelectorAll('img.leaflet-tile');
+        var ok = 0, bad = 0;
+        for (var i = 0; i < ts.length; i++) {
+          if (ts[i].complete && ts[i].naturalWidth > 0) ok++; else if (ts[i].complete) bad++;
+        }
+        if (ts.length && ok === 0 && bad > 0) mapRetile();
+      }
+    } catch (e2) {}
+  }
+  function mapRetile() {
+    var m = null;
+    try { m = global.RK_PUB && global.RK_PUB.nowMap ? global.RK_PUB.nowMap() : null; } catch (e) {}
+    if (!m || !global.L) return;
+    TILE_SWAP = 1;
+    try {
+      for (var k in m._layers) {
+        var l = m._layers[k];
+        try { if (l && l._url) m.removeLayer(l); } catch (e0) {}
+      }
+      var urls = [
+        'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+        'https://tile.openstreetmap.de/{z}/{x}/{y}.png'
+      ];
+      var lay = global.L.tileLayer(urls[0], { maxZoom: 19, crossOrigin: true, subdomains: 'abcd' });
+      lay.on('tileerror', function () {
+        try { m.removeLayer(lay); } catch (e1) {}
+        if (TILE_SWAP < 2) { TILE_SWAP = 2; global.L.tileLayer(urls[1], { maxZoom: 19, crossOrigin: true }).addTo(m); }
+      });
+      lay.addTo(m);
+      m.invalidateSize({ pan: false });
+    } catch (e3) {}
   }
   function videoFix() {
     /* 모니터·대문 TV 영상이 «멈춘 채» 남아 있으면 조용히 다시 튼다(사용자가 일시정지한 것은 건드리지 않음) */
@@ -531,6 +643,7 @@
     setTimeout(function () { mapFix(); }, delay == null ? 240 : delay);
     setTimeout(function () { mapFix(); }, 900);
     setTimeout(function () { videoFix(); }, 600);
+    setTimeout(function () { mapFix(); }, 2200);
   }
 
   /* ══ 모니터 4분할 — CCTV · 전국관제 · 주변 카메라 · 레키 ═══════════════
@@ -838,6 +951,8 @@
       try { paintBottom(); } catch (e4) {}
       try { roomSync(); } catch (e5) {}
       try { pfSync(); } catch (e6) {}
+    try { briefLine(); } catch (e9) {}
+    try { ctrlBar(); } catch (e10) {}
     /* 고무줄로 모니터 크기가 바뀌면(전체화면·접기 포함) 지도 판을 다시 잡는다 */
     try {
       var stg = $('rkla-live-stage');
