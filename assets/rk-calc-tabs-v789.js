@@ -41,7 +41,13 @@
     /* ① 2-1 요금표 — 사용탭의 «요금 안내» 장(#fee)을 통째로 이 계산기 안 2-1 로 */
     var fee = document.getElementById('fee');
     if (fee && fee.parentNode !== p2) {
-      try { fee.classList.add('rkc789-fee-in'); p2.appendChild(fee); } catch (e0) {}
+      try {
+        fee.classList.add('rkc789-fee-in');
+        p2.appendChild(fee);
+        /* 요금표는 접힘을 펼쳐 두어 2-1 을 열면 바로 보이게 */
+        var fd = fee.querySelector('details');
+        if (fd) fd.open = true;
+      } catch (e0) {}
     }
     qa('details', panel).forEach(function (d) {
       if (isFeeBlock(d) && d.parentNode !== p2) { try { p2.appendChild(d); } catch (e9) {} }

@@ -43,8 +43,10 @@
     var p = panel();
     if (!p) return;
     var fb = p.querySelector('.sheet-fb, .fv-fb');
+    if (!fb) return;
+    if (fb.closest && fb.closest('.rkc789-page')) return;   /* 3장 넘김의 2-2 설명서 장이 이미 받았다 */
     var body = p.querySelector('.fold-body') || p;
-    if (fb && body && fb.parentNode !== body) { try { body.appendChild(fb); } catch (e0) {} }
+    if (body && fb.parentNode !== body) { try { body.appendChild(fb); } catch (e0) {} }
   }
 
   function tick() {
