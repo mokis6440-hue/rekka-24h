@@ -220,7 +220,7 @@
     [now, favhead, favacts, chips, listhead, list, acts, copyb].forEach(function (el) { moved += into(p2, el); });
 
     /* 2-2 설명서 = 읽어 주기 · 안내 펼치기 · 녹화 설정 · 상세 안내 · 피드백 */
-    var read = q('#cctv-sheet .cctv-card > .rk-read-bar', card) || q('.rk-read-bar', card),
+    var read = qa('.rk-read-bar', card)[0] || null,
         recbox = $('cctv-recbox'), sched = $('cctv-sched'), longb = $('cctv-long'),
         tipwrap = q('.rk-tipfold', card),
         fj = $('cctv-freejoin'), fb = $('rk-fb-cctv'), note = q('.cctv-note', card),
@@ -806,6 +806,8 @@
     setTimeout(fitPage1, 260);
     setTimeout(fitPage1, 900);
     S.built = 1;
+    watchDeep();
+    watchCard();
     return true;
   }
   function onOpen() {
@@ -824,6 +826,25 @@
       new MutationObserver(function () {
         if (!sh.hidden) setTimeout(onOpen, 40);
       }).observe(sh, { attributes: true, attributeFilter: ['hidden'] });
+    } catch (e) {}
+  }
+  function watchDeep() {
+    var sh = $('cctv-sheet');
+    if (!sh || sh.__rk782d) return;
+    sh.__rk782d = 1;
+    var pend = 0, last = 0;
+    try {
+      new MutationObserver(function () {
+        if (S.busy || pend) return;
+        if (sh.hidden) return;
+        var now = Date.now();
+        if (now - last < 500) return;
+        pend = 1;
+        setTimeout(function () {
+          pend = 0; last = Date.now();
+          try { build(); } catch (e0) {}
+        }, 260);
+      }).observe(sh, { childList: true, subtree: true });
     } catch (e) {}
   }
   function watchCard() {
