@@ -3144,7 +3144,13 @@ html.rk-tv-big, html.rk-tv-big body { overflow: hidden !important; }
 #rkd-doc,
 #rkd-tax,
 #rkd-card,
-#rkd-box {
+#rkd-box,
+#ad-sheet,
+#ad-own-sheet,
+#ad-prod-sheet,
+#ad-pam-sheet,
+#ad-ptr-sheet,
+#ad-ctr-sheet {
   z-index: 620 !important;
 }
 /* 그 위에 떠야 하는 작은 확인창 */
