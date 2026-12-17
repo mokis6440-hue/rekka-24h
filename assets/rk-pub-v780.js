@@ -1399,6 +1399,14 @@
   function drawRing(m) {
     if (!m || !S.me) return;
     try {
+      /* 내 위치 — 밝은 점 + 이름표 */
+      if (S.meMark) { m.removeLayer(S.meMark); S.meMark = null; }
+      S.meMark = L.marker([S.me.lat, S.me.lng], {
+        icon: L.divIcon({
+          className: 'rkpb-mewrap', iconSize: [70, 26], iconAnchor: [35, 13], zIndexOffset: 1200,
+          html: '<span class="rkpb-mepin"><i></i><b>' + esc(LANG === 'ko' ? '내 위치' : LANG === 'zh' ? '我的位置' : LANG === 'ja' ? '現在地' : 'You') + '</b></span>'
+        })
+      }).addTo(m);
       if (S.ring) { m.removeLayer(S.ring); S.ring = null; }
       S.ring = L.circle([S.me.lat, S.me.lng], {
         radius: 2000, color: 'rgba(56,189,248,.55)', weight: 1, dashArray: '3 6',
