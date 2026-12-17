@@ -163,8 +163,9 @@
 #rkla.rkla-on-dark .rkla-fico, #rkla-drawer.rkla-on-dark .rkla-fico { background: rgba(15, 26, 46, .5); border-color: rgba(255, 255, 255, .28); }
 
 /* 편집 모드 */
-#rkla.rkla-editing .rkla-item .rkla-run, #rkla.rkla-editing .rkla-item .rkla-fico { animation: rkla-wiggle .42s ease-in-out infinite alternate; }
+#rkla.rkla-editing .rkla-item .rkla-run, #rkla.rkla-editing .rkla-item .rkla-fico { animation: rkla-wiggle .42s ease-in-out 3 alternate; }
 #rkla.rkla-editing .rkla-item:nth-child(2n) .rkla-run, #rkla.rkla-editing .rkla-item:nth-child(2n) .rkla-fico { animation-delay: .16s; }
+#rkla.rkla-editing .rkla-item .rkla-run:hover, #rkla.rkla-editing .rkla-item:hover .rkla-fico { animation: rkla-wiggle .42s ease-in-out infinite alternate; }
 @keyframes rkla-wiggle { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
 .rkla-rm { position: absolute; top: -5px; right: 6px; width: 21px; height: 21px; border-radius: 50%; border: 1.5px solid #fff; background: linear-gradient(160deg, #fb7185, #e11d48); color: #fff; font-size: 14px; font-weight: 900; line-height: 17px; text-align: center; padding: 0; cursor: pointer; box-shadow: 0 3px 8px -2px rgba(225, 29, 72, .6); z-index: 3; }
 .rkla-editbar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0 2px; }
