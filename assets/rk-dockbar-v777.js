@@ -392,6 +392,10 @@
     try { if (l !== 'ko') lsSet(TR_KEY, l); } catch (eT) {}
     try { if (typeof window.openBfTranslate === 'function') { window.openBfTranslate(l === 'ko' ? undefined : l); return true; } } catch (e0) {}
     try { if (typeof window.rkTrOpen === 'function') { window.rkTrOpen(l === 'ko' ? undefined : l); return true; } } catch (e1) {}
+    try {
+      var sh = document.getElementById('tr-sheet');
+      if (sh) { sh.hidden = false; document.body.classList.add('tr-open'); return true; }
+    } catch (e2) {}
     toast('통역 창을 여는 중입니다 — 잠시만요');
     return false;
   }
@@ -496,6 +500,7 @@
     var t = String(text || '').trim(); if (!t) return false;
     toast('레키에게 보냅니다 — ' + (t.length > 18 ? t.slice(0, 18) + '…' : t));
     try { if (typeof window.rkVsOpen === 'function') window.rkVsOpen(); } catch (e0) {}
+    try { var vs = document.getElementById('rk-vs'); if (vs && vs.hidden) vs.hidden = false; } catch (eV) {}
     setTimeout(function () {
       try { if (typeof window.rkTypeFocus === 'function') window.rkTypeFocus(); } catch (eT) {}
       if (!fillV(t)) {
@@ -508,11 +513,15 @@
       try { if (typeof window.submitVoiceForm === 'function') { window.submitVoiceForm({ preventDefault: function () {} }); sent = true; } } catch (e1) { sent = false; }
       if (!sent) { try { var f = document.querySelector('form.ask'); if (f && f.requestSubmit) { f.requestSubmit(); sent = true; } } catch (e2) {} }
       if (!sent) { try { var sd = document.getElementById('v-send'); if (sd) { sd.click(); sent = true; } } catch (e3) {} }
-      /* 보내진 뒤 입력칸이 비었고 방에 글이 안 보이면, 다시 채워 두어 «Enter 한 번»으로 보낼 수 있게 */
-      setTimeout(function () {
+      /* 방에 글이 안 보이면 입력칸에 다시 채워 둔다 — «Enter(보내기) 한 번»이면 그대로 문의가 된다 */
+      var tries = 0;
+      (function again() {
+        tries++;
+        if (roomHas(t)) return;
         var j = document.getElementById('v-input');
-        if (j && !String(j.value || '').trim() && !roomHas(t)) fillV(t);
-      }, 1100);
+        if (j && !String(j.value || '').trim()) fillV(t);
+        if (tries < 4) setTimeout(again, 700);
+      })();
     }, 480);
     return true;
   }

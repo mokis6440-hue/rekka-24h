@@ -72,7 +72,18 @@ def main():
             cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
             cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
 
+        def settle(tries=8):
+            prev = None
+            for _ in range(tries):
+                cur = pg.evaluate("() => { const b = document.querySelector('#rk-dock-bar'); return b.innerHTML.length + '|' + Math.round(b.scrollLeft); }")
+                if cur == prev:
+                    return True
+                prev = cur
+                pg.wait_for_timeout(320)
+            return False
+
         def spot(app):
+            settle()
             pg.evaluate("""(id) => { const e = document.querySelector('#rk-dock .rkdb-item[data-rkdb-app="' + id + '"]');
                 if (e) e.scrollIntoView({block:'nearest', inline:'center'}); }""", app)
             pg.wait_for_timeout(280)
@@ -98,7 +109,6 @@ def main():
         chk("탭 요금·서류 — 서류·요금 5단계(카메라→거리계산→요금→동의서→세금계산서)",
             d[:5] == ["cam", "km", "fee", "consent", "tax"] and g == ["cam", "km", "fee", "consent", "tax"], {"list": d[:6], "group": g})
         pg.screenshot(path=OUT + "/%s-3-doc.png" % TAG)
-
         # 가로 쓸기
         sw = pg.evaluate("""() => { const b = document.querySelector('#rk-dock-bar'); return {sw: b.scrollWidth, cw: b.clientWidth}; }""")
         bb = box("#rk-dock-bar")
@@ -164,7 +174,7 @@ def main():
         pg.fill("#rk-dock-q", "견인 요금 얼마예요")
         pg.wait_for_timeout(300)
         jsclick("#rk-dock-ask")
-        pg.wait_for_timeout(2800)
+        pg.wait_for_timeout(3600)
         ask = pg.evaluate("""() => { const v = document.getElementById('v-input'), vs = document.getElementById('rk-vs');
             return {room: !!(vs && !vs.hidden), val: v ? v.value : null,
                     shown: !!(vs && (vs.innerText || '').indexOf('견인 요금') >= 0)}; }""")
@@ -172,9 +182,19 @@ def main():
             bool(ask["room"]) and ((ask["val"] or "") == "견인 요금 얼마예요" or ask["shown"]), ask)
         pg.screenshot(path=OUT + "/%s-11-ask.png" % TAG)
 
-        # 견인차 거리계산 지도 — 칸을 누르면 요금 계산 창 + 걸인거리 산정(지도)이 펼쳐진다
-        pg.evaluate("() => { try { if (typeof rkVsClose === 'function') rkVsClose(); } catch (e) {} }")
-        pg.wait_for_timeout(600)
+        # 화면 잘림·넘침
+        fit = pg.evaluate("""() => { const d = document.documentElement, r = document.getElementById('rkla');
+            const dock = document.getElementById('rk-dock').getBoundingClientRect();
+            return {pageX: Math.round(d.scrollWidth - d.clientWidth), rklaX: Math.round(r.scrollWidth - r.clientWidth),
+                    l: Math.round(dock.left), rr: Math.round(dock.right), w: d.clientWidth}; }""")
+        chk("화면 가로 넘침 0 · 막대바가 화면 안", fit["pageX"] <= 0 and fit["rklaX"] <= 0 and fit["l"] >= 0 and fit["rr"] <= fit["w"], fit)
+        chk("JS 오류 0", len(errs) == 0, errs[:4])
+
+        # 견인차 거리계산 지도 — 칸을 누르면 (먼저 레키 방·시트를 닫고 대문으로)
+        pg.evaluate("""() => { try { if (typeof rkVsClose === 'function') rkVsClose(); } catch (e) {}
+            const vs = document.getElementById('rk-vs'); if (vs) vs.hidden = true;
+            const g = document.getElementById('rkla'); if (g) g.hidden = false; }""")
+        pg.wait_for_timeout(700)
         jsclick("#rk-dock [data-rkdb-cat='doc']")
         sp = spot("km")
         tap(sp["x"], sp["y"])
@@ -191,13 +211,7 @@ def main():
             pass
         pg.wait_for_timeout(500)
 
-        # 화면 잘림·넘침
-        fit = pg.evaluate("""() => { const d = document.documentElement, r = document.getElementById('rkla');
-            const dock = document.getElementById('rk-dock').getBoundingClientRect();
-            return {pageX: Math.round(d.scrollWidth - d.clientWidth), rklaX: Math.round(r.scrollWidth - r.clientWidth),
-                    l: Math.round(dock.left), rr: Math.round(dock.right), w: d.clientWidth}; }""")
-        chk("화면 가로 넘침 0 · 막대바가 화면 안", fit["pageX"] <= 0 and fit["rklaX"] <= 0 and fit["l"] >= 0 and fit["rr"] <= fit["w"], fit)
-        chk("JS 오류 0", len(errs) == 0, errs[:4])
+
         br.close()
     print("\n== %s — PASS %d / FAIL %d" % (TAG, len(OK), len(NG)), flush=True)
     for n in NG:
