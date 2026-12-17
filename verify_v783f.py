@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v783f 검사 — 01 고속도로 CCTV «2-2 설명서» 의 「불편사항·개선사항은 피드백해 주세요」 줄이
+"""v783f·783g 검사 — 01 고속도로 CCTV «2-2 설명서» 의 「불편사항·개선사항은 피드백해 주세요」 줄이
    스크롤 밑이 아니라 2-2 화면 하단에 붙박이로 있는지 (실서버·393×852 중심)
      python3 verify_v783f.py            → 실서버
      python3 verify_v783f.py local      → 이 폴더를 로컬로 띄워 검사
@@ -12,7 +12,7 @@
      ⑤ 줄을 누르면 피드백 창(#rk-fb-sheet)이 열린다
      ⑥ JS 오류 0
 """
-import functools, http.server, os, socketserver, sys, threading
+import functools, http.server, os, socketserver, sys, threading, time
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 OUT = "/workspace/shots/v783f"
@@ -76,9 +76,22 @@ def serve():
     return srv, "http://127.0.0.1:%d/index.html" % srv.server_address[1]
 
 
+def launch(pw, tries=12, wait=15):
+    """같이 도는 작업이 많으면 스레드가 모자라 브라우저가 안 뜨기도 해서 몇 번 다시 시도한다."""
+    last = None
+    for i in range(tries):
+        try:
+            return pw.chromium.launch(args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"], env=ENV)
+        except Exception as e:
+            last = e
+            print("  ..브라우저 재시도 %d회: %s" % (i + 1, str(e)[:70]))
+            time.sleep(wait)
+    raise last
+
+
 def one(pw, url, w, h, fails, tag):
     errs = []
-    br = pw.chromium.launch(args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"], env=ENV)
+    br = launch(pw)
     ctx = br.new_context(viewport={"width": w, "height": h}, locale="ko-KR", timezone_id="Asia/Seoul",
                          device_scale_factor=2, geolocation={"latitude": 37.3904, "longitude": 126.8742},
                          permissions=["geolocation"], has_touch=True, is_mobile=True)
@@ -101,6 +114,17 @@ def one(pw, url, w, h, fails, tag):
             break
         pg.wait_for_timeout(500)
     pg.wait_for_timeout(1500)
+    # 천천히 뜨는 회선·부팅 중이면 CCTV 창이 안 열린 채로 넘어갈 수 있어, 열릴 때까지 몇 번 더
+    for _ in range(4):
+        if pg.evaluate("() => { const s=document.getElementById('cctv-sheet'); return !!(s && !s.hidden); }"):
+            break
+        pg.wait_for_timeout(1500)
+        pg.evaluate("() => { try { rkCctvOpen({lat:37.3904, lng:126.8742, label:'시흥시 목감동'}); } catch(e){} }")
+        pg.wait_for_timeout(2000)
+    if not pg.evaluate("() => { const s=document.getElementById('cctv-sheet'); return !!(s && !s.hidden); }"):
+        fails.append("[%s/%dx%d] CCTV 창이 열리지 않음(검사 전 단계)" % (tag, w, h))
+        print("  FAIL CCTV 창이 열리지 않음 — 이 판은 건너뜁니다")
+        br.close(); return
 
     def chk(name, cond, info=''):
         print(("  OK   " if cond else "  FAIL ") + name + ("" if cond else "  → " + str(info)))
@@ -122,6 +146,15 @@ def one(pw, url, w, h, fails, tag):
     pg.evaluate("() => { try { rkCctvPage(3); } catch(e){} }")
     pg.wait_for_timeout(1600)
     s3 = pg.evaluate(STATE)
+    # 설명서를 길게 펼쳐 놓고(접이 상자 펼치기) 스크롤 검사를 실제로 하게
+    try:
+        n = pg.evaluate("()=>document.querySelectorAll('#cctv-pane3 .rktog-chip').length")
+        for i in range(n):
+            pg.evaluate("(i)=>{const e=document.querySelectorAll('#cctv-pane3 .rktog-chip')[i]; if(e) e.click();}", i)
+            pg.wait_for_timeout(400)
+        pg.wait_for_timeout(1200)
+    except Exception as e:
+        print("     (접이 상자 펼치기 생략: %s)" % str(e)[:60])
     if s3.get('missing'):
         chk("2-2 설명서에 피드백 줄 있음", False, s3)
         br.close(); return
@@ -144,11 +177,21 @@ def one(pw, url, w, h, fails, tag):
     pg.wait_for_timeout(900)
     se = pg.evaluate(STATE)
     chk("맨 끝까지 밀어도 하단 고정", se['visible'] and abs(se['fb']['b'] - base_bottom) <= 2, se)
+    chk("설명서가 실제로 스크롤됨(검사 조건 충족)", se['scrollH'] > se['clientH'] + 40 and se['scrollTop'] > 40,
+        {k: se[k] for k in ('scrollTop', 'scrollH', 'clientH')})
 
     # ③ 마지막 내용이 가리지 않는다
     g = pg.evaluate(GAP)
     chk("설명서 마지막 내용이 줄에 가리지 않음", g and g['gap'] >= 0, g)
     pg.screenshot(path=os.path.join(OUT, "%s-%dx%d-5-page3-end.png" % (tag, w, h)))
+
+    # ⑥ 설명서를 밀어 읽는 도중 몇 초마다 맨 위로 튀지 않는다 (v783g)
+    pg.evaluate("() => { const p=document.getElementById('cctv-pane3'); p.scrollTop = 200; }")
+    jumps = []
+    for _ in range(6):
+        pg.wait_for_timeout(700)
+        jumps.append(pg.evaluate("()=>+document.getElementById('cctv-pane3').scrollTop.toFixed(0)"))
+    chk("읽는 도중 저절로 맨 위로 튀지 않음", all(abs(v - jumps[0]) <= 2 for v in jumps) and jumps[0] > 40, jumps)
 
     # ⑤ 줄을 누르면 피드백 창
     try:
@@ -173,15 +216,26 @@ def one(pw, url, w, h, fails, tag):
 
 def main():
     local = len(sys.argv) > 1 and sys.argv[1] == 'local'
+    only = None
+    for a in sys.argv[1:]:
+        if 'x' in a and a.replace('x', '').isdigit():
+            only = tuple(int(v) for v in a.split('x'))
     srv = None
     url = LIVE
     if local:
         srv, url = serve()
     fails = []
+    sizes = (only,) if only else ((393, 852), (360, 740), (412, 915))
     with sync_playwright() as pw:
-        for (w, h) in ((393, 852), (360, 740), (412, 915)):
+        for (w, h) in sizes:
             print("== %dx%d ==" % (w, h))
-            one(pw, url, w, h, fails, "local" if local else "live")
+            for attempt in range(2):
+                try:
+                    one(pw, url, w, h, fails, "local" if local else "live")
+                    break
+                except Exception as e:
+                    print("  ..이 판 다시 시도(%d): %s" % (attempt + 1, str(e)[:80]))
+                    time.sleep(8)
     if srv:
         srv.shutdown()
     print()

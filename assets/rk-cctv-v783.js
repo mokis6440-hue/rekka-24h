@@ -25,7 +25,7 @@
   var PAGE_KEY = 'rk-cctv-page782';
   var LIST_KEY = 'rk-cctv-list782';
   var S = {
-    page: 1, built: 0, busy: 0, ro: 0, swipe: null,
+    page: 1, built: 0, busy: 0, ro: 0, swipe: null, painted: 0,
     hop: 0, hopAt: 0, stuckAt: 0, quota: null, noteAt: 0, orderAt: 0,
     spot: { on: 0, pinned: 0, left: 0, tid: 0, back: null, bar: null, btn: null, tx: null },
     preMain: null, tapX: 0, tapY: 0
@@ -281,7 +281,12 @@
       if (d) d.classList.toggle('on', i === n);
     });
     try { localStorage.setItem(PAGE_KEY, String(n)); } catch (e1) {}
-    if (n !== 1) { var pn = $('cctv-pane' + n); if (pn) { try { pn.scrollTop = 0; } catch (e2) {} } }
+    /* v783g — «페이지가 실제로 바뀔 때만» 그 페이지를 맨 위로. 예전에는 다시 그릴 때마다(paint)
+       scrollTop=0 으로 되돌려, 설명서(2-2)를 읽으려고 밀어도 몇 초마다 처음으로 튀었다. */
+    if (n !== S.painted) {
+      if (n !== 1) { var pn = $('cctv-pane' + n); if (pn) { try { pn.scrollTop = 0; } catch (e2) {} } }
+      S.painted = n;
+    }
     setTimeout(fitPage1, 120);
     setTimeout(function () {
       try { if (rkCmap && rkCmap.map) { rkCmap.map.invalidateSize(); rkCmapPaint(); } } catch (e3) {}
