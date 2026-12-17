@@ -1,0 +1,468 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v777 — «화면은 꽉 차게 · 조작은 유리 안쪽 · 메뉴는 아래 가로 막대바»
+   카메라 · 레키 노래방 · 양방향 통역 · 4채널 멀티뷰 네 화면을 한 규칙으로 맞춘다.
+   기존 모듈은 건드리지 않고 덮어쓰기만 한다(이 파일이 맨 뒤에 실린다).
+   이모지 금지 — 그림문자 없이 도형과 SVG 만.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.rkq-ico { display: inline-block; vertical-align: middle; flex: 0 0 auto; }
+
+/* ══ ① 만능 카메라 — 뷰파인더가 화면을 꽉 채운다 ══════════════════════════ */
+#cam-sheet.rkq { padding: 0 !important; background: #000 !important; z-index: 420 !important; }
+#cam-sheet.rkq .cam-card {
+  position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important;
+  max-width: none !important; max-height: none !important; margin: 0 !important;
+  border-radius: 0 !important; border: 0 !important; background: #000 !important;
+  display: block !important; overflow: hidden !important;
+}
+#cam-sheet.rkq .cam-stage {
+  position: absolute !important; inset: 0 !important; height: auto !important; max-height: none !important;
+  min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+  border: 0 !important; border-radius: 0 !important; background: #000 !important;
+}
+#cam-sheet.rkq #cam-video {
+  position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+  object-fit: cover !important; border-radius: 0 !important;
+}
+#cam-sheet.rkq #cam-shot-view, #cam-sheet.rkq #cam-shot-img, #cam-sheet.rkq #cam-playback {
+  width: 100% !important; height: 100% !important; object-fit: cover !important;
+}
+
+/* 머리줄 — 영상 위쪽 반투명 유리 */
+#cam-sheet.rkq .cam-head {
+  position: absolute !important; top: 0 !important; left: 0 !important; right: 0 !important; z-index: 20 !important;
+  display: flex !important; align-items: center !important; gap: 4px !important; flex-wrap: nowrap !important;
+  padding: calc(7px + env(safe-area-inset-top, 0px)) 8px 8px !important;
+  background-image: linear-gradient(180deg, rgba(3, 17, 32, .66) 0%, rgba(3, 17, 32, .28) 62%, rgba(3, 17, 32, 0) 100%) !important;
+  border: 0 !important; box-shadow: none !important;
+}
+#cam-sheet.rkq .cam-head .cam-title,
+#cam-sheet.rkq .cam-head .cam-tab,
+#cam-sheet.rkq .cam-head .cam-wm-btn,
+#cam-sheet.rkq .cam-head .cam-x {
+  background: rgba(255, 255, 255, .16) !important; border: 1px solid rgba(255, 255, 255, .34) !important;
+  color: #fff !important; border-radius: 12px !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.15); backdrop-filter: blur(10px) saturate(1.15);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .55); box-shadow: none !important;
+}
+#cam-sheet.rkq .cam-head .cam-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#cam-sheet.rkq .cam-head .cam-tabs { background: rgba(255, 255, 255, .12) !important; border: 1px solid rgba(255, 255, 255, .26) !important; border-radius: 12px !important; padding: 1px !important; display: flex !important; align-items: center !important; gap: 2px !important; }
+#cam-sheet.rkq .cam-head .cam-tab { border: 0 !important; background: transparent !important; padding: 4px 8px !important; display: inline-flex !important; align-items: center !important; gap: 3px !important; white-space: nowrap !important; }
+#cam-sheet.rkq .cam-head .cam-tab svg { display: none !important; }
+/* 촬영이 안 되는 브라우저의 안내 판 — 아래 촬영 단추를 가리지 않게 위로 */
+#cam-sheet.rkq #cam-msg, #cam-sheet.rkq .cam-fallback {
+  bottom: calc(210px + env(safe-area-inset-bottom, 0px)) !important;
+}
+#cam-sheet.rkq .cam-head .cam-tab { border: 0 !important; background: transparent !important; }
+#cam-sheet.rkq .cam-head .cam-tab.on { background: linear-gradient(135deg, #38bdf8, #0284c7) !important; border: 0 !important; }
+#cam-sheet.rkq .cam-head .cam-wm-btn.on { background: rgba(250, 204, 21, .30) !important; border-color: #fde68a !important; color: #fef9c3 !important; }
+#cam-sheet.rkq .cam-modes { display: none !important; }
+
+/* 특이사항 줄 — 막대바 바로 위 유리 판 */
+#cam-sheet.rkq #cam-note-row {
+  position: absolute !important; left: 6px !important; right: 6px !important;
+  bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important; z-index: 19 !important;
+  display: flex !important; align-items: center !important; gap: 6px !important;
+  padding: 4px 7px !important; border-radius: 12px !important; border: 1px solid rgba(255, 255, 255, .40) !important;
+  background: rgba(255, 255, 255, .82) !important;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 4px 14px rgba(2, 15, 28, .22) !important;
+}
+#cam-sheet.rkq #cam-note-row label { color: #0c4a6e !important; font-size: 11px !important; }
+#cam-sheet.rkq #cam-note-input { padding: 5px 8px !important; font-size: 12px !important; background: rgba(255, 255, 255, .9) !important; }
+
+/* 촬영 단추 — 화면 안쪽 반투명 유리 */
+#cam-sheet.rkq .cam-ctl {
+  position: absolute !important; left: 0 !important; right: 0 !important;
+  bottom: calc(128px + env(safe-area-inset-bottom, 0px)) !important; z-index: 18 !important;
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+  gap: 10px !important; padding: 0 18px !important; margin: 0 !important;
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+}
+#cam-sheet.rkq .cam-side {
+  width: 46px !important; height: 46px !important; border-radius: 50% !important;
+  background: rgba(255, 255, 255, .18) !important; border: 1px solid rgba(255, 255, 255, .38) !important;
+  color: #fff !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 3px 12px rgba(2, 15, 28, .30) !important;
+}
+#cam-sheet.rkq .cam-shutter {
+  flex: 1 1 auto !important; max-width: 210px !important; height: 58px !important;
+  border-radius: 999px !important; font-size: 14px !important; font-weight: 900 !important;
+  color: #06202f !important; border: 3px solid rgba(255, 255, 255, .92) !important;
+  background: rgba(255, 255, 255, .82) !important;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px rgba(2, 15, 28, .34) !important;
+}
+#cam-sheet.rkq .cam-voice {
+  position: absolute !important; left: 10px !important;
+  bottom: calc(196px + env(safe-area-inset-bottom, 0px)) !important; z-index: 17 !important;
+  display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 3px !important;
+  background: transparent !important; border: 0 !important; padding: 0 !important;
+}
+#cam-sheet.rkq .cam-vbtn {
+  background: rgba(255, 255, 255, .18) !important; border: 1px solid rgba(255, 255, 255, .36) !important;
+  color: #fff !important; border-radius: 12px !important; font-size: 11px !important; padding: 6px 10px !important;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+#cam-sheet.rkq .cam-vhint, #cam-sheet.rkq .cam-hear { display: none !important; }
+#cam-sheet.rkq #cam-acts {
+  position: absolute !important; left: 8px !important; right: 8px !important;
+  bottom: calc(196px + env(safe-area-inset-bottom, 0px)) !important; z-index: 22 !important;
+  background: rgba(255, 255, 255, .90) !important; border-radius: 14px !important; padding: 6px !important;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 6px 18px rgba(2, 15, 28, .30) !important;
+}
+#cam-sheet.rkq #cam-sched {
+  position: absolute !important; left: 8px !important; right: 8px !important;
+  bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important; z-index: 23 !important;
+  background: rgba(255, 255, 255, .94) !important; border-radius: 14px !important; padding: 8px !important;
+  box-shadow: 0 6px 18px rgba(2, 15, 28, .30) !important;
+}
+
+/* 맨 아래 가로 막대바 — 촬영 모드 + 서류 4종 세트 */
+#cam-sheet.rkq .rkq-cambar {
+  position: absolute !important; left: 0 !important; right: 0 !important; bottom: 0 !important; z-index: 26 !important;
+  display: flex !important; align-items: stretch !important; gap: 0 !important;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+  background-image: linear-gradient(0deg, rgba(3, 17, 32, .94) 0%, rgba(3, 17, 32, .78) 100%) !important;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(125, 211, 252, .34) !important;
+  overflow-x: auto !important; overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+#cam-sheet.rkq .rkq-cambar::-webkit-scrollbar { display: none; }
+.rkq-cb-row { display: flex !important; align-items: stretch !important; gap: 5px !important; flex: 0 0 auto !important; }
+.rkq-cb-sep { flex: 0 0 auto; width: 1px; margin: 2px 7px; background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .38), transparent); }
+.rkq-cb-lb {
+  align-self: center; flex: 0 0 auto; writing-mode: horizontal-tb;
+  font-size: 9px; font-weight: 900; color: #7dd3fc; letter-spacing: -.1px;
+  padding-right: 2px; white-space: nowrap;
+}
+.rkq-chip {
+  flex: 0 0 auto; display: flex !important; flex-direction: column !important; align-items: flex-start !important; justify-content: center !important;
+  gap: 1px !important; min-width: 76px; padding: 6px 9px !important; border-radius: 13px !important;
+  background: rgba(255, 255, 255, .13) !important; border: 1px solid rgba(255, 255, 255, .26) !important;
+  color: #eaf6ff !important; font-family: inherit !important; cursor: pointer; text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.rkq-chip b { display: flex; align-items: center; gap: 4px; font-size: 11.3px !important; font-weight: 900 !important; letter-spacing: -.3px; white-space: nowrap; }
+.rkq-chip i { font-size: 9px !important; font-style: normal; font-weight: 800 !important; color: #bae6fd !important; opacity: .92; white-space: nowrap; }
+.rkq-chip .rkq-ico { color: #7dd3fc; }
+.rkq-chip.on {
+  background-image: linear-gradient(135deg, #38bdf8, #0284c7) !important;
+  border-color: #7dd3fc !important; color: #fff !important;
+  box-shadow: 0 3px 12px rgba(2, 132, 199, .48) !important;
+}
+.rkq-chip.on .rkq-ico, .rkq-chip.on i { color: #e0f2fe !important; }
+.rkq-chip:active { transform: scale(.97); }
+.rkq-chip.doc { background: rgba(250, 204, 21, .13) !important; border-color: rgba(253, 224, 71, .46) !important; }
+.rkq-chip.doc .rkq-ico { color: #fde68a; }
+.rkq-chip.doc.mini { min-width: 62px; background: rgba(255, 255, 255, .10) !important; border-color: rgba(255, 255, 255, .24) !important; }
+.rkq-chip.doc.mini b { font-size: 10px !important; color: #bae6fd !important; }
+.rkq-chip.doc b em {
+  display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px;
+  border-radius: 50%; background: rgba(253, 224, 71, .92); color: #3f2d00;
+  font-size: 8.5px; font-style: normal; font-weight: 900;
+}
+
+/* ══ ② 레키 노래방 — 무대가 화면을 꽉 채운다 ══════════════════════════════ */
+#rkyo.rkq-kara .rkyo-stage {
+  max-height: none !important; height: auto !important; flex: 1 1 auto !important; min-height: 0 !important;
+  aspect-ratio: auto !important; border-radius: 0 !important;
+}
+/* 노래방 무대가 화면을 다 쓰도록 유튜브 목록(#rkyo-body)은 접는다 — 곡은 칩·검색으로 바로 재생된다 */
+#rkyo.rkq-kara #rkyo-body { display: none !important; }
+#rkyo.rkq-kara #rkk-stage { border-radius: 0 !important; }
+#rkyo.rkq-kara #rkk-bar {
+  position: absolute !important; inset: 0 !important; z-index: 31 !important;
+  display: block !important; padding: 0 !important; margin: 0 !important;
+  background: transparent !important; border: 0 !important; pointer-events: none !important;
+}
+#rkyo.rkq-kara #rkk-bar > * { pointer-events: auto; }
+#rkyo.rkq-kara .rkk-top {
+  position: absolute !important; left: 7px !important; right: 52px !important; top: 6px !important;
+  display: flex !important; align-items: center !important; gap: 6px !important;
+  padding: 4px 8px !important; border-radius: 13px !important;
+  background: rgba(9, 6, 30, .52) !important; border: 1px solid rgba(249, 168, 212, .40) !important;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: none !important;
+}
+#rkyo.rkq-kara .rkk-rekki { width: 26px !important; height: 26px !important; flex: 0 0 26px !important; }
+#rkyo.rkq-kara .rkk-say {
+  font-size: 10.5px !important; line-height: 1.32 !important; color: #fdf2f8 !important;
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  max-height: 30px; overflow: hidden; text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
+}
+/* 영상 아래 제목 줄(.rkyo-under 등)은 무대 위 안내(.rkk-top)와 겹치므로 접는다 */
+#rkyo.rkq-kara .rkyo-under { display: none !important; }
+#rkyo.rkq-kara > *:not(.rkyo-hd):not(.rkyo-stage):not(#rkq-kbottom):not(#rkk-score) { display: none !important; }
+#rkyo.rkq-kara .rkk-ctl { display: none !important; }
+#rkyo.rkq-kara .rkk-mix, #rkyo.rkq-kara .rkk-mix2, #rkyo.rkq-kara .rkk-warn { display: none !important; }
+#rkyo.rkq-kara .rkk-rec {
+  position: absolute !important; right: 7px !important; top: 6px !important; z-index: 10 !important;
+  display: flex !important; flex-direction: column !important; align-items: flex-end !important; gap: 3px !important;
+  padding: 4px 6px !important; border-radius: 12px !important;
+  background: rgba(9, 6, 30, .52) !important; border: 1px solid rgba(255, 255, 255, .28) !important;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+#rkyo.rkq-kara .rkk-rec-hint { display: none !important; }
+#rkyo.rkq-kara .rkk-rec #rkk-rec-btn { font-size: 10px !important; padding: 4px 7px !important; border-radius: 9px !important; }
+#rkyo.rkq-kara .rkk-lyr {
+  position: absolute !important; left: 8px !important; right: 56px !important; bottom: 8px !important;
+  max-height: 34% !important; overflow: auto !important; padding: 6px 8px !important; border-radius: 12px !important;
+  background: rgba(9, 6, 30, .55) !important; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+#rkyo.rkq-kara .rkk-own {
+  position: absolute !important; left: 8px !important; right: 56px !important; bottom: 8px !important;
+  max-height: 30% !important; overflow: auto !important;
+}
+
+/* 무대 안쪽 오른쪽 세로 유리 막대 — 마이크 게인 · 반주 · 에코 */
+#rkyo.rkq-kara #rkq-kbar {
+  position: absolute !important; right: 7px !important; bottom: 10px !important; z-index: 34 !important;
+  display: flex !important; flex-direction: column !important; align-items: center !important; gap: 7px !important;
+  padding: 8px 5px !important; border-radius: 18px !important;
+  background: rgba(9, 6, 30, .46) !important; border: 1px solid rgba(255, 255, 255, .30) !important;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .28) !important;
+  touch-action: none;
+}
+.rkq-vwrap { display: flex !important; flex-direction: column !important; align-items: center !important; gap: 3px !important; width: 48px; }
+.rkq-vnow { font-size: 10px !important; font-weight: 900 !important; color: #fdf2f8 !important; line-height: 1 !important; }
+.rkq-vtrack {
+  position: relative !important; width: 10px !important; height: 72px !important; border-radius: 6px !important;
+  background: rgba(255, 255, 255, .22) !important; border: 1px solid rgba(255, 255, 255, .28) !important;
+  cursor: pointer;
+}
+.rkq-vfill {
+  position: absolute !important; left: 0 !important; right: 0 !important; bottom: 0 !important; height: 50%;
+  border-radius: 6px !important;
+  background-image: linear-gradient(0deg, #ec4899, #f9a8d4 60%, #fde68a) !important;
+}
+.rkq-vknob {
+  position: absolute !important; left: 50% !important; margin-left: -7px !important; bottom: calc(50% - 7px);
+  width: 14px !important; height: 14px !important; border-radius: 50% !important;
+  background: #fff !important; box-shadow: 0 1px 4px rgba(0, 0, 0, .45) !important;
+}
+.rkq-vlb { font-size: 8px !important; font-weight: 900 !important; color: #fbcfe8 !important; letter-spacing: -.3px; white-space: nowrap !important; }
+
+#rkyo.rkq-kara .rkyo-ctl {
+  position: absolute !important; left: 8px !important; right: 54px !important; bottom: 8px !important; z-index: 32 !important;
+  background: rgba(9, 6, 30, .52) !important; border: 1px solid rgba(255, 255, 255, .26) !important;
+  border-radius: 14px !important; padding: 4px 6px !important;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+#rkyo.rkq-kara .rkk-lyr { bottom: 58px !important; }
+
+/* 맨 아래 가로 막대바 — 장르 칩 · 곡 검색 · 효과음 · 마이크 */
+#rkyo.rkq-kara #rkq-kbottom {
+  flex: 0 0 auto !important; position: relative !important; z-index: 12 !important;
+  display: flex !important; flex-direction: column !important; gap: 5px !important;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+  background-image: linear-gradient(180deg, #241046 0%, #0d2138 100%) !important;
+  border-top: 1px solid #7c3aed !important;
+  transition: transform .16s ease;
+}
+#rkyo.rkq-kara #rkq-kbottom.kb { box-shadow: 0 -8px 22px rgba(0, 0, 0, .45); }
+.rkq-kb-row { display: flex !important; align-items: center !important; gap: 5px !important; min-width: 0 !important; }
+.rkq-kb-row.genre { flex-direction: column !important; align-items: stretch !important; gap: 4px !important; }
+#rkyo.rkq-kara #rkq-kbottom .rkk-quick {
+  display: flex !important; flex-direction: column !important; gap: 4px !important; padding: 0 !important;
+  background: transparent !important; border: 0 !important; box-shadow: none !important; margin: 0 !important;
+}
+#rkyo.rkq-kara #rkq-kbottom .rkk-chips {
+  display: flex !important; gap: 5px !important; overflow-x: auto !important; overflow-y: hidden !important;
+  padding: 1px 0 2px !important; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+#rkyo.rkq-kara #rkq-kbottom .rkk-chips::-webkit-scrollbar { display: none; }
+#rkyo.rkq-kara #rkq-kbottom .rkk-chip {
+  flex: 0 0 auto !important; padding: 6px 11px !important; border-radius: 999px !important; font-size: 11px !important;
+  font-weight: 900 !important; white-space: nowrap !important;
+  background: rgba(255, 255, 255, .96) !important; border: 1px solid #c7b7f5 !important; color: #3b1676 !important;
+}
+#rkyo.rkq-kara #rkq-kbottom .rkk-chip.on {
+  background-image: linear-gradient(135deg, #ec4899, #7c3aed) !important; border-color: #f9a8d4 !important; color: #fff !important;
+}
+#rkyo.rkq-kara #rkq-kbottom .rkk-qsearch { display: flex !important; gap: 4px !important; align-items: center !important; }
+#rkyo.rkq-kara #rkq-kbottom .rkk-qsearch input {
+  flex: 1 1 auto !important; min-width: 0 !important; font-size: 12px !important; padding: 7px 11px !important;
+  border-radius: 999px !important; border: 1px solid #a78bfa !important; background: rgba(255, 255, 255, .97) !important; color: #1e1b4b !important;
+}
+#rkyo.rkq-kara #rkq-kbottom .rkk-qsearch button {
+  flex: 0 0 34px !important; width: 34px !important; height: 34px !important; border-radius: 11px !important;
+  background: rgba(255, 255, 255, .16) !important; border: 1px solid rgba(255, 255, 255, .34) !important; color: #fff !important;
+}
+#rkyo.rkq-kara #rkq-kbottom .rkk-fx {
+  display: flex !important; gap: 5px !important; overflow-x: auto !important; overflow-y: hidden !important;
+  padding: 0 !important; margin: 0 !important; background: transparent !important; border: 0 !important;
+  scrollbar-width: none;
+}
+#rkyo.rkq-kara #rkq-kbottom .rkk-fx::-webkit-scrollbar { display: none; }
+#rkyo.rkq-kara #rkq-kbottom .rkk-fx button {
+  flex: 0 0 auto !important; padding: 6px 10px !important; border-radius: 999px !important; font-size: 10.5px !important;
+  font-weight: 900 !important; white-space: nowrap !important;
+  background: rgba(255, 255, 255, .14) !important; border: 1px solid rgba(253, 224, 71, .48) !important; color: #fde68a !important;
+}
+.rkq-kb-acts { display: flex !important; gap: 4px !important; flex: 0 0 auto !important; margin-left: auto !important; }
+.rkq-kact {
+  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
+  gap: 1px !important; min-width: 40px !important; padding: 4px 6px !important; border-radius: 11px !important;
+  background: rgba(255, 255, 255, .14) !important; border: 1px solid rgba(255, 255, 255, .30) !important;
+  color: #e0f2fe !important; font-family: inherit !important;
+}
+.rkq-kact span { font-size: 8.5px !important; font-weight: 900 !important; white-space: nowrap; }
+.rkq-kact.on { background-image: linear-gradient(135deg, #ec4899, #be185d) !important; border-color: #f9a8d4 !important; color: #fff !important; }
+
+/* ══ ③ 양방향 통역 — 대화 칸 꽉 차게 · 언어는 아래 고정 막대바 ════════════ */
+#tr-sheet.rkq { padding: 0 !important; z-index: 420 !important; }
+#tr-sheet.rkq .tr-card {
+  position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important;
+  max-width: none !important; max-height: none !important; margin: 0 !important;
+  border-radius: 0 !important; border: 0 !important;
+  display: flex !important; flex-direction: column !important; gap: 5px !important;
+  padding: calc(4px + env(safe-area-inset-top, 0px)) 6px calc(62px + env(safe-area-inset-bottom, 0px)) !important;
+  overflow: hidden !important;
+}
+#tr-sheet.rkq .rk-read-bar { flex: 0 0 auto !important; }
+#tr-sheet.rkq .tr-head { flex: 0 0 auto !important; padding: 0 2px !important; border: 0 !important; background: transparent !important; }
+#tr-sheet.rkq .tr-lang { display: none !important; }
+/* 4단계 안내는 대화 칸을 가리므로 접어 둔다(필요하면 위 제목줄의 안내로 충분) */
+#tr-sheet.rkq #tr-steps { display: none !important; }
+#tr-sheet.rkq .tr-body { flex: 1 1 auto !important; min-height: 0 !important; display: flex !important; flex-direction: column !important; gap: 5px !important; }
+#tr-sheet.rkq .tr-pane { flex: 1 1 0 !important; min-height: 0 !important; display: flex !important; flex-direction: column !important; }
+#tr-sheet.rkq .tr-txt { flex: 1 1 auto !important; min-height: 0 !important; overflow: auto !important; font-size: 17px !important; line-height: 1.45 !important; }
+#tr-sheet.rkq .tr-row { flex: 0 0 auto !important; }
+#tr-sheet.rkq .tr-pane.ko { position: relative !important; padding-bottom: 42px !important; }
+#tr-sheet.rkq .tr-pane.ko .tr-tools {
+  position: absolute !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+  display: flex !important; gap: 4px !important; padding: 0 !important; margin: 0 !important;
+  background: transparent !important; border: 0 !important; border-radius: 0 !important;
+}
+#tr-sheet.rkq .tr-tools button {
+  flex: 1 1 0 !important; min-width: 0 !important; display: flex !important; flex-direction: column !important;
+  align-items: center !important; gap: 1px !important; padding: 6px 2px !important; border-radius: 11px !important;
+  font-size: 9.5px !important; font-weight: 900 !important; line-height: 1.2 !important; white-space: normal !important;
+  background: rgba(255, 255, 255, .56) !important; border: 1px solid rgba(56, 189, 248, .62) !important; color: #075985 !important;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+#tr-sheet.rkq .tr-tools button svg { width: 12px; height: 12px; }
+#tr-sheet.rkq .tr-inrow { flex: 0 0 auto !important; }
+#tr-sheet.rkq .tr-note { display: none !important; }
+#tr-sheet.rkq #rkq-tr-bar {
+  position: absolute !important; left: 0 !important; right: 0 !important; bottom: 0 !important; z-index: 30 !important;
+  display: flex !important; align-items: center !important; gap: 5px !important;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+  background-image: linear-gradient(180deg, #0b253c 0%, #04121f 100%) !important;
+  border-top: 1px solid #1e3a5f !important; overflow-x: auto !important; scrollbar-width: none;
+}
+#tr-sheet.rkq #rkq-tr-bar::-webkit-scrollbar { display: none; }
+.rkq-tr-lb {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 3px; font-size: 9.5px; font-weight: 900;
+  color: #7dd3fc; white-space: nowrap; padding-right: 2px;
+}
+.rkq-tr-lang {
+  flex: 1 1 0 !important; min-width: 62px !important; display: flex !important; flex-direction: column !important;
+  align-items: center !important; justify-content: center !important; gap: 1px !important;
+  padding: 6px 6px !important; border-radius: 12px !important;
+  background: rgba(255, 255, 255, .12) !important; border: 1px solid rgba(255, 255, 255, .26) !important;
+  color: #e0f2fe !important; font-family: inherit !important;
+}
+.rkq-tr-lang b { font-size: 11px !important; font-weight: 900 !important; white-space: nowrap; }
+.rkq-tr-lang i { font-size: 9px !important; font-style: normal !important; font-weight: 800 !important; color: #bae6fd !important; }
+.rkq-tr-lang.on {
+  background-image: linear-gradient(135deg, #38bdf8, #0284c7) !important;
+  border-color: #7dd3fc !important; color: #fff !important;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, .45) !important;
+}
+.rkq-tr-lang.on i { color: #e0f2fe !important; }
+
+/* ══ ④ 4채널 멀티뷰 — 칸을 넓히고 머리줄·단추는 칸 안쪽 유리 ═════════════ */
+#rk-vs.rkq-ch4 #vs-wall {
+  gap: 3px !important; padding: 0 !important;
+}
+#rk-vs.rkq-ch4.rk-lay-on[data-rklay="ch4"] #vs-wall {
+  grid-template-rows: minmax(112px, 1.16fr) minmax(112px, 1.16fr) auto minmax(96px, 1.2fr) auto !important;
+}
+@media (min-width: 900px) {
+  #rk-vs.rkq-ch4.rk-lay-on[data-rklay="ch4"] #vs-wall {
+    grid-template-rows: minmax(130px, 1.16fr) minmax(130px, 1.16fr) auto minmax(130px, 1.2fr) auto !important;
+  }
+}
+#rk-vs.rkq-ch4 #vs-wall > .vs-tv {
+  position: relative !important; overflow: hidden !important; border-radius: 11px !important; padding: 0 !important;
+}
+#rk-vs.rkq-ch4 #vs-wall > .vs-tv > .vs-tv-hd {
+  position: absolute !important; top: 0 !important; left: 0 !important; right: 0 !important; z-index: 7 !important;
+  display: flex !important; align-items: center !important; gap: 3px !important;
+  min-height: 0 !important; height: auto !important; padding: 2px 4px !important; margin: 0 !important;
+  border: 0 !important; border-radius: 11px 11px 0 0 !important;
+  background-image: linear-gradient(180deg, rgba(2, 15, 28, .62) 0%, rgba(2, 15, 28, .18) 68%, rgba(2, 15, 28, 0) 100%) !important;
+  box-shadow: none !important; overflow: hidden !important;
+}
+#rk-vs.rkq-ch4 .vs-tv-hd .vs-tv-no {
+  flex: 0 0 auto !important; min-width: 13px !important; height: 13px !important; padding: 0 3px !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  border-radius: 7px !important; font-size: 8.5px !important; font-weight: 900 !important;
+  background: rgba(255, 255, 255, .26) !important; color: #fff !important; border: 1px solid rgba(255, 255, 255, .36) !important;
+}
+#rk-vs.rkq-ch4 .vs-tv-hd .vs-tv-ttl {
+  flex: 1 1 auto !important; min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important;
+  white-space: nowrap !important; font-size: 9.5px !important; font-weight: 900 !important; color: #fff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .65) !important; letter-spacing: -.2px;
+}
+#rk-vs.rkq-ch4 .vs-tv-hd .vs-tv-lb, #rk-vs.rkq-ch4 .vs-tv-hd .vs-tv-grow { display: none !important; }
+#rk-vs.rkq-ch4 .vs-tv-hd .vs-tv-btn {
+  flex: 0 0 auto !important; width: 19px !important; height: 19px !important; min-width: 19px !important; min-height: 19px !important;
+  padding: 0 !important; border-radius: 50% !important;
+  background: rgba(255, 255, 255, .24) !important; border: 1px solid rgba(255, 255, 255, .42) !important;
+  color: #fff !important; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .28) !important;
+}
+#rk-vs.rkq-ch4 .vs-tv-hd .vs-tv-btn svg { width: 10px !important; height: 10px !important; }
+#rk-vs.rkq-ch4 .vs-tv-hd .vs-tv-btn.x { background: rgba(220, 38, 38, .42) !important; border-color: rgba(254, 202, 202, .62) !important; }
+#rk-vs.rkq-ch4 .vs-tv-hd .rkq-swap { background: rgba(56, 189, 248, .42) !important; border-color: rgba(186, 230, 253, .66) !important; }
+#rk-vs.rkq-ch4 #vs-wall > .vs-tv > .vs-tv-bd {
+  position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+  margin: 0 !important; padding: 0 !important; overflow: hidden !important;
+}
+#rk-vs.rkq-ch4 #vs-wall > .vs-tv > .vs-tv-bd video,
+#rk-vs.rkq-ch4 #vs-wall > .vs-tv > .vs-tv-bd iframe,
+#rk-vs.rkq-ch4 #vs-wall > .vs-tv > .vs-tv-bd img,
+#rk-vs.rkq-ch4 #vs-wall > .vs-tv video,
+#rk-vs.rkq-ch4 #vs-wall > .vs-tv iframe,
+#rk-vs.rkq-ch4 #vs-wall > .vs-tv img {
+  width: 100% !important; height: 100% !important; object-fit: cover !important; display: block !important;
+}
+/* 칸 안 내용은 머리줄 유리 밑으로 살짝 비켜 두어 겹침 0 */
+#rk-vs.rkq-ch4 #vs-wall > .vs-tv > .vs-tv-bd > .vs-scroll { padding-top: 20px !important; }
+#rk-vs.rkq-ch4 #vs-wall > #rk-slot4 > .vs-tv-bd > div { padding-top: 18px !important; }
+
+/* 채널 바꾸기 — 작은 유리 판 */
+.rkq-swap-sheet {
+  position: fixed; inset: 0; z-index: 9700; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(2, 15, 28, .42);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+.rkq-swap-sheet[hidden] { display: none !important; }
+.rkq-swap-card {
+  width: 100%; max-width: 420px; margin: 0 8px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-radius: 18px; overflow: hidden;
+  background: linear-gradient(180deg, #0b253c, #04121f);
+  border: 1px solid rgba(125, 211, 252, .46); box-shadow: 0 12px 34px rgba(0, 0, 0, .5);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.rkq-swap-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; border-bottom: 1px solid rgba(125, 211, 252, .30);
+}
+.rkq-swap-hd b { font-size: 12.5px; font-weight: 900; color: #e0f2fe; }
+.rkq-swap-x {
+  width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .34);
+  background: rgba(255, 255, 255, .14); color: #fff; font-size: 15px; font-weight: 900; line-height: 1;
+}
+.rkq-swap-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 9px 10px calc(9px + env(safe-area-inset-bottom, 0px)); }
+.rkq-swap-list button {
+  padding: 10px 8px; border-radius: 12px; font-family: inherit; font-size: 11.5px; font-weight: 900;
+  color: #e0f2fe; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .26);
+}
+.rkq-swap-list button:active { transform: scale(.97); background: rgba(56, 189, 248, .34); }
