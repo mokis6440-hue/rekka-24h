@@ -352,6 +352,11 @@
   }
 
   function buildTvBar(card) {
+    /* v786(사장님 지시 2026-12-17 21:19 "화면키우기 세로막대 필요없어") —
+       모니터 오른쪽 «화면 크기» 세로 막대를 만들지 않는다. 크기는 아래 고무줄(손잡이)과
+       두 손가락 핀치가 맡는다. 소리 조절(음량)은 리모컨·모니터 음량 바 그대로 둔다. */
+    return;
+    /* eslint-disable no-unreachable */
     if (!card || card.querySelector('.rkla-sizebar')) return;
     var st = stageOf(card); if (!st) return;
     var bar = document.createElement('div');
@@ -380,18 +385,10 @@
   function syncLive() {
     var card = $('#rkla-live');
     if (!card) return;
-    buildTvBar(card);
-    var size = liveNeedsSize();
-    card.classList.toggle('rkla-size-mode', size);
-    var bar = card.querySelector('.rkla-sizebar');
-    if (bar) bar.setAttribute('aria-hidden', size ? 'false' : 'true');
-    /* 기억한 크기가 있고 «크기» 모드면 그 크기로 */
-    if (size) {
-      var st = stageOf(card);
-      var saved = num(ls(KEY_TV));
-      if (saved && st && !st.classList.contains('rkc-sized')) tvApply(saved, false);
-      paintSizebar();
-    }
+    /* v786 — «크기» 모드 없음: 세로 막대는 늘 «음량»(있으면) 이고 화면 크기는 고무줄·핀치가 맡는다 */
+    card.classList.remove('rkla-size-mode');
+    var stale = card.querySelector('.rkla-sizebar');
+    if (stale) { try { stale.parentNode.removeChild(stale); } catch (e0) {} }
   }
 
   /* LIVE TV 자체 고무줄을 잡으면 우리 크기 고정은 풀고 그쪽 고무줄에 맡긴다 */

@@ -936,6 +936,32 @@
     },
     sideSlot: setSideSlot, shortsNext: function () { playShort(S.shortsIx + 1); },
     handoff: handoff, meet: toggleMeet,
+    /* v786(사장님 제보 21:21 "세로 2분할 상태에서 위치교환 안됨?") —
+       두 칸(좌우·상하)의 자리를 서로 바꾼다. 꿉 눌러 끌어다 놓기(위치 교환)가 부르는 자리.
+       order 만 바꾸고 paint() 로 바로 반영한다. 새로 열어도 그대로 남도록 rk-ux786 이 기억한다. */
+    swap: function (a, b) {
+      var o = S.order.slice();
+      var i = o.indexOf(String(a)), j = o.indexOf(String(b));
+      if (i < 0 || j < 0 || i === j) return false;
+      var t = o[i]; o[i] = o[j]; o[j] = t;
+      S.order = o; S.full = '';
+      if (S.mounted) { paint(); }
+      return true;
+    },
+    setOrder: function (arr) {
+      if (!arr || !arr.length) return false;
+      S.order = arr.map(String).slice(0, 2); S.full = '';
+      if (S.mounted) { paint(); }
+      return true;
+    },
+    /* v786 — 바둑판·두 손가락 핀치가 모니터 세로 크기를 직접 정할 수 있게 내준다
+       (고무줄 손잡이와 «같은» 값(S.h)을 쓴다 — 다음 틱에 되돌아가지 않는다) */
+    height: function (px, save) {
+      var n = Math.round(Number(px));
+      if (!isFinite(n)) return S.h;
+      setH(n, save !== false);
+      return S.h;
+    },
     reset: function () {
       S.order = ['tv']; S.ch = 'promo'; S.full = ''; S.mute = true; S.rc = false; S.zoom = false;
       S.ctrl = ''; S.tapPane = null;
@@ -1152,8 +1178,15 @@
   setTimeout(wrapVoice, 1500);
   setTimeout(wrapVoice, 5000);
 
+  var _rkLastVW = window.innerWidth, _rkLastVH = window.innerHeight;
   window.addEventListener('resize', function () {
     if (!S.mounted) return;
+    /* v786(사장님 지시 «손으로 늘릴수록 바둑판») — 지도 타일·분할이 자기 판을 다시 잡으려고
+       내는 resize(화면 크기는 그대로)에는 모니터 높이를 건드리지 않는다.
+       그 전에는 «확장» 상태에서 그런 resize 때마다 맨 끝(maxH)으로 튀어 올랐다. */
+    var sameViewport = (window.innerWidth === _rkLastVW && window.innerHeight === _rkLastVH);
+    _rkLastVW = window.innerWidth; _rkLastVH = window.innerHeight;
+    if (sameViewport) return;
     if (S.fan && S.auto) {                 /* 폭에 맞춘 16:9 — CSS 가 따라간다(손잡이 값만 새로 읽는다) */
       var g = $('#rkla-live-grip');
       if (g) g.setAttribute('aria-valuenow', String(Math.round((($('#rkla-live-stage') || {}).clientHeight) || S.h)));

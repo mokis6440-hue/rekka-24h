@@ -11,9 +11,9 @@
    · 그림문자(이모지) 금지 — 그림은 SVG 만.
    ══════════════════════════════════════════════════════════════════════════ */
 
-/* ── ① 비율 칩 — 무대 위 가운데 ───────────────────────────────────────── */
+/* ── ① 비율 칩 — v786: 무대 «우측 상단 모서리» (지도·영상 가운데를 가리지 않게) ── */
 #rks13-ctl {
-  position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 7;
+  position: absolute; right: 6px; left: auto; top: 6px; transform: none; z-index: 7;
   display: flex; align-items: center; gap: 2px; padding: 2px; box-sizing: border-box;
   border-radius: 999px; background: rgba(4, 14, 28, .66);
   border: 1px solid rgba(148, 214, 255, .38);
@@ -37,9 +37,12 @@
 }
 #rks13-ctl button:active { transform: scale(.94); }
 #rks13-ctl button svg { width: 12px; height: 12px; }
-body #rkla-live.is-zoom #rks13-ctl { top: 8px; }
+body #rkla-live.is-zoom #rks13-ctl { top: 6px; right: 6px; }
 /* 세로로 크게 늘린 확장 뷰 — 칩이 화면 위쪽에 붙어 있어도 손이 닿게 조금 더 내린다 */
-body #rkla-live.is-big #rks13-ctl { top: 8px; }
+body #rkla-live.is-big #rks13-ctl { top: 6px; right: 6px; }
+/* 비율 칩이 우상단에 앉으므로 «보는 화면» 칸의 [⛶] 는 그 자리를 비켜 준다
+   (칩의 세 번째 «전체» 가 같은 일을 하므로 잃는 기능은 없다) */
+#rkla-live-panes[data-r13] > .rks13-v > .rkla-live-exp { display: none !important; }
 
 /* ── ② 1:3 — 레키 1 : 보는 화면 3 ─────────────────────────────────────── */
 #rkla-live-panes[data-r13="13"] > .rks13-p {

@@ -71,16 +71,36 @@
       var p = v.play(); if (p && p.catch) p.catch(function () {});
     } catch (e2) {}
   }
-  /* 지겹지 않게 — 대기·신남·음악·귀쫑긋·시무룩을 조금씩 섞어 가며 논다 */
+  /* 지겹지 않게 — 대기·신남·음악·생각·귀쫑긋·시무룩·공감·노래를 조금씩 섞어 가며 논다
+     v786(사장님 지시 2026-12-17 21:31 "레키 조금더 동작을 많이 하도록") —
+     기존에는 이 함수를 tick(0.9초)마다 다시 불러 타이머가 늘 새로 시작되며 한 번도 돌지 않았다
+     (늘 idle-listen 한 편). 이제 «한 번만» 걸고, 같은 클립이 연달아 나오지 않게 골라
+     5.2~7.8초 사이로 바꾼다. 대화방·출동 클립이 올라와 있을 때는 손대지 않는다. */
+  function clipNext() {
+    var host = $('rk3d') || q('#rkla-live-panes [data-pane="rk3d"]');
+    if (host && document.body.contains(host) && !host.hidden) {
+      var bus = false;
+      try {
+        var v = $('rkh3-v');
+        if (v) { var k = v.getAttribute('data-k') || ''; if (/dispatch|speak|think|dp/i.test(k)) bus = true; }
+        var vs = $('rk-vs');
+        if (vs && !vs.hidden) bus = true;
+      } catch (e) {}
+      if (!bus) {
+        var i, tries = 0;
+        do { i = Math.floor(Math.random() * CLIP_ORDER.length); tries++; }
+        while (CLIP_ORDER[i] === clipLast && tries < 8);
+        clipLast = CLIP_ORDER[i]; clipIx = i;
+        playClip(CLIP_ORDER[i]);
+      }
+    }
+    clipTimer = setTimeout(clipNext, 5200 + Math.floor(Math.random() * 2600));
+  }
   function cycleClips() {
-    if (clipTimer) { try { clearInterval(clipTimer); } catch (e) {} clipTimer = 0; }
-    clipTimer = setInterval(function () {
-      var host = $('rk3d') || q('#rkla-live-panes [data-pane="rk3d"]');
-      if (!host || !document.body.contains(host) || host.hidden) return;
-      clipIx = (clipIx + 1) % CLIP_ORDER.length;
-      playClip(CLIP_ORDER[clipIx]);
-    }, 7200);
-    try { playClip(CLIP_ORDER[clipIx]); } catch (e0) {}
+    if (clipTimer) return;                       /* 이미 돌고 있으면 그대로 둔다 */
+    clipLast = CLIP_ORDER[clipIx] || 'idle-listen';
+    try { playClip(clipLast); } catch (e0) {}
+    clipTimer = setTimeout(clipNext, 5600);
   }
 
   function ensurePane() {

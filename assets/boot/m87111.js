@@ -30,7 +30,7 @@
         var k = (typeof window.rkVsFaceKey === 'function') ? window.rkVsFaceKey(s) : 'greet';
         paintMouthPlace(k);
         var bi = $('vs-breathe-img');
-        var srcMap = { greet: 'assets/rekki-state-greet.png?v=600', listen: 'assets/rekki-state-listen.png?v=600', talk: 'assets/rekki-state-speak.png?v=600' };
+        var srcMap = { greet: 'assets/rekki-state-greet.png?v=600', listen: 'assets/rekki-state-listen.png?v=600', talk: 'assets/rekki-state-speak.png?v=786' };
         if (bi && bi.getAttribute('src') !== srcMap[k]) bi.src = srcMap[k];
         var wi = $('vs-wave-img');
         if (wi && wi.getAttribute('src') !== srcMap[k]) wi.src = srcMap[k];
@@ -295,7 +295,7 @@
   /* 처음 한 번 자리 잡기 */
   try {
     paintMouthPlace('greet');
-    var pre = { greet: 'assets/rekki-state-greet.png?v=600', listen: 'assets/rekki-state-listen.png?v=600', talk: 'assets/rekki-state-speak.png?v=600' };
+    var pre = { greet: 'assets/rekki-state-greet.png?v=600', listen: 'assets/rekki-state-listen.png?v=600', talk: 'assets/rekki-state-speak.png?v=786' };
     Object.keys(pre).forEach(function (k) { var im = new Image(); im.src = pre[k]; });
   } catch (eIn) {}
   try { window.rkMouthPlace = paintMouthPlace; } catch (eW) {}

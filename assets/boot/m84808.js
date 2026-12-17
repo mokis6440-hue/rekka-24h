@@ -3,7 +3,7 @@ var RK_VS_HERO_IMG = {
   greet: 'assets/rekki-state-greet.png',
   listen: 'assets/rekki-state-listen.png',
   /* v584(#80436) — 말할 때는 원래 입을 지운 같은 포즈 그림을 쓴다(뒷그림 입 비침 0) */
-  talk: 'assets/rekki-state-speak.png?v=600'
+  talk: 'assets/rekki-state-speak.png?v=786'
 };
 function rkVsHeroImg(st) {
   var img = document.getElementById('vs-hero-img');

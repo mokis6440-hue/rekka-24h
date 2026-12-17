@@ -43,7 +43,7 @@
 #rk-vs .vs-eye-wow { position: absolute; inset: 0px; z-index: 2; pointer-events: none; opacity: 0; background-size: 100% 100%; background-repeat: no-repeat; will-change: transform, opacity; }
 #rk-vs .vs-face[data-face="greet"] .vs-eye-wow { background-image: url("assets/rekki-state-greet.png?v=600"); }
 #rk-vs .vs-face[data-face="listen"] .vs-eye-wow { background-image: url("assets/rekki-state-listen.png?v=600"); }
-#rk-vs .vs-face[data-face="talk"] .vs-eye-wow { background-image: url("assets/rekki-state-speak.png?v=600"); }
+#rk-vs .vs-face[data-face="talk"] .vs-eye-wow { background-image: url("assets/rekki-state-speak.png?v=786"); }
 #rk-vs .vs-eye-wow.l { transform-origin: var(--elx, 39%) var(--ely, 37%); mask-image: radial-gradient(ellipse var(--erx, 5.2%) var(--ery, 5.4%) at var(--elx, 39%) var(--ely, 37%), #000 34%, rgba(0, 0, 0, .62) 58%, rgba(0, 0, 0, .22) 78%, rgba(0, 0, 0, 0) 100%); }
 #rk-vs .vs-eye-wow.r { transform-origin: var(--erx2x, 49%) var(--erx2y, 34%); mask-image: radial-gradient(ellipse var(--erx, 5.2%) var(--ery, 5.4%) at var(--erx2x, 49%) var(--erx2y, 34%), #000 34%, rgba(0, 0, 0, .62) 58%, rgba(0, 0, 0, .22) 78%, rgba(0, 0, 0, 0) 100%); }
 #rk-vs .vs-eye-wow.wow { animation: 1.05s cubic-bezier(0.37, 0, 0.63, 1) 0s 1 normal none running rkEyeWow; }
