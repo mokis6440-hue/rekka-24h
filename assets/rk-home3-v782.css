@@ -1,0 +1,225 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v782 (사장님 확정 2026-12-17 16:58~17:13) — 첫 화면 3층 단순화
+     1층 : 맨 위 큰 모니터 1개 — 기본 2분할(놀고 있는 3D 레키 + 내 위치 CCTV)
+           · 3D 레키 칸을 톡 하면 곧바로 레키 1:1 대화모드(말로 다한다)
+           · LIVE TV · 홍보영상 전체화면에서 16:9 영상이 잘리지 않게(contain)
+             우상단 [⛶] 와 볼륨 % 표시가 겹치지 않게
+     2층 : 가운데 대표 6칸만 (고정 탭 · 가로 막대바는 그대로)
+     3층 : 맨 아래 1줄 — 검색 + [앱 전체] + 🌐 언어
+   + 레키 1:1 대화방 실기기 제보 2건(레키 두 마리 겹침 · 🌐 단추가 [3 확인] 을 덮음)
+   이모지 금지 — 그림문자는 SVG 만 쓴다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1층 ① 3D 레키 칸 ─────────────────────────────────────────────────── */
+#rkla-live-panes .rk3d-pane {
+  background: radial-gradient(125% 105% at 50% 8%, #e7f6ff 0%, #c9e9ff 42%, #9ed2f8 72%, #7cbdf0 100%);
+  cursor: pointer;
+  overflow: hidden;
+}
+#rkla-live-panes .rk3d-pane .rkh3-stage {
+  position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center;
+  overflow: hidden; pointer-events: none;
+}
+#rkla-live-panes .rk3d-pane .rkh3-v {
+  width: 100%; height: 100%; display: block;
+  object-fit: contain; object-position: 50% 100%;
+  background: transparent; border: 0;
+  filter: drop-shadow(0 8px 14px rgba(2, 40, 90, .26));
+  animation: rkh3Float 6.4s ease-in-out infinite;
+  will-change: transform;
+}
+#rkla-live-panes .rk3d-pane.rkh3-card .rkh3-v { background: #f7fbff; border-radius: 14px; }
+@keyframes rkh3Float {
+  0%   { transform: translateY(2.5%) scale(.985); }
+  38%  { transform: translateY(-1.2%) scale(1.005); }
+  62%  { transform: translateY(-2.2%) scale(1.01); }
+  100% { transform: translateY(2.5%) scale(.985); }
+}
+/* 놀고 있는 느낌 — 반짝이 · 말풍선 · 바닥 그림자 */
+#rkla-live-panes .rk3d-pane .rkh3-spark {
+  position: absolute; bottom: 14%; width: 7px; height: 7px; border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #bae6fd 55%, rgba(186, 230, 253, 0) 72%);
+  opacity: 0; animation: rkh3Spark 4.8s ease-in-out infinite;
+}
+#rkla-live-panes .rk3d-pane .rkh3-spark.s1 { left: 18%; animation-delay: .2s; }
+#rkla-live-panes .rk3d-pane .rkh3-spark.s2 { left: 72%; bottom: 22%; animation-delay: 1.7s; width: 9px; height: 9px; }
+#rkla-live-panes .rk3d-pane .rkh3-spark.s3 { left: 48%; bottom: 9%; animation-delay: 3.1s; width: 6px; height: 6px; }
+@keyframes rkh3Spark {
+  0%, 100% { opacity: 0; transform: translateY(4px) scale(.6); }
+  35%      { opacity: .95; transform: translateY(-12px) scale(1); }
+  70%      { opacity: .25; transform: translateY(-22px) scale(.8); }
+}
+#rkla-live-panes .rk3d-pane .rkh3-bubble {
+  position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
+  max-width: calc(100% - 16px); padding: 4px 9px; border-radius: 999px;
+  background: rgba(255, 255, 255, .86); color: #0c4a6e;
+  font-size: 9.5px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 2px 8px rgba(2, 40, 90, .18), inset 0 0 0 1px rgba(125, 211, 252, .7);
+  animation: rkh3Bubble 3.6s ease-in-out infinite;
+}
+@keyframes rkh3Bubble { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-3px); } }
+#rkla-live-panes .rk3d-pane .rkla-live-live.rkh3 { background: linear-gradient(140deg, #0ea5e9, #2563eb); }
+
+/* 채널 줄 — 3D 레키 칸 단추(첫 자리) */
+#rkla-live-chips .rkla-live-chip.rkh3-chip { border-color: rgba(125, 211, 252, .85); background: rgba(224, 242, 254, .9); color: #075985; }
+#rkla-live-chips .rkla-live-chip.rkh3-chip svg { color: #0284c7; }
+
+/* 모니터 안 앱 카드 — 오른쪽 세로 볼륨바 폭만큼 자리를 비워 [열기] 가 잘리지 않게
+   (사장님 실기기 캡처 18:33 — 「고속도로 CCTV [열ㄱ]」) */
+body #rkla-live .rkla-live-pane-app { padding-right: 34px !important; }
+body #rkla-live .rkla-live-pane-app .rkla-live-appgo { flex: 0 0 auto; margin-right: 0; }
+body #rkla-live .rkla-live-pane-app .rkla-live-apptx { min-width: 0; }
+body #rkla-live .rkla-live-pane-app .rkla-live-apptx b,
+body #rkla-live .rkla-live-pane-app .rkla-live-apptx span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body #rkla-live .rkla-live-pane-app > .rkla-live-exp { right: 32px; }
+
+/* 기본 2분할은 «레키 | 내 위치» 좌우로 — 사장님 말씀 «왼쪽 3D 레키 칸» 그대로 */
+#rkla-live-panes.rkh3-two { flex-direction: row !important; }
+#rkla-live-panes.rkh3-two .rkla-live-pane { flex: 1 1 0; min-width: 0; }
+#rkla-live-panes.rkh3-two .rkla-live-pane[data-slot="1"] { box-shadow: inset 2px 0 0 rgba(125, 211, 252, .55); }
+#rkla-live-panes.rkh3-two .rkla-live-pane[data-slot="1"]::after {
+  left: 0; top: 0; bottom: 0; right: auto; width: 10px; height: auto;
+  background: linear-gradient(90deg, rgba(2, 16, 36, .72), rgba(2, 16, 36, 0));
+}
+#rkla-live-panes.rkh3-two .rk3d-pane .rkh3-bubble { font-size: 8.5px; padding: 3px 7px; bottom: 5px; }
+
+/* ── 1층 ② 전체화면 — 16:9 영상이 잘리지 않게(contain) + [⛶]·% 겹침 제거 ── */
+body #rkla-live.is-zoom .rkla-live-pane > video,
+body #rkla-live.is-zoom .rkla-live-pane > .rkla-live-v,
+body #rkla-live .rkla-live-pane.is-full > video,
+body #rkla-live .rkla-live-pane.is-full > .rkla-live-v {
+  object-fit: contain !important;
+  object-position: 50% 50% !important;
+}
+/* 가득 보기에서는 칸 모서리 [⛶] 를 감춘다 — 오른쪽 위 [가득 보기 닫기] 와 겹치고,
+   그 아래 볼륨 % 글자까지 덮던 것(사장님 캡처 17:12)을 없앤다. */
+body #rkla-live.is-zoom .rkla-live-pane > .rkla-live-exp { display: none !important; }
+/* 볼륨 % 는 오른쪽 위 닫기 단추(8~38px) 아래로 — 바를 뒤집어 % 를 맨 아래로 내린다 */
+body #rkla-live.is-zoom .rkla-live-vol { top: 54px; bottom: 40px; flex-direction: column-reverse; }
+body #rkla-live.is-zoom .rkla-live-vol-num { margin: 0 0 3px; }
+/* 전체화면에서는 영상이 세로 볼륨바 밑으로 들어가지 않게 오른쪽에 길만 남긴다 */
+body #rkla-live.is-zoom .rkla-live-stage > .rkla-live-panes { right: 32px; }
+body #rkla-live.is-zoom .rkla-live-pane > .rkla-live-name,
+body #rkla-live.is-zoom .rkla-live-pane > .rkla-live-live { right: 6px; }
+/* 채널 줄·손잡이는 전체화면에서도 아래에 그대로 — 조작은 유리 안쪽 */
+body #rkla-live.is-zoom .rkla-live-stage { margin-top: 2px; }
+
+/* ── 2층 대표 6칸 — 나머지는 [앱 전체] 서랍에서 ─────────────────────────── */
+#rkla #rkla-home-grid > .rkla-item:nth-child(n+7) { display: none; }
+#rkla.rkla-editing #rkla-home-grid > .rkla-item:nth-child(n+7) { display: block; }
+#rkla #rkla-home-grid > .rkla-item:nth-child(6) { position: relative; }
+#rkla .rkla-home-wrap .rkla-sec-hd > span { font-size: 10.5px; }
+
+/* ── 3층 맨 아래 1줄 — 검색 + [앱 전체] + 🌐 언어 ───────────────────────── */
+.rkla-bottom { gap: 6px; flex-wrap: nowrap; }
+.rkla-bottom .rkla-searchpill { flex: 1 1 auto; min-width: 0; gap: 5px; padding: 0 10px; }
+.rkla-bottom .rkla-searchpill > span { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rkla-bottom .rkla-appsbtn { gap: 3px; padding: 0 10px; font-size: 11.5px; }
+#rkh3-lang {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  height: 44px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--rkla-card-bd, #dbeafe);
+  background: linear-gradient(160deg, #0f2744, #0b3a5c); color: #e0f2fe;
+  font: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -.2px;
+  cursor: pointer; white-space: nowrap;
+  box-shadow: 0 6px 14px -8px rgba(2, 32, 71, .7), inset 0 0 0 1px rgba(125, 211, 252, .35);
+}
+#rkh3-lang svg { width: 14px; height: 14px; flex: 0 0 auto; }
+#rkh3-lang.on { background: linear-gradient(160deg, #0369a1, #0284c7); box-shadow: 0 0 0 2px #7dd3fc, 0 6px 14px -8px rgba(2, 32, 71, .7); }
+#rkh3-lang .lc { font-size: 11px; }
+/* 대문 머리줄의 같은 단추는 감춘다 — 아래 1줄로 자리를 옮겼으므로 두 개가 보이지 않게 */
+#rkla .rkla-hd-r > #rkpb-lang-btn { display: none !important; }
+
+/* ── 레키 1:1 대화방 — ① 레키는 «한 마리만» ────────────────────────────── */
+/* 3D 클립이 흐르는 동안 옛 2D 레이어는 어떤 경우에도 보이지 않는다 */
+#rk-vs.rkh3-clip .vs-hero-img,
+#rk-vs.rkh3-clip .vs-hero-lekki > .vs-hero-img,
+#rk-vs.rkh3-clip .vs-face > .vs-hero-img,
+#rk-vs.rkh3-clip .vs-breathe,
+#rk-vs.rkh3-clip .vs-wave,
+#rk-vs.rkh3-clip .vs-hands,
+#rk-vs.rkh3-clip .vs-hook,
+#rk-vs.rkh3-clip .vs-mouth,
+#rk-vs.rkh3-clip .vs-eye,
+#rk-vs.rkh3-clip .vs-eye-wow,
+#rk-vs.rkh3-clip .vs-roof-cap,
+#rk-vs.rkh3-clip .vs-roof-splash,
+#rk-vs.rkh3-clip .vs-bonnet-cap,
+#rk-vs.rkh3-clip .vs-cab-cap,
+#rk-vs.rkh3-clip .vs-body-wet,
+#rk-vs.rkh3-clip .vs-hero-lamp,
+#rk-vs.rkh3-clip .vs-hero-lit,
+#rk-vs.rkh3-clip .vs-hero-beam,
+#rk-vs.rkh3-clip .vs-scarf,
+#rk-vs.rkh3-clip .vs-ground,
+#rk-vs.rkh3-clip .rk-face-fx { display: none !important; visibility: hidden !important; }
+/* 같은 무대의 3D 클립은 «한 편만» — 이긴 한 편(.rkh3-win) 밖은 전부 감춘다 */
+#rk-vs .vs-hero-3d.rkh3-lose,
+#rk-vs .gt-rk-v.rkh3-lose { display: none !important; opacity: 0 !important; visibility: hidden !important; }
+#rk-vs.rkh3-clip .vs-hero-3d.rkh3-win { display: block !important; opacity: 1 !important; visibility: visible !important; }
+/* 3D 클립이 살아 있지 않을 때(사파리 폴백·로딩 전)는 2D 한 장만 */
+#rk-vs.rkh3-2d .vs-hero-3d { display: none !important; opacity: 0 !important; }
+#rk-vs.rkh3-2d .vs-hero-img { display: block !important; visibility: visible !important; }
+/* ② 경광등이 위에서 잘리지 않게 — 무대 테두리로 자르지 않고, 위쪽 페이드도 걷는다 */
+#rk-vs .vs-hero,
+#rk-vs .vs-hero-in,
+#rk-vs .vs-face { overflow: visible !important; }
+#rk-vs video.vs-hero-3d {
+  -webkit-mask-image: none !important; mask-image: none !important;
+  object-fit: contain !important; object-position: 50% 100% !important;
+  max-height: 100% !important;
+}
+#rk-vs .vs-hero { padding-top: 4px; }
+
+/* ── 레키 1:1 대화방 — ③ 🌐 언어 단추는 머리줄(음소거·이력·닫기 옆)로 ────── */
+#rk-vs .vs-head > #rkpb-lang-btn.rkh3-inhead {
+  position: static !important; right: auto !important; bottom: auto !important;
+  order: 0; flex: 0 0 auto;
+  height: 30px; min-width: 34px; padding: 0 8px 0 7px; gap: 3px;
+  border-radius: 999px; font-size: 9.5px; font-weight: 900;
+  background: linear-gradient(140deg, rgba(12, 74, 110, .92), rgba(3, 105, 161, .92));
+  color: #e0f2fe; box-shadow: 0 2px 8px rgba(2, 32, 71, .2), inset 0 0 0 1px rgba(125, 211, 252, .4);
+  z-index: 6;
+}
+#rk-vs .vs-head > #rkpb-lang-btn.rkh3-inhead .rkpb-glb { width: 13px; height: 13px; }
+#rk-vs .vs-head > #rkpb-lang-btn.rkh3-inhead .rkpb-lcur { font-size: 9.5px; }
+/* 머리줄이 좁으면 날씨 칩이 먼저 줄어들게 — 단추들이 겹치지 않게 */
+#rk-vs .vs-head { gap: 5px; }
+#rk-vs .vs-head .vs-wx-chip { min-width: 0; }
+#rk-vs .vs-head .vs-wx-chip .vs-wx-tx { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── 대화방 1·2·3 포트폴리오(2분할 · 3분할 · 4채널) ─────────────────────── */
+#rkh3-pf {
+  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%);
+  z-index: 630; display: none; align-items: flex-end; gap: 8px; pointer-events: none;
+}
+#rkh3-pf.on { display: flex; }
+#rkh3-pf .pf-card {
+  pointer-events: auto; width: 74px; padding: 6px 4px 5px; border-radius: 14px;
+  border: 1.5px solid #bae6fd; background: linear-gradient(180deg, #ffffff, #eff6ff);
+  box-shadow: 0 8px 18px -8px rgba(2, 32, 71, .45);
+  text-align: center; font: inherit; color: #0c4a6e; cursor: pointer;
+  transform: translateX(0) scale(1); opacity: 1;
+  transition: transform .34s cubic-bezier(.2, .9, .25, 1), opacity .28s;
+}
+#rkh3-pf .pf-card b { display: block; font-size: 10.5px; font-weight: 900; margin-top: 3px; letter-spacing: -.3px; }
+#rkh3-pf .pf-card i { display: block; font-size: 8.5px; font-style: normal; font-weight: 800; color: #0369a1; }
+#rkh3-pf .pf-ico { display: block; height: 26px; border-radius: 7px; background: linear-gradient(160deg, #38bdf8, #2563eb); margin: 0 auto 2px; }
+#rkh3-pf .pf-card[data-lay="s2"] .pf-ico { background: linear-gradient(180deg, #38bdf8 0 48%, #fff 48% 52%, #2563eb 52% 100%); }
+#rkh3-pf .pf-card[data-lay="s3"] .pf-ico { background: linear-gradient(180deg, #38bdf8 0 44%, #fff 44% 48%, #1d4ed8 48% 100%); }
+#rkh3-pf .pf-card[data-lay="ch4"] .pf-ico { background: conic-gradient(#38bdf8 0 25%, #0ea5e9 0 50%, #2563eb 0 75%, #1e40af 0 100%); }
+#rkh3-pf .pf-card.sel { border-color: #0284c7; box-shadow: 0 0 0 2px #7dd3fc, 0 8px 18px -8px rgba(2, 32, 71, .5); }
+/* 접힌 상태 — 한 창에 겹쳐 두고, 가운데 단추를 누르면 양옆으로 흩어진다 */
+#rkh3-pf.fold .pf-card { position: absolute; left: 50%; bottom: 0; margin-left: -37px; }
+#rkh3-pf.fold .pf-card:nth-child(1) { transform: rotate(-9deg) translate(-7px, 4px) scale(.94); opacity: .78; }
+#rkh3-pf.fold .pf-card:nth-child(2) { transform: rotate(0deg) translate(0, 0) scale(1); z-index: 2; }
+#rkh3-pf.fold .pf-card:nth-child(3) { transform: rotate(9deg) translate(7px, 4px) scale(.94); opacity: .78; }
+#rkh3-pf.fold .pf-card:nth-child(4) { transform: rotate(15deg) translate(13px, 8px) scale(.9); opacity: .6; }
+#rkh3-pf .pf-mid {
+  pointer-events: auto; align-self: center; width: 34px; height: 34px; border-radius: 50%;
+  border: 0; background: linear-gradient(160deg, #38bdf8, #2563eb); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  box-shadow: 0 8px 16px -6px rgba(37, 99, 235, .7), inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+#rkh3-pf .pf-mid svg { width: 17px; height: 17px; }

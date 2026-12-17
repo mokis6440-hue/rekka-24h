@@ -11,8 +11,8 @@
   if (window.__rkUpd711) return;
   window.__rkUpd711 = 1;
 
-  var VER = 'v781';
-  var MSG = '새로워졌어요: 화면은 꽉 차게·조작은 유리 안쪽·메뉴는 아래 막대바 — 카메라 촬영 모드 7칸과 서류·요금 4단계(거리계산 지도·표준요금계산서·동의서·세금계산서), 노래방 무대와 세로 유리 막대, 통역 언어 막대바, 4채널 칸 유리 단추';
+  var VER = 'v782';
+  var MSG = '새로워졌어요: 첫 화면 3층 정리 — 위 모니터는 2분할(3D 레키 | 내 위치 CCTV), 3D 레키를 톡 하면 바로 1:1 대화, 가운데는 대표 6칸, 맨 아래는 검색·앱 전체·언어 한 줄. 메뉴는 톡 하면 곧바로 실행';
   var KEY = 'rk_seen_ver_v1';
   var SHOW_MS = 6500;
   var SVG_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'

@@ -446,3 +446,49 @@ body.rkpb-lock { overflow: hidden; }
 .rkp-l10n { font-size: 0 !important; }
 .rkp-l10n::after { content: attr(data-rkpen); font-size: var(--rkpfs, 12px); font-weight: inherit;
   letter-spacing: inherit; line-height: 1.3; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v782 — 공개 라이브 전국관제 지도 «내 위치» = 3D 레키 마커
+     사장님 지시(2026-12-17 18:36·18:40·18:42)
+       \"내 위치 마커도 LIVE TV → 내 위치 지도와 동일하게 3D 레키 마커로\"
+       \"라이트 켜고\" → 앞 헤드라이트 부채꼴 빛 + 상단 경광등 불빛
+       \"경광등 연하게\" → 눈부시지 않게 낮은 불투명도로 부드럽게 점멸
+         · 헤드라이트는 지도를 비추되 레키 얼굴을 가리지 않게 아래쪽으로만
+   ══════════════════════════════════════════════════════════════════════════ */
+.rkpb-mewrap.rkh3-mewrap { background: none !important; border: 0 !important; }
+.rkh3-mepin { position: relative; display: block; width: 80px; height: 98px; pointer-events: none; }
+.rkh3-mepin img {
+  position: absolute; left: 50%; bottom: 14px; width: 58px; height: 58px; margin-left: -29px;
+  object-fit: contain; z-index: 3;
+  filter: drop-shadow(0 4px 7px rgba(2, 10, 30, .6)) drop-shadow(0 0 5px rgba(56, 189, 248, .28));
+}
+/* 앞 헤드라이트 — 레키 앞(지도 아래쪽)으로 퍼지는 부드러운 부채꼴 */
+.rkh3-mepin .rkh3-cone {
+  position: absolute; left: 50%; bottom: -2px; width: 76px; height: 52px; margin-left: -38px;
+  z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse 58% 100% at 50% 0%, rgba(255, 250, 228, .62) 0%, rgba(255, 243, 190, .30) 40%, rgba(255, 238, 176, 0) 80%);
+  clip-path: polygon(40% 0%, 60% 0%, 100% 100%, 0% 100%);
+  mix-blend-mode: screen; filter: blur(2.4px);
+  animation: rkh3Cone 3.4s ease-in-out infinite;
+}
+@keyframes rkh3Cone { 0%, 100% { opacity: .62; } 45% { opacity: .92; } 70% { opacity: .52; } }
+/* 상단 경광등 — 눈부시지 않게 낮은 불투명도로 은은하게 */
+.rkh3-mepin .rkh3-beacon {
+  position: absolute; left: 50%; top: 16px; width: 18px; height: 18px; margin-left: -9px;
+  border-radius: 50%; z-index: 4; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 226, 150, .5) 0%, rgba(255, 200, 80, .22) 46%, rgba(255, 190, 60, 0) 72%);
+  mix-blend-mode: screen; opacity: .22;
+  animation: rkh3Beacon 2.9s ease-in-out infinite;
+}
+@keyframes rkh3Beacon { 0%, 100% { opacity: .14; transform: scale(.92); } 50% { opacity: .34; transform: scale(1.04); } }
+/* 이름표 — 레키 그림·불빛을 가리지 않게 맨 위에 작게 */
+.rkh3-mepin b {
+  position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+  padding: 1px 7px; border-radius: 999px; white-space: nowrap;
+  font-size: 9.5px; font-weight: 900; letter-spacing: -.2px; line-height: 1.5;
+  color: #e0f2fe; background: rgba(3, 20, 40, .72);
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, .45); z-index: 5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rkh3-mepin .rkh3-cone, .rkh3-mepin .rkh3-beacon { animation: none; }
+}

@@ -1611,23 +1611,29 @@
   function drawRing(m) {
     if (!m || !S.me) return;
     try {
-      /* 내 위치 — 밝은 점 + 이름표 */
+      /* v782 — 내 위치: 하늘색 점 대신 «3D 레키 마커»(LIVE TV → 내 위치 지도와 같은 그림)
+         + 어두운 야간 관제판에서 앞 헤드라이트 부채꼴 빍과 경광등 불빍(은은하게) */
       if (S.meMark) { m.removeLayer(S.meMark); S.meMark = null; }
       S.meMark = L.marker([S.me.lat, S.me.lng], {
         icon: L.divIcon({
-          className: 'rkpb-mewrap', iconSize: [70, 26], iconAnchor: [35, 13], zIndexOffset: 1200,
-          html: '<span class="rkpb-mepin"><i></i><b>' + esc(LANG === 'ko' ? '내 위치' : LANG === 'zh' ? '我的位置' : LANG === 'ja' ? '現在地' : 'You') + '</b></span>'
+          className: 'rkpb-mewrap rkh3-mewrap', iconSize: [80, 98], iconAnchor: [40, 84], zIndexOffset: 1200,
+          html: '<span class="rkpb-mepin rkh3-mepin">'
+            + '<span class="rkh3-cone" aria-hidden="true"></span>'
+            + '<img src="assets/opt/rekki-3d-pin-160.webp" width="160" height="160" alt="" decoding="async" onerror="this.onerror=null;this.src=\'assets/rekki-3d-pin.png\'">'
+            + '<span class="rkh3-beacon" aria-hidden="true"></span>'
+            + '<b>' + esc(LANG === 'ko' ? '내 위치' : LANG === 'zh' ? '我的位置' : LANG === 'ja' ? '現在地' : 'You') + '</b>'
+            + '</span>'
         })
       }).addTo(m);
       if (S.ring) { m.removeLayer(S.ring); S.ring = null; }
       S.ring = L.circle([S.me.lat, S.me.lng], {
-        radius: 2000, color: 'rgba(56,189,248,.55)', weight: 1, dashArray: '3 6',
-        fillColor: 'rgba(56,189,248,.06)', fillOpacity: 1, interactive: false
+        radius: 2000, color: 'rgba(56,189,248,.9)', weight: 1.7, dashArray: '4 7',
+        fillColor: 'rgba(56,189,248,.07)', fillOpacity: 1, interactive: false
       }).addTo(m);
       if (S.ring2) { m.removeLayer(S.ring2); }
       S.ring2 = L.circle([S.me.lat, S.me.lng], {
-        radius: 700, color: 'rgba(125,211,252,.3)', weight: .8,
-        fillColor: 'rgba(125,211,252,.05)', fillOpacity: 1, interactive: false
+        radius: 700, color: 'rgba(147,224,255,.78)', weight: 1.4, dashArray: '3 5',
+        fillColor: 'rgba(125,211,252,.07)', fillOpacity: 1, interactive: false
       }).addTo(m);
     } catch (e) {}
   }
