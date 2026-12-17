@@ -164,7 +164,8 @@
     dBusy: ['출동 중', 'On dispatch', '出勤中', '出動中', 'Đang điều'],
     dRecall: ['수락 후 3분 동안 안 움직여 자동 회수됐습니다.', 'No movement for 3 minutes after accepting — returned automatically.', '接单后3分钟未移动，已自动回收。', '受諾後3分間動かないため自動で戻りました。', 'Không di chuyển 3 phút sau khi nhận — đã tự thu hồi.'],
     toastNoGeo: ['위치를 확인하지 못했습니다. 위치 권한을 허용해 주세요.', 'Could not get your location. Please allow location.', '无法获取位置，请允许定位。', '位置を取得できません。位置情報を許可してください。', 'Không lấy được vị trí. Hãy cho phép vị trí.'],
-    toastAdmLock: ['4984 관리자 키가 필요합니다.', 'The 4984 admin key is required.', '需要 4984 管理员密钥。', '4984 管理者キーが必要です。', 'Cần khóa quản trị 4984.'],
+    /* v790 (사장님 확정 2026-12-18) — 어떤 화면에서도 관리자 비밀번호 숫자를 노출하지 않는다 */
+    toastAdmLock: ['관리자 인증이 필요합니다.', 'Admin authentication is required.', '需要管理员认证。', '管理者認証が必要です。', 'Cần xác thực quản trị.'],
     toastAdmOk: ['관리자 — 전체 정보로 전환했습니다.', 'Admin — full details enabled.', '管理员 — 已显示完整信息。', '管理者 — 全体情報を表示します。', 'Quản trị — đã hiện đầy đủ.'],
     toastQuad: ['4종 한방 — 전국·상세·CCTV·카메라', '4-in-1 — nation, detail, CCTV, camera', '四合一 — 全国·详情·CCTV·相机', '4種まとめて — 全国·詳細·CCTV·カメラ', 'Bộ 4 trong 1 — toàn quốc, chi tiết, CCTV, camera'],
     toastFeed: ['이 폰에서 기사 위치를 켰습니다 — 관제판에 바로 뜹니다.', 'Location sharing on — you appear on the board now.', '已开启位置共享 — 调度盘已显示。', '位置送信オン — 管制盤に表示されます。', 'Đã bật chia sẻ — bạn hiện trên bảng điều hành.'],

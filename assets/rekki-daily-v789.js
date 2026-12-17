@@ -20,7 +20,7 @@
   if (window.__rkDaily789) return;
   window.__rkDaily789 = 1;
 
-  var V = '789';
+  var V = '790';
   var JSON_URL = 'assets/rekki-daily.json?v=' + V;
   var HIST_URL = 'assets/rekki-daily-history.json?v=' + V;
 

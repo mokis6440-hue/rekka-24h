@@ -1,0 +1,173 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v790 — 「외국인 집중 모드」 밝고 상쾌한 하늘·화이트 반투명 유리 톤
+     (사장님 지시 2026-12-18 · 실기기 캡처 Screenshot_20261218_072302_Chrome)
+       · 바깥 배경 어두운 네이비(#0b1529) → 밝은 하늘 그라데이션
+       · 안쪽 카드·통역 칸·입력바·도구 단추 → rgba(255,255,255,.72) + blur(12px)
+       · 오른쪽 언어 선택(Tiếng Việt)이 화면 끝에서 잘리지 않게 폭·간격 정리
+   ══════════════════════════════════════════════════════════════════════════ */
+
+#tr-sheet, .tr-sheet {
+  background: linear-gradient(165deg, #dff3ff 0%, #eaf9ff 38%, #f7fdff 72%, #ffffff 100%) !important;
+  background-image: linear-gradient(165deg, #dff3ff 0%, #eaf9ff 38%, #f7fdff 72%, #ffffff 100%) !important;
+}
+
+#tr-sheet .tr-card, .tr-card {
+  background: transparent !important;
+  background-image: none !important;
+  color: #0b2c46 !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+#tr-sheet .tr-card::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(680px 320px at 12% -8%, rgba(56, 189, 248, .30), transparent 70%),
+    radial-gradient(560px 300px at 92% 4%, rgba(167, 139, 250, .18), transparent 72%);
+  pointer-events: none;
+}
+
+/* 머리줄 — 언어 선택이 오른쪽 끝에서 잘리지 않게 */
+#tr-sheet .tr-head {
+  gap: 6px !important;
+  padding: 2px 0 9px !important;
+  flex-wrap: nowrap !important;
+  min-width: 0;
+}
+#tr-sheet .tr-head b { color: #0b4570 !important; flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tr-sheet .tr-hs { color: #0369a1 !important; background: rgba(56, 189, 248, .18) !important; flex: 0 0 auto; }
+#tr-sheet .tr-lang {
+  flex: 0 0 auto !important;
+  margin-left: auto !important;
+  margin-right: 4px !important;
+  min-width: 78px;
+  max-width: min(46vw, 150px) !important;
+  padding: 7px 22px 7px 9px !important;
+  border-radius: 11px !important;
+  border: 1.4px solid rgba(125, 211, 252, .95) !important;
+  background-color: rgba(255, 255, 255, .82) !important;
+  background-image: none !important;
+  color: #0b4570 !important;
+  font-weight: 900 !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 14px -8px rgba(2, 84, 140, .5);
+  text-overflow: ellipsis;
+}
+#tr-sheet .tr-x {
+  flex: 0 0 auto !important;
+  margin-right: 0 !important;
+  background: rgba(255, 255, 255, .85) !important;
+  border: 1px solid rgba(125, 211, 252, .95) !important;
+  color: #0369a1 !important;
+  box-shadow: 0 4px 14px -9px rgba(2, 84, 140, .6);
+}
+
+/* 통역 칸 — 유리 카드 */
+#tr-sheet .tr-pane {
+  background: rgba(255, 255, 255, .72) !important;
+  background-image: none !important;
+  border: 1.5px solid rgba(186, 230, 253, .95) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 26px -18px rgba(2, 84, 140, .55), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+#tr-sheet .tr-pane.ko {
+  background: rgba(255, 255, 255, .78) !important;
+  border-color: rgba(251, 207, 232, .95) !important;
+}
+#tr-sheet .tr-pttl { color: #0b6f94 !important; }
+#tr-sheet .tr-pane.ko .tr-pttl { color: #a0124a !important; }
+#tr-sheet .tr-txt { color: #0f2233 !important; }
+#tr-sheet .tr-txt:empty::before { color: #7c94a8 !important; }
+#tr-sheet .tr-pspk {
+  background: rgba(255, 255, 255, .9) !important;
+  border-color: rgba(186, 230, 253, .95) !important;
+  color: #0369a1 !important;
+}
+
+/* 입력바 · 도구 단추 · 안내 글 */
+#tr-sheet .tr-inrow input {
+  background: rgba(255, 255, 255, .82) !important;
+  border: 1.4px solid rgba(125, 211, 252, .95) !important;
+  color: #0f2233 !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+#tr-sheet .tr-inrow input::placeholder { color: #7c94a8 !important; }
+#tr-sheet .tr-tools button {
+  background: rgba(255, 255, 255, .72) !important;
+  border: 1.3px solid rgba(125, 211, 252, .95) !important;
+  color: #0b4570 !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 6px 16px -12px rgba(2, 84, 140, .6);
+}
+#tr-sheet .tr-note { color: #3d5b72 !important; }
+#tr-sheet .tr-note b { color: #0b4570 !important; }
+#tr-sheet .tr-steps { background: rgba(255, 255, 255, .8) !important; border-color: rgba(186, 230, 253, .95) !important; color: #0b2c46 !important; }
+
+/* ── 음성 파형 — 듣는 중/읽는 중에 살아 움직인다 ─────────────────────────── */
+#tr-sheet .tr-wave {
+  display: flex; align-items: center; gap: 8px; flex: 0 0 auto;
+  margin: 0 0 8px; padding: 7px 10px; border-radius: 12px;
+  border: 1.4px solid rgba(186, 230, 253, .95);
+  background: rgba(255, 255, 255, .72);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 8px 20px -16px rgba(2, 84, 140, .65), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+#tr-sheet .trw-lb {
+  flex: 0 0 auto; min-width: 46px; text-align: center;
+  padding: 3px 8px; border-radius: 999px;
+  font-size: 10px; font-weight: 900; letter-spacing: -.3px;
+  color: #0369a1; background: rgba(56, 189, 248, .16);
+}
+#tr-sheet .tr-wave.listen .trw-lb { color: #fff; background: linear-gradient(135deg, #38bdf8, #0284c7); }
+#tr-sheet .tr-wave.speak .trw-lb { color: #fff; background: linear-gradient(135deg, #a78bfa, #7c3aed); }
+#tr-sheet .trw-bars {
+  flex: 1 1 auto; min-width: 0; height: 26px;
+  display: flex; align-items: center; justify-content: space-between; gap: 3px;
+}
+#tr-sheet .trw-bars i {
+  flex: 1 1 0; min-width: 2px; height: 100%; border-radius: 3px;
+  transform-origin: center; transform: scaleY(.12); opacity: .45;
+  background: linear-gradient(180deg, #7dd3fc, #0284c7);
+  transition: transform .07s linear, opacity .2s linear, background .2s linear;
+  will-change: transform;
+}
+#tr-sheet .tr-wave.speak .trw-bars i { background: linear-gradient(180deg, #c4b5fd, #7c3aed); }
+#tr-sheet .tr-wave.listen .trw-bars i { box-shadow: 0 0 8px rgba(56, 189, 248, .55); }
+#tr-sheet .tr-wave.speak .trw-bars i { box-shadow: 0 0 8px rgba(124, 58, 237, .45); }
+
+/* ── 바닥 «상대방 언어» 막대 — 어두운 네이비 → 밝은 유리, 베트남어 칩이 끝에서 잘리지 않게 ── */
+#tr-sheet.rkq #rkq-tr-bar {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .88) 0%, rgba(234, 249, 255, .92) 100%) !important;
+  border-top: 1.4px solid rgba(186, 230, 253, .95) !important;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  gap: 4px !important;
+  padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px)) 8px !important;
+  overflow-x: hidden !important;
+}
+#tr-sheet.rkq #rkq-tr-bar .rkq-tr-lb { color: #0369a1 !important; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#tr-sheet.rkq #rkq-tr-bar .rkq-tr-lang {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  padding: 5px 4px !important;
+  background: rgba(255, 255, 255, .78) !important;
+  border: 1px solid rgba(125, 211, 252, .9) !important;
+  color: #0b4570 !important;
+  box-shadow: 0 4px 12px -10px rgba(2, 84, 140, .7);
+  overflow: hidden;
+}
+#tr-sheet.rkq #rkq-tr-bar .rkq-tr-lang b { font-size: 10.5px !important; letter-spacing: -.35px; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#tr-sheet.rkq #rkq-tr-bar .rkq-tr-lang i { color: #4b7a93 !important; }
+#tr-sheet.rkq #rkq-tr-bar .rkq-tr-lang.on {
+  background-image: linear-gradient(135deg, #38bdf8, #0284c7) !important;
+  border-color: #7dd3fc !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px -6px rgba(2, 132, 199, .6) !important;
+}
+#tr-sheet.rkq #rkq-tr-bar .rkq-tr-lang.on i { color: #e0f2fe !important; }
+#tr-sheet.rkq #rkq-tr-bar .rkq-tr-lang:last-child { margin-right: 1px; }

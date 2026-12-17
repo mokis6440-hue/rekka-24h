@@ -1,0 +1,201 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v790 — «PC·TV 와이드 3단 가로 배열 + 폰 우측→좌측 꺼내기» 공통 틀  (사장님 확정 2026-12-18)
+     사장님 말씀: 「PC나 TV는 한 화면 구성이 가능하잖아 답답한 게 덜하니까 그대로 쓰게 하고,
+                    폰은 세로라서 이중화면 답답하니까 옆에 늘려놓은 방식을 끌어와 쓰는 거지」
+       ① PC·TV(min-width:1024px) — `1` · `2-1` · `2-2` 를 가로 3단으로 «나란히» 펼친다
+       ② 폰 — 평소 `1`을 가장 크게 쓰고, `2-1`·`2-2`의 개별 카드/모듈을
+          [📌 꺼내기] 또는 0.35초 꾹 눌러 `1페이지` 맨 위 «작업대»로 끌어와 쓴다
+       ③ [닫기] — 원래 `2-1`·`2-2` 자리로 쏙 복귀 · [고정] — 1페이지에 계속 남겨 둔다
+     기존 기능은 하나도 지우지 않는다(자리만 옮긴다).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 와이드 3단 가로 배열 ─────────────────────────────────────────────── */
+@media (min-width: 1024px) {
+  body.rk3w #cctv-sheet .rg-card.cctv-card,
+  body.rk3w #admin-sheet .rg-card {
+    width: min(1460px, 97vw) !important;
+    max-width: min(1460px, 97vw) !important;
+  }
+  body.rk3w #admin-sheet .rg-card { height: calc(var(--vvh, 100dvh) - 12px) !important; max-height: calc(var(--vvh, 100dvh) - 12px) !important; }
+  body.rk3w #fold-view .fv-body {
+    width: min(1460px, 97vw);
+    max-width: min(1460px, 97vw);
+    margin: 0 auto;
+  }
+  body.rk3w #cctv-sheet .rg-card.cctv-card { padding-bottom: 12px; }
+
+  .rk3-wide {
+    display: grid !important;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 10px;
+    align-items: start;
+  }
+  .rk3-wide > * {
+    display: block !important;
+    min-width: 0;
+    min-height: 0;
+    max-height: calc(100vh - 208px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 5px;
+    border-radius: 12px;
+  }
+  .rk3-wide > .cctv-pane {
+    display: flex !important;
+    flex-direction: column;
+    gap: 8px;
+    padding: 6px 6px 6px 0;
+  }
+  /* 칸마다 머리글 — 지금 어느 칸인지 한눈에 */
+  .rk3-wide > *::before {
+    content: attr(data-rk3lb);
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    margin: 0 0 6px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #eaf7ff, #dcf1ff);
+    color: #0b4570;
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: -.3px;
+  }
+  /* 와이드에서는 위 탭 줄이 필요 없다 — 세 칸이 이미 다 펼쳐져 있다 */
+  .rk3-wide-host .rkc789-tabs, .rk3-wide-host #cctv-hd782 .rk782-tb { display: none !important; }
+  .rk3-wide .rk3-dock { display: none !important; }
+  .rk3-wide .rk3-mdf { display: none !important; }
+}
+
+/* ── ② 폰 — 꺼내기 작업대 ───────────────────────────────────────────────── */
+.rk3-mdf {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid #9fd6f7;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffffff, #eaf7ff);
+  color: #0369a1;
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: -.3px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(2, 84, 140, .14);
+  -webkit-tap-highlight-color: transparent;
+}
+.rk3-mdf:active { transform: scale(.94); }
+details > .rk3-mdf { right: 26px; }
+.rk3-mod { position: relative; }
+.rk3-mod.rk3-lp { outline: 2px dashed #38bdf8; outline-offset: -2px; border-radius: 10px; }
+
+.rk3-dock { display: none; }
+.rk3-dock.has { display: block; margin: 0 0 9px; }
+.rk3-dk {
+  margin: 0 0 8px;
+  border: 1.5px solid #9fd6f7;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f8fdff, #eef8ff);
+  box-shadow: 0 8px 20px -10px rgba(2, 84, 140, .45), inset 0 1px 0 rgba(255, 255, 255, .9);
+  overflow: hidden;
+  animation: rk3Dk 0.26s cubic-bezier(.2, .85, .25, 1);
+}
+.rk3-dk.out { animation: rk3DkOut 0.22s ease-in forwards; }
+@keyframes rk3Dk { from { opacity: 0; transform: translate(-14px, -8px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes rk3DkOut { to { opacity: 0; transform: translate(18px, -6px) scale(.96); } }
+.rk3-dk-h {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 6px 5px 9px;
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #fff;
+}
+.rk3-dk-h b {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: -.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rk3-dk-h button {
+  flex: 0 0 auto;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, .75);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .18);
+  color: #fff;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: -.3px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rk3-dk-h button.on { background: #fff; color: #0369a1; }
+.rk3-dk-b { padding: 6px 7px 8px; }
+.rk3-dk-b > * { margin-top: 0 !important; }
+
+/* ══ ③ 관리자 창 3단 ═══════════════════════════════════════════════════════ */
+#admin-sheet #adm-body.rk3adm-on { display: flex; flex-direction: column; min-height: 0; }
+#adm-tabs.rk3adm-hide { display: none !important; }
+
+.rk3adm { display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1 1 auto; }
+.rk3adm-bar {
+  display: grid; grid-template-columns: 1.05fr 1fr 1fr; gap: 4px;
+  padding: 4px; border-radius: 13px; border: 1.5px solid #cbe7fb;
+  background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(240,249,255,.96));
+  box-shadow: 0 4px 12px rgba(2,84,140,.10);
+}
+.rk3adm-b {
+  height: 30px; min-height: 0; padding: 0 5px; border: 0; border-radius: 10px; background: transparent;
+  color: #0b4570; font-family: inherit; font-size: 10.5px; font-weight: 900; letter-spacing: -.4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.rk3adm-b.on { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; box-shadow: 0 2px 8px rgba(2,132,199,.30); }
+.rk3adm-col { display: none; flex-direction: column; gap: 6px; min-height: 0; }
+.rk3adm-col.on { display: flex; }
+.rk3adm-col.rk3adm-empty { display: none !important; }
+.rk3adm-h { display: flex; flex-direction: column; gap: 1px; padding: 6px 9px; border-radius: 11px; background: #eff8ff; border: 1px solid #bfe3fb; }
+.rk3adm-h b { font-size: 11.5px; font-weight: 900; color: #0b4570; letter-spacing: -.3px; }
+.rk3adm-h span { font-size: 10px; font-weight: 700; color: #33526b; letter-spacing: -.2px; word-break: keep-all; }
+.rk3adm-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+.rk3adm-slot { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+#rk3adm .cr-tab { position: relative; }
+#rk3adm .rk3adm-col[data-g="1"] #adm-list { max-height: none; }
+#rk3adm #adm-list { max-height: none !important; overflow-y: auto; }
+.rk3adm .adm-logout { margin-top: 8px; }
+
+/* PC·TV — 세 칸을 가로로 나란히 */
+@media (min-width: 1024px) {
+  .rk3adm { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 10px; align-items: start; }
+  .rk3adm-bar { display: none !important; }
+  .rk3adm-col { display: flex !important; max-height: calc(100vh - 190px); overflow-y: auto; padding: 0 8px 6px; }
+  .rk3adm-col + .rk3adm-col { border-left: 1.5px solid #e2f1fb; }
+  .rk3adm-col.rk3adm-empty { display: flex !important; }
+  #rk3adm .rk3adm-col[data-g="1"] { min-width: 0; }
+  #rk3adm .rk3-mdf { display: none !important; }
+  .rk3adm-h { position: sticky; top: 0; z-index: 4; }
+}
+
+/* 관리자 경고(레키 화나요)가 떠 있는 동안 — 시트 머리줄과 겹치지 않게 위를 비운다 */
+body.rk-adm-warn-on #admin-sheet .rg-card {
+  height: calc(var(--vvh, 100dvh) - 108px) !important;
+  max-height: calc(var(--vvh, 100dvh) - 108px) !important;
+  margin-top: auto;
+}
+
+/* 꺼내 온 카드 안에서는 [꺼내기] 단추를 감춘다(이미 작업대 위) */
+.rk3-dk .rk3-mdf { display: none !important; }

@@ -13,7 +13,7 @@
   window.__rkCalcTabs789 = 1;
 
   var TABS = [
-    { k: 'calc', t: '1 계산' },
+    { k: 'calc', t: '1 계산기' },
     { k: 'opt', t: '2-1 종별·옵션' },
     { k: 'fee', t: '2-2 요금표·설명' }
   ];
@@ -38,20 +38,18 @@
     var p3 = $('.rkc789-page[data-p="fee"]', panel);
     var p1 = $('.rkc789-page[data-p="calc"]', panel);
     if (!p1 || !p2 || !p3) return;
-    /* ① 2-1 요금표 — 사용탭의 «요금 안내» 장(#fee)을 통째로 이 계산기 안 2-1 로 */
+    /* ① v790 (사장님 지시 2026-12-18) — 2-2 «맨 위»에 국토교통부 표준요금표를 «표 먼저,
+       설명 다음» 으로. 예전엔 안쪽 «요금 안내» 상자만 2-1 로 떼어 가서 요금표가 2-1 에
+       있고 2-2 의 #fee 는 빈 껍데기로 남았다. 이제 #fee 를 «통째로» 2-2 맨 앞에 둔다. */
     var fee = document.getElementById('fee');
-    if (fee && fee.parentNode !== p3) {
+    if (fee) {
       try {
         fee.classList.add('rkc789-fee-in');
-        p3.appendChild(fee);
-        /* 요금표는 접힘을 펼쳐 두어 2-1 을 열면 바로 보이게 */
         var fd = fee.querySelector('details');
-        if (fd) fd.open = true;
+        if (fd) { fd.open = true; fd.classList.add('rkc789-feeopen'); }
       } catch (e0) {}
+      if (p3.firstChild !== fee) { try { p3.insertBefore(fee, p3.firstChild); } catch (e1) {} }
     }
-    qa('details', panel).forEach(function (d) {
-      if (isFeeBlock(d) && d.parentNode !== p2) { try { p2.appendChild(d); } catch (e9) {} }
-    });
     /* ② 2-1 = 추가 기능·세부 설정(빠른 종별선택 · 손글씨 · 세부 옵션) */
     var OPT_WORDS = ['빠른 선택', '적재 · 구난 설정', '적재·구난 설정', '할증 · 구난 · 장비', '사업자 정보'];
     var opt = $('.rkc789-page[data-p="opt"]', panel);
