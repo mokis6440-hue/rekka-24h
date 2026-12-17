@@ -330,6 +330,7 @@
     var panes = ensurePanes(card);
     arrange(card, panes);
     bindSwipe(panes);
+    watchFit();
     paint();
     watchStuck();
     watchMapFull();
@@ -340,6 +341,18 @@
     return true;
   }
 
+
+  /* 위에 배너·안내 줄이 붙어 1페이지 높이가 줄면 지도를 그만큼 줄인다 */
+  function watchFit() {
+    if (S.ro || !window.ResizeObserver) return;
+    try {
+      S.ro = new ResizeObserver(function () { fitPage1(); });
+      var c = q('#cctv-sheet .rg-card.cctv-card');
+      if (c) S.ro.observe(c);
+      var p = $('cctv-pane1');
+      if (p) S.ro.observe(p);
+    } catch (e) { S.ro = 0; }
+  }
 
   /* ── ⑧ 1페이지 지도 높이 «남는 만큼» — 위에 무엇이 붙어도 화면에 꼭 맞춘다 ───── */
   function fitPage1() {
