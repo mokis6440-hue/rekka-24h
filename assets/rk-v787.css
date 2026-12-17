@@ -1,0 +1,102 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v787 — 사장님 실기기 캡처(2026-12-18 05:09 · Screenshot_20261218_050925_Chrome) 승인("ㅇ")
+   ① 전국 관제 지도 하단 오픈스트리트맵(OSM) 저작권 문구가 지도 절반을 가리던 것
+      → 작은 1줄(9px · 16px 높이)로 줄여 지도 시야 확보
+   ② 1 메인 모니터 카드 좌측 하단 제목/설명(내 차 정보 등)이 밝은 프리뷰와 겹치던 것
+      → 하단 다크 그라데이션 스크림·이름표 불투명도를 올려 또렷하게
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ① 지도 저작권 문구 — 작은 1줄 */
+.leaflet-control-attribution {
+  font-size: 9px !important;
+  line-height: 1.2 !important;
+  padding: 1px 4px !important;
+  max-height: 16px !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  background: rgba(255, 255, 255, .72) !important;
+  color: #475569 !important;
+  border-radius: 4px 0 0 0 !important;
+}
+.leaflet-control-attribution a {
+  font-size: 9px !important;
+  color: #475569 !important;
+  text-decoration: none !important;
+}
+/* 지도 안 저작권 줄이 붙는 아래쪽 여백도 함께 줄인다 */
+.leaflet-bottom.leaflet-right { line-height: 0 !important; }
+
+/* ② 메인 모니터 카드 — 하단 다크 스크림 강화 */
+.rkla-live-pane .rkla-live-vig {
+  background:
+    linear-gradient(180deg, rgba(2, 12, 26, .50) 0%, rgba(2, 12, 26, 0) 34%),
+    linear-gradient(0deg, rgba(2, 10, 22, .92) 0%, rgba(2, 10, 22, .74) 16%, rgba(2, 10, 22, .34) 42%, rgba(2, 12, 26, 0) 66%) !important;
+}
+.rkla-live-pane .rkla-live-name {
+  background: rgba(3, 12, 26, .88) !important;
+  border-color: rgba(148, 214, 255, .55) !important;
+  color: #f2fbff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .95) !important;
+  box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .95) !important;
+}
+.rkla-live-pane .rkla-live-sub,
+.rkla-live-pane .rkla-live-apptx span { color: #e4f4ff !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .9) !important; }
+/* 프리뷰 위에 뜨는 카드형 칸도 같은 기준 */
+.rkla-live-pane .rkla-live-pane-app {
+  background: linear-gradient(135deg, rgba(9, 25, 44, .97), rgba(5, 15, 28, .99)) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   ③ 사장님 2차 캡처(2026-12-18 05:12) — 멀티 모니터에서 본 3가지
+   ① 1 메인 모니터 프리뷰가 납작해 상하가 잘리고 좌측 하단 글씨가 묻힘
+   ② 「레키에게」 카드의 답변 글이 박스 높이에 잘림
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* ① 프리뷰 최소 높이 — 납작해지지 않게(상하 잘림 방지) */
+.rkla-live-stage { min-height: 200px !important; }
+.rkla-live--fan .rkla-live-stage { height: auto !important; min-height: 220px !important; }
+.rkla-live--fan.is-auto .rkla-live-stage {
+  aspect-ratio: 16 / 9 !important;
+  min-height: 210px !important;
+  max-height: none !important;
+}
+#rkla .rkla-live-pane { min-height: 112px !important; }
+
+/* ① 좌측 하단 제목·설명 — 흰 프리뷰 위에서도 또렷하게(스크림 + 진한 이름표) */
+.rkla-live-pane .rkla-live-vig {
+  background:
+    linear-gradient(180deg, rgba(2, 12, 26, .52) 0%, rgba(2, 12, 26, 0) 32%),
+    linear-gradient(0deg, rgba(2, 8, 18, .95) 0%, rgba(2, 8, 18, .80) 20%, rgba(2, 8, 18, .40) 46%, rgba(2, 12, 26, 0) 70%) !important;
+}
+.rkla-live-pane .rkla-live-name {
+  background: rgba(2, 9, 20, .94) !important;
+  border-color: rgba(160, 220, 255, .62) !important;
+  color: #ffffff !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 1) !important;
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 1) !important;
+}
+.rkla-live-pane .rkla-live-sub,
+.rkla-live-pane .rkla-live-apptx span {
+  color: #f2fbff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 1) !important;
+}
+
+/* ② 「레키에게」 답변 카드 — 줄바꿈 허용(글 잘림 0) */
+#rk-gate.rkl675.rkl-wide .rkl-lbub {
+  white-space: normal !important;
+  overflow: visible !important;
+  height: auto !important;
+  max-height: none !important;
+  text-overflow: clip !important;
+  font-size: 20px !important;
+  line-height: 1.22 !important;
+  word-break: keep-all !important;
+  overflow-wrap: anywhere !important;
+}
+#rk-gate.rkl675 .rkl-lbub {
+  white-space: normal !important;
+  overflow: visible !important;
+  height: auto !important;
+  max-height: none !important;
+}
