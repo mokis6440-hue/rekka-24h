@@ -273,6 +273,54 @@
     if (ov) ov.addEventListener('click', function (e) { if (e.target === ov) hideScore(); });
   }
 
+  /* ── 노래방 무대(대기 화면) — 곡을 고르기 전까지 홍보·채널 영상 대신 보여 주는 노래방 타입 무대 ── */
+  var SVG_BALL = '<svg viewBox="0 0 64 86" aria-hidden="true" focusable="false">'
+    + '<defs><radialGradient id="rkkBallG" cx="36%" cy="28%" r="78%"><stop offset="0%" stop-color="#ffffff"/><stop offset="36%" stop-color="#d8b4fe"/><stop offset="70%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#31107a"/></radialGradient></defs>'
+    + '<path d="M32 0v11" stroke="#f9a8d4" stroke-width="2.2" stroke-linecap="round"/>'
+    + '<rect x="26" y="9" width="12" height="6" rx="2.4" fill="#f9a8d4"/>'
+    + '<circle cx="32" cy="40" r="26" fill="url(#rkkBallG)"/>'
+    + '<g fill="none" stroke="#2e1065" stroke-opacity=".42" stroke-width="1.1">'
+    +   '<path d="M6 40h52M32 14v52"/>'
+    +   '<ellipse cx="32" cy="40" rx="12" ry="26"/><ellipse cx="32" cy="40" rx="20" ry="26"/>'
+    +   '<path d="M11 26c11 8 31 8 42 0M11 54c11-8 31-8 42 0"/>'
+    + '</g>'
+    + '<g fill="#fff" fill-opacity=".9"><circle cx="21" cy="30" r="2.2"/><circle cx="40" cy="23" r="1.7"/><circle cx="46" cy="46" r="2.1"/><circle cx="25" cy="51" r="1.5"/><circle cx="34" cy="35" r="1.9"/><circle cx="40" cy="56" r="1.4"/></g>'
+    + '</svg>';
+  var SVG_STNOTE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 17.5V6.2l10-2v9.6a3.2 3.2 0 1 1-1.8-2.9V7.4l-6.4 1.3v8.2A3.2 3.2 0 1 1 9 17.5Z"/></svg>';
+  function stageHtml() {
+    var eq = '', i;
+    for (i = 0; i < 9; i++) eq += '<i></i>';
+    return ''
+      + '<div class="rkk-st-beams" aria-hidden="true"></div>'
+      + '<div class="rkk-st-spot s1" aria-hidden="true"></div>'
+      + '<div class="rkk-st-spot s2" aria-hidden="true"></div>'
+      + '<div class="rkk-st-ball" aria-hidden="true">' + SVG_BALL + '</div>'
+      + '<div class="rkk-st-notes" aria-hidden="true"><span class="sn1">' + SVG_STNOTE + '</span><span class="sn2">' + SVG_STNOTE + '</span></div>'
+      + '<div class="rkk-st-mid">'
+      +   '<span class="rkk-st-badge"><i aria-hidden="true"></i><span id="rkk-st-badge-tx">노래방 무대 · 대기 중</span></span>'
+      +   '<b class="rkk-st-ttl" id="rkk-st-ttl">곡을 선택해 주세요</b>'
+      +   '<span class="rkk-st-sub" id="rkk-st-sub">곡 제목을 검색하거나 인기 칩을 눌러 주세요</span>'
+      + '</div>'
+      + '<div class="rkk-st-eq" aria-hidden="true">' + eq + '</div>';
+  }
+  /* 무대 상태 — 노래방 모드이고 노래방 반주(kp)가 무대에 없으면 대기 무대를 보여 준다 */
+  function paintStage() {
+    var root = $('rkyo');
+    var st = $('rkk-stage');
+    if (!root || !st) return;
+    var ys = null;
+    try { ys = window.rkYtState ? window.rkYtState() : null; } catch (e0) {}
+    var wait = !!K.on && !(ys && ys.kp);
+    if (st.hidden === !!wait) st.hidden = !wait;
+    try { root.classList.toggle('rkk-wait', wait); } catch (e1) {}
+    if (!wait) return;
+    var msg = (ys && ys.kmsg) || '';
+    var ttl = $('rkk-st-ttl'), sub = $('rkk-st-sub'), bd = $('rkk-st-badge-tx');
+    var searching = /찾고/.test(msg);
+    if (ttl) ttl.textContent = searching ? '곡을 찾고 있어요…' : (msg ? '이 곡은 무대에 못 올렸어요' : '곡을 선택해 주세요');
+    if (sub) sub.textContent = searching ? '잠시만요 — 노래방 반주(MR)를 찾는 중이에요' : (msg || '곡 제목을 검색하거나 인기 칩을 눌러 주세요');
+    if (bd) bd.textContent = searching ? '노래방 무대 · 곡 찾는 중' : '노래방 무대 · 대기 중';
+  }
   function build() {
     var root = $('rkyo');
     if (!root) return false;
@@ -289,6 +337,18 @@
       var ttl = hd.querySelector('.rkyo-ttl');
       if (ttl && ttl.parentNode) ttl.parentNode.insertBefore(kb, ttl);
       else hd.insertBefore(kb, hd.firstChild);
+    }
+    var stageEl = root.querySelector('.rkyo-stage');
+    if (stageEl && !$('rkk-stage')) {
+      var stg = document.createElement('div');
+      stg.id = 'rkk-stage';
+      stg.className = 'rkk-stage';
+      stg.hidden = true;
+      stg.setAttribute('role', 'status');
+      stg.setAttribute('aria-live', 'polite');
+      stg.setAttribute('aria-label', '레키 노래방 무대 — 곡을 고르기 전 대기 화면');
+      stg.innerHTML = stageHtml();
+      stageEl.appendChild(stg);
     }
     var bar = $('rkk-bar');
     if (!bar) {
@@ -481,10 +541,18 @@
     if (inp) inp.setAttribute('placeholder', K.on ? KARAOKE_PH : DEFAULTS);
     setHeaderTitle(K.on);
     if (K.on) {
+      /* v730b — 노래방 모드 진입 즉시: 재생 중인 홍보·채널 영상 소리를 끊고 노래방 무대를 보여 준다 */
+      try { if (window.rkTVSilence) window.rkTVSilence(); } catch (eTS) {}
+      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (eSS) {}
+      try { if (window.rkYt622 && typeof window.rkYt622.karaokeEnter === 'function') window.rkYt622.karaokeEnter(); } catch (eKE) {}
       startCheer();
       paintAll();
       try { paintQuick(); } catch (eQ0) {}
+      try { paintStage(); } catch (ePS) {}
     } else {
+      try { if (window.rkYt622 && typeof window.rkYt622.karaokeLeave === 'function') window.rkYt622.karaokeLeave(); } catch (eKL) {}
+      try { var stgOff = $('rkk-stage'); if (stgOff) stgOff.hidden = true; } catch (eSG) {}
+      if (root) { try { root.classList.remove('rkk-wait'); } catch (eRW) {} }
       stopCheer();
       if (K.sr) { try { K.sr.onend = null; K.sr.stop(); } catch (eSr) {} K.sr = null; K.srOn = false; }
       if (K.rec.on) { try { recStop(true); } catch (eRc) {} }
@@ -509,10 +577,12 @@
     try { ytOpen = !!(window.rkYtIsOpen && window.rkYtIsOpen()); } catch (e2) {}
 
     if (!ytOpen) {
-      /* 유튜브 전용 모니터 열기 — 곡명이 있으면 "<곡명> 노래방 MR", 없으면 인기곡 MR */
-      try { window.rkYtOpen({ q: song ? mrQuery(song) : '노래방 인기곡 MR' }); } catch (e3) {}
-    } else if (song) {
-      doSearch(mrQuery(song));
+      /* v730b — 노래방 모드로 유튜브 모니터를 연다. 곡이 있으면 그 곡부터, 없으면 노래방 대기 무대 */
+      try { window.rkYtOpen(song ? { q: mrQuery(song), karaoke: 1 } : { karaoke: 1 }); } catch (e3) {}
+    } else {
+      /* 이미 열린 모니터에서 누른 경우 — 재생 중인 홍보·채널 영상 소리부터 즉시 끊는다 */
+      try { if (window.rkYt622 && typeof window.rkYt622.karaokeEnter === 'function') window.rkYt622.karaokeEnter(); } catch (e4) {}
+      if (song) doSearch(mrQuery(song));
     }
     build();
     setKaraoke(true);
@@ -1232,6 +1302,7 @@
     try { ensureRadioBtn(); } catch (e0) {}
     try { if (window.rkSmartCmd && !window.rkSmartCmd.__rkKaraoke730) hookSmart(); } catch (eSm) {}
     try { if ($('rkyo') && !$('rkk-bar')) build(); } catch (e1) {}
+    try { paintStage(); } catch (eSt) {}
     if (K.mic) micSample();
     if (K.on) {
       try {

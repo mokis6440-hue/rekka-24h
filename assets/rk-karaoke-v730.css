@@ -45,6 +45,68 @@
 /* 노래방 모드에서는 유튜브 탭·기본 검색줄을 노래방 전용 검색줄(.rkk-qsearch)이 대신한다 */
 #rkyo.rkk-on .rkyo-search, #rkyo.rkk-on .rkyo-tabs { display: none !important; }
 
+/* ── ③-2 v730b — 노래방 대기 무대(곡 선택 전 노래방 타입 화면: 미러볼·네온 무대 + 안내) ── */
+#rkk-stage.rkk-stage {
+  position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: radial-gradient(120% 95% at 50% 0%, #3b1676 0%, #1b0f4a 40%, #070f22 100%);
+  font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+#rkk-stage[hidden] { display: none !important; }
+.rkk-st-beams {
+  position: absolute; left: -20%; right: -20%; top: -40%; height: 150%; transform-origin: 50% 0%; pointer-events: none;
+  background: conic-gradient(from 198deg at 50% 0%, transparent 0deg, rgba(236,72,153,.34) 14deg, transparent 30deg, transparent 56deg, rgba(56,189,248,.30) 78deg, transparent 98deg, transparent 134deg, rgba(168,85,247,.34) 152deg, transparent 170deg, transparent 206deg, rgba(253,224,71,.26) 226deg, transparent 246deg, transparent 300deg);
+  filter: blur(5px); animation: rkkSweep 7.5s ease-in-out infinite alternate;
+}
+@keyframes rkkSweep { from { transform: rotate(-11deg); } to { transform: rotate(11deg); } }
+.rkk-st-spot { position: absolute; top: 18%; width: 84px; height: 120%; pointer-events: none; filter: blur(10px); }
+.rkk-st-spot.s1 { left: -6%; background: linear-gradient(180deg, rgba(236,72,153,.55), rgba(236,72,153,0)); transform: rotate(26deg); transform-origin: 50% 0%; animation: rkkSpot 5.2s ease-in-out infinite alternate; }
+.rkk-st-spot.s2 { right: -6%; background: linear-gradient(180deg, rgba(56,189,248,.5), rgba(56,189,248,0)); transform: rotate(-26deg); transform-origin: 50% 0%; animation: rkkSpot 6.1s ease-in-out infinite alternate-reverse; }
+@keyframes rkkSpot { from { opacity: .28; } to { opacity: .62; } }
+.rkk-st-ball {
+  position: absolute; top: 0; left: 50%; margin-left: -22px; width: 44px; height: 60px; transform-origin: 50% 0%;
+  animation: rkkBallSwing 3.8s ease-in-out infinite; filter: drop-shadow(0 0 12px rgba(216,180,254,.75)); pointer-events: none;
+}
+.rkk-st-ball svg { width: 100%; height: 100%; display: block; }
+@keyframes rkkBallSwing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.rkk-st-notes span { position: absolute; width: 16px; height: 16px; pointer-events: none; }
+.rkk-st-notes span svg { width: 100%; height: 100%; display: block; }
+.rkk-st-notes .sn1 { left: 11%; top: 34%; color: #f9a8d4; animation: rkkStNote 3.2s ease-in-out infinite; }
+.rkk-st-notes .sn2 { right: 12%; top: 50%; width: 14px; height: 14px; color: #7dd3fc; animation: rkkStNote 3.2s ease-in-out 1.3s infinite; }
+@keyframes rkkStNote {
+  0% { opacity: 0; transform: translateY(8px) rotate(-8deg); }
+  30% { opacity: .95; }
+  70% { opacity: .9; transform: translateY(-4px) rotate(6deg); }
+  100% { opacity: 0; transform: translateY(-10px) rotate(10deg); }
+}
+.rkk-st-mid {
+  position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+  padding: 30px 12px 14px; max-width: 90%; box-sizing: border-box;
+}
+.rkk-st-badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px;
+  border: 1px solid rgba(249,168,212,.65); background: rgba(124,58,237,.35);
+  font-size: 9.5px; font-weight: 900; color: #fbcfe8; letter-spacing: -.1px; white-space: nowrap;
+}
+.rkk-st-badge i { width: 5px; height: 5px; border-radius: 50%; background: #f472b6; box-shadow: 0 0 6px #f472b6; animation: rkkBlink 1.1s ease-in-out infinite; }
+.rkk-st-ttl {
+  font-size: 17px; font-weight: 900; color: #fff; letter-spacing: -.45px; line-height: 1.2; word-break: keep-all;
+  text-shadow: 0 0 14px rgba(236,72,153,.7), 0 2px 4px rgba(0,0,0,.5);
+}
+.rkk-st-sub { font-size: 10.5px; font-weight: 800; color: #fde68a; letter-spacing: -.15px; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.rkk-st-eq { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 3px; height: 16px; }
+.rkk-st-eq i { width: 3px; height: 4px; border-radius: 2px; background: linear-gradient(180deg, #f9a8d4, #7dd3fc); animation: rkkEq .95s ease-in-out infinite; }
+.rkk-st-eq i:nth-child(2) { animation-delay: .12s; }
+.rkk-st-eq i:nth-child(3) { animation-delay: .24s; }
+.rkk-st-eq i:nth-child(4) { animation-delay: .36s; }
+.rkk-st-eq i:nth-child(5) { animation-delay: .1s; }
+.rkk-st-eq i:nth-child(6) { animation-delay: .48s; }
+.rkk-st-eq i:nth-child(7) { animation-delay: .3s; }
+.rkk-st-eq i:nth-child(8) { animation-delay: .58s; }
+.rkk-st-eq i:nth-child(9) { animation-delay: .2s; }
+@keyframes rkkEq { 0%, 100% { height: 4px; opacity: .55; } 50% { height: 16px; opacity: 1; } }
+/* 노래방 대기 무대에서는 영상 리모컨(이전·재생·다음·음량)을 숨긴다 — 고른 곡이 없을 때는 조작할 영상이 없다 */
+#rkyo.rkk-wait .rkyo-ctl { display: none !important; }
+
 /* ── ④ 노래방 막대 ──────────────────────────────────────────────────────── */
 #rkk-bar {
   flex: 0 0 auto; display: flex; flex-direction: column; gap: 5px;
@@ -277,6 +339,11 @@
   .rkk-fx-btn { font-size: 9.5px; padding: 7px 2px; gap: 2px; }
   .rkk-fx-btn svg { width: 12px; height: 12px; }
 }
+@media (max-width: 360px) {
+  .rkk-st-ttl { font-size: 15px; }
+  .rkk-st-sub { font-size: 9.5px; }
+  .rkk-st-ball { width: 38px; height: 52px; margin-left: -19px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .rkk-rekki img, .rkk-note, .rkk-score-rekki img { animation: none; }
+  .rkk-rekki img, .rkk-note, .rkk-score-rekki img, .rkk-st-beams, .rkk-st-spot, .rkk-st-ball, .rkk-st-notes span, .rkk-st-eq i { animation: none; }
 }
