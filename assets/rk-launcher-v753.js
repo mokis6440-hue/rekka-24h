@@ -601,7 +601,6 @@
          모니터가 「레키 TV · LIVE」 카드 가로를 꽉 채운다(아래 포트폴리오 카드·부채꼴 독·내 바탕과 겹치던 것).
          채널은 모니터 아래 채널 줄에서 고르고, 누르거나 끌어다 놓으면 그대로 모니터 안에서 바뀐다. */
       html += '<section class="rkla-tv rkla-tv--live" aria-label="레키 TV — 메인 모니터">'
-        + '<div class="rkla-tv-hd"><b>레키 TV <i>LIVE</i></b><span>메인 모니터 · 터치 확대</span></div>'
         + '<div class="rkla-tv-body">'
           + '<section class="rkla-live rkla-live--fan" id="rkla-live" aria-label="메인 TV 모니터 — TV · 내 위치 · 유튜브 · 숏폼 · 뉴스 · 라디오"></section>'
         + '</div>'

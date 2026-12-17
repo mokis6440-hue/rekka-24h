@@ -7,9 +7,9 @@
 .rkla-live {
   --rkla-lv-ink: #0b2540;
   position: relative;
-  padding: 8px 8px 0;
+  padding: 4px 4px 0;
   margin-bottom: 10px;
-  border-radius: 26px;
+  border-radius: 24px;
   background: linear-gradient(180deg, rgba(255, 255, 255, .96) 0%, rgba(240, 249, 255, .92) 100%);
   border: 1px solid rgba(186, 230, 253, .95);
   box-shadow: 0 14px 30px -16px rgba(8, 47, 73, .45), inset 0 1px 0 rgba(255, 255, 255, .9);
@@ -111,6 +111,54 @@
 .rkla-live-exp[aria-pressed="true"] { background: linear-gradient(160deg, #38bdf8, #2563eb); border-color: transparent; }
 .rkla-live-exp:active { transform: scale(.94); }
 
+/* ── v772c — 화면 오른쪽 가장자리 세로 볼륨 바 ────────────────────────────
+   우상단 [⛶] 확대 단추(위 6px·높이 30px) 아래에서 손잡이 위까지 길게 잡는다.
+   트랙 · 채워진 레벨 · 손잡이 점 · 조절할 때 % 가 커진다. 터치/마우스 드래그 · 원하는 높이 톡. */
+.rkla-live-vol {
+  position: absolute; right: 4px; top: 44px; bottom: 30px; z-index: 3;
+  width: 22px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 3px 0 5px; box-sizing: border-box; border-radius: 999px;
+  background: rgba(6, 20, 38, .34); border: 1px solid rgba(160, 224, 255, .26);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  touch-action: none; -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent; cursor: pointer;
+  transition: width .16s ease, background .16s ease;
+}
+.rkla-live-vol-num {
+  flex: 0 0 auto; display: block; font-size: 8.5px; font-weight: 900; line-height: 1;
+  color: #eaf6ff; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px rgba(0, 0, 0, .55);
+  letter-spacing: -.3px;
+}
+.rkla-live-vol-num i { font-style: normal; font-size: 6.5px; opacity: .8; margin-left: .5px; }
+.rkla-live-vol-rail {
+  position: relative; flex: 1 1 auto; width: 100%; min-height: 0; cursor: pointer;
+}
+.rkla-live-vol-rail::before {
+  content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px;
+  border-radius: 999px; background: rgba(255, 255, 255, .3); box-shadow: inset 0 0 2px rgba(0, 0, 0, .35);
+}
+.rkla-live-vol-fill {
+  position: absolute; left: 50%; bottom: 0; width: 4px; margin-left: -2px; height: 80%;
+  border-radius: 999px; background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 45%, #2563eb 100%);
+  box-shadow: 0 0 7px rgba(56, 189, 248, .7); transition: height .06s linear;
+}
+.rkla-live-vol-knob {
+  position: absolute; left: 50%; bottom: 80%; width: 10px; height: 10px; margin: 0 0 -5px -5px;
+  border-radius: 50%; background: #fff; border: 1.5px solid #38bdf8;
+  box-shadow: 0 1px 4px rgba(2, 20, 40, .7); transition: bottom .06s linear;
+}
+.rkla-live-vol.is-touch { width: 28px; background: rgba(6, 20, 38, .6); border-color: rgba(160, 224, 255, .5); }
+.rkla-live-vol.is-touch .rkla-live-vol-num { font-size: 10px; }
+.rkla-live-vol.is-touch .rkla-live-vol-knob { width: 12px; height: 12px; margin: 0 0 -6px -6px; }
+.rkla-live-vol.is-mute .rkla-live-vol-fill { background: linear-gradient(180deg, #cbd5e1, #64748b); box-shadow: none; }
+.rkla-live-vol.is-mute .rkla-live-vol-knob { border-color: #94a3b8; }
+.rkla-live-vol:focus-visible { outline: 2px solid rgba(56, 189, 248, .85); outline-offset: 1px; }
+.rkla-live.is-zoom .rkla-live-vol { top: 46px; bottom: 34px; width: 26px; right: 6px; }
+@media (max-width: 360px) {
+  .rkla-live-vol { width: 20px; top: 42px; bottom: 28px; }
+  .rkla-live-vol-num { font-size: 8px; }
+}
+
 /* 내 위치 칸 */
 .rkla-live-map { position: absolute; inset: 0; background: #0b1b31; }
 .rkla-live-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: saturate(1.05); }
@@ -143,6 +191,9 @@
 }
 .rkla-live.is-zoom .rkla-live-hd { flex: 0 0 auto; }
 .rkla-live.is-zoom .rkla-live-stage { flex: 1 1 auto; height: auto !important; border-radius: 14px; }
+/* v772c — 레키 TV 카드는 16:9(aspect-ratio) 를 쓰므로 가득 보기에서는 그 고정을 풀어 화면을 다 채운다 */
+.rkla-live--fan.is-auto.is-zoom .rkla-live-stage,
+.rkla-live--fan.is-zoom .rkla-live-stage { aspect-ratio: auto !important; max-height: none !important; min-height: 0 !important; }
 .rkla-live.is-zoom .rkla-live-chips { flex: 0 0 auto; }
 .rkla-live.is-zoom .rkla-live-grip { flex: 0 0 auto; }
 .rkla-live.is-zoom .rkla-live-zoomx {
@@ -205,14 +256,13 @@
 
 /* ── 레키 TV 카드 모니터 — v772 부터 카드 가로를 꽉 채운다 ───────────────── */
 .rkla-live--fan {
-  margin: 0; padding: 7px 7px 0; border-radius: 18px; height: auto;
-  background: linear-gradient(180deg, rgba(12, 33, 56, .96), rgba(8, 22, 40, .98));
-  border: 1px solid rgba(56, 189, 248, .32); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1);
+  margin: 0; padding: 0; border-radius: 0; height: auto;
+  background: none; border: 0; box-shadow: none;
 }
-.rkla-live--fan .rkla-live-hd { padding: 0 1px 6px; gap: 5px; }
+.rkla-live--fan .rkla-live-hd { padding: 0 2px 5px; gap: 5px; }
 .rkla-live--fan .rkla-live-ttl { font-size: 12px; color: #eaf6ff; }
 .rkla-live--fan .rkla-live-ttl svg { width: 14px; height: 14px; color: #7dd3fc; }
-.rkla-live--fan .rkla-live-ttl i { display: none; }
+.rkla-live--fan .rkla-live-ttl i { display: inline-flex; font-size: 8px; padding: 1px 5px; }
 .rkla-live--fan .rkla-live-appico { width: 42px; height: 42px; border-radius: 13px; }
 .rkla-live--fan .rkla-live-apptx b { font-size: 12.5px; }
 .rkla-live--fan .rkla-live-apptx span { font-size: 9px; }
@@ -225,7 +275,7 @@
 .rkla-live--fan .rkla-live-stage { height: 188px; border-radius: 14px; }
 .rkla-live--fan.is-auto .rkla-live-stage { width: 100%; height: auto; aspect-ratio: 16 / 9; min-height: 168px; max-height: 440px; }
 .rkla-live--fan .rkla-live-chips { padding: 7px 1px 3px; }
-.rkla-live--fan .rkla-live-grip { height: 20px; margin: 0 -7px; background: linear-gradient(180deg, rgba(56, 189, 248, 0) 0%, rgba(56, 189, 248, .16) 100%); }
+.rkla-live--fan .rkla-live-grip { height: 20px; margin: 0 -5px; background: linear-gradient(180deg, rgba(56, 189, 248, 0) 0%, rgba(56, 189, 248, .16) 100%); }
 .rkla-live--fan .rkla-live-grip i { background: rgba(125, 211, 252, .6); }
 .rkla-live--fan .rkla-live-grip.on i, .rkla-live--fan .rkla-live-grip:focus-visible i { background: #7dd3fc; }
 .rkla-live--fan .rkla-live-name { font-size: 9.5px; padding: 2px 7px; }

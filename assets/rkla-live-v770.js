@@ -104,12 +104,17 @@
     { src: 'assets/mini-tv-rekki-hello.mp4', t: '레키 인사' }
   ];
   var SIDE_KEY = 'rkla-live-side-v770';
+  /* v772c — 소리: 앱 전체 TV 음량과 같은 열쇠(rk-tv-vol-v621)를 써서 게이트 TV·TV 판과 값이 맞물린다 */
+  var VOL_KEY = 'rk-tv-vol-v621';
+  var VOL_PREV_KEY = 'rkla-live-vol-prev-v772c';
+  var MUTE_KEY = 'rkla-live-mute-v772c';
 
   var S = {
     order: ['tv'],        /* 모니터에 놓인 화면(최대 2, 앞이 먼저 고른 것) */
     ch: 'promo',          /* TV 칸 채널 */
     full: '',             /* 가득 찬 칸의 이름('' 이면 2분할/단독) */
     mute: true,
+    vol: 80, prevVol: 80, /* v772c — 0~100 음량과 0 이 되기 전 값(소리 켜면 이 값으로 복구) */
     rc: false,            /* 리모컨 펼침 */
     zoom: false,          /* 모니터 자체 전체화면 */
     h: DEF_H, expanded: false, fan: 0, auto: 0,
@@ -214,6 +219,7 @@
       if (h > mx) h = mx + (h - mx) * 0.32;                 /* 고무줄 — 넘어가도 탄력으로 */
       else if (h < minH()) h = minH() - (minH() - h) * 0.32;
       d.h = h;
+      S.auto = 0;                  /* v772c — 끌고 있는 동안은 손끝을 그대로 따라온다(16:9 고정 풀기) */
       applyH(h, false);
     }
     function up(ev) {
@@ -261,6 +267,7 @@
     if (host) each('.rkla-live-pane', host, function (el) { if (el.getAttribute('data-pane') === k) el.hidden = false; });
     paint();
     if (k === 'shorts') playShort(0);
+    applySound();
   }
   function push(k) {
     var o = S.order.slice();
@@ -329,6 +336,7 @@
     var v = $('#rkla-live-sv'), nm = $('#rkla-live-sname');
     if (v) { try { v.src = it.src; v.play().catch(function () {}); } catch (e) {} }
     if (nm) nm.textContent = it.t;
+    applySound();
   }
 
   function chipHtml(c) {
@@ -337,10 +345,10 @@
   }
   function svgIco(k) { return SVG[k] || ''; }
 
-  function shellHtml() {
+  function shellHtml(fan) {
     var chips = CHIPS.map(chipHtml).join('');
     return '<div class="rkla-live-hd">'
-        + '<b class="rkla-live-ttl">' + SVG.tv + 'LIVE TV<i>ON AIR</i></b>'
+        + '<b class="rkla-live-ttl">' + SVG.tv + (fan ? '레키 TV<i>LIVE</i>' : 'LIVE TV<i>ON AIR</i>') + '</b>'
         + '<span class="rkla-live-sub" id="rkla-live-sub">뉴스 · 영화 · 유튜브 · 라디오</span>'
         + '<div class="rkla-live-tools">'
           + '<button type="button" class="rkla-live-tool meet" data-rkl="meet" aria-pressed="false" aria-label="회의 모드 — 앱 전체를 조용히"><span class="ic">' + SVG.shh + '</span><span class="lb">회의</span></button>'
@@ -351,6 +359,16 @@
       + '</div>'
       + '<div class="rkla-live-stage" id="rkla-live-stage">'
         + '<div class="rkla-live-panes" id="rkla-live-panes" data-n="1"></div>'
+        /* v772c — 화면 오른쪽 가장자리의 세로 볼륨 바(트랙 + 채워진 레벨 + 손잡이 점 + %) —
+           우상단 [⛶] 확대 단추(위 6px·높이 30px) 아래에서 손잡이 위까지 길게 잡는다 */
+        + '<div class="rkla-live-vol" id="rkla-live-vol" role="slider" tabindex="0" aria-orientation="vertical"'
+          + ' aria-label="모니터 음량 — 위아래로 밀거나 원하는 높이를 톡 치면 조절" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80">'
+          + '<span class="rkla-live-vol-num" id="rkla-live-vol-num">80<i>%</i></span>'
+          + '<div class="rkla-live-vol-rail" id="rkla-live-vol-rail">'
+            + '<i class="rkla-live-vol-fill" id="rkla-live-vol-fill"></i>'
+            + '<b class="rkla-live-vol-knob" id="rkla-live-vol-knob"></b>'
+          + '</div>'
+        + '</div>'
         + '<button type="button" class="rkla-live-zoomx" data-rkl="zoom" aria-label="가득 보기 닫기">' + SVG.small + '</button>'
       + '</div>'
       + '<div class="rkla-live-rc" id="rkla-live-rc" hidden>'
@@ -409,6 +427,160 @@
     var sic = $('#rkla-live-snd-ic'); if (sic) sic.innerHTML = S.mute ? SVG.mute : SVG.snd;
     var mbtn = q('[data-rkl="meet"]');
     if (mbtn) { var mo = meetState(); mbtn.setAttribute('aria-pressed', mo ? 'true' : 'false'); }
+    paintVol();
+  }
+
+  /* ── 3-b. 소리 — 오른쪽 세로 볼륨 바(0~100%) · 위 소리 단추와 양방향 ────────
+     · 실제로 소리를 내는 것: 모니터 안 <video>(홍보·광고·숏폼) + 유튜브/iframe(YouTube IFrame 명령)
+     · 값은 localStorage(rk-tv-vol-v621)에 남고, 게이트 TV·TV 판(rkTVRemote)과 같은 값이다
+     · 0% = 음소거, 소리 단추로 음소거를 풀면 0 이 되기 전 값(없으면 80%)으로 복구 */
+  function clampVol(v) { v = Math.round(Number(v) || 0); return v < 0 ? 0 : (v > 100 ? 100 : v); }
+  function remoteState() {
+    try { return (window.rkTVRemote && window.rkTVRemote.state) ? window.rkTVRemote.state() : null; } catch (e) { return null; }
+  }
+  function readVol() {
+    var st = remoteState();
+    var v = null;
+    if (st && isFinite(st.vol)) v = clampVol(st.vol);
+    if (v == null) {
+      try { var s = localStorage.getItem(VOL_KEY); if (s != null && s !== '' && isFinite(+s)) v = clampVol(+s); } catch (e) {}
+    }
+    S.vol = (v == null) ? 80 : v;
+    var pv = 0;
+    try { pv = parseInt(localStorage.getItem(VOL_PREV_KEY) || '', 10); } catch (e2) {}
+    S.prevVol = (isFinite(pv) && pv > 0) ? clampVol(pv) : (S.vol > 0 ? S.vol : 80);
+    var m = null;
+    try { m = localStorage.getItem(MUTE_KEY); } catch (e3) {}
+    S.mute = (m == null) ? true : (m === '1');      /* 처음에는 조용히(자동재생 규칙) */
+    S.mute = S.mute || S.vol <= 0;
+  }
+  function mutedNow() { return !!(S.mute || S.vol <= 0); }
+  function persistSound() {
+    try { localStorage.setItem(VOL_KEY, String(S.vol)); } catch (e) {}
+    try { localStorage.setItem(VOL_PREV_KEY, String(S.prevVol)); } catch (e2) {}
+    try { localStorage.setItem(MUTE_KEY, S.mute ? '1' : '0'); } catch (e3) {}
+  }
+  /* 모니터 안의 실제 소리(영상·유튜브)에 지금 값을 건다 */
+  function applySound() {
+    var vol = Math.max(0, Math.min(1, S.vol / 100));
+    var mt = mutedNow();
+    ['rkla-live-v', 'rkla-live-sv'].forEach(function (id) {
+      var el = $(id); if (!el) return;
+      try { el.volume = vol; el.muted = mt; } catch (e) {}
+    });
+    var f = $('#rkla-live-ytl');
+    if (f && f.contentWindow) {
+      try {
+        f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [S.vol] }), '*');
+        f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: mt ? 'mute' : 'unMute', args: [] }), '*');
+      } catch (e2) {}
+    }
+  }
+  /* 게이트 TV·TV 판(rkTVRemote)과 값을 맞준다 — 그쪽 영상·유튜브도 같은 음량으로 */
+  function remoteVol(quiet) {
+    var R = window.rkTVRemote;
+    if (!R) return;
+    try {
+      if (R.setVol) R.setVol(S.vol, !mutedNow());
+      else if (R.state && R.state() && R.state().vol !== S.vol) R.setVol && R.setVol(S.vol, !mutedNow());
+    } catch (e) {}
+  }
+  function paintVol() {
+    var b = $('#rkla-live-vol'); if (!b) return;
+    var v = clampVol(S.vol);
+    b.setAttribute('aria-valuenow', String(v));
+    b.setAttribute('aria-valuetext', mutedNow() ? (v > 0 ? v + '% 음소거' : '음소거 0%') : v + '%');
+    b.classList.toggle('is-mute', mutedNow());
+    var f = $('#rkla-live-vol-fill'); if (f) f.style.height = v + '%';
+    var k = $('#rkla-live-vol-knob'); if (k) k.style.bottom = v + '%';
+    var n = $('#rkla-live-vol-num'); if (n) n.innerHTML = String(v) + '<i>%</i>';
+  }
+  function setVol(v, opt) {
+    opt = opt || {};
+    v = clampVol(v);
+    if (v > 0) S.mute = false;                          /* 0 위로 올리면 소리 복구 */
+    else S.mute = true;                                 /* 0% = 음소거 */
+    S.vol = v;
+    if (v > 0 && !opt.dragging) S.prevVol = v;           /* 마지막으로 소리 나던 값(끌고 있는 동안은 시작 값 유지) */
+    persistSound();
+    applySound();
+    paintVol();
+    if (opt.remote !== false) remoteVol();
+  }
+  function setMute(on) {
+    if (on) {
+      if (S.vol > 0) S.prevVol = S.vol;
+      S.mute = true;
+    } else {
+      S.mute = false;
+      if (!(S.vol > 0)) S.vol = (S.prevVol > 0) ? S.prevVol : 80;   /* 이전 볼륨 또는 80% 로 복구 */
+    }
+    persistSound();
+    applySound();
+    paintVol();
+    remoteVol();
+  }
+  /* 세로 볼륨 바 — 위아래 드래그 · 원하는 높이 톡 · 키보드(↑↓/PgUp/PgDn/Home/End) */
+  function wireVol() {
+    var b = $('#rkla-live-vol'); if (!b) return;
+    var drag = 0, hideT = 0;
+    function fromY(y) {
+      var rail = $('#rkla-live-vol-rail'); if (!rail) return S.vol;
+      var r = rail.getBoundingClientRect();
+      if (r.height <= 0) return S.vol;
+      var v = Math.round(Math.max(0, Math.min(1, 1 - (y - r.top) / r.height)) * 100);
+      if (v <= 2) v = 0;            /* 바닥·아래로 조금 넘어가면 바로 0%(음소거) */
+      if (v >= 98) v = 100;         /* 꼭대기·위로 조금 넘어가면 바로 100% */
+      return v;
+    }
+    function showNum() {
+      b.classList.add('is-touch');
+      if (hideT) { clearTimeout(hideT); hideT = 0; }
+      hideT = setTimeout(function () { hideT = 0; b.classList.remove('is-touch'); }, 1100);
+    }
+    b.addEventListener('pointerdown', function (ev) {
+      if (ev.button != null && ev.button !== 0) return;
+      ev.preventDefault(); ev.stopPropagation();
+      drag = 1;
+      if (S.vol > 0) S.prevVol = S.vol;   /* 끌기 시작한 때의 소리 값을 기억(0 이 되면 이 값으로 복구) */
+      persistSound();
+      try { b.setPointerCapture(ev.pointerId); } catch (e0) {}
+      showNum();
+      setVol(fromY(ev.clientY), { remote: false, dragging: true });
+    });
+    b.addEventListener('pointermove', function (ev) {
+      if (!drag) return;
+      ev.preventDefault(); ev.stopPropagation();
+      showNum();
+      setVol(fromY(ev.clientY), { remote: false, dragging: true });
+    });
+    function up(ev) {
+      if (!drag) return;
+      drag = 0;
+      try { b.releasePointerCapture(ev.pointerId); } catch (e1) {}
+      if (S.vol > 0) { S.prevVol = S.vol; persistSound(); }
+      remoteVol();                       /* 손을 뗄 때 앱 전체 TV 음량과 한 번 맞춘다 */
+      showNum();
+    }
+    b.addEventListener('pointerup', up);
+    b.addEventListener('pointercancel', up);
+    b.addEventListener('lostpointercapture', function (ev) { if (drag) up(ev); });
+    b.addEventListener('keydown', function (ev) {
+      var d = 0;
+      if (ev.key === 'ArrowUp') d = 5;
+      else if (ev.key === 'ArrowDown') d = -5;
+      else if (ev.key === 'PageUp') d = 20;
+      else if (ev.key === 'PageDown') d = -20;
+      else if (ev.key === 'Home') { ev.preventDefault(); showNum(); setVol(0); return; }
+      else if (ev.key === 'End') { ev.preventDefault(); showNum(); setVol(100); return; }
+      if (!d) return;
+      ev.preventDefault();
+      showNum();
+      setVol(S.vol + d);
+      if (S.vol > 0) { S.prevVol = S.vol; persistSound(); }
+    });
+    /* 바를 톡 치는 것이 모니터 칸 톡(가득 보기)으로 새지 않게 */
+    b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); });
   }
 
   /* ── 회의 모드 — 앱 전체 무음(대문 표지판과 같은 상태) ─────────────────── */
@@ -420,7 +592,7 @@
     if (!ok) { try { if (typeof window.rkMeetToggle === 'function') { window.rkMeetToggle(on); ok = true; } } catch (e1) {} }
     if (!ok) { try { localStorage.setItem('rk_meet_mute_v1', on ? '1' : '0'); } catch (e2) {} }
     try { if (window.rkGateSoundPaint) window.rkGateSoundPaint(); } catch (e3) {}
-    if (on) { S.mute = true; var v = $('#rkla-live-v'); if (v) v.muted = true; }
+    if (on) { S.mute = true; applySound(); paintVol(); }
     paint();
     toast(on ? '회의 모드 — 앱 전체를 조용히 했습니다' : '회의 모드 해제 — 소리를 켰습니다');
   }
@@ -449,7 +621,8 @@
 
   /* ── 4. 채널 ─────────────────────────────────────────────────────────── */
   function ytUrl(vid, opt) {
-    return YT_C + vid + '?autoplay=1&playsinline=1&rel=0&modestbranding=1&mute=' + (S.mute ? 1 : 0) + (opt || '');
+    return YT_C + vid + '?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&mute=' + (mutedNow() ? 1 : 0)
+      + '&origin=' + encodeURIComponent(location.origin) + (opt || '');
   }
   function setChannel(k) {
     S.ch = k;
@@ -466,10 +639,12 @@
     } else {
       fr.hidden = true; fr.innerHTML = '';
       v.hidden = false;
-      v.muted = S.mute;
+      v.muted = mutedNow();
+      try { v.volume = Math.max(0, Math.min(1, S.vol / 100)); } catch (e0) {}
       if (v.getAttribute('src') !== PROMO) v.setAttribute('src', PROMO);
       try { v.play().catch(function () {}); } catch (e) {}
     }
+    applySound();
     paintCh();
   }
   /* 지금 살아 있는 생방송 ID 로 조용히 바꾼다(3분에 한 번만 시도) */
@@ -609,12 +784,9 @@
     if (a === 'fill') { S.full = el.getAttribute('data-pane-k') || ''; paintPanes(); return; }
     if (a === 'unfill') { S.full = ''; paintPanes(); return; }
     if (a === 'snd') {
-      S.mute = !S.mute;
-      var v = $('#rkla-live-v'); if (v) { v.muted = S.mute; try { v.play().catch(function () {}); } catch (e) {} }
-      if (LIVE[S.ch]) setChannel(S.ch);
-      try { if (window.rkTVRemote && window.rkTVRemote.toggleMute && !S.mute) window.rkTVRemote.toggleMute(); } catch (e2) {}
-      paint();
-      toast(S.mute ? '소리를 껐습니다' : '소리를 켰습니다');
+      var turnOn = mutedNow();          /* 지금 조용하면 켜기, 소리가 나면 끄기 */
+      setMute(!turnOn);
+      toast(turnOn ? ('소리를 켰습니다 — 음량 ' + S.vol + '%') : '소리를 껐습니다 — 음소거');
       return;
     }
     if (a === 'zoom') { S.zoom = !S.zoom; paint(); return; }
@@ -649,13 +821,17 @@
     if (S.mounted && S.host === host) { S.fan = fan; paint(); return; }
     S.host = host;
     S.fan = fan;
-    host.innerHTML = shellHtml();
+    host.innerHTML = shellHtml(!!fan);
     S.mounted = 1;
     host.addEventListener('click', onRootClick);
+    readVol();
     readH();
     applyH(S.expanded ? Math.min(maxH(), S.h) : defH(), true);
     wireGrip();
+    wireVol();
     paint();
+    applySound();
+    paintVol();
     if (S.order.indexOf('now') >= 0) refreshNow(false);
     if (S.ch && S.ch !== 'promo') setChannel(S.ch);
   }
@@ -679,7 +855,8 @@
   window.rklaLive = {
     mount: mount, unmount: unmount, pick: api, go: goText,
     state: function () {
-      return { order: S.order.slice(), ch: S.ch, full: S.full, mute: S.mute, h: S.h, expanded: S.expanded, mounted: !!S.mounted, now: { lat: S.now.lat, lng: S.now.lng, addr: S.now.addr }, side: sideSlots().slice() };
+      return { order: S.order.slice(), ch: S.ch, full: S.full, mute: S.mute, vol: S.vol, muted: mutedNow(),
+        h: S.h, expanded: S.expanded, mounted: !!S.mounted, now: { lat: S.now.lat, lng: S.now.lng, addr: S.now.addr }, side: sideSlots().slice() };
     },
     sideSlot: setSideSlot, shortsNext: function () { playShort(S.shortsIx + 1); },
     handoff: handoff, meet: toggleMeet,
