@@ -53,7 +53,7 @@
     panes.id = 'cctv-panes';
 
     var p1 = document.createElement('div');
-    p1.className = 'cctv-pane';
+    p1.className = 'cctv-pane on';
     p1.id = 'cctv-pane1';
     p1.setAttribute('role', 'tabpanel');
     p1.setAttribute('aria-label', '1페이지 — 실시간 모니터 (4분할 · 메인 1화면 · 지도)');
@@ -175,16 +175,21 @@
     if (!panes) return;
     var p2 = S.page === 2;
     try { document.body.classList.toggle('cctv-p2', p2); } catch (e0) {}
-    panes.style.transform = p2 ? 'translateX(-100%)' : 'translateX(0)';
+    var pane1 = $('cctv-pane1'), pane2 = $('cctv-pane2');
+    if (pane1) pane1.classList.toggle('on', !p2);
+    if (pane2) pane2.classList.toggle('on', p2);
     var b1 = $('cctv-pg-b1'), b2 = $('cctv-pg-b2');
     if (b1) { b1.classList.toggle('on', !p2); b1.setAttribute('aria-selected', p2 ? 'false' : 'true'); }
     if (b2) { b2.classList.toggle('on', p2); b2.setAttribute('aria-selected', p2 ? 'true' : 'false'); }
     var dots = qa('#cctv-pager .cctv-pg-dot i');
     dots.forEach(function (d, i) { d.classList.toggle('on', (i === 0) ? !p2 : p2); });
     try { localStorage.setItem(PAGE_KEY, p2 ? '2' : '1'); } catch (e1) {}
-    /* 2페이지로 넘어가면 그 pane 을 맨 위부터 */
     var pane = $('cctv-pane' + S.page);
     if (pane && p2) { try { pane.scrollTop = 0; } catch (e2) {} }
+    /* 지도가 페이지를 넘어가도 크기를 다시 잰다(안 보이던 동안 0 이었을 수 있다) */
+    setTimeout(function () {
+      try { if (rkCmap && rkCmap.map) { rkCmap.map.invalidateSize(); rkCmapPaint(); } } catch (e3) {}
+    }, 90);
   }
   function setPage(n, silent) {
     S.page = (n === 2) ? 2 : 1;
@@ -227,21 +232,12 @@
         else { skip = 1; return; }
       }
       try { ev.preventDefault(); } catch (e0) {}
-      panes.classList.add('dragging');
-      var base = (S.page === 2) ? -100 : 0;
-      var pct = base + (dx / (panes.clientWidth || 360)) * 100;
-      if (pct > 0) pct *= 0.28;
-      if (pct < -100) pct = -100 + (pct + 100) * 0.28;
-      panes.style.transform = 'translateX(' + pct.toFixed(2) + '%)';
     }, { passive: false });
     function end() {
       if (skip) { skip = 0; return; }
-      panes.classList.remove('dragging');
       var moved = Math.abs(dx) > Math.abs(dy) * 1.35;
       if (moved && (Math.abs(dx) > 48 || Math.abs(dx) > 14 && Date.now() - t0 < 260)) {
         if (dx < 0) setPage(2); else setPage(1);
-      } else {
-        paint();
       }
       dx = 0; dy = 0; lock = 0;
     }
