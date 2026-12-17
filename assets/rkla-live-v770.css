@@ -89,6 +89,7 @@
   background: rgba(6, 20, 38, .62); color: #eaf6ff; font-size: 9px; font-weight: 900; letter-spacing: .4px;
   border: 1px solid rgba(148, 214, 255, .42); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
 }
+.rkla-live-live[hidden] { display: none !important; }
 .rkla-live-live i { width: 5px; height: 5px; border-radius: 50%; background: #ff5a6e; box-shadow: 0 0 6px rgba(255, 90, 110, .95); animation: rklaLiveBlink 1.3s ease-in-out infinite; }
 .rkla-live-live.now i { background: #38bdf8; box-shadow: 0 0 6px rgba(56, 189, 248, .95); }
 .rkla-live-live.yt i { background: #f87171; }
