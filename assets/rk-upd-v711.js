@@ -11,8 +11,8 @@
   if (window.__rkUpd711) return;
   window.__rkUpd711 = 1;
 
-  var VER = 'v773d';
-  var MSG = '새로워졌어요: 고속도로 CCTV가 3단으로 — ① 4분할 ② 메인 1화면 ③ 지도 · 앱 어디서나 레키 돌발·사고 알림(레이저 조준) · 상황실 20~100칸 · LIVE TV 세로 볼륨 바';
+  var VER = 'v775';
+  var MSG = '새로워졌어요: 영상은 기본이 꽉 차게 — 고무줄·세로 막대로 더 크게 · 지도 탭은 지도 안으로 · 소리는 TV, 크기는 일반 화면';
   var KEY = 'rk_seen_ver_v1';
   var SHOW_MS = 6500;
   var SVG_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'
