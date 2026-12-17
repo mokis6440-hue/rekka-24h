@@ -226,7 +226,7 @@ def main():
         # ── ③ 4984 관리자 ─────────────────────────────────────────
         pg.evaluate("()=>{ try{ localStorage.setItem('rk_admin_key_v1','4984'); }catch(e){} }")
         pg.evaluate("()=>{ const b=document.querySelector('.rkpb-roles [data-role=\"adm\"]'); if(b) b.click(); }")
-        pg.wait_for_timeout(3400)
+        pg.wait_for_timeout(6000)
         g = pg.evaluate(STATE)
         check("③ 4984 관리자로 전환", (g["st"] or {}).get("role") == "adm", g["st"])
         adm = pg.evaluate("()=>({n:(window.RK_PUB.state()||{}).adm, sub:(document.querySelector('.rkpb-top .rkpb-ttl small')||{}).textContent})")

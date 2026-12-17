@@ -655,6 +655,23 @@
     var bub = null;
     try { bub = window.addBub ? window.addBub('ai', txt) : null; } catch (e) { bub = null; }
     greetTries++;
+    /* 앱의 말풍선 함수가 안 먹는 경우(다른 번들·음성 미연결)에는 내가 직접 한 줄 놓는다 */
+    if (!bub || !bub.parentNode) {
+      try {
+        var log = $('v-log');
+        if (log) {
+          bub = document.createElement('div');
+          bub.className = 'bub ai';
+          var tx = document.createElement('span');
+          tx.className = 'bub-tx';
+          tx.style.whiteSpace = 'pre-wrap';
+          tx.textContent = txt;
+          bub.appendChild(tx);
+          log.appendChild(bub);
+          while (log.children.length > 14) { try { log.removeChild(log.firstChild); } catch (eL) { break; } }
+        }
+      } catch (eF) { bub = null; }
+    }
     if (bub) { try { bub.setAttribute('data-rkpg-greet', '1'); } catch (eG) {} }
     try { if (window.speak) window.speak(txt, langMeta().tts); } catch (e) {}
     if (!bub) return;
@@ -678,12 +695,12 @@
     vsWatch = setInterval(function () {
       var vs = $('rk-vs');
       if (!vs) return;
-      var open = !vs.hidden && String(vs.getAttribute('data-st') || '') !== 'idle';
+      var open = !vs.hidden;
       if (!open) { greetDone = ''; greetTries = 0; return; }
       if (LANG === 'ko') return;
       /* 앱이 대화방을 다시 그려 내 말풍선이 지워지면 몇 번까지 다시 놓는다 */
       var alive = document.querySelector('[data-rkpg-greet]');
-      if (!alive && greetTries < 6) chatGreet(true);
+      if (!alive && greetTries < 8) chatGreet(true);
     }, 1200);
   }
 

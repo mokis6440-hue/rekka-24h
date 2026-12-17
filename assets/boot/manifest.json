@@ -167,7 +167,7 @@
   {
    "id": "m21332",
    "line": 21332,
-   "js": "assets/boot/m21332.js",
+   "js": "assets/boot/m21332.js?v=780b",
    "names": [
     "rkGuideCatSet",
     "rkGuideRender",
