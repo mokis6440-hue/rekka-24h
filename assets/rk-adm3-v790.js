@@ -360,4 +360,21 @@
 
   window.rk3admPull = pullOut;
   window.rk3admPage = setPage;
+
+  /* 뒤로가기 역순 — 관리자 1 작업 → 2-1 → 2-2 (2-2 → 2-1 → 1) */
+  try {
+    if (window.RK3 && window.RK3.nav) {
+      window.RK3.nav({
+        key: 'adm',
+        idx: function () {
+          var sh = $('admin-sheet');
+          if (!sh || sh.hidden) return -1;
+          if (!$('adm-body') || $('adm-body').hidden) return -1;
+          var p = S.page || '1';
+          return p === '1' ? 0 : (p === '21' ? 1 : 2);
+        },
+        goTo: function (i) { setPage(i <= 0 ? '1' : (i === 1 ? '21' : '22')); }
+      });
+    }
+  } catch (eNav) {}
 })();

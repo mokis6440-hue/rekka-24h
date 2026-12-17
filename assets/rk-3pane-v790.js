@@ -394,6 +394,33 @@
   setTimeout(wrapLauncherApi, 4000);
 
   /* ── 표면 연결 — 예상 견인요금 계산기 · 01 고속도로 CCTV ─────────────────── */
+  /* 뒤로가기 역순 — 계산기(1 → 2-1 → 2-2) */
+  nav({
+    key: 'calc',
+    idx: function () {
+      if (!(window.rkCalcTabNow && document.querySelector('#fold-view[data-panel="calc"]'))) return -1;
+      var fv = $('#fold-view');
+      if (!fv || fv.hidden) return -1;
+      var p = window.rkCalcTabNow ? window.rkCalcTabNow() : 'calc';
+      return p === 'calc' ? 0 : (p === 'opt' ? 1 : 2);
+    },
+    goTo: function (i) {
+      var k = i <= 0 ? 'calc' : (i === 1 ? 'opt' : 'fee');
+      try { window.rkCalcTab && window.rkCalcTab(k); } catch (e) {}
+    }
+  });
+  /* 뒤로가기 역순 — CCTV(1 → 2-1 → 2-2) */
+  nav({
+    key: 'cctv',
+    idx: function () {
+      var sh = $('#cctv-sheet');
+      if (!sh || sh.hidden) return -1;
+      var n = window.rkCctvPageNow ? window.rkCctvPageNow() : 1;
+      return (n === 2) ? 1 : (n === 3 ? 2 : 0);
+    },
+    goTo: function (i) { try { window.rkCctvPageSet && window.rkCctvPageSet(i + 1); } catch (e) {} }
+  });
+
   attach({
     key: 'calc',
     labels: ['1 계산기 · 실행', '2-1 종별·옵션', '2-2 요금표·설명'],
@@ -417,7 +444,58 @@
     }
   });
 
+  /* ══ ④ 뒤로가기 = 역순 (1 → 2-1 → 2-2 에서 2-2 → 2-1 → 1) ═════════════
+     사장님 지시 2026-12-18 「뒤로가기 하면 역순배열 / 순서 1.2.3 · 역순 2.1」
+     페이지를 한 칸 넘길 때마다 히스토리에 표시를 하나 쌓아 두고, 뒤로가기가 오면
+     앱을 닫거나 1로 건너뛰지 않고 «한 칸씩» 되돌린다. */
+  var NAVS = [];
+  function nav(reg) {
+    if (!reg || !reg.key || typeof reg.idx !== 'function' || typeof reg.goTo !== 'function') return;
+    reg.last = -1; reg.depth = 0;
+    NAVS.push(reg);
+  }
+  function openSurs() {
+    var out = [];
+    for (var i = 0; i < NAVS.length; i++) {
+      var n = NAVS[i];
+      try { if (n.isOpen ? n.isOpen() : true) out.push(n); } catch (e) {}
+    }
+    return out;
+  }
+  function pollNav() {
+    for (var i = 0; i < NAVS.length; i++) {
+      var n = NAVS[i];
+      var cur = -1;
+      try { cur = n.isOpen && !n.isOpen() ? -1 : (+n.idx() || 0); } catch (e) { cur = -1; }
+      if (cur < 0) { n.last = -1; n.depth = 0; continue; }
+      if (n.last < 0) { n.last = cur; continue; }
+      if (cur > n.last) {
+        /* 한 칸(또는 여러 칸) 앞으로 → 그 만큼 히스토리 표시 */
+        for (var k = n.last; k < cur; k++) {
+          try { history.pushState({ rk3p: n.key, i: k + 1 }, ''); n.depth++; } catch (e2) {}
+        }
+      }
+      n.last = cur;
+    }
+  }
+  setInterval(pollNav, 260);
+  window.addEventListener('popstate', function (ev) {
+    var list = openSurs();
+    for (var i = list.length - 1; i >= 0; i--) {
+      var n = list[i];
+      var cur = -1;
+      try { cur = +n.idx() || 0; } catch (e) { cur = 0; }
+      if (n.depth > 0 && cur > 0) {
+        n.depth--;
+        n.last = cur - 1;                       /* 우리가 되돌린 상태를 «현재»로 */
+        try { n.goTo(cur - 1); } catch (e1) {}
+        return;
+      }
+    }
+  }, true);
+
   window.RK3 = {
+    nav: nav,
     attach: attach,
     wide: isWide,
     tick: tick,

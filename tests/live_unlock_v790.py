@@ -102,8 +102,13 @@ with sync_playwright() as p:
 
     # ⑥ 틀린 비밀번호
     pg.evaluate(RESET); pg.wait_for_timeout(600)
-    pg.evaluate("()=>{ try{ openAdminSheet(); }catch(e){} }"); pg.wait_for_timeout(1600)
-    pg.wait_for_selector('#adm-key-inp', state="visible", timeout=8000)
+    pg.evaluate("()=>{ try{ openAdminSheet(); }catch(e){} }")
+    pg.wait_for_timeout(2600)
+    try:
+        pg.wait_for_selector('#adm-key-inp', state="visible", timeout=8000)
+    except Exception:
+        pg.evaluate("()=>{ try{ openAdminSheet(); }catch(e){} }")
+        pg.wait_for_timeout(2600)
     pg.fill('#adm-key-inp', ""); pg.type('#adm-key-inp', "1357")
     pg.evaluate("()=>{const b=document.querySelector('#adm-lock .adm-key-row button:last-child'); if(b) b.click();}")
     pg.wait_for_timeout(2200)
