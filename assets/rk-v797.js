@@ -226,6 +226,45 @@
   var SUB = null, VOICE = null, VPOLL = 0, SUB_BOUND = 0;
   var VOICE_RE = /듣는중|듣는 중/;
 
+  /* ── v801j — [말로] 버튼 미니 파장 막대 4개 + 듣는 중 상태 유지 ───────────
+     기존 rkCamNoteVoice() 가 textContent 로 글자만 갈아끼워 아이콘·파장을 지우므로,
+     누른 직후와 듣는 동안(voiceTick)·매 틱(camTick)마다 파장 구조를 다시 그려 준다. */
+  var MIC_ICON = '<svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg>';
+  function micInner(listen) {
+    return '<span class="rk-mic-wave" aria-hidden="true">' + MIC_ICON + '<i></i><i></i><i></i><i></i></span>'
+      + '<span class="rk-mic-txt">' + (listen ? '듣는중' : '말로') + '</span>';
+  }
+  function paintMic(btn, listen) {
+    if (!btn || btn.getAttribute('data-rk801j-busy')) return;
+    listen = !!listen;
+    var wave = btn.querySelector('.rk-mic-wave');
+    var txe = btn.querySelector('.rk-mic-txt');
+    var cls = btn.classList.contains('rk-listening') || btn.classList.contains('listening');
+    var wantTxt = listen ? '듣는중' : '말로';
+    var curTxt = String(txe ? txe.textContent : (btn.textContent || '')).trim();
+    if (wave && txe && cls === listen && curTxt === wantTxt) {
+      try { btn.style.removeProperty('background'); } catch (e0) {}
+      return;
+    }
+    btn.setAttribute('data-rk801j-busy', '1');
+    try {
+      btn.innerHTML = micInner(listen);
+      btn.classList.toggle('rk-listening', listen);
+      btn.classList.remove('listening');
+      try { btn.style.removeProperty('background'); } catch (e1) {}
+    } catch (e2) {}
+    btn.removeAttribute('data-rk801j-busy');
+  }
+  function micSync() {
+    var btn = document.getElementById('cam-note-mic');
+    if (!btn) return null;
+    var listening = VOICE_RE.test(btn.textContent || '');
+    if (listening) paintMic(btn, true);
+    else if (btn.classList.contains('rk-listening') || btn.classList.contains('listening')
+      || !btn.querySelector('.rk-mic-wave') || !btn.querySelector('.rk-mic-txt')) paintMic(btn, false);
+    return btn;
+  }
+
   function ensureSub() {
     var card = document.querySelector('#cam-sheet .cam-card');
     if (!card) return null;
@@ -294,7 +333,8 @@
     subPaint();
     var btn = document.getElementById('cam-note-mic');
     var listening = !!(btn && VOICE_RE.test(btn.textContent || ''));
-    if (listening) { VOICE.until = Date.now() + 1200; return; }
+    if (listening) { paintMic(btn, true); VOICE.wasL = 1; VOICE.until = Date.now() + 1200; return; }
+    if (VOICE.wasL) { paintMic(btn, false); VOICE.wasL = 0; }
     if (Date.now() > (VOICE.until || 0)) {
       var inp = document.getElementById('cam-note-input');
       if (document.activeElement === inp) return;
@@ -311,10 +351,15 @@
         var lb = document.getElementById('rk797-sub-lb'); if (lb) lb.textContent = '특이사항 · 말로 입력';
         var ph = document.getElementById('rk797-sub-ph'); if (ph) ph.textContent = '말씀하세요… (마이크 준비 중)';
         subPaint();
-        VOICE = { at: Date.now(), until: Date.now() + 2000 };
+        VOICE = { at: Date.now(), until: Date.now() + 2000, wasL: 0 };
         if (!VPOLL) VPOLL = setInterval(voiceTick, 110);
       } catch (e0) {}
-      return o.apply(this, arguments);
+      var r = o.apply(this, arguments);
+      try {
+        var mb = document.getElementById('cam-note-mic');
+        if (mb && VOICE_RE.test(mb.textContent || '')) { paintMic(mb, true); if (VOICE) VOICE.wasL = 1; }
+      } catch (e1) {}
+      return r;
     };
     w.__rk797 = 1;
     try { global.rkCamNoteVoice = w; } catch (e) {}
@@ -366,9 +411,21 @@
     global.addEventListener('orientationchange', function () { setTimeout(subPlace, 260); }, { passive: true });
   }
 
+  function ensureMicObs() {
+    var btn = document.getElementById('cam-note-mic');
+    if (!btn || btn.__rk801jObs) return;
+    btn.__rk801jObs = 1;
+    try {
+      new MutationObserver(function () { setTimeout(function () { try { micSync(); } catch (eM) {} }, 0); })
+        .observe(btn, { childList: true, subtree: true, characterData: true });
+    } catch (eO) {}
+  }
+
   function camTick() {
     bindSub();
     wrapVoice();
+    try { ensureMicObs(); } catch (eObs) {}
+    try { micSync(); } catch (eMic) {}
     var sheet = document.getElementById('cam-sheet');
     if (sheet && sheet.hidden && SUB && !SUB.hidden) subHide();
   }
