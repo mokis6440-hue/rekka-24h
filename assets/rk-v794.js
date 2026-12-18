@@ -907,7 +907,10 @@
       return;
     }
     famInstallBadge();
-    famEnsureUi();
+    var du = famEnsureUi();
+    var want = (FAM_S.mode === 'auto' ? FAM_S.cur : FAM_S.mode);
+    if (!FAM_OPEN[want]) want = 'son';
+    if (du && du.getAttribute('data-fam') !== want) { try { famPaint(); } catch (eP) {} }
     famSpeakSync();
     famWatchCall();
     if (!FAM_S.iv) FAM_S.iv = setInterval(function () {
