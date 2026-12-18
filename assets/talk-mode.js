@@ -52,6 +52,35 @@
   var mainFrame = $('#mainFrame');
   var appLoading = $('#appLoading'), loadTitle = $('#loadTitle'), loadSub = $('#loadSub');
 
+  /* ── 실제로 보이는 화면 높이 반영 ────────────────────────────────────
+     안드로이드 Chrome 주소창·내비게이션 바·키보드가 바뀌어도
+     맨 아래 [사진][입력][말하기] 입력바가 화면 밖으로 밀리지 않게
+     window.visualViewport.height(없으면 innerHeight)를 --root-h 로 실시간 반영한다. */
+  function syncViewportH() {
+    try {
+      var vv = window.visualViewport;
+      var h = Math.round((vv && vv.height) || window.innerHeight || document.documentElement.clientHeight || 0);
+      var top = Math.round((vv && vv.offsetTop) || 0);
+      if (h > 0) {
+        root.style.setProperty('--root-h', h + 'px');
+        document.documentElement.style.setProperty('--root-h', h + 'px');
+      }
+      root.style.setProperty('--root-top', (top > 0 ? top : 0) + 'px');
+    } catch (e) {}
+  }
+  syncViewportH();
+  window.addEventListener('resize', syncViewportH);
+  window.addEventListener('orientationchange', function () {
+    syncViewportH(); setTimeout(syncViewportH, 250); setTimeout(syncViewportH, 600);
+  });
+  window.addEventListener('pageshow', syncViewportH);
+  if (window.visualViewport) {
+    try {
+      window.visualViewport.addEventListener('resize', syncViewportH);
+      window.visualViewport.addEventListener('scroll', syncViewportH);
+    } catch (e) {}
+  }
+
   /* ── state ────────────────────────────────────────────────────────────── */
   var state = {
     mode: 'expanded', pin: false, view: 'home',
@@ -766,8 +795,14 @@
 
   /* ══ 8. 말풍선 · 타이핑 · 선택 칩 ═══════════════════════════════════ */
   function scrollBottom() {
-    try { bubbles.scrollTop = bubbles.scrollHeight; } catch (e) {}
-    setTimeout(function () { try { bubbles.scrollTop = bubbles.scrollHeight; } catch (e) {} }, 60);
+    /* 내용이 다 들어가면 스크롤하지 않는다(첫 인사·칩이 위에서 잘리지 않게) */
+    var max = bubbles.scrollHeight - bubbles.clientHeight;
+    if (max <= 0) { try { bubbles.scrollTop = 0; } catch (e) {} return; }
+    try { bubbles.scrollTop = max; } catch (e) {}
+    setTimeout(function () {
+      var m = bubbles.scrollHeight - bubbles.clientHeight;
+      try { bubbles.scrollTop = m > 0 ? m : 0; } catch (e) {}
+    }, 60);
   }
   function addBubble(who, text, opts) {
     opts = opts || {};
@@ -1343,6 +1378,7 @@
   }, 200);
 
   function init() {
+    syncViewportH();
     root.setAttribute('data-pin', '0');
     root.setAttribute('data-view', state.view);
     chips.forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-view') === state.view); });

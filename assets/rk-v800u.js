@@ -9,6 +9,7 @@
         모듈부터 받아 바로 열고, 무거운 모니터 모듈(data-rklazy)은 누른 뒤에 차례로 받는다.
         음성 모듈(rkb-eager·realtime 등)의 로딩 방식은 건드리지 않는다.
         v801f: 셋째 카드 «레키 톡방으로 말하기»(talk.html?v=801f) · 셋째 칩 «구난 동의서 서명».
+        v801g: talk.html 링크 ?v=801g (하단 입력바·첫 말풍선 잘림 수정).
      ✎ 자가점검: 탭 라벨 말줄임 래퍼(.rk800u-lb) 적용.
    ══════════════════════════════════════════════════════════════════════════ */
 (function (global) {
@@ -353,7 +354,7 @@
 
     if (a === 'talk') {
       /* 레키 톡방 — 위 화면(레키·CCTV) 보며 톡·마이크로 바로 시키는 전용 화면 */
-      setTimeout(function () { try { location.href = './talk.html?v=801f'; } catch (eT) {} }, 50);
+      setTimeout(function () { try { location.href = './talk.html?v=801g'; } catch (eT) {} }, 50);
       return;
     }
 

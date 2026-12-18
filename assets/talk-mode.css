@@ -1,6 +1,8 @@
 /* ══════════════════════════════════════════════════════════════════════════════
    talk-mode.css — 🎙 톡방 전용 테스트 화면 (talk.html 전용 · 본 앱과 완전 분리)
-   · 위: 앱 뷰(72% 펼침 ↔ 29% 자동 말림, 0.35s ease) · 아래: 레키 톡방
+   · 위: 앱 뷰(58% 펼침 ↔ 29% 자동 말림, 0.35s ease) · 아래: 레키 톡방
+   · v801g: 실제 보이는 화면 높이(--root-h)·safe-area 를 반영해 맨 아래 입력바가 화면 안에 붙고,
+     첫 말풍선·선택 칩이 잘리지 않게 아래 영역을 넓힘
    · 손톱(42px) ↔ 손바닥(144px) 레키 · 톡방 마이크 · 뽀글뽀글 버블 + 이퀄라이저
    · 기존 본 앱 파일(index.html · sw.js · rk-*)은 건드리지 않는다.
    ══════════════════════════════════════════════════════════════════════════════ */
@@ -12,11 +14,13 @@
   --line:rgba(186,230,253,.95);
   --sh-lg:0 16px 38px rgba(26,105,170,.16), 0 4px 12px rgba(26,105,170,.08);
   --sh-sm:0 6px 16px rgba(26,105,170,.12), inset 0 1px 0 #fff;
-  --app-h:72%;
+  --app-h:58%;
+  --root-h:100dvh;
+  --root-top:0px;
   --eqA:#7dd3fc; --eqB:#38bdf8;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden}
+html,body{margin:0;height:100%;height:100dvh;max-height:100dvh;overflow:hidden;overscroll-behavior:none}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{
   color:var(--ink);
@@ -48,10 +52,15 @@ img{-webkit-user-drag:none}
 @keyframes drift2{from{transform:translate3d(0,0,0)}to{transform:translate3d(-4vw,3vh,0)}}
 
 /* ── 전체 틀: 위 앱 + 손잡이 + 아래 톡방 ─────────────────────────────── */
+/* 안드로이드 Chrome 주소창·내비게이션 바·키보드 높이 변화에도 맨 아래 입력바가 화면 안에 붙게
+   JS(talk-mode.js syncViewportH)가 실제 보이는 높이(window.visualViewport.height)를 --root-h 로 넣는다. */
 .tr-root{
-  position:fixed;inset:0;height:100vh;height:100dvh;
+  position:fixed;left:0;right:0;top:var(--root-top,0px);
+  height:100vh;height:100dvh;height:var(--root-h,100dvh);
+  max-height:100dvh;max-height:var(--root-h,100dvh);
   display:flex;flex-direction:column;overflow:hidden;
   padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
   max-width:760px;margin:0 auto;
 }
 @media (min-width:761px){ .tr-root{border-left:1px solid #cfeafd;border-right:1px solid #cfeafd} }
@@ -353,7 +362,7 @@ img{-webkit-user-drag:none}
 /* 말풍선 */
 .tr-bubbles{
   flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  padding:4px 12px 8px;display:flex;flex-direction:column;gap:7px;
+  padding:4px 12px 8px;display:flex;flex-direction:column;justify-content:flex-start;gap:7px;
   scroll-behavior:smooth;overscroll-behavior:contain;
 }
 .tr-msg{display:flex;gap:5px;align-items:flex-end;max-width:100%}
@@ -428,10 +437,10 @@ img{-webkit-user-drag:none}
 .tr-attach span{font-size:11px;font-weight:800;color:var(--ink-2);flex:1 1 auto}
 .tr-attach button{width:26px;height:26px;border-radius:8px;border:1px solid #bae6fd;background:#fff;color:#0369a1;font-weight:900;font-size:12px}
 
-/* 입력바 */
+/* 입력바 (아래 safe-area 여백은 .tr-root 의 padding-bottom 이 맡는다) */
 .tr-inputbar{
   flex:0 0 auto;display:flex;align-items:center;gap:6px;position:relative;z-index:4;
-  padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px));
+  padding:6px 10px 8px;
   background:rgba(255,255,255,.8);border-top:1px solid rgba(186,230,253,.9);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
 }
@@ -463,9 +472,14 @@ img{-webkit-user-drag:none}
   50%{box-shadow:0 0 0 7px rgba(244,63,94,0), 0 6px 14px rgba(225,29,72,.3)}
 }
 
+/* 낮은 화면 — 톡방에 조금 더 높이를 주어 첫 말풍선·칩이 잘리지 않게 */
+@media (max-height:700px){
+  :root{--app-h:52%}
+}
 /* 아주 낮은 화면 (가로/작은폰) */
 @media (max-height:640px){
   .tr-chat-head{min-height:46px;padding-top:3px}
-  .tr-bub{font-size:12.5px}
+  .tr-bub{font-size:12.5px;padding:6px 11px}
+  .tr-qchip{padding:4px 9px}
   .tr-home h1{font-size:15px}
 }
