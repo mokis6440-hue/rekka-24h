@@ -2,6 +2,11 @@
    v791 — ① 레키 1:1 대화방 아늑한 무대 · 손님맞이 예시 칩 · 가족나들이 컷
          ② 레키 자가 화면 점검 보고 카드 · 관리자 잠금 안내
          ③ 모니터 안 제어 버튼 — 반투명 유리 동그라미 통일(상태는 연한 파스텔만)
+   v791b(사장님 지시 2026-12-18 09:0x · 실기기 캡처 동그라미 "투명") —
+         • 유튜브 · • 네이버 미니 카드의 [검색] 버튼을 «완전 투명»으로:
+         흰 불투명 박스(rgba(255,255,255,.88) + #a9b6c0 테두리)를 걷어내고
+         background: transparent + 얇은 반투명 테두리 + 밝은 글씨(#e2e8f0).
+         입력칸 ▼ 도 투명 바탕 위에서 또렷하게(회색 → 밝은 회색).
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* ── ①-1 레키 1:1 대화방 무대 — 따뜻한 햇살 · 천천히 떠도는 빛가루 ───────── */
@@ -376,8 +381,10 @@ body #rkla-live .rkla-live-ctrl .c-ttl i { color: #cfe9ff !important; }
 .rk-nv .rk-nv-btn {
   flex: 0 0 auto; height: 15px; padding: 0 4px; box-sizing: border-box;
   display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid #a9b6c0; border-radius: 2px;
-  background: rgba(255, 255, 255, .88); color: #3b4a56;
+  border: 1px solid rgba(255, 255, 255, .30) !important; border-radius: 2px;
+  background: transparent !important; background-image: none !important; color: #e2e8f0 !important;
+  box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  text-shadow: 0 1px 2px rgba(3, 14, 26, .55);
   font: 800 8px/1 Pretendard, "Noto Sans KR", system-ui, sans-serif; letter-spacing: -.3px; white-space: nowrap;
 }
 /* 유튜브 미니 카드 — 같은 자리에 빨간 ▶ YouTube + 검색칸 */
@@ -387,7 +394,7 @@ body #rkla-live .rkla-live-ctrl .c-ttl i { color: #cfe9ff !important; }
   width: 13px; height: 9px; border-radius: 3px; background: #e11d2e; color: #fff; font-size: 6px; line-height: 1;
 }
 .rk-nv.rk-yt .rk-nv-inp { border-color: #d7dde3 !important; }
-.rk-nv.rk-yt .rk-nv-inp b { color: #8a98a5; }
+.rk-nv.rk-yt .rk-nv-inp b { color: #cbd5e1; }
 
 /* ── ⑤ 레키 TV 유튜브 칸 — 영상에만 집중(하단 설명 글자 숨김) ───────────── */
 .rkla-live-pane[data-pane="yt"] .rkla-live-name,
