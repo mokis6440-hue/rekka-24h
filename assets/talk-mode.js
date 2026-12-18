@@ -573,7 +573,7 @@
     var tk = showLoading(loadingLabel('main', raw), 300);
     var fin = function () { mainFrame.setAttribute('data-ready', '1'); hideLoading(tk); };
     mainFrame.addEventListener('load', fin, { once: true });
-    mainFrame.setAttribute('src', 'index.html?from=talk');
+    mainFrame.setAttribute('src', './index.html?app=1');
     setTimeout(function () { if (mainFrame.getAttribute('data-ready') !== '1') fin(); }, 9000);
   }
 
@@ -1257,6 +1257,7 @@
     if (opts.image) { var im = document.createElement('img'); im.className = 'tr-bub-img'; im.src = opts.image; im.alt = '첨부 사진'; b.appendChild(im); }
     if (opts.dom) b.appendChild(opts.dom);
     if (text) { var sp = document.createElement('span'); sp.textContent = text; b.appendChild(sp); }
+    if (opts.domAfter) b.appendChild(opts.domAfter);
     row.appendChild(b);
     bubbles.appendChild(row);
     scrollBottom();
@@ -2433,9 +2434,50 @@
   });
 
   /* ══ 13. 처음 인사 + 준비 ═════════════════════════════════════════= */
+  /* v801z — 첫 인사 말풍선 안 3가지 핵심 기능 안내 카드(탭하면 바로 실행)
+     · 🎙️ 말하기 — 누르고 말하면 바로 답해 드려요 (탭 → 말하기 시작)
+     · ● 레키와 대화 — 손 안 대고 이어서 대화해요 (탭 → 연속 대화 켜짐)
+     · 📷 사진 찍기 — 사물·서류·외국어·현장 무엇이든 찍으면 바로 알려드려요 (탭 → 카메라 실행) */
+  var GUIDE_ITEMS = [
+    { k: 'mic', ico: '🎙️', t: '말하기', d: '누르고 말하면 바로 답해 드려요', act: '탭하면 말하기 시작' },
+    { k: 'cont', ico: '●', t: '레키와 대화', d: '손 안 대고 이어서 대화해요', act: '탭하면 연속 대화 켜짐' },
+    { k: 'photo', ico: '📷', t: '사진 찍기', d: '사물·서류·외국어·현장 무엇이든 찍으면 바로 알려드려요', act: '탭하면 카메라 실행' }
+  ];
+  function guideAction(k) {
+    if (k === 'mic') { if (state.rec) stopRec('tap'); else startRec(); }
+    else if (k === 'cont') { setContinuous(!state.continuous); }
+    else if (k === 'photo') { try { photoBtn.click(); } catch (e) {} }
+    noteActivity(); updateAuto();
+  }
+  function buildGuideCard() {
+    var card = document.createElement('div');
+    card.className = 'tr-guide';
+    card.setAttribute('role', 'group');
+    card.setAttribute('aria-label', '처음 오신 분을 위한 3가지 사용법');
+    GUIDE_ITEMS.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'tr-guide-row tr-guide-' + it.k;
+      b.setAttribute('data-guide', it.k);
+      b.setAttribute('aria-label', it.t + ' — ' + it.d + ' (' + it.act + ')');
+      var ic = document.createElement('span'); ic.className = 'tr-guide-ico'; ic.setAttribute('aria-hidden', 'true'); ic.textContent = it.ico;
+      var tx = document.createElement('span'); tx.className = 'tr-guide-tx';
+      var bb = document.createElement('b'); bb.textContent = it.t;
+      var em = document.createElement('em'); em.textContent = it.d;
+      tx.appendChild(bb); tx.appendChild(em);
+      var go = document.createElement('span'); go.className = 'tr-guide-go'; go.setAttribute('aria-hidden', 'true'); go.textContent = '›';
+      b.appendChild(ic); b.appendChild(tx); b.appendChild(go);
+      b.addEventListener('click', function (e) { try { e.preventDefault(); } catch (e0) {} guideAction(it.k); });
+      card.appendChild(b);
+    });
+    return card;
+  }
   function greeting() {
-    addBubble('ai', '안녕하세요 사장님, 레키예요!\n위 화면은 앱(CCTV·지도·요금표), 아래는 우리 톡방이에요. 말씀하시거나 아래를 눌러 보세요.');
+    addBubble('ai', '안녕하세요 사장님, 레키예요!', { domAfter: buildGuideCard() });
     addChips(DEFAULT_CHIPS);
+    /* v801z — 첫 인사·3기능 안내가 맨 위에서 한눈에 보이게 맨 위에 붙인다(작은 화면에서도 안내 3줄이 잘리지 않게) */
+    var keepTop = function () { try { bubbles.scrollTop = 0; } catch (e) {} };
+    try { requestAnimationFrame(keepTop); } catch (e0) {}
+    setTimeout(keepTop, 70); setTimeout(keepTop, 210);
   }
 
   /* 첫 CCTV 목록은 미리 조용히 받아 둔다 (소리·재생 없음 → 누르는 순간 바로 깔림) */

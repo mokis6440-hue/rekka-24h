@@ -481,6 +481,31 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
 }
 .tr-qchip:active{transform:scale(.96)}
 
+/* ══ v801z — 첫 인사 말풍선 안 3가지 핵심 기능 안내 카드
+     🎙️ 말하기 · ● 레키와 대화 · 📷 사진 찍기 — 처음 온 사람도 한눈에 이해하고 바로 눌러 본다 ══ */
+.tr-guide{display:flex;flex-direction:column;gap:3px;margin:4px 0 1px;white-space:normal;text-align:left}
+.tr-guide-row{
+  display:flex;align-items:center;gap:6px;width:100%;min-width:0;text-align:left;cursor:pointer;
+  padding:4px 6px 4px 5px;border-radius:10px;border:1px solid #cfe9fb;
+  background:linear-gradient(135deg,#f7fcff 0%,#eef8ff 100%);
+  color:#0b2d4d;font-family:inherit;-webkit-tap-highlight-color:transparent;
+  box-shadow:0 2px 6px rgba(26,105,170,.08), inset 0 1px 0 #fff;
+  transition:transform .12s ease, background .15s ease, border-color .15s ease;
+}
+.tr-guide-row:active{transform:scale(.975);background:#e3f4ff;border-color:#7dd3fc}
+.tr-guide-ico{
+  flex:0 0 auto;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
+  font-size:calc(12px * var(--chat-scale,1));line-height:1;
+  background:radial-gradient(circle at 32% 28%,#e0f2fe 0%,#bae6fd 100%);
+  color:#0284c7;box-shadow:inset 0 1px 0 #fff;
+}
+.tr-guide-mic .tr-guide-ico{background:radial-gradient(circle at 32% 28%,#ffe4e6 0%,#fecdd3 100%);color:#e11d48}
+.tr-guide-cont .tr-guide-ico{background:radial-gradient(circle at 32% 28%,#d1fae5 0%,#a7f3d0 100%);color:#059669;font-size:calc(14px * var(--chat-scale,1))}
+.tr-guide-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tr-guide-tx b{display:block;font-size:calc(11.5px * var(--chat-scale,1));font-weight:900;letter-spacing:-.25px;line-height:1.25;color:#0b2d4d}
+.tr-guide-tx em{display:block;font-style:normal;font-size:calc(10px * var(--chat-scale,1));font-weight:700;letter-spacing:-.2px;line-height:1.25;color:#2f5878;word-break:keep-all}
+.tr-guide-go{flex:0 0 auto;font-size:calc(13px * var(--chat-scale,1));font-weight:900;line-height:1;color:#7ca7c6}
+
 /* 뽀글뽀글 버블 (말할 때만) */
 .tr-foam{
   position:absolute;left:0;right:0;bottom:60px;height:72px;z-index:2;

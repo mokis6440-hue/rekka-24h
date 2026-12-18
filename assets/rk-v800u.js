@@ -22,6 +22,9 @@
         v801q: talk.html 링크 ?v=801q (포개기 스택 ×닫기·메인으로 끌어오기 + 좌우 끝 0.35초 꾹 넘기기·말로 넘기기 + 붉은 테두리 전체 메뉴 마퀴 + 우측 볼륨 바 + 🤫 쉿 자막 모드 + 전화/문자 tel:/sms: 연결).
         v801r: 첫째 빨간 버튼 «말로 바로 물어보기»(voice) → 예전 통화방 대신 talk.html?v=801r&auto=1 직통(톡방 자동 연속 대화·마이크 시작) · 셋째 «레키 톡방으로 말하기» = talk.html?v=801r.
         v801s: talk.html 링크 ?v=801s (채팅방 두 손가락 핀치 글씨 크기 0.8~1.5 + 유튜브 가로 1줄 카드 목록).
+        v801z: 첫 화면을 TV CF 시네마틱 슬로건 인트로(index.html 인라인 #rk-cf-splash)가 대신 맡는다 —
+               1.4초 뒤 ./talk.html?v=801z 직통 · ?app=1/?mode=full/?open=…/?gate=off/#해시/iframe 은 스플래시 없이 본 앱 직행.
+               이 모듈의 옛 3버튼 대문(#rk800-gate)은 __rkCfSplash 가 있으면 뜨지 않는다.
      ✎ 자가점검: 탭 라벨 말줄임 래퍼(.rk800u-lb) 적용.
    ══════════════════════════════════════════════════════════════════════════ */
 (function (global) {
@@ -294,6 +297,8 @@
 
   function gateWanted() {
     try {
+      /* v801z — TV CF 스플래시(index.html) 또는 ?app=1 직행이 첫 화면을 맡으면 옛 3버튼 대문은 뜨지 않는다 */
+      if (global.__rkCfSplash) return false;
       if (global.top !== global.self) return false;               /* simple.html 프레임 안 */
       if (/[?&](skipgate=1|open=|nogate=1)\b/.test(location.search)) return false;
       var d = document.documentElement;
@@ -471,13 +476,13 @@
 
     if (a === 'talk') {
       /* 레키 톡방 — 위 화면(레키·CCTV) 보며 톡·마이크로 바로 시키는 전용 화면 */
-      setTimeout(function () { try { location.href = './talk.html?v=801s'; } catch (eT) {} }, 50);
+      setTimeout(function () { try { location.href = './talk.html?v=801z'; } catch (eT) {} }, 50);
       return;
     }
 
     if (a === 'voice') {
       /* v801r — «말로 바로 물어보기»: 예전 1:1 실시간 통화방 대신 톡방 직통 + auto=1(연속 대화·마이크 자동 시작) */
-      setTimeout(function () { try { location.href = './talk.html?v=801s&auto=1'; } catch (eT) {} }, 50);
+      setTimeout(function () { try { location.href = './talk.html?v=801z&auto=1'; } catch (eT) {} }, 50);
       return;
     }
 
@@ -621,14 +626,21 @@
       /* 대문이 떠 있는 동안은 무거운 모니터 모듈을 받지 않는다 */
       try { if (global.RKBOOT) RKBOOT.prefetch = function () { G.pendingPrefetch = 1; }; } catch (e4) {}
       wrapTabLabels();
+    } else if (global.__rkCfSplash === 'play') {
+      /* v801z — TV CF 시네마틱 스플래시(index.html #rk-cf-splash)가 첫 화면을 맡는다:
+         가림막만 바로 걷고, 무거운 모니터 모듈·prefetch 는 받지 않는다(약 1.4초 뒤 talk.html 로 이동) */
+      try { if (typeof global.rkBootReveal === 'function') global.rkBootReveal(); } catch (e1) {}
+      try { var bvc = document.getElementById('rk-boot-veil'); if (bvc) bvc.style.display = 'none'; document.body.classList.remove('booting'); } catch (e2) {}
+      try { if (global.RKBOOT) RKBOOT.prefetch = function () {}; } catch (e4) {}
+      wrapTabLabels();
     } else {
       wrapTabLabels();
-      /* 대문을 건너뛰는 경우(?skipgate=1 · iframe 등) — 무거운 모니터 모듈도 원래대로 바로 받는다 */
+      /* 대문을 건너뛰는 경우(?app=1 · ?skipgate=1 · iframe 등) — 무거운 모니터 모듈도 원래대로 바로 받는다 */
       try { loadLazyScripts(); } catch (eL) {}
       try { if (global.RKBOOT && origPrefetch) RKBOOT.prefetch = origPrefetch; } catch (eP) {}
     }
-    /* 필요 모듈 마중 — 대문이 없을 때도 터치가 바로 먹게 핵심 boot 모듈을 미리 받아 둔다 */
-    setTimeout(function () {
+    /* 필요 모듈 마중 — 대문이 없을 때도 터치가 바로 먹게 핵심 boot 모듈을 미리 받아 둔다 (TV CF 스플래시 중에는 받지 않음) */
+    if (global.__rkCfSplash !== 'play') setTimeout(function () {
       try {
         if (typeof global.rkVsOpen !== 'function') warmMod('rkVsOpen');
         if (typeof global.rkCamOpen !== 'function') warmMod('rkCamOpen');

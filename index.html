@@ -38,6 +38,261 @@
 <meta name="googlebot" content="index,follow">
 <meta name="yetibot" content="index,follow">
 <meta name="theme-color" content="#EFF6FF">
+
+<!-- ══ v801z — 🎬 첫 화면 TV CF 시네마틱 슬로건 인트로 (1.4초) → talk.html 직통 ══
+     · 고객이 index.html(또는 PWA 아이콘)을 그날 처음 열면 기존 3버튼 대문(#rk800-gate) 대신
+       TV 광고 오프닝 느낌의 스플래시를 즉시(head 인라인) 띄우고, 약 1.4초 뒤 ./talk.html?v=801z 로 부드럽게 전환한다.
+     · 오늘 방문 기록(localStorage rk_cf_seen_date_v1 = YYYY-MM-DD)이 이미 오늘이면(같은 날 2회차부터) 대기 없이 바로 talk.html 로 통과.
+     · index.html?app=1 · ?mode=full · ?open=… · ?gate=off · #해시 · iframe(talk.html 본 앱 프레임)이면
+       스플래시를 건너뛰고 본 앱을 바로 연다(무한 루프 방지 — 다시 talk.html 로 튕기지 않음). -->
+<style id="rk-cf-css">
+html.rkcf-skip #rk-cf-splash { display: none !important; }
+html.rkcf-play, html.rkcf-play body { background: #04102a !important; }
+html #rk-cf-splash {
+  position: fixed; inset: 0; z-index: 2147483646; display: flex; flex-direction: column;
+  align-items: center; justify-content: space-between; overflow: hidden;
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  font-family: Pretendard, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', system-ui, sans-serif;
+  color: #eaf6ff; line-height: 1.3; text-align: center; letter-spacing: -.3px;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  background:
+    radial-gradient(120% 52% at 50% -6%, rgba(56, 189, 248, .44) 0%, rgba(56, 189, 248, 0) 58%),
+    radial-gradient(92% 42% at 50% 42%, rgba(37, 99, 235, .40) 0%, rgba(37, 99, 235, 0) 70%),
+    radial-gradient(86% 40% at 50% 106%, rgba(245, 185, 66, .24) 0%, rgba(245, 185, 66, 0) 64%),
+    linear-gradient(180deg, #071d44 0%, #0a2c63 40%, #071a3c 72%, #04102a 100%);
+  transition: opacity .26s ease, transform .34s cubic-bezier(.3, .1, .3, 1), filter .26s ease;
+}
+#rk-cf-splash *, #rk-cf-splash *::before, #rk-cf-splash *::after { box-sizing: border-box; }
+#rk-cf-splash.is-out { opacity: 0; transform: scale(1.035); filter: brightness(1.22) blur(2px); pointer-events: none; }
+
+/* 배경 — 은은한 스카이블루·골드 광택 + 별가루 + 대각선 light-sweep */
+#rk-cf-splash .cf-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+#rk-cf-splash .cf-bg::before {
+  content: ""; position: absolute; inset: -10%;
+  background: repeating-linear-gradient(90deg, rgba(125, 211, 252, .05) 0 1px, rgba(125, 211, 252, 0) 1px 72px);
+  -webkit-mask-image: radial-gradient(82% 68% at 50% 44%, #000 0%, rgba(0, 0, 0, 0) 78%);
+          mask-image: radial-gradient(82% 68% at 50% 44%, #000 0%, rgba(0, 0, 0, 0) 78%);
+}
+#rk-cf-splash .cf-stars {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(1.6px 1.6px at 12% 18%, rgba(255, 255, 255, .85) 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 84% 12%, rgba(186, 230, 253, .9) 50%, transparent 52%),
+    radial-gradient(1.8px 1.8px at 74% 26%, rgba(253, 224, 71, .85) 50%, transparent 52%),
+    radial-gradient(1.3px 1.3px at 22% 38%, rgba(186, 230, 253, .75) 50%, transparent 52%),
+    radial-gradient(1.7px 1.7px at 90% 62%, rgba(255, 255, 255, .7) 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 8% 70%, rgba(253, 224, 71, .65) 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 58% 82%, rgba(186, 230, 253, .6) 50%, transparent 52%),
+    radial-gradient(1.3px 1.3px at 30% 90%, rgba(255, 255, 255, .5) 50%, transparent 52%);
+  animation: cfTwinkle 2.2s ease-in-out infinite alternate;
+}
+@keyframes cfTwinkle { from { opacity: .42; } to { opacity: .95; } }
+#rk-cf-splash .cf-sweep {
+  position: absolute; top: -38%; left: -86%; width: 34%; height: 176%;
+  background: linear-gradient(90deg, rgba(125, 211, 252, 0) 0%, rgba(125, 211, 252, .08) 26%, rgba(224, 242, 254, .26) 46%, rgba(253, 224, 71, .24) 58%, rgba(251, 191, 36, .08) 70%, rgba(251, 191, 36, 0) 100%);
+  filter: blur(8px); mix-blend-mode: screen; opacity: 0;
+  animation: cfSweep 1.4s cubic-bezier(.36, .56, .34, 1) .26s forwards;
+}
+#rk-cf-splash .cf-sweep.b {
+  width: 10%; filter: blur(3px); animation-delay: .32s; animation-duration: 1.22s;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 247, 214, .5) 50%, rgba(255, 255, 255, 0) 100%);
+}
+@keyframes cfSweep {
+  0% { opacity: 0; transform: rotate(16deg) translateX(0); }
+  16% { opacity: 1; }
+  76% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(16deg) translateX(620%); }
+}
+#rk-cf-splash .cf-frame { position: absolute; inset: 11px; z-index: 1; border-radius: 24px; border: 1px solid rgba(253, 224, 71, .2); pointer-events: none; }
+#rk-cf-splash .cf-frame::before { content: ""; position: absolute; inset: 5px; border-radius: 19px; border: 1px solid rgba(125, 211, 252, .08); }
+#rk-cf-splash .cf-top {
+  position: relative; z-index: 2; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  margin-top: 8px; font-size: 9.5px; font-weight: 800; letter-spacing: .42em; color: rgba(186, 230, 253, .68); white-space: nowrap;
+  animation: cfFadeUp .6s ease .06s both;
+}
+#rk-cf-splash .cf-top i { display: block; width: 26px; height: 1px; background: linear-gradient(90deg, rgba(253, 224, 71, 0), rgba(253, 224, 71, .7)); }
+#rk-cf-splash .cf-top i:last-child { background: linear-gradient(90deg, rgba(253, 224, 71, .7), rgba(253, 224, 71, 0)); }
+
+#rk-cf-splash .cf-center { position: relative; z-index: 2; flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+/* 공식 원형 로고 */
+#rk-cf-splash .cf-emblem { position: relative; z-index: 3; width: clamp(54px, 15.5vw, 66px); aspect-ratio: 1; margin-bottom: -10px; animation: cfPop .5s cubic-bezier(.2, .9, .3, 1.1) .04s both; }
+#rk-cf-splash .cf-emblem .cf-logo {
+  position: relative; z-index: 1; display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #fff;
+  box-shadow: 0 0 0 2px rgba(253, 224, 71, .78), 0 0 0 5px rgba(125, 211, 252, .16), 0 10px 28px rgba(2, 10, 30, .58), 0 0 34px rgba(56, 189, 248, .5);
+}
+#rk-cf-splash .cf-emblem .cf-ring { position: absolute; inset: -9px; border-radius: 50%; border: 1.2px dashed rgba(253, 224, 71, .5); animation: cfSpin 18s linear infinite; }
+
+/* 살아 움직이는 레키 */
+#rk-cf-splash .cf-rkbox { position: relative; z-index: 2; width: clamp(170px, 58vw, 240px); aspect-ratio: 512 / 380; animation: cfRkIn .62s cubic-bezier(.18, .86, .32, 1.06) .12s both; }
+#rk-cf-splash .cf-rkbox .cf-halo {
+  position: absolute; inset: -24% -16%; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(125, 211, 252, .5) 0%, rgba(56, 189, 248, .2) 44%, rgba(37, 99, 235, 0) 74%), radial-gradient(closest-side, rgba(253, 224, 71, .2) 0%, rgba(253, 224, 71, 0) 70%);
+  animation: cfHalo 2.4s ease-in-out infinite;
+}
+#rk-cf-splash .cf-rkbox .cf-orbit { position: absolute; left: 50%; top: 50%; width: 108%; aspect-ratio: 1; margin: -54% 0 0 -54%; border-radius: 50%; border: 1.2px solid rgba(125, 211, 252, .26); z-index: -1; pointer-events: none; }
+#rk-cf-splash .cf-rkbox .cf-orbit.o2 { width: 86%; margin: -43% 0 0 -43%; border: 1.2px dashed rgba(253, 224, 71, .32); animation: cfSpin 26s linear infinite; }
+#rk-cf-splash .cf-rkbox .cf-shadow { position: absolute; left: 50%; bottom: -3%; width: 58%; height: 8%; margin-left: -29%; border-radius: 50%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0)); animation: cfShadow 2.8s ease-in-out infinite; }
+#rk-cf-splash .cf-video {
+  position: relative; display: block; width: 100%; height: 100%; object-fit: contain; background: transparent; border: 0; pointer-events: none;
+  filter: drop-shadow(0 14px 24px rgba(2, 10, 30, .62)) drop-shadow(0 0 18px rgba(56, 189, 248, .38));
+  animation: cfFloat 2.8s ease-in-out infinite; -webkit-user-drag: none; user-select: none;
+}
+/* mp4 폴백(투명 채널 없음)은 흰 바탕이 네모로 보이지 않게 부드럽게 녹인다 */
+#rk-cf-splash .cf-video.cf-mp4 { mix-blend-mode: multiply; -webkit-mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 68%, rgba(0, 0, 0, 0) 100%); mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 68%, rgba(0, 0, 0, 0) 100%); }
+
+/* 공식 슬로건 — TV CF 타이포그래피 */
+#rk-cf-splash .cf-slogan { position: relative; z-index: 2; margin-top: clamp(10px, 2.2vh, 22px); display: flex; flex-direction: column; align-items: center; }
+#rk-cf-splash .cf-l1 {
+  margin: 0; font-size: clamp(21px, 6.6vw, 29px); font-weight: 900; letter-spacing: -.9px; line-height: 1.18; white-space: nowrap;
+  animation: cfReveal .55s cubic-bezier(.16, .84, .3, 1) .24s both;
+}
+#rk-cf-splash .cf-l1 .w { color: #fff; text-shadow: 0 2px 18px rgba(56, 189, 248, .55), 0 1px 1px rgba(2, 10, 30, .5); }
+#rk-cf-splash .cf-l1 .g {
+  background: linear-gradient(180deg, #fff8dc 0%, #ffe08a 36%, #f6b53a 64%, #ffea9e 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 12px rgba(251, 191, 36, .48));
+}
+#rk-cf-splash .cf-l2 {
+  margin: clamp(6px, 1.4vh, 12px) 0 0; font-size: clamp(17px, 5.2vw, 23px); font-weight: 800; letter-spacing: 1.4px; line-height: 1.25; white-space: nowrap;
+  background: linear-gradient(180deg, #f0faff 0%, #bae6fd 45%, #38bdf8 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 12px rgba(56, 189, 248, .42));
+  animation: cfReveal .55s cubic-bezier(.16, .84, .3, 1) .40s both;
+}
+#rk-cf-splash .cf-rule { display: block; width: clamp(120px, 40vw, 190px); height: 1px; margin-top: clamp(9px, 1.8vh, 15px); background: linear-gradient(90deg, rgba(253, 224, 71, 0), rgba(253, 224, 71, .8), rgba(125, 211, 252, .9), rgba(253, 224, 71, 0)); animation: cfRule .6s cubic-bezier(.2, .7, .3, 1) .46s both; }
+
+/* 하단 시그니처 · 로딩 진행 바 · [바로 들어가기 ›] */
+#rk-cf-splash .cf-foot { position: relative; z-index: 2; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+#rk-cf-splash .cf-sig { margin: 0; font-size: clamp(10.5px, 3vw, 12.5px); font-weight: 800; letter-spacing: .32em; color: rgba(214, 236, 255, .92); text-shadow: 0 0 14px rgba(56, 189, 248, .38); animation: cfFadeUp .4s ease .56s both; }
+#rk-cf-splash .cf-prog { display: flex; align-items: center; gap: 9px; animation: cfFadeUp .4s ease .60s both; }
+#rk-cf-splash .cf-prog-tx { font-size: 11px; font-weight: 700; letter-spacing: .03em; color: rgba(186, 230, 253, .84); white-space: nowrap; }
+#rk-cf-splash .cf-bar { position: relative; width: clamp(112px, 36vw, 176px); height: 3px; border-radius: 99px; background: rgba(125, 211, 252, .18); overflow: hidden; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .28); }
+#rk-cf-splash .cf-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 99px; background: linear-gradient(90deg, #38bdf8 0%, #7dd3fc 44%, #fde68a 84%, #fbbf24 100%); box-shadow: 0 0 10px rgba(125, 211, 252, .85), 0 0 6px rgba(251, 191, 36, .7); animation: cfBarFill 1.32s cubic-bezier(.28, .6, .3, 1) .04s forwards; }
+#rk-cf-splash .cf-skip {
+  margin-top: 5px; cursor: pointer; border: 1px solid rgba(186, 230, 253, .36); background: rgba(255, 255, 255, .07); color: #d8ecff;
+  font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: .02em; line-height: 1; padding: 8px 15px 9px; border-radius: 999px;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 4px 14px rgba(0, 0, 0, .25);
+  animation: cfFadeUp .4s ease .66s both; transition: transform .12s ease, background .15s ease;
+}
+#rk-cf-splash .cf-skip:active { transform: scale(.95); background: rgba(255, 255, 255, .16); }
+#rk-cf-splash .cf-skip b { font-weight: 900; color: #ffe08a; }
+
+@keyframes cfReveal { 0% { opacity: 0; transform: translateY(18px) scale(.94); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes cfFadeUp { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+@keyframes cfPop { 0% { opacity: 0; transform: scale(.5); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes cfRkIn { 0% { opacity: 0; transform: translateY(26px) scale(.72); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes cfHalo { 0%, 100% { opacity: .78; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes cfShadow { 0%, 100% { opacity: .9; transform: scaleX(1); } 50% { opacity: .62; transform: scaleX(.86); } }
+@keyframes cfFloat { 0%, 100% { transform: translateY(0) rotate(-.6deg) scale(1); } 50% { transform: translateY(-6px) rotate(.6deg) scale(1.015); } }
+@keyframes cfSpin { to { transform: rotate(360deg); } }
+@keyframes cfRule { 0% { opacity: 0; transform: scaleX(.1); } 100% { opacity: 1; transform: scaleX(1); } }
+@keyframes cfBarFill { 0% { width: 0%; } 100% { width: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  #rk-cf-splash .cf-sweep { animation-duration: .01s; }
+  #rk-cf-splash .cf-video, #rk-cf-splash .cf-halo, #rk-cf-splash .cf-stars { animation: none; }
+}
+</style>
+<template id="rk-cf-tpl">
+<div id="rk-cf-splash" role="region" aria-label="렉카연대 24시 — 미래를 보다, 현실을 산다. 편리함을 내 손에.">
+  <div class="cf-bg" aria-hidden="true"><i class="cf-stars"></i><i class="cf-sweep"></i><i class="cf-sweep b"></i></div>
+  <i class="cf-frame" aria-hidden="true"></i>
+  <div class="cf-top" aria-hidden="true"><i></i><span>REKKA YEONDAE · 24H</span><i></i></div>
+  <div class="cf-center">
+    <div class="cf-emblem">
+      <span class="cf-ring" aria-hidden="true"></span>
+      <img class="cf-logo" src="assets/logo-orb.png?v=800u" alt="렉카연대 공식 로고" width="66" height="66" decoding="async">
+    </div>
+    <div class="cf-rkbox">
+      <span class="cf-halo" aria-hidden="true"></span>
+      <span class="cf-orbit" aria-hidden="true"></span>
+      <span class="cf-orbit o2" aria-hidden="true"></span>
+      <span class="cf-shadow" aria-hidden="true"></span>
+      <video class="cf-video" autoplay loop muted playsinline preload="auto" poster="assets/rekki-3d-base.png?v=800u" width="512" height="380" aria-label="렉카연대 캐릭터 레키" tabindex="-1" disablepictureinpicture>
+        <source src="assets/rekki-3d-idle-listen.webm?v=801e" type="video/webm">
+        <source src="assets/rekki-3d-idle-listen.mp4?v=801e" type="video/mp4">
+      </video>
+    </div>
+    <div class="cf-slogan">
+      <p class="cf-l1"><span class="w">미래를 보다,</span> <span class="g">현실을 산다.</span></p>
+      <p class="cf-l2">편리함을 내 손에.</p>
+      <i class="cf-rule" aria-hidden="true"></i>
+    </div>
+  </div>
+  <div class="cf-foot">
+    <p class="cf-sig">렉카연대 · 레키와 함께</p>
+    <div class="cf-prog"><span class="cf-prog-tx">레키 연결 중...</span><span class="cf-bar" aria-hidden="true"><i></i></span></div>
+    <button type="button" class="cf-skip" id="rkCfSkip" aria-label="바로 톡방으로 들어가기">바로 들어가기 <span aria-hidden="true">›</span></button>
+  </div>
+</div>
+</template>
+<script id="rk-cf-js">
+(function () {
+  var d = document, h = d.documentElement;
+  var q = location.search || '', hs = location.hash || '';
+  /* 무한 루프 방지 — 본 앱으로 바로 들어가야 하는 진입은 스플래시를 건너뛴다 */
+  var skip = /[?&](app=1|mode=full|gate=off|nogate=1|skipgate=1|from=talk)(?:[=&]|$)/.test(q) || /[?&]open=/.test(q) || (hs && hs.length > 1) || (window.top !== window.self);
+  if (skip) {
+    window.__rkCfSplash = 'skip';
+    h.classList.add('rkcf-skip'); h.setAttribute('data-rkcf', 'skip');
+    return;
+  }
+  try { if (window.performance && performance.mark) performance.mark('rkcf-head'); } catch (eM) {}
+  var TALK_URL = './talk.html?v=801z';
+  /* v801z — 오늘 첫 방문(1회차)만 1.4초 TV CF 오프닝을 보여 주고, 같은 날 2회차부터는 대기 없이 곧바로 talk.html 로 통과.
+     하루가 지나면(날짜가 바뀌면) 그날 첫 방문에 다시 한 번 보여 준다. */
+  var _today = '';
+  try { var _d = new Date(); _today = _d.getFullYear() + '-' + ('0' + (_d.getMonth() + 1)).slice(-2) + '-' + ('0' + _d.getDate()).slice(-2); } catch (eD) {}
+  var _seen = ''; try { _seen = localStorage.getItem('rk_cf_seen_date_v1') || ''; } catch (eS) {}
+  if (_today && _seen === _today) {
+    window.__rkCfSplash = 'pass';
+    h.classList.add('rkcf-pass'); h.setAttribute('data-rkcf', 'pass');
+    try { location.replace(TALK_URL); } catch (eP) { try { location.href = TALK_URL; } catch (eP2) {} }
+    return;
+  }
+  window.__rkCfSplash = 'play';
+  h.classList.add('rkcf-play'); h.setAttribute('data-rkcf', 'play');
+  try { if (_today) localStorage.setItem('rk_cf_seen_date_v1', _today); } catch (eW) {}
+  var sp = null;
+  try {
+    var tpl = d.getElementById('rk-cf-tpl');
+    if (tpl && tpl.content) { h.appendChild(tpl.content.cloneNode(true)); sp = d.getElementById('rk-cf-splash'); }
+  } catch (eT) {}
+  try { if (window.performance && performance.mark) performance.mark('rkcf-shown'); } catch (eM2) {}
+  if (!sp) return;
+  var v = sp.querySelector('video.cf-video');
+  try {
+    if (v) {
+      var markMp4 = function () { try { if (/\.mp4(\?|$)/i.test(String(v.currentSrc || v.src || ''))) v.classList.add('cf-mp4'); } catch (e) {} };
+      v.addEventListener('loadedmetadata', markMp4); v.addEventListener('loadeddata', markMp4); v.addEventListener('play', markMp4);
+      v.muted = true; markMp4();
+      var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+    }
+  } catch (e1) {}
+  var done = false, started = 0, tFade = 0, tGo = 0;
+  function nav(url) { try { location.replace(url); } catch (e2) { try { location.href = url; } catch (e3) {} } }
+  function addOut() { try { if (sp) sp.classList.add('is-out'); } catch (e4) {} }
+  function leave(delay) {
+    if (done) return; done = true;
+    clearTimeout(tFade); clearTimeout(tGo);
+    addOut();
+    if (delay > 0) setTimeout(function () { nav(TALK_URL); }, delay); else nav(TALK_URL);
+  }
+  /* 첫 화면이 실제로 그려지는 순간(CSS 애니메이션 시작)에 맞춰 1.4초를 센다 — 스플래시가 보이자마자 fade → talk.html */
+  function startTimers() {
+    if (started) return; started = 1;
+    tFade = setTimeout(addOut, 1200);
+    tGo = setTimeout(function () { leave(0); }, 1450);
+  }
+  try { requestAnimationFrame(function () { requestAnimationFrame(startTimers); }); } catch (eRf) {}
+  setTimeout(startTimers, 900);   /* 탭이 숨겨져 rAF 가 늦어도 안전하게 */
+  var btn = d.getElementById('rkCfSkip');
+  if (btn) btn.addEventListener('click', function (e) { try { e.preventDefault(); e.stopPropagation(); } catch (e5) {} leave(110); });
+  /* 뒤로가기 bfcache 복원 시엔 처음부터 다시 재생 */
+  try { window.addEventListener('pageshow', function (ev) { if (ev.persisted) { try { location.reload(); } catch (e6) {} } }); } catch (e7) {}
+})();
+</script>
 <meta name="format-detection" content="telephone=yes">
 <meta name="geo.region" content="KR">
 <meta name="geo.placename" content="대한민국 전국">
@@ -921,7 +1176,7 @@
 <noscript><style>body.booting #rk-boot-veil { display: none !important; } html.rk-firstpaint .page { visibility: visible !important; }</style></noscript>
 <!-- v768 — 뒤로가기 안전망(창 역순 닫기·대문 확인). 다른 스크립트보다 먼저 popstate 를 받도록 맨 앞에 둔다 -->
 <script src="assets/rk-back-v768.js?v=790j"></script>
-<script src="assets/rk-v800u.js?v=800ug"></script>
+<script src="assets/rk-v800u.js?v=800uh"></script>
 <link rel="stylesheet" href="assets/rkb-eager.css?v=774"><script src="assets/rkb-eager.js?v=794a" defer></script>
 <!-- v655 (사장님 실기기 지적 정리) — 겹침·레키 상담방·세금계산서 서식표·손글씨·입장 연출 -->
 <link rel="stylesheet" href="assets/rk-clean-v655.css?v=674">
@@ -2205,6 +2460,7 @@ try {
 <link rel="stylesheet" href="assets/rk-v800u.css?v=800u6">
 </head>
 <body class="booting tv-mode">
+
 <div id="rk-boot-veil" role="presentation" aria-hidden="true" style="position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;z-index:2147483200;background:#fff6f8"><img class="rk-boot-logo" src="assets/opt/logo-boot-224.webp" width="112" height="112" alt="" decoding="async" loading="lazy" data-rkw="1"><span class="rk-boot-wait" aria-hidden="true"><i></i><i></i><i></i></span></div>
 
 
