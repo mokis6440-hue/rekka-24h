@@ -323,7 +323,7 @@
     Object.keys(aliases).forEach(function (k) {
       if (canonical) return;
       if (docFlat(k) === sp || docFlat(k).indexOf(sp) >= 0 || sp.indexOf(docFlat(k)) >= 0) canonical = k;
-      (aliases[k] || []).forEach(function (a) { if (!canonical && docFlat(a) === sp) canonical = k; });
+      (aliases[k] || []).forEach(function (a) { if (!canonical && (docFlat(a) === sp || sp.indexOf(docFlat(a)) >= 0)) canonical = k; });
     });
     var keys = canonical ? [docFlat(canonical)] : [sp];
     if (canonical) (aliases[canonical] || []).forEach(function (a) { keys.push(docFlat(a)); });
@@ -375,11 +375,12 @@
   }
   function docMatchText(t) {
     var flat = String(t || '').replace(/\s+/g, '');
-    if (!/(열어|보여|띄워|전체화면|화면에|열람)/.test(flat)) return false;
+    if (!/(열어|보여|띄워|전체화면|화면에|열람|꺼내|써|사인)/.test(flat)) return false;
     if (/요금표/.test(flat)) return false;   /* 표준 요금표는 전체화면 요금표 오버레이가 담당 */
-    return /(분할\s*동의서|분할\s*작업\s*동의서|견적서|청구서|청구표|사업자\s*등록증|약정서|제휴\s*약정|정산\s*약정)/.test(t);
+    return /(분할\s*동의서|분할\s*작업\s*동의서|분할\s*작업동의서|구난\s*동의서|구난서|동의서|견적서|청구서|청구표|사업자\s*등록증|약정서|제휴\s*약정|정산\s*약정)/.test(t);
   }
   global.rk800DocOpen = docOpen;
+  global.rk800DocViewerOpen = docViewerOpen;
   global.rk800DocClose = docClose;
   global.rk800DocIsOpen = function () { return !!el(DOC_OVERLAY_ID); };
 
@@ -393,9 +394,11 @@
           var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
           var flat = t.replace(/\s+/g, '');
           /* 열린 오버레이 닫기 */
-          if ((el(FEETBL_ID) || el(ROUTE_ID) || el(DOC_OVERLAY_ID)) && /^(닫아|닫아줘|닫어|창닫아|창닫아줘|뒤로|뒤로가기|나가|나가기|그만|그만봐|치워)$/.test(flat)) {
+          if ((el(FEETBL_ID) || el(ROUTE_ID) || el(DOC_OVERLAY_ID)) && /^(닫아|닫아줘|닫어|창닫아|창닫아줘|뒤로|뒤로가기|나가|나가기|그만|그만봐|치워|아니야|아니|아니에요|그거아니야|그거아니에요|내려|내려줘|취소|취소해)$/.test(flat)) {
+            var wasDoc = !!el(DOC_OVERLAY_ID);
             feeTableClose(); routeClose(); docClose();
-            addBubSafe('ai', '닫았습니다. 필요한 것이 있으면 말씀해 주세요.');
+            addBubSafe('ai', '닫았습니다.');
+            try { if (wasDoc && window.rk800SpeakText) window.rk800SpeakText('닫았습니다.'); } catch (eCd) {}
             return;
           }
           /* 서류 열기(open_doc) — '분할 동의서 열어줘' 등 */

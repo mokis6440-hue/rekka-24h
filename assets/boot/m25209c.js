@@ -5845,7 +5845,7 @@ function rk800FastIntent(raw) {
     return { ok: true, fast: true, corrected: s0, intent: 'screen', tool: 'screen', command: sc, confidence: 0.95, needs_confirm: false, candidates: [] };
   }
   /* 서류함 열기 */
-  if (/(분할동의서|분할작업동의서|견적서|청구서|사업자등록증|약정서)/.test(s) && /(열어|보여|띄워|전체화면|화면에)/.test(s) && s.length <= 28 && !/(만들|작성|뽑|보내|문자)/.test(s)) {
+  if (/(분할동의서|분할작업동의서|분활동의서|구난동의서|구난서|동의서|견적서|청구서|사업자등록증|약정서)/.test(s) && /(열어|보여|띄워|전체화면|화면에|꺼내|써|사인)/.test(s) && s.length <= 28 && !/(만들|작성|뽑|보내|문자)/.test(s)) {
     return { ok: true, fast: true, corrected: s0, intent: 'open_doc', tool: 'open_doc', command: s0, confidence: 0.96, needs_confirm: false, candidates: [] };
   }
   /* 표준 요금표 전체 화면 */
@@ -5964,6 +5964,8 @@ function rk800Apply(res, turn) {
       return;   /* chat·smalltalk·일반 질문은 Realtime 레키가 자연스럽게 답한다 */
     }
     if (!RK800_CONTROL[intent]) return;
+    /* open_doc(서류 열기)는 화면만 열고 지출·전송이 없어 낮은 확신도에서도 우선 실행(사장님 지시) */
+    if (intent === 'open_doc') { rk800Execute(res, turn); return; }
     if (needs || conf < RK800_CFG.controlThr) { rk800Clarify(res, turn); return; }
     rk800Execute(res, turn);
   } catch (e) { rk800Log('apply_err', { e: String(e && e.message || e) }); }
