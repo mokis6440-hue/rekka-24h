@@ -126,6 +126,10 @@
             if (m.paused) { var pr = m.play(); if (pr && pr.catch) pr.catch(function () {}); }
           } else {
             m.muted = true;
+            /* 무음 칸도 «살아 움직여야» 한다 — 화면에 걸쳐 있는데 멈춰 있으면 조용히 다시 튼다 */
+            if (m.paused && (m.readyState >= 2 || m.networkState === 2) && !m.__rk792user && stageVisible()) {
+              var pr2 = m.play(); if (pr2 && pr2.catch) pr2.catch(function () {});
+            }
           }
         } catch (e) {}
       }
