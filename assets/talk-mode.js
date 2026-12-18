@@ -53,6 +53,7 @@
   var routeForm = $('#routeForm'), routeInput = $('#routeInput'), routeSum = $('#routeSum'), routeMap = $('#routeMap'), routeLinks = $('#routeLinks'), routeSub = $('#routeSub'), routeDemo = $('#routeDemo');
   var feeBody = $('#feeBody');
   var naverForm = $('#naverForm'), naverInput = $('#naverInput'), naverOpen = $('#naverOpen');
+  var naverHint = $('#naverHint'), naverChips = $('#naverChips');   /* v801r — 공식 규칙 안내 · 추천 검색 칩 */
   var ytForm = $('#ytForm'), ytInput = $('#ytInput'), ytSub = $('#ytSub'), ytFrame = $('#ytFrame');
   var ytEmpty = $('#ytEmpty'), ytList = $('#ytList'), ytFallback = $('#ytFallback'), ytFallbackLink = $('#ytFallbackLink'), ytPlayerWrap = $('#ytPlayerWrap');
   var mainFrame = $('#mainFrame');
@@ -111,7 +112,8 @@
     /* v801q — ① 포개기 스택 + ④ 우측 볼륨 바 + ⑤ 🤫 쉿 자막 모드 */
     stack: [], stackIdx: -1, centerSlot: 'home',     /* 열어 둔 화면을 버리기 전까지 포개어 유지 · 정중앙 메인 자리 */
     vol: 1, muted: false, shush: false, voiceForce: false,   /* 볼륨(0~1) · 음소거 · 쉿 모드 · 소리 낭독 강제 */
-    pendingPhoneAction: null                          /* v801q+ 전화/문자 문맥 유지: 'call' | 'sms' | null */
+    pendingPhoneAction: null,                         /* v801q+ 전화/문자 문맥 유지: 'call' | 'sms' | null */
+    adminUnlocked: false                             /* v801r — 관리자(4984) 탭 잠금 해제(이 화면 세션) */
   };
 
   /* ══ 1. 위 화면 자동 말림 + 손잡이 드래그/고정 ═══════════════════════ */
@@ -374,6 +376,7 @@
       } else cancelLoading();
     } else if (name === 'naver') {
       if (opts.query != null) setSearchPanel(opts.query, opts.engine);
+      else if (!naverInput.value.trim()) setSearchPanel('', 'naver');
       if (!naverReady) { naverReady = true; var tkn = showLoading(loadingLabel('naver', raw || opts.query || ''), 260); hideLoading(tkn); }
       else cancelLoading();
     } else if (name === 'fee') {
@@ -849,6 +852,15 @@
     if (/^(네이버|naver|유튜브|youtube|검색|창|화면|열기|열어|열어줘|보여|보여줘|틀어|틀어줘|켜|찾아|찾아줘|밑에|밑|아래|아래에|위|위에|좀|해|줘|요|아무거나|아무것|뭐든|뭐든지)$/i.test(q)) q = '';
     return { raw: s, kw: q, empty: !q, engine: eng };
   }
+  /* v801r — 네이버 공식 규칙: “네이버에서 ○○○ 검색해 줘”
+     검색어가 비었을 때는 안내 문구 “말해 보세요: ‘네이버에서 ○○○ 검색해 줘’” + 추천 검색 칩 + [네이버 열기]만 보인다. */
+  var NAVER_RULE_TXT = '말해 보세요: ‘네이버에서 ○○○ 검색해 줘’';
+  var NAVER_RULE_SUB = '‘네이버에서 ○○○ 검색해 줘’처럼 말하면 바로 검색돼요';
+  function setNaverHint(kw) {
+    if (naverHint) naverHint.textContent = kw ? NAVER_RULE_SUB : NAVER_RULE_TXT;
+    if (naverChips) naverChips.hidden = false;   /* 추천 칩은 검색어가 있어도 눌러 바로 테스트할 수 있게 둔다 */
+    try { window.__talkNaverRule = NAVER_RULE_TXT; } catch (eNh) {}
+  }
   function setSearchPanel(text, engine) {
     var pk = parseNaverQuery(text, engine);
     var eng = pk.engine;
@@ -864,12 +876,21 @@
       naverOpen.href = 'https://www.naver.com/';
       naverOpen.textContent = '네이버 열기';
     }
+    if (eng !== 'youtube') setNaverHint(kw);
   }
   naverForm.addEventListener('submit', function (e) {
     e.preventDefault();
     var kw = naverInput.value.trim();
     setSearchPanel(kw ? ('네이버에서 ' + kw + ' 검색') : '', 'naver');
     try { window.open(naverOpen.href, '_blank', 'noopener'); } catch (e0) {}
+  });
+  /* v801r — 추천 검색 칩을 한 번 누르면 공식 규칙 그대로 말한 것처럼("네이버에서 ○○○ 검색해 줘") 바로 테스트 */
+  if (naverChips) naverChips.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.tr-naver-chip') : null;
+    if (!b) return;
+    var q = String(b.getAttribute('data-naver-q') || b.textContent || '').trim();
+    if (!q || state.busy) return;
+    handleUserText('네이버에서 ' + q + ' 검색해 줘', { via: 'chip' });
   });
 
   /* ══ 7-b. 유튜브 — 말하면 위 화면에 바로 임베드 재생 (v801h) ═══════════
@@ -921,12 +942,33 @@
     return { kind: 'youtube', q: s };
   }
 
-  var ytState = { q: '', kw: '', items: [], idx: 0, seq: 0 };
+  var ytState = { q: '', kw: '', items: [], idx: 0, seq: 0, listHidden: false };   /* v801r — listHidden: “영상만 보여줘” 목록 숨김 */
+  /* v801r (steering #415/#416) — 유튜브 목록 숨기기/다시 보기
+     “유튜브 목록 지워줘” · “밑에 목록 지워줘” · “목록 치워줘” · “영상만 보여줘” → #ytList 숨겨 플레이어만
+     “목록 다시 보여줘” → 다시 펌 */
+  function matchYtListCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    var t = s.replace(/\s+/g, '');
+    if (/(목록|리스트|추천영상|추천목록|영상목록|아래목록|밑에목록)/.test(t) && /(다시|원래|복원|돌려|켜|열어|보여|펼쳐|나오|띄워|표시|살려)/.test(t) && !/(지워|지우|삭제|없애|치워|치우|숨겨|숨기|닫아|빼|비워|꺼|제거)/.test(t)) return { kind: 'ytlist', show: true };
+    if (/영상만.{0,4}(보여|틀어|재생|틀|남겨|숨겨|지워|치워|켜)/.test(t) || /(영상|화면|플레이어)만.{0,3}(남겨|보여|틀어|재생|켜)/.test(t)) return { kind: 'ytlist', show: false };
+    if (/(목록|리스트|추천영상|추천목록|영상목록|아래목록|밑에목록|유튜브목록)/.test(t) && /(지워|지우|삭제|없애|치워|치우|숨겨|숨기|닫아|닫기|빼|비워|꺼|제거|싹|다지워)/.test(t)) return { kind: 'ytlist', show: false };
+    return null;
+  }
+  function applyYtListCmd(cmd) {
+    cmd = cmd || {};
+    ytState.listHidden = !cmd.show;
+    if (ytList) ytList.hidden = !!ytState.listHidden;
+    noteActivity(); updateAuto();
+    try { console.log('[talk] ytlist ' + (cmd.show ? 'show' : 'hide')); } catch (eYl) {}
+    return { kind: 'ytlist', show: !!cmd.show };
+  }
   function ytEmbedUrl(id) {
     return 'https://www.youtube.com/embed/' + encodeURIComponent(id) + '?autoplay=1&playsinline=1&rel=0&enablejsapi=1';
   }
   function renderYoutubeList() {
     if (!ytList) return;
+    ytList.hidden = !!ytState.listHidden;
     ytList.innerHTML = ytState.items.map(function (it, i) {
       return '<button type="button" class="tr-yt-item' + (i === ytState.idx ? ' on' : '') + '" data-i="' + i + '">'
         + '<span class="tr-yt-thumb"><img src="' + esc(it.thumb || ('https://i.ytimg.com/vi/' + it.id + '/mqdefault.jpg')) + '" alt="" loading="lazy">'
@@ -1137,6 +1179,9 @@
     var cmd = String(intent.command || '').trim();
     var raw = (cmd || q || '').trim();
     var all = (cmd + ' ' + q).trim();
+    /* v801r — 유튜브 목록 숨기기/다시 보기 */
+    var ylI = matchYtListCmd(q) || matchYtListCmd(raw);
+    if (ylI) return { kind: 'ytlist', res: applyYtListCmd(ylI), show: !!ylI.show };
     /* v801q+ — 전화/문자: 번호 대기 문맥 유지 + tel:/sms: 즉시 연결 */
     var phI = matchPhoneActionCmd(q) || matchPhoneActionCmd(raw);
     if (phI) return { kind: 'phone', res: applyPhoneAction(phI) };
@@ -1190,6 +1235,9 @@
   function applyLocalOnly(q) {
     /* 모델 없이도 분명한 말은 바로 (속도) */
     var s = String(q || '').replace(/\s+/g, ' ').trim();
+    /* v801r — 유튜브 목록 숨기기/다시 보기 */
+    var ylL = matchYtListCmd(s);
+    if (ylL) { var ylLR = applyYtListCmd(ylL); return { kind: 'ytlist', res: ylLR, show: !!ylLR.show }; }
     /* v801q+ — 전화/문자: 번호 대기 문맥 유지 + tel:/sms: 즉시 연결 */
     var phL = matchPhoneActionCmd(s);
     if (phL) return { kind: 'phone', res: applyPhoneAction(phL) };
@@ -1223,6 +1271,7 @@
     }, 6000).catch(function () {});
   }
   async function actionReply(act) {
+    if (act.kind === 'ytlist') return act.show ? '위 화면의 유튜브 추천 목록을 다시 보여드렸어요!' : '위 화면의 유튜브 추천 목록을 숨기고 영상만 남겼어요!';
     if (act.kind === 'slot') return slotReplyText(act);
     if (act.kind === 'phone') return act.res && act.res.reply ? act.res.reply : '네, 사장님!';
     if (act.kind === 'pull') return pullReplyText(act.res);
@@ -1283,6 +1332,51 @@
       setStatus(state.continuous ? '연속 대화 중 · 말하면 바로 이어져요' : '채팅방을 비웠어요 · 말하거나 눌러 보세요');
       return;
     }
+    /* v801r — 관리자(4984) 메뉴: “관리자 열어줘” → 잠긴 관리자 탭 · “4984” → 확인 후 세트 열기 (로컬 즉시) */
+    var admCmd = matchAdminCmd(text);
+    if (admCmd) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.contSilent = 0;
+      state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      var admReply;
+      if (admCmd.pass) {
+        unlockAdmin();
+        openAllMenu('admin');
+        setStatus('관리자 메뉴 잠금 해제 · 4세트 열었어요');
+        admReply = '네, 사장님! 비밀번호 4984 확인됐어요. 관리자 세트 — 출동 관제·청구·견적·정산·서류함·광고현황을 열었어요.';
+      } else if (state.adminUnlocked) {
+        openAllMenu('admin');
+        setStatus('관리자 메뉴 열었어요');
+        admReply = '네, 사장님! 관리자 세트 — 출동 관제·청구·견적·정산·서류함·광고현황이에요.';
+      } else {
+        openAllMenu('admin');
+        setStatus('관리자 비밀번호를 기다리는 중…');
+        admReply = '네, 사장님! 관리자 메뉴는 비밀번호 4984가 필요해요. “4984”라고 말하거나 화면에 넣어 주세요.';
+      }
+      finishWithReply(admReply, { intent: 'admin', command: admCmd }, null);
+      return;
+    }
+    /* v801r (steering #415/#416) — 유튜브 목록 숨기기·다시 보기: “밑에 목록 지워줘”·“영상만 보여줘” → 영상만 깔끔하게 */
+    var ylCmd = matchYtListCmd(text);
+    if (ylCmd) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.contSilent = 0;
+      state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      var ylRes = applyYtListCmd(ylCmd);
+      setStatus(ylRes.show ? '유튜브 목록을 다시 펼치는 중…' : '유튜브 목록을 숨기는 중…');
+      finishWithReply(ylRes.show ? '위 화면의 유튜브 추천 목록을 다시 보여드렸어요!' : '위 화면의 유튜브 추천 목록을 숨기고 영상만 남겼어요!', { intent: 'ytlist', command: ylCmd }, null);
+      return;
+    }
     /* v801q+ — 전화/문자 문맥 유지 + 실제 tel:/sms: 연결 (로컬 즉시 — /api/intent 가 “문자”로 오판하기 전에 처리) */
     var phCmd = matchPhoneActionCmd(text);
     if (phCmd) {
@@ -1302,6 +1396,24 @@
       return;
     }
     if (state.pendingPhoneAction) state.pendingPhoneAction = null;   /* 번호 대기 중 다른 말이 오면 대기 해제 */
+    /* v801r — 네이버 공식 규칙 “네이버에서 ○○○ 검색해 줘”를 로컬에서 즉시 처리 */
+    if (/네이버/i.test(text) && /(검색|찾아|열어|보여|지도|날씨|블로그)/.test(text)) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.contSilent = 0;
+      state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      openView('naver', { query: text, engine: 'naver', raw: text });
+      var nvKw = naverInput.value || '';
+      finishWithReply(nvKw
+        ? ('네, 사장님! 네이버에서 ‘' + nvKw + '’ 검색을 준비했어요. 위 화면의 초록 [네이버 열기] 버튼을 누르면 바로 열려요.')
+        : '네, 사장님! 네이버 화면을 위에 열었어요. “네이버에서 ○○○ 검색해 줘”라고 말해 보세요.',
+        { intent: 'naver', command: text }, null);
+      return;
+    }
     /* v801q — 말로 로컬 즉시 명령: 메인으로 끌어오기 · 창 닫기 · 좌우 순환 · 음악 정지 (네트워크 없이 즉시) */
     var vqKind = null, vqCmd = null;
     var vqPull = matchPullCenterCmd(text);
@@ -1876,7 +1988,11 @@
     if (state.rec || state.thinking || recState.stopping) return;
     if (state.speaking) stopSpeak(false);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
-      addBubble('ai', '이 브라우저에서는 녹음을 할 수 없어요. 글로 적어 주세요.');
+      addBubble('ai', '이 브라우저에서는 마이크를 켤 수 없어요. 글로 적어 주세요.');
+      if (state.continuous) {
+        state.continuous = false; state.contSilent = 0; clearContTimer(); syncContUI();
+        setStatus('준비됐어요 · 말하거나 눌러 보세요'); updateAuto(); updateRekki(); updateGrabLabel();
+      }
       return;
     }
     try {
@@ -2191,7 +2307,7 @@
       route: '출발지→도착지 경로 지도 · 내 위치',
       fee: '국토교통부 구난요금 표준 요금표',
       youtube: '검색해서 위 화면에 바로 재생',
-      naver: '네이버 검색 · 지도 · 날씨',
+      naver: '“네이버에서 ○○○ 검색해 줘” · 지도 · 날씨',
       main: '렉카연대 24시 본 앱'
     })[k] || '';
   }
@@ -2322,14 +2438,14 @@
       note: '오른쪽으로 넘기면 레키 TV·노래방으로 이어져요.'
     },
     naver: {
-      sub: '이렇게 말하면 네이버가 바로 열려요',
+      sub: '“네이버에서 ○○○ 검색해 줘”라고 말해 보세요',
       tips: [
-        ['네이버에서 화성 렉카 검색해줘', '검색어를 말하면 바로'],
-        ['네이버 열어줘', '네이버 첫 화면'],
-        ['오른쪽에 유튜브 준비해 줘', '오른쪽 칸에 장전'],
-        ['전체 창 열어', '위 화면 크게']
+        ['네이버에서 주변 맛집 검색해 줘', '공식 규칙 · 검색어를 말하면 바로'],
+        ['네이버에서 부곡동 날씨 검색해 줘', '날씨도 이렇게 말로'],
+        ['네이버 열어줘', '검색어 없이 네이버 첫 화면'],
+        ['오른쪽에 유튜브 준비해 줘', '오른쪽 칸에 장전']
       ],
-      note: '네이버는 새 탭에서 열리고 이 톡방 화면은 그대로 남아 있어요.'
+      note: '공식 규칙: “네이버에서 ○○○ 검색해 줘” · 네이버는 새 탭에서 열리고 이 톡방 화면은 그대로 남아 있어요.'
     }
   };
 
@@ -2585,6 +2701,11 @@
         try {
           if (spec.key) {
             if (typeof w.rkMenuRunKey === 'function') ok = !!w.rkMenuRunKey(spec.key, FULL_SRC[spec.key] || 'gate');
+          } else if (spec.adm) {
+            /* v801r — 관리자 세트: 본 앱 관리자 시트(openAdminSheet)를 열고 해당 탭(settle·ads 등)으로 */
+            if (typeof w.openAdminSheet === 'function') { try { w.openAdminSheet(); ok = true; } catch (eAs) {} }
+            if (typeof w.admTab === 'function') { try { w.admTab(spec.adm); ok = true; } catch (eAt) {} }
+            if (!ok && typeof w.rkMenuRunKey === 'function') ok = !!w.rkMenuRunKey('bill', 'gate');
           } else if (spec.tv) {
             if (typeof w.rkVsOpen === 'function') {
               w.rkVsOpen();
@@ -2609,9 +2730,9 @@
     tryRun();
   }
 
-  /* ── [전체 메뉴 한눈에 보기 (60+)] 4분야 서랍 (70개 항목) ──
-     각 항목: [이름, 말로 부르는 법, 동작]
-       view:<톡방 뷰> · gate:<본 앱 메뉴 키> · fn:<본 앱 함수> · tv:<채널> · calc / box */
+  /* ── [전체 메뉴 한눈에 보기 (60+)] 4분야 서랍 (일반 고객 메뉴만) ──
+     v801r — 관리자(4984) 전용 메뉴(청구·견적·회원결재·정산·서류함·라이드 ERP·작업일보·출동 관제·광고현황 관리)는
+     일반 4분야에서 빼내 별도 🔒 관리자 탭(ADMIN_MENU)으로 따로 묶고 평소 잠가 둔다. */
   var ALL_MENU = [
     { cat: '① 출동·요금·서류', items: [
       ['표준 요금표', '요금표 열어줘', 'view:fee'],
@@ -2619,14 +2740,7 @@
       ['표준요금계산서', '표준요금계산서 만들어줘', 'calc'],
       ['구난동의서', '구난동의서 열어줘', 'gate:consent'],
       ['만능 문서·동의서', '문서 만들기 열어줘', 'gate:docs'],
-      ['만능 문서함', '문서함 열어줘', 'box'],
-      ['세금계산서', '세금계산서 열어줘', 'gate:tax'],
-      ['전국 관제', '전국 관제 열어줘', 'gate:obs'],
       ['공개 라이브 전국관제', '공개 관제 보여줘', 'fn:rkPublicOpen'],
-      ['청구·견적', '청구 견적 열어줘', 'gate:bill'],
-      ['라이드 청구·정산', '라이드 청구 열어줘', 'gate:bill'],
-      ['물류 관제', '물류 관제 열어줘', 'gate:meet'],
-      ['법인·물류 ERS', '물류 ERS 열어줘', 'gate:erp'],
       ['업체·고객 등록', '업체 등록해줘', 'gate:reg'],
       ['업체 검색', '주변 업체 찾아줘', 'gate:search'],
       ['내 차 등록', '내 차 등록해줘', 'gate:carreg'],
@@ -2675,7 +2789,7 @@
     ] },
     { cat: '④ TV·노래방·입점', items: [
       ['유튜브', '유튜브 열어줘', 'view:youtube'],
-      ['네이버', '네이버 열어줘', 'view:naver'],
+      ['네이버', '네이버에서 ○○○ 검색해 줘', 'view:naver'],
       ['레키 TV', '레키 TV 열어줘', 'tv:youtube'],
       ['노래방', '노래방 열어줘', 'fn:rkKaraokeOpen'],
       ['라디오·음악', '라디오 틀어줘', 'gate:radio'],
@@ -2692,14 +2806,113 @@
       ['본 앱 열기', '본 앱 열어줘', 'view:main']
     ] }
   ];
+  /* ── 🔒 관리자(4984) 전용 세트 — 평소 잠겨 있고, 비밀번호 4984 확인 후에만 열린다 ──
+     네 가지 묶음: 출동 관제 · 청구·견적 · 정산·서류함 · 광고현황 */
+  var ADMIN_MENU = [
+    { name: '출동 관제', items: [
+      ['전국 관제', '전국 관제 열어줘', 'gate:obs'],
+      ['전국 관제 상황실', '관제 상황실 열어줘', 'gate:obs'],
+      ['물류 관제', '물류 관제 열어줘', 'gate:meet']
+    ] },
+    { name: '청구·견적', items: [
+      ['청구서·견적서', '청구 견적 열어줘', 'gate:bill'],
+      ['라이드 청구·정산', '라이드 청구 열어줘', 'gate:bill'],
+      ['세금계산서·홈택스', '세금계산서 열어줘', 'gate:tax'],
+      ['표준요금계산서', '표준요금계산서 만들어줘', 'calc']
+    ] },
+    { name: '정산·서류함', items: [
+      ['회원결재·정산', '회원결재 열어줘', 'adm:settle'],
+      ['내 작업일보', '작업일보 열어줘', 'adm:settle'],
+      ['만능 문서함(서류함)', '문서함 열어줘', 'box'],
+      ['라이드 ERP', '라이드 ERP 열어줘', 'gate:erp']
+    ] },
+    { name: '광고현황', items: [
+      ['광고현황 관리', '광고현황 관리 열어줘', 'adm:ads'],
+      ['광고주·광고목록', '광고 관리 열어줘', 'adm:ads']
+    ] }
+  ];
+  var ADMIN_PASS = '4984';
+  var ADMIN_CAT = 4;
   function allMenuTotal() { var n = 0; ALL_MENU.forEach(function (c) { n += c.items.length; }); return n; }
+  function adminTotal() { var n = 0; ADMIN_MENU.forEach(function (g) { n += g.items.length; }); return n; }
+  function unlockAdmin() {
+    state.adminUnlocked = true;
+    try { localStorage.setItem('rk_admin_key_v1', ADMIN_PASS); } catch (eAu) {}
+    try { console.log('[talk] admin unlocked'); } catch (eAu2) {}
+  }
+  function lockAdmin() { state.adminUnlocked = false; try { console.log('[talk] admin locked'); } catch (eAl) {} }
+  /* 말로: “관리자 열어줘” · “관리자” · “4984”(사천구백팔십사 포함) */
+  function matchAdminCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    var t = s.replace(/\s+/g, '');
+    if (/^(4984|사천구백팔십사|사구팔사)$/.test(t)) return { kind: 'admin', pass: ADMIN_PASS };
+    if (/^(관리자|관리자모드|관리자메뉴|관리자창|관리자탭|관리자전용)(를|을|는|좀|메뉴|창|탭|권한)?(열어|열|보여|보여줘|켜|켜줘|열어줘|열어봐|열어주세요|보여줘라|열려)?$/.test(t)) return { kind: 'admin', pass: null };
+    if (/(관리자).{0,6}(열어|열|보여|켜)/.test(t) && t.length <= 16) return { kind: 'admin', pass: null };
+    if (/(관리자).{0,8}(4984|비밀번호|암호|암호를|비번)/.test(t)) return { kind: 'admin', pass: ADMIN_PASS };
+    return null;
+  }
 
+  function renderAdminLock() {
+    if (allMenuCount) allMenuCount.textContent = '잠김';
+    allMenuList.innerHTML = '<div class="tr-adm-lock" id="admLock">'
+      + '<div class="tr-adm-lock-ico" aria-hidden="true">🔒</div>'
+      + '<b>관리자 전용 메뉴</b>'
+      + '<p>비밀번호 4자리를 넣거나 “4984”라고 말해 주세요.</p>'
+      + '<form class="tr-adm-lock-form" id="admLockForm" autocomplete="off">'
+      + '<input id="admLockInput" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리" aria-label="관리자 비밀번호">'
+      + '<button type="submit">열기</button></form>'
+      + '<p class="tr-adm-lock-err" id="admLockErr" hidden>비밀번호가 맞지 않아요. 다시 넣어 주세요.</p>'
+      + '</div>';
+    bindAdminLock();
+  }
+  function bindAdminLock() {
+    var f = $('#admLockForm'), inp = $('#admLockInput'), err = $('#admLockErr');
+    if (!f || !inp) return;
+    try { inp.focus({ preventScroll: true }); } catch (e0) {}
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = String(inp.value || '').replace(/\D/g, '');
+      if (v === ADMIN_PASS) {
+        unlockAdmin();
+        renderAllMenu();
+        setStatus('관리자 메뉴 잠금 해제 · 4세트 열었어요');
+        return;
+      }
+      if (err) err.hidden = false;
+      inp.value = '';
+      try { inp.focus(); } catch (e1) {}
+    });
+  }
+  function renderAdminMenu() {
+    var h = '<div class="tr-adm-bar"><span>🔓 관리자 모드 · 비밀번호 확인됨</span>'
+      + '<button type="button" class="tr-adm-lockbtn" data-adm-lock="1">잠그기</button></div>';
+    ADMIN_MENU.forEach(function (g, gi) {
+      h += '<div class="tr-adm-group" data-adm-group="' + gi + '">'
+        + '<div class="tr-adm-grouphead"><b>' + esc(g.name) + '</b><span>' + g.items.length + '개</span></div>';
+      g.items.forEach(function (it, ii) {
+        var who = it[2].indexOf('view:') === 0 ? '톡방 화면에서 바로 열려요' : '본 앱 관리자 화면으로 이어져요';
+        h += '<button type="button" class="tr-ms-item tr-ms-item-adm" data-ag="' + gi + '" data-ai="' + ii + '">'
+          + '<span class="tr-ms-tx"><b>' + esc(it[0]) + '</b><i>' + esc(who) + '</i></span>'
+          + '<span class="tr-ms-say">말로: “' + esc(it[1]) + '”</span></button>';
+      });
+      h += '</div>';
+    });
+    allMenuList.innerHTML = h;
+    if (allMenuCount) allMenuCount.textContent = '관리자 ' + adminTotal() + '개';
+    try { allMenuList.scrollTop = 0; } catch (e2) {}
+  }
   function renderAllMenu() {
     if (!allMenuList) return;
-    var cat = ALL_MENU[menuCat] || ALL_MENU[0];
     if (allMenuCats) $$('.tr-ms-cat', allMenuCats).forEach(function (b, i) {
       var on = i === menuCat; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    /* v801r — 🔒 관리자 탭: 잠겨 있으면 비밀번호 입력 잠금 화면만, 확인 뒤에는 4세트 */
+    if (menuCat === ADMIN_CAT) {
+      if (!state.adminUnlocked) { renderAdminLock(); return; }
+      renderAdminMenu(); return;
+    }
+    var cat = ALL_MENU[menuCat] || ALL_MENU[0];
     if (allMenuCount) allMenuCount.textContent = allMenuTotal() + '개';
     var h = '';
     cat.items.forEach(function (it, i) {
@@ -2709,21 +2922,18 @@
         + '<span class="tr-ms-say">말로: “' + esc(it[1]) + '”</span></button>';
     });
     allMenuList.innerHTML = h;
-    try { allMenuList.scrollTop = 0; } catch (e0) {}
+    try { allMenuList.scrollTop = 0; } catch (e3) {}
   }
-  function openAllMenu() {
+  function openAllMenu(which) {
     if (!allMenuSheet) return;
+    if (which === 'admin' || which === ADMIN_CAT) menuCat = ADMIN_CAT;
     allMenuSheet.hidden = false;
     renderAllMenu();
     noteActivity();
-    try { console.log('[talk] all menu open'); } catch (e1) {}
+    try { console.log('[talk] all menu open (cat=' + menuCat + ')'); } catch (e1) {}
   }
   function closeAllMenu() { if (allMenuSheet) allMenuSheet.hidden = true; }
-  function runMenuItem(ci, ii) {
-    var cat = ALL_MENU[ci]; if (!cat) return;
-    var it = cat.items[ii]; if (!it) return;
-    var act = it[2], name = it[0];
-    closeAllMenu();
+  function runAction(act, name) {
     if (act.indexOf('view:') === 0) {
       var v = act.slice(5);
       if (state.rec) stopRec('cancel');
@@ -2732,14 +2942,27 @@
       return;
     }
     if (act.indexOf('gate:') === 0) { openFullApp({ key: act.slice(5) }, name); return; }
+    if (act.indexOf('adm:') === 0) { openFullApp({ adm: act.slice(4) }, name); return; }
     if (act === 'calc') { openFullApp({ fn: 'rkDocCenter', args: ['calc'] }, name); return; }
     if (act === 'box') { openFullApp({ fn: 'rkDocCenter', args: ['box'] }, name); return; }
     if (act === 'docscan') { openFullApp({ fn: 'rkDocScan', args: ['note'] }, name); return; }
     if (act.indexOf('fn:') === 0) { openFullApp({ fn: act.slice(3), args: [] }, name); return; }
     if (act.indexOf('tv:') === 0) { openFullApp({ tv: act.slice(3) }, name); return; }
   }
+  function runMenuItem(ci, ii) {
+    var cat = ALL_MENU[ci]; if (!cat) return;
+    var it = cat.items[ii]; if (!it) return;
+    closeAllMenu();
+    runAction(it[2], it[0]);
+  }
+  function runAdminItem(gi, ii) {
+    var g = ADMIN_MENU[gi]; if (!g) return;
+    var it = g.items[ii]; if (!it) return;
+    closeAllMenu();
+    runAction(it[2], it[0]);
+  }
   function initAllMenu() {
-    if (allMenuBtn) allMenuBtn.addEventListener('click', openAllMenu);
+    if (allMenuBtn) allMenuBtn.addEventListener('click', function () { openAllMenu(); });
     if (allMenuCats) allMenuCats.addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('.tr-ms-cat') : null;
       if (!b) return;
@@ -2747,6 +2970,10 @@
       renderAllMenu();
     });
     if (allMenuList) allMenuList.addEventListener('click', function (e) {
+      var lk = e.target && e.target.closest ? e.target.closest('[data-adm-lock]') : null;
+      if (lk) { lockAdmin(); renderAllMenu(); return; }
+      var ab = e.target && e.target.closest ? e.target.closest('.tr-ms-item[data-ag]') : null;
+      if (ab) { runAdminItem(Number(ab.getAttribute('data-ag')), Number(ab.getAttribute('data-ai'))); return; }
       var b = e.target && e.target.closest ? e.target.closest('.tr-ms-item') : null;
       if (!b) return;
       runMenuItem(Number(b.getAttribute('data-ci')), Number(b.getAttribute('data-ii')));
@@ -3282,6 +3509,29 @@
     if (state.shush && !isMusicPlaying()) exitShush('media-ended');
   }, 200);
 
+  /* ══ 15. v801r — 대문 [말로 바로 물어보기] 직통(?auto=1) ══════════════
+     URL 에 auto=1 이 있으면 첫 진입 시 자동으로 [레키와 대화] 연속 대화(state.continuous = true)를 켜고
+     startRec() 을 시작한다. 마이크 권한이 거부되면 startRec 의 catch 에서 안내 말풍선만 띄우고 안전하게 해제한다. */
+  function autoParamOn() {
+    try { if (new URLSearchParams(location.search).get('auto') === '1') return true; } catch (e0) {}
+    try { return /(?:^|[?&])auto=1(?:&|$)/.test(location.search || ''); } catch (e1) { return false; }
+  }
+  function initAutoTalk() {
+    if (!autoParamOn()) return;
+    try { window.__talkAutoParam = 1; } catch (eAp) {}
+    setTimeout(function () {
+      if (state.continuous) return;
+      state.continuous = true;
+      state.contSilent = 0;
+      clearContTimer();
+      syncContUI();
+      noteActivity();
+      updateRekki(); updateAuto();
+      setStatus(CONT_ON_TXT);
+      try { startRec(); } catch (eSr) {}
+    }, 350);
+  }
+
   function init() {
     syncViewportH();
     root.setAttribute('data-pin', '0');
@@ -3302,6 +3552,7 @@
     /* 콜드 스타트 없이 두 번째 전환은 즉시 — 요금표는 지금 만들어 둔다 */
     setTimeout(buildFee, 300);
     prefetch();
+    initAutoTalk();
   }
 
   /* 검증용(읽기 전용 성격의 디버그 핸들) */
@@ -3331,6 +3582,9 @@
     matchPhoneActionCmd: matchPhoneActionCmd, applyPhoneAction: applyPhoneAction, phoneDigitsOf: phoneDigitsOf,
     startLivePreview: startLivePreview, stopLivePreview: stopLivePreview, showLivePreview: showLivePreview,
     parseNaverQuery: parseNaverQuery, setSearchPanel: setSearchPanel, scrollBottom: scrollBottom,
+    parseAdminCmd: matchAdminCmd, matchAdminCmd: matchAdminCmd, ADMIN_MENU: ADMIN_MENU, ADMIN_PASS: ADMIN_PASS,
+    unlockAdmin: unlockAdmin, lockAdmin: lockAdmin, adminTotal: adminTotal,
+    matchYtListCmd: matchYtListCmd, applyYtListCmd: applyYtListCmd,
     matchYoutubePlayCmd: matchYoutubePlayCmd, isYoutubeInViewCmd: isYoutubeInViewCmd,
     SID: SID
   };

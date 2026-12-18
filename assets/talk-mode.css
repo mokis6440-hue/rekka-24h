@@ -287,6 +287,23 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
   background:rgba(255,255,255,.9);border:1px solid #cbe7fb;
   font-size:11.5px;font-weight:800;color:#0b2d4d;text-decoration:none;
 }
+/* v801r — 공식 규칙 “네이버에서 ○○○ 검색해 줘” 안내 + 추천 검색 칩 3개 + 초록 [네이버 열기] */
+.tr-naver-hint{
+  margin:0;padding:8px 10px;border-radius:11px;background:#ecfdf5;border:1px solid #a7f3d0;
+  font-size:11.5px;font-weight:900;color:#047857;line-height:1.4;letter-spacing:-.2px;word-break:keep-all;
+}
+.tr-naver-chips{display:flex;gap:6px}
+.tr-naver-chips[hidden]{display:none}
+.tr-naver-chip{
+  flex:1 1 0;min-width:0;height:32px;padding:0 8px;border-radius:999px;
+  border:1px solid #bae6fd;background:#fff;color:#0b2d4d;
+  font-size:11px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 2px 6px rgba(26,105,170,.07);
+}
+.tr-naver-chip:active{transform:scale(.97)}
+.tr-naver-acts{display:flex}
+.tr-naver-acts .tr-naver-open{flex:1 1 auto}
+.tr-naver-body .tr-note{padding:0}
 
 /* ── 유튜브 (v801h — 말하면 위 화면에 바로 임베드 재생) ─────────────────── */
 .tr-yt-player-wrap{
@@ -310,6 +327,7 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
   display:flex;flex-direction:column;gap:4px;padding:0 10px 8px;
 }
 .tr-yt-list:empty{display:none}
+.tr-yt-list[hidden]{display:none}   /* v801r — “영상만 보여줘” 목록 숨김 */
 .tr-yt-item{
   flex:0 0 auto;display:flex;align-items:center;gap:7px;text-align:left;
   padding:4px;border-radius:11px;border:1px solid #cbe7fb;background:rgba(255,255,255,.92);
@@ -715,6 +733,43 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
   white-space:nowrap;transition:background .2s,color .2s;
 }
 .tr-ms-cat.on{background:linear-gradient(135deg,#0ea5e9,#2563eb);border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.28)}
+/* v801r — 🔒 관리자 탭(평소 잠김) · 잠금 화면 · 4세트 묶음 */
+.tr-ms-cat-admin{margin-left:auto;border-color:#cbd5e1;color:#334155;background:#f1f5f9}
+.tr-ms-cat-admin.on{background:linear-gradient(135deg,#334155,#0f172a);color:#fff;box-shadow:0 4px 12px rgba(15,23,42,.28)}
+.tr-adm-lock{
+  display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
+  margin:6px 0;padding:22px 14px 20px;border-radius:16px;
+  background:linear-gradient(180deg,#f8fafc,#eef2f7);border:1px solid #cbd5e1;
+}
+.tr-adm-lock-ico{font-size:28px;line-height:1}
+.tr-adm-lock b{font-size:13.5px;font-weight:900;color:#0f172a;letter-spacing:-.3px}
+.tr-adm-lock p{margin:0;font-size:10.5px;font-weight:700;color:#475569;line-height:1.45;word-break:keep-all}
+.tr-adm-lock-form{display:flex;gap:6px;width:100%;max-width:230px;margin-top:2px}
+.tr-adm-lock-form input{
+  flex:1 1 auto;min-width:0;height:36px;border-radius:11px;border:1.5px solid #cbd5e1;
+  background:#fff;padding:0 10px;font-size:14px;font-weight:900;letter-spacing:4px;text-align:center;color:#0f172a;outline:none;font-family:inherit;
+}
+.tr-adm-lock-form input:focus{border-color:#475569;box-shadow:0 0 0 3px rgba(71,85,105,.16)}
+.tr-adm-lock-form button{
+  flex:0 0 auto;height:36px;padding:0 14px;border-radius:11px;border:0;
+  background:linear-gradient(135deg,#334155,#0f172a);color:#fff;font-size:12px;font-weight:900;
+}
+.tr-adm-lock-err{color:#dc2626 !important;font-weight:800 !important}
+.tr-adm-lock-err[hidden]{display:none}
+.tr-adm-bar{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 10px;border-radius:11px;
+  background:#ecfdf5;border:1px solid #a7f3d0;font-size:10.5px;font-weight:900;color:#047857;
+}
+.tr-adm-bar span{flex:1 1 auto;min-width:0}
+.tr-adm-lockbtn{
+  flex:0 0 auto;height:24px;padding:0 9px;border-radius:999px;border:1px solid #a7f3d0;
+  background:#fff;color:#047857;font-size:10px;font-weight:900;
+}
+.tr-adm-group{flex:0 0 auto;display:flex;flex-direction:column;gap:5px}
+.tr-adm-grouphead{display:flex;align-items:center;gap:6px;padding:6px 2px 1px}
+.tr-adm-grouphead b{font-size:11.5px;font-weight:900;color:#0f172a;letter-spacing:-.25px}
+.tr-adm-grouphead span{font-size:9.5px;font-weight:900;color:#475569;background:#e2e8f0;border-radius:999px;padding:1px 7px}
+.tr-ms-item-adm{border-color:#cbd5e1;background:#fff}
 .tr-ms-list{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px 16px;display:flex;flex-direction:column;gap:5px}
 .tr-ms-item{
   flex:0 0 auto;display:flex;align-items:center;gap:8px;text-align:left;padding:8px 10px;border-radius:13px;
