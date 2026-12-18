@@ -646,7 +646,7 @@
       }
       var err = (j && j.error) || 'network';
       if (err === 'too_fast') toast('조금 천천히 보내 주세요.');
-      else if (err === 'admin_only') toast('공지 채널은 4984 관리자만 씁니다.');
+      else if (err === 'admin_only') toast('공지 채널은 관리자만 씁니다.');
       else if (err === 'att_too_big') toast('첨부가 너무 커요 — 사진은 조금 작게, 음성은 20초 안으로 보내 주세요.');
       else if (err === 'expired') { toast('이 비밀방은 자동 폭파되었습니다.'); $('rkmg-msgs').innerHTML = '<div class="rkmg-empty">자동 폭파된 방입니다.</div>'; }
       else if (err === 'store_error') toast('서버가 잠시 꽉 찼어요 — 잠시 뒤 다시 보내 주세요.');
@@ -965,7 +965,7 @@
       + '</div><div class="rkmg-macts"><button type="button" data-m="cancel">닫기</button></div>');
   }
   function modalNotice() {
-    if (!isAdmin()) { toast('공지 채널은 4984 관리자만 씁니다.'); return; }
+    if (!isAdmin()) { toast('공지 채널은 관리자만 씁니다.'); return; }
     var c = S.ch ? S.ch.id : 'n-all';
     modal('<h3>' + ico('i-mega', 15) + ' 공지 쓰기</h3>'
       + '<label class="rkmg-fld">제목<input id="rkmg-m-nt" type="text" maxlength="50" placeholder="예) 설 연휴 출동 안내" autocomplete="off"></label>'

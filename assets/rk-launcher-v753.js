@@ -1129,7 +1129,7 @@
     var onh = !!onHomeOf(a.id);
     return '<div class="rkla-dcell' + (a.lock ? ' locked' : '') + '" data-app="' + a.id + '">'
       + (a.lock ? '<span class="rkla-dc-lock" aria-hidden="true">' + sLock() + '</span>' : '')
-      + '<button type="button" class="rkla-dc-main" data-drrun="' + a.id + '" aria-label="' + esc(a.name + (a.lock ? ' — 4984 잠금, 인증 후 열림' : ' 실행')) + '">'
+      + '<button type="button" class="rkla-dc-main" data-drrun="' + a.id + '" aria-label="' + esc(a.name + (a.lock ? ' — 관리자 전용, 인증 후 열림' : ' 실행')) + '">'
         + iconHtml(a) + '<span class="rkla-dc-lb">' + esc(a.label) + '</span></button>'
       + '<button type="button" class="rkla-dc-add' + (onh ? ' on' : '') + '" data-add="' + a.id + '" aria-label="' + esc(onh ? a.label + ' 바탕에서 빼기' : a.label + ' 바탕에 꺼내기') + '" title="' + (onh ? '바탕에서 빼기' : '바탕에 꺼내기') + '">' + (onh ? sCheck() : sPlus()) + '</button>'
       + (onh ? '<span class="rkla-dc-tag onh">바탕에 있음</span>' : '<span class="rkla-dc-tag">서랍</span>')

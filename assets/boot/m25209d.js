@@ -2036,15 +2036,15 @@ function phField(label, cls, ph, multi) {
   return wrap;
 }
 var PFQ_GROUPS = [
-  {key: 'ton', label: ['톤수'], options: ['1톤', '2.5톤', '3.5톤', '5톤', '8.5톤', '11톤', '14톤', '15톤', '25톤', '추레라']},
+  {key: 'ton', label: ['톤수'], options: ['1톤', '2.5톤', '3.5톤', '5톤', '8.5톤', '11톤', '11.5톤', '12톤', '14톤', '15톤', '25톤', '추레라']},
   {key: 'carDom', label: ['국산', '승용·RV'], options: ['승용차', 'RV', 'SUV', '승합차', '경차', '현대', '기아', '제네시스', 'KGM', '르노', '쉐보레', '스타리아', '카니발', '봉고', '포터', '리베로']},
   {key: 'carImp', label: ['수입', '승용'], options: ['벤츠', 'BMW', '아우디', '폭스바겐', '볼보', '렉서스', '테슬라', '포르쉐', '지프', '포드', '링컨', '랜드로버', '미니', '도요타', '혼다', '캐딜락', 'BYD']},
   {key: 'truckDom', label: ['국산', '화물·버스'], options: ['마이티', '메가트럭', '파비스', '엑시언트', '트라고', '프리마', '더쎈', '구쎈', '맥쎈', '노부스', '카운티', '대형버스', '덤프트럭', '카고트럭']},
   {key: 'truckImp', label: ['수입', '화물'], options: ['볼보트럭', '스카니아', '만트럭', '벤츠트럭', '이베코', '헤드', '트레일러']},
-  {key: 'special', label: ['특장', '중장비'], options: ['특장차', '윙바디', '탑차', '냉동탑차', '집게차', '스카이', '사다리차', '카고크레인', '크레인', '탱크로리', '레미콘', '지게차', '굴착기', '중장비']},
+  {key: 'special', label: ['특장', '중장비'], options: ['특장차', '윙바디', '탑차', '냉동탑차', '집게차', '스카이', '사다리차', '카고크레인', '크레인', '탱크로리', '레미콘', '펌프카', '덤프트럭', '살수차', '리프트', '지게차', '굴착기', '중장비']},
   {key: 'load', label: ['적재여부'], options: ['적재 있음', '적재 없음', '만짐']},
   /* v583 — 이륜차(오토바이) 세분화: 밧데리충전(소형차량) · 밧데리충전(이륜차) · 이륜차(오토바이) 견인·탁송 */
-  {key: 'type', label: ['출동 유형'], options: ['긴급견인', '긴급구난', '출장정비', '출장빵구', '긴출', '잠금해제', '비상급유', '밧데리충전(소형차량)', '밧데리충전(이륜차)', '이륜차(오토바이) 견인·탁송', '배터리충전', '배터리교체', '타이어펑크', '타이어교체']}
+  {key: 'type', label: ['출동 유형'], options: ['긴급견인', '긴급구난', '출장정비', '출장빵구', '긴출(소형)', '긴출(대형)', '잠금해제', '비상급유', '밧데리충전(소형차량)', '밧데리충전(이륜차)', '이륜차(오토바이) 견인·탁송', '배터리충전', '배터리교체', '타이어펑크', '타이어교체']}
 ];
 var PFQ_VEH_KEYS = ['ton', 'carDom', 'carImp', 'truckDom', 'truckImp', 'special'];
 var PFQ_BY = {};
@@ -2134,6 +2134,30 @@ function pfqRender(bar) {
   var inp = pfqCar(bar);
   var st = pfqParse(inp ? inp.value : '');
   var strips = bar.querySelectorAll('.pfq-strip');
+  /* v794 — 차종 분류(국산승용·RV / 수입승용 / 국산화물·버스 / 수입화물 / 특장·중장비)를 눌러도
+     아래 차종 칩 68개가 안 열리던 죽은 버튼 수정: 고른 분류의 차종 줄만 보이게 한다. */
+  var subWrap = bar.querySelector ? bar.querySelector('.pfq-substrips') : null;
+  if (subWrap) {
+    var catBtns = bar.querySelectorAll('.pfq-cat');
+    var pickCat = bar._cat || '';
+    if (!pickCat) {
+      var orderC = ['carDom', 'carImp', 'truckDom', 'truckImp', 'special'];
+      for (var ci0 = 0; ci0 < orderC.length; ci0++) if (st[orderC[ci0]]) { pickCat = orderC[ci0]; break; }
+      if (!pickCat) pickCat = 'carDom';
+      bar._cat = pickCat;
+    }
+    for (var cj0 = 0; cj0 < catBtns.length; cj0++) {
+      var onc = catBtns[cj0].getAttribute('data-cat') === pickCat;
+      catBtns[cj0].classList.toggle('on', onc);
+      catBtns[cj0].setAttribute('aria-pressed', onc ? 'true' : 'false');
+    }
+    for (var sk0 = 0; sk0 < subWrap.children.length; sk0++) {
+      var subEl = subWrap.children[sk0];
+      if (!subEl || !subEl.classList || !subEl.classList.contains('pfq-strip')) continue;
+      var sg0 = subEl.getAttribute('data-g');
+      subEl.classList.toggle('on', sg0 === pickCat);
+    }
+  }
   var hintQ = [];   /* v62 — 칩 상태를 다 바꾼 뒤 › 힌트를 한 번에 계산한다(줄마다 레이아웃을 읽던 것 → 1회) */
   for (var i = 0; i < strips.length; i++) {
     var strip = strips[i];

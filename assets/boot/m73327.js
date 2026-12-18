@@ -330,8 +330,8 @@ function rkCctvHere() {
   if (rkCctv.point && rkCctv.point.lat != null) return rkCctv.point;
   var box = document.getElementById('loc-sheet');
   var t = (box && !box.hidden && window.locTmp) ? window.locTmp : null;
-  var la = t && t.lat ? Number(t.lat) : (rkn ? rkn.lat : null);
-  var ln = t && t.lng ? Number(t.lng) : (rkn ? rkn.lng : null);
+  var la = t && t.lat ? Number(t.lat) : (rkn && rkn.lat != null ? Number(rkn.lat) : null);
+  var ln = t && t.lng ? Number(t.lng) : (rkn && rkn.lng != null ? Number(rkn.lng) : null);
   var addr = t ? String(t.place || t.addr || '') : String((rkn && rkn.addr) || '');
   return { lat: (la != null && isFinite(la)) ? la : null, lng: (ln != null && isFinite(ln)) ? ln : null, label: addr };
 }
@@ -346,7 +346,9 @@ function rkCctvPaint() {
     rkCctvSetAddr(h.label || '위치를 아직 확인하지 못했습니다 — 현위치 새로고침을 먼저 눌러 주세요', '위도 —, 경도 —');
     return;
   }
-  rkCctvSetAddr(h.label || '현위치 기준', '위도 ' + h.lat.toFixed(5) + ' · 경도 ' + h.lng.toFixed(5));
+  var _la0 = Number(h.lat), _ln0 = Number(h.lng);
+  if (!isFinite(_la0) || !isFinite(_ln0)) { rkCctvSetAddr(h.label || '현위치 기준', '위도 —, 경도 —'); return; }
+  rkCctvSetAddr(h.label || '현위치 기준', '위도 ' + _la0.toFixed(5) + ' · 경도 ' + _ln0.toFixed(5));
 }
 function rkCctvState(txt) {
   var b = document.getElementById('cctv-state'), t = document.getElementById('cctv-state-tx');
@@ -414,6 +416,12 @@ try {
   }, 700);
 } catch (eNv3) {}
 function rkCctvOpen(opts) {
+  opts = opts || {};
+  var sh = document.getElementById('cctv-sheet');
+  if (!sh) return false;
+  try { return rkCctvOpen0(opts); } catch (eTop794) { try { sh.hidden = false; } catch (e1) {} return true; }
+}
+function rkCctvOpen0(opts) {
   opts = opts || {};
   var sh = document.getElementById('cctv-sheet');
   if (!sh) return false;

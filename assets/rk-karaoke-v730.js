@@ -118,7 +118,7 @@
     own: [], ownIx: -1,
     sfx: null,
     sr: null, srOn: false, chipQ: '',
-    mrVol: MR_VOL_DEFAULT, micVol: MIC_VOL_DEFAULT, monOn: false,
+    mrVol: MR_VOL_DEFAULT, micVol: MIC_VOL_DEFAULT, monOn: true,
     lvlSeg: -1, lvlTx: '', micReq: 0, micGain: null, comp: null, post: null
   };
   try {
@@ -133,7 +133,7 @@
     var micv0 = parseInt(localStorage.getItem(MIC_VOL_KEY) || '', 10);
     if (isFinite(micv0) && micv0 >= 20 && micv0 <= 200) K.micVol = micv0;
   } catch (eRmv) {}
-  try { K.monOn = localStorage.getItem(MON_KEY) === '1'; } catch (eRmon) {}
+  try { var _mv = localStorage.getItem(MON_KEY); K.monOn = (_mv === null || _mv === '') ? true : (_mv === '1'); } catch (eRmon) {}
 
   function $(id) { return document.getElementById(id); }
   function esc(v) {
@@ -856,7 +856,7 @@
       if (dead()) { if (tok === K.micReq) K.micBusy = false; return; }
       var p = null;
       try {
-        p = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+        p = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
       } catch (e2) { micFail('마이크를 열지 못했어요 — 반주와 가사는 그대로 즐길 수 있어요.'); return; }
       if (!p || !p.then) { micFail('마이크를 열지 못했어요 — 반주와 가사는 그대로 즐길 수 있어요.'); return; }
       p.then(function (stream) {
@@ -1032,7 +1032,7 @@
       out.gain.value = 1;
       out.connect(ctx.destination);
       var mon = ctx.createGain();
-      mon.gain.value = K.monOn ? 0.9 : 0;
+      mon.gain.value = K.monOn ? 0.72 : 0;
       mon.connect(ctx.destination);
       K.actx = ctx; K.bus = bus; K.out = out; K.mon = mon;
       if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e1) {} }

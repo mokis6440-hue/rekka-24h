@@ -65,7 +65,7 @@
     box.setAttribute('aria-hidden', 'true');
     box.innerHTML = '<video id="rkt-mv-v" playsinline muted loop preload="metadata"></video>'
       + '<span class="rkt-mv-fade" aria-hidden="true"></span>'
-      + '<span class="rkt-mv-tag">레이저 조준 · 미리보기</span>'
+      + '<span class="rkt-mv-tag" id="rkt-mv-tag">레이저 조준 · 미리보기</span>'
       + '<span class="rkt-mv-hd"><b id="rkt-mv-t"></b><em id="rkt-mv-s"></em></span>';
     sc.appendChild(box);
     return box;
@@ -102,6 +102,10 @@
     var tb = $('rkt-mv-t'), sb = $('rkt-mv-s'), v = $('rkt-mv-v');
     if (tb) tb.textContent = title || '메뉴 미리보기';
     if (sb) { sb.textContent = desc || ''; sb.hidden = !desc; }
+    /* v794 — 안내영상 안의 배경 설명 글씨와 «AI 카메라 / 찍으면 바로 분석» 이 겹치지 않게
+       아래 큰 제목은 감추고(뒤 CSS) 오른쪽 위 조준 배지에 메뉴 이름만 작게 붙인다 */
+    var tg = $('rkt-mv-tag');
+    if (tg) tg.textContent = '레이저 조준 · ' + (title || '미리보기');
     if (v && d.src && S.src !== d.src) {
       S.src = d.src;
       try {

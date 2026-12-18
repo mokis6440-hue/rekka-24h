@@ -158,19 +158,24 @@ function rkLoudBoost(el) {
     /* v578 — 안드로이드 크롬에서 실시간 목소리가 수화기 쪽에서 새어 나오는 것처럼 작게 들리던 문제:
        100% 이득을 2.0 → 2.8배로 올리고, 말소리가 또렷하게 들리도록 2.8kHz 를 살짝 살린 뒤(존재감)
        컴프레서로 클리핑만 막는다. 순서: src → 프레즌스 → 이득 → 컴프레서 → 스피커 */
-    var pres = null;
+    var pres = null, hp = null, mud = null;
     try {
+      /* v794 — 폰 스피커폰 출력 튜닝: 저음 웅웅거림(90Hz 이하)과 중저역 먹먹함(420Hz)을 걷어내고
+         말소리 존재감(3kHz)을 살려 작은 스피커에서도 또렷하게 들리게 한다 */
+      hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 90; hp.Q.value = 0.7;
+      mud = ac.createBiquadFilter(); mud.type = 'peaking'; mud.frequency.value = 420; mud.Q.value = 0.9; mud.gain.value = -2.2;
       pres = ac.createBiquadFilter();
       pres.type = 'highshelf';
-      pres.frequency.value = 2800;
-      pres.gain.value = 2.5;
+      pres.frequency.value = 3000;
+      pres.gain.value = 3.4;
     } catch (ePre) { pres = null; }
     var gain = ac.createGain();
-    gain.gain.value = rkVolGain(rkGetVoiceVol()); /* 100% = 약 +9dB, 0% = 무음 */
+    gain.gain.value = rkVolGain(rkGetVoiceVol()); /* 100% = 약 +10dB, 0% = 무음 */
     var comp = ac.createDynamicsCompressor();
-    comp.threshold.value = -2; comp.knee.value = 2; comp.ratio.value = 10;
-    comp.attack.value = 0.003; comp.release.value = 0.25;
-    if (pres) { src.connect(pres); pres.connect(gain); } else { src.connect(gain); }
+    comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 3.2;
+    comp.attack.value = 0.004; comp.release.value = 0.2;
+    if (hp && mud && pres) { src.connect(hp); hp.connect(mud); mud.connect(pres); pres.connect(gain); }
+    else if (pres) { src.connect(pres); pres.connect(gain); } else { src.connect(gain); }
     gain.connect(comp); comp.connect(ac.destination);
     el._rkBoost = gain;
     /* v557 — 같은 소리를 이퀄라이저가 함께 읽도록 분석 노드를 붙여 둔다
@@ -189,7 +194,7 @@ function rkVolGain(v) {
   v = Number(v);
   if (!isFinite(v) || v <= 0) return 0;
   if (v > 1) v = 1;
-  return Math.pow(v, 1.6) * 2.8;
+  return Math.pow(v, 1.6) * 3.15;   /* v794 — 스피커폰 출력 이득 2.8 → 3.15배 */
 }
 function rkVolApplyNow() {
   try {

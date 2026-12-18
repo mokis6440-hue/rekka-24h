@@ -167,8 +167,41 @@
         + '할증 상한 60%(긴출은 상한 예외) · 공급가 10% 공제 후 만 원 반올림 · 회원 정산 단가 포함'
     };
   }
+  /* v794 — 협력·계약사 6곳 + 아시아나에어포트(주) 정식 표기 (관리자 계약단가·서류 장바구니 선택지 전용, 고객 화면 미노출) */
+  var PARTNER_DEFS794 = [
+    { id: 'golddragon', name: '금룡종합물류', memo: '협력·계약사 — 업체별 계약단가 입력 전(관리자 전용)' },
+    { id: 'bng', name: 'B&G로지스', memo: '협력·계약사 — 업체별 계약단가 입력 전(관리자 전용)' },
+    { id: 'hj', name: 'HJ로지스', memo: '협력·계약사 — 업체별 계약단가 입력 전(관리자 전용)' },
+    { id: 'dnb', name: 'D&B물류', memo: '협력·계약사 — 업체별 계약단가 입력 전(관리자 전용)' },
+    { id: 'seorim', name: '서림지에프', memo: '협력·계약사 — 업체별 계약단가 입력 전(관리자 전용)' },
+    {
+      id: 'asiana', name: '아시아나에어포트(주)', asiana: true,
+      sec: { '1': { base: 500000, km: 0 }, '2': { base: 500000, km: 0 }, '3': { base: 500000, km: 0 }, '4': { base: 500000, km: 0 }, '5': { base: 500000, km: 0 } },
+      memo: '인천공항 ↔ 김포공항 특수 화물차량 대형 견인 계약 — 기본요금 500,000원(VAT 별도) + 적재중량·야간/공휴일 할증 (관리자 내부 전용)'
+    }
+  ];
+  function partnerCompanies() {
+    var out = [];
+    for (var i = 0; i < PARTNER_DEFS794.length; i++) {
+      var p = PARTNER_DEFS794[i];
+      var c = deep(rideCompany());
+      c.id = p.id; c.name = p.name; c.kind = 'contract'; c.preset = true; c.baseFee = 0;
+      c.sec = { '1': { base: 0, km: 0 }, '2': { base: 0, km: 0 }, '3': { base: 0, km: 0 }, '4': { base: 0, km: 0 }, '5': { base: 0, km: 0 } };
+      c.supplyOff = 0; c.roundWon = 100; c.surMax = 60; c.callMax = false;
+      c.memo = p.memo;
+      if (p.asiana) {
+        c.sec = deep(p.sec); c.baseFee = 500000; c.vat = 10; c.surMax = 100; c.asiana = true;
+        c.callBase = 0; c.tireBase = 0; c.emptyKm = 0; c.loadTon = 0;
+        c.items = { undercar: 0, assist: 0, crane: 0, winch: 0, towingbar: 0, rearAssist: 0, debris: 0, rearRiskPct: 0, over12Pct: 30 };
+        if (c.member) { c.member = { sec: { '1': { base: 0, km: 0 }, '2': { base: 0, km: 0 }, '3': { base: 0, km: 0 }, '4': { base: 0, km: 0 }, '5': { base: 0, km: 0 } }, loadTon: 0, emptyKm: 0, freeKm: 0, unloadPerHour: 0, crane: 0, callBase: 0, tireBase: 0, surTow: 0, surCall: 0, rate: 0 }; }
+      }
+      out.push(c);
+    }
+    return out;
+  }
   function defDoc() {
-    return { v: 788, schema: 'rk-sync/v1', active: 'ride', companies: [stdCompany(), rideCompany()], docs: [], updated: nowIso() };
+    var defs = partnerCompanies();
+    return { v: 794, schema: 'rk-sync/v1', active: 'ride', companies: [stdCompany(), rideCompany()].concat(defs), docs: [], updated: nowIso() };
   }
   var DOC = null;
   function loadDoc() {
@@ -183,6 +216,18 @@
       for (var i = 0; i < d.companies.length; i++) has[d.companies[i].id] = 1;
       if (!has.std) d.companies.unshift(stdCompany());
       if (!has.ride) d.companies.push(rideCompany());
+      /* v794 — 정식 표기: 라이드(쿠팡) → 라이드, 협력·계약사 6곳 + 아시아나에어포트(주) 기본 선택지 */
+      for (var ri = 0; ri < d.companies.length; ri++) {
+        var rc = d.companies[ri];
+        if (rc && rc.id === 'ride' && /^라이드/.test(String(rc.name || ''))) rc.name = '라이드';
+      }
+      var presets794 = partnerCompanies();
+      for (var pi = 0; pi < presets794.length; pi++) {
+        var pc = presets794[pi];
+        var found794 = false;
+        for (var pj = 0; pj < d.companies.length; pj++) if (d.companies[pj] && d.companies[pj].id === pc.id) { found794 = true; break; }
+        if (!found794) d.companies.push(pc);
+      }
       if (!d.active) d.active = 'ride';
       /* v788 — 예전 저장본에는 캠프 하차 단가가 없다: 표(시간당 50,000원) 값으로 한 번 채운다 */
       for (var mi = 0; mi < d.companies.length; mi++) {
@@ -643,7 +688,7 @@
       + '</div>'
       + '<div class="rk78-row2">'
       + '<button type="button" class="rk78-btn" onclick="rkRateErpCopy()">협의 금액·사유 복사</button>'
-      + '<button type="button" class="rk78-btn ghost" onclick="rkRateFillFromLast()">4984 작성 화면에 채우기</button>'
+      + '<button type="button" class="rk78-btn ghost" onclick="rkRateFillFromLast()">관리자 작성 화면에 채우기</button>'
       + '</div>'
       + '<div class="rk78-note">이 앱은 ERP로 아무것도 보내지 않습니다. 링크를 열어 사장님이 직접 확인·제출합니다.</div>'
       + '</div>';
@@ -958,7 +1003,7 @@
       var me = roleNow();
       var st0 = loadStaff(), found = null, i0;
       for (i0 = 0; i0 < st0.length; i0++) if (st0[i0] && String(st0[i0].code).toUpperCase() === want) { found = st0[i0]; break; }
-      if (/(등록|발급|임명|추가)/.test(t) && me.role !== 'owner') return '협력사 코드 발급은 총괄 관리자(4984)만 할 수 있습니다.';
+      if (/(등록|발급|임명|추가)/.test(t) && me.role !== 'owner') return '협력사 코드 발급은 총괄 관리자만 할 수 있습니다.';
       if (/(등록|발급|임명|추가)/.test(t) && me.role === 'owner') {
         var nm = t.replace(/RK\s*-\s*[A-Za-z0-9]{4}/i, '').replace(/등록|발급|임명|추가|해줘|해|협력사|관리자|코드|계약/g, ' ').replace(/\s+/g, ' ').trim();
         var rec = staffAdd(want, nm || '협력사', nm || '', ['rate', 'doc']);
@@ -1072,7 +1117,7 @@
     LAST = { plan: pl, p: p };
     if (p.member && pl.mode !== 'standard') {
       var filled = fillEntry(p);
-      try { if (filled.ok) toast('4984 [라이드청구] 작성 화면에 채워 두었습니다.'); } catch (e2) {}
+      try { if (filled.ok) toast('관리자 [라이드청구] 작성 화면에 채워 두었습니다.'); } catch (e2) {}
     }
     return fmtPlan(pl, p);
   }
@@ -1180,7 +1225,7 @@
   function panelHtml() {
     var d = loadDoc(), co = activeCompany(), h = '', i, s;
     h += '<div class="rk78-wrap" id="rk78-panel">';
-    h += '<div class="rk78-h"><b>🏷 업체별 계약 단가표</b><span>업체를 골라 단가를 넣으면 레키·4984 청구가 그 단가로 계산합니다</span></div>';
+    h += '<div class="rk78-h"><b>🏷 업체별 계약 단가표</b><span>업체를 골라 단가를 넣으면 레키·관리자 청구가 그 단가로 계산합니다</span></div>';
     h += '<div class="rk78-co">';
     for (i = 0; i < d.companies.length; i++) {
       var c = d.companies[i];
@@ -1375,7 +1420,7 @@
   window.rkRateFillFromLast = function () {
     if (!LAST || !LAST.p) { toast('먼저 견적을 계산해 주세요.'); return false; }
     var r = fillEntry(LAST.p);
-    toast(r.ok ? '4984 [라이드청구] 작성 화면에 채웠습니다.' : '작성 내용을 저장해 두었습니다.');
+    toast(r.ok ? '관리자 [라이드청구] 작성 화면에 채웠습니다.' : '작성 내용을 저장해 두었습니다.');
     try { if (typeof window.tvAdminOpen === 'function') window.tvAdminOpen('inv'); } catch (e) {}
     return false;
   };
@@ -1785,7 +1830,7 @@
     if (cap === 'rate') return '계약단가는 4984 관리자(또는 총괄이 임명한 협력사)만 다룰 수 있습니다. 일반 고객에게는 국토교통부 표준요금으로 안내합니다.';
     if (cap === 'erp') return '라이드 ERP 등록은 4984 관리자 인증 후에 안내해 드립니다.';
     if (cap === 'channel') return '홈페이지·블로그·채널 관리는 총괄 관리자만 다룹니다.';
-    return '이 기능은 4984 관리자 인증이 필요합니다.';
+    return '이 기능은 관리자 인증이 필요합니다.';
   }
   function staffAdd(code, name, company, perms) {
     /* 사장님 확정(2026-12-18 "ㅇㅇ") — 총괄 관리자가 발급하는 전용 계약 코드 RK-XXXX 만 인정한다 */

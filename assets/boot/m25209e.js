@@ -623,15 +623,15 @@ function shareCalcPng() {
   calcShowPreview('share');
   if (window.__rkStat) { try { window.__rkStat('calc_share', '요금'); } catch (e) {} }
 }
-var CALC_TON_SEC = {'1톤': 1, '2.5톤': 2, '3.5톤': 2, '5톤': 3, '8.5톤': 3, '11톤': 4, '14톤': 4, '15톤': 5, '25톤': 5, '추레라': 5};
+var CALC_TON_SEC = {'1톤': 1, '2.5톤': 2, '3.5톤': 2, '5톤': 3, '8.5톤': 4, '11톤': 4, '11.5톤': 4, '12톤': 5, '14톤': 5, '15톤': 5, '25톤': 5, '추레라': 5};
 var CALC_MODEL_SEC = {
   '포터': 1, '봉고': 1, '리베로': 1, '스타리아': 1, '카니발': 1,
   '마이티': 2, '더쎈': 2, '카운티': 2,
   '메가트럭': 3, '파비스': 3, '구쎈': 3, '노부스': 3,
-  '엑시언트': 4, '트라고': 4, '프리마': 4, '맥쎈': 4, '대형버스': 4,
-  '볼보트럭': 4, '스카니아': 4, '만트럭': 4, '벤츠트럭': 4, '이베코': 4
+  '엑시언트': 5, '트라고': 5, '프리마': 5, '맥쎈': 5, '대형버스': 5,
+  '볼보트럭': 5, '스카니아': 5, '만트럭': 5, '벤츠트럭': 5, '이베코': 5
 };
-var CALC_HEAVY_CHIPS = ['특장차', '집게차', '스카이', '사다리차', '카고크레인', '크레인', '탱크로리', '레미콘'];
+var CALC_HEAVY_CHIPS = ['특장차', '집게차', '스카이', '사다리차', '카고크레인', '크레인', '탱크로리', '레미콘', '윙바디', '펌프카', '덤프트럭', '살수차', '리프트'];
 var CALC_LOAD_SEL = {'적재 있음': '1', '적재 없음': '0', '만짐': '2'};
 var calcQuickLock = {sec: false, load: false, special: false};
 var calcQuickSaid = '';
@@ -642,9 +642,20 @@ function calcQuickSync(force) {
   var held = [];
   /* v43 — 톤수 > 화물차 이름(공차중량 구간) > 승용·RV 차종(1구간) 순서로 구간을 정한다 */
   var secName = st.truckDom || st.truckImp || '';
-  var sec = st.ton ? (CALC_TON_SEC[st.ton] || 0)
+  var sec0 = st.ton ? (CALC_TON_SEC[st.ton] || 0)
     : (CALC_MODEL_SEC[secName] || CALC_MODEL_SEC[st.carDom] || CALC_MODEL_SEC[st.carImp]
        || ((st.carDom || st.carImp) ? 1 : 0));
+  /* v794 — 국토부 구간 그대로(8.5톤→4 · 14톤→5) + 총중량(기본차량 + 특장 + 적재물) 자동 상향
+     예) 5톤 공차=3구간 → 적재 있음=4구간 → 적재 30% 이상·특장 포함 12톤 이상=5구간 */
+  var sec = sec0;
+  if (sec0) {
+    var ld0 = CALC_LOAD_SEL[st.load] || '0';
+    var isHeavy = !!(st.special && CALC_HEAVY_CHIPS.indexOf(st.special) >= 0);
+    var up = (isHeavy ? 1 : 0) + (ld0 === '1' ? 1 : (ld0 === '2' ? 2 : 0));
+    var ldEl0 = calcGet('c-load');
+    if (ldEl0 && ldEl0.value === '2') up = Math.max(up, 2 + (isHeavy ? 1 : 0));
+    if (up > 0) sec = Math.min(5, sec0 + up);
+  }
   var secEl = calcGet('c-sec');
   if (secEl && sec) {
     if (force || !calcQuickLock.sec) secEl.value = String(sec);

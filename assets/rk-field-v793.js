@@ -227,6 +227,7 @@
     { id: 'plateR', sec: 'car', n: '②', t: '번호판 · 뒤', s: '앞 파손 시 이걸로', kind: 'plate' },
     { id: 'axle', sec: 'car', n: '③', t: '액슬샤프트 탈착', s: '하체 작업 근접', kind: 'under' },
     { id: 'under', sec: 'car', n: '④', t: '기타 하체·구난', s: '핸들교정·챔버·에어라인', kind: 'under' },
+    { id: 'cargo', sec: 'car', n: '⑤', t: '③ 적재물 · 윙 열림', s: '적재 여부 · 윙 열림 · 적재 톤수', kind: 'cargo' },
     { id: 'crane', sec: 'rescue', n: '①', t: '크레인', s: '1대 · 다수 · 전도 구난', kind: 'crane' },
     { id: 'winch', sec: 'rescue', n: '②', t: '윈치', s: '당김·끌기 작업', kind: 'winch' }
   ];
@@ -238,7 +239,9 @@
     plate: '', plateRaw: '', plateWarn: '',
     carType: '', tier: 0, cranes: 0, undercar: false, underDetail: '', air: false,
     handle: false, towDir: '', winch: false, crane: false, load: '', special: false,
-    rescue: [], work: '', damaged: [], sum: '', extra: 0
+    wingOpen: false, cargoLoaded: false, loadTon: 0, campUnload: false,
+    rescue: [], work: '', damaged: [], sum: '', extra: 0,
+    pass: {}, extraItems: []
   };
   function resetAll() {
     S.files = {}; S.thumb = {}; S.res = {};
@@ -246,13 +249,16 @@
     S.plate = ''; S.plateRaw = ''; S.plateWarn = '';
     S.carType = ''; S.tier = 0; S.cranes = 0; S.undercar = false; S.underDetail = ''; S.air = false;
     S.handle = false; S.towDir = ''; S.winch = false; S.crane = false; S.load = ''; S.special = false;
+    S.wingOpen = false; S.cargoLoaded = false; S.loadTon = 0; S.campUnload = false;
     S.rescue = []; S.work = ''; S.damaged = []; S.sum = ''; S.extra = 0;
+    S.pass = {}; S.extraItems = [];
   }
 
   function sheetHtml() {
     var h = '<div class="rdf-hd"><b>현장 출동 세트 <i>계기판 4컷 · 차량·하체 4컷 · 구난</i></b>'
       + '<button type="button" class="rdf-x" data-rdf="close">닫기</button></div>'
-      + '<div class="rdf-body">';
+      + '<div class="rdf-body">'
+      + '<div id="rdf-cart794"></div>';
 
     h += '<div class="rdf-sec"><h4>계기판 4컷 <em>필수 · 거리 자동 계산</em></h4><div class="rdf-grid" data-sec="odo">';
     SLOTS.filter(function (x) { return x.sec === 'odo'; }).forEach(function (x) { h += slotHtml(x); });
@@ -267,7 +273,13 @@
     h += '</div><div class="rdf-row">'
       + '<button type="button" class="rdf-btn" data-rdf="extra">+ 추가 장면 보태기</button>'
       + '<button type="button" class="rdf-btn" data-rdf="reset">처음부터</button></div>'
-      + '<p class="rdf-note" id="rdf-extra-tx">추가 장면은 1~2장씩 끊어서 넣어도 됩니다 — 이미 맞힌 항목은 그대로 두고 모자란 번호판·적재물·하체/크레인/윈치만 보충합니다.</p></div>';
+      + '<p class="rdf-note" id="rdf-extra-tx">추가 장면은 1~2장씩 끊어서 넣어도 됩니다 — 이미 맞힌 항목은 그대로 두고 모자란 번호판·적재물·하체/크레인/윈치만 보충합니다.</p>'
+      + '<div class="rdf-row"><button type="button" class="rdf-btn" data-rdf="extracost">+ 별도 장비 · 추가 협의 비용</button></div>'
+      + '<div class="rdf-extraform" id="rdf-extraform" hidden>'
+      + '<input id="rdf-extra-name" type="text" placeholder="항목명 예) 지게차·대기료·야간 협의" aria-label="별도 장비·추가 협의 항목명" />'
+      + '<input id="rdf-extra-cost" type="number" inputmode="numeric" placeholder="금액(원)" aria-label="별도 장비·추가 협의 금액" />'
+      + '<button type="button" data-rdf="addExtra">담기</button></div>'
+      + '<div class="rdf-extralist" id="rdf-extralist"></div></div>';
 
     h += '<div class="rdf-sec" id="rdf-result"><h4>판독 결과 <em>항목별 신뢰도</em></h4><div id="rdf-keys" class="rdf-keys"></div>'
       + '<div class="rdf-row" style="margin-top:7px;"><span class="rdf-plate"><b style="font-size:10.5px;color:#bcd9ee;">번호판 정정</b>'
@@ -277,6 +289,8 @@
 
     h += '</div>'
       + '<div class="rdf-foot">'
+      + '<button type="button" class="rdf-btn ok" data-rdf="save">사진 저장</button>'
+      + '<button type="button" class="rdf-btn pri" data-rdf="share">보내기 · 공유</button>'
       + '<button type="button" class="rdf-btn pri" data-rdf="calc">표준요금 계산</button>'
       + '<button type="button" class="rdf-btn" data-rdf="consent">구난동의서</button>'
       + '<button type="button" class="rdf-btn" data-rdf="erp">ERP 규격</button>'
@@ -286,6 +300,7 @@
   }
   function slotHtml(x) {
     return '<div class="rdf-slot" data-slot="' + x.id + '">'
+      + '<button type="button" class="rdf-pass" data-rdf="pass" data-slot="' + x.id + '" aria-label="' + x.t + ' 칸 건너뛰기">패스</button>'
       + '<span class="rdf-n">' + x.n + '</span>'
       + '<span class="rdf-lb">' + x.t + '</span>'
       + '<span class="rdf-sub">' + x.s + '</span>'
@@ -355,6 +370,25 @@
       else if (k === 'calc') toCalc();
       else if (k === 'consent') toConsent();
       else if (k === 'erp') toErp();
+      else if (k === 'save') { try { if (global.rkCart794) global.rkCart794.downloadAll(curPlate()); } catch (eSav) {} }
+      else if (k === 'share') { try { if (global.rkCart794) global.rkCart794.shareAll(curPlate()); } catch (eSh) {} }
+      else if (k === 'extracost') { var ef = $('rdf-extraform'); if (ef) { ef.hidden = !ef.hidden; if (!ef.hidden) { var ni = $('rdf-extra-name'); if (ni) try { ni.focus(); } catch (eF) {} } } }
+      else if (k === 'addExtra') addExtraItem();
+      else if (k === 'pass') {
+        var pid = act.getAttribute('data-slot');
+        if (pid) {
+          if (S.pass[pid]) { delete S.pass[pid]; toast('패스를 풀었어요 — 이 칸을 다시 찍을 수 있어요.'); }
+          else {
+            delete S.thumb[pid]; delete S.files[pid]; delete S.res[pid];
+            S.pass[pid] = 1;
+            toast(SLOTNAME(pid) + ' 칸은 패스했어요 — 다음 칸으로 넘어갑니다.');
+            paint(); save(); jumpNext(pid);
+            return;
+          }
+          paint(); save();
+        }
+      }
+      else if (k === 'delExtra') { var idx = Number(act.getAttribute('data-idx')); if (S.extraItems && idx >= 0) { S.extraItems.splice(idx, 1); paintExtra(); save(); } }
       return;
     }
     var slot = t.closest('.rdf-slot');
@@ -456,6 +490,16 @@
     if (res.load) S.load = String(res.load);
     if (Array.isArray(res.rescueSignals)) {
       res.rescueSignals.forEach(function (x) { var v = String(x || '').trim(); if (v && S.rescue.indexOf(v) < 0) S.rescue.push(v); });
+      try {
+        var _wn = String(res.summary || '') + ' ' + String(res.workDetail || '');
+        if (res.wingOpen === true || res.wingOpen === 'true' || /윙\s*(?:바디|문|도어)?\s*(?:열|오픈|젖혀|올라)|wing\s*open/i.test(_wn)) S.wingOpen = true;
+        if (res.cargoLoaded === true || res.cargoLoaded === 'true' || /적재물\s*(?:있|실|적재)|짐\s*(?:이|을)?\s*(?:실|적재)|화물\s*(?:이|을)?\s*(?:실|적재)|파렛트|팔레트|톤백/i.test(_wn)) S.cargoLoaded = true;
+        if (res.campUnloadNeeded === true || res.campUnloadNeeded === 'true') S.campUnload = true;
+        var _lt = Number(res.loadTon || res.cargoTon || res.loadWeight || 0);
+        if (!_lt) { var _lm = _wn.match(/(\d+(?:\.\d+)?)\s*톤/); if (_lm && res.cargoLoaded !== false) _lt = Number(_lm[1]); }
+        if (_lt > 0 && _lt < 40) S.loadTon = _lt;
+        if ((S.wingOpen || S.cargoLoaded) && !S.load && !S.plate) { /* no-op */ }
+      } catch (eCargo) {}
     }
     if (res.workType && res.workType !== '기타') S.work = String(res.workType).slice(0, 30);
     if (Array.isArray(res.damaged_parts)) {
@@ -488,6 +532,7 @@
         S.files[id] = file;
         S.res[id] = res || {};
         S.thumb[id] = url;
+        delete S.pass[id];
         merge(res);
         if (slot.kind === 'odo') {
           var no = slot.sec === 'odo' ? (SLOTS.indexOf(slot) + 1) : 0;
@@ -509,6 +554,7 @@
           });
         }
         paint(); save();
+        jumpNext(id);
         return null;
       });
     }).catch(function () { S.busy = Math.max(0, S.busy - 1); loadEnd(); });
@@ -578,8 +624,12 @@
         else tx = S.underDetail || (S.undercar ? '작업 확인' : '');
       } else if (x.kind === 'crane') tx = S.cranes ? (S.cranes + '대') : (S.crane ? '사용' : '');
       else if (x.kind === 'winch') tx = S.winch ? '사용' : '';
+      else if (x.kind === 'cargo') tx = (S.wingOpen ? '윙 열림' : '') + (S.wingOpen && S.cargoLoaded ? ' · ' : '') + (S.cargoLoaded ? ('적재' + (S.loadTon ? ' ' + S.loadTon + '톤' : ' 있음')) : (S.wingOpen ? '' : (S.thumb.cargo ? '적재 없음' : '')));
       if (val) val.textContent = tx;
       card.classList.toggle('on', !!S.thumb[x.id]);
+      var pbtn = q('.rdf-pass', card);
+      if (pbtn) { pbtn.textContent = S.pass[x.id] ? '패스됨' : '패스'; pbtn.setAttribute('aria-pressed', S.pass[x.id] ? 'true' : 'false'); }
+      card.classList.toggle('passed', !!(S.pass[x.id] && !S.thumb[x.id]));
       card.setAttribute('aria-label', x.t + (tx ? ' — ' + tx : '') + ' · 탭하면 사진을 찍습니다');
     });
     var dd = $('rdf-dist');
@@ -608,7 +658,7 @@
         ['에어공급', S.air ? '연결됨' : '없음', ''],
         ['견인 방식', S.handle ? '후방(핸들고정 필수)' : (S.towDir ? (S.towDir === 'front' ? '전방' : S.towDir) : '미확인'), ''],
         ['윈치', S.winch ? '사용' : '미확인', conf('winch')],
-        ['적재', esc(S.load || '미확인'), ''],
+        ['적재·윙', esc(((S.wingOpen ? '윙 열림 ' : '') + (S.cargoLoaded ? ('적재' + (S.loadTon ? ' ' + S.loadTon + '톤' : ' 있음')) : (S.load || '미확인')) + (S.campUnload ? ' · 경유 하차 확인' : '')).trim()), S.cargoLoaded || S.wingOpen ? conf('tier') : ''],
         ['특수 구난', esc(S.rescue.join(' · ') || '없음'), ''],
         ['출동·견인 거리', (dists().drive ? dists().drive + 'km' : '-') + ' / ' + (dists().tow ? dists().tow + 'km' : '-'), conf('dist')]
       ];
@@ -620,6 +670,118 @@
     }
     var pi = $('rdf-plate');
     if (pi && document.activeElement !== pi) pi.value = S.plate || '';
+    try { paintExtra(); } catch (eEx) {}
+    try { paintCartBar(); } catch (eCb) {}
+    try { syncCart(); } catch (eSc) {}
+  }
+  function SLOTNAME(id) { var x = slotOf(id); return x ? x.t : id; }
+  function curPlate() {
+    var p = S.plate || '';
+    if (!p) { try { p = global.rkCart794 ? global.rkCart794.cur() : ''; } catch (e) {} }
+    return p || '';
+  }
+  function jumpNext(fromId) {
+    var d = $('rk-field'); if (!d) return;
+    var ix = -1, i;
+    for (i = 0; i < SLOTS.length; i++) if (SLOTS[i].id === fromId) { ix = i; break; }
+    var nxt = null;
+    for (i = ix + 1; i < SLOTS.length; i++) {
+      var x = SLOTS[i];
+      if (!S.thumb[x.id] && !S.pass[x.id]) { nxt = x; break; }
+    }
+    if (!nxt) {
+      for (i = 0; i < ix; i++) {
+        var y = SLOTS[i];
+        if (!S.thumb[y.id] && !S.pass[y.id]) { nxt = y; break; }
+      }
+    }
+    if (!nxt) {
+      toast('필수 칸을 모두 마쳤어요 — 아래 [표준요금 계산]으로 이어가세요.');
+      return;
+    }
+    var card = q('.rdf-slot[data-slot="' + nxt.id + '"]', d);
+    if (card) {
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      card.classList.add('rk-next-flash');
+      setTimeout(function () { try { card.classList.remove('rk-next-flash'); } catch (e2) {} }, 1200);
+    }
+  }
+  function addExtraItem() {
+    var ni = $('rdf-extra-name'), ci = $('rdf-extra-cost');
+    var nm = String((ni && ni.value) || '').replace(/^\s+|\s+$/g, '');
+    var cost = Math.max(0, parseInt(String((ci && ci.value) || '').replace(/[^0-9]/g, ''), 10) || 0);
+    if (!nm && !cost) { toast('항목명과 금액을 넣어 주세요. 예) 지게차 150,000'); return; }
+    S.extraItems = S.extraItems || [];
+    S.extraItems.push({ name: nm || '별도 장비·추가 협의', cost: cost });
+    if (ni) ni.value = ''; if (ci) ci.value = '';
+    paintExtra(); save();
+    toast('별도 비용을 장바구니에 담았어요: ' + (nm || '추가 항목') + ' ' + cost.toLocaleString() + '원');
+  }
+  function paintExtra() {
+    var list = $('rdf-extralist'); if (!list) return;
+    var arr = S.extraItems || [];
+    var extraSum = arr.reduce(function (a, x) { return a + (Number(x.cost) || 0); }, 0);
+    var h = arr.map(function (x, i) {
+      return '<div class="rdf-extraitem"><b>' + esc(x.name || '추가 항목') + '</b><span>' + (Number(x.cost) || 0).toLocaleString() + '원</span><button type="button" data-rdf="delExtra" data-idx="' + i + '" aria-label="항목 삭제">×</button></div>';
+    }).join('');
+    if (arr.length) h += '<div class="rdf-extraitem" style="border-color:rgba(253,224,71,.55);"><b>추가 비용 합계</b><span style="color:#fde68a;">' + extraSum.toLocaleString() + '원</span></div>';
+    list.innerHTML = h;
+  }
+  function syncCart() {
+    var C = global.rkCart794; if (!C) return;
+    var plate = curPlate();
+    var passPhoto = [];
+    var photos = {};
+    SLOTS.forEach(function (x) {
+      if (S.thumb[x.id]) photos[x.id] = { label: x.t, dataUrl: S.thumb[x.id], name: '현장_' + (plate || '차량') + '_' + x.n.replace(/[^0-9]/g, '') + '_' + x.id + '.jpg', passed: false, at: Date.now() };
+      else if (S.pass[x.id]) photos[x.id] = { label: x.t, dataUrl: '', name: '', passed: true, at: Date.now() };
+    });
+    var snap = { summary: summaryText(), dists: dists(), odo: S.odo, plate: S.plate, carType: S.carType, tier: S.tier, at: Date.now() };
+    try {
+      C.touch(plate, function (v) {
+        v.photos = photos;
+        v.field = snap;
+        v.extras = (S.extraItems || []).slice();
+      });
+    } catch (e) {}
+  }
+  function paintCartBar() {
+    var host = $('rdf-cart794'); if (!host) return;
+    var C = global.rkCart794; if (!C) return;
+    var plate = curPlate();
+    var list = C.list ? C.list() : [];
+    var cur = C.cur ? C.cur() : '';
+    var vchips = list.slice(0, 6).map(function (v) {
+      return '<button type="button" class="rdf-vb' + (v.plate === cur ? ' on' : '') + '" data-rdf-v="' + esc(v.plate) + '">' + esc(v.plate) + '</button>';
+    }).join('');
+    vchips += '<button type="button" class="rdf-vb add" data-rdf-v="__new">+ 새 차량</button>';
+    function cnt(keys) {
+      var h = 0, p = 0;
+      keys.forEach(function (k) { if (S.thumb[k]) h++; else if (S.pass[k]) p++; });
+      if (h >= keys.length) return '<span class="rdf-light g"><i></i>' + keys.length + '/' + keys.length + ' 완료</span>';
+      if (h > 0) return '<span class="rdf-light y"><i></i>' + h + '/' + keys.length + (p ? ' · 패스 ' + p : '') + '</span>';
+      if (p >= keys.length) return '<span class="rdf-light p"><i></i>패스됨</span>';
+      return '<span class="rdf-light r"><i></i>' + h + '/' + keys.length + (p ? ' · 패스 ' + p : '') + '</span>';
+    }
+    var extraSum = (S.extraItems || []).reduce(function (a, x) { return a + (Number(x.cost) || 0); }, 0);
+    host.innerHTML = '<div class="rdf-cartbar"><b style="font-size:11.5px;color:#7dd3fc;">출동 장바구니</b>' + vchips
+      + '<span style="flex:1 1 100%;height:0;"></span>'
+      + cnt(['odo1', 'odo2', 'odo3', 'odo4']) + cnt(['plateF', 'plateR']) + cnt(['axle', 'under', 'cargo'])
+      + (extraSum ? '<span class="rdf-light y"><i></i>별도비용 ' + extraSum.toLocaleString() + '원</span>' : '')
+      + '</div>';
+    qa('[data-rdf-v]', host).forEach(function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        var p = b.getAttribute('data-rdf-v');
+        if (p === '__new') {
+          var np = String(window.prompt ? (window.prompt('새 차량 번호판을 넣어 주세요. 예) 82가0293') || '') : '').replace(/\s+/g, '').toUpperCase();
+          if (!np) return;
+          C.setCur(np);
+        } else C.setCur(p);
+        paintCartBar();
+        toast('장바구니 차량을 ' + (C.cur() || p) + '(으)로 바꿨어요.');
+      });
+    });
   }
 
   function zoomPlate() {
@@ -639,7 +801,9 @@
         odo: S.odo, plate: S.plate, plateRaw: S.plateRaw, plateWarn: S.plateWarn, carType: S.carType, tier: S.tier,
         cranes: S.cranes, undercar: S.undercar, underDetail: S.underDetail, air: S.air, handle: S.handle, towDir: S.towDir,
         winch: S.winch, crane: S.crane, load: S.load, special: S.special, rescue: S.rescue, work: S.work, damaged: S.damaged,
-        sum: S.sum, extra: S.extra, thumb: S.thumb, at: Date.now()
+        sum: S.sum, extra: S.extra, thumb: S.thumb,
+        wingOpen: S.wingOpen, cargoLoaded: S.cargoLoaded, loadTon: S.loadTon, campUnload: S.campUnload,
+        pass: S.pass, extraItems: S.extraItems, at: Date.now()
       }));
     } catch (e) {}
   }
@@ -650,6 +814,8 @@
       for (var k in o) {
         if (k === 'odo' && o.odo) { S.odo = { 1: o.odo[1] || 0, 2: o.odo[2] || 0, 3: o.odo[3] || 0, 4: o.odo[4] || 0 }; continue; }
         if (k === 'thumb' && o.thumb) { S.thumb = o.thumb || {}; continue; }
+        if (k === 'pass') { S.pass = o.pass || {}; continue; }
+        if (k === 'extraItems') { S.extraItems = o.extraItems || []; continue; }
         if (S[k] !== undefined) S[k] = o[k];
       }
       paint();
@@ -670,6 +836,12 @@
     if (S.handle) L.push('견인방식: 후방(핸들고정)');
     if (S.winch) L.push('윈치: 사용');
     if (S.rescue.length) L.push('특수구난: ' + S.rescue.join(' · '));
+    if (S.wingOpen || S.cargoLoaded) L.push('적재물·윙: ' + ((S.wingOpen ? '윙 열림 ' : '') + (S.cargoLoaded ? ('적재물' + (S.loadTon ? ' ' + S.loadTon + '톤(추정)' : ' 있음')) : '적재 없음')).trim());
+    if (S.campUnload) L.push('경유지 하차 확인 필요');
+    if (S.extraItems && S.extraItems.length) {
+      L.push('별도 장비·추가 협의: ' + S.extraItems.map(function (x) { return (x.name || '항목') + ' ' + (Number(x.cost) || 0).toLocaleString() + '원'; }).join(' · '));
+    }
+    if (S.pass && Object.keys(S.pass).length) L.push('패스 칸: ' + Object.keys(S.pass).map(function (k) { return SLOTNAME(k); }).join(', '));
     return L.join('\n');
   }
   function toCalc() {
@@ -687,7 +859,27 @@
           var car = $('c-car'); if (car && S.plate) car.value = S.plate;
           var md = $('c-model'); if (md && S.carType) md.value = S.carType;
           var hb = $('c-hb'); if (hb && (S.undercar || S.handle) && !hb.checked) { hb.checked = true; try { hb.dispatchEvent(new Event('change', { bubbles: true })); } catch (e2) {} }
-          var nt = $('c-note'); if (nt && !nt.value) nt.value = summaryText().replace(/^\[현장 출동 세트\]\n?/, '').replace(/\n/g, ', ');
+          /* v794 — 적재물·윙 열림이면 적재 칸 자동 설정(적재 톤수 11톤 이상이면 적재 30% 이상=2) */
+          var ldx = $('c-load');
+          if (ldx && S.cargoLoaded) {
+            ldx.value = (S.loadTon >= 11) ? '2' : '1';
+            try { ldx.dispatchEvent(new Event('change', { bubbles: true })); } catch (eLd) {}
+          }
+          /* 별도 장비·추가 협의 비용 합산 → 기타 비용(c-etc-cost)에 더한다 */
+          var extraSum = (S.extraItems || []).reduce(function (a, x) { return a + (Number(x.cost) || 0); }, 0);
+          if (extraSum > 0) {
+            var etc = $('c-etc-cost');
+            if (etc) {
+              var curEtc = parseInt(String(etc.value || '').replace(/[^0-9]/g, ''), 10) || 0;
+              etc.value = String(curEtc + extraSum);
+              try { etc.dispatchEvent(new Event('input', { bubbles: true })); } catch (eEtc) {}
+            }
+          }
+          var nt = $('c-note'); if (nt) {
+            var noteAdd = summaryText().replace(/^\[현장 출동 세트\]\n?/, '').replace(/\n/g, ', ');
+            if (!nt.value) nt.value = noteAdd;
+            else if (nt.value.indexOf(noteAdd) < 0 && (S.cargoLoaded || (S.extraItems && S.extraItems.length))) nt.value = nt.value + ' | ' + noteAdd;
+          }
           if (global.calcRender) global.calcRender();
         } catch (e3) {}
         toast('표준요금 계산기에 현장 세트를 넣었어요 — 거리·구간을 확인하세요.');
@@ -1032,7 +1224,7 @@
   } catch (eB) {}
 
   global.rkField793 = {
-    v: V, open: open, close: close, state: function () { return { odo: S.odo, plate: S.plate, tier: S.tier, dists: dists() }; },
-    merge: merge, paint: paint
+    v: V, open: open, close: close, state: function () { return { odo: S.odo, plate: S.plate, tier: S.tier, dists: dists(), pass: S.pass, extras: S.extraItems, cargo: { wingOpen: S.wingOpen, cargoLoaded: S.cargoLoaded, loadTon: S.loadTon } }; },
+    merge: merge, paint: paint, erp: toErp, calc: toCalc, consent: toConsent, paintCartBar: paintCartBar, syncCart: syncCart
   };
 })(window);

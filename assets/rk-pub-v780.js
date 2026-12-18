@@ -630,6 +630,7 @@
   var koMap = new WeakMap();
 
   function dictHit(txt) {
+    if (LANG === 'ko') return '';   /* v794 — 한국어일 때 RK_TXT 가 영어(row[0])를 돌려주던 것 수정(접힘 요약 영어 노출) */
     var key = String(txt || '').replace(/\s+/g, ' ').trim();
     if (!key) return '';
     var row = DICT[key];

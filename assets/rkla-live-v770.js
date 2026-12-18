@@ -74,7 +74,7 @@
     }
   } catch (e0) {}
 
-  var PROMO = 'assets/rekka-promo-allinone-v16b-final.mp4';
+  var PROMO = 'assets/rekki-family-movie-v794.mp4';
   var YT_C = 'https://www.youtube-nocookie.com/embed/';
   var CH_INFO = 'UCwPx1RBFwzeQbdFEMNn_jIQ';          /* 렉카연대 유튜브 채널 */
   var WORKER = 'https://rekka-ai-proxy.mokis6440.workers.dev';

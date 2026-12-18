@@ -711,11 +711,11 @@
     },
     tv: function () {
       var host = mk('div', 'rk792-bd');
-      var v = video('assets/rekka-promo-allinone-v16b-final.mp4', { loop: 1, poster: 'assets/opt/rekka-promo-poster-v1-720.webp' });
+      var v = video('assets/rekki-family-movie-v794.mp4', { loop: 1, poster: 'assets/rekki-family-movie-v794.jpg' });
       v.classList.add('rk792-dim');
       host.appendChild(v);
       host.appendChild(mk('div', 'rk792-tint'));
-      host.appendChild(tag('', true, '국토부 표준요금 안내'));
+      /* v794 — 무자막 미니 영화: 광고 문구 배지 없음 */
       return { el: host, kind: 'tv', video: v };
     },
     now: function () {
@@ -972,7 +972,7 @@
         { k: 'km', t: '거리계산', s: '견인거리 산정', ico: 'i-route', g: ['#4ade80', '#15803d'] },
         { k: 'meet', t: '물류관제', s: '전국 배차 상황', ico: 'i-fleet-map', g: ['#38bdf8', '#0369a1'] }
       ],
-      menu: [{ k: 'room415', t: 'CCTV 4+1 상황실', ico: 'i-cctv' }, { k: 'admin', t: '4984 관리자', ico: 'i-lock' }, { k: 'all', t: '앱 전체', ico: 'i-folder' }]
+      menu: [{ k: 'room415', t: 'CCTV 4+1 상황실', ico: 'i-cctv' }, { k: 'admin', t: '관리자', ico: 'i-lock' }, { k: 'all', t: '앱 전체', ico: 'i-folder' }]
     }
   };
   var TITLE_M = { 'i-grid': '' };

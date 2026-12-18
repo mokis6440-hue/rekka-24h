@@ -283,7 +283,7 @@
     var on = S.picked === a.id;
     return '<button type="button" class="rkdb-item' + (on ? ' on' : '') + (a.lock ? ' locked' : '') + (inGroup ? ' in-set' : '') + '"'
       + ' data-rkdb-app="' + esc(a.id) + '" role="option" aria-selected="' + (on ? 'true' : 'false') + '"'
-      + ' aria-label="' + esc(a.name + (a.lock ? ' — 4984 잠금' : '') + ' — 위 모니터에서 열기, 두 번 톡 하면 가득 보기') + '"'
+      + ' aria-label="' + esc(a.name + (a.lock ? ' — 관리자 전용, 인증 후 열림' : '') + ' — 위 모니터에서 열기, 두 번 톡 하면 가득 보기') + '"'
       + ' title="' + esc(a.name) + '">'
       + '<i class="rkdb-ic" style="--g1:' + a.g[0] + ';--g2:' + a.g[1] + '">' + svgIco(a.ico) + '</i>'
       + '<b>' + esc(a.label) + '</b>'
