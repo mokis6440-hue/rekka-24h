@@ -161,7 +161,7 @@ body.vs-open #rk-vs #vt-inp,
 body.vs-open #rk-vs .vt-inp button,
 body.vs-open #rk-vs .vt-inp input { pointer-events: auto !important; }
 /* «어서 오세요» 인사 리본 — 레키 경광등 위로 덮지 않게 레키 그림 아래로 내림 */
-body.vs-open #rk791-stage-ribbon { top: 263px !important; }
+body.vs-open #rk791-stage-ribbon { top: 238px !important; }
 
 /* ── 도로 CCTV — 상단 메인 모니터를 아래 1~4번 작은 창과 같은 다크 모니터로 ───
      ① 다시 연결 중/로딩 전에 레키 그림이 비치던 것 제거 — #0b111c 바탕 + 안내문만 */

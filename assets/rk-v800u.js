@@ -190,9 +190,11 @@
       var nb = nm ? nm.getBoundingClientRect() : null;
       var eq = document.getElementById('vs-eq');
       var eqr = eq ? eq.getBoundingClientRect() : null;
-      var top = nb && nb.height > 4 ? Math.round(nb.bottom + 3) : Math.round(r.bottom - 26);
-      if (eqr && eqr.top > 100) top = Math.min(top, Math.round(eqr.top - 25));
-      top = Math.max(top, Math.round(r.top + 30));
+      /* 이름표 바로 «위» — 트럭 아래 반사 그림자 자리에 걸쳐 경광등·이름표 어느 쪽도 가리지 않는다 */
+      var rbH = rb.getBoundingClientRect().height || 20;
+      var top = nb && nb.height > 4 ? Math.round(nb.top - rbH - 3) : Math.round(r.bottom - rbH);
+      if (eqr && eqr.top > 100) top = Math.min(top, Math.round(eqr.top - rbH - 2));
+      top = Math.max(top, Math.round(r.top + 18));
       rb.style.setProperty('top', top + 'px', 'important');
     } catch (e) {}
   }
