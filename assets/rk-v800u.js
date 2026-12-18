@@ -21,6 +21,7 @@
         v801p: talk.html 링크 ?v=801p (3칸 구조 좌 사용법·중 메인·우 연관 + 투명 탭 + 스와이프 + 말로 좌우 칸 장전 + 전체 메뉴 4분야 서랍).
         v801q: talk.html 링크 ?v=801q (포개기 스택 ×닫기·메인으로 끌어오기 + 좌우 끝 0.35초 꾹 넘기기·말로 넘기기 + 붉은 테두리 전체 메뉴 마퀴 + 우측 볼륨 바 + 🤫 쉿 자막 모드 + 전화/문자 tel:/sms: 연결).
         v801r: 첫째 빨간 버튼 «말로 바로 물어보기»(voice) → 예전 통화방 대신 talk.html?v=801r&auto=1 직통(톡방 자동 연속 대화·마이크 시작) · 셋째 «레키 톡방으로 말하기» = talk.html?v=801r.
+        v801s: talk.html 링크 ?v=801s (채팅방 두 손가락 핀치 글씨 크기 0.8~1.5 + 유튜브 가로 1줄 카드 목록).
      ✎ 자가점검: 탭 라벨 말줄임 래퍼(.rk800u-lb) 적용.
    ══════════════════════════════════════════════════════════════════════════ */
 (function (global) {
@@ -470,13 +471,13 @@
 
     if (a === 'talk') {
       /* 레키 톡방 — 위 화면(레키·CCTV) 보며 톡·마이크로 바로 시키는 전용 화면 */
-      setTimeout(function () { try { location.href = './talk.html?v=801r'; } catch (eT) {} }, 50);
+      setTimeout(function () { try { location.href = './talk.html?v=801s'; } catch (eT) {} }, 50);
       return;
     }
 
     if (a === 'voice') {
       /* v801r — «말로 바로 물어보기»: 예전 1:1 실시간 통화방 대신 톡방 직통 + auto=1(연속 대화·마이크 자동 시작) */
-      setTimeout(function () { try { location.href = './talk.html?v=801r&auto=1'; } catch (eT) {} }, 50);
+      setTimeout(function () { try { location.href = './talk.html?v=801s&auto=1'; } catch (eT) {} }, 50);
       return;
     }
 

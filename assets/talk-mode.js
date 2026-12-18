@@ -60,6 +60,7 @@
   var appLoading = $('#appLoading'), loadTitle = $('#loadTitle'), loadSub = $('#loadSub');
   var contBtn = $('#contBtn'), contLabel = $('#contLabel'), contState = $('#contState');
   var clearChatBtn = $('#clearChatBtn');
+  var fontBadge = $('#fontBadge');   /* v801s — 채팅 말풍선 글씨 배율 알약 */
   /* v801q — 포개기 스택 탭 × 버튼 · 전체 메뉴 마퀴 · 우측 볼륨 바 · 🤫 쉿 자막 */
   var ptabLeftX = $('#ptabLeftX'), ptabCenterX = $('#ptabCenterX'), ptabRightX = $('#ptabRightX');
   var ptabWrapL = $('#ptabWrapL'), ptabWrapC = $('#ptabWrapC'), ptabWrapR = $('#ptabWrapR');
@@ -113,8 +114,135 @@
     stack: [], stackIdx: -1, centerSlot: 'home',     /* 열어 둔 화면을 버리기 전까지 포개어 유지 · 정중앙 메인 자리 */
     vol: 1, muted: false, shush: false, voiceForce: false,   /* 볼륨(0~1) · 음소거 · 쉿 모드 · 소리 낭독 강제 */
     pendingPhoneAction: null,                         /* v801q+ 전화/문자 문맥 유지: 'call' | 'sms' | null */
-    adminUnlocked: false                             /* v801r — 관리자(4984) 탭 잠금 해제(이 화면 세션) */
+    adminUnlocked: false,                            /* v801r — 관리자(4984) 탭 잠금 해제(이 화면 세션) */
+    chatScale: 1                                     /* v801s — 채팅방 말풍선 글씨 배율(0.8~1.5) */
   };
+
+  /* ══ v801s — 채팅방 말풍선 글씨 배율: 두 손가락 핀치 + 말로 조절 ══════════
+     · #bubbles 위에서 두 손가락을 벌리면 커지고 오므리면 작아진다(페이지 전체 확대 아님)
+     · CSS 변수 --chat-scale 0.8 ~ 1.5 (기본 1.0) · localStorage 'rk_chat_scale_v1' 에 저장(새로고침 유지)
+     · 말로: “글씨 크게” · “글씨 작게” · “글씨 원래대로” */
+  var CHAT_SCALE_MIN = 0.8, CHAT_SCALE_MAX = 1.5, CHAT_SCALE_DEFAULT = 1.0, CHAT_SCALE_STEP = 0.15;
+  var CHAT_SCALE_KEY = 'rk_chat_scale_v1';
+  var chatScale = CHAT_SCALE_DEFAULT;
+  var fontBadgeTimer = 0;
+  function clampChatScale(v) {
+    var n = Number(v);
+    if (!isFinite(n)) n = CHAT_SCALE_DEFAULT;
+    if (n < CHAT_SCALE_MIN) n = CHAT_SCALE_MIN;
+    if (n > CHAT_SCALE_MAX) n = CHAT_SCALE_MAX;
+    return Math.round(n * 100) / 100;
+  }
+  function showFontBadge(n) {
+    if (!fontBadge) return;
+    try {
+      fontBadge.textContent = '글씨 ' + Math.round(n * 100) + '%';
+      fontBadge.hidden = false;
+      clearTimeout(fontBadgeTimer);
+      fontBadgeTimer = setTimeout(function () { try { fontBadge.hidden = true; } catch (eFb) {} }, 1100);
+    } catch (eFb2) {}
+  }
+  function applyChatScale(v, save) {
+    var n = clampChatScale(v);
+    chatScale = n;
+    state.chatScale = n;
+    try { root.style.setProperty('--chat-scale', String(n)); } catch (eCs) {}
+    if (save) { try { localStorage.setItem(CHAT_SCALE_KEY, String(n)); } catch (eCs2) {} }
+    try {
+      if (bubbles) {
+        var atB = (bubbles.scrollHeight - bubbles.clientHeight - bubbles.scrollTop) <= 28;
+        if (atB) requestAnimationFrame(function () { try { bubbles.scrollTop = bubbles.scrollHeight; } catch (eCs3) {} });
+      }
+    } catch (eCs4) {}
+    return n;
+  }
+  function loadChatScale() {
+    var saved = null;
+    try { saved = localStorage.getItem(CHAT_SCALE_KEY); } catch (eLcs) {}
+    if (saved == null || saved === '') {
+      chatScale = CHAT_SCALE_DEFAULT; state.chatScale = chatScale;
+      try { root.style.setProperty('--chat-scale', String(chatScale)); } catch (eLcs2) {}
+      return chatScale;
+    }
+    return applyChatScale(saved, false);
+  }
+  function matchChatFontCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    var t = s.replace(/\s+/g, '');
+    if (!/(글씨|글자|폰트|채팅글씨|말풍선글씨|채팅창글씨|채팅방글씨|채팅방글자)/.test(t)) return null;
+    if (/(원래대로|원래|기본|처음대로|처음|초기화|리셋|원복|원상복구|되돌려|돌려놔|돌려|복구)/.test(t)) return { kind: 'chatfont', action: 'reset' };
+    if (/(크게|키워|키우|늘려|늘리|확대|커지|커줘|커)/.test(t)) return { kind: 'chatfont', action: 'big' };
+    if (/(작게|줄여|줄이|축소|작아|작아지)/.test(t)) return { kind: 'chatfont', action: 'small' };
+    return null;
+  }
+  function applyChatFontCmd(cmd) {
+    if (!cmd) return null;
+    var cur = chatScale;
+    var next = cur;
+    if (cmd.action === 'reset') next = CHAT_SCALE_DEFAULT;
+    else if (cmd.action === 'big') next = cur + CHAT_SCALE_STEP;
+    else if (cmd.action === 'small') next = cur - CHAT_SCALE_STEP;
+    next = applyChatScale(next, true);
+    showFontBadge(next);
+    noteActivity(); updateAuto();
+    try { console.log('[talk] chatfont ' + cmd.action + ' -> ' + next); } catch (eCf) {}
+    return { kind: 'chatfont', action: cmd.action, scale: next };
+  }
+  function chatFontReplyText(res) {
+    if (!res) return '네, 사장님!';
+    var pct = Math.round(res.scale * 100);
+    if (res.action === 'reset') return '네, 사장님! 채팅방 글씨를 원래 크기(' + pct + '%)로 맞췄어요.';
+    if (res.action === 'big') return (res.scale >= CHAT_SCALE_MAX) ? '네, 사장님! 채팅방 글씨를 가장 크게(' + pct + '%) 키웠어요.' : '네, 사장님! 채팅방 글씨를 크게(' + pct + '%) 키웠어요.';
+    if (res.action === 'small') return (res.scale <= CHAT_SCALE_MIN) ? '네, 사장님! 채팅방 글씨를 가장 작게(' + pct + '%) 줄였어요.' : '네, 사장님! 채팅방 글씨를 작게(' + pct + '%) 줄였어요.';
+    return '네, 사장님!';
+  }
+  /* 두 손가락 핀치 — #bubbles 안에서만 페이지 확대 대신 --chat-scale 을 부드럽게 조절 */
+  var pinchSt = { active: false, dist: 0, scale: 1, moved: false };
+  function pinchDist(t) {
+    if (!t || t.length < 2) return 0;
+    var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy) || 1;
+  }
+  function initChatPinch() {
+    if (!bubbles) return;
+    bubbles.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 2) { if (e.touches && e.touches.length < 2) pinchSt.active = false; return; }
+      pinchSt.active = true; pinchSt.moved = false;
+      pinchSt.dist = pinchDist(e.touches);
+      pinchSt.scale = chatScale;
+      try { e.preventDefault(); } catch (ePt) {}
+      showFontBadge(chatScale);
+    }, { passive: false });
+    bubbles.addEventListener('touchmove', function (e) {
+      if (!e.touches || e.touches.length !== 2) return;
+      try { e.preventDefault(); } catch (ePt2) {}
+      if (!pinchSt.active) return;
+      var d = pinchDist(e.touches);
+      if (!pinchSt.dist) return;
+      var ratio = d / pinchSt.dist;
+      if (Math.abs(ratio - 1) > 0.02) pinchSt.moved = true;
+      showFontBadge(applyChatScale(pinchSt.scale * ratio, false));
+    }, { passive: false });
+    var endPinch = function (e) {
+      if (!pinchSt.active) return;
+      if (e.touches && e.touches.length >= 2) return;
+      pinchSt.active = false;
+      if (pinchSt.moved) {
+        applyChatScale(chatScale, true);
+        showFontBadge(chatScale);
+        try { console.log('[talk] chatfont pinch -> ' + chatScale); } catch (ePt3) {}
+      }
+    };
+    bubbles.addEventListener('touchend', endPinch, { passive: true });
+    bubbles.addEventListener('touchcancel', endPinch, { passive: true });
+    /* 데스크톱: Ctrl+휠로도 같은 배율 */
+    bubbles.addEventListener('wheel', function (e) {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      showFontBadge(applyChatScale(chatScale + (e.deltaY < 0 ? 0.05 : -0.05), true));
+    }, { passive: false });
+  }
 
   /* ══ 1. 위 화면 자동 말림 + 손잡이 드래그/고정 ═══════════════════════ */
   function setMode(mode) {
@@ -989,6 +1117,16 @@
     ytFrame.setAttribute('data-vid', String(it.id));
     ytFrame.src = ytEmbedUrl(it.id);
     renderYoutubeList();
+    /* v801s — 가로 1줄 카드 띠에서 지금 재생 중인 카드가 가운데로 오게 스크롤 */
+    try {
+      var onCard = ytList && ytList.querySelector ? ytList.querySelector('.tr-yt-item.on') : null;
+      if (onCard) {
+        var cr = onCard.getBoundingClientRect(), lr = ytList.getBoundingClientRect();
+        var target = ytList.scrollLeft + (cr.left - lr.left) - Math.max(0, (lr.width - cr.width) / 2);
+        target = Math.max(0, target);
+        if (ytList.scrollTo) ytList.scrollTo({ left: target, behavior: 'smooth' }); else ytList.scrollLeft = target;
+      }
+    } catch (eYsc) {}
     if (ytSub) ytSub.textContent = (it.ch ? it.ch + ' · ' : '') + (it.title || '');
     /* v801q — 우측 볼륨 바 설정(음소거·볼륨)을 유튜브 플레이어에도 적용 */
     try { applyVolume(); setTimeout(applyVolume, 700); setTimeout(applyVolume, 1600); } catch (eYv) {}
@@ -1377,6 +1515,22 @@
       finishWithReply(ylRes.show ? '위 화면의 유튜브 추천 목록을 다시 보여드렸어요!' : '위 화면의 유튜브 추천 목록을 숨기고 영상만 남겼어요!', { intent: 'ytlist', command: ylCmd }, null);
       return;
     }
+    /* v801s — 말로 채팅방 말풍선 글씨 크기 조절: “글씨 크게” · “글씨 작게” · “글씨 원래대로” (로컬 즉시) */
+    var cfCmd = matchChatFontCmd(text);
+    if (cfCmd) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.contSilent = 0;
+      state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      var cfRes = applyChatFontCmd(cfCmd);
+      setStatus('채팅방 글씨 크기를 바꾸는 중…');
+      finishWithReply(chatFontReplyText(cfRes), { intent: 'chatfont', command: cfRes }, null);
+      return;
+    }
     /* v801q+ — 전화/문자 문맥 유지 + 실제 tel:/sms: 연결 (로컬 즉시 — /api/intent 가 “문자”로 오판하기 전에 처리) */
     var phCmd = matchPhoneActionCmd(text);
     if (phCmd) {
@@ -1662,6 +1816,7 @@
     if (!s) return null;
     /* 다른 앱 명령(CCTV·유튜브·길찾기·요금표 등)과 겹치면 양보 */
     if (/(cctv|씨씨티브이|유튜브|유투브|youtube|네이버|요금표|표준\s*요금|까지|본\s*앱|전화|문자|노래방|지도|경로)/i.test(s)) return null;
+    if (/(글씨|글자|폰트)/.test(s)) return null;   /* v801s — 채팅방 글씨 배율 명령은 matchChatFontCmd 몫 */
     var t = s.replace(/\s+/g, '');
     if (/(전체창|전체화면|화면전체|전체로|꽉채워|꽉채|가득채|최대화면|최대화|풀화면|풀스크린)/.test(t)) return { kind: 'full' };
     if (/(화면|창|앱).{0,5}(꺼줘|꺼봐|꺼|끄|치워|치우|접어|접|숨겨|숨기|없애|없애줘)/.test(t) || /채팅만/.test(t)) return { kind: 'hide' };
@@ -2567,7 +2722,7 @@
   var swipeSt = { x: 0, y: 0, ok: false };
   function swipeBlocked(t) {
     if (!t || !t.closest) return false;
-    if (t.closest('iframe, .tr-route-map, .tr-yt-player-wrap, .tr-cctv-grid, input, textarea, select, .tr-app-loading')) return true;
+    if (t.closest('iframe, .tr-route-map, .tr-yt-player-wrap, .tr-yt-list, .tr-cctv-grid, input, textarea, select, .tr-app-loading')) return true;   /* v801s — 가로 스크롤 목록 안 드래그는 목록 몫 */
     return false;
   }
   function handleSwipe(dir) {
@@ -3546,6 +3701,8 @@
     initMarquee();
     initVolBar();
     initEdgeHold();
+    loadChatScale();
+    initChatPinch();
     greeting();
     updateRekki();
     updateGrabLabel();
@@ -3586,6 +3743,9 @@
     unlockAdmin: unlockAdmin, lockAdmin: lockAdmin, adminTotal: adminTotal,
     matchYtListCmd: matchYtListCmd, applyYtListCmd: applyYtListCmd,
     matchYoutubePlayCmd: matchYoutubePlayCmd, isYoutubeInViewCmd: isYoutubeInViewCmd,
+    matchChatFontCmd: matchChatFontCmd, applyChatFontCmd: applyChatFontCmd, applyChatScale: applyChatScale,
+    chatFontReplyText: chatFontReplyText, clampChatScale: clampChatScale,
+    CHAT_SCALE_MIN: CHAT_SCALE_MIN, CHAT_SCALE_MAX: CHAT_SCALE_MAX, CHAT_SCALE_KEY: CHAT_SCALE_KEY,
     SID: SID
   };
 
