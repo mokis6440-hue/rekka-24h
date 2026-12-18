@@ -290,8 +290,8 @@
     });
     /* 브랜드 슬로건 — 손안의 플랫폼 렉카연대 (TV 머리줄에 고정) */
     BRAND = mk('div'); BRAND.id = 'vs-brand';
-    BRAND.setAttribute('aria-label', '렉카연대 레키와 함께 · 미래를 보다, 현실에 산다!');
-    BRAND.innerHTML = '<span>렉카연대 레키와 함께</span><i aria-hidden="true">·</i><em>미래를 보다, 현실에 산다!</em>';
+    BRAND.setAttribute('aria-label', '미래를 보다, 현실을 산다. 편리함을 내 손에. — 렉카연대 · 레키와 함께');
+    BRAND.innerHTML = '<span>렉카연대 레키와 함께</span><i aria-hidden="true">·</i><em>미래를 보다, 현실을 산다. 편리함을 내 손에.</em>';
     WALL.parentNode.insertBefore(PAGESBAR, WALL);
     WALL.parentNode.insertBefore(BRAND, PAGESBAR);
 

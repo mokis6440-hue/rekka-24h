@@ -22,7 +22,7 @@
   var KIND_NAME = {
     note: '손글씨 옮겨 적기', calc: '표준요금표', tax: '세금계산서', car: '내 차 등록', card: '명함', consent: '구난동의서', doc: '만능 문서'
   };
-  var S = {kind: 'note', busy: 0, text: '', img: ''};
+  var S = {kind: 'note', busy: 0, text: '', img: '', struct: null};
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -51,6 +51,8 @@
       + '<div class="rkscan-prev" id="rkscan-prev" hidden><img id="rkscan-img" alt="고른 사진"></div>'
       + '<p class="rkscan-state" id="rkscan-state">노트·서류를 반듯하게, 글자가 다 보이게 찍어 주세요.</p>'
       + '<textarea id="rkscan-tx" class="rkscan-tx" rows="8" placeholder="옮겨 적은 글자가 여기에 나옵니다 — 직접 고칠 수도 있습니다."></textarea>'
+      /* v793 — 사업자등록증·표를 «칸»으로 나눠 보여 주고 그대로 채운다(요약 1줄만 넣지 않는다) */
+      + '<div id="rkscan-fields" class="rkscan-fields" hidden></div>'
       + '<div class="rkscan-row"><button type="button" class="rkd-btn teal" id="rkscan-copy">전체 복사</button>'
       + '<button type="button" class="rkd-btn ghost" id="rkscan-again">다시 찍기</button></div>'
       + '<div class="rkscan-fill" id="rkscan-fill">'
@@ -153,10 +155,95 @@
       $('rkscan-tx').value = tx;
       state('옮겨 적었습니다 — 틀린 글자는 그 자리에서 고치세요.');
       try { if (window.rkVsSub) window.rkVsSub('[ai] 손글씨를 옮겨 적었습니다. 필요한 문서에 넣어 드릴까요?'); } catch (e) {}
+      structured(tx);
     })['catch'](function () {
       S.busy = 0;
       state('인터넷에 연결하지 못했습니다 — 연결을 확인하고 다시 찍어 주세요.');
     });
+  }
+
+  /* ── v793 — 2차 구조화: 사업자등록증이면 상호·번호·대표자·주소·업태·종목,
+     손글씨·견적서 표면 열/행 원문을 그대로 받아 칸으로 보여 준다. ── */
+  var BIZ_WORD = /사업자\s*등록증|사업자\s*등록\s*번호|법인명|업\s*태|종\s*목/;
+  function structured(tx) {
+    var kind = BIZ_WORD.test(String(tx || '')) ? 'biz' : 'table';
+    var api = (typeof window.rkCamOcrAsk === 'function') ? window.rkCamOcrAsk : null;
+    if (!api) { S.struct = null; paintFields(); return; }
+    api(S.img, kind).then(function (j) {
+      if (!j || typeof j !== 'object') { S.struct = null; paintFields(); return; }
+      var o = { kind: kind };
+      if (kind === 'biz') {
+        o.businessName = String(j.businessName || '').trim();
+        o.bizNo = String(j.bizNo || '').replace(/\s+/g, '');
+        o.repName = String(j.repName || '').trim();
+        o.address = String(j.address || '').trim();
+        o.bizType = String(j.bizType || '').trim();
+        o.bizItem = String(j.bizItem || '').trim();
+        o.phone = String(j.phone || '').trim();
+        o.email = String(j.email || '').trim();
+      } else {
+        o.cols = Array.isArray(j.cols) ? j.cols.map(String).slice(0, 10) : [];
+        o.rows = Array.isArray(j.rows) ? j.rows.slice(0, 30).map(function (r) {
+          return Array.isArray(r) ? r.map(String) : String(r).split(/\s*[|\t]\s*/);
+        }) : [];
+        o.rawText = String(j.rawText || '').trim();
+        if (o.rawText) $('rkscan-tx').value = o.rawText;
+      }
+      S.struct = o;
+      paintFields();
+    })['catch'](function () { S.struct = null; paintFields(); });
+  }
+  function paintFields() {
+    var box = $('rkscan-fields');
+    if (!box) return;
+    var o = S.struct;
+    if (!o) { box.hidden = true; box.innerHTML = ''; return; }
+    var h = '';
+    if (o.kind === 'biz') {
+      var lab = [['businessName', '상호'], ['bizNo', '사업자번호'], ['repName', '대표자'], ['address', '주소'], ['bizType', '업태'], ['bizItem', '종목']];
+      var any = false;
+      h += '<div class="rksf-ttl">사업자등록증 — 칸별로 읽었습니다</div><div class="rksf-grid">';
+      lab.forEach(function (p) {
+        var v = o[p[0]] || '';
+        if (v) any = true;
+        h += '<div class="rksf-cell"><b>' + esc(p[1]) + '</b><input data-rksf="' + p[0] + '" type="text" value="' + esc(v) + '" placeholder="못 읽음"></div>';
+      });
+      h += '</div>';
+      if (!any) h += '<p class="rksf-hint">사진에서 사업자 정보를 찾지 못했습니다 — 글자가 잘 보이게 다시 찍어 주세요.</p>';
+    } else {
+      var rows = o.rows || [], cols = o.cols || [];
+      h += '<div class="rksf-ttl">표 — 원문 그대로 ' + rows.length + '행</div>';
+      if (rows.length) {
+        h += '<div class="rksf-tbl"><table><thead><tr>';
+        var head = cols.length ? cols : rows[0];
+        head.forEach(function (c) { h += '<th>' + esc(c) + '</th>'; });
+        h += '</tr></thead><tbody>';
+        rows.slice(cols.length ? 0 : 1).forEach(function (r) {
+          h += '<tr>';
+          for (var i = 0; i < head.length; i++) h += '<td>' + esc(r[i] == null ? '' : r[i]) + '</td>';
+          h += '</tr>';
+        });
+        h += '</tbody></table></div>';
+      } else {
+        h += '<p class="rksf-hint">표를 행·열로 나누지 못했습니다 — 아래 글자를 그대로 문서에 넣습니다.</p>';
+      }
+    }
+    box.innerHTML = h;
+    box.hidden = false;
+    box.querySelectorAll('input[data-rksf]').forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        if (S.struct) S.struct[inp.getAttribute('data-rksf')] = String(inp.value || '').trim();
+      });
+    });
+    return true;
+  }
+  function bizNow() {
+    var o = S.struct || {};
+    return {
+      name: o.businessName || '', no: o.bizNo || '', ceo: o.repName || '',
+      addr: o.address || '', type: o.bizType || '', item: o.bizItem || '',
+      tel: o.phone || '', email: o.email || ''
+    };
   }
 
   /* ── 문서 칸에 넣기 ─────────────────────────────────────────────────── */
@@ -181,6 +268,16 @@
         setTimeout(function () {
           try { if (typeof window.calcVoiceApplyText === 'function') window.calcVoiceApplyText(all); } catch (e) {}
           try { if (typeof window.rkStdFillExtra === 'function') window.rkStdFillExtra(all); } catch (e2) {}
+          /* v793 — 표로 읽었으면 계산기 비고에 행·열 원문을 그대로 */
+          try {
+            var nt = document.getElementById('c-note');
+            if (nt && !nt.value && S.struct && S.struct.kind === 'table' && (S.struct.rows || []).length) {
+              nt.value = (S.struct.cols || []).length
+                ? [S.struct.cols.join(' | ')].concat(S.struct.rows.map(function (r) { return r.join(' | '); })).join('\n')
+                : all;
+              nt.value = nt.value.slice(0, 400);
+            }
+          } catch (e3) {}
         }, 700);
         toast('표준계산서에 옮겨 적은 내용을 넣었습니다 — 금액·구간을 확인하세요');
         return;
@@ -192,13 +289,15 @@
           try { if (typeof window.cnVoiceApplyText === 'function') window.cnVoiceApplyText(all); } catch (e) {}
           /* 사업자 정보가 적혀 있으면 업체 정보 칸에도 · 차량번호가 보이면 사고 차량 번호에 */
           try {
-            if (typeof window.bizVoiceParse === 'function') {
-              var bp = window.bizVoiceParse(all);
-              var any = false;
-              var map = { 'bz3-no': bp.no, 'bz3-name': bp.name, 'bz3-ceo': bp.ceo, 'bz3-addr': bp.addr, 'bz3-type': bp.type, 'bz3-item': bp.item };
-              for (var kk in map) { if (map[kk]) { var ee = document.getElementById(kk); if (ee) { ee.value = map[kk]; any = true; } } }
-              if (any && typeof window.consentBizSave === 'function') window.consentBizSave();
+            var bzS = bizNow();
+            var bp = (typeof window.bizVoiceParse === 'function') ? window.bizVoiceParse(all) : null;
+            if (bp) {
+              ['name', 'no', 'ceo', 'addr', 'type', 'item'].forEach(function (k2) { if (!bzS[k2] && bp[k2]) bzS[k2] = bp[k2]; });
             }
+            var any = false;
+            var map = { 'bz3-no': bzS.no, 'bz3-name': bzS.name, 'bz3-ceo': bzS.ceo, 'bz3-addr': bzS.addr, 'bz3-type': bzS.type, 'bz3-item': bzS.item };
+            for (var kk in map) { if (map[kk]) { var ee = document.getElementById(kk); if (ee) { ee.value = map[kk]; any = true; } } }
+            if (any && typeof window.consentBizSave === 'function') window.consentBizSave();
           } catch (e3) {}
           try {
             var cm = all.match(/(\d{2,3}\s?[가-힣]\s?\d{4})/);
@@ -210,7 +309,14 @@
       }
       if (kind === 'tax') {
         close();
-        try { if (window.rkTaxOpen) window.rkTaxOpen(null); } catch (e0) {}
+        var bz = bizNow();
+        try {
+          if (bz.name || bz.no) {
+            /* v793 — 사업자등록증이면 상호·번호·대표자·주소를 계산서 칸에 바로 */
+            if (window.rkTaxOpenCert) window.rkTaxOpenCert({ name: bz.name, no: bz.no, ceo: bz.ceo, addr: bz.addr, email: bz.email }, 'b');
+            else if (window.rkTaxOpen) window.rkTaxOpen(null);
+          } else if (window.rkTaxOpen) window.rkTaxOpen(null);
+        } catch (e0) {}
         setTimeout(function () {
           var item = $('rkd-tx-t-item'), memo = $('rkd-tx-t-memo');
           if (item && !item.value) item.value = L[0].slice(0, 40);

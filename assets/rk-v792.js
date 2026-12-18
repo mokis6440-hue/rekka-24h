@@ -433,22 +433,66 @@
   /* 돌발 — 실제 ITS 돌발 순환 */
   function buildInc() {
     var host = mk('div', 'rk792-bd');
-    var box = mk('div', 'rk792-inc', '<div class="big"><b>0</b><span>돌발</span></div><ul></ul>');
+    var box = mk('div', 'rk792-inc', '<div class="big"><b>·</b><span>돌발</span></div><ul><li>불러오는 중…</li></ul>');
     host.appendChild(box);
     host.appendChild(mk('div', 'rk792-tint soft'));
     setTimeout(function () { try { incLoad(); } catch (e) {} }, 80);
     return { el: host, kind: 'inc', box: box };
   }
+  /* v793(사장님 실기기 스크린샷 2026-12-18 11:44) — 오른쪽 「0 돌발」로 비어 보이던 것
+     · Worker 기본 반경(큰 반경)은 ITS 응답이 늦어 0건으로 남는다 → 15km 부터 차례로
+     · 실패하면 마지막으로 받아 둔 목록(이 폰 기억 · 6시간)을 그대로 보여 준다
+     · 2분마다 스스로 다시 확인해 «0» 으로 방치하지 않는다 */
+  var INC_KEY = 'rk-inc-last-v793';
+  var INC_AT = 0, INC_T = 0;
+  function incCache(read) {
+    try {
+      if (read) return JSON.parse(localStorage.getItem(INC_KEY) || 'null');
+      localStorage.setItem(INC_KEY, JSON.stringify({ at: Date.now(), items: (REG.inc && REG.inc.items) || [] }));
+    } catch (e) {}
+    return null;
+  }
   function incLoad() {
-    var R = REG.inc; if (!R) return;
+    var R = REG.inc;
+    var mx = REG['mx:inc'];
+    if (!R && !mx) return;
     var ll = pos();
-    fetch(W + '/api/incident?lat=' + ll.lat + '&lng=' + ll.lng + '&r=40', { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        var it = (j && j.items) || [];
-        R.items = it;
-        paintInc(it);
-      }).catch(function () { paintInc(R.items || []); });
+    if (!INC_AT) {
+      var c = incCache(true);
+      if (c && c.items && c.items.length && (Date.now() - (c.at || 0)) < 6 * 3600e3) {
+        if (R) { R.items = c.items; paintInc(c.items); }
+        else paintInc2(mx, c.items);
+      }
+    }
+    var radii = [15, 25, 40];
+    var i = 0;
+    function one() {
+      if (i >= radii.length) { done(false); return; }
+      var r = radii[i++];
+      fetch(W + '/api/incident?lat=' + ll.lat + '&lng=' + ll.lng + '&radiusKm=' + r, { cache: 'no-store' })
+        .then(function (x) { return x.json(); })
+        .then(function (j) {
+          var it = (j && j.ok && j.items) || [];
+          if (it.length) { done(true, it); return; }
+          one();
+        })
+        ['catch'](function () { one(); });
+    }
+    function done(ok, items) {
+      INC_AT = Date.now();
+      if (!INC_T) INC_T = setInterval(function () { INC_AT = 0; try { incLoad(); } catch (e) {} }, 120000);
+      if (ok) {
+        if (R) { R.items = items; paintInc(items); }
+        else paintInc2(mx, items);
+        incCache(false);
+      } else {
+        var c = incCache(true);
+        var list = (c && c.items) || (R && R.items) || [];
+        if (R) { R.items = list; paintInc(list); }
+        else paintInc2(mx, list);
+      }
+    }
+    one();
   }
   function paintInc(items) {
     try { paintInc2(REG['mx:inc'], items); } catch (eM) {}
@@ -757,7 +801,7 @@
           var key2 = 'mx:inc';
           if (!REG[key2]) {
             var h2 = mk('div', 'rk792-bd');
-            var bx = mk('div', 'rk792-inc', '<div class="big"><b>0</b><span>돌발</span></div><ul></ul>');
+            var bx = mk('div', 'rk792-inc', '<div class="big"><b>·</b><span>돌발</span></div><ul><li>불러오는 중…</li></ul>');
             h2.appendChild(bx);
             REG[key2] = { el: h2, kind: 'mxinc', box: bx };
             setTimeout(function () { try { incLoad(); } catch (e) {} }, 80);
@@ -779,7 +823,8 @@
     var show = (items || []).slice(0, 2);
     ul.innerHTML = show.length
       ? show.map(function (x) { var t = (x.road ? '[' + x.road + '] ' : '') + (x.title || x.type || '돌발'); return '<li>' + esc(t.slice(0, 26)) + '</li>'; }).join('')
-      : '<li>지금 돌발 없음</li>';
+      : '<li>지금 돌발 없음 · 내 주변 조용합니다</li>';
+    if (big) big.textContent = String((items || []).length);
   }
 
   function hydrate() {

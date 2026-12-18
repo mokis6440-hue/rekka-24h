@@ -3,7 +3,7 @@
      · 윗줄 「무엇이든 말씀만 하세요」 옆에 강조 배지 [말로 다 하는 멀티앱]
      · 아랫줄 「마이크를 누르세요」
      · 하단 「말로 다 합니다」 중복 문구는 지우고 마이크 그림만 남긴다
-     · 화면 끝 문구는 한 줄로 통일: 「렉카연대 레키와 함께 · 미래를 보다, 현실에 산다!」
+     · 화면 끝 문구는 한 줄로 통일: 「미래를 보다, 현실을 산다. 편리함을 내 손에. — 렉카연대 · 레키와 함께」
    · 대문 모듈(gate-v604.js)이 화면을 만든 뒤에 붙으므로, 요소가 생길 때까지 짧게 기다렸다 붙인다.
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -11,7 +11,7 @@
   if (window.__rkGate611) return;
   window.__rkGate611 = 1;
 
-  var SIG = '렉카연대 레키와 함께 · 미래를 보다, 현실에 산다!';
+  var SIG = '미래를 보다, 현실을 산다. 편리함을 내 손에. — 렉카연대 · 레키와 함께';
   var MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
     + '<rect x="9" y="2.6" width="6" height="11" rx="3" fill="currentColor" fill-opacity=".25"/>'
     + '<path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.8v3.6"/></svg>';
@@ -63,9 +63,8 @@
     sg.setAttribute('data-sig', '611');
     sg.setAttribute('aria-label', SIG);
     sg.innerHTML = '<span class="gt-wx" id="gt-wx" hidden></span>'
-      + '<span class="gt-sg-1">렉카연대 레키와 함께</span>'
-      + '<span class="gt-sg-3" aria-hidden="true">·</span>'
-      + '<span class="gt-sg-2">미래를 보다, 현실에 산다!</span>';
+      + '<span class="gt-sg-1">미래를 보다, 현실을 산다.</span>'
+      + '<span class="gt-sg-2">편리함을 내 손에. — 렉카연대 · 레키와 함께</span>';
     /* v615 — 슬로건을 다시 그린 뒤에도 왼쪽 기상 배지가 살아 있게 바로 채운다 */
     try { if (window.rkGateWx) window.rkGateWx(); } catch (eWx) {}
     return true;

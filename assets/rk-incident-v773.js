@@ -24,6 +24,27 @@
   var RADIUS = 15;
 
   var S = { timer: 0, busy: 0, unsupported: 0, lastAt: 0, seen: {}, items: [], banner: 0, hideT: 0, shown: {} };
+  /* v793(사장님 지시 2026-12-18): 돌발 소식 배너는 위쪽 머리줄·3탭·창 머리줄을 절대 덮지 않는다.
+     · 화면 맨 아래(도크·플로팅 캡슐 위) 얇은 1줄 띠로만 뜬다.
+     · 카메라·대화방·통역방 등 창이 열려 있는 동안은 뜨지 않고, 창을 닫으면 다시 뜬다.
+     · X 로 닫으면 30분 동안 다시 뜨지 않는다(새 소식이 와도). */
+  var HIDE_KEY = 'rk-inc-hide-until';
+  var COOL_MS = 30 * 60 * 1000;
+  function hideUntil() { try { return parseInt(localStorage.getItem(HIDE_KEY) || '0', 10) || 0; } catch (e) { return 0; } }
+  function setCooldown() { try { localStorage.setItem(HIDE_KEY, String(Date.now() + COOL_MS)); } catch (e) {} }
+  function inCooldown() { return hideUntil() > Date.now(); }
+  function sheetOpen() {
+    var ids = ['cam-sheet', 'rk-vs', 'tr-sheet', 'vision-sheet', 'cctv-sheet', 'rkd-scan', 'code-sheet',
+      'admin-sheet', 'customer-reg-sheet', 'partner-reg-sheet', 'guide-sheet', 'qimg-sheet', 'rk-ntc-sheet'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (!el || el.hidden) continue;
+      try { if (getComputedStyle(el).display === 'none') continue; } catch (e) {}
+      return true;
+    }
+    try { if (document.body.classList.contains('rk-room-on')) return true; } catch (e2) {}
+    return false;
+  }
 
   function $(id) { try { return document.getElementById(id); } catch (e) { return null; } }
   function toast(m) { try { if (typeof setToast === 'function') setToast(m); } catch (e) {} }
@@ -128,6 +149,9 @@
     if (!box) return;
     var it = list[0];
     S.banner = it;
+    S.pending = list;
+    if (inCooldown()) { hideBanner(); return; }
+    if (sheetOpen()) { hideBanner(); setRetry(1600); return; }
     var tx = label(it);
     var d = distTxt(it.distKm != null ? it.distKm : distFromHere(it));
     box.querySelector('.rkl-inc-tx b').textContent = (it.kind === 'accident' || it.type2 === 'accident')
@@ -193,6 +217,17 @@
     if (box) { try { box.classList.remove('on'); } catch (e0) {} box.hidden = true; }
     document.body.classList.remove('rk-inc-on');
   }
+  /* 창이 닫히면 보류해 둔 소식을 다시 띄운다 */
+  var RETRY_T = 0;
+  function setRetry(ms) {
+    try { clearTimeout(RETRY_T); } catch (e) {}
+    RETRY_T = setTimeout(function () {
+      if (!S.pending || !S.pending.length) return;
+      if (sheetOpen()) { setRetry(1600); return; }
+      if (inCooldown()) return;
+      showBanner(S.pending);
+    }, ms || 1600);
+  }
   function ensureBanner() {
     var box = $('rk-inc-banner');
     if (box) return box;
@@ -215,6 +250,8 @@
     });
     box.querySelector('.rkl-inc-x').addEventListener('click', function (ev) {
       if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      setCooldown();          /* X = 30분 동안 다시 뜨지 않음(사장님 지시 v793) */
+      S.pending = null;
       hideBanner();
       return false;
     });
@@ -227,13 +264,17 @@
     var st = document.createElement('style');
     st.id = 'rk-inc-css';
     st.textContent = ''
-      + '#rk-inc-banner{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%) translateY(-8px);'
-      + 'z-index:9997;display:flex;align-items:center;gap:7px;max-width:calc(100vw - 16px);width:max-content;padding:6px 8px 6px 7px;'
+      + '#rk-inc-banner{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px) + var(--rk-cap-h, 0px));top:auto;transform:translateX(-50%) translateY(8px);'
+      + 'z-index:405;display:flex;align-items:center;gap:7px;max-width:calc(100vw - 12px);width:max-content;padding:5px 7px 5px 6px;'
       + 'border-radius:14px;border:1.5px solid #7dd3fc;background-image:linear-gradient(135deg,#f0f9ff,#e0f2fe);'
       + 'box-shadow:0 10px 26px rgba(2,8,20,.28);opacity:0;transition:opacity .24s ease,transform .24s ease;pointer-events:auto;'
       + 'font-family:var(--rk-font,Pretendard,"Noto Sans KR","Malgun Gothic",-apple-system,system-ui,sans-serif)}'
       + '#rk-inc-banner[hidden]{display:none !important}'
       + '#rk-inc-banner.on{opacity:1;transform:translateX(-50%) translateY(0)}'
+      /* 얇은 1줄 띠 — 머리줄·3탭·창 머리줄을 덮지 않는다 */
+      + '#rk-inc-banner .rkl-inc-rk{width:26px;height:26px}'
+      + '#rk-inc-banner .rkl-inc-tx b{font-size:10px}'
+      + '#rk-inc-banner .rkl-inc-tx i{font-size:11px;max-width:48vw}'
       + '#rk-inc-banner .rkl-inc-rk{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #bae6fd}'
       + '#rk-inc-banner .rkl-inc-tx{min-width:0;display:flex;flex-direction:column;gap:1px;flex:1 1 auto}'
       + '#rk-inc-banner .rkl-inc-tx b{font-size:10.5px;font-weight:900;letter-spacing:-.3px;color:#b91c1c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
@@ -330,6 +371,13 @@
   function boot() {
     ensureBanner();
     addCss();
+    /* v793 — 창(카메라·대화방·통역방)이 열리면 배너는 즉시 내리고, 닫히면 다시 띄운다 */
+    setInterval(function () {
+      var box = $('rk-inc-banner');
+      if (!box) return;
+      var on = !box.hidden && box.classList.contains('on');
+      if (on && sheetOpen()) hideBanner();
+    }, 1200);
     setTimeout(function () { poll(false); }, 7000);
     S.timer = setInterval(function () { poll(false); }, PERIOD);
     try {

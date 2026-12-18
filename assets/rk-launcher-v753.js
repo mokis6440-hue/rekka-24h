@@ -603,7 +603,7 @@
     if (S.style === 'multi') { R_HOME.hidden = true; return; }
     var html = '<div class="rkla-wrap">'
       + '<header class="rkla-hd">'
-        + '<div class="rkla-brand"><img src="assets/rekki-home-logo.png" alt="렉카연대"><div><b>렉카연대</b><i>편리함을 내 손에 · 미래를 보다, 현실에 산다!</i></div></div>'
+        + '<div class="rkla-brand"><img src="assets/rekki-home-logo.png" alt="렉카연대"><div><b>렉카연대</b><i>미래를 보다, 현실을 산다. 편리함을 내 손에. — 렉카연대 · 레키와 함께</i></div></div>'
         + '<div class="rkla-hd-r"><a class="rkla-tel" href="tel:15994984" aria-label="대표번호 1599-4984로 전화">' + sPhone() + '1599-4984</a></div>'
       + '</header>'
       + styleSwitchHtml('rkla-switch');
@@ -657,7 +657,7 @@
       + '<button type="button" class="rkla-searchpill" data-act="open-drawer-search" aria-label="앱 검색 — 앱 전체 서랍 열기">' + sSearch() + '<span><b>앱 검색</b> · 63개 앱을 이름으로 찾기</span></button>'
       + '<button type="button" class="rkla-appsbtn" data-act="open-drawer" aria-label="앱 전체 서랍 열기">' + sGrid() + '앱 전체</button>'
       + '</div>'
-      + '<div class="rkla-sign">렉카연대 레키와 함께 · 미래를 보다, 현실에 산다!</div>'
+      + '<div class="rkla-sign">미래를 보다, 현실을 산다. 편리함을 내 손에. — 렉카연대 · 레키와 함께</div>'
       + '</div>';
     R_HOME.innerHTML = html;
     try { R_HOME.setAttribute('data-wp', wp); } catch (e) {}
