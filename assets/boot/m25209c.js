@@ -5846,7 +5846,7 @@ function rk800FastIntent(raw) {
     return { ok: true, fast: true, corrected: s0, intent: 'screen', tool: 'screen', command: sc, confidence: 0.95, needs_confirm: false, candidates: [] };
   }
   /* 화면 하나 열기 — 전국 관제·레키 TV·유리 폴더 */
-  if (/(전국관제|관제화면|관제상황실|레키tv|레키TV|멀티모니터|유리폴더|1:1대화방|대화방)/i.test(s0) && /(틀어|열어|켜|보여|띄워|화면)/.test(s) && s.length <= 26) {
+  if (/(전국관제|관제화면|관제상황실|레키tv|멀티모니터|유리폴더|1:1대화방|대화방)/.test(s) && /(틀어|열어|켜|보여|띄워|화면|틀면)/.test(s) && s.length <= 26) {
     return { ok: true, fast: true, corrected: s0, intent: 'open_screen', tool: 'open_screen', command: s0, confidence: 0.95, needs_confirm: false, candidates: [] };
   }
   /* 서류함 열기 */

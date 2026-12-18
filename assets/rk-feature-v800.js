@@ -312,7 +312,7 @@
   function docClose() { var o = el(DOC_OVERLAY_ID); if (o) { try { o.parentNode.removeChild(o); } catch (e) {} } try { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; } catch (e2) {} }
   function docIndexLoad() {
     if (DOC_INDEX) return Promise.resolve(DOC_INDEX);
-    return fetch('assets/doc-index-v800.json?v=800f', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { DOC_INDEX = j || { aliases: {}, docs: [] }; return DOC_INDEX; })
+    return fetch('assets/doc-index-v800.json?v=800g', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { DOC_INDEX = j || { aliases: {}, docs: [] }; return DOC_INDEX; })
       .catch(function () { DOC_INDEX = { aliases: {}, docs: [] }; return DOC_INDEX; });
   }
   function docFlat(x) { return String(x || '').toLowerCase().replace(/\s+/g, '').replace(/[·.,\/\-]/g, ''); }
@@ -385,7 +385,7 @@
   global.rk800DocIsOpen = function () { return !!el(DOC_OVERLAY_ID); };
 
   /* ── respond 래퍼: 표준 요금표·경로 지도 명령을 먼저 받는다 ──────────────── */
-  (function hookRespond() {
+  function hookRespond() {
     try {
       if (typeof window.respond !== 'function' || window.respond.__rk800ft) return;
       var orig = window.respond;
@@ -444,7 +444,10 @@
       window.respond = w;
       try { respond = w; } catch (e1) {}
     } catch (e) {}
-  })();
+  }
+  hookRespond();
+  window.rk800HookRespond = hookRespond;
+  var _hkN = 0; var _hkT = setInterval(function () { _hkN++; hookRespond(); if ((window.respond && window.respond.__rk800ft) || _hkN > 120) clearInterval(_hkT); }, 500);
 
   /* 창 닫기(뒤로/상단 닫기)에도 오버레이를 함께 닫는다 */
   (function hookClose() {
