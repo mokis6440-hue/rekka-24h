@@ -1,6 +1,12 @@
 /* m25209c — index.html L25209 에서 분리 (v621) */
-var RK_VAD = { threshold: 0.64, prefix_padding_ms: 280, silence_duration_ms: 650 };   /* v711 — 0.78→0.64 (일반 발화·사투리·짧은 단어가 잘리지 않게, 잡음 제거 near_field 유지) */
+/* v800 — 2~3m 원거리 인식(VAD 문턱 0.5 · 프리롤 350ms) + 첫 응답 1초 목표(말끝 무음 350ms) */
+var RK_VAD = { threshold: 0.5, prefix_padding_ms: 350, silence_duration_ms: 350 };
+/* v800 — 1단계 받아쓰기 힌트(키워드 목록만 — 문장형 프롬프트는 전사에 새어 나오므로 금지, 구 v538) */
+var RK800_STT_PROMPT = '렉카연대 24시 긴급출동, 레키, 렉카, 견인, 구난, 구난동의서, 표준요금계산서, 요금, 견적, 출동, 윈치, 크레인, 하체작업, 프로펠러, 액슬, 적재, 캠프 하차, 할증, 야간, 톤, 트레일러, 윙바디, 냉동탑차, 탱크로리, 특장차, 고속도로, CCTV, 나들목, 매송IC, 봉담, 팔탄, 목감, 시흥, 안산, 네이버, 유튜브, 카메라, 번호판, 차종, 사진 분석, 내 위치, 날씨, 미세먼지, 지도, 길안내, 1599-4984';
+var rkRtTrModel = 'gpt-4o-transcribe';
 function rkVadJson(create) {
+  var tr = { model: rkRtTrModel };
+  if (rkRtTrModel !== 'gpt-4o-mini-transcribe') { tr.language = 'ko'; tr.prompt = RK800_STT_PROMPT; }
   return JSON.stringify({ type: 'session.update', session: { type: 'realtime', audio: {
     input: {
       turn_detection: {
@@ -11,7 +17,7 @@ function rkVadJson(create) {
         create_response: !!create,
         interrupt_response: true
       },
-      transcription: { model: 'gpt-4o-mini-transcribe' }
+      transcription: tr
     },
     output: { voice: 'marin' }
   } } });
@@ -24,7 +30,7 @@ var RK_NOISE_WORDS = {
 function rkRtNoiseTurn(raw, fixed) {
   var t = String(raw || '').replace(/[\s.,!?~…·"'`()\[\]{}<>-]/g, '');
   if (!t) return true;                                  /* 전사가 비었으면 소음 */
-  if (t.length <= 1) return !/^[네예응옳맞좋]$/.test(t);   /* 한 글자: 뜻있는 대답만 통과 */
+  if (t.length <= 1) return !/^[네예응옳맞좋켜꺼해]$/.test(t);   /* v800 — 한 글자: 뜻있는 대답·명령(켜·꺼·해)도 통과 */
   if (RK_NOISE_WORDS[t] === 1) return true;
   if (t.length <= 3 && /^(?:어|아|음|으|그|에|저)+$/.test(t)) return true;   /* 늘어진 신음 */
   var f = String(fixed || '').trim();
@@ -639,6 +645,7 @@ function rkRtCaptionClear(text) {
 }
 function rkRtStop(silent) {
   rkRtActive = false;
+  try { if (typeof rk800OnStop === 'function') rk800OnStop(); } catch (e800x) {}
   rkRtDc = null;
   try { clearTimeout(window._rkAsrT); } catch (eAsr0) {}
   try { rkVsAsrStop(); } catch (eAsr1) {}
@@ -756,6 +763,8 @@ function rkRtStart() {
       if (!rkRtActive) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} return; }
       (function (stream) {
         rkRtStream = stream;
+        try { var _mt = stream.getAudioTracks()[0]; var _ms = (_mt && _mt.getSettings) ? _mt.getSettings() : {}; window._rkMicInfo = { sampleRate: _ms.sampleRate || 0, channelCount: _ms.channelCount || 0, echoCancellation: _ms.echoCancellation, noiseSuppression: _ms.noiseSuppression, autoGainControl: _ms.autoGainControl }; } catch (e800mi) {}
+        try { rk800OnSessionOpen(); } catch (e800o) {}
         var pc = new RTCPeerConnection();
         rkRtPc = pc;
         /* v536 — 화면에 붙어 있는 #rk-rt-audio 를 쓴다. 붙지 않은 new Audio() 는
@@ -865,6 +874,7 @@ function rkRtStart() {
               try { if (curAiText) { rkRtAiSpokenPush(curAiText); window._rkAiLastText = curAiText; } } catch (eSpS) {}
               try { rkRtEchoLock(700); } catch (eLk0) {}
               window._rkQuickFired = 0;            /* v552 — 말을 시작할 때마다 다시 살린다(한 번 쓰고 안 풀리던 문제) */
+              try { rk800OnSpeechStart(); } catch (e800s) {}
               try { rkRtCtxRefresh(rkRtDc); } catch (eCtx2) {}   /* v566 — 시각이 넘어갔으면 새 시각·위치 */
               curAiText = ''; curUserText = ''; rkRtSpeakingNow = true;
               /* v344 — 고객이 말을 시작하면 만들던 응답만 끊는다(이중 응답·목소리 겹침 방지) */
@@ -877,6 +887,7 @@ function rkRtStart() {
               setRtSub('[mic] 듣는 중…');
             } else if (m.type === 'input_audio_buffer.speech_stopped') {
               rkRtSpeakingNow = false;
+              try { rk800OnSpeechStop(); } catch (e800st) {}
               try { var eq1 = document.getElementById("rk-rt-eq"); if (eq1) eq1.style.display = "none"; } catch (eEq1) {}
               if (!curUserText) setRtSub('[wait] 알아듣는 중…');
             } else if (m.type === 'conversation.item.input_audio_transcription.delta' && m.delta) {
@@ -898,6 +909,7 @@ function rkRtStart() {
               if (rkRtEchoLocked() || rkRtEchoFragment(curUserText)) { try { rkRtSubClear(); } catch (eLk2) {} return; }
               try { window._rkSrvMeAt = Date.now(); } catch (eSrvAt) {}
               setRtSub('[me] ' + curUserText);
+              try { rk800OnPartial(curUserText); } catch (e800p) {}
               /* v601 — 말이 끝나기 전에도 확실한 티비 명령은 한 번만 바로 실행(0.1초 직통) */
               try {
                 if (!window._rkQuickFired && window.rkTvVoiceStrong && rkTvVoiceStrong(curUserText)) {
@@ -967,6 +979,8 @@ function rkRtStart() {
                 try { rkRtNoiseCancel(dc); } catch (eNz) {}
                 return;
               }
+              /* v800 — 2단계 이해·의도 파이프라인 시작(비동기 · 실패하면 기존 Realtime 흐름 그대로) */
+              try { rk800OnFinal(m.transcript, ut); } catch (e800f) {}
               /* v513 — 번호 변조 방지용: 고객이 실제로 말한 자막 원문을 남긴다 */
               try { window._rkUserHeard = (window._rkUserHeard || []).concat([String(m.transcript)]).slice(-4); } catch (eHd) {}
               if (ut && ((ut.split(',').length >= 5 && /IC|톤|요금/.test(ut)) || /표준요금계산서.*구난동의서.*매송IC/.test(ut))) { ut = ''; }
@@ -1085,6 +1099,7 @@ function rkRtStart() {
               /* v562 — 답변 음성이 실제로 나오기 시작하면 카드가 곧바로 반응하게 한다.
                  (전사 delta 가 늦거나 비어 있어도 "말하고 있어요"가 먼저 떠 멈춘 것처럼 보이지 않는다) */
               window._rkAiSpeakAt = Date.now();
+              try { rk800OnFirstSound(); } catch (e800fs) {}
               try { rkRtAudioPaint(true); } catch (eApA) {}
               try { rkRtPlay(true); } catch (ePlA) {}
               if (!curAiText) { try { setRtSub('[ai] 레키가 말하고 있어요…'); } catch (eAiA) {} }
@@ -1125,6 +1140,7 @@ function rkRtStart() {
                 /* v565 — 자막만 뜨고 소리가 안 나오면 같은 문장을 TTS 로 즉시 읽어 준다 */
                 try { if (rkRtAudioBroken()) rkVoiceSpeakFallback(at); } catch (eVf) {}
                 try { if (window.rkVsSuggest) rkVsSuggest(at); } catch (eVsS) {}   /* v547 — 필요할 때만 뜨는 정보 칩 */
+                try { rk800OnAiDone(at); } catch (e800d) {}
                 var keepHome = false;
                 try { keepHome = !!window._rkRtKeepHome; window._rkRtKeepHome = false; } catch (eKh1) {}
                 /* v513 — 문자는 창만 열린다. "전송했습니다" 자막은 사실로 고쳐 보여 준다 */
@@ -1145,6 +1161,14 @@ function rkRtStart() {
             } else if (m.type === 'error') {
               var em = String((m.error && m.error.message) || '');
               if (/quota|billing|limit|insufficient/i.test(em)) fallback();
+              /* v800 — 전사 모델·language·prompt 를 세션이 거부하면 옛 mini 전사(프롬프트 없음)로 즉시 폴백 */
+              try {
+                if (rkRtTrModel !== 'gpt-4o-mini-transcribe' && /transcri|prompt|language|model|invalid|unsupported/i.test(em)) {
+                  rkRtTrModel = 'gpt-4o-mini-transcribe';
+                  try { dc.send(rkVadJson(true)); } catch (e800trf) {}
+                  try { rk800Log('stt_fallback_mini', { em: em.slice(0, 80) }); } catch (e800l) {}
+                }
+              } catch (e800er) {}
             }
           } catch (eDc) {}
         };
@@ -5610,3 +5634,643 @@ var RK_TV_HAZ = [
   '92.2 65.6 69.9 76.5 20.5 78.8 33.2 78.8 46.0 78.8 90.6 65.6 68.7 76.5 20.3 78.8 32.8 78.8 45.3 78.8 90.6 65.6 68.7 76.5 20.3 78.8 32.8 78.8 45.3 78.8 89.4 64.2 68.2 74.8 21.3 77.0 33.4 77.0 45.5 77.0 87.5 62.8 67.5 72.4 23.2 74.4 34.7 74.4 46.1 74.4 87.5 63.3 68.2 72.6 25.4 74.6 36.4 74.6 47.5 74.6 85.1 61.1 67.1 69.6 27.3 71.4 37.6 71.4 47.9 71.4 82.7 61.1 66.1 68.9 29.2 70.6 38.7 70.6 48.2 70.6 84.4 61.1 68.0 68.9 31.6 70.6 41.0 70.6 50.4 70.6 84.4 61.1 68.6 68.9 33.7 70.6 42.7 70.6 51.7 70.6 84.4 61.1 69.3 68.9 35.9 70.6 44.5 70.6 53.1 70.6 83.2 59.7 69.1 67.2 37.9 68.8 46.0 68.8 54.0 68.8 82.0 59.2 68.6 66.6 38.9 68.1 46.6 68.1 54.2 68.1',
   '93.8 71.0 73.1 72.6 58.7 77.2 65.1 78.0 81.0 78.8 92.5 71.5 72.7 73.0 59.1 77.5 65.1 78.3 80.3 79.0 90.6 69.3 72.0 70.7 59.1 74.7 64.8 75.4 79.1 76.1 90.6 69.0 72.6 70.2 60.1 74.0 65.7 74.6 79.5 75.2 90.6 69.9 73.2 71.1 61.2 74.6 66.5 75.2 79.9 75.7 90.6 67.5 73.8 68.5 62.2 71.6 67.4 72.1 80.3 72.6 88.2 66.3 72.7 67.3 61.9 70.3 66.7 70.8 78.6 71.3 86.3 66.3 71.9 67.3 61.9 70.3 66.4 70.8 77.4 71.3 83.9 67.2 70.7 68.1 61.6 70.9 65.7 71.4 75.8 71.8 81.5 64.5 69.6 65.3 61.3 67.7 65.0 68.1 74.2 68.5 82.5 63.3 71.0 64.0 63.0 66.4 66.5 66.8 75.4 67.1 84.4 64.2 73.0 64.9 65.1 67.0 68.6 67.3 77.4 67.7 84.4 66.3 73.0 67.2 65.1 69.8 68.6 70.2 77.4 70.6 82.0 66.6 71.2 67.6 63.8 70.5 67.1 71.0 75.4 71.5 81.2 66.3 70.3 67.3 62.8 70.3 66.2 70.8 74.5 71.3 82.5 65.4 70.8 66.5 62.7 69.7 66.3 70.2 75.3 70.8 84.4 68.1 72.2 69.3 63.8 72.9 67.5 73.5 76.9 74.1 84.4 69.7 72.2 70.9 63.8 74.4 67.5 75.0 76.9 75.6 84.4 70.6 72.2 71.7 63.8 75.0 67.5 75.6 76.9 76.1 84.4 71.5 72.2 72.6 63.8 75.6 67.5 76.1 76.9 76.7 84.4 71.8 72.2 72.8 63.8 75.8 67.5 76.3 76.9 76.8',
 ];
+
+/* ══ v800 — 🎙 레키 음성 2단계 파이프라인 (받아쓰기 강화 → 이해·의도 → 즉답) ══════════
+   1단계: Realtime 입력 전사 gpt-4o-transcribe(language ko + 렉카 용어 힌트)
+          · 부분 전사(delta)가 오면 디바운스 후 2단계 이해를 미리 호출(스페큘러티브)
+          · 확정 전사가 부분과 비슷하면 그 결과를 재사용(추가 호출 0)
+   2단계: Worker /api/intent(gpt-5.4-nano · reasoning none — 가장 빠른 등급)
+          → 오인식 보정 · 의도 · 도구 · 정규화 명령 · confidence · candidates · needs_confirm
+          → 최근 대화 맥락(지시어 해결)
+   즉답  : 빈출 확인 멘트는 세션 시작 때 /api/tts(marin)로 미리 받아 둔 선응답 캐시로 즉시 재생
+   되묻기: 확신이 낮으면 추측 실행 대신 "혹시 ○○요, △△요?" 한 번만 → 같은 발화 또 흐리면
+          "잘 못 들었어요, 한 번만 다시 말해 주세요." 후 대기(2회 이상 반복 금지)
+   카메라: camera_analyze → 기존 만능 카메라 촬영·분석(rkCamOpen→rkCamShoot→rkAnalyzeLastPhoto /
+          rkCamAskPhotoQ) → 결과를 rkVisionAutoSay 로 말로 답한다(카메라 UI·레이아웃은 그대로)
+   폴백  : /api/intent 가 1.2초 안에 답하지 않거나 실패하면 아무것도 가로채지 않는다 →
+          기존 Realtime 단독 대화가 그대로 이어진다.
+   기억  : 세션 id 로 /api/mem/turn 에 턴당 1회 저장(최근 8턴 · 1시간 TTL · Worker KV · 마스킹)
+*/
+var RK800_WORKER = 'https://rekka-ai-proxy.mokis6440.workers.dev';
+var RK800_WARM_TEXT = {
+  app_open_naver: '네, 네이버 열어드릴게요.',
+  app_open_youtube: '네, 유튜브 열어드릴게요.',
+  app_open_cctv: '네, 고속도로 CCTV 보여드릴게요.',
+  app_open_general: '네, 바로 열어드릴게요.',
+  camera: '네, 카메라 켜드릴게요.',
+  camera_analyze: '네, 카메라로 확인해 드릴게요.',
+  quote: '네, 요금 확인해 드릴게요.',
+  weather: '네, 날씨 확인해 드릴게요.',
+  maps: '네, 경로 확인해 드릴게요.',
+  dispatch: '네, 출동 접수 도와드릴게요. 대표번호는 일오구구 사구팔사입니다.',
+  track: '네, 현재 위치 확인해 드릴게요.',
+  screen: '네, 바로 바꿔드릴게요.',
+  general: '네, 바로 확인해 드릴게요.',
+  _clarify_ny: '혹시 네이버요, 유튜브요?',
+  _clarify_retry: '잘 못 들었어요, 한 번만 다시 말해 주세요.',
+  _clarify_again: '잘 못 들었어요. 다시 한 번 말씀해 주세요.'
+};
+var RK800_ACK = RK800_WARM_TEXT;
+var RK800_CONTROL = { app_open: 1, camera: 1, camera_analyze: 1, quote: 1, weather: 1, maps: 1, cctv: 1, dispatch: 1, call: 1, sms: 1, track: 1, screen: 1 };
+var RK800_CFG = { controlThr: 0.78, clarifyThr: 0.65, intentTimeout: 1200, partialTimeout: 1700, partialDelay: 140 };
+
+var rk800Seq = 0;
+var rk800Warm = { on: false, map: {}, byText: {} };
+var rk800Spec = { timer: 0, promise: null, forId: 0, text: '', res: null };
+window._rk800Log = [];
+window._rk800Stats = { turns: 0, executed: 0, clarify: 0, specHits: 0, fallbacks: 0, memSaved: 0 };
+window._rk800Clar = { count: 0, at: 0, raw: '', question: '', options: [] };
+
+function rk800Log(ev, d) {
+  try {
+    var o = d && typeof d === 'object' ? d : {};
+    o.ev = ev; o.at = Date.now();
+    window._rk800Log.push(o);
+    if (window._rk800Log.length > 200) window._rk800Log.shift();
+  } catch (e) {}
+}
+function rk800SidGet() {
+  try {
+    var s = sessionStorage.getItem('rk800_sid');
+    if (!s) { s = 'v8' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); sessionStorage.setItem('rk800_sid', s); }
+    return s;
+  } catch (e) {
+    if (!window._rk800Sid) window._rk800Sid = 'v8' + Math.random().toString(36).slice(2, 10);
+    return window._rk800Sid;
+  }
+}
+function rk800OpenApp() {
+  try {
+    var vs = document.getElementById('rk-vs');
+    if (vs && !vs.hidden) {
+      var w = document.getElementById('vs-wall');
+      if (w) {
+        var ps = w.querySelectorAll('.vs-tv');
+        for (var i = 0; i < ps.length; i++) {
+          if (!ps[i].hidden) return ps[i].getAttribute('data-app') || '';
+        }
+      }
+    }
+  } catch (e) {}
+  return '';
+}
+function rk800Strip(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, '').replace(/[.,!?~"'“”‘’()\-]/g, ''); }
+function rk800Sim(a, b) {
+  var x = rk800Strip(a), y = rk800Strip(b);
+  if (!x || !y) return 0;
+  if (x === y) return 1;
+  if (x.indexOf(y) >= 0 || y.indexOf(x) >= 0) {
+    var l = Math.min(x.length, y.length), L = Math.max(x.length, y.length);
+    return L ? (0.6 + 0.4 * l / L) : 0;
+  }
+  var m = 0, n = Math.min(x.length, y.length);
+  while (m < n && x.charAt(m) === y.charAt(m)) m++;
+  return m / Math.max(x.length, y.length);
+}
+
+/* ── 발화 생명주기 ──────────────────────────────────────────────────────── */
+function rk800OnSpeechStart() {
+  window._rk800SpeechStopAt = 0;
+  window._rk800Turn = null;
+  window._rk800ClarQ = window._rk800ClarQ || '';
+}
+function rk800OnSpeechStop() {
+  window._rk800SpeechStopAt = Date.now();
+  window._rk800FirstSoundLogged = 0;
+  rk800Log('speech_stop', {});
+}
+function rk800OnFirstSound() {
+  try {
+    var t = window._rk800Turn;
+    var st = window._rk800SpeechStopAt || (t && t.speechStoppedAt) || 0;
+    if (!st) return;
+    if (t) {
+      if (!t.firstSoundAt) {
+        t.firstSoundAt = Date.now(); t.firstSoundKind = 'rt';
+        rk800Log('first_sound', { ms: t.firstSoundAt - st, kind: 'rt' });
+        if (window._rk800Turn === t) window._rk800FirstSoundLogged = 1;
+      }
+    } else if (!window._rk800FirstSoundLogged) {
+      window._rk800FirstSoundLogged = 1;
+      rk800Log('first_sound', { ms: Date.now() - st, kind: 'rt' });
+    }
+  } catch (e) {}
+}
+
+function rk800TurnMake(text) {
+  rk800Seq++;
+  var t = {
+    id: rk800Seq, raw: String(text || ''), fixed: String(text || ''), at: Date.now(),
+    completed: false, done: false, executed: false, memSaved: false,
+    speechStoppedAt: window._rk800SpeechStopAt || 0, firstSoundAt: 0
+  };
+  window._rk800Turn = t;
+  window._rk800Stats.turns++;
+  return t;
+}
+
+/* ── 1단계 부분 전사 → 2단계 선행 호출(스페큘러티브) ───────────────────────── */
+function rk800OnPartial(text) {
+  if (typeof rkRtActive === 'undefined' || !rkRtActive) return;
+  var cur = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!cur || cur.length < 3) return;
+  try { if (typeof rkRtForeignHalluc === 'function' && rkRtForeignHalluc(cur)) return; } catch (e0) {}
+  var t = window._rk800Turn;
+  if (!t || t.completed || t.done) t = rk800TurnMake(cur);
+  else t.raw = cur;
+  if (rk800Spec.timer) clearTimeout(rk800Spec.timer);
+  var myId = t.id, myText = cur;
+  rk800Spec.timer = setTimeout(function () {
+    rk800Spec.timer = 0;
+    try {
+      if (typeof rkRtActive === 'undefined' || !rkRtActive) return;
+      var tt = window._rk800Turn;
+      if (!tt || tt.id !== myId || tt.completed) return;
+      if (rk800Spec.promise && rk800Spec.forId === myId) return;
+      rk800Spec.forId = myId; rk800Spec.text = myText; rk800Spec.res = null;
+      rk800Spec.promise = rk800IntentCall(myText, true).then(function (res) {
+        if (res && res.ok && rk800Spec.forId === myId) { rk800Spec.res = res; rk800Spec.resText = myText; }
+        return res;
+      });
+    } catch (e1) {}
+  }, RK800_CFG.partialDelay);
+}
+
+/* ── 즉답 로컬 매칭(빈출 제어 명령은 모델 응답을 기다리지 않고 바로 — 선응답 캐시와 함께) ── */
+function rk800FastIntent(raw) {
+  var s0 = String(raw || '').toLowerCase().replace(/[.,!?~"'“”‘’()\-]/g, ' ').replace(/\s+/g, ' ').trim();
+  var s = s0.replace(/\s+/g, '');
+  if (!s || s.length > 30) return null;
+  s = s.replace(/^(?:레키야|레키|렉키야|렉키|렉카야|레카야)[ ,]?/, '');
+  if (!s) return null;
+  /* 카메라 분석(제어보다 먼저) */
+  if (/(이거|이게|이것|사진|찍은거|현장|방금).*(뭐야|뭐지|뭔가요|뭔데|무슨차|차종|번호판|분석|판독|고장|파손|부품|상태)/.test(s)
+      || /^(차종|번호판|사진)?(봐봐|읽어줘|읽어|분석해줘?|판독해줘?)$/.test(s)
+      || /^(차종|번호판)(봐봐|읽어줘|읽어|봐)$/.test(s)) {
+    var q = '사진 분석';
+    if (/번호판/.test(s)) q = '사진 분석: 번호판 읽어줘';
+    else if (/차종|무슨차/.test(s)) q = '사진 분석: 차종 봐줘';
+    else if (/고장|파손/.test(s)) q = '사진 분석: ' + s0;
+    return { ok: true, fast: true, corrected: s0, intent: 'camera_analyze', tool: 'camera_analyze', command: q, confidence: 0.97, needs_confirm: false, candidates: [] };
+  }
+  /* 앱 열기 — 네이버·유튜브 */
+  if (/^(네이버)(열어줘?|열어|켜줘?|켜|보여줘?|보여|띄워줘?|띄워|화면)?$|^네이버(열어|켜|보여|띄워)/.test(s) && s.length <= 14) {
+    return { ok: true, fast: true, corrected: '네이버 열어줘', intent: 'app_open', tool: 'app_open', command: '네이버 열어줘', confidence: 0.97, needs_confirm: false, candidates: [] };
+  }
+  if (/^(유튜브|유투브)(열어줘?|열어|켜줘?|켜|보여줘?|보여|띄워줘?|띄워|화면)?$|^(유튜브|유투브)(열어|켜|보여|띄워)/.test(s) && s.length <= 14) {
+    return { ok: true, fast: true, corrected: '유튜브 열어줘', intent: 'app_open', tool: 'app_open', command: '유튜브 열어줘', confidence: 0.97, needs_confirm: false, candidates: [] };
+  }
+  /* 도로 CCTV */
+  if (/(cctv|씨씨티브이|씨시티비)/.test(s) && /(열어|켜|보여|틀어|띄워|봐|화면)/.test(s) && s.length <= 24) {
+    var cc = /고속도로/.test(s) ? '고속도로 CCTV 보여줘' : 'CCTV 열어줘';
+    return { ok: true, fast: true, corrected: s0, intent: 'cctv', tool: 'cctv', command: cc, confidence: 0.96, needs_confirm: false, candidates: [] };
+  }
+  /* 카메라 열기 */
+  if (/^(카메라|캠)(켜줘?|켜|열어줘?|열어|실행|틀어)$/.test(s) || (/카메라/.test(s) && /(켜|열어)/.test(s) && s.length <= 14)) {
+    return { ok: true, fast: true, corrected: '카메라 켜줘', intent: 'camera', tool: 'camera', command: '카메라 켜줘', confidence: 0.96, needs_confirm: false, candidates: [] };
+  }
+  if (/^(사진|찰칵|셔터)(찍어줘?|찍어|찍)$/.test(s)) {
+    return { ok: true, fast: true, corrected: '사진 찍어', intent: 'camera', tool: 'camera', command: '사진 찍어', confidence: 0.95, needs_confirm: false, candidates: [] };
+  }
+  /* 내 위치 */
+  if (/^(지금)?어디야$|^지금어디|^내위치|^현재위치|^나지금어디|^여기어디|실시간위치/.test(s) && s.length <= 14) {
+    return { ok: true, fast: true, corrected: '지금 어디야', intent: 'track', tool: 'track', command: '실시간 위치', confidence: 0.96, needs_confirm: false, candidates: [] };
+  }
+  /* 화면 제어 */
+  if (/^(창닫아|닫아|닫아줘|첫화면|처음화면|처음으로|홈으로|싹지워|다닫아|다지워)$/.test(s)) {
+    var sc = /싹지워|다닫아|다지워/.test(s) ? '싹 지워' : (/첫화면|처음|홈/.test(s) ? '첫화면' : '닫아');
+    return { ok: true, fast: true, corrected: s0, intent: 'screen', tool: 'screen', command: sc, confidence: 0.95, needs_confirm: false, candidates: [] };
+  }
+  /* 요금 — "5톤 견인 얼마야"·"5톤 견인이요" 같은 단순 한 줄 질문 */
+  var numMap = { '이점오': '2.5', '삼점오': '3.5', '일': '1', '이': '2', '삼': '3', '사': '4', '오': '5', '육': '6', '칠': '7', '팔': '8', '구': '9', '십': '10', '십이': '12', '십오': '15', '이십오': '25' };
+  var tonM = s.match(/([0-9]+(?:\.[0-9]+)?|이점오|삼점오|이십오|십이|십오|일|이|삼|사|오|육|칠|팔|구|십)톤(짜리|급)?/);
+  var kindM = s.match(/(견인|구난|크레인)/);
+  var askM = /(얼마|요금|비용|견적|궁금|알려)/.test(s);
+  var qstyle = /^([0-9.]+|이점오|삼점오|이십오|십이|십오|일|이|삼|사|오|육|칠|팔|구|십)톤?(윙바디|윙|트레일러|추레라|덤프|탑차|냉동탑차|카고|트럭|특장|리프트)?(견인|구난|크레인)(이요|요|이에요|예요)?$/.test(s);
+  if (tonM && kindM && (askM || qstyle)) {
+    var tn = numMap[tonM[1]] || tonM[1];
+    var specialM = s.match(/(윙바디|윙|트레일러|추레라|덤프|탑차|냉동탑차|카고|트럭|특장|리프트)/);
+    var sp = specialM ? specialM[1] : '';
+    sp = sp === '윙' ? '윙바디' : (sp === '추레라' ? '트레일러' : sp);
+    var cmd = tn + '톤 ' + (sp ? sp + ' ' : '') + kindM[1] + ' 요금';
+    return { ok: true, fast: true, corrected: s0, intent: 'quote', tool: 'quote', command: cmd, confidence: 0.92, needs_confirm: false, candidates: [] };
+  }
+  return null;
+}
+
+/* ── 확정 전사 → 2단계 적용 ──────────────────────────────────────────────── */
+function rk800OnFinal(raw, ut) {
+  if (typeof rkRtActive === 'undefined' || !rkRtActive) return;
+  var cur = String(raw || '').replace(/\s+/g, ' ').trim();
+  var fixed = String(ut || cur).replace(/\s+/g, ' ').trim();
+  if (!cur) return;
+  var t = window._rk800Turn;
+  if (!t || t.completed || t.done) t = rk800TurnMake(cur);
+  t.raw = cur; t.fixed = fixed; t.completed = true; t.completedAt = Date.now(); t.at = Date.now();
+  if (!t.speechStoppedAt) t.speechStoppedAt = window._rk800SpeechStopAt || t.completedAt;
+  t.localAt = window._rk800LocalTakenAt || 0;
+  rk800Log('final', { raw: cur, fixed: fixed, waitMs: t.completedAt - (t.speechStoppedAt || t.completedAt) });
+  /* v800 즉답: 빈출 제어 명령은 모델 응답을 기다리지 않고 로컬 매칭으로 바로 실행 */
+  try {
+    var fast = rk800FastIntent(cur);
+    if (fast) { rk800Log('fast_intent', { intent: fast.intent, cmd: fast.command }); rk800Apply(fast, t); return; }
+  } catch (e800fi) {}
+  // 스페큘러티브 결과가 이미 있고 비슷하면 추가 호출 없이 적용
+  if (rk800Spec.res && rk800Spec.forId === t.id && rk800Sim(rk800Spec.resText || '', cur) >= 0.66) {
+    window._rk800Stats.specHits++;
+    rk800Log('spec_hit', { ms: t.completedAt - (t.speechStoppedAt || t.completedAt) });
+    rk800Apply(rk800Spec.res, t);
+    return;
+  }
+  // 진행 중인 스페큘러티브 호출이 있으면 그 결과를 기다렸다가 재사용/재호출
+  if (rk800Spec.promise && rk800Spec.forId === t.id && rk800Spec.text && rk800Sim(rk800Spec.text, cur) >= 0.66) {
+    var sp = rk800Spec.promise;
+    sp.then(function (res) {
+      if (res && res.ok) { window._rk800Stats.specHits++; rk800Log('spec_hit_late', {}); rk800Apply(res, t); }
+      else rk800IntentCall(cur, false).then(function (r2) { rk800Apply(r2, t); });
+    });
+    return;
+  }
+  rk800IntentCall(cur, false).then(function (res) { rk800Apply(res, t); });
+}
+
+function rk800IntentCall(text, isPartial) {
+  var t0 = Date.now();
+  var body = {
+    text: String(text || '').slice(0, 400),
+    sid: rk800SidGet(),
+    appMode: (typeof RK_MODE === 'string' ? RK_MODE : 'daily'),
+    openApp: rk800OpenApp(),
+    hasPhoto: !!(typeof rkCam !== 'undefined' && rkCam && rkCam.shot && rkCam.shot.kind === 'photo')
+  };
+  var cl = window._rk800Clar;
+  if (cl && cl.question && (Date.now() - (cl.at || 0)) < 20000) {
+    body.clarify = { question: cl.question, options: (cl.options || []).slice(0, 3) };
+  }
+  var ctl = (window.AbortController) ? new AbortController() : null;
+  var tm = 0;
+  if (ctl) tm = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, isPartial ? RK800_CFG.partialTimeout : RK800_CFG.intentTimeout);
+  rk800Log(isPartial ? 'intent_req_partial' : 'intent_req', { text: body.text });
+  return fetch(RK800_WORKER + '/api/intent', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    if (tm) clearTimeout(tm);
+    var ms = Date.now() - t0;
+    if (j && j.ok) rk800Log(isPartial ? 'intent_res_partial' : 'intent_res', { ms: ms, net: j.ms || 0, intent: j.intent, conf: j.confidence, cmd: j.command || '', needs: !!j.needs_confirm, cand: j.candidates || [], ctx: j.context_turns || 0, model: j.model || '' });
+    else rk800Log('intent_fail', { ms: ms, err: (j && j.error) || 'bad' });
+    return j || { ok: false };
+  }).catch(function () {
+    if (tm) clearTimeout(tm);
+    window._rk800Stats.fallbacks++;
+    rk800Log('intent_fail', { ms: Date.now() - t0, err: 'net_or_timeout' });
+    return { ok: false };
+  });
+}
+
+function rk800Apply(res, turn) {
+  try {
+    if (!turn || turn.done) return;
+    if (window._rk800Turn && turn.id < window._rk800Turn.id) return;   /* 지난 턴 결과는 버린다 */
+    turn.done = true; turn.res = res;
+    if (!res || !res.ok) { rk800Log('apply_skip_fail', {}); return; }
+    var intent = String(res.intent || 'unknown');
+    var conf = Number(res.confidence);
+    if (!isFinite(conf)) conf = 0;
+    var needs = !!res.needs_confirm;
+    turn.intent = intent; turn.confidence = conf;
+    turn.corrected = String(res.corrected || turn.fixed || turn.raw || '').trim();
+    turn.cmd = String(res.command || '').trim();
+    rk800Log('apply', { intent: intent, conf: conf, needs: needs, cmd: turn.cmd });
+    /* 기존 즉시 처리(날씨·전화·TV·표정 등)가 이 발화를 가져간 경우엔 두 번 실행하지 않는다 */
+    if (turn.localAt && turn.localAt >= turn.at - 10) { rk800Log('apply_skip_local', { intent: intent }); return; }
+    if (intent === 'chat' || intent === 'smalltalk' || intent === 'unknown') {
+      if (intent === 'unknown' && conf < 0.45) { rk800Clarify(res, turn); return; }
+      return;   /* chat·smalltalk·일반 질문은 Realtime 레키가 자연스럽게 답한다 */
+    }
+    if (!RK800_CONTROL[intent]) return;
+    if (needs || conf < RK800_CFG.controlThr) { rk800Clarify(res, turn); return; }
+    rk800Execute(res, turn);
+  } catch (e) { rk800Log('apply_err', { e: String(e && e.message || e) }); }
+}
+
+/* ── 되묻기(낮은 확신) ─────────────────────────────────────────────────── */
+function rk800CandWord(c) {
+  var s = String(c || '').replace(/^[\s"'“”‘’]+|[\s"'“”‘’]+$/g, '').trim();
+  s = s.replace(/(?:열어줘|열어|보여줘|보여|켜줘|켜|해줘|해|틀어줘|틀어|가자)$/g, '').trim();
+  if (!s) s = String(c || '').trim();
+  return s;
+}
+function rk800Clarify(res, turn) {
+  var cur = rk800Strip(turn.raw || turn.fixed || '');
+  var cl = window._rk800Clar || { count: 0, at: 0, raw: '', question: '', options: [] };
+  if (Date.now() - (cl.at || 0) > 25000) { cl.count = 0; cl.raw = ''; }
+  var same = cl.raw && rk800Sim(cl.raw, cur) >= 0.6;
+  if (same) cl.count++; else { cl.count = 1; cl.raw = cur; }
+  cl.at = Date.now();
+  if (cl.count > 2) { rk800Log('clarify_wait', {}); return; }   /* 2회 실패 후엔 되묻지 않고 대기 */
+  var cands = (res && res.candidates && res.candidates.length) ? res.candidates.slice(0, 3) : [];
+  var q = '';
+  if (!same && cands.length >= 2) {
+    q = '혹시 ' + cands.map(rk800CandWord).join('요, ') + '요?';
+  } else if (!same && cands.length === 1) {
+    q = '혹시 ' + rk800CandWord(cands[0]) + '요?';
+  } else if (cl.count <= 1 && (!res || res.confidence >= 0.3)) {
+    q = '잘 못 들었어요. 다시 한 번 말씀해 주세요.';
+  } else {
+    q = '잘 못 들었어요, 한 번만 다시 말해 주세요.';
+  }
+  cl.question = q; cl.options = cands;
+  window._rk800Clar = cl;
+  turn.clarifiedAt = Date.now();
+  rk800Log('clarify', { count: cl.count, q: q, opts: cands });
+  window._rk800Stats.clarify++;
+  try { rk800CancelRealtime(); } catch (e0) {}
+  try { addBub('user', turn.corrected || turn.fixed || turn.raw); } catch (e1) {}
+  try { addBub('ai', q); } catch (e2) {}
+  rk800SpeakText(q, turn);
+  rk800MemSend({ sid: rk800SidGet(), user: turn.corrected || turn.fixed || turn.raw, assistant: q, intent: (res && res.intent) || 'unknown', command: '' });
+  turn.memSaved = true;
+}
+
+/* ── 즉답 스피치·선응답 캐시 ─────────────────────────────────────────────── */
+function rk800CancelRealtime() {
+  try { if (rkRtDc && rkRtDc.readyState === 'open') { rkRtDc.send(JSON.stringify({ type: 'response.cancel' })); rkRtDc.send(JSON.stringify({ type: 'output_audio_buffer.clear' })); } } catch (e) {}
+}
+function rk800PlayWarmUrl(url, turn) {
+  try {
+    var prev = window._rk800AckAudio;
+    if (prev) { try { prev.pause(); } catch (e0) {} }
+    var a = new Audio(url);
+    try { a.volume = (typeof rkGetVoiceVol === 'function') ? rkGetVoiceVol() : 1; } catch (e1) {}
+    try { if (typeof rkLoudBoost === 'function') rkLoudBoost(a); } catch (e2) {}
+    window._rk800AckAudio = a;
+    try { window._rkAiSpeakAt = Date.now(); } catch (e3) {}
+    try { if (typeof rkRtAudioPaint === 'function') rkRtAudioPaint(true); } catch (e4) {}
+    a.onended = function () {
+      try { if (window._rk800AckAudio === a) window._rk800AckAudio = null; } catch (e5) {}
+      try { if (typeof rkRtAudioPaint === 'function') rkRtAudioPaint(false); } catch (e6) {}
+    };
+    var p = a.play();
+    if (p && p.catch) p.catch(function () { rk800Log('warm_play_blocked', {}); });
+    if (turn) { turn.firstSoundAt = Date.now(); turn.firstSoundKind = 'warm'; rk800Log('first_sound', { ms: turn.firstSoundAt - (turn.speechStoppedAt || turn.firstSoundAt), kind: 'warm' }); }
+    return true;
+  } catch (e7) { return false; }
+}
+function rk800PlayWarm(key, text, turn) {
+  var u = rk800Warm.map[key];
+  if (!u && text && rk800Warm.byText[text]) u = rk800Warm.map[rk800Warm.byText[text]];
+  if (!u) return false;
+  return rk800PlayWarmUrl(u, turn);
+}
+function rk800SpeakText(text, turn) {
+  var t = String(text || '').trim();
+  if (!t) return false;
+  var w = rk800Warm.byText[t];
+  if (w && rk800Warm.map[w]) { rk800Log('speak_warm', { text: t }); return rk800PlayWarmUrl(rk800Warm.map[w], turn); }
+  if (typeof rkRtSpeakNow === 'function' && typeof rkRtActive !== 'undefined' && rkRtActive) {
+    if (rkRtSpeakNow(t)) { try { window._rkAiSpeakAt = Date.now(); } catch (e0) {} rk800Log('speak_rt', { text: t }); return true; }
+  }
+  try { if (typeof speak === 'function') { speak(t, 'ko'); rk800Log('speak_local', { text: t }); return true; } } catch (e1) {}
+  return false;
+}
+function rk800QueueSpeak(text) {
+  var a = window._rk800AckAudio;
+  if (a && !a.ended && !a.paused) {
+    try { a.addEventListener('ended', function () { rk800SpeakText(text); }, { once: true }); return; } catch (e0) {}
+    setTimeout(function () { rk800SpeakText(text); }, 1200); return;
+  }
+  rk800SpeakText(text);
+}
+
+/* ── 확정 실행 ──────────────────────────────────────────────────────────── */
+function rk800AckKey(intent, cmd) {
+  var c = String(cmd || '');
+  if (intent === 'app_open') {
+    if (/네이버/.test(c)) return 'app_open_naver';
+    if (/유튜브/.test(c)) return 'app_open_youtube';
+    if (/cctv|씨씨/i.test(c)) return 'app_open_cctv';
+    return 'app_open_general';
+  }
+  if (intent === 'cctv') return 'app_open_cctv';
+  if (intent === 'camera_analyze') return 'camera_analyze';
+  if (intent === 'camera') return 'camera';
+  if (intent === 'quote') return 'quote';
+  if (intent === 'weather') return 'weather';
+  if (intent === 'maps') return 'maps';
+  if (intent === 'dispatch') return 'dispatch';
+  if (intent === 'track') return 'track';
+  if (intent === 'screen') return 'screen';
+  return 'general';
+}
+function rk800Execute(res, turn) {
+  if (!turn || turn.executed) return;
+  if (turn.toolRan) { rk800Log('exec_skip_toolran', {}); return; }
+  turn.executed = true; turn.execAt = Date.now();
+  var intent = String(res.intent || '');
+  var cmd = String(res.command || '').trim() || String(res.corrected || turn.fixed || '').trim();
+  var corrected = String(res.corrected || turn.fixed || turn.raw || '').trim();
+  turn.corrected = corrected; turn.cmd = cmd;
+  window._rk800Clar = { count: 0, at: 0, raw: '', question: '', options: [] };
+  try { rk800CancelRealtime(); } catch (e0) {}
+  var ackKey = rk800AckKey(intent, cmd);
+  var ackText = RK800_ACK[ackKey] || RK800_ACK.general;
+  var spokeWarm = rk800PlayWarm(ackKey, ackText, turn);
+  if (!spokeWarm) { rk800SpeakText(ackText, turn); }
+  window._rk800Stats.executed++;
+  rk800Log('execute', { intent: intent, cmd: cmd, ack: ackKey, warm: !!spokeWarm, afterStopMs: Date.now() - (turn.speechStoppedAt || Date.now()) });
+  try { addBub('user', corrected); } catch (e1) {}
+  rk800MemSend({ sid: rk800SidGet(), user: corrected, assistant: ackText, intent: intent, command: cmd });
+  turn.memSaved = true;
+  if (intent === 'camera_analyze') { rk800CamAnalyze(cmd, turn); return; }
+  if (intent === 'app_open' || intent === 'screen' || intent === 'camera') {
+    try { if (typeof respond === 'function') respond(cmd); } catch (e2) {}
+    return;
+  }
+  rk800RunRespond(cmd, turn, ackKey);
+}
+function rk800WrapCap() {
+  if (window._rk800CapWrapped) return;
+  if (typeof rkRtCapAdd !== 'function') return;
+  var orig = rkRtCapAdd;
+  rkRtCapAdd = function (t) {
+    var r = orig.apply(this, arguments);
+    try { if (window._rk800Capture && window._rk800Capture.on) rk800OnCapture(t); } catch (e0) {}
+    return r;
+  };
+  window._rk800CapWrapped = 1;
+}
+function rk800RunRespond(cmd, turn) {
+  rk800WrapCap();
+  window._rk800Capture = { on: true, turn: turn, parts: [], timer: 0, spoken: false };
+  try { if (typeof rkRtCapStart === 'function') rkRtCapStart(); } catch (e0) {}
+  try { if (typeof respond === 'function') respond(cmd); } catch (e1) {}
+  setTimeout(function () { if (window._rk800Capture && window._rk800Capture.turn === turn) window._rk800Capture.on = false; }, 2200);
+}
+function rk800OnCapture(t) {
+  var cap = window._rk800Capture;
+  if (!cap || !cap.turn || cap.spoken) return;
+  var s = String(t || '').replace(/\s+/g, ' ').trim();
+  if (!s) return;
+  if (cap.parts.indexOf(s) < 0) cap.parts.push(s);
+  if (cap.timer) clearTimeout(cap.timer);
+  cap.timer = setTimeout(function () {
+    if (cap.spoken) return;
+    var txt = cap.parts.join(' ').trim();
+    if (!txt) return;
+    cap.spoken = true; cap.on = false;
+    try { if (typeof rkRtCapTake === 'function') rkRtCapTake(); } catch (e0) {}
+    var brief = (typeof briefSpeech === 'function') ? briefSpeech(txt) : txt;
+    cap.turn.detailSpokenAt = Date.now();
+    rk800Log('detail_speak', { text: String(txt).slice(0, 120) });
+    rk800QueueSpeak(brief.slice(0, 300));
+  }, 260);
+}
+
+/* ── 말로 카메라 분석 (카메라 UI·레이아웃은 손대지 않고 기존 함수만 호출) ────── */
+function rk800CamAnalyze(cmd, turn) {
+  var q = String(cmd || '').replace(/^\s*사진\s*분석\s*:?\s*/, '').trim();
+  var askQ = /[?？]|뭐|뭔|무슨|어때|얼마|왜|어디|맞아|인가|이야|알려|고장|파손|상태/.test(q) && !/^(이거|이게|이것)?\s*뭐야$/.test(q);
+  window._rkCamVoiceAskAt = Date.now();
+  try { rkCamVoice.autoAsk = false; } catch (e0) {}
+  var analyzeNow = function () {
+    try {
+      var shot = (typeof rkCam !== 'undefined' && rkCam && rkCam.shot) ? rkCam.shot : null;
+      if (shot && shot.kind === 'photo') {
+        if (askQ && typeof rkCamAskPhotoQ === 'function') rkCamAskPhotoQ(q);
+        else if (typeof rkCamAskPhoto === 'function') rkCamAskPhoto();
+      }
+    } catch (e1) {}
+  };
+  if (typeof rkCamIsOpen === 'function' && rkCamIsOpen()) {
+    var shot0 = rkCam && rkCam.shot;
+    if (shot0 && shot0.kind === 'photo') { analyzeNow(); return; }
+    try { rkCamShoot(); } catch (e2) {}
+    setTimeout(analyzeNow, 500);
+    return;
+  }
+  try { if (typeof rkCamOpen === 'function') rkCamOpen('photo'); } catch (e3) {}
+  var tries = 0;
+  var iv = setInterval(function () {
+    tries++;
+    var v = document.getElementById('cam-video');
+    var ready = !!(v && v.videoWidth > 0);
+    if (ready || tries > 44) {
+      clearInterval(iv);
+      if (ready) {
+        try { rkCamVoice.autoAsk = false; rkCamShoot(); } catch (e4) {}
+        setTimeout(function () {
+          var s2 = rkCam && rkCam.shot;
+          if (s2 && s2.kind === 'photo') analyzeNow();
+          else setTimeout(analyzeNow, 600);
+        }, 700);
+      } else {
+        try { if (typeof rkVisionSpeak === 'function') rkVisionSpeak('카메라를 열지 못했어요. 카메라 권한을 확인해 주세요.'); } catch (e5) {}
+      }
+    }
+  }, 150);
+}
+
+/* ── 기억 저장(턴당 1회) ─────────────────────────────────────────────────── */
+function rk800MemSend(payload) {
+  try {
+    var body = JSON.stringify(payload || {});
+    if (navigator.sendBeacon) {
+      try { var b = new Blob([body], { type: 'application/json' }); if (navigator.sendBeacon(RK800_WORKER + '/api/mem/turn', b)) { window._rk800Stats.memSaved++; return; } } catch (e0) {}
+    }
+    fetch(RK800_WORKER + '/api/mem/turn', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).then(function () { window._rk800Stats.memSaved++; }).catch(function () {});
+  } catch (e1) {}
+}
+function rk800OnAiDone(text) {
+  try {
+    var t = window._rk800Turn;
+    if (!t || t.memSaved) return;
+    var a = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!a) return;
+    var u = (t.res && t.res.corrected) || t.corrected || t.fixed || t.raw || '';
+    rk800MemSend({ sid: rk800SidGet(), user: u, assistant: a.slice(0, 300), intent: (t.res && t.res.intent) || t.intent || '', command: (t.res && t.res.command) || t.cmd || '' });
+    t.memSaved = true;
+    rk800Log('mem_saved_ai', { intent: (t.res && t.res.intent) || t.intent || '' });
+  } catch (e) {}
+}
+
+/* ── 세션 시작·종료 ──────────────────────────────────────────────────────── */
+function rk800WarmStart() {
+  if (rk800Warm.on) return;
+  rk800Warm.on = true;
+  try { fetch(RK800_WORKER + '/api/warm', { cache: 'no-store' }).catch(function () {}); } catch (e0) {}
+  var tone = null;
+  try { tone = (typeof rkTtsTone === 'function') ? rkTtsTone() : null; } catch (e1) {}
+  var keys = Object.keys(RK800_WARM_TEXT);
+  keys.forEach(function (k) {
+    if (rk800Warm.map[k]) return;
+    var text = RK800_WARM_TEXT[k];
+    var body = { text: text, voice: 'marin', model: 'gpt-4o-mini-tts', speed: (tone && tone.speed) || 1.05 };
+    if (tone && tone.instructions) body.instructions = tone.instructions;
+    fetch(RK800_WORKER + '/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error('tts'); return r.blob(); })
+      .then(function (b) {
+        if (!b || !b.size) return;
+        var u = URL.createObjectURL(b);
+        rk800Warm.map[k] = u; rk800Warm.byText[text] = k;
+        rk800Log('warm_ok', { k: k });
+      })
+      .catch(function () { rk800Log('warm_fail', { k: k }); });
+  });
+}
+function rk800OnSessionOpen() {
+  try { rk800WarmStart(); } catch (e) {}
+  rk800Log('session_open', { mic: window._rkMicInfo || null });
+}
+function rk800OnStop() {
+  window._rk800Turn = null;
+  window._rk800SpeechStopAt = 0;
+  window._rk800Clar = { count: 0, at: 0, raw: '', question: '', options: [] };
+  window._rk800Capture = null;
+  try { if (window._rk800AckAudio) { window._rk800AckAudio.pause(); window._rk800AckAudio = null; } } catch (e0) {}
+}
+
+/* ── Realtime 도구 호출과 중복 실행 방지 ─────────────────────────────────── */
+function rk800ToolGate(name, callId, rawArgs) {
+  var t = window._rk800Turn;
+  if (!t) return false;
+  if (t.executed) {
+    rk800Log('tool_skip_executed', { name: String(name || '') });
+    return true;   /* 이미 파이프라인이 실행했다 — 도구 결과를 돌려주지 않아 Realtime 이 두 번 말하지 않게 */
+  }
+  t.toolRan = true;
+  rk800Log('tool_pass', { name: String(name || '') });
+  return false;
+}
+(function rk800WrapGlobals() {
+  try {
+    if (typeof rkRtToolRun === 'function' && !rkRtToolRun.__v800) {
+      var origRun = rkRtToolRun;
+      var wRun = function (name, callId, rawArgs) {
+        try { if (rk800ToolGate(name, callId, rawArgs)) return; } catch (e0) {}
+        return origRun(name, callId, rawArgs);
+      };
+      wRun.__v800 = 1;
+      rkRtToolRun = wRun;
+    }
+  } catch (e1) {}
+  /* 기존 즉시 처리 함수가 발화를 가져가면 기록(2단계가 같은 발화를 두 번 실행하지 않게) */
+  try {
+    ['rkTvVoiceCmd', 'rkTvVoiceStrong', 'rkTvCamAsk', 'isWeatherAsk', 'rkPhoneIntent', 'rkMoodNote', 'rkCamModeSay'].forEach(function (n) {
+      try {
+        var f = window[n];
+        if (typeof f === 'function' && !f.__v800w) {
+          var w = function () {
+            var r = f.apply(this, arguments);
+            try { if (r) window._rk800LocalTakenAt = Date.now(); } catch (eT) {}
+            return r;
+          };
+          w.__v800w = 1;
+          window[n] = w;
+        }
+      } catch (eN) {}
+    });
+  } catch (e2) {}
+})();
+try { window.rk800OnPartial = rk800OnPartial; window.rk800OnFinal = rk800OnFinal; window.rk800Apply = rk800Apply; window.rk800Execute = rk800Execute; window.rk800SpeakText = rk800SpeakText; window.rk800CamAnalyze = rk800CamAnalyze; } catch (eX) {}
+

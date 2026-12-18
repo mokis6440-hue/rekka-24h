@@ -5412,7 +5412,8 @@ var RK_HOLD_MS = 750;
 var RK_HOLD_FINAL_MS = 550;
 var RK_HOLD_INTERIM_MS = 950;
 var RK_HOLD_MAX_MS = 1500;
-var RK_MIC_CONSTRAINTS = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 };
+/* v800 — 2~3m 원거리 발화: 브라우저 AGC·노이즈 억제·에코 제거 유지 + 48kHz 샘플레이트(16kHz 이상 유지) */
+var RK_MIC_CONSTRAINTS = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: { ideal: 48000 } };
 function rkMicAudio() {
   try { return { audio: RK_MIC_CONSTRAINTS }; } catch (e) { return { audio: true }; }
 }
