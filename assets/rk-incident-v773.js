@@ -366,6 +366,12 @@
     window.rkIncidentState = function () {
       return { unsupported: S.unsupported, lastAt: S.lastAt, n: S.items.length, banner: S.banner ? label(S.banner) : null };
     };
+    /* v796 — 상황실 모니터 월이 «사고·IC통제 칸»을 골라 경광등을 켜도록 목록을 내놓는다 */
+    window.rkIncidentItems = function () {
+      return (S.items || []).map(function (it) {
+        return it ? { id: it.id, kind: it.kind, type: it.type, title: it.title, road: it.road, lat: it.lat, lng: it.lng, at: it.at } : null;
+      }).filter(function (x) { return !!x; });
+    };
   } catch (eX) {}
 
   loadSeen();

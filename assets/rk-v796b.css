@@ -1,0 +1,181 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v796b — 사장님 실기기 지시 묶음(2026-12-18) 화면 규칙
+     ① 유리 폴더 4·8분할 — 칸 안 3D 레키가 꽉 끼지 않게 아담하게(contain + 여백)
+     ② 내 바탕 [레키] 마이크 원 + 포트폴리오 [말로 바로 연결] — 빨간 ON AIR 은은한 점멸
+     ③ 우상단 「• 내 위치」 칸이 어둡게 비던 것 — 지도 판 높이 0 이던 CSS 고침
+     ④ 회의 모드 형광 라임 표지판 글씨 — 흰 글씨 대신 짙은 초록(#052e16) 굵게
+     ⑤ 하단 플로팅 조종 캡슐 — 평소엔 우측 아래 작은 원형 단추(46px) 하나로 접힘
+     ⑥ 공개 라이브 전국관제 — 무거운 블러·상시 펄스/레이더 애니메이션 경량화
+   기존 판(rk-home3·rk-launcher·rk-chrome·rk-pub)은 건드리지 않고 덧입힌다.
+   이모지 금지 — 그림문자 대신 SVG 만.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 칸 안 3D 레키 — 여유 있게 ──────────────────────────────────────── */
+#rkla-live-panes .rk3d-pane .rkh3-stage { align-items: flex-end; }
+#rkla-live-panes .rk3d-pane .rkh3-v {
+  width: auto !important;
+  height: auto !important;
+  max-width: 82% !important;
+  max-height: 88% !important;
+  margin: 0 auto 6px !important;
+  object-fit: contain !important;
+  object-position: 50% 100%;
+}
+/* 작은 칸(4분할·8분할)에서는 한 단계 더 아담하게 — rk-v796b.js 가 폭을 재어 붙인다 */
+#rkla-live-panes .rk3d-pane.rk3d-small .rkh3-v {
+  max-width: 76% !important;
+  max-height: 76% !important;
+  margin-bottom: 4px !important;
+}
+
+/* ── ② 레키 마이크 원 — ON AIR 빨간 펄스 ───────────────────────────────── */
+@keyframes rkOnAir796 {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, .55), 0 0 10px rgba(239, 68, 68, .35), 0 8px 14px -6px rgba(15, 23, 42, .42);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, .18), 0 0 18px rgba(239, 68, 68, .62), 0 8px 14px -6px rgba(15, 23, 42, .42);
+  }
+}
+/* 내 바탕 첫 칸 [레키] */
+body #rkla-home-grid .rkla-item[data-id="talk"] .rkla-ico {
+  background: linear-gradient(158deg, #f87171 0%, #dc2626 100%) !important;
+  animation: rkOnAir796 1.7s ease-in-out infinite;
+}
+body #rkla-home-grid .rkla-item[data-id="talk"] .rkla-lb { color: #b91c1c !important; }
+/* 포트폴리오 라이브 카드 [말로 바로 연결] */
+body .rkla-scard[data-run="talk"] .sc-top,
+body .rk792-card[data-rk792="talk"] .top {
+  background: linear-gradient(158deg, #f87171 0%, #dc2626 100%) !important;
+  animation: rkOnAir796 1.7s ease-in-out infinite;
+  border-radius: 50%;
+}
+body .rk792-card[data-rk792="talk"] .top svg { color: #fff !important; }
+body .rk792-card[data-rk792="talk"] .lb > b { color: #b91c1c !important; }
+@media (prefers-reduced-motion: reduce) {
+  body #rkla-home-grid .rkla-item[data-id="talk"] .rkla-ico,
+  body .rkla-scard[data-run="talk"] .sc-top,
+  body .rk792-card[data-rk792="talk"] .top { animation: none !important; }
+}
+
+/* ── ③ 「• 내 위치」 작은 모니터 — 지도 판 높이 0 이던 것 고침 ───────────── */
+#rkla-live-map.rk3-minimap,
+#rkla-live-panes .rkla-live-map {
+  position: absolute !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 100% !important;
+  border-radius: inherit;
+  overflow: hidden;
+  background: #e8eef6 !important;
+}
+#rkla-live-map #rkpb-nowmap { height: 100% !important; }
+#rkla-live-map #rkpb-nowmap .leaflet-pane,
+#rkla-live-map #rkpb-nowmap .leaflet-map-pane { border-radius: inherit; }
+
+/* ── ④ 회의 모드 형광 표지판 — 짙은 초록 굵은 글씨(3방 공통) ─────────────── */
+/* 어두운 방(body.rk792-dark)이 글씨를 흰빛으로 덮어도 이지도록 우선순위를 한 단계 올림 */
+body #rk-gate#rk-gate.rkl675 .rkc-sign span,
+body #rk-gate#rk-gate.rkl675 .rkc-sign b,
+body #rk-gate#rk-gate.rkl675 .rkc-sign em,
+body #rk-gate#rk-gate.rkl675 .rkc-sign strong {
+  color: #052e16 !important;
+  font-weight: 900 !important;
+  text-shadow: none !important;
+}
+body #rk-gate#rk-gate.rkl675 .rkc-sign[data-meet="1"] span,
+body #rk-gate#rk-gate.rkl675 .rkc-sign[data-meet="1"] b,
+body #rk-gate#rk-gate.rkl675 .rkc-sign[data-meet="1"] em,
+body #rk-gate#rk-gate.rkl675 .rkc-sign[data-meet="1"] strong {
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(120, 0, 60, .45) !important;
+}
+
+/* ── ⑤ 플로팅 조종 캡슐 — 접힌 작은 원형 단추 ───────────────────────────── */
+#rk-cap { transition: width .22s ease, height .22s ease, border-radius .22s ease; }
+#rk-cap .rkcap-mini {
+  display: none;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(186, 230, 253, .85);
+  background-image: linear-gradient(150deg, rgba(14, 116, 144, .88), rgba(2, 132, 199, .9));
+  color: #fff;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 6px 18px rgba(2, 32, 71, .38), inset 0 1px 0 rgba(255, 255, 255, .45);
+  -webkit-backdrop-filter: blur(9px) saturate(1.2);
+  backdrop-filter: blur(9px) saturate(1.2);
+}
+#rk-cap .rkcap-mini svg { width: 19px; height: 19px; }
+#rk-cap.is-folded {
+  width: 46px !important;
+  height: 46px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border-radius: 50% !important;
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#rk-cap.is-folded .rkcap-grip,
+#rk-cap.is-folded .rkcap-b { display: none !important; }
+#rk-cap.is-folded .rkcap-mini { display: inline-flex !important; }
+#rk-cap.is-folded .rkcap-mini::after {
+  content: '';
+  position: absolute;
+  width: 6px; height: 6px; margin: -20px 0 0 22px;
+  border-radius: 50%;
+  background: #f87171;
+  box-shadow: 0 0 8px rgba(248, 113, 113, .9);
+  animation: rkCapDot796 2.2s ease-in-out infinite;
+}
+@keyframes rkCapDot796 {
+  0%, 100% { opacity: .35; transform: scale(.85); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+/* 접힌 원형 단추는 늘 우측 아래 구석 — 사장님이 끌어 옮기면 그 자리 */
+body.rk-cap-fold796 #rk-cap:not([data-moved="1"]) {
+  left: auto !important;
+  top: auto !important;
+  right: 10px !important;
+  bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* ── ⑥ 공개 라이브 전국관제 — 가볍게(모바일 GPU 부담 최소) ───────────────── */
+#rkpb-root *,
+#rkpb-root *::before,
+#rkpb-root *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+#rkpb-root .rkpb-pin-live .rkpb-ripple,
+#rkpb-root .rkpb-pin-live .rkpb-halo,
+#rkpb-root .rkpb-spark,
+#rkpb-root .rkpb-mepin .rkh3-cone,
+#rkpb-root .rkpb-mepin .rkh3-beacon,
+#rkpb-root .rkh3-mepin .rkh3-cone,
+#rkpb-root .rkh3-mepin .rkh3-beacon,
+#rkpb-root .rkpb-nowpin .rkpb-nowpulse {
+  animation: none !important;
+}
+#rkpb-root .leaflet-tile { will-change: auto !important; }
+#rkpb-root .rkpb-map,
+#rkpb-root .rkpb-in,
+#rkpb-root .leaflet-container-like {
+  contain: layout paint;
+}
+#rkpb-root .rkpb-in > .rkpb-rp,
+#rkpb-root .rkpb-radar { animation: none !important; }
+/* 지도가 칸을 꽉 채운다 — 타일이 가운데 네모로만 남지 않게 */
+#rkpb-root .leaflet-container { width: 100% !important; height: 100% !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  #rk-cap .rkcap-mini::after { animation: none !important; }
+}

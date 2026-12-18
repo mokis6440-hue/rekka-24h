@@ -11,8 +11,8 @@
   if (window.__rkUpd711) return;
   window.__rkUpd711 = 1;
 
-  var VER = 'v791';
-  var MSG = '새로워졌어요: 레키 1:1 대화방 아늑한 무대·손님맞이 예시 칩·레키 패밀리 가족 나들이 컷, 레키 자가 화면 감지기와 관리자 전용 화면 점검이 열렸어요.';
+  var VER = 'v796';
+  var MSG = '새로워졌어요: 대형 PC·TV 상황실이 2·4·8·10·20·30·40·50·최대 100칸 모니터 월로 넓어졌어요(사고·IC통제 칸은 경광등 점멸). 레키 노래방에 [가사 무대] — 영상은 내리고 큰 가사만, 가족 4인이 마이크를 번갈아 잡고 탬버린·박수로 응원합니다.';
   var KEY = 'rk_seen_ver_v1';
   var SHOW_MS = 6500;
   var SVG_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'

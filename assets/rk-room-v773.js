@@ -8,6 +8,14 @@
          (기존 메인은 그 칸으로) → 메인 창이 한 단계 커진다
        · 머리줄 [● LIVE]·지점명·[✕]·보기 단추 겹침 0px (‹ 좌우 스와이프 › 배지 없음)
        · 기능(녹화·촬영·전체화면·영상 끄기·보기 전환)은 모니터 프레임 안 컴팩트 바
+   v796 — 대형 PC·TV 멀티 와이드 50·100칸 상황실 뼈대(사장님 지시 2026-12-18):
+       · 칸 수 2 · 4 · 8 · 10 · 20 · 30 · 40 · 50 · 100 — 작은 분할은 기본, 20칸부터가 «모니터 월»
+       · 100칸은 넓은 화면에서 12열까지 — CSS 그리드 뼈대(grid-template-columns)로 깔고
+         칸은 16:9 비율 유지 · 화면 밖 칸은 content-visibility 로 그리기 비용을 줄인다
+       · 성능 보호: 화면에 보이는 칸(IntersectionObserver + 스크롤 위치)만 라이브 연결,
+         동시 스트림 3개 상한 · 나머지는 «대기 · 보이면 연결» 경량 카드(영상 없이 이름만)
+       · 사고·IC통제 돌발이 잡힌 칸은 경광등 테두리 점멸(rkc-alert) + 빨간 배지,
+         일반 돌발은 조용한 호박색 점 하나(rkc-watch) — 소리는 내지 않는다
    기존 rkCctv* 기능은 건드리지 않고 화면을 만들고 얹기만 한다.
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -20,11 +28,14 @@
   var COUNT_KEY = 'rk-cctv-count';
   var VIEW_KEY = 'rk-cctv-view';
   var MAX_STREAM = 3;               /* 동시에 붙이는 영상 수 상한(브라우저·ITS 보호) */
+  /* v796 — 칸 수(작은 분할 → 대형 와이드 모니터 월) 과 칸 수별 기본 열 수 */
+  var COUNTS = [2, 4, 8, 10, 20, 30, 40, 50, 100];
+  var GRID_BASE = { 2: 2, 4: 2, 8: 4, 10: 5, 20: 5, 30: 6, 40: 8, 50: 10, 100: 10 };
 
   var R = {
     on: 0, built: 0, cells: [], timer: 0, bootTimer: 0, sig: '', glowT: 0, drag: null,
     obs: 0, lastFit: 0, count: 0, cols: 2, pool: [], fetching: 0, queue: [], busy: 0,
-    io: null, mask: 0
+    io: null, mask: 0, alerts: {}, alertSig: '', alertAt: 0, alertN: 0, liveSet: {}, inc: null
   };
 
   function $(id) { try { return document.getElementById(id); } catch (e) { return null; } }
@@ -136,10 +147,12 @@
         bar.id = 'cctv-room-bar';
         bar.hidden = true;
         bar.setAttribute('role', 'group');
-        bar.setAttribute('aria-label', '상황실 칸 수 — 20 · 30 · 50 · 100');
+        bar.setAttribute('aria-label', '상황실 칸 수 — 2 · 4 · 8 · 10 · 20 · 30 · 40 · 50 · 100 (PC·TV 대형 와이드에서 최대 100칸)');
         bar.innerHTML = '<span class="rkc-rb-t">상황실</span>'
-          + [20, 30, 50, 100].map(function (n) {
-            return '<button type="button" class="rkc-rb-n" data-n="' + n + '">' + n + '</button>';
+          + COUNTS.map(function (n, ix) {
+            var sep = (ix === 4) ? '<span class="rkc-rb-sep" aria-hidden="true"></span>' : '';
+            return sep + '<button type="button" class="rkc-rb-n' + (n >= 20 ? ' big' : '') + '" data-n="' + n + '"'
+              + ' aria-label="' + n + '칸 모니터 월">' + n + '</button>';
           }).join('')
           + '<span class="rkc-rb-s" id="cctv-room-note"></span>';
         g.parentNode.insertBefore(bar, g);
@@ -185,11 +198,13 @@
   function defaultCount() {
     try {
       var v = parseInt(localStorage.getItem(COUNT_KEY), 10);
-      if (v && [20, 30, 50, 100].indexOf(v) >= 0) return wide() ? v : 4;
+      if (v && COUNTS.indexOf(v) >= 0) return wide() ? v : 4;
     } catch (e) {}
     return wide() ? 20 : 4;
   }
   function setCount(n) {
+    n = parseInt(n, 10) || 20;
+    if (COUNTS.indexOf(n) < 0) n = n >= 100 ? 100 : (n >= 50 ? 50 : (n >= 40 ? 40 : (n >= 30 ? 30 : (n >= 20 ? 20 : 8))));
     if (!wide()) n = 4;
     R.count = n;
     try { localStorage.setItem(COUNT_KEY, String(n)); } catch (e) {}
@@ -198,7 +213,7 @@
     buildGrid(R.count);
     paintRoom(true);
     var note = $('cctv-room-note');
-    if (note) note.textContent = R.count + '칸 · 화면에 보이는 칸부터 연결';
+    if (note) note.textContent = R.count + '칸 · 보이는 칸부터 연결 · 동시 ' + MAX_STREAM + '개';
     return false;
   }
   function paintBar() {
@@ -210,19 +225,41 @@
       btns[i].classList.toggle('on', parseInt(btns[i].getAttribute('data-n'), 10) === R.count);
     }
   }
-  function colsFor(w) {
+  /* 화면 폭과 칸 수로 열 수를 정한다 — 100칸도 넓은 PC·TV 에서는 12열까지 펴진다 */
+  function colsFor(n, w) {
+    n = parseInt(n, 10) || R.count || 20;
     w = w || window.innerWidth || 400;
-    if (w >= 1700) return 7;
-    if (w >= 1400) return 6;
-    if (w >= 1150) return 5;
-    if (w >= 900) return 4;
-    return 2;
+    var cols = GRID_BASE[n] || 5;
+    if (w >= 1700) {
+      if (n >= 100) cols = 12;
+      else if (n >= 50) cols = 10;
+    } else if (w >= 1400) {
+      if (n >= 50) cols = 10;
+      else if (n >= 40) cols = 8;
+    } else if (w >= 1150) {
+      if (n >= 50) cols = 8;
+      else if (n >= 40) cols = 8;
+      else if (n >= 30) cols = 6;
+      else cols = Math.min(cols, 5);
+    } else if (w >= 1000) {
+      cols = Math.min(cols, 6);
+    } else if (w >= 900) {
+      cols = Math.min(cols, 5);
+    } else {
+      cols = 2;
+    }
+    if (cols < 1) cols = 1;
+    return cols;
   }
   function buildGrid(n) {
     var g = $('cctv-room');
     if (!g) return;
-    R.cols = colsFor();
+    R.cols = colsFor(n);
     try { g.style.gridTemplateColumns = 'repeat(' + R.cols + ', minmax(0, 1fr))'; } catch (e0) {}
+    try {
+      g.setAttribute('data-wall', String(n | 0));
+      document.body.classList.toggle('rk-wall-lg', (n | 0) >= 50);
+    } catch (eB) {}
     var want = Math.max(1, n | 0);
     var cur = g.querySelectorAll('.rkc-rt').length;
     while (cur < want) {
@@ -234,9 +271,11 @@
       d.setAttribute('aria-label', 'CCTV 칸 ' + (cur + 1));
       d.innerHTML = '<video class="rkc-rt-v" playsinline muted preload="none" aria-hidden="true"></video>'
         + '<span class="rkc-rt-hd"><i class="rkc-rt-live"><i aria-hidden="true"></i>LIVE</i><em class="rkc-rt-road"></em><b class="rkc-rt-nm">—</b></span>'
+        + '<b class="rkc-rt-big" aria-hidden="true"></b>'
         + '<span class="rkc-rt-st" data-st hidden></span>'
         + '<span class="rkc-rt-num" aria-hidden="true">' + (cur + 1) + '</span>';
       g.appendChild(d);
+      try { if (R.io) R.io.observe(d); } catch (eObs) {}
       R.cells.length = 0;
       cur++;
     }
@@ -265,6 +304,7 @@
         lastT: 0, lastMove: 0, tries: 0, hook: 0, queued: 0, vis: 0
       });
     }
+    R.liveSet = {};
   }
 
   /* ── ⑤ 후보 CCTV — 20곳 목록 + (많이 볼 때) 반경을 넓혀 더 받아 온다 ─────── */
@@ -323,9 +363,27 @@
       c.rd.textContent = rd;
       c.rd.hidden = !rd;
     }
+    /* v796 — 사고·IC통제(경광등 점멸) / 일반 돌발(조용한 표시) 배지 */
+    var al = R.alerts[i];
+    var big = c.el.querySelector('.rkc-rt-big');
+    if (big) big.textContent = it ? shortName(it.name) : '';
     try {
+      var bg = c.el.querySelector('.rkc-rt-inc');
+      if (!bg) {
+        bg = document.createElement('span');
+        bg.className = 'rkc-rt-inc';
+        bg.setAttribute('aria-hidden', 'true');
+        c.el.appendChild(bg);
+      }
+      c.el.classList.toggle('rkc-alert', !!(al && al.s >= 2));
+      c.el.classList.toggle('rkc-watch', !!(al && al.s === 1));
+      if (al) { bg.hidden = false; bg.textContent = (al.s >= 2) ? (al.ic ? 'IC통제' : '사고') : '돌발'; }
+      else bg.hidden = true;
+    } catch (eA) {}
+    try {
+      var extra = al ? ((al.s >= 2 ? (al.ic ? ' — IC통제 ' : ' — 사고 ') : ' — 돌발 ') + al.t) : '';
       c.el.setAttribute('aria-label', it
-        ? shortName(it.name) + ' ' + distTxt(it.distKm) + ' — 톡 누르거나 메인 창으로 끌어 놓으면 크게 재생'
+        ? shortName(it.name) + ' ' + distTxt(it.distKm) + extra + ' — 톡 누르거나 메인 창으로 끌어 놓으면 크게 재생'
         : 'CCTV 칸 ' + (i + 1) + ' — 아직 고를 CCTV가 없습니다');
       c.el.setAttribute('aria-disabled', it ? 'false' : 'true');
     } catch (e0) {}
@@ -334,6 +392,7 @@
     if (!R.on) return;
     ensureUI();
     if (!R.cells.length) cellsInit();
+    paintAlerts();
     var want = candidates(R.cells.length);
     var main = mainItem();
     var sig = (main ? main.name : '') + '|' + want.map(function (x) { return x.name; }).join(',');
@@ -349,12 +408,19 @@
       }
       cellPaint(c, i);
       if (same) continue;
-      /* 화면에 보이는 칸부터 — 먼 칸은 스크롤해서 보이면 그때 연결 */
-      if (visibleCell(c)) { queueCell(i); } else { if (c.st) { c.st.textContent = '대기'; c.st.hidden = false; } c.queued = 0; }
+      /* v796 — 라이브는 «보이는 칸 + 사고 칸» 중 상한(3)까지만. 나머지는 경량 카드로 기다린다 */
+      if (!R.liveSet[i] && c.st) { c.st.textContent = '대기 · 보이면 연결'; c.st.hidden = false; }
+      c.queued = 0;
     }
+    applyLive();
     paintBar();
     var note = $('cctv-room-note');
-    if (note) note.textContent = R.cells.length + '칸 · 보이는 칸부터 연결';
+    if (note) note.textContent = noteText();
+  }
+  function noteText() {
+    return (R.cells.length || R.count) + '칸 · 보이는 칸부터 연결'
+      + (R.alertN ? ' · 사고 ' + R.alertN + '칸 경광등' : '')
+      + ' · 동시 ' + MAX_STREAM + '개';
   }
   function visibleCell(c) {
     if (!wide()) return true;
@@ -373,10 +439,11 @@
   }
   function pump() {
     if (!R.on) return;
-    while (R.busy < MAX_STREAM && R.queue.length) {
+    while (R.busy < MAX_STREAM && liveN() < MAX_STREAM && R.queue.length) {
       var i = R.queue.shift();
       var c = R.cells[i];
       if (!c || !c.item) continue;
+      if (R.liveSet[i]) continue;
       R.busy++;
       (function (idx) {
         setTimeout(function () {
@@ -386,6 +453,127 @@
         }, 260);
       })(i);
     }
+  }
+
+  /* 보이는 칸만 연결 — v796: 실제 «동시 라이브 개수»를 상한(MAX_STREAM)으로 잡는다 */
+  function ensureIO() {
+    if (R.io || !window.IntersectionObserver) return;
+    try {
+      R.io = new IntersectionObserver(function (list) {
+        var hit = 0;
+        for (var i = 0; i < list.length; i++) { if (list[i].isIntersecting) { hit = 1; break; } }
+        if (hit) applyLive();
+      }, { root: null, rootMargin: '180px', threshold: 0.01 });
+      var g = $('cctv-room');
+      var els = g ? g.querySelectorAll('.rkc-rt') : [];
+      for (var i = 0; i < els.length; i++) { try { R.io.observe(els[i]); } catch (e0) {} }
+    } catch (e) { R.io = 0; }
+  }
+  function wake() { applyLive(); }
+  /* v796 — 지금 «라이브로 붙일» 칸 고르기: 사고 칸 먼저 → 화면 위쪽부터, 상한(3)개만 */
+  function chooseLive() {
+    if (!R.on) return [];
+    var vh = window.innerHeight || 800, vis = [], i;
+    for (i = 0; i < R.cells.length; i++) {
+      var c = R.cells[i];
+      if (!c || !c.item) continue;
+      var r = null;
+      try { r = c.el.getBoundingClientRect(); } catch (e0) { continue; }
+      if (!r || r.bottom < -40 || r.top > vh + 60) continue;
+      var lv = R.alerts[i] ? (R.alerts[i].s >= 2 ? 0 : 1) : 2;
+      vis.push({ i: i, top: r.top, left: r.left, lv: lv });
+    }
+    vis.sort(function (a, b) { return (a.lv - b.lv) || (a.top - b.top) || (a.left - b.left); });
+    var out = [];
+    for (i = 0; i < vis.length && out.length < MAX_STREAM; i++) out.push(vis[i].i);
+    return out;
+  }
+  function detach(i) {
+    var c = R.cells[i];
+    if (!c) return;
+    try { if (c.h) { c.h.destroy(); c.h = null; } } catch (e0) {}
+    try { c.v.pause(); c.v.removeAttribute('src'); c.v.load(); } catch (e1) {}
+    if (c.st) { c.st.textContent = '대기 · 보이면 연결'; c.st.hidden = false; }
+    c.queued = 0; c.errN = 0; c.tries = 0; c.lastMove = 0; c.lastT = 0;
+    delete R.liveSet[i];
+  }
+  function liveN() { var n = 0, k; for (k in R.liveSet) { if (R.liveSet[k]) n++; } return n; }
+  function applyLive() {
+    if (!R.on || !R.cells.length) return;
+    var want = chooseLive(), wm = {}, i;
+    for (i = 0; i < want.length; i++) wm[want[i]] = 1;
+    for (var k in R.liveSet) { if (!wm[Number(k)]) detach(Number(k)); }
+    for (i = 0; i < want.length; i++) {
+      var idx = want[i], c = R.cells[idx];
+      if (!c || !c.item) continue;
+      if (R.liveSet[idx]) continue;
+      if (c.h) { R.liveSet[idx] = 1; continue; }
+      if (!c.queued) { c.queued = 0; queueCell(idx); }
+    }
+  }
+
+  /* ── ⑥-c v796 — 사고·IC통제 돌발과 칸 맞추기 ────────────────────────────── */
+  function kmTo(lat1, lng1, lat2, lng2) {
+    if (lat1 == null || lng1 == null || lat2 == null || lng2 == null) return 1e9;
+    var R0 = 6371, dLa = (lat2 - lat1) * Math.PI / 180, dLn = (lng2 - lng1) * Math.PI / 180;
+    var a = Math.sin(dLa / 2) * Math.sin(dLa / 2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLn / 2) * Math.sin(dLn / 2);
+    return 2 * R0 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+  function incidents() {
+    /* 시험·직접 넣기(rkRoomAlertPush)가 있으면 그것을 먼저 본다 */
+    if (R.inc && R.inc.length) return R.inc;
+    try { if (typeof window.rkIncidentItems === 'function') return window.rkIncidentItems() || []; } catch (e) {}
+    return [];
+  }
+  /* 사고·통제(경광등 점멸), 그 밖의 돌발(공사·정체·낙하물)인지 */
+  function incLevel(it) {
+    var tx = String((it && (it.title || it.type || '')) + ' ' + ((it && it.road) || ''));
+    if (it && it.kind === 'accident') return 2;
+    if (/(사고|추돌|전복|화재|충돌|역주행|통제)/.test(tx)) return 2;
+    return 1;
+  }
+  function incIsIC(it) {
+    var tx = String((it && (it.title || it.type || '')) + ' ' + ((it && it.road) || ''));
+    return /(IC|나들목|분기점|JC|톨게이트|TG)/.test(tx) && /통제/.test(tx);
+  }
+  function cellHit(c, it) {
+    var nm = String((c.item && c.item.name) || '');
+    var road = roadName(nm).replace(/\s+/g, '').replace(/선$/, '');
+    var flat = (String((it && it.road) || '') + ' ' + String((it && it.title) || '')).replace(/\s+/g, '');
+    if (road && road.length >= 2 && flat.indexOf(road) >= 0) return 1;
+    try {
+      var m = nm.replace(/^\[[^\]]*\]/, '').match(/([가-힣A-Za-z0-9]{2,8}(?:IC|JC|TG|SA|분기점|나들목|터널|휴게소|교))/) || roadName(nm).match(/([가-힣A-Za-z0-9]{2,8}(?:IC|JC|TG))/);
+      if (m && m[1] && flat.indexOf(m[1]) >= 0) return 1;
+    } catch (e1) {}
+    if (it && it.lat != null && it.lng != null && c.item && c.item.lat != null && c.item.lng != null) {
+      if (kmTo(Number(it.lat), Number(it.lng), Number(c.item.lat), Number(c.item.lng)) <= 6) return 1;
+    }
+    return 0;
+  }
+  function paintAlerts() {
+    var list = incidents();
+    var sig = '', i;
+    for (i = 0; i < list.length; i++) {
+      var it0 = list[i] || {};
+      sig += String(it0.id || '') + String(it0.lat || '') + String(it0.lng || '') + String(it0.title || '') + '|';
+    }
+    if (sig === R.alertSig && R.alertAt && (Date.now() - R.alertAt) < 5000) return R.alertN;
+    R.alertSig = sig; R.alertAt = Date.now();
+    var next = {}, n = 0, k, j;
+    for (k = 0; k < R.cells.length; k++) {
+      var c = R.cells[k];
+      if (!c || !c.item) continue;
+      for (j = 0; j < list.length; j++) {
+        var it2 = list[j];
+        if (!it2 || !cellHit(c, it2)) continue;
+        var lv = incLevel(it2), cur = next[k];
+        if (!cur || lv > cur.s) next[k] = { s: lv, ic: incIsIC(it2), t: String(it2.title || it2.type || '돌발') };
+        if (lv >= 2) n++;
+      }
+    }
+    R.alerts = next; R.alertN = n;
+    return n;
   }
 
   /* ── ⑦ 영상 연결 ──────────────────────────────────────────────────────── */
@@ -404,11 +592,14 @@
   }
   function cellBind(c) {
     var v = c.v, it = c.item;
+    var ix = R.cells.indexOf(c);
+    if (ix >= 0) R.liveSet[ix] = 1;
     try { if (c.h) { c.h.destroy(); c.h = null; } } catch (e0) {}
     if (!v) return;
     try { v.pause(); } catch (e1) {}
     try { v.removeAttribute('src'); v.load(); } catch (e2) {}
     if (!it) {
+      if (ix >= 0) delete R.liveSet[ix];
       if (c.st) { c.st.textContent = 'CCTV 없음'; c.st.hidden = false; }
       return;
     }
@@ -566,19 +757,19 @@
       ev.preventDefault();
       promote(parseInt(el.getAttribute('data-k'), 10) || 0, 'tap');
     });
-    /* 스크롤해서 보이면 그때 연결 */
-    try {
-      if (window.IntersectionObserver) {
-        R.io = new IntersectionObserver(function (list) {
-          for (var i = 0; i < list.length; i++) {
-            if (!list[i].isIntersecting) continue;
-            var k = parseInt(list[i].target.getAttribute('data-k'), 10) || 0;
-            var c = R.cells[k];
-            if (c && c.item && !c.h) { c.queued = 0; queueCell(k); }
-          }
-        }, { root: null, rootMargin: '160px' });
-      }
-    } catch (eIo) {}
+    /* 스크롤해서 보이면 그때 연결 — v796: 칸을 실제로 관찰(observe)하고, 벽 안쪽 스크롤도 함께 */
+    ensureIO();
+    var g2 = $('cctv-room');
+    if (g2 && !g2.__rkScroll796) {
+      g2.__rkScroll796 = 1;
+      g2.addEventListener('scroll', function () {
+        if (!R.on) return;
+        var now = Date.now();
+        if (now - (R.scrollAt || 0) < 240) return;
+        R.scrollAt = now;
+        wake();
+      }, { passive: true });
+    }
   }
 
   /* ── ⑩ 모드 켜기/끄기 ────────────────────────────────────────────────── */
@@ -600,7 +791,7 @@
       c.item = null; c.queued = 0; c.errN = 0;
       if (c.st) c.st.hidden = true;
     }
-    R.queue = []; R.busy = 0; R.sig = '';
+    R.queue = []; R.busy = 0; R.sig = ''; R.liveSet = {};
   }
   function startTimer() { if (!R.timer) R.timer = setInterval(tick, 1400); }
   function stopTimer() { if (R.timer) { try { clearInterval(R.timer); } catch (e0) {} R.timer = 0; } }
@@ -613,6 +804,7 @@
     if (!R.built) ensureUI();
     hdFitAll();
     paintRoom(false);
+    wake();
     /* 메인 1화면이 비어 있으면 가까운 CCTV를 한 번 올린다 */
     if (!mainItem() && itemsAll().length && !R.mainTried) {
       R.mainTried = 1;
@@ -641,9 +833,10 @@
       if (c.errN >= 2) continue;
       if (now - c.lastMove > 30000) {
         c.lastMove = now;
-        if (visibleCell(c)) { c.queued = 0; queueCell(i); }
+        if (R.liveSet[i]) { c.queued = 0; queueCell(i); }
       }
     }
+    applyLive();
     /* 넓은 화면에서 많이 볼 때는 아직 모자란 목록을 한 번씩 더 받아 온다 */
     if (wide() && needMore(R.count) && (now - (R.lastFetch || 0)) > 60000) {
       R.lastFetch = now;
@@ -692,7 +885,7 @@
     setTimeout(function () { hdFitAll(true); }, 280);
     if (!silent) {
       toast(wide()
-        ? '상황실 모니터 — 위 칸을 누르면 메인 1화면에서 크게 재생합니다. 칸 수는 [20·30·50·100]에서 고르세요.'
+        ? '상황실 모니터 — 위 칸을 누르면 메인 1화면에서 크게 재생합니다. 칸 수는 [2·4·8·10·20·30·40·50·100]에서 고르세요.'
         : '4분할 — 위 칸을 톡 누르거나 메인 창으로 끌어 내리면 그 CCTV가 메인 1화면으로 올라옵니다.');
     }
     return false;
@@ -767,6 +960,12 @@
       var s1 = $('cctv-stage'), s2 = $('cctv-stage2');
       return {
         on: R.on, count: R.cells.length, cols: R.cols, wide: wide(),
+        want: R.count, wall: (R.cells.length >= 20),
+        alerts: R.alertN, alertMap: (function () {
+          var o = {};
+          for (var k in R.alerts) { if (R.alerts[k]) o[k] = { s: R.alerts[k].s, ic: !!R.alerts[k].ic, t: R.alerts[k].t }; }
+          return o;
+        })(),
         big: !!($('cctv-player') && $('cctv-player').classList.contains('rkc-big')),
         roomClass: !!($('cctv-player') && $('cctv-player').classList.contains('room')),
         pool: pool().length, busy: R.busy, queue: R.queue.length,
@@ -779,6 +978,18 @@
       };
     };
     window.rkRoomRefresh = function () { R.sig = ''; paintRoom(true); return true; };
+    /* v796 — 돌발 목록을 직접 넣어 칸 강조를 바로 확인·시험할 수 있게 */
+    window.rkRoomAlertPush = function (list) {
+      R.inc = Array.isArray(list) ? list : [];
+      R.alertSig = ''; R.alertAt = 0;
+      try { paintRoom(true); } catch (e0) {}
+      return true;
+    };
+    window.rkRoomAlertDemo = function () {
+      var it = { id: 'demo796', kind: 'accident', title: '추돌 사고 · 2차로 통제', road: '서해안선 목감IC 부근', lat: 37.3967, lng: 126.871, at: Date.now() };
+      return window.rkRoomAlertPush([it]);
+    };
+    window.rkRoomCols = colsFor;
     /* v775 — 새 좌표의 CCTV 목록으로 갈아탈 때: 예전 목록(pool)·메인 시도 흔적을 지우고 다시 채운다 */
     window.rkRoomReset = function () {
       R.pool = null; R.mainTried = 0; R.sig = '';
