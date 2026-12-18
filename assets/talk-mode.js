@@ -417,6 +417,11 @@
     } else {
       card.classList.add('is-dead');
       var nm2 = card.querySelector('.tr-cctv-name'); if (nm2) nm2.textContent = (nm2.textContent || 'CCTV') + ' · 연결 지연';
+      var allDead = $$('.tr-cctv-card', cctvGrid).every(function (c) { return c.classList.contains('is-dead'); });
+      if (allDead) {
+        cctvNote.textContent = '국토부 ITS 영상 서버가 지금 응답이 느려요 · 잠시 뒤 [새로고침]을 눌러 주세요';
+        cctvNote.classList.add('warn');
+      }
     }
   }
 
@@ -438,7 +443,19 @@
     items.forEach(function (it, i) { buildCctvCard(it, i); });
     cctvSub.textContent = (cctvState.pos && cctvState.pos.name ? cctvState.pos.name + ' · ' : '') + items.length + '곳';
     cctvNote.textContent = '국토부 ITS 실시간 ' + items.length + '곳 · 카드를 톡 하면 크게 봐요 · 소리는 나오지 않아요';
+    cctvNote.classList.remove('warn');
     cctvState.rendered = true;
+    /* 7초가 지나도 한 대도 재생되지 않으면 — 국토부 ITS 서버 지연 안내 */
+    clearTimeout(cctvState.watchTimer);
+    cctvState.watchTimer = setTimeout(function () {
+      if (state.view !== 'cctv') return;
+      var vids = $$('video', cctvGrid);
+      var live = vids.filter(function (v) { return v.readyState >= 2; }).length;
+      if (vids.length && live === 0) {
+        cctvNote.textContent = '국토부 ITS 영상 서버가 지금 응답이 느려요 · 잠시 뒤 [새로고침]을 눌러 주세요';
+        cctvNote.classList.add('warn');
+      }
+    }, 7000);
   }
 
   function toggleCctvFocus(i) {
