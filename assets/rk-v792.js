@@ -1031,11 +1031,15 @@
     var t = TABS[room2] || TABS.folders, h = '';
     for (var i = 0; i < t.cards.length; i++) {
       var c = t.cards[i];
+      /* v795 (사장님 지시 2026-12-18) — 첫 카드(레키와 함께)는 위에 큰 «말로 바로 연결»,
+         아래에 작은 «레키와 함께» 로 위아래를 바꿔 보여 준다 */
+      var big = c.t, small = c.s, aria = c.t + ' 열기';
+      if (i === 0 && c.k === 'talk') { big = c.s; small = c.t; aria = c.s + ' — ' + c.t + ' 열기'; }
       h += '<button type="button" class="rk792-card' + (i === 0 ? ' lock' : '') + '" data-rk792="' + c.k + '"'
         + ' style="--g1:' + c.g[0] + ';--g2:' + c.g[1] + '"'
-        + ' aria-label="' + esc(c.t + ' 열기') + '">'
+        + ' aria-label="' + esc(aria) + '">'
         + '<span class="top">' + ico(c.ico, 26) + '</span>'
-        + '<span class="lb"><b>' + esc(c.t) + '</b><span>' + esc(c.s) + '</span></span></button>';
+        + '<span class="lb"><b>' + esc(big) + '</b><span>' + esc(small) + '</span></span></button>';
     }
     return h;
   }

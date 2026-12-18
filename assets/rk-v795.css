@@ -1,0 +1,78 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v795 — 유리 폴더(밝은 방) 가독성 · 겹침 수정
+     사장님 실기기 캡처(유리 폴더 1/3) 지시 2026-12-18
+     ① 레키 TV 카드 우상단 동그란 도구 4개(회의·소리·확대·리모컨) —
+        밝은 방에서도 보이게 진한 네이비(#0f2b46) 아이콘 + 선명한 테두리
+     ② 하단 고정 탭 활성 알약(자주·전체 65) — 밝은 방에서는 진한 글씨(#0a2846)
+     ③ 포트폴리오 라이브 카드(레키와 함께 · 예상 견적 계산기 · 만능 카메라 …) —
+        흰 아이콘 대신 카드 색의 진한 아이콘 + 밝은 유리 타일
+     ④ 상단 헤더 슬로건 — 1599-4984 단추 뒤로 깔리지 않게 말줄임(min-width:0)
+     ※ 어두운 방(레키 TV · 멀티 모니터 · 어두운 배경)은 기존 흰 글씨 유지
+   이모지 금지 — 그림문자는 SVG 만.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 레키 TV 머리줄 도구 4개 ─────────────────────────────────────────── */
+body #rkla.rkla-st-folders:not(.rkla-on-dark) #rkla-live .rkla-live-hd .rkla-live-tool {
+  color: #0f2b46 !important;
+  background: rgba(255, 255, 255, .88) !important;
+  background-image: none !important;
+  border: 1.5px solid rgba(15, 43, 70, .44) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 2px 6px rgba(2, 24, 46, .18) !important;
+}
+body #rkla.rkla-st-folders:not(.rkla-on-dark) #rkla-live .rkla-live-hd .rkla-live-tool .ic,
+body #rkla.rkla-st-folders:not(.rkla-on-dark) #rkla-live .rkla-live-hd .rkla-live-tool .ic svg { color: #0f2b46 !important; }
+body #rkla.rkla-st-folders:not(.rkla-on-dark) #rkla-live .rkla-live-hd .rkla-live-tool.meet {
+  color: #9f1239 !important;
+  background: rgba(255, 241, 242, .94) !important;
+  border-color: rgba(190, 18, 60, .50) !important;
+}
+body #rkla.rkla-st-folders:not(.rkla-on-dark) #rkla-live .rkla-live-hd .rkla-live-tool.meet .ic,
+body #rkla.rkla-st-folders:not(.rkla-on-dark) #rkla-live .rkla-live-hd .rkla-live-tool.meet .ic svg { color: #9f1239 !important; }
+body #rkla.rkla-st-folders:not(.rkla-on-dark) #rkla-live .rkla-live-hd .rkla-live-tool[aria-pressed="true"] {
+  color: #0a2846 !important;
+  background: rgba(186, 230, 253, .90) !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, .26), inset 0 1px 0 rgba(255, 255, 255, .85) !important;
+}
+body #rkla.rkla-st-folders:not(.rkla-on-dark) #rkla-live .rkla-live-hd .rkla-live-tool[aria-pressed="true"] .ic,
+body #rkla.rkla-st-folders:not(.rkla-on-dark) #rkla-live .rkla-live-hd .rkla-live-tool[aria-pressed="true"] .ic svg { color: #0a2846 !important; }
+body #rkla.rkla-st-folders:not(.rkla-on-dark) #rkla-live .rkla-live-hd .rkla-live-tool.meet[aria-pressed="true"] {
+  color: #881337 !important;
+  background: rgba(254, 205, 211, .92) !important;
+  border-color: #e11d48 !important;
+}
+body #rkla.rkla-st-folders:not(.rkla-on-dark) #rkla-live .rkla-live-hd .rkla-live-tool.meet[aria-pressed="true"] .ic,
+body #rkla.rkla-st-folders:not(.rkla-on-dark) #rkla-live .rkla-live-hd .rkla-live-tool.meet[aria-pressed="true"] .ic svg { color: #881337 !important; }
+
+/* ── ② 하단 고정 탭 활성 알약 ──────────────────────────────────────────── */
+body #rkla.rkla-st-folders:not(.rkla-on-dark) #rk-dock .rkdb-tab.on {
+  background: rgba(56, 189, 248, .30) !important;
+  color: #0a2846 !important;
+  border-color: rgba(2, 132, 199, .62) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), 0 3px 8px -4px rgba(2, 132, 199, .55) !important;
+}
+body #rkla.rkla-st-folders:not(.rkla-on-dark) #rk-dock .rkdb-tab.on i {
+  background: rgba(255, 255, 255, .86) !important;
+  color: #0a2846 !important;
+}
+
+/* ── ③ 포트폴리오 라이브 카드 아이콘 ───────────────────────────────────── */
+body #rkla.rkla-st-folders:not(.rkla-on-dark) .rk792-card .top svg {
+  color: var(--g2, #1d4ed8) !important;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .97) 0%, rgba(255, 255, 255, .76) 100%) !important;
+  border: 1.5px solid rgba(15, 43, 70, .24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 5px 10px -5px rgba(2, 24, 46, .45) !important;
+}
+body #rkla.rkla-st-folders:not(.rkla-on-dark) .rk792-card[data-rk792="talk"] .top svg { color: #1d4ed8 !important; }
+body #rkla.rkla-st-folders:not(.rkla-on-dark) .rk792-card[data-rk792="fee"] .top svg { color: #c2410c !important; }
+body #rkla.rkla-st-folders:not(.rkla-on-dark) .rk792-card[data-rk792="cam"] .top svg { color: #6d28d9 !important; }
+body #rkla.rkla-st-folders:not(.rkla-on-dark) .rk792-card[data-rk792="trans"] .top svg { color: #047857 !important; }
+body #rkla.rkla-st-folders:not(.rkla-on-dark) .rk792-card[data-rk792="reg"] .top svg { color: #be185d !important; }
+
+/* ── ④ 상단 헤더 슬로건 — 1599-4984 단추 뒤로 절대 넘치지 않게 ─────────── */
+body #rkla .rkla-hd { gap: 6px; }
+body #rkla .rkla-brand { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+body #rkla .rkla-brand div { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+body #rkla .rkla-brand b,
+body #rkla .rkla-brand i { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body #rkla .rkla-hd-r { position: relative; z-index: 2; flex: 0 0 auto; }
