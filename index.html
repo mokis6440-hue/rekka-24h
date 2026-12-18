@@ -1116,10 +1116,10 @@
 <script data-rklazy="1" data-src="assets/rk-cctv-fix-v787.js?v=800u"></script>
 <!-- v789 (사장님 지시 2026-12-18) — 오늘의 원조 레키 변신: 하루 한 번 변하는 레키를 앱이 스스로 만들고,
      레키가 그 변신(오늘·지난 이력)을 자기 지침으로 읽어 대화에 반영한다. 원조 레키·3D 클립은 그대로. -->
-<link rel="stylesheet" href="assets/rekki-daily-v789.css?v=801v">
+<link rel="stylesheet" href="assets/rekki-daily-v789.css?v=801w">
 <link rel="stylesheet" href="assets/rekki-room-v789.css?v=789c">
 <link rel="stylesheet" href="assets/rk-cctv-more-v789.css?v=789c">
-<script data-rklazy="1" data-src="assets/rekki-daily-v789.js?v=801v"></script>
+<script data-rklazy="1" data-src="assets/rekki-daily-v789.js?v=801w"></script>
 <script data-rklazy="1" data-src="assets/rk-cctv-more-v789.js?v=789c"></script>
 <script src="assets/rk-admin-warn-v789.js?v=789c" defer></script>
 <link rel="stylesheet" href="assets/rk-calc-quick-v789.css?v=789f">
@@ -2051,7 +2051,11 @@ window.RKBOOT = (function () {
   function call(name, self, args) {
     var id = NAME2ID[name];
     var f = window[name];
-    if (id && (!f || f.__rkb === 1)) {           /* 아직 스텁이면: 모듈부터 받고 다시 부른다 */
+    var isStub = false;
+    try { isStub = !!(f && typeof f === 'function' && Object.prototype.hasOwnProperty.call(f, '__rkb')); } catch (eSt) {}
+    /* v801w — 부팅 스텁(Proxy)은 f.__rkb 가 Proxy 라 `=== 1` 이 늘 거짓 → 스텁 판별 실패 → f.apply → RKBOOT.call … 제자리 재귀(RangeError).
+       own '__rkb' 로 스텁을 판별해 모듈부터 받고 다시 부른다. */
+    if (id && (!f || f.__rkb === 1 || isStub)) {
       return exec(id).then(function () {
         var real = window[name];
         if (typeof real === 'function' && real.__rkb !== 1) return real.apply(self, args);

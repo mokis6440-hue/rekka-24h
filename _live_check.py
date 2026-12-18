@@ -2,7 +2,7 @@
 import asyncio, json, sys
 from playwright.async_api import async_playwright
 
-URL = 'https://rekka24h.kr/rekka-24h/?nogate=1&v=801u'
+URL = 'https://rekka24h.kr/rekka-24h/?nogate=1&v=801v'
 OUT = '/workspace/shots/v801t/'
 UA = 'Mozilla/5.0 (Linux; Android 14; SM-S928N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
 

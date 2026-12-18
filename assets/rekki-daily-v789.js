@@ -20,7 +20,7 @@
   if (window.__rkDaily789) return;
   window.__rkDaily789 = 1;
 
-  var V = '801v';
+  var V = '801w';
   var JSON_URL = 'assets/rekki-daily.json?v=' + V;
   var HIST_URL = 'assets/rekki-daily-history.json?v=' + V;
 
@@ -372,9 +372,10 @@
     return s;
   }
 
+  function isBootStub(f) { try { return !!(f && typeof f === 'function' && Object.prototype.hasOwnProperty.call(f, '__rkb')); } catch (eSt) { return false; } }
   function hookOne(name, make) {
     var f = window[name];
-    if (typeof f !== 'function' || f.__rkdHook || f.__rkb === 1) return false;   /* v801v — 부팅 스텁(__rkb: RKBOOT.call 을 거치는 Proxy)은 감싸지 않고 실제 모듈이 올 때까지 기다린다(스텁을 감싸면 RKBOOT.call → 래퍼 → 스텁 … 제자리 재귀 RangeError) */
+    if (typeof f !== 'function' || f.__rkdHook || isBootStub(f)) return false;   /* v801w — 부팅 스텁(own '__rkb' Proxy)은 감싸지 않고 실제 모듈이 올 때까지 기다린다 */
     var w = function () {
       var out = '';
       try { out = f.apply(this, arguments); } catch (e0) {}
