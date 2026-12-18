@@ -658,7 +658,7 @@
   var FAM = {
     auto: { nm: '레키', img: '', msg: '' },
     mom: { nm: '엄마 레키', img: 'assets/rekki-fam-mom-v799.webp?v=799b', msg: '엄마 레키가 다정하게 대답해 드려요.' },
-    daughter: { nm: '막내 딸 레키', img: 'assets/rekki-fam-daughter-v799.webp?v=802r', msg: '애교 많은 막내 딸 레키가 대답해 드려요.' },
+    daughter: { nm: '막내 딸 레키', img: 'assets/rekki-fam-daughter-v799.webp?v=802r2', msg: '애교 많은 막내 딸 레키가 대답해 드려요.' },
     son: { nm: '레키', img: 'assets/rekki-fam-son-v799.webp?v=799b', msg: '씩씩한 레키가 대답해 드려요.' },
     dad: { nm: '아빠 레키', img: 'assets/rekki-fam-dad-v799.webp?v=799b', msg: '든든한 아빠 레키가 대답해 드려요.' }
   };
