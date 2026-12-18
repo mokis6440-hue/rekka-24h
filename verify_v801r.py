@@ -447,11 +447,14 @@ def run():
         else:
             # 실서버 파일 판올림 확인
             import urllib.request
-            idx = urllib.request.urlopen('https://rekka24h.kr/rekka-24h/index.html', timeout=20).read().decode('utf-8', 'ignore')
-            rk = urllib.request.urlopen('https://rekka24h.kr/rekka-24h/assets/rk-v800u.js?v=800uf', timeout=20).read().decode('utf-8', 'ignore')
+            def _get(u):
+                req = urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36'})
+                return urllib.request.urlopen(req, timeout=20).read().decode('utf-8', 'ignore')
+            idx = _get('https://rekka24h.kr/rekka-24h/index.html')
+            rk = _get('https://rekka24h.kr/rekka-24h/assets/rk-v800u.js?v=800uf')
             expect('assets/rk-v800u.js?v=800uf' in idx, '실서버 index.html → rk-v800u.js?v=800uf')
             expect("./talk.html?v=801r&auto=1" in rk and "./talk.html?v=801r'" in rk, '실서버 rk-v800u.js → voice=talk.html?v=801r&auto=1 · talk=talk.html?v=801r')
-            sw = urllib.request.urlopen('https://rekka24h.kr/rekka-24h/sw.js', timeout=20).read().decode('utf-8', 'ignore')
+            sw = _get('https://rekka24h.kr/rekka-24h/sw.js')
             expect("var CACHE = 'rekka-24h-v801r'" in sw, '실서버 sw.js CACHE=rekka-24h-v801r')
 
         browser.close()
