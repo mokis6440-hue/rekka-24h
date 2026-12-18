@@ -438,7 +438,7 @@ body.sign-open #sign-sheet {
   max-width: 62%; max-height: 84%; object-fit: contain;
   border-radius: 22px; border: 2px solid rgba(255, 255, 255, .75);
   box-shadow: 0 10px 26px rgba(2, 40, 70, .28);
-  transform: translateY(-8px);
+  transform: none;
 }
 #rk-vs .rkfam794 b {
   position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
@@ -524,3 +524,350 @@ body.sign-open #sign-sheet {
 #rk-voicedial .rkvd-text.fail { background-image: linear-gradient(140deg, rgba(255, 228, 230, .65), rgba(255, 255, 255, .25)) !important; color: #9f1239 !important; border-color: rgba(251, 113, 133, .8) !important; }
 #rk-voicedial [hidden] { display: none !important; }
 #rk-voicedial .rkvd-ex { display: flex; align-items: center; justify-content: center; min-height: 20px; }
+
+/* ══ v798 — 레키 패밀리 4인 새 기준컷(600×600) + 생동감 모션 ═══════════════
+   사장님 지시(2026-12-18):
+   · 새 기준컷 아들·딸·엄마·아빠 4인을 1:1 대화방(#rk-vs)에 쓰도록 교체
+   · 호흡/부유 · 말할 때(is-speaking) 울렁임·립싱크 링·경광등 발광 ·
+     대기 시 경광등 깜빡임·반짝임·광택 스윕 · 톡/호명 리액션
+   · 엄마·아빠·딸은 대화 행동이 준비될 때까지 숨김 — 지금은 아들 레키 고정.
+     선택 바(#rkfam-pick794)도 숨김. 레이아웃 CSS(hero 높이·대화창 비율)는 그대로. */
+#rk-vs #rkfam-pick794 { display: none !important; }
+#rk-vs .vs-hero.rkfam-on .rkfam794 { pointer-events: auto; cursor: pointer; }
+
+#rk-vs .rkfam794[data-fam="son"] {
+  --rf-glow: rgba(56, 189, 248, .72); --rf-glow2: rgba(125, 211, 252, .46);
+  --rf-beacon: rgba(255, 196, 64, .92); --rf-ring: rgba(125, 211, 252, .95);
+  --rf-spark: #e0f2fe; --rf-dur: 3.2s; --rf-delay: -.2s;
+}
+#rk-vs .rkfam794[data-fam="daughter"] {
+  --rf-glow: rgba(253, 224, 71, .75); --rf-glow2: rgba(250, 204, 21, .42);
+  --rf-beacon: rgba(255, 204, 80, .95); --rf-ring: rgba(253, 224, 71, .95);
+  --rf-spark: #fef9c3; --rf-dur: 3.05s; --rf-delay: -.9s;
+}
+#rk-vs .rkfam794[data-fam="mom"] {
+  --rf-glow: rgba(244, 114, 182, .72); --rf-glow2: rgba(251, 207, 232, .44);
+  --rf-beacon: rgba(255, 190, 80, .92); --rf-ring: rgba(249, 168, 212, .95);
+  --rf-spark: #fce7f3; --rf-dur: 3.45s; --rf-delay: -.5s;
+}
+#rk-vs .rkfam794[data-fam="dad"] {
+  --rf-glow: rgba(59, 130, 246, .72); --rf-glow2: rgba(147, 197, 253, .44);
+  --rf-beacon: rgba(255, 190, 70, .94); --rf-ring: rgba(147, 197, 253, .95);
+  --rf-spark: #dbeafe; --rf-dur: 3.6s; --rf-delay: -1.2s;
+}
+
+/* ① 뒤쪽 후광 — 숨 쉬듯 커졌다 작아진다 */
+#rk-vs .rkfam794 .rkfam-au {
+  position: absolute; left: 50%; top: 48%; width: 58%; height: 78%; z-index: 1;
+  transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, var(--rf-glow, rgba(56, 189, 248, .62)) 0%, var(--rf-glow2, rgba(125, 211, 252, .4)) 34%, transparent 72%);
+  filter: blur(10px); opacity: .7;
+  animation: rkfamAura 3.2s ease-in-out infinite;
+}
+
+/* ② 몸통 — 호흡·부유 / 말할 때 울렁임 / 톡·호명 리액션 */
+#rk-vs .rkfam794 .rkfam-body {
+  position: relative; z-index: 3; width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  transform-origin: 50% 86%; will-change: transform;
+  animation: rkfamFloat var(--rf-dur, 3.2s) ease-in-out var(--rf-delay, 0s) infinite;
+}
+#rk-vs .rkfam794 img {
+  position: relative; z-index: 2; user-select: none; -webkit-user-drag: none;
+  filter: drop-shadow(0 4px 10px rgba(2, 40, 70, .2));
+}
+#rk-vs .rkfam794.is-speaking .rkfam-body { animation: rkfamSpeak .56s ease-in-out infinite; }
+#rk-vs .rkfam794.is-react .rkfam-body { animation: rkfamReact .82s cubic-bezier(.22, 1.12, .36, 1) 1; }
+
+/* ③ 효과 상자 — JS가 img 실제 상자에 맞춰 붙인다 */
+#rk-vs .rkfam794 .rkfam-fx {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 4;
+  pointer-events: none; overflow: visible;
+}
+
+/* 경광등 — 대기 시 깜빡, 말할 때는 더 밝고 빠르게 */
+#rk-vs .rkfam794 .rkfam-beacon {
+  position: absolute; z-index: 5; pointer-events: none; mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 50% 60% at 50% 50%, #fffbe6 0%, var(--rf-beacon, rgba(255, 196, 64, .92)) 32%, rgba(255, 140, 0, .32) 62%, rgba(255, 120, 0, 0) 82%);
+  filter: blur(1.2px); opacity: .5; transform-origin: 50% 50%;
+  animation: rkfamBeacon 2.1s ease-in-out infinite;
+}
+#rk-vs .rkfam794[data-fam="son"] .rkfam-beacon { left: 31%; top: 21.4%; width: 29.5%; height: 8%; }
+#rk-vs .rkfam794[data-fam="daughter"] .rkfam-beacon { left: 33.2%; top: 14.2%; width: 24.5%; height: 7.4%; }
+#rk-vs .rkfam794[data-fam="mom"] .rkfam-beacon { left: 43.5%; top: 17.8%; width: 28.5%; height: 7.4%; }
+#rk-vs .rkfam794[data-fam="dad"] .rkfam-beacon { left: 30%; top: 19.2%; width: 38%; height: 8%; }
+#rk-vs .rkfam794.is-speaking .rkfam-beacon { animation-duration: .62s; }
+#rk-vs .rkfam794.is-react .rkfam-beacon { animation-duration: .42s; }
+
+/* 말할 때 입가 울림 링(립싱크) — 소리 내어 말하는 동안만 */
+#rk-vs .rkfam794 .rkfam-mouth {
+  position: absolute; z-index: 6; width: 12%; height: 7%; pointer-events: none;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  border: 2px solid var(--rf-ring, rgba(125, 211, 252, .95));
+  box-shadow: 0 0 10px var(--rf-ring, rgba(125, 211, 252, .9));
+  opacity: 0; display: none;
+}
+#rk-vs .rkfam794[data-fam="son"] .rkfam-mouth { left: 69.5%; top: 70.4%; }
+#rk-vs .rkfam794[data-fam="daughter"] .rkfam-mouth { left: 70.8%; top: 69.8%; }
+#rk-vs .rkfam794[data-fam="mom"] .rkfam-mouth { left: 27.4%; top: 68.4%; }
+#rk-vs .rkfam794[data-fam="dad"] .rkfam-mouth { left: 76.4%; top: 70%; }
+#rk-vs .rkfam794.is-speaking .rkfam-mouth { display: block; opacity: .9; animation: rkfamTalkRing .46s ease-out infinite; }
+#rk-vs .rkfam794.is-speaking .rkfam-mouth > i {
+  position: absolute; inset: -2px; display: block; border-radius: 50%;
+  border: 2px solid var(--rf-ring, rgba(125, 211, 252, .85)); opacity: 0;
+  animation: rkfamTalkRingIn .46s ease-out .17s infinite;
+}
+
+/* 대기 반짝임 — 4각 별빛 5개가 번갈아 트인다 */
+#rk-vs .rkfam794 .rkfam-tw {
+  position: absolute; z-index: 7; width: 4%; height: 4%; pointer-events: none;
+  background: radial-gradient(circle, #fff 0%, var(--rf-spark, #e0f2fe) 42%, transparent 72%);
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  filter: drop-shadow(0 0 4px var(--rf-glow, rgba(125, 211, 252, .9)));
+  opacity: 0; animation: rkfamTwinkle 2.5s ease-in-out infinite;
+}
+#rk-vs .rkfam794 .rkfam-tw.t1 { left: 7%; top: 17%; animation-delay: .1s; }
+#rk-vs .rkfam794 .rkfam-tw.t2 { left: 86%; top: 11%; width: 3.2%; height: 3.2%; animation-delay: .8s; }
+#rk-vs .rkfam794 .rkfam-tw.t3 { left: 5%; top: 62%; width: 3%; height: 3%; animation-delay: 1.45s; }
+#rk-vs .rkfam794 .rkfam-tw.t4 { left: 89%; top: 57%; width: 3.8%; height: 3.8%; animation-delay: .45s; }
+#rk-vs .rkfam794 .rkfam-tw.t5 { left: 74%; top: 3%; width: 3%; height: 3%; animation-delay: 1.9s; }
+#rk-vs .rkfam794.is-speaking .rkfam-tw { animation-duration: 1.15s; }
+
+/* 광택 스윕 — 그림 위를 유리처럼 한 번 쓸고 지나간다 */
+#rk-vs .rkfam794 .rkfam-shine {
+  position: absolute; inset: 0; z-index: 3; border-radius: 22px; overflow: hidden; pointer-events: none;
+}
+#rk-vs .rkfam794 .rkfam-shine::after {
+  content: ''; position: absolute; top: -25%; bottom: -25%; left: -55%; width: 38%;
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .5) 48%, rgba(255, 255, 255, 0) 88%);
+  transform: skewX(-14deg); animation: rkfamShine 5.4s ease-in-out infinite;
+}
+
+/* 리액션 파문 + 이름표 통통 */
+#rk-vs .rkfam794 .rkfam-ring {
+  position: absolute; left: 50%; top: 52%; width: 78%; height: 78%; z-index: 1;
+  border-radius: 50%; border: 3px solid var(--rf-ring, rgba(125, 211, 252, .95));
+  box-shadow: 0 0 18px var(--rf-glow, rgba(56, 189, 248, .7)), inset 0 0 16px var(--rf-glow2, rgba(125, 211, 252, .4));
+  transform: translate(-50%, -50%) scale(.55); opacity: 0; pointer-events: none;
+}
+#rk-vs .rkfam794.is-react .rkfam-ring { animation: rkfamRing .78s ease-out 1; }
+#rk-vs .rkfam794.is-react .rkfam-au { animation: rkfamAuraPop .78s ease-out 1; }
+#rk-vs .rkfam794.is-speaking .rkfam-au { animation-duration: .82s; opacity: .9; }
+#rk-vs .rkfam794 b { z-index: 8; transition: box-shadow .2s ease, transform .2s ease; }
+#rk-vs .rkfam794.is-speaking b { box-shadow: 0 0 0 1px rgba(255, 255, 255, .55), 0 0 14px var(--rf-glow, rgba(56, 189, 248, .75)); }
+#rk-vs .rkfam794.is-react b { animation: rkfamBadgePop .78s cubic-bezier(.22, 1.12, .36, 1) 1; }
+
+@keyframes rkfamFloat {
+  0%, 100% { transform: translateY(-8px) scale(1, 1) rotate(-.35deg); }
+  50% { transform: translateY(-13px) scale(1.014, 1.022) rotate(.45deg); }
+}
+@keyframes rkfamSpeak {
+  0%, 100% { transform: translateY(-8px) scale(1, 1) rotate(0deg); }
+  20% { transform: translateY(-12px) scale(1.026, .972) rotate(-.8deg); }
+  45% { transform: translateY(-9px) scale(.984, 1.028) rotate(.6deg); }
+  70% { transform: translateY(-12px) scale(1.02, .978) rotate(-.5deg); }
+}
+@keyframes rkfamReact {
+  0% { transform: translateY(-8px) scale(1) rotate(0deg); }
+  16% { transform: translateY(-25px) scale(1.07, 1.06) rotate(-3deg); }
+  34% { transform: translateY(-4px) scale(.97, 1.03) rotate(2deg); }
+  52% { transform: translateY(-17px) scale(1.035, 1.035) rotate(-1.6deg); }
+  72% { transform: translateY(-6px) scale(.995, 1.01) rotate(.8deg); }
+  100% { transform: translateY(-8px) scale(1) rotate(0deg); }
+}
+@keyframes rkfamAura {
+  0%, 100% { opacity: .55; transform: translate(-50%, -50%) scale(.96); }
+  50% { opacity: .82; transform: translate(-50%, -50%) scale(1.06); }
+}
+@keyframes rkfamAuraPop {
+  0% { opacity: .65; transform: translate(-50%, -50%) scale(.94); }
+  30% { opacity: 1; transform: translate(-50%, -50%) scale(1.18); }
+  100% { opacity: .65; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes rkfamBeacon {
+  0%, 100% { opacity: .38; transform: scale(.95, .92); }
+  22% { opacity: .95; transform: scale(1.06, 1.08); }
+  46% { opacity: .5; transform: scale(.98, .96); }
+  68% { opacity: .9; transform: scale(1.04, 1.05); }
+}
+@keyframes rkfamTwinkle {
+  0%, 100% { opacity: 0; transform: scale(.35) rotate(0deg); }
+  45% { opacity: 1; transform: scale(1.15) rotate(28deg); }
+  70% { opacity: .25; transform: scale(.7) rotate(46deg); }
+}
+@keyframes rkfamShine {
+  0%, 58% { left: -55%; }
+  88%, 100% { left: 128%; }
+}
+@keyframes rkfamTalkRing {
+  0% { transform: translate(-50%, -50%) scale(.5); opacity: .85; }
+  100% { transform: translate(-50%, -50%) scale(1.65); opacity: 0; }
+}
+@keyframes rkfamTalkRingIn {
+  0% { transform: scale(.5); opacity: .8; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+@keyframes rkfamRing {
+  0% { transform: translate(-50%, -50%) scale(.55); opacity: .9; }
+  100% { transform: translate(-50%, -50%) scale(1.45); opacity: 0; }
+}
+@keyframes rkfamBadgePop {
+  0% { transform: translateX(-50%) translateY(0) scale(1); }
+  28% { transform: translateX(-50%) translateY(-7px) scale(1.12); }
+  60% { transform: translateX(-50%) translateY(1px) scale(.97); }
+  100% { transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #rk-vs .rkfam794 .rkfam-body,
+  #rk-vs .rkfam794 .rkfam-au,
+  #rk-vs .rkfam794 .rkfam-beacon,
+  #rk-vs .rkfam794 .rkfam-tw,
+  #rk-vs .rkfam794 .rkfam-shine::after,
+  #rk-vs .rkfam794 .rkfam-mouth,
+  #rk-vs .rkfam794 .rkfam-mouth > i,
+  #rk-vs .rkfam794 .rkfam-ring,
+  #rk-vs .rkfam794 b { animation: none !important; }
+  #rk-vs .rkfam794 .rkfam-body { transform: translateY(-8px); }
+}
+
+/* ══ v798b — 원조 히어로(#rk-vs data-st)와 새 아들 레키 100% 상태 연결 ══════
+   사장님 지시: «렉키한테 적용하는 모든 적용은 다하고»
+   idle·listen·hear·think·answer·link·error 상태가 바뀌는 그 순간,
+   원조 레키와 같은 상태 클래스·같은 리듬으로 새 아들 레키도 함께 움직인다. */
+#rk-vs .rkfam794[data-st="idle"] .rkfam-body { animation: rkfamFloat var(--rf-dur, 3.2s) ease-in-out var(--rf-delay, 0s) infinite; }
+#rk-vs[data-st="listen"] .rkfam794 .rkfam-body,
+#rk-vs[data-st="hear"] .rkfam794 .rkfam-body,
+#rk-vs .rkfam794.is-listen .rkfam-body { animation: rkfamListen 1.55s ease-in-out infinite; }
+#rk-vs[data-st="think"] .rkfam794 .rkfam-body,
+#rk-vs .rkfam794.is-think .rkfam-body { animation: rkfamThink 2.2s ease-in-out infinite; }
+#rk-vs[data-st="link"] .rkfam794 .rkfam-body,
+#rk-vs[data-st="error"] .rkfam794 .rkfam-body,
+#rk-vs .rkfam794.is-link .rkfam-body { animation: rkfamShake 1.5s ease-in-out infinite; }
+#rk-vs[data-st="answer"] .rkfam794 .rkfam-body,
+#rk-vs[data-st="speak"] .rkfam794 .rkfam-body,
+#rk-vs .rkfam794.is-speaking .rkfam-body { animation: rkfamSpeak .56s ease-in-out infinite; }
+#rk-vs .rkfam794.is-react .rkfam-body { animation: rkfamReact .82s cubic-bezier(.22, 1.12, .36, 1) 1 !important; }
+
+/* 듣기 파형 — 귀 쪽으로 잔물결이 퍼진다(listen·hear) */
+#rk-vs .rkfam794 .rkfam-listen {
+  position: absolute; right: 3%; top: 23%; width: 24%; height: 24%; z-index: 6;
+  display: none; pointer-events: none;
+}
+#rk-vs[data-st="listen"] .rkfam794 .rkfam-listen,
+#rk-vs[data-st="hear"] .rkfam794 .rkfam-listen,
+#rk-vs .rkfam794.is-listen .rkfam-listen { display: block; }
+#rk-vs .rkfam794 .rkfam-listen i {
+  position: absolute; right: 8%; top: 50%; width: 34%; height: 34%;
+  border-radius: 50%; border: 2px solid var(--rf-ring, rgba(125, 211, 252, .95));
+  box-shadow: 0 0 8px var(--rf-glow, rgba(56, 189, 248, .7));
+  transform: translateY(-50%) scale(.6); opacity: 0;
+  animation: rkfamEarWave 1.5s ease-out infinite;
+}
+#rk-vs .rkfam794 .rkfam-listen i:nth-child(2) { animation-delay: .42s; }
+#rk-vs .rkfam794 .rkfam-listen i:nth-child(3) { animation-delay: .84s; }
+
+/* 생각 중 — 머리 위 점 3개가 통통 */
+#rk-vs .rkfam794 .rkfam-dots {
+  position: absolute; left: 50%; top: 2%; z-index: 8; transform: translateX(-50%);
+  display: none; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px;
+  background: rgba(8, 22, 40, .68); border: 1px solid rgba(125, 211, 252, .55);
+  box-shadow: 0 4px 12px rgba(2, 20, 40, .36); pointer-events: none;
+}
+#rk-vs[data-st="think"] .rkfam794 .rkfam-dots,
+#rk-vs .rkfam794.is-think .rkfam-dots { display: inline-flex; }
+#rk-vs .rkfam794 .rkfam-dots i {
+  width: 5px; height: 5px; border-radius: 50%; background: #e0f2fe;
+  animation: rkfamDot 1.05s ease-in-out infinite;
+}
+#rk-vs .rkfam794 .rkfam-dots i:nth-child(2) { animation-delay: .16s; }
+#rk-vs .rkfam794 .rkfam-dots i:nth-child(3) { animation-delay: .32s; }
+
+/* 말하는 중 — 이름표 안 미니 이퀄라이저 + 입가 링 */
+#rk-vs .rkfam794 b .rkfam-eq { display: none; margin-left: 6px; vertical-align: -1px; }
+#rk-vs[data-st="answer"] .rkfam794 b .rkfam-eq,
+#rk-vs[data-st="speak"] .rkfam794 b .rkfam-eq,
+#rk-vs .rkfam794.is-speaking b .rkfam-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; }
+#rk-vs .rkfam794 b .rkfam-eq i {
+  display: block; width: 2px; height: 4px; border-radius: 1px; background: currentColor;
+  animation: rkfamEqBar .46s ease-in-out infinite;
+}
+#rk-vs .rkfam794 b .rkfam-eq i:nth-child(2) { animation-delay: .11s; }
+#rk-vs .rkfam794 b .rkfam-eq i:nth-child(3) { animation-delay: .22s; }
+#rk-vs .rkfam794 b .rkfam-eq i:nth-child(4) { animation-delay: .33s; }
+#rk-vs[data-st="answer"] .rkfam794 .rkfam-mouth,
+#rk-vs[data-st="speak"] .rkfam794 .rkfam-mouth { display: block; opacity: .9; animation: rkfamTalkRing .46s ease-out infinite; }
+#rk-vs[data-st="answer"] .rkfam794 .rkfam-mouth > i,
+#rk-vs[data-st="speak"] .rkfam794 .rkfam-mouth > i { animation: rkfamTalkRingIn .46s ease-out .17s infinite; }
+#rk-vs[data-st="answer"] .rkfam794 .rkfam-beacon,
+#rk-vs[data-st="speak"] .rkfam794 .rkfam-beacon { animation-duration: .62s; }
+
+/* 상태별 후광·경광등 */
+#rk-vs[data-st="listen"] .rkfam794 .rkfam-au,
+#rk-vs[data-st="hear"] .rkfam794 .rkfam-au,
+#rk-vs .rkfam794.is-listen .rkfam-au { animation: rkfamAuraListen 1.55s ease-in-out infinite; opacity: .88; }
+#rk-vs[data-st="think"] .rkfam794 .rkfam-au,
+#rk-vs .rkfam794.is-think .rkfam-au { animation: rkfamAuraThink 2.2s ease-in-out infinite; opacity: .82; }
+#rk-vs[data-st="link"] .rkfam794 .rkfam-au,
+#rk-vs[data-st="error"] .rkfam794 .rkfam-au,
+#rk-vs .rkfam794.is-link .rkfam-au { opacity: .3; animation: none; }
+#rk-vs[data-st="listen"] .rkfam794 .rkfam-beacon,
+#rk-vs[data-st="hear"] .rkfam794 .rkfam-beacon { animation-duration: 1.4s; }
+#rk-vs[data-st="think"] .rkfam794 .rkfam-beacon { animation-duration: 2.8s; opacity: .34; }
+#rk-vs[data-st="link"] .rkfam794 .rkfam-beacon,
+#rk-vs[data-st="error"] .rkfam794 .rkfam-beacon { opacity: .14; animation: none; }
+#rk-vs[data-st="listen"] .rkfam794 .rkfam-tw,
+#rk-vs[data-st="hear"] .rkfam794 .rkfam-tw { animation-duration: 1.8s; }
+#rk-vs[data-st="answer"] .rkfam794 .rkfam-tw,
+#rk-vs[data-st="speak"] .rkfam794 .rkfam-tw { animation-duration: 1.1s; }
+
+@keyframes rkfamListen {
+  0%, 100% { transform: translateY(-8px) scale(1, 1) rotate(-1.1deg); }
+  28% { transform: translateY(-12px) scale(1.018, 1.012) rotate(1.3deg); }
+  55% { transform: translateY(-9px) scale(1.006, 1.02) rotate(-.5deg); }
+  78% { transform: translateY(-11px) scale(1.012, 1.008) rotate(.7deg); }
+}
+@keyframes rkfamThink {
+  0%, 100% { transform: translateY(-8px) rotate(-2.8deg) scale(1, 1); }
+  50% { transform: translateY(-11px) rotate(2.8deg) scale(1.012, 1.012); }
+}
+@keyframes rkfamShake {
+  0%, 100% { transform: translateY(-8px) translateX(0) rotate(0deg); }
+  12% { transform: translateY(-8px) translateX(-4px) rotate(-1.4deg); }
+  24% { transform: translateY(-8px) translateX(4px) rotate(1.4deg); }
+  36% { transform: translateY(-8px) translateX(-3px) rotate(-1deg); }
+  48% { transform: translateY(-8px) translateX(3px) rotate(1deg); }
+  60%, 100% { transform: translateY(-8px) translateX(0) rotate(0deg); }
+}
+@keyframes rkfamAuraListen {
+  0%, 100% { opacity: .62; transform: translate(-50%, -50%) scale(.94); }
+  50% { opacity: .95; transform: translate(-50%, -50%) scale(1.1); }
+}
+@keyframes rkfamAuraThink {
+  0%, 100% { opacity: .56; transform: translate(-50%, -50%) scale(.96) rotate(-3deg); }
+  50% { opacity: .86; transform: translate(-50%, -50%) scale(1.06) rotate(3deg); }
+}
+@keyframes rkfamEarWave {
+  0% { transform: translateY(-50%) scale(.5); opacity: .9; }
+  100% { transform: translateY(-50%) scale(2.1); opacity: 0; }
+}
+@keyframes rkfamDot {
+  0%, 100% { transform: translateY(0); opacity: .55; }
+  45% { transform: translateY(-4px); opacity: 1; }
+}
+@keyframes rkfamEqBar {
+  0%, 100% { height: 3px; opacity: .72; }
+  45% { height: 10px; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #rk-vs[data-st] .rkfam794 .rkfam-body,
+  #rk-vs .rkfam794.is-listen .rkfam-body,
+  #rk-vs .rkfam794.is-think .rkfam-body,
+  #rk-vs .rkfam794.is-speaking .rkfam-body,
+  #rk-vs .rkfam794.is-link .rkfam-body,
+  #rk-vs .rkfam794 .rkfam-listen i,
+  #rk-vs .rkfam794 .rkfam-dots i,
+  #rk-vs .rkfam794 .rkfam-eq i { animation: none !important; }
+}

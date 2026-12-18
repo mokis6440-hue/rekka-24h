@@ -657,38 +657,120 @@
   /* ══ ⑥ 목소리 톤별 레키 패밀리 자동 매칭 + 스피커폰 튜닝 ══════════════════ */
   var FAM = {
     auto: { nm: '레키', img: '', msg: '' },
-    mom: { nm: '엄마 레키', img: 'assets/rekki-fam-mom-v794.jpg', msg: '엄마 레키가 다정하게 대답해 드려요.' },
-    daughter: { nm: '막내 딸 레키', img: 'assets/rekki-fam-daughter-v794.jpg', msg: '애교 많은 막내 딸 레키가 대답해 드려요.' },
-    son: { nm: '아들 레키', img: 'assets/rekki-fam-son-v794.jpg', msg: '씩씩한 아들 레키가 대답해 드려요.' },
-    dad: { nm: '아빠 레키', img: 'assets/rekki-fam-dad-v794.jpg', msg: '든든한 아빠 레키가 대답해 드려요.' }
+    mom: { nm: '엄마 레키', img: 'assets/rekki-fam-mom-v798.webp', msg: '엄마 레키가 다정하게 대답해 드려요.' },
+    daughter: { nm: '막내 딸 레키', img: 'assets/rekki-fam-daughter-v798.webp', msg: '애교 많은 막내 딸 레키가 대답해 드려요.' },
+    son: { nm: '아들 레키', img: 'assets/rekki-fam-son-v798.webp', msg: '씩씩한 아들 레키가 대답해 드려요.' },
+    dad: { nm: '아빠 레키', img: 'assets/rekki-fam-dad-v798.webp', msg: '든든한 아빠 레키가 대답해 드려요.' }
   };
-  var FAM_S = { mode: 'auto', cur: 'auto', ac: null, src: null, an: null, buf: null, stream: null, iv: 0, voiced: 0, lastFam: '' };
+  /* v798(사장님 지시 2026-12-18) — 엄마·아빠·딸은 대화에 따른 행동이 가능해질 때까지 숨긴다.
+     지금은 1:1 대화방에 새 기준컷 «아들 레키»만 고정으로 보여 준다(목소리 톤 자동 전환·선택 바 숨김). */
+  var FAM_OPEN = { son: 1, mom: 0, daughter: 0, dad: 0, auto: 0 };
+  var FAM_S = { mode: 'son', cur: 'son', ac: null, src: null, an: null, buf: null, stream: null, iv: 0, voiced: 0, lastFam: '', reactT: 0, lastTxt: '' };
   function famEnsureUi() {
     var hero = $('vs-hero'); if (!hero) return null;
     var d = hero.querySelector('.rkfam794');
     if (!d) {
       d = ce('div', 'rkfam794'); d.setAttribute('aria-hidden', 'true');
-      d.innerHTML = '<img alt="레키 패밀리" decoding="async"><b></b>';
+      d.innerHTML = '<span class="rkfam-au" aria-hidden="true"></span>'
+        + '<span class="rkfam-body">'
+        +   '<img alt="레키 패밀리" decoding="async">'
+        +   '<span class="rkfam-fx" aria-hidden="true">'
+        +     '<span class="rkfam-shine"></span>'
+        +     '<span class="rkfam-beacon"></span>'
+        +     '<span class="rkfam-mouth"><i></i></span>'
+        +     '<span class="rkfam-listen"><i></i><i></i><i></i></span>'
+        +     '<span class="rkfam-dots"><i></i><i></i><i></i></span>'
+        +     '<span class="rkfam-ring"></span>'
+        +     '<span class="rkfam-tw t1"></span><span class="rkfam-tw t2"></span><span class="rkfam-tw t3"></span>'
+        +     '<span class="rkfam-tw t4"></span><span class="rkfam-tw t5"></span>'
+        +   '</span>'
+        + '</span>'
+        + '<b></b>';
       hero.appendChild(d);
+      var im0 = d.querySelector('img');
+      if (im0) im0.addEventListener('load', function () { try { famFxLayout(); } catch (e0) {} });
     }
     return d;
+  }
+  function famFxLayout() {
+    var hero = $('vs-hero'); if (!hero) return;
+    var d = hero.querySelector('.rkfam794'); if (!d) return;
+    var im = d.querySelector('img'), fx = d.querySelector('.rkfam-fx');
+    if (!im || !fx) return;
+    /* offset* 는 CSS 변형(부유·울렁임)을 빼고 실제 상자 크기만 준다 → 효과가 그림을 정확히 따라간다 */
+    var w = im.offsetWidth, h = im.offsetHeight;
+    if (!w || !h) return;
+    fx.style.left = im.offsetLeft + 'px';
+    fx.style.top = im.offsetTop + 'px';
+    fx.style.width = w + 'px';
+    fx.style.height = h + 'px';
+  }
+  function famReact(k) {
+    var hero = $('vs-hero'); if (!hero) return;
+    var d = hero.querySelector('.rkfam794'); if (!d) return;
+    var cur = k || (FAM_S.mode === 'auto' ? FAM_S.cur : FAM_S.mode);
+    if (!cur || cur === 'auto' || !FAM[cur]) return;
+    try {
+      d.classList.remove('is-react');
+      void d.offsetWidth;
+      d.classList.add('is-react');
+      if (FAM_S.reactT) clearTimeout(FAM_S.reactT);
+      FAM_S.reactT = setTimeout(function () { try { d.classList.remove('is-react'); } catch (e) {} FAM_S.reactT = 0; }, 880);
+    } catch (e0) {}
+  }
+  function famSpeakSync() {
+    /* v798 — 원조 레키가 쓰는 #rk-vs 의 상태(data-st: idle·listen·hear·think·answer·link·error)를
+       그대로 읽어 새 아들 레키(.rkfam794)에 같은 상태 클래스를 붙인다. (모든 동작 100% 연결) */
+    var hero = $('vs-hero'); if (!hero) return;
+    var d = hero.querySelector('.rkfam794'); if (!d) return;
+    var vs = $('rk-vs'); var st = vs ? (vs.getAttribute('data-st') || 'idle') : 'idle';
+    if (!FAM_OPEN.mom && !FAM_OPEN.daughter && !FAM_OPEN.dad) {
+      if (FAM_S.mode !== 'son' || FAM_S.cur !== 'son') { FAM_S.mode = 'son'; FAM_S.cur = 'son'; }
+    }
+    var on = hero.classList.contains('rkfam-on');
+    var sp = on && (st === 'answer' || st === 'speak');
+    if (on && !sp) { try { if (global.speechSynthesis && (global.speechSynthesis.speaking || global.speechSynthesis.pending)) sp = true; } catch (e00) {} }
+    var ls = on && (st === 'listen' || st === 'hear');
+    var tk = on && (st === 'think');
+    var lk = on && (st === 'link' || st === 'error');
+    d.setAttribute('data-st', st);
+    d.classList.toggle('is-idle', on && st !== 'boot' && !sp && !ls && !tk && !lk && st !== 'link');
+    d.classList.toggle('is-listen', !!ls);
+    d.classList.toggle('is-think', !!tk);
+    d.classList.toggle('is-speaking', !!sp);
+    d.classList.toggle('is-link', !!lk);
+    if (sp) d.setAttribute('data-speak', '1'); else d.removeAttribute('data-speak');
+    famFxLayout();
+  }
+  function famWatchCall() {
+    var h = $('vs-heard-tx'), a = $('vs-ans');
+    var txt = ((h ? h.textContent : '') + ' ' + (a ? a.textContent : '')).replace(/\s+/g, ' ').slice(0, 160);
+    if (!txt || txt === FAM_S.lastTxt) return;
+    FAM_S.lastTxt = txt;
+    var cur = FAM_S.mode === 'auto' ? FAM_S.cur : FAM_S.mode;
+    if (!cur || !FAM[cur]) return;
+    var pat = { mom: /엄마/, daughter: /딸|공주|막내/, son: /아들/, dad: /아빠/ }[cur];
+    if (pat && pat.test(txt)) famReact(cur);
   }
   function famPaint() {
     var hero = $('vs-hero'); if (!hero) return;
     var d = famEnsureUi(); if (!d) return;
     var k = FAM_S.mode === 'auto' ? FAM_S.cur : FAM_S.mode;
+    if (!FAM_OPEN[k]) { k = 'son'; FAM_S.mode = 'son'; FAM_S.cur = 'son'; }
     if (k === 'auto' || !FAM[k]) {
       hero.classList.remove('rkfam-on');
-      if (d) d.setAttribute('data-fam', '');
+      if (d) { d.setAttribute('data-fam', ''); d.classList.remove('is-speaking', 'is-react'); d.removeAttribute('data-speak'); }
       return;
     }
     var f = FAM[k];
     var im = d.querySelector('img'), bx = d.querySelector('b');
     if (im && im.getAttribute('src') !== f.img) im.src = f.img;
-    if (bx) bx.textContent = f.nm + '가 응대 중';
+    if (bx) bx.innerHTML = f.nm + '가 응대 중<span class="rkfam-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
     d.setAttribute('data-fam', k);
     hero.classList.add('rkfam-on');
     if (FAM_S.lastFam !== k) { FAM_S.lastFam = k; }
+    famSpeakSync();
+    famFxLayout();
     /* 자동 전환 시 한 번만 알려 준다 */
     if (!d.__said || d.__said !== k) {
       d.__said = k;
@@ -696,9 +778,11 @@
     }
   }
   function famSet(k, manual) {
-    if (k === 'auto') { FAM_S.mode = 'auto'; FAM_S.cur = 'auto'; famPaint(); return; }
+    /* 엄마·아빠·딸은 행동이 준비될 때까지 선택 불가 — 아들 레키 고정 */
+    if (!FAM_OPEN[k]) k = 'son';
     if (!FAM[k]) return;
     FAM_S.mode = k; FAM_S.cur = k; famPaint();
+    if (manual) famReact(k);
   }
   function famClassify(hz, rms) {
     if (!hz || !(hz > 50)) return '';
@@ -709,6 +793,8 @@
     return 'son';                      /* 성인 남성 → 아들 */
   }
   function famPitch() {
+    /* v798 — 엄마·딸·아빠가 열리기 전에는 목소리 피치 자동 전환을 하지 않는다 */
+    if (!FAM_OPEN.mom && !FAM_OPEN.daughter && !FAM_OPEN.dad) return;
     if (!FAM_S.an || !FAM_S.buf) return;
     var an = FAM_S.an, buf = FAM_S.buf;
     try { an.getFloatTimeDomainData(buf); } catch (e) { return; }
@@ -785,7 +871,8 @@
     vs.__rkfamBtn = 1;
     var d = ce('div');
     d.id = 'rkfam-pick794';
-    d.style.cssText = 'position:absolute;z-index:30;right:10px;top:46px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:240px;';
+    /* v798(사장님 지시) — 가족 선택 바는 당분간 숨김(대화에 따른 행동이 준비되면 다시 연다) */
+    d.style.cssText = 'display:none !important;position:absolute;z-index:30;right:10px;top:46px;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:240px;';
     d.innerHTML = ['auto', 'mom', 'daughter', 'son', 'dad'].map(function (k) {
       return '<button type="button" data-fam-pick="' + k + '" style="padding:4px 8px;border-radius:999px;border:1px solid rgba(125,211,252,.5);background:rgba(8,22,40,.62);color:#e0f2fe;font-family:inherit;font-size:10px;font-weight:900;cursor:pointer;">'
         + (k === 'auto' ? '자동' : (k === 'mom' ? '엄마' : k === 'daughter' ? '딸' : k === 'son' ? '아들' : '아빠')) + '</button>';
@@ -805,6 +892,8 @@
     }, true);
   }
   function famCycle() {
+    /* v798 — 지금은 아들 레키 고정. 캐릭터를 톡 하면 가족 바꾸기 대신 리액션만 한다 */
+    if (!FAM_OPEN.mom && !FAM_OPEN.daughter && !FAM_OPEN.dad) { famReact('son'); return; }
     var order = ['auto', 'mom', 'daughter', 'son', 'dad'];
     var cur = FAM_S.mode === 'auto' ? 'auto' : FAM_S.mode;
     var nx = order[(order.indexOf(cur) + 1) % order.length];
@@ -819,9 +908,14 @@
     }
     famInstallBadge();
     famEnsureUi();
-    if (!FAM_S.iv) FAM_S.iv = setInterval(function () { try { famAttach(); famPitch(); } catch (e) {} }, 260);
+    famSpeakSync();
+    famWatchCall();
+    if (!FAM_S.iv) FAM_S.iv = setInterval(function () {
+      try { famAttach(); famPitch(); famSpeakSync(); famWatchCall(); } catch (e) {}
+    }, 260);
   }
-  global.rkFamily794 = { set: famSet, cycle: famCycle, state: function () { return { mode: FAM_S.mode, cur: FAM_S.cur }; } };
+  global.rkFamily794 = { set: famSet, cycle: famCycle, react: famReact, state: function () { return { mode: FAM_S.mode, cur: FAM_S.cur }; } };
+  global.rkFamilyCall = famReact;
 
   /* 음성방 스피커폰 — Rekki 목소리 선명도·음량 미세 보정(그래프가 있으며 이득만 조정) */
   function speakerTune() {
