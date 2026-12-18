@@ -286,6 +286,46 @@ img{-webkit-user-drag:none}
   font-size:11.5px;font-weight:800;color:#0b2d4d;text-decoration:none;
 }
 
+/* ── 유튜브 (v801h — 말하면 위 화면에 바로 임베드 재생) ─────────────────── */
+.tr-yt-player-wrap{
+  flex:0 0 auto;position:relative;width:calc(100% - 20px);margin:0 10px 6px;
+  aspect-ratio:16/9;max-height:58%;border-radius:13px;overflow:hidden;
+  background:#0b1220;border:1px solid #cbe7fb;box-shadow:0 4px 12px rgba(11,45,77,.18);
+}
+.tr-yt-player-wrap[hidden]{display:none}
+.tr-yt-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
+.tr-yt-frame[hidden]{display:none}
+.tr-yt-empty{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:10px 14px;font-size:11.5px;font-weight:700;color:#7dd3fc;line-height:1.5;word-break:keep-all;
+}
+.tr-yt-empty[hidden]{display:none}
+.tr-yt-fallback{padding:0 10px 6px}
+.tr-yt-fallback[hidden]{display:none}
+.tr-yt-fallback .tr-naver-open{background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 6px 14px rgba(220,38,38,.26)}
+.tr-yt-list{
+  flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  display:flex;flex-direction:column;gap:4px;padding:0 10px 8px;
+}
+.tr-yt-list:empty{display:none}
+.tr-yt-item{
+  flex:0 0 auto;display:flex;align-items:center;gap:7px;text-align:left;
+  padding:4px;border-radius:11px;border:1px solid #cbe7fb;background:rgba(255,255,255,.92);
+  box-shadow:0 2px 6px rgba(26,105,170,.07);color:var(--ink);
+}
+.tr-yt-item:active{transform:scale(.985)}
+.tr-yt-item.on{border-color:#f43f5e;box-shadow:0 0 0 2px rgba(244,63,94,.18)}
+.tr-yt-thumb{position:relative;flex:0 0 auto;width:64px;height:36px;border-radius:8px;overflow:hidden;background:#0b1220}
+.tr-yt-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.tr-yt-thumb em{
+  position:absolute;right:3px;bottom:3px;padding:0 4px;border-radius:4px;background:rgba(0,0,0,.78);
+  color:#fff;font-size:8px;font-weight:800;font-style:normal;
+}
+.tr-yt-tx{min-width:0;display:flex;flex-direction:column;gap:1px}
+.tr-yt-tx b{font-size:10.5px;font-weight:800;line-height:1.25;letter-spacing:-.2px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tr-yt-tx i{font-size:9px;font-weight:700;font-style:normal;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 /* ── 본 앱 iframe ──────────────────────────────────────────────────────── */
 .tr-main-frame{flex:1 1 auto;width:100%;height:100%;border:0;background:#fff;display:block}
 

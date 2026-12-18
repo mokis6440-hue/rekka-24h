@@ -8,7 +8,7 @@
 <meta name="description" content="렉카연대 24시 톡방 전용 테스트 화면 — 위 앱 화면(자동 말림) + 아래 레키 톡방(손톱↔손바닥 레키 · 톡방 마이크)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon-64.png">
-<link rel="stylesheet" href="assets/talk-mode.css?v=801g">
+<link rel="stylesheet" href="assets/talk-mode.css?v=801h">
 </head>
 <body>
 <div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
@@ -26,6 +26,7 @@
         <button type="button" class="tr-chip" role="tab" data-view="route" aria-selected="false">경로 지도</button>
         <button type="button" class="tr-chip" role="tab" data-view="fee" aria-selected="false">표준 요금표</button>
         <button type="button" class="tr-chip" role="tab" data-view="naver" aria-selected="false">네이버</button>
+        <button type="button" class="tr-chip" role="tab" data-view="youtube" aria-selected="false">유튜브</button>
         <button type="button" class="tr-chip" role="tab" data-view="main" aria-selected="false">본 앱 열기</button>
       </div>
     </div>
@@ -111,6 +112,26 @@
           </div>
           <p class="tr-note">네이버는 새 탭에서 열려요 · 이 화면(톡방)은 그대로 남아 있어요</p>
         </div>
+      </section>
+
+      <!-- 유튜브 — 말하면 위 화면에 바로 임베드 재생 (v801h) -->
+      <section class="tr-view tr-view-youtube" data-view="youtube" aria-label="유튜브">
+        <div class="tr-view-head">
+          <b>유튜브</b>
+          <span class="tr-sub" id="ytSub">말씀하시면 위 화면에 바로 틀어 드려요</span>
+        </div>
+        <form class="tr-line-form" id="ytForm" autocomplete="off">
+          <input id="ytInput" type="text" placeholder="유튜브에서 찾을 말 (예: 임영웅)" aria-label="유튜브 검색어">
+          <button type="submit">틀기</button>
+        </form>
+        <div class="tr-yt-player-wrap" id="ytPlayerWrap">
+          <div class="tr-yt-empty" id="ytEmpty">“유튜브에서 임영웅 틀어줘”라고 말하거나<br>위에 적고 [틀기]를 눌러 주세요.</div>
+          <iframe id="ytFrame" class="tr-yt-frame" title="유튜브 플레이어" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+        </div>
+        <div class="tr-yt-fallback" id="ytFallback" hidden>
+          <a class="tr-naver-open" id="ytFallbackLink" href="https://www.youtube.com/" target="_blank" rel="noopener">유튜브에서 검색 열기</a>
+        </div>
+        <div class="tr-yt-list" id="ytList" aria-label="검색한 유튜브 영상"></div>
       </section>
 
       <!-- 본 앱 (처음 열 때 한 번만 iframe 생성 후 유지) -->
@@ -202,6 +223,6 @@
 </div>
 
 <script src="assets/hls.min.js?v=557"></script>
-<script src="assets/talk-mode.js?v=801g"></script>
+<script src="assets/talk-mode.js?v=801h"></script>
 </body>
 </html>

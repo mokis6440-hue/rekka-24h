@@ -12,6 +12,7 @@
   var REKKI_IMG = 'assets/rekki-fam-son-v799.webp?v=799b';
   var IDLE_MS = 4500;                    /* 대화 끝나고 위 화면이 다시 내려오는 무입력 시간 */
   var DEFAULT_LOC = { lat: 37.3345, lng: 126.8636, name: '경기 안산시 상록구 부곡동' };
+  var YT_DEFAULT_Q = '긴급출동 렉카';     /* "유튜브 열어줘"처럼 검색어가 없을 때 기본 추천 검색어 */
   var SID = 'talk-' + (function () {
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID().slice(0, 8); } catch (e) {}
     return Math.random().toString(36).slice(2, 10);
@@ -49,6 +50,8 @@
   var routeForm = $('#routeForm'), routeInput = $('#routeInput'), routeSum = $('#routeSum'), routeMap = $('#routeMap'), routeLinks = $('#routeLinks'), routeSub = $('#routeSub'), routeDemo = $('#routeDemo');
   var feeBody = $('#feeBody');
   var naverForm = $('#naverForm'), naverInput = $('#naverInput'), naverOpen = $('#naverOpen');
+  var ytForm = $('#ytForm'), ytInput = $('#ytInput'), ytSub = $('#ytSub'), ytFrame = $('#ytFrame');
+  var ytEmpty = $('#ytEmpty'), ytList = $('#ytList'), ytFallback = $('#ytFallback'), ytFallbackLink = $('#ytFallbackLink'), ytPlayerWrap = $('#ytPlayerWrap');
   var mainFrame = $('#mainFrame');
   var appLoading = $('#appLoading'), loadTitle = $('#loadTitle'), loadSub = $('#loadSub');
 
@@ -222,7 +225,8 @@
       var nm = m ? m[0].replace(/\s+/g, ' ') : '표준 요금 계산서';
       return nm + ' 여는 중이에요...';
     }
-    if (kind === 'naver') return (/유튜브|youtube/i.test(r) ? '유튜브' : '네이버') + ' 여는 중이에요...';
+    if (kind === 'youtube') return r ? ('유튜브에서 ‘' + r.slice(0, 24) + '’ 영상 찾는 중이에요...') : '유튜브 영상 찾는 중이에요...';
+    if (kind === 'naver') return '네이버 여는 중이에요...';
     if (kind === 'main') return '본 앱 여는 중이에요...';
     return '불러오는 중이에요...';
   }
@@ -264,7 +268,11 @@
     if (/(cctv|씨씨티브이)/i.test(s) && /(보여|깔아|틀어|켜|열어|줘|화면)/.test(s)) return showLoading(loadingLabel('cctv', s), 340);
     if (/(에서|부터).*까지/.test(s)) return showLoading(loadingLabel('route', s), 320);
     if (/(표준\s*요금|요금표|표준요금계산서|요금\s*계산서)/.test(s) && /(띄워|보여|열어|켜|줘|화면|전체)/.test(s)) return showLoading(loadingLabel('fee', s), 280);
-    if (/(네이버|유튜브|youtube)/i.test(s) && /(검색|찾아|열어|틀어|보여|지도|날씨)/.test(s)) return showLoading(loadingLabel('naver', s), 280);
+    if (/(유튜브|유투브|youtube)/i.test(s) && /(검색|찾아|열어|틀어|보여|켜|재생|들려)/.test(s)) {
+      var ypi = parseYoutubeQuery(s);
+      return showLoading(loadingLabel('youtube', (ypi && !ypi.empty) ? ypi.q : ''), 280);
+    }
+    if (/네이버/i.test(s) && /(검색|찾아|열어|보여|지도|날씨|블로그)/.test(s)) return showLoading(loadingLabel('naver', s), 280);
     if (/(본\s*앱|앱\s*열어|24시\s*앱)/.test(s)) return showLoading(loadingLabel('main', s), 300);
     return null;
   }
@@ -318,6 +326,12 @@
       if (opts.cmd) runRouteFromText(opts.cmd);
       else if (state.route) { cancelLoading(); drawRouteMap(); }
       else { var tkr = showLoading(loadingLabel('route', raw), 260); hideLoading(tkr); }
+    } else if (name === 'youtube') {
+      if (opts.query != null) state.ytPromise = runYoutubeFromText(opts.query, raw);
+      else if (ytState.items.length) {
+        if (ytFrame && ytFrame.getAttribute('data-blank') === '1') playYoutube(ytState.idx);
+        cancelLoading();
+      } else cancelLoading();
     } else if (name === 'naver') {
       if (opts.query != null) setSearchPanel(opts.query, opts.engine);
       if (!naverReady) { naverReady = true; var tkn = showLoading(loadingLabel('naver', raw || opts.query || ''), 260); hideLoading(tkn); }
@@ -337,6 +351,13 @@
     /* CCTV 는 화면을 떠나면 잠시 멈춤, 돌아오면 다시 재생 (소리는 원래 muted) */
     if (active !== 'cctv') {
       $$('video', cctvGrid).forEach(function (v) { try { v.pause(); } catch (e) {} });
+    }
+    /* 유튜브 — 다른 화면으로 갈 때 소리가 겹치지 않게 멈추고 비워 둔다(돌아오면 이어서 재생) */
+    if (active !== 'youtube' && ytFrame && ytFrame.getAttribute('data-vid') && !ytFrame.hidden) {
+      try { ytFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*'); } catch (eYp) {}
+      try { ytFrame.src = 'about:blank'; } catch (eYb) {}
+      ytFrame.setAttribute('data-blank', '1');
+      ytFrame.hidden = true;
     }
     /* 본 앱 iframe 은 같은 출처라 숨길 때 안의 미디어를 조용히 정지시킨다 */
     if (active !== 'main') pauseIframeMedia();
@@ -793,6 +814,109 @@
     try { window.open(naverOpen.href, '_blank', 'noopener'); } catch (e0) {}
   });
 
+  /* ══ 7-b. 유튜브 — 말하면 위 화면에 바로 임베드 재생 (v801h) ═══════════
+     "유튜브 열어줘" · "유튜브 틀어줘" · "유튜브에서 임영웅 노래 틀어줘"
+     → 유튜브/youtube 와 명령 동사를 걷어내고 검색어(q)만 남긴다. */
+  var YT_HEAD_RE = /(?:^|\s)(?:유튜브|유투브|youtube)(?:에서|에다가|에다|에|로는|로|쪽으로|쪽|검색창)?(?=\s|$)/gi;
+  var YT_VERB_RE = /(?:^|\s)(?:검색해\s*줘요?|검색해\s*줘|검색해|검색|찾아\s*줘요?|찾아\s*줘|찾아봐\s*줘?|찾아봐|찾아|틀어\s*줘요?|틀어\s*줘|틀어봐|틀어볼래|틀어|열어\s*줘요?|열어\s*줘|열어봐|열어|보여\s*줘요?|보여\s*줘|보여줄래|보여봐|보여|켜\s*줘요?|켜\s*줘|켜봐|켜|재생해\s*줘요?|재생해\s*줘|재생해|재생|들려\s*줘요?|들려\s*줘|들려줘|들려|시작해\s*줘요?|시작해|시작|해\s*줘요?|해\s*줘|줘요?|볼래|볼까|보자|좀|한번|빨리|제발)(?=\s|$)/g;
+  function parseYoutubeQuery(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!/(유튜브|유투브|youtube)/i.test(s)) return null;
+    var q = s.replace(/^(?:레키야|레키)\s*[,，]?\s*/i, '');
+    for (var n = 0; n < 4; n++) {
+      var b = q;
+      q = q.replace(YT_HEAD_RE, ' ').replace(YT_VERB_RE, ' ');
+      if (q === b) break;
+    }
+    q = q.replace(/\s+/g, ' ').replace(/^[,，·.\-~\s]+|[,，·.\-~\s]+$/g, '').trim();
+    /* 인사·연결어만 남은 경우는 검색어 없음으로 본다 */
+    if (/^(영상|동영상|뮤직|음악|노래|유튜브|유투브|youtube|아무거나|아무\s*영상|인기\s*영상|인기\s*음악|뭐든|뭐든지)$/i.test(q)) q = '';
+    return { raw: s, q: q || YT_DEFAULT_Q, kw: q, empty: !q };
+  }
+  function isYoutubeCommand(s) {
+    var t = String(s || '').replace(/\s+/g, ' ').trim();
+    if (!/(유튜브|유투브|youtube)/i.test(t)) return false;
+    return /(검색|찾아|열어|틀어|보여|켜|재생|들려|시작|영상|노래|보|열|틀|줘)/.test(t);
+  }
+
+  var ytState = { q: '', kw: '', items: [], idx: 0, seq: 0 };
+  function ytEmbedUrl(id) {
+    return 'https://www.youtube.com/embed/' + encodeURIComponent(id) + '?autoplay=1&playsinline=1&rel=0';
+  }
+  function renderYoutubeList() {
+    if (!ytList) return;
+    ytList.innerHTML = ytState.items.map(function (it, i) {
+      return '<button type="button" class="tr-yt-item' + (i === ytState.idx ? ' on' : '') + '" data-i="' + i + '">'
+        + '<span class="tr-yt-thumb"><img src="' + esc(it.thumb || ('https://i.ytimg.com/vi/' + it.id + '/mqdefault.jpg')) + '" alt="" loading="lazy">'
+        + (it.dur ? '<em>' + esc(it.dur) + '</em>' : '') + '</span>'
+        + '<span class="tr-yt-tx"><b>' + esc(it.title || '') + '</b><i>' + esc(it.ch || '') + '</i></span>'
+        + '</button>';
+    }).join('');
+  }
+  function playYoutube(i) {
+    var it = ytState.items[i];
+    if (!it || !ytFrame) return;
+    ytState.idx = i;
+    if (ytEmpty) ytEmpty.hidden = true;
+    if (ytFallback) ytFallback.hidden = true;
+    if (ytPlayerWrap) ytPlayerWrap.hidden = false;
+    ytFrame.hidden = false;
+    ytFrame.removeAttribute('data-blank');
+    ytFrame.setAttribute('data-vid', String(it.id));
+    ytFrame.src = ytEmbedUrl(it.id);
+    renderYoutubeList();
+    if (ytSub) ytSub.textContent = (it.ch ? it.ch + ' · ' : '') + (it.title || '');
+    noteActivity(); updateAuto();
+  }
+  function showYoutubeFallback(q) {
+    if (ytFrame) { try { ytFrame.src = 'about:blank'; } catch (eYf) {} ytFrame.removeAttribute('data-vid'); ytFrame.removeAttribute('data-blank'); ytFrame.hidden = true; }
+    if (ytPlayerWrap) ytPlayerWrap.hidden = true;
+    if (ytEmpty) ytEmpty.hidden = true;
+    if (ytList) ytList.innerHTML = '';
+    if (ytFallback) ytFallback.hidden = false;
+    if (ytFallbackLink) {
+      ytFallbackLink.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+      ytFallbackLink.textContent = '유튜브에서 “' + q + '” 검색 열기';
+    }
+    if (ytSub) ytSub.textContent = '영상을 불러오지 못했어요 · 아래 버튼으로 유튜브를 열 수 있어요';
+  }
+  async function runYoutubeFromText(text, rawOpt) {
+    var info = parseYoutubeQuery(text);
+    var q = (info && info.q) || YT_DEFAULT_Q;
+    var kw = (info && info.kw) || '';
+    var seq = ++ytState.seq;
+    ytState.q = q; ytState.kw = kw; ytState.items = []; ytState.idx = 0;
+    if (ytInput) ytInput.value = kw;
+    if (ytList) ytList.innerHTML = '';
+    if (ytFallback) ytFallback.hidden = true;
+    if (ytSub) ytSub.textContent = '‘' + q + '’ 영상 찾는 중…';
+    var tk = showLoading(loadingLabel('youtube', kw ? q : ''), 280);
+    var j = await fetchJSON(W + '/api/yt-search?q=' + encodeURIComponent(q) + '&n=6', { method: 'GET', cache: 'no-store' }, 9000);
+    if (seq !== ytState.seq) return { ok: false, stale: true, q: q, kw: kw, empty: !kw };
+    var items = (j && j.ok && Array.isArray(j.items)) ? j.items.slice(0, 6) : [];
+    if (items.length) {
+      ytState.items = items;
+      playYoutube(0);
+      hideLoading(tk);
+      return { ok: true, q: q, kw: kw, title: items[0].title || '', n: items.length, empty: !kw };
+    }
+    showYoutubeFallback(q);
+    hideLoading(tk);
+    return { ok: false, q: q, kw: kw, n: 0, empty: !kw };
+  }
+  if (ytForm) ytForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var kw = ytInput ? ytInput.value.trim() : '';
+    var txt = kw ? ('유튜브에서 ' + kw + ' 틀어줘') : '유튜브 열어줘';
+    openView('youtube', { query: txt, raw: txt });
+    noteActivity(); updateAuto();
+  });
+  if (ytList) ytList.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.tr-yt-item') : null;
+    if (!b) return;
+    playYoutube(Number(b.getAttribute('data-i')) || 0);
+  });
+
   /* ══ 8. 말풍선 · 타이핑 · 선택 칩 ═══════════════════════════════════ */
   function scrollBottom() {
     /* 내용이 다 들어가면 스크롤하지 않는다(첫 인사·칩이 위에서 잘리지 않게) */
@@ -863,11 +987,18 @@
     }
     /* 표준 요금표 */
     if (/(표준\s*요금|요금표|표준요금계산서|구난요금표)/.test(all) && /(띄워|보여|열어|켜|줘|화면|전체|볼래|보자)/.test(all)) { openView('fee', { raw: raw || q }); return { kind: 'fee' }; }
-    /* 네이버 · 유튜브 검색 */
-    if (/(네이버|유튜브|youtube)/i.test(raw) && /(검색|찾아|열어|틀어|보여|지도|날씨|블로그)/.test(raw)) {
-      var eng = /유튜브|youtube/i.test(raw) ? 'youtube' : 'naver';
-      openView('naver', { query: raw, engine: eng, raw: raw });
-      return { kind: 'naver', kw: naverInput.value || '', engine: eng };
+    /* 유튜브 — 말하면 위 화면에 플레이어를 바로 연다 (v801h)
+       /api/intent 는 "유튜브에서 임영웅 틀어줘" 도 command 를 "유튜브 열어줘" 로 줄여 주므로
+       검색어는 교정된 전체 발화(q)에서 뽑는다. */
+    var ytSrc = (q && /(유튜브|유투브|youtube)/i.test(q)) ? q : raw;
+    if (/(유튜브|유투브|youtube)/i.test(ytSrc) && (isYoutubeCommand(ytSrc) || /app_open|youtube/i.test(it + ' ' + tool))) {
+      openView('youtube', { query: ytSrc, raw: ytSrc });
+      return { kind: 'youtube', q: ytState.q || '', promise: state.ytPromise || null };
+    }
+    /* 네이버 검색 */
+    if (/네이버/i.test(raw) && /(검색|찾아|열어|보여|지도|날씨|블로그)/.test(raw)) {
+      openView('naver', { query: raw, engine: 'naver', raw: raw });
+      return { kind: 'naver', kw: naverInput.value || '', engine: 'naver' };
     }
     /* 본 앱 */
     if (/(본\s*앱|앱\s*열어|앱\s*화면|24시\s*앱)/.test(all)) { openView('main', { raw: raw || q }); return { kind: 'main' }; }
@@ -878,6 +1009,10 @@
   function applyLocalOnly(q) {
     /* 모델 없이도 분명한 말은 바로 (속도) */
     var s = String(q || '').replace(/\s+/g, ' ').trim();
+    if (isYoutubeCommand(s)) {
+      openView('youtube', { query: s, raw: s });
+      return { kind: 'youtube', q: ytState.q || '', promise: state.ytPromise || null };
+    }
     if (/(에서|부터).*까지/.test(s)) {
       openView('route', { cmd: s, raw: s });
       return { kind: 'route', cmd: s, promise: state.routePromise || null };
@@ -899,6 +1034,16 @@
     }
     if (act.kind === 'cctv') return '네, 사장님! 내 주변 도로 CCTV 영상을 위 화면에 깔았어요. 카드를 톡 하면 크게 볼 수 있어요.';
     if (act.kind === 'fee') return '네, 사장님! 표준 요금표를 위 화면에 띄웠어요. 톤수와 거리를 말씀하시면 요금을 계산해 드릴게요.';
+    if (act.kind === 'youtube') {
+      var yres = null;
+      try { yres = act.promise ? await act.promise : null; } catch (eYt) {}
+      if (yres && yres.ok) {
+        if (yres.empty) return '네, 사장님! 위 화면에 유튜브를 바로 열었어요!';
+        return '네, 사장님! ‘' + yres.q + '’ 영상을 위 화면에 틀었어요!';
+      }
+      if (yres && yres.stale) return '네, 사장님! 위 화면에 유튜브를 열었어요.';
+      return '유튜브 영상을 찾지 못했어요. 위 화면의 버튼으로 유튜브를 열어 드릴게요.';
+    }
     if (act.kind === 'naver') {
       var kw = act.kw || '';
       var nm = (act.engine === 'youtube') ? '유튜브' : '네이버';
@@ -953,6 +1098,7 @@
       var act = null;
       if (intent && intent.ok) {
         if (!intent.needs_confirm) act = applyIntent(intent, intent.corrected || text) || applyLocalOnly(intent.corrected || text);
+        else if (isYoutubeCommand(intent.corrected || text)) act = applyLocalOnly(intent.corrected || text);
       } else {
         act = applyLocalOnly(text);
       }
@@ -1129,11 +1275,12 @@
         for (i = 0; i < N; i++) eqBars[i].style.transform = 'scaleY(' + (0.15 + 0.2 * Math.abs(Math.sin(ts * 0.006 + i))).toFixed(3) + ')';
       }
       try { foam.style.setProperty('--vol', Math.min(1, rms * 6).toFixed(2)); } catch (e) {}
-      /* 침묵 감지 — 말이 시작됐다가 1.1초 조용하면 자동 종료 */
+      /* 침묵 감지 — v801h: 문턱 0.045→0.014(작은 목소리·원거리 발화) · 끝 침묵 1150→1650ms(숨 고르기에서 끊기지 않게) */
       var t = Date.now();
-      if (rms > 0.045) { recState.heard = true; recState.lastLoud = t; }
+      if (rms > 0.014) { recState.heard = true; recState.lastLoud = t; }
       recState.level = rms;
-      if (recState.heard && t - recState.lastLoud > 1150) { stopRec('silence'); }
+      if (rms > (recState.maxRms || 0)) recState.maxRms = rms;
+      if (recState.heard && t - recState.lastLoud > 1650) { stopRec('silence'); }
       else if (!recState.heard && t - recState.startAt > 8000) { stopRec('nospeech'); }
       else if (t - recState.startAt > 22000) { stopRec('max'); }
     } else if (state.speaking) {
@@ -1157,7 +1304,7 @@
   }
 
   /* ══ 11. 톡방 마이크 — 한 번 탭으로 녹음 → 침묵/다시 탭 종료 → /api/stt ══ */
-  var recState = { mr: null, stream: null, chunks: [], mime: '', startAt: 0, heard: false, lastLoud: 0, level: 0, reason: '' };
+  var recState = { mr: null, stream: null, chunks: [], mime: '', startAt: 0, heard: false, lastLoud: 0, level: 0, maxRms: 0, reason: '', stopping: false, tailTimer: 0 };
   function pickRecMime() {
     if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
     var cands = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
@@ -1188,7 +1335,7 @@
   }
 
   async function startRec() {
-    if (state.rec || state.thinking) return;
+    if (state.rec || state.thinking || recState.stopping) return;
     if (state.speaking) stopSpeak(false);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
       addBubble('ai', '이 브라우저에서는 녹음을 할 수 없어요. 글로 적어 주세요.');
@@ -1215,12 +1362,13 @@
           micTime = new Uint8Array(micAnalyser.fftSize);
         }
       } catch (eA) { micAnalyser = null; }
+      clearTimeout(recState.tailTimer); recState.stopping = false;
       mr.start(120);
       state.rec = true; state.recStart = nowMs();
-      recState.startAt = Date.now(); recState.heard = false; recState.lastLoud = 0; recState.level = 0; recState.reason = '';
+      recState.startAt = Date.now(); recState.heard = false; recState.lastLoud = 0; recState.level = 0; recState.maxRms = 0; recState.reason = '';
       chatPane.classList.add('is-rec');
       syncMicBtn();
-      setStatus('듣고 있어요 · 말 끝나면 1초 뒤 자동으로 끝나요');
+      setStatus('듣고 있어요 · 말 끝나면 잠시 뒤 자동으로 끝나요');
       noteActivity(); updateAuto(); updateRekki(); startEq();
     } catch (err) {
       stopStream();
@@ -1236,12 +1384,23 @@
   }
   function stopRec(reason) {
     if (!state.rec) return;
+    if (recState.stopping) return;      /* 이미 종료(꼬리 녹음) 중 */
     state.rec = false;
     recState.reason = reason || 'tap';
-    try {
-      if (recState.mr && recState.mr.state !== 'inactive') recState.mr.stop();
-      else onRecStop();
-    } catch (e) { onRecStop(); }
+    var mr = recState.mr;
+    function finishRec() {
+      recState.stopping = false;
+      try {
+        if (mr && mr.state !== 'inactive') { try { mr.requestData(); } catch (eRd) {} mr.stop(); }
+        else if (!recState.stopped) onRecStop();
+      } catch (e) { onRecStop(); }
+    }
+    /* v801h — 마지막 음절이 잘리지 않게 220ms 꼬리 녹음 뒤에 정지 (취소·무음은 바로) */
+    var tailMs = (reason === 'cancel' || reason === 'nospeech') ? 0 : 220;
+    recState.stopping = true;
+    clearTimeout(recState.tailTimer);
+    if (tailMs > 0) recState.tailTimer = setTimeout(finishRec, tailMs);
+    else finishRec();
     chatPane.classList.remove('is-rec');
     if (!state.speaking) stopEq();
     syncMicBtn();
@@ -1256,7 +1415,9 @@
     stopStream();
     if (reason === 'cancel') return;
     var blob = new Blob(chunks, { type: mime });
-    if (reason === 'nospeech' || !chunks.length || blob.size < 600) {
+    /* v801h — 아주 작게라도 소리가 잡혔으면(maxRms ≥ 0.006) 포기하지 않고 받아쓰기로 넘긴다 */
+    var faintSound = (recState.maxRms || recState.level || 0) >= 0.006;
+    if ((reason === 'nospeech' && !faintSound) || reason === 'cancel' || !chunks.length || blob.size < 600) {
       addBubble('sys', '녹음된 소리가 없어요');
       finishTurn(); return;
     }
@@ -1272,9 +1433,10 @@
       var cleanMime = (blob.type || 'audio/webm').split(';')[0].trim() || 'audio/webm';
       var b64only = dataUrl.indexOf(',') >= 0 ? dataUrl.slice(dataUrl.indexOf(',') + 1) : '';
       var sttAudio = b64only ? ('data:' + cleanMime + ';base64,' + b64only) : dataUrl;
+      var recRms = Math.round((recState.maxRms || recState.level || 0) * 10000) / 10000;
       var j = await fetchJSON(W + '/api/stt', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ audio: sttAudio, mime: cleanMime, language: 'ko' })
+        body: JSON.stringify({ audio: sttAudio, mime: cleanMime, language: 'ko', rms: recRms })
       }, 32000);
       window.__talkLastStt = j || null;
       hideTyping();
@@ -1396,6 +1558,8 @@
   window.__talk = {
     state: state, openView: openView, handleUserText: handleUserText,
     cctvState: cctvState, parseRoute: parseRoute, runRouteFromText: runRouteFromText,
+    ytState: ytState, parseYoutubeQuery: parseYoutubeQuery, runYoutubeFromText: runYoutubeFromText,
+    recState: recState,
     startRec: startRec, stopRec: stopRec, speak: speak, stopSpeak: stopSpeak,
     SID: SID
   };
