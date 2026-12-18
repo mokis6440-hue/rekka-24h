@@ -200,7 +200,8 @@
     { name: '서동진', cars: '89보1317,인천85자3018' },
     { name: '지준명', cars: '인천85자3018' },
     { name: '이기채', cars: '광주82바3764' },
-    { name: '공규남', cars: '' }
+    { name: '공규남', cars: '' },
+    { name: '권청우', cars: '82가0293' }
   ];
 
   function defRates() {
@@ -638,6 +639,9 @@
       plate: '', date: d.getFullYear() + '-' + mm + '-' + dd, time: '', from: '', to: '',
       work: '견인', tons: '', sec: '', km: '', empty: '', load: '', toll: '', etc: '',
       unload: '', unloadPlace: '',   /* v788 — 경유지(캠프) 적재물 하차 시간 · 캠프 이름 */
+      /* v791c — 실전 품목: 하체작업(건·규격) · 크레인(대·단가) · 윈치 · 작업보조 · 특수장비 · 잔해물 */
+      undercar: '', undercarName: '', crane: '', craneUnit: '', winch: '', assist: '',
+      towingbar: '', rearAssist: '', debris: '',
       member: '', supplyOver: '', memo: '', estNo: '', f: {}, photo: '', memberRate: 100
     };
   }
@@ -657,6 +661,16 @@
     if (v('adi-load') !== undefined) d.load = v('adi-load');
     if (v('adi-unload') !== undefined) d.unload = v('adi-unload');
     if (v('adi-unload-place') !== undefined) d.unloadPlace = v('adi-unload-place');
+    /* v791c — 실전 품목 칸 */
+    if (v('adi-undercar') !== undefined) d.undercar = v('adi-undercar');
+    if (v('adi-undercar-name') !== undefined) d.undercarName = v('adi-undercar-name');
+    if (v('adi-crane') !== undefined) d.crane = v('adi-crane');
+    if (v('adi-crane-unit') !== undefined) d.craneUnit = v('adi-crane-unit');
+    if (v('adi-winch') !== undefined) d.winch = v('adi-winch');
+    if (v('adi-assist') !== undefined) d.assist = v('adi-assist');
+    if (v('adi-towingbar') !== undefined) d.towingbar = v('adi-towingbar');
+    if (v('adi-rearassist') !== undefined) d.rearAssist = v('adi-rearassist');
+    if (v('adi-debris') !== undefined) d.debris = v('adi-debris');
     if (v('adi-toll') !== undefined) d.toll = v('adi-toll');
     if (v('adi-etc') !== undefined) d.etc = v('adi-etc');
     if (v('adi-member') !== undefined) d.member = v('adi-member');
@@ -733,11 +747,12 @@
       + '<div class="adi-note" style="padding-left:2px;">' + esc(c.pLines.map(function (x) { return x.k + ' ' + won(x.v); }).join(' + ')) + '</div>'
       + '<div class="sep"></div>'
       + '<div class="row"><span>청구 공급가</span><b>' + won(c.supply) + '원' + (c.supplyManual ? ' (직접 입력)' : '') + '</b></div>'
+      + (c.est && c.est.supply ? ('<div class="adi-note" style="padding-left:2px;">견적서 — 공급가 <b>' + won(c.est.supply) + '원</b> · 부가세 ' + won(c.est.vat) + '원 · 합계 <b>' + won(c.est.total) + '원</b> (공제 전)</div>') : '')
       + '<div class="adi-note" style="padding-left:2px;">' + esc(c.qLines.map(function (x) { return x.k + ' ' + won(x.v); }).join(' + ')) + '</div>'
       + '<div class="adi-note" style="padding-left:2px;">'
       + (/긴출|배터리|충전|잠금|서비스|타이어|펑크/.test(String(d.work || ''))
           ? '공급가에서 10% 공제한 뒤 만원 단위로 반올림한 금액이 라이드 입금액입니다.'
-          : '견인·구난 청구는 회원지급 + 마진으로 제안합니다. 실제 청구액이 다르면 위 [청구 공급가(직접)]에 넣으면 그 값으로 다시 계산합니다.')
+          : '품목 순서는 출동거리 → 기본견인 → 하체작업 → 추가견인 → 적재물 → 구난장비 → 할증. 공급가에서 10% 공제 후 만 원 단위로 반올림한 금액이 라이드 입금액입니다.')
       + '</div>'
       + '<div class="row"><span>부가세 10%</span><b>' + won(c.vat) + '원</b></div>'
       + '<div class="row"><span>청구 합계(VAT 포함)</span><b>' + won(c.total) + '원</b></div>'
@@ -761,6 +776,9 @@
       work: d.work || '견인', tons: d.tons || '', sec: c.sec, km: d.km || '', empty: d.empty || '',
       load: d.load || '', toll: d.toll || '', etc: d.etc || '', f: d.f || {},
       unload: d.unload || '', unloadPlace: d.unloadPlace || '',   /* v788 — 캠프 하차 시간·경유지 */
+      undercar: d.undercar || '', undercarName: d.undercarName || '',
+      crane: d.crane || '', craneUnit: d.craneUnit || '', winch: d.winch || '', assist: d.assist || '',
+      towingbar: d.towingbar || '', rearAssist: d.rearAssist || '', debris: d.debris || '',
       member: d.member || '', memberRate: d.memberRate || 100,
       supplyOver: d.supplyOver || '', supply: c.supply, supplyAuto: c.supplyAuto,
       vat: c.vat, total: c.total, ride: c.ride, tax: c.tax, payout: c.payout, net: c.net,
@@ -817,6 +835,10 @@
       plate: e.plate, date: e.date, time: e.time, from: e.from, to: e.to, work: e.work,
       tons: e.tons, sec: e.sec, km: e.km, empty: e.empty, load: e.load, toll: e.toll, etc: e.etc,
       unload: e.unload == null ? '' : e.unload, unloadPlace: e.unloadPlace || '',
+      undercar: e.undercar == null ? '' : e.undercar, undercarName: e.undercarName || '',
+      crane: e.crane == null ? '' : e.crane, craneUnit: e.craneUnit || '', winch: e.winch == null ? '' : e.winch,
+      assist: e.assist == null ? '' : e.assist, towingbar: e.towingbar == null ? '' : e.towingbar,
+      rearAssist: e.rearAssist == null ? '' : e.rearAssist, debris: e.debris == null ? '' : e.debris,
       member: e.member, supplyOver: e.supplyOver, memo: e.memo, estNo: e.estNo, f: e.f || {},
       photo: e.photo || '', memberRate: e.memberRate
     };
@@ -936,12 +958,23 @@
       /* v788 — 경유지 캠프 적재물 하차: 시간을 넣으면 시간당 단가(라이드 50,000원)로 더해진다 */
       + '<label>경유지(캠프)<input id="adi-unload-place" type="text" value="' + esc(d.unloadPlace) + '" onchange="adiSync();adiCalcShow()" placeholder="봉동캠프"></label>'
       + '<label>캠프 하차(시간)<input id="adi-unload" type="text" inputmode="decimal" value="' + esc(d.unload) + '" onchange="adiSync();adiCalcShow()" placeholder="0"></label>'
+      /* v791c — 실전 품목: 하체작업(건·규격) · 구난장비 크레인 · 윈치 · 작업보조 · 특수장비 · 잔해물 */
+      + '<label>하체작업(건)<input id="adi-undercar" type="text" inputmode="numeric" value="' + esc(d.undercar) + '" onchange="adiSync();adiCalcShow()" placeholder="0"></label>'
+      + '<label>하체 규격<input id="adi-undercar-name" type="text" value="' + esc(d.undercarName) + '" onchange="adiSync();adiCalcShow()" placeholder="액슬·단도리"></label>'
+      + '<label>크레인(대)<input id="adi-crane" type="text" inputmode="numeric" value="' + esc(d.crane) + '" onchange="adiSync();adiCalcShow()" placeholder="0"></label>'
+      + '<label>크레인 단가<input id="adi-crane-unit" type="text" inputmode="numeric" value="' + esc(d.craneUnit) + '" onchange="adiSync();adiCalcShow()" placeholder="804,800"></label>'
+      + '<label>윈치(대)<input id="adi-winch" type="text" inputmode="numeric" value="' + esc(d.winch) + '" onchange="adiSync();adiCalcShow()" placeholder="0"></label>'
+      + '<label>작업보조(명)<input id="adi-assist" type="text" inputmode="numeric" value="' + esc(d.assist) + '" onchange="adiSync();adiCalcShow()" placeholder="0"></label>'
+      + '<label>특수장비(건)<input id="adi-towingbar" type="text" inputmode="numeric" value="' + esc(d.towingbar) + '" onchange="adiSync();adiCalcShow()" placeholder="0"></label>'
+      + '<label>후방잔해물(건)<input id="adi-rearassist" type="text" inputmode="numeric" value="' + esc(d.rearAssist) + '" onchange="adiSync();adiCalcShow()" placeholder="0"></label>'
+      + '<label>사고잔해물(건)<input id="adi-debris" type="text" inputmode="numeric" value="' + esc(d.debris) + '" onchange="adiSync();adiCalcShow()" placeholder="0"></label>'
       + '<label>실비(통행료)<input id="adi-toll" type="text" inputmode="numeric" value="' + esc(d.toll) + '" onchange="adiSync();adiCalcShow()" placeholder="11200"></label>'
       + '<label>기타 추가금<input id="adi-etc" type="text" inputmode="numeric" value="' + esc(d.etc) + '" onchange="adiSync();adiCalcShow()" placeholder="하체·윈치 등"></label>'
       + '<label>청구 공급가(직접)<input id="adi-supply" type="text" inputmode="numeric" value="' + esc(d.supplyOver) + '" onchange="adiSync();adiCalcShow()" placeholder="비우면 자동"></label>'
       + '</div>'
       + '<div class="adi-chips">' + flagChip('night', '야간') + flagChip('holiday', '휴일') + flagChip('rain', '비')
-      + flagChip('snow', '눈') + flagChip('highway', '고속도로') + flagChip('special', '특수용도형') + '</div>'
+      + flagChip('snow', '눈') + flagChip('highway', '고속도로') + flagChip('special', '특수용도형')
+      + flagChip('over12', '12톤이상') + flagChip('rearRisk', '후방견인위험') + '</div>'
       + '<div class="adi-f">'
       + '<label class="w">메모 (현장 상황 · 하체작업 · 윈치)<textarea id="adi-memo" onchange="adiSync()" placeholder="하체 샤프트 탈거·에어공급 1건, 윈치 사용">' + esc(d.memo) + '</textarea></label>'
       + '</div>'
@@ -1109,6 +1142,16 @@
 
   window.admInvRender = function (list) {
     if (!list) return;
+    /* v791c — 레키가 관리자 모듈보다 먼저 견적을 계산한 경우 localStorage 에 남긴 작성 초안을 꺼내 채운다 */
+    try {
+      if (!INV.draft) {
+        var _pend = JSON.parse(localStorage.getItem('rk_rate_draft_v787') || 'null');
+        if (_pend && (_pend.plate || _pend.member)) {
+          INV.draft = _pend; INV.sub = 'new'; INV.editId = '';
+          localStorage.removeItem('rk_rate_draft_v787');
+        }
+      }
+    } catch (ePend) {}
     if (curTab() === 'bill') {
       if (INV.sub !== 'member' && INV.sub !== 'doc') INV.sub = 'week';
       var tag = 'bill|' + INV.sub;
@@ -2400,6 +2443,22 @@
 
   /* ══ ② 견적서 PNG ══ */
   function estLines(e) {
+    /* v791c — 레키·계약단가 엔진(rk-rate)이 계산한 품목 줄(qLines)이 있으면
+       실제 견적서처럼 그 순서(출동거리 → 기본견인 → 하체작업 → 추가견인 → 적재물 → 구난장비 → 할증)와
+       규격·수량·단가를 그대로 쓴다. 장부(D25-xx)처럼 qLines 가 없는 건은 예전 계산으로 돌아간다. */
+    if (e && e.qLines && e.qLines.length) {
+      var out = [];
+      for (var qi = 0; qi < e.qLines.length; qi++) {
+        var L = e.qLines[qi] || {};
+        var amt = Number(L.v != null ? L.v : L.a) || 0;
+        if (!amt) continue;
+        out.push({
+          n: L.k || '항목', s: L.s || '',
+          q: (L.q != null ? L.q : 1), u: (L.u != null ? L.u : amt), a: amt
+        });
+      }
+      if (out.length) return out;
+    }
     var sup = Number(e.supply || 0), pct = surPct(e.memo);
     var base = pct ? Math.round(sup / (1 + pct / 100)) : sup;
     var sur = sup - base, lines = [];
@@ -2418,6 +2477,13 @@
   function drawEstimate(e) {
     var W = 1240, P = 64, RP = W - P, i;
     var lines = estLines(e), sup = Number(e.supply || 0);
+    /* v791c — 레키·계약단가 엔진이 계산한 품목 줄(qLines)이 있으면 그 줄 합계가 견적 공급가다
+       (82가0293: 줄 합계 2,000,480 · VAT 200,048 · 합계 2,200,528 — 청구 공급가 1,800,000 과 구분) */
+    if (e && e.qLines && e.qLines.length) {
+      var _sa = 0;
+      for (i = 0; i < lines.length; i++) _sa += Number(lines[i].a || 0);
+      if (_sa > 0) sup = _sa;
+    }
     var vat = Math.round(sup * 0.1), tot = sup + vat;
     var yAmt = 520;
     var H = 1400;                     /* 내용에 맞춰 아래에서 다시 만든다 */
@@ -2589,8 +2655,9 @@
     c.fillStyle = '#fdf2f2'; c.fill();
     c.strokeStyle = '#fecaca'; c.lineWidth = 1.5; c.stroke();
     txt(c, '청구금액', x0, by + 46, 21, 700, '#7f1d1d');
-    txt(c, 'W' + won(e.total), x0, by + 112, 44, 900, '#dc2626');
-    txt(c, '(공급가 ' + won(e.supply) + '원 + 부가세 ' + won(e.vat) + '원)', x0 + 380, by + 108, 18, 700, '#b91c1c');
+    /* v791c — 메세지청구 카드는 실제 카드처럼 부가세 별도 청구액(e.supply)을 크게 보여 준다(82가0293 → 1,800,000) */
+    txt(c, 'W' + won(e.supply), x0, by + 112, 44, 900, '#dc2626');
+    txt(c, '(부가세 별도 · VAT 포함 ' + won(e.total) + '원)', x0 + 380, by + 108, 18, 700, '#b91c1c');
     txt(c, '※ 접수 문자·현장 확인서 기준으로 정리했습니다.', x0, by + 210, 16, 700, '#94a3b8');
     txt(c, '렉카연대 대형렉카 · 긴급출동 1599-4984', W - x0, by + 210, 16, 800, '#94a3b8', 'right');
     return o.cv;
@@ -2635,4 +2702,18 @@
     save: function (e) { var a = loadEntries(); var id = (e && e.id) || newId(); var hit = -1; for (var i = 0; i < a.length; i++) if (a[i].id === id) { hit = i; break; } if (hit >= 0) a[hit] = e; else a.unshift(e); persist(); return id; },
     clear: function () { ENTRIES = []; persist(); }
   };
+  /* v791c — 이 모듈은 관리자를 열 때 늦게 실린다. 모듈이 실린 직후 레키가 남긴 견적 초안(rk_rate_draft_v787)이나
+     직전에 실패한 관리자 화면이 있으면 한 번 다시 그려, 첫 화면에서도 채워진 값이 바로 보이게 한다. */
+  try {
+    setTimeout(function () {
+      try {
+        if (typeof window.admLoad !== 'function') return;
+        var _need = false;
+        try { if (localStorage.getItem('rk_rate_draft_v787')) _need = true; } catch (eL0) {}
+        var _list = $('adm-list');
+        if (_list && _list.innerHTML && _list.innerHTML.indexOf('화면을 열지 못했습니다') >= 0) _need = true;
+        if (_need) window.admLoad();
+      } catch (eL1) {}
+    }, 80);
+  } catch (eL2) {}
 })();
