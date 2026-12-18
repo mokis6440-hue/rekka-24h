@@ -900,10 +900,36 @@
     } catch (e) {}
   }
 
+  /* ══ ⑧-b 거리 계산 결과 감시 — 전역 함수를 덮어쓰지 못하는(=읽기 전용) 환경에서도
+        #c-km · #c-route 값이 바뀌면 상단 1번 모니터에 경로 지도를 연다 ═══════════ */
+  var WD = { sig: '', booted: 0 };
+  function watchDist() {
+    var km = $('c-km'), rt = $('c-route');
+    if (!km || !rt) { WD.booted = 0; return; }
+    var k = String(km.value || '').trim(), r = String(rt.value || '').trim();
+    var sig = k + '|' + r;
+    if (!WD.booted) { WD.booted = 1; WD.sig = sig; return; }
+    if (!k || !r) { WD.sig = sig; return; }
+    if (sig === WD.sig) return;
+    WD.sig = sig;
+    var names = r.split(/\s*(?:→|->|>)\s*/).filter(function (x) { return !!x; });
+    if (names.length < 2) return;
+    routeShow({ km: parseFloat(k) || 0, pts: names.map(function (n) { return { name: n }; }) });
+  }
+  function autoSnapshots() {
+    var fv = $('fold-view');
+    if (!fv || fv.hidden) return;
+    var panel = fv.getAttribute('data-panel');
+    if (panel === 'calc') { try { snapshotCalc(); } catch (e1) {} }
+    else if (panel === 'consent') { try { snapshotConsent(); } catch (e2) {} }
+  }
+
   /* ══ ⑨ 시계 ════════════════════════════════════════════════════════════ */
   function tick() {
     try { wrapCalcHooks(); } catch (e0) {}
     try { wrapDist(); } catch (e1) {}
+    try { watchDist(); } catch (e1b) {}
+    try { autoSnapshots(); } catch (e1c) {}
     try { calcEnhance(); } catch (e2) {}
     try { buildConsentTabs(); } catch (e3) {}
     try { syncBars(); } catch (e4) {}

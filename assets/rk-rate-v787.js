@@ -130,7 +130,7 @@
   }
   function rideCompany() {
     return {
-      id: 'ride', name: '라이드(쿠팡)', kind: 'contract',
+      id: 'ride', name: '라이드', kind: 'contract',
       sec: {
         '1': { base: 72200, km: 6000 }, '2': { base: 100300, km: 6000 },
         '3': { base: 128000, km: 6000 }, '4': { base: 154400, km: 6000 },
