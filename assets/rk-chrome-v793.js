@@ -152,9 +152,9 @@
   }
 
   /* ── ② 본문 좌우 스와이프로 방 이동 ──────────────────────────────────── */
-  var SWIPE_BLOCK = '#rk-mmap, .rkt-mmap, .gt-stage, #gt-scr, .rkt-screen, #rkux-grid, #rkux-multi, .rkux-cell, .mx-cell,
-    #rkd-lane, .rkla-strip-row, .gt-chstrip, .rk-tv611, #rk-tv611, video, audio, iframe, [data-uxk],
-    .rkla-home, #rkla-home-grid, #rkla-folder, #rkla-drawer, #rkla-panel, #rkla-stylesheet';
+  var SWIPE_BLOCK = '#rk-mmap, .rkt-mmap, .gt-stage, #gt-scr, .rkt-screen, #rkux-grid, #rkux-multi, .rkux-cell, .mx-cell, '
+    + '#rkd-lane, .rkla-strip-row, .gt-chstrip, .rk-tv611, #rk-tv611, video, audio, iframe, [data-uxk], '
+    + '.rkla-home, #rkla-home-grid, #rkla-folder, #rkla-drawer, #rkla-panel, #rkla-stylesheet';
   function inBlockedZone(el) {
     try { return !!(el && el.closest && el.closest(SWIPE_BLOCK)); } catch (e) { return false; }
   }
