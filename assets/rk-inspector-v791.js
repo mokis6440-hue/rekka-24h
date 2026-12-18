@@ -7,6 +7,8 @@
           · 글자 겹침(overlap)      · 버튼·칩 잘림(clip)
           · 화면 밖 이탈(off)        · 빈 모니터·지도·그림(blank)
           · JS 오류(jserr)
+          v791d 보정 — 글자 겹침은 «실제로 보이는 부분(가로 스크롤·잘라내기 밖은 제외)» 으로만
+          견딘다. 끝이 잘린 칸과 그 옆 단추가 사각형만으로 겹쳐 33번 잡히던 헛겹침을 없앨다.
      ② 이상이 있으면 Worker 피드백/로그(/api/learn/log, feedback)로 자동 기록
         (같은 화면·같은 이상은 15분에 한 번만 — 스팸 방지)
      ③ 관리자가 "화면 점검"이라고 하면 window.rkInspector.runReport() —
@@ -24,7 +26,7 @@
   'use strict';
   if (window.rkInspector && window.rkInspector.v === '791') return;
 
-  var VER = 'v791';
+  var VER = 'v791d';
   var LEARN_URL = 'https://rekka-ai-proxy.mokis6440.workers.dev/api/learn/log';
   var LS_Q = 'rk_fixq_v791';
   var LS_C = 'rk_complaints_v791';
@@ -157,6 +159,84 @@
     return false;
   }
 
+  /* 실제로 «보이는» 사각형 — 가로 스크롤 줄·잘라내기 상자 밖으로 나간 부분은 빼고 견준다.
+     (v791d — 2026-12-18: 「방송·즐길거리6 ↔ EN」 이 스크롤 밖으로 잘려 나간 칸의 «원래 사각형»
+      때문에 33번 겹침으로 잡히던 것. 잘려 나간 글자는 화면에 없으므로 겹침이 아니다.) */
+  function visRect(el, vw, vh) {
+    var r = rectOf(el); if (!r) return null;
+    var l = r.left, t = r.top, rr = r.right, b = r.bottom;
+    var n = el.parentElement, guard = 0;
+    while (n && n !== document.documentElement && n !== document.body && guard++ < 40) {
+      var c = getComputedStyle(n);
+      if (/(hidden|auto|scroll|clip)/.test(c.overflowX) || /(hidden|auto|scroll|clip)/.test(c.overflowY)) {
+        var pr = n.getBoundingClientRect();
+        if (/(hidden|auto|scroll|clip)/.test(c.overflowX)) { if (pr.left > l) l = pr.left; if (pr.right < rr) rr = pr.right; }
+        if (/(hidden|auto|scroll|clip)/.test(c.overflowY)) { if (pr.top > t) t = pr.top; if (pr.bottom < b) b = pr.bottom; }
+      }
+      n = n.parentElement;
+    }
+    if (l < 0) l = 0; if (t < 0) t = 0;
+    if (rr > vw) rr = vw; if (b > vh) b = vh;
+    var w = rr - l, h = b - t;
+    if (w < 4 || h < 4) return null;
+    return { left: l, top: t, right: rr, bottom: b, width: w, height: h };
+  }
+  /* 위에 깔린 요소가 «불투명» 인가 — 투명 상자(클릭만 받는 것)라면 글자는 그대로 보인다 */
+  function paintOpaque(el, under) {
+    try {
+      var n = el, g = 0;
+      while (n && n !== document.body && n !== document.documentElement && g++ < 4) {
+        /* 두 요소의 «공통 조상» 은 둘 다 밑에 깔리는 바탕 — 덮는 것으로 보지 않는다 */
+        if (under && n !== el && n.contains(under)) break;
+        var c = getComputedStyle(n);
+        if (c.backgroundImage && c.backgroundImage !== 'none') return true;
+        var bc = c.backgroundColor || '';
+        var m = /rgba?\(([^)]+)\)/.exec(bc);
+        if (m) { var pa = m[1].split(','); var a = pa.length > 3 ? parseFloat(pa[3]) : 1; if (a > 0.25) return true; }
+        else if (/^#|^[a-z]+$/i.test(bc) && bc !== 'transparent') return true;
+        n = n.parentElement;
+      }
+    } catch (e) {}
+    return false;
+  }
+  /* 그 글자가 지금 «화면에 실제로 보이는» 자리에 있는가 — 다른 화면·카드·단추 밑에 깔려 있으면 아니오.
+     (앱 전체 서랍을 열어 대문이 뒤에 깔렸다거나, 3D 칸 안내 말풍선이 「오늘의 레키」 알약 밑에 깔린 경우) */
+  function textReachable(el, vr) {
+    try {
+      var y = vr.top + vr.height / 2;
+      var xs = [vr.left + vr.width / 2, vr.left + Math.min(8, vr.width / 3), vr.left + vr.width - Math.min(8, vr.width / 3)];
+      var foreign = 0;
+      for (var i = 0; i < xs.length; i++) {
+        var t = document.elementFromPoint(xs[i], y);
+        if (!t) return true;                     /* 화면 밖 — 판단 보류 */
+        if (t === el || el.contains(t) || t.contains(el)) return true;
+        if (!paintOpaque(t)) return true;         /* 위에 있는 것이 투명 상자면 글자는 그대로 보인다 */
+        foreign++;
+      }
+      return foreign === 0;
+    } catch (e) { return true; }
+  }
+
+  /* 겹친 자리에서 «위에 깔린 쪽» 만 보이면 겹침이 아니다 — 아래 것은 글자도 안 보인다.
+     (예: 3D 레키 칸 안내 말풍선 「톡 하면 레키와 1:1 대화」가 「오늘의 레키」 단추 알약 밑에 깔린 것) */
+  function hiddenBehind(under, over, x, y, w, h) {
+    try {
+      var pts = [[x + w / 2, y + h / 2], [x + Math.min(6, w / 2), y + Math.min(6, h / 2)], [x + w - Math.min(6, w / 2), y + h - Math.min(6, h / 2)]];
+      var seenOver = 0;
+      for (var i = 0; i < pts.length; i++) {
+        var top = document.elementFromPoint(pts[i][0], pts[i][1]);
+        if (!top) return false;
+        var inUnder = false, inOver = false;
+        try { inUnder = (top === under || under.contains(top)); } catch (e0) { inUnder = false; }
+        try { inOver = (top === over || over.contains(top) || (top.contains(over) && !top.contains(under))); } catch (e1) { inOver = false; }
+        if (inUnder) return false;              /* 아래 것 글자가 그 자리에서 눌린다 = 진짜 겹침 */
+        if (inOver) { if (!paintOpaque(top, under)) return false; seenOver++; continue; }   /* 글자끼리(투명) 겹치면 진짜 겹침 */
+        return false;                            /* 제3의 요소가 위에 있으면 판단하지 않고 그대로 둔다 */
+      }
+      return seenOver > 0;
+    } catch (e) { return false; }
+  }
+
   /* ── 스캔 ──────────────────────────────────────────────────────────────── */
   function scan() {
     var vw = window.innerWidth || 393, vh = window.innerHeight || 852;
@@ -184,7 +264,11 @@
         if (!inView(r)) continue;
         if (!shown(e)) continue;
         if (clippedByScroll(e, r)) continue;
-        txtEls.push({ el: e, r: { l: r.left, t: r.top, rr: r.right, b: r.bottom, w: r.width, h: r.height, a: r.width * r.height } });
+        /* 보이는 부분으로만 견준다 — 잘려 나간 글자는 화면에 없으니 겹침으로 세지 않는다 */
+        var vr = visRect(e, vw, vh);
+        if (!vr) continue;
+        if (!textReachable(e, vr)) continue;      /* 다른 화면·카드·단추 밑에 깔려 안 보이는 글자 */
+        txtEls.push({ el: e, r: { l: vr.left, t: vr.top, rr: vr.right, b: vr.bottom, w: vr.width, h: vr.height, a: vr.width * vr.height } });
       }
     } catch (eT) {}
     txtEls.sort(function (a, b) { return a.r.t - b.r.t; });
@@ -199,6 +283,10 @@
         var inter = ow * oh;
         if (inter / Math.min(A.r.a, B.r.a) < 0.34) continue;
         try { if (A.el.contains(B.el) || B.el.contains(A.el)) continue; } catch (eC) { continue; }
+        /* 한쪽이 다른 쪽 밑에 깔려 안 보이면 겹침이 아니다 */
+        var ix = Math.max(A.r.l, B.r.l), iy = Math.max(A.r.t, B.r.t);
+        if (hiddenBehind(A.el, B.el, ix, iy, ow, oh)) continue;
+        if (hiddenBehind(B.el, A.el, ix, iy, ow, oh)) continue;
         add({ type: 'overlap', sel: selOf(A.el) + ' ↔ ' + selOf(B.el),
           label: labelOf(A.el) + ' ↔ ' + labelOf(B.el),
           detail: '글자 겹침 ' + Math.round(ow) + '×' + Math.round(oh) + 'px',
@@ -505,6 +593,7 @@
   /* 바깥에 내주는 손잡이 */
   window.rkInspector = {
     v: '791',
+    ver: VER,
     scan: scan,
     runReport: runReport,
     logReport: logReport,

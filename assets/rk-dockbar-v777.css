@@ -24,7 +24,7 @@
   z-index: 8;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   padding: 4px 4px 4px 5px;
   margin: 0 0 5px;
   border-radius: 15px;
@@ -45,6 +45,9 @@
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
+  /* v791d — 끝에서 잘린 칸이 옆 [통역] EN 단추 쪽으로 비어져 보이지 않게, 오른쪽 10px 은 부드럽게 지운다 */
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 10px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 10px), transparent 100%);
 }
 #rk-dock .rkdb-tr {
   flex: 0 0 auto;
