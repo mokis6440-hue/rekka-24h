@@ -1679,10 +1679,12 @@
     stopStream();
     if (reason === 'cancel') return;
     var blob = new Blob(chunks, { type: mime });
-    /* v801h — 아주 작게라도 소리가 잡혔으면(maxRms ≥ 0.006) 포기하지 않고 받아쓰기로 넘긴다 */
-    var faintSound = (recState.maxRms || recState.level || 0) >= 0.006;
+    /* v801n2 — 무음 과다 전송 방지: v801h 의 «maxRms ≥ 0.006 이면 강제 전송»을 뺄다.
+       reason === 'nospeech'(8초 무음)이거나 실제로 rms > 0.014 로 말이 잡힌(recState.heard) 적이 없는
+       녹음은 /api/stt 로 보내지 않고 조용히 무음으로 처리한다(무음 환각 프롬프트 되읽기 방지). */
+    var silent = (reason === 'nospeech') || !recState.heard;
     /* v801m — 연속 대화 중 무음: 말풍선을 도배하지 않고 조용히 다시 듣기(최대 3회 = 24초) */
-    if (reason === 'nospeech' && !faintSound && state.continuous) {
+    if (silent && state.continuous) {
       state.contSilent++;
       if (state.contSilent >= CONT_MAX_SILENT) {
         state.continuous = false; state.contSilent = 0; clearContTimer(); syncContUI();
@@ -1696,11 +1698,41 @@
       }
       return;
     }
-    if ((reason === 'nospeech' && !faintSound) || reason === 'cancel' || !chunks.length || blob.size < 600) {
+    if (silent || reason === 'cancel' || !chunks.length || blob.size < 600) {
       addBubble('sys', '녹음된 소리가 없어요');
       finishTurn(); return;
     }
     transcribe(blob);
+  }
+  /* v801n2 — /api/stt 프롬프트 환각 필터
+     무음·배경 소음에서 STT(Whisper)가 도메인 프롬프트("렉카연대 24시 긴급출동, 레키, 렉카, 견인 …")를
+     그대로 되읽어 돌려주는 현상이 있어, 그런 문장은 발화가 아닌 무음(환각)으로 보고 버린다. */
+  var STT_ECHO_SEQ = [
+    '렉카연대24시긴급출동', '레키,렉카,견인', '렉카,견인,구난', '견인,구난,구난동의서',
+    '구난동의서,표준요금계산서', '표준요금계산서,요금', '요금,견적,출동', '견적,출동,윈치',
+    '출동,윈치,크레인', '윈치,크레인,하체작업', '크레인,하체작업,프로펠러', '하체작업,프로펠러',
+    '프로펠러,액슬', '액슬,적재', '적재,캠프하차', '캠프하차,할증', '할증,야간,톤', '야간,톤,트레일러'
+  ];
+  var STT_DOMAIN_WORDS = ['렉카연대24시', '긴급출동', '레키', '렉카', '견인', '구난', '구난동의서', '표준요금계산서', '요금', '견적', '출동', '윈치', '크레인', '하체작업', '프로펠러', '액슬', '적재', '캠프하차', '할증', '야간', '톤', '트레일러'];
+  function isSttHallucination(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return false;
+    var t = s.replace(/\s+/g, '');
+    var i;
+    for (i = 0; i < STT_ECHO_SEQ.length; i++) { if (t.indexOf(STT_ECHO_SEQ[i]) >= 0) return true; }
+    if (/[,\uFF0C]/.test(s)) {
+      var parts = s.split(/[,\uFF0C]/).map(function (x) { return x.replace(/\s+/g, ''); }).filter(function (x) { return x.length > 0; });
+      if (parts.length >= 5) {
+        var hits = 0;
+        for (i = 0; i < parts.length; i++) {
+          for (var d = 0; d < STT_DOMAIN_WORDS.length; d++) {
+            if (parts[i].indexOf(STT_DOMAIN_WORDS[d]) >= 0) { hits++; break; }
+          }
+        }
+        if (hits >= 5) return true;
+      }
+    }
+    return false;
   }
   async function transcribe(blob) {
     var gen = state.chatGen;
@@ -1722,8 +1754,23 @@
       hideTyping();
       state.thinking = false; state.busy = false;
       if (gen !== state.chatGen) return;     /* v801n — 받아쓰는 사이 채팅방을 지웠으면 버린다 */
-      if (j && j.ok && j.text && j.text.trim()) {
-        await handleUserText(j.text.trim(), { via: 'voice' });
+      var sttText = (j && j.ok && j.text) ? String(j.text).trim() : '';
+      if (sttText && isSttHallucination(sttText)) {
+        /* v801n2 — 무음/소음에 프롬프트를 되읽은 환각: 진짜 발화로 처리하지 않는다 */
+        try { window.__talkLastStt = Object.assign({}, j, { hallucination: true }); } catch (eH) { window.__talkLastStt = j || null; }
+        if (state.continuous) {
+          /* 연속 대화 중: 말풍선 없이 조용히 다음 듣기로만 복귀 */
+          setStatus('연속 대화 중 · 다시 듣고 있어요');
+          updateRekki(); updateAuto();
+          scheduleContinuous(300);
+        } else {
+          addBubble('ai', '잘 못 들었어요. 다시 한 번 말씀해 주시겠어요?');
+          finishTurn();
+        }
+        return;
+      }
+      if (sttText) {
+        await handleUserText(sttText, { via: 'voice' });
       } else {
         addBubble('ai', '잘 못 들었어요. 다시 한 번 말씀해 주시겠어요?');
         finishTurn();
@@ -1867,6 +1914,7 @@
     setContinuous: setContinuous, matchScreenCmd: matchScreenCmd, applyScreenCmd: applyScreenCmd,
     applySize: applySize,
     matchChatClearCmd: matchChatClearCmd, clearChatRoom: clearChatRoom, clearChatStorage: clearChatStorage,
+    transcribe: transcribe, isSttHallucination: isSttHallucination,
     SID: SID
   };
 

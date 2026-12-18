@@ -38,13 +38,16 @@ def serve():
 
 
 def install_routes(ctx):
-    state = {'intent_hits': 0, 'tts_hits': 0, 'slow_hits': 0, 'ai_reply': '말풍선 테스트 답장이에요.'}
+    state = {'intent_hits': 0, 'tts_hits': 0, 'slow_hits': 0, 'stt_hits': 0, 'stt_text': '안녕 레키', 'ai_reply': '말풍선 테스트 답장이에요.'}
     def handler(route):
         url = route.request.url
         post = ''
         try: post = route.request.post_data or ''
         except Exception: pass
-        if '/api/intent' in url:
+        if '/api/stt' in url:
+            state['stt_hits'] += 1
+            route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'text': state['stt_text']}))
+        elif '/api/intent' in url:
             state['intent_hits'] += 1
             route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'intent': 'chat', 'command': ''}))
         elif '/api/tts' in url:
@@ -153,14 +156,14 @@ def run():
             errs = []
             page.on('pageerror', lambda e: errs.append(str(e)))
             print('== %dx%d ==' % (w, h), flush=True)
-            page.goto('http://127.0.0.1:%d/talk.html?v=801n' % PORT, wait_until='domcontentloaded')
+            page.goto('http://127.0.0.1:%d/talk.html?v=801n2' % PORT, wait_until='domcontentloaded')
             page.wait_for_function('window.__talk && document.querySelector("#clearChatBtn")', timeout=15000)
             page.wait_for_timeout(500)
 
             # 0) 레이아웃 기본
             d0 = check_layout(page, '%dx%d 기본' % (w, h), results)
             expect(not d0['issues'], '%dx%d 기본 레이아웃 겹침/잘림 0' % (w, h))
-            expect(('talk-mode.js?v=801n' in page.content()) and ('talk-mode.css?v=801n' in page.content()), '캐시 쿼리 v=801n')
+            expect(('talk-mode.js?v=801n2' in page.content()) and ('talk-mode.css?v=801n2' in page.content()), '캐시 쿼리 v=801n2')
 
             # 0-1) 손바닥 레키 확대 상태에서도 겹침 0
             page.click('#rekkiBadge')
@@ -259,6 +262,100 @@ def run():
             print('  after slow clear:', json.dumps(c5, ensure_ascii=False), flush=True)
             expect(st['slow_hits'] >= 1, '느린 답변 요청이 실제로 떠 있었음')
             expect(c5['msgs'] == 1 and c5['ai'] == [NOTICE] and c5['chips'] == DEFAULT_CHIPS and not c5['busy'] and not c5['thinking'] and not c5['speaking'], '생각 중 지워도 늦은 답이 다시 뜨지 않음')
+
+            # 8) STT 프롬프트 환각 필터 (v801n2)
+            hres = page.evaluate("""() => {
+              const f = window.__talk.isSttHallucination;
+              const bad = [
+                "렉카연대 24시 긴급출동, 레키, 렉카, 견인, 구난, 구난동의서, 표준요금계산서, 요금, 견적, 출동, 윈치, 크레인, 하체작업, 프로펠러, 액슬, 적재, 캠프 하차, 할증, 야간, 톤, 트레일러",
+                "렉카연대 24시 긴급출동, 레키",
+                "윈치, 크레인, 하체작업, 프로펠러",
+                "구난동의서, 표준요금계산서, 요금, 견적, 출동"
+              ];
+              const good = ["채팅방 글 지워줘", "안녕 레키", "유튜브에서 임영웅 틀어줘", "매송 IC에서 천안 IC까지", "표준 요금표 띄워줘", "견적서 하나 만들어줘"];
+              return { bad_ok: bad.filter(f), bad_all: bad, good_bad: good.filter(f), good_all: good };
+            }""")
+            expect(len(hres['bad_ok']) == len(hres['bad_all']), 'STT 프롬프트 환각 문장 전부 걸러냄')
+            expect(len(hres['good_bad']) == 0, '정상 발화는 환각으로 안 걸림: %s' % (hres['good_bad'],))
+
+            # 8-1) 일반 모드: /api/stt 가 프롬프트 환각을 돌려주면 발화로 처리하지 않음
+            st['stt_text'] = '렉카연대 24시 긴급출동, 레키, 렉카, 견인, 구난, 구난동의서, 표준요금계산서, 요금, 견적, 출동, 윈치, 크레인, 하체작업, 프로펠러, 액슬, 적재, 캠프 하차, 할증, 야간, 톤, 트레일러'
+            page.evaluate('() => { window.__talk.clearChatRoom(); return 1; }')
+            page.wait_for_timeout(120)
+            stt0 = st['stt_hits']
+            page.evaluate('window.__talk.transcribe(new Blob([new Uint8Array(2400)], {type:"audio/webm"}))')
+            page.wait_for_timeout(600)
+            ch = chat_state(page)
+            print('  after hallucination STT:', json.dumps(ch, ensure_ascii=False), flush=True)
+            last = page.evaluate('window.__talkLastStt')
+            expect(st['stt_hits'] == stt0 + 1, '/api/stt 응답을 실제로 받아 확인')
+            expect(ch['user'] == 0 and ch['ai'] == [NOTICE, '잘 못 들었어요. 다시 한 번 말씀해 주시겠어요?'], '환각 응답을 발화로 처리하지 않음(일반 모드: 잘 못 들었어요)')
+            expect(bool(last and last.get('hallucination')), '__talkLastStt.hallucination = true')
+
+            # 8-2) /api/stt 정상 텍스트 "채팅방 글 지워줘" → 즉시 지우기 동작
+            st['stt_text'] = '채팅방 글 지워줘'
+            page.evaluate('window.__talk.transcribe(new Blob([new Uint8Array(2400)], {type:"audio/webm"}))')
+            page.wait_for_timeout(500)
+            ch2 = chat_state(page)
+            print('  after normal STT clear:', json.dumps(ch2, ensure_ascii=False), flush=True)
+            expect(ch2['msgs'] == 1 and ch2['ai'] == [NOTICE] and ch2['chips'] == DEFAULT_CHIPS and ch2['history'] == 0, 'STT "채팅방 글 지워줘" → 채팅방 지우기 실행')
+
+            # 8-3) 연속 대화 중 환각이면 말풍선 없이 조용히 다음 듣기로 복귀
+            page.click('#contBtn')
+            page.wait_for_timeout(600)
+            page.evaluate('() => { if (window.__talk.state.rec) window.__talk.stopRec("cancel"); return 1; }')
+            page.wait_for_timeout(150)
+            before_h = chat_state(page)
+            st['stt_text'] = '윈치, 크레인, 하체작업, 프로펠러'
+            page.evaluate('window.__talk.transcribe(new Blob([new Uint8Array(2400)], {type:"audio/webm"}))')
+            page.wait_for_timeout(1000)
+            ch3 = chat_state(page)
+            print('  continuous hallucination:', json.dumps(ch3, ensure_ascii=False), flush=True)
+            expect(ch3['cont'] and ch3['rec'], '연속 대화 중 환각 → 조용히 다음 듣기 복귀')
+            expect(ch3['msgs'] == before_h['msgs'] and ch3['ai'] == before_h['ai'], '환각일 때 말풍선 추가 없음')
+            page.click('#contBtn')
+            page.wait_for_timeout(400)
+
+            # 9) 무음 과다 전송 방지: nospeech + maxRms 0.007(heard=false) → /api/stt 호출 0
+            page.evaluate('() => { window.__talk.clearChatRoom(); return 1; }')
+            page.wait_for_timeout(150)
+            stt1 = st['stt_hits']
+            page.evaluate("""() => {
+              const t = window.__talk, rs = t.recState;
+              t.state.rec = true; rs.heard = false; rs.maxRms = 0.007; rs.level = 0.007;
+              rs.chunks = [new Blob([new Uint8Array(2400)], {type:'audio/webm'})]; rs.mime = 'audio/webm';
+              rs.stopping = false; rs.reason = 'nospeech';
+              t.stopRec('nospeech');
+              return 1;
+            }""")
+            page.wait_for_timeout(400)
+            ch4 = chat_state(page)
+            print('  after nospeech silent:', json.dumps(ch4, ensure_ascii=False), flush=True)
+            expect(st['stt_hits'] == stt1, 'nospeech · heard=false 녹음은 /api/stt 로 보내지 않음(stt_hits 그대로)')
+            expect('녹음된 소리가 없어요' in ch4['sys'], '일반 모드 무음 안내 1줄만 표시')
+            expect(ch4['user'] == 0, '무음이 발화로 처리되지 않음')
+
+            # 10) 말이 잡힌 녹음(heard=true, silence)은 정상 전송
+            page.evaluate('() => { window.__talk.clearChatRoom(); return 1; }')
+            page.wait_for_timeout(120)
+            st['stt_text'] = '안녕 레키'
+            stt2 = st['stt_hits']
+            page.evaluate("""() => {
+              const t = window.__talk, rs = t.recState;
+              t.state.rec = true; rs.heard = true; rs.maxRms = 0.05; rs.level = 0.04;
+              rs.chunks = [new Blob([new Uint8Array(2400)], {type:'audio/webm'})]; rs.mime = 'audio/webm';
+              rs.stopping = false; rs.reason = 'silence';
+              t.stopRec('silence');
+              return 1;
+            }""")
+            page.wait_for_timeout(800)
+            ch5 = chat_state(page)
+            print('  after heard silence STT:', json.dumps({k: ch5[k] for k in ('msgs','user','ai','stt_ok')}, ensure_ascii=False) if 'stt_ok' in ch5 else json.dumps(ch5, ensure_ascii=False), flush=True)
+            expect(st['stt_hits'] == stt2 + 1, 'heard=true 녹음은 /api/stt 로 정상 전송')
+            expect(ch5['user'] >= 1, '실제 발화(안녕 레키)는 정상 처리')
+            # 정리: 채팅방 비우기
+            page.evaluate('window.__talk.handleUserText("채팅방 글 지워줘", {via:"voice"})')
+            page.wait_for_timeout(200)
 
             # 8) 마지막 레이아웃
             d2 = check_layout(page, '%dx%d 최종' % (w, h), results)
