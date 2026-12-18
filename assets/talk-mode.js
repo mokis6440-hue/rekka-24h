@@ -1527,15 +1527,15 @@
       if (admCmd.pass) {
         unlockAdmin();
         openAllMenu('admin');
-        setStatus('관리자 메뉴 잠금 해제 · 4세트 열었어요');
+        setStatus('관리자 열림 · 4세트');
         admReply = '네! 비밀번호 4984 확인됐어요. 관리자 세트 — 출동 관제·청구·견적·정산·서류함·광고현황을 열었어요.';
       } else if (state.adminUnlocked) {
         openAllMenu('admin');
-        setStatus('관리자 메뉴 열었어요');
+        setStatus('관리자 열림');
         admReply = '네! 관리자 세트 — 출동 관제·청구·견적·정산·서류함·광고현황이에요.';
       } else {
         openAllMenu('admin');
-        setStatus('관리자 비밀번호를 기다리는 중…');
+        setStatus('비밀번호 기다리는 중');
         admReply = '네! 관리자 메뉴는 비밀번호 4984가 필요해요. “4984”라고 말하거나 화면에 넣어 주세요.';
       }
       finishWithReply(admReply, { intent: 'admin', command: admCmd }, null);
@@ -1553,7 +1553,7 @@
       addBubble('user', text);
       state.history.push({ role: 'user', content: text });
       openAllMenu('all');
-      setStatus('유리 폴더 전체 메뉴를 펼치는 중…');
+      setStatus('전체 메뉴 펼치는 중');
       finishWithReply('네! 유리 폴더 전체 메뉴를 폈어요. 폴더를 톡 하면 그 자리에서 아이콘이 펼쳐져요.', { intent: 'glassmenu', command: gmCmd }, null);
       return;
     }
@@ -3515,7 +3515,7 @@
     if (v === ADMIN_PASS) {
       unlockAdmin();
       renderGlassPanel(4);
-      setStatus('관리자 메뉴 잠금 해제 · 4세트 열었어요');
+      setStatus('관리자 열림 · 4세트');
       try { window.__talkGlassAdminUnlocked = true; } catch (eGA) {}
       return true;
     }
@@ -3543,7 +3543,7 @@
       if (!t || !t.closest) return;
       if (t.closest('[data-gpclose]') || t.id === 'glassPopBd') { closeGlassPanel(); return; }
       var lk = t.closest('[data-glock]');
-      if (lk) { lockAdmin(); renderGlassPanel(4); setStatus('관리자 메뉴를 다시 잠갔어요'); return; }
+      if (lk) { lockAdmin(); renderGlassPanel(4); setStatus('관리자 다시 잠금'); return; }
       var tab = t.closest('[data-gtab]');
       if (tab) { renderGlassPanel(Number(tab.getAttribute('data-gtab'))); return; }
       var item = t.closest('.tr-gitem');
