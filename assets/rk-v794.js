@@ -907,6 +907,16 @@
       return;
     }
     famInstallBadge();
+    if (!global.__rkfamObs) {
+      var vsEl = $('rk-vs');
+      if (vsEl && global.MutationObserver) {
+        try {
+          new global.MutationObserver(function () { try { famSpeakSync(); famFxLayout(); } catch (eMo) {} })
+            .observe(vsEl, { attributes: true, attributeFilter: ['data-st', 'hidden', 'class'] });
+          global.__rkfamObs = 1;
+        } catch (eMo0) {}
+      }
+    }
     var du = famEnsureUi();
     var want = (FAM_S.mode === 'auto' ? FAM_S.cur : FAM_S.mode);
     if (!FAM_OPEN[want]) want = 'son';
