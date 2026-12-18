@@ -36,11 +36,18 @@
   }
   function thumbOf(pane) {
     if (!pane) return '';
-    var img = pane.querySelector('img');
-    if (img && img.src) return img.src;
+    /* v800u — 레키 마스코트 그림은 «썸네일»이 아니다. 다시 연결 중일 때
+       메인 모니터에 레키가 크게 비치던 것 → 진짜 CCTV 썸네일(rkc-thumb)만 쓴다 */
+    function ok(im) {
+      if (!im || !im.src) return false;
+      return !/rekki|mascot|logo/i.test(String(im.getAttribute('src') || im.src || ''));
+    }
+    var img = pane.querySelector('img.rkc-thumb') || pane.querySelector('img');
+    if (ok(img)) return img.src;
     var top = $('cctv-mv') || pane;
-    var im2 = top.querySelector && top.querySelector('img.rkc-thumb, img');
-    return (im2 && im2.src) || '';
+    var im2 = top.querySelector && top.querySelector('img.rkc-thumb');
+    if (ok(im2)) return im2.src;
+    return '';
   }
   function fallbackToThumb(pane, msg) {
     if (!pane || pane.querySelector('.cctv-pane1-fallback')) return;
@@ -58,7 +65,12 @@
     var p = $('cctv-pane1');
     var v = mainVideo();
     if (!p || !v) return;
-    /* 포스터가 없으면 채널 썸네일을 깔아 «검은 화면» 대신 장면이 보이게 */
+    /* 포스터가 없으면 채널 썸네일을 깔아 «검은 화면» 대신 장면이 보이게
+       v800u — 레키 그림이 포스터로 박혀 있으면 지운다(다크 모니터 바탕 + 안내문만) */
+    try {
+      var curP = v.getAttribute('poster') || '';
+      if (curP && /rekki|mascot|logo/i.test(curP)) v.removeAttribute('poster');
+    } catch (eP) {}
     if (!v.getAttribute('poster')) {
       var t = thumbOf(p);
       if (t) { try { v.setAttribute('poster', t); } catch (e0) {} }

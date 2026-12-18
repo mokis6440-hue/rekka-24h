@@ -167,7 +167,9 @@
     if (grid797 && grid797.classList.contains('rk797-one')) return;
     var cell = t.closest('#rkux-grid .rkux-cell');
     if (!cell) return;
-    if (t.closest('.rk792-srch, input, textarea, a, .rk792-fi, button')) return;
+    if (t.closest('.rk792-srch, input, textarea, a, .rk792-fi')) return;
+    var ib = t.closest('button');
+    if (ib && ib !== cell) return;                 /* 칸 자신은 <button> — 안쪽 단추만 양보 */
     var k = cell.getAttribute('data-uxk');
     if (!k) return;
     try { ev.preventDefault(); } catch (e0) {}

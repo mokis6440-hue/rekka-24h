@@ -272,7 +272,10 @@
         var t = (ev.changedTouches && ev.changedTouches[0]) || null;
         if (!t) return;
         var dx = t.clientX - T.x, dy = t.clientY - T.y, dt = Date.now() - T.t;
-        if (dt > 1100) return;
+        T.last = { dx: Math.round(dx), dy: Math.round(dy), axis: axis, dt: dt };
+        /* v800u — 무거운 영상이 많은 화면에서 손가락 이벤트가 몇 초 늦게 처리돼도
+           «큰 이동»이면 넘긴다(예전 1.1초 제한 탓에 스와이프가 씹혔다) */
+        if (dt > 6000) return;
         if (axis === 'x' || (Math.abs(dx) >= 48 && Math.abs(dx) >= Math.abs(dy) * 1.4)) {
           if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
           T.swallow = Date.now() + 380;
@@ -400,7 +403,8 @@
     go: go,
     strip: function () { return $('rk-room-strip'); },
     cap: function () { return $('rk-cap'); },
-    refresh: function () { try { ensureStrip(); capPaint(); fixDaily(); } catch (e) {} }
+    refresh: function () { try { ensureStrip(); capPaint(); fixDaily(); } catch (e) {} },
+    _T: T
   };
 
   function tick() {

@@ -98,6 +98,97 @@ body.rk800u-quiet .rkinc-toast, body.rk800u-quiet .rk-inc-toastbar { display: no
 /* 설치 안내 줄은 첫 화면을 흔들지 않게 접어 둔다(38px·상단 밀림 원인) */
 #install-bar { display: none !important; }
 
+/* ══ 1:1 대화방(#rk-vs) — 밝은 유리 바탕에서 글자·아이콘을 진한 남삭으로 ══ */
+#rk-vs .vs-head .vs-wx-chip {
+  background: rgba(255, 255, 255, .9) !important; border-color: #fff !important; color: #0f172a !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .12), inset 0 1px 0 #fff !important; opacity: 1 !important;
+}
+#rk-vs .vs-head .vs-wx-chip .vs-wx-tx,
+#rk-vs .vs-head .vs-wx-chip .vs-wx-caret { color: #0f172a !important; opacity: 1 !important; }
+#rk-vs .vs-head .vs-hbtn {
+  background: rgba(255, 255, 255, .9) !important; border-color: #fff !important; color: #0f172a !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .12), inset 0 1px 0 #fff !important;
+}
+#rk-vs .vs-head .vs-hbtn svg { color: #0f172a !important; stroke: #0f172a !important; }
+#rk-vs .vs-head .vs-hbtn.x { color: #b91c1c !important; }
+#rk-vs .vs-head .vs-hbtn.x svg { color: #b91c1c !important; stroke: #b91c1c !important; }
+#rk-vs .vs-head .vs-hbtn.on,
+#rk-vs .vs-head .vs-hbtn[aria-pressed="true"] { background: linear-gradient(160deg, #38bdf8, #2563eb) !important; color: #fff !important; }
+#rk-vs .vs-head .vs-hbtn.on svg { color: #fff !important; stroke: #fff !important; }
+/* 말하는 중 / 대기 상태 줄·자막 머리줄 */
+#rk-vs .vs-status, #rk-vs[data-part] .vs-status {
+  color: #0f172a !important; background: rgba(255, 255, 255, .8) !important;
+  border: 1px solid rgba(255, 255, 255, .96); font-weight: 900 !important;
+}
+#rk-vs .vs-status *, #rk-vs .vs-status b { color: #0f172a !important; }
+#rk-vs .vt-head, #rk-vs .vs-talk .vt-head { background: rgba(255, 252, 246, .95) !important; }
+#rk-vs .vt-head b, #rk-vs .vt-head span, #rk-vs #vt-state, #rk-vs .vt-head span.vt-time, #rk-vs .vt-head * { color: #0f172a !important; }
+/* 레키·나 말풍선 글씨 */
+#rk-vs .vt-bub, #rk-vs .vt-bub .vt-tx, #rk-vs .vt-tx { color: #1e293b !important; }
+#rk-vs[data-part] .bub.ai { color: #1e293b !important; }
+#rk-vs .vt-bub .vt-who, #rk-vs .vt-who { color: #0369a1 !important; }
+/* 마이크(이퀼라이저) 박스·볼륨줄·단계 단추 — 밤에도 밝은 반투명 유리 톤으로 통일 */
+#rk-vs .vs-eq, #rk-vs[data-part] .vs-eq {
+  background: linear-gradient(158deg, rgba(255, 255, 255, .88), rgba(236, 248, 255, .8)) !important;
+  color: #0f172a !important;
+  box-shadow: 0 16px 30px -18px rgba(3, 32, 70, .32), inset 0 1px 0 #fff !important;
+  border: 1px solid rgba(255, 255, 255, .95);
+}
+#rk-vs .vs-eq * { color: #0f172a !important; }
+#rk-vs .rk-vol-row, #rk-vs[data-part] .rk-vol-row {
+  background: linear-gradient(158deg, rgba(255, 255, 255, .88), rgba(255, 240, 245, .76)) !important;
+  color: #0f172a !important;
+}
+#rk-vs .rk-vol-row * { color: #0f172a !important; }
+#rk-vs .vt-steps, #rk-vs[data-part] .vt-steps {
+  background: rgba(255, 255, 255, .76) !important; border-color: #fff !important;
+}
+#rk-vs .vt-steps > *, #rk-vs[data-part] .vt-steps > * { color: #334155 !important; }
+#rk-vs .vt-steps > .on, #rk-vs[data-part] .vt-steps > .on {
+  background: linear-gradient(160deg, #38bdf8, #2563eb) !important; color: #fff !important;
+}
+/* 글로 적기 입력창 */
+#rk-vs #vt-in, #rk-vs .vt-inp input { color: #0f172a !important; }
+#rk-vs #vt-in::placeholder, #rk-vs .vt-inp input::placeholder { color: #64748b !important; }
+
+/* 1:1 대화방이 열려 있으면 [4채널 | 홈 | 뒤로] 캐슐이 대화창 터치를 가로채지 않게 숨김 */
+body.vs-open #rk-cap,
+body:has(#rk-vs:not([hidden])) #rk-cap,
+#rk-cap[hidden] { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+/* 대화방을 여는 동안·열린 뒤 대화창 요소가 항상 터치를 받도록 */
+body.vs-open #rk-vs .vs-eq,
+body.vs-open #rk-vs #vt-inp,
+body.vs-open #rk-vs .vt-inp button,
+body.vs-open #rk-vs .vt-inp input { pointer-events: auto !important; }
+/* «어서 오세요» 인사 리본 — 레키 경광등 위로 덮지 않게 레키 그림 아래로 내림 */
+body.vs-open #rk791-stage-ribbon { top: 263px !important; }
+
+/* ── 도로 CCTV — 상단 메인 모니터를 아래 1~4번 작은 창과 같은 다크 모니터로 ───
+     ① 다시 연결 중/로딩 전에 레키 그림이 비치던 것 제거 — #0b111c 바탕 + 안내문만 */
+body #cctv-sheet .cctv-stage,
+body #cctv-sheet .cctv-video { background: #0b111c !important; }
+body #cctv-sheet .cctv-blank {
+  background: #0b111c !important;
+  border-radius: 0 !important;
+}
+body #cctv-sheet .cctv-blank .cb-rk,
+body #cctv-sheet .cb-rk { display: none !important; }
+body #cctv-sheet .cctv-state span {
+  background: rgba(4, 14, 26, .88) !important; color: #e2e8f0 !important;
+  border: 1px solid rgba(125, 211, 252, .38); box-shadow: 0 2px 10px rgba(0, 0, 0, .45) !important;
+}
+/* ② 작은 CCTV 창(1~4번) 상태 문구 — 사고·번호 배지와 겹치지 않게 한 줄 말줄임 */
+body #cctv-room .rkc-rt-st {
+  left: 4px !important; right: 22px !important; bottom: 4px !important;
+  height: 14px; line-height: 14px !important;
+  font-size: 8px !important; letter-spacing: -.2px;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+}
+body #cctv-room .rkc-rt:has(.rkc-rt-inc:not([hidden])) .rkc-rt-st { left: 44px !important; }
+/* ③ 메인 모니터 ↔ 작은 창 사이 파란 점선(고무줄 손잡이) 2줄 겹침 — 한 줄만 남긴다 */
+body #cctv-sheet #cctv-tile-grip { display: none !important; }
+body #cctv-sheet .cctv-grip { height: 16px !important; }
+
 /* ── 자가점검 결함: 「방송·즐길거리 6」 탭 라벨 ↔ EN 배지 겹침 ──────────────
       라벨은 말줄임(ellipsis)·최대 폭, EN 배지는 불투명 바탕 + 넉넉한 간격 */
 #rk-dock .rkdb-tabbar { gap: 8px !important; padding-right: 5px !important; }

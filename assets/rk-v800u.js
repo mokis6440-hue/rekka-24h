@@ -115,6 +115,19 @@
   try { setInterval(sweep, 260); } catch (e5) {}
   try { document.addEventListener('DOMContentLoaded', function () { sweep(); setTimeout(sweep, 300); setTimeout(sweep, 1200); }); } catch (e6) {}
 
+  /* 도로 CCTV 메인 모니터 — 레키 마스코트가 «포스터»로 박혀 다시 연결 중에 크게 비치던 것 제거 */
+  function cleanCctvPoster() {
+    try {
+      var vs = document.querySelectorAll('#cctv-sheet video[poster]');
+      for (var i = 0; i < vs.length; i++) {
+        var p = String(vs[i].getAttribute('poster') || '');
+        if (/rekki|mascot|logo/i.test(p)) { try { vs[i].removeAttribute('poster'); } catch (e0) {} }
+      }
+    } catch (e1) {}
+  }
+  try { setInterval(cleanCctvPoster, 500); } catch (e7) {}
+  try { document.addEventListener('DOMContentLoaded', function () { setTimeout(cleanCctvPoster, 600); setTimeout(cleanCctvPoster, 1800); }); } catch (e8) {}
+
   /* ══ ③ 첫 진입 안정 ═══════════════════════════════════════════════════ */
   function quietOn() {
     try { document.body.classList.add('rk800u-quiet'); } catch (e) {}
@@ -162,6 +175,29 @@
       })();
     });
   }
+
+  /* ══ 1:1 대화방 «어서 오세요» 리본 — 레키 경광등을 덮지 않게 레키 그림 아래에 붙인다 ══ */
+  function placeRibbon() {
+    try {
+      if (!document.body || !document.body.classList.contains('vs-open')) return;
+      var rb = document.getElementById('rk791-stage-ribbon');
+      var fam = document.querySelector('#rk-vs .rkfam794');
+      if (!rb || !fam) return;
+      var r = fam.getBoundingClientRect();
+      if (r.height < 40) return;
+      /* 레키 이름표(«아들 레키가 응대 중») 바로 아래, 이퀄라이저 박스 위에 단다 */
+      var nm = fam.querySelector('b');
+      var nb = nm ? nm.getBoundingClientRect() : null;
+      var eq = document.getElementById('vs-eq');
+      var eqr = eq ? eq.getBoundingClientRect() : null;
+      var top = nb && nb.height > 4 ? Math.round(nb.bottom + 3) : Math.round(r.bottom - 26);
+      if (eqr && eqr.top > 100) top = Math.min(top, Math.round(eqr.top - 25));
+      top = Math.max(top, Math.round(r.top + 30));
+      rb.style.setProperty('top', top + 'px', 'important');
+    } catch (e) {}
+  }
+  try { setInterval(placeRibbon, 600); } catch (eRb) {}
+  try { document.addEventListener('DOMContentLoaded', function () { setTimeout(placeRibbon, 400); setTimeout(placeRibbon, 1500); }); } catch (eRb2) {}
 
   /* ══ ⑨ 간편 모드 대문 ══════════════════════════════════════════════════ */
   var G = { on: 0, el: null, busy: 0, pendingPrefetch: 0, lazyLoaded: 0, action: null };
@@ -442,6 +478,9 @@
       wrapTabLabels();
     } else {
       wrapTabLabels();
+      /* 대문을 건너뛰는 경우(?skipgate=1 · iframe 등) — 무거운 모니터 모듈도 원래대로 바로 받는다 */
+      try { loadLazyScripts(); } catch (eL) {}
+      try { if (global.RKBOOT && origPrefetch) RKBOOT.prefetch = origPrefetch; } catch (eP) {}
     }
     /* 필요 모듈 마중 — 대문이 없을 때도 터치가 바로 먹게 핵심 boot 모듈을 미리 받아 둔다 */
     setTimeout(function () {
