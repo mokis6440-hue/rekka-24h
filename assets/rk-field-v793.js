@@ -190,7 +190,16 @@
     var w = function () {
       var card = q('#cam-sheet .cam-card');
       if (card) card.classList.remove('rk-sched-open');
+      var up = function () {
+        var sh = $('cam-sheet');
+        if (sh && !sh.hidden) sh.classList.add('rkq');
+      };
+      /* 열리는 순간부터 20ms 마다 올린다 — 판이 보이는 그 프레임부터 셔터가 눌린다 */
+      var n = 0;
+      var iv = setInterval(function () { up(); if (++n > 60) clearInterval(iv); }, 20);
       var r = orig.apply(this, arguments);
+      up();
+      setTimeout(function () { clearInterval(iv); up(); }, 1300);
       setTimeout(schedSync, 120);
       return r;
     };
