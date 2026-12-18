@@ -115,7 +115,8 @@
     vol: 1, muted: false, shush: false, voiceForce: false,   /* 볼륨(0~1) · 음소거 · 쉿 모드 · 소리 낭독 강제 */
     pendingPhoneAction: null,                         /* v801q+ 전화/문자 문맥 유지: 'call' | 'sms' | null */
     adminUnlocked: false,                            /* v801r — 관리자(4984) 탭 잠금 해제(이 화면 세션) */
-    chatScale: 1                                     /* v801s — 채팅방 말풍선 글씨 배율(0.8~1.5) */
+    chatScale: 1,                                    /* v801s — 채팅방 말풍선 글씨 배율(0.8~1.5) */
+    viewHold: 0                                      /* v801y — 새 화면·새 영상을 열어 펼친 뒤, 자동 말림이 잠깐 덮지 않게 잡아 두는 시각 */
   };
 
   /* ══ v801s — 채팅방 말풍선 글씨 배율: 두 손가락 핀치 + 말로 조절 ══════════
@@ -251,8 +252,31 @@
     appPane.style.height = '';
   }
   function noteActivity() { state.lastActivity = Date.now(); }
+  /* v801y — 새 화면·새 영상을 열면 위 화면을 기본 높이(58%)로 펼친다.
+     대화 중 자동 말림(29%) 상태에서 “소녀의 기도 노래 틀어 줘” 한마디로 유튜브를 열면
+     좁게 열려 “화면 열어줘”를 또 말해야 했던 것을 없앤다.
+     · 사용자가 말로 정한 크기(state.sizeLock — “화면 줄여 줘” 등)나 손으로 잡아 고정한 높이(state.pin)는 그대로 존중
+     · 펼친 뒤 VIEW_HOLD_MS 동안은 자동 말림이 다시 덮지 않는다(쉿 모드로 영상을 보는 동안은 계속 펼침) */
+  var VIEW_HOLD_MS = 12000;
+  function holdViewExpanded(ms) {
+    state.viewHold = Date.now() + (ms || VIEW_HOLD_MS);
+  }
+  function ensureViewExpanded(reason) {
+    if (state.sizeLock || state.pin || drag) return false;
+    var wasCollapsed = state.mode !== 'expanded';
+    holdViewExpanded();
+    if (wasCollapsed) setMode('expanded');
+    updateGrabLabel();
+    try { console.log('[talk] view expanded (' + (reason || '') + (wasCollapsed ? ', from collapsed' : '') + ')'); } catch (eVe) {}
+    return wasCollapsed;
+  }
   function updateAuto() {
     if (state.sizeLock || state.pin || drag) return;
+    /* v801y — 방금 연 화면·재생 중인 영상(쉿 모드)은 말리는 대신 펼친 채로 둔다 */
+    if ((state.viewHold && Date.now() < state.viewHold) || state.shush) {
+      if (state.mode !== 'expanded') setMode('expanded');
+      return;
+    }
     var talking = state.rec || state.thinking || state.speaking || state.busy;
     var recent = state.lastActivity && (Date.now() - state.lastActivity) < IDLE_MS;
     var want = (talking || recent) ? 'collapsed' : 'expanded';
@@ -476,6 +500,8 @@
     if (!viewEls[name]) return;
     var t0 = nowMs();
     var changed = state.view !== name;
+    /* v801y — 새 화면을 열거나 새 유튜브 영상을 틀면 위 화면을 기본 높이로 펼친다(자동 말림 29% 해소) */
+    if (changed || opts.query != null) ensureViewExpanded('open:' + name);
     var raw = opts.raw || '';
     if (changed) {
       Object.keys(viewEls).forEach(function (k) { viewEls[k].classList.toggle('is-on', k === name); });
@@ -1108,6 +1134,7 @@
   function playYoutube(i) {
     var it = ytState.items[i];
     if (!it || !ytFrame) return;
+    ensureViewExpanded('play:' + it.id);   /* v801y — 새 영상을 틀면 위 화면을 펼쳐서 */
     ytState.idx = i;
     if (ytEmpty) ytEmpty.hidden = true;
     if (ytFallback) ytFallback.hidden = true;
@@ -3745,6 +3772,7 @@
     matchYoutubePlayCmd: matchYoutubePlayCmd, isYoutubeInViewCmd: isYoutubeInViewCmd,
     matchChatFontCmd: matchChatFontCmd, applyChatFontCmd: applyChatFontCmd, applyChatScale: applyChatScale,
     chatFontReplyText: chatFontReplyText, clampChatScale: clampChatScale,
+    ensureViewExpanded: ensureViewExpanded, holdViewExpanded: holdViewExpanded, VIEW_HOLD_MS: VIEW_HOLD_MS,
     CHAT_SCALE_MIN: CHAT_SCALE_MIN, CHAT_SCALE_MAX: CHAT_SCALE_MAX, CHAT_SCALE_KEY: CHAT_SCALE_KEY,
     SID: SID
   };

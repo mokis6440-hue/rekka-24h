@@ -8,7 +8,7 @@
 <meta name="description" content="렉카연대 24시 톡방 전용 테스트 화면 — 위 앱 화면(자동 말림) + 아래 레키 톡방(손톱↔손바닥 레키 · 톡방 마이크)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon-64.png">
-<link rel="stylesheet" href="assets/talk-mode.css?v=801s">
+<link rel="stylesheet" href="assets/talk-mode.css?v=801y">
 </head>
 <body>
 <div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
@@ -195,6 +195,13 @@
 
     </div>
 
+    <!-- v801y — ⑤ 🤫 쉿 모드 자막 띠: 위 앱 화면 맨 아래(유튜브 가로 1줄 카드 밑 ~ 메뉴 띠 위) 빈 줄에 얇게 고정
+         예전에는 화면 위쪽 가운데에 크게 떠서 유튜브 영상 한가운데를 가렸다 → 영상·목록·메뉴 띠를 가리지 않는 자기 줄로 옮김 -->
+    <div class="tr-shush-cap" id="shushCap" hidden aria-live="polite">
+      <span class="tr-shush-ico" aria-hidden="true">🤫</span>
+      <span id="shushCapText"></span>
+    </div>
+
     <!-- v801q — ③ 옅은 빨간 테두리 트랙 안에서 천천히 흐르는 전체 메뉴 조합 띠 (손가락 대면 정지 · 톡 누르면 위 모니터 안에서 열림) -->
     <div class="tr-marquee" id="menuMarquee" aria-label="전체 메뉴 빠른 열기">
       <div class="tr-marquee-track" id="marqueeTrack"></div>
@@ -292,12 +299,6 @@
     </form>
   </section>
 
-  <!-- v801q — ⑤ 상단 자막 알림 (쉿 모드: TTS 없이 말풍선 + 이 알림으로만 조용히 응대) -->
-  <div class="tr-shush-cap" id="shushCap" hidden aria-live="polite">
-    <span class="tr-shush-ico" aria-hidden="true">🤫</span>
-    <span id="shushCapText"></span>
-  </div>
-
   <!-- v801p — [전체 메뉴 한눈에 보기 (60+)] 4분야 서랍 -->
   <section class="tr-menu-sheet" id="allMenuSheet" hidden role="dialog" aria-modal="true" aria-label="전체 메뉴 한눈에 보기">
     <div class="tr-ms-back" id="allMenuBack" aria-hidden="true"></div>
@@ -321,6 +322,6 @@
 </div>
 
 <script src="assets/hls.min.js?v=557"></script>
-<script src="assets/talk-mode.js?v=801s"></script>
+<script src="assets/talk-mode.js?v=801y"></script>
 </body>
 </html>
