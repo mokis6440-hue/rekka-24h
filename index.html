@@ -2051,11 +2051,7 @@ window.RKBOOT = (function () {
   function call(name, self, args) {
     var id = NAME2ID[name];
     var f = window[name];
-    var isStub = false;
-    try { isStub = !!(f && typeof f === 'function' && Object.prototype.hasOwnProperty.call(f, '__rkb')); } catch (eSt) {}
-    /* v801w — 부팅 스텁(Proxy)은 f.__rkb 가 Proxy 라 `=== 1` 이 늘 거짓 → 스텁 판별 실패 → f.apply → RKBOOT.call … 제자리 재귀(RangeError).
-       own '__rkb' 로 스텁을 판별해 모듈부터 받고 다시 부른다. */
-    if (id && (!f || f.__rkb === 1 || isStub)) {
+    if (id && (!f || f.__rkb === 1)) {           /* 아직 스텁이면: 모듈부터 받고 다시 부른다 */
       return exec(id).then(function () {
         var real = window[name];
         if (typeof real === 'function' && real.__rkb !== 1) return real.apply(self, args);

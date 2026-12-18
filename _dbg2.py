@@ -1,6 +1,6 @@
 import asyncio, json
 from playwright.async_api import async_playwright
-URL='https://rekka24h.kr/rekka-24h/?nogate=1&v=801v'
+URL='https://rekka24h.kr/rekka-24h/?nogate=1&v=801w'
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--no-sandbox','--disable-dev-shm-usage','--mute-audio'])
