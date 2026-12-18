@@ -156,14 +156,14 @@ def run():
             errs = []
             page.on('pageerror', lambda e: errs.append(str(e)))
             print('== %dx%d ==' % (w, h), flush=True)
-            page.goto('http://127.0.0.1:%d/talk.html?v=801n2' % PORT, wait_until='domcontentloaded')
+            page.goto('http://127.0.0.1:%d/talk.html?v=801n3' % PORT, wait_until='domcontentloaded')
             page.wait_for_function('window.__talk && document.querySelector("#clearChatBtn")', timeout=15000)
             page.wait_for_timeout(500)
 
             # 0) 레이아웃 기본
             d0 = check_layout(page, '%dx%d 기본' % (w, h), results)
             expect(not d0['issues'], '%dx%d 기본 레이아웃 겹침/잘림 0' % (w, h))
-            expect(('talk-mode.js?v=801n2' in page.content()) and ('talk-mode.css?v=801n2' in page.content()), '캐시 쿼리 v=801n2')
+            expect(('talk-mode.js?v=801n3' in page.content()) and ('talk-mode.css?v=801n3' in page.content()), '캐시 쿼리 v=801n3')
 
             # 0-1) 손바닥 레키 확대 상태에서도 겹침 0
             page.click('#rekkiBadge')
@@ -174,7 +174,7 @@ def run():
 
             # 1) 말 매칭 표 — 즉시(네트워크 없이) 매칭되어야 하는 말 / 양보해야 하는 말
             m = page.evaluate('''() => {
-              const pos = ["채팅방 글 지워줘","챗팅방 글 삭제","대화 지워","채팅 삭제","글 다 지워","말풍선 지워","대화방 비워","대화 초기화","글 없애","다 없애","다 없애줘","모두 지워","채팅방 글 다 없애","지워 채팅방"];
+              const pos = ["채팅방 글 지워줘","챗팅방 글 삭제","대화 지워","채팅 삭제","글 다 지워","말풍선 지워","대화방 비워","대화 초기화","글 없애","다 없애","다 없애줘","모두 지워","채팅방 글 다 없애","지워 채팅방","지워줘","삭제해줘","없애","없애줘","비워줘","초기화","채팅 지워줘","대화 삭제해줘"];
               const neg = ["화면 없애","화면 꺼 줘","화면 줄여 줘","전체 창 열어","CCTV 보여줘","매송 IC에서 천안 IC까지","유튜브 열어줘","네이버 검색","대화 내용 알려줘","글 잘 써줘","표준 요금표 띄워줘","안녕 레키"];
               return { pos_ok: pos.filter(x => window.__talk.matchChatClearCmd(x)), pos_all: pos, neg_bad: neg.filter(x => window.__talk.matchChatClearCmd(x)), neg_all: neg };
             }''')
