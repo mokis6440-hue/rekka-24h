@@ -43,15 +43,45 @@ body #rkla-home-grid .rkla-item[data-id="talk"] .rkla-ico {
   animation: rkOnAir796 1.7s ease-in-out infinite;
 }
 body #rkla-home-grid .rkla-item[data-id="talk"] .rkla-lb { color: #b91c1c !important; }
-/* 포트폴리오 라이브 카드 [말로 바로 연결] */
-body .rkla-scard[data-run="talk"] .sc-top,
-body .rk792-card[data-rk792="talk"] .top {
+/* 포트폴리오 라이브 카드 [말로 바로 연결] — 작은 정원(38px)을 꼭 지킨다 */
+body .rk792-card[data-rk792="talk"] .top,
+body .rkla-scard[data-run="talk"] .sc-top {
+  width: 38px !important;
+  height: 38px !important;
+  flex: 0 0 38px !important;
+  aspect-ratio: 1 / 1 !important;
+  min-width: 38px !important;
+  max-width: 38px !important;
+  border-radius: 50% !important;
+  margin: 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   background: linear-gradient(158deg, #f87171 0%, #dc2626 100%) !important;
   animation: rkOnAir796 1.7s ease-in-out infinite;
-  border-radius: 50%;
 }
-body .rk792-card[data-rk792="talk"] .top svg { color: #fff !important; }
+body .rk792-card[data-rk792="talk"] .top svg { width: 20px; height: 20px; color: #fff !important; }
 body .rk792-card[data-rk792="talk"] .lb > b { color: #b91c1c !important; }
+/* 하단 내 바탕 레키 아이콘도 정원(58px) 그대로 — 늘어나지 않게 */
+body #rkla-home-grid .rkla-item[data-id="talk"] .rkla-ico {
+  width: 58px !important;
+  height: 58px !important;
+  flex: 0 0 58px !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 17px !important;
+}
+
+/* 유튜브 미니 칸 — 검색 바를 칸 «하단»으로 내려 영상·레키 얼굴을 가리지 않게 */
+body .rk792-bd .rk792-srch,
+body .rk792-cell .rk792-srch,
+body #rkla-live .rk792-srch {
+  top: auto !important;
+  bottom: 5px !important;
+  transform: none !important;
+}
+body .rk792-bd .rk792-srch input,
+body .rk792-cell .rk792-srch input,
+body #rkla-live .rk792-srch input { height: 22px; }
 @media (prefers-reduced-motion: reduce) {
   body #rkla-home-grid .rkla-item[data-id="talk"] .rkla-ico,
   body .rkla-scard[data-run="talk"] .sc-top,
