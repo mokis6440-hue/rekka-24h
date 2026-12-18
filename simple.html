@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8f5ff">
+<title>렉카연대 24시 — 간편 대문</title>
+<meta name="description" content="렉카연대 24시 간편 대문 — 말로 바로 물어보고, 찍어서 바로 분석하세요. 1599-4984">
+<link rel="icon" href="assets/favicon-64.png">
+<style>
+/* ══════════════════════════════════════════════════════════════════════════
+   simple.html — 렉카연대 24시 「말하고 찍는」 간편 대문 (독립 시안 파일)
+   · 기존 v797 본 앱(index.html · sw.js · 기존 assets/*)은 한 줄도 건드리지 않는다.
+   · 밝고 시원한 반투명 유리 톤(하늘/화이트 그라데이션) · 이모지 금지(모든 아이콘 인라인 SVG)
+   · 말로 바로 물어보기 / 찍어서 바로 분석하기 두 버튼이 주인공
+   · 버튼은 본 앱을 같은 화면 안의 프레임으로 띄운 뒤 본 앱의 실제 기능을 바로 호출한다.
+     (본 앱 index.html에는 ?open= 파라미터 처리가 없어서, 프레임 안의 함수를 직접 부른다)
+   ══════════════════════════════════════════════════════════════════════════ */
+:root{
+  --ink:#0b2d4d; --ink-2:#2f5878; --ink-3:#6488a6;
+  --blue:#0ea5e9; --blue-d:#2563eb; --cyan:#38bdf8;
+  --red:#f43f5e; --red-d:#e11d48;
+  --glass:rgba(255,255,255,.68);
+  --glass-s:rgba(255,255,255,.52);
+  --line:rgba(255,255,255,.95);
+  --sh-lg:0 20px 48px rgba(26,105,170,.16), 0 4px 12px rgba(26,105,170,.08);
+  --sh-sm:0 8px 20px rgba(26,105,170,.12), inset 0 1px 0 #fff;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;
+  display:flex;flex-direction:column;
+  color:var(--ink);
+  font-family:Pretendard,'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Malgun Gothic',system-ui,sans-serif;
+  line-height:1.4;
+  background:#eaf6ff;
+  overflow-x:hidden;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+button,a{-webkit-tap-highlight-color:transparent}
+button{font-family:inherit}
+
+/* ── 하늘 배경 ─────────────────────────────────────────────────────────── */
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.sky::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(1100px 780px at 8% -12%, rgba(125,211,252,.55), rgba(125,211,252,0) 58%),
+    radial-gradient(980px 700px at 108% 4%, rgba(186,230,253,.72), rgba(186,230,253,0) 60%),
+    radial-gradient(880px 640px at 50% 118%, rgba(147,197,253,.5), rgba(147,197,253,0) 64%),
+    linear-gradient(180deg,#f7fcff 0%,#eaf6ff 44%,#d9eeff 100%);
+}
+.sun{
+  position:absolute;right:-8vw;top:-15vw;width:52vw;height:52vw;border-radius:50%;
+  background:radial-gradient(closest-side, rgba(255,255,255,.95), rgba(224,247,255,.45) 46%, rgba(224,247,255,0) 72%);
+}
+.cloud{
+  position:absolute;border-radius:999px;filter:blur(6px);opacity:.85;
+  background:radial-gradient(closest-side, rgba(255,255,255,.96), rgba(255,255,255,0));
+}
+.cloud.c1{width:56vw;height:22vw;left:-16vw;top:7vh;animation:drift1 26s ease-in-out infinite alternate}
+.cloud.c2{width:46vw;height:20vw;right:-14vw;top:44vh;animation:drift2 32s ease-in-out infinite alternate}
+.cloud.c3{width:64vw;height:24vw;left:16vw;bottom:-12vh;animation:drift1 38s ease-in-out infinite alternate-reverse}
+@keyframes drift1{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(4vw,-2vh,0) scale(1.06)}}
+@keyframes drift2{from{transform:translate3d(0,0,0)}to{transform:translate3d(-4vw,3vh,0)}}
+
+/* ── 상단 바 ───────────────────────────────────────────────────────────── */
+.topbar{
+  flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 4px;
+  width:100%;max-width:1240px;margin:0 auto;
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand-logo{
+  flex:none;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#e9f6ff 100%);
+  border:1.5px solid #fff;
+  box-shadow:0 8px 20px rgba(26,105,170,.18), inset 0 1px 0 #fff;
+  overflow:hidden;
+}
+.brand-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.brand-tx{min-width:0}
+.brand-name{
+  display:block;font-size:19px;font-weight:900;letter-spacing:-.6px;line-height:1.1;color:var(--ink);
+}
+.slogan{
+  margin:2px 0 0;font-size:10px;font-weight:700;letter-spacing:-.25px;line-height:1.32;color:var(--ink-2);
+}
+.slogan span{display:block}
+.call{
+  flex:none;display:inline-flex;align-items:center;gap:5px;
+  height:40px;padding:0 13px;border-radius:999px;text-decoration:none;
+  background:linear-gradient(160deg,#ffffff 0%,#e8f6ff 100%);
+  border:1.5px solid #fff;color:#0b5fa8;
+  font-size:14.5px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;
+  box-shadow:0 8px 22px rgba(14,116,190,.2), inset 0 1px 0 #fff;
+  transition:transform .16s ease, box-shadow .16s ease;
+}
+.call:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(14,116,190,.26), inset 0 1px 0 #fff}
+.call:active{transform:scale(.96)}
+.call .ico{width:16px;height:16px;color:var(--red-d);flex:none}
+
+/* 공통 SVG 아이콘 */
+.ico{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+
+/* ── 가운데 무대 ───────────────────────────────────────────────────────── */
+.stage{
+  flex:1;min-height:0;width:100%;max-width:1240px;margin:0 auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(8px,1.8vh,20px);
+  padding:4px 14px 8px;
+}
+.hero{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
+
+/* 살아 움직이는 레키 */
+.rekki-stage{position:relative;width:min(300px,76vw);aspect-ratio:512/380;flex:none;isolation:isolate}
+.halo{
+  position:absolute;inset:-18% -14%;border-radius:50%;z-index:-1;
+  background:radial-gradient(closest-side, rgba(255,255,255,.96) 0%, rgba(186,230,253,.6) 46%, rgba(125,211,252,0) 74%);
+  animation:haloPulse 5.2s ease-in-out infinite;
+}
+.ring{position:absolute;left:50%;top:48%;border-radius:50%;pointer-events:none;z-index:-1}
+.ring.r1{width:80%;aspect-ratio:1;margin:-40% 0 0 -40%;border:1.6px dashed rgba(56,189,248,.5);animation:spin 30s linear infinite}
+.ring.r2{width:98%;aspect-ratio:1;margin:-49% 0 0 -49%;border:1.4px solid rgba(125,211,252,.34);animation:spinR 46s linear infinite}
+.ring.r2::before{
+  content:"";position:absolute;top:-5px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #fff, #38bdf8 70%);box-shadow:0 0 10px rgba(56,189,248,.9);
+}
+.shadow{
+  position:absolute;left:50%;bottom:1%;width:64%;height:9%;transform:translateX(-50%);border-radius:50%;z-index:-1;
+  background:radial-gradient(closest-side, rgba(24,100,170,.3), rgba(24,100,170,0));
+  animation:shadowPulse 5.2s ease-in-out infinite;
+}
+.rekki{
+  position:relative;display:block;width:100%;height:100%;object-fit:contain;
+  filter:drop-shadow(0 18px 22px rgba(15,90,150,.22)) drop-shadow(0 2px 2px rgba(255,255,255,.5));
+  animation:rekkiFloat 5.2s ease-in-out infinite;transform-origin:50% 92%;
+  -webkit-user-drag:none;user-select:none;
+}
+.spark{
+  position:absolute;width:22px;height:22px;pointer-events:none;color:#46b8ee;
+  filter:drop-shadow(0 0 7px rgba(255,255,255,.95)) drop-shadow(0 0 3px rgba(56,189,248,.7));
+  animation:twinkle 2.9s ease-in-out infinite;
+}
+.spark svg{display:block;width:100%;height:100%;fill:currentColor}
+.sp1{left:1%;top:7%;width:26px;height:26px;animation-delay:0s}
+.sp2{right:4%;top:1%;width:17px;height:17px;animation-delay:.65s;color:#8fd8fa}
+.sp3{right:-2%;top:44%;width:22px;height:22px;animation-delay:1.25s}
+.sp4{left:5%;top:58%;width:14px;height:14px;animation-delay:1.9s;color:#8fd8fa}
+.sp5{right:15%;bottom:1%;width:16px;height:16px;animation-delay:2.45s}
+@keyframes rekkiFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-7px) rotate(-1.2deg)}}
+@keyframes shadowPulse{0%,100%{transform:translateX(-50%) scaleX(1);opacity:.9}50%{transform:translateX(-50%) scaleX(.86);opacity:.6}}
+@keyframes haloPulse{0%,100%{opacity:.86;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinR{to{transform:rotate(-360deg)}}
+@keyframes twinkle{0%,100%{transform:scale(.5) rotate(0deg);opacity:.35}50%{transform:scale(1) rotate(45deg);opacity:1}}
+
+/* 한 줄 상태 말풍선 */
+.hello{
+  position:relative;margin:0;max-width:min(346px,94vw);
+  padding:9px 15px 10px;border-radius:19px;text-align:center;
+  background:rgba(255,255,255,.8);
+  border:1.5px solid rgba(255,255,255,.98);
+  box-shadow:0 12px 30px rgba(23,100,165,.14), inset 0 1px 0 #fff;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  font-size:13px;font-weight:700;letter-spacing:-.3px;line-height:1.45;color:var(--ink);
+}
+.hello::before{
+  content:"";position:absolute;top:-7px;left:50%;width:13px;height:13px;
+  transform:translateX(-50%) rotate(45deg);border-radius:3px;
+  background:rgba(255,255,255,.9);border-left:1.5px solid rgba(255,255,255,.98);border-top:1.5px solid rgba(255,255,255,.98);
+}
+.hello b{font-weight:900;color:#0b5ea8}
+.hello-br{display:inline}
+
+/* ── 핵심 2버튼 + 예시 칩 ─────────────────────────────────────────────── */
+.actions{width:100%;max-width:420px;display:flex;flex-direction:column;gap:11px;flex:none}
+.main-btn{
+  position:relative;display:flex;align-items:center;gap:13px;width:100%;
+  min-height:90px;padding:13px 15px;border-radius:27px;text-align:left;cursor:pointer;
+  border:1.5px solid var(--line);color:var(--ink);
+  background:linear-gradient(135deg, rgba(255,255,255,.92) 0%, rgba(240,250,255,.8) 55%, rgba(222,243,255,.8) 100%);
+  box-shadow:0 16px 34px rgba(24,105,175,.16), inset 0 1px 0 #fff;
+  transition:transform .16s ease, box-shadow .16s ease;
+  overflow:hidden;font-family:inherit;
+}
+.main-btn::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(118deg, rgba(255,255,255,.65) 0%, rgba(255,255,255,0) 36%);
+}
+.main-btn.voice{
+  background:linear-gradient(135deg, rgba(255,255,255,.94) 0%, rgba(255,242,244,.86) 56%, rgba(255,227,233,.84) 100%);
+  box-shadow:0 16px 36px rgba(225,60,90,.17), 0 3px 10px rgba(24,105,175,.06), inset 0 1px 0 #fff;
+}
+.main-btn:hover{transform:translateY(-2px)}
+.main-btn:active{transform:scale(.975)}
+.main-btn:focus-visible,.chip:focus-visible,.dock-item:focus-visible,.call:focus-visible{outline:3px solid rgba(14,165,233,.55);outline-offset:3px}
+
+.orb{
+  position:relative;flex:none;width:62px;height:62px;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#fff;
+}
+.orb svg{display:block;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.orb.onair{
+  background:radial-gradient(circle at 32% 27%, #ff8194 0%, #f43f5e 46%, #d61d45 100%);
+  box-shadow:0 8px 20px rgba(225,29,72,.42), inset 0 1px 1px rgba(255,255,255,.5);
+}
+.orb.onair::before,.orb.onair::after{
+  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  border:2px solid rgba(244,63,94,.55);animation:onAirPulse 2.2s ease-out infinite;
+}
+.orb.onair::after{animation-delay:1.1s}
+.orb.onair b{font-size:7px;font-weight:900;letter-spacing:.7px;line-height:1;transform:scale(.96)}
+@keyframes onAirPulse{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.72);opacity:0}}
+.orb.cam{
+  background:radial-gradient(circle at 32% 27%, #84d8fd 0%, #0ea5e9 48%, #2563eb 100%);
+  box-shadow:0 8px 20px rgba(37,99,235,.36), inset 0 1px 1px rgba(255,255,255,.55);
+  overflow:hidden;
+}
+.orb.cam::after{
+  content:"";position:absolute;top:-10%;left:-70%;width:46%;height:120%;
+  background:linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.6), rgba(255,255,255,0));
+  transform:skewX(-18deg);animation:camShine 3.8s ease-in-out infinite;
+}
+@keyframes camShine{0%,55%{left:-70%}85%,100%{left:130%}}
+
+.btn-tx{display:flex;flex-direction:column;gap:2px;min-width:0;position:relative;z-index:1}
+.btn-tx strong{font-size:20px;font-weight:900;letter-spacing:-.55px;line-height:1.2;color:var(--ink)}
+.btn-tx em{
+  font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:-.25px;line-height:1.3;color:var(--ink-2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.chev{flex:none;margin-left:auto;width:18px;height:18px;color:#7ca7c6;position:relative;z-index:1;transition:transform .16s ease}
+.main-btn:hover .chev{transform:translateX(3px)}
+
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:1px}
+.chip{
+  flex:none;display:inline-flex;align-items:center;gap:3px;height:34px;padding:0 8px;border-radius:999px;
+  border:1.3px solid rgba(255,255,255,.96);background:rgba(255,255,255,.62);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  font-size:11px;font-weight:800;letter-spacing:-.35px;color:#185a8d;white-space:nowrap;cursor:pointer;
+  box-shadow:0 6px 16px rgba(24,105,175,.12), inset 0 1px 0 #fff;
+  transition:transform .14s ease, background .14s ease;
+}
+.chip:hover{background:rgba(255,255,255,.86)}
+.chip:active{transform:scale(.96)}
+
+/* ── 하단 독 (딱 3개) ──────────────────────────────────────────────────── */
+.dock-wrap{flex:none;width:100%;padding:2px 12px calc(env(safe-area-inset-bottom,0px) + 10px)}
+.dock{
+  display:flex;align-items:stretch;gap:2px;max-width:600px;margin:0 auto;padding:5px;border-radius:23px;
+  background:rgba(255,255,255,.72);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  border:1.5px solid rgba(255,255,255,.96);
+  box-shadow:0 14px 34px rgba(22,95,160,.16), inset 0 1px 0 #fff;
+}
+.dock-item{
+  flex:1 1 0;min-width:0;height:44px;border:0;background:transparent;border-radius:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:4px;text-decoration:none;
+  color:#134a73;font-size:11.5px;font-weight:900;letter-spacing:-.35px;white-space:nowrap;
+  transition:background .14s ease, transform .14s ease;
+}
+.dock-item .ico{width:15px;height:15px;color:#0ea5e9;stroke-width:2}
+.dock-item:hover{background:rgba(255,255,255,.8)}
+.dock-item:active{transform:scale(.96)}
+.dock-item.go{color:#0b5ea8}
+.dock-item.go .ico{color:var(--blue-d)}
+
+/* ── 본 앱 프레임 (버튼을 누르면 이 안에서 본 앱 기능이 바로 열린다) ───── */
+.bridge{position:fixed;inset:0;z-index:1000;background:#eaf6ff}
+.bridge[hidden]{display:none !important}
+.bridge iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:block}
+.bridge-load{
+  position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;
+  background:
+    radial-gradient(700px 520px at 50% 30%, rgba(255,255,255,.95), rgba(255,255,255,0) 70%),
+    linear-gradient(180deg,#f3fbff 0%,#e4f4ff 100%);
+  transition:opacity .4s ease;
+}
+.bridge-load.off{opacity:0;pointer-events:none}
+.bl-rekki{width:92px;height:auto;display:block;animation:rekkiFloat 2.4s ease-in-out infinite;filter:drop-shadow(0 12px 14px rgba(15,90,150,.2))}
+.bl-tx{margin:0;font-size:14px;font-weight:800;letter-spacing:-.3px;color:var(--ink)}
+.bl-bar{width:132px;height:5px;border-radius:99px;background:rgba(14,165,233,.18);overflow:hidden}
+.bl-bar i{display:block;width:42%;height:100%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#2563eb);animation:loadSlide 1.15s ease-in-out infinite}
+@keyframes loadSlide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+
+/* ── 작은 화면(짧은 높이) 보정 ────────────────────────────────────────── */
+@media (max-height:700px) and (max-width:879px){
+  .rekki-stage{width:min(206px,60vw)}
+  .main-btn{min-height:78px;padding:10px 13px;border-radius:24px}
+  .orb{width:54px;height:54px}
+  .btn-tx strong{font-size:18.5px}
+  .hello{font-size:12px;padding:7px 12px 8px}
+  .dock-item{height:40px}
+}
+
+/* ── PC · 태블릿 (880px 이상) ──────────────────────────────────────────── */
+@media (min-width:880px){
+  .topbar{padding:28px 40px 8px;gap:20px}
+  .brand{gap:13px}
+  .brand-logo{width:60px;height:60px;border-radius:20px}
+  .brand-name{font-size:30px;letter-spacing:-1px}
+  .slogan{font-size:14.5px;margin-top:4px;letter-spacing:-.3px}
+  .slogan span{display:inline}
+  .call{height:56px;padding:0 24px;gap:9px;font-size:20px}
+  .call .ico{width:21px;height:21px}
+
+  .stage{
+    display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);align-items:center;
+    gap:28px;padding:4px 40px 18px;
+  }
+  .hero{gap:14px}
+  .rekki-stage{width:min(520px,37vw)}
+  .hello{max-width:560px;font-size:17px;padding:14px 24px 15px;border-radius:24px;letter-spacing:-.4px}
+  .hello-br{display:none}
+  .hello::before{width:17px;height:17px;top:-9px}
+
+  .actions{max-width:580px;margin:0 auto;gap:18px}
+  .main-btn{min-height:128px;padding:20px 24px;border-radius:36px;gap:19px}
+  .orb{width:86px;height:86px}
+  .orb svg{width:32px;height:32px}
+  .orb.onair b{font-size:9px;letter-spacing:1px}
+  .btn-tx{gap:3px}
+  .btn-tx strong{font-size:27px;letter-spacing:-.8px}
+  .btn-tx em{font-size:14px;letter-spacing:-.3px}
+  .chev{width:24px;height:24px}
+  .chips{gap:10px;margin-top:4px}
+  .chip{height:46px;padding:0 17px;font-size:14.5px;border-radius:999px;letter-spacing:-.4px}
+
+  .dock-wrap{padding:2px 40px 26px}
+  .dock{max-width:840px;padding:8px;border-radius:30px;gap:4px}
+  .dock-item{height:60px;border-radius:22px;font-size:16px;gap:8px;letter-spacing:-.4px}
+  .dock-item .ico{width:19px;height:19px}
+}
+@media (min-width:1500px){
+  .topbar{padding-top:36px}
+  .stage{gap:40px}
+  .rekki-stage{width:min(560px,36vw)}
+}
+@media (prefers-reduced-motion:reduce){
+  .rekki,.halo,.shadow,.ring,.spark,.orb.onair::before,.orb.onair::after,.orb.cam::after,.cloud,.bl-rekki,.bl-bar i{animation:none !important}
+}
+</style>
+</head>
+<body>
+
+<div class="sky" aria-hidden="true">
+  <span class="sun"></span>
+  <i class="cloud c1"></i>
+  <i class="cloud c2"></i>
+  <i class="cloud c3"></i>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-logo"><img src="assets/logo-orb.png?v=797" alt="렉카연대 로고" width="44" height="44"></span>
+    <div class="brand-tx">
+      <strong class="brand-name">렉카연대</strong>
+      <p class="slogan"><span>미래를 보다, 현실을 산다.</span> <span>편리함을 내 손에.</span></p>
+    </div>
+  </div>
+  <a class="call" href="tel:1599-4984" aria-label="대표번호 1599-4984로 바로 전화">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.6 16.8v2.6a2 2 0 0 1-2.2 2 19.4 19.4 0 0 1-8.5-3 19.1 19.1 0 0 1-5.9-5.9 19.4 19.4 0 0 1-3-8.6 2 2 0 0 1 2-2.2h2.6a2 2 0 0 1 2 1.7c.1.9.3 1.7.6 2.5a2 2 0 0 1-.5 2.1l-1.1 1.1a15.4 15.4 0 0 0 5.9 5.9l1.1-1.1a2 2 0 0 1 2.1-.5c.8.3 1.6.5 2.5.6a2 2 0 0 1 1.7 2Z" fill="currentColor" fill-opacity=".14"/></svg>
+    <span>1599-4984</span>
+  </a>
+</header>
+
+<main class="stage">
+  <section class="hero" aria-label="레키 인사">
+    <div class="rekki-stage">
+      <span class="halo" aria-hidden="true"></span>
+      <span class="ring r1" aria-hidden="true"></span>
+      <span class="ring r2" aria-hidden="true"></span>
+      <span class="shadow" aria-hidden="true"></span>
+      <img class="rekki" src="assets/rekki-3d-base.png?v=797" alt="렉카연대 캐릭터 레키" width="512" height="380" draggable="false">
+      <span class="spark sp1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.6c.7 5.7 4.7 9.7 10.4 10.4-5.7.7-9.7 4.7-10.4 10.4C11.3 16.7 7.3 12.7 1.6 12 7.3 11.3 11.3 7.3 12 1.6Z"/></svg></span>
+      <span class="spark sp2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.6c.7 5.7 4.7 9.7 10.4 10.4-5.7.7-9.7 4.7-10.4 10.4C11.3 16.7 7.3 12.7 1.6 12 7.3 11.3 11.3 7.3 12 1.6Z"/></svg></span>
+      <span class="spark sp3" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.6c.7 5.7 4.7 9.7 10.4 10.4-5.7.7-9.7 4.7-10.4 10.4C11.3 16.7 7.3 12.7 1.6 12 7.3 11.3 11.3 7.3 12 1.6Z"/></svg></span>
+      <span class="spark sp4" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.6c.7 5.7 4.7 9.7 10.4 10.4-5.7.7-9.7 4.7-10.4 10.4C11.3 16.7 7.3 12.7 1.6 12 7.3 11.3 11.3 7.3 12 1.6Z"/></svg></span>
+      <span class="spark sp5" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.6c.7 5.7 4.7 9.7 10.4 10.4-5.7.7-9.7 4.7-10.4 10.4C11.3 16.7 7.3 12.7 1.6 12 7.3 11.3 11.3 7.3 12 1.6Z"/></svg></span>
+    </div>
+    <p class="hello"><b>안녕하세요, 레키예요.</b><br class="hello-br"> 말로 물어보거나 사진을 찍어 주세요.</p>
+  </section>
+
+  <section class="actions" aria-label="바로 시작">
+    <button type="button" class="main-btn voice" data-open="voice" aria-label="말로 바로 물어보기 — 레키 음성 대화방 열기">
+      <span class="orb onair" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2.7a3 3 0 0 0-3 3v6.9a3 3 0 0 0 6 0V5.7a3 3 0 0 0-3-3Z" fill="currentColor" fill-opacity=".22"/><path d="M18.6 10.7V12a6.6 6.6 0 0 1-13.2 0v-1.3"/><path d="M12 18.6v2.7M9.4 21.3h5.2"/></svg>
+        <b>ON AIR</b>
+      </span>
+      <span class="btn-tx">
+        <strong>말로 바로 물어보기</strong>
+        <em>누르고 말하면 레키가 바로 답해요</em>
+      </span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.4 5.4 16 12l-6.6 6.6"/></svg>
+    </button>
+
+    <button type="button" class="main-btn camera" data-open="camera" aria-label="찍어서 바로 분석하기 — 만능 카메라 열기">
+      <span class="orb cam" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3.6 8.4h2.7l1.3-2.1h6.8l1.3 2.1h2.7c.8 0 1.4.6 1.4 1.4v7.2c0 .8-.6 1.4-1.4 1.4H3.6c-.8 0-1.4-.6-1.4-1.4V9.8c0-.8.6-1.4 1.4-1.4z" fill="currentColor" fill-opacity=".18"/><circle cx="12" cy="13.1" r="3.2"/></svg>
+      </span>
+      <span class="btn-tx">
+        <strong>찍어서 바로 분석하기</strong>
+        <em>차량·서류를 찍으면 AI가 판독해요</em>
+      </span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.4 5.4 16 12l-6.6 6.6"/></svg>
+    </button>
+
+    <div class="chips" role="group" aria-label="한 번에 물어보기 예시">
+      <button type="button" class="chip" data-open="fee">“견인 요금 얼마야?”</button>
+      <button type="button" class="chip" data-open="cctv">“가까운 도로 CCTV”</button>
+      <button type="button" class="chip" data-open="consent">“구난동의서 열기”</button>
+    </div>
+  </section>
+</main>
+
+<nav class="dock-wrap" aria-label="바로 가기">
+  <div class="dock">
+    <button type="button" class="dock-item" data-open="cctv" aria-label="내 위치와 가까운 도로 CCTV 열기">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.2s6.7-6.6 6.7-10.9a6.7 6.7 0 1 0-13.4 0c0 4.3 6.7 10.9 6.7 10.9Z" fill="currentColor" fill-opacity=".18"/><circle cx="12" cy="10.2" r="2.5"/></svg>
+      <span>내 위치 · CCTV</span>
+    </button>
+    <button type="button" class="dock-item" data-open="tv" aria-label="레키 TV 100칸 화면 열기">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.8" y="7.4" width="18.4" height="12.4" rx="2.6" fill="currentColor" fill-opacity=".14"/><path d="M8 3.6 12 7.4 16 3.6"/></svg>
+      <span>레키 TV · 100칸</span>
+    </button>
+    <a class="dock-item go" href="./" aria-label="전체 기능 65 — 본 앱 전체 대문 열기">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.6" y="3.6" width="7.2" height="7.2" rx="2" fill="currentColor" fill-opacity=".18"/><rect x="13.2" y="3.6" width="7.2" height="7.2" rx="2"/><rect x="3.6" y="13.2" width="7.2" height="7.2" rx="2"/><rect x="13.2" y="13.2" width="7.2" height="7.2" rx="2" fill="currentColor" fill-opacity=".18"/></svg>
+      <span>전체 기능 65</span>
+    </a>
+  </div>
+</nav>
+
+<div class="bridge" id="rk-bridge" hidden>
+  <iframe id="rk-frame" title="렉카연대 24시 본 앱" allow="camera; microphone; geolocation; autoplay; fullscreen; clipboard-write; picture-in-picture"></iframe>
+  <div class="bridge-load" id="rk-bridge-load" role="status" aria-live="polite">
+    <img class="bl-rekki" src="assets/rekki-3d-base.png?v=797" alt="" width="92" height="68">
+    <p class="bl-tx" id="rk-bridge-tx">레키를 깨우고 있어요…</p>
+    <span class="bl-bar"><i></i></span>
+  </div>
+</div>
+
+<noscript>
+  <p style="margin:12px 16px;font-size:14px;font-weight:700;color:#0b2d4d">앱을 열려면 자바스크립트를 켜 주세요. 전화는 1599-4984로 바로 걸 수 있습니다.</p>
+</noscript>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   simple.html 동작 — 버튼을 누르면 같은 화면 안의 프레임으로 본 앱(v797)을 띄우고
+   본 앱의 실제 열기 함수를 호출한다.
+     말로 바로 물어보기  → rkVsOpen()
+     찍어서 바로 분석하기 → rkCamOpen('photo')
+     견인 요금 얼마야?   → openCalculator(0)
+     가까운 도로 CCTV    → rkCctvOpen({})
+     구난동의서 열기     → openConsent()
+     내 위치 · CCTV      → rkCctvOpen({})
+     레키 TV · 100칸     → rklaLive.solo('tv')
+     전체 기능 65        → ./ (본 앱 전체 대문)
+   본 앱(index.html)은 수정하지 않는다 — 이 파일 하나만 독립으로 동작한다.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  var bridge = document.getElementById('rk-bridge');
+  var frame = document.getElementById('rk-frame');
+  var loadEl = document.getElementById('rk-bridge-load');
+  var loadTx = document.getElementById('rk-bridge-tx');
+
+  var busy = false, timer = 0, token = 0;
+
+  var ACTS = {
+    voice: {
+      wait: function (w) { return typeof w.rkVsOpen === 'function'; },
+      run: [
+        function (w) { if (typeof w.rkVsOpen === 'function') { w.rkVsOpen(); return true; } return false; },
+        function (w) { if (typeof w.openVoice === 'function') { w.openVoice(); return true; } return false; }
+      ]
+    },
+    camera: {
+      wait: function (w) { return typeof w.rkCamOpen === 'function'; },
+      run: [
+        function (w) { if (typeof w.rkCamOpen === 'function') { w.rkCamOpen('photo'); return true; } return false; },
+        function (w) { try { if (typeof w.rkDirectOpen === 'function' && w.rkDirectOpen('cam')) return true; } catch (e) {} return false; }
+      ]
+    },
+    cctv: {
+      wait: function (w) { return typeof w.rkCctvOpen === 'function'; },
+      run: [
+        function (w) { if (typeof w.rkCctvOpen === 'function') { w.rkCctvOpen({}); return true; } return false; },
+        function (w) { try { if (typeof w.rkDirectOpen === 'function' && w.rkDirectOpen('cctv')) return true; } catch (e) {} return false; }
+      ]
+    },
+    fee: {
+      wait: function (w) { return typeof w.openCalculator === 'function' || typeof w.openCalc === 'function'; },
+      run: [
+        function (w) { if (typeof w.openCalculator === 'function') { w.openCalculator(0); return true; } return false; },
+        function (w) { if (typeof w.openCalc === 'function') { w.openCalc(); return true; } return false; }
+      ]
+    },
+    consent: {
+      wait: function (w) { return typeof w.openConsent === 'function'; },
+      run: [
+        function (w) { if (typeof w.openConsent === 'function') { w.openConsent(); return true; } return false; },
+        function (w) { try { if (typeof w.rkMenuRunKey === 'function' && w.rkMenuRunKey('consent')) return true; } catch (e) {} return false; }
+      ]
+    },
+    tv: {
+      wait: function (w) { return typeof w.rklaRunApp === 'function'; },
+      run: [
+        function (w) {
+          try {
+            if (w.rklaLive && typeof w.rklaLive.state === 'function' && w.rklaLive.state().mounted
+                && typeof w.rklaLive.solo === 'function' && w.rklaLive.solo('tv')) return true;
+          } catch (e) {}
+          return false;
+        },
+        function (w) { try { if (typeof w.rklaLaunchFull === 'function' && w.rklaLaunchFull('tv')) return true; } catch (e) {} return false; },
+        function (w) { try { if (typeof w.rklaSetStyle === 'function' && w.rklaSetStyle('fan')) return true; } catch (e) {} return false; },
+        function (w) { try { if (w.rklaLive && typeof w.rklaLive.pick === 'function' && w.rklaLive.pick('tv')) return true; } catch (e) {} return false; }
+      ]
+    }
+  };
+
+  var LABEL = {
+    voice: '레키 대화방', camera: '만능 카메라', cctv: '도로 CCTV',
+    fee: '표준요금 계산', consent: '구난 동의서', tv: '레키 TV'
+  };
+
+  function closeBridge() {
+    token++;
+    if (timer) { clearInterval(timer); timer = 0; }
+    busy = false;
+    bridge.hidden = true;
+    try { frame.src = 'about:blank'; } catch (e) {}
+    loadEl.classList.remove('off');
+  }
+
+  function openBridge(action) {
+    var act = ACTS[action];
+    if (!act || busy || !bridge.hidden) return;
+    busy = true;
+    var my = ++token;
+    var t0 = Date.now();
+    var settle = 0;
+    var tried = 0;
+
+    loadTx.textContent = (LABEL[action] || '레키') + ' 여는 중이에요…';
+    bridge.hidden = false;
+    loadEl.classList.remove('off');
+    try { history.pushState({ rkSimple: action }, ''); } catch (e) {}
+    try { frame.src = './'; } catch (e) { location.href = './'; return; }
+
+    if (timer) clearInterval(timer);
+    timer = setInterval(function () {
+      if (my !== token) { clearInterval(timer); timer = 0; return; }
+      var w = null;
+      try { w = frame.contentWindow; if (!w) return; } catch (e) { return; }
+
+      var ready = false;
+      try {
+        /* 본 앱의 핵심 모듈(음성 대화 rkVsOpen)이 붙기 전에는 일부 함수만 보여도 열지 않는다 */
+        ready = String(w.document.readyState || '') !== 'loading'
+          && typeof w.rkVsOpen === 'function' && typeof w.rklaRunApp === 'function'
+          && !!act.wait(w);
+      } catch (e1) { return; }
+
+      if (!ready) {
+        settle = 0;
+        if (Date.now() - t0 > 30000) {
+          clearInterval(timer); timer = 0; busy = false;
+          loadTx.textContent = '본 앱이 조금 늦어요 — 잠시만 기다려 주세요';
+        }
+        return;
+      }
+
+      /* 준비된 뒤 한 박자(280ms) 더 기다려 부팅을 마친 뒤 연다 */
+      if (!settle) { settle = Date.now(); return; }
+      if (Date.now() - settle < 280) return;
+
+      var ok = false;
+      for (var i = 0; i < act.run.length && !ok; i++) {
+        try { ok = !!act.run[i](w); } catch (e2) {}
+      }
+      tried++;
+      if (ok || tried >= 3) {
+        clearInterval(timer); timer = 0;
+        busy = false;
+        if (!ok) loadTx.textContent = '화면을 여는 중이에요 — 잠시만요…';
+        setTimeout(function () { if (my === token) loadEl.classList.add('off'); }, ok ? 320 : 900);
+      } else {
+        settle = 0;   /* 아직 안 열렸으면 잠시 뒤 한 번 더 시도 */
+      }
+    }, 140);
+  }
+
+  document.addEventListener('click', function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest('[data-open]') : null;
+    if (!el) return;
+    ev.preventDefault();
+    openBridge(el.getAttribute('data-open'));
+  });
+
+  window.addEventListener('popstate', function () {
+    if (!bridge.hidden) closeBridge();
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && !bridge.hidden) closeBridge();
+  });
+})();
+</script>
+</body>
+</html>
