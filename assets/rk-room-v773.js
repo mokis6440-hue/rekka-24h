@@ -338,8 +338,46 @@
         R.pool = out;
         R.sig = '';
         paintRoom(true);
+        /* v796 — 한 번에 20곳까지만 오므로, 50·100칸은 주변 여러 점을 돌며 더 모은다 */
+        if (n >= 30 && R.pool.length < n) ringMore(n, Number(la), Number(ln));
       })
       .catch(function () { R.fetching = 0; });
+  }
+  /* 주변 8방(위·아래·대각)으로 반경을 나눠 CCTV 목록을 이어 붙인다 — 화면에는 조용히 */
+  var RING = [[0.22, 0], [-0.22, 0], [0, 0.26], [0, -0.26], [0.2, 0.22], [0.2, -0.22], [-0.2, 0.22], [-0.2, -0.22],
+    [0.4, 0], [-0.4, 0], [0, 0.46], [0, -0.46]];
+  function ringMore(n, la, ln) {
+    if (R.ringing) return;
+    R.ringing = 1;
+    var k = 0;
+    var step = function () {
+      if (!R.on && R.pool && R.pool.length >= n) { R.ringing = 0; return; }
+      if (k >= RING.length || (R.pool && R.pool.length >= n)) { R.ringing = 0; return; }
+      var d = RING[k++];
+      var url = API + '/api/cctv?lat=' + encodeURIComponent((la + d[0]).toFixed(5)) +
+        '&lng=' + encodeURIComponent((ln + d[1]).toFixed(5)) + '&radiusKm=25';
+      fetch(url, { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (j && j.ok && Array.isArray(j.items)) {
+            var have = {}, out = [], i, base = R.pool || [];
+            for (i = 0; i < base.length; i++) { if (base[i]) { have[base[i].name] = 1; out.push(base[i]); } }
+            for (i = 0; i < j.items.length; i++) {
+              var it = j.items[i];
+              if (!it || !it.name || !have[it.name]) {
+                if (it && it.name) have[it.name] = 1;
+                if (it) out.push(it);
+              }
+            }
+            R.pool = out;
+            R.sig = '';
+            if (out.length > base.length) { try { paintRoom(true); } catch (e0) {} }
+          }
+          setTimeout(step, 320);
+        })
+        .catch(function () { setTimeout(step, 500); });
+    };
+    setTimeout(step, 400);
   }
 
   /* ── ⑥ 칸 그리기 ──────────────────────────────────────────────────────── */
@@ -418,7 +456,9 @@
     if (note) note.textContent = noteText();
   }
   function noteText() {
+    var pn = pool().length;
     return (R.cells.length || R.count) + '칸 · 보이는 칸부터 연결'
+      + (pn ? ' · CCTV ' + pn + '곳' : '')
       + (R.alertN ? ' · 사고 ' + R.alertN + '칸 경광등' : '')
       + ' · 동시 ' + MAX_STREAM + '개';
   }
