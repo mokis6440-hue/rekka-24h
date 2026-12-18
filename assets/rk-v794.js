@@ -260,7 +260,7 @@
         ? '<div class="rc-sum" style="margin-bottom:7px;">' + lamp(L.odo, '계기판') + lamp(L.plate, '번호판') + lamp(L.body, '하체·적재물') + '</div>'
         : '')
       + (adm ? (function () {
-        var cos = ['라이드', '금룡종합물류', 'B&G로지스', 'HJ로지스', 'D&B물류', '서림지에프', '아시아나에어포트(주)'];
+        var cos = ['라이드', '금룡종합물류', 'B&G로지스', 'HJ로지스', 'D&B물류', '서림지에프', '한전 KND', '아시아나에어포트(주)'];
         var curCo = '라이드';
         try { curCo = localStorage.getItem('rk_co_sel_v794') || '라이드'; } catch (eCo) {}
         return '<div class="rc-hd" style="margin:0 0 7px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:10.5px;color:#92400e;font-weight:900;">업체별 계약단가 · 서류 장바구니 업체 선택</span>'
