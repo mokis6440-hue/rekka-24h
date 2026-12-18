@@ -383,12 +383,27 @@
   /* ── ⑥ 칸 그리기 ──────────────────────────────────────────────────────── */
   function candidates(n) {
     var items = pool(), main = mainItem(), out = [], i;
+    var uniq = [];
     for (i = 0; i < items.length; i++) {
       var it = items[i];
       if (!it || !it.stream) continue;
       if (main && it.name === main.name) continue;
+      uniq.push(it);
       out.push(it);
-      if (out.length >= n) break;
+      if (out.length >= n) return out;
+    }
+    /* v796 — 이 지역 CCTV 가 칸 수보다 적으면(Worker 가 한 번에 20곳) 남는 칸을 같은 곳으로
+       돌려 깔아 «검은 칸»이 남지 않게 한다. 주변이 더 받아지면 그때 진짜 카메라로 바뀐다. */
+    if (uniq.length && out.length < n) {
+      var k = 0;
+      while (out.length < n) {
+        var base = uniq[k % uniq.length];
+        var cp = {};
+        for (var kk in base) { if (Object.prototype.hasOwnProperty.call(base, kk)) cp[kk] = base[kk]; }
+        cp._rep = 1;
+        out.push(cp);
+        k++;
+      }
     }
     return out;
   }

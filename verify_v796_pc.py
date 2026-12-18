@@ -119,6 +119,9 @@ with sync_playwright() as pw:
 
     # ── 사고 칸 경광등 ──────────────────────────────────────────────────────
     pg.evaluate("() => { const C = window.rkCctv; const nm = (C.items[0]||{}).name || ''; window.__testName = nm; return nm; }")
+    filled = pg.evaluate("() => { const st = rkRoomState(); return { filled: st.cells.filter(Boolean).length, pool: st.pool, note: (document.getElementById('cctv-room-note')||{}).textContent }; }")
+    print("filled:", json.dumps(filled, ensure_ascii=False), flush=True)
+    check("100칸 — 칸이 비어 보이지 않는다(돌려 깔기)", filled["filled"] >= 95, filled)
     alert = pg.evaluate("""() => {
         const C = window.rkCctv, it = (C.items||[])[0]; if (!it) return null;
         const road = String(it.name||'').match(/^\\s*\\[([^\\]]*)\\]/);
