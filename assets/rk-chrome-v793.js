@@ -152,9 +152,13 @@
   }
 
   /* ── ② 본문 좌우 스와이프로 방 이동 ──────────────────────────────────── */
-  var SWIPE_BLOCK = '#rk-mmap, .rkt-mmap, .gt-stage, #gt-scr, .rkt-screen, #rkux-grid, #rkux-multi, .rkux-cell, .mx-cell, '
-    + '#rkd-lane, .rkla-strip-row, .gt-chstrip, .rk-tv611, #rk-tv611, video, audio, iframe, [data-uxk], '
-    + '.rkla-home, #rkla-home-grid, #rkla-folder, #rkla-drawer, #rkla-panel, #rkla-stylesheet';
+  /* v800u — 칸(8분할·4분할)·영상 위에서도 좌우로 쓸면 방이 넘어가게 막힘 구역을 줄인다.
+     (지도 끌기·iframe·입력칸·가로 스크롤·줄바 위에서만 양보) */
+  var SWIPE_BLOCK = '#rk-mmap, .rkt-mmap, .rmm-map, .rkn-map, .vt-map, .cctv-map, .leaflet-container, '
+    + '.gt-scr, #gt-scr, .rkt-screen, #rkux-multi, .mx-cell, '
+    + '#rkd-lane, .rkla-strip-row, .gt-chstrip, iframe, input, textarea, select, video[controls], '
+    + '.rkla-folder, #rkla-folder, #rkla-drawer, #rkla-panel, #rkla-stylesheet, '
+    + '.rkla-live-chips, .rkdb-barwrap, .rkdb-tabs, .cctv-panes, #cctv-map, #rk-cctv, .rk-cctv-stage';
   function inBlockedZone(el) {
     try { return !!(el && el.closest && el.closest(SWIPE_BLOCK)); } catch (e) { return false; }
   }
@@ -177,7 +181,64 @@
         !!(el && el.closest && el.closest('[contenteditable="true"]'));
     } catch (e) { return false; }
   }
-  var T = { x: 0, y: 0, t: 0, ok: 0, root: null };
+  var T = { x: 0, y: 0, t: 0, ok: 0, root: null, axis: '', tx: 0, ty: 0, swallow: 0 };
+  function toast(t) { try { if (typeof global.setToast === 'function') global.setToast(t); } catch (e) {} }
+  /* 스와이프·당김 뒤에 따라오는 click 한 번은 삼킨다(칸 확대·단추가 엉뚱하게 눌리지 않게) */
+  try {
+    global.addEventListener('click', function (ev) {
+      if (Date.now() < T.swallow) {
+        T.swallow = 0;
+        try { ev.preventDefault(); } catch (e0) {}
+        try { ev.stopPropagation(); } catch (e1) {}
+        try { ev.stopImmediatePropagation(); } catch (e2) {}
+      }
+    }, true);
+  } catch (eSw) {}
+
+  /* 세로로 당기기 — 4분할 → 3분할 → 1분할 / 1분할 → 축소 / 2분할 비율(1:1→1:3→전체) */
+  function pullAction(dy, tx, ty) {
+    var grid = $('rkux-grid'), panes = $('rkla-live-panes');
+    function shown(el) { if (!el) return false; try { var r = el.getBoundingClientRect(); return r.width > 8 && r.height > 8 && !el.hidden; } catch (e) { return false; } }
+    var N797 = global.rkV797 || null;
+    if (shown(grid) && N797) {
+      if (grid.classList.contains('rk797-one')) { if (dy > 36) { N797.shrink(); toast('분할로 돌아왔어요'); } return true; }
+      if (dy < -36) {
+        var c = null;
+        try { c = document.elementFromPoint(tx, ty); } catch (e) {}
+        c = c && c.closest ? c.closest('.rkux-cell') : null;
+        if (!c) c = grid.querySelector('.rkux-cell');
+        if (c && N797.expand) { N797.expand(c); toast('1분할 크게 보기'); }
+        return true;
+      }
+      return false;
+    }
+    if (panes && panes.classList.contains('rkh3-quad')) {
+      if (panes.classList.contains('rk797-one')) { if (dy > 36 && N797) { N797.shrinkQuad(); toast('4분할로 돌아왔어요'); } return true; }
+      if (dy < -36) {
+        if (!panes.classList.contains('rk800u-tri')) { panes.classList.add('rk800u-tri'); toast('3분할 — 한 번 더 당기면 1분할'); }
+        else {
+          panes.classList.remove('rk800u-tri');
+          var qc = null;
+          try { qc = document.elementFromPoint(tx, ty); } catch (e2) {}
+          qc = qc && qc.closest ? qc.closest('.rkh3-cell') : null;
+          if (!qc || qc.id === 'rkh3-c-rk') qc = panes.querySelector('.rkh3-cell:not(#rkh3-c-rk)');
+          if (qc && N797) { N797.expandQuad(qc); toast('1분할 크게 보기'); }
+        }
+        return true;
+      }
+      if (dy > 36 && panes.classList.contains('rk800u-tri')) { panes.classList.remove('rk800u-tri'); toast('4분할로 돌아왔어요'); return true; }
+      return false;
+    }
+    if (shown(panes) && global.rkSplit13 && panes.getAttribute('data-r13')) {
+      var order = ['11', '13', 'full'];
+      var cur = global.rkSplit13.stage();
+      var ix = order.indexOf(cur); if (ix < 0) ix = 0;
+      if (dy < -36) { global.rkSplit13.set(order[Math.min(order.length - 1, ix + 1)]); return true; }
+      if (dy > 36) { global.rkSplit13.set(order[Math.max(0, ix - 1)]); return true; }
+    }
+    return false;
+  }
+
   function bindSwipe() {
     ['rkla', 'rk-gate'].forEach(function (id) {
       var root = $(id);
@@ -186,22 +247,47 @@
       root.addEventListener('touchstart', function (ev) {
         var t = ev.touches && ev.touches[0];
         if (!t) return;
-        if (isField(ev.target) || inBlockedZone(ev.target) || inHorizontalScroller(ev.target, root)) { T.ok = 0; return; }
-        T.x = t.clientX; T.y = t.clientY; T.t = Date.now(); T.ok = 1; T.root = root;
+        T.ok = 0; T.axis = '';
+        if (ev.touches.length !== 1) return;
+        if (isField(ev.target) || inBlockedZone(ev.target) || inHorizontalScroller(ev.target, root)) return;
+        T.x = t.clientX; T.y = t.clientY; T.tx = t.clientX; T.ty = t.clientY; T.t = Date.now(); T.ok = 1; T.root = root;
       }, { passive: true });
+      root.addEventListener('touchmove', function (ev) {
+        if (!T.ok) return;
+        var t = ev.touches && ev.touches[0];
+        if (!t) return;
+        var dx = t.clientX - T.x, dy = t.clientY - T.y;
+        if (!T.axis) {
+          if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+          if (Math.abs(dx) > Math.abs(dy) * 1.25) T.axis = 'x';
+          else if (Math.abs(dy) > Math.abs(dx) * 1.25) T.axis = 'y';
+          else return;
+        }
+        try { ev.preventDefault(); } catch (e0) {}
+      }, { passive: false });
       root.addEventListener('touchend', function (ev) {
         if (!T.ok) return;
         T.ok = 0;
+        var axis = T.axis; T.axis = '';
         var t = (ev.changedTouches && ev.changedTouches[0]) || null;
         if (!t) return;
         var dx = t.clientX - T.x, dy = t.clientY - T.y, dt = Date.now() - T.t;
-        if (dt > 900) return;
-        if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.7) return;
-        var ix = 0;
-        for (var i = 0; i < ROOMS.length; i++) if (ROOMS[i].k === roomNow()) ix = i;
-        var to = dx < 0 ? (ix + 1) % ROOMS.length : (ix + ROOMS.length - 1) % ROOMS.length;
-        go(ROOMS[to].k);
+        if (dt > 1100) return;
+        if (axis === 'x' || (Math.abs(dx) >= 48 && Math.abs(dx) >= Math.abs(dy) * 1.4)) {
+          if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+          T.swallow = Date.now() + 380;
+          var ix = 0;
+          for (var i = 0; i < ROOMS.length; i++) if (ROOMS[i].k === roomNow()) ix = i;
+          var to = dx < 0 ? (ix + 1) % ROOMS.length : (ix + ROOMS.length - 1) % ROOMS.length;
+          go(ROOMS[to].k);
+          return;
+        }
+        if (axis === 'y' && Math.abs(dy) >= 40) {
+          T.swallow = Date.now() + 380;
+          pullAction(dy, T.tx, T.ty);
+        }
       }, { passive: true });
+      root.addEventListener('touchcancel', function () { T.ok = 0; T.axis = ''; }, { passive: true });
     });
   }
 

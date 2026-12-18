@@ -156,7 +156,8 @@
     }
   }
 
-  /* 칸 톡 — 소리 포커스. 이미 그 칸이면 원래 동작(크게 열기)에 맡긴다 */
+  /* 칸 톡 — v800u: 8분할 아무 칸이나 «한 번 톡»으로 곧바로 1분할 크게 보기 + 그 칸만 소리 켜기
+     (예전에는 첫 톡=소리, 둘째 톡=확대라 두 번 눌러야 했다 → 사장님 지시로 1톡 확대) */
   function onCellTap(ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
@@ -166,14 +167,14 @@
     if (grid797 && grid797.classList.contains('rk797-one')) return;
     var cell = t.closest('#rkux-grid .rkux-cell');
     if (!cell) return;
-    if (t.closest('.rk792-srch')) return;
+    if (t.closest('.rk792-srch, input, textarea, a, .rk792-fi, button')) return;
     var k = cell.getAttribute('data-uxk');
     if (!k) return;
-    if (AU.k === k && AU.on && !appMuted()) return;
     try { ev.preventDefault(); } catch (e0) {}
     try { ev.stopPropagation(); } catch (e1) {}
     try { ev.stopImmediatePropagation(); } catch (e2) {}
-    setFocus(k, true);
+    if (AU.k !== k || appMuted()) setFocus(k, true);
+    try { if (global.rkV797 && global.rkV797.expand) global.rkV797.expand(cell); } catch (e3) {}
   }
   try { global.addEventListener('click', onCellTap, true); } catch (eW) {}
   try { document.addEventListener('click', onCellTap, true); } catch (eD) {}
