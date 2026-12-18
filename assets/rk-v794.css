@@ -336,7 +336,8 @@ body.sign-open #sign-sheet {
   position: absolute; inset: 0; z-index: 12; overflow: hidden;
   display: flex; flex-direction: column; gap: 6px;
   padding: 10px 12px 10px;
-  background: linear-gradient(150deg, rgba(8, 34, 58, .92), rgba(4, 20, 38, .94));
+  background: linear-gradient(150deg, #0a2a47 0%, #061726 100%) !important;
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, .22);
   color: #e8f7ff; font-family: inherit;
 }
 #rk-route794[hidden] { display: none !important; }
