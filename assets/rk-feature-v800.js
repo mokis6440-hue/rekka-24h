@@ -306,6 +306,83 @@
   }
   global.rk800PartsLearn = partsLearn;
 
+  /* ── 서류함 열기 (open_doc) — assets/doc-index-v800.json 인덱스로 찾기 ─────── */
+  var DOC_INDEX = null;
+  var DOC_OVERLAY_ID = 'rk800-doc';
+  function docClose() { var o = el(DOC_OVERLAY_ID); if (o) { try { o.parentNode.removeChild(o); } catch (e) {} } try { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; } catch (e2) {} }
+  function docIndexLoad() {
+    if (DOC_INDEX) return Promise.resolve(DOC_INDEX);
+    return fetch('assets/doc-index-v800.json?v=800a', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { DOC_INDEX = j || { aliases: {}, docs: [] }; return DOC_INDEX; })
+      .catch(function () { DOC_INDEX = { aliases: {}, docs: [] }; return DOC_INDEX; });
+  }
+  function docFlat(x) { return String(x || '').toLowerCase().replace(/\s+/g, '').replace(/[·.,\/\-]/g, ''); }
+  function docFind(idx, spoken) {
+    var sp = docFlat(spoken);
+    var aliases = idx.aliases || {}, docs = idx.docs || [];
+    var canonical = '';
+    Object.keys(aliases).forEach(function (k) {
+      if (canonical) return;
+      if (docFlat(k) === sp || docFlat(k).indexOf(sp) >= 0 || sp.indexOf(docFlat(k)) >= 0) canonical = k;
+      (aliases[k] || []).forEach(function (a) { if (!canonical && docFlat(a) === sp) canonical = k; });
+    });
+    var keys = canonical ? [docFlat(canonical)] : [sp];
+    if (canonical) (aliases[canonical] || []).forEach(function (a) { keys.push(docFlat(a)); });
+    for (var i = 0; i < docs.length; i++) {
+      var d = docs[i] || {};
+      var names = [d.name, d.title].concat(d.aliases || []).filter(Boolean).map(docFlat);
+      for (var j = 0; j < names.length; j++) {
+        if (names[j] && (keys.indexOf(names[j]) >= 0 || names[j].indexOf(sp) >= 0 || sp.indexOf(names[j]) >= 0)) return { doc: d, canonical: canonical || d.name || spoken };
+      }
+    }
+    return { doc: null, canonical: canonical || spoken };
+  }
+  function docViewerOpen(d) {
+    docClose();
+    var o = document.createElement('div');
+    o.id = DOC_OVERLAY_ID; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', String(d.name || '서류'));
+    o.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;z-index:2147483000;background:#0f172a;color:#e2e8f0;overflow:auto;display:flex;flex-direction:column;';
+    var type = String(d.type || '').toLowerCase();
+    var bodyHtml = '';
+    if (type === 'pdf') bodyHtml = '<iframe src="' + String(d.path).replace(/"/g, '') + '#view=FitH" style="flex:1 1 auto;width:100%;border:0;background:#fff;min-height:70vh;"></iframe>';
+    else bodyHtml = '<div id="rk800-doc-scroll" style="flex:1 1 auto;overflow:auto;padding:10px;text-align:center;"><img id="rk800-doc-img" src="' + String(d.path).replace(/"/g, '') + '" alt="' + String(d.name || '').replace(/"/g, '') + '" style="max-width:100%;height:auto;background:#fff;border-radius:8px;transition:width .15s;"></div>';
+    o.innerHTML = '<div style="display:flex;align-items:center;gap:8px;padding:12px 14px;background:#0b1220;position:sticky;top:0;z-index:5;">'
+      + '<b style="font-size:16px;">' + String(d.name || '서류').replace(/</g, '&lt;') + '</b><span style="flex:1 1 auto;"></span>'
+      + (type === 'pdf' ? '' : '<button type="button" id="rk800-doc-zoom" style="height:34px;padding:0 12px;border-radius:9px;border:1px solid #475569;background:#1e293b;color:#fff;font-weight:800;cursor:pointer;">확대</button>')
+      + '<button type="button" id="rk800-doc-x" aria-label="서류 닫기" style="width:36px;height:36px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:18px;font-weight:900;cursor:pointer;">✕</button></div>'
+      + bodyHtml + '<p style="margin:0;padding:8px 12px 14px;font-size:11.5px;color:#94a3b8;">소리 없음 · 닫기는 ✕ · ESC · "닫아" · 음성 대화는 계속됩니다.</p>';
+    document.body.appendChild(o);
+    try { document.documentElement.style.overflow = 'hidden'; } catch (e1) {}
+    var x = el('rk800-doc-x'); if (x) x.onclick = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); docClose(); };
+    var zb = el('rk800-doc-zoom'), im = el('rk800-doc-img'), zoomed = false;
+    if (zb && im) zb.onclick = function () { zoomed = !zoomed; im.style.width = zoomed ? '210%' : '100%'; im.style.maxWidth = zoomed ? 'none' : '100%'; zb.textContent = zoomed ? '원래 크기' : '확대'; };
+    return true;
+  }
+  function docOpen(text) {
+    var raw = String(text || '').replace(/\s+/g, ' ').trim();
+    var nm = raw.replace(/^(레키야|레키)\s*/, '').replace(/\s*(열어줘|열어|보여줘|보여|띄워줘|띄워|열람|화면에|전체화면|전체 화면|좀|줘)+$/g, '').trim();
+    return docIndexLoad().then(function (idx) {
+      var f = docFind(idx, nm);
+      if (f.doc && f.doc.path) {
+        enterChatSafe(); docViewerOpen(f.doc);
+        addBubSafe('ai', f.doc.name + ' 화면에 열었습니다. 음성 대화는 그대로 이어할 수 있어요.');
+        return { ok: true, opened: f.doc.name, path: f.doc.path };
+      }
+      enterChatSafe();
+      addBubSafe('ai', '아직 서류함에 ' + (f.canonical || nm) + '이(가) 없습니다 — 만들어서 띄워드릴까요?');
+      try { if (window._rk800SpeakText) window._rk800SpeakText('아직 서류함에 ' + (f.canonical || nm) + '이 없습니다. 만들어서 띄워드릴까요?'); } catch (e0) {}
+      return { ok: false, missing: f.canonical || nm };
+    });
+  }
+  function docMatchText(t) {
+    var flat = String(t || '').replace(/\s+/g, '');
+    if (!/(열어|보여|띄워|전체화면|화면에|열람)/.test(flat)) return false;
+    if (/요금표/.test(flat)) return false;   /* 표준 요금표는 전체화면 요금표 오버레이가 담당 */
+    return /(분할\s*동의서|분할\s*작업\s*동의서|견적서|청구서|청구표|사업자\s*등록증|약정서|제휴\s*약정|정산\s*약정)/.test(t);
+  }
+  global.rk800DocOpen = docOpen;
+  global.rk800DocClose = docClose;
+  global.rk800DocIsOpen = function () { return !!el(DOC_OVERLAY_ID); };
+
   /* ── respond 래퍼: 표준 요금표·경로 지도 명령을 먼저 받는다 ──────────────── */
   (function hookRespond() {
     try {
@@ -316,10 +393,14 @@
           var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
           var flat = t.replace(/\s+/g, '');
           /* 열린 오버레이 닫기 */
-          if ((el(FEETBL_ID) || el(ROUTE_ID)) && /^(닫아|닫아줘|닫어|창닫아|창닫아줘|뒤로|뒤로가기|나가|나가기|그만|그만봐|치워)$/.test(flat)) {
-            var was = el(FEETBL_ID) ? 'fee' : 'route';
-            feeTableClose(); routeClose();
+          if ((el(FEETBL_ID) || el(ROUTE_ID) || el(DOC_OVERLAY_ID)) && /^(닫아|닫아줘|닫어|창닫아|창닫아줘|뒤로|뒤로가기|나가|나가기|그만|그만봐|치워)$/.test(flat)) {
+            feeTableClose(); routeClose(); docClose();
             addBubSafe('ai', '닫았습니다. 필요한 것이 있으면 말씀해 주세요.');
+            return;
+          }
+          /* 서류 열기(open_doc) — '분할 동의서 열어줘' 등 */
+          if (docMatchText(t) && !/(견적|청구|요금)\s*(계산|산정|내줘|해줘|만들)/.test(t)) {
+            docOpen(t);
             return;
           }
           /* 표준 요금표 → 전체 화면 */
@@ -368,7 +449,7 @@
       ['rkTopClose', 'rkCloseTopOverlay', 'rkHomeReset'].forEach(function (n) {
         var f = window[n];
         if (typeof f === 'function' && !f.__rk800ft) {
-          var w = function () { try { feeTableClose(); routeClose(); } catch (e) {} return f.apply(this, arguments); };
+          var w = function () { try { feeTableClose(); routeClose(); docClose(); } catch (e) {} return f.apply(this, arguments); };
           w.__rk800ft = 1; window[n] = w;
         }
       });

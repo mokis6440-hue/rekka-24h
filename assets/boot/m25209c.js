@@ -5667,13 +5667,14 @@ var RK800_WARM_TEXT = {
   screen: '네, 바로 바꿔드릴게요.',
   route_map: '네, 경로 지도에 띄워드릴게요.',
   fee_table: '네, 표준 요금표 전체 화면으로 띄워드릴게요.',
+  open_doc: '네, 서류함에서 찾아 화면에 띄워드릴게요.',
   general: '네, 바로 확인해 드릴게요.',
   _clarify_ny: '혹시 네이버요, 유튜브요?',
   _clarify_retry: '잘 못 들었어요, 한 번만 다시 말해 주세요.',
   _clarify_again: '잘 못 들었어요. 다시 한 번 말씀해 주세요.'
 };
 var RK800_ACK = RK800_WARM_TEXT;
-var RK800_CONTROL = { app_open: 1, camera: 1, camera_analyze: 1, quote: 1, weather: 1, maps: 1, cctv: 1, dispatch: 1, call: 1, sms: 1, track: 1, screen: 1, route_map: 1 };
+var RK800_CONTROL = { app_open: 1, camera: 1, camera_analyze: 1, quote: 1, weather: 1, maps: 1, cctv: 1, dispatch: 1, call: 1, sms: 1, track: 1, screen: 1, route_map: 1, open_doc: 1 };
 var RK800_CFG = { controlThr: 0.78, clarifyThr: 0.65, intentTimeout: 1200, partialTimeout: 1700, partialDelay: 140 };
 
 var rk800Seq = 0;
@@ -5842,6 +5843,10 @@ function rk800FastIntent(raw) {
   if (/^(창닫아|닫아|닫아줘|첫화면|처음화면|처음으로|홈으로|싹지워|다닫아|다지워)$/.test(s)) {
     var sc = /싹지워|다닫아|다지워/.test(s) ? '싹 지워' : (/첫화면|처음|홈/.test(s) ? '첫화면' : '닫아');
     return { ok: true, fast: true, corrected: s0, intent: 'screen', tool: 'screen', command: sc, confidence: 0.95, needs_confirm: false, candidates: [] };
+  }
+  /* 서류함 열기 */
+  if (/(분할동의서|분할작업동의서|견적서|청구서|사업자등록증|약정서)/.test(s) && /(열어|보여|띄워|전체화면|화면에)/.test(s) && s.length <= 28 && !/(만들|작성|뽑|보내|문자)/.test(s)) {
+    return { ok: true, fast: true, corrected: s0, intent: 'open_doc', tool: 'open_doc', command: s0, confidence: 0.96, needs_confirm: false, candidates: [] };
   }
   /* 표준 요금표 전체 화면 */
   if (/(표준요금표|요금표|표준요금|견인요금표|구난요금표)/.test(s) && /(띄워|보여|열어|열|켜|전체|크게|화면|보자|보기|봐|줘)/.test(s) && !/(견적|계산서|청구|이미지|뽑|만들|보내|문자)/.test(s)) {
@@ -6057,6 +6062,7 @@ function rk800QueueSpeak(text) {
 function rk800AckKey(intent, cmd) {
   var c = String(cmd || '');
   if (intent === 'route_map') return 'route_map';
+  if (intent === 'open_doc') return 'open_doc';
   if (intent === 'app_open') {
     if (/요금표/.test(c)) return 'fee_table';
     if (/네이버/.test(c)) return 'app_open_naver';
@@ -6098,6 +6104,11 @@ function rk800Execute(res, turn) {
   if (intent === 'route_map') {
     try { if (typeof rk800RouteOpenFromCmd === 'function') { rk800RouteOpenFromCmd(cmd, { speak: true }); return; } } catch (eRt0) {}
     try { if (typeof respond === 'function') respond(cmd); } catch (eRt1) {}
+    return;
+  }
+  if (intent === 'open_doc') {
+    try { if (typeof rk800DocOpen === 'function') { rk800DocOpen(cmd); return; } } catch (eDc0) {}
+    try { if (typeof respond === 'function') respond(cmd); } catch (eDc1) {}
     return;
   }
   if (intent === 'app_open' || intent === 'screen' || intent === 'camera') {
