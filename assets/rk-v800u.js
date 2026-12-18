@@ -8,6 +8,7 @@
      ⑨ 간편 모드 대문(#rk800-gate) — simple.html 시안. 메뉴를 누르면 그 기능에 필요한
         모듈부터 받아 바로 열고, 무거운 모니터 모듈(data-rklazy)은 누른 뒤에 차례로 받는다.
         음성 모듈(rkb-eager·realtime 등)의 로딩 방식은 건드리지 않는다.
+        v801f: 셋째 카드 «레키 톡방으로 말하기»(talk.html?v=801f) · 셋째 칩 «구난 동의서 서명».
      ✎ 자가점검: 탭 라벨 말줄임 래퍼(.rk800u-lb) 적용.
    ══════════════════════════════════════════════════════════════════════════ */
 (function (global) {
@@ -208,6 +209,7 @@
     phone: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.6 16.8v2.6a2 2 0 0 1-2.2 2 19.4 19.4 0 0 1-8.5-3 19.1 19.1 0 0 1-5.9-5.9 19.4 19.4 0 0 1-3-8.6 2 2 0 0 1 2-2.2h2.6a2 2 0 0 1 2 1.7c.1.9.3 1.7.6 2.5a2 2 0 0 1-.5 2.1l-1.1 1.1a15.4 15.4 0 0 0 5.9 5.9l1.1-1.1a2 2 0 0 1 2.1-.5c.8.3 1.6.5 2.5.6a2 2 0 0 1 1.7 2Z" fill="currentColor" fill-opacity=".14"/></svg>',
     mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.7a3 3 0 0 0-3 3v6.9a3 3 0 0 0 6 0V5.7a3 3 0 0 0-3-3Z" fill="currentColor" fill-opacity=".22"/><path d="M18.6 10.7V12a6.6 6.6 0 0 1-13.2 0v-1.3"/><path d="M12 18.6v2.7M9.4 21.3h5.2"/></svg>',
     cam: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 8.4h2.7l1.3-2.1h6.8l1.3 2.1h2.7c.8 0 1.4.6 1.4 1.4v7.2c0 .8-.6 1.4-1.4 1.4H3.6c-.8 0-1.4-.6-1.4-1.4V9.8c0-.8.6-1.4 1.4-1.4z" fill="currentColor" fill-opacity=".18"/><circle cx="12" cy="13.1" r="3.2"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 5.2h15.2c1 0 1.8.8 1.8 1.8v7.8c0 1-.8 1.8-1.8 1.8h-8.3l-4.3 3.4v-3.4H4.4c-1 0-1.8-.8-1.8-1.8V7c0-1 .8-1.8 1.8-1.8Z" fill="currentColor" fill-opacity=".22"/><path d="M7.4 9.4h9.2M7.4 12.6h6"/></svg>',
     chev: '<svg class="g-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.4 5.4 16 12l-6.6 6.6"/></svg>',
     pin: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.2s6.7-6.6 6.7-10.9a6.7 6.7 0 1 0-13.4 0c0 4.3 6.7 10.9 6.7 10.9Z" fill="currentColor" fill-opacity=".18"/><circle cx="12" cy="10.2" r="2.5"/></svg>',
     tv: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.8" y="7.4" width="18.4" height="12.4" rx="2.6" fill="currentColor" fill-opacity=".14"/><path d="M8 3.6 12 7.4 16 3.6"/></svg>',
@@ -241,10 +243,14 @@
       + '      <span class="g-orb cam" aria-hidden="true">' + SVG.cam + '</span>'
       + '      <span class="g-btn-tx"><strong>찍어서 바로 분석하기</strong><em>차량·서류를 찍으면 AI가 판독해요</em></span>' + SVG.chev
       + '    </button>'
+      + '    <button type="button" class="g-main talk" data-rk800a="talk" aria-label="레키 톡방으로 말하기 — 레키 톡방 화면 열기">'
+      + '      <span class="g-orb talk" aria-hidden="true">' + SVG.chat + '</span>'
+      + '      <span class="g-btn-tx"><strong>레키 톡방으로 말하기</strong><em>위 화면 보며 톡·마이크로 바로 시켜요</em></span>' + SVG.chev
+      + '    </button>'
       + '    <div class="g-chips" role="group" aria-label="한 번에 물어보기 예시">'
       + '      <button type="button" class="g-chip" data-rk800a="fee">“견인 요금 얼마야?”</button>'
       + '      <button type="button" class="g-chip" data-rk800a="cctv">“가까운 도로 CCTV”</button>'
-      + '      <button type="button" class="g-chip" data-rk800a="consent">“분할 동의서 서명”</button>'
+      + '      <button type="button" class="g-chip" data-rk800a="consent">“구난 동의서 서명”</button>'
       + '    </div>'
       + '  </section>'
       + '</main>'
@@ -336,14 +342,20 @@
   }
 
   var ACT_LABEL = {
-    voice: '레키 대화방', camera: '만능 카메라', fee: '표준요금 계산',
-    cctv: '도로 CCTV', consent: '분할 동의서', tv: '레키 TV', all: '전체 기능'
+    voice: '레키 대화방', camera: '만능 카메라', talk: '레키 톡방', fee: '표준요금 계산',
+    cctv: '도로 CCTV', consent: '구난 동의서', tv: '레키 TV', all: '전체 기능'
   };
 
   function gateAction(a) {
     if (!a || G.busy) return;
     G.busy = 1;
     loadLabel((ACT_LABEL[a] || '레키') + ' 여는 중이에요…');
+
+    if (a === 'talk') {
+      /* 레키 톡방 — 위 화면(레키·CCTV) 보며 톡·마이크로 바로 시키는 전용 화면 */
+      setTimeout(function () { try { location.href = './talk.html?v=801f'; } catch (eT) {} }, 50);
+      return;
+    }
 
     if (a === 'consent') {
       /* 구난동의서(분할 동의서) — 원래 있던 구난동의서 화면(openConsent) 그대로 연다 */
