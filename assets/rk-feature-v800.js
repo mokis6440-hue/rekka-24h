@@ -312,7 +312,7 @@
   function docClose() { var o = el(DOC_OVERLAY_ID); if (o) { try { o.parentNode.removeChild(o); } catch (e) {} } try { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; } catch (e2) {} }
   function docIndexLoad() {
     if (DOC_INDEX) return Promise.resolve(DOC_INDEX);
-    return fetch('assets/doc-index-v800.json?v=800a', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { DOC_INDEX = j || { aliases: {}, docs: [] }; return DOC_INDEX; })
+    return fetch('assets/doc-index-v800.json?v=800f', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { DOC_INDEX = j || { aliases: {}, docs: [] }; return DOC_INDEX; })
       .catch(function () { DOC_INDEX = { aliases: {}, docs: [] }; return DOC_INDEX; });
   }
   function docFlat(x) { return String(x || '').toLowerCase().replace(/\s+/g, '').replace(/[·.,\/\-]/g, ''); }
