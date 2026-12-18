@@ -353,6 +353,7 @@
   /* ── 바깥으로 ─────────────────────────────────────────────────────────── */
   try {
     window.rkIncidentCheck = function () { poll(true); return true; };
+    window.rkIncidentHide = function () { hideBanner(); return true; };
     window.rkIncidentOpen = openIncident;
     window.rkIncidentDemo = function (list) {
       var items = list || [{ id: 'demo1', kind: 'accident', title: '추돌 사고 · 2차로 통제', road: '서해안선 목감IC 부근', lat: 37.3967, lng: 126.871, at: Date.now() }];

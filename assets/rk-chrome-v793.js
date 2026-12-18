@@ -152,6 +152,12 @@
   }
 
   /* ── ② 본문 좌우 스와이프로 방 이동 ──────────────────────────────────── */
+  var SWIPE_BLOCK = '#rk-mmap, .rkt-mmap, .gt-stage, #gt-scr, .rkt-screen, #rkux-grid, #rkux-multi, .rkux-cell, .mx-cell,
+    #rkd-lane, .rkla-strip-row, .gt-chstrip, .rk-tv611, #rk-tv611, video, audio, iframe, [data-uxk],
+    .rkla-home, #rkla-home-grid, #rkla-folder, #rkla-drawer, #rkla-panel, #rkla-stylesheet';
+  function inBlockedZone(el) {
+    try { return !!(el && el.closest && el.closest(SWIPE_BLOCK)); } catch (e) { return false; }
+  }
   function inHorizontalScroller(el, root) {
     var n = el;
     while (n && n !== root && n.nodeType === 1) {
@@ -180,7 +186,7 @@
       root.addEventListener('touchstart', function (ev) {
         var t = ev.touches && ev.touches[0];
         if (!t) return;
-        if (isField(ev.target) || inHorizontalScroller(ev.target, root)) { T.ok = 0; return; }
+        if (isField(ev.target) || inBlockedZone(ev.target) || inHorizontalScroller(ev.target, root)) { T.ok = 0; return; }
         T.x = t.clientX; T.y = t.clientY; T.t = Date.now(); T.ok = 1; T.root = root;
       }, { passive: true });
       root.addEventListener('touchend', function (ev) {

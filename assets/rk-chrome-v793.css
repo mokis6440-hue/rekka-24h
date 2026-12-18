@@ -158,3 +158,85 @@ body.rk-cap-on #rk-gate .gt-wrap { padding-bottom: calc(80px + env(safe-area-ins
   #rk-room-strip { max-width: 560px; margin-left: auto; margin-right: auto; }
   #rk-cap { right: 22px; bottom: 22px; }
 }
+
+/* ══ ⑥ [구성] — 지금 화면 안내 + 설정 (v793-b) ═════════════════════════════ */
+#rk-fab793 {
+  position: fixed; right: 0; top: 46%; z-index: 404;
+  display: flex; align-items: center; justify-content: center;
+  width: 30px; height: 76px; padding: 0;
+  border: 1px solid rgba(125, 211, 252, .5); border-right: 0;
+  border-radius: 12px 0 0 12px;
+  background: rgba(8, 22, 40, .72);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  color: #dff2ff; font-family: inherit; font-size: 12px; font-weight: 900; letter-spacing: .6px;
+  writing-mode: vertical-rl; cursor: pointer;
+  box-shadow: -3px 6px 18px rgba(2, 10, 22, .35);
+}
+#rk-fab793[hidden] { display: none !important; }
+#rk-fab793:active { transform: scale(.96); }
+
+#rk-guide793 {
+  position: fixed; inset: 0; z-index: 465; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(4, 14, 26, .62);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  font-family: Pretendard, 'Noto Sans KR', -apple-system, system-ui, sans-serif;
+}
+#rk-guide793[hidden] { display: none !important; }
+#rk-guide793 .rkg-card {
+  width: 100%; max-width: 520px; max-height: 86dvh; overflow-y: auto;
+  padding: 12px 13px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-radius: 20px 20px 0 0;
+  background: rgba(250, 253, 255, .98); color: #0b2540;
+  box-shadow: 0 -10px 34px rgba(2, 10, 22, .4);
+  border: 1px solid rgba(125, 211, 252, .5); border-bottom: 0;
+}
+@media (min-width: 620px) {
+  #rk-guide793 { align-items: center; }
+  #rk-guide793 .rkg-card { border-radius: 20px; border-bottom: 1px solid rgba(125, 211, 252, .5); }
+}
+#rk-guide793 .rkg-hd { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; }
+#rk-guide793 .rkg-hd b { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 900; letter-spacing: -.4px; }
+#rk-guide793 .rkg-hd span { font-size: 10.5px; font-weight: 800; color: #4b7ea3; }
+#rk-guide793 .rkg-x {
+  width: 30px; height: 30px; flex: 0 0 auto; border-radius: 9px; border: 1px solid #cbd5e1;
+  background: #f1f5f9; color: #334155; font-size: 17px; line-height: 1; cursor: pointer;
+}
+#rk-guide793 .rkg-sec { margin-bottom: 9px; padding: 9px 10px; border-radius: 13px; border: 1px solid #dbeafe; background: #f4fbff; }
+#rk-guide793 .rkg-sec h4 { margin: 0 0 6px; font-size: 11.5px; font-weight: 900; color: #075985; letter-spacing: -.2px; }
+#rk-guide793 .rkg-row { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 5px; padding: 3px 0; border-top: 1px dashed #dbeafe; }
+#rk-guide793 .rkg-row:first-of-type { border-top: 0; }
+#rk-guide793 .rkg-row b { font-size: 10.5px; font-weight: 900; color: #0c4a6e; }
+#rk-guide793 .rkg-row span { font-size: 11.5px; font-weight: 700; color: #1e3a5f; line-height: 1.4; word-break: keep-all; }
+#rk-guide793 .rkg-use { margin: 7px 0 0; font-size: 10.5px; font-weight: 800; color: #b45309; line-height: 1.45; }
+#rk-guide793 .rkg-rooms { display: flex; gap: 5px; }
+#rk-guide793 .rkg-room {
+  flex: 1 1 0; min-height: 40px; border-radius: 11px; border: 1.5px solid #bfdbfe;
+  background: #fff; color: #0b3a5c; font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer;
+}
+#rk-guide793 .rkg-room.on {
+  border-color: #0284c7; background-image: linear-gradient(150deg, #38bdf8, #2563eb); color: #fff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, .35);
+}
+#rk-guide793 .rkg-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+#rk-guide793 .rkg-act {
+  flex: 1 1 auto; min-height: 40px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid #93c5fd; background: #fff; color: #1d4ed8; font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer;
+}
+#rk-guide793 .rkg-close {
+  width: 100%; min-height: 46px; border: 0; border-radius: 12px;
+  background: #0f172a; color: #fff; font-family: inherit; font-size: 13px; font-weight: 900; cursor: pointer;
+}
+#rkla-stylesheet .rkg-ss-guide { margin: 4px 0 10px; padding: 9px 10px; border-radius: 13px; border: 1px solid #bae6fd; background: #f0f9ff; text-align: left; }
+#rkla-stylesheet .rkg-ss-guide h4 { margin: 0 0 5px; font-size: 11.5px; font-weight: 900; color: #075985; }
+#rkla-stylesheet .rkg-ss-guide .rkg-row { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 5px; padding: 2px 0; }
+#rkla-stylesheet .rkg-ss-guide .rkg-row b { font-size: 10px; font-weight: 900; color: #0c4a6e; }
+#rkla-stylesheet .rkg-ss-guide .rkg-row span { font-size: 11px; font-weight: 700; color: #1e3a5f; line-height: 1.4; }
+#rkla-stylesheet .rkg-ss-guide .rkg-use { margin: 6px 0 0; font-size: 10px; font-weight: 800; color: #b45309; }
+
+/* 3분 속보 자막 — 모니터 밖 아래 한 줄(칩 줄을 덮지 않는다) */
+#rkt-tk.rk-tk-flow {
+  position: static !important; left: auto !important; right: auto !important;
+  bottom: auto !important; top: auto !important;
+  margin: 3px 7px 0 !important; height: 22px !important;
+  z-index: 8 !important;
+}
