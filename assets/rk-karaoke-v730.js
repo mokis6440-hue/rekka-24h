@@ -1,5 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════════════
    v730 — 레키 노래방 (유튜브 MR · 마이크 에코 · 레키 응원 · 점수 채점 · 노래 녹음 · 효과음 · 자체곡 슬롯)
+   v795 — 레키 패밀리 총출동 무대: 반투명 유리 + 네온/스포트라이트 위 아빠·엄마·아들·막내 딸 4인 가족
+          (리듬 바운스 · 마이크 볼륨/고음 반응 · 별빛·음표 응원 버스트 · 재생 중 미니 응원단)
 
    사장님 지시: "노래방 모드 만들자"
      · 20번 라디오·음악 패널 안 [노래방] 단추 + 유튜브 전용 모니터 머리줄 [노래방] 단추
@@ -354,17 +356,220 @@
     + '<g fill="#fff" fill-opacity=".9"><circle cx="21" cy="30" r="2.2"/><circle cx="40" cy="23" r="1.7"/><circle cx="46" cy="46" r="2.1"/><circle cx="25" cy="51" r="1.5"/><circle cx="34" cy="35" r="1.9"/><circle cx="40" cy="56" r="1.4"/></g>'
     + '</svg>';
   var SVG_STNOTE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 17.5V6.2l10-2v9.6a3.2 3.2 0 1 1-1.8-2.9V7.4l-6.4 1.3v8.2A3.2 3.2 0 1 1 9 17.5Z"/></svg>';
+  /* ══ v795 — 레키 패밀리 총출동 무대 (아빠·엄마·아들·막내 딸 4인) ══════════
+     사장님 지시(2026-12-18): 노래방 모드를 열면 반투명 유리 + 네온/스포트라이트
+     무대 위에 레키 패밀리 4인 가족이 모두 등장한다.
+     · 마이크 입력 볼륨 · 재생 박자(리듬 타이머)에 맞춰 4인이 각기 다른 리듬으로
+       까딱까딱 바운스(아빠=묵직한 바운스 · 엄마=우아한 스웨이 · 아들=신난 홉 ·
+       막내 딸=통통 튀는 스킵) — --rkf-amp 값 하나로 무대 전체가 함께 들썩인다
+     · 고음(주파수 분석)·박수/탬버린/얼씨구 효과음·점수 순간엔 별빛·음표가
+       반짝 쏟아지는 응원 버스트(김나는 모드)
+     · 곡이 재생되는 동안에도 무대 위에 작은 «레키 패밀리 응원단» 줄이 함께 뛴다
+     이모지 금지 — SVG(별·음표)만 쓴다. */
+  var FAM_IMG = {
+    dad: 'assets/rekki-fam-dad-cut-v795.webp',
+    mom: 'assets/rekki-fam-mom-cut-v795.webp',
+    son: 'assets/rekki-fam-son-cut-v795.webp',
+    daughter: 'assets/rekki-fam-daughter-cut-v795.webp'
+  };
+  var FAM_NAME = { dad: '아빠 레키', mom: '엄마 레키', son: '아들 레키', daughter: '막내 딸 레키' };
+  var FAM_ORD = ['dad', 'mom', 'son', 'daughter'];
+  var SVG_FSTAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2.4l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 2.9 1.2-6.4L2.8 9.1l6.4-.8z"/></svg>';
+  var SVG_FNOTE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9 17.5V6.2l10-2v9.6a3.2 3.2 0 1 1-1.8-2.9V7.4l-6.4 1.3v8.2A3.2 3.2 0 1 1 9 17.9V17.5Z"/></svg>';
+
+  var F = { raf: 0, amp: 0.42, lvl: 0, bpm: 96, last: 0, lastHigh: 0, lastCheer: 0, beatN: 0, lastBeatIx: -1, cheerT: 0, seq: 0, hi: 0, hiRatio: 0, playing: false, cheeers: 0 };
+
+  function famMembersHtml() {
+    var h = '', i;
+    for (i = 0; i < FAM_ORD.length; i++) {
+      var k = FAM_ORD[i];
+      h += '<div class="rkkf-mem ' + k + '">'
+        + '<span class="rkkf-pod"><img src="' + FAM_IMG[k] + '" alt="" draggable="false" decoding="async"></span>'
+        + '<b class="rkkf-nm">' + FAM_NAME[k] + '</b>'
+        + '</div>';
+    }
+    return h;
+  }
+  function famMiniHtml() {
+    var h = '<span class="rkkm-lb" aria-hidden="true">레키 패밀리 응원단</span>';
+    for (var i = 0; i < FAM_ORD.length; i++) {
+      var k = FAM_ORD[i];
+      h += '<span class="rkkm rkkm-' + k + '"><img src="' + FAM_IMG[k] + '" alt="" draggable="false" decoding="async"></span>';
+    }
+    return h;
+  }
+  function famRoots() {
+    var a = [];
+    var s = $('rkk-stage'); if (s) a.push(s);
+    var m = $('rkk-fam-mini'); if (m) a.push(m);
+    return a;
+  }
+  function famVar(name, val) {
+    var rs = famRoots();
+    for (var i = 0; i < rs.length; i++) { try { rs[i].style.setProperty(name, val); } catch (e0) {} }
+  }
+  function famBurst(kind) {
+    var st = $('rkk-stage');
+    if (!st || st.hidden) return;
+    var fx = $('rkkf-fx');
+    if (!fx) return;
+    var n = (kind === 'clap' || kind === 'tamb' || kind === 'eol' || kind === 'score' || kind === 'horn') ? 22 : (kind === 'high' ? 15 : 12);
+    var cols = ['#fde68a', '#f9a8d4', '#7dd3fc', '#c4b5fd', '#ffffff'];
+    var pts = [[8, 58], [16, 46], [26, 62], [36, 50], [46, 64], [56, 52], [66, 64], [76, 50], [86, 60], [8, 72], [22, 78], [34, 74], [50, 80], [64, 76], [78, 78], [92, 70], [12, 36], [88, 38]];
+    var seq = ++F.seq;
+    var h = '';
+    for (var i = 0; i < n; i++) {
+      var p = pts[(i * 3 + (F.seq % 5)) % pts.length];
+      var dx = Math.round((Math.random() - 0.55) * 150);
+      var dy = Math.round(-50 - Math.random() * 130);
+      var rot = Math.round((Math.random() - 0.5) * 420);
+      var sc = (0.85 + Math.random() * 0.95).toFixed(2);
+      var col = cols[i % cols.length];
+      var svg = (i % 3 === 2) ? SVG_FNOTE : SVG_FSTAR;
+      h += '<i class="rkkf-bit" data-seq="' + seq + '" style="left:' + (p[0] + Math.floor(Math.random() * 9 - 4)) + '%;top:' + (p[1] + Math.floor(Math.random() * 7 - 3))
+        + '%;color:' + col + ';--dx:' + dx + 'px;--dy:' + dy + 'px;--r:' + rot + 'deg;--sc:' + sc + ';animation-delay:' + (i * 28) + 'ms">' + svg + '</i>';
+    }
+    try {
+      var olds = fx.querySelectorAll('.rkkf-bit');
+      for (var o = 0; o < olds.length; o++) { try { fx.removeChild(olds[o]); } catch (e1) {} }
+      fx.insertAdjacentHTML('beforeend', h);
+      setTimeout(function () {
+        try {
+          var bs = fx.querySelectorAll('.rkkf-bit[data-seq="' + seq + '"]');
+          for (var b = 0; b < bs.length; b++) { try { bs[b].parentNode.removeChild(bs[b]); } catch (e2) {} }
+        } catch (e3) {}
+      }, 1750);
+    } catch (e4) {}
+  }
+  function famCheer(kind) {
+    if (!K.on) return false;
+    var now = Date.now();
+    if (now - F.lastCheer < 260) return false;
+    F.lastCheer = now;
+    F.cheeers++;
+    var st = $('rkk-stage');
+    if (st && !st.hidden) {
+      try {
+        st.classList.remove('rkkf-cheer');
+        void st.offsetWidth;
+        st.classList.add('rkkf-cheer');
+      } catch (e0) {}
+      if (F.cheerT) { try { clearTimeout(F.cheerT); } catch (e0b) {} }
+      F.cheerT = setTimeout(function () { try { st.classList.remove('rkkf-cheer'); } catch (e1) {} F.cheerT = 0; }, 900);
+    }
+    var mn = $('rkk-fam-mini');
+    if (mn && !$('rkyo').classList.contains('rkk-wait')) {
+      try { mn.classList.add('on'); } catch (e2) {}
+      if (F.cheerT2) { try { clearTimeout(F.cheerT2); } catch (e2b) {} }
+      F.cheerT2 = setTimeout(function () { try { mn.classList.remove('on'); } catch (e3) {} }, 900);
+    }
+    famBurst(kind);
+    return true;
+  }
+  function famFrame(ts) {
+    F.raf = 0;
+    if (!K.on) return;
+    var ms = (typeof ts === 'number') ? ts : ((window.performance && performance.now) ? performance.now() : Date.now());
+    if (F.last && ms - F.last < 26) { F.raf = requestAnimationFrame(famFrame); return; }
+    var dt = F.last ? Math.min(0.1, (ms - F.last) / 1000) : 0.033;
+    F.last = ms;
+    var lvlRaw = K.mic ? micLevel() : 0;
+    F.lvl += (lvlRaw - F.lvl) * Math.min(1, dt * 7);
+    var ys = null; try { ys = window.rkYtState ? window.rkYtState() : null; } catch (e0) {}
+    var playing = !!(ys && ys.playing);
+    F.playing = playing;
+    var target = 0.40 + 0.34 * F.lvl + (playing ? 0.16 : 0) + ((K.mic && lvlRaw > 0.22) ? 0.18 : 0);
+    if (target > 1) target = 1;
+    F.amp += (target - F.amp) * Math.min(1, dt * 3.2);
+    var bpmT = (K.mic && lvlRaw > 0.16) ? 128 : (playing ? 114 : 92);
+    F.bpm += (bpmT - F.bpm) * Math.min(1, dt * 2.2);
+    var per = 60 / F.bpm;
+    var ph = ((ms / 1000) % per) / per;
+    var pulse = Math.pow(1 - ph, 2.4);
+    var bIx = Math.floor((ms / 1000) / per);
+    if (bIx !== F.lastBeatIx) {
+      F.lastBeatIx = bIx; F.beatN++;
+      /* 재생 중에는 두 박자마다 한 번, 별빛 응원 버스트 */
+      if (playing && (F.beatN % 2 === 0)) { try { if (Date.now() - F.lastCheer > 3300) famCheer('beat'); } catch (eB) {} }
+    }
+    /* 고음 감지 — 마이크 파형의 영교차율(높은 음일수록 파형이 자주 0을 넘는다) +
+       주파수 윗대역 에너지. 고음이 0.1초 넘게 이어지면 별빛 응원 버스트! */
+    var hi = 0, zcr = 0, nowMs = Date.now();
+    if (K.mic && K.analyser) {
+      try {
+        var an = K.analyser, nb = an.frequencyBinCount;
+        if (!K.freqBuf || K.freqBuf.length !== nb) K.freqBuf = new Uint8Array(nb);
+        if (!K.famBuf || K.famBuf.length !== an.fftSize) K.famBuf = new Uint8Array(an.fftSize);
+        an.getByteFrequencyData(K.freqBuf);
+        var fb = K.freqBuf, s = 0, c = 0, i;
+        var i0 = Math.floor(nb * 0.09), i1 = Math.floor(nb * 0.44);
+        for (i = i0; i < i1; i++) { s += fb[i]; c++; }
+        hi = c ? (s / c) / 255 : 0;
+        var lo = 0, lc = 0, ie = Math.max(2, Math.floor(nb * 0.07));
+        for (i = 1; i < ie; i++) { lo += fb[i]; lc++; }
+        F.hi = hi; F.hiRatio = hi / ((lo / Math.max(1, lc)) / 255 + 0.07);
+        an.getByteTimeDomainData(K.famBuf);
+        var tb = K.famBuf, tn = tb.length, zc = 0, tsum = 0, ti, prev = tb[0] - 128;
+        for (ti = 1; ti < tn; ti++) {
+          var cur = tb[ti] - 128;
+          tsum += (cur / 128) * (cur / 128);
+          if ((prev < 0 && cur >= 0) || (prev >= 0 && cur < 0)) zc++;
+          prev = cur;
+        }
+        zcr = zc / tn;
+        var trms = Math.sqrt(tsum / tn);
+        F.rms = F.rms ? (F.rms * 0.72 + trms * 0.28) : trms;
+        F.zcr = zcr;
+      } catch (eF) {}
+    } else { F.hi = 0; F.hiRatio = 0; F.zcr = 0; F.rms = 0; }
+    if (K.mic && F.lvl > 0.14) {
+      var highNow = (zcr > 0.034 && (F.rms || 0) > 0.025) || (hi > 0.26 && F.hiRatio > 0.9);
+      if (highNow) {
+        if (!F.hiSince) F.hiSince = nowMs;
+        else if (nowMs - F.hiSince > 100 && nowMs - F.lastHigh > 1500) { F.lastHigh = nowMs; F.hiSince = 0; famCheer('high'); }
+      } else F.hiSince = 0;
+    } else F.hiSince = 0;
+    famVar('--rkf-amp', F.amp.toFixed(3));
+    famVar('--rkf-lvl', F.lvl.toFixed(3));
+    famVar('--rkf-pulse', pulse.toFixed(3));
+    famVar('--rkf-hi', Math.min(1, hi * 2.2).toFixed(3));
+    var tempo = 118 / F.bpm;
+    if (!F.tempo || Math.abs(tempo - F.tempo) > 0.015) { F.tempo = tempo; famVar('--rkf-tempo', tempo.toFixed(3)); }
+    try { F.raf = requestAnimationFrame(famFrame); } catch (eR) {}
+  }
+  function famStart() {
+    if (!K.on) return;
+    if (F.raf) return;
+    F.last = 0;
+    try { F.raf = requestAnimationFrame(famFrame); } catch (e0) {}
+  }
+  function famStop() {
+    if (F.raf) { try { cancelAnimationFrame(F.raf); } catch (e0) {} F.raf = 0; }
+    var st = $('rkk-stage'); if (st) { try { st.classList.remove('rkkf-cheer'); } catch (e1) {} }
+    var mn = $('rkk-fam-mini'); if (mn) { try { mn.classList.remove('on'); } catch (e2) {} }
+  }
+
   function stageHtml() {
     var eq = '', i;
     for (i = 0; i < 9; i++) eq += '<i></i>';
+    var TW = [[6, 20, 1.9, 0.2], [17, 34, 2.4, 0.8], [29, 13, 2.1, 1.4], [42, 26, 1.7, 0.4], [56, 16, 2.6, 1.1], [69, 29, 2.0, 0.6], [81, 18, 2.2, 1.6], [90, 40, 1.8, 0.9], [9, 48, 2.3, 1.2], [93, 54, 2.0, 0.3], [22, 62, 1.6, 1.8], [77, 46, 2.5, 0.5]];
+    var tw = '';
+    for (i = 0; i < TW.length; i++) tw += '<i class="rkkf-tw" style="left:' + TW[i][0] + '%;top:' + TW[i][1] + '%;animation-duration:' + TW[i][2] + 's;animation-delay:' + TW[i][3] + 's"></i>';
     return ''
       + '<div class="rkk-st-beams" aria-hidden="true"></div>'
+      + '<div class="rkkf-glass" aria-hidden="true"></div>'
       + '<div class="rkk-st-spot s1" aria-hidden="true"></div>'
       + '<div class="rkk-st-spot s2" aria-hidden="true"></div>'
+      + '<div class="rkkf-cones" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>'
+      + '<div class="rkkf-led" aria-hidden="true"><img src="assets/rekki-family-v3.png" alt="" draggable="false" decoding="async"></div>'
       + '<div class="rkk-st-ball" aria-hidden="true">' + SVG_BALL + '</div>'
       + '<div class="rkk-st-notes" aria-hidden="true"><span class="sn1">' + SVG_STNOTE + '</span><span class="sn2">' + SVG_STNOTE + '</span></div>'
+      + '<div class="rkkf-floor" aria-hidden="true"></div>'
+      + '<div class="rkkf-fam" aria-hidden="true">' + famMembersHtml() + '</div>'
+      + '<div class="rkkf-fx" id="rkkf-fx" aria-hidden="true">' + tw + '</div>'
       + '<div class="rkk-st-mid">'
-      +   '<span class="rkk-st-badge"><i aria-hidden="true"></i><span id="rkk-st-badge-tx">노래방 무대 · 대기 중</span></span>'
+      +   '<span class="rkk-st-badge"><i aria-hidden="true"></i><span id="rkk-st-badge-tx">레키 패밀리 총출동 · 노래방 무대</span></span>'
+      +   '<b class="rkkf-marquee">레키 패밀리 총출동 무대</b>'
       +   '<b class="rkk-st-ttl" id="rkk-st-ttl">곡을 선택해 주세요</b>'
       +   '<span class="rkk-st-sub" id="rkk-st-sub">곡 제목을 검색하거나 인기 칩을 눌러 주세요</span>'
       + '</div>'
@@ -386,7 +591,7 @@
     var searching = /찾고/.test(msg);
     if (ttl) ttl.textContent = searching ? '곡을 찾고 있어요…' : (msg ? '이 곡은 무대에 못 올렸어요' : '곡을 선택해 주세요');
     if (sub) sub.textContent = searching ? '잠시만요 — 노래방 반주(MR)를 찾는 중이에요' : (msg || '곡 제목을 검색하거나 인기 칩을 눌러 주세요');
-    if (bd) bd.textContent = searching ? '노래방 무대 · 곡 찾는 중' : '노래방 무대 · 대기 중';
+    if (bd) bd.textContent = searching ? '노래방 무대 · 곡 찾는 중' : (msg ? '노래방 무대 · 대기 중' : '레키 패밀리 총출동 · 노래방 무대');
   }
   function build() {
     var root = $('rkyo');
@@ -416,6 +621,13 @@
       stg.setAttribute('aria-label', '레키 노래방 무대 — 곡을 고르기 전 대기 화면');
       stg.innerHTML = stageHtml();
       stageEl.appendChild(stg);
+    }
+    if (stageEl && !$('rkk-fam-mini')) {
+      var fmn = document.createElement('div');
+      fmn.id = 'rkk-fam-mini';
+      fmn.setAttribute('aria-hidden', 'true');
+      fmn.innerHTML = famMiniHtml();
+      stageEl.appendChild(fmn);
     }
     var bar = $('rkk-bar');
     if (!bar) {
@@ -620,6 +832,7 @@
       try { paintQuick(); } catch (eQ0) {}
       try { paintStage(); } catch (ePS) {}
       try { paintLevel(); } catch (ePl) {}
+      try { famStart(); } catch (eFam0) {}
     } else {
       try { if (window.rkYt622 && typeof window.rkYt622.karaokeLeave === 'function') window.rkYt622.karaokeLeave(); } catch (eKL) {}
       try { var stgOff = $('rkk-stage'); if (stgOff) stgOff.hidden = true; } catch (eSG) {}
@@ -630,6 +843,7 @@
       micStop();
       hideScore();
       stopOwn();
+      try { famStop(); } catch (eFam1) {}
     }
     try { if (window.__rkStat) window.__rkStat('karaoke_mode', K.on ? 'on' : 'off'); } catch (e2) {}
   }
@@ -1364,6 +1578,7 @@
       var btn = document.querySelector('#rkk-fx [data-fx="' + kind + '"]');
       if (btn) { btn.classList.add('hit'); setTimeout(function () { try { btn.classList.remove('hit'); } catch (e1) {} }, 260); }
     } catch (e2) {}
+    try { if (kind === 'clap' || kind === 'tamb' || kind === 'eol' || kind === 'horn') famCheer(kind); } catch (eFx795) {}
     try { if (window.__rkStat) window.__rkStat('karaoke_fx', kind); } catch (e3) {}
     return true;
   }
@@ -1393,6 +1608,7 @@
     ov.hidden = false;
     K.scoreShown = true;
     setBubble(line);
+    try { famCheer('score'); } catch (eSc795) {}
     try { if (window.__rkStat) window.__rkStat('karaoke_score', String(n)); } catch (e0) {}
     return true;
   }
@@ -1607,6 +1823,11 @@
           }
         }
       } catch (e2) {}
+      try {
+        var ryx = $('rkyo'), lyx = $('rkk-lyr');
+        if (ryx) ryx.classList.toggle('rkk-lyr-on', !!(lyx && !lyx.hidden));
+      } catch (eLyr795) {}
+      try { if (!K.mic && F.raf === 0) famStart(); } catch (eSt795) {}
     }
   }
 
@@ -1699,8 +1920,15 @@
       echoDelay: K.delay ? K.delay.delayTime.value : -1,
       comp: !!K.comp, compThreshold: K.comp ? K.comp.threshold.value : 0,
       postGain: K.post ? K.post.gain.value : 0, limiter: !!K.lim,
+      fam: { amp: Math.round(F.amp * 100) / 100, lvl: Math.round(F.lvl * 100) / 100, bpm: Math.round(F.bpm), hi: Math.round(F.hi * 100) / 100, hiRatio: Math.round(F.hiRatio * 100) / 100, playing: !!F.playing, cheeers: F.cheeers, raf: !!F.raf },
       built: !!K.built
     };
+  };
+  window.rkkFam795 = {
+    cheer: famCheer,
+    start: famStart,
+    stop: famStop,
+    state: function () { return { amp: F.amp, lvl: F.lvl, bpm: F.bpm, hi: F.hi, hiRatio: F.hiRatio, zcr: F.zcr || 0, rms: F.rms || 0, playing: F.playing, cheeers: F.cheeers, raf: !!F.raf, seq: F.seq, beatN: F.beatN }; }
   };
   window.RKKARAOKE = {
     version: 'v730',

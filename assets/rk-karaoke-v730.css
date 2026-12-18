@@ -569,3 +569,299 @@
   #rkyo.rkk-on .rkk-mic-vol-n { min-width: 28px; font-size: 8.5px; }
   #rkyo.rkk-on #rkk-song-q { font-size: 12px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v795 (사장님 지시 2026-12-18) — 레키 패밀리 총출동 무대
+   · 노래방에 들어오면 반투명 유리 + 네온/스포트라이트 무대 위에
+     아빠·엄마·아들·막내 딸 레키 4인 가족이 모두 등장한다.
+   · --rkf-amp (마이크 볼륨·박자에 따라 JS가 0.35~1로 갱신) 하나로 4인이
+     각기 다른 리듬으로 까딱까딱 바운스 · --rkf-pulse 로 조명·바닥이 숨쉰다.
+   · 고음·박수·점수 순간 .rkkf-cheer + 별빛·음표(.rkkf-bit)가 쏟아진다.
+   · 곡이 재생되는 동안에도 #rkk-fam-mini «레키 패밀리 응원단» 줄이 함께 뛴다.
+   이모지 금지 — 그림문자 없이 CSS 도형과 SVG 만 쓴다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+#rkk-stage.rkk-stage {
+  --rkf-amp: .42; --rkf-lvl: 0; --rkf-pulse: 0; --rkf-hi: 0;
+  background:
+    radial-gradient(95% 58% at 50% -4%, rgba(249, 168, 212, .42) 0%, rgba(168, 85, 247, .20) 38%, transparent 68%),
+    radial-gradient(70% 55% at 8% 34%, rgba(56, 189, 248, .34) 0%, transparent 62%),
+    radial-gradient(70% 55% at 92% 34%, rgba(168, 85, 247, .38) 0%, transparent 62%),
+    radial-gradient(120% 85% at 50% 105%, #35146b 0%, #120f3a 42%, #050816 100%);
+}
+#rkk-stage::after {
+  content: ''; position: absolute; inset: 0; z-index: 7; pointer-events: none; opacity: 0;
+  background: radial-gradient(80% 60% at 50% 55%, rgba(255, 244, 179, .46), rgba(253, 224, 71, .30) 34%, rgba(236, 72, 153, .18) 56%, transparent 78%);
+  transition: opacity .22s ease;
+}
+#rkk-stage.rkkf-cheer::after { opacity: 1; }
+
+/* ── 반투명 유리 반사광 + LED 격자 ──────────────────────────────────────── */
+.rkkf-glass {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background:
+    linear-gradient(118deg, transparent 0 14%, rgba(255, 255, 255, .15) 18% 23%, transparent 27% 46%, rgba(255, 255, 255, .09) 49% 53%, transparent 56% 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, .13) 0%, transparent 20%);
+  mix-blend-mode: screen; opacity: .55;
+  animation: rkkfSheen 8s ease-in-out infinite alternate;
+}
+@keyframes rkkfSheen { from { opacity: .36; } to { opacity: .64; } }
+
+/* ── 스포트라이트 4줄기 (아빠·엄마·아들·딸 각자 위에서) ─────────────────── */
+.rkkf-cones { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.rkkf-cones i {
+  position: absolute; top: -8%; height: 82%; width: 36%;
+  background: linear-gradient(180deg, var(--c1, rgba(255, 255, 255, .60)) 0%, var(--c2, rgba(255, 255, 255, .22)) 42%, transparent 100%);
+  clip-path: polygon(47% 0%, 53% 0%, 100% 100%, 0% 100%);
+  filter: blur(4px); mix-blend-mode: screen;
+  opacity: calc(.32 + var(--rkf-pulse, 0) * .46);
+  transform-origin: 50% 0%; will-change: transform, opacity;
+  animation: rkkfConeSwing 5.6s ease-in-out infinite alternate;
+}
+.rkkf-cones .c1 { left: -8%; --c1: rgba(125, 211, 252, .64); --c2: rgba(56, 189, 248, .20); --r0: -15deg; --r1: -6deg; }
+.rkkf-cones .c2 { left: 24%; --c1: rgba(249, 168, 212, .64); --c2: rgba(236, 72, 153, .20); --r0: 3deg; --r1: 11deg; animation-duration: 6.4s; animation-direction: alternate-reverse; }
+.rkkf-cones .c3 { left: 48%; --c1: rgba(253, 224, 71, .54); --c2: rgba(250, 204, 21, .16); --r0: -6deg; --r1: 3deg; animation-duration: 5.2s; animation-delay: -.6s; }
+.rkkf-cones .c4 { left: 70%; --c1: rgba(196, 181, 253, .62); --c2: rgba(168, 85, 247, .20); --r0: 8deg; --r1: 16deg; animation-duration: 6.8s; animation-delay: -.3s; animation-direction: alternate-reverse; }
+@keyframes rkkfConeSwing { from { transform: rotate(var(--r0, -10deg)); } to { transform: rotate(var(--r1, 10deg)); } }
+
+/* ── 무대 뒤 LED 월 — 레키 패밀리 4인 나들이 단체컷 ─────────────────────── */
+.rkkf-led {
+  position: absolute; left: 50%; top: 140px; z-index: 1;
+  width: 88%; max-width: 520px; box-sizing: border-box; padding: 5px; border-radius: 18px;
+  transform: translateX(-50%) perspective(720px) rotateX(4deg);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .10) 38%, rgba(249, 168, 212, .42) 70%, rgba(125, 211, 252, .42));
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .30) inset, 0 12px 32px rgba(0, 0, 0, .50), 0 0 34px rgba(236, 72, 153, .40), 0 0 60px rgba(56, 189, 248, .20);
+  overflow: hidden; pointer-events: none;
+  animation: rkkfLedFloat 6.5s ease-in-out infinite alternate;
+}
+.rkkf-led::before {
+  content: ''; position: absolute; inset: 5px; border-radius: 13px; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 6, 34, .02) 0%, rgba(8, 6, 34, .10) 48%, rgba(8, 6, 34, .62) 84%, rgba(8, 6, 34, .88) 100%);
+}
+.rkkf-led::after {
+  content: ''; position: absolute; inset: 0; border-radius: 18px; z-index: 2; pointer-events: none;
+  background: linear-gradient(120deg, transparent 32%, rgba(255, 255, 255, .26) 46%, transparent 60%);
+  mix-blend-mode: screen; animation: rkkfLedShine 5.5s ease-in-out infinite;
+}
+.rkkf-led img { display: block; width: 100%; height: auto; border-radius: 13px; filter: saturate(1.12) contrast(1.03) brightness(.94); transform: scale(1.03); }
+@keyframes rkkfLedFloat {
+  from { transform: translateX(-50%) perspective(720px) rotateX(5deg) translateY(0); }
+  to { transform: translateX(-50%) perspective(720px) rotateX(2.5deg) translateY(-4px); }
+}
+@keyframes rkkfLedShine { 0%, 55% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+
+/* ── 유리 바닥 ───────────────────────────────────────────────────────────── */
+.rkkf-floor {
+  position: absolute; left: -10%; right: -10%; bottom: 0; height: 26%; z-index: 3; pointer-events: none;
+  background:
+    radial-gradient(60% 70% at 50% 0%, rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, .05) 38%, transparent 70%),
+    linear-gradient(180deg, rgba(15, 12, 52, 0) 0%, rgba(10, 8, 40, .62) 42%, rgba(4, 4, 16, .92) 100%);
+  border-top: 1px solid rgba(255, 255, 255, .22);
+  box-shadow: 0 -1px 22px rgba(249, 168, 212, .35);
+}
+.rkkf-floor::before {
+  content: ''; position: absolute; left: 50%; top: -10%; width: 84%; height: 130%; transform: translateX(-50%);
+  background: radial-gradient(50% 60% at 50% 30%, rgba(249, 168, 212, calc(.16 + var(--rkf-pulse, 0) * .30)), transparent 70%);
+}
+
+/* ── 레키 패밀리 4인 가족 — 각기 다른 리듬으로 까딱까딱 ─────────────────── */
+.rkkf-fam { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.rkkf-mem {
+  position: absolute; display: flex; flex-direction: column; align-items: center;
+  transform-origin: 50% 100%; will-change: transform;
+}
+.rkkf-pod { position: relative; display: block; width: 100%; }
+.rkkf-mem img {
+  display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none;
+  transform-origin: 50% 94%;
+  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .55)) drop-shadow(0 0 14px var(--fam-glow, rgba(236, 72, 153, .45)));
+  animation-name: var(--fam-anim, rkkfDad);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-duration: calc(var(--fam-dur, 1.1s) * var(--rkf-tempo, 1));
+  animation-delay: var(--fam-delay, 0s);
+  will-change: transform;
+}
+.rkkf-mem .rkkf-nm {
+  margin-top: -4px; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  font-size: 9.5px; font-weight: 900; letter-spacing: -.2px; color: #fff; line-height: 1.35;
+  background: rgba(10, 8, 40, .58); border: 1px solid rgba(255, 255, 255, .34);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .4), 0 0 12px var(--fam-glow, rgba(236, 72, 153, .35));
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
+}
+.rkkf-mem.dad { left: 1%; bottom: 33%; width: 51%; --fam-glow: rgba(56, 189, 248, .55); --fam-anim: rkkfDad; --fam-dur: 1.18s; }
+.rkkf-mem.mom { right: 18%; bottom: 34%; width: 44%; --fam-glow: rgba(244, 114, 182, .55); --fam-anim: rkkfMom; --fam-dur: 1.52s; --fam-delay: -.35s; }
+.rkkf-mem.son { left: 6%; bottom: 7%; width: 40%; --fam-glow: rgba(96, 165, 250, .6); --fam-anim: rkkfSon; --fam-dur: .82s; --fam-delay: -.2s; z-index: 2; }
+.rkkf-mem.daughter { left: 44%; bottom: 6%; width: 36%; --fam-glow: rgba(253, 224, 71, .6); --fam-anim: rkkfDaughter; --fam-dur: 1s; --fam-delay: -.55s; z-index: 2; }
+
+@keyframes rkkfDad {
+  0%, 100% { transform: translateY(0) rotate(-2deg) scale(1, 1); }
+  50% { transform: translateY(calc(-10px * var(--rkf-amp, .5))) rotate(1.6deg) scale(1.015, .985); }
+}
+@keyframes rkkfMom {
+  0%, 100% { transform: translateX(calc(-4px * var(--rkf-amp, .5))) rotate(-3.4deg) translateY(0); }
+  50% { transform: translateX(calc(4px * var(--rkf-amp, .5))) rotate(3.4deg) translateY(calc(-5px * var(--rkf-amp, .5))); }
+}
+@keyframes rkkfSon {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  30% { transform: translateY(calc(-14px * var(--rkf-amp, .5))) rotate(4deg); }
+  55% { transform: translateY(calc(-4px * var(--rkf-amp, .5))) rotate(2deg); }
+  80% { transform: translateY(calc(-10px * var(--rkf-amp, .5))) rotate(-4deg); }
+}
+@keyframes rkkfDaughter {
+  0%, 100% { transform: translateY(0) rotate(4deg) scale(1); }
+  40% { transform: translateY(calc(-12px * var(--rkf-amp, .5))) rotate(-5deg) scale(1.04, .97); }
+  65% { transform: translateY(calc(-3px * var(--rkf-amp, .5))) rotate(3deg) scale(.99, 1.02); }
+}
+
+/* 응원 버스트 순간 — 가족이 환하게 빛나고 조명이 확 켜진다 */
+#rkk-stage.rkkf-cheer .rkkf-fam { filter: brightness(1.14) saturate(1.14) drop-shadow(0 0 20px rgba(253, 224, 71, .42)); }
+#rkk-stage.rkkf-cheer .rkkf-cones i { opacity: .95; }
+#rkk-stage.rkkf-cheer .rkkf-led { box-shadow: 0 0 0 1px rgba(255, 255, 255, .42) inset, 0 12px 32px rgba(0, 0, 0, .5), 0 0 46px rgba(236, 72, 153, .72), 0 0 70px rgba(56, 189, 248, .45); }
+#rkk-stage.rkkf-cheer .rkkf-floor { box-shadow: 0 -1px 30px rgba(253, 224, 71, .62); }
+
+/* ── 별빛 · 음표 (상시 반짝임 + 응원 버스트) ─────────────────────────────── */
+.rkkf-fx { position: absolute; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
+.rkkf-tw {
+  position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #fde68a 40%, rgba(253, 224, 71, 0) 70%);
+  box-shadow: 0 0 8px rgba(253, 224, 71, .85); opacity: 0;
+  animation: rkkfTw 2s ease-in-out infinite;
+}
+.rkkf-tw::before, .rkkf-tw::after { content: ''; position: absolute; left: 50%; top: 50%; background: rgba(255, 255, 255, .85); transform: translate(-50%, -50%); border-radius: 2px; }
+.rkkf-tw::before { width: 10px; height: 1.4px; }
+.rkkf-tw::after { width: 1.4px; height: 10px; }
+@keyframes rkkfTw {
+  0%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); }
+  45% { opacity: .95; transform: scale(1.1) rotate(35deg); }
+  60% { opacity: .55; transform: scale(.8) rotate(60deg); }
+}
+.rkkf-bit {
+  position: absolute; width: 21px; height: 21px; margin: -10px 0 0 -10px; opacity: 0;
+  filter: drop-shadow(0 0 8px currentColor) drop-shadow(0 0 3px rgba(255, 255, 255, .8));
+  animation: rkkfBit 1.15s cubic-bezier(.18, .7, .3, 1) forwards;
+  will-change: transform, opacity;
+}
+.rkkf-bit svg { display: block; width: 100%; height: 100%; }
+@keyframes rkkfBit {
+  0% { opacity: 0; transform: translate(0, 0) scale(.35) rotate(0deg); }
+  16% { opacity: 1; transform: translate(calc(var(--dx, 0px) * .22), calc(var(--dy, -40px) * .18)) scale(var(--sc, 1)) rotate(calc(var(--r, 30deg) * .25)); }
+  70% { opacity: .95; }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, -60px)) scale(.7) rotate(var(--r, 60deg)); }
+}
+
+/* ── 제목 유리 현수막 ────────────────────────────────────────────────────── */
+#rkk-stage .rkk-st-mid {
+  position: absolute; left: 0; right: 0; top: 44px; z-index: 8;
+  max-width: none; padding: 4px 10px 5px; gap: 2px; pointer-events: none;
+}
+#rkk-stage .rkk-st-mid::before {
+  content: ''; position: absolute; left: 12%; right: 12%; top: 0; bottom: 0; z-index: -1; border-radius: 16px;
+  background: linear-gradient(180deg, rgba(9, 6, 34, .30), rgba(9, 6, 34, .08) 70%, transparent);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+#rkk-stage .rkk-st-badge {
+  padding: 2px 10px; font-size: 9.5px; color: #fdf2f8;
+  border: 1px solid rgba(255, 255, 255, .42);
+  background: linear-gradient(135deg, rgba(236, 72, 153, .42), rgba(124, 58, 237, .42));
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .25), 0 0 14px rgba(236, 72, 153, .35);
+}
+#rkk-stage .rkkf-marquee {
+  font-size: clamp(17px, 5.2vw, 26px); font-weight: 900; letter-spacing: -.6px; line-height: 1.18;
+  color: #fff;
+  background-image: linear-gradient(180deg, #ffffff 0%, #fde68a 46%, #f9a8d4 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(236, 72, 153, .85)) drop-shadow(0 2px 3px rgba(0, 0, 0, .55));
+  white-space: nowrap;
+}
+#rkk-stage .rkk-st-ttl { font-size: 15px; color: #fff; letter-spacing: -.35px; text-shadow: 0 0 12px rgba(125, 211, 252, .75), 0 2px 4px rgba(0, 0, 0, .55); }
+#rkk-stage .rkk-st-sub { font-size: 10.5px; color: #e0f2fe; text-shadow: 0 1px 3px rgba(0, 0, 0, .7); }
+#rkk-stage .rkk-st-ball { left: auto; right: 10px; top: 42px; margin-left: 0; width: 30px; height: 42px; }
+#rkk-stage .rkk-st-eq { z-index: 8; bottom: 6px; }
+#rkk-stage .rkk-st-notes .sn1 { left: 5%; top: 56%; }
+#rkk-stage .rkk-st-notes .sn2 { right: 7%; top: 60%; }
+
+/* ── 곡 재생 중 — 무대 위 작은 «레키 패밀리 응원단» 줄 ──────────────────── */
+#rkk-fam-mini {
+  display: none; position: absolute; left: 8px; bottom: 54px; z-index: 9;
+  align-items: flex-end; gap: 1px; pointer-events: none;
+  padding: 3px 7px 3px 6px; border-radius: 14px;
+  background: rgba(9, 6, 30, .50); border: 1px solid rgba(255, 255, 255, .28);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .30);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+#rkyo.rkk-on:not(.rkk-wait) #rkk-fam-mini { display: flex; }
+#rkyo.rkk-lyr-on #rkk-fam-mini { display: none !important; }
+#rkk-fam-mini.on { border-color: rgba(253, 224, 71, .75); box-shadow: 0 0 18px rgba(253, 224, 71, .45); }
+.rkkm-lb {
+  align-self: center; margin-right: 3px; max-width: 30px;
+  font-size: 8px; font-weight: 900; line-height: 1.15; color: #fbcfe8;
+  letter-spacing: -.2px; word-break: keep-all; text-align: center;
+}
+.rkkm { display: block; width: 30px; height: 30px; }
+.rkkm img {
+  display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none;
+  transform-origin: 50% 94%; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5));
+  animation-name: var(--fa, rkkfMini);
+  animation-duration: calc(var(--fd, .9s) * var(--rkf-tempo, 1));
+  animation-delay: var(--fdl, 0s);
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+  will-change: transform;
+}
+.rkkm-dad { --fa: rkkfMini; --fd: 1.18s; width: 32px; height: 32px; }
+.rkkm-mom { --fa: rkkfMiniSway; --fd: 1.52s; --fdl: -.35s; width: 30px; height: 30px; }
+.rkkm-son { --fa: rkkfMini; --fd: .82s; --fdl: -.2s; width: 27px; height: 27px; }
+.rkkm-daughter { --fa: rkkfMini; --fd: 1s; --fdl: -.55s; width: 26px; height: 26px; }
+@keyframes rkkfMini {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(calc(-5px * var(--rkf-amp, .5))) rotate(3deg); }
+}
+@keyframes rkkfMiniSway {
+  0%, 100% { transform: rotate(-5deg) translateY(0); }
+  50% { transform: rotate(5deg) translateY(calc(-3px * var(--rkf-amp, .5))); }
+}
+
+/* ── 큰 TV · 와이드 화면(1280×800 등) — 무대·가사·에코가 시원하게 ───────── */
+@media (min-width: 1000px) {
+  body #rkyo.rkq-kara {
+    max-width: min(1280px, 96vw) !important;
+    width: 100% !important;
+  }
+  #rkyo.rkq-kara .rkk-top { left: 14px !important; right: auto !important; max-width: 56%; }
+  #rkyo.rkq-kara .rkk-say { max-height: none; font-size: 12.5px !important; line-height: 1.35 !important; }
+  #rkyo.rkq-kara .rkk-rekki { width: 30px !important; height: 30px !important; flex: 0 0 30px !important; }
+  #rkyo.rkq-kara .rkk-rec { right: 14px !important; top: 10px !important; }
+  #rkyo.rkq-kara #rkq-kbar { right: 14px !important; bottom: 16px !important; }
+  #rkyo.rkq-kara .rkyo-ctl { left: 14px !important; right: 78px !important; bottom: 14px !important; }
+  #rkyo.rkq-kara .rkk-lyr { left: 14px !important; right: 80px !important; bottom: 66px !important; max-height: 30% !important; font-size: 13px; }
+  #rkyo.rkq-kara #rkq-kbottom { padding: 8px 18px calc(8px + env(safe-area-inset-bottom, 0px)) !important; }
+  #rkyo.rkq-kara #rkq-kbottom .rkq-kb-row.genre .rkk-quick { flex-direction: row !important; align-items: center !important; gap: 8px !important; }
+  #rkyo.rkq-kara #rkq-kbottom .rkk-qsearch { flex: 1 1 auto !important; }
+  #rkyo.rkq-kara #rkq-kbottom .rkk-qsearch input { font-size: 13px !important; padding: 8px 13px !important; }
+
+  #rkyo.rkq-kara #rkk-stage .rkk-st-mid { top: 58px; }
+  #rkyo.rkq-kara #rkk-stage .rkkf-marquee { font-size: 32px; letter-spacing: -1px; }
+  #rkyo.rkq-kara #rkk-stage .rkk-st-badge { font-size: 11px; padding: 3px 13px; }
+  #rkyo.rkq-kara #rkk-stage .rkk-st-ttl { font-size: 18px; }
+  #rkyo.rkq-kara #rkk-stage .rkk-st-sub { font-size: 13px; }
+  #rkyo.rkq-kara #rkk-stage .rkkf-led { top: 172px; width: 36%; max-width: 500px; }
+  #rkyo.rkq-kara #rkk-stage .rkk-st-ball { right: 86px; top: 64px; width: 36px; height: 51px; }
+  #rkyo.rkq-kara #rkk-stage .rkkf-mem.dad { left: 2%; bottom: 27%; width: 24.5%; }
+  #rkyo.rkq-kara #rkk-stage .rkkf-mem.mom { right: 15%; bottom: 28%; width: 21.5%; }
+  #rkyo.rkq-kara #rkk-stage .rkkf-mem.son { left: 23%; bottom: 5%; width: 19%; }
+  #rkyo.rkq-kara #rkk-stage .rkkf-mem.daughter { left: 56%; bottom: 4%; width: 17%; }
+  #rkyo.rkq-kara #rkk-stage .rkkf-mem .rkkf-nm { font-size: 12px; padding: 3px 11px; }
+  #rkyo.rkq-kara #rkk-fam-mini { left: 14px; bottom: 66px; }
+  #rkyo.rkq-kara .rkkm { width: 40px; height: 40px; }
+  #rkyo.rkq-kara .rkkm-dad { width: 44px; height: 44px; }
+  #rkyo.rkq-kara .rkkm-mom { width: 40px; height: 40px; }
+  #rkyo.rkq-kara .rkkm-son, #rkyo.rkq-kara .rkkm-daughter { width: 36px; height: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rkkf-mem img, .rkkf-led, .rkkf-led::after, .rkkf-cones i, .rkkf-tw, .rkkm img, .rkkf-glass { animation: none !important; }
+}
