@@ -1128,8 +1128,16 @@
       if (p && p.catch) p.catch(function () {});
     } catch (e) {}
   }
+  function stageVisible() {
+    var st = document.getElementById('rkla-live');
+    if (!st) return false;
+    var r = st.getBoundingClientRect();
+    var h = global.innerHeight || 800;
+    return !document.hidden && r.bottom > 24 && r.top < h - 24;
+  }
   function gate() {
-    var vis = IN_VIEW && !document.hidden;
+    var vis = !document.hidden && (IN_VIEW || stageVisible());
+    if (!document.hidden) vis = stageVisible();
     for (var k in REG) {
       var r = REG[k];
       if (r.video) {
@@ -1150,7 +1158,8 @@
   }
   /* 감시 — 우리가 멈춘 것만 다시 튼다(손님이 직접 멈춘 영상은 건드리지 않는다) */
   function watchdog() {
-    if (document.hidden || !IN_VIEW) return;
+    if (document.hidden) return;
+    if (!IN_VIEW && !stageVisible()) return;
     for (var k in REG) {
       var r = REG[k];
       if (r.video && r.video.paused && !r.video.__rk792user && (r.video.readyState >= 2 || r.video.networkState === 2)) playSafe(r.video);
