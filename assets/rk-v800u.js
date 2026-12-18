@@ -15,6 +15,7 @@
         v801h: talk.html 링크 ?v=801h (유튜브 말하면 위 화면에 바로 열기 · 톡방 마이크 감도·꼬리 녹음).
         v801k: talk.html 링크 ?v=801k (상단 소개 카드 레키 동생 살아 움직이는 모션 영상).
         v801m: talk.html 링크 ?v=801m (연속 대화 핸즈프리 모드 · 말로 위 화면 크기 조절).
+        v801n: talk.html 링크 ?v=801n (말로·[지우기] 버튼으로 채팅방 글 지우기).
      ✎ 자가점검: 탭 라벨 말줄임 래퍼(.rk800u-lb) 적용.
    ══════════════════════════════════════════════════════════════════════════ */
 (function (global) {
@@ -464,7 +465,7 @@
 
     if (a === 'talk') {
       /* 레키 톡방 — 위 화면(레키·CCTV) 보며 톡·마이크로 바로 시키는 전용 화면 */
-      setTimeout(function () { try { location.href = './talk.html?v=801m'; } catch (eT) {} }, 50);
+      setTimeout(function () { try { location.href = './talk.html?v=801n'; } catch (eT) {} }, 50);
       return;
     }
 

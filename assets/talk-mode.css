@@ -578,3 +578,19 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
 .tr-root[data-size="hide"] .tr-app > *{visibility:hidden}
 /* 전체 창에서도 채팅 영역이 잘리지 않게 */
 .tr-root[data-size="full"] .tr-chat{overflow:visible}
+
+/* ══ v801n — ③ 채팅방 글 지우기 버튼 (.tr-chat-head 우측 · 이퀄라이저 옆) ═══════
+   작고 깔끔한 흰 알약 [지우기] — 누르면 말로 "채팅방 글 지워줘"와 똑같이 비워진다.
+   flex:0 0 auto + .tr-chat-title{flex:1 1 auto;min-width:0} 라 360px·손바닥 레키 확대에서도 겹침 0. */
+.tr-clearbtn{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 8px;
+  border-radius:999px;border:1px solid #bae6fd;background:rgba(255,255,255,.94);color:#0369a1;
+  font-size:10.5px;font-weight:800;letter-spacing:-.2px;line-height:1;white-space:nowrap;
+  box-shadow:0 2px 6px rgba(26,105,170,.1);
+  transition:background .18s,border-color .18s,color .18s,transform .12s;
+}
+.tr-clearbtn svg{flex:0 0 auto;display:block}
+.tr-clearbtn:active{transform:scale(.94);background:#e0f2fe;border-color:#7dd3fc}
+@media (max-width:380px){
+  .tr-clearbtn{height:26px;padding:0 7px;gap:2px;font-size:10px}
+}

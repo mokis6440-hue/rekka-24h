@@ -13,6 +13,9 @@
   var IDLE_MS = 4500;                    /* 대화 끝나고 위 화면이 다시 내려오는 무입력 시간 */
   var DEFAULT_LOC = { lat: 37.3345, lng: 126.8636, name: '경기 안산시 상록구 부곡동' };
   var YT_DEFAULT_Q = '긴급출동 렉카';     /* "유튜브 열어줘"처럼 검색어가 없을 때 기본 추천 검색어 */
+  /* v801n — 말로/버튼으로 채팅방 글 지우기 */
+  var CLEAR_NOTICE = '채팅방 글을 깨끗이 지웠어요!';
+  var DEFAULT_CHIPS = ['CCTV 보여줘', '매송 IC에서 천안 IC까지', '표준 요금표 띄워줘'];
   var SID = 'talk-' + (function () {
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID().slice(0, 8); } catch (e) {}
     return Math.random().toString(36).slice(2, 10);
@@ -55,6 +58,7 @@
   var mainFrame = $('#mainFrame');
   var appLoading = $('#appLoading'), loadTitle = $('#loadTitle'), loadSub = $('#loadSub');
   var contBtn = $('#contBtn'), contLabel = $('#contLabel'), contState = $('#contState');
+  var clearChatBtn = $('#clearChatBtn');
 
   /* ── 실제로 보이는 화면 높이 반영 ────────────────────────────────────
      안드로이드 Chrome 주소창·내비게이션 바·키보드가 바뀌어도
@@ -93,7 +97,8 @@
     touchUntil: 0, route: null, pendingImage: null,
     speakSeq: 0, recStart: 0,
     continuous: false, contSilent: 0, contTimer: 0,   /* v801m — 연속 대화(핸즈프리) */
-    sizeLock: ''                                     /* v801m — 말로 위 화면 크기 조절('' 자동 | full/big/normal/small/hide) */
+    sizeLock: '',                                    /* v801m — 말로 위 화면 크기 조절('' 자동 | full/big/normal/small/hide) */
+    chatGen: 0                                       /* v801n — 채팅방 지우기 세대(지우기 전 요청의 늦은 답이 다시 뜨지 않게) */
   };
 
   /* ══ 1. 위 화면 자동 말림 + 손잡이 드래그/고정 ═══════════════════════ */
@@ -999,6 +1004,54 @@
   }
   function setStatus(txt) { try { rekkiStatus.textContent = txt; } catch (e) {} }
 
+  /* ══ 8-b. 채팅방 글 지우기 (v801n) ═══════════════════════════════════
+     말: "채팅방 글 지워줘" · "챗팅방 글 삭제" · "대화 지워" · "글 다 지워" · "말풍선 지워" ·
+         "대화방 비워" · "대화 초기화" · "글 없애" · "다 없애" 등 → 네트워크 없이 즉시
+     손: 톡방 머리줄 [지우기] 버튼 → 같은 동작
+     #bubbles 말풍선 · 대화 기록(state.history) · 관련 저장소를 모두 비우고
+     안내 1줄 + 기본 추천 칩 3개만 남긴다. 연속 대화(state.continuous)는 그대로 이어간다. */
+  function matchChatClearCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    if (matchScreenCmd(s)) return null;     /* "화면 없애" 같은 화면 크기 명령은 양보 */
+    if (/(cctv|씨씨티브이|유튜브|유투브|youtube|네이버|요금표|표준\s*요금|까지|본\s*앱|지도|경로|전화|문자|노래방)/i.test(s)) return null;
+    var t = s.replace(/\s+/g, '');
+    var verb = /(지워|지우|지움|지운|삭제|삭제해|없애|없애줘|비워|비우|초기화|리셋|클리어|clean|clear)/i;
+    if (/(채팅방|챗팅방|채팅창|채팅|챗팅|대화방|대화|말풍선|톡방|메시지|글|기록|내용)/.test(t) && verb.test(t)) return { kind: 'clear' };
+    if (/(지워|지우|삭제|비워|초기화|리셋|없애).{0,6}(채팅|챗팅|대화|말풍선|톡방)/.test(t)) return { kind: 'clear' };
+    if (/^(다|모두|전부|전부다|싹|모조리|아예)(다)?(없애|지워|지우|삭제|비워|비우|초기화|리셋)(줘|봐|버려|줘요)?$/.test(t)) return { kind: 'clear' };
+    if (/(다|모두|전부|싹)(없애|지워|지우|삭제|비워)(줘|봐|버려|줘요)?$/.test(t) && t.length <= 12) return { kind: 'clear' };
+    return null;
+  }
+  function clearChatStorage() {
+    try {
+      var stores = [window.localStorage, window.sessionStorage];
+      for (var si = 0; si < stores.length; si++) {
+        var st = stores[si]; if (!st) continue;
+        for (var i = st.length - 1; i >= 0; i--) {
+          var k = st.key(i) || '';
+          if (/talk[-_:.]?(chat|room|bubble|hist|log|msg|mem)|chat[-_:.]?(hist|log|store|room)|말풍선/i.test(k)) {
+            try { st.removeItem(k); } catch (e0) {}
+          }
+        }
+      }
+    } catch (e) {}
+  }
+  function clearChatRoom() {
+    state.chatGen = (state.chatGen || 0) + 1;
+    hideTyping();
+    clearAttach();
+    state.history = [];
+    state.turns = 0;
+    state.thinking = false; state.busy = false;
+    clearChatStorage();
+    try { bubbles.innerHTML = ''; bubbles.scrollTop = 0; } catch (e) {}
+    addBubble('ai', CLEAR_NOTICE);
+    addChips(DEFAULT_CHIPS);
+    noteActivity();
+    updateRekki(); updateAuto(); updateGrabLabel();
+  }
+
   /* ══ 9. 말 걸기 → /api/intent(2단계 이해) + / (레키 답변) + /api/tts ═══ */
   function applyIntent(intent, q) {
     if (!intent) return null;
@@ -1104,8 +1157,19 @@
     opts = opts || {};
     text = String(text || '').replace(/\s+/g, ' ').trim();
     if (!text) return;
+    /* v801n — 말로 채팅방 글 지우기: 네트워크 지연 없이 즉시 (생각·말하기 중에도 바로 비움) */
+    if (matchChatClearCmd(text)) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      clearContTimer();
+      clearChatRoom();
+      finishTurn();
+      setStatus(state.continuous ? '연속 대화 중 · 말하면 바로 이어져요' : '채팅방을 비웠어요 · 말하거나 눌러 보세요');
+      return;
+    }
     if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
     state.contSilent = 0;
+    var gen = state.chatGen;
     /* v801m — 말로 위 화면 크기 조절(전체 창·늘리기·줄이기·끄기·켜기)은 네트워크 없이 바로 */
     var szCmd = matchScreenCmd(text);
     if (szCmd) {
@@ -1135,8 +1199,10 @@
       var ytAct = { kind: 'youtube', q: ytState.q || '', promise: state.ytPromise || null };
       try {
         var ytReply = await actionReply(ytAct);
+        if (gen !== state.chatGen) return;     /* v801n — 그사이 채팅방을 지웠으면 늦은 답을 버린다 */
         finishWithReply(ytReply, { intent: 'youtube', command: ytState.kw || text }, null);
       } catch (eYc) {
+        if (gen !== state.chatGen) return;
         hideTyping(); state.thinking = false; state.busy = false;
         finishWithReply('유튜브 영상을 찾지 못했어요. 다시 한 번 말씀해 주세요.', { intent: 'youtube' }, null);
       }
@@ -1167,6 +1233,7 @@
 
     try {
       var intent = await pIntent;
+      if (gen !== state.chatGen) { if (preemptTk && loading.token === preemptTk) cancelLoading(); return; }
       var act = null;
       if (intent && intent.ok) {
         if (!intent.needs_confirm) act = applyIntent(intent, intent.corrected || text) || applyLocalOnly(intent.corrected || text);
@@ -1177,6 +1244,7 @@
       if (act) {
         /* 위 화면 명령은 결과까지 확인해서 또박또박 답한다 */
         var replyAct = await actionReply(act);
+        if (gen !== state.chatGen) return;
         finishWithReply(replyAct, intent, null);
         return;
       }
@@ -1188,6 +1256,7 @@
         body: JSON.stringify({ query: qCorrected, sid: SID, ver: 'talk-test-801', locationName: DEFAULT_LOC.name, history: prior })
       }, 32000);
       var ai = await pAi;
+      if (gen !== state.chatGen) { if (preemptTk && loading.token === preemptTk) cancelLoading(); return; }
       hideTyping();
       if (ai && ai.intent && ai.intent !== 'chat' && ai.intent !== 'unknown') {
         applyIntent({ intent: ai.intent, tool: ai.intent, command: ai.command }, text);
@@ -1209,6 +1278,7 @@
       saveMem(text, reply, (intent && intent.intent) || (ai && ai.intent) || '', (intent && intent.command) || (ai && ai.command) || '');
       speak(reply, { onDone: finishTurn });
     } catch (e) {
+      if (gen !== state.chatGen) { if (preemptTk && loading.token === preemptTk) cancelLoading(); return; }
       hideTyping();
       if (preemptTk && loading.token === preemptTk) cancelLoading();
       state.thinking = false; state.busy = false;
@@ -1633,6 +1703,7 @@
     transcribe(blob);
   }
   async function transcribe(blob) {
+    var gen = state.chatGen;
     state.thinking = true; state.busy = true;
     setStatus('받아쓰는 중…'); noteActivity(); updateAuto(); updateRekki();
     showTyping('받아쓰는 중');
@@ -1650,6 +1721,7 @@
       window.__talkLastStt = j || null;
       hideTyping();
       state.thinking = false; state.busy = false;
+      if (gen !== state.chatGen) return;     /* v801n — 받아쓰는 사이 채팅방을 지웠으면 버린다 */
       if (j && j.ok && j.text && j.text.trim()) {
         await handleUserText(j.text.trim(), { via: 'voice' });
       } else {
@@ -1657,6 +1729,7 @@
         finishTurn();
       }
     } catch (e) {
+      if (gen !== state.chatGen) return;
       hideTyping();
       state.thinking = false; state.busy = false;
       addBubble('ai', '받아쓰기 연결이 잠시 흔들렸어요. 다시 말씀해 주세요.');
@@ -1721,11 +1794,22 @@
     fr.readAsDataURL(f);
   });
   attachX.addEventListener('click', clearAttach);
+  /* v801n — 톡방 머리줄 [지우기] 버튼: 말로 지우기와 똑같이 채팅방을 깨끗이 비운다 */
+  if (clearChatBtn) clearChatBtn.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    if (state.rec) stopRec('cancel');
+    if (state.speaking) stopSpeak(false);
+    clearContTimer();
+    clearChatRoom();
+    finishTurn();
+    setStatus(state.continuous ? '연속 대화 중 · 말하면 바로 이어져요' : '채팅방을 비웠어요 · 말하거나 눌러 보세요');
+    try { clearChatBtn.animate([{ transform: 'scale(1)' }, { transform: 'scale(.92)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' }); } catch (e0) {}
+  });
 
   /* ══ 13. 처음 인사 + 준비 ═════════════════════════════════════════= */
   function greeting() {
     addBubble('ai', '안녕하세요 사장님, 레키예요!\n위 화면은 앱(CCTV·지도·요금표), 아래는 우리 톡방이에요. 말씀하시거나 아래를 눌러 보세요.');
-    addChips(['CCTV 보여줘', '매송 IC에서 천안 IC까지', '표준 요금표 띄워줘']);
+    addChips(DEFAULT_CHIPS);
   }
 
   /* 첫 CCTV 목록은 미리 조용히 받아 둔다 (소리·재생 없음 → 누르는 순간 바로 깔림) */
@@ -1782,6 +1866,7 @@
     startRec: startRec, stopRec: stopRec, speak: speak, stopSpeak: stopSpeak,
     setContinuous: setContinuous, matchScreenCmd: matchScreenCmd, applyScreenCmd: applyScreenCmd,
     applySize: applySize,
+    matchChatClearCmd: matchChatClearCmd, clearChatRoom: clearChatRoom, clearChatStorage: clearChatStorage,
     SID: SID
   };
 
