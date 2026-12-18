@@ -17,6 +17,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SHOTS = '/workspace/shots'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8795
+LIVE = os.environ.get('LIVE') == '1'
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=801p'
 _CHL = '/workspace/.cache/chlibs/usr/lib/x86_64-linux-gnu'
 if os.path.isdir(_CHL) and _CHL not in (os.environ.get('LD_LIBRARY_PATH') or ''):
     os.environ['LD_LIBRARY_PATH'] = _CHL + ((':' + os.environ['LD_LIBRARY_PATH']) if os.environ.get('LD_LIBRARY_PATH') else '')
@@ -169,7 +171,7 @@ def check_layout(page, w, h, expect_p3=True):
 
 
 def run():
-    httpd = serve()
+    httpd = None if LIVE else serve()
     fails = []
 
     def expect(cond, msg):
@@ -183,13 +185,13 @@ def run():
         browser = launch(p, args=['--no-sandbox', '--disable-dev-shm-usage', '--autoplay-policy=no-user-gesture-required',
                                   '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
         for (w, h) in [(412, 900), (360, 740)]:
-            ctx = browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, permissions=['microphone'], locale='ko-KR')
+            ctx = browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, permissions=['microphone'], locale='ko-KR', service_workers=('block' if LIVE else 'allow'))
             rts = install_routes(ctx)
             page = ctx.new_page()
             errs = []
             page.on('pageerror', lambda e: errs.append(str(e)))
             print('== %dx%d ==' % (w, h), flush=True)
-            page.goto('http://127.0.0.1:%d/talk.html?v=801p' % PORT, wait_until='domcontentloaded')
+            page.goto((LIVE_URL + ('&t=%d' % int(time.time())) if LIVE else ('http://127.0.0.1:%d/talk.html?v=801p' % PORT)), wait_until='domcontentloaded')
             page.wait_for_function('window.__talk && document.querySelector("#allMenuBtn")', timeout=15000)
             page.wait_for_timeout(600)
 
@@ -395,8 +397,8 @@ def run():
             page.screenshot(path='%s/v801p_%dx%d_final.png' % (SHOTS, w, h))
             ctx.close()
         browser.close()
-    httpd.shutdown()
-    print('\n==== SUMMARY v801p ====', flush=True)
+    if httpd: httpd.shutdown()
+    print('\n==== SUMMARY v801p (%s) ====' % ('LIVE' if LIVE else 'LOCAL'), flush=True)
     print('PASS' if not fails else 'FAIL(%d)' % len(fails), flush=True)
     for f in fails:
         print(' - ' + f)
