@@ -20,7 +20,7 @@
   if (window.__rkDaily789) return;
   window.__rkDaily789 = 1;
 
-  var V = '801t';
+  var V = '801u';
   var JSON_URL = 'assets/rekki-daily.json?v=' + V;
   var HIST_URL = 'assets/rekki-daily-history.json?v=' + V;
 
@@ -335,13 +335,24 @@
     }
     if (!out.length) return '';
     var s2 = ' ' + out.join(' ');
-    return long ? s2.slice(0, 1100) : s2.slice(0, 300);   /* 지침 길이 상한 — 넘치면 잘라 넣는다 */
+    return long ? s2.slice(0, 7200) : s2.slice(0, 300);   /* v801t — 실시간 지침은 규칙 전체(41개·약 6.4천자)까지, 글 대화는 300자만 */
   }
 
+  /* v801t — 레키교육(사장님 지시 2026-12-19): 하루 동안 새로 배운 규칙·현장 사례(이력의 education)를 말귀 통로에 넣는다 */
+  function eduLine(max) {
+    var its = (H && H.items) || [], out = [];
+    for (var i = 0; i < its.length; i++) {
+      var e = its[i] && its[i].education;
+      if (e && e.length) for (var j = 0; j < e.length; j++) { if (e[j] && e[j].text) out.push(String(e[j].text).trim()); }
+    }
+    if (!out.length) return '';
+    var s = ' [레키 교육] ' + out.join(' ');
+    return (max && s.length > max) ? s.slice(0, max) : s;
+  }
   function shortLine() {
     /* 글 대화(memorySummary)용 — 길이 예산이 좁아 아주 짧게 */
     return '[오늘의 레키] 오늘(' + D.date + (D.weekday ? ' ' + D.weekday : '') + ') 내 모습은 「' + D.title + '」('
-      + (D.features || []).join('·') + '). 「오늘 내 모습 어때?」 하고 물으면 이대로 답한다.';
+      + (D.features || []).join('·') + '). 「오늘 내 모습 어때?」 하고 물으면 이대로 답한다.' + eduLine(1200);
   }
   function longLine() {
     var past = ((H && H.items) || []).filter(function (i) { return i && i.date !== D.date; })
