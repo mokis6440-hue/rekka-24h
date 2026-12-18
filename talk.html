@@ -8,7 +8,7 @@
 <meta name="description" content="렉카연대 24시 톡방 전용 테스트 화면 — 위 앱 화면(자동 말림) + 아래 레키 톡방(손톱↔손바닥 레키 · 톡방 마이크)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon-64.png">
-<link rel="stylesheet" href="assets/talk-mode.css?v=801n3">
+<link rel="stylesheet" href="assets/talk-mode.css?v=801p">
 </head>
 <body>
 <div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
@@ -31,6 +31,13 @@
       </div>
     </div>
 
+    <!-- v801p — 반투명 유리 알약 형태 투명 탭 줄: 좌(? 사용법) · 중(메인) · 우(연관 화면) -->
+    <div class="tr-pilltabs" id="pillTabs" role="tablist" aria-label="위 화면 3칸 전환" hidden>
+      <button type="button" class="tr-ptab tr-ptab-l" id="ptabLeft" role="tab" aria-selected="false">‹ ? 사용법</button>
+      <button type="button" class="tr-ptab tr-ptab-c on" id="ptabCenter" role="tab" aria-selected="true">● 도로 CCTV</button>
+      <button type="button" class="tr-ptab tr-ptab-r" id="ptabRight" role="tab" aria-selected="false">경로 지도 ›</button>
+    </div>
+
     <div class="tr-app-views" id="appViews">
 
       <!-- 홈 -->
@@ -45,7 +52,7 @@
             <div class="tr-home-hero-tx">
               <span class="tr-kicker">톡방 전용 테스트</span>
               <h1>말만 하세요.<br>위는 앱, 아래는 레키.</h1>
-              <p>“CCTV 보여줘” · “매송 IC에서 천안 IC까지” · “표준 요금표 띄워줘”</p>
+              <p>말 한마디면 CCTV·지도·요금·서류까지, 필요한 화면만 바로 열려요</p>
             </div>
           </div>
           <div class="tr-home-tiles">
@@ -55,6 +62,7 @@
             <button type="button" class="tr-tile" data-goto="naver"><b>네이버</b><span>검색·지도 바로 열기</span></button>
             <button type="button" class="tr-tile wide" data-goto="main"><b>본 앱 열기</b><span>24시 앱을 위 화면 그대로</span></button>
           </div>
+          <button type="button" class="tr-allmenu-btn" id="allMenuBtn"><b>전체 메뉴 한눈에 보기 (60+)</b><span>4분야</span></button>
         </div>
       </section>
 
@@ -138,6 +146,14 @@
       <!-- 본 앱 (처음 열 때 한 번만 iframe 생성 후 유지) -->
       <section class="tr-view tr-view-main" data-view="main" aria-label="본 앱">
         <iframe id="mainFrame" class="tr-main-frame" title="렉카연대 24시 본 앱" allow="microphone; camera; geolocation"></iframe>
+      </section>
+
+      <!-- v801p — 3칸 좌측(?) 사용법 안내 판 · 우측 연관 화면 판 (열 때마다 내용을 채운다) -->
+      <section class="tr-pane tr-pane-left" id="paneLeft" aria-label="사용법 안내">
+        <div class="tr-pane-in" id="paneLeftIn"></div>
+      </section>
+      <section class="tr-pane tr-pane-right" id="paneRight" aria-label="연관 화면">
+        <div class="tr-pane-in" id="paneRightIn"></div>
       </section>
 
       <!-- 즉시 뜨는 로딩 카드 — 레키 아래에 '요청한 정확한 항목 이름 + 여는 중' -->
@@ -231,9 +247,28 @@
     </form>
   </section>
 
+  <!-- v801p — [전체 메뉴 한눈에 보기 (60+)] 4분야 서랍 -->
+  <section class="tr-menu-sheet" id="allMenuSheet" hidden role="dialog" aria-modal="true" aria-label="전체 메뉴 한눈에 보기">
+    <div class="tr-ms-back" id="allMenuBack" aria-hidden="true"></div>
+    <div class="tr-ms-panel">
+      <div class="tr-ms-head">
+        <b>전체 메뉴 한눈에 보기</b>
+        <span class="tr-ms-count" id="allMenuCount">60+</span>
+        <button type="button" class="tr-ms-x" id="allMenuClose" aria-label="전체 메뉴 닫기">✕</button>
+      </div>
+      <div class="tr-ms-cats" id="allMenuCats" role="tablist" aria-label="메뉴 분야">
+        <button type="button" class="tr-ms-cat on" data-cat="0" role="tab" aria-selected="true">① 출동·요금·서류</button>
+        <button type="button" class="tr-ms-cat" data-cat="1" role="tab" aria-selected="false">② 카메라·AI 판독</button>
+        <button type="button" class="tr-ms-cat" data-cat="2" role="tab" aria-selected="false">③ CCTV·길·날씨</button>
+        <button type="button" class="tr-ms-cat" data-cat="3" role="tab" aria-selected="false">④ TV·노래방·입점</button>
+      </div>
+      <div class="tr-ms-list" id="allMenuList"></div>
+    </div>
+  </section>
+
 </div>
 
 <script src="assets/hls.min.js?v=557"></script>
-<script src="assets/talk-mode.js?v=801n3"></script>
+<script src="assets/talk-mode.js?v=801p"></script>
 </body>
 </html>

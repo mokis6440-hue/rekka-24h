@@ -98,7 +98,10 @@
     speakSeq: 0, recStart: 0,
     continuous: false, contSilent: 0, contTimer: 0,   /* v801m — 연속 대화(핸즈프리) */
     sizeLock: '',                                    /* v801m — 말로 위 화면 크기 조절('' 자동 | full/big/normal/small/hide) */
-    chatGen: 0                                       /* v801n — 채팅방 지우기 세대(지우기 전 요청의 늦은 답이 다시 뜨지 않게) */
+    chatGen: 0,                                      /* v801n — 채팅방 지우기 세대(지우기 전 요청의 늦은 답이 다시 뜨지 않게) */
+    pane: 'center',                                  /* v801p — 위 화면 3칸: center | left(사용법) | right(연관) */
+    leftSlot: 'guide',                               /* v801p — 왼쪽 칸 장전(기본 ? 사용법 / 말로 교체) */
+    rightSlot: null                                  /* v801p — 오른쪽 칸 장전(null = 화면별 기본 연관 화면) */
   };
 
   /* ══ 1. 위 화면 자동 말림 + 손잡이 드래그/고정 ═══════════════════════ */
@@ -344,6 +347,9 @@
       state.view = name;
       root.setAttribute('data-view', name);
       pauseHiddenMedia(name);
+      onViewChanged(name);       /* v801p — 3칸 슬롯 초기화 + 투명 탭 라벨 갱신 */
+    } else if (state.pane !== 'center') {
+      state.pane = 'center'; root.setAttribute('data-pane', 'center'); renderSlots();
     }
     if (name === 'cctv') onShowCctv(opts);
     else if (name === 'route') {
@@ -1061,6 +1067,9 @@
     var cmd = String(intent.command || '').trim();
     var raw = (cmd || q || '').trim();
     var all = (cmd + ' ' + q).trim();
+    /* 말로 좌·우 칸에 화면 준비 (v801p) */
+    var slotI = matchSlotAssignCmd(raw) || matchSlotAssignCmd(q);
+    if (slotI) { var slotR = applySlotAssign(slotI); return { kind: 'slot', side: slotR.side, view: slotR.view, label: slotR.label }; }
     /* 말로 화면 크기 조절 (v801m) */
     var szI = matchScreenCmd(raw) || matchScreenCmd(q);
     if (szI) { var szR = applyScreenCmd(szI); return { kind: 'screen', size: szR }; }
@@ -1096,6 +1105,8 @@
   function applyLocalOnly(q) {
     /* 모델 없이도 분명한 말은 바로 (속도) */
     var s = String(q || '').replace(/\s+/g, ' ').trim();
+    var slotL = matchSlotAssignCmd(s);
+    if (slotL) { var slotLR = applySlotAssign(slotL); return { kind: 'slot', side: slotLR.side, view: slotLR.view, label: slotLR.label }; }
     var szL = matchScreenCmd(s);
     if (szL) { var szLR = applyScreenCmd(szL); return { kind: 'screen', size: szLR }; }
     if (isYoutubeCommand(s)) {
@@ -1115,6 +1126,7 @@
     }, 6000).catch(function () {});
   }
   async function actionReply(act) {
+    if (act.kind === 'slot') return slotReplyText(act);
     if (act.kind === 'screen') return sizeReplyText(act.size);
     if (act.kind === 'route') {
       var R = null;
@@ -1167,6 +1179,21 @@
       clearChatRoom();
       finishTurn();
       setStatus(state.continuous ? '연속 대화 중 · 말하면 바로 이어져요' : '채팅방을 비웠어요 · 말하거나 눌러 보세요');
+      return;
+    }
+    /* v801p — 말로 좌·우 칸에 화면 준비: "오른쪽에 유튜브 준비해 줘" → 옆 칸 장전 + 탭 라벨 갱신 (네트워크 없이 즉시) */
+    var slotCmd = matchSlotAssignCmd(text);
+    if (slotCmd) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      setStatus('옆 칸을 준비하는 중…');
+      var sres = applySlotAssign(slotCmd);
+      finishWithReply(slotReplyText(sres), { intent: 'slot', command: sres }, null);
       return;
     }
     if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
@@ -1883,6 +1910,503 @@
     }
   } catch (e) {}
 
+  /* ══ 12. v801p — 위 화면 3칸(좌 ? 사용법 · 중 메인 · 우 연관 화면) + 투명 탭 + 스와이프 ══
+     · 기능 뷰(도로 CCTV / 경로 지도 / 표준 요금표 / 유튜브 / 네이버)를 열면 항상 3칸 구조
+         가운데 = 방금 연 본 메인 화면 · 왼쪽 = [? 사용법] 안내 카드(예시 말 3~4개 + 눌러서 실행)
+         오른쪽 = 거기서 이어지는 연관 다음 화면(바로 로드/전환 또는 본 앱 연결)
+     · 상단 반투명 유리 알약 탭 줄: ‹ ? 사용법 · ● 메인 이름 · 연관 화면 › (터치 즉시 전환)
+     · 좌우 스와이프(touchstart/touchend 가로 이동 ≥ 45px) — 지도·iframe·영상 내부 드래그는 건드리지 않음
+     · 말로 "오른쪽에 유튜브 준비해 줘" → matchSlotAssignCmd → 옆 칸 장전 + 탭 라벨 갱신
+     · 홈 [전체 메뉴 한눈에 보기 (60+)] → 4분야 서랍(70개) → 톡방 뷰 즉시 전환 / 본 앱 화면 연결 */
+  var FEATURE_VIEWS = ['cctv', 'route', 'fee', 'youtube', 'naver'];
+  var VIEW_LABEL = { home: '처음', cctv: '도로 CCTV', route: '경로 지도', fee: '표준 요금표', youtube: '유튜브', naver: '네이버', main: '본 앱' };
+  var DEFAULT_RIGHT = { cctv: 'route', route: 'cctv', naver: 'youtube', fee: 'rel:fee', youtube: 'rel:youtube' };
+  var REL_LABEL = { 'rel:fee': '요금 계산기·동의서', 'rel:youtube': '레키 TV·노래방', guide: '사용법' };
+  var FULL_SRC = { consent: 'apps', obs: 'apps', promo: 'apps', radio: 'apps', sos: 'apps' };
+  var pillTabs = $('#pillTabs'), ptabLeft = $('#ptabLeft'), ptabCenter = $('#ptabCenter'), ptabRight = $('#ptabRight');
+  var paneLeftIn = $('#paneLeftIn'), paneRightIn = $('#paneRightIn');
+  var allMenuSheet = $('#allMenuSheet'), allMenuCats = $('#allMenuCats'), allMenuList = $('#allMenuList'), allMenuCount = $('#allMenuCount'), allMenuBtn = $('#allMenuBtn');
+  var menuCat = 0;
+
+  function isFeatureView(v) { return FEATURE_VIEWS.indexOf(v) >= 0; }
+  function slotLabel(key) { return REL_LABEL[key] || VIEW_LABEL[key] || key; }
+  function currentRightSlot() {
+    if (state.rightSlot) return state.rightSlot;
+    return DEFAULT_RIGHT[state.view] || 'youtube';
+  }
+
+  /* ── 투명 탭 줄 라벨·활성 표시 ── */
+  function renderSlots() {
+    var f = isFeatureView(state.view);
+    if (pillTabs) pillTabs.hidden = !f;
+    root.classList.toggle('tr-p3', f);
+    if (!f) return;
+    var lk = state.leftSlot || 'guide';
+    var rk = currentRightSlot();
+    if (ptabLeft) ptabLeft.textContent = '‹ ' + (lk === 'guide' ? '? 사용법' : slotLabel(lk));
+    if (ptabCenter) ptabCenter.textContent = '● ' + (VIEW_LABEL[state.view] || '메인');
+    if (ptabRight) ptabRight.textContent = slotLabel(rk) + ' ›';
+    [[ptabLeft, 'left'], [ptabCenter, 'center'], [ptabRight, 'right']].forEach(function (pr) {
+      var b = pr[0]; if (!b) return;
+      var on = state.pane === pr[1];
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+
+  function onViewChanged(name) {
+    state.leftSlot = 'guide';
+    state.rightSlot = null;
+    state.pane = 'center';
+    root.setAttribute('data-pane', 'center');
+    renderSlots();
+  }
+
+  function showPane(which) {
+    if (!isFeatureView(state.view)) which = 'center';
+    state.pane = which;
+    root.setAttribute('data-pane', which);
+    if (which === 'left') renderGuide();
+    if (which === 'right') renderRight();
+    renderSlots();
+    noteActivity(); updateAuto();
+  }
+
+  /* ── 좌측 [? 사용법] 안내 카드 — 이 화면에서 말로 시킬 수 있는 예시 3~4개 + 누르면 실행되는 칩 ── */
+  var GUIDE = {
+    cctv: {
+      sub: '이렇게 말하면 도로 CCTV가 바로 열려요',
+      tips: [
+        ['CCTV 보여줘', '내 주변 도로 CCTV'],
+        ['고속도로 CCTV 보여줘', '고속도로 실시간 영상'],
+        ['오른쪽에 경로 지도 준비해 줘', '오른쪽 칸에 장전'],
+        ['전체 창 열어', '위 화면 크게 보기']
+      ],
+      note: '카드를 톡 하면 크게, 다시 톡 하면 원래 2열로 돌아와요.'
+    },
+    route: {
+      sub: '이렇게 말하면 경로 지도가 바로 열려요',
+      tips: [
+        ['매송 IC에서 천안 IC까지', '출발지→도착지 경로'],
+        ['오른쪽에 도로 CCTV 준비해 줘', '오른쪽 칸에 장전'],
+        ['화면 늘려 줘', '위 화면 크게 보기'],
+        ['원래대로', '기본 크기로']
+      ],
+      note: '지도를 문질러도 화면은 안 넘어가요 · 위쪽 막대를 밀어서 넘겨요.'
+    },
+    fee: {
+      sub: '이렇게 말하면 표준 요금표가 바로 열려요',
+      tips: [
+        ['표준 요금표 띄워줘', '국토부 구난요금 표'],
+        ['표준요금 계산서 전체 창으로 보여줘', '전체 창으로 크게'],
+        ['오른쪽에 경로 지도 준비해 줘', '오른쪽 칸에 장전'],
+        ['화면 줄여 줘', '위 화면 작게']
+      ],
+      note: '오른쪽으로 넘기면 요금 계산기·구난동의서로 바로 이어져요.'
+    },
+    youtube: {
+      sub: '이렇게 말하면 유튜브가 위 화면에 바로 틀려요',
+      tips: [
+        ['유튜브에서 임영웅 틀어줘', '검색해서 바로 재생'],
+        ['임영웅 노래 틀어줘', '유튜브 화면에선 노래만 말해도 재생'],
+        ['유튜브 열어줘', '유튜브 화면 열기'],
+        ['화면 늘려 줘', '위 화면 크게']
+      ],
+      note: '오른쪽으로 넘기면 레키 TV·노래방으로 이어져요.'
+    },
+    naver: {
+      sub: '이렇게 말하면 네이버가 바로 열려요',
+      tips: [
+        ['네이버에서 화성 렉카 검색해줘', '검색어를 말하면 바로'],
+        ['네이버 열어줘', '네이버 첫 화면'],
+        ['오른쪽에 유튜브 준비해 줘', '오른쪽 칸에 장전'],
+        ['전체 창 열어', '위 화면 크게']
+      ],
+      note: '네이버는 새 탭에서 열리고 이 톡방 화면은 그대로 남아 있어요.'
+    }
+  };
+
+  function renderGuide() {
+    if (!paneLeftIn) return;
+    var g = GUIDE[state.view];
+    if (!g) { paneLeftIn.innerHTML = ''; return; }
+    var h = '<div class="tr-guide-head"><span class="tr-guide-badge">? 사용법</span>'
+      + '<b>' + esc(VIEW_LABEL[state.view] || '') + ' 사용법</b>'
+      + '<span class="tr-guide-sub">' + esc(g.sub) + '</span></div><div class="tr-guide-list">';
+    g.tips.forEach(function (tp) {
+      h += '<button type="button" class="tr-gchip" data-say="' + esc(tp[0]) + '">'
+        + '<span class="tr-gchip-q">말</span>'
+        + '<span class="tr-gchip-tx"><b>“' + esc(tp[0]) + '”</b><i>' + esc(tp[1]) + '</i></span></button>';
+    });
+    h += '</div><p class="tr-guide-note">' + esc(g.note) + '</p>'
+      + '<div class="tr-guide-foot"><button type="button" class="tr-gback" data-pane-back="1">‹ 가운데 화면으로</button></div>';
+    paneLeftIn.innerHTML = h;
+  }
+
+  /* ── 우측 연관 화면 판 (본 앱 연결이 필요한 경우: 요금 계산기·구난동의서 / 레키 TV·노래방) ── */
+  function renderRight() {
+    if (!paneRightIn) return;
+    var rk = currentRightSlot();
+    var h = '';
+    if (rk === 'rel:fee') {
+      h = '<div class="tr-rel-head"><span class="tr-rel-badge">연관 화면</span><b>요금 계산기 · 구난동의서</b>'
+        + '<span class="tr-rel-sub">표준 요금표에서 바로 이어지는 본 앱 화면이에요</span></div>'
+        + '<div class="tr-rel-acts">'
+        + '<button type="button" class="tr-rel-btn" data-full="fee"><b>요금 계산기 열기</b><span>거리·톤수로 표준요금 자동 계산</span></button>'
+        + '<button type="button" class="tr-rel-btn alt" data-full="consent"><b>구난동의서 바로 열기</b><span>현장 서명 · 이미지 저장</span></button>'
+        + '</div><div class="tr-rel-foot"><button type="button" class="tr-gback" data-pane-back="1">‹ 가운데 화면으로</button></div>';
+    } else if (rk === 'rel:youtube') {
+      h = '<div class="tr-rel-head"><span class="tr-rel-badge">연관 화면</span><b>레키 TV · 노래방</b>'
+        + '<span class="tr-rel-sub">유튜브에서 바로 이어지는 본 앱 화면이에요</span></div>'
+        + '<div class="tr-rel-acts">'
+        + '<button type="button" class="tr-rel-btn" data-full="tv"><b>레키 TV 열기</b><span>손안의 TV · 채널 바로 보기</span></button>'
+        + '<button type="button" class="tr-rel-btn alt" data-full="karaoke"><b>노래방 열기</b><span>레키 노래방 · 반주에 맞춰</span></button>'
+        + '</div><div class="tr-rel-foot"><button type="button" class="tr-gback" data-pane-back="1">‹ 가운데 화면으로</button></div>';
+    } else if (rk === 'guide') {
+      h = '<div class="tr-rel-head"><span class="tr-rel-badge">연관 화면</span><b>? 사용법</b>'
+        + '<span class="tr-rel-sub">왼쪽 칸의 사용법 안내를 함께 볼 수 있어요</span></div>'
+        + '<div class="tr-rel-acts"><button type="button" class="tr-rel-btn" data-pane-left-here="1"><b>사용법 보기</b><span>이 화면에서 말로 시킬 수 있는 예시</span></button></div>'
+        + '<div class="tr-rel-foot"><button type="button" class="tr-gback" data-pane-back="1">‹ 가운데 화면으로</button></div>';
+    } else {
+      h = '<div class="tr-rel-head"><span class="tr-rel-badge">연관 화면</span><b>' + esc(slotLabel(rk)) + '</b></div>'
+        + '<div class="tr-rel-acts"><button type="button" class="tr-rel-btn" data-open-view="' + esc(rk) + '"><b>' + esc(slotLabel(rk)) + ' 열기</b></button></div>'
+        + '<div class="tr-rel-foot"><button type="button" class="tr-gback" data-pane-back="1">‹ 가운데 화면으로</button></div>';
+    }
+    paneRightIn.innerHTML = h;
+  }
+
+  /* ── 칸 활성화(탭 누름 / 스와이프) ── */
+  function openViewFrom(name, dir) {
+    if (!viewEls[name]) return;
+    openView(name, { raw: '' });
+    var el = viewEls[name];
+    if (el) {
+      el.classList.remove('tr-slide-l', 'tr-slide-r');
+      void el.offsetWidth;
+      el.classList.add(dir === 'left' ? 'tr-slide-l' : 'tr-slide-r');
+      setTimeout(function () { el.classList.remove('tr-slide-l', 'tr-slide-r'); }, 420);
+    }
+    noteActivity(); updateAuto();
+  }
+  function activateSlot(side) {
+    if (!isFeatureView(state.view)) return;
+    if (side === 'left') {
+      var lk = state.leftSlot || 'guide';
+      if (lk === 'guide') { showPane('left'); return; }
+      openViewFrom(lk, 'left');
+      return;
+    }
+    var rk = currentRightSlot();
+    if (rk === 'rel:fee' || rk === 'rel:youtube') { showPane('right'); return; }
+    if (rk === 'guide') { showPane('left'); return; }
+    openViewFrom(rk, 'right');
+  }
+
+  /* ── 좌우 터치 스와이프: 상단 바·투명 탭 줄·비지도 패널에서만 (≥45px) ── */
+  var swipeSt = { x: 0, y: 0, ok: false };
+  function swipeBlocked(t) {
+    if (!t || !t.closest) return false;
+    if (t.closest('iframe, .tr-route-map, .tr-yt-player-wrap, .tr-cctv-grid, input, textarea, select, .tr-app-loading')) return true;
+    return false;
+  }
+  function handleSwipe(dir) {
+    /* dir = 손가락이 간 방향: 'left' = 왼쪽으로 밀어 오른쪽 칸 보기, 'right' = 오른쪽으로 밀어 왼쪽 칸 보기 */
+    if (!isFeatureView(state.view)) return;
+    if (dir === 'left') {
+      if (state.pane === 'right') return;
+      if (state.pane === 'left') { showPane('center'); return; }
+      activateSlot('right');
+    } else if (dir === 'right') {
+      if (state.pane === 'left') return;
+      if (state.pane === 'right') { showPane('center'); return; }
+      activateSlot('left');
+    }
+    try { console.log('[talk] swipe ' + dir + ' -> pane ' + state.pane); } catch (e) {}
+  }
+  appPane.addEventListener('touchstart', function (e) {
+    if (!isFeatureView(state.view) || !e.touches || e.touches.length !== 1) { swipeSt.ok = false; return; }
+    if (swipeBlocked(e.target)) { swipeSt.ok = false; return; }
+    swipeSt.x = e.touches[0].clientX; swipeSt.y = e.touches[0].clientY; swipeSt.ok = true;
+  }, { passive: true });
+  appPane.addEventListener('touchend', function (e) {
+    if (!swipeSt.ok) return; swipeSt.ok = false;
+    var tt = (e.changedTouches && e.changedTouches[0]); if (!tt) return;
+    var dx = tt.clientX - swipeSt.x, dy = tt.clientY - swipeSt.y;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    handleSwipe(dx < 0 ? 'left' : 'right');
+  }, { passive: true });
+  appPane.addEventListener('touchcancel', function () { swipeSt.ok = false; }, { passive: true });
+
+  /* ── 투명 탭 줄 클릭 · 좌우 판 안의 버튼들 ── */
+  if (ptabLeft) ptabLeft.addEventListener('click', function () { if (state.pane === 'left') showPane('center'); else activateSlot('left'); });
+  if (ptabCenter) ptabCenter.addEventListener('click', function () { showPane('center'); });
+  if (ptabRight) ptabRight.addEventListener('click', function () { if (state.pane === 'right') showPane('center'); else activateSlot('right'); });
+  if (paneLeftIn) paneLeftIn.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.tr-gchip, [data-pane-back]') : null;
+    if (!b) return;
+    if (b.hasAttribute('data-pane-back')) { showPane('center'); return; }
+    var say = b.getAttribute('data-say') || '';
+    if (say && !state.busy) { handleUserText(say, { via: 'guide' }); }
+  });
+  if (paneRightIn) paneRightIn.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-full], [data-pane-back], [data-open-view], [data-pane-left-here]') : null;
+    if (!b) return;
+    if (b.hasAttribute('data-pane-back')) { showPane('center'); return; }
+    if (b.hasAttribute('data-pane-left-here')) { showPane('left'); return; }
+    var ov = b.getAttribute('data-open-view');
+    if (ov) { openViewFrom(ov, 'right'); return; }
+    var fk = b.getAttribute('data-full');
+    if (fk === 'fee') { openFullApp({ key: 'fee' }, '요금 계산기'); return; }
+    if (fk === 'consent') { openFullApp({ key: 'consent' }, '구난동의서'); return; }
+    if (fk === 'tv') { openFullApp({ tv: 'youtube' }, '레키 TV'); return; }
+    if (fk === 'karaoke') { openFullApp({ fn: 'rkKaraokeOpen', args: [{}] }, '노래방'); return; }
+  });
+
+  /* ── 말로 좌·우 칸 직접 지정: "오른쪽에 유튜브 준비해 줘" · "우측에 CCTV 넣어 줘" · "왼쪽에 표준 요금표 깔아 줘" ── */
+  var SLOT_TARGETS = [
+    [/사용\s*법|가이드|안내\s*카드/, 'guide', '사용법'],
+    [/(도로\s*)?(cctv|씨씨티브이)/i, 'cctv', '도로 CCTV'],
+    [/경로\s*지도|길\s*찾기|내\s*위치|지도/, 'route', '경로 지도'],
+    [/표준\s*요금표|표준\s*요금|요금표|요금\s*계산서/, 'fee', '표준 요금표'],
+    [/유튜브|유투브|youtube/i, 'youtube', '유튜브'],
+    [/네이버/, 'naver', '네이버']
+  ];
+  function matchSlotAssignCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    var side = null;
+    if (/(오른쪽|오른편|우측|우편)/.test(s)) side = 'right';
+    else if (/(왼쪽|왼편|좌측|좌편)/.test(s)) side = 'left';
+    if (!side) return null;
+    /* "오른쪽에 있는 유튜브 보여줘"처럼 위치를 묻는 말은 양보 */
+    if (/(오른쪽|왼쪽|우측|좌측)에\s*(있|보이는|있는)/.test(s)) return null;
+    if (!/(준비|넣어|넣|깔아|깔|세팅|채워|채우|놓아|놓|띄워|올려|바꿔|박아|장전)/.test(s)) return null;
+    var view = null, label = '';
+    for (var i = 0; i < SLOT_TARGETS.length; i++) {
+      if (SLOT_TARGETS[i][0].test(s)) { view = SLOT_TARGETS[i][1]; label = SLOT_TARGETS[i][2]; break; }
+    }
+    if (!view) return null;
+    return { kind: 'slot', side: side, view: view, label: label };
+  }
+  function applySlotAssign(cmd) {
+    if (!cmd) return null;
+    if (cmd.side === 'left') state.leftSlot = cmd.view; else state.rightSlot = cmd.view;
+    renderSlots();
+    if (state.pane === 'left') renderGuide();
+    if (state.pane === 'right') renderRight();
+    noteActivity(); updateAuto();
+    try { console.log('[talk] slot ' + cmd.side + ' -> ' + cmd.view); } catch (e) {}
+    return cmd;
+  }
+  function josaEul(w) {
+    var str = String(w || '');
+    var c = str.slice(-1), code = c.charCodeAt(0);
+    if (code >= 0xAC00 && code <= 0xD7A3) return ((code - 0xAC00) % 28) ? '을' : '를';
+    if (/[a-zA-Z]/.test(c)) return /[bcdklmnprt]/i.test(c) && !/[aeiou]/i.test(c) ? '을' : '를';
+    return '을';
+  }
+  function slotReplyText(cmd) {
+    if (!cmd) return '네, 사장님!';
+    var lb = cmd.label || slotLabel(cmd.view) || cmd.view;
+    var sideKo = cmd.side === 'right' ? '오른쪽' : '왼쪽';
+    return '네, ' + sideKo + ' 칸에 ' + lb + josaEul(lb) + ' 준비해 뒀어요! 옆으로 넘기면 바로 나와요.';
+  }
+
+  /* ── 본 앱 화면 연결: 톡방 위 화면을 본 앱(main iframe)으로 바꾸고 해당 기능을 부른다 ── */
+  function openFullApp(spec, label) {
+    spec = spec || {}; label = label || '본 앱 화면';
+    if (state.rec) stopRec('cancel');
+    if (state.speaking) stopSpeak(false);
+    if (state.view !== 'main') openView('main', { raw: '' });
+    var tk = showLoading('본 앱에서 ' + label + ' 여는 중이에요...', 300);
+    var t0 = Date.now(), done = false;
+    function finish(ok) {
+      if (done) return; done = true;
+      hideLoading(tk);
+      try { if (ok) window.__talkFullOk = label; else window.__talkFullFail = label; } catch (e0) {}
+      if (!ok) { setStatus('본 앱 화면을 찾지 못했어요'); addBubble('sys', label + ' 화면을 본 앱에서 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }
+    }
+    function tryRun() {
+      if (done) return;
+      var w = null; try { w = mainFrame.contentWindow; } catch (e1) {}
+      var ok = false;
+      if (w) {
+        try {
+          if (spec.key) {
+            if (typeof w.rkMenuRunKey === 'function') ok = !!w.rkMenuRunKey(spec.key, FULL_SRC[spec.key] || 'gate');
+          } else if (spec.tv) {
+            if (typeof w.rkVsOpen === 'function') {
+              w.rkVsOpen();
+              var n = 0, tim = setInterval(function () {
+                n++;
+                var o = false;
+                try { o = !!(w.rkTvOpen && w.rkTvOpen(spec.tv)); } catch (eTv) {}
+                if (o || n > 12) clearInterval(tim);
+              }, 250);
+              ok = true;
+            }
+          } else if (spec.fn) {
+            var f = w[spec.fn];
+            if (typeof f === 'function') { var r = f.apply(w, spec.args || []); ok = (r !== false); }
+          }
+        } catch (e2) { ok = false; }
+      }
+      if (ok) { finish(true); return; }
+      if (Date.now() - t0 > 15000) { finish(false); return; }
+      setTimeout(tryRun, 300);
+    }
+    tryRun();
+  }
+
+  /* ── [전체 메뉴 한눈에 보기 (60+)] 4분야 서랍 (70개 항목) ──
+     각 항목: [이름, 말로 부르는 법, 동작]
+       view:<톡방 뷰> · gate:<본 앱 메뉴 키> · fn:<본 앱 함수> · tv:<채널> · calc / box */
+  var ALL_MENU = [
+    { cat: '① 출동·요금·서류', items: [
+      ['표준 요금표', '요금표 열어줘', 'view:fee'],
+      ['요금 계산기', '요금 계산기 열어줘', 'gate:fee'],
+      ['표준요금계산서', '표준요금계산서 만들어줘', 'calc'],
+      ['구난동의서', '구난동의서 열어줘', 'gate:consent'],
+      ['만능 문서·동의서', '문서 만들기 열어줘', 'gate:docs'],
+      ['만능 문서함', '문서함 열어줘', 'box'],
+      ['세금계산서', '세금계산서 열어줘', 'gate:tax'],
+      ['전국 관제', '전국 관제 열어줘', 'gate:obs'],
+      ['공개 라이브 전국관제', '공개 관제 보여줘', 'fn:rkPublicOpen'],
+      ['청구·견적', '청구 견적 열어줘', 'gate:bill'],
+      ['라이드 청구·정산', '라이드 청구 열어줘', 'gate:bill'],
+      ['물류 관제', '물류 관제 열어줘', 'gate:meet'],
+      ['법인·물류 ERS', '물류 ERS 열어줘', 'gate:erp'],
+      ['업체·고객 등록', '업체 등록해줘', 'gate:reg'],
+      ['업체 검색', '주변 업체 찾아줘', 'gate:search'],
+      ['내 차 등록', '내 차 등록해줘', 'gate:carreg'],
+      ['내 차 정보', '내 차 정보 보여줘', 'gate:carinfo'],
+      ['가족·모임방', '가족 모임방 열어줘', 'gate:grp'],
+      ['명함 저장', '명함 저장해줘', 'gate:card'],
+      ['전화·비상콜', '전화 걸어줘', 'gate:call'],
+      ['긴급 비상콜', '비상콜 눌러줘', 'gate:sos'],
+      ['생활·기상 정보', '날씨 보여줘', 'gate:life']
+    ] },
+    { cat: '② 카메라·AI 판독', items: [
+      ['만능 카메라', '만능 카메라 열어줘', 'gate:cam'],
+      ['사고·부품 판독', '사고 부위 판독해줘', 'gate:cam'],
+      ['차량·특장 판독', '차량 특장 판독해줘', 'gate:cam'],
+      ['번호판 인식', '번호판 읽어줘', 'gate:cam'],
+      ['계기판 경고등 판독', '계기판 경고등 판독해줘', 'gate:cam'],
+      ['5개국어 통역', '통역 열어줘', 'fn:rkTrOpen'],
+      ['사진 번역', '사진 번역해줘', 'fn:rkTrOpen'],
+      ['문서 스캔', '문서 스캔해줘', 'docscan'],
+      ['명함 판독', '명함 읽어줘', 'gate:cam'],
+      ['차량등록증 촬영', '차량등록증 찍어줘', 'gate:cam'],
+      ['사업자등록증 인식', '사업자등록증 읽어줘', 'gate:cam'],
+      ['손글씨 판독', '손글씨 읽어줘', 'gate:cam'],
+      ['타이어·공기압', '타이어 공기압 알려줘', 'gate:cam'],
+      ['주변 유가 조회', '주변 유가 알려줘', 'gate:cam'],
+      ['부품 가격 조회', '부품 가격 알려줘', 'gate:cam'],
+      ['현장 4컷 촬영', '현장 4컷 찍어줘', 'gate:cam']
+    ] },
+    { cat: '③ CCTV·길·날씨', items: [
+      ['전국 도로 CCTV', 'CCTV 보여줘', 'view:cctv'],
+      ['경로 지도', '경로 지도 보여줘', 'view:route'],
+      ['내 위치', '내 위치 보여줘', 'gate:now'],
+      ['고속도로 CCTV', '고속도로 CCTV 보여줘', 'gate:cctv'],
+      ['고속도로 정체·소통', '고속도로 정체 알려줘', 'gate:cctv'],
+      ['교통 정보', '교통 정보 보여줘', 'gate:cctv'],
+      ['CCTV 모니터', 'CCTV 모니터 열어줘', 'gate:cctv'],
+      ['날씨', '날씨 어때', 'gate:life'],
+      ['미세먼지', '미세먼지 알려줘', 'gate:life'],
+      ['도로 노면·빙결', '도로 노면 알려줘', 'gate:life'],
+      ['안개·시정', '안개 알려줘', 'gate:life'],
+      ['실시간 위치 공유', '내 위치 공유해줘', 'gate:now'],
+      ['내비게이션', '내비 열어줘', 'gate:now'],
+      ['사고·돌발 정보', '돌발 정보 보여줘', 'gate:cctv'],
+      ['강수·레이더', '비 오는지 알려줘', 'gate:life'],
+      ['도로 CCTV 지도', '도로 지도 보여줘', 'view:cctv']
+    ] },
+    { cat: '④ TV·노래방·입점', items: [
+      ['유튜브', '유튜브 열어줘', 'view:youtube'],
+      ['네이버', '네이버 열어줘', 'view:naver'],
+      ['레키 TV', '레키 TV 열어줘', 'tv:youtube'],
+      ['노래방', '노래방 열어줘', 'fn:rkKaraokeOpen'],
+      ['라디오·음악', '라디오 틀어줘', 'gate:radio'],
+      ['레키 숏폼', '숏폼 보여줘', 'fn:rkShortsOpen'],
+      ['레키 메신저', '메신저 열어줘', 'fn:rkMsgOpen'],
+      ['레키와 대화', '레키와 대화하자', 'gate:talk'],
+      ['무료 입점', '무료 입점 신청해줘', 'gate:reg'],
+      ['광고·제휴 안내', '광고 제휴 안내해줘', 'gate:promo'],
+      ['사용설명서', '사용설명서 보여줘', 'gate:faq'],
+      ['이용안내·FAQ', '이용안내 보여줘', 'gate:faq'],
+      ['생활편의 통합', '생활편의 열어줘', 'fn:rkLifeOpen'],
+      ['레키 TV 채널', 'TV 채널 보여줘', 'tv:youtube'],
+      ['유튜브 바로보기', '유튜브 틀어줘', 'view:youtube'],
+      ['본 앱 열기', '본 앱 열어줘', 'view:main']
+    ] }
+  ];
+  function allMenuTotal() { var n = 0; ALL_MENU.forEach(function (c) { n += c.items.length; }); return n; }
+
+  function renderAllMenu() {
+    if (!allMenuList) return;
+    var cat = ALL_MENU[menuCat] || ALL_MENU[0];
+    if (allMenuCats) $$('.tr-ms-cat', allMenuCats).forEach(function (b, i) {
+      var on = i === menuCat; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (allMenuCount) allMenuCount.textContent = allMenuTotal() + '개';
+    var h = '';
+    cat.items.forEach(function (it, i) {
+      var who = it[2].indexOf('view:') === 0 ? '톡방 화면에서 바로 열려요' : '본 앱 화면으로 이어져요';
+      h += '<button type="button" class="tr-ms-item" data-ci="' + menuCat + '" data-ii="' + i + '">'
+        + '<span class="tr-ms-tx"><b>' + esc(it[0]) + '</b><i>' + esc(who) + '</i></span>'
+        + '<span class="tr-ms-say">말로: “' + esc(it[1]) + '”</span></button>';
+    });
+    allMenuList.innerHTML = h;
+    try { allMenuList.scrollTop = 0; } catch (e0) {}
+  }
+  function openAllMenu() {
+    if (!allMenuSheet) return;
+    allMenuSheet.hidden = false;
+    renderAllMenu();
+    noteActivity();
+    try { console.log('[talk] all menu open'); } catch (e1) {}
+  }
+  function closeAllMenu() { if (allMenuSheet) allMenuSheet.hidden = true; }
+  function runMenuItem(ci, ii) {
+    var cat = ALL_MENU[ci]; if (!cat) return;
+    var it = cat.items[ii]; if (!it) return;
+    var act = it[2], name = it[0];
+    closeAllMenu();
+    if (act.indexOf('view:') === 0) {
+      var v = act.slice(5);
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      openViewFrom(v, 'right');
+      return;
+    }
+    if (act.indexOf('gate:') === 0) { openFullApp({ key: act.slice(5) }, name); return; }
+    if (act === 'calc') { openFullApp({ fn: 'rkDocCenter', args: ['calc'] }, name); return; }
+    if (act === 'box') { openFullApp({ fn: 'rkDocCenter', args: ['box'] }, name); return; }
+    if (act === 'docscan') { openFullApp({ fn: 'rkDocScan', args: ['note'] }, name); return; }
+    if (act.indexOf('fn:') === 0) { openFullApp({ fn: act.slice(3), args: [] }, name); return; }
+    if (act.indexOf('tv:') === 0) { openFullApp({ tv: act.slice(3) }, name); return; }
+  }
+  function initAllMenu() {
+    if (allMenuBtn) allMenuBtn.addEventListener('click', openAllMenu);
+    if (allMenuCats) allMenuCats.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.tr-ms-cat') : null;
+      if (!b) return;
+      menuCat = Number(b.getAttribute('data-cat')) || 0;
+      renderAllMenu();
+    });
+    if (allMenuList) allMenuList.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.tr-ms-item') : null;
+      if (!b) return;
+      runMenuItem(Number(b.getAttribute('data-ci')), Number(b.getAttribute('data-ii')));
+    });
+    if (allMenuSheet) {
+      var bk = $('#allMenuBack'), x = $('#allMenuClose');
+      if (bk) bk.addEventListener('click', closeAllMenu);
+      if (x) x.addEventListener('click', closeAllMenu);
+    }
+  }
+
   /* 주기 점검: 4.5초 무입력 복귀 · 레키 터치 크기 복귀 */
   setInterval(function () {
     updateAuto();
@@ -1894,10 +2418,13 @@
     syncViewportH();
     root.setAttribute('data-pin', '0');
     root.setAttribute('data-view', state.view);
+    root.setAttribute('data-pane', 'center');
     chips.forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-view') === state.view); });
     viewEls.home.classList.add('is-on');
     syncMicBtn();
     syncContUI();
+    renderSlots();
+    initAllMenu();
     greeting();
     updateRekki();
     updateGrabLabel();
@@ -1917,6 +2444,10 @@
     applySize: applySize,
     matchChatClearCmd: matchChatClearCmd, clearChatRoom: clearChatRoom, clearChatStorage: clearChatStorage,
     transcribe: transcribe, isSttHallucination: isSttHallucination,
+    matchSlotAssignCmd: matchSlotAssignCmd, applySlotAssign: applySlotAssign, slotReplyText: slotReplyText,
+    renderSlots: renderSlots, showPane: showPane, activateSlot: activateSlot, handleSwipe: handleSwipe,
+    openViewFrom: openViewFrom, openFullApp: openFullApp,
+    openAllMenu: openAllMenu, closeAllMenu: closeAllMenu, renderAllMenu: renderAllMenu, ALL_MENU: ALL_MENU,
     SID: SID
   };
 

@@ -18,6 +18,7 @@
         v801n: talk.html 링크 ?v=801n (말로·[지우기] 버튼으로 채팅방 글 지우기).
         v801n2: talk.html 링크 ?v=801n2 (STT 프롬프트 환각 필터 · 무음 과다 전송 방지).
         v801n3: talk.html 링크 ?v=801n3 ("지워줘"·"삭제해줘"·"없애"처럼 짧게만 말해도 채팅방 지우기).
+        v801p: talk.html 링크 ?v=801p (3칸 구조 좌 사용법·중 메인·우 연관 + 투명 탭 + 스와이프 + 말로 좌우 칸 장전 + 전체 메뉴 4분야 서랍).
      ✎ 자가점검: 탭 라벨 말줄임 래퍼(.rk800u-lb) 적용.
    ══════════════════════════════════════════════════════════════════════════ */
 (function (global) {
@@ -467,7 +468,7 @@
 
     if (a === 'talk') {
       /* 레키 톡방 — 위 화면(레키·CCTV) 보며 톡·마이크로 바로 시키는 전용 화면 */
-      setTimeout(function () { try { location.href = './talk.html?v=801n3'; } catch (eT) {} }, 50);
+      setTimeout(function () { try { location.href = './talk.html?v=801p'; } catch (eT) {} }, 50);
       return;
     }
 
