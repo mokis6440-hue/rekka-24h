@@ -59,6 +59,12 @@
   var appLoading = $('#appLoading'), loadTitle = $('#loadTitle'), loadSub = $('#loadSub');
   var contBtn = $('#contBtn'), contLabel = $('#contLabel'), contState = $('#contState');
   var clearChatBtn = $('#clearChatBtn');
+  /* v801q — 포개기 스택 탭 × 버튼 · 전체 메뉴 마퀴 · 우측 볼륨 바 · 🤫 쉿 자막 */
+  var ptabLeftX = $('#ptabLeftX'), ptabCenterX = $('#ptabCenterX'), ptabRightX = $('#ptabRightX');
+  var ptabWrapL = $('#ptabWrapL'), ptabWrapC = $('#ptabWrapC'), ptabWrapR = $('#ptabWrapR');
+  var menuMarquee = $('#menuMarquee'), marqueeTrack = $('#marqueeTrack');
+  var volBar = $('#volBar'), volMute = $('#volMute'), volTrack = $('#volTrack'), volFill = $('#volFill'), volKnob = $('#volKnob'), volVoice = $('#volVoice');
+  var shushCap = $('#shushCap'), shushCapText = $('#shushCapText'), shushBadge = $('#shushBadge');
 
   /* ── 실제로 보이는 화면 높이 반영 ────────────────────────────────────
      안드로이드 Chrome 주소창·내비게이션 바·키보드가 바뀌어도
@@ -101,7 +107,11 @@
     chatGen: 0,                                      /* v801n — 채팅방 지우기 세대(지우기 전 요청의 늦은 답이 다시 뜨지 않게) */
     pane: 'center',                                  /* v801p — 위 화면 3칸: center | left(사용법) | right(연관) */
     leftSlot: 'guide',                               /* v801p — 왼쪽 칸 장전(기본 ? 사용법 / 말로 교체) */
-    rightSlot: null                                  /* v801p — 오른쪽 칸 장전(null = 화면별 기본 연관 화면) */
+    rightSlot: null,                                 /* v801p — 오른쪽 칸 장전(null = 화면별 기본 연관 화면) */
+    /* v801q — ① 포개기 스택 + ④ 우측 볼륨 바 + ⑤ 🤫 쉿 자막 모드 */
+    stack: [], stackIdx: -1, centerSlot: 'home',     /* 열어 둔 화면을 버리기 전까지 포개어 유지 · 정중앙 메인 자리 */
+    vol: 1, muted: false, shush: false, voiceForce: false,   /* 볼륨(0~1) · 음소거 · 쉿 모드 · 소리 낭독 강제 */
+    pendingPhoneAction: null                          /* v801q+ 전화/문자 문맥 유지: 'call' | 'sms' | null */
   };
 
   /* ══ 1. 위 화면 자동 말림 + 손잡이 드래그/고정 ═══════════════════════ */
@@ -382,11 +392,12 @@
     if (active !== 'cctv') {
       $$('video', cctvGrid).forEach(function (v) { try { v.pause(); } catch (e) {} });
     }
-    /* 유튜브 — 다른 화면으로 갈 때 소리가 겹치지 않게 멈추고 비워 둔다(돌아오면 이어서 재생) */
-    if (active !== 'youtube' && ytFrame && ytFrame.getAttribute('data-vid') && !ytFrame.hidden) {
+    /* 유튜브 — v801q 🤫 쉿 모드: 음악/영상이 재생 중이면 다른 화면으로 바꿔도 멈추지 않고 계속 재생한 채 둔다.
+       (전환해도 소리가 이어지고, 사용자가 말하면 레키는 TTS 없이 자막으로만 조용히 응대)
+       멈춤은 “음악 꺼 줘”·“그만” 같은 정지 말이나 stopMusic() 으로만. */
+    if (active !== 'youtube' && ytFrame && ytFrame.getAttribute('data-vid') && !ytFrame.hidden && ytFrame.getAttribute('data-blank') === '1') {
       try { ytFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*'); } catch (eYp) {}
       try { ytFrame.src = 'about:blank'; } catch (eYb) {}
-      ytFrame.setAttribute('data-blank', '1');
       ytFrame.hidden = true;
     }
     /* 본 앱 iframe 은 같은 출처라 숨길 때 안의 미디어를 조용히 정지시킨다 */
@@ -817,14 +828,31 @@
   }
 
   /* ══ 7. 네이버 · 유튜브 검색 패널 ═══════════════════════════════════ */
-  function setSearchPanel(text, engine) {
+  /* v801q — 네이버 검색어에서 명령어 잔존 제거 (유튜브 parseYoutubeQuery 와 같은 방식)
+     “네이버 열어줘”·“네이버 창 열어줘”·“네이버 화면 보여줘” → 검색어 없음(‘네이버 열기’ 버튼만)
+     “네이버에서 화성 렉카 검색해줘” → 검색어 ‘화성 렉카’ */
+  var NV_HEAD_RE = /(?:^|\s)(?:네이버|naver)(?:에서|에다가|에다|에|로는|로|쪽으로|쪽|검색창|창|화면)?(?=\s|$)/gi;
+  var NV_VERB_RE = /(?:^|\s)(?:검색해\s*줘요?|검색해\s*줘|검색해|검색|찾아\s*줘요?|찾아\s*줘|찾아봐\s*줘?|찾아봐|찾아|틀어\s*줘요?|틀어\s*줘|틀어|열어\s*줘요?|열어\s*줘|열어봐|열어|보여\s*줘요?|보여\s*줘|보여줄래|보여봐|보여|켜\s*줘요?|켜\s*줘|켜봐|켜|화면|창|밑에|밑|아래에|아래|위에|위|좀|한번|빨리|제발|해\s*줘요?|해\s*줘|줘요?)(?=\s|$)/g;
+  function parseNaverQuery(text, engine) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     var eng = engine || (/유튜브|youtube/i.test(s) ? 'youtube' : 'naver');
-    var kw = s.replace(/^(?:레키야|레키)\s*/, '')
-      .replace(new RegExp('^(?:' + (eng === 'youtube' ? '유튜브에서|유튜브에|유튜브로|유튜브' : '네이버에서|네이버에|네이버로|네이버') + ')\\s*'), '')
-      .replace(/\s*(?:검색해\s*줘|검색해|검색|찾아\s*줘|찾아|틀어\s*줘|틀어|보여\s*줘|보여|열어\s*줘|열어)(?:\s*(?:줘|줘요))?$/, '')
-      .trim();
-    if (!kw && s) { kw = s.replace(/^(네이버|유튜브)\s*/, '').trim(); }
+    var q = s.replace(/^(?:레키야|레키)\s*[,，]?\s*/i, '');
+    var headRe = eng === 'youtube' ? YT_HEAD_RE : NV_HEAD_RE;
+    var verbRe = eng === 'youtube' ? YT_VERB_RE : NV_VERB_RE;
+    for (var n = 0; n < 6; n++) {
+      var b = q;
+      q = q.replace(headRe, ' ').replace(verbRe, ' ');
+      if (q === b) break;
+    }
+    q = q.replace(/\s+/g, ' ').replace(/^[,，·.\-~\s]+|[,，·.\-~\s]+$/g, '').trim();
+    /* 인사·명령어만 남은 경우는 검색어 없음으로 본다 */
+    if (/^(네이버|naver|유튜브|youtube|검색|창|화면|열기|열어|열어줘|보여|보여줘|틀어|틀어줘|켜|찾아|찾아줘|밑에|밑|아래|아래에|위|위에|좀|해|줘|요|아무거나|아무것|뭐든|뭐든지)$/i.test(q)) q = '';
+    return { raw: s, kw: q, empty: !q, engine: eng };
+  }
+  function setSearchPanel(text, engine) {
+    var pk = parseNaverQuery(text, engine);
+    var eng = pk.engine;
+    var kw = pk.kw;
     naverInput.value = kw;
     if (kw) {
       var url = eng === 'youtube'
@@ -848,7 +876,7 @@
      "유튜브 열어줘" · "유튜브 틀어줘" · "유튜브에서 임영웅 노래 틀어줘"
      → 유튜브/youtube 와 명령 동사를 걷어내고 검색어(q)만 남긴다. */
   var YT_HEAD_RE = /(?:^|\s)(?:유튜브|유투브|youtube)(?:에서|에다가|에다|에|로는|로|쪽으로|쪽|검색창)?(?=\s|$)/gi;
-  var YT_VERB_RE = /(?:^|\s)(?:검색해\s*줘요?|검색해\s*줘|검색해|검색|찾아\s*줘요?|찾아\s*줘|찾아봐\s*줘?|찾아봐|찾아|틀어\s*줘요?|틀어\s*줘|틀어봐|틀어볼래|틀어|열어\s*줘요?|열어\s*줘|열어봐|열어|보여\s*줘요?|보여\s*줘|보여줄래|보여봐|보여|켜\s*줘요?|켜\s*줘|켜봐|켜|재생해\s*줘요?|재생해\s*줘|재생해|재생|들려\s*줘요?|들려\s*줘|들려줘|들려|시작해\s*줘요?|시작해|시작|해\s*줘요?|해\s*줘|줘요?|볼래|볼까|보자|좀|한번|빨리|제발)(?=\s|$)/g;
+  var YT_VERB_RE = /(?:^|\s)(?:검색해\s*줘요?|검색해\s*줘|검색해|검색해서|검색|찾아\s*줘요?|찾아\s*줘|찾아봐\s*줘?|찾아봐|찾아서|찾아|틀어\s*줘요?|틀어\s*줘|틀어봐|틀어볼래|틀어서|틀어|열어\s*줘요?|열어\s*줘|열어서|열어봐|열어|보여\s*줘요?|보여\s*줘|보여줄래|보여봐|보여|켜\s*줘요?|켜\s*줘|켜봐|켜|재생해\s*줘요?|재생해\s*줘|재생해|재생|들려\s*줘요?|들려\s*줘|들려줘|들려|들어\s*줘요?|들어\s*줘|들어줘|들어|시작해\s*줘요?|시작해|시작|해\s*줘요?|해\s*줘|줘요?|볼래|볼까|보자|좀|한번|빨리|제발)(?=\s|$)/g;
   function parseYoutubeQuery(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!/(유튜브|유투브|youtube)/i.test(s)) return null;
@@ -876,12 +904,26 @@
     if (/(cctv|씨씨티브이|유튜브|유투브|youtube|네이버|요금표|표준\s*요금|까지|본\s*앱|전화|문자|노래방|카메라|사진|정산|청구|견적|날씨|지도|경로)/i.test(t)) return false;
     if (matchScreenCmd(t)) return false;
     if (/^(닫아|닫아줘|그만|치워|홈|처음|처음으로)$/.test(t.replace(/\s+/g, ''))) return false;
-    return /(틀어|재생|들려|검색|찾아|켜|보여|열어|불러|들어|노래|곡|뮤직|음악|모음|영상|반주|MR|메들리|라이브|무대|가수|발라드|트로트|팝송|동요|찬송)/i.test(t);
+    return /(틀어|재생|들려|들어|검색|찾아|켜|보여|열어|불러|노래|곡|뮤직|음악|모음|영상|반주|MR|메들리|라이브|무대|가수|발라드|트로트|팝송|동요|찬송)/i.test(t);
+  }
+  /* v801q — “유튜브”라는 단어 없이 “○○○ 들어줘/틀어줘/재생해줘/노래/영상”만 해도 유튜브로 바로 재생
+     (다른 앱 명령 — CCTV·지도·요금표·카메라·화면 크기·전화 등 — 이 아니고 재생·청취 동사가 분명할 때만) */
+  function matchYoutubePlayCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    if (/(유튜브|유투브|youtube)/i.test(s)) return null;     /* 유튜브를 직접 말한 경우는 기존 isYoutubeCommand 경로 */
+    if (matchScreenCmd(s)) return null;
+    if (matchSlotAssignCmd(s) || matchPullCenterCmd(s) || matchCardCloseCmd(s) || matchCycleCmd(s) || matchStopMusicCmd(s) || matchPhoneActionCmd(s)) return null;
+    if (/(cctv|씨씨티브이|네이버|요금표|표준\s*요금|요금\s*계산|구난|동의서|까지|본\s*앱|24시\s*앱|전화|문자|통화|노래방|카메라|사진|정산|청구|견적|날씨|지도|경로|고속도로|라디오|티비|TV)/i.test(s)) return null;
+    if (/^(닫아|닫아줘|그만|치워|홈|처음|처음으로|지워줘|삭제해줘|없애|비워줘)$/.test(s.replace(/\s+/g, ''))) return null;
+    if (!/(들어줘|들려줘|들려|틀어줘|틀어\s*줘|틀어|틀어봐|재생해줘|재생해\s*줘|재생해|재생|플레이|노래\s*틀|노래\s*들|노래\s*재생|곡\s*틀|뮤직|음악\s*틀|영상\s*틀|영상\s*보여|영상\s*재생|영상\s*들)/.test(s)) return null;
+    /* 재생 동사만 남는 말(예: “노래 틀어줘”)은 검색어가 비어도 기본 추천으로 재생 */
+    return { kind: 'youtube', q: s };
   }
 
   var ytState = { q: '', kw: '', items: [], idx: 0, seq: 0 };
   function ytEmbedUrl(id) {
-    return 'https://www.youtube.com/embed/' + encodeURIComponent(id) + '?autoplay=1&playsinline=1&rel=0';
+    return 'https://www.youtube.com/embed/' + encodeURIComponent(id) + '?autoplay=1&playsinline=1&rel=0&enablejsapi=1';
   }
   function renderYoutubeList() {
     if (!ytList) return;
@@ -906,6 +948,8 @@
     ytFrame.src = ytEmbedUrl(it.id);
     renderYoutubeList();
     if (ytSub) ytSub.textContent = (it.ch ? it.ch + ' · ' : '') + (it.title || '');
+    /* v801q — 우측 볼륨 바 설정(음소거·볼륨)을 유튜브 플레이어에도 적용 */
+    try { applyVolume(); setTimeout(applyVolume, 700); setTimeout(applyVolume, 1600); } catch (eYv) {}
     noteActivity(); updateAuto();
   }
   function showYoutubeFallback(q) {
@@ -962,12 +1006,38 @@
     /* 내용이 다 들어가면 스크롤하지 않는다(첫 인사·칩이 위에서 잘리지 않게) */
     var max = bubbles.scrollHeight - bubbles.clientHeight;
     if (max <= 0) { try { bubbles.scrollTop = 0; } catch (e) {} return; }
-    try { bubbles.scrollTop = max; } catch (e) {}
-    setTimeout(function () {
-      var m = bubbles.scrollHeight - bubbles.clientHeight;
-      try { bubbles.scrollTop = m > 0 ? m : 0; } catch (e) {}
-    }, 60);
+    var toEnd = function (instant) {
+      try {
+        if (instant && bubbles.scrollTo) bubbles.scrollTo({ top: bubbles.scrollHeight, behavior: 'instant' });
+        else bubbles.scrollTop = bubbles.scrollHeight;
+      } catch (e0) { try { bubbles.scrollTop = bubbles.scrollHeight; } catch (e1) {} }
+    };
+    toEnd(false);
+    /* v801q — 말풍선이 반쯤 잘리지 않게 다음 프레임 2번 + 60ms + 180ms 뒤 한 번 더 바닥까지 확실히 내린다 */
+    try {
+      requestAnimationFrame(function () {
+        toEnd(true);
+        requestAnimationFrame(function () { toEnd(true); });
+      });
+    } catch (e2) {}
+    setTimeout(function () { toEnd(true); }, 60);
+    setTimeout(function () { toEnd(true); }, 180);
   }
+  /* v801q — 위 화면 높이(자동 말림·접힘)가 바뀌어 말풍선 영역 크기가 달라져도
+     바닥을 보고 있었으면 맨 아래 말풍선이 잘리지 않게 바닥을 유지한다 */
+  try {
+    if (window.ResizeObserver && bubbles) {
+      var bAtBottom = true;
+      bubbles.addEventListener('scroll', function () {
+        try { bAtBottom = (bubbles.scrollHeight - bubbles.clientHeight - bubbles.scrollTop) <= 24; } catch (eSc) {}
+      }, { passive: true });
+      var bRO = new ResizeObserver(function () {
+        if (!bAtBottom) return;
+        try { bubbles.scrollTop = bubbles.scrollHeight; } catch (eRo) {}
+      });
+      bRO.observe(bubbles);
+    }
+  } catch (eBRO) {}
   function addBubble(who, text, opts) {
     opts = opts || {};
     var row = document.createElement('div');
@@ -1067,6 +1137,18 @@
     var cmd = String(intent.command || '').trim();
     var raw = (cmd || q || '').trim();
     var all = (cmd + ' ' + q).trim();
+    /* v801q+ — 전화/문자: 번호 대기 문맥 유지 + tel:/sms: 즉시 연결 */
+    var phI = matchPhoneActionCmd(q) || matchPhoneActionCmd(raw);
+    if (phI) return { kind: 'phone', res: applyPhoneAction(phI) };
+    /* v801q — 말로: 메인으로 끌어오기 · 창 닫기 · 좌우 순환 · 음악 정지 (다른 명령보다 먼저) */
+    var pullI = matchPullCenterCmd(raw) || matchPullCenterCmd(q);
+    if (pullI) return { kind: 'pull', res: applyPullCenter(pullI.side) };
+    var stopI = matchStopMusicCmd(raw) || matchStopMusicCmd(q);
+    if (stopI) { stopMusic(); return { kind: 'stopmusic' }; }
+    var closeI = matchCardCloseCmd(raw) || matchCardCloseCmd(q);
+    if (closeI) return { kind: 'close', res: applyCardClose(closeI.side) };
+    var cycI = matchCycleCmd(raw) || matchCycleCmd(q);
+    if (cycI) return { kind: 'cycle', res: applyCycle(cycI.dir) };
     /* 말로 좌·우 칸에 화면 준비 (v801p) */
     var slotI = matchSlotAssignCmd(raw) || matchSlotAssignCmd(q);
     if (slotI) { var slotR = applySlotAssign(slotI); return { kind: 'slot', side: slotR.side, view: slotR.view, label: slotR.label }; }
@@ -1099,12 +1181,27 @@
     /* 본 앱 */
     if (/(본\s*앱|앱\s*열어|앱\s*화면|24시\s*앱)/.test(all)) { openView('main', { raw: raw || q }); return { kind: 'main' }; }
     /* 닫기 · 처음 */
-    if (/^(닫아|닫아줘|그만|치워|홈|처음|처음으로)$/.test(String(q || '').replace(/\s+/g, ''))) { openView('home'); return { kind: 'home' }; }
+    if (/^(닫아|닫아줘|그만|치워|홈|처음|처음으로)$/.test(String(q || '').replace(/\s+/g, ''))) {
+      if (/(그만|꺼|끄|정지|멈춰|스톱|중지|그만해)/.test(String(q || ''))) stopMusic();   /* v801q — 음악·유튜브 정지 */
+      openView('home'); return { kind: 'home' };
+    }
     return null;
   }
   function applyLocalOnly(q) {
     /* 모델 없이도 분명한 말은 바로 (속도) */
     var s = String(q || '').replace(/\s+/g, ' ').trim();
+    /* v801q+ — 전화/문자: 번호 대기 문맥 유지 + tel:/sms: 즉시 연결 */
+    var phL = matchPhoneActionCmd(s);
+    if (phL) return { kind: 'phone', res: applyPhoneAction(phL) };
+    /* v801q — 말로: 메인으로 끌어오기 · 창 닫기 · 좌우 순환 · 음악 정지 */
+    var pullL = matchPullCenterCmd(s);
+    if (pullL) return { kind: 'pull', res: applyPullCenter(pullL.side) };
+    var stopL = matchStopMusicCmd(s);
+    if (stopL) { stopMusic(); return { kind: 'stopmusic' }; }
+    var closeL = matchCardCloseCmd(s);
+    if (closeL) return { kind: 'close', res: applyCardClose(closeL.side) };
+    var cycL = matchCycleCmd(s);
+    if (cycL) return { kind: 'cycle', res: applyCycle(cycL.dir) };
     var slotL = matchSlotAssignCmd(s);
     if (slotL) { var slotLR = applySlotAssign(slotL); return { kind: 'slot', side: slotLR.side, view: slotLR.view, label: slotLR.label }; }
     var szL = matchScreenCmd(s);
@@ -1127,6 +1224,11 @@
   }
   async function actionReply(act) {
     if (act.kind === 'slot') return slotReplyText(act);
+    if (act.kind === 'phone') return act.res && act.res.reply ? act.res.reply : '네, 사장님!';
+    if (act.kind === 'pull') return pullReplyText(act.res);
+    if (act.kind === 'close') return closeReplyText(act.res);
+    if (act.kind === 'cycle') return cycleReplyText(act.res);
+    if (act.kind === 'stopmusic') return '네, 사장님! 음악을 멈췄어요.';
     if (act.kind === 'screen') return sizeReplyText(act.size);
     if (act.kind === 'route') {
       var R = null;
@@ -1156,10 +1258,10 @@
     if (act.kind === 'home') return '네, 처음 화면으로 돌아왔어요.';
     return '네, 사장님!';
   }
-  function finishWithReply(reply, intent, ai) {
+  function finishWithReply(reply, intent, ai, extra) {
     hideTyping();
     state.thinking = false; state.busy = false;
-    addBubble('ai', reply);
+    addBubble('ai', reply, (extra && extra.dom) ? { dom: extra.dom } : undefined);
     state.history.push({ role: 'assistant', content: reply });
     if (state.history.length > 24) state.history = state.history.slice(-24);
     saveMem(state.history[state.history.length - 2] ? state.history[state.history.length - 2].content : '', reply,
@@ -1179,6 +1281,50 @@
       clearChatRoom();
       finishTurn();
       setStatus(state.continuous ? '연속 대화 중 · 말하면 바로 이어져요' : '채팅방을 비웠어요 · 말하거나 눌러 보세요');
+      return;
+    }
+    /* v801q+ — 전화/문자 문맥 유지 + 실제 tel:/sms: 연결 (로컬 즉시 — /api/intent 가 “문자”로 오판하기 전에 처리) */
+    var phCmd = matchPhoneActionCmd(text);
+    if (phCmd) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.contSilent = 0;
+      state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      var phRes = applyPhoneAction(phCmd);
+      setStatus(phRes.pending
+        ? (phCmd.action === 'sms' ? '문자 보낼 번호를 기다리는 중…' : '전화 걸 번호를 기다리는 중…')
+        : (phCmd.action === 'sms' ? '문자를 연결하는 중…' : '전화를 연결하는 중…'));
+      finishWithReply(phRes.reply, { intent: 'phone', command: phCmd }, null, phRes.dom ? { dom: phRes.dom } : null);
+      return;
+    }
+    if (state.pendingPhoneAction) state.pendingPhoneAction = null;   /* 번호 대기 중 다른 말이 오면 대기 해제 */
+    /* v801q — 말로 로컬 즉시 명령: 메인으로 끌어오기 · 창 닫기 · 좌우 순환 · 음악 정지 (네트워크 없이 즉시) */
+    var vqKind = null, vqCmd = null;
+    var vqPull = matchPullCenterCmd(text);
+    if (vqPull) { vqKind = 'pull'; vqCmd = vqPull; }
+    if (!vqKind) { var vqStop = matchStopMusicCmd(text); if (vqStop) { vqKind = 'stopmusic'; vqCmd = vqStop; } }
+    if (!vqKind) { var vqClose = matchCardCloseCmd(text); if (vqClose) { vqKind = 'close'; vqCmd = vqClose; } }
+    if (!vqKind) { var vqCyc = matchCycleCmd(text); if (vqCyc) { vqKind = 'cycle'; vqCmd = vqCyc; } }
+    if (vqKind) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.contSilent = 0;
+      state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      setStatus(vqKind === 'pull' ? '정중앙 메인으로 끌어오는 중…' : (vqKind === 'close' ? '창을 정리하는 중…' : '옆 칸을 넘기는 중…'));
+      var vqReply;
+      if (vqKind === 'pull') { var vqRes = applyPullCenter(vqCmd.side); vqReply = pullReplyText(vqRes); }
+      else if (vqKind === 'close') { var vqCRes = applyCardClose(vqCmd.side); vqReply = closeReplyText(vqCRes); }
+      else if (vqKind === 'stopmusic') { stopMusic(); vqReply = '네, 사장님! 음악을 멈췄어요.'; }
+      else { var vqYRes = applyCycle(vqCmd.dir); vqReply = cycleReplyText(vqYRes); }
+      finishWithReply(vqReply, { intent: vqKind, command: vqCmd }, null);
       return;
     }
     /* v801p — 말로 좌·우 칸에 화면 준비: "오른쪽에 유튜브 준비해 줘" → 옆 칸 장전 + 탭 라벨 갱신 (네트워크 없이 즉시) */
@@ -1213,8 +1359,9 @@
       finishWithReply(sizeReplyText(szRes), { intent: 'screen', command: szRes }, null);
       return;
     }
-    /* v801m — 위 화면이 유튜브면 “임영웅 노래 틀어줘”처럼 유튜브를 안 붙여도 바로 그 화면에서 검색·재생 */
-    if (state.view === 'youtube' && isYoutubeInViewCmd(text)) {
+    /* v801m — 위 화면이 유튜브면 “임영웅 노래 틀어줘”처럼 유튜브를 안 붙여도 바로 그 화면에서 검색·재생
+       v801q — 다른 화면이어도 “이선희 소녀의 기도 들어줘”처럼 재생 요청이면 유튜브를 바로 연다 */
+    if ((state.view === 'youtube' && isYoutubeInViewCmd(text)) || matchYoutubePlayCmd(text)) {
       if (state.rec) stopRec('cancel');
       if (state.speaking) stopSpeak(false);
       state.busy = true; state.thinking = true; state.turns++;
@@ -1295,6 +1442,16 @@
       if (preemptTk && loading.token === preemptTk) cancelLoading();
       var reply = (ai && ai.reply) ? String(ai.reply).trim() : '';
       if (!reply) reply = '연결이 잠시 흔들렸어요. 다시 한 번 말씀해 주세요.';
+      /* v801q — /api/intent·AI 답변에 ‘유튜브’ 가 포함되면 말풍선만 띄우지 말고 실제로 위 화면 유튜브를 열어 재생 */
+      try {
+        var ytHintTxt = reply + ' ' + String((ai && ai.command) || '') + ' ' + String((intent && intent.command) || '') + ' ' + String((intent && intent.intent) || '');
+        var ytHint = /(유튜브|유투브|youtube)/i.test(ytHintTxt);
+        var ytOtherCmd = /(cctv|씨씨티브이|네이버|요금표|표준\s*요금|까지|본\s*앱|전화|문자|통화|노래방|카메라|사진|지도|경로)/i.test(text);
+        var ytPlayish = /(틀어|재생|찾아|들려|들어|노래|영상|뮤직|음악|열어|보여|검색)/.test(ytHintTxt + ' ' + text);
+        if (ytHint && ytPlayish && !ytOtherCmd) {
+          openView('youtube', { query: '유튜브에서 ' + text, raw: text });
+        }
+      } catch (eYh) {}
       state.thinking = false; state.busy = false;
       addBubble('ai', reply);
       state.history.push({ role: 'assistant', content: reply });
@@ -1318,7 +1475,8 @@
 
   function finishTurn() {
     state.busy = false; state.thinking = false;
-    setStatus(state.continuous ? '연속 대화 중 · 말하면 바로 이어져요' : '준비됐어요 · 말하거나 눌러 보세요');
+    if (state.shush) setStatus(state.voiceForce ? '🔊 소리 낭독 켜짐 · 음악 위에 겹쳐 읽어요' : '🤫 쉿 모드 · 음악은 그대로, 자막으로 조용히 답해요');
+    else setStatus(state.continuous ? '연속 대화 중 · 말하면 바로 이어져요' : '준비됐어요 · 말하거나 눌러 보세요');
     state.lastActivity = Date.now();     /* 대화가 끝난 시점부터 4.5초 무입력 카운트 */
     updateRekki(); updateAuto(); updateGrabLabel();
     /* v801m — 연속 대화 ON 이면 레키 목소리 잔향을 피해 450ms 뒤 자동으로 다시 듣기 */
@@ -1460,6 +1618,7 @@
   }
   function stopSpeak(silent) {
     state.speakSeq++;
+    clearTimeout(state.shushDoneTimer);
     try { if (audioEl) { audioEl.onended = null; audioEl.onerror = null; audioEl.pause(); } } catch (e) {}
     if (audioUrl) { try { URL.revokeObjectURL(audioUrl); } catch (e) {} audioUrl = null; }
     audioEl = null;
@@ -1474,8 +1633,22 @@
     stopSpeak(true);
     if (!clean) { if (opts.onDone) opts.onDone(); return; }
     var seq = ++state.speakSeq;
+    /* v801q — ⑤ 🤫 쉿 자막 모드: 유튜브/음악이 재생 중이고 사용자가 소리 낭독을 강제로 켜지 않았으면
+       음악은 그대로 두고 TTS 없이 말풍선 + 상단 자막 알림으로만 조용히 응대한다. */
+    if (isMusicPlaying() && !state.voiceForce) {
+      state.speaking = false; state.thinking = false;
+      chatPane.classList.remove('is-speaking');
+      enterShush(clean);
+      var waitMs = Math.min(4800, Math.max(1100, clean.length * 48));
+      clearTimeout(state.shushDoneTimer);
+      state.shushDoneTimer = setTimeout(function () {
+        if (seq !== state.speakSeq) return;
+        if (opts.onDone) opts.onDone();
+      }, waitMs);
+      return;
+    }
     state.speaking = true; state.thinking = false;
-    chatPane.classList.add('is-speaking'); updateRekki(); setStatus('레키가 말하고 있어요'); startEq();
+    chatPane.classList.add('is-speaking'); updateRekki(); setStatus(state.shush ? '🔊 소리 낭독 중 · 음악 위에 겹쳐 읽어요' : '레키가 말하고 있어요'); startEq();
 
     function done() {
       if (seq !== state.speakSeq) return;
@@ -1490,7 +1663,7 @@
       try {
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(clean);
-        u.lang = 'ko-KR'; u.rate = 1.06; u.pitch = 1.1;
+        u.lang = 'ko-KR'; u.rate = 1.06; u.pitch = 1.1; u.volume = state.muted ? 0 : state.vol;
         try {
           var vs = window.speechSynthesis.getVoices() || [];
           for (var i = 0; i < vs.length; i++) { if (/^ko/i.test(vs[i].lang)) { u.voice = vs[i]; break; } }
@@ -1514,6 +1687,7 @@
       if (!blob || blob.size < 200) throw new Error('tts_empty');
       var url = URL.createObjectURL(blob);
       var a = new Audio(); a.src = url; a.preload = 'auto';
+      a.volume = state.muted ? 0 : state.vol;   /* v801q — 우측 볼륨 바 */
       audioUrl = url; audioEl = a;
       try {
         var ctx = ensureCtx();
@@ -1594,6 +1768,81 @@
 
   /* ══ 11. 톡방 마이크 — 한 번 탭으로 녹음 → 침묵/다시 탭 종료 → /api/stt ══ */
   var recState = { mr: null, stream: null, chunks: [], mime: '', startAt: 0, heard: false, lastLoud: 0, level: 0, maxRms: 0, reason: '', stopping: false, tailTimer: 0 };
+  /* v801q — 말하는 중 실시간 글씨 미리보기 (SpeechRecognition 보조.
+     마이크를 MediaRecorder 와 동시에 못 잡는 기기에서도 error 시 조용히 미리보기만 끄고 녹음은 계속.) */
+  var livePrev = $('#livePrev'), livePrevText = $('#livePrevText');
+  var livePrevState = { sr: null, on: false, last: '', placeholder: null, retry: 0 };
+  function showLivePreview(text) {
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    livePrevState.last = t;
+    if (livePrev) livePrev.hidden = !t;
+    if (livePrevText) livePrevText.textContent = t;
+    try {
+      textInput.placeholder = t ? ('🎙️ ' + t.slice(-42)) : (livePrevState.placeholder != null ? livePrevState.placeholder : '글로 적어도 됩니다');
+    } catch (eLp0) {}
+  }
+  function stopLivePreview() {
+    var sr = livePrevState.sr;
+    livePrevState.sr = null; livePrevState.on = false; livePrevState.retry = 0;
+    if (sr) {
+      try { sr.onresult = null; sr.onerror = null; sr.onend = null; } catch (eLp1) {}
+      try { sr.abort(); } catch (eLp2) { try { sr.stop(); } catch (eLp3) {} }
+    }
+    if (livePrev) livePrev.hidden = true;
+    if (livePrevText) livePrevText.textContent = '';
+    livePrevState.last = '';
+    try { textInput.placeholder = livePrevState.placeholder != null ? livePrevState.placeholder : '글로 적어도 됩니다'; } catch (eLp4) {}
+    try { window.__talkLivePrevOn = false; } catch (eLp5) {}
+  }
+  function startLivePreview() {
+    try {
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return;
+      if (livePrevState.placeholder == null) livePrevState.placeholder = textInput.placeholder;
+      showLivePreview('');
+      var sr;
+      try { sr = new SR(); } catch (eLp10) { return; }
+      sr.lang = 'ko-KR';
+      sr.interimResults = true;
+      sr.continuous = true;
+      sr.maxAlternatives = 1;
+      sr.onresult = function (ev) {
+        if (livePrevState.sr !== sr) return;
+        try {
+          var txt = '';
+          var res = ev && ev.results ? ev.results : [];
+          for (var i = 0; i < res.length; i++) {
+            var r = res[i];
+            if (r && r[0] && r[0].transcript) txt += r[0].transcript + ' ';
+          }
+          txt = txt.replace(/\s+/g, ' ').trim();
+          if (txt) showLivePreview(txt);
+        } catch (eLp11) {}
+      };
+      sr.onerror = function (ev) {
+        /* 안전장치: SpeechRecognition 오류(마이크 점유·권한·network 등)가 나도
+           MediaRecorder 녹음은 절대 중단하지 않는다 — 조용히 미리보기만 끈다. */
+        try { window.__talkLivePrevErr = (ev && ev.error) || 'error'; } catch (eLp12) {}
+        if (livePrevState.sr === sr) { livePrevState.sr = null; livePrevState.on = false; }
+        try { sr.onresult = null; sr.onerror = null; sr.onend = null; sr.abort(); } catch (eLp13) {}
+        try { window.__talkLivePrevOn = false; } catch (eLp14) {}
+      };
+      sr.onend = function () {
+        if (livePrevState.sr !== sr) return;
+        /* 브라우저가 잠시 끊어도 녹음 중이면 조용히 잠깐 다시 붙여 본다(최대 2회). 실패해도 무시 */
+        if (state.rec && livePrevState.retry < 2) {
+          livePrevState.retry++;
+          try { sr.start(); return; } catch (eLp15) {}
+        }
+        livePrevState.sr = null; livePrevState.on = false;
+        try { window.__talkLivePrevOn = false; } catch (eLp16) {}
+      };
+      livePrevState.sr = sr; livePrevState.on = true; livePrevState.retry = 0;
+      try { sr.start(); } catch (eLp17) { livePrevState.sr = null; livePrevState.on = false; return; }
+      try { window.__talkLivePrevOn = true; } catch (eLp18) {}
+      try { console.log('[talk] live preview on'); } catch (eLp19) {}
+    } catch (eLpAll) { /* 미리보기는 어디까지나 보조 — 어떤 오류도 녹음을 막지 않는다 */ }
+  }
   function pickRecMime() {
     if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
     var cands = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
@@ -1659,7 +1908,9 @@
       syncMicBtn();
       setStatus(state.continuous ? '연속 대화 중 · 듣고 있어요' : '듣고 있어요 · 말 끝나면 잠시 뒤 자동으로 끝나요');
       noteActivity(); updateAuto(); updateRekki(); startEq();
+      startLivePreview();   /* v801q — 말하는 중 실시간 글씨 미리보기(보조 · 실패해도 녹음 계속) */
     } catch (err) {
+      stopLivePreview();
       stopStream();
       addBubble('ai', '마이크를 켤 수 없어요. 주소창의 마이크 권한을 허용해 주세요.');
       if (state.continuous) {
@@ -1696,6 +1947,7 @@
     else finishRec();
     chatPane.classList.remove('is-rec');
     if (!state.speaking) stopEq();
+    stopLivePreview();     /* v801q — 녹음이 끝나면 미리보기도 끄고 입력창 안내를 원래대로 (곧 /api/stt 정밀 결과) */
     syncMicBtn();
   }
   function onRecStop() {
@@ -1930,22 +2182,66 @@
 
   function isFeatureView(v) { return FEATURE_VIEWS.indexOf(v) >= 0; }
   function slotLabel(key) { return REL_LABEL[key] || VIEW_LABEL[key] || key; }
-  function currentRightSlot() {
+  /* ── v801q ① 포개기 스택: 좌/우/가운데 칸이 무엇을 담고 있는지 해석 ── */
+  function isSlotView(k) { return !!k && isFeatureView(k); }
+  function slotIcon(k) { return ({ cctv: '📹', route: '🗺️', fee: '🧾', youtube: '▶️', naver: '🟢', main: '🚛' })[k] || '🪟'; }
+  function viewShortDesc(k) {
+    return ({
+      cctv: '내 주변 도로 실시간 영상 · 국토부 ITS',
+      route: '출발지→도착지 경로 지도 · 내 위치',
+      fee: '국토교통부 구난요금 표준 요금표',
+      youtube: '검색해서 위 화면에 바로 재생',
+      naver: '네이버 검색 · 지도 · 날씨',
+      main: '렉카연대 24시 본 앱'
+    })[k] || '';
+  }
+  function stackNeighbors() {
+    var n = state.stack.length;
+    var i = state.stack.indexOf(state.view);
+    if (i < 0) i = state.stack.indexOf(state.centerSlot);
+    if (n < 2 || i < 0) return { prev: null, next: null, i: i, n: n };
+    return { prev: state.stack[(i - 1 + n) % n], next: state.stack[(i + 1) % n], i: i, n: n };
+  }
+  function resolveLeftKey() {
+    if (state.leftSlot && state.leftSlot !== 'guide') return state.leftSlot;
+    var nb = stackNeighbors();
+    if (nb.prev) return nb.prev;
+    return 'guide';
+  }
+  function resolveRightKey() {
+    if (state.rightSlot === 'none') return 'none';
     if (state.rightSlot) return state.rightSlot;
+    var nb = stackNeighbors();
+    if (nb.next) return nb.next;
     return DEFAULT_RIGHT[state.view] || 'youtube';
   }
+  function currentRightSlot() { return resolveRightKey(); }
 
-  /* ── 투명 탭 줄 라벨·활성 표시 ── */
+  /* ── 투명 탭 줄 라벨·활성 표시 (+ v801q × 닫기 버튼 · 포갠 장수 배지) ── */
   function renderSlots() {
     var f = isFeatureView(state.view);
     if (pillTabs) pillTabs.hidden = !f;
     root.classList.toggle('tr-p3', f);
+    root.classList.toggle('tr-stack', f && state.stack.length >= 2);
     if (!f) return;
-    var lk = state.leftSlot || 'guide';
-    var rk = currentRightSlot();
+    var lk = resolveLeftKey();
+    var rk = resolveRightKey();
+    var nb = stackNeighbors();
+    var n = state.stack.length;
     if (ptabLeft) ptabLeft.textContent = '‹ ' + (lk === 'guide' ? '? 사용법' : slotLabel(lk));
     if (ptabCenter) ptabCenter.textContent = '● ' + (VIEW_LABEL[state.view] || '메인');
-    if (ptabRight) ptabRight.textContent = slotLabel(rk) + ' ›';
+    if (ptabRight) ptabRight.textContent = (rk === 'guide' ? '' : slotLabel(rk) + ' ') + '›';
+    if (ptabCenter) {
+      if (f && n >= 2 && nb.i >= 0) ptabCenter.setAttribute('data-stack', (nb.i + 1) + '/' + n);
+      else ptabCenter.removeAttribute('data-stack');
+    }
+    /* × 닫기 버튼: 가운데=항상 / 좌우=열린 카드(스택에 있거나 그 칸에 직접 장전된 화면)일 때만 */
+    var lx = isSlotView(lk) && (state.stack.indexOf(lk) >= 0 || state.leftSlot === lk);
+    var rx = isSlotView(rk) && (state.stack.indexOf(rk) >= 0 || state.rightSlot === rk);
+    if (ptabLeftX) { ptabLeftX.hidden = !lx; ptabLeftX.setAttribute('data-close', lk || ''); }
+    if (ptabCenterX) { ptabCenterX.hidden = false; ptabCenterX.setAttribute('data-close', state.view || ''); }
+    if (ptabRightX) { ptabRightX.hidden = !rx; ptabRightX.setAttribute('data-close', rk || ''); }
+    if (ptabWrapR) ptabWrapR.classList.toggle('is-none', rk === 'none');
     [[ptabLeft, 'left'], [ptabCenter, 'center'], [ptabRight, 'right']].forEach(function (pr) {
       var b = pr[0]; if (!b) return;
       var on = state.pane === pr[1];
@@ -1959,6 +2255,16 @@
     state.rightSlot = null;
     state.pane = 'center';
     root.setAttribute('data-pane', 'center');
+    /* v801q — 포개기 스택: 연 기능 화면은 버리기 전까지 stack 에 포개어 유지 (스마트폰 최근 앱 카드처럼) */
+    if (isFeatureView(name)) {
+      var si = state.stack.indexOf(name);
+      if (si < 0) { state.stack.push(name); si = state.stack.length - 1; }
+      state.stackIdx = si;
+      state.centerSlot = name;
+    } else {
+      state.stackIdx = -1;
+      state.centerSlot = name;
+    }
     renderSlots();
   }
 
@@ -1970,6 +2276,7 @@
     if (which === 'right') renderRight();
     renderSlots();
     noteActivity(); updateAuto();
+    try { console.log('[talk] pane -> ' + which); } catch (eSp) {}
   }
 
   /* ── 좌측 [? 사용법] 안내 카드 — 이 화면에서 말로 시킬 수 있는 예시 3~4개 + 누르면 실행되는 칩 ── */
@@ -2028,6 +2335,9 @@
 
   function renderGuide() {
     if (!paneLeftIn) return;
+    /* v801q — 왼쪽 칸에 화면 카드(스택 이전 창 또는 말로 장전한 화면)가 있으면 카드로 보여 준다 */
+    var lk = resolveLeftKey();
+    if (isSlotView(lk)) { renderViewCard(lk, 'left'); return; }
     var g = GUIDE[state.view];
     if (!g) { paneLeftIn.innerHTML = ''; return; }
     var h = '<div class="tr-guide-head"><span class="tr-guide-badge">? 사용법</span>'
@@ -2046,8 +2356,12 @@
   /* ── 우측 연관 화면 판 (본 앱 연결이 필요한 경우: 요금 계산기·구난동의서 / 레키 TV·노래방) ── */
   function renderRight() {
     if (!paneRightIn) return;
-    var rk = currentRightSlot();
+    var rk = resolveRightKey();
     var h = '';
+    if (rk === 'none') { paneRightIn.innerHTML = ''; return; }
+    /* v801q — 오른쪽 칸에 화면 카드(다음 창·연관 화면·말로 장전한 화면)가 있으면 카드로 보여 준다
+       (탭·스와이프·꾹 누르기로 넘어가면 이 칸을 보고, “메인 화면으로 끌어줘”로 정중앙 메인에 올린다) */
+    if (isSlotView(rk)) { renderViewCard(rk, 'right'); return; }
     if (rk === 'rel:fee') {
       h = '<div class="tr-rel-head"><span class="tr-rel-badge">연관 화면</span><b>요금 계산기 · 구난동의서</b>'
         + '<span class="tr-rel-sub">표준 요금표에서 바로 이어지는 본 앱 화면이에요</span></div>'
@@ -2075,6 +2389,27 @@
     paneRightIn.innerHTML = h;
   }
 
+  /* v801q — 옆 칸 화면 카드 (포개기 스택에 든 창 · 장전된 화면) */
+  function renderViewCard(key, side) {
+    var host = side === 'left' ? paneLeftIn : paneRightIn;
+    if (!host) return;
+    var n = state.stack.length;
+    var si = state.stack.indexOf(key);
+    var badge = (side === 'left' ? '‹ 왼쪽 칸' : '오른쪽 칸 ›')
+      + (si >= 0 && n >= 2 ? ' · 포갠 창 ' + (si + 1) + '/' + n : ' · 열어 둔 화면');
+    var h = '<div class="tr-card-head"><span class="tr-card-badge">' + esc(badge) + '</span>'
+      + '<b>' + esc(slotLabel(key)) + '</b>'
+      + '<span class="tr-card-sub">' + esc(viewShortDesc(key)) + '</span></div>'
+      + '<div class="tr-card-art" aria-hidden="true"><span class="tr-card-ico">' + esc(slotIcon(key)) + '</span>'
+      + '<span class="tr-card-art-tx">' + esc(slotLabel(key)) + '<i>' + esc(viewShortDesc(key)) + '</i></span></div>'
+      + '<div class="tr-rel-acts">'
+      + '<button type="button" class="tr-rel-btn" data-pull-center="1"><b>메인 화면으로 끌어오기</b><span>“메인 화면으로 끌어줘”라고 말해도 돼요</span></button>'
+      + '</div>'
+      + '<p class="tr-guide-note">옆 칸 화면은 그대로 두고, 끌어올 때만 정중앙 메인이 바뀌어요.</p>'
+      + '<div class="tr-rel-foot"><button type="button" class="tr-gback" data-pane-back="1">‹ 가운데 화면으로</button></div>';
+    host.innerHTML = h;
+  }
+
   /* ── 칸 활성화(탭 누름 / 스와이프) ── */
   function openViewFrom(name, dir) {
     if (!viewEls[name]) return;
@@ -2090,16 +2425,26 @@
   }
   function activateSlot(side) {
     if (!isFeatureView(state.view)) return;
-    if (side === 'left') {
-      var lk = state.leftSlot || 'guide';
-      if (lk === 'guide') { showPane('left'); return; }
-      openViewFrom(lk, 'left');
-      return;
+    showPane(side === 'left' ? 'left' : 'right');
+  }
+  /* v801q ② 좌·우 순환: 칸 순서 [left ← center → right] 를 빙 돌아 막히지 않게 (‹/›) */
+  function ringStep(dir) {
+    if (!isFeatureView(state.view)) return state.pane;
+    var order = ['left', 'center', 'right'];
+    var cur = order.indexOf(state.pane); if (cur < 0) cur = 1;
+    var nxt = dir === 'right' ? (cur + 1) % 3 : (cur + 2) % 3;
+    var which = order[nxt];
+    if (which !== 'center') {
+      var k = which === 'left' ? resolveLeftKey() : resolveRightKey();
+      if (k === 'none' || k == null) {
+        which = dir === 'right' ? 'left' : 'right';
+        var k2 = which === 'left' ? resolveLeftKey() : resolveRightKey();
+        if (k2 === 'none' || k2 == null) which = 'center';
+      }
     }
-    var rk = currentRightSlot();
-    if (rk === 'rel:fee' || rk === 'rel:youtube') { showPane('right'); return; }
-    if (rk === 'guide') { showPane('left'); return; }
-    openViewFrom(rk, 'right');
+    showPane(which);
+    try { console.log('[talk] ring ' + dir + ' -> pane ' + which); } catch (eR) {}
+    return which;
   }
 
   /* ── 좌우 터치 스와이프: 상단 바·투명 탭 줄·비지도 패널에서만 (≥45px) ── */
@@ -2110,18 +2455,11 @@
     return false;
   }
   function handleSwipe(dir) {
-    /* dir = 손가락이 간 방향: 'left' = 왼쪽으로 밀어 오른쪽 칸 보기, 'right' = 오른쪽으로 밀어 왼쪽 칸 보기 */
+    /* dir = 손가락이 간 방향: 'left' = 왼쪽으로 밀어 오른쪽 칸(›) 보기, 'right' = 오른쪽으로 밀어 왼쪽 칸(‹) 보기
+       v801q — 어느 쪽이든 막히지 않게 순환 (center → right → left → center) */
     if (!isFeatureView(state.view)) return;
-    if (dir === 'left') {
-      if (state.pane === 'right') return;
-      if (state.pane === 'left') { showPane('center'); return; }
-      activateSlot('right');
-    } else if (dir === 'right') {
-      if (state.pane === 'left') return;
-      if (state.pane === 'right') { showPane('center'); return; }
-      activateSlot('left');
-    }
-    try { console.log('[talk] swipe ' + dir + ' -> pane ' + state.pane); } catch (e) {}
+    var w = ringStep(dir === 'left' ? 'right' : 'left');
+    try { console.log('[talk] swipe ' + dir + ' -> pane ' + w); } catch (e) {}
   }
   appPane.addEventListener('touchstart', function (e) {
     if (!isFeatureView(state.view) || !e.touches || e.touches.length !== 1) { swipeSt.ok = false; return; }
@@ -2137,22 +2475,35 @@
   }, { passive: true });
   appPane.addEventListener('touchcancel', function () { swipeSt.ok = false; }, { passive: true });
 
-  /* ── 투명 탭 줄 클릭 · 좌우 판 안의 버튼들 ── */
-  if (ptabLeft) ptabLeft.addEventListener('click', function () { if (state.pane === 'left') showPane('center'); else activateSlot('left'); });
+  /* ── 투명 탭 줄 클릭 · × 닫기 · 좌우 판 안의 버튼들 ── */
+  if (ptabLeft) ptabLeft.addEventListener('click', function () { showPane(state.pane === 'left' ? 'center' : 'left'); });
   if (ptabCenter) ptabCenter.addEventListener('click', function () { showPane('center'); });
-  if (ptabRight) ptabRight.addEventListener('click', function () { if (state.pane === 'right') showPane('center'); else activateSlot('right'); });
+  if (ptabRight) ptabRight.addEventListener('click', function () { showPane(state.pane === 'right' ? 'center' : 'right'); });
+  function onTabCloseClick(e, side) {
+    e.preventDefault(); e.stopPropagation();
+    if (state.rec) stopRec('cancel');
+    if (state.speaking) stopSpeak(false);
+    var res = applyCardClose(side);
+    addBubble('sys', closeReplyText(res));
+    noteActivity(); updateAuto();
+  }
+  if (ptabLeftX) ptabLeftX.addEventListener('click', function (e) { onTabCloseClick(e, 'left'); });
+  if (ptabCenterX) ptabCenterX.addEventListener('click', function (e) { onTabCloseClick(e, 'center'); });
+  if (ptabRightX) ptabRightX.addEventListener('click', function (e) { onTabCloseClick(e, 'right'); });
   if (paneLeftIn) paneLeftIn.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest ? e.target.closest('.tr-gchip, [data-pane-back]') : null;
+    var b = e.target && e.target.closest ? e.target.closest('.tr-gchip, [data-pane-back], [data-pull-center]') : null;
     if (!b) return;
     if (b.hasAttribute('data-pane-back')) { showPane('center'); return; }
+    if (b.hasAttribute('data-pull-center')) { if (!state.busy) handleUserText('메인 화면으로 끌어줘', { via: 'card' }); return; }
     var say = b.getAttribute('data-say') || '';
     if (say && !state.busy) { handleUserText(say, { via: 'guide' }); }
   });
   if (paneRightIn) paneRightIn.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest ? e.target.closest('[data-full], [data-pane-back], [data-open-view], [data-pane-left-here]') : null;
+    var b = e.target && e.target.closest ? e.target.closest('[data-full], [data-pane-back], [data-open-view], [data-pane-left-here], [data-pull-center]') : null;
     if (!b) return;
     if (b.hasAttribute('data-pane-back')) { showPane('center'); return; }
     if (b.hasAttribute('data-pane-left-here')) { showPane('left'); return; }
+    if (b.hasAttribute('data-pull-center')) { if (!state.busy) handleUserText('메인 화면으로 끌어줘', { via: 'card' }); return; }
     var ov = b.getAttribute('data-open-view');
     if (ov) { openViewFrom(ov, 'right'); return; }
     var fk = b.getAttribute('data-full');
@@ -2407,11 +2758,528 @@
     }
   }
 
+  /* ══ 13. v801q — ① 포개기 스택(+× 닫기·메인으로 끌어오기) ② 좌우 끝 꾹 넘기기·말로 넘기기
+     ③ 옅은 빨간 테두리 전체 메뉴 조합 마퀴 띠 ④ 우측 벽면 볼륨·음소거 바 ⑤ 🤫 쉿 자막 모드 ══ */
+
+  /* ── ① 포개기 스택: 닫기 · 메인으로 끌어오기 ─────────────────────── */
+  function closeCardByKey(key) {
+    key = String(key || '');
+    var wasCur = (key === state.view);
+    var si = state.stack.indexOf(key);
+    var inStack = si >= 0;
+    if (inStack) state.stack.splice(si, 1);
+    if (state.leftSlot === key) state.leftSlot = 'guide';
+    if (state.rightSlot === key) state.rightSlot = null;
+    /* 스택에 없던 ‘우측 기본 연관’ 화면을 닫으면 그 칸을 비워 둔다 */
+    if (!inStack && key && key === (DEFAULT_RIGHT[state.view] || '')) state.rightSlot = 'none';
+    var remaining = state.stack.length;
+    var res = { key: key, wasCur: wasCur, remaining: remaining, home: false, centered: null, tidy: false };
+    if (remaining === 0) {
+      /* 마지막 창을 닫음 → 처음 화면으로 */
+      state.pane = 'center';
+      state.leftSlot = 'guide'; state.rightSlot = null;
+      openView('home');
+      res.home = true;
+      return res;
+    }
+    if (wasCur) {
+      /* 닫은 창이 가운데에 있던 창 → 남은 이웃 창을 가운데로 */
+      var nx = state.stack[Math.min(Math.max(si, 0), remaining - 1)];
+      openView(nx, { raw: '' });
+      res.centered = nx;
+    }
+    if (remaining === 1) {
+      /* v801q — 1칸만 남으면 자동으로 정중앙 메인 1화면으로 깔끔히 정리 */
+      if (state.view !== state.stack[0]) openView(state.stack[0], { raw: '' });
+      state.pane = 'center';
+      root.setAttribute('data-pane', 'center');
+      state.leftSlot = 'guide';
+      if (DEFAULT_RIGHT[state.view] === key) state.rightSlot = 'none';
+      else state.rightSlot = null;
+      res.tidy = true;
+      res.centered = state.stack[0];
+    } else if (state.pane !== 'center') {
+      if (state.pane === 'left') renderGuide(); else renderRight();
+    }
+    state.stackIdx = state.stack.indexOf(state.view);
+    state.centerSlot = state.view;
+    renderSlots();
+    noteActivity(); updateAuto();
+    try { console.log('[talk] close ' + key + ' → stack [' + state.stack.join(',') + '] view=' + state.view + ' pane=' + state.pane); } catch (eCl) {}
+    return res;
+  }
+  function applyCardClose(side) {
+    var key = null;
+    if (side === 'left') key = resolveLeftKey();
+    else if (side === 'right') key = resolveRightKey();
+    else if (state.pane === 'left') key = resolveLeftKey();
+    else if (state.pane === 'right') key = resolveRightKey();
+    else key = state.view;
+    /* 가이드/연관 안내(rel:)·빈 칸은 닫을 카드가 없음 → 옆 칸에 있으면 가운데로 복귀 */
+    if (!key || key === 'guide' || key === 'none' || String(key).indexOf('rel:') === 0 || !isSlotView(key)) {
+      if (state.pane !== 'center') { showPane('center'); return { key: null, none: true, back: true, remaining: state.stack.length }; }
+      return { key: null, none: true, remaining: state.stack.length };
+    }
+    return closeCardByKey(key);
+  }
+  function closeReplyText(res) {
+    if (!res) return '네, 사장님!';
+    if (res.none) return res.back ? '네, 가운데 화면으로 돌아왔어요.' : '닫을 창이 없어요.';
+    var nm = slotLabel(res.key);
+    if (res.home) return '네, ' + nm + ' 창을 닫았어요. 열려 있던 창이 없어 처음 화면으로 돌아왔어요.';
+    if (res.tidy) return '네, ' + nm + ' 창을 닫았어요. 이제 ' + slotLabel(res.centered || res.key) + ' 한 창만 남아 정중앙 메인으로 정리했어요.';
+    if (res.wasCur) return '네, ' + nm + ' 창을 닫았어요. ' + slotLabel(res.centered || '') + ' 창을 가운데로 가져왔어요.';
+    return '네, ' + nm + ' 창을 닫았어요.';
+  }
+  function matchCardCloseCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    if (/(끌어|가져|메인으로|가운데로|중앙으로)/.test(s.replace(/\s+/g, ''))) return null;
+    if (!/(닫|버려|버리|치워|치우|없애|지워|지우|빼|제거|꺼)/.test(s.replace(/\s+/g, ''))) return null;
+    if (/(오른쪽|오른편|우측|우편)\s*(창|화면|카드|거|것|칸|쪽|탭)?.*(닫|버리|버려|치우|치워|없애|지워|지우|빼|제거|꺼)/.test(s)) return { kind: 'close', side: 'right' };
+    if (/(왼쪽|왼편|좌측|좌편)\s*(창|화면|카드|거|것|칸|쪽|탭)?.*(닫|버리|버려|치우|치워|없애|지워|지우|빼|제거|꺼)/.test(s)) return { kind: 'close', side: 'left' };
+    var t = s.replace(/\s+/g, '');
+    if (/^(이|그|저|요|이거|이것|현재|지금)(창|화면|카드|거|것|탭)?(을|를|좀|그냥|다|하나)?(닫아|닫|버려|버리|치워|치우|없애|지워|지우|빼|제거|꺼)(줘|줘요|주세요|봐|버려|줘라)?$/.test(t)) return { kind: 'close', side: 'center' };
+    if (/^(창|카드)(을|를|좀|그냥|다|하나)?(닫아|닫|버려|버리|치워|치우|없애|지워|지우|빼|제거|꺼)(줘|줘요|주세요|봐|버려|줘라)?$/.test(t)) return { kind: 'close', side: 'center' };
+    if (/(창|카드).{0,3}(닫|버려|치워|없애|지워|빼)/.test(t) && t.length <= 16) return { kind: 'close', side: 'center' };
+    return null;
+  }
+
+  function matchPullCenterCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    var t = s.replace(/\s+/g, '');
+    if (/(닫|버려|치워|없애|지워)/.test(t)) return null;
+    var hasCenter = /(메인|가운데|중앙|정중앙|센터)/.test(t);
+    if (!hasCenter) return null;
+    var verb = /(끌어|끌고|끌|당겨|당기|가져|가져와|올려|올리|옮겨|옮기|보내|집어|데려|넘겨)/.test(t);
+    var side = null;
+    if (/(오른쪽|오른편|우측|우편)/.test(t)) side = 'right';
+    else if (/(왼쪽|왼편|좌측|좌편)/.test(t)) side = 'left';
+    if (!verb && !side) return null;
+    if (t.length > 30) return null;
+    return { kind: 'pull', side: side };
+  }
+  function applyPullCenter(side) {
+    var from = null, key = null;
+    if (state.pane === 'left' || state.pane === 'right') {
+      from = (side && side !== state.pane) ? side : state.pane;
+      key = from === 'left' ? resolveLeftKey() : resolveRightKey();
+    } else {
+      from = side || 'right';
+      key = from === 'left' ? resolveLeftKey() : resolveRightKey();
+      if (!isSlotView(key)) {
+        var other = from === 'left' ? 'right' : 'left';
+        var k2 = other === 'left' ? resolveLeftKey() : resolveRightKey();
+        if (isSlotView(k2)) { key = k2; from = other; }
+      }
+    }
+    if (key === 'guide') return { ok: false, reason: 'guide', side: from, remaining: state.stack.length };
+    if (!key || key === 'none') return { ok: false, reason: 'none', side: from, remaining: state.stack.length };
+    if (String(key).indexOf('rel:') === 0) return { ok: false, reason: 'rel', side: from, key: key, remaining: state.stack.length };
+    if (!isSlotView(key)) return { ok: false, reason: 'none', side: from, remaining: state.stack.length };
+    if (state.view === key && state.pane === 'center') return { ok: true, already: true, view: key, side: from, remaining: state.stack.length };
+    /* 스택에 없으면 포개어 넣고, 정중앙 메인 자리(state.centerSlot)로 끌어온다 */
+    if (state.stack.indexOf(key) < 0) state.stack.push(key);
+    openView(key, { raw: '' });
+    state.centerSlot = key;
+    state.stackIdx = state.stack.indexOf(key);
+    state.pane = 'center';
+    root.setAttribute('data-pane', 'center');
+    renderSlots();
+    noteActivity(); updateAuto();
+    try { console.log('[talk] pull ' + key + ' from ' + from + ' -> centerSlot=' + state.centerSlot); } catch (ePl) {}
+    return { ok: true, view: key, side: from, remaining: state.stack.length, already: false };
+  }
+  function pullReplyText(res) {
+    if (!res) return '네, 사장님!';
+    if (res.ok && !res.already) return '네, 방금 보시던 화면을 정중앙 메인으로 끌어왔어요!';
+    if (res.ok && res.already) return '지금 보고 있는 화면이 이미 정중앙 메인이에요.';
+    if (res.reason === 'guide') return '사용법 안내 카드는 메인으로 끌어올 화면이 아니에요. “오른쪽”·“왼쪽”이라고 하면 옆 칸 화면 카드를 꺼내 드려요.';
+    if (res.reason === 'rel') return '그 칸은 연관 화면 안내예요. 안의 버튼으로 열거나 “표준 요금표 보여줘”처럼 말해 주세요.';
+    return '끌어올 화면이 없어요. “오른쪽”·“왼쪽”이라고 해서 옆 칸 화면 카드를 먼저 꺼내 주세요.';
+  }
+
+  /* ── ② 말로 좌우 순환: “오른쪽”·“오른쪽 화면”·“우측”·“다음 화면” / “왼쪽”·“좌측”·“이전 화면” ── */
+  function matchCycleCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    var t = s.replace(/\s+/g, '');
+    if (/(닫|버려|치워|메인|가운데|중앙|준비|넣어|깔아|띄워|올려|틀어|검색|찾아|까지|cctv|씨씨티브이|유튜브|유투브|네이버|요금표|요금|지도|노래방|카메라|전체|늘려|줄여|원래)/i.test(s)) return null;
+    var tail = '(화면|창|칸|카드|쪽|거|것|페이지|탭)?(으로|로|에|쪽)?(가|보여줘|보여|넘겨줘|넘겨|전환해|전환|이동해|이동|해줘|해봐|해|줘요|주세요|줘|봐|열어줘|열어|줄래|볼래|움직여|밀어줘|밀어)?';
+    if (new RegExp('^(오른쪽|오른편|우측|우편|다음)' + tail + '$').test(t)) return { kind: 'cycle', dir: 'right' };
+    if (new RegExp('^(왼쪽|왼편|좌측|좌편|이전|앞)' + tail + '$').test(t)) return { kind: 'cycle', dir: 'left' };
+    return null;
+  }
+  function applyCycle(dir) {
+    var w = ringStep(dir);
+    var key = w === 'left' ? resolveLeftKey() : (w === 'right' ? resolveRightKey() : state.view);
+    return { dir: dir, pane: w, view: state.view, key: key, remaining: state.stack.length };
+  }
+  function cycleReplyText(res) {
+    if (!res) return '네, 사장님!';
+    if (res.pane === 'center') return '네, 가운데 화면으로 돌아왔어요. ' + slotLabel(state.view) + ' 메인이에요.';
+    var k = res.key;
+    var sideKo = res.pane === 'left' ? '왼쪽' : '오른쪽';
+    if (k === 'guide') return '네, ' + sideKo + ' 칸은 사용법 안내예요.';
+    if (k && String(k).indexOf('rel:') === 0) return '네, ' + sideKo + ' 칸은 ' + slotLabel(k) + ' 연관 안내예요.';
+    return '네, ' + sideKo + ' 칸에 ' + slotLabel(k) + ' 카드예요. 메인으로 올리려면 “메인 화면으로 끌어줘”라고 말해 주세요.';
+  }
+
+  /* ── ⑤ 🤫 쉿 자막 모드 · 음악 정지 ─────────────────────────────────── */
+  function isYoutubeLoaded() {
+    return !!(ytFrame && ytFrame.getAttribute('data-vid') && ytFrame.getAttribute('data-blank') !== '1' && !ytFrame.hidden);
+  }
+  var lastMainMediaCheck = 0, mainMediaPlayingCache = false;
+  function isMainMediaPlaying() {
+    var t = Date.now();
+    if (t - lastMainMediaCheck < 800) return mainMediaPlayingCache;
+    lastMainMediaCheck = t;
+    mainMediaPlayingCache = false;
+    try {
+      var d = mainFrame && mainFrame.contentDocument;
+      if (d) {
+        mainMediaPlayingCache = $$('video,audio', d).some(function (m) { return !m.paused && !m.ended && !m.muted && (m.volume || 1) > 0; });
+      }
+    } catch (eMm) {}
+    return mainMediaPlayingCache;
+  }
+  function isMusicPlaying() { return isYoutubeLoaded() || isMainMediaPlaying(); }
+  function matchStopMusicCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    if (/(음악|노래|유튜브|유투브|영상|소리|미디어)/i.test(s) && /(꺼|끄|꺼줘|꺼버려|정지|멈춰|멈춰줘|멈춤|스톱|중지|그만)/.test(s)) return { kind: 'stopmusic' };
+    return null;
+  }
+  function stopMusic() {
+    try {
+      if (ytFrame) {
+        try { ytFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*'); } catch (eS1) {}
+        try { ytFrame.src = 'about:blank'; } catch (eS2) {}
+        ytFrame.setAttribute('data-blank', '1');
+        ytFrame.hidden = true;
+        ytFrame.removeAttribute('data-vid');
+      }
+    } catch (eS3) {}
+    try {
+      var d = mainFrame && mainFrame.contentDocument;
+      if (d) $$('video,audio', d).forEach(function (m) { try { if (!m.paused) m.pause(); } catch (eS4) {} });
+    } catch (eS5) {}
+    exitShush('stop');
+  }
+  function showShushCaption(text) {
+    if (!shushCap || !shushCapText) return;
+    shushCapText.textContent = String(text || '');
+    shushCap.hidden = false;
+    shushCap.classList.remove('out');
+    clearTimeout(showShushCaption._t);
+    clearTimeout(showShushCaption._h);
+    showShushCaption._t = setTimeout(function () {
+      shushCap.classList.add('out');
+      showShushCaption._h = setTimeout(function () { shushCap.hidden = true; }, 320);
+    }, Math.min(5200, Math.max(2400, String(text || '').length * 62)));
+  }
+  function enterShush(text) {
+    state.shush = true;
+    updateShushUI();
+    showShushCaption(text);
+    setStatus('🤫 쉿 모드 · 음악은 그대로, 자막으로 조용히 답해요');
+    try { console.log('[talk] shush on'); } catch (eSh) {}
+  }
+  function exitShush(reason) {
+    if (!state.shush && !root.classList.contains('is-shush')) return;
+    state.shush = false; state.voiceForce = false;
+    clearTimeout(showShushCaption._t); clearTimeout(showShushCaption._h);
+    if (shushCap) { shushCap.classList.add('out'); shushCap.hidden = true; }
+    updateShushUI();
+    setStatus(state.continuous ? '연속 대화 중 · 말하면 바로 이어져요' : '준비됐어요 · 말하거나 눌러 보세요');
+    try { console.log('[talk] shush off (' + reason + ')'); } catch (eSh2) {}
+  }
+
+  /* ── ④ 우측 벽면 볼륨·음소거 바 ────────────────────────────────────── */
+  function renderVol() {
+    var p = Math.round(state.vol * 100);
+    var eff = state.muted ? 0 : p;
+    if (volFill) volFill.style.height = p + '%';
+    if (volKnob) volKnob.style.bottom = 'calc(' + p + '% - 5px)';
+    if (volTrack) volTrack.setAttribute('aria-valuenow', String(eff));
+    if (volMute) {
+      volMute.textContent = eff === 0 ? '🔇' : (p < 50 ? '🔉' : '🔊');
+      volMute.classList.toggle('on', state.muted || eff === 0);
+      volMute.setAttribute('aria-pressed', (state.muted || eff === 0) ? 'true' : 'false');
+      volMute.setAttribute('aria-label', state.muted ? '음소거 해제' : '음소거');
+      volMute.title = state.muted ? '음소거 해제' : '음소거';
+    }
+    if (volVoice) {
+      volVoice.textContent = state.voiceForce ? '🔊' : '🤫';
+      volVoice.classList.toggle('on', !!state.voiceForce);
+      volVoice.setAttribute('aria-pressed', state.voiceForce ? 'true' : 'false');
+      volVoice.title = state.voiceForce ? '쉿 모드로 돌아가기(자막만)' : '소리 낭독 강제 켜기';
+      volVoice.setAttribute('aria-label', volVoice.title);
+    }
+    root.classList.toggle('is-muted', !!state.muted);
+    root.classList.toggle('is-voice-force', !!state.voiceForce);
+  }
+  function updateShushUI() {
+    var on = !!state.shush;
+    root.classList.toggle('is-shush', on);
+    if (shushBadge) shushBadge.hidden = !on;
+    if (volVoice) volVoice.hidden = !on;
+    if (shushCap) shushCap.classList.toggle('is-voice', !!state.voiceForce);
+    renderVol();
+  }
+  function applyVolume() {
+    try { if (audioEl) audioEl.volume = state.muted ? 0 : state.vol; } catch (eV1) {}
+    try {
+      if (ytFrame && ytFrame.getAttribute('data-vid') && ytFrame.getAttribute('data-blank') !== '1') {
+        ytFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: state.muted ? 'mute' : 'unMute', args: [] }), '*');
+        ytFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [Math.round((state.muted ? 0 : state.vol) * 100)] }), '*');
+      }
+    } catch (eV2) {}
+    try {
+      var d = mainFrame && mainFrame.contentDocument;
+      if (d) $$('video,audio', d).forEach(function (m) { try { m.volume = state.muted ? 0 : state.vol; } catch (eV3) {} });
+    } catch (eV4) {}
+    renderVol();
+  }
+  function setVol(v) {
+    state.vol = Math.max(0, Math.min(1, Number(v)));
+    if (state.vol > 0 && state.muted) state.muted = false;
+    if (state.shush && state.vol > 0 && !state.muted) state.voiceForce = true;   /* 원할 때 소리 낭독 강제 켜기 */
+    applyVolume();
+  }
+  function setMuted(on) {
+    state.muted = !!on;
+    if (state.muted) state.voiceForce = false;
+    else if (state.shush) state.voiceForce = true;
+    applyVolume();
+  }
+  function toggleVoiceForce() {
+    state.voiceForce = !state.voiceForce;
+    renderVol();
+    if (state.shush) setStatus(state.voiceForce ? '🔊 소리 낭독 켜짐 · 음악 위에 겹쳐 읽어요' : '🤫 쉿 모드 · 음악은 그대로, 자막으로 조용히 답해요');
+    try { console.log('[talk] voiceForce ' + state.voiceForce); } catch (eTvf) {}
+  }
+  function initVolBar() {
+    renderVol();
+    if (!volBar) return;
+    if (volMute) volMute.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); setMuted(!state.muted); });
+    if (volVoice) volVoice.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggleVoiceForce(); });
+    if (volTrack) {
+      var dragV = false;
+      var fromY = function (cy) {
+        var r = volTrack.getBoundingClientRect();
+        var f = 1 - (cy - r.top) / Math.max(1, r.height);
+        return Math.max(0, Math.min(1, f));
+      };
+      volTrack.addEventListener('pointerdown', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        dragV = true;
+        try { volTrack.setPointerCapture(e.pointerId); } catch (e0) {}
+        setVol(fromY(e.clientY));
+      });
+      volTrack.addEventListener('pointermove', function (e) { if (!dragV) return; e.preventDefault(); setVol(fromY(e.clientY)); });
+      var endV = function (e) { dragV = false; try { volTrack.releasePointerCapture(e.pointerId); } catch (e0) {} };
+      volTrack.addEventListener('pointerup', endV);
+      volTrack.addEventListener('pointercancel', endV);
+      volTrack.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); setVol(state.vol + 0.05); }
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); setVol(state.vol - 0.05); }
+        else if (e.key === 'Home') { e.preventDefault(); setVol(0); }
+        else if (e.key === 'End') { e.preventDefault(); setVol(1); }
+      });
+    }
+  }
+
+  /* ── ② 좌·우 끝 20% 0.35초 꾹 누르기 ───────────────────────────────── */
+  var lp = { timer: 0, side: null, sx: 0, sy: 0, swallow: false };
+  var EDGE_HOLD_MS = 350;
+  function lpCancel() {
+    if (lp.timer) { clearTimeout(lp.timer); lp.timer = 0; }
+    lp.side = null;
+    root.classList.remove('is-edge-holding', 'is-edge-l', 'is-edge-r');
+  }
+  function lpFire() {
+    var side = lp.side;
+    lp.timer = 0; lp.side = null;
+    root.classList.remove('is-edge-holding', 'is-edge-l', 'is-edge-r');
+    if (!side) return;
+    lp.swallow = true;
+    setTimeout(function () { lp.swallow = false; }, 650);
+    ringStep(side === 'left' ? 'left' : 'right');
+    try { window.__talkLastEdge = side; } catch (eL1) {}
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (eL2) {}
+    try { console.log('[talk] edge-hold ' + side); } catch (eL3) {}
+  }
+  function initEdgeHold() {
+    appPane.addEventListener('pointerdown', function (e) {
+      if (!isFeatureView(state.view)) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      var t = e.target;
+      if (t && t.closest && t.closest('input, textarea, select, .tr-pilltabs, .tr-appbar, .tr-grabber, .tr-volbar, .tr-marquee, .tr-menu-sheet, .tr-app-loading')) return;
+      var r = appPane.getBoundingClientRect();
+      var x = e.clientX - r.left;
+      var side = x <= r.width * 0.20 ? 'left' : (x >= r.width * 0.80 ? 'right' : null);
+      if (!side) return;
+      lp.side = side; lp.sx = e.clientX; lp.sy = e.clientY;
+      root.classList.add('is-edge-holding', side === 'left' ? 'is-edge-l' : 'is-edge-r');
+      clearTimeout(lp.timer);
+      lp.timer = setTimeout(lpFire, EDGE_HOLD_MS);
+    });
+    appPane.addEventListener('pointermove', function (e) {
+      if (!lp.timer) return;
+      if (Math.abs(e.clientX - lp.sx) > 10 || Math.abs(e.clientY - lp.sy) > 10) lpCancel();
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+      appPane.addEventListener(ev, function () { lpCancel(); });
+    });
+    appPane.addEventListener('contextmenu', function (e) { if (lp.timer) e.preventDefault(); });
+    appPane.addEventListener('click', function (e) {
+      if (!lp.swallow) return;
+      lp.swallow = false;
+      e.preventDefault(); e.stopPropagation();
+    }, true);
+  }
+
+  /* ── ③ 옅은 빨간 테두리 트랙 전체 메뉴 조합 마퀴 띠 ─────────────────── */
+  var MARQUEE = [
+    { key: 'fee', ico: '🧾', label: '출동·요금·서류', sub: '요금표·계산서', act: 'view:fee' },
+    { key: 'cam', ico: '📷', label: '카메라·AI', sub: '판독·번역', act: 'gate:cam' },
+    { key: 'cctv', ico: '📹', label: 'CCTV·길', sub: '도로 영상·경로', act: 'view:cctv' },
+    { key: 'tv', ico: '📺', label: 'TV·노래방', sub: '유튜브·레키 TV', act: 'view:youtube' }
+  ];
+  function renderMarquee() {
+    if (!marqueeTrack) return;
+    var one = MARQUEE.map(function (m) {
+      return '<button type="button" class="tr-mq-chip" data-mq="' + esc(m.key) + '" data-act="' + esc(m.act) + '">'
+        + '<span class="tr-mq-ico" aria-hidden="true">' + m.ico + '</span>'
+        + '<span class="tr-mq-tx"><b>' + esc(m.label) + '</b><i>' + esc(m.sub) + '</i></span></button>';
+    }).join('');
+    /* 끊김 없는 연속 흐름: 같은 4칩 묶음을 두 벌 이어 붙여 -50% 이동 */
+    marqueeTrack.innerHTML = '<span class="tr-mq-set">' + one + '</span><span class="tr-mq-set" aria-hidden="true">' + one + '</span>';
+  }
+  function runMarqueeAction(act) {
+    if (!act) return;
+    if (act.indexOf('view:') === 0) {
+      var v = act.slice(5);
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      openViewFrom(v, 'right');
+      noteActivity(); updateAuto();
+      try { console.log('[talk] marquee -> view ' + v); } catch (eM1) {}
+      return;
+    }
+    if (act.indexOf('gate:') === 0) { openFullApp({ key: act.slice(5) }, '만능 카메라'); return; }
+  }
+  function initMarquee() {
+    renderMarquee();
+    if (!menuMarquee) return;
+    var pauseT = 0;
+    var pause = function () { menuMarquee.classList.add('is-paused'); clearTimeout(pauseT); };
+    var resume = function (delay) {
+      clearTimeout(pauseT);
+      pauseT = setTimeout(function () { menuMarquee.classList.remove('is-paused'); }, typeof delay === 'number' ? delay : 0);
+    };
+    menuMarquee.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') pause(); });
+    menuMarquee.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') resume(0); });
+    menuMarquee.addEventListener('touchstart', function () { pause(); }, { passive: true });
+    menuMarquee.addEventListener('touchend', function () { resume(700); }, { passive: true });
+    menuMarquee.addEventListener('touchcancel', function () { resume(300); }, { passive: true });
+    menuMarquee.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') pause(); });
+    menuMarquee.addEventListener('pointerup', function (e) { if (e.pointerType === 'touch') resume(700); });
+    menuMarquee.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.tr-mq-chip') : null;
+      if (!b) return;
+      e.preventDefault();
+      runMarqueeAction(b.getAttribute('data-act'));
+      resume(900);
+    });
+  }
+
+  /* ══ 14. v801q+ 전화/문자 문맥 유지 + 실제 tel:/sms: 연결 ══
+     “전화 걸어줘(번호 없음)” → pendingPhoneAction='call' → “어떤 번호로 전화 걸어드릴까요?”
+     다음 발화가 번호(“010-5194-4972”·“1599-4984”·“112”·“119”) → 로컬 즉시 tel:<digits> 이동 +
+     말풍선 안 큰 [📞 … 바로 전화 걸기] 링크 버튼. “문자 보내줘”도 sms: 로 같은 흐름. */
+  function phoneFormat(d) {
+    d = String(d || '').replace(/[^0-9]/g, '');
+    if (d.length === 11 && /^01/.test(d)) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+    if (d.length === 10 && /^01/.test(d)) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    if (d.length === 10 && /^02/.test(d)) return '02-' + d.slice(2, 6) + '-' + d.slice(6);
+    if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+    if (d.length === 8) return d.slice(0, 4) + '-' + d.slice(4);
+    return d;
+  }
+  function phoneDigitsOf(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    /* 010-5194-4972 · 1599-4984 · 02-1234-5678 같은 전화번호 모양 우선 */
+    var m = s.match(/(?:^|[^0-9])(0\d{1,2}[\s\-.]?\d{3,4}[\s\-.]?\d{4}|1[5-9]\d{2}[\s\-.]?\d{4})(?=$|[^0-9])/);
+    if (m) { var d = m[1].replace(/[^0-9]/g, ''); if (d.length >= 8 && d.length <= 12) return { digits: d, raw: m[1] }; }
+    /* 112 · 119 처럼 짧은 번호만 달랑 말한 경우 (숫자 3~8자리) */
+    var only = s.replace(/번|이요|요|입니다|이에요|입니당/g, '').replace(/[^0-9\s\-.]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[\s\-.]/g, '');
+    if (/^\d{3,8}$/.test(only)) return { digits: only, raw: only };
+    /* 발화 안에 또렷한 7~11자리 숫자 덩어리 (예: “01051944972요”) */
+    var m2 = s.match(/(?:^|[^0-9])(\d{3,4}[\s\-]\d{4}|\d{7,11})(?=$|[^0-9])/);
+    if (m2) { var d2 = m2[1].replace(/[^0-9]/g, ''); if (d2.length >= 7 && d2.length <= 12) return { digits: d2, raw: m2[1] }; }
+    return null;
+  }
+  function matchPhoneActionCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    var t = s.replace(/\s+/g, '');
+    var num = phoneDigitsOf(s);
+    var isCall = /(전화(를)?(걸어|걸|연결|해줘|해봐|해|줘|주세요|부탁)|통화(를)?(해줘|해봐|해|연결|걸어|걸|줘|주세요)?|콜(해줘|해|걸어|줘)|다이얼|tel:)/.test(t);
+    var isSms = /(문자(를)?(보내줘|보내봐|보내|발송|전송|해줘|해|줘|주세요)|sms:)/.test(t);
+    if (isCall && !isSms) {
+      if (num) return { kind: 'phone', action: 'call', digits: num.digits, raw: num.raw };
+      return { kind: 'phone', action: 'call', digits: null };
+    }
+    if (isSms && !isCall) {
+      if (num) return { kind: 'phone', action: 'sms', digits: num.digits, raw: num.raw };
+      return { kind: 'phone', action: 'sms', digits: null };
+    }
+    /* 번호만 달랑 말한 경우 — 직전이 전화/문자 대기 상태면 그 동작으로 이어서 */
+    if (num && state.pendingPhoneAction && !isCall && !isSms) {
+      return { kind: 'phone', action: state.pendingPhoneAction, digits: num.digits, raw: num.raw };
+    }
+    return null;
+  }
+  function applyPhoneAction(cmd) {
+    if (!cmd) return { pending: true, reply: '네, 사장님!' };
+    if (!cmd.digits) {
+      state.pendingPhoneAction = cmd.action;
+      var ask = cmd.action === 'sms' ? '어떤 번호로 문자 보내드릴까요?' : '어떤 번호로 전화 걸어드릴까요?';
+      return { pending: true, action: cmd.action, reply: ask };
+    }
+    state.pendingPhoneAction = null;
+    var digits = cmd.digits;
+    var disp = phoneFormat(digits);
+    var isSms = cmd.action === 'sms';
+    var scheme = (isSms ? 'sms:' : 'tel:') + digits;
+    /* 말풍선 안 큰 1터치 버튼 — 브라우저·앱이 자동 전화 팝업을 막아도 눌러서 바로 연결 */
+    var dom = document.createElement('a');
+    dom.className = 'tr-tel-btn ' + (isSms ? 'is-sms' : 'is-call');
+    dom.href = scheme;
+    dom.setAttribute('data-phone-action', cmd.action);
+    dom.setAttribute('data-phone-digits', digits);
+    dom.innerHTML = '<span class="tr-tel-ico" aria-hidden="true">' + (isSms ? '✉️' : '📞') + '</span><span>' + esc(disp) + (isSms ? ' 바로 문자 보내기' : ' 바로 전화 걸기') + '</span>';
+    var reply = disp + ' 번호로 ' + (isSms ? '문자' : '전화') + '를 연결할게요! 바로 안 뜨면 아래 버튼을 눌러 주세요.';
+    try { window.__talkLastTel = scheme; } catch (eP1) {}
+    /* tel:/sms: 이동 시도 — 자동으로 안 열리면 말풍선 안 버튼으로 1터치 */
+    setTimeout(function () {
+      try { window.location.href = scheme; } catch (eP2) {}
+    }, 60);
+    return { pending: false, action: cmd.action, digits: digits, disp: disp, scheme: scheme, reply: reply, dom: dom };
+  }
+
   /* 주기 점검: 4.5초 무입력 복귀 · 레키 터치 크기 복귀 */
   setInterval(function () {
     updateAuto();
     if (state.touchUntil && Date.now() >= state.touchUntil) { state.touchUntil = 0; updateRekki(); }
     updateGrabLabel();
+    /* v801q — 🤫 쉿 모드: 음악·유튜브가 멈추면 자동 해제 */
+    if (state.shush && !isMusicPlaying()) exitShush('media-ended');
   }, 200);
 
   function init() {
@@ -2425,6 +3293,9 @@
     syncContUI();
     renderSlots();
     initAllMenu();
+    initMarquee();
+    initVolBar();
+    initEdgeHold();
     greeting();
     updateRekki();
     updateGrabLabel();
@@ -2448,6 +3319,19 @@
     renderSlots: renderSlots, showPane: showPane, activateSlot: activateSlot, handleSwipe: handleSwipe,
     openViewFrom: openViewFrom, openFullApp: openFullApp,
     openAllMenu: openAllMenu, closeAllMenu: closeAllMenu, renderAllMenu: renderAllMenu, ALL_MENU: ALL_MENU,
+    /* v801q */
+    stackNeighbors: stackNeighbors, resolveLeftKey: resolveLeftKey, resolveRightKey: resolveRightKey,
+    closeCardByKey: closeCardByKey, applyCardClose: applyCardClose, closeReplyText: closeReplyText,
+    matchCardCloseCmd: matchCardCloseCmd, matchPullCenterCmd: matchPullCenterCmd, applyPullCenter: applyPullCenter,
+    pullReplyText: pullReplyText, matchCycleCmd: matchCycleCmd, applyCycle: applyCycle, cycleReplyText: cycleReplyText,
+    ringStep: ringStep, matchStopMusicCmd: matchStopMusicCmd, stopMusic: stopMusic,
+    isMusicPlaying: isMusicPlaying, exitShush: exitShush, showShushCaption: showShushCaption,
+    setVol: setVol, setMuted: setMuted, toggleVoiceForce: toggleVoiceForce, applyVolume: applyVolume,
+    MARQUEE: MARQUEE, runMarqueeAction: runMarqueeAction,
+    matchPhoneActionCmd: matchPhoneActionCmd, applyPhoneAction: applyPhoneAction, phoneDigitsOf: phoneDigitsOf,
+    startLivePreview: startLivePreview, stopLivePreview: stopLivePreview, showLivePreview: showLivePreview,
+    parseNaverQuery: parseNaverQuery, setSearchPanel: setSearchPanel, scrollBottom: scrollBottom,
+    matchYoutubePlayCmd: matchYoutubePlayCmd, isYoutubeInViewCmd: isYoutubeInViewCmd,
     SID: SID
   };
 
