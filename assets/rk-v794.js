@@ -657,10 +657,10 @@
   /* ══ ⑥ 목소리 톤별 레키 패밀리 자동 매칭 + 스피커폰 튜닝 ══════════════════ */
   var FAM = {
     auto: { nm: '레키', img: '', msg: '' },
-    mom: { nm: '엄마 레키', img: 'assets/rekki-fam-mom-v799.webp?v=799', msg: '엄마 레키가 다정하게 대답해 드려요.' },
-    daughter: { nm: '막내 딸 레키', img: 'assets/rekki-fam-daughter-v799.webp?v=799', msg: '애교 많은 막내 딸 레키가 대답해 드려요.' },
-    son: { nm: '아들 레키', img: 'assets/rekki-fam-son-v799.webp?v=799', msg: '씩씩한 아들 레키가 대답해 드려요.' },
-    dad: { nm: '아빠 레키', img: 'assets/rekki-fam-dad-v799.webp?v=799', msg: '든든한 아빠 레키가 대답해 드려요.' }
+    mom: { nm: '엄마 레키', img: 'assets/rekki-fam-mom-v799.webp?v=799b', msg: '엄마 레키가 다정하게 대답해 드려요.' },
+    daughter: { nm: '막내 딸 레키', img: 'assets/rekki-fam-daughter-v799.webp?v=799b', msg: '애교 많은 막내 딸 레키가 대답해 드려요.' },
+    son: { nm: '아들 레키', img: 'assets/rekki-fam-son-v799.webp?v=799b', msg: '씩씩한 아들 레키가 대답해 드려요.' },
+    dad: { nm: '아빠 레키', img: 'assets/rekki-fam-dad-v799.webp?v=799b', msg: '든든한 아빠 레키가 대답해 드려요.' }
   };
   /* v798(사장님 지시 2026-12-18) — 엄마·아빠·딸은 대화에 따른 행동이 가능해질 때까지 숨긴다.
      지금은 1:1 대화방에 새 기준컷 «아들 레키»만 고정으로 보여 준다(목소리 톤 자동 전환·선택 바 숨김). */
