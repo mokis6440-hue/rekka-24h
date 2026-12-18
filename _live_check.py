@@ -2,7 +2,7 @@
 import asyncio, json, sys
 from playwright.async_api import async_playwright
 
-URL = 'https://rekka24h.kr/rekka-24h/?nogate=1&v=801t'
+URL = 'https://rekka24h.kr/rekka-24h/?nogate=1&v=801u'
 OUT = '/workspace/shots/v801t/'
 UA = 'Mozilla/5.0 (Linux; Android 14; SM-S928N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
 
@@ -33,7 +33,7 @@ async def main():
             pill: vis('#rkd-pill'), home: vis('#rkd-home'), chip: vis('#rkd-chip'),
             mem: safe('rkMemSummary'), biz: safe('rkBizSummaryForAi') };
         }""")
-        print('DATA', json.dumps(data, ensure_ascii=False)[:2600])
+        open('/workspace/work/v801t/_live_data.json','w').write(json.dumps(data, ensure_ascii=False)); print('DATA', json.dumps({'vers':data.get('vers'),'date':(data.get('d') or {}).get('date'),'hcount':data.get('hcount'),'dates':data.get('dates'),'pill':data.get('pill'),'chip':data.get('chip')}, ensure_ascii=False))
 
         opened = await pg.evaluate("() => { try { window.rkDaily.open(); return 'opened'; } catch (e) { return 'ERR ' + e; } }")
         print('OPEN', opened)
