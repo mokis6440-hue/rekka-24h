@@ -42,7 +42,8 @@ body #rkla-home-grid .rkla-item[data-id="talk"] .rkla-ico {
   background: linear-gradient(158deg, #f87171 0%, #dc2626 100%) !important;
   animation: rkOnAir796 1.7s ease-in-out infinite;
 }
-body #rkla-home-grid .rkla-item[data-id="talk"] .rkla-lb { color: #b91c1c !important; }
+body #rkla-home-grid .rkla-item[data-id="talk"] .rkla-lb { color: #0f2b46 !important; }
+body #rkla.rkla-on-dark #rkla-home-grid .rkla-item[data-id="talk"] .rkla-lb { color: #ffffff !important; }
 /* 포트폴리오 라이브 카드 [말로 바로 연결] — 작은 정원(38px)을 꼭 지킨다 */
 body .rk792-card[data-rk792="talk"] .top,
 body .rkla-scard[data-run="talk"] .sc-top {
@@ -61,7 +62,9 @@ body .rkla-scard[data-run="talk"] .sc-top {
   animation: rkOnAir796 1.7s ease-in-out infinite;
 }
 body .rk792-card[data-rk792="talk"] .top svg { width: 20px; height: 20px; color: #fff !important; }
-body .rk792-card[data-rk792="talk"] .lb > b { color: #b91c1c !important; }
+/* 제목 글씨 — 어두운 방(레키 TV·멀티)은 흰색, 밝은 유리 폴더는 진한 네이비 */
+body .rk792-card[data-rk792="talk"] .lb > b { color: #ffffff !important; font-weight: 800 !important; }
+body #rkla.rkla-st-folders:not(.rkla-on-dark) .rk792-card[data-rk792="talk"] .lb > b { color: #0f2b46 !important; }
 /* 하단 내 바탕 레키 아이콘도 정원(58px) 그대로 — 늘어나지 않게 */
 body #rkla-home-grid .rkla-item[data-id="talk"] .rkla-ico {
   width: 58px !important;
