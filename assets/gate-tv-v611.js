@@ -48,10 +48,10 @@
      v769(사장님 지시 2026-12-17) — 홍보영상은 최종 승인본(올인원 v16b 합본·1분 54초) 하나만.
      지난 홍보영상(v14·구 v16b·v17·v18·v21·v734·플레이스토어 v3~v5·히어로 v5)은 파일까지 지웠다. */
   var PROMO_DEFAULT = [
-    { src: 'assets/rekka-promo-allinone-v16b-final.mp4', title: '렉카연대 올인원 홍보영상 v16b 최종본 (1분 54초)' }
+    { src: 'assets/rekki-family-movie-v794.mp4', title: '레키 패밀리 모니터 홍보영상 (18초)' }
   ];
   /* 최종본 하나만 대문에 올린다 — 그 밖의 지난 판본은 순환에서 뺀다 */
-  var LIVE_OK = { 'assets/rekka-promo-allinone-v16b-final.mp4': 1 };
+  var LIVE_OK = { 'assets/rekki-family-movie-v794.mp4': 1 };
   function promoLiveOK(src) {
     var s = String(src || '');
     if (!s) return false;

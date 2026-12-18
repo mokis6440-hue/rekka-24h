@@ -204,7 +204,7 @@
       return '<img src="assets/rekki-3d-body.png?v=652" alt="레키">';
     }
     if (k === 'tv') {
-      return '<video muted loop autoplay playsinline preload="metadata" src="assets/rekka-promo-allinone-v16b-final.mp4"'
+      return '<video muted loop autoplay playsinline preload="metadata" src="assets/rekki-family-movie-v794.mp4"'
         + ' poster="assets/opt/rekka-promo-poster-v1-720.webp"></video>';
     }
     if (k === 'now') {

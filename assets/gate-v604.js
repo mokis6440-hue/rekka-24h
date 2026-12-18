@@ -276,8 +276,8 @@
       + '<div class="gt-scr" id="gt-scr">'
         /* v615 — 첫 화면이 까맣게 비어 보이지 않게: 홍보영상 대표 장면을 poster 로 먼저 깔고,
            영상 본문은 preload="metadata" 로 가볍게(첫 부팅을 늦추지 않는다) 시작한다. */
-        + '<video id="gt-vid" src="assets/rekka-promo-allinone-v16b-final.mp4" '
-        + 'poster="assets/rekka-promo-poster-v1.jpg" muted loop playsinline preload="metadata" '
+        + '<video id="gt-vid" src="assets/rekki-family-movie-v794.mp4" '
+        + 'poster="assets/rekki-family-movie-v794.jpg" muted loop playsinline preload="metadata" '
         + 'aria-label="렉카연대 최신 홍보영상 — 레키가 앱의 모든 기능을 소개합니다(무음 재생)"></video>'
         + '<span class="gt-scr-vig"></span>'
         /* v615 — 모니터 안 채널 줄(사장님: "메뉴 다 어디 갔어?")
