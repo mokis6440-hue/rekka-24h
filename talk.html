@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eaf6ff">
+<title>렉카연대 24시 — 톡방 전용 테스트</title>
+<meta name="description" content="렉카연대 24시 톡방 전용 테스트 화면 — 위 앱 화면(자동 말림) + 아래 레키 톡방(손톱↔손바닥 레키 · 톡방 마이크)">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon-64.png">
+<link rel="stylesheet" href="assets/talk-mode.css?v=801a">
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
+
+<div id="talkRoot" class="tr-root" data-mode="expanded" data-pin="0" data-view="home">
+
+  <!-- ══ 위: 앱 뷰 (평소 72% → 대화 중 29% 자동 말림) ══ -->
+  <section id="appPane" class="tr-app" aria-label="앱 화면">
+    <div class="tr-appbar">
+      <button type="button" class="tr-homebtn" id="homeBtn" aria-label="톡방 테스트 처음 화면">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>
+      </button>
+      <div class="tr-chips" role="tablist" aria-label="앱 화면 전환">
+        <button type="button" class="tr-chip" role="tab" data-view="cctv" aria-selected="false">도로 CCTV</button>
+        <button type="button" class="tr-chip" role="tab" data-view="route" aria-selected="false">경로 지도</button>
+        <button type="button" class="tr-chip" role="tab" data-view="fee" aria-selected="false">표준 요금표</button>
+        <button type="button" class="tr-chip" role="tab" data-view="naver" aria-selected="false">네이버</button>
+        <button type="button" class="tr-chip" role="tab" data-view="main" aria-selected="false">본 앱 열기</button>
+      </div>
+    </div>
+
+    <div class="tr-app-views" id="appViews">
+
+      <!-- 홈 -->
+      <section class="tr-view is-on" data-view="home" aria-label="처음 화면">
+        <div class="tr-home">
+          <div class="tr-home-hero">
+            <img class="tr-home-hero-img" src="assets/rekki-fam-son-v799.webp?v=799b" alt="아들 레키" draggable="false">
+            <div class="tr-home-hero-tx">
+              <span class="tr-kicker">톡방 전용 테스트</span>
+              <h1>말만 하세요.<br>위는 앱, 아래는 레키.</h1>
+              <p>“CCTV 보여줘” · “매송 IC에서 천안 IC까지” · “표준 요금표 띄워줘”</p>
+            </div>
+          </div>
+          <div class="tr-home-tiles">
+            <button type="button" class="tr-tile" data-goto="cctv"><b>도로 CCTV</b><span>내 주변 실시간 영상</span></button>
+            <button type="button" class="tr-tile" data-goto="route"><b>경로 지도</b><span>말로 길 찾기</span></button>
+            <button type="button" class="tr-tile" data-goto="fee"><b>표준 요금표</b><span>국토부 구난요금</span></button>
+            <button type="button" class="tr-tile" data-goto="naver"><b>네이버</b><span>검색·지도 바로 열기</span></button>
+            <button type="button" class="tr-tile wide" data-goto="main"><b>본 앱 열기</b><span>24시 앱을 위 화면 그대로</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 도로 CCTV -->
+      <section class="tr-view tr-view-cctv" data-view="cctv" aria-label="도로 CCTV">
+        <div class="tr-view-head">
+          <b>도로 CCTV</b>
+          <span class="tr-sub" id="cctvSub">내 주변 실시간</span>
+          <button type="button" class="tr-mini-btn" id="cctvRefresh">새로고침</button>
+        </div>
+        <div class="tr-cctv-grid" id="cctvGrid">
+          <div class="tr-cctv-loading">내 주변 도로 CCTV를 찾고 있어요…</div>
+        </div>
+        <div class="tr-note" id="cctvNote">국토부 ITS 실시간 · 소리는 나오지 않아요</div>
+      </section>
+
+      <!-- 경로 지도 -->
+      <section class="tr-view tr-view-route" data-view="route" aria-label="경로 지도">
+        <div class="tr-view-head">
+          <b>경로 지도</b>
+          <span class="tr-sub" id="routeSub">출발지 · 도착지를 말해 주세요</span>
+          <button type="button" class="tr-mini-btn" id="routeDemo">매송IC→천안IC</button>
+        </div>
+        <form class="tr-line-form" id="routeForm" autocomplete="off">
+          <input id="routeInput" type="text" placeholder="예: 매송 IC에서 천안 IC까지" aria-label="경로 말하기">
+          <button type="submit">찾기</button>
+        </form>
+        <div class="tr-route-sum" id="routeSum">말로 “매송 IC에서 천안 IC까지”라고 하거나 위에 적어 주세요.</div>
+        <div class="tr-route-map" id="routeMap"><div class="tr-map-empty">지도가 여기에 펼쳐져요</div></div>
+        <div class="tr-route-links" id="routeLinks"></div>
+      </section>
+
+      <!-- 표준 요금표 (한 번 만들어 두고 재사용) -->
+      <section class="tr-view tr-view-fee" data-view="fee" aria-label="표준 요금표">
+        <div class="tr-view-head">
+          <b>표준 요금표</b>
+          <span class="tr-sub">국토교통부 구난요금 (부가세 포함)</span>
+        </div>
+        <div class="tr-view-body" id="feeBody"></div>
+      </section>
+
+      <!-- 네이버 -->
+      <section class="tr-view tr-view-naver" data-view="naver" aria-label="네이버">
+        <div class="tr-view-head">
+          <b>네이버</b>
+          <span class="tr-sub">검색 · 지도 · 날씨 바로 열기</span>
+        </div>
+        <form class="tr-line-form" id="naverForm" autocomplete="off">
+          <input id="naverInput" type="text" placeholder="네이버에서 검색할 말" aria-label="네이버 검색어">
+          <button type="submit">검색</button>
+        </form>
+        <div class="tr-view-body tr-naver-body">
+          <a class="tr-naver-open" id="naverOpen" href="https://www.naver.com/" target="_blank" rel="noopener">네이버 열기</a>
+          <div class="tr-naver-links">
+            <a href="https://map.naver.com/" target="_blank" rel="noopener">네이버 지도</a>
+            <a href="https://weather.naver.com/" target="_blank" rel="noopener">네이버 날씨</a>
+            <a href="https://blog.naver.com/mokis4984" target="_blank" rel="noopener">네이버 블로그</a>
+            <a href="https://www.youtube.com/" target="_blank" rel="noopener">유튜브</a>
+          </div>
+          <p class="tr-note">네이버는 새 탭에서 열려요 · 이 화면(톡방)은 그대로 남아 있어요</p>
+        </div>
+      </section>
+
+      <!-- 본 앱 (처음 열 때 한 번만 iframe 생성 후 유지) -->
+      <section class="tr-view tr-view-main" data-view="main" aria-label="본 앱">
+        <iframe id="mainFrame" class="tr-main-frame" title="렉카연대 24시 본 앱" allow="microphone; camera; geolocation"></iframe>
+      </section>
+
+      <!-- 즉시 뜨는 로딩 카드 — 레키 아래에 '요청한 정확한 항목 이름 + 여는 중' -->
+      <div id="appLoading" class="tr-app-loading" hidden aria-live="polite">
+        <div class="tr-load-card">
+          <img class="tr-load-rekki" src="assets/rekki-fam-son-v799.webp?v=799b" alt="아들 레키" draggable="false">
+          <b class="tr-load-title" id="loadTitle">불러오는 중이에요...</b>
+          <span class="tr-load-sub" id="loadSub">잠시만 기다려 주세요</span>
+          <div class="tr-load-bar"><i></i></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ 가운데 경계 손잡이 (드래그 = 고정, 톡 = 자동 말림 복귀) ══ -->
+  <div id="grabber" class="tr-grabber" role="separator" aria-orientation="horizontal" aria-label="화면 높이 조절 손잡이" tabindex="0">
+    <span class="tr-grip"></span>
+    <span class="tr-grab-label" id="grabLabel">자동 말림</span>
+  </div>
+
+  <!-- ══ 아래: 톡방 ══ -->
+  <section id="chatPane" class="tr-chat" aria-label="레키 톡방">
+
+    <div class="tr-chat-head">
+      <button type="button" id="rekkiBadge" class="tr-rekki" aria-label="아들 레키 손바닥 크기로 보기">
+        <img src="assets/rekki-fam-son-v799.webp?v=799b" alt="아들 레키" draggable="false">
+      </button>
+      <div class="tr-chat-title">
+        <b>아들 레키</b>
+        <span class="tr-status" id="rekkiStatus">준비됐어요 · 말하거나 눌러 보세요</span>
+      </div>
+      <div class="tr-eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="tr-bubbles" id="bubbles" aria-live="polite"></div>
+
+    <div class="tr-foam" id="foam" aria-hidden="true">
+      <i style="--x:6%;--s:14px;--d:2.1s;--dl:0s"></i>
+      <i style="--x:16%;--s:9px;--d:1.7s;--dl:.5s"></i>
+      <i style="--x:26%;--s:18px;--d:2.5s;--dl:.2s"></i>
+      <i style="--x:37%;--s:11px;--d:1.9s;--dl:.9s"></i>
+      <i style="--x:47%;--s:22px;--d:2.8s;--dl:.1s"></i>
+      <i style="--x:57%;--s:12px;--d:2s;--dl:.6s"></i>
+      <i style="--x:67%;--s:16px;--d:2.3s;--dl:.3s"></i>
+      <i style="--x:77%;--s:10px;--d:1.6s;--dl:.8s"></i>
+      <i style="--x:86%;--s:19px;--d:2.6s;--dl:.4s"></i>
+      <i style="--x:93%;--s:12px;--d:2s;--dl:1.1s"></i>
+    </div>
+
+    <div class="tr-attach" id="attachRow" hidden>
+      <img id="attachThumb" alt="첨부한 사진">
+      <span>사진 첨부됨</span>
+      <button type="button" id="attachX" aria-label="사진 첨부 취소">✕</button>
+    </div>
+
+    <form class="tr-inputbar" id="inputBar" autocomplete="off">
+      <button type="button" class="tr-ibtn" id="photoBtn" aria-label="사진 찍기 · 첨부">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.6-2.3h6.8L17 8.5h3v10.2H4z"/><circle cx="12" cy="13.3" r="3.1"/></svg>
+      </button>
+      <input id="textInput" class="tr-text" type="text" placeholder="글로 적어도 됩니다" enterkeyhint="send" aria-label="메시지 입력">
+      <button type="button" class="tr-mic" id="micBtn" aria-label="말하기">
+        <svg id="icoMic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+        <svg id="icoStop" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="display:none"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+        <svg id="icoSend" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 12 20 4l-6 16-3.2-6.8z"/></svg>
+        <span id="micLabel">말하기</span>
+      </button>
+      <input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
+    </form>
+  </section>
+
+</div>
+
+<script src="assets/hls.min.js?v=557"></script>
+<script src="assets/talk-mode.js?v=801a"></script>
+</body>
+</html>
