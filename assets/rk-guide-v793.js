@@ -304,14 +304,11 @@
   var TAPPED = null;
   function anySheetOpen() {
     var ids = ['cctv-sheet', 'guide-sheet', 'rk-vs', 'rkyo', 'rkla-folder', 'rkla-panel', 'rkla-stylesheet',
-      'doc-pick-sheet', 'calc-box', 'consent-box', 'admin-sheet', 'rk-mmap', 'rk-tv611'];
+      'doc-pick-sheet', 'cam-sheet', 'admin-sheet', 'vision-sheet', 'tr-sheet'];
     for (var i = 0; i < ids.length; i++) {
       var e = $(ids[i]);
       if (e && !e.hidden && e.getBoundingClientRect().height > 10) return true;
     }
-    var mm = $('rk-mmap');
-    if (mm && !mm.hidden) return true;
-    if (document.body.classList.contains('rk-tv-on') && $('#rk-tv611') && !$('#rk-tv611').hidden) return true;
     return false;
   }
   function openFor(k) {
