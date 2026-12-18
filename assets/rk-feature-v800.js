@@ -312,7 +312,7 @@
   function docClose() { var o = el(DOC_OVERLAY_ID); if (o) { try { o.parentNode.removeChild(o); } catch (e) {} } try { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; } catch (e2) {} }
   function docIndexLoad() {
     if (DOC_INDEX) return Promise.resolve(DOC_INDEX);
-    return fetch('assets/doc-index-v800.json?v=800g', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { DOC_INDEX = j || { aliases: {}, docs: [] }; return DOC_INDEX; })
+    return fetch('assets/doc-index-v800.json?v=800h', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { DOC_INDEX = j || { aliases: {}, docs: [] }; return DOC_INDEX; })
       .catch(function () { DOC_INDEX = { aliases: {}, docs: [] }; return DOC_INDEX; });
   }
   function docFlat(x) { return String(x || '').toLowerCase().replace(/\s+/g, '').replace(/[·.,\/\-]/g, ''); }
@@ -360,6 +360,14 @@
   function docOpen(text) {
     var raw = String(text || '').replace(/\s+/g, ' ').trim();
     var nm = raw.replace(/^(레키야|레키)\s*/, '').replace(/\s*(열어줘|열어|보여줘|보여|띄워줘|띄워|열람|화면에|전체화면|전체 화면|좀|줘)+$/g, '').trim();
+    /* 구난동의서는 새 PNG 양식이 아니라 앱에 원래 있던 구난동의서 화면(openConsent)을 바로 연다 — 별칭(분할/분활 동의서·동의서 양식 등)도 여기로 */
+    if (/(구난\s*동의|구난동의| 군안\s*동의|군안동|구난동|고난\s*동의|분할\s*(작업\s*)?동의|분할작업동의|분할동의|분활\s*동의|분활동의|동의서|사인\s*받을\s*서류|차주\s*동의)/.test(nm + ' ' + raw)) {
+      enterChatSafe();
+      try {
+        if (typeof window.rk800OrigRespond === 'function') window.rk800OrigRespond('구난동의서 열어줘');
+      } catch (eCon0) {}
+      return Promise.resolve({ ok: true, existing: 'consent' });
+    }
     return docIndexLoad().then(function (idx) {
       var f = docFind(idx, nm);
       if (f.doc && f.doc.path) {
@@ -385,10 +393,13 @@
   global.rk800DocIsOpen = function () { return !!el(DOC_OVERLAY_ID); };
 
   /* ── respond 래퍼: 표준 요금표·경로 지도 명령을 먼저 받는다 ──────────────── */
+  var ORIG_RESPOND = null;
   function hookRespond() {
     try {
+      if (typeof window.respond === 'function' && !window.respond.__rk800ft) ORIG_RESPOND = window.respond;
       if (typeof window.respond !== 'function' || window.respond.__rk800ft) return;
       var orig = window.respond;
+      ORIG_RESPOND = orig;
       var w = function (text) {
         try {
           var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
@@ -445,6 +456,11 @@
       try { respond = w; } catch (e1) {}
     } catch (e) {}
   }
+  window.rk800OrigRespond = function (t) {
+    try { if (ORIG_RESPOND) return ORIG_RESPOND.call(window, t); } catch (e) {}
+    try { if (typeof window.respond === 'function' && !window.respond.__rk800ft) return window.respond(t); } catch (e2) {}
+    return undefined;
+  };
   hookRespond();
   window.rk800HookRespond = hookRespond;
   var _hkN = 0; var _hkT = setInterval(function () { _hkN++; hookRespond(); if ((window.respond && window.respond.__rk800ft) || _hkN > 120) clearInterval(_hkT); }, 500);
