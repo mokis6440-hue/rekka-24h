@@ -20,17 +20,17 @@
   if (window.__rkDaily789) return;
   window.__rkDaily789 = 1;
 
-  var V = '790';
+  var V = '801t';
   var JSON_URL = 'assets/rekki-daily.json?v=' + V;
   var HIST_URL = 'assets/rekki-daily-history.json?v=' + V;
 
   /* 오늘 변신 — JSON 이 늦거나 실패해도 화면은 바로 뜨게 기본값을 품고 시작한다 */
   var FALL = {
-    date: '2026-12-18', weekday: '금', weekdayKo: '금요일',
-    title: '겨울 아침 목도리 레키', badge: '12/18 금 · 겨울 아침',
-    caption: '오늘도 안전출동 준비 끝!',
-    features: ['빨간 겨울 목도리', '털모자', '김이 나는 커피컵', '눈 내린 아침 길'],
-    image: 'assets/rekki-daily.png', motion: 'assets/rekki-daily-motion.mp4'
+    date: '2026-12-19', weekday: '토', weekdayKo: '토요일',
+    title: '산타 모자 & 미니 트리 안전출동 레키', badge: '12/19 토 · 크리스마스 D-6',
+    caption: '크리스마스 D-6, 오늘도 안전출동 준비 끝!',
+    features: ['빨간 산타 모자', '꾸며진 미니 크리스마스 트리', '선물 상자 두 개', '눈 내린 주말 아침'],
+    image: 'assets/rekki-daily.png?v=801t', motion: 'assets/rekki-daily-motion.mp4?v=801t'
   };
   var D = FALL;
   var H = { items: [] };

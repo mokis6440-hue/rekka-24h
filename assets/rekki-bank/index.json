@@ -1,0 +1,184 @@
+{
+  "schema": "rekka-bank/1",
+  "updated": "2026-12-19",
+  "note": "렉카연대 에셋 창고(work/rekka-assets-bank/2026-12-19)에서 앱에서 바로 쓸 수 있게 추린 반영본. 원본 PNG는 창고 폴더에 있다.",
+  "episode": {
+    "date": "2026-12-19",
+    "title": "토요일 아침, 가족이 함께 눈사람 만들고 출동 전 화이팅!",
+    "image": "assets/rekki-bank/episode-2026-12-19-family-snowman.png",
+    "motion": "assets/rekki-bank/episode-2026-12-19-family-snowman.mp4",
+    "note": "레키 패밀리 4인(아빠·엄마·아들·딸) 자연 행동 에피소드 1컷 + 5초 모션"
+  },
+  "items": [
+    {
+      "id": "2026-12-19-01",
+      "category": "1",
+      "categoryName": "로고·배지",
+      "file": "assets/rekki-bank/logo-christmas-ribbon-512.png",
+      "size": "512x512",
+      "subject": "크리스마스 리본 원형 배지(투명) — 네이비 원 + 금색 링 + 빨간 리본·겨우살이잎, 가운데 레키 얼굴",
+      "purpose": "프로필·배지·스탬프·연말 인사 카드",
+      "origin": "../work/rekka-assets-bank/2026-12-19/01-로고-크리스마스리본-원형배지.png"
+    },
+    {
+      "id": "2026-12-19-02",
+      "category": "1",
+      "categoryName": "로고·배지",
+      "file": "assets/rekki-bank/logo-snowflake-512.png",
+      "size": "512x512",
+      "subject": "스노우플레이크 원형 엠블럼(투명) — 눈결정 링 + 가운데 레키 정면 얼굴",
+      "purpose": "겨울 시즌 배지·SNS 프로필",
+      "origin": "../work/rekka-assets-bank/2026-12-19/02-로고-스노우플레이크-원형엠블럼.png"
+    },
+    {
+      "id": "2026-12-19-03",
+      "category": "1",
+      "categoryName": "로고·배지",
+      "file": "assets/rekki-bank/appicon-winter-night-512.png",
+      "size": "512x512",
+      "subject": "라운드 사각 앱 아이콘 — 겨울밤 네이비→블루 그라데이션, 레키 얼굴, 금색 테두리(512, 흰 여백 있음)",
+      "purpose": "플레이 스토어 아이콘·앱 타일 겨울 시즌 후보",
+      "origin": "../work/rekka-assets-bank/2026-12-19/03-로고-라운드사각-앱아이콘-겨울밤.png"
+    },
+    {
+      "id": "2026-12-19-04",
+      "category": "2",
+      "categoryName": "레키 컷",
+      "file": "assets/rekki-bank/rekki-gift-cheer.webp",
+      "size": "595x442",
+      "subject": "레키 선물 환호 — 선물 상자 두 개와 반짝이는 눈",
+      "purpose": "크리스마스 인사·감사 카드",
+      "origin": "../work/rekka-assets-bank/2026-12-19/04-레키-선물들고-환호.png"
+    },
+    {
+      "id": "2026-12-19-05",
+      "category": "2",
+      "categoryName": "레키 컷",
+      "file": "assets/rekki-bank/rekki-snowman-highfive.webp",
+      "size": "1024x576",
+      "subject": "레키 눈사람 하이파이브 — 눈 내린 골목, 빨간 목도리 눈사람",
+      "purpose": "겨울철 현장·안전출동 안내",
+      "origin": "../work/rekka-assets-bank/2026-12-19/05-레키-눈사람-하이파이브.png"
+    },
+    {
+      "id": "2026-12-19-06",
+      "category": "2",
+      "categoryName": "레키 컷",
+      "file": "assets/rekki-bank/rekki-night-snow-beacon.webp",
+      "size": "595x442",
+      "subject": "레키 야간 눈길 경광등 — 밤눈길 출동, 호박색 경광등 점등",
+      "purpose": "야간 설경 출동 안내",
+      "origin": "../work/rekka-assets-bank/2026-12-19/06-레키-야간눈길-경광등.png"
+    },
+    {
+      "id": "2026-12-19-07",
+      "category": "2",
+      "categoryName": "레키 컷",
+      "file": "assets/rekki-bank/rekki-cold-breath.webp",
+      "size": "595x442",
+      "subject": "레키 추위 호호 입김 — 빨간 목장갑, 하얀 입김",
+      "purpose": "한파·배터리 방전 예방 안내",
+      "origin": "../work/rekka-assets-bank/2026-12-19/07-레키-추위-호호입김.png"
+    },
+    {
+      "id": "2026-12-19-08",
+      "category": "2",
+      "categoryName": "레키 컷",
+      "file": "assets/rekki-bank/rekki-thanks-greeting.webp",
+      "size": "595x442",
+      "subject": "레키 감사 인사 — 고개 숙여 공손한 감사 인사, 크림색 스튜디오",
+      "purpose": "출동 완료 인사·리뷰 요청",
+      "origin": "../work/rekka-assets-bank/2026-12-19/08-레키-감사-인사.png"
+    },
+    {
+      "id": "2026-12-19-09",
+      "category": "3",
+      "categoryName": "현장 배경",
+      "file": "assets/rekki-bank/bg-snow-highway-dawn.webp",
+      "size": "1024x576",
+      "subject": "눈 내리는 고속도로 새벽 — 빈 도로·가드레일·가로등·겨울 안개(차량 없음)",
+      "purpose": "판플렛·카드 카피 배경",
+      "origin": "../work/rekka-assets-bank/2026-12-19/09-현장-눈내리는-고속도로-새벽.png"
+    },
+    {
+      "id": "2026-12-19-10",
+      "category": "3",
+      "categoryName": "현장 배경",
+      "file": "assets/rekki-bank/bg-snow-country-road.webp",
+      "size": "1024x576",
+      "subject": "설경 국도 굽은 길 — 눈 덮인 소나무 숲, 아침 햇살",
+      "purpose": "시골·산간 국도 배경",
+      "origin": "../work/rekka-assets-bank/2026-12-19/10-현장-설경-국도-굽은길.png"
+    },
+    {
+      "id": "2026-12-19-11",
+      "category": "3",
+      "categoryName": "현장 배경",
+      "file": "assets/rekki-bank/bg-snow-parking-morning.webp",
+      "size": "1024x576",
+      "subject": "눈 덮인 동네 주차장 아침 — 눈 쌓인 차들, 켜진 가로등",
+      "purpose": "아파트·동네 주차장 배경",
+      "origin": "../work/rekka-assets-bank/2026-12-19/11-현장-눈덮인-동네주차장-아침.png"
+    },
+    {
+      "id": "2026-12-19-12",
+      "category": "4",
+      "categoryName": "홍보 카드",
+      "file": "assets/rekki-bank/promo-christmas-card-square.webp",
+      "size": "1024x1024",
+      "subject": "크리스마스 인사 정사각 카드 — 산타모자 레키 엄지척, 미니 트리·선물, 위쪽 글자 여백",
+      "purpose": "SNS 정사각 인사 카드",
+      "origin": "../work/rekka-assets-bank/2026-12-19/12-홍보-크리스마스-인사-정사각카드.png"
+    },
+    {
+      "id": "2026-12-19-13",
+      "category": "4",
+      "categoryName": "홍보 카드",
+      "file": "assets/rekki-bank/promo-youtube-thumb-year-end.webp",
+      "size": "1024x576",
+      "subject": "유튜브 썸네일 16:9 — 왼쪽 레키(산타모자), 오른쪽 2/3 금색→파랑 카피 여백",
+      "purpose": "유튜브 썸네일",
+      "origin": "../work/rekka-assets-bank/2026-12-19/13-홍보-유튜브썸네일-연말안전출동-16x9.png"
+    },
+    {
+      "id": "2026-12-19-14",
+      "category": "4",
+      "categoryName": "홍보 카드",
+      "file": "assets/rekki-bank/promo-story-christmas-night.webp",
+      "size": "600x1066",
+      "subject": "세로 스토리 9:16 — 상단 네이비 밤하늘 여백, 눈 내리는 겨울밤 거리, 하단 레키",
+      "purpose": "인스타·틱톡 세로 스토리",
+      "origin": "../work/rekka-assets-bank/2026-12-19/14-홍보-세로스토리-크리스마스밤-9x16.png"
+    },
+    {
+      "id": "2026-12-19-15",
+      "category": "5",
+      "categoryName": "특수차",
+      "file": "assets/rekki-bank/special-dump-truck.webp",
+      "size": "1024x576",
+      "subject": "덤프트럭 구난 일러스트 — 대형 렉카가 노란 덤프트럭을 플랫폼에 적재",
+      "purpose": "특수차 카탈로그",
+      "origin": "../work/rekka-assets-bank/2026-12-19/15-특수차-덤프트럭구난.png"
+    },
+    {
+      "id": "2026-12-19-16",
+      "category": "5",
+      "categoryName": "특수차",
+      "file": "assets/rekki-bank/special-limousine.webp",
+      "size": "1024x576",
+      "subject": "장축 리무진 견인 일러스트 — 검정 리무진을 긴 파란 플랫폼에 적재",
+      "purpose": "특수차 카탈로그",
+      "origin": "../work/rekka-assets-bank/2026-12-19/16-특수차-장축리무진견인.png"
+    },
+    {
+      "id": "2026-12-19-17",
+      "category": "5",
+      "categoryName": "특수차",
+      "file": "assets/rekki-bank/special-tractor.webp",
+      "size": "1024x576",
+      "subject": "농기계 트랙터 구난 일러스트 — 녹색 트랙터를 노란 플랫폼에 적재",
+      "purpose": "특수차 카탈로그",
+      "origin": "../work/rekka-assets-bank/2026-12-19/17-특수차-농기계-트랙터구난.png"
+    }
+  ]
+}
