@@ -160,6 +160,10 @@
   function onCellTap(ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
+    /* v797 — [⤢] 확대·[축소] 단추와 1분할 확대 중에는 소리 토글이 가로채지 않는다 */
+    if (t.closest('.rk797-exp, .rk797-min')) return;
+    var grid797 = t.closest('#rkux-grid');
+    if (grid797 && grid797.classList.contains('rk797-one')) return;
     var cell = t.closest('#rkux-grid .rkux-cell');
     if (!cell) return;
     if (t.closest('.rk792-srch')) return;

@@ -1584,7 +1584,9 @@ function rkCamIdleCheck() {
 function rkCamEl(id) { return document.getElementById(id); }
 var rkCamWm = {t: null, place: '', at: 0};
 function rkCamWmPaint() {
+  /* v797 — 정통 타임마크 미리보기: 큰 시간(HH:MM) · 날짜(DD/MM/YYYY) · 요일 · 주소 */
   var box = rkCamEl('cam-wm'), tm = rkCamEl('cam-wm-time'), inf = rkCamEl('cam-wm-info');
+  var dte = rkCamEl('cam-wm-date'), day = rkCamEl('cam-wm-day');
   var flag = rkCamEl('cam-wm-flag');
   var live = rkCamIsOpen() && !rkCam.shot;
   if (flag) {
@@ -1597,12 +1599,13 @@ function rkCamWmPaint() {
   var show = live && wmOn;
   try { box.hidden = !show; } catch (e) {}
   if (!show) return;
-  if (tm) tm.textContent = wmStampText(new Date());
-  var bits = [];
-  if (rkCamWm.place) bits.push(rkCamWm.place);
-  var ws = wmWeatherText();
-  if (ws) bits.push(ws);
-  if (inf) { inf.textContent = bits.join(' · '); try { inf.hidden = !bits.length; } catch (e2) {} }
+  var d = new Date();
+  var two = function (n) { return (n < 10 ? '0' : '') + n; };
+  if (tm) tm.textContent = two(d.getHours()) + ':' + two(d.getMinutes());
+  if (dte) dte.textContent = two(d.getDate()) + '/' + two(d.getMonth() + 1) + '/' + d.getFullYear();
+  if (day) day.textContent = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'][d.getDay()];
+  var p = String(rkCamWm.place || '').replace(/\s+/g, ' ').trim();
+  if (inf) { inf.textContent = p || '위치 확인 중…'; try { inf.hidden = false; } catch (e2) {} }
 }
 function rkCamWmStart() {
   rkCamWmStop();

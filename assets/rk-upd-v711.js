@@ -11,8 +11,8 @@
   if (window.__rkUpd711) return;
   window.__rkUpd711 = 1;
 
-  var VER = 'v796';
-  var MSG = '새로워졌어요: 대형 PC·TV 상황실이 2·4·8·10·20·30·40·50·최대 100칸 모니터 월로 넓어졌어요(사고·IC통제 칸은 경광등 점멸). 레키 노래방에 [가사 무대] — 영상은 내리고 큰 가사만, 가족 4인이 마이크를 번갈아 잡고 탬버린·박수로 응원합니다.';
+  var VER = 'v797';
+  var MSG = '새로워졌어요: 도로 CCTV 지도 위가 한 줄로 슬림해졌어요(내 위치 탐색 반경은 왼쪽 위 · 일반·위성·지형·교통정보는 오른쪽 위). 레키 TV 8분할 칸은 [⤢] 한 번 또는 소리 켜진 칸을 한 번 더 톡 하면 1분할로 크게 보이고, 노래방 가사는 무대 위 전용 패널에서 더 또렷하게 보입니다.';
   var KEY = 'rk_seen_ver_v1';
   var SHOW_MS = 6500;
   var SVG_SPARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'

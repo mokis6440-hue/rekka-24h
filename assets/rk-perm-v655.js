@@ -35,26 +35,60 @@
     });
   }
 
-  /* 그 자리에서 브라우저 권한 창을 실제로 띄운다 */
+  /* 그 자리에서 브라우저 권한 창을 실제로 띄운다
+     v797 — Android WebView·Chrome Custom Tab 에서 권한 창이 무응답이면 버튼이 «허용 창을 띄우는 중…»
+     에서 영원히 멈추지 않도록 4초 타임아웃 안전장치 (늦게 응답이 와도 한 번만 결과를 낸다) */
+  var ASK_MS = 4000;
   function ask(kind) {
     return new Promise(function (res) {
+      var done = false;
+      var tm = 0;
+      function fin(ok) {
+        if (done) return;
+        done = true;
+        if (tm) { try { clearTimeout(tm); } catch (e0) {} }
+        res(!!ok);
+      }
+      tm = setTimeout(function () { fin(false); }, ASK_MS);
       if (kind === 'geo') {
         try {
-          if (!navigator.geolocation) return res(false);
-          navigator.geolocation.getCurrentPosition(function () { res(true); }, function () { res(false); },
-            { enableHighAccuracy: false, timeout: 9000, maximumAge: 60000 });
-        } catch (e) { res(false); }
+          if (!navigator.geolocation) return fin(false);
+          navigator.geolocation.getCurrentPosition(function () { fin(true); }, function () { fin(false); },
+            { enableHighAccuracy: false, timeout: 3800, maximumAge: 60000 });
+        } catch (e) { fin(false); }
         return;
       }
       try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return res(false);
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fin(false);
         var c = kind === 'cam' ? { video: true } : { audio: true };
         navigator.mediaDevices.getUserMedia(c).then(function (st) {
           try { st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
-          res(true);
-        })['catch'](function () { res(false); });
-      } catch (e2) { res(false); }
+          fin(true);
+        })['catch'](function () { fin(false); });
+      } catch (e2) { fin(false); }
     });
+  }
+
+  function guideToast(kind) {
+    toast(TX[kind] + ' 권한이 허용되지 않았어요 — 주소창 자물쇠 → 권한에서 ' + TX[kind] + '를 허용으로 바꿔 주세요.');
+  }
+  function denyGuideHtml(kind) {
+    return '<b>이미 차단되어 있으면 이렇게 푸세요</b>'
+      + '<span>① 주소창 왼쪽 <b>자물쇠</b> 모양을 누릅니다</span>'
+      + '<span>② <b>권한</b> → <b>' + TX[kind] + '</b>를 <b>허용</b>으로 바꾸고 새로 고칩니다</span>';
+  }
+  function showDenyGuide(d, kind) {
+    if (!d) return;
+    var st = d.querySelector('.rkp-st');
+    if (st) { st.textContent = '차단됨'; st.className = 'rkp-st no'; }
+    if (!d.querySelector('.rkp-deny')) {
+      var box = document.createElement('div');
+      box.className = 'rkp-deny';
+      box.innerHTML = denyGuideHtml(kind);
+      var later = d.querySelector('.rkp-later');
+      if (later && later.parentNode) later.parentNode.insertBefore(box, later);
+      else d.querySelector('.rkp-card').appendChild(box);
+    }
   }
 
   function describe(kind) {
@@ -84,23 +118,52 @@
       + '<span class="rkp-tx"><b>' + TX[kind] + '</b><i>' + (kind === 'mic' ? '말로 묻기 · 음성 통화' : kind === 'cam' ? '현장 사진 · 등록증 자동 입력' : '현위치 · 가까운 도로 CCTV') + '</i></span>'
       + '<span class="rkp-st ' + (denied ? 'no' : 'wait') + '">' + (denied ? '차단됨' : '확인 필요') + '</span></div>'
       + '<button type="button" class="rkp-go" id="rkp-go">한 번에 허용하기</button>'
-      + (denied
-        ? '<div class="rkp-deny"><b>이미 차단되어 있으면 이렇게 푸세요</b>'
-          + '<span>① 주소창 왼쪽 <b>자물쇠</b> 모양을 누릅니다</span>'
-          + '<span>② <b>권한</b> → <b>' + TX[kind] + '</b>를 <b>허용</b>으로 바꾸고 새로 고칩니다</span></div>'
-        : '')
+      + (denied ? '<div class="rkp-deny">' + denyGuideHtml(kind) + '</div>' : '')
       + '<button type="button" class="rkp-later" id="rkp-later">나중에 할게요</button>'
       + '</div>';
     document.body.appendChild(d);
     $('rkp-later').addEventListener('click', function () { if (d.parentNode) d.parentNode.removeChild(d); });
     $('rkp-go').addEventListener('click', function () {
       var b = $('rkp-go');
-      if (b) { b.disabled = true; b.textContent = '허용 창을 띄우는 중…'; }
-      ask(kind).then(function (ok) {
-        mark(kind, ok);
-        if (d.parentNode) d.parentNode.removeChild(d);
-        if (ok) { toast(TX[kind] + ' 권한을 허용했습니다 — 다시 눌러 주세요.'); if (onDone) { try { onDone(); } catch (e) {} } }
-        else toast('허용되지 않았습니다 — 주소창 자물쇠 → 권한에서 바꿔 주세요.');
+      var name = NAME[kind];
+      function resetBtn() { if (b) { b.disabled = false; b.textContent = '한 번에 허용하기'; } }
+      if (b && b.disabled) return;                 /* 두 번 톡 방지 */
+      stateOf(name).then(function (s0) {
+        /* 이미 차단(denied) — 허용 창도 안 뜬다 → 안내 토스트 + 차단 안내로 바꾼다 */
+        if (s0 === 'denied') {
+          mark(kind, 0);
+          showDenyGuide(d, kind);
+          resetBtn();
+          toast(TX[kind] + ' 권한이 이미 차단되어 있어요 — 주소창 자물쇠 → 권한 → ' + TX[kind] + '를 허용으로 바꿔 주세요.');
+          return;
+        }
+        if (b) { b.disabled = true; b.textContent = '허용 창을 띄우는 중…'; }
+        ask(kind).then(function (ok) {
+          mark(kind, ok);
+          if (ok) {
+            if (d.parentNode) d.parentNode.removeChild(d);
+            toast(TX[kind] + ' 권한을 허용했습니다 — 다시 눌러 주세요.');
+            if (onDone) { try { onDone(); } catch (e) {} }
+            return;
+          }
+          /* 4초 안에 응답이 없었거나 거절 — 버튼을 반드시 되돌리고 다시 안내한다 */
+          stateOf(name).then(function (s1) {
+            resetBtn();
+            if (s1 === 'denied') {
+              showDenyGuide(d, kind);
+              toast(TX[kind] + ' 권한이 이미 차단되어 있어요 — 주소창 자물쇠 → 권한 → ' + TX[kind] + '를 허용으로 바꿔 주세요.');
+            } else {
+              if (s1 === 'granted') {
+                mark(kind, 1);
+                if (d.parentNode) d.parentNode.removeChild(d);
+                toast(TX[kind] + ' 권한을 허용했습니다 — 다시 눌러 주세요.');
+                if (onDone) { try { onDone(); } catch (eG) {} }
+                return;
+              }
+              guideToast(kind);
+            }
+          });
+        });
       });
     });
     return d;
@@ -117,7 +180,11 @@
         return ask(kind).then(function (ok) {
           mark(kind, ok);
           if (ok) { if (go) go(); return true; }
-          shell(kind, false); return false;
+          return stateOf(name).then(function (s2) {
+            if (s2 === 'denied') { mark(kind, 0); shell(kind, true); guideToast(kind); return false; }
+            if (s2 === 'granted') { mark(kind, 1); if (go) go(); return true; }
+            shell(kind, false); guideToast(kind); return false;
+          });
         });
       }
       /* denied */

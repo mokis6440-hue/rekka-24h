@@ -1816,36 +1816,90 @@ function wmMarkLayout(ctx, cw, ch, place) {
   return L;
 }
 function wmDrawMark(ctx, cw, ch, place) {
-  var L = wmMarkLayout(ctx, cw, ch, place);
-  if (!L) return;
+  /* v797 (사장님 지시 2026-12-18 16:0x · BandPhoto 정통 타임마크) — 검정 사각 박스 대신
+     사진 위에 직접 얹히는 흰 글씨 + 그림자.
+     · 좌측 아래: 큰 시간(HH:MM) | 날짜(DD/MM/YYYY) / 요일  +  아래 주소
+     · 우측 아래: 노란 «타임마크»  +  흰색 «시간·위치 인증됨 · rekka24h.kr» */
+  var W = cw, H = ch;
+  if (!W || !H) return;
+  var d = new Date();
+  var tw = function (n) { return (n < 10 ? '0' : '') + n; };
+  var hhmm = tw(d.getHours()) + ':' + tw(d.getMinutes());
+  var dmy = tw(d.getDate()) + '/' + tw(d.getMonth() + 1) + '/' + d.getFullYear();
+  var kday = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'][d.getDay()];
+  var addr = String(place == null ? '' : place).replace(/\s+/g, ' ').trim();
+  var fam = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif';
+  var mar = Math.round(W * 0.035);
+  var bm = Math.round(H * 0.05);
+  var Ftime = Math.max(26, Math.round(H * 0.098));
+  var Fdate = Math.max(11, Math.round(H * 0.034));
+  var Fday = Math.max(12, Math.round(H * 0.040));
+  var Faddr = Math.max(11, Math.round(H * 0.038));
+  var Fbr = Math.max(15, Math.round(H * 0.050));
+  var Fsub = Math.max(9, Math.round(H * 0.027));
+  var baseY = H - bm;
+  var timeBase = baseY - Math.max(10, Math.round(Faddr * 1.55));
+  function shadow(on) {
+    if (on) {
+      ctx.shadowColor = 'rgba(0, 0, 0, .78)';
+      ctx.shadowBlur = Math.max(3, Math.round(H * 0.012));
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = Math.max(1, Math.round(H * 0.003));
+    } else {
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+    }
+  }
   ctx.save();
-  ctx.fillStyle = 'rgba(16, 10, 16, .56)';
-  wmRound(ctx, L.bx, L.by, L.bw, L.bh, Math.round(L.fs * 0.44));
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 255, 255, .18)';
-  ctx.lineWidth = Math.max(1, Math.round(L.fs * 0.06));
-  ctx.stroke();
-  /* 브랜드 포인트 — 왼쪽에 얇은 로즈 선 */
-  ctx.fillStyle = 'rgba(255, 77, 109, .95)';
-  wmRound(ctx, L.bx + Math.round(L.fs * 0.34), L.by + Math.round(L.fs * 0.34),
-          Math.max(2, Math.round(L.fs * 0.15)), L.bh - Math.round(L.fs * 0.68), Math.max(1, Math.round(L.fs * 0.08)));
-  ctx.fill();
-  ctx.shadowColor = 'rgba(0, 0, 0, .45)';
-  ctx.shadowBlur = Math.round(L.fs * 0.35);
+  ctx.textBaseline = 'alphabetic';
+  /* ── 왼쪽 아래: 큰 시간 | 날짜 / 요일 ── */
   ctx.textAlign = 'left';
-  ctx.textBaseline = 'top';
+  ctx.font = '800 ' + Ftime + 'px ' + fam;
+  var twx = ctx.measureText(hhmm).width;
+  shadow(true);
   ctx.fillStyle = '#ffffff';
-  ctx.font = '700 ' + L.fs + 'px ' + L.fam;
-  ctx.fillText(L.l1, L.bx + L.padX + Math.round(L.fs * 0.3), L.by + L.padY);
-  ctx.fillStyle = 'rgba(255, 255, 255, .93)';
-  ctx.font = '500 ' + L.f2 + 'px ' + L.fam;
-  ctx.fillText(L.l2, L.bx + L.padX + Math.round(L.fs * 0.3), L.by + L.padY + L.h1 + L.gap);
-  /* v655 — 날짜·위치 아래 딱 주소 한 줄 (rekka24h.kr) */
-  if (L.l3) {
-    ctx.fillStyle = 'rgba(186, 230, 253, .96)';
-    ctx.font = '800 ' + L.f3 + 'px ' + L.fam;
-    ctx.fillText(L.l3, L.bx + L.padX + Math.round(L.fs * 0.3),
-      L.by + L.padY + L.h1 + L.gap + L.h2 + Math.round(L.gap * 0.7));
+  ctx.fillText(hhmm, mar, timeBase);
+  var sepX = mar + twx + Math.round(Ftime * 0.20);
+  shadow(false);
+  ctx.fillStyle = 'rgba(255, 255, 255, .95)';
+  ctx.fillRect(Math.round(sepX), Math.round(timeBase - Ftime * 0.80),
+    Math.max(2, Math.round(W * 0.0028)), Math.round(Ftime * 0.86));
+  var dateX = sepX + Math.max(8, Math.round(W * 0.011));
+  shadow(true);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '700 ' + Fdate + 'px ' + fam;
+  ctx.fillText(dmy, dateX, Math.round(timeBase - Ftime * 0.40));
+  ctx.font = '800 ' + Fday + 'px ' + fam;
+  ctx.fillText(kday, dateX, Math.round(timeBase + Ftime * 0.06));
+  /* ── 오른쪽 아래: 노란 타임마크 + 흰색 인증 문구 ── */
+  var subTxt = '시간·위치 인증됨 · rekka24h.kr';
+  var brandTxt = '타임마크';
+  ctx.textAlign = 'right';
+  ctx.font = '700 ' + Fsub + 'px ' + fam;
+  shadow(true);
+  ctx.fillStyle = 'rgba(255, 255, 255, .95)';
+  ctx.fillText(subTxt, W - mar, baseY);
+  var subW = ctx.measureText(subTxt).width;
+  ctx.font = '900 ' + Fbr + 'px ' + fam;
+  ctx.fillStyle = '#fde047';
+  ctx.fillText(brandTxt, W - mar, Math.round(timeBase - Ftime * 0.02));
+  var brandW = ctx.measureText(brandTxt).width;
+  /* ── 왼쪽 맨 아래: 주소 (오른쪽 인증 문구와 겹치지 않게 폭 맞춤) ── */
+  if (addr) {
+    var rightNeed = Math.max(subW, brandW) + Math.round(W * 0.025);
+    var maxW = W - mar * 2 - rightNeed;
+    var fa = Faddr;
+    ctx.textAlign = 'left';
+    ctx.font = '700 ' + fa + 'px ' + fam;
+    var guard = 0;
+    while (ctx.measureText(addr).width > maxW && fa > 10 && guard < 18) {
+      guard++;
+      fa = Math.max(10, fa - Math.max(1, Math.round(Faddr * 0.05)));
+      ctx.font = '700 ' + fa + 'px ' + fam;
+    }
+    shadow(true);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(addr, mar, baseY);
   }
   ctx.restore();
 }

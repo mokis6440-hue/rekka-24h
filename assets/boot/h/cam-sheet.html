@@ -1,6 +1,10 @@
 
   <div class="cam-card" role="document">
+    <!-- v797 — 상단은 작은 닫기(×)와 1줄 안내만 (뷰파인더 넓게) -->
+    <button type="button" class="cam-x" onclick="rkCamClose()" aria-label="현장 카메라 닫기">×</button>
+    <!-- v797 — 보조 줄로 내려간 조작: [전환] [사진|동영상] [타임마크 ON] [앨범] -->
     <div class="cam-head">
+      <button type="button" class="cam-side rk797-pillbtn" id="cam-flip" onclick="rkCamFlip()" aria-label="전면·후면 카메라 바꾸기 — 전환"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg><span>전환</span></button>
       <b class="cam-title" id="cam-title"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 현장 카메라</b>
       <div class="cam-tabs" role="tablist" aria-label="촬영 모드">
         <button type="button" class="cam-tab on" id="cam-tab-photo" role="tab" aria-selected="true" onclick="rkCamMode('photo')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 사진</button>
@@ -8,7 +12,7 @@
       </div>
       <!-- v69(#29360) — 타임마크 ON/OFF (기본 ON, 꺼 두면 기억한다) -->
       <button type="button" class="cam-wm-btn on" id="cam-wm-btn" onclick="wmToggle()" aria-pressed="true" aria-label="촬영 타임마크 켜기·끄기"> 타임마크 ON</button>
-      <button type="button" class="cam-x" onclick="rkCamClose()" aria-label="현장 카메라 닫기"> 닫기</button>
+      <button type="button" class="cam-side rk797-pillbtn" id="cam-dev" onclick="rkCamDeviceCam()" aria-label="기기 카메라·앨범으로 찍기 — 앨범"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg><span>앨범</span></button>
     </div>
     <!-- v505 — 카메라 상단 1탭 용도 전환 칩: 자동(만능) · 사고·차량 · 간판·사물 · 문서·등록증 · 번역 -->
     <div class="cam-modes" id="cam-modes" role="group" aria-label="촬영 용도 전환">
@@ -21,18 +25,12 @@
       <button type="button" class="cam-mode" data-p="trans" onclick="rkCamSetPurpose('trans')"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> 번역</button>
     </div>
 
-    <div id="cam-note-row" style="padding:6px 12px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:6px;">
-      <label for="cam-note-input" style="font-size:12px;font-weight:700;color:#334155;white-space:nowrap;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg> 특이사항</label>
-      <input id="cam-note-input" type="text" placeholder="예: 출장빵구 15만원, 산소절단, 추가인력 2명" style="flex:1;min-width:0;padding:6px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;color:#0f172a;background:#f8fafc;" />
-      <button type="button" id="cam-note-mic" onclick="rkCamNoteVoice()" title="말로 특이사항·비용 정산 적기" style="padding:6px 9px;border-radius:8px;border:1px solid #94a3b8;background:#f1f5f9;font-size:12px;font-weight:700;color:#0f172a;cursor:pointer;white-space:nowrap;"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 말로</button>
-    </div>
-
     <!-- v497 — 1차에서 고른 용도(문서·등록증·명함)에서만 보이는 전용 안내 -->
 
     <div class="cam-stage" id="cam-stage">
       <video id="cam-video" class="cam-video" playsinline autoplay muted aria-label="실시간 카메라 화면" preload="none" data-rkwv="1"></video>
       <!-- ══ v515 — 안내는 액정(뷰파인더) 위 글씨만 — 배경 박스 없이 흰 글씨 + 진한 그림자 (모든 용도 공통) ══ -->
-      <div id="cam-hint-field" class="cam-vf-guide"><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 무엇이든 찍으면 레키가 자동으로 알아보고 분석·번역해 드립니다</b></div>
+      <div id="cam-hint-field" class="cam-vf-guide"><b><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 무엇이든 찍으면 레키가 바로 분석·번역해요</b></div>
       <div id="cam-reg-guide" class="cam-vf-guide" style="display:none;">사업자등록증·자동차등록증을 사각 프레임 안에 맞춰 주세요.</div>
       <div class="cam-grid" aria-hidden="true"></div>
       <!-- v496 — 등록증 맞춤 사각 프레임(개별 프레임) · v497 — 문서 용도에서도 같은 틀 -->
@@ -44,7 +42,15 @@
       <!-- v69(#29385) — 뷰파인더 위쪽 작은 안내(저장되는 사진·영상에는 안 들어간다) -->
       <div class="cam-wm-flag" id="cam-wm-flag" hidden aria-hidden="true"> 타임마크 적용 중입니다</div>
       <!-- v69(#29348) — 화면 안 실시간 타임마크(날짜·시각 · 위치 · 날씨) -->
-      <div class="cam-wm" id="cam-wm" hidden aria-hidden="true"><b id="cam-wm-time"></b><span id="cam-wm-info" hidden></span><span class="cam-wm-home">rekka24h.kr</span></div>
+      <!-- v797 — 정통 타임마크: 좌측 아래 큰 시간 + 세로선 + 날짜/요일 + 주소 · 우측 아래 타임마크 + 인증 문구 -->
+      <div class="cam-wm" id="cam-wm" hidden aria-hidden="true">
+        <div class="cam-wm-l">
+          <div class="cam-wm-trow"><b id="cam-wm-time"></b><i class="cam-wm-sep" aria-hidden="true"></i>
+            <span class="cam-wm-date"><span id="cam-wm-date"></span><span id="cam-wm-day"></span></span></div>
+          <span id="cam-wm-info" hidden></span>
+        </div>
+        <div class="cam-wm-r"><b>타임마크</b><span>시간·위치 인증됨 · rekka24h.kr</span></div>
+      </div>
       <div class="cam-shot-view" id="cam-shot-view" hidden>
         <img id="cam-shot-img" alt="촬영한 현장 사진" hidden loading="lazy" data-rkw="1">
         <video id="cam-playback" controls playsinline hidden aria-label="촬영한 동영상 미리보기" preload="none" data-rkwv="1"></video>
@@ -59,10 +65,14 @@
       </div>
     </div>
 
+    <!-- v797 — 메인 조작 한 줄: [특이사항 입력] [사진 찍기] [말로] (모두 반투명 유리) -->
     <div class="cam-ctl" id="cam-ctl">
-      <button type="button" class="cam-side" id="cam-flip" onclick="rkCamFlip()" aria-label="전면·후면 카메라 바꾸기"><svg class="rk-ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg></button>
+      <div id="cam-note-row">
+        <label for="cam-note-input"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg><span>특이사항</span></label>
+        <input id="cam-note-input" type="text" placeholder="예: 출장빵구 15만원, 산소절단, 추가인력 2명" />
+      </div>
       <button type="button" class="cam-shutter" id="cam-shutter" onclick="rkCamShoot()" aria-label="사진 찍기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg> 사진 찍기</button>
-      <button type="button" class="cam-side" id="cam-dev" onclick="rkCamDeviceCam()" aria-label="기기 카메라 앱으로 찍기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></button>
+      <button type="button" id="cam-note-mic" class="rk797-micbtn" onclick="rkCamNoteVoice()" title="말로 특이사항·비용 정산 적기" aria-label="말로 특이사항 적기"><svg class="rk-ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg> 말로</button>
     </div>
     <div class="cam-acts" id="cam-acts" hidden></div>
 

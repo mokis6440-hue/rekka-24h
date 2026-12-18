@@ -1,0 +1,770 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v797 — 사장님 마무리 다듬기 4건 (2026-12-18, 실기기 지시)
+     ① 도로 CCTV 지도 상단 1줄 — 좌측 상단 「내 위치 탐색 반경 15km · 카메라 20곳」
+        슬림 반투명 유리 칩 · 우측 상단 [일반|위성|지형|교통정보] 슬림 유리 알약 탭
+        (잘리는 단추 0 · 393px 에서 좌우 서로 겹침 0 · 지도 중앙 시야 넓게)
+     ② 레키 TV 8분할 `• 네이버` 칸 — 뉴스 피드가 하단 [NAVER 검색] 바와 겹치던 것
+        → 피드를 검색 바 위로 올려 검색 바 높이만큼 아래를 비운다
+     ③ 폰 노래방 [가사 무대] — 가사를 무대 상단 전용 어두운 반투명 패널로 올려
+        레키 가족 그림과 분리 · 글씨를 밝고 또렷하게
+     ④ 8분할·4분할 칸 — 우상단 [⤢] 확대 아이콘(1번 터치 확대) · 소리 켜진 칸을
+        한 번 더 터치하면 1분할 크게 보기 · [축소 · 8분할 복귀] 단추
+   기존 판(rk-v792 · rk-cctv-more-v789 · rk-kara-v796 · rk-ux786)은 그대로 두고
+   이 판에서 덧입힌다. 이모지 금지 — 그림문자 없이 SVG·도형만.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 도로 CCTV 지도 상단: 좌측 반경 칩 + 우측 지도종류 탭 (한 줄) ───────── */
+body #cctv-sheet .cctv-map > .cctv-ringcap,
+body #cctv-sheet .cctv-map.rkc-sized .cctv-ringcap {
+  left: 6px !important;
+  right: auto !important;
+  top: 5px !important;
+  bottom: auto !important;
+  max-width: calc(100% - 192px) !important;
+  height: 22px !important;
+  padding: 2px 7px 2px 5px !important;
+  gap: 3px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, .9) !important;
+  background: rgba(255, 255, 255, .72) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.15) !important;
+  backdrop-filter: blur(8px) saturate(1.15) !important;
+  box-shadow: 0 2px 8px rgba(2, 20, 36, .14) !important;
+  box-sizing: border-box !important;
+  font-size: 8.8px !important;
+  line-height: 1 !important;
+  letter-spacing: -.3px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+}
+body #cctv-sheet .cctv-map > .cctv-ringcap .rc-ring {
+  width: 9px !important;
+  height: 9px !important;
+  flex: 0 0 auto !important;
+}
+body #cctv-sheet .cctv-map > .cctv-ringcap b { font-weight: 900 !important; }
+body #cctv-sheet .cctv-map > .cctv-ringcap .rc-cam { color: #b91c1c !important; }
+
+body #cctv-sheet .cctv-map > .cctv-maptabs {
+  left: auto !important;
+  right: 5px !important;
+  top: 4px !important;
+  width: auto !important;
+  height: 25px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  grid-template-columns: none !important;
+  gap: 2px !important;
+  margin: 0 !important;
+  padding: 2px !important;
+  box-sizing: border-box !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, .9) !important;
+  background: rgba(255, 255, 255, .72) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.15) !important;
+  backdrop-filter: blur(8px) saturate(1.15) !important;
+  box-shadow: 0 2px 9px rgba(2, 20, 36, .14) !important;
+  overflow: visible !important;
+  z-index: 845 !important;
+}
+body #cctv-sheet .cctv-map > .cctv-maptabs .cctv-maptab {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: 21px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 4px 7px !important;
+  box-sizing: border-box !important;
+  border-radius: 999px !important;
+  font-size: 10.8px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  letter-spacing: -.4px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+body #cctv-sheet .cctv-map > .cctv-maptabs .cctv-maptab.on {
+  background: rgba(2, 132, 199, .86) !important;
+  background-image: linear-gradient(135deg, rgba(56, 189, 248, .86), rgba(2, 132, 199, .9)) !important;
+  color: #fff !important;
+}
+body #cctv-sheet .cctv-map > .cctv-maptabs .cctv-maptab.on[data-layer="traffic"] {
+  background-image: linear-gradient(135deg, rgba(251, 146, 60, .88), rgba(220, 38, 38, .9)) !important;
+}
+/* 지도 조작 단추(＋ － 내위치 확대)는 한 줄 칩 아래에서 시작 — 겹침 0 */
+body #cctv-sheet .cctv-mapctl { top: 33px !important; }
+
+/* 지도 전체화면에서도 같은 1줄 규격 */
+body #cctv-sheet .cctv-map.full > .cctv-ringcap {
+  left: 6px !important;
+  top: calc(5px + env(safe-area-inset-top, 0px)) !important;
+}
+body #cctv-sheet .cctv-map.full > .cctv-maptabs {
+  left: auto !important;
+  right: 6px !important;
+  top: calc(4px + env(safe-area-inset-top, 0px)) !important;
+}
+body #cctv-sheet .cctv-map.full .cctv-mapctl {
+  top: calc(33px + env(safe-area-inset-top, 0px)) !important;
+}
+/* 좁은 폰 — 더 슬림하게 (좌우 칩 겹침 0) */
+@media (max-width: 380px) {
+  body #cctv-sheet .cctv-map > .cctv-ringcap,
+  body #cctv-sheet .cctv-map.rkc-sized .cctv-ringcap {
+    max-width: calc(100% - 172px) !important;
+    font-size: 8px !important;
+    padding: 2px 6px 2px 4px !important;
+  }
+  body #cctv-sheet .cctv-map > .cctv-maptabs { right: 4px !important; }
+  body #cctv-sheet .cctv-map > .cctv-maptabs .cctv-maptab {
+    font-size: 9.5px !important;
+    padding: 4px 5px !important;
+  }
+}
+
+/* ── ② `• 네이버` 미니 칸 — 뉴스 피드가 하단 검색 바와 겹치지 않게 ─────────── */
+body #rkla-live .rk792-feed,
+body .rk792-bd .rk792-feed {
+  top: auto !important;
+  bottom: 33px !important;
+  padding: 0 6px 2px !important;
+  max-height: calc(100% - 30px) !important;
+  justify-content: flex-end !important;
+}
+body #rkla-live .rk792-feed .rk792-fi,
+body .rk792-bd .rk792-feed .rk792-fi {
+  height: 18px !important;
+  min-height: 18px !important;
+  font-size: 8px !important;
+}
+body #rkla-live .rk792-feed .rk792-fi i,
+body .rk792-bd .rk792-feed .rk792-fi i { font-size: 7px !important; }
+
+/* ── ③ 노래방 [가사 무대] — 상단 전용 어두운 패널 · 밝고 또렷한 글씨 ─────── */
+.rkk-lyr796 {
+  background: linear-gradient(180deg, rgba(4, 10, 24, .22) 0%, rgba(4, 10, 24, 0) 24%, rgba(4, 10, 24, 0) 68%, rgba(4, 10, 24, .40) 100%) !important;
+}
+.rkk-lyr796 .rkl796-body {
+  flex: 0 0 auto !important;
+  height: 30% !important;
+  min-height: 128px !important;
+  max-height: 236px !important;
+  margin: 4px 9px 0 !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(148, 197, 255, .24) !important;
+  background: linear-gradient(180deg, rgba(8, 18, 40, .88) 0%, rgba(5, 12, 28, .82) 100%) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(8px) !important;
+  box-shadow: 0 8px 22px rgba(2, 8, 20, .45), inset 0 1px 0 rgba(255, 255, 255, .08) !important;
+}
+.rkk-lyr796 .rkl796-lines { top: 25% !important; gap: 4px !important; }
+.rkk-lyr796 .rkl796-l { max-width: 94% !important; }
+/* 현재 줄은 «on near» 두 클래스를 함께 가진다 → near 규칙이 on 을 덮지 않게 뒤에 온다 */
+.rkk-lyr796 .rkl796-l.near {
+  opacity: .72 !important;
+  color: #e2e8f0 !important;
+  font-size: 12px !important;
+}
+.rkk-lyr796 .rkl796-l.prev,
+.rkk-lyr796 .rkl796-l.next {
+  opacity: .94 !important;
+  color: #f1f5f9 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .85) !important;
+}
+.rkk-lyr796 .rkl796-l.on {
+  font-size: 20px !important;
+  line-height: 1.28 !important;
+  letter-spacing: -.55px !important;
+  opacity: 1 !important;
+  color: #ffffff !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .95), 0 0 2px rgba(255, 255, 255, .55) !important;
+}
+.rkk-lyr796 .rkl796-l.on::after {
+  background-image: linear-gradient(90deg, #fff7cc 0%, #fde047 55%, #fbbf24 100%) !important;
+  filter: drop-shadow(0 2px 7px rgba(250, 204, 21, .5)) !important;
+}
+@media (min-width: 900px) {
+  .rkk-lyr796 .rkl796-body { height: 34% !important; max-height: 300px !important; }
+  .rkk-lyr796 .rkl796-l.on { font-size: 30px !important; }
+  .rkk-lyr796 .rkl796-l.prev, .rkk-lyr796 .rkl796-l.next { font-size: 17px !important; }
+}
+
+/* ── ④ 8분할·4분할 칸 — [⤢] 확대 아이콘 · 1분할 크게 보기 · [축소/복귀] ──── */
+.rkux-cell .rk797-exp,
+.rkh3-cell .rk797-exp {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  z-index: 9;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  border: 1px solid rgba(186, 230, 253, .7);
+  background: rgba(6, 20, 38, .74);
+  color: #e0f2fe;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.rkux-cell .rk797-exp svg,
+.rkh3-cell .rk797-exp svg { width: 12px; height: 12px; display: block; pointer-events: none; }
+.rkux-cell .rk797-exp:active,
+.rkh3-cell .rk797-exp:active { transform: scale(.92); }
+/* 「톡 = 소리」 배지 — 확대 아이콘 자리를 비워 준다 */
+body #rkla-live .rkux-cell .rk792-hint { right: 27px !important; }
+
+/* 바둑판(8분할·4분할) — 고른 칸 하나만 1분할로 크게 */
+#rkux-grid.rk797-one {
+  grid-template-columns: 1fr !important;
+  grid-template-rows: 1fr !important;
+  gap: 0 !important;
+}
+#rkux-grid.rk797-one .rkux-cell { display: none !important; }
+#rkux-grid.rk797-one .rkux-cell.rk797-expanded { display: flex !important; border-radius: 12px; }
+#rkux-grid.rk797-one .rkux-cell.rk797-expanded .rkux-cell-hd { height: 24px; font-size: 11px; }
+#rkux-grid.rk797-one .rkux-cell.rk797-expanded .rk792-hint { display: none !important; }
+#rkux-grid.rk797-one .rkux-cell.rk797-expanded > .rk797-exp { display: none !important; }
+
+/* 4분할(상황판 quad) — 고른 칸 하나만 1분할로 크게 */
+#rkla-live-panes.rk797-one {
+  position: relative;
+  grid-template-columns: 1fr !important;
+  grid-template-rows: 1fr !important;
+  gap: 0 !important;
+}
+#rkla-live-panes.rk797-one > .rkh3-cell { display: none !important; }
+#rkla-live-panes.rk797-one > .rkh3-cell.rk797-expanded { display: block !important; }
+#rkla-live-panes.rk797-one > .rkh3-cell.rk797-expanded > .rk797-exp { display: none !important; }
+
+.rk797-min {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 11px;
+  margin: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(186, 230, 253, .85);
+  background: rgba(6, 20, 38, .82);
+  color: #f0f9ff;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: -.3px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .4);
+}
+.rk797-min svg { width: 12px; height: 12px; display: block; }
+.rk797-min:active { transform: scale(.95); }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v797 — 만능 카메라 (사장님 실기기 지시 2026-12-18 15:58~16:1x)
+     ① 상단은 작은 닫기(×)와 1줄 안내만 — 뷰파인더를 넓게 비운다
+     ② 보조 줄 [전환] [사진|동영상] [타임마크 ON] [앨범] — 슬림 반투명 유리
+     ③ 메인 조작 한 줄 [특이사항 입력] [사진 찍기] [말로] — 모두 반투명 유리(듣는 중 배지와 같은 결)
+     ④ 타임마크 — 검정 박스 대신 사진 위에 직접 얹히는 정통 스타일(흰 글씨 + 그림자)
+        좌측 아래 큰 시간 | 날짜·요일 / 주소 · 우측 아래 노란 타임마크 + 인증 문구
+     ⑤ 특이사항 입력·말로 자막 박스 — 뷰파인더 위쪽 반투명 유리 + 깜빡이는 커서
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 상단: 작은 닫기(×) · 1줄 안내 ─────────────────────────────────── */
+#cam-sheet.rkq .cam-x {
+  position: absolute !important;
+  top: calc(8px + env(safe-area-inset-top, 0px)) !important;
+  right: 8px !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(255, 255, 255, .42) !important;
+  background: rgba(6, 20, 38, .52) !important;
+  color: #fff !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 22 !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: blur(10px) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .3) !important;
+  text-shadow: none !important;
+}
+#cam-sheet.rkq #cam-hint-field {
+  top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+  left: 50px !important;
+  right: 50px !important;
+  width: auto !important;
+  max-width: none !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  font-size: 11.8px !important;
+  line-height: 30px !important;
+  height: 30px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  text-align: center !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .95), 0 0 8px rgba(0, 0, 0, .75) !important;
+}
+#cam-sheet.rkq #cam-hint-field b { display: inline !important; white-space: nowrap !important; }
+
+/* ── ② 보조 줄: [전환] [사진|동영상] [타임마크 ON] [앨범] ───────────── */
+#cam-sheet.rkq .cam-head {
+  position: absolute !important;
+  left: 8px !important;
+  right: 8px !important;
+  top: auto !important;
+  bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 19 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  padding: 3px 4px !important;
+  background: rgba(255, 255, 255, .16) !important;
+  border: 1px solid rgba(255, 255, 255, .38) !important;
+  border-radius: 999px !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.2) !important;
+  backdrop-filter: blur(14px) saturate(1.2) !important;
+  box-shadow: 0 4px 14px rgba(2, 15, 28, .25) !important;
+  background-image: none !important;
+}
+#cam-sheet.rkq .cam-head .cam-title { display: none !important; }
+#cam-sheet.rkq .cam-head .cam-tabs {
+  flex: 0 0 auto !important;
+  background: rgba(255, 255, 255, .10) !important;
+  border: 1px solid rgba(255, 255, 255, .28) !important;
+  border-radius: 999px !important;
+  padding: 1px !important;
+  gap: 1px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+#cam-sheet.rkq .cam-head .cam-tab {
+  border: 0 !important;
+  background: transparent !important;
+  border-radius: 999px !important;
+  padding: 0 8px !important;
+  min-height: 0 !important;
+  height: 22px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 10.5px !important;
+  font-weight: 900 !important;
+  color: #fff !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+#cam-sheet.rkq .cam-head .cam-tab svg { display: none !important; }
+#cam-sheet.rkq .cam-head .cam-tab.on {
+  background: linear-gradient(135deg, #38bdf8, #0284c7) !important;
+  color: #fff !important;
+  border: 0 !important;
+}
+#cam-sheet.rkq .cam-head .cam-wm-btn,
+#cam-sheet.rkq .cam-head .rk797-pillbtn {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: 24px !important;
+  min-height: 0 !important;
+  padding: 0 9px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, .34) !important;
+  background: rgba(255, 255, 255, .14) !important;
+  background-image: none !important;
+  color: #fff !important;
+  font-size: 10.5px !important;
+  font-weight: 900 !important;
+  letter-spacing: -.25px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: blur(10px) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .5) !important;
+  box-shadow: none !important;
+}
+#cam-sheet.rkq .cam-head .cam-wm-btn.on {
+  background: rgba(250, 204, 21, .28) !important;
+  border-color: rgba(253, 230, 138, .8) !important;
+  color: #fef9c3 !important;
+}
+#cam-sheet.rkq .cam-head .cam-wm-btn svg,
+#cam-sheet.rkq .cam-head .rk797-pillbtn svg { width: 12px !important; height: 12px !important; }
+#cam-sheet.rkq .cam-head .rk797-pillbtn span { display: inline !important; }
+
+/* ── ③ 메인 조작 한 줄: [특이사항 입력] [사진 찍기] [말로] ─────────────── */
+#cam-sheet.rkq .cam-ctl {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: auto !important;
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 20 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: stretch !important;
+  gap: 5px !important;
+  padding: 0 7px !important;
+  margin: 0 !important;
+  height: 46px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#cam-sheet.rkq .cam-ctl[hidden] { display: none !important; }
+#cam-sheet.rkq #cam-note-row {
+  position: static !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  height: 46px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 0 8px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 255, 255, .42) !important;
+  background: rgba(255, 255, 255, .18) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.2) !important;
+  backdrop-filter: blur(14px) saturate(1.2) !important;
+  box-shadow: 0 4px 14px rgba(2, 15, 28, .26) !important;
+  box-sizing: border-box !important;
+  z-index: 20 !important;
+}
+#cam-sheet.rkq #cam-note-row label {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  color: #fff !important;
+  font-size: 10.5px !important;
+  font-weight: 900 !important;
+  letter-spacing: -.3px !important;
+  white-space: nowrap !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .55) !important;
+}
+#cam-sheet.rkq #cam-note-row label svg { width: 12px !important; height: 12px !important; }
+#cam-sheet.rkq #cam-note-input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 32px !important;
+  padding: 0 8px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, .34) !important;
+  background: rgba(255, 255, 255, .14) !important;
+  color: #fff !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: -.2px !important;
+  outline: none !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+#cam-sheet.rkq #cam-note-input::placeholder { color: rgba(255, 255, 255, .78) !important; font-weight: 700 !important; }
+#cam-sheet.rkq #cam-note-input:focus {
+  border-color: rgba(186, 230, 253, .9) !important;
+  background: rgba(255, 255, 255, .2) !important;
+}
+#cam-sheet.rkq .cam-shutter {
+  flex: 0 0 auto !important;
+  width: 104px !important;
+  max-width: none !important;
+  height: 46px !important;
+  min-height: 0 !important;
+  padding: 0 10px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 255, 255, .5) !important;
+  background: rgba(255, 255, 255, .22) !important;
+  background-image: none !important;
+  color: #fff !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  letter-spacing: -.3px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.2) !important;
+  backdrop-filter: blur(14px) saturate(1.2) !important;
+  box-shadow: 0 4px 16px rgba(2, 15, 28, .28) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .55) !important;
+  white-space: nowrap !important;
+}
+#cam-sheet.rkq .cam-shutter svg { width: 13px !important; height: 13px !important; display: inline-block !important; }
+#cam-sheet.rkq .cam-shutter.rec { background: rgba(239, 68, 68, .42) !important; border-color: rgba(254, 202, 202, .8) !important; }
+#cam-sheet.rkq .cam-shutter.wait { background: rgba(245, 158, 11, .42) !important; }
+#cam-sheet.rkq .cam-shutter:disabled { opacity: .55 !important; }
+#cam-sheet.rkq #cam-note-mic.rk797-micbtn {
+  flex: 0 0 auto !important;
+  width: 54px !important;
+  height: 46px !important;
+  min-height: 0 !important;
+  padding: 0 4px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 255, 255, .42) !important;
+  background: rgba(255, 255, 255, .18) !important;
+  color: #fff !important;
+  font-family: inherit !important;
+  font-size: 10.5px !important;
+  font-weight: 900 !important;
+  letter-spacing: -.3px !important;
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.2) !important;
+  backdrop-filter: blur(14px) saturate(1.2) !important;
+  box-shadow: 0 4px 14px rgba(2, 15, 28, .26) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .55) !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+}
+#cam-sheet.rkq #cam-note-mic.rk797-micbtn svg { width: 14px !important; height: 14px !important; display: block !important; }
+
+/* ── 음성 촬영 대기 배지 — 반투명 유리 ─────────────────────────────────── */
+#cam-sheet.rkq .cam-voice {
+  position: absolute !important;
+  left: 8px !important;
+  right: auto !important;
+  bottom: calc(158px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 18 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  max-width: calc(100% - 16px) !important;
+}
+#cam-sheet.rkq .cam-vbtn {
+  height: 28px !important;
+  min-height: 0 !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, .42) !important;
+  background: rgba(255, 255, 255, .18) !important;
+  color: #fff !important;
+  font-size: 10.5px !important;
+  font-weight: 900 !important;
+  letter-spacing: -.25px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.2) !important;
+  backdrop-filter: blur(14px) saturate(1.2) !important;
+  box-shadow: 0 3px 10px rgba(2, 15, 28, .25) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .55) !important;
+  white-space: nowrap !important;
+}
+#cam-sheet.rkq .cam-vbtn.on {
+  border-color: rgba(186, 230, 253, .85) !important;
+  background: rgba(56, 189, 248, .26) !important;
+  color: #fff !important;
+}
+#cam-sheet.rkq .cam-vbtn svg { width: 12px !important; height: 12px !important; }
+#cam-sheet.rkq .cam-vhint,
+#cam-sheet.rkq .cam-hear { display: none !important; }
+
+/* ── ④ 타임마크 미리보기 — 정통 스타일(흰 글씨 + 그림자, 박스 없음) ────── */
+#cam-sheet.rkq #cam-wm {
+  left: 10px !important;
+  right: 10px !important;
+  bottom: calc(194px + env(safe-area-inset-bottom, 0px)) !important;
+  top: auto !important;
+  max-width: none !important;
+  width: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  color: #fff !important;
+  z-index: 17 !important;
+  pointer-events: none !important;
+  line-height: 1.1 !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .85), 0 2px 10px rgba(0, 0, 0, .6) !important;
+}
+#cam-sheet.rkq #cam-wm[hidden] { display: none !important; }
+#cam-sheet.rkq #cam-wm .cam-wm-l {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+}
+#cam-sheet.rkq #cam-wm .cam-wm-trow { display: flex !important; align-items: stretch !important; gap: 5px !important; }
+#cam-sheet.rkq #cam-wm #cam-wm-time {
+  font-size: 30px !important;
+  font-weight: 800 !important;
+  letter-spacing: -1px !important;
+  line-height: .95 !important;
+  font-variant-numeric: tabular-nums;
+  color: #fff !important;
+  white-space: nowrap !important;
+}
+#cam-sheet.rkq #cam-wm .cam-wm-sep {
+  display: block !important;
+  width: 1.5px !important;
+  min-height: 30px !important;
+  background: rgba(255, 255, 255, .92) !important;
+  border-radius: 2px !important;
+  margin: 1px 0 !important;
+}
+#cam-sheet.rkq #cam-wm .cam-wm-date {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 1px !important;
+}
+#cam-sheet.rkq #cam-wm #cam-wm-date { display: block !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .1px !important; white-space: nowrap !important; }
+#cam-sheet.rkq #cam-wm #cam-wm-day { display: block !important; font-size: 11.5px !important; font-weight: 900 !important; white-space: nowrap !important; }
+#cam-sheet.rkq #cam-wm #cam-wm-info {
+  display: block !important;
+  max-width: 52vw !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: -.2px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  opacity: .96 !important;
+  color: #fff !important;
+}
+#cam-sheet.rkq #cam-wm .cam-wm-r {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  gap: 2px !important;
+  flex: 0 0 auto !important;
+}
+#cam-sheet.rkq #cam-wm .cam-wm-r b {
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  letter-spacing: -.3px !important;
+  color: #fde047 !important;
+  white-space: nowrap !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .85) !important;
+}
+#cam-sheet.rkq #cam-wm .cam-wm-r span {
+  font-size: 8.5px !important;
+  font-weight: 800 !important;
+  color: #fff !important;
+  opacity: .94 !important;
+  white-space: nowrap !important;
+  letter-spacing: -.1px !important;
+}
+
+/* 결과·안내 판은 맨 아래 조작 줄 위로 */
+#cam-sheet.rkq #cam-acts { bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important; }
+#cam-sheet.rkq #cam-msg,
+#cam-sheet.rkq .cam-fallback { bottom: calc(196px + env(safe-area-inset-bottom, 0px)) !important; }
+#cam-sheet.rkq .cam-card.rk-sched-open #cam-sched { bottom: calc(196px + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* ── ⑤ 특이사항 입력·말로 자막 박스 — 뷰파인더 위쪽 유리 + 깜빡이는 커서 ── */
+#cam-sheet .rk797-sub {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 15%;
+  z-index: 24;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 14px 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(186, 230, 253, .5);
+  background: rgba(6, 20, 38, .74);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .42);
+  color: #fff;
+  font-family: Pretendard, 'Noto Sans KR', -apple-system, system-ui, sans-serif;
+  pointer-events: none;
+}
+#cam-sheet .rk797-sub[hidden] { display: none !important; }
+.rk797-sub-lb {
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: -.2px;
+  color: #7dd3fc;
+}
+.rk797-sub-line {
+  display: block;
+  min-height: 27px;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: -.4px;
+  color: #fff;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .8);
+}
+.rk797-sub-line em {
+  font-style: normal;
+  color: rgba(226, 240, 255, .55);
+  font-weight: 800;
+  font-size: 15px;
+}
+.rk797-cur {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -3px;
+  border-radius: 1px;
+  background: #7dd3fc;
+  animation: rk797Blink 1s steps(1) infinite;
+}
+@keyframes rk797Blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rk797-cur { animation: none; } }
