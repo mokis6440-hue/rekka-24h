@@ -10,6 +10,8 @@
         음성 모듈(rkb-eager·realtime 등)의 로딩 방식은 건드리지 않는다.
         v801f: 셋째 카드 «레키 톡방으로 말하기»(talk.html?v=801f) · 셋째 칩 «구난 동의서 서명».
         v801g: talk.html 링크 ?v=801g (하단 입력바·첫 말풍선 잘림 수정).
+        v801i: 대문 가운데 레키를 3D 살아 움직이는 영상(rekki-3d-idle-listen)으로 — 톡 건드리면
+               인사 말풍선이 바뀌고 톡 튀어 오름 · 앙증맞게 축소(412 190px · 360 160px).
      ✎ 자가점검: 탭 라벨 말줄임 래퍼(.rk800u-lb) 적용.
    ══════════════════════════════════════════════════════════════════════════ */
 (function (global) {
@@ -206,6 +208,17 @@
   /* ══ ⑨ 간편 모드 대문 ══════════════════════════════════════════════════ */
   var G = { on: 0, el: null, busy: 0, pendingPrefetch: 0, lazyLoaded: 0, action: null };
 
+  /* 대문 레키 영상은 «무음 장식 영상» — 레거시 TV 모듈(rkb-eager)의 일괄 정지 가드에서 예외로 지킨다.
+     (defer 스크립트보다 먼저 이 리스너를 걸어야 가드보다 먼저 받는다) */
+  try {
+    document.addEventListener('play', function (ev) {
+      try {
+        var t = ev.target;
+        if (t && t.classList && t.classList.contains('g-rk') && G.on) ev.stopImmediatePropagation();
+      } catch (eS) {}
+    }, true);
+  } catch (ePL) {}
+
   var SVG = {
     phone: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.6 16.8v2.6a2 2 0 0 1-2.2 2 19.4 19.4 0 0 1-8.5-3 19.1 19.1 0 0 1-5.9-5.9 19.4 19.4 0 0 1-3-8.6 2 2 0 0 1 2-2.2h2.6a2 2 0 0 1 2 1.7c.1.9.3 1.7.6 2.5a2 2 0 0 1-.5 2.1l-1.1 1.1a15.4 15.4 0 0 0 5.9 5.9l1.1-1.1a2 2 0 0 1 2.1-.5c.8.3 1.6.5 2.5.6a2 2 0 0 1 1.7 2Z" fill="currentColor" fill-opacity=".14"/></svg>',
     mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.7a3 3 0 0 0-3 3v6.9a3 3 0 0 0 6 0V5.7a3 3 0 0 0-3-3Z" fill="currentColor" fill-opacity=".22"/><path d="M18.6 10.7V12a6.6 6.6 0 0 1-13.2 0v-1.3"/><path d="M12 18.6v2.7M9.4 21.3h5.2"/></svg>',
@@ -231,7 +244,10 @@
       + '  <section class="g-hero" aria-label="레키 인사">'
       + '    <div class="g-rkstage">'
       + '      <span class="g-halo" aria-hidden="true"></span><span class="g-ring r1" aria-hidden="true"></span><span class="g-ring r2" aria-hidden="true"></span><span class="g-shadow" aria-hidden="true"></span>'
-      + '      <img class="g-rk" src="assets/rekki-3d-base.png?v=800u" alt="렉카연대 캐릭터 레키" width="512" height="380" draggable="false">'
+      + '      <video class="g-rk" autoplay loop muted playsinline preload="auto" poster="assets/rekki-3d-base.png?v=800u" width="512" height="380" aria-label="렉카연대 캐릭터 레키" tabindex="-1">'
+      + '        <source src="assets/rekki-3d-idle-listen.webm?v=801e" type="video/webm">'
+      + '        <source src="assets/rekki-3d-idle-listen.mp4?v=801e" type="video/mp4">'
+      + '      </video>'
       + '    </div>'
       + '    <p class="g-hello"><b>안녕하세요, 레키예요.</b> 말로 물어보거나 사진을 찍어 주세요.</p>'
       + '  </section>'
@@ -276,6 +292,88 @@
     return true;
   }
 
+  /* ── 대문 레키 3D 살아 움직이는 영상 (v801i) ─────────────────────────── */
+  function gateVideo() {
+    try { return G.el ? G.el.querySelector('video.g-rk') : null; } catch (e) { return null; }
+  }
+  function playGateVideo() {
+    var v = gateVideo();
+    if (!v || !G.on) return;
+    try {
+      v.muted = true;
+      var p = v.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+    } catch (e) {}
+  }
+  function pauseGateVideo() {
+    var v = gateVideo();
+    if (!v) return;
+    try { v.pause(); } catch (e) {}
+  }
+  /* mp4 폴백(투명 채널 없는 h264)은 밝은 바탕이 상자처럼 보이지 않게 blend 클래스를 단다 */
+  function markGateVideoMode(v) {
+    try {
+      if (!v) return;
+      if (/\.mp4(\?|$)/i.test(String(v.currentSrc || ''))) v.classList.add('g-rk-mp4');
+      else v.classList.remove('g-rk-mp4');
+    } catch (e) {}
+  }
+  function watchGateVideo() {
+    try {
+      var v = gateVideo();
+      if (!v || v.__rk800vWatch) return;
+      v.__rk800vWatch = 1;
+      v.addEventListener('loadedmetadata', function () { markGateVideoMode(v); });
+      v.addEventListener('loadeddata', function () { markGateVideoMode(v); });
+      v.addEventListener('play', function () { markGateVideoMode(v); });
+      v.addEventListener('canplay', function () { if (G.on) playGateVideo(); });
+      /* 레거시 TV 모듈이 document 전체 영상을 잠시 멈춰도, 대문이 떠 있는 동안에는 바로 이어서 재생 */
+      v.addEventListener('pause', function () {
+        if (!G.on || document.hidden) return;
+        setTimeout(function () { if (G.on && v.paused && !document.hidden) playGateVideo(); }, 30);
+      });
+      if (G.el && !G.el.__rk800vMo) {
+        G.el.__rk800vMo = 1;
+        try {
+          var mo = new MutationObserver(function () {
+            if (G.el.hidden) pauseGateVideo();
+            else { markGateVideoMode(gateVideo()); playGateVideo(); }
+          });
+          mo.observe(G.el, { attributes: true, attributeFilter: ['hidden'] });
+        } catch (eMo) {}
+        try {
+          document.addEventListener('visibilitychange', function () {
+            if (document.hidden) pauseGateVideo();
+            else if (G.on) playGateVideo();
+          });
+        } catch (eV) {}
+      }
+    } catch (e) {}
+  }
+
+  /* 대문 레키를 톡 건드리면 — 인사 말풍선이 바뀌고 살짝 튀어 오른다 */
+  var HELLO_TAPS = [
+    '<b>히히, 간지러워요!</b> 말로 물어보거나 사진을 찍어 주세요.',
+    '<b>저 여기 있어요!</b> 견인 요금·CCTV·서류까지 척척 도와드려요.',
+    '<b>콕 건드려 주셨네요!</b> 무엇이든 말로 편하게 물어보세요.',
+    '<b>출동 준비 완료!</b> 렉카연대 레키가 언제든 달려갈게요.'
+  ];
+  var helloTapIdx = -1, helloTapT = 0;
+  function gateTap(st) {
+    try {
+      var hl = G.el ? G.el.querySelector('.g-hello') : null;
+      if (hl) { helloTapIdx = (helloTapIdx + 1) % HELLO_TAPS.length; hl.innerHTML = HELLO_TAPS[helloTapIdx]; }
+      if (st) {
+        st.classList.remove('is-tap');
+        void st.offsetWidth;
+        st.classList.add('is-tap');
+        clearTimeout(helloTapT);
+        helloTapT = setTimeout(function () { try { st.classList.remove('is-tap'); } catch (e) {} }, 660);
+      }
+      playGateVideo();
+    } catch (e) {}
+  }
+
   function buildGate() {
     if (G.el) return G.el;
     var d = document.createElement('div');
@@ -289,6 +387,14 @@
       ev.preventDefault(); ev.stopPropagation();
       gateAction(b.getAttribute('data-rk800a'));
     }, true);
+    var st = d.querySelector('.g-rkstage');
+    if (st) {
+      st.addEventListener('click', function (ev) {
+        try { ev.preventDefault(); ev.stopPropagation(); } catch (eP) {}
+        gateTap(st);
+      });
+    }
+    watchGateVideo();
     return d;
   }
 
@@ -333,6 +439,7 @@
   function dismissGate(withLoad) {
     if (!G.el || !G.on) return;
     G.on = 0;
+    pauseGateVideo();               /* 본 앱으로 들어가면 대문 영상은 쉬게 둔다 */
     G.el.hidden = true;
     try { document.body.classList.remove('rk800u-gate-on'); } catch (e) {}
     if (withLoad) loadLabel('불러오는 중…');
@@ -492,6 +599,9 @@
       G.el.hidden = false;
       G.on = 1;
       try { document.body.classList.add('rk800u-gate-on'); } catch (e3) {}
+      playGateVideo();
+      setTimeout(playGateVideo, 160);
+      setTimeout(function () { markGateVideoMode(gateVideo()); }, 600);
       /* 대문이 떠 있는 동안은 무거운 모니터 모듈을 받지 않는다 */
       try { if (global.RKBOOT) RKBOOT.prefetch = function () { G.pendingPrefetch = 1; }; } catch (e4) {}
       wrapTabLabels();
