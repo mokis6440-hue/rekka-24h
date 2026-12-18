@@ -54,6 +54,7 @@
   var ytEmpty = $('#ytEmpty'), ytList = $('#ytList'), ytFallback = $('#ytFallback'), ytFallbackLink = $('#ytFallbackLink'), ytPlayerWrap = $('#ytPlayerWrap');
   var mainFrame = $('#mainFrame');
   var appLoading = $('#appLoading'), loadTitle = $('#loadTitle'), loadSub = $('#loadSub');
+  var contBtn = $('#contBtn'), contLabel = $('#contLabel'), contState = $('#contState');
 
   /* ── 실제로 보이는 화면 높이 반영 ────────────────────────────────────
      안드로이드 Chrome 주소창·내비게이션 바·키보드가 바뀌어도
@@ -90,7 +91,9 @@
     rec: false, thinking: false, speaking: false, busy: false,
     lastActivity: 0, turns: 0, history: [],
     touchUntil: 0, route: null, pendingImage: null,
-    speakSeq: 0, recStart: 0
+    speakSeq: 0, recStart: 0,
+    continuous: false, contSilent: 0, contTimer: 0,   /* v801m — 연속 대화(핸즈프리) */
+    sizeLock: ''                                     /* v801m — 말로 위 화면 크기 조절('' 자동 | full/big/normal/small/hide) */
   };
 
   /* ══ 1. 위 화면 자동 말림 + 손잡이 드래그/고정 ═══════════════════════ */
@@ -101,14 +104,23 @@
   }
   function noteActivity() { state.lastActivity = Date.now(); }
   function updateAuto() {
-    if (state.pin || drag) return;
+    if (state.sizeLock || state.pin || drag) return;
     var talking = state.rec || state.thinking || state.speaking || state.busy;
     var recent = state.lastActivity && (Date.now() - state.lastActivity) < IDLE_MS;
     var want = (talking || recent) ? 'collapsed' : 'expanded';
     if (state.mode !== want) setMode(want);
   }
+  var SIZE_LABEL = {
+    full: '전체 창 · 톡하면 자동 말림',
+    big: '크게 보기 · 말로 바꿔요',
+    normal: '기본 크기 · 말로 바꿔요',
+    small: '작게 보기 · 말로 바꿔요',
+    hide: '화면 접힘 · “화면 켜 줘”'
+  };
   function updateGrabLabel() {
-    if (state.pin) {
+    if (state.sizeLock) {
+      grabLabel.textContent = SIZE_LABEL[state.sizeLock] || '말로 크기 조절';
+    } else if (state.pin) {
       grabLabel.textContent = '고정됨 · 톡하면 자동 말림';
     } else {
       grabLabel.textContent = state.mode === 'collapsed' ? '자동 말림 · 잠시 뒤 내려와요' : '자동 말림';
@@ -132,6 +144,8 @@
     if (!drag) return;
     if (!drag.moved && Math.abs(e.clientY - drag.y0) > 6) {
       drag.moved = true;
+      /* 말로 잠근 크기에서 손으로 끌면 그 크기 잠금은 풀고 손이 잡은 높이를 따른다 */
+      if (state.sizeLock) { state.sizeLock = ''; root.setAttribute('data-size', ''); }
       root.classList.add('is-dragging');
     }
     if (!drag.moved) return;
@@ -147,6 +161,11 @@
       /* 드래그로 높이를 잡으면 수동 고정 */
       state.pin = true; root.setAttribute('data-pin', '1');
       noteActivity();
+    } else if (state.sizeLock) {
+      /* 말로 잠근 크기에서 톡 → 자동 말림으로 복귀 */
+      state.sizeLock = ''; root.setAttribute('data-size', '');
+      appPane.style.height = ''; state.pin = false; root.setAttribute('data-pin', '0');
+      updateAuto();
     } else if (state.pin) {
       /* 고정 상태에서 톡 → 자동 말림으로 복귀 */
       state.pin = false; root.setAttribute('data-pin', '0');
@@ -838,6 +857,16 @@
     if (!/(유튜브|유투브|youtube)/i.test(t)) return false;
     return /(검색|찾아|열어|틀어|보여|켜|재생|들려|시작|영상|노래|보|열|틀|줘)/.test(t);
   }
+  /* v801m — 위 화면이 유튜브일 때는 “유튜브”를 붙이지 않아도 노래·영상 검색·재생
+     (화면 크기·CCTV·카메라 등 다른 명령이 먼저 — 그건 앞에서 이미 걸러진다) */
+  function isYoutubeInViewCmd(text) {
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return false;
+    if (/(cctv|씨씨티브이|유튜브|유투브|youtube|네이버|요금표|표준\s*요금|까지|본\s*앱|전화|문자|노래방|카메라|사진|정산|청구|견적|날씨|지도|경로)/i.test(t)) return false;
+    if (matchScreenCmd(t)) return false;
+    if (/^(닫아|닫아줘|그만|치워|홈|처음|처음으로)$/.test(t.replace(/\s+/g, ''))) return false;
+    return /(틀어|재생|들려|검색|찾아|켜|보여|열어|불러|들어|노래|곡|뮤직|음악|모음|영상|반주|MR|메들리|라이브|무대|가수|발라드|트로트|팝송|동요|찬송)/i.test(t);
+  }
 
   var ytState = { q: '', kw: '', items: [], idx: 0, seq: 0 };
   function ytEmbedUrl(id) {
@@ -977,6 +1006,9 @@
     var cmd = String(intent.command || '').trim();
     var raw = (cmd || q || '').trim();
     var all = (cmd + ' ' + q).trim();
+    /* 말로 화면 크기 조절 (v801m) */
+    var szI = matchScreenCmd(raw) || matchScreenCmd(q);
+    if (szI) { var szR = applyScreenCmd(szI); return { kind: 'screen', size: szR }; }
     /* CCTV */
     if (it === 'cctv' || tool === 'cctv' || /^(cctv|씨씨티브이)/i.test(raw)) { openView('cctv', { raw: raw || q }); return { kind: 'cctv' }; }
     /* 경로 지도 */
@@ -1009,6 +1041,8 @@
   function applyLocalOnly(q) {
     /* 모델 없이도 분명한 말은 바로 (속도) */
     var s = String(q || '').replace(/\s+/g, ' ').trim();
+    var szL = matchScreenCmd(s);
+    if (szL) { var szLR = applyScreenCmd(szL); return { kind: 'screen', size: szLR }; }
     if (isYoutubeCommand(s)) {
       openView('youtube', { query: s, raw: s });
       return { kind: 'youtube', q: ytState.q || '', promise: state.ytPromise || null };
@@ -1026,6 +1060,7 @@
     }, 6000).catch(function () {});
   }
   async function actionReply(act) {
+    if (act.kind === 'screen') return sizeReplyText(act.size);
     if (act.kind === 'route') {
       var R = null;
       try { R = act.promise ? await act.promise : null; } catch (e) {}
@@ -1070,6 +1105,43 @@
     text = String(text || '').replace(/\s+/g, ' ').trim();
     if (!text) return;
     if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+    state.contSilent = 0;
+    /* v801m — 말로 위 화면 크기 조절(전체 창·늘리기·줄이기·끄기·켜기)은 네트워크 없이 바로 */
+    var szCmd = matchScreenCmd(text);
+    if (szCmd) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      setStatus('화면 크기를 바꾸는 중…');
+      var szRes = applyScreenCmd(szCmd);
+      finishWithReply(sizeReplyText(szRes), { intent: 'screen', command: szRes }, null);
+      return;
+    }
+    /* v801m — 위 화면이 유튜브면 “임영웅 노래 틀어줘”처럼 유튜브를 안 붙여도 바로 그 화면에서 검색·재생 */
+    if (state.view === 'youtube' && isYoutubeInViewCmd(text)) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      setStatus('레키가 생각 중…');
+      showTyping('유튜브에서 찾는 중');
+      var ytSrcText = '유튜브에서 ' + text;
+      openView('youtube', { query: ytSrcText, raw: text });
+      var ytAct = { kind: 'youtube', q: ytState.q || '', promise: state.ytPromise || null };
+      try {
+        var ytReply = await actionReply(ytAct);
+        finishWithReply(ytReply, { intent: 'youtube', command: ytState.kw || text }, null);
+      } catch (eYc) {
+        hideTyping(); state.thinking = false; state.busy = false;
+        finishWithReply('유튜브 영상을 찾지 못했어요. 다시 한 번 말씀해 주세요.', { intent: 'youtube' }, null);
+      }
+      return;
+    }
     if (state.rec) stopRec('cancel');
     if (state.speaking) stopSpeak(false);
     var img = state.pendingImage; state.pendingImage = null; clearAttach();
@@ -1147,9 +1219,127 @@
 
   function finishTurn() {
     state.busy = false; state.thinking = false;
-    setStatus('준비됐어요 · 말하거나 눌러 보세요');
+    setStatus(state.continuous ? '연속 대화 중 · 말하면 바로 이어져요' : '준비됐어요 · 말하거나 눌러 보세요');
     state.lastActivity = Date.now();     /* 대화가 끝난 시점부터 4.5초 무입력 카운트 */
     updateRekki(); updateAuto(); updateGrabLabel();
+    /* v801m — 연속 대화 ON 이면 레키 목소리 잔향을 피해 450ms 뒤 자동으로 다시 듣기 */
+    if (state.continuous) scheduleContinuous(450);
+  }
+
+  /* ══ 9-b. 연속 대화(핸즈프리) — 버튼 한 번으로 켜고 끄기 (v801m) ═══════ */
+  var CONT_IDLE_TXT = '켜면 말이 끝나도 자동으로 다시 들어요';
+  var CONT_ON_TXT = '연속 대화 중 · 말하면 바로 이어져요';
+  var CONT_MAX_SILENT = 3;               /* 8초 무음 3회(24초 이상)면 잠시 멈춤 */
+
+  function syncContUI() {
+    var on = !!state.continuous;
+    root.classList.toggle('is-cont', on);
+    if (contBtn) {
+      contBtn.classList.toggle('on', on);
+      contBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      contBtn.setAttribute('aria-label', on ? '연속 대화 끄기' : '연속 대화 켜기');
+    }
+    if (contLabel) contLabel.textContent = on ? '대화 중' : '레키와 대화';
+    if (contBtn) contBtn.setAttribute('title', on ? '레키와 대화 중 — 누르면 연속 대화 끄기' : '레키와 대화 — 말이 끝나면 자동으로 다시 들어요');
+    if (contState) contState.textContent = on ? CONT_ON_TXT : CONT_IDLE_TXT;
+  }
+  function clearContTimer() { clearTimeout(state.contTimer); state.contTimer = 0; }
+  function scheduleContinuous(delay) {
+    if (!state.continuous) return;
+    clearContTimer();
+    state.contTimer = setTimeout(function () {
+      state.contTimer = 0;
+      if (!state.continuous) return;
+      if (state.rec || state.thinking || state.busy || state.speaking) return;
+      if (recState.stopping) { scheduleContinuous(180); return; }
+      if (document.activeElement === textInput) return;   /* 글자 입력 중엔 방해하지 않는다 */
+      startRec();
+    }, typeof delay === 'number' ? delay : 450);
+  }
+  function setContinuous(on, opts) {
+    on = !!on;
+    if (state.continuous === on) return;
+    state.continuous = on;
+    state.contSilent = 0;
+    clearContTimer();
+    syncContUI();
+    if (on) {
+      noteActivity();
+      if (!state.rec && !state.thinking && !state.busy && !state.speaking && !recState.stopping) startRec();
+      else setStatus(CONT_ON_TXT);
+      updateRekki(); updateAuto();
+    } else {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      setStatus('준비됐어요 · 말하거나 눌러 보세요');
+      updateRekki(); updateAuto(); updateGrabLabel();
+    }
+  }
+  if (contBtn) contBtn.addEventListener('click', function (e) {
+    e.preventDefault();
+    setContinuous(!state.continuous);
+    try { contBtn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' }); } catch (e0) {}
+  });
+
+  /* ══ 9-c. 말로 위 화면 크기 조절 (v801m) ═════════════════════════════
+     “전체 창 열어” → full · “화면 늘려 줘” → 78%(big) · “화면 줄여 줘/원래대로” → 58%(normal)/36%(small)
+     “화면 꺼 줘” → hide(0%) · “화면 켜 줘” → normal(58%) */
+  function screenAppFrac() {
+    var total = root.clientHeight || window.innerHeight || 1;
+    return appPane.getBoundingClientRect().height / total;
+  }
+  function matchScreenCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    /* 다른 앱 명령(CCTV·유튜브·길찾기·요금표 등)과 겹치면 양보 */
+    if (/(cctv|씨씨티브이|유튜브|유투브|youtube|네이버|요금표|표준\s*요금|까지|본\s*앱|전화|문자|노래방|지도|경로)/i.test(s)) return null;
+    var t = s.replace(/\s+/g, '');
+    if (/(전체창|전체화면|화면전체|전체로|꽉채워|꽉채|가득채|최대화면|최대화|풀화면|풀스크린)/.test(t)) return { kind: 'full' };
+    if (/(화면|창|앱).{0,5}(꺼줘|꺼봐|꺼|끄|치워|치우|접어|접|숨겨|숨기|없애|없애줘)/.test(t) || /채팅만/.test(t)) return { kind: 'hide' };
+    if (/(원래대로|원상복구|기본크기|처음크기|기본으로|원복)/.test(t)) return { kind: 'normal', force: true };
+    if (/채팅(창)?(을)?(열어|보여|켜)/.test(t)) return { kind: 'normal', force: true };
+    if (/(화면|창|앱)/.test(t) && /(화면|창|앱).{0,6}(켜줘|켜봐|켜|열어줘|열어|열|보여줘|보여|펼쳐|펼쳐줘|띄워|올려)/.test(t) && !/(줄여|작게|늘려|키워|크게)/.test(t)) return { kind: 'show' };
+    if (/(화면|창|앱).{0,6}(늘려|늘리|키워|키우|크게|넓혀|넓히|올려|올리|확대)/.test(t) || /(크게보여|크게틀어)/.test(t)) return { kind: 'big' };
+    if (/(화면|창|앱).{0,6}(줄여|줄이|작게|낮춰|낮추|내려|내리|작아)/.test(t) || /(작게보여|작게틀어)/.test(t)) return { kind: 'shrink' };
+    return null;
+  }
+  function applySize(kind) {
+    state.sizeLock = kind;
+    state.pin = false;
+    root.setAttribute('data-pin', '0');
+    appPane.style.height = '';
+    root.setAttribute('data-size', kind);
+    noteActivity();
+    updateGrabLabel(); updateAuto(); updateRekki();
+    try { console.log('[talk] size -> ' + kind); } catch (e) {}
+  }
+  function applyScreenCmd(cmd) {
+    if (!cmd) return null;
+    var kind = cmd.kind;
+    var cur = state.sizeLock;
+    var frac = screenAppFrac();
+    if (kind === 'full') { applySize('full'); return 'full'; }
+    if (kind === 'hide') { applySize('hide'); return 'hide'; }
+    if (kind === 'show') { applySize('normal'); return 'normal'; }
+    if (kind === 'normal') { applySize('normal'); return 'normal'; }
+    if (kind === 'big') {
+      if (cur === 'full' || frac >= 0.76) { applySize('full'); return 'full'; }
+      applySize('big'); return 'big';
+    }
+    if (kind === 'shrink') {
+      if (cur === 'big' || cur === 'full' || cur === 'hide' || frac >= 0.68) { applySize('normal'); return 'normal'; }
+      if (cur === 'normal' || cur === 'small' || frac <= 0.585) { applySize('small'); return 'small'; }
+      applySize('normal'); return 'normal';
+    }
+    return null;
+  }
+  function sizeReplyText(res) {
+    if (res === 'full') return '네, 사장님! 위 화면을 전체 창으로 꽉 채웠어요. “화면 줄여 줘”라고 하면 다시 줄여 드려요.';
+    if (res === 'big') return '네, 사장님! 위 화면을 크게 키웠어요.';
+    if (res === 'small') return '네, 사장님! 위 화면을 작게 줄였어요.';
+    if (res === 'hide') return '네, 사장님! 위 화면을 접었어요. “화면 켜 줘”라고 하면 다시 열려요.';
+    if (res === 'normal') return '네, 사장님! 위 화면을 기본 크기로 맞췄어요.';
+    return '네, 사장님!';
   }
 
   /* ══ 10. 레키 음성(TTS) + 이퀄라이저 ═════════════════════════════════ */
@@ -1368,11 +1558,15 @@
       recState.startAt = Date.now(); recState.heard = false; recState.lastLoud = 0; recState.level = 0; recState.maxRms = 0; recState.reason = '';
       chatPane.classList.add('is-rec');
       syncMicBtn();
-      setStatus('듣고 있어요 · 말 끝나면 잠시 뒤 자동으로 끝나요');
+      setStatus(state.continuous ? '연속 대화 중 · 듣고 있어요' : '듣고 있어요 · 말 끝나면 잠시 뒤 자동으로 끝나요');
       noteActivity(); updateAuto(); updateRekki(); startEq();
     } catch (err) {
       stopStream();
       addBubble('ai', '마이크를 켤 수 없어요. 주소창의 마이크 권한을 허용해 주세요.');
+      if (state.continuous) {
+        state.continuous = false; state.contSilent = 0; clearContTimer(); syncContUI();
+        setStatus('준비됐어요 · 말하거나 눌러 보세요'); updateAuto(); updateRekki(); updateGrabLabel();
+      }
       syncMicBtn();
     }
   }
@@ -1417,6 +1611,21 @@
     var blob = new Blob(chunks, { type: mime });
     /* v801h — 아주 작게라도 소리가 잡혔으면(maxRms ≥ 0.006) 포기하지 않고 받아쓰기로 넘긴다 */
     var faintSound = (recState.maxRms || recState.level || 0) >= 0.006;
+    /* v801m — 연속 대화 중 무음: 말풍선을 도배하지 않고 조용히 다시 듣기(최대 3회 = 24초) */
+    if (reason === 'nospeech' && !faintSound && state.continuous) {
+      state.contSilent++;
+      if (state.contSilent >= CONT_MAX_SILENT) {
+        state.continuous = false; state.contSilent = 0; clearContTimer(); syncContUI();
+        addBubble('sys', '아무 말씀이 없어 연속 대화를 잠시 멈췄어요. 다시 누르면 이어져요.');
+        setStatus('준비됐어요 · 말하거나 눌러 보세요');
+        updateRekki(); updateAuto(); updateGrabLabel();
+      } else {
+        setStatus('연속 대화 중 · 다시 듣고 있어요');
+        updateRekki(); updateAuto();
+        scheduleContinuous(300);
+      }
+      return;
+    }
     if ((reason === 'nospeech' && !faintSound) || reason === 'cancel' || !chunks.length || blob.size < 600) {
       addBubble('sys', '녹음된 소리가 없어요');
       finishTurn(); return;
@@ -1475,11 +1684,20 @@
   textInput.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); submitInput(); }
   });
+  /* v801m — 글자를 치려고 입력창을 잡으면 연속 대화의 듣기를 잠시 멈추고(방해 금지), 보낸 뒤 다시 듣는다 */
+  textInput.addEventListener('focus', function () {
+    clearContTimer();
+    if (state.rec) stopRec('cancel');
+  });
+  textInput.addEventListener('blur', function () {
+    if (state.continuous && !state.rec && !state.thinking && !state.busy && !state.speaking) scheduleContinuous(450);
+  });
   function submitInput() {
     if (state.rec) { stopRec('tap'); return; }
     var v = textInput.value.trim();
     if (!v) { startRec(); return; }
     textInput.value = ''; syncMicBtn();
+    if (state.continuous) { try { textInput.blur(); } catch (e) {} }
     handleUserText(v, { via: 'text' });
   }
   micBtn.addEventListener('click', function (e) {
@@ -1546,6 +1764,7 @@
     chips.forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-view') === state.view); });
     viewEls.home.classList.add('is-on');
     syncMicBtn();
+    syncContUI();
     greeting();
     updateRekki();
     updateGrabLabel();
@@ -1561,6 +1780,8 @@
     ytState: ytState, parseYoutubeQuery: parseYoutubeQuery, runYoutubeFromText: runYoutubeFromText,
     recState: recState,
     startRec: startRec, stopRec: stopRec, speak: speak, stopSpeak: stopSpeak,
+    setContinuous: setContinuous, matchScreenCmd: matchScreenCmd, applyScreenCmd: applyScreenCmd,
+    applySize: applySize,
     SID: SID
   };
 

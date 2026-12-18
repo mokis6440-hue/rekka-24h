@@ -8,7 +8,7 @@
 <meta name="description" content="렉카연대 24시 톡방 전용 테스트 화면 — 위 앱 화면(자동 말림) + 아래 레키 톡방(손톱↔손바닥 레키 · 톡방 마이크)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon-64.png">
-<link rel="stylesheet" href="assets/talk-mode.css?v=801k">
+<link rel="stylesheet" href="assets/talk-mode.css?v=801m">
 </head>
 <body>
 <div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
@@ -124,10 +124,7 @@
           <b>유튜브</b>
           <span class="tr-sub" id="ytSub">말씀하시면 위 화면에 바로 틀어 드려요</span>
         </div>
-        <form class="tr-line-form" id="ytForm" autocomplete="off">
-          <input id="ytInput" type="text" placeholder="유튜브에서 찾을 말 (예: 임영웅)" aria-label="유튜브 검색어">
-          <button type="submit">틀기</button>
-        </form>
+        <!-- v801m — 유튜브 화면 위 검색창(#ytForm) 제거: 아래 채팅·마이크로 말해서 검색·재생 -->
         <div class="tr-yt-player-wrap" id="ytPlayerWrap">
           <div class="tr-yt-empty" id="ytEmpty">“유튜브에서 임영웅 틀어줘”라고 말하거나<br>위에 적고 [틀기]를 눌러 주세요.</div>
           <iframe id="ytFrame" class="tr-yt-frame" title="유튜브 플레이어" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
@@ -220,6 +217,11 @@
         <svg id="icoSend" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 12 20 4l-6 16-3.2-6.8z"/></svg>
         <span id="micLabel">말하기</span>
       </button>
+      <!-- v801m — [말하기] 바로 옆 연속 대화(핸즈프리) 토글: 켜지면 점멸 점 + «대화 중» -->
+      <button type="button" class="tr-contbtn" id="contBtn" aria-pressed="false" aria-label="레키와 대화 — 연속 대화 켜기" title="레키와 대화 — 말이 끝나면 자동으로 다시 들어요">
+        <i class="tr-contdot" aria-hidden="true"></i>
+        <span id="contLabel">레키와 대화</span>
+      </button>
       <input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
     </form>
   </section>
@@ -227,6 +229,6 @@
 </div>
 
 <script src="assets/hls.min.js?v=557"></script>
-<script src="assets/talk-mode.js?v=801k"></script>
+<script src="assets/talk-mode.js?v=801m"></script>
 </body>
 </html>
