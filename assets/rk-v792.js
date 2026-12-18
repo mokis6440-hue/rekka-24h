@@ -634,7 +634,8 @@
 
   function buildCctv() {
     var host = mk('div', 'rk792-bd');
-    var cam = new Cam(host, '내 주변 CCTV');
+    var ll0 = pos();
+    var cam = new Cam(host, '내 주변 CCTV', ll0.lat, ll0.lng);
     return { el: host, kind: 'cctv', cam: cam };
   }
 
@@ -742,7 +743,7 @@
           var key = 'mx:cctv';
           if (!REG[key]) {
             var host = mk('div', 'rk792-bd');
-            REG[key] = { el: host, kind: 'cctv', cam: (function () { var cm = new Cam(host, '내 주변 CCTV'); setTimeout(function () { cm.start(); }, 60); return cm; })() };
+            REG[key] = { el: host, kind: 'cctv', cam: (function () { var lmx = pos(); var cm = new Cam(host, '내 주변 CCTV', lmx.lat, lmx.lng); setTimeout(function () { cm.start(); }, 60); return cm; })() };
           }
           bd.innerHTML = '';
           bd.appendChild(REG[key].el);
