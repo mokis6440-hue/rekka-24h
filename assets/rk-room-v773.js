@@ -594,6 +594,11 @@
   }
   function cellHit(c, it) {
     var nm = String((c.item && c.item.name) || '');
+    /* v796f — 좌표가 둘 다 있으면 «거리»로만 붙인다. 이름(노선)만으로 붙이면
+       서해안선 사고 하나에 그 노선 카메라가 전부 빨갛게 물든다. */
+    if (it && it.lat != null && it.lng != null && c.item && c.item.lat != null && c.item.lng != null) {
+      return kmTo(Number(it.lat), Number(it.lng), Number(c.item.lat), Number(c.item.lng)) <= 8 ? 1 : 0;
+    }
     var road = roadName(nm).replace(/\s+/g, '').replace(/선$/, '');
     var flat = (String((it && it.road) || '') + ' ' + String((it && it.title) || '')).replace(/\s+/g, '');
     if (road && road.length >= 2 && flat.indexOf(road) >= 0) return 1;
@@ -601,9 +606,6 @@
       var m = nm.replace(/^\[[^\]]*\]/, '').match(/([가-힣A-Za-z0-9]{2,8}(?:IC|JC|TG|SA|분기점|나들목|터널|휴게소|교))/) || roadName(nm).match(/([가-힣A-Za-z0-9]{2,8}(?:IC|JC|TG))/);
       if (m && m[1] && flat.indexOf(m[1]) >= 0) return 1;
     } catch (e1) {}
-    if (it && it.lat != null && it.lng != null && c.item && c.item.lat != null && c.item.lng != null) {
-      if (kmTo(Number(it.lat), Number(it.lng), Number(c.item.lat), Number(c.item.lng)) <= 6) return 1;
-    }
     return 0;
   }
   function paintAlerts() {
