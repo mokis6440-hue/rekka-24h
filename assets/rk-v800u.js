@@ -405,20 +405,24 @@
      · 음성 파이프라인의 rk800DocOpen(문장)이 분할·구난·동의서·서명이면 여기서 openConsent 로 보낸다. */
   var CONSENT_RE = /분할|구난|동의서|서명|사인|양식/;
   function openConsentExisting() {
-    /* 대문이 떠 있으면 먼저 내리고 — 원래 구난동의서 화면을 연다 */
+    /* 대문이 떠 있으면 먼저 내리고 — 원래 구난동의서 화면(openConsent)을 연다.
+       모듈이 막 받아지기 시작한 순간에는 openConsent 가 «임시 빈 함수»라서,
+       진짜 함수가 되어 구난동의서 상자가 열릴 때까지 몇 번 불러 준다. */
     if (G.on) dismissGate(false);
-    var p = waitFor(function () { return typeof global.openConsent === 'function'; }, 12000);
-    p.then(function (ok) {
+    var t0 = Date.now();
+    (function tick() {
       try {
-        if (typeof global.openConsent === 'function') { global.openConsent(); }
-        else if (typeof global.rkMenuRunKey === 'function') { global.rkMenuRunKey('consent'); }
-        else if (typeof global.docPickRun === 'function') { global.docPickRun('consent'); }
-      } catch (e) {}
-      hideLoad();
-      G.busy = 0;
-      return ok;
-    });
-    return p;
+        var box = document.getElementById('consent-box');
+        if (box && box.getBoundingClientRect().height > 100) { hideLoad(); G.busy = 0; return; }
+        var fn = global.openConsent;
+        if (typeof fn === 'function' && String(fn).indexOf('rkPointAt') < 0) {
+          try { fn(); } catch (e) {}
+        }
+      } catch (e2) {}
+      if (Date.now() - t0 < 12000) setTimeout(tick, 350);
+      else { hideLoad(); G.busy = 0; }
+    })();
+    return true;
   }
   function onOpenDocEv(ev) {
     var det = ev && ev.detail;
