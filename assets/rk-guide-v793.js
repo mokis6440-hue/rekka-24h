@@ -300,6 +300,53 @@
     } catch (e4) {}
   }
 
+  /* ── ⑤ 모니터 칸·카드 — 톡 하면 반드시 열린다(안 열리면 대신 연다) ──────── */
+  var TAPPED = null;
+  function anySheetOpen() {
+    var ids = ['cctv-sheet', 'guide-sheet', 'rk-vs', 'rkyo', 'rkla-folder', 'rkla-panel', 'rkla-stylesheet',
+      'doc-pick-sheet', 'calc-box', 'consent-box', 'admin-sheet', 'rk-mmap', 'rk-tv611'];
+    for (var i = 0; i < ids.length; i++) {
+      var e = $(ids[i]);
+      if (e && !e.hidden && e.getBoundingClientRect().height > 10) return true;
+    }
+    var mm = $('rk-mmap');
+    if (mm && !mm.hidden) return true;
+    if (document.body.classList.contains('rk-tv-on') && $('#rk-tv611') && !$('#rk-tv611').hidden) return true;
+    return false;
+  }
+  function openFor(k) {
+    try {
+      if (k === 'cctv' || k === 'inc') { if (global.rkCctvOpen) { global.rkCctvOpen(k === 'inc' ? { inc: 1 } : {}); return true; } }
+      if (k === 'talk' || k === 'rk3d') { if (global.rkVsOpen) { global.rkVsOpen(); return true; } }
+      if (k === 'fee') { if (global.openCalculator) { global.openCalculator(0); return true; } }
+      if (k === 'docs') { if (global.openDocPick) { global.openDocPick(); return true; } }
+      if (k === 'now' || k === 'map' || k === 'pub') {
+        /* 내 위치·전국 관제 — 첫 화면 모니터로 */
+        if (global.rklaSetStyle) { global.rklaSetStyle('folders'); }
+        setTimeout(function () { try { if (global.rklaLive && global.rklaLive.pick) global.rklaLive.pick('now'); } catch (e) {} }, 500);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function bindCellTap() {
+    if (document.__rkCellTap793) return;
+    document.__rkCellTap793 = 1;
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      var cell = t.closest('#rkux-multi .mx-cell[data-uxk], #rkux-grid .rkux-cell[data-uxk]');
+      if (!cell) return;
+      var k = cell.getAttribute('data-uxk');
+      TAPPED = { k: k, at: Date.now() };
+      setTimeout(function () {
+        if (!TAPPED || TAPPED.k !== k || Date.now() - TAPPED.at < 700) return;
+        if (anySheetOpen()) return;
+        if (openFor(k)) toast('칸을 열었습니다 — ' + k);
+      }, 800);
+    }, true);
+  }
+
   /* ── 시계 ───────────────────────────────────────────────────────────── */
   function tick() {
     try { fabPaint(); } catch (e0) {}
@@ -307,6 +354,7 @@
     try { prependToLauncherSheet(); } catch (e2) {}
     try { tickerFix(); } catch (e3) {}
     try { mapChFix(); } catch (e4) {}
+    try { bindCellTap(); } catch (e5) {}
   }
   try {
     tick();
