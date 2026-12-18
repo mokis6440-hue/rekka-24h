@@ -264,6 +264,22 @@ html #rk-cf-splash {
   h.classList.add('rk-cf-lock', 'rkcf-play'); h.setAttribute('data-rkcf', 'play');
   if (_replay) h.setAttribute('data-rkcf-replay', '1');
   try { if (_today) localStorage.setItem('rk_cf_seen_date_v1', _today); } catch (eW) {}
+  /* 스플래시는 본 앱 CSS 가 하나도 필요 없다 — head 의 렌더 차단 스타일시트를 media=print 로 돌려
+     첫 화면이 CSS 다운로드를 기다리지 않고 곧바로(문서 도착 즉시) 그려지게 한다(?app=1 본 앱은 이 길로 오지 않음) */
+  try {
+    var _unblock = function () {
+      try {
+        var ls = d.querySelectorAll('link[rel="stylesheet"]');
+        for (var i = 0; i < ls.length; i++) {
+          if (ls[i].__cfUnblocked) continue;
+          ls[i].__cfUnblocked = 1;
+          ls[i].media = 'print';
+        }
+      } catch (eU) {}
+    };
+    _unblock();
+    if (window.MutationObserver && d.head) new MutationObserver(_unblock).observe(d.head, { childList: true, subtree: true });
+  } catch (eUB) {}
   var sp = null;
   try {
     var tpl = d.getElementById('rk-cf-tpl');
