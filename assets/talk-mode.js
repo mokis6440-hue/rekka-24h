@@ -372,7 +372,7 @@
     }
     if (it.kind === 'hls' && window.Hls && window.Hls.isSupported()) {
       try {
-        var h = new window.Hls({ enableWorker: true, capLevelToPlayerSize: true, lowLatencyMode: false, manifestLoadingTimeOut: 9000, levelLoadingTimeOut: 9000, fragLoadingTimeOut: 12000 });
+        var h = new window.Hls({ enableWorker: true, capLevelToPlayerSize: true, lowLatencyMode: false, manifestLoadingTimeOut: 9000, levelLoadingTimeOut: 9000, fragLoadingTimeOut: 12000, manifestLoadingMaxRetry: 3, manifestLoadingRetryDelay: 700, levelLoadingMaxRetry: 4, levelLoadingRetryDelay: 700, fragLoadingMaxRetry: 4, fragLoadingRetryDelay: 800 });
         h.loadSource(it.stream); h.attachMedia(v);
         h.on(window.Hls.Events.ERROR, function (ev, data) {
           if (!data || !data.fatal) return;
@@ -471,14 +471,14 @@
     p.then(function (j) {
       if (!cctvState.doc && j) cctvState.doc = j;
       renderCctv(j);
-      return waitCctvReady(1500);
+      return waitCctvReady(2400);
     }).then(function () { hideLoading(tk); });
   }
   function refreshCctv(raw) {
     cctvState.rendered = false;
     var tk = showLoading(loadingLabel('cctv', raw), 360);
     showCctvLoading();
-    fetchCctvDoc(true).then(function (j) { renderCctv(j); return waitCctvReady(1500); }).then(function () { hideLoading(tk); });
+    fetchCctvDoc(true).then(function (j) { renderCctv(j); return waitCctvReady(2400); }).then(function () { hideLoading(tk); });
   }
   cctvRefresh.addEventListener('click', function (e) { e.stopPropagation(); refreshCctv(''); });
 
