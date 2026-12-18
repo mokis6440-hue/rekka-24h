@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#eaf6ff">
-<title>렉카연대 24시 — 톡방 전용 테스트</title>
-<meta name="description" content="렉카연대 24시 톡방 전용 테스트 화면 — 위 앱 화면(자동 말림) + 아래 레키 톡방(손톱↔손바닥 레키 · 톡방 마이크)">
+<title>렉카연대 24시 — 레키</title>
+<meta name="description" content="렉카연대 24시 — 위 앱 화면(자동 말림) + 아래 레키 톡방(톡으로 말하기 · 말로 다 한다)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon-64.png">
-<link rel="stylesheet" href="assets/talk-mode.css?v=801z">
+<link rel="stylesheet" href="assets/talk-mode.css?v=802">
 </head>
 <body>
 <div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
+<!-- v802 — 유리 폴더·포트폴리오 무대 아이콘(본 앱 SVG 그림문자 53종 발췌) -->
+<svg id="tr-ico-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden"><defs><symbol id="i-cctv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M4.3 9.1 15.1 5.3l1.8 5.6L6.1 14.7z"/> <circle cx="13.9" cy="8.4" r="1.5"/> <path d="M9.6 14.2v2.7"/> <path d="M6.5 16.9h6.2"/> </symbol><symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M3.6 8.4h2.7l1.3-2.1h6.8l1.3 2.1h2.7c.8 0 1.4.6 1.4 1.4v7.2c0 .8-.6 1.4-1.4 1.4H3.6c-.8 0-1.4-.6-1.4-1.4V9.8c0-.8.6-1.4 1.4-1.4z" fill="currentColor" fill-opacity=".14"/> <circle cx="12" cy="13.1" r="3.2" fill="none"/> </symbol><symbol id="i-camera-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M3.6 8.4h2.7l1.3-2.1h6.8l1.3 2.1h2.7c.8 0 1.4.6 1.4 1.4v7.2c0 .8-.6 1.4-1.4 1.4H3.6c-.8 0-1.4-.6-1.4-1.4V9.8c0-.8.6-1.4 1.4-1.4z" fill="currentColor" fill-opacity=".14"/> <path d="M12 10.8v5M9.5 13.3h5"/> </symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M8.2 5.6 18.4 12 8.2 18.4z" fill="currentColor" fill-opacity=".18"/> </symbol><symbol id="i-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <rect x="4.6" y="3.2" width="14.8" height="17.6" rx="2.8" fill="currentColor" fill-opacity=".14"/> <path d="M7.9 7.3h8.2v2.6H7.9z" fill="currentColor" fill-opacity=".22"/> <path d="M8.3 13.3v.1M12 13.3v.1M15.7 13.3v.1M8.3 17.1v.1M12 17.1v.1M15.7 17.1v.1"/> </symbol><symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M6.4 3.4h11.2v17.2l-2.2-1.4-2.2 1.4-2.2-1.4-2.2 1.4-2.4-1.4Z" fill="currentColor" fill-opacity=".12"/> <path d="M9 8.2h6M9 12h6M9 15.8h3.6"/> </symbol><symbol id="i-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <rect x="5" y="4.6" width="14" height="16.8" rx="2.6" fill="currentColor" fill-opacity=".14"/> <path d="M9.2 4.6V3.1h5.6v1.5"/> <path d="M8.6 10.4h6.8M8.6 14h6.8M8.6 17.6h4.4"/> </symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M15.6 3.9a2.2 2.2 0 0 1 3.1 3.1L8.4 17.3l-4.1 1 1-4.1Z" fill="currentColor" fill-opacity=".14"/> <path d="M14.2 5.3 17.3 8.4"/> <path d="M3.4 21.1h17.2"/> </symbol><symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M13.6 3.2H7.2a2.4 2.4 0 0 0-2.4 2.4v12.8a2.4 2.4 0 0 0 2.4 2.4h9.6a2.4 2.4 0 0 0 2.4-2.4V8.6Z" fill="currentColor" fill-opacity=".14"/> <path d="M13.6 3.2v5.4h5.6"/> <path d="M8.4 13.2h7.2M8.4 16.6h4.8"/> </symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M3.2 7.2a1.8 1.8 0 0 1 1.8-1.8h4l2 2.4h7a1.8 1.8 0 0 1 1.8 1.8v8.2a1.8 1.8 0 0 1-1.8 1.8H5a1.8 1.8 0 0 1-1.8-1.8Z" fill="currentColor" fill-opacity=".14"/> </symbol><symbol id="i-doc-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M13.4 2.9H7.1a2.5 2.5 0 0 0-2.5 2.5v13.2a2.5 2.5 0 0 0 2.5 2.5h9.8a2.5 2.5 0 0 0 2.5-2.5V8.4Z" fill="currentColor" fill-opacity=".14"/> <path d="M13.4 2.9v5.5h5.9"/> <path d="M12 17.6v-6M9.3 14.3 12 11.6l2.7 2.7"/> </symbol><symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M9.2 4.4 3.4 6.6v11.4l5.8-2.2 5.6 2.2 5.8-2.2V4.4l-5.8 2.2z" fill="currentColor" fill-opacity=".14"/> <path d="M9.2 4.4v11.4M14.8 6.6v11.4"/> </symbol><symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <circle cx="5.8" cy="5.8" r="2.6" fill="currentColor" fill-opacity=".18"/> <circle cx="18.2" cy="18.2" r="2.6" fill="currentColor" fill-opacity=".18"/> <path d="M8.4 5.8h3.9a3 3 0 0 1 0 6h-.6a3 3 0 0 0 0 6h4.1"/> </symbol><symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M12 21.2s6.7-6.6 6.7-10.9a6.7 6.7 0 1 0-13.4 0c0 4.3 6.7 10.9 6.7 10.9Z" fill="currentColor" fill-opacity=".18"/> <circle cx="12" cy="10.2" r="2.5" fill="none"/> </symbol><symbol id="i-nav" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M20.6 3.4 3.6 10.9l7.2 2.4 2.4 7.2z" fill="currentColor" fill-opacity=".2"/> </symbol><symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M7.4 18.6h9.2a3.6 3.6 0 0 0 .4-7.2 5.4 5.4 0 0 0-10.3-1.2 3.9 3.9 0 0 0 .7 8.4Z" fill="currentColor" fill-opacity=".14"/> </symbol><symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <rect x="3.2" y="4.6" width="17.6" height="14.8" rx="2.2" fill="currentColor" fill-opacity=".12"/> <path d="M3.2 9.4h17.6M3.2 14.6h17.6M8 4.6v14.8M16 4.6v14.8"/> </symbol><symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M9 17.4V6.3l9.6-2v9.4" fill="currentColor" fill-opacity=".12"/> <ellipse cx="6.9" cy="17.6" rx="2.2" ry="1.9" fill="currentColor" fill-opacity=".22"/> <ellipse cx="16.5" cy="15.5" rx="2.2" ry="1.9" fill="currentColor" fill-opacity=".22"/> </symbol><symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M20.4 11.9c0 3.9-3.8 7.1-8.4 7.1-1 0-2-.2-2.9-.5l-4.4 1.6 1.4-3.5a6.7 6.7 0 0 1-2.5-4.7c0-3.9 3.8-7.1 8.4-7.1s8.4 3.2 8.4 7.1Z" fill="currentColor" fill-opacity=".14"/> <path d="M8.5 11.9v.1M12 11.9v.1M15.5 11.9v.1"/> </symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="8.3" fill="currentColor" fill-opacity=".12"/> <path d="M3.7 12h16.6"/> <path d="M12 3.7c2.2 2.2 3.4 5.1 3.4 8.3s-1.2 6.1-3.4 8.3c-2.2-2.2-3.4-5.1-3.4-8.3S9.8 5.9 12 3.7Z"/> </symbol><symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M12 2.7a3 3 0 0 0-3 3v6.9a3 3 0 0 0 6 0V5.7a3 3 0 0 0-3-3Z" fill="currentColor" fill-opacity=".18"/> <path d="M18.6 10.7V12a6.6 6.6 0 0 1-13.2 0v-1.3"/> <path d="M12 18.6v2.7M9.4 21.3h5.2"/> </symbol><symbol id="i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M3.6 16.7v-4.2c0-1.4.5-2.7 1.4-3.7l1.6-1.8a3.2 3.2 0 0 1 2.4-1.1h6a3.2 3.2 0 0 1 2.4 1.1l1.6 1.8c.9 1 1.4 2.3 1.4 3.7v4.2" fill="currentColor" fill-opacity=".14"/> <path d="M3.6 16.7h16.8"/> <circle cx="7.6" cy="16.7" r="1.7"/> <circle cx="16.4" cy="16.7" r="1.7"/> </symbol><symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M2.9 16.6V7.4a1.3 1.3 0 0 1 1.3-1.3h7.4a1.3 1.3 0 0 1 1.3 1.3v9.2" fill="currentColor" fill-opacity=".14"/> <path d="M12.9 10.6h3.5l3.7 3.1v2.9" fill="currentColor" fill-opacity=".12"/> <circle cx="6.5" cy="17.2" r="1.7"/> <circle cx="16.6" cy="17.2" r="1.7"/> <path d="M8.2 17.2h6.7"/> </symbol><symbol id="i-truck-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M2.9 16.5V8.3a1.3 1.3 0 0 1 1.3-1.3h6a1.3 1.3 0 0 1 1.3 1.3v8.2" fill="currentColor" fill-opacity=".12"/> <path d="M11.5 10.5h3.3l3.9 3.2v2.8"/> <circle cx="6.3" cy="17.2" r="1.6"/> <circle cx="15.7" cy="17.2" r="1.6"/> <path d="m13.2 5.9 1.7 1.7 3.7-3.8" stroke-width="1.9"/> </symbol><symbol id="i-shop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M4.4 10.2v9a1.7 1.7 0 0 0 1.7 1.7h11.8a1.7 1.7 0 0 0 1.7-1.7v-9" fill="currentColor" fill-opacity=".12"/> <path d="M2.9 9.9h18.2l-1-3.5a2 2 0 0 0-1.9-1.4H5.8a2 2 0 0 0-1.9 1.4Z" fill="currentColor" fill-opacity=".2"/> <path d="M9.3 20.9v-5.4h5.4v5.4"/> </symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10.7" cy="10.7" r="6.3" fill="currentColor" fill-opacity=".14"/> <path d="m15.4 15.4 4.5 4.5"/> </symbol><symbol id="i-family" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <circle cx="9.1" cy="8.2" r="3.1" fill="currentColor" fill-opacity=".16"/> <path d="M3.5 19.7c0-3.1 2.5-5.5 5.6-5.5s5.6 2.4 5.6 5.5"/> <path d="M15.9 5.4a3.1 3.1 0 0 1 0 5.6M17.6 14.7c1.9.6 3.1 2.5 3.1 5"/> </symbol><symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M21.6 16.8v2.6a2 2 0 0 1-2.2 2 19.4 19.4 0 0 1-8.5-3 19.1 19.1 0 0 1-5.9-5.9 19.4 19.4 0 0 1-3-8.6 2 2 0 0 1 2-2.2h2.6a2 2 0 0 1 2 1.7c.1.9.3 1.7.6 2.5a2 2 0 0 1-.5 2.1l-1.1 1.1a15.4 15.4 0 0 0 5.9 5.9l1.1-1.1a2 2 0 0 1 2.1-.5c.8.3 1.6.5 2.5.6a2 2 0 0 1 1.7 2Z" fill="currentColor" fill-opacity=".14"/> </symbol><symbol id="i-siren" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M12 3.5 2.7 19.5a1.4 1.4 0 0 0 1.2 2.1h16.2a1.4 1.4 0 0 0 1.2-2.1Z" fill="currentColor" fill-opacity=".16"/> <path d="M12 9.4v4.4M12 16.9v.1"/> </symbol><symbol id="i-radio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <rect x="2.8" y="8.2" width="18.4" height="11.6" rx="2.6" fill="currentColor" fill-opacity=".14"/> <path d="m6.6 8.2 10.4-3.7"/> <circle cx="8.5" cy="14" r="2.5"/> <path d="M13.7 12.6h4.6M13.7 15.6h3.2"/> </symbol><symbol id="i-faq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M5.4 4.2h13.2a2 2 0 0 1 2 2v7.4a2 2 0 0 1-2 2h-8l-4.6 3.2v-3.2h-.6a2 2 0 0 1-2-2V6.2a2 2 0 0 1 2-2Z" fill="currentColor" fill-opacity=".14"/> <path d="M9.7 9.2a2.3 2.3 0 1 1 3.3 2.1c-.7.3-1 .8-1 1.5v.2"/> <path d="M12 15.7v.1"/> </symbol><symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M3.6 10.4 12 3.2l8.4 7.2v9a1.6 1.6 0 0 1-1.6 1.6H5.2a1.6 1.6 0 0 1-1.6-1.6Z" fill="currentColor" fill-opacity=".14"/> <path d="M9.4 20.4v-6h5.2v6"/> </symbol><symbol id="i-mega" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M3.4 10.4v3.2A1.7 1.7 0 0 0 5.1 15.3h2.1l6.6 3.6V5.1L7.2 8.7H5.1A1.7 1.7 0 0 0 3.4 10.4Z" fill="currentColor" fill-opacity=".14"/> <path d="M7.2 15.3v3.3a1.4 1.4 0 0 0 1.4 1.4h1.2"/> <path d="M17.2 9.2a3.7 3.7 0 0 1 0 5.6"/> </symbol><symbol id="i-contacts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <rect x="5" y="3.2" width="14.4" height="17.6" rx="2.2" fill="currentColor" fill-opacity=".12"/> <path d="M2.9 7.4h3.4M2.9 12h3.4M2.9 16.6h3.4"/> <circle cx="12.2" cy="10.2" r="2.5"/> <path d="M8.6 17c0-2 1.6-3.5 3.6-3.5s3.6 1.5 3.6 3.5"/> </symbol><symbol id="i-flash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M13.4 2.6 5.2 13.5h5.6l-1 7.9 8.2-11h-5.6l1-7.8z" fill="currentColor" fill-opacity=".16"/> </symbol><symbol id="i-shield-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M12 2.9 4.6 5.6v6c0 4.4 3 8.2 7.4 9.5 4.4-1.3 7.4-5.1 7.4-9.5v-6z" fill="currentColor" fill-opacity=".14"/> <path d="M12 8.1c-1.2 0-2.2 1-2.2 2.2 0 1.6 2.2 4.1 2.2 4.1s2.2-2.5 2.2-4.1c0-1.2-1-2.2-2.2-2.2Z" fill="currentColor"/> </symbol><symbol id="i-dispatch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <rect x="3.6" y="4.4" width="16.8" height="15.2" rx="2.6" fill="currentColor" fill-opacity=".14"/> <path d="M7.5 9.2h5.6M7.5 13.2h5.6M7.5 17.2h3.4"/> <circle cx="16.4" cy="9.2" r="1.3" fill="currentColor"/> <circle cx="16.4" cy="13.2" r="1.3" fill="currentColor"/> </symbol><symbol id="i-money" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M3.4 8.4a2.4 2.4 0 0 1 2.4-2.4h12.4a2.4 2.4 0 0 1 2.4 2.4v8.2a2.4 2.4 0 0 1-2.4 2.4H5.8a2.4 2.4 0 0 1-2.4-2.4Z" fill="currentColor" fill-opacity=".14"/> <path d="M3.4 10.4h17.2"/> <path d="M15.6 14.9h2.3"/> </symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M3.6 20.4h16.8"/> <rect x="5.2" y="12.4" width="3.6" height="6" rx="1" fill="currentColor" fill-opacity=".2"/> <rect x="10.2" y="8.4" width="3.6" height="10" rx="1" fill="currentColor" fill-opacity=".2"/> <rect x="15.2" y="4.8" width="3.6" height="13.6" rx="1" fill="currentColor" fill-opacity=".2"/> </symbol><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M14.7 3.4a5.3 5.3 0 0 0-4.9 7.3L3.1 17.4a2.2 2.2 0 0 0 3.1 3.1l6.7-6.7a5.3 5.3 0 0 0 7.3-4.9l-3 3-2.6-2.6Z" fill="currentColor" fill-opacity=".14"/> </symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <rect x="4.4" y="10.2" width="15.2" height="10.4" rx="2.8" fill="currentColor" fill-opacity=".16"/> <path d="M8 10.2V7.4a4 4 0 0 1 8 0v2.8"/> <path d="M12 14.4v2"/> </symbol><symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M11.3 2.9H4.6a1.7 1.7 0 0 0-1.7 1.7v6.7c0 .5.2.9.5 1.2l8.2 8.2a1.7 1.7 0 0 0 2.4 0l6.2-6.2a1.7 1.7 0 0 0 0-2.4L12 3.4a1.7 1.7 0 0 0-1.2-.5Z" fill="currentColor" fill-opacity=".14"/> <circle cx="7.9" cy="7.9" r="1.5"/> </symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <rect x="3.4" y="4.8" width="17.2" height="14.4" rx="2.6" fill="currentColor" fill-opacity=".14"/> <circle cx="8.7" cy="9.6" r="1.6" fill="currentColor"/> <path d="m4.4 17.6 4.6-4.6a2 2 0 0 1 2.8 0l4.4 4.4"/> </symbol><symbol id="i-tire" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="8.3" fill="currentColor" fill-opacity=".12"/> <circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity=".18"/> <path d="M12 3.7v5.3M12 15v5.3M3.7 12h5.3M15 12h5.3"/> </symbol><symbol id="i-fuel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M4.4 20.4V4.6a1.4 1.4 0 0 1 1.4-1.4h6a1.4 1.4 0 0 1 1.4 1.4v15.8" fill="currentColor" fill-opacity=".14"/> <path d="M3.2 20.4h11.4M7 7.4h3.6v4H7z"/> <path d="M13.2 9.6h2.9l2.3 2.3v6.3a1.6 1.6 0 0 1-3.2 0v-2.6h-2"/> </symbol><symbol id="i-locshare" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M12 21.1s5.6-5.6 5.6-9.2a5.6 5.6 0 1 0-11.2 0c0 3.6 5.6 9.2 5.6 9.2Z" fill="currentColor" fill-opacity=".18"/> <circle cx="12" cy="11.8" r="2.1"/> <path d="M5.6 4.4a9.4 9.4 0 0 0 0 12M18.4 4.4a9.4 9.4 0 0 1 0 12"/> </symbol><symbol id="i-radar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="2.4"/><path d="M7.4 7.4a6.5 6.5 0 0 0 0 9.2"/><path d="M16.6 16.6a6.5 6.5 0 0 0 0-9.2"/><path d="M4.4 4.4a11 11 0 0 0 0 15.2"/><path d="M19.6 19.6a11 11 0 0 0 0-15.2"/> </symbol><symbol id="i-shutter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="8.4" fill="currentColor" fill-opacity=".14"/> <circle cx="12" cy="12" r="3.6" fill="none"/> </symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M12 6.5C10.4 5 8 4.4 4.6 4.6v12.6c3.4-.2 5.8.4 7.4 1.8 1.6-1.4 4-2 7.4-1.8V4.6C16 4.4 13.6 5 12 6.5Z" fill="currentColor" fill-opacity=".14"/> <path d="M12 6.5V19"/> </symbol><symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M5.4 3.6h9.2l4.8 4.8v11a1.6 1.6 0 0 1-1.6 1.6H5.4a1.6 1.6 0 0 1-1.6-1.6V5.2a1.6 1.6 0 0 1 1.6-1.6Z" fill="currentColor" fill-opacity=".12"/> <path d="M14.4 3.8v4.6h4.6"/> <path d="M7.2 12.6h7M7.2 16.2h4.6"/> </symbol><symbol id="i-erp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M6.4 8.6h11.2v2.6a5.6 5.6 0 0 1-11.2 0z" fill="currentColor" fill-opacity=".16"/> <path d="M9.4 3.4v5.2M14.6 3.4v5.2M12 16.8v3.8"/> </symbol><symbol id="i-fleet-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M9.2 4.4 3.4 6.6v11.4l5.8-2.2 5.6 2.2 5.8-2.2V4.4l-5.8 2.2z" fill="currentColor" fill-opacity=".1"/> <path d="M9.2 4.4v11.4M14.8 6.6v11.4"/> <circle cx="12" cy="11.7" r="1.8" fill="currentColor"/> </symbol><symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <path d="M20.9 3.6 3.1 10.6l6.3 2.4 2.4 6.3Z" fill="currentColor" fill-opacity=".14"/> <path d="M20.9 3.6 9.4 13"/> </symbol></defs></svg>
 
 <div id="talkRoot" class="tr-root" data-mode="expanded" data-pin="0" data-view="home">
 
@@ -50,29 +52,57 @@
 
     <div class="tr-app-views" id="appViews">
 
-      <!-- 홈 -->
+      <!-- 홈 — v802: 포트폴리오 무대 카드 3장(레키 AI · 실시간 CCTV · 레키 TV·숏폼) + 유리 폴더 5개(그 자리에서 펼침 · 🔒 관리자 4984) -->
       <section class="tr-view is-on" data-view="home" aria-label="처음 화면">
-        <div class="tr-home">
-          <div class="tr-home-hero">
-            <!-- 레키 동생(딸 레키) 살아 움직이는 3D 모션 — 눈 깜빡·방글 웃음·차체 살랑·크레인 갈고리 (v801k) -->
-            <video class="tr-home-hero-img" autoplay loop muted playsinline preload="auto" poster="assets/rekki-fam-daughter-v799.webp?v=802r2" aria-label="레키 동생" disablepictureinpicture>
-              <source src="assets/rekki-fam-daughter-idle.webm?v=802r2" type="video/webm">
-              <source src="assets/rekki-fam-daughter-idle.mp4?v=802r2" type="video/mp4">
-            </video>
-            <div class="tr-home-hero-tx">
-              <span class="tr-kicker">톡방 전용 테스트</span>
-              <h1>말만 하세요.<br>위는 앱, 아래는 레키.</h1>
-              <p>말 한마디면 CCTV·지도·요금·서류까지, 필요한 화면만 바로 열려요</p>
+        <div class="tr-home tr-home802">
+          <section class="tr-pf" id="pfStage" aria-label="포트폴리오 무대">
+            <div class="tr-pf-top">
+              <span class="tr-pf-chip brand">렉카연대 · 24시</span>
+              <span class="tr-pf-chip"><i></i>1 메인 모니터</span>
+              <span class="tr-pf-chip b"><i></i>포트폴리오 LIVE</span>
+              <span class="tr-pf-ttl">손끝에서 켜지는 <b>포트폴리오 무대</b></span>            </div>
+            <div class="tr-pf-deck" id="pfDeck" role="group" aria-label="포트폴리오 카드 3장 — 좌우로 넘기거나 톡 하면 위 화면에서 바로 열려요">
+              <button type="button" class="tr-pf-card" data-pf="cctv" aria-label="실시간 CCTV — 톡 하면 도로 CCTV 열기">
+                <span class="tr-pf-art"><svg class="tr-ic" aria-hidden="true"><use href="#i-cctv"/></svg></span>
+                <span class="tr-pf-lb"><em>전국 관제</em><b>실시간 CCTV</b><span>내 주변 도로 영상</span></span>
+              </button>
+              <button type="button" class="tr-pf-card" data-pf="ai" aria-label="레키 AI — 톡 하면 만능 카메라 열기">
+                <span class="tr-pf-art is-live">
+                  <!-- 레키 동생(딸 레키) 살아 움직이는 3D 모션(v801k) — v802: 네모 테두리 없이 원형으로 -->
+                  <span class="tr-pf-round">
+                    <video class="tr-pf-vid" autoplay loop muted playsinline preload="auto" poster="assets/rekki-fam-daughter-v799.webp?v=802r2" aria-hidden="true" disablepictureinpicture>
+                      <source src="assets/rekki-fam-daughter-idle.webm?v=802r2" type="video/webm">
+                      <source src="assets/rekki-fam-daughter-idle.mp4?v=802r2" type="video/mp4">
+                    </video>
+                  </span>
+                </span>
+                <span class="tr-pf-lb"><em>지금 열림</em><b>레키 AI</b><span>만능 카메라 · 판독</span></span>
+              </button>
+              <button type="button" class="tr-pf-card" data-pf="tv" aria-label="레키 TV·숏폼 — 톡 하면 유튜브 TV 열기">
+                <span class="tr-pf-art"><svg class="tr-ic" aria-hidden="true"><use href="#i-play"/></svg></span>
+                <span class="tr-pf-lb"><em>방송·숏폼</em><b>레키 TV·숏폼</b><span>유튜브 · TV · 노래방</span></span>
+              </button>
             </div>
+            <div class="tr-pf-foot">
+              <span class="tr-pf-dots" id="pfDots" aria-hidden="true"><i></i><i class="on"></i><i></i></span>
+              <span class="tr-pf-hint">카드를 좌우로 넘기거나 톡 하면 위 화면에서 바로 열려요</span>
+            </div>
+          </section>
+
+          <section class="tr-fdsec" aria-label="유리 폴더">
+            <div class="tr-fdhd"><b>내 바탕</b><span>폴더를 톡 하면 그 자리에서 펼쳐져요</span></div>
+            <div class="tr-folders" id="glassFolders" role="group" aria-label="유리 폴더 5개 — 출동·CCTV · 만능·서류 · 방송·정보 · 생활·내차 · 🔒 관리자"></div>
+          </section>
+        </div>
+
+        <!-- v802 — 유리 폴더 팝오버(그 자리에서 쫙 펼침 · “전체 메뉴 보여줘” 음성도 여기로) -->
+        <div class="tr-fpop" id="glassPop" hidden>
+          <div class="tr-fpop-bd" id="glassPopBd" aria-hidden="true"></div>
+          <div class="tr-fpop-card" role="dialog" aria-modal="true" aria-label="유리 폴더 메뉴">
+            <div class="tr-fpop-hd" id="glassPopHd"></div>
+            <div class="tr-fpop-tabs" id="glassPopTabs" role="tablist" aria-label="유리 폴더 전환"></div>
+            <div class="tr-fpop-body" id="glassPopBody"></div>
           </div>
-          <div class="tr-home-tiles">
-            <button type="button" class="tr-tile" data-goto="cctv"><b>도로 CCTV</b><span>내 주변 실시간 영상</span></button>
-            <button type="button" class="tr-tile" data-goto="route"><b>경로 지도</b><span>말로 길 찾기</span></button>
-            <button type="button" class="tr-tile" data-goto="fee"><b>표준 요금표</b><span>국토부 구난요금</span></button>
-            <button type="button" class="tr-tile" data-goto="naver"><b>네이버</b><span>검색·지도 바로 열기</span></button>
-            <button type="button" class="tr-tile wide" data-goto="main"><b>본 앱 열기</b><span>24시 앱을 위 화면 그대로</span></button>
-          </div>
-          <button type="button" class="tr-allmenu-btn" id="allMenuBtn"><b>전체 메뉴 한눈에 보기 (60+)</b><span>4분야</span></button>
         </div>
       </section>
 
@@ -147,7 +177,7 @@
         </div>
         <!-- v801m — 유튜브 화면 위 검색창(#ytForm) 제거: 아래 채팅·마이크로 말해서 검색·재생 -->
         <div class="tr-yt-player-wrap" id="ytPlayerWrap">
-          <div class="tr-yt-empty" id="ytEmpty">“유튜브에서 임영웅 틀어줘”라고 말하거나<br>위에 적고 [틀기]를 눌러 주세요.</div>
+          <div class="tr-yt-empty" id="ytEmpty">“임영웅 틀어줘”처럼 말씀하시면 바로 재생돼요.<br>노래·영상을 말로 시켜 보세요.</div>
           <iframe id="ytFrame" class="tr-yt-frame" title="유튜브 플레이어" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
         </div>
         <div class="tr-yt-fallback" id="ytFallback" hidden>
@@ -168,6 +198,16 @@
       <section class="tr-pane tr-pane-right" id="paneRight" aria-label="연관 화면">
         <div class="tr-pane-in" id="paneRightIn"></div>
       </section>
+
+      <!-- v802 (steering) — 포트폴리오 모서리 겹침(peek): 스택에 2장 이상 쌓이면 좌·우 모서리에 이전/다음 대기 카드가 살짝 기울어 겹쳐 보인다 -->
+      <button type="button" class="tr-peek tr-peek-l" id="peekL" hidden aria-label="이전 대기 카드 열기">
+        <span class="tr-peek-ico" aria-hidden="true"><svg class="tr-ic"><use href="#i-route"/></svg></span>
+        <span class="tr-peek-lb" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="tr-peek tr-peek-r" id="peekR" hidden aria-label="다음 대기 카드 열기">
+        <span class="tr-peek-ico" aria-hidden="true"><svg class="tr-ic"><use href="#i-route"/></svg></span>
+        <span class="tr-peek-lb" aria-hidden="true"></span>
+      </button>
 
       <!-- v801q — 좌·우 끝 20% 0.35초 꾹 누르기 안내(누르는 동안에만 보임) -->
       <div class="tr-edgehold tr-edgehold-l" id="edgeHoldL" aria-hidden="true"><b>‹</b><i></i></div>
@@ -239,7 +279,7 @@
       </div>
       <div class="tr-chat-title">
         <b>레키</b>
-        <span class="tr-status" id="rekkiStatus">준비됐어요 · 말하거나 눌러 보세요</span>
+        <span class="tr-status" id="rekkiStatus">준비됐어요 · 말씀해 보세요</span>
       </div>
       <div class="tr-eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <!-- v801n — 손으로 누르는 [지우기]: 말로 "채팅방 글 지워줘"와 똑같이 채팅방을 깨끗이 비움 -->
@@ -279,49 +319,34 @@
     <!-- v801s — 말풍선 글씨 배율 안내(두 손가락 핀치·말로 조절할 때 잠깐 보임) -->
     <div class="tr-fontbadge" id="fontBadge" hidden aria-live="polite">글씨 100%</div>
 
+    <!-- v802 (steering) — 2단 입력바: 1줄째 입력칸+[보내기] · 2줄째 [📷 만능 카메라] [🎙️ 톡으로 말하기] [● 말로 다 한다] 3등분 -->
     <form class="tr-inputbar" id="inputBar" autocomplete="off">
-      <button type="button" class="tr-ibtn" id="photoBtn" aria-label="사진 찍기 · 첨부">
-        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.6-2.3h6.8L17 8.5h3v10.2H4z"/><circle cx="12" cy="13.3" r="3.1"/></svg>
-      </button>
-      <input id="textInput" class="tr-text" type="text" placeholder="글로 적어도 됩니다" enterkeyhint="send" aria-label="메시지 입력">
-      <button type="button" class="tr-mic" id="micBtn" aria-label="말하기">
-        <svg id="icoMic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
-        <svg id="icoStop" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="display:none"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
-        <svg id="icoSend" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 12 20 4l-6 16-3.2-6.8z"/></svg>
-        <span id="micLabel">말하기</span>
-      </button>
-      <!-- v801m — [말하기] 바로 옆 연속 대화(핸즈프리) 토글: 켜지면 점멸 점 + «대화 중» -->
-      <button type="button" class="tr-contbtn" id="contBtn" aria-pressed="false" aria-label="레키와 대화 — 연속 대화 켜기" title="레키와 대화 — 말이 끝나면 자동으로 다시 들어요">
-        <i class="tr-contdot" aria-hidden="true"></i>
-        <span id="contLabel">레키와 대화</span>
-      </button>
+      <div class="tr-bar-top">
+        <input id="textInput" class="tr-text" type="text" placeholder="글로 적어도 됩니다" enterkeyhint="send" aria-label="메시지 입력">
+        <button type="submit" class="tr-send" id="sendBtn" aria-label="보내기" title="보내기">보내기</button>
+      </div>
+      <div class="tr-bar-btns" role="group" aria-label="말하기·카메라">
+        <button type="button" class="tr-ibtn" id="photoBtn" aria-label="만능 카메라 — 사진 찍기 · 첨부">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.6-2.3h6.8L17 8.5h3v10.2H4z"/><circle cx="12" cy="13.3" r="3.1"/></svg>
+          <span class="tr-ibtn-lb">만능 카메라</span>
+        </button>
+        <button type="button" class="tr-mic" id="micBtn" aria-label="톡으로 말하기">
+          <svg id="icoMic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+          <svg id="icoStop" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" style="display:none"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+          <span id="micLabel">톡으로 말하기</span>
+        </button>
+        <button type="button" class="tr-contbtn" id="contBtn" aria-pressed="false" aria-label="말로 다 한다 — 연속 대화 켜기" title="말로 다 한다 — 말이 끝나면 자동으로 다시 들어요">
+          <i class="tr-contdot" aria-hidden="true"></i>
+          <span id="contLabel">말로 다 한다</span>
+        </button>
+      </div>
       <input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
     </form>
-  </section>
-
-  <!-- v801p — [전체 메뉴 한눈에 보기 (60+)] 4분야 서랍 -->
-  <section class="tr-menu-sheet" id="allMenuSheet" hidden role="dialog" aria-modal="true" aria-label="전체 메뉴 한눈에 보기">
-    <div class="tr-ms-back" id="allMenuBack" aria-hidden="true"></div>
-    <div class="tr-ms-panel">
-      <div class="tr-ms-head">
-        <b>전체 메뉴 한눈에 보기</b>
-        <span class="tr-ms-count" id="allMenuCount">60+</span>
-        <button type="button" class="tr-ms-x" id="allMenuClose" aria-label="전체 메뉴 닫기">✕</button>
-      </div>
-      <div class="tr-ms-cats" id="allMenuCats" role="tablist" aria-label="메뉴 분야">
-        <button type="button" class="tr-ms-cat on" data-cat="0" role="tab" aria-selected="true">① 출동·요금·서류</button>
-        <button type="button" class="tr-ms-cat" data-cat="1" role="tab" aria-selected="false">② 카메라·AI 판독</button>
-        <button type="button" class="tr-ms-cat" data-cat="2" role="tab" aria-selected="false">③ CCTV·길·날씨</button>
-        <button type="button" class="tr-ms-cat" data-cat="3" role="tab" aria-selected="false">④ TV·노래방·입점</button>
-        <button type="button" class="tr-ms-cat tr-ms-cat-admin" data-cat="4" role="tab" aria-selected="false">🔒 관리자</button>
-      </div>
-      <div class="tr-ms-list" id="allMenuList"></div>
-    </div>
   </section>
 
 </div>
 
 <script src="assets/hls.min.js?v=557"></script>
-<script src="assets/talk-mode.js?v=801z"></script>
+<script src="assets/talk-mode.js?v=802"></script>
 </body>
 </html>
