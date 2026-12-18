@@ -71,6 +71,16 @@
   global.rkLoadingStart = loadStart;
   global.rkLoadingEnd = loadEnd;
   global.rkLoading = function () { return LD.n > 0; };
+  /* 안전장치 — 응답이 끝내 안 오는 요청 때문에 스피너가 계속 떠 있지 않게 */
+  try {
+    setInterval(function () {
+      if (LD.n > 0 && Date.now() - LD.at > 20000) {
+        LD.n = 0;
+        var el = $('rk-load793');
+        if (el) { try { el.classList.remove('on'); } catch (e) {} el.hidden = true; }
+      }
+    }, 3000);
+  } catch (eW) {}
 
   /* ── API 호출은 자동으로 로딩 표시 ── (앱 Worker 호출만) */
   try {
@@ -80,7 +90,7 @@
       global.fetch = function (input, init) {
         var url = '';
         try { url = (typeof input === 'string') ? input : (input && input.url) || ''; } catch (e) {}
-        var watch = /rekka-ai-proxy\.mokis6440\.workers\.dev\/(api\/)?(vision|incident|place-search|cctv|yt-search)|\/api\/(vision|incident|cctv)/.test(url);
+        var watch = /\/api\/vision|\/api\/place-search/.test(url);
         if (!watch) return origFetch.apply(this, arguments);
         loadStart();
         var pr;
