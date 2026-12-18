@@ -617,7 +617,7 @@
     }
     if (sig === R.alertSig && R.alertAt && (Date.now() - R.alertAt) < 5000) return R.alertN;
     R.alertSig = sig; R.alertAt = Date.now();
-    var next = {}, n = 0, k, j;
+    var next = {}, n = 0, k, j, hits = [];
     for (k = 0; k < R.cells.length; k++) {
       var c = R.cells[k];
       if (!c || !c.item) continue;
@@ -625,10 +625,19 @@
         var it2 = list[j];
         if (!it2 || !cellHit(c, it2)) continue;
         var lv = incLevel(it2), cur = next[k];
-        if (!cur || lv > cur.s) next[k] = { s: lv, ic: incIsIC(it2), t: String(it2.title || it2.type || '돌발') };
-        if (lv >= 2) n++;
+        var dd = (it2.lat != null && c.item.lat != null)
+          ? kmTo(Number(it2.lat), Number(it2.lng), Number(c.item.lat), Number(c.item.lng)) : 99;
+        if (!cur || lv > cur.s) next[k] = { s: lv, ic: incIsIC(it2), t: String(it2.title || it2.type || '돌발'), d: dd };
+        hits.push(k);
       }
     }
+    /* v796h — 사고 칸이 화면을 다 덮지 않게: 가장 가까운 8칸까지만 경광등 */
+    var keys = Object.keys(next).map(Number);
+    if (keys.length > 8) {
+      keys.sort(function (a, b) { return (next[a].s - next[b].s) || (next[a].d - next[b].d); });
+      for (i = 8; i < keys.length; i++) delete next[keys[i]];
+    }
+    for (var kk in next) { if (next[kk] && next[kk].s >= 2) n++; }
     R.alerts = next; R.alertN = n;
     return n;
   }

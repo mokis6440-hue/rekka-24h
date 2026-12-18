@@ -38,6 +38,11 @@ body #cctv-room-bar .rkc-rb-s { flex: 1 1 auto; min-width: 0; white-space: nowra
   body.rk-wall-lg #cctv-sheet #cctv-room .rkc-rt-road { font-size: 8px; }
   body.rk-wall-lg #cctv-sheet #cctv-room .rkc-rt-live { height: 11px; font-size: 6.5px; padding: 0 3px; }
   body.rk-wall-lg #cctv-sheet #cctv-room { gap: 3px; }
+  /* 벽 뒤로 대문의 3D 레키 그림이 비치지 않게 — 카드 바탕을 불투명하게 */
+  body.rk-wall-lg #cctv-sheet .rg-card.cctv-card {
+    background-color: #ffffff !important;
+    background-image: none !important;
+  }
 }
 
 /* ── ③ 화면 밖 칸 — 그리기 비용을 줄인다(스크롤로 들어오면 자동) ───────────── */
