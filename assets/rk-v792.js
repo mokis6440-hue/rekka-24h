@@ -197,6 +197,12 @@
     if (src) v.src = src;
     if (o && o.cls) v.className = o.cls;
     v.addEventListener('error', function () { v.style.opacity = '.3'; });
+    /* 앱의 다른 기능이 «살아 있는 칸» 을 멈추면 조용히 다시 튼다(손님이 직접 멈춘 것은 그대로) */
+    v.addEventListener('pause', function () {
+      if (v.__rk792user || v !== v.__rk792el) return;
+      if (v.paused && !v.ended && stageVisible()) setTimeout(function () { if (v.paused && !v.__rk792user) playSafe(v); }, 420);
+    });
+    v.__rk792el = v;
     return v;
   }
   function tag(cls, dot, txt) {
