@@ -8,7 +8,7 @@
 <meta name="description" content="렉카연대 24시 톡방 전용 테스트 화면 — 위 앱 화면(자동 말림) + 아래 레키 톡방(손톱↔손바닥 레키 · 톡방 마이크)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon-64.png">
-<link rel="stylesheet" href="assets/talk-mode.css?v=801d">
+<link rel="stylesheet" href="assets/talk-mode.css?v=801e">
 </head>
 <body>
 <div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
@@ -141,8 +141,20 @@
   <section id="chatPane" class="tr-chat" aria-label="레키 톡방">
 
     <div class="tr-chat-head">
-      <button type="button" id="rekkiBadge" class="tr-rekki" aria-label="레키 손바닥 크기로 보기">
-        <img src="assets/rekki-fam-son-v799.webp?v=799b" alt="레키" draggable="false">
+      <button type="button" id="rekkiBadge" class="tr-rekki" aria-label="레키 손바닥 크기로 보기" data-motion="idle">
+        <!-- 3D 입뻥긋 모션 3종 — 대기·듣기 / 생각·로딩 / 말하기 (교차 페이드 전환) -->
+        <video class="tr-rv is-on" data-motion="idle" muted playsinline autoplay loop preload="auto" poster="assets/rekki-fam-son-v799.webp?v=799b" aria-hidden="true" tabindex="-1">
+          <source src="assets/rekki-3d-idle-listen.webm?v=801e" type="video/webm">
+          <source src="assets/rekki-3d-idle-listen.mp4?v=801e" type="video/mp4">
+        </video>
+        <video class="tr-rv" data-motion="thinking" muted playsinline autoplay loop preload="auto" poster="assets/rekki-fam-son-v799.webp?v=799b" aria-hidden="true" tabindex="-1">
+          <source src="assets/rekki-3d-thinking.webm?v=801e" type="video/webm">
+          <source src="assets/rekki-3d-thinking.mp4?v=801e" type="video/mp4">
+        </video>
+        <video class="tr-rv" data-motion="speaking" muted playsinline autoplay loop preload="auto" poster="assets/rekki-fam-son-v799.webp?v=799b" aria-hidden="true" tabindex="-1">
+          <source src="assets/rekki-3d-speaking.webm?v=801e" type="video/webm">
+          <source src="assets/rekki-3d-speaking.mp4?v=801e" type="video/mp4">
+        </video>
       </button>
       <div class="tr-chat-title">
         <b>레키</b>
@@ -190,6 +202,6 @@
 </div>
 
 <script src="assets/hls.min.js?v=557"></script>
-<script src="assets/talk-mode.js?v=801d"></script>
+<script src="assets/talk-mode.js?v=801e"></script>
 </body>
 </html>

@@ -37,6 +37,7 @@
   var foam = $('#foam');
   var eqBars = $$('#eq i');
   var rekkiBadge = $('#rekkiBadge');
+  var rekkiVids = $$('#rekkiBadge video.tr-rv');
   var rekkiStatus = $('#rekkiStatus');
   var textInput = $('#textInput');
   var micBtn = $('#micBtn');
@@ -138,11 +139,40 @@
     state.pin = true; root.setAttribute('data-pin', '1'); updateGrabLabel();
   });
 
-  /* ══ 2. 손톱 ↔ 손바닥 레키 ═════════════════════════════════════ */
+  /* ══ 2. 손톱 ↔ 손바닥 레키 + 3D 입뻥긋 모션(대기·듣기 / 생각·로딩 / 말하기) ══ */
+  var rekkiMotion = '';
+  function setRekkiMotion(name) {
+    if (!rekkiVids.length || rekkiMotion === name) return;
+    rekkiMotion = name;
+    var target = null;
+    rekkiVids.forEach(function (v) {
+      var on = v.getAttribute('data-motion') === name;
+      v.classList.toggle('is-on', on);
+      if (on) target = v;
+    });
+    rekkiBadge.setAttribute('data-motion', name);
+    if (target) {
+      try {
+        target.muted = true;
+        if (target.readyState === 0) { try { target.load(); } catch (e0) {} }
+        var pr = target.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      } catch (e) {}
+    }
+    /* 이전 영상은 교차 페이드(.18s)가 끝난 뒤 멈춰 디코딩 부담을 줄인다 */
+    clearTimeout(setRekkiMotion._t);
+    setRekkiMotion._t = setTimeout(function () {
+      rekkiVids.forEach(function (v) {
+        if (v.getAttribute('data-motion') !== rekkiMotion) { try { v.pause(); } catch (e) {} }
+      });
+    }, 260);
+  }
   function updateRekki() {
     var palm = state.speaking || Date.now() < state.touchUntil;
     rekkiBadge.classList.toggle('is-palm', !!palm);
     rekkiBadge.setAttribute('aria-pressed', palm ? 'true' : 'false');
+    /* 입뻥긋 모션 — 레키가 말할 때 speaking · 생각/로딩 중 thinking · 그 외(대기·듣기) idle */
+    setRekkiMotion(state.speaking ? 'speaking' : state.thinking ? 'thinking' : 'idle');
   }
   rekkiBadge.addEventListener('click', function () {
     state.touchUntil = Date.now() + 3000;
@@ -1319,6 +1349,7 @@
     viewEls.home.classList.add('is-on');
     syncMicBtn();
     greeting();
+    updateRekki();
     updateGrabLabel();
     /* 콜드 스타트 없이 두 번째 전환은 즉시 — 요금표는 지금 만들어 둔다 */
     setTimeout(buildFee, 300);
