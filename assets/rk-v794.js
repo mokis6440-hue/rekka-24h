@@ -640,7 +640,7 @@
     RT.data = res;
     try { global.rkCart794.addRoute(global.rkCart794.cur(), { text: summary, km: km, at: Date.now() }); } catch (e3) {}
     if (RT.tm) clearTimeout(RT.tm);
-    RT.tm = setTimeout(routeHide, 22000);
+    RT.tm = setTimeout(routeHide, 60000);
   }
   function wrapDist() {
     try {
@@ -902,13 +902,12 @@
 
   /* ══ ⑧-b 거리 계산 결과 감시 — 전역 함수를 덮어쓰지 못하는(=읽기 전용) 환경에서도
         #c-km · #c-route 값이 바뀌면 상단 1번 모니터에 경로 지도를 연다 ═══════════ */
-  var WD = { sig: '', booted: 0 };
+  var WD = { sig: '' };
   function watchDist() {
     var km = $('c-km'), rt = $('c-route');
-    if (!km || !rt) { WD.booted = 0; return; }
+    if (!km || !rt) return;
     var k = String(km.value || '').trim(), r = String(rt.value || '').trim();
     var sig = k + '|' + r;
-    if (!WD.booted) { WD.booted = 1; WD.sig = sig; return; }
     if (!k || !r) { WD.sig = sig; return; }
     if (sig === WD.sig) return;
     WD.sig = sig;

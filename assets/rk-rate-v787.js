@@ -1229,7 +1229,8 @@
     h += '<div class="rk78-co">';
     for (i = 0; i < d.companies.length; i++) {
       var c = d.companies[i];
-      h += '<button type="button" class="' + (c.id === d.active ? 'on' : '') + '" onclick="rkRatePick(\'' + esc(c.id) + '\')">' + esc(c.name) + '</button>';
+      var _dn = String(c.name || '').replace(/^라이드\(쿠팡\)$/, '라이드');
+      h += '<button type="button" class="' + (c.id === d.active ? 'on' : '') + '" onclick="rkRatePick(\'' + esc(c.id) + '\')">' + esc(_dn) + '</button>';
     }
     h += '<button type="button" onclick="rkRateAddCo()">＋ 업체</button>';
     h += '</div>';
