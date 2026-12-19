@@ -1296,3 +1296,56 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
   .tr-bar-btns .tr-ibtn,.tr-bar-btns .tr-mic,.tr-bar-btns .tr-contbtn{font-size:9.4px;letter-spacing:-.6px}
   .tr-bar-btns .tr-ibtn-lb{font-size:9.4px}
 }
+
+/* ══ v802s4 (steering) — 하단 3버튼 «살아 움직이는 포인트(김나는 모드)» · GPU transform/opacity 애니메이션만 ══
+   위계: ① [🎙 톡으로 말하기] 파란 숨쉬기 광채 > ② [말로 다 한다] 청록 미니 파형 3줄 > ③ [📷 만능 카메라] 은은한 4초 렌즈 반짝임 */
+/* ── ③ [📷 만능 카메라] — 4초 주기 렌즈 포커스 반짝임 (아주 은은하게) ── */
+.tr-bar-btns .tr-ibtn{position:relative}
+.tr-bar-btns .tr-ibtn::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+  background:radial-gradient(46% 86% at 24% 50%,rgba(56,189,248,.30),rgba(56,189,248,0) 72%);
+  animation:trCamSheen 4s ease-in-out infinite;will-change:opacity}
+@keyframes trCamSheen{0%,76%,100%{opacity:0} 86%{opacity:1} 93%{opacity:.2}}
+.tr-bar-btns .tr-ibtn #icoCam .tr-cam-lens{transform-box:fill-box;transform-origin:center;animation:trCamLens 4s ease-in-out infinite}
+@keyframes trCamLens{0%,76%,100%{transform:scale(1);opacity:1} 86%{transform:scale(1.16);opacity:1} 92%{transform:scale(1);opacity:.82}}
+.tr-bar-btns .tr-ibtn #icoCam .tr-cam-glint{transform-box:fill-box;transform-origin:center;animation:trCamGlint 4s ease-in-out infinite}
+@keyframes trCamGlint{0%,80%,100%{opacity:0;transform:scale(.3)} 86%{opacity:.95;transform:scale(1.3)} 92%{opacity:.15;transform:scale(.7)}}
+
+/* ── ① [🎙 톡으로 말하기] — 대기: 은은한 외곽 숨쉬기 광채 + 마이크 아이콘 미세 호흡 ── */
+.tr-bar-btns .tr-mic{position:relative;overflow:visible}
+.tr-bar-btns .tr-mic::before{content:"";position:absolute;inset:-2px;border-radius:16px;border:2px solid rgba(125,211,252,.9);pointer-events:none;
+  animation:trMicBreath 2.8s ease-in-out infinite;will-change:transform,opacity}
+@keyframes trMicBreath{0%{transform:scale(1);opacity:.62} 70%{transform:scale(1.13);opacity:0} 100%{transform:scale(1.13);opacity:0}}
+.tr-bar-btns .tr-mic::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.55),rgba(255,255,255,0) 62%);
+  animation:trMicGlow 2.8s ease-in-out infinite;will-change:opacity}
+@keyframes trMicGlow{0%,100%{opacity:.22} 50%{opacity:.72}}
+.tr-bar-btns .tr-mic > *{position:relative;z-index:1}
+.tr-bar-btns .tr-mic #icoMic{transform-origin:50% 50%;animation:trMicIcon 2.8s ease-in-out infinite;will-change:transform,opacity}
+@keyframes trMicIcon{0%,100%{transform:scale(1);opacity:.92} 50%{transform:scale(1.1);opacity:1}}
+/* 듣는 중(.rec) — 선명한 빨강 파장 리플 */
+.tr-bar-btns .tr-mic.rec{background:linear-gradient(135deg,#f43f5e,#e11d48);box-shadow:0 6px 16px rgba(225,29,72,.36)}
+.tr-bar-btns .tr-mic.rec::before{border-color:rgba(255,255,255,.95);animation:trMicRipple .95s ease-out infinite}
+@keyframes trMicRipple{0%{transform:scale(1);opacity:.9} 100%{transform:scale(1.24);opacity:0}}
+.tr-bar-btns .tr-mic.rec::after{animation:trMicGlow .95s ease-in-out infinite}
+.tr-bar-btns .tr-mic.rec #icoMic{animation:trMicIcon .95s ease-in-out infinite}
+
+/* ── ② [● 말로 다 한다] — 회색 점 대신 청록 미니 파형 3줄(이퀄라이저) ── */
+.tr-bar-btns .tr-contbtn{position:relative;overflow:visible}
+.tr-contwave{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:1.5px;width:13px;height:15px;overflow:visible;line-height:0}
+.tr-contwave i{display:block;width:2.5px;height:100%;border-radius:999px;background:linear-gradient(180deg,#2dd4bf,#0d9488);transform-origin:50% 50%;will-change:transform}
+.tr-contwave i:nth-child(1){animation:trWaveIdle1 2.4s ease-in-out infinite}
+.tr-contwave i:nth-child(2){animation:trWaveIdle2 2.4s ease-in-out infinite;animation-delay:-.3s}
+.tr-contwave i:nth-child(3){animation:trWaveIdle3 2.4s ease-in-out infinite;animation-delay:-.6s}
+@keyframes trWaveIdle1{0%,100%{transform:scaleY(.34)}50%{transform:scaleY(.7)}}
+@keyframes trWaveIdle2{0%,100%{transform:scaleY(.42)}50%{transform:scaleY(1)}}
+@keyframes trWaveIdle3{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(.78)}}
+.tr-contbtn::after{content:"";position:absolute;inset:-1.5px;border-radius:inherit;border:1.5px solid rgba(20,184,166,.7);pointer-events:none;opacity:0;transition:opacity .2s}
+.tr-contbtn.on .tr-contwave i{background:linear-gradient(180deg,#ffffff,#ccfbf1)}
+.tr-contbtn.on .tr-contwave i:nth-child(1){animation:trWaveOn1 .62s ease-in-out infinite}
+.tr-contbtn.on .tr-contwave i:nth-child(2){animation:trWaveOn2 .62s ease-in-out infinite;animation-delay:-.2s}
+.tr-contbtn.on .tr-contwave i:nth-child(3){animation:trWaveOn3 .62s ease-in-out infinite;animation-delay:-.4s}
+@keyframes trWaveOn1{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@keyframes trWaveOn2{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+@keyframes trWaveOn3{0%,100%{transform:scaleY(.26)}50%{transform:scaleY(.92)}}
+.tr-contbtn.on::after{animation:trContRing 1.05s ease-in-out infinite}
+@keyframes trContRing{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.28;transform:scale(1.035)}}

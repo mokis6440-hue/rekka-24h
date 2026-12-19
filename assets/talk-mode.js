@@ -9,7 +9,7 @@
   'use strict';
 
   var W = 'https://rekka-ai-proxy.mokis6440.workers.dev';
-  var REKKI_IMG = 'assets/rekki-fam-son-v799.webp?v=799b';
+  var REKKI_IMG = 'assets/rekki-avatar-blue-v802s4.webp?v=802s4';   /* v802s4 — 말풍선 옆 미니 아바타도 상단 3D 파란 레키와 같은 3D 컷(미니 REKKI 코 엠블럼·노란 1599-4984) */
   var IDLE_MS = 4500;                    /* 대화 끝나고 위 화면이 다시 내려오는 무입력 시간 */
   var DEFAULT_LOC = { lat: 37.3345, lng: 126.8636, name: '경기 안산시 상록구 부곡동' };
   var YT_DEFAULT_Q = '긴급출동 렉카';     /* "유튜브 열어줘"처럼 검색어가 없을 때 기본 추천 검색어 */
