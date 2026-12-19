@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T07:35:00+09:00",
+ "updated": "2026-12-20T08:37:00+09:00",
  "note": "레키가 하루 한 번 변신한 모습의 기록. 앱(오늘의 레키 카드·지난 변신)과 레키 대화의 시스템 지침(bizText·system note·memorySummary)이 이 기록을 함께 읽어, 레키가 자기 변화를 기억하고 대화에 씁니다.",
  "count": 3,
  "items": [
@@ -323,10 +323,65 @@
     "notes": "4대 모두 전면 크롬 테두리 검정 그릴 안 REKKI 엠블럼 · 치아가 보이는 입모양 · 문짝 원형 로고 · 노란 번호판 1599-4984. 딸은 12-19 확정대로 유광 빨간 소형 + 분홍 리본(참조 라인업을 공식 v799 4인으로 새로 합성)."
    },
    "screenCheck": {
-    "at": null,
-    "by": null,
-    "verdict": "pending",
-    "notes": "2026-12-20은 work/wt-v804에서 v810 배포 작업이 동시 진행 중이라 앱(rekka-24h) 파일·git을 건드리지 않고 work/rekka-assets-bank/2026-12-20/app-reflect/ 에만 준비했다. 반영(push) 후 실서버 캡처로 screenCheck를 기록해야 한다."
+    "at": "2026-12-20T08:37:00+09:00",
+    "by": "실서버(https://rekka24h.kr/rekka-24h/index.html?nogate=1&dev=4984&v=811) 412×900 캡처 — Playwright DOM 계측 + verify_v811.py (LIVE=1) 통과",
+    "verdict": "pass",
+    "shots": [
+     "shots/v811/05_오늘의레키_루돌프_20261220_412x900.png"
+    ],
+    "measured": {
+     "data": {
+      "date": "2026-12-20",
+      "title": "루돌프 뿔 & 마시멜로 코코아 레키",
+      "badge": "12/20 일 · 크리스마스 D-5",
+      "version": "v811"
+     },
+     "entryBadges": {
+      "pill": "display:none — 사장님 지시(12-18 «오늘의 레키» 하단 제거) 유지",
+      "chip": "display:none — 같음",
+      "home": null
+     },
+     "sheet": {
+      "open": true,
+      "badge": "12/20 일 · 크리스마스 D-5",
+      "caption": "“크리스마스 D-5, 따뜻한 일요일 아침 레키!”",
+      "history_items": 3,
+      "histcnt": "3번째 변신",
+      "histImgs": [
+       "assets/rekki-daily.png",
+       "assets/rekki-daily-2026-12-19.png",
+       "assets/rekki-daily-2026-12-18.png"
+      ]
+     },
+     "video": {
+      "playing": true,
+      "videoWidth": 720,
+      "videoHeight": 406,
+      "t": 2.87,
+      "loop": true,
+      "src": "assets/rekki-daily-motion.mp4?v=811",
+      "poster": "assets/rekki-daily.png?v=811"
+     },
+     "layout": {
+      "innerW": 412,
+      "scrollW": 412,
+      "sheet": {
+       "x": 10,
+       "y": 56,
+       "w": 392,
+       "h": 758
+      }
+     },
+     "familyEpisode": {
+      "title": "일요일 아침, 가족이 함께 크리스마스 트리 꾸미다 빨간 딸이 장난쳐서 모두 웃음!",
+      "image": "assets/rekki-bank/episode-2026-12-20-family-christmas-tree.png",
+      "motion": "assets/rekki-bank/episode-2026-12-20-family-christmas-tree.mp4",
+      "reflected": true,
+      "note": "rekki-bank 12-20 index.json·파일 반영(sw CORE · ?v=811), verify_v811.py v811-6c/6d 통과"
+     },
+     "pageErrors": 0
+    },
+    "visionNote": "실서버 캡처(412×900) 확인: 시트 상단 «12/20 일 · 크리스마스 D-5» 배지와 루돌프 뿔 머리띠(빨간 코)·전구 가랜드·마시멜로 핫코코아 머그컵 레키가 잘림·겹침 없이 표시되고, 한마디·체크 칩·지난 변신 3개(12-20·12-19·12-18)와 «3번째 변신» 표기 정상. 브랜드 문구 «렉키» 혼용 없음(«레키»만)."
    },
    "notes": "오늘 변신은 12-18 보관본(assets/rekki-daily-2026-12-18.png)·12-19 보관본(assets/rekki-daily-2026-12-19.png/.mp4)과 함께 «지난 변신» 3일차로 보인다. «오늘의 레키» 알약·머리줄 칩·첫 화면 배지는 12-18 사장님 지시대로 display:none 유지."
   }

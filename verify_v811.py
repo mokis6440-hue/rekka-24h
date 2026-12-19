@@ -639,7 +639,11 @@ def main():
         if LIVE:
             def sha(u):
                 req = urllib.request.Request(u + '?cb=%d' % int(time.time()), headers={'User-Agent': 'Mozilla/5.0'})
-                return hashlib.sha256(urllib.request.urlopen(req, timeout=40).read()).hexdigest()
+                data = urllib.request.urlopen(req, timeout=40).read()
+                if u.endswith('.html'):
+                    # CF(Cloudflare)가 실서버 HTML 끝에 자동 주입하는 insights beacon 은 비교에서 제외
+                    data = re.sub(rb'<script[^>]*static\.cloudflareinsights\.com[^>]*>\s*</script>\s*', b'', data)
+                return hashlib.sha256(data).hexdigest()
             def sha_local(p):
                 return hashlib.sha256(open(os.path.join(ROOT, p), 'rb').read()).hexdigest()
             files = [('talk.html', 'talk.html'), ('assets/talk-mode.js', 'assets/talk-mode.js'), ('assets/talk-mode.css', 'assets/talk-mode.css'),
