@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide class="rk-firstpaint" style="background:#050b1f">
 <head>
+<!-- v804 — talk.html 위 모니터(iframe)에서 본 앱을 열 때 안정 모드: 중첩 backdrop-filter/blur · 과한 will-change · 3D 를 끄고
+     불투명·단순 2D 로 그린다(안드로이드 크롬 GPU 타일 깨짐·찌직거림 방지). embed=1 일 때만 적용. -->
+<script>(function(){try{if(!/[?&]embed=1(&|$)/.test(location.search))return;var d=document.documentElement;d.classList.add('rk-embed');var st=document.createElement('style');st.id='rk-embed-css';st.textContent='.rk-embed *,.rk-embed *::before,.rk-embed *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto!important}@supports (transform-style:preserve-3d){.rk-embed *{transform-style:flat!important}}';document.head.appendChild(st);}catch(e){}})();</script>
 <!-- v785 (사장님 실기기 캡처 2026-12-17 20:44 · 지시 20:45·20:52 #114577·#114594)
      ① 「레키 너무크고」 — 1:1 음성방(#rk-vs) 위쪽 무대를 화면 높이 29%(약 25% 축소)로 슬림하게,
         남는 자리는 오른쪽 대화창이 이어받아 말풍선·대화가 넉넉해진다 (rk-vsfix-v785.css)

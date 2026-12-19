@@ -386,6 +386,8 @@
     updatePipBadge('live');
     startCamera();
     syncFlashBtn();
+    /* v804 — 📸 카메라 오버레이도 뒤로가기 1단계(다른 것과 겹쳐 열렸어도 열린 순서대로 복귀) */
+    try { if (t && t.syncHistory) t.syncHistory(); } catch (eHc) {}
     return true;
   }
   function close() {
@@ -416,6 +418,7 @@
     if (r) r.classList.remove('ct-cam-full', 'ct-cam-pip');
     var t = talk();
     if (t) { try { t.noteActivity && t.noteActivity(); t.updateAuto && t.updateAuto(); } catch (e) {} }
+    try { if (t && t.syncHistory) t.syncHistory(); } catch (eHc2) {}   /* v804 — 카메라 닫힘 = 뒤로가기 단계 정리 */
   }
 
   /* ── 촬영: 현재 카메라 화면을 그림으로 → 타임마크 각인 ─────────────────── */

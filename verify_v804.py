@@ -237,6 +237,11 @@ def main():
 
         # ══ 1. 유리 폴더 5개 → 아래 빨간 테두리 띠 자동 흐름 ══════════════════════════
         check('아래 빨간 테두리 띠(#menuMarquee) 존재 · 옅은 빨강 테두리', bool(s['marquee']) and '239, 68, 68' in (s['mqBorder'] or ''), s['mqBorder'])
+        check('고객용 상단 바에 «본 앱 열기» 없음(🏠·★내모음·CCTV·경로·요금표·네이버·유튜브·멀티만)', pg.evaluate("() => !document.querySelector('.tr-chips [data-view=\"main\"]')") is True)
+        adm_has_main = pg.evaluate("() => window.__talk.ADMIN_MENU.some(g => g.items.some(it => it[2] === 'view:main'))")
+        check('🔒 관리자(4984) 메뉴 안에 «본 앱 열기(구버전)» 있음', adm_has_main is True)
+        mq_adm = pg.evaluate("""() => { const c = document.querySelector('#menuMarquee .tr-mqf.is-admin'); if (!c) return null; return { lk: c.querySelectorAll('.tr-fico-lk').length, txt: c.textContent.trim(), hasLockGlyph: c.textContent.indexOf('🔒') >= 0 }; }""")
+        check('빨간 띠 🔒 관리자 칩: 원형 자물쇠 배지 제거(글자 🔒 하나만)', mq_adm and mq_adm['lk'] == 0 and mq_adm['hasLockGlyph'], mq_adm)
         check('띠 안에 유리 폴더 5개 × 3벌(무한 흐름) + 💬피드백 3개', s['mqSets'] == 3 and s['mqFolders'] == 15 and s['mqFb'] == 3, (s['mqSets'], s['mqFolders'], s['mqFb']))
         check('띠가 상단 프레임 안(홈 아래·채팅 위)', s['marquee']['y'] >= s['views']['b'] - 2 and s['marquee']['b'] <= s['app']['b'] + 1 and s['marquee']['b'] <= s['chat']['y'] + 1, (s['views'], s['marquee'], s['chat']))
         t0 = pg.evaluate("() => document.querySelector('#marqueeTrack').scrollLeft"); pg.wait_for_timeout(900)
@@ -436,6 +441,39 @@ def main():
         c6 = pg.evaluate("() => ({view: window.__talk.state.view, panes: document.querySelectorAll('#cctvGrid .tr-cctv-cell, #cctvGrid > *').length})")
         check('«CCTV 6분할» → 도로 CCTV 전용 6분할 뷰', c6['view'] == 'cctv', c6)
         pg.evaluate("() => window.__talk.openView('home')"); pg.wait_for_timeout(400)
+
+        # ══ 3-b. 첫 인사 말풍선 고아 글자 방지(keep-all) · 본 앱 volbar 겹침 =============
+        gb = pg.evaluate("""() => { const b = document.querySelector('#bubbles .tr-msg.ai .tr-bub'); const cs = getComputedStyle(b); return { wb: cs.wordBreak, text: b.textContent.trim(), h: Math.round(b.getBoundingClientRect().height), lh: parseFloat(cs.lineHeight) }; }""")
+        check('첫 인사 말풍선: word-break keep-all 로 «요?» 혼자 안 떨어짐(2줄)', gb['wb'] == 'keep-all' and gb['text'] == '안녕하세요, 레키예요! 무엇을 도와드릴까요?', gb)
+        vb = pg.evaluate("""() => { const t = window.__talk; const saved = t.state.view; document.querySelector('#talkRoot').setAttribute('data-view', 'main'); const rb = document.querySelector('.tr-volbar').getBoundingClientRect(); const ab = document.querySelector('#appPane').getBoundingClientRect(); document.querySelector('#talkRoot').setAttribute('data-view', saved); return { top: Math.round(rb.top - ab.top), h: Math.round(rb.height), appH: Math.round(ab.height) }; }""")
+        check('본 앱 보기에서 우측 볼륨 바가 상단 1599-4984 버튼을 피해 내려감(top ≥ 100px)', vb['top'] >= 100 and vb['h'] <= 140, vb)
+
+        # ══ 4-b. (steering) 볼륨 단계: 대(100) → 중(45) → 소(12) → 0 · 0 → 12 → 45 → 100 ══
+        vc = pg.evaluate("() => ['소리 줄여 줘','소리 키워 줘','아주 작게 들려줘','소리로만 살짝','소리 꺼 줘','음소거','볼륨 크게','음악 꺼 줘'].map(t => [t, (window.__talk.matchVolumeCmd(t) || {}).action || null])")
+        check('볼륨 명령 인식(줄여·키워·아주 작게·소리로만 살짝·소리 꺼 줘·음소거·볼륨 크게) · «음악 꺼 줘»는 볼륨 아님(음악 정지)',
+              [a for _, a in vc] == ['down', 'up', 'tiny', 'tiny', 'mute', 'mute', 'up', None], vc)
+        seqv = pg.evaluate("""() => { const t = window.__talk; t.setVol(1); t.setMuted(false); const out = [];
+            for (let i = 0; i < 4; i++) { out.push(t.applyVolumeCmd({ action: 'down' }).pct); }
+            const up = []; for (let i = 0; i < 4; i++) { up.push(t.applyVolumeCmd({ action: 'up' }).pct); }
+            const tiny = t.applyVolumeCmd({ action: 'tiny' }).pct; const mute = t.applyVolumeCmd({ action: 'mute' }).pct;
+            t.setVol(1); return { down: out, up: up, tiny: tiny, mute: mute }; }""")
+        check('«소리 줄여 줘» 100 → 45 → 12 → 0%', seqv['down'][0] == 45 and seqv['down'][1] == 12 and seqv['down'][2] == 0 and seqv['down'][3] == 0, seqv['down'])
+        check('«소리 키워 줘» 0 → 12 → 45 → 100%', seqv['up'][0] == 12 and seqv['up'][1] == 45 and seqv['up'][2] == 100 and seqv['up'][3] == 100, seqv['up'])
+        check('«아주 작게·소리로만 살짝» → 12% · «소리 꺼 줘·음소거» → 0%', seqv['tiny'] == 12 and seqv['mute'] == 0, (seqv['tiny'], seqv['mute']))
+        pg.evaluate("() => window.__talk.setVol(1)"); pg.wait_for_timeout(150)
+        pg.evaluate("() => window.__talk.handleUserText('소리 줄여 줘')"); pg.wait_for_timeout(500)
+        vs1 = pg.evaluate("""() => { const t = window.__talk; const fill = document.querySelector('#volFill'); const tr = document.querySelector('#volTrack'); const a = Array.from(document.querySelectorAll('#bubbles .tr-msg.ai .tr-bub')).pop(); return { vol: t.state.vol, muted: t.state.muted, fillH: fill ? fill.style.height : null, aria: tr ? tr.getAttribute('aria-valuenow') : null, lastAi: a ? a.textContent : '' }; }""")
+        check('명령 실행 → 45% · 우측 슬림 볼륨 바(채움 45% · aria 45) 1:1 동기화', abs(vs1['vol'] - 0.45) < 0.001 and vs1['fillH'] == '45%' and vs1['aria'] == '45' and '45%' in vs1['lastAi'], vs1)
+        pg.evaluate("() => window.__talk.handleUserText('소리 줄여 줘')"); pg.wait_for_timeout(500)
+        vs2 = pg.evaluate("() => ({ vol: window.__talk.state.vol, aria: document.querySelector('#volTrack').getAttribute('aria-valuenow'), fillH: document.querySelector('#volFill').style.height, src: document.querySelector('#volFill').style.height })")
+        check('한 번 더 → 12%(아주 미세) · 바 동기화', abs(vs2['vol'] - 0.12) < 0.001 and vs2['aria'] == '12' and vs2['fillH'] == '12%', vs2)
+        pg.evaluate("() => window.__talk.handleUserText('소리 꺼 줘')"); pg.wait_for_timeout(500)
+        vs3 = pg.evaluate("() => ({ vol: window.__talk.state.vol, muted: window.__talk.state.muted, aria: document.querySelector('#volTrack').getAttribute('aria-valuenow'), muteIcon: document.querySelector('#volMute').textContent })")
+        check('«소리 꺼 줘» → 0%(음소거) · 바 0 · 🔇', vs3['aria'] == '0' and vs3['muted'] is True and vs3['muteIcon'] == '🔇', vs3)
+        pg.evaluate("() => window.__talk.handleUserText('소리 키워 줘')"); pg.wait_for_timeout(500)
+        vs4 = pg.evaluate("() => ({ vol: window.__talk.state.vol, muted: window.__talk.state.muted, aria: document.querySelector('#volTrack').getAttribute('aria-valuenow') })")
+        check('«소리 키워 줘» → 12%(음소거 해제 · 바 12)', abs(vs4['vol'] - 0.12) < 0.001 and vs4['muted'] is False and vs4['aria'] == '12', vs4)
+        pg.evaluate("() => window.__talk.setVol(1)"); pg.wait_for_timeout(200)
 
         # ══ 5. (steering) 음악·영상 재생 중 TTS 절대 금지 · 🤫 상태 문구 ═══════════════
         pg.evaluate("() => window.__talk.handleUserText('유튜브 틀어줘')"); pg.wait_for_timeout(1500)
@@ -641,8 +679,67 @@ def main():
         sc2 = pg.evaluate("() => window.__talk.state.chatScale")
         check('글씨 크기 명령 회귀(크게 1.15 → 기본 1.0)', abs(sc1 - 1.15) < 0.001 and abs(sc2 - 1.0) < 0.001, (sc1, sc2))
 
+        # ══ 13. 안드로이드 < 뒤로가기 = 열린 순서 정반대(LIFO) 한 단계씩 복귀 · 홈 밑에서 앱 이탈 방지 ══
+        #    (앞선 테스트로 쌓인 history 엔트리와 섞이지 않도록 이 검사만 새 페이지에서 한다)
+        pgB = ctx.new_page()
+        pgB.on('pageerror', lambda e: errs.append('back:' + str(e)[:200]))
+        pgB.goto(url, wait_until='domcontentloaded'); pgB.wait_for_timeout(2600 if LIVE else 2200)
+        pg = pgB
+        b0 = pg.evaluate("() => ({d: window.__talkNavDepth, path: window.__talkNavPath})")
+        pg.evaluate("() => window.__talk.openView('route')"); pg.wait_for_timeout(450)
+        pg.evaluate("() => window.__talk.openGlassPanel(0, true)"); pg.wait_for_timeout(350)
+        pg.evaluate("() => window.__talk.openTalkCam()"); pg.wait_for_timeout(800)
+        pg.evaluate("() => window.__talk.openFeedback()"); pg.wait_for_timeout(350)
+        BS = """() => ({view: window.__talk.state.view, glass: window.__talk.glassState.open, fb: (function(){const f=document.querySelector('#talkFb'); return f? !f.hidden : false;})(), cam: !!(window.__talkCam && window.__talkCam.isOpen && window.__talkCam.isOpen()), depth: window.__talkNavDepth, path: window.__talkNavPath, pane: window.__talk.state.pane, focus: window.__talk.cctvState.focus})"""
+        seq0 = pg.evaluate(BS)
+        check('겹쳐 열기: 경로지도 → 유리폴더 → 카메라 → 피드백 (깊이 4 · 경로 순서대로)', seq0['view'] == 'route' and seq0['glass'] and seq0['cam'] and seq0['fb'] and seq0['depth'] == 4 and seq0['path'] == ['v:route', 'g', 'cam', 'fb'], seq0)
+        def backstep(want_less=True):
+            before = pg.evaluate("() => window.__talkNavDepth")
+            pg.evaluate("() => history.back()")
+            for _ in range(20):
+                pg.wait_for_timeout(150)
+                now = pg.evaluate("() => window.__talkNavDepth")
+                if (now < before) or (not want_less):
+                    break
+            if not want_less:
+                pg.wait_for_timeout(400)
+            else:
+                pg.wait_for_timeout(200)
+            return pg.evaluate(BS)
+        b1 = backstep()
+        check('뒤로가기 1: 마지막에 연 피드백 창부터 닫힘(카메라·폴더 유지)', b1['fb'] is False and b1['cam'] is True and b1['glass'] is True and b1['depth'] == 3, b1)
+        b2 = backstep()
+        check('뒤로가기 2: 카메라 오버레이 닫힘(폴더 유지)', b2['cam'] is False and b2['glass'] is True and b2['depth'] == 2, b2)
+        b3 = backstep()
+        check('뒤로가기 3: 유리 폴더 닫힘(경로 지도 유지)', b3['glass'] is False and b3['view'] == 'route' and b3['depth'] == 1, b3)
+        b4 = backstep()
+        check('뒤로가기 4: 경로 지도 → 홈', b4['view'] == 'home' and b4['depth'] == 0, b4)
+        for i in range(3):
+            hb = backstep(want_less=False)
+        check('홈 맨 밑에서 뒤로가기 3번 → 앱 밖 이탈 없이 홈 유지(가드)', hb['view'] == 'home' and hb['depth'] == 0 and hb['path'] == [], hb)
+        # 멀티 모니터 · CCTV 1칸 확대 · 옆 칸도 뒤로가기 한 단계씩
+        pg.evaluate("() => window.__talk.handleUserText('4분할 해 줘')"); pg.wait_for_timeout(900)
+        mb1 = pg.evaluate(BS)
+        backstep()
+        mb2 = pg.evaluate(BS)
+        check('멀티 4분할 → 뒤로가기 → 홈(멀티 닫힘)', mb1['view'] == 'multi' and mb2['view'] == 'home', (mb1['view'], mb2['view']))
+        pg.evaluate("() => window.__talk.openView('cctv')"); pg.wait_for_timeout(500)
+        pg.evaluate("() => window.__talk.toggleCctvFocus(0)"); pg.wait_for_timeout(500)
+        cb1 = pg.evaluate(BS)
+        backstep(); cb2 = pg.evaluate(BS)
+        backstep(); cb3 = pg.evaluate(BS)
+        check('CCTV 1칸 확대 → 뒤로가기 1: 6분할 복귀 → 2: 홈', cb1['view'] == 'cctv' and cb1['focus'] >= 0 and cb2['view'] == 'cctv' and cb2['focus'] == -1 and cb3['view'] == 'home', (cb1['focus'], cb2, cb3['view']))
+        pg.evaluate("() => window.__talk.openView('cctv')"); pg.wait_for_timeout(500)
+        pg.evaluate("() => window.__talk.showPane('right')"); pg.wait_for_timeout(400)
+        pb1 = pg.evaluate(BS)
+        backstep(); pb2 = pg.evaluate(BS)
+        backstep(); pb3 = pg.evaluate(BS)
+        check('옆 칸(연관 화면) 열림 → 뒤로가기 1: 가운데 복귀 → 2: 홈', pb1['pane'] == 'right' and pb2['pane'] == 'center' and pb2['view'] == 'cctv' and pb3['view'] == 'home', (pb1['pane'], pb2['pane'], pb2['view'], pb3['view']))
+        pgB.evaluate("() => window.__talk.openView('home')"); pgB.wait_for_timeout(300)
+        pgB.close()
+
         check('JS 오류 0 (412×900)', len(errs) == 0, errs[:6])
-        pg.close(); ctx.close()
+        ctx.close()
 
         # ══ 360×740 좁은 폰 ═══════════════════════════════════════════════════════════
         ctx2 = br.new_context(viewport={'width': 360, 'height': 740}, device_scale_factor=2, is_mobile=True, has_touch=True,
@@ -697,7 +794,7 @@ def main():
         try:
             code, sw = get(base_live + 'sw.js?t=%d' % int(time.time()))
             swt = sw.decode('utf-8', 'ignore')
-            check('실서버 sw.js CACHE = rekka-24h-v804 + CORE ?v=804', "var CACHE = 'rekka-24h-v804'" in swt and "'./talk.html?v=804'" in swt and './assets/rk-talk-cam-v803.js?v=804' in swt)
+            check('실서버 sw.js CACHE = rekka-24h-v804(b) + CORE ?v=804', "var CACHE = 'rekka-24h-v804" in swt and "'./talk.html?v=804'" in swt and './assets/rk-talk-cam-v803.js?v=804' in swt)
         except Exception as ex:
             check('실서버 sw.js CACHE = rekka-24h-v804', False, str(ex)[:120])
 

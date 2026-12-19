@@ -663,7 +663,7 @@
     var tk = showLoading(loadingLabel('main', raw), 300);
     var fin = function () { mainFrame.setAttribute('data-ready', '1'); hideLoading(tk); };
     mainFrame.addEventListener('load', fin, { once: true });
-    mainFrame.setAttribute('src', './index.html?app=1');
+    mainFrame.setAttribute('src', './index.html?app=1&embed=1');   /* v804 — 본 앱 안정 모드(중첩 블러·3D·과한 will-change 끔) */
     setTimeout(function () { if (mainFrame.getAttribute('data-ready') !== '1') fin(); }, 9000);
   }
 
@@ -1784,6 +1784,9 @@
     if (mmI) { var mmIR = applyMultiCmd(mmI); return { kind: 'multi', res: mmIR }; }
     var nwI = matchNationwideCmd(q) || matchNationwideCmd(raw);
     if (nwI) { openNationwideMap(); return { kind: 'nationwide' }; }
+    /* v804 (steering) — 볼륨 단계(모델 경로에도 로컬 처리) */
+    var volI = matchVolumeCmd(q) || matchVolumeCmd(raw);
+    if (volI) return { kind: 'vol', res: applyVolumeCmd(volI) };
     /* v804 (steering #438) — 서버가 intent:'help' · action:'전국관제 사용법' 을 내려보내도 유튜브 탭에 머물지 않고
        무조건 내장 경로·지도/관제 뷰로 직통 전환 */
     if (/관제/.test(actStr + ' ' + all) && !/(유튜브|유투브|틀어|재생|노래\s*틀|음악\s*틀)/.test(q + ' ' + raw)) {
@@ -1852,6 +1855,8 @@
     if (mmL) { var mmLR = applyMultiCmd(mmL); return { kind: 'multi', res: mmLR }; }
     var nwL = matchNationwideCmd(s);
     if (nwL) { openNationwideMap(); return { kind: 'nationwide' }; }
+    var volL = matchVolumeCmd(s);
+    if (volL) return { kind: 'vol', res: applyVolumeCmd(volL) };
     if (isYoutubeCommand(s)) {
       openView('youtube', { query: s, raw: s });
       return { kind: 'youtube', q: ytState.q || '', promise: state.ytPromise || null };
@@ -1907,6 +1912,7 @@
     if (act.kind === 'bgfx') return act.res && act.res.reply ? act.res.reply : '네!';
     if (act.kind === 'multi') return multiReplyText(act.res);
     if (act.kind === 'nationwide') return '네! 전국 관제 지도를 위 모니터에 바로 열었어요. 지도에서 전국을 한눈에 보고, 도로 CCTV도 바로 이어서 볼 수 있어요.';
+    if (act.kind === 'vol') return act.res && act.res.reply ? act.res.reply : '네!';
     return '네!';
   }
   function finishWithReply(reply, intent, ai, extra) {
@@ -2070,6 +2076,21 @@
       return;
     }
     /* v801s — 말로 채팅방 말풍선 글씨 크기 조절: “글씨 크게” · “글씨 작게” · “글씨 원래대로” (로컬 즉시) */
+    /* v804 (steering) — 볼륨 단계 명령: “소리 줄여 줘” 100→45→12→0 · “소리 키워 줘” 0→12→45→100 · “아주 작게” 12% · “소리 꺼 줘/음소거” 0% (로컬 즉시) */
+    var volCmd = matchVolumeCmd(text);
+    if (volCmd) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.contSilent = 0;
+      state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      var volRes = applyVolumeCmd(volCmd);
+      finishWithReply(volRes.reply, { intent: 'volume', command: volCmd.action }, null);
+      return;
+    }
     var cfCmd = matchChatFontCmd(text);
     if (cfCmd) {
       if (state.rec) stopRec('cancel');
@@ -3484,7 +3505,8 @@
     if (!viewEls[name]) return;
     openView(name, { raw: '' });
     var el = viewEls[name];
-    if (el) {
+    /* v804 — 본 앱(iframe)은 슬라이드 transform 애니메이션을 걸지 않는다(안드로이드 크롬 레이어 깨짐 방지) */
+    if (el && name !== 'main') {
       el.classList.remove('tr-slide-l', 'tr-slide-r');
       void el.offsetWidth;
       el.classList.add(dir === 'left' ? 'tr-slide-l' : 'tr-slide-r');
@@ -3771,6 +3793,9 @@
   /* ── 🔒 관리자(4984) 전용 세트 — 평소 잠겨 있고, 비밀번호 4984 확인 후에만 열린다 ──
      네 가지 묶음: 출동 관제 · 청구·견적 · 정산·서류함 · 광고현황 */
   var ADMIN_MENU = [
+    { name: '구버전 본 앱', items: [
+      ['본 앱 열기(구버전)', '본 앱 열어줘', 'view:main']
+    ] },
     { name: '출동 관제', items: [
       ['전국 관제', '전국 관제 열어줘', 'gate:obs'],
       ['전국 관제 상황실', '관제 상황실 열어줘', 'gate:obs'],
@@ -3853,7 +3878,7 @@
     '유튜브':['i-play','red'], '네이버':['i-globe','green'], '레키 TV':['i-film','indigo'], '노래방':['i-music','purple'],
     '라디오·음악':['i-radio','red'], '레키 숏폼':['i-play','pink'], '레키 메신저':['i-chat','amber'], '레키와 대화':['i-mic','blue'],
     '무료 입점':['i-shop','pink'], '광고·제휴 안내':['i-mega','orange'], '사용설명서':['i-book','amber'], '이용안내·FAQ':['i-faq','amber'],
-    '생활편의 통합':['i-home','green'], '레키 TV 채널':['i-film','violet'], '유튜브 바로보기':['i-play','orange'], '본 앱 열기':['i-truck','blue'],
+    '생활편의 통합':['i-home','green'], '레키 TV 채널':['i-film','violet'], '유튜브 바로보기':['i-play','orange'], '본 앱 열기':['i-truck','blue'], '본 앱 열기(구버전)':['i-truck','slate'],
     /* 🔒 관리자 */
     '전국 관제':['i-shield-map','slate'], '전국 관제 상황실':['i-dispatch','dark'], '물류 관제':['i-fleet-map','cyan'],
     '청구서·견적서':['i-receipt','blue'], '라이드 청구·정산':['i-money','green'], '세금계산서·홈택스':['i-receipt','emerald'],
@@ -4146,7 +4171,7 @@
     var one = '<span class="tr-mq-set">'
       + GLASS_FOLDERS.map(function (f, fi) { return glassFolderChipHtml(f, fi); }).join('')
       + '<button type="button" class="tr-mqf tr-mqf-adm is-admin" data-folder="4" aria-label="🔒 관리자 유리 폴더 열기 — 비밀번호 4984 필요">'
-      + '<span class="tr-fico tr-fico-sm tr-fico-adm" aria-hidden="true">' + GLASS_ADMIN.preview.map(glassMini).join('') + '<span class="tr-fico-lk" aria-hidden="true">🔒</span></span>'
+      + '<span class="tr-fico tr-fico-sm tr-fico-adm" aria-hidden="true">' + GLASS_ADMIN.preview.map(glassMini).join('') + '</span>'
       + '<b>🔒 관리자</b></button>'
       + feedbackChipHtml()
       + '</span>';
@@ -4664,7 +4689,10 @@
   function matchStopMusicCmd(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!s) return null;
-    if (/(음악|노래|유튜브|유투브|영상|소리|미디어)/i.test(s) && /(꺼|끄|꺼줘|꺼버려|정지|멈춰|멈춰줘|멈춤|스톱|중지|그만)/.test(s)) return { kind: 'stopmusic' };
+    /* v804 (steering) — “소리 꺼 줘 · 음소거 · 볼륨 0” 은 음악 정지가 아니라 볼륨 0% (matchVolumeCmd) 몫 */
+    if (/(볼륨|음량|음소거|무음)/.test(s)) return null;
+    if (/(음악|노래|유튜브|유투브|영상|미디어)/i.test(s) && /(꺼|끄|꺼줘|꺼버려|정지|멈춰|멈춰줘|멈춤|스톱|중지|그만)/.test(s)) return { kind: 'stopmusic' };
+    if (/^\s*(소리|음악)?\s*(꺼|끄|꺼줘|정지|멈춰)(\s*줘)?\s*$/.test(s) && !/소리|볼륨|음량/.test(s)) return { kind: 'stopmusic' };
     return null;
   }
   function stopMusic() {
@@ -4757,6 +4785,7 @@
       var d = mainFrame && mainFrame.contentDocument;
       if (d) $$('video,audio', d).forEach(function (m) { try { m.volume = state.muted ? 0 : state.vol; } catch (eV3) {} });
     } catch (eV4) {}
+    try { if (state.view === 'multi') mmApplyAudio(); } catch (eV5) {}
     renderVol();
   }
   function setVol(v) {
@@ -4784,6 +4813,59 @@
     renderVol();
     try { console.log('[talk] voiceForce ' + state.voiceForce); } catch (eTvf) {}
   }
+
+  /* ══ v804 (steering) — 볼륨 단계 조절: 대(100%) → 중(45%) → 소(12% · 아주 미세) → 0%(무음) ══
+     · “소리 줄여 줘”: 100 → 45 → 12 → 0    · “소리 키워 줘”: 0 → 12 → 45 → 100
+     · “아주 작게 / 소리로만 살짝” → 즉시 12%  · “소리 꺼 줘 / 음소거” → 즉시 0%
+     · 우측 슬림 볼륨 바 슬라이더(applyVolume → renderVol · 유튜브·본 앱·멀티 타일)와 1:1 동기화 */
+  var VOL_STEPS = [1, 0.45, 0.12, 0];
+  function matchVolumeCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    var t = s.replace(/\s+/g, '');
+    if (/(글씨|글자|폰트)/.test(t)) return null;
+    if (/(화면|창|앱)(을|를|이|가)?(크게|작게|줄여|키워|줄이|키우|늘려|넓혀|낮춰)/.test(t)) return null;   /* 화면 크기 명령은 양보 */
+    if (/^(음소거|무음)(해줘|해|로|해줘요|요)?$/.test(t) || /(소리|볼륨|음량|음소거|무음).{0,4}(꺼|끄|꺼줘|끄어|꺼봐|제로|0|영으로|죽여|꺼버려)/.test(t)) return { kind: 'vol', action: 'mute' };
+    if (/(아주|엄청|되게|매우|최대로)\s*(작게|조용히|조용하게|살짝)/.test(t) || /소리로만|살짝만|미세하게|아주미세|아주살짝|아주작게/.test(t)) return { kind: 'vol', action: 'tiny' };
+    if (/(소리|볼륨|음량|음악|영상|유튜브).{0,4}(최대|맥스|풀로|가득|제일크게)/.test(t)) return { kind: 'vol', action: 'max' };
+    if (/(소리|볼륨|음량|음악|영상|유튜브).{0,5}(줄여|줄이|작게|낮춰|낮추|내려|내리|다운)/.test(t)) return { kind: 'vol', action: 'down' };
+    if (/(소리|볼륨|음량|음악|영상|유튜브).{0,5}(키워|키우|크게|올려|올리|높여|높이|업)/.test(t)) return { kind: 'vol', action: 'up' };
+    return null;
+  }
+  function volumeStepDown(cur) {
+    if (cur > 0.6) return 0.45;    /* 100% → 45%(중) */
+    if (cur > 0.2) return 0.12;    /* 45%  → 12%(소 · 아주 미세하게) */
+    return 0;                      /* 12%  → 0%(무음) */
+  }
+  function volumeStepUp(cur) {
+    if (cur < 0.05) return 0.12;   /* 0%   → 12% */
+    if (cur < 0.3) return 0.45;    /* 12%  → 45%(중) */
+    return 1;                      /* 45%  → 100% */
+  }
+  function applyVolumeCmd(cmd) {
+    if (!cmd) return null;
+    var cur = state.muted ? 0 : state.vol;
+    var next = cur, act = cmd.action;
+    if (act === 'mute') next = 0;
+    else if (act === 'max') next = 1;
+    else if (act === 'tiny') next = 0.12;
+    else if (act === 'down') next = volumeStepDown(cur);
+    else if (act === 'up') next = volumeStepUp(cur);
+    if (next <= 0) { state.vol = 0; state.muted = true; }
+    else { state.vol = next; state.muted = false; }
+    if (state.shush) state.voiceForce = false;
+    applyVolume();   /* 우측 슬림 볼륨 바 + 유튜브·본 앱·멀티 타일 + TTS 1:1 동기화 */
+    var pct = next <= 0 ? 0 : Math.round(next * 100);
+    var reply;
+    if (pct === 0) reply = '네! 소리를 껐어요(0%).';
+    else if (pct >= 100) reply = '네! 소리를 최대(100%)로 키웠어요.';
+    else if (pct <= 12) reply = '네! 소리를 아주 작게(' + pct + '%)로 맞췄어요.';
+    else reply = '네! 소리를 중간(' + pct + '%)' + (act === 'up' ? '으로 키웠어요' : '으로 줄였어요') + '.';
+    try { window.__talkVol = { pct: pct, vol: state.vol, muted: state.muted, action: act }; } catch (eV) {}
+    try { console.log('[talk] volume -> ' + pct + '% (' + act + ')'); } catch (eV2) {}
+    return { action: act, pct: pct, reply: reply };
+  }
+
   function initVolBar() {
     renderVol();
     if (!volBar) return;
@@ -5124,14 +5206,31 @@
      · 톡방 홈(맨 밑)에서 뒤로가기를 눌러도 앱 밖으로 나가지 않는다 — 가드 엔트리를 다시 쌓는다. */
   var hal = { path: [], ready: false, reverting: 0, expect: 0, pendingReplace: null };
   var halBatch = 0;
+  /* v804 — 겹쳐 열린 것(옆 칸 · 유리 폴더/★내 모음 · 💬 피드백 · 📸 카메라)의 '열린 순서'를 기억해
+     뒤로가기가 항상 마지막에 열린 것부터(LIFO 역순) 한 단계씩 닫도록 만든다. */
+  var ovSeq = 0, ovT = { p: 0, g: 0, fb: 0, cam: 0 };
+  function ovTouch(key, isOpen) {
+    if (isOpen) { if (!ovT[key]) ovT[key] = ++ovSeq; }
+    else ovT[key] = 0;
+  }
   function halDesired() {
     var p = [];
     if (state.view !== 'home') {
       p.push('v:' + state.view);
       if (state.view === 'cctv' && cctvState.focus >= 0) p.push('f');
-      if (state.pane && state.pane !== 'center') p.push('p');
-      if (glass.open) p.push('g');
-    } else if (glass.open) p.push('g');
+    }
+    var camOpen = false;
+    try { camOpen = !!(window.__talkCam && typeof window.__talkCam.isOpen === 'function' && window.__talkCam.isOpen()); } catch (eCh) {}
+    var fbOpen = !!(fbEl && !fbEl.hidden);
+    var paneOpen = !!(state.pane && state.pane !== 'center' && state.view !== 'home');
+    ovTouch('p', paneOpen); ovTouch('g', !!glass.open); ovTouch('fb', fbOpen); ovTouch('cam', camOpen);
+    var overlays = [];
+    if (paneOpen) overlays.push({ k: 'p', t: ovT.p });
+    if (glass.open) overlays.push({ k: 'g', t: ovT.g });
+    if (fbOpen) overlays.push({ k: 'fb', t: ovT.fb });
+    if (camOpen) overlays.push({ k: 'cam', t: ovT.cam });
+    overlays.sort(function (a, b) { return a.t - b.t; });   /* 먼저 연 것부터 쌓고, 뒤로가기는 끝에서부터 */
+    overlays.forEach(function (o) { p.push(o.k); });
     return p;
   }
   function halPushState(d, path) {
@@ -5168,6 +5267,7 @@
       if (!halSame(want, cur.slice(0, wantDepth))) restore = want.slice();
       hal.pendingReplace = restore;
       hal.expect++;
+      hal.expectD = wantDepth;   /* v804 — 우리가 되돌린 목표 깊이(다른 popstate 를 잘못 삼키지 않게) */
       try { history.go(-(wasDepth - wantDepth)); } catch (e) {}
     } else {
       /* 앞부분이 서로 다른데 깊어짐(드묾) — 새로 쌓는다 */
@@ -5182,6 +5282,9 @@
   }
   function halRevertSeg(seg) {
     var t = seg.charAt(0);
+    /* v804 — 💬 피드백 창 · 📸 카메라 오버레이 (한 글자 'f'(CCTV 1칸 확대)보다 먼저 확인) */
+    if (seg === 'fb') { if (fbEl && !fbEl.hidden) closeFeedback(); return; }
+    if (seg === 'cam') { try { if (window.__talkCam && window.__talkCam.isOpen && window.__talkCam.isOpen()) window.__talkCam.close(); } catch (eC) {} return; }
     if (t === 'g') { if (glass.open) closeGlassPanel(true); return; }
     if (t === 'f') { if (cctvState.focus >= 0) setCctvFocusUI(-1); return; }
     if (t === 'p') { if (state.pane !== 'center') showPane('center'); return; }
@@ -5191,11 +5294,18 @@
     if (!hal.ready) return;
     var st = e.state;
     if (hal.expect > 0) {
-      hal.expect--;
-      if (st && st.rkTalk && hal.pendingReplace) { halReplaceState(hal.path.length, hal.pendingReplace.slice()); }
-      hal.pendingReplace = null;
-      try { window.__talkNavDepth = hal.path.length; window.__talkNavPath = hal.path.slice(); } catch (e0) {}
-      return;
+      var tdExp = st && st.rkTalk ? (st.d | 0) : -1;
+      /* v804 — 우리가 history.go 로 되돌린 그 목표(d === hal.expectD)일 때만 삼킨다.
+         사용자가 < 뒤로가기로 누른 다른 단계는 그대로 한 단계 복귀시킨다(뒤로가기 먹힘 방지). */
+      if (tdExp === (hal.expectD == null ? hal.path.length : hal.expectD)) {
+        hal.expect--;
+        hal.expectD = null;
+        if (st && st.rkTalk && hal.pendingReplace) { halReplaceState(hal.path.length, hal.pendingReplace.slice()); }
+        hal.pendingReplace = null;
+        try { window.__talkNavDepth = hal.path.length; window.__talkNavPath = hal.path.slice(); } catch (e0) {}
+        return;
+      }
+      hal.expect = 0; hal.expectD = null; hal.pendingReplace = null;
     }
     if (st && st.rkTalk) {
       var td = st.d | 0;
@@ -5871,15 +5981,17 @@
     fbEl.hidden = false;
     try { fbEl.classList.add('is-on'); } catch (e) {}
     try { window.__talkFeedbackOpen = true; } catch (e2) {}
+    try { syncHistory(); } catch (eH1) {}   /* v804 — 뒤로가기 1단계 */
     setTimeout(function () { try { var ta = $('#talkFbText'); if (ta && !ta.value) ta.focus({ preventScroll: true }); } catch (e3) {} }, 80);
     try { console.log('[talk] feedback open'); } catch (e4) {}
     return true;
   }
   function closeFeedback() {
-    if (!fbEl) return;
+    if (!fbEl || fbEl.hidden) return;
     fbEl.hidden = true;
     try { fbEl.classList.remove('is-on'); } catch (e) {}
     try { window.__talkFeedbackOpen = false; } catch (e2) {}
+    try { syncHistory(); } catch (eH2) {}
   }
   function submitFeedback() {
     var ta = $('#talkFbText'); if (!ta) return false;
@@ -5971,6 +6083,7 @@
     matchMultiCmd: matchMultiCmd, applyMultiCmd: applyMultiCmd, openMulti: openMulti, multiReplyText: multiReplyText,
     mm: mm, mmRender: mmRender, mmSwapTiles: mmSwapTiles, mmPauseAll: mmPauseAll, mmResumeVisible: mmResumeVisible, mmPlaying: mmPlaying,
     matchNationwideCmd: matchNationwideCmd, openNationwideMap: openNationwideMap, drawNationwideMap: drawNationwideMap,
+    matchVolumeCmd: matchVolumeCmd, applyVolumeCmd: applyVolumeCmd, VOL_STEPS: VOL_STEPS, volumeStepDown: volumeStepDown, volumeStepUp: volumeStepUp,
     recAudioConstraints: recAudioConstraints, releaseKeptMic: releaseKeptMic, micStreamLive: micStreamLive,
     mediaSnapshot: mediaSnapshot, mediaRestore: mediaRestore,
     setUserTypingText: setUserTypingText, showRecListening: showRecListening,
