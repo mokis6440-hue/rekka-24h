@@ -2093,6 +2093,8 @@
       }
       if (preemptTk && loading.token === preemptTk) cancelLoading();
       var reply = (ai && ai.reply) ? String(ai.reply).trim() : '';
+      /* v803fix(#434) — 빈 JSON «{}»·JSON 조각이 답변 말풍선으로 새어 나오지 않게 */
+      if (/^\{\s*\}$/.test(reply) || /^[\[{][\s\S]*[\]}]$/.test(reply)) reply = '';
       if (!reply) reply = '연결이 잠시 흔들렸어요. 다시 한 번 말씀해 주세요.';
       /* v801q — /api/intent·AI 답변에 ‘유튜브’ 가 포함되면 말풍선만 띄우지 말고 실제로 위 화면 유튜브를 열어 재생 */
       try {
