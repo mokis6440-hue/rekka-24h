@@ -2156,3 +2156,199 @@ html,body{touch-action:manipulation;overscroll-behavior:none;overflow-x:hidden;m
 .tr-root:not([data-size="full"]) .tr-app{max-height:calc(100% - 190px)}
 .tr-root:not([data-size="full"]) .tr-chat{min-height:165px}
 .tr-chat > .tr-inputbar{flex:0 0 auto;margin-top:auto;position:relative;z-index:6}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v807 — ① 전 메뉴 3단 공통 프레임(최저 미니 바 ↔ 기본 고정 ↔ 확장 ≤58%)
+          ② 옆 칸(좌·우) 지금 보는 1칸 실제 화면 즉시 실행
+          ③ 입력칸 [↑] 동그라미 · 키보드 집중 모드(kb-open)
+          ④ 만능 카메라 판독 후 자동 OFF · [📷 한 장 더 찍기] · 차량번호별 촬영 폴더
+          ⑤ 남은 5묶음 지연 로딩 · 2단계 빠른 등록
+   ══════════════════════════════════════════════════════════════════════════ */
+:root{
+  /* v807 — 기본 고정 규격: 앱바 34 + 탭 33 + 헤드 27 + 유튜브 16:9 플레이어 + 목록 68 + 빨간 띠 40 = 빈 공간 0px (412 → ≈47% · 360 → ≈53%) */
+  --frame-default: calc(34px + 33px + 27px + (min(100vw, 760px) - 20px) * 0.5625 + 68px + 40px);
+  --frame-max:58%; --mini-h:112px;
+}
+
+/* ①-2 기본 고정 규격 — 모든 메뉴가 같은 높이(빈 하늘색 헛공간 0)로 시작 · 빨간 메뉴 띠 위치 고정 */
+.tr-root[data-mode="expanded"] .tr-app{height:var(--frame-default)}
+.tr-root[data-size="normal"] .tr-app{height:var(--frame-default)}
+.tr-root[data-size="big"] .tr-app{height:var(--frame-max)}
+.tr-root[data-view="docset"]:not([data-size]) .tr-app{height:var(--frame-default)}
+.tr-root[data-view="youtube"][data-mode="expanded"]:not([data-size]) .tr-app{height:var(--frame-default)}
+@media (max-height:780px){
+  .tr-root[data-view="youtube"][data-mode="expanded"]:not([data-size]) .tr-app{height:var(--frame-default)}
+}
+.tr-root[data-view="youtube"][data-mode="expanded"] .tr-marquee{display:block}
+.tr-root[data-view="docset"] .tr-marquee{display:block}
+/* 기본 프레임 안에서 유튜브 플레이어 16:9 · 목록 1줄이 빈틈없이 맞물린다 */
+.tr-root[data-view="youtube"][data-mode="expanded"]:not([data-size]) .tr-yt-player-wrap{flex:0 0 auto;min-height:0;max-height:none;aspect-ratio:16/9}
+.tr-root[data-view="youtube"][data-mode="expanded"]:not([data-size]) .tr-yt-list{padding-bottom:4px}
+.tr-root[data-view="youtube"][data-mode="expanded"]:not([data-size]) .tr-view-head{min-height:26px;padding-top:3px;padding-bottom:2px}
+
+/* ①-1 최저 규격(자동 말림) — 가로 100% 꽉 채운 얇은 미니 바(112px) · 왼쪽 16:9 미니 화면 + 제목/2버튼 */
+.tr-root.tr-mini .tr-app{height:var(--mini-h);border-radius:0 0 18px 18px}
+.tr-root.tr-mini .tr-appbar,
+.tr-root.tr-mini .tr-pilltabs,
+.tr-root.tr-mini .tr-marquee,
+.tr-root.tr-mini #shushCap,
+.tr-root.tr-mini #appLoading,
+.tr-root.tr-mini .tr-pane,
+.tr-root.tr-mini .tr-peek,
+.tr-root.tr-mini .tr-edgehold{display:none!important}
+.tr-root.tr-mini .tr-app-views{
+  position:absolute;left:8px;top:calc((var(--mini-h) - var(--mini-sh,90px)) / 2);
+  width:var(--mini-sw,160px);height:var(--mini-sh,90px);flex:none;z-index:2;
+  border-radius:10px;overflow:hidden;background:#0b1220;
+  border:1.5px solid rgba(125,211,252,.95);box-shadow:0 3px 10px rgba(26,105,170,.22);
+  pointer-events:none;
+}
+.tr-root.tr-mini .tr-app-views > .tr-view.is-on{
+  inset:auto;left:0;top:0;width:var(--mini-w,412px);height:var(--mini-h-def,354px);
+  transform-origin:0 0;transform:scale(var(--mini-s,.39))!important;opacity:1!important;
+  pointer-events:none;transition:none!important;
+}
+.tr-root.tr-mini .tr-app-views > .tr-pane{display:none!important}
+.tr-root.tr-mini .tr-app-views > .tr-view.is-on > .tr-view-head{display:none!important}
+.tr-minibar{
+  position:absolute;inset:0;z-index:3;display:flex;align-items:center;
+  padding:0 30px 0 calc(8px + var(--mini-sw,160px) + 8px);
+  background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(236,248,255,.96));
+}
+.tr-minibar[hidden]{display:none}
+.tr-mini-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;justify-content:center}
+.tr-mini-info b{font-size:13px;font-weight:900;color:#0b2d4d;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.tr-mini-info span{font-size:10px;font-weight:700;color:#6488a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.tr-mini-btns{display:flex;gap:5px;margin-top:3px}
+.tr-minibtn{
+  height:30px;padding:0 9px;border-radius:999px;border:1px solid #bae6fd;background:#fff;color:#0369a1;
+  font-size:10.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;line-height:1;
+  box-shadow:0 2px 8px rgba(26,105,170,.12);
+}
+.tr-minibtn:active{transform:scale(.95);background:#e0f2fe}
+.tr-root.tr-fast .tr-app{transition-duration:.2s}
+.tr-root.tr-fast .tr-app-views > .tr-view.is-on{transition:none!important}
+
+/* ①-3 확장 ≤58% · 우측 슬림 볼륨 바(18px) 프레임 높이 연동 · 최소 110px */
+.tr-root:not([data-size="full"]) .tr-app{max-height:calc(100% - 190px)}
+.tr-volbar{width:18px;min-height:110px;max-height:none}
+.tr-root.tr-mini .tr-volbar{top:1px!important;height:110px!important;min-height:110px;z-index:8}
+.tr-root[data-size="hide"] .tr-volbar{display:none}
+.tr-root[data-size="full"] .tr-volbar{top:56px!important}
+
+/* ② 옆 칸(좌·우) — 지금 보는 1칸만 실제 화면 즉시 실행 + 위에 얇은 [메인으로 끌어오기] 1줄 */
+.tr-pane-in.is-view{padding:0!important;overflow:hidden!important;gap:0!important}
+.tr-pane-bar{
+  flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:3px 30px 3px 8px;
+  background:rgba(255,255,255,.75);border-bottom:1px solid rgba(186,230,253,.9);
+}
+.tr-pane-pull{
+  flex:0 0 auto;height:26px;padding:0 10px;border-radius:999px;border:0;color:#fff;
+  background:linear-gradient(135deg,#0ea5e9,#2563eb);font-size:10.5px;font-weight:900;letter-spacing:-.2px;
+  box-shadow:0 3px 9px rgba(37,99,235,.26);white-space:nowrap;
+}
+.tr-pane-pull:active{transform:scale(.96)}
+.tr-pane-bar b{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:900;color:#0b2d4d;letter-spacing:-.3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-pane-bar .tr-pane-live{flex:0 0 auto;font-size:9.5px;font-weight:900;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:999px;padding:1px 7px}
+.tr-pane-host{flex:1 1 auto;min-height:0;position:relative;display:flex;overflow:hidden;background:#f4fbff}
+.tr-pane-host > .tr-view{position:absolute;inset:0;display:flex!important}
+.tr-pane-host > .tr-view.tr-view-in-pane{display:flex!important}
+
+/* ③ 입력칸 [↑] 동그라미 — 빈칸일 땐 숨김(입력칸 100% 확장) · 1글자 이상이면 36px 원형 */
+.tr-send{display:none}
+.tr-send.on{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  width:36px;height:36px;min-width:36px;padding:0;border-radius:50%;
+  border:0;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;
+  font-size:18px;font-weight:900;line-height:1;box-shadow:0 5px 12px rgba(37,99,235,.3);
+}
+.tr-inputbar .tr-bar-top .tr-text{flex:1 1 auto;min-width:0}
+.tr-typewrap{flex:1 1 auto}
+
+/* ③ 키보드 집중 모드 — 소프트 키보드가 올라오면 상단 앱 프레임/메뉴 띠/손잡이/3버튼을 숨겨 채팅창 높이 확보 */
+.tr-root.kb-open .tr-app{display:none!important}
+.tr-root.kb-open .tr-grabber{display:none!important}
+.tr-root.kb-open .tr-bar-btns{display:none!important}
+.tr-root.kb-open .tr-chat-head{min-height:44px;padding-top:2px;padding-bottom:1px}
+.tr-root.kb-open .tr-rekki,
+.tr-root.kb-open .tr-rekki.is-palm{width:44px!important;height:44px!important;box-shadow:0 4px 12px rgba(14,165,233,.3), 0 0 0 2px rgba(125,211,252,.35)!important}
+.tr-root.kb-open .tr-chat.is-palm .tr-chat-head{flex-wrap:nowrap!important;align-items:center!important;row-gap:0!important}
+.tr-root.kb-open .tr-chat.is-palm .tr-eq{display:none!important}
+.tr-root.kb-open .tr-chat.is-palm .tr-chat-title{order:2!important;flex:1 1 auto!important}
+.tr-root.kb-open .tr-chat.is-palm .tr-clearbtn{order:3!important;margin-left:0!important}
+.tr-root.kb-open .tr-inputbar{padding-top:5px;padding-bottom:6px;gap:0}
+.tr-root.kb-open .tr-chat > .tr-inputbar{box-shadow:0 -6px 16px rgba(26,105,170,.08)}
+
+/* ④ 만능 카메라 판독 결과 [📷 한 장 더 찍기] 버튼 · 절전 자동 종료 토스트 */
+.tr-cam-again{
+  display:inline-flex;align-items:center;gap:4px;margin-top:7px;height:30px;padding:0 11px;border-radius:999px;
+  border:1.5px solid #7dd3fc;background:linear-gradient(135deg,#f0f9ff,#e0f2fe);color:#0369a1;
+  font-size:11px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;box-shadow:0 2px 8px rgba(26,105,170,.12);
+}
+.tr-cam-again:active{transform:scale(.95);background:#bae6fd}
+.tr-cam-folderline{display:block;margin-top:5px;font-size:9.5px;font-weight:800;color:#64748b;letter-spacing:-.2px}
+.ct-cam-gtoast{
+  position:fixed;left:50%;bottom:22%;transform:translateX(-50%) translateY(8px);z-index:2147483000;
+  max-width:86vw;padding:9px 14px;border-radius:999px;background:rgba(11,45,77,.94);color:#fff;
+  font-size:11.5px;font-weight:800;text-align:center;box-shadow:0 8px 22px rgba(11,45,77,.35);
+  opacity:0;transition:opacity .25s ease, transform .25s ease;pointer-events:none;
+}
+.ct-cam-gtoast.is-on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ⑤ 차량번호별 촬영 폴더 패널 · 2단계 빠른 등록 패널 */
+.tr-pfld{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:flex-end}
+.tr-pfld[hidden]{display:none}
+.tr-pfld-bd{position:absolute;inset:0;background:rgba(4,16,32,.46)}
+.tr-pfld-card{position:relative;max-height:88%;display:flex;flex-direction:column;background:#f7fcff;border-radius:20px 20px 0 0;border-top:1px solid #fff;box-shadow:0 -16px 40px rgba(11,45,77,.28)}
+.tr-pfld-hd{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:11px 13px 8px}
+.tr-pfld-hd b{font-size:14px;font-weight:900;color:#0b2d4d;letter-spacing:-.4px}
+.tr-pfld-hd span{flex:1 1 auto;min-width:0;font-size:10px;font-weight:700;color:#6488a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-pfld-x{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1px solid #bae6fd;background:#fff;color:#0369a1;font-size:13px;font-weight:900}
+.tr-pfld-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 11px 14px;display:flex;flex-direction:column;gap:8px}
+.tr-pfld-card2{border:1px solid #cbe7fb;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(26,105,170,.07);padding:9px 10px;display:flex;flex-direction:column;gap:5px}
+.tr-pfld-top{display:flex;align-items:center;gap:6px}
+.tr-pfld-top b{font-size:13px;font-weight:900;color:#0b2d4d;letter-spacing:-.3px}
+.tr-pfld-top i{font-style:normal;font-size:9.5px;font-weight:800;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;border-radius:999px;padding:1px 7px}
+.tr-pfld-top em{font-style:normal;margin-left:auto;font-size:9.5px;font-weight:800;color:#6488a6}
+.tr-pfld-item{display:flex;align-items:flex-start;gap:6px;padding:6px 8px;border-radius:10px;background:#f4faff;border:1px solid #e0f2fe}
+.tr-pfld-item-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tr-pfld-item-tx b{font-size:11px;font-weight:900;color:#0b2d4d}
+.tr-pfld-item-tx span{font-size:10px;font-weight:700;color:#2f5878;line-height:1.35;word-break:keep-all}
+.tr-pfld-mini{flex:0 0 auto;height:24px;padding:0 8px;border-radius:999px;border:1px solid #bae6fd;background:#fff;color:#0369a1;font-size:9.5px;font-weight:900;white-space:nowrap}
+.tr-pfld-acts{display:flex;gap:5px;flex-wrap:wrap}
+.tr-pfld-btn{height:30px;padding:0 10px;border-radius:999px;border:0;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-size:10.5px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;box-shadow:0 4px 10px rgba(37,99,235,.24)}
+.tr-pfld-btn.alt{background:#fff;color:#0369a1;border:1px solid #bae6fd;box-shadow:none}
+.tr-pfld-empty{padding:26px 12px;text-align:center;font-size:11.5px;font-weight:700;color:#6488a6;line-height:1.5;word-break:keep-all}
+.tr-reg .tr-pfld-card{max-height:92%}
+.tr-reg-field{display:flex;flex-direction:column;gap:3px;font-size:10.5px;font-weight:800;color:#2f5878}
+.tr-reg-field input,.tr-reg-field select{height:38px;border-radius:11px;border:1.5px solid #bae6fd;background:#fff;padding:0 10px;font-size:13px;font-weight:700;color:#0b2d4d;font-family:inherit;outline:none}
+.tr-reg-field input:focus,.tr-reg-field select:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.16)}
+.tr-reg-kinds{display:flex;gap:5px}
+.tr-reg-kind{flex:1 1 0;height:34px;border-radius:11px;border:1.5px solid #bae6fd;background:#fff;color:#2f5878;font-size:11px;font-weight:900;white-space:nowrap}
+.tr-reg-kind.on{background:linear-gradient(135deg,#0ea5e9,#2563eb);border-color:transparent;color:#fff}
+.tr-reg-row{display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:11px;background:#fff;border:1px solid #cbe7fb}
+.tr-reg-row .tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tr-reg-row .tx b{font-size:12px;font-weight:900;color:#0b2d4d}
+.tr-reg-row .tx span{font-size:10px;font-weight:700;color:#6488a6}
+.tr-reg-badge{flex:0 0 auto;font-size:9px;font-weight:900;border-radius:999px;padding:2px 7px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.tr-reg-badge.ok{background:#dcfce7;color:#166534;border-color:#86efac}
+.tr-reg-badge.no{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.tr-reg-ok{height:28px;padding:0 9px;border-radius:999px;border:0;background:linear-gradient(135deg,#059669,#0891b2);color:#fff;font-size:10px;font-weight:900;white-space:nowrap}
+.tr-reg-no{height:28px;padding:0 9px;border-radius:999px;border:1px solid #fca5a5;background:#fff;color:#b91c1c;font-size:10px;font-weight:900;white-space:nowrap}
+.tr-pfld-note{margin:0;font-size:10px;font-weight:700;color:#6488a6;line-height:1.45;word-break:keep-all}
+@media (max-width:380px){
+  .tr-mini-info b{font-size:12px}
+  .tr-mini-info span{font-size:9.5px}
+  .tr-minibtn{font-size:9.8px;padding:0 7px;height:28px}
+}
+
+/* v807 (steering) — 6개 초과 멀티/CCTV 요청 시 1줄 발열·속도 안내 배너 (채팅 + 화면 자체) */
+.tr-oversix{
+  flex:0 0 auto;margin:2px 10px 3px;padding:5px 9px;border-radius:10px;
+  background:#fff7ed;border:1px solid #fdba74;color:#9a3412;
+  font-size:10.5px;font-weight:900;letter-spacing:-.2px;line-height:1.35;word-break:keep-all;
+  box-shadow:0 2px 8px rgba(234,88,12,.12);
+}
+.tr-oversix[hidden]{display:none}
+.tr-root[data-view="main"] .tr-volbar{top:104px!important}

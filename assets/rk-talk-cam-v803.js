@@ -61,7 +61,9 @@
     shotData: null, shotAt: 0,
     analyzing: false, analyzeSeq: 0, sess: 0,
     locName: '', tsTimer: 0, toastTimer: 0, fallbackOnce: 0,
-    geo: null, hudTimer: 0, pipCycle: 0, pipSettle: 0, pipIdx: 0, hudState: 'idle'
+    geo: null, hudTimer: 0, pipCycle: 0, pipSettle: 0, pipIdx: 0, hudState: 'idle',
+    /* v807 — 판독 후 자동 OFF(발열·배터리 0) · 60초 무동작 자동 절전 종료 */
+    idleLimit: 60000, idleTimer: 0, streamOff: false
   };
 
   /* ── 타임마크(날짜·시각·위치 요약) ────────────────────────────────────── */
@@ -361,6 +363,57 @@
     });
   }
 
+  /* ── v807 — 배터리/발열 절전: 판독 완료 시 스트림 자동 OFF · 60초 무동작 자동 종료 ── */
+  function camGlobalToast(msg) {
+    try {
+      var el = document.getElementById('ctCamGToast');
+      if (!el) { el = document.createElement('div'); el.id = 'ctCamGToast'; el.className = 'ct-cam-gtoast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
+      el.textContent = String(msg || '');
+      el.classList.add('is-on');
+      clearTimeout(camGlobalToast._t);
+      camGlobalToast._t = setTimeout(function () { try { el.classList.remove('is-on'); } catch (e0) {} }, 2800);
+      try { window.__talkCamGlobalToast = String(msg || ''); } catch (e1) {}
+    } catch (e) {}
+  }
+  function armIdle() {
+    clearTimeout(S.idleTimer); S.idleTimer = 0;
+    if (!S.open) return;
+    S.idleTimer = setTimeout(function () {
+      S.idleTimer = 0;
+      if (!S.open) return;
+      try { stopCamCont(); } catch (e0) {}
+      try { close(); } catch (e1) {}
+      try { window.__talkCamIdleClosed = (window.__talkCamIdleClosed || 0) + 1; } catch (e2) {}
+      camGlobalToast('배터리 절약을 위해 카메라를 닫았어요');
+      try { console.log('[talk][cam] 60s idle -> auto close'); } catch (e3) {}
+    }, S.idleLimit || 60000);
+  }
+  function sleepStream() {
+    if (S.streamOff) return true;
+    try {
+      if (S.torchOn && S.track && S.track.applyConstraints) { try { S.track.applyConstraints({ advanced: [{ torch: false }] }); } catch (e0) {} }
+    } catch (e) {}
+    try { stopStream(S.stream); } catch (e2) {}
+    S.stream = null; S.track = null;
+    try { video.pause(); } catch (e3) {}
+    try { video.srcObject = null; } catch (e4) {}
+    S.streamOff = true; S.torchOn = false; S.torch = null;
+    try { ctCam.classList.add('is-sleep'); } catch (e5) {}
+    try { window.__talkCamSleeps = (window.__talkCamSleeps || 0) + 1; } catch (e6) {}
+    try { console.log('[talk][cam] stream auto OFF (판독 완료)'); } catch (e7) {}
+    return true;
+  }
+  function reshoot() {
+    try { ctCam.classList.remove('is-sleep'); } catch (e0) {}
+    if (!S.open) { var ok = open(); armIdle(); return ok; }
+    S.streamOff = false;
+    toFull(true);
+    if (!S.stream) startCamera();
+    armIdle();
+    try { window.__talkCamReshoots = (window.__talkCamReshoots || 0) + 1; } catch (e1) {}
+    return true;
+  }
+
   /* ── 모드 전환(전체 ↔ 위쪽 작게 보기) ─────────────────────────────────── */
   function updatePipBadge(kind) {
     if (!pipBadge || !pipBadgeTx) return;
@@ -446,8 +499,10 @@
       ctCam.setAttribute('data-shot', '0');
       pipScanStop(); setHudState('idle');
     }
+    S.streamOff = false; try { ctCam.classList.remove('is-sleep'); } catch (eSl0) {}
     setMode('full');
     if (!S.stream) startCamera();
+    armIdle();
     var t = talk(); if (t) { try { t.noteActivity && t.noteActivity(); t.updateAuto && t.updateAuto(); } catch (e) {} }
     return true;
   }
@@ -471,8 +526,11 @@
     clearInterval(S.tsTimer); S.tsTimer = setInterval(tick, 1000);
     setLoc('위치 확인 중…'); locate();
     updatePipBadge('live');
+    S.streamOff = false;
+    try { ctCam.classList.remove('is-sleep'); } catch (eSl1) {}
     startCamera();
     syncFlashBtn();
+    armIdle();
     /* v804 — 📸 카메라 오버레이도 뒤로가기 1단계(다른 것과 겹쳐 열렸어도 열린 순서대로 복귀) */
     try { if (t && t.syncHistory) t.syncHistory(); } catch (eHc) {}
     return true;
@@ -501,6 +559,9 @@
     stopAutoFlashLoop(); S.autoDark = 0; S.autoBright = 0;
     S.cont = false; stopCamCont(true);
     clearInterval(S.tsTimer); S.tsTimer = 0;
+    clearTimeout(S.idleTimer); S.idleTimer = 0;
+    S.streamOff = false;
+    try { ctCam.classList.remove('is-sleep'); } catch (eSl2) {}
     hudStop(); pipScanStop(); setHudState('idle');
     hideToast();
     var r = $('talkRoot');
@@ -569,6 +630,7 @@
     try { var tc = talk(); if (tc && tc.ensureViewExpanded) tc.ensureViewExpanded('cam-shot'); } catch (eTc) {}
     updatePipBadge('analyzing');
     analyzeShot(dataUrl);
+    armIdle();
     return true;
   }
 
@@ -650,6 +712,7 @@
     try { if (t && t.state) { t.state.thinking = false; t.state.busy = false; } } catch (e) {}
     try { if (t && t.addBubble) { t.addBubble('ai', reply); if (t.state && t.state.history) t.state.history.push({ role: 'assistant', content: reply }); } } catch (e) {}
     updatePipBadge(ok ? 'done' : 'err');
+    if (ok) { try { sleepStream(); } catch (eSl3) {} }   /* v807 — 판독 완료 표시 시 카메라 스트림 즉시 자동 OFF */
     try {
       if (t && t.speak) {
         t.speak(reply, { onDone: function () { try { t.finishTurn && t.finishTurn(); } catch (e) {} } });
@@ -676,6 +739,11 @@
       var reply = res ? formatVision(res) : '';
       if (!reply) { finishAi(t, REPLY_FAIL, false); return; }
       finishAi(t, reply, true);
+      /* v807 — 차량번호별 촬영 요약 폴더(rk_photo_folders) + 결과 말풍선 [📷 한 장 더 찍기] */
+      try {
+        var pfOut = (res && window.__talk && typeof window.__talk.recordPhotoFolder === 'function') ? window.__talk.recordPhotoFolder(res) : null;
+        if (window.__talk && typeof window.__talk.addCamReshoot === 'function') window.__talk.addCamReshoot(pfOut);
+      } catch (ePf) {}
     }).catch(function () {
       if (seq !== S.analyzeSeq || !S.open) return;
       S.analyzing = false;
@@ -856,6 +924,7 @@
     if (!S.open) return false;
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!s) return false;
+    try { armIdle(); } catch (eAi0) {}
     if (S.mode === 'pip' && !S.shotData) {
       /* 카메라를 켠 채 작게 보기(PiP) — 말로 촬영·닫기 (v806 steering: 자연어 닫기 통일) */
       if (isCamCloseCmd(s, true)) {
@@ -872,6 +941,7 @@
       }
       if (/(다시\s*찍|다시\s*촬영|재촬영|한\s*장\s*더|또\s*찍)/.test(s) || /^(사진|촬영|찰칵)?\s*(찍어|찍어줘|찍어주세요| 찍자)$/.test(s)) {
         if (S.stream && S.track && video.videoWidth) { shoot(); return true; }
+        reshoot(); return true;   /* v807 — 판독 후 스트림 자동 OFF 상태에서도 1마디로 다시 찍기 */
       }
       /* v805 — pipl에서도 “분석해봐” · “플래시 켜/꺼/자동” · “돌아가기” */
       if (/^(분석해봐|분석해|분석|다시\s*분석|판독해봐|판독해|판독)$/.test(s.replace(/\s*[!！?？]$/, ''))) { if (S.shotData) { analyzeShot(S.shotData); return true; } }
@@ -923,6 +993,7 @@
       syncPipBox();
       updatePipBadge('analyzing');
       analyzeShot(u);
+      armIdle();
     };
     fr.readAsDataURL(f);
   });
@@ -940,6 +1011,19 @@
     /* v805 — 계속 말로 · 자동 플래시 3단계 */
     toggleCont: toggleCont, setCamCont: setCamCont, camContHandle: camContHandle, isCamCloseCmd: isCamCloseCmd, camCloseNow: camCloseNow,
     setFlashMode: setFlashMode, cycleFlashMode: cycleFlashMode, autoFlashStep: autoFlashStep,
-    measureLum: measureLum, getFlashMode: function () { return S.flashMode; }, getCont: function () { return !!S.cont; }
+    measureLum: measureLum, getFlashMode: function () { return S.flashMode; }, getCont: function () { return !!S.cont; },
+    /* v807 — 판독 후 자동 OFF · 60초 절전 · [한 장 더 찍기] */
+    reshoot: reshoot, armIdle: armIdle, sleepStream: sleepStream,
+    forceIdle: function () {
+      clearTimeout(S.idleTimer); S.idleTimer = 0;
+      if (!S.open) return false;
+      try { stopCamCont(); } catch (e0) {}
+      close();
+      try { window.__talkCamIdleClosed = (window.__talkCamIdleClosed || 0) + 1; } catch (e1) {}
+      camGlobalToast('배터리 절약을 위해 카메라를 닫았어요');
+      return true;
+    },
+    isStreamOff: function () { return !!S.streamOff; },
+    hasLiveStream: function () { try { return !!(S.stream && S.stream.getTracks && S.stream.getTracks().some(function (t) { return t.readyState === 'live'; })); } catch (e) { return false; } }
   };
 })();
