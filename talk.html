@@ -11,6 +11,8 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/talk-mode.css?v=802s4">
+<!-- v803 — 📸 만능 카메라 반투명 유리 오버레이(전체 촬영 ↔ 위쪽 작게 보기 PiP · 자동 판독) -->
+<link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=803cam">
 </head>
 <body>
 <div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
@@ -348,7 +350,66 @@
 
 </div>
 
+<!-- v803 — 📸 만능 카메라: 반투명 유리 오버레이 (① 전체 촬영 → ② 촬영 직후 위쪽 작게 보기 PiP + 톡방 복귀) -->
+<div id="ctCam" class="ct-cam" data-mode="full" data-shot="0" hidden aria-label="만능 카메라">
+  <div class="ct-cam-veil" aria-hidden="true"></div>
+  <div class="ct-cam-frame" id="ctCamFrame">
+    <video id="ctCamVideo" class="ct-cam-video" playsinline autoplay muted aria-label="실시간 카메라 화면"></video>
+    <img id="ctCamShot" class="ct-cam-shot" alt="촬영한 현장 사진" hidden>
+    <div class="ct-cam-flashfx" id="ctCamFlashFx" aria-hidden="true"></div>
+
+    <!-- 권한 대기·로딩 중에도 휑하지 않게 얇은 유리 안내 -->
+    <div class="ct-cam-load" id="ctCamLoad" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="ctCamLoadTx">카메라 준비 중 · 현장/번호판/부품/문서 자동 판독</span></div>
+    <button type="button" class="ct-cam-album" id="ctCamAlbum" hidden>앨범에서 고르기</button>
+    <input id="ctCamFile" type="file" accept="image/*" hidden aria-hidden="true" tabindex="-1">
+
+    <!-- 상단 반투명 한 줄: ← 돌아가기 · 실시간 타임마크(날짜·시각·위치) · 플래시 -->
+    <div class="ct-cam-top" id="ctCamTop">
+      <button type="button" class="ct-gbtn ct-back" id="ctCamBack" aria-label="카메라 닫고 돌아가기"><span class="ct-arrow" aria-hidden="true">←</span> 돌아가기</button>
+      <div class="ct-stamp">
+        <b id="ctCamStamp">날짜·시각 확인 중</b>
+        <span id="ctCamStampLoc">위치 확인 중…</span>
+      </div>
+      <button type="button" class="ct-gbtn ct-flash" id="ctCamFlash" aria-pressed="false" aria-label="플래시(손전등) 켜기·끄기">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.4 2.6 5.2 13.5h5.6l-1 7.9 8.2-11h-5.6l1-7.8z" fill="currentColor" fill-opacity=".2"/></svg>
+        <span id="ctCamFlashTx">플래시 OFF</span>
+      </button>
+    </div>
+
+    <!-- 하단 반투명 한 줄: 사진 찍기(셔터 파동) · 말로(파장) · 작게 보기 -->
+    <div class="ct-cam-bot" id="ctCamBot">
+      <button type="button" class="ct-shutter" id="ctCamShutter" aria-label="사진 찍기">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.5h3l1.6-2.3h6.8L17 8.5h3v10.2H4z"/><circle cx="12" cy="13.3" r="3.1"/></svg>
+        <span>사진 찍기</span>
+      </button>
+      <button type="button" class="ct-mic" id="ctCamVoice" aria-label="말로 — 카메라를 작게 접고 바로 말하기">
+        <span class="ct-mic-wave" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+          <i></i><i></i><i></i><i></i>
+        </span>
+        <span class="ct-mic-txt">말로</span>
+      </button>
+      <button type="button" class="ct-gbtn ct-pipbtn" id="ctCamPipBtn" aria-pressed="false" aria-label="작게 보기 — 위쪽 작은 창으로 접고 톡방·지도 보기">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="15" rx="2.6"/><rect x="12.5" y="11.5" width="6.5" height="5.5" rx="1.4" fill="currentColor" fill-opacity=".32"/></svg>
+        <span>작게 보기</span>
+      </button>
+    </div>
+
+    <!-- PiP 전용 미니 조작 · 상태 배지 -->
+    <div class="ct-pip-ui" id="ctPipUi">
+      <div class="ct-pip-btns">
+        <button type="button" id="ctPipFull" aria-label="크게 보기 — 전체 카메라로 펼치기" title="크게 보기">⤢</button>
+        <button type="button" id="ctPipClose" aria-label="카메라 닫기" title="카메라 닫기">×</button>
+      </div>
+      <span class="ct-pip-badge" id="ctPipBadge"><i aria-hidden="true"></i><span id="ctPipBadgeTx">실시간</span></span>
+    </div>
+
+    <div class="ct-cam-toast" id="ctCamToast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
 <script src="assets/hls.min.js?v=557"></script>
-<script src="assets/talk-mode.js?v=802s4"></script>
+<script src="assets/talk-mode.js?v=803cam"></script>
+<script src="assets/rk-talk-cam-v803.js?v=803cam"></script>
 </body>
 </html>

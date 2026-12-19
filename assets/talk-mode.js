@@ -1502,6 +1502,21 @@
     opts = opts || {};
     text = String(text || '').replace(/\s+/g, ' ').trim();
     if (!text) return;
+    /* v803 — 만능 카메라 오버레이가 열려 있으면 “사진 찍어”·사진에 대한 질문을 카메라 모듈이 먼저 받는다 */
+    try { if (window.__talkCam && typeof window.__talkCam.handleTalkText === 'function' && window.__talkCam.handleTalkText(text)) return; } catch (eCam) {}
+    /* v803 — 말로: “만능 카메라 열어줘” · “사진 찍어줘” → talk.html 유리 카메라 오버레이 */
+    var camCmd = matchCamTalkCmd(text);
+    if (camCmd) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      noteActivity(); updateAuto();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      if (!openTalkCam()) { addBubble('ai', '만능 카메라를 열지 못했어요. 아래 [만능 카메라] 버튼을 눌러 주세요.'); return; }
+      finishWithReply('네! 만능 카메라 열었어요. 무엇이든 찍으면 레키가 바로 판독해 드려요.', { intent: 'camera', command: camCmd.kind }, null);
+      return;
+    }
     /* v801n — 말로 채팅방 글 지우기: 네트워크 지연 없이 즉시 (생각·말하기 중에도 바로 비움) */
     if (matchChatClearCmd(text)) {
       if (state.rec) stopRec('cancel');
@@ -2461,7 +2476,11 @@
     else startRec();
   });
   $('#inputBar').addEventListener('submit', function (e) { e.preventDefault(); submitInput(); });
-  photoBtn.addEventListener('click', function () { try { photoInput.click(); } catch (e) {} });
+  photoBtn.addEventListener('click', function () {
+    /* v803 — [만능 카메라] 버튼: talk.html 반투명 유리 카메라 오버레이를 바로 연다 (실패 시 기존 사진 선택) */
+    if (openTalkCam()) return;
+    try { photoInput.click(); } catch (e) {}
+  });
   photoInput.addEventListener('change', function () {
     var f = photoInput.files && photoInput.files[0];
     if (!f) return;
@@ -3072,6 +3091,14 @@
     tryRun();
   }
 
+  /* v803 — 📸 만능 카메라: talk.html 안에서 반투명 유리 오버레이로 연다 (본 앱 iframe 대신) */
+  function openTalkCam() {
+    try {
+      if (window.__talkCam && typeof window.__talkCam.open === 'function') { window.__talkCam.open(); return true; }
+    } catch (e) {}
+    return false;
+  }
+
   /* ── [전체 메뉴 한눈에 보기 (60+)] 4분야 서랍 (일반 고객 메뉴만) ──
      v801r — 관리자(4984) 전용 메뉴(청구·견적·회원결재·정산·서류함·라이드 ERP·작업일보·출동 관제·광고현황 관리)는
      일반 4분야에서 빼내 별도 🔒 관리자 탭(ADMIN_MENU)으로 따로 묶고 평소 잠가 둔다. */
@@ -3286,7 +3313,7 @@
   var PF_ORDER = ['cctv', 'ai', 'tv'];
   var PF_OPEN = {
     cctv: function () { openViewFrom('cctv', 'right'); },
-    ai: function () { openFullApp({ key: 'cam' }, '만능 카메라'); },
+    ai: function () { if (!openTalkCam()) openFullApp({ key: 'cam' }, '만능 카메라'); },
     tv: function () { openViewFrom('youtube', 'right'); }
   };
   var pfStage = $('#pfStage'), pfDeck = $('#pfDeck'), pfDots = $('#pfDots');
@@ -3578,6 +3605,18 @@
     });
   }
 
+  /* v803 — 말로: “만능 카메라 열어줘” · “사진 찍어줘” → talk.html 만능 카메라 오버레이 (세부 메뉴는 본 앱 카메라로 양보) */
+  function matchCamTalkCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    if (/(번역|스캔|첨부|갤러리|명함|등록증|번호판\s*읽|계기판|타이어|유가|부품\s*가격|4컷|사고\s*부위|차량\s*특장|손글씨)/.test(s)) return null;
+    var t = s.replace(/\s+/g, '');
+    if (/^(만능)?카메라(를|좀|한번|한번만)?(열어|열어줘|열어주세요|열어봐|켜|켜줘|켜주세요|보여|보여줘|보여주세요|실행|찍어|찍어줘|찍어주세요)$/.test(t)) return { kind: 'open' };
+    if (/^(사진|현장사진|사진기)(를|좀|한번|한번만)?(찍어|찍어줘|찍어주세요|찍어봐|찍자|촬영해|촬영해줘|촬영|켜|켜줘|열어|열어줘)$/.test(t)) return { kind: 'open' };
+    if (/^(만능카메라|카메라|사진찍기|사진찍어)$/.test(t)) return { kind: 'open' };
+    return null;
+  }
+
   /* v802 — “전체 메뉴 보여줘” · “유리 폴더 보여줘” · “메뉴 보여줘” → 유리 폴더/아이콘 화면 */
   function matchGlassMenuCmd(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
@@ -3668,7 +3707,12 @@
       openViewFrom(v, 'right');
       return;
     }
-    if (act.indexOf('gate:') === 0) { openFullApp({ key: act.slice(5) }, name); return; }
+    if (act.indexOf('gate:') === 0) {
+      var gk = act.slice(5);
+      /* v803 — 만능 카메라(cam)는 talk.html 유리 카메라 오버레이로 */
+      if (gk === 'cam' && openTalkCam()) return;
+      openFullApp({ key: gk }, name); return;
+    }
     if (act.indexOf('adm:') === 0) { openFullApp({ adm: act.slice(4) }, name); return; }
     if (act === 'calc') { openFullApp({ fn: 'rkDocCenter', args: ['calc'] }, name); return; }
     if (act === 'box') { openFullApp({ fn: 'rkDocCenter', args: ['box'] }, name); return; }
@@ -4088,7 +4132,11 @@
       try { console.log('[talk] marquee -> view ' + v); } catch (eM1) {}
       return;
     }
-    if (act.indexOf('gate:') === 0) { openFullApp({ key: act.slice(5) }, '만능 카메라'); return; }
+    if (act.indexOf('gate:') === 0) {
+      var mk = act.slice(5);
+      if (mk === 'cam' && openTalkCam()) return;
+      openFullApp({ key: mk }, '만능 카메라'); return;
+    }
   }
   function initMarquee() {
     renderMarquee();
@@ -4253,6 +4301,9 @@
   /* 검증용(읽기 전용 성격의 디버그 핸들) */
   window.__talk = {
     state: state, openView: openView, handleUserText: handleUserText,
+    addBubble: addBubble, showTyping: showTyping, hideTyping: hideTyping, setStatus: setStatus,
+    finishTurn: finishTurn, noteActivity: noteActivity, updateAuto: updateAuto, updateRekki: updateRekki, updateGrabLabel: updateGrabLabel,
+    openTalkCam: openTalkCam, matchCamTalkCmd: matchCamTalkCmd,
     cctvState: cctvState, parseRoute: parseRoute, runRouteFromText: runRouteFromText,
     ytState: ytState, parseYoutubeQuery: parseYoutubeQuery, runYoutubeFromText: runYoutubeFromText,
     recState: recState,
