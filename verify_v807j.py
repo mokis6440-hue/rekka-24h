@@ -199,7 +199,7 @@ def main():
             rq = urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0', 'Cache-Control': 'no-cache'})
             with urllib.request.urlopen(rq, timeout=30) as r:
                 return r.status, r.read()
-        for fn, q in [('talk.html', '?t=%d' % int(time.time())), ('assets/talk-mode.js', '?v=807j&b=1'), ('assets/talk-mode.css', '?v=807j&b=1'), ('sw.js', '?t=%d' % int(time.time()))]:
+        for fn, q in [('talk.html', '?t=%d' % int(time.time())), ('assets/talk-mode.js', '?v=807j&b=2'), ('assets/talk-mode.css', '?v=807j&b=2'), ('sw.js', '?t=%d' % int(time.time()))]:
             try:
                 code, data = get(base_live + fn + q)
                 local = open(os.path.join(ROOT, fn), 'rb').read()
@@ -212,8 +212,8 @@ def main():
         try:
             code, sw = get(base_live + 'sw.js?t=%d' % int(time.time()))
             swt = sw.decode('utf-8', 'ignore')
-            check("실서버 sw.js CACHE = rekka-24h-v807j + CORE talk.html?v=807j + talk-mode.js/css?v=807j&b=1",
-                  "var CACHE = 'rekka-24h-v807j'" in swt and "'./talk.html?v=807j'" in swt and './assets/talk-mode.js?v=807j&b=1' in swt and './assets/talk-mode.css?v=807j&b=1' in swt)
+            check("실서버 sw.js CACHE = rekka-24h-v807j + CORE talk.html?v=807j + talk-mode.js/css?v=807j&b=2",
+                  "var CACHE = 'rekka-24h-v807j'" in swt and "'./talk.html?v=807j'" in swt and './assets/talk-mode.js?v=807j&b=2' in swt and './assets/talk-mode.css?v=807j&b=2' in swt)
         except Exception as ex:
             check('실서버 sw.js CACHE = rekka-24h-v807j', False, str(ex)[:120])
 
