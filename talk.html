@@ -10,7 +10,7 @@
 <meta name="description" content="렉카연대 24시 — 위 앱 화면(자동 말림) + 아래 레키 톡방(톡으로 말하기 · 말로 다 한다)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon-64.png">
-<link rel="stylesheet" href="assets/talk-mode.css?v=810">
+<link rel="stylesheet" href="assets/talk-mode.css?v=811">
 <!-- v803hud — 📸 만능 카메라 사이버 HUD · 레이더 스캔 · 영문 텔레메트리 추가 -->
 <link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=807i">
 </head>
@@ -331,11 +331,17 @@
         <div class="tr-view-head">
           <b>유튜브</b>
           <span class="tr-sub" id="ytSub">말씀하시면 위 화면에 바로 틀어 드려요</span>
+          <!-- v811 — 유튜브 2분할 토글: 켜면 플레이어 2칸 동시 표시(터치/활성 1칸만 소리 ON · 나머지 자동 음소거) -->
+          <button type="button" class="tr-mini-btn tr-yt-splitbtn" id="ytSplitBtn" aria-pressed="false" aria-label="유튜브 2분할 — 두 화면을 동시에, 소리는 한 칸만">2분할</button>
         </div>
         <!-- v801m — 유튜브 화면 위 검색창(#ytForm) 제거: 아래 채팅·마이크로 말해서 검색·재생 -->
-        <div class="tr-yt-player-wrap" id="ytPlayerWrap">
+        <div class="tr-yt-player-wrap" id="ytPlayerWrap" data-split="0">
           <div class="tr-yt-empty" id="ytEmpty">영상이 여기에 재생돼요</div>
           <iframe id="ytFrame" class="tr-yt-frame" title="유튜브 플레이어" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+          <!-- v811 — 2분할 두 번째 칸(기본 숨김 · 터치/활성 1칸만 소리 ON, 나머지는 자동 음소거) -->
+          <iframe id="ytFrame2" class="tr-yt-frame tr-yt-frame2" title="유튜브 플레이어 2" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+          <button type="button" class="tr-yt-snd" id="ytSnd1" aria-label="첫 번째 칸 소리 켜기" aria-pressed="true" hidden>🔊</button>
+          <button type="button" class="tr-yt-snd tr-yt-snd2" id="ytSnd2" aria-label="두 번째 칸 소리 켜기" aria-pressed="false" hidden>🔇</button>
         </div>
         <div class="tr-yt-fallback" id="ytFallback" hidden>
           <a class="tr-naver-open" id="ytFallbackLink" href="https://www.youtube.com/" target="_blank" rel="noopener">유튜브에서 검색 열기</a>
@@ -714,6 +720,12 @@
       <button type="button" class="tr-vfb-retry" id="voiceRetryBtn">🎙️ 다시 말로 하기</button>
     </div>
 
+    <!-- v811 — 0원 무료 음성 모드(OpenAI 충전금 소진·stt 장애 시 자동 전환): 조용한 1줄 안내 -->
+    <div class="tr-zerobar" id="zeroBar" hidden role="status" aria-live="polite">
+      <span class="tr-zero-dot" aria-hidden="true"></span>
+      <span class="tr-zero-tx" id="zeroBarTx">무료 간편 모드 · CCTV·지도·요금표·전화 1599-4984·서류·날씨는 말로 그대로 돼요</span>
+    </div>
+
     <!-- v808 — 2안: 하단 유리 반원 아크 메뉴 (유리 폴더 칩 탭 시 · 채팅 영역 하단 입력창 바로 위에서 깔끔하게 클리핑 · 상단 모니터 가림 0) -->
     <div class="tr-arc" id="folderArc" hidden>
       <div class="tr-arc-bd" id="folderArcBd" aria-hidden="true"></div>
@@ -764,6 +776,91 @@
     </form>
   </section>
 
+</div>
+
+
+<!-- v811 — 바로출동: 위치기반 CCTV 관제 풀스크린(100%) + 반투명 미니 채팅 오버레이 -->
+<div id="goNow" class="gn-root" hidden role="dialog" aria-modal="true" aria-label="바로출동 — 위치기반 CCTV 관제">
+  <div class="gn-map" id="gnMap" aria-label="내 위치 핀 지도"></div>
+  <div class="gn-top">
+    <button type="button" class="gn-back" id="gnBack" aria-label="레키 톡방으로 돌아가기">←</button>
+    <div class="gn-ttl"><b>바로출동</b><span>위치기반 CCTV 관제</span></div>
+    <a class="gn-tel" id="gnTel" href="tel:15994984" aria-label="1599-4984 전화 걸기">📞 1599-4984</a>
+  </div>
+  <div class="gn-zoom" role="group" aria-label="지도 확대·축소">
+    <button type="button" id="gnZoomIn" aria-label="지도 확대">＋</button>
+    <button type="button" id="gnZoomOut" aria-label="지도 축소">−</button>
+  </div>
+  <span class="gn-map-attr" aria-hidden="true">© OpenStreetMap</span>
+
+  <div class="gn-bottom" id="gnBottom">
+    <div class="gn-cctv" id="gnCctv" aria-label="주변 도로 CCTV 2곳 — 거리순, 톡 하면 라이브"></div>
+    <div class="gn-chips" id="gnChips" role="group" aria-label="증상 선택">
+      <button type="button" class="gn-chip" data-sym="견인">견인</button>
+      <button type="button" class="gn-chip" data-sym="사고">사고</button>
+      <button type="button" class="gn-chip" data-sym="구난">구난</button>
+      <button type="button" class="gn-chip" data-sym="빵구">빵구</button>
+      <button type="button" class="gn-chip" data-sym="방전">방전</button>
+      <button type="button" class="gn-chip" data-sym="정비">정비</button>
+    </div>
+    <!-- 반투명 미니 레키·마이크 바 — 톡 치면 채팅창 슬쩍 펼침 / 다시 누르면 접힘 -->
+    <div class="gn-mini" id="gnMini">
+      <button type="button" class="gn-mini-bar" id="gnMiniBar" aria-expanded="false" aria-controls="gnChat">
+        <img class="gn-mini-av" src="assets/rekki-fam-son-v799.webp?v=799b" alt="" aria-hidden="true">
+        <span class="gn-mini-tx"><b>레키에게 말로</b><i id="gnMiniSub">지도 그대로 두고 계속 물어보세요</i></span>
+        <span class="gn-mini-caret" aria-hidden="true">▴</span>
+      </button>
+      <button type="button" class="gn-mini-mic" id="gnMiniMic" aria-label="말로 질문하기" aria-pressed="false">🎙️</button>
+    </div>
+    <div class="gn-chat" id="gnChat" hidden aria-live="polite">
+      <div class="gn-chat-log" id="gnChatLog"></div>
+      <form class="gn-chat-form" id="gnChatForm" autocomplete="off">
+        <input type="text" id="gnChatInput" class="gn-chat-input" placeholder="글로 적어도 됩니다" aria-label="레키에게 질문">
+        <button type="submit" class="gn-chat-send" aria-label="보내기">↑</button>
+        <button type="button" class="gn-chat-micbtn" id="gnChatMic" aria-label="말로 질문하기">🎙️</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 접수 카드(원링크 3칸) — 증상 칩을 고르면 스르륵 열림 -->
+  <div class="gn-sheet-bd" id="gnSheetBd" hidden aria-hidden="true"></div>
+  <div class="gn-sheet" id="gnSheet" hidden role="region" aria-label="출동 접수 카드 — 원링크">
+    <div class="gn-sheet-hd">
+      <b id="gnSheetTitle">출동 접수</b>
+      <span class="gn-sheet-sym" id="gnSheetSym">견인</span>
+      <button type="button" class="gn-sheet-x" id="gnSheetX" aria-label="접수 카드 닫기">✕</button>
+    </div>
+    <div class="gn-sheet-body" id="gnSheetBody">
+      <label class="gn-fld"><span>① 고객 연락처 <em>필수</em></span>
+        <input id="gnPhone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="tel" aria-required="true">
+      </label>
+      <label class="gn-fld"><span>② 차종 / 번호판</span>
+        <input id="gnCar" type="text" maxlength="40" placeholder="예: 5톤 견인 · 82가0291" autocomplete="off">
+      </label>
+      <div class="gn-fld gn-fld-photo">
+        <span>③ 현장 사진 <em>선택</em></span>
+        <input id="gnPhoto" type="file" accept="image/*" capture="environment" hidden>
+        <button type="button" class="gn-photo-btn" id="gnPhotoBtn">📷 현장 사진 1장</button>
+        <span class="gn-photo-info" id="gnPhotoInfo">0장</span>
+        <img class="gn-photo-thumb" id="gnPhotoThumb" alt="현장 사진 미리보기" hidden>
+      </div>
+      <label class="gn-consent"><input type="checkbox" id="gnConsent">
+        <span>개인정보 이용 동의(출동 연결용) — 배정된 담당 기사님 연락 연결에만 실번호 사용 (외부 비공개)</span>
+      </label>
+      <p class="gn-hint" id="gnHint" hidden></p>
+      <button type="button" class="gn-submit" id="gnSubmit">바로 접수</button>
+    </div>
+    <div class="gn-done" id="gnDone" hidden>
+      <p class="gn-done-ttl"><b>접수 완료</b> <span id="gnDoneCode"></span></p>
+      <p class="gn-done-tx" id="gnDoneTx">배정된 담당 기사님이 <b>1599-4984</b>로 연락드려요. 접수 알림 문자는 <b>010-8753-4982</b>로 보낼 수 있어요.</p>
+      <div class="gn-done-btns">
+        <button type="button" class="gn-done-btn" id="gnDocConsent">구난동의서</button>
+        <button type="button" class="gn-done-btn" id="gnDocFee">표준 요금표</button>
+        <a class="gn-done-btn gn-done-tel" href="tel:15994984">📞 1599-4984 전화</a>
+        <a class="gn-done-btn gn-done-sms" id="gnDoneSms" href="sms:01087534982">📩 접수 문자 010-8753-4982</a>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- v803 — 📸 만능 카메라: 반투명 유리 오버레이 (① 전체 촬영 → ② 촬영 직후 위쪽 작게 보기 PiP + 톡방 복귀) -->
@@ -867,7 +964,7 @@
 <script src="assets/hls.min.js?v=557"></script>
 <!-- v807h — talk.html 공용 주변 휴게소·졸음쉼터 목록 헬퍼(index.html nearbyLocalList 이식) -->
 <script src="assets/rk-nearby-v807h.js?v=807i"></script>
-<script src="assets/talk-mode.js?v=810"></script>
+<script src="assets/talk-mode.js?v=811"></script>
 <script src="assets/rk-talk-cam-v803.js?v=809"></script>
 </body>
 </html>

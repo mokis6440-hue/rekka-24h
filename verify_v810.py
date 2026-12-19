@@ -19,7 +19,7 @@ SHOTS = '/workspace/shots/v810'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8873
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=810&dev=4984'
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=811&dev=4984'
 WORKER_BASE = 'https://rekka-ai-proxy.mokis6440.workers.dev/'
 
 fails = []
@@ -93,7 +93,7 @@ def main():
     if not LIVE:
         httpd = base.TS(('127.0.0.1', PORT), functools.partial(base.H, directory=ROOT))
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    base_url = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=810&dev=4984' % PORT)
+    base_url = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=811&dev=4984' % PORT)
     print('URL', base_url, 'LIVE' if LIVE else 'LOCAL', flush=True)
 
     st = {'logs': [], 'reqs': [], 'stt': [], 'sttBodies': [], 'aiReqs': [], 'tts': [],
@@ -179,13 +179,13 @@ def main():
           const css = (document.querySelector('link[href*="talk-mode.css"]') || {}).href || '';
           let sw = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); } catch (e) {}
           return { js, css, talk: !!window.__talk,
-            cache: sw.includes("var CACHE = 'rekka-24h-v810'"),
-            core: sw.includes("'./talk.html?v=810'") && sw.includes("'./assets/talk-mode.js?v=810'") && sw.includes("'./assets/talk-mode.css?v=810'"),
-            note: sw.indexOf('v810 — 2026-12-20') >= 0,
+            cache: sw.includes("var CACHE = 'rekka-24h-v811'"),
+            core: sw.includes("'./talk.html?v=811'") && sw.includes("'./assets/talk-mode.js?v=811'") && sw.includes("'./assets/talk-mode.css?v=811'"),
+            note: sw.indexOf('v811 — 2026-12-20') >= 0,
             scripts: document.querySelectorAll('script[data-talk-bundle]').length, links: document.querySelectorAll('link[data-talk-bundle]').length };
         }""")
-        check('v810-0 talk-mode.js?v=810 · talk-mode.css?v=810 로드 · sw.js CACHE rekka-24h-v810 + CORE talk ?v=810 + v810 주석 · 첫 화면 지연 묶음 0',
-              v0['talk'] and 'talk-mode.js?v=810' in v0['js'] and 'talk-mode.css?v=810' in v0['css'] and v0['cache'] and v0['core'] and v0['note']
+        check('v810-0 (v811 태그) talk-mode.js?v=811 · talk-mode.css?v=811 로드 · sw.js CACHE rekka-24h-v811 + CORE talk ?v=811 + v811 주석 · 첫 화면 지연 묶음 0',
+              v0['talk'] and 'talk-mode.js?v=811' in v0['js'] and 'talk-mode.css?v=811' in v0['css'] and v0['cache'] and v0['core'] and v0['note']
               and v0['scripts'] == 0 and v0['links'] == 0, v0)
 
         # ── 1. 상단 [↻] 새로고침 버튼 (412×900) ──
@@ -201,7 +201,7 @@ def main():
         pg.click('#refreshBtn'); pg.wait_for_timeout(180)
         arm1 = pg.evaluate("() => ({ arm: document.querySelector('#refreshBtn').classList.contains('is-arm'), txt: document.querySelector('#refreshBtn').textContent.trim(), armed: window.__talkRefreshArmed === true, href: location.href, run: window.__talkRefreshRun || 0 })")
         check('v810-①b [↻] 1탭 → 오터치 방지 «확인»(is-arm · 주황) 로 바뀌고 그 시점엔 새로고침/이동 없음(2탭 대기)',
-              arm1['arm'] is True and arm1['txt'] == '확인' and arm1['armed'] is True and arm1['run'] == 0 and ('v=810' in arm1['href']), arm1)
+              arm1['arm'] is True and arm1['txt'] == '확인' and arm1['armed'] is True and arm1['run'] == 0 and ('v=811' in arm1['href']), arm1)
         pg.wait_for_timeout(2850)
         arm2 = pg.evaluate("() => ({ arm: document.querySelector('#refreshBtn').classList.contains('is-arm'), txt: document.querySelector('#refreshBtn').textContent.trim(), armed: window.__talkRefreshArmed === true })")
         check('v810-①c «확인» 상태는 2.6초 뒤 자동 해제(«↻» 복귀 · armed 해제) — 안 누르면 새로고침 안 함', arm2['arm'] is False and arm2['txt'] == '↻' and arm2['armed'] is False, arm2)
@@ -220,7 +220,7 @@ def main():
               and 'rk-test-v810' not in (fr1.get('keys') or [])
               and bool(re.match(r'^.*/talk\.html\?r=\d+$', str(info1.get('url') or '')))
               and fr1['run'] >= 1 and 'swFound' in info1 and 'swUpdated' in info1 and 'swUnregistered' in info1
-              and ('v=810' in fr1['href']), (fr1, info1))
+              and ('v=811' in fr1['href']), (fr1, info1))
         pg.evaluate("() => { window.__talkNoNav = false; }")
 
         # ── 4. 유튜브 뷰 스피커 ↔ 유튜브 ⚙️·음악 막대 겹침 0 (412×900) ──
@@ -539,7 +539,7 @@ def main():
             nav_ok = False
         pg3.wait_for_timeout(1600)
         nav = pg3.evaluate("() => ({ url: location.href, alive: !!window.__talk && !!window.__talk.aiChatFetch, btn: !!document.getElementById('refreshBtn') })")
-        check('v810-①f [↻] 2탭 실제 실행 → location.replace(pathname + ?r=<시각>) 로 최신판 강제 재이동 · 새 페이지 정상 부팅(talk-mode v810 · [↻] 버튼 유지)',
+        check('v810-①f [↻] 2탭 실제 실행 → location.replace(pathname + ?r=<시각>) 로 최신판 강제 재이동 · 새 페이지 정상 부팅(talk-mode v811 · [↻] 버튼 유지)',
               nav_ok and re.search(r'talk\.html\?r=\d+', nav['url']) is not None and nav['alive'] is True and nav['btn'] is True, (nav_ok, nav))
         # SW 등록이 가능한 환경이면 update/unregister 까지 실제 확인
         sw_reg = pg3.evaluate("async () => { try { if (!navigator.serviceWorker) return { skip: true }; const r = await navigator.serviceWorker.register('./sw.js'); return { ok: !!r }; } catch (e) { return { err: String(e && e.message || e).slice(0, 80) }; } }")

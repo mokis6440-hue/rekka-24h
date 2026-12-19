@@ -1,21 +1,21 @@
 {
-  "version": "v801u",
-  "date": "2026-12-19",
-  "weekday": "토",
-  "weekdayKo": "토요일",
-  "title": "산타 모자 & 미니 트리 안전출동 레키",
-  "badge": "12/19 토 · 크리스마스 D-6",
-  "caption": "크리스마스 D-6, 오늘도 안전출동 준비 끝!",
+  "version": "v811",
+  "date": "2026-12-20",
+  "weekday": "일",
+  "weekdayKo": "일요일",
+  "title": "루돌프 뿔 & 마시멜로 코코아 레키",
+  "badge": "12/20 일 · 크리스마스 D-5",
+  "caption": "크리스마스 D-5, 따뜻한 일요일 아침 레키!",
   "season": "겨울",
   "weather": "눈",
   "features": [
-    "빨간 산타 모자",
-    "꾸며진 미니 크리스마스 트리",
-    "선물 상자 두 개",
-    "눈 내린 주말 아침"
+    "루돌프 뿔 머리띠 (빨간 코)",
+    "크리스마스 전구 가랜드",
+    "마시멜로 핫코코아 머그컵",
+    "눈 내린 일요일 아침"
   ],
-  "image": "assets/rekki-daily.png?v=801t",
-  "motion": "assets/rekki-daily-motion.mp4?v=801t",
-  "poster": "assets/rekki-daily.png?v=801t",
+  "image": "assets/rekki-daily.png?v=811",
+  "motion": "assets/rekki-daily-motion.mp4?v=811",
+  "poster": "assets/rekki-daily.png?v=811",
   "maker": "haru-han-beon rekki transformation"
 }

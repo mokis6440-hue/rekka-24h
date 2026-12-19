@@ -19,7 +19,7 @@ SHOTS = '/workspace/shots/v808'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8867
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=810&dev=4984'
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=811&dev=4984'
 
 fails = []
 def check(name, cond, extra=''):
@@ -39,7 +39,7 @@ def main():
     if not LIVE:
         httpd = base.TS(('127.0.0.1', PORT), functools.partial(base.H, directory=ROOT))
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    url = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=810&dev=4984' % PORT)
+    url = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=811&dev=4984' % PORT)
     if LIVE: url += '&t=%d' % int(time.time())
     print('URL', url, 'LIVE' if LIVE else 'LOCAL', flush=True)
 
@@ -80,8 +80,8 @@ def main():
         pg.wait_for_timeout(2700 if LIVE else 2400)
 
         # ══ 0. 버전 ══
-        v0 = pg.evaluate("""async () => { const js=(document.querySelector('script[src*="talk-mode.js"]')||{}).src||''; const css=(document.querySelector('link[href*="talk-mode.css"]')||{}).href||''; let sw=''; try { sw = await (await fetch('sw.js?t='+Date.now())).text(); } catch(e) {} return { js, css, talk: !!window.__talk, cache809: sw.includes(\"var CACHE = 'rekka-24h-v810'\") }; }""")
-        check('v809-0 talk-mode.js?v=810 · talk-mode.css?v=810 로드 · sw.js CACHE rekka-24h-v809b', v0['talk'] and 'talk-mode.js?v=810' in v0['js'] and 'talk-mode.css?v=810' in v0['css'] and v0['cache809'], v0)
+        v0 = pg.evaluate("""async () => { const js=(document.querySelector('script[src*="talk-mode.js"]')||{}).src||''; const css=(document.querySelector('link[href*="talk-mode.css"]')||{}).href||''; let sw=''; try { sw = await (await fetch('sw.js?t='+Date.now())).text(); } catch(e) {} return { js, css, talk: !!window.__talk, cache809: sw.includes(\"var CACHE = 'rekka-24h-v811'\") }; }""")
+        check('v809-0 talk-mode.js?v=810 · talk-mode.css?v=810 로드 · sw.js CACHE rekka-24h-v809b', v0['talk'] and 'talk-mode.js?v=811' in v0['js'] and 'talk-mode.css?v=811' in v0['css'] and v0['cache809'], v0)
 
         # ══ ⑩ 순환 첫인사 (첫 상호작용 전에 확인) ══
         g0 = pg.evaluate("""() => { const b=document.querySelector('#bubbles .tr-msg.ai[data-greet="1"] .tr-bub > span'); return { txt: b ? b.textContent : (document.querySelector('#bubbles .tr-msg.ai .tr-bub')||{}).textContent || '', g: window.__talkGreeting, cls: document.querySelector('#bubbles .tr-msg.ai').className }; }""")

@@ -18,7 +18,7 @@ os.makedirs(SHOTS_E, exist_ok=True)
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8844
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=810&dev=4984'
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=811&dev=4984'
 _CHL = '/workspace/.cache/chlibs/usr/lib/x86_64-linux-gnu'
 if os.path.isdir(_CHL) and _CHL not in (os.environ.get('LD_LIBRARY_PATH') or ''):
     os.environ['LD_LIBRARY_PATH'] = _CHL + ((':' + os.environ['LD_LIBRARY_PATH']) if os.environ.get('LD_LIBRARY_PATH') else '')
@@ -2196,11 +2196,11 @@ def run_v807h_block(br, url, LIVE):
       const t = await (await fetch('talk.html?t=' + Date.now())).text();
       const sw = await (await fetch('sw.js?t=' + Date.now())).text();
       const idx = await (await fetch('index.html?t=' + Date.now())).text();
-      return { css: t.includes('assets/talk-mode.css?v=810'), js: t.includes('assets/talk-mode.js?v=810'), camc: t.includes('assets/rk-talk-cam-v803.css?v=807i'), camj: t.includes('assets/rk-talk-cam-v803.js?v=809'),
+      return { css: t.includes('assets/talk-mode.css?v=811'), js: t.includes('assets/talk-mode.js?v=811'), camc: t.includes('assets/rk-talk-cam-v803.css?v=807i'), camj: t.includes('assets/rk-talk-cam-v803.js?v=809'),
         nearby: t.includes('assets/rk-nearby-v807h.js?v=807i'), lock: t.includes('rk-prelaunch-lock.js?v=3'), old: t.includes('?v=807h') || t.includes('?v=807g') || t.includes('?v=807j'),
-        cache: sw.includes("var CACHE = 'rekka-24h-v810'"), core: sw.includes("'./talk.html?v=810'") && sw.includes("'./assets/talk-mode.js?v=810'") && sw.includes("'./assets/talk-mode.css?v=810'") && sw.includes("'./assets/rk-nearby-v807h.js?v=807i'") && sw.includes("'./assets/rk-prelaunch-lock.js?v=3'") && sw.includes("'./assets/rk-life-v731.js?v=807i'") && sw.includes("'./assets/rk-docscan-v655.js?v=807i'") && sw.includes("'./assets/rk-admin-warn-v789.js?v=807i&b=1'"),
+        cache: sw.includes("var CACHE = 'rekka-24h-v811'"), core: sw.includes("'./talk.html?v=811'") && sw.includes("'./assets/talk-mode.js?v=811'") && sw.includes("'./assets/talk-mode.css?v=811'") && sw.includes("'./assets/rk-nearby-v807h.js?v=807i'") && sw.includes("'./assets/rk-prelaunch-lock.js?v=3'") && sw.includes("'./assets/rk-life-v731.js?v=807i'") && sw.includes("'./assets/rk-docscan-v655.js?v=807i'") && sw.includes("'./assets/rk-admin-warn-v789.js?v=807i&b=1'"),
         adminWarn: idx.includes('assets/rk-admin-warn-v789.js?v=807i') && !idx.includes('assets/rk-admin-warn-v789.js?v=789c'),
-        comment: sw.includes('v809 — 2026-12-20') && sw.includes('v809b — 2026-12-20') && sw.includes('v810 — 2026-12-20') };
+        comment: sw.includes('v809 — 2026-12-20') && sw.includes('v809b — 2026-12-20') && sw.includes('v810 — 2026-12-20') && sw.includes('v811 — 2026-12-20') };
     }""")
     check('v810-0 버전 태그: talk.html talk-mode.css/js?v=810(그 외 cam css ?v=807i · rk-nearby-v807h.js · lock v=3 · 807h/807g/807j 잔존 0) · sw.js CACHE rekka-24h-v810 + CORE talk ?v=810 + rk-admin-warn v=807i · index.html 관리자 경고 v=807i',
           ver['css'] and ver['js'] and ver['camc'] and ver['camj'] and ver['nearby'] and ver['lock'] and ver['old'] is False and ver['cache'] and ver['core'] and ver['comment'] and ver['adminWarn'], ver)
@@ -2933,7 +2933,7 @@ def main():
     if not LIVE:
         httpd = TS(('127.0.0.1', PORT), functools.partial(H, directory=ROOT))
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    base = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=810&dev=4984' % PORT)
+    base = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=811&dev=4984' % PORT)
     url = base + ('&t=%d' % int(time.time()) if LIVE else '')
     print('URL', url, 'LIVE' if LIVE else 'LOCAL', flush=True)
 
@@ -4566,7 +4566,7 @@ def main():
         try:
             code, sw = get(base_live + 'sw.js?t=%d' % int(time.time()))
             swt = sw.decode('utf-8', 'ignore')
-            check('실서버 sw.js CACHE = rekka-24h-v810 + CORE talk ?v=810 + rk-nearby-v807h · rk-admin-warn v=807i · lock v=3', "var CACHE = 'rekka-24h-v810'" in swt and "'./talk.html?v=810'" in swt and './assets/rk-talk-cam-v803.js?v=809' in swt and './assets/talk-mode.js?v=810' in swt and './assets/talk-mode.css?v=810' in swt and './assets/rk-nearby-v807h.js?v=807i' in swt and './assets/rk-admin-warn-v789.js?v=807i&b=1' in swt and './assets/rk-prelaunch-lock.js?v=3' in swt)
+            check('실서버 sw.js CACHE = rekka-24h-v810 + CORE talk ?v=810 + rk-nearby-v807h · rk-admin-warn v=807i · lock v=3', "var CACHE = 'rekka-24h-v811'" in swt and "'./talk.html?v=811'" in swt and './assets/rk-talk-cam-v803.js?v=809' in swt and './assets/talk-mode.js?v=811' in swt and './assets/talk-mode.css?v=811' in swt and './assets/rk-nearby-v807h.js?v=807i' in swt and './assets/rk-admin-warn-v789.js?v=807i&b=1' in swt and './assets/rk-prelaunch-lock.js?v=3' in swt)
         except Exception as ex:
             check('실서버 sw.js CACHE = rekka-24h-v807i', False, str(ex)[:120])
 
