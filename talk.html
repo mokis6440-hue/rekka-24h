@@ -11,8 +11,8 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon-64.png">
 <link rel="stylesheet" href="assets/talk-mode.css?v=803">
-<!-- v803 — 📸 만능 카메라 반투명 유리 오버레이(전체 촬영 ↔ 위쪽 작게 보기 PiP · 자동 판독) -->
-<link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=803cam">
+<!-- v803hud — 📸 만능 카메라 사이버 HUD · 레이더 스캔 · 영문 텔레메트리 추가 -->
+<link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=803hud">
 </head>
 <body>
 <div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
@@ -360,6 +360,23 @@
     <img id="ctCamShot" class="ct-cam-shot" alt="촬영한 현장 사진" hidden>
     <div class="ct-cam-flashfx" id="ctCamFlashFx" aria-hidden="true"></div>
 
+    <!-- v803hud — 사이버 HUD · 레이더 스캔 · 영문 텔레메트리 (시야 방해 0 · pointer-events none) -->
+    <div class="ct-hud" id="ctCamHud" aria-hidden="true">
+      <div class="ct-hud-scanwrap"><div class="ct-hud-scan"></div></div>
+      <i class="ct-hud-br tl"></i><i class="ct-hud-br tr"></i><i class="ct-hud-br bl"></i><i class="ct-hud-br br"></i>
+      <div class="ct-hud-cross"><i class="h"></i><i class="v"></i><b></b></div>
+      <div class="ct-hud-tel tl">
+        <i>SYS.VISION // LIVE</i>
+        <i>OCR.PLATE READY · <span id="ctHudOcr">98</span>%</i>
+        <i>SEG.AXLE STANDBY · <span id="ctHudSeg">02</span></i>
+      </div>
+      <div class="ct-hud-tel br">
+        <i>FRAME <span id="ctHudFps">30</span>FPS · AUTO</i>
+        <i>EXP.NIGHT <span id="ctHudEv">+1.8</span>EV</i>
+        <i>GPS LOCK <span id="ctHudGps">37.33°N 126.86°E</span></i>
+      </div>
+    </div>
+
     <!-- 권한 대기·로딩 중에도 휑하지 않게 얇은 유리 안내 -->
     <div class="ct-cam-load" id="ctCamLoad" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="ctCamLoadTx">카메라 준비 중 · 현장/번호판/부품/문서 자동 판독</span></div>
     <button type="button" class="ct-cam-album" id="ctCamAlbum" hidden>앨범에서 고르기</button>
@@ -399,6 +416,11 @@
 
     <!-- PiP 전용 미니 조작 · 상태 배지 -->
     <div class="ct-pip-ui" id="ctPipUi">
+      <div class="ct-pipscan" id="ctPipScan" aria-hidden="true">
+        <div class="ct-pipscan-bar"></div>
+        <span class="ct-pipscan-tx" id="ctPipScanTx">OCR.DECODE</span>
+        <span class="ct-pipscan-ok" id="ctPipScanOk">OK · MATCHED</span>
+      </div>
       <div class="ct-pip-btns">
         <button type="button" id="ctPipFull" aria-label="크게 보기 — 전체 카메라로 펼치기" title="크게 보기">⤢</button>
         <button type="button" id="ctPipClose" aria-label="카메라 닫기" title="카메라 닫기">×</button>
@@ -412,6 +434,6 @@
 
 <script src="assets/hls.min.js?v=557"></script>
 <script src="assets/talk-mode.js?v=803"></script>
-<script src="assets/rk-talk-cam-v803.js?v=803cam"></script>
+<script src="assets/rk-talk-cam-v803.js?v=803hud"></script>
 </body>
 </html>

@@ -43,6 +43,10 @@
   var pipFull = $('ctPipFull'), pipClose = $('ctPipClose');
   var pipBadge = $('ctPipBadge'), pipBadgeTx = $('ctPipBadgeTx');
   var toastEl = $('ctCamToast');
+  /* v803hud — 전체 HUD 텔레메트리 + 촬영 직후 PiP 스캔 HUD */
+  var hudFps = $('ctHudFps'), hudEv = $('ctHudEv'), hudOcr = $('ctHudOcr'), hudSeg = $('ctHudSeg'), hudGps = $('ctHudGps');
+  var pipScanTx = $('ctPipScanTx'), pipScanOk = $('ctPipScanOk');
+  var PIP_CODES = ['OCR.DECODE', 'PART.SCAN', 'DMG.CHECK', 'FEE.SYNC'];
 
   if (!ctCam || !frame || !video || !shutterBtn) return;
 
@@ -53,7 +57,8 @@
     torch: null, torchOn: false,       /* null = 아직 확인 전 · false = 미지원 · true = 지원 */
     shotData: null, shotAt: 0,
     analyzing: false, analyzeSeq: 0, sess: 0,
-    locName: '', tsTimer: 0, toastTimer: 0, fallbackOnce: 0
+    locName: '', tsTimer: 0, toastTimer: 0, fallbackOnce: 0,
+    geo: null, hudTimer: 0, pipCycle: 0, pipSettle: 0, pipIdx: 0, hudState: 'idle'
   };
 
   /* ── 타임마크(날짜·시각·위치 요약) ────────────────────────────────────── */
@@ -62,6 +67,69 @@
     if (stampEl) stampEl.textContent = fmtDate(d) + ' ' + fmtTime(d);
   }
   function setLoc(name) { if (stampLoc) stampLoc.textContent = name || DEFAULT_LOC.name; }
+
+  /* ── v803hud — 사이버 HUD 텔레메트리(전체) + PiP 레이더 스캔 ───────────── */
+  function fmtGeo(g) {
+    if (!g) g = DEFAULT_LOC;
+    var la = Math.abs(Number(g.lat)).toFixed(2), lo = Math.abs(Number(g.lng)).toFixed(2);
+    return la + '°' + (Number(g.lat) >= 0 ? 'N' : 'S') + ' ' + lo + '°' + (Number(g.lng) >= 0 ? 'E' : 'W');
+  }
+  function setHudState(st) {
+    S.hudState = st;
+    try { ctCam.setAttribute('data-hud', st); } catch (e) {}
+  }
+  function pickOther(list, cur) {
+    var out = list.filter(function (x) { return String(x) !== String(cur); });
+    return out[Math.floor(Math.random() * out.length)];
+  }
+  function hudJitter() {
+    if (!S.open || S.mode !== 'full') return;
+    if (hudFps) hudFps.textContent = pickOther(['29', '30', '31'], hudFps.textContent);
+    if (hudEv) hudEv.textContent = pickOther(['+1.6', '+1.7', '+1.8', '+1.9', '+2.0'], hudEv.textContent);
+    if (hudOcr) hudOcr.textContent = pickOther(['94', '95', '96', '97', '98', '99'], hudOcr.textContent);
+    if (hudSeg) {
+      var s = Number(hudSeg.textContent) || 1;
+      hudSeg.textContent = pad2(((s + Math.floor(Math.random() * 29)) % 30) + 1);
+    }
+    clearTimeout(S.hudTimer);
+    S.hudTimer = setTimeout(hudJitter, 1200 + Math.floor(Math.random() * 600)); /* 1.2~1.8초마다 숫자 살짝 변동 */
+  }
+  function hudStart() {
+    clearTimeout(S.hudTimer); S.hudTimer = 0;
+    if (!S.open || S.mode !== 'full') return;
+    if (hudGps) hudGps.textContent = fmtGeo(S.geo);
+    hudJitter();
+  }
+  function hudStop() { clearTimeout(S.hudTimer); S.hudTimer = 0; }
+
+  function pipScanApply() { if (pipScanTx) pipScanTx.textContent = PIP_CODES[S.pipIdx % PIP_CODES.length]; }
+  function pipScanStop() {
+    clearInterval(S.pipCycle); S.pipCycle = 0;
+    clearTimeout(S.pipSettle); S.pipSettle = 0;
+  }
+  function pipScanRun() {
+    pipScanStop();
+    S.pipIdx = 0;
+    setHudState('scan');
+    pipScanApply();
+    S.pipCycle = setInterval(function () {
+      if (!S.open || S.mode !== 'pip') { clearInterval(S.pipCycle); S.pipCycle = 0; return; }
+      S.pipIdx = (S.pipIdx + 1) % PIP_CODES.length;
+      pipScanApply();
+    }, 420);
+  }
+  function pipScanFinish(ok) {
+    pipScanStop();
+    if (!S.open) return;
+    if (!S.shotData) { setHudState('idle'); return; }
+    if (pipScanOk) pipScanOk.textContent = ok ? 'OK · MATCHED' : 'ERR · NO MATCH';
+    setHudState(ok ? 'done' : 'err');
+    S.pipSettle = setTimeout(function () {
+      S.pipSettle = 0;
+      if (!S.open || S.hudState !== (ok ? 'done' : 'err')) return;
+      setHudState(ok ? 'settle' : 'idle'); /* 짧게 전환 후 잔잔히 유지 */
+    }, 1600);
+  }
 
   function locate() {
     S.locName = '';
@@ -76,6 +144,8 @@
       if (!navigator.geolocation) { clearTimeout(tm); applyName(DEFAULT_LOC.name); return; }
       navigator.geolocation.getCurrentPosition(function (p) {
         var lat = p.coords.latitude, lng = p.coords.longitude;
+        S.geo = { lat: lat, lng: lng };
+        if (hudGps) hudGps.textContent = fmtGeo(S.geo);
         try {
           fetch(GEO_URL + '?lat=' + Number(lat).toFixed(5) + '&lng=' + Number(lng).toFixed(5), { cache: 'no-store' })
             .then(function (r) { return r.json(); }).then(function (j) {
@@ -215,6 +285,13 @@
     else if (kind === 'done') { pipBadgeTx.textContent = '판독 완료'; pipBadge.classList.add('is-done'); }
     else if (kind === 'err') { pipBadgeTx.textContent = '판독 실패 · 다시 찍기'; pipBadge.classList.add('is-err'); }
     else { pipBadgeTx.textContent = '실시간'; }
+    /* v803hud — 배지 상태에 맞춰 PiP 레이더 스캔 HUD 제어 */
+    try {
+      if (kind === 'analyzing' || kind === 'ask') pipScanRun();
+      else if (kind === 'done') pipScanFinish(true);
+      else if (kind === 'err') pipScanFinish(false);
+      else { pipScanStop(); if (S.hudState !== 'settle') setHudState('idle'); }
+    } catch (e) {}
   }
   function setMode(m) {
     S.mode = m;
@@ -226,6 +303,8 @@
       else { r.classList.remove('ct-cam-full'); r.classList.add('ct-cam-pip'); }
     }
     if (pipBtn) pipBtn.setAttribute('aria-pressed', m === 'pip' ? 'true' : 'false');
+    /* v803hud — 전체 촬영 중에만 텔레메트리 숫자 타이머 가동(닫히면 즉시 정지) */
+    if (m === 'full') hudStart(); else hudStop();
   }
   function toPip() {
     if (!S.open || S.mode === 'pip') return false;
@@ -241,6 +320,7 @@
       S.shotData = null; S.shotAt = 0;
       if (shotImg) { shotImg.hidden = true; try { shotImg.removeAttribute('src'); } catch (e) {} }
       ctCam.setAttribute('data-shot', '0');
+      pipScanStop(); setHudState('idle');
     }
     setMode('full');
     if (!S.stream) startCamera();
@@ -255,6 +335,8 @@
     if (t) { try { if (t.state && t.state.rec) t.stopRec('cancel'); } catch (e) {} try { t.stopSpeak && t.stopSpeak(false); } catch (e) {} }
     S.open = true; S.mode = 'full'; S.shotData = null; S.shotAt = 0; S.analyzing = false; S.analyzeSeq++;
     S.torchOn = false; S.torch = null;
+    S.geo = null; if (hudGps) hudGps.textContent = fmtGeo(null);
+    pipScanStop(); setHudState('idle');
     ctCam.hidden = false;
     ctCam.setAttribute('data-shot', '0');
     if (shotImg) shotImg.hidden = true;
@@ -289,6 +371,7 @@
     if (albumBtn) albumBtn.hidden = true;
     S.shotData = null; S.torchOn = false; S.torch = null;
     clearInterval(S.tsTimer); S.tsTimer = 0;
+    hudStop(); pipScanStop(); setHudState('idle');
     hideToast();
     var r = $('talkRoot');
     if (r) r.classList.remove('ct-cam-full', 'ct-cam-pip');
@@ -575,6 +658,7 @@
     state: S,
     open: open, close: close, toPip: toPip, toFull: toFull, shoot: shoot,
     toggleTorch: toggleTorch, handleTalkText: handleTalkText, analyzeShot: analyzeShot,
-    formatVision: formatVision, isOpen: function () { return !!S.open; }, getMode: function () { return S.mode; }
+    formatVision: formatVision, isOpen: function () { return !!S.open; }, getMode: function () { return S.mode; },
+    getHudState: function () { return S.hudState; }
   };
 })();

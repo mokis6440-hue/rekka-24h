@@ -232,3 +232,117 @@
   .ct-shutter,.ct-shutter::before,.ct-shutter::after,.ct-mic,.ct-mic::before,.ct-mic-wave i,
   .ct-cam-veil,.ct-cam-frame,.ct-cam-load i,.ct-pip-badge i{animation:none!important}
 }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v803hud — 사이버 HUD · 레이더 스캔 · 영문 텔레메트리 (시야 방해 0 · pointer-events none)
+   ① 촬영 중(전체): 4모서리 스캔 타겟 브래킷 ┌ ┐ └ ┘ · 중앙 십자 초점 · 위→아래
+      반투명 레이더 스캔 라인 1줄 · 좌상단/우하단 작은 모노스페이스 영문 코드(9px·66%)
+   ② 촬영 직후(PiP 분석 중): 빠른 레이더 스캔 바 + OCR.DECODE·PART.SCAN·DMG.CHECK·FEE.SYNC
+      → 판독 완료 시 OK · MATCHED 짧게 전환 후 잔잔히 유지(settle)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* 전체 촬영 중 HUD 그릇: 비디오·사진(z1) 위, 상·하단 유리 바(z4) 아래 */
+.ct-hud{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;
+  opacity:0;visibility:hidden;transition:opacity .28s ease}
+.ct-cam[data-mode="full"] .ct-hud{opacity:1;visibility:visible}
+.ct-hud *{pointer-events:none!important}
+
+/* 4모서리 얇은 스캔 타겟 브래킷 ┌ ┐ └ ┘ (상단 유리 바 아래 · 하단 유리 바 위) */
+.ct-hud-br{position:absolute;width:20px;height:20px;border:0 solid rgba(125,211,252,.66);
+  filter:drop-shadow(0 0 4px rgba(56,189,248,.5));opacity:.92}
+.ct-hud-br.tl{left:10px;top:calc(env(safe-area-inset-top,0px) + 74px);border-left-width:1.5px;border-top-width:1.5px;border-top-left-radius:5px}
+.ct-hud-br.tr{right:10px;top:calc(env(safe-area-inset-top,0px) + 74px);border-right-width:1.5px;border-top-width:1.5px;border-top-right-radius:5px}
+.ct-hud-br.bl{left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);border-left-width:1.5px;border-bottom-width:1.5px;border-bottom-left-radius:5px}
+.ct-hud-br.br{right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);border-right-width:1.5px;border-bottom-width:1.5px;border-bottom-right-radius:5px}
+
+/* 중앙 은은한 십자 초점 포인트(연한 시안/스카이블루 글로우) */
+.ct-hud-cross{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;
+  animation:ctHudPulse 3.2s ease-in-out infinite}
+.ct-hud-cross i{position:absolute;left:50%;top:50%;display:block}
+.ct-hud-cross .h{width:46px;height:1px;margin:-.5px 0 0 -23px;
+  background:linear-gradient(to right, rgba(186,230,253,.78) 0, rgba(186,230,253,.78) 40%, rgba(186,230,253,0) 40%, rgba(186,230,253,0) 60%, rgba(186,230,253,.78) 60%, rgba(186,230,253,.78) 100%)}
+.ct-hud-cross .v{width:1px;height:46px;margin:-23px 0 0 -.5px;
+  background:linear-gradient(to bottom, rgba(186,230,253,.78) 0, rgba(186,230,253,.78) 40%, rgba(186,230,253,0) 40%, rgba(186,230,253,0) 60%, rgba(186,230,253,.78) 60%, rgba(186,230,253,.78) 100%)}
+.ct-hud-cross b{position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;
+  background:rgba(224,242,254,.88);box-shadow:0 0 8px rgba(56,189,248,.9)}
+@keyframes ctHudPulse{0%,100%{opacity:.72;transform:scale(.985)}50%{opacity:1;transform:scale(1.02)}}
+
+/* 아주 천천히 위→아래로 흐르는 반투명 레이더 스캔 라인 1줄 */
+.ct-hud-scanwrap{position:absolute;inset:0;overflow:hidden}
+.ct-hud-scan{position:absolute;left:0;right:0;height:70px;top:-70px;will-change:top;
+  background:linear-gradient(to bottom, rgba(56,189,248,0) 0%, rgba(56,189,248,.05) 55%, rgba(125,211,252,.16) 90%, rgba(224,242,254,.5) 100%);
+  border-bottom:1px solid rgba(125,211,252,.6);
+  box-shadow:0 1px 14px rgba(56,189,248,.5);
+  animation:ctHudScan 7.5s linear infinite}
+@keyframes ctHudScan{0%{top:-70px;opacity:0}7%{opacity:1}92%{opacity:1}100%{top:100%;opacity:0}}
+
+/* 좌상단(상단 바 아래)·우하단(하단 바 위) 작은 모노스페이스 영문 텔레메트리 */
+.ct-hud-tel{position:absolute;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Roboto Mono","D2Coding",monospace;
+  font-size:9px;line-height:1.6;letter-spacing:.045em;font-weight:600;
+  color:rgba(224,242,254,.66);
+  text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 6px rgba(56,189,248,.35);
+  white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.ct-hud-tel i{display:block;font-style:normal}
+.ct-hud-tel.tl{left:36px;top:calc(env(safe-area-inset-top,0px) + 73px);text-align:left;
+  padding-left:6px;border-left:1.5px solid rgba(125,211,252,.42)}
+.ct-hud-tel.br{right:36px;bottom:calc(env(safe-area-inset-bottom,0px) + 85px);text-align:right;
+  padding-right:6px;border-right:1.5px solid rgba(125,211,252,.42)}
+
+/* 촬영 직후 PiP 분석 중 — 빠른 레이더 스캔 바 + 흐르는 영문 코드 → OK · MATCHED */
+.ct-pipscan{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .18s ease;pointer-events:none}
+.ct-pipscan *{pointer-events:none!important}
+.ct-pipscan-bar{position:absolute;left:0;right:0;height:26px;top:-26px;will-change:top;
+  background:linear-gradient(to bottom, rgba(56,189,248,0) 0%, rgba(125,211,252,.14) 55%, rgba(186,230,253,.42) 88%, rgba(240,249,255,.92) 100%);
+  border-bottom:1.5px solid rgba(186,230,253,.92);
+  box-shadow:0 2px 10px rgba(56,189,248,.7),0 0 2px rgba(224,242,254,.9);
+  animation:ctPipScan 1.35s linear infinite}
+@keyframes ctPipScan{0%{top:-26px}100%{top:100%}}
+.ct-pipscan-tx{position:absolute;left:5px;top:5px;display:inline-flex;align-items:center;gap:3px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Roboto Mono",monospace;
+  font-size:7.5px;line-height:1;letter-spacing:.03em;font-weight:700;
+  color:rgba(224,242,254,.92);text-shadow:0 1px 2px rgba(0,0,0,.7),0 0 5px rgba(56,189,248,.6);
+  padding:3px 4px;border-radius:5px;background:rgba(6,16,32,.42);white-space:nowrap}
+.ct-pipscan-tx::before{content:"";width:4px;height:4px;border-radius:50%;background:#7dd3fc;
+  box-shadow:0 0 5px rgba(125,211,252,.9);animation:ctPipBlink .55s steps(2,jump-none) infinite}
+@keyframes ctPipBlink{0%,100%{opacity:1}50%{opacity:.25}}
+.ct-pipscan-ok{position:absolute;left:5px;top:5px;display:none;align-items:center;gap:3px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Roboto Mono",monospace;
+  font-size:8px;line-height:1;letter-spacing:.04em;font-weight:800;
+  color:#bbf7d0;text-shadow:0 1px 2px rgba(0,0,0,.7),0 0 6px rgba(52,211,153,.65);
+  padding:3px 5px;border-radius:5px;background:rgba(6,26,20,.5);border:1px solid rgba(110,231,183,.45);white-space:nowrap}
+.ct-cam[data-hud="scan"] .ct-pipscan{opacity:1}
+.ct-cam[data-hud="scan"] .ct-pipscan-tx{display:inline-flex}
+.ct-cam[data-hud="scan"] .ct-pipscan-ok{display:none}
+.ct-cam[data-hud="done"] .ct-pipscan,
+.ct-cam[data-hud="settle"] .ct-pipscan{opacity:1}
+.ct-cam[data-hud="done"] .ct-pipscan-bar,
+.ct-cam[data-hud="settle"] .ct-pipscan-bar{display:none}
+.ct-cam[data-hud="done"] .ct-pipscan-tx,
+.ct-cam[data-hud="settle"] .ct-pipscan-tx{display:none}
+.ct-cam[data-hud="done"] .ct-pipscan-ok{display:inline-flex}
+.ct-cam[data-hud="settle"] .ct-pipscan-ok{display:inline-flex;color:#86efac}
+.ct-cam[data-hud="settle"] .ct-pipscan{opacity:.6}
+.ct-cam[data-hud="err"] .ct-pipscan{opacity:1}
+.ct-cam[data-hud="err"] .ct-pipscan-bar{display:none}
+.ct-cam[data-hud="err"] .ct-pipscan-tx{display:none}
+.ct-cam[data-hud="err"] .ct-pipscan-ok{display:inline-flex;color:#fecaca;border-color:rgba(252,165,165,.5);background:rgba(48,12,16,.55);text-shadow:0 1px 2px rgba(0,0,0,.7),0 0 6px rgba(248,113,113,.55)}
+
+/* 좁은 폰(360px) 압축 */
+@media (max-width:380px){
+  .ct-hud-tel{font-size:8.5px;line-height:1.55}
+  .ct-hud-tel.tl{left:31px;top:calc(env(safe-area-inset-top,0px) + 64px)}
+  .ct-hud-tel.br{right:31px;bottom:calc(env(safe-area-inset-bottom,0px) + 73px)}
+  .ct-hud-br{width:17px;height:17px}
+  .ct-hud-br.tl,.ct-hud-br.tr{top:calc(env(safe-area-inset-top,0px) + 66px)}
+  .ct-hud-br.bl,.ct-hud-br.br{bottom:calc(env(safe-area-inset-bottom,0px) + 75px)}
+  .ct-hud-br.tl,.ct-hud-br.bl{left:8px}
+  .ct-hud-br.tr,.ct-hud-br.br{right:8px}
+  .ct-hud-cross{width:38px;height:38px;margin:-19px 0 0 -19px}
+  .ct-hud-cross .h{width:38px;margin-left:-19px}
+  .ct-hud-cross .v{height:38px;margin-top:-19px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ct-hud-scan,.ct-hud-cross,.ct-pipscan-bar,.ct-pipscan-tx::before{animation:none!important}
+  .ct-hud-scan{top:42%}
+  .ct-pipscan-bar{top:48%}
+}
