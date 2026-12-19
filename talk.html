@@ -10,9 +10,9 @@
 <meta name="description" content="렉카연대 24시 — 위 앱 화면(자동 말림) + 아래 레키 톡방(톡으로 말하기 · 말로 다 한다)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon-64.png">
-<link rel="stylesheet" href="assets/talk-mode.css?v=807f">
+<link rel="stylesheet" href="assets/talk-mode.css?v=807g">
 <!-- v803hud — 📸 만능 카메라 사이버 HUD · 레이더 스캔 · 영문 텔레메트리 추가 -->
-<link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=807f">
+<link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=807g">
 </head>
 <body>
 <div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
@@ -89,6 +89,29 @@
             </div>
           </section>
         </div>
+      </section>
+
+      <!-- v807g ① 레키와 일상대화 — 상단 개방형 반응형 무대(가벼운 투명 PNG 레키 + CSS 움직임 · 다른 화면이 열리면 미니 자리로 비켜 줌) -->
+      <section class="tr-view tr-view-daily" data-view="daily" aria-label="레키와 일상대화">
+        <div class="tr-daily-top">
+          <b>레키와 일상대화</b>
+          <span>편하게 말 걸어 보세요 · 상담·수다 모두 OK</span>
+        </div>
+        <div class="tr-daily-stage" id="dailyStage" data-motion="idle">
+          <span class="tr-daily-glow" aria-hidden="true"></span>
+          <span class="tr-daily-ring" aria-hidden="true"></span>
+          <span class="tr-daily-ring r2" aria-hidden="true"></span>
+          <div class="tr-daily-rekki" id="dailyRekki" data-motion="idle">
+            <img src="assets/rekki-3d-body.png" alt="레키" draggable="false">
+          </div>
+          <span class="tr-daily-shadow" aria-hidden="true"></span>
+          <span class="tr-daily-tag" id="dailyTag">편하게 말 걸어 보세요</span>
+        </div>
+      </section>
+
+      <!-- v807g ⑥ 문서 스캔 — 상단 모니터 안(overflow:hidden)에서만 열리고 화면 전환·홈 복귀 시 즉시 정리 -->
+      <section class="tr-view tr-view-docscan" data-view="docscan" aria-label="문서 스캔">
+        <div class="tr-docscan-host" id="docscanHost"></div>
       </section>
 
       <!-- 도로 CCTV -->
@@ -474,6 +497,8 @@
         <span class="tr-status" id="rekkiStatus">준비됐어요 · 말씀해 보세요</span>
       </div>
       <div class="tr-eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <!-- v807g ① — 레키와 일상대화 무대가 다른 화면에 비켜 줄 때의 미니 자리(채팅 머리줄 · 모니터 가림 0) -->
+      <button type="button" class="tr-daily-mini" id="dailyMini" hidden aria-label="레키와 일상대화 무대 다시 열기" title="레키와 일상대화"><img src="assets/rekki-3d-body.png" alt="" aria-hidden="true"></button>
       <!-- v801n — 손으로 누르는 [지우기]: 말로 "채팅방 글 지워줘"와 똑같이 채팅방을 깨끗이 비움 -->
       <button type="button" class="tr-clearbtn" id="clearChatBtn" aria-label="채팅방 글 지우기" title="채팅방 글 지우기">
         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6.5 7l.9 12h9.2l.9-12"/></svg>
@@ -510,6 +535,12 @@
 
     <!-- v801s — 말풍선 글씨 배율 안내(두 손가락 핀치·말로 조절할 때 잠깐 보임) -->
     <div class="tr-fontbadge" id="fontBadge" hidden aria-live="polite">글씨 100%</div>
+
+    <!-- v807g ② — 양방 대화(연속 음성) 막힘 확정 시에만: 친절한 1줄 안내 + 톡 입력칸 유도 + [🎙️ 다시 말로 하기] -->
+    <div class="tr-vfb" id="voiceFallbackBar" hidden role="status" aria-live="polite">
+      <span class="tr-vfb-tx" id="voiceFallbackTx">음성이 잠시 안 돼요 · 아래 톡으로 바로 말씀해 주세요!</span>
+      <button type="button" class="tr-vfb-retry" id="voiceRetryBtn">🎙️ 다시 말로 하기</button>
+    </div>
 
     <!-- v802 (steering) — 2단 입력바: 1줄째 입력칸+[보내기] · 2줄째 [📷 만능 카메라] [🎙️ 톡으로 말하기] [● 말로 다 한다] 3등분 -->
     <form class="tr-inputbar" id="inputBar" autocomplete="off">
@@ -641,7 +672,7 @@
 </div>
 
 <script src="assets/hls.min.js?v=557"></script>
-<script src="assets/talk-mode.js?v=807f"></script>
-<script src="assets/rk-talk-cam-v803.js?v=807f"></script>
+<script src="assets/talk-mode.js?v=807g"></script>
+<script src="assets/rk-talk-cam-v803.js?v=807g"></script>
 </body>
 </html>
