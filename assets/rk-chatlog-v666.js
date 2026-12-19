@@ -60,7 +60,8 @@
     try {
       payload = JSON.stringify({
         sid: getSid(), ts: t.ts || Date.now(), user: user, reply: reply,
-        action: action, intent: t.intent || '', via: t.via || 'rule', ver: VER
+        action: action, intent: t.intent || '', via: t.via || 'rule',
+        voice: (t.via === 'voice' || t.voice) ? 1 : 0, ver: VER
       });
     } catch (e) { return; }
     try {
@@ -102,6 +103,7 @@
     var t = {
       user: u, ts: Date.now(), born: Date.now(), reply: '', action: '', intent: '',
       via: (src === 'voice' ? 'voice' : 'rule'),
+      voice: (src === 'voice' ? 1 : 0),
       aiPending: false, aiLogged: false, aiFailed: false, responded: false, timer: 0
     };
     turn = t;

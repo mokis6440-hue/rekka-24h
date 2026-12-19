@@ -18,7 +18,7 @@ os.makedirs(SHOTS_E, exist_ok=True)
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8844
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=807i&dev=4984'
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=808&dev=4984'
 _CHL = '/workspace/.cache/chlibs/usr/lib/x86_64-linux-gnu'
 if os.path.isdir(_CHL) and _CHL not in (os.environ.get('LD_LIBRARY_PATH') or ''):
     os.environ['LD_LIBRARY_PATH'] = _CHL + ((':' + os.environ['LD_LIBRARY_PATH']) if os.environ.get('LD_LIBRARY_PATH') else '')
@@ -640,8 +640,8 @@ def run_v807c_block(br, url, LIVE):
     pgC.evaluate("() => { const g = document.querySelector('#grabber'); const r = g.getBoundingClientRect(); g.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, pointerId: 3, clientX: r.left + 10, clientY: r.top + 5, pointerType: 'touch', button: 0})); g.dispatchEvent(new PointerEvent('pointermove', {bubbles: true, pointerId: 3, clientX: r.left + 10, clientY: 890, pointerType: 'touch'})); g.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, pointerId: 3, clientX: r.left + 10, clientY: 890, pointerType: 'touch'})); }")
     pgC.wait_for_timeout(600)
     d76 = pgC.evaluate("""() => { const a = document.querySelector('#appPane').getBoundingClientRect(); const inp = document.querySelector('.tr-inputbar').getBoundingClientRect(); const rt = document.querySelector('#talkRoot').getBoundingClientRect(); const r = document.querySelector('#grabber').getBoundingClientRect(); return {h: Math.round(a.height), pct: Math.round(a.height / 900 * 1000) / 10, pin: document.querySelector('#talkRoot').getAttribute('data-pin'), grabY: Math.round(r.top), inpB: Math.round(inp.bottom), rootB: Math.round(rt.bottom), gap: Math.round(inp.top - a.bottom)}; }""")
-    check('v807c-5 표준 요금표 드래그: 58%에서 안 걸리고 최대 76%(684px)까지 확장 · 하단 입력바 바로 위까지 시원하게',
-          abs(d76['h'] - 684) <= 4 and 75.5 <= d76['pct'] <= 76.5 and d76['pin'] == '1' and d76['inpB'] == d76['rootB'] and d76['gap'] >= 0, d76)
+    check('v808 드래그 확장 상한: 표준 요금표도 58%·76%에서 안 걸리고 입력창 바로 위 경계(~88.7% · 799px)까지 확장 · 하단 입력바·3버튼 1px도 안 밀림',
+          abs(d76['h'] - 799) <= 6 and 87.0 <= d76['pct'] <= 90.0 and d76['pin'] == '1' and d76['inpB'] == d76['rootB'] and 0 <= d76['gap'] <= 2, d76)
     pgC.screenshot(path=SHOTS + '/05_요금표_76확장_3색탭_구간색띠_볼륨숨김_412x900.png')
     # 말하면 자동으로 접힘
     pgC.evaluate("() => { window.__talk.state.thinking = true; window.__talk.updateAuto(); }"); pgC.wait_for_timeout(700)
@@ -655,14 +655,14 @@ def run_v807c_block(br, url, LIVE):
     d76b = pgC.evaluate("() => Math.round(document.querySelector('#appPane').getBoundingClientRect().height)")
     pgC.focus('#textInput'); pgC.wait_for_timeout(500)
     fold2 = pgC.evaluate("() => ({mode: document.querySelector('#talkRoot').getAttribute('data-mode'), pin: document.querySelector('#talkRoot').getAttribute('data-pin'), kb: document.querySelector('#talkRoot').classList.contains('kb-open'), appHidden: getComputedStyle(document.querySelector('#appPane')).display})")
-    check('v807c-5 채팅 입력칸을 누르면 자동으로 접힘(모드 collapsed · 고정 해제 또는 kb-open 숨김)', abs(d76b - 684) <= 4 and fold2['pin'] == '0' and (fold2['mode'] == 'collapsed' or fold2['kb'] is True or fold2['appHidden'] == 'none'), (d76b, fold2))
+    check('v808 채팅 입력칸을 누르면 자동으로 말아 올림(0.2s tr-fast · 모드 collapsed · 고정 해제 또는 kb-open 숨김)', abs(d76b - 799) <= 6 and fold2['pin'] == '0' and (fold2['mode'] == 'collapsed' or fold2['kb'] is True or fold2['appHidden'] == 'none'), (d76b, fold2))
     pgC.evaluate("() => { try { document.querySelector('#textInput').blur(); } catch (e) {} window.__talk.state.thinking = false; window.__talk.updateAuto(); }"); pgC.wait_for_timeout(400)
     # 일반 뷰(유튜브)는 기존 58% 상한 유지
     reset(pgC); pgC.evaluate("() => window.__talk.openView('youtube')"); pgC.wait_for_timeout(500)
     pgC.evaluate("() => { const g = document.querySelector('#grabber'); const r = g.getBoundingClientRect(); g.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, pointerId: 5, clientX: r.left + 10, clientY: r.top + 5, pointerType: 'touch', button: 0})); g.dispatchEvent(new PointerEvent('pointermove', {bubbles: true, pointerId: 5, clientX: r.left + 10, clientY: 890, pointerType: 'touch'})); g.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, pointerId: 5, clientX: r.left + 10, clientY: 890, pointerType: 'touch'})); }")
     pgC.wait_for_timeout(500)
     d58 = pgC.evaluate("() => ({h: Math.round(document.querySelector('#appPane').getBoundingClientRect().height), maxFrac: window.__talk.dragMaxFrac()})")
-    check('v807c-5 기존 일반 뷰(유튜브·영상 등)는 기존 58% 상한 유지', d58['h'] <= 527 and abs(d58['h'] - 522) <= 4, d58)
+    check('v808 일반 뷰(유튜브·영상 등)도 드래그 확장 상한은 입력창 바로 위 경계(~88.7% · 799px)', abs(d58['h'] - 799) <= 6 and 87.0 <= d58['maxFrac'] * 100 <= 90.0, d58)
 
     # ══ ⑥ 동의서 민트 탭 · 계산서 앰버 탭 + 실정보 제거 + 가상 예시 + 근거 법령 ═════════
     reset(pgC)
@@ -787,9 +787,9 @@ def run_v807d_block(br, url, LIVE):
             return json.loads(r.read().decode('utf-8'))
     try:
         vj = wget()
-        check('v807d-W worker GET / version = v807d 이상(v807i 배포 확인)', vj.get('version') in ('v807d', 'v807i'), vj.get('version'))
+        check('v807d-W worker GET / version = v807d 이상(v808 배포 확인)', vj.get('version') in ('v807d', 'v807i', 'v808'), vj.get('version'))
     except Exception as ex:
-        check('v807d-W worker GET / version = v807d 이상(v807i 배포 확인)', False, str(ex)[:120])
+        check('v807d-W worker GET / version = v807d 이상(v808 배포 확인)', False, str(ex)[:120])
     try:
         w1 = wpost('포니인데 견인비용 얼마야?')
         r1 = str(w1.get('reply', ''))
@@ -2184,13 +2184,13 @@ def run_v807h_block(br, url, LIVE):
       const t = await (await fetch('talk.html?t=' + Date.now())).text();
       const sw = await (await fetch('sw.js?t=' + Date.now())).text();
       const idx = await (await fetch('index.html?t=' + Date.now())).text();
-      return { css: t.includes('assets/talk-mode.css?v=807j'), js: t.includes('assets/talk-mode.js?v=807j'), camc: t.includes('assets/rk-talk-cam-v803.css?v=807i'), camj: t.includes('assets/rk-talk-cam-v803.js?v=807i'),
-        nearby: t.includes('assets/rk-nearby-v807h.js?v=807i'), lock: t.includes('rk-prelaunch-lock.js?v=3'), old: t.includes('?v=807h') || t.includes('?v=807g'),
-        cache: sw.includes("var CACHE = 'rekka-24h-v807j'"), core: sw.includes("'./talk.html?v=807j'") && sw.includes("'./assets/talk-mode.js?v=807j&b=2'") && sw.includes("'./assets/talk-mode.css?v=807j&b=2'") && sw.includes("'./assets/rk-nearby-v807h.js?v=807i'") && sw.includes("'./assets/rk-prelaunch-lock.js?v=3'") && sw.includes("'./assets/rk-life-v731.js?v=807i'") && sw.includes("'./assets/rk-docscan-v655.js?v=807i'") && sw.includes("'./assets/rk-admin-warn-v789.js?v=807i&b=1'"),
+      return { css: t.includes('assets/talk-mode.css?v=808'), js: t.includes('assets/talk-mode.js?v=808'), camc: t.includes('assets/rk-talk-cam-v803.css?v=807i'), camj: t.includes('assets/rk-talk-cam-v803.js?v=807i'),
+        nearby: t.includes('assets/rk-nearby-v807h.js?v=807i'), lock: t.includes('rk-prelaunch-lock.js?v=3'), old: t.includes('?v=807h') || t.includes('?v=807g') || t.includes('?v=807j'),
+        cache: sw.includes("var CACHE = 'rekka-24h-v808'"), core: sw.includes("'./talk.html?v=808'") && sw.includes("'./assets/talk-mode.js?v=808'") && sw.includes("'./assets/talk-mode.css?v=808'") && sw.includes("'./assets/rk-nearby-v807h.js?v=807i'") && sw.includes("'./assets/rk-prelaunch-lock.js?v=3'") && sw.includes("'./assets/rk-life-v731.js?v=807i'") && sw.includes("'./assets/rk-docscan-v655.js?v=807i'") && sw.includes("'./assets/rk-admin-warn-v789.js?v=807i&b=1'"),
         adminWarn: idx.includes('assets/rk-admin-warn-v789.js?v=807i') && !idx.includes('assets/rk-admin-warn-v789.js?v=789c'),
-        comment: sw.includes('v807j — 2026-12-19') };
+        comment: sw.includes('v808 — 2026-12-20') };
     }""")
-    check('v807i-0 버전 태그: talk.html talk-mode.css/js?v=807j&b=2(그 외 ?v=807i · rk-talk-cam-v803.css/js · rk-nearby-v807h.js · lock v=3 · 807h/807g 잔존 0) · sw.js CACHE rekka-24h-v807j + CORE talk ?v=807j + rk-admin-warn v=807i · index.html 관리자 경고 v=807i',
+    check('v808-0 버전 태그: talk.html talk-mode.css/js?v=808(그 외 ?v=807i · rk-talk-cam-v803.css/js · rk-nearby-v807h.js · lock v=3 · 807h/807g/807j 잔존 0) · sw.js CACHE rekka-24h-v808 + CORE talk ?v=808 + rk-admin-warn v=807i · index.html 관리자 경고 v=807i',
           ver['css'] and ver['js'] and ver['camc'] and ver['camj'] and ver['nearby'] and ver['lock'] and ver['old'] is False and ver['cache'] and ver['core'] and ver['comment'] and ver['adminWarn'], ver)
 
     # ── ② SVG 스프라이트 100% 복원 (자동 전수 검사: talk.html 심볼 vs index.html · <use href="#i-…"> 0건 누락) ──
@@ -2253,8 +2253,8 @@ def run_v807h_block(br, url, LIVE):
           d0['scrollSW'] <= d0['scrollCW'] + 1 and d0['paperSW'] <= d0['paperCW'] + 1 and d0['tblRight'] <= d0['paperRight'] + 1 and d0['maxCellR'] <= d0['paperRight'] + 1 and d0['paperRight'] <= 412 and d0['docSW'] <= 412 and d0['paper']['w'] >= 390, {k: d0[k] for k in ('scrollSW', 'scrollCW', 'tblRight', 'maxCellR', 'paperRight', 'paper', 'paperSW', 'paperCW')})
     check('v807h-①d 계산서 근거 법령 «환급)» 4째 줄 낙하 0 → 3줄 이내 정렬(Range 줄 수 1~3 · 글씨 8.0~10px 유지 · 문구 원문 유지)',
           1 <= d0['lawLines'] <= 3 and 8.0 <= d0['lawFs'] <= 10.0 and ('근거 법령' in d0['lawTxt'] and '제5조제1항' in d0['lawTxt'] and '제21조제5호' in d0['lawTxt'] and d0['lawTxt'].strip().endswith('환급)')), {k: d0[k] for k in ('lawLines', 'lawFs', 'lawAttr')})
-    check('v807h-①e 작성 화면 핵심 요약 카드 + 검정 반투명 [⤢ 크게 열어 보기] 오버레이(blur · 어두운 반투명 배경 · 흰 글씨)',
-          '계산서 핵심 요약' in d0['sumTxt'] and '청구' in d0['sumTxt'] and '크게 열어 보기' in d0['openbigTxt'] and 'rgba(8, 18, 32' in d0['obBg'] and 'blur' in (d0['obBlur'] or '') and 'rgb(255, 255, 255)' in d0['obColor'], {k: d0[k] for k in ('sumTxt', 'openbigTxt', 'obBg', 'obBlur', 'obColor')})
+    check('v808 작성 화면 핵심 요약 1줄 압축(«12가3456 5톤 윙 · 235,300원 · 4구간» · «차량 차량번호» 중복 0) + 같은 줄 [⤢ 크게 보기] 오버레이(blur · 어두운 반투명 배경 · 흰 글씨)',
+          '계산서' in d0['sumTxt'] and d0['sumTxt'].count('·') == 2 and '차량 차량번호' not in d0['sumTxt'] and '12가3456 5톤 윙 · 235,300원 · 4구간' in d0['sumTxt'] and d0['openbigTxt'] == '⤢ 크게 보기' and 'rgba(8, 18, 32' in d0['obBg'] and 'blur' in (d0['obBlur'] or '') and 'rgb(255, 255, 255)' in d0['obColor'], {k: d0[k] for k in ('sumTxt', 'openbigTxt', 'obBg', 'obBlur', 'obColor')})
     # A4 캔버스 바닥글 줄 수(재현: cvWrap)
     canh = pgH.evaluate("""async () => {
       const pages = await window.__talk.dsRenderCanvases('invoice'); const cv = pages[0].canvas; const fsz = Math.round(cv.__dsF * 0.58);
@@ -2723,23 +2723,23 @@ def run_v807i_block(br, url, LIVE):
 
     # ① 3분할 손잡이 기본 구조·스타일
     h0 = pgI.evaluate("""() => { const g=document.querySelector('#grabber'), gr=document.querySelector('.tr-grip'), seg=document.querySelector('#grabZones');
-      const gz=Array.from(document.querySelectorAll('#grabber .tr-gz')); const gb=g.getBoundingClientRect(), sb=seg.getBoundingClientRect(), rb=gr.getBoundingClientRect();
+      const gz=Array.from(document.querySelectorAll('.tr-gz')); const gb=g.getBoundingClientRect(), sb=seg.getBoundingClientRect(), rb=gr.getBoundingClientRect(); const ib=document.querySelector('.tr-inputbar').getBoundingClientRect(); const gzb=document.querySelector('#gzBar').getBoundingClientRect();
       const on=gz.find(b=>b.classList.contains('is-on')); const ocs=on?getComputedStyle(on):null;
-      return {grabH:Math.round(gb.height), grabW:Math.round(gb.width), gripH:Math.round(rb.height), gripRatio:+(rb.width/gb.width).toFixed(3),
-        labels:gz.map(b=>b.textContent.trim()), n:gz.length, segH:Math.round(sb.height), segIn: (sb.top >= gb.top - 1 && sb.bottom <= gb.bottom + 1),
+      return {grabH:Math.round(gb.height), grabW:Math.round(gb.width), gripH:Math.round(rb.height), gripRatio:+(rb.width/gb.width).toFixed(3), inGrabber: !!document.querySelector('#grabber .tr-gz'), segAboveInput: (sb.bottom <= ib.top + 1 && sb.top >= ib.top - 40 && gz.length === 3),
+        labels:gz.map(b=>b.textContent.trim()), n:gz.length, segH:Math.round(sb.height), segIn: (sb.top >= gzb.top - 1 && sb.bottom <= gzb.bottom + 1),
         btnHs:gz.map(b=>Math.round(b.getBoundingClientRect().height)), btnWs:gz.map(b=>Math.round(b.getBoundingClientRect().width)),
         activeLbl:on?on.textContent.trim():'', aria:gz.map(b=>b.getAttribute('aria-pressed')),
         bg:ocs?ocs.backgroundImage.slice(0,100):'', shadow:ocs?ocs.boxShadow:'', border:ocs?ocs.borderColor:'',
         activeAttr:g.getAttribute('data-gz-active'), hiddenLabel:document.getElementById('grabLabel').hidden, pinLabel:g.getAttribute('data-pinlabel')}; }""")
-    check('v807i-①a 3분할 손잡이 구조: 세로 28px 그대로(추가 0) · 막대 grip 5px 86% 유지 · 왼쪽[고정]·가운데[자동]·오른쪽[말림] 3구역 탭(높이 22px) · 선택 [자동] 스카이/오션 블루 칩+글로우 · 접근성 배지 숨김',
+    check('v808 3분할 탭 구조: 위 손잡이는 막대 grip(세로 28px·5px·86%) 그대로 · [고정]·[자동]·[말림] 3구역 탭(높이 26px 이하)은 하단 입력창 바로 위(#gzBar)로 이동 · 선택 [자동] 스카이/오션 블루 칩+글로우 · 접근성 배지 숨김',
           h0['grabH'] == 28 and h0['gripH'] == 5 and 0.80 <= h0['gripRatio'] <= 0.90 and h0['n'] == 3 and h0['labels'] == ['고정', '자동', '말림']
-          and h0['segH'] <= 28 and h0['segIn'] is True and all(x <= 26 for x in h0['btnHs']) and max(h0['btnWs']) - min(h0['btnWs']) <= 4
+          and h0['inGrabber'] is False and h0['segAboveInput'] is True and h0['segH'] <= 28 and h0['segIn'] is True and all(x <= 28 for x in h0['btnHs']) and max(h0['btnWs']) - min(h0['btnWs']) <= 4
           and h0['activeLbl'] == '자동' and h0['aria'] == ['false', 'true', 'false'] and h0['activeAttr'] == 'auto'
           and ('56, 189, 248' in h0['shadow'] or '56, 189, 248' in h0['border'] or 'linear-gradient' in h0['bg']) and h0['hiddenLabel'] is True, h0)
 
     # 말림 탭
-    pgI.click('#grabber .tr-gz[data-gz="fold"]'); pgI.wait_for_timeout(600)
-    f1 = pgI.evaluate("""() => { const t=window.__talk, root=document.querySelector('#talkRoot'); const gz=Array.from(document.querySelectorAll('#grabber .tr-gz'));
+    pgI.click('#grabZones .tr-gz[data-gz="fold"]'); pgI.wait_for_timeout(600)
+    f1 = pgI.evaluate("""() => { const t=window.__talk, root=document.querySelector('#talkRoot'); const gz=Array.from(document.querySelectorAll('.tr-gz'));
       const on=gz.find(b=>b.classList.contains('is-on')); return {mode:t.state.mode, pin:t.state.pin, active:on?on.textContent.trim():'', attr:document.querySelector('#grabber').getAttribute('data-gz-active'),
         aria:gz.map(b=>b.getAttribute('aria-pressed')), appH:Math.round(document.querySelector('#appPane').getBoundingClientRect().height), view:t.state.view, mini: root.classList.contains('tr-mini')}; }""")
     pgI.screenshot(path=OUTF + '/v807i_01a_3분할_손잡이_말림_412x900.png')
@@ -2748,8 +2748,8 @@ def run_v807i_block(br, url, LIVE):
           and f1['view'] == 'home' and 245 <= f1['appH'] <= 280 and os.path.getsize(OUTF + '/v807i_01a_3분할_손잡이_말림_412x900.png') > 15000, f1)
 
     # 고정 탭
-    pgI.click('#grabber .tr-gz[data-gz="pin"]'); pgI.wait_for_timeout(600)
-    p1 = pgI.evaluate("""() => { const t=window.__talk; const gz=Array.from(document.querySelectorAll('#grabber .tr-gz')); const on=gz.find(b=>b.classList.contains('is-on'));
+    pgI.click('#grabZones .tr-gz[data-gz="pin"]'); pgI.wait_for_timeout(600)
+    p1 = pgI.evaluate("""() => { const t=window.__talk; const gz=Array.from(document.querySelectorAll('.tr-gz')); const on=gz.find(b=>b.classList.contains('is-on'));
       return {mode:t.state.mode, pin:t.state.pin, active:on?on.textContent.trim():'', attr:document.querySelector('#grabber').getAttribute('data-gz-active'),
         aria:gz.map(b=>b.getAttribute('aria-pressed')), appH:Math.round(document.querySelector('#appPane').getBoundingClientRect().height), mini:document.querySelector('#talkRoot').classList.contains('tr-mini')}; }""")
     pgI.screenshot(path=OUTF + '/v807i_01b_3분할_손잡이_고정_412x900.png')
@@ -2758,8 +2758,8 @@ def run_v807i_block(br, url, LIVE):
           and 400 <= p1['appH'] <= 445 and p1['mini'] is False and os.path.getsize(OUTF + '/v807i_01b_3분할_손잡이_고정_412x900.png') > 15000, p1)
 
     # 자동 탭
-    pgI.click('#grabber .tr-gz[data-gz="auto"]'); pgI.wait_for_timeout(900)
-    a1 = pgI.evaluate("""() => { const t=window.__talk; const gz=Array.from(document.querySelectorAll('#grabber .tr-gz')); const on=gz.find(b=>b.classList.contains('is-on'));
+    pgI.click('#grabZones .tr-gz[data-gz="auto"]'); pgI.wait_for_timeout(900)
+    a1 = pgI.evaluate("""() => { const t=window.__talk; const gz=Array.from(document.querySelectorAll('.tr-gz')); const on=gz.find(b=>b.classList.contains('is-on'));
       return {mode:t.state.mode, pin:t.state.pin, active:on?on.textContent.trim():'', attr:document.querySelector('#grabber').getAttribute('data-gz-active'),
         aria:gz.map(b=>b.getAttribute('aria-pressed')), pinLabel:document.querySelector('#grabber').getAttribute('data-pinlabel')}; }""")
     check('v807i-①d [자동] 한 번 탭 → 자동 말림 복귀(pin 0 · 선택 칩 [자동] · data-pinlabel auto · 최근 대화라 자동 접힘)',
@@ -2920,7 +2920,7 @@ def main():
     if not LIVE:
         httpd = TS(('127.0.0.1', PORT), functools.partial(H, directory=ROOT))
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    base = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=807i&dev=4984' % PORT)
+    base = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=808&dev=4984' % PORT)
     url = base + ('&t=%d' % int(time.time()) if LIVE else '')
     print('URL', url, 'LIVE' if LIVE else 'LOCAL', flush=True)
 
@@ -3075,11 +3075,14 @@ def main():
         d1 = pg.evaluate("() => document.querySelector('#marqueeTrack').scrollLeft")
         check('드래그로 좌우 자유 밀기(scrollLeft 변화)', abs(d1 - d0) >= 40, (d0, d1))
         pg.wait_for_timeout(1400)
-        # 톡 → 유리 폴더 모달 (🔒 관리자 4984 잠금 그대로)
+        # v808 — 톡 → 2안 하단 유리 반원 아크 메뉴 → [더보기] → 유리 폴더 모달 (🔒 관리자 4984 잠금 그대로)
         pg.evaluate("""() => { const b = document.querySelector('#menuMarquee .tr-mqf[data-folder="0"]'); b.click(); }""")
         pg.wait_for_timeout(500)
+        a0 = pg.evaluate("() => ({ open: window.__talkArc.open, folder: window.__talkArc.folder, name: window.__talkArc.name, items: (window.__talkArc.items||[]).length, more: (document.querySelector('#folderArcMore')||{}).textContent || '' })")
+        check('v808 띠의 유리 폴더 톡 → 2안 하단 유리 반원 아크 메뉴(출동·CCTV · 핵심 5아이콘 + [폴더명 · 더보기 ›])', a0['open'] is True and a0['folder'] == 0 and a0['name'] == '출동·CCTV' and a0['items'] == 5 and '출동·CCTV · 더보기' in a0['more'], a0)
+        pg.evaluate("() => document.querySelector('#folderArcMore').click()"); pg.wait_for_timeout(400)
         g = pg.evaluate(ST_JS)
-        check('띠의 유리 폴더 톡 → 기존 유리 폴더 모달 열림(출동·CCTV)', g['glassOpen'] is True and g['glassPopHidden'] is False and g['glassFolder'] == 0 and g['glassTabsN'] == 6 and '출동·CCTV' in g['glassTitle'], (g['glassOpen'], g['glassFolder'], g['glassTitle'], g['glassTabsN']))
+        check('v808 반원 아크 [더보기 ›] 톡 → 유리 폴더 모달 열림(출동·CCTV · 6탭)', g['glassOpen'] is True and g['glassPopHidden'] is False and g['glassFolder'] == 0 and g['glassTabsN'] == 6 and '출동·CCTV' in g['glassTitle'], (g['glassOpen'], g['glassFolder'], g['glassTitle'], g['glassTabsN']))
         check('유리 폴더 모달 맨 앞 ★ 내 모음 탭', pg.evaluate("() => !!document.querySelector('#glassPopTabs [data-gtab=\\\"fav\\\"]')") is True)
         pg.evaluate("() => window.__talk.closeGlassPanel(true)"); pg.wait_for_timeout(200)
         # 🔒 관리자
@@ -3249,7 +3252,8 @@ def main():
 
         # ══ 3-b. 첫 인사 말풍선 고아 글자 방지(keep-all) · 본 앱 volbar 겹침 =============
         gb = pg.evaluate("""() => { const b = document.querySelector('#bubbles .tr-msg.ai .tr-bub'); const cs = getComputedStyle(b); return { wb: cs.wordBreak, text: b.textContent.trim(), h: Math.round(b.getBoundingClientRect().height), lh: parseFloat(cs.lineHeight) }; }""")
-        check('첫 인사 말풍선: word-break keep-all · 명시적 2줄 고정(v807 steering)', gb['wb'] == 'keep-all' and gb['text'] == '안녕하세요, 레키예요!\n무엇을 도와드릴까요?', gb)
+        gok = pg.evaluate("() => { const g=window.__talkGreeting||{lines:[]}; const cur=(document.querySelector('#bubbles .tr-msg.ai .tr-bub')||{}).textContent||''; return { n:g.lines.length, inLines:g.lines.indexOf(cur)>=0, old: cur.indexOf('안녕하세요, 레키예요!')>=0, first:g.lines[0]||'' }; }")
+        check('v808 순환 첫인사: 4문구(«레키 여기 있어요! 길 위에서 뭐가 급하세요?» … [피드백·개선 문의]) 중 한 문구 표시 · word-break keep-all · 콜센터 문구 폐기', gb['wb'] == 'keep-all' and gok['n'] == 4 and gok['inLines'] is True and gok['old'] is False and gok['first'] == '레키 여기 있어요! 길 위에서 뭐가 급하세요?', (gb, gok))
         vb = pg.evaluate("""() => { const t = window.__talk; t.openView('youtube'); const rb = document.querySelector('#volBar').getBoundingClientRect(); const ab = document.querySelector('#appPane').getBoundingClientRect(); return { top: Math.round(rb.top - ab.top), h: Math.round(rb.height), w: Math.round(rb.width), appH: Math.round(ab.height), hidden: document.querySelector('#volBar').hidden, fab: !!document.querySelector('#volFab'), allow: !!(window.__talkVolBarBox && window.__talkVolBarBox.allow) }; }""")
         check('v807c-3 소리 나는 화면(유튜브): 작은 원형 스피커 아이콘(38px)이 헤드 줄 아래(top ≥ 100px)에 표시', vb['fab'] is True and vb['w'] == 38 and vb['h'] == 38 and vb['top'] >= 100 and vb['hidden'] is False and vb['allow'] is True, vb)
         pg.evaluate("() => window.__talk.openView('home')"); pg.wait_for_timeout(200)
@@ -3475,12 +3479,12 @@ def main():
         # 확장 규격(⤢ 크게) → 최대 58% · 하단 입력바+3버튼 밀림 0 · 볼륨 바 연동
         pg.click('#miniBig'); pg.wait_for_timeout(500)
         big = v807_box(pg)
-        check('v807-1 [⤢ 크게] → 확장 상한 58%(522px) 고정 · 하단 입력바·3버튼 1px도 안 밀림 · 스피커 아이콘 38px 프레임 안', abs(big['appH'] - 522) <= 4 and big['pin'] == '1' and big['inpB'] == big['rootB'] and big['btnsB'] <= big['rootB'] and big['volH'] == 38 and big['volT'] >= big['vy'] + 30, big)
+        check('v808 [⤢ 크게] → 확장 상한 입력창 바로 위 경계(~88.7% · 799px) 고정 · 하단 입력바·3버튼 1px도 안 밀림 · 스피커 아이콘 38px 프레임 안', abs(big['appH'] - 799) <= 6 and big['pin'] == '1' and big['inpB'] == big['rootB'] and big['btnsB'] <= big['rootB'] and big['volH'] == 38 and big['volT'] >= big['vy'] + 30, big)
         pg.screenshot(path=SHOTS + '/03_확장_58_볼륨바연동_하단고정_412x900.png')
         # 드래그 최대 상한도 58% 이하
         pg.evaluate("""() => { const g=document.querySelector('#grabber'); const r=g.getBoundingClientRect(); g.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:3,clientX:r.left+10,clientY:r.top+5,pointerType:'touch',button:0})); g.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerId:3,clientX:r.left+10,clientY:890,pointerType:'touch'})); g.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:3,clientX:r.left+10,clientY:890,pointerType:'touch'})); }"""); pg.wait_for_timeout(500)
         dragmax = v807_box(pg)
-        check('v807-1 손으로 아래로 최대 당겨도 상한 58% 이하', dragmax['appH'] <= 527, dragmax['appH'])
+        check('v808 손으로 아래로 최대 당겨도 상한은 입력창 바로 위 경계(≤ 800px · 88~90%)', 780 <= dragmax['appH'] <= 800 and abs(dragmax['appH'] - 799) <= 6, dragmax['appH'])
         pg.evaluate("() => { const t=window.__talk; t.state.pin=false; document.querySelector('#talkRoot').setAttribute('data-pin','0'); document.querySelector('#appPane').style.height=''; t.state.thinking=false; t.openView('home'); t.state.lastActivity=0; t.state.viewHold=0; t.updateAuto(); }"); pg.wait_for_timeout(600)
         ytpl2 = pg.evaluate("() => document.querySelector('#ytPlayerWrap') ? Math.round(document.querySelector('#ytPlayerWrap').getBoundingClientRect().height) : 0")
         ex3 = pg.evaluate(ST_JS)
@@ -3538,11 +3542,12 @@ def main():
         check('v805-1 말하기/대화 시작 → 부드럽게 자동 말림 29% 이하', v1['mode'] == 'collapsed' and v1['ratio'] <= 0.29, v1)
         pgV.wait_for_timeout(600)
         v2 = pgV.evaluate("() => { const t = window.__talk; t.state.started = true; t.state.thinking = false; t.state.lastActivity = 0; t.updateAuto(); return new Promise(r => setTimeout(() => r({mode: document.querySelector('#talkRoot').getAttribute('data-mode'), ratio: +(document.querySelector('#appPane').getBoundingClientRect().height / 900).toFixed(3), vh: Math.round(document.querySelector('#appViews').getBoundingClientRect().height)}), 650)); }")
-        check('v805-1 대화 후 idle → v807 기본 고정 47%(expanded) · 상단 뷰 316px', v2['mode'] == 'expanded' and 0.44 <= v2['ratio'] <= 0.49 and 290 <= v2['vh'] <= 340, v2)
+        check('v805-1 대화 후 idle → v807 기본 고정 47%(expanded) · 상단 뷰 349px(v808 홈 빈 투명 탭 줄 33px 제거로 +33)', v2['mode'] == 'expanded' and 0.44 <= v2['ratio'] <= 0.49 and 320 <= v2['vh'] <= 360, v2)
         # 입력칸 탭 → 타자기 즉시 정지 · 직접 타이핑만 탁탁탁(쉿 모드 무음)
         pgV.click('#textInput'); pgV.wait_for_timeout(200)
         tf = pgV.evaluate("() => ({on: !!window.__talkTypeOn, hidden: document.querySelector('#typePh').hidden, ph: document.querySelector('#textInput').placeholder})")
         check('v805-1 입력칸 탭 → 타자기 즉시 정지 · 안내 placeholder 표시', tf['on'] is False and tf['hidden'] is True and tf['ph'] != '', tf)
+        pgV.evaluate("() => window.__talk.setTypeSnd(true, true)")
         ks = pgV.evaluate("""() => { const inp = document.querySelector('#textInput'); window.__talkKeySound = 0; inp.value = 'a'; inp.dispatchEvent(new Event('input', {bubbles: true})); const a = window.__talkKeySound; window.__talk.state.shush = true; inp.value = 'ab'; inp.dispatchEvent(new Event('input', {bubbles: true})); const b = window.__talkKeySound; window.__talk.state.shush = false; inp.value = ''; inp.dispatchEvent(new Event('input', {bubbles: true})); return {a: a, b: b}; }""")
         check('v805-1 직접 타이핑 때만 미세 탁탁탁(Web Audio) · 쉿 모드에서는 자동 무음', ks['a'] >= 1 and ks['b'] == ks['a'], ks)
         pgV.evaluate("() => document.querySelector('#textInput').blur()"); pgV.wait_for_timeout(150)
@@ -3771,6 +3776,9 @@ def main():
 
         check('JS 오류 0 (412×900)', len(errs) == 0, errs[:6])
         ctx.close()
+
+        if os.environ.get('MAIN_PART') == 'A':
+            print('\nFAILS:', fails, flush=True); sys.exit(1 if fails else 0)
 
         # ══ 360×740 좁은 폰 ═══════════════════════════════════════════════════════════
         ctx2 = br.new_context(viewport={'width': 360, 'height': 740}, device_scale_factor=2, is_mobile=True, has_touch=True,
@@ -4149,7 +4157,8 @@ def main():
         o0 = pg6.evaluate("""() => { const ph = document.querySelector('#typePh').getBoundingClientRect(), inp = document.querySelector('#textInput').getBoundingClientRect(), tx = document.querySelector('#typeText').getBoundingClientRect(); return {phL: Math.round(ph.left), phR: Math.round(ph.right), phT: Math.round(ph.top), phB: Math.round(ph.bottom), inL: Math.round(inp.left), inR: Math.round(inp.right), inT: Math.round(inp.top), inB: Math.round(inp.bottom), txR: Math.round(tx.right), pos: getComputedStyle(document.querySelector('#typeWrap')).position}; }""")
         check('v807-O(steering) 타자기 오버레이가 흰 입력칸 안쪽에만 표시(412×900) · 래퍼 position:relative', o0['phR'] > 0 and o0['phL'] >= o0['inL'] - 1 and o0['phR'] <= o0['inR'] + 1 and o0['phT'] >= o0['inT'] - 1 and o0['phB'] <= o0['inB'] + 1 and o0['txR'] <= o0['inR'] + 1 and o0['pos'] == 'relative', o0)
         o1 = pg6.evaluate("() => { const b = document.querySelector('#bubbles .tr-msg.ai .tr-bub'); const cs = getComputedStyle(b); return {txt: b.textContent, h: Math.round(b.getBoundingClientRect().height), lh: parseFloat(cs.lineHeight), lines: Math.round(b.getBoundingClientRect().height / (parseFloat(cs.lineHeight) + 16))}; }")
-        check('v807-O(steering) 첫 인사 말풍선 명시적 2줄 고정("안녕하세요, 레키예요!\\n무엇을 도와드릴까요?")', o1['txt'] == '안녕하세요, 레키예요!\n무엇을 도와드릴까요?' and 2 * o1['lh'] + 18 <= o1['h'] <= 2 * o1['lh'] + 26, o1)
+        gok2 = pg6.evaluate("() => { const g=window.__talkGreeting||{}; return { ms:g.ms||0, n:(g.lines||[]).length, cur:(document.querySelector('#bubbles .tr-msg.ai .tr-bub')||{}).textContent||'', inLines:(g.lines||[]).indexOf((document.querySelector('#bubbles .tr-msg.ai .tr-bub')||{}).textContent||'')>=0 }; }")
+        check('v808 순환 첫인사: 4~5초 페이드 순환 문구(4문구 중 하나 표시) · ms 4000~5000', gok2['n'] == 4 and gok2['inLines'] is True and 4000 <= gok2['ms'] <= 5000, gok2)
 
         # ── P. 스티어링: 유튜브 플레이어 최소 200px · 컨트롤 겹침 0 ────────────
         def yt_route2(route):
@@ -4204,7 +4213,7 @@ def main():
         # 관제 지도 핀
         pg6.evaluate("() => window.__talk.openNationwideMap()"); pg6.wait_for_timeout(900)
         r3 = pg6.evaluate("() => ({pins: document.querySelectorAll('#routeMap .tr-map-pin').length, tag: (document.querySelector('#routeMap .tr-map-tag.tr-map-tag-pin') || {}).textContent, coord: document.querySelector('#routeCoordTx').textContent})")
-        check('v807-R(steering) 전국 관제 지도에도 레키 · 내 위치 핀 고정 + 좌표 배지', r3['pins'] == 1 and r3['tag'] == '렉키 · 내 위치' and r3['coord'] == '37.3345, 126.8636', r3)
+        check('v808 전국 관제 지도에도 «레키 · 내 위치» 핀 고정 + 좌표 배지', r3['pins'] == 1 and r3['tag'] == '레키 · 내 위치' and r3['coord'] == '37.3345, 126.8636', r3)
         pg6.screenshot(path=SHOTS + '/07_전국관제_레키핀_412x900.png')
         # 채팅 “내 위치 좌표 알려줘” → 주소 + 좌표
         pg6.evaluate("() => window.__talk.openView('home')"); pg6.wait_for_timeout(300)
@@ -4314,12 +4323,12 @@ def main():
         check('v807-6 부팅 시 5묶음 지연 로딩 부담 0 (bundle script/link 0건 · rk 모듈 미로드)', boot8['scripts'] == 0 and boot8['links'] == 0 and boot8['loaded'] == 0 and boot8['life'] == 'undefined' and boot8['shorts'] == 'undefined' and boot8['scan'] == 'undefined' and boot8['kara'] == 'undefined', boot8)
 
         # ── 3) 입력칸 [↑] 원형 · 빈칸 숨김(가로 100%) ──
-        in0 = pg8.evaluate("() => { const s = document.querySelector('#sendBtn'); const ti = document.querySelector('#textInput').getBoundingClientRect(); const bt = document.querySelector('.tr-bar-top').getBoundingClientRect(); return {disp: getComputedStyle(s).display, on: s.classList.contains('on'), tiW: Math.round(ti.width), btW: Math.round(bt.width)}; }")
+        in0 = pg8.evaluate("() => { const s = document.querySelector('#sendBtn'); const ts = document.querySelector('#typeSndBtn'); const ti = document.querySelector('#textInput').getBoundingClientRect(); const bt = document.querySelector('.tr-bar-top').getBoundingClientRect(); return {disp: getComputedStyle(s).display, on: s.classList.contains('on'), tsDisp: ts ? getComputedStyle(ts).display : 'none', tsTxt: ts ? ts.textContent : '', tiW: Math.round(ti.width), btW: Math.round(bt.width)}; }")
         pg8.fill('#textInput', '가'); pg8.wait_for_timeout(150)
         in1 = pg8.evaluate("() => { const s = document.querySelector('#sendBtn'); const cs = getComputedStyle(s); const b = s.getBoundingClientRect(); return {disp: cs.display, w: Math.round(b.width), h: Math.round(b.height), rad: cs.borderRadius, txt: s.textContent}; }")
         pg8.fill('#textInput', ''); pg8.wait_for_timeout(150)
         in2 = pg8.evaluate("() => getComputedStyle(document.querySelector('#sendBtn')).display")
-        check('v807-3 입력칸: 빈칸 → 앱 [보내기] 숨김(입력칸 가로 100%) · 1글자 → 36px 원형 [↑] · 비우면 다시 숨김', in0['disp'] == 'none' and in0['on'] is False and in0['tiW'] >= in0['btW'] - 2 and in1['disp'] != 'none' and in1['w'] == 36 and in1['h'] == 36 and in1['rad'] == '50%' and in1['txt'] == '↑' and in2 == 'none', (in0, in1, in2))
+        check('v808 입력칸: 빈칸 → [↑] 숨김 + 같은 자리 [🔊/🔇] 타건음 토글(입력칸 가로 여유 유지) · 1글자 → 36px 원형 [↑] · 비우면 다시 숨김', in0['disp'] == 'none' and in0['on'] is False and in0['tsDisp'] != 'none' and in0['tsTxt'] in ('🔊', '🔇') and in0['tiW'] >= in0['btW'] - 46 and in1['disp'] != 'none' and in1['w'] == 36 and in1['h'] == 36 and in1['rad'] == '50%' and in1['txt'] == '↑' and in2 == 'none', (in0, in1, in2))
         pg8.fill('#textInput', '안녕하세요'); pg8.wait_for_timeout(150)
         pg8.screenshot(path=SHOTS + '/05_입력칸_업화살표_빈칸100_412x900.png')
         pg8.fill('#textInput', ''); pg8.wait_for_timeout(100)
@@ -4531,7 +4540,7 @@ def main():
                 return r.status, r.read()
         files = ['talk.html', 'index.html', 'assets/talk-mode.css', 'assets/talk-mode.js', 'assets/rk-talk-cam-v803.css', 'assets/rk-talk-cam-v803.js', 'sw.js', 'assets/rk-admin-warn-v789.js', 'assets/rekki-60s-silent-poster.jpg', 'assets/rekki-60s-ad-poster.jpg', 'assets/logo-orb.png',
                  'assets/rk-life-v731.js', 'assets/rk-docscan-v655.js', 'assets/rk-prelaunch-lock.js', 'assets/rk-nearby-v807h.js']
-        QMAP = {'assets/rk-prelaunch-lock.js': '?v=3', 'assets/rk-life-v731.js': '?v=807i', 'assets/rk-docscan-v655.js': '?v=807i', 'assets/rk-nearby-v807h.js': '?v=807i', 'assets/talk-mode.css': '?v=807j&b=2', 'assets/talk-mode.js': '?v=807j&b=2', 'assets/rk-admin-warn-v789.js': '?v=807i&b=1', 'index.html': '?t=%d' % int(time.time())}
+        QMAP = {'assets/rk-prelaunch-lock.js': '?v=3', 'assets/rk-life-v731.js': '?v=807i', 'assets/rk-docscan-v655.js': '?v=807i', 'assets/rk-nearby-v807h.js': '?v=807i', 'assets/talk-mode.css': '?v=808', 'assets/talk-mode.js': '?v=808', 'assets/rk-chatlog-v666.js': '?v=808&b=1', 'assets/rk-admin-warn-v789.js': '?v=807i&b=1', 'index.html': '?t=%d' % int(time.time())}
         for fn in files:
             try:
                 q = '?t=%d' % int(time.time()) if fn == 'sw.js' else QMAP.get(fn, '?v=807i')
@@ -4545,7 +4554,7 @@ def main():
         try:
             code, sw = get(base_live + 'sw.js?t=%d' % int(time.time()))
             swt = sw.decode('utf-8', 'ignore')
-            check('실서버 sw.js CACHE = rekka-24h-v807j + CORE talk ?v=807j + rk-nearby-v807h · rk-admin-warn v=807i · lock v=3', "var CACHE = 'rekka-24h-v807j'" in swt and "'./talk.html?v=807j'" in swt and './assets/rk-talk-cam-v803.js?v=807i' in swt and './assets/talk-mode.js?v=807j&b=2' in swt and './assets/talk-mode.css?v=807j&b=2' in swt and './assets/rk-nearby-v807h.js?v=807i' in swt and './assets/rk-admin-warn-v789.js?v=807i&b=1' in swt and './assets/rk-prelaunch-lock.js?v=3' in swt)
+            check('실서버 sw.js CACHE = rekka-24h-v808 + CORE talk ?v=808 + rk-nearby-v807h · rk-admin-warn v=807i · lock v=3', "var CACHE = 'rekka-24h-v808'" in swt and "'./talk.html?v=808'" in swt and './assets/rk-talk-cam-v803.js?v=807i' in swt and './assets/talk-mode.js?v=808' in swt and './assets/talk-mode.css?v=808' in swt and './assets/rk-nearby-v807h.js?v=807i' in swt and './assets/rk-admin-warn-v789.js?v=807i&b=1' in swt and './assets/rk-prelaunch-lock.js?v=3' in swt)
         except Exception as ex:
             check('실서버 sw.js CACHE = rekka-24h-v807i', False, str(ex)[:120])
 

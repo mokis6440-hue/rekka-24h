@@ -48,6 +48,11 @@
   var micLabel = $('#micLabel');
   var icoMic = $('#icoMic'), icoStop = $('#icoStop'), icoSend = $('#icoSend');
   var sendBtn = $('#sendBtn');   /* v802 — 입력칸 오른쪽 작은 [보내기] */
+  var typeSndBtn = $('#typeSndBtn');   /* v808 — 입력칸 빈 우측 [🔊/🔇] 1터치 타건음 토글 */
+  var inputBarEl = $('#inputBar');     /* v808 — 확장 상한(입력창 바로 위 경계) 기준 */
+  var gzBarEl = $('#gzBar');           /* v808 — [고정][자동][말림] 3분할 바(입력창 위) */
+  var folderArc = $('#folderArc'), folderArcBd = $('#folderArcBd'), folderArcPanel = $('#folderArcPanel'), folderArcItems = $('#folderArcItems');
+  var folderArcX = $('#folderArcX'), folderArcMore = $('#folderArcMore'), folderArcMoreTx = $('#folderArcMoreTx');
   var photoBtn = $('#photoBtn'), photoInput = $('#photoInput');
   var attachRow = $('#attachRow'), attachThumb = $('#attachThumb'), attachX = $('#attachX');
   var cctvGrid = $('#cctvGrid'), cctvSub = $('#cctvSub'), cctvNote = $('#cctvNote'), cctvRefresh = $('#cctvRefresh'), cctvAll6 = $('#cctvAll6');
@@ -134,7 +139,8 @@
     chatScale: 1,                                    /* v801s — 채팅방 말풍선 글씨 배율(0.8~1.5) */
     viewHold: 0,                                     /* v801y — 새 화면·새 영상을 열어 펼친 뒤, 자동 말림이 잠깐 덮지 않게 잡아 두는 시각 */
     pfIdx: 0,                                        /* v807f — 홈 포트폴리오 16장 연관 정렬 후 가운데 카드 = 레키 AI 60초(0번) */
-    lastViewsH: 0                                    /* v807 — 기본 프레임의 뷰 높이(미니 화면 축소 기준) */
+    lastViewsH: 0,                                   /* v807 — 기본 프레임의 뷰 높이(미니 화면 축소 기준) */
+    lastVia: 'text', lastUserText: ''                /* v808 — 방금 턴의 입력 경로(voice/text) · 대화 로그 voice:1 표시용 */
   };
 
   /* ══ v801s — 채팅방 말풍선 글씨 배율: 두 손가락 핀치 + 말로 조절 ══════════
@@ -293,6 +299,7 @@
     appPane.style.height = '';
     try { if (typeof setMiniMode === 'function') setMiniMode(mode === 'collapsed'); } catch (eFmM) {}
     filmAnimUntil = Date.now() + 560;   /* 높이 전환(.46s) 동안에는 기준 높이를 중간값으로 잡지 않는다 */
+    try { syncDeepClass(); } catch (eDeepM) {}
     try { filmApply(); filmFollow(560); } catch (eFm0) {}
   }
   /* ══ v803fix — 상단 모니터 표준 규격 프레임 + 필름 높이 전환 ══════════════
@@ -472,7 +479,7 @@
       grabber.setAttribute('data-pinlabel', pinned ? 'pinned' : 'auto');
       grabber.setAttribute('data-gz-active', activeGz);
       grabber.setAttribute('aria-label', '화면 높이 조절 손잡이 — ' + (activeGz === 'pin' ? '고정됨 (톡하면 자동 말림)' : (activeGz === 'fold' ? '말림' : '자동 말림')) + ' · 위아래로 끌어 크기 조절');
-      var gzs = $$('#grabber .tr-gz');
+      var gzs = $$('.tr-gz');
       for (var gi = 0; gi < gzs.length; gi++) {
         var gon = gzs[gi].getAttribute('data-gz') === activeGz;
         gzs[gi].classList.toggle('is-on', gon);
@@ -507,7 +514,7 @@
     try { console.log('[talk] gz -> ' + z + ' mode=' + state.mode); } catch (eGz1) {}
     return true;
   }
-  $$('#grabber .tr-gz').forEach(function (btn) {
+  $$('.tr-gz').forEach(function (btn) {
     btn.addEventListener('click', function (e) {
       try { e.preventDefault(); e.stopPropagation(); } catch (eC0) {}
       if (Date.now() < grabClickIgnoreUntil) return;
@@ -516,15 +523,75 @@
   });
 
   var drag = null;
-  function dragMaxFrac() { return state.view === 'docset' ? 0.76 : 0.58; }   /* v807c — 3장 서류 세트는 하단 입력바 바로 위까지 76% */
-  /* v807h — 손잡이를 위로 끝까지 밀어 올리면 미니 바(112px)로 접힌다 · 아래로 끌면 최대 확장(58% · 서류 76%) */
+  /* v808 — 하단 독(입력창+3분할) 높이를 실측해 CSS 변수로 · 드래그 확장 상한 = 입력창 바로 위 경계(약 88~90%) · 서류·지도·영상 모두 동일 */
+  function syncDockMetrics() {
+    try {
+      var rb = root.getBoundingClientRect();
+      var ib = inputBarEl ? inputBarEl.getBoundingClientRect() : null;
+      var gb = gzBarEl ? gzBarEl.getBoundingClientRect() : null;
+      var ih = (ib && ib.height > 10) ? Math.round(ib.height) : 101;
+      var gh = (gb && gb.height > 4) ? Math.round(gb.height) : 33;
+      root.style.setProperty('--inputbar-h', ih + 'px');
+      root.style.setProperty('--chat-floor', (ih + gh) + 'px');
+      root.style.setProperty('--arc-bottom', (ih + gh + 4) + 'px');
+      try { window.__talkDockH = { input: ih, gz: gh, floor: ih + gh }; } catch (e0) {}
+      return { ih: ih, gh: gh, total: Math.round(rb.height || root.clientHeight || 900) };
+    } catch (e) { return { ih: 101, gh: 33, total: root.clientHeight || 900 }; }
+  }
+  function dragMaxPx() {
+    var m = syncDockMetrics();
+    var total = (root.clientHeight || window.innerHeight || 900);
+    var maxH = total - m.ih - 1;   /* 입력창 바로 위 경계 */
+    return Math.max(Math.round(total * 0.5), Math.min(total, maxH));
+  }
+  function dragMaxFrac() { return dragMaxPx() / (root.clientHeight || window.innerHeight || 900); }
+  function syncDeepClass() {
+    try {
+      var total = root.clientHeight || window.innerHeight || 900;
+      var m = syncDockMetrics();
+      var h = appPane.getBoundingClientRect().height;
+      var stH = appPane.style.height || '';
+      /* v808 — 깊은 확장은 손으로 끌거나 [⤢ 크게]로 inline % 높이를 잡았을 때만(전환 중 rect 대신 목표 % 높이로 판정) */
+      var targetH = (stH && /%$/.test(stH)) ? (total * parseFloat(stH) / 100) : 0;
+      if (!isFinite(targetH)) targetH = 0;
+      /* 머리줄(52)+입력창(ih)+손잡이(28) 이 안 남으면 깊은 확장: 머리줄·3분할·손잡이를 접고 입력창 경계까지 허용 */
+      var deep = (state.mode !== 'collapsed') && targetH > 0 && (total - targetH) < (52 + m.ih + 28 + 2);
+      root.classList.toggle('is-deep', deep);
+      try { window.__talkDeep = { deep: deep, h: Math.round(h), max: dragMaxPx() }; } catch (e1) {}
+    } catch (e) {}
+  }
+  /* v808 — 채팅 시작(입력칸 포커스·메시지 전송·녹음 시작) 시 펼친 화면을 0.2s(tr-fast) 로 부드럽게 말아 올림
+     · 단순 스크롤(scroll 이벤트)에선 절대 움직이지 않는다 · 홈=기본(47%) · 다른 화면=미니 바(말림) */
+  function foldForChat(reason) {
+    if (state.sizeLock || state.mode === 'collapsed' || state.mode === 'fresh') return false;
+    var total = root.clientHeight || window.innerHeight || 900;
+    var h = appPane.getBoundingClientRect().height;
+    var isDeep = root.classList.contains('is-deep');
+    if (!state.pin && !isDeep && h <= Math.max(total * 0.47 + 4, total * 0.5)) return false;
+    if (state.pin) { state.pin = false; root.setAttribute('data-pin', '0'); }
+    appPane.style.height = '';
+    root.classList.add('tr-fast');   /* 0.2s */
+    clearTimeout(foldForChat._t);
+    foldForChat._t = setTimeout(function () { try { root.classList.remove('tr-fast'); } catch (e0) {} }, 260);
+    try { setMiniMode(false); } catch (e1) {}
+    var target = (state.view === 'home') ? 'expanded' : 'collapsed';
+    try { setMode(target); } catch (e2) {}
+    try { syncDeepClass(); } catch (e3) {}
+    try { window.__talkFoldForChat = { reason: reason || '', target: target, at: Date.now() }; } catch (e4) {}
+    try { updateGrabLabel(); updateAuto(); } catch (e5) {}
+    return true;
+  }
+  /* v807h — 손잡이를 위로 끝까지 밀어 올리면 미니 바(112px)로 접힌다 · 아래로 끌면 입력창 바로 위 경계까지 확장 */
   function dragMoveH(clientY) {
     var r = root.getBoundingClientRect();
     var total = root.clientHeight || window.innerHeight;
     var minH = Math.min(total * 0.14, 112);
-    var h = Math.max(minH, Math.min(total * dragMaxFrac(), clientY - r.top));
+    var maxH = dragMaxPx();
+    var h = Math.max(minH, Math.min(maxH, clientY - r.top));
+    if (h > total - 190) syncDockMetrics();
     appPane.style.height = (h / total * 100).toFixed(2) + '%';
-    try { window.__talkDragH = h; } catch (eDh) {}
+    syncDeepClass();
+    try { window.__talkDragH = h; window.__talkDragMaxH = maxH; } catch (eDh) {}
   }
   grabber.addEventListener('pointerdown', function (e) {
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
@@ -568,8 +635,9 @@
         updateGrabLabel();
         return;
       }
-      /* 드래그로 높이를 잡으면 수동 고정 */
+      /* 드래그로 높이를 잡으면 수동 고정 (v808 — 입력창 경계까지 확장 허용) */
       state.pin = true; root.setAttribute('data-pin', '1');
+      syncDeepClass();
       noteActivity();
     } else if (zone) {
       /* v807i — 3분할 손잡이 구역 탭: 고정 · 자동 · 말림 한 번에 전환 */
@@ -599,9 +667,9 @@
     e.preventDefault();
     var total = root.clientHeight || window.innerHeight;
     var cur = appPane.getBoundingClientRect().height;
-    var h = Math.max(total * 0.14, Math.min(total * dragMaxFrac(), cur + (e.key === 'ArrowDown' ? 24 : -24)));   /* v807c — 서류 세트 76% · 일반 58% */
+    var h = Math.max(total * 0.14, Math.min(dragMaxPx(), cur + (e.key === 'ArrowDown' ? 24 : -24)));   /* v808 — 입력창 바로 위 경계까지 */
     appPane.style.height = (h / total * 100).toFixed(2) + '%';
-    state.pin = true; root.setAttribute('data-pin', '1'); updateGrabLabel();
+    state.pin = true; root.setAttribute('data-pin', '1'); syncDeepClass(); updateGrabLabel();
   });
 
   /* ══ 2. 손톱 ↔ 손바닥 레키 + 3D 입뻥긋 모션(대기·듣기 / 생각·로딩 / 말하기) ══ */
@@ -800,6 +868,7 @@
     if (changed) {
       if (name !== 'cctv' && cctvState.focus >= 0) setCctvFocusUI(-1);   /* v803 — 다른 화면으로 가면 1칸 확대 해제 */
       if (typeof closeGlassPanel === 'function') closeGlassPanel(true);   /* v802 — 다른 화면으로 넘어가면 유리 폴더 팝오버는 닫는다 */
+      try { if (arcState.open) closeFolderArc(true); } catch (eArcX) {}   /* v808 — 반원 아크도 닫는다 */
       Object.keys(viewEls).forEach(function (k) { viewEls[k].classList.toggle('is-on', k === name); });
       chips.forEach(function (c) {
         var cvv = c.getAttribute('data-view');
@@ -816,6 +885,7 @@
       try { syncDaily(); } catch (eDyX0) {}
       try { viewsHost.scrollLeft = 0; Object.keys(viewEls).forEach(function (k) { try { viewEls[k].scrollLeft = 0; } catch (eVs0) {} }); } catch (eVs1) {}   /* v807f — 카드 포커스·클릭으로 뷰가 가로로 밀리지 않게 */
       try { filmApply(); } catch (eFa0) {}   /* v807f — 홈 컴팩트 바 등 뷰별 프레임 모드 즉시 반영 */
+      try { syncDeepClass(); } catch (eDeepV) {}   /* v808 — 화면 전환 시 깊은 확장 상태 재판정 */
       /* v807c — 화면 전환 시 겹치는 블러/3D 잠시 끄고(0.15s 페이드) · 볼륨 아이콘/미니 바를 새 뷰 기준으로 갱신 */
       try {
         root.classList.add('tr-view-switch');
@@ -964,17 +1034,47 @@
     });
   }
 
+  /* v808 — 위치 조회 전/실패에도 기본 좌표(37.3345, 126.8636) 또는 마지막 좌표로 즉시 조회해 빈 화면 방지 */
+  var CCTV_POS_KEY = 'rk_cctv_pos_v1';
+  function cctvRememberPos(p) {
+    if (!p || !isFinite(p.lat) || !isFinite(p.lng)) return;
+    cctvState.lastPos = { lat: Number(p.lat), lng: Number(p.lng), name: p.name || '' };
+    try { localStorage.setItem(CCTV_POS_KEY, JSON.stringify(cctvState.lastPos)); } catch (e) {}
+  }
+  function cctvFallbackPos() {
+    var p = cctvState.lastPos ? cctvState.lastPos : (cctvState.pos && cctvState.pos.lat != null ? cctvState.pos : null);
+    if (!p) { try { var j = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(CCTV_POS_KEY)) || 'null'); if (j && isFinite(j.lat) && isFinite(j.lng)) p = j; } catch (e) {} }
+    if (p && isFinite(p.lat) && isFinite(p.lng) && Math.abs(p.lat) > 0.001 && Math.abs(p.lng) > 0.001) return { lat: Number(p.lat), lng: Number(p.lng), name: p.name || DEFAULT_LOC.name };
+    return { lat: DEFAULT_LOC.lat, lng: DEFAULT_LOC.lng, name: DEFAULT_LOC.name };
+  }
+  function cctvFetchAt(pos, limit) {
+    var url = W + '/api/cctv?lat=' + Number(pos.lat).toFixed(5) + '&lng=' + Number(pos.lng).toFixed(5) + '&radiusKm=15&limit=' + (limit || 12);
+    return fetchJSON(url, { method: 'GET' }, 18000).catch(function () { return null; });
+  }
   function fetchCctvDoc(force) {
     if (cctvState.doc && !force) return Promise.resolve(cctvState.doc);
     if (cctvState.loading && cctvState.loadingP) return cctvState.loadingP;
     cctvState.loading = true;
-    var p = getPos().then(function (pos) {
-      cctvState.pos = pos;
-      var url = W + '/api/cctv?lat=' + pos.lat.toFixed(5) + '&lng=' + pos.lng.toFixed(5) + '&radiusKm=15&limit=12';
-      return fetchJSON(url, { method: 'GET' }, 18000);
+    var basePos = cctvFallbackPos();
+    cctvState.pos = basePos;   /* 화면 좌표 표시는 즉시(기본/마지막 좌표) */
+    var pBase = cctvFetchAt(basePos, 12);   /* 위치 조회를 기다리지 않고 즉시 조회 */
+    var p = pBase.then(function (jBase) {
+      var okBase = !!(jBase && jBase.ok && jBase.items && jBase.items.length);
+      return getPos().then(function (pos) {
+        var moved = pos && isFinite(pos.lat) && isFinite(pos.lng) && (Math.abs(pos.lat - basePos.lat) > 0.0006 || Math.abs(pos.lng - basePos.lng) > 0.0006);
+        if (moved) {
+          return cctvFetchAt(pos, 12).then(function (jReal) {
+            if (jReal && jReal.ok && jReal.items && jReal.items.length) { cctvRememberPos(pos); cctvState.pos = pos; return jReal; }
+            return okBase ? jBase : (jReal || jBase);
+          });
+        }
+        if (okBase) { cctvRememberPos(basePos); return jBase; }
+        return jBase || null;
+      });
     }).then(function (j) {
       cctvState.loading = false; cctvState.loadingP = null;
       cctvState.doc = (j && j.ok) ? j : { ok: false, items: [] };
+      try { window.__talkCctvPos = cctvState.pos; } catch (eCp) {}
       return cctvState.doc;
     }).catch(function () {
       cctvState.loading = false; cctvState.loadingP = null;
@@ -1212,7 +1312,14 @@
   }
 
   function onShowCctv(opts) {
-    if (cctvState.rendered) { cancelLoading(); resumeVideos(); if (opts && opts.refresh) refreshCctv(opts.raw); return; }
+    if (cctvState.rendered) {
+      cancelLoading(); resumeVideos();
+      if (opts && opts.refresh) { refreshCctv(opts.raw); return; }
+      /* v808 — 탭 복귀 시 목록이 비어 있거나 실패했으면 마지막/기본 좌표로 즉시 다시 조회 */
+      var nowItems = (cctvState.doc && cctvState.doc.items) ? cctvState.doc.items : [];
+      if (!nowItems.length) { refreshCctv((opts && opts.raw) || ''); }
+      return;
+    }
     var tk = showLoading(loadingLabel('cctv', opts && opts.raw), 360);
     showCctvLoading();
     var p = cctvState.doc ? Promise.resolve(cctvState.doc) : fetchCctvDoc();
@@ -1228,6 +1335,15 @@
     showCctvLoading();
     fetchCctvDoc(true).then(function (j) { renderCctv(j); return waitCctvReady(2400); }).then(function () { hideLoading(tk); });
   }
+  /* v808 — 탭(브라우저) 복귀 시 CCTV 화면이 비어 있으면 기본/마지막 좌표로 즉시 재조회 */
+  try {
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      if (state.view === 'cctv' && (!cctvState.doc || !cctvState.doc.items || !cctvState.doc.items.length)) {
+        try { refreshCctv(''); } catch (eCvz) {}
+      }
+    });
+  } catch (eCvz0) {}
   cctvRefresh.addEventListener('click', function (e) { e.stopPropagation(); refreshCctv(''); });
 
   /* ══ 5. 경로 지도 (Nominatim + OSRM + OSM 타일 직접 그리기) ═══════════ */
@@ -1531,7 +1647,7 @@
     /* 좁은 관제 지도에서도 내 위치(레키) 핀이 화면 안에 고정되도록 가장자리 클램프 */
     var pinX = Math.max(20, Math.min(Wd - 20, mx)), pinY = Math.max(46, Math.min(Ht - 14, my));
     html += '<span class="tr-map-pin" style="left:' + pinX.toFixed(0) + 'px;top:' + pinY.toFixed(0) + 'px"><img src="' + REKKI_IMG + '" alt=""></span>';
-    html += '<span class="tr-map-tag tr-map-tag-pin" style="left:' + pinX.toFixed(0) + 'px;top:' + pinY.toFixed(0) + 'px">렉키 · 내 위치</span>';
+    html += '<span class="tr-map-tag tr-map-tag-pin" style="left:' + pinX.toFixed(0) + 'px;top:' + pinY.toFixed(0) + 'px">레키 · 내 위치</span>';
     html += '<span class="tr-map-attr">© OpenStreetMap</span></div>';
     host.innerHTML = html;
     updateMapCoord(mpLoc.lat, mpLoc.lng);
@@ -2197,6 +2313,7 @@
     return true;
   }
   function clearChatRoom() {
+    try { stopGreetingRotate(); } catch (eGrC) {}
     saveChatBackup();   /* v803fix — 지우기 직전 대화를 백업(최대 최근 50개) — «지난 대화 보여줘» 로 복구 */
     state.chatGen = (state.chatGen || 0) + 1;
     hideTyping(); hideUserTyping();
@@ -2220,6 +2337,9 @@
     var actStr = String(intent.action || '').trim();   /* v804 — 서버가 action:'전국관제 사용법' 등도 내려준다 */
     var raw = (cmd || q || '').trim();
     var all = (cmd + ' ' + q).trim();
+    /* v808 — 타건음 음소거/해제(모델이 close·닫아로 보내도 여기서 타건음 명령을 우선) */
+    var tsI = matchTypeSoundCmd(q) || matchTypeSoundCmd(raw);
+    if (tsI) return { kind: 'typesnd', res: applyTypeSoundCmd(tsI) };
     /* v801r — 유튜브 목록 숨기기/다시 보기 */
     var ylI = matchYtListCmd(q) || matchYtListCmd(raw);
     if (ylI) return { kind: 'ytlist', res: applyYtListCmd(ylI), show: !!ylI.show };
@@ -2327,6 +2447,9 @@
   function applyLocalOnly(q) {
     /* 모델 없이도 분명한 말은 바로 (속도) */
     var s = String(q || '').replace(/\s+/g, ' ').trim();
+    /* v808 — 타건음 음소거/해제 */
+    var tsL = matchTypeSoundCmd(s);
+    if (tsL) return { kind: 'typesnd', res: applyTypeSoundCmd(tsL) };
     /* v801r — 유튜브 목록 숨기기/다시 보기 */
     var ylL = matchYtListCmd(s);
     if (ylL) { var ylLR = applyYtListCmd(ylL); return { kind: 'ytlist', res: ylLR, show: !!ylLR.show }; }
@@ -2391,6 +2514,7 @@
     }, 6000).catch(function () {});
   }
   async function actionReply(act) {
+    if (act.kind === 'typesnd') return (act.res && act.res.reply) || '네!';
     if (act.kind === 'ytlist') return act.show ? '위 화면의 유튜브 추천 목록을 다시 보여드렸어요!' : '위 화면의 유튜브 추천 목록을 숨기고 영상만 남겼어요!';
     if (act.kind === 'slot') return slotReplyText(act);
     if (act.kind === 'phone') return act.res && act.res.reply ? act.res.reply : '네!';
@@ -2434,6 +2558,19 @@
     if (act.kind === 'vol') return act.res && act.res.reply ? act.res.reply : '네!';
     return '네!';
   }
+  /* v808 — 앱이 직접 처리한 턴도 /api/chat-logs 에 남긴다 · 음성 대화 턴은 voice: 1 (via:'voice') */
+  function talkLogTurn(user, reply, intent, via) {
+    try {
+      var it = (intent && typeof intent === 'object') ? String(intent.intent || '') : String(intent || '');
+      var cmd = (intent && typeof intent === 'object') ? String(intent.command || '') : '';
+      if (cmd.length > 80) cmd = cmd.slice(0, 80);
+      var voice = (via === 'voice') ? 1 : 0;
+      var payload = JSON.stringify({ sid: SID, ts: Date.now(), user: String(user || '').slice(0, 300), reply: String(reply || '').slice(0, 600),
+        action: cmd, intent: it, via: voice ? 'voice' : 'rule', voice: voice, ver: 'v808' });
+      fetch(W + '/api/chat-log', { method: 'POST', mode: 'cors', keepalive: true, cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: payload })['catch'](function () {});
+      try { window.__talkChatLogSent = (window.__talkChatLogSent || 0) + 1; window.__talkChatLogLast = { user: user, reply: reply, via: voice ? 'voice' : 'rule', voice: voice, intent: it }; } catch (eL0) {}
+    } catch (e) {}
+  }
   function finishWithReply(reply, intent, ai, extra) {
     hideTyping();
     state.thinking = false; state.busy = false;
@@ -2442,6 +2579,7 @@
     if (state.history.length > 24) state.history = state.history.slice(-24);
     saveMem(state.history[state.history.length - 2] ? state.history[state.history.length - 2].content : '', reply,
       (intent && intent.intent) || (ai && ai.intent) || '', (intent && intent.command) || (ai && ai.command) || '');
+    try { if (!ai) talkLogTurn(state.lastUserText || '', reply, intent, state.lastVia || 'text'); } catch (eLog0) {}
     speak(reply, { onDone: finishTurn });
   }
 
@@ -2451,6 +2589,24 @@
     if (!text) return;
     text = fixPlaceNames(text);   /* v807b — 출발·도착 맥락 윈치/윈주 → 원주 교정 */
     state.started = true;   /* v805 — 첫 화면(fresh 43%) 종료 → 대화 시작 */
+    state.lastVia = (opts && opts.via) ? String(opts.via) : 'text';
+    state.lastUserText = text;
+    try { stopGreetingRotate(); } catch (eGr0) {}   /* v808 — 대화 시작 = 순환 첫인사 자동 정지 */
+    if (state.lastVia === 'voice') { try { voiceYtDuck(true); } catch (eYtDk1) {} }
+    /* v808 — 타건음 무음/해제 명령 최우선 로컬 처리(«무음» 요청이 close(닫아)로 오발동해 화면이 닫히던 것 차단) */
+    var tsCmd0 = matchTypeSoundCmd(text);
+    if (tsCmd0) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      var tsRes0 = applyTypeSoundCmd(tsCmd0);
+      finishWithReply(tsRes0.reply, { intent: 'typesnd', command: tsRes0.action }, null);
+      return;
+    }
     /* v803 — 만능 카메라 오버레이가 열려 있으면 “사진 찍어”·사진에 대한 질문을 카메라 모듈이 먼저 받는다 */
     try { if (window.__talkCam && typeof window.__talkCam.handleTalkText === 'function' && window.__talkCam.handleTalkText(text)) return; } catch (eCam) {}
     /* v804 (steering) — “전국 관제 지도” 最우선 直通: 유튜브 탭에 있어도 절대 유튜브 검색으로 가로채지 않는다 */
@@ -3056,14 +3212,14 @@
 
     var pIntent = fetchJSON(W + '/api/intent', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: text, sid: SID, openApp: state.view, locationName: DEFAULT_LOC.name })
+      body: JSON.stringify({ text: text, sid: SID, openApp: state.view, locationName: DEFAULT_LOC.name, voice: (state.lastVia === 'voice') ? 1 : 0 })
     }, 8000);
     /* 분명한 앱 명령이면 레키 AI 호출을 건너뛰어 더 빠르게, 아니면 미리 병렬로 불러 둔다 */
     var locNow = state.mapPos || DEFAULT_LOC;
     var wxLocBits = { lat: Number(locNow.lat) || DEFAULT_LOC.lat, lng: Number(locNow.lng) || DEFAULT_LOC.lng };
     var pAi = preemptTk ? null : fetchJSON(W + '/', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.assign({ query: text, sid: SID, ver: 'talk-test-801', locationName: DEFAULT_LOC.name, history: prior }, wxLocBits))
+      body: JSON.stringify(Object.assign({ query: text, sid: SID, ver: 'talk-test-801', locationName: DEFAULT_LOC.name, history: prior, voice: (state.lastVia === 'voice') ? 1 : 0, via: state.lastVia || 'text' }, wxLocBits))
     }, 32000);
 
     try {
@@ -3088,7 +3244,7 @@
       var qCorrected = (intent && intent.ok && intent.corrected) ? intent.corrected : text;
       if (!pAi) pAi = fetchJSON(W + '/', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.assign({ query: qCorrected, sid: SID, ver: 'talk-test-801', locationName: DEFAULT_LOC.name, history: prior }, wxLocBits))
+        body: JSON.stringify(Object.assign({ query: qCorrected, sid: SID, ver: 'talk-test-801', locationName: DEFAULT_LOC.name, history: prior, voice: (state.lastVia === 'voice') ? 1 : 0, via: state.lastVia || 'text' }, wxLocBits))
       }, 32000);
       var ai = await pAi;
       if (gen !== state.chatGen) { if (preemptTk && loading.token === preemptTk) cancelLoading(); return; }
@@ -3165,6 +3321,8 @@
     if (state.shush) setStatus('🤫 조용히 글씨로만 답해요');
     else setStatus(state.continuous ? '연속 대화 중 · 말하면 바로 이어져요' : '준비됐어요 · 말씀해 보세요');
     state.lastActivity = Date.now();     /* 대화가 끝난 시점부터 4.5초 무입력 카운트 */
+    /* v808 — 음성 턴 종료: 음악이 멈춰 있었으면 다시 재생 + 원래 볼륨으로 복구(연속 대화 중엔 살짝 줄인 상태 유지) */
+    try { if (!state.continuous) voiceYtDuck(false); else if (ytIsActive()) ytCmdPost('playVideo', []); } catch (eYtT) {}
     updateRekki(); updateAuto(); updateGrabLabel();
     /* v801m — 연속 대화 ON 이면 레키 목소리 잔향을 피해 450ms 뒤 자동으로 다시 듣기 */
     if (state.continuous) scheduleContinuous(450);
@@ -3208,8 +3366,11 @@
     state.contSilent = 0;
     clearContTimer();
     syncContUI();
+    vfbState.musicRetry = 0;
     if (on) {
       noteActivity();
+      /* v808 — 음악 재생 중 ‘말로 다 한다’: 음악을 끊지 않고 볼륨만 덕킹(25%)하고 듣는다 */
+      try { if (typeof isMusicPlaying === 'function' && isMusicPlaying()) voiceYtDuck(true); } catch (eContDk) {}
       if (!state.rec && !state.thinking && !state.busy && !state.speaking && !recState.stopping) { startRec(); vfbWatchArm(); }
       else setStatus(CONT_ON_TXT);
       updateRekki(); updateAuto();
@@ -3217,6 +3378,7 @@
       vfbWatchClear();
       if (state.rec) stopRec('cancel');
       if (state.speaking) stopSpeak(false);
+      try { voiceYtDuck(false); } catch (eContUd) {}
       setStatus('준비됐어요 · 말씀해 보세요');
       updateRekki(); updateAuto(); updateGrabLabel();
       /* v804 — 연속 대화를 끄면 keep-alive 로 잡아 둔 마이크 스트림을 바로 놓아 준다 */
@@ -3231,7 +3393,7 @@
   var VOICE_FALLBACK_TXT = '음성이 잠시 안 돼요 · 아래 톡으로 바로 말씀해 주세요!';
   var VOICE_STALL_MS = 4000;
   var vfbEl = $('#voiceFallbackBar'), vfbRetry = $('#voiceRetryBtn'), vfbTx = $('#voiceFallbackTx');
-  var vfbState = { shown: false, reason: '', watch: 0, count: 0 };
+  var vfbState = { shown: false, reason: '', watch: 0, count: 0, musicRetry: 0 };
   function vfbHighlight() {
     try { if (typeWrap) { typeWrap.classList.remove('is-vfb-hl'); void typeWrap.offsetWidth; typeWrap.classList.add('is-vfb-hl'); } } catch (eHl0) {}
   }
@@ -3244,15 +3406,29 @@
     try { var stEl = document.getElementById('rekkiStatus'); if (stEl && stEl.textContent.indexOf('음성이 잠시 안 돼요') === 0) setStatus(state.continuous ? '연속 대화 중 · 말하면 바로 이어져요' : '말로 다 한다 · 말해 보세요'); } catch (eHl3) {}
   }
   function vfbWatchClear() { clearTimeout(vfbState.watch); vfbState.watch = 0; }
-  function vfbWatchArm() {
+  function vfbWatchArm(ms) {
     vfbWatchClear();
     if (!state.continuous) return;
+    var mus = false; try { mus = typeof isMusicPlaying === 'function' && isMusicPlaying(); } catch (eM0) {}
+    /* v808 — 음악 재생 중(안드로이드 오디오 포커스 전환)엔 4초 워치독 오발동 금지 → 9초 유예 + 한 번 더 듣기 시도 */
+    var wait = (typeof ms === 'number') ? ms : (mus ? 9000 : VOICE_STALL_MS);
     vfbState.watch = setTimeout(function () {
       vfbState.watch = 0;
       if (!state.continuous) return;
       if (state.rec || state.thinking || state.busy || state.speaking || recState.stopping) return;
-      voiceFallback('stall');   /* 연속 대화가 켜져 있는데 4초째 아무것도 안 돎 = 끊김 확정 */
-    }, VOICE_STALL_MS);
+      var mus2 = false; try { mus2 = typeof isMusicPlaying === 'function' && isMusicPlaying(); } catch (eM1) {}
+      if (mus2) {
+        try { voiceYtDuck(true); } catch (eM2) {}
+        vfbState.musicRetry = (vfbState.musicRetry || 0) + 1;
+        if (vfbState.musicRetry <= 2) {
+          try { window.__talkVfbMusicRetry = vfbState.musicRetry; } catch (eM3) {}
+          try { startRec(); } catch (eM4) {}
+          try { vfbWatchArm(9000); } catch (eM5) {}
+          return;
+        }
+      }
+      voiceFallback('stall');   /* 연속 대화가 켜져 있는데 유예시간 동안 아무것도 안 돎 = 끊김 확정 */
+    }, wait);
   }
   function voiceFallback(reason) {
     reason = String(reason || 'blocked');
@@ -3333,7 +3509,7 @@
     root.setAttribute('data-size', kind);
     try { if (typeof setMiniMode === 'function') setMiniMode(false); } catch (eAsM) {}
     filmAnimUntil = Date.now() + 560;
-    try { filmApply(); filmFollow(560); } catch (eFmS) {}
+    try { syncDeepClass(); filmApply(); filmFollow(560); } catch (eFmS) {}
     noteActivity();
     updateGrabLabel(); updateAuto(); updateRekki();
     try { console.log('[talk] size -> ' + kind); } catch (e) {}
@@ -3722,6 +3898,42 @@
     if (playing) return { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 };
     return { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
   }
+  /* v808 — 음성 대화 중 YouTube 음악 보호:
+     · 마이크 녹음 시작/종료·TTS 재생 때 pauseVideo 를 부르지 않는다
+     · 듣는 동안 볼륨 덕킹(25%) → 턴이 끝나면 playVideo + 원래 볼륨 복구(OS 가 일시정지시켰어도 반드시 재개) */
+  var voiceYt = { active: false, ducked: false };
+  function ytIsActive() {
+    try { return !!(ytFrame && ytFrame.getAttribute('data-vid') && ytFrame.getAttribute('data-blank') !== '1' && !ytFrame.hidden); } catch (e) { return false; }
+  }
+  function ytCmdPost(func, args) {
+    try {
+      if (!ytIsActive() || !ytFrame.contentWindow) return false;
+      ytFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*');
+      try { window.__talkYtCmds = (window.__talkYtCmds || []); window.__talkYtCmds.push(func); } catch (e0) {}
+      return true;
+    } catch (e) { return false; }
+  }
+  function voiceYtDuck(on) {
+    if (!ytIsActive()) { if (!on) voiceYt.active = false; return false; }
+    if (on) {
+      voiceYt.active = true;
+      var base = state.muted ? 0 : state.vol;
+      var duckPct = Math.max(8, Math.round(base * 100 * 0.25));
+      ytCmdPost('setVolume', [duckPct]);
+      voiceYt.ducked = true;
+      try { window.__talkYtDuck = { ducked: true, pct: duckPct }; } catch (e1) {}
+      return true;
+    }
+    var pct = Math.round((state.muted ? 0 : state.vol) * 100);
+    if (voiceYt.ducked || voiceYt.active) {
+      ytCmdPost('playVideo', []);
+      ytCmdPost('setVolume', [pct]);
+      voiceYt.ducked = false; voiceYt.active = false;
+      try { window.__talkYtDuck = { ducked: false, pct: pct, resumed: true }; } catch (e2) {}
+      return true;
+    }
+    return false;
+  }
   function mediaSnapshot() {
     var list = [];
     try {
@@ -3765,8 +3977,11 @@
   async function startRec() {
     if (state.rec || state.thinking || recState.stopping) return;
     state.started = true;   /* v805 — 발화 시작 = 첫 화면 종료 · 타자기 정지 */
+    try { stopGreetingRotate(); } catch (eGrR) {}   /* v808 — 말로 대화 시작 = 순환 첫인사 정지 */
     try { typePhStop(true); } catch (eTpR) {}
     if (state.speaking) stopSpeak(false);
+    try { foldForChat('rec'); } catch (eFfR) {}    /* v808 — 녹음 시작도 0.2s 자동 말아 올림 */
+    try { voiceYtDuck(true); } catch (eYtDk0) {}   /* v808 — 유튜브 재생 중이면 pauseVideo 금지 · 볼륨만 살짝 줄임 */
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
       addBubble('ai', '이 브라우저에서는 마이크를 켤 수 없어요. 글로 적어 주세요.');
       if (state.continuous) {
@@ -3809,13 +4024,15 @@
         }
       } catch (eA) { micAnalyser = null; }
       clearTimeout(recState.tailTimer); recState.stopping = false;
+      try { vfbState.musicRetry = 0; } catch (eMr0) {}
       mr.start(120);
       state.rec = true; state.recStart = nowMs();
       vfbWatchClear();   /* v807g ② — 듣기가 실제로 시작됨 → 끊김 감시 해제 */
       recState.startAt = Date.now(); recState.heard = false; recState.lastLoud = 0; recState.level = 0; recState.maxRms = 0; recState.reason = '';
       chatPane.classList.add('is-rec');
       syncMicBtn();
-      setStatus(state.continuous ? '연속 대화 중 · 듣고 있어요' : '듣고 있어요 · 말 끝나면 잠시 뒤 자동으로 끝나요');
+      var _musNow = false; try { _musNow = typeof isMusicPlaying === 'function' && isMusicPlaying(); } catch (eMusN) {}
+      setStatus(state.continuous ? (_musNow ? '연속 대화 중 · 음악을 살짝 줄이고 듣고 있어요' : '연속 대화 중 · 듣고 있어요') : (_musNow ? '음악을 살짝 줄이고 듣고 있어요 · 말 끝나면 잠시 뒤 자동으로 끝나요' : '듣고 있어요 · 말 끝나면 잠시 뒤 자동으로 끝나요'));
       noteActivity(); updateAuto(); updateRekki(); startEq();
       startLivePreview();   /* v801q — 말하는 중 실시간 글씨 미리보기(보조 · 실패해도 녹음 계속) */
       /* v804 (steering) — interimResults 가 0.8초 안에 안 들어오거나 미지원·충돌이어도 무반응 방치 금지:
@@ -4026,6 +4243,7 @@
       sendBtn.textContent = state.rec ? '■' : '↑';
       sendBtn.setAttribute('aria-label', state.rec ? '녹음 끝내기' : '보내기');
     }
+    syncTypeSndBtn();   /* v808 — 빈 입력칸 우측 [🔊/🔇] 타건음 토글 ↔ 글씨 입력 시 [↑] 전환 */
   }
   function clearAttach() {
     state.pendingImage = null;
@@ -4040,11 +4258,8 @@
   textInput.addEventListener('focus', function () {
     clearContTimer();
     if (state.rec) stopRec('cancel');
-    /* v807c ⑤ — 3장 서류 세트를 76%까지 끌어 펼쳐 둔 상태에서도 입력칸을 누르면(kb-open) 자동으로 접힌다 */
-    if (state.view === 'docset') {
-      if (state.pin) { state.pin = false; root.setAttribute('data-pin', '0'); appPane.style.height = ''; }
-      try { setMode('collapsed'); } catch (eDsF) {}
-    }
+    /* v808 — 입력칸을 누르면(포커스) 펼쳐 둔 화면(서류·지도·영상·2안 깊은 확장 포함)을 0.2s 로 말아 올림 */
+    try { foldForChat('focus'); } catch (eDsF) {}
   });
   textInput.addEventListener('blur', function () {
     if (state.continuous && !state.rec && !state.thinking && !state.busy && !state.speaking) scheduleContinuous(450);
@@ -4055,6 +4270,7 @@
     if (!v) { startRec(); return; }
     textInput.value = ''; syncMicBtn();
     if (state.continuous) { try { textInput.blur(); } catch (e) {} }
+    try { foldForChat('send'); } catch (eFfS) {}
     handleUserText(v, { via: 'text' });
   }
   micBtn.addEventListener('click', function (e) {
@@ -4065,6 +4281,11 @@
     else startRec();
   });
   $('#inputBar').addEventListener('submit', function (e) { e.preventDefault(); submitInput(); });
+  if (typeSndBtn) typeSndBtn.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    setTypeSnd(!typeSnd.on, true);
+    noteActivity();
+  });
   photoBtn.addEventListener('click', function () {
     /* v803 — [만능 카메라] 버튼: talk.html 반투명 유리 카메라 오버레이를 바로 연다 (실패 시 기존 사진 선택) */
     if (openTalkCam()) return;
@@ -4133,10 +4354,48 @@
     });
     return card;
   }
+  /* v808 — 순환 첫인사: 콜센터 문구 폐기 → 4~5초 부드러운 페이드로 4문구 순환 · 대화 시작 시 자동 정지 */
+  var GREET_LINES = [
+    '레키 여기 있어요! 길 위에서 뭐가 급하세요?',
+    '무엇이든 물어보세요! 견인·요금·CCTV·일상 대화까지 다 돼요.',
+    '사진으로 찍어 보여 줘도 바로 알아봐요.',
+    '불편한 점이나 개선사항은 [피드백·개선 문의]로 편하게 남겨 주세요!'
+  ];
+  var GREET_MS = 4500;
+  var greetRot = { timer: 0, fade: 0, idx: 0, el: null, bubble: null, stopped: false };
+  function greetStatePub() {
+    try { window.__talkGreeting = { lines: GREET_LINES.slice(), idx: greetRot.idx, stopped: !!greetRot.stopped, ms: GREET_MS }; } catch (eGp) {}
+  }
+  function stopGreetingRotate() {
+    if (greetRot.timer) { clearTimeout(greetRot.timer); greetRot.timer = 0; }
+    if (greetRot.fade) { clearTimeout(greetRot.fade); greetRot.fade = 0; }
+    if (!greetRot.stopped) { greetRot.stopped = true; greetStatePub(); }
+    try { if (greetRot.el) greetRot.el.classList.remove('is-fading'); } catch (e0) {}
+  }
   function greeting() {
-    /* v802 (steering) — 첫 진입은 깔끔하게 한 줄만: 3칸 안내 카드·예시 칩 없이 인사말 하나
-       v806 (steering) — 실폰 글꼴에서 «요?» 고아 줄바꿈 방지: 명시적 2줄 고정 (white-space:pre-wrap 이 \n 을 그대로 줄바꿈) */
-    addBubble('ai', '안녕하세요, 레키예요!\n무엇을 도와드릴까요?');
+    stopGreetingRotate();
+    greetRot.idx = 0; greetRot.stopped = false;
+    var row = addBubble('ai', GREET_LINES[0]);
+    greetRot.bubble = row;
+    greetRot.el = row && row.querySelector ? row.querySelector('.tr-bub > span') : null;
+    if (row) row.setAttribute('data-greet', '1');
+    greetStatePub();
+    function tick() {
+      greetRot.timer = 0;
+      if (greetRot.stopped || state.started || !greetRot.el || !greetRot.el.parentNode) { stopGreetingRotate(); return; }
+      try { greetRot.el.classList.add('is-fading'); } catch (e1) {}
+      greetRot.fade = setTimeout(function () {
+        greetRot.fade = 0;
+        if (greetRot.stopped || !greetRot.el || !greetRot.el.parentNode) return;
+        greetRot.idx = (greetRot.idx + 1) % GREET_LINES.length;
+        greetRot.el.textContent = GREET_LINES[greetRot.idx];
+        try { greetRot.el.classList.remove('is-fading'); } catch (e2) {}
+        greetStatePub();
+        try { window.__talkGreetTicks = (window.__talkGreetTicks || 0) + 1; } catch (e3) {}
+        greetRot.timer = setTimeout(tick, GREET_MS);
+      }, 420);
+    }
+    greetRot.timer = setTimeout(tick, GREET_MS);
   }
 
   /* 첫 CCTV 목록은 미리 조용히 받아 둔다 (소리·재생 없음 → 누르는 순간 바로 깔림) */
@@ -5179,6 +5438,112 @@
     return '<i style="--g1:' + g[0] + ';--g2:' + g[1] + '"><svg class="tr-ic" aria-hidden="true"><use href="#' + ((meta && meta[0]) || 'i-doc') + '"/></svg></i>';
   }
   function glassMiniSet(labels) { return labels.map(function (lb) { return glassMini(GLASS_META[lb] || ['i-doc', 'slate']); }).join(''); }
+  /* v808 — 2안: 하단 유리 반원 아크 메뉴 — 유리 폴더 칩 탭 시 핵심 5개 원형 아이콘 + [폴더명 · 더보기 ›] 캡슐 */
+  var ARC_CORE = {
+    0: [ { lb: '전국 도로 CCTV', short: '도로 CCTV', src: 'glass' }, { lb: '경로 지도', src: 'glass' }, { lb: '멀티 모니터', short: '멀티 모니터', src: 'pf', key: 'multi' }, { lb: '내 위치', src: 'glass' }, { lb: '사고·돌발 정보', short: '사고·돌발', src: 'glass' } ],
+    1: [ { lb: '표준요금계산서', short: '표준요금계산서', src: 'glass' }, { lb: '만능 카메라', src: 'glass' }, { lb: '문서 스캔', src: 'glass' }, { lb: '번호판 인식', src: 'glass' }, { lb: '구난동의서', src: 'glass' } ],
+    2: [ { lb: '유튜브', src: 'glass' }, { lb: '레키 TV', src: 'glass' }, { lb: '노래방', src: 'glass' }, { lb: '레키 숏폼', short: '레키 숏폼', src: 'glass' }, { lb: '날씨', src: 'glass' } ],
+    3: [ { lb: '내 차 등록', src: 'glass' }, { lb: '내 차 정보', src: 'glass' }, { lb: '생활편의 통합', short: '생활편의', src: 'glass' }, { lb: '업체 검색', src: 'glass' }, { lb: '가족·모임방', short: '가족·모임방', src: 'glass' } ]
+  };
+  var ARC_POS = [[50, 19], [26, 32], [74, 32], [12.5, 61], [87.5, 61]];
+  var arcState = { open: false, folder: null, items: [] };
+  function arcItemsOf(fi) {
+    var core = ARC_CORE[fi]; if (!core) return [];
+    var out = [];
+    core.forEach(function (c) {
+      if (c.src === 'pf') {
+        var pf = PF_INDEX[c.key]; if (!pf) return;
+        var m1 = pf.grad.match(/#[0-9a-fA-F]{3,6}/g) || ['#60a5fa', '#2563eb'];
+        out.push({ lb: pf.label, short: c.short || pf.label, ico: pf.ico, g1: m1[0], g2: m1[1] || m1[0], act: pf.act });
+        return;
+      }
+      var it = GLASS_ITEM[c.lb]; if (!it) return;
+      var m = GLASS_META[c.lb] || ['i-doc', 'slate'];
+      var g = GLASS_G[m[1]] || GLASS_G.blue;
+      out.push({ lb: c.lb, short: c.short || c.lb, ico: m[0], g1: g[0], g2: g[1], act: it[2] });
+    });
+    return out;
+  }
+  function openFolderArc(fi, byTap) {
+    if (!folderArc || !folderArcItems) return false;
+    fi = Number(fi);
+    var list = arcItemsOf(fi);
+    if (!list.length || !GLASS_FOLDERS[fi]) return false;
+    arcState.open = true; arcState.folder = fi; arcState.items = list;
+    if (folderArcMoreTx) folderArcMoreTx.textContent = GLASS_FOLDERS[fi].name + ' · 더보기';
+    if (folderArcMore) folderArcMore.setAttribute('aria-label', GLASS_FOLDERS[fi].name + ' 폴더 전체 목록 더보기');
+    if (folderArcPanel) folderArcPanel.setAttribute('aria-label', GLASS_FOLDERS[fi].name + ' 반원 메뉴 — 핵심 5개');
+    folderArcItems.innerHTML = list.map(function (it, i) {
+      var pos = ARC_POS[i] || [50, 50];
+      return '<button type="button" class="tr-arc-item' + (i === 0 ? ' is-main' : '') + '" data-arc="' + i + '" style="left:' + pos[0] + '%;top:' + pos[1] + '%" aria-label="' + esc(it.lb) + '">'
+        + '<span class="tr-arc-ico" style="--g1:' + it.g1 + ';--g2:' + it.g2 + '"><svg class="tr-ic" aria-hidden="true"><use href="#' + it.ico + '"/></svg></span>'
+        + '<span class="tr-arc-lb">' + esc(it.short || it.lb) + '</span></button>';
+    }).join('');
+    try { syncDockMetrics(); } catch (eAm0) {}
+    folderArc.hidden = false;
+    try { void folderArc.offsetWidth; folderArc.classList.add('is-open'); } catch (eAm1) {}
+    try { window.__talkArc = { open: true, folder: fi, name: GLASS_FOLDERS[fi].name, items: list.map(function (x) { return x.lb; }), more: GLASS_FOLDERS[fi].name + ' · 더보기' }; } catch (eAm2) {}
+    try { console.log('[talk] folder arc ' + fi + ' (' + GLASS_FOLDERS[fi].name + ')'); } catch (eAm3) {}
+    syncHistory();
+    return true;
+  }
+  function closeFolderArc(silent) {
+    if (!arcState.open) return false;
+    arcState.open = false;
+    if (folderArc) { folderArc.classList.remove('is-open'); folderArc.hidden = true; }
+    try { window.__talkArc = { open: false, folder: null, name: '', items: [], more: '' }; } catch (e0) {}
+    if (!silent) syncHistory();
+    return true;
+  }
+  function initFolderArc() {
+    if (!folderArc) return;
+    folderArc.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      if (t.closest('#folderArcBd') || t.closest('#folderArcX')) { e.preventDefault(); closeFolderArc(); return; }
+      if (t.closest('#folderArcMore')) {
+        e.preventDefault();
+        var fi = arcState.folder;
+        closeFolderArc(true);
+        if (fi != null) openGlassPanel(fi, true);
+        return;
+      }
+      var b = t.closest('.tr-arc-item');
+      if (b) {
+        e.preventDefault();
+        var idx = Number(b.getAttribute('data-arc'));
+        var it = arcState.items[idx]; if (!it) return;
+        closeFolderArc(true);
+        if (state.rec) stopRec('cancel');
+        if (state.speaking) stopSpeak(false);
+        noteActivity();
+        runAction(it.act, it.lb);
+        updateAuto();
+        syncHistory();
+        try { window.__talkArcRun = { lb: it.lb, act: it.act }; } catch (eAr) {}
+      }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && arcState.open) closeFolderArc(); });
+    /* 반원 아크 좌우 스와이프 → 옆 유리 폴더로 전환(관리자 4 제외) */
+    var arcSw = { x: 0, y: 0, ok: false }, arcSwipedAt = 0;
+    folderArc.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 1) { arcSw.ok = false; return; }
+      arcSw.x = e.touches[0].clientX; arcSw.y = e.touches[0].clientY; arcSw.ok = true;
+    }, { passive: true });
+    folderArc.addEventListener('touchend', function (e) {
+      if (!arcSw.ok) return; arcSw.ok = false;
+      var tt = e.changedTouches && e.changedTouches[0]; if (!tt) return;
+      var dx = tt.clientX - arcSw.x, dy = tt.clientY - arcSw.y;
+      if (Math.abs(dx) < 50 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+      var cur = Number(arcState.folder) || 0;
+      var nxt = Math.max(0, Math.min(3, cur + (dx < 0 ? 1 : -1)));
+      arcSwipedAt = Date.now();
+      if (nxt !== cur) openFolderArc(nxt, true);
+      try { window.__talkArcSwipe = { dir: dx < 0 ? 'left' : 'right', from: cur, to: nxt }; } catch (eAs) {}
+    }, { passive: true });
+    folderArc.addEventListener('touchcancel', function () { arcSw.ok = false; }, { passive: true });
+    folderArc.addEventListener('click', function (e) { if (Date.now() - arcSwipedAt < 380) { try { e.preventDefault(); e.stopPropagation(); } catch (eAsw) {} } }, true);
+    try { window.__talkArcState = arcState; } catch (e0) {}
+  }
   function glassFolderChipHtml(f, fi) {
     return '<button type="button" class="tr-mqf" data-folder="' + fi + '" aria-label="' + esc(f.name) + ' 유리 폴더 열기 — ' + f.total + '개">'
       + '<span class="tr-fico tr-fico-sm" aria-hidden="true">' + glassMiniSet(f.preview) + '</span>'
@@ -5311,8 +5676,21 @@
     }
     try { glassPopBody.scrollTop = 0; } catch (eGs) {}
   }
+  /* v808 — 유리 폴더 탭 좌우 스와이프 전환 (★ 내 모음 ↔ 출동·CCTV ↔ 만능·서류 ↔ 방송·정보 ↔ 생활·내차 ↔ 🔒 관리자) */
+  var GLASS_TAB_ORDER = ['fav', 0, 1, 2, 3, 4];
+  function glassGoTab(dir) {
+    var curKey = glass.folder === 'fav' ? 'fav' : (glass.folder == null ? -1 : Number(glass.folder));
+    var i = GLASS_TAB_ORDER.indexOf(curKey);
+    if (i < 0) i = 1;
+    var nxt = (i + (dir === 'left' ? 1 : -1) + GLASS_TAB_ORDER.length) % GLASS_TAB_ORDER.length;
+    var nv = GLASS_TAB_ORDER[nxt];
+    renderGlassPanel(nv === 'fav' ? 'fav' : Number(nv));
+    try { window.__talkGlassSwipe = { dir: dir, tab: nv, idx: nxt }; window.__talkGlassSwipes = (window.__talkGlassSwipes || 0) + 1; } catch (e0) {}
+    return nv;
+  }
   function openGlassPanel(which, byTap) {
     if (!glassPop) return;
+    try { if (arcState.open) closeFolderArc(true); } catch (eArcG) {}
     glass.open = true;
     glassPop.hidden = false;
     renderGlassPanel(which);
@@ -5394,6 +5772,34 @@
         try { console.log('[talk] glass -> ' + lb + ' (' + it[2] + ')'); } catch (eGi) {}
       }
     });
+    /* v808 — 유리 폴더 탭 좌우 스와이프(50px+ · 세로보다 가로가 클 때만 · 입력칸·가로 스크롤 표 제외) */
+    (function () {
+      var gsw = { x: 0, y: 0, ok: false };
+      function glassSwipeExcluded(tg) {
+        if (!tg || !tg.closest) return true;
+        if (tg.closest('input, textarea, select, [contenteditable]')) return true;
+        var el = tg;
+        while (el && el !== glassPop && el.nodeType === 1) {
+          var cs = null; try { cs = getComputedStyle(el); } catch (eCs) {}
+          if (cs && (cs.overflowX === 'auto' || cs.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 2) return true;
+          el = el.parentElement;
+        }
+        return false;
+      }
+      glassPop.addEventListener('touchstart', function (e) {
+        if (!glass.open || !e.touches || e.touches.length !== 1) { gsw.ok = false; return; }
+        if (glassSwipeExcluded(e.target)) { gsw.ok = false; return; }
+        gsw.x = e.touches[0].clientX; gsw.y = e.touches[0].clientY; gsw.ok = true;
+      }, { passive: true });
+      glassPop.addEventListener('touchend', function (e) {
+        if (!gsw.ok) return; gsw.ok = false;
+        var tt = e.changedTouches && e.changedTouches[0]; if (!tt) return;
+        var dx = tt.clientX - gsw.x, dy = tt.clientY - gsw.y;
+        if (Math.abs(dx) < 50 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+        glassGoTab(dx < 0 ? 'left' : 'right');
+      }, { passive: true });
+      glassPop.addEventListener('touchcancel', function () { gsw.ok = false; }, { passive: true });
+    })();
     glassPop.addEventListener('submit', function (e) {
       if (!e.target || e.target.id !== 'admLockForm') return;
       e.preventDefault();
@@ -6118,10 +6524,16 @@
       }
       var b = e.target && e.target.closest ? e.target.closest('[data-folder]') : null;
       if (!b) return;
-      /* 유리 폴더 아이콘 톡 → 기존 유리 폴더 모달(그 자리에서 펼침 · 🔒 관리자 4984 잠금 그대로) */
+      /* v808 — 유리 폴더 칩 톡 → 2안 하단 유리 반원 아크 메뉴(상단 모니터 가림 0 · 입력창 위 클리핑) · 🔒 관리자(4)는 기존 잠금 모달 */
       var fi = Number(b.getAttribute('data-folder'));
       if (state.rec) stopRec('cancel');
       if (state.speaking) stopSpeak(false);
+      if (fi >= 0 && fi <= 3) {
+        if (arcState.open && arcState.folder === fi) closeFolderArc(); else openFolderArc(fi, true);
+        resume(900);
+        try { window.__talkGlassFolder = fi; } catch (eGf) {}
+        return;
+      }
       openGlassPanel(fi, true);
       resume(900);
       try { window.__talkGlassFolder = fi; } catch (eGf) {}
@@ -6306,9 +6718,11 @@
     var gdOpen = guideIsOpen();
     var qdOpen = quickPanelIsOpen();
     var paneOpen = !!(state.pane && state.pane !== 'center' && state.view !== 'home');
-    ovTouch('p', paneOpen); ovTouch('g', !!glass.open); ovTouch('fb', fbOpen); ovTouch('cam', camOpen); ovTouch('gd', gdOpen); ovTouch('qd', qdOpen);
+    var arcOpen = !!(typeof arcState !== 'undefined' && arcState.open);
+    ovTouch('p', paneOpen); ovTouch('a', arcOpen); ovTouch('g', !!glass.open); ovTouch('fb', fbOpen); ovTouch('cam', camOpen); ovTouch('gd', gdOpen); ovTouch('qd', qdOpen);
     var overlays = [];
     if (paneOpen) overlays.push({ k: 'p', t: ovT.p });
+    if (arcOpen) overlays.push({ k: 'a', t: ovT.a });
     if (glass.open) overlays.push({ k: 'g', t: ovT.g });
     if (fbOpen) overlays.push({ k: 'fb', t: ovT.fb });
     if (camOpen) overlays.push({ k: 'cam', t: ovT.cam });
@@ -6372,6 +6786,7 @@
     if (seg === 'gd') { if (guideIsOpen()) closeGuide(true); return; }
     if (seg === 'qd') { if (quickPanelIsOpen()) closeQuickPanels(true); return; }
     if (seg === 'cam') { try { if (window.__talkCam && window.__talkCam.isOpen && window.__talkCam.isOpen()) window.__talkCam.close(); } catch (eC) {} return; }
+    if (t === 'a') { if (arcState.open) closeFolderArc(true); return; }
     if (t === 'g') { if (glass.open) closeGlassPanel(true); return; }
     if (t === 'f') { if (cctvState.focus >= 0) setCctvFocusUI(-1); return; }
     if (t === 'p') { if (state.pane !== 'center') showPane('center'); return; }
@@ -6444,6 +6859,7 @@
     initGlassHome();   /* v802 — 홈 포트폴리오 무대 카드 3장 + 유리 폴더 5개 */
     initPeeks();       /* v802 (steering) — 포트폴리오 모서리 겹침(peek) 톡 → 정중앙으로 쓱 */
     initMarquee();
+    initFolderArc();   /* v808 — 2안 하단 유리 반원 아크 메뉴 */
     initVolBar();
     initEdgeHold();
     initBgFx();       /* v804 — 배경 날씨·계절 효과(비·눈·계절 틴트·폭염·크리스마스) */
@@ -6453,6 +6869,8 @@
     initLangToggle(); /* v805 — 외국인 음성 자동 감지 토글 */
     loadChatScale();
     initChatPinch();
+    typeSndLoad();       /* v808 — 타건음 저장값/야간 기본 OFF */
+    try { syncDockMetrics(); syncDeepClass(); } catch (eDkI) {}
     initTalkHistory();   /* v803 — 뒤로가기 앱 이탈 방지 히스토리 가드 */
     greeting();
     updateRekki();
@@ -6963,8 +7381,27 @@
     mmBindTiles();
     mmApplyAudio();
     mmObserve();
-    if (mmSub) mmSub.textContent = (mm.wall ? '유튜브 비디오월 · ' : '') + n + '분할 · 꾹 눌러 자리 바꾸기';
+    if (mmSub) mmSub.textContent = (mm.wall ? '유튜브 비디오월 · ' : '') + n + '분할 · 꾹 눌러 자리 바꾸기 · 좌우로 넘기기';
     try { window.__talkMulti = { n: n, layout: mm.layout.slice(), audio: mm.audio, wall: !!mm.wall }; } catch (e) {}
+  }
+  /* v808 — 멀티 모니터 페이지(분할 수 2→3→4→5→6) 좌우 스와이프 전환 */
+  var MM_PAGES = [2, 3, 4, 5, 6];
+  function mmPageIdx() { var i = MM_PAGES.indexOf(mm.n | 0); return i < 0 ? 2 : i; }
+  function mmGoPage(dir) {
+    var i = mmPageIdx();
+    var nxt = Math.max(0, Math.min(MM_PAGES.length - 1, i + (dir === 'left' ? 1 : -1)));
+    if (nxt === i) return false;
+    var n = MM_PAGES[nxt];
+    var base = mm.layout.slice();
+    var preset = MM_PRESET[n] || MM_PRESET[4];
+    var nl = [];
+    for (var j = 0; j < n; j++) nl.push(base[j] || preset[j % preset.length] || 'youtube');
+    mm.layout = nl; mm.n = n; mm.wall = false;
+    mm.audio = Math.max(0, Math.min(n - 1, mm.audio | 0));
+    mmRender();
+    try { window.__talkMultiPage = { page: nxt + 1, total: MM_PAGES.length, n: n, dir: dir }; } catch (e0) {}
+    try { window.__talkMiniInfo = window.__talkMiniInfo; } catch (e1) {}
+    return true;
   }
   function mmDefaultAudio(layout) {
     /* 소리 칸 기본값 = 첫 미디어 타일(유튜브·뉴스·영상). 지도·요금표만 있으면 0 */
@@ -7132,6 +7569,25 @@
   }
   function initMulti() {
     if (mmHomeBtn) mmHomeBtn.addEventListener('click', function () { openView('home'); });
+    /* v808 — 멀티 모니터 페이지 좌우 스와이프(가로 50px+ · 세로보다 가로가 클 때만 · 가로 스크롤 표·입력칸 제외) */
+    if (mmGrid) {
+      var mmSw = { x: 0, y: 0, ok: false, id: null };
+      mmGrid.addEventListener('touchstart', function (e) {
+        if (!e.touches || e.touches.length !== 1) { mmSw.ok = false; return; }
+        var tg = e.target;
+        if (tg && tg.closest && tg.closest('input, textarea, select, .tr-mm-mini-fee')) { mmSw.ok = false; return; }
+        mmSw.x = e.touches[0].clientX; mmSw.y = e.touches[0].clientY; mmSw.ok = true;
+      }, { passive: true });
+      mmGrid.addEventListener('touchend', function (e) {
+        if (!mmSw.ok) return; mmSw.ok = false;
+        var tt = e.changedTouches && e.changedTouches[0]; if (!tt) return;
+        var dx = tt.clientX - mmSw.x, dy = tt.clientY - mmSw.y;
+        if (Math.abs(dx) < 50 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+        var moved = mmGoPage(dx < 0 ? 'left' : 'right');
+        try { window.__talkMultiSwipes = (window.__talkMultiSwipes || 0) + (moved ? 1 : 0); window.__talkMultiSwipeLast = { dx: Math.round(dx), dy: Math.round(dy), moved: moved, n: mm.n }; } catch (e2) {}
+      }, { passive: true });
+      mmGrid.addEventListener('touchcancel', function () { mmSw.ok = false; }, { passive: true });
+    }
   }
 
   /* ══ v804 (steering) — 💬 피드백·개선 문의 입력 창 (빨간 띠 전용 버튼 → 개선 의견 접수) ══════
@@ -7531,10 +7987,72 @@
       state.started = true; noteActivity(); updateAuto();
     });
   }
+  /* v808 — 입력칸 빈 우측 [🔊/🔇] 1터치 타건음 음소거 토글 · localStorage 기억 + 야간(22:00~07:00) 기본 OFF(사용자가 켜면 저장값 존중) */
+  var TYPE_SND_KEY = 'rk_type_snd_v1';
+  var typeSnd = { on: true, explicit: false };
+  function typeSndIsNight(d) { var h = (typeof window.__talkFakeHour === 'number') ? window.__talkFakeHour : (d || new Date()).getHours(); return h >= 22 || h < 7; }
+  function typeSndRender() {
+    if (!typeSndBtn) return;
+    typeSndBtn.textContent = typeSnd.on ? '🔊' : '🔇';
+    typeSndBtn.classList.toggle('is-muted', !typeSnd.on);
+    typeSndBtn.setAttribute('aria-pressed', typeSnd.on ? 'true' : 'false');
+    typeSndBtn.setAttribute('aria-label', typeSnd.on ? '타건음 켜짐 — 누르면 무음' : '타건음 꺼짐 — 누르면 켜기');
+    typeSndBtn.title = typeSnd.on ? '타건음 켜짐 · 누르면 무음' : '타건음 무음 · 누르면 켜기';
+    try { window.__talkTypeSnd = { on: !!typeSnd.on, explicit: !!typeSnd.explicit, night: typeSndIsNight() }; } catch (e0) {}
+  }
+  function typeSndLoad() {
+    var sv = null;
+    try { sv = localStorage.getItem(TYPE_SND_KEY); } catch (e) {}
+    if (sv === '1' || sv === '0') { typeSnd.on = (sv === '1'); typeSnd.explicit = true; }
+    else { typeSnd.on = !typeSndIsNight(); typeSnd.explicit = false; }
+    typeSndRender();
+  }
+  function setTypeSnd(on, fromUser) {
+    typeSnd.on = !!on; typeSnd.explicit = true;
+    try { localStorage.setItem(TYPE_SND_KEY, typeSnd.on ? '1' : '0'); } catch (e) {}
+    typeSndRender();
+    if (typeSnd.on) { try { keyClickSound(); } catch (e1) {} }
+    try { window.__talkTypeSndSet = (window.__talkTypeSndSet || 0) + 1; } catch (e2) {}
+    return typeSnd.on;
+  }
+  function syncTypeSndBtn() {
+    if (!typeSndBtn) return;
+    var hasText = !!(textInput && textInput.value.trim().length > 0);
+    var showToggle = !hasText && !state.rec;
+    typeSndBtn.classList.toggle('is-off', !showToggle);
+  }
+  function matchTypeSoundCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    var t = s.replace(/\s+/g, '');
+    var mentionsType = /(타건|타자|타이핑|글쓸때|긇쓸때|글씨쓸때|입력할때|입력소리|키보드소리|키보드|야간무음|무음)/.test(t);
+    if (!mentionsType) return null;
+    /* 다른 주제(음악·영상 볼륨 등)는 양보 — 타건음/야간무음/단독 무음만 이 명령 몫 */
+    if (/(볼륨|음량|유튜브|유투브|음악|노래|영상|티비|라디오)/i.test(t) && !/(타건|타자|타이핑|글쓸때|긇쓸때|글씨쓸때|입력|키보드|야간)/.test(t)) return null;
+    if (/(화면|창|카드|앱)(을|를|이|가)?(꺼|닫|치워|없애)/.test(t)) return null;
+    /* 켜기: «무음 해제» · «타건음 켜줘» · «글 쓸 때 소리 켜줘» */
+    if (/(해제|풀어|풀기|취소|다시켜|다시켜줘|원래대로|원복)/.test(t)) return { kind: 'typesnd', on: true, action: 'on' };
+    if (/(타건|타자|타이핑|글쓸때|긇쓸때|글씨쓸때|입력|키보드)/.test(t) && /(켜|켜줘|켜기|소리켜|사운드켜|on)/i.test(t) && !/(꺼|꺼줘|끄|무음|off|해제)/i.test(t)) return { kind: 'typesnd', on: true, action: 'on' };
+    /* 끄기: «타건음 꺼줘» · «야간 무음» · «글 쓸 때 소리 꺼줘» · «무음» */
+    if (/(타건|타자|타이핑|글쓸때|긇쓸때|글씨쓸때|입력|키보드|야간)/.test(t) && /(꺼|꺼줘|끄|꺼버려|무음|off|중지|정지|없애|조용)/i.test(t)) return { kind: 'typesnd', on: false, action: 'off' };
+    if (/^무음(으로)?(해줘|해|요)?$/.test(t)) return { kind: 'typesnd', on: false, action: 'off' };
+    if (/^야간무음(으로)?(해줘|해|요)?$/.test(t)) return { kind: 'typesnd', on: false, action: 'off' };
+    return null;
+  }
+  function applyTypeSoundCmd(cmd) {
+    if (!cmd) return null;
+    var on = !!cmd.on;
+    setTypeSnd(on, true);
+    var reply = on ? '네! 타건음 켰어요. 이제 글을 쓰면 탁탁 소리가 나요.'
+      : '네! 타건음 꺼 드렸어요. 이제 글을 써도 조용해요. 다시 켜려면 “타건음 켜줘” 또는 “무음 해제”라고 말해 주세요.';
+    try { console.log('[talk] type sound -> ' + (on ? 'on' : 'off')); } catch (e) {}
+    return { on: on, action: on ? '타건음 켜기' : '타건음 무음', reply: reply };
+  }
   /* v805 — 사용자가 직접 입력칸에 타이핑할 때만 미세 '탁탁탁' 타건음(Web Audio · 외부 파일 0KB · 쉿/음악 재생 중 자동 무음) */
   var keySndCtx = null;
   function keyClickSound() {
     try {
+      if (!typeSnd.on) return;   /* v808 — 1터치 무음 토글 · 야간 기본 OFF */
       if (state.shush) return;
       if (typeof isMusicPlaying === 'function' && isMusicPlaying()) return;
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -8047,6 +8565,7 @@
     { cat: 'manpower', label: '인력 투입', ph: '예: 인력 2명' },
     { cat: 'etc', label: '기타 실비', ph: '예: 깔깔이·삽·도선료·통행료' }
   ];
+  var DS_BODY_CHIPS = ['액슬샤프트', '쪼인트 탈착', '에어 챔버', '에어 단도리', '기타 작업'];   /* v808 — 하체작업 체크 시에만 펼쳐지는 1줄 세부 칩 */
   var DS_FT = '"Pretendard","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
   var DS_EXTRA_SEQ = 1;
 
@@ -8338,6 +8857,10 @@
       + '<button type="button" class="ds-kmchip" id="dsSpecialBtn" data-dssur="special" aria-pressed="false" aria-label="특수용도형화물차 할증 (할증 박스와 1:1 동기화)" title="특수용도형화물차 할증 — 할증 박스와 1:1 동기화"><i class="ds-ck">□</i>특수용도형</button>'
       + '<button type="button" class="ds-kmchip" id="dsTurnBtn" data-dssur="turn" aria-pressed="false" aria-label="회차비 (할증 박스 회차비와 1:1 동기화)" title="회차비(하체+10km 운임 50%) — 할증 박스와 1:1 동기화"><i class="ds-ck">□</i>회차비</button>'
       + '</div>';
+    /* v808 — 하체작업 체크 시에만 펼쳐지는 1줄 세부 칩(액슬샤프트·쪼인트 탈착·에어 챔버·에어 단도리·기타 작업 → 계산서 하체작업비 ○ 작업내용 자동 동기화) */
+    h += '<div class="ds-bodychips" id="dsBodyChips" role="group" aria-label="하체작업 세부 작업내용" hidden>'
+      + DS_BODY_CHIPS.map(function (lb) { return '<button type="button" class="ds-bodychip" data-dsbodychip="' + esc(lb) + '" aria-pressed="false"><i class="ds-ck">□</i>' + esc(lb) + '</button>'; }).join('')
+      + '</div>';
     h += '<div class="ds-tblwrap"><table class="ds-tbl" id="dsTowTbl"><thead><tr><th class="ds-kmh">거리</th>';
     DS_SEGS.forEach(function (s, i) {
       h += '<th class="ds-segh" data-dsseg="' + i + '" role="button" tabindex="0"><i class="ds-ck">□</i><b>' + s.label + '</b><small>' + s.cap + '</small></th>';
@@ -8617,6 +9140,22 @@
       bdBtn.setAttribute('aria-pressed', bdOn ? 'true' : 'false');
       var bdCk = bdBtn.querySelector('.ds-ck'); if (bdCk) bdCk.textContent = bdOn ? '☑' : '□';
     }
+    /* v808 — 하체작업 체크 시에만 1줄 세부 칩 펼침 · 선택 항목 = 계산서 하체작업비 ○ 작업내용 줄 자동 동기화 */
+    var bchips = document.getElementById('dsBodyChips');
+    var curMemo = String(ds.bodyMemo || '').trim();
+    if (bchips) {
+      bchips.hidden = !c.body.on;
+      $$$(bchips, '.ds-bodychip').forEach(function (ch) {
+        var lb = ch.getAttribute('data-dsbodychip');
+        var on = !!curMemo && curMemo.indexOf(lb) >= 0;
+        ch.classList.toggle('is-on', on);
+        ch.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var ck = ch.querySelector('.ds-ck'); if (ck) ck.textContent = on ? '☑' : '□';
+      });
+    }
+    var bmIn = document.getElementById('dsBodyMemo');
+    if (bmIn && document.activeElement !== bmIn && bmIn.value !== curMemo) bmIn.value = curMemo;
+    try { window.__talkDSBodyChips = { shown: !!(bchips && !bchips.hidden), memo: curMemo, bodyOn: !!c.body.on, labels: DS_BODY_CHIPS.slice() }; } catch (eBc0) {}
     /* v807f — 1터치 3칩: [□회차비] ↔ 할증 박스 회차비(하체+10km 운임 50%) 1:1 양방향 · ON/OFF 즉시 재계산 */
     var trBtn = document.getElementById('dsTurnBtn');
     if (trBtn) {
@@ -8877,7 +9416,13 @@
     return dsSync();
   }
   function dsToggleItem(k) {
-    if (k === 'body') ds.bodyOn = !ds.bodyOn;
+    if (k === 'body') {
+      ds.bodyOn = !ds.bodyOn;
+      if (!ds.bodyOn && ds.bodyMemo) {
+        var _onlyChip = DS_BODY_CHIPS.indexOf(String(ds.bodyMemo).trim()) >= 0;
+        if (_onlyChip) { ds.bodyMemo = ''; var _bmi = document.getElementById('dsBodyMemo'); if (_bmi) _bmi.value = ''; }
+      }
+    }
     else if (k === 'safety') ds.safetyOn = !ds.safetyOn;
     else if (k === 'store') { ds.store.on = !ds.store.on; if (ds.store.on && !ds.store.days) ds.store.days = 1; }
     else if (ds[k]) { ds[k].on = !ds[k].on; if (ds[k].on && !ds[k].qty) ds[k].qty = 1; }
@@ -10084,24 +10629,26 @@
     if (!dsEls) return;
     if (!c) { try { c = dsCalc(); } catch (e0) {} }
     if (!c) return;
+    /* v808 — 핵심 요약 1줄 압축 · «차량 차량번호» 중복 제거 · [⤢ 크게 보기] 같은 줄 */
+    function dsSumCar() {
+      var cn = String(ds.carNo || '').trim(), ct = String(ds.carType || '').trim();
+      if (!cn) return '차량 미입력';
+      return cn + (ct ? ' ' + ct : '');
+    }
     var cs = document.getElementById('dsConsentSum');
     if (cs) {
-      var car = [ds.carNo || '차량번호 미입력', ds.carType || ''].filter(Boolean).join(' · ');
+      var car = dsSumCar();
       var ink = !!qdState.sigInk;
-      cs.innerHTML = '<span class="ds-sumttl">구난동의서 핵심 요약</span>'
-        + '<span>차량 <b>' + esc(car) + '</b></span>'
-        + '<span>총액 <b>' + won(c.total) + '</b></span>'
-        + '<span>서명 <b>' + (ink ? '완료' : '전') + '</b></span>'
-        + '<button type="button" class="ds-openbig" data-dsopenfull="0" aria-label="구난동의서 크게 열어 보기">⤢ 크게 열어 보기</button>';
+      cs.innerHTML = '<span class="ds-sumttl">구난동의서</span>'
+        + '<span class="ds-sumtxt"><b>' + esc(car) + '</b> · <b>' + won(c.total) + '</b> · 서명 ' + (ink ? '완료' : '전') + '</span>'
+        + '<button type="button" class="ds-openbig" data-dsopenfull="0" aria-label="구난동의서 크게 보기">⤢ 크게 보기</button>';
     }
     var is = document.getElementById('dsInvSum');
     if (is) {
-      var car2 = [ds.carNo || '차량번호 미입력', ds.carType || ''].filter(Boolean).join(' · ');
-      is.innerHTML = '<span class="ds-sumttl">계산서 핵심 요약</span>'
-        + '<span>차량 <b>' + esc(car2) + '</b></span>'
-        + '<span>청구 <b>' + won(c.total) + '</b></span>'
-        + '<span>구간 <b>' + esc(DS_SEGS[Math.max(0, Math.min(4, c.seg | 0))].label) + '</b></span>'
-        + '<button type="button" class="ds-openbig" data-dsopenfull="2" aria-label="표준요금 계산서 크게 열어 보기">⤢ 크게 열어 보기</button>';
+      var car2 = dsSumCar();
+      is.innerHTML = '<span class="ds-sumttl">계산서</span>'
+        + '<span class="ds-sumtxt"><b>' + esc(car2) + '</b> · <b>' + won(c.total) + '</b> · ' + esc(DS_SEGS[Math.max(0, Math.min(4, c.seg | 0))].label) + '</span>'
+        + '<button type="button" class="ds-openbig" data-dsopenfull="2" aria-label="표준요금 계산서 크게 보기">⤢ 크게 보기</button>';
     }
   }
 
@@ -10460,6 +11007,13 @@
       if ((b = t.closest('.ds-segh[data-dsseg]'))) { dsSelectSeg(b.getAttribute('data-dsseg')); return; }
       if ((b = t.closest('.ds-kmstep'))) { dsStepKm(Number(b.getAttribute('data-dskm')) || 1); return; }
       if (t.closest('#dsBodyQuick') || t.closest('#dsBodyBtn')) { dsToggleItem('body'); return; }
+      if ((b = t.closest('[data-dsbodychip]'))) {
+        var blb = b.getAttribute('data-dsbodychip');
+        ds.bodyMemo = (String(ds.bodyMemo || '').trim() === blb) ? '' : blb;
+        if (!ds.bodyOn) ds.bodyOn = true;
+        var bmi = document.getElementById('dsBodyMemo'); if (bmi) bmi.value = ds.bodyMemo;
+        dsClick('tok'); dsGuideFirstTap(); dsSync(); return;
+      }
       if ((b = t.closest('[data-dstoggle]'))) { dsToggleItem(b.getAttribute('data-dstoggle')); return; }
       if ((b = t.closest('[data-dsqty]'))) { var q = String(b.getAttribute('data-dsqty')).split(':'); dsQtyStep(q[0], Number(q[1]) || 1); return; }
       if ((b = t.closest('[data-dssur]'))) { dsToggleSur(b.getAttribute('data-dssur')); return; }
@@ -10724,18 +11278,21 @@
     root.classList.add('tr-fast');
     setTimeout(function () { root.classList.remove('tr-fast'); }, 260);
     setMiniMode(false);
+    try { syncDeepClass(); } catch (eDeepR) {}
     filmAnimUntil = Date.now() + 340;
     try { filmApply(); filmFollow(340); } catch (e0) {}
     updateGrabLabel(); noteActivity(); updateAuto();
     try { window.__talkFrameRestores = (window.__talkFrameRestores || 0) + 1; } catch (e1) {}
     try { console.log('[talk] frame -> default fixed'); } catch (e2) {}
   }
-  /* 크게 ⤢ → 확장 규격 고정 (3장 서류 세트는 76% · 일반은 58%) */
+  /* 크게 ⤢ → 확장 규격 고정 (v808 — 서류·지도·영상 모두 입력창 바로 위 경계까지 · 약 88~90%) */
   function expandFrameMax() {
     state.pin = true; root.setAttribute('data-pin', '1');
     state.sizeLock = ''; root.setAttribute('data-size', '');
     state.mode = 'expanded'; root.setAttribute('data-mode', 'expanded');
-    appPane.style.height = (state.view === 'docset' ? '76%' : '58%');
+    var totE = root.clientHeight || window.innerHeight || 900, maxE = dragMaxPx();
+    appPane.style.height = (maxE / totE * 100).toFixed(2) + '%';
+    syncDeepClass();
     root.classList.add('tr-fast');
     setTimeout(function () { root.classList.remove('tr-fast'); }, 260);
     setMiniMode(false);
@@ -11808,6 +12365,7 @@
     dsSavePdf: dsSavePdf, dsShare: dsShare, dsConsentCanvas: dsConsentCanvas, dsInvoiceCanvasPage1: dsInvoiceCanvasPage1,
     dsInvoiceCanvasAttach: dsInvoiceCanvasAttach, dsRenderCanvases: dsRenderCanvases, dsInvoiceRows: dsInvoiceRows,
     dsSummaryLines: dsSummaryLines, matchDocSetCmd: matchDocSetCmd, applyDocSetCmd: applyDocSetCmd, dsFileBase: dsFileBase, dsInvoiceDry: dsInvoiceDry, dsFooterCheck: dsFooterCheck,
+    DS_BODY_CHIPS: DS_BODY_CHIPS, openFolderArc: openFolderArc, closeFolderArc: closeFolderArc, glassGoTab: glassGoTab, mmGoPage: mmGoPage, MM_PAGES: MM_PAGES,
     /* v807f — 뒤로가기 · 큰 서명 패드 모달 · 미리보기 핀치 줌 · 홈 컴팩트 바 */
     dsBack: dsBack, dsOpenSigModal: dsOpenSigModal, dsCloseSigModal: dsCloseSigModal, dsSigModalIsOpen: dsSigModalIsOpen,
     /* v807h — 작성 화면 전면 개방(100% 가로 폭 · 14~16px 입력·서명 · 핀치 줌 100~400% · 더블탭) */
@@ -11854,6 +12412,11 @@
     QUICK_SOON_TXT: QUICK_SOON_TXT, openDocScanView: openDocScanView, closeDocScan: closeDocScan, docscanIsOpen: docscanIsOpen,
     /* v807i — 3분할 손잡이 · TTS 금액 읽기 · 경유/경로 화면/CCTV 설치 지역 지도 핀 · 날씨 */
     applyGrabZone: applyGrabZone, koreanMoneyText: koreanMoneyText,
+    /* v808 — 타건음 토글 · 순환 인사 · 반원 아크 · 확장 상한 */
+    matchTypeSoundCmd: matchTypeSoundCmd, applyTypeSoundCmd: applyTypeSoundCmd, setTypeSnd: setTypeSnd, typeSnd: typeSnd, typeSndLoad: typeSndLoad, keyClickSound: keyClickSound, applyIntent: applyIntent, applyLocalOnly: applyLocalOnly,
+    GREET_LINES: GREET_LINES, GREET_MS: GREET_MS, stopGreetingRotate: stopGreetingRotate,
+    syncDockMetrics: syncDockMetrics, dragMaxPx: dragMaxPx, syncDeepClass: syncDeepClass,
+    voiceYtDuck: voiceYtDuck, ytIsActive: ytIsActive, talkLogTurn: talkLogTurn, vfbState: vfbState, foldForChat: foldForChat, vfbWatchArm: vfbWatchArm, vfbWatchClear: vfbWatchClear, isMusicPlaying: isMusicPlaying,
     matchViaCmd: matchViaCmd, routeContextRoute: routeContextRoute, matchCctvMapCmd: matchCctvMapCmd, openCctvMapPins: openCctvMapPins, drawCctvPinsMap: drawCctvPinsMap,
     matchWeatherCmd: matchWeatherCmd, fetchWeather807i: fetchWeather807i, buildWeatherReply807i: buildWeatherReply807i,
     hasReelSoundBtn: function () { try { var b = document.getElementById('reelSoundOn'); return !!(b && !b.hidden); } catch (e0) { return false; } }

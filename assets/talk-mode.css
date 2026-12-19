@@ -2948,3 +2948,115 @@ html,body{touch-action:manipulation;overscroll-behavior:none;overflow-x:hidden;m
   border:1.5px solid #fff;box-shadow:0 2px 8px rgba(2,20,40,.35);font-size:11px;line-height:1;cursor:pointer}
 .tr-map-cpin:active{transform:translate(-50%,-100%) scale(.94)}
 .tr-map-cpin::after{content:"";position:absolute;left:50%;bottom:-5px;width:0;height:0;margin-left:-4px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid #0369a1}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v808 — 2안 하단 유리 반원 아크 메뉴 · 입력창 [🔊/🔇] 타건음 · 요약 1줄 ·
+          [고정/자동/말림] 입력창 위 이동 · 입력창 경계까지 확장 · 순환 인사
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ① 홈(내 모음 카드) 위쪽 빈 흰 여백 제거 — 다른 탭에선 자리 유지용으로 숨겨 둔 투명 탭 줄을 홈에선 통째로 접는다 */
+.tr-root[data-view="home"] .tr-pilltabs{display:none!important}
+
+/* ② 화면 아래 확장 — 입력창 바로 위 경계까지 (약 88~90%) · 깊은 확장(is-deep)에선 머리줄·3분할·손잡이를 접어 입력창까지 꽉 */
+.tr-root{--chat-floor:134px;--inputbar-h:101px;--arc-bottom:138px}
+.tr-root:not([data-size="full"]) .tr-app{max-height:calc(100% - 28px - var(--chat-floor, 134px))}
+.tr-root:not([data-size="full"]) .tr-chat{min-height:var(--chat-floor, 134px)}
+.tr-root[data-view="docset"]:not([data-size="full"]) .tr-app{max-height:calc(100% - 28px - var(--chat-floor, 134px))}
+.tr-root.is-deep .tr-grabber{height:0!important}
+.tr-root.is-deep .tr-gzbar{display:none!important}
+.tr-root.is-deep .tr-chat-head{display:none!important}
+.tr-root.is-deep:not([data-size="full"]) .tr-chat{min-height:var(--inputbar-h, 101px)}
+.tr-root.is-deep:not([data-size="full"]) .tr-app{max-height:calc(100% - var(--inputbar-h, 101px))}
+
+/* ③ 입력칸 빈 우측 [🔊/🔇] 1터치 타건음 토글 (기존 [↑] 자리 · 추가 폭 0) */
+.tr-keysnd{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;padding:0;border-radius:50%;
+  border:1.5px solid #bae6fd;background:#f0f9ff;color:#0369a1;font-size:15px;line-height:1;box-shadow:0 2px 8px rgba(26,105,170,.10);
+  -webkit-tap-highlight-color:transparent;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .12s ease}
+.tr-keysnd.is-muted{background:#fff1f2;border-color:#fecdd3;color:#be123c}
+.tr-keysnd.is-off{display:none!important}
+.tr-keysnd:active{transform:scale(.94)}
+
+/* ④ [고정] · [자동] · [말림] 3분할 탭 — 하단 입력창 바로 위 (한 손 엄지 조작) */
+.tr-gzbar{flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:3px 10px 2px;position:relative;z-index:6;
+  background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.92) 58%)}
+.tr-root.kb-open .tr-gzbar{display:none!important}
+.tr-gzbar .tr-gzseg{height:26px}
+.tr-gzbar .tr-gz{height:24px;font-size:11px}
+@media (max-width:380px){ .tr-gzbar .tr-gz{font-size:10px} }
+
+/* ⑤ 2안: 하단 유리 반원 아크 메뉴 — 채팅 영역 하단(입력창 바로 위)에서 깔끔하게 클리핑 · 상단 모니터 가림 0 */
+.tr-arc{position:absolute;left:0;right:0;bottom:var(--arc-bottom,138px);height:224px;z-index:7;pointer-events:none;overflow:hidden}
+.tr-arc[hidden]{display:none!important}
+.tr-arc-bd{position:absolute;inset:0;pointer-events:auto;background:transparent}
+.tr-arc-panel{position:absolute;left:50%;bottom:0;width:min(96%,430px);height:232px;pointer-events:auto;
+  transform:translate(-50%,102%);opacity:0;transition:transform .28s cubic-bezier(.2,.86,.24,1),opacity .2s ease;
+  border-radius:50% 50% 0 0 / 100% 100% 0 0;
+  background:radial-gradient(130% 125% at 50% 100%, rgba(232,248,255,.95) 0%, rgba(186,231,255,.74) 44%, rgba(147,214,255,.42) 72%, rgba(186,231,255,.14) 100%);
+  border:1.5px solid rgba(255,255,255,.94);border-bottom:0;
+  box-shadow:0 -12px 30px rgba(56,140,190,.18), inset 0 2px 0 rgba(255,255,255,.96);
+  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+.tr-arc.is-open .tr-arc-panel{transform:translate(-50%,0);opacity:1}
+.tr-arc-items{position:absolute;inset:0}
+.tr-arc-item{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tr-arc-item:active{transform:translate(-50%,-50%) scale(.95)}
+.tr-arc-ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(160deg,var(--g1,#60a5fa),var(--g2,#2563eb));
+  border:2px solid rgba(255,255,255,.96);box-shadow:0 6px 14px rgba(26,105,170,.24)}
+.tr-arc-ico .tr-ic{width:22px;height:22px}
+.tr-arc-item.is-main .tr-arc-ico{width:52px;height:52px;box-shadow:0 8px 18px rgba(26,105,170,.30)}
+.tr-arc-item.is-main .tr-arc-ico .tr-ic{width:26px;height:26px}
+.tr-arc-lb{font-size:10px;font-weight:900;letter-spacing:-.2px;color:#0b2d4d;background:rgba(255,255,255,.9);
+  border:1px solid rgba(191,225,247,.9);border-radius:999px;padding:1px 7px;line-height:1.35;white-space:nowrap;box-shadow:0 2px 6px rgba(26,105,170,.12)}
+.tr-arc-more{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);height:34px;padding:0 16px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.35);background:rgba(15,30,52,.86);color:#fff;font-family:inherit;font-size:11.5px;font-weight:900;
+  letter-spacing:-.2px;white-space:nowrap;box-shadow:0 6px 16px rgba(2,16,32,.32);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.tr-arc-more:active{transform:translateX(-50%) scale(.96);background:rgba(15,30,52,.96)}
+.tr-arc-x{position:absolute;right:13%;top:13%;width:30px;height:30px;border-radius:50%;border:1px solid #bfe1f7;background:rgba(255,255,255,.94);
+  color:#0b4a78;font-family:inherit;font-weight:900;font-size:12px;line-height:1;box-shadow:0 2px 8px rgba(26,105,170,.16)}
+.tr-arc-x:active{transform:scale(.94)}
+.tr-root.kb-open .tr-arc{display:none!important}
+@media (max-width:380px){ .tr-arc-item .tr-arc-ico{width:40px;height:40px} .tr-arc-item.is-main .tr-arc-ico{width:46px;height:46px} .tr-arc-lb{font-size:9.2px;padding:1px 5px} .tr-arc-more{font-size:10.5px;padding:0 13px} }
+
+/* ⑥ 핵심 요약 1줄 압축 + [⤢ 크게 보기] 같은 줄 · «차량 차량번호» 중복 제거 */
+.ds-sumcard{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;padding:4px 5px 4px 7px;min-height:38px;margin:0 0 5px;font-size:11px;line-height:1.2;overflow:hidden}
+.ds-sumcard .ds-sumttl{flex:0 0 auto;font-size:9px;padding:1px 6px}
+.ds-sumcard .ds-sumtxt{flex:1 1 auto;min-width:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:900;color:#0b4a78;font-variant-numeric:tabular-nums;letter-spacing:-.25px}
+.ds-sumcard .ds-sumtxt b{font-weight:900;color:#0b4a78}
+.ds-sumcard .ds-openbig{margin-left:0;flex:0 0 auto;height:30px;padding:0 10px;font-size:10.5px;gap:2px;border-radius:999px}
+@media (max-width:380px){
+  .ds-sumcard{font-size:10px;padding:4px 4px 4px 6px;gap:4px}
+  .ds-sumcard .ds-openbig{font-size:9.8px;padding:0 8px;height:28px}
+  .ds-sumcard .ds-sumttl{font-size:8.5px;padding:0 5px}
+}
+
+/* ⑦ 하체작업 체크 시에만 펼쳐지는 5개 세부 칩 (1 견인 페이지) */
+.ds-bodychips{display:flex;gap:4px;margin:-2px 0 6px;overflow:hidden}
+.ds-bodychips[hidden]{display:none!important}
+.ds-bodychip{flex:1 1 0;min-width:0;height:28px;display:inline-flex;align-items:center;justify-content:center;padding:0 2px;
+  border-radius:9px;border:1.5px solid #bfe3c9;background:#f4fcf7;color:#14532d;font-family:inherit;font-size:9.5px;font-weight:900;
+  letter-spacing:-.45px;white-space:nowrap;line-height:1;box-shadow:0 1px 3px rgba(20,120,60,.08);overflow:hidden;text-overflow:ellipsis}
+.ds-bodychip .ds-ck{font-style:normal;font-size:9px;color:#7fb094;margin-right:2px;font-weight:800;flex:0 0 auto}
+.ds-bodychip.is-on{background:linear-gradient(135deg,#d9f7e6 0%,#b6eccd 100%);border-color:#5cc48c;color:#0b3b22;box-shadow:inset 0 0 0 1px rgba(90,190,140,.5),0 2px 6px rgba(20,120,60,.14)}
+.ds-bodychip.is-on .ds-ck{color:#15803d}
+.ds-bodychip:active{transform:scale(.97)}
+@media (max-width:380px){ .ds-bodychip{font-size:8.7px;letter-spacing:-.55px;height:27px} }
+
+/* ⑧ 순환 첫인사 페이드 */
+.tr-msg.ai[data-greet="1"] .tr-bub > span{transition:opacity .4s ease}
+.tr-msg.ai[data-greet="1"] .tr-bub > span.is-fading{opacity:0}
+
+/* ⑨ 말림 미니 바 — 유튜브 썸네일 위 흰 반투명 덮개 제거(선명하게) + [⏸ 재생/정지][⤢ 크게] 엄지 크게(38px) */
+.tr-root.tr-mini .tr-minibar{background:transparent!important;box-shadow:none!important;padding-left:calc(8px + var(--mini-sw,160px) + 9px)}
+.tr-root.tr-mini .tr-minibar::before{content:"";position:absolute;left:calc(8px + var(--mini-sw,160px) + 9px);right:0;top:0;bottom:0;z-index:-1;
+  background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(236,248,255,.96));border-left:1px solid rgba(125,211,252,.4)}
+.tr-root.tr-mini .tr-mini-info{gap:3px}
+.tr-root.tr-mini .tr-mini-info b{font-size:14px}
+.tr-root.tr-mini .tr-mini-btns{gap:6px;margin-top:4px}
+.tr-root.tr-mini .tr-minibtn{height:38px;min-height:38px;padding:0 15px;font-size:13px;border-radius:999px;font-weight:900;letter-spacing:-.2px}
+@media (max-width:380px){ .tr-root.tr-mini .tr-minibtn{height:36px;min-height:36px;padding:0 12px;font-size:12px} }
+
+/* v808 보정 — 깊은 확장에서도 입력창(101px)이 정확히 화면 맨 아래에 · 말풍선 여백 12px 제거 */
+.tr-root.is-deep .tr-bubbles{padding:0!important;gap:0!important;min-height:0!important}
+/* v808 보정 — docset 등 뷰별 expanded 규칙보다 미니 바(112px)가 항상 이기게 */
+.tr-root.tr-mini[data-view]:not([data-view="home"]) .tr-app{height:var(--mini-h);border-radius:0 0 18px 18px}
