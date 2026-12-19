@@ -2186,7 +2186,7 @@ def run_v807h_block(br, url, LIVE):
       const idx = await (await fetch('index.html?t=' + Date.now())).text();
       return { css: t.includes('assets/talk-mode.css?v=807i'), js: t.includes('assets/talk-mode.js?v=807i'), camc: t.includes('assets/rk-talk-cam-v803.css?v=807i'), camj: t.includes('assets/rk-talk-cam-v803.js?v=807i'),
         nearby: t.includes('assets/rk-nearby-v807h.js?v=807i'), lock: t.includes('rk-prelaunch-lock.js?v=3'), old: t.includes('?v=807h') || t.includes('?v=807g'),
-        cache: sw.includes("var CACHE = 'rekka-24h-v807i'"), core: sw.includes("'./talk.html?v=807i'") && sw.includes("'./assets/talk-mode.js?v=807i'") && sw.includes("'./assets/talk-mode.css?v=807i'") && sw.includes("'./assets/rk-nearby-v807h.js?v=807i'") && sw.includes("'./assets/rk-prelaunch-lock.js?v=3'") && sw.includes("'./assets/rk-life-v731.js?v=807i'") && sw.includes("'./assets/rk-docscan-v655.js?v=807i'") && sw.includes("'./assets/rk-admin-warn-v789.js?v=807i'"),
+        cache: sw.includes("var CACHE = 'rekka-24h-v807i'"), core: sw.includes("'./talk.html?v=807i'") && sw.includes("'./assets/talk-mode.js?v=807i&b=1'") && sw.includes("'./assets/talk-mode.css?v=807i&b=1'") && sw.includes("'./assets/rk-nearby-v807h.js?v=807i'") && sw.includes("'./assets/rk-prelaunch-lock.js?v=3'") && sw.includes("'./assets/rk-life-v731.js?v=807i'") && sw.includes("'./assets/rk-docscan-v655.js?v=807i'") && sw.includes("'./assets/rk-admin-warn-v789.js?v=807i&b=1'"),
         adminWarn: idx.includes('assets/rk-admin-warn-v789.js?v=807i') && !idx.includes('assets/rk-admin-warn-v789.js?v=789c'),
         comment: sw.includes('v807i — 2026-12-19') };
     }""")
@@ -2870,7 +2870,7 @@ def run_v807i_block(br, url, LIVE):
           and bool(mm['d']) and mm['d'].get('reshow') is True and bool(mm['e']) and mm['e'].get('reshow') is True, mm)
 
     # ② 레키 경고 접근 영상 소리 + 60초 영상 소리 폴백 (talk.html 에 스크립트 주입해 실제 재생 확인)
-    pgI.evaluate("() => { const s = document.createElement('script'); s.src = 'assets/rk-admin-warn-v789.js?v=807i'; document.body.appendChild(s); }"); pgI.wait_for_timeout(500)
+    pgI.evaluate("() => { const s = document.createElement('script'); s.src = 'assets/rk-admin-warn-v789.js?v=807i&b=1'; document.body.appendChild(s); }"); pgI.wait_for_timeout(500)
     pgI.evaluate("() => { try { window.__talk.stopSpeak(true); } catch (e) {} window.rkAdminWarn(); }"); pgI.wait_for_timeout(700)
     gv = pgI.evaluate("""() => { const v=document.getElementById('rkaw-v'), b=document.getElementById('rkaw-snd'); const w=document.getElementById('rk-adm-warn');
       return {exists:!!v, muted:v && v.muted, vol:v && v.volume, attrMuted:v && v.hasAttribute('muted'), paused:v && v.paused, t:v && v.currentTime, dur:v && v.duration, err:v && v.error && v.error.code,
@@ -4531,7 +4531,7 @@ def main():
                 return r.status, r.read()
         files = ['talk.html', 'index.html', 'assets/talk-mode.css', 'assets/talk-mode.js', 'assets/rk-talk-cam-v803.css', 'assets/rk-talk-cam-v803.js', 'sw.js', 'assets/rk-admin-warn-v789.js', 'assets/rekki-60s-silent-poster.jpg', 'assets/rekki-60s-ad-poster.jpg', 'assets/logo-orb.png',
                  'assets/rk-life-v731.js', 'assets/rk-docscan-v655.js', 'assets/rk-prelaunch-lock.js', 'assets/rk-nearby-v807h.js']
-        QMAP = {'assets/rk-prelaunch-lock.js': '?v=3', 'assets/rk-life-v731.js': '?v=807i', 'assets/rk-docscan-v655.js': '?v=807i', 'assets/rk-nearby-v807h.js': '?v=807i', 'assets/rk-admin-warn-v789.js': '?v=807i', 'index.html': '?t=%d' % int(time.time())}
+        QMAP = {'assets/rk-prelaunch-lock.js': '?v=3', 'assets/rk-life-v731.js': '?v=807i', 'assets/rk-docscan-v655.js': '?v=807i', 'assets/rk-nearby-v807h.js': '?v=807i', 'assets/talk-mode.css': '?v=807i&b=1', 'assets/talk-mode.js': '?v=807i&b=1', 'assets/rk-admin-warn-v789.js': '?v=807i&b=1', 'index.html': '?t=%d' % int(time.time())}
         for fn in files:
             try:
                 q = '?t=%d' % int(time.time()) if fn == 'sw.js' else QMAP.get(fn, '?v=807i')
@@ -4545,7 +4545,7 @@ def main():
         try:
             code, sw = get(base_live + 'sw.js?t=%d' % int(time.time()))
             swt = sw.decode('utf-8', 'ignore')
-            check('실서버 sw.js CACHE = rekka-24h-v807i + CORE ?v=807i + rk-nearby-v807h · rk-admin-warn v=807i · lock v=3', "var CACHE = 'rekka-24h-v807i'" in swt and "'./talk.html?v=807i'" in swt and './assets/rk-talk-cam-v803.js?v=807i' in swt and './assets/talk-mode.js?v=807i' in swt and './assets/talk-mode.css?v=807i' in swt and './assets/rk-nearby-v807h.js?v=807i' in swt and './assets/rk-admin-warn-v789.js?v=807i' in swt and './assets/rk-prelaunch-lock.js?v=3' in swt)
+            check('실서버 sw.js CACHE = rekka-24h-v807i + CORE ?v=807i + rk-nearby-v807h · rk-admin-warn v=807i · lock v=3', "var CACHE = 'rekka-24h-v807i'" in swt and "'./talk.html?v=807i'" in swt and './assets/rk-talk-cam-v803.js?v=807i' in swt and './assets/talk-mode.js?v=807i&b=1' in swt and './assets/talk-mode.css?v=807i&b=1' in swt and './assets/rk-nearby-v807h.js?v=807i' in swt and './assets/rk-admin-warn-v789.js?v=807i&b=1' in swt and './assets/rk-prelaunch-lock.js?v=3' in swt)
         except Exception as ex:
             check('실서버 sw.js CACHE = rekka-24h-v807i', False, str(ex)[:120])
 
