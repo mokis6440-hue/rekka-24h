@@ -2492,20 +2492,32 @@ html,body{touch-action:manipulation;overscroll-behavior:none;overflow-x:hidden;m
 /* ══ v807d — 공식 11쪽 표준계산서 1:1 (보험사·접수번호 / 피견인차·공급자·견인차 박스 / 할증적용·할증미적용 표 / 청구 합계) ══ */
 .ds-iins{display:flex;justify-content:space-between;gap:.4em;margin:.05em 0 .22em;font-size:.68em;font-weight:800;color:#0b2d4d;line-height:1.25}
 .ds-iins b{font-weight:900;color:#1d4ed8}
-.ds-iobx2{display:flex;gap:.28em;align-items:flex-start;margin-bottom:.26em}
+/* v807j (steering) — 피견인차·공급자 표 2칸 그리드: 두 표의 아래쪽 끝줄 높이를 자동으로 맞춘다(stretch) · 공급자 표 칸 폭 조정 */
+.ds-iobx2{display:grid;grid-template-columns:39% 1fr;column-gap:.28em;row-gap:.1em;align-items:stretch;margin-bottom:.26em}
 .ds-isup{flex:1 1 auto;min-width:0}
 .ds-iob{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.64em;line-height:1.16;color:#0b2d4d}
 .ds-iob th,.ds-iob td{border:1px solid #a9cbe8;padding:.07em .2em;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere}
 .ds-iob th.v{width:1.55em;background:#e8f4ff;color:#0b3f6e;font-weight:900;text-align:center;font-size:.94em;letter-spacing:-.05em;padding:.15em .02em;writing-mode:vertical-rl;text-orientation:upright}
 .ds-iob th.k{background:#f2f8ff;color:#3a6084;font-weight:800;text-align:left;white-space:nowrap;font-size:.92em}
 .ds-iob td.vl{font-weight:900;color:#0b2d4d;text-align:left}
-#dsInvOwnBox{flex:0 0 39%;width:39%}
+.ds-iob td.nw{white-space:nowrap}
+.ds-iob td.bizj{overflow-wrap:normal;letter-spacing:-.03em;font-size:.95em}
+#dsInvOwnBox{width:100%;height:100%}
 #dsInvOwnBox th.k{width:4.7em}
-#dsInvSupBox th.k{width:6.2em}
-#dsInvSupBox col.ck1{width:6.2em}
-#dsInvSupBox col.ck2{width:3.7em}
+#dsInvSupBox{grid-column:2;grid-row:1;font-size:.6em}
+#dsInvSupBox th.k{width:6.0em}
+#dsInvSupBox col.ck1{width:6.0em}
+#dsInvSupBox col.c3{width:4.3em}
+#dsInvSupBox col.ck2{width:3.2em}
 #dsInvSupBox col.cv{width:1.55em}
-.ds-iex{margin-top:.14em;font-size:.56em;font-weight:700;color:#94a3b8;line-height:1.28;text-align:right;word-break:keep-all}
+#dsInvSupBox col.c5{width:auto}
+.ds-iex{grid-column:2;grid-row:2;margin-top:0;font-size:.56em;font-weight:700;color:#94a3b8;line-height:1.28;text-align:right;word-break:keep-all}
+.ds-iex span{display:block;white-space:nowrap}
+/* v807j (steering) — 계산서 파란 헤더: 제목 한 줄(nowrap + 미세 축소) · 오른쪽 중복 배지 제거 */
+.ds-ph-inv{align-items:center}
+.ds-ph-inv .ds-ph-l{flex:1 1 auto;min-width:0}
+.ds-ph-inv .ds-ph-l b{white-space:nowrap;font-size:1.12em;letter-spacing:-.03em}
+@media (max-width:380px){ #dsInvSupBox{font-size:.61em} #dsFullSlot .ds-paper #dsInvSupBox{font-size:.64em} }
 .ds-iob-truck{margin-bottom:.26em;font-size:.64em}
 .ds-iob-truck td{font-weight:700;color:#27496b;line-height:1.28}
 .ds-iob-truck b{font-weight:900;color:#0b2d4d}

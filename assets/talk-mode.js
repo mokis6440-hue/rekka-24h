@@ -8425,8 +8425,8 @@
     var when = rd.info.when, storeIn = rd.info.storeIn;
     var truck = ds.truck || dsVal('cn-truck') || '';
     var h = '';
-    h += '<div class="ds-ph"><div class="ds-ph-l"><div><i>국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준</i><b>차량 견인·구난 운임 요금 표준계산서</b></div></div>'
-      + '<div class="ds-ph-r"><em>표준요금 계산서</em></div></div>';
+    /* v807j (steering) — 파란 헤더: 오른쪽 중복 배지 «표준요금 계산서» 제거(왼쪽 제목·상단 바에 이미 있음) · 제목 한 줄(nowrap) */
+    h += '<div class="ds-ph ds-ph-inv"><div class="ds-ph-l"><div><i>국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준</i><b>차량 견인·구난 운임 요금 표준계산서</b></div></div></div>';
     h += '<div class="ds-tags4"><span class="t blue"><i></i>견인 운임</span><span class="t orange"><i></i>구난장비</span><span class="t green"><i></i>하체·보관</span><span class="t red"><i></i>할증</span><span class="t purple"><i></i>추가 실비</span></div>';
     /* v807d — 보험사 / 접수 번호 */
     h += '<div class="ds-iins"><span>보험사 : <b>' + esc(ds.insCo || '') + '</b></span><span>접수 번호 : <b>' + esc(ds.insNo || '') + '</b></span></div>';
@@ -8438,13 +8438,14 @@
       + '<tr><th class="k">차량번호 :</th><td class="vl">' + esc(ds.carNo || '') + '</td></tr>'
       + '<tr><th class="k">연  락  처 :</th><td class="vl">' + esc(ds.ownerTel || '') + '</td></tr>'
       + '</tbody></table>'
-      + '<div class="ds-isup"><table class="ds-iob" id="dsInvSupBox"><colgroup><col class="cv"><col class="ck1"><col><col class="ck2"><col></colgroup><tbody>'
+      + '<table class="ds-iob" id="dsInvSupBox"><colgroup><col class="cv"><col class="ck1"><col class="c3"><col class="ck2"><col class="c5"></colgroup><tbody>'
       + '<tr><th class="v" rowspan="4">공급자</th><th class="k">등록번호</th><td colspan="3" class="vl">000-00-00000</td></tr>'
-      + '<tr><th class="k">상  호</th><td class="vl">○○렉카</td><th class="k">대표자</th><td class="vl">홍길동</td></tr>'
-      + '<tr><th class="k">사업장소재지</th><td colspan="3" class="vl">○○시 ○○구 ○○로 00</td></tr>'
-      + '<tr><th class="k">업  태</th><td class="vl">운송업</td><th class="k">종목</th><td class="vl">구난형 특수자동차</td></tr>'
+      + '<tr><th class="k">상  호</th><td class="vl nw">○○렉카</td><th class="k">대표자</th><td class="vl nw">홍길동</td></tr>'
+      + '<tr><th class="k">사업장소재지</th><td colspan="3" class="vl nw">○○시 ○○구 ○○로 00</td></tr>'
+      + '<tr><th class="k">업  태</th><td class="vl nw">운송업</td><th class="k">종목</th><td class="vl bizj">구난형 특수자동차</td></tr>'
       + '</tbody></table>'
-      + '<div class="ds-iex" id="dsInvBiz">예: ○○렉카 · 대표 홍길동 · 사업자등록번호 000-00-00000 · 연락처 010-0000-0000 · 주소: ○○시 ○○구 ○○로 00</div></div>'
+      /* v807j (steering) — 예시 문구 2줄 고정 정렬(맨 끝 «로 00» 3줄째 낙하 방지) */
+      + '<div class="ds-iex" id="dsInvBiz"><span>예: ○○렉카 · 대표 홍길동 · 사업자등록번호 000-00-00000</span><span>연락처 010-0000-0000 · 주소: ○○시 ○○구 ○○로 00</span></div>'
       + '</div>';
     /* v807d — 견인차(차량번호·작업자(운송종사자)명·견인지·경유지·도착지·견인시작일시·견인도착일시) */
     h += '<table class="ds-iob ds-iob-truck" id="dsInvTruckBox"><tbody>'
@@ -9409,7 +9410,7 @@
     /* v807g (steering) — A4 하단 빈 공간 없이 꽉 채우기: 행 높이·여백을 vk(>=1) 배율로 시원하게 늘린다 */
     var vk = (opt && opt.vk) ? opt.vk : 1;
     var gy = Math.round(8 * (1 + (vk - 1) * 0.45));
-    if (!dry) cvHeader(x, W, P, '차량 견인·구난 운임 요금 표준계산서', '국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준', '표준요금 계산서', '', '', null);
+    if (!dry) cvHeader(x, W, P, '차량 견인·구난 운임 요금 표준계산서', '국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준', '', '', '', null);
     y += 96 + 6;
     var rd = opt.rowsData;
     var valF = Math.round(f * 0.62), labF = Math.round(f * 0.52);
@@ -10810,8 +10811,19 @@
     var vvh = vv && vv.height ? Math.round(vv.height) : height;
     if (vvh < height) height = vvh;
     if (ih - height > diff) diff = ih - height;
-    var focused = document.activeElement && document.activeElement.id === 'textInput';
-    var on = (diff > 120) || (focused && height > 0 && height < base * 0.74);
+    var ae = document.activeElement;
+    var focused = !!(ae && ae.id === 'textInput');
+    /* v807j — 상단 앱(.tr-app) 안 입력칸(특이사항 메모 #dsNote · 동의서/계산서 입력 · 전면 개방 #dsFull · 서명 모달)에
+       포커스가 있으면 kb-open(.tr-app 전체 display:none)을 켜지 않는다 — 키보드가 올라와도 입력 화면이 그대로 보이고 글이 써진다 */
+    if (!focused && ae && ae !== document.body && ae !== document.documentElement) {
+      try {
+        var inAppEdit = !!(ae.closest && ae.closest('.tr-app, .ds-full, #dsFull, .ds-sigmodal, .ds-sigmodal-card, [data-in-app-input]'))
+          && (ae.isContentEditable || !!(ae.closest && ae.closest('input, textarea, select, [contenteditable]')));
+        if (inAppEdit) { applyKbOpen(false); return; }
+      } catch (eKbApp) {}
+    }
+    /* v807j — kb-open 은 채팅 입력칸(#textInput)에 포커스가 있고 키보드가 올라왔을 때만 켠다 */
+    var on = focused && ((diff > 120) || (height > 0 && height < base * 0.74));
     applyKbOpen(on);
   }
   window.addEventListener('focusin', function () { setTimeout(function () { try { detectKbMode(Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight)); } catch (e) {} }, 120); });

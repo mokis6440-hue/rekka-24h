@@ -686,7 +686,7 @@ def run_v807c_block(br, url, LIVE):
     check('v807c-6(v807f) 표준요금 계산서 활성 탭 = 은은한 스카이·오션 블루 파스텔(3장 톤 통일) · 스피커 숨김',
           inv['page'] == 2 and 'rgb(201, 234, 255)' in inv['tab2bg'] and 'rgb(163, 218, 251)' in inv['tab2bg'] and 'rgb(246, 251, 255)' in inv['wrapBg'] and inv['volHidden'] is True, (inv['tab2bg'], inv['wrapBg'], inv['volHidden']))
     check('v807c(steering) 계산서: 좌상단 로고 없음 · 우상단 «렉카연대 긴급출동 서비스»·1599-4984 없음 · «표준요금 계산서» 표제만 + 국토교통부 고시 문구 유지',
-          inv['real'] is False and inv['logo'] is False and inv['hdrLogoImg'] is False and '표준요금 계산서' in inv['hdrTxt'] and '렉카연대 긴급출동' not in inv['hdrTxt'] and '1599-4984' not in inv['hdrTxt'] and '국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준' in inv['hdrTxt'] and inv['official'] is True, (inv['real'], inv['logo'], inv['hdrTxt']))
+          inv['real'] is False and inv['logo'] is False and inv['hdrLogoImg'] is False and ('차량 견인·구난 운임 요금 표준계산서' in inv['hdrTxt'] and '표준요금 계산서' not in inv['hdrTxt']) and '렉카연대 긴급출동' not in inv['hdrTxt'] and '1599-4984' not in inv['hdrTxt'] and '국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준' in inv['hdrTxt'] and inv['official'] is True, (inv['real'], inv['logo'], inv['hdrTxt']))
     check('v807c(steering) 계산서 공급자 칸: 본인 실정보 전부 삭제 → 가상 예시(예: ○○렉카 · 대표 홍길동 · 사업자등록번호 000-00-00000 · 연락처 010-0000-0000 / 주소: ○○시 ○○구 ○○로 00)',
           ('예: ○○렉카' in inv['eg'] and '대표 홍길동' in inv['eg'] and '000-00-00000' in inv['eg'] and '010-0000-0000' in inv['eg'] and '주소: ○○시 ○○구 ○○로 00' in inv['eg']) and inv['fits'] == '1' and inv['h'] <= inv['a4'] + 2, (inv['eg'], inv['fits']))
     check('v807c(steering) 계산서 근거 법령 각주: 법 제5조제1항 · 시행규칙 제15조제1항·제2항제2호 · 제21조제5호·제6호 · 9px 내외',
@@ -935,7 +935,7 @@ def run_v807d_block(br, url, LIVE):
           len(miss) == 0 and inv['cols'] == ['구분', '산출내역', '금액', '비고'], miss[:8])
     check('v807d-1 계산서 금액·합계: 안전조치비 30,000원 반영 · 소계①·②·청구 합계가 계산기와 1원까지 일치 · 실정보 0건',
           ('30,000원' in tt) and (format(inv['total'], ',') + '원' in tt) and (format(inv['sub1'], ',') + '원' in tt) and (format(inv['sub2'], ',') + '원' in tt)
-          and inv['real'] is False and inv['tags'] == 5 and ('표준요금 계산서' in inv['hdr']) and ('국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준' in inv['hdr']),
+          and inv['real'] is False and inv['tags'] == 5 and ('차량 견인·구난 운임 요금 표준계산서' in inv['hdr']) and ('표준요금 계산서' not in inv['hdr']) and ('국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준' in inv['hdr']),
           (inv['total'], inv['sub1'], inv['sub2'], inv['real'], inv['tags']))
     check('v807d-1 공급자 가상 예시(○○렉카·홍길동·000-00-00000·010-0000-0000·○○시 ○○구 ○○로 00) · 근거 법령 각주 8.8~9.2px · A4 맞춤(≥10.5px · 넘침 0 · keep-all)',
           all(x in inv['eg'] for x in ['○○렉카', '홍길동', '000-00-00000', '010-0000-0000', '○○시 ○○구 ○○로 00']) and 8.0 <= inv['lawFs'] <= 10.0
@@ -2184,13 +2184,13 @@ def run_v807h_block(br, url, LIVE):
       const t = await (await fetch('talk.html?t=' + Date.now())).text();
       const sw = await (await fetch('sw.js?t=' + Date.now())).text();
       const idx = await (await fetch('index.html?t=' + Date.now())).text();
-      return { css: t.includes('assets/talk-mode.css?v=807i'), js: t.includes('assets/talk-mode.js?v=807i'), camc: t.includes('assets/rk-talk-cam-v803.css?v=807i'), camj: t.includes('assets/rk-talk-cam-v803.js?v=807i'),
+      return { css: t.includes('assets/talk-mode.css?v=807j'), js: t.includes('assets/talk-mode.js?v=807j'), camc: t.includes('assets/rk-talk-cam-v803.css?v=807i'), camj: t.includes('assets/rk-talk-cam-v803.js?v=807i'),
         nearby: t.includes('assets/rk-nearby-v807h.js?v=807i'), lock: t.includes('rk-prelaunch-lock.js?v=3'), old: t.includes('?v=807h') || t.includes('?v=807g'),
-        cache: sw.includes("var CACHE = 'rekka-24h-v807i'"), core: sw.includes("'./talk.html?v=807i'") && sw.includes("'./assets/talk-mode.js?v=807i&b=1'") && sw.includes("'./assets/talk-mode.css?v=807i&b=1'") && sw.includes("'./assets/rk-nearby-v807h.js?v=807i'") && sw.includes("'./assets/rk-prelaunch-lock.js?v=3'") && sw.includes("'./assets/rk-life-v731.js?v=807i'") && sw.includes("'./assets/rk-docscan-v655.js?v=807i'") && sw.includes("'./assets/rk-admin-warn-v789.js?v=807i&b=1'"),
+        cache: sw.includes("var CACHE = 'rekka-24h-v807j'"), core: sw.includes("'./talk.html?v=807j'") && sw.includes("'./assets/talk-mode.js?v=807j&b=1'") && sw.includes("'./assets/talk-mode.css?v=807j&b=1'") && sw.includes("'./assets/rk-nearby-v807h.js?v=807i'") && sw.includes("'./assets/rk-prelaunch-lock.js?v=3'") && sw.includes("'./assets/rk-life-v731.js?v=807i'") && sw.includes("'./assets/rk-docscan-v655.js?v=807i'") && sw.includes("'./assets/rk-admin-warn-v789.js?v=807i&b=1'"),
         adminWarn: idx.includes('assets/rk-admin-warn-v789.js?v=807i') && !idx.includes('assets/rk-admin-warn-v789.js?v=789c'),
-        comment: sw.includes('v807i — 2026-12-19') };
+        comment: sw.includes('v807j — 2026-12-19') };
     }""")
-    check('v807i-0 버전 태그: talk.html ?v=807i(talk-mode.css/js · rk-talk-cam-v803.css/js · rk-nearby-v807h.js · lock v=3 · 807h/807g 잔존 0) · sw.js CACHE rekka-24h-v807i + CORE v807i + rk-admin-warn v=807i · index.html 관리자 경고 v=807i',
+    check('v807i-0 버전 태그: talk.html talk-mode.css/js?v=807j&b=1(그 외 ?v=807i · rk-talk-cam-v803.css/js · rk-nearby-v807h.js · lock v=3 · 807h/807g 잔존 0) · sw.js CACHE rekka-24h-v807j + CORE talk ?v=807j + rk-admin-warn v=807i · index.html 관리자 경고 v=807i',
           ver['css'] and ver['js'] and ver['camc'] and ver['camj'] and ver['nearby'] and ver['lock'] and ver['old'] is False and ver['cache'] and ver['core'] and ver['comment'] and ver['adminWarn'], ver)
 
     # ── ② SVG 스프라이트 100% 복원 (자동 전수 검사: talk.html 심볼 vs index.html · <use href="#i-…"> 0건 누락) ──
@@ -4002,7 +4002,7 @@ def main():
         pg6.evaluate("() => window.__talk.dsSetPage(2)"); pg6.wait_for_timeout(350)
         h0 = pg6.evaluate("""() => { const p = document.querySelector('#dsInvoicePaper'); const cs = getComputedStyle(p); const f = parseFloat(cs.fontSize); const t = p.textContent; return {fs: f, fitpx: p.getAttribute('data-fitpx'), fits: p.getAttribute('data-fits'), h: +p.getAttribute('data-h'), a4: +p.getAttribute('data-a4'), iref: !!p.querySelector('.ds-iref'), bar: document.querySelector('#dsAttachBar').hidden, wordbreak: cs.wordBreak, sum: t.includes('2,265,700') && t.includes('300,000') && t.includes('250,000'), logo: !!p.querySelector('.ds-logo'), hdr: p.querySelector('.ds-ph').textContent, tel: t.includes('1599-4984'), real: /목인수|348-12-03479|정재로|1599-4984|렉카연대 긴급출동/.test(t), eg: (p.querySelector('#dsInvBiz') || {}).textContent || '', law: (p.querySelector('#dsInvoiceLaw') || {}).textContent || '', official: t.includes('국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준'), tag4: p.querySelectorAll('.ds-tags4 .t').length}; }""")
         check('v807-H 평소(추가·특이사항 4줄·영수증 0장): 컬러 계산서 A4 1장에 깔끔히 맞춤 · 별첨 없음', h0['fits'] == '1' and h0['iref'] is False and h0['bar'] is True and h0['fs'] >= 10.5 and h0['fs'] <= 12.2 and h0['h'] <= h0['a4'] + 2 and h0['wordbreak'] == 'keep-all' and h0['sum'] is True, h0)
-        check('v807c(steering) 계산서 헤더: 좌상단 로고·렉카연대 긴급출동 서비스·1599-4984 삭제 · 표준요금 계산서 표제 + 4색 태그 5종 · 공식 계산서 프레임 유지', h0['logo'] is False and h0['tel'] is False and h0['real'] is False and h0['tag4'] == 5 and '표준계산서' in h0['hdr'] and '표준요금 계산서' in h0['hdr'] and '할증적용' in h0['hdr'] + pg6.evaluate("() => document.querySelector('#dsInvoicePaper').textContent") and '할증미적용' in pg6.evaluate("() => document.querySelector('#dsInvoicePaper').textContent") and '청구 합계' in pg6.evaluate("() => document.querySelector('#dsInvoicePaper').textContent"), (h0['logo'], h0['tel'], h0['real'], h0['tag4'], h0['hdr'][:60]))
+        check('v807c(steering) 계산서 헤더: 좌상단 로고·렉카연대 긴급출동 서비스·1599-4984 삭제 · 표준요금 계산서 표제 + 4색 태그 5종 · 공식 계산서 프레임 유지', h0['logo'] is False and h0['tel'] is False and h0['real'] is False and h0['tag4'] == 5 and '표준계산서' in h0['hdr'] and '표준요금 계산서' not in h0['hdr'] and '차량 견인·구난 운임 요금 표준계산서' in h0['hdr'] and '할증적용' in h0['hdr'] + pg6.evaluate("() => document.querySelector('#dsInvoicePaper').textContent") and '할증미적용' in pg6.evaluate("() => document.querySelector('#dsInvoicePaper').textContent") and '청구 합계' in pg6.evaluate("() => document.querySelector('#dsInvoicePaper').textContent"), (h0['logo'], h0['tel'], h0['real'], h0['tag4'], h0['hdr'][:60]))
         check('v807c(steering) 공급자 칸: 실정보 제거 → 가상 예시(○○렉카·홍길동·000-00-00000·010-0000-0000·○○시 ○○구 ○○로 00) 옅은 회색 · 근거 법령 각주 · 국토교통부 고시 문구 유지', ('○○렉카' in h0['eg']) and ('홍길동' in h0['eg']) and ('000-00-00000' in h0['eg']) and ('010-0000-0000' in h0['eg']) and ('○○시 ○○구 ○○로 00' in h0['eg']) and ('근거 법령' in h0['law'] and '제5조제1항' in h0['law'] and '제15조제1항' in h0['law'] and '제2항제2호' in h0['law'] and '제21조제5호' in h0['law'] and '제6호' in h0['law']) and h0['official'] is True, (h0['eg'], h0['law'], h0['official']))
         pg6.screenshot(path=SHOTS + '/03_계산서_컬러_1장_412x900.png')
         # 7줄 이상 → 별첨
@@ -4531,7 +4531,7 @@ def main():
                 return r.status, r.read()
         files = ['talk.html', 'index.html', 'assets/talk-mode.css', 'assets/talk-mode.js', 'assets/rk-talk-cam-v803.css', 'assets/rk-talk-cam-v803.js', 'sw.js', 'assets/rk-admin-warn-v789.js', 'assets/rekki-60s-silent-poster.jpg', 'assets/rekki-60s-ad-poster.jpg', 'assets/logo-orb.png',
                  'assets/rk-life-v731.js', 'assets/rk-docscan-v655.js', 'assets/rk-prelaunch-lock.js', 'assets/rk-nearby-v807h.js']
-        QMAP = {'assets/rk-prelaunch-lock.js': '?v=3', 'assets/rk-life-v731.js': '?v=807i', 'assets/rk-docscan-v655.js': '?v=807i', 'assets/rk-nearby-v807h.js': '?v=807i', 'assets/talk-mode.css': '?v=807i&b=1', 'assets/talk-mode.js': '?v=807i&b=1', 'assets/rk-admin-warn-v789.js': '?v=807i&b=1', 'index.html': '?t=%d' % int(time.time())}
+        QMAP = {'assets/rk-prelaunch-lock.js': '?v=3', 'assets/rk-life-v731.js': '?v=807i', 'assets/rk-docscan-v655.js': '?v=807i', 'assets/rk-nearby-v807h.js': '?v=807i', 'assets/talk-mode.css': '?v=807j&b=1', 'assets/talk-mode.js': '?v=807j&b=1', 'assets/rk-admin-warn-v789.js': '?v=807i&b=1', 'index.html': '?t=%d' % int(time.time())}
         for fn in files:
             try:
                 q = '?t=%d' % int(time.time()) if fn == 'sw.js' else QMAP.get(fn, '?v=807i')
@@ -4545,7 +4545,7 @@ def main():
         try:
             code, sw = get(base_live + 'sw.js?t=%d' % int(time.time()))
             swt = sw.decode('utf-8', 'ignore')
-            check('실서버 sw.js CACHE = rekka-24h-v807i + CORE ?v=807i + rk-nearby-v807h · rk-admin-warn v=807i · lock v=3', "var CACHE = 'rekka-24h-v807i'" in swt and "'./talk.html?v=807i'" in swt and './assets/rk-talk-cam-v803.js?v=807i' in swt and './assets/talk-mode.js?v=807i&b=1' in swt and './assets/talk-mode.css?v=807i&b=1' in swt and './assets/rk-nearby-v807h.js?v=807i' in swt and './assets/rk-admin-warn-v789.js?v=807i&b=1' in swt and './assets/rk-prelaunch-lock.js?v=3' in swt)
+            check('실서버 sw.js CACHE = rekka-24h-v807j + CORE talk ?v=807j + rk-nearby-v807h · rk-admin-warn v=807i · lock v=3', "var CACHE = 'rekka-24h-v807j'" in swt and "'./talk.html?v=807j'" in swt and './assets/rk-talk-cam-v803.js?v=807i' in swt and './assets/talk-mode.js?v=807j&b=1' in swt and './assets/talk-mode.css?v=807j&b=1' in swt and './assets/rk-nearby-v807h.js?v=807i' in swt and './assets/rk-admin-warn-v789.js?v=807i&b=1' in swt and './assets/rk-prelaunch-lock.js?v=3' in swt)
         except Exception as ex:
             check('실서버 sw.js CACHE = rekka-24h-v807i', False, str(ex)[:120])
 
