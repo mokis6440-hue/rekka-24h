@@ -118,14 +118,14 @@
     adminUnlocked: false,                            /* v801r — 관리자(4984) 탭 잠금 해제(이 화면 세션) */
     chatScale: 1,                                    /* v801s — 채팅방 말풍선 글씨 배율(0.8~1.5) */
     viewHold: 0,                                     /* v801y — 새 화면·새 영상을 열어 펼친 뒤, 자동 말림이 잠깐 덮지 않게 잡아 두는 시각 */
-    pfIdx: 1                                         /* v802 — 홈 포트폴리오 무대 가운데 카드(0 실시간 CCTV · 1 레키 AI · 2 레키 TV·숏폼) */
+    pfIdx: 2                                         /* v803fix — 홈 포트폴리오 5장 입체 커버플로우 가운데 카드(0 CCTV · 1 TV·숏폼 · 2 레키 AI · 3 경로·지도 · 4 요금표·서류) */
   };
 
   /* ══ v801s — 채팅방 말풍선 글씨 배율: 두 손가락 핀치 + 말로 조절 ══════════
      · #bubbles 위에서 두 손가락을 벌리면 커지고 오므리면 작아진다(페이지 전체 확대 아님)
      · CSS 변수 --chat-scale 0.8 ~ 1.5 (기본 1.0) · localStorage 'rk_chat_scale_v1' 에 저장(새로고침 유지)
      · 말로: “글씨 크게” · “글씨 작게” · “글씨 원래대로” */
-  var CHAT_SCALE_MIN = 0.8, CHAT_SCALE_MAX = 1.5, CHAT_SCALE_DEFAULT = 1.0, CHAT_SCALE_STEP = 0.15;
+  var CHAT_SCALE_MIN = 0.8, CHAT_SCALE_MAX = 1.8, CHAT_SCALE_DEFAULT = 1.0, CHAT_SCALE_STEP = 0.15;
   var CHAT_SCALE_KEY = 'rk_chat_scale_v1';
   var chatScale = CHAT_SCALE_DEFAULT;
   var fontBadgeTimer = 0;
@@ -173,7 +173,18 @@
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!s) return null;
     var t = s.replace(/\s+/g, '');
-    if (!/(글씨|글자|폰트|채팅글씨|말풍선글씨|채팅창글씨|채팅방글씨|채팅방글자)/.test(t)) return null;
+    var hasKey = /(글씨|글자|폰트|채팅글씨|말풍선글씨|채팅창글씨|채팅방글씨|채팅방글자)/.test(t);
+    /* v803fix — «더 크게» · «더 작게» · «원래대로» 같은 짧은 말도 채팅 글씨 크기로 직결
+       (화면·창·소리·볼륨·지도 같은 다른 대상이 있으면 양보) */
+    if (!hasKey) {
+      if (/(화면|창|앱|소리|음량|볼륨|음성|영상|지도|카메라|사진|요금|목소리)/.test(t)) return null;
+      if (!/(글씨|글자|말풍선|채팅)/.test(t)) {
+        if (/^(?:좀|더|한|한번|조금|살짝)?(?:크게|크게해줘|크게해|크게보여줘|크게보여|키워줘|키워봐|키워|늘려줘|늘려|확대해줘|확대)(?:줘|봐|해줘|해)?$/.test(t)) return { kind: 'chatfont', action: 'big' };
+        if (/^(?:좀|더|한|한번|조금|살짝)?(?:작게|작게해줘|작게해|작게보여줘|작게보여|줄여줘|줄여봐|줄여|축소해줘|축소)(?:줘|봐|해줘|해)?$/.test(t)) return { kind: 'chatfont', action: 'small' };
+        if (/^(?:좀|더|한|한번|조금|살짝)?(?:원래대로|원래|기본|기본크기|처음대로|처음)(?:로|크기|해줘|해|줘|로해줘)?$/.test(t)) return { kind: 'chatfont', action: 'reset' };
+        return null;
+      }
+    }
     if (/(원래대로|원래|기본|처음대로|처음|초기화|리셋|원복|원상복구|되돌려|돌려놔|돌려|복구)/.test(t)) return { kind: 'chatfont', action: 'reset' };
     if (/(크게|키워|키우|늘려|늘리|확대|커지|커줘|커)/.test(t)) return { kind: 'chatfont', action: 'big' };
     if (/(작게|줄여|줄이|축소|작아|작아지)/.test(t)) return { kind: 'chatfont', action: 'small' };
@@ -195,9 +206,9 @@
   function chatFontReplyText(res) {
     if (!res) return '네!';
     var pct = Math.round(res.scale * 100);
-    if (res.action === 'reset') return '네! 채팅방 글씨를 원래 크기(' + pct + '%)로 맞췄어요.';
-    if (res.action === 'big') return (res.scale >= CHAT_SCALE_MAX) ? '네! 채팅방 글씨를 가장 크게(' + pct + '%) 키웠어요.' : '네! 채팅방 글씨를 크게(' + pct + '%) 키웠어요.';
-    if (res.action === 'small') return (res.scale <= CHAT_SCALE_MIN) ? '네! 채팅방 글씨를 가장 작게(' + pct + '%) 줄였어요.' : '네! 채팅방 글씨를 작게(' + pct + '%) 줄였어요.';
+    if (res.action === 'reset') return '네! 글씨를 기본 크기(' + pct + '%)로 되돌렸어요.';
+    if (res.action === 'big') return '네! 글씨를 키웠어요 (' + pct + '%)' + ((res.scale >= CHAT_SCALE_MAX) ? ' — 가장 크게예요.' : '');
+    if (res.action === 'small') return '네! 글씨를 줄였어요 (' + pct + '%)' + ((res.scale <= CHAT_SCALE_MIN) ? ' — 가장 작게예요.' : '');
     return '네!';
   }
   /* 두 손가락 핀치 — #bubbles 안에서만 페이지 확대 대신 --chat-scale 을 부드럽게 조절 */
@@ -248,11 +259,68 @@
   }
 
   /* ══ 1. 위 화면 자동 말림 + 손잡이 드래그/고정 ═══════════════════════ */
+  var filmBaseH = 0, filmAnimUntil = 0, filmRO = null, filmRaf = 0;
+  function filmFollow(ms) {
+    /* v803fix — 높이 전환(0.46s) 동안 매 프레임 같은 rAF 안에서 배율을 맞춰
+       내용이 프레임 밖으로 한 프레임도 삐져나오지 않게(잘림 0) 한다 */
+    var end = Date.now() + (ms || 560);
+    if (filmRaf) { try { cancelAnimationFrame(filmRaf); } catch (eFc0) {} filmRaf = 0; }
+    function step() {
+      filmApply();
+      if (Date.now() < end) filmRaf = requestAnimationFrame(step); else filmRaf = 0;
+    }
+    try { filmRaf = requestAnimationFrame(step); } catch (eFc1) {}
+  }
   function setMode(mode) {
     state.mode = mode;
     root.setAttribute('data-mode', mode);
     appPane.style.height = '';
+    filmAnimUntil = Date.now() + 560;   /* 높이 전환(.46s) 동안에는 기준 높이를 중간값으로 잡지 않는다 */
+    try { filmApply(); filmFollow(560); } catch (eFm0) {}
   }
+  /* ══ v803fix — 상단 모니터 표준 규격 프레임 + 필름 높이 전환 ══════════════
+     · 모든 상단 뷰(홈 5장 포트폴리오 · 유튜브 · 도로 CCTV · 카메라 · 경로 지도 ·
+       표준 요금표 · 네이버)가 같은 표준 프레임 높이를 쓴다(홈은 탭 줄 자리를 비워 둠).
+     · 자동 말림 등으로 뷰 높이가 표준보다 낮아지면 내용을 잘라내지(clip/crop 금지) 않고
+       비율 그대로 scale 로 줄여 전체 화면이 끝까지 보이게 한다
+       (root.tr-film-shrink · --film-h 표준 높이 · --film-s 축소 배율). */
+  var filmRO = null;
+  function filmApply() {
+    if (!viewsHost || !appPane) return;
+    var h = viewsHost.clientHeight;
+    if (!h) return;
+    var sizeAttr = root.getAttribute('data-size') || '';
+    var standard = (state.mode === 'expanded' && !state.sizeLock && !state.pin && (!sizeAttr || sizeAttr === 'normal'));
+    var now = Date.now();
+    if (standard) {
+      /* 펼친 상태의 뷰 영역 높이가 표준 규격 프레임(유튜브 실행 때와 동일) */
+      if (!filmBaseH) filmBaseH = h;
+      else if (now > filmAnimUntil) filmBaseH = h;     /* 안정된 펼침 = 표준 프레임 실측값 */
+      else if (h > filmBaseH) filmBaseH = h;            /* 펼쳐지는 중에는 커지는 최종값 쪽으로 */
+    }
+    if (!filmBaseH) filmBaseH = h;
+    var base = filmBaseH;
+    var s = Math.min(1, h / base);
+    if (!standard && s < 0.985) {
+      root.classList.add('tr-film-shrink');
+      root.style.setProperty('--film-h', base + 'px');
+      root.style.setProperty('--film-s', s.toFixed(4));
+    } else {
+      root.classList.remove('tr-film-shrink');
+      root.style.removeProperty('--film-h');
+      root.style.removeProperty('--film-s');
+    }
+    try { window.__talkFilm = { base: base, h: h, s: Number(s.toFixed(3)), shrink: root.classList.contains('tr-film-shrink') }; } catch (eF) {}
+    try { if (window.__talkCam && window.__talkCam.syncPipBox) window.__talkCam.syncPipBox(); } catch (eFc) {}
+  }
+  try {
+    if (window.ResizeObserver && viewsHost) {
+      filmRO = new ResizeObserver(function () { filmApply(); });
+      filmRO.observe(viewsHost);
+    }
+  } catch (eFRO) {}
+  window.addEventListener('resize', function () { filmApply(); });
+  window.addEventListener('orientationchange', function () { setTimeout(filmApply, 360); });
   function noteActivity() { state.lastActivity = Date.now(); }
   /* v801y — 새 화면·새 영상을 열면 위 화면을 기본 높이(58%)로 펼친다.
      대화 중 자동 말림(29%) 상태에서 “소녀의 기도 노래 틀어 줘” 한마디로 유튜브를 열면
@@ -1364,7 +1432,18 @@
       row.appendChild(av);
     }
     var b = document.createElement('div'); b.className = 'tr-bub';
-    if (opts.image) { var im = document.createElement('img'); im.className = 'tr-bub-img'; im.src = opts.image; im.alt = '첨부 사진'; b.appendChild(im); }
+    if (opts.image) {
+      /* v803fix — 사진 말풍선: 카드 폭에 꽉 차게(세로/가로 비율에 맞춰 중앙 크롭) · 톡 하면 원본 크게 보기 */
+      b.classList.add('tr-bub-photo');
+      var im = document.createElement('img'); im.className = 'tr-bub-img'; im.src = opts.image; im.alt = '첨부 사진';
+      im.title = '눌러서 크게 보기';
+      im.addEventListener('load', function () {
+        try { b.classList.toggle('is-portrait', im.naturalHeight > im.naturalWidth); } catch (e) {}
+        try { scrollBottom(); } catch (e2) {}
+      });
+      im.addEventListener('click', function (e) { e.preventDefault(); openPhotoViewer(opts.image); });
+      b.appendChild(im);
+    }
     if (opts.dom) b.appendChild(opts.dom);
     if (text) { var sp = document.createElement('span'); sp.textContent = text; b.appendChild(sp); }
     if (opts.domAfter) b.appendChild(opts.domAfter);
@@ -1386,6 +1465,46 @@
     typingEl.classList.add('pending');
   }
   function hideTyping() { if (typingEl && typingEl.parentNode) { try { typingEl.parentNode.removeChild(typingEl); } catch (e) {} } typingEl = null; }
+  /* v803fix — 사용자가 말하는 중(받아쓰는 중)은 오른쪽 «내» 말풍선 자리에 임시 버블로.
+     왼쪽 레키 아바타 말풍선(showTyping)은 레키가 실제로 답변·판독을 준비할 때만 쓴다. */
+  var userTypingEl = null;
+  function showUserTyping(label) {
+    hideUserTyping();
+    var d = document.createElement('span'); d.className = 'tr-dots';
+    d.innerHTML = '<i></i><i></i><i></i>';
+    var wrap = document.createElement('span'); wrap.className = 'tr-utype-wrap';
+    wrap.appendChild(d);
+    if (label) { var s = document.createElement('span'); s.className = 'tr-utype-tx'; s.textContent = label; wrap.appendChild(s); }
+    userTypingEl = addBubble('user', '', { dom: wrap });
+    userTypingEl.classList.add('pending', 'tr-utype');
+  }
+  function hideUserTyping() { if (userTypingEl && userTypingEl.parentNode) { try { userTypingEl.parentNode.removeChild(userTypingEl); } catch (e) {} } userTypingEl = null; }
+  /* v803fix — 사진 말풍선 톡 → 원본 크게 보기(닫기: 아무 곳이나 톡 · × · Esc) */
+  var photoViewEl = null;
+  function closePhotoViewer() {
+    if (!photoViewEl) return;
+    try { photoViewEl.parentNode && photoViewEl.parentNode.removeChild(photoViewEl); } catch (e) {}
+    photoViewEl = null;
+  }
+  function openPhotoViewer(src) {
+    if (!src) return;
+    closePhotoViewer();
+    var ov = document.createElement('div');
+    ov.className = 'tr-photoview'; ov.id = 'trPhotoView';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '사진 크게 보기');
+    var big = document.createElement('img'); big.className = 'tr-photoview-img'; big.src = src; big.alt = '첨부 사진 원본';
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'tr-photoview-x'; x.setAttribute('aria-label', '사진 크게 보기 닫기'); x.textContent = '×';
+    var cap = document.createElement('span'); cap.className = 'tr-photoview-cap'; cap.textContent = '화면을 톡 하면 닫혀요';
+    ov.appendChild(big); ov.appendChild(x); ov.appendChild(cap);
+    ov.addEventListener('click', function (e) { e.preventDefault(); closePhotoViewer(); });
+    document.body.appendChild(ov);
+    photoViewEl = ov;
+  }
+  try {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && photoViewEl) { try { e.preventDefault(); } catch (e0) {} closePhotoViewer(); }
+    });
+  } catch (ePV) {}
   function addChips(items) {
     if (!items || !items.length) return;
     var wrap = document.createElement('div'); wrap.className = 'tr-qchips';
@@ -1433,9 +1552,87 @@
       }
     } catch (e) {}
   }
-  function clearChatRoom() {
+  /* ══ v803fix — 채팅 지우기 되돌리기(복구): 지우기 직전 대화(최대 최근 50개)를 localStorage 에 백업해 둔다 ══ */
+  var CHAT_UNDO_KEY = 'rk_talk_undo_v1';
+  function saveChatBackup() {
+    try {
+      var rows = $$('#bubbles .tr-msg', bubbles);
+      var arr = [];
+      rows.forEach(function (m) {
+        var who = m.classList.contains('user') ? 'user' : (m.classList.contains('ai') ? 'ai' : '');
+        if (!who || m.classList.contains('pending')) return;
+        var bub = m.querySelector('.tr-bub'); if (!bub) return;
+        var txt = '';
+        var kids = bub.childNodes;
+        for (var i = 0; i < kids.length; i++) {
+          var n = kids[i];
+          if (n.nodeType === 3) txt += n.textContent || '';
+          else if (n.nodeType === 1 && n.tagName === 'SPAN' && !n.classList.contains('tr-dots')) txt += ' ' + (n.textContent || '');
+        }
+        txt = String(txt || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
+        var imgEl = bub.querySelector('img.tr-bub-img');
+        var img = '';
+        if (imgEl && imgEl.src && imgEl.src.indexOf('data:image') === 0 && imgEl.src.length <= 180000) img = imgEl.src;
+        if (!txt && !img) return;
+        if (txt === CLEAR_NOTICE && !img) return;   /* 지우기 안내 한 줄은 백업하지 않는다 */
+        arr.push(img ? { who: who, text: txt, image: img } : { who: who, text: txt });
+      });
+      arr = arr.slice(-50);
+      if (!arr.length) return false;
+      var store = { at: Date.now(), items: arr };
+      localStorage.setItem(CHAT_UNDO_KEY, JSON.stringify(store));
+      try { window.__talkChatUndo = store; } catch (eU2) {}
+      return true;
+    } catch (eU) { return false; }
+  }
+  function readChatBackup() {
+    try {
+      var raw = localStorage.getItem(CHAT_UNDO_KEY);
+      if (!raw) return null;
+      var j = JSON.parse(raw);
+      if (!j || !Array.isArray(j.items) || !j.items.length) return null;
+      return j.items.slice(-50);
+    } catch (eR) { return null; }
+  }
+  function matchChatRestoreCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    if (matchScreenCmd(s)) return null;
+    if (/(cctv|씨씨티브이|유튜브|유투브|youtube|네이버|요금표|까지|본\s*앱|지도|경로|전화|문자|노래방)/i.test(s)) return null;
+    var t = s.replace(/\s+/g, '');
+    if (/(지난|이전|아까|방금|직전|전에|앞에).{0,8}(채팅|대화|글|내용|메시지|말)/.test(t)) return { kind: 'chatrestore' };
+    if (/(채팅|대화|글|내용|메시지).{0,8}(복구|복원|되돌|돌려|살려|가져와|가져)/.test(t)) return { kind: 'chatrestore' };
+    if (/^(방금|직전|아까)?지운(거|것|글|대화|채팅|내용)?(을)?(살려|복구|복원|되돌|돌려|보여|가져)/.test(t)) return { kind: 'chatrestore' };
+    if (/^(채팅|대화|글)(을|를)?(되돌리기|되돌려|복구|복원|되살려)/.test(t)) return { kind: 'chatrestore' };
+    return null;
+  }
+  function restoreChatBackup() {
+    var items = readChatBackup();
+    if (!items || !items.length) return false;
     state.chatGen = (state.chatGen || 0) + 1;
-    hideTyping();
+    hideTyping(); hideUserTyping();
+    clearAttach();
+    try { bubbles.innerHTML = ''; bubbles.scrollTop = 0; } catch (e) {}
+    var hist = [];
+    items.forEach(function (it) {
+      var who = it.who === 'user' ? 'user' : 'ai';
+      try { addBubble(who, it.text || '', it.image ? { image: it.image } : undefined); } catch (e) {}
+      if (it.text) hist.push({ role: who === 'user' ? 'user' : 'assistant', content: it.text });
+    });
+    state.history = hist.slice(-24);
+    state.turns = hist.length;
+    state.thinking = false; state.busy = false;
+    try { localStorage.removeItem(CHAT_UNDO_KEY); } catch (e) {}
+    try { window.__talkChatRestored = items.length; } catch (e2) {}
+    noteActivity();
+    updateRekki(); updateAuto(); updateGrabLabel();
+    try { scrollBottom(); } catch (eS) {}
+    return true;
+  }
+  function clearChatRoom() {
+    saveChatBackup();   /* v803fix — 지우기 직전 대화를 백업(최대 최근 50개) — «지난 대화 보여줘» 로 복구 */
+    state.chatGen = (state.chatGen || 0) + 1;
+    hideTyping(); hideUserTyping();
     clearAttach();
     state.history = [];
     state.turns = 0;
@@ -1443,7 +1640,7 @@
     clearChatStorage();
     try { bubbles.innerHTML = ''; bubbles.scrollTop = 0; } catch (e) {}
     addBubble('ai', CLEAR_NOTICE);
-    addChips(DEFAULT_CHIPS);
+    /* v803fix — 지우기 뒤 옛날 예시 칩 3개(CCTV 보여줘·매송 IC…·표준 요금표 띄워줘)는 넣지 않는다: 안내 한 줄만 남긴다 */
     noteActivity();
     updateRekki(); updateAuto(); updateGrabLabel();
   }
@@ -1617,6 +1814,20 @@
       state.history.push({ role: 'user', content: text });
       if (!openTalkCam()) { addBubble('ai', '만능 카메라를 열지 못했어요. 아래 [만능 카메라] 버튼을 눌러 주세요.'); return; }
       finishWithReply('네! 만능 카메라 열었어요. 무엇이든 찍으면 레키가 바로 판독해 드려요.', { intent: 'camera', command: camCmd.kind }, null);
+      return;
+    }
+    /* v803fix — «이전 채팅 내용 보여줘» · «지난 대화 보여줘» · «방금 지운 거 살려줘» · «대화 복구해 줘» · «채팅 되돌려 줘» → 방금 지운 대화 복원 */
+    if (matchChatRestoreCmd(text)) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      clearContTimer();
+      var crOk = restoreChatBackup();
+      if (crOk) {
+        finishTurn();
+      } else {
+        addBubble('ai', '복구할 이전 대화가 아직 없어요.');
+        finishTurn();
+      }
       return;
     }
     /* v801n — 말로 채팅방 글 지우기: 네트워크 지연 없이 즉시 (생각·말하기 중에도 바로 비움) */
@@ -2008,6 +2219,8 @@
     root.setAttribute('data-pin', '0');
     appPane.style.height = '';
     root.setAttribute('data-size', kind);
+    filmAnimUntil = Date.now() + 560;
+    try { filmApply(); filmFollow(560); } catch (eFmS) {}
     noteActivity();
     updateGrabLabel(); updateAuto(); updateRekki();
     try { console.log('[talk] size -> ' + kind); } catch (e) {}
@@ -2481,7 +2694,7 @@
     var gen = state.chatGen;
     state.thinking = true; state.busy = true;
     setStatus('받아쓰는 중…'); noteActivity(); updateAuto(); updateRekki();
-    showTyping('받아쓰는 중');
+    showUserTyping('받아쓰는 중');   /* v803fix — 오른쪽 «내» 말풍선 자리에 임시 버블(레키 아바타 말풍선 아님) */
     try {
       var dataUrl = await blobToDataURL(blob);
       /* Worker /api/stt 는 data:<mime>;base64, 형식만 받는다 — codecs=opus 같은 인자는 뗀다 */
@@ -2494,7 +2707,7 @@
         body: JSON.stringify({ audio: sttAudio, mime: cleanMime, language: 'ko', rms: recRms })
       }, 32000);
       window.__talkLastStt = j || null;
-      hideTyping();
+      hideUserTyping();
       state.thinking = false; state.busy = false;
       if (gen !== state.chatGen) return;     /* v801n — 받아쓰는 사이 채팅방을 지웠으면 버린다 */
       var sttText = (j && j.ok && j.text) ? String(j.text).trim() : '';
@@ -2520,7 +2733,7 @@
       }
     } catch (e) {
       if (gen !== state.chatGen) return;
-      hideTyping();
+      hideUserTyping();
       state.thinking = false; state.busy = false;
       addBubble('ai', '받아쓰기 연결이 잠시 흔들렸어요. 다시 말씀해 주세요.');
       finishTurn();
@@ -3415,11 +3628,13 @@
   var glassPop = $('#glassPop'), glassPopHd = $('#glassPopHd'), glassPopTabs = $('#glassPopTabs'), glassPopBody = $('#glassPopBody');
 
   /* ── 포트폴리오 무대 카드 3장 ───────────────────────────────────────── */
-  var PF_ORDER = ['cctv', 'ai', 'tv'];
+  var PF_ORDER = ['cctv', 'tv', 'ai', 'route', 'fee'];
   var PF_OPEN = {
     cctv: function () { openViewFrom('cctv', 'right'); },
+    tv: function () { openViewFrom('youtube', 'right'); },
     ai: function () { if (!openTalkCam()) openFullApp({ key: 'cam' }, '만능 카메라'); },
-    tv: function () { openViewFrom('youtube', 'right'); }
+    route: function () { openViewFrom('route', 'right'); },
+    fee: function () { openViewFrom('fee', 'right'); }
   };
   var pfStage = $('#pfStage'), pfDeck = $('#pfDeck'), pfDots = $('#pfDots');
   var pfDrag = null, pfSwallowUntil = 0, pfOpenTimer = 0;
@@ -3429,10 +3644,11 @@
     $$('.tr-pf-card', pfDeck).forEach(function (b) {
       var i = PF_ORDER.indexOf(b.getAttribute('data-pf')); if (i < 0) return;
       var rel = (i - idx + n) % n;
-      b.classList.toggle('is-c', rel === 0);
-      b.classList.toggle('is-r', rel === 1);
-      b.classList.toggle('is-l', rel === 2);
+      var cls = rel === 0 ? 'is-c' : rel === 1 ? 'is-r' : rel === n - 1 ? 'is-l' : rel === 2 ? 'is-r2' : 'is-l2';
+      b.classList.remove('is-c', 'is-r', 'is-l', 'is-r2', 'is-l2');
+      b.classList.add(cls);
       b.setAttribute('aria-current', rel === 0 ? 'true' : 'false');
+      b.setAttribute('data-pf-pos', rel === 0 ? '0' : (rel <= 2 ? String(rel) : '-' + String(n - rel)));
     });
     if (pfDots) $$('i', pfDots).forEach(function (d, i) { d.classList.toggle('on', i === idx); });
     if (pfStage) pfStage.setAttribute('data-active', PF_ORDER[idx]);
@@ -3480,14 +3696,11 @@
       try { pfDeck.classList.add('is-ready'); } catch (ePd2) {}
       var dx = (e.clientX || 0) - d.x, dy = (e.clientY || 0) - d.y;
       if (Math.abs(dx) >= 34 && Math.abs(dx) > Math.abs(dy) * 1.1) {
-        /* 좌우로 살짝 넘기면 → 다음 카드가 가운데로 돌아오고 그 기능이 위 화면에서 바로 열린다 */
+        /* v803fix — 좌우로 스와이프하면 이웃 카드가 가운데로 부드럽게 온다(톡 하면 위 모니터에서 열림) */
         pfSwallowUntil = Date.now() + 600;
         var next = (state.pfIdx + (dx < 0 ? 1 : -1) + PF_ORDER.length) % PF_ORDER.length;
         setPfIdx(next);
-        clearTimeout(pfOpenTimer);
-        var key = PF_ORDER[next];
-        pfOpenTimer = setTimeout(function () { openPfCard(key); }, 190);
-        try { window.__talkPfSwipe = key; } catch (eP3) {}
+        try { window.__talkPfSwipe = PF_ORDER[next]; } catch (eP3) {}
       }
     }
     window.addEventListener('pointerup', endPf);
@@ -3502,7 +3715,10 @@
       var b = e.target && e.target.closest ? e.target.closest('.tr-pf-card') : null;
       if (!b) return;
       e.preventDefault();
-      openPfCard(b.getAttribute('data-pf'));
+      var key = b.getAttribute('data-pf');
+      /* v803fix — 옆 카드를 톡 하면 그 카드가 가운데로 부드럽게 오고, 가운데 카드를 톡 하면 위 모니터에서 바로 연다 */
+      if (!b.classList.contains('is-c')) { setPfIdx(PF_ORDER.indexOf(key)); return; }
+      openPfCard(key);
     });
   }
 
@@ -4522,12 +4738,14 @@
     setTimeout(buildFee, 300);
     prefetch();
     initAutoTalk();
+    try { filmApply(); requestAnimationFrame(filmApply); } catch (eFmI) {}
   }
 
   /* 검증용(읽기 전용 성격의 디버그 핸들) */
   window.__talk = {
     state: state, openView: openView, handleUserText: handleUserText,
-    addBubble: addBubble, showTyping: showTyping, hideTyping: hideTyping, setStatus: setStatus,
+    addBubble: addBubble, showTyping: showTyping, hideTyping: hideTyping, showUserTyping: showUserTyping, hideUserTyping: hideUserTyping, setStatus: setStatus,
+    filmApply: filmApply, ensureViewExpanded: ensureViewExpanded, holdViewExpanded: holdViewExpanded,
     finishTurn: finishTurn, noteActivity: noteActivity, updateAuto: updateAuto, updateRekki: updateRekki, updateGrabLabel: updateGrabLabel,
     openTalkCam: openTalkCam, matchCamTalkCmd: matchCamTalkCmd,
     cctvState: cctvState, parseRoute: parseRoute, runRouteFromText: runRouteFromText,
@@ -4537,6 +4755,7 @@
     setContinuous: setContinuous, matchScreenCmd: matchScreenCmd, applyScreenCmd: applyScreenCmd,
     applySize: applySize,
     matchChatClearCmd: matchChatClearCmd, clearChatRoom: clearChatRoom, clearChatStorage: clearChatStorage,
+    matchChatRestoreCmd: matchChatRestoreCmd, restoreChatBackup: restoreChatBackup, saveChatBackup: saveChatBackup, CHAT_UNDO_KEY: CHAT_UNDO_KEY,
     transcribe: transcribe, isSttHallucination: isSttHallucination,
     matchSlotAssignCmd: matchSlotAssignCmd, applySlotAssign: applySlotAssign, slotReplyText: slotReplyText,
     renderSlots: renderSlots, showPane: showPane, activateSlot: activateSlot, handleSwipe: handleSwipe,

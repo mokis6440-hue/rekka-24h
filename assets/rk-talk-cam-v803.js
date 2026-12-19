@@ -293,6 +293,42 @@
       else { pipScanStop(); if (S.hudState !== 'settle') setHudState('idle'); }
     } catch (e) {}
   }
+  /* ── v803fix — 촬영 후 위쪽 카메라 화면을 상단 메인 모니터(앱 뷰) 규격에 꽉 맞춘다 ──
+     다른 패널(도로 CCTV · 경로 지도 · 유튜브)과 같은 전체 폭 · 표준 높이 · 둥근 모서리 */
+  var pipRO = null;
+  function syncPipBox() {
+    if (!S.open || S.mode !== 'pip') return;
+    var av = $('appViews');
+    if (!av) return;
+    var r = av.getBoundingClientRect();
+    if (!r || r.width < 40 || r.height < 40) return;
+    var root = $('talkRoot');
+    var s = 1;
+    try { if (root && root.classList.contains('tr-film-shrink')) s = parseFloat(root.style.getPropertyValue('--film-s')) || 1; } catch (eFs) {}
+    var w = Math.round(r.width), left = Math.round(r.left);
+    /* v803fix — 필름 높이 전환: 자동 말림으로 상단 모니터가 작아지면 카메라 화면도 잘리지 않고
+       비율 그대로 같은 배율로 작게 줄어든다(다른 뷰와 동일한 필름 물리) */
+    if (s < 0.999) { w = Math.round(r.width * s); left = Math.round(r.left + (r.width - w) / 2); }
+    ctCam.style.setProperty('--ct-pip-l', left + 'px');
+    ctCam.style.setProperty('--ct-pip-t', Math.round(r.top) + 'px');
+    ctCam.style.setProperty('--ct-pip-w', w + 'px');
+    ctCam.style.setProperty('--ct-pip-h', Math.round(r.height) + 'px');
+  }
+  function watchPipBox() {
+    try {
+      if (!pipRO && window.ResizeObserver) {
+        var av = $('appViews');
+        if (!av) return;
+        pipRO = new ResizeObserver(function () { syncPipBox(); });
+        pipRO.observe(av);
+      }
+    } catch (e) {}
+  }
+  watchPipBox();
+  window.addEventListener('resize', function () { syncPipBox(); });
+  window.addEventListener('orientationchange', function () { setTimeout(syncPipBox, 350); });
+  try { if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { syncPipBox(); }); } catch (eVV) {}
+
   function setMode(m) {
     S.mode = m;
     if (m === 'pip') hideToast();
@@ -305,12 +341,15 @@
     if (pipBtn) pipBtn.setAttribute('aria-pressed', m === 'pip' ? 'true' : 'false');
     /* v803hud — 전체 촬영 중에만 텔레메트리 숫자 타이머 가동(닫히면 즉시 정지) */
     if (m === 'full') hudStart(); else hudStop();
+    /* v803fix — PiP 로 접힐 때 바로 앱 뷰 규격에 맞춘다(높이 전환 중에도 ResizeObserver 가 따라옴) */
+    if (m === 'pip') { syncPipBox(); try { requestAnimationFrame(syncPipBox); } catch (eRf) {} setTimeout(syncPipBox, 80); setTimeout(syncPipBox, 420); }
   }
   function toPip() {
     if (!S.open || S.mode === 'pip') return false;
     setMode('pip');
     updatePipBadge(S.shotData ? 'analyzing' : 'live');
-    var t = talk(); if (t) { try { t.noteActivity && t.noteActivity(); t.updateAuto && t.updateAuto(); } catch (e) {} }
+    var t = talk(); if (t) { try { t.ensureViewExpanded && t.ensureViewExpanded('cam-pip'); t.noteActivity && t.noteActivity(); t.updateAuto && t.updateAuto(); } catch (e) {} }
+    syncPipBox();
     return true;
   }
   function toFull(resetShot) {
@@ -432,8 +471,10 @@
     S.shotData = dataUrl; S.shotAt = Date.now();
     if (shotImg) { shotImg.src = dataUrl; shotImg.hidden = false; }
     ctCam.setAttribute('data-shot', '1');
-    /* 촬영 직후 → 자동으로 위쪽 작게 보기(PiP) + 아래 톡방·입력바 복귀 */
+    /* 촬영 직후 → 자동으로 위쪽 메인 모니터 규격(PiP) + 아래 톡방·입력바 복귀 */
     setMode('pip');
+    /* v803fix — 촬영 직후에는 상단 모니터를 표준 규격으로 펼쳐 카메라 화면을 꽉 차게 보여 준다 */
+    try { var tc = talk(); if (tc && tc.ensureViewExpanded) tc.ensureViewExpanded('cam-shot'); } catch (eTc) {}
     updatePipBadge('analyzing');
     analyzeShot(dataUrl);
     return true;
@@ -644,6 +685,8 @@
       if (shotImg) { shotImg.src = u; shotImg.hidden = false; }
       ctCam.setAttribute('data-shot', '1');
       setMode('pip');
+      try { var ta = talk(); if (ta && ta.ensureViewExpanded) ta.ensureViewExpanded('cam-album'); } catch (eTa) {}
+      syncPipBox();
       updatePipBadge('analyzing');
       analyzeShot(u);
     };
@@ -659,6 +702,6 @@
     open: open, close: close, toPip: toPip, toFull: toFull, shoot: shoot,
     toggleTorch: toggleTorch, handleTalkText: handleTalkText, analyzeShot: analyzeShot,
     formatVision: formatVision, isOpen: function () { return !!S.open; }, getMode: function () { return S.mode; },
-    getHudState: function () { return S.hudState; }
+    getHudState: function () { return S.hudState; }, syncPipBox: syncPipBox
   };
 })();

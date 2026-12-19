@@ -165,7 +165,7 @@ def main():
         # 3) [작게 보기] PiP (카메라 켠 채 위쪽 작은 창 + 톡방·요금·지도 가능)
         pg.click('#ctCamPipBtn'); pg.wait_for_timeout(700)
         s = pg.evaluate(ST_JS)
-        check('[작게 보기] → PiP 모드(위쪽 작은 창)', s['camMode'] == 'pip' and s['frame']['w'] <= 170 and s['frame']['h'] <= 130 and s['frame']['y'] <= 80 and s['frame']['x'] > 200, s['frame'])
+        check('[작게 보기] → PiP 모드(v803fix: 상단 메인 모니터 표준 규격 전체 폭)', s['camMode'] == 'pip' and s['frame']['w'] == 412 and s['frame']['x'] == 0 and 300 <= s['frame']['h'] <= 520, s['frame'])
         check('PiP 중 톡방·입력바 복귀 + 라이브 유지', s['chatVis'] is True and s['inputVis'] is True and s['videoVis'] is True and s['pipBadge'] == '실시간', (s['chatVis'], s['inputVis'], s['pipBadge']))
         pg.screenshot(path=SHOTS + '/04_작게보기_PiP_라이브_412x900.png')
         pg.click('#ctPipFull'); pg.wait_for_timeout(700)

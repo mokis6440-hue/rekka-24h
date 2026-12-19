@@ -74,7 +74,10 @@ img{-webkit-user-drag:none}
   border-bottom:1px solid rgba(125,211,252,.85);
   box-shadow:0 10px 26px rgba(26,105,170,.14);
   overflow:hidden;
-  transition:height .35s ease;
+  /* v803fix — 필름 형식 높이 전환 물리(모든 상단 뷰 공통): 열고/펼칠 때는 위에서 부드럽게 내려오고
+     자동 말림 때는 위로 필름처럼 말려 들어간다 · overflow:hidden + 균일 transition · 덜컹거림 0 */
+  transition:height .46s cubic-bezier(.22,.8,.24,1);
+  will-change:height;
   border-radius:0 0 18px 18px;
 }
 .tr-root[data-mode="collapsed"] .tr-app{height:29%}
@@ -482,8 +485,9 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
 }
 .tr-bub{
   max-width:84%;padding:8px 12px;border-radius:16px;
-  font-size:calc(13px * var(--chat-scale,1));line-height:1.5;font-weight:600;letter-spacing:-.1px;
-  white-space:pre-wrap;word-break:break-word;
+  /* v803fix — 어르신·시력 배려: 기본 말풍선 글씨를 15.5px 로 여유 있게(배율 0.8~1.8배) */
+  font-size:calc(15.5px * var(--chat-scale,1));line-height:1.5;font-weight:600;letter-spacing:-.1px;
+  white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
 }
 .tr-msg.user .tr-bub{
   background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;
@@ -500,8 +504,43 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
   background:rgba(255,255,255,.66);border:1px dashed #9bd4f5;color:#0369a1;
   font-size:calc(10.5px * var(--chat-scale,1));font-weight:800;padding:3px 11px;border-radius:999px;box-shadow:none;
 }
-.tr-msg .tr-bub img.tr-bub-img{display:block;max-width:150px;max-height:110px;border-radius:10px;margin-bottom:5px}
+/* v803fix — 예전 고정 150×110 썸네일 규칙은 사진 말풍선(.tr-bub-photo) 규칙으로 대체됨 */
 .tr-msg.pending .tr-bub{background:rgba(255,255,255,.84);border:1px solid #cfeafd;color:var(--ink-2)}
+/* v803fix — 사용자가 말하는 중(받아쓰는 중) 임시 말풍선: 오른쪽 «내» 자리 · 연한 파란 테두리/반투명 */
+.tr-msg.user.pending .tr-bub{
+  background:rgba(224,242,254,.66);color:#0b4a6f;
+  border:1.5px dashed #7dd3fc;box-shadow:0 3px 10px rgba(37,99,235,.10);
+  font-weight:700;
+}
+.tr-msg.user.pending .tr-bub .tr-dots i{background:#0ea5e9}
+.tr-utype-wrap{display:inline-flex;align-items:center;gap:7px}
+.tr-utype-tx{font-size:calc(11px * var(--chat-scale,1));font-weight:800;letter-spacing:-.2px;color:#0b4a6f}
+/* v803fix — 사진 말풍선: 카드 폭에 꽉 차게 중앙 정렬(세로 1:1 · 가로 4:3 크롭) · 톡 하면 원본 크게 보기 */
+.tr-msg.user .tr-bub.tr-bub-photo{
+  width:78%;max-width:78%;min-width:0;padding:6px;border-radius:18px;
+  display:flex;flex-direction:column;align-items:center;gap:0;
+}
+.tr-bub-photo .tr-bub-img{
+  display:block;width:100%;height:auto;aspect-ratio:4 / 3;object-fit:cover;object-position:50% 50%;
+  border-radius:13px;margin:0;background:#0b3a66;cursor:zoom-in;
+  box-shadow:0 2px 8px rgba(3,20,40,.18);
+}
+.tr-bub-photo.is-portrait .tr-bub-img{aspect-ratio:1 / 1}
+.tr-bub-photo > span{display:block;align-self:stretch;padding:6px 5px 2px;text-align:left;line-height:1.35}
+/* v803fix — 사진 크게 보기(원본) 오버레이 */
+.tr-photoview{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;
+  padding:18px;background:rgba(4,12,26,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  animation:trPvIn .18s ease both;cursor:zoom-out}
+@keyframes trPvIn{from{opacity:0}to{opacity:1}}
+.tr-photoview-img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;
+  border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.18);background:#06101e}
+.tr-photoview-x{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 14px);width:40px;height:40px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.4);background:rgba(8,20,36,.62);color:#fff;font-size:22px;font-weight:900;line-height:1;
+  display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tr-photoview-x:active{transform:scale(.94)}
+.tr-photoview-cap{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);
+  padding:5px 12px;border-radius:999px;background:rgba(8,20,36,.6);border:1px solid rgba(255,255,255,.24);
+  color:#e0f2fe;font-size:11px;font-weight:800;white-space:nowrap}
 .tr-dots{display:inline-flex;gap:3px;align-items:center;height:16px}
 .tr-dots i{width:5px;height:5px;border-radius:50%;background:#38bdf8;animation:trDot 1s infinite ease-in-out}
 .tr-dots i:nth-child(2){animation-delay:.15s}
@@ -623,7 +662,7 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
 /* 아주 낮은 화면 (가로/작은폰) */
 @media (max-height:640px){
   .tr-chat-head{min-height:46px;padding-top:3px}
-  .tr-bub{font-size:calc(12.5px * var(--chat-scale,1));padding:6px 11px}
+  .tr-bub{font-size:calc(15px * var(--chat-scale,1));padding:6px 11px}
   .tr-qchip{padding:4px 9px}
   .tr-home h1{font-size:15px}
 }
@@ -729,6 +768,9 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
   box-shadow:0 4px 14px rgba(26,105,170,.12), inset 0 1px 0 rgba(255,255,255,.9);
 }
 .tr-pilltabs[hidden]{display:none}
+/* v803fix — 표준 규격 프레임: 홈(탭 줄 숨김)에서도 투명 탭 줄 자리를 그대로 비워 둬
+   홈 ↔ 유튜브 ↔ 도로 CCTV ↔ 카메라 전환 때 상단 모니터 높이가 1px도 흔들리지 않는다 */
+.tr-root:not(.tr-p3) .tr-pilltabs[hidden]{display:flex;visibility:hidden;pointer-events:none}
 .tr-ptab{
   flex:0 1 auto;min-width:0;height:26px;padding:0 9px;border:0;border-radius:999px;background:transparent;color:#2f5878;
   font-size:10.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -1107,49 +1149,64 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
 .tr-pf-ttl b{font-weight:900;color:#0b2d4d;letter-spacing:-.3px}
 @media (max-width:380px){ .tr-pf-ttl{display:none} }
 
-.tr-pf-deck{position:relative;height:118px;margin:5px -2px 1px;touch-action:pan-y;user-select:none;-webkit-user-select:none;perspective:560px}
-/* v802 (steering) — 3D 입체 트랜지션: 모든 카드를 같은 크기로 두고 자리는 transform 으로만 옮긴다(GPU 가속).
-   정중앙 → 옆 슬롯: scale 1 → .86 · rotate 0 → ±4deg · 후퇴(z 3→2) · 투명도 .95 · 그림자 깊이 (cubic-bezier(0.22,1,0.36,1) 탄성)
-   옆 슬롯 → 정중앙: 기울어진 옆 카드가 rotate → 0deg · scale .86 → 1.0 로 펴지며 칸을 꽉 채운다. */
-.tr-pf-card{position:absolute;left:50%;top:50%;width:44%;max-width:168px;height:112px;display:flex;flex-direction:column;padding:0;border:0;overflow:hidden;background:#fff;
+.tr-pf-deck{position:relative;height:clamp(120px, calc(38dvh - 156px), 196px);margin:5px -2px 1px;touch-action:pan-y;user-select:none;-webkit-user-select:none;perspective:700px}
+/* v803fix — 5장 입체 계단식(커버플로우): 중앙 1장이 앞으로 쑥(스카이블루 레키 AI), 양옆 4장(좌2·우2)이
+   계단식으로 뒤로 축소·겹쳐진다. 자리는 transform 으로만 옮긴다(GPU 가속 · cubic-bezier 탄성). */
+.tr-pf-card{position:absolute;left:50%;top:50%;width:34%;max-width:150px;height:88%;display:flex;flex-direction:column;padding:0;border:0;overflow:hidden;background:#fff;
   border-radius:16px;font:inherit;color:#0b2540;text-align:center;cursor:pointer;
-  --pf-dir:0; --pf-dy:0px; --pf-rot:0deg; --pf-sc:1; --pf-op:1; --pf-z:3;
+  --pf-x:0%; --pf-dy:0px; --pf-rot:0deg; --pf-sc:1; --pf-op:1; --pf-z:1;
   z-index:var(--pf-z);opacity:var(--pf-op);
-  transform:translate(-50%,-50%) translateX(calc(var(--pf-dir) * 66% + var(--pf-drag,0px))) translateY(var(--pf-dy)) rotate(var(--pf-rot)) scale(var(--pf-sc));
-  box-shadow:0 10px 20px -8px rgba(15,40,80,.42);
+  transform:translate(-50%,-50%) translateX(calc(var(--pf-x) + var(--pf-drag,0px))) translateY(var(--pf-dy)) rotate(var(--pf-rot)) scale(var(--pf-sc));
+  box-shadow:0 12px 22px -10px rgba(15,40,80,.45);
   transition:transform .56s cubic-bezier(0.22, 1, 0.36, 1), opacity .38s ease, box-shadow .38s ease, filter .3s ease;
   will-change:transform,opacity;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .tr-pf-deck:not(.is-ready) .tr-pf-card,.tr-pf-deck.is-drag .tr-pf-card{transition:none}
-.tr-pf-card.is-c{--pf-dir:0;--pf-dy:0px;--pf-rot:0deg;--pf-sc:1;--pf-op:1;--pf-z:3;
-  box-shadow:0 16px 26px -10px rgba(15,40,80,.5), 0 0 0 2.5px rgba(255,255,255,.92)}
-.tr-pf-card.is-l{--pf-dir:-1;--pf-dy:4px;--pf-rot:-4deg;--pf-sc:.86;--pf-op:.95;--pf-z:2;
-  box-shadow:0 10px 18px -10px rgba(15,40,80,.45), 0 0 0 2px rgba(255,255,255,.78)}
-.tr-pf-card.is-r{--pf-dir:1;--pf-dy:4px;--pf-rot:4deg;--pf-sc:.86;--pf-op:.95;--pf-z:2;
-  box-shadow:0 10px 18px -10px rgba(15,40,80,.45), 0 0 0 2px rgba(255,255,255,.78)}
+.tr-pf-card.is-c{--pf-x:0%;--pf-dy:0px;--pf-rot:0deg;--pf-sc:1;--pf-op:1;--pf-z:5;
+  box-shadow:0 18px 30px -12px rgba(15,40,80,.55), 0 0 0 3px rgba(255,255,255,.96)}
+.tr-pf-card.is-l{--pf-x:-64%;--pf-dy:9px;--pf-rot:-5deg;--pf-sc:.84;--pf-op:.98;--pf-z:4;
+  box-shadow:0 12px 20px -10px rgba(15,40,80,.45), 0 0 0 2px rgba(255,255,255,.8)}
+.tr-pf-card.is-r{--pf-x:64%;--pf-dy:9px;--pf-rot:5deg;--pf-sc:.84;--pf-op:.98;--pf-z:4;
+  box-shadow:0 12px 20px -10px rgba(15,40,80,.45), 0 0 0 2px rgba(255,255,255,.8)}
+.tr-pf-card.is-l2{--pf-x:-112%;--pf-dy:18px;--pf-rot:-9deg;--pf-sc:.7;--pf-op:.92;--pf-z:3;
+  box-shadow:0 10px 18px -10px rgba(15,40,80,.4), 0 0 0 1.5px rgba(255,255,255,.66)}
+.tr-pf-card.is-r2{--pf-x:112%;--pf-dy:18px;--pf-rot:9deg;--pf-sc:.7;--pf-op:.92;--pf-z:3;
+  box-shadow:0 10px 18px -10px rgba(15,40,80,.4), 0 0 0 1.5px rgba(255,255,255,.66)}
 .tr-pf-card:active{filter:brightness(1.05)}
 .tr-pf-art{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;width:100%}
 .tr-pf-art::after{content:"";position:absolute;inset:0;background:radial-gradient(62% 48% at 50% 6%,rgba(255,255,255,.45),rgba(255,255,255,0) 70%);pointer-events:none}
 .tr-pf-card[data-pf="cctv"] .tr-pf-art{background:linear-gradient(160deg,#60a5fa 0%,#2563eb 60%,#1d4ed8 100%)}
 .tr-pf-card[data-pf="tv"] .tr-pf-art{background:linear-gradient(160deg,#fb8fb4 0%,#e0447c 58%,#be185d 100%)}
-.tr-pf-card[data-pf="ai"] .tr-pf-art{background:linear-gradient(165deg,#bfe6ff 0%,#e3f4ff 55%,#ffffff 100%)}
+.tr-pf-card[data-pf="ai"] .tr-pf-art{background:linear-gradient(165deg,#7dd3fc 0%,#38bdf8 46%,#0ea5e9 100%)}
+.tr-pf-card[data-pf="route"] .tr-pf-art{background:linear-gradient(160deg,#fde68a 0%,#fbbf24 58%,#f59e0b 100%)}
+.tr-pf-card[data-pf="fee"] .tr-pf-art{background:linear-gradient(160deg,#60a5fa 0%,#3b82f6 55%,#1d4ed8 100%)}
 .tr-pf-art > .tr-ic{position:relative;width:30px;height:30px;color:#fff;filter:drop-shadow(0 5px 6px rgba(2,24,46,.3));animation:trPfFloat 3.6s ease-in-out infinite}
 @keyframes trPfFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
 .tr-pf-vid{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 54%;pointer-events:none;border-radius:50%}
-/* v802 — 무대 카드 안 딸 레키는 네모 테두리 없이 원형(살짝 떠 있는 느낌) */
+.tr-pf-img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 44%;pointer-events:none;border-radius:50%;transform:scale(1.04)}
+/* 무대 카드 안 레키는 네모 테두리 없이 원형(살짝 떠 있는 느낌) */
 .tr-pf-round{
-  position:relative;display:block;width:74%;max-width:104px;aspect-ratio:1/1;border-radius:50%;overflow:hidden;
+  position:relative;display:block;width:72%;max-width:104px;aspect-ratio:1/1;border-radius:50%;overflow:hidden;
   border:2px solid rgba(255,255,255,.96);background:#e8f4ff;
   box-shadow:0 10px 18px -8px rgba(15,40,80,.45), inset 0 1px 0 #fff;
   animation:trPfFloat 3.6s ease-in-out infinite;
 }
-.tr-pf-card.is-l .tr-pf-round,.tr-pf-card.is-r .tr-pf-round{width:70%;max-width:78px;border-width:1.5px}
+.tr-pf-card:not(.is-c) .tr-pf-round{width:76%;max-width:78px;border-width:1.5px}
 .tr-pf-lb{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 4px 5px;background:#fff;min-width:0;width:100%}
 .tr-pf-lb em{display:inline-block;font-style:normal;font-size:8px;font-weight:900;color:#2563eb;background:#e0f2fe;border-radius:999px;padding:0 7px;line-height:15px;margin-bottom:1px;white-space:nowrap}
-.tr-pf-lb b{display:block;font-size:14px;font-weight:900;letter-spacing:-.5px;line-height:1.15;color:#0b2540;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tr-pf-lb b{display:block;font-size:13.5px;font-weight:900;letter-spacing:-.5px;line-height:1.15;color:#0b2540;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tr-pf-lb span{display:block;font-size:8.5px;font-weight:700;color:#64748b;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.tr-pf-card.is-l .tr-pf-lb em,.tr-pf-card.is-r .tr-pf-lb em{display:none}
-.tr-pf-card.is-l .tr-pf-lb b,.tr-pf-card.is-r .tr-pf-lb b{font-size:10.5px;letter-spacing:-.4px}
-.tr-pf-card.is-l .tr-pf-lb span,.tr-pf-card.is-r .tr-pf-lb span{font-size:8.5px}
+.tr-pf-tap{display:none;font-style:normal;font-size:8px;font-weight:800;letter-spacing:-.1px;line-height:1.3;color:#0ea5e9}
+.tr-pf-card.is-c .tr-pf-tap{display:block}
+.tr-pf-card:not(.is-c) .tr-pf-lb em{display:none}
+.tr-pf-card:not(.is-c) .tr-pf-lb span{display:none}
+.tr-pf-card:not(.is-c) .tr-pf-lb b{font-size:10px;letter-spacing:-.4px}
+.tr-pf-card:not(.is-c) .tr-pf-lb span{display:none}
+.tr-pf-card.is-l2 .tr-pf-lb span,.tr-pf-card.is-r2 .tr-pf-lb span{display:none}
+.tr-pf-card.is-l2 .tr-pf-lb b,.tr-pf-card.is-r2 .tr-pf-lb b{font-size:9px}
+/* v803fix — 옆 카드 라벨은 중앙 카드에 가리지 않는 바깥쪽 정렬(가장 바깥 ±2 카드는 그림·아이콘만) */
+.tr-pf-card.is-l .tr-pf-lb{align-items:flex-start;text-align:left;padding-left:7px}
+.tr-pf-card.is-r .tr-pf-lb{align-items:flex-end;text-align:right;padding-right:7px}
+.tr-pf-card.is-l2 .tr-pf-lb,.tr-pf-card.is-r2 .tr-pf-lb{display:none}
 .tr-pf-foot{display:flex;align-items:center;gap:7px;justify-content:center;min-height:14px;position:relative;z-index:1;padding:0 4px}
 .tr-pf-dots{display:inline-flex;gap:3px;align-items:center;flex:0 0 auto}
 .tr-pf-dots i{display:block;width:5px;height:5px;border-radius:50%;background:rgba(100,116,139,.35);transition:width .25s ease,background .25s ease}
@@ -1235,8 +1292,7 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
   .tr-fptab{padding:0 7px;font-size:9.5px}
   .tr-fpop{padding:6px}
   .tr-fpop-card{padding:8px 6px 5px;border-radius:20px}
-  .tr-pf-deck{height:112px}
-  .tr-pf-card{height:106px}
+  .tr-pf-deck{height:clamp(118px, calc(38dvh - 156px), 168px)}
 }
 
 /* ══ v802 (steering) — 포트폴리오 모서리 겹침(peek) ═══════════════════════════════════
@@ -1384,3 +1440,18 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
 @keyframes trWaveOn3{0%,100%{transform:scaleY(.26)}50%{transform:scaleY(.92)}}
 .tr-contbtn.on::after{animation:trContRing 1.05s ease-in-out infinite}
 @keyframes trContRing{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.28;transform:scale(1.035)}}
+
+/* ══ v803fix — 상단 모니터 필름 높이 전환(모든 뷰 공통) ═════════════════════════
+   자동 말림 등으로 상단 뷰가 표준 규격보다 낮아지면 내용을 잘라내지(clip/crop 금지) 않고
+   비율 그대로 작게 축소(transform: scale)해 올라가는 동안에도 전체 화면이 끝까지 보이게 한다.
+   --film-h: 표준(펼침) 뷰 높이 px · --film-s: 현재 높이 / 표준 높이 (JS filmApply 가 갱신) */
+.tr-root.tr-film-shrink .tr-app-views > .tr-view.is-on{
+  inset:auto;left:0;top:0;width:100%;height:var(--film-h);
+  transform-origin:50% 0;transform:scale(var(--film-s));
+  transition:none;   /* .tr-view 의 transform .28s 전환이 필름 축소를 늦춰 한 프레임도 삐져나오지 않게 */
+}
+.tr-root.tr-film-shrink.tr-p3[data-pane="left"] .tr-app-views > .tr-view.is-on{transform:translateX(86%) scale(var(--film-s));opacity:.35;pointer-events:none}
+.tr-root.tr-film-shrink.tr-p3[data-pane="right"] .tr-app-views > .tr-view.is-on{transform:translateX(-86%) scale(var(--film-s));opacity:.35;pointer-events:none}
+.tr-root.tr-film-shrink .tr-app-views > .tr-pane{inset:auto;left:0;top:0;width:100%;height:var(--film-h);transform-origin:50% 0;transition:none}
+.tr-root.tr-film-shrink[data-pane="left"] .tr-app-views > .tr-pane-left{transform:scale(var(--film-s))}
+.tr-root.tr-film-shrink[data-pane="right"] .tr-app-views > .tr-pane-right{transform:scale(var(--film-s))}
