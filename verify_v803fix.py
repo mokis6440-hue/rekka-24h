@@ -499,6 +499,9 @@ def main():
                 q = '?v=803fix' if fn != 'sw.js' else '?t=%d' % int(time.time())
                 code, data = get(base_live + fn + q)
                 local = open(os.path.join(ROOT, fn), 'rb').read()
+                if fn.endswith('.html'):
+                    # Cloudflare 가 자동 주입하는 Web Analytics 비컨 스크립트는 우리 파일이 아니므로 떼고 비교
+                    data = re.sub(rb'<script[^>]*static\.cloudflareinsights\.com[^>]*>\s*</script>\s*', b'', data)
                 check('실서버 = 로컬 동일: ' + fn, code == 200 and hashlib.sha256(data).hexdigest() == hashlib.sha256(local).hexdigest(), (code, len(data), len(local)))
             except Exception as ex:
                 check('실서버 = 로컬 동일: ' + fn, False, str(ex)[:120])
