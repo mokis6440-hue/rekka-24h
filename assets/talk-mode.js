@@ -12128,11 +12128,43 @@
      · 첫 화면 부팅 0ms 유지(누를 때만 로드) · 닫기/뒤로가기 시 잔상 0 · 4984 관리자 PIN 노출 0 */
   var talkExt = [];                 /* 열린 정품 오버레이 스택 [{id, close}] — hal 뒤로가기와 연동 */
   window.__talkExt = talkExt;
+  /* v809b — 정품 오버레이가 하나라도 열려 있을 때만 body.talk-ext-open.
+     talk.html 메인 대화 화면에서 🌐 ENG 알약(#rkpb-lang-btn)이 입력바·[🔊/🔇]를 덮지 않게(talk-mode.css) */
+  function syncExtCls() {
+    try { document.body.classList.toggle('talk-ext-open', talkExt.length > 0); } catch (e0) {}
+  }
+  /* v809b — View Transitions API: 정품 오버레이 열기·닫기를 부드럽게 교차 전환(지원 브라우저 + 모션 허용 시에만).
+     · 업데이트는 VT 콜백(다음 프레임)에서 실행 · 미지원/reduced-motion/예외 시에는 기존처럼 즉시 실행
+     · 세대 번호로 오래된 콜백을 취소하고, 모든 프로미스 거부를 삼켜 오류 0 */
+  var __vtGen = 0;
+  function vtCan() {
+    try {
+      return !!(document.startViewTransition && document.visibilityState !== 'hidden'
+        && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+    } catch (e0) { return false; }
+  }
+  function vtRun(update) {
+    if (!vtCan()) { try { update(); } catch (e1) {} return false; }
+    var gen = ++__vtGen;
+    try {
+      try { window.__talkVTRuns = (window.__talkVTRuns || 0) + 1; } catch (eC) {}
+      var tr = document.startViewTransition(function () {
+        if (gen !== __vtGen) return;
+        try { update(); } catch (e2) {}
+      });
+      if (tr) {
+        try { if (tr.ready && tr.ready.catch) tr.ready.catch(function () {}); } catch (e3) {}
+        try { if (tr.finished && tr.finished.catch) tr.finished.catch(function () {}); } catch (e4) {}
+      }
+      return true;
+    } catch (e5) { try { update(); } catch (e6) {} return false; }
+  }
   function extPush(id, closeFn) {
     id = String(id);
     talkExt = talkExt.filter(function (x) { return x.id !== id; });
     talkExt.push({ id: id, close: closeFn });
     try { window.__talkExt = talkExt; } catch (e0) {}
+    syncExtCls();
     syncHistory();
   }
   function extCloseById(id, silent) {
@@ -12142,7 +12174,10 @@
     talkExt.forEach(function (x) { if (x.id === id && !found) found = x; else next.push(x); });
     talkExt = next;
     try { window.__talkExt = talkExt; } catch (e0) {}
-    if (found && found.close) { try { found.close(); } catch (e1) {} }
+    if (found && found.close) {
+      if (silent) { try { found.close(); } catch (e1) {} syncExtCls(); }
+      else { vtRun(function () { try { found.close(); } catch (e1) {} syncExtCls(); }); }
+    } else { syncExtCls(); }
     if (!silent) { try { syncHistory(); } catch (e2) {} }
     return !!found;
   }
@@ -12151,6 +12186,7 @@
     var n0 = talkExt.length;
     talkExt = talkExt.filter(function (x) { return x.id !== id; });
     try { window.__talkExt = talkExt; } catch (e0) {}
+    syncExtCls();
     if (talkExt.length !== n0) { try { if (halBatch > 0) { /* batch 중엔 나중에 한번에 */ } else syncHistory(); } catch (e1) {} }
   }
   function extCloseTop() {
@@ -12161,12 +12197,11 @@
   }
   function extCloseAll(silent) {
     if (!talkExt.length) return;
-    halBatch++;
-    try {
-      var list = talkExt.slice().reverse();
-      talkExt = []; try { window.__talkExt = talkExt; } catch (eX) {}
-      list.forEach(function (x) { try { x.close && x.close(); } catch (e) {} });
-    } finally { halBatch--; }
+    var list = talkExt.slice().reverse();
+    talkExt = []; try { window.__talkExt = talkExt; } catch (eX) {}
+    var run = function () { list.forEach(function (x) { try { x.close && x.close(); } catch (e) {} }); syncExtCls(); };
+    if (silent) { halBatch++; try { run(); } finally { halBatch--; } }
+    else { vtRun(function () { halBatch++; try { run(); } finally { halBatch--; } }); }
     if (!silent) { try { syncHistory(); } catch (e2) {} }
   }
   function extIdOfClose(id) {
@@ -12175,7 +12210,7 @@
   }
   try { window.rkHistPush = function (id) { extPush(String(id), extIdOfClose(String(id))); }; } catch (eHp0) {}
   try { window.rkHistWithdraw = function (id) { extRemove(String(id)); }; } catch (eHw0) {}
-  try { window.rkHistForget = function (id) { talkExt = talkExt.filter(function (x) { return x.id !== String(id); }); try { window.__talkExt = talkExt; } catch (e0) {} }; } catch (eHf0) {}
+  try { window.rkHistForget = function (id) { talkExt = talkExt.filter(function (x) { return x.id !== String(id); }); try { window.__talkExt = talkExt; } catch (e0) {} syncExtCls(); }; } catch (eHf0) {}
 
   /* ── 정품 모듈이 부르는 공용 브리지(talk.html 에 없던 것) ── */
   var __leafletState = 0, __leafletWait = [];
@@ -12501,7 +12536,11 @@
     try { window.__talkBundleOpened = { key: 'docscan', via: 'docscan-view' }; } catch (eDsV2) {}
     return true;
   }
+  /* v809b — 오버레이 열기: View Transitions 교차 전환(미지원·reduced-motion 이면 즉시 실행) */
   function talkBundleOpenNow(key, sub) {
+    return vtRun(function () { talkBundleOpenNowRun(key, sub); });
+  }
+  function talkBundleOpenNowRun(key, sub) {
     /* ══ v809 — 정품 모듈 직통 열기(지연 로딩 완료 뒤 호출) ══ */
     if (key === 'karaoke') {
       if (typeof window.rkKaraokeOpen === 'function') {

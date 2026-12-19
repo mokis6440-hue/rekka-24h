@@ -44,7 +44,7 @@ img{-webkit-user-drag:none}
     radial-gradient(880px 640px at 50% 118%, rgba(147,197,253,.5), rgba(147,197,253,0) 64%),
     linear-gradient(180deg,#f7fcff 0%,#eaf6ff 44%,#d9eeff 100%);
 }
-.cloud{position:absolute;border-radius:999px;filter:blur(6px);opacity:.85;
+.cloud{position:absolute;border-radius:999px;opacity:.85;
   background:radial-gradient(closest-side, rgba(255,255,255,.96), rgba(255,255,255,0));}
 .cloud.c1{width:56vw;height:22vw;left:-16vw;top:7vh;animation:drift1 26s ease-in-out infinite alternate}
 .cloud.c2{width:46vw;height:20vw;right:-14vw;top:44vh;animation:drift2 32s ease-in-out infinite alternate}
@@ -78,7 +78,7 @@ img{-webkit-user-drag:none}
   overflow:hidden;
   /* v803fix — 필름 형식 높이 전환 물리(모든 상단 뷰 공통): 열고/펼칠 때는 위에서 부드럽게 내려오고
      자동 말림 때는 위로 필름처럼 말려 들어간다 · overflow:hidden + 균일 transition · 덜컹거림 0 */
-  transition:height .46s cubic-bezier(.22,.8,.24,1);
+  transition:height .46s cubic-bezier(0.22, 1, 0.36, 1);
   border-radius:0 0 18px 18px;
 }
 .tr-root[data-mode="collapsed"] .tr-app{height:29%}
@@ -140,7 +140,7 @@ img{-webkit-user-drag:none}
 .tr-app-loading{
   position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;
   padding:12px;background:linear-gradient(180deg,rgba(240,249,255,.96),rgba(255,255,255,.94));
-  transition:opacity .24s ease, transform .24s ease;
+  transition:opacity .24s cubic-bezier(0.22, 1, 0.36, 1), transform .24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .tr-app-loading[hidden]{display:none}
 .tr-app-loading.out{opacity:0;transform:translateY(-6px);pointer-events:none}
@@ -763,13 +763,13 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
 /* ══ v801p — ① 위 화면 3칸 구조(좌 ? 사용법 · 중 메인 · 우 연관 화면) + 반투명 유리 알약 탭 줄 ══
    기능 뷰(cctv/route/fee/youtube/naver)를 열면 .tr-root.tr-p3 가 켜지고 data-pane="center|left|right" 로
    좌우 판이 밀려 들어온다. 스와이프는 상단 바·탭 줄·비지도 패널에서만(지도/iframe/영상 내부 제외). */
-.tr-view{transition:transform .28s cubic-bezier(.22,.8,.24,1), opacity .2s ease}
+.tr-view{transition:transform .28s cubic-bezier(0.22, 1, 0.36, 1), opacity .2s cubic-bezier(0.22, 1, 0.36, 1)}
 .tr-root.tr-p3[data-pane="left"] .tr-app-views > .tr-view.is-on{transform:translateX(86%);opacity:.35;pointer-events:none}
 .tr-root.tr-p3[data-pane="right"] .tr-app-views > .tr-view.is-on{transform:translateX(-86%);opacity:.35;pointer-events:none}
 .tr-pane{
   position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;min-height:0;
   background:linear-gradient(180deg,rgba(247,252,255,.985),rgba(228,243,255,.985));
-  transition:transform .28s cubic-bezier(.22,.8,.24,1);
+  transition:transform .28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .tr-pane-left{transform:translateX(-103%);box-shadow:12px 0 30px rgba(26,105,170,.14)}
 .tr-pane-right{transform:translateX(103%);box-shadow:-12px 0 30px rgba(26,105,170,.14)}
@@ -1079,9 +1079,9 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
   border-radius:19px;background:#ffffff;border:1px solid rgba(125,211,252,.95);
   box-shadow:0 6px 18px rgba(26,105,170,.24), inset 0 1px 0 #fff;
   opacity:0;visibility:hidden;transform:translateY(-6px) scale(.96);transform-origin:50% 0;pointer-events:none;
-  transition:opacity .16s ease, transform .16s ease, visibility 0s linear .16s;
+  transition:opacity .16s cubic-bezier(0.22, 1, 0.36, 1), transform .16s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear .16s;
 }
-.tr-volbar[data-open="1"] .tr-vol-pop{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .16s ease, transform .16s ease, visibility 0s}
+.tr-volbar[data-open="1"] .tr-vol-pop{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .16s cubic-bezier(0.22, 1, 0.36, 1), transform .16s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s}
 .tr-vol-btn{
   flex:0 0 auto;display:grid;place-items:center;width:26px;height:26px;padding:0;border-radius:50%;border:0;
   background:#f0f9ff;font-size:12px;line-height:1;color:#0369a1;
@@ -1303,7 +1303,7 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
 @keyframes trFpFade{from{opacity:0}to{opacity:1}}
 .tr-fpop-card{position:relative;width:100%;height:100%;max-height:100%;min-height:0;display:flex;flex-direction:column;border-radius:22px;padding:9px 8px 6px;
   background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.96);backdrop-filter:blur(24px) saturate(1.55);-webkit-backdrop-filter:blur(24px) saturate(1.55);
-  box-shadow:0 18px 40px -14px rgba(8,24,50,.55), inset 0 1px 0 rgba(255,255,255,.96);animation:trFpIn .26s cubic-bezier(.2,.9,.25,1.1)}
+  box-shadow:0 18px 40px -14px rgba(8,24,50,.55), inset 0 1px 0 rgba(255,255,255,.96);animation:trFpIn .26s cubic-bezier(0.22, 1, 0.36, 1)}
 @keyframes trFpIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
 .tr-fpop-hd{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 2px 6px;min-width:0}
 .tr-fpop-hico{flex:0 0 auto;width:34px;height:34px;border-radius:11px;padding:5px;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:2px;
@@ -1367,7 +1367,7 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
   border:1.5px solid rgba(255,255,255,.84);border-radius:18px;
   background:linear-gradient(158deg,var(--g1,#60a5fa) 0%,var(--g2,#1d4ed8) 100%);
   box-shadow:0 14px 26px -10px rgba(8,24,50,.55), 0 6px 14px rgba(8,24,50,.22), inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 -6px 10px rgba(0,0,0,.13);
-  opacity:.96;transition:transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease, opacity .2s ease, filter .2s ease;
+  opacity:.96;transition:transform .3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .22s ease, opacity .2s cubic-bezier(0.22, 1, 0.36, 1), filter .2s ease;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .tr-peek[hidden]{display:none}
 .tr-peek::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
@@ -1553,7 +1553,7 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
 .tr-wx-bokeh{position:absolute;inset:0;opacity:0;transition:opacity .8s ease}
 .tr-wx[data-xmas="1"] .tr-wx-bokeh{opacity:.2}
 .tr-wx-bokeh i{position:absolute;display:block;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0%,var(--bx,#fde68a) 38%,rgba(255,255,255,0) 70%);
-  box-shadow:0 0 10px 2px var(--bx,#fde68a);animation:trWxBokeh 5.5s ease-in-out infinite}
+  animation:trWxBokeh 5.5s ease-in-out infinite}
 @keyframes trWxBokeh{0%,100%{transform:translate3d(0,0,0) scale(.82);opacity:.35}50%{transform:translate3d(6px,-10px,0) scale(1.12);opacity:1}}
 /* rkb-eager 의 #gt-rain · #gt-snow · gt-snowcap 구조·스타일 그대로(투명도만 15~25% 이하로 은은하게) */
 .tr-wx .gt-snowcap{left:6%;top:-1.5%;width:88%;height:9%;z-index:2;opacity:0;transition:opacity .5s ease}
@@ -1889,7 +1889,7 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
 .ds-sndbtn{display:none!important}
 .ds-sndbtn:not(.on){opacity:.55;background:#eef4f9}
 .ds-track{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
-.ds-slide{position:absolute;top:0;bottom:0;left:0;width:100%;display:flex;flex-direction:column;min-height:0;transition:transform .26s cubic-bezier(.22,.8,.24,1)}
+.ds-slide{position:absolute;top:0;bottom:0;left:0;width:100%;display:flex;flex-direction:column;min-height:0;transition:transform .26s cubic-bezier(0.22, 1, 0.36, 1)}
 .ds-slide[data-dsslide="0"]{left:0}
 /* 각 슬라이드 위치는 dsSetPage() 가 translateX((i-page)*100%) 로 지정 */
 .ds-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:7px 9px 12px;padding-right:26px}
@@ -1907,7 +1907,7 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
 .ds-feetab{flex:1 1 0;height:36px;border-radius:12px;border:1.5px solid #bfe0f8;background:#fff;color:#0b3f6e;font-size:12px;font-weight:900;letter-spacing:-.2px}
 .ds-feetab.on{background:linear-gradient(135deg,#0ea5e9,#2563eb);border-color:transparent;color:#fff;box-shadow:0 4px 10px rgba(37,99,235,.26)}
 .ds-hint{display:block;font-size:10.5px;font-weight:800;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;border-radius:999px;padding:4px 10px;margin-bottom:6px;text-align:center;
-  transition:opacity .45s ease,transform .45s ease}
+  transition:opacity .45s cubic-bezier(0.22, 1, 0.36, 1),transform .45s cubic-bezier(0.22, 1, 0.36, 1)}
 .ds-hint.is-gone{opacity:0;transform:translateY(-4px)}
 .ds-hint[hidden]{display:none}
 .ds-kmbar{display:flex;align-items:center;gap:3px;margin-bottom:6px}
@@ -2332,7 +2332,7 @@ html,body{touch-action:manipulation;overscroll-behavior:none;overflow-x:hidden;m
   position:fixed;left:50%;bottom:22%;transform:translateX(-50%) translateY(8px);z-index:2147483000;
   max-width:86vw;padding:9px 14px;border-radius:999px;background:rgba(11,45,77,.94);color:#fff;
   font-size:11.5px;font-weight:800;text-align:center;box-shadow:0 8px 22px rgba(11,45,77,.35);
-  opacity:0;transition:opacity .25s ease, transform .25s ease;pointer-events:none;
+  opacity:0;transition:opacity .25s cubic-bezier(0.22, 1, 0.36, 1), transform .25s cubic-bezier(0.22, 1, 0.36, 1);pointer-events:none;
 }
 .ct-cam-gtoast.is-on{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -2989,7 +2989,7 @@ html,body{touch-action:manipulation;overscroll-behavior:none;overflow-x:hidden;m
 .tr-arc[hidden]{display:none!important}
 .tr-arc-bd{position:absolute;inset:0;pointer-events:auto;background:transparent}
 .tr-arc-panel{position:absolute;left:50%;bottom:0;width:min(96%,430px);height:232px;pointer-events:auto;
-  transform:translate(-50%,102%);opacity:0;transition:transform .28s cubic-bezier(.2,.86,.24,1),opacity .2s ease;
+  transform:translate(-50%,102%);opacity:0;transition:transform .28s cubic-bezier(0.22, 1, 0.36, 1),opacity .2s cubic-bezier(0.22, 1, 0.36, 1);
   border-radius:50% 50% 0 0 / 100% 100% 0 0;
   background:radial-gradient(130% 125% at 50% 100%, rgba(232,248,255,.95) 0%, rgba(186,231,255,.74) 44%, rgba(147,214,255,.42) 72%, rgba(186,231,255,.14) 100%);
   border:1.5px solid rgba(255,255,255,.94);border-bottom:0;
@@ -3108,3 +3108,51 @@ html,body{touch-action:manipulation;overscroll-behavior:none;overflow-x:hidden;m
 #rkpb-root:not(.on),#rkpb-root:not(.on) *{pointer-events:none!important}
 /* v809 — 정품 onelink 모듈의 전역 레키 버튼(#rk-all-mic)은 talk 자체 마이크 버튼이 있으므로 숨김 */
 #rk-all-mic{display:none!important}
+
+/* v809b — ① 🌐 ENG 알약(#rkpb-lang-btn) 겹침 0
+   talk.html 메인 대화 화면에서는 숨기고, 정품 오버레이(공개 라이브 전국관제·4+1 CCTV·단톡방·원링크·노래방)가
+   열려 있을 때(body.talk-ext-open)만 표시한다. (전국관제 머리줄의 🌐 #rkpb-lang 버튼·rk_lang_v1 언어 설정은 그대로) */
+body:not(.talk-ext-open) > #rkpb-lang-btn:not(.in-hd){display:none!important}
+/* v809b — ② 노래방 조작 줄(#rkk-bar .rkk-ctl) 2줄 자연 배치: [마이크 켜기][에코] / [가사 무대][반주 영상][노래 끝·점수]
+   flex-wrap: wrap + 버튼 white-space: nowrap → 412px·360px 세로 꺾임·잘림·겹침 0 */
+#rkyo #rkk-bar .rkk-ctl{flex-wrap:wrap;row-gap:6px}
+#rkyo #rkk-bar .rkk-ctl>#rkk-mic,
+#rkyo #rkk-bar .rkk-ctl>#rkk-score-btn,
+#rkyo #rkk-bar .rkk-ctl>#rkk-lyr-btn,
+#rkyo #rkk-bar .rkk-ctl>#rkk-vid-btn{flex:0 0 auto;white-space:nowrap}
+#rkyo #rkk-bar .rkk-ctl>.rkk-echo{flex:1 1 210px;min-width:150px}
+#rkyo #rkk-bar .rkk-ctl .rkk-echo-top>*,
+#rkyo #rkk-bar .rkk-ctl .rkk-echo-ticks>*{white-space:nowrap}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v809b — ③ 가만히 있어도 스파크 튀듯 번쩍임(Android Chrome GPU) 최소 안전 완화
+     · 상시 반복되는 블러·그림자 펄스·숨은 애니메이션을 줄여 GPU 페인트/레이어 부담을 낮춘다(디자인·움직임 유지)
+   ④ 부드러운 60fps 모션 — 주요 패널·뷰·시트 transform/opacity 전환을 스프링 곡선으로 통일
+     · View Transitions API(오버레이 열기·닫기 교차 전환 — talk-mode.js vtRun)
+   ══════════════════════════════════════════════════════════════════════════ */
+/* ③-1 유리 폴더 띠 아이콘(.tr-fico-sm) — 뒤에 오는 .tr-fico 규칙이 backdrop-filter:blur(14px)를 되살리던 캐스케이드
+   때문에 가로로 자동 흐르는(rAF scrollLeft) 아이콘 18개가 전부 상시 블러 레이어로 돌고 있었다 → 의도대로 블러 끔 */
+.tr-fico.tr-fico-sm{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* ③-2 입력칸 테두리 숨쉬기 — box-shadow/border-color(keyframes 매 프레임 페인트) 대신
+   정적 테두리 + 반투명 링 오버레이(opacity 만 합성)로 같은 느낌 유지 */
+.tr-typewrap.is-live .tr-text{border-color:#7dd3fc;animation:none}
+.tr-typewrap.is-live::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;
+  box-shadow:0 0 0 4px rgba(56,189,248,.14),0 0 14px rgba(56,189,248,.22);opacity:0;
+  animation:trBarBreathGlow 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite}
+@keyframes trBarBreathGlow{0%,100%{opacity:0}50%{opacity:1}}
+/* ③-3 화면에 안 보일 때는 무한 애니메이션을 멈춘다 — 거품(말할 때만)·비/눈(효과 켰을 때만) */
+.tr-foam i{animation-play-state:paused}
+.tr-chat.is-rec .tr-foam i{animation-play-state:running}
+.tr-wx .gt-rain i,.tr-wx .gt-snow i{animation-play-state:paused}
+.tr-wx[data-fx="rain"] .gt-rain i,.tr-wx[data-fx="snow"] .gt-snow i{animation-play-state:running}
+
+/* ④ View Transitions API — 정품 오버레이 열기·닫기 교차 전환(지원 브라우저에서만 talk-mode.js vtRun 이 호출) */
+::view-transition-old(root){animation:vtOut .16s cubic-bezier(0.22, 1, 0.36, 1) both}
+::view-transition-new(root){animation:vtIn .24s cubic-bezier(0.22, 1, 0.36, 1) both}
+@keyframes vtOut{to{opacity:0}}
+@keyframes vtIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+  .tr-typewrap.is-live::after{animation:none!important;opacity:.5}
+}

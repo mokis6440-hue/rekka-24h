@@ -19,7 +19,7 @@ SHOTS = '/workspace/shots/v809'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8869
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=809&dev=4984'
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=809b&dev=4984'
 WORKER_BASE = 'https://rekka-ai-proxy.mokis6440.workers.dev/'
 
 fails = []
@@ -40,7 +40,7 @@ def main():
     if not LIVE:
         httpd = base.TS(('127.0.0.1', PORT), functools.partial(base.H, directory=ROOT))
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    url = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=809&dev=4984' % PORT)
+    url = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=809b&dev=4984' % PORT)
     if LIVE:
         url += '&t=%d' % int(time.time())
     print('URL', url, 'LIVE' if LIVE else 'LOCAL', flush=True)
@@ -95,16 +95,16 @@ def main():
           const js = (document.querySelector('script[src*="talk-mode.js"]') || {}).src || '';
           const css = (document.querySelector('link[href*="talk-mode.css"]') || {}).href || '';
           let sw = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); } catch (e) {}
-          return { js, css, talk: !!window.__talk, cache: sw.includes("var CACHE = 'rekka-24h-v809'"),
-            core: sw.includes("'./talk.html?v=809'") && sw.includes("'./assets/talk-mode.js?v=809'") && sw.includes("'./assets/talk-mode.css?v=809'"),
+          return { js, css, talk: !!window.__talk, cache: sw.includes("var CACHE = 'rekka-24h-v809b'"),
+            core: sw.includes("'./talk.html?v=809b'") && sw.includes("'./assets/talk-mode.js?v=809b'") && sw.includes("'./assets/talk-mode.css?v=809b'"),
             scripts: document.querySelectorAll('script[data-talk-bundle]').length, links: document.querySelectorAll('link[data-talk-bundle]').length,
             loaded: Object.keys(window.__talkLazyBundles || {}),
             stubs: ['setToast', 'admKey', 'rkCamOpen', 'rkCctvOpen', 'rkHistPush', 'rkHistWithdraw', 'rkHistForget', 'dspLeaflet', 'rkCloseOtherSheets'].map(k => [k, typeof window[k]]),
             hasAdminWarnStub: typeof window.rkAdminWarn !== 'undefined'
           };
         }""")
-        check('v809-0 talk-mode.js?v=809 · talk-mode.css?v=809 로드 · sw.js CACHE rekka-24h-v809 + CORE talk ?v=809',
-              v0['talk'] and 'talk-mode.js?v=809' in v0['js'] and 'talk-mode.css?v=809' in v0['css'] and v0['cache'] and v0['core'], v0)
+        check('v809-0 talk-mode.js?v=809b · talk-mode.css?v=809b 로드 · sw.js CACHE rekka-24h-v809b + CORE talk ?v=809b',
+              v0['talk'] and 'talk-mode.js?v=809b' in v0['js'] and 'talk-mode.css?v=809b' in v0['css'] and v0['cache'] and v0['core'], v0)
         check('v809-0b 첫 화면 부팅 0ms 유지: 첫 화면에서 정품 묶음(script/link data-talk-bundle · __talkLazyBundles) 로드 0',
               v0['scripts'] == 0 and v0['links'] == 0 and v0['loaded'] == [], (v0['scripts'], v0['links'], v0['loaded']))
         check('v809-0c talk.html 공용 브리지 스텁: setToast·admKey·rkCamOpen·rkCctvOpen·rkHistPush·rkHistWithdraw·rkHistForget·dspLeaflet·rkCloseOtherSheets = function · rkAdminWarn 선점 안 함(정품 경고영상 스크립트가 스스로 정의)',
