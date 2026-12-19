@@ -131,7 +131,7 @@
     adminUnlocked: false,                            /* v801r — 관리자(4984) 탭 잠금 해제(이 화면 세션) */
     chatScale: 1,                                    /* v801s — 채팅방 말풍선 글씨 배율(0.8~1.5) */
     viewHold: 0,                                     /* v801y — 새 화면·새 영상을 열어 펼친 뒤, 자동 말림이 잠깐 덮지 않게 잡아 두는 시각 */
-    pfIdx: 2,                                        /* v803fix — 홈 포트폴리오 5장 입체 커버플로우 가운데 카드(0 CCTV · 1 TV·숏폼 · 2 레키 AI · 3 경로·지도 · 4 요금표·서류) */
+    pfIdx: 0,                                        /* v807f — 홈 포트폴리오 16장 연관 정렬 후 가운데 카드 = 레키 AI 60초(0번) */
     lastViewsH: 0                                    /* v807 — 기본 프레임의 뷰 높이(미니 화면 축소 기준) */
   };
 
@@ -304,6 +304,12 @@
     if (!viewsHost || !appPane) return;
     var h = viewsHost.clientHeight;
     if (!h) return;
+    /* v807f — 홈 포트폴리오 컴팩트 모드: 말림/축소로 뷰 높이가 ~130px 이하가 되면 scale() 축소(우표딱지) 금지,
+       대신 가로 100% 스카이·오션 블루 컴팩트 바(#homeMini)로 전환 (톡·[크게 ⤢]·드래그로 입체 5장 복귀) */
+    var homeCompact = state.view === 'home' && state.mode !== 'fresh' && h <= 130;
+    root.classList.toggle('tr-home-compact', homeCompact);
+    if (homeCompact) { try { if (viewsHost.scrollLeft) viewsHost.scrollLeft = 0; } catch (eHs0) {} }
+    if (homeCompact) { try { if (typeof updateHomeMini === 'function') updateHomeMini(); } catch (eHm0) {} }
     if (state.mode === 'fresh') {
       root.classList.remove('tr-film-shrink');
       root.style.removeProperty('--film-h');
@@ -320,7 +326,7 @@
       try { if (typeof syncMiniFrame === 'function') syncMiniFrame(); } catch (eMf0) {}
       try { if (typeof syncVolBar === 'function') syncVolBar(); } catch (eMf1) {}
       try { if (window.__talkCam && window.__talkCam.syncPipBox) window.__talkCam.syncPipBox(); } catch (eMf3) {}
-      try { window.__talkFilm = { mini: true, h: h, s: 0 }; } catch (eMf2) {}
+      try { window.__talkFilm = { mini: true, h: h, s: 0, homeCompact: homeCompact }; } catch (eMf2) {}
       return;
     }
     if (state.mode === 'expanded' && h > 200) state.lastViewsH = h;
@@ -336,6 +342,16 @@
     if (!filmBaseH) filmBaseH = h;
     var base = filmBaseH;
     var s = Math.min(1, h / base);
+    if (homeCompact) {
+      /* v807f — 홈 컴팩트 바: scale 축소 전부 제거 */
+      root.classList.remove('tr-film-shrink');
+      root.style.removeProperty('--film-h');
+      root.style.removeProperty('--film-s');
+      try { window.__talkFilm = { base: base, h: h, s: 1, shrink: false, homeCompact: true }; } catch (eHf) {}
+      try { if (typeof syncVolBar === 'function') syncVolBar(); } catch (eHf2) {}
+      try { if (window.__talkCam && window.__talkCam.syncPipBox) window.__talkCam.syncPipBox(); } catch (eHf3) {}
+      return;
+    }
     if (!standard && s < 0.985) {
       root.classList.add('tr-film-shrink');
       root.style.setProperty('--film-h', base + 'px');
@@ -423,10 +439,15 @@
     if (state.sizeLock) {
       grabLabel.textContent = SIZE_LABEL[state.sizeLock] || '말로 크기 조절';
     } else if (state.pin) {
-      grabLabel.textContent = '고정됨 · 톡하면 자동 말림';
+      grabLabel.textContent = '고정됨';
     } else {
-      grabLabel.textContent = state.mode === 'collapsed' ? '자동 말림 · 잠시 뒤 내려와요' : '자동 말림';
+      grabLabel.textContent = '자동 말림';
     }
+    try {
+      var pinned = !!state.pin || !!state.sizeLock;
+      grabber.setAttribute('data-pinlabel', pinned ? 'pinned' : 'auto');
+      grabber.setAttribute('aria-label', '화면 높이 조절 손잡이 — ' + (pinned ? '고정됨 (톡하면 자동 말림)' : '자동 말림') + ' · 위아래로 끌어 크기 조절');
+    } catch (e0) {}
   }
 
   var drag = null;
@@ -441,6 +462,7 @@
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
     drag = { y0: e.clientY, moved: false, pointerId: e.pointerId };
     try { grabber.setPointerCapture(e.pointerId); } catch (e0) {}
+    try { grabber.classList.add('is-down'); } catch (e1) {}
     e.preventDefault();
   });
   grabber.addEventListener('pointermove', function (e) {
@@ -460,6 +482,7 @@
     try { grabber.releasePointerCapture(drag.pointerId); } catch (e0) {}
     drag = null;
     root.classList.remove('is-dragging');
+    try { grabber.classList.remove('is-down'); } catch (eD0) {}
     if (moved) {
       /* 드래그로 높이를 잡으면 수동 고정 */
       state.pin = true; root.setAttribute('data-pin', '1');
@@ -653,6 +676,8 @@
       });
       state.view = name;
       root.setAttribute('data-view', name);
+      try { viewsHost.scrollLeft = 0; Object.keys(viewEls).forEach(function (k) { try { viewEls[k].scrollLeft = 0; } catch (eVs0) {} }); } catch (eVs1) {}   /* v807f — 카드 포커스·클릭으로 뷰가 가로로 밀리지 않게 */
+      try { filmApply(); } catch (eFa0) {}   /* v807f — 홈 컴팩트 바 등 뷰별 프레임 모드 즉시 반영 */
       /* v807c — 화면 전환 시 겹치는 블러/3D 잠시 끄고(0.15s 페이드) · 볼륨 아이콘/미니 바를 새 뷰 기준으로 갱신 */
       try {
         root.classList.add('tr-view-switch');
@@ -4388,27 +4413,30 @@
   /* ── v804 — 입체 포트폴리오: 고객용 주요 메뉴 전부(🔒 관리자 절대 제외!) + ☆/★ 즐겨찾기 ──
      앞 5장 순서(cctv · tv · ai · route · fee)는 v803fix 와 같게 유지(기본 중앙 = 레키 AI 표시 = index 2).
      카드의 act 는 기존 runAction/GLASS 항목 그대로(view:fee · gate:consent · fn:rkKaraokeOpen · tv:youtube · gate:cam ...). */
+  /* ── v807f — 입체 포트폴리오 16장: 중복 카드 합치기 + 연관 묶음 순서로 정렬 ──
+     · 「요금 계산기」 ↔ 「표준 요금표」 합치기 → 「표준 요금표·계산기」 1장(view:fee 직통)
+     · 「레키 TV·숏폼」 ↔ 「유튜브」 합치기 → 「유튜브·레키 TV」 1장(view:youtube)
+     · 순서: 메인·AI·카메라 → 출동·현장·서류(표준 요금표·계산기 ↔ 구난동의서 나란히) → 방송·노래 → 정보·생활·안내
+     · 카드의 act 는 기존 runAction/GLASS 항목 그대로, 🔒 관리자 절대 제외 */
   var PF_ITEMS = [
-    { key:'cctv',    label:'실시간 CCTV',  sub:'내 주변 도로 영상', tag:'전국 관제',  ico:'i-cctv',    grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 60%,#1d4ed8 100%)', act:'view:cctv' },
-    { key:'tv',      label:'레키 TV·숏폼', sub:'유튜브 · TV · 노래방', tag:'방송·숏폼', ico:'i-play',    grad:'linear-gradient(160deg,#fb8fb4 0%,#e0447c 58%,#be185d 100%)', act:'view:youtube' },
-    /* v805 — 중앙 «레키 AI» 카드 = 레키 60초 v2 무음 루프 · 톡(또는 “영상 크게 보여줘”) → 위 모니터에 소리 ON 풀버전 */
-    { key:'ai',      label:'레키 AI',      sub:'60초 사계절 영상', tag:'레키 60초 v2', ico:'i-camera',  grad:'linear-gradient(165deg,#7dd3fc 0%,#38bdf8 46%,#0ea5e9 100%)', act:'reel:ad', video:'assets/rekki-60s-silent.mp4?v=805', poster:'assets/rekki-60s-silent-poster.jpg?v=805' },
-    { key:'route',   label:'경로·지도',    sub:'IC 경로 · 내 위치', tag:'경로 안내',  ico:'i-route',   grad:'linear-gradient(160deg,#fde68a 0%,#fbbf24 58%,#f59e0b 100%)', act:'view:route' },
-    { key:'fee',     label:'표준 요금표',  sub:'표준 요금표 · 계산서', tag:'요금·서류', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#3b82f6 55%,#1d4ed8 100%)', act:'view:fee' },
-    { key:'youtube', label:'유튜브',       sub:'영상 검색·재생', tag:'말로 틀어요', ico:'i-play',    grad:'linear-gradient(160deg,#f87171 0%,#dc2626 58%,#991b1b 100%)', act:'view:youtube' },
-    { key:'karaoke', label:'노래방',       sub:'반주 · 가사 무대', tag:'레키 노래방', ico:'i-music',   grad:'linear-gradient(160deg,#c084fc 0%,#7c3aed 58%,#5b21b6 100%)', act:'fn:rkKaraokeOpen' },
-    { key:'consent', label:'구난동의서',   sub:'현장 서명 · 저장', tag:'현장 서류',  ico:'i-pen',     grad:'linear-gradient(160deg,#fdba74 0%,#ea580c 58%,#9a3412 100%)', act:'gate:consent' },
-    { key:'naver',   label:'네이버',       sub:'검색 · 지도 · 날씨', tag:'검색·지도', ico:'i-globe',   grad:'linear-gradient(160deg,#4ade80 0%,#16a34a 58%,#15803d 100%)', act:'view:naver' },
+    { key:'ai',      label:'레키 AI 60초', sub:'사계절 영상 · 소리 ON', tag:'레키 60초 v2', ico:'i-camera',  grad:'linear-gradient(165deg,#7dd3fc 0%,#38bdf8 46%,#0ea5e9 100%)', act:'reel:ad', video:'assets/rekki-60s-silent.mp4?v=805', poster:'assets/rekki-60s-silent-poster.jpg?v=805' },
     { key:'cam',     label:'만능 카메라',  sub:'사진 판독 · 번역', tag:'AI 판독',   ico:'i-camera-plus', grad:'linear-gradient(160deg,#a78bfa 0%,#6d28d9 58%,#4c1d95 100%)', act:'gate:cam' },
+    { key:'cctv',    label:'도로 CCTV',   sub:'내 주변 도로 영상', tag:'전국 관제',  ico:'i-cctv',    grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 60%,#1d4ed8 100%)', act:'view:cctv' },
+    { key:'route',   label:'경로·지도',    sub:'IC 경로 · 내 위치', tag:'경로 안내', ico:'i-route',   grad:'linear-gradient(160deg,#fde68a 0%,#fbbf24 58%,#f59e0b 100%)', act:'view:route' },
+    { key:'fee',     label:'표준 요금표·계산기', sub:'요금표 · 계산서', tag:'요금·서류', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#3b82f6 55%,#1d4ed8 100%)', act:'view:fee' },
+    { key:'consent', label:'구난동의서',   sub:'현장 서명 · 저장', tag:'현장 서류',  ico:'i-pen',     grad:'linear-gradient(160deg,#fdba74 0%,#ea580c 58%,#9a3412 100%)', act:'gate:consent' },
+    { key:'scan',    label:'문서 스캔',    sub:'문서 · 번호판 인식', tag:'스캔·인식', ico:'i-doc-up',  grad:'linear-gradient(160deg,#818cf8 0%,#4f46e5 58%,#3730a3 100%)', act:'docscan' },
+    { key:'multi',   label:'멀티 모니터',  sub:'2·3·4·5·6분할', tag:'분할 화면', ico:'i-dispatch', grad:'linear-gradient(160deg,#22d3ee 0%,#0369a1 58%,#0c4a6e 100%)', act:'view:multi' },
+    { key:'youtube', label:'유튜브·레키 TV', sub:'유튜브 · TV · 숏폼', tag:'방송·숏폼', ico:'i-play', grad:'linear-gradient(160deg,#fb8fb4 0%,#e0447c 58%,#be185d 100%)', act:'view:youtube' },
+    { key:'karaoke', label:'노래방',       sub:'반주 · 가사 무대', tag:'레키 노래방', ico:'i-music',   grad:'linear-gradient(160deg,#c084fc 0%,#7c3aed 58%,#5b21b6 100%)', act:'fn:rkKaraokeOpen' },
+    { key:'naver',   label:'네이버',       sub:'검색 · 지도 · 날씨', tag:'검색·지도', ico:'i-globe',   grad:'linear-gradient(160deg,#4ade80 0%,#16a34a 58%,#15803d 100%)', act:'view:naver' },
     { key:'weather', label:'날씨',         sub:'기상 · 미세먼지', tag:'생활 기상',  ico:'i-cloud',   grad:'linear-gradient(160deg,#7dd3fc 0%,#0ea5e9 58%,#0369a1 100%)', act:'gate:life' },
     { key:'car',     label:'내 차·편의',   sub:'내 차 정보 · 편의', tag:'내 차',    ico:'i-car',     grad:'linear-gradient(160deg,#34d399 0%,#0d9488 58%,#115e59 100%)', act:'gate:carinfo' },
-    { key:'calc',    label:'요금 계산기',  sub:'거리 · 톤수 계산', tag:'요금 계산',  ico:'i-calc',    grad:'linear-gradient(160deg,#fbbf24 0%,#d97706 58%,#92400e 100%)', act:'gate:fee' },
-    { key:'scan',    label:'문서 스캔',    sub:'문서 · 번호판 인식', tag:'스캔·인식', ico:'i-doc-up',  grad:'linear-gradient(160deg,#818cf8 0%,#4f46e5 58%,#3730a3 100%)', act:'docscan' },
     { key:'life',    label:'생활편의',     sub:'생활편의 통합', tag:'편리함을 내 손에', ico:'i-home',    grad:'linear-gradient(160deg,#4ade80 0%,#059669 58%,#065f46 100%)', act:'fn:rkLifeOpen' },
-    { key:'multi',   label:'멀티 모니터',  sub:'2·3·4·5·6분할', tag:'분할 화면',  ico:'i-dispatch', grad:'linear-gradient(160deg,#22d3ee 0%,#0369a1 58%,#0c4a6e 100%)', act:'view:multi' },
     { key:'guide',   label:'사용설명서',   sub:'이용안내 · FAQ', tag:'안내',      ico:'i-book',    grad:'linear-gradient(160deg,#fbbf24 0%,#b45309 58%,#78350f 100%)', act:'gate:faq' },
     { key:'talk',    label:'레키와 대화',  sub:'음성으로 말로 다 한다', tag:'음성 대화', ico:'i-mic',     grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)', act:'gate:talk' }
   ];
+  var PF_ALIAS = { calc: 'fee', tv: 'youtube' };   /* v807f — 합쳐진 옛 카드 즐겨찾기를 새 카드로 이어 준다 */
   var PF_INDEX = {}, PF_ORDER = [];
   PF_ITEMS.forEach(function (it, i) { PF_INDEX[it.key] = it; PF_ORDER.push(it.key); });
   var FAV_KEY = 'rk_talk_favs_v1';
@@ -4420,7 +4448,9 @@
   function loadPfFavs() {
     try {
       var a = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
-      pfFavs = Array.isArray(a) ? a.filter(function (k, i) { return PF_INDEX[k] && a.indexOf(k) === i; }) : [];
+      a = Array.isArray(a) ? a.map(function (k) { return PF_ALIAS[k] || k; }) : [];
+      pfFavs = a.filter(function (k, i) { return PF_INDEX[k] && a.indexOf(k) === i; });
+      try { localStorage.setItem(FAV_KEY, JSON.stringify(pfFavs)); } catch (eS) {}
     } catch (e) { pfFavs = []; }
     try { window.__talkFavs = pfFavs.slice(); } catch (e2) {}
     return pfFavs;
@@ -4487,6 +4517,18 @@
       + '<button type="button" class="tr-pf-fav" data-pf="' + it.key + '" aria-pressed="false" aria-label="' + esc(it.label) + ' 즐겨찾기">☆</button>'
       + '</div>';
   }
+  /* v807f — 홈 컴팩트 바 내용: 현재 선택 카드 아이콘·제목·부제·N / 16 */
+  function updateHomeMini() {
+    var n = PF_ORDER.length; if (!n) return;
+    var idx = Math.max(0, Math.min(n - 1, state.pfIdx | 0));
+    var it = PF_INDEX[PF_ORDER[idx]] || PF_ITEMS[0];
+    var ico = document.getElementById('hmIco'), tt = document.getElementById('hmTitle'), ss = document.getElementById('hmSub'), cc = document.getElementById('hmCount');
+    if (ico) { ico.style.background = it.grad; var u = ico.querySelector('use'); if (u) u.setAttribute('href', '#' + it.ico); }
+    if (tt) tt.textContent = it.label;
+    if (ss) ss.textContent = it.sub;
+    if (cc) cc.textContent = (idx + 1) + ' / ' + n;
+    try { window.__talkHomeMini = { idx: idx, key: it.key, label: it.label, sub: it.sub, count: (idx + 1) + ' / ' + n, grad: it.grad }; } catch (e0) {}
+  }
   function renderPf() {
     if (!pfDeck) return;
     var n = PF_ORDER.length, idx = Math.max(0, Math.min(n - 1, state.pfIdx | 0));
@@ -4503,6 +4545,7 @@
     if (pfDots) $$('i', pfDots).forEach(function (d, i) { d.classList.toggle('on', i === idx); });
     if (pfCount) pfCount.textContent = (idx + 1) + ' / ' + n;
     if (pfStage) pfStage.setAttribute('data-active', PF_ORDER[idx]);
+    try { updateHomeMini(); } catch (eHm1) {}
     if (pfDeck && !pfDeck.classList.contains('is-ready')) {
       /* 처음 배치가 끝난 뒤에만 전환 애니메이션을 켠다(첫 화면에서 카드가 날아 들어오지 않게) */
       requestAnimationFrame(function () { requestAnimationFrame(function () { try { pfDeck.classList.add('is-ready'); } catch (eRf) {} }); });
@@ -7637,16 +7680,19 @@
   }
   function dsTowTableHtml() {
     var h = '<div class="ds-fee-pane" data-dsepane="1">';
-    /* v807e — 거리 줄: 거리 [-] [km] [+] [하체작업] [특수용도형] [자동 계산 금액] (중복 문구 제거 · 412/360 한 줄 무잘림) */
+    /* v807f — 거리 막대바 1줄(깔끔한 둥근 테두리 박스 안): 거리 [-] [25] [+]  |  235,300원 · 금액을 막대바 안으로
+       + 바로 아래 1터치 3칩: [□하체작업] [□특수용도형] [□회차비] (각각 1:1 양방향 동기화 · 360/412 무잘림) */
     h += '<div class="ds-kmbar"><span class="ds-kmlb">거리</span>'
       + '<button type="button" class="ds-kmstep ds-kmsym" data-dskm="-1" id="dsKmMinus" aria-label="5km 줄이기">−</button>'
       + '<input id="dsKm" class="ds-kmin" type="text" inputmode="numeric" placeholder="km" aria-label="견인 거리 km" autocomplete="off">'
       + '<button type="button" class="ds-kmstep ds-kmsym" data-dskm="1" id="dsKmPlus" aria-label="5km 늘리기">+</button>'
-      + '<span class="ds-kmquick">'
-      + '<button type="button" class="ds-specbtn ds-bodybtn" id="dsBodyBtn" aria-pressed="false" aria-label="하체작업비 (하체작업비 체크와 1:1 동기화)" title="하체작업비 — 하체작업비 체크와 1:1 동기화"><i class="ds-ck">□</i>하체작업</button>'
-      + '<button type="button" class="ds-specbtn" id="dsSpecialBtn" data-dssur="special" aria-pressed="false" aria-label="특수용도형화물차 할증 (할증 박스와 1:1 동기화)" title="특수용도형화물차 할증 — 할증 박스와 1:1 동기화"><i class="ds-ck">□</i>특수용도형</button>'
-      + '</span>'
+      + '<span class="ds-kmdiv" aria-hidden="true">|</span>'
       + '<b class="ds-kmamt" id="dsKmAmt" aria-live="polite">0원</b></div>';
+    h += '<div class="ds-kmchips" role="group" aria-label="1터치 요금 항목 — 하체작업·특수용도형·회차비">'
+      + '<button type="button" class="ds-kmchip" id="dsBodyBtn" data-dsbody="1" aria-pressed="false" aria-label="하체작업비 (하체작업비 체크와 1:1 동기화)" title="하체작업비 — 하체작업비 체크와 1:1 동기화"><i class="ds-ck">□</i>하체작업</button>'
+      + '<button type="button" class="ds-kmchip" id="dsSpecialBtn" data-dssur="special" aria-pressed="false" aria-label="특수용도형화물차 할증 (할증 박스와 1:1 동기화)" title="특수용도형화물차 할증 — 할증 박스와 1:1 동기화"><i class="ds-ck">□</i>특수용도형</button>'
+      + '<button type="button" class="ds-kmchip" id="dsTurnBtn" data-dssur="turn" aria-pressed="false" aria-label="회차비 (할증 박스 회차비와 1:1 동기화)" title="회차비(하체+10km 운임 50%) — 할증 박스와 1:1 동기화"><i class="ds-ck">□</i>회차비</button>'
+      + '</div>';
     h += '<div class="ds-tblwrap"><table class="ds-tbl" id="dsTowTbl"><thead><tr><th class="ds-kmh">거리</th>';
     DS_SEGS.forEach(function (s, i) {
       h += '<th class="ds-segh" data-dsseg="' + i + '" role="button" tabindex="0"><i class="ds-ck">□</i><b>' + s.label + '</b><small>' + s.cap + '</small></th>';
@@ -7722,7 +7768,8 @@
       + '<div class="ds-cfeerow"><span>총 금액</span><input id="cs-total" class="ds-ctotal" type="text" readonly tabindex="-1" aria-label="구난 요금 총액"></div>'
       + '<textarea id="cs-fee" class="ds-cfee" rows="3" readonly tabindex="-1" aria-label="구난 요금 세부 내역"></textarea></section>';
     h += '<section class="ds-csec"><h4>동의 문구</h4><p class="ds-cagree">' + esc(QD_CONSENT_TEXT) + '</p><p class="ds-cnote">' + esc(QD_CONSENT_NOTE) + '</p></section>';
-    h += '<section class="ds-csec"><h4>차주(운전자) 서명</h4><div class="ds-signwrap"><canvas id="cnSign" class="ds-sign" aria-label="차주 서명판"></canvas><span class="ds-sigph" id="cnSignPh">손가락으로 서명해 주세요</span></div><button type="button" class="ds-signclear" id="cnSignClear">서명 지우기</button></section>';
+    /* v807f — 서명란을 톡 하면 큰 가로 서명 패드 모달 · 서명 지우기는 연분홍 바탕 + 부드러운 빨간 테두리(서명 없으면 연하게 비활성) */
+    h += '<section class="ds-csec"><h4>차주(운전자) 서명 <span class="ds-csig-tip">탭하면 큰 서명 패드</span></h4><button type="button" class="ds-signwrap" id="cnSignWrap" aria-label="차주 서명란 — 탭하면 큰 가로 서명 패드가 열려요"><canvas id="cnSign" class="ds-sign" aria-hidden="true"></canvas><span class="ds-sigph" id="cnSignPh">탭해서 큰 서명 패드로 서명해 주세요</span></button><button type="button" class="ds-signclear is-off" id="cnSignClear" disabled aria-label="서명 지우기">서명 지우기</button></section>';
     h += '<div class="ds-ifoot ds-cfoot" id="dsConsentFoot"><p>본 동의서는 국토교통부 고시 「구난형 특수자동차 운임·요금표」(2020.10.1 시행 · 부가세 포함) 기준으로 작성했습니다.</p><p class="ds-law" id="dsConsentLaw">' + esc(DS_LAW_CONSENT) + '</p></div>';
     return h;
   }
@@ -7921,6 +7968,14 @@
       bdBtn.setAttribute('aria-pressed', bdOn ? 'true' : 'false');
       var bdCk = bdBtn.querySelector('.ds-ck'); if (bdCk) bdCk.textContent = bdOn ? '☑' : '□';
     }
+    /* v807f — 1터치 3칩: [□회차비] ↔ 할증 박스 회차비(하체+10km 운임 50%) 1:1 양방향 · ON/OFF 즉시 재계산 */
+    var trBtn = document.getElementById('dsTurnBtn');
+    if (trBtn) {
+      var trOn = !!ds.sur.turn;
+      trBtn.classList.toggle('is-on', trOn);
+      trBtn.setAttribute('aria-pressed', trOn ? 'true' : 'false');
+      var trCk = trBtn.querySelector('.ds-ck'); if (trCk) trCk.textContent = trOn ? '☑' : '□';
+    }
     /* 특이사항 줄 수 */
     var nc = document.getElementById('dsNoteCount');
     if (nc) {
@@ -8068,13 +8123,18 @@
       var tb = document.getElementById('dsTab' + i);
       if (tb) { tb.classList.toggle('on', i === p); tb.setAttribute('aria-selected', i === p ? 'true' : 'false'); }
     }
+    /* v807f — 페이지 표시(1/3 · 2/3 · 3/3) + 좌우 책장 힌트 화살표(첫 장 ‹ 흐림 · 마지막 장 › 흐림) */
+    var pgNum = document.getElementById('dsPgNum'); if (pgNum) pgNum.textContent = (p + 1) + '/3';
+    var pgPrev = document.getElementById('dsPgPrev'), pgNext = document.getElementById('dsPgNext');
+    if (pgPrev) { var offL = p <= 0; pgPrev.classList.toggle('is-off', offL); pgPrev.setAttribute('aria-disabled', offL ? 'true' : 'false'); }
+    if (pgNext) { var offR = p >= 2; pgNext.classList.toggle('is-off', offR); pgNext.setAttribute('aria-disabled', offR ? 'true' : 'false'); }
     if (dsEls) {
       if (dsEls.actsDoc) dsEls.actsDoc.hidden = (p === 1);
       if (dsEls.actsFee) dsEls.actsFee.hidden = (p !== 1);
       if (p === 0) dsInitSign();
       if (state.view === 'docset') { try { dsFitAll(); } catch (e0) {} }
     }
-    try { window.__talkDSPage = p; } catch (e1) {}
+    try { window.__talkDSPage = p; window.__talkDSPager = { page: p, num: (p + 1) + '/3', prevOff: p <= 0, nextOff: p >= 2 }; } catch (e1) {}
     return p;
   }
   function dsSetFeeTab(t) {
@@ -8269,34 +8329,141 @@
     } catch (e3) {}
   };
 
-  /* ══ 서명판 ════════════════════════════════════════════════════════════ */
+  /* ══ 서명판 (v807f — 서명란은 표시용 · 톡 하면 큰 가로 서명 패드 모달) ═══════ */
+  var sigModal = { open: false, ink: false, drawing: false, last: null, padW: 0, padH: 0, bound: false, savedPad: '' };
+
+  function dsUpdateSignUI() {
+    var btn = document.getElementById('cnSignClear');
+    var ink = !!qdState.sigInk;
+    if (btn) {
+      btn.disabled = !ink;
+      btn.classList.toggle('is-off', !ink);
+      btn.classList.toggle('is-on', ink);
+      btn.setAttribute('aria-disabled', ink ? 'false' : 'true');
+    }
+    var wrap = document.getElementById('cnSignWrap');
+    if (wrap) wrap.classList.toggle('has-ink', ink);
+    try {
+      window.__talkDSInk = ink;
+      window.__talkDSSignBtn = btn ? { disabled: !!btn.disabled, cls: btn.className, alpha: getComputedStyle(btn).opacity } : null;
+    } catch (e0) {}
+  }
+
   function dsInitSign(force) {
     var cv = document.getElementById('cnSign'); if (!cv) return;
-    if (ds.sigInit && !force) { return; }
+    if (ds.sigInit && !force) return;   /* v807f — 한 번만 크기 잡음(서명은 모달에서 그린 뒤 이 캔버스로 복사) */
     var rect = cv.getBoundingClientRect();
     var w = Math.max(220, Math.round(rect.width || 300)), h = Math.max(80, Math.round(rect.height || 120));
     var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var old = null;
+    if (cv.width > 0 && cv.height > 0 && qdState.sigInk) { try { old = document.createElement('canvas'); old.width = cv.width; old.height = cv.height; old.getContext('2d').drawImage(cv, 0, 0); } catch (eOld) {} }
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b2d4d';
-    if (ds.sigInit && !force) return;
+    if (old) { try { ctx.drawImage(old, 0, 0, w, h); } catch (eOld2) {} }
     ds.sigInit = true;
-    qdState.sigInk = false; qdState.drawing = false; qdState.last = null;
-    function pt(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * (w / Math.max(1, r.width)), y: (e.clientY - r.top) * (h / Math.max(1, r.height)) }; }
-    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); qdState.drawing = true; qdState.last = pt(e); try { cv.setPointerCapture(e.pointerId); } catch (e0) {} });
-    cv.addEventListener('pointermove', function (e) {
-      if (!qdState.drawing) return; var p = pt(e);
-      ctx.beginPath(); ctx.moveTo(qdState.last.x, qdState.last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
-      qdState.last = p; qdState.sigInk = true;
-      var ph = document.getElementById('cnSignPh'); if (ph) ph.style.display = 'none';
-    });
-    function end() { qdState.drawing = false; }
-    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('pointerleave', end);
+    var ph = document.getElementById('cnSignPh'); if (ph) ph.style.display = qdState.sigInk ? 'none' : '';
+    dsUpdateSignUI();
   }
   function dsClearSign() {
     var cv = document.getElementById('cnSign'); if (!cv) return;
     var ctx = cv.getContext('2d'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore();
-    qdState.sigInk = false; var ph = document.getElementById('cnSignPh'); if (ph) ph.style.display = '';
+    qdState.sigInk = false; sigModal.ink = false; try { sigModal.savedPad = ''; } catch (eSp0) {}
+    var ph = document.getElementById('cnSignPh'); if (ph) ph.style.display = '';
+    dsUpdateSignUI();
+  }
+  /* ── 큰 가로 서명 패드 모달 ── */
+  function dsSigPadReset() {
+    var cv = document.getElementById('dsSigPad'); if (!cv) return null;
+    var wrap = cv.parentElement; var r = (wrap || cv).getBoundingClientRect();
+    var w = Math.max(260, Math.round(r.width || 380)), h = Math.max(150, Math.round(r.height || 220));
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    sigModal.padW = w; sigModal.padH = h; cv._sw = w; cv._sh = h;
+    var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineWidth = 3.8; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b2d4d';
+    return { cv: cv, ctx: ctx, w: w, h: h };
+  }
+  function dsSigPadInit(bind) {
+    var g = dsSigPadReset(); if (!g) return null;
+    var cv = g.cv, ctx = g.ctx, w = g.w, h = g.h;
+    var dpr2 = Math.min(2, window.devicePixelRatio || 1);
+    if (!sigModal.bound) {
+      function pt(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * (cv._sw / Math.max(1, r.width)), y: (e.clientY - r.top) * (cv._sh / Math.max(1, r.height)) }; }
+      cv.addEventListener('pointerdown', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        sigModal.drawing = true; sigModal.last = pt(e);
+        try { cv.setPointerCapture(e.pointerId); } catch (e0) {}
+      });
+      cv.addEventListener('pointermove', function (e) {
+        if (!sigModal.drawing) return; e.preventDefault();
+        var p = pt(e); if (sigModal.last) { ctx.beginPath(); ctx.moveTo(sigModal.last.x, sigModal.last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+        sigModal.last = p; sigModal.ink = true; sigModal.userDrew = true;
+        var ph = document.getElementById('dsSigPadPh'); if (ph) ph.style.display = 'none';
+        try { window.__talkDSSigModal = { open: true, ink: true }; window.__talkDSSigPad = { ink: true }; } catch (eS0) {}
+      });
+      function endPad() { sigModal.drawing = false; sigModal.last = null; }
+      cv.addEventListener('pointerup', endPad); cv.addEventListener('pointercancel', endPad); cv.addEventListener('pointerleave', endPad);
+      sigModal.bound = true;
+    }
+    /* 기존 서명 이어 쓰기: 직전 패드 원본(savedPad)을 그대로 복원(비율 유지) · 없으면 동의서 서명란에서 복사 · 서명 없으면 패드 비움 */
+    if (qdState.sigInk && sigModal.savedPad) {
+      try {
+        var im = new Image();
+        im.onload = function () { try { if (!sigModal.drawing && !sigModal.userDrew) { ctx.save(); ctx.setTransform(dpr2, 0, 0, dpr2, 0, 0); ctx.clearRect(0, 0, w, h); ctx.drawImage(im, 0, 0, w, h); ctx.restore(); } } catch (e2) {} };
+        im.src = sigModal.savedPad;
+      } catch (e1b) {}
+    } else if (qdState.sigInk) {
+      var src = document.getElementById('cnSign');
+      if (src) { try { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(dpr2, 0, 0, dpr2, 0, 0); ctx.drawImage(src, 0, 0, w, h); ctx.restore(); } catch (e1) {} }
+    } else {
+      try { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore(); } catch (e1c) {}
+    }
+    return g;
+  }
+  function dsSigModalIsOpen() { var m = document.getElementById('dsSigModal'); return !!(m && !m.hidden); }
+  function dsOpenSigModal() {
+    var m = document.getElementById('dsSigModal'); if (!m) return false;
+    sigModal.open = true; sigModal.drawing = false; sigModal.last = null; sigModal.userDrew = false; sigModal.ink = !!qdState.sigInk;
+    m.hidden = false;
+    try { dsSigPadInit(true); } catch (e0) {}
+    var ph = document.getElementById('dsSigPadPh'); if (ph) ph.style.display = sigModal.ink ? 'none' : '';
+    try { window.__talkDSSigModal = { open: true, ink: sigModal.ink }; } catch (e1) {}
+    return true;
+  }
+  function dsCloseSigModal() {
+    var m = document.getElementById('dsSigModal'); if (m) m.hidden = true;
+    sigModal.open = false; sigModal.drawing = false; sigModal.last = null;
+    try { window.__talkDSSigModal = { open: false }; } catch (e0) {}
+  }
+  function dsSigPadClear() {
+    var g = dsSigPadReset(); if (!g) return;
+    g.ctx.save(); g.ctx.setTransform(1, 0, 0, 1, 0, 0); g.ctx.clearRect(0, 0, g.cv.width, g.cv.height); g.ctx.restore();
+    sigModal.ink = false;
+    var ph = document.getElementById('dsSigPadPh'); if (ph) ph.style.display = '';
+    try { window.__talkDSSigPad = { ink: false }; window.__talkDSSigModal = { open: sigModal.open, ink: false }; } catch (e0) {}
+  }
+  function dsSigPadDone() {
+    var pad = document.getElementById('dsSigPad'), cv = document.getElementById('cnSign');
+    if (pad && cv) {
+      if (!ds.sigInit) dsInitSign(true);
+      var ctx = cv.getContext('2d');
+      var cssW = pad._sw || pad.width, cssH = pad._sh || pad.height;
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore();
+      if (sigModal.ink) {
+        /* v807f-fix — 패드 전체를 동의서 서명란 캔버스 전체에 꽉 채워 그림(잘림·위치 어긋남 수정) + 패드 원본 저장 */
+        try { ctx.drawImage(pad, 0, 0, cv.width, cv.height); } catch (e0) {}
+        try { sigModal.savedPad = pad.toDataURL('image/png'); } catch (eSp) {}
+        qdState.sigInk = true;
+      } else {
+        qdState.sigInk = false; sigModal.savedPad = '';
+      }
+      var ph = document.getElementById('cnSignPh'); if (ph) ph.style.display = qdState.sigInk ? 'none' : '';
+      try { window.__talkDSSigDone = { ink: !!qdState.sigInk, padW: sigModal.padW, padH: sigModal.padH, cnW: cv.width, cnH: cv.height }; } catch (e1) {}
+    }
+    dsUpdateSignUI();
+    dsCloseSigModal();
+    return !!qdState.sigInk;
   }
 
   /* ══ 캔버스 렌더(미리보기·저장·공유·PDF 공통 완성본) ═══════════════════ */
@@ -8922,6 +9089,159 @@
     return cv;
   }
 
+  /* ══ v807f — 미리보기 전체 A4 뷰어 핀치 줌(1~4배) · 더블탭 확대/복귀 · 드래그 이동 · 100% 칩 ══ */
+  var pvz = { scale: 1, tx: 0, ty: 0, pinch: null, drag: null, lastTap: 0, bound: false };
+
+  function dsPrevZoomUi() {
+    var chip = document.getElementById('dsPrevZoom');
+    var pct = Math.round(pvz.scale * 100);
+    if (chip) { chip.textContent = pct + '%'; chip.classList.toggle('is-zoom', pvz.scale > 1.01); chip.setAttribute('aria-label', '현재 배율 ' + pct + '% — 누르면 100%로 되돌리기'); }
+    var body = document.getElementById('dsPrevBody');
+    if (body) body.classList.toggle('is-zoomed', pvz.scale > 1.01);
+    var stage = document.getElementById('dsPrevStage');
+    if (stage) stage.style.transform = (pvz.scale > 1.0001 || Math.abs(pvz.tx) > 0.5 || Math.abs(pvz.ty) > 0.5)
+      ? ('translate(' + pvz.tx.toFixed(1) + 'px,' + pvz.ty.toFixed(1) + 'px) scale(' + pvz.scale.toFixed(3) + ')') : '';
+    try { window.__talkDSPrevZoom = { scale: Number(pvz.scale.toFixed(3)), tx: Math.round(pvz.tx), ty: Math.round(pvz.ty), pct: pct, zoomed: pvz.scale > 1.01 }; } catch (e0) {}
+  }
+  function dsPrevZoomMetrics() {
+    var body = document.getElementById('dsPrevBody'), stage = document.getElementById('dsPrevStage');
+    if (!body || !stage) return null;
+    return { body: body, stage: stage, bw: body.clientWidth, bh: body.clientHeight, sw: stage.offsetWidth, sh: stage.offsetHeight, padTop: 8 };
+  }
+  function dsPrevClampXY() {
+    var m = dsPrevZoomMetrics(); if (!m) return;
+    var baseX = (m.bw - m.sw) / 2, baseY = m.padTop;
+    var w = m.sw * pvz.scale, h = m.sh * pvz.scale;
+    if (w <= m.bw) pvz.tx = (m.bw - w) / 2 - baseX;
+    else pvz.tx = Math.max(m.bw - w - baseX, Math.min(-baseX, pvz.tx));
+    if (h <= m.bh) pvz.ty = (m.bh - h) / 2 - baseY;
+    else pvz.ty = Math.max(m.bh - h - baseY, Math.min(-baseY, pvz.ty));
+  }
+  function dsPrevZoomAt(newScale, mx, my) {
+    /* mx,my = #dsPrevBody 기준 좌표 */
+    var m = dsPrevZoomMetrics(); if (!m) return;
+    newScale = Math.max(1, Math.min(4, newScale));
+    var baseX = (m.bw - m.sw) / 2, baseY = m.padTop;
+    if (pvz.scale <= 1.0001 && newScale > 1.0001) {
+      /* 1배(스크롤 상태)에서 처음 확대: 현재 스크롤 위치를 이동값으로 흡수 */
+      pvz.tx = 0; pvz.ty = -(m.body.scrollTop || 0);
+      m.body.scrollTop = 0;
+    }
+    var ux = (mx - baseX - pvz.tx) / pvz.scale;
+    var uy = (my - baseY - pvz.ty) / pvz.scale;
+    pvz.scale = newScale;
+    pvz.tx = mx - baseX - ux * newScale;
+    pvz.ty = my - baseY - uy * newScale;
+    if (newScale <= 1.0001) { pvz.tx = 0; pvz.ty = 0; }
+    else dsPrevClampXY();
+    dsPrevZoomUi();
+  }
+  function dsPrevZoomReset() {
+    var m = dsPrevZoomMetrics();
+    var restore = pvz.scale > 1.0001 ? (-pvz.ty) : null;
+    pvz.scale = 1; pvz.tx = 0; pvz.ty = 0;
+    dsPrevZoomUi();
+    if (m && restore != null) { try { m.body.scrollTop = Math.max(0, restore); } catch (e1) {} }
+    return true;
+  }
+  function dsPrevZoomInit() {
+    var body = document.getElementById('dsPrevBody'), stage = document.getElementById('dsPrevStage');
+    if (!body || !stage) return;
+    if (pvz.bound) return; pvz.bound = true;
+    function rel(e) { var r = body.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function dist(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy) || 1; }
+    function mid(t) { var r = body.getBoundingClientRect(); return { x: ((t[0].clientX + t[1].clientX) / 2) - r.left, y: ((t[0].clientY + t[1].clientY) / 2) - r.top }; }
+    body.addEventListener('touchstart', function (e) {
+      if (e.target && e.target.closest && e.target.closest('.ds-prev-ft')) return;
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        if (pvz.scale <= 1.0001) { var m = dsPrevZoomMetrics(); if (m) { pvz.tx = 0; pvz.ty = -(m.body.scrollTop || 0); m.body.scrollTop = 0; } }
+        pvz.pinch = { d0: dist(e.touches), s0: pvz.scale, mid0: mid(e.touches), tx0: pvz.tx, ty0: pvz.ty };
+        pvz.drag = null;
+        body.classList.add('is-pinching');
+      } else if (e.touches.length === 1 && pvz.scale > 1.0001) {
+        pvz.drag = { x0: e.touches[0].clientX, y0: e.touches[0].clientY, tx0: pvz.tx, ty0: pvz.ty, moved: false };
+      }
+    }, { passive: false });
+    body.addEventListener('touchmove', function (e) {
+      if (pvz.pinch && e.touches.length === 2) {
+        e.preventDefault();
+        var p = pvz.pinch, ratio = dist(e.touches) / p.d0;
+        var ns = Math.max(1, Math.min(4, p.s0 * ratio));
+        var mm = mid(e.touches);
+        var m = dsPrevZoomMetrics(); if (!m) return;
+        var baseX = (m.bw - m.sw) / 2, baseY = m.padTop;
+        var ux = (p.mid0.x - baseX - p.tx0) / p.s0;
+        var uy = (p.mid0.y - baseY - p.ty0) / p.s0;
+        pvz.scale = ns;
+        pvz.tx = mm.x - baseX - ux * ns;
+        pvz.ty = mm.y - baseY - uy * ns;
+        if (ns > 1.0001) dsPrevClampXY();
+        dsPrevZoomUi();
+        return;
+      }
+      if (pvz.drag && e.touches.length === 1 && pvz.scale > 1.0001) {
+        e.preventDefault();
+        var t = e.touches[0], dx = t.clientX - pvz.drag.x0, dy = t.clientY - pvz.drag.y0;
+        if (Math.abs(dx) + Math.abs(dy) > 3) { pvz.drag.moved = true; pvz.lastTap = 0; }
+        pvz.tx = pvz.drag.tx0 + dx; pvz.ty = pvz.drag.ty0 + dy;
+        dsPrevClampXY(); dsPrevZoomUi();
+      }
+    }, { passive: false });
+    function touchEnd(e) {
+      body.classList.remove('is-pinching');
+      if (pvz.pinch) {
+        if (!e.touches || e.touches.length === 0) {
+          pvz.pinch = null;
+          if (pvz.scale <= 1.0001) { var sc = Math.max(0, -pvz.ty); pvz.tx = 0; pvz.ty = 0; pvz.scale = 1; dsPrevZoomUi(); try { body.scrollTop = sc; } catch (e0) {} }
+        } else if (e.touches.length === 1 && pvz.scale > 1.0001) {
+          pvz.drag = { x0: e.touches[0].clientX, y0: e.touches[0].clientY, tx0: pvz.tx, ty0: pvz.ty, moved: true };
+          pvz.pinch = null;
+        }
+        pvz.lastTap = 0;
+        return;
+      }
+      if (pvz.drag) {
+        var wasDrag = pvz.drag.moved; pvz.drag = null;
+        if (wasDrag) return;
+      }
+      /* 두 번 탭(더블탭) → 2배 확대 ↔ 100% 복귀 */
+      if (e.changedTouches && e.changedTouches.length === 1) {
+        var tt = e.changedTouches[0], now = Date.now();
+        if (now - pvz.lastTap <= 340) {
+          pvz.lastTap = 0;
+          if (pvz.scale > 1.05) { dsPrevZoomReset(); return; }
+          var pt = rel(tt); dsPrevZoomAt(2, pt.x, pt.y);
+        } else pvz.lastTap = now;
+      }
+    }
+    body.addEventListener('touchend', touchEnd, { passive: true });
+    body.addEventListener('touchcancel', function () { pvz.pinch = null; pvz.drag = null; body.classList.remove('is-pinching'); }, { passive: true });
+    body.addEventListener('dblclick', function (e) {
+      var pt = rel(e);
+      if (pvz.scale > 1.05) dsPrevZoomReset(); else dsPrevZoomAt(2, pt.x, pt.y);
+    });
+    /* 데스크톱 휠 + Ctrl 확대/축소 */
+    body.addEventListener('wheel', function (e) {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      var pt = rel(e);
+      dsPrevZoomAt(pvz.scale * (e.deltaY < 0 ? 1.12 : 0.89), pt.x, pt.y);
+    }, { passive: false });
+    body.addEventListener('mousedown', function (e) {
+      if (pvz.scale <= 1.0001 || e.button !== 0) return;
+      pvz.drag = { x0: e.clientX, y0: e.clientY, tx0: pvz.tx, ty0: pvz.ty, moved: false, mouse: true };
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', function (e) {
+      if (!pvz.drag || !pvz.drag.mouse) return;
+      pvz.tx = pvz.drag.tx0 + (e.clientX - pvz.drag.x0); pvz.ty = pvz.drag.ty0 + (e.clientY - pvz.drag.y0);
+      if (Math.abs(e.clientX - pvz.drag.x0) + Math.abs(e.clientY - pvz.drag.y0) > 3) pvz.drag.moved = true;
+      dsPrevClampXY(); dsPrevZoomUi();
+    });
+    window.addEventListener('mouseup', function () { if (pvz.drag && pvz.drag.mouse) pvz.drag = null; });
+  }
+
   /* ══ 미리보기 · 저장 · 공유 ════════════════════════════════════════════ */
   function dsKindForPage() { return ds.page === 0 ? 'consent' : 'invoice'; }
   async function dsRenderCanvases(kind) {
@@ -8943,19 +9263,31 @@
   async function dsPreview(kind) {
     kind = kind || dsKindForPage();
     var pages = await dsRenderCanvases(kind);
+    var stage = document.getElementById('dsPrevStage');
     var body = document.getElementById('dsPrevBody');
-    if (body) body.innerHTML = pages.map(function (p, i) {
+    if (stage) stage.innerHTML = pages.map(function (p, i) {
+      return '<div class="ds-pvpage"><span class="ds-pvno">' + (pages.length > 1 ? (i === 0 ? '1장 · 요약' : '2장 · [별첨]') : 'A4 완성본') + '</span><img src="' + p.url + '" alt="' + esc(p.name) + '"></div>';
+    }).join('');
+    else if (body) body.innerHTML = pages.map(function (p, i) {
       return '<div class="ds-pvpage"><span class="ds-pvno">' + (pages.length > 1 ? (i === 0 ? '1장 · 요약' : '2장 · [별첨]') : 'A4 완성본') + '</span><img src="' + p.url + '" alt="' + esc(p.name) + '"></div>';
     }).join('');
     var ttl = document.getElementById('dsPrevTitle');
     if (ttl) ttl.textContent = (kind === 'consent' ? '구난동의서 [별지 제15호서식]' : '표준요금 계산서') + ' 미리보기';
     var sub = document.getElementById('dsPrevSub');
-    if (sub) sub.textContent = pages.length + '장 · ' + pages[0].canvas.width + '×' + pages[0].canvas.height + 'px · A4';
+    if (sub) sub.textContent = pages.length + '장 · ' + pages[0].canvas.width + '×' + pages[0].canvas.height + 'px · A4 · 핀치로 확대';
     var pv = document.getElementById('dsPrev'); if (pv) pv.hidden = false;
+    /* v807f — 미리보기를 열 때마다 100%로 초기화하고 핀치/더블탭/드래그를 붙인다 */
+    pvz.scale = 1; pvz.tx = 0; pvz.ty = 0; pvz.pinch = null; pvz.drag = null; pvz.lastTap = 0;
+    if (body) { try { body.scrollTop = 0; } catch (e0) {} }
+    dsPrevZoomInit();
+    dsPrevZoomUi();
     window.__talkDSPrev = { kind: kind, pages: pages.length, w: pages[0].canvas.width, h: pages[0].canvas.height };
     return window.__talkDSPrev;
   }
-  function dsClosePreview() { var pv = document.getElementById('dsPrev'); if (pv) pv.hidden = true; }
+  function dsClosePreview() {
+    var pv = document.getElementById('dsPrev'); if (pv) pv.hidden = true;
+    pvz.scale = 1; pvz.tx = 0; pvz.ty = 0; pvz.pinch = null; pvz.drag = null; dsPrevZoomUi();
+  }
   function dsOpenSaveSheet(kind) {
     kind = kind || dsKindForPage();
     var sh = document.getElementById('dsSheet'); if (!sh) return null;
@@ -9113,7 +9445,10 @@
       var t = e.target; if (!t || !t.closest) return;
       var b;
       if ((b = t.closest('button[data-dspage]'))) { dsClick('tok'); dsSetPage(b.getAttribute('data-dspage')); return; }
-      if (t.closest('#dsClose')) { dsClosePreview(); dsCloseSheet(); openView('home', { raw: '' }); noteActivity(); updateAuto(); return; }
+      if (t.closest('#dsBack')) { dsBack(); return; }
+      if (t.closest('#dsPgPrev')) { if (ds.page > 0) { dsClick('tok'); dsSetPage(ds.page - 1); } return; }
+      if (t.closest('#dsPgNext')) { if (ds.page < 2) { dsClick('tok'); dsSetPage(ds.page + 1); } return; }
+      if (t.closest('#dsClose')) { dsClosePreview(); dsCloseSheet(); dsCloseSigModal(); openView('home', { raw: '' }); noteActivity(); updateAuto(); return; }
       if ((b = t.closest('[data-dsfeetab]'))) { dsClick('tok'); dsSetFeeTab(b.getAttribute('data-dsfeetab')); return; }
       if (t.closest('#dsNextTab2')) { dsClick('tok'); dsSetFeeTab(2); return; }
       if ((b = t.closest('.ds-cell[data-dskm]'))) { dsSelectCell(b.getAttribute('data-dsseg'), b.getAttribute('data-dskm'), b.getAttribute('data-dsover') === '1'); return; }
@@ -9131,6 +9466,10 @@
       if ((b = t.closest('[data-dsxrcpt]'))) { var fi = wrap.querySelector('input[data-dsxfile="' + b.getAttribute('data-dsxrcpt') + '"]'); if (fi) { dsClick('tok'); fi.click(); } return; }
       if ((b = t.closest('[data-dsxrmrcpt]'))) { dsSetReceipt(b.getAttribute('data-dsxrmrcpt'), ''); return; }
       if (t.closest('#cnSignClear')) { dsClearSign(); dsClick('tok'); return; }
+      if (t.closest('#cnSignWrap') || t.closest('.ds-signwrap')) { dsOpenSigModal(); return; }
+      if (t.closest('#dsSigCancel') || t.closest('#dsSigBd')) { dsCloseSigModal(); return; }
+      if (t.closest('#dsSigClear')) { dsClick('tok'); dsSigPadClear(); return; }
+      if (t.closest('#dsSigDone')) { dsClick('tok'); dsSigPadDone(); return; }
       if (t.closest('#dsSndBtn')) { dsToggleSound(); return; }
       if (t.closest('#dsPlateBtn')) { dsPlateCapture(); return; }
       if ((b = t.closest('[data-dsact]'))) {
@@ -9141,6 +9480,7 @@
         else if (act === 'share') dsShare(dsKindForPage());
         return;
       }
+      if (t.closest('#dsPrevZoom')) { if (pvz.scale > 1.0001) dsPrevZoomReset(); return; }
       if (t.closest('#dsPrevX')) { dsClosePreview(); return; }
       if (t.closest('#dsPrevSave')) { dsOpenSaveSheet(window.__talkDSPrev ? window.__talkDSPrev.kind : dsKindForPage()); return; }
       if (t.closest('#dsPrevShare')) { dsShare(window.__talkDSPrev ? window.__talkDSPrev.kind : dsKindForPage()); return; }
@@ -9182,21 +9522,37 @@
       var t = e.target; if (!t || !t.closest) return;
       if (t.matches('.ds-cell, .ds-segh')) { e.preventDefault(); t.click(); }
     });
-    /* 좌우 스와이프로 3장 넘기기 */
+    /* v807f — 좌우 책장 스와이프: 3장(동의서↔요금표↔계산서) · |dx|≥50 & |dx|>|dy|*1.4 일 때만
+       · 서명란(canvas)·입력칸(input/textarea/select)·가로 스크롤 표·미리보기 줌 뷰어·거리 조절 바에서 시작한 터치는 제외 */
     var tr = dsEls.track;
+    function dsSwipeExcluded(tg) {
+      if (!tg || !tg.closest) return true;
+      if (tg.closest('input, textarea, select, #cnSign, #cnSignWrap, .ds-signwrap, #cnSignClear, .ds-kmbar, .ds-kmchips, .ds-pgedge, #dsPrev, #dsSigModal, #dsSheet, #dsPrevZoom')) return true;
+      var el = tg;
+      while (el && el !== tr) {
+        if (el.nodeType === 1) {
+          var cs = null; try { cs = getComputedStyle(el); } catch (eCs) {}
+          if (cs && (cs.overflowX === 'auto' || cs.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 2) return true;
+        }
+        el = el.parentElement;
+      }
+      return false;
+    }
     tr.addEventListener('touchstart', function (e) {
       if (!e.touches || e.touches.length !== 1) { dsSw.ok = false; return; }
       var tg = e.target;
-      if (tg && tg.closest && tg.closest('input, textarea, select')) { dsSw.ok = false; return; }
+      if (dsSwipeExcluded(tg)) { dsSw.ok = false; return; }
       dsSw.x = e.touches[0].clientX; dsSw.y = e.touches[0].clientY; dsSw.ok = true;
+      try { window.__talkDSSwipeStart = { x: Math.round(dsSw.x), y: Math.round(dsSw.y), id: (tg && tg.id) || '', cls: (tg && tg.className && String(tg.className).slice(0, 48)) || '' }; } catch (e0) {}
     }, { passive: true });
     tr.addEventListener('touchend', function (e) {
       if (!dsSw.ok) return; dsSw.ok = false;
       var tt = e.changedTouches && e.changedTouches[0]; if (!tt) return;
       var dx = tt.clientX - dsSw.x, dy = tt.clientY - dsSw.y;
-      if (Math.abs(dx) < 46 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
-      if (dx < 0) dsSetPage(ds.page + 1); else dsSetPage(ds.page - 1);
-      try { window.__talkDSSwipes = (window.__talkDSSwipes || 0) + 1; } catch (e0) {}
+      if (Math.abs(dx) < 50 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+      if (dx < 0) { if (ds.page < 2) dsSetPage(ds.page + 1); }
+      else { if (ds.page > 0) dsSetPage(ds.page - 1); }
+      try { window.__talkDSSwipes = (window.__talkDSSwipes || 0) + 1; window.__talkDSSwipeLast = { dx: Math.round(dx), dy: Math.round(dy), page: ds.page }; } catch (e0) {}
     }, { passive: true });
     tr.addEventListener('touchcancel', function () { dsSw.ok = false; }, { passive: true });
   }
@@ -9250,6 +9606,15 @@
     return true;
   }
   function dsClose() { openView('home', { raw: '' }); }
+  /* v807f — 상단 [←] 뒤로가기: 열린 모달/미리보기/저장시트 → 닫고, 이전 장 → 한 장 뒤로, 첫 장이면 히스토리 뒤로(홈으로) */
+  function dsBack() {
+    if (dsSigModalIsOpen()) { dsCloseSigModal(); return; }
+    var pv = document.getElementById('dsPrev'); if (pv && !pv.hidden) { dsClosePreview(); return; }
+    var sh = document.getElementById('dsSheet'); if (sh && !sh.hidden) { dsCloseSheet(); return; }
+    if (ds.page > 0) { dsClick('tok'); dsSetPage(ds.page - 1); return; }
+    try { if (hal && hal.path && hal.path.length > 0) { history.back(); return; } } catch (e0) {}
+    openView('home', { raw: '' }); noteActivity(); updateAuto();
+  }
 
   /* ══════════════════════════════════════════════════════════════════════════
      v807 — ① 3단 공통 프레임(최저 미니 바 ↔ 기본 고정 ↔ 확장 ≤58% · 볼륨 바 연동)
@@ -9378,6 +9743,13 @@
     if (t && t.closest && t.closest('#miniPlay')) { e.preventDefault(); e.stopPropagation(); toggleMiniPlay(); return; }
     if (t && t.closest && t.closest('#miniBig')) { e.preventDefault(); e.stopPropagation(); expandFrameMax(); return; }
     e.preventDefault(); restoreDefaultFrame();
+  });
+  /* v807f — 홈 컴팩트 바: 바 또는 [크게 ⤢] 톡 → 입체 5장 포트폴리오로 부드럽게 복귀 */
+  var homeMiniEl = document.getElementById('homeMini');
+  if (homeMiniEl) homeMiniEl.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    try { window.__talkHomeMiniTap = (window.__talkHomeMiniTap || 0) + 1; } catch (eH0) {}
+    restoreDefaultFrame();
   });
   appPane.addEventListener('click', function (e) {
     if (!miniState.on) return;
@@ -10177,6 +10549,11 @@
     dsSavePdf: dsSavePdf, dsShare: dsShare, dsConsentCanvas: dsConsentCanvas, dsInvoiceCanvasPage1: dsInvoiceCanvasPage1,
     dsInvoiceCanvasAttach: dsInvoiceCanvasAttach, dsRenderCanvases: dsRenderCanvases, dsInvoiceRows: dsInvoiceRows,
     dsSummaryLines: dsSummaryLines, matchDocSetCmd: matchDocSetCmd, applyDocSetCmd: applyDocSetCmd, dsFileBase: dsFileBase, dsInvoiceDry: dsInvoiceDry, dsFooterCheck: dsFooterCheck,
+    /* v807f — 뒤로가기 · 큰 서명 패드 모달 · 미리보기 핀치 줌 · 홈 컴팩트 바 */
+    dsBack: dsBack, dsOpenSigModal: dsOpenSigModal, dsCloseSigModal: dsCloseSigModal, dsSigModalIsOpen: dsSigModalIsOpen,
+    dsSigPadClear: dsSigPadClear, dsSigPadDone: dsSigPadDone, dsUpdateSignUI: dsUpdateSignUI, dsClearSign: dsClearSign,
+    dsPrevZoomReset: dsPrevZoomReset, dsPrevZoomAt: dsPrevZoomAt, dsPrevZoomUi: dsPrevZoomUi, dsPrevZoomState: function () { return { scale: pvz.scale, tx: pvz.tx, ty: pvz.ty, pinch: !!pvz.pinch, drag: !!pvz.drag }; },
+    updateHomeMini: updateHomeMini,
     DS_TOW: DS_TOW, DS_KMS: DS_KMS, DS_TOW_INC: DS_TOW_INC, DS_CRANE: DS_CRANE, DS_CRANE_OT: DS_CRANE_OT, DS_WINCH: DS_WINCH,
     DS_DOLLY: DS_DOLLY, DS_BODY: DS_BODY, DS_STORE: DS_STORE, DS_SURS: DS_SURS, DS_SEGS: DS_SEGS, dsState: ds,
     SID: SID,
