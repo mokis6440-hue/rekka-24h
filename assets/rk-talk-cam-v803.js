@@ -1053,6 +1053,41 @@
     try { if (t && t.scrollBottom) t.scrollBottom(); } catch (e3) {}
     return true;
   }
+  /* ── v809 — 사진 아래쪽 반투명 검정 유리 띠: 핵심 판독 요약 + [📷 한 장 더 찍기] + [⤢ 원본]
+     · 레키는 판독 결과 표시 중 56~64px 슬림 고정(talk.setPhotoAnswer) → 사진을 위로 밀어 가리지 않음
+     · 사진 톡 → 띠 숨김/다시 보기 (talk-mode togglePhotoNote) · 원본 크게 보기 [⤢ 원본] */
+  function escPn(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function addPhotoNote(shotData, res, rowOpt) {
+    var t = talk();
+    var row = rowOpt || S.photoRow || null;
+    var bub = row && row.querySelector ? row.querySelector('.tr-bub-photo') : null;
+    if (!bub) { var rows = document.querySelectorAll('#bubbles .tr-msg.user .tr-bub-photo'); bub = rows[rows.length - 1] || null; }
+    if (!bub) return false;
+    var media = bub.querySelector('.tr-photo-media');
+    if (!media) {
+      var img0 = bub.querySelector('.tr-bub-img');
+      if (!img0) return false;
+      media = document.createElement('div'); media.className = 'tr-photo-media';
+      bub.insertBefore(media, img0); media.appendChild(img0);
+    }
+    var old = media.querySelector('.tr-photo-note');
+    if (old) { try { old.parentNode.removeChild(old); } catch (e0) {} }
+    var auto = camLabelAuto(res);
+    var sum = String(auto.text || '').replace(/\s*\n\s*/g, ' · ').replace(/\s+/g, ' ').trim();
+    if (!sum) sum = '사진 판독을 마쳤어요.';
+    var note = document.createElement('div');
+    note.className = 'tr-photo-note'; note.setAttribute('data-photo-note', '1');
+    note.innerHTML = '<div class="tr-photo-note-tx"><b>📷 판독 요약</b><span>' + escPn(sum) + '</span></div>'
+      + '<div class="tr-photo-note-acts">'
+      + '<button type="button" class="tr-pn-btn tr-pn-again" data-photo-reshoot="1" aria-label="한 장 더 찍기">📷 한 장 더 찍기</button>'
+      + '<button type="button" class="tr-pn-btn tr-pn-big" data-photo-big="1" aria-label="원본 크게 보기">⤢ 원본</button>'
+      + '</div>';
+    media.appendChild(note);
+    try { window.__talkPhotoNote = { on: true, sum: sum, med: !!auto.med }; } catch (e2) {}
+    try { if (t && typeof t.setPhotoAnswer === 'function') t.setPhotoAnswer(true, { overlay: true }); else if (window.__talk && window.__talk.setPhotoAnswer) window.__talk.setPhotoAnswer(true, { overlay: true }); } catch (e3) {}
+    try { if (t && t.scrollBottom) t.scrollBottom(); } catch (e4) {}
+    return true;
+  }
   function finishAi(t, reply, ok) {
     try { if (t && t.state) { t.state.thinking = false; t.state.busy = false; } } catch (e) {}
     try { if (t && t.addBubble) { t.addBubble('ai', reply); if (t.state && t.state.history) t.state.history.push({ role: 'assistant', content: reply }); } } catch (e) {}
@@ -1095,6 +1130,7 @@
         if (window.__talk && typeof window.__talk.addCamReshoot === 'function') window.__talk.addCamReshoot(pfOut);
         try { removePhotoHud(row); } catch (eRh) {}
         try { addCamLabelCard(dataURL, res, row); } catch (eLb) {}
+        try { addPhotoNote(dataURL, res, row); } catch (ePn) {}   /* v809 — 반투명 검정 유리 띠(요약 + 한 장 더 찍기) */
       } catch (ePf) {}
     }).catch(function () {
       if (seq !== S.analyzeSeq) return;
@@ -1378,6 +1414,8 @@
     },
     isStreamOff: function () { return !!S.streamOff; },
     hasLiveStream: function () { try { return !!(S.stream && S.stream.getTracks && S.stream.getTracks().some(function (t) { return t.readyState === 'live'; })); } catch (e) { return false; } },
+    /* v809 — 사진 아래쪽 반투명 안내 띠(요약 + 한 장 더 찍기 + 원본) */
+    addPhotoNote: addPhotoNote,
     /* v807b — 사진 하단 반투명 라벨 */
     camLabelAuto: camLabelAuto, camMedCheck: camMedCheck, camPartsAllowed: camPartsAllowed,
     addCamLabelCard: addCamLabelCard, camLabelSetMode: camLabelSetMode, camLabelSetText: camLabelSetText,

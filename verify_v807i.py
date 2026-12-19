@@ -18,7 +18,7 @@ os.makedirs(SHOTS_E, exist_ok=True)
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8844
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=808&dev=4984'
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=809&dev=4984'
 _CHL = '/workspace/.cache/chlibs/usr/lib/x86_64-linux-gnu'
 if os.path.isdir(_CHL) and _CHL not in (os.environ.get('LD_LIBRARY_PATH') or ''):
     os.environ['LD_LIBRARY_PATH'] = _CHL + ((':' + os.environ['LD_LIBRARY_PATH']) if os.environ.get('LD_LIBRARY_PATH') else '')
@@ -787,7 +787,7 @@ def run_v807d_block(br, url, LIVE):
             return json.loads(r.read().decode('utf-8'))
     try:
         vj = wget()
-        check('v807d-W worker GET / version = v807d 이상(v808 배포 확인)', vj.get('version') in ('v807d', 'v807i', 'v808'), vj.get('version'))
+        check('v807d-W worker GET / version = v807d 이상(v808 배포 확인)', vj.get('version') in ('v807d', 'v807i', 'v808', 'v809'), vj.get('version'))
     except Exception as ex:
         check('v807d-W worker GET / version = v807d 이상(v808 배포 확인)', False, str(ex)[:120])
     try:
@@ -1924,21 +1924,33 @@ def run_v807g_block(br, url, LIVE):
     # ══ ③ QUICK_INFO 6곳 [본 앱 새 창에서 열기] 완전 제거 ════════════════════
     pgG.evaluate("() => { window.__talk.openView('home'); window.__talk.closeQuickPanels(true); window.__talk.closeRegPanel(); window.__opens.length = 0; }"); pgG.wait_for_timeout(250)
     qres = {}
-    for k in ('carreg', 'carinfo', 'grp', 'card', 'fn:rkMsgOpen'):
+    for k in ('carreg', 'carinfo', 'card'):
         pgG.evaluate("(k) => { window.__talk.closeQuickPanels(true); return window.__talk.openDirectAction('gate:' + k, k); }", k); pgG.wait_for_timeout(350)
         qres[k] = pgG.evaluate("""() => { const c = document.querySelector('#qdCard'); const qd = document.querySelector('#talkQuick');
           const acts = c ? Array.from(c.querySelectorAll('[data-qdact]')).map(b => b.getAttribute('data-qdact')) : [];
           const closeBtn = c ? Array.from(c.querySelectorAll('.tr-qd-btns button')).filter(b => b.textContent.trim() === '닫기') : [];
           return { open: !!(qd && !qd.hidden && c && c.textContent.trim()), txt: c ? c.textContent : '', acts: acts, openappBtn: acts.indexOf('openapp') >= 0, closeBtn: closeBtn.length,
             soon: c ? c.textContent.indexOf('오픈 준비 중 · 곧 톡방 안에서 바로 열려요') >= 0 : false, badwords: /본 앱 새 창에서 열기|본 앱에서/.test(c ? c.textContent : '') }; }""")
+    # v809 — 가족·모임방(gate:grp) · 레키 메신저(fn:rkMsgOpen) 는 정품 모듈 직통 지연 로딩으로 열린다(안내 시트 폴백 0)
+    pgG.evaluate("() => { window.__talk.closeQuickPanels(true); window.__talk.openDirectAction('gate:grp', 'grp'); }")
+    pgG.wait_for_timeout(1600)
+    qres['grp'] = pgG.evaluate("""() => { const s = document.getElementById('group-loc-sheet'); const c = document.querySelector('#qdCard'); return { open: !!(s && !s.hidden && s.textContent.indexOf('가족·모임') >= 0), txt: s ? s.textContent.slice(0, 40) : '', acts: [], openappBtn: false, closeBtn: 0, soon: false,
+      badwords: /본 앱 새 창에서 열기|본 앱에서/.test(s ? s.textContent : ''), via: (window.__talkBundleOpened || {}).via, quick: window.__talk.quickPanelIsOpen() }; }""")
+    pgG.evaluate("() => { try { window.__talk.extCloseAll(false); } catch(e) {} }"); pgG.wait_for_timeout(300)
+    pgG.evaluate("() => { window.__talk.closeQuickPanels(true); window.__talk.openDirectAction('gate:fn:rkMsgOpen', 'fn:rkMsgOpen'); }")
+    pgG.wait_for_timeout(1600)
+    qres['fn:rkMsgOpen'] = pgG.evaluate("""() => { const m = document.getElementById('rkmsg'); const c = document.querySelector('#qdCard'); return { open: !!(m && !m.hidden && m.textContent.indexOf('레키 메신저') >= 0), txt: m ? m.textContent.slice(0, 40) : '', acts: [], openappBtn: false, closeBtn: 0, soon: false,
+      badwords: /본 앱 새 창에서 열기|본 앱에서/.test(m ? m.textContent : ''), via: (window.__talkBundleOpened || {}).via, quick: window.__talk.quickPanelIsOpen() }; }""")
+    pgG.evaluate("() => { try { window.__talk.extCloseAll(false); } catch(e) {} window.__talk.openQuickSheet('carreg', '내 차 등록'); }"); pgG.wait_for_timeout(300)
     pgG.click('#qdCard .tr-qd-btns [data-qdx]'); pgG.wait_for_timeout(200)
     closedByBtn = pgG.evaluate("() => ({quick: window.__talk.quickPanelIsOpen()})")
-    check('v807g-3 QUICK_INFO 5곳(내 차 등록·내 차 정보·가족·모임방·명함 저장·레키 메신저): [본 앱 새 창에서 열기] 버튼 0 · “본 앱에서” 문구 0',
-          all(v['open'] and v['openappBtn'] is False and v['badwords'] is False and v['acts'] == (['cam'] if k == 'card' else (['fee'] if k in ('carreg', 'carinfo') else [])) for k, v in qres.items()),
+    check('v807g-3 QUICK_INFO 3곳(내 차 등록·내 차 정보·명함 저장): [본 앱 새 창에서 열기] 버튼 0 · “본 앱에서” 문구 0',
+          all(v['open'] and v['openappBtn'] is False and v['badwords'] is False and v['acts'] == (['cam'] if k == 'card' else ['fee']) for k, v in qres.items() if k in ('carreg', 'carinfo', 'card')),
           {k: {kk: v[kk] for kk in ('open', 'acts', 'badwords', 'soon', 'closeBtn')} for k, v in qres.items()})
-    check('v807g-3 미연결 항목(내 차 등록·내 차 정보·가족·모임방·레키 메신저)은 “오픈 준비 중 · 곧 톡방 안에서 바로 열려요” 안내 + [닫기]로 안전 마감',
-          qres['carreg']['soon'] and qres['carinfo']['soon'] and qres['grp']['soon'] and qres['fn:rkMsgOpen']['soon']
-          and all(qres[k]['closeBtn'] >= 1 for k in ('carreg', 'carinfo', 'grp', 'fn:rkMsgOpen')) and closedByBtn['quick'] is False, {k: (qres[k]['soon'], qres[k]['closeBtn']) for k in qres})
+    check('v807g-3 미연결 항목(내 차 등록·내 차 정보)은 “오픈 준비 중 · 곧 톡방 안에서 바로 열려요” 안내 + [닫기]로 안전 마감 · (v809) 가족·모임방·레키 메신저는 정품 모듈 직통(via module · 안내 시트 0)',
+          qres['carreg']['soon'] and qres['carinfo']['soon'] and all(qres[k]['closeBtn'] >= 1 for k in ('carreg', 'carinfo')) and closedByBtn['quick'] is False
+          and qres['grp']['open'] and qres['grp']['via'] == 'module' and qres['grp']['quick'] is False and qres['fn:rkMsgOpen']['open'] and qres['fn:rkMsgOpen']['via'] == 'module' and qres['fn:rkMsgOpen']['quick'] is False,
+          {k: (qres[k]['soon'], qres[k]['closeBtn'], qres[k]['open'], qres[k].get('via')) for k in qres})
     # 업체·고객 등록 → talk.html 2단계 빠른 등록 패널로 직통
     pgG.evaluate("() => window.__talk.openDirectAction('gate:reg', '업체·고객 등록')"); pgG.wait_for_timeout(400)
     regv = pgG.evaluate("() => ({reg: window.__talkRegOpen, quick: window.__talk.quickPanelIsOpen(), title: (document.querySelector('#regTitle') || {}).textContent || ''})")
@@ -1949,10 +1961,10 @@ def run_v807g_block(br, url, LIVE):
     noleak = pgG.evaluate("() => ({opens: window.__opens.length, cnt: window.__talkOpenApp || 0, bodyTxt: document.body.innerText.indexOf('본 앱 새 창에서 열기') >= 0, qi: window.__talk.QUICK_INFO ? Object.keys(window.__talk.QUICK_INFO).filter(k => (window.__talk.QUICK_INFO[k].btns || []).some(b => b[1] === 'openapp')).length : -1})")
     check('v807g-3 일반 고객(관리자 잠금) 상태에서 openapp 실행 0 · 문서 전체에 «본 앱 새 창에서 열기» 잔존 0',
           noleak['opens'] == 0 and noleak['cnt'] == 0 and noleak['bodyTxt'] is False and noleak['qi'] in (0, -1), noleak)
-    # 레키 메신저 안내 시트 스크린샷
-    pgG.evaluate("() => window.__talk.openDirectAction('gate:fn:rkMsgOpen', '레키 메신저')"); pgG.wait_for_timeout(450)
+    # 레키 메신저(정품 rk-messenger-v736) 스크린샷
+    pgG.evaluate("() => window.__talk.openDirectAction('gate:fn:rkMsgOpen', '레키 메신저')"); pgG.wait_for_timeout(1200)
     pgG.screenshot(path=SHOTS + '/03_레키메신저_본앱버튼제거_412x900.png')
-    pgG.evaluate("() => window.__talk.closeQuickPanels(true)"); pgG.wait_for_timeout(200)
+    pgG.evaluate("() => { try { window.__talk.extCloseAll(false); } catch(e) {} window.__talk.closeQuickPanels(true); }"); pgG.wait_for_timeout(200)
 
     # ══ ④ 레키 60초 영상 — 볼륨 먹통 수정 + 검정 반투명 · 슬림 볼륨 바(무겹침) ═════
     pgG.evaluate("() => window.__talk.openReelAd()"); pgG.wait_for_timeout(1000)
@@ -2184,13 +2196,13 @@ def run_v807h_block(br, url, LIVE):
       const t = await (await fetch('talk.html?t=' + Date.now())).text();
       const sw = await (await fetch('sw.js?t=' + Date.now())).text();
       const idx = await (await fetch('index.html?t=' + Date.now())).text();
-      return { css: t.includes('assets/talk-mode.css?v=808'), js: t.includes('assets/talk-mode.js?v=808'), camc: t.includes('assets/rk-talk-cam-v803.css?v=807i'), camj: t.includes('assets/rk-talk-cam-v803.js?v=807i'),
+      return { css: t.includes('assets/talk-mode.css?v=809'), js: t.includes('assets/talk-mode.js?v=809'), camc: t.includes('assets/rk-talk-cam-v803.css?v=807i'), camj: t.includes('assets/rk-talk-cam-v803.js?v=809'),
         nearby: t.includes('assets/rk-nearby-v807h.js?v=807i'), lock: t.includes('rk-prelaunch-lock.js?v=3'), old: t.includes('?v=807h') || t.includes('?v=807g') || t.includes('?v=807j'),
-        cache: sw.includes("var CACHE = 'rekka-24h-v808'"), core: sw.includes("'./talk.html?v=808'") && sw.includes("'./assets/talk-mode.js?v=808'") && sw.includes("'./assets/talk-mode.css?v=808'") && sw.includes("'./assets/rk-nearby-v807h.js?v=807i'") && sw.includes("'./assets/rk-prelaunch-lock.js?v=3'") && sw.includes("'./assets/rk-life-v731.js?v=807i'") && sw.includes("'./assets/rk-docscan-v655.js?v=807i'") && sw.includes("'./assets/rk-admin-warn-v789.js?v=807i&b=1'"),
+        cache: sw.includes("var CACHE = 'rekka-24h-v809'"), core: sw.includes("'./talk.html?v=809'") && sw.includes("'./assets/talk-mode.js?v=809'") && sw.includes("'./assets/talk-mode.css?v=809'") && sw.includes("'./assets/rk-nearby-v807h.js?v=807i'") && sw.includes("'./assets/rk-prelaunch-lock.js?v=3'") && sw.includes("'./assets/rk-life-v731.js?v=807i'") && sw.includes("'./assets/rk-docscan-v655.js?v=807i'") && sw.includes("'./assets/rk-admin-warn-v789.js?v=807i&b=1'"),
         adminWarn: idx.includes('assets/rk-admin-warn-v789.js?v=807i') && !idx.includes('assets/rk-admin-warn-v789.js?v=789c'),
-        comment: sw.includes('v808 — 2026-12-20') };
+        comment: sw.includes('v809 — 2026-12-20') };
     }""")
-    check('v808-0 버전 태그: talk.html talk-mode.css/js?v=808(그 외 ?v=807i · rk-talk-cam-v803.css/js · rk-nearby-v807h.js · lock v=3 · 807h/807g/807j 잔존 0) · sw.js CACHE rekka-24h-v808 + CORE talk ?v=808 + rk-admin-warn v=807i · index.html 관리자 경고 v=807i',
+    check('v809-0 버전 태그: talk.html talk-mode.css/js?v=809(그 외 cam css ?v=807i · rk-nearby-v807h.js · lock v=3 · 807h/807g/807j 잔존 0) · sw.js CACHE rekka-24h-v809 + CORE talk ?v=809 + rk-admin-warn v=807i · index.html 관리자 경고 v=807i',
           ver['css'] and ver['js'] and ver['camc'] and ver['camj'] and ver['nearby'] and ver['lock'] and ver['old'] is False and ver['cache'] and ver['core'] and ver['comment'] and ver['adminWarn'], ver)
 
     # ── ② SVG 스프라이트 100% 복원 (자동 전수 검사: talk.html 심볼 vs index.html · <use href="#i-…"> 0건 누락) ──
@@ -2445,16 +2457,17 @@ def run_v807h_block(br, url, LIVE):
 
     # ── ⑦ 노래방 안내 + ⑧ 문서 스캔 제목 + 4984 숨김 ─────────────────────────
     pgH.evaluate("() => { window.__talk.openView('home'); }"); pgH.wait_for_timeout(350)
-    pgH.evaluate("() => window.__talk.openDirectAction('fn:rkKaraokeOpen', '노래방')"); pgH.wait_for_timeout(900)
-    k0 = pgH.evaluate("""() => ({quick: window.__talk.quickPanelIsOpen(), qk: window.__talkQuickKey, txt: (document.getElementById('qdCard') || {}).textContent || '', view: window.__talk.state.view, loaded: Object.keys(window.__talkLazyBundles), opened: window.__talkBundleOpened, q: (window.__talk.ytState || {}).q || ''})""")
-    check('v807h-⑦a 노래방(유리폴더·카드 fn:rkKaraokeOpen) → 유튜브 검색 폴백(❌) 대신 “노래방 무대 오픈 준비 중” 안내 + [닫기] 시트 · karaoke 묶음 무거운 로드 0 · view home 유지',
-          k0['quick'] is True and k0['qk'] == 'karaoke' and '노래방 무대 오픈 준비 중' in k0['txt'] and '닫기' in k0['txt'] and k0['view'] == 'home' and 'karaoke' not in k0['loaded'] and '노래방' not in (k0['q'] or ''), k0)
-    pgH.evaluate("() => window.__talk.closeQuickPanels(true)"); pgH.wait_for_timeout(300)
-    pgH.evaluate("() => window.__talk.handleUserText('노래방 열어줘')"); pgH.wait_for_timeout(1000)
-    k1 = pgH.evaluate("""() => ({quick: window.__talk.quickPanelIsOpen(), qk: window.__talkQuickKey, txt: (document.getElementById('qdCard') || {}).textContent || '', view: window.__talk.state.view, last: Array.from(document.querySelectorAll('#bubbles .tr-msg.ai .tr-bub')).slice(-1)[0].textContent})""")
-    check('v807h-⑦b 말로 “노래방 열어줘” → 같은 안내 시트 + “노래방 무대는 오픈 준비 중이에요” 답변 · 유튜브 화면 안 엶',
-          k1['quick'] is True and k1['qk'] == 'karaoke' and '노래방 무대 오픈 준비 중' in k1['txt'] and k1['view'] == 'home' and '노래방 무대' in k1['last'] and '오픈 준비 중' in k1['last'], k1)
-    pgH.evaluate("() => window.__talk.closeQuickPanels(true)"); pgH.wait_for_timeout(300)
+    kbefore = pgH.evaluate("() => Object.keys(window.__talkLazyBundles || {}).includes('karaoke')")
+    pgH.evaluate("() => window.__talk.openDirectAction('fn:rkKaraokeOpen', '노래방')"); pgH.wait_for_timeout(2600)
+    k0 = pgH.evaluate("""() => ({quick: window.__talk.quickPanelIsOpen(), qk: window.__talkQuickKey, txt: (document.getElementById('qdCard') || {}).textContent || '', view: window.__talk.state.view, loaded: Object.keys(window.__talkLazyBundles), opened: window.__talkBundleOpened, q: (window.__talk.ytState || {}).q || '', rkyo: !!document.getElementById('rkyo') && !document.getElementById('rkyo').hidden, kon: !!(window.rkKaraokeState && window.rkKaraokeState().on), yt: !!(window.rkYtState && window.rkYtState().open)})""")
+    check('v809-⑦a 노래방(유리폴더·카드 fn:rkKaraokeOpen) → 정품 노래방 지연 로딩 직통 연결(#rkyo · yt-official + rk-karaoke · on) · 안내 시트 폴백 0 · 부팅 시 미리 로드 0',
+          kbefore is False and k0['quick'] is False and k0['view'] == 'home' and 'karaoke' in k0['loaded'] and k0['opened'].get('key') == 'karaoke' and k0['opened'].get('via') == 'module' and k0['rkyo'] is True and k0['kon'] is True and k0['yt'] is True, k0)
+    pgH.evaluate("() => { try { window.__talk.extCloseAll(false); } catch(e) {} window.__talk.closeQuickPanels(true); }"); pgH.wait_for_timeout(350)
+    pgH.evaluate("() => window.__talk.handleUserText('노래방 열어줘')"); pgH.wait_for_timeout(1400)
+    k1 = pgH.evaluate("""() => ({quick: window.__talk.quickPanelIsOpen(), qk: window.__talkQuickKey, txt: (document.getElementById('qdCard') || {}).textContent || '', view: window.__talk.state.view, last: Array.from(document.querySelectorAll('#bubbles .tr-msg.ai .tr-bub')).slice(-1)[0].textContent, rkyo: !!document.getElementById('rkyo') && !document.getElementById('rkyo').hidden, kon: !!(window.rkKaraokeState && window.rkKaraokeState().on)})""")
+    check('v809-⑦b 말로 “노래방 열어줘” → 정품 노래방 무대 열림(#rkyo · rkKaraoke on) + “레키 노래방 무대를 열었어요” 답변 · 안내 시트 0',
+          k1['quick'] is False and k1['rkyo'] is True and k1['kon'] is True and '레키 노래방' in k1['last'] and '열었어요' in k1['last'], k1)
+    pgH.evaluate("() => { try { window.__talk.extCloseAll(false); } catch(e) {} window.__talk.closeQuickPanels(true); }"); pgH.wait_for_timeout(350)
 
     pgH.evaluate("() => window.__talk.openDirectAction('docscan', '문서 스캔')"); pgH.wait_for_timeout(1900)
     dcs = pgH.evaluate("""() => { const t = document.querySelector('#rkscan-ttl'); const sub = document.querySelector('#rkscan-sub'); if (!t) return null; const b = t.getBoundingClientRect();
@@ -2766,8 +2779,8 @@ def run_v807i_block(br, url, LIVE):
           a1['pin'] is False and a1['active'] == '자동' and a1['attr'] == 'auto' and a1['aria'] == ['false', 'true', 'false'] and a1['pinLabel'] == 'auto'
           and a1['mode'] in ('collapsed', 'expanded'), a1)
 
-    # 위로 밀어 미니 바 드래그 유지(비홈 화면)
-    pgI.evaluate("() => window.__talk.handleUserText('전국 관제 지도 열어줘')"); pgI.wait_for_timeout(900)
+    # 위로 밀어 미니 바 드래그 유지(비홈 화면) — v809: '전국 관제 지도' 말귀는 정품 공개 라이브 전국관제 오버레이가 열리므로 비홈 화면은 경로 지도 뷰 사용
+    pgI.evaluate("() => window.__talk.openView('route')"); pgI.wait_for_timeout(900)
     dg = pgI.evaluate("""() => { const g = document.querySelector('#grabber'); const ev = (t, pt, y) => g.dispatchEvent(new PointerEvent(t, {bubbles: true, pointerId: pt, clientX: 206, clientY: y, pointerType: 'touch', button: 0}));
       let r = g.getBoundingClientRect(); let y = Math.round(r.y + r.height / 2);
       ev('pointerdown', 41, y); ev('pointermove', 41, 60); const midH = Math.round(document.querySelector('#appPane').getBoundingClientRect().height); ev('pointerup', 41, 60);
@@ -2920,7 +2933,7 @@ def main():
     if not LIVE:
         httpd = TS(('127.0.0.1', PORT), functools.partial(H, directory=ROOT))
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    base = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=808&dev=4984' % PORT)
+    base = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=809&dev=4984' % PORT)
     url = base + ('&t=%d' % int(time.time()) if LIVE else '')
     print('URL', url, 'LIVE' if LIVE else 'LOCAL', flush=True)
 
@@ -4181,13 +4194,13 @@ def main():
         p2 = pg6.evaluate("() => { const b = document.querySelector('.tr-yt-blocked'); return {panel: !!b, txt: b ? b.textContent : '', href: b && b.querySelector('.tr-yt-openapp') ? b.querySelector('.tr-yt-openapp').getAttribute('href') : '', frameHid: document.querySelector('#ytFrame').hidden, bx: window.__talkYtBlocked}; }")
         check('v807-P(steering) 임베드 차단(101) → 깨진 플레이어 숨김 + [유튜브 앱에서 바로 열기] 버튼', p2['panel'] is True and '유튜브 앱에서 바로 열기' in p2['txt'] and p2['href'].startswith('https://www.youtube.com/watch?v=') and p2['frameHid'] is True, p2)
         pg6.screenshot(path=SHOTS + '/06_유튜브_임베드차단_안내_412x900.png')
-        # “레키 노래방” → v807h ⑦: talk.html 엔 노래방 무대(#rkyo·rkYtOpen)가 없어 유튜브 검색 폴백 대신 명확한 안내 + 닫기
+        # “레키 노래방” → v809: 정품 노래방(yt-official + rk-karaoke) 지연 로딩 직통 연결
         pg6.evaluate("() => window.__talk.openView('home')"); pg6.wait_for_timeout(300)
-        pg6.evaluate("() => window.__talk.handleUserText('레키 노래방 틀어줘')"); pg6.wait_for_timeout(1200)
-        p3 = pg6.evaluate("() => ({view: window.__talk.state.view, quick: window.__talk.quickPanelIsOpen(), qk: window.__talkQuickKey, txt: (document.getElementById('qdCard')||{}).textContent||'', last: Array.from(document.querySelectorAll('#bubbles .tr-msg.ai .tr-bub')).slice(-1)[0].textContent.slice(0, 80)})")
-        check('v807h ⑦(steering) “레키 노래방” → 유튜브 검색 폴백 대신 “노래방 무대 오픈 준비 중” 안내 + 닫기(빠른 안내 시트 · 유튜브 화면 안 엶)', p3['view'] == 'home' and p3['quick'] is True and p3['qk'] == 'karaoke' and '노래방 무대 오픈 준비 중' in p3['txt'] and '닫기' in p3['txt'] and '노래방 무대' in p3['last'], p3)
-        pg6.screenshot(path=SHOTS + '/06c_노래방_오픈준비중_안내_412x900.png')
-        pg6.evaluate("() => window.__talk.closeQuickPanels(true)"); pg6.wait_for_timeout(300)
+        pg6.evaluate("() => window.__talk.handleUserText('레키 노래방 틀어줘')"); pg6.wait_for_timeout(2600)
+        p3 = pg6.evaluate("() => ({view: window.__talk.state.view, quick: window.__talk.quickPanelIsOpen(), rkyo: !!document.getElementById('rkyo') && !document.getElementById('rkyo').hidden, kon: !!(window.rkKaraokeState && window.rkKaraokeState().on), opened: window.__talkBundleOpened, last: Array.from(document.querySelectorAll('#bubbles .tr-msg.ai .tr-bub')).slice(-1)[0].textContent.slice(0, 80)})")
+        check('v809 ⑦(steering) “레키 노래방” → 정품 노래방(#rkyo · rkKaraoke on) 지연 로딩 직통 연결 · 안내 시트 폴백 0', p3['rkyo'] is True and p3['kon'] is True and p3['quick'] is False and p3['opened'].get('key') == 'karaoke' and p3['opened'].get('via') == 'module' and '레키 노래방' in p3['last'], p3)
+        pg6.screenshot(path=SHOTS + '/06c_노래방_정품연결_412x900.png')
+        pg6.evaluate("() => { try { window.__talk.extCloseAll(false); } catch(e) {} }"); pg6.wait_for_timeout(400)
 
         # ── Q. 스티어링: 채팅 영문 칩 누출 차단 ──────────────────────────────
         pg6.evaluate("() => window.__talk.openView('home')"); pg6.wait_for_timeout(300)
@@ -4418,19 +4431,19 @@ def main():
         dsb = pg8.evaluate("() => ({opened: window.__talkBundleOpened, loaded: Object.keys(window.__talkLazyBundles), show: (() => { const e = document.querySelector('#rkd-scan'); if (!e) return null; const b = e.getBoundingClientRect(); return {hidden: e.hidden, w: Math.round(b.width), h: Math.round(b.height)}; })(), mainSrc: document.querySelector('#mainFrame').getAttribute('src')})")
         check('v807-6 ④ 문서 스캔(docscan) → rk-docscan 동적 로드 + 스캔 창 열림', dsb['opened'] and dsb['opened'].get('via') in ('module', 'docscan-view') and dsb['show'] is not None and dsb['show']['hidden'] is False and dsb['show']['w'] >= 400 and 'docscan' in dsb['loaded'], dsb)
         pg8.evaluate("() => { const x = document.querySelector('#rkscan-x'); if (x) x.click(); window.__talk.openView('home'); }"); pg8.wait_for_timeout(250)
-        pg8.evaluate("() => window.__talk.openDirectAction('fn:rkKaraokeOpen', '노래방')"); pg8.wait_for_timeout(900)
-        kb2 = pg8.evaluate("() => ({opened: window.__talkBundleOpened, loaded: Object.keys(window.__talkLazyBundles), view: window.__talk.state.view, quick: window.__talk.quickPanelIsOpen(), qk: window.__talkQuickKey, txt: (document.getElementById('qdCard')||{}).textContent||'', mainSrc: document.querySelector('#mainFrame').getAttribute('src')})")
-        check('v807h ⑦ 레키 노래방(fn:rkKaraokeOpen) → talk.html 엔 노래방 무대 없음(index.html rkyo·rkYtOpen 의존 과대) → 유튜브 검색 폴백 대신 “노래방 무대 오픈 준비 중” 안내 + 닫기 · karaoke 묶음 무거운 로드 0',
-              kb2['opened'].get('key') == 'karaoke' and kb2['opened'].get('via') == 'notice' and 'karaoke' not in kb2['loaded'] and kb2['view'] == 'home' and kb2['quick'] is True and kb2['qk'] == 'karaoke' and '노래방 무대 오픈 준비 중' in kb2['txt'] and '닫기' in kb2['txt'] and kb2['mainSrc'] is None, kb2)
-        pg8.evaluate("() => window.__talk.closeQuickPanels(true)"); pg8.wait_for_timeout(250)
+        pg8.evaluate("() => window.__talk.openDirectAction('fn:rkKaraokeOpen', '노래방')"); pg8.wait_for_timeout(2200)
+        kb2 = pg8.evaluate("() => ({opened: window.__talkBundleOpened, loaded: Object.keys(window.__talkLazyBundles), view: window.__talk.state.view, quick: window.__talk.quickPanelIsOpen(), qk: window.__talkQuickKey, txt: (document.getElementById('qdCard')||{}).textContent||'', mainSrc: document.querySelector('#mainFrame').getAttribute('src'), rkyo: !!document.getElementById('rkyo') && !document.getElementById('rkyo').hidden, kon: !!(window.rkKaraokeState && window.rkKaraokeState().on)})")
+        check('v809 ⑦ 레키 노래방(fn:rkKaraokeOpen) → v809 정품 노래방(yt-official + rk-karaoke) 지연 로딩 직통 연결(#rkyo · on) · 안내 시트 폴백 0',
+              kb2['opened'].get('key') == 'karaoke' and kb2['opened'].get('via') == 'module' and 'karaoke' in kb2['loaded'] and kb2['quick'] is False and kb2['rkyo'] is True and kb2['kon'] is True and kb2['mainSrc'] is None, kb2)
+        pg8.evaluate("() => { try { window.__talk.extCloseAll(false); } catch(e) {} window.__talk.closeQuickPanels(true); }"); pg8.wait_for_timeout(250)
         pg8.evaluate("() => window.__talk.openDirectAction('gate:radio', '라디오')"); pg8.wait_for_timeout(1600)
         rb2 = pg8.evaluate("() => ({opened: window.__talkBundleOpened, view: window.__talk.state.view, q: window.__talk.ytState.q || ''})")
         check('v807-6 ② 실시간 TV·라디오(gate:radio) → tv 묶음 지연 로딩 후 라디오 연결', rb2['opened'].get('key') == 'tv' and rb2['opened'].get('sub') == 'radio' and rb2['view'] == 'youtube', rb2)
         pg8.evaluate("() => { window.__talk.openView('home'); window.__talk.closeQuickPanels(true); }"); pg8.wait_for_timeout(200)
         pg8.evaluate("() => window.__talk.openDirectAction('gate:grp', '모임방')"); pg8.wait_for_timeout(1600)
-        gb2 = pg8.evaluate("() => ({opened: window.__talkBundleOpened, loaded: Object.keys(window.__talkLazyBundles), quick: window.__talk.quickPanelIsOpen(), mainSrc: document.querySelector('#mainFrame').getAttribute('src')})")
-        check('v807-6 ⑤ 모임방·기사/차량 등록(gate:grp) → room 묶음 지연 로드 + 안내 패널(iframe 0)', gb2['opened'] and gb2['opened'].get('key') == 'room' and 'room' in gb2['loaded'] and gb2['quick'] is True and gb2['mainSrc'] is None, gb2)
-        pg8.evaluate("() => { window.__talk.closeQuickPanels(true); window.__talk.openView('home'); }"); pg8.wait_for_timeout(200)
+        gb2 = pg8.evaluate("() => ({opened: window.__talkBundleOpened, loaded: Object.keys(window.__talkLazyBundles), quick: window.__talk.quickPanelIsOpen(), mainSrc: document.querySelector('#mainFrame').getAttribute('src'), grp: !!document.getElementById('group-loc-sheet') && !document.getElementById('group-loc-sheet').hidden, grpTxt: (document.getElementById('group-loc-sheet')||{}).textContent||''})")
+        check('v809-6 ⑤ 모임방(gate:grp) → room 묶음 지연 로드 + 정품 가족·모임방(m76033) 시트 열림(iframe 0) · 안내 시트 폴백 0', gb2['opened'] and gb2['opened'].get('key') == 'room' and gb2['opened'].get('via') == 'module' and 'room' in gb2['loaded'] and gb2['quick'] is False and gb2['grp'] is True and '가족·모임' in gb2['grpTxt'] and gb2['mainSrc'] is None, gb2)
+        pg8.evaluate("() => { try { window.__talk.extCloseAll(false); } catch(e) {} window.__talk.closeQuickPanels(true); window.__talk.openView('home'); }"); pg8.wait_for_timeout(200)
         pg8.evaluate("() => window.__talk.openDirectAction('fn:rkTrOpen', '번역')"); pg8.wait_for_timeout(1300)
         tb2 = pg8.evaluate("() => ({opened: window.__talkBundleOpened, loaded: Object.keys(window.__talkLazyBundles), cam: window.__talkCam.isOpen()})")
         check('v807-6 ③ 번역(fn:rkTrOpen) → life 묶음 + 만능 카메라 번역 연결', tb2['opened'].get('sub') == 'tr' and tb2['cam'] is True, tb2)
@@ -4554,7 +4567,7 @@ def main():
         try:
             code, sw = get(base_live + 'sw.js?t=%d' % int(time.time()))
             swt = sw.decode('utf-8', 'ignore')
-            check('실서버 sw.js CACHE = rekka-24h-v808 + CORE talk ?v=808 + rk-nearby-v807h · rk-admin-warn v=807i · lock v=3', "var CACHE = 'rekka-24h-v808'" in swt and "'./talk.html?v=808'" in swt and './assets/rk-talk-cam-v803.js?v=807i' in swt and './assets/talk-mode.js?v=808' in swt and './assets/talk-mode.css?v=808' in swt and './assets/rk-nearby-v807h.js?v=807i' in swt and './assets/rk-admin-warn-v789.js?v=807i&b=1' in swt and './assets/rk-prelaunch-lock.js?v=3' in swt)
+            check('실서버 sw.js CACHE = rekka-24h-v809 + CORE talk ?v=809 + rk-nearby-v807h · rk-admin-warn v=807i · lock v=3', "var CACHE = 'rekka-24h-v809'" in swt and "'./talk.html?v=809'" in swt and './assets/rk-talk-cam-v803.js?v=809' in swt and './assets/talk-mode.js?v=809' in swt and './assets/talk-mode.css?v=809' in swt and './assets/rk-nearby-v807h.js?v=807i' in swt and './assets/rk-admin-warn-v789.js?v=807i&b=1' in swt and './assets/rk-prelaunch-lock.js?v=3' in swt)
         except Exception as ex:
             check('실서버 sw.js CACHE = rekka-24h-v807i', False, str(ex)[:120])
 

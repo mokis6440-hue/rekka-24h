@@ -3060,3 +3060,51 @@ html,body{touch-action:manipulation;overscroll-behavior:none;overflow-x:hidden;m
 .tr-root.is-deep .tr-bubbles{padding:0!important;gap:0!important;min-height:0!important}
 /* v808 보정 — docset 등 뷰별 expanded 규칙보다 미니 바(112px)가 항상 이기게 */
 .tr-root.tr-mini[data-view]:not([data-view="home"]) .tr-app{height:var(--mini-h);border-radius:0 0 18px 18px}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v809 — 지도 확대·축소 버튼 · 우측 반투명 음악 세로 막대 · 사진 판독 슬림 레키 + 반투명 글 띠
+   ══════════════════════════════════════════════════════════════════════════ */
+/* ⑧ 지도 +/− 버튼(지도 안쪽 우하단 · [도로 CCTV][전국 관제][좌표] 탭 바로 위) */
+.tr-map-zoom{position:absolute;right:16px;bottom:48px;z-index:8;display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+.tr-map-zoom button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.38);background:rgba(15,23,42,.62);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:19px;font-weight:900;line-height:1;display:grid;place-items:center;padding:0;box-shadow:0 4px 12px rgba(2,8,23,.28);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tr-map-zoom button:active{transform:scale(.93);background:rgba(15,23,42,.8)}
+.tr-root[data-view="route"] .tr-map-zoom[hidden]{display:none}
+/* 전국 관제 모드에선 '내 위치 주변' 안내 없음 */
+.tr-root[data-view="route"] .tr-route-map #routeMap{touch-action:none}
+/* ⑥ 우측 반투명 음악 세로 막대 [🎵 · ⏸/▶ · ✕] */
+.tr-musicbar{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:76;display:flex;flex-direction:column;align-items:center;gap:3px;width:34px;padding:7px 2px 6px;border-radius:16px 0 0 16px;background:rgba(8,20,36,.46);-webkit-backdrop-filter:blur(12px) saturate(1.25);backdrop-filter:blur(12px) saturate(1.25);border:1px solid rgba(255,255,255,.24);border-right:0;box-shadow:-4px 8px 20px rgba(4,16,32,.30);color:#fff}
+.tr-musicbar[hidden]{display:none}
+.tr-musicbar button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#fff;padding:0;margin:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;line-height:1;font-weight:900;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tr-musicbar .tr-mb-note{font-size:15px}
+.tr-musicbar .tr-mb-btn{font-size:15px}
+.tr-musicbar .tr-mb-x{font-size:14px;color:#fecaca}
+.tr-musicbar button:active{transform:scale(.92);background:rgba(255,255,255,.14)}
+.tr-root.tr-mini .tr-musicbar{top:60%}
+/* ⑦ 사진 판독 답변 중 레키 슬림 고정(56~64px) — 144px 로 커져 사진을 가리지 않는다 */
+.tr-chat.is-photo-answer .tr-rekki{width:60px!important;height:60px!important;min-width:60px;max-width:60px;flex:0 0 60px}
+.tr-chat.is-photo-answer.is-palm .tr-rekki,
+.tr-chat.is-photo-answer .tr-rekki.is-palm{width:60px!important;height:60px!important;min-width:60px;max-width:60px}
+.tr-chat.is-photo-answer.is-palm .tr-chat-head{flex-wrap:nowrap;align-items:center}
+.tr-chat.is-photo-answer .tr-chat-head{padding-top:2px;padding-bottom:2px}
+.tr-chat.is-photo-answer .tr-rekki-eyes,
+.tr-chat.is-photo-answer .tr-rekki svg{max-height:100%}
+/* 사진 아래쪽 반투명 검정 유리 띠 — 핵심 판독 요약 + [📷 한 장 더 찍기] + [⤢ 원본] */
+.tr-bub-photo .tr-photo-note{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-direction:column;gap:6px;padding:22px 10px 9px;
+  background:linear-gradient(to top, rgba(4,10,20,.86) 0%, rgba(4,10,20,.70) 58%, rgba(4,10,20,0) 100%);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff;font-size:12px;line-height:1.35;pointer-events:auto}
+.tr-bub-photo .tr-photo-note[hidden],.tr-bub-photo .tr-photo-note.is-hidden{display:none}
+.tr-photo-note .tr-photo-note-tx{display:flex;flex-direction:column;gap:2px;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+.tr-photo-note .tr-photo-note-tx b{font-size:10.5px;font-weight:900;letter-spacing:-.2px;color:#7dd3fc}
+.tr-photo-note .tr-photo-note-tx span{font-size:12px;font-weight:800;color:#f8fafc;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tr-photo-note .tr-photo-note-acts{display:flex;gap:6px}
+.tr-photo-note .tr-pn-btn{flex:1 1 0;min-width:0;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,.30);background:rgba(15,23,42,.62);color:#fff;font-size:11.5px;font-weight:900;letter-spacing:-.3px;display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:0 8px;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.tr-photo-note .tr-pn-btn:active{transform:scale(.96);background:rgba(15,23,42,.82)}
+.tr-photo-note .tr-pn-again{border-color:rgba(56,189,248,.55);background:rgba(2,132,199,.72)}
+/* 번호 대기 1599-4984 1터치 전화 버튼 */
+.tr-tel-btn.tr-tel-quick{margin-top:6px;background:linear-gradient(135deg,#0ea5e9,#0369a1)}
+
+/* v809 — 닫힌 정품 전국관제(rkpb-root:not(.on)) 잔상·터치 가로채기 0 (Leaflet 마커가 pointer-events:auto 로 남는 것 차단) */
+#rkpb-root:not(.on){visibility:hidden!important}
+#rkpb-root:not(.on),#rkpb-root:not(.on) *{pointer-events:none!important}
+/* v809 — 정품 onelink 모듈의 전역 레키 버튼(#rk-all-mic)은 talk 자체 마이크 버튼이 있으므로 숨김 */
+#rk-all-mic{display:none!important}
