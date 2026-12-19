@@ -787,9 +787,9 @@ def run_v807d_block(br, url, LIVE):
             return json.loads(r.read().decode('utf-8'))
     try:
         vj = wget()
-        check('v807d-W worker GET / version = v807d', vj.get('version') == 'v807d', vj.get('version'))
+        check('v807d-W worker GET / version = v807d 이상(v807i 배포 확인)', vj.get('version') in ('v807d', 'v807i'), vj.get('version'))
     except Exception as ex:
-        check('v807d-W worker GET / version = v807d', False, str(ex)[:120])
+        check('v807d-W worker GET / version = v807d 이상(v807i 배포 확인)', False, str(ex)[:120])
     try:
         w1 = wpost('포니인데 견인비용 얼마야?')
         r1 = str(w1.get('reply', ''))
